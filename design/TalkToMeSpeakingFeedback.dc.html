@@ -1,0 +1,304 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Talk To Me · HSK Speaking 3 Feedback</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=Space+Grotesk:wght@500;600&amp;family=Noto+Sans+SC:wght@400;500;600&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#F6F5FB}
+a{color:#5B4FD9}a:hover{color:#3F35A8}
+.feed::-webkit-scrollbar{width:4px}
+.feed::-webkit-scrollbar-thumb{background:rgba(91,79,217,.18);border-radius:4px}
+</style>
+</helmet>
+<div style="position: relative; isolation: isolate; overflow: hidden; width: 390px; height: 844px; box-sizing: border-box; background: linear-gradient(165deg, #F3F0FF 0%, #EAEFFF 55%, #E0ECFF 100%); font-family: Inter, system-ui, sans-serif; color: #2A2640; display: flex; flex-direction: column; padding: 46px 18px 20px; gap: 11px">
+
+<header style="display: flex; align-items: center; gap: 10px; flex-shrink: 0">
+<a href="TalkToMe.dc.html" aria-label="Back to setup" style="width: 44px; height: 44px; flex-shrink: 0; border-radius: 22px; background: #FFFFFF; border: 1px solid #E3E2F2; display: flex; align-items: center; justify-content: center; box-shadow: 0 2px 8px rgba(91,79,217,.10)">
+<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#2A2640" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"></path></svg>
+</a>
+<div style="display: flex; flex-direction: column; flex-grow: 1; min-width: 0">
+<h1 style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 20px; font-weight: 600; line-height: 1.15">Speaking feedback</h1>
+<span style="font-size: 12px; color: #6B6680">HSK Speaking 3 · 15 items completed</span>
+</div>
+<a href="Main.dc.html" style="height: 44px; padding: 0 14px; flex-shrink: 0; border-radius: 22px; background: #FFFFFF; border: 1px solid #E3E2F2; color: #5B4FD9; text-decoration: none; display: flex; align-items: center; justify-content: center; font: 600 13.5px Inter, sans-serif; box-shadow: 0 2px 8px rgba(91,79,217,.08)">Done</a>
+</header>
+
+<div class="feed" style="flex-grow: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 11px; padding-right: 2px; padding-bottom: 4px">
+
+<div style="background: rgba(255,255,255,0.92); border: 1px solid #DFDCF5; border-radius: 18px; padding: 11px 13px; display: flex; flex-direction: column; gap: 4px">
+<span style="font-size: 11px; font-weight: 600; color: #5B4FD9; letter-spacing: .05em">PRACTICE FEEDBACK · NOT AN OFFICIAL SCORE</span>
+<span style="font-size: 12px; color: #57526B; line-height: 1.4">Built from your speech transcript only — no tone grading and no official CTI score. No microphone audio was stored.</span>
+</div>
+
+<section style="background: #FFFFFF; border-radius: 22px; padding: 14px 16px; display: flex; flex-direction: column; gap: 9px; box-shadow: 0 6px 18px rgba(31,158,128,.08); border: 1px solid #D7F1E6">
+<div style="display: flex; justify-content: space-between; align-items: center">
+<span style="font-size: 11px; font-weight: 600; color: #178067; letter-spacing: .06em">CAN-DO CHECK · BY PART</span>
+<span style="font-size: 11.5px; color: #6B6680">Done / Partly / Not yet</span>
+</div>
+<div style="display: flex; flex-direction: column; gap: 7px">
+<sc-for list="{{partChecks}}" as="pc" hint-placeholder-count="3">
+<div style="background: #F8FBF9; border: 1px solid #E2F2EA; border-radius: 14px; padding: 9px 11px; display: flex; flex-direction: column; gap: 3px">
+<div style="display: flex; align-items: center; justify-content: space-between; gap: 8px">
+<span style="font-size: 12.5px; font-weight: 600; color: #2A2640">{{pc.part}}</span>
+<span style="font-size: 11px; font-weight: 600; padding: 2px 8px; border-radius: 8px; background: {{pc.badgeBg}}; color: {{pc.badgeColor}}; flex-shrink: 0">{{pc.status}}</span>
+</div>
+<span style="font-size: 12px; color: #57526B; line-height: 1.35">{{pc.note}}</span>
+</div>
+</sc-for>
+</div>
+</section>
+
+<section style="background: #FFFFFF; border-radius: 22px; padding: 14px 16px; display: flex; flex-direction: column; gap: 9px; box-shadow: 0 6px 18px rgba(91,79,217,.08); border: 1px solid #DFDCF5">
+<div style="display: flex; justify-content: space-between; align-items: center">
+<span style="font-size: 11px; font-weight: 600; color: #5B4FD9; letter-spacing: .06em">TARGET GRAMMAR · HSK 3</span>
+<span style="font-size: 11.5px; color: #6B6680">2 used · 1 missed</span>
+</div>
+<div style="display: flex; flex-direction: column; gap: 7px">
+<sc-for list="{{grammarChecks}}" as="g" hint-placeholder-count="3">
+<div style="background: #F8F7FD; border-radius: 14px; padding: 9px 11px; display: flex; flex-direction: column; gap: 3px">
+<div style="display: flex; align-items: center; justify-content: space-between; gap: 8px">
+<div style="display: flex; align-items: center; gap: 6px; min-width: 0">
+<span style="font-size: 10.5px; font-weight: 600; color: #5B4FD9; background: #EFEFFF; padding: 2px 7px; border-radius: 7px; flex-shrink: 0">{{g.id}}</span>
+<span style="font-family: 'Noto Sans SC', sans-serif; font-size: 13.5px; font-weight: 600; color: #2A2640">{{g.pattern}}</span>
+</div>
+<span style="font-size: 11px; font-weight: 600; padding: 2px 8px; border-radius: 8px; background: {{g.badgeBg}}; color: {{g.badgeColor}}; flex-shrink: 0">{{g.statusLabel}}</span>
+</div>
+<span style="font-size: 12px; color: #6B6680; line-height: 1.35">{{g.note}}</span>
+</div>
+</sc-for>
+</div>
+</section>
+
+<section style="background: #FFFFFF; border-radius: 22px; padding: 14px 16px; display: flex; flex-direction: column; gap: 10px; box-shadow: 0 6px 18px rgba(91,79,217,.08)">
+<div style="display: flex; justify-content: space-between; align-items: center">
+<span style="font-size: 11px; font-weight: 600; color: #5B4FD9; letter-spacing: .06em">MISTAKES TO FIX · 2</span>
+<span style="font-size: 11.5px; color: #6B6680">1.0× natural audio</span>
+</div>
+<sc-for list="{{fixes}}" as="f" hint-placeholder-count="2">
+<div style="background: #F8F7FD; border-radius: 16px; padding: 11px 12px; display: flex; flex-direction: column; gap: 6px">
+<div style="display: flex; align-items: center; justify-content: space-between; gap: 8px">
+<div style="display: flex; flex-direction: column; gap: 3px; min-width: 0">
+<span style="font-size: 12px; color: #A63B46; text-decoration: line-through"><span style="font-family: 'Noto Sans SC', sans-serif">{{f.wrongZh}}</span> ({{f.wrongPy}})</span>
+<span style="font-size: 15px; font-weight: 600; color: #177860"><span style="font-family: 'Noto Sans SC', sans-serif">{{f.rightZh}}</span> <span style="font-size: 12.5px; font-weight: 500; color: #5B4FD9">{{f.rightPy}}</span></span>
+</div>
+<button type="button" onClick="{{f.play}}" aria-label="{{f.aria}}" style="min-height: 44px; padding: 0 11px; flex-shrink: 0; border-radius: 22px; border: 1px solid {{f.btnBorder}}; background: {{f.btnBg}}; color: {{f.btnColor}}; font: 600 11.5px Inter, sans-serif; display: flex; align-items: center; gap: 5px; cursor: pointer">
+<svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="{{f.btnColor}}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9H4z"></path><path d="M16.5 8.5a5 5 0 0 1 0 7"></path></svg>
+<span>{{f.btnLabel}}</span>
+</button>
+</div>
+<span style="font-size: 12px; color: #6B6680; line-height: 1.35">{{f.note}} <strong style="color: #5B4FD9; font-weight: 600">({{f.grammarId}})</strong></span>
+</div>
+</sc-for>
+</section>
+
+<section style="background: #FFFFFF; border-radius: 22px; padding: 14px 16px; display: flex; flex-direction: column; gap: 10px; box-shadow: 0 6px 18px rgba(59,116,216,.08)">
+<div style="display: flex; justify-content: space-between; align-items: center">
+<span style="font-size: 11px; font-weight: 600; color: #2F68C4; letter-spacing: .06em">PRACTISE SAYING THESE</span>
+<span style="font-size: 11.5px; color: #6B6680">0.75× slow · no tone grading</span>
+</div>
+<sc-for list="{{practices}}" as="p" hint-placeholder-count="2">
+<div style="display: flex; align-items: center; gap: 10px; background: #F5F8FF; border-radius: 16px; padding: 10px 12px">
+<div style="display: flex; flex-direction: column; gap: 3px; flex-grow: 1; min-width: 0">
+<div style="display: flex; align-items: center; gap: 6px; flex-wrap: wrap">
+<span style="font-size: 14.5px; font-weight: 600; color: #2A2640"><span style="font-family: 'Noto Sans SC', sans-serif">{{p.word}}</span> · {{p.pinyin}}</span>
+<span style="font-size: 10.5px; font-weight: 600; color: #2F68C4; background: #E7F0FF; padding: 2px 7px; border-radius: 8px">{{p.reason}}</span>
+</div>
+<span style="font-size: 12px; color: #6B6680; line-height: 1.35">{{p.note}}</span>
+</div>
+<button type="button" onClick="{{p.play}}" aria-label="{{p.aria}}" style="min-height: 44px; padding: 0 11px; flex-shrink: 0; border-radius: 22px; border: 1px solid {{p.btnBorder}}; background: {{p.btnBg}}; color: {{p.btnColor}}; font: 600 11.5px Inter, sans-serif; display: flex; align-items: center; gap: 5px; cursor: pointer">{{p.btnLabel}}</button>
+</div>
+</sc-for>
+</section>
+
+<section style="background: #FFFFFF; border-radius: 22px; padding: 14px 16px; display: flex; flex-direction: column; gap: 10px; box-shadow: 0 6px 18px rgba(47,124,196,.10); border: 1px solid #D5E8FA">
+<div style="display: flex; justify-content: space-between; align-items: center">
+<span style="font-size: 11px; font-weight: 600; color: #2364A3; letter-spacing: .06em">NEW WORDS FOR VOCABULARY</span>
+<span style="font-size: 12px; font-weight: 600; color: #2364A3">{{selectedCount}} selected</span>
+</div>
+<div style="display: flex; flex-direction: column; gap: 8px">
+<sc-for list="{{words}}" as="w" hint-placeholder-count="4">
+<button type="button" onClick="{{w.toggle}}" aria-pressed="{{w.on}}" style="width: 100%; min-height: 52px; text-align: left; border-radius: 14px; border: 1.5px solid {{w.border}}; background: {{w.bg}}; padding: 8px 12px; display: flex; align-items: center; gap: 10px; cursor: pointer">
+<span aria-hidden="true" style="width: 22px; height: 22px; flex-shrink: 0; border-radius: 7px; border: 1.5px solid {{w.boxBorder}}; background: {{w.boxBg}}; display: flex; align-items: center; justify-content: center">
+<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="{{w.checkStroke}}" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg>
+</span>
+<div style="display: flex; flex-direction: column; gap: 1px; flex-grow: 1; min-width: 0">
+<span style="font-size: 15px; font-weight: 600; color: #2A2640"><span style="font-family: 'Noto Sans SC', sans-serif">{{w.word}}</span> <span style="font-size: 12.5px; font-weight: 500; color: #2364A3">{{w.pinyin}}</span></span>
+<span style="font-size: 12px; color: #6B6680">{{w.meaning}}</span>
+</div>
+<span style="font-size: 11px; font-weight: 600; color: #2364A3; background: #EAF6FF; padding: 3px 8px; border-radius: 8px; flex-shrink: 0">{{w.levelLabel}}</span>
+</button>
+</sc-for>
+</div>
+<button type="button" onClick="{{saveWords}}" aria-disabled="{{saveDisabled}}" style="height: 46px; border-radius: 14px; border: 0; background: {{saveBg}}; color: {{saveColor}}; font: 600 14.5px Inter, sans-serif; cursor: {{saveCursor}}">{{saveLabel}}</button>
+</section>
+
+</div>
+
+<footer style="flex-shrink: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px">
+<a href="TalkToMe.dc.html" style="height: 50px; border-radius: 16px; background: rgba(255,255,255,0.92); border: 1px solid #E3E2F2; color: #2A2640; text-decoration: none; display: flex; align-items: center; justify-content: center; font: 600 14.5px Inter, sans-serif">Back to setup</a>
+<a href="TalkToMeSpeaking.dc.html" style="height: 50px; border-radius: 16px; background: linear-gradient(135deg, #6A5AE0 0%, #3B74D8 100%); color: #FFFFFF; text-decoration: none; display: flex; align-items: center; justify-content: center; font: 600 14.5px Inter, sans-serif; box-shadow: 0 8px 18px rgba(91,79,217,.22)">Practise again</a>
+</footer>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+var LEVELS = [
+  { level: 1, label: 'HSK 1', words: 300 },
+  { level: 2, label: 'HSK 2', words: 500 },
+  { level: 3, label: 'HSK 3', words: 1000 },
+  { level: 4, label: 'HSK 4', words: 2000 },
+  { level: 5, label: 'HSK 5', words: 3600 },
+  { level: 6, label: 'HSK 6', words: 5400 },
+  { level: 7, label: 'HSK 7–9', words: 11000 }
+];
+var SLOW_RATE = 0.75;
+var PART_CHECKS = [
+  { part: 'HSK Speaking 3 · Part 1 (Listen & repeat)', state: 'done', note: 'Repeated 7 of 8 sentences completely within 10 s, including 把 (bǎ) and 如果……就…… (rúguǒ…jiù…).' },
+  { part: 'HSK Speaking 3 · Part 2 (Describe a picture)', state: 'partly', note: 'Named people and actions clearly in 15 s; add time or weather details to fill out descriptions.' },
+  { part: 'HSK Speaking 3 · Part 3 (Answer 2 questions)', state: 'done', note: 'Gave clear reasons and weekend examples across both 1.5-minute answers.' }
+];
+var GRAMMAR_CHECKS = [
+  { id: 'G3-067', pattern: '把……放在/到…… (bǎ…fàng zài/dào…)', used: true, note: 'Repeated cleanly in Part 1: 我刚才把伞放在桌子上了 (wǒ gāngcái bǎ sǎn fàng zài zhuōzi shàng le).' },
+  { id: 'G3-086', pattern: '一边……，一边…… (yìbiān…, yìbiān…)', used: true, note: 'Used in Part 2: 他们一边听音乐，一边在公园里跑步 (tāmen yìbiān tīng yīnyuè, yìbiān zài gōngyuán lǐ pǎobù).' },
+  { id: 'G3-087', pattern: '不但……，而且…… (búdàn…, érqiě…)', used: false, note: 'Missed in Part 3 — link two reasons like 秋天不但凉快，而且树特别好看 (qiūtiān búdàn liángkuai, érqiě shù tèbié hǎokàn).' }
+];
+var FIXES = [
+  { id: 'sfix1', wrongZh: '一个新鞋', wrongPy: 'yí gè xīn xié', rightZh: '一双新鞋', rightPy: 'yì shuāng xīn xié', note: 'Use dedicated classifier 双 (shuāng, pair) for shoes instead of 个 (gè).', grammarId: 'G3-012' },
+  { id: 'sfix2', wrongZh: '秋天凉快，树好看', wrongPy: 'qiūtiān liángkuai, shù hǎokàn', rightZh: '秋天不但凉快，而且树特别好看', rightPy: 'qiūtiān búdàn liángkuai, érqiě shù tèbié hǎokàn', note: 'Connect two positive qualities with 不但……，而且…… (búdàn…, érqiě…, not only…, but also…).', grammarId: 'G3-087' }
+];
+var PRACTICE_PHRASES = [
+  { id: 'spr1', word: '锻炼身体', pinyin: 'duànliàn shēntǐ', reason: 'Speech recognition unsure', note: 'To exercise / work out — needed a second pass to transcribe in Part 2. Shadow at 0.75×.' },
+  { id: 'spr2', word: '凉快', pinyin: 'liángkuai', reason: 'Paused mid-sentence', note: 'Pleasantly cool — hesitated before saying it in Part 3. Listen at 0.75× and repeat aloud.' }
+];
+var FEEDBACK_WORDS = [
+  { word: '锻炼', pinyin: 'duànliàn', meanings: ['to exercise, to work out'], level: 3 },
+  { word: '凉快', pinyin: 'liángkuai', meanings: ['pleasantly cool (weather)'], level: 3 },
+  { word: '季节', pinyin: 'jìjié', meanings: ['season'], level: 3 },
+  { word: '双', pinyin: 'shuāng', meanings: ['pair (measure word)'], level: 3 }
+];
+function levelLabelOf(n) {
+  var hit = LEVELS.find(function (l) { return l.level === n; });
+  return hit ? hit.label : 'HSK ' + n;
+}
+function plural(n, singular) { return n + ' ' + (n === 1 ? singular : singular + 's'); }
+
+class Component extends DCLogic {
+  constructor(p) {
+    super(p);
+    this.audioTimer = null;
+    this.state = {
+      picked: { '锻炼': true, '凉快': true, '季节': true },
+      saved: false,
+      playingId: ''
+    };
+    this.saveWords = () => {
+      if (!Object.keys(this.state.picked).length) return;
+      this.setState({ saved: true });
+    };
+  }
+  playClip(clipId, slow) {
+    var self = this;
+    if (this.audioTimer) clearTimeout(this.audioTimer);
+    if (this.state.playingId === clipId) {
+      this.setState({ playingId: '' });
+      return;
+    }
+    this.setState({ playingId: clipId });
+    this.audioTimer = setTimeout(function () { self.setState({ playingId: '' }); }, slow ? 2200 : 1600);
+  }
+  componentWillUnmount() {
+    if (this.audioTimer) clearTimeout(this.audioTimer);
+  }
+  renderVals() {
+    var self = this, st = this.state;
+    var slowTag = SLOW_RATE.toFixed(2) + '×';
+    var partChecks = PART_CHECKS.map(function (pc) {
+      var isDone = pc.state === 'done';
+      var isPartly = pc.state === 'partly';
+      return {
+        part: pc.part, note: pc.note,
+        status: isDone ? 'Done ✓' : isPartly ? 'Partly' : 'Not yet',
+        badgeBg: isDone ? '#E4F7EF' : isPartly ? '#FFF4E0' : '#FCEBEC',
+        badgeColor: isDone ? '#156E58' : isPartly ? '#9A5B0A' : '#A62E3A'
+      };
+    });
+    var grammarChecks = GRAMMAR_CHECKS.map(function (g) {
+      return {
+        id: g.id, pattern: g.pattern, note: g.note,
+        statusLabel: g.used ? 'Used' : 'Missed',
+        badgeBg: g.used ? '#E4F7EF' : '#FFF1E5',
+        badgeColor: g.used ? '#156E58' : '#A84E10'
+      };
+    });
+    var fixes = FIXES.map(function (f) {
+      var on = st.playingId === f.id;
+      return {
+        wrongZh: f.wrongZh, wrongPy: f.wrongPy, rightZh: f.rightZh, rightPy: f.rightPy,
+        note: f.note, grammarId: f.grammarId,
+        btnLabel: on ? 'Playing…' : 'Play',
+        aria: on ? 'Stop playback' : 'Play corrected phrase ' + f.rightPy,
+        btnBg: on ? '#5B4FD9' : '#EFEFFF',
+        btnBorder: on ? '#5B4FD9' : '#DFDCF5',
+        btnColor: on ? '#FFFFFF' : '#5B4FD9',
+        play: function () { self.playClip(f.id, false); }
+      };
+    });
+    var practices = PRACTICE_PHRASES.map(function (p) {
+      var on = st.playingId === p.id;
+      return {
+        word: p.word, pinyin: p.pinyin, reason: p.reason, note: p.note,
+        btnLabel: on ? 'Playing…' : slowTag,
+        aria: on ? 'Stop slow playback' : 'Play ' + p.word + ' (' + p.pinyin + ') at ' + slowTag,
+        btnBg: on ? '#2F68C4' : '#FFFFFF',
+        btnBorder: on ? '#2F68C4' : '#D5E4FA',
+        btnColor: on ? '#FFFFFF' : '#2F68C4',
+        play: function () { self.playClip(p.id, true); }
+      };
+    });
+    var words = FEEDBACK_WORDS.map(function (w) {
+      var on = !!st.picked[w.word];
+      return {
+        word: w.word, pinyin: w.pinyin, meaning: w.meanings[0], levelLabel: levelLabelOf(w.level), on: on,
+        bg: on ? '#F2F9FF' : '#FFFFFF',
+        border: on ? '#2466A6' : '#E3EBF5',
+        boxBg: on ? '#2466A6' : '#FFFFFF',
+        boxBorder: on ? '#2466A6' : '#B8CBE0',
+        checkStroke: on ? '#FFFFFF' : 'transparent',
+        toggle: function () {
+          var next = Object.assign({}, st.picked);
+          if (next[w.word]) delete next[w.word]; else next[w.word] = true;
+          self.setState({ picked: next, saved: false });
+        }
+      };
+    });
+    var count = Object.keys(st.picked).length;
+    var saveLabel = st.saved
+      ? 'Saved ' + plural(count, 'word') + ' to Vocabulary ✓'
+      : count
+        ? 'Save ' + plural(count, 'word') + ' to Vocabulary'
+        : 'Select words to save';
+    return {
+      partChecks: partChecks,
+      grammarChecks: grammarChecks,
+      fixes: fixes,
+      practices: practices,
+      words: words,
+      selectedCount: count,
+      saveWords: this.saveWords,
+      saveLabel: saveLabel,
+      saveBg: st.saved ? '#157A62' : count ? '#2466A6' : '#DCE4EE',
+      saveColor: count ? '#FFFFFF' : '#2A2640',
+      saveDisabled: !count,
+      saveCursor: count ? 'pointer' : 'default'
+    };
+  }
+}
+</script>
+</body>
+</html>

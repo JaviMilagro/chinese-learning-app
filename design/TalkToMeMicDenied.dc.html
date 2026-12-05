@@ -42,15 +42,15 @@ a{color:#5B4FD9}a:hover{color:#3F35A8}
 <div style="display: flex; flex-direction: column; gap: 6px; text-align: center">
 <span style="align-self: center; font-size: 11px; font-weight: 600; color: #A62E3A; background: #FCEBEC; padding: 4px 10px; border-radius: 10px; letter-spacing: .05em">PERMISSION NEEDED</span>
 <h2 style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 21px; font-weight: 600; color: #2A2640">Microphone access is off</h2>
-<p style="margin: 0; font-size: 13.5px; color: #6B6680; line-height: 1.45">Talk To Me needs your microphone so your AI tutor can hear your Mandarin and reply in real time.</p>
+<p style="margin: 0; font-size: 13.5px; color: #6B6680; line-height: 1.45">Talk To Me needs your microphone for live conversations and HSK Speaking practice.</p>
 </div>
 
 <div style="background: #F6F5FB; border-radius: 16px; padding: 12px 14px; display: flex; flex-direction: column; gap: 10px">
 <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px">
 <span style="font-size: 11px; font-weight: 600; color: #6B6680; letter-spacing: .06em">HOW TO TURN IT ON</span>
 <div role="radiogroup" aria-label="Phone platform" style="display: flex; gap: 4px; background: #E9E7F6; border-radius: 10px; padding: 2px">
-<button role="radio" onClick="{{pickIos}}" aria-checked="{{isIos}}" style="min-width: 48px; height: 44px; padding: 0 10px; border-radius: 8px; border: 0; background: {{iosBg}}; color: {{iosColor}}; font: 600 12px Inter, sans-serif; cursor: pointer">iOS</button>
-<button role="radio" onClick="{{pickAndroid}}" aria-checked="{{isAndroid}}" style="min-width: 60px; height: 44px; padding: 0 10px; border-radius: 8px; border: 0; background: {{androidBg}}; color: {{androidColor}}; font: 600 12px Inter, sans-serif; cursor: pointer">Android</button>
+<button type="button" role="radio" onClick="{{pickIos}}" aria-checked="{{isIos}}" style="min-width: 48px; height: 44px; padding: 0 10px; border-radius: 8px; border: 0; background: {{iosBg}}; color: {{iosColor}}; font: 600 12px Inter, sans-serif; cursor: pointer">iOS</button>
+<button type="button" role="radio" onClick="{{pickAndroid}}" aria-checked="{{isAndroid}}" style="min-width: 60px; height: 44px; padding: 0 10px; border-radius: 8px; border: 0; background: {{androidBg}}; color: {{androidColor}}; font: 600 12px Inter, sans-serif; cursor: pointer">Android</button>
 </div>
 </div>
 <div style="display: flex; align-items: center; gap: 10px; font-size: 13px; color: #2A2640">
@@ -69,19 +69,19 @@ a{color:#5B4FD9}a:hover{color:#3F35A8}
 
 <div style="display: flex; align-items: center; gap: 8px; padding: 0 2px">
 <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#1F9E80" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink: 0"><rect x="4" y="11" width="16" height="10" rx="2"></rect><path d="M8 11V7a4 4 0 0 1 8 0v4"></path></svg>
-<span style="font-size: 12px; color: #6B6680; line-height: 1.35">Your mic is only active during live conversations and can be muted at any time.</span>
+<span style="font-size: 12px; color: #6B6680; line-height: 1.35">No microphone audio is stored. Your mic is active only during live practice and can be muted any time.</span>
 </div>
 </section>
 
-<sc-if value="{{settingsOpened}}" hint-placeholder-val="{{ false }}">
+<sc-if value="{{hasToast}}" hint-placeholder-val="{{ false }}">
 <div role="status" style="background: #FFFFFF; border: 1px solid #D4CEFA; border-radius: 14px; padding: 2px 4px 2px 12px; display: flex; align-items: center; justify-content: space-between; gap: 8px; box-shadow: 0 4px 12px rgba(91,79,217,.08)">
-<span style="font-size: 12px; font-weight: 500; color: #453AB8; line-height: 1.35">Opening device Settings… once allowed, tap Try again below.</span>
-<button onClick="{{dismissSettings}}" aria-label="Dismiss Settings notice" style="width: 44px; height: 44px; flex-shrink: 0; border-radius: 22px; border: 0; background: transparent; color: #453AB8; font: 600 18px Inter, sans-serif; cursor: pointer; display: flex; align-items: center; justify-content: center; padding: 0">×</button>
+<span style="font-size: 12px; font-weight: 500; color: #453AB8; line-height: 1.35">{{toast}}</span>
+<button type="button" onClick="{{dismissToast}}" aria-label="Dismiss notice" style="width: 44px; height: 44px; flex-shrink: 0; border-radius: 22px; border: 0; background: transparent; color: #453AB8; font: 600 18px Inter, sans-serif; cursor: pointer; display: flex; align-items: center; justify-content: center; padding: 0">×</button>
 </div>
 </sc-if>
 
 <footer style="margin-top: auto; display: flex; flex-direction: column; gap: 10px">
-<button onClick="{{openSettings}}" style="height: 54px; border-radius: 18px; border: 0; background: linear-gradient(135deg, #6A5AE0 0%, #3B74D8 100%); color: #FFFFFF; font: 600 16px Inter, sans-serif; cursor: pointer; box-shadow: 0 10px 22px rgba(91,79,217,.25)">Open Settings</button>
+<button type="button" onClick="{{openSettings}}" style="height: 54px; border-radius: 18px; border: 0; background: linear-gradient(135deg, #6A5AE0 0%, #3B74D8 100%); color: #FFFFFF; font: 600 16px Inter, sans-serif; cursor: pointer; box-shadow: 0 10px 22px rgba(91,79,217,.25)">Open Settings</button>
 <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px">
 <a href="TalkToMe.dc.html" style="height: 48px; border-radius: 16px; background: rgba(255,255,255,0.92); border: 1px solid #E3E2F2; color: #2A2640; text-decoration: none; display: flex; align-items: center; justify-content: center; font: 600 14.5px Inter, sans-serif">Back to setup</a>
 <a href="TalkToMeLive.dc.html" style="height: 48px; border-radius: 16px; background: #FFFFFF; border: 1.5px solid #CFC8F7; color: #5B4FD9; text-decoration: none; display: flex; align-items: center; justify-content: center; font: 600 14.5px Inter, sans-serif">Try again</a>
@@ -90,74 +90,120 @@ a{color:#5B4FD9}a:hover{color:#3F35A8}
 </div>
 </x-dc>
 <script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+var PLATFORM_STEPS = {
+  ios: { path: 'Learn Chinese → Microphone', step3: 'Allow access, then return and tap Try again' },
+  android: { path: 'Apps → Learn Chinese → Permissions → Microphone', step3: 'Choose Allow while using the app, then tap Try again' }
+};
+function mountNeuralOrb(cv, size, getMode) {
+  if (!cv) return function () {};
+  var ctx = cv.getContext('2d'), DPR = Math.min(window.devicePixelRatio || 1, 2);
+  cv.width = size * DPR; cv.height = size * DPR; ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+  var R = size * 0.36, N = Math.round(size * 0.65), nodes = [], gA = Math.PI * (3 - Math.sqrt(5));
+  for (var i = 0; i < N; i++) {
+    var y = 1 - (i / (N - 1)) * 2, r = Math.sqrt(1 - y * y), th = gA * i, j = 0.94 + Math.random() * 0.12;
+    nodes.push({ x: Math.cos(th) * r * j, y: y * j, z: Math.sin(th) * r * j, glow: 0, size: 0.9 + Math.random() * 0.85 });
+  }
+  var edges = [], adj = nodes.map(function () { return []; });
+  nodes.forEach(function (n, idx) {
+    var ds = nodes.map(function (m, k) { var dx = n.x - m.x, dy = n.y - m.y, dz = n.z - m.z; return { k: k, d: k === idx ? 9 : dx * dx + dy * dy + dz * dz }; });
+    ds.sort(function (a, b) { return a.d - b.d; });
+    for (var q = 0; q < 3; q++) {
+      var b = ds[q].k;
+      if (!adj[idx].some(function (x) { return x === b; })) { edges.push({ a: idx, b: b }); adj[idx].push(b); adj[b].push(idx); }
+    }
+  });
+  var ORB_STYLES = {
+    idle:      { rot: 0.005,  breath: 0,    hue: [205, 65], sat: 85, edge: '128,116,224', glow: '164,148,255', rate: 0.09, cap: 24, sp: 0.024 },
+    agent:     { rot: 0.007,  breath: 0.08, hue: [205, 68], sat: 85, edge: '130,115,226', glow: '164,142,255', rate: 0.22, cap: 40, sp: 0.032 },
+    user:      { rot: 0.004,  breath: 0.05, hue: [168, 38], sat: 82, edge: '31,158,128',  glow: '31,158,128',  rate: 0.14, cap: 26, sp: 0.022 },
+    recording: { rot: 0.006,  breath: 0.07, hue: [348, 18], sat: 82, edge: '196,52,64',   glow: '220,76,88',   rate: 0.20, cap: 32, sp: 0.028 },
+    thinking:  { rot: 0.011,  breath: 0,    hue: [245, 25], sat: 80, edge: '130,115,226', glow: '130,170,255', rate: 0.18, cap: 26, sp: 0.032 },
+    muted:     { rot: 0.0012, breath: 0,    hue: [235, 0],  sat: 18, edge: '140,136,162', glow: '145,140,170', rate: 0.02, cap: 6,  sp: 0.010 },
+    sleeping:  { rot: 0.0012, breath: 0,    hue: [240, 0],  sat: 14, edge: '145,140,168', glow: '165,160,188', rate: 0,    cap: 0,  sp: 0.010 },
+    offline:   { rot: 0.003,  breath: 0,    hue: [32, 14],  sat: 85, edge: '180,140,95',  glow: '235,165,65',  rate: 0.08, cap: 12, sp: 0.016 }
+  };
+  var pulses = [], proj = nodes.map(function () { return { x: 0, y: 0, z: 0, s: 1 }; }), rotY = 0, rotX = 0.35, time = 0, raf = 0;
+  function spawn(f, life, st) {
+    var o = adj[f]; if (!o.length) return;
+    pulses.push({ from: f, to: o[Math.floor(Math.random() * o.length)], p: 0, sp: st.sp * (0.8 + Math.random() * 0.4), hue: st.hue[0] + Math.random() * st.hue[1], life: life });
+  }
+  function frame() {
+    var m = getMode ? getMode() : 'idle', st = ORB_STYLES[m] || ORB_STYLES.idle;
+    time++; rotY += st.rot;
+    var br = st.breath ? (1 + st.breath * Math.sin(time * 0.12)) : 1;
+    var cy = Math.cos(rotY), sy = Math.sin(rotY), cx = Math.cos(rotX), sx = Math.sin(rotX);
+    for (var i = 0; i < nodes.length; i++) {
+      var n = nodes[i], x1 = n.x * cy + n.z * sy, z1 = -n.x * sy + n.z * cy, y2 = n.y * cx - z1 * sx, z2 = n.y * sx + z1 * cx, ps = 1 / (1 - z2 * 0.35);
+      proj[i].x = size / 2 + x1 * R * br * ps; proj[i].y = size / 2 + y2 * R * br * ps; proj[i].z = z2; proj[i].s = ps;
+    }
+    ctx.fillStyle = st.rate ? 'rgba(255,255,255,0.40)' : '#FFFFFF'; ctx.fillRect(0, 0, size, size);
+    var pl = 0.5 + 0.5 * Math.sin(time * 0.06), g = ctx.createRadialGradient(size / 2, size / 2, 0, size / 2, size / 2, R * 1.45);
+    g.addColorStop(0, 'rgba(' + st.glow + ',' + (0.14 + pl * 0.10) + ')'); g.addColorStop(1, 'rgba(255,255,255,0)');
+    ctx.fillStyle = g; ctx.fillRect(0, 0, size, size);
+    for (var e = 0; e < edges.length; e++) {
+      var A = proj[edges[e].a], B = proj[edges[e].b], dep = (A.z + B.z) / 2;
+      ctx.strokeStyle = 'rgba(' + st.edge + ',' + (0.07 + 0.16 * (dep + 1) / 2) + ')'; ctx.lineWidth = 0.85;
+      ctx.beginPath(); ctx.moveTo(A.x, A.y); ctx.lineTo(B.x, B.y); ctx.stroke();
+    }
+    for (var p = pulses.length - 1; p >= 0; p--) {
+      var q = pulses[p]; q.p += q.sp;
+      var A2 = proj[q.from], B2 = proj[q.to], px = A2.x + (B2.x - A2.x) * q.p, py = A2.y + (B2.y - A2.y) * q.p, t0 = Math.max(0, q.p - 0.3);
+      var lg = ctx.createLinearGradient(A2.x + (B2.x - A2.x) * t0, A2.y + (B2.y - A2.y) * t0, px, py);
+      lg.addColorStop(0, 'hsla(' + q.hue + ',' + st.sat + '%,60%,0)'); lg.addColorStop(1, 'hsla(' + q.hue + ',' + st.sat + '%,56%,0.9)');
+      ctx.strokeStyle = lg; ctx.lineWidth = 1.6; ctx.beginPath(); ctx.moveTo(A2.x + (B2.x - A2.x) * t0, A2.y + (B2.y - A2.y) * t0); ctx.lineTo(px, py); ctx.stroke();
+      if (q.p >= 1) { nodes[q.to].glow = st.sat < 30 ? 0.3 : 1; pulses.splice(p, 1); if (q.life > 0) spawn(q.to, q.life - 1, st); }
+    }
+    for (var k = 0; k < nodes.length; k++) {
+      var P = proj[k], nd = nodes[k]; nd.glow *= 0.92;
+      var a = 0.30 + 0.50 * (P.z + 1) / 2, rad = nd.size * P.s * (1 + nd.glow * 1.4);
+      ctx.fillStyle = 'hsla(' + (st.hue[0] + 35 - nd.glow * 30) + ',' + st.sat + '%,' + (64 - nd.glow * 8) + '%,' + Math.min(1, a + nd.glow) + ')';
+      ctx.beginPath(); ctx.arc(P.x, P.y, rad, 0, 6.283); ctx.fill();
+    }
+    if (st.rate && Math.random() < st.rate && pulses.length < st.cap) spawn(Math.floor(Math.random() * nodes.length), 5, st);
+    raf = requestAnimationFrame(frame);
+  }
+  ctx.fillStyle = '#FFFFFF'; ctx.fillRect(0, 0, size, size);
+  var initSt = ORB_STYLES[getMode ? getMode() : 'idle'] || ORB_STYLES.idle;
+  if (initSt.rate) for (var s = 0; s < 4; s++) spawn(Math.floor(Math.random() * nodes.length), 5, initSt);
+  frame();
+  return function () { cancelAnimationFrame(raf); };
+}
+
 class Component extends DCLogic {
   constructor(p) {
     super(p);
     this.cv = null;
-    this.raf = 0;
+    this.stopOrb = null;
+    this.toastTimer = null;
     this.setCanvas = (el) => { this.cv = el; };
-    this.state = { settingsOpened: false, platform: 'ios' };
-    this.openSettings = () => this.setState({ settingsOpened: true });
-    this.dismissSettings = () => this.setState({ settingsOpened: false });
+    this.state = { toast: '', platform: 'ios' };
+    this.openSettings = () => {
+      var self = this;
+      if (this.toastTimer) clearTimeout(this.toastTimer);
+      this.setState({ toast: 'Opening device Settings… once allowed, tap Try again below.' });
+      this.toastTimer = setTimeout(function () { self.setState({ toast: '' }); }, 4000);
+    };
+    this.dismissToast = () => {
+      if (this.toastTimer) clearTimeout(this.toastTimer);
+      this.setState({ toast: '' });
+    };
     this.pickIos = () => this.setState({ platform: 'ios' });
     this.pickAndroid = () => this.setState({ platform: 'android' });
   }
-  componentDidMount() { this.startOrb(); }
-  componentWillUnmount() { cancelAnimationFrame(this.raf); }
-  startOrb() {
-    var cv = this.cv; if (!cv) return;
-    var ctx = cv.getContext('2d'), self = this;
-    var S = 132, DPR = Math.min(window.devicePixelRatio || 1, 2);
-    cv.width = S * DPR; cv.height = S * DPR; ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
-    var R = S * 0.36, N = 72, nodes = [], golden = Math.PI * (3 - Math.sqrt(5));
-    for (var i = 0; i < N; i++) {
-      var y = 1 - (i / (N - 1)) * 2, r = Math.sqrt(1 - y * y), th = golden * i;
-      nodes.push({ x: Math.cos(th) * r, y: y, z: Math.sin(th) * r, size: 1 + Math.random() * 0.7 });
-    }
-    var edges = [], adj = nodes.map(function () { return []; });
-    function add(a, b) {
-      for (var q = 0; q < adj[a].length; q++) if (adj[a][q].to === b) return;
-      edges.push({ a: a, b: b }); adj[a].push({ to: b }); adj[b].push({ to: a });
-    }
-    nodes.forEach(function (n, i) {
-      var ds = nodes.map(function (m, k) { var dx = n.x - m.x, dy = n.y - m.y, dz = n.z - m.z; return { k: k, d: k === i ? 9 : dx * dx + dy * dy + dz * dz }; });
-      ds.sort(function (p, q) { return p.d - q.d; });
-      for (var q = 0; q < 3; q++) add(i, ds[q].k);
-    });
-    var proj = nodes.map(function () { return { x: 0, y: 0, z: 0, s: 1 }; }), rotY = 0, rotX = 0.35;
-    function frame() {
-      rotY += 0.0012;
-      var cy = Math.cos(rotY), sy = Math.sin(rotY), cx = Math.cos(rotX), sx = Math.sin(rotX);
-      for (var i = 0; i < nodes.length; i++) {
-        var n = nodes[i], x1 = n.x * cy + n.z * sy, z1 = -n.x * sy + n.z * cy, y2 = n.y * cx - z1 * sx, z2 = n.y * sx + z1 * cx, ps = 1 / (1 - z2 * 0.35);
-        proj[i].x = S / 2 + x1 * R * ps; proj[i].y = S / 2 + y2 * R * ps; proj[i].z = z2; proj[i].s = ps;
-      }
-      ctx.fillStyle = '#FFFFFF'; ctx.fillRect(0, 0, S, S);
-      var g = ctx.createRadialGradient(S / 2, S / 2, 0, S / 2, S / 2, R * 1.35);
-      g.addColorStop(0, 'rgba(165,160,188,0.14)'); g.addColorStop(1, 'rgba(255,255,255,0)');
-      ctx.fillStyle = g; ctx.fillRect(0, 0, S, S);
-      for (var e = 0; e < edges.length; e++) {
-        var A = proj[edges[e].a], B = proj[edges[e].b], dep = (A.z + B.z) / 2;
-        ctx.strokeStyle = 'rgba(145,140,168,' + (0.07 + 0.14 * (dep + 1) / 2) + ')'; ctx.lineWidth = 0.9;
-        ctx.beginPath(); ctx.moveTo(A.x, A.y); ctx.lineTo(B.x, B.y); ctx.stroke();
-      }
-      for (var k = 0; k < nodes.length; k++) {
-        var P = proj[k], nd = nodes[k];
-        var a = 0.25 + 0.4 * (P.z + 1) / 2;
-        ctx.fillStyle = 'rgba(148,142,175,' + a + ')';
-        ctx.beginPath(); ctx.arc(P.x, P.y, nd.size * P.s, 0, 6.283); ctx.fill();
-      }
-      self.raf = requestAnimationFrame(frame);
-    }
-    frame();
+  componentDidMount() { this.stopOrb = mountNeuralOrb(this.cv, 132, function () { return 'sleeping'; }); }
+  componentWillUnmount() {
+    if (this.stopOrb) this.stopOrb();
+    if (this.toastTimer) clearTimeout(this.toastTimer);
   }
   renderVals() {
     var isIos = this.state.platform === 'ios';
+    var copy = PLATFORM_STEPS[this.state.platform] || PLATFORM_STEPS.ios;
     return {
       setCanvas: this.setCanvas,
-      settingsOpened: this.state.settingsOpened,
+      hasToast: !!this.state.toast,
+      toast: this.state.toast,
       openSettings: this.openSettings,
-      dismissSettings: this.dismissSettings,
+      dismissToast: this.dismissToast,
       pickIos: this.pickIos,
       pickAndroid: this.pickAndroid,
       isIos: isIos,
@@ -166,8 +212,8 @@ class Component extends DCLogic {
       iosColor: isIos ? '#453AB8' : '#2A2640',
       androidBg: !isIos ? '#FFFFFF' : 'transparent',
       androidColor: !isIos ? '#453AB8' : '#2A2640',
-      settingsPath: isIos ? 'Learn Chinese → Microphone' : 'Apps → Learn Chinese → Permissions → Microphone',
-      step3Text: isIos ? 'Allow access, then return and tap Try again' : 'Choose Allow while using the app, then tap Try again'
+      settingsPath: copy.path,
+      step3Text: copy.step3
     };
   }
 }
