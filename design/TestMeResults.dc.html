@@ -96,7 +96,7 @@ a{color:#A8451B}a:hover{color:#863512}
 </div>
 </x-dc>
 <script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
-var EXAM_BLUEPRINT = { level: 3, maxScore: 300, passScore: 180 };
+var EXAM_BLUEPRINT = { level: 3, maxScore: 300, passScore: 180, official: true };
 var PASS_PCT = Math.round((EXAM_BLUEPRINT.passScore / EXAM_BLUEPRINT.maxScore) * 100);
 var RING_RADIUS = 31;
 var RING_CIRC = +(2 * Math.PI * RING_RADIUS).toFixed(1);
@@ -119,8 +119,8 @@ var ROUTE_LABELS = {
   writing: { idle: 'Add to Writing',     done: 'Added to Writing ✓',    name: 'Writing' },
   retest:  { idle: 'Add to Retest',      done: 'Added to Retest ✓',     name: 'Retest' }
 };
-function scoreTone(pct) {
-  return pct >= PASS_PCT
+function scoreTone(pct, passPct) {
+  return pct >= passPct
     ? { bar: '#2FA36B', text: '#1F7A55', bg: '#E3F4EB' }
     : { bar: '#E07A4B', text: '#A8451B', bg: '#FFF0E6' };
 }
@@ -142,11 +142,11 @@ class Component extends DCLogic {
       totalCorrect += sk.correct;
       totalItems += sk.total;
       var pct = Math.round((sk.correct / sk.total) * 100);
-      var tone = scoreTone(pct);
+      var tone = scoreTone(pct, PASS_PCT);
       return { name: sk.name, score: sk.correct + ' / ' + sk.total, pct: pct + '%', bar: tone.bar, color: tone.text };
     });
     var scorePct = Math.round((totalCorrect / totalItems) * 100);
-    var benchTone = scoreTone(scorePct);
+    var benchTone = scoreTone(scorePct, PASS_PCT);
     var ringOffset = (RING_CIRC * (1 - scorePct / 100)).toFixed(1);
     var sentCount = 0;
     var missed = MISSED_ITEMS.map(function (m) {

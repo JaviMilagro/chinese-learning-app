@@ -226,6 +226,7 @@ var LEVELS = [
 ];
 var DEFAULT_LEVEL = 3;
 var HIGHEST_UNLOCKED = 3;
+var HSK4_ESSAY_MIN_CHARS = 80;
 var QUIZ_SIZES = [5, 10, 20];
 var SKILLS_LOW = [
   { id: 'reading', label: 'Reading & Vocab' },
@@ -245,7 +246,7 @@ var EXAM_BLUEPRINTS = {
     pinyinRule: 'Pinyin everywhere',
     pinyinDetail: 'Pinyin appears above all printed Chinese (never on picture-only items).',
     optionsRule: '3 options (A–C) · A–F match',
-    maxScore: 200, passScore: 120, officialPass: true,
+    maxScore: 200, passScore: 120, official: true,
     sections: [
       { id: 'L', name: 'Listening', parts: 4, items: 20, min: 12, approx: true },
       { id: 'R', name: 'Reading', parts: 4, items: 20, min: 20, approx: false }
@@ -260,7 +261,7 @@ var EXAM_BLUEPRINTS = {
     pinyinRule: 'Pinyin everywhere',
     pinyinDetail: 'Pinyin appears above all printed Chinese in Listening, Reading, and Writing.',
     optionsRule: '3 options (A–C) · A–F match',
-    maxScore: 300, passScore: 180, officialPass: true,
+    maxScore: 300, passScore: 180, official: true,
     sections: [
       { id: 'L', name: 'Listening', parts: 3, items: 25, min: 17, approx: true },
       { id: 'R', name: 'Reading', parts: 4, items: 25, min: 25, approx: false },
@@ -277,7 +278,7 @@ var EXAM_BLUEPRINTS = {
     pinyinRule: 'Pinyin on W1 gap only',
     pinyinDetail: 'No pinyin in Listening, Reading, or W2 sentences — only above the write-the-character gap.',
     optionsRule: '3 options (A–C) · A–F match',
-    maxScore: 300, passScore: 180, officialPass: true,
+    maxScore: 300, passScore: 180, official: true,
     sections: [
       { id: 'L', name: 'Listening', parts: 3, items: 30, min: 23, approx: true },
       { id: 'R', name: 'Reading', parts: 3, items: 30, min: 30, approx: false },
@@ -292,18 +293,18 @@ var EXAM_BLUEPRINTS = {
   4: {
     level: 4, listenPlays: 1, transferMin: 5, ibtOnly: false,
     pinyinRule: 'No pinyin',
-    pinyinDetail: '4 options (A–D) throughout. Writing includes an ≥80-character composition.',
+    pinyinDetail: '4 options (A–D) throughout. Writing includes an ≥' + HSK4_ESSAY_MIN_CHARS + '-character composition.',
     optionsRule: '4 options (A–D) · 6-word bank',
-    maxScore: 300, passScore: 180, officialPass: true,
+    maxScore: 300, passScore: 180, official: true,
     sections: [
       { id: 'L', name: 'Listening', parts: 2, items: 32, min: 20, approx: true },
       { id: 'R', name: 'Reading', parts: 3, items: 32, min: 30, approx: false },
-      { id: 'W', name: 'Writing', parts: 2, items: 6, min: 25, approx: false, note: '≥80 chars' }
+      { id: 'W', name: 'Writing', parts: 2, items: 6, min: 25, approx: false, note: '≥' + HSK4_ESSAY_MIN_CHARS + ' chars' }
     ],
     miniSections: [
       { id: 'L', name: 'Listening', parts: 2, items: 8, min: 5, approx: true },
       { id: 'R', name: 'Reading', parts: 3, items: 8, min: 8, approx: false },
-      { id: 'W', name: 'Writing', parts: 2, items: 3, min: 8, approx: false, note: '≥80 chars' }
+      { id: 'W', name: 'Writing', parts: 2, items: 3, min: 8, approx: false, note: '≥' + HSK4_ESSAY_MIN_CHARS + ' chars' }
     ]
   },
   5: {
@@ -311,7 +312,7 @@ var EXAM_BLUEPRINTS = {
     pinyinRule: 'No pinyin',
     pinyinDetail: 'Includes A–E paragraph ordering, picture story (≥100 chars), and essay (≥200 chars).',
     optionsRule: '4 options (A–D) · A–E order',
-    maxScore: 300, passScore: 180, officialPass: false,
+    maxScore: 300, passScore: 180, official: false,
     sections: [
       { id: 'L', name: 'Listening', parts: 2, items: 35, min: 25, approx: true },
       { id: 'R', name: 'Reading', parts: 3, items: 35, min: 35, approx: false },
@@ -328,7 +329,7 @@ var EXAM_BLUEPRINTS = {
     pinyinRule: 'No pinyin',
     pinyinDetail: 'Includes 6-clause passage gaps, practical writing (≥150 chars), and essay (≥300 chars).',
     optionsRule: '4 options (A–D) · 6-clause bank',
-    maxScore: 300, passScore: 180, officialPass: false,
+    maxScore: 300, passScore: 180, official: false,
     sections: [
       { id: 'L', name: 'Listening', parts: 3, items: 40, min: 30, approx: true },
       { id: 'R', name: 'Reading', parts: 3, items: 40, min: 40, approx: false },
@@ -345,7 +346,7 @@ var EXAM_BLUEPRINTS = {
     pinyinRule: 'No pinyin · iBT only',
     pinyinDetail: 'Includes √×〇 items, ≤10-char short answers, chart & ≥600-char essay, and translation.',
     optionsRule: 'A–D · √×〇 · ≤10 chars · iBT only',
-    maxScore: null, passScore: null, officialPass: false,
+    maxScore: null, passScore: null, official: false,
     sections: [
       { id: 'L', name: 'Listening', parts: 3, items: 40, min: 33, approx: true },
       { id: 'R', name: 'Reading', parts: 3, items: 40, min: 50, approx: false },
@@ -365,9 +366,9 @@ var EXAM_BLUEPRINTS = {
 var LAST_MOCK = {
   level: 3,
   sections: [
-    { id: 'L', score: 63 },
-    { id: 'R', score: 57 },
-    { id: 'W', score: 48 }
+    { id: 'L', name: 'Listening', score: 63 },
+    { id: 'R', name: 'Reading', score: 57 },
+    { id: 'W', name: 'Writing', score: 48 }
   ]
 };
 function sumItems(secs) {
@@ -376,8 +377,8 @@ function sumItems(secs) {
 function sumMinutes(secs, transferMin) {
   return secs.reduce(function (sum, s) { return sum + s.min; }, 0) + (transferMin || 0);
 }
-function scoreTone(pct) {
-  return pct >= 60
+function scoreTone(pct, passPct) {
+  return pct >= passPct
     ? { bar: '#2FA36B', text: '#1F7A55', bg: '#E3F4EB' }
     : { bar: '#E07A4B', text: '#A8451B', bg: '#FFF0E6' };
 }
@@ -406,23 +407,21 @@ function formatBlueprintRows(bp, isFull) {
     { name: 'Translation + Speaking', detail: 'T ' + T.items + ' (≈' + T.min + 'm) · S ' + S.items + ' (≈' + S.min + 'm)' }
   ];
 }
-function formatPassMeta(bp) {
-  if (!bp.maxScore) return { label: 'Result', text: 'Band (<7 / 7 / 8 / 9) · 5×100', color: '#57526B' };
-  if (bp.officialPass) return { label: 'Pass mark', text: bp.passScore + ' / ' + bp.maxScore + ' (Est.)', color: '#1F7A55' };
-  return { label: 'Pass mark', text: 'No official pass (' + bp.passScore + ' benchmark)', color: '#57526B' };
+function passMark(bp) {
+  if (!bp.passScore) return 'Band only';
+  var line = bp.passScore + ' / ' + bp.maxScore;
+  return bp.official ? line : (line + ' benchmark (no official pass)');
 }
 function fmtCount(n) {
   return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
 }
 function levelById(id) {
-  for (var i = 0; i < LEVELS.length; i++) {
-    if (LEVELS[i].level === id) return LEVELS[i];
-  }
-  return null;
+  var l = LEVELS.find(function (x) { return x.level === id; });
+  if (!l) throw new Error('Unknown HSK level: ' + id);
+  return l;
 }
 function unlockHint(highest) {
-  var lv = levelById(highest);
-  return 'Pass the ' + (lv ? lv.label : ('HSK ' + highest)) + ' mock to unlock';
+  return 'Pass the ' + levelById(highest).label + ' mock to unlock';
 }
 class Component extends DCLogic {
   constructor(p) {
@@ -445,7 +444,7 @@ class Component extends DCLogic {
   }
   renderVals() {
     var self = this, st = this.state;
-    var lvObj = levelById(st.level) || levelById(DEFAULT_LEVEL);
+    var lvObj = levelById(st.level);
     var bp = EXAM_BLUEPRINTS[lvObj.level];
     var isQuick = st.tab === 'quick';
     var isFull = st.mockLength === 'full';
@@ -459,21 +458,21 @@ class Component extends DCLogic {
     var miniTimeText = '~' + miniMin + ' min';
     var fullSub = fullItems + ' items · ' + fullTimeText;
     var miniSub = miniItems + ' items · ' + miniTimeText;
-    var passMeta = formatPassMeta(bp);
     var lastBp = EXAM_BLUEPRINTS[LAST_MOCK.level];
     var lastLv = levelById(LAST_MOCK.level);
     var lastTotal = LAST_MOCK.sections.reduce(function (sum, s) { return sum + s.score; }, 0);
-    var lastPct = lastBp.maxScore ? Math.round((lastTotal / lastBp.maxScore) * 100) : 0;
-    var lastPassed = lastBp.passScore ? lastTotal >= lastBp.passScore : lastPct >= 60;
-    var lastTone = scoreTone(lastPassed ? 100 : 0); // colour follows the exact pass verdict, not the rounded percentage
+    var lastPassPct = (lastBp.passScore && lastBp.maxScore) ? Math.round((lastBp.passScore / lastBp.maxScore) * 100) : 100;
+    var lastPassed = lastBp.passScore ? lastTotal >= lastBp.passScore : false;
+    var lastTone = scoreTone(lastPassed ? 100 : 0, lastPassPct); // colour follows the exact pass verdict, not the rounded percentage
     var lastPartsLine = LAST_MOCK.sections.map(function (s) { return s.id + ' ' + s.score; }).join(' · ');
     var lastPtsGap = lastBp.passScore ? Math.max(0, lastBp.passScore - lastTotal) : 0;
     var lastGapText = lastPtsGap > 0 ? (lastPtsGap + (lastPtsGap === 1 ? ' pt' : ' pts') + ' to pass') : 'Passed';
     var highestLv = levelById(HIGHEST_UNLOCKED);
     var highestBp = EXAM_BLUEPRINTS[HIGHEST_UNLOCKED];
-    var nextLv = levelById(HIGHEST_UNLOCKED + 1);
+    var maxLevel = LEVELS[LEVELS.length - 1].level;
+    var nextLv = HIGHEST_UNLOCKED < maxLevel ? levelById(HIGHEST_UNLOCKED + 1) : null;
     var unlockFooterPrefix = nextLv && highestBp && highestBp.passScore
-      ? ('Pass the ' + highestLv.label + ' mock (≥ ' + highestBp.passScore + ' / ' + highestBp.maxScore + ') to unlock ' + nextLv.label + '. HSK Speaking 3–6 practice is in')
+      ? ('Pass the ' + highestLv.label + ' mock (≥ ' + passMark(highestBp) + ') to unlock ' + nextLv.label + '. HSK Speaking 3–6 practice is in')
       : 'HSK Speaking 3–6 practice is in';
     var levelOptions = LEVELS.map(function (lv) {
       var locked = lv.level > HIGHEST_UNLOCKED;
@@ -556,9 +555,9 @@ class Component extends DCLogic {
       mockSummaryLine: isFull ? fullSub : miniSub,
       audioBadge: 'Audio auto-play ×' + bp.listenPlays,
       sections: formatBlueprintRows(bp, isFull),
-      passLabel: passMeta.label,
-      passText: passMeta.text,
-      passColor: passMeta.color,
+      passLabel: bp.passScore ? 'Pass mark' : 'Result',
+      passText: passMark(bp),
+      passColor: bp.official ? '#1F7A55' : '#57526B',
       pinyinRule: bp.pinyinRule,
       optionsRule: bp.optionsRule,
       lastMockBadge: lastTotal + '/' + lastBp.maxScore,

@@ -132,17 +132,20 @@ var LEVELS = [
   { level: 6, label: 'HSK 6', words: 5400 },
   { level: 7, label: 'HSK 7–9', words: 11000 }
 ];
-var EXAM_BLUEPRINT = { level: 3, maxScore: 300, passScore: 180, officialPass: true };
-var SECTION_SCORES = [
-  { name: 'Listening', val: 63 },
-  { name: 'Reading', val: 57 },
-  { name: 'Writing', val: 48 }
-];
+var EXAM_BLUEPRINT = { level: 3, maxScore: 300, passScore: 180, official: true };
+var LAST_MOCK = {
+  level: 3,
+  sections: [
+    { id: 'L', name: 'Listening', score: 63 },
+    { id: 'R', name: 'Reading', score: 57 },
+    { id: 'W', name: 'Writing', score: 48 }
+  ]
+};
 var PART_ACCURACY = [
   { label: 'L1 Picture match', correct: 8, total: 10 },
   { label: 'L2–L3 Dialogues & talks', correct: 11, total: 20 },
   { label: 'R2 Word-bank gaps', correct: 5, total: 10 },
-  { label: 'W1–W2 Char & Photo', estScore: 48 }
+  { label: 'W1–W2 Char & Photo', sectionId: 'W' }
 ];
 var MISSED_ITEMS = [
   { id: 'tigao', word: '提高', pinyin: 'tígāo', part: 'R2 Q42', dest: 'vocab',
@@ -158,13 +161,22 @@ var ROUTE_LABELS = {
   retest:  { idle: 'Add to Retest',      done: 'Added to Retest ✓',     name: 'Retest' }
 };
 function levelById(id) {
-  for (var i = 0; i < LEVELS.length; i++) {
-    if (LEVELS[i].level === id) return LEVELS[i];
-  }
-  return null;
+  var l = LEVELS.find(function (x) { return x.level === id; });
+  if (!l) throw new Error('Unknown HSK level: ' + id);
+  return l;
 }
-function scoreTone(pct) {
-  return pct >= 60
+function mockSectionById(id) {
+  var s = LAST_MOCK.sections.find(function (x) { return x.id === id; });
+  if (!s) throw new Error('Unknown mock section: ' + id);
+  return s;
+}
+function passMark(bp) {
+  if (!bp.passScore) return 'Band only';
+  var line = bp.passScore + ' / ' + bp.maxScore;
+  return bp.official ? line : (line + ' benchmark (no official pass)');
+}
+function scoreTone(pct, passPct) {
+  return pct >= passPct
     ? { bar: '#2FA36B', text: '#1F7A55', bg: '#E3F4EB' }
     : { bar: '#E07A4B', text: '#A8451B', bg: '#FFF0E6' };
 }
@@ -176,20 +188,23 @@ class Component extends DCLogic {
   renderVals() {
     var self = this, st = this.state;
     var bp = EXAM_BLUEPRINT;
-    var curLv = levelById(bp.level);
-    var nextLv = levelById(bp.level + 1);
-    var totalScore = SECTION_SCORES.reduce(function (sum, s) { return sum + s.val; }, 0);
-    var sectionScores = SECTION_SCORES.map(function (s) {
-      var tone = scoreTone(s.val);
-      return { name: s.name, val: s.val, pct: s.val + '%', bar: tone.bar };
+    var passPct = Math.round((bp.passScore / bp.maxScore) * 100);
+    var curLv = levelById(LAST_MOCK.level);
+    var maxLevel = LEVELS[LEVELS.length - 1].level;
+    var nextLv = LAST_MOCK.level < maxLevel ? levelById(LAST_MOCK.level + 1) : null;
+    var totalScore = LAST_MOCK.sections.reduce(function (sum, s) { return sum + s.score; }, 0);
+    var sectionScores = LAST_MOCK.sections.map(function (s) {
+      var tone = scoreTone(s.score, passPct);
+      return { name: s.name, val: s.score, pct: s.score + '%', bar: tone.bar };
     });
     var parts = PART_ACCURACY.map(function (pt) {
-      var pctNum = typeof pt.estScore === 'number'
-        ? pt.estScore
+      var estScore = pt.sectionId ? mockSectionById(pt.sectionId).score : null;
+      var pctNum = estScore !== null
+        ? estScore
         : Math.round((pt.correct / pt.total) * 100);
-      var tone = scoreTone(pctNum);
-      var scoreText = typeof pt.estScore === 'number'
-        ? (pt.estScore + ' est.')
+      var tone = scoreTone(pctNum, passPct);
+      var scoreText = estScore !== null
+        ? (estScore + ' est.')
         : (pt.correct + ' / ' + pt.total);
       return { label: pt.label, score: scoreText, pct: pctNum + '%', bar: tone.bar, col: tone.text };
     });
@@ -213,18 +228,18 @@ class Component extends DCLogic {
       };
     });
     var passed = totalScore >= bp.passScore;
-    var verdictTone = scoreTone(passed ? 100 : 0); // colour follows the exact pass verdict, not the rounded percentage
+    var verdictTone = scoreTone(passed ? 100 : 0, passPct); // colour follows the exact pass verdict, not the rounded percentage
     var ptsLeft = bp.passScore - totalScore;
     var unlockLabel = nextLv ? (nextLv.label + ' unlocked') : 'Passed';
     return {
-      passRuleLine: 'Official ' + curLv.label + ' pass line is ' + bp.passScore + ' / ' + bp.maxScore + '.',
+      passRuleLine: (bp.official ? ('Official ' + curLv.label + ' pass line is ') : (curLv.label + ': ')) + passMark(bp) + '.',
       verdict: passed ? unlockLabel : (ptsLeft + (ptsLeft === 1 ? ' pt' : ' pts') + ' to pass'),
       verdictBg: verdictTone.bg,
       verdictColor: verdictTone.text,
       totalScore: totalScore,
       maxScore: bp.maxScore,
       passLine: bp.passScore,
-      writingScore: SECTION_SCORES[2].val,
+      writingScore: mockSectionById('W').score,
       sectionScores: sectionScores,
       parts: parts,
       missed: missed,

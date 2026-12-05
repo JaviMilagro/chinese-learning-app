@@ -262,6 +262,8 @@ Before any Quick Quiz or HSK Mock item for level `N` (`1..7`) is accepted into t
 
 ## 6. Timing, Navigation & Auto-Submit Behaviour (HSK Mock)
 
+**Shared section deadline (`docs/code-standards.md` §1 `countdown`):** In the app, each section's deadline (`deadline`, ms epoch) lives in the exam session — set once when the section starts and read by every screen of that section via `useCountdown(deadline)` so moving between screens within a section never restarts the clock. Remaining seconds are derived from the deadline (`Math.max(0, Math.ceil((deadline - now) / 1000))`) on a `1000 ms` tick, cleared on unmount and at `0:00`, and formatted via shared `format.duration(sec)` (`m:ss`).
+
 1. **Listening Section (Audio-Paced & Locked)**
    - Starts automatically on entering Section 1 (spoken section instructions play first, followed by each part's spoken example where applicable).
    - **Play counts:** `2` plays at HSK 1–3 (with a `~3 s` gap for short HSK 1 items and `~6–8 s` for HSK 2–3 dialogues); `1` play at HSK 4–6 and 7–9.
@@ -271,7 +273,7 @@ Before any Quick Quiz or HSK Mock item for level `N` (`1..7`) is accepted into t
    - **Paper vs. Computer transfer pause:** In Paper mode, a `3:00` (HSK 1–2) or `5:00` (HSK 3–6) answer-transfer pause runs on `TestMeMockTransition.dc.html` with a `"Skip wait"` button. Computer (iBT) mode skips it directly.
 
 2. **Reading & Writing Sections (Per-Section Countdown + Free Navigation)**
-   - Each section runs its own independent countdown timer (full official duration or proportional Mini Mock duration), formatted via shared `format.duration(sec)` (`m:ss`).
+   - Each section runs its own independent session deadline (full official duration or proportional Mini Mock duration), shared across every screen belonging to that section (for example, Reading's single deadline spans `TestMeMockPicMatch`, `TestMeMockReplyMatch`, `TestMeMockWordBank`, `TestMeMockReading`, and `TestMeMockOrder`).
    - Candidates can move freely between items within the active section, jump via numbered item strips, reassign A–F matching letters, reorder A–E paragraphs, clear/rewrite characters, and edit essays until time expires.
    - **Warning states:** Timer turns warning orange at `5:00` remaining and red at `1:00`.
    - **Auto-submit at `0:00`:** When a section timer reaches `0:00`, all inputs freeze, answers are saved as-is (unanswered items recorded as skipped), a brief *"Time's up — section submitted"* state fires, and the app advances automatically to `TestMeMockTransition.dc.html` (or `TestMeMockResults.dc.html` after the final section).
@@ -289,11 +291,11 @@ Real CTI report scores use proprietary IRT scaling; Test Me therefore labels eve
   - HSK 3 Writing (5 character items + 5 photo sentences): `round(0.5 × charPct + 0.5 × mean(aiSentenceScores))`
   - HSK 4 Writing (5 photo sentences + 1 composition ≥80字): `round(0.5 × mean(aiSentenceScores) + 0.5 × aiEssayScore)`
   - HSK 5–6 Writing (2 compositions): weighted average of the two AI rubric scores (`0.4 × W1 + 0.6 × W2`).
-- **Total & Pass Display (all 4 official report layouts):**
-  - **HSK 1:** `Listening + Reading` out of **200** · Pass line **120 / 200**.
-  - **HSK 2–4:** `Listening + Reading + Writing` out of **300** · Pass line **180 / 300**. Passing unlocks the next HSK level (`highest_unlocked_level = max(highest_unlocked_level, level + 1)`).
-  - **HSK 5–6:** `Listening + Reading + Writing` out of **300** · Display **"No official pass mark (180 is a common benchmark)"** (UNVERIFIED secondary benchmark) — never a hard pass/fail verdict.
-  - **HSK 7–9:** Five `0–100` section bars (`Listening`, `Reading`, `Writing`, `Translation`, `Speaking`) + estimated band (`Below HSK 7`, `HSK 7`, `HSK 8`, `HSK 9`) derived from the mean of the five bars (`<60` / `60–74` / `75–87` / `≥88` as a transparent app heuristic, explicitly marked estimated — no pass/fail verdict).
+- **Total & Pass Display (all 4 official report layouts, formatted via shared `passMark(bp)` from `{ maxScore, passScore, official }`):**
+  - **HSK 1:** `Listening + Reading` out of **200** · Pass mark **`120 / 200`**.
+  - **HSK 2–4:** `Listening + Reading + Writing` out of **300** · Pass mark **`180 / 300`**. Passing unlocks the next HSK level (`highest_unlocked_level = max(highest_unlocked_level, level + 1)`).
+  - **HSK 5–6:** `Listening + Reading + Writing` out of **300** · Display **`180 / 300 benchmark (no official pass)`** (UNVERIFIED secondary benchmark) — never a hard pass/fail verdict.
+  - **HSK 7–9:** Five `0–100` section bars (`Listening`, `Reading`, `Writing`, `Translation`, `Speaking`) · Display **`Band only`** plus estimated band (`Below HSK 7`, `HSK 7`, `HSK 8`, `HSK 9`) derived from the mean of the five bars (`<60` / `60–74` / `75–87` / `≥88` as a transparent app heuristic, explicitly marked estimated — no pass/fail verdict).
 - **Results Page Hierarchy (`TestMeMockResults.dc.html`):**
   1. **Top:** Official-style score report card (section scores /100, total /200 or /300 or band, pass line, level-unlock badge when passed).
   2. **Middle:** Teaching layer — **Per-part accuracy** (`L1 Picture match: 9/10`, `R2 Word-bank gaps: 7/10`, etc.) + **AI Writing Feedback** entry card (`TestMeWritingFeedback.dc.html`).
@@ -362,12 +364,12 @@ Audio will come from the product owner's **ElevenLabs** account. No audio is gen
 
 | Asset Group | What Gets Spoken | Voices | Play Count & Speed | Generation Strategy |
 | :--- | :--- | :--- | :--- | :--- |
-| **Mock section & part instructions** | Standard Chinese exam narration: e.g. `"第一部分，一共5个题，每题听两次。"` / `"第二部分，一共18个题，每题听一次。"` + spoken worked example (`"例如：…"`) | 1 consistent native Standard Mandarin (`普通话 Pǔtōnghuà`) female announcer voice | Played once before each section/part at `1.0×` | **Pre-generated**, reused across mock forms at the same level |
-| **Mock listening stimuli (HSK 1–3)** | Short phrases (`"他在喝茶。"`), questions, 2-line and 4-line dialogues, short monologues | Pool of **2–4 native Standard Mandarin voices** (at least 1 female + 1 male for 2-speaker dialogues) | **×2** (client plays clip, waits `3 s` at HSK 1 or `6–8 s` at HSK 2–3, plays clip again) · `1.0×` only (no slow variant in Mock) | **Pre-generated**, keyed by `stimulusId` |
-| **Mock listening stimuli (HSK 4–6 & 7–9)** | Longer dialogues, monologues, news reports, interviews (e.g. HSK 4 L2 `hsk4-l2-s07` company relocation monologue) | Pool of **4 native Standard Mandarin voices** (2 female + 2 male for interviews/dialogues) | **×1 only** · `1.0×` natural native speed | **Pre-generated**, keyed by `stimulusId` |
+| **Mock section & part instructions** | Standard Chinese exam narration: e.g. `"第一部分，一共5个题，每题听两次。"` / `"第二部分，一共18个题，每题听一次。"` + spoken worked example (`"例如：…"`) | 1 consistent native Standard Mandarin (`普通话 Pǔtōnghuà`) female announcer voice | Played once before each section/part at `1×` | **Pre-generated**, reused across mock forms at the same level |
+| **Mock listening stimuli (HSK 1–3)** | Short phrases (`"他在喝茶。"`), questions, 2-line and 4-line dialogues, short monologues | Pool of **2–4 native Standard Mandarin voices** (at least 1 female + 1 male for 2-speaker dialogues) | **×2** (client plays clip, waits `3 s` at HSK 1 or `6–8 s` at HSK 2–3, plays clip again) · `1×` only (no slow variant in Mock) | **Pre-generated**, keyed by `stimulusId` |
+| **Mock listening stimuli (HSK 4–6 & 7–9)** | Longer dialogues, monologues, news reports, interviews (e.g. HSK 4 L2 `hsk4-l2-s07` company relocation monologue) | Pool of **4 native Standard Mandarin voices** (2 female + 2 male for interviews/dialogues) | **×1 only** · `1×` natural native speed | **Pre-generated**, keyed by `stimulusId` |
 | **Mock spoken questions (`问：…`)** | Question number + `"问：…"` read by announcer (e.g. `"第20题，问：关于新公司，可以知道什么？"`) | Same announcer voice (distinct from dialogue speakers) | Plays immediately after the stimulus (×2 at HSK 1–3 if part of item, ×1 at HSK 4+); followed by `~15 s` silent answer window | **Pre-generated**, keyed by `itemId` |
-| **Quick Quiz listening clips** | Exam-shaped standalone clips + spoken question (e.g. `今天地铁人太多了，我打算骑自行车去公司。问：他打算怎么去公司？`) | Pool of 2–4 native Mandarin voices + announcer for spoken question | Unlimited learner replays; **`1.0×` normal + `0.75×` slow** (dedicated slow render preferred for clean Mandarin tones) | **Pre-generated**, keyed by Quick Quiz `itemId` |
-| **Post-test review word audio** | Isolated target word pronunciation on Results & Writing Feedback | Single native Mandarin female voice (shared with Vocabulary & Writing sections) | Learner-triggered `1.0×` | **Pre-generated**, shared by word ID |
+| **Quick Quiz listening clips** | Exam-shaped standalone clips + spoken question (e.g. `今天地铁人太多了，我打算骑自行车去公司。问：他打算怎么去公司？`) | Pool of 2–4 native Mandarin voices + announcer for spoken question | Unlimited learner replays; **`1×` normal + `0.75×` slow** (formatted via `format.rate`; dedicated slow render preferred for clean Mandarin tones) | **Pre-generated**, keyed by Quick Quiz `itemId` |
+| **Post-test review word audio** | Isolated target word pronunciation on Results & Writing Feedback | Single native Mandarin female voice (shared with Vocabulary & Writing sections) | Learner-triggered `1×` | **Pre-generated**, shared by word ID |
 
 ---
 

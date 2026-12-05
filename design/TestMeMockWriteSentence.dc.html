@@ -176,7 +176,16 @@ var EXAM_SECTIONS = [
   { id: 'W', items: 10, min: 20 }
 ];
 var EXAM_TOTAL = EXAM_SECTIONS.reduce(function (s, x) { return s + x.items; }, 0);
-var INITIAL_SEC_LEFT = EXAM_SECTIONS[2].min * 60 - 435;
+var SECTION_ID = 'W';
+var SECTION_STARTED_SEC_AGO = 435; // demo fixture
+function sectionById(id) {
+  var s = EXAM_SECTIONS.find(function (x) { return x.id === id; });
+  if (!s) throw new Error('Unknown exam section: ' + id);
+  return s;
+}
+function remainingSeconds(deadline, now) {
+  return Math.max(0, Math.ceil((deadline - now) / 1000));
+}
 var ITEMS = [
   { num: 66, word: '比赛', aria: 'Illustration: students playing a soccer match on a school field' },
   { num: 67, word: '安静', aria: 'Illustration: a student reading quietly at a library desk beside bookshelves' },
@@ -201,7 +210,7 @@ class Component extends DCLogic {
   constructor(p) {
     super(p);
     var now = Date.now();
-    this.deadline = now + INITIAL_SEC_LEFT * 1000;
+    var section = sectionById(SECTION_ID);
     this.timer = null;
     this.state = {
       idx: 0,
@@ -212,36 +221,34 @@ class Component extends DCLogic {
         3: '',
         4: ''
       },
+      deadline: now + (section.min * 60 - SECTION_STARTED_SEC_AGO) * 1000,
       now: now
     };
     this.onType = (e) => {
-      if (this.remainingSec(Date.now()) === 0) return;
+      if (remainingSeconds(this.state.deadline, Date.now()) === 0) return;
       var next = Object.assign({}, this.state.texts);
       next[this.state.idx] = e.target ? e.target.value : '';
       this.setState({ texts: next });
     };
     this.clearText = () => {
-      if (this.remainingSec(Date.now()) === 0) return;
+      if (remainingSeconds(this.state.deadline, Date.now()) === 0) return;
       var next = Object.assign({}, this.state.texts);
       next[this.state.idx] = '';
       this.setState({ texts: next });
     };
   }
-  remainingSec(now) {
-    return Math.max(0, Math.ceil((this.deadline - now) / 1000));
-  }
   componentDidMount() {
     var self = this;
     this.timer = setInterval(function () {
       var now = Date.now();
-      if (self.remainingSec(now) === 0 && self.timer) { clearInterval(self.timer); self.timer = null; }
+      if (remainingSeconds(self.state.deadline, now) === 0 && self.timer) { clearInterval(self.timer); self.timer = null; }
       self.setState({ now: now });
     }, 1000);
   }
   componentWillUnmount() { if (this.timer) { clearInterval(this.timer); this.timer = null; } }
   renderVals() {
     var self = this, st = this.state;
-    var secLeft = this.remainingSec(st.now);
+    var secLeft = remainingSeconds(st.deadline, st.now);
     var expired = secLeft === 0;
     var tSt = timerStyle(secLeft);
     var item = ITEMS[st.idx];

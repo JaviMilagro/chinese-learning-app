@@ -82,24 +82,56 @@ a{color:#A8451B}a:hover{color:#863512}
 </div>
 </x-dc>
 <script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+var LEVELS = [
+  { level: 1, label: 'HSK 1', words: 300 },
+  { level: 2, label: 'HSK 2', words: 500 },
+  { level: 3, label: 'HSK 3', words: 1000 },
+  { level: 4, label: 'HSK 4', words: 2000 },
+  { level: 5, label: 'HSK 5', words: 3600 },
+  { level: 6, label: 'HSK 6', words: 5400 },
+  { level: 7, label: 'HSK 7–9', words: 11000 }
+];
+var EXAM_BLUEPRINT = { level: 3, maxScore: 300, passScore: 180, official: true };
+var PASS_PCT = Math.round((EXAM_BLUEPRINT.passScore / EXAM_BLUEPRINT.maxScore) * 100);
+var HSK4_ESSAY_MIN_CHARS = 80;
+var LAST_MOCK = {
+  level: 3,
+  sections: [
+    { id: 'L', name: 'Listening', score: 63 },
+    { id: 'R', name: 'Reading', score: 57 },
+    { id: 'W', name: 'Writing', score: 48 }
+  ]
+};
 var ROUTE_LABELS = {
   vocab:  { idle: 'Save to Vocabulary', done: 'Saved to Vocabulary ✓', name: 'Vocabulary' },
   retest: { idle: 'Add to Retest',      done: 'Added to Retest ✓',     name: 'Retest' }
 };
+function levelById(id) {
+  var l = LEVELS.find(function (x) { return x.level === id; });
+  if (!l) throw new Error('Unknown HSK level: ' + id);
+  return l;
+}
+function mockSectionById(id) {
+  var s = LAST_MOCK.sections.find(function (x) { return x.id === id; });
+  if (!s) throw new Error('Unknown mock section: ' + id);
+  return s;
+}
 function countHanzi(s) {
   return (s || '').replace(/[^\u4e00-\u9fff]/g, '').length;
 }
-function scoreTone(pct) {
-  return pct >= 60
+function scoreTone(pct, passPct) {
+  return pct >= passPct
     ? { bar: '#2FA36B', text: '#1F7A55', bg: '#E3F4EB' }
     : { bar: '#E07A4B', text: '#A8451B', bg: '#FFF0E6' };
 }
+var WRITING_SCORE = mockSectionById('W').score;
+var LAST_LEVEL_LABEL = levelById(LAST_MOCK.level).label;
 var TASKS = {
   sent: {
-    eyebrow: 'HSK 3 WRITING · SECTION 48 / 100',
+    eyebrow: LAST_LEVEL_LABEL.toUpperCase() + ' WRITING · SECTION ' + WRITING_SCORE + ' / 100',
     itemTag: 'Q66',
-    rubricHeading: 'W2 Q66 RUBRIC · SECTION AVG 48/100',
-    grammarBadge: 'HSK 3 · W2',
+    rubricHeading: 'W2 Q66 RUBRIC · SECTION AVG ' + WRITING_SCORE + '/100',
+    grammarBadge: LAST_LEVEL_LABEL + ' · W2',
     requiredWord: '比赛',
     requiredPinyin: 'bǐsài',
     minChars: null,
@@ -107,7 +139,7 @@ var TASKS = {
       { name: 'Photo & Word Fit', score: 23, max: 25, note: 'Accurately describes the school soccer match using 比赛 (bǐsài).' },
       { name: 'Grammar & Structure', score: 20, max: 25, note: 'Expand the action with 来参加了 (lái cānjiā le) so it matches the active players in the photo.' },
       { name: 'Vocabulary', score: 21, max: 25, note: 'Natural HSK 1–3 words: 下午 (xiàwǔ), 学校 (xuéxiào), 同学们 (tóngxuémen), 高兴 (gāoxìng).' },
-      { name: 'Characters & Punctuation', score: 20, max: 25, note: 'Correct simplified characters and punctuation throughout (W1 chars 2/5 pulled section to 48/100).' }
+      { name: 'Characters & Punctuation', score: 20, max: 25, note: 'Correct simplified characters and punctuation throughout (W1 chars 2/5 pulled section to ' + WRITING_SCORE + '/100).' }
     ],
     yourText: '今天下午我们学校有足球比赛，同学们都很高兴。',
     corrBefore: '今天下午我们学校有足球比赛，同学们都',
@@ -117,13 +149,13 @@ var TASKS = {
     vocabWord: '比赛 (bǐsài)'
   },
   essay: {
-    eyebrow: 'HSK 4 WRITING · SAMPLE RUBRIC',
+    eyebrow: levelById(4).label.toUpperCase() + ' WRITING · SAMPLE RUBRIC',
     itemTag: 'Q70',
     rubricHeading: 'W2 Q70 RUBRIC · ESTIMATED SCORE',
     grammarBadge: 'G2-052 · G3-060 · G4-067',
     requiredWord: null,
     requiredPinyin: null,
-    minChars: 80,
+    minChars: HSK4_ESSAY_MIN_CHARS,
     criteria: [
       { name: 'Task & Content', score: 22, max: 25, note: 'Clearly explains both your daily method and why it works.' },
       { name: 'Grammar & Accuracy', score: 18, max: 25, note: 'Use 坚持下来以后 (jiānchí xiàlái yǐhòu, G3-060) and 提高得很快 (tígāo de hěn kuài, G2-052).' },
@@ -172,12 +204,12 @@ class Component extends DCLogic {
       totalScore += c.score;
       totalMax += c.max;
       var pct = Math.round((c.score / c.max) * 100);
-      var tone = scoreTone(pct);
+      var tone = scoreTone(pct, PASS_PCT);
       var note = c.note || (hanziCount + ' hanzi meets the ≥' + t.minChars + '-character minimum with clean punctuation.');
       return { name: c.name, pts: c.score + ' / ' + c.max, pct: pct + '%', bar: tone.bar, col: tone.text, note: note };
     });
     var scorePct = totalMax ? Math.round((totalScore / totalMax) * 100) : 0;
-    var headerTone = scoreTone(scorePct);
+    var headerTone = scoreTone(scorePct, PASS_PCT);
     var lengthBadge = t.minChars
       ? (hanziCount + ' / ' + t.minChars + ' chars ✓')
       : ('Used ' + t.requiredWord + ' (' + t.requiredPinyin + ') ✓');

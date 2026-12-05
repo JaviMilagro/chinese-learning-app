@@ -173,7 +173,16 @@ var EXAM_SECTIONS = [
   { id: 'W', items: 10, min: 10 }
 ];
 var EXAM_TOTAL = EXAM_SECTIONS.reduce(function (s, x) { return s + x.items; }, 0);
-var INITIAL_SEC_LEFT = EXAM_SECTIONS[1].min * 60 - 48;
+var SECTION_ID = 'R';
+var SECTION_STARTED_SEC_AGO = 48; // demo fixture
+function sectionById(id) {
+  var s = EXAM_SECTIONS.find(function (x) { return x.id === id; });
+  if (!s) throw new Error('Unknown exam section: ' + id);
+  return s;
+}
+function remainingSeconds(deadline, now) {
+  return Math.max(0, Math.ceil((deadline - now) / 1000));
+}
 function fmtDuration(sec) {
   var m = Math.floor(sec / 60);
   var s = sec % 60;
@@ -188,7 +197,7 @@ class Component extends DCLogic {
   constructor(p) {
     super(p);
     var now = Date.now();
-    this.deadline = now + INITIAL_SEC_LEFT * 1000;
+    var section = sectionById(SECTION_ID);
     this.items = [
       { num: 26, tokens: [{ py: 'Wǒ', zh: '我' }, { py: 'měitiān', zh: '每天' }, { py: 'zǎoshang', zh: '早上' }, { py: 'dōu', zh: '都' }, { py: 'hē', zh: '喝' }, { py: 'kāfēi', zh: '咖啡' }, { py: '', zh: '。' }] },
       { num: 27, tokens: [{ py: 'Tā', zh: '他' }, { py: 'xǐhuan', zh: '喜欢' }, { py: 'xīngqītiān', zh: '星期天' }, { py: 'hé', zh: '和' }, { py: 'péngyou', zh: '朋友' }, { py: 'yìqǐ', zh: '一起' }, { py: 'tī', zh: '踢' }, { py: 'zúqiú', zh: '足球' }, { py: '', zh: '。' }] },
@@ -197,9 +206,14 @@ class Component extends DCLogic {
       { num: 30, tokens: [{ py: 'Wǒ', zh: '我' }, { py: 'měitiān', zh: '每天' }, { py: 'zuò', zh: '坐' }, { py: 'gōngjiāochē', zh: '公交车' }, { py: 'qù', zh: '去' }, { py: 'xuéxiào', zh: '学校' }, { py: '', zh: '。' }] }
     ];
     this.timer = null;
-    this.state = { idx: 0, answers: { 0: 'D', 1: 'B', 2: null, 3: null, 4: null }, now: now };
+    this.state = {
+      idx: 0,
+      answers: { 0: 'D', 1: 'B', 2: null, 3: null, 4: null },
+      deadline: now + (section.min * 60 - SECTION_STARTED_SEC_AGO) * 1000,
+      now: now
+    };
     this.pick = (letter) => {
-      if (this.remainingSec(Date.now()) === 0) return;
+      if (remainingSeconds(this.state.deadline, Date.now()) === 0) return;
       var next = Object.assign({}, this.state.answers);
       if (next[this.state.idx] === letter) { // tapping the current answer again clears it
         next[this.state.idx] = null;
@@ -219,21 +233,18 @@ class Component extends DCLogic {
     this.pickF = () => this.pick('F');
     this.prevItem = () => this.setState({ idx: Math.max(0, this.state.idx - 1) });
   }
-  remainingSec(now) {
-    return Math.max(0, Math.ceil((this.deadline - now) / 1000));
-  }
   componentDidMount() {
     var self = this;
     this.timer = setInterval(function () {
       var now = Date.now();
-      if (self.remainingSec(now) === 0 && self.timer) { clearInterval(self.timer); self.timer = null; }
+      if (remainingSeconds(self.state.deadline, now) === 0 && self.timer) { clearInterval(self.timer); self.timer = null; }
       self.setState({ now: now });
     }, 1000);
   }
   componentWillUnmount() { if (this.timer) { clearInterval(this.timer); this.timer = null; } }
   renderVals() {
     var self = this, st = this.state;
-    var secLeft = this.remainingSec(st.now);
+    var secLeft = remainingSeconds(st.deadline, st.now);
     var expired = secLeft === 0;
     var tSt = timerStyle(secLeft);
     var active = this.items[st.idx];

@@ -113,7 +113,16 @@ var LISTEN_PLAYS = 1;
 var CLIP_SEC = 18;
 var Q_SPEAK_SEC = 3;
 var ANSWER_SEC = 15;
-var INITIAL_SEC_LEFT = 452;
+var SECTION_ID = 'L';
+var SECTION_STARTED_SEC_AGO = 748; // demo fixture
+function sectionById(id) {
+  var s = EXAM_SECTIONS.find(function (x) { return x.id === id; });
+  if (!s) throw new Error('Unknown exam section: ' + id);
+  return s;
+}
+function remainingSeconds(deadline, now) {
+  return Math.max(0, Math.ceil((deadline - now) / 1000));
+}
 function fmtDuration(sec) {
   var m = Math.floor(sec / 60);
   var s = sec % 60;
@@ -128,7 +137,7 @@ class Component extends DCLogic {
   constructor(p) {
     super(p);
     var now = Date.now();
-    this.deadline = now + INITIAL_SEC_LEFT * 1000;
+    var section = sectionById(SECTION_ID);
     this.itemStartMs = now - 3000;
     this.timer = null;
     this.questions = [
@@ -153,25 +162,27 @@ class Component extends DCLogic {
         ]
       }
     ];
-    this.state = { activeQ: 0, picks: { 0: null, 1: null }, now: now };
+    this.state = {
+      activeQ: 0,
+      picks: { 0: null, 1: null },
+      deadline: now + (section.min * 60 - SECTION_STARTED_SEC_AGO) * 1000,
+      now: now
+    };
     this.showQ1 = () => this.setState({ activeQ: 0 });
     this.showQ2 = () => this.setState({ activeQ: 1 });
-  }
-  remainingSec(now) {
-    return Math.max(0, Math.ceil((this.deadline - now) / 1000));
   }
   itemTotalSec() {
     return CLIP_SEC + this.questions.length * (Q_SPEAK_SEC + ANSWER_SEC);
   }
   isLocked(now) {
     var elapsed = Math.floor((now - this.itemStartMs) / 1000);
-    return this.remainingSec(now) === 0 || elapsed >= this.itemTotalSec();
+    return remainingSeconds(this.state.deadline, now) === 0 || elapsed >= this.itemTotalSec();
   }
   componentDidMount() {
     var self = this;
     this.timer = setInterval(function () {
       var now = Date.now();
-      if (self.remainingSec(now) === 0 && self.timer) {
+      if (remainingSeconds(self.state.deadline, now) === 0 && self.timer) {
         clearInterval(self.timer);
         self.timer = null;
       }
@@ -183,7 +194,7 @@ class Component extends DCLogic {
   }
   renderVals() {
     var self = this, st = this.state;
-    var secLeft = this.remainingSec(st.now);
+    var secLeft = remainingSeconds(st.deadline, st.now);
     var expired = secLeft === 0;
     var tSt = timerStyle(secLeft);
     var elapsed = Math.max(0, Math.floor((st.now - this.itemStartMs) / 1000));

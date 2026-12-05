@@ -120,7 +120,16 @@ var EXAM_SECTIONS = [
   { id: 'W', items: 10, min: 20 }
 ];
 var EXAM_TOTAL = EXAM_SECTIONS.reduce(function (s, x) { return s + x.items; }, 0);
-var INITIAL_SEC_LEFT = EXAM_SECTIONS[2].min * 60 - 96;
+var SECTION_ID = 'W';
+var SECTION_STARTED_SEC_AGO = 96; // demo fixture
+function sectionById(id) {
+  var s = EXAM_SECTIONS.find(function (x) { return x.id === id; });
+  if (!s) throw new Error('Unknown exam section: ' + id);
+  return s;
+}
+function remainingSeconds(deadline, now) {
+  return Math.max(0, Math.ceil((deadline - now) / 1000));
+}
 var CANVAS_SIZE = 224;
 var ITEMS = [
   { num: 61, before: '学习中文时，每天练习很', py: 'zhòng', ascii: 'zhong', after: '要。', candidates: ['中', '重', '众', '种', '钟'] },
@@ -143,7 +152,7 @@ class Component extends DCLogic {
   constructor(p) {
     super(p);
     var now = Date.now();
-    this.deadline = now + INITIAL_SEC_LEFT * 1000;
+    var section = sectionById(SECTION_ID);
     this.canvas = null;
     this.timer = null;
     this.drawing = false;
@@ -155,13 +164,14 @@ class Component extends DCLogic {
       strokeCounts: { 0: 0, 1: 0, 2: 0, 3: 0, 4: 0 },
       savedPaper: { 0: false, 1: false, 2: false, 3: false, 4: false },
       imePicks: { 0: '', 1: '', 2: '', 3: '', 4: '' },
+      deadline: now + (section.min * 60 - SECTION_STARTED_SEC_AGO) * 1000,
       now: now
     };
     this.setCanvas = (el) => { this.canvas = el; };
     this.setPaper = () => this.setState({ mode: 'paper' });
     this.setComp = () => this.setState({ mode: 'comp' });
     this.onPointerDown = (e) => {
-      if (this.remainingSec(Date.now()) === 0 || !this.canvas) return;
+      if (remainingSeconds(this.state.deadline, Date.now()) === 0 || !this.canvas) return;
       if (e.preventDefault) e.preventDefault();
       var pt = this.getCanvasPoint(e);
       this.drawing = true;
@@ -190,7 +200,7 @@ class Component extends DCLogic {
       this.setState({ strokeCounts: nextCounts, savedPaper: nextSaved });
     };
     this.clearBox = () => {
-      if (this.remainingSec(Date.now()) === 0) return;
+      if (remainingSeconds(this.state.deadline, Date.now()) === 0) return;
       var idx = this.state.idx;
       this.strokesByIdx[idx] = [];
       this.drawing = false;
@@ -203,16 +213,13 @@ class Component extends DCLogic {
       this.setState({ strokeCounts: nextCounts, savedPaper: nextSaved });
     };
     this.recordWritten = () => {
-      if (this.remainingSec(Date.now()) === 0) return;
+      if (remainingSeconds(this.state.deadline, Date.now()) === 0) return;
       var idx = this.state.idx;
       if ((this.state.strokeCounts[idx] || 0) < 1) return;
       var nextSaved = Object.assign({}, this.state.savedPaper);
       nextSaved[idx] = true;
       this.setState({ savedPaper: nextSaved });
     };
-  }
-  remainingSec(now) {
-    return Math.max(0, Math.ceil((this.deadline - now) / 1000));
   }
   getCanvasPoint(e) {
     var rect = this.canvas.getBoundingClientRect();
@@ -254,7 +261,7 @@ class Component extends DCLogic {
     var self = this;
     this.timer = setInterval(function () {
       var now = Date.now();
-      if (self.remainingSec(now) === 0 && self.timer) { clearInterval(self.timer); self.timer = null; }
+      if (remainingSeconds(self.state.deadline, now) === 0 && self.timer) { clearInterval(self.timer); self.timer = null; }
       self.setState({ now: now });
     }, 1000);
     if (this.canvas && this.canvas.addEventListener) {
@@ -276,7 +283,7 @@ class Component extends DCLogic {
   }
   renderVals() {
     var self = this, st = this.state;
-    var secLeft = this.remainingSec(st.now);
+    var secLeft = remainingSeconds(st.deadline, st.now);
     var expired = secLeft === 0;
     var tSt = timerStyle(secLeft);
     var item = ITEMS[st.idx];
@@ -312,7 +319,7 @@ class Component extends DCLogic {
         col: on ? '#A8451B' : '#2A2640',
         cursor: expired ? 'default' : 'pointer',
         pick: function () {
-          if (self.remainingSec(Date.now()) === 0) return;
+          if (remainingSeconds(self.state.deadline, Date.now()) === 0) return;
           var next = Object.assign({}, st.imePicks);
           next[st.idx] = ch;
           self.setState({ imePicks: next });

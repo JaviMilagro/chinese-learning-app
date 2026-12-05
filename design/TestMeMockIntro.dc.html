@@ -144,6 +144,7 @@ var LEVELS = [
 ];
 var DEFAULT_LEVEL = 3;
 var HIGHEST_UNLOCKED = 3;
+var HSK4_ESSAY_MIN_CHARS = 80;
 var SLOW_RATE = 0.75;
 var EXAM_BLUEPRINTS = {
   1: {
@@ -151,7 +152,7 @@ var EXAM_BLUEPRINTS = {
     pinyinRule: 'Pinyin everywhere',
     pinyinDetail: 'Pinyin appears above all printed Chinese (never on picture-only items).',
     optionsRule: '3 options (A–C) · A–F match',
-    maxScore: 200, passScore: 120, officialPass: true,
+    maxScore: 200, passScore: 120, official: true,
     sections: [
       { id: 'L', name: 'Listening', parts: 4, items: 20, min: 12, approx: true },
       { id: 'R', name: 'Reading', parts: 4, items: 20, min: 20, approx: false }
@@ -166,7 +167,7 @@ var EXAM_BLUEPRINTS = {
     pinyinRule: 'Pinyin everywhere',
     pinyinDetail: 'Pinyin appears above all printed Chinese in Listening, Reading, and Writing.',
     optionsRule: '3 options (A–C) · A–F match',
-    maxScore: 300, passScore: 180, officialPass: true,
+    maxScore: 300, passScore: 180, official: true,
     sections: [
       { id: 'L', name: 'Listening', parts: 3, items: 25, min: 17, approx: true },
       { id: 'R', name: 'Reading', parts: 4, items: 25, min: 25, approx: false },
@@ -183,7 +184,7 @@ var EXAM_BLUEPRINTS = {
     pinyinRule: 'Pinyin on W1 gap only',
     pinyinDetail: 'No pinyin in Listening, Reading, or W2 sentences — only above the write-the-character gap.',
     optionsRule: '3 options (A–C) · A–F match',
-    maxScore: 300, passScore: 180, officialPass: true,
+    maxScore: 300, passScore: 180, official: true,
     sections: [
       { id: 'L', name: 'Listening', parts: 3, items: 30, min: 23, approx: true },
       { id: 'R', name: 'Reading', parts: 3, items: 30, min: 30, approx: false },
@@ -198,18 +199,18 @@ var EXAM_BLUEPRINTS = {
   4: {
     level: 4, listenPlays: 1, transferMin: 5, ibtOnly: false,
     pinyinRule: 'No pinyin',
-    pinyinDetail: '4 options (A–D) throughout. Writing includes an ≥80-character composition.',
+    pinyinDetail: '4 options (A–D) throughout. Writing includes an ≥' + HSK4_ESSAY_MIN_CHARS + '-character composition.',
     optionsRule: '4 options (A–D) · 6-word bank',
-    maxScore: 300, passScore: 180, officialPass: true,
+    maxScore: 300, passScore: 180, official: true,
     sections: [
       { id: 'L', name: 'Listening', parts: 2, items: 32, min: 20, approx: true },
       { id: 'R', name: 'Reading', parts: 3, items: 32, min: 30, approx: false },
-      { id: 'W', name: 'Writing', parts: 2, items: 6, min: 25, approx: false, note: '≥80 chars' }
+      { id: 'W', name: 'Writing', parts: 2, items: 6, min: 25, approx: false, note: '≥' + HSK4_ESSAY_MIN_CHARS + ' chars' }
     ],
     miniSections: [
       { id: 'L', name: 'Listening', parts: 2, items: 8, min: 5, approx: true },
       { id: 'R', name: 'Reading', parts: 3, items: 8, min: 8, approx: false },
-      { id: 'W', name: 'Writing', parts: 2, items: 3, min: 8, approx: false, note: '≥80 chars' }
+      { id: 'W', name: 'Writing', parts: 2, items: 3, min: 8, approx: false, note: '≥' + HSK4_ESSAY_MIN_CHARS + ' chars' }
     ]
   },
   5: {
@@ -217,7 +218,7 @@ var EXAM_BLUEPRINTS = {
     pinyinRule: 'No pinyin',
     pinyinDetail: 'Includes A–E paragraph ordering, picture story (≥100 chars), and essay (≥200 chars).',
     optionsRule: '4 options (A–D) · A–E order',
-    maxScore: 300, passScore: 180, officialPass: false,
+    maxScore: 300, passScore: 180, official: false,
     sections: [
       { id: 'L', name: 'Listening', parts: 2, items: 35, min: 25, approx: true },
       { id: 'R', name: 'Reading', parts: 3, items: 35, min: 35, approx: false },
@@ -234,7 +235,7 @@ var EXAM_BLUEPRINTS = {
     pinyinRule: 'No pinyin',
     pinyinDetail: 'Includes 6-clause passage gaps, practical writing (≥150 chars), and essay (≥300 chars).',
     optionsRule: '4 options (A–D) · 6-clause bank',
-    maxScore: 300, passScore: 180, officialPass: false,
+    maxScore: 300, passScore: 180, official: false,
     sections: [
       { id: 'L', name: 'Listening', parts: 3, items: 40, min: 30, approx: true },
       { id: 'R', name: 'Reading', parts: 3, items: 40, min: 40, approx: false },
@@ -251,7 +252,7 @@ var EXAM_BLUEPRINTS = {
     pinyinRule: 'No pinyin · iBT only',
     pinyinDetail: 'Includes √×〇 items, ≤10-char short answers, chart & ≥600-char essay, and translation.',
     optionsRule: 'A–D · √×〇 · ≤10 chars · iBT only',
-    maxScore: null, passScore: null, officialPass: false,
+    maxScore: null, passScore: null, official: false,
     sections: [
       { id: 'L', name: 'Listening', parts: 3, items: 40, min: 33, approx: true },
       { id: 'R', name: 'Reading', parts: 3, items: 40, min: 50, approx: false },
@@ -277,21 +278,19 @@ function sumMinutes(secs, transferMin) {
 function formatTimersLine(secs) {
   return secs.map(function (s) { return s.id + ' ' + (s.approx ? '≈' : '') + s.min + 'm'; }).join(' · ');
 }
-function formatRate(rate) {
-  return rate + '×';
+function fmtRate(r) {
+  return r + '×';
 }
 function fmtCount(n) {
   return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
 }
 function levelById(id) {
-  for (var i = 0; i < LEVELS.length; i++) {
-    if (LEVELS[i].level === id) return LEVELS[i];
-  }
-  return null;
+  var l = LEVELS.find(function (x) { return x.level === id; });
+  if (!l) throw new Error('Unknown HSK level: ' + id);
+  return l;
 }
 function unlockHint(highest) {
-  var lv = levelById(highest);
-  return 'Pass the ' + (lv ? lv.label : ('HSK ' + highest)) + ' mock to unlock';
+  return 'Pass the ' + levelById(highest).label + ' mock to unlock';
 }
 class Component extends DCLogic {
   constructor(p) {
@@ -307,7 +306,7 @@ class Component extends DCLogic {
   }
   renderVals() {
     var self = this, st = this.state;
-    var lvObj = levelById(st.level) || levelById(DEFAULT_LEVEL);
+    var lvObj = levelById(st.level);
     var bp = EXAM_BLUEPRINTS[lvObj.level];
     var isPaper = st.delivery === 'paper' && !bp.ibtOnly;
     var isLocked = lvObj.level > HIGHEST_UNLOCKED;
@@ -355,7 +354,7 @@ class Component extends DCLogic {
       backToUnlocked: this.backToUnlocked,
       totalInfo: totalItems + ' items · ' + (bp.ibtOnly ? '~' : '') + totalMin + 'm',
       audioTitle: bp.listenPlays === 2 ? 'Each clip plays twice' : 'Each clip plays ONCE only',
-      slowRateLabel: formatRate(SLOW_RATE),
+      slowRateLabel: fmtRate(SLOW_RATE),
       timersLine: formatTimersLine(bp.sections),
       pinyinTitle: bp.pinyinRule,
       pinyinDetail: bp.pinyinDetail,
