@@ -245,15 +245,14 @@ class Component extends DCLogic {
       { level: 7, label: 'HSK 7–9', words: 11000 }
     ];
     this.levels = LEVELS;
-    this.defaultLevel = 3;
     this.examPass = {
-      1: { max: 200, pass: 120, official: true },
-      2: { max: 300, pass: 180, official: true },
-      3: { max: 300, pass: 180, official: true },
-      4: { max: 300, pass: 180, official: true },
-      5: { max: 300, pass: 180, official: false },
-      6: { max: 300, pass: 180, official: false },
-      7: { max: null, pass: null, official: false }
+      1: { maxScore: 200, passScore: 120, official: true },
+      2: { maxScore: 300, passScore: 180, official: true },
+      3: { maxScore: 300, passScore: 180, official: true },
+      4: { maxScore: 300, passScore: 180, official: true },
+      5: { maxScore: 300, passScore: 180, official: false },
+      6: { maxScore: 300, passScore: 180, official: false },
+      7: { maxScore: null, passScore: null, official: false }
     };
     this.maxNameLength = 40;
     this.transcriptRetentionDays = 7;
@@ -296,16 +295,23 @@ class Component extends DCLogic {
     this.onDeleteConfirm = (e) => this.setState({ deleteConfirm: e && e.target ? e.target.value : '' });
   }
   levelById(id) {
+    var lv = this.levels.find(function (l) { return l.level === id; });
+    if (!lv) throw new Error('Unknown HSK level: ' + id);
+    return lv;
+  }
+  // Optional neighbour (the level above or below may not exist): null is a real answer here, not a fallback.
+  findLevel(id) {
     return this.levels.find(function (l) { return l.level === id; }) || null;
   }
+  // One wording for the pass line everywhere (same as Test Me's passMark).
   passSummary(levelId) {
     var cfg = this.examPass[levelId];
-    if (!cfg || !cfg.pass) return 'Band estimate';
-    return cfg.pass + ' / ' + cfg.max + (cfg.official ? ' est.' : ' benchmark');
+    if (!cfg || !cfg.passScore) return 'Band only';
+    return cfg.passScore + ' / ' + cfg.maxScore + (cfg.official ? '' : ' benchmark (no official pass)');
   }
-  // Same rule as the Test Me screens: at or above the 60% pass line is green, below it orange.
-  scoreTone(pct) {
-    return pct >= 60
+  // Same rule as the Test Me screens: at or above the level's pass line (60% at HSK 1–6) is green, below it orange.
+  scoreTone(pct, passPct) {
+    return pct >= passPct
       ? { bar: '#2FA36B', text: '#1F7A55', bg: '#E3F4EB' }
       : { bar: '#E07A4B', text: '#A8451B', bg: '#FFF0E6' };
   }
@@ -326,24 +332,24 @@ class Component extends DCLogic {
   renderVals() {
     var self = this, st = this.state;
     var pf = this.profile;
-    var cur = this.levelById(pf.hskLevel) || this.levelById(this.defaultLevel);
-    var highest = this.levelById(pf.highestUnlocked) || cur;
-    var next = this.levelById(cur.level + 1);
+    var cur = this.levelById(pf.hskLevel);
+    var highest = this.levelById(pf.highestUnlocked);
+    var next = this.findLevel(cur.level + 1);
     var exam = this.examPass[cur.level];
-    var passPct = exam.max && exam.pass ? Math.round((exam.pass / exam.max) * 100) : 60;
+    var passPct = exam.maxScore && exam.passScore ? Math.round((exam.passScore / exam.maxScore) * 100) : null;
     var mockSections = pf.lastMock.sections.map(function (s) {
       return {
         name: s.name,
         score: s.score,
-        color: self.scoreTone(s.score).text
+        color: self.scoreTone(s.score, passPct).text
       };
     });
     var mockTotal = mockSections.reduce(function (sum, s) { return sum + s.score; }, 0);
-    var mockPctNum = exam.max ? Math.round((mockTotal / exam.max) * 100) : 0;
-    var passLinePct = exam.max && exam.pass ? (passPct + '%') : '0%';
-    var ptsLeft = exam.pass ? Math.max(0, exam.pass - mockTotal) : 0;
-    var passed = exam.pass ? mockTotal >= exam.pass : false;
-    var mockTone = this.scoreTone(passed ? 100 : 0); // colour follows the exact pass verdict, not the rounded percentage
+    var mockPctNum = exam.maxScore ? Math.round((mockTotal / exam.maxScore) * 100) : 0;
+    var passLinePct = exam.maxScore && exam.passScore ? (passPct + '%') : '0%';
+    var ptsLeft = exam.passScore ? Math.max(0, exam.passScore - mockTotal) : 0;
+    var passed = exam.passScore ? mockTotal >= exam.passScore : false;
+    var mockTone = this.scoreTone(passed ? 100 : 0, passPct); // colour follows the exact pass verdict, not the rounded percentage
     var passShort = this.passSummary(cur.level);
     var vocabStarted = pf.vocab.mastered + pf.vocab.learning;
     var validDraftName = this.validateDisplayName(st.draftName);
@@ -371,16 +377,16 @@ class Component extends DCLogic {
       curLabel: cur.label,
       curWords: cur.words.toLocaleString('en-US'),
       levelSource: pf.levelSource,
-      mockScoreText: exam.max ? (mockTotal + ' / ' + exam.max) : 'Band est.',
-      mockBadgeText: !exam.pass ? 'No pass line' : (passed ? 'Passed' : (ptsLeft + (ptsLeft === 1 ? ' pt' : ' pts') + ' to pass')),
-      mockBadgeBg: !exam.pass ? '#F1EDFF' : mockTone.bg,
-      mockBadgeColor: !exam.pass ? '#4A3EC4' : mockTone.text,
+      mockScoreText: exam.maxScore ? (mockTotal + ' / ' + exam.maxScore) : 'Band est.',
+      mockBadgeText: !exam.passScore ? 'No pass line' : (passed ? 'Passed' : (ptsLeft + (ptsLeft === 1 ? ' pt' : ' pts') + ' to pass')),
+      mockBadgeBg: !exam.passScore ? '#F1EDFF' : mockTone.bg,
+      mockBadgeColor: !exam.passScore ? '#4A3EC4' : mockTone.text,
       mockPctNum: mockPctNum,
       mockPct: mockPctNum + '%',
-      mockAriaLabel: 'Last ' + cur.label + ' mock estimated score, ' + mockTotal + ' of ' + exam.max + ', pass line ' + exam.pass,
-      hasPassLine: !!exam.pass,
+      mockAriaLabel: 'Last ' + cur.label + ' mock estimated score, ' + mockTotal + ' of ' + exam.maxScore + ', pass line ' + exam.passScore,
+      hasPassLine: !!exam.passScore,
       passLinePct: passLinePct,
-      passCaption: exam.pass ? ('Pass line: ' + passShort + ' (not CTI)') : '5 section scores · estimated band',
+      passCaption: exam.passScore ? ('Pass line: ' + passShort + ' (not CTI)') : '5 section scores · estimated band',
       vocabSummary: vocabStarted.toLocaleString('en-US') + ' / ' + cur.words.toLocaleString('en-US'),
       sectionCols: mockSections.length,
       mockSections: mockSections,

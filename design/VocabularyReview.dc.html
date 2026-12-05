@@ -220,6 +220,7 @@ a{color:#1E5C99}a:hover{color:#164575}
 </div>
 </x-dc>
 <script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+function fmtRate(r) { return r + '×'; }
 class Component extends DCLogic {
   constructor(p) {
     super(p);
@@ -408,7 +409,9 @@ class Component extends DCLogic {
     }, ms);
   }
   levelById(id) {
-    return this.LEVELS.find(function (l) { return l.level === id; }) || null;
+    var lv = this.LEVELS.find(function (l) { return l.level === id; });
+    if (!lv) throw new Error('Unknown HSK level: ' + id);
+    return lv;
   }
   rate(rating, days) {
     if (this.audioTimer) { clearTimeout(this.audioTimer); this.audioTimer = null; }
@@ -579,7 +582,7 @@ class Component extends DCLogic {
       wordPlayLabel: isW ? 'Playing…' : 'Listen',
       wordPlayAria: isW ? 'Playing word pronunciation' : 'Play word pronunciation',
       slowBg: isS ? '#256DB0' : '#FFFFFF', slowBorder: isS ? '#256DB0' : '#D5E7F7', slowColor: isS ? '#FFFFFF' : '#2A2640',
-      slowLabel: isS ? 'Playing…' : (this.SLOW_RATE + '×'),
+      slowLabel: isS ? 'Playing…' : fmtRate(this.SLOW_RATE),
       slowAria: isS ? 'Playing slow pronunciation' : 'Play slow pronunciation',
       sentBg: isE ? '#256DB0' : '#E6F3FF', sentColor: isE ? '#FFFFFF' : '#1E5C99',
       sentLabel: isE ? 'Playing…' : 'Listen',

@@ -127,7 +127,7 @@ function srsSchedule(state, rating) {
   return { reps: state.reps + 1, intervalDays: Math.min(180, days), ease: clampEase(state.ease + easeDelta), lapses: lapses };
 }
 function formatDue(days) { return days === 1 ? 'tomorrow' : ('in ' + days + ' days'); }
-function formatRate(rate) { return rate + '×'; }
+function fmtRate(rate) { return rate + '×'; }
 function plural(n, one, many) { return n + ' ' + (n === 1 ? one : many); }
 
 class Component extends DCLogic {
@@ -237,7 +237,7 @@ class Component extends DCLogic {
     var playingNormal = st.audioMode === 'normal';
     var playingSlow = st.audioMode === 'slow';
     var playing = st.audioMode !== null;
-    var slowLabel = formatRate(SLOW_RATE);
+    var slowLabel = fmtRate(SLOW_RATE);
     return {
       progressText: SESSION_POS + ' / ' + SESSION_TOTAL,
       progressWidth: Math.round((SESSION_POS / SESSION_TOTAL) * 100) + '%',

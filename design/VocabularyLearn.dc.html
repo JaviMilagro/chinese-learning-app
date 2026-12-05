@@ -185,6 +185,7 @@ a{color:#1E5C99}a:hover{color:#164575}
 </div>
 </x-dc>
 <script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+function fmtRate(r) { return r + '×'; }
 class Component extends DCLogic {
   constructor(p) {
     super(p);
@@ -339,7 +340,9 @@ class Component extends DCLogic {
     }, 6000);
   }
   levelById(id) {
-    return this.LEVELS.find(function (l) { return l.level === id; }) || null;
+    var lv = this.LEVELS.find(function (l) { return l.level === id; });
+    if (!lv) throw new Error('Unknown HSK level: ' + id);
+    return lv;
   }
   renderVals() {
     var self = this, st = this.state, n = this.words.length;
@@ -416,7 +419,7 @@ class Component extends DCLogic {
       normalBg: isNorm ? '#256DB0' : '#E6F3FF', normalBorder: isNorm ? '#256DB0' : '#C7E2FA', normalColor: isNorm ? '#FFFFFF' : '#1E5C99',
       normalLabel: isNorm ? 'Playing…' : 'Listen',
       slowBg: isSlow ? '#256DB0' : '#FFFFFF', slowBorder: isSlow ? '#256DB0' : '#D5E7F7', slowColor: isSlow ? '#FFFFFF' : '#2A2640',
-      slowLabel: isSlow ? 'Playing…' : (this.SLOW_RATE + '× Slow'),
+      slowLabel: isSlow ? 'Playing…' : (fmtRate(this.SLOW_RATE) + ' Slow'),
       sentBg: isSent ? '#256DB0' : '#E6F3FF', sentColor: isSent ? '#FFFFFF' : '#1E5C99',
       sentLabel: isSent ? 'Playing…' : 'Listen',
       sentAria: isSent ? 'Playing example sentence' : 'Play example sentence audio',

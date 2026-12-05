@@ -120,13 +120,13 @@ class Component extends DCLogic {
     this.maxLevel = this.levels[this.levels.length - 1].level;
     this.placementCooldownDays = 3;
     this.examPass = {
-      1: { max: 200, pass: 120, official: true },
-      2: { max: 300, pass: 180, official: true },
-      3: { max: 300, pass: 180, official: true },
-      4: { max: 300, pass: 180, official: true },
-      5: { max: 300, pass: 180, official: false },
-      6: { max: 300, pass: 180, official: false },
-      7: { max: null, pass: null, official: false }
+      1: { maxScore: 200, passScore: 120, official: true },
+      2: { maxScore: 300, passScore: 180, official: true },
+      3: { maxScore: 300, passScore: 180, official: true },
+      4: { maxScore: 300, passScore: 180, official: true },
+      5: { maxScore: 300, passScore: 180, official: false },
+      6: { maxScore: 300, passScore: 180, official: false },
+      7: { maxScore: null, passScore: null, official: false }
     };
     this.toastTimer = null;
     this.state = {
@@ -165,23 +165,30 @@ class Component extends DCLogic {
     }
   }
   levelById(id) {
+    var lv = this.levels.find(function (l) { return l.level === id; });
+    if (!lv) throw new Error('Unknown HSK level: ' + id);
+    return lv;
+  }
+  // Optional neighbour (the level above or below may not exist): null is a real answer here, not a fallback.
+  findLevel(id) {
     return this.levels.find(function (l) { return l.level === id; }) || null;
   }
   prevLevel(id) {
-    return this.levelById(id - 1);
+    return this.findLevel(id - 1);
   }
   canSwitchTo(targetLevel, highestUnlocked) {
-    return !!this.levelById(targetLevel) && targetLevel <= highestUnlocked;
+    return !!this.findLevel(targetLevel) && targetLevel <= highestUnlocked;
   }
+  // One wording for the pass line everywhere (same as Test Me's passMark).
   passSummary(levelId) {
     var cfg = this.examPass[levelId];
-    if (!cfg || !cfg.pass) return 'Band estimate';
-    return cfg.pass + ' / ' + cfg.max + (cfg.official ? ' est.' : ' benchmark');
+    if (!cfg || !cfg.passScore) return 'Band only';
+    return cfg.passScore + ' / ' + cfg.maxScore + (cfg.official ? '' : ' benchmark (no official pass)');
   }
   renderVals() {
     var self = this, st = this.state;
-    var cur = this.levelById(st.currentLevel) || this.levelById(this.defaultLevel);
-    var highest = this.levelById(st.highestUnlocked) || cur;
+    var cur = this.levelById(st.currentLevel);
+    var highest = this.levelById(st.highestUnlocked);
     var focus = this.levelById(st.focusLevel);
     var unlockPass = this.passSummary(highest.level);
     var rows = this.levels.map(function (l) {

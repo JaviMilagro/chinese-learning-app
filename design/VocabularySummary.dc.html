@@ -188,7 +188,9 @@ class Component extends DCLogic {
     return n + ' ' + (n === 1 ? word : word + 's');
   }
   levelById(id) {
-    return this.LEVELS.find(function (l) { return l.level === id; }) || null;
+    var lv = this.LEVELS.find(function (l) { return l.level === id; });
+    if (!lv) throw new Error('Unknown HSK level: ' + id);
+    return lv;
   }
   renderVals() {
     var self = this;

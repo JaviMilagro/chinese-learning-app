@@ -115,13 +115,13 @@ class Component extends DCLogic {
     this.levels = LEVELS;
     this.defaultLevel = 3;
     this.examPass = {
-      1: { max: 200, pass: 120, official: true },
-      2: { max: 300, pass: 180, official: true },
-      3: { max: 300, pass: 180, official: true },
-      4: { max: 300, pass: 180, official: true },
-      5: { max: 300, pass: 180, official: false },
-      6: { max: 300, pass: 180, official: false },
-      7: { max: null, pass: null, official: false }
+      1: { maxScore: 200, passScore: 120, official: true },
+      2: { maxScore: 300, passScore: 180, official: true },
+      3: { maxScore: 300, passScore: 180, official: true },
+      4: { maxScore: 300, passScore: 180, official: true },
+      5: { maxScore: 300, passScore: 180, official: false },
+      6: { maxScore: 300, passScore: 180, official: false },
+      7: { maxScore: null, passScore: null, official: false }
     };
     this.currentLevel = this.defaultLevel;
     this.catalog = [
@@ -140,12 +140,19 @@ class Component extends DCLogic {
     this.clearQuery = () => this.setState({ query: '' });
   }
   levelById(id) {
+    var lv = this.levels.find(function (l) { return l.level === id; });
+    if (!lv) throw new Error('Unknown HSK level: ' + id);
+    return lv;
+  }
+  // Optional neighbour (the level above or below may not exist): null is a real answer here, not a fallback.
+  findLevel(id) {
     return this.levels.find(function (l) { return l.level === id; }) || null;
   }
+  // One wording for the pass line everywhere (same as Test Me's passMark).
   passSummary(levelId) {
     var cfg = this.examPass[levelId];
-    if (!cfg || !cfg.pass) return 'Band estimate';
-    return cfg.pass + ' / ' + cfg.max + (cfg.official ? ' est.' : ' benchmark');
+    if (!cfg || !cfg.passScore) return 'Band only';
+    return cfg.passScore + ' / ' + cfg.maxScore + (cfg.official ? '' : ' benchmark (no official pass)');
   }
   pinyinForms(str) {
     var base = String(str || '').toLowerCase().normalize('NFD');
@@ -168,8 +175,8 @@ class Component extends DCLogic {
   }
   renderVals() {
     var self = this;
-    var cur = this.levelById(this.currentLevel) || this.levelById(this.defaultLevel);
-    var preview = this.levelById(cur.level + 1) || cur;
+    var cur = this.levelById(this.currentLevel);
+    var preview = this.findLevel(cur.level + 1) || cur; // at the top level there is nothing above to preview
     var q = (this.state.query || '').trim().toLowerCase();
     var filtered = this.catalog.filter(function (w) {
       return self.matchesWord(q, w);

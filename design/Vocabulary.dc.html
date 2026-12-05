@@ -470,6 +470,12 @@ class Component extends DCLogic {
     }, 1200);
   }
   levelById(id) {
+    var lv = this.LEVELS.find(function (l) { return l.level === id; });
+    if (!lv) throw new Error('Unknown HSK level: ' + id);
+    return lv;
+  }
+  // Optional neighbour (the level above or below may not exist): null is a real answer here, not a fallback.
+  findLevel(id) {
     return this.LEVELS.find(function (l) { return l.level === id; }) || null;
   }
   fmtNum(n) {
@@ -508,11 +514,11 @@ class Component extends DCLogic {
   renderVals() {
     var self = this, st = this.state;
     var curLevel = this.levelById(st.level);
-    var curLabel = curLevel ? curLevel.label : '';
-    var curTotalWords = curLevel ? curLevel.words : 0;
+    var curLabel = curLevel.label;
+    var curTotalWords = curLevel.words;
     var highestLv = this.levelById(this.highestUnlocked);
-    var highestLabel = highestLv ? highestLv.label : '';
-    var nextUnlockLv = this.levelById(this.highestUnlocked + 1);
+    var highestLabel = highestLv.label;
+    var nextUnlockLv = this.findLevel(this.highestUnlocked + 1);
     var nextUnlockLabel = nextUnlockLv ? nextUnlockLv.label : '';
     var curProg = this.LEVEL_PROGRESS[st.level] || {
       due: 0, overdue: 0, mastered: 0, learning: 0, dailyDone: 0,
