@@ -52,11 +52,11 @@ a{color:#A8451B}a:hover{color:#863512}
 </section>
 
 <div role="tablist" aria-label="Questions for this passage" style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px">
-<button role="tab" aria-selected="{{isQ1}}" onClick="{{showQ1}}" style="height: 44px; border-radius: 13px; border: 1.5px solid {{q1Border}}; background: {{q1Bg}}; font: 600 13px 'Noto Sans SC', Inter, sans-serif; color: {{q1Col}}; display: flex; align-items: center; justify-content: center; gap: 7px; cursor: pointer">
+<button type="button" role="tab" aria-selected="{{isQ1}}" onClick="{{showQ1}}" style="height: 44px; border-radius: 13px; border: 1.5px solid {{q1Border}}; background: {{q1Bg}}; font: 600 13px 'Noto Sans SC', Inter, sans-serif; color: {{q1Col}}; display: flex; align-items: center; justify-content: center; gap: 7px; cursor: pointer">
 <span>第 51 题</span>
 <span style="padding: 1px 7px; border-radius: 6px; background: {{q1PillBg}}; color: {{q1PillCol}}; font: 600 11px Inter, sans-serif">{{q1Pill}}</span>
 </button>
-<button role="tab" aria-selected="{{isQ2}}" onClick="{{showQ2}}" style="height: 44px; border-radius: 13px; border: 1.5px solid {{q2Border}}; background: {{q2Bg}}; font: 600 13px 'Noto Sans SC', Inter, sans-serif; color: {{q2Col}}; display: flex; align-items: center; justify-content: center; gap: 7px; cursor: pointer">
+<button type="button" role="tab" aria-selected="{{isQ2}}" onClick="{{showQ2}}" style="height: 44px; border-radius: 13px; border: 1.5px solid {{q2Border}}; background: {{q2Bg}}; font: 600 13px 'Noto Sans SC', Inter, sans-serif; color: {{q2Col}}; display: flex; align-items: center; justify-content: center; gap: 7px; cursor: pointer">
 <span>第 52 题</span>
 <span style="padding: 1px 7px; border-radius: 6px; background: {{q2PillBg}}; color: {{q2PillCol}}; font: 600 11px Inter, sans-serif">{{q2Pill}}</span>
 </button>
@@ -69,7 +69,7 @@ a{color:#A8451B}a:hover{color:#863512}
 
 <div role="radiogroup" aria-label="Reading choices A to D" style="display: flex; flex-direction: column; gap: 8px">
 <sc-for list="{{options}}" as="opt" hint-placeholder-count="4">
-<button role="radio" onClick="{{opt.pick}}" aria-checked="{{opt.selected}}" style="min-height: 52px; padding: 9px 13px; border-radius: 15px; border: 2px solid {{opt.border}}; background: {{opt.bg}}; display: flex; align-items: center; gap: 11px; cursor: pointer; text-align: left; box-shadow: {{opt.shadow}}">
+<button type="button" role="radio" onClick="{{opt.pick}}" aria-checked="{{opt.selected}}" style="min-height: 52px; padding: 9px 13px; border-radius: 15px; border: 2px solid {{opt.border}}; background: {{opt.bg}}; display: flex; align-items: center; gap: 11px; cursor: pointer; text-align: left; box-shadow: {{opt.shadow}}">
 <span style="width: 28px; height: 28px; border-radius: 14px; background: {{opt.lBg}}; color: {{opt.lCol}}; font: 600 13px 'Space Grotesk', sans-serif; display: flex; align-items: center; justify-content: center; flex-shrink: 0">{{opt.letter}}</span>
 <span style="font-family: 'Noto Sans SC', sans-serif; font-size: 17px; font-weight: 500; color: #2A2640">{{opt.text}}</span>
 </button>
@@ -77,13 +77,18 @@ a{color:#A8451B}a:hover{color:#863512}
 </div>
 
 <div style="margin-top: auto; display: flex; gap: 10px">
-<button onClick="{{toggleQ}}" style="height: 48px; flex: 1; border-radius: 14px; border: 1px solid #EED5C8; background: rgba(255,255,255,.9); font: 600 13.5px Inter, sans-serif; color: #2A2640; cursor: pointer">{{switchLabel}}</button>
+<button type="button" onClick="{{toggleQ}}" style="height: 48px; flex: 1; border-radius: 14px; border: 1px solid #EED5C8; background: rgba(255,255,255,.9); font: 600 13.5px Inter, sans-serif; color: #2A2640; cursor: pointer">{{switchLabel}}</button>
 <a href="TestMeMockOrder.dc.html" style="height: 48px; flex: 1.6; border-radius: 14px; background: #B5481B; color: #FFFFFF; text-decoration: none; display: flex; align-items: center; justify-content: center; font: 600 14.5px Inter, sans-serif; box-shadow: 0 5px 14px rgba(181,72,27,.22)">Next: Ordering →</a>
 </div>
 
 </div>
 </x-dc>
 <script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+function fmtDuration(sec) {
+  var m = Math.floor(sec / 60);
+  var s = sec % 60;
+  return m + ':' + (s < 10 ? '0' : '') + s;
+}
 class Component extends DCLogic {
   constructor(p) {
     super(p);
@@ -124,8 +129,7 @@ class Component extends DCLogic {
   componentWillUnmount() { if (this.timer) { clearInterval(this.timer); this.timer = null; } }
   renderVals() {
     var self = this, st = this.state;
-    var mins = Math.floor(st.secLeft / 60), secs = st.secLeft % 60;
-    var sectionTimer = mins + ':' + (secs < 10 ? '0' : '') + secs;
+    var sectionTimer = fmtDuration(st.secLeft);
     var q = this.questions[st.activeQ];
     var curPick = st.picks[st.activeQ];
     var options = q.options.map(function (o) {

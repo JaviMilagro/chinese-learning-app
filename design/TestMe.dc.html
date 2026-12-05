@@ -8,7 +8,7 @@
 <body>
 <x-dc>
 <helmet>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=Space+Grotesk:wght@500;600&amp;family=Noto+Sans+SC:wght@400;500;600&amp;family=Ma+Shan+Zheng&amp;display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=Space+Grotesk:wght@500;600&amp;family=Noto+Sans+SC:wght@400;500;600&amp;display=swap" rel="stylesheet">
 <style>
 body{margin:0;background:#FFF2EA}
 a{color:#A8451B}a:hover{color:#863512}
@@ -23,7 +23,7 @@ a{color:#A8451B}a:hover{color:#863512}
 <circle cx="100" cy="100" r="12" fill="#E07A4B" fill-opacity=".35"></circle>
 </svg>
 
-<header style="display: flex; align-items: center; gap: 12px">
+<header style="display: flex; align-items: center; gap: 12px; position: relative; z-index: 20">
 <a href="Main.dc.html" aria-label="Back to Home" style="width: 44px; height: 44px; border-radius: 22px; background: #FFFFFF; border: 1px solid #F2D7C7; display: flex; align-items: center; justify-content: center; box-shadow: 0 2px 8px rgba(210,105,58,.12); flex-shrink: 0">
 <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#2A2640" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"></path></svg>
 </a>
@@ -31,15 +31,29 @@ a{color:#A8451B}a:hover{color:#863512}
 <span style="font-family: 'Noto Sans SC', sans-serif; font-size: 13px; font-weight: 500; color: #A8451B; letter-spacing: .08em">测试 · cèshì</span>
 <h1 style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 25px; font-weight: 600">Test Me</h1>
 </div>
-<button onClick="{{cycleLevel}}" aria-label="{{levelAria}}" style="height: 44px; padding: 0 14px; border-radius: 22px; border: 1.5px solid #F1BFA4; background: #FFF7F2; font: 600 13px Inter, sans-serif; color: #A8451B; display: flex; align-items: center; gap: 6px; cursor: pointer; flex-shrink: 0">
-<span>{{level}}</span>
+<button type="button" onClick="{{toggleMenu}}" aria-expanded="{{menuOpen}}" aria-label="{{levelAria}}" style="height: 44px; padding: 0 14px; border-radius: 22px; border: 1.5px solid #F1BFA4; background: #FFF7F2; font: 600 13px Inter, sans-serif; color: #A8451B; display: flex; align-items: center; gap: 6px; cursor: pointer; flex-shrink: 0">
+<span>{{levelLabel}}</span>
 <svg aria-hidden="true" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#A8451B" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"></path></svg>
 </button>
+
+<sc-if value="{{menuOpen}}" hint-placeholder-val="{{ false }}">
+<div role="listbox" aria-label="Choose HSK level" style="position: absolute; top: 52px; right: 0; width: 286px; background: #FFFFFF; border-radius: 18px; border: 1.5px solid #F1C4AC; box-shadow: 0 14px 36px rgba(42,38,64,.18); padding: 6px; display: flex; flex-direction: column; gap: 3px; z-index: 30">
+<sc-for list="{{levelOptions}}" as="lv" hint-placeholder-count="7">
+<button type="button" role="option" aria-selected="{{lv.selected}}" onClick="{{lv.pick}}" style="min-height: 44px; padding: 6px 10px; border-radius: 11px; border: 0; background: {{lv.bg}}; display: flex; align-items: center; justify-content: space-between; gap: 8px; cursor: pointer; text-align: left">
+<div style="display: flex; flex-direction: column; gap: 1px">
+<span style="font: 600 13px Inter, sans-serif; color: {{lv.col}}">{{lv.label}}</span>
+<span style="font: 500 11px Inter, sans-serif; color: #6B6680">{{lv.sub}}</span>
+</div>
+<span style="font: 600 10.5px Inter, sans-serif; padding: 2px 7px; border-radius: 6px; background: {{lv.tagBg}}; color: {{lv.tagCol}}; flex-shrink: 0">{{lv.tag}}</span>
+</button>
+</sc-for>
+</div>
+</sc-if>
 </header>
 
 <div role="tablist" aria-label="Test mode" style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px; background: rgba(255,255,255,0.65); border-radius: 14px; padding: 4px">
-<button role="tab" aria-selected="{{isQuick}}" onClick="{{showQuick}}" style="height: 44px; border: 0; border-radius: 11px; background: {{quickBg}}; box-shadow: {{quickShadow}}; font: 600 14px Inter, sans-serif; color: #2A2640; cursor: pointer">Quick Quiz</button>
-<button role="tab" aria-selected="{{isMock}}" onClick="{{showMock}}" style="height: 44px; border: 0; border-radius: 11px; background: {{mockBg}}; box-shadow: {{mockShadow}}; font: 600 14px Inter, sans-serif; color: #2A2640; cursor: pointer">HSK Mock</button>
+<button type="button" role="tab" aria-selected="{{isQuick}}" onClick="{{showQuick}}" style="height: 44px; border: 0; border-radius: 11px; background: {{quickBg}}; box-shadow: {{quickShadow}}; font: 600 14px Inter, sans-serif; color: #2A2640; cursor: pointer">Quick Quiz</button>
+<button type="button" role="tab" aria-selected="{{isMock}}" onClick="{{showMock}}" style="height: 44px; border: 0; border-radius: 11px; background: {{mockBg}}; box-shadow: {{mockShadow}}; font: 600 14px Inter, sans-serif; color: #2A2640; cursor: pointer">HSK Mock</button>
 </div>
 
 <sc-if value="{{isQuick}}" hint-placeholder-val="{{ false }}">
@@ -55,9 +69,9 @@ a{color:#A8451B}a:hover{color:#863512}
 </svg>
 </div>
 <div style="display: flex; flex-direction: column; gap: 2px">
-<span style="font-size: 11px; font-weight: 600; color: #A8451B; letter-spacing: .06em">TEACHING MODE</span>
+<span style="font-size: 11px; font-weight: 600; color: #A8451B; letter-spacing: .06em">TEACHING MODE · EXAM &amp; WORKBOOK</span>
 <span style="font-family: 'Space Grotesk', sans-serif; font-size: 19px; font-weight: 600">Quick Quiz</span>
-<span style="font-size: 12.5px; color: #6B6680">{{level}} ({{levelWords}} words) · instant feedback</span>
+<span style="font-size: 12.5px; color: #6B6680">{{levelLabel}} ({{levelWords}} words) · instant feedback</span>
 </div>
 </div>
 
@@ -65,19 +79,19 @@ a{color:#A8451B}a:hover{color:#863512}
 <span style="font-size: 13px; font-weight: 600">Number of questions</span>
 <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px">
 <sc-for list="{{sizes}}" as="z" hint-placeholder-count="3">
-<button onClick="{{z.pick}}" aria-pressed="{{z.on}}" style="height: 44px; border-radius: 12px; border: 1.5px solid {{z.border}}; background: {{z.bg}}; font: 600 15px Inter, sans-serif; color: {{z.color}}; cursor: pointer">{{z.n}}</button>
+<button type="button" onClick="{{z.pick}}" aria-pressed="{{z.on}}" style="height: 44px; border-radius: 12px; border: 1.5px solid {{z.border}}; background: {{z.bg}}; font: 600 15px Inter, sans-serif; color: {{z.color}}; cursor: pointer">{{z.n}}</button>
 </sc-for>
 </div>
 </div>
 
 <div style="display: flex; flex-direction: column; gap: 7px">
 <div style="display: flex; justify-content: space-between; align-items: baseline">
-<span style="font-size: 13px; font-weight: 600">Skills to include</span>
+<span style="font-size: 13px; font-weight: 600">Exam &amp; workbook skills</span>
 <span style="font-size: 12px; color: #6B6680">{{skillCountText}}</span>
 </div>
 <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px">
 <sc-for list="{{skills}}" as="s" hint-placeholder-count="4">
-<button onClick="{{s.toggle}}" aria-pressed="{{s.on}}" style="height: 44px; padding: 0 12px; border-radius: 12px; border: 1.5px solid {{s.border}}; background: {{s.bg}}; display: flex; align-items: center; justify-content: space-between; gap: 6px; font: 600 13px Inter, sans-serif; color: {{s.color}}; cursor: pointer; text-align: left">
+<button type="button" onClick="{{s.toggle}}" aria-pressed="{{s.on}}" style="height: 44px; padding: 0 11px; border-radius: 12px; border: 1.5px solid {{s.border}}; background: {{s.bg}}; display: flex; align-items: center; justify-content: space-between; gap: 6px; font: 600 12.5px Inter, sans-serif; color: {{s.color}}; cursor: pointer; text-align: left">
 <span>{{s.label}}</span>
 <span style="width: 18px; height: 18px; border-radius: 9px; background: {{s.dotBg}}; display: flex; align-items: center; justify-content: center; flex-shrink: 0">
 <svg aria-hidden="true" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="{{s.checkColor}}" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg>
@@ -87,7 +101,12 @@ a{color:#A8451B}a:hover{color:#863512}
 </div>
 </div>
 
+<sc-if value="{{isUnlocked}}" hint-placeholder-val="{{ true }}">
 <a href="TestMeQuiz.dc.html" style="height: 52px; border-radius: 16px; background: #B5481B; color: #FFFFFF; text-decoration: none; display: flex; align-items: center; justify-content: center; font: 600 16px Inter, sans-serif; box-shadow: 0 6px 16px rgba(181,72,27,.24)">{{startLabel}}</a>
+</sc-if>
+<sc-if value="{{isLocked}}" hint-placeholder-val="{{ false }}">
+<button type="button" onClick="{{backToUnlocked}}" style="height: 52px; border-radius: 16px; border: 1.5px solid #E5D4CA; background: #F7F3F0; color: #57526B; font: 600 14px Inter, sans-serif; cursor: pointer">Locked · Pass the HSK 3 mock to unlock</button>
+</sc-if>
 </section>
 
 <a href="TestMeFeedback.dc.html" style="text-decoration: none; color: #2A2640; background: #FFFFFF; border-radius: 20px; border: 1px solid #F2DED2; padding: 13px 16px; display: flex; align-items: center; gap: 14px; box-shadow: 0 4px 14px rgba(210,105,58,.08)">
@@ -96,16 +115,16 @@ a{color:#A8451B}a:hover{color:#863512}
 </div>
 <div style="display: flex; flex-direction: column; gap: 2px; flex-grow: 1">
 <span style="font-weight: 600; font-size: 15px">Retest missed items</span>
-<span style="font-size: 12.5px; color: #6B6680">4 {{level}} sentence &amp; listening items queued</span>
+<span style="font-size: 12.5px; color: #6B6680">{{retestSub}}</span>
 </div>
 <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#6B6680" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"></path></svg>
 </a>
 
 <a href="TestMeResults.dc.html" style="text-decoration: none; color: #2A2640; background: rgba(255,255,255,0.85); border-radius: 18px; border: 1px solid #F2DED2; padding: 12px 16px; display: flex; align-items: center; justify-content: space-between; gap: 12px">
 <div style="display: flex; align-items: center; gap: 10px">
-<span style="padding: 4px 10px; border-radius: 10px; background: #E3F4EB; color: #1F7A55; font: 600 13px Inter, sans-serif">80%</span>
+<span style="padding: 4px 10px; border-radius: 10px; background: #E3F4EB; color: #1F7A55; font: 600 13px Inter, sans-serif">70%</span>
 <div style="display: flex; flex-direction: column; gap: 1px">
-<span style="font-size: 14px; font-weight: 600">Last Quick Quiz · 8 of 10</span>
+<span style="font-size: 14px; font-weight: 600">Last Quick Quiz · 7 of 10</span>
 <span style="font-size: 12px; color: #6B6680">See breakdown &amp; missed items</span>
 </div>
 </div>
@@ -121,8 +140,8 @@ a{color:#A8451B}a:hover{color:#863512}
 <section style="background: #FFFFFF; border-radius: 24px; border: 1.5px solid #F1C4AC; padding: 16px 17px; display: flex; flex-direction: column; gap: 12px; box-shadow: 0 8px 24px rgba(210,105,58,.12)">
 <div style="display: flex; align-items: center; justify-content: space-between; gap: 10px">
 <div style="display: flex; flex-direction: column; gap: 2px">
-<span style="font-size: 11px; font-weight: 600; color: #A8451B; letter-spacing: .06em">REAL HSK EXAM FORMAT</span>
-<span style="font-family: 'Space Grotesk', sans-serif; font-size: 19px; font-weight: 600">{{level}} · {{mockModeTitle}}</span>
+<span style="font-size: 11px; font-weight: 600; color: #A8451B; letter-spacing: .06em">{{mockEyebrow}}</span>
+<span style="font-family: 'Space Grotesk', sans-serif; font-size: 19px; font-weight: 600">{{levelLabel}} · {{mockModeTitle}}</span>
 <span style="font-size: 12px; color: #6B6680">{{levelWords}} words · {{mockSummaryLine}}</span>
 </div>
 <div style="width: 46px; height: 46px; flex-shrink: 0; border-radius: 14px; background: linear-gradient(150deg, #FFF2EA 0%, #FFD9C6 100%); display: flex; align-items: center; justify-content: center">
@@ -131,11 +150,11 @@ a{color:#A8451B}a:hover{color:#863512}
 </div>
 
 <div role="radiogroup" aria-label="Mock length" style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px">
-<button role="radio" aria-checked="{{isFull}}" onClick="{{pickFull}}" style="min-height: 48px; padding: 6px 10px; border-radius: 13px; border: 1.5px solid {{fullBorder}}; background: {{fullBg}}; display: flex; flex-direction: column; align-items: flex-start; justify-content: center; gap: 1px; cursor: pointer">
+<button type="button" role="radio" aria-checked="{{isFull}}" onClick="{{pickFull}}" style="min-height: 48px; padding: 6px 10px; border-radius: 13px; border: 1.5px solid {{fullBorder}}; background: {{fullBg}}; display: flex; flex-direction: column; align-items: flex-start; justify-content: center; gap: 1px; cursor: pointer">
 <span style="font: 600 13.5px Inter, sans-serif; color: {{fullColor}}">Full Mock</span>
 <span style="font: 500 11px Inter, sans-serif; color: #6B6680">{{fullSub}}</span>
 </button>
-<button role="radio" aria-checked="{{isMini}}" onClick="{{pickMini}}" style="min-height: 48px; padding: 6px 10px; border-radius: 13px; border: 1.5px solid {{miniBorder}}; background: {{miniBg}}; display: flex; flex-direction: column; align-items: flex-start; justify-content: center; gap: 1px; cursor: pointer">
+<button type="button" role="radio" aria-checked="{{isMini}}" onClick="{{pickMini}}" style="min-height: 48px; padding: 6px 10px; border-radius: 13px; border: 1.5px solid {{miniBorder}}; background: {{miniBg}}; display: flex; flex-direction: column; align-items: flex-start; justify-content: center; gap: 1px; cursor: pointer">
 <span style="font: 600 13.5px Inter, sans-serif; color: {{miniColor}}">Mini Mock (~¼)</span>
 <span style="font: 500 11px Inter, sans-serif; color: #6B6680">{{miniSub}}</span>
 </button>
@@ -166,7 +185,12 @@ a{color:#A8451B}a:hover{color:#863512}
 <span style="padding: 4px 9px; border-radius: 8px; background: #F7F5FC; font-size: 11px; font-weight: 600; color: #4A4560">Chinese-only items</span>
 </div>
 
-<a href="TestMeMockIntro.dc.html" style="height: 52px; border-radius: 16px; background: #B5481B; color: #FFFFFF; text-decoration: none; display: flex; align-items: center; justify-content: center; font: 600 16px Inter, sans-serif; box-shadow: 0 6px 16px rgba(181,72,27,.24)">Start {{level}} {{mockModeShort}}</a>
+<sc-if value="{{isUnlocked}}" hint-placeholder-val="{{ true }}">
+<a href="TestMeMockIntro.dc.html" style="height: 52px; border-radius: 16px; background: #B5481B; color: #FFFFFF; text-decoration: none; display: flex; align-items: center; justify-content: center; font: 600 16px Inter, sans-serif; box-shadow: 0 6px 16px rgba(181,72,27,.24)">Start {{levelLabel}} {{mockModeTitle}}</a>
+</sc-if>
+<sc-if value="{{isLocked}}" hint-placeholder-val="{{ false }}">
+<button type="button" onClick="{{backToUnlocked}}" style="height: 52px; border-radius: 16px; border: 1.5px solid #E5D4CA; background: #F7F3F0; color: #57526B; font: 600 13.5px Inter, sans-serif; cursor: pointer">Locked · Pass the HSK 3 mock to unlock</button>
+</sc-if>
 </section>
 
 <a href="TestMeMockResults.dc.html" style="text-decoration: none; color: #2A2640; background: #FFFFFF; border-radius: 18px; border: 1px solid #F2DED2; padding: 12px 15px; display: flex; align-items: center; justify-content: space-between; gap: 12px; box-shadow: 0 4px 12px rgba(210,105,58,.07)">
@@ -182,7 +206,7 @@ a{color:#A8451B}a:hover{color:#863512}
 
 <div style="background: rgba(255,255,255,0.82); border-radius: 16px; border: 1px solid #F2DED2; padding: 10px 13px; display: flex; align-items: flex-start; gap: 9px">
 <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#A8451B" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink: 0; margin-top: 2px"><circle cx="12" cy="12" r="9"></circle><path d="M12 8v4M12 16h.01"></path></svg>
-<span style="font-size: 11.5px; line-height: 1.4; color: #4A4560">Tap <strong>{{level}}</strong> above to preview real blueprints for HSK 1–6 &amp; 7–9. HSK Speaking 3–6 is a separate test.</span>
+<span style="font-size: 11.5px; line-height: 1.4; color: #4A4560">Pass the HSK 3 mock (≥ 180 / 300) to unlock HSK 4. HSK Speaking 3–6 practice is in <strong>Talk To Me</strong>.</span>
 </div>
 
 </div>
@@ -191,190 +215,179 @@ a{color:#A8451B}a:hover{color:#863512}
 </div>
 </x-dc>
 <script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+var LEVELS = [
+  { level: 1, label: 'HSK 1', words: 300 },
+  { level: 2, label: 'HSK 2', words: 500 },
+  { level: 3, label: 'HSK 3', words: 1000 },
+  { level: 4, label: 'HSK 4', words: 2000 },
+  { level: 5, label: 'HSK 5', words: 3600 },
+  { level: 6, label: 'HSK 6', words: 5400 },
+  { level: 7, label: 'HSK 7–9', words: 11000 }
+];
+var HIGHEST_UNLOCKED = 3;
+var QUIZ_SIZES = [5, 10, 20];
+var SKILLS_LOW = [
+  { id: 'reading', label: 'Reading & Vocab' },
+  { id: 'pinyin', label: 'Pinyin & Tones' },
+  { id: 'grammar', label: 'Sentences' },
+  { id: 'listening', label: 'Listening' }
+];
+var SKILLS_STD = [
+  { id: 'reading', label: 'Reading & Vocab' },
+  { id: 'grammar', label: 'Grammar & Order' },
+  { id: 'listening', label: 'Listening' },
+  { id: 'chars', label: 'Chars & Writing' }
+];
+var MOCK_SPECS = {
+  1: {
+    audio: 'Audio auto-play ×2', pinyin: 'Pinyin everywhere', options: '3 options (A–C) · A–F match',
+    passLabel: 'Pass mark', passText: '120 / 200 (Est.)', passColor: '#1F7A55',
+    full: { items: '40 items', time: '35 min', sub: '40 items · 35 min', sections: [
+      { name: 'Listening (4 parts)', detail: '20 items · ≈12 min (+3m paper)' },
+      { name: 'Reading (4 parts)', detail: '20 items · 20 min' }
+    ] },
+    mini: { items: '12 items', time: '~10 min', sub: '12 items · ~10 min', sections: [
+      { name: 'Listening (all 4 parts)', detail: '6 items · ≈4 min' },
+      { name: 'Reading (all 4 parts)', detail: '6 items · 6 min' }
+    ] }
+  },
+  2: {
+    audio: 'Audio auto-play ×2', pinyin: 'Pinyin everywhere', options: '3 options (A–C) · A–F match',
+    passLabel: 'Pass mark', passText: '180 / 300 (Est.)', passColor: '#1F7A55',
+    full: { items: '60 items', time: '55 min', sub: '60 items · 55 min', sections: [
+      { name: 'Listening (3 parts)', detail: '25 items · ≈17 min (+3m paper)' },
+      { name: 'Reading (4 parts)', detail: '25 items · 25 min' },
+      { name: 'Writing (2 parts)', detail: '10 items · 10 min' }
+    ] },
+    mini: { items: '17 items', time: '~15 min', sub: '17 items · ~15 min', sections: [
+      { name: 'Listening (all 3 parts)', detail: '7 items · ≈5 min' },
+      { name: 'Reading (all 4 parts)', detail: '7 items · 7 min' },
+      { name: 'Writing (all 2 parts)', detail: '3 items · 3 min' }
+    ] }
+  },
+  3: {
+    audio: 'Audio auto-play ×2', pinyin: 'Pinyin on W1 gap only', options: '3 options (A–C) · A–F match',
+    passLabel: 'Pass mark', passText: '180 / 300 (Est.)', passColor: '#1F7A55',
+    full: { items: '70 items', time: '78 min', sub: '70 items · 78 min', sections: [
+      { name: 'Listening (3 parts)', detail: '30 items · ≈23 min (+5m paper)' },
+      { name: 'Reading (3 parts)', detail: '30 items · 30 min' },
+      { name: 'Writing (2 parts)', detail: '10 items · 20 min' }
+    ] },
+    mini: { items: '20 items', time: '~20 min', sub: '20 items · ~20 min', sections: [
+      { name: 'Listening (all 3 parts)', detail: '8 items · ≈6 min' },
+      { name: 'Reading (all 3 parts)', detail: '8 items · 8 min' },
+      { name: 'Writing (all 2 parts)', detail: '4 items · 6 min' }
+    ] }
+  },
+  4: {
+    audio: 'Audio auto-play ×1', pinyin: 'No pinyin', options: '4 options (A–D) · 6-word bank',
+    passLabel: 'Pass mark', passText: '180 / 300 (Est.)', passColor: '#1F7A55',
+    full: { items: '70 items', time: '80 min', sub: '70 items · 80 min', sections: [
+      { name: 'Listening (2 parts)', detail: '32 items · ≈20 min (+5m paper)' },
+      { name: 'Reading (3 parts)', detail: '32 items · 30 min' },
+      { name: 'Writing (2 parts)', detail: '6 items (≥80字) · 25 min' }
+    ] },
+    mini: { items: '19 items', time: '~21 min', sub: '19 items · ~21 min', sections: [
+      { name: 'Listening (all 2 parts)', detail: '8 items · ≈5 min' },
+      { name: 'Reading (all 3 parts)', detail: '8 items · 8 min' },
+      { name: 'Writing (all 2 parts)', detail: '3 items (≥80字) · 8 min' }
+    ] }
+  },
+  5: {
+    audio: 'Audio auto-play ×1', pinyin: 'No pinyin', options: '4 options (A–D) · A–E order',
+    passLabel: 'Pass mark', passText: 'No official pass (180 benchmark)', passColor: '#57526B',
+    full: { items: '72 items', time: '105 min', sub: '72 items · 105 min', sections: [
+      { name: 'Listening (2 parts)', detail: '35 items · ≈25 min (+5m paper)' },
+      { name: 'Reading (3 parts)', detail: '35 items · 35 min' },
+      { name: 'Writing (2 parts)', detail: '2 tasks (≥100/200字) · 40 min' }
+    ] },
+    mini: { items: '20 items', time: '~28 min', sub: '20 items · ~28 min', sections: [
+      { name: 'Listening (all 2 parts)', detail: '9 items · ≈7 min' },
+      { name: 'Reading (all 3 parts)', detail: '9 items · 9 min' },
+      { name: 'Writing (all 2 parts)', detail: '2 tasks · 12 min' }
+    ] }
+  },
+  6: {
+    audio: 'Audio auto-play ×1', pinyin: 'No pinyin', options: '4 options (A–D) · 6-clause bank',
+    passLabel: 'Pass mark', passText: 'No official pass (180 benchmark)', passColor: '#57526B',
+    full: { items: '82 items', time: '120 min', sub: '82 items · 120 min', sections: [
+      { name: 'Listening (3 parts)', detail: '40 items · ≈30 min (+5m paper)' },
+      { name: 'Reading (3 parts)', detail: '40 items · 40 min' },
+      { name: 'Writing (2 parts)', detail: '2 tasks (≥150/300字) · 45 min' }
+    ] },
+    mini: { items: '22 items', time: '~32 min', sub: '22 items · ~32 min', sections: [
+      { name: 'Listening (all 3 parts)', detail: '10 items · ≈8 min' },
+      { name: 'Reading (all 3 parts)', detail: '10 items · 10 min' },
+      { name: 'Writing (all 2 parts)', detail: '2 tasks · 14 min' }
+    ] }
+  },
+  7: {
+    audio: 'Audio auto-play ×1', pinyin: 'No pinyin', options: 'A–D · √×〇 · ≤10字 · iBT only',
+    passLabel: 'Result', passText: 'Band (<7 / 7 / 8 / 9) · 5×100', passColor: '#57526B',
+    full: { items: '91 items', time: '~200 min', sub: '91 items · ~200 min', sections: [
+      { name: 'Listening + Reading', detail: 'L 40 (≈33m) · R 40 (50m)' },
+      { name: 'Writing (chart + essay)', detail: '2 tasks (≥200/600字) · 55m' },
+      { name: 'Translation + Speaking', detail: 'T 4 (≈42m) · S 5 (≈20m)' }
+    ] },
+    mini: { items: '24 items', time: '~50 min', sub: '24 items · ~50 min', sections: [
+      { name: 'Listening + Reading', detail: 'L 10 (≈9m) · R 10 (13m)' },
+      { name: 'Writing (1 task)', detail: '1 task · 14m' },
+      { name: 'Translation + Speaking', detail: 'T 2 (≈9m) · S 1 (≈5m)' }
+    ] }
+  }
+};
+function fmtCount(n) {
+  return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+}
+function levelById(id) {
+  for (var i = 0; i < LEVELS.length; i++) {
+    if (LEVELS[i].level === id) return LEVELS[i];
+  }
+  return LEVELS[2];
+}
 class Component extends DCLogic {
   constructor(p) {
     super(p);
-    this.levelDefs = [
-      {
-        label: 'HSK 1', words: '300',
-        audio: 'Audio auto-play ×2',
-        pinyin: 'Pinyin everywhere',
-        options: '3 options (A–C) · A–F match',
-        passLabel: 'Pass mark', passText: '120 / 200 (Est.)', passColor: '#1F7A55',
-        full: {
-          items: '40 items', time: '35 min', sub: '40 items · 35 min',
-          sections: [
-            { name: 'Listening (4 parts)', detail: '20 items · ≈12 min (+3m paper)' },
-            { name: 'Reading (4 parts)', detail: '20 items · 20 min' }
-          ]
-        },
-        mini: {
-          items: '12 items', time: '~10 min', sub: '12 items · ~10 min',
-          sections: [
-            { name: 'Listening (all 4 parts)', detail: '6 items · ≈4 min' },
-            { name: 'Reading (all 4 parts)', detail: '6 items · 6 min' }
-          ]
-        }
-      },
-      {
-        label: 'HSK 2', words: '500',
-        audio: 'Audio auto-play ×2',
-        pinyin: 'Pinyin everywhere',
-        options: '3 options (A–C) · A–F match',
-        passLabel: 'Pass mark', passText: '180 / 300 (Est.)', passColor: '#1F7A55',
-        full: {
-          items: '60 items', time: '55 min', sub: '60 items · 55 min',
-          sections: [
-            { name: 'Listening (3 parts)', detail: '25 items · ≈17 min (+3m paper)' },
-            { name: 'Reading (4 parts)', detail: '25 items · 25 min' },
-            { name: 'Writing (2 parts)', detail: '10 items · 10 min' }
-          ]
-        },
-        mini: {
-          items: '17 items', time: '~15 min', sub: '17 items · ~15 min',
-          sections: [
-            { name: 'Listening (all 3 parts)', detail: '7 items · ≈5 min' },
-            { name: 'Reading (all 4 parts)', detail: '7 items · 7 min' },
-            { name: 'Writing (all 2 parts)', detail: '3 items · 3 min' }
-          ]
-        }
-      },
-      {
-        label: 'HSK 3', words: '1,000',
-        audio: 'Audio auto-play ×2',
-        pinyin: 'Pinyin on W1 gap only',
-        options: '3 options (A–C) · A–F match',
-        passLabel: 'Pass mark', passText: '180 / 300 (Est.)', passColor: '#1F7A55',
-        full: {
-          items: '70 items', time: '78 min', sub: '70 items · 78 min',
-          sections: [
-            { name: 'Listening (3 parts)', detail: '30 items · ≈23 min (+5m paper)' },
-            { name: 'Reading (3 parts)', detail: '30 items · 30 min' },
-            { name: 'Writing (2 parts)', detail: '10 items · 20 min' }
-          ]
-        },
-        mini: {
-          items: '20 items', time: '~20 min', sub: '20 items · ~20 min',
-          sections: [
-            { name: 'Listening (all 3 parts)', detail: '8 items · ≈6 min' },
-            { name: 'Reading (all 3 parts)', detail: '8 items · 8 min' },
-            { name: 'Writing (all 2 parts)', detail: '4 items · 6 min' }
-          ]
-        }
-      },
-      {
-        label: 'HSK 4', words: '2,000',
-        audio: 'Audio auto-play ×1',
-        pinyin: 'No pinyin',
-        options: '4 options (A–D) · 6-word bank',
-        passLabel: 'Pass mark', passText: '180 / 300 (Est.)', passColor: '#1F7A55',
-        full: {
-          items: '70 items', time: '80 min', sub: '70 items · 80 min',
-          sections: [
-            { name: 'Listening (2 parts)', detail: '32 items · ≈20 min (+5m paper)' },
-            { name: 'Reading (3 parts)', detail: '32 items · 30 min' },
-            { name: 'Writing (2 parts)', detail: '6 items (≥80字) · 25 min' }
-          ]
-        },
-        mini: {
-          items: '19 items', time: '~21 min', sub: '19 items · ~21 min',
-          sections: [
-            { name: 'Listening (all 2 parts)', detail: '8 items · ≈5 min' },
-            { name: 'Reading (all 3 parts)', detail: '8 items · 8 min' },
-            { name: 'Writing (all 2 parts)', detail: '3 items (≥80字) · 8 min' }
-          ]
-        }
-      },
-      {
-        label: 'HSK 5', words: '3,600',
-        audio: 'Audio auto-play ×1',
-        pinyin: 'No pinyin',
-        options: '4 options (A–D) · A–E order',
-        passLabel: 'Pass mark', passText: 'No official pass (180 benchmark)', passColor: '#57526B',
-        full: {
-          items: '72 items', time: '105 min', sub: '72 items · 105 min',
-          sections: [
-            { name: 'Listening (2 parts)', detail: '35 items · ≈25 min (+5m paper)' },
-            { name: 'Reading (3 parts)', detail: '35 items · 35 min' },
-            { name: 'Writing (2 parts)', detail: '2 tasks (≥100/200字) · 40 min' }
-          ]
-        },
-        mini: {
-          items: '20 items', time: '~28 min', sub: '20 items · ~28 min',
-          sections: [
-            { name: 'Listening (all 2 parts)', detail: '9 items · ≈7 min' },
-            { name: 'Reading (all 3 parts)', detail: '9 items · 9 min' },
-            { name: 'Writing (all 2 parts)', detail: '2 tasks · 12 min' }
-          ]
-        }
-      },
-      {
-        label: 'HSK 6', words: '5,400',
-        audio: 'Audio auto-play ×1',
-        pinyin: 'No pinyin',
-        options: '4 options (A–D) · 6-clause bank',
-        passLabel: 'Pass mark', passText: 'No official pass (180 benchmark)', passColor: '#57526B',
-        full: {
-          items: '82 items', time: '120 min', sub: '82 items · 120 min',
-          sections: [
-            { name: 'Listening (3 parts)', detail: '40 items · ≈30 min (+5m paper)' },
-            { name: 'Reading (3 parts)', detail: '40 items · 40 min' },
-            { name: 'Writing (2 parts)', detail: '2 tasks (≥150/300字) · 45 min' }
-          ]
-        },
-        mini: {
-          items: '22 items', time: '~32 min', sub: '22 items · ~32 min',
-          sections: [
-            { name: 'Listening (all 3 parts)', detail: '10 items · ≈8 min' },
-            { name: 'Reading (all 3 parts)', detail: '10 items · 10 min' },
-            { name: 'Writing (all 2 parts)', detail: '2 tasks · 14 min' }
-          ]
-        }
-      },
-      {
-        label: 'HSK 7–9', words: '11,000',
-        audio: 'Audio auto-play ×1',
-        pinyin: 'No pinyin',
-        options: 'A–D · √×〇 · ≤10字 · iBT only',
-        passLabel: 'Result', passText: 'Band (<7 / 7 / 8 / 9) · 5×100', passColor: '#57526B',
-        full: {
-          items: '91 items', time: '~200 min', sub: '91 items · ~200 min',
-          sections: [
-            { name: 'Listening + Reading', detail: 'L 40 (≈33m) · R 40 (50m)' },
-            { name: 'Writing (chart + essay)', detail: '2 tasks (≥200/600字) · 55m' },
-            { name: 'Translation + Speaking', detail: 'T 4 (≈42m) · S 5 (≈20m)' }
-          ]
-        },
-        mini: {
-          items: '24 items', time: '~50 min', sub: '24 items · ~50 min',
-          sections: [
-            { name: 'Listening + Reading', detail: 'L 10 (≈9m) · R 10 (13m)' },
-            { name: 'Writing (1 task)', detail: '1 task · 14m' },
-            { name: 'Translation + Speaking', detail: 'T 2 (≈9m) · S 1 (≈5m)' }
-          ]
-        }
-      }
-    ];
+    this.retestCount = 3;
     this.state = {
       tab: 'mock',
       mockLength: 'full',
       size: 10,
-      levelIdx: 2,
-      skills: { meaning: true, pinyin: true, sentences: true, listening: true }
+      level: 3,
+      menuOpen: false,
+      skills: { reading: true, pinyin: true, grammar: true, listening: true, chars: true }
     };
-    this.showQuick = () => this.setState({ tab: 'quick' });
-    this.showMock = () => this.setState({ tab: 'mock' });
+    this.showQuick = () => this.setState({ tab: 'quick', menuOpen: false });
+    this.showMock = () => this.setState({ tab: 'mock', menuOpen: false });
     this.pickFull = () => this.setState({ mockLength: 'full' });
     this.pickMini = () => this.setState({ mockLength: 'mini' });
-    this.cycleLevel = () => this.setState({ levelIdx: (this.state.levelIdx + 1) % this.levelDefs.length });
+    this.toggleMenu = () => this.setState({ menuOpen: !this.state.menuOpen });
+    this.backToUnlocked = () => this.setState({ level: HIGHEST_UNLOCKED, menuOpen: false });
   }
   renderVals() {
     var self = this, st = this.state;
-    var cur = this.levelDefs[st.levelIdx];
+    var lvObj = levelById(st.level);
+    var mock = MOCK_SPECS[lvObj.level];
     var isQuick = st.tab === 'quick';
     var isFull = st.mockLength === 'full';
-    var spec = isFull ? cur.full : cur.mini;
-    var sizes = [5, 10, 20].map(function (n) {
+    var isLocked = lvObj.level > HIGHEST_UNLOCKED;
+    var spec = isFull ? mock.full : mock.mini;
+    var levelOptions = LEVELS.map(function (lv) {
+      var locked = lv.level > HIGHEST_UNLOCKED;
+      var selected = lv.level === lvObj.level;
+      return {
+        label: lv.label,
+        sub: locked ? 'Pass the HSK 3 mock to unlock' : (fmtCount(lv.words) + ' cumulative words'),
+        tag: locked ? 'Preview' : (selected ? 'Active' : 'Unlocked'),
+        tagBg: locked ? '#F3EFF7' : (selected ? '#B5481B' : '#E3F4EB'),
+        tagCol: locked ? '#6B6680' : (selected ? '#FFFFFF' : '#1F7A55'),
+        selected: selected,
+        bg: selected ? '#FFF4EC' : '#FFFFFF',
+        col: locked ? '#6B6680' : '#2A2640',
+        pick: function () { self.setState({ level: lv.level, menuOpen: false }); }
+      };
+    });
+    var sizes = QUIZ_SIZES.map(function (n) {
       var on = st.size === n;
       return {
         n: n, on: on,
@@ -384,12 +397,7 @@ class Component extends DCLogic {
         pick: function () { self.setState({ size: n }); }
       };
     });
-    var skillDefs = [
-      { id: 'meaning', label: 'Meaning' },
-      { id: 'pinyin', label: 'Pinyin & Tones' },
-      { id: 'sentences', label: 'Sentences' },
-      { id: 'listening', label: 'Listening' }
-    ];
+    var skillDefs = lvObj.level <= 2 ? SKILLS_LOW : SKILLS_STD;
     var activeCount = 0;
     skillDefs.forEach(function (d) { if (st.skills[d.id]) activeCount++; });
     var skills = skillDefs.map(function (d) {
@@ -410,10 +418,15 @@ class Component extends DCLogic {
       };
     });
     return {
-      level: cur.label,
-      levelWords: cur.words,
-      levelAria: 'Change HSK level, current ' + cur.label,
-      cycleLevel: this.cycleLevel,
+      levelLabel: lvObj.label,
+      levelWords: fmtCount(lvObj.words),
+      levelAria: 'Choose HSK level, current ' + lvObj.label,
+      menuOpen: st.menuOpen,
+      toggleMenu: this.toggleMenu,
+      levelOptions: levelOptions,
+      isUnlocked: !isLocked,
+      isLocked: isLocked,
+      backToUnlocked: this.backToUnlocked,
       isQuick: isQuick, isMock: !isQuick,
       quickBg: isQuick ? '#FFFFFF' : 'transparent',
       mockBg: isQuick ? 'transparent' : '#FFFFFF',
@@ -421,8 +434,9 @@ class Component extends DCLogic {
       mockShadow: isQuick ? 'none' : '0 2px 8px rgba(210,105,58,.14)',
       showQuick: this.showQuick, showMock: this.showMock,
       sizes: sizes, skills: skills,
-      skillCountText: activeCount === 4 ? 'All 4 selected' : activeCount + ' of 4 selected',
-      startLabel: 'Start ' + st.size + '-question quiz',
+      skillCountText: activeCount === skillDefs.length ? 'All 4 selected' : activeCount + ' of 4 selected',
+      startLabel: 'Start ' + st.size + '-question ' + lvObj.label + ' quiz',
+      retestSub: this.retestCount + ' ' + lvObj.label + ' grammar & listening items queued',
       isFull: isFull, isMini: !isFull,
       pickFull: this.pickFull, pickMini: this.pickMini,
       fullBg: isFull ? '#FFF0E6' : '#FFFFFF',
@@ -431,18 +445,18 @@ class Component extends DCLogic {
       miniBg: isFull ? '#FFFFFF' : '#FFF0E6',
       miniBorder: isFull ? '#E7DCD4' : '#E07A4B',
       miniColor: isFull ? '#2A2640' : '#A8451B',
-      fullSub: cur.full.sub,
-      miniSub: cur.mini.sub,
+      fullSub: mock.full.sub,
+      miniSub: mock.mini.sub,
+      mockEyebrow: isLocked ? 'BLUEPRINT PREVIEW · LOCKED' : 'REAL HSK EXAM FORMAT',
       mockModeTitle: isFull ? 'Full Mock' : 'Mini Mock',
-      mockModeShort: isFull ? 'Full Mock' : 'Mini Mock',
       mockSummaryLine: spec.items + ' · ' + spec.time,
-      audioBadge: cur.audio,
+      audioBadge: mock.audio,
       sections: spec.sections,
-      passLabel: cur.passLabel,
-      passText: cur.passText,
-      passColor: cur.passColor,
-      pinyinRule: cur.pinyin,
-      optionsRule: cur.options
+      passLabel: mock.passLabel,
+      passText: mock.passText,
+      passColor: mock.passColor,
+      pinyinRule: mock.pinyin,
+      optionsRule: mock.options
     };
   }
 }

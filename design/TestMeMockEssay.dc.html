@@ -55,7 +55,7 @@ a{color:#A8451B}a:hover{color:#863512}
 <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px">
 <div style="display: flex; align-items: baseline; gap: 6px">
 <span style="font-family: 'Space Grotesk', sans-serif; font-size: 20px; font-weight: 600; color: {{countCol}}">{{charCount}}</span>
-<span style="font-size: 12.5px; font-weight: 600; color: #6B6680">/ 80 字</span>
+<span style="font-size: 12.5px; font-weight: 600; color: #6B6680">/ {{minChars}} 字</span>
 </div>
 <span style="padding: 4px 10px; border-radius: 9px; background: {{badgeBg}}; color: {{badgeCol}}; font: 600 11.5px Inter, sans-serif">{{badgeText}}</span>
 </div>
@@ -68,10 +68,7 @@ a{color:#A8451B}a:hover{color:#863512}
 
 <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px">
 <span style="font-size: 11.5px; color: #6B6680">Auto-submits at 0:00 · AI-marked</span>
-<div style="display: flex; gap: 6px">
-<button onClick="{{useShort}}" style="height: 44px; padding: 0 11px; border-radius: 10px; border: 1px solid #EFE2DA; background: #FFF8F4; font: 600 11.5px Inter, sans-serif; color: #57526B; cursor: pointer">Short draft</button>
-<button onClick="{{useFull}}" style="height: 44px; padding: 0 11px; border-radius: 10px; border: 1px solid #EFE2DA; background: #FFF8F4; font: 600 11.5px Inter, sans-serif; color: #57526B; cursor: pointer">Full draft</button>
-</div>
+<button type="button" onClick="{{clearText}}" style="height: 44px; padding: 0 12px; border-radius: 10px; border: 1px solid #EFE2DA; background: #FFF8F4; font: 600 12px Inter, sans-serif; color: #57526B; cursor: pointer">Clear</button>
 </div>
 </section>
 
@@ -82,16 +79,20 @@ a{color:#A8451B}a:hover{color:#863512}
 </div>
 </x-dc>
 <script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+var MIN_CHARS = 80;
+var INITIAL_DRAFT = '我最喜欢每天早上听十分钟中文新闻，然后把不认识的词语记在本子上。晚上我会复习这些词，并试着用它们写句子。虽然刚开始时遇到了不少困难，但是坚持下来以后，我的听力和阅读都提高得很快。我觉得这种办法既简单又有效果。';
+function fmtDuration(sec) {
+  var m = Math.floor(sec / 60);
+  var s = sec % 60;
+  return m + ':' + (s < 10 ? '0' : '') + s;
+}
 class Component extends DCLogic {
   constructor(p) {
     super(p);
-    this.fullSample = '我最喜欢每天早上听十分钟中文新闻，然后把不认识的词语记在本子上。晚上我会复习这些词，并试着用它们写句子。虽然刚开始时遇到了不少困难，但是坚持下来以后，我的听力和阅读都提高得很快。我觉得这种办法既简单又有效果。';
-    this.shortSample = '我最喜欢每天早上听中文新闻，然后把不认识的词语记在本子上。晚上我会复习这些词。';
     this.timer = null;
-    this.state = { text: this.fullSample, secLeft: 1000 };
+    this.state = { text: INITIAL_DRAFT, secLeft: 1000 };
     this.onType = (e) => this.setState({ text: e.target ? e.target.value : '' });
-    this.useShort = () => this.setState({ text: this.shortSample });
-    this.useFull = () => this.setState({ text: this.fullSample });
+    this.clearText = () => this.setState({ text: '' });
   }
   componentDidMount() {
     var self = this;
@@ -102,21 +103,19 @@ class Component extends DCLogic {
   componentWillUnmount() { if (this.timer) { clearInterval(this.timer); this.timer = null; } }
   renderVals() {
     var st = this.state;
-    var mins = Math.floor(st.secLeft / 60), secs = st.secLeft % 60;
-    var sectionTimer = mins + ':' + (secs < 10 ? '0' : '') + secs;
+    var sectionTimer = fmtDuration(st.secLeft);
     var count = (st.text || '').replace(/\s+/g, '').length;
-    var target = 80;
-    var reached = count >= target;
-    var pct = Math.min(100, Math.round((count / target) * 100)) + '%';
+    var reached = count >= MIN_CHARS;
+    var pct = Math.min(100, Math.round((count / MIN_CHARS) * 100)) + '%';
     return {
       sectionTimer: sectionTimer,
+      minChars: MIN_CHARS,
       text: st.text,
       onType: this.onType,
-      useShort: this.useShort,
-      useFull: this.useFull,
+      clearText: this.clearText,
       charCount: count,
       countCol: reached ? '#1F7A55' : '#A8451B',
-      badgeText: reached ? 'Minimum reached ✓' : ((target - count) + ' more needed'),
+      badgeText: reached ? 'Minimum reached ✓' : ((MIN_CHARS - count) + ' more needed'),
       badgeBg: reached ? '#E3F4EB' : '#FFF0E6',
       badgeCol: reached ? '#1F7A55' : '#A8451B',
       barPct: pct,

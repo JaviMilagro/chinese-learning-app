@@ -69,7 +69,7 @@ a{color:#A8451B}a:hover{color:#863512}
 
 <div role="radiogroup" aria-label="Picture options A, B, C" style="display: flex; flex-direction: column; gap: 10px">
 
-<button role="radio" onClick="{{pickA}}" aria-checked="{{isA}}" aria-label="Option A: a person drinking tea" style="padding: 10px 14px; border-radius: 20px; border: 2px solid {{borderA}}; background: {{bgA}}; display: flex; align-items: center; gap: 14px; cursor: pointer; box-shadow: {{shadowA}}; text-align: left">
+<button type="button" role="radio" onClick="{{pickA}}" aria-checked="{{isA}}" aria-label="Option A: a person drinking tea" style="padding: 10px 14px; border-radius: 20px; border: 2px solid {{borderA}}; background: {{bgA}}; display: flex; align-items: center; gap: 14px; cursor: pointer; box-shadow: {{shadowA}}; text-align: left">
 <span style="width: 34px; height: 34px; border-radius: 17px; background: {{badgeBgA}}; color: {{badgeColA}}; font: 600 15px 'Space Grotesk', sans-serif; display: flex; align-items: center; justify-content: center; flex-shrink: 0">A</span>
 <div style="flex-grow: 1; height: 106px; border-radius: 14px; background: #FFF8F2; border: 1px solid #F2DFD3; display: flex; align-items: center; justify-content: center; overflow: hidden">
 <svg aria-hidden="true" width="180" height="96" viewBox="0 0 180 96" fill="none">
@@ -90,7 +90,7 @@ a{color:#A8451B}a:hover{color:#863512}
 </div>
 </button>
 
-<button role="radio" onClick="{{pickB}}" aria-checked="{{isB}}" aria-label="Option B: a person reading a book" style="padding: 10px 14px; border-radius: 20px; border: 2px solid {{borderB}}; background: {{bgB}}; display: flex; align-items: center; gap: 14px; cursor: pointer; box-shadow: {{shadowB}}; text-align: left">
+<button type="button" role="radio" onClick="{{pickB}}" aria-checked="{{isB}}" aria-label="Option B: a person reading a book" style="padding: 10px 14px; border-radius: 20px; border: 2px solid {{borderB}}; background: {{bgB}}; display: flex; align-items: center; gap: 14px; cursor: pointer; box-shadow: {{shadowB}}; text-align: left">
 <span style="width: 34px; height: 34px; border-radius: 17px; background: {{badgeBgB}}; color: {{badgeColB}}; font: 600 15px 'Space Grotesk', sans-serif; display: flex; align-items: center; justify-content: center; flex-shrink: 0">B</span>
 <div style="flex-grow: 1; height: 106px; border-radius: 14px; background: #F5F8FD; border: 1px solid #DDE7F5; display: flex; align-items: center; justify-content: center; overflow: hidden">
 <svg aria-hidden="true" width="180" height="96" viewBox="0 0 180 96" fill="none">
@@ -106,7 +106,7 @@ a{color:#A8451B}a:hover{color:#863512}
 </div>
 </button>
 
-<button role="radio" onClick="{{pickC}}" aria-checked="{{isC}}" aria-label="Option C: a person sleeping in bed" style="padding: 10px 14px; border-radius: 20px; border: 2px solid {{borderC}}; background: {{bgC}}; display: flex; align-items: center; gap: 14px; cursor: pointer; box-shadow: {{shadowC}}; text-align: left">
+<button type="button" role="radio" onClick="{{pickC}}" aria-checked="{{isC}}" aria-label="Option C: a person sleeping in bed" style="padding: 10px 14px; border-radius: 20px; border: 2px solid {{borderC}}; background: {{bgC}}; display: flex; align-items: center; gap: 14px; cursor: pointer; box-shadow: {{shadowC}}; text-align: left">
 <span style="width: 34px; height: 34px; border-radius: 17px; background: {{badgeBgC}}; color: {{badgeColC}}; font: 600 15px 'Space Grotesk', sans-serif; display: flex; align-items: center; justify-content: center; flex-shrink: 0">C</span>
 <div style="flex-grow: 1; height: 106px; border-radius: 14px; background: #F5F2FB; border: 1px solid #E3DCF2; display: flex; align-items: center; justify-content: center; overflow: hidden">
 <svg aria-hidden="true" width="180" height="96" viewBox="0 0 180 96" fill="none">
@@ -138,6 +138,11 @@ a{color:#A8451B}a:hover{color:#863512}
 </div>
 </x-dc>
 <script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+function fmtDuration(sec) {
+  var m = Math.floor(sec / 60);
+  var s = sec % 60;
+  return m + ':' + (s < 10 ? '0' : '') + s;
+}
 class Component extends DCLogic {
   constructor(p) {
     super(p);
@@ -161,10 +166,8 @@ class Component extends DCLogic {
   }
   renderVals() {
     var st = this.state;
-    var mins = Math.floor(st.secLeft / 60);
-    var secs = st.secLeft % 60;
-    var sectionTimer = mins + ':' + (secs < 10 ? '0' : '') + secs;
-    var phaseBadge = 'Playing 1 of 2', statusLine = 'Listening · play 1 of 2', stepTimer = '0:0' + Math.min(st.tick, 4) + ' / 0:04';
+    var sectionTimer = fmtDuration(st.secLeft);
+    var phaseBadge = 'Playing 1 of 2', statusLine = 'Listening · play 1 of 2', stepTimer = fmtDuration(Math.min(st.tick, 4)) + ' / ' + fmtDuration(4);
     var barPct = Math.min(100, st.tick * 25) + '%', barColor = '#B5481B', orbBg = '#B5481B';
     var phaseBg = '#FFF0E6', phaseColor = '#A8451B';
     if (st.tick > 4 && st.tick <= 7) {
@@ -172,7 +175,7 @@ class Component extends DCLogic {
       stepTimer = (8 - st.tick) + 's'; barPct = ((st.tick - 4) * 33) + '%'; barColor = '#E07A4B'; orbBg = '#E07A4B';
     } else if (st.tick > 7 && st.tick <= 11) {
       phaseBadge = 'Playing 2 of 2'; statusLine = 'Listening · play 2 of 2';
-      stepTimer = '0:0' + (st.tick - 7) + ' / 0:04'; barPct = ((st.tick - 7) * 25) + '%';
+      stepTimer = fmtDuration(st.tick - 7) + ' / ' + fmtDuration(4); barPct = ((st.tick - 7) * 25) + '%';
     } else if (st.tick > 11) {
       var rem = 27 - st.tick;
       phaseBadge = 'Answer now'; statusLine = 'Auto-advances in ' + rem + 's';

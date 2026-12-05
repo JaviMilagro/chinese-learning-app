@@ -2,19 +2,19 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>Test Me · Quiz</title>
+<title>Test Me · Quick Quiz</title>
 <script src="./support.js"></script>
 </head>
 <body>
 <x-dc>
 <helmet>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=Space+Grotesk:wght@500;600&amp;family=Noto+Sans+SC:wght@400;500;600&amp;family=Ma+Shan+Zheng&amp;display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=Space+Grotesk:wght@500;600&amp;family=Noto+Sans+SC:wght@400;500;600&amp;display=swap" rel="stylesheet">
 <style>
 body{margin:0;background:#FFF2EA}
 a{color:#A8451B}a:hover{color:#863512}
 </style>
 </helmet>
-<div style="position: relative; isolation: isolate; overflow: hidden; width: 390px; height: 844px; box-sizing: border-box; background: linear-gradient(160deg, #FFF2EA 0%, #FFD9C6 100%); font-family: Inter, system-ui, sans-serif; color: #2A2640; display: flex; flex-direction: column; padding: 48px 20px 24px; gap: 14px">
+<div style="position: relative; isolation: isolate; overflow: hidden; width: 390px; height: 844px; box-sizing: border-box; background: linear-gradient(160deg, #FFF2EA 0%, #FFD9C6 100%); font-family: Inter, system-ui, sans-serif; color: #2A2640; display: flex; flex-direction: column; padding: 48px 20px 24px; gap: 13px">
 
 <svg aria-hidden="true" width="260" height="260" viewBox="0 0 200 200" style="position: absolute; z-index: -1; right: -80px; bottom: -56px">
 <circle cx="100" cy="100" r="96" fill="none" stroke="#E07A4B" stroke-opacity=".12" stroke-width="10"></circle>
@@ -37,29 +37,63 @@ a{color:#A8451B}a:hover{color:#863512}
 </div>
 </header>
 
-<section style="background: #FFFFFF; border-radius: 24px; padding: 18px 20px; display: flex; flex-direction: column; gap: 10px; box-shadow: 0 8px 24px rgba(210,105,58,.12)">
-<div style="display: flex; align-items: center; justify-content: space-between; gap: 8px">
-<span style="font-size: 11px; font-weight: 600; color: #A8451B; background: #FFF0E6; padding: 4px 10px; border-radius: 10px; letter-spacing: .05em">{{typeBadge}}</span>
-<span style="font-size: 12px; font-weight: 600; color: #6B6680">HSK 3</span>
+<section style="background: #FFFFFF; border-radius: 24px; padding: 16px 18px; display: flex; flex-direction: column; gap: 10px; box-shadow: 0 8px 24px rgba(210,105,58,.12)">
+<div style="display: flex; align-items: center; justify-content: space-between; gap: 6px; flex-wrap: wrap">
+<span style="font-size: 11px; font-weight: 600; color: #A8451B; background: #FFF0E6; padding: 4px 10px; border-radius: 10px; letter-spacing: .04em">{{examChip}}</span>
+<span style="font-size: 11px; font-weight: 600; color: #57526B; background: #F6F4FA; padding: 4px 9px; border-radius: 10px">{{typeTag}}</span>
 </div>
-<div style="display: flex; flex-direction: column; align-items: center; text-align: center; gap: 6px; padding: 8px 0 4px">
-<span style="font-family: {{promptFont}}; font-size: {{promptSize}}; font-weight: 600; line-height: 1.15; color: #2A2640">{{promptMain}}</span>
-<sc-if value="{{hasSub}}" hint-placeholder-val="{{ false }}">
-<span style="font-size: 15px; font-weight: 500; color: #6B6680">{{promptSub}}</span>
+
+<sc-if value="{{isMcq}}" hint-placeholder-val="{{ true }}">
+<div style="display: flex; flex-direction: column; gap: 8px; padding: 4px 0">
+<div style="display: flex; flex-wrap: wrap; align-items: flex-end; gap: 2px; font-family: 'Noto Sans SC', sans-serif; font-size: 21px; font-weight: 500; line-height: 1.5; color: #2A2640">
+<span>{{beforeGap}}</span>
+<span style="display: inline-flex; flex-direction: column; align-items: center; margin: 0 3px">
+<sc-if value="{{hasGapPinyin}}" hint-placeholder-val="{{ false }}">
+<span style="font-family: Inter, sans-serif; font-size: 12px; font-weight: 600; color: #B5481B; line-height: 1.1; margin-bottom: 2px">{{gapPinyin}}</span>
 </sc-if>
-<sc-if value="{{showPinyinReveal}}" hint-placeholder-val="{{ false }}">
-<span style="font-size: 16px; font-weight: 600; color: #A8451B">{{pinyinReveal}}</span>
-</sc-if>
-<span style="font-size: 13px; color: #6B6680">{{instruction}}</span>
+<span style="min-width: 44px; height: 32px; padding: 0 8px; border-radius: 8px; background: {{blankBg}}; border: 1.5px solid {{blankBorder}}; color: {{blankColor}}; font-size: 20px; font-weight: 600; display: inline-flex; align-items: center; justify-content: center">{{blankText}}</span>
+</span>
+<span>{{afterGap}}</span>
 </div>
+<span style="font-size: 12.5px; color: #6B6680">{{instruction}}</span>
+</div>
+</sc-if>
+
+<sc-if value="{{isOrder}}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; flex-direction: column; gap: 10px; padding: 2px 0">
+<span style="font-size: 12.5px; color: #6B6680">{{instruction}}</span>
+<div style="min-height: 58px; padding: 10px 12px; border-radius: 14px; border: 1.5px dashed {{orderBoxBorder}}; background: {{orderBoxBg}}; display: flex; flex-wrap: wrap; align-items: center; gap: 6px">
+<sc-if value="{{orderEmpty}}" hint-placeholder-val="{{ true }}">
+<span style="font-size: 13px; color: #8B859D">Tap words below in order…</span>
+</sc-if>
+<sc-for list="{{placedTokens}}" as="pt" hint-placeholder-count="5">
+<button type="button" onClick="{{pt.remove}}" aria-label="{{pt.aria}}" style="height: 36px; padding: 0 11px; border-radius: 10px; border: 1.5px solid #E07A4B; background: #FFF0E6; font-family: 'Noto Sans SC', sans-serif; font-size: 17px; font-weight: 600; color: #A8451B; cursor: pointer">{{pt.word}}</button>
+</sc-for>
+</div>
+<div style="display: flex; justify-content: space-between; align-items: center">
+<span style="font-size: 11.5px; color: #6B6680">{{orderHint}}</span>
+<sc-if value="{{canClearOrder}}" hint-placeholder-val="{{ false }}">
+<button type="button" onClick="{{clearOrder}}" style="height: 44px; padding: 0 12px; border-radius: 10px; border: 1px solid #EFE2DA; background: #FFF8F4; font: 600 12px Inter, sans-serif; color: #57526B; cursor: pointer">Clear</button>
+</sc-if>
+</div>
+</div>
+</sc-if>
+
+<sc-if value="{{answered}}" hint-placeholder-val="{{ false }}">
+<div style="border-top: 1px solid #F3EAE4; padding-top: 9px; display: flex; flex-direction: column; gap: 2px">
+<span style="font-size: 12.5px; font-weight: 600; color: #A8451B">{{revealPinyin}}</span>
+<span style="font-size: 12px; color: #6B6680">{{revealEnglish}}</span>
+</div>
+</sc-if>
 </section>
 
-<div role="radiogroup" aria-label="Answer choices" style="display: flex; flex-direction: column; gap: 10px">
-<sc-for list="{{options}}" as="opt" hint-placeholder-count="4">
-<button role="radio" onClick="{{opt.pick}}" aria-checked="{{opt.selected}}" style="min-height: 56px; padding: 10px 14px; border-radius: 16px; border: 1.5px solid {{opt.border}}; background: {{opt.bg}}; display: flex; align-items: center; gap: 12px; cursor: pointer; text-align: left; box-shadow: {{opt.shadow}}">
-<span style="width: 28px; height: 28px; border-radius: 14px; background: {{opt.letterBg}}; color: {{opt.letterColor}}; font: 600 13px Inter, sans-serif; display: flex; align-items: center; justify-content: center; flex-shrink: 0">{{opt.letter}}</span>
+<sc-if value="{{isMcq}}" hint-placeholder-val="{{ true }}">
+<div role="radiogroup" aria-label="Chinese answer choices A to C" style="display: flex; flex-direction: column; gap: 10px">
+<sc-for list="{{options}}" as="opt" hint-placeholder-count="3">
+<button type="button" role="radio" onClick="{{opt.pick}}" aria-checked="{{opt.selected}}" style="min-height: 60px; padding: 10px 14px; border-radius: 16px; border: 1.5px solid {{opt.border}}; background: {{opt.bg}}; display: flex; align-items: center; gap: 12px; cursor: pointer; text-align: left; box-shadow: {{opt.shadow}}">
+<span style="width: 30px; height: 30px; border-radius: 15px; background: {{opt.letterBg}}; color: {{opt.letterColor}}; font: 600 13.5px 'Space Grotesk', sans-serif; display: flex; align-items: center; justify-content: center; flex-shrink: 0">{{opt.letter}}</span>
 <div style="display: flex; flex-direction: column; flex-grow: 1; gap: 1px">
-<span style="font-family: {{opt.font}}; font-size: {{opt.fontSize}}; font-weight: 600; color: #2A2640">{{opt.text}}</span>
+<span style="font-family: 'Noto Sans SC', sans-serif; font-size: 21px; font-weight: 600; color: #2A2640">{{opt.word}}</span>
 <sc-if value="{{opt.showMeta}}" hint-placeholder-val="{{ false }}">
 <span style="font-size: 12px; color: #6B6680">{{opt.meta}}</span>
 </sc-if>
@@ -77,183 +111,254 @@ a{color:#A8451B}a:hover{color:#863512}
 </button>
 </sc-for>
 </div>
+</sc-if>
+
+<sc-if value="{{isOrder}}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; flex-wrap: wrap; gap: 9px">
+<sc-for list="{{orderPool}}" as="tk" hint-placeholder-count="5">
+<button type="button" onClick="{{tk.tap}}" aria-pressed="{{tk.used}}" style="min-height: 48px; padding: 0 15px; border-radius: 14px; border: 1.5px solid {{tk.border}}; background: {{tk.bg}}; font-family: 'Noto Sans SC', sans-serif; font-size: 19px; font-weight: 600; color: {{tk.col}}; cursor: {{tk.cursor}}; box-shadow: {{tk.shadow}}">{{tk.word}}</button>
+</sc-for>
+</div>
+</sc-if>
 
 <sc-if value="{{answered}}" hint-placeholder-val="{{ false }}">
 <section style="background: #FFFFFF; border-radius: 20px; border: 1.5px solid {{fbBorder}}; padding: 13px 15px; display: flex; flex-direction: column; gap: 8px; box-shadow: 0 6px 18px rgba(42,38,64,.08)">
-<div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap">
-<span style="padding: 3px 9px; border-radius: 8px; background: {{fbBadgeBg}}; color: {{fbBadgeColor}}; font: 600 12px Inter, sans-serif; flex-shrink: 0">{{fbStatus}}</span>
+<div style="display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap">
+<div style="display: flex; align-items: center; gap: 7px; flex-wrap: wrap">
+<span style="padding: 3px 9px; border-radius: 8px; background: {{fbBadgeBg}}; color: {{fbBadgeColor}}; font: 600 12px Inter, sans-serif">{{fbStatus}}</span>
 <span style="font: 600 14px 'Space Grotesk', sans-serif; color: #2A2640">{{fbTitle}}</span>
 </div>
+<sc-if value="{{hasGrammarId}}" hint-placeholder-val="{{ false }}">
+<span style="padding: 3px 8px; border-radius: 7px; background: #F4F1FA; color: #57526B; font: 600 11px Inter, sans-serif">{{grammarId}}</span>
+</sc-if>
+</div>
 <p style="margin: 0; font-size: 13px; line-height: 1.46; color: #3D3856">{{fbBody}}</p>
-<button onClick="{{toggleSave}}" aria-pressed="{{saved}}" style="height: 44px; align-self: flex-start; padding: 0 14px; border-radius: 12px; border: 1px solid {{saveBorder}}; background: {{saveBg}}; font: 600 12px Inter, sans-serif; color: {{saveColor}}; cursor: pointer">{{saveLabel}}</button>
+<button type="button" onClick="{{toggleSave}}" aria-pressed="{{saved}}" style="height: 44px; align-self: flex-start; padding: 0 14px; border-radius: 12px; border: 1px solid {{saveBorder}}; background: {{saveBg}}; font: 600 12px Inter, sans-serif; color: {{saveColor}}; cursor: pointer">{{saveLabel}}</button>
 </section>
 </sc-if>
 
 <div style="margin-top: auto; display: flex; flex-direction: column; gap: 8px">
+<sc-if value="{{showCheckOrder}}" hint-placeholder-val="{{ false }}">
+<button type="button" onClick="{{checkOrder}}" style="height: 50px; border-radius: 16px; border: 0; background: #B5481B; color: #FFFFFF; font: 600 15px Inter, sans-serif; cursor: pointer; box-shadow: 0 6px 16px rgba(181,72,27,.24)">Check word order</button>
+</sc-if>
+
 <sc-if value="{{notAnswered}}" hint-placeholder-val="{{ true }}">
-<button onClick="{{dontKnow}}" style="height: 48px; border-radius: 16px; border: 1px solid rgba(224,122,75,.28); background: rgba(255,255,255,.82); font: 600 14px Inter, sans-serif; color: #4A4560; cursor: pointer">I'm not sure — show explanation</button>
+<button type="button" onClick="{{dontKnow}}" style="height: 48px; border-radius: 16px; border: 1px solid rgba(224,122,75,.28); background: rgba(255,255,255,.82); font: 600 14px Inter, sans-serif; color: #4A4560; cursor: pointer">I'm not sure — show explanation</button>
 </sc-if>
 
 <sc-if value="{{canNextLocal}}" hint-placeholder-val="{{ false }}">
-<button onClick="{{nextQ}}" style="height: 52px; border-radius: 16px; border: 0; background: #B5481B; color: #FFFFFF; font: 600 16px Inter, sans-serif; cursor: pointer; box-shadow: 0 6px 16px rgba(181,72,27,.24)">Next question</button>
+<button type="button" onClick="{{nextQ}}" style="height: 52px; border-radius: 16px; border: 0; background: #B5481B; color: #FFFFFF; font: 600 16px Inter, sans-serif; cursor: pointer; box-shadow: 0 6px 16px rgba(181,72,27,.24)">Next question</button>
 </sc-if>
 
 <sc-if value="{{canNextScreen}}" hint-placeholder-val="{{ false }}">
-<a href="TestMeFeedback.dc.html" style="height: 52px; border-radius: 16px; background: #B5481B; color: #FFFFFF; text-decoration: none; display: flex; align-items: center; justify-content: center; font: 600 16px Inter, sans-serif; box-shadow: 0 6px 16px rgba(181,72,27,.24)">Next: Sentence gap-fill</a>
+<a href="TestMeFeedback.dc.html" style="height: 52px; border-radius: 16px; background: #B5481B; color: #FFFFFF; text-decoration: none; display: flex; align-items: center; justify-content: center; font: 600 16px Inter, sans-serif; box-shadow: 0 6px 16px rgba(181,72,27,.24)">Next: Grammar gap-fill</a>
 </sc-if>
 </div>
 
 </div>
 </x-dc>
 <script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+var LETTERS = ['A', 'B', 'C'];
+var QUESTIONS = [
+  {
+    num: 1, total: 10, kind: 'mcq', dest: 'vocab', grammarId: '',
+    skillHeader: 'READING & VOCAB',
+    examChip: 'HSK 3 · Reading 2',
+    typeTag: '3 Chinese options · no pinyin',
+    beforeGap: '下个星期我',
+    afterGap: '去图书馆准备考试。',
+    gapPinyin: '',
+    instruction: 'Pick the word that fits the sentence',
+    revealPinyin: 'Xià gè xīngqī wǒ juédìng qù túshūguǎn zhǔnbèi kǎoshì.',
+    revealEnglish: 'Next week I decided to go to the library to prepare for the exam.',
+    correct: 0,
+    options: [
+      { word: '决定', pinyin: 'juédìng', meaning: 'to decide',
+        fbTitle: 'Right verb!',
+        fb: '决定 (juédìng) means "to decide": 决 (jué, decide) + 定 (dìng, set). It naturally takes a verb phrase like 去图书馆 (qù túshūguǎn).' },
+      { word: '解决', pinyin: 'jiějué', meaning: 'to solve',
+        fbTitle: 'Shared character 决 (jué)',
+        fb: '解决 (jiějué) means "to solve" (a problem), not "to decide" on an action. Use 决定 (juédìng) before 去图书馆 (qù túshūguǎn).' },
+      { word: '同意', pinyin: 'tóngyì', meaning: 'to agree',
+        fbTitle: 'Needs someone else’s idea',
+        fb: '同意 (tóngyì) means "to agree" with a proposal. Choosing your own study plan takes 决定 (juédìng, to decide).' }
+    ],
+    skipFb: '决定 (juédìng, to decide) fits a personal plan. Contrast with 解决 (jiějué, to solve) and 同意 (tóngyì, to agree).'
+  },
+  {
+    num: 2, total: 10, kind: 'mcq', dest: 'writing', grammarId: '',
+    skillHeader: 'CHARS & WRITING',
+    examChip: 'HSK 3 · Writing 1',
+    typeTag: 'Workbook · 形近字',
+    beforeGap: '今天房间很干',
+    afterGap: '，非常舒服。',
+    gapPinyin: 'jìng',
+    instruction: 'Pick the matching HSK 3 handwriting character',
+    revealPinyin: 'Jīntiān fángjiān hěn gānjìng, fēicháng shūfu.',
+    revealEnglish: 'Today the room is very clean and comfortable.',
+    correct: 0,
+    options: [
+      { word: '净', pinyin: 'jìng', meaning: 'clean (干净 gānjìng · HSK 3 handwriting)',
+        fbTitle: 'Spot on!',
+        fb: '净 (jìng) has the ice/water radical 冫 (liǎngdiǎnshuǐ) and forms 干净 (gānjìng, clean). It is on the HSK 3 handwriting list (8 strokes).' },
+      { word: '静', pinyin: 'jìng', meaning: 'quiet, still (安静 ānjìng)',
+        fbTitle: 'Same sound jìng, different meaning',
+        fb: '静 (jìng) means "still/quiet", as in 安静 (ānjìng). After 干 (gān), "clean" uses 净 (jìng) with the 冫 radical: 干净 (gānjìng).' },
+      { word: '境', pinyin: 'jìng', meaning: 'place, environment (环境 huánjìng)',
+        fbTitle: 'Watch the 土 (tǔ) radical',
+        fb: '境 (jìng) has the earth radical 土 (tǔ, place), used in 环境 (huánjìng, environment). "Clean" is 干净 (gānjìng).' }
+    ],
+    skipFb: '干净 (gānjìng, clean) uses 净 (jìng, 冫 radical). Contrast with 安静 (ānjìng, quiet) and 环境 (huánjìng, environment).'
+  },
+  {
+    num: 3, total: 10, kind: 'order', dest: 'retest', grammarId: 'G3-067',
+    skillHeader: 'GRAMMAR & ORDER',
+    examChip: 'Workbook · 连词成句',
+    typeTag: 'HSK 3 · G3-067',
+    instruction: 'Arrange the words into a 把 (bǎ) sentence',
+    revealPinyin: 'Qǐng bǎ shǒujī fàng zài zhuōzi shàng.',
+    revealEnglish: 'Please put your phone on the table.',
+    pool: ['手机', '把', '桌子上', '请', '放在'],
+    correctOrder: ['请', '把', '手机', '放在', '桌子上'],
+    rightTitle: 'Clean 把 (bǎ) word order!',
+    rightFb: 'G3-067 (“把”字句1): Subject + 把 (bǎ) + Object (手机 shǒujī) + Verb + 在/到 + Place (放在桌子上 fàng zài zhuōzi shàng).',
+    wrongTitle: 'Check 把 (bǎ) + Object + Verb + 在',
+    wrongFb: 'G3-067 puts the object right after 把 (bǎ) and the location after 放在 (fàng zài): 请把手机放在桌子上 (Qǐng bǎ shǒujī fàng zài zhuōzi shàng).',
+    skipFb: 'G3-067 (“把”字句1): 请 (qǐng) + 把 (bǎ) + 手机 (shǒujī) + 放在 (fàng zài) + 桌子上 (zhuōzi shàng).'
+  }
+];
 class Component extends DCLogic {
   constructor(p) {
     super(p);
-    this.questions = [
-      {
-        num: 1, total: 10,
-        skillHeader: 'MEANING',
-        typeBadge: 'HANZI → MEANING',
-        promptMain: '决定',
-        promptFont: "'Noto Sans SC', sans-serif",
-        promptSize: '46px',
-        promptSub: '',
-        pinyinReveal: 'juédìng · 2nd + 4th tone',
-        instruction: 'What does this word mean?',
-        correct: 0,
-        options: [
-          { text: 'to decide', meta: '决定 · juédìng', font: 'Inter, sans-serif', size: '16px',
-            fbTitle: 'Nice match!',
-            fb: '决定 (juédìng) = 决 (jué, decide) + 定 (dìng, fix/set) → "to decide". Example: 我决定学中文 (wǒ juédìng xué Zhōngwén, I decided to study Chinese).' },
-          { text: 'to solve', meta: '解决 · jiějué', font: 'Inter, sans-serif', size: '16px',
-            fbTitle: 'Shared character 决 (jué)',
-            fb: 'Both share 决 (jué, decide), but 决定 (juédìng) means "to decide" (定 dìng = fix/set). "To solve" is 解决 (jiějué).' },
-          { text: 'to agree', meta: '同意 · tóngyì', font: 'Inter, sans-serif', size: '16px',
-            fbTitle: 'Different verb',
-            fb: '决定 (juédìng) means "to decide". "To agree" is 同意 (tóngyì) — 同 (tóng, same) + 意 (yì, idea).' },
-          { text: 'to prepare', meta: '准备 · zhǔnbèi', font: 'Inter, sans-serif', size: '16px',
-            fbTitle: 'Close topic, different word',
-            fb: '决定 (juédìng) means "to decide" — committing to a choice. "To prepare" is 准备 (zhǔnbèi).' }
-        ],
-        skipFb: '决定 (juédìng) means "to decide": 决 (jué, decide) + 定 (dìng, fix/set). Watch out for 解决 (jiějué, to solve).'
-      },
-      {
-        num: 2, total: 10,
-        skillHeader: 'MEANING',
-        typeBadge: 'MEANING → HANZI',
-        promptMain: 'quiet, peaceful',
-        promptFont: "'Space Grotesk', Inter, sans-serif",
-        promptSize: '28px',
-        promptSub: '',
-        pinyinReveal: '安静 · ānjìng',
-        instruction: 'Pick the matching Chinese word',
-        correct: 1,
-        options: [
-          { text: '舒服', meta: 'shūfu · comfortable', font: "'Noto Sans SC', sans-serif", size: '22px',
-            fbTitle: 'Close feeling, different word',
-            fb: '舒服 (shūfu) means "comfortable". "Quiet, peaceful" is 安静 (ānjìng) — 安 (ān, calm) + 静 (jìng, still).' },
-          { text: '安静', meta: 'ānjìng · quiet, peaceful', font: "'Noto Sans SC', sans-serif", size: '22px',
-            fbTitle: 'Spot on!',
-            fb: '安 (ān, calm) + 静 (jìng, still) = 安静 (ānjìng, quiet). Contrast with 干净 (gānjìng, clean) and 环境 (huánjìng, environment).' },
-          { text: '干净', meta: 'gānjìng · clean', font: "'Noto Sans SC', sans-serif", size: '22px',
-            fbTitle: 'Look at 净 vs 静 (jìng)',
-            fb: '干净 (gānjìng) means "clean" — 净 (jìng) has the ice radical 冫 (liǎngdiǎnshuǐ). "Quiet" is 安静 (ānjìng, still).' },
-          { text: '环境', meta: 'huánjìng · environment', font: "'Noto Sans SC', sans-serif", size: '22px',
-            fbTitle: 'Same jìng sound, different char',
-            fb: '环境 (huánjìng) means "environment" — 境 (jìng) has the earth radical 土 (tǔ, place). "Quiet" is 安静 (ānjìng).' }
-        ],
-        skipFb: '安静 (ānjìng) means "quiet, peaceful": 安 (ān, calm) + 静 (jìng, still). Easy to mix up with 干净 (gānjìng, clean).'
-      },
-      {
-        num: 3, total: 10,
-        skillHeader: 'PINYIN & TONES',
-        typeBadge: 'PICK PINYIN & TONES',
-        promptMain: '选择',
-        promptFont: "'Noto Sans SC', sans-serif",
-        promptSize: '44px',
-        promptSub: 'to choose, choice',
-        pinyinReveal: 'xuǎnzé · 3rd + 2nd tone',
-        instruction: 'Choose the exact pinyin with tones',
-        correct: 0,
-        options: [
-          { text: 'xuǎnzé', meta: '3rd + 2nd tone · correct', font: 'Inter, sans-serif', size: '18px',
-            fbTitle: 'Exact tones!',
-            fb: '选 (xuǎn, 3rd) dips low, then 择 (zé, 2nd) rises. After x, ü is always written as u.' },
-          { text: 'xuánzé', meta: '2nd + 2nd tone', font: 'Inter, sans-serif', size: '18px',
-            fbTitle: 'No tone sandhi here',
-            fb: '选 (xuǎn) is 3rd tone. Third-tone sandhi only turns 3rd → 2nd before another 3rd tone — before 2nd tone 择 (zé), 选 (xuǎn) stays low.' },
-          { text: 'xuǎnzè', meta: '3rd + 4th tone', font: 'Inter, sans-serif', size: '18px',
-            fbTitle: 'Check the second tone',
-            fb: '择 (zé) is rising 2nd tone, not falling 4th tone. Think of 选 (xuǎn) dipping low and 择 (zé) rising up: xuǎnzé.' },
-          { text: 'xiǎnzé', meta: 'wrong vowel glide', font: 'Inter, sans-serif', size: '18px',
-            fbTitle: 'Watch the vowel',
-            fb: '选 (xuǎn) uses the rounded ü-glide written as u after x → xuǎn (not xiǎn). Together: 选择 (xuǎnzé).' }
-        ],
-        skipFb: '选择 (xuǎnzé) is 3rd + 2nd tone. Before a 2nd tone, 选 (xuǎn) keeps its low 3rd tone.'
-      }
-    ];
-    this.state = { idx: 0, picked: null, skipped: false, saved: {} };
-    this.dontKnow = () => this.setState({ picked: -1, skipped: true });
-    this.nextQ = () => this.setState({ idx: this.state.idx + 1, picked: null, skipped: false });
+    this.state = { idx: 0, picked: null, skipped: false, orderPicked: [], orderChecked: false, saved: {} };
+    this.dontKnow = () => this.setState({ picked: -1, skipped: true, orderChecked: true });
+    this.nextQ = () => this.setState({ idx: this.state.idx + 1, picked: null, skipped: false, orderPicked: [], orderChecked: false });
+    this.clearOrder = () => this.setState({ orderPicked: [] });
+    this.checkOrder = () => this.setState({ orderChecked: true, skipped: false });
     this.toggleSave = () => {
       var next = Object.assign({}, this.state.saved);
-      var k = this.state.idx;
-      next[k] = !next[k];
+      next[this.state.idx] = !next[this.state.idx];
       this.setState({ saved: next });
     };
   }
   renderVals() {
     var self = this, st = this.state;
-    var q = this.questions[st.idx];
-    var answered = st.picked !== null;
-    var isCorrect = answered && !st.skipped && st.picked === q.correct;
-    var letters = ['A', 'B', 'C', 'D'];
-    var options = q.options.map(function (o, i) {
-      var selected = st.picked === i;
-      var isRight = answered && i === q.correct;
-      var isWrong = answered && selected && i !== q.correct;
-      var bg = '#FFFFFF', border = '#EFE2DA', lBg = '#FFF0E6', lCol = '#A8451B', shadow = '0 2px 8px rgba(210,105,58,.06)';
-      if (isRight) { bg = '#EEF9F3'; border = '#2FA36B'; lBg = '#2FA36B'; lCol = '#FFFFFF'; shadow = '0 4px 12px rgba(47,163,107,.16)'; }
-      else if (isWrong) { bg = '#FDF0EF'; border = '#B5333A'; lBg = '#B5333A'; lCol = '#FFFFFF'; shadow = '0 4px 12px rgba(181,51,58,.14)'; }
-      return {
-        letter: letters[i], text: o.text, meta: o.meta,
-        font: o.font, fontSize: o.size,
-        selected: selected, isRight: isRight, isWrong: isWrong,
-        showMeta: answered,
-        bg: bg, border: border, letterBg: lBg, letterColor: lCol, shadow: shadow,
-        pick: function () { if (!answered) self.setState({ picked: i, skipped: false }); }
-      };
-    });
+    var q = QUESTIONS[st.idx];
+    var isMcq = q.kind === 'mcq';
+    var isOrder = q.kind === 'order';
+    var answered = isMcq ? (st.picked !== null) : st.orderChecked;
+    var isCorrect = false;
+    if (answered && !st.skipped) {
+      if (isMcq) {
+        isCorrect = st.picked === q.correct;
+      } else {
+        isCorrect = st.orderPicked.length === q.correctOrder.length &&
+          st.orderPicked.every(function (w, i) { return w === q.correctOrder[i]; });
+      }
+    }
+    var options = [];
+    if (isMcq) {
+      options = q.options.map(function (o, i) {
+        var selected = st.picked === i;
+        var isRight = answered && i === q.correct;
+        var isWrong = answered && selected && i !== q.correct;
+        var bg = '#FFFFFF', border = '#EFE2DA', lBg = '#FFF0E6', lCol = '#A8451B', shadow = '0 2px 8px rgba(210,105,58,.06)';
+        if (isRight) { bg = '#EEF9F3'; border = '#2FA36B'; lBg = '#2FA36B'; lCol = '#FFFFFF'; shadow = '0 4px 12px rgba(47,163,107,.16)'; }
+        else if (isWrong) { bg = '#FDF0EF'; border = '#B5333A'; lBg = '#B5333A'; lCol = '#FFFFFF'; shadow = '0 4px 12px rgba(181,51,58,.14)'; }
+        return {
+          letter: LETTERS[i], word: o.word, meta: o.pinyin + ' · ' + o.meaning,
+          selected: selected, isRight: isRight, isWrong: isWrong,
+          showMeta: answered, bg: bg, border: border, letterBg: lBg, letterColor: lCol, shadow: shadow,
+          pick: function () { if (!answered) self.setState({ picked: i, skipped: false }); }
+        };
+      });
+    }
+    var placedTokens = [];
+    var orderPool = [];
+    if (isOrder) {
+      placedTokens = st.orderPicked.map(function (w, i) {
+        return {
+          word: w, aria: 'Remove ' + w,
+          remove: function () {
+            if (answered) return;
+            var next = st.orderPicked.slice();
+            next.splice(i, 1);
+            self.setState({ orderPicked: next });
+          }
+        };
+      });
+      orderPool = q.pool.map(function (w) {
+        var used = st.orderPicked.indexOf(w) !== -1;
+        return {
+          word: w, used: used,
+          border: used ? '#E7DDD7' : '#EFE2DA',
+          bg: used ? '#F8F4F1' : '#FFFFFF',
+          col: used ? '#B0AABF' : '#2A2640',
+          cursor: (used || answered) ? 'default' : 'pointer',
+          shadow: used ? 'none' : '0 2px 8px rgba(210,105,58,.07)',
+          tap: function () {
+            if (used || answered) return;
+            self.setState({ orderPicked: st.orderPicked.concat([w]) });
+          }
+        };
+      });
+    }
     var fbTitle = '', fbBody = '', fbStatus = 'Correct';
     if (answered) {
       if (st.skipped) { fbStatus = 'Revealed'; fbTitle = 'Good to check'; fbBody = q.skipFb; }
-      else if (isCorrect) { fbStatus = 'Correct'; fbTitle = q.options[q.correct].fbTitle; fbBody = q.options[q.correct].fb; }
-      else { fbStatus = 'Not quite'; fbTitle = q.options[st.picked].fbTitle; fbBody = q.options[st.picked].fb; }
+      else if (isMcq) {
+        fbStatus = isCorrect ? 'Correct' : 'Not quite';
+        var chosen = q.options[isCorrect ? q.correct : st.picked];
+        fbTitle = chosen.fbTitle; fbBody = chosen.fb;
+      } else {
+        fbStatus = isCorrect ? 'Correct' : 'Not quite';
+        fbTitle = isCorrect ? q.rightTitle : q.wrongTitle;
+        fbBody = isCorrect ? q.rightFb : q.wrongFb;
+      }
     }
     var saved = !!st.saved[st.idx];
-    var isLastLocal = st.idx === this.questions.length - 1;
+    var saveLabel = q.dest === 'vocab'
+      ? (saved ? 'Saved to Vocabulary ✓' : 'Save to Vocabulary')
+      : q.dest === 'writing'
+        ? (saved ? 'Added to Writing ✓' : 'Add to Writing')
+        : (saved ? 'Added to Retest ✓' : 'Add to Retest');
+    var isLastLocal = st.idx === QUESTIONS.length - 1;
+    var blankText = isMcq ? (answered ? q.options[q.correct].word : '____') : '';
+    var fullOrderBuilt = isOrder && st.orderPicked.length === q.pool.length;
     return {
       skillHeader: q.skillHeader,
       progressText: q.num + ' / ' + q.total,
-      progressPct: (q.num * 10) + '%',
-      typeBadge: q.typeBadge,
-      promptMain: q.promptMain,
-      promptFont: q.promptFont,
-      promptSize: q.promptSize,
-      hasSub: !!q.promptSub,
-      promptSub: q.promptSub,
-      showPinyinReveal: answered,
-      pinyinReveal: q.pinyinReveal,
+      progressPct: Math.round((q.num / q.total) * 100) + '%',
+      examChip: q.examChip,
+      typeTag: q.typeTag,
+      isMcq: isMcq, isOrder: isOrder,
+      beforeGap: q.beforeGap || '', afterGap: q.afterGap || '',
+      hasGapPinyin: !!q.gapPinyin, gapPinyin: q.gapPinyin || '',
+      blankText: blankText,
+      blankBg: answered ? '#E3F4EB' : '#FFF0E6',
+      blankBorder: answered ? '#2FA36B' : '#E07A4B',
+      blankColor: answered ? '#1F7A55' : '#A8451B',
       instruction: q.instruction,
+      orderEmpty: isOrder && st.orderPicked.length === 0,
+      placedTokens: placedTokens,
+      orderPool: orderPool,
+      orderHint: isOrder ? (st.orderPicked.length + ' of ' + q.pool.length + ' words placed') : '',
+      canClearOrder: isOrder && !answered && st.orderPicked.length > 0,
+      clearOrder: this.clearOrder,
+      orderBoxBorder: answered ? (isCorrect ? '#2FA36B' : '#B5333A') : '#E07A4B',
+      orderBoxBg: answered ? (isCorrect ? '#EEF9F3' : '#FDF0EF') : '#FFFBF8',
+      showCheckOrder: isOrder && !answered && fullOrderBuilt,
+      checkOrder: this.checkOrder,
+      revealPinyin: q.revealPinyin,
+      revealEnglish: q.revealEnglish,
       options: options,
-      answered: answered,
-      notAnswered: !answered,
+      answered: answered, notAnswered: !answered,
+      hasGrammarId: !!q.grammarId, grammarId: q.grammarId,
       fbBorder: isCorrect ? '#2FA36B' : '#B5333A',
       fbBadgeBg: isCorrect ? '#E3F4EB' : '#FBE5E3',
       fbBadgeColor: isCorrect ? '#1F7A55' : '#B5333A',
       fbStatus: fbStatus, fbTitle: fbTitle, fbBody: fbBody,
-      saved: saved,
-      saveLabel: saved ? 'Saved to Vocabulary ✓' : 'Save to Vocabulary',
+      saved: saved, saveLabel: saveLabel,
       saveBg: saved ? '#E3F4EB' : '#FFF6F1',
       saveBorder: saved ? '#2FA36B' : '#F0C6B0',
       saveColor: saved ? '#1F7A55' : '#A8451B',

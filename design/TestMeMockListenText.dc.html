@@ -67,11 +67,11 @@ a{color:#A8451B}a:hover{color:#863512}
 </div>
 
 <div role="tablist" aria-label="Questions for this audio" style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px">
-<button role="tab" aria-selected="{{isQ1}}" onClick="{{showQ1}}" style="height: 44px; border-radius: 12px; border: 1.5px solid {{q1Border}}; background: {{q1Bg}}; font: 600 13px 'Noto Sans SC', Inter, sans-serif; color: {{q1Color}}; display: flex; align-items: center; justify-content: center; gap: 6px; cursor: pointer">
+<button type="button" role="tab" aria-selected="{{isQ1}}" onClick="{{showQ1}}" style="height: 44px; border-radius: 12px; border: 1.5px solid {{q1Border}}; background: {{q1Bg}}; font: 600 13px 'Noto Sans SC', Inter, sans-serif; color: {{q1Color}}; display: flex; align-items: center; justify-content: center; gap: 6px; cursor: pointer">
 <span>第 20 题</span>
 <span style="padding: 1px 7px; border-radius: 6px; background: {{q1PillBg}}; color: {{q1PillCol}}; font: 600 11px Inter, sans-serif">{{q1Pill}}</span>
 </button>
-<button role="tab" aria-selected="{{isQ2}}" onClick="{{showQ2}}" style="height: 44px; border-radius: 12px; border: 1.5px solid {{q2Border}}; background: {{q2Bg}}; font: 600 13px 'Noto Sans SC', Inter, sans-serif; color: {{q2Color}}; display: flex; align-items: center; justify-content: center; gap: 6px; cursor: pointer">
+<button type="button" role="tab" aria-selected="{{isQ2}}" onClick="{{showQ2}}" style="height: 44px; border-radius: 12px; border: 1.5px solid {{q2Border}}; background: {{q2Bg}}; font: 600 13px 'Noto Sans SC', Inter, sans-serif; color: {{q2Color}}; display: flex; align-items: center; justify-content: center; gap: 6px; cursor: pointer">
 <span>第 21 题</span>
 <span style="padding: 1px 7px; border-radius: 6px; background: {{q2PillBg}}; color: {{q2PillCol}}; font: 600 11px Inter, sans-serif">{{q2Pill}}</span>
 </button>
@@ -85,7 +85,7 @@ a{color:#A8451B}a:hover{color:#863512}
 
 <div role="radiogroup" aria-label="Chinese answer options A to D" style="display: flex; flex-direction: column; gap: 10px">
 <sc-for list="{{options}}" as="opt" hint-placeholder-count="4">
-<button role="radio" onClick="{{opt.pick}}" aria-checked="{{opt.selected}}" style="min-height: 60px; padding: 12px 14px; border-radius: 16px; border: 2px solid {{opt.border}}; background: {{opt.bg}}; display: flex; align-items: center; gap: 12px; cursor: pointer; text-align: left; box-shadow: {{opt.shadow}}">
+<button type="button" role="radio" onClick="{{opt.pick}}" aria-checked="{{opt.selected}}" style="min-height: 60px; padding: 12px 14px; border-radius: 16px; border: 2px solid {{opt.border}}; background: {{opt.bg}}; display: flex; align-items: center; gap: 12px; cursor: pointer; text-align: left; box-shadow: {{opt.shadow}}">
 <span style="width: 30px; height: 30px; border-radius: 15px; background: {{opt.lBg}}; color: {{opt.lCol}}; font: 600 13.5px 'Space Grotesk', sans-serif; display: flex; align-items: center; justify-content: center; flex-shrink: 0">{{opt.letter}}</span>
 <span style="font-family: 'Noto Sans SC', sans-serif; font-size: 18px; font-weight: 500; color: #2A2640; line-height: 1.3">{{opt.text}}</span>
 </button>
@@ -103,6 +103,11 @@ a{color:#A8451B}a:hover{color:#863512}
 </div>
 </x-dc>
 <script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+function fmtDuration(sec) {
+  var m = Math.floor(sec / 60);
+  var s = sec % 60;
+  return m + ':' + (s < 10 ? '0' : '') + s;
+}
 class Component extends DCLogic {
   constructor(p) {
     super(p);
@@ -147,10 +152,8 @@ class Component extends DCLogic {
   }
   renderVals() {
     var self = this, st = this.state;
-    var mins = Math.floor(st.secLeft / 60);
-    var secs = st.secLeft % 60;
-    var sectionTimer = mins + ':' + (secs < 10 ? '0' : '') + secs;
-    var phaseBadge = 'Playing 1 of 1', statusLine = 'Playing monologue (once only)', stepTimer = '0:' + (st.tick < 10 ? '0' : '') + st.tick + ' / 0:18';
+    var sectionTimer = fmtDuration(st.secLeft);
+    var phaseBadge = 'Playing 1 of 1', statusLine = 'Playing monologue (once only)', stepTimer = fmtDuration(st.tick) + ' / ' + fmtDuration(18);
     var barPct = Math.min(100, Math.round((st.tick / 18) * 100)) + '%', barColor = '#B5481B', orbBg = '#B5481B';
     var phaseBg = '#FFF0E6', phaseColor = '#A8451B';
     if (st.tick > 18 && st.tick <= 21) {

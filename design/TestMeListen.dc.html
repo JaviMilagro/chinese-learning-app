@@ -8,7 +8,7 @@
 <body>
 <x-dc>
 <helmet>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=Space+Grotesk:wght@500;600&amp;family=Noto+Sans+SC:wght@400;500;600&amp;family=Ma+Shan+Zheng&amp;display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=Space+Grotesk:wght@500;600&amp;family=Noto+Sans+SC:wght@400;500;600&amp;display=swap" rel="stylesheet">
 <style>
 body{margin:0;background:#FFF2EA}
 a{color:#A8451B}a:hover{color:#863512}
@@ -39,12 +39,12 @@ a{color:#A8451B}a:hover{color:#863512}
 
 <section style="background: #FFFFFF; border-radius: 24px; padding: 16px 18px; display: flex; flex-direction: column; gap: 12px; box-shadow: 0 8px 24px rgba(210,105,58,.12)">
 <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px">
-<span style="font-size: 11px; font-weight: 600; color: #A8451B; background: #FFF0E6; padding: 4px 10px; border-radius: 10px; letter-spacing: .05em">LISTEN &amp; CHOOSE</span>
+<span style="font-size: 11px; font-weight: 600; color: #A8451B; background: #FFF0E6; padding: 4px 10px; border-radius: 10px; letter-spacing: .04em">HSK 3 · Listening 3</span>
 <span style="font-size: 12px; font-weight: 500; color: #6B6680">{{playCounter}}</span>
 </div>
 
 <div style="background: #FFF7F2; border: 1.5px solid #F4D7C7; border-radius: 18px; padding: 12px; display: flex; align-items: center; gap: 10px">
-<button onClick="{{togglePlay}}" aria-label="{{playAria}}" style="width: 48px; height: 48px; border-radius: 24px; border: 0; background: #B5481B; display: flex; align-items: center; justify-content: center; cursor: pointer; flex-shrink: 0; box-shadow: 0 4px 12px rgba(181,72,27,.28)">
+<button type="button" onClick="{{togglePlay}}" aria-label="{{playAria}}" style="width: 48px; height: 48px; border-radius: 24px; border: 0; background: #B5481B; display: flex; align-items: center; justify-content: center; cursor: pointer; flex-shrink: 0; box-shadow: 0 4px 12px rgba(181,72,27,.28)">
 <sc-if value="{{isPlaying}}" hint-placeholder-val="{{ false }}">
 <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="#FFFFFF"><rect x="6" y="5" width="4.5" height="14" rx="1.4"></rect><rect x="13.5" y="5" width="4.5" height="14" rx="1.4"></rect></svg>
 </sc-if>
@@ -81,38 +81,42 @@ a{color:#A8451B}a:hover{color:#863512}
 </div>
 </div>
 
-<button onClick="{{toggleSlow}}" aria-pressed="{{slow}}" aria-label="{{slowAria}}" style="height: 44px; min-width: 56px; padding: 0 10px; border-radius: 12px; border: 1.5px solid {{slowBorder}}; background: {{slowBg}}; font: 600 12px Inter, sans-serif; color: {{slowColor}}; cursor: pointer; flex-shrink: 0">{{slowLabel}}</button>
+<button type="button" onClick="{{toggleSlow}}" aria-pressed="{{slow}}" aria-label="{{slowAria}}" style="height: 44px; min-width: 56px; padding: 0 10px; border-radius: 12px; border: 1.5px solid {{slowBorder}}; background: {{slowBg}}; font: 600 12px Inter, sans-serif; color: {{slowColor}}; cursor: pointer; flex-shrink: 0">{{slowLabel}}</button>
 </div>
 
-<h2 style="margin: 0; font-family: 'Space Grotesk', Inter, sans-serif; font-size: 18px; font-weight: 600; line-height: 1.3; color: #2A2640">How does the speaker plan to get to work?</h2>
+<div style="display: flex; flex-direction: column; gap: 2px">
+<span style="font-size: 13.5px; font-weight: 600; color: #2A2640">Listen to the clip and spoken question</span>
+<span style="font-size: 12px; color: #6B6680">3 Chinese options · replay &amp; 0.75× allowed in Quick Quiz</span>
+</div>
 
 <sc-if value="{{answered}}" hint-placeholder-val="{{ false }}">
 <div style="background: #F7F5FC; border-radius: 13px; padding: 10px 12px; display: flex; flex-direction: column; gap: 3px">
-<span style="font-size: 11px; font-weight: 600; color: #6B6680; letter-spacing: .05em">TRANSCRIPT</span>
-<span style="font-family: 'Noto Sans SC', sans-serif; font-size: 15px; font-weight: 500; color: #2A2640">今天地铁人太多了，我<strong style="color: #1F7A55; font-weight: 600">打算骑自行车</strong>去公司。</span>
-<span style="font-size: 12px; color: #6B6680">Jīntiān dìtiě rén tài duō le, wǒ dǎsuàn qí zìxíngchē qù gōngsī.</span>
+<span style="font-size: 11px; font-weight: 600; color: #6B6680; letter-spacing: .05em">TRANSCRIPT &amp; SPOKEN QUESTION</span>
+<span style="font-family: 'Noto Sans SC', sans-serif; font-size: 15px; font-weight: 500; color: #2A2640">今天地铁人太多了，我<strong style="color: #1F7A55; font-weight: 600">打算骑自行车</strong>去公司。问：他打算怎么去公司？</span>
+<span style="font-size: 12px; color: #6B6680">Jīntiān dìtiě rén tài duō le, wǒ dǎsuàn qí zìxíngchē qù gōngsī. Wèn: Tā dǎsuàn zěnme qù gōngsī?</span>
 </div>
 </sc-if>
 </section>
 
-<div role="radiogroup" aria-label="Listening answer choices" style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px">
-<sc-for list="{{options}}" as="opt" hint-placeholder-count="4">
-<button role="radio" onClick="{{opt.pick}}" aria-checked="{{opt.selected}}" style="min-height: 66px; padding: 10px 12px; border-radius: 16px; border: 1.5px solid {{opt.border}}; background: {{opt.bg}}; display: flex; flex-direction: column; justify-content: center; gap: 3px; cursor: pointer; text-align: left; box-shadow: {{opt.shadow}}">
-<div style="display: flex; align-items: center; justify-content: space-between; gap: 6px; width: 100%">
-<span style="font: 600 15px Inter, sans-serif; color: #2A2640">{{opt.label}}</span>
+<div role="radiogroup" aria-label="Chinese listening answer choices A to C" style="display: flex; flex-direction: column; gap: 10px">
+<sc-for list="{{options}}" as="opt" hint-placeholder-count="3">
+<button type="button" role="radio" onClick="{{opt.pick}}" aria-checked="{{opt.selected}}" style="min-height: 60px; padding: 10px 14px; border-radius: 16px; border: 1.5px solid {{opt.border}}; background: {{opt.bg}}; display: flex; align-items: center; gap: 12px; cursor: pointer; text-align: left; box-shadow: {{opt.shadow}}">
+<span style="width: 30px; height: 30px; border-radius: 15px; background: {{opt.letterBg}}; color: {{opt.letterColor}}; font: 600 13.5px 'Space Grotesk', sans-serif; display: flex; align-items: center; justify-content: center; flex-shrink: 0">{{opt.letter}}</span>
+<div style="display: flex; flex-direction: column; flex-grow: 1; gap: 1px">
+<span style="font-family: 'Noto Sans SC', sans-serif; font-size: 20px; font-weight: 600; color: #2A2640">{{opt.word}}</span>
+<sc-if value="{{opt.showMeta}}" hint-placeholder-val="{{ false }}">
+<span style="font-size: 12px; color: #6B6680">{{opt.pinyin}} · {{opt.meaning}}</span>
+</sc-if>
+</div>
 <sc-if value="{{opt.isRight}}" hint-placeholder-val="{{ false }}">
-<span aria-label="Correct answer" style="width: 20px; height: 20px; border-radius: 10px; background: #2FA36B; display: flex; align-items: center; justify-content: center; flex-shrink: 0">
-<svg aria-hidden="true" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg>
+<span aria-label="Correct answer" style="width: 22px; height: 22px; border-radius: 11px; background: #2FA36B; display: flex; align-items: center; justify-content: center; flex-shrink: 0">
+<svg aria-hidden="true" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg>
 </span>
 </sc-if>
 <sc-if value="{{opt.isWrong}}" hint-placeholder-val="{{ false }}">
-<span aria-label="Incorrect choice" style="width: 20px; height: 20px; border-radius: 10px; background: #B5333A; display: flex; align-items: center; justify-content: center; flex-shrink: 0">
-<svg aria-hidden="true" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"></path></svg>
+<span aria-label="Incorrect choice" style="width: 22px; height: 22px; border-radius: 11px; background: #B5333A; display: flex; align-items: center; justify-content: center; flex-shrink: 0">
+<svg aria-hidden="true" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"></path></svg>
 </span>
-</sc-if>
-</div>
-<sc-if value="{{opt.showMeta}}" hint-placeholder-val="{{ false }}">
-<span style="font-size: 11px; color: #6B6680">{{opt.zh}} · {{opt.py}}</span>
 </sc-if>
 </button>
 </sc-for>
@@ -125,7 +129,7 @@ a{color:#A8451B}a:hover{color:#863512}
 <span style="padding: 3px 9px; border-radius: 8px; background: {{fbBadgeBg}}; color: {{fbBadgeColor}}; font: 600 12px Inter, sans-serif">{{fbStatus}}</span>
 <span style="font: 600 14px 'Space Grotesk', sans-serif; color: #2A2640">{{fbTitle}}</span>
 </div>
-<button onClick="{{toggleSave}}" aria-pressed="{{saved}}" style="height: 44px; padding: 0 12px; border-radius: 12px; border: 1px solid {{saveBorder}}; background: {{saveBg}}; font: 600 12px Inter, sans-serif; color: {{saveColor}}; cursor: pointer; flex-shrink: 0">{{saveLabel}}</button>
+<button type="button" onClick="{{toggleSave}}" aria-pressed="{{saved}}" style="height: 44px; padding: 0 12px; border-radius: 12px; border: 1px solid {{saveBorder}}; background: {{saveBg}}; font: 600 12px Inter, sans-serif; color: {{saveColor}}; cursor: pointer; flex-shrink: 0">{{saveLabel}}</button>
 </div>
 <p style="margin: 0; font-size: 13px; line-height: 1.46; color: #3D3856">{{fbBody}}</p>
 </section>
@@ -133,7 +137,7 @@ a{color:#A8451B}a:hover{color:#863512}
 
 <div style="margin-top: auto; display: flex; flex-direction: column; gap: 8px">
 <sc-if value="{{notAnswered}}" hint-placeholder-val="{{ true }}">
-<button onClick="{{revealTranscript}}" style="height: 48px; border-radius: 16px; border: 1px solid rgba(224,122,75,.28); background: rgba(255,255,255,.86); font: 600 14px Inter, sans-serif; color: #4A4560; cursor: pointer">I didn't catch it — show transcript</button>
+<button type="button" onClick="{{revealTranscript}}" style="height: 48px; border-radius: 16px; border: 1px solid rgba(224,122,75,.28); background: rgba(255,255,255,.86); font: 600 14px Inter, sans-serif; color: #4A4560; cursor: pointer">I didn't catch it — show transcript</button>
 </sc-if>
 <sc-if value="{{answered}}" hint-placeholder-val="{{ false }}">
 <a href="TestMeResults.dc.html" style="height: 52px; border-radius: 16px; background: #B5481B; color: #FFFFFF; text-decoration: none; display: flex; align-items: center; justify-content: center; font: 600 16px Inter, sans-serif; box-shadow: 0 6px 16px rgba(181,72,27,.24)">See results</a>
@@ -143,32 +147,38 @@ a{color:#A8451B}a:hover{color:#863512}
 </div>
 </x-dc>
 <script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+var SLOW_RATE = 0.75;
+var CLIP_SEC = 6;
+var LETTERS = ['A', 'B', 'C'];
+var CORRECT_IDX = 1;
+var CHOICES = [
+  { word: '坐地铁', pinyin: 'zuò dìtiě', meaning: 'by subway',
+    fbTitle: 'Subway was ruled out',
+    fb: 'You heard 地铁 (dìtiě, subway), but the speaker said 人太多了 (rén tài duō le, too crowded) and plans to 骑自行车 (qí zìxíngchē, ride a bike) instead.' },
+  { word: '骑自行车', pinyin: 'qí zìxíngchē', meaning: 'by bicycle',
+    fbTitle: 'Great listening!',
+    fb: 'You caught the cue: 地铁人太多了 (dìtiě rén tài duō le, subway is too crowded) → 打算骑自行车 (dǎsuàn qí zìxíngchē, plan to ride a bike).' },
+  { word: '坐公交车', pinyin: 'zuò gōngjiāochē', meaning: 'by bus',
+    fbTitle: 'Bike, not bus',
+    fb: 'The speaker plans to 骑自行车 (qí zìxíngchē, ride a bicycle) because the subway is too crowded. "Bus" is 公交车 (gōngjiāochē).' }
+];
+var SKIP_FB = '地铁人太多了 (dìtiě rén tài duō le, the subway is too crowded) → 打算骑自行车 (dǎsuàn qí zìxíngchē, plan to ride a bicycle) 去公司 (qù gōngsī, to the office).';
+function fmtDuration(sec) {
+  var m = Math.floor(sec / 60);
+  var s = sec % 60;
+  return m + ':' + (s < 10 ? '0' : '') + s;
+}
 class Component extends DCLogic {
   constructor(p) {
     super(p);
-    this.duration = 4;
     this.timer = null;
-    this.choices = [
-      { label: 'By subway', zh: '坐地铁', py: 'zuò dìtiě',
-        fbTitle: 'Subway was ruled out',
-        fb: 'You heard 地铁 (dìtiě, subway), but the speaker said 人太多了 (rén tài duō le, "too crowded") and plans to 骑自行车 (qí zìxíngchē, ride a bicycle) instead.' },
-      { label: 'By bicycle', zh: '骑自行车', py: 'qí zìxíngchē',
-        fbTitle: 'Great listening!',
-        fb: 'You caught the key cue: 地铁人太多了 (dìtiě rén tài duō le, subway is too crowded) → 打算骑自行车 (dǎsuàn qí zìxíngchē, plan to ride a bike).' },
-      { label: 'By bus', zh: '坐公交车', py: 'zuò gōngjiāochē',
-        fbTitle: 'Bike, not bus',
-        fb: 'The speaker plans to 骑自行车 (qí zìxíngchē, ride a bicycle) because the subway is too crowded. "Bus" is 公交车 (gōngjiāochē).' },
-      { label: 'On foot', zh: '走路', py: 'zǒulù',
-        fbTitle: 'Ride, not walk',
-        fb: 'Listen for 骑 (qí, to ride) + 自行车 (zìxíngchē, bicycle). "On foot / walking" would be 走路 (zǒulù).' }
-    ];
     this.state = { playing: false, sec: 0, slow: false, plays: 0, picked: null, skipped: false, saved: false };
     this.togglePlay = () => {
       if (this.state.playing) {
         this.stopTimer();
         this.setState({ playing: false });
       } else {
-        var fresh = this.state.sec === 0 || this.state.sec >= this.duration;
+        var fresh = this.state.sec === 0 || this.state.sec >= CLIP_SEC;
         var nextPlays = fresh ? this.state.plays + 1 : this.state.plays;
         var nextSec = fresh ? 0 : this.state.sec;
         this.setState({ playing: true, sec: nextSec, plays: nextPlays });
@@ -188,10 +198,10 @@ class Component extends DCLogic {
   }
   startTimer(isSlow) {
     var self = this;
-    var stepMs = isSlow ? 1330 : 1000;
+    var stepMs = Math.round(1000 / (isSlow ? SLOW_RATE : 1));
     this.timer = setInterval(function () {
       var nextSec = self.state.sec + 1;
-      if (nextSec >= self.duration) {
+      if (nextSec >= CLIP_SEC) {
         self.stopTimer();
         self.setState({ playing: false, sec: 0 });
       } else {
@@ -205,43 +215,38 @@ class Component extends DCLogic {
   componentWillUnmount() { this.stopTimer(); }
   renderVals() {
     var self = this, st = this.state;
-    var correct = 1;
     var answered = st.picked !== null;
-    var isCorrect = answered && !st.skipped && st.picked === correct;
-    var options = this.choices.map(function (c, i) {
+    var isCorrect = answered && !st.skipped && st.picked === CORRECT_IDX;
+    var options = CHOICES.map(function (c, i) {
       var selected = st.picked === i;
-      var isRight = answered && i === correct;
-      var isWrong = answered && selected && i !== correct;
-      var bg = '#FFFFFF', border = '#EFE2DA', shadow = '0 2px 8px rgba(210,105,58,.06)';
-      if (isRight) { bg = '#EEF9F3'; border = '#2FA36B'; shadow = '0 4px 12px rgba(47,163,107,.16)'; }
-      else if (isWrong) { bg = '#FDF0EF'; border = '#B5333A'; shadow = '0 4px 12px rgba(181,51,58,.14)'; }
+      var isRight = answered && i === CORRECT_IDX;
+      var isWrong = answered && selected && i !== CORRECT_IDX;
+      var bg = '#FFFFFF', border = '#EFE2DA', lBg = '#FFF0E6', lCol = '#A8451B', shadow = '0 2px 8px rgba(210,105,58,.06)';
+      if (isRight) { bg = '#EEF9F3'; border = '#2FA36B'; lBg = '#2FA36B'; lCol = '#FFFFFF'; shadow = '0 4px 12px rgba(47,163,107,.16)'; }
+      else if (isWrong) { bg = '#FDF0EF'; border = '#B5333A'; lBg = '#B5333A'; lCol = '#FFFFFF'; shadow = '0 4px 12px rgba(181,51,58,.14)'; }
       return {
-        label: c.label, zh: c.zh, py: c.py,
+        letter: LETTERS[i], word: c.word, pinyin: c.pinyin, meaning: c.meaning,
         selected: selected, isRight: isRight, isWrong: isWrong,
-        showMeta: answered, bg: bg, border: border, shadow: shadow,
+        showMeta: answered, bg: bg, border: border, letterBg: lBg, letterColor: lCol, shadow: shadow,
         pick: function () { if (!answered) self.setState({ picked: i, skipped: false }); }
       };
     });
     var fbStatus = 'Correct', fbTitle = '', fbBody = '';
     if (answered) {
-      if (st.skipped) {
-        fbStatus = 'Revealed'; fbTitle = 'Key phrase revealed';
-        fbBody = '地铁人太多了 (dìtiě rén tài duō le, "the subway is too crowded") → 打算骑自行车 (dǎsuàn qí zìxíngchē, "plan to ride a bicycle") 去公司 (qù gōngsī, "to the office").';
-      } else if (isCorrect) {
-        fbStatus = 'Correct'; fbTitle = this.choices[correct].fbTitle; fbBody = this.choices[correct].fb;
-      } else {
-        fbStatus = 'Not quite'; fbTitle = this.choices[st.picked].fbTitle; fbBody = this.choices[st.picked].fb;
-      }
+      if (st.skipped) { fbStatus = 'Revealed'; fbTitle = 'Key phrase revealed'; fbBody = SKIP_FB; }
+      else if (isCorrect) { fbStatus = 'Correct'; fbTitle = CHOICES[CORRECT_IDX].fbTitle; fbBody = CHOICES[CORRECT_IDX].fb; }
+      else { fbStatus = 'Not quite'; fbTitle = CHOICES[st.picked].fbTitle; fbBody = CHOICES[st.picked].fb; }
     }
     var playStatus = 'Tap to play';
-    if (st.playing) { playStatus = st.slow ? 'Playing · 0.75× slow' : 'Playing · normal speed'; }
+    if (st.playing) { playStatus = st.slow ? 'Playing… (0.75×)' : 'Playing…'; }
     else if (st.sec > 0) { playStatus = 'Paused · tap to resume'; }
     else if (st.plays > 0) { playStatus = 'Tap to replay'; }
+    var totalSec = st.slow ? Math.round(CLIP_SEC / SLOW_RATE) : CLIP_SEC;
     return {
       isPlaying: st.playing, isPaused: !st.playing,
       playAria: st.playing ? 'Pause audio clip' : 'Play audio clip',
       playStatus: playStatus,
-      durationText: st.slow ? '0:05' : '0:04',
+      durationText: fmtDuration(totalSec),
       playCounter: st.plays === 0 ? 'Not played yet · HSK 3' : 'Played ' + st.plays + '× · HSK 3',
       wave1: st.playing || st.sec > 0 ? '#B5481B' : '#E07A4B',
       wave2: st.playing ? '#E07A4B' : '#F2C6AF',

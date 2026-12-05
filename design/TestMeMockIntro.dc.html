@@ -22,15 +22,32 @@ a{color:#A8451B}a:hover{color:#863512}
 <circle cx="100" cy="100" r="40" fill="rgba(255,255,255,.32)" stroke="#E07A4B" stroke-opacity=".20" stroke-width="10"></circle>
 </svg>
 
-<header style="display: flex; align-items: center; gap: 12px">
+<header style="display: flex; align-items: center; gap: 12px; position: relative; z-index: 20">
 <a href="TestMe.dc.html" aria-label="Back to Test Me" style="width: 44px; height: 44px; border-radius: 22px; background: #FFFFFF; display: flex; align-items: center; justify-content: center; box-shadow: 0 2px 8px rgba(210,105,58,.14); flex-shrink: 0">
 <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#2A2640" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"></path></svg>
 </a>
 <div style="display: flex; flex-direction: column; flex-grow: 1">
 <span style="font-size: 11px; font-weight: 600; color: #A8451B; letter-spacing: .06em">EXAM BRIEFING · NEW HSK</span>
-<h1 style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 21px; font-weight: 600">{{level}} Full Mock</h1>
+<h1 style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 21px; font-weight: 600">{{levelLabel}} Full Mock</h1>
 </div>
-<button onClick="{{cycleLevel}}" aria-label="{{levelAria}}" style="height: 44px; padding: 0 13px; border-radius: 22px; border: 1.5px solid #F1BFA4; background: #FFF7F2; font: 600 12.5px Inter, sans-serif; color: #A8451B; cursor: pointer; flex-shrink: 0">{{level}} ▾</button>
+<button type="button" onClick="{{toggleMenu}}" aria-expanded="{{menuOpen}}" aria-label="{{levelAria}}" style="height: 44px; padding: 0 13px; border-radius: 22px; border: 1.5px solid #F1BFA4; background: #FFF7F2; font: 600 12.5px Inter, sans-serif; color: #A8451B; display: flex; align-items: center; gap: 5px; cursor: pointer; flex-shrink: 0">
+<span>{{levelLabel}}</span>
+<svg aria-hidden="true" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="#A8451B" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"></path></svg>
+</button>
+
+<sc-if value="{{menuOpen}}" hint-placeholder-val="{{ false }}">
+<div role="listbox" aria-label="Choose HSK level" style="position: absolute; top: 52px; right: 0; width: 280px; background: #FFFFFF; border-radius: 18px; border: 1.5px solid #F1C4AC; box-shadow: 0 14px 36px rgba(42,38,64,.18); padding: 6px; display: flex; flex-direction: column; gap: 3px; z-index: 30">
+<sc-for list="{{levelOptions}}" as="lv" hint-placeholder-count="7">
+<button type="button" role="option" aria-selected="{{lv.selected}}" onClick="{{lv.pick}}" style="min-height: 44px; padding: 6px 10px; border-radius: 11px; border: 0; background: {{lv.bg}}; display: flex; align-items: center; justify-content: space-between; gap: 8px; cursor: pointer; text-align: left">
+<div style="display: flex; flex-direction: column; gap: 1px">
+<span style="font: 600 13px Inter, sans-serif; color: {{lv.col}}">{{lv.label}}</span>
+<span style="font: 500 11px Inter, sans-serif; color: #6B6680">{{lv.sub}}</span>
+</div>
+<span style="font: 600 10.5px Inter, sans-serif; padding: 2px 7px; border-radius: 6px; background: {{lv.tagBg}}; color: {{lv.tagCol}}; flex-shrink: 0">{{lv.tag}}</span>
+</button>
+</sc-for>
+</div>
+</sc-if>
 </header>
 
 <section style="background: #FFFFFF; border-radius: 22px; border: 1.5px solid #F1C4AC; padding: 15px 16px; display: flex; flex-direction: column; gap: 10px; box-shadow: 0 8px 24px rgba(210,105,58,.11)">
@@ -88,11 +105,11 @@ a{color:#A8451B}a:hover{color:#863512}
 <span style="font-size: 11px; color: #6B6680">{{deliveryNote}}</span>
 </div>
 <div role="radiogroup" aria-label="Exam delivery mode" style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px">
-<button role="radio" aria-checked="{{isPaper}}" onClick="{{pickPaper}}" style="min-height: 48px; padding: 7px 10px; border-radius: 12px; border: 1.5px solid {{paperBorder}}; background: {{paperBg}}; display: flex; flex-direction: column; align-items: flex-start; gap: 1px; cursor: pointer">
+<button type="button" role="radio" aria-checked="{{isPaper}}" onClick="{{pickPaper}}" style="min-height: 48px; padding: 7px 10px; border-radius: 12px; border: 1.5px solid {{paperBorder}}; background: {{paperBg}}; display: flex; flex-direction: column; align-items: flex-start; gap: 1px; cursor: pointer">
 <span style="font: 600 13px Inter, sans-serif; color: {{paperColor}}">Paper-style</span>
 <span style="font: 500 11px Inter, sans-serif; color: #6B6680">Handwrite · +{{transferMin}}m transfer</span>
 </button>
-<button role="radio" aria-checked="{{isComputer}}" onClick="{{pickComputer}}" style="min-height: 48px; padding: 7px 10px; border-radius: 12px; border: 1.5px solid {{compBorder}}; background: {{compBg}}; display: flex; flex-direction: column; align-items: flex-start; gap: 1px; cursor: pointer">
+<button type="button" role="radio" aria-checked="{{isComputer}}" onClick="{{pickComputer}}" style="min-height: 48px; padding: 7px 10px; border-radius: 12px; border: 1.5px solid {{compBorder}}; background: {{compBg}}; display: flex; flex-direction: column; align-items: flex-start; gap: 1px; cursor: pointer">
 <span style="font: 600 13px Inter, sans-serif; color: {{compColor}}">Computer (iBT)</span>
 <span style="font: 500 11px Inter, sans-serif; color: #6B6680">Type pinyin · no transfer</span>
 </button>
@@ -105,43 +122,89 @@ a{color:#A8451B}a:hover{color:#863512}
 </div>
 
 <div style="margin-top: auto; display: flex; flex-direction: column; gap: 8px">
+<sc-if value="{{isUnlocked}}" hint-placeholder-val="{{ true }}">
 <a href="TestMeMockListenPic.dc.html" style="height: 54px; border-radius: 16px; background: #B5481B; color: #FFFFFF; text-decoration: none; display: flex; align-items: center; justify-content: center; font: 600 16px Inter, sans-serif; box-shadow: 0 6px 16px rgba(181,72,27,.24)">Begin Section 1 · Listening</a>
+</sc-if>
+<sc-if value="{{isLocked}}" hint-placeholder-val="{{ false }}">
+<button type="button" onClick="{{backToUnlocked}}" style="height: 54px; border-radius: 16px; border: 1.5px solid #E5D4CA; background: #F7F3F0; color: #57526B; font: 600 14px Inter, sans-serif; cursor: pointer">Locked · Pass the HSK 3 mock to unlock</button>
+</sc-if>
 </div>
 
 </div>
 </x-dc>
 <script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+var LEVELS = [
+  { level: 1, label: 'HSK 1', words: 300 },
+  { level: 2, label: 'HSK 2', words: 500 },
+  { level: 3, label: 'HSK 3', words: 1000 },
+  { level: 4, label: 'HSK 4', words: 2000 },
+  { level: 5, label: 'HSK 5', words: 3600 },
+  { level: 6, label: 'HSK 6', words: 5400 },
+  { level: 7, label: 'HSK 7–9', words: 11000 }
+];
+var HIGHEST_UNLOCKED = 3;
+var MOCK_RULES = {
+  1: { total: '40 items · 35m', audio: 'Each clip plays twice', timers: 'L ≈12m · R 20m', pyTitle: 'Pinyin shown everywhere', pyDetail: 'Pinyin appears above all printed Chinese (never on picture-only items).', transfer: 3, ibtOnly: false },
+  2: { total: '60 items · 55m', audio: 'Each clip plays twice', timers: 'L ≈17m · R 25m · W 10m', pyTitle: 'Pinyin shown everywhere', pyDetail: 'Pinyin appears above all printed Chinese in Listening, Reading, and Writing.', transfer: 3, ibtOnly: false },
+  3: { total: '70 items · 78m', audio: 'Each clip plays twice', timers: 'L ≈23m · R 30m · W 20m', pyTitle: 'Pinyin on W1 gaps only', pyDetail: 'No pinyin in Listening, Reading, or W2 sentences — only above the write-the-character gap.', transfer: 5, ibtOnly: false },
+  4: { total: '70 items · 80m', audio: 'Each clip plays ONCE only', timers: 'L ≈20m · R 30m · W 25m', pyTitle: 'No pinyin anywhere', pyDetail: '4 options (A–D) throughout. Writing includes an ≥80-character composition.', transfer: 5, ibtOnly: false },
+  5: { total: '72 items · 105m', audio: 'Each clip plays ONCE only', timers: 'L ≈25m · R 35m · W 40m', pyTitle: 'No pinyin anywhere', pyDetail: 'Includes A–E paragraph ordering, picture story (≥100字), and essay (≥200字).', transfer: 5, ibtOnly: false },
+  6: { total: '82 items · 120m', audio: 'Each clip plays ONCE only', timers: 'L ≈30m · R 40m · W 45m', pyTitle: 'No pinyin anywhere', pyDetail: 'Includes 6-clause passage gaps, practical writing (≥150字), and essay (≥300字).', transfer: 5, ibtOnly: false },
+  7: { total: '91 items · ~200m', audio: 'Each clip plays ONCE only', timers: 'L ≈33m · R 50m · W 55m · T ≈42m · S ≈20m', pyTitle: 'No pinyin · iBT only', pyDetail: 'Includes √×〇 items, ≤10-char short answers, chart & ≥600字 essay, and translation.', transfer: 0, ibtOnly: true }
+};
+function fmtCount(n) {
+  return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+}
+function levelById(id) {
+  for (var i = 0; i < LEVELS.length; i++) {
+    if (LEVELS[i].level === id) return LEVELS[i];
+  }
+  return LEVELS[2];
+}
 class Component extends DCLogic {
   constructor(p) {
     super(p);
-    this.levels = [
-      { label: 'HSK 1', total: '40 items · 35m', audio: 'Each clip plays twice', timers: 'L ≈12m · R 20m', pyTitle: 'Pinyin shown everywhere', pyDetail: 'Pinyin appears above all printed Chinese (never on picture-only items).', transfer: 3, ibtOnly: false },
-      { label: 'HSK 2', total: '60 items · 55m', audio: 'Each clip plays twice', timers: 'L ≈17m · R 25m · W 10m', pyTitle: 'Pinyin shown everywhere', pyDetail: 'Pinyin appears above all printed Chinese in Listening, Reading, and Writing.', transfer: 3, ibtOnly: false },
-      { label: 'HSK 3', total: '70 items · 78m', audio: 'Each clip plays twice', timers: 'L ≈23m · R 30m · W 20m', pyTitle: 'Pinyin on W1 gaps only', pyDetail: 'No pinyin in Listening, Reading, or W2 sentences — only above the write-the-character gap.', transfer: 5, ibtOnly: false },
-      { label: 'HSK 4', total: '70 items · 80m', audio: 'Each clip plays ONCE only', timers: 'L ≈20m · R 30m · W 25m', pyTitle: 'No pinyin anywhere', pyDetail: '4 options (A–D) throughout. Writing includes an ≥80-character composition.', transfer: 5, ibtOnly: false },
-      { label: 'HSK 5', total: '72 items · 105m', audio: 'Each clip plays ONCE only', timers: 'L ≈25m · R 35m · W 40m', pyTitle: 'No pinyin anywhere', pyDetail: 'Includes A–E paragraph ordering, picture story (≥100字), and essay (≥200字).', transfer: 5, ibtOnly: false },
-      { label: 'HSK 6', total: '82 items · 120m', audio: 'Each clip plays ONCE only', timers: 'L ≈30m · R 40m · W 45m', pyTitle: 'No pinyin anywhere', pyDetail: 'Includes 6-clause passage gaps, practical writing (≥150字), and essay (≥300字).', transfer: 5, ibtOnly: false },
-      { label: 'HSK 7–9', total: '91 items · ~200m', audio: 'Each clip plays ONCE only', timers: 'L ≈33m · R 50m · W 55m · T ≈42m · S ≈20m', pyTitle: 'No pinyin · iBT only', pyDetail: 'Includes √×〇 items, ≤10-char short answers, chart & ≥600字 essay, and translation.', transfer: 0, ibtOnly: true }
-    ];
-    this.state = { levelIdx: 2, delivery: 'paper' };
-    this.cycleLevel = () => {
-      var nextIdx = (this.state.levelIdx + 1) % this.levels.length;
-      var nextDel = this.levels[nextIdx].ibtOnly ? 'computer' : this.state.delivery;
-      this.setState({ levelIdx: nextIdx, delivery: nextDel });
-    };
+    this.state = { level: 3, menuOpen: false, delivery: 'paper' };
+    this.toggleMenu = () => this.setState({ menuOpen: !this.state.menuOpen });
+    this.backToUnlocked = () => this.setState({ level: HIGHEST_UNLOCKED, menuOpen: false });
     this.pickPaper = () => {
-      if (this.levels[this.state.levelIdx].ibtOnly) return;
+      if (MOCK_RULES[this.state.level].ibtOnly) return;
       this.setState({ delivery: 'paper' });
     };
     this.pickComputer = () => this.setState({ delivery: 'computer' });
   }
   renderVals() {
-    var st = this.state, cur = this.levels[st.levelIdx];
+    var self = this, st = this.state;
+    var lvObj = levelById(st.level);
+    var cur = MOCK_RULES[lvObj.level];
     var isPaper = st.delivery === 'paper' && !cur.ibtOnly;
+    var isLocked = lvObj.level > HIGHEST_UNLOCKED;
+    var levelOptions = LEVELS.map(function (lv) {
+      var locked = lv.level > HIGHEST_UNLOCKED;
+      var selected = lv.level === lvObj.level;
+      return {
+        label: lv.label,
+        sub: locked ? 'Pass the HSK 3 mock to unlock' : (fmtCount(lv.words) + ' cumulative words'),
+        tag: locked ? 'Preview' : (selected ? 'Active' : 'Unlocked'),
+        tagBg: locked ? '#F3EFF7' : (selected ? '#B5481B' : '#E3F4EB'),
+        tagCol: locked ? '#6B6680' : (selected ? '#FFFFFF' : '#1F7A55'),
+        selected: selected,
+        bg: selected ? '#FFF4EC' : '#FFFFFF',
+        col: locked ? '#6B6680' : '#2A2640',
+        pick: function () {
+          var nextDel = MOCK_RULES[lv.level].ibtOnly ? 'computer' : st.delivery;
+          self.setState({ level: lv.level, menuOpen: false, delivery: nextDel });
+        }
+      };
+    });
     return {
-      level: cur.label,
-      levelAria: 'Change level, current ' + cur.label,
-      cycleLevel: this.cycleLevel,
+      levelLabel: lvObj.label,
+      levelAria: 'Choose level, current ' + lvObj.label,
+      menuOpen: st.menuOpen,
+      toggleMenu: this.toggleMenu,
+      levelOptions: levelOptions,
+      isUnlocked: !isLocked, isLocked: isLocked,
+      backToUnlocked: this.backToUnlocked,
       totalInfo: cur.total,
       audioTitle: cur.audio,
       timersLine: cur.timers,

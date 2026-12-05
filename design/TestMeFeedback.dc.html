@@ -2,13 +2,13 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>Test Me · Gap Fill &amp; Feedback</title>
+<title>Test Me · Grammar Gap-Fill &amp; Feedback</title>
 <script src="./support.js"></script>
 </head>
 <body>
 <x-dc>
 <helmet>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=Space+Grotesk:wght@500;600&amp;family=Noto+Sans+SC:wght@400;500;600&amp;family=Ma+Shan+Zheng&amp;display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=Space+Grotesk:wght@500;600&amp;family=Noto+Sans+SC:wght@400;500;600&amp;display=swap" rel="stylesheet">
 <style>
 body{margin:0;background:#FFF2EA}
 a{color:#A8451B}a:hover{color:#863512}
@@ -28,7 +28,7 @@ a{color:#A8451B}a:hover{color:#863512}
 </a>
 <div style="flex-grow: 1; display: flex; flex-direction: column; gap: 6px">
 <div style="display: flex; justify-content: space-between; font-size: 12px; font-weight: 600">
-<span style="color: #A8451B; letter-spacing: .04em">SENTENCES</span>
+<span style="color: #A8451B; letter-spacing: .04em">GRAMMAR &amp; SENTENCES</span>
 <span style="color: #6B6680">4 / 10</span>
 </div>
 <div style="height: 6px; border-radius: 3px; background: rgba(255,255,255,.72); overflow: hidden">
@@ -37,10 +37,10 @@ a{color:#A8451B}a:hover{color:#863512}
 </div>
 </header>
 
-<section style="background: #FFFFFF; border-radius: 22px; padding: 16px 18px; display: flex; flex-direction: column; gap: 10px; box-shadow: 0 8px 24px rgba(210,105,58,.12)">
-<div style="display: flex; align-items: center; justify-content: space-between">
-<span style="font-size: 11px; font-weight: 600; color: #A8451B; background: #FFF0E6; padding: 4px 10px; border-radius: 10px; letter-spacing: .05em">FILL THE GAP</span>
-<span style="font-size: 12px; font-weight: 600; color: #6B6680">HSK 3</span>
+<section style="background: #FFFFFF; border-radius: 22px; padding: 15px 18px; display: flex; flex-direction: column; gap: 10px; box-shadow: 0 8px 24px rgba(210,105,58,.12)">
+<div style="display: flex; align-items: center; justify-content: space-between; gap: 8px">
+<span style="font-size: 11px; font-weight: 600; color: #A8451B; background: #FFF0E6; padding: 4px 10px; border-radius: 10px; letter-spacing: .04em">HSK 3 · Reading 2</span>
+<span style="font-size: 11px; font-weight: 600; color: #57526B; background: #F6F4FA; padding: 4px 9px; border-radius: 10px">Grammar · G3-029</span>
 </div>
 <p style="margin: 0; font-family: 'Noto Sans SC', sans-serif; font-size: 21px; font-weight: 500; line-height: 1.65; color: #2A2640">
 周末我们打算去爬山，<span style="display: inline-block; padding: 0 10px; margin: 0 2px; border-radius: 8px; background: {{blankBg}}; border: 1.5px solid {{blankBorder}}; color: {{blankColor}}; font-weight: 600">{{blankText}}</span>在家看电影。
@@ -53,13 +53,14 @@ a{color:#A8451B}a:hover{color:#863512}
 </sc-if>
 </section>
 
-<div role="radiogroup" aria-label="Word choices for the blank" style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px">
-<sc-for list="{{options}}" as="opt" hint-placeholder-count="4">
-<button role="radio" onClick="{{opt.pick}}" aria-checked="{{opt.selected}}" style="height: 64px; padding: 8px 12px; border-radius: 16px; border: 1.5px solid {{opt.border}}; background: {{opt.bg}}; display: flex; align-items: center; justify-content: space-between; gap: 6px; cursor: pointer; text-align: left; box-shadow: {{opt.shadow}}">
-<div style="display: flex; flex-direction: column; gap: 1px">
-<span style="font-family: 'Noto Sans SC', sans-serif; font-size: 20px; font-weight: 600; color: #2A2640">{{opt.hanzi}}</span>
+<div role="radiogroup" aria-label="Word choices A to C for the blank" style="display: flex; flex-direction: column; gap: 9px">
+<sc-for list="{{options}}" as="opt" hint-placeholder-count="3">
+<button type="button" role="radio" onClick="{{opt.pick}}" aria-checked="{{opt.selected}}" style="min-height: 58px; padding: 9px 14px; border-radius: 16px; border: 1.5px solid {{opt.border}}; background: {{opt.bg}}; display: flex; align-items: center; gap: 12px; cursor: pointer; text-align: left; box-shadow: {{opt.shadow}}">
+<span style="width: 28px; height: 28px; border-radius: 14px; background: {{opt.letterBg}}; color: {{opt.letterColor}}; font: 600 13px 'Space Grotesk', sans-serif; display: flex; align-items: center; justify-content: center; flex-shrink: 0">{{opt.letter}}</span>
+<div style="display: flex; flex-direction: column; flex-grow: 1; gap: 1px">
+<span style="font-family: 'Noto Sans SC', sans-serif; font-size: 20px; font-weight: 600; color: #2A2640">{{opt.word}}</span>
 <sc-if value="{{opt.showMeta}}" hint-placeholder-val="{{ true }}">
-<span style="font-size: 11px; color: #6B6680">{{opt.pinyin}} · {{opt.gloss}}</span>
+<span style="font-size: 11.5px; color: #6B6680">{{opt.pinyin}} · {{opt.meaning}}</span>
 </sc-if>
 </div>
 <sc-if value="{{opt.isRight}}" hint-placeholder-val="{{ false }}">
@@ -83,16 +84,16 @@ a{color:#A8451B}a:hover{color:#863512}
 <span style="padding: 3px 8px; border-radius: 8px; background: {{fbBadgeBg}}; color: {{fbBadgeColor}}; font: 600 12px Inter, sans-serif; flex-shrink: 0">{{fbStatus}}</span>
 <span style="font: 600 13.5px 'Space Grotesk', sans-serif; color: #2A2640">{{fbTitle}}</span>
 </div>
-<button onClick="{{toggleSave}}" aria-pressed="{{saved}}" style="height: 44px; padding: 0 11px; border-radius: 12px; border: 1px solid {{saveBorder}}; background: {{saveBg}}; font: 600 12px Inter, sans-serif; color: {{saveColor}}; cursor: pointer; flex-shrink: 0">{{saveLabel}}</button>
+<button type="button" onClick="{{toggleSave}}" aria-pressed="{{saved}}" style="height: 44px; padding: 0 11px; border-radius: 12px; border: 1px solid {{saveBorder}}; background: {{saveBg}}; font: 600 12px Inter, sans-serif; color: {{saveColor}}; cursor: pointer; flex-shrink: 0">{{saveLabel}}</button>
 </div>
 <p style="margin: 0; font-size: 12.5px; line-height: 1.44; color: #3D3856">{{fbBody}}</p>
 <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px">
 <div style="background: #FDF4F3; border-radius: 11px; padding: 7px 9px; display: flex; flex-direction: column; gap: 2px">
-<span style="font-size: 12px; font-weight: 600; color: #B5333A">还是 · háishi</span>
-<span style="font-size: 11px; line-height: 1.35; color: #4A4560">Choice questions (direct/embedded) &amp; 不管/无论 (bùguǎn/wúlùn)…都 (dōu)</span>
+<span style="font-size: 12px; font-weight: 600; color: #B5333A">还是 · háishi · G2-056</span>
+<span style="font-size: 11px; line-height: 1.35; color: #4A4560">Direct or embedded choice questions (我不知道去爬山还是看电影)</span>
 </div>
 <div style="background: #EEF9F3; border-radius: 11px; padding: 7px 9px; display: flex; flex-direction: column; gap: 2px">
-<span style="font-size: 12px; font-weight: 600; color: #1F7A55">或者 · huòzhě</span>
+<span style="font-size: 12px; font-weight: 600; color: #1F7A55">或者 · huòzhě · G3-029</span>
 <span style="font-size: 11px; line-height: 1.35; color: #4A4560">Alternatives in ordinary statements</span>
 </div>
 </div>
@@ -101,11 +102,11 @@ a{color:#A8451B}a:hover{color:#863512}
 
 <div style="margin-top: auto; display: flex; flex-direction: column; gap: 8px">
 <sc-if value="{{notAnswered}}" hint-placeholder-val="{{ false }}">
-<button onClick="{{dontKnow}}" style="height: 48px; border-radius: 16px; border: 1px solid rgba(224,122,75,.28); background: rgba(255,255,255,.86); font: 600 14px Inter, sans-serif; color: #4A4560; cursor: pointer">I'm not sure — show explanation</button>
+<button type="button" onClick="{{dontKnow}}" style="height: 48px; border-radius: 16px; border: 1px solid rgba(224,122,75,.28); background: rgba(255,255,255,.86); font: 600 14px Inter, sans-serif; color: #4A4560; cursor: pointer">I'm not sure — show explanation</button>
 </sc-if>
 <sc-if value="{{answered}}" hint-placeholder-val="{{ true }}">
 <div style="display: grid; grid-template-columns: 1fr 1.6fr; gap: 10px">
-<button onClick="{{reset}}" style="height: 52px; border-radius: 16px; border: 1px solid rgba(224,122,75,.28); background: rgba(255,255,255,.86); font: 600 14px Inter, sans-serif; color: #2A2640; cursor: pointer">Try fresh</button>
+<button type="button" onClick="{{reset}}" style="height: 52px; border-radius: 16px; border: 1px solid rgba(224,122,75,.28); background: rgba(255,255,255,.86); font: 600 14px Inter, sans-serif; color: #2A2640; cursor: pointer">Try fresh</button>
 <a href="TestMeListen.dc.html" style="height: 52px; border-radius: 16px; background: #B5481B; color: #FFFFFF; text-decoration: none; display: flex; align-items: center; justify-content: center; font: 600 15px Inter, sans-serif; box-shadow: 0 6px 16px rgba(181,72,27,.24)">Next: Listening</a>
 </div>
 </sc-if>
@@ -114,24 +115,23 @@ a{color:#A8451B}a:hover{color:#863512}
 </div>
 </x-dc>
 <script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+var LETTERS = ['A', 'B', 'C'];
+var CORRECT_IDX = 1;
+var OPTIONS = [
+  { word: '还是', pinyin: 'háishi', meaning: 'or (choice questions · G2-056)',
+    fbTitle: 'Ordinary statement',
+    fb: 'G3-029: 或者 (huòzhě) links alternatives in statements. Use 还是 (háishi, G2-056) in choice questions — direct or embedded, like 我不知道去爬山还是看电影 (wǒ bù zhīdào qù páshān háishi kàn diànyǐng).' },
+  { word: '或者', pinyin: 'huòzhě', meaning: 'or (statements · G3-029)',
+    fbTitle: 'Right connector!',
+    fb: 'G3-029: 或者 (huòzhě) links alternatives in ordinary statements. Use 还是 (háishi, G2-056) for direct or embedded choice questions.' },
+  { word: '所以', pinyin: 'suǒyǐ', meaning: 'so, therefore (G2-029)',
+    fbTitle: 'Choice, not result',
+    fb: '所以 (suǒyǐ) links cause and result. Here the sentence offers two weekend alternatives in a statement, so use 或者 (huòzhě, G3-029).' }
+];
+var SKIP_FB = 'G3-029: 或者 (huòzhě) links alternatives in ordinary statements; 还是 (háishi, G2-056) is for direct or embedded choice questions.';
 class Component extends DCLogic {
   constructor(p) {
     super(p);
-    this.items = [
-      { hanzi: '还是', pinyin: 'háishi', gloss: 'or (questions)',
-        fbTitle: 'Ordinary statement',
-        fb: '或者 (huòzhě) offers alternatives in ordinary statements. Use 还是 (háishi) in choice questions — direct or embedded, like 我不知道去爬山还是看电影 (wǒ bù zhīdào qù páshān háishi kàn diànyǐng) — and in 不管 (bùguǎn) / 无论 (wúlùn)…还是 (háishi)…都 (dōu).' },
-      { hanzi: '或者', pinyin: 'huòzhě', gloss: 'or (statements)',
-        fbTitle: 'Right connector!',
-        fb: '或者 (huòzhě) offers alternatives in ordinary statements. Use 还是 (háishi) in direct or embedded choice questions (e.g. 我不知道去爬山还是看电影, wǒ bù zhīdào qù páshān háishi kàn diànyǐng) and in 不管 (bùguǎn) / 无论 (wúlùn)…还是 (háishi)…都 (dōu).' },
-      { hanzi: '所以', pinyin: 'suǒyǐ', gloss: 'so / therefore',
-        fbTitle: 'Choice, not result',
-        fb: '所以 (suǒyǐ) means "so / therefore", linking cause and result. Here the sentence offers two weekend alternatives in an ordinary statement, so use 或者 (huòzhě, "or").' },
-      { hanzi: '但是', pinyin: 'dànshì', gloss: 'but',
-        fbTitle: 'No contrast here',
-        fb: '但是 (dànshì) means "but", introducing a contrast. Both weekend plans are open alternatives in an ordinary statement, so use 或者 (huòzhě, "or").' }
-    ];
-    this.skipFb = '或者 (huòzhě) offers alternatives in ordinary statements. Use 还是 (háishi) in direct or embedded choice questions (e.g. 我不知道去爬山还是看电影, wǒ bù zhīdào qù páshān háishi kàn diànyǐng) and in 不管 (bùguǎn) / 无论 (wúlùn)…还是 (háishi)…都 (dōu).';
     this.state = { picked: 0, skipped: false, saved: false };
     this.reset = () => this.setState({ picked: null, skipped: false, saved: false });
     this.dontKnow = () => this.setState({ picked: -1, skipped: true });
@@ -139,32 +139,30 @@ class Component extends DCLogic {
   }
   renderVals() {
     var self = this, st = this.state;
-    var correct = 1;
     var answered = st.picked !== null;
-    var isCorrect = answered && !st.skipped && st.picked === correct;
-    var options = this.items.map(function (it, i) {
+    var isCorrect = answered && !st.skipped && st.picked === CORRECT_IDX;
+    var options = OPTIONS.map(function (it, i) {
       var selected = st.picked === i;
-      var isRight = answered && i === correct;
-      var isWrong = answered && selected && i !== correct;
-      var bg = '#FFFFFF', border = '#EFE2DA', shadow = '0 2px 8px rgba(210,105,58,.06)';
-      if (isRight) { bg = '#EEF9F3'; border = '#2FA36B'; shadow = '0 4px 12px rgba(47,163,107,.16)'; }
-      else if (isWrong) { bg = '#FDF0EF'; border = '#B5333A'; shadow = '0 4px 12px rgba(181,51,58,.14)'; }
+      var isRight = answered && i === CORRECT_IDX;
+      var isWrong = answered && selected && i !== CORRECT_IDX;
+      var bg = '#FFFFFF', border = '#EFE2DA', lBg = '#FFF0E6', lCol = '#A8451B', shadow = '0 2px 8px rgba(210,105,58,.06)';
+      if (isRight) { bg = '#EEF9F3'; border = '#2FA36B'; lBg = '#2FA36B'; lCol = '#FFFFFF'; shadow = '0 4px 12px rgba(47,163,107,.16)'; }
+      else if (isWrong) { bg = '#FDF0EF'; border = '#B5333A'; lBg = '#B5333A'; lCol = '#FFFFFF'; shadow = '0 4px 12px rgba(181,51,58,.14)'; }
       return {
-        hanzi: it.hanzi, pinyin: it.pinyin, gloss: it.gloss,
+        letter: LETTERS[i], word: it.word, pinyin: it.pinyin, meaning: it.meaning,
         selected: selected, isRight: isRight, isWrong: isWrong,
-        showMeta: answered, bg: bg, border: border, shadow: shadow,
+        showMeta: answered, bg: bg, border: border, letterBg: lBg, letterColor: lCol, shadow: shadow,
         pick: function () { if (!answered) self.setState({ picked: i, skipped: false }); }
       };
     });
     var fbStatus = 'Correct', fbTitle = '', fbBody = '';
     if (answered) {
-      if (st.skipped) { fbStatus = 'Revealed'; fbTitle = 'Good to check'; fbBody = this.skipFb; }
-      else if (isCorrect) { fbStatus = 'Correct'; fbTitle = this.items[correct].fbTitle; fbBody = this.items[correct].fb; }
-      else { fbStatus = 'Not quite'; fbTitle = this.items[st.picked].fbTitle; fbBody = this.items[st.picked].fb; }
+      if (st.skipped) { fbStatus = 'Revealed'; fbTitle = 'Good to check'; fbBody = SKIP_FB; }
+      else if (isCorrect) { fbStatus = 'Correct'; fbTitle = OPTIONS[CORRECT_IDX].fbTitle; fbBody = OPTIONS[CORRECT_IDX].fb; }
+      else { fbStatus = 'Not quite'; fbTitle = OPTIONS[st.picked].fbTitle; fbBody = OPTIONS[st.picked].fb; }
     }
     return {
-      answered: answered,
-      notAnswered: !answered,
+      answered: answered, notAnswered: !answered,
       blankText: answered ? '或者' : '____',
       blankBg: answered ? '#E3F4EB' : '#FFF0E6',
       blankBorder: answered ? '#2FA36B' : '#E07A4B',
@@ -173,9 +171,7 @@ class Component extends DCLogic {
       fbBorder: isCorrect ? '#2FA36B' : '#B5333A',
       fbBadgeBg: isCorrect ? '#E3F4EB' : '#FBE5E3',
       fbBadgeColor: isCorrect ? '#1F7A55' : '#B5333A',
-      fbStatus: fbStatus,
-      fbTitle: fbTitle,
-      fbBody: fbBody,
+      fbStatus: fbStatus, fbTitle: fbTitle, fbBody: fbBody,
       saved: st.saved,
       saveLabel: st.saved ? 'In Retest ✓' : 'Add to Retest',
       saveBg: st.saved ? '#E3F4EB' : '#FFF6F1',
