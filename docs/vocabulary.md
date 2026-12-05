@@ -141,7 +141,7 @@ Main.dc.html (Home)
     2. **Today's new words** card: `CURRICULUM ORDER` label, dynamic daily goal (`0 / 5`), 5 preview chips in V2 curriculum order (`过去`, `见面`, `字典`, `决定`, `环境` for HSK 3, matching `VocabularyLearn.dc.html`), and dynamic `Learn 5 new words` CTA → `VocabularyLearn.dc.html`.
     3. **Saved words banner:** dynamic count of saved words and dynamic out-of-level highlight (`incl. 辣 (là) HSK 4`); tapping switches to **Saved**.
     4. **HSK word list progress** card: cumulative progress bar (`mastered` green, `learning` blue, `new` pale blue-gray) out of the active level's cumulative syllabus count.
-  - **Saved tab:** Source filters (`All`, `Talk To Me`, `Test Me`), scrollable saved words (`辣` HSK 4, `菜单` HSK 3 with level-gated `mw: 张 (zhāng)`, `碗` HSK 3, `干净` HSK 3), and `Learn N saved words` CTA.
+  - **Saved tab:** Source filters (`All`, `Talk To Me`, `Test Me`), scrollable saved words (`辣` HSK 4, `菜单` HSK 3 with level-gated `mw: 张 (zhāng)`, `碗` HSK 3, `提高` HSK 3, saved from the HSK 3 mock), and `Learn N saved words` CTA.
   - **Browse tab:**
     - Search bar using diacritic-normalising `searchKey()` (maps `ü`/`ǖ`/`ǘ`/`ǚ`/`ǜ` via NFD `u + U+0308` to `v` before stripping tone marks, strips spaces/apostrophes/hyphens, and matches hanzi, tone-marked pinyin, ASCII pinyin including `ü` as `v` or `u`, and English meanings) with clear button (`×`) and empty-search reset.
     - Horizontal **2025 syllabus topic pills** keyed to the active level (HSK 1–2: 5 macro-topics; HSK 3: 6 macro-topics).

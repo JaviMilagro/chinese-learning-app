@@ -182,6 +182,11 @@ class Component extends DCLogic {
         pick: function () {
           if (self.remainingSec(Date.now()) === 0) return;
           var next = Object.assign({}, st.answers);
+          if (next[st.idx] === r.letter) { // tapping the current answer again clears it
+            next[st.idx] = null;
+            self.setState({ answers: next });
+            return;
+          }
           Object.keys(next).forEach(function (k) { if (next[k] === r.letter) next[k] = null; });
           next[st.idx] = r.letter;
           var nextIdx = st.idx < self.questions.length - 1 ? st.idx + 1 : st.idx;

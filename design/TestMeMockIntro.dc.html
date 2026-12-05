@@ -313,7 +313,7 @@ class Component extends DCLogic {
     var isLocked = lvObj.level > HIGHEST_UNLOCKED;
     var hintText = unlockHint(HIGHEST_UNLOCKED);
     var totalItems = sumItems(bp.sections);
-    var totalMin = sumMinutes(bp.sections, bp.transferMin);
+    var totalMin = sumMinutes(bp.sections, isPaper ? bp.transferMin : 0); // iBT has no answer-sheet transfer
     var isUnverifiedIbt = lvObj.level === 2 || lvObj.level === 3;
     var paperSub = bp.ibtOnly
       ? 'Unavailable (iBT only)'

@@ -241,13 +241,16 @@ var STATUS_DOTS = { mistake: '#9E252C', due: '#D97706', mastered: '#156642', lea
 function stripTone(s) {
   return (s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
 }
-// Search key: map ü to v BEFORE stripping tone marks (NFD turns ü into u + U+0308), drop spaces and apostrophes.
+// Search key (same as Vocabulary): NFD first, then ü (u + U+0308, toned or not) → v, then strip tone marks; drop spaces, apostrophes and hyphens.
 function searchKey(s) {
-  return (s || '').toLowerCase().replace(/[\s'’-]/g, '').replace(/ü/g, 'v').normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+  return (s || '').toLowerCase().replace(/[\s'’-]/g, '').normalize('NFD').replace(/u\u0308/g, 'v').replace(/[\u0300-\u036f]/g, '');
 }
+// A plain u in the query may stand for ü (lu finds lǜ); a v never matches a plain u (nv does not find nù).
 function pinyinMatches(pinyin, q) {
-  var key = searchKey(pinyin), query = searchKey(q);
-  return key.indexOf(query) !== -1 || key.replace(/v/g, 'u').indexOf(query.replace(/v/g, 'u')) !== -1;
+  var query = searchKey(q);
+  if (!query) return false;
+  var key = searchKey(pinyin);
+  return key.indexOf(query) !== -1 || key.replace(/v/g, 'u').indexOf(query) !== -1;
 }
 function levelById(id) {
   var found = LEVELS.find(function (l) { return l.level === id; });

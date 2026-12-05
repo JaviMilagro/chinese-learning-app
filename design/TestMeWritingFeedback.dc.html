@@ -106,7 +106,7 @@ var TASKS = {
     criteria: [
       { name: 'Photo & Word Fit', score: 23, max: 25, note: 'Accurately describes the school soccer match using 比赛 (bǐsài).' },
       { name: 'Grammar & Structure', score: 20, max: 25, note: 'Expand the action with 来参加了 (lái cānjiā le) so it matches the active players in the photo.' },
-      { name: 'Vocabulary', score: 21, max: 25, note: 'Natural HSK 1–3 words: 下午 (xiàwǔ), 学校 (xuéxiào), 同学们 (tóngxuémen), 开心 (kāixīn).' },
+      { name: 'Vocabulary', score: 21, max: 25, note: 'Natural HSK 1–3 words: 下午 (xiàwǔ), 学校 (xuéxiào), 同学们 (tóngxuémen), 高兴 (gāoxìng).' },
       { name: 'Characters & Punctuation', score: 20, max: 25, note: 'Correct simplified characters and punctuation throughout (W1 chars 2/5 pulled section to 48/100).' }
     ],
     yourText: '今天下午我们学校有足球比赛，同学们都很高兴。',
@@ -205,7 +205,7 @@ class Component extends DCLogic {
       tipLine: t.tipLine,
       savedVocab: savedVocab,
       toggleVocab: this.toggleVocab,
-      vocabAria: (savedVocab ? 'Remove ' : 'Save ') + t.vocabWord + ' to ' + ROUTE_LABELS.vocab.name,
+      vocabAria: (savedVocab ? 'Remove ' : 'Save ') + t.vocabWord + (savedVocab ? ' from ' : ' to ') + ROUTE_LABELS.vocab.name,
       vLabel: savedVocab ? ROUTE_LABELS.vocab.done : ROUTE_LABELS.vocab.idle,
       vBg: savedVocab ? '#E3F4EB' : '#FFFFFF',
       vBorder: savedVocab ? '#2FA36B' : '#E07A4B',

@@ -340,10 +340,10 @@ class Component extends DCLogic {
     });
     var mockTotal = mockSections.reduce(function (sum, s) { return sum + s.score; }, 0);
     var mockPctNum = exam.max ? Math.round((mockTotal / exam.max) * 100) : 0;
-    var mockTone = this.scoreTone(mockPctNum);
     var passLinePct = exam.max && exam.pass ? (passPct + '%') : '0%';
     var ptsLeft = exam.pass ? Math.max(0, exam.pass - mockTotal) : 0;
     var passed = exam.pass ? mockTotal >= exam.pass : false;
+    var mockTone = this.scoreTone(passed ? 100 : 0); // colour follows the exact pass verdict, not the rounded percentage
     var passShort = this.passSummary(cur.level);
     var vocabStarted = pf.vocab.mastered + pf.vocab.learning;
     var validDraftName = this.validateDisplayName(st.draftName);
@@ -372,7 +372,7 @@ class Component extends DCLogic {
       curWords: cur.words.toLocaleString('en-US'),
       levelSource: pf.levelSource,
       mockScoreText: exam.max ? (mockTotal + ' / ' + exam.max) : 'Band est.',
-      mockBadgeText: !exam.pass ? 'No pass line' : (passed ? 'Passed' : (ptsLeft + ' pts to pass')),
+      mockBadgeText: !exam.pass ? 'No pass line' : (passed ? 'Passed' : (ptsLeft + (ptsLeft === 1 ? ' pt' : ' pts') + ' to pass')),
       mockBadgeBg: !exam.pass ? '#F1EDFF' : mockTone.bg,
       mockBadgeColor: !exam.pass ? '#4A3EC4' : mockTone.text,
       mockPctNum: mockPctNum,

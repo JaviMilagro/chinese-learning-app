@@ -140,7 +140,7 @@ var SECTION_SCORES = [
 ];
 var PART_ACCURACY = [
   { label: 'L1 Picture match', correct: 8, total: 10 },
-  { label: 'L2–L3 Dialogues', correct: 11, total: 20 },
+  { label: 'L2–L3 Dialogues & talks', correct: 11, total: 20 },
   { label: 'R2 Word-bank gaps', correct: 5, total: 10 },
   { label: 'W1–W2 Char & Photo', estScore: 48 }
 ];
@@ -213,11 +213,12 @@ class Component extends DCLogic {
       };
     });
     var passed = totalScore >= bp.passScore;
-    var verdictTone = scoreTone(Math.round((totalScore / bp.maxScore) * 100));
+    var verdictTone = scoreTone(passed ? 100 : 0); // colour follows the exact pass verdict, not the rounded percentage
+    var ptsLeft = bp.passScore - totalScore;
     var unlockLabel = nextLv ? (nextLv.label + ' unlocked') : 'Passed';
     return {
       passRuleLine: 'Official ' + curLv.label + ' pass line is ' + bp.passScore + ' / ' + bp.maxScore + '.',
-      verdict: passed ? unlockLabel : ((bp.passScore - totalScore) + ' pts to pass'),
+      verdict: passed ? unlockLabel : (ptsLeft + (ptsLeft === 1 ? ' pt' : ' pts') + ' to pass'),
       verdictBg: verdictTone.bg,
       verdictColor: verdictTone.text,
       totalScore: totalScore,

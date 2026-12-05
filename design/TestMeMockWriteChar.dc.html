@@ -286,7 +286,7 @@ class Component extends DCLogic {
     var imeChar = st.imePicks[st.idx] || '';
     var navItems = ITEMS.map(function (it, i) {
       var on = i === st.idx;
-      var done = !!st.savedPaper[i] || !!st.imePicks[i];
+      var done = isPaper ? !!st.savedPaper[i] : !!st.imePicks[i]; // only the answer for the delivery mode in use counts
       return {
         num: it.num,
         ans: done ? '✓' : '—',

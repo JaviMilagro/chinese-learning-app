@@ -149,8 +149,8 @@ class Component extends DCLogic {
   }
   pinyinForms(str) {
     var base = String(str || '').toLowerCase().normalize('NFD');
-    var vForm = base.replace(/u\u0308/g, 'v').replace(/[\u0300-\u036f]/g, '').replace(/[-\s]+/g, '');
-    var uForm = base.replace(/[\u0300-\u036f]/g, '').replace(/[-\s]+/g, '');
+    var vForm = base.replace(/u\u0308/g, 'v').replace(/[\u0300-\u036f]/g, '').replace(/[-\s'’]+/g, '');
+    var uForm = base.replace(/[\u0300-\u036f]/g, '').replace(/[-\s'’]+/g, '');
     return { v: vForm, u: uForm };
   }
   matchesWord(q, item) {

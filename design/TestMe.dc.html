@@ -464,10 +464,11 @@ class Component extends DCLogic {
     var lastLv = levelById(LAST_MOCK.level);
     var lastTotal = LAST_MOCK.sections.reduce(function (sum, s) { return sum + s.score; }, 0);
     var lastPct = lastBp.maxScore ? Math.round((lastTotal / lastBp.maxScore) * 100) : 0;
-    var lastTone = scoreTone(lastPct);
+    var lastPassed = lastBp.passScore ? lastTotal >= lastBp.passScore : lastPct >= 60;
+    var lastTone = scoreTone(lastPassed ? 100 : 0); // colour follows the exact pass verdict, not the rounded percentage
     var lastPartsLine = LAST_MOCK.sections.map(function (s) { return s.id + ' ' + s.score; }).join(' · ');
     var lastPtsGap = lastBp.passScore ? Math.max(0, lastBp.passScore - lastTotal) : 0;
-    var lastGapText = lastPtsGap > 0 ? (lastPtsGap + ' pts to pass') : 'Passed';
+    var lastGapText = lastPtsGap > 0 ? (lastPtsGap + (lastPtsGap === 1 ? ' pt' : ' pts') + ' to pass') : 'Passed';
     var highestLv = levelById(HIGHEST_UNLOCKED);
     var highestBp = EXAM_BLUEPRINTS[HIGHEST_UNLOCKED];
     var nextLv = levelById(HIGHEST_UNLOCKED + 1);

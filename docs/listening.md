@@ -216,7 +216,7 @@ All three HSK 3 sample clips follow **L1** (two **6-turn dialogues** and one **s
 - **Clip ID:** `hsk3-monologue-train` · **Level:** `3` (HSK 3) · **Type:** Short monologue (station announcement) · **Exam prep:** `HSK 3 · Listening 3`
 - **Topic (2025 HSK 3):** Daily Life — Transport & Travel / Nature — Weather
 - **Length:** 115 chars · **Est. duration (1×):** `0:38` (`0:51` at `0.75×`) · **Speakers:** 1 (`Male PA announcer`)
-- **Target HSK 3 Grammar (`grammar.json`):** `G3-012` (`班`), `G3-004` (`应该`), `G3-022` (`才`), `G3-018` (`先`, `一会儿`), `G3-023` (`不用`), `G3-089` (`如果……，就……`), `G3-011` (`其他`)
+- **Target HSK 3 Grammar (`grammar.json`):** `G3-012` (`班`), `G3-004` (`应该`), `G3-018` (`才` "not until", `先`, `一会儿`), `G3-023` (`不用`), `G3-089` (`如果……，就……`), `G3-011` (`其他`)
 - **HSK 3 target words (13 incl. quiz):** `注意`, `应该`, `才`, `带`, `行李`, `先`, `不用`, `着急`, `如果`, `渴`, `饮料`, `其他`, `的话`
 
 | Line | Speaker | Simplified Chinese | Pinyin | English | Est. Timing (1×) |
@@ -229,7 +229,7 @@ All three HSK 3 sample clips follow **L1** (two **6-turn dialogues** and one **s
 
 **Comprehension questions (`HSK 3 · Listening 3` exam-shaped, 3 Chinese-only options, no pinyin):**
 1. `问：去上海的火车为什么晚开？` → **A `今天下大雨`** *(correct)* · B `行李太多了` · C `车票卖完了` (Line 1)
-2. `问：火车现在几点开？` → A `十点十分` · B `十点二十分` · **C `十点半`** *(correct)* (Line 2, `G3-004` & `G3-022`)
+2. `问：火车现在几点开？` → A `十点十分` · B `十点二十分` · **C `十点半`** *(correct)* (Line 2, `G3-004` & `G3-018`)
 3. `问：有问题的话，大家应该去哪儿问？` → A `商店里面` · **B `三号门前面`** *(correct)* · C `车站外面` (Line 5, `G3-089` & `G3-011`)
 
 ### Other Level Catalog Titles (Verified Against `data/hsk/2025/`)
