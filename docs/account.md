@@ -4,9 +4,9 @@
 
 The **Account** flow owns everything around identity, starting level, level progression, and EU-compliant privacy controls:
 
-1. **Sign-in (`SignIn.dc.html`)** — Passwordless entry via **Google** (primary) or **email magic link** (fallback) using Supabase Auth, paired with a plain-language EU privacy note.
-2. **Onboarding (`Onboarding.dc.html`, `OnboardingLevel.dc.html`)** — First-time setup: confirm or edit the display name from Google, then either pick an **HSK 3.0 (2025 syllabus)** starting level with concrete word samples or launch a short **placement test** before landing on Home (`Main.dc.html`).
-3. **Profile (`Profile.dc.html`, `ProfileLevels.dc.html`, `ProfilePreview.dc.html`)** — Opened from Home's Profile button. Shows the learner's name, current HSK level, progress toward unlocking the next level via a mock exam, a read-only **Preview HSK N+1** word browser, level-switching rules (moving down is free; moving up requires passing a mock or placement test), privacy summary, sign out, and permanent account deletion.
+1. **Sign-in (`SignIn.dc.html`)** — Passwordless entry via **Google** (primary) or **email magic link** (fallback) using Supabase Auth (one account for both methods on the same verified email), paired with a plain-language EU privacy note.
+2. **Onboarding (`Onboarding.dc.html`, `OnboardingLevel.dc.html`)** — First-time setup: confirm or edit the display name from Google, then either pick any **HSK 3.0 (2025 syllabus)** starting level with concrete word samples (HSK 4+ suggests, but does not require, the placement test) or launch a short **placement test** before landing on Home (`Main.dc.html`).
+3. **Profile (`Profile.dc.html`, `ProfileLevels.dc.html`, `ProfilePreview.dc.html`)** — Opened from Home's Profile button. Shows the learner's name, current HSK level, progress against the level's HSK mock exam (last estimated mock score and per-section breakdown against the pass line, plus vocabulary familiarity), a read-only **Preview HSK N+1** word browser, level-switching rules (switching freely to any level up to `highest_unlocked_level`; going above requires passing a mock or placement test, with placement retakes allowed at most once every 3 days), privacy summary (7-day transcript deletion), sign out, and permanent account deletion.
 
 Unlike the five learning sections, Account screens do **not** use a coloured section gradient. They share the **Home palette** (`#F6F5FB` page background, `#FFFFFF` cards with `22–28px` radii, `#2A2640` primary text, `#6B6680` secondary text, `#5B4FD9` / `#6A5AE0` purple accents, `#B5333A` destructive actions).
 
@@ -18,12 +18,12 @@ All six screens are `390 × 844` Design Canvas files using the Home visual langu
 
 | Screen | File | Role | Outbound Links |
 | :--- | :--- | :--- | :--- |
-| **1. Sign-in** | `design/SignIn.dc.html` | First screen for unauthenticated visitors. Primary **"Continue with Google"** CTA, inline **email magic-link** fallback (zero password fields) with an interactive *"Check your inbox"* confirmation state, and a one-line EU privacy note opening an in-screen **Privacy details** sheet. | Continue with Google → `Onboarding.dc.html` (first sign-in) or `Main.dc.html` (returning user)<br>Open sign-in link (demo) → `Onboarding.dc.html` |
-| **2. Onboarding · Name** | `design/Onboarding.dc.html` | Step 1 of 2 after first sign-in. Confirms the display name supplied by Google (editable, clearable, validated if empty), previews how Home will greet the learner (`你好，Maya · nǐ hǎo`), and reassures that email stays in Supabase Auth only. | Back → `SignIn.dc.html`<br>Continue → `OnboardingLevel.dc.html` |
-| **3. Onboarding · Level** | `design/OnboardingLevel.dc.html` | Step 2 of 2. Offers a prominent **"Not sure? Take a placement test"** card alongside a 7-level **HSK 3.0 (2025)** selector (`HSK 1–6` and `HSK 7–9`). Selecting any level updates a rich detail card showing cumulative word count, a one-line *"You can…"* capability summary, and 3 verified sample words (`data/hsk/2025/`) with hanzi, tone-marked pinyin, and English meaning. | Back → `Onboarding.dc.html`<br>Take placement test → `TestMe.dc.html`<br>Start learning at HSK N → `Main.dc.html` |
-| **4. Profile** | `design/Profile.dc.html` | Opened from Home's Profile button. Displays avatar initial and inline-editable display name, current HSK level (`level_source` badge + vocabulary familiarity bar), next-level unlock requirement (*"Pass the HSK 3 mock exam · 60% · 12 / 20"*) with best mock score and **Take HSK 3 mock** CTA, links to **Preview HSK 4** (`Read-only`) and **Change level**, plus **Privacy & stored data** sheet, **Sign out** confirmation modal, and **Delete account** two-step confirmation modal (`Type DELETE`). | Back → `Main.dc.html`<br>Take HSK 3 mock → `TestMe.dc.html`<br>Preview HSK 4 → `ProfilePreview.dc.html`<br>Change level → `ProfileLevels.dc.html`<br>Sign out (confirmed) → `SignIn.dc.html`<br>Delete forever (confirmed) → `SignIn.dc.html` |
-| **5. Change Level & Locked State** | `design/ProfileLevels.dc.html` | Full 7-level HSK picker demonstrating unlocked lower levels (*"Open"*, free one-tap move down with inline confirmation), current level (*"Current"*), and **locked higher levels** (*"Locked"* with lock icon and *"Pass the HSK 3 mock to unlock"*). Tapping any locked row reveals a kind bottom action card offering the current level's mock, read-only `N+1` preview, or placement test. | Back / Done → `Profile.dc.html`<br>Take HSK N mock → `TestMe.dc.html`<br>Take placement test → `TestMe.dc.html`<br>Preview HSK N+1 → `ProfilePreview.dc.html` |
-| **6. Preview HSK N+1** | `design/ProfilePreview.dc.html` | Read-only sneak peek of the next level's word list (`HSK 4`, 2,000 cumulative words) with search/filter across verified 2025 HSK 4 words. Practice controls are deliberately absent (`Preview` lock pill), while saved words from higher levels (e.g., `辣 là`, saved from Talk To Me) show a `Saved · open` badge linking to Vocabulary to reflect the saved-word exception. | Back → `Profile.dc.html`<br>Saved word pill (`辣`) → `Vocabulary.dc.html`<br>Take HSK 3 mock to unlock → `TestMe.dc.html` |
+| **1. Sign-in** | `design/SignIn.dc.html` | First screen for unauthenticated visitors. Primary **"Continue with Google"** CTA, inline **email magic-link** fallback (zero password fields, native `type="email"` validation, noting Google and email links with the same verified email share one account) with an interactive *"Check your inbox"* confirmation state, and a one-line EU privacy note opening an in-screen **Privacy details** sheet (stating 7-day Talk To Me transcript deletion). | Continue with Google → `Onboarding.dc.html` (first sign-in) or `Main.dc.html` (returning user)<br>Open sign-in link (demo) → `Onboarding.dc.html` |
+| **2. Onboarding · Name** | `design/Onboarding.dc.html` | Step 1 of 2 after first sign-in. Confirms the display name supplied by Google (editable, clearable, 1–40 chars validated, grapheme-safe avatar initial via `Intl.Segmenter`), previews how Home will greet the learner (`你好，Maya · nǐ hǎo`), and reassures that email stays in Supabase Auth only. | Back → `SignIn.dc.html`<br>Continue → `OnboardingLevel.dc.html` |
+| **3. Onboarding · Level** | `design/OnboardingLevel.dc.html` | Step 2 of 2. Offers a prominent **"Not sure? Take a placement test"** card alongside the 7-level **HSK 3.0 (2025)** selector (`level: 1..7`, `HSK 1–6` and `HSK 7–9`). Selecting any level updates a detail card with cumulative word count, *"You can…"* summary, and 3 verified sample words (`data/hsk/2025/`, using `word`/`pinyin`/`meanings`). Choosing HSK 4–7–9 shows an optional inline suggestion to take the 5-min placement test without blocking direct start. | Back → `Onboarding.dc.html`<br>Take placement test → `TestMe.dc.html`<br>Start learning at HSK N → `Main.dc.html` |
+| **4. Profile** | `design/Profile.dc.html` | Opened from Home's Profile button. Displays grapheme-safe avatar initial and inline-editable display name, current HSK level (`level_source` badge), **last mock score against the level's HSK exam pass line** (*"168 / 300 · Estimated · Pass line 180 / 300"*, pass-line marker on the bar, Listening/Reading/Writing scores out of 100, and vocabulary familiarity count), next-level unlock requirement and **Take HSK 3 mock** CTA, links to **Preview HSK 4** (`Read-only`) and **Change level**, plus **Privacy & stored data** sheet (7-day transcripts, shared verified-email account), **Sign out** modal, and **Delete account** two-step modal (`Type DELETE`). | Back → `Main.dc.html`<br>Take HSK 3 mock → `TestMe.dc.html`<br>Preview HSK 4 → `ProfilePreview.dc.html`<br>Change level → `ProfileLevels.dc.html`<br>Sign out (confirmed) → `SignIn.dc.html`<br>Delete forever (confirmed) → `SignIn.dc.html` |
+| **5. Change Level & Locked State** | `design/ProfileLevels.dc.html` | Full 7-level HSK picker using the shared `LEVELS` config. Lets the learner switch freely to **any level up to `highest_unlocked_level`** (*"Open"*, both moving down and returning back up freely with inline confirmation and auto-dismissing toast), marks the active level (*"Current"*), and locks only levels **above `highest_unlocked_level`** (*"Locked"* with *"Pass the HSK N mock (180 / 300 est.) to unlock"*). States the **3-day wait** for placement test retakes. Tapping any locked row reveals a bottom action card offering the mock, read-only `N+1` preview, or placement test. | Back / Done → `Profile.dc.html`<br>Take HSK N mock → `TestMe.dc.html`<br>Take placement test → `TestMe.dc.html`<br>Preview HSK N+1 → `ProfilePreview.dc.html` |
+| **6. Preview HSK N+1** | `design/ProfilePreview.dc.html` | Read-only sneak peek of the next level's word list (`HSK 4`, 2,000 cumulative words) with search/filter (hanzi, tone-marked or toneless pinyin including `ü`/`u`/`v`, and English) across verified 2025 HSK 4 words (`word`/`pinyin`/`meanings`). Practice controls are absent (`Preview` lock pill), while saved words from higher levels (e.g. `辣 là`, saved from Talk To Me) show a `Saved · open` badge linking to Vocabulary. Footer shows the real exam pass bar (*"Pass 180 / 300 est."*). | Back → `Profile.dc.html`<br>Saved word pill (`辣`) → `Vocabulary.dc.html`<br>Take HSK 3 mock to unlock → `TestMe.dc.html` |
 
 ### Navigation Graph
 
@@ -62,7 +62,7 @@ All reads and writes go through Supabase Auth and Supabase Postgres with Row-Lev
 - **Reads on callback:**
   - `auth.users` session (`id`, `user_metadata.full_name` / `given_name`, `app_metadata.provider`)
   - `profiles` row (`onboarded`, `display_name`, `hsk_level`) to route to `Main.dc.html` (`onboarded = true`) or `Onboarding.dc.html` (`onboarded = false` or row missing).
-- **Email handling:** The user's email stays inside Supabase Auth (`auth.users`) and is **never** copied into `profiles`.
+- **Email & identity linking:** The user's email stays inside Supabase Auth (`auth.users`) and is **never** copied into `profiles`. Signing in via Google and via email magic link with the same verified email resolves to **one account** (Supabase automatic identity linking on verified email). Email validation relies on native `<input type="email">` and Supabase Auth errors (no ad-hoc string parser).
 
 ### 3.2 `Onboarding.dc.html`
 - **Reads:**
@@ -73,36 +73,36 @@ All reads and writes go through Supabase Auth and Supabase Postgres with Row-Lev
 
 ### 3.3 `OnboardingLevel.dc.html`
 - **Reads:**
-  - Static / cached level metadata & sample words from `words` (3 curated representative words per level from `data/hsk/2025/hsk1.json` … `hsk7-9.json`; see Section 6). Note: because onboarding runs *before* `hsk_level` is finalised, the 21 onboarding sample words (3 per level) are static app metadata or served from a public read-only preview view so RLS on `words` is not weakened.
+  - Shared `levels` config (`app/src/lib/levels.ts`, reading counts from `data/hsk/2025/levels.json`) and 3 curated representative sample words per level (`word`, `pinyin`, `meanings`, `level` from `data/hsk/2025/hsk1.json` … `hsk7-9.json`; see Section 6). Because onboarding runs *before* `hsk_level` is finalised, the 21 onboarding sample words are static app metadata or served from a public read-only preview view so RLS on `words` is not weakened.
 - **Writes (manual choice):**
-  - Updates `profiles`: `{ hsk_level: 1..7, level_source: 'chosen', onboarded: true }` (where `7` represents **HSK 7–9** per `docs/architecture.md`).
+  - Updates `profiles`: `{ hsk_level: 1..7, highest_unlocked_level: 1..7, level_source: 'chosen', onboarded: true }` (where `7` represents **HSK 7–9** per `docs/architecture.md`). Any level `1..7` may be chosen; from HSK 4 upward the UI suggests the placement test as an optional shortcut without blocking direct selection.
 - **Writes (placement test chosen):**
-  - Launches Test Me in placement mode (`TestMe.dc.html` in prototype). `profiles.onboarded` becomes `true` once the learner accepts the placement result (or overrides/picks a level if they cancel out of placement).
+  - Launches Test Me in placement mode (`TestMe.dc.html` in prototype). Once the learner accepts the result (or picks a level at or below `recommendedLevel`), updates `profiles`: `{ hsk_level: chosenOrRecommended, highest_unlocked_level: recommendedLevel, level_source: 'placement', last_placement_at: now(), onboarded: true }`.
 
 ### 3.4 `Profile.dc.html`
 - **Reads:**
-  - `profiles`: `display_name`, `hsk_level` (`1..7`), `level_source` (`chosen` | `placement`), `created_at`.
+  - `profiles`: `display_name`, `hsk_level` (`1..7`), `highest_unlocked_level` (`1..7`), `level_source` (`chosen` | `placement`), `last_placement_at`, `created_at`.
   - Auth session metadata: `app_metadata.provider` (`google` or `email`) for the subtle *"Signed in with Google"* / *"Signed in with email link"* caption (no unnecessary PII displayed).
-  - `review_items` aggregate: count of distinct words with `kind = 'word'` and `level <= profiles.hsk_level` where `reps >= 1` (familiar/started words) against the cumulative word count for `hsk_level`.
-  - `test_results`: best & most recent `mode = 'mock'` row at `level = profiles.hsk_level` (`score`, `total`, `passed`, `created_at`) to show *"Best mock so far: 11 / 20 (55%)"* or *"No HSK N mock taken yet"*.
+  - `test_results`: most recent (and best) `mode = 'mock'` row at `level = profiles.hsk_level` with per-section estimated scores (`listening`, `reading`, `writing`, plus `translation` & `speaking` at HSK 7–9, each `0–100` computed as `round(100 × correct / items in section)` per `docs/hsk-exam-format.md` §12.3 rule 7), total (`/200` at HSK 1, `/300` at HSK 2–6, or band at HSK 7–9), `passed`, and `created_at`. Shown directly against the level's exam pass line and clearly labelled **"Estimated (not CTI scaling)"**.
+  - `review_items` aggregate: count of distinct words with `kind = 'word'` and `level <= profiles.hsk_level` where `reps >= 1` against the cumulative word count for `hsk_level`, shown as a compact secondary metric alongside exam readiness.
 - **Writes:**
-  - Inline name edit → `update profiles set display_name = $1 where id = auth.uid()`.
+  - Inline name edit → validated via `profile.validateDisplayName()` (trimmed, 1–40 chars) → `update profiles set display_name = $1 where id = auth.uid()`.
   - Sign out → `supabase.auth.signOut()` + clear local offline cache for this user.
-  - Delete account → authenticated call to FastAPI (`DELETE /account`), which uses the Supabase service role inside a transaction to delete `review_items`, `test_results`, `retest_items`, `profiles`, any retained Talk To Me transcripts, and finally `auth.admin.deleteUser(uid)`, then signs out and wipes local PWA storage.
+  - Delete account → authenticated call to FastAPI (`DELETE /account`), which uses the Supabase service role inside a transaction to delete `review_items`, `test_results`, `retest_items`, `profiles`, any Talk To Me transcripts (otherwise auto-deleted after 7 days), and finally `auth.admin.deleteUser(uid)`, then signs out and wipes local PWA storage.
 
 ### 3.5 `ProfileLevels.dc.html`
 - **Reads:**
-  - `profiles.hsk_level` (`1..7`).
-  - `test_results` (to verify passed mocks; server-side trigger/function is the source of truth for level-ups).
+  - `profiles`: `hsk_level` (`1..7`), `highest_unlocked_level` (`1..7`), `last_placement_at`.
+  - `test_results` (to verify passed mocks; server-side trigger/function is the source of truth for advancing `highest_unlocked_level`).
 - **Writes:**
-  - **Moving down (`targetLevel < profiles.hsk_level`):** allowed directly via RLS / RPC (`update profiles set hsk_level = targetLevel`). Existing `review_items` are preserved — they are never deleted when lowering level.
-  - **Moving up (`targetLevel > profiles.hsk_level`):** blocked at the database layer unless backed by a passing `test_results` row (`mode = 'mock'`, `level = profiles.hsk_level`, `passed = true`) or a completed placement test. Client UI reflects this with locked rows and kind guidance.
+  - **Switching within unlocked range (`targetLevel <= profiles.highest_unlocked_level`):** allowed freely (both moving down and returning back up) via RLS / RPC (`update profiles set hsk_level = targetLevel`). `highest_unlocked_level`, `review_items`, and `test_results` are preserved — never lowered or deleted.
+  - **Unlocking above `highest_unlocked_level` (`targetLevel > profiles.highest_unlocked_level`):** blocked at the database layer unless backed by a passing `test_results` row (`mode = 'mock'`, `level = profiles.highest_unlocked_level`, `passed = true`) or a completed placement test (retakes from Profile gated to at most once every **3 days** via `last_placement_at`). Client UI locks only levels above `highest_unlocked_level` and shows the 3-day placement retake rule.
 
 ### 3.6 `ProfilePreview.dc.html`
 - **Reads:**
-  - Read-only word list for `level = profiles.hsk_level + 1` (unavailable when `profiles.hsk_level = 7`, i.e. HSK 7–9): `word`, `pinyin`, `meanings` (curated short gloss).
+  - Read-only word list for `level = profiles.hsk_level + 1` (unavailable when `profiles.hsk_level = 7`, i.e. HSK 7–9): canonical fields `word`, `pinyin`, `meanings`, `level` (matching `data/hsk/2025/`). Client-side filtering uses `pinyin.searchKey()` / `pinyin.matches()` (`docs/code-standards.md` §1) so tone-marked pinyin, toneless pinyin, `ü`/`u`/`v`, hanzi, and English all match without hand-typed toneless fields.
   - `review_items` for `auth.uid()` where `source in ('saved_from_talk', 'saved_from_test')` and word's `level = profiles.hsk_level + 1`, so any already-saved word (like `辣 là`) is badged `Saved · open` and links to Vocabulary.
-- **RLS note for Preview:** Because `words` has `"words up to my level"` (`level <= profiles.hsk_level`), the `Preview HSK N+1` screen reads from a dedicated read-only Postgres view or RPC (`get_next_level_preview()`) that returns only `word`, `pinyin`, and `meanings` for `profiles.hsk_level + 1` while `review_items` insert policies continue to reject non-saved practice items above `profiles.hsk_level`.
+- **RLS note for Preview:** Because `words` has `"words up to my level"` (`level <= profiles.hsk_level`), the `Preview HSK N+1` screen reads from a dedicated read-only Postgres view or RPC (`get_next_level_preview()`) that returns only `word`, `pinyin`, `meanings`, and `level` for `profiles.hsk_level + 1` while `review_items` insert policies continue to reject non-saved practice items above `profiles.hsk_level`.
 
 ---
 
@@ -113,12 +113,13 @@ Learners can meet locked higher levels in two places: inside **Profile → Chang
 The shared visual & behavioural pattern demonstrated in `ProfileLevels.dc.html` and `ProfilePreview.dc.html`:
 
 1. **Row styling:** Softly muted card (`#FBFBFF`, `border: 1.5px solid #E7E4F3`) with a neutral rounded lock badge (`#EFEFF6`, `#6B6680` lock icon) and a `Locked` pill. Text stays ≥ 4.5:1 contrast (`#4A4560` title, `#5B4FD9` or `#6B6680` helper line) — never washed-out grey.
-2. **Clear, encouraging copy:**
-   - For the immediate next level (`N+1`): **`Pass the HSK N mock to unlock`** (highlighted in `#5B4FD9`).
-   - For levels beyond `N+1`: **`Unlock HSK (target-1) first · or placement test`**.
+2. **Clear, encouraging copy (driven by `highest_unlocked_level` and `examPass` config):**
+   - For any unlocked level up to `highest_unlocked_level`: **`Unlocked · tap to move down freely`** (below `hsk_level`) or **`Previously unlocked · tap to switch back freely`** (above `hsk_level` up to `highest_unlocked_level`).
+   - For the immediate next locked level (`highest_unlocked_level + 1`): **`Pass the HSK N mock (180 / 300 est.) to unlock`** (or `120 / 200 est.` at HSK 1, `180 / 300 benchmark` at HSK 5–6; highlighted in `#5B4FD9`).
+   - For levels beyond `highest_unlocked_level + 1`: **`Unlock HSK (target-1) first · or placement test`**.
 3. **Never a dead end:** Tapping a locked row never silently does nothing and never throws an error toast. It opens a calm explanation card offering:
-   - **For `N+1`:** **Take HSK N mock** (primary) + **Preview HSK N+1** (secondary, read-only).
-   - **For `N+2` and above:** **Take placement test** (primary, for learners who already know more Chinese) + **Take HSK N mock** (secondary).
+   - **For `highest_unlocked_level + 1`:** **Take HSK N mock** (primary) + **Preview HSK N+1** (secondary, read-only).
+   - **For `highest_unlocked_level + 2` and above:** **Take placement test** (primary, noting the 3-day retake cooldown) + **Take HSK N mock** (secondary).
 4. **Saved-word exception visibility:** On `ProfilePreview.dc.html`, words above the learner's level are tagged `Preview` (with lock icon and no practice buttons), while a word previously saved from Talk To Me or Test Me (such as `辣 là`, HSK 4) displays a warm `Saved · open` pill linking to `Vocabulary.dc.html`, reinforcing that saved words are always practisable.
 
 ---
@@ -127,9 +128,10 @@ The shared visual & behavioural pattern demonstrated in `ProfileLevels.dc.html` 
 
 In the current design prototypes, choosing **"Take a placement test"** on `OnboardingLevel.dc.html` or `ProfileLevels.dc.html` links directly to `TestMe.dc.html`. Because another agent owns **Test Me**, here is the contract Account needs when Placement mode is added to Test Me:
 
-1. **Entry points & context:**
-   - Launched from **Onboarding** (`source = 'onboarding'`, optional `selfEstimateLevel` if the learner already tapped a level before choosing placement) or from **Profile → Change level** (`source = 'profile'`, passing current `hsk_level`).
-   - Cancel / Back returns cleanly to `OnboardingLevel.dc.html` or `ProfileLevels.dc.html` without changing `profiles.hsk_level`.
+1. **Entry points, optional suggestion & cooldown:**
+   - Launched from **Onboarding** (`source = 'onboarding'`, optional `selfEstimateLevel` if the learner already tapped a level before choosing placement — suggested automatically from HSK 4 upward, never required) or from **Profile → Change level** (`source = 'profile'`, passing current `hsk_level` and `highest_unlocked_level`).
+   - **3-day retake cooldown from Profile:** before launching from Profile, check `profiles.last_placement_at`. If fewer than 3 days have elapsed, disable retake and display when the next placement attempt unlocks (e.g. *"Placement retake available in 2 days"*).
+   - Cancel / Back returns cleanly to `OnboardingLevel.dc.html` or `ProfileLevels.dc.html` without changing `profiles.hsk_level` or `last_placement_at`.
 2. **Length & feel:**
    - Target **~5 minutes (12–15 questions)** — short enough to finish during first-launch onboarding, broad enough to place across **HSK 1, 2, 3, 4, 5, 6, and 7–9** (`data/hsk/2025/`).
    - Mix of fast diagnostic items Test Me already supports: **Hanzi → Meaning**, **Fill-the-Gap Sentence**, and **2–3 short Listen & Choose** items (with a *"Can't listen right now — skip audio"* fallback so learners in quiet places aren't blocked during onboarding).
@@ -140,27 +142,31 @@ In the current design prototypes, choosing **"Take a placement test"** on `Onboa
 4. **Result & disagreement handling (per `docs/architecture.md`):**
    - Output `{ recommendedLevel: 1..7, confidence: 'high' | 'medium', breakdownBySkill }`.
    - Show a calm result screen: *"We recommend **HSK 3** (1,000 cumulative words)"* with 3 sample words and **"Start at HSK 3"** CTA.
-   - If the learner had previously picked a different level (or came from Profile), explain kindly: *"You picked HSK 4, and your placement points to HSK 3 — we recommend starting at HSK 3."* Allow accepting the tested level (sets `hsk_level = recommendedLevel`, `level_source = 'placement'`, `onboarded = true`) or picking any level **at or below** `recommendedLevel`.
-   - From Onboarding, completing placement finishes on `Main.dc.html` greeting the learner by name; from Profile, it updates `profiles.hsk_level` and returns to `Profile.dc.html`.
+   - If the learner had previously picked a different level (or came from Profile), explain kindly: *"You picked HSK 4, and your placement points to HSK 3 — we recommend starting at HSK 3."* Allow accepting the tested level (sets `hsk_level = recommendedLevel`, `highest_unlocked_level = max(highest_unlocked_level, recommendedLevel)`, `level_source = 'placement'`, `last_placement_at = now()`, `onboarded = true`) or picking any level **at or below** `recommendedLevel`.
+   - From Onboarding, completing placement finishes on `Main.dc.html` greeting the learner by name; from Profile, it updates `profiles.hsk_level`, `highest_unlocked_level`, and `last_placement_at` and returns to `Profile.dc.html`.
 
 ---
 
-## 6. HSK 3.0 (2025 Syllabus) Adaptation & Sample Words
+## 6. HSK 3.0 (2025 Syllabus) Adaptation, Sample Words & Exam Pass Lines
 
-All level lists use the 7 official HSK 3.0 (2025) levels (`data/hsk/2025/`) and cumulative word counts:
+All level lists use the 7 official HSK 3.0 (2025) levels (`level: 1..7`, never `'7-9'`). In the prototypes, every screen uses the exact `LEVELS` syllabus cumulative word counts (`300 / 500 / 1,000 / 2,000 / 3,600 / 5,400 / 11,000`); in the real app, `app/src/lib/levels.ts` reads exact unique/official counts from `data/hsk/2025/levels.json` (`docs/code-standards.md` §1).
 
-| Level | `profiles.hsk_level` | Cumulative words | One-line "You can…" summary | Sample words (verified exclusive to level in `data/hsk/2025/`) | Mock pass bar (`docs/test-me.md`) |
+Mock progress and unlock thresholds follow `docs/hsk-exam-format.md` §8.1 and §12.3 rule 7. Every displayed mock score is computed as `round(100 × correct / items in section)` and explicitly labelled **estimated (not CTI scaling)**:
+
+| Level | `profiles.hsk_level` | Cumulative words | One-line "You can…" summary | Sample words (verified exclusive to level in `data/hsk/2025/`) | Exam sections & pass line (`docs/hsk-exam-format.md`) |
 | :--- | :---: | :---: | :--- | :--- | :--- |
-| **HSK 1** | `1` | 300 | Greet people, introduce yourself, and handle basic daily phrases. | `你好` (`nǐ hǎo`, hello), `朋友` (`péngyou`, friend), `学习` (`xuéxí`, to learn) | 60% (9 / 15) |
-| **HSK 2** | `2` | 500 | Talk about daily routines, plans and travel, and ask simple questions. | `旅游` (`lǚyóu`, trip/travel), `准备` (`zhǔnbèi`, to prepare), `希望` (`xīwàng`, to hope) | 60% (9 / 15) |
-| **HSK 3** | `3` | 1,000 | Hold everyday conversations, share opinions, and travel independently. | `决定` (`juédìng`, to decide), `环境` (`huánjìng`, environment), `习惯` (`xíguàn`, habit) | 60% (12 / 20) |
-| **HSK 4** | `4` | 2,000 | Discuss work, society and news, and read straightforward articles. | `经验` (`jīngyàn`, experience), `社会` (`shèhuì`, society), `幽默` (`yōumò`, humorous) | 60% (12 / 20) |
-| **HSK 5** | `5` | 3,600 | Follow Chinese media, debates and stories, and express nuanced ideas. | `设计` (`shèjì`, to design), `效率` (`xiàolǜ`, efficiency), `趋势` (`qūshì`, trend) | 60% (15 / 25) |
-| **HSK 6** | `6` | 5,400 | Read complex articles and reports and discuss abstract topics with ease. | `探索` (`tànsuǒ`, to explore), `潜力` (`qiánlì`, potential), `政策` (`zhèngcè`, policy) | 60% (15 / 25) |
-| **HSK 7–9** | `7` | 11,000 | Engage with academic, professional and literary Chinese, including idioms. | `战略` (`zhànlüè`, strategy), `缘分` (`yuánfèn`, fate/affinity), `循序渐进` (`xúnxù-jiànjìn`, step by step) | 60% (18 / 30) |
+| **HSK 1** | `1` | 300 | Greet people, introduce yourself, and handle basic daily phrases. | `你好` (`nǐ hǎo`, hello), `朋友` (`péngyou`, friend), `学习` (`xuéxí`, to learn) | L + R · Max 200 · **Pass 120 / 200** (est., VERIFIED) |
+| **HSK 2** | `2` | 500 | Talk about daily routines, plans and travel, and ask simple questions. | `旅游` (`lǚyóu`, trip/travel), `准备` (`zhǔnbèi`, to prepare), `希望` (`xīwàng`, to hope) | L + R + W · Max 300 · **Pass 180 / 300** (est., VERIFIED) |
+| **HSK 3** | `3` | 1,000 | Hold everyday conversations, share opinions, and travel independently. | `决定` (`juédìng`, to decide), `环境` (`huánjìng`, environment), `习惯` (`xíguàn`, habit) | L + R + W · Max 300 · **Pass 180 / 300** (est., VERIFIED) |
+| **HSK 4** | `4` | 2,000 | Discuss work, society and news, and read straightforward articles. | `经验` (`jīngyàn`, experience), `社会` (`shèhuì`, society), `幽默` (`yōumò`, humorous) | L + R + W · Max 300 · **Pass 180 / 300** (est., VERIFIED) |
+| **HSK 5** | `5` | 3,600 | Follow Chinese media, debates and stories, and express nuanced ideas. | `设计` (`shèjì`, to design), `效率` (`xiàolǜ`, efficiency), `趋势` (`qūshì`, trend) | L + R + W · Max 300 · **No official pass mark** (180 / 300 common benchmark, UNVERIFIED as official; used by app to unlock HSK 6) |
+| **HSK 6** | `6` | 5,400 | Read complex articles and reports and discuss abstract topics with ease. | `探索` (`tànsuǒ`, to explore), `潜力` (`qiánlì`, potential), `政策` (`zhèngcè`, policy) | L + R + W · Max 300 · **No official pass mark** (180 / 300 common benchmark, UNVERIFIED as official; used by app to unlock HSK 7–9) |
+| **HSK 7–9** | `7` | 11,000 | Engage with academic, professional and literary Chinese, including idioms. | `战略` (`zhànlüè`, strategy), `缘分` (`yuánfèn`, fate/affinity), `循序渐进` (`xúnxù-jiànjìn`, step by step) | L + R + W + T + S (0–100 each) · **Estimated band** (`<7 / 7 / 8 / 9`), no fixed pass mark (VERIFIED) |
 
-- **Boundary behaviour at HSK 1:** On `ProfileLevels.dc.html`, there are no lower levels to move down to; HSK 1 is `Current` and HSK 2–7–9 are `Locked`.
-- **Boundary behaviour at HSK 7–9:** On `Profile.dc.html`, hide the **"Preview HSK N+1"** row and replace the "Next level" lock box with *"Top level unlocked · HSK 7–9 (11,000 words)"* plus a *"Take HSK 7–9 mock"* self-check button.
+- **Speaking exams (`HSK Speaking 3–6`):** Separate 100-point speaking tests (pass 60 / 100 at L3/L5/L6; L4 pass mark UNVERIFIED per `docs/hsk-exam-format.md` §8.4), practised in Talk To Me; they do not gate level unlocks in Account.
+- **Boundary behaviour at HSK 1:** On `ProfileLevels.dc.html`, when `highest_unlocked_level = 1`, HSK 1 is `Current` and HSK 2–7–9 are `Locked`.
+- **Boundary behaviour at HSK 7–9:** On `Profile.dc.html`, hide the **"Preview HSK N+1"** row, show the 5 estimated section bars + estimated band (no pass/fail verdict), replace the "Next level" lock box with *"Top level unlocked · HSK 7–9 (11,000 words)"*, and offer a *"Take HSK 7–9 mock"* self-check CTA.
+- **No mock taken yet:** On `Profile.dc.html`, show *"No HSK N mock taken yet"* with an empty progress bar carrying the pass-line marker (`120 / 200` or `180 / 300`), keeping vocabulary familiarity visible underneath.
 
 ---
 
@@ -179,9 +185,11 @@ All level lists use the 7 official HSK 3.0 (2025) levels (`data/hsk/2025/`) and 
 | **User with no Google name (or email magic-link user)** | When `user_metadata.given_name` and `full_name` are absent (always true for fresh email magic-link accounts, and possible for minimal Google profiles), `Onboarding.dc.html` opens with an empty input (`placeholder="Your first name"`), badge changed from `From Google` to `Required`, and subtitle *"What should we call you? We use this only to greet you."* Continue stays disabled until at least 1 non-whitespace character is entered. |
 | **Very long or non-Latin display name** | Input caps at 40 characters (`maxlength="40"`). On `Main.dc.html` and `Profile.dc.html`, display name uses `text-overflow: ellipsis` so long names never break the header layout. Unicode/Chinese/accented names are supported cleanly; avatar circle renders the first grapheme uppercased. |
 | **Email magic-link expired, mistyped, or opened on another device** | Show inline email validation before sending. On *"Check your inbox"*, allow **Resend link** (rate-limited, e.g. 60s cooldown in production) and **Use another method**. If the user taps an expired link, land on `SignIn.dc.html` with *"That sign-in link has expired — enter your email for a fresh one."* |
-| **Deleting an account** | Guarded by a two-step modal in `Profile.dc.html` requiring the user to type `DELETE` to unlock the red **Delete forever** CTA. Deletion runs server-side in FastAPI (`DELETE /account`) so `review_items`, `test_results`, `retest_items`, `profiles`, any temporary Talk To Me transcripts, and `auth.users` are all removed atomically. Clear local IndexedDB/localStorage/service-worker user caches before redirecting to `SignIn.dc.html` with a brief confirmation banner (*"Your account and learning data have been deleted."*). If deletion fails mid-request, keep the user signed in, show an error with **Retry**, and never claim deletion succeeded. |
-| **Offline** | - **Sign-in / Magic link:** Disable OAuth and magic-link actions with an inline banner (*"You're offline — connect to the internet to sign in."*).<br>- **Onboarding:** Allow browsing the 7 level descriptions/sample words offline if cached, but show *"Connect to save your profile and start"* before submitting.<br>- **Profile:** Render cached `display_name`, `hsk_level`, and progress normally with a subtle *"Offline"* pill. Queue or disable **Edit name** and **Move down** with clear feedback (*"Needs internet to update your account"*). **Delete account** is strictly blocked while offline (*"Connect to the internet to permanently delete your account"*) so local wipe never diverges from server data. |
-| **Moving down, then wanting to return to a previously reached level** | Moving down is always free and preserves all `review_items` and `test_results`. Moving back up to any level up to `highest_unlocked_level` is also free; only levels above it need a passed mock or placement test (decision 1). |
+| **Same verified email across Google and email link** | Supabase Auth automatically links identities on a verified email address, so signing in with Google one day and an email link another day always opens the same account and learning history. |
+| **Deleting an account** | Guarded by a two-step modal in `Profile.dc.html` requiring the user to type `DELETE` to unlock the red **Delete forever** CTA. Deletion runs server-side in FastAPI (`DELETE /account`) so `review_items`, `test_results`, `retest_items`, `profiles`, any Talk To Me transcripts (normally auto-deleted after 7 days), and `auth.users` are all removed atomically. Clear local IndexedDB/localStorage/service-worker user caches before redirecting to `SignIn.dc.html` with a brief confirmation banner (*"Your account and learning data have been deleted."*). If deletion fails mid-request, keep the user signed in, show an error with **Retry**, and never claim deletion succeeded. |
+| **Offline** | - **Sign-in / Magic link:** Disable OAuth and magic-link actions with an inline banner (*"You're offline — connect to the internet to sign in."*).<br>- **Onboarding:** Allow browsing the 7 level descriptions/sample words offline if cached, but show *"Connect to save your profile and start"* before submitting.<br>- **Profile:** Render cached `display_name`, `hsk_level`, `highest_unlocked_level`, and mock progress normally with a subtle *"Offline"* pill. Queue or disable **Edit name** and **Switch level** with clear feedback (*"Needs internet to update your account"*). **Delete account** is strictly blocked while offline (*"Connect to the internet to permanently delete your account"*) so local wipe never diverges from server data. |
+| **Moving down, then returning up to a previously reached level** | Switching to any level `<= highest_unlocked_level` is always free and preserves `highest_unlocked_level`, `review_items`, and `test_results`. Only levels above `highest_unlocked_level` stay locked until a passed mock or placement test. |
+| **Placement re-test within 3 days** | Profile checks `profiles.last_placement_at`. Within 3 days of the last placement test, the retake CTA explains the remaining wait (*"Placement retake available in X days"*); learners can still unlock the next level immediately by passing their current level's mock exam. |
 
 ---
 

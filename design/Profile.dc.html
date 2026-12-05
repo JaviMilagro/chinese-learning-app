@@ -17,7 +17,7 @@ a{color:#5B4FD9}a:hover{color:#3F35A8}
 .row-btn:active{background:#F6F5FB}
 </style>
 </helmet>
-<div style="position: relative; isolation: isolate; overflow: hidden; width: 390px; height: 844px; box-sizing: border-box; background: #F6F5FB; font-family: Inter, system-ui, sans-serif; color: #2A2640; display: flex; flex-direction: column; padding: 48px 20px 22px; gap: 13px">
+<div style="position: relative; isolation: isolate; overflow: hidden; width: 390px; height: 844px; box-sizing: border-box; background: #F6F5FB; font-family: Inter, system-ui, sans-serif; color: #2A2640; display: flex; flex-direction: column; padding: 44px 20px 18px; gap: 11px">
 
 <header style="display: flex; align-items: center; gap: 12px; flex-shrink: 0">
 <a href="Main.dc.html" aria-label="Back to Home" style="width: 44px; height: 44px; border-radius: 22px; background: #FFFFFF; border: 1px solid #E3E0EE; display: flex; align-items: center; justify-content: center; box-shadow: 0 2px 8px rgba(91,79,217,.08); flex-shrink: 0">
@@ -53,93 +53,116 @@ a{color:#5B4FD9}a:hover{color:#3F35A8}
 </sc-if>
 </section>
 
-<section style="background: #FFFFFF; border-radius: 26px; border: 1.5px solid #D9D3F8; padding: 17px 18px; display: flex; flex-direction: column; gap: 12px; box-shadow: 0 8px 24px rgba(91,79,217,.10); flex-shrink: 0">
+<section style="background: #FFFFFF; border-radius: 26px; border: 1.5px solid #D9D3F8; padding: 14px 16px; display: flex; flex-direction: column; gap: 10px; box-shadow: 0 8px 24px rgba(91,79,217,.10); flex-shrink: 0">
 <div style="display: flex; align-items: flex-start; justify-content: space-between; gap: 10px">
 <div style="display: flex; flex-direction: column; gap: 2px">
 <span style="font-size: 11px; font-weight: 600; color: #5B4FD9; letter-spacing: .06em">CURRENT LEVEL</span>
 <div style="display: flex; align-items: baseline; gap: 8px">
-<span style="font-family: 'Space Grotesk', sans-serif; font-size: 24px; font-weight: 600; color: #2A2640">HSK 3</span>
-<span style="font-size: 13px; color: #6B6680">1,000 cumulative words</span>
+<span style="font-family: 'Space Grotesk', sans-serif; font-size: 24px; font-weight: 600; color: #2A2640">{{curLabel}}</span>
+<span style="font-size: 12.5px; color: #6B6680">{{curWords}} cumulative words</span>
 </div>
 </div>
-<span style="padding: 4px 10px; border-radius: 10px; background: #F1EDFF; font-size: 11.5px; font-weight: 600; color: #4A3EC4; flex-shrink: 0">Chosen</span>
+<span style="padding: 4px 10px; border-radius: 10px; background: #F1EDFF; font-size: 11.5px; font-weight: 600; color: #4A3EC4; flex-shrink: 0">{{levelSource}}</span>
 </div>
 
 <div style="display: flex; flex-direction: column; gap: 6px">
-<div style="display: flex; justify-content: space-between; font-size: 12.5px">
-<span style="font-weight: 600; color: #2A2640">HSK 3 vocabulary progress</span>
-<span style="font-weight: 600; color: #5B4FD9">420 / 1,000</span>
+<div style="display: flex; align-items: baseline; justify-content: space-between; gap: 8px">
+<span style="font-size: 12.5px; font-weight: 600; color: #2A2640">Last {{curLabel}} mock · Estimated</span>
+<div style="display: flex; align-items: center; gap: 6px; flex-shrink: 0">
+<span style="font-family: 'Space Grotesk', sans-serif; font-size: 14.5px; font-weight: 600; color: #2A2640">{{mockScoreText}}</span>
+<span style="padding: 2px 7px; border-radius: 7px; background: {{mockBadgeBg}}; font-size: 10.5px; font-weight: 600; color: {{mockBadgeColor}}">{{mockBadgeText}}</span>
 </div>
-<div role="progressbar" aria-valuenow="42" aria-valuemin="0" aria-valuemax="100" aria-label="HSK 3 vocabulary progress, 42 percent" style="height: 8px; border-radius: 4px; background: #ECE9F8; overflow: hidden">
-<div style="width: 42%; height: 100%; background: linear-gradient(90deg, #6A5AE0 0%, #5B4FD9 100%); border-radius: 4px"></div>
+</div>
+<div style="position: relative; padding: 2px 0">
+<div role="progressbar" aria-valuenow="{{mockPctNum}}" aria-valuemin="0" aria-valuemax="100" aria-label="{{mockAriaLabel}}" style="height: 8px; border-radius: 4px; background: #ECE9F8; overflow: hidden">
+<div style="width: {{mockPct}}; height: 100%; background: linear-gradient(90deg, #6A5AE0 0%, #5B4FD9 100%); border-radius: 4px"></div>
+</div>
+<sc-if value="{{hasPassLine}}" hint-placeholder-val="{{ true }}">
+<div aria-hidden="true" style="position: absolute; top: 0; bottom: 0; left: {{passLinePct}}; width: 2px; margin-left: -1px; background: #A8451B; border-radius: 1px"></div>
+</sc-if>
+</div>
+<div style="display: flex; justify-content: space-between; align-items: center; font-size: 11px; color: #6B6680; gap: 6px">
+<span>{{passCaption}}</span>
+<span>Vocab: {{vocabSummary}}</span>
+</div>
+<div style="display: grid; grid-template-columns: repeat({{sectionCols}}, minmax(0, 1fr)); gap: 6px; margin-top: 2px">
+<sc-for list="{{mockSections}}" as="s" hint-placeholder-count="3">
+<div style="background: #FAF9FE; border: 1px solid #ECE9F6; border-radius: 11px; padding: 5px 8px; display: flex; flex-direction: column; gap: 1px">
+<span style="font-size: 10.5px; font-weight: 500; color: #6B6680">{{s.name}}</span>
+<div style="display: flex; align-items: baseline; gap: 2px">
+<span style="font-family: 'Space Grotesk', sans-serif; font-size: 14px; font-weight: 600; color: {{s.color}}">{{s.score}}</span>
+<span style="font-size: 10px; color: #6B6680">/100</span>
+</div>
+</div>
+</sc-for>
 </div>
 </div>
 
-<div style="background: #FAF9FE; border: 1px solid #ECE9F6; border-radius: 16px; padding: 12px 13px; display: flex; align-items: flex-start; gap: 11px">
-<div style="width: 34px; height: 34px; border-radius: 11px; background: #F1EDFF; display: flex; align-items: center; justify-content: center; flex-shrink: 0; margin-top: 1px">
-<svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#5B4FD9" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="2.5"></rect><path d="M8 11V7a4 4 0 0 1 8 0v4"></path></svg>
+<div style="background: #FAF9FE; border: 1px solid #ECE9F6; border-radius: 15px; padding: 10px 12px; display: flex; align-items: flex-start; gap: 10px">
+<div style="width: 32px; height: 32px; border-radius: 10px; background: #F1EDFF; display: flex; align-items: center; justify-content: center; flex-shrink: 0; margin-top: 1px">
+<svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#5B4FD9" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="2.5"></rect><path d="M8 11V7a4 4 0 0 1 8 0v4"></path></svg>
 </div>
-<div style="display: flex; flex-direction: column; gap: 3px; flex-grow: 1; min-width: 0">
-<span style="font-size: 13px; font-weight: 600; color: #2A2640">Next level: HSK 4 (2,000 words)</span>
-<span style="font-size: 12px; color: #55516A; line-height: 1.4">Pass the HSK 3 mock exam (60% · 12 / 20) to unlock HSK 4.</span>
-<span style="font-size: 11.5px; font-weight: 600; color: #A8451B; margin-top: 1px">Best mock so far: 11 / 20 (55%) · 1 more to pass</span>
+<div style="display: flex; flex-direction: column; gap: 2px; flex-grow: 1; min-width: 0">
+<span style="font-size: 12.5px; font-weight: 600; color: #2A2640">{{nextTitle}}</span>
+<span style="font-size: 11.5px; color: #55516A; line-height: 1.38">{{nextRule}}</span>
 </div>
 </div>
 
-<a href="TestMe.dc.html" style="height: 48px; border-radius: 15px; background: #5B4FD9; color: #FFFFFF; text-decoration: none; display: flex; align-items: center; justify-content: center; gap: 8px; font: 600 15px Inter, sans-serif; box-shadow: 0 6px 16px rgba(91,79,217,.24)">
-<span>Take HSK 3 mock</span>
+<a href="TestMe.dc.html" style="height: 46px; border-radius: 15px; background: #5B4FD9; color: #FFFFFF; text-decoration: none; display: flex; align-items: center; justify-content: center; gap: 8px; font: 600 14.5px Inter, sans-serif; box-shadow: 0 6px 16px rgba(91,79,217,.24)">
+<span>Take {{curLabel}} mock</span>
 <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"></path></svg>
 </a>
 </section>
 
 <section style="background: #FFFFFF; border-radius: 22px; border: 1px solid #E7E4F3; overflow: hidden; box-shadow: 0 4px 16px rgba(91,79,217,.06); flex-shrink: 0">
-<a class="row-btn" href="ProfilePreview.dc.html" style="min-height: 58px; padding: 11px 16px; text-decoration: none; color: #2A2640; display: flex; align-items: center; gap: 12px; box-sizing: border-box">
-<div style="width: 38px; height: 38px; border-radius: 12px; background: #F1EDFF; display: flex; align-items: center; justify-content: center; flex-shrink: 0">
+<sc-if value="{{hasNextLevel}}" hint-placeholder-val="{{ true }}">
+<a class="row-btn" href="ProfilePreview.dc.html" style="min-height: 54px; padding: 9px 16px; text-decoration: none; color: #2A2640; display: flex; align-items: center; gap: 12px; box-sizing: border-box">
+<div style="width: 36px; height: 36px; border-radius: 11px; background: #F1EDFF; display: flex; align-items: center; justify-content: center; flex-shrink: 0">
 <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#5B4FD9" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-6.5 10-6.5S22 12 22 12s-3.5 6.5-10 6.5S2 12 2 12z"></path><circle cx="12" cy="12" r="3"></circle></svg>
 </div>
 <div style="display: flex; flex-direction: column; gap: 1px; flex-grow: 1; min-width: 0">
 <div style="display: flex; align-items: center; gap: 7px">
-<span style="font-size: 14.5px; font-weight: 600">Preview HSK 4</span>
+<span style="font-size: 14px; font-weight: 600">Preview {{nextLabel}}</span>
 <span style="padding: 2px 7px; border-radius: 7px; background: #F1EDFF; font-size: 10.5px; font-weight: 600; color: #5B4FD9">Read-only</span>
 </div>
-<span style="font-size: 12px; color: #6B6680">Browse what's coming next without unlocking</span>
+<span style="font-size: 11.5px; color: #6B6680">Browse what's coming next without unlocking</span>
 </div>
 <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#6B6680" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink: 0"><path d="M9 5l7 7-7 7"></path></svg>
 </a>
-
 <div style="height: 1px; background: #F0EDF8; margin: 0 16px"></div>
+</sc-if>
 
-<a class="row-btn" href="ProfileLevels.dc.html" style="min-height: 58px; padding: 11px 16px; text-decoration: none; color: #2A2640; display: flex; align-items: center; gap: 12px; box-sizing: border-box">
-<div style="width: 38px; height: 38px; border-radius: 12px; background: #F1EDFF; display: flex; align-items: center; justify-content: center; flex-shrink: 0">
+<a class="row-btn" href="ProfileLevels.dc.html" style="min-height: 54px; padding: 9px 16px; text-decoration: none; color: #2A2640; display: flex; align-items: center; gap: 12px; box-sizing: border-box">
+<div style="width: 36px; height: 36px; border-radius: 11px; background: #F1EDFF; display: flex; align-items: center; justify-content: center; flex-shrink: 0">
 <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#5B4FD9" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 18h16M4 12h11M4 6h6"></path></svg>
 </div>
 <div style="display: flex; flex-direction: column; gap: 1px; flex-grow: 1; min-width: 0">
-<span style="font-size: 14.5px; font-weight: 600">Change level</span>
-<span style="font-size: 12px; color: #6B6680">Move down freely · unlock up via mock or placement</span>
+<span style="font-size: 14px; font-weight: 600">Change level</span>
+<span style="font-size: 11.5px; color: #6B6680">{{changeLevelSub}}</span>
 </div>
 <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#6B6680" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink: 0"><path d="M9 5l7 7-7 7"></path></svg>
 </a>
 </section>
 
 <section style="background: #FFFFFF; border-radius: 22px; border: 1px solid #E7E4F3; overflow: hidden; box-shadow: 0 4px 16px rgba(91,79,217,.06); margin-top: auto; flex-shrink: 0">
-<button type="button" class="row-btn" onClick="{{openPrivacy}}" style="width: 100%; min-height: 52px; padding: 10px 16px; border: 0; background: #FFFFFF; color: #2A2640; display: flex; align-items: center; gap: 12px; cursor: pointer; text-align: left">
+<button type="button" class="row-btn" onClick="{{openPrivacy}}" style="width: 100%; min-height: 48px; padding: 8px 16px; border: 0; background: #FFFFFF; color: #2A2640; display: flex; align-items: center; gap: 12px; cursor: pointer; text-align: left">
 <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#5B4FD9" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink: 0"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg>
-<span style="font: 500 14.5px Inter, sans-serif; flex-grow: 1">Privacy &amp; stored data</span>
+<span style="font: 500 14px Inter, sans-serif; flex-grow: 1">Privacy &amp; stored data</span>
 <svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#6B6680" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"></path></svg>
 </button>
 
 <div style="height: 1px; background: #F0EDF8; margin: 0 16px"></div>
 
-<button type="button" class="row-btn" onClick="{{openSignOut}}" style="width: 100%; min-height: 52px; padding: 10px 16px; border: 0; background: #FFFFFF; color: #2A2640; display: flex; align-items: center; gap: 12px; cursor: pointer; text-align: left">
+<button type="button" class="row-btn" onClick="{{openSignOut}}" style="width: 100%; min-height: 48px; padding: 8px 16px; border: 0; background: #FFFFFF; color: #2A2640; display: flex; align-items: center; gap: 12px; cursor: pointer; text-align: left">
 <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#55516A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink: 0"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path><path d="M16 17l5-5-5-5M21 12H9"></path></svg>
-<span style="font: 500 14.5px Inter, sans-serif; flex-grow: 1">Sign out</span>
+<span style="font: 500 14px Inter, sans-serif; flex-grow: 1">Sign out</span>
 </button>
 
 <div style="height: 1px; background: #F0EDF8; margin: 0 16px"></div>
 
-<button type="button" class="row-btn" onClick="{{openDelete}}" style="width: 100%; min-height: 52px; padding: 10px 16px; border: 0; background: #FFFFFF; color: #B5333A; display: flex; align-items: center; gap: 12px; cursor: pointer; text-align: left">
+<button type="button" class="row-btn" onClick="{{openDelete}}" style="width: 100%; min-height: 48px; padding: 8px 16px; border: 0; background: #FFFFFF; color: #B5333A; display: flex; align-items: center; gap: 12px; cursor: pointer; text-align: left">
 <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#B5333A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink: 0"><path d="M3 6h18M8 6V4h8v2M6 6l1 14a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-14"></path></svg>
-<span style="font: 600 14.5px Inter, sans-serif; flex-grow: 1">Delete account</span>
+<span style="font: 600 14px Inter, sans-serif; flex-grow: 1">Delete account</span>
 </button>
 </section>
 
@@ -150,8 +173,8 @@ a{color:#5B4FD9}a:hover{color:#3F35A8}
 <h2 style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 20px; font-weight: 600">Privacy &amp; stored data</h2>
 <button type="button" onClick="{{closeModal}}" aria-label="Close" style="width: 44px; height: 44px; margin: -6px -8px -6px 0; border-radius: 22px; border: 0; background: #F4F3FB; color: #2A2640; font: 600 18px Inter, sans-serif; cursor: pointer">×</button>
 </div>
-<p style="margin: 0; font-size: 13.5px; color: #4A4560; line-height: 1.5">We store only your display name, HSK level, spaced-repetition progress, saved words and test scores. Your email stays in Supabase Auth for sign-in only.</p>
-<p style="margin: 0; font-size: 13.5px; color: #4A4560; line-height: 1.5">No microphone audio is ever stored. Talk To Me transcripts are kept only for your feedback screen and deleted automatically after 7 days.</p>
+<p style="margin: 0; font-size: 13.5px; color: #4A4560; line-height: 1.5">We store only your display name, HSK level, spaced-repetition progress, saved words and mock scores. Your email stays in Supabase Auth for sign-in only, and Google and email links with the same verified email share one account.</p>
+<p style="margin: 0; font-size: 13.5px; color: #4A4560; line-height: 1.5">No microphone audio is ever stored. Talk To Me transcripts are kept only for your feedback screen and deleted automatically after {{transcriptRetentionDays}} days.</p>
 <button type="button" onClick="{{closeModal}}" style="height: 48px; border-radius: 15px; border: 0; background: #5B4FD9; color: #FFFFFF; font: 600 15px Inter, sans-serif; cursor: pointer; margin-top: 4px">Done</button>
 </div>
 </div>
@@ -209,6 +232,40 @@ a{color:#5B4FD9}a:hover{color:#3F35A8}
 class Component extends DCLogic {
   constructor(p) {
     super(p);
+    var LEVELS = [
+      { level: 1, label: 'HSK 1', words: 300 },
+      { level: 2, label: 'HSK 2', words: 500 },
+      { level: 3, label: 'HSK 3', words: 1000 },
+      { level: 4, label: 'HSK 4', words: 2000 },
+      { level: 5, label: 'HSK 5', words: 3600 },
+      { level: 6, label: 'HSK 6', words: 5400 },
+      { level: 7, label: 'HSK 7–9', words: 11000 }
+    ];
+    this.levels = LEVELS;
+    this.examConfig = {
+      1: { max: 200, pass: 120, official: true },
+      2: { max: 300, pass: 180, official: true },
+      3: { max: 300, pass: 180, official: true },
+      4: { max: 300, pass: 180, official: true },
+      5: { max: 300, pass: 180, official: false },
+      6: { max: 300, pass: 180, official: false },
+      7: { max: null, pass: null, official: false }
+    };
+    this.maxNameLength = 40;
+    this.transcriptRetentionDays = 7;
+    this.profile = {
+      hskLevel: 3,
+      highestUnlocked: 3,
+      levelSource: 'Chosen',
+      vocabFamiliar: 420,
+      lastMock: {
+        sections: [
+          { name: 'Listening', score: 63 },
+          { name: 'Reading', score: 57 },
+          { name: 'Writing', score: 48 }
+        ]
+      }
+    };
     this.state = {
       displayName: 'Maya',
       draftName: 'Maya',
@@ -220,9 +277,9 @@ class Component extends DCLogic {
     this.cancelEditName = () => this.setState({ editingName: false, draftName: this.state.displayName });
     this.onDraftName = (e) => this.setState({ draftName: e && e.target ? e.target.value : '' });
     this.saveEditName = () => {
-      var trimmed = (this.state.draftName || '').trim();
-      if (!trimmed) return;
-      this.setState({ displayName: trimmed, draftName: trimmed, editingName: false });
+      var valid = this.validateDisplayName(this.state.draftName);
+      if (!valid) return;
+      this.setState({ displayName: valid, draftName: valid, editingName: false });
     };
     this.openPrivacy = () => this.setState({ modal: 'privacy' });
     this.openSignOut = () => this.setState({ modal: 'signout' });
@@ -230,15 +287,80 @@ class Component extends DCLogic {
     this.closeModal = () => this.setState({ modal: '', deleteConfirm: '' });
     this.onDeleteConfirm = (e) => this.setState({ deleteConfirm: e && e.target ? e.target.value : '' });
   }
+  levelById(id) {
+    return this.levels.find(function (l) { return l.level === id; }) || null;
+  }
+  validateDisplayName(raw) {
+    var trimmed = (raw || '').trim();
+    return trimmed.length > 0 && trimmed.length <= this.maxNameLength ? trimmed : '';
+  }
+  initialOf(name) {
+    var trimmed = (name || '').trim();
+    if (!trimmed) return '?';
+    if (typeof Intl !== 'undefined' && Intl.Segmenter) {
+      var seg = new Intl.Segmenter(undefined, { granularity: 'grapheme' });
+      var first = seg.segment(trimmed)[Symbol.iterator]().next().value;
+      if (first && first.segment) return first.segment.toUpperCase();
+    }
+    return (Array.from(trimmed)[0] || '?').toUpperCase();
+  }
   renderVals() {
     var st = this.state;
+    var pf = this.profile;
+    var cur = this.levelById(pf.hskLevel);
+    var highest = this.levelById(pf.highestUnlocked);
+    var next = this.levelById(pf.hskLevel + 1);
+    var exam = this.examConfig[cur.level];
+    var mockSections = pf.lastMock.sections.map(function (s) {
+      return {
+        name: s.name,
+        score: s.score,
+        color: s.score >= 60 ? '#1F7A55' : '#A8451B'
+      };
+    });
+    var mockTotal = mockSections.reduce(function (sum, s) { return sum + s.score; }, 0);
+    var mockPctNum = exam.max ? Math.round((mockTotal / exam.max) * 100) : 0;
+    var passLinePct = exam.max && exam.pass ? (Math.round((exam.pass / exam.max) * 100) + '%') : '0%';
+    var ptsLeft = exam.pass ? Math.max(0, exam.pass - mockTotal) : 0;
+    var passed = exam.pass ? mockTotal >= exam.pass : false;
+    var passShort = exam.pass
+      ? (exam.pass + ' / ' + exam.max + (exam.official ? ' est.' : ' benchmark'))
+      : 'Band estimate';
+    var nextTitle = next
+      ? ('Next level: ' + next.label + ' (' + next.words.toLocaleString('en-US') + ' words)')
+      : ('Top level unlocked · ' + cur.label + ' (' + cur.words.toLocaleString('en-US') + ' words)');
+    var nextRule = next
+      ? ('Pass the ' + cur.label + ' mock (' + passShort + ') to unlock ' + next.label + '.')
+      : ('Take a ' + cur.label + ' mock any time to check your estimated band.');
     var canDelete = (st.deleteConfirm || '').trim().toUpperCase() === 'DELETE';
     return {
       displayName: st.displayName,
-      initial: st.displayName ? st.displayName.charAt(0).toUpperCase() : '?',
+      initial: this.initialOf(st.displayName),
       editingName: st.editingName,
       notEditingName: !st.editingName,
       draftName: st.draftName,
+      curLabel: cur.label,
+      curWords: cur.words.toLocaleString('en-US'),
+      levelSource: pf.levelSource,
+      mockScoreText: exam.max ? (mockTotal + ' / ' + exam.max) : 'Band est.',
+      mockBadgeText: !exam.pass ? 'No pass line' : (passed ? 'Passed' : (ptsLeft + ' pts to pass')),
+      mockBadgeBg: !exam.pass ? '#F1EDFF' : (passed ? '#E3F4EB' : '#FFF0E6'),
+      mockBadgeColor: !exam.pass ? '#4A3EC4' : (passed ? '#1F7A55' : '#A8451B'),
+      mockPctNum: mockPctNum,
+      mockPct: mockPctNum + '%',
+      mockAriaLabel: 'Last ' + cur.label + ' mock estimated score, ' + mockTotal + ' of ' + exam.max + ', pass line ' + exam.pass,
+      hasPassLine: !!exam.pass,
+      passLinePct: passLinePct,
+      passCaption: exam.pass ? ('Pass line: ' + passShort + ' (not CTI)') : '5 section scores · estimated band',
+      vocabSummary: pf.vocabFamiliar.toLocaleString('en-US') + ' / ' + cur.words.toLocaleString('en-US'),
+      sectionCols: mockSections.length,
+      mockSections: mockSections,
+      nextTitle: nextTitle,
+      nextRule: nextRule,
+      hasNextLevel: !!next,
+      nextLabel: next ? next.label : '',
+      changeLevelSub: 'Switch freely up to ' + highest.label + ' · unlock higher via mock',
+      transcriptRetentionDays: this.transcriptRetentionDays,
       modalPrivacy: st.modal === 'privacy',
       modalSignOut: st.modal === 'signout',
       modalDelete: st.modal === 'delete',

@@ -31,7 +31,7 @@ a{color:#5B4FD9}a:hover{color:#3F35A8}
 </header>
 
 <div style="background: rgba(255,255,255,0.90); border-radius: 18px; border: 1px solid #E7E4F3; padding: 11px 14px; font-size: 12.5px; color: #55516A; line-height: 1.45; flex-shrink: 0">
-Practise <strong style="color: #2A2640">{{curLevelLabel}} and below</strong>. Moving down is always free; moving up unlocks via a mock pass or placement test.
+Practise <strong style="color: #2A2640">{{curLevelLabel}} and below</strong>. Switch freely up to {{highestUnlockedLabel}}; unlock higher via mock exam or placement test (retake every {{placementCooldownDays}} days).
 </div>
 
 <div class="lv-scroll" role="list" aria-label="HSK 3.0 levels" style="display: flex; flex-direction: column; gap: 7px; flex-grow: 1; min-height: 0; overflow-y: auto; padding-bottom: 2px">
@@ -41,7 +41,7 @@ Practise <strong style="color: #2A2640">{{curLevelLabel}} and below</strong>. Mo
 <sc-if value="{{r.isCurrent}}" hint-placeholder-val="{{ false }}">
 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg>
 </sc-if>
-<sc-if value="{{r.isLower}}" hint-placeholder-val="{{ false }}">
+<sc-if value="{{r.isUnlocked}}" hint-placeholder-val="{{ false }}">
 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#1F7A55" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg>
 </sc-if>
 <sc-if value="{{r.isLocked}}" hint-placeholder-val="{{ true }}">
@@ -80,22 +80,22 @@ Practise <strong style="color: #2A2640">{{curLevelLabel}} and below</strong>. Mo
 </section>
 </sc-if>
 
-<sc-if value="{{showDownCard}}" hint-placeholder-val="{{ false }}">
+<sc-if value="{{showSwitchCard}}" hint-placeholder-val="{{ false }}">
 <section style="background: #FFFFFF; border-radius: 22px; border: 1.5px solid #AEE2CF; padding: 15px 16px; display: flex; flex-direction: column; gap: 10px; box-shadow: 0 10px 26px rgba(31,158,128,.12); flex-shrink: 0">
 <div style="display: flex; flex-direction: column; gap: 3px">
-<span style="font-family: 'Space Grotesk', sans-serif; font-size: 16px; font-weight: 600; color: #2A2640">Move down to {{focusLabel}}?</span>
-<span style="font-size: 12.5px; color: #55516A; line-height: 1.45">Moving down is free and takes effect right away. Your review history and saved words stay safe.</span>
+<span style="font-family: 'Space Grotesk', sans-serif; font-size: 16px; font-weight: 600; color: #2A2640">{{switchTitle}}</span>
+<span style="font-size: 12.5px; color: #55516A; line-height: 1.45">{{switchBody}}</span>
 </div>
 <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px">
 <button type="button" onClick="{{cancelFocus}}" style="height: 46px; border-radius: 14px; border: 1px solid #E3E0EE; background: #FFFFFF; color: #2A2640; font: 600 13.5px Inter, sans-serif; cursor: pointer">Keep {{curLevelLabel}}</button>
-<button type="button" onClick="{{confirmMoveDown}}" style="height: 46px; border-radius: 14px; border: 0; background: #1F7A55; color: #FFFFFF; font: 600 13.5px Inter, sans-serif; cursor: pointer">Switch to {{focusLabel}}</button>
+<button type="button" onClick="{{confirmSwitch}}" style="height: 46px; border-radius: 14px; border: 0; background: #1F7A55; color: #FFFFFF; font: 600 13.5px Inter, sans-serif; cursor: pointer">Switch to {{focusLabel}}</button>
 </div>
 </section>
 </sc-if>
 
-<sc-if value="{{showSwitchedToast}}" hint-placeholder-val="{{ false }}">
+<sc-if value="{{hasToast}}" hint-placeholder-val="{{ false }}">
 <div style="background: #E3F4EB; border: 1px solid #B5DFC8; border-radius: 18px; padding: 13px 15px; display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-shrink: 0">
-<span style="font-size: 13px; font-weight: 600; color: #165B3F">Switched to {{curLevelLabel}} · Ready to practise</span>
+<span style="font-size: 13px; font-weight: 600; color: #165B3F">{{toast}}</span>
 <a href="Profile.dc.html" style="min-height: 44px; padding: 0 10px; margin: -10px -6px; display: flex; align-items: center; font: 600 13px Inter, sans-serif; color: #165B3F; text-decoration: underline">Done</a>
 </div>
 </sc-if>
@@ -106,97 +106,165 @@ Practise <strong style="color: #2A2640">{{curLevelLabel}} and below</strong>. Mo
 class Component extends DCLogic {
   constructor(p) {
     super(p);
-    this.levelDefs = [
-      { idx: 1, label: 'HSK 1', words: '300' },
-      { idx: 2, label: 'HSK 2', words: '500' },
-      { idx: 3, label: 'HSK 3', words: '1,000' },
-      { idx: 4, label: 'HSK 4', words: '2,000' },
-      { idx: 5, label: 'HSK 5', words: '3,600' },
-      { idx: 6, label: 'HSK 6', words: '5,400' },
-      { idx: 7, label: 'HSK 7–9', words: '11,000' }
+    var LEVELS = [
+      { level: 1, label: 'HSK 1', words: 300 },
+      { level: 2, label: 'HSK 2', words: 500 },
+      { level: 3, label: 'HSK 3', words: 1000 },
+      { level: 4, label: 'HSK 4', words: 2000 },
+      { level: 5, label: 'HSK 5', words: 3600 },
+      { level: 6, label: 'HSK 6', words: 5400 },
+      { level: 7, label: 'HSK 7–9', words: 11000 }
     ];
-    this.state = { currentIdx: 3, focusIdx: 4, switched: false };
-    this.cancelFocus = () => this.setState({ focusIdx: Math.min(this.state.currentIdx + 1, 7), switched: false });
-    this.confirmMoveDown = () => {
-      var target = this.state.focusIdx;
-      if (target < this.state.currentIdx) {
-        this.setState({ currentIdx: target, focusIdx: 0, switched: true });
-      }
+    this.levels = LEVELS;
+    this.defaultLevel = 3;
+    this.placementCooldownDays = 3;
+    this.examPass = {
+      1: { max: 200, pass: 120, official: true },
+      2: { max: 300, pass: 180, official: true },
+      3: { max: 300, pass: 180, official: true },
+      4: { max: 300, pass: 180, official: true },
+      5: { max: 300, pass: 180, official: false },
+      6: { max: 300, pass: 180, official: false },
+      7: { max: null, pass: null, official: false }
     };
+    this.toastTimer = null;
+    this.state = {
+      currentLevel: this.defaultLevel,
+      highestUnlocked: this.defaultLevel,
+      focusLevel: 4,
+      toast: ''
+    };
+    this.cancelFocus = () => {
+      this.clearToastTimer();
+      this.setState({ focusLevel: Math.min(this.state.highestUnlocked + 1, 7), toast: '' });
+    };
+    this.confirmSwitch = () => {
+      var target = this.state.focusLevel;
+      if (!this.canSwitchTo(target, this.state.highestUnlocked) || target === this.state.currentLevel) return;
+      var targetDef = this.levelById(target);
+      this.clearToastTimer();
+      this.setState({
+        currentLevel: target,
+        focusLevel: 0,
+        toast: 'Switched to ' + targetDef.label + ' · Ready to practise'
+      });
+      this.toastTimer = setTimeout(() => {
+        this.toastTimer = null;
+        this.setState({ toast: '' });
+      }, 5000);
+    };
+  }
+  componentWillUnmount() {
+    this.clearToastTimer();
+  }
+  clearToastTimer() {
+    if (this.toastTimer) {
+      clearTimeout(this.toastTimer);
+      this.toastTimer = null;
+    }
+  }
+  levelById(id) {
+    return this.levels.find(function (l) { return l.level === id; }) || null;
+  }
+  prevLevel(id) {
+    return this.levelById(id - 1);
+  }
+  canSwitchTo(targetLevel, highestUnlocked) {
+    return targetLevel >= 1 && targetLevel <= highestUnlocked;
+  }
+  passSummary(levelId) {
+    var cfg = this.examPass[levelId];
+    if (!cfg || !cfg.pass) return 'band estimate';
+    return cfg.pass + ' / ' + cfg.max + (cfg.official ? '' : ' benchmark');
   }
   renderVals() {
     var self = this, st = this.state;
-    var cur = this.levelDefs.find(function (l) { return l.idx === st.currentIdx; }) || this.levelDefs[2];
-    var focus = this.levelDefs.find(function (l) { return l.idx === st.focusIdx; }) || null;
-    var rows = this.levelDefs.map(function (l) {
-      var isCurrent = l.idx === st.currentIdx;
-      var isLower = l.idx < st.currentIdx;
-      var isLocked = l.idx > st.currentIdx;
-      var isNext = l.idx === st.currentIdx + 1;
-      var selected = l.idx === st.focusIdx;
+    var cur = this.levelById(st.currentLevel) || this.levelById(this.defaultLevel);
+    var highest = this.levelById(st.highestUnlocked) || cur;
+    var focus = this.levelById(st.focusLevel);
+    var unlockPass = this.passSummary(highest.level);
+    var rows = this.levels.map(function (l) {
+      var isCurrent = l.level === cur.level;
+      var isUnlocked = !isCurrent && self.canSwitchTo(l.level, highest.level);
+      var isLocked = l.level > highest.level;
+      var isNextToUnlock = l.level === highest.level + 1;
+      var selected = focus && l.level === focus.level;
       var sub = '';
       var pill = '';
       if (isCurrent) {
         sub = 'Practise ' + l.label + ' and below';
         pill = 'Current';
-      } else if (isLower) {
-        sub = 'Unlocked · tap to move down freely';
+      } else if (isUnlocked) {
+        sub = l.level < cur.level
+          ? 'Unlocked · tap to move down freely'
+          : 'Previously unlocked · tap to switch back freely';
         pill = 'Open';
-      } else if (isNext) {
-        sub = 'Pass the ' + cur.label + ' mock to unlock';
+      } else if (isNextToUnlock) {
+        sub = 'Pass the ' + highest.label + ' mock (' + unlockPass + ') to unlock';
         pill = 'Locked';
       } else {
-        var prevDef = self.levelDefs[l.idx - 2];
-        sub = 'Unlock ' + prevDef.label + ' first · or placement test';
+        var prevDef = self.prevLevel(l.level);
+        sub = 'Unlock ' + (prevDef ? prevDef.label : highest.label) + ' first · or placement test';
         pill = 'Locked';
       }
       return {
         label: l.label,
-        words: l.words,
+        words: l.words.toLocaleString('en-US'),
         sub: sub,
         pill: pill,
         isCurrent: isCurrent,
-        isLower: isLower,
+        isUnlocked: isUnlocked,
         isLocked: isLocked,
-        selected: selected,
+        selected: !!selected,
         bg: isCurrent ? '#F1EDFF' : (isLocked ? (selected ? '#FFFFFF' : '#FBFBFF') : '#FFFFFF'),
-        border: isCurrent ? '#6A5AE0' : (selected ? (isLower ? '#2FA36B' : '#6A5AE0') : '#E7E4F3'),
+        border: isCurrent ? '#6A5AE0' : (selected ? (isUnlocked ? '#2FA36B' : '#6A5AE0') : '#E7E4F3'),
         shadow: selected ? '0 4px 14px rgba(91,79,217,.10)' : 'none',
-        iconBg: isCurrent ? '#5B4FD9' : (isLower ? '#E3F4EB' : '#EFEFF6'),
+        iconBg: isCurrent ? '#5B4FD9' : (isUnlocked ? '#E3F4EB' : '#EFEFF6'),
         titleColor: isLocked ? '#4A4560' : '#2A2640',
-        subColor: isNext ? '#5B4FD9' : '#6B6680',
-        pillBg: isCurrent ? '#5B4FD9' : (isLower ? '#E3F4EB' : '#EFEFF6'),
-        pillColor: isCurrent ? '#FFFFFF' : (isLower ? '#1F7A55' : '#55516A'),
+        subColor: isNextToUnlock ? '#5B4FD9' : '#6B6680',
+        pillBg: isCurrent ? '#5B4FD9' : (isUnlocked ? '#E3F4EB' : '#EFEFF6'),
+        pillColor: isCurrent ? '#FFFFFF' : (isUnlocked ? '#1F7A55' : '#55516A'),
         tap: function () {
           if (isCurrent) return;
-          self.setState({ focusIdx: l.idx, switched: false });
+          self.clearToastTimer();
+          self.setState({ focusLevel: l.level, toast: '' });
         }
       };
     });
-    var showLockedCard = !!focus && focus.idx > st.currentIdx;
-    var showDownCard = !!focus && focus.idx < st.currentIdx;
-    var isFocusNext = !!focus && focus.idx === st.currentIdx + 1;
+    var showLockedCard = !!focus && focus.level > highest.level;
+    var showSwitchCard = !!focus && focus.level !== cur.level && this.canSwitchTo(focus.level, highest.level);
+    var isFocusNext = !!focus && focus.level === highest.level + 1;
     var focusTitle = focus ? (focus.label + ' is locked') : '';
     var focusBody = '';
     if (showLockedCard && focus) {
       focusBody = isFocusNext
-        ? ('Pass the ' + cur.label + ' mock exam (60%) to unlock ' + focus.label + ', or preview its words first.')
-        : ('Unlock levels step by step via mocks, or take a short placement test if you are already at ' + focus.label + '.');
+        ? ('Pass the ' + highest.label + ' mock (' + unlockPass + ') to unlock ' + focus.label + ', or preview its words first.')
+        : ('Unlock step by step via mocks, or take a placement test for ' + focus.label + ' (retake allowed once every ' + this.placementCooldownDays + ' days).');
     }
+    var movingUpWithinUnlocked = showSwitchCard && focus.level > cur.level;
+    var switchTitle = focus ? ((movingUpWithinUnlocked ? 'Switch back to ' : 'Move down to ') + focus.label + '?') : '';
+    var switchBody = movingUpWithinUnlocked
+      ? ('You already unlocked up to ' + highest.label + '. Switching back is free and takes effect right away.')
+      : ('Moving down is free and keeps your ' + highest.label + ' unlock, review history and saved words safe.');
     return {
       curLevelLabel: cur.label,
+      highestUnlockedLabel: highest.label,
+      placementCooldownDays: this.placementCooldownDays,
       rows: rows,
       showLockedCard: showLockedCard,
-      showDownCard: showDownCard,
-      showSwitchedToast: st.switched && !showLockedCard && !showDownCard,
+      showSwitchCard: showSwitchCard,
+      hasToast: !!st.toast && !showLockedCard && !showSwitchCard,
+      toast: st.toast,
       focusLabel: focus ? focus.label : '',
       focusTitle: focusTitle,
       focusBody: focusBody,
-      primaryActionLabel: isFocusNext ? ('Take ' + cur.label + ' mock') : 'Take placement test',
-      secondaryActionLabel: isFocusNext ? ('Preview ' + (focus ? focus.label : 'next')) : ('Take ' + cur.label + ' mock'),
+      switchTitle: switchTitle,
+      switchBody: switchBody,
+      primaryActionLabel: isFocusNext ? ('Take ' + highest.label + ' mock') : 'Take placement test',
+      secondaryActionLabel: isFocusNext ? ('Preview ' + (focus ? focus.label : 'next')) : ('Take ' + highest.label + ' mock'),
       secondaryHref: isFocusNext ? 'ProfilePreview.dc.html' : 'TestMe.dc.html',
       cancelFocus: this.cancelFocus,
-      confirmMoveDown: this.confirmMoveDown
+      confirmSwitch: this.confirmSwitch
     };
   }
 }

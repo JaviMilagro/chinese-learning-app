@@ -72,13 +72,13 @@ a{color:#5B4FD9}a:hover{color:#3F35A8}
 <div style="display: flex; flex-direction: column; gap: 10px">
 <label style="display: flex; flex-direction: column; gap: 6px">
 <span style="font-size: 12.5px; font-weight: 600; color: #2A2640">Email address</span>
-<input type="email" value="{{email}}" onInput="{{onEmail}}" onChange="{{onEmail}}" placeholder="you@example.com" aria-label="Email address for sign-in link" style="height: 48px; padding: 0 14px; border-radius: 14px; border: 1.5px solid {{emailBorder}}; background: #FAF9FE; font: 400 15px Inter, sans-serif; color: #2A2640; outline: none; box-sizing: border-box">
+<input type="email" required ref="{{setEmailInput}}" value="{{email}}" onInput="{{onEmail}}" onChange="{{onEmail}}" placeholder="you@example.com" aria-label="Email address for sign-in link" style="height: 48px; padding: 0 14px; border-radius: 14px; border: 1.5px solid {{emailBorder}}; background: #FAF9FE; font: 400 15px Inter, sans-serif; color: #2A2640; outline: none; box-sizing: border-box">
 </label>
 <sc-if value="{{hasEmailError}}" hint-placeholder-val="{{ false }}">
 <span style="font-size: 12px; font-weight: 500; color: #B5333A; margin-top: -4px">{{emailError}}</span>
 </sc-if>
 <button type="button" class="cta-btn" onClick="{{sendLink}}" style="height: 48px; border-radius: 15px; border: 1.5px solid #D3CCF7; background: #F1EDFF; color: #4A3EC4; font: 600 14.5px Inter, sans-serif; cursor: pointer">Email me a sign-in link</button>
-<p style="margin: 0; text-align: center; font-size: 12px; color: #6B6680">No password needed — we'll send a one-time link.</p>
+<p style="margin: 0; text-align: center; font-size: 12px; color: #6B6680; line-height: 1.4">No password needed — Google and email sign-in with the same verified email share one account.</p>
 </div>
 
 </div>
@@ -124,11 +124,11 @@ We keep only your name, HSK level and study progress.
 <div style="display: flex; flex-direction: column; gap: 10px; font-size: 13.5px; color: #4A4560; line-height: 1.48">
 <div style="display: flex; gap: 10px; align-items: flex-start">
 <span style="width: 20px; height: 20px; border-radius: 10px; background: #EFEBFF; color: #5B4FD9; font-size: 11px; font-weight: 600; display: flex; align-items: center; justify-content: center; flex-shrink: 0; margin-top: 2px">1</span>
-<span><strong style="color: #2A2640">Account basics:</strong> Your display name, HSK level and study progress (words, characters and quiz results). Your email stays in Supabase Auth for sign-in only.</span>
+<span><strong style="color: #2A2640">Account basics:</strong> Your display name, HSK level and study progress (words, characters and mock results). Your email stays in Supabase Auth for sign-in only, and Google and email links with the same verified email share one account.</span>
 </div>
 <div style="display: flex; gap: 10px; align-items: flex-start">
 <span style="width: 20px; height: 20px; border-radius: 10px; background: #EFEBFF; color: #5B4FD9; font-size: 11px; font-weight: 600; display: flex; align-items: center; justify-content: center; flex-shrink: 0; margin-top: 2px">2</span>
-<span><strong style="color: #2A2640">Voice &amp; transcripts:</strong> Microphone audio is never stored. Talk To Me transcripts are kept only to build your feedback screen and deleted automatically after 7 days.</span>
+<span><strong style="color: #2A2640">Voice &amp; transcripts:</strong> Microphone audio is never stored. Talk To Me transcripts are kept only to build your feedback screen and deleted automatically after {{transcriptRetentionDays}} days.</span>
 </div>
 <div style="display: flex; gap: 10px; align-items: flex-start">
 <span style="width: 20px; height: 20px; border-radius: 10px; background: #EFEBFF; color: #5B4FD9; font-size: 11px; font-weight: 600; display: flex; align-items: center; justify-content: center; flex-shrink: 0; margin-top: 2px">3</span>
@@ -146,6 +146,9 @@ We keep only your name, HSK level and study progress.
 class Component extends DCLogic {
   constructor(p) {
     super(p);
+    this.transcriptRetentionDays = 7;
+    this.emailEl = null;
+    this.setEmailInput = (el) => { this.emailEl = el; };
     this.state = {
       email: '',
       emailError: '',
@@ -160,7 +163,10 @@ class Component extends DCLogic {
     };
     this.sendLink = () => {
       var trimmed = (this.state.email || '').trim();
-      if (!trimmed || trimmed.indexOf('@') < 1 || trimmed.indexOf('.', trimmed.indexOf('@')) < 0) {
+      var valid = this.emailEl && typeof this.emailEl.checkValidity === 'function'
+        ? this.emailEl.checkValidity()
+        : trimmed.length > 0;
+      if (!trimmed || !valid) {
         this.setState({ emailError: 'Enter a valid email address to get a sign-in link.' });
         return;
       }
@@ -183,6 +189,8 @@ class Component extends DCLogic {
       sentEmail: st.sentEmail,
       resendLabel: st.resent ? 'Link sent again' : 'Resend link',
       privacyOpen: st.privacyOpen,
+      transcriptRetentionDays: this.transcriptRetentionDays,
+      setEmailInput: this.setEmailInput,
       onEmail: this.onEmail,
       sendLink: this.sendLink,
       resendLink: this.resendLink,

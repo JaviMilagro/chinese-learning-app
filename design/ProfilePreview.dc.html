@@ -25,7 +25,7 @@ a{color:#5B4FD9}a:hover{color:#3F35A8}
 </a>
 <div style="display: flex; flex-direction: column; flex-grow: 1; min-width: 0">
 <span style="font-family: 'Noto Sans SC', sans-serif; font-size: 13px; font-weight: 500; color: #5B4FD9; letter-spacing: .06em">预览 · yùlǎn</span>
-<h1 style="margin: 0; font-family: 'Space Grotesk', Inter, sans-serif; font-size: 24px; font-weight: 600; line-height: 1.15">Preview HSK 4</h1>
+<h1 style="margin: 0; font-family: 'Space Grotesk', Inter, sans-serif; font-size: 24px; font-weight: 600; line-height: 1.15">Preview {{previewLabel}}</h1>
 </div>
 <span style="height: 32px; padding: 0 11px; border-radius: 16px; background: #F1EDFF; border: 1px solid #D9D3F8; font: 600 11.5px Inter, sans-serif; color: #4A3EC4; display: flex; align-items: center; gap: 5px; flex-shrink: 0">
 <svg aria-hidden="true" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#4A3EC4" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="2.5"></rect><path d="M8 11V7a4 4 0 0 1 8 0v4"></path></svg>
@@ -35,12 +35,12 @@ a{color:#5B4FD9}a:hover{color:#3F35A8}
 
 <div style="background: #FFFFFF; border-radius: 18px; border: 1px solid #E7E4F3; padding: 12px 14px; display: flex; align-items: flex-start; gap: 11px; flex-shrink: 0">
 <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#5B4FD9" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink: 0; margin-top: 2px"><path d="M2 12s3.5-6.5 10-6.5S22 12 22 12s-3.5 6.5-10 6.5S2 12 2 12z"></path><circle cx="12" cy="12" r="3"></circle></svg>
-<span style="font-size: 12.5px; color: #55516A; line-height: 1.45">Sneak peek at <strong style="color: #2A2640">HSK 4 (2,000 cumulative words)</strong>. Practice is locked until you pass the HSK 3 mock — except words you saved from Talk To Me or Test Me.</span>
+<span style="font-size: 12.5px; color: #55516A; line-height: 1.45">Sneak peek at <strong style="color: #2A2640">{{previewLabel}} ({{previewWords}} cumulative words)</strong>. Practice is locked until you pass the {{curLabel}} mock — except words you saved from Talk To Me or Test Me.</span>
 </div>
 
 <label style="height: 46px; flex-shrink: 0; border-radius: 14px; border: 1.5px solid #DFDAF2; background: #FFFFFF; display: flex; align-items: center; gap: 8px; padding: 0 6px 0 14px">
 <svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#6B6680" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-4-4"></path></svg>
-<input value="{{query}}" onInput="{{onQuery}}" onChange="{{onQuery}}" placeholder="Filter HSK 4 words (hanzi, pinyin, English)" aria-label="Filter HSK 4 preview words" style="border: 0; outline: none; flex-grow: 1; min-width: 0; font: 400 13.5px Inter, sans-serif; color: #2A2640; background: transparent">
+<input value="{{query}}" onInput="{{onQuery}}" onChange="{{onQuery}}" placeholder="Filter {{previewLabel}} words (hanzi, pinyin, English)" aria-label="Filter {{previewLabel}} preview words" style="border: 0; outline: none; flex-grow: 1; min-width: 0; font: 400 13.5px Inter, sans-serif; color: #2A2640; background: transparent">
 <sc-if value="{{hasQuery}}" hint-placeholder-val="{{ false }}">
 <button type="button" onClick="{{clearQuery}}" aria-label="Clear filter" style="width: 44px; height: 44px; border: 0; background: transparent; display: flex; align-items: center; justify-content: center; cursor: pointer; padding: 0; flex-shrink: 0">
 <svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#6B6680" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"></path></svg>
@@ -49,20 +49,20 @@ a{color:#5B4FD9}a:hover{color:#3F35A8}
 </label>
 
 <div style="display: flex; justify-content: space-between; align-items: center; padding: 0 2px; flex-shrink: 0">
-<span style="font-size: 11px; font-weight: 600; color: #6B6680; letter-spacing: .06em">HSK 4 SAMPLE LIST · 2025 SYLLABUS</span>
+<span style="font-size: 11px; font-weight: 600; color: #6B6680; letter-spacing: .06em">{{previewUpper}} SAMPLE LIST · 2025 SYLLABUS</span>
 <span style="font-size: 12px; color: #6B6680">{{countLabel}}</span>
 </div>
 
 <sc-if value="{{hasResults}}" hint-placeholder-val="{{ true }}">
-<div class="pv-scroll" role="list" aria-label="HSK 4 read-only word preview" style="display: flex; flex-direction: column; gap: 8px; flex-grow: 1; min-height: 0; overflow-y: auto; padding-bottom: 2px">
+<div class="pv-scroll" role="list" aria-label="{{previewLabel}} read-only word preview" style="display: flex; flex-direction: column; gap: 8px; flex-grow: 1; min-height: 0; overflow-y: auto; padding-bottom: 2px">
 <sc-for list="{{words}}" as="w" hint-placeholder-count="9">
 <div role="listitem" style="background: #FFFFFF; border-radius: 18px; border: 1px solid {{w.border}}; padding: 11px 13px; display: flex; align-items: center; gap: 10px; box-shadow: 0 2px 10px rgba(91,79,217,.05)">
 <div style="display: flex; flex-direction: column; gap: 2px; flex-grow: 1; min-width: 0">
 <div style="display: flex; align-items: baseline; gap: 8px">
-<span style="font-family: 'Noto Sans SC', sans-serif; font-size: 20px; font-weight: 600; color: #2A2640">{{w.h}}</span>
-<span style="font-size: 13px; font-weight: 500; color: #5B4FD9">{{w.p}}</span>
+<span style="font-family: 'Noto Sans SC', sans-serif; font-size: 20px; font-weight: 600; color: #2A2640">{{w.word}}</span>
+<span style="font-size: 13px; font-weight: 500; color: #5B4FD9">{{w.pinyin}}</span>
 </div>
-<span style="font-size: 12.5px; color: #55516A; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{w.m}}</span>
+<span style="font-size: 12.5px; color: #55516A; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{w.meaningText}}</span>
 </div>
 <sc-if value="{{w.saved}}" hint-placeholder-val="{{ false }}">
 <a href="Vocabulary.dc.html" style="padding: 0 11px; min-height: 44px; box-sizing: border-box; border-radius: 12px; background: #FFF3DF; color: #8A4C08; text-decoration: none; font-size: 11.5px; font-weight: 600; display: flex; align-items: center; flex-shrink: 0">Saved · open</a>
@@ -80,7 +80,7 @@ a{color:#5B4FD9}a:hover{color:#3F35A8}
 
 <sc-if value="{{isEmpty}}" hint-placeholder-val="{{ false }}">
 <div style="flex-grow: 1; background: #FFFFFF; border-radius: 22px; border: 1px solid #E7E4F3; padding: 26px 20px; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; gap: 8px">
-<span style="font-family: 'Space Grotesk', sans-serif; font-size: 17px; font-weight: 600">No matching HSK 4 words</span>
+<span style="font-family: 'Space Grotesk', sans-serif; font-size: 17px; font-weight: 600">No matching {{previewLabel}} words</span>
 <span style="font-size: 13px; color: #6B6680; line-height: 1.45">Try hanzi (经验), pinyin (jīngyàn) or English (experience).</span>
 <button type="button" onClick="{{clearQuery}}" style="margin-top: 4px; height: 44px; padding: 0 18px; border-radius: 14px; border: 1.5px solid #D3CCF7; background: #F1EDFF; color: #4A3EC4; font: 600 13px Inter, sans-serif; cursor: pointer">Clear filter</button>
 </div>
@@ -88,11 +88,11 @@ a{color:#5B4FD9}a:hover{color:#3F35A8}
 
 <section style="background: #FFFFFF; border-radius: 22px; border: 1.5px solid #D9D3F8; padding: 14px 16px; display: flex; flex-direction: column; gap: 10px; box-shadow: 0 8px 24px rgba(91,79,217,.10); flex-shrink: 0">
 <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px">
-<span style="font-family: 'Space Grotesk', sans-serif; font-size: 15.5px; font-weight: 600; color: #2A2640">Ready to unlock HSK 4?</span>
-<span style="font-size: 12px; font-weight: 600; color: #5B4FD9">Pass 12 / 20</span>
+<span style="font-family: 'Space Grotesk', sans-serif; font-size: 15.5px; font-weight: 600; color: #2A2640">Ready to unlock {{previewLabel}}?</span>
+<span style="font-size: 12px; font-weight: 600; color: #5B4FD9">Pass {{passLabel}}</span>
 </div>
 <a href="TestMe.dc.html" style="height: 48px; border-radius: 15px; background: #5B4FD9; color: #FFFFFF; text-decoration: none; display: flex; align-items: center; justify-content: center; gap: 8px; font: 600 15px Inter, sans-serif; box-shadow: 0 6px 16px rgba(91,79,217,.24)">
-<span>Take HSK 3 mock to unlock</span>
+<span>Take {{curLabel}} mock to unlock</span>
 <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"></path></svg>
 </a>
 </section>
@@ -103,35 +103,88 @@ a{color:#5B4FD9}a:hover{color:#3F35A8}
 class Component extends DCLogic {
   constructor(p) {
     super(p);
+    var LEVELS = [
+      { level: 1, label: 'HSK 1', words: 300 },
+      { level: 2, label: 'HSK 2', words: 500 },
+      { level: 3, label: 'HSK 3', words: 1000 },
+      { level: 4, label: 'HSK 4', words: 2000 },
+      { level: 5, label: 'HSK 5', words: 3600 },
+      { level: 6, label: 'HSK 6', words: 5400 },
+      { level: 7, label: 'HSK 7–9', words: 11000 }
+    ];
+    this.levels = LEVELS;
+    this.examPass = {
+      1: { max: 200, pass: 120, official: true },
+      2: { max: 300, pass: 180, official: true },
+      3: { max: 300, pass: 180, official: true },
+      4: { max: 300, pass: 180, official: true },
+      5: { max: 300, pass: 180, official: false },
+      6: { max: 300, pass: 180, official: false },
+      7: { max: null, pass: null, official: false }
+    };
+    this.currentLevel = 3;
+    this.previewLevel = 4;
     this.catalog = [
-      { h: '辣', p: 'là', pa: 'la', m: 'hot (spicy), pungent · saved from Talk To Me', saved: true },
-      { h: '经验', p: 'jīngyàn', pa: 'jingyan', m: 'experience', saved: false },
-      { h: '社会', p: 'shèhuì', pa: 'shehui', m: 'society', saved: false },
-      { h: '压力', p: 'yālì', pa: 'yali', m: 'pressure, stress', saved: false },
-      { h: '幽默', p: 'yōumò', pa: 'youmo', m: 'humor, humorous', saved: false },
-      { h: '负责', p: 'fùzé', pa: 'fuze', m: 'to be responsible for, in charge of', saved: false },
-      { h: '技术', p: 'jìshù', pa: 'jishu', m: 'technology, technique', saved: false },
-      { h: '国际', p: 'guójì', pa: 'guoji', m: 'international', saved: false },
-      { h: '记者', p: 'jìzhě', pa: 'jizhe', m: 'reporter, journalist', saved: false }
+      { word: '辣', pinyin: 'là', meanings: ['hot (spicy)', 'pungent'], level: 4, saved: true, savedNote: 'saved from Talk To Me' },
+      { word: '经验', pinyin: 'jīngyàn', meanings: ['experience'], level: 4, saved: false },
+      { word: '社会', pinyin: 'shèhuì', meanings: ['society'], level: 4, saved: false },
+      { word: '压力', pinyin: 'yālì', meanings: ['pressure', 'stress'], level: 4, saved: false },
+      { word: '幽默', pinyin: 'yōumò', meanings: ['humor', 'humorous'], level: 4, saved: false },
+      { word: '负责', pinyin: 'fùzé', meanings: ['to be responsible for', 'in charge of'], level: 4, saved: false },
+      { word: '技术', pinyin: 'jìshù', meanings: ['technology', 'technique'], level: 4, saved: false },
+      { word: '国际', pinyin: 'guójì', meanings: ['international'], level: 4, saved: false },
+      { word: '记者', pinyin: 'jìzhě', meanings: ['reporter', 'journalist'], level: 4, saved: false }
     ];
     this.state = { query: '' };
     this.onQuery = (e) => this.setState({ query: e && e.target ? e.target.value : '' });
     this.clearQuery = () => this.setState({ query: '' });
   }
+  levelById(id) {
+    return this.levels.find(function (l) { return l.level === id; }) || null;
+  }
+  searchKey(str) {
+    return (str || '').toLowerCase()
+      .replace(/[üǖǘǚǜ]/g, 'u')
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '')
+      .replace(/\s+/g, ' ');
+  }
+  matchesWord(q, item) {
+    if (!q) return true;
+    var qNorm = this.searchKey(q).replace(/v/g, 'u');
+    var pNorm = this.searchKey(item.pinyin);
+    var meaningStr = item.meanings.join(', ').toLowerCase();
+    return item.word.indexOf(q) >= 0 ||
+      item.pinyin.toLowerCase().indexOf(q) >= 0 ||
+      pNorm.indexOf(qNorm) >= 0 ||
+      pNorm.replace(/[\s-]+/g, '').indexOf(qNorm.replace(/[\s-]+/g, '')) >= 0 ||
+      meaningStr.indexOf(q) >= 0;
+  }
   renderVals() {
+    var self = this;
+    var cur = this.levelById(this.currentLevel);
+    var preview = this.levelById(this.previewLevel);
+    var exam = this.examPass[cur.level];
     var q = (this.state.query || '').trim().toLowerCase();
     var filtered = this.catalog.filter(function (w) {
-      if (!q) return true;
-      return w.h.indexOf(q) >= 0 || w.p.toLowerCase().indexOf(q) >= 0 || w.pa.indexOf(q) >= 0 || w.m.toLowerCase().indexOf(q) >= 0;
+      return self.matchesWord(q, w);
     }).map(function (w) {
+      var meaningText = w.meanings.join(', ') + (w.savedNote ? (' · ' + w.savedNote) : '');
       return {
-        h: w.h, p: w.p, m: w.m,
+        word: w.word,
+        pinyin: w.pinyin,
+        meaningText: meaningText,
         saved: w.saved,
         locked: !w.saved,
         border: w.saved ? '#F2D7A8' : '#E9E6F5'
       };
     });
     return {
+      curLabel: cur.label,
+      previewLabel: preview.label,
+      previewUpper: preview.label.toUpperCase(),
+      previewWords: preview.words.toLocaleString('en-US'),
+      passLabel: exam.pass + ' / ' + exam.max + (exam.official ? ' est.' : ' benchmark'),
       query: this.state.query,
       hasQuery: q.length > 0,
       words: filtered,

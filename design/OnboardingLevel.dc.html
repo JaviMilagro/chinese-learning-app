@@ -77,15 +77,23 @@ a{color:#5B4FD9}a:hover{color:#3F35A8}
 <sc-for list="{{curSamples}}" as="w" hint-placeholder-count="3">
 <div style="background: #FAF9FE; border: 1px solid #ECE9F6; border-radius: 13px; padding: 9px 12px; display: flex; align-items: baseline; justify-content: space-between; gap: 10px">
 <div style="display: flex; align-items: baseline; gap: 8px; min-width: 0">
-<span style="font-family: 'Noto Sans SC', sans-serif; font-size: 17px; font-weight: 600; color: #2A2640; flex-shrink: 0">{{w.h}}</span>
-<span style="font-size: 12.5px; font-weight: 500; color: #5B4FD9; white-space: nowrap">{{w.p}}</span>
+<span style="font-family: 'Noto Sans SC', sans-serif; font-size: 17px; font-weight: 600; color: #2A2640; flex-shrink: 0">{{w.word}}</span>
+<span style="font-size: 12.5px; font-weight: 500; color: #5B4FD9; white-space: nowrap">{{w.pinyin}}</span>
 </div>
-<span style="font-size: 12.5px; color: #55516A; text-align: right; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{w.m}}</span>
+<span style="font-size: 12.5px; color: #55516A; text-align: right; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{w.meaningText}}</span>
 </div>
 </sc-for>
 </div>
 
+<sc-if value="{{isStandardLevel}}" hint-placeholder-val="{{ true }}">
 <p style="margin: auto 0 0; font-size: 12px; color: #6B6680; line-height: 1.4">You'll practise {{curLabel}} and below. Unlock higher levels later by passing a mock exam.</p>
+</sc-if>
+<sc-if value="{{isHighLevel}}" hint-placeholder-val="{{ false }}">
+<div style="margin-top: auto; background: #F4F1FF; border: 1px solid #D9D3F8; border-radius: 13px; padding: 8px 11px; display: flex; align-items: center; justify-content: space-between; gap: 10px">
+<span style="font-size: 11.5px; color: #4A3EC4; line-height: 1.38">Starting at {{curLabel}}? We suggest the 5-min placement test (optional).</span>
+<a href="TestMe.dc.html" style="min-height: 44px; padding: 0 11px; margin: -6px -4px -6px 0; border-radius: 10px; background: #FFFFFF; border: 1px solid #CFC8F7; color: #4A3EC4; text-decoration: none; font-size: 11.5px; font-weight: 600; display: inline-flex; align-items: center; flex-shrink: 0">Take test</a>
+</div>
+</sc-if>
 </section>
 
 <a class="cta-btn" href="Main.dc.html" style="height: 54px; border-radius: 18px; background: #5B4FD9; color: #FFFFFF; text-decoration: none; display: flex; align-items: center; justify-content: center; gap: 8px; font: 600 16px Inter, sans-serif; box-shadow: 0 8px 22px rgba(91,79,217,.26); flex-shrink: 0">
@@ -99,97 +107,125 @@ a{color:#5B4FD9}a:hover{color:#3F35A8}
 class Component extends DCLogic {
   constructor(p) {
     super(p);
-    this.levelDefs = [
-      {
-        id: '1', label: 'HSK 1', band: 'Beginner', words: '300', span: 'span 1',
+    var LEVELS = [
+      { level: 1, label: 'HSK 1', words: 300 },
+      { level: 2, label: 'HSK 2', words: 500 },
+      { level: 3, label: 'HSK 3', words: 1000 },
+      { level: 4, label: 'HSK 4', words: 2000 },
+      { level: 5, label: 'HSK 5', words: 3600 },
+      { level: 6, label: 'HSK 6', words: 5400 },
+      { level: 7, label: 'HSK 7–9', words: 11000 }
+    ];
+    this.levels = LEVELS;
+    this.defaultLevel = 3;
+    this.levelDetails = {
+      1: {
+        band: 'Beginner', span: 'span 1',
         canDo: 'You can greet people, introduce yourself, and handle basic daily phrases.',
         samples: [
-          { h: '你好', p: 'nǐ hǎo', m: 'hello, hi' },
-          { h: '朋友', p: 'péngyou', m: 'friend' },
-          { h: '学习', p: 'xuéxí', m: 'to learn, study' }
+          { word: '你好', pinyin: 'nǐ hǎo', meanings: ['hello', 'hi'], level: 1 },
+          { word: '朋友', pinyin: 'péngyou', meanings: ['friend'], level: 1 },
+          { word: '学习', pinyin: 'xuéxí', meanings: ['to learn', 'study'], level: 1 }
         ]
       },
-      {
-        id: '2', label: 'HSK 2', band: 'Elementary', words: '500', span: 'span 1',
+      2: {
+        band: 'Elementary', span: 'span 1',
         canDo: 'You can talk about daily routines, plans and travel, and ask simple questions.',
         samples: [
-          { h: '旅游', p: 'lǚyóu', m: 'trip, travel' },
-          { h: '准备', p: 'zhǔnbèi', m: 'to prepare' },
-          { h: '希望', p: 'xīwàng', m: 'to hope' }
+          { word: '旅游', pinyin: 'lǚyóu', meanings: ['trip', 'travel'], level: 2 },
+          { word: '准备', pinyin: 'zhǔnbèi', meanings: ['to prepare'], level: 2 },
+          { word: '希望', pinyin: 'xīwàng', meanings: ['to hope'], level: 2 }
         ]
       },
-      {
-        id: '3', label: 'HSK 3', band: 'Lower intermediate', words: '1,000', span: 'span 1',
+      3: {
+        band: 'Lower intermediate', span: 'span 1',
         canDo: 'You can hold everyday conversations, share opinions, and travel independently.',
         samples: [
-          { h: '决定', p: 'juédìng', m: 'to decide' },
-          { h: '环境', p: 'huánjìng', m: 'environment' },
-          { h: '习惯', p: 'xíguàn', m: 'habit' }
+          { word: '决定', pinyin: 'juédìng', meanings: ['to decide'], level: 3 },
+          { word: '环境', pinyin: 'huánjìng', meanings: ['environment'], level: 3 },
+          { word: '习惯', pinyin: 'xíguàn', meanings: ['habit'], level: 3 }
         ]
       },
-      {
-        id: '4', label: 'HSK 4', band: 'Intermediate', words: '2,000', span: 'span 1',
+      4: {
+        band: 'Intermediate', span: 'span 1',
         canDo: 'You can discuss work, society and news, and read straightforward articles.',
         samples: [
-          { h: '经验', p: 'jīngyàn', m: 'experience' },
-          { h: '社会', p: 'shèhuì', m: 'society' },
-          { h: '幽默', p: 'yōumò', m: 'humorous' }
+          { word: '经验', pinyin: 'jīngyàn', meanings: ['experience'], level: 4 },
+          { word: '社会', pinyin: 'shèhuì', meanings: ['society'], level: 4 },
+          { word: '幽默', pinyin: 'yōumò', meanings: ['humorous'], level: 4 }
         ]
       },
-      {
-        id: '5', label: 'HSK 5', band: 'Upper intermediate', words: '3,600', span: 'span 1',
+      5: {
+        band: 'Upper intermediate', span: 'span 1',
         canDo: 'You can follow Chinese media, debates and stories, and express nuanced ideas.',
         samples: [
-          { h: '设计', p: 'shèjì', m: 'to design, plan' },
-          { h: '效率', p: 'xiàolǜ', m: 'efficiency' },
-          { h: '趋势', p: 'qūshì', m: 'trend' }
+          { word: '设计', pinyin: 'shèjì', meanings: ['to design', 'plan'], level: 5 },
+          { word: '效率', pinyin: 'xiàolǜ', meanings: ['efficiency'], level: 5 },
+          { word: '趋势', pinyin: 'qūshì', meanings: ['trend'], level: 5 }
         ]
       },
-      {
-        id: '6', label: 'HSK 6', band: 'Advanced', words: '5,400', span: 'span 1',
+      6: {
+        band: 'Advanced', span: 'span 1',
         canDo: 'You can read complex articles and reports and discuss abstract topics with ease.',
         samples: [
-          { h: '探索', p: 'tànsuǒ', m: 'to explore' },
-          { h: '潜力', p: 'qiánlì', m: 'potential' },
-          { h: '政策', p: 'zhèngcè', m: 'policy' }
+          { word: '探索', pinyin: 'tànsuǒ', meanings: ['to explore'], level: 6 },
+          { word: '潜力', pinyin: 'qiánlì', meanings: ['potential'], level: 6 },
+          { word: '政策', pinyin: 'zhèngcè', meanings: ['policy'], level: 6 }
         ]
       },
-      {
-        id: '7-9', label: 'HSK 7–9', band: 'Proficient', words: '11,000', span: 'span 2',
+      7: {
+        band: 'Proficient', span: 'span 2',
         canDo: 'You can engage with academic, professional and literary Chinese, including idioms.',
         samples: [
-          { h: '战略', p: 'zhànlüè', m: 'strategy' },
-          { h: '缘分', p: 'yuánfèn', m: 'fate, affinity' },
-          { h: '循序渐进', p: 'xúnxù-jiànjìn', m: 'step by step' }
+          { word: '战略', pinyin: 'zhànlüè', meanings: ['strategy'], level: 7 },
+          { word: '缘分', pinyin: 'yuánfèn', meanings: ['fate', 'affinity'], level: 7 },
+          { word: '循序渐进', pinyin: 'xúnxù-jiànjìn', meanings: ['step by step'], level: 7 }
         ]
       }
-    ];
-    this.state = { selected: '3' };
+    };
+    this.state = { selected: this.defaultLevel };
+  }
+  levelById(id) {
+    var def = this.levels.find(function (l) { return l.level === id; });
+    if (def) return def;
+    var fallback = this.defaultLevel;
+    return this.levels.find(function (l) { return l.level === fallback; });
   }
   renderVals() {
     var self = this, st = this.state;
-    var cur = this.levelDefs.find(function (l) { return l.id === st.selected; }) || this.levelDefs[2];
-    var levelBtns = this.levelDefs.map(function (l) {
-      var on = l.id === cur.id;
+    var cur = this.levelById(st.selected);
+    var detail = this.levelDetails[cur.level];
+    var levelBtns = this.levels.map(function (l) {
+      var on = l.level === cur.level;
       return {
         label: l.label,
-        span: l.span,
+        span: self.levelDetails[l.level].span,
         on: on,
         bg: on ? '#5B4FD9' : '#FFFFFF',
         border: on ? '#5B4FD9' : '#E3E0EE',
         color: on ? '#FFFFFF' : '#2A2640',
         shadow: on ? '0 4px 12px rgba(91,79,217,.22)' : 'none',
-        pick: function () { self.setState({ selected: l.id }); }
+        pick: function () { self.setState({ selected: l.level }); }
       };
     });
+    var curSamples = detail.samples.map(function (w) {
+      return {
+        word: w.word,
+        pinyin: w.pinyin,
+        meaningText: w.meanings.join(', ')
+      };
+    });
+    var isHighLevel = cur.level >= 4;
     return {
       levelBtns: levelBtns,
       curLabel: cur.label,
       curUpper: cur.label.toUpperCase(),
-      curBand: cur.band,
-      curWords: cur.words,
-      curCanDo: cur.canDo,
-      curSamples: cur.samples
+      curBand: detail.band,
+      curWords: cur.words.toLocaleString('en-US'),
+      curCanDo: detail.canDo,
+      curSamples: curSamples,
+      isHighLevel: isHighLevel,
+      isStandardLevel: !isHighLevel
     };
   }
 }

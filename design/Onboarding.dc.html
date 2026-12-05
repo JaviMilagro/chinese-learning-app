@@ -99,6 +99,7 @@ a{color:#5B4FD9}a:hover{color:#3F35A8}
 class Component extends DCLogic {
   constructor(p) {
     super(p);
+    this.maxNameLength = 40;
     this.state = { name: 'Maya', edited: false, triedEmpty: false };
     this.onName = (e) => {
       var v = e && e.target ? e.target.value : '';
@@ -107,12 +108,26 @@ class Component extends DCLogic {
     this.clearName = () => this.setState({ name: '', edited: true, triedEmpty: false });
     this.nudgeEmpty = () => this.setState({ triedEmpty: true });
   }
+  validateDisplayName(raw) {
+    var trimmed = (raw || '').trim();
+    return trimmed.length > 0 && trimmed.length <= this.maxNameLength ? trimmed : '';
+  }
+  initialOf(name) {
+    var trimmed = (name || '').trim();
+    if (!trimmed) return '?';
+    if (typeof Intl !== 'undefined' && Intl.Segmenter) {
+      var seg = new Intl.Segmenter(undefined, { granularity: 'grapheme' });
+      var first = seg.segment(trimmed)[Symbol.iterator]().next().value;
+      if (first && first.segment) return first.segment.toUpperCase();
+    }
+    return (Array.from(trimmed)[0] || '?').toUpperCase();
+  }
   renderVals() {
     var st = this.state;
-    var trimmed = (st.name || '').trim();
-    var hasName = trimmed.length > 0;
-    var initial = hasName ? trimmed.charAt(0).toUpperCase() : '?';
-    var greetingPreview = hasName ? ('你好，' + trimmed + ' · nǐ hǎo') : '你好 · nǐ hǎo';
+    var validName = this.validateDisplayName(st.name);
+    var hasName = validName.length > 0;
+    var initial = this.initialOf(validName);
+    var greetingPreview = hasName ? ('你好，' + validName + ' · nǐ hǎo') : '你好 · nǐ hǎo';
     return {
       name: st.name,
       hasName: hasName,
