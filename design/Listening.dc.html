@@ -16,12 +16,12 @@ a{color:#178067}a:hover{color:#11614E}
 .clip-card:hover{transform:translateY(-1px)}
 </style>
 </helmet>
-<div style="position: relative; isolation: isolate; overflow: hidden; width: 390px; height: 844px; box-sizing: border-box; background: linear-gradient(160deg, #EFFBF6 0%, #CFF3E6 100%); font-family: Inter, system-ui, sans-serif; color: #2A2640; display: flex; flex-direction: column; padding: 56px 20px 26px; gap: 16px">
+<div style="position: relative; isolation: isolate; overflow: hidden; width: 390px; height: 844px; box-sizing: border-box; background: linear-gradient(160deg, #EFFBF6 0%, #CFF3E6 100%); font-family: Inter, system-ui, sans-serif; color: #2A2640; display: flex; flex-direction: column; padding: 52px 20px 22px; gap: 14px">
 
 <svg aria-hidden="true" width="320" height="320" viewBox="0 0 320 320" style="position: absolute; z-index: -1; right: -90px; bottom: -70px"><circle cx="160" cy="160" r="150" fill="none" stroke="#1F9E80" stroke-opacity=".10" stroke-width="2"></circle><circle cx="160" cy="160" r="114" fill="none" stroke="#1F9E80" stroke-opacity=".14" stroke-width="2"></circle><circle cx="160" cy="160" r="78" fill="none" stroke="#1F9E80" stroke-opacity=".18" stroke-width="2"></circle></svg>
 <span aria-hidden="true" style="position: absolute; z-index: -1; right: -34px; bottom: -24px; width: 220px; height: 220px; display: flex; align-items: center; justify-content: center; font-family: 'Ma Shan Zheng', 'Noto Sans SC', serif; font-size: 200px; line-height: 1; color: #1F9E80; opacity: .14; transform: rotate(-6deg)">听</span>
 
-<header style="display: flex; align-items: center; gap: 12px; flex-shrink: 0">
+<header style="position: relative; z-index: 10; display: flex; align-items: center; gap: 12px; flex-shrink: 0">
 <a href="Main.dc.html" aria-label="Back to Home" style="width: 44px; height: 44px; border-radius: 22px; background: #FFFFFF; border: 1px solid #D5ECE3; display: flex; align-items: center; justify-content: center; box-shadow: 0 2px 8px rgba(31,158,128,.10); flex-shrink: 0">
 <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#2A2640" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"></path></svg>
 </a>
@@ -29,15 +29,35 @@ a{color:#178067}a:hover{color:#11614E}
 <span style="font-family: 'Noto Sans SC', sans-serif; font-size: 13px; font-weight: 500; color: #146E58; letter-spacing: .08em">听力 · tīnglì</span>
 <h1 style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 26px; font-weight: 600; line-height: 1.15">Listening</h1>
 </div>
-<button onClick="{{cycleLevel}}" aria-label="{{levelAria}}" style="height: 44px; padding: 0 14px; border-radius: 22px; border: 1.5px solid #AEE2CF; background: #E3F7EF; font: 600 13px Inter, sans-serif; color: #146E58; display: flex; align-items: center; gap: 6px; cursor: pointer; flex-shrink: 0">
-<span>{{level}}</span>
+<button type="button" onClick="{{toggleLevels}}" aria-expanded="{{levelOpen}}" aria-label="{{levelAria}}" style="height: 44px; padding: 0 14px; border-radius: 22px; border: 1.5px solid #AEE2CF; background: #E3F7EF; font: 600 13px Inter, sans-serif; color: #146E58; display: flex; align-items: center; gap: 6px; cursor: pointer; flex-shrink: 0">
+<span>{{levelLabel}}</span>
 <svg aria-hidden="true" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#146E58" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"></path></svg>
 </button>
+<sc-if value="{{levelOpen}}" hint-placeholder-val="{{ false }}">
+<div role="menu" aria-label="Select HSK level" style="position: absolute; right: 0; top: 52px; width: 256px; background: #FFFFFF; border-radius: 18px; border: 1px solid #CBEADF; padding: 6px; box-shadow: 0 14px 32px rgba(20,110,88,.18); display: flex; flex-direction: column; gap: 2px; z-index: 30">
+<sc-for list="{{levels}}" as="lv" hint-placeholder-count="7">
+<button type="button" role="menuitem" disabled="{{lv.locked}}" aria-disabled="{{lv.locked}}" onClick="{{lv.pick}}" style="min-height: 44px; padding: 6px 12px; border: 0; border-radius: 12px; background: {{lv.bg}}; display: flex; align-items: center; justify-content: space-between; gap: 8px; text-align: left; cursor: {{lv.cursor}}">
+<div style="display: flex; flex-direction: column; gap: 1px">
+<span style="font: 600 13px Inter, sans-serif; color: {{lv.color}}">{{lv.label}}</span>
+<sc-if value="{{lv.locked}}" hint-placeholder-val="{{ false }}">
+<span style="font-size: 11px; color: #6B6680">Pass the HSK 3 mock to unlock</span>
+</sc-if>
+</div>
+<sc-if value="{{lv.unlocked}}" hint-placeholder-val="{{ true }}">
+<span style="font-size: 11px; font-weight: 500; color: #6B6680; flex-shrink: 0">{{lv.wordsLabel}}</span>
+</sc-if>
+<sc-if value="{{lv.locked}}" hint-placeholder-val="{{ false }}">
+<svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#8C87A0" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink: 0"><rect x="5" y="11" width="14" height="10" rx="2"></rect><path d="M8 11V7a4 4 0 0 1 8 0v4"></path></svg>
+</sc-if>
+</button>
+</sc-for>
+</div>
+</sc-if>
 </header>
 
-<div role="tablist" aria-label="Clip type" style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; background: rgba(255,255,255,0.62); border-radius: 14px; padding: 4px; flex-shrink: 0">
-<sc-for list="{{tabs}}" as="t" hint-placeholder-count="4">
-<button role="tab" aria-selected="{{t.on}}" onClick="{{t.pick}}" style="height: 44px; border: 0; border-radius: 10px; background: {{t.bg}}; font: 600 12px Inter, sans-serif; color: {{t.color}}; cursor: pointer; padding: 0 4px; box-shadow: {{t.shadow}}">{{t.label}}</button>
+<div role="tablist" aria-label="Clip type" style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; background: rgba(255,255,255,0.62); border-radius: 14px; padding: 4px; flex-shrink: 0">
+<sc-for list="{{tabs}}" as="t" hint-placeholder-count="3">
+<button type="button" role="tab" aria-selected="{{t.on}}" onClick="{{t.pick}}" style="height: 44px; border: 0; border-radius: 10px; background: {{t.bg}}; font: 600 13px Inter, sans-serif; color: {{t.color}}; cursor: pointer; padding: 0 6px; box-shadow: {{t.shadow}}">{{t.label}}</button>
 </sc-for>
 </div>
 
@@ -48,10 +68,13 @@ a{color:#178067}a:hover{color:#11614E}
 
 <div style="display: flex; flex-direction: column; gap: 12px; flex-grow: 1; min-height: 0; overflow-y: auto">
 <sc-for list="{{clips}}" as="c" hint-placeholder-count="3">
-<a class="clip-card" href="ListeningPlayer.dc.html" style="text-decoration: none; color: #2A2640; background: #FFFFFF; border-radius: 22px; border: 1.5px solid {{c.border}}; padding: 16px; display: flex; flex-direction: column; gap: 10px; box-shadow: {{c.shadow}}">
-<div style="display: flex; align-items: center; justify-content: space-between; gap: 8px">
-<span style="font-size: 11px; font-weight: 600; color: {{c.badgeColor}}; background: {{c.badgeBg}}; padding: 4px 10px; border-radius: 10px; letter-spacing: .04em">{{c.typeLabel}}</span>
-<span style="font-size: 12px; font-weight: 500; color: #6B6680">{{c.meta}}</span>
+<a class="clip-card" href="ListeningPlayer.dc.html" style="text-decoration: none; color: #2A2640; background: #FFFFFF; border-radius: 22px; border: 1.5px solid {{c.border}}; padding: 15px 16px; display: flex; flex-direction: column; gap: 9px; box-shadow: {{c.shadow}}">
+<div style="display: flex; align-items: center; justify-content: space-between; gap: 6px">
+<div style="display: flex; align-items: center; gap: 6px; min-width: 0; flex-wrap: wrap">
+<span style="font-size: 10.5px; font-weight: 600; color: {{c.badgeColor}}; background: {{c.badgeBg}}; padding: 3px 8px; border-radius: 8px; letter-spacing: .04em">{{c.typeLabel}}</span>
+<span style="font-size: 10.5px; font-weight: 600; color: #146E58; background: #EFFBF6; border: 1px solid #C2E9DA; padding: 2px 7px; border-radius: 8px">{{c.examChip}}</span>
+</div>
+<span style="font-size: 11.5px; font-weight: 500; color: #6B6680; flex-shrink: 0">{{c.meta}}</span>
 </div>
 <div style="display: flex; align-items: center; gap: 12px">
 <div style="display: flex; flex-direction: column; gap: 2px; flex-grow: 1; min-width: 0">
@@ -72,7 +95,7 @@ a{color:#178067}a:hover{color:#11614E}
 <sc-if value="{{showTip}}" hint-placeholder-val="{{ false }}">
 <div style="background: rgba(255,255,255,0.72); border-radius: 18px; padding: 14px 16px; display: flex; align-items: center; gap: 12px; font-size: 13px; color: #6B6680">
 <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#1F9E80" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink: 0"><path d="M4 14v-2a8 8 0 0 1 16 0v2"></path><rect x="3" y="14" width="4.5" height="6.5" rx="1.6"></rect><rect x="16.5" y="14" width="4.5" height="6.5" rx="1.6"></rect></svg>
-<span>Transcripts stay hidden while you listen so your ears lead first.</span>
+<span>Practice with replay &amp; 0.75×, or switch on Exam conditions inside the player.</span>
 </div>
 </sc-if>
 </div>
@@ -96,7 +119,7 @@ a{color:#178067}a:hover{color:#11614E}
 </div>
 <div style="display: flex; flex-direction: column; gap: 2px; flex-grow: 1; min-width: 0">
 <span style="font-weight: 600; font-size: 15px">All caught up</span>
-<span style="font-size: 13px; color: #6B6680">No missed phrases in {{level}}</span>
+<span style="font-size: 13px; color: #6B6680">No missed phrases in {{levelLabel}}</span>
 </div>
 </div>
 </sc-if>
@@ -104,22 +127,102 @@ a{color:#178067}a:hover{color:#11614E}
 </div>
 </x-dc>
 <script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+var LEVELS = [
+  { level: 1, label: 'HSK 1', words: 300 },
+  { level: 2, label: 'HSK 2', words: 500 },
+  { level: 3, label: 'HSK 3', words: 1000 },
+  { level: 4, label: 'HSK 4', words: 2000 },
+  { level: 5, label: 'HSK 5', words: 3600 },
+  { level: 6, label: 'HSK 6', words: 5400 },
+  { level: 7, label: 'HSK 7–9', words: 11000 }
+];
+var DEFAULT_LEVEL = 3;
+var HIGHEST_UNLOCKED = 3;
+
+var TABS_BY_LEVEL = {
+  1: [
+    { id: 'all', label: 'All' },
+    { id: 'phrases', label: 'Phrases' },
+    { id: 'dialogue', label: 'Dialogues' }
+  ],
+  2: [
+    { id: 'all', label: 'All' },
+    { id: 'dialogue', label: 'Dialogues' },
+    { id: 'monologue', label: 'Monologues' }
+  ],
+  3: [
+    { id: 'all', label: 'All' },
+    { id: 'dialogue', label: 'Dialogues' },
+    { id: 'monologue', label: 'Monologues' }
+  ]
+};
+
+var HEADING_SUFFIX = {
+  all: 'ALL CLIPS',
+  phrases: 'WORDS & PHRASES',
+  dialogue: 'DIALOGUES',
+  monologue: 'MONOLOGUES'
+};
+
+var CLIPS_BY_LEVEL = {
+  1: [
+    { id: 'hsk1-rest', type: 'dialogue', typeLabel: '2-TURN DIALOGUE', examChip: 'HSK 1 · Listening 3', titleEn: 'At the restaurant', titleZh: '在饭店', pinyin: 'zài fàndiàn', durationSec: 14, questionCount: 3, speakers: '2 speakers · Female & Male', status: 'Recommended', featured: true, missed: false },
+    { id: 'hsk1-weather', type: 'phrases', typeLabel: 'SHORT PHRASES', examChip: 'HSK 1 · Listening 1', titleEn: 'Weather today', titleZh: '今天的天气', pinyin: 'jīntiān de tiānqì', durationSec: 12, questionCount: 3, speakers: '1 speaker · 3 phrases', status: 'Unplayed', featured: false, missed: false },
+    { id: 'hsk1-fruit', type: 'dialogue', typeLabel: 'Q&A DIALOGUE', examChip: 'HSK 1 · Listening 2', titleEn: 'Buying fruit', titleZh: '买水果', pinyin: 'mǎi shuǐguǒ', durationSec: 16, questionCount: 3, speakers: '2 speakers · Female & Male', status: 'Unplayed', featured: false, missed: false }
+  ],
+  2: [
+    { id: 'hsk2-subway', type: 'dialogue', typeLabel: '4-TURN DIALOGUE', examChip: 'HSK 2 · Listening 3', titleEn: 'Taking the subway', titleZh: '坐地铁', pinyin: 'zuò dìtiě', durationSec: 20, questionCount: 3, speakers: '2 speakers · Female & Male', status: 'Recommended', featured: true, missed: false },
+    { id: 'hsk2-way', type: 'dialogue', typeLabel: 'ROUTE DIALOGUE', examChip: 'HSK 2 · Listening 2', titleEn: 'Asking for directions', titleZh: '问路', pinyin: 'wèn lù', durationSec: 18, questionCount: 3, speakers: '2 speakers · Female & Male', status: 'Unplayed', featured: false, missed: false },
+    { id: 'hsk2-trip', type: 'monologue', typeLabel: 'ANNOUNCEMENT', examChip: 'HSK 2 · Listening 1', titleEn: 'A trip by plane', titleZh: '坐飞机去旅游', pinyin: 'zuò fēijī qù lǚyóu', durationSec: 24, questionCount: 3, speakers: '1 speaker · Narrator', status: 'Unplayed', featured: false, missed: false }
+  ],
+  3: [
+    { id: 'hsk3-dialogue-cafe', type: 'dialogue', typeLabel: '6-TURN DIALOGUE', examChip: 'HSK 3 · Listening 2', titleEn: 'At the coffee shop', titleZh: '在咖啡店', pinyin: 'zài kāfēidiàn', durationSec: 42, questionCount: 3, speakers: '2 speakers · Female & Male', status: '2 / 3 · Review', featured: true, missed: true },
+    { id: 'hsk3-dialogue-office', type: 'dialogue', typeLabel: '6-TURN DIALOGUE', examChip: 'HSK 3 · Listening 2', titleEn: 'At the office', titleZh: '在办公室', pinyin: 'zài bàngōngshì', durationSec: 44, questionCount: 3, speakers: '2 speakers · Female & Male', status: 'Unplayed', featured: false, missed: false },
+    { id: 'hsk3-monologue-train', type: 'monologue', typeLabel: 'MONOLOGUE · PA', examChip: 'HSK 3 · Listening 3', titleEn: 'The train to Shanghai', titleZh: '去上海的火车', pinyin: 'qù Shànghǎi de huǒchē', durationSec: 38, questionCount: 3, speakers: '1 speaker · Station PA', status: 'Unplayed', featured: false, missed: false }
+  ]
+};
+
+function levelById(id) {
+  return LEVELS.find(function (l) { return l.level === id; }) || LEVELS.find(function (l) { return l.level === DEFAULT_LEVEL; });
+}
+function fmtCount(n) {
+  return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+}
+function fmtDuration(sec) {
+  var m = Math.floor(sec / 60), s = sec % 60;
+  return m + ':' + (s < 10 ? '0' : '') + s;
+}
+function plural(n, word) {
+  return n + ' ' + (n === 1 ? word : word + 's');
+}
+
 class Component extends DCLogic {
   constructor(p) {
     super(p);
-    this.state = { filter: 'all', levelIdx: 2 };
-    this.levels = ['HSK 1', 'HSK 2', 'HSK 3', 'HSK 4', 'HSK 5', 'HSK 6', 'HSK 7–9'];
-    this.cycleLevel = () => this.setState({ levelIdx: (this.state.levelIdx + 1) % this.levels.length });
+    this.state = { filter: 'all', level: DEFAULT_LEVEL, levelOpen: false };
+    this.toggleLevels = () => this.setState({ levelOpen: !this.state.levelOpen });
   }
   renderVals() {
     var self = this, st = this.state;
-    var level = this.levels[st.levelIdx];
-    var tabDefs = [
-      { id: 'all', label: 'All' },
-      { id: 'dialogue', label: 'Dialogues' },
-      { id: 'sentences', label: 'Sentences' },
-      { id: 'story', label: 'Stories' }
-    ];
+    var curLevel = levelById(st.level);
+    var levels = LEVELS.map(function (l) {
+      var locked = l.level > HIGHEST_UNLOCKED;
+      var on = l.level === curLevel.level;
+      return {
+        label: l.label,
+        wordsLabel: fmtCount(l.words) + ' words',
+        locked: locked,
+        unlocked: !locked,
+        bg: on ? '#E3F7EF' : 'transparent',
+        color: locked ? '#8C87A0' : (on ? '#146E58' : '#2A2640'),
+        cursor: locked ? 'not-allowed' : 'pointer',
+        pick: function () {
+          if (locked) return;
+          self.setState({ level: l.level, filter: 'all', levelOpen: false });
+        }
+      };
+    });
+    var tabDefs = TABS_BY_LEVEL[curLevel.level] || TABS_BY_LEVEL[DEFAULT_LEVEL];
     var tabs = tabDefs.map(function (t) {
       var on = st.filter === t.id;
       return {
@@ -131,53 +234,17 @@ class Component extends DCLogic {
         pick: function () { self.setState({ filter: t.id }); }
       };
     });
-    var clipsByLevel = {
-      'HSK 1': [
-        { id: 'hsk1-rest', type: 'dialogue', typeLabel: 'SHORT DIALOGUE', titleEn: 'At the restaurant', titleZh: '在饭店', pinyin: 'zài fàndiàn', meta: '0:14 · 2 questions', speakers: '2 speakers · Female & Male', status: 'Recommended', featured: true, missed: false },
-        { id: 'hsk1-weather', type: 'sentences', typeLabel: 'SINGLE SENTENCES', titleEn: 'Weather today', titleZh: '今天的天气', pinyin: 'jīntiān de tiānqì', meta: '0:12 · 3 questions', speakers: '1 speaker · 3 quick clips', status: 'Unplayed', featured: false, missed: false },
-        { id: 'hsk1-fruit', type: 'story', typeLabel: 'MINI STORY', titleEn: 'Buying fruit', titleZh: '买水果', pinyin: 'mǎi shuǐguǒ', meta: '0:16 · 3 questions', speakers: '1 speaker · Narrator', status: 'Unplayed', featured: false, missed: false }
-      ],
-      'HSK 2': [
-        { id: 'hsk2-subway', type: 'dialogue', typeLabel: 'SHORT DIALOGUE', titleEn: 'Taking the subway', titleZh: '坐地铁', pinyin: 'zuò dìtiě', meta: '0:20 · 3 questions', speakers: '2 speakers · Female & Male', status: 'Recommended', featured: true, missed: false },
-        { id: 'hsk2-way', type: 'sentences', typeLabel: 'SINGLE SENTENCES', titleEn: 'Asking for directions', titleZh: '问路', pinyin: 'wèn lù', meta: '0:18 · 3 questions', speakers: '1 speaker · 3 quick clips', status: 'Unplayed', featured: false, missed: false },
-        { id: 'hsk2-trip', type: 'story', typeLabel: 'MINI STORY', titleEn: 'A trip by plane', titleZh: '坐飞机去旅游', pinyin: 'zuò fēijī qù lǚyóu', meta: '0:24 · 3 questions', speakers: '1 speaker · Narrator', status: 'Unplayed', featured: false, missed: false }
-      ],
-      'HSK 3': [
-        { id: 'cafe', type: 'dialogue', typeLabel: 'SHORT DIALOGUE', titleEn: 'At the coffee shop', titleZh: '在咖啡店', pinyin: 'zài kāfēidiàn', meta: '0:28 · 3 questions', speakers: '2 speakers · Female & Male', status: '2 / 3 · Review', featured: true, missed: true },
-        { id: 'daily', type: 'sentences', typeLabel: 'SINGLE SENTENCES', titleEn: 'Everyday sentences', titleZh: '生活中的句子', pinyin: 'shēnghuó zhōng de jùzi', meta: '0:22 · 4 questions', speakers: '1 speaker · 4 quick clips', status: 'Unplayed', featured: false, missed: false },
-        { id: 'station', type: 'story', typeLabel: 'ANNOUNCEMENT', titleEn: 'The train to Shanghai', titleZh: '去上海的火车', pinyin: 'qù Shànghǎi de huǒchē', meta: '0:32 · 3 questions', speakers: '1 speaker · Station PA', status: 'Unplayed', featured: false, missed: false }
-      ],
-      'HSK 4': [
-        { id: 'hsk4-interview', type: 'dialogue', typeLabel: 'SHORT DIALOGUE', titleEn: 'Job interview', titleZh: '工作面试', pinyin: 'gōngzuò miànshì', meta: '0:42 · 4 questions', speakers: '2 speakers · Female & Male', status: 'Recommended', featured: true, missed: false },
-        { id: 'hsk4-shop', type: 'sentences', typeLabel: 'SINGLE SENTENCES', titleEn: 'Online shopping', titleZh: '网上购物', pinyin: 'wǎngshang gòuwù', meta: '0:36 · 4 questions', speakers: '1 speaker · 4 quick clips', status: 'Unplayed', featured: false, missed: false },
-        { id: 'hsk4-notice', type: 'story', typeLabel: 'ANNOUNCEMENT', titleEn: 'Office notice', titleZh: '公司通知', pinyin: 'gōngsī tōngzhī', meta: '0:48 · 4 questions', speakers: '1 speaker · Office PA', status: 'Unplayed', featured: false, missed: false }
-      ],
-      'HSK 5': [
-        { id: 'hsk5-project', type: 'dialogue', typeLabel: 'SHORT DIALOGUE', titleEn: 'Discussing a project', titleZh: '讨论项目', pinyin: 'tǎolùn xiàngmù', meta: '0:58 · 4 questions', speakers: '2 speakers · Female & Male', status: 'Recommended', featured: true, missed: false },
-        { id: 'hsk5-work', type: 'sentences', typeLabel: 'SINGLE SENTENCES', titleEn: 'Workplace expressions', titleZh: '职场表达', pinyin: 'zhíchǎng biǎodá', meta: '0:50 · 4 questions', speakers: '1 speaker · 4 quick clips', status: 'Unplayed', featured: false, missed: false },
-        { id: 'hsk5-traffic', type: 'story', typeLabel: 'NEWS REPORT', titleEn: 'City traffic report', titleZh: '城市交通报告', pinyin: 'chéngshì jiāotōng bàogào', meta: '1:08 · 5 questions', speakers: '1 speaker · Radio host', status: 'Unplayed', featured: false, missed: false }
-      ],
-      'HSK 6': [
-        { id: 'hsk6-ai', type: 'dialogue', typeLabel: 'DISCUSSION', titleEn: 'AI and education', titleZh: '人工智能与教育', pinyin: 'réngōng zhìnéng yǔ jiàoyù', meta: '1:15 · 5 questions', speakers: '2 speakers · Female & Male', status: 'Recommended', featured: true, missed: false },
-        { id: 'hsk6-idioms', type: 'sentences', typeLabel: 'SINGLE SENTENCES', titleEn: 'Idioms in speech', titleZh: '成语运用', pinyin: 'chéngyǔ yùnyòng', meta: '0:55 · 4 questions', speakers: '1 speaker · 4 quick clips', status: 'Unplayed', featured: false, missed: false },
-        { id: 'hsk6-env', type: 'story', typeLabel: 'NEWS BRIEF', titleEn: 'Environmental policy', titleZh: '环保政策', pinyin: 'huánbǎo zhèngcè', meta: '1:24 · 5 questions', speakers: '1 speaker · News anchor', status: 'Unplayed', featured: false, missed: false }
-      ],
-      'HSK 7–9': [
-        { id: 'hsk7-ethics', type: 'dialogue', typeLabel: 'PANEL DEBATE', titleEn: 'Tech ethics debate', titleZh: '科技伦理辩论', pinyin: 'kējì lúnlǐ biànlùn', meta: '1:45 · 5 questions', speakers: '2 speakers · Panelists', status: 'Recommended', featured: true, missed: false },
-        { id: 'hsk7-academic', type: 'sentences', typeLabel: 'SINGLE SENTENCES', titleEn: 'Academic discourse', titleZh: '学术话语', pinyin: 'xuéshù huàyǔ', meta: '1:10 · 5 questions', speakers: '1 speaker · Lecturer', status: 'Unplayed', featured: false, missed: false },
-        { id: 'hsk7-econ', type: 'story', typeLabel: 'COMMENTARY', titleEn: 'Economic outlook', titleZh: '经济展望', pinyin: 'jīngjì zhǎnwàng', meta: '1:55 · 5 questions', speakers: '1 speaker · Analyst', status: 'Unplayed', featured: false, missed: false }
-      ]
-    };
-    var allClips = clipsByLevel[level] || clipsByLevel['HSK 3'];
+    var allClips = CLIPS_BY_LEVEL[curLevel.level] || CLIPS_BY_LEVEL[DEFAULT_LEVEL];
     var missedClips = allClips.filter(function (c) { return c.missed; });
     var filtered = st.filter === 'all' ? allClips : allClips.filter(function (c) { return c.type === st.filter; });
     var clips = filtered.map(function (c) {
       return {
         typeLabel: c.typeLabel,
+        examChip: c.examChip,
         titleEn: c.titleEn,
         titleZh: c.titleZh,
         pinyin: c.pinyin,
-        meta: c.meta,
+        meta: fmtDuration(c.durationSec) + ' · ' + plural(c.questionCount, 'Q'),
         speakers: c.speakers,
         status: c.status,
         border: c.featured ? '#157A62' : '#E2F0EA',
@@ -189,22 +256,18 @@ class Component extends DCLogic {
         statusColor: c.missed ? '#B83B33' : (c.featured ? '#146E58' : '#6B6680')
       };
     });
-    var headingMap = {
-      all: level + ' · ALL CLIP TYPES',
-      dialogue: level + ' · SHORT DIALOGUES',
-      sentences: level + ' · SINGLE SENTENCES',
-      story: level + ' · STORIES & REPORTS'
-    };
     var missedSubtitle = missedClips.length === 1
       ? '1 clip · ' + missedClips[0].titleEn + ' (1 missed phrase)'
-      : missedClips.length + ' clips with missed phrases';
+      : plural(missedClips.length, 'clip') + ' with missed phrases';
     return {
-      level: level,
-      levelAria: 'Change level, current ' + level,
-      cycleLevel: this.cycleLevel,
+      levelLabel: curLevel.label,
+      levelAria: 'Select HSK level, current ' + curLevel.label,
+      levelOpen: st.levelOpen,
+      toggleLevels: this.toggleLevels,
+      levels: levels,
       tabs: tabs,
-      listHeading: headingMap[st.filter],
-      clipCountLabel: clips.length + (clips.length === 1 ? ' clip' : ' clips'),
+      listHeading: curLevel.label + ' · ' + (HEADING_SUFFIX[st.filter] || 'ALL CLIPS'),
+      clipCountLabel: plural(clips.length, 'clip'),
       clips: clips,
       showTip: clips.length < 3,
       hasMissed: missedClips.length > 0,

@@ -14,7 +14,7 @@ body{margin:0;background:#E5F7F0}
 a{color:#178067}a:hover{color:#11614E}
 </style>
 </helmet>
-<div style="position: relative; isolation: isolate; overflow: hidden; width: 390px; height: 844px; box-sizing: border-box; background: linear-gradient(160deg, #EFFBF6 0%, #CFF3E6 100%); font-family: Inter, system-ui, sans-serif; color: #2A2640; display: flex; flex-direction: column; padding: 48px 20px 22px; gap: 12px">
+<div style="position: relative; isolation: isolate; overflow: hidden; width: 390px; height: 844px; box-sizing: border-box; background: linear-gradient(160deg, #EFFBF6 0%, #CFF3E6 100%); font-family: Inter, system-ui, sans-serif; color: #2A2640; display: flex; flex-direction: column; padding: 48px 20px 22px; gap: 11px">
 
 <svg aria-hidden="true" width="300" height="300" viewBox="0 0 300 300" style="position: absolute; z-index: -1; right: -90px; bottom: -70px"><circle cx="150" cy="150" r="142" fill="none" stroke="#1F9E80" stroke-opacity=".09" stroke-width="2"></circle><circle cx="150" cy="150" r="106" fill="none" stroke="#1F9E80" stroke-opacity=".13" stroke-width="2"></circle><circle cx="150" cy="150" r="70" fill="none" stroke="#1F9E80" stroke-opacity=".16" stroke-width="2"></circle></svg>
 
@@ -23,26 +23,41 @@ a{color:#178067}a:hover{color:#11614E}
 <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#2A2640" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"></path></svg>
 </a>
 <div style="flex-grow: 1; display: flex; flex-direction: column; gap: 6px">
-<div style="display: flex; justify-content: space-between; font-size: 12px; font-weight: 600"><span style="color: #146E58; letter-spacing: .04em">LISTEN · HSK 3</span><span style="color: #6B6680">Step 1 / 2</span></div>
+<div style="display: flex; justify-content: space-between; font-size: 12px; font-weight: 600"><span style="color: #146E58; letter-spacing: .04em">{{headerLabel}}</span><span style="color: #6B6680">Step 1 / 2</span></div>
 <div style="height: 6px; border-radius: 3px; background: rgba(255,255,255,.75); overflow: hidden"><div style="width: 50%; height: 100%; background: #1F9E80; border-radius: 3px"></div></div>
 </div>
 </header>
 
-<section style="background: #FFFFFF; border-radius: 24px; padding: 18px; display: flex; flex-direction: column; gap: 14px; box-shadow: 0 8px 24px rgba(31,158,128,.12); flex-shrink: 0">
-<div style="display: flex; align-items: flex-start; justify-content: space-between; gap: 10px">
-<div style="display: flex; flex-direction: column; gap: 2px">
-<span style="font-size: 11px; font-weight: 600; color: #146E58; letter-spacing: .06em">SHORT DIALOGUE · 2 SPEAKERS</span>
-<h1 style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 21px; font-weight: 600; line-height: 1.2">At the coffee shop</h1>
-<span style="font-family: 'Noto Sans SC', sans-serif; font-size: 13px; color: #6B6680">在咖啡店 · zài kāfēidiàn</span>
+<section style="background: #FFFFFF; border-radius: 24px; padding: 15px 16px; display: flex; flex-direction: column; gap: 12px; box-shadow: 0 8px 24px rgba(31,158,128,.12); flex-shrink: 0">
+<div style="display: flex; align-items: flex-start; justify-content: space-between; gap: 8px">
+<div style="display: flex; flex-direction: column; gap: 2px; min-width: 0">
+<div style="display: flex; align-items: center; gap: 6px; flex-wrap: wrap">
+<span style="font-size: 10.5px; font-weight: 600; color: #146E58; letter-spacing: .05em">{{clipMetaTop}}</span>
+<span style="font-size: 10.5px; font-weight: 600; color: #146E58; background: #EFFBF6; border: 1px solid #C2E9DA; padding: 2px 7px; border-radius: 8px">{{examPart}}</span>
 </div>
-<span style="font-size: 12px; font-weight: 600; color: #146E58; background: #E3F7EF; padding: 5px 10px; border-radius: 12px; flex-shrink: 0">{{sentenceTag}}</span>
+<h1 style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 20px; font-weight: 600; line-height: 1.2">{{titleEn}}</h1>
+<span style="font-family: 'Noto Sans SC', sans-serif; font-size: 13px; color: #6B6680">{{titleZh}} · {{titlePinyin}}</span>
+</div>
+<span style="font-size: 11.5px; font-weight: 600; color: #146E58; background: #E3F7EF; padding: 5px 9px; border-radius: 10px; flex-shrink: 0">{{sentenceTag}}</span>
 </div>
 
-<div style="display: flex; flex-direction: column; gap: 8px">
-<div role="group" aria-label="Audio waveform by sentence" style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px">
-<sc-for list="{{segments}}" as="seg" hint-placeholder-count="4">
-<button onClick="{{seg.seek}}" aria-label="{{seg.aria}}" style="height: 52px; border: 1px solid {{seg.border}}; border-radius: 12px; background: {{seg.bg}}; padding: 0 5px; cursor: pointer; display: flex; align-items: center; justify-content: space-between; gap: 2px">
-<sc-for list="{{seg.bars}}" as="b" hint-placeholder-count="7">
+<div style="display: flex; align-items: center; justify-content: space-between; gap: 10px; background: {{examRowBg}}; border: 1px solid {{examRowBorder}}; border-radius: 14px; padding: 8px 12px">
+<div style="display: flex; flex-direction: column; gap: 1px; min-width: 0">
+<span style="font-size: 12.5px; font-weight: 600; color: {{examTitleColor}}">Exam conditions</span>
+<span style="font-size: 11px; color: #6B6680">{{examHint}}</span>
+</div>
+<button type="button" role="switch" aria-checked="{{examMode}}" aria-label="Toggle exam conditions" onClick="{{toggleExamMode}}" style="width: 48px; height: 28px; min-height: 44px; padding: 8px 0; border: 0; background: transparent; display: flex; align-items: center; cursor: pointer; flex-shrink: 0">
+<span style="width: 48px; height: 28px; border-radius: 14px; background: {{switchTrackBg}}; padding: 3px; box-sizing: border-box; display: flex; align-items: center; justify-content: {{switchJustify}}; transition: background .15s ease">
+<span style="width: 22px; height: 22px; border-radius: 11px; background: #FFFFFF; box-shadow: 0 1px 4px rgba(0,0,0,.18)"></span>
+</span>
+</button>
+</div>
+
+<div style="display: flex; flex-direction: column; gap: 7px">
+<div role="group" aria-label="Audio waveform by line" style="display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 5px">
+<sc-for list="{{segments}}" as="seg" hint-placeholder-count="6">
+<button type="button" disabled="{{seg.locked}}" aria-disabled="{{seg.locked}}" onClick="{{seg.seek}}" aria-label="{{seg.aria}}" style="height: 48px; border: 1px solid {{seg.border}}; border-radius: 10px; background: {{seg.bg}}; padding: 0 4px; cursor: {{seg.cursor}}; display: flex; align-items: center; justify-content: space-between; gap: 2px">
+<sc-for list="{{seg.bars}}" as="b" hint-placeholder-count="4">
 <span aria-hidden="true" style="display: block; width: 4px; height: {{b.h}}px; border-radius: 2px; background: {{b.color}}"></span>
 </sc-for>
 </button>
@@ -50,61 +65,66 @@ a{color:#178067}a:hover{color:#11614E}
 </div>
 <div style="display: flex; justify-content: space-between; align-items: center; font-size: 12px; font-weight: 500; color: #6B6680">
 <span>{{elapsedLabel}}</span>
-<span style="color: #146E58; font-weight: 600">{{playerStatus}}</span>
+<span style="color: {{statusColor}}; font-weight: 600">{{playerStatus}}</span>
 <span>{{durationLabel}}</span>
 </div>
 </div>
 
-<div style="display: flex; align-items: center; justify-content: space-between; gap: 10px; padding-top: 2px">
-<button onClick="{{toggleSpeed}}" aria-label="{{speedAria}}" style="height: 44px; min-width: 72px; padding: 0 14px; border-radius: 22px; border: 1.5px solid {{speedBorder}}; background: {{speedBg}}; font: 600 14px Inter, sans-serif; color: {{speedColor}}; cursor: pointer">{{speedLabel}}</button>
+<div style="display: flex; align-items: center; justify-content: space-between; gap: 10px">
+<button type="button" disabled="{{examMode}}" aria-disabled="{{examMode}}" onClick="{{toggleSpeed}}" aria-label="{{speedAria}}" style="height: 44px; min-width: 72px; padding: 0 14px; border-radius: 22px; border: 1.5px solid {{speedBorder}}; background: {{speedBg}}; font: 600 14px Inter, sans-serif; color: {{speedColor}}; cursor: {{practiceCursor}}; opacity: {{practiceOpacity}}">{{speedLabel}}</button>
 
-<button onClick="{{togglePlay}}" aria-label="{{playAria}}" style="width: 64px; height: 64px; border-radius: 32px; border: 0; background: #157A62; display: flex; align-items: center; justify-content: center; cursor: pointer; box-shadow: 0 8px 20px rgba(21,122,98,.30)">
-<sc-if value="{{isPlaying}}" hint-placeholder-val="{{ false }}">
-<svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="#FFFFFF"><rect x="6" y="5" width="4.5" height="14" rx="1.5"></rect><rect x="13.5" y="5" width="4.5" height="14" rx="1.5"></rect></svg>
+<button type="button" disabled="{{playLocked}}" aria-disabled="{{playLocked}}" onClick="{{togglePlay}}" aria-label="{{playAria}}" style="width: 60px; height: 60px; border-radius: 30px; border: 0; background: {{playBtnBg}}; display: flex; align-items: center; justify-content: center; cursor: {{playBtnCursor}}; box-shadow: 0 8px 20px rgba(21,122,98,.28)">
+<sc-if value="{{showPauseIcon}}" hint-placeholder-val="{{ false }}">
+<svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="#FFFFFF"><rect x="6" y="5" width="4.5" height="14" rx="1.5"></rect><rect x="13.5" y="5" width="4.5" height="14" rx="1.5"></rect></svg>
 </sc-if>
-<sc-if value="{{isPaused}}" hint-placeholder-val="{{ true }}">
-<svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="#FFFFFF"><path d="M8 5.5v13l11-6.5-11-6.5z"></path></svg>
+<sc-if value="{{showPlayingWaves}}" hint-placeholder-val="{{ false }}">
+<svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9H4z"></path><path d="M16.5 8.5a5 5 0 0 1 0 7"></path></svg>
+</sc-if>
+<sc-if value="{{showPlayIcon}}" hint-placeholder-val="{{ true }}">
+<svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="#FFFFFF"><path d="M8 5.5v13l11-6.5-11-6.5z"></path></svg>
 </sc-if>
 </button>
 
-<button onClick="{{replaySentence}}" aria-label="Replay last sentence" style="height: 44px; min-width: 72px; padding: 0 12px; border-radius: 22px; border: 1.5px solid #D3ECE3; background: #F3FBF8; font: 600 12px Inter, sans-serif; color: #146E58; display: flex; align-items: center; justify-content: center; gap: 5px; cursor: pointer">
+<button type="button" disabled="{{examMode}}" aria-disabled="{{examMode}}" onClick="{{replaySentence}}" aria-label="Replay current or previous line" style="height: 44px; min-width: 72px; padding: 0 12px; border-radius: 22px; border: 1.5px solid #D3ECE3; background: #F3FBF8; font: 600 12px Inter, sans-serif; color: #146E58; display: flex; align-items: center; justify-content: center; gap: 5px; cursor: {{practiceCursor}}; opacity: {{practiceOpacity}}">
 <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#146E58" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7"></path><path d="M3 4v5h5"></path></svg>
 <span>Line</span>
 </button>
 </div>
 </section>
 
-<section style="background: #FFFFFF; border-radius: 22px; padding: 16px; display: flex; flex-direction: column; gap: 12px; box-shadow: 0 6px 20px rgba(31,158,128,.09); flex-grow: 1; min-height: 0">
-<div style="display: flex; flex-direction: column; gap: 8px; flex-shrink: 0">
+<section style="background: #FFFFFF; border-radius: 22px; padding: 14px 16px; display: flex; flex-direction: column; gap: 10px; box-shadow: 0 6px 20px rgba(31,158,128,.09); flex-grow: 1; min-height: 0">
+<div style="display: flex; flex-direction: column; gap: 7px; flex-shrink: 0">
 <div style="display: flex; align-items: center; justify-content: space-between">
 <span style="font-size: 11px; font-weight: 600; color: #6B6680; letter-spacing: .06em">TRANSCRIPT</span>
 <span style="font-size: 11px; font-weight: 600; color: #146E58">{{stageBadge}}</span>
 </div>
-<div role="group" aria-label="Transcript reveal level" style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; background: #F1F8F5; padding: 3px; border-radius: 14px">
+<div role="group" aria-label="Transcript reveal level" style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; background: #F1F8F5; padding: 3px; border-radius: 14px; opacity: {{practiceOpacity}}">
 <sc-for list="{{stages}}" as="s" hint-placeholder-count="4">
-<button onClick="{{s.pick}}" aria-pressed="{{s.on}}" style="height: 44px; border: 0; border-radius: 11px; background: {{s.bg}}; font: 600 12px Inter, sans-serif; color: {{s.color}}; cursor: pointer; padding: 0 4px">{{s.label}}</button>
+<button type="button" disabled="{{examMode}}" aria-disabled="{{examMode}}" onClick="{{s.pick}}" aria-pressed="{{s.on}}" style="height: 44px; border: 0; border-radius: 11px; background: {{s.bg}}; font: 600 12px Inter, sans-serif; color: {{s.color}}; cursor: {{practiceCursor}}; padding: 0 4px">{{s.label}}</button>
 </sc-for>
 </div>
 </div>
 
 <sc-if value="{{isHidden}}" hint-placeholder-val="{{ true }}">
-<div style="flex-grow: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; gap: 10px; padding: 12px 16px; background: #F6FCF9; border: 1.5px dashed #BBE6D6; border-radius: 16px">
-<div style="width: 44px; height: 44px; border-radius: 22px; background: #E3F7EF; display: flex; align-items: center; justify-content: center">
-<svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#1F9E80" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 14v-2a8 8 0 0 1 16 0v2"></path><rect x="3" y="14" width="4.5" height="6.5" rx="1.6"></rect><rect x="16.5" y="14" width="4.5" height="6.5" rx="1.6"></rect></svg>
+<div style="flex-grow: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; gap: 8px; padding: 10px 14px; background: #F6FCF9; border: 1.5px dashed #BBE6D6; border-radius: 16px">
+<div style="width: 40px; height: 40px; border-radius: 20px; background: #E3F7EF; display: flex; align-items: center; justify-content: center">
+<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#1F9E80" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 14v-2a8 8 0 0 1 16 0v2"></path><rect x="3" y="14" width="4.5" height="6.5" rx="1.6"></rect><rect x="16.5" y="14" width="4.5" height="6.5" rx="1.6"></rect></svg>
 </div>
-<span style="font-family: 'Space Grotesk', sans-serif; font-size: 16px; font-weight: 600; color: #2A2640">Transcript hidden</span>
-<span style="font-size: 13px; color: #6B6680; line-height: 1.45">Listen once without reading first. Reveal hanzi, pinyin, or English one layer at a time if you get stuck.</span>
-<button onClick="{{nextStage}}" style="margin-top: 4px; height: 44px; padding: 0 18px; border-radius: 14px; border: 1.5px solid #157A62; background: #FFFFFF; font: 600 14px Inter, sans-serif; color: #146E58; cursor: pointer">Reveal hanzi (汉字 · hànzì)</button>
+<span style="font-family: 'Space Grotesk', sans-serif; font-size: 15px; font-weight: 600; color: #2A2640">{{hiddenTitle}}</span>
+<span style="font-size: 12.5px; color: #6B6680; line-height: 1.4">{{hiddenBody}}</span>
+<sc-if value="{{canReveal}}" hint-placeholder-val="{{ true }}">
+<button type="button" onClick="{{nextStage}}" style="margin-top: 2px; height: 44px; padding: 0 16px; border-radius: 14px; border: 1.5px solid #157A62; background: #FFFFFF; font: 600 13.5px Inter, sans-serif; color: #146E58; cursor: pointer">Reveal hanzi (汉字 · hànzì)</button>
+</sc-if>
 </div>
 </sc-if>
 
 <sc-if value="{{isRevealed}}" hint-placeholder-val="{{ false }}">
-<div style="display: flex; flex-direction: column; gap: 10px; flex-grow: 1; min-height: 0; overflow-y: auto; padding-right: 2px">
-<sc-for list="{{lines}}" as="ln" hint-placeholder-count="4">
-<div style="background: {{ln.bg}}; border: 1px solid {{ln.border}}; border-radius: 14px; padding: 10px 12px; display: flex; gap: 10px; align-items: flex-start">
+<div style="display: flex; flex-direction: column; gap: 8px; flex-grow: 1; min-height: 0; overflow-y: auto; padding-right: 2px">
+<sc-for list="{{lines}}" as="ln" hint-placeholder-count="6">
+<div style="background: {{ln.bg}}; border: 1px solid {{ln.border}}; border-radius: 14px; padding: 9px 11px; display: flex; gap: 9px; align-items: flex-start">
 <span style="width: 24px; height: 24px; border-radius: 12px; background: {{ln.badgeBg}}; color: {{ln.badgeColor}}; font: 600 11px Inter, sans-serif; display: flex; align-items: center; justify-content: center; flex-shrink: 0; margin-top: 2px">{{ln.speaker}}</span>
 <div style="display: flex; flex-direction: column; gap: 3px; flex-grow: 1; min-width: 0">
-<span style="font-family: 'Noto Sans SC', sans-serif; font-size: 15px; font-weight: 500; line-height: 1.45; color: #2A2640">{{ln.zh}}</span>
+<span style="font-family: 'Noto Sans SC', sans-serif; font-size: 14.5px; font-weight: 500; line-height: 1.45; color: #2A2640">{{ln.zh}}</span>
 <sc-if value="{{showPinyin}}" hint-placeholder-val="{{ false }}">
 <span style="font-size: 12px; color: #146E58; line-height: 1.4">{{ln.py}}</span>
 </sc-if>
@@ -115,69 +135,172 @@ a{color:#178067}a:hover{color:#11614E}
 </div>
 </sc-for>
 </div>
-<button onClick="{{nextStage}}" style="height: 44px; border-radius: 14px; border: 1.5px solid #CBEADF; background: #F3FBF8; font: 600 13px Inter, sans-serif; color: #146E58; cursor: pointer; flex-shrink: 0">{{nextStageLabel}}</button>
+<button type="button" onClick="{{nextStage}}" style="height: 44px; border-radius: 14px; border: 1.5px solid #CBEADF; background: #F3FBF8; font: 600 13px Inter, sans-serif; color: #146E58; cursor: pointer; flex-shrink: 0">{{nextStageLabel}}</button>
 </sc-if>
 </section>
 
-<a href="ListeningQuiz.dc.html" style="height: 54px; border-radius: 18px; background: #157A62; color: #FFFFFF; text-decoration: none; display: flex; align-items: center; justify-content: center; font: 600 16px Inter, sans-serif; box-shadow: 0 6px 18px rgba(21,122,98,.24); flex-shrink: 0">Answer questions (3)</a>
+<a href="ListeningQuiz.dc.html" style="height: 52px; border-radius: 18px; background: #157A62; color: #FFFFFF; text-decoration: none; display: flex; align-items: center; justify-content: center; font: 600 16px Inter, sans-serif; box-shadow: 0 6px 18px rgba(21,122,98,.24); flex-shrink: 0">{{ctaLabel}}</a>
 
 </div>
 </x-dc>
 <script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+var SLOW_RATE = 0.75;
+var EXAM_GAP_SEC = 3;
+
+var CLIP = {
+  id: 'hsk3-dialogue-cafe',
+  level: 3,
+  levelLabel: 'HSK 3',
+  typeLabel: '6-TURN DIALOGUE · 2 SPEAKERS',
+  examPart: 'HSK 3 · Listening 2',
+  examMaxPlays: 2,
+  titleEn: 'At the coffee shop',
+  titleZh: '在咖啡店',
+  titlePinyin: 'zài kāfēidiàn',
+  durationSec: 42,
+  questionCount: 3,
+  lines: [
+    { id: 1, speaker: 'A', startSec: 0, endSec: 7, bars: [14, 28, 38, 22], zh: '这里不但很安静，而且环境特别干净，我们坐在这儿吧。', py: 'Zhèlǐ búdàn hěn ānjìng, érqiě huánjìng tèbié gānjìng, wǒmen zuò zài zhèr ba.', en: "Not only is it very quiet here, the atmosphere is really clean too—let's sit here." },
+    { id: 2, speaker: 'B', startSec: 7, endSec: 14, bars: [18, 32, 24, 16], zh: '好啊。你先看看菜单，想喝咖啡还是喝茶？', py: 'Hǎo a. Nǐ xiān kànkan càidān, xiǎng hē kāfēi háishi hē chá?', en: 'Sure. Take a look at the menu first—do you want coffee or tea?' },
+    { id: 3, speaker: 'A', startSec: 14, endSec: 21, bars: [22, 40, 34, 20], zh: '我点一杯绿茶吧。下午喝咖啡的话，我晚上就睡不好。', py: 'Wǒ diǎn yī bēi lǜchá ba. Xiàwǔ hē kāfēi dehuà, wǒ wǎnshang jiù shuì bu hǎo.', en: "I'll order a cup of green tea. If I drink coffee in the afternoon, I can't sleep well at night." },
+    { id: 4, speaker: 'B', startSec: 21, endSec: 28, bars: [16, 36, 28, 18], zh: '我跟你一样，也喝绿茶。再来两块蛋糕，怎么样？', py: 'Wǒ gēn nǐ yíyàng, yě hē lǜchá. Zài lái liǎng kuài dàngāo, zěnmeyàng?', en: "Same as you, I'll have green tea too. Let's also get two pieces of cake—how does that sound?" },
+    { id: 5, speaker: 'A', startSec: 28, endSec: 35, bars: [24, 38, 30, 16], zh: '太好了！喝完茶以后，你今天下午还有别的打算吗？', py: 'Tài hǎo le! Hē wán chá yǐhòu, nǐ jīntiān xiàwǔ hái yǒu biéde dǎsuàn ma?', en: 'Great! After we finish our tea, do you have any other plans this afternoon?' },
+    { id: 6, speaker: 'B', startSec: 35, endSec: 42, bars: [20, 34, 26, 14], zh: '我们先去旁边的书店看看新书，然后一起去吃晚饭吧。', py: 'Wǒmen xiān qù pángbiān de shūdiàn kànkan xīn shū, ránhòu yìqǐ qù chī wǎnfàn ba.', en: "Let's first go to the bookstore next door to look at new books, and then go get dinner together." }
+  ]
+};
+
+var STAGE_DEFS = [
+  { idx: 0, label: 'Hidden' },
+  { idx: 1, label: 'Hanzi' },
+  { idx: 2, label: 'Pīnyīn' },
+  { idx: 3, label: 'EN' }
+];
+var NEXT_LABELS = ['Reveal hanzi (汉字 · hànzì)', 'Show pinyin (+ pīnyīn)', 'Show English (+ EN)', 'Hide transcript'];
+var BADGE_LABELS = ['Hidden', 'Layer 1 · Hanzi', 'Layer 2 · + Pinyin', 'Layer 3 · Full'];
+
+function fmtDuration(sec) {
+  var m = Math.floor(sec / 60), s = sec % 60;
+  return m + ':' + (s < 10 ? '0' : '') + s;
+}
+function lineIdxForSec(sec) {
+  var idx = 0;
+  for (var i = 0; i < CLIP.lines.length; i++) {
+    if (sec >= CLIP.lines[i].startSec) idx = i;
+  }
+  return idx;
+}
+
 class Component extends DCLogic {
   constructor(p) {
     super(p);
-    this.duration = 28;
-    this.sentenceStarts = [0, 7, 14, 21];
-    this.heights = [14, 24, 18, 36, 28, 42, 30, 16, 26, 38, 44, 32, 20, 14, 28, 40, 34, 22, 36, 44, 26, 16, 30, 38, 28, 22, 18, 12];
     this.timer = null;
-    this.state = { sec: 11, playing: false, slow: false, stage: 0, note: '' };
+    this.state = {
+      sec: 16,
+      playing: false,
+      slow: false,
+      stage: 0,
+      note: '',
+      examMode: false,
+      examPlayNum: 0,
+      examGapLeft: 0,
+      examDone: false
+    };
+    this.toggleExamMode = () => {
+      this.stopTimer();
+      var nextExam = !this.state.examMode;
+      if (nextExam) {
+        this.setState({
+          examMode: true,
+          sec: 0,
+          playing: false,
+          slow: false,
+          stage: 0,
+          note: '',
+          examPlayNum: 0,
+          examGapLeft: 0,
+          examDone: false
+        });
+      } else {
+        this.setState({
+          examMode: false,
+          playing: false,
+          note: 'Practice mode',
+          examPlayNum: 0,
+          examGapLeft: 0,
+          examDone: false
+        });
+      }
+    };
     this.togglePlay = () => {
-      if (this.state.playing) {
+      var st = this.state;
+      if (st.examMode) {
+        if (st.playing || st.examDone) return;
+        this.stopTimer();
+        this.setState({ sec: 0, playing: true, examPlayNum: 1, examGapLeft: 0, note: '' });
+        this.startTimer(false, true);
+        return;
+      }
+      if (st.playing) {
         this.stopTimer();
         this.setState({ playing: false, note: 'Paused' });
       } else {
-        var nextSec = this.state.sec >= this.duration ? 0 : this.state.sec;
+        var nextSec = st.sec >= CLIP.durationSec ? 0 : st.sec;
         this.stopTimer();
         this.setState({ sec: nextSec, playing: true, note: '' });
-        this.startTimer(this.state.slow);
+        this.startTimer(st.slow, false);
       }
     };
     this.toggleSpeed = () => {
+      if (this.state.examMode) return;
       var nextSlow = !this.state.slow;
       this.setState({ slow: nextSlow, note: nextSlow ? 'Slow speed · 0.75×' : 'Normal speed · 1×' });
-      if (this.state.playing) { this.stopTimer(); this.startTimer(nextSlow); }
+      if (this.state.playing) { this.stopTimer(); this.startTimer(nextSlow, false); }
     };
     this.replaySentence = () => {
-      var s = this.currentSentenceIdx(this.state.sec);
-      var start = this.sentenceStarts[s];
-      if (this.state.sec - start <= 1 && s > 0) { s = s - 1; start = this.sentenceStarts[s]; }
+      if (this.state.examMode) return;
+      var s = lineIdxForSec(this.state.sec);
+      var start = CLIP.lines[s].startSec;
+      if (this.state.sec - start <= 1 && s > 0) { s = s - 1; start = CLIP.lines[s].startSec; }
       this.stopTimer();
-      this.setState({ sec: start, playing: true, note: 'Replaying line ' + (s + 1) });
-      this.startTimer(this.state.slow);
+      this.setState({ sec: start, playing: true, note: 'Playing… · Line ' + (s + 1) });
+      this.startTimer(this.state.slow, false);
     };
     this.nextStage = () => {
-      var next = (this.state.stage + 1) % 4;
-      this.setState({ stage: next });
+      if (this.state.examMode) return;
+      this.setState({ stage: (this.state.stage + 1) % STAGE_DEFS.length });
     };
   }
-  currentSentenceIdx(sec) {
-    var idx = 0;
-    for (var i = 0; i < this.sentenceStarts.length; i++) {
-      if (sec >= this.sentenceStarts[i]) idx = i;
-    }
-    return idx;
-  }
-  startTimer(isSlow) {
+  startTimer(isSlow, isExam) {
     var self = this;
-    var slowMode = typeof isSlow === 'boolean' ? isSlow : this.state.slow;
-    var stepMs = slowMode ? 1333 : 1000;
+    var stepMs = (!isExam && isSlow) ? Math.round(1000 / SLOW_RATE) : 1000;
     this.timer = setInterval(function () {
-      if (self.state.sec >= self.duration) {
+      var st = self.state;
+      if (st.examMode) {
+        if (st.examGapLeft > 1) {
+          self.setState({ examGapLeft: st.examGapLeft - 1 });
+          return;
+        }
+        if (st.examGapLeft === 1) {
+          self.setState({ examGapLeft: 0, sec: 0, examPlayNum: st.examPlayNum + 1 });
+          return;
+        }
+        if (st.sec >= CLIP.durationSec) {
+          if (st.examPlayNum < CLIP.examMaxPlays) {
+            self.setState({ examGapLeft: EXAM_GAP_SEC });
+          } else {
+            self.stopTimer();
+            self.setState({ playing: false, examDone: true, note: CLIP.examMaxPlays + ' of ' + CLIP.examMaxPlays + ' played' });
+          }
+        } else {
+          self.setState({ sec: st.sec + 1 });
+        }
+        return;
+      }
+      if (st.sec >= CLIP.durationSec) {
         self.stopTimer();
         self.setState({ playing: false, note: 'Clip finished' });
       } else {
-        self.setState({ sec: self.state.sec + 1, note: '' });
+        self.setState({ sec: st.sec + 1, note: '' });
       }
     }, stepMs);
   }
@@ -187,32 +310,32 @@ class Component extends DCLogic {
   componentWillUnmount() { this.stopTimer(); }
   renderVals() {
     var self = this, st = this.state;
-    var activeIdx = this.currentSentenceIdx(st.sec);
-    var pct = st.sec / this.duration;
-    var segments = this.sentenceStarts.map(function (startSec, sIdx) {
-      var segBars = [];
-      for (var k = 0; k < 7; k++) {
-        var globalIdx = sIdx * 7 + k;
-        var played = (globalIdx / self.heights.length) <= pct;
-        segBars.push({ h: self.heights[globalIdx], color: played ? '#1F9E80' : '#C8E7DB' });
-      }
+    var activeIdx = lineIdxForSec(st.sec);
+    var totalBars = CLIP.lines.reduce(function (acc, ln) { return acc + ln.bars.length; }, 0);
+    var pct = st.sec / CLIP.durationSec;
+    var barOffset = 0;
+    var segments = CLIP.lines.map(function (ln, sIdx) {
+      var segBars = ln.bars.map(function (h, k) {
+        var played = ((barOffset + k) / totalBars) <= pct;
+        return { h: h, color: played ? '#1F9E80' : '#C8E7DB' };
+      });
+      barOffset += ln.bars.length;
       var isCurrent = sIdx === activeIdx;
-      var adjStart = st.slow ? Math.round(startSec / 0.75) : startSec;
+      var adjStart = (!st.examMode && st.slow) ? Math.round(ln.startSec / SLOW_RATE) : ln.startSec;
       return {
         bars: segBars,
         bg: isCurrent ? '#EFFBF6' : '#F8FCFA',
         border: isCurrent ? '#AEE2CF' : 'transparent',
-        aria: 'Jump to line ' + (sIdx + 1) + ' at 0:' + (adjStart < 10 ? '0' : '') + adjStart,
-        seek: function () { self.setState({ sec: startSec, note: 'Jumped to line ' + (sIdx + 1) }); }
+        locked: st.examMode,
+        cursor: st.examMode ? 'not-allowed' : 'pointer',
+        aria: st.examMode ? ('Line ' + (sIdx + 1) + ' locked in exam conditions') : ('Jump to line ' + (sIdx + 1) + ' at ' + fmtDuration(adjStart)),
+        seek: function () {
+          if (self.state.examMode) return;
+          self.setState({ sec: ln.startSec, note: 'Line ' + (sIdx + 1) });
+        }
       };
     });
-    var script = [
-      { speaker: 'A', zh: '这里很安静，我们坐在这儿吧。你想喝咖啡还是喝茶？', py: 'Zhèlǐ hěn ānjìng, wǒmen zuò zài zhèr ba. Nǐ xiǎng hē kāfēi háishi hē chá?', en: "It's very quiet here, let's sit here. Do you want coffee or tea?" },
-      { speaker: 'B', zh: '我喝绿茶吧。下午喝咖啡的话，我晚上常常睡不着。', py: 'Wǒ hē lǜchá ba. Xiàwǔ hē kāfēi dehuà, wǒ wǎnshang chángcháng shuì bu zháo.', en: "I'll have green tea. If I drink coffee in the afternoon, I often can't fall asleep at night." },
-      { speaker: 'A', zh: '那我也点一杯绿茶，再来两块蛋糕，怎么样？', py: 'Nà wǒ yě diǎn yī bēi lǜchá, zài lái liǎng kuài dàngāo, zěnmeyàng?', en: "Then I'll order a cup of green tea too, plus two pieces of cake — how does that sound?" },
-      { speaker: 'B', zh: '太好了！喝完茶我们去旁边的书店看看新书。', py: 'Tài hǎo le! Hē wán chá wǒmen qù pángbiān de shūdiàn kànkan xīn shū.', en: "Great! After finishing our tea, let's go to the bookstore next door to look at new books." }
-    ];
-    var lines = script.map(function (ln, i) {
+    var lines = CLIP.lines.map(function (ln, i) {
       var cur = i === activeIdx;
       var isA = ln.speaker === 'A';
       return {
@@ -226,56 +349,85 @@ class Component extends DCLogic {
         badgeColor: isA ? '#146E58' : '#5B4FD9'
       };
     });
-    var stageDefs = [
-      { idx: 0, label: 'Hidden' },
-      { idx: 1, label: 'Hanzi' },
-      { idx: 2, label: 'Pīnyīn' },
-      { idx: 3, label: 'EN' }
-    ];
-    var stages = stageDefs.map(function (s) {
+    var stages = STAGE_DEFS.map(function (s) {
       var on = st.stage === s.idx;
       return {
         label: s.label,
         on: on,
         bg: on ? '#FFFFFF' : 'transparent',
         color: on ? '#146E58' : '#6B6680',
-        pick: function () { self.setState({ stage: s.idx }); }
+        pick: function () {
+          if (self.state.examMode) return;
+          self.setState({ stage: s.idx });
+        }
       };
     });
-    var nextLabels = ['Reveal hanzi (汉字 · hànzì)', 'Show pinyin (+ pīnyīn)', 'Show English (+ EN)', 'Hide transcript'];
-    var badgeLabels = ['Hidden', 'Layer 1 · Hanzi', 'Layer 2 · + Pinyin', 'Layer 3 · Full'];
-    var fmtSec = function (n) { return '0:' + (n < 10 ? '0' : '') + n; };
-    var displaySec = st.slow ? Math.round(st.sec / 0.75) : st.sec;
-    var totalSec = st.slow ? Math.round(this.duration / 0.75) : this.duration;
-    var secStr = fmtSec(displaySec);
-    var durationStr = fmtSec(totalSec);
-    var status = st.note || (st.playing ? (st.slow ? 'Playing · 0.75×' : 'Playing · 1×') : 'Ready to play');
+    var displaySec = (!st.examMode && st.slow) ? Math.round(st.sec / SLOW_RATE) : st.sec;
+    var totalSec = (!st.examMode && st.slow) ? Math.round(CLIP.durationSec / SLOW_RATE) : CLIP.durationSec;
+    var status;
+    if (st.examMode) {
+      if (st.examGapLeft > 0) status = 'Pause before play ' + (st.examPlayNum + 1) + ' of ' + CLIP.examMaxPlays + '…';
+      else if (st.playing) status = 'Playing… ' + st.examPlayNum + ' of ' + CLIP.examMaxPlays;
+      else if (st.examDone) status = CLIP.examMaxPlays + ' of ' + CLIP.examMaxPlays + ' played · answer now';
+      else status = 'Tap play · plays twice (no pause)';
+    } else {
+      status = st.note || (st.playing ? (st.slow ? 'Playing… · 0.75×' : 'Playing… · 1×') : 'Ready to play');
+    }
+    var playLocked = st.examMode && (st.playing || st.examDone);
+    var playAria = st.examMode
+      ? (st.playing ? ('Playing ' + st.examPlayNum + ' of ' + CLIP.examMaxPlays + ', pause locked') : (st.examDone ? 'Exam plays finished' : 'Start exam playback'))
+      : (st.playing ? 'Pause clip' : 'Play clip');
     return {
-      sentenceTag: 'Line ' + (activeIdx + 1) + ' / 4',
+      headerLabel: 'LISTEN · ' + CLIP.levelLabel,
+      clipMetaTop: CLIP.typeLabel,
+      examPart: CLIP.examPart,
+      titleEn: CLIP.titleEn,
+      titleZh: CLIP.titleZh,
+      titlePinyin: CLIP.titlePinyin,
+      sentenceTag: 'Line ' + (activeIdx + 1) + ' / ' + CLIP.lines.length,
+      examMode: st.examMode,
+      toggleExamMode: this.toggleExamMode,
+      examRowBg: st.examMode ? '#FFF7F2' : '#F4FBF8',
+      examRowBorder: st.examMode ? '#F1C4AC' : '#D5ECE3',
+      examTitleColor: st.examMode ? '#A8451B' : '#146E58',
+      examHint: st.examMode ? 'HSK 3 rule: plays twice, no pause, 0.75× & text off' : 'Practice mode · replay, 0.75× & hints allowed',
+      switchTrackBg: st.examMode ? '#E07A4B' : '#CBEADF',
+      switchJustify: st.examMode ? 'flex-end' : 'flex-start',
+      practiceCursor: st.examMode ? 'not-allowed' : 'pointer',
+      practiceOpacity: st.examMode ? '0.45' : '1',
       segments: segments,
-      elapsedLabel: secStr,
-      durationLabel: durationStr,
+      elapsedLabel: fmtDuration(displaySec),
+      durationLabel: fmtDuration(totalSec),
       playerStatus: status,
-      isPlaying: st.playing,
-      isPaused: !st.playing,
-      playAria: st.playing ? 'Pause clip' : 'Play clip',
+      statusColor: st.examMode ? '#A8451B' : '#146E58',
+      playLocked: playLocked,
+      playBtnBg: playLocked ? '#75B4A3' : '#157A62',
+      playBtnCursor: playLocked ? 'not-allowed' : 'pointer',
+      showPauseIcon: st.playing && !st.examMode,
+      showPlayingWaves: st.playing && st.examMode,
+      showPlayIcon: !st.playing,
+      playAria: playAria,
       togglePlay: this.togglePlay,
       toggleSpeed: this.toggleSpeed,
       replaySentence: this.replaySentence,
       speedLabel: st.slow ? '0.75×' : '1×',
-      speedAria: st.slow ? 'Playback speed 0.75x, tap for 1x' : 'Playback speed 1x, tap for 0.75x',
+      speedAria: st.examMode ? 'Speed locked at 1x in exam conditions' : (st.slow ? 'Playback speed 0.75x, tap for 1x' : 'Playback speed 1x, tap for 0.75x'),
       speedBg: st.slow ? '#E1F6EE' : '#F3FBF8',
       speedBorder: st.slow ? '#1F9E80' : '#D3ECE3',
       speedColor: st.slow ? '#146E58' : '#2A2640',
       stages: stages,
-      stageBadge: badgeLabels[st.stage],
+      stageBadge: st.examMode ? 'Locked · Exam' : BADGE_LABELS[st.stage],
       isHidden: st.stage === 0,
       isRevealed: st.stage > 0,
+      canReveal: !st.examMode,
+      hiddenTitle: st.examMode ? 'Transcript locked (Exam conditions)' : 'Transcript hidden',
+      hiddenBody: st.examMode ? 'HSK 3 plays twice with no text. Switch off Exam conditions to unlock hints.' : 'Listen once without reading first. Reveal hanzi, pinyin, or English one layer at a time if you get stuck.',
       showPinyin: st.stage >= 2,
       showEnglish: st.stage >= 3,
       lines: lines,
       nextStage: this.nextStage,
-      nextStageLabel: nextLabels[st.stage]
+      nextStageLabel: NEXT_LABELS[st.stage],
+      ctaLabel: 'Answer questions (' + CLIP.questionCount + ')'
     };
   }
 }

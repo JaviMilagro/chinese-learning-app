@@ -23,46 +23,58 @@ a{color:#178067}a:hover{color:#11614E}
 <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#2A2640" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"></path></svg>
 </a>
 <div style="flex-grow: 1; display: flex; flex-direction: column; gap: 6px">
-<div style="display: flex; justify-content: space-between; font-size: 12px; font-weight: 600"><span style="color: #146E58; letter-spacing: .04em">QUESTIONS · HSK 3</span><span style="color: #6B6680">{{progressText}}</span></div>
+<div style="display: flex; justify-content: space-between; font-size: 12px; font-weight: 600"><span style="color: #146E58; letter-spacing: .04em">{{headerLabel}}</span><span style="color: #6B6680">{{progressText}}</span></div>
 <div style="height: 6px; border-radius: 3px; background: rgba(255,255,255,.75); overflow: hidden"><div style="width: {{progressPct}}%; height: 100%; background: #1F9E80; border-radius: 3px"></div></div>
 </div>
 </header>
 
-<section style="background: #FFFFFF; border-radius: 20px; padding: 12px 14px; display: flex; align-items: center; gap: 12px; box-shadow: 0 4px 16px rgba(31,158,128,.09); flex-shrink: 0">
-<button onClick="{{toggleAudio}}" aria-label="{{audioAria}}" style="width: 44px; height: 44px; border-radius: 22px; border: 0; background: #157A62; display: flex; align-items: center; justify-content: center; cursor: pointer; flex-shrink: 0">
-<sc-if value="{{replaying}}" hint-placeholder-val="{{ false }}">
+<section style="background: #FFFFFF; border-radius: 20px; padding: 11px 13px; display: flex; align-items: center; gap: 10px; box-shadow: 0 4px 16px rgba(31,158,128,.09); flex-shrink: 0">
+<button type="button" disabled="{{playLocked}}" aria-disabled="{{playLocked}}" onClick="{{toggleAudio}}" aria-label="{{audioAria}}" style="width: 44px; height: 44px; border-radius: 22px; border: 0; background: {{playBtnBg}}; display: flex; align-items: center; justify-content: center; cursor: {{playBtnCursor}}; flex-shrink: 0">
+<sc-if value="{{showPauseIcon}}" hint-placeholder-val="{{ false }}">
 <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="#FFFFFF"><rect x="6" y="5" width="4.5" height="14" rx="1.5"></rect><rect x="13.5" y="5" width="4.5" height="14" rx="1.5"></rect></svg>
 </sc-if>
-<sc-if value="{{notReplaying}}" hint-placeholder-val="{{ true }}">
+<sc-if value="{{showPlayingWaves}}" hint-placeholder-val="{{ false }}">
+<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9H4z"></path><path d="M16.5 8.5a5 5 0 0 1 0 7"></path></svg>
+</sc-if>
+<sc-if value="{{showPlayIcon}}" hint-placeholder-val="{{ true }}">
 <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="#FFFFFF"><path d="M8 5.5v13l11-6.5-11-6.5z"></path></svg>
 </sc-if>
 </button>
 <div style="display: flex; flex-direction: column; gap: 2px; flex-grow: 1; min-width: 0">
-<span style="font-weight: 600; font-size: 14px">At the coffee shop</span>
-<span style="font-size: 12px; color: {{audioStatusColor}}">{{audioStatus}}</span>
+<span style="font-weight: 600; font-size: 13.5px">{{clipTitle}}</span>
+<span style="font-size: 11.5px; color: {{audioStatusColor}}">{{audioStatus}}</span>
 </div>
-<button onClick="{{toggleSpeed}}" aria-label="{{speedAria}}" style="height: 44px; min-width: 58px; padding: 0 10px; border-radius: 14px; border: 1.5px solid {{speedBorder}}; background: {{speedBg}}; font: 600 13px Inter, sans-serif; color: {{speedColor}}; cursor: pointer; flex-shrink: 0">{{speedLabel}}</button>
+<button type="button" disabled="{{examMode}}" aria-disabled="{{examMode}}" onClick="{{toggleSpeed}}" aria-label="{{speedAria}}" style="height: 44px; min-width: 52px; padding: 0 9px; border-radius: 13px; border: 1.5px solid {{speedBorder}}; background: {{speedBg}}; font: 600 12.5px Inter, sans-serif; color: {{speedColor}}; cursor: {{speedCursor}}; opacity: {{speedOpacity}}; flex-shrink: 0">{{speedLabel}}</button>
+<button type="button" aria-pressed="{{examMode}}" onClick="{{toggleExamMode}}" aria-label="Toggle exam conditions" style="height: 44px; padding: 0 10px; border-radius: 13px; border: 1.5px solid {{examBorder}}; background: {{examBg}}; font: 600 12px Inter, sans-serif; color: {{examColor}}; cursor: pointer; flex-shrink: 0">Exam</button>
 </section>
 
-<section style="background: #FFFFFF; border-radius: 24px; padding: 18px; display: flex; flex-direction: column; gap: 8px; box-shadow: 0 6px 20px rgba(31,158,128,.10); flex-shrink: 0">
+<section style="background: #FFFFFF; border-radius: 24px; padding: 17px 18px; display: flex; flex-direction: column; gap: 8px; box-shadow: 0 6px 20px rgba(31,158,128,.10); flex-shrink: 0">
+<div style="display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap">
 <span style="font-size: 11px; font-weight: 600; color: #146E58; letter-spacing: .06em">{{qTag}}</span>
-<h1 style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 20px; font-weight: 600; line-height: 1.25">{{qPrompt}}</h1>
-<span style="font-size: 13px; color: #6B6680">{{qHint}}</span>
+<sc-if value="{{hasExamChip}}" hint-placeholder-val="{{ true }}">
+<span style="font-size: 11px; font-weight: 600; color: #146E58; background: #EFFBF6; border: 1px solid #C2E9DA; padding: 3px 8px; border-radius: 8px">{{examChip}}</span>
+</sc-if>
+</div>
+<h1 style="margin: 0; font-family: {{promptFont}}; font-size: 19px; font-weight: 600; line-height: 1.3">{{qPrompt}}</h1>
+<span style="font-size: 12.5px; color: #6B6680">{{qHint}}</span>
 </section>
 
 <div role="radiogroup" aria-label="Answer choices" style="display: flex; flex-direction: column; gap: 10px">
-<sc-for list="{{options}}" as="opt" hint-placeholder-count="4">
-<button role="radio" aria-checked="{{opt.selected}}" onClick="{{opt.choose}}" style="min-height: 54px; width: 100%; border-radius: 16px; border: 1.5px solid {{opt.border}}; background: {{opt.bg}}; padding: 10px 14px; display: flex; align-items: center; gap: 12px; text-align: left; cursor: {{opt.cursor}}; box-shadow: 0 2px 10px rgba(31,158,128,.06)">
+<sc-for list="{{options}}" as="opt" hint-placeholder-count="3">
+<button type="button" role="radio" aria-checked="{{opt.selected}}" onClick="{{opt.choose}}" style="min-height: 54px; width: 100%; border-radius: 16px; border: 1.5px solid {{opt.border}}; background: {{opt.bg}}; padding: 10px 14px; display: flex; align-items: center; gap: 12px; text-align: left; cursor: {{opt.cursor}}; box-shadow: 0 2px 10px rgba(31,158,128,.06)">
 <span style="width: 28px; height: 28px; border-radius: 14px; background: {{opt.letterBg}}; color: {{opt.letterColor}}; font: 600 13px Inter, sans-serif; display: flex; align-items: center; justify-content: center; flex-shrink: 0">{{opt.letter}}</span>
-<span style="font: 500 14px Inter, sans-serif; line-height: 1.35; color: #2A2640; flex-grow: 1">{{opt.text}}</span>
+<span style="font-family: {{opt.font}}; font-size: {{opt.size}}; font-weight: 500; line-height: 1.35; color: #2A2640; flex-grow: 1">{{opt.text}}</span>
 </button>
 </sc-for>
 </div>
 
 <sc-if value="{{hasAnswered}}" hint-placeholder-val="{{ false }}">
 <div style="background: {{fbBg}}; border: 1.5px solid {{fbBorder}}; border-radius: 18px; padding: 11px 14px; display: flex; flex-direction: column; gap: 3px">
+<div style="display: flex; align-items: center; justify-content: space-between; gap: 8px">
 <span style="font-size: 13px; font-weight: 600; color: {{fbColor}}">{{fbTitle}}</span>
-<span style="font-family: 'Noto Sans SC', sans-serif; font-size: 13px; color: #2A2640; line-height: 1.4">{{fbQuote}}</span>
+<span style="font-size: 10.5px; font-weight: 600; color: #146E58; background: rgba(255,255,255,.8); padding: 2px 7px; border-radius: 6px; flex-shrink: 0">{{fbGrammar}}</span>
+</div>
+<span style="font-family: 'Noto Sans SC', sans-serif; font-size: 13.5px; color: #2A2640; line-height: 1.4">{{fbQuote}}</span>
 <span style="font-size: 12px; color: #146E58; line-height: 1.35">{{fbQuotePy}}</span>
 <span style="font-size: 12px; color: #6B6680; line-height: 1.35">{{fbNote}}</span>
 </div>
@@ -70,10 +82,10 @@ a{color:#178067}a:hover{color:#11614E}
 
 <div style="margin-top: auto; display: flex; flex-direction: column; gap: 8px; flex-shrink: 0">
 <sc-if value="{{showNextBtn}}" hint-placeholder-val="{{ true }}">
-<button onClick="{{goNext}}" style="height: 54px; border-radius: 18px; border: 0; background: {{nextBg}}; color: {{nextColor}}; font: 600 16px Inter, sans-serif; cursor: pointer; box-shadow: {{nextShadow}}">{{nextLabel}}</button>
+<button type="button" onClick="{{goNext}}" style="height: 54px; border-radius: 18px; border: 0; background: {{nextBg}}; color: {{nextColor}}; font: 600 16px Inter, sans-serif; cursor: pointer; box-shadow: {{nextShadow}}">{{nextLabel}}</button>
 </sc-if>
 <sc-if value="{{showFinishLocked}}" hint-placeholder-val="{{ false }}">
-<button disabled="disabled" aria-disabled="true" style="height: 54px; border-radius: 18px; border: 0; background: #CFEAE0; color: #2A2640; font: 600 15px Inter, sans-serif; cursor: not-allowed">Select an answer to see results</button>
+<button type="button" disabled="disabled" aria-disabled="true" style="height: 54px; border-radius: 18px; border: 0; background: #CFEAE0; color: #2A2640; font: 600 15px Inter, sans-serif; cursor: not-allowed">Select an answer to see results</button>
 </sc-if>
 <sc-if value="{{showFinishLink}}" hint-placeholder-val="{{ false }}">
 <a href="ListeningReview.dc.html" style="height: 54px; border-radius: 18px; background: #157A62; color: #FFFFFF; text-decoration: none; display: flex; align-items: center; justify-content: center; font: 600 16px Inter, sans-serif; box-shadow: 0 6px 18px rgba(21,122,98,.24)">See results &amp; transcript</a>
@@ -83,67 +95,209 @@ a{color:#178067}a:hover{color:#11614E}
 </div>
 </x-dc>
 <script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+var SLOW_RATE = 0.75;
+var EXAM_GAP_SEC = 3;
+var LETTERS = ['A', 'B', 'C', 'D'];
+
+var CLIP = {
+  id: 'hsk3-dialogue-cafe',
+  level: 3,
+  levelLabel: 'HSK 3',
+  examMaxPlays: 2,
+  titleEn: 'At the coffee shop',
+  durationSec: 42,
+  lines: [
+    { id: 1, speaker: 'A', startSec: 0, endSec: 7, zh: '这里不但很安静，而且环境特别干净，我们坐在这儿吧。', py: 'Zhèlǐ búdàn hěn ānjìng, érqiě huánjìng tèbié gānjìng, wǒmen zuò zài zhèr ba.', en: "Not only is it very quiet here, the atmosphere is really clean too—let's sit here." },
+    { id: 2, speaker: 'B', startSec: 7, endSec: 14, zh: '好啊。你先看看菜单，想喝咖啡还是喝茶？', py: 'Hǎo a. Nǐ xiān kànkan càidān, xiǎng hē kāfēi háishi hē chá?', en: 'Sure. Take a look at the menu first—do you want coffee or tea?' },
+    { id: 3, speaker: 'A', startSec: 14, endSec: 21, zh: '我点一杯绿茶吧。下午喝咖啡的话，我晚上就睡不好。', py: 'Wǒ diǎn yī bēi lǜchá ba. Xiàwǔ hē kāfēi dehuà, wǒ wǎnshang jiù shuì bu hǎo.', en: "I'll order a cup of green tea. If I drink coffee in the afternoon, I can't sleep well at night." },
+    { id: 4, speaker: 'B', startSec: 21, endSec: 28, zh: '我跟你一样，也喝绿茶。再来两块蛋糕，怎么样？', py: 'Wǒ gēn nǐ yíyàng, yě hē lǜchá. Zài lái liǎng kuài dàngāo, zěnmeyàng?', en: "Same as you, I'll have green tea too. Let's also get two pieces of cake—how does that sound?" },
+    { id: 5, speaker: 'A', startSec: 28, endSec: 35, zh: '太好了！喝完茶以后，你今天下午还有别的打算吗？', py: 'Tài hǎo le! Hē wán chá yǐhòu, nǐ jīntiān xiàwǔ hái yǒu biéde dǎsuàn ma?', en: 'Great! After we finish our tea, do you have any other plans this afternoon?' },
+    { id: 6, speaker: 'B', startSec: 35, endSec: 42, zh: '我们先去旁边的书店看看新书，然后一起去吃晚饭吧。', py: 'Wǒmen xiān qù pángbiān de shūdiàn kànkan xīn shū, ránhòu yìqǐ qù chī wǎnfàn ba.', en: "Let's first go to the bookstore next door to look at new books, and then go get dinner together." }
+  ],
+  questions: [
+    {
+      id: 'q1',
+      examPart: 'HSK 3 · Listening 2',
+      isChineseOptions: true,
+      tag: 'QUESTION 1 · DETAIL',
+      promptPractice: '问：他们最后决定喝什么？',
+      promptExam: 'Listen to the spoken question (问：…)',
+      hintPractice: 'Spoken in audio · Chinese-only options (no pinyin at HSK 3)',
+      hintExam: 'HSK 3 Listening 2 · question is spoken in audio',
+      correct: 1,
+      options: ['咖啡', '绿茶', '牛奶'],
+      evidenceLineIds: [3, 4],
+      evidenceRange: null,
+      grammarRef: 'G3-074 · A跟B一样',
+      note: 'Both speakers order green tea (绿茶 · lǜchá): Speaker B says "我跟你一样，也喝绿茶" (Same as you, I\'ll have green tea too).'
+    },
+    {
+      id: 'q2',
+      examPart: 'HSK 3 · Listening 2',
+      isChineseOptions: true,
+      tag: 'QUESTION 2 · REASON',
+      promptPractice: '问：女的为什么不喝咖啡？',
+      promptExam: 'Listen to the spoken question (问：…)',
+      hintPractice: 'Spoken in audio · Chinese-only options (no pinyin at HSK 3)',
+      hintExam: 'HSK 3 Listening 2 · question is spoken in audio',
+      correct: 1,
+      options: ['这里没有咖啡', '下午喝了晚上睡不好', '咖啡太贵了'],
+      evidenceLineIds: [3],
+      evidenceRange: [8, 23],
+      grammarRef: 'G3-090 · G3-061',
+      note: '……的话，就…… (G3-090) + 睡不好 (shuì bu hǎo, G3-061): if she drinks coffee in the afternoon, she cannot sleep well at night.'
+    },
+    {
+      id: 'q3',
+      examPart: null,
+      isChineseOptions: false,
+      tag: 'QUESTION 3 · TEACHING · NEXT PLAN',
+      promptPractice: 'What do they plan to do after finishing their tea?',
+      promptExam: 'What do they plan to do after finishing their tea?',
+      hintPractice: 'Listen for the sequence in the final line (先……，然后……).',
+      hintExam: 'Teaching synthesis question · listen to the final turn.',
+      correct: 1,
+      options: [
+        'Go back to the office',
+        'Visit the bookstore next door, then have dinner together',
+        'Take the subway home',
+        'Go for a walk in the park'
+      ],
+      evidenceLineIds: [6],
+      evidenceRange: null,
+      grammarRef: 'G3-082 · 先……，然后……',
+      note: '先去旁边的书店看看新书，然后一起去吃晚饭 (G3-082) — first visit the bookstore next door, then have dinner together.'
+    }
+  ]
+};
+
+function fmtDuration(sec) {
+  var m = Math.floor(sec / 60), s = sec % 60;
+  return m + ':' + (s < 10 ? '0' : '') + s;
+}
+function lineById(id) {
+  return CLIP.lines.find(function (l) { return l.id === id; });
+}
+function buildEvidence(q) {
+  if (q.evidenceLineIds.length === 1 && q.evidenceRange) {
+    var ln = lineById(q.evidenceLineIds[0]);
+    return {
+      quote: ln.zh.slice(q.evidenceRange[0], q.evidenceRange[1]) + '。',
+      quotePy: ln.py
+    };
+  }
+  var matched = q.evidenceLineIds.map(lineById).filter(Boolean);
+  return {
+    quote: matched.map(function (l) { return l.zh; }).join(' / '),
+    quotePy: matched.map(function (l) { return l.py; }).join(' / ')
+  };
+}
+
 class Component extends DCLogic {
   constructor(p) {
     super(p);
-    this.questions = [
-      {
-        tag: 'QUESTION 1 · DETAIL',
-        prompt: 'What do both speakers decide to drink?',
-        hint: 'Listen to lines 2 and 3 of the dialogue.',
-        correct: 1,
-        options: ['Hot coffee', 'Green tea', 'Cold water', 'Milk tea'],
-        quote: '我喝绿茶吧。· 那我也点一杯绿茶',
-        quotePy: 'Wǒ hē lǜchá ba. · Nà wǒ yě diǎn yī bēi lǜchá',
-        note: 'Both speakers (A and B) order green tea (绿茶 · lǜchá).'
-      },
-      {
-        tag: 'QUESTION 2 · REASON',
-        prompt: 'Why does the man skip coffee?',
-        hint: 'Listen to what happens when he drinks coffee.',
-        correct: 2,
-        options: [
-          'He already drank coffee this morning',
-          'The coffee at this shop is too expensive',
-          'Drinking it in the afternoon keeps him awake at night',
-          'He does not like the taste of coffee'
-        ],
-        quote: '下午喝咖啡的话，我晚上常常睡不着。',
-        quotePy: 'Xiàwǔ hē kāfēi dehuà, wǒ wǎnshang chángcháng shuì bu zháo.',
-        note: '晚上常常睡不着 (wǎnshang chángcháng shuì bu zháo) — he often cannot fall asleep at night.'
-      },
-      {
-        tag: 'QUESTION 3 · NEXT PLAN',
-        prompt: 'Where are they going after finishing their tea?',
-        hint: 'Listen to the final line of the clip.',
-        correct: 1,
-        options: [
-          'To a movie theater',
-          'To the bookstore next door',
-          'Back to the office',
-          'To a restaurant for dinner'
-        ],
-        quote: '喝完茶我们去旁边的书店看看新书。',
-        quotePy: 'Hē wán chá wǒmen qù pángbiān de shūdiàn kànkan xīn shū.',
-        note: '旁边的书店 (pángbiān de shūdiàn) — the bookstore next door.'
+    this.timer = null;
+    this.state = {
+      qIdx: 0,
+      picked: null,
+      playing: false,
+      sec: 0,
+      slow: false,
+      examMode: false,
+      examPlayNum: 0,
+      examGapLeft: 0,
+      examDone: false
+    };
+    this.toggleExamMode = () => {
+      this.stopTimer();
+      var nextExam = !this.state.examMode;
+      this.setState({
+        examMode: nextExam,
+        playing: false,
+        sec: 0,
+        slow: nextExam ? false : this.state.slow,
+        examPlayNum: 0,
+        examGapLeft: 0,
+        examDone: false
+      });
+    };
+    this.toggleAudio = () => {
+      var st = this.state;
+      if (st.examMode) {
+        if (st.playing || st.examDone) return;
+        this.stopTimer();
+        this.setState({ playing: true, sec: 0, examPlayNum: 1, examGapLeft: 0 });
+        this.startTimer(false, true);
+        return;
       }
-    ];
-    this.state = { qIdx: 0, picked: null, replaying: false, slow: false };
-    this.toggleAudio = () => this.setState({ replaying: !this.state.replaying });
-    this.toggleSpeed = () => this.setState({ slow: !this.state.slow });
+      if (st.playing) {
+        this.stopTimer();
+        this.setState({ playing: false });
+      } else {
+        var nextSec = st.sec >= CLIP.durationSec ? 0 : st.sec;
+        this.stopTimer();
+        this.setState({ playing: true, sec: nextSec });
+        this.startTimer(st.slow, false);
+      }
+    };
+    this.toggleSpeed = () => {
+      if (this.state.examMode) return;
+      var nextSlow = !this.state.slow;
+      this.setState({ slow: nextSlow });
+      if (this.state.playing) { this.stopTimer(); this.startTimer(nextSlow, false); }
+    };
     this.goNext = () => {
-      if (this.state.qIdx < this.questions.length - 1) {
-        this.setState({ qIdx: this.state.qIdx + 1, picked: null, replaying: false });
+      if (this.state.qIdx < CLIP.questions.length - 1) {
+        this.stopTimer();
+        this.setState({ qIdx: this.state.qIdx + 1, picked: null, playing: false, sec: 0 });
       }
     };
   }
+  startTimer(isSlow, isExam) {
+    var self = this;
+    var stepMs = (!isExam && isSlow) ? Math.round(1000 / SLOW_RATE) : 1000;
+    this.timer = setInterval(function () {
+      var st = self.state;
+      if (st.examMode) {
+        if (st.examGapLeft > 1) {
+          self.setState({ examGapLeft: st.examGapLeft - 1 });
+          return;
+        }
+        if (st.examGapLeft === 1) {
+          self.setState({ examGapLeft: 0, sec: 0, examPlayNum: st.examPlayNum + 1 });
+          return;
+        }
+        if (st.sec >= CLIP.durationSec) {
+          if (st.examPlayNum < CLIP.examMaxPlays) {
+            self.setState({ examGapLeft: EXAM_GAP_SEC });
+          } else {
+            self.stopTimer();
+            self.setState({ playing: false, examDone: true });
+          }
+        } else {
+          self.setState({ sec: st.sec + 1 });
+        }
+        return;
+      }
+      if (st.sec >= CLIP.durationSec) {
+        self.stopTimer();
+        self.setState({ playing: false, sec: 0 });
+      } else {
+        self.setState({ sec: st.sec + 1 });
+      }
+    }, stepMs);
+  }
+  stopTimer() {
+    if (this.timer) { clearInterval(this.timer); this.timer = null; }
+  }
+  componentWillUnmount() { this.stopTimer(); }
   renderVals() {
     var self = this, st = this.state;
-    var q = this.questions[st.qIdx];
-    var letters = ['A', 'B', 'C', 'D'];
+    var q = CLIP.questions[st.qIdx];
+    var ev = buildEvidence(q);
     var hasAnswered = st.picked !== null;
     var isCorrect = st.picked === q.correct;
-    var isLast = st.qIdx === this.questions.length - 1;
+    var isLast = st.qIdx === CLIP.questions.length - 1;
     var options = q.options.map(function (text, i) {
       var selected = st.picked === i;
       var right = i === q.correct;
@@ -154,8 +308,10 @@ class Component extends DCLogic {
         bg = '#FDECE8'; border = '#C43E3E'; lBg = '#C43E3E'; lColor = '#FFFFFF';
       }
       return {
-        letter: letters[i],
+        letter: LETTERS[i],
         text: text,
+        font: q.isChineseOptions ? "'Noto Sans SC', sans-serif" : 'Inter, sans-serif',
+        size: q.isChineseOptions ? '16px' : '14px',
         selected: selected,
         bg: bg,
         border: border,
@@ -168,33 +324,63 @@ class Component extends DCLogic {
         }
       };
     });
-    var clipLen = st.slow ? '0:37' : '0:28';
+    var clipLen = fmtDuration((!st.examMode && st.slow) ? Math.round(CLIP.durationSec / SLOW_RATE) : CLIP.durationSec);
+    var elapsed = fmtDuration((!st.examMode && st.slow) ? Math.round(st.sec / SLOW_RATE) : st.sec);
+    var audioStatus;
+    if (st.examMode) {
+      if (st.examGapLeft > 0) audioStatus = 'Pause before play ' + (st.examPlayNum + 1) + ' of ' + CLIP.examMaxPlays + '…';
+      else if (st.playing) audioStatus = 'Playing… ' + st.examPlayNum + ' of ' + CLIP.examMaxPlays + ' · ' + elapsed;
+      else if (st.examDone) audioStatus = CLIP.examMaxPlays + ' of ' + CLIP.examMaxPlays + ' played · replay locked';
+      else audioStatus = 'Exam · plays twice, no pause';
+    } else {
+      audioStatus = st.playing
+        ? ('Playing… ' + elapsed + ' / ' + clipLen + (st.slow ? ' · 0.75×' : ''))
+        : ('Tap to replay clip · ' + clipLen);
+    }
+    var playLocked = st.examMode && (st.playing || st.examDone);
     return {
-      progressText: (st.qIdx + 1) + ' / ' + this.questions.length,
-      progressPct: Math.round(((st.qIdx + 1) / this.questions.length) * 100),
-      replaying: st.replaying,
-      notReplaying: !st.replaying,
+      headerLabel: 'QUESTIONS · ' + CLIP.levelLabel,
+      progressText: (st.qIdx + 1) + ' / ' + CLIP.questions.length,
+      progressPct: Math.round(((st.qIdx + 1) / CLIP.questions.length) * 100),
+      clipTitle: CLIP.titleEn,
+      playLocked: playLocked,
+      playBtnBg: playLocked ? '#75B4A3' : '#157A62',
+      playBtnCursor: playLocked ? 'not-allowed' : 'pointer',
+      showPauseIcon: st.playing && !st.examMode,
+      showPlayingWaves: st.playing && st.examMode,
+      showPlayIcon: !st.playing,
       toggleAudio: this.toggleAudio,
-      audioAria: st.replaying ? 'Pause clip replay' : 'Replay clip',
-      audioStatus: st.replaying ? (st.slow ? 'Replaying at 0.75×…' : 'Replaying at 1×…') : 'Tap to replay clip · ' + clipLen,
-      audioStatusColor: st.replaying ? '#146E58' : '#6B6680',
+      audioAria: st.examMode ? (st.playing ? 'Playing in exam conditions' : 'Start exam playback') : (st.playing ? 'Pause clip replay' : 'Replay clip'),
+      audioStatus: audioStatus,
+      audioStatusColor: st.examMode ? '#A8451B' : (st.playing ? '#146E58' : '#6B6680'),
       toggleSpeed: this.toggleSpeed,
       speedLabel: st.slow ? '0.75×' : '1×',
-      speedAria: st.slow ? 'Speed 0.75x, tap for 1x' : 'Speed 1x, tap for 0.75x',
+      speedAria: st.examMode ? 'Speed locked at 1x in exam conditions' : (st.slow ? 'Speed 0.75x, tap for 1x' : 'Speed 1x, tap for 0.75x'),
       speedBg: st.slow ? '#E1F6EE' : '#F3FBF8',
       speedBorder: st.slow ? '#157A62' : '#D3ECE3',
       speedColor: st.slow ? '#146E58' : '#2A2640',
+      speedCursor: st.examMode ? 'not-allowed' : 'pointer',
+      speedOpacity: st.examMode ? '0.45' : '1',
+      examMode: st.examMode,
+      toggleExamMode: this.toggleExamMode,
+      examBg: st.examMode ? '#FFF2EA' : '#F6FCF9',
+      examBorder: st.examMode ? '#E07A4B' : '#D3ECE3',
+      examColor: st.examMode ? '#A8451B' : '#146E58',
       qTag: q.tag,
-      qPrompt: q.prompt,
-      qHint: q.hint,
+      hasExamChip: Boolean(q.examPart),
+      examChip: q.examPart || '',
+      promptFont: (q.isChineseOptions && !st.examMode) ? "'Noto Sans SC', sans-serif" : "'Space Grotesk', sans-serif",
+      qPrompt: st.examMode ? q.promptExam : q.promptPractice,
+      qHint: st.examMode ? q.hintExam : q.hintPractice,
       options: options,
       hasAnswered: hasAnswered,
       fbBg: isCorrect ? '#E7F9F1' : '#FEF1EE',
       fbBorder: isCorrect ? '#9EDDC6' : '#F1BEB5',
       fbColor: isCorrect ? '#146E58' : '#B83B33',
       fbTitle: isCorrect ? 'Correct!' : 'Missed — listen closely to this phrase:',
-      fbQuote: q.quote,
-      fbQuotePy: q.quotePy,
+      fbGrammar: q.grammarRef,
+      fbQuote: ev.quote,
+      fbQuotePy: ev.quotePy,
       fbNote: q.note,
       showNextBtn: !isLast,
       showFinishLocked: isLast && !hasAnswered,
