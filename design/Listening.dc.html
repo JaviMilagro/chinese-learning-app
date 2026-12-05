@@ -1,0 +1,198 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Listening</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=Space+Grotesk:wght@500;600&amp;family=Noto+Sans+SC:wght@400;500;600&amp;family=Ma+Shan+Zheng&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#E5F7F0}
+a{color:#178067}a:hover{color:#11614E}
+.clip-card{transition:transform .14s ease}
+.clip-card:hover{transform:translateY(-1px)}
+</style>
+</helmet>
+<div style="position: relative; isolation: isolate; overflow: hidden; width: 390px; height: 844px; box-sizing: border-box; background: linear-gradient(160deg, #EFFBF6 0%, #CFF3E6 100%); font-family: Inter, system-ui, sans-serif; color: #2A2640; display: flex; flex-direction: column; padding: 56px 20px 26px; gap: 16px">
+
+<svg aria-hidden="true" width="320" height="320" viewBox="0 0 320 320" style="position: absolute; z-index: -1; right: -90px; bottom: -70px"><circle cx="160" cy="160" r="150" fill="none" stroke="#1F9E80" stroke-opacity=".10" stroke-width="2"></circle><circle cx="160" cy="160" r="114" fill="none" stroke="#1F9E80" stroke-opacity=".14" stroke-width="2"></circle><circle cx="160" cy="160" r="78" fill="none" stroke="#1F9E80" stroke-opacity=".18" stroke-width="2"></circle></svg>
+<span aria-hidden="true" style="position: absolute; z-index: -1; right: -34px; bottom: -24px; width: 220px; height: 220px; display: flex; align-items: center; justify-content: center; font-family: 'Ma Shan Zheng', 'Noto Sans SC', serif; font-size: 200px; line-height: 1; color: #1F9E80; opacity: .14; transform: rotate(-6deg)">听</span>
+
+<header style="display: flex; align-items: center; gap: 12px; flex-shrink: 0">
+<a href="Main.dc.html" aria-label="Back to Home" style="width: 44px; height: 44px; border-radius: 22px; background: #FFFFFF; border: 1px solid #D5ECE3; display: flex; align-items: center; justify-content: center; box-shadow: 0 2px 8px rgba(31,158,128,.10); flex-shrink: 0">
+<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#2A2640" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"></path></svg>
+</a>
+<div style="display: flex; flex-direction: column; flex-grow: 1">
+<span style="font-family: 'Noto Sans SC', sans-serif; font-size: 13px; font-weight: 500; color: #178067; letter-spacing: .08em">听力 · tīnglì</span>
+<h1 style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 26px; font-weight: 600; line-height: 1.15">Listening</h1>
+</div>
+<button onClick="{{cycleLevel}}" aria-label="{{levelAria}}" style="height: 44px; padding: 0 14px; border-radius: 22px; border: 1.5px solid #AEE2CF; background: #E3F7EF; font: 600 13px Inter, sans-serif; color: #146E58; display: flex; align-items: center; gap: 6px; cursor: pointer; flex-shrink: 0">
+<span>{{level}}</span>
+<svg aria-hidden="true" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#146E58" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"></path></svg>
+</button>
+</header>
+
+<div role="tablist" aria-label="Clip type" style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; background: rgba(255,255,255,0.62); border-radius: 14px; padding: 4px; flex-shrink: 0">
+<sc-for list="{{tabs}}" as="t" hint-placeholder-count="4">
+<button role="tab" aria-selected="{{t.on}}" onClick="{{t.pick}}" style="height: 44px; border: 0; border-radius: 10px; background: {{t.bg}}; font: 600 12px Inter, sans-serif; color: {{t.color}}; cursor: pointer; padding: 0 4px; box-shadow: {{t.shadow}}">{{t.label}}</button>
+</sc-for>
+</div>
+
+<div style="display: flex; justify-content: space-between; align-items: center; padding: 0 2px; flex-shrink: 0">
+<span style="font-size: 12px; font-weight: 600; color: #146E58; letter-spacing: .06em">{{listHeading}}</span>
+<span style="font-size: 12px; color: #6B6680">{{clipCountLabel}}</span>
+</div>
+
+<div style="display: flex; flex-direction: column; gap: 12px; flex-grow: 1; min-height: 0; overflow-y: auto">
+<sc-for list="{{clips}}" as="c" hint-placeholder-count="3">
+<a class="clip-card" href="ListeningPlayer.dc.html" style="text-decoration: none; color: #2A2640; background: #FFFFFF; border-radius: 22px; border: 1.5px solid {{c.border}}; padding: 16px; display: flex; flex-direction: column; gap: 10px; box-shadow: {{c.shadow}}">
+<div style="display: flex; align-items: center; justify-content: space-between; gap: 8px">
+<span style="font-size: 11px; font-weight: 600; color: {{c.badgeColor}}; background: {{c.badgeBg}}; padding: 4px 10px; border-radius: 10px; letter-spacing: .04em">{{c.typeLabel}}</span>
+<span style="font-size: 12px; font-weight: 500; color: #6B6680">{{c.meta}}</span>
+</div>
+<div style="display: flex; align-items: center; gap: 12px">
+<div style="display: flex; flex-direction: column; gap: 2px; flex-grow: 1; min-width: 0">
+<span style="font-family: 'Space Grotesk', sans-serif; font-size: 18px; font-weight: 600; line-height: 1.2">{{c.titleEn}}</span>
+<span style="font-family: 'Noto Sans SC', sans-serif; font-size: 13px; color: #178067; font-weight: 500">{{c.titleZh}} <span style="font-family: Inter, sans-serif; color: #6B6680; font-weight: 400">· {{c.pinyin}}</span></span>
+</div>
+<div aria-hidden="true" style="width: 44px; height: 44px; border-radius: 22px; background: {{c.playBg}}; display: flex; align-items: center; justify-content: center; flex-shrink: 0">
+<svg width="18" height="18" viewBox="0 0 24 24" fill="{{c.playFill}}"><path d="M8 5.5v13l11-6.5-11-6.5z"></path></svg>
+</div>
+</div>
+<div style="display: flex; align-items: center; justify-content: space-between; border-top: 1px solid #EEF5F2; padding-top: 8px; font-size: 12px; color: #6B6680">
+<span>{{c.speakers}}</span>
+<span style="font-weight: 600; color: {{c.statusColor}}">{{c.status}}</span>
+</div>
+</a>
+</sc-for>
+
+<sc-if value="{{showTip}}" hint-placeholder-val="{{ false }}">
+<div style="background: rgba(255,255,255,0.72); border-radius: 18px; padding: 14px 16px; display: flex; align-items: center; gap: 12px; font-size: 13px; color: #6B6680">
+<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#1F9E80" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink: 0"><path d="M4 14v-2a8 8 0 0 1 16 0v2"></path><rect x="3" y="14" width="4.5" height="6.5" rx="1.6"></rect><rect x="16.5" y="14" width="4.5" height="6.5" rx="1.6"></rect></svg>
+<span>Transcripts stay hidden while you listen so your ears lead first.</span>
+</div>
+</sc-if>
+</div>
+
+<a href="ListeningReview.dc.html" style="text-decoration: none; color: #2A2640; background: #FFFFFF; border-radius: 20px; border: 1px solid #D9EEE5; padding: 14px 16px; display: flex; align-items: center; gap: 14px; box-shadow: 0 4px 14px rgba(31,158,128,.08); flex-shrink: 0">
+<div style="width: 44px; height: 44px; border-radius: 14px; background: #FFEAE4; display: flex; align-items: center; justify-content: center; flex-shrink: 0">
+<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#C43E3E" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7"></path><path d="M3 4v5h5"></path></svg>
+</div>
+<div style="display: flex; flex-direction: column; gap: 2px; flex-grow: 1">
+<span style="font-weight: 600; font-size: 15px">Review missed clips</span>
+<span style="font-size: 13px; color: #6B6680">1 clip with a missed phrase</span>
+</div>
+<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#6B6680" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"></path></svg>
+</a>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(p) {
+    super(p);
+    this.state = { filter: 'all', levelIdx: 2 };
+    this.levels = ['HSK 1', 'HSK 2', 'HSK 3', 'HSK 4'];
+    this.cycleLevel = () => this.setState({ levelIdx: (this.state.levelIdx + 1) % this.levels.length });
+  }
+  renderVals() {
+    var self = this, st = this.state;
+    var level = this.levels[st.levelIdx];
+    var tabDefs = [
+      { id: 'all', label: 'All' },
+      { id: 'dialogue', label: 'Dialogues' },
+      { id: 'sentences', label: 'Sentences' },
+      { id: 'story', label: 'Stories' }
+    ];
+    var tabs = tabDefs.map(function (t) {
+      var on = st.filter === t.id;
+      return {
+        label: t.label,
+        on: on,
+        bg: on ? '#FFFFFF' : 'transparent',
+        color: on ? '#146E58' : '#6B6680',
+        shadow: on ? '0 2px 8px rgba(31,158,128,.12)' : 'none',
+        pick: function () { self.setState({ filter: t.id }); }
+      };
+    });
+    var allClips = [
+      {
+        id: 'cafe',
+        type: 'dialogue',
+        typeLabel: 'SHORT DIALOGUE',
+        titleEn: 'At the coffee shop',
+        titleZh: '在咖啡店',
+        pinyin: 'zài kāfēidiàn',
+        meta: '0:28 · 3 questions',
+        speakers: '2 speakers · Female & Male',
+        status: 'Recommended',
+        featured: true
+      },
+      {
+        id: 'daily',
+        type: 'sentences',
+        typeLabel: 'SINGLE SENTENCES',
+        titleEn: 'Everyday situations',
+        titleZh: '日常句子',
+        pinyin: 'rìcháng jùzi',
+        meta: '0:22 · 4 questions',
+        speakers: '1 speaker · 4 quick clips',
+        status: 'Unplayed',
+        featured: false
+      },
+      {
+        id: 'station',
+        type: 'story',
+        typeLabel: 'ANNOUNCEMENT',
+        titleEn: 'The train to Shanghai',
+        titleZh: '去上海的火车',
+        pinyin: 'qù Shànghǎi de huǒchē',
+        meta: '0:32 · 3 questions',
+        speakers: '1 speaker · Station PA',
+        status: '2 / 3 · Review',
+        featured: false
+      }
+    ];
+    var filtered = st.filter === 'all' ? allClips : allClips.filter(function (c) { return c.type === st.filter; });
+    var clips = filtered.map(function (c) {
+      return {
+        typeLabel: c.typeLabel,
+        titleEn: c.titleEn,
+        titleZh: c.titleZh,
+        pinyin: c.pinyin,
+        meta: c.meta,
+        speakers: c.speakers,
+        status: c.status,
+        border: c.featured ? '#1F9E80' : '#E2F0EA',
+        shadow: c.featured ? '0 8px 22px rgba(31,158,128,.14)' : '0 4px 12px rgba(31,158,128,.07)',
+        badgeBg: c.featured ? '#E1F6EE' : '#F3F7F5',
+        badgeColor: c.featured ? '#146E58' : '#526A62',
+        playBg: c.featured ? '#1F9E80' : '#E5F7F0',
+        playFill: c.featured ? '#FFFFFF' : '#1F9E80',
+        statusColor: c.featured ? '#178067' : '#6B6680'
+      };
+    });
+    var headingMap = {
+      all: level + ' · ALL CLIP TYPES',
+      dialogue: level + ' · SHORT DIALOGUES',
+      sentences: level + ' · SINGLE SENTENCES',
+      story: level + ' · STORIES & ANNOUNCEMENTS'
+    };
+    return {
+      level: level,
+      levelAria: 'Change level, current ' + level,
+      cycleLevel: this.cycleLevel,
+      tabs: tabs,
+      listHeading: headingMap[st.filter],
+      clipCountLabel: clips.length + (clips.length === 1 ? ' clip' : ' clips'),
+      clips: clips,
+      showTip: clips.length < 3
+    };
+  }
+}
+</script>
+</body>
+</html>
