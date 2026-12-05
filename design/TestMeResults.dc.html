@@ -37,14 +37,14 @@ a{color:#A8451B}a:hover{color:#863512}
 <div style="position: relative; width: 68px; height: 68px; flex-shrink: 0; display: flex; align-items: center; justify-content: center">
 <svg aria-hidden="true" width="68" height="68" viewBox="0 0 76 76" style="transform: rotate(-90deg)">
 <circle cx="38" cy="38" r="31" fill="none" stroke="#F8E6DC" stroke-width="7"></circle>
-<circle cx="38" cy="38" r="31" fill="none" stroke="#E07A4B" stroke-width="7" stroke-linecap="round" stroke-dasharray="194.8" stroke-dashoffset="{{ringOffset}}"></circle>
+<circle cx="38" cy="38" r="31" fill="none" stroke="#E07A4B" stroke-width="7" stroke-linecap="round" stroke-dasharray="{{ringCirc}}" stroke-dashoffset="{{ringOffset}}"></circle>
 </svg>
 <span style="position: absolute; font-family: 'Space Grotesk', sans-serif; font-size: 18px; font-weight: 600; color: #2A2640">{{scorePct}}%</span>
 </div>
 <div style="display: flex; flex-direction: column; gap: 2px">
 <span style="font-family: 'Space Grotesk', sans-serif; font-size: 18px; font-weight: 600">Solid work!</span>
 <span style="font-size: 12.5px; color: #6B6680">{{scoreDetail}}</span>
-<span style="align-self: flex-start; margin-top: 2px; padding: 3px 9px; border-radius: 8px; background: #E3F4EB; color: #1F7A55; font: 600 11px Inter, sans-serif">{{benchmarkLabel}}</span>
+<span style="align-self: flex-start; margin-top: 2px; padding: 3px 9px; border-radius: 8px; background: {{benchmarkBg}}; color: {{benchmarkCol}}; font: 600 11px Inter, sans-serif">{{benchmarkLabel}}</span>
 </div>
 </section>
 
@@ -96,8 +96,10 @@ a{color:#A8451B}a:hover{color:#863512}
 </div>
 </x-dc>
 <script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
-var PASS_PCT = 60;
-var RING_CIRC = 194.8;
+var EXAM_BLUEPRINT = { level: 3, maxScore: 300, passScore: 180 };
+var PASS_PCT = Math.round((EXAM_BLUEPRINT.passScore / EXAM_BLUEPRINT.maxScore) * 100);
+var RING_RADIUS = 31;
+var RING_CIRC = +(2 * Math.PI * RING_RADIUS).toFixed(1);
 var SKILL_RESULTS = [
   { name: 'Listening', correct: 2, total: 2 },
   { name: 'Reading & Vocab', correct: 2, total: 3 },
@@ -107,11 +109,21 @@ var SKILL_RESULTS = [
 var MISSED_ITEMS = [
   { id: 'huozhe', word: '或者', pinyin: 'huòzhě', tag: 'G3-029', dest: 'retest',
     note: 'Picked 还是 (háishi, G2-056) — 或者 (huòzhě) links alternatives in statements; 还是 (háishi) is for choice questions.' },
-  { id: 'jing', word: '净', pinyin: 'jìng', tag: '形近字 · W1', dest: 'writing',
-    note: 'Picked 静 (jìng, quiet) — 干净 (gānjìng, clean) uses 净 (jìng, 冫 radical · HSK 3 handwriting).' },
+  { id: 'jing', word: '净', pinyin: 'jìng', tag: '形近字 (xíngjìnzì) · W1', dest: 'writing',
+    note: 'Picked 静 (jìng, quiet) — 干净 (gānjìng, clean) uses 净 (jìng, ice radical 冫 liǎngdiǎnshuǐ · HSK 3 handwriting).' },
   { id: 'jueding', word: '决定', pinyin: 'juédìng', tag: 'Reading 2', dest: 'vocab',
     note: 'Picked 解决 (jiějué, to solve) — 决定 (juédìng) means "to decide" on an action.' }
 ];
+var ROUTE_LABELS = {
+  vocab:   { idle: 'Save to Vocabulary', done: 'Saved to Vocabulary ✓', name: 'Vocabulary' },
+  writing: { idle: 'Add to Writing',     done: 'Added to Writing ✓',    name: 'Writing' },
+  retest:  { idle: 'Add to Retest',      done: 'Added to Retest ✓',     name: 'Retest' }
+};
+function scoreTone(pct) {
+  return pct >= PASS_PCT
+    ? { bar: '#2FA36B', text: '#1F7A55', bg: '#E3F4EB' }
+    : { bar: '#E07A4B', text: '#A8451B', bg: '#FFF0E6' };
+}
 class Component extends DCLogic {
   constructor(p) {
     super(p);
@@ -130,26 +142,21 @@ class Component extends DCLogic {
       totalCorrect += sk.correct;
       totalItems += sk.total;
       var pct = Math.round((sk.correct / sk.total) * 100);
-      var bar = pct >= 80 ? '#2FA36B' : (pct >= 60 ? '#E07A4B' : '#D4573B');
-      var col = pct >= 80 ? '#1F7A55' : (pct >= 60 ? '#A8451B' : '#B5333A');
-      return { name: sk.name, score: sk.correct + ' / ' + sk.total, pct: pct + '%', bar: bar, color: col };
+      var tone = scoreTone(pct);
+      return { name: sk.name, score: sk.correct + ' / ' + sk.total, pct: pct + '%', bar: tone.bar, color: tone.text };
     });
     var scorePct = Math.round((totalCorrect / totalItems) * 100);
+    var benchTone = scoreTone(scorePct);
     var ringOffset = (RING_CIRC * (1 - scorePct / 100)).toFixed(1);
     var sentCount = 0;
     var missed = MISSED_ITEMS.map(function (m) {
       var on = !!st.sent[m.id];
       if (on) sentCount++;
-      var btnText = m.dest === 'vocab'
-        ? (on ? 'In Vocab ✓' : 'Save to Vocabulary')
-        : m.dest === 'writing'
-          ? (on ? 'In Writing ✓' : 'Add to Writing')
-          : (on ? 'In Retest ✓' : 'Add to Retest');
-      var destName = m.dest === 'vocab' ? 'Vocabulary' : (m.dest === 'writing' ? 'Writing' : 'Retest');
-      var aria = (on ? 'Remove ' : 'Add ') + m.word + (on ? ' from ' : ' to ') + destName;
+      var route = ROUTE_LABELS[m.dest];
+      var aria = (on ? 'Remove ' : 'Add ') + m.word + (on ? ' from ' : ' to ') + route.name;
       return {
         word: m.word, pinyin: m.pinyin, tag: m.tag, note: m.note,
-        sent: on, btnText: btnText, aria: aria,
+        sent: on, btnText: on ? route.done : route.idle, aria: aria,
         bg: on ? '#E3F4EB' : '#FFF6F1',
         border: on ? '#2FA36B' : '#F0C6B0',
         color: on ? '#1F7A55' : '#A8451B',
@@ -167,9 +174,12 @@ class Component extends DCLogic {
       : ('Route remaining ' + pending + (pending === 1 ? ' item' : ' items') + ' to Vocab / Writing / Retest');
     return {
       scorePct: scorePct,
+      ringCirc: RING_CIRC,
       ringOffset: ringOffset,
       scoreDetail: totalCorrect + ' of ' + totalItems + ' correct · ' + MISSED_ITEMS.length + ' missed',
       benchmarkLabel: scorePct >= PASS_PCT ? ('Above HSK 3 pass line (' + PASS_PCT + '%)') : ('Below HSK 3 pass line (' + PASS_PCT + '%)'),
+      benchmarkBg: benchTone.bg,
+      benchmarkCol: benchTone.text,
       skills: skills,
       missedHeading: 'ITEMS MISSED · ' + MISSED_ITEMS.length,
       missed: missed,

@@ -29,15 +29,15 @@ a{color:#A8451B}a:hover{color:#863512}
 <div style="flex-grow: 1; display: flex; flex-direction: column; gap: 5px; min-width: 0">
 <div style="display: flex; justify-content: space-between; align-items: center; font-size: 11.5px; font-weight: 600">
 <span style="color: #A8451B; letter-spacing: .04em">HSK 1 · 听力 第一部分</span>
-<span style="color: #57526B">第 1 / 20 题</span>
+<span style="color: #57526B">第 {{itemNum}} / {{examTotal}} 题</span>
 </div>
 <div style="height: 6px; border-radius: 3px; background: rgba(255,255,255,.72); overflow: hidden">
-<div style="width: 5%; height: 100%; background: #E07A4B; border-radius: 3px"></div>
+<div style="width: {{progressPct}}; height: 100%; background: #E07A4B; border-radius: 3px"></div>
 </div>
 </div>
-<div style="height: 36px; padding: 0 11px; border-radius: 12px; background: #FFFFFF; border: 1px solid #F1C4AC; display: flex; align-items: center; gap: 5px; flex-shrink: 0">
-<svg aria-hidden="true" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#B5481B" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="13" r="8"></circle><path d="M12 9v4l2.5 2"></path></svg>
-<span style="font: 600 12.5px 'Space Grotesk', sans-serif; color: #2A2640">{{sectionTimer}}</span>
+<div style="height: 36px; padding: 0 11px; border-radius: 12px; background: {{timerBg}}; border: 1px solid {{timerBorder}}; display: flex; align-items: center; gap: 5px; flex-shrink: 0">
+<svg aria-hidden="true" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="{{timerStroke}}" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="13" r="8"></circle><path d="M12 9v4l2.5 2"></path></svg>
+<span style="font: 600 12.5px 'Space Grotesk', sans-serif; color: {{timerCol}}">{{sectionTimer}}</span>
 </div>
 </header>
 
@@ -60,7 +60,7 @@ a{color:#A8451B}a:hover{color:#863512}
 <div style="width: {{barPct}}; height: 100%; background: {{barColor}}; border-radius: 3px"></div>
 </div>
 <div style="display: flex; justify-content: space-between; font-size: 11px; color: #6B6680">
-<span>Auto-play ×2 · controls locked</span>
+<span>Auto-play ×{{listenPlays}} · controls locked</span>
 <span>No going back</span>
 </div>
 </div>
@@ -69,7 +69,7 @@ a{color:#A8451B}a:hover{color:#863512}
 
 <div role="radiogroup" aria-label="Picture options A, B, C" style="display: flex; flex-direction: column; gap: 10px">
 
-<button type="button" role="radio" onClick="{{pickA}}" aria-checked="{{isA}}" aria-label="Option A: a person drinking tea" style="padding: 10px 14px; border-radius: 20px; border: 2px solid {{borderA}}; background: {{bgA}}; display: flex; align-items: center; gap: 14px; cursor: pointer; box-shadow: {{shadowA}}; text-align: left">
+<button type="button" role="radio" disabled="{{locked}}" onClick="{{pickA}}" aria-checked="{{isA}}" aria-label="Option A: a person drinking tea" style="padding: 10px 14px; border-radius: 20px; border: 2px solid {{borderA}}; background: {{bgA}}; display: flex; align-items: center; gap: 14px; cursor: {{optCursor}}; box-shadow: {{shadowA}}; text-align: left">
 <span style="width: 34px; height: 34px; border-radius: 17px; background: {{badgeBgA}}; color: {{badgeColA}}; font: 600 15px 'Space Grotesk', sans-serif; display: flex; align-items: center; justify-content: center; flex-shrink: 0">A</span>
 <div style="flex-grow: 1; height: 106px; border-radius: 14px; background: #FFF8F2; border: 1px solid #F2DFD3; display: flex; align-items: center; justify-content: center; overflow: hidden">
 <svg aria-hidden="true" width="180" height="96" viewBox="0 0 180 96" fill="none">
@@ -90,7 +90,7 @@ a{color:#A8451B}a:hover{color:#863512}
 </div>
 </button>
 
-<button type="button" role="radio" onClick="{{pickB}}" aria-checked="{{isB}}" aria-label="Option B: a person reading a book" style="padding: 10px 14px; border-radius: 20px; border: 2px solid {{borderB}}; background: {{bgB}}; display: flex; align-items: center; gap: 14px; cursor: pointer; box-shadow: {{shadowB}}; text-align: left">
+<button type="button" role="radio" disabled="{{locked}}" onClick="{{pickB}}" aria-checked="{{isB}}" aria-label="Option B: a person reading a book" style="padding: 10px 14px; border-radius: 20px; border: 2px solid {{borderB}}; background: {{bgB}}; display: flex; align-items: center; gap: 14px; cursor: {{optCursor}}; box-shadow: {{shadowB}}; text-align: left">
 <span style="width: 34px; height: 34px; border-radius: 17px; background: {{badgeBgB}}; color: {{badgeColB}}; font: 600 15px 'Space Grotesk', sans-serif; display: flex; align-items: center; justify-content: center; flex-shrink: 0">B</span>
 <div style="flex-grow: 1; height: 106px; border-radius: 14px; background: #F5F8FD; border: 1px solid #DDE7F5; display: flex; align-items: center; justify-content: center; overflow: hidden">
 <svg aria-hidden="true" width="180" height="96" viewBox="0 0 180 96" fill="none">
@@ -106,7 +106,7 @@ a{color:#A8451B}a:hover{color:#863512}
 </div>
 </button>
 
-<button type="button" role="radio" onClick="{{pickC}}" aria-checked="{{isC}}" aria-label="Option C: a person sleeping in bed" style="padding: 10px 14px; border-radius: 20px; border: 2px solid {{borderC}}; background: {{bgC}}; display: flex; align-items: center; gap: 14px; cursor: pointer; box-shadow: {{shadowC}}; text-align: left">
+<button type="button" role="radio" disabled="{{locked}}" onClick="{{pickC}}" aria-checked="{{isC}}" aria-label="Option C: a person sleeping in bed" style="padding: 10px 14px; border-radius: 20px; border: 2px solid {{borderC}}; background: {{bgC}}; display: flex; align-items: center; gap: 14px; cursor: {{optCursor}}; box-shadow: {{shadowC}}; text-align: left">
 <span style="width: 34px; height: 34px; border-radius: 17px; background: {{badgeBgC}}; color: {{badgeColC}}; font: 600 15px 'Space Grotesk', sans-serif; display: flex; align-items: center; justify-content: center; flex-shrink: 0">C</span>
 <div style="flex-grow: 1; height: 106px; border-radius: 14px; background: #F5F2FB; border: 1px solid #E3DCF2; display: flex; align-items: center; justify-content: center; overflow: hidden">
 <svg aria-hidden="true" width="180" height="96" viewBox="0 0 180 96" fill="none">
@@ -138,27 +138,62 @@ a{color:#A8451B}a:hover{color:#863512}
 </div>
 </x-dc>
 <script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+var EXAM_SECTIONS = [
+  { id: 'L', items: 20, min: 12 },
+  { id: 'R', items: 20, min: 20 }
+];
+var EXAM_TOTAL = EXAM_SECTIONS.reduce(function (s, x) { return s + x.items; }, 0);
+var LISTEN_PLAYS = 2;
+var ITEM_NUM = 1;
+var CLIP_SEC = 4;
+var GAP_SEC = 3;
+var ANSWER_SEC = 15;
+var INITIAL_SEC_LEFT = EXAM_SECTIONS[0].min * 60 - 2;
 function fmtDuration(sec) {
   var m = Math.floor(sec / 60);
   var s = sec % 60;
   return m + ':' + (s < 10 ? '0' : '') + s;
 }
+function timerStyle(secLeft) {
+  if (secLeft <= 60) return { bg: '#FDF0EF', border: '#B5333A', col: '#B5333A', stroke: '#B5333A' };
+  if (secLeft <= 300) return { bg: '#FFF0E6', border: '#E07A4B', col: '#A8451B', stroke: '#B5481B' };
+  return { bg: '#FFFFFF', border: '#F1C4AC', col: '#2A2640', stroke: '#B5481B' };
+}
 class Component extends DCLogic {
   constructor(p) {
     super(p);
+    var now = Date.now();
+    this.deadline = now + INITIAL_SEC_LEFT * 1000;
+    this.itemStartMs = now - 1000;
     this.timer = null;
-    this.state = { picked: null, tick: 1, secLeft: 718 };
-    this.pickA = () => this.setState({ picked: 'A' });
-    this.pickB = () => this.setState({ picked: 'B' });
-    this.pickC = () => this.setState({ picked: 'C' });
+    this.state = { picked: null, now: now };
+    this.pick = (k) => {
+      if (this.isLocked(Date.now())) return;
+      this.setState({ picked: k });
+    };
+    this.pickA = () => this.pick('A');
+    this.pickB = () => this.pick('B');
+    this.pickC = () => this.pick('C');
+  }
+  remainingSec(now) {
+    return Math.max(0, Math.ceil((this.deadline - now) / 1000));
+  }
+  itemTotalSec() {
+    return LISTEN_PLAYS * CLIP_SEC + (LISTEN_PLAYS - 1) * GAP_SEC + ANSWER_SEC;
+  }
+  isLocked(now) {
+    var elapsed = Math.floor((now - this.itemStartMs) / 1000);
+    return this.remainingSec(now) === 0 || elapsed >= this.itemTotalSec();
   }
   componentDidMount() {
     var self = this;
     this.timer = setInterval(function () {
-      var nextTick = self.state.tick + 1;
-      if (nextTick > 26) nextTick = 1;
-      var nextSec = self.state.secLeft > 0 ? self.state.secLeft - 1 : 0;
-      self.setState({ tick: nextTick, secLeft: nextSec });
+      var now = Date.now();
+      if (self.remainingSec(now) === 0 && self.timer) {
+        clearInterval(self.timer);
+        self.timer = null;
+      }
+      self.setState({ now: now });
     }, 1000);
   }
   componentWillUnmount() {
@@ -166,20 +201,42 @@ class Component extends DCLogic {
   }
   renderVals() {
     var st = this.state;
-    var sectionTimer = fmtDuration(st.secLeft);
-    var phaseBadge = 'Playing 1 of 2', statusLine = 'Listening · play 1 of 2', stepTimer = fmtDuration(Math.min(st.tick, 4)) + ' / ' + fmtDuration(4);
-    var barPct = Math.min(100, st.tick * 25) + '%', barColor = '#B5481B', orbBg = '#B5481B';
-    var phaseBg = '#FFF0E6', phaseColor = '#A8451B';
-    if (st.tick > 4 && st.tick <= 7) {
-      phaseBadge = 'Pause (3s)'; statusLine = 'Short pause before play 2…';
-      stepTimer = (8 - st.tick) + 's'; barPct = ((st.tick - 4) * 33) + '%'; barColor = '#E07A4B'; orbBg = '#E07A4B';
-    } else if (st.tick > 7 && st.tick <= 11) {
-      phaseBadge = 'Playing 2 of 2'; statusLine = 'Listening · play 2 of 2';
-      stepTimer = fmtDuration(st.tick - 7) + ' / ' + fmtDuration(4); barPct = ((st.tick - 7) * 25) + '%';
-    } else if (st.tick > 11) {
-      var rem = 27 - st.tick;
+    var secLeft = this.remainingSec(st.now);
+    var expired = secLeft === 0;
+    var tSt = timerStyle(secLeft);
+    var elapsed = Math.max(0, Math.floor((st.now - this.itemStartMs) / 1000));
+    var play2Start = CLIP_SEC + GAP_SEC;
+    var ansStart = play2Start + CLIP_SEC;
+    var itemEnd = ansStart + ANSWER_SEC;
+    var itemDone = elapsed >= itemEnd;
+    var locked = expired || itemDone;
+    var phaseBadge = 'Playing 1 of ' + LISTEN_PLAYS;
+    var statusLine = 'Listening · play 1 of ' + LISTEN_PLAYS;
+    var stepTimer = fmtDuration(Math.min(elapsed, CLIP_SEC)) + ' / ' + fmtDuration(CLIP_SEC);
+    var barPct = Math.min(100, Math.round((Math.min(elapsed, CLIP_SEC) / CLIP_SEC) * 100)) + '%';
+    var barColor = '#B5481B', orbBg = '#B5481B', phaseBg = '#FFF0E6', phaseColor = '#A8451B';
+    if (expired) {
+      phaseBadge = 'Time’s up'; statusLine = 'Time’s up — section submitted';
+      stepTimer = '0:00'; barPct = '100%';
+      barColor = '#B5333A'; orbBg = '#B5333A'; phaseBg = '#FDF0EF'; phaseColor = '#B5333A';
+    } else if (itemDone) {
+      phaseBadge = 'Locked'; statusLine = 'Locked · Advancing to next item…';
+      stepTimer = LISTEN_PLAYS + ' of ' + LISTEN_PLAYS + ' done'; barPct = '100%';
+      barColor = '#6B6680'; orbBg = '#6B6680'; phaseBg = '#F3EFF7'; phaseColor = '#57526B';
+    } else if (elapsed >= CLIP_SEC && elapsed < play2Start) {
+      var pauseRem = play2Start - elapsed;
+      phaseBadge = 'Pause (' + GAP_SEC + 's)'; statusLine = 'Short pause before play 2…';
+      stepTimer = pauseRem + 's'; barPct = Math.round(((elapsed - CLIP_SEC) / GAP_SEC) * 100) + '%';
+      barColor = '#E07A4B'; orbBg = '#E07A4B';
+    } else if (elapsed >= play2Start && elapsed < ansStart) {
+      var p2Sec = elapsed - play2Start + 1;
+      phaseBadge = 'Playing 2 of ' + LISTEN_PLAYS; statusLine = 'Listening · play 2 of ' + LISTEN_PLAYS;
+      stepTimer = fmtDuration(Math.min(p2Sec, CLIP_SEC)) + ' / ' + fmtDuration(CLIP_SEC);
+      barPct = Math.min(100, Math.round((p2Sec / CLIP_SEC) * 100)) + '%';
+    } else if (elapsed >= ansStart) {
+      var rem = itemEnd - elapsed;
       phaseBadge = 'Answer now'; statusLine = 'Auto-advances in ' + rem + 's';
-      stepTimer = rem + 's left'; barPct = Math.round(((15 - rem) / 15) * 100) + '%';
+      stepTimer = rem + 's left'; barPct = Math.round(((ANSWER_SEC - rem) / ANSWER_SEC) * 100) + '%';
       barColor = '#2FA36B'; orbBg = '#2FA36B'; phaseBg = '#E3F4EB'; phaseColor = '#1F7A55';
     }
     var styleFor = function (k) {
@@ -194,14 +251,26 @@ class Component extends DCLogic {
       };
     };
     var a = styleFor('A'), b = styleFor('B'), c = styleFor('C');
+    var footerMain = expired
+      ? 'Time’s up — section submitted'
+      : itemDone
+        ? (st.picked ? ('Locked: ' + st.picked + ' · Advancing…') : 'Unanswered · Locked')
+        : (st.picked ? ('Selected: ' + st.picked + ' (changeable until advance)') : 'Tap A, B, or C');
     return {
-      sectionTimer: sectionTimer,
+      itemNum: ITEM_NUM,
+      examTotal: EXAM_TOTAL,
+      progressPct: Math.max(3, Math.round((ITEM_NUM / EXAM_TOTAL) * 100)) + '%',
+      listenPlays: LISTEN_PLAYS,
+      sectionTimer: fmtDuration(secLeft),
+      timerBg: tSt.bg, timerBorder: tSt.border, timerCol: tSt.col, timerStroke: tSt.stroke,
       phaseBadge: phaseBadge, phaseBg: phaseBg, phaseColor: phaseColor,
       statusLine: statusLine, stepTimer: stepTimer, barPct: barPct, barColor: barColor, orbBg: orbBg,
+      locked: locked,
+      optCursor: locked ? 'default' : 'pointer',
       pickA: this.pickA, isA: a.on, borderA: a.border, bgA: a.bg, badgeBgA: a.badgeBg, badgeColA: a.badgeCol, shadowA: a.shadow,
       pickB: this.pickB, isB: b.on, borderB: b.border, bgB: b.bg, badgeBgB: b.badgeBg, badgeColB: b.badgeCol, shadowB: b.shadow,
       pickC: this.pickC, isC: c.on, borderC: c.border, bgC: c.bg, badgeBgC: c.badgeBg, badgeColC: c.badgeCol, shadowC: c.shadow,
-      footerMain: st.picked ? ('Selected: ' + st.picked + ' (changeable until advance)') : 'Tap A, B, or C'
+      footerMain: footerMain
     };
   }
 }

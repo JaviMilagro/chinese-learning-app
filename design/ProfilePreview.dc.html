@@ -113,6 +113,7 @@ class Component extends DCLogic {
       { level: 7, label: 'HSK 7–9', words: 11000 }
     ];
     this.levels = LEVELS;
+    this.defaultLevel = 3;
     this.examPass = {
       1: { max: 200, pass: 120, official: true },
       2: { max: 300, pass: 180, official: true },
@@ -122,8 +123,7 @@ class Component extends DCLogic {
       6: { max: 300, pass: 180, official: false },
       7: { max: null, pass: null, official: false }
     };
-    this.currentLevel = 3;
-    this.previewLevel = 4;
+    this.currentLevel = this.defaultLevel;
     this.catalog = [
       { word: '辣', pinyin: 'là', meanings: ['hot (spicy)', 'pungent'], level: 4, saved: true, savedNote: 'saved from Talk To Me' },
       { word: '经验', pinyin: 'jīngyàn', meanings: ['experience'], level: 4, saved: false },
@@ -142,29 +142,34 @@ class Component extends DCLogic {
   levelById(id) {
     return this.levels.find(function (l) { return l.level === id; }) || null;
   }
-  searchKey(str) {
-    return (str || '').toLowerCase()
-      .replace(/[üǖǘǚǜ]/g, 'u')
-      .normalize('NFD')
-      .replace(/[\u0300-\u036f]/g, '')
-      .replace(/\s+/g, ' ');
+  passSummary(levelId) {
+    var cfg = this.examPass[levelId];
+    if (!cfg || !cfg.pass) return 'Band estimate';
+    return cfg.pass + ' / ' + cfg.max + (cfg.official ? ' est.' : ' benchmark');
+  }
+  pinyinForms(str) {
+    var base = String(str || '').toLowerCase().normalize('NFD');
+    var vForm = base.replace(/u\u0308/g, 'v').replace(/[\u0300-\u036f]/g, '').replace(/[-\s]+/g, '');
+    var uForm = base.replace(/[\u0300-\u036f]/g, '').replace(/[-\s]+/g, '');
+    return { v: vForm, u: uForm };
   }
   matchesWord(q, item) {
     if (!q) return true;
-    var qNorm = this.searchKey(q).replace(/v/g, 'u');
-    var pNorm = this.searchKey(item.pinyin);
-    var meaningStr = item.meanings.join(', ').toLowerCase();
-    return item.word.indexOf(q) >= 0 ||
-      item.pinyin.toLowerCase().indexOf(q) >= 0 ||
-      pNorm.indexOf(qNorm) >= 0 ||
-      pNorm.replace(/[\s-]+/g, '').indexOf(qNorm.replace(/[\s-]+/g, '')) >= 0 ||
-      meaningStr.indexOf(q) >= 0;
+    var qLower = String(q).toLowerCase();
+    if (item.word.indexOf(qLower) !== -1) return true;
+    if (item.pinyin.toLowerCase().indexOf(qLower) !== -1) return true;
+    var qf = this.pinyinForms(qLower);
+    var pf = this.pinyinForms(item.pinyin);
+    if (qf.v.length > 0) {
+      if (pf.v.indexOf(qf.v) !== -1) return true;
+      if (qf.v === qf.u && pf.u.indexOf(qf.u) !== -1) return true;
+    }
+    return item.meanings.join(', ').toLowerCase().indexOf(qLower) !== -1;
   }
   renderVals() {
     var self = this;
-    var cur = this.levelById(this.currentLevel);
-    var preview = this.levelById(this.previewLevel);
-    var exam = this.examPass[cur.level];
+    var cur = this.levelById(this.currentLevel) || this.levelById(this.defaultLevel);
+    var preview = this.levelById(cur.level + 1) || cur;
     var q = (this.state.query || '').trim().toLowerCase();
     var filtered = this.catalog.filter(function (w) {
       return self.matchesWord(q, w);
@@ -184,7 +189,7 @@ class Component extends DCLogic {
       previewLabel: preview.label,
       previewUpper: preview.label.toUpperCase(),
       previewWords: preview.words.toLocaleString('en-US'),
-      passLabel: exam.pass + ' / ' + exam.max + (exam.official ? ' est.' : ' benchmark'),
+      passLabel: this.passSummary(cur.level),
       query: this.state.query,
       hasQuery: q.length > 0,
       words: filtered,

@@ -14,7 +14,7 @@ body{margin:0;background:#FFF2EA}
 a{color:#A8451B}a:hover{color:#863512}
 </style>
 </helmet>
-<div style="position: relative; isolation: isolate; overflow: hidden; width: 390px; height: 844px; box-sizing: border-box; background: linear-gradient(160deg, #FFF2EA 0%, #FFD9C6 100%); font-family: Inter, system-ui, sans-serif; color: #2A2640; display: flex; flex-direction: column; padding: 48px 20px 20px; gap: 11px">
+<div style="position: relative; isolation: isolate; overflow: hidden; width: 390px; height: 844px; box-sizing: border-box; background: linear-gradient(160deg, #FFF2EA 0%, #FFD9C6 100%); font-family: Inter, system-ui, sans-serif; color: #2A2640; display: flex; flex-direction: column; padding: 46px 20px 20px; gap: 10px">
 
 <svg aria-hidden="true" width="260" height="260" viewBox="0 0 200 200" style="position: absolute; z-index: -1; right: -80px; bottom: -56px">
 <circle cx="100" cy="100" r="96" fill="none" stroke="#E07A4B" stroke-opacity=".12" stroke-width="10"></circle>
@@ -29,34 +29,40 @@ a{color:#A8451B}a:hover{color:#863512}
 <div style="flex-grow: 1; display: flex; flex-direction: column; gap: 5px; min-width: 0">
 <div style="display: flex; justify-content: space-between; font-size: 11.5px; font-weight: 600">
 <span style="color: #A8451B; letter-spacing: .04em">HSK 3 · 书写 第二部分</span>
-<span style="color: #57526B">第 66 / 70 题</span>
+<span style="color: #57526B">第 {{activeNum}} / {{examTotal}} 题</span>
 </div>
 <div style="height: 6px; border-radius: 3px; background: rgba(255,255,255,.72); overflow: hidden">
-<div style="width: 60%; height: 100%; background: #E07A4B; border-radius: 3px"></div>
+<div style="width: {{progressPct}}; height: 100%; background: #E07A4B; border-radius: 3px"></div>
 </div>
 </div>
-<div style="height: 36px; padding: 0 10px; border-radius: 12px; background: #FFFFFF; border: 1px solid #F1C4AC; display: flex; align-items: center; gap: 5px; flex-shrink: 0">
-<svg aria-hidden="true" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#B5481B" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="13" r="8"></circle><path d="M12 9v4l2.5 2"></path></svg>
-<span style="font: 600 12.5px 'Space Grotesk', sans-serif; color: #2A2640">{{sectionTimer}}</span>
+<div style="height: 36px; padding: 0 10px; border-radius: 12px; background: {{timerBg}}; border: 1px solid {{timerBorder}}; display: flex; align-items: center; gap: 5px; flex-shrink: 0">
+<svg aria-hidden="true" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="{{timerStroke}}" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="13" r="8"></circle><path d="M12 9v4l2.5 2"></path></svg>
+<span style="font: 600 12.5px 'Space Grotesk', sans-serif; color: {{timerCol}}">{{sectionTimer}}</span>
 </div>
 </header>
 
-<div style="display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px">
-<span style="height: 36px; border-radius: 11px; border: 1.5px solid #B5481B; background: #FFF0E6; font: 600 12.5px 'Space Grotesk', sans-serif; color: #A8451B; display: flex; align-items: center; justify-content: center">66</span>
-<span style="height: 36px; border-radius: 11px; border: 1px solid #EFE2DA; background: #FFFFFF; font: 600 12.5px 'Space Grotesk', sans-serif; color: #6B6680; display: flex; align-items: center; justify-content: center">67</span>
-<span style="height: 36px; border-radius: 11px; border: 1px solid #EFE2DA; background: #FFFFFF; font: 600 12.5px 'Space Grotesk', sans-serif; color: #6B6680; display: flex; align-items: center; justify-content: center">68</span>
-<span style="height: 36px; border-radius: 11px; border: 1px solid #EFE2DA; background: #FFFFFF; font: 600 12.5px 'Space Grotesk', sans-serif; color: #6B6680; display: flex; align-items: center; justify-content: center">69</span>
-<span style="height: 36px; border-radius: 11px; border: 1px solid #EFE2DA; background: #FFFFFF; font: 600 12.5px 'Space Grotesk', sans-serif; color: #6B6680; display: flex; align-items: center; justify-content: center">70</span>
+<sc-if value="{{expired}}" hint-placeholder-val="{{ false }}">
+<div role="status" style="background: #FDF0EF; border: 1.5px solid #B5333A; border-radius: 13px; padding: 8px 12px; font-size: 12px; font-weight: 600; color: #B5333A; text-align: center">Time’s up — section submitted</div>
+</sc-if>
+
+<div role="tablist" aria-label="Writing part 2 questions 66 to 70" style="display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px">
+<sc-for list="{{navItems}}" as="n" hint-placeholder-count="5">
+<button type="button" role="tab" aria-selected="{{n.active}}" onClick="{{n.go}}" style="height: 44px; border-radius: 12px; border: 1.5px solid {{n.border}}; background: {{n.bg}}; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; cursor: pointer">
+<span style="font: 600 12px 'Space Grotesk', sans-serif; color: {{n.numCol}}">{{n.num}}</span>
+<span style="font: 600 10.5px Inter, sans-serif; color: {{n.ansCol}}">{{n.ans}}</span>
+</button>
+</sc-for>
 </div>
 
-<section style="background: #FFFFFF; border-radius: 22px; border: 1.5px solid #F1C4AC; padding: 14px 16px; display: flex; flex-direction: column; gap: 11px; box-shadow: 0 8px 24px rgba(210,105,58,.11)">
+<section style="background: #FFFFFF; border-radius: 22px; border: 1.5px solid #F1C4AC; padding: 13px 15px; display: flex; flex-direction: column; gap: 10px; box-shadow: 0 8px 24px rgba(210,105,58,.11)">
 <div style="display: flex; justify-content: space-between; align-items: center">
-<span style="font-family: 'Noto Sans SC', sans-serif; font-size: 13px; font-weight: 600; color: #A8451B">第 66 题 · 看图，用所给词语写句子</span>
+<span style="font-family: 'Noto Sans SC', sans-serif; font-size: 13px; font-weight: 600; color: #A8451B">第 {{activeNum}} 题 · 看图，用所给词语写句子</span>
 <span style="font-size: 11px; font-weight: 600; color: #6B6680">No pinyin</span>
 </div>
 
-<div role="img" aria-label="Illustration: students playing a soccer match on a school field" style="height: 164px; border-radius: 16px; border: 1px solid #D8E8DD; overflow: hidden; display: flex; align-items: center; justify-content: center; background: #EAF6EE">
-<svg aria-hidden="true" width="318" height="164" viewBox="0 0 318 164" fill="none">
+<div role="img" aria-label="{{sceneAria}}" style="height: 158px; border-radius: 16px; border: 1px solid #D8E8DD; overflow: hidden; display: flex; align-items: center; justify-content: center; background: #EAF6EE">
+<sc-if value="{{isPic0}}" hint-placeholder-val="{{ true }}">
+<svg aria-hidden="true" width="318" height="158" viewBox="0 0 318 164" fill="none">
 <rect width="318" height="92" fill="#DCEEFF"></rect>
 <rect y="92" width="318" height="72" fill="#8FD19E"></rect>
 <path d="M0 112h318" stroke="#FFFFFF" stroke-opacity=".65" stroke-width="2"></path>
@@ -76,23 +82,83 @@ a{color:#A8451B}a:hover{color:#863512}
 <circle cx="148" cy="126" r="11" fill="#FFFFFF" stroke="#2A2640" stroke-width="2"></circle>
 <polygon points="148,120 153,124 151,130 145,130 143,124" fill="#2A2640"></polygon>
 </svg>
+</sc-if>
+<sc-if value="{{isPic1}}" hint-placeholder-val="{{ false }}">
+<svg aria-hidden="true" width="318" height="158" viewBox="0 0 318 164" fill="none">
+<rect width="318" height="164" fill="#FBF5EC"></rect>
+<rect x="22" y="18" width="96" height="84" rx="6" fill="#E8D4BC" stroke="#2A2640" stroke-width="2"></rect>
+<rect x="30" y="28" width="12" height="28" rx="2" fill="#5A82D6"></rect>
+<rect x="45" y="32" width="10" height="24" rx="2" fill="#E07A4B"></rect>
+<rect x="58" y="26" width="13" height="30" rx="2" fill="#2FA36B"></rect>
+<rect x="74" y="30" width="11" height="26" rx="2" fill="#8C7CE6"></rect>
+<rect x="30" y="64" width="14" height="28" rx="2" fill="#E07A4B"></rect>
+<rect x="48" y="68" width="12" height="24" rx="2" fill="#5A82D6"></rect>
+<rect x="64" y="64" width="14" height="28" rx="2" fill="#E8B949"></rect>
+<rect x="132" y="106" width="160" height="12" rx="4" fill="#C9A27B" stroke="#2A2640" stroke-width="2"></rect>
+<rect x="144" y="118" width="10" height="34" fill="#B58963"></rect>
+<rect x="270" y="118" width="10" height="34" fill="#B58963"></rect>
+<circle cx="212" cy="54" r="14" fill="#F7C9A9" stroke="#2A2640" stroke-width="2"></circle>
+<path d="M198 52c2-11 26-11 28 0" fill="#2A2640"></path>
+<path d="M188 106c0-18 10-32 24-32s24 14 24 32" fill="#4A7C59" stroke="#2A2640" stroke-width="2"></path>
+<path d="M174 96l38 10 38-10v10h-76V96z" fill="#FFFFFF" stroke="#2A2640" stroke-width="2"></path>
+<rect x="262" y="70" width="18" height="36" rx="3" fill="#FFF7EB" stroke="#2A2640" stroke-width="1.8"></rect>
+<path d="M254 70h34l-6-16h-22l-6 16z" fill="#FFD166" stroke="#2A2640" stroke-width="1.8"></path>
+</svg>
+</sc-if>
+<sc-if value="{{isPic2}}" hint-placeholder-val="{{ false }}">
+<svg aria-hidden="true" width="318" height="158" viewBox="0 0 318 164" fill="none">
+<rect width="318" height="164" fill="#EEF5FC"></rect>
+<path d="M48 34l74 14 74-14 74 14v86l-74-14-74 14-74-14V34z" fill="#FFFFFF" stroke="#2A2640" stroke-width="2.2" stroke-linejoin="round"></path>
+<path d="M122 48v86M196 34v86" stroke="#D2DFEE" stroke-width="1.8"></path>
+<path d="M68 96c24-28 52-24 76-4s48 16 86-22" stroke="#E07A4B" stroke-width="3.2" stroke-dasharray="6 5" stroke-linecap="round"></path>
+<circle cx="72" cy="94" r="7" fill="#2FA36B" stroke="#2A2640" stroke-width="2"></circle>
+<path d="M230 50c-8 0-14 6-14 14 0 11 14 24 14 24s14-13 14-24c0-8-6-14-14-14z" fill="#B5481B" stroke="#2A2640" stroke-width="2"></path>
+<circle cx="230" cy="64" r="5" fill="#FFFFFF"></circle>
+</svg>
+</sc-if>
+<sc-if value="{{isPic3}}" hint-placeholder-val="{{ false }}">
+<svg aria-hidden="true" width="318" height="158" viewBox="0 0 318 164" fill="none">
+<rect width="318" height="164" fill="#FFF4F0"></rect>
+<ellipse cx="159" cy="134" rx="84" ry="12" fill="#EBD8CD"></ellipse>
+<rect x="92" y="88" width="134" height="42" rx="10" fill="#FFD6B8" stroke="#2A2640" stroke-width="2.2"></rect>
+<path d="M92 104c12 8 24-8 36 0s24-8 36 0 24-8 36 0 16-6 26 0" stroke="#FFFFFF" stroke-width="5" stroke-linecap="round"></path>
+<rect x="114" y="58" width="90" height="32" rx="8" fill="#FFF0E6" stroke="#2A2640" stroke-width="2.2"></rect>
+<rect x="134" y="34" width="8" height="24" rx="2" fill="#5A82D6" stroke="#2A2640" stroke-width="1.6"></rect>
+<rect x="155" y="30" width="8" height="28" rx="2" fill="#E07A4B" stroke="#2A2640" stroke-width="1.6"></rect>
+<rect x="176" y="34" width="8" height="24" rx="2" fill="#2FA36B" stroke="#2A2640" stroke-width="1.6"></rect>
+<ellipse cx="138" cy="26" rx="4" ry="6" fill="#FFD166"></ellipse>
+<ellipse cx="159" cy="22" rx="4" ry="6" fill="#FFD166"></ellipse>
+<ellipse cx="180" cy="26" rx="4" ry="6" fill="#FFD166"></ellipse>
+</svg>
+</sc-if>
+<sc-if value="{{isPic4}}" hint-placeholder-val="{{ false }}">
+<svg aria-hidden="true" width="318" height="158" viewBox="0 0 318 164" fill="none">
+<rect width="318" height="164" fill="#EAF2FB"></rect>
+<path d="M62 34c-8 0-14 6-14 14h62c0-9-7-16-16-16-3 0-6 1-8 3-4-5-11-7-18-3-2 1-4 2-6 2z" fill="#9BB5D4"></path>
+<path d="M214 30c-7 0-13 5-13 12h54c0-8-6-14-14-14-3 0-5 1-7 2-3-4-9-6-15-2-2 1-3 2-5 2z" fill="#9BB5D4"></path>
+<path d="M74 58l-4 12M96 58l-4 12M224 54l-4 12M246 54l-4 12" stroke="#4678D4" stroke-width="2.4" stroke-linecap="round"></path>
+<path d="M104 92c0-30 25-50 55-50s55 20 55 50H104z" fill="#E07A4B" stroke="#2A2640" stroke-width="2.2"></path>
+<path d="M132 92c0-28 12-50 27-50s27 22 27 50" fill="#F4A261" stroke="#2A2640" stroke-width="1.8"></path>
+<path d="M159 42v94c0 8-6 12-12 12s-10-4-10-10" stroke="#2A2640" stroke-width="3" stroke-linecap="round" fill="none"></path>
+</svg>
+</sc-if>
 </div>
 
-<div style="display: flex; align-items: center; justify-content: center; gap: 10px; background: #FFF7F2; border: 1px solid #F3D6C6; border-radius: 14px; padding: 10px 14px">
+<div style="display: flex; align-items: center; justify-content: center; gap: 10px; background: #FFF7F2; border: 1px solid #F3D6C6; border-radius: 14px; padding: 9px 14px">
 <span style="font-size: 12px; font-weight: 600; color: #6B6680">词语</span>
-<span style="font-family: 'Noto Sans SC', sans-serif; font-size: 24px; font-weight: 600; color: #A8451B; letter-spacing: .06em">比赛</span>
+<span style="font-family: 'Noto Sans SC', sans-serif; font-size: 24px; font-weight: 600; color: #A8451B; letter-spacing: .06em">{{givenWord}}</span>
 </div>
 </section>
 
-<section style="background: #FFFFFF; border-radius: 20px; border: 1.5px solid #EFE2DA; padding: 13px 15px; display: flex; flex-direction: column; gap: 9px; box-shadow: 0 6px 18px rgba(210,105,58,.08); flex-grow: 1">
+<section style="background: #FFFFFF; border-radius: 20px; border: 1.5px solid #EFE2DA; padding: 12px 15px; display: flex; flex-direction: column; gap: 8px; box-shadow: 0 6px 18px rgba(210,105,58,.08); flex-grow: 1">
 <div style="display: flex; justify-content: space-between; align-items: center">
 <span style="font-family: 'Noto Sans SC', sans-serif; font-size: 13px; font-weight: 600; color: #2A2640">请写一句话</span>
 <span style="font-size: 11.5px; font-weight: 600; color: {{wordCol}}">{{wordStatus}}</span>
 </div>
-<textarea value="{{text}}" onInput="{{onType}}" aria-label="Write a Chinese sentence using 比赛" placeholder="请用「比赛」写一个句子……" style="width: 100%; flex-grow: 1; min-height: 112px; box-sizing: border-box; resize: none; border-radius: 14px; border: 1.5px solid #EBD8CD; background: #FFFDFB; padding: 11px 12px; font-family: 'Noto Sans SC', Inter, sans-serif; font-size: 17px; line-height: 1.6; color: #2A2640; outline: none"></textarea>
+<textarea value="{{text}}" disabled="{{expired}}" onInput="{{onType}}" aria-label="{{textareaAria}}" placeholder="{{placeholder}}" style="width: 100%; flex-grow: 1; min-height: 104px; box-sizing: border-box; resize: none; border-radius: 14px; border: 1.5px solid #EBD8CD; background: #FFFDFB; padding: 11px 12px; font-family: 'Noto Sans SC', Inter, sans-serif; font-size: 17px; line-height: 1.6; color: #2A2640; outline: none"></textarea>
 <div style="display: flex; justify-content: space-between; align-items: center">
 <span style="font-size: 11.5px; color: #6B6680">{{charCount}} 字 · AI-marked after mock</span>
-<button type="button" onClick="{{clearText}}" style="height: 44px; padding: 0 12px; border-radius: 10px; border: 1px solid #EFE2DA; background: #FFF8F4; font: 600 12px Inter, sans-serif; color: #57526B; cursor: pointer">Clear</button>
+<button type="button" disabled="{{expired}}" onClick="{{clearText}}" style="height: 44px; padding: 0 12px; border-radius: 10px; border: 1px solid #EFE2DA; background: #FFF8F4; font: 600 12px Inter, sans-serif; color: #57526B; cursor: {{clearCursor}}">Clear</button>
 </div>
 </section>
 
@@ -104,38 +170,120 @@ a{color:#A8451B}a:hover{color:#863512}
 </div>
 </x-dc>
 <script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+var EXAM_SECTIONS = [
+  { id: 'L', items: 30, min: 23 },
+  { id: 'R', items: 30, min: 30 },
+  { id: 'W', items: 10, min: 20 }
+];
+var EXAM_TOTAL = EXAM_SECTIONS.reduce(function (s, x) { return s + x.items; }, 0);
+var INITIAL_SEC_LEFT = EXAM_SECTIONS[2].min * 60 - 435;
+var ITEMS = [
+  { num: 66, word: '比赛', aria: 'Illustration: students playing a soccer match on a school field' },
+  { num: 67, word: '安静', aria: 'Illustration: a student reading quietly at a library desk beside bookshelves' },
+  { num: 68, word: '地图', aria: 'Illustration: an open folded travel map with a dotted route and pin' },
+  { num: 69, word: '蛋糕', aria: 'Illustration: a two-tier birthday cake with three lit candles' },
+  { num: 70, word: '伞', aria: 'Illustration: an open orange umbrella under rain clouds' }
+];
+function countHanzi(s) {
+  return (s || '').replace(/[^\u4e00-\u9fff]/g, '').length;
+}
 function fmtDuration(sec) {
   var m = Math.floor(sec / 60);
   var s = sec % 60;
   return m + ':' + (s < 10 ? '0' : '') + s;
 }
+function timerStyle(secLeft) {
+  if (secLeft <= 60) return { bg: '#FDF0EF', border: '#B5333A', col: '#B5333A', stroke: '#B5333A' };
+  if (secLeft <= 300) return { bg: '#FFF0E6', border: '#E07A4B', col: '#A8451B', stroke: '#B5481B' };
+  return { bg: '#FFFFFF', border: '#F1C4AC', col: '#2A2640', stroke: '#B5481B' };
+}
 class Component extends DCLogic {
   constructor(p) {
     super(p);
+    var now = Date.now();
+    this.deadline = now + INITIAL_SEC_LEFT * 1000;
     this.timer = null;
-    this.state = { text: '今天下午我们学校有足球比赛，同学们都很高兴。', secLeft: 765 };
-    this.onType = (e) => this.setState({ text: e.target ? e.target.value : '' });
-    this.clearText = () => this.setState({ text: '' });
+    this.state = {
+      idx: 0,
+      texts: {
+        0: '今天下午我们学校有足球比赛，同学们都很高兴。',
+        1: '',
+        2: '',
+        3: '',
+        4: ''
+      },
+      now: now
+    };
+    this.onType = (e) => {
+      if (this.remainingSec(Date.now()) === 0) return;
+      var next = Object.assign({}, this.state.texts);
+      next[this.state.idx] = e.target ? e.target.value : '';
+      this.setState({ texts: next });
+    };
+    this.clearText = () => {
+      if (this.remainingSec(Date.now()) === 0) return;
+      var next = Object.assign({}, this.state.texts);
+      next[this.state.idx] = '';
+      this.setState({ texts: next });
+    };
+  }
+  remainingSec(now) {
+    return Math.max(0, Math.ceil((this.deadline - now) / 1000));
   }
   componentDidMount() {
     var self = this;
     this.timer = setInterval(function () {
-      if (self.state.secLeft > 0) self.setState({ secLeft: self.state.secLeft - 1 });
+      var now = Date.now();
+      if (self.remainingSec(now) === 0 && self.timer) { clearInterval(self.timer); self.timer = null; }
+      self.setState({ now: now });
     }, 1000);
   }
   componentWillUnmount() { if (this.timer) { clearInterval(this.timer); this.timer = null; } }
   renderVals() {
-    var st = this.state;
-    var sectionTimer = fmtDuration(st.secLeft);
-    var trimmed = (st.text || '').replace(/\s+/g, '');
-    var hasWord = trimmed.indexOf('比赛') !== -1;
+    var self = this, st = this.state;
+    var secLeft = this.remainingSec(st.now);
+    var expired = secLeft === 0;
+    var tSt = timerStyle(secLeft);
+    var item = ITEMS[st.idx];
+    var text = st.texts[st.idx] || '';
+    var hasWord = text.indexOf(item.word) !== -1;
+    var navItems = ITEMS.map(function (it, i) {
+      var on = i === st.idx;
+      var done = countHanzi(st.texts[i]) > 0;
+      return {
+        num: it.num,
+        ans: done ? '✓' : '—',
+        active: on,
+        border: on ? '#B5481B' : (done ? '#B7E4CE' : '#EFE2DA'),
+        bg: on ? '#FFF0E6' : (done ? '#EEF9F3' : '#FFFFFF'),
+        numCol: on ? '#A8451B' : '#57526B',
+        ansCol: done ? '#1F7A55' : '#9A95AD',
+        go: function () { self.setState({ idx: i }); }
+      };
+    });
     return {
-      sectionTimer: sectionTimer,
-      text: st.text,
+      examTotal: EXAM_TOTAL,
+      activeNum: item.num,
+      progressPct: Math.round((item.num / EXAM_TOTAL) * 100) + '%',
+      sectionTimer: fmtDuration(secLeft),
+      timerBg: tSt.bg, timerBorder: tSt.border, timerCol: tSt.col, timerStroke: tSt.stroke,
+      expired: expired,
+      navItems: navItems,
+      sceneAria: item.aria,
+      isPic0: st.idx === 0,
+      isPic1: st.idx === 1,
+      isPic2: st.idx === 2,
+      isPic3: st.idx === 3,
+      isPic4: st.idx === 4,
+      givenWord: item.word,
+      text: text,
+      textareaAria: 'Write a Chinese sentence using ' + item.word,
+      placeholder: '请用「' + item.word + '」写一个句子……',
       onType: this.onType,
       clearText: this.clearText,
-      charCount: trimmed.length,
-      wordStatus: hasWord ? 'Includes 「比赛」 ✓' : 'Must use 「比赛」',
+      clearCursor: expired ? 'default' : 'pointer',
+      charCount: countHanzi(text),
+      wordStatus: hasWord ? ('已包含「' + item.word + '」✓') : ('请使用「' + item.word + '」'),
       wordCol: hasWord ? '#1F7A55' : '#A8451B'
     };
   }

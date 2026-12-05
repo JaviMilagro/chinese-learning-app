@@ -27,10 +27,10 @@ a{color:#A8451B}a:hover{color:#863512}
 <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#2A2640" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"></path></svg>
 </a>
 <div style="display: flex; flex-direction: column; flex-grow: 1">
-<span style="font-size: 10.5px; font-weight: 600; color: #A8451B; letter-spacing: .06em">AI WRITING MARKING · POST-TEST</span>
+<span style="font-size: 10.5px; font-weight: 600; color: #A8451B; letter-spacing: .06em">{{eyebrow}}</span>
 <h1 style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 20px; font-weight: 600">Writing feedback</h1>
 </div>
-<span style="padding: 5px 9px; border-radius: 10px; background: #E3F4EB; color: #1F7A55; font: 600 12px 'Space Grotesk', sans-serif">{{scoreBig}}/100</span>
+<span style="padding: 5px 9px; border-radius: 10px; background: {{scoreBg}}; color: {{scoreCol}}; font: 600 12px 'Space Grotesk', sans-serif">{{scorePill}}</span>
 </header>
 
 <div role="tablist" aria-label="Writing task review" style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px; background: rgba(255,255,255,.65); border-radius: 13px; padding: 3px">
@@ -40,7 +40,7 @@ a{color:#A8451B}a:hover{color:#863512}
 
 <section style="background: #FFFFFF; border-radius: 20px; border: 1.5px solid #F1C4AC; padding: 12px 14px; display: flex; flex-direction: column; gap: 8px; box-shadow: 0 6px 20px rgba(210,105,58,.10)">
 <div style="display: flex; justify-content: space-between; align-items: center; gap: 6px">
-<span style="font-size: 10.5px; font-weight: 600; color: #A8451B; letter-spacing: .05em">AI RUBRIC · ESTIMATED SCORE</span>
+<span style="font-size: 10.5px; font-weight: 600; color: #A8451B; letter-spacing: .05em">{{rubricHeading}}</span>
 <span style="padding: 2px 8px; border-radius: 7px; background: #E3F4EB; color: #1F7A55; font: 600 11px Inter, sans-serif">{{lengthBadge}}</span>
 </div>
 
@@ -82,16 +82,32 @@ a{color:#A8451B}a:hover{color:#863512}
 </div>
 </x-dc>
 <script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+var ROUTE_LABELS = {
+  vocab:  { idle: 'Save to Vocabulary', done: 'Saved to Vocabulary ✓', name: 'Vocabulary' },
+  retest: { idle: 'Add to Retest',      done: 'Added to Retest ✓',     name: 'Retest' }
+};
+function countHanzi(s) {
+  return (s || '').replace(/[^\u4e00-\u9fff]/g, '').length;
+}
+function scoreTone(pct) {
+  return pct >= 60
+    ? { bar: '#2FA36B', text: '#1F7A55', bg: '#E3F4EB' }
+    : { bar: '#E07A4B', text: '#A8451B', bg: '#FFF0E6' };
+}
 var TASKS = {
   sent: {
-    score: 84,
-    lengthBadge: 'Used 「比赛」 ✓',
+    eyebrow: 'HSK 3 WRITING · SECTION 48 / 100',
+    itemTag: 'Q66',
+    rubricHeading: 'W2 Q66 RUBRIC · SECTION AVG 48/100',
     grammarBadge: 'HSK 3 · W2',
+    requiredWord: '比赛',
+    requiredPinyin: 'bǐsài',
+    minChars: null,
     criteria: [
-      { name: 'Photo & Word Fit', pts: '23 / 25', pct: '92%', bar: '#2FA36B', col: '#1F7A55', note: 'Accurately describes the school soccer match using 比赛 (bǐsài).' },
-      { name: 'Grammar & Structure', pts: '20 / 25', pct: '80%', bar: '#2FA36B', col: '#1F7A55', note: 'Expand the action with 来参加了 (lái cānjiā le) so it matches the active players in the photo.' },
-      { name: 'Vocabulary', pts: '21 / 25', pct: '84%', bar: '#2FA36B', col: '#1F7A55', note: 'Natural HSK 1–3 words: 下午 (xiàwǔ), 学校 (xuéxiào), 同学们 (tóngxuémen), 开心 (kāixīn).' },
-      { name: 'Characters & Punctuation', pts: '20 / 25', pct: '80%', bar: '#2FA36B', col: '#1F7A55', note: 'Correct simplified characters and punctuation throughout.' }
+      { name: 'Photo & Word Fit', score: 23, max: 25, note: 'Accurately describes the school soccer match using 比赛 (bǐsài).' },
+      { name: 'Grammar & Structure', score: 20, max: 25, note: 'Expand the action with 来参加了 (lái cānjiā le) so it matches the active players in the photo.' },
+      { name: 'Vocabulary', score: 21, max: 25, note: 'Natural HSK 1–3 words: 下午 (xiàwǔ), 学校 (xuéxiào), 同学们 (tóngxuémen), 开心 (kāixīn).' },
+      { name: 'Characters & Punctuation', score: 20, max: 25, note: 'Correct simplified characters and punctuation throughout (W1 chars 2/5 pulled section to 48/100).' }
     ],
     yourText: '今天下午我们学校有足球比赛，同学们都很高兴。',
     corrBefore: '今天下午我们学校有足球比赛，同学们都',
@@ -101,14 +117,18 @@ var TASKS = {
     vocabWord: '比赛 (bǐsài)'
   },
   essay: {
-    score: 78,
-    lengthBadge: '94 / 80 字 ✓',
+    eyebrow: 'HSK 4 WRITING · SAMPLE RUBRIC',
+    itemTag: 'Q70',
+    rubricHeading: 'W2 Q70 RUBRIC · ESTIMATED SCORE',
     grammarBadge: 'G2-052 · G3-060 · G4-067',
+    requiredWord: null,
+    requiredPinyin: null,
+    minChars: 80,
     criteria: [
-      { name: 'Task & Content', pts: '22 / 25', pct: '88%', bar: '#2FA36B', col: '#1F7A55', note: 'Clearly explains both your daily method and why it works.' },
-      { name: 'Grammar & Accuracy', pts: '18 / 25', pct: '72%', bar: '#E07A4B', col: '#A8451B', note: 'Use 坚持下来以后 (jiānchí xiàlái yǐhòu, G3-060) and 提高得很快 (tígāo de hěn kuài, G2-052).' },
-      { name: 'Vocabulary & Naturalness', pts: '19 / 25', pct: '76%', bar: '#E07A4B', col: '#A8451B', note: 'Strong HSK 3–4 words & grammar: 坚持 (jiānchí), 效果 (xiàoguǒ), 既…又… (jì…yòu…, G4-067).' },
-      { name: 'Characters & Length', pts: '19 / 25', pct: '76%', bar: '#2FA36B', col: '#1F7A55', note: '94 characters meets the ≥80-character minimum with clean punctuation.' }
+      { name: 'Task & Content', score: 22, max: 25, note: 'Clearly explains both your daily method and why it works.' },
+      { name: 'Grammar & Accuracy', score: 18, max: 25, note: 'Use 坚持下来以后 (jiānchí xiàlái yǐhòu, G3-060) and 提高得很快 (tígāo de hěn kuài, G2-052).' },
+      { name: 'Vocabulary & Naturalness', score: 19, max: 25, note: 'Strong HSK 3–4 words & grammar: 坚持 (jiānchí), 效果 (xiàoguǒ), 既…又… (jì…yòu…, G4-067).' },
+      { name: 'Characters & Length', score: 19, max: 25, note: '' }
     ],
     yourText: '我最喜欢每天早上听十分钟中文新闻，然后把不认识的词语记在本子上。晚上我会复习这些词，并用它们写句子。虽然刚开始遇到了困难，但是坚持以后，我的听力和阅读都提高很快。我觉得这种办法既简单又有效果。',
     corrBefore: '……虽然刚开始时遇到了不少困难，但是坚持下来以后，我的听力和阅读都',
@@ -121,17 +141,51 @@ var TASKS = {
 class Component extends DCLogic {
   constructor(p) {
     super(p);
-    this.state = { tab: 'sent', savedVocab: false, savedRetest: false };
+    this.state = {
+      tab: 'sent',
+      savedVocab: { sent: false, essay: false },
+      savedRetest: { sent: false, essay: false }
+    };
     this.showEssay = () => this.setState({ tab: 'essay' });
     this.showSent = () => this.setState({ tab: 'sent' });
-    this.toggleVocab = () => this.setState({ savedVocab: !this.state.savedVocab });
-    this.toggleRetest = () => this.setState({ savedRetest: !this.state.savedRetest });
+    this.toggleVocab = () => {
+      var tab = this.state.tab;
+      var next = Object.assign({}, this.state.savedVocab);
+      next[tab] = !next[tab];
+      this.setState({ savedVocab: next });
+    };
+    this.toggleRetest = () => {
+      var tab = this.state.tab;
+      var next = Object.assign({}, this.state.savedRetest);
+      next[tab] = !next[tab];
+      this.setState({ savedRetest: next });
+    };
   }
   renderVals() {
     var st = this.state;
     var isEssay = st.tab === 'essay';
-    var t = isEssay ? TASKS.essay : TASKS.sent;
+    var t = TASKS[st.tab];
+    var hanziCount = countHanzi(t.yourText);
+    var totalScore = 0;
+    var totalMax = 0;
+    var criteria = t.criteria.map(function (c) {
+      totalScore += c.score;
+      totalMax += c.max;
+      var pct = Math.round((c.score / c.max) * 100);
+      var tone = scoreTone(pct);
+      var note = c.note || (hanziCount + ' hanzi meets the ≥' + t.minChars + '-character minimum with clean punctuation.');
+      return { name: c.name, pts: c.score + ' / ' + c.max, pct: pct + '%', bar: tone.bar, col: tone.text, note: note };
+    });
+    var scorePct = totalMax ? Math.round((totalScore / totalMax) * 100) : 0;
+    var headerTone = scoreTone(scorePct);
+    var lengthBadge = t.minChars
+      ? (hanziCount + ' / ' + t.minChars + ' chars ✓')
+      : ('Used ' + t.requiredWord + ' (' + t.requiredPinyin + ') ✓');
+    var savedVocab = !!st.savedVocab[st.tab];
+    var savedRetest = !!st.savedRetest[st.tab];
     return {
+      eyebrow: t.eyebrow,
+      rubricHeading: t.rubricHeading,
       isEssay: isEssay, isSent: !isEssay,
       showEssay: this.showEssay, showSent: this.showSent,
       essayBg: isEssay ? '#FFFFFF' : 'transparent',
@@ -140,27 +194,29 @@ class Component extends DCLogic {
       sentBg: isEssay ? 'transparent' : '#FFFFFF',
       sentShadow: isEssay ? 'none' : '0 2px 6px rgba(210,105,58,.15)',
       sentCol: isEssay ? '#57526B' : '#A8451B',
-      scoreBig: t.score,
-      lengthBadge: t.lengthBadge,
+      scorePill: t.itemTag + ' · ' + totalScore + '/' + totalMax,
+      scoreBg: headerTone.bg,
+      scoreCol: headerTone.text,
+      lengthBadge: lengthBadge,
       grammarBadge: t.grammarBadge,
-      criteria: t.criteria,
+      criteria: criteria,
       yourText: t.yourText,
       corrBefore: t.corrBefore, corrHighlight: t.corrHighlight, corrAfter: t.corrAfter,
       tipLine: t.tipLine,
-      savedVocab: st.savedVocab,
+      savedVocab: savedVocab,
       toggleVocab: this.toggleVocab,
-      vocabAria: (st.savedVocab ? 'Remove ' : 'Save ') + t.vocabWord + ' to Vocabulary',
-      vLabel: st.savedVocab ? 'Saved to Vocabulary ✓' : 'Save to Vocabulary',
-      vBg: st.savedVocab ? '#E3F4EB' : '#FFFFFF',
-      vBorder: st.savedVocab ? '#2FA36B' : '#E07A4B',
-      vCol: st.savedVocab ? '#1F7A55' : '#A8451B',
-      savedRetest: st.savedRetest,
+      vocabAria: (savedVocab ? 'Remove ' : 'Save ') + t.vocabWord + ' to ' + ROUTE_LABELS.vocab.name,
+      vLabel: savedVocab ? ROUTE_LABELS.vocab.done : ROUTE_LABELS.vocab.idle,
+      vBg: savedVocab ? '#E3F4EB' : '#FFFFFF',
+      vBorder: savedVocab ? '#2FA36B' : '#E07A4B',
+      vCol: savedVocab ? '#1F7A55' : '#A8451B',
+      savedRetest: savedRetest,
       toggleRetest: this.toggleRetest,
-      retestAria: st.savedRetest ? 'Remove writing task from Retest list' : 'Add writing task to Retest list',
-      rLabel: st.savedRetest ? 'Added to Retest ✓' : 'Add to Retest',
-      rBg: st.savedRetest ? '#E3F4EB' : '#FFF6F1',
-      rBorder: st.savedRetest ? '#2FA36B' : '#F0C6B0',
-      rCol: st.savedRetest ? '#1F7A55' : '#A8451B'
+      retestAria: savedRetest ? 'Remove writing task from Retest list' : 'Add writing task to Retest list',
+      rLabel: savedRetest ? ROUTE_LABELS.retest.done : ROUTE_LABELS.retest.idle,
+      rBg: savedRetest ? '#E3F4EB' : '#FFF6F1',
+      rBorder: savedRetest ? '#2FA36B' : '#F0C6B0',
+      rCol: savedRetest ? '#1F7A55' : '#A8451B'
     };
   }
 }

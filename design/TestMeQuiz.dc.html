@@ -67,7 +67,7 @@ a{color:#A8451B}a:hover{color:#863512}
 <span style="font-size: 13px; color: #8B859D">Tap words below in order…</span>
 </sc-if>
 <sc-for list="{{placedTokens}}" as="pt" hint-placeholder-count="5">
-<button type="button" onClick="{{pt.remove}}" aria-label="{{pt.aria}}" style="height: 36px; padding: 0 11px; border-radius: 10px; border: 1.5px solid #E07A4B; background: #FFF0E6; font-family: 'Noto Sans SC', sans-serif; font-size: 17px; font-weight: 600; color: #A8451B; cursor: pointer">{{pt.word}}</button>
+<button type="button" onClick="{{pt.remove}}" aria-label="{{pt.aria}}" style="height: 44px; min-width: 44px; padding: 0 12px; border-radius: 10px; border: 1.5px solid #E07A4B; background: #FFF0E6; font-family: 'Noto Sans SC', sans-serif; font-size: 17px; font-weight: 600; color: #A8451B; cursor: pointer">{{pt.word}}</button>
 </sc-for>
 </div>
 <div style="display: flex; justify-content: space-between; align-items: center">
@@ -159,9 +159,15 @@ a{color:#A8451B}a:hover{color:#863512}
 </x-dc>
 <script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
 var LETTERS = ['A', 'B', 'C'];
+var QUIZ_TOTAL = 10;
+var ROUTE_LABELS = {
+  vocab:   { idle: 'Save to Vocabulary', done: 'Saved to Vocabulary ✓' },
+  writing: { idle: 'Add to Writing',     done: 'Added to Writing ✓' },
+  retest:  { idle: 'Add to Retest',      done: 'Added to Retest ✓' }
+};
 var QUESTIONS = [
   {
-    num: 1, total: 10, kind: 'mcq', dest: 'vocab', grammarId: '',
+    kind: 'mcq', dest: 'vocab', grammarId: '',
     skillHeader: 'READING & VOCAB',
     examChip: 'HSK 3 · Reading 2',
     typeTag: '3 Chinese options · no pinyin',
@@ -186,10 +192,10 @@ var QUESTIONS = [
     skipFb: '决定 (juédìng, to decide) fits a personal plan. Contrast with 解决 (jiějué, to solve) and 同意 (tóngyì, to agree).'
   },
   {
-    num: 2, total: 10, kind: 'mcq', dest: 'writing', grammarId: '',
+    kind: 'mcq', dest: 'writing', grammarId: '',
     skillHeader: 'CHARS & WRITING',
     examChip: 'HSK 3 · Writing 1',
-    typeTag: 'Workbook · 形近字',
+    typeTag: 'Workbook · 形近字 (xíngjìnzì)',
     beforeGap: '今天房间很干',
     afterGap: '，非常舒服。',
     gapPinyin: 'jìng',
@@ -200,20 +206,20 @@ var QUESTIONS = [
     options: [
       { word: '净', pinyin: 'jìng', meaning: 'clean (干净 gānjìng · HSK 3 handwriting)',
         fbTitle: 'Spot on!',
-        fb: '净 (jìng) has the ice/water radical 冫 (liǎngdiǎnshuǐ) and forms 干净 (gānjìng, clean). It is on the HSK 3 handwriting list (8 strokes).' },
+        fb: '净 (jìng) has the ice radical 冫 (liǎngdiǎnshuǐ, two dots) and forms 干净 (gānjìng, clean). It is on the HSK 3 handwriting list (8 strokes).' },
       { word: '静', pinyin: 'jìng', meaning: 'quiet, still (安静 ānjìng)',
         fbTitle: 'Same sound jìng, different meaning',
-        fb: '静 (jìng) means "still/quiet", as in 安静 (ānjìng). After 干 (gān), "clean" uses 净 (jìng) with the 冫 radical: 干净 (gānjìng).' },
+        fb: '静 (jìng) means "still/quiet", as in 安静 (ānjìng). After 干 (gān), "clean" uses 净 (jìng) with the ice radical 冫 (liǎngdiǎnshuǐ): 干净 (gānjìng).' },
       { word: '境', pinyin: 'jìng', meaning: 'place, environment (环境 huánjìng)',
         fbTitle: 'Watch the 土 (tǔ) radical',
         fb: '境 (jìng) has the earth radical 土 (tǔ, place), used in 环境 (huánjìng, environment). "Clean" is 干净 (gānjìng).' }
     ],
-    skipFb: '干净 (gānjìng, clean) uses 净 (jìng, 冫 radical). Contrast with 安静 (ānjìng, quiet) and 环境 (huánjìng, environment).'
+    skipFb: '干净 (gānjìng, clean) uses 净 (jìng, ice radical 冫 liǎngdiǎnshuǐ). Contrast with 安静 (ānjìng, quiet) and 环境 (huánjìng, environment).'
   },
   {
-    num: 3, total: 10, kind: 'order', dest: 'retest', grammarId: 'G3-067',
+    kind: 'order', dest: 'retest', grammarId: 'G3-067',
     skillHeader: 'GRAMMAR & ORDER',
-    examChip: 'Workbook · 连词成句',
+    examChip: 'Workbook · 连词成句 (liáncí chéngjù)',
     typeTag: 'HSK 3 · G3-067',
     instruction: 'Arrange the words into a 把 (bǎ) sentence',
     revealPinyin: 'Qǐng bǎ shǒujī fàng zài zhuōzi shàng.',
@@ -221,10 +227,10 @@ var QUESTIONS = [
     pool: ['手机', '把', '桌子上', '请', '放在'],
     correctOrder: ['请', '把', '手机', '放在', '桌子上'],
     rightTitle: 'Clean 把 (bǎ) word order!',
-    rightFb: 'G3-067 (“把”字句1): Subject + 把 (bǎ) + Object (手机 shǒujī) + Verb + 在/到 + Place (放在桌子上 fàng zài zhuōzi shàng).',
-    wrongTitle: 'Check 把 (bǎ) + Object + Verb + 在',
+    rightFb: 'G3-067 (“把”字句1, bǎ-zìjù): Subject + 把 (bǎ) + Object (手机 shǒujī) + Verb + 在/到 (zài/dào) + Place (放在桌子上 fàng zài zhuōzi shàng).',
+    wrongTitle: 'Check 把 (bǎ) + Object + Verb + 在 (zài)',
     wrongFb: 'G3-067 puts the object right after 把 (bǎ) and the location after 放在 (fàng zài): 请把手机放在桌子上 (Qǐng bǎ shǒujī fàng zài zhuōzi shàng).',
-    skipFb: 'G3-067 (“把”字句1): 请 (qǐng) + 把 (bǎ) + 手机 (shǒujī) + 放在 (fàng zài) + 桌子上 (zhuōzi shàng).'
+    skipFb: 'G3-067 (“把”字句1, bǎ-zìjù): 请 (qǐng) + 把 (bǎ) + 手机 (shǒujī) + 放在 (fàng zài) + 桌子上 (zhuōzi shàng).'
   }
 ];
 class Component extends DCLogic {
@@ -317,18 +323,16 @@ class Component extends DCLogic {
       }
     }
     var saved = !!st.saved[st.idx];
-    var saveLabel = q.dest === 'vocab'
-      ? (saved ? 'Saved to Vocabulary ✓' : 'Save to Vocabulary')
-      : q.dest === 'writing'
-        ? (saved ? 'Added to Writing ✓' : 'Add to Writing')
-        : (saved ? 'Added to Retest ✓' : 'Add to Retest');
+    var route = ROUTE_LABELS[q.dest];
+    var saveLabel = saved ? route.done : route.idle;
+    var qNum = st.idx + 1;
     var isLastLocal = st.idx === QUESTIONS.length - 1;
     var blankText = isMcq ? (answered ? q.options[q.correct].word : '____') : '';
     var fullOrderBuilt = isOrder && st.orderPicked.length === q.pool.length;
     return {
       skillHeader: q.skillHeader,
-      progressText: q.num + ' / ' + q.total,
-      progressPct: Math.round((q.num / q.total) * 100) + '%',
+      progressText: qNum + ' / ' + QUIZ_TOTAL,
+      progressPct: Math.round((qNum / QUIZ_TOTAL) * 100) + '%',
       examChip: q.examChip,
       typeTag: q.typeTag,
       isMcq: isMcq, isOrder: isOrder,

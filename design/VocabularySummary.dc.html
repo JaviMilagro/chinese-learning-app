@@ -50,22 +50,12 @@ a{color:#1E5C99}a:hover{color:#164575}
 </div>
 
 <div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px">
-<div style="border-radius: 14px; background: #FBE5E3; padding: 10px 4px; display: flex; flex-direction: column; align-items: center; gap: 2px">
-<span style="font-family: 'Space Grotesk', sans-serif; font-size: 19px; font-weight: 600; color: #9E252C; line-height: 1.1">{{againCount}}</span>
-<span style="font-size: 11px; font-weight: 600; color: #9E252C">Again</span>
+<sc-for list="{{ratingTiles}}" as="rt" hint-placeholder-count="4">
+<div style="border-radius: 14px; background: {{rt.bg}}; padding: 10px 4px; display: flex; flex-direction: column; align-items: center; gap: 2px">
+<span style="font-family: 'Space Grotesk', sans-serif; font-size: 19px; font-weight: 600; color: {{rt.color}}; line-height: 1.1">{{rt.count}}</span>
+<span style="font-size: 11px; font-weight: 600; color: {{rt.color}}">{{rt.label}}</span>
 </div>
-<div style="border-radius: 14px; background: #FFF3DF; padding: 10px 4px; display: flex; flex-direction: column; align-items: center; gap: 2px">
-<span style="font-family: 'Space Grotesk', sans-serif; font-size: 19px; font-weight: 600; color: #8A4C08; line-height: 1.1">{{hardCount}}</span>
-<span style="font-size: 11px; font-weight: 600; color: #8A4C08">Hard</span>
-</div>
-<div style="border-radius: 14px; background: #E6F6EE; padding: 10px 4px; display: flex; flex-direction: column; align-items: center; gap: 2px">
-<span style="font-family: 'Space Grotesk', sans-serif; font-size: 19px; font-weight: 600; color: #156642; line-height: 1.1">{{goodCount}}</span>
-<span style="font-size: 11px; font-weight: 600; color: #156642">Good</span>
-</div>
-<div style="border-radius: 14px; background: #E6F3FF; padding: 10px 4px; display: flex; flex-direction: column; align-items: center; gap: 2px">
-<span style="font-family: 'Space Grotesk', sans-serif; font-size: 19px; font-weight: 600; color: #185087; line-height: 1.1">{{easyCount}}</span>
-<span style="font-size: 11px; font-weight: 600; color: #185087">Easy</span>
-</div>
+</sc-for>
 </div>
 </section>
 
@@ -148,16 +138,16 @@ class Component extends DCLogic {
     this.MW_PINYIN = { '把': 'bǎ', '张': 'zhāng', '本': 'běn', '件': 'jiàn' };
 
     // Shared rating tone map (docs/code-standards.md theme.ratingTone)
-    this.RATING_TONE = {
-      again: { bg: '#FBE5E3', color: '#9E252C' },
-      hard: { bg: '#FFF3DF', color: '#8A4C08' },
-      good: { bg: '#E6F6EE', color: '#156642' },
-      easy: { bg: '#E6F3FF', color: '#185087' }
+    this.RATING_TONES = {
+      again: { label: 'Again', bg: '#FBE5E3', color: '#9E252C' },
+      hard: { label: 'Hard', bg: '#FFF3DF', color: '#8A4C08' },
+      good: { label: 'Good', bg: '#E6F6EE', color: '#156642' },
+      easy: { label: 'Easy', bg: '#E6F3FF', color: '#185087' }
     };
 
     // Matches the 5 cards in VocabularyReview.dc.html; next intervals computed via docs/srs.md
     this.sessionItems = [
-      { word: '伞', pinyin: 'sǎn', level: 3, meanings: ['umbrella'], measureWords: ['把'], srs: { reps: 0, intervalDays: 0, ease: 2.5, lapses: 1 }, rating: 'again' },
+      { word: '伞', pinyin: 'sǎn', level: 3, meanings: ['umbrella'], measureWords: ['把'], srs: { reps: 0, intervalDays: 1, ease: 2.3, lapses: 1 }, rating: 'again' },
       { word: '地图', pinyin: 'dìtú', level: 3, meanings: ['map'], measureWords: ['张'], srs: { reps: 0, intervalDays: 0, ease: 2.5, lapses: 0 }, rating: 'hard' },
       { word: '选择', pinyin: 'xuǎnzé', level: 3, meanings: ['to choose; choice'], measureWords: [], srs: { reps: 1, intervalDays: 2, ease: 2.5, lapses: 0 }, rating: 'good' },
       { word: '解决', pinyin: 'jiějué', level: 3, meanings: ['to solve, resolve'], measureWords: [], srs: { reps: 2, intervalDays: 4, ease: 2.5, lapses: 0 }, rating: 'good' },
@@ -168,67 +158,83 @@ class Component extends DCLogic {
     this.showAll = () => this.setState({ filter: 'all' });
     this.showSoon = () => this.setState({ filter: 'soon' });
   }
-  // docs/srs.md, Next review: round half up, 180-day cap
-  nextDays(srs, rating) {
-    var r = srs.reps, iv = srs.intervalDays, e = srs.ease;
+  // docs/srs.md, Next review: round half up, 180-day cap, ease clamped 1.3..2.8
+  srsSchedule(srs, rating) {
+    var r = srs.reps, iv = srs.intervalDays, e = srs.ease, l = srs.lapses;
     var round = function (x) { return Math.floor(x + 0.5); };
     var cap = function (d) { return Math.min(180, d); };
-    if (rating === 'again') return 1;
-    if (rating === 'hard') return r === 0 ? 1 : cap(Math.max(iv + 1, round(iv * 1.2)));
-    var good = r === 0 ? 2 : cap(Math.max(iv + 1, round(iv * e)));
-    if (rating === 'good') return good;
-    return r === 0 ? 4 : cap(Math.max(good + 1, round(iv * e * 1.3)));
+    var clampEase = function (x) { return Math.round(Math.min(2.8, Math.max(1.3, x)) * 100) / 100; };
+    if (rating === 'again') {
+      return { reps: 0, intervalDays: 1, ease: clampEase(e - 0.20), lapses: l + (r > 0 ? 1 : 0) };
+    }
+    if (rating === 'hard') {
+      var hardDays = r === 0 ? 1 : cap(Math.max(iv + 1, round(iv * 1.2)));
+      return { reps: r + 1, intervalDays: hardDays, ease: clampEase(e - 0.15), lapses: l };
+    }
+    var goodDays = r === 0 ? 2 : cap(Math.max(iv + 1, round(iv * e)));
+    if (rating === 'good') {
+      return { reps: r + 1, intervalDays: goodDays, ease: e, lapses: l };
+    }
+    var easyDays = r === 0 ? 4 : cap(Math.max(goodDays + 1, round(iv * e * 1.3)));
+    return { reps: r + 1, intervalDays: easyDays, ease: clampEase(e + 0.15), lapses: l };
   }
-  formatNext(days) {
-    return days === 1 ? 'Tomorrow' : ('In ' + days + ' days');
+  formatDue(days) {
+    return days === 1 ? 'tomorrow' : ('in ' + days + ' days');
+  }
+  capFirst(str) {
+    return str ? (str.charAt(0).toUpperCase() + str.slice(1)) : '';
   }
   plural(n, word) {
     return n + ' ' + (n === 1 ? word : word + 's');
   }
-  levelLabel(id) {
-    for (var i = 0; i < this.LEVELS.length; i++) {
-      if (this.LEVELS[i].level === id) return this.LEVELS[i].label;
-    }
-    return 'HSK 3';
+  levelById(id) {
+    return this.LEVELS.find(function (l) { return l.level === id; }) || null;
   }
   renderVals() {
     var self = this;
     var counts = { again: 0, hard: 0, good: 0, easy: 0 };
     var buckets = { tomorrow: 0, days2to6: 0, weekPlus: 0 };
+    var isAll = this.state.filter === 'all';
     var computed = this.sessionItems.map(function (it) {
       counts[it.rating]++;
-      var days = self.nextDays(it.srs, it.rating);
+      var days = self.srsSchedule(it.srs, it.rating).intervalDays;
       if (days <= 1) buckets.tomorrow++;
       else if (days <= 6) buckets.days2to6++;
       else buckets.weekPlus++;
-      var tone = self.RATING_TONE[it.rating] || self.RATING_TONE.good;
-      var mwCh = it.measureWords && it.measureWords.length ? it.measureWords[0] : '';
-      var mwText = mwCh ? (mwCh + ' (' + (self.MW_PINYIN[mwCh] || '') + ')') : '';
-      return {
-        word: it.word,
-        pinyin: it.pinyin,
-        meaning: it.meanings.join('; '),
-        hasMw: !!mwText,
-        mwText: mwText,
-        next: self.formatNext(days),
-        soon: days <= 1,
-        bg: tone.bg,
-        color: tone.color
-      };
+      return { it: it, days: days };
+    });
+    var rows = computed
+      .filter(function (x) { return isAll || x.days <= 1; })
+      .map(function (x) {
+        var it = x.it;
+        var tone = self.RATING_TONES[it.rating] || self.RATING_TONES.good;
+        var mwCh = it.measureWords && it.measureWords.length ? it.measureWords[0] : '';
+        var mwText = mwCh ? (mwCh + ' (' + (self.MW_PINYIN[mwCh] || '') + ')') : '';
+        return {
+          word: it.word,
+          pinyin: it.pinyin,
+          meaning: it.meanings.join('; '),
+          hasMw: !!mwText,
+          mwText: mwText,
+          next: self.capFirst(self.formatDue(x.days)),
+          bg: tone.bg,
+          color: tone.color
+        };
+      });
+
+    var ratingTiles = ['again', 'hard', 'good', 'easy'].map(function (r) {
+      var tone = self.RATING_TONES[r];
+      return { label: tone.label, count: counts[r], bg: tone.bg, color: tone.color };
     });
 
-    var isAll = this.state.filter === 'all';
-    var rows = isAll ? computed : computed.filter(function (x) { return x.soon; });
     var total = computed.length;
-    var curLabel = this.levelLabel(this.activeLevel);
+    var curLv = this.levelById(this.activeLevel);
+    var curLabel = curLv ? curLv.label : '';
     return {
       progressText: total + ' / ' + total,
       summarySubtitle: total + ' ' + curLabel + ' words reviewed · ' + this.durationMin + ' min',
       examBadge: curLabel + ' · Reading 1–2',
-      againCount: counts.again,
-      hardCount: counts.hard,
-      goodCount: counts.good,
-      easyCount: counts.easy,
+      ratingTiles: ratingTiles,
       tomorrowLabel: this.plural(buckets.tomorrow, 'word'),
       days2to6Label: this.plural(buckets.days2to6, 'word'),
       weekPlusLabel: this.plural(buckets.weekPlus, 'word'),

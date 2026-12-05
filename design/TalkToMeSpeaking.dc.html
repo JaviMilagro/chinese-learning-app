@@ -35,20 +35,20 @@ a{color:#5B4FD9}a:hover{color:#3F35A8}
 </header>
 
 <nav aria-label="HSK Speaking 3 parts" style="flex-shrink: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px">
-<span aria-current="step" style="height: 34px; border-radius: 11px; background: #5B4FD9; color: #FFFFFF; font-size: 11.5px; font-weight: 600; display: flex; align-items: center; justify-content: center">1 · Repeat</span>
-<a href="TalkToMeSpeakingPicture.dc.html" style="height: 34px; border-radius: 11px; background: rgba(255,255,255,0.82); border: 1px solid #DFDCF5; color: #57526B; text-decoration: none; font-size: 11.5px; font-weight: 600; display: flex; align-items: center; justify-content: center">2 · Picture</a>
-<a href="TalkToMeSpeakingQuestions.dc.html" style="height: 34px; border-radius: 11px; background: rgba(255,255,255,0.82); border: 1px solid #DFDCF5; color: #57526B; text-decoration: none; font-size: 11.5px; font-weight: 600; display: flex; align-items: center; justify-content: center">3 · Questions</a>
+<span aria-current="step" style="height: 44px; border-radius: 12px; background: #5B4FD9; color: #FFFFFF; font-size: 11.5px; font-weight: 600; display: flex; align-items: center; justify-content: center">1 · Repeat</span>
+<a href="TalkToMeSpeakingPicture.dc.html" style="height: 44px; border-radius: 12px; background: rgba(255,255,255,0.82); border: 1px solid #DFDCF5; color: #57526B; text-decoration: none; font-size: 11.5px; font-weight: 600; display: flex; align-items: center; justify-content: center">2 · Picture</a>
+<a href="TalkToMeSpeakingQuestions.dc.html" style="height: 44px; border-radius: 12px; background: rgba(255,255,255,0.82); border: 1px solid #DFDCF5; color: #57526B; text-decoration: none; font-size: 11.5px; font-weight: 600; display: flex; align-items: center; justify-content: center">3 · Questions</a>
 </nav>
 
-<section style="background: #FFFFFF; border-radius: 24px; border: 1.5px solid #CFC8F7; padding: 16px; display: flex; flex-direction: column; gap: 12px; box-shadow: 0 8px 24px rgba(91,79,217,.10)">
+<section style="background: #FFFFFF; border-radius: 24px; border: 1.5px solid #CFC8F7; padding: 15px 16px; display: flex; flex-direction: column; gap: 11px; box-shadow: 0 8px 24px rgba(91,79,217,.10)">
 <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px">
 <span style="font-family: 'Noto Sans SC', sans-serif; font-size: 14px; font-weight: 600; color: #5B4FD9">第一部分 · 听后重复</span>
-<span style="font-size: 11.5px; font-weight: 600; color: #6B6680">8 items · 10 s each</span>
+<span style="font-size: 11.5px; font-weight: 600; color: #6B6680">{{itemCount}} items · {{recordSec}} s each</span>
 </div>
-<p style="margin: 0; font-size: 12.5px; color: #57526B; line-height: 1.45">Listen once to the Mandarin sentence, wait for the tone, then repeat what you heard within 10 seconds. Text stays hidden during the attempt.</p>
+<p style="margin: 0; font-size: 12.5px; color: #57526B; line-height: 1.45">Listen once to the Mandarin sentence, wait for the tone, then repeat what you heard within {{recordSec}} seconds. Text stays hidden during the attempt.</p>
 
 <div style="background: #F6F5FE; border: 1px solid #E3E0FA; border-radius: 18px; padding: 14px; display: flex; flex-direction: column; align-items: center; gap: 10px">
-<span style="font-size: 11px; font-weight: 600; color: #5B4FD9; letter-spacing: .05em">ITEM {{itemNum}} OF 8 · AUDIO PROMPT</span>
+<span style="font-size: 11px; font-weight: 600; color: #5B4FD9; letter-spacing: .05em">ITEM {{itemNum}} OF {{itemCount}} · AUDIO PROMPT</span>
 <div aria-hidden="true" style="display: flex; align-items: center; gap: 4px; height: 28px">
 <span style="width: 4px; height: 10px; border-radius: 2px; background: {{waveColor}}"></span>
 <span style="width: 4px; height: 20px; border-radius: 2px; background: {{waveColor}}"></span>
@@ -93,16 +93,19 @@ a{color:#5B4FD9}a:hover{color:#3F35A8}
 </x-dc>
 <script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
 var REPEAT_ITEMS = [
-  { id: 1, promptHint: 'Everyday errand · ~11 characters', grammarId: 'G3-067' },
-  { id: 2, promptHint: 'Study & library · ~16 characters', grammarId: 'G3-044' },
-  { id: 3, promptHint: 'Weather & transit · ~15 characters', grammarId: 'G3-089' },
-  { id: 4, promptHint: 'Shopping · ~15 characters', grammarId: 'G3-087' },
-  { id: 5, promptHint: 'Office routine · ~12 characters', grammarId: 'G3-068' },
-  { id: 6, promptHint: 'Modern transport · ~14 characters', grammarId: 'G3-073' },
-  { id: 7, promptHint: 'Health & leisure · ~14 characters', grammarId: 'G3-086' },
-  { id: 8, promptHint: 'Seasons & weather · ~15 characters', grammarId: 'G3-088' }
+  { id: 1, promptHint: 'Daily Life · ~11 characters', grammarId: 'G3-067' },
+  { id: 2, promptHint: 'Education · ~16 characters', grammarId: 'G3-044' },
+  { id: 3, promptHint: 'Daily Life · ~15 characters', grammarId: 'G3-089' },
+  { id: 4, promptHint: 'Daily Life · ~15 characters', grammarId: 'G3-087' },
+  { id: 5, promptHint: 'Workplace · ~12 characters', grammarId: 'G3-068' },
+  { id: 6, promptHint: 'Contemporary Society · ~12 characters', grammarId: 'G3-073' },
+  { id: 7, promptHint: 'Daily Life · ~14 characters', grammarId: 'G3-086' },
+  { id: 8, promptHint: 'Nature & Environment · ~15 characters', grammarId: 'G3-088' }
 ];
 var RECORD_SECONDS = 10;
+function remainingSeconds(deadline, now) {
+  return Math.max(0, Math.ceil((deadline - now) / 1000));
+}
 function fmtTime(sec) {
   var m = Math.floor(sec / 60), s = sec % 60;
   return m + ':' + (s < 10 ? '0' : '') + s;
@@ -190,7 +193,7 @@ class Component extends DCLogic {
     this.audioTimer = null;
     this.recInterval = null;
     this.setCanvas = (el) => { this.cv = el; };
-    this.state = { idx: 0, phase: 'ready', secLeft: RECORD_SECONDS };
+    this.state = { idx: 0, phase: 'ready', deadline: 0, now: Date.now(), stoppedSec: RECORD_SECONDS };
     this.playPrompt = () => {
       var self = this;
       this.clearTimers();
@@ -198,35 +201,39 @@ class Component extends DCLogic {
         this.setState({ phase: 'ready' });
         return;
       }
-      this.setState({ phase: 'playing', secLeft: RECORD_SECONDS });
+      this.setState({ phase: 'playing', deadline: 0, stoppedSec: RECORD_SECONDS });
       this.audioTimer = setTimeout(function () { self.setState({ phase: 'ready' }); }, 1800);
     };
     this.toggleRecord = () => {
       var self = this;
       this.clearTimers();
       if (this.state.phase === 'recording') {
-        this.setState({ phase: 'done' });
+        var rem = this.state.deadline ? remainingSeconds(this.state.deadline, Date.now()) : 0;
+        this.setState({ phase: 'done', deadline: 0, stoppedSec: rem });
         return;
       }
-      this.setState({ phase: 'recording', secLeft: RECORD_SECONDS });
+      var startNow = Date.now();
+      var deadline = startNow + RECORD_SECONDS * 1000;
+      this.setState({ phase: 'recording', deadline: deadline, now: startNow, stoppedSec: RECORD_SECONDS });
       this.recInterval = setInterval(function () {
-        if (self.state.secLeft <= 1) {
+        var now = Date.now();
+        if (remainingSeconds(self.state.deadline, now) <= 0) {
           self.clearTimers();
-          self.setState({ secLeft: 0, phase: 'done' });
+          self.setState({ phase: 'done', deadline: 0, now: now, stoppedSec: 0 });
         } else {
-          self.setState({ secLeft: self.state.secLeft - 1 });
+          self.setState({ now: now });
         }
-      }, 1000);
+      }, 250);
     };
     this.prevItem = () => {
       if (this.state.idx <= 0) return;
       this.clearTimers();
-      this.setState({ idx: this.state.idx - 1, phase: 'ready', secLeft: RECORD_SECONDS });
+      this.setState({ idx: this.state.idx - 1, phase: 'ready', deadline: 0, stoppedSec: RECORD_SECONDS });
     };
     this.nextItem = () => {
       this.clearTimers();
       var nextIdx = (this.state.idx + 1) % REPEAT_ITEMS.length;
-      this.setState({ idx: nextIdx, phase: 'ready', secLeft: RECORD_SECONDS });
+      this.setState({ idx: nextIdx, phase: 'ready', deadline: 0, stoppedSec: RECORD_SECONDS });
     };
   }
   clearTimers() {
@@ -251,6 +258,7 @@ class Component extends DCLogic {
     var isRecording = st.phase === 'recording';
     var isDone = st.phase === 'done';
     var isFirst = st.idx === 0;
+    var secLeft = isRecording ? (st.deadline ? remainingSeconds(st.deadline, st.now) : 0) : isDone ? st.stoppedSec : RECORD_SECONDS;
     return {
       setCanvas: this.setCanvas,
       playPrompt: this.playPrompt,
@@ -258,6 +266,8 @@ class Component extends DCLogic {
       prevItem: this.prevItem,
       nextItem: this.nextItem,
       itemNum: item.id,
+      itemCount: REPEAT_ITEMS.length,
+      recordSec: RECORD_SECONDS,
       itemPosLabel: item.id + ' / ' + REPEAT_ITEMS.length,
       progressPct: Math.round((item.id / REPEAT_ITEMS.length) * 100) + '%',
       promptHint: item.promptHint,
@@ -270,15 +280,15 @@ class Component extends DCLogic {
       orbShadow: isRecording ? '0 10px 30px rgba(196,52,64,.26)' : isPlaying ? '0 10px 30px rgba(91,79,217,.26)' : '0 6px 20px rgba(91,79,217,.12)',
       dotClass: (isRecording || isPlaying) ? 'live-dot' : '',
       statusDot: isRecording ? '#C43440' : isPlaying ? '#5B4FD9' : isDone ? '#1F9E80' : '#9A96AE',
-      timerText: fmtTime(st.secLeft),
+      timerText: fmtTime(secLeft),
       timerColor: isRecording ? '#C43440' : '#2A2640',
-      statusLabel: isRecording ? 'Recording…' : isPlaying ? 'Listening…' : isDone ? 'Recorded ✓' : '10 s window',
+      statusLabel: isRecording ? 'Recording…' : isPlaying ? 'Listening…' : isDone ? 'Recorded ✓' : RECORD_SECONDS + ' s window',
       recBg: isRecording ? '#C43440' : '#5B4FD9',
-      recBtnLabel: isRecording ? 'Stop recording' : isDone ? 'Record item again' : 'Start 10 s recording',
+      recBtnLabel: isRecording ? 'Stop recording' : isDone ? 'Record item again' : 'Start ' + RECORD_SECONDS + ' s recording',
       isFirst: isFirst,
       prevColor: isFirst ? '#A5A0B8' : '#2A2640',
       prevCursor: isFirst ? 'default' : 'pointer',
-      nextItemLabel: st.idx < REPEAT_ITEMS.length - 1 ? 'Next item (' + (item.id + 1) + ' / 8)' : 'Restart at item 1'
+      nextItemLabel: st.idx < REPEAT_ITEMS.length - 1 ? 'Next item (' + (item.id + 1) + ' / ' + REPEAT_ITEMS.length + ')' : 'Restart at item 1'
     };
   }
 }

@@ -186,14 +186,11 @@ class Component extends DCLogic {
     this.state = { selected: this.defaultLevel };
   }
   levelById(id) {
-    var def = this.levels.find(function (l) { return l.level === id; });
-    if (def) return def;
-    var fallback = this.defaultLevel;
-    return this.levels.find(function (l) { return l.level === fallback; });
+    return this.levels.find(function (l) { return l.level === id; }) || null;
   }
   renderVals() {
     var self = this, st = this.state;
-    var cur = this.levelById(st.selected);
+    var cur = this.levelById(st.selected) || this.levelById(this.defaultLevel);
     var detail = this.levelDetails[cur.level];
     var levelBtns = this.levels.map(function (l) {
       var on = l.level === cur.level;

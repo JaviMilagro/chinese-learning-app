@@ -86,7 +86,7 @@ a{color:#A8451B}a:hover{color:#863512}
 
 <div style="display: flex; flex-direction: column; gap: 2px">
 <span style="font-size: 13.5px; font-weight: 600; color: #2A2640">Listen to the clip and spoken question</span>
-<span style="font-size: 12px; color: #6B6680">3 Chinese options · replay &amp; 0.75× allowed in Quick Quiz</span>
+<span style="font-size: 12px; color: #6B6680">3 Chinese options · replay &amp; {{slowRateLabel}} allowed in Quick Quiz</span>
 </div>
 
 <sc-if value="{{answered}}" hint-placeholder-val="{{ false }}">
@@ -151,6 +151,12 @@ var SLOW_RATE = 0.75;
 var CLIP_SEC = 6;
 var LETTERS = ['A', 'B', 'C'];
 var CORRECT_IDX = 1;
+var ROUTE_LABELS = {
+  retest: { idle: 'Add to Retest', done: 'Added to Retest ✓' }
+};
+function formatRate(rate) {
+  return rate + '×';
+}
 var CHOICES = [
   { word: '坐地铁', pinyin: 'zuò dìtiě', meaning: 'by subway',
     fbTitle: 'Subway was ruled out',
@@ -237,8 +243,9 @@ class Component extends DCLogic {
       else if (isCorrect) { fbStatus = 'Correct'; fbTitle = CHOICES[CORRECT_IDX].fbTitle; fbBody = CHOICES[CORRECT_IDX].fb; }
       else { fbStatus = 'Not quite'; fbTitle = CHOICES[st.picked].fbTitle; fbBody = CHOICES[st.picked].fb; }
     }
+    var slowRateText = formatRate(SLOW_RATE);
     var playStatus = 'Tap to play';
-    if (st.playing) { playStatus = st.slow ? 'Playing… (0.75×)' : 'Playing…'; }
+    if (st.playing) { playStatus = st.slow ? ('Playing… (' + slowRateText + ')') : 'Playing…'; }
     else if (st.sec > 0) { playStatus = 'Paused · tap to resume'; }
     else if (st.plays > 0) { playStatus = 'Tap to replay'; }
     var totalSec = st.slow ? Math.round(CLIP_SEC / SLOW_RATE) : CLIP_SEC;
@@ -251,8 +258,9 @@ class Component extends DCLogic {
       wave1: st.playing || st.sec > 0 ? '#B5481B' : '#E07A4B',
       wave2: st.playing ? '#E07A4B' : '#F2C6AF',
       slow: st.slow,
-      slowLabel: st.slow ? '0.75×' : '1.0×',
-      slowAria: st.slow ? 'Slow speed enabled, switch to normal speed' : 'Normal speed, switch to 0.75x slow speed',
+      slowRateLabel: slowRateText,
+      slowLabel: st.slow ? slowRateText : '1.0×',
+      slowAria: st.slow ? 'Slow speed enabled, switch to normal speed' : ('Normal speed, switch to ' + slowRateText + ' slow speed'),
       slowBg: st.slow ? '#B5481B' : '#FFFFFF',
       slowBorder: st.slow ? '#B5481B' : '#ECCBB8',
       slowColor: st.slow ? '#FFFFFF' : '#A8451B',
@@ -264,7 +272,7 @@ class Component extends DCLogic {
       fbBadgeColor: isCorrect ? '#1F7A55' : '#B5333A',
       fbStatus: fbStatus, fbTitle: fbTitle, fbBody: fbBody,
       saved: st.saved,
-      saveLabel: st.saved ? 'In Retest ✓' : 'Add to Retest',
+      saveLabel: st.saved ? ROUTE_LABELS.retest.done : ROUTE_LABELS.retest.idle,
       saveBg: st.saved ? '#E3F4EB' : '#FFF6F1',
       saveBorder: st.saved ? '#2FA36B' : '#F0C6B0',
       saveColor: st.saved ? '#1F7A55' : '#A8451B',

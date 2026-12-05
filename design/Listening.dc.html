@@ -36,11 +36,11 @@ a{color:#178067}a:hover{color:#11614E}
 <sc-if value="{{levelOpen}}" hint-placeholder-val="{{ false }}">
 <div role="menu" aria-label="Select HSK level" style="position: absolute; right: 0; top: 52px; width: 256px; background: #FFFFFF; border-radius: 18px; border: 1px solid #CBEADF; padding: 6px; box-shadow: 0 14px 32px rgba(20,110,88,.18); display: flex; flex-direction: column; gap: 2px; z-index: 30">
 <sc-for list="{{levels}}" as="lv" hint-placeholder-count="7">
-<button type="button" role="menuitem" disabled="{{lv.locked}}" aria-disabled="{{lv.locked}}" onClick="{{lv.pick}}" style="min-height: 44px; padding: 6px 12px; border: 0; border-radius: 12px; background: {{lv.bg}}; display: flex; align-items: center; justify-content: space-between; gap: 8px; text-align: left; cursor: {{lv.cursor}}">
+<button type="button" role="menuitem" aria-disabled="{{lv.locked}}" onClick="{{lv.pick}}" style="min-height: 44px; padding: 6px 12px; border: 0; border-radius: 12px; background: {{lv.bg}}; display: flex; align-items: center; justify-content: space-between; gap: 8px; text-align: left; cursor: pointer">
 <div style="display: flex; flex-direction: column; gap: 1px">
 <span style="font: 600 13px Inter, sans-serif; color: {{lv.color}}">{{lv.label}}</span>
 <sc-if value="{{lv.locked}}" hint-placeholder-val="{{ false }}">
-<span style="font-size: 11px; color: #6B6680">Pass the HSK 3 mock to unlock</span>
+<span style="font-size: 11px; color: #6B6680">{{lv.lockHint}}</span>
 </sc-if>
 </div>
 <sc-if value="{{lv.unlocked}}" hint-placeholder-val="{{ true }}">
@@ -54,6 +54,23 @@ a{color:#178067}a:hover{color:#11614E}
 </div>
 </sc-if>
 </header>
+
+<sc-if value="{{hasLockedNotice}}" hint-placeholder-val="{{ false }}">
+<div role="status" style="background: #FFFFFF; border: 1.5px solid #AEE2CF; border-radius: 16px; padding: 10px 12px; display: flex; flex-direction: column; gap: 8px; box-shadow: 0 6px 18px rgba(20,110,88,.12); flex-shrink: 0">
+<div style="display: flex; align-items: flex-start; justify-content: space-between; gap: 8px">
+<span style="font-size: 12.5px; color: #2A2640; line-height: 1.4"><strong>{{lockedNoticeTitle}}</strong> · {{lockedNoticeBody}}</span>
+<button type="button" onClick="{{dismissLocked}}" aria-label="Dismiss locked level notice" style="width: 44px; height: 44px; margin: -10px -10px -10px 0; border: 0; background: transparent; display: flex; align-items: center; justify-content: center; cursor: pointer; flex-shrink: 0">
+<svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#55516A" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"></path></svg>
+</button>
+</div>
+<div style="display: flex; gap: 8px">
+<a href="TestMe.dc.html" style="height: 44px; padding: 0 12px; border-radius: 12px; background: #157A62; color: #FFFFFF; text-decoration: none; display: flex; align-items: center; justify-content: center; font: 600 12.5px Inter, sans-serif; flex-grow: 1">{{mockCtaLabel}}</a>
+<sc-if value="{{canPreviewLocked}}" hint-placeholder-val="{{ false }}">
+<a href="ProfilePreview.dc.html" style="height: 44px; padding: 0 12px; border-radius: 12px; border: 1.5px solid #AEE2CF; background: #E3F7EF; color: #146E58; text-decoration: none; display: flex; align-items: center; justify-content: center; font: 600 12.5px Inter, sans-serif">{{previewCtaLabel}}</a>
+</sc-if>
+</div>
+</div>
+</sc-if>
 
 <div role="tablist" aria-label="Clip type" style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; background: rgba(255,255,255,0.62); border-radius: 14px; padding: 4px; flex-shrink: 0">
 <sc-for list="{{tabs}}" as="t" hint-placeholder-count="3">
@@ -72,7 +89,9 @@ a{color:#178067}a:hover{color:#11614E}
 <div style="display: flex; align-items: center; justify-content: space-between; gap: 6px">
 <div style="display: flex; align-items: center; gap: 6px; min-width: 0; flex-wrap: wrap">
 <span style="font-size: 10.5px; font-weight: 600; color: {{c.badgeColor}}; background: {{c.badgeBg}}; padding: 3px 8px; border-radius: 8px; letter-spacing: .04em">{{c.typeLabel}}</span>
+<sc-if value="{{c.hasExamChip}}" hint-placeholder-val="{{ true }}">
 <span style="font-size: 10.5px; font-weight: 600; color: #146E58; background: #EFFBF6; border: 1px solid #C2E9DA; padding: 2px 7px; border-radius: 8px">{{c.examChip}}</span>
+</sc-if>
 </div>
 <span style="font-size: 11.5px; font-weight: 500; color: #6B6680; flex-shrink: 0">{{c.meta}}</span>
 </div>
@@ -95,7 +114,7 @@ a{color:#178067}a:hover{color:#11614E}
 <sc-if value="{{showTip}}" hint-placeholder-val="{{ false }}">
 <div style="background: rgba(255,255,255,0.72); border-radius: 18px; padding: 14px 16px; display: flex; align-items: center; gap: 12px; font-size: 13px; color: #6B6680">
 <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#1F9E80" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink: 0"><path d="M4 14v-2a8 8 0 0 1 16 0v2"></path><rect x="3" y="14" width="4.5" height="6.5" rx="1.6"></rect><rect x="16.5" y="14" width="4.5" height="6.5" rx="1.6"></rect></svg>
-<span>Practice with replay &amp; 0.75×, or switch on Exam conditions inside the player.</span>
+<span>Practice with replay &amp; {{slowRateLabel}}, or switch on Exam conditions inside the player.</span>
 </div>
 </sc-if>
 </div>
@@ -138,11 +157,12 @@ var LEVELS = [
 ];
 var DEFAULT_LEVEL = 3;
 var HIGHEST_UNLOCKED = 3;
+var SLOW_RATE = 0.75;
 
 var TABS_BY_LEVEL = {
   1: [
     { id: 'all', label: 'All' },
-    { id: 'phrases', label: 'Phrases' },
+    { id: 'phrases', label: 'Phrases & Qs' },
     { id: 'dialogue', label: 'Dialogues' }
   ],
   2: [
@@ -159,7 +179,7 @@ var TABS_BY_LEVEL = {
 
 var HEADING_SUFFIX = {
   all: 'ALL CLIPS',
-  phrases: 'WORDS & PHRASES',
+  phrases: 'PHRASES & QUESTIONS',
   dialogue: 'DIALOGUES',
   monologue: 'MONOLOGUES'
 };
@@ -168,12 +188,12 @@ var CLIPS_BY_LEVEL = {
   1: [
     { id: 'hsk1-rest', type: 'dialogue', typeLabel: '2-TURN DIALOGUE', examChip: 'HSK 1 · Listening 3', titleEn: 'At the restaurant', titleZh: '在饭店', pinyin: 'zài fàndiàn', durationSec: 14, questionCount: 3, speakers: '2 speakers · Female & Male', status: 'Recommended', featured: true, missed: false },
     { id: 'hsk1-weather', type: 'phrases', typeLabel: 'SHORT PHRASES', examChip: 'HSK 1 · Listening 1', titleEn: 'Weather today', titleZh: '今天的天气', pinyin: 'jīntiān de tiānqì', durationSec: 12, questionCount: 3, speakers: '1 speaker · 3 phrases', status: 'Unplayed', featured: false, missed: false },
-    { id: 'hsk1-fruit', type: 'dialogue', typeLabel: 'Q&A DIALOGUE', examChip: 'HSK 1 · Listening 2', titleEn: 'Buying fruit', titleZh: '买水果', pinyin: 'mǎi shuǐguǒ', durationSec: 16, questionCount: 3, speakers: '2 speakers · Female & Male', status: 'Unplayed', featured: false, missed: false }
+    { id: 'hsk1-fruit', type: 'phrases', typeLabel: 'SPOKEN QUESTIONS', examChip: 'HSK 1 · Listening 2', titleEn: 'Buying fruit', titleZh: '买水果', pinyin: 'mǎi shuǐguǒ', durationSec: 16, questionCount: 3, speakers: '1 speaker · 3 questions', status: 'Unplayed', featured: false, missed: false }
   ],
   2: [
     { id: 'hsk2-subway', type: 'dialogue', typeLabel: '4-TURN DIALOGUE', examChip: 'HSK 2 · Listening 3', titleEn: 'Taking the subway', titleZh: '坐地铁', pinyin: 'zuò dìtiě', durationSec: 20, questionCount: 3, speakers: '2 speakers · Female & Male', status: 'Recommended', featured: true, missed: false },
     { id: 'hsk2-way', type: 'dialogue', typeLabel: 'ROUTE DIALOGUE', examChip: 'HSK 2 · Listening 2', titleEn: 'Asking for directions', titleZh: '问路', pinyin: 'wèn lù', durationSec: 18, questionCount: 3, speakers: '2 speakers · Female & Male', status: 'Unplayed', featured: false, missed: false },
-    { id: 'hsk2-trip', type: 'monologue', typeLabel: 'ANNOUNCEMENT', examChip: 'HSK 2 · Listening 1', titleEn: 'A trip by plane', titleZh: '坐飞机去旅游', pinyin: 'zuò fēijī qù lǚyóu', durationSec: 24, questionCount: 3, speakers: '1 speaker · Narrator', status: 'Unplayed', featured: false, missed: false }
+    { id: 'hsk2-trip', type: 'monologue', typeLabel: 'TEACHING · ANNOUNCEMENT', examChip: null, titleEn: 'A trip by plane', titleZh: '坐飞机去旅游', pinyin: 'zuò fēijī qù lǚyóu', durationSec: 24, questionCount: 3, speakers: '1 speaker · Narrator', status: 'Unplayed', featured: false, missed: false }
   ],
   3: [
     { id: 'hsk3-dialogue-cafe', type: 'dialogue', typeLabel: '6-TURN DIALOGUE', examChip: 'HSK 3 · Listening 2', titleEn: 'At the coffee shop', titleZh: '在咖啡店', pinyin: 'zài kāfēidiàn', durationSec: 42, questionCount: 3, speakers: '2 speakers · Female & Male', status: '2 / 3 · Review', featured: true, missed: true },
@@ -183,7 +203,12 @@ var CLIPS_BY_LEVEL = {
 };
 
 function levelById(id) {
-  return LEVELS.find(function (l) { return l.level === id; }) || LEVELS.find(function (l) { return l.level === DEFAULT_LEVEL; });
+  var lv = LEVELS.find(function (l) { return l.level === id; });
+  if (!lv) throw new Error('Unknown HSK level: ' + id);
+  return lv;
+}
+function fmtRate(rate) {
+  return rate + '×';
 }
 function fmtCount(n) {
   return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
@@ -199,12 +224,15 @@ function plural(n, word) {
 class Component extends DCLogic {
   constructor(p) {
     super(p);
-    this.state = { filter: 'all', level: DEFAULT_LEVEL, levelOpen: false };
+    this.state = { filter: 'all', level: DEFAULT_LEVEL, levelOpen: false, lockedLevel: 0 };
     this.toggleLevels = () => this.setState({ levelOpen: !this.state.levelOpen });
+    this.dismissLocked = () => this.setState({ lockedLevel: 0 });
   }
   renderVals() {
     var self = this, st = this.state;
     var curLevel = levelById(st.level);
+    var highestLevel = levelById(HIGHEST_UNLOCKED);
+    var lockHint = 'Pass the ' + highestLevel.label + ' mock to unlock';
     var levels = LEVELS.map(function (l) {
       var locked = l.level > HIGHEST_UNLOCKED;
       var on = l.level === curLevel.level;
@@ -213,16 +241,27 @@ class Component extends DCLogic {
         wordsLabel: fmtCount(l.words) + ' words',
         locked: locked,
         unlocked: !locked,
+        lockHint: lockHint,
         bg: on ? '#E3F7EF' : 'transparent',
-        color: locked ? '#8C87A0' : (on ? '#146E58' : '#2A2640'),
-        cursor: locked ? 'not-allowed' : 'pointer',
+        color: locked ? '#6B6680' : (on ? '#146E58' : '#2A2640'),
         pick: function () {
-          if (locked) return;
-          self.setState({ level: l.level, filter: 'all', levelOpen: false });
+          if (locked) {
+            self.setState({ levelOpen: false, lockedLevel: l.level });
+          } else {
+            self.setState({ level: l.level, filter: 'all', levelOpen: false, lockedLevel: 0 });
+          }
         }
       };
     });
-    var tabDefs = TABS_BY_LEVEL[curLevel.level] || TABS_BY_LEVEL[DEFAULT_LEVEL];
+    var lockedLv = st.lockedLevel ? levelById(st.lockedLevel) : null;
+    var canPreviewLocked = Boolean(lockedLv && lockedLv.level === HIGHEST_UNLOCKED + 1);
+    var lockedNoticeTitle = lockedLv ? (lockedLv.label + ' is locked') : '';
+    var lockedNoticeBody = lockedLv
+      ? (canPreviewLocked
+        ? ('Pass the ' + highestLevel.label + ' mock to unlock listening clips, or browse a read-only preview.')
+        : ('Pass the ' + highestLevel.label + ' mock to unlock the next level first.'))
+      : '';
+    var tabDefs = TABS_BY_LEVEL[curLevel.level] || [{ id: 'all', label: 'All' }];
     var tabs = tabDefs.map(function (t) {
       var on = st.filter === t.id;
       return {
@@ -234,13 +273,14 @@ class Component extends DCLogic {
         pick: function () { self.setState({ filter: t.id }); }
       };
     });
-    var allClips = CLIPS_BY_LEVEL[curLevel.level] || CLIPS_BY_LEVEL[DEFAULT_LEVEL];
+    var allClips = CLIPS_BY_LEVEL[curLevel.level] || [];
     var missedClips = allClips.filter(function (c) { return c.missed; });
     var filtered = st.filter === 'all' ? allClips : allClips.filter(function (c) { return c.type === st.filter; });
     var clips = filtered.map(function (c) {
       return {
         typeLabel: c.typeLabel,
-        examChip: c.examChip,
+        hasExamChip: Boolean(c.examChip),
+        examChip: c.examChip || '',
         titleEn: c.titleEn,
         titleZh: c.titleZh,
         pinyin: c.pinyin,
@@ -265,11 +305,19 @@ class Component extends DCLogic {
       levelOpen: st.levelOpen,
       toggleLevels: this.toggleLevels,
       levels: levels,
+      hasLockedNotice: Boolean(lockedLv),
+      lockedNoticeTitle: lockedNoticeTitle,
+      lockedNoticeBody: lockedNoticeBody,
+      canPreviewLocked: canPreviewLocked,
+      mockCtaLabel: 'Take ' + highestLevel.label + ' mock',
+      previewCtaLabel: lockedLv ? ('Preview ' + lockedLv.label) : '',
+      dismissLocked: this.dismissLocked,
       tabs: tabs,
       listHeading: curLevel.label + ' · ' + (HEADING_SUFFIX[st.filter] || 'ALL CLIPS'),
       clipCountLabel: plural(clips.length, 'clip'),
       clips: clips,
       showTip: clips.length < 3,
+      slowRateLabel: fmtRate(SLOW_RATE),
       hasMissed: missedClips.length > 0,
       noMissed: missedClips.length === 0,
       missedSubtitle: missedSubtitle

@@ -53,7 +53,7 @@ a{color:#1E5C99}a:hover{color:#164575}
 </div>
 </sc-if>
 
-<sc-if value="{{showFront}}" hint-placeholder-val="{{ false }}">
+<sc-if value="{{showFront}}" hint-placeholder-val="{{ true }}">
 <div style="display: flex; flex-direction: column; gap: 12px; flex-grow: 1">
 <section style="background: #FFFFFF; border-radius: 26px; padding: 16px 18px; display: flex; flex-direction: column; flex-grow: 1; box-shadow: 0 10px 28px rgba(47,124,196,.14)">
 <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px">
@@ -87,9 +87,7 @@ a{color:#1E5C99}a:hover{color:#164575}
 </div>
 </sc-if>
 
-<sc-if value="{{showBack}}" hint-placeholder-val="{{ true }}">
-<div style="display: flex; flex-direction: column; gap: 12px; flex-grow: 1">
-
+<sc-if value="{{showBack}}" hint-placeholder-val="{{ false }}">
 <section style="background: #FFFFFF; border-radius: 26px; padding: 15px 17px 16px; display: flex; flex-direction: column; gap: 11px; box-shadow: 0 10px 28px rgba(47,124,196,.14)">
 
 <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px">
@@ -136,57 +134,28 @@ a{color:#1E5C99}a:hover{color:#164575}
 </div>
 
 </section>
-
-<div style="display: flex; flex-direction: column; gap: 8px; margin-top: auto">
-<div style="display: flex; justify-content: space-between; align-items: center; padding: 0 2px">
-<span style="font-size: 13px; font-weight: 600; color: #2A2640">How well did you remember?</span>
-<span style="font-size: 12px; color: #55516A">Sets next review</span>
-</div>
-
-<div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px">
-<button type="button" onClick="{{rateAgain}}" style="height: 66px; border-radius: 16px; border: 1.5px solid #F0B9B5; background: #FBE5E3; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; cursor: pointer; padding: 0">
-<span style="font: 600 14px Inter, sans-serif; color: #9E252C">Again</span>
-<span style="font: 500 11px Inter, sans-serif; color: #9E252C">{{intAgain}}</span>
-</button>
-<button type="button" onClick="{{rateHard}}" style="height: 66px; border-radius: 16px; border: 1.5px solid #F0CE91; background: #FFF3DF; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; cursor: pointer; padding: 0">
-<span style="font: 600 14px Inter, sans-serif; color: #8A4C08">Hard</span>
-<span style="font: 500 11px Inter, sans-serif; color: #8A4C08">{{intHard}}</span>
-</button>
-<button type="button" onClick="{{rateGood}}" style="height: 66px; border-radius: 16px; border: 1.5px solid #9FD8BC; background: #E6F6EE; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; cursor: pointer; padding: 0">
-<span style="font: 600 14px Inter, sans-serif; color: #156642">Good</span>
-<span style="font: 500 11px Inter, sans-serif; color: #156642">{{intGood}}</span>
-</button>
-<button type="button" onClick="{{rateEasy}}" style="height: 66px; border-radius: 16px; border: 1.5px solid #A5CEF5; background: #E6F3FF; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; cursor: pointer; padding: 0">
-<span style="font: 600 14px Inter, sans-serif; color: #185087">Easy</span>
-<span style="font: 500 11px Inter, sans-serif; color: #185087">{{intEasy}}</span>
-</button>
-</div>
-
-<a href="VocabularySummary.dc.html" style="height: 44px; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 500; color: #1E5C99; text-decoration: none">End session &amp; view summary</a>
-</div>
-
-</div>
 </sc-if>
 
 <sc-if value="{{showExam}}" hint-placeholder-val="{{ false }}">
-<div style="display: flex; flex-direction: column; gap: 11px; flex-grow: 1">
-
-<section style="background: #FFFFFF; border-radius: 22px; border: 1.5px solid #B7D8F6; padding: 13px 15px; display: flex; flex-direction: column; gap: 9px; box-shadow: 0 8px 22px rgba(47,124,196,.10)">
-<div style="display: flex; align-items: center; justify-content: space-between; gap: 8px">
+<section style="background: #FFFFFF; border-radius: 22px; border: 1.5px solid #B7D8F6; padding: 12px 14px; display: flex; flex-direction: column; gap: 8px; box-shadow: 0 8px 22px rgba(47,124,196,.10)">
+<div style="display: flex; align-items: center; justify-content: space-between; gap: 4px 8px; flex-wrap: wrap">
 <span style="padding: 3px 9px; border-radius: 8px; background: #FFF2EA; font-size: 11px; font-weight: 600; color: #A8451B">HSK 3 · Reading 2</span>
-<span style="font-size: 11.5px; font-weight: 500; color: #55516A">选词填空 · 6 words, 1 spare · No pinyin</span>
+<span style="font-size: 11px; font-weight: 500; color: #55516A">选词填空 (xuǎncí tiánkòng) · 6 words, 1 spare · No pinyin</span>
 </div>
 <div role="radiogroup" aria-label="Shared 6-word bank A to F" style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 7px">
 <sc-for list="{{examBank}}" as="b" hint-placeholder-count="6">
 <button type="button" role="radio" aria-checked="{{b.isSelected}}" onClick="{{b.pick}}" style="min-height: 48px; padding: 5px 8px; border-radius: 13px; border: 1.5px solid {{b.border}}; background: {{b.bg}}; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; cursor: pointer">
+<div style="width: 100%; display: flex; justify-content: space-between; align-items: center">
 <span style="font: 600 10.5px 'Space Grotesk', sans-serif; color: {{b.letterColor}}">{{b.letter}}</span>
+<span style="font-size: 10px; font-weight: 600; color: #6B6680">{{b.usedTag}}</span>
+</div>
 <span style="font-family: 'Noto Sans SC', sans-serif; font-size: 17px; font-weight: 600; color: {{b.wordColor}}">{{b.word}}</span>
 </button>
 </sc-for>
 </div>
 </section>
 
-<section style="background: #FFFFFF; border-radius: 22px; border: 1px solid #DFEEFA; padding: 15px 16px; display: flex; flex-direction: column; gap: 10px; box-shadow: 0 8px 22px rgba(47,124,196,.10)">
+<section style="background: #FFFFFF; border-radius: 22px; border: 1px solid #DFEEFA; padding: 14px 16px; display: flex; flex-direction: column; gap: 9px; box-shadow: 0 8px 22px rgba(47,124,196,.10)">
 <div style="display: flex; align-items: center; justify-content: space-between">
 <span style="padding: 4px 9px; border-radius: 9px; background: {{dueBg}}; font-size: 11px; font-weight: 600; color: {{dueColor}}">{{dueTag}}</span>
 <span style="font-size: 11.5px; font-weight: 600; color: #1E5C99">{{examStatusText}}</span>
@@ -195,7 +164,7 @@ a{color:#1E5C99}a:hover{color:#164575}
 {{examBefore}}<span style="display: inline-block; min-width: 58px; text-align: center; padding: 0 8px; margin: 0 2px; border-radius: 9px; background: {{gapBg}}; border: 1.5px solid {{gapBorder}}; color: {{gapColor}}; font-weight: 600">{{gapText}}</span>{{examAfter}}
 </p>
 <sc-if value="{{examChecked}}" hint-placeholder-val="{{ false }}">
-<div style="border-top: 1px solid #EEF4FA; padding-top: 10px; display: flex; flex-direction: column; gap: 3px">
+<div style="border-top: 1px solid #EEF4FA; padding-top: 9px; display: flex; flex-direction: column; gap: 3px">
 <div style="display: flex; align-items: center; gap: 7px; flex-wrap: wrap">
 <span style="padding: 2px 8px; border-radius: 8px; background: {{examResultBg}}; color: {{examResultColor}}; font-size: 11px; font-weight: 600">{{examResultLabel}}</span>
 <span style="font-family: 'Noto Sans SC', sans-serif; font-size: 16px; font-weight: 600; color: #2A2640">{{word}}</span>
@@ -211,34 +180,30 @@ a{color:#1E5C99}a:hover{color:#164575}
 </section>
 
 <sc-if value="{{examNotChecked}}" hint-placeholder-val="{{ true }}">
-<button type="button" onClick="{{checkExam}}" aria-disabled="{{examCheckDisabled}}" style="margin-top: auto; height: 52px; border-radius: 17px; border: 0; background: {{examCheckBg}}; color: {{examCheckColor}}; font: 600 15.5px Inter, sans-serif; cursor: {{examCheckCursor}}">Check answer</button>
+<button type="button" onClick="{{checkExam}}" aria-disabled="{{examCheckDisabled}}" style="margin-top: auto; height: 52px; border-radius: 17px; border: 0; background: {{examCheckBg}}; color: {{examCheckColor}}; font: 600 15.5px Inter, sans-serif; cursor: {{examCheckCursor}}; flex-shrink: 0">Check answer</button>
+</sc-if>
 </sc-if>
 
-<sc-if value="{{examChecked}}" hint-placeholder-val="{{ false }}">
-<div style="display: flex; flex-direction: column; gap: 8px; margin-top: auto">
-<span style="font-size: 12.5px; font-weight: 600; color: #2A2640">Rate how easily you recalled {{word}} ({{pinyin}})</span>
+<sc-if value="{{showRatingBar}}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; flex-direction: column; gap: 8px; margin-top: auto; flex-shrink: 0">
+<div style="display: flex; justify-content: space-between; align-items: center; padding: 0 2px; gap: 8px">
+<span style="font-size: 12.5px; font-weight: 600; color: #2A2640">{{ratingPrompt}}</span>
+<span style="font-size: 11.5px; color: #55516A; flex-shrink: 0">Sets next review</span>
+</div>
+
 <div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px">
-<button type="button" onClick="{{rateAgain}}" style="height: 64px; border-radius: 15px; border: 1.5px solid #F0B9B5; background: #FBE5E3; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; cursor: pointer; padding: 0">
-<span style="font: 600 13.5px Inter, sans-serif; color: #9E252C">Again</span>
-<span style="font: 500 11px Inter, sans-serif; color: #9E252C">{{intAgain}}</span>
+<sc-for list="{{ratingButtons}}" as="rb" hint-placeholder-count="4">
+<button type="button" onClick="{{rb.pick}}" style="height: 64px; border-radius: 15px; border: 1.5px solid {{rb.border}}; background: {{rb.bg}}; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; cursor: pointer; padding: 0">
+<span style="font: 600 13.5px Inter, sans-serif; color: {{rb.color}}">{{rb.label}}</span>
+<span style="font: 500 11px Inter, sans-serif; color: {{rb.color}}">{{rb.interval}}</span>
 </button>
-<button type="button" onClick="{{rateHard}}" style="height: 64px; border-radius: 15px; border: 1.5px solid #F0CE91; background: #FFF3DF; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; cursor: pointer; padding: 0">
-<span style="font: 600 13.5px Inter, sans-serif; color: #8A4C08">Hard</span>
-<span style="font: 500 11px Inter, sans-serif; color: #8A4C08">{{intHard}}</span>
-</button>
-<button type="button" onClick="{{rateGood}}" style="height: 64px; border-radius: 15px; border: 1.5px solid #9FD8BC; background: #E6F6EE; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; cursor: pointer; padding: 0">
-<span style="font: 600 13.5px Inter, sans-serif; color: #156642">Good</span>
-<span style="font: 500 11px Inter, sans-serif; color: #156642">{{intGood}}</span>
-</button>
-<button type="button" onClick="{{rateEasy}}" style="height: 64px; border-radius: 15px; border: 1.5px solid #A5CEF5; background: #E6F3FF; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; cursor: pointer; padding: 0">
-<span style="font: 600 13.5px Inter, sans-serif; color: #185087">Easy</span>
-<span style="font: 500 11px Inter, sans-serif; color: #185087">{{intEasy}}</span>
-</button>
+</sc-for>
 </div>
 </div>
 </sc-if>
 
-</div>
+<sc-if value="{{isNotDone}}" hint-placeholder-val="{{ true }}">
+<a href="VocabularySummary.dc.html" style="height: 44px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 500; color: #1E5C99; text-decoration: none">End session &amp; view summary</a>
 </sc-if>
 
 <sc-if value="{{isDone}}" hint-placeholder-val="{{ false }}">
@@ -268,10 +233,19 @@ class Component extends DCLogic {
       { level: 7, label: 'HSK 7–9', words: 11000 }
     ];
     this.LEVELS = LEVELS;
+    this.BASE_AUDIO_MS = 1200;
     this.SLOW_RATE = 0.75;
     this.audioTimer = null;
     this.toastTimer = null;
     this.MW_PINYIN = { '张': 'zhāng', '把': 'bǎ', '本': 'běn', '件': 'jiàn' };
+
+    // Shared rating tone map (docs/code-standards.md theme.ratingTone)
+    this.RATING_TONES = {
+      again: { label: 'Again', bg: '#FBE5E3', border: '#F0B9B5', color: '#9E252C' },
+      hard: { label: 'Hard', bg: '#FFF3DF', border: '#F0CE91', color: '#8A4C08' },
+      good: { label: 'Good', bg: '#E6F6EE', border: '#9FD8BC', color: '#156642' },
+      easy: { label: 'Easy', bg: '#E6F3FF', border: '#A5CEF5', color: '#185087' }
+    };
 
     // 5 due HSK 3 words with SRS states matching docs/srs.md worked examples (intervals computed dynamically)
     this.words = [
@@ -291,7 +265,7 @@ class Component extends DCLogic {
       {
         word: '伞', pinyin: 'sǎn', level: 3, meanings: ['umbrella'], pos: 'noun', measureWords: ['把'],
         topic: 'Daily Life', dueTag: 'Overdue · 2d', overdue: true,
-        srs: { reps: 0, intervalDays: 0, ease: 2.5, lapses: 1 },
+        srs: { reps: 0, intervalDays: 1, ease: 2.3, lapses: 1 },
         breakdown: '伞 (sǎn) umbrella · single-character noun',
         exBefore: '外面下雨了，记得带一把', exAfter: '。',
         exPinyin: 'Wàimiàn xiàyǔ le, jìde dài yī bǎ sǎn.',
@@ -358,7 +332,7 @@ class Component extends DCLogic {
       pos: 0,
       retries: {},
       finished: {},
-      revealed: true,
+      revealed: false,
       hintOn: false,
       examPick: '',
       examChecked: false,
@@ -370,8 +344,8 @@ class Component extends DCLogic {
     this.setExamMode = () => this.setState({ mode: 'exam', playing: '' });
     this.flipCard = () => this.setState({ revealed: !this.state.revealed, playing: '' });
     this.toggleHint = () => this.setState({ hintOn: !this.state.hintOn });
-    this.playWord = () => this.playClip('word', 1200);
-    this.playSlow = () => this.playClip('slow', 1600);
+    this.playWord = () => this.playClip('word', this.BASE_AUDIO_MS);
+    this.playSlow = () => this.playClip('slow', Math.round(this.BASE_AUDIO_MS / this.SLOW_RATE));
     this.playSent = () => this.playClip('sent', 2200);
     this.checkExam = () => {
       if (!this.state.examPick) return;
@@ -386,19 +360,39 @@ class Component extends DCLogic {
     if (this.audioTimer) { clearTimeout(this.audioTimer); this.audioTimer = null; }
     if (this.toastTimer) { clearTimeout(this.toastTimer); this.toastTimer = null; }
   }
-  // docs/srs.md, Next review: round half up, 180-day cap
-  roundHalfUp(x) {
-    return Math.floor(x + 0.5);
+  // docs/srs.md, Next review: round half up, 180-day cap, ease clamped 1.3..2.8
+  srsSchedule(srs, rating) {
+    var r = srs.reps, iv = srs.intervalDays, e = srs.ease, l = srs.lapses;
+    var round = function (x) { return Math.floor(x + 0.5); };
+    var cap = function (d) { return Math.min(180, d); };
+    var clampEase = function (x) { return Math.round(Math.min(2.8, Math.max(1.3, x)) * 100) / 100; };
+    if (rating === 'again') {
+      return { reps: 0, intervalDays: 1, ease: clampEase(e - 0.20), lapses: l + (r > 0 ? 1 : 0) };
+    }
+    if (rating === 'hard') {
+      var hardDays = r === 0 ? 1 : cap(Math.max(iv + 1, round(iv * 1.2)));
+      return { reps: r + 1, intervalDays: hardDays, ease: clampEase(e - 0.15), lapses: l };
+    }
+    var goodDays = r === 0 ? 2 : cap(Math.max(iv + 1, round(iv * e)));
+    if (rating === 'good') {
+      return { reps: r + 1, intervalDays: goodDays, ease: e, lapses: l };
+    }
+    var easyDays = r === 0 ? 4 : cap(Math.max(goodDays + 1, round(iv * e * 1.3)));
+    return { reps: r + 1, intervalDays: easyDays, ease: clampEase(e + 0.15), lapses: l };
   }
   previewIntervals(srs) {
-    var r = srs.reps, iv = srs.intervalDays, e = srs.ease;
-    var cap = function (d) { return Math.min(180, d); };
-    var again = 1;
-    var hard = r === 0 ? 1 : cap(Math.max(iv + 1, this.roundHalfUp(iv * 1.2)));
-    var good = r === 0 ? 2 : cap(Math.max(iv + 1, this.roundHalfUp(iv * e)));
-    var easy = r === 0 ? 4 : cap(Math.max(good + 1, this.roundHalfUp(iv * e * 1.3)));
-    var fmt = function (d) { return d === 1 ? '1 day' : (d + ' days'); };
-    return { again: fmt(again), hard: fmt(hard), good: fmt(good), easy: fmt(easy) };
+    return {
+      again: this.srsSchedule(srs, 'again').intervalDays,
+      hard: this.srsSchedule(srs, 'hard').intervalDays,
+      good: this.srsSchedule(srs, 'good').intervalDays,
+      easy: this.srsSchedule(srs, 'easy').intervalDays
+    };
+  }
+  formatDue(days) {
+    return days === 1 ? 'tomorrow' : ('in ' + days + ' days');
+  }
+  capFirst(str) {
+    return str ? (str.charAt(0).toUpperCase() + str.slice(1)) : '';
   }
   playClip(key, ms) {
     if (this.audioTimer) { clearTimeout(this.audioTimer); this.audioTimer = null; }
@@ -413,13 +407,10 @@ class Component extends DCLogic {
       self.setState({ playing: '' });
     }, ms);
   }
-  levelLabel(id) {
-    for (var i = 0; i < this.LEVELS.length; i++) {
-      if (this.LEVELS[i].level === id) return this.LEVELS[i].label;
-    }
-    return 'HSK 3';
+  levelById(id) {
+    return this.LEVELS.find(function (l) { return l.level === id; }) || null;
   }
-  rate(rating, interval) {
+  rate(rating, days) {
     if (this.audioTimer) { clearTimeout(this.audioTimer); this.audioTimer = null; }
     if (this.toastTimer) { clearTimeout(this.toastTimer); this.toastTimer = null; }
     var st = this.state;
@@ -428,7 +419,7 @@ class Component extends DCLogic {
     var nextQueue = st.queue.slice();
     var nextRetries = Object.assign({}, st.retries);
     var nextFinished = Object.assign({}, st.finished);
-    var labelMap = { again: 'Again', hard: 'Hard', good: 'Good', easy: 'Easy' };
+    var ratingLabel = this.RATING_TONES[rating] ? this.RATING_TONES[rating].label : rating;
     var msg = '';
 
     if (rating === 'again') {
@@ -437,18 +428,17 @@ class Component extends DCLogic {
       if (tries <= 3) {
         var insertAt = Math.min(nextQueue.length, st.pos + 4);
         nextQueue.splice(insertAt, 0, wordIdx);
-        msg = cur.word + ' (' + cur.pinyin + ') · Again — returns later this session · next review ' + interval;
+        msg = cur.word + ' (' + cur.pinyin + ') · Again — returns later this session · next review ' + this.formatDue(1);
       } else {
         nextFinished[wordIdx] = true;
-        msg = cur.word + ' (' + cur.pinyin + ') · Again (max retries) · next review ' + interval;
+        msg = cur.word + ' (' + cur.pinyin + ') · Again (max retries) · next review ' + this.formatDue(1);
       }
     } else if (nextRetries[wordIdx]) {
       nextFinished[wordIdx] = true;
-      msg = cur.word + ' (' + cur.pinyin + ') · ' + labelMap[rating] + ' on retry · schedule unchanged, next review tomorrow (1 day)';
+      msg = cur.word + ' (' + cur.pinyin + ') · ' + ratingLabel + ' on retry · schedule unchanged, next review ' + this.formatDue(1);
     } else {
       nextFinished[wordIdx] = true;
-      var when = interval === '1 day' ? 'tomorrow (1 day)' : ('in ' + interval);
-      msg = cur.word + ' (' + cur.pinyin + ') · ' + labelMap[rating] + ' · next review ' + when;
+      msg = cur.word + ' (' + cur.pinyin + ') · ' + ratingLabel + ' · next review ' + this.formatDue(days);
     }
 
     this.setState({
@@ -479,8 +469,8 @@ class Component extends DCLogic {
     var retryNum = st.retries[wordIdx] || 0;
     var isRetry = retryNum > 0;
     // docs/srs.md: a same-session retry of an Again card does not change its schedule (already 1 day).
-    var ints = isRetry
-      ? { again: '1 day', hard: '1 day', good: '1 day', easy: '1 day' }
+    var previewDays = isRetry
+      ? { again: 1, hard: 1, good: 1, easy: 1 }
       : this.previewIntervals(w.srs);
     var isW = st.playing === 'word', isS = st.playing === 'slow', isE = st.playing === 'sent';
     var activeDueTag = isRetry ? ('Retry · Again (' + retryNum + '/3)') : w.dueTag;
@@ -489,29 +479,54 @@ class Component extends DCLogic {
     var mwText = mwCh ? (mwCh + ' (' + (this.MW_PINYIN[mwCh] || '') + ')') : '';
     var isCardMode = st.mode === 'card';
     var isExamMode = st.mode === 'exam';
+    var showFront = !isDone && isCardMode && !st.revealed;
+    var showBack = !isDone && isCardMode && st.revealed;
+    var showExam = !isDone && isExamMode;
+    var showRatingBar = showBack || (showExam && st.examChecked);
+    var wordLv = this.levelById(w.level);
 
     var bankByLetter = {};
     this.examBankDefs.forEach(function (b) { bankByLetter[b.letter] = b.word; });
+    var usedByLetter = {};
+    for (var ui = 0; ui < this.words.length; ui++) {
+      if (st.finished[ui]) usedByLetter[this.words[ui].examLetter] = '#' + (ui + 1);
+    }
     var examCorrect = st.examChecked && st.examPick === w.examLetter;
     var examBank = this.examBankDefs.map(function (b) {
       var isSel = st.examPick === b.letter;
       var isAns = st.examChecked && b.letter === w.examLetter;
       var isWrongPick = st.examChecked && isSel && !isAns;
-      var bg = isAns ? '#E6F6EE' : (isWrongPick ? '#FBE5E3' : (isSel ? '#E6F3FF' : '#F8FBFF'));
-      var border = isAns ? '#2FA36B' : (isWrongPick ? '#D96368' : (isSel ? '#256DB0' : '#DCEBF9'));
+      var usedTag = usedByLetter[b.letter] || '';
+      var isUsedOther = !!usedTag && !isSel && !isAns;
+      var bg = isAns ? '#E6F6EE' : (isWrongPick ? '#FBE5E3' : (isSel ? '#E6F3FF' : (isUsedOther ? '#F3F5FA' : '#F8FBFF')));
+      var border = isAns ? '#2FA36B' : (isWrongPick ? '#D96368' : (isSel ? '#256DB0' : (isUsedOther ? '#DCE5F0' : '#DCEBF9')));
       var lCol = isAns ? '#156642' : (isWrongPick ? '#9E252C' : (isSel ? '#1E5C99' : '#6B6680'));
       return {
         letter: b.letter,
         word: b.word,
+        usedTag: usedTag,
         isSelected: isSel,
         bg: bg,
         border: border,
         letterColor: lCol,
-        wordColor: isWrongPick ? '#9E252C' : '#2A2640',
+        wordColor: isWrongPick ? '#9E252C' : (isUsedOther ? '#6B6680' : '#2A2640'),
         pick: function () {
           if (st.examChecked) return;
           self.setState({ examPick: b.letter });
         }
+      };
+    });
+
+    var ratingButtons = ['again', 'hard', 'good', 'easy'].map(function (r) {
+      var tone = self.RATING_TONES[r];
+      var days = previewDays[r];
+      return {
+        label: tone.label,
+        interval: self.capFirst(self.formatDue(days)),
+        bg: tone.bg,
+        border: tone.border,
+        color: tone.color,
+        pick: function () { self.rate(r, days); }
       };
     });
 
@@ -535,12 +550,15 @@ class Component extends DCLogic {
       setCardMode: this.setCardMode,
       setExamMode: this.setExamMode,
       hasToast: !!st.toast, toastText: st.toast, clearToast: this.clearToast,
-      showFront: !isDone && isCardMode && !st.revealed,
-      showBack: !isDone && isCardMode && st.revealed,
-      showExam: !isDone && isExamMode,
+      showFront: showFront,
+      showBack: showBack,
+      showExam: showExam,
+      showRatingBar: showRatingBar,
+      ratingPrompt: showExam ? ('Rate ' + w.word + ' (' + w.pinyin + ')') : 'How well did you remember?',
+      ratingButtons: ratingButtons,
       isDone: isDone,
       doneHeading: 'All ' + total + ' words reviewed!',
-      levelLabel: this.levelLabel(w.level),
+      levelLabel: wordLv ? wordLv.label : '',
       topic: w.topic,
       dueTag: activeDueTag,
       dueBg: isAlertTag ? '#FBE5E3' : '#FFF3DF',
@@ -566,7 +584,6 @@ class Component extends DCLogic {
       sentBg: isE ? '#256DB0' : '#E6F3FF', sentColor: isE ? '#FFFFFF' : '#1E5C99',
       sentLabel: isE ? 'Playing…' : 'Listen',
       sentAria: isE ? 'Playing example sentence' : 'Play example sentence',
-      intAgain: ints.again, intHard: ints.hard, intGood: ints.good, intEasy: ints.easy,
       examBank: examBank,
       examBefore: w.examBefore, examAfter: w.examAfter,
       examPinyin: w.examPinyin, examEnglish: w.examEnglish,
@@ -583,11 +600,7 @@ class Component extends DCLogic {
       examResultColor: examCorrect ? '#156642' : '#9E252C',
       checkExam: this.checkExam,
       flipCard: this.flipCard, toggleHint: this.toggleHint,
-      playWord: this.playWord, playSlow: this.playSlow, playSent: this.playSent,
-      rateAgain: function () { self.rate('again', ints.again); },
-      rateHard: function () { self.rate('hard', ints.hard); },
-      rateGood: function () { self.rate('good', ints.good); },
-      rateEasy: function () { self.rate('easy', ints.easy); }
+      playWord: this.playWord, playSlow: this.playSlow, playSent: this.playSent
     };
   }
 }

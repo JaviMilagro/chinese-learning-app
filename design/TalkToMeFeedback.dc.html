@@ -49,7 +49,7 @@ a{color:#5B4FD9}a:hover{color:#3F35A8}
 <section style="background: #FFFFFF; border-radius: 22px; padding: 14px 16px; display: flex; flex-direction: column; gap: 9px; box-shadow: 0 6px 18px rgba(91,79,217,.08); border: 1px solid #DFDCF5">
 <div style="display: flex; justify-content: space-between; align-items: center">
 <span style="font-size: 11px; font-weight: 600; color: #5B4FD9; letter-spacing: .06em">TARGET GRAMMAR · HSK 3</span>
-<span style="font-size: 11.5px; color: #6B6680">2 used · 1 missed</span>
+<span style="font-size: 11.5px; color: #6B6680">{{grammarSummary}}</span>
 </div>
 <div style="display: flex; flex-direction: column; gap: 7px">
 <sc-for list="{{grammarChecks}}" as="g" hint-placeholder-count="3">
@@ -69,7 +69,7 @@ a{color:#5B4FD9}a:hover{color:#3F35A8}
 
 <section style="background: #FFFFFF; border-radius: 22px; padding: 14px 16px; display: flex; flex-direction: column; gap: 10px; box-shadow: 0 6px 18px rgba(91,79,217,.08)">
 <div style="display: flex; justify-content: space-between; align-items: center">
-<span style="font-size: 11px; font-weight: 600; color: #5B4FD9; letter-spacing: .06em">MISTAKES TO FIX · 2</span>
+<span style="font-size: 11px; font-weight: 600; color: #5B4FD9; letter-spacing: .06em">MISTAKES TO FIX · {{fixCount}}</span>
 <span style="font-size: 11.5px; color: #6B6680">1.0× natural audio</span>
 </div>
 <sc-for list="{{fixes}}" as="f" hint-placeholder-count="2">
@@ -92,7 +92,7 @@ a{color:#5B4FD9}a:hover{color:#3F35A8}
 <section style="background: #FFFFFF; border-radius: 22px; padding: 14px 16px; display: flex; flex-direction: column; gap: 10px; box-shadow: 0 6px 18px rgba(59,116,216,.08)">
 <div style="display: flex; justify-content: space-between; align-items: center">
 <span style="font-size: 11px; font-weight: 600; color: #2F68C4; letter-spacing: .06em">PRACTISE SAYING THESE</span>
-<span style="font-size: 11.5px; color: #6B6680">0.75× slow · no tone grading</span>
+<span style="font-size: 11.5px; color: #6B6680">{{slowTag}} slow · no tone grading</span>
 </div>
 <sc-for list="{{practices}}" as="p" hint-placeholder-count="2">
 <div style="display: flex; align-items: center; gap: 10px; background: #F5F8FF; border-radius: 16px; padding: 10px 12px">
@@ -152,6 +152,7 @@ var LEVELS = [
   { level: 7, label: 'HSK 7–9', words: 11000 }
 ];
 var SLOW_RATE = 0.75;
+var BASE_AUDIO_MS = 1600;
 var GRAMMAR_CHECKS = [
   { id: 'G3-082', pattern: '先……，再/然后…… (xiān…, zài/ránhòu…)', used: true, note: 'Used smoothly: 我先看菜单，然后要十个饺子 (wǒ xiān kàn càidān, ránhòu yào shí gè jiǎozi).' },
   { id: 'G3-029', pattern: '或者 (huòzhě)', used: true, note: 'Understood and answered the server\'s drink choice naturally.' },
@@ -162,18 +163,19 @@ var FIXES = [
   { id: 'fix2', wrongZh: '我不要很辣', wrongPy: 'wǒ búyào hěn là', rightZh: '不要太辣', rightPy: 'búyào tài là', note: 'After 不要 (búyào), use degree adverb 太 (tài, too) for "not too spicy".', grammarId: 'G1-015' }
 ];
 var PRACTICE_PHRASES = [
-  { id: 'pr1', word: '饺子', pinyin: 'jiǎozi', reason: 'Speech recognition unsure', note: 'Dumplings — needed a second try to transcribe. Tap to hear at 0.75× and repeat aloud.' },
-  { id: 'pr2', word: '菜单', pinyin: 'càidān', reason: 'Used English help', note: 'Menu — looked up during the chat. Shadow the 0.75× clip once or twice.' }
+  { id: 'pr1', word: '饺子', pinyin: 'jiǎozi', reason: 'Speech recognition unsure', note: 'Dumplings — needed a second try to transcribe. Tap to hear at {rate} and repeat aloud.' },
+  { id: 'pr2', word: '菜单', pinyin: 'càidān', reason: 'Used English help', note: 'Menu — looked up during the chat. Shadow the {rate} clip once or twice.' }
 ];
 var FEEDBACK_WORDS = [
-  { word: '碗', pinyin: 'wǎn', meanings: ['bowl (measure word)'], level: 3 },
+  { word: '辣', pinyin: 'là', meanings: ['spicy, hot'], level: 4 },
   { word: '菜单', pinyin: 'càidān', meanings: ['menu'], level: 3 },
-  { word: '饮料', pinyin: 'yǐnliào', meanings: ['beverage, drink'], level: 3 },
-  { word: '辣', pinyin: 'là', meanings: ['spicy'], level: 4 }
+  { word: '碗', pinyin: 'wǎn', meanings: ['bowl (also measure word, G3-013)'], level: 3 },
+  { word: '饮料', pinyin: 'yǐnliào', meanings: ['beverage, drink'], level: 3 }
 ];
-function levelLabelOf(n) {
-  var hit = LEVELS.find(function (l) { return l.level === n; });
-  return hit ? hit.label : 'HSK ' + n;
+function levelById(id) {
+  var hit = LEVELS.find(function (l) { return l.level === id; });
+  if (!hit) throw new Error('Unknown HSK level: ' + id);
+  return hit;
 }
 function plural(n, singular) { return n + ' ' + (n === 1 ? singular : singular + 's'); }
 
@@ -182,7 +184,7 @@ class Component extends DCLogic {
     super(p);
     this.audioTimer = null;
     this.state = {
-      picked: { '碗': true, '菜单': true, '饮料': true },
+      picked: { '辣': true, '菜单': true, '碗': true },
       saved: false,
       playingId: ''
     };
@@ -199,7 +201,7 @@ class Component extends DCLogic {
       return;
     }
     this.setState({ playingId: clipId });
-    this.audioTimer = setTimeout(function () { self.setState({ playingId: '' }); }, slow ? 2200 : 1600);
+    this.audioTimer = setTimeout(function () { self.setState({ playingId: '' }); }, slow ? Math.round(BASE_AUDIO_MS / SLOW_RATE) : BASE_AUDIO_MS);
   }
   componentWillUnmount() {
     if (this.audioTimer) clearTimeout(this.audioTimer);
@@ -231,7 +233,7 @@ class Component extends DCLogic {
     var practices = PRACTICE_PHRASES.map(function (p) {
       var on = st.playingId === p.id;
       return {
-        word: p.word, pinyin: p.pinyin, reason: p.reason, note: p.note,
+        word: p.word, pinyin: p.pinyin, reason: p.reason, note: p.note.replace('{rate}', slowTag),
         btnLabel: on ? 'Playing…' : slowTag,
         aria: on ? 'Stop slow playback' : 'Play ' + p.word + ' (' + p.pinyin + ') at ' + slowTag,
         btnBg: on ? '#2F68C4' : '#FFFFFF',
@@ -243,7 +245,7 @@ class Component extends DCLogic {
     var words = FEEDBACK_WORDS.map(function (w) {
       var on = !!st.picked[w.word];
       return {
-        word: w.word, pinyin: w.pinyin, meaning: w.meanings[0], levelLabel: levelLabelOf(w.level), on: on,
+        word: w.word, pinyin: w.pinyin, meaning: w.meanings[0], levelLabel: levelById(w.level).label, on: on,
         bg: on ? '#F2F9FF' : '#FFFFFF',
         border: on ? '#2466A6' : '#E3EBF5',
         boxBg: on ? '#2466A6' : '#FFFFFF',
@@ -262,7 +264,12 @@ class Component extends DCLogic {
       : count
         ? 'Save ' + plural(count, 'word') + ' to Vocabulary'
         : 'Select words to save';
+    var usedCount = GRAMMAR_CHECKS.filter(function (g) { return g.used; }).length;
+    var missedCount = GRAMMAR_CHECKS.length - usedCount;
     return {
+      slowTag: slowTag,
+      grammarSummary: usedCount + ' used · ' + missedCount + ' missed',
+      fixCount: FIXES.length,
       grammarChecks: grammarChecks,
       fixes: fixes,
       practices: practices,

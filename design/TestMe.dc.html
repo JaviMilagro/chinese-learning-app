@@ -105,7 +105,7 @@ a{color:#A8451B}a:hover{color:#863512}
 <a href="TestMeQuiz.dc.html" style="height: 52px; border-radius: 16px; background: #B5481B; color: #FFFFFF; text-decoration: none; display: flex; align-items: center; justify-content: center; font: 600 16px Inter, sans-serif; box-shadow: 0 6px 16px rgba(181,72,27,.24)">{{startLabel}}</a>
 </sc-if>
 <sc-if value="{{isLocked}}" hint-placeholder-val="{{ false }}">
-<button type="button" onClick="{{backToUnlocked}}" style="height: 52px; border-radius: 16px; border: 1.5px solid #E5D4CA; background: #F7F3F0; color: #57526B; font: 600 14px Inter, sans-serif; cursor: pointer">Locked · Pass the HSK 3 mock to unlock</button>
+<button type="button" onClick="{{backToUnlocked}}" style="height: 52px; border-radius: 16px; border: 1.5px solid #E5D4CA; background: #F7F3F0; color: #57526B; font: 600 14px Inter, sans-serif; cursor: pointer">{{lockedBtnText}}</button>
 </sc-if>
 </section>
 
@@ -189,16 +189,16 @@ a{color:#A8451B}a:hover{color:#863512}
 <a href="TestMeMockIntro.dc.html" style="height: 52px; border-radius: 16px; background: #B5481B; color: #FFFFFF; text-decoration: none; display: flex; align-items: center; justify-content: center; font: 600 16px Inter, sans-serif; box-shadow: 0 6px 16px rgba(181,72,27,.24)">Start {{levelLabel}} {{mockModeTitle}}</a>
 </sc-if>
 <sc-if value="{{isLocked}}" hint-placeholder-val="{{ false }}">
-<button type="button" onClick="{{backToUnlocked}}" style="height: 52px; border-radius: 16px; border: 1.5px solid #E5D4CA; background: #F7F3F0; color: #57526B; font: 600 13.5px Inter, sans-serif; cursor: pointer">Locked · Pass the HSK 3 mock to unlock</button>
+<button type="button" onClick="{{backToUnlocked}}" style="height: 52px; border-radius: 16px; border: 1.5px solid #E5D4CA; background: #F7F3F0; color: #57526B; font: 600 13.5px Inter, sans-serif; cursor: pointer">{{lockedBtnText}}</button>
 </sc-if>
 </section>
 
 <a href="TestMeMockResults.dc.html" style="text-decoration: none; color: #2A2640; background: #FFFFFF; border-radius: 18px; border: 1px solid #F2DED2; padding: 12px 15px; display: flex; align-items: center; justify-content: space-between; gap: 12px; box-shadow: 0 4px 12px rgba(210,105,58,.07)">
 <div style="display: flex; align-items: center; gap: 11px">
-<span style="padding: 5px 9px; border-radius: 10px; background: #FFF0E6; color: #A8451B; font: 600 13px 'Space Grotesk', sans-serif">168/300</span>
+<span style="padding: 5px 9px; border-radius: 10px; background: {{lastMockPillBg}}; color: {{lastMockPillCol}}; font: 600 13px 'Space Grotesk', sans-serif">{{lastMockBadge}}</span>
 <div style="display: flex; flex-direction: column; gap: 1px">
-<span style="font-size: 13.5px; font-weight: 600">Last HSK 3 Mock · Estimated</span>
-<span style="font-size: 11.5px; color: #6B6680">L 63 · R 57 · W 48 · 12 pts to pass · View report</span>
+<span style="font-size: 13.5px; font-weight: 600">{{lastMockTitle}}</span>
+<span style="font-size: 11.5px; color: #6B6680">{{lastMockSub}}</span>
 </div>
 </div>
 <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#6B6680" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"></path></svg>
@@ -206,7 +206,7 @@ a{color:#A8451B}a:hover{color:#863512}
 
 <div style="background: rgba(255,255,255,0.82); border-radius: 16px; border: 1px solid #F2DED2; padding: 10px 13px; display: flex; align-items: flex-start; gap: 9px">
 <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#A8451B" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink: 0; margin-top: 2px"><circle cx="12" cy="12" r="9"></circle><path d="M12 8v4M12 16h.01"></path></svg>
-<span style="font-size: 11.5px; line-height: 1.4; color: #4A4560">Pass the HSK 3 mock (≥ 180 / 300) to unlock HSK 4. HSK Speaking 3–6 practice is in <strong>Talk To Me</strong>.</span>
+<span style="font-size: 11.5px; line-height: 1.4; color: #4A4560">{{unlockFooterPrefix}} <strong>Talk To Me</strong>.</span>
 </div>
 
 </div>
@@ -224,6 +224,7 @@ var LEVELS = [
   { level: 6, label: 'HSK 6', words: 5400 },
   { level: 7, label: 'HSK 7–9', words: 11000 }
 ];
+var DEFAULT_LEVEL = 3;
 var HIGHEST_UNLOCKED = 3;
 var QUIZ_SIZES = [5, 10, 20];
 var SKILLS_LOW = [
@@ -238,104 +239,178 @@ var SKILLS_STD = [
   { id: 'listening', label: 'Listening' },
   { id: 'chars', label: 'Chars & Writing' }
 ];
-var MOCK_SPECS = {
+var EXAM_BLUEPRINTS = {
   1: {
-    audio: 'Audio auto-play ×2', pinyin: 'Pinyin everywhere', options: '3 options (A–C) · A–F match',
-    passLabel: 'Pass mark', passText: '120 / 200 (Est.)', passColor: '#1F7A55',
-    full: { items: '40 items', time: '35 min', sub: '40 items · 35 min', sections: [
-      { name: 'Listening (4 parts)', detail: '20 items · ≈12 min (+3m paper)' },
-      { name: 'Reading (4 parts)', detail: '20 items · 20 min' }
-    ] },
-    mini: { items: '12 items', time: '~10 min', sub: '12 items · ~10 min', sections: [
-      { name: 'Listening (all 4 parts)', detail: '6 items · ≈4 min' },
-      { name: 'Reading (all 4 parts)', detail: '6 items · 6 min' }
-    ] }
+    level: 1, listenPlays: 2, transferMin: 3, ibtOnly: false,
+    pinyinRule: 'Pinyin everywhere',
+    pinyinDetail: 'Pinyin appears above all printed Chinese (never on picture-only items).',
+    optionsRule: '3 options (A–C) · A–F match',
+    maxScore: 200, passScore: 120, officialPass: true,
+    sections: [
+      { id: 'L', name: 'Listening', parts: 4, items: 20, min: 12, approx: true },
+      { id: 'R', name: 'Reading', parts: 4, items: 20, min: 20, approx: false }
+    ],
+    miniSections: [
+      { id: 'L', name: 'Listening', parts: 4, items: 6, min: 4, approx: true },
+      { id: 'R', name: 'Reading', parts: 4, items: 6, min: 6, approx: false }
+    ]
   },
   2: {
-    audio: 'Audio auto-play ×2', pinyin: 'Pinyin everywhere', options: '3 options (A–C) · A–F match',
-    passLabel: 'Pass mark', passText: '180 / 300 (Est.)', passColor: '#1F7A55',
-    full: { items: '60 items', time: '55 min', sub: '60 items · 55 min', sections: [
-      { name: 'Listening (3 parts)', detail: '25 items · ≈17 min (+3m paper)' },
-      { name: 'Reading (4 parts)', detail: '25 items · 25 min' },
-      { name: 'Writing (2 parts)', detail: '10 items · 10 min' }
-    ] },
-    mini: { items: '17 items', time: '~15 min', sub: '17 items · ~15 min', sections: [
-      { name: 'Listening (all 3 parts)', detail: '7 items · ≈5 min' },
-      { name: 'Reading (all 4 parts)', detail: '7 items · 7 min' },
-      { name: 'Writing (all 2 parts)', detail: '3 items · 3 min' }
-    ] }
+    level: 2, listenPlays: 2, transferMin: 3, ibtOnly: false,
+    pinyinRule: 'Pinyin everywhere',
+    pinyinDetail: 'Pinyin appears above all printed Chinese in Listening, Reading, and Writing.',
+    optionsRule: '3 options (A–C) · A–F match',
+    maxScore: 300, passScore: 180, officialPass: true,
+    sections: [
+      { id: 'L', name: 'Listening', parts: 3, items: 25, min: 17, approx: true },
+      { id: 'R', name: 'Reading', parts: 4, items: 25, min: 25, approx: false },
+      { id: 'W', name: 'Writing', parts: 2, items: 10, min: 10, approx: false }
+    ],
+    miniSections: [
+      { id: 'L', name: 'Listening', parts: 3, items: 7, min: 5, approx: true },
+      { id: 'R', name: 'Reading', parts: 4, items: 7, min: 7, approx: false },
+      { id: 'W', name: 'Writing', parts: 2, items: 3, min: 3, approx: false }
+    ]
   },
   3: {
-    audio: 'Audio auto-play ×2', pinyin: 'Pinyin on W1 gap only', options: '3 options (A–C) · A–F match',
-    passLabel: 'Pass mark', passText: '180 / 300 (Est.)', passColor: '#1F7A55',
-    full: { items: '70 items', time: '78 min', sub: '70 items · 78 min', sections: [
-      { name: 'Listening (3 parts)', detail: '30 items · ≈23 min (+5m paper)' },
-      { name: 'Reading (3 parts)', detail: '30 items · 30 min' },
-      { name: 'Writing (2 parts)', detail: '10 items · 20 min' }
-    ] },
-    mini: { items: '20 items', time: '~20 min', sub: '20 items · ~20 min', sections: [
-      { name: 'Listening (all 3 parts)', detail: '8 items · ≈6 min' },
-      { name: 'Reading (all 3 parts)', detail: '8 items · 8 min' },
-      { name: 'Writing (all 2 parts)', detail: '4 items · 6 min' }
-    ] }
+    level: 3, listenPlays: 2, transferMin: 5, ibtOnly: false,
+    pinyinRule: 'Pinyin on W1 gap only',
+    pinyinDetail: 'No pinyin in Listening, Reading, or W2 sentences — only above the write-the-character gap.',
+    optionsRule: '3 options (A–C) · A–F match',
+    maxScore: 300, passScore: 180, officialPass: true,
+    sections: [
+      { id: 'L', name: 'Listening', parts: 3, items: 30, min: 23, approx: true },
+      { id: 'R', name: 'Reading', parts: 3, items: 30, min: 30, approx: false },
+      { id: 'W', name: 'Writing', parts: 2, items: 10, min: 20, approx: false }
+    ],
+    miniSections: [
+      { id: 'L', name: 'Listening', parts: 3, items: 8, min: 6, approx: true },
+      { id: 'R', name: 'Reading', parts: 3, items: 8, min: 8, approx: false },
+      { id: 'W', name: 'Writing', parts: 2, items: 4, min: 6, approx: false }
+    ]
   },
   4: {
-    audio: 'Audio auto-play ×1', pinyin: 'No pinyin', options: '4 options (A–D) · 6-word bank',
-    passLabel: 'Pass mark', passText: '180 / 300 (Est.)', passColor: '#1F7A55',
-    full: { items: '70 items', time: '80 min', sub: '70 items · 80 min', sections: [
-      { name: 'Listening (2 parts)', detail: '32 items · ≈20 min (+5m paper)' },
-      { name: 'Reading (3 parts)', detail: '32 items · 30 min' },
-      { name: 'Writing (2 parts)', detail: '6 items (≥80字) · 25 min' }
-    ] },
-    mini: { items: '19 items', time: '~21 min', sub: '19 items · ~21 min', sections: [
-      { name: 'Listening (all 2 parts)', detail: '8 items · ≈5 min' },
-      { name: 'Reading (all 3 parts)', detail: '8 items · 8 min' },
-      { name: 'Writing (all 2 parts)', detail: '3 items (≥80字) · 8 min' }
-    ] }
+    level: 4, listenPlays: 1, transferMin: 5, ibtOnly: false,
+    pinyinRule: 'No pinyin',
+    pinyinDetail: '4 options (A–D) throughout. Writing includes an ≥80-character composition.',
+    optionsRule: '4 options (A–D) · 6-word bank',
+    maxScore: 300, passScore: 180, officialPass: true,
+    sections: [
+      { id: 'L', name: 'Listening', parts: 2, items: 32, min: 20, approx: true },
+      { id: 'R', name: 'Reading', parts: 3, items: 32, min: 30, approx: false },
+      { id: 'W', name: 'Writing', parts: 2, items: 6, min: 25, approx: false, note: '≥80 chars' }
+    ],
+    miniSections: [
+      { id: 'L', name: 'Listening', parts: 2, items: 8, min: 5, approx: true },
+      { id: 'R', name: 'Reading', parts: 3, items: 8, min: 8, approx: false },
+      { id: 'W', name: 'Writing', parts: 2, items: 3, min: 8, approx: false, note: '≥80 chars' }
+    ]
   },
   5: {
-    audio: 'Audio auto-play ×1', pinyin: 'No pinyin', options: '4 options (A–D) · A–E order',
-    passLabel: 'Pass mark', passText: 'No official pass (180 benchmark)', passColor: '#57526B',
-    full: { items: '72 items', time: '105 min', sub: '72 items · 105 min', sections: [
-      { name: 'Listening (2 parts)', detail: '35 items · ≈25 min (+5m paper)' },
-      { name: 'Reading (3 parts)', detail: '35 items · 35 min' },
-      { name: 'Writing (2 parts)', detail: '2 tasks (≥100/200字) · 40 min' }
-    ] },
-    mini: { items: '20 items', time: '~28 min', sub: '20 items · ~28 min', sections: [
-      { name: 'Listening (all 2 parts)', detail: '9 items · ≈7 min' },
-      { name: 'Reading (all 3 parts)', detail: '9 items · 9 min' },
-      { name: 'Writing (all 2 parts)', detail: '2 tasks · 12 min' }
-    ] }
+    level: 5, listenPlays: 1, transferMin: 5, ibtOnly: false,
+    pinyinRule: 'No pinyin',
+    pinyinDetail: 'Includes A–E paragraph ordering, picture story (≥100 chars), and essay (≥200 chars).',
+    optionsRule: '4 options (A–D) · A–E order',
+    maxScore: 300, passScore: 180, officialPass: false,
+    sections: [
+      { id: 'L', name: 'Listening', parts: 2, items: 35, min: 25, approx: true },
+      { id: 'R', name: 'Reading', parts: 3, items: 35, min: 35, approx: false },
+      { id: 'W', name: 'Writing', parts: 2, items: 2, min: 40, approx: false, unit: 'tasks', note: '≥100/200 chars' }
+    ],
+    miniSections: [
+      { id: 'L', name: 'Listening', parts: 2, items: 9, min: 7, approx: true },
+      { id: 'R', name: 'Reading', parts: 3, items: 9, min: 9, approx: false },
+      { id: 'W', name: 'Writing', parts: 2, items: 2, min: 12, approx: false, unit: 'tasks' }
+    ]
   },
   6: {
-    audio: 'Audio auto-play ×1', pinyin: 'No pinyin', options: '4 options (A–D) · 6-clause bank',
-    passLabel: 'Pass mark', passText: 'No official pass (180 benchmark)', passColor: '#57526B',
-    full: { items: '82 items', time: '120 min', sub: '82 items · 120 min', sections: [
-      { name: 'Listening (3 parts)', detail: '40 items · ≈30 min (+5m paper)' },
-      { name: 'Reading (3 parts)', detail: '40 items · 40 min' },
-      { name: 'Writing (2 parts)', detail: '2 tasks (≥150/300字) · 45 min' }
-    ] },
-    mini: { items: '22 items', time: '~32 min', sub: '22 items · ~32 min', sections: [
-      { name: 'Listening (all 3 parts)', detail: '10 items · ≈8 min' },
-      { name: 'Reading (all 3 parts)', detail: '10 items · 10 min' },
-      { name: 'Writing (all 2 parts)', detail: '2 tasks · 14 min' }
-    ] }
+    level: 6, listenPlays: 1, transferMin: 5, ibtOnly: false,
+    pinyinRule: 'No pinyin',
+    pinyinDetail: 'Includes 6-clause passage gaps, practical writing (≥150 chars), and essay (≥300 chars).',
+    optionsRule: '4 options (A–D) · 6-clause bank',
+    maxScore: 300, passScore: 180, officialPass: false,
+    sections: [
+      { id: 'L', name: 'Listening', parts: 3, items: 40, min: 30, approx: true },
+      { id: 'R', name: 'Reading', parts: 3, items: 40, min: 40, approx: false },
+      { id: 'W', name: 'Writing', parts: 2, items: 2, min: 45, approx: false, unit: 'tasks', note: '≥150/300 chars' }
+    ],
+    miniSections: [
+      { id: 'L', name: 'Listening', parts: 3, items: 10, min: 8, approx: true },
+      { id: 'R', name: 'Reading', parts: 3, items: 10, min: 10, approx: false },
+      { id: 'W', name: 'Writing', parts: 2, items: 2, min: 14, approx: false, unit: 'tasks' }
+    ]
   },
   7: {
-    audio: 'Audio auto-play ×1', pinyin: 'No pinyin', options: 'A–D · √×〇 · ≤10字 · iBT only',
-    passLabel: 'Result', passText: 'Band (<7 / 7 / 8 / 9) · 5×100', passColor: '#57526B',
-    full: { items: '91 items', time: '~200 min', sub: '91 items · ~200 min', sections: [
-      { name: 'Listening + Reading', detail: 'L 40 (≈33m) · R 40 (50m)' },
-      { name: 'Writing (chart + essay)', detail: '2 tasks (≥200/600字) · 55m' },
-      { name: 'Translation + Speaking', detail: 'T 4 (≈42m) · S 5 (≈20m)' }
-    ] },
-    mini: { items: '24 items', time: '~50 min', sub: '24 items · ~50 min', sections: [
-      { name: 'Listening + Reading', detail: 'L 10 (≈9m) · R 10 (13m)' },
-      { name: 'Writing (1 task)', detail: '1 task · 14m' },
-      { name: 'Translation + Speaking', detail: 'T 2 (≈9m) · S 1 (≈5m)' }
-    ] }
+    level: 7, listenPlays: 1, transferMin: 0, ibtOnly: true,
+    pinyinRule: 'No pinyin · iBT only',
+    pinyinDetail: 'Includes √×〇 items, ≤10-char short answers, chart & ≥600-char essay, and translation.',
+    optionsRule: 'A–D · √×〇 · ≤10 chars · iBT only',
+    maxScore: null, passScore: null, officialPass: false,
+    sections: [
+      { id: 'L', name: 'Listening', parts: 3, items: 40, min: 33, approx: true },
+      { id: 'R', name: 'Reading', parts: 3, items: 40, min: 50, approx: false },
+      { id: 'W', name: 'Writing', parts: 2, items: 2, min: 55, approx: false, unit: 'tasks', note: '≥200/600 chars' },
+      { id: 'T', name: 'Translation', parts: 2, items: 4, min: 42, approx: true },
+      { id: 'S', name: 'Speaking', parts: 3, items: 5, min: 20, approx: true }
+    ],
+    miniSections: [
+      { id: 'L', name: 'Listening', parts: 3, items: 10, min: 9, approx: true },
+      { id: 'R', name: 'Reading', parts: 3, items: 10, min: 13, approx: false },
+      { id: 'W', name: 'Writing', parts: 1, items: 1, min: 14, approx: false, unit: 'task' },
+      { id: 'T', name: 'Translation', parts: 2, items: 2, min: 9, approx: true },
+      { id: 'S', name: 'Speaking', parts: 1, items: 1, min: 5, approx: true }
+    ]
   }
 };
+var LAST_MOCK = {
+  level: 3,
+  sections: [
+    { id: 'L', score: 63 },
+    { id: 'R', score: 57 },
+    { id: 'W', score: 48 }
+  ]
+};
+function sumItems(secs) {
+  return secs.reduce(function (sum, s) { return sum + s.items; }, 0);
+}
+function sumMinutes(secs, transferMin) {
+  return secs.reduce(function (sum, s) { return sum + s.min; }, 0) + (transferMin || 0);
+}
+function scoreTone(pct) {
+  return pct >= 60
+    ? { bar: '#2FA36B', text: '#1F7A55', bg: '#E3F4EB' }
+    : { bar: '#E07A4B', text: '#A8451B', bg: '#FFF0E6' };
+}
+function formatBlueprintRows(bp, isFull) {
+  var secs = isFull ? bp.sections : bp.miniSections;
+  if (secs.length <= 3) {
+    return secs.map(function (s) {
+      var unit = s.unit || 'items';
+      var partLabel = (isFull ? '' : 'all ') + s.parts + (s.parts === 1 ? ' part' : ' parts');
+      var timeText = (s.approx ? '≈' : '') + s.min + ' min';
+      if (isFull && s.id === 'L' && bp.transferMin > 0) timeText += ' (+' + bp.transferMin + 'm paper)';
+      var notePart = s.note ? (' (' + s.note + ')') : '';
+      return {
+        name: s.name + ' (' + partLabel + ')',
+        detail: s.items + ' ' + unit + notePart + ' · ' + timeText
+      };
+    });
+  }
+  var byId = {};
+  secs.forEach(function (s) { byId[s.id] = s; });
+  var L = byId.L, R = byId.R, W = byId.W, T = byId.T, S = byId.S;
+  var wUnit = W.unit || 'tasks';
+  return [
+    { name: 'Listening + Reading', detail: 'L ' + L.items + ' (≈' + L.min + 'm) · R ' + R.items + ' (' + R.min + 'm)' },
+    { name: isFull ? 'Writing (chart + essay)' : 'Writing (1 task)', detail: W.items + ' ' + wUnit + (W.note ? ' (' + W.note + ')' : '') + ' · ' + W.min + 'm' },
+    { name: 'Translation + Speaking', detail: 'T ' + T.items + ' (≈' + T.min + 'm) · S ' + S.items + ' (≈' + S.min + 'm)' }
+  ];
+}
+function formatPassMeta(bp) {
+  if (!bp.maxScore) return { label: 'Result', text: 'Band (<7 / 7 / 8 / 9) · 5×100', color: '#57526B' };
+  if (bp.officialPass) return { label: 'Pass mark', text: bp.passScore + ' / ' + bp.maxScore + ' (Est.)', color: '#1F7A55' };
+  return { label: 'Pass mark', text: 'No official pass (' + bp.passScore + ' benchmark)', color: '#57526B' };
+}
 function fmtCount(n) {
   return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
 }
@@ -343,7 +418,11 @@ function levelById(id) {
   for (var i = 0; i < LEVELS.length; i++) {
     if (LEVELS[i].level === id) return LEVELS[i];
   }
-  return LEVELS[2];
+  return null;
+}
+function unlockHint(highest) {
+  var lv = levelById(highest);
+  return 'Pass the ' + (lv ? lv.label : ('HSK ' + highest)) + ' mock to unlock';
 }
 class Component extends DCLogic {
   constructor(p) {
@@ -353,7 +432,7 @@ class Component extends DCLogic {
       tab: 'mock',
       mockLength: 'full',
       size: 10,
-      level: 3,
+      level: DEFAULT_LEVEL,
       menuOpen: false,
       skills: { reading: true, pinyin: true, grammar: true, listening: true, chars: true }
     };
@@ -366,18 +445,41 @@ class Component extends DCLogic {
   }
   renderVals() {
     var self = this, st = this.state;
-    var lvObj = levelById(st.level);
-    var mock = MOCK_SPECS[lvObj.level];
+    var lvObj = levelById(st.level) || levelById(DEFAULT_LEVEL);
+    var bp = EXAM_BLUEPRINTS[lvObj.level];
     var isQuick = st.tab === 'quick';
     var isFull = st.mockLength === 'full';
     var isLocked = lvObj.level > HIGHEST_UNLOCKED;
-    var spec = isFull ? mock.full : mock.mini;
+    var hintText = unlockHint(HIGHEST_UNLOCKED);
+    var fullItems = sumItems(bp.sections);
+    var fullMin = sumMinutes(bp.sections, bp.transferMin);
+    var miniItems = sumItems(bp.miniSections);
+    var miniMin = sumMinutes(bp.miniSections, 0);
+    var fullTimeText = (bp.ibtOnly ? '~' : '') + fullMin + ' min';
+    var miniTimeText = '~' + miniMin + ' min';
+    var fullSub = fullItems + ' items · ' + fullTimeText;
+    var miniSub = miniItems + ' items · ' + miniTimeText;
+    var passMeta = formatPassMeta(bp);
+    var lastBp = EXAM_BLUEPRINTS[LAST_MOCK.level];
+    var lastLv = levelById(LAST_MOCK.level);
+    var lastTotal = LAST_MOCK.sections.reduce(function (sum, s) { return sum + s.score; }, 0);
+    var lastPct = lastBp.maxScore ? Math.round((lastTotal / lastBp.maxScore) * 100) : 0;
+    var lastTone = scoreTone(lastPct);
+    var lastPartsLine = LAST_MOCK.sections.map(function (s) { return s.id + ' ' + s.score; }).join(' · ');
+    var lastPtsGap = lastBp.passScore ? Math.max(0, lastBp.passScore - lastTotal) : 0;
+    var lastGapText = lastPtsGap > 0 ? (lastPtsGap + ' pts to pass') : 'Passed';
+    var highestLv = levelById(HIGHEST_UNLOCKED);
+    var highestBp = EXAM_BLUEPRINTS[HIGHEST_UNLOCKED];
+    var nextLv = levelById(HIGHEST_UNLOCKED + 1);
+    var unlockFooterPrefix = nextLv && highestBp && highestBp.passScore
+      ? ('Pass the ' + highestLv.label + ' mock (≥ ' + highestBp.passScore + ' / ' + highestBp.maxScore + ') to unlock ' + nextLv.label + '. HSK Speaking 3–6 practice is in')
+      : 'HSK Speaking 3–6 practice is in';
     var levelOptions = LEVELS.map(function (lv) {
       var locked = lv.level > HIGHEST_UNLOCKED;
       var selected = lv.level === lvObj.level;
       return {
         label: lv.label,
-        sub: locked ? 'Pass the HSK 3 mock to unlock' : (fmtCount(lv.words) + ' cumulative words'),
+        sub: locked ? hintText : (fmtCount(lv.words) + ' cumulative words'),
         tag: locked ? 'Preview' : (selected ? 'Active' : 'Unlocked'),
         tagBg: locked ? '#F3EFF7' : (selected ? '#B5481B' : '#E3F4EB'),
         tagCol: locked ? '#6B6680' : (selected ? '#FFFFFF' : '#1F7A55'),
@@ -426,6 +528,7 @@ class Component extends DCLogic {
       levelOptions: levelOptions,
       isUnlocked: !isLocked,
       isLocked: isLocked,
+      lockedBtnText: 'Locked · ' + hintText,
       backToUnlocked: this.backToUnlocked,
       isQuick: isQuick, isMock: !isQuick,
       quickBg: isQuick ? '#FFFFFF' : 'transparent',
@@ -434,7 +537,7 @@ class Component extends DCLogic {
       mockShadow: isQuick ? 'none' : '0 2px 8px rgba(210,105,58,.14)',
       showQuick: this.showQuick, showMock: this.showMock,
       sizes: sizes, skills: skills,
-      skillCountText: activeCount === skillDefs.length ? 'All 4 selected' : activeCount + ' of 4 selected',
+      skillCountText: activeCount === skillDefs.length ? ('All ' + skillDefs.length + ' selected') : (activeCount + ' of ' + skillDefs.length + ' selected'),
       startLabel: 'Start ' + st.size + '-question ' + lvObj.label + ' quiz',
       retestSub: this.retestCount + ' ' + lvObj.label + ' grammar & listening items queued',
       isFull: isFull, isMini: !isFull,
@@ -445,18 +548,24 @@ class Component extends DCLogic {
       miniBg: isFull ? '#FFFFFF' : '#FFF0E6',
       miniBorder: isFull ? '#E7DCD4' : '#E07A4B',
       miniColor: isFull ? '#2A2640' : '#A8451B',
-      fullSub: mock.full.sub,
-      miniSub: mock.mini.sub,
+      fullSub: fullSub,
+      miniSub: miniSub,
       mockEyebrow: isLocked ? 'BLUEPRINT PREVIEW · LOCKED' : 'REAL HSK EXAM FORMAT',
       mockModeTitle: isFull ? 'Full Mock' : 'Mini Mock',
-      mockSummaryLine: spec.items + ' · ' + spec.time,
-      audioBadge: mock.audio,
-      sections: spec.sections,
-      passLabel: mock.passLabel,
-      passText: mock.passText,
-      passColor: mock.passColor,
-      pinyinRule: mock.pinyin,
-      optionsRule: mock.options
+      mockSummaryLine: isFull ? fullSub : miniSub,
+      audioBadge: 'Audio auto-play ×' + bp.listenPlays,
+      sections: formatBlueprintRows(bp, isFull),
+      passLabel: passMeta.label,
+      passText: passMeta.text,
+      passColor: passMeta.color,
+      pinyinRule: bp.pinyinRule,
+      optionsRule: bp.optionsRule,
+      lastMockBadge: lastTotal + '/' + lastBp.maxScore,
+      lastMockPillBg: lastTone.bg,
+      lastMockPillCol: lastTone.text,
+      lastMockTitle: 'Last ' + lastLv.label + ' Mock · Estimated',
+      lastMockSub: lastPartsLine + ' · ' + lastGapText + ' · View report',
+      unlockFooterPrefix: unlockFooterPrefix
     };
   }
 }

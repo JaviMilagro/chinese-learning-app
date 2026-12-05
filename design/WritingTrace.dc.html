@@ -29,21 +29,23 @@ a{color:#5B4FD9}a:hover{color:#3F35A8}
 </div>
 </header>
 
-<section style="background: #FFFFFF; border-radius: 22px; padding: 14px 16px; display: flex; flex-direction: column; gap: 11px; box-shadow: 0 6px 20px rgba(106,90,224,.10)">
-<div style="display: flex; align-items: center; gap: 10px">
-<div style="display: flex; flex-direction: column; gap: 2px; flex-grow: 1; min-width: 0">
-<div style="display: flex; align-items: center; gap: 6px">
+<section style="background: #FFFFFF; border-radius: 22px; padding: 13px 16px; display: flex; flex-direction: column; gap: 10px; box-shadow: 0 6px 20px rgba(106,90,224,.10)">
+<div style="display: flex; flex-direction: column; gap: 5px">
+<div style="display: flex; align-items: center; justify-content: space-between; gap: 6px">
 <span style="font-size: 10.5px; font-weight: 600; color: #6B6680; letter-spacing: .06em">TRACE THE CHARACTER</span>
 <span style="padding: 1px 7px; border-radius: 7px; background: #F1EDFF; color: #5B4FD9; font-size: 10.5px; font-weight: 600">HSK 3 · Writing 1</span>
 </div>
-<span style="font-family: 'Space Grotesk', sans-serif; font-size: 23px; font-weight: 600; line-height: 1.15">{{meaning}}</span>
-<span style="font-size: 16px; font-weight: 500; color: #5B4FD9">{{pinyin}} <span style="font-size: 12.5px; color: #6B6680; font-weight: 400">· {{tone}} · as in {{examplePinyin}}</span><sc-if value="{{playing}}" hint-placeholder-val="{{ false }}"><span style="margin-left: 6px; font-size: 12px; font-weight: 600; color: #5B4FD9">{{playingLabel}}</span></sc-if></span>
+<div style="display: flex; align-items: center; gap: 10px">
+<div style="display: flex; flex-direction: column; gap: 2px; flex-grow: 1; min-width: 0">
+<span style="font-family: 'Space Grotesk', sans-serif; font-size: 22px; font-weight: 600; line-height: 1.15">{{meaning}}</span>
+<span style="font-size: 15px; font-weight: 500; color: #5B4FD9">{{pinyin}} <span style="font-size: 12px; color: #6B6680; font-weight: 400">· {{tone}} · as in {{examplePinyin}}</span><sc-if value="{{playing}}" hint-placeholder-val="{{ false }}"><span style="margin-left: 6px; font-size: 12px; font-weight: 600; color: #5B4FD9">{{playingLabel}}</span></sc-if></span>
 </div>
-<div style="display: flex; flex-direction: column; gap: 5px; flex-shrink: 0; align-items: center">
-<button type="button" onClick="{{playNormal}}" aria-pressed="{{playingNormal}}" aria-label="{{audioAria}}" style="width: 46px; height: 46px; border-radius: 23px; border: 0; background: {{audioBg}}; box-shadow: {{audioShadow}}; display: flex; align-items: center; justify-content: center; cursor: pointer">
+<div style="display: flex; align-items: center; gap: 6px; flex-shrink: 0">
+<button type="button" onClick="{{playNormal}}" aria-pressed="{{playingNormal}}" aria-label="{{audioAria}}" style="width: 44px; height: 44px; border-radius: 22px; border: 0; background: {{audioBg}}; box-shadow: {{audioShadow}}; display: flex; align-items: center; justify-content: center; cursor: pointer">
 <svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="{{audioStroke}}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9H4z"></path><path d="M16.5 8.5a5 5 0 0 1 0 7"></path><sc-if value="{{playingNormal}}" hint-placeholder-val="{{ false }}"><path d="M19.5 5.5a9 9 0 0 1 0 13"></path></sc-if></svg>
 </button>
-<button type="button" onClick="{{playSlow}}" aria-pressed="{{playingSlow}}" aria-label="Play pronunciation slowly at 0.75x" style="height: 24px; padding: 0 8px; border-radius: 10px; border: 1px solid {{slowBorder}}; background: {{slowBg}}; font: 600 10.5px Inter, sans-serif; color: {{slowColor}}; cursor: pointer">0.75×</button>
+<button type="button" onClick="{{playSlow}}" aria-pressed="{{playingSlow}}" aria-label="{{slowAria}}" style="min-width: 44px; height: 44px; padding: 0 9px; border-radius: 14px; border: 1px solid {{slowBorder}}; background: {{slowBg}}; font: 600 12px Inter, sans-serif; color: {{slowColor}}; cursor: pointer; box-sizing: border-box">{{slowLabel}}</button>
+</div>
 </div>
 </div>
 <div style="border-top: 1px solid #F0ECF8; padding-top: 10px; display: flex; flex-direction: column; gap: 7px">
@@ -82,6 +84,7 @@ var ITEM = { char: '选', pinyin: 'xuǎn', tone: '3rd tone', meaning: 'choose, p
 // Exact stroke data copied from data/strokes/选.json (handwriteLevel: 3 in data/hsk/2025/characters.json)
 var CHAR_DATA = {"strokes": ["M 489 587 Q 504 614 518 634 Q 525 646 513 657 Q 473 682 453 678 Q 444 677 447 663 Q 462 603 405 524 Q 392 505 384 494 Q 378 481 391 486 Q 427 492 479 570 L 489 587 Z", "M 637 575 Q 677 588 723 598 Q 756 608 760 613 Q 769 620 764 629 Q 757 639 728 645 Q 697 649 641 625 L 589 608 Q 546 596 495 589 Q 491 589 489 587 C 460 579 458 579 479 570 Q 525 549 590 563 L 637 575 Z", "M 629 469 Q 633 524 637 575 L 641 625 Q 644 704 661 763 Q 665 773 645 789 Q 611 808 588 811 Q 572 815 564 806 Q 557 799 565 784 Q 584 757 584 738 Q 588 677 589 608 L 590 563 Q 590 514 588 460 C 587 430 627 439 629 469 Z", "M 645 434 Q 712 444 807 447 Q 858 447 864 457 Q 868 467 853 479 Q 801 515 740 494 Q 694 485 629 469 L 588 460 Q 494 444 386 424 Q 367 421 382 407 Q 395 395 411 391 Q 430 387 445 392 Q 473 402 504 408 L 527 413 Q 576 428 611 428 L 645 434 Z", "M 504 408 Q 503 405 504 399 Q 516 299 379 172 Q 373 165 379 162 Q 401 158 462 204 Q 516 243 556 338 Q 563 353 572 368 Q 579 375 574 385 Q 562 404 527 413 C 504 420 504 420 504 408 Z", "M 911 199 Q 898 227 877 315 Q 876 330 869 334 Q 863 337 860 320 Q 839 226 824 196 Q 803 174 735 176 Q 708 177 689 186 Q 671 195 666 206 Q 648 249 675 391 Q 681 413 645 434 C 620 451 604 457 611 428 Q 611 424 613 418 Q 625 381 621 346 Q 608 186 640 155 Q 703 104 835 128 Q 839 129 845 130 Q 876 137 907 159 Q 925 174 911 199 Z", "M 241 707 Q 269 682 297 652 Q 312 637 330 637 Q 342 638 348 653 Q 354 669 345 704 Q 333 738 237 762 Q 219 766 212 763 Q 206 759 208 744 Q 212 731 241 707 Z", "M 307 167 Q 325 198 316 231 Q 309 250 284 289 Q 260 329 293 393 Q 312 435 331 457 Q 352 476 331 491 Q 309 506 274 518 Q 252 530 234 511 Q 207 487 171 470 Q 123 445 106 445 Q 99 445 97 440 Q 96 434 105 431 Q 147 416 229 457 Q 238 461 247 452 Q 272 428 249 395 Q 201 340 238 285 Q 280 219 273 169 C 271 139 294 140 307 167 Z", "M 273 169 Q 230 170 188 156 Q 154 144 104 142 Q 97 142 94 133 Q 90 126 99 116 Q 115 97 139 85 Q 151 78 170 92 Q 237 140 305 125 Q 372 112 506 55 Q 740 -47 821 -19 Q 882 3 935 42 Q 959 58 934 58 Q 709 49 545 92 Q 469 114 377 147 Q 343 162 307 167 L 273 169 Z"], "medians": [[[455, 668], [482, 638], [472, 605], [426, 526], [392, 494]], [[487, 571], [496, 577], [531, 575], [577, 582], [702, 619], [754, 623]], [[576, 797], [620, 759], [610, 494], [594, 467]], [[384, 416], [435, 411], [569, 441], [755, 472], [812, 472], [856, 462]], [[511, 404], [538, 374], [508, 295], [463, 231], [383, 167]], [[618, 424], [641, 409], [647, 397], [637, 264], [644, 201], [661, 172], [688, 158], [738, 148], [802, 152], [834, 161], [859, 177], [868, 186], [868, 328]], [[218, 755], [300, 701], [327, 658]], [[104, 438], [161, 446], [246, 485], [261, 485], [287, 468], [284, 427], [254, 360], [248, 327], [294, 220], [294, 189], [279, 175]], [[108, 128], [149, 115], [240, 147], [314, 144], [610, 45], [749, 18], [828, 21], [939, 50]]], "radStrokes": [6, 7, 8]};
 
+function formatRate(rate) { return rate + '×'; }
 function plural(n, one, many) { return n + ' ' + (n === 1 ? one : many); }
 
 class Component extends DCLogic {
@@ -183,6 +186,7 @@ class Component extends DCLogic {
     var playingNormal = st.audioMode === 'normal';
     var playingSlow = st.audioMode === 'slow';
     var playing = st.audioMode !== null;
+    var slowLabel = formatRate(SLOW_RATE);
     return {
       progressText: SESSION_POS + ' / ' + SESSION_TOTAL,
       progressWidth: Math.round((SESSION_POS / SESSION_TOTAL) * 100) + '%',
@@ -192,11 +196,13 @@ class Component extends DCLogic {
       setTarget: this.setTarget, animate: this.animate, restart: this.restart,
       playNormal: this.playNormal, playSlow: this.playSlow,
       playing: playing, playingNormal: playingNormal, playingSlow: playingSlow,
-      playingLabel: playingSlow ? 'Playing… (0.75×)' : 'Playing…',
+      playingLabel: playingSlow ? ('Playing… (' + slowLabel + ')') : 'Playing…',
       audioBg: playingNormal ? '#6A5AE0' : '#EFEBFF',
       audioStroke: playingNormal ? '#FFFFFF' : '#5B4FD9',
       audioShadow: playingNormal ? '0 0 0 4px rgba(106,90,224,.22)' : 'none',
       audioAria: playingNormal ? 'Playing pronunciation' : 'Play pronunciation',
+      slowLabel: slowLabel,
+      slowAria: playingSlow ? ('Playing pronunciation slowly at ' + slowLabel) : ('Play pronunciation slowly at ' + slowLabel),
       slowBg: playingSlow ? '#6A5AE0' : '#F6F5FB',
       slowBorder: playingSlow ? '#6A5AE0' : '#DFD9F2',
       slowColor: playingSlow ? '#FFFFFF' : '#5B4FD9',

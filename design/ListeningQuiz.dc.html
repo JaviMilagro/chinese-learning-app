@@ -95,6 +95,15 @@ a{color:#178067}a:hover{color:#11614E}
 </div>
 </x-dc>
 <script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+var LEVELS = [
+  { level: 1, label: 'HSK 1', words: 300 },
+  { level: 2, label: 'HSK 2', words: 500 },
+  { level: 3, label: 'HSK 3', words: 1000 },
+  { level: 4, label: 'HSK 4', words: 2000 },
+  { level: 5, label: 'HSK 5', words: 3600 },
+  { level: 6, label: 'HSK 6', words: 5400 },
+  { level: 7, label: 'HSK 7–9', words: 11000 }
+];
 var SLOW_RATE = 0.75;
 var EXAM_GAP_SEC = 3;
 var LETTERS = ['A', 'B', 'C', 'D'];
@@ -102,59 +111,67 @@ var LETTERS = ['A', 'B', 'C', 'D'];
 var CLIP = {
   id: 'hsk3-dialogue-cafe',
   level: 3,
-  levelLabel: 'HSK 3',
-  examMaxPlays: 2,
+  typeLabel: '6-TURN DIALOGUE · 2 SPEAKERS',
+  examPart: 'HSK 3 · Listening 2',
   titleEn: 'At the coffee shop',
-  durationSec: 42,
+  titleZh: '在咖啡店',
+  titlePinyin: 'zài kāfēidiàn',
   lines: [
-    { id: 1, speaker: 'A', startSec: 0, endSec: 7, zh: '这里不但很安静，而且环境特别干净，我们坐在这儿吧。', py: 'Zhèlǐ búdàn hěn ānjìng, érqiě huánjìng tèbié gānjìng, wǒmen zuò zài zhèr ba.', en: "Not only is it very quiet here, the atmosphere is really clean too—let's sit here." },
-    { id: 2, speaker: 'B', startSec: 7, endSec: 14, zh: '好啊。你先看看菜单，想喝咖啡还是喝茶？', py: 'Hǎo a. Nǐ xiān kànkan càidān, xiǎng hē kāfēi háishi hē chá?', en: 'Sure. Take a look at the menu first—do you want coffee or tea?' },
-    { id: 3, speaker: 'A', startSec: 14, endSec: 21, zh: '我点一杯绿茶吧。下午喝咖啡的话，我晚上就睡不好。', py: 'Wǒ diǎn yī bēi lǜchá ba. Xiàwǔ hē kāfēi dehuà, wǒ wǎnshang jiù shuì bu hǎo.', en: "I'll order a cup of green tea. If I drink coffee in the afternoon, I can't sleep well at night." },
-    { id: 4, speaker: 'B', startSec: 21, endSec: 28, zh: '我跟你一样，也喝绿茶。再来两块蛋糕，怎么样？', py: 'Wǒ gēn nǐ yíyàng, yě hē lǜchá. Zài lái liǎng kuài dàngāo, zěnmeyàng?', en: "Same as you, I'll have green tea too. Let's also get two pieces of cake—how does that sound?" },
-    { id: 5, speaker: 'A', startSec: 28, endSec: 35, zh: '太好了！喝完茶以后，你今天下午还有别的打算吗？', py: 'Tài hǎo le! Hē wán chá yǐhòu, nǐ jīntiān xiàwǔ hái yǒu biéde dǎsuàn ma?', en: 'Great! After we finish our tea, do you have any other plans this afternoon?' },
-    { id: 6, speaker: 'B', startSec: 35, endSec: 42, zh: '我们先去旁边的书店看看新书，然后一起去吃晚饭吧。', py: 'Wǒmen xiān qù pángbiān de shūdiàn kànkan xīn shū, ránhòu yìqǐ qù chī wǎnfàn ba.', en: "Let's first go to the bookstore next door to look at new books, and then go get dinner together." }
+    { id: 1, speaker: 'A', startSec: 0, endSec: 7, bars: [14, 28, 38, 22], zh: '这里不但很安静，而且环境特别干净，我们坐在这儿吧。', py: 'Zhèlǐ búdàn hěn ānjìng, érqiě huánjìng tèbié gānjìng, wǒmen zuò zài zhèr ba.', en: "Not only is it very quiet here, the atmosphere is really clean too—let's sit here." },
+    { id: 2, speaker: 'B', startSec: 7, endSec: 14, bars: [18, 32, 24, 16], zh: '好啊。你先看看菜单，想喝咖啡还是喝茶？', py: 'Hǎo a. Nǐ xiān kànkan càidān, xiǎng hē kāfēi háishi hē chá?', en: 'Sure. Take a look at the menu first—do you want coffee or tea?' },
+    { id: 3, speaker: 'A', startSec: 14, endSec: 21, bars: [22, 40, 34, 20], zh: '我点一杯绿茶吧。下午喝咖啡的话，我晚上就睡不好。', py: 'Wǒ diǎn yī bēi lǜchá ba. Xiàwǔ hē kāfēi dehuà, wǒ wǎnshang jiù shuì bu hǎo.', en: "I'll order a cup of green tea. If I drink coffee in the afternoon, I can't sleep well at night." },
+    { id: 4, speaker: 'B', startSec: 21, endSec: 28, bars: [16, 36, 28, 18], zh: '我跟你一样，也喝绿茶。再来两块蛋糕，怎么样？', py: 'Wǒ gēn nǐ yíyàng, yě hē lǜchá. Zài lái liǎng kuài dàngāo, zěnmeyàng?', en: "Same as you, I'll have green tea too. Let's also get two pieces of cake—how does that sound?" },
+    { id: 5, speaker: 'A', startSec: 28, endSec: 35, bars: [24, 38, 30, 16], zh: '太好了！喝完茶以后，你今天下午还有别的打算吗？', py: 'Tài hǎo le! Hē wán chá yǐhòu, nǐ jīntiān xiàwǔ hái yǒu biéde dǎsuàn ma?', en: 'Great! After we finish our tea, do you have any other plans this afternoon?' },
+    { id: 6, speaker: 'B', startSec: 35, endSec: 42, bars: [20, 34, 26, 14], zh: '我们先去旁边的书店看看新书，然后一起去吃晚饭吧。', py: 'Wǒmen xiān qù pángbiān de shūdiàn kànkan xīn shū, ránhòu yìqǐ qù chī wǎnfàn ba.', en: "Let's first go to the bookstore next door to look at new books, and then go get dinner together." }
   ],
   questions: [
     {
       id: 'q1',
+      label: 'Q1',
       examPart: 'HSK 3 · Listening 2',
       isChineseOptions: true,
       tag: 'QUESTION 1 · DETAIL',
       promptPractice: '问：他们最后决定喝什么？',
-      promptExam: 'Listen to the spoken question (问：…)',
+      promptExam: 'Listen to the spoken question (问 · wèn: …)',
       hintPractice: 'Spoken in audio · Chinese-only options (no pinyin at HSK 3)',
       hintExam: 'HSK 3 Listening 2 · question is spoken in audio',
       correct: 1,
       options: ['咖啡', '绿茶', '牛奶'],
       evidenceLineIds: [3, 4],
       evidenceRange: null,
-      grammarRef: 'G3-074 · A跟B一样',
-      note: 'Both speakers order green tea (绿茶 · lǜchá): Speaker B says "我跟你一样，也喝绿茶" (Same as you, I\'ll have green tea too).'
+      evidenceQuotePy: null,
+      grammarRef: 'G3-074 · A跟B一样 (A gēn B yíyàng)',
+      grammarSummary: '绿茶 (lǜchá) · 我跟你一样，也喝绿茶 (Wǒ gēn nǐ yíyàng, yě hē lǜchá)',
+      explanation: 'both speakers order green tea ("Same as you, I\'ll have green tea too").'
     },
     {
       id: 'q2',
+      label: 'Q2',
       examPart: 'HSK 3 · Listening 2',
       isChineseOptions: true,
       tag: 'QUESTION 2 · REASON',
       promptPractice: '问：女的为什么不喝咖啡？',
-      promptExam: 'Listen to the spoken question (问：…)',
+      promptExam: 'Listen to the spoken question (问 · wèn: …)',
       hintPractice: 'Spoken in audio · Chinese-only options (no pinyin at HSK 3)',
       hintExam: 'HSK 3 Listening 2 · question is spoken in audio',
       correct: 1,
       options: ['这里没有咖啡', '下午喝了晚上睡不好', '咖啡太贵了'],
       evidenceLineIds: [3],
       evidenceRange: [8, 23],
+      evidenceQuotePy: 'Xiàwǔ hē kāfēi dehuà, wǒ wǎnshang jiù shuì bu hǎo.',
       grammarRef: 'G3-090 · G3-061',
-      note: '……的话，就…… (G3-090) + 睡不好 (shuì bu hǎo, G3-061): if she drinks coffee in the afternoon, she cannot sleep well at night.'
+      grammarSummary: '……的话，就…… (… dehuà, jiù …, G3-090) · 睡不好 (shuì bu hǎo, G3-061)',
+      explanation: 'if she drinks coffee in the afternoon, she cannot sleep well at night.'
     },
     {
       id: 'q3',
+      label: 'Q3',
       examPart: null,
       isChineseOptions: false,
       tag: 'QUESTION 3 · TEACHING · NEXT PLAN',
       promptPractice: 'What do they plan to do after finishing their tea?',
       promptExam: 'What do they plan to do after finishing their tea?',
-      hintPractice: 'Listen for the sequence in the final line (先……，然后……).',
+      hintPractice: 'Listen for the sequence in the final line (先……，然后…… · xiān …, ránhòu …).',
       hintExam: 'Teaching synthesis question · listen to the final turn.',
       correct: 1,
       options: [
@@ -165,11 +182,33 @@ var CLIP = {
       ],
       evidenceLineIds: [6],
       evidenceRange: null,
-      grammarRef: 'G3-082 · 先……，然后……',
-      note: '先去旁边的书店看看新书，然后一起去吃晚饭 (G3-082) — first visit the bookstore next door, then have dinner together.'
+      evidenceQuotePy: null,
+      grammarRef: 'G3-082 · 先……，然后…… (xiān …, ránhòu …)',
+      grammarSummary: '先去旁边的书店看看新书，然后一起去吃晚饭 (Xiān qù pángbiān de shūdiàn kànkan xīn shū, ránhòu yìqǐ qù chī wǎnfàn, G3-082)',
+      explanation: 'first visit the bookstore next door, then have dinner together.'
     }
   ]
 };
+
+function levelById(id) {
+  var lv = LEVELS.find(function (l) { return l.level === id; });
+  if (!lv) throw new Error('Unknown HSK level: ' + id);
+  return lv;
+}
+// docs/hsk-exam-format.md §9 & §12.3: HSK 1-3 play twice; HSK 4+ play once
+function examListenPlays(level) {
+  return level <= 3 ? 2 : 1;
+}
+function clipDurationSec(clip) {
+  return clip.lines.length ? clip.lines[clip.lines.length - 1].endSec : 0;
+}
+function fmtRate(rate) {
+  return rate + '×';
+}
+var SLOW_LABEL = fmtRate(SLOW_RATE);
+var CLIP_DURATION_SEC = clipDurationSec(CLIP);
+var CLIP_LEVEL_LABEL = levelById(CLIP.level).label;
+var EXAM_MAX_PLAYS = examListenPlays(CLIP.level);
 
 function fmtDuration(sec) {
   var m = Math.floor(sec / 60), s = sec % 60;
@@ -183,7 +222,7 @@ function buildEvidence(q) {
     var ln = lineById(q.evidenceLineIds[0]);
     return {
       quote: ln.zh.slice(q.evidenceRange[0], q.evidenceRange[1]) + '。',
-      quotePy: ln.py
+      quotePy: q.evidenceQuotePy || ln.py
     };
   }
   var matched = q.evidenceLineIds.map(lineById).filter(Boolean);
@@ -234,7 +273,7 @@ class Component extends DCLogic {
         this.stopTimer();
         this.setState({ playing: false });
       } else {
-        var nextSec = st.sec >= CLIP.durationSec ? 0 : st.sec;
+        var nextSec = st.sec >= CLIP_DURATION_SEC ? 0 : st.sec;
         this.stopTimer();
         this.setState({ playing: true, sec: nextSec });
         this.startTimer(st.slow, false);
@@ -268,8 +307,8 @@ class Component extends DCLogic {
           self.setState({ examGapLeft: 0, sec: 0, examPlayNum: st.examPlayNum + 1 });
           return;
         }
-        if (st.sec >= CLIP.durationSec) {
-          if (st.examPlayNum < CLIP.examMaxPlays) {
+        if (st.sec >= CLIP_DURATION_SEC) {
+          if (st.examPlayNum < EXAM_MAX_PLAYS) {
             self.setState({ examGapLeft: EXAM_GAP_SEC });
           } else {
             self.stopTimer();
@@ -280,7 +319,7 @@ class Component extends DCLogic {
         }
         return;
       }
-      if (st.sec >= CLIP.durationSec) {
+      if (st.sec >= CLIP_DURATION_SEC) {
         self.stopTimer();
         self.setState({ playing: false, sec: 0 });
       } else {
@@ -325,22 +364,26 @@ class Component extends DCLogic {
         }
       };
     });
-    var clipLen = fmtDuration((!st.examMode && st.slow) ? Math.round(CLIP.durationSec / SLOW_RATE) : CLIP.durationSec);
+    var clipLen = fmtDuration((!st.examMode && st.slow) ? Math.round(CLIP_DURATION_SEC / SLOW_RATE) : CLIP_DURATION_SEC);
     var elapsed = fmtDuration((!st.examMode && st.slow) ? Math.round(st.sec / SLOW_RATE) : st.sec);
+    var playsPhrase = EXAM_MAX_PLAYS === 1 ? 'plays once' : 'plays twice';
     var audioStatus;
     if (st.examMode) {
-      if (st.examGapLeft > 0) audioStatus = 'Pause before play ' + (st.examPlayNum + 1) + ' of ' + CLIP.examMaxPlays + '…';
-      else if (st.playing) audioStatus = 'Playing… ' + st.examPlayNum + ' of ' + CLIP.examMaxPlays + ' · ' + elapsed;
-      else if (st.examDone) audioStatus = CLIP.examMaxPlays + ' of ' + CLIP.examMaxPlays + ' played · replay locked';
-      else audioStatus = 'Exam · plays twice, no pause';
+      if (st.examGapLeft > 0) audioStatus = 'Pause before play ' + (st.examPlayNum + 1) + ' of ' + EXAM_MAX_PLAYS + '…';
+      else if (st.playing) audioStatus = 'Playing… ' + st.examPlayNum + ' of ' + EXAM_MAX_PLAYS + ' · ' + elapsed;
+      else if (st.examDone) audioStatus = EXAM_MAX_PLAYS + ' of ' + EXAM_MAX_PLAYS + ' played · replay locked';
+      else audioStatus = 'Exam · ' + playsPhrase + ', no pause';
     } else {
       audioStatus = st.playing
-        ? ('Playing… ' + elapsed + ' / ' + clipLen + (st.slow ? ' · 0.75×' : ''))
+        ? ('Playing… ' + elapsed + ' / ' + clipLen + (st.slow ? (' · ' + SLOW_LABEL) : ''))
         : ('Tap to replay clip · ' + clipLen);
     }
     var playLocked = st.examMode && (st.playing || st.examDone);
+    var audioAria = st.examMode
+      ? (st.playing ? ('Playing ' + st.examPlayNum + ' of ' + EXAM_MAX_PLAYS + ', pause locked') : (st.examDone ? 'Exam plays finished' : 'Start exam playback'))
+      : (st.playing ? 'Pause clip replay' : 'Replay clip');
     return {
-      headerLabel: 'QUESTIONS · ' + CLIP.levelLabel,
+      headerLabel: 'QUESTIONS · ' + CLIP_LEVEL_LABEL,
       progressText: (st.qIdx + 1) + ' / ' + CLIP.questions.length,
       progressPct: Math.round(((st.qIdx + 1) / CLIP.questions.length) * 100),
       clipTitle: CLIP.titleEn,
@@ -351,12 +394,12 @@ class Component extends DCLogic {
       showPlayingWaves: st.playing && st.examMode,
       showPlayIcon: !st.playing,
       toggleAudio: this.toggleAudio,
-      audioAria: st.examMode ? (st.playing ? 'Playing in exam conditions' : 'Start exam playback') : (st.playing ? 'Pause clip replay' : 'Replay clip'),
+      audioAria: audioAria,
       audioStatus: audioStatus,
       audioStatusColor: st.examMode ? '#A8451B' : (st.playing ? '#146E58' : '#6B6680'),
       toggleSpeed: this.toggleSpeed,
-      speedLabel: st.slow ? '0.75×' : '1×',
-      speedAria: st.examMode ? 'Speed locked at 1x in exam conditions' : (st.slow ? 'Speed 0.75x, tap for 1x' : 'Speed 1x, tap for 0.75x'),
+      speedLabel: st.slow ? SLOW_LABEL : '1×',
+      speedAria: st.examMode ? 'Speed locked at 1× in exam conditions' : (st.slow ? ('Speed ' + SLOW_LABEL + ', tap for 1×') : ('Speed 1×, tap for ' + SLOW_LABEL)),
       speedBg: st.slow ? '#E1F6EE' : '#F3FBF8',
       speedBorder: st.slow ? '#157A62' : '#D3ECE3',
       speedColor: st.slow ? '#146E58' : '#2A2640',
@@ -382,7 +425,7 @@ class Component extends DCLogic {
       fbGrammar: q.grammarRef,
       fbQuote: ev.quote,
       fbQuotePy: ev.quotePy,
-      fbNote: q.note,
+      fbNote: q.grammarSummary + ' — ' + q.explanation,
       showNextBtn: !isLast,
       showFinishLocked: isLast && !hasAnswered,
       showFinishLink: isLast && hasAnswered,

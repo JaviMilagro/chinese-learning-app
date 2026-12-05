@@ -18,7 +18,7 @@
      - **Full Mock:** exact official sections, parts, item counts, and section timers (§2.1).
      - **Mini Mock (~¼ length):** includes **every real part and question type** for the chosen level at roughly one-quarter of the items and proportional section times (§2.2).
    - Strict exam discipline: auto-played locked audio (`×2` at HSK 1–3, `×1` at HSK 4+ and 7–9), no free navigation in Listening, per-section countdown timers with auto-submit at `0:00`, Chinese-only items and options (no English until post-test review), level-accurate pinyin visibility, and deferred grading ending in an official-style score report plus AI writing feedback.
-   - **HSK Speaking 3–6:** separate official test (100 points, pass 60); handled inside **Talk To Me** (`docs/talk-to-me.md`), not Test Me.
+   - **HSK Speaking 3–6:** separate official test (100 points, pass 60; Level 4 pass mark by analogy — `UNVERIFIED`); handled inside **Talk To Me** (`docs/talk-to-me.md`), not Test Me.
 
 ### 1.1 Levels, Data & Level Gating
 
@@ -36,7 +36,7 @@ Every screen uses the shared integer level model (`level` `1`–`6`, and `7` for
 
 - **Data sources (`data/hsk/2025/`):** `hsk1.json`…`hsk6.json`, `hsk7-9.json` (words), `characters.json` (`level` + `handwriteLevel`), `grammar.json` (593 stable grammar IDs like `G3-029`, `G3-067`), and `levels.json`.
 - **Level gating (`docs/architecture.md`, `docs/account.md`):** a learner practises their own level and every level below it up to `highest_unlocked_level` (sample learner: **HSK 3**, `highest_unlocked_level = 3`). Level pickers show HSK 1–3 as selectable and HSK 4+ as locked (*"Pass the HSK 3 mock to unlock"*); selecting a locked level offers a **read-only blueprint preview** without allowing a quiz or mock to start. Passing the current level's mock unlocks the next level.
-- **Unverified official details (`docs/hsk-exam-format.md`):** the following points are explicitly marked `UNVERIFIED` in research and are never presented as official CTI guarantees: (a) HSK 5–6 pass mark (no pass mark is stated on official pages; 180/300 is shown only as a common benchmark), (b) even 100-point section weighting in the new 300-point format, (c) computer-based (iBT) input mechanics for HSK 2 W1–W2 and HSK 3 W1, and (d) which source languages besides English are offered for HSK 7–9 Translation.
+- **Unverified official details (`docs/hsk-exam-format.md`):** the following points are explicitly marked `UNVERIFIED` in research and are never presented as official CTI guarantees: (a) HSK 5–6 pass mark (no pass mark is stated on official pages; 180/300 is shown only as a common benchmark), (b) even 100-point section weighting in the new 300-point format, (c) computer-based (iBT) input mechanics for HSK 2 W1–W2 and HSK 3 W1, (d) which source languages besides English are offered for HSK 7–9 Translation, and (e) HSK Speaking Level 4 pass mark (`60` by analogy with L3/5/6).
 
 ---
 
@@ -117,16 +117,16 @@ All 19 screens are designed at `390 × 844` using the Test Me orange theme (`#B5
 | :--- | :--- | :--- | :--- |
 | **Entry** | `design/TestMe.dc.html` | Both · HSK 1–3 unlocked, 4–7–9 preview | Shared `LEVELS` dropdown (`highest_unlocked_level = 3`), level-adaptive Quick Quiz setup + HSK Mock Full/Mini blueprints (locked levels preview blueprints read-only) |
 | **Mock Intro & Rules** | `design/TestMeMockIntro.dc.html` | Mock · HSK 1–3 unlocked, 4–7–9 preview | Shared `LEVELS` dropdown + level-adaptive exam briefing (auto-play count, locked listening, section timers, pinyin policy) + Paper vs Computer (iBT) toggle |
-| **Listen: Picture Choice** | `design/TestMeMockListenPic.dc.html` | Mock · HSK 1 L1 | Auto-play ×2 (`Playing 1 of 2` → 3s pause → `Playing 2 of 2` → 15s answer window), locked controls, 3 inline SVG pictures A/B/C, no pinyin |
-| **Listen: Shared Audio** | `design/TestMeMockListenText.dc.html` | Mock · HSK 4 L2 | Auto-play ×1 (`Playing 1 of 1`), shared monologue (`stimulusId`) with 2 questions (Q20–Q21), 4 Chinese-only options A–D, no pinyin |
+| **Listen: Picture Choice** | `design/TestMeMockListenPic.dc.html` | Mock · HSK 1 L1 | Auto-play ×2 (`Playing 1 of 2` → 3s pause → `Playing 2 of 2` → 15s answer window → locked, no replay loop), locked controls, 3 inline SVG pictures A/B/C, no pinyin |
+| **Listen: Shared Audio** | `design/TestMeMockListenText.dc.html` | Mock · HSK 4 L2 | Auto-play ×1 (`Playing 1 of 1` → spoken Q20 + 15s window → spoken Q21 + 15s window → locked, no replay loop), shared monologue (`stimulusId`) with 2 questions (Q20–Q21), 4 Chinese-only options A–D, no pinyin |
 | **Section Transition** | `design/TestMeMockTransition.dc.html` | Mock · HSK 3 | Listening completed summary, live 5:00 paper-transfer countdown with `"Skip wait"` button, and Reading next-section preview & timer |
 | **Read: Picture Match A–F** | `design/TestMeMockPicMatch.dc.html` | Mock · HSK 2 R1 | 5 sentences with pinyin above every Chinese word ↔ 6 inline SVG pictures A–F (1 spare), free navigation, section countdown |
 | **Read: Reply Match A–F** | `design/TestMeMockReplyMatch.dc.html` | Mock · HSK 1 R2 | 5 questions with pinyin above every word ↔ 6 Chinese replies A–F with pinyin (1 spare), free navigation, section countdown |
 | **Read: Word-Bank Gap-Fill** | `design/TestMeMockWordBank.dc.html` | Mock · HSK 3 R2 | 5 gapped sentences + shared 6-word bank A–F (1 spare), no pinyin, free navigation, section countdown |
 | **Read: ★ Shared Passage** | `design/TestMeMockReading.dc.html` | Mock · HSK 4 R2 | Shared Chinese passage (`stimulusId`) + 2 switchable ★ questions (Q51–Q52), 4 Chinese options A–D, no pinyin |
 | **Read: Paragraph Order** | `design/TestMeMockOrder.dc.html` | Mock · HSK 5 R2 | 5 shuffled paragraphs A–E with live Q46–Q50 sequence bar and 44px ↑/↓ reorder controls, no pinyin |
-| **Write: Char from Pinyin** | `design/TestMeMockWriteChar.dc.html` | Mock · HSK 3 W1 | Sentence with pinyin **only above the gap**, Hanzi Writer canvas (no hints/outline in Mock; inline stroke data for `重`, `handwriteLevel: 3`) + Paper/IME toggle |
-| **Write: Photo + Word** | `design/TestMeMockWriteSentence.dc.html` | Mock · HSK 3 W2 | Inline SVG soccer-match scene + given word `比赛`, no pinyin, Chinese textarea with word-inclusion status & timer |
+| **Write: Char from Pinyin** | `design/TestMeMockWriteChar.dc.html` | Mock · HSK 3 W1 | Interactive Q61–Q65 strip (`handwriteLevel ≤ 3`), sentence with pinyin **only above the gap**, freehand ink canvas (no hints, outline, or stroke-snapping in Mock; saves neutral `"Written ✓"` badge; graded after submission) + Paper/IME toggle |
+| **Write: Photo + Word** | `design/TestMeMockWriteSentence.dc.html` | Mock · HSK 3 W2 | Interactive Q66–Q70 strip with 5 distinct inline SVG scenes & HSK 3 given words (`比赛`, `安静`, `地图`, `蛋糕`, `伞`), no pinyin, per-item saved Chinese textarea with hanzi count & timer |
 | **Write: Timed Composition** | `design/TestMeMockEssay.dc.html` | Mock · HSK 4 W2 | Chinese prompt (≥80字), no pinyin, live character counter (`X / 80 字`) + progress bar + `Clear` + auto-submit timer |
 | **Mock Score Report** | `design/TestMeMockResults.dc.html` | Mock · HSK 3 | Official-style score report on top (168/300 Est., Pass ≥ 180, "12 pts to pass"; shows "HSK 4 unlocked" when the total reaches the pass line; same attempt as the Profile's last mock), per-part accuracy, link to AI Writing Feedback, missed items with tone-marked pinyin + 3-way routing (`Save to Vocabulary` / `Add to Writing` / `Add to Retest`) |
 | **AI Writing Feedback** | `design/TestMeWritingFeedback.dc.html` | Mock · HSK 3 W2 & HSK 4 W2 | AI rubric scores (4 criteria), learner submission vs highlighted polished version citing `grammar.json` IDs (`G2-052`, `G3-060`, `G4-067`), pinyin + English explanation, `Save to Vocabulary` / `Add to Retest` |
@@ -316,8 +316,8 @@ Applies to **HSK 3 W2**, **HSK 4 W1–W2**, **HSK 5 W1–W2**, **HSK 6 W1–W2**
   "requiredWord": null,
   "imageDescription": null,
   "minChars": 80,
-  "submissionText": "我最喜欢每天早上听十分钟中文新闻……",
-  "actualCharCount": 94
+  "submissionText": "我最喜欢每天早上听十分钟中文新闻，然后把不认识的词语记在本子上。晚上我会复习这些词，并用它们写句子。虽然刚开始遇到了困难，但是坚持以后，我的听力和阅读都提高很快。我觉得这种办法既简单又有效果。",
+  "actualCharCount": 88
 }
 ```
 
@@ -340,7 +340,7 @@ Applies to **HSK 3 W2**, **HSK 4 W1–W2**, **HSK 5 W1–W2**, **HSK 6 W1–W2**
     { "id": "content", "label": "Task & Content", "score": 22, "max": 25, "note": "Clearly explains both your daily method and why it works." },
     { "id": "grammar", "label": "Grammar & Accuracy", "score": 18, "max": 25, "note": "Use 坚持下来以后 (jiānchí xiàlái yǐhòu, G3-060) and 提高得很快 (tígāo de hěn kuài, G2-052)." },
     { "id": "vocabulary", "label": "Vocabulary & Naturalness", "score": 19, "max": 25, "note": "Strong HSK 3–4 words & grammar: 坚持 (jiānchí), 效果 (xiàoguǒ), 既…又… (jì…yòu…, G4-067)." },
-    { "id": "characters", "label": "Characters & Length", "score": 19, "max": 25, "note": "94 characters meets the ≥80-character minimum with clean punctuation." }
+    { "id": "characters", "label": "Characters & Length", "score": 19, "max": 25, "note": "88 hanzi meets the ≥80-character minimum with clean punctuation." }
   ],
   "correctedText": "……但是坚持下来以后，我的听力和阅读都提高得很快。我觉得这种学习方式既简单又有效果。",
   "edits": [
@@ -381,7 +381,7 @@ Audio will come from the product owner's **ElevenLabs** account. No audio is gen
 | **Offline / audio not cached** | Quick Quiz text skills work offline; Listening shows an inline download notice. **HSK Mock blocks starting** until the full mock's audio pack is downloaded locally (e.g., *"Download HSK 3 Mock audio (12 MB) before starting"*), so mid-exam audio never stalls. |
 | **Audio fails mid-listening** | Pause the listening section timer, show an inline retry banner (*"Audio paused due to connection — Retry clip"*), and never burn a play count on a failed buffer. |
 | **Quitting mid-mock** | Tapping `×` opens a confirmation modal (*"Leave this mock? Your progress won't be scored"*) so candidates never accidentally lose a 70-item sitting. |
-| **Handwriting canvas failure (`W1/W2`)** | If Hanzi Writer fails to mount, automatically unlock the **Computer (IME)** pinyin picker tab so the candidate can complete the character item without losing points. |
+| **Handwriting canvas failure (`W1/W2`)** | If the freehand ink canvas fails to mount, automatically unlock the **Computer (IME)** pinyin picker tab so the candidate can complete the character item without losing points. |
 | **Under-length composition (`< minChars`)** | Keep the live counter highlighted in warning orange (`54 / 80 字 · 26 more needed`). Allow submission (or auto-submit at `0:00`) and let AI marking apply the proportional length rubric rather than blocking submission. |
 | **AI writing marking unavailable / slow** | Show objective Listening & Reading scores immediately on `TestMeMockResults.dc.html` with a `"Writing grading in progress…"` skeleton pill, or queue writing for marking once back online. |
 | **Unanswered items at `0:00`** | Auto-submit records blanks as `unanswered` (`0` points) and surfaces them in the post-test missed list with full pinyin + English review. |

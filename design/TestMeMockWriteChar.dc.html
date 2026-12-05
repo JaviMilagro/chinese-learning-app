@@ -4,7 +4,6 @@
 <meta charset="utf-8">
 <title>Test Me · HSK 3 Writing (Write Character)</title>
 <script src="./support.js"></script>
-<script src="/_blob/33ea1bd202c632e2ed754d46a9280764"></script>
 </head>
 <body>
 <x-dc>
@@ -15,7 +14,7 @@ body{margin:0;background:#FFF2EA}
 a{color:#A8451B}a:hover{color:#863512}
 </style>
 </helmet>
-<div style="position: relative; isolation: isolate; overflow: hidden; width: 390px; height: 844px; box-sizing: border-box; background: linear-gradient(160deg, #FFF2EA 0%, #FFD9C6 100%); font-family: Inter, system-ui, sans-serif; color: #2A2640; display: flex; flex-direction: column; padding: 48px 20px 20px; gap: 11px">
+<div style="position: relative; isolation: isolate; overflow: hidden; width: 390px; height: 844px; box-sizing: border-box; background: linear-gradient(160deg, #FFF2EA 0%, #FFD9C6 100%); font-family: Inter, system-ui, sans-serif; color: #2A2640; display: flex; flex-direction: column; padding: 46px 20px 20px; gap: 10px">
 
 <svg aria-hidden="true" width="260" height="260" viewBox="0 0 200 200" style="position: absolute; z-index: -1; right: -80px; bottom: -56px">
 <circle cx="100" cy="100" r="96" fill="none" stroke="#E07A4B" stroke-opacity=".12" stroke-width="10"></circle>
@@ -30,58 +29,62 @@ a{color:#A8451B}a:hover{color:#863512}
 <div style="flex-grow: 1; display: flex; flex-direction: column; gap: 5px; min-width: 0">
 <div style="display: flex; justify-content: space-between; font-size: 11.5px; font-weight: 600">
 <span style="color: #A8451B; letter-spacing: .04em">HSK 3 · 书写 第一部分</span>
-<span style="color: #57526B">第 61 / 70 题</span>
+<span style="color: #57526B">第 {{activeNum}} / {{examTotal}} 题</span>
 </div>
 <div style="height: 6px; border-radius: 3px; background: rgba(255,255,255,.72); overflow: hidden">
-<div style="width: 15%; height: 100%; background: #E07A4B; border-radius: 3px"></div>
+<div style="width: {{progressPct}}; height: 100%; background: #E07A4B; border-radius: 3px"></div>
 </div>
 </div>
-<div style="height: 36px; padding: 0 10px; border-radius: 12px; background: #FFFFFF; border: 1px solid #F1C4AC; display: flex; align-items: center; gap: 5px; flex-shrink: 0">
-<svg aria-hidden="true" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#B5481B" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="13" r="8"></circle><path d="M12 9v4l2.5 2"></path></svg>
-<span style="font: 600 12.5px 'Space Grotesk', sans-serif; color: #2A2640">{{sectionTimer}}</span>
+<div style="height: 36px; padding: 0 10px; border-radius: 12px; background: {{timerBg}}; border: 1px solid {{timerBorder}}; display: flex; align-items: center; gap: 5px; flex-shrink: 0">
+<svg aria-hidden="true" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="{{timerStroke}}" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="13" r="8"></circle><path d="M12 9v4l2.5 2"></path></svg>
+<span style="font: 600 12.5px 'Space Grotesk', sans-serif; color: {{timerCol}}">{{sectionTimer}}</span>
 </div>
 </header>
 
-<div style="display: flex; align-items: center; justify-content: space-between; gap: 8px">
-<div style="display: flex; gap: 5px">
-<span style="width: 34px; height: 34px; border-radius: 10px; border: 1.5px solid #B5481B; background: #FFF0E6; font: 600 12px 'Space Grotesk', sans-serif; color: #A8451B; display: flex; align-items: center; justify-content: center">61</span>
-<span style="width: 34px; height: 34px; border-radius: 10px; border: 1px solid #EFE2DA; background: #FFFFFF; font: 600 12px 'Space Grotesk', sans-serif; color: #6B6680; display: flex; align-items: center; justify-content: center">62</span>
-<span style="width: 34px; height: 34px; border-radius: 10px; border: 1px solid #EFE2DA; background: #FFFFFF; font: 600 12px 'Space Grotesk', sans-serif; color: #6B6680; display: flex; align-items: center; justify-content: center">63</span>
-<span style="width: 34px; height: 34px; border-radius: 10px; border: 1px solid #EFE2DA; background: #FFFFFF; font: 600 12px 'Space Grotesk', sans-serif; color: #6B6680; display: flex; align-items: center; justify-content: center">64</span>
-<span style="width: 34px; height: 34px; border-radius: 10px; border: 1px solid #EFE2DA; background: #FFFFFF; font: 600 12px 'Space Grotesk', sans-serif; color: #6B6680; display: flex; align-items: center; justify-content: center">65</span>
-</div>
-<div role="tablist" aria-label="Writing input mode" style="display: flex; gap: 3px; background: rgba(255,255,255,.72); border-radius: 12px; padding: 3px">
-<button type="button" role="tab" aria-selected="{{isPaper}}" onClick="{{setPaper}}" style="height: 44px; padding: 0 10px; border: 0; border-radius: 9px; background: {{paperBg}}; font: 600 11.5px Inter, sans-serif; color: {{paperCol}}; cursor: pointer">Handwrite</button>
-<button type="button" role="tab" aria-selected="{{isComp}}" onClick="{{setComp}}" style="height: 44px; padding: 0 10px; border: 0; border-radius: 9px; background: {{compBg}}; font: 600 11.5px Inter, sans-serif; color: {{compCol}}; cursor: pointer">IME</button>
-</div>
+<sc-if value="{{expired}}" hint-placeholder-val="{{ false }}">
+<div role="status" style="background: #FDF0EF; border: 1.5px solid #B5333A; border-radius: 13px; padding: 8px 12px; font-size: 12px; font-weight: 600; color: #B5333A; text-align: center">Time’s up — section submitted</div>
+</sc-if>
+
+<div role="tablist" aria-label="Writing part 1 questions 61 to 65" style="display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px">
+<sc-for list="{{navItems}}" as="n" hint-placeholder-count="5">
+<button type="button" role="tab" aria-selected="{{n.active}}" onClick="{{n.go}}" style="height: 44px; border-radius: 12px; border: 1.5px solid {{n.border}}; background: {{n.bg}}; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; cursor: pointer">
+<span style="font: 600 12px 'Space Grotesk', sans-serif; color: {{n.numCol}}">{{n.num}}</span>
+<span style="font: 600 10.5px Inter, sans-serif; color: {{n.ansCol}}">{{n.ans}}</span>
+</button>
+</sc-for>
 </div>
 
-<section style="background: #FFFFFF; border-radius: 22px; border: 1.5px solid #F1C4AC; padding: 14px 16px; display: flex; flex-direction: column; gap: 9px; box-shadow: 0 8px 24px rgba(210,105,58,.11)">
+<section style="background: #FFFFFF; border-radius: 20px; border: 1.5px solid #F1C4AC; padding: 12px 15px; display: flex; flex-direction: column; gap: 8px; box-shadow: 0 8px 24px rgba(210,105,58,.11)">
 <div style="display: flex; justify-content: space-between; align-items: center">
-<span style="font-family: 'Noto Sans SC', sans-serif; font-size: 13px; font-weight: 600; color: #A8451B">第 61 题 · 根据拼音写汉字</span>
+<span style="font-family: 'Noto Sans SC', sans-serif; font-size: 13px; font-weight: 600; color: #A8451B">第 {{activeNum}} 题 · 根据拼音写汉字</span>
 <span style="font-size: 11px; font-weight: 600; color: #6B6680">Pinyin on gap only</span>
 </div>
-<div style="display: flex; flex-wrap: wrap; align-items: flex-end; gap: 2px; font-family: 'Noto Sans SC', sans-serif; font-size: 21px; font-weight: 500; line-height: 1.35; color: #2A2640; padding: 4px 0">
-<span>学习中文时，每天练习很</span>
+<div style="display: flex; flex-wrap: wrap; align-items: flex-end; gap: 2px; font-family: 'Noto Sans SC', sans-serif; font-size: 20px; font-weight: 500; line-height: 1.35; color: #2A2640; padding: 2px 0">
+<span>{{beforeGap}}</span>
 <span style="display: inline-flex; flex-direction: column; align-items: center; margin: 0 4px">
-<span style="font-family: Inter, sans-serif; font-size: 13px; font-weight: 600; color: #B5481B; line-height: 1.1; margin-bottom: 2px">zhòng</span>
-<span style="min-width: 36px; height: 32px; padding: 0 6px; border-radius: 8px; border: 1.5px solid #2FA36B; background: {{slotBg}}; color: #2A2640; font-size: 20px; font-weight: 600; display: inline-flex; align-items: center; justify-content: center">{{slotChar}}</span>
+<span style="font-family: Inter, sans-serif; font-size: 13px; font-weight: 600; color: #B5481B; line-height: 1.1; margin-bottom: 2px">{{gapPinyin}}</span>
+<span style="min-width: 44px; height: 32px; padding: 0 7px; border-radius: 8px; border: 1.5px solid {{slotBorder}}; background: {{slotBg}}; color: {{slotCol}}; font-size: {{slotFontSize}}; font-weight: 600; display: inline-flex; align-items: center; justify-content: center">{{slotText}}</span>
 </span>
-<span>要。</span>
+<span>{{afterGap}}</span>
 </div>
 </section>
 
-<div style="display: {{paperDisplay}}; flex-direction: column; align-items: center; gap: 10px">
-<div style="position: relative; width: 252px; height: 252px; flex-shrink: 0; background: #FFFFFF; border: 2px solid #2FA36B; border-radius: 10px; box-shadow: 0 10px 28px rgba(47,163,107,.14)">
-<svg aria-hidden="true" width="252" height="252" viewBox="0 0 252 252" style="position: absolute; inset: 0">
-<path d="M126 0V252M0 126H252M0 0L252 252M252 0L0 252" stroke="#2FA36B" stroke-opacity=".42" stroke-width="1.2" stroke-dasharray="6 6"></path>
-</svg>
-<div ref="{{setTarget}}" role="img" aria-label="Exam handwriting canvas: write the character for zhong from memory" style="position: absolute; inset: 0"></div>
+<div role="tablist" aria-label="Writing input mode" style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px; background: rgba(255,255,255,.72); border-radius: 12px; padding: 3px">
+<button type="button" role="tab" aria-selected="{{isPaper}}" onClick="{{setPaper}}" style="height: 44px; border: 0; border-radius: 9px; background: {{paperBg}}; font: 600 12.5px Inter, sans-serif; color: {{paperCol}}; cursor: pointer">Handwrite (Paper)</button>
+<button type="button" role="tab" aria-selected="{{isComp}}" onClick="{{setComp}}" style="height: 44px; border: 0; border-radius: 9px; background: {{compBg}}; font: 600 12.5px Inter, sans-serif; color: {{compCol}}; cursor: pointer">Pinyin IME (iBT)</button>
 </div>
-<p style="margin: 0; text-align: center; font-size: 13px; font-weight: 500; color: {{statusCol}}; min-height: 18px">{{status}}</p>
+
+<div style="display: {{paperDisplay}}; flex-direction: column; align-items: center; gap: 8px">
+<div style="position: relative; width: 224px; height: 224px; flex-shrink: 0; background: #FFFFFF; border: 2px solid #2FA36B; border-radius: 10px; box-shadow: 0 10px 28px rgba(47,163,107,.14); overflow: hidden">
+<svg aria-hidden="true" width="224" height="224" viewBox="0 0 224 224" style="position: absolute; inset: 0; pointer-events: none">
+<path d="M112 0V224M0 112H224M0 0L224 224M224 0L0 224" stroke="#2FA36B" stroke-opacity=".42" stroke-width="1.2" stroke-dasharray="6 6"></path>
+</svg>
+<canvas ref="{{setCanvas}}" width="224" height="224" role="img" aria-label="{{canvasAria}}" style="position: absolute; inset: 0; width: 224px; height: 224px; touch-action: none; cursor: {{canvasCursor}}"></canvas>
+</div>
+<p style="margin: 0; text-align: center; font-size: 12.5px; font-weight: 500; color: {{statusCol}}; min-height: 17px">{{status}}</p>
 <div style="width: 100%; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px">
-<button type="button" onClick="{{clearBox}}" style="height: 46px; border-radius: 14px; border: 1px solid #EED5C8; background: rgba(255,255,255,.92); font: 600 13.5px Inter, sans-serif; color: #2A2640; cursor: pointer">Clear canvas</button>
-<button type="button" onClick="{{recordWritten}}" style="height: 46px; border-radius: 14px; border: 1.5px solid #2FA36B; background: #EEF9F3; font: 600 13.5px Inter, sans-serif; color: #1F7A55; cursor: pointer">Save strokes</button>
+<button type="button" disabled="{{clearDisabled}}" onClick="{{clearBox}}" style="height: 46px; border-radius: 14px; border: 1px solid #EED5C8; background: rgba(255,255,255,.92); font: 600 13.5px Inter, sans-serif; color: {{clearCol}}; cursor: {{clearCursor}}">Clear canvas</button>
+<button type="button" disabled="{{saveDisabled}}" onClick="{{recordWritten}}" style="height: 46px; border-radius: 14px; border: 1.5px solid {{saveBorder}}; background: {{saveBg}}; font: 600 13.5px Inter, sans-serif; color: {{saveCol}}; cursor: {{saveCursor}}">{{saveLabel}}</button>
 </div>
 </div>
 
@@ -89,14 +92,14 @@ a{color:#A8451B}a:hover{color:#863512}
 <section style="background: #FFFFFF; border-radius: 20px; border: 1.5px solid #EFE2DA; padding: 14px 16px; display: flex; flex-direction: column; gap: 10px">
 <span style="font-size: 12px; font-weight: 600; color: #6B6680">COMPUTER (iBT) · PINYIN INPUT</span>
 <div style="height: 48px; padding: 0 14px; border-radius: 13px; border: 1.5px solid #E07A4B; background: #FFFBF8; display: flex; align-items: center; justify-content: space-between">
-<span style="font: 500 16px Inter, sans-serif; color: #2A2640">zhong</span>
+<span style="font: 500 16px Inter, sans-serif; color: #2A2640">{{imeAscii}}</span>
 <span style="font-family: 'Noto Sans SC', sans-serif; font-size: 20px; font-weight: 600; color: #A8451B">{{imeChar}}</span>
 </div>
 <div style="display: flex; flex-direction: column; gap: 6px">
-<span style="font-size: 11.5px; color: #6B6680">Pick candidate character:</span>
+<span style="font-size: 11.5px; color: #6B6680">Pick candidate character (graded after submission):</span>
 <div style="display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 7px">
 <sc-for list="{{candidates}}" as="cd" hint-placeholder-count="5">
-<button type="button" onClick="{{cd.pick}}" aria-pressed="{{cd.on}}" style="height: 48px; border-radius: 12px; border: 1.5px solid {{cd.border}}; background: {{cd.bg}}; font-family: 'Noto Sans SC', sans-serif; font-size: 20px; font-weight: 600; color: {{cd.col}}; cursor: pointer">{{cd.ch}}</button>
+<button type="button" disabled="{{expired}}" onClick="{{cd.pick}}" aria-pressed="{{cd.on}}" style="height: 48px; border-radius: 12px; border: 1.5px solid {{cd.border}}; background: {{cd.bg}}; font-family: 'Noto Sans SC', sans-serif; font-size: 20px; font-weight: 600; color: {{cd.col}}; cursor: {{cd.cursor}}">{{cd.ch}}</button>
 </sc-for>
 </div>
 </div>
@@ -111,75 +114,233 @@ a{color:#A8451B}a:hover{color:#863512}
 </div>
 </x-dc>
 <script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
-var IME_CANDIDATES = ['中', '重', '众', '种', '钟'];
+var EXAM_SECTIONS = [
+  { id: 'L', items: 30, min: 23 },
+  { id: 'R', items: 30, min: 30 },
+  { id: 'W', items: 10, min: 20 }
+];
+var EXAM_TOTAL = EXAM_SECTIONS.reduce(function (s, x) { return s + x.items; }, 0);
+var INITIAL_SEC_LEFT = EXAM_SECTIONS[2].min * 60 - 96;
+var CANVAS_SIZE = 224;
+var ITEMS = [
+  { num: 61, before: '学习中文时，每天练习很', py: 'zhòng', ascii: 'zhong', after: '要。', candidates: ['中', '重', '众', '种', '钟'] },
+  { num: 62, before: '今天房间很干', py: 'jìng', ascii: 'jing', after: '，非常舒服。', candidates: ['静', '净', '进', '近', '境'] },
+  { num: 63, before: '图书馆里非常', py: 'ān', ascii: 'an', after: '静，很方便看书。', candidates: ['安', '按', '暗', '案', '岸'] },
+  { num: 64, before: '下个星期我打算', py: 'cān', ascii: 'can', after: '加学校的足球比赛。', candidates: ['参', '餐', '残', '惨', '灿'] },
+  { num: 65, before: '去旅游以前，别忘了带', py: 'hù', ascii: 'hu', after: '照。', candidates: ['护', '户', '互', '湖', '呼'] }
+];
 function fmtDuration(sec) {
   var m = Math.floor(sec / 60);
   var s = sec % 60;
   return m + ':' + (s < 10 ? '0' : '') + s;
 }
+function timerStyle(secLeft) {
+  if (secLeft <= 60) return { bg: '#FDF0EF', border: '#B5333A', col: '#B5333A', stroke: '#B5333A' };
+  if (secLeft <= 300) return { bg: '#FFF0E6', border: '#E07A4B', col: '#A8451B', stroke: '#B5481B' };
+  return { bg: '#FFFFFF', border: '#F1C4AC', col: '#2A2640', stroke: '#B5481B' };
+}
 class Component extends DCLogic {
   constructor(p) {
     super(p);
-    this.charData = {"strokes":["M 511 707 Q 598 740 657 747 Q 673 747 678 754 Q 682 764 672 776 Q 653 794 610 815 Q 595 824 582 823 Q 575 820 573 809 Q 569 767 331 684 Q 324 683 318 680 Q 312 671 318 668 Q 330 665 444 691 Q 454 694 466 696 L 511 707 Z","M 541 578 Q 655 590 815 590 Q 891 587 899 599 Q 905 611 888 625 Q 833 667 768 652 Q 677 636 542 613 L 492 606 Q 332 587 145 563 Q 123 562 139 543 Q 172 513 211 522 Q 361 564 493 573 L 541 578 Z","M 320 478 Q 310 482 292 485 Q 280 488 277 483 Q 270 476 279 461 Q 310 395 327 289 Q 330 258 348 236 Q 366 214 371 229 Q 372 236 374 247 L 374 274 Q 373 286 371 299 Q 352 411 347 445 C 343 470 343 470 320 478 Z","M 636 274 Q 655 246 673 237 Q 683 230 699 251 Q 712 273 739 390 Q 748 423 773 448 Q 786 461 774 476 Q 758 494 714 521 Q 698 530 636 517 Q 597 516 539 505 L 493 500 Q 471 499 450 495 Q 377 483 320 479 Q 319 479 320 478 C 290 474 317 441 347 445 Q 353 445 360 446 Q 412 458 492 466 L 538 471 Q 578 477 624 480 Q 661 483 672 470 Q 684 457 682 443 Q 663 308 643 298 C 631 281 631 281 636 274 Z","M 492 393 Q 452 386 415 376 Q 399 373 418 358 Q 427 351 446 354 Q 468 358 491 360 L 537 365 Q 571 371 602 373 Q 624 377 617 389 Q 607 402 583 408 Q 565 412 538 405 L 492 393 Z","M 535 263 Q 589 270 636 274 C 666 277 668 281 643 298 Q 612 323 536 302 L 489 293 Q 428 283 374 274 C 344 269 344 249 374 247 Q 384 246 403 247 Q 448 254 489 257 L 535 263 Z","M 533 36 Q 533 85 533 132 L 534 172 Q 534 218 535 263 L 536 302 Q 536 335 537 365 L 538 405 Q 538 439 538 471 L 539 505 Q 540 542 541 578 L 542 613 Q 543 635 544 653 Q 551 672 541 683 Q 525 699 511 707 C 487 724 454 724 466 696 Q 473 677 483 661 Q 490 639 492 606 L 493 573 Q 493 554 493 500 L 492 466 Q 492 435 492 393 L 491 360 Q 490 329 489 293 L 489 257 Q 488 214 487 164 L 486 126 Q 485 83 485 32 C 485 2 533 6 533 36 Z","M 533 132 Q 584 141 658 143 Q 667 142 676 152 Q 677 162 657 173 Q 627 195 539 173 Q 536 173 534 172 L 487 164 Q 439 158 361 154 Q 336 151 354 135 Q 376 117 414 116 Q 445 122 486 126 L 533 132 Z","M 485 32 Q 355 23 205 13 Q 184 12 199 -6 Q 212 -19 229 -26 Q 248 -32 265 -28 Q 488 20 837 -2 Q 856 -2 861 6 Q 867 16 852 31 Q 801 70 766 65 Q 678 52 533 36 L 485 32 Z"],"medians":[[[668,760],[601,776],[512,731],[429,701],[419,703],[354,682],[345,685],[320,674]],[[142,553],[200,545],[366,575],[794,623],[842,619],[890,605]],[[286,475],[307,458],[322,428],[361,235]],[[327,479],[362,464],[651,501],[688,496],[704,487],[725,458],[674,278],[679,256]],[[416,367],[564,390],[606,384]],[[380,254],[389,261],[634,294]],[[475,692],[508,675],[517,621],[509,71],[507,57],[490,40]],[[357,145],[407,136],[606,163],[667,154]],[[202,3],[256,-7],[563,23],[764,33],[800,30],[850,12]]],"radStrokes":[2,3,4,5,6,7,8]};
-    this.el = null; this.w = null; this.timer = null; this.bootTimer = null;
-    this.state = { mode: 'paper', status: 'Write from memory — no hints in Mock', ok: true, completed: false, imeChar: '', secLeft: 1104 };
-    this.setTarget = (el) => { this.el = el; };
+    var now = Date.now();
+    this.deadline = now + INITIAL_SEC_LEFT * 1000;
+    this.canvas = null;
+    this.timer = null;
+    this.drawing = false;
+    this.curStroke = null;
+    this.strokesByIdx = { 0: [], 1: [], 2: [], 3: [], 4: [] };
+    this.state = {
+      idx: 0,
+      mode: 'paper',
+      strokeCounts: { 0: 0, 1: 0, 2: 0, 3: 0, 4: 0 },
+      savedPaper: { 0: false, 1: false, 2: false, 3: false, 4: false },
+      imePicks: { 0: '', 1: '', 2: '', 3: '', 4: '' },
+      now: now
+    };
+    this.setCanvas = (el) => { this.canvas = el; };
     this.setPaper = () => this.setState({ mode: 'paper' });
     this.setComp = () => this.setState({ mode: 'comp' });
-    this.clearBox = () => this.startQuiz();
-    this.recordWritten = () => this.setState({ completed: true, status: 'Response recorded (graded after submission)', ok: true });
+    this.onPointerDown = (e) => {
+      if (this.remainingSec(Date.now()) === 0 || !this.canvas) return;
+      if (e.preventDefault) e.preventDefault();
+      var pt = this.getCanvasPoint(e);
+      this.drawing = true;
+      this.curStroke = [pt];
+      this.strokesByIdx[this.state.idx].push(this.curStroke);
+      if (this.canvas.setPointerCapture && e.pointerId !== undefined) {
+        try { this.canvas.setPointerCapture(e.pointerId); } catch (err) {}
+      }
+      this.redrawCanvas(this.state.idx);
+    };
+    this.onPointerMove = (e) => {
+      if (!this.drawing || !this.curStroke) return;
+      if (e.preventDefault) e.preventDefault();
+      this.curStroke.push(this.getCanvasPoint(e));
+      this.redrawCanvas(this.state.idx);
+    };
+    this.onPointerUp = () => {
+      if (!this.drawing) return;
+      this.drawing = false;
+      this.curStroke = null;
+      var idx = this.state.idx;
+      var nextCounts = Object.assign({}, this.state.strokeCounts);
+      nextCounts[idx] = this.strokesByIdx[idx].length;
+      var nextSaved = Object.assign({}, this.state.savedPaper);
+      nextSaved[idx] = false;
+      this.setState({ strokeCounts: nextCounts, savedPaper: nextSaved });
+    };
+    this.clearBox = () => {
+      if (this.remainingSec(Date.now()) === 0) return;
+      var idx = this.state.idx;
+      this.strokesByIdx[idx] = [];
+      this.drawing = false;
+      this.curStroke = null;
+      this.redrawCanvas(idx);
+      var nextCounts = Object.assign({}, this.state.strokeCounts);
+      nextCounts[idx] = 0;
+      var nextSaved = Object.assign({}, this.state.savedPaper);
+      nextSaved[idx] = false;
+      this.setState({ strokeCounts: nextCounts, savedPaper: nextSaved });
+    };
+    this.recordWritten = () => {
+      if (this.remainingSec(Date.now()) === 0) return;
+      var idx = this.state.idx;
+      if ((this.state.strokeCounts[idx] || 0) < 1) return;
+      var nextSaved = Object.assign({}, this.state.savedPaper);
+      nextSaved[idx] = true;
+      this.setState({ savedPaper: nextSaved });
+    };
+  }
+  remainingSec(now) {
+    return Math.max(0, Math.ceil((this.deadline - now) / 1000));
+  }
+  getCanvasPoint(e) {
+    var rect = this.canvas.getBoundingClientRect();
+    return {
+      x: ((e.clientX - rect.left) / (rect.width || CANVAS_SIZE)) * CANVAS_SIZE,
+      y: ((e.clientY - rect.top) / (rect.height || CANVAS_SIZE)) * CANVAS_SIZE
+    };
+  }
+  redrawCanvas(idx) {
+    if (!this.canvas || !this.canvas.getContext) return;
+    var ctx = this.canvas.getContext('2d');
+    if (!ctx) return;
+    var dpr = Math.min(window.devicePixelRatio || 1, 2);
+    if (this.canvas.width !== CANVAS_SIZE * dpr) {
+      this.canvas.width = CANVAS_SIZE * dpr;
+      this.canvas.height = CANVAS_SIZE * dpr;
+    }
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, CANVAS_SIZE, CANVAS_SIZE);
+    ctx.strokeStyle = '#2A2640';
+    ctx.lineWidth = 9;
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+    var strokes = this.strokesByIdx[idx] || [];
+    for (var s = 0; s < strokes.length; s++) {
+      var pts = strokes[s];
+      if (!pts.length) continue;
+      ctx.beginPath();
+      ctx.moveTo(pts[0].x, pts[0].y);
+      if (pts.length === 1) {
+        ctx.lineTo(pts[0].x + 0.1, pts[0].y + 0.1);
+      } else {
+        for (var i = 1; i < pts.length; i++) ctx.lineTo(pts[i].x, pts[i].y);
+      }
+      ctx.stroke();
+    }
   }
   componentDidMount() {
-    var tries = 0, self = this;
+    var self = this;
     this.timer = setInterval(function () {
-      if (self.state.secLeft > 0) self.setState({ secLeft: self.state.secLeft - 1 });
+      var now = Date.now();
+      if (self.remainingSec(now) === 0 && self.timer) { clearInterval(self.timer); self.timer = null; }
+      self.setState({ now: now });
     }, 1000);
-    (function boot() {
-      if (window.HanziWriter && self.el) {
-        self.w = window.HanziWriter.create(self.el, '重', {
-          width: 248, height: 248, padding: 18,
-          showCharacter: false, showOutline: false,
-          strokeColor: '#2A2640', drawingColor: '#2A2640', drawingWidth: 18,
-          highlightColor: '#2FA36B',
-          charDataLoader: function (c, onLoad) { Promise.resolve(self.charData).then(onLoad); }
-        });
-        self.startQuiz();
-      } else if (tries++ < 50) self.bootTimer = setTimeout(boot, 100);
-      else self.setState({ status: 'Canvas unavailable — switch to IME mode', ok: false });
-    })();
+    if (this.canvas && this.canvas.addEventListener) {
+      this.canvas.addEventListener('pointerdown', this.onPointerDown);
+      this.canvas.addEventListener('pointermove', this.onPointerMove);
+      this.canvas.addEventListener('pointerup', this.onPointerUp);
+      this.canvas.addEventListener('pointercancel', this.onPointerUp);
+      this.redrawCanvas(this.state.idx);
+    }
   }
   componentWillUnmount() {
     if (this.timer) { clearInterval(this.timer); this.timer = null; }
-    if (this.bootTimer) { clearTimeout(this.bootTimer); this.bootTimer = null; }
-    if (this.w) this.w.cancelQuiz();
-  }
-  startQuiz() {
-    if (!this.w) return;
-    this.setState({ completed: false, status: 'Write from memory — no hints in Mock', ok: true });
-    this.w.quiz({
-      showHintAfterMisses: false,
-      highlightOnComplete: false,
-      onCorrectStroke: (d) => this.setState({ status: 'Stroke ' + (d.strokeNum + 1) + ' written…', ok: true }),
-      onComplete: () => this.setState({ completed: true, status: 'Character recorded (graded after submission)', ok: true })
-    });
+    if (this.canvas && this.canvas.removeEventListener) {
+      this.canvas.removeEventListener('pointerdown', this.onPointerDown);
+      this.canvas.removeEventListener('pointermove', this.onPointerMove);
+      this.canvas.removeEventListener('pointerup', this.onPointerUp);
+      this.canvas.removeEventListener('pointercancel', this.onPointerUp);
+    }
   }
   renderVals() {
     var self = this, st = this.state;
-    var sectionTimer = fmtDuration(st.secLeft);
+    var secLeft = this.remainingSec(st.now);
+    var expired = secLeft === 0;
+    var tSt = timerStyle(secLeft);
+    var item = ITEMS[st.idx];
     var isPaper = st.mode === 'paper';
-    var cands = IME_CANDIDATES.map(function (ch) {
-      var on = st.imeChar === ch;
+    var strokes = st.strokeCounts[st.idx] || 0;
+    var paperSaved = !!st.savedPaper[st.idx];
+    var imeChar = st.imePicks[st.idx] || '';
+    var navItems = ITEMS.map(function (it, i) {
+      var on = i === st.idx;
+      var done = !!st.savedPaper[i] || !!st.imePicks[i];
+      return {
+        num: it.num,
+        ans: done ? '✓' : '—',
+        active: on,
+        border: on ? '#B5481B' : (done ? '#B7E4CE' : '#EFE2DA'),
+        bg: on ? '#FFF0E6' : (done ? '#EEF9F3' : '#FFFFFF'),
+        numCol: on ? '#A8451B' : '#57526B',
+        ansCol: done ? '#1F7A55' : '#9A95AD',
+        go: function () {
+          self.drawing = false;
+          self.curStroke = null;
+          self.setState({ idx: i });
+          self.redrawCanvas(i);
+        }
+      };
+    });
+    var cands = item.candidates.map(function (ch) {
+      var on = imeChar === ch;
       return {
         ch: ch, on: on,
         border: on ? '#B5481B' : '#EFE2DA',
         bg: on ? '#FFF0E6' : '#FFFFFF',
         col: on ? '#A8451B' : '#2A2640',
-        pick: function () { self.setState({ imeChar: ch }); }
+        cursor: expired ? 'default' : 'pointer',
+        pick: function () {
+          if (self.remainingSec(Date.now()) === 0) return;
+          var next = Object.assign({}, st.imePicks);
+          next[st.idx] = ch;
+          self.setState({ imePicks: next });
+        }
       };
     });
-    var slotChar = isPaper ? (st.completed ? '重' : '') : st.imeChar;
+    var saveDisabled = expired || strokes === 0;
+    var clearDisabled = expired || strokes === 0;
+    var status = expired
+      ? 'Time’s up — section submitted'
+      : paperSaved
+        ? 'Ink response saved (graded after submission)'
+        : strokes > 0
+          ? (strokes + (strokes === 1 ? ' stroke' : ' strokes') + ' drawn — tap Save strokes when ready')
+          : 'Freehand canvas — no hints or stroke snapping in Mock';
+    var slotText = isPaper ? (paperSaved ? 'Written ✓' : '') : imeChar;
+    var hasSlot = !!slotText;
     return {
-      sectionTimer: sectionTimer,
+      examTotal: EXAM_TOTAL,
+      activeNum: item.num,
+      progressPct: Math.round((item.num / EXAM_TOTAL) * 100) + '%',
+      sectionTimer: fmtDuration(secLeft),
+      timerBg: tSt.bg, timerBorder: tSt.border, timerCol: tSt.col, timerStroke: tSt.stroke,
+      expired: expired,
+      navItems: navItems,
+      beforeGap: item.before,
+      gapPinyin: item.py,
+      afterGap: item.after,
       isPaper: isPaper, isComp: !isPaper,
       setPaper: this.setPaper, setComp: this.setComp,
       paperBg: isPaper ? '#FFFFFF' : 'transparent',
@@ -188,14 +349,29 @@ class Component extends DCLogic {
       compCol: isPaper ? '#6B6680' : '#A8451B',
       paperDisplay: isPaper ? 'flex' : 'none',
       compDisplay: isPaper ? 'none' : 'flex',
-      setTarget: this.setTarget,
+      setCanvas: this.setCanvas,
+      canvasAria: 'Freehand exam handwriting canvas for ' + item.py + ' — no hints in Mock',
+      canvasCursor: expired ? 'default' : 'crosshair',
       clearBox: this.clearBox,
+      clearDisabled: clearDisabled,
+      clearCol: clearDisabled ? '#9A95AD' : '#2A2640',
+      clearCursor: clearDisabled ? 'default' : 'pointer',
       recordWritten: this.recordWritten,
-      status: st.status,
-      statusCol: st.ok ? '#1F7A55' : '#B5333A',
-      slotChar: slotChar,
-      slotBg: slotChar ? '#EEF9F3' : '#FAFBF9',
-      imeChar: st.imeChar || '—',
+      saveDisabled: saveDisabled,
+      saveLabel: paperSaved ? 'Saved ✓' : 'Save strokes',
+      saveBorder: saveDisabled ? '#E5DDD8' : '#2FA36B',
+      saveBg: saveDisabled ? '#F6F3F0' : (paperSaved ? '#E3F4EB' : '#EEF9F3'),
+      saveCol: saveDisabled ? '#9A95AD' : '#1F7A55',
+      saveCursor: saveDisabled ? 'default' : 'pointer',
+      status: status,
+      statusCol: expired ? '#B5333A' : (paperSaved ? '#1F7A55' : '#57526B'),
+      slotText: slotText,
+      slotFontSize: isPaper ? '11.5px' : '20px',
+      slotBg: hasSlot ? '#EEF9F3' : '#FAFBF9',
+      slotBorder: hasSlot ? '#2FA36B' : '#E07A4B',
+      slotCol: isPaper ? '#1F7A55' : '#2A2640',
+      imeAscii: item.ascii,
+      imeChar: imeChar || '—',
       candidates: cands
     };
   }

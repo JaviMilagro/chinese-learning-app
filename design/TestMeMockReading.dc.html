@@ -29,17 +29,21 @@ a{color:#A8451B}a:hover{color:#863512}
 <div style="flex-grow: 1; display: flex; flex-direction: column; gap: 5px; min-width: 0">
 <div style="display: flex; justify-content: space-between; font-size: 11.5px; font-weight: 600">
 <span style="color: #A8451B; letter-spacing: .04em">HSK 4 · 阅读 第二部分</span>
-<span style="color: #57526B">第 51–52 / 64 题</span>
+<span style="color: #57526B">第 51–52 / {{examTotal}} 题</span>
 </div>
 <div style="height: 6px; border-radius: 3px; background: rgba(255,255,255,.72); overflow: hidden">
-<div style="width: 68%; height: 100%; background: #E07A4B; border-radius: 3px"></div>
+<div style="width: {{progressPct}}; height: 100%; background: #E07A4B; border-radius: 3px"></div>
 </div>
 </div>
-<div style="height: 36px; padding: 0 10px; border-radius: 12px; background: #FFFFFF; border: 1px solid #F1C4AC; display: flex; align-items: center; gap: 5px; flex-shrink: 0">
-<svg aria-hidden="true" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#B5481B" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="13" r="8"></circle><path d="M12 9v4l2.5 2"></path></svg>
-<span style="font: 600 12.5px 'Space Grotesk', sans-serif; color: #2A2640">{{sectionTimer}}</span>
+<div style="height: 36px; padding: 0 10px; border-radius: 12px; background: {{timerBg}}; border: 1px solid {{timerBorder}}; display: flex; align-items: center; gap: 5px; flex-shrink: 0">
+<svg aria-hidden="true" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="{{timerStroke}}" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="13" r="8"></circle><path d="M12 9v4l2.5 2"></path></svg>
+<span style="font: 600 12.5px 'Space Grotesk', sans-serif; color: {{timerCol}}">{{sectionTimer}}</span>
 </div>
 </header>
+
+<sc-if value="{{expired}}" hint-placeholder-val="{{ false }}">
+<div role="status" style="background: #FDF0EF; border: 1.5px solid #B5333A; border-radius: 13px; padding: 8px 12px; font-size: 12px; font-weight: 600; color: #B5333A; text-align: center">Time’s up — section submitted</div>
+</sc-if>
 
 <section style="background: #FFFFFF; border-radius: 22px; border: 1.5px solid #F1C4AC; padding: 14px 16px; display: flex; flex-direction: column; gap: 9px; box-shadow: 0 8px 24px rgba(210,105,58,.11)">
 <div style="display: flex; align-items: center; justify-content: space-between">
@@ -84,14 +88,28 @@ a{color:#A8451B}a:hover{color:#863512}
 </div>
 </x-dc>
 <script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+var EXAM_SECTIONS = [
+  { id: 'L', items: 32, min: 20 },
+  { id: 'R', items: 32, min: 30 },
+  { id: 'W', items: 6, min: 25 }
+];
+var EXAM_TOTAL = EXAM_SECTIONS.reduce(function (s, x) { return s + x.items; }, 0);
+var INITIAL_SEC_LEFT = EXAM_SECTIONS[1].min * 60 - 760;
 function fmtDuration(sec) {
   var m = Math.floor(sec / 60);
   var s = sec % 60;
   return m + ':' + (s < 10 ? '0' : '') + s;
 }
+function timerStyle(secLeft) {
+  if (secLeft <= 60) return { bg: '#FDF0EF', border: '#B5333A', col: '#B5333A', stroke: '#B5333A' };
+  if (secLeft <= 300) return { bg: '#FFF0E6', border: '#E07A4B', col: '#A8451B', stroke: '#B5481B' };
+  return { bg: '#FFFFFF', border: '#F1C4AC', col: '#2A2640', stroke: '#B5481B' };
+}
 class Component extends DCLogic {
   constructor(p) {
     super(p);
+    var now = Date.now();
+    this.deadline = now + INITIAL_SEC_LEFT * 1000;
     this.questions = [
       {
         num: 51,
@@ -115,21 +133,28 @@ class Component extends DCLogic {
       }
     ];
     this.timer = null;
-    this.state = { activeQ: 0, picks: { 0: 'A', 1: null }, secLeft: 1040 };
+    this.state = { activeQ: 0, picks: { 0: 'A', 1: null }, now: now };
     this.showQ1 = () => this.setState({ activeQ: 0 });
     this.showQ2 = () => this.setState({ activeQ: 1 });
     this.toggleQ = () => this.setState({ activeQ: this.state.activeQ === 0 ? 1 : 0 });
   }
+  remainingSec(now) {
+    return Math.max(0, Math.ceil((this.deadline - now) / 1000));
+  }
   componentDidMount() {
     var self = this;
     this.timer = setInterval(function () {
-      if (self.state.secLeft > 0) self.setState({ secLeft: self.state.secLeft - 1 });
+      var now = Date.now();
+      if (self.remainingSec(now) === 0 && self.timer) { clearInterval(self.timer); self.timer = null; }
+      self.setState({ now: now });
     }, 1000);
   }
   componentWillUnmount() { if (this.timer) { clearInterval(this.timer); this.timer = null; } }
   renderVals() {
     var self = this, st = this.state;
-    var sectionTimer = fmtDuration(st.secLeft);
+    var secLeft = this.remainingSec(st.now);
+    var expired = secLeft === 0;
+    var tSt = timerStyle(secLeft);
     var q = this.questions[st.activeQ];
     var curPick = st.picks[st.activeQ];
     var options = q.options.map(function (o) {
@@ -142,6 +167,7 @@ class Component extends DCLogic {
         lCol: on ? '#FFFFFF' : '#A8451B',
         shadow: on ? '0 4px 12px rgba(181,72,27,.15)' : '0 2px 6px rgba(210,105,58,.05)',
         pick: function () {
+          if (self.remainingSec(Date.now()) === 0) return;
           var next = Object.assign({}, st.picks);
           next[st.activeQ] = o.letter;
           self.setState({ picks: next });
@@ -149,7 +175,11 @@ class Component extends DCLogic {
       };
     });
     return {
-      sectionTimer: sectionTimer,
+      examTotal: EXAM_TOTAL,
+      progressPct: Math.round((q.num / EXAM_TOTAL) * 100) + '%',
+      sectionTimer: fmtDuration(secLeft),
+      timerBg: tSt.bg, timerBorder: tSt.border, timerCol: tSt.col, timerStroke: tSt.stroke,
+      expired: expired,
       isQ1: st.activeQ === 0, isQ2: st.activeQ === 1,
       showQ1: this.showQ1, showQ2: this.showQ2, toggleQ: this.toggleQ,
       switchLabel: st.activeQ === 0 ? 'Go to Q52 →' : '← Back to Q51',

@@ -35,41 +35,38 @@ a{color:#5B4FD9}a:hover{color:#3F35A8}
 </header>
 
 <nav aria-label="HSK Speaking 3 parts" style="flex-shrink: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px">
-<a href="TalkToMeSpeaking.dc.html" style="height: 34px; border-radius: 11px; background: #E4F7EF; border: 1px solid #BDEBD9; color: #156E58; text-decoration: none; font-size: 11.5px; font-weight: 600; display: flex; align-items: center; justify-content: center">1 · Repeat ✓</a>
-<a href="TalkToMeSpeakingPicture.dc.html" style="height: 34px; border-radius: 11px; background: #E4F7EF; border: 1px solid #BDEBD9; color: #156E58; text-decoration: none; font-size: 11.5px; font-weight: 600; display: flex; align-items: center; justify-content: center">2 · Picture ✓</a>
-<span aria-current="step" style="height: 34px; border-radius: 11px; background: #5B4FD9; color: #FFFFFF; font-size: 11.5px; font-weight: 600; display: flex; align-items: center; justify-content: center">3 · Questions</span>
+<a href="TalkToMeSpeaking.dc.html" style="height: 44px; border-radius: 12px; background: #E4F7EF; border: 1px solid #BDEBD9; color: #156E58; text-decoration: none; font-size: 11.5px; font-weight: 600; display: flex; align-items: center; justify-content: center">1 · Repeat ✓</a>
+<a href="TalkToMeSpeakingPicture.dc.html" style="height: 44px; border-radius: 12px; background: #E4F7EF; border: 1px solid #BDEBD9; color: #156E58; text-decoration: none; font-size: 11.5px; font-weight: 600; display: flex; align-items: center; justify-content: center">2 · Picture ✓</a>
+<span aria-current="step" style="height: 44px; border-radius: 12px; background: #5B4FD9; color: #FFFFFF; font-size: 11.5px; font-weight: 600; display: flex; align-items: center; justify-content: center">3 · Questions</span>
 </nav>
 
-<section style="background: #FFFFFF; border-radius: 24px; border: 1.5px solid #CFC8F7; padding: 15px 16px; display: flex; flex-direction: column; gap: 10px; box-shadow: 0 8px 24px rgba(91,79,217,.10)">
+<section style="background: #FFFFFF; border-radius: 24px; border: 1.5px solid #CFC8F7; padding: 14px 16px; display: flex; flex-direction: column; gap: 9px; box-shadow: 0 8px 24px rgba(91,79,217,.10)">
 <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px">
 <span style="font-family: 'Noto Sans SC', sans-serif; font-size: 14px; font-weight: 600; color: #5B4FD9">第三部分 · 回答问题</span>
 <span style="font-size: 11.5px; font-weight: 600; color: #6B6680">No pinyin · 3m prep · 1.5m speak</span>
 </div>
-<div style="background: #F6F5FE; border: 1px solid #E3E0FA; border-radius: 16px; padding: 14px; display: flex; flex-direction: column; gap: 6px">
-<span style="font-size: 11px; font-weight: 600; color: #5B4FD9; letter-spacing: .05em">QUESTION {{qNum}} OF 2 · {{qTopic}}</span>
+<div style="background: #F6F5FE; border: 1px solid #E3E0FA; border-radius: 16px; padding: 13px 14px; display: flex; flex-direction: column; gap: 6px">
+<span style="font-size: 11px; font-weight: 600; color: #5B4FD9; letter-spacing: .05em">QUESTION {{qNum}} OF {{qTotal}} · {{qTopic}}</span>
 <p style="margin: 0; font-family: 'Noto Sans SC', sans-serif; font-size: 18px; font-weight: 600; color: #2A2640; line-height: 1.55">{{qPrompt}}</p>
 </div>
 </section>
 
-<sc-if value="{{isPrep}}" hint-placeholder-val="{{ true }}">
-<section style="background: #FFFFFF; border-radius: 24px; border: 1px solid #DFDCF5; padding: 15px 16px; display: flex; flex-direction: column; gap: 10px; box-shadow: 0 6px 20px rgba(91,79,217,.08); flex-grow: 1">
+<section style="background: #FFFFFF; border-radius: 24px; border: 1px solid #DFDCF5; padding: 15px 16px; display: {{prepDisplay}}; flex-direction: column; gap: 10px; box-shadow: 0 6px 20px rgba(91,79,217,.08); flex-grow: 1">
 <div style="display: flex; justify-content: space-between; align-items: center">
 <div style="display: flex; align-items: center; gap: 7px">
-<span style="width: 8px; height: 8px; border-radius: 4px; background: #D98218"></span>
-<span style="font-size: 12px; font-weight: 600; color: #9A5B0A">PREP TIMER · 3 MIN</span>
+<span style="width: 8px; height: 8px; border-radius: 4px; background: {{prepDot}}"></span>
+<span style="font-size: 12px; font-weight: 600; color: {{prepLabelColor}}">PREP TIMER · 3 MIN</span>
 </div>
-<span style="font-family: 'Space Grotesk', sans-serif; font-size: 22px; font-weight: 600; color: #2A2640">{{prepTimerText}}</span>
+<span style="font-family: 'Space Grotesk', sans-serif; font-size: 22px; font-weight: 600; color: {{prepTimerColor}}">{{prepTimerText}}</span>
 </div>
-<textarea value="{{notes}}" onInput="{{onNotes}}" aria-label="Optional preparation notes" placeholder="Jot down keywords or structure (optional · not graded)…" style="width: 100%; flex-grow: 1; min-height: 92px; box-sizing: border-box; resize: none; border-radius: 14px; border: 1.5px solid #E3E2F2; background: #FAF9FE; padding: 10px 12px; font-family: 'Noto Sans SC', Inter, sans-serif; font-size: 14px; line-height: 1.5; color: #2A2640; outline: none"></textarea>
+<textarea value="{{notes}}" onInput="{{onNotes}}" aria-label="Optional preparation notes" placeholder="Jot down keywords or structure (optional · not graded)…" style="width: 100%; flex-grow: 1; min-height: 88px; box-sizing: border-box; resize: none; border-radius: 14px; border: 1.5px solid #E3E2F2; background: #FAF9FE; padding: 10px 12px; font-family: 'Noto Sans SC', Inter, sans-serif; font-size: 14px; line-height: 1.5; color: #2A2640; outline: none"></textarea>
 <button type="button" onClick="{{startSpeaking}}" style="height: 48px; width: 100%; border-radius: 15px; border: 0; background: #5B4FD9; color: #FFFFFF; font: 600 14.5px Inter, sans-serif; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px">
 <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="2" width="6" height="12" rx="3"></rect><path d="M5 10a7 7 0 0 0 14 0"></path><path d="M12 17v4M8 21h8"></path></svg>
 <span>Start 1:30 answer</span>
 </button>
 </section>
-</sc-if>
 
-<sc-if value="{{isSpeakPhase}}" hint-placeholder-val="{{ false }}">
-<section style="background: #FFFFFF; border-radius: 24px; border: 1px solid #DFDCF5; padding: 15px 16px; display: flex; flex-direction: column; align-items: center; gap: 10px; box-shadow: 0 6px 20px rgba(91,79,217,.08); flex-grow: 1; justify-content: center">
+<section style="background: #FFFFFF; border-radius: 24px; border: 1px solid #DFDCF5; padding: 15px 16px; display: {{speakDisplay}}; flex-direction: column; align-items: center; gap: 10px; box-shadow: 0 6px 20px rgba(91,79,217,.08); flex-grow: 1; justify-content: center">
 <div aria-hidden="true" style="position: relative; width: 92px; height: 92px; border-radius: 46px; border: 4px solid #FFFFFF; background: #FFFFFF; overflow: hidden; box-shadow: {{orbShadow}}">
 <canvas ref="{{setCanvas}}" style="position: absolute; inset: 0; width: 100%; height: 100%; display: block"></canvas>
 </div>
@@ -84,7 +81,6 @@ a{color:#5B4FD9}a:hover{color:#3F35A8}
 </div>
 <span style="font-size: 11.5px; color: #6B6680; text-align: center">Transcribed live for feedback only · No audio stored</span>
 </section>
-</sc-if>
 
 <div style="flex-shrink: 0; display: flex; gap: 8px">
 <button type="button" onClick="{{switchQuestion}}" style="height: 48px; flex-grow: 1; border-radius: 15px; border: 1.5px solid #CFC8F7; background: #FFFFFF; color: #5B4FD9; font: 600 13.5px Inter, sans-serif; cursor: pointer">{{switchQLabel}}</button>
@@ -95,11 +91,14 @@ a{color:#5B4FD9}a:hover{color:#3F35A8}
 </x-dc>
 <script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
 var QUESTIONS = [
-  { id: 1, topic: 'Seasons & Weather', prompt: '你最喜欢哪个季节？为什么？请说一说你在这个季节常做什么。' },
-  { id: 2, topic: 'Health & Leisure', prompt: '周末你喜欢在家休息，还是和朋友出去运动？为什么？' }
+  { id: 1, topic: 'Nature & Environment', prompt: '你最喜欢哪个季节？为什么？请说一说你在这个季节常做什么。' },
+  { id: 2, topic: 'Daily Life', prompt: '周末你喜欢在家休息，还是和朋友出去运动？为什么？' }
 ];
 var PREP_SECONDS = 180;
 var SPEAK_SECONDS = 90;
+function remainingSeconds(deadline, now) {
+  return Math.max(0, Math.ceil((deadline - now) / 1000));
+}
 function fmtTime(sec) {
   var m = Math.floor(sec / 60), s = sec % 60;
   return m + ':' + (s < 10 ? '0' : '') + s;
@@ -185,73 +184,91 @@ class Component extends DCLogic {
     this.cv = null;
     this.stopOrb = null;
     this.timer = null;
-    this.setCanvas = (el) => {
-      if (this.stopOrb) { this.stopOrb(); this.stopOrb = null; }
-      this.cv = el;
-      if (el) {
-        var self = this;
-        this.stopOrb = mountNeuralOrb(el, 92, function () {
-          return self.state.phase === 'recording' ? 'recording' : 'idle';
-        });
-      }
+    this.setCanvas = (el) => { this.cv = el; };
+    this.state = {
+      idx: 0,
+      phase: 'prep',
+      deadline: 0,
+      now: Date.now(),
+      pausedPrepSec: PREP_SECONDS,
+      stoppedSpeakSec: SPEAK_SECONDS,
+      notesByIdx: { 0: '秋天 · 凉快 · 去公园跑步、拍照', 1: '' }
     };
-    this.state = { idx: 0, phase: 'prep', prepLeft: PREP_SECONDS, speakLeft: SPEAK_SECONDS, notes: '秋天 · 凉快 · 去公园跑步、拍照' };
-    this.onNotes = (e) => this.setState({ notes: e.target ? e.target.value : '' });
+    this.onNotes = (e) => {
+      var val = e && e.target ? e.target.value : '';
+      var next = Object.assign({}, this.state.notesByIdx);
+      next[this.state.idx] = val;
+      this.setState({ notesByIdx: next });
+    };
     this.startSpeaking = () => {
-      this.clearTimer();
-      this.setState({ phase: 'recording', speakLeft: SPEAK_SECONDS });
-      this.runSpeakClock();
+      var remPrep = this.state.phase === 'prep' && this.state.deadline
+        ? remainingSeconds(this.state.deadline, Date.now())
+        : this.state.pausedPrepSec;
+      this.setState({ pausedPrepSec: remPrep });
+      this.runSpeakClock(SPEAK_SECONDS);
     };
     this.backToPrep = () => {
-      this.clearTimer();
-      this.setState({ phase: 'prep' });
-      this.runPrepClock();
+      var resumeSec = this.state.pausedPrepSec > 0 ? this.state.pausedPrepSec : PREP_SECONDS;
+      this.runPrepClock(resumeSec);
     };
     this.toggleRecording = () => {
       this.clearTimer();
       if (this.state.phase === 'recording') {
-        this.setState({ phase: 'done' });
+        var rem = this.state.deadline ? remainingSeconds(this.state.deadline, Date.now()) : 0;
+        this.setState({ phase: 'done', deadline: 0, stoppedSpeakSec: rem });
       } else {
-        this.setState({ phase: 'recording', speakLeft: SPEAK_SECONDS });
-        this.runSpeakClock();
+        this.runSpeakClock(SPEAK_SECONDS);
       }
     };
     this.switchQuestion = () => {
-      this.clearTimer();
       var nextIdx = (this.state.idx + 1) % QUESTIONS.length;
-      this.setState({ idx: nextIdx, phase: 'prep', prepLeft: PREP_SECONDS, speakLeft: SPEAK_SECONDS, notes: '' });
-      this.runPrepClock();
+      this.setState({ idx: nextIdx, stoppedSpeakSec: SPEAK_SECONDS });
+      this.runPrepClock(PREP_SECONDS);
     };
   }
   clearTimer() {
     if (this.timer) { clearInterval(this.timer); this.timer = null; }
   }
-  runPrepClock() {
+  runPrepClock(seconds) {
     var self = this;
     this.clearTimer();
+    var startNow = Date.now();
+    var deadline = startNow + seconds * 1000;
+    this.setState({ phase: 'prep', deadline: deadline, now: startNow, pausedPrepSec: seconds });
     this.timer = setInterval(function () {
-      if (self.state.prepLeft <= 1) {
+      var now = Date.now();
+      if (remainingSeconds(self.state.deadline, now) <= 0) {
         self.clearTimer();
-        self.setState({ prepLeft: 0, phase: 'recording', speakLeft: SPEAK_SECONDS });
-        self.runSpeakClock();
+        self.setState({ pausedPrepSec: 0 });
+        self.runSpeakClock(SPEAK_SECONDS);
       } else {
-        self.setState({ prepLeft: self.state.prepLeft - 1 });
+        self.setState({ now: now });
       }
-    }, 1000);
+    }, 250);
   }
-  runSpeakClock() {
+  runSpeakClock(seconds) {
     var self = this;
     this.clearTimer();
+    var startNow = Date.now();
+    var deadline = startNow + seconds * 1000;
+    this.setState({ phase: 'recording', deadline: deadline, now: startNow, stoppedSpeakSec: seconds });
     this.timer = setInterval(function () {
-      if (self.state.speakLeft <= 1) {
+      var now = Date.now();
+      if (remainingSeconds(self.state.deadline, now) <= 0) {
         self.clearTimer();
-        self.setState({ speakLeft: 0, phase: 'done' });
+        self.setState({ phase: 'done', deadline: 0, now: now, stoppedSpeakSec: 0 });
       } else {
-        self.setState({ speakLeft: self.state.speakLeft - 1 });
+        self.setState({ now: now });
       }
-    }, 1000);
+    }, 250);
   }
-  componentDidMount() { this.runPrepClock(); }
+  componentDidMount() {
+    var self = this;
+    this.stopOrb = mountNeuralOrb(this.cv, 92, function () {
+      return self.state.phase === 'recording' ? 'recording' : 'idle';
+    });
+    this.runPrepClock(PREP_SECONDS);
+  }
   componentWillUnmount() {
     if (this.stopOrb) this.stopOrb();
     this.clearTimer();
@@ -262,6 +279,12 @@ class Component extends DCLogic {
     var isPrep = st.phase === 'prep';
     var isRecording = st.phase === 'recording';
     var isDone = st.phase === 'done';
+    var prepLeft = isPrep ? (st.deadline ? remainingSeconds(st.deadline, st.now) : st.pausedPrepSec) : st.pausedPrepSec;
+    var speakLeft = isRecording ? (st.deadline ? remainingSeconds(st.deadline, st.now) : 0) : st.stoppedSpeakSec;
+    var prepUrgent = prepLeft <= 10;
+    var prepWarn = !prepUrgent && prepLeft <= 60;
+    var nextNum = ((st.idx + 1) % QUESTIONS.length) + 1;
+    var switchQLabel = (st.idx < QUESTIONS.length - 1 ? 'Next: Question ' : 'Back to Question ') + nextNum + ' of ' + QUESTIONS.length;
     return {
       setCanvas: this.setCanvas,
       onNotes: this.onNotes,
@@ -270,15 +293,19 @@ class Component extends DCLogic {
       toggleRecording: this.toggleRecording,
       switchQuestion: this.switchQuestion,
       qNum: q.id,
+      qTotal: QUESTIONS.length,
       qPosLabel: q.id + ' / ' + QUESTIONS.length,
       progressPct: Math.round((q.id / QUESTIONS.length) * 100) + '%',
       qTopic: q.topic,
       qPrompt: q.prompt,
-      notes: st.notes,
-      isPrep: isPrep,
-      isSpeakPhase: !isPrep,
-      prepTimerText: fmtTime(st.prepLeft),
-      speakTimerText: fmtTime(st.speakLeft),
+      notes: st.notesByIdx[st.idx] || '',
+      prepDisplay: isPrep ? 'flex' : 'none',
+      speakDisplay: isPrep ? 'none' : 'flex',
+      prepDot: prepUrgent ? '#C43440' : '#D98218',
+      prepLabelColor: prepUrgent ? '#C43440' : '#9A5B0A',
+      prepTimerColor: prepUrgent ? '#C43440' : prepWarn ? '#B46809' : '#2A2640',
+      prepTimerText: fmtTime(prepLeft),
+      speakTimerText: fmtTime(speakLeft),
       orbShadow: isRecording ? '0 10px 28px rgba(196,52,64,.26)' : '0 6px 18px rgba(91,79,217,.14)',
       dotClass: isRecording ? 'live-dot' : '',
       statusDot: isRecording ? '#C43440' : isDone ? '#1F9E80' : '#9A96AE',
@@ -286,7 +313,7 @@ class Component extends DCLogic {
       speakStatusLabel: isRecording ? 'Recording…' : 'Answer recorded ✓',
       recBg: isRecording ? '#C43440' : '#5B4FD9',
       recBtnLabel: isRecording ? 'Stop answer' : 'Record again',
-      switchQLabel: st.idx === 0 ? 'Next: Question 2 of 2' : 'Back to Question 1 of 2'
+      switchQLabel: switchQLabel
     };
   }
 }

@@ -29,17 +29,21 @@ a{color:#A8451B}a:hover{color:#863512}
 <div style="flex-grow: 1; display: flex; flex-direction: column; gap: 5px; min-width: 0">
 <div style="display: flex; justify-content: space-between; font-size: 11.5px; font-weight: 600">
 <span style="color: #A8451B; letter-spacing: .04em">HSK 1 · 阅读 第二部分</span>
-<span style="color: #57526B">第 {{activeNum}} / 40 题</span>
+<span style="color: #57526B">第 {{activeNum}} / {{examTotal}} 题</span>
 </div>
 <div style="height: 6px; border-radius: 3px; background: rgba(255,255,255,.72); overflow: hidden">
-<div style="width: 50%; height: 100%; background: #E07A4B; border-radius: 3px"></div>
+<div style="width: {{progressPct}}; height: 100%; background: #E07A4B; border-radius: 3px"></div>
 </div>
 </div>
-<div style="height: 36px; padding: 0 10px; border-radius: 12px; background: #FFFFFF; border: 1px solid #F1C4AC; display: flex; align-items: center; gap: 5px; flex-shrink: 0">
-<svg aria-hidden="true" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#B5481B" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="13" r="8"></circle><path d="M12 9v4l2.5 2"></path></svg>
-<span style="font: 600 12.5px 'Space Grotesk', sans-serif; color: #2A2640">{{sectionTimer}}</span>
+<div style="height: 36px; padding: 0 10px; border-radius: 12px; background: {{timerBg}}; border: 1px solid {{timerBorder}}; display: flex; align-items: center; gap: 5px; flex-shrink: 0">
+<svg aria-hidden="true" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="{{timerStroke}}" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="13" r="8"></circle><path d="M12 9v4l2.5 2"></path></svg>
+<span style="font: 600 12.5px 'Space Grotesk', sans-serif; color: {{timerCol}}">{{sectionTimer}}</span>
 </div>
 </header>
+
+<sc-if value="{{expired}}" hint-placeholder-val="{{ false }}">
+<div role="status" style="background: #FDF0EF; border: 1.5px solid #B5333A; border-radius: 13px; padding: 8px 12px; font-size: 12px; font-weight: 600; color: #B5333A; text-align: center">Time’s up — section submitted</div>
+</sc-if>
 
 <div role="tablist" aria-label="Reading part 2 questions" style="display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px">
 <sc-for list="{{navItems}}" as="n" hint-placeholder-count="5">
@@ -90,14 +94,27 @@ a{color:#A8451B}a:hover{color:#863512}
 </div>
 </x-dc>
 <script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+var EXAM_SECTIONS = [
+  { id: 'L', items: 20, min: 12 },
+  { id: 'R', items: 20, min: 20 }
+];
+var EXAM_TOTAL = EXAM_SECTIONS.reduce(function (s, x) { return s + x.items; }, 0);
+var INITIAL_SEC_LEFT = EXAM_SECTIONS[1].min * 60 - 85;
 function fmtDuration(sec) {
   var m = Math.floor(sec / 60);
   var s = sec % 60;
   return m + ':' + (s < 10 ? '0' : '') + s;
 }
+function timerStyle(secLeft) {
+  if (secLeft <= 60) return { bg: '#FDF0EF', border: '#B5333A', col: '#B5333A', stroke: '#B5333A' };
+  if (secLeft <= 300) return { bg: '#FFF0E6', border: '#E07A4B', col: '#A8451B', stroke: '#B5481B' };
+  return { bg: '#FFFFFF', border: '#F1C4AC', col: '#2A2640', stroke: '#B5481B' };
+}
 class Component extends DCLogic {
   constructor(p) {
     super(p);
+    var now = Date.now();
+    this.deadline = now + INITIAL_SEC_LEFT * 1000;
     this.questions = [
       { num: 26, tokens: [{ py: 'Zhège', zh: '这个' }, { py: 'píngguǒ', zh: '苹果' }, { py: 'duōshao', zh: '多少' }, { py: 'qián', zh: '钱' }, { py: '', zh: '？' }] },
       { num: 27, tokens: [{ py: 'Míngtiān', zh: '明天' }, { py: 'tiānqì', zh: '天气' }, { py: 'zěnmeyàng', zh: '怎么样' }, { py: '', zh: '？' }] },
@@ -108,25 +125,32 @@ class Component extends DCLogic {
     this.replyDefs = [
       { letter: 'A', tokens: [{ py: 'Míngtiān', zh: '明天' }, { py: 'huì', zh: '会' }, { py: 'xiàyǔ', zh: '下雨' }, { py: '', zh: '。' }] },
       { letter: 'B', tokens: [{ py: 'Tā', zh: '他' }, { py: 'zài', zh: '在' }, { py: 'yīyuàn', zh: '医院' }, { py: 'gōngzuò', zh: '工作' }, { py: '', zh: '。' }] },
-      { letter: 'C', tokens: [{ py: 'Bù kèqi', zh: '不客气' }, { py: '', zh: '，' }, { py: 'zàijiàn', zh: '再见' }, { py: '', zh: '！' }] },
+      { letter: 'C', tokens: [{ py: 'Bú kèqi', zh: '不客气' }, { py: '', zh: '，' }, { py: 'zàijiàn', zh: '再见' }, { py: '', zh: '！' }] },
       { letter: 'D', tokens: [{ py: 'Wǔ', zh: '五' }, { py: 'kuài', zh: '块' }, { py: 'qián', zh: '钱' }, { py: '', zh: '。' }] },
       { letter: 'E', tokens: [{ py: 'Wǒ', zh: '我' }, { py: 'xiǎng', zh: '想' }, { py: 'hē', zh: '喝' }, { py: 'niúnǎi', zh: '牛奶' }, { py: '', zh: '。' }] },
       { letter: 'F', tokens: [{ py: 'Xiànzài', zh: '现在' }, { py: 'bā', zh: '八' }, { py: 'diǎn', zh: '点' }, { py: 'bàn', zh: '半' }, { py: '', zh: '。' }] }
     ];
     this.timer = null;
-    this.state = { idx: 0, answers: { 0: 'D', 1: null, 2: null, 3: null, 4: null }, secLeft: 1115 };
+    this.state = { idx: 0, answers: { 0: 'D', 1: null, 2: null, 3: null, 4: null }, now: now };
     this.prevItem = () => this.setState({ idx: Math.max(0, this.state.idx - 1) });
+  }
+  remainingSec(now) {
+    return Math.max(0, Math.ceil((this.deadline - now) / 1000));
   }
   componentDidMount() {
     var self = this;
     this.timer = setInterval(function () {
-      if (self.state.secLeft > 0) self.setState({ secLeft: self.state.secLeft - 1 });
+      var now = Date.now();
+      if (self.remainingSec(now) === 0 && self.timer) { clearInterval(self.timer); self.timer = null; }
+      self.setState({ now: now });
     }, 1000);
   }
   componentWillUnmount() { if (this.timer) { clearInterval(this.timer); this.timer = null; } }
   renderVals() {
     var self = this, st = this.state;
-    var sectionTimer = fmtDuration(st.secLeft);
+    var secLeft = this.remainingSec(st.now);
+    var expired = secLeft === 0;
+    var tSt = timerStyle(secLeft);
     var active = this.questions[st.idx];
     var usedBy = {};
     this.questions.forEach(function (q, i) { if (st.answers[i]) usedBy[st.answers[i]] = q.num; });
@@ -156,6 +180,7 @@ class Component extends DCLogic {
         textCol: usedOther ? '#7A758D' : '#2A2640',
         shadow: isCur ? '0 4px 12px rgba(181,72,27,.15)' : '0 2px 6px rgba(210,105,58,.05)',
         pick: function () {
+          if (self.remainingSec(Date.now()) === 0) return;
           var next = Object.assign({}, st.answers);
           Object.keys(next).forEach(function (k) { if (next[k] === r.letter) next[k] = null; });
           next[st.idx] = r.letter;
@@ -165,7 +190,11 @@ class Component extends DCLogic {
       };
     });
     return {
-      sectionTimer: sectionTimer,
+      examTotal: EXAM_TOTAL,
+      progressPct: Math.round((active.num / EXAM_TOTAL) * 100) + '%',
+      sectionTimer: fmtDuration(secLeft),
+      timerBg: tSt.bg, timerBorder: tSt.border, timerCol: tSt.col, timerStroke: tSt.stroke,
+      expired: expired,
       activeNum: active.num,
       activeAnsLabel: st.answers[st.idx] ? ('Picked ' + st.answers[st.idx]) : 'Unanswered',
       qTokens: active.tokens,

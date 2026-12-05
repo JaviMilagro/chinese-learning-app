@@ -121,13 +121,22 @@ var RATING_TONES = {
   easy: { bg: '#E6F3FF', color: '#185087' }
 };
 
+function levelById(id) {
+  var found = LEVELS.find(function (l) { return l.level === id; });
+  if (!found) throw new Error('Unknown HSK level: ' + id);
+  return found;
+}
 // docs/srs.md: single shared scheduling rule
 function roundHalfUp(x) { return Math.floor(x + 0.5); }
+function clampEase(e) { return Math.max(1.3, Math.min(2.8, Math.round(e * 100) / 100)); }
 function srsSchedule(state, rating) {
-  var days;
+  var lapses = state.lapses || 0;
   if (rating === 'again') {
-    days = 1;
-  } else if (state.reps === 0) {
+    var wasLearned = state.reps > 0 || state.intervalDays > 0;
+    return { reps: 0, intervalDays: 1, ease: clampEase(state.ease - 0.2), lapses: lapses + (wasLearned ? 1 : 0) };
+  }
+  var days;
+  if (state.reps === 0) {
     days = rating === 'hard' ? 1 : rating === 'good' ? 2 : 4;
   } else {
     var goodDays = Math.max(state.intervalDays + 1, roundHalfUp(state.intervalDays * state.ease));
@@ -135,9 +144,16 @@ function srsSchedule(state, rating) {
     else if (rating === 'good') days = goodDays;
     else days = Math.max(goodDays + 1, roundHalfUp(state.intervalDays * state.ease * 1.3));
   }
-  return Math.min(180, days);
+  var easeDelta = rating === 'hard' ? -0.15 : rating === 'easy' ? 0.15 : 0;
+  return { reps: state.reps + 1, intervalDays: Math.min(180, days), ease: clampEase(state.ease + easeDelta), lapses: lapses };
 }
-function formatDueTitle(days) { return days === 1 ? 'Tomorrow' : ('In ' + days + ' days'); }
+function srsStatus(state) {
+  if (state.intervalDays >= 21) return 'mastered';
+  if (state.intervalDays > 0) return 'learning';
+  return 'new';
+}
+function formatDue(days) { return days === 1 ? 'tomorrow' : ('in ' + days + ' days'); }
+function capitalize(s) { return s ? (s.charAt(0).toUpperCase() + s.slice(1)) : ''; }
 function plural(n, one, many) { return n + ' ' + (n === 1 ? one : many); }
 
 // All characters verified handwriteLevel === 3 in data/hsk/2025/characters.json
@@ -146,10 +162,10 @@ var DUE_MISTAKES = [
   { char: '答', pinyin: 'dá', meaning: 'answer, reply', note: 'Last: 3 mistakes in Recall', rating: 'hard' }
 ];
 var SCHEDULED_ITEMS = [
-  { char: '选', pinyin: 'xuǎn', meaning: 'choose, pick', note: 'Last: 1 mistake in Recall', rating: 'good', srsState: { reps: 0, intervalDays: 0, ease: 2.5 } },
-  { char: '安', pinyin: 'ān', meaning: 'safe, calm', note: 'Last: perfect from memory', rating: 'easy', srsState: { reps: 0, intervalDays: 0, ease: 2.5 } },
-  { char: '变', pinyin: 'biàn', meaning: 'change', note: 'Mastered · clean recall', rating: 'good', srsState: { reps: 3, intervalDays: 10, ease: 2.35 } },
-  { char: '化', pinyin: 'huà', meaning: 'transform', note: 'Mastered · perfect from memory', rating: 'easy', srsState: { reps: 3, intervalDays: 10, ease: 2.35 } }
+  { char: '选', pinyin: 'xuǎn', meaning: 'choose, pick', detail: '1 mistake in Recall', rating: 'good', srsState: { reps: 0, intervalDays: 0, ease: 2.5, lapses: 0 } },
+  { char: '安', pinyin: 'ān', meaning: 'safe, calm', detail: 'perfect from memory', rating: 'easy', srsState: { reps: 0, intervalDays: 0, ease: 2.5, lapses: 0 } },
+  { char: '变', pinyin: 'biàn', meaning: 'change', detail: 'clean recall', rating: 'good', srsState: { reps: 3, intervalDays: 10, ease: 2.35, lapses: 0 } },
+  { char: '化', pinyin: 'huà', meaning: 'transform', detail: 'perfect from memory', rating: 'easy', srsState: { reps: 3, intervalDays: 10, ease: 2.35, lapses: 0 } }
 ];
 
 class Component extends DCLogic {
@@ -161,7 +177,7 @@ class Component extends DCLogic {
   }
   renderVals() {
     var isDue = this.state.tab === 'due';
-    var curLevel = LEVELS.find(function (l) { return l.level === CURRENT_LEVEL; }) || LEVELS[0];
+    var curLevel = levelById(CURRENT_LEVEL);
     var dueItems = DUE_MISTAKES.map(function (it) {
       var tone = RATING_TONES[it.rating];
       return {
@@ -171,10 +187,12 @@ class Component extends DCLogic {
     });
     var upcoming = SCHEDULED_ITEMS.map(function (it) {
       var tone = RATING_TONES[it.rating];
-      var days = srsSchedule(it.srsState, it.rating);
+      var nextState = srsSchedule(it.srsState, it.rating);
+      var status = srsStatus(nextState);
+      var note = status === 'mastered' ? ('Mastered · ' + it.detail) : ('Last: ' + it.detail);
       return {
-        char: it.char, pinyin: it.pinyin, meaning: it.meaning, note: it.note,
-        due: formatDueTitle(days), pillBg: tone.bg, pillColor: tone.color
+        char: it.char, pinyin: it.pinyin, meaning: it.meaning, note: note,
+        due: capitalize(formatDue(nextState.intervalDays)), pillBg: tone.bg, pillColor: tone.color
       };
     });
     return {

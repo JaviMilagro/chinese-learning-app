@@ -15,7 +15,7 @@ body{margin:0;background:#EEE8FF}
 a{color:#5B4FD9}a:hover{color:#3F35A8}
 </style>
 </helmet>
-<div style="position: relative; isolation: isolate; overflow: hidden; width: 390px; height: 844px; box-sizing: border-box; background: linear-gradient(160deg, #F4F0FF 0%, #E4DCFF 100%); font-family: Inter, system-ui, sans-serif; color: #2A2640; display: flex; flex-direction: column; padding: 48px 20px 22px; gap: 11px">
+<div style="position: relative; isolation: isolate; overflow: hidden; width: 390px; height: 844px; box-sizing: border-box; background: linear-gradient(160deg, #F4F0FF 0%, #E4DCFF 100%); font-family: Inter, system-ui, sans-serif; color: #2A2640; display: flex; flex-direction: column; padding: 46px 20px 20px; gap: 10px">
 <svg aria-hidden="true" width="300" height="300" viewBox="0 0 124 124" style="position: absolute; z-index: -1; right: -70px; bottom: -40px; transform: rotate(-8deg)"><rect x="2" y="2" width="120" height="120" rx="6" fill="rgba(255,255,255,0.45)" stroke="#C9653F" stroke-opacity=".35" stroke-width="1"></rect><path d="M62 2V122M2 62H122" stroke="#C9653F" stroke-opacity=".28" stroke-width=".6" stroke-dasharray="3 3"></path><path d="M2 2L122 122M122 2L2 122" stroke="#C9653F" stroke-opacity=".18" stroke-width=".6" stroke-dasharray="3 3"></path></svg>
 <span aria-hidden="true" style="position: absolute; z-index: -1; right: -70px; bottom: -40px; width: 300px; height: 300px; display: flex; align-items: center; justify-content: center; font-family: 'Ma Shan Zheng', 'Noto Sans SC', serif; font-size: 250px; line-height: 1; color: #6A5AE0; opacity: .22; transform: rotate(-8deg)">写</span>
 
@@ -30,14 +30,13 @@ a{color:#5B4FD9}a:hover{color:#3F35A8}
 <a href="WritingSummary.dc.html" style="height: 44px; padding: 0 14px; border-radius: 22px; background: #FFFFFF; color: #5B4FD9; text-decoration: none; display: flex; align-items: center; justify-content: center; font: 600 13px Inter, sans-serif; box-shadow: 0 2px 8px rgba(106,90,224,.12); flex-shrink: 0">Finish</a>
 </header>
 
-<section style="background: #FFFFFF; border-radius: 22px; padding: 14px 16px; display: flex; flex-direction: column; gap: 10px; box-shadow: 0 6px 20px rgba(106,90,224,.10)">
-<div style="display: flex; align-items: flex-start; gap: 10px">
-<div style="display: flex; flex-direction: column; gap: 6px; flex-grow: 1; min-width: 0">
-<div style="display: flex; align-items: center; gap: 6px; flex-wrap: wrap">
+<section style="background: #FFFFFF; border-radius: 22px; padding: 12px 16px; display: flex; flex-direction: column; gap: 8px; box-shadow: 0 6px 20px rgba(106,90,224,.10)">
+<div style="display: flex; align-items: center; justify-content: space-between; gap: 6px">
 <span style="padding: 2px 8px; border-radius: 8px; background: #F1EDFF; color: #5B4FD9; font-size: 11px; font-weight: 600">HSK 3 · Writing 1</span>
 <span style="font-size: 11px; color: #6B6680">Write the missing character</span>
 </div>
-<div style="display: flex; flex-wrap: wrap; align-items: flex-end; gap: 2px; font-family: 'Noto Sans SC', sans-serif; font-size: 22px; font-weight: 500; line-height: 1.3; color: #2A2640">
+<div style="display: flex; align-items: center; gap: 10px">
+<div style="display: flex; flex-wrap: wrap; align-items: flex-end; gap: 2px; flex-grow: 1; min-width: 0; font-family: 'Noto Sans SC', sans-serif; font-size: 21px; font-weight: 500; line-height: 1.3; color: #2A2640">
 <span>{{sentenceBefore}}</span>
 <span style="display: inline-flex; flex-direction: column; align-items: center; margin: 0 4px">
 <span style="font-family: Inter, sans-serif; font-size: 13px; font-weight: 600; color: #5B4FD9; line-height: 1.1; margin-bottom: 2px">{{pinyin}}</span>
@@ -45,19 +44,18 @@ a{color:#5B4FD9}a:hover{color:#3F35A8}
 </span>
 <span>{{sentenceAfter}}</span>
 </div>
+<div style="display: flex; align-items: center; gap: 6px; flex-shrink: 0">
+<button type="button" onClick="{{playNormal}}" aria-pressed="{{playingNormal}}" aria-label="{{audioAria}}" style="width: 44px; height: 44px; border-radius: 22px; border: 0; background: {{audioBg}}; box-shadow: {{audioShadow}}; display: flex; align-items: center; justify-content: center; cursor: pointer">
+<svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="{{audioStroke}}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9H4z"></path><path d="M16.5 8.5a5 5 0 0 1 0 7"></path><sc-if value="{{playingNormal}}" hint-placeholder-val="{{ false }}"><path d="M19.5 5.5a9 9 0 0 1 0 13"></path></sc-if></svg>
+</button>
+<button type="button" onClick="{{playSlow}}" aria-pressed="{{playingSlow}}" aria-label="{{slowAria}}" style="min-width: 44px; height: 44px; padding: 0 9px; border-radius: 14px; border: 1px solid {{slowBorder}}; background: {{slowBg}}; font: 600 12px Inter, sans-serif; color: {{slowColor}}; cursor: pointer; box-sizing: border-box">{{slowLabel}}</button>
+</div>
+</div>
 <div style="display: flex; align-items: center; gap: 8px">
-<button type="button" onClick="{{toggleHint}}" aria-expanded="{{showHint}}" style="height: 28px; padding: 0 9px; border-radius: 9px; border: 1px solid #DFD9F2; background: #F6F5FB; font: 600 11px Inter, sans-serif; color: #5B4FD9; cursor: pointer">{{hintBtnLabel}}</button>
+<button type="button" onClick="{{toggleHint}}" aria-expanded="{{showHint}}" style="height: 44px; padding: 0 12px; border-radius: 12px; border: 1px solid #DFD9F2; background: #F6F5FB; font: 600 12px Inter, sans-serif; color: #5B4FD9; cursor: pointer">{{hintBtnLabel}}</button>
 <sc-if value="{{playing}}" hint-placeholder-val="{{ false }}">
 <span style="font-size: 12px; font-weight: 600; color: #5B4FD9">{{playingLabel}}</span>
 </sc-if>
-</div>
-</div>
-<div style="display: flex; flex-direction: column; gap: 5px; flex-shrink: 0; align-items: center">
-<button type="button" onClick="{{playNormal}}" aria-pressed="{{playingNormal}}" aria-label="{{audioAria}}" style="width: 46px; height: 46px; border-radius: 23px; border: 0; background: {{audioBg}}; box-shadow: {{audioShadow}}; display: flex; align-items: center; justify-content: center; cursor: pointer">
-<svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="{{audioStroke}}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9H4z"></path><path d="M16.5 8.5a5 5 0 0 1 0 7"></path><sc-if value="{{playingNormal}}" hint-placeholder-val="{{ false }}"><path d="M19.5 5.5a9 9 0 0 1 0 13"></path></sc-if></svg>
-</button>
-<button type="button" onClick="{{playSlow}}" aria-pressed="{{playingSlow}}" aria-label="Play pronunciation slowly at 0.75x" style="height: 24px; padding: 0 8px; border-radius: 10px; border: 1px solid {{slowBorder}}; background: {{slowBg}}; font: 600 10.5px Inter, sans-serif; color: {{slowColor}}; cursor: pointer">0.75×</button>
-</div>
 </div>
 <sc-if value="{{showHint}}" hint-placeholder-val="{{ false }}">
 <div style="border-top: 1px solid #F0ECF8; padding-top: 8px; font-size: 12.5px; color: #4A4560">
@@ -103,6 +101,7 @@ var CHAR_DATA = {"strokes": ["M 489 587 Q 504 614 518 634 Q 525 646 513 657 Q 47
 
 // docs/srs.md: single shared SRS & Writing rating rule
 function roundHalfUp(x) { return Math.floor(x + 0.5); }
+function clampEase(e) { return Math.max(1.3, Math.min(2.8, Math.round(e * 100) / 100)); }
 function writingRating(sig) {
   if (sig.gaveUp || sig.recallMistakes >= 5) return 'again';
   if (sig.recallMistakes >= 3 || (sig.recallMistakes >= 1 && sig.traceNeededHelp)) return 'hard';
@@ -110,10 +109,13 @@ function writingRating(sig) {
   return 'easy';
 }
 function srsSchedule(state, rating) {
-  var days;
+  var lapses = state.lapses || 0;
   if (rating === 'again') {
-    days = 1;
-  } else if (state.reps === 0) {
+    var wasLearned = state.reps > 0 || state.intervalDays > 0;
+    return { reps: 0, intervalDays: 1, ease: clampEase(state.ease - 0.2), lapses: lapses + (wasLearned ? 1 : 0) };
+  }
+  var days;
+  if (state.reps === 0) {
     days = rating === 'hard' ? 1 : rating === 'good' ? 2 : 4;
   } else {
     var goodDays = Math.max(state.intervalDays + 1, roundHalfUp(state.intervalDays * state.ease));
@@ -121,30 +123,38 @@ function srsSchedule(state, rating) {
     else if (rating === 'good') days = goodDays;
     else days = Math.max(goodDays + 1, roundHalfUp(state.intervalDays * state.ease * 1.3));
   }
-  return Math.min(180, days);
+  var easeDelta = rating === 'hard' ? -0.15 : rating === 'easy' ? 0.15 : 0;
+  return { reps: state.reps + 1, intervalDays: Math.min(180, days), ease: clampEase(state.ease + easeDelta), lapses: lapses };
 }
-function formatDueLower(days) { return days === 1 ? 'tomorrow' : ('in ' + days + ' days'); }
+function formatDue(days) { return days === 1 ? 'tomorrow' : ('in ' + days + ' days'); }
+function formatRate(rate) { return rate + '×'; }
 function plural(n, one, many) { return n + ' ' + (n === 1 ? one : many); }
 
 class Component extends DCLogic {
   constructor(p) {
     super(p);
-    this.state = { status: 'Write the missing character, no hints', ok: true, result: null, audioMode: null, showHint: false };
+    this.state = {
+      status: 'Write the missing character, no hints', ok: true,
+      phase: 'writing', priorMistakes: 0, curRunMistakes: 0, gaveUp: false,
+      audioMode: null, showHint: false
+    };
     this.el = null; this.w = null; this.audioTimer = null; this.bootTimer = null; this.unmounted = false;
-    this.priorMistakes = 0; this.curRunMistakes = 0; this.gaveUp = false;
     this.setTarget = (el) => { this.el = el; };
     this.toggleHint = () => this.setState({ showHint: !this.state.showHint });
     this.restart = () => {
-      this.priorMistakes += this.curRunMistakes;
-      this.curRunMistakes = 0;
-      this.quiz();
+      var nextPrior = this.state.priorMistakes + this.state.curRunMistakes;
+      this.quiz(nextPrior, this.state.gaveUp);
     };
     this.giveUp = () => {
       if (!this.w) return;
-      this.gaveUp = true;
       this.w.cancelQuiz();
-      var rating = writingRating({ recallMistakes: this.priorMistakes + this.curRunMistakes, gaveUp: true, traceNeededHelp: ITEM.traceNeededHelp });
-      this.setState({ status: 'Here it is (' + ITEM.char + '). Comes back ' + formatDueLower(srsSchedule(ITEM.srsState, rating)), ok: false, result: rating });
+      var totalMistakes = this.state.priorMistakes + this.state.curRunMistakes;
+      var rating = writingRating({ recallMistakes: totalMistakes, gaveUp: true, traceNeededHelp: ITEM.traceNeededHelp });
+      var nextState = srsSchedule(ITEM.srsState, rating);
+      this.setState({
+        gaveUp: true, phase: 'revealed', ok: false,
+        status: 'Here it is (' + ITEM.char + ' · ' + ITEM.pinyin + '). Comes back ' + formatDue(nextState.intervalDays)
+      });
       this.w.showCharacter();
     };
     this.playNormal = () => this.triggerAudio('normal');
@@ -169,7 +179,7 @@ class Component extends DCLogic {
           strokeColor: '#B5333A', drawingColor: '#2A2640', drawingWidth: 18, highlightColor: '#2FA36B',
           charDataLoader: function (c, onLoad) { Promise.resolve(CHAR_DATA).then(onLoad); }
         });
-        self.quiz();
+        self.quiz(0, false);
       } else if (tries++ < 50) {
         self.bootTimer = setTimeout(boot, 100);
       } else {
@@ -184,62 +194,70 @@ class Component extends DCLogic {
     if (this.audioTimer) { clearTimeout(this.audioTimer); this.audioTimer = null; }
     if (this.w) this.w.cancelQuiz();
   }
-  quiz() {
+  quiz(priorMistakes, gaveUp) {
     if (!this.w) return;
     var totalStrokes = CHAR_DATA.strokes.length;
     this.w.hideCharacter();
-    var startMsg = this.priorMistakes > 0
-      ? ('Try again · total mistakes: ' + this.priorMistakes)
+    var startMsg = priorMistakes > 0
+      ? ('Try again · total mistakes: ' + priorMistakes)
       : 'Write the missing character, no hints';
-    this.setState({ status: startMsg, ok: !this.gaveUp && this.priorMistakes < 3, result: this.gaveUp ? 'again' : null });
+    this.setState({
+      priorMistakes: priorMistakes, curRunMistakes: 0, phase: 'writing',
+      status: startMsg, ok: !gaveUp && priorMistakes < 3
+    });
     this.w.quiz({
       showHintAfterMisses: false, highlightOnComplete: true,
       onMistake: (d) => {
-        this.curRunMistakes = d.totalMistakes;
-        var total = this.priorMistakes + d.totalMistakes;
-        this.setState({ status: 'Not that stroke · mistakes: ' + total, ok: false });
+        var total = this.state.priorMistakes + d.totalMistakes;
+        this.setState({ curRunMistakes: d.totalMistakes, status: 'Not that stroke · mistakes: ' + total, ok: false });
       },
       onCorrectStroke: (d) => this.setState({ status: 'Stroke ' + (d.strokeNum + 1) + ' of ' + totalStrokes, ok: true }),
       onComplete: (d) => {
-        this.curRunMistakes = d.totalMistakes;
-        var m = this.priorMistakes + d.totalMistakes;
-        var rating = writingRating({ recallMistakes: m, gaveUp: this.gaveUp, traceNeededHelp: ITEM.traceNeededHelp });
-        var dueText = formatDueLower(srsSchedule(ITEM.srsState, rating));
-        var msg = this.gaveUp
+        var m = this.state.priorMistakes + d.totalMistakes;
+        var rating = writingRating({ recallMistakes: m, gaveUp: this.state.gaveUp, traceNeededHelp: ITEM.traceNeededHelp });
+        var dueText = formatDue(srsSchedule(ITEM.srsState, rating).intervalDays);
+        var msg = this.state.gaveUp
           ? 'Good practice · still comes back ' + dueText
           : rating === 'easy'
             ? 'Perfect from memory!'
             : rating === 'good'
               ? plural(m, 'mistake', 'mistakes') + ' · nice recall'
               : plural(m, 'mistake', 'mistakes') + ' · comes back ' + dueText;
-        this.setState({ ok: rating === 'easy' || rating === 'good', result: rating, status: msg });
+        this.setState({ curRunMistakes: d.totalMistakes, phase: 'complete', ok: rating === 'easy' || rating === 'good', status: msg });
       }
     });
   }
   renderVals() {
-    var st = this.state, r = st.result;
-    var nextDays = r ? srsSchedule(ITEM.srsState, r) : 0;
+    var st = this.state;
+    var isResolved = st.phase !== 'writing';
+    var rating = isResolved
+      ? writingRating({ recallMistakes: st.priorMistakes + st.curRunMistakes, gaveUp: st.gaveUp, traceNeededHelp: ITEM.traceNeededHelp })
+      : null;
+    var nextDays = rating ? srsSchedule(ITEM.srsState, rating).intervalDays : 0;
     var playingNormal = st.audioMode === 'normal';
     var playingSlow = st.audioMode === 'slow';
     var playing = st.audioMode !== null;
+    var slowLabel = formatRate(SLOW_RATE);
     return {
       progressText: SESSION_POS + ' / ' + SESSION_TOTAL,
       progressWidth: Math.round((SESSION_POS / SESSION_TOTAL) * 100) + '%',
       char: ITEM.char, pinyin: ITEM.pinyin, tone: ITEM.tone, meaning: ITEM.meaning, examplePinyin: ITEM.examplePinyin,
       sentenceBefore: ITEM.sentenceBefore, sentenceAfter: ITEM.sentenceAfter, sentenceGloss: ITEM.sentenceGloss,
-      slotChar: r ? ITEM.char : '',
-      slotBg: r ? '#E3F4EB' : '#F8F7FC',
+      slotChar: isResolved ? ITEM.char : '',
+      slotBg: st.phase === 'complete' ? '#E3F4EB' : (st.phase === 'revealed' ? '#FBE5E3' : '#F8F7FC'),
       showHint: st.showHint, toggleHint: this.toggleHint,
       hintBtnLabel: st.showHint ? 'Hide meaning hint' : 'Meaning hint',
       setTarget: this.setTarget, restart: this.restart, giveUp: this.giveUp,
-      showNext: !!r, nextReview: r ? formatDueLower(nextDays) : '',
+      showNext: isResolved, nextReview: rating ? formatDue(nextDays) : '',
       playNormal: this.playNormal, playSlow: this.playSlow,
       playing: playing, playingNormal: playingNormal, playingSlow: playingSlow,
-      playingLabel: playingSlow ? 'Playing… (0.75×)' : 'Playing…',
+      playingLabel: playingSlow ? ('Playing… (' + slowLabel + ')') : 'Playing…',
       audioBg: playingNormal ? '#6A5AE0' : '#EFEBFF',
       audioStroke: playingNormal ? '#FFFFFF' : '#5B4FD9',
       audioShadow: playingNormal ? '0 0 0 4px rgba(106,90,224,.22)' : 'none',
       audioAria: playingNormal ? 'Playing pronunciation' : 'Play pronunciation',
+      slowLabel: slowLabel,
+      slowAria: playingSlow ? ('Playing pronunciation slowly at ' + slowLabel) : ('Play pronunciation slowly at ' + slowLabel),
       slowBg: playingSlow ? '#6A5AE0' : '#F6F5FB',
       slowBorder: playingSlow ? '#6A5AE0' : '#DFD9F2',
       slowColor: playingSlow ? '#FFFFFF' : '#5B4FD9',

@@ -38,7 +38,7 @@ a{color:#178067}a:hover{color:#11614E}
 <span style="font-size: 12.5px; color: #6B6680">{{clipSubtitle}}</span>
 <div style="display: flex; flex-wrap: wrap; gap: 6px; margin-top: 2px">
 <span style="font-size: 11px; font-weight: 600; color: #B83B33; background: #FFEAE4; padding: 3px 8px; border-radius: 8px">{{missedBadge}}</span>
-<span style="font-size: 11px; font-weight: 600; color: #146E58; background: #E3F7EF; padding: 3px 8px; border-radius: 8px">No transcript used</span>
+<span style="font-size: 11px; font-weight: 600; color: #146E58; background: #E3F7EF; padding: 3px 8px; border-radius: 8px">{{transcriptBadge}}</span>
 </div>
 </div>
 </section>
@@ -102,47 +102,151 @@ a{color:#178067}a:hover{color:#11614E}
 </div>
 </x-dc>
 <script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
-// docs/srs.md, Worked examples (New item: Again 1d, Hard 1d, Good 2d, Easy 4d)
-var SRS_NEW_INTERVALS = { again: 1, hard: 1, good: 2, easy: 4 };
+var LEVELS = [
+  { level: 1, label: 'HSK 1', words: 300 },
+  { level: 2, label: 'HSK 2', words: 500 },
+  { level: 3, label: 'HSK 3', words: 1000 },
+  { level: 4, label: 'HSK 4', words: 2000 },
+  { level: 5, label: 'HSK 5', words: 3600 },
+  { level: 6, label: 'HSK 6', words: 5400 },
+  { level: 7, label: 'HSK 7–9', words: 11000 }
+];
 
 var CLIP = {
   id: 'hsk3-dialogue-cafe',
   level: 3,
-  levelLabel: 'HSK 3',
+  typeLabel: '6-TURN DIALOGUE · 2 SPEAKERS',
+  examPart: 'HSK 3 · Listening 2',
   titleEn: 'At the coffee shop',
   titleZh: '在咖啡店',
   titlePinyin: 'zài kāfēidiàn',
   lines: [
-    { id: 1, speaker: 'A', startSec: 0, endSec: 7, zh: '这里不但很安静，而且环境特别干净，我们坐在这儿吧。', py: 'Zhèlǐ búdàn hěn ānjìng, érqiě huánjìng tèbié gānjìng, wǒmen zuò zài zhèr ba.', en: "Not only is it very quiet here, the atmosphere is really clean too—let's sit here." },
-    { id: 2, speaker: 'B', startSec: 7, endSec: 14, zh: '好啊。你先看看菜单，想喝咖啡还是喝茶？', py: 'Hǎo a. Nǐ xiān kànkan càidān, xiǎng hē kāfēi háishi hē chá?', en: 'Sure. Take a look at the menu first—do you want coffee or tea?' },
-    { id: 3, speaker: 'A', startSec: 14, endSec: 21, zh: '我点一杯绿茶吧。下午喝咖啡的话，我晚上就睡不好。', py: 'Wǒ diǎn yī bēi lǜchá ba. Xiàwǔ hē kāfēi dehuà, wǒ wǎnshang jiù shuì bu hǎo.', en: "I'll order a cup of green tea. If I drink coffee in the afternoon, I can't sleep well at night." },
-    { id: 4, speaker: 'B', startSec: 21, endSec: 28, zh: '我跟你一样，也喝绿茶。再来两块蛋糕，怎么样？', py: 'Wǒ gēn nǐ yíyàng, yě hē lǜchá. Zài lái liǎng kuài dàngāo, zěnmeyàng?', en: "Same as you, I'll have green tea too. Let's also get two pieces of cake—how does that sound?" },
-    { id: 5, speaker: 'A', startSec: 28, endSec: 35, zh: '太好了！喝完茶以后，你今天下午还有别的打算吗？', py: 'Tài hǎo le! Hē wán chá yǐhòu, nǐ jīntiān xiàwǔ hái yǒu biéde dǎsuàn ma?', en: 'Great! After we finish our tea, do you have any other plans this afternoon?' },
-    { id: 6, speaker: 'B', startSec: 35, endSec: 42, zh: '我们先去旁边的书店看看新书，然后一起去吃晚饭吧。', py: 'Wǒmen xiān qù pángbiān de shūdiàn kànkan xīn shū, ránhòu yìqǐ qù chī wǎnfàn ba.', en: "Let's first go to the bookstore next door to look at new books, and then go get dinner together." }
+    { id: 1, speaker: 'A', startSec: 0, endSec: 7, bars: [14, 28, 38, 22], zh: '这里不但很安静，而且环境特别干净，我们坐在这儿吧。', py: 'Zhèlǐ búdàn hěn ānjìng, érqiě huánjìng tèbié gānjìng, wǒmen zuò zài zhèr ba.', en: "Not only is it very quiet here, the atmosphere is really clean too—let's sit here." },
+    { id: 2, speaker: 'B', startSec: 7, endSec: 14, bars: [18, 32, 24, 16], zh: '好啊。你先看看菜单，想喝咖啡还是喝茶？', py: 'Hǎo a. Nǐ xiān kànkan càidān, xiǎng hē kāfēi háishi hē chá?', en: 'Sure. Take a look at the menu first—do you want coffee or tea?' },
+    { id: 3, speaker: 'A', startSec: 14, endSec: 21, bars: [22, 40, 34, 20], zh: '我点一杯绿茶吧。下午喝咖啡的话，我晚上就睡不好。', py: 'Wǒ diǎn yī bēi lǜchá ba. Xiàwǔ hē kāfēi dehuà, wǒ wǎnshang jiù shuì bu hǎo.', en: "I'll order a cup of green tea. If I drink coffee in the afternoon, I can't sleep well at night." },
+    { id: 4, speaker: 'B', startSec: 21, endSec: 28, bars: [16, 36, 28, 18], zh: '我跟你一样，也喝绿茶。再来两块蛋糕，怎么样？', py: 'Wǒ gēn nǐ yíyàng, yě hē lǜchá. Zài lái liǎng kuài dàngāo, zěnmeyàng?', en: "Same as you, I'll have green tea too. Let's also get two pieces of cake—how does that sound?" },
+    { id: 5, speaker: 'A', startSec: 28, endSec: 35, bars: [24, 38, 30, 16], zh: '太好了！喝完茶以后，你今天下午还有别的打算吗？', py: 'Tài hǎo le! Hē wán chá yǐhòu, nǐ jīntiān xiàwǔ hái yǒu biéde dǎsuàn ma?', en: 'Great! After we finish our tea, do you have any other plans this afternoon?' },
+    { id: 6, speaker: 'B', startSec: 35, endSec: 42, bars: [20, 34, 26, 14], zh: '我们先去旁边的书店看看新书，然后一起去吃晚饭吧。', py: 'Wǒmen xiān qù pángbiān de shūdiàn kànkan xīn shū, ránhòu yìqǐ qù chī wǎnfàn ba.', en: "Let's first go to the bookstore next door to look at new books, and then go get dinner together." }
   ],
   questions: [
-    { id: 'q1', label: 'Q1', examPart: 'HSK 3 · Listening 2', evidenceLineId: 4, evidenceRange: null },
+    {
+      id: 'q1',
+      label: 'Q1',
+      examPart: 'HSK 3 · Listening 2',
+      isChineseOptions: true,
+      tag: 'QUESTION 1 · DETAIL',
+      promptPractice: '问：他们最后决定喝什么？',
+      promptExam: 'Listen to the spoken question (问 · wèn: …)',
+      hintPractice: 'Spoken in audio · Chinese-only options (no pinyin at HSK 3)',
+      hintExam: 'HSK 3 Listening 2 · question is spoken in audio',
+      correct: 1,
+      options: ['咖啡', '绿茶', '牛奶'],
+      evidenceLineIds: [3, 4],
+      evidenceRange: null,
+      evidenceQuotePy: null,
+      grammarRef: 'G3-074 · A跟B一样 (A gēn B yíyàng)',
+      grammarSummary: '绿茶 (lǜchá) · 我跟你一样，也喝绿茶 (Wǒ gēn nǐ yíyàng, yě hē lǜchá)',
+      explanation: 'both speakers order green tea ("Same as you, I\'ll have green tea too").'
+    },
     {
       id: 'q2',
       label: 'Q2',
       examPart: 'HSK 3 · Listening 2',
-      evidenceLineId: 3,
+      isChineseOptions: true,
+      tag: 'QUESTION 2 · REASON',
+      promptPractice: '问：女的为什么不喝咖啡？',
+      promptExam: 'Listen to the spoken question (问 · wèn: …)',
+      hintPractice: 'Spoken in audio · Chinese-only options (no pinyin at HSK 3)',
+      hintExam: 'HSK 3 Listening 2 · question is spoken in audio',
+      correct: 1,
+      options: ['这里没有咖啡', '下午喝了晚上睡不好', '咖啡太贵了'],
+      evidenceLineIds: [3],
       evidenceRange: [8, 23],
-      missHeader: 'MISSED IN Q2 · HSK 3 · LISTENING 2',
-      missPhrase: '……的话，就…… (G3-090) · 睡不好 (shuì bu hǎo, G3-061)',
-      missExplanation: ' — if she drinks coffee in the afternoon, she cannot sleep well at night.'
+      evidenceQuotePy: 'Xiàwǔ hē kāfēi dehuà, wǒ wǎnshang jiù shuì bu hǎo.',
+      grammarRef: 'G3-090 · G3-061',
+      grammarSummary: '……的话，就…… (… dehuà, jiù …, G3-090) · 睡不好 (shuì bu hǎo, G3-061)',
+      explanation: 'if she drinks coffee in the afternoon, she cannot sleep well at night.'
     },
-    { id: 'q3', label: 'Q3', examPart: null, evidenceLineId: 6, evidenceRange: null }
+    {
+      id: 'q3',
+      label: 'Q3',
+      examPart: null,
+      isChineseOptions: false,
+      tag: 'QUESTION 3 · TEACHING · NEXT PLAN',
+      promptPractice: 'What do they plan to do after finishing their tea?',
+      promptExam: 'What do they plan to do after finishing their tea?',
+      hintPractice: 'Listen for the sequence in the final line (先……，然后…… · xiān …, ránhòu …).',
+      hintExam: 'Teaching synthesis question · listen to the final turn.',
+      correct: 1,
+      options: [
+        'Go back to the office',
+        'Visit the bookstore next door, then have dinner together',
+        'Take the subway home',
+        'Go for a walk in the park'
+      ],
+      evidenceLineIds: [6],
+      evidenceRange: null,
+      evidenceQuotePy: null,
+      grammarRef: 'G3-082 · 先……，然后…… (xiān …, ránhòu …)',
+      grammarSummary: '先去旁边的书店看看新书，然后一起去吃晚饭 (Xiān qù pángbiān de shūdiàn kànkan xīn shū, ránhòu yìqǐ qù chī wǎnfàn, G3-082)',
+      explanation: 'first visit the bookstore next door, then have dinner together.'
+    }
   ]
 };
 
 var ATTEMPT = {
   missedQuestionIds: ['q2'],
-  srsRating: 'again'
+  maxTranscriptStage: 0,
+  usedSlowSpeed: false,
+  priorSrs: { reps: 0, intervalDays: 0, ease: 2.5, lapses: 0 }
 };
 
-function formatSrsDue(days) {
-  return days === 1 ? 'in 1 day (tomorrow)' : ('in ' + days + ' days');
+function levelById(id) {
+  var lv = LEVELS.find(function (l) { return l.level === id; });
+  if (!lv) throw new Error('Unknown HSK level: ' + id);
+  return lv;
+}
+var CLIP_LEVEL_LABEL = levelById(CLIP.level).label;
+
+// docs/srs.md, Next review
+function roundHalfUp(x) { return Math.floor(x + 0.5); }
+function clampEase(e) { return Math.round(Math.min(2.8, Math.max(1.3, e)) * 100) / 100; }
+function srsSchedule(state, rating) {
+  var days, reps = state.reps, ease = state.ease, lapses = state.lapses;
+  if (rating === 'again') {
+    days = 1;
+    reps = 0;
+    ease = clampEase(ease - 0.20);
+    if (state.reps >= 1) lapses += 1;
+  } else if (state.reps === 0) {
+    days = rating === 'hard' ? 1 : rating === 'good' ? 2 : 4;
+    reps = 1;
+    if (rating === 'hard') ease = clampEase(ease - 0.15);
+    else if (rating === 'easy') ease = clampEase(ease + 0.15);
+  } else {
+    var goodDays = Math.max(state.intervalDays + 1, roundHalfUp(state.intervalDays * state.ease));
+    if (rating === 'hard') {
+      days = Math.max(state.intervalDays + 1, roundHalfUp(state.intervalDays * 1.2));
+      ease = clampEase(ease - 0.15);
+    } else if (rating === 'good') {
+      days = goodDays;
+    } else {
+      days = Math.max(goodDays + 1, roundHalfUp(state.intervalDays * state.ease * 1.3));
+      ease = clampEase(ease + 0.15);
+    }
+    reps = state.reps + 1;
+  }
+  return { reps: reps, intervalDays: Math.min(180, days), ease: ease, lapses: lapses };
+}
+// docs/listening.md §4.4: pick SRS rating from attempt signals
+function listeningRating(attempt) {
+  if (attempt.missedQuestionIds.length > 0) return 'again';
+  if (attempt.maxTranscriptStage >= 3) return 'hard';
+  if (attempt.maxTranscriptStage > 0 || attempt.usedSlowSpeed) return 'good';
+  return 'easy';
+}
+function formatDue(days) {
+  return days === 1 ? 'tomorrow' : ('in ' + days + ' days');
 }
 function plural(n, word) {
   return n + ' ' + (n === 1 ? word : word + 's');
@@ -181,14 +285,17 @@ class Component extends DCLogic {
     var caughtByLine = {};
     CLIP.questions.forEach(function (q) {
       var isMissed = ATTEMPT.missedQuestionIds.indexOf(q.id) !== -1;
-      if (isMissed) missedByLine[q.evidenceLineId] = q;
-      else caughtByLine[q.evidenceLineId] = q;
+      q.evidenceLineIds.forEach(function (lineId) {
+        if (isMissed) missedByLine[lineId] = q;
+        else caughtByLine[lineId] = q;
+      });
     });
     var totalQ = CLIP.questions.length;
     var missedCount = ATTEMPT.missedQuestionIds.length;
     var score = totalQ - missedCount;
-    var nextDays = SRS_NEW_INTERVALS[ATTEMPT.srsRating];
-    var scheduleText = 'Added to missed-clip review · due ' + formatSrsDue(nextDays);
+    var rating = listeningRating(ATTEMPT);
+    var nextSrs = srsSchedule(ATTEMPT.priorSrs, rating);
+    var scheduleText = 'Added to missed-clip review · due ' + formatDue(nextSrs.intervalDays);
 
     var enriched = CLIP.lines.map(function (ln) {
       var missQ = missedByLine[ln.id] || null;
@@ -199,6 +306,9 @@ class Component extends DCLogic {
       var tag = missQ
         ? ('Missed · ' + missQ.label)
         : (caughtQ ? ('Caught · ' + caughtQ.label) : ('Context · Line ' + ln.id));
+      var missHeader = missQ
+        ? ('MISSED IN ' + missQ.label + (missQ.examPart ? (' · ' + missQ.examPart.toUpperCase()) : ''))
+        : '';
       return {
         ln: ln,
         missed: Boolean(missQ),
@@ -207,9 +317,9 @@ class Component extends DCLogic {
         zhMiss: hasHighlight ? ln.zh.slice(start, end) : '',
         zhAfter: hasHighlight ? ln.zh.slice(end) : '',
         tag: tag,
-        missHeader: missQ ? missQ.missHeader : '',
-        missPhrase: missQ ? missQ.missPhrase : '',
-        missExplanation: missQ ? missQ.missExplanation : '',
+        missHeader: missHeader,
+        missPhrase: missQ ? missQ.grammarSummary : '',
+        missExplanation: missQ ? (' — ' + missQ.explanation) : '',
         missSchedule: missQ ? scheduleText : ''
       };
     });
@@ -249,11 +359,12 @@ class Component extends DCLogic {
     });
 
     return {
-      headerLabel: 'REVIEW · ' + CLIP.levelLabel,
+      headerLabel: 'REVIEW · ' + CLIP_LEVEL_LABEL,
       scoreText: score + '/' + totalQ,
       scorePct: Math.round((score / totalQ) * 100) + '%',
       clipSubtitle: CLIP.titleEn + ' · ' + CLIP.titleZh + ' (' + CLIP.titlePinyin + ')',
       missedBadge: plural(missedCount, 'phrase') + ' missed',
+      transcriptBadge: ATTEMPT.maxTranscriptStage === 0 ? 'No transcript used' : ('Transcript layer ' + ATTEMPT.maxTranscriptStage),
       allLabel: 'All (' + CLIP.lines.length + ')',
       missedLabel: 'Missed (' + missedCount + ')',
       lines: lines,

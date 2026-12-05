@@ -35,19 +35,20 @@ a{color:#5B4FD9}a:hover{color:#3F35A8}
 </header>
 
 <nav aria-label="HSK Speaking 3 parts" style="flex-shrink: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px">
-<a href="TalkToMeSpeaking.dc.html" style="height: 34px; border-radius: 11px; background: #E4F7EF; border: 1px solid #BDEBD9; color: #156E58; text-decoration: none; font-size: 11.5px; font-weight: 600; display: flex; align-items: center; justify-content: center">1 · Repeat ✓</a>
-<span aria-current="step" style="height: 34px; border-radius: 11px; background: #5B4FD9; color: #FFFFFF; font-size: 11.5px; font-weight: 600; display: flex; align-items: center; justify-content: center">2 · Picture</span>
-<a href="TalkToMeSpeakingQuestions.dc.html" style="height: 34px; border-radius: 11px; background: rgba(255,255,255,0.82); border: 1px solid #DFDCF5; color: #57526B; text-decoration: none; font-size: 11.5px; font-weight: 600; display: flex; align-items: center; justify-content: center">3 · Questions</a>
+<a href="TalkToMeSpeaking.dc.html" style="height: 44px; border-radius: 12px; background: #E4F7EF; border: 1px solid #BDEBD9; color: #156E58; text-decoration: none; font-size: 11.5px; font-weight: 600; display: flex; align-items: center; justify-content: center">1 · Repeat ✓</a>
+<span aria-current="step" style="height: 44px; border-radius: 12px; background: #5B4FD9; color: #FFFFFF; font-size: 11.5px; font-weight: 600; display: flex; align-items: center; justify-content: center">2 · Picture</span>
+<a href="TalkToMeSpeakingQuestions.dc.html" style="height: 44px; border-radius: 12px; background: rgba(255,255,255,0.82); border: 1px solid #DFDCF5; color: #57526B; text-decoration: none; font-size: 11.5px; font-weight: 600; display: flex; align-items: center; justify-content: center">3 · Questions</a>
 </nav>
 
-<section style="background: #FFFFFF; border-radius: 24px; border: 1.5px solid #CFC8F7; padding: 15px; display: flex; flex-direction: column; gap: 11px; box-shadow: 0 8px 24px rgba(91,79,217,.10)">
+<section style="background: #FFFFFF; border-radius: 24px; border: 1.5px solid #CFC8F7; padding: 14px 15px; display: flex; flex-direction: column; gap: 10px; box-shadow: 0 8px 24px rgba(91,79,217,.10)">
 <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px">
 <span style="font-family: 'Noto Sans SC', sans-serif; font-size: 14px; font-weight: 600; color: #5B4FD9">第二部分 · 看图说话</span>
-<span style="font-size: 11.5px; font-weight: 600; color: #6B6680">No pinyin · 15 s</span>
+<span style="font-size: 11.5px; font-weight: 600; color: #6B6680">No pinyin · {{recordSec}} s</span>
 </div>
 
-<div role="img" aria-label="{{sceneAria}}" style="height: 176px; border-radius: 18px; border: 1px solid #DCE7F5; overflow: hidden; display: flex; align-items: center; justify-content: center; background: #EAF4FF">
-<svg aria-hidden="true" width="322" height="176" viewBox="0 0 322 176" fill="none">
+<div role="img" aria-label="{{sceneAria}}" style="height: 170px; border-radius: 18px; border: 1px solid {{sceneBorder}}; overflow: hidden; display: flex; align-items: center; justify-content: center; background: {{sceneBg}}">
+<sc-if value="{{isPic0}}" hint-placeholder-val="{{ true }}">
+<svg aria-hidden="true" width="322" height="170" viewBox="0 0 322 176" fill="none">
 <rect width="322" height="106" fill="#DCEEFF"></rect>
 <circle cx="272" cy="36" r="18" fill="#FFE082"></circle>
 <circle cx="52" cy="34" r="14" fill="#FFFFFF" fill-opacity=".85"></circle>
@@ -73,9 +74,127 @@ a{color:#5B4FD9}a:hover{color:#3F35A8}
 <text x="143" y="64" fill="#5B4FD9" font-family="Inter, sans-serif" font-size="15" font-weight="600">♪</text>
 <text x="157" y="54" fill="#3B74D8" font-family="Inter, sans-serif" font-size="13" font-weight="600">♫</text>
 </svg>
+</sc-if>
+<sc-if value="{{isPic1}}" hint-placeholder-val="{{ false }}">
+<svg aria-hidden="true" width="322" height="170" viewBox="0 0 322 176" fill="none">
+<rect width="322" height="118" fill="#FFF3E4"></rect>
+<rect y="118" width="322" height="58" fill="#EBD8C3"></rect>
+<rect x="22" y="18" width="66" height="54" rx="8" fill="#DCEEFF" stroke="#D4B89A" stroke-width="2"></rect>
+<path d="M55 18v54M22 45h66" stroke="#D4B89A" stroke-width="1.5"></path>
+<path d="M161 0v14" stroke="#8D5A36" stroke-width="2"></path>
+<ellipse cx="161" cy="26" rx="16" ry="12" fill="#E05A47" stroke="#A63224" stroke-width="1.5"></ellipse>
+<rect x="156" y="12" width="10" height="4" rx="1" fill="#F2C14E"></rect>
+<rect x="156" y="37" width="10" height="4" rx="1" fill="#F2C14E"></rect>
+<circle cx="96" cy="72" r="12" fill="#F7C9A9" stroke="#2A2640" stroke-width="2"></circle>
+<path d="M84 70 C 88 57, 104 57, 108 70" fill="#2A2640"></path>
+<rect x="80" y="86" width="32" height="34" rx="10" fill="#E07A4B" stroke="#2A2640" stroke-width="2"></rect>
+<circle cx="226" cy="72" r="12" fill="#F7C9A9" stroke="#2A2640" stroke-width="2"></circle>
+<path d="M214 70 C 218 57, 234 57, 238 70" fill="#2A2640"></path>
+<rect x="210" y="86" width="32" height="34" rx="10" fill="#5B4FD9" stroke="#2A2640" stroke-width="2"></rect>
+<ellipse cx="161" cy="128" rx="92" ry="28" fill="#D29B6B" stroke="#8D5A36" stroke-width="2"></ellipse>
+<rect x="154" y="152" width="14" height="24" fill="#8D5A36"></rect>
+<ellipse cx="161" cy="122" rx="30" ry="11" fill="#FFFFFF" stroke="#BFA58A" stroke-width="1.5"></ellipse>
+<ellipse cx="151" cy="121" rx="8" ry="4.5" fill="#F8E1B4" stroke="#C99A5B" stroke-width="1.2"></ellipse>
+<ellipse cx="163" cy="119" rx="8" ry="4.5" fill="#F8E1B4" stroke="#C99A5B" stroke-width="1.2"></ellipse>
+<ellipse cx="171" cy="123" rx="8" ry="4.5" fill="#F8E1B4" stroke="#C99A5B" stroke-width="1.2"></ellipse>
+<path d="M108 124 h24 a12 10 0 0 1 -24 0 z" fill="#FFFFFF" stroke="#4A7AE6" stroke-width="1.8"></path>
+<path d="M111 124 c3-6 15-6 18 0" fill="#F9F9F9" stroke="#D8D4CC" stroke-width="1"></path>
+<path d="M190 124 h24 a12 10 0 0 1 -24 0 z" fill="#FFFFFF" stroke="#4A7AE6" stroke-width="1.8"></path>
+<path d="M193 124 c3-6 15-6 18 0" fill="#F9F9F9" stroke="#D8D4CC" stroke-width="1"></path>
+<rect x="224" y="114" width="13" height="15" rx="3" fill="#B8EBD4" stroke="#1F9E80" stroke-width="1.6"></rect>
+<path d="M132 114 L 146 105 M134 117 L 148 109" stroke="#6D4C41" stroke-width="2" stroke-linecap="round"></path>
+<path d="M156 106 c-2-4 2-7 0-11 M166 105 c-2-4 2-7 0-11" stroke="#E07A4B" stroke-width="1.6" stroke-linecap="round" stroke-opacity=".6"></path>
+</svg>
+</sc-if>
+<sc-if value="{{isPic2}}" hint-placeholder-val="{{ false }}">
+<svg aria-hidden="true" width="322" height="170" viewBox="0 0 322 176" fill="none">
+<rect width="322" height="106" fill="#E3F2FF"></rect>
+<rect x="0" y="0" width="322" height="16" fill="#C9D9EE"></rect>
+<rect x="44" y="16" width="6" height="90" fill="#B0C4DE"></rect>
+<rect x="272" y="16" width="6" height="90" fill="#B0C4DE"></rect>
+<rect x="116" y="20" width="90" height="22" rx="5" fill="#2A3A63"></rect>
+<rect x="125" y="27" width="36" height="8" rx="2" fill="#4DD0E1"></rect>
+<rect x="167" y="27" width="30" height="8" rx="2" fill="#FFD166"></rect>
+<rect y="106" width="322" height="70" fill="#DFE6F0"></rect>
+<rect y="116" width="322" height="5" fill="#F4C430"></rect>
+<path d="M22 108 L 58 64 C 66 56, 78 54, 92 54 L 314 54 L 314 108 Z" fill="#FFFFFF" stroke="#4A6491" stroke-width="2"></path>
+<path d="M29 97 L 314 97 L 314 103 L 24 103 Z" fill="#3B74D8"></path>
+<path d="M56 72 L 84 62 L 94 74 L 54 74 Z" fill="#4A8FE7"></path>
+<rect x="108" y="64" width="34" height="18" rx="4" fill="#B8DCFF" stroke="#4A6491" stroke-width="1.5"></rect>
+<rect x="152" y="64" width="34" height="18" rx="4" fill="#B8DCFF" stroke="#4A6491" stroke-width="1.5"></rect>
+<rect x="196" y="64" width="28" height="42" rx="3" fill="#EEF4FC" stroke="#4A6491" stroke-width="1.6"></rect>
+<rect x="202" y="70" width="16" height="14" rx="2" fill="#9BC8FA"></rect>
+<rect x="236" y="64" width="34" height="18" rx="4" fill="#B8DCFF" stroke="#4A6491" stroke-width="1.5"></rect>
+<circle cx="156" cy="108" r="10" fill="#F7C9A9" stroke="#2A2640" stroke-width="2"></circle>
+<path d="M146 106 C 149 97, 163 97, 166 106" fill="#2A2640"></path>
+<rect x="145" y="120" width="22" height="28" rx="7" fill="#5B4FD9" stroke="#2A2640" stroke-width="2"></rect>
+<path d="M150 148 L 147 166 M161 148 L 165 166" stroke="#2A2640" stroke-width="3.5" stroke-linecap="round"></path>
+<rect x="122" y="136" width="16" height="26" rx="4" fill="#E07A4B" stroke="#2A2640" stroke-width="1.8"></rect>
+<path d="M130 136 v-12 h6" stroke="#2A2640" stroke-width="2" stroke-linecap="round"></path>
+<circle cx="242" cy="110" r="10" fill="#F7C9A9" stroke="#2A2640" stroke-width="2"></circle>
+<path d="M232 108 C 235 99, 249 99, 252 108" fill="#2A2640"></path>
+<rect x="231" y="122" width="22" height="26" rx="7" fill="#1F9E80" stroke="#2A2640" stroke-width="2"></rect>
+<path d="M236 148 L 233 166 M247 148 L 250 166" stroke="#2A2640" stroke-width="3.5" stroke-linecap="round"></path>
+</svg>
+</sc-if>
+<sc-if value="{{isPic3}}" hint-placeholder-val="{{ false }}">
+<svg aria-hidden="true" width="322" height="170" viewBox="0 0 322 176" fill="none">
+<rect width="322" height="130" fill="#F2F0FC"></rect>
+<rect y="130" width="322" height="46" fill="#E2DEF5"></rect>
+<rect x="20" y="18" width="76" height="62" rx="6" fill="#DCEEFF" stroke="#B7ACE8" stroke-width="2"></rect>
+<rect x="30" y="46" width="14" height="34" fill="#A6C8EE"></rect>
+<rect x="48" y="36" width="16" height="44" fill="#8FB8E8"></rect>
+<rect x="68" y="52" width="18" height="28" fill="#A6C8EE"></rect>
+<rect x="122" y="16" width="112" height="58" rx="6" fill="#FFFFFF" stroke="#B7ACE8" stroke-width="2"></rect>
+<rect x="132" y="26" width="42" height="8" rx="2" fill="#6A5AE0"></rect>
+<rect x="180" y="26" width="44" height="8" rx="2" fill="#D7F1E6"></rect>
+<rect x="132" y="40" width="28" height="8" rx="2" fill="#FFE0B2"></rect>
+<rect x="166" y="40" width="58" height="8" rx="2" fill="#DCEEFF"></rect>
+<rect x="132" y="54" width="66" height="8" rx="2" fill="#EFEFFF"></rect>
+<circle cx="96" cy="84" r="11" fill="#F7C9A9" stroke="#2A2640" stroke-width="2"></circle>
+<path d="M85 82 C 88 71, 104 71, 107 82" fill="#2A2640"></path>
+<rect x="81" y="97" width="30" height="30" rx="8" fill="#5B4FD9" stroke="#2A2640" stroke-width="2"></rect>
+<circle cx="232" cy="84" r="11" fill="#F7C9A9" stroke="#2A2640" stroke-width="2"></circle>
+<path d="M221 82 C 224 71, 240 71, 243 82" fill="#2A2640"></path>
+<rect x="217" y="97" width="30" height="30" rx="8" fill="#1F9E80" stroke="#2A2640" stroke-width="2"></rect>
+<rect x="46" y="122" width="230" height="14" rx="5" fill="#C9BFE8" stroke="#8C7FC9" stroke-width="1.8"></rect>
+<rect x="66" y="136" width="10" height="34" fill="#9E93C9"></rect>
+<rect x="246" y="136" width="10" height="34" fill="#9E93C9"></rect>
+<path d="M116 122 L 122 98 L 154 98 L 148 122 Z" fill="#4A4560" stroke="#2A2640" stroke-width="1.6"></path>
+<path d="M174 122 L 168 98 L 200 98 L 206 122 Z" fill="#4A4560" stroke="#2A2640" stroke-width="1.6"></path>
+<rect x="157" y="109" width="10" height="13" rx="2" fill="#E07A4B" stroke="#2A2640" stroke-width="1.5"></rect>
+</svg>
+</sc-if>
+<sc-if value="{{isPic4}}" hint-placeholder-val="{{ false }}">
+<svg aria-hidden="true" width="322" height="170" viewBox="0 0 322 176" fill="none">
+<rect width="322" height="122" fill="#F8F5EE"></rect>
+<rect y="122" width="322" height="54" fill="#DEC4A1"></rect>
+<rect x="28" y="20" width="76" height="72" rx="6" fill="#DCEEFF" stroke="#BFA58A" stroke-width="2"></rect>
+<path d="M66 20v72M28 56h76" stroke="#BFA58A" stroke-width="1.6"></path>
+<circle cx="84" cy="36" r="10" fill="#FFE082"></circle>
+<rect x="256" y="104" width="24" height="24" rx="4" fill="#C97B4B" stroke="#7A482B" stroke-width="1.6"></rect>
+<path d="M268 104 C 258 90, 256 78, 266 74 C 272 82, 272 92, 268 104 Z" fill="#3BA772"></path>
+<path d="M268 104 C 278 90, 284 82, 276 72 C 268 82, 266 92, 268 104 Z" fill="#1F9E80"></path>
+<rect x="24" y="114" width="44" height="36" rx="4" fill="#D9A875" stroke="#8C6239" stroke-width="1.8"></rect>
+<rect x="40" y="114" width="12" height="10" fill="#F3E5AB"></rect>
+<rect x="30" y="84" width="34" height="30" rx="4" fill="#E3B98A" stroke="#8C6239" stroke-width="1.8"></rect>
+<rect x="42" y="84" width="10" height="8" fill="#F3E5AB"></rect>
+<circle cx="136" cy="70" r="11" fill="#F7C9A9" stroke="#2A2640" stroke-width="2"></circle>
+<path d="M125 68 C 128 57, 144 57, 147 68" fill="#2A2640"></path>
+<rect x="124" y="83" width="24" height="34" rx="7" fill="#5B4FD9" stroke="#2A2640" stroke-width="2"></rect>
+<path d="M129 117 L 123 146 M143 117 L 148 146" stroke="#2A2640" stroke-width="3.8" stroke-linecap="round"></path>
+<rect x="138" y="92" width="34" height="26" rx="4" fill="#D9A875" stroke="#8C6239" stroke-width="1.8"></rect>
+<rect x="150" y="92" width="10" height="7" fill="#F3E5AB"></rect>
+<circle cx="212" cy="72" r="11" fill="#F7C9A9" stroke="#2A2640" stroke-width="2"></circle>
+<path d="M201 70 C 204 59, 220 59, 223 70" fill="#2A2640"></path>
+<rect x="200" y="85" width="24" height="34" rx="7" fill="#E07A4B" stroke="#2A2640" stroke-width="2"></rect>
+<path d="M205 119 L 200 146 M219 119 L 225 146" stroke="#2A2640" stroke-width="3.8" stroke-linecap="round"></path>
+<rect x="186" y="96" width="30" height="24" rx="4" fill="#E3B98A" stroke="#8C6239" stroke-width="1.8"></rect>
+</svg>
+</sc-if>
 </div>
 
-<p style="margin: 0; font-family: 'Noto Sans SC', sans-serif; font-size: 13.5px; color: #2A2640; line-height: 1.45; text-align: center">请用 15 秒钟描述这张图片。</p>
+<p style="margin: 0; font-family: 'Noto Sans SC', sans-serif; font-size: 14px; color: #2A2640; line-height: 1.45; text-align: center">请看这张照片，说一说你看到了什么。</p>
 </section>
 
 <section style="background: #FFFFFF; border-radius: 24px; border: 1px solid #DFDCF5; padding: 14px 16px; display: flex; flex-direction: column; gap: 10px; box-shadow: 0 6px 20px rgba(91,79,217,.08); flex-grow: 1; justify-content: center">
@@ -89,7 +208,7 @@ a{color:#5B4FD9}a:hover{color:#3F35A8}
 <span style="font-family: 'Space Grotesk', sans-serif; font-size: 24px; font-weight: 600; color: {{timerColor}}">{{timerText}}</span>
 </div>
 <span style="font-size: 12.5px; font-weight: 600; color: #57526B">{{statusLabel}}</span>
-<span style="font-size: 11.5px; color: #6B6680">Picture {{itemNum}} of 5 · {{sceneTag}}</span>
+<span style="font-size: 11.5px; color: #6B6680">Picture {{itemNum}} of {{itemCount}} · {{sceneTag}}</span>
 </div>
 </div>
 
@@ -110,13 +229,16 @@ a{color:#5B4FD9}a:hover{color:#3F35A8}
 </x-dc>
 <script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
 var PICTURE_ITEMS = [
-  { id: 1, tag: 'Health & Leisure', aria: 'Two friends jogging along a sunny autumn park path, one wearing headphones listening to music' },
-  { id: 2, tag: 'Dining', aria: 'Family eating dumplings and rice at a restaurant table' },
-  { id: 3, tag: 'Modern Transport', aria: 'Passengers boarding a high-speed train at a bright station platform' },
-  { id: 4, tag: 'Workplace', aria: 'Colleagues discussing a schedule around laptops in an office' },
-  { id: 5, tag: 'Housing', aria: 'Friends carrying boxes while moving into a new apartment' }
+  { id: 1, tag: 'Daily Life', bg: '#EAF4FF', border: '#DCE7F5', aria: 'Two friends jogging along a sunny autumn park path, one wearing headphones listening to music' },
+  { id: 2, tag: 'Daily Life', bg: '#FFF3E4', border: '#EED9BF', aria: 'Family eating dumplings and rice at a restaurant table' },
+  { id: 3, tag: 'Contemporary Society', bg: '#E3F2FF', border: '#CDE0F5', aria: 'Passengers boarding a high-speed train at a bright station platform' },
+  { id: 4, tag: 'Workplace', bg: '#F2F0FC', border: '#DBD5F5', aria: 'Colleagues discussing a schedule around laptops in an office' },
+  { id: 5, tag: 'Daily Life', bg: '#F8F5EE', border: '#E5DAC8', aria: 'Friends carrying boxes while moving into a new apartment' }
 ];
 var RECORD_SECONDS = 15;
+function remainingSeconds(deadline, now) {
+  return Math.max(0, Math.ceil((deadline - now) / 1000));
+}
 function fmtTime(sec) {
   var m = Math.floor(sec / 60), s = sec % 60;
   return m + ':' + (s < 10 ? '0' : '') + s;
@@ -203,33 +325,37 @@ class Component extends DCLogic {
     this.stopOrb = null;
     this.recInterval = null;
     this.setCanvas = (el) => { this.cv = el; };
-    this.state = { idx: 0, phase: 'ready', secLeft: RECORD_SECONDS };
+    this.state = { idx: 0, phase: 'ready', deadline: 0, now: Date.now(), stoppedSec: RECORD_SECONDS };
     this.toggleRecord = () => {
       var self = this;
       this.clearTimer();
       if (this.state.phase === 'recording') {
-        this.setState({ phase: 'done' });
+        var rem = this.state.deadline ? remainingSeconds(this.state.deadline, Date.now()) : 0;
+        this.setState({ phase: 'done', deadline: 0, stoppedSec: rem });
         return;
       }
-      this.setState({ phase: 'recording', secLeft: RECORD_SECONDS });
+      var startNow = Date.now();
+      var deadline = startNow + RECORD_SECONDS * 1000;
+      this.setState({ phase: 'recording', deadline: deadline, now: startNow, stoppedSec: RECORD_SECONDS });
       this.recInterval = setInterval(function () {
-        if (self.state.secLeft <= 1) {
+        var now = Date.now();
+        if (remainingSeconds(self.state.deadline, now) <= 0) {
           self.clearTimer();
-          self.setState({ secLeft: 0, phase: 'done' });
+          self.setState({ phase: 'done', deadline: 0, now: now, stoppedSec: 0 });
         } else {
-          self.setState({ secLeft: self.state.secLeft - 1 });
+          self.setState({ now: now });
         }
-      }, 1000);
+      }, 250);
     };
     this.prevItem = () => {
       if (this.state.idx <= 0) return;
       this.clearTimer();
-      this.setState({ idx: this.state.idx - 1, phase: 'ready', secLeft: RECORD_SECONDS });
+      this.setState({ idx: this.state.idx - 1, phase: 'ready', deadline: 0, stoppedSec: RECORD_SECONDS });
     };
     this.nextItem = () => {
       this.clearTimer();
       var nextIdx = (this.state.idx + 1) % PICTURE_ITEMS.length;
-      this.setState({ idx: nextIdx, phase: 'ready', secLeft: RECORD_SECONDS });
+      this.setState({ idx: nextIdx, phase: 'ready', deadline: 0, stoppedSec: RECORD_SECONDS });
     };
   }
   clearTimer() {
@@ -251,28 +377,38 @@ class Component extends DCLogic {
     var isRecording = st.phase === 'recording';
     var isDone = st.phase === 'done';
     var isFirst = st.idx === 0;
+    var secLeft = isRecording ? (st.deadline ? remainingSeconds(st.deadline, st.now) : 0) : isDone ? st.stoppedSec : RECORD_SECONDS;
     return {
       setCanvas: this.setCanvas,
       toggleRecord: this.toggleRecord,
       prevItem: this.prevItem,
       nextItem: this.nextItem,
       itemNum: item.id,
+      itemCount: PICTURE_ITEMS.length,
+      recordSec: RECORD_SECONDS,
       itemPosLabel: item.id + ' / ' + PICTURE_ITEMS.length,
       progressPct: Math.round((item.id / PICTURE_ITEMS.length) * 100) + '%',
       sceneTag: item.tag,
+      sceneBg: item.bg,
+      sceneBorder: item.border,
       sceneAria: item.aria,
+      isPic0: st.idx === 0,
+      isPic1: st.idx === 1,
+      isPic2: st.idx === 2,
+      isPic3: st.idx === 3,
+      isPic4: st.idx === 4,
       orbShadow: isRecording ? '0 8px 24px rgba(196,52,64,.26)' : '0 6px 16px rgba(91,79,217,.14)',
       dotClass: isRecording ? 'live-dot' : '',
       statusDot: isRecording ? '#C43440' : isDone ? '#1F9E80' : '#9A96AE',
-      timerText: fmtTime(st.secLeft),
+      timerText: fmtTime(secLeft),
       timerColor: isRecording ? '#C43440' : '#2A2640',
-      statusLabel: isRecording ? 'Recording description…' : isDone ? 'Description recorded ✓' : 'Ready · 15 s speaking time',
+      statusLabel: isRecording ? 'Recording description…' : isDone ? 'Description recorded ✓' : 'Ready · ' + RECORD_SECONDS + ' s speaking time',
       recBg: isRecording ? '#C43440' : '#5B4FD9',
-      recBtnLabel: isRecording ? 'Stop recording' : isDone ? 'Record picture again' : 'Start 15 s recording',
+      recBtnLabel: isRecording ? 'Stop recording' : isDone ? 'Record picture again' : 'Start ' + RECORD_SECONDS + ' s recording',
       isFirst: isFirst,
       prevColor: isFirst ? '#A5A0B8' : '#2A2640',
       prevCursor: isFirst ? 'default' : 'pointer',
-      nextItemLabel: st.idx < PICTURE_ITEMS.length - 1 ? 'Next picture (' + (item.id + 1) + ' / 5)' : 'Restart at picture 1'
+      nextItemLabel: st.idx < PICTURE_ITEMS.length - 1 ? 'Next picture (' + (item.id + 1) + ' / ' + PICTURE_ITEMS.length + ')' : 'Restart at picture 1'
     };
   }
 }

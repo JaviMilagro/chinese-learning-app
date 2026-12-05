@@ -63,7 +63,7 @@ a{color:#A8451B}a:hover{color:#863512}
 </div>
 <div style="display: flex; flex-direction: column; gap: 2px">
 <span style="font-size: 13.5px; font-weight: 600; color: #2A2640">{{audioTitle}}</span>
-<span style="font-size: 12px; line-height: 1.4; color: #57526B">Audio auto-plays with spoken instructions and questions. No pause, replay, 0.75× slow speed, or scrubbing.</span>
+<span style="font-size: 12px; line-height: 1.4; color: #57526B">Audio auto-plays with spoken instructions and questions. No pause, replay, {{slowRateLabel}} slow speed, or scrubbing.</span>
 </div>
 </div>
 
@@ -105,13 +105,13 @@ a{color:#A8451B}a:hover{color:#863512}
 <span style="font-size: 11px; color: #6B6680">{{deliveryNote}}</span>
 </div>
 <div role="radiogroup" aria-label="Exam delivery mode" style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px">
-<button type="button" role="radio" aria-checked="{{isPaper}}" onClick="{{pickPaper}}" style="min-height: 48px; padding: 7px 10px; border-radius: 12px; border: 1.5px solid {{paperBorder}}; background: {{paperBg}}; display: flex; flex-direction: column; align-items: flex-start; gap: 1px; cursor: pointer">
+<button type="button" role="radio" aria-checked="{{isPaper}}" disabled="{{ibtOnly}}" onClick="{{pickPaper}}" style="min-height: 48px; padding: 7px 10px; border-radius: 12px; border: 1.5px solid {{paperBorder}}; background: {{paperBg}}; display: flex; flex-direction: column; align-items: flex-start; gap: 1px; cursor: {{paperCursor}}">
 <span style="font: 600 13px Inter, sans-serif; color: {{paperColor}}">Paper-style</span>
-<span style="font: 500 11px Inter, sans-serif; color: #6B6680">Handwrite · +{{transferMin}}m transfer</span>
+<span style="font: 500 11px Inter, sans-serif; color: #6B6680">{{paperSub}}</span>
 </button>
 <button type="button" role="radio" aria-checked="{{isComputer}}" onClick="{{pickComputer}}" style="min-height: 48px; padding: 7px 10px; border-radius: 12px; border: 1.5px solid {{compBorder}}; background: {{compBg}}; display: flex; flex-direction: column; align-items: flex-start; gap: 1px; cursor: pointer">
 <span style="font: 600 13px Inter, sans-serif; color: {{compColor}}">Computer (iBT)</span>
-<span style="font: 500 11px Inter, sans-serif; color: #6B6680">Type pinyin · no transfer</span>
+<span style="font: 500 11px Inter, sans-serif; color: #6B6680">{{compSub}}</span>
 </button>
 </div>
 </section>
@@ -126,7 +126,7 @@ a{color:#A8451B}a:hover{color:#863512}
 <a href="TestMeMockListenPic.dc.html" style="height: 54px; border-radius: 16px; background: #B5481B; color: #FFFFFF; text-decoration: none; display: flex; align-items: center; justify-content: center; font: 600 16px Inter, sans-serif; box-shadow: 0 6px 16px rgba(181,72,27,.24)">Begin Section 1 · Listening</a>
 </sc-if>
 <sc-if value="{{isLocked}}" hint-placeholder-val="{{ false }}">
-<button type="button" onClick="{{backToUnlocked}}" style="height: 54px; border-radius: 16px; border: 1.5px solid #E5D4CA; background: #F7F3F0; color: #57526B; font: 600 14px Inter, sans-serif; cursor: pointer">Locked · Pass the HSK 3 mock to unlock</button>
+<button type="button" onClick="{{backToUnlocked}}" style="height: 54px; border-radius: 16px; border: 1.5px solid #E5D4CA; background: #F7F3F0; color: #57526B; font: 600 14px Inter, sans-serif; cursor: pointer">{{lockedBtnText}}</button>
 </sc-if>
 </div>
 
@@ -142,16 +142,144 @@ var LEVELS = [
   { level: 6, label: 'HSK 6', words: 5400 },
   { level: 7, label: 'HSK 7–9', words: 11000 }
 ];
+var DEFAULT_LEVEL = 3;
 var HIGHEST_UNLOCKED = 3;
-var MOCK_RULES = {
-  1: { total: '40 items · 35m', audio: 'Each clip plays twice', timers: 'L ≈12m · R 20m', pyTitle: 'Pinyin shown everywhere', pyDetail: 'Pinyin appears above all printed Chinese (never on picture-only items).', transfer: 3, ibtOnly: false },
-  2: { total: '60 items · 55m', audio: 'Each clip plays twice', timers: 'L ≈17m · R 25m · W 10m', pyTitle: 'Pinyin shown everywhere', pyDetail: 'Pinyin appears above all printed Chinese in Listening, Reading, and Writing.', transfer: 3, ibtOnly: false },
-  3: { total: '70 items · 78m', audio: 'Each clip plays twice', timers: 'L ≈23m · R 30m · W 20m', pyTitle: 'Pinyin on W1 gaps only', pyDetail: 'No pinyin in Listening, Reading, or W2 sentences — only above the write-the-character gap.', transfer: 5, ibtOnly: false },
-  4: { total: '70 items · 80m', audio: 'Each clip plays ONCE only', timers: 'L ≈20m · R 30m · W 25m', pyTitle: 'No pinyin anywhere', pyDetail: '4 options (A–D) throughout. Writing includes an ≥80-character composition.', transfer: 5, ibtOnly: false },
-  5: { total: '72 items · 105m', audio: 'Each clip plays ONCE only', timers: 'L ≈25m · R 35m · W 40m', pyTitle: 'No pinyin anywhere', pyDetail: 'Includes A–E paragraph ordering, picture story (≥100字), and essay (≥200字).', transfer: 5, ibtOnly: false },
-  6: { total: '82 items · 120m', audio: 'Each clip plays ONCE only', timers: 'L ≈30m · R 40m · W 45m', pyTitle: 'No pinyin anywhere', pyDetail: 'Includes 6-clause passage gaps, practical writing (≥150字), and essay (≥300字).', transfer: 5, ibtOnly: false },
-  7: { total: '91 items · ~200m', audio: 'Each clip plays ONCE only', timers: 'L ≈33m · R 50m · W 55m · T ≈42m · S ≈20m', pyTitle: 'No pinyin · iBT only', pyDetail: 'Includes √×〇 items, ≤10-char short answers, chart & ≥600字 essay, and translation.', transfer: 0, ibtOnly: true }
+var SLOW_RATE = 0.75;
+var EXAM_BLUEPRINTS = {
+  1: {
+    level: 1, listenPlays: 2, transferMin: 3, ibtOnly: false,
+    pinyinRule: 'Pinyin everywhere',
+    pinyinDetail: 'Pinyin appears above all printed Chinese (never on picture-only items).',
+    optionsRule: '3 options (A–C) · A–F match',
+    maxScore: 200, passScore: 120, officialPass: true,
+    sections: [
+      { id: 'L', name: 'Listening', parts: 4, items: 20, min: 12, approx: true },
+      { id: 'R', name: 'Reading', parts: 4, items: 20, min: 20, approx: false }
+    ],
+    miniSections: [
+      { id: 'L', name: 'Listening', parts: 4, items: 6, min: 4, approx: true },
+      { id: 'R', name: 'Reading', parts: 4, items: 6, min: 6, approx: false }
+    ]
+  },
+  2: {
+    level: 2, listenPlays: 2, transferMin: 3, ibtOnly: false,
+    pinyinRule: 'Pinyin everywhere',
+    pinyinDetail: 'Pinyin appears above all printed Chinese in Listening, Reading, and Writing.',
+    optionsRule: '3 options (A–C) · A–F match',
+    maxScore: 300, passScore: 180, officialPass: true,
+    sections: [
+      { id: 'L', name: 'Listening', parts: 3, items: 25, min: 17, approx: true },
+      { id: 'R', name: 'Reading', parts: 4, items: 25, min: 25, approx: false },
+      { id: 'W', name: 'Writing', parts: 2, items: 10, min: 10, approx: false }
+    ],
+    miniSections: [
+      { id: 'L', name: 'Listening', parts: 3, items: 7, min: 5, approx: true },
+      { id: 'R', name: 'Reading', parts: 4, items: 7, min: 7, approx: false },
+      { id: 'W', name: 'Writing', parts: 2, items: 3, min: 3, approx: false }
+    ]
+  },
+  3: {
+    level: 3, listenPlays: 2, transferMin: 5, ibtOnly: false,
+    pinyinRule: 'Pinyin on W1 gap only',
+    pinyinDetail: 'No pinyin in Listening, Reading, or W2 sentences — only above the write-the-character gap.',
+    optionsRule: '3 options (A–C) · A–F match',
+    maxScore: 300, passScore: 180, officialPass: true,
+    sections: [
+      { id: 'L', name: 'Listening', parts: 3, items: 30, min: 23, approx: true },
+      { id: 'R', name: 'Reading', parts: 3, items: 30, min: 30, approx: false },
+      { id: 'W', name: 'Writing', parts: 2, items: 10, min: 20, approx: false }
+    ],
+    miniSections: [
+      { id: 'L', name: 'Listening', parts: 3, items: 8, min: 6, approx: true },
+      { id: 'R', name: 'Reading', parts: 3, items: 8, min: 8, approx: false },
+      { id: 'W', name: 'Writing', parts: 2, items: 4, min: 6, approx: false }
+    ]
+  },
+  4: {
+    level: 4, listenPlays: 1, transferMin: 5, ibtOnly: false,
+    pinyinRule: 'No pinyin',
+    pinyinDetail: '4 options (A–D) throughout. Writing includes an ≥80-character composition.',
+    optionsRule: '4 options (A–D) · 6-word bank',
+    maxScore: 300, passScore: 180, officialPass: true,
+    sections: [
+      { id: 'L', name: 'Listening', parts: 2, items: 32, min: 20, approx: true },
+      { id: 'R', name: 'Reading', parts: 3, items: 32, min: 30, approx: false },
+      { id: 'W', name: 'Writing', parts: 2, items: 6, min: 25, approx: false, note: '≥80 chars' }
+    ],
+    miniSections: [
+      { id: 'L', name: 'Listening', parts: 2, items: 8, min: 5, approx: true },
+      { id: 'R', name: 'Reading', parts: 3, items: 8, min: 8, approx: false },
+      { id: 'W', name: 'Writing', parts: 2, items: 3, min: 8, approx: false, note: '≥80 chars' }
+    ]
+  },
+  5: {
+    level: 5, listenPlays: 1, transferMin: 5, ibtOnly: false,
+    pinyinRule: 'No pinyin',
+    pinyinDetail: 'Includes A–E paragraph ordering, picture story (≥100 chars), and essay (≥200 chars).',
+    optionsRule: '4 options (A–D) · A–E order',
+    maxScore: 300, passScore: 180, officialPass: false,
+    sections: [
+      { id: 'L', name: 'Listening', parts: 2, items: 35, min: 25, approx: true },
+      { id: 'R', name: 'Reading', parts: 3, items: 35, min: 35, approx: false },
+      { id: 'W', name: 'Writing', parts: 2, items: 2, min: 40, approx: false, unit: 'tasks', note: '≥100/200 chars' }
+    ],
+    miniSections: [
+      { id: 'L', name: 'Listening', parts: 2, items: 9, min: 7, approx: true },
+      { id: 'R', name: 'Reading', parts: 3, items: 9, min: 9, approx: false },
+      { id: 'W', name: 'Writing', parts: 2, items: 2, min: 12, approx: false, unit: 'tasks' }
+    ]
+  },
+  6: {
+    level: 6, listenPlays: 1, transferMin: 5, ibtOnly: false,
+    pinyinRule: 'No pinyin',
+    pinyinDetail: 'Includes 6-clause passage gaps, practical writing (≥150 chars), and essay (≥300 chars).',
+    optionsRule: '4 options (A–D) · 6-clause bank',
+    maxScore: 300, passScore: 180, officialPass: false,
+    sections: [
+      { id: 'L', name: 'Listening', parts: 3, items: 40, min: 30, approx: true },
+      { id: 'R', name: 'Reading', parts: 3, items: 40, min: 40, approx: false },
+      { id: 'W', name: 'Writing', parts: 2, items: 2, min: 45, approx: false, unit: 'tasks', note: '≥150/300 chars' }
+    ],
+    miniSections: [
+      { id: 'L', name: 'Listening', parts: 3, items: 10, min: 8, approx: true },
+      { id: 'R', name: 'Reading', parts: 3, items: 10, min: 10, approx: false },
+      { id: 'W', name: 'Writing', parts: 2, items: 2, min: 14, approx: false, unit: 'tasks' }
+    ]
+  },
+  7: {
+    level: 7, listenPlays: 1, transferMin: 0, ibtOnly: true,
+    pinyinRule: 'No pinyin · iBT only',
+    pinyinDetail: 'Includes √×〇 items, ≤10-char short answers, chart & ≥600-char essay, and translation.',
+    optionsRule: 'A–D · √×〇 · ≤10 chars · iBT only',
+    maxScore: null, passScore: null, officialPass: false,
+    sections: [
+      { id: 'L', name: 'Listening', parts: 3, items: 40, min: 33, approx: true },
+      { id: 'R', name: 'Reading', parts: 3, items: 40, min: 50, approx: false },
+      { id: 'W', name: 'Writing', parts: 2, items: 2, min: 55, approx: false, unit: 'tasks', note: '≥200/600 chars' },
+      { id: 'T', name: 'Translation', parts: 2, items: 4, min: 42, approx: true },
+      { id: 'S', name: 'Speaking', parts: 3, items: 5, min: 20, approx: true }
+    ],
+    miniSections: [
+      { id: 'L', name: 'Listening', parts: 3, items: 10, min: 9, approx: true },
+      { id: 'R', name: 'Reading', parts: 3, items: 10, min: 13, approx: false },
+      { id: 'W', name: 'Writing', parts: 1, items: 1, min: 14, approx: false, unit: 'task' },
+      { id: 'T', name: 'Translation', parts: 2, items: 2, min: 9, approx: true },
+      { id: 'S', name: 'Speaking', parts: 1, items: 1, min: 5, approx: true }
+    ]
+  }
 };
+function sumItems(secs) {
+  return secs.reduce(function (sum, s) { return sum + s.items; }, 0);
+}
+function sumMinutes(secs, transferMin) {
+  return secs.reduce(function (sum, s) { return sum + s.min; }, 0) + (transferMin || 0);
+}
+function formatTimersLine(secs) {
+  return secs.map(function (s) { return s.id + ' ' + (s.approx ? '≈' : '') + s.min + 'm'; }).join(' · ');
+}
+function formatRate(rate) {
+  return rate + '×';
+}
 function fmtCount(n) {
   return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
 }
@@ -159,32 +287,51 @@ function levelById(id) {
   for (var i = 0; i < LEVELS.length; i++) {
     if (LEVELS[i].level === id) return LEVELS[i];
   }
-  return LEVELS[2];
+  return null;
+}
+function unlockHint(highest) {
+  var lv = levelById(highest);
+  return 'Pass the ' + (lv ? lv.label : ('HSK ' + highest)) + ' mock to unlock';
 }
 class Component extends DCLogic {
   constructor(p) {
     super(p);
-    this.state = { level: 3, menuOpen: false, delivery: 'paper' };
+    this.state = { level: DEFAULT_LEVEL, menuOpen: false, delivery: 'paper' };
     this.toggleMenu = () => this.setState({ menuOpen: !this.state.menuOpen });
     this.backToUnlocked = () => this.setState({ level: HIGHEST_UNLOCKED, menuOpen: false });
     this.pickPaper = () => {
-      if (MOCK_RULES[this.state.level].ibtOnly) return;
+      if (EXAM_BLUEPRINTS[this.state.level].ibtOnly) return;
       this.setState({ delivery: 'paper' });
     };
     this.pickComputer = () => this.setState({ delivery: 'computer' });
   }
   renderVals() {
     var self = this, st = this.state;
-    var lvObj = levelById(st.level);
-    var cur = MOCK_RULES[lvObj.level];
-    var isPaper = st.delivery === 'paper' && !cur.ibtOnly;
+    var lvObj = levelById(st.level) || levelById(DEFAULT_LEVEL);
+    var bp = EXAM_BLUEPRINTS[lvObj.level];
+    var isPaper = st.delivery === 'paper' && !bp.ibtOnly;
     var isLocked = lvObj.level > HIGHEST_UNLOCKED;
+    var hintText = unlockHint(HIGHEST_UNLOCKED);
+    var totalItems = sumItems(bp.sections);
+    var totalMin = sumMinutes(bp.sections, bp.transferMin);
+    var isUnverifiedIbt = lvObj.level === 2 || lvObj.level === 3;
+    var paperSub = bp.ibtOnly
+      ? 'Unavailable (iBT only)'
+      : ((lvObj.level === 1 ? 'Answer sheet' : 'Handwrite') + ' · +' + bp.transferMin + 'm transfer');
+    var compSub = bp.ibtOnly
+      ? 'iBT only · no transfer'
+      : isUnverifiedIbt
+        ? 'Type pinyin (iBT W1/W2 unverified)'
+        : (lvObj.level === 1 ? 'Mouse & screen · no transfer' : 'Type pinyin · no transfer');
+    var deliveryNote = bp.ibtOnly
+      ? 'HSK 7–9 is internet-based only'
+      : (isUnverifiedIbt ? 'iBT W1/W2 char input unverified' : 'Both formats are used in 2026');
     var levelOptions = LEVELS.map(function (lv) {
       var locked = lv.level > HIGHEST_UNLOCKED;
       var selected = lv.level === lvObj.level;
       return {
         label: lv.label,
-        sub: locked ? 'Pass the HSK 3 mock to unlock' : (fmtCount(lv.words) + ' cumulative words'),
+        sub: locked ? hintText : (fmtCount(lv.words) + ' cumulative words'),
         tag: locked ? 'Preview' : (selected ? 'Active' : 'Unlocked'),
         tagBg: locked ? '#F3EFF7' : (selected ? '#B5481B' : '#E3F4EB'),
         tagCol: locked ? '#6B6680' : (selected ? '#FFFFFF' : '#1F7A55'),
@@ -192,7 +339,7 @@ class Component extends DCLogic {
         bg: selected ? '#FFF4EC' : '#FFFFFF',
         col: locked ? '#6B6680' : '#2A2640',
         pick: function () {
-          var nextDel = MOCK_RULES[lv.level].ibtOnly ? 'computer' : st.delivery;
+          var nextDel = EXAM_BLUEPRINTS[lv.level].ibtOnly ? 'computer' : st.delivery;
           self.setState({ level: lv.level, menuOpen: false, delivery: nextDel });
         }
       };
@@ -204,19 +351,24 @@ class Component extends DCLogic {
       toggleMenu: this.toggleMenu,
       levelOptions: levelOptions,
       isUnlocked: !isLocked, isLocked: isLocked,
+      lockedBtnText: 'Locked · ' + hintText,
       backToUnlocked: this.backToUnlocked,
-      totalInfo: cur.total,
-      audioTitle: cur.audio,
-      timersLine: cur.timers,
-      pinyinTitle: cur.pyTitle,
-      pinyinDetail: cur.pyDetail,
-      transferMin: cur.transfer,
-      deliveryNote: cur.ibtOnly ? 'HSK 7–9 is internet-based only' : 'Both formats are used in 2026',
+      totalInfo: totalItems + ' items · ' + (bp.ibtOnly ? '~' : '') + totalMin + 'm',
+      audioTitle: bp.listenPlays === 2 ? 'Each clip plays twice' : 'Each clip plays ONCE only',
+      slowRateLabel: formatRate(SLOW_RATE),
+      timersLine: formatTimersLine(bp.sections),
+      pinyinTitle: bp.pinyinRule,
+      pinyinDetail: bp.pinyinDetail,
+      ibtOnly: bp.ibtOnly,
+      paperSub: paperSub,
+      compSub: compSub,
+      paperCursor: bp.ibtOnly ? 'not-allowed' : 'pointer',
+      deliveryNote: deliveryNote,
       isPaper: isPaper, isComputer: !isPaper,
       pickPaper: this.pickPaper, pickComputer: this.pickComputer,
-      paperBg: isPaper ? '#FFF0E6' : (cur.ibtOnly ? '#F6F4FA' : '#FFFFFF'),
+      paperBg: isPaper ? '#FFF0E6' : (bp.ibtOnly ? '#F6F4FA' : '#FFFFFF'),
       paperBorder: isPaper ? '#E07A4B' : '#E7DCD4',
-      paperColor: isPaper ? '#A8451B' : (cur.ibtOnly ? '#9A95AD' : '#2A2640'),
+      paperColor: isPaper ? '#A8451B' : (bp.ibtOnly ? '#9A95AD' : '#2A2640'),
       compBg: isPaper ? '#FFFFFF' : '#FFF0E6',
       compBorder: isPaper ? '#E7DCD4' : '#E07A4B',
       compColor: isPaper ? '#2A2640' : '#A8451B'

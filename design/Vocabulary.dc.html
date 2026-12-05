@@ -65,9 +65,9 @@ a{color:#1E5C99}a:hover{color:#164575}
 </button>
 </div>
 <div style="display: flex; gap: 8px">
-<a href="TestMe.dc.html" style="height: 44px; padding: 0 12px; border-radius: 12px; background: #256DB0; color: #FFFFFF; text-decoration: none; display: flex; align-items: center; justify-content: center; font: 600 12.5px Inter, sans-serif; flex-grow: 1">Take HSK 3 mock</a>
+<a href="TestMe.dc.html" style="height: 44px; padding: 0 12px; border-radius: 12px; background: #256DB0; color: #FFFFFF; text-decoration: none; display: flex; align-items: center; justify-content: center; font: 600 12.5px Inter, sans-serif; flex-grow: 1">{{takeMockLabel}}</a>
 <sc-if value="{{canPreviewLocked}}" hint-placeholder-val="{{ false }}">
-<a href="ProfilePreview.dc.html" style="height: 44px; padding: 0 12px; border-radius: 12px; border: 1.5px solid #B7D8F6; background: #E6F3FF; color: #1E5C99; text-decoration: none; display: flex; align-items: center; justify-content: center; font: 600 12.5px Inter, sans-serif">Preview HSK 4</a>
+<a href="ProfilePreview.dc.html" style="height: 44px; padding: 0 12px; border-radius: 12px; border: 1.5px solid #B7D8F6; background: #E6F3FF; color: #1E5C99; text-decoration: none; display: flex; align-items: center; justify-content: center; font: 600 12.5px Inter, sans-serif">{{previewNextLabel}}</a>
 </sc-if>
 </div>
 </div>
@@ -252,7 +252,7 @@ a{color:#1E5C99}a:hover{color:#164575}
 <span style="padding: 2px 7px; border-radius: 7px; background: #F1EDFF; font-size: 10.5px; font-weight: 600; color: #4A3EC4">{{bw.newSenseLabel}}</span>
 </sc-if>
 <sc-if value="{{bw.isSeparable}}" hint-placeholder-val="{{ false }}">
-<span style="padding: 2px 7px; border-radius: 7px; background: #E6F6EE; font-size: 10.5px; font-weight: 600; color: #156642">离合词 · {{bw.grammarId}}</span>
+<span style="padding: 2px 7px; border-radius: 7px; background: #E6F6EE; font-size: 10.5px; font-weight: 600; color: #156642">离合词 (líhécí) · {{bw.grammarId}}</span>
 </sc-if>
 <sc-if value="{{bw.hasMw}}" hint-placeholder-val="{{ false }}">
 <span style="padding: 2px 7px; border-radius: 7px; background: #FFF5E5; font-size: 10.5px; font-weight: 600; color: #8A4C08">mw: {{bw.mwText}}</span>
@@ -470,10 +470,7 @@ class Component extends DCLogic {
     }, 1200);
   }
   levelById(id) {
-    for (var i = 0; i < this.LEVELS.length; i++) {
-      if (this.LEVELS[i].level === id) return this.LEVELS[i];
-    }
-    return this.LEVELS[2];
+    return this.LEVELS.find(function (l) { return l.level === id; }) || null;
   }
   fmtNum(n) {
     return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
@@ -487,27 +484,45 @@ class Component extends DCLogic {
     var py = this.MW_PINYIN[ch];
     return py ? (ch + ' (' + py + ')') : ch;
   }
+  // Map ü (and toned ǖǘǚǜ via NFD u + U+0308) to v BEFORE stripping tone marks; drop spaces, apostrophes and hyphens.
   searchKey(str) {
-    var base = String(str || '').toLowerCase().normalize('NFD');
-    var vForm = base.replace(/u\u0308/g, 'v').replace(/[\u0300-\u036f]/g, '').replace(/[-\s]+/g, '');
-    var uForm = base.replace(/[\u0300-\u036f]/g, '').replace(/[-\s]+/g, '');
-    return vForm === uForm ? uForm : (vForm + ' ' + uForm);
+    return String(str || '')
+      .toLowerCase()
+      .replace(/[\s'’-]/g, '')
+      .normalize('NFD')
+      .replace(/u\u0308/g, 'v')
+      .replace(/[\u0300-\u036f]/g, '');
   }
   matchesQuery(w, q) {
     if (!q) return true;
     var qKey = this.searchKey(q);
     if (w.word.indexOf(q) !== -1) return true;
     if (w.pinyin.toLowerCase().indexOf(q) !== -1) return true;
-    if (this.searchKey(w.pinyin).indexOf(qKey) !== -1) return true;
+    if (qKey) {
+      var pKey = this.searchKey(w.pinyin);
+      if (pKey.indexOf(qKey) !== -1) return true;
+      if (pKey.replace(/v/g, 'u').indexOf(qKey) !== -1) return true;
+    }
     return w.meanings.join('; ').toLowerCase().indexOf(q) !== -1;
   }
   renderVals() {
     var self = this, st = this.state;
     var curLevel = this.levelById(st.level);
-    var curProg = this.LEVEL_PROGRESS[st.level] || this.LEVEL_PROGRESS[3];
+    var curLabel = curLevel ? curLevel.label : '';
+    var curTotalWords = curLevel ? curLevel.words : 0;
+    var highestLv = this.levelById(this.highestUnlocked);
+    var highestLabel = highestLv ? highestLv.label : '';
+    var nextUnlockLv = this.levelById(this.highestUnlocked + 1);
+    var nextUnlockLabel = nextUnlockLv ? nextUnlockLv.label : '';
+    var curProg = this.LEVEL_PROGRESS[st.level] || {
+      due: 0, overdue: 0, mastered: 0, learning: 0, dailyDone: 0,
+      examPrepChip: curLabel,
+      newSubtitle: 'No words loaded for ' + curLabel,
+      newWords: []
+    };
     var started = curProg.mastered + curProg.learning;
-    var unseen = curLevel.words - started;
-    var dueMins = Math.max(1, Math.round(curProg.due / 3));
+    var unseen = Math.max(0, curTotalWords - started);
+    var dueMins = curProg.due > 0 ? Math.max(1, Math.round(curProg.due / 3)) : 0;
     var dailyTarget = curProg.newWords.length;
 
     var levels = this.LEVELS.map(function (lv) {
@@ -517,7 +532,7 @@ class Component extends DCLogic {
       return {
         label: lv.label,
         locked: locked,
-        lockSub: 'Pass the HSK ' + self.highestUnlocked + ' mock to unlock',
+        lockSub: 'Pass the ' + highestLabel + ' mock to unlock',
         metaText: locked ? (isNext ? 'Preview' : 'Locked') : (self.fmtNum(lv.words) + ' words'),
         metaColor: locked ? (isNext ? '#1E5C99' : '#6B6680') : '#55516A',
         bg: on ? '#E6F3FF' : 'transparent',
@@ -537,15 +552,15 @@ class Component extends DCLogic {
     var lockedNoticeTitle = lockedLv ? (lockedLv.label + ' is locked') : '';
     var lockedNoticeBody = lockedLv
       ? (canPreviewLocked
-        ? 'Pass the HSK ' + this.highestUnlocked + ' mock to unlock practice, or browse a read-only preview.'
-        : 'Pass the HSK ' + this.highestUnlocked + ' mock to unlock the next level first.')
+        ? 'Pass the ' + highestLabel + ' mock to unlock practice, or browse a read-only preview.'
+        : 'Pass the ' + highestLabel + ' mock to unlock the next level first.')
       : '';
 
-    var topicList = this.TOPICS_BY_LEVEL[st.level] || this.TOPICS_BY_LEVEL[3];
+    var topicList = this.TOPICS_BY_LEVEL[st.level] || ['All'];
     var topics = topicList.map(function (label) {
       var on = st.topic === label;
       return {
-        label: label === 'All' ? 'All ' + curLevel.label : label, on: on,
+        label: label === 'All' ? 'All ' + curLabel : label, on: on,
         bg: on ? '#256DB0' : '#FFFFFF', border: on ? '#256DB0' : '#CFE3F6', color: on ? '#FFFFFF' : '#2A2640',
         pick: function () { self.setState({ topic: label }); }
       };
@@ -572,7 +587,7 @@ class Component extends DCLogic {
         tagBg: meta.bg,
         tagColor: meta.color,
         isNewSense: isNewSense,
-        newSenseLabel: isNewSense ? ('New meaning at ' + curLevel.label) : '',
+        newSenseLabel: isNewSense ? ('New meaning at ' + curLabel) : '',
         isSeparable: isSeparable,
         grammarId: w.grammarId || '',
         hasMw: !!mwText,
@@ -609,13 +624,14 @@ class Component extends DCLogic {
       var key = 's:' + sw.word;
       var isPlaying = st.playing === key;
       var mwText = self.formatMw(sw.measureWords);
+      var swLv = self.levelById(sw.level);
       return {
         word: sw.word,
         pinyin: sw.pinyin,
         meaning: sw.meanings.join('; '),
         hasMw: !!mwText,
         mwText: mwText,
-        hskLabel: self.levelById(sw.level).label,
+        hskLabel: swLv ? swLv.label : '',
         hskBg: above ? '#FFF3DF' : '#E6F3FF',
         hskColor: above ? '#8A4C08' : '#1E5C99',
         sourceLabel: sw.sourceLabel,
@@ -629,6 +645,7 @@ class Component extends DCLogic {
       };
     });
 
+    var aboveSavedLv = aboveSaved ? this.levelById(aboveSaved.level) : null;
     var isToday = st.tab === 'today', isSaved = st.tab === 'saved', isBrowse = st.tab === 'browse';
     var sampleFirst = catalog[0];
     return {
@@ -641,11 +658,13 @@ class Component extends DCLogic {
       savedBadgeBg: isSaved ? '#E6F3FF' : 'rgba(47,124,196,0.14)',
       showToday: this.showToday, showSaved: this.showSaved, showBrowse: this.showBrowse,
       toggleLevels: this.toggleLevels, levelOpen: st.levelOpen,
-      levelLabel: curLevel.label, levelAria: 'Change level, current ' + curLevel.label,
+      levelLabel: curLabel, levelAria: 'Change level, current ' + curLabel,
       levels: levels,
       hasLockedNotice: !!lockedLv,
       lockedNoticeTitle: lockedNoticeTitle,
       lockedNoticeBody: lockedNoticeBody,
+      takeMockLabel: 'Take ' + highestLabel + ' mock',
+      previewNextLabel: 'Preview ' + nextUnlockLabel,
       canPreviewLocked: canPreviewLocked,
       dismissLocked: this.dismissLocked,
       dueTotal: curProg.due, overdueCount: curProg.overdue, dueTodayCount: curProg.due - curProg.overdue,
@@ -656,12 +675,12 @@ class Component extends DCLogic {
       learnCtaLabel: 'Learn ' + this.plural(dailyTarget, 'new word'),
       newWords: curProg.newWords,
       hasAboveSaved: !!aboveSaved,
-      savedHighlightText: aboveSaved ? ('incl. ' + aboveSaved.word + ' (' + aboveSaved.pinyin + ') ' + this.levelById(aboveSaved.level).label) : '',
-      startedText: this.fmtNum(started), totalWordsText: this.fmtNum(curLevel.words),
+      savedHighlightText: aboveSaved ? ('incl. ' + aboveSaved.word + ' (' + aboveSaved.pinyin + ') ' + (aboveSavedLv ? aboveSavedLv.label : '')) : '',
+      startedText: this.fmtNum(started), totalWordsText: this.fmtNum(curTotalWords),
       masteredText: this.fmtNum(curProg.mastered), learningText: this.fmtNum(curProg.learning), unseenText: this.fmtNum(unseen),
-      masteredPct: Math.round((curProg.mastered / curLevel.words) * 100),
-      learningPct: Math.round((curProg.learning / curLevel.words) * 100),
-      progressAria: curLevel.label + ' progress: ' + curProg.mastered + ' mastered, ' + curProg.learning + ' learning, ' + unseen + ' new out of ' + curLevel.words + ' cumulative words',
+      masteredPct: curTotalWords > 0 ? Math.round((curProg.mastered / curTotalWords) * 100) : 0,
+      learningPct: curTotalWords > 0 ? Math.round((curProg.learning / curTotalWords) * 100) : 0,
+      progressAria: curLabel + ' progress: ' + curProg.mastered + ' mastered, ' + curProg.learning + ' learning, ' + unseen + ' new out of ' + curTotalWords + ' cumulative words',
       savedTotal: this.SAVED_WORDS.length, savedFilters: savedFilters, savedRows: savedRows,
       hasSavedRows: savedRows.length > 0,
       learnSavedLabel: 'Learn ' + this.plural(savedRows.length, 'saved word'),
@@ -670,7 +689,7 @@ class Component extends DCLogic {
       hasBrowseResults: browseWords.length > 0, isBrowseEmpty: browseWords.length === 0,
       emptyExample: sampleFirst ? sampleFirst.word + ' · ' + sampleFirst.pinyin : '字典 · zìdiǎn',
       browseCountLabel: this.plural(browseWords.length, 'word'),
-      browseHeading: st.topic === 'All' ? curLevel.label.toUpperCase() + ' CURRICULUM ORDER' : st.topic.toUpperCase()
+      browseHeading: st.topic === 'All' ? curLabel.toUpperCase() + ' CURRICULUM ORDER' : st.topic.toUpperCase()
     };
   }
 }

@@ -29,17 +29,21 @@ a{color:#A8451B}a:hover{color:#863512}
 <div style="flex-grow: 1; display: flex; flex-direction: column; gap: 5px; min-width: 0">
 <div style="display: flex; justify-content: space-between; font-size: 11.5px; font-weight: 600">
 <span style="color: #A8451B; letter-spacing: .04em">HSK 4 · 书写 第二部分</span>
-<span style="color: #57526B">第 70 / 70 题</span>
+<span style="color: #57526B">第 {{itemNum}} / {{examTotal}} 题</span>
 </div>
 <div style="height: 6px; border-radius: 3px; background: rgba(255,255,255,.72); overflow: hidden">
-<div style="width: 100%; height: 100%; background: #E07A4B; border-radius: 3px"></div>
+<div style="width: {{progressPct}}; height: 100%; background: #E07A4B; border-radius: 3px"></div>
 </div>
 </div>
-<div style="height: 36px; padding: 0 10px; border-radius: 12px; background: #FFFFFF; border: 1px solid #F1C4AC; display: flex; align-items: center; gap: 5px; flex-shrink: 0">
-<svg aria-hidden="true" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#B5481B" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="13" r="8"></circle><path d="M12 9v4l2.5 2"></path></svg>
-<span style="font: 600 12.5px 'Space Grotesk', sans-serif; color: #2A2640">{{sectionTimer}}</span>
+<div style="height: 36px; padding: 0 10px; border-radius: 12px; background: {{timerBg}}; border: 1px solid {{timerBorder}}; display: flex; align-items: center; gap: 5px; flex-shrink: 0">
+<svg aria-hidden="true" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="{{timerStroke}}" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="13" r="8"></circle><path d="M12 9v4l2.5 2"></path></svg>
+<span style="font: 600 12.5px 'Space Grotesk', sans-serif; color: {{timerCol}}">{{sectionTimer}}</span>
 </div>
 </header>
+
+<sc-if value="{{expired}}" hint-placeholder-val="{{ false }}">
+<div role="status" style="background: #FDF0EF; border: 1.5px solid #B5333A; border-radius: 13px; padding: 8px 12px; font-size: 12px; font-weight: 600; color: #B5333A; text-align: center">Time’s up — section submitted</div>
+</sc-if>
 
 <section style="background: #FFFFFF; border-radius: 22px; border: 1.5px solid #F1C4AC; padding: 14px 16px; display: flex; flex-direction: column; gap: 8px; box-shadow: 0 8px 24px rgba(210,105,58,.11)">
 <div style="display: flex; justify-content: space-between; align-items: center">
@@ -64,11 +68,11 @@ a{color:#A8451B}a:hover{color:#863512}
 <div style="width: {{barPct}}; height: 100%; background: {{barCol}}; border-radius: 3px"></div>
 </div>
 
-<textarea value="{{text}}" onInput="{{onType}}" aria-label="Write a Chinese composition of at least 80 characters" placeholder="请在这里写80字以上的中文文章……" style="width: 100%; flex-grow: 1; min-height: 230px; box-sizing: border-box; resize: none; border-radius: 14px; border: 1.5px solid #EBD8CD; background: #FFFDFB; padding: 12px 13px; font-family: 'Noto Sans SC', Inter, sans-serif; font-size: 16px; line-height: 1.7; color: #2A2640; outline: none"></textarea>
+<textarea value="{{text}}" disabled="{{expired}}" onInput="{{onType}}" aria-label="Write a Chinese composition of at least 80 characters" placeholder="请在这里写80字以上的中文文章……" style="width: 100%; flex-grow: 1; min-height: 230px; box-sizing: border-box; resize: none; border-radius: 14px; border: 1.5px solid #EBD8CD; background: #FFFDFB; padding: 12px 13px; font-family: 'Noto Sans SC', Inter, sans-serif; font-size: 16px; line-height: 1.7; color: #2A2640; outline: none"></textarea>
 
 <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px">
 <span style="font-size: 11.5px; color: #6B6680">Auto-submits at 0:00 · AI-marked</span>
-<button type="button" onClick="{{clearText}}" style="height: 44px; padding: 0 12px; border-radius: 10px; border: 1px solid #EFE2DA; background: #FFF8F4; font: 600 12px Inter, sans-serif; color: #57526B; cursor: pointer">Clear</button>
+<button type="button" disabled="{{expired}}" onClick="{{clearText}}" style="height: 44px; padding: 0 12px; border-radius: 10px; border: 1px solid #EFE2DA; background: #FFF8F4; font: 600 12px Inter, sans-serif; color: #57526B; cursor: {{clearCursor}}">Clear</button>
 </div>
 </section>
 
@@ -79,40 +83,77 @@ a{color:#A8451B}a:hover{color:#863512}
 </div>
 </x-dc>
 <script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+var EXAM_SECTIONS = [
+  { id: 'L', items: 32, min: 20 },
+  { id: 'R', items: 32, min: 30 },
+  { id: 'W', items: 6, min: 25 }
+];
+var EXAM_TOTAL = EXAM_SECTIONS.reduce(function (s, x) { return s + x.items; }, 0);
+var ITEM_NUM = EXAM_TOTAL;
+var INITIAL_SEC_LEFT = EXAM_SECTIONS[2].min * 60 - 500;
 var MIN_CHARS = 80;
-var INITIAL_DRAFT = '我最喜欢每天早上听十分钟中文新闻，然后把不认识的词语记在本子上。晚上我会复习这些词，并试着用它们写句子。虽然刚开始时遇到了不少困难，但是坚持下来以后，我的听力和阅读都提高得很快。我觉得这种办法既简单又有效果。';
+var INITIAL_DRAFT = '我最喜欢每天早上听十分钟中文新闻，然后把不认识的词语记在本子上。晚上我会复习这些词，并用它们写句子。虽然刚开始遇到了困难，但是坚持以后，我的听力和阅读都提高很快。我觉得这种办法既简单又有效果。';
+function countHanzi(s) {
+  return (s || '').replace(/[^\u4e00-\u9fff]/g, '').length;
+}
 function fmtDuration(sec) {
   var m = Math.floor(sec / 60);
   var s = sec % 60;
   return m + ':' + (s < 10 ? '0' : '') + s;
 }
+function timerStyle(secLeft) {
+  if (secLeft <= 60) return { bg: '#FDF0EF', border: '#B5333A', col: '#B5333A', stroke: '#B5333A' };
+  if (secLeft <= 300) return { bg: '#FFF0E6', border: '#E07A4B', col: '#A8451B', stroke: '#B5481B' };
+  return { bg: '#FFFFFF', border: '#F1C4AC', col: '#2A2640', stroke: '#B5481B' };
+}
 class Component extends DCLogic {
   constructor(p) {
     super(p);
+    var now = Date.now();
+    this.deadline = now + INITIAL_SEC_LEFT * 1000;
     this.timer = null;
-    this.state = { text: INITIAL_DRAFT, secLeft: 1000 };
-    this.onType = (e) => this.setState({ text: e.target ? e.target.value : '' });
-    this.clearText = () => this.setState({ text: '' });
+    this.state = { text: INITIAL_DRAFT, now: now };
+    this.onType = (e) => {
+      if (this.remainingSec(Date.now()) === 0) return;
+      this.setState({ text: e.target ? e.target.value : '' });
+    };
+    this.clearText = () => {
+      if (this.remainingSec(Date.now()) === 0) return;
+      this.setState({ text: '' });
+    };
+  }
+  remainingSec(now) {
+    return Math.max(0, Math.ceil((this.deadline - now) / 1000));
   }
   componentDidMount() {
     var self = this;
     this.timer = setInterval(function () {
-      if (self.state.secLeft > 0) self.setState({ secLeft: self.state.secLeft - 1 });
+      var now = Date.now();
+      if (self.remainingSec(now) === 0 && self.timer) { clearInterval(self.timer); self.timer = null; }
+      self.setState({ now: now });
     }, 1000);
   }
   componentWillUnmount() { if (this.timer) { clearInterval(this.timer); this.timer = null; } }
   renderVals() {
     var st = this.state;
-    var sectionTimer = fmtDuration(st.secLeft);
-    var count = (st.text || '').replace(/\s+/g, '').length;
+    var secLeft = this.remainingSec(st.now);
+    var expired = secLeft === 0;
+    var tSt = timerStyle(secLeft);
+    var count = countHanzi(st.text);
     var reached = count >= MIN_CHARS;
     var pct = Math.min(100, Math.round((count / MIN_CHARS) * 100)) + '%';
     return {
-      sectionTimer: sectionTimer,
+      itemNum: ITEM_NUM,
+      examTotal: EXAM_TOTAL,
+      progressPct: Math.round((ITEM_NUM / EXAM_TOTAL) * 100) + '%',
+      sectionTimer: fmtDuration(secLeft),
+      timerBg: tSt.bg, timerBorder: tSt.border, timerCol: tSt.col, timerStroke: tSt.stroke,
+      expired: expired,
       minChars: MIN_CHARS,
       text: st.text,
       onType: this.onType,
       clearText: this.clearText,
+      clearCursor: expired ? 'default' : 'pointer',
       charCount: count,
       countCol: reached ? '#1F7A55' : '#A8451B',
       badgeText: reached ? 'Minimum reached ✓' : ((MIN_CHARS - count) + ' more needed'),

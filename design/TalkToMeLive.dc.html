@@ -143,6 +143,7 @@ a{color:#5B4FD9}a:hover{color:#3F35A8}
 </x-dc>
 <script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
 var SLOW_RATE = 0.75;
+var BASE_AUDIO_MS = 1600;
 var VOICE_STATES = {
   agent:    { label: 'Tutor speaking',   dot: '#5B4FD9', color: '#453AB8', border: '#D4CEFA', shadow: '0 10px 34px rgba(91,79,217,.28)', anim: 'live-dot' },
   user:     { label: 'Listening to you', dot: '#1F9E80', color: '#177860', border: '#BDEBD9', shadow: '0 10px 34px rgba(31,158,128,.26)', anim: 'live-dot' },
@@ -151,12 +152,12 @@ var VOICE_STATES = {
 };
 var TURNS = [
   {
-    id: 't1', speaker: 'agent', latest: false,
+    id: 't1', speaker: 'agent',
     zh: '你好！欢迎！请问今天想先看菜单，还是马上点菜？',
     pinyin: 'Nǐ hǎo! Huānyíng! Qǐngwèn jīntiān xiǎng xiān kàn càidān, háishi mǎshàng diǎncài?'
   },
   {
-    id: 't2', speaker: 'user', latest: false,
+    id: 't2', speaker: 'user',
     zh: '我先看菜单，然后要十个饺子和两个米饭。',
     pinyin: 'Wǒ xiān kàn càidān, ránhòu yào shí gè jiǎozi hé liǎng gè mǐfàn.',
     tip: {
@@ -167,7 +168,7 @@ var TURNS = [
     }
   },
   {
-    id: 't3', speaker: 'agent', latest: true,
+    id: 't3', speaker: 'agent',
     zh: '好的，十个饺子，两碗米饭。您要喝绿茶或者别的饮料吗？',
     pinyin: 'Hǎo de, shí gè jiǎozi, liǎng wǎn mǐfàn. Nín yào hē lǜchá huòzhě biéde yǐnliào ma?'
   }
@@ -268,7 +269,7 @@ class Component extends DCLogic {
       return;
     }
     this.setState({ playingId: clipId });
-    this.audioTimer = setTimeout(function () { self.setState({ playingId: '' }); }, slow ? 2200 : 1600);
+    this.audioTimer = setTimeout(function () { self.setState({ playingId: '' }); }, slow ? Math.round(BASE_AUDIO_MS / SLOW_RATE) : BASE_AUDIO_MS);
   }
   componentDidMount() {
     var self = this;
@@ -283,15 +284,16 @@ class Component extends DCLogic {
     var meta = VOICE_STATES[m] || VOICE_STATES.agent;
     var isMuted = m === 'muted';
     var slowLabelText = SLOW_RATE.toFixed(2) + '×';
-    var turns = TURNS.map(function (t) {
+    var turns = TURNS.map(function (t, idx) {
       var isAgent = t.speaker === 'agent';
+      var isLatest = idx === TURNS.length - 1;
       var normId = t.id + '_1x', slowId = t.id + '_slow';
       var normOn = st.playingId === normId, slowOn = st.playingId === slowId;
       return {
         isAgent: isAgent,
         isUser: !isAgent,
         align: isAgent ? 'flex-start' : 'flex-end',
-        border: t.latest ? '#CFC8F7' : '#E5E4F5',
+        border: isLatest ? '#CFC8F7' : '#E5E4F5',
         zh: t.zh,
         pinyin: t.pinyin,
         normalLabel: normOn ? 'Playing…' : 'Replay',

@@ -42,7 +42,7 @@ a{color:#5B4FD9}a:hover{color:#3F35A8}
 <sc-if value="{{showLevels}}" hint-placeholder-val="{{ false }}">
 <div style="position: absolute; top: 98px; left: 18px; right: 18px; z-index: 20; background: #FFFFFF; border: 1.5px solid #D9D4FA; border-radius: 20px; padding: 12px; display: flex; flex-direction: column; gap: 6px; box-shadow: 0 14px 36px rgba(42,38,64,.18)">
 <div style="display: flex; justify-content: space-between; align-items: center; padding: 0 2px">
-<span style="font-size: 11px; font-weight: 600; color: #6B6680; letter-spacing: .06em">PRACTISE LEVEL · UP TO HSK 3</span>
+<span style="font-size: 11px; font-weight: 600; color: #6B6680; letter-spacing: .06em">PRACTISE LEVEL · UP TO {{highestUnlockedUpper}}</span>
 <button type="button" onClick="{{toggleLevels}}" aria-label="Close level picker" style="width: 44px; height: 44px; margin: -12px -8px -12px 0; border: 0; background: transparent; color: #5B4FD9; font: 600 18px Inter, sans-serif; cursor: pointer; display: flex; align-items: center; justify-content: center; padding: 0">×</button>
 </div>
 <div role="radiogroup" aria-label="Choose HSK level" style="display: flex; flex-direction: column; gap: 5px">
@@ -93,7 +93,7 @@ a{color:#5B4FD9}a:hover{color:#3F35A8}
 </div>
 <div class="scroll-list" role="radiogroup" aria-label="Choose a syllabus scenario" style="flex-grow: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; padding-right: 2px">
 <sc-for list="{{scenarios}}" as="s" hint-placeholder-count="8">
-<button type="button" role="radio" class="card-btn" onClick="{{s.pick}}" aria-checked="{{s.on}}" style="width: 100%; text-align: left; border-radius: 18px; border: 1.5px solid {{s.border}}; background: {{s.bg}}; padding: 11px 13px; display: flex; flex-direction: column; gap: 4px; cursor: pointer; box-shadow: {{s.shadow}}; flex-shrink: 0">
+<button type="button" role="radio" class="card-btn" onClick="{{s.pick}}" aria-checked="{{s.on}}" style="width: 100%; min-height: 44px; box-sizing: border-box; text-align: left; border-radius: 18px; border: 1.5px solid {{s.border}}; background: {{s.bg}}; padding: 11px 13px; display: flex; flex-direction: column; gap: 4px; cursor: pointer; box-shadow: {{s.shadow}}; flex-shrink: 0">
 <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px; width: 100%">
 <div style="display: flex; align-items: baseline; gap: 6px; min-width: 0; flex-wrap: wrap">
 <span style="font-family: 'Space Grotesk', sans-serif; font-size: 15px; font-weight: 600; color: #2A2640">{{s.title}}</span>
@@ -143,21 +143,21 @@ a{color:#5B4FD9}a:hover{color:#3F35A8}
 </div>
 <p style="margin: 0; font-size: 12.5px; color: #57526B; line-height: 1.4">Mirrors the separate HSK Speaking Level 3 test (Chinese-only prompts, real timers). Tap a part below or run the full set.</p>
 <div style="display: flex; flex-direction: column; gap: 7px">
-<a href="TalkToMeSpeaking.dc.html" style="text-decoration: none; background: #F7F6FE; border: 1px solid #DFDCF5; border-radius: 14px; padding: 10px 12px; display: flex; align-items: center; justify-content: space-between; gap: 10px">
+<a href="TalkToMeSpeaking.dc.html" style="min-height: 44px; box-sizing: border-box; text-decoration: none; background: #F7F6FE; border: 1px solid #DFDCF5; border-radius: 14px; padding: 10px 12px; display: flex; align-items: center; justify-content: space-between; gap: 10px">
 <div style="display: flex; flex-direction: column; gap: 2px">
 <span style="font-size: 13.5px; font-weight: 600; color: #2A2640">Part 1 · Listen &amp; repeat <span style="font-family: 'Noto Sans SC', sans-serif; font-weight: 500; color: #5B4FD9">听后重复</span></span>
 <span style="font-size: 11.5px; color: #6B6680">tīnghòu chóngfù · 8 items · 10 s each</span>
 </div>
 <span style="font-size: 12px; font-weight: 600; color: #5B4FD9">Open →</span>
 </a>
-<a href="TalkToMeSpeakingPicture.dc.html" style="text-decoration: none; background: #F7F6FE; border: 1px solid #DFDCF5; border-radius: 14px; padding: 10px 12px; display: flex; align-items: center; justify-content: space-between; gap: 10px">
+<a href="TalkToMeSpeakingPicture.dc.html" style="min-height: 44px; box-sizing: border-box; text-decoration: none; background: #F7F6FE; border: 1px solid #DFDCF5; border-radius: 14px; padding: 10px 12px; display: flex; align-items: center; justify-content: space-between; gap: 10px">
 <div style="display: flex; flex-direction: column; gap: 2px">
 <span style="font-size: 13.5px; font-weight: 600; color: #2A2640">Part 2 · Describe a picture <span style="font-family: 'Noto Sans SC', sans-serif; font-weight: 500; color: #5B4FD9">看图说话</span></span>
 <span style="font-size: 11.5px; color: #6B6680">kàntú shuōhuà · 5 items · 15 s each</span>
 </div>
 <span style="font-size: 12px; font-weight: 600; color: #5B4FD9">Open →</span>
 </a>
-<a href="TalkToMeSpeakingQuestions.dc.html" style="text-decoration: none; background: #F7F6FE; border: 1px solid #DFDCF5; border-radius: 14px; padding: 10px 12px; display: flex; align-items: center; justify-content: space-between; gap: 10px">
+<a href="TalkToMeSpeakingQuestions.dc.html" style="min-height: 44px; box-sizing: border-box; text-decoration: none; background: #F7F6FE; border: 1px solid #DFDCF5; border-radius: 14px; padding: 10px 12px; display: flex; align-items: center; justify-content: space-between; gap: 10px">
 <div style="display: flex; flex-direction: column; gap: 2px">
 <span style="font-size: 13.5px; font-weight: 600; color: #2A2640">Part 3 · Answer 2 questions <span style="font-family: 'Noto Sans SC', sans-serif; font-weight: 500; color: #5B4FD9">回答问题</span></span>
 <span style="font-size: 11.5px; color: #6B6680">huídá wèntí · 3 min prep, 1.5 min each</span>
@@ -207,40 +207,41 @@ var LEVELS = [
 ];
 var HIGHEST_UNLOCKED = 3;
 var LEVEL_META = {
-  1: { pace: 'Slow & clear (~110 chars/m)', desc: '300 cumulative words · 1 short sentence per turn', recHelp: 'guided', hasSpeaking: false },
-  2: { pace: 'Gentle pace (~140 chars/m)', desc: '500 cumulative words · 1–2 short daily sentences', recHelp: 'guided', hasSpeaking: false },
-  3: { pace: 'Natural pace (~175 chars/m)', desc: '1,000 cumulative words · Multi-turn errands & daily life', recHelp: 'stuck', hasSpeaking: true },
-  4: { pace: 'Conversational (~190 chars/m)', desc: '2,000 cumulative words · Connected opinions', recHelp: 'stuck', hasSpeaking: true },
-  5: { pace: 'Fluent flow (~210 chars/m)', desc: '3,600 cumulative words · Nuance & semi-formal talk', recHelp: 'none', hasSpeaking: true },
-  6: { pace: 'Advanced flow (~230 chars/m)', desc: '5,400 cumulative words · Idioms & debate', recHelp: 'none', hasSpeaking: true },
-  7: { pace: 'Native speed (240+ chars/m)', desc: '11,000 cumulative words · Formal & academic domains', recHelp: 'none', hasSpeaking: true }
+  1: { pace: 'Slow & clear (~110 chars/m)', desc: '1 short sentence per turn', recHelp: 'guided', hasSpeaking: false },
+  2: { pace: 'Gentle pace (~140 chars/m)', desc: '1–2 short daily sentences', recHelp: 'guided', hasSpeaking: false },
+  3: { pace: 'Natural pace (~175 chars/m)', desc: 'Multi-turn errands & daily life', recHelp: 'stuck', hasSpeaking: true },
+  4: { pace: 'Conversational (~190 chars/m)', desc: 'Connected opinions', recHelp: 'stuck', hasSpeaking: true },
+  5: { pace: 'Fluent flow (~210 chars/m)', desc: 'Nuance & semi-formal talk', recHelp: 'none', hasSpeaking: true },
+  6: { pace: 'Advanced flow (~230 chars/m)', desc: 'Idioms & debate', recHelp: 'none', hasSpeaking: true },
+  7: { pace: 'Native speed (240+ chars/m)', desc: 'Formal & academic domains', recHelp: 'none', hasSpeaking: true }
 };
+// Official 2025 Topic Syllabus macro-topics (docs/hsk-curriculum.md §2, aligned with Vocabulary)
 var SCENARIOS_BY_LEVEL = {
   1: [
     { id: 'l1_classmate', zh: '认识新同学', pinyin: 'rènshi xīn tóngxué', title: 'Meet a new classmate', topic: 'Basic Info', canDo: 'Share name, age & nationality', grammar: 'G1-047 · G1-053' },
     { id: 'l1_food', zh: '吃饺子喝茶', pinyin: 'chī jiǎozi hē chá', title: 'Order dumplings & tea', topic: 'Daily Life', canDo: 'Say what you want to eat and drink', grammar: 'G1-005 · G1-012' },
-    { id: 'l1_shop', zh: '在超市买东西', pinyin: 'zài chāoshì mǎi dōngxi', title: 'Ask prices at a shop', topic: 'Shopping', canDo: 'Ask how much items cost and pick one', grammar: 'G1-012 · G1-015' },
-    { id: 'l1_movie', zh: '什么时候看电影', pinyin: 'shénme shíhou kàn diànyǐng', title: 'Ask movie time & date', topic: 'Leisure', canDo: 'Confirm day, clock time and place', grammar: 'G1-047 · G1-056' },
-    { id: 'l1_sick', zh: '生病了去医院', pinyin: 'shēngbìng le qù yīyuàn', title: 'Tell a friend you are sick', topic: 'Health', canDo: 'Say you are ill and plan to rest', grammar: 'G1-020 · G1-026' },
-    { id: 'l1_sunday', zh: '星期天做什么', pinyin: 'xīngqītiān zuò shénme', title: 'Sunday plans', topic: 'Leisure', canDo: 'Talk about simple hobbies and plans', grammar: 'G1-005 · G1-057' }
+    { id: 'l1_shop', zh: '在超市买东西', pinyin: 'zài chāoshì mǎi dōngxi', title: 'Ask prices at a shop', topic: 'Daily Life', canDo: 'Ask how much items cost and pick one', grammar: 'G1-012 · G1-015' },
+    { id: 'l1_movie', zh: '什么时候看电影', pinyin: 'shénme shíhou kàn diànyǐng', title: 'Ask movie time & date', topic: 'Daily Life', canDo: 'Confirm day, clock time and place', grammar: 'G1-047 · G1-056' },
+    { id: 'l1_sick', zh: '生病了去医院', pinyin: 'shēngbìng le qù yīyuàn', title: 'Tell a friend you are sick', topic: 'Daily Life', canDo: 'Say you are ill and plan to rest', grammar: 'G1-020 · G1-026' },
+    { id: 'l1_sunday', zh: '星期天做什么', pinyin: 'xīngqītiān zuò shénme', title: 'Sunday plans', topic: 'Daily Life', canDo: 'Talk about simple hobbies and plans', grammar: 'G1-005 · G1-057' }
   ],
   2: [
-    { id: 'l2_route', zh: '问路坐地铁', pinyin: 'wèn lù zuò dìtiě', title: 'Ask & give directions', topic: 'Transport', canDo: 'Ask left/right directions to the subway', grammar: 'G2-050 · G2-070' },
-    { id: 'l2_compare', zh: '买衣服比颜色', pinyin: 'mǎi yīfu bǐ yánsè', title: 'Compare clothes shopping', topic: 'Shopping', canDo: 'Compare colour, size and price with 比', grammar: 'G2-061 · G2-056' },
-    { id: 'l2_family', zh: '家人和帮忙做饭', pinyin: 'jiārén hé bāngmáng zuò fàn', title: 'Family routines & chores', topic: 'Family', canDo: 'Describe who cooks and helps at home', grammar: 'G2-069 · G2-016' },
-    { id: 'l2_doctor', zh: '看病和吃药', pinyin: 'kànbìng hé chī yào', title: 'Doctor & medicine doses', topic: 'Health', canDo: 'Explain symptoms and how often to take medicine', grammar: 'G2-070 · G2-031' },
-    { id: 'l2_newyear', zh: '过年去朋友家', pinyin: 'guònián qù péngyou jiā', title: 'Spring Festival visit', topic: 'Culture', canDo: 'Give holiday wishes and talk about customs', grammar: 'G2-074 · G2-042' },
-    { id: 'l2_titles', zh: '怎么叫老师和爷爷', pinyin: 'zěnme jiào lǎoshī hé yéye', title: 'Using polite titles', topic: 'Culture', canDo: 'Address teachers and elders appropriately', grammar: 'G2-056 · G2-068' }
+    { id: 'l2_route', zh: '问路坐地铁', pinyin: 'wèn lù zuò dìtiě', title: 'Ask & give directions', topic: 'Daily Life', canDo: 'Ask left/right directions to the subway', grammar: 'G2-050 · G2-070' },
+    { id: 'l2_compare', zh: '买衣服比颜色', pinyin: 'mǎi yīfu bǐ yánsè', title: 'Compare clothes shopping', topic: 'Daily Life', canDo: 'Compare colour, size and price with 比 (bǐ)', grammar: 'G2-061 · G2-056' },
+    { id: 'l2_family', zh: '家人和帮忙做饭', pinyin: 'jiārén hé bāngmáng zuò fàn', title: 'Family routines & chores', topic: 'Daily Life', canDo: 'Describe who cooks and helps at home', grammar: 'G2-069 · G2-016' },
+    { id: 'l2_doctor', zh: '看病和吃药', pinyin: 'kànbìng hé chī yào', title: 'Doctor & medicine doses', topic: 'Daily Life', canDo: 'Explain symptoms and how often to take medicine', grammar: 'G2-070 · G2-013' },
+    { id: 'l2_newyear', zh: '过年去朋友家', pinyin: 'guònián qù péngyou jiā', title: 'Spring Festival visit', topic: 'Culture & Traditions', canDo: 'Give holiday wishes and talk about customs', grammar: 'G2-074 · G2-042' },
+    { id: 'l2_titles', zh: '怎么叫老师和爷爷', pinyin: 'zěnme jiào lǎoshī hé yéye', title: 'Using polite titles', topic: 'Culture & Traditions', canDo: 'Address teachers and elders appropriately', grammar: 'G2-056 · G2-068' }
   ],
   3: [
     { id: 'dining', zh: '点菜和外卖', pinyin: 'diǎncài hé wàimài', title: 'Ordering food & takeout', topic: 'Daily Life', canDo: 'Order dishes, specify drinks & bowl classifiers', grammar: 'G3-013 · G3-029 · G3-082' },
-    { id: 'errands', zh: '请假和找东西', pinyin: 'qǐngjià hé zhǎo dōngxi', title: 'Leave & lost items', topic: 'Errands', canDo: 'Report a lost umbrella or ask for leave', grammar: 'G3-067 · G3-070 · G3-057' },
-    { id: 'bank', zh: '办银行卡', pinyin: 'bàn yínhángkǎ', title: 'Opening a bank card', topic: 'Errands', canDo: 'Confirm passport, phone number & counter steps', grammar: 'G3-004 · G3-082 · G3-050' },
-    { id: 'shopping', zh: '买鞋和衣服', pinyin: 'mǎi xié hé yīfu', title: 'Shopping & bargaining', topic: 'Shopping', canDo: 'Try on shoes, compare options & negotiate price', grammar: 'G3-012 · G3-073 · G3-089' },
-    { id: 'housing', zh: '搬家和新房子', pinyin: 'bānjiā hé xīn fángzi', title: 'Apartment & moving', topic: 'Housing', canDo: 'Describe your new home, neighbors & transit', grammar: 'G3-087 · G3-044 · G3-074' },
+    { id: 'errands', zh: '请假和找东西', pinyin: 'qǐngjià hé zhǎo dōngxi', title: 'Leave & lost items', topic: 'Daily Life', canDo: 'Report a lost umbrella or ask for leave', grammar: 'G3-067 · G3-070 · G3-057' },
+    { id: 'bank', zh: '办银行卡', pinyin: 'bàn yínhángkǎ', title: 'Opening a bank card', topic: 'Daily Life', canDo: 'Confirm passport, phone number & counter steps', grammar: 'G3-004 · G3-082 · G3-050' },
+    { id: 'shopping', zh: '买鞋和衣服', pinyin: 'mǎi xié hé yīfu', title: 'Shopping & bargaining', topic: 'Daily Life', canDo: 'Try on shoes, compare options & negotiate price', grammar: 'G3-012 · G3-073 · G3-089' },
+    { id: 'housing', zh: '搬家和新房子', pinyin: 'bānjiā hé xīn fángzi', title: 'Apartment & moving', topic: 'Daily Life', canDo: 'Describe your new home, neighbors & transit', grammar: 'G3-087 · G3-044 · G3-074' },
     { id: 'office', zh: '办公室开会', pinyin: 'bàngōngshì kāihuì', title: 'Office scheduling', topic: 'Workplace', canDo: 'Coordinate a meeting time and check emails', grammar: 'G3-018 · G3-023 · G3-092' },
-    { id: 'modern', zh: '坐高铁和骑自行车', pinyin: 'zuò gāotiě hé qí zìxíngchē', title: 'High-speed rail & cycling', topic: 'Modern Society', canDo: 'Compare travel modes and daily convenience', grammar: 'G3-039 · G3-087 · G3-016' },
-    { id: 'seasons', zh: '季节和节日', pinyin: 'jìjié hé jiérì', title: 'Seasons & holidays', topic: 'Nature & Culture', canDo: 'Discuss favourite seasons, weather & festival plans', grammar: 'G3-049 · G3-088 · G3-063' }
+    { id: 'modern', zh: '坐高铁和骑自行车', pinyin: 'zuò gāotiě hé qí zìxíngchē', title: 'High-speed rail & cycling', topic: 'Contemporary Society', canDo: 'Compare travel modes and daily convenience', grammar: 'G3-039 · G3-087 · G3-016' },
+    { id: 'seasons', zh: '季节和节日', pinyin: 'jìjié hé jiérì', title: 'Seasons & holidays', topic: 'Nature & Environment', canDo: 'Discuss favourite seasons, weather & festival plans', grammar: 'G3-049 · G3-088 · G3-063' }
   ]
 };
 var HELP_MODES = [
@@ -248,7 +249,13 @@ var HELP_MODES = [
   { id: 'stuck', label: 'When stuck', note: 'Mandarin first. Tap "I\'m stuck" any time for an English translation and reply hints.' },
   { id: 'guided', label: 'Guided', note: 'Brief English cues alongside gentle Mandarin so beginners never feel lost.' }
 ];
-function fmtWords(n) { return n.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ',') + ' words'; }
+function levelById(id) {
+  var hit = LEVELS.find(function (l) { return l.level === id; });
+  if (!hit) throw new Error('Unknown HSK level: ' + id);
+  return hit;
+}
+function fmtCount(n) { return n.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ','); }
+function fmtWords(n) { return fmtCount(n) + ' words'; }
 function mountNeuralOrb(cv, size, getMode) {
   if (!cv) return function () {};
   var ctx = cv.getContext('2d'), DPR = Math.min(window.devicePixelRatio || 1, 2);
@@ -353,8 +360,9 @@ class Component extends DCLogic {
   }
   renderVals() {
     var self = this, st = this.state;
-    var lvDef = LEVELS.find(function (l) { return l.level === st.level; }) || LEVELS[2];
-    var meta = LEVEL_META[st.level] || LEVEL_META[3];
+    var lvDef = levelById(st.level);
+    var highestDef = levelById(HIGHEST_UNLOCKED);
+    var meta = LEVEL_META[st.level];
     var levelOptions = LEVELS.map(function (lv) {
       var on = st.level === lv.level;
       var locked = lv.level > HIGHEST_UNLOCKED;
@@ -368,25 +376,25 @@ class Component extends DCLogic {
         color: on ? '#FFFFFF' : locked ? '#928DA6' : '#2A2640',
         subColor: on ? 'rgba(255,255,255,0.82)' : locked ? '#A5A0B8' : '#6B6680',
         badgeColor: on ? '#FFFFFF' : locked ? '#928DA6' : '#5B4FD9',
-        statusText: on ? 'Selected' : locked ? 'Locked · Pass HSK 3 mock' : 'Available',
+        statusText: on ? 'Selected' : locked ? 'Locked · Pass ' + highestDef.label + ' mock' : 'Available',
         cursor: locked ? 'not-allowed' : 'pointer',
         pick: function () {
           if (locked) {
             self.setState({ showLevels: false });
-            self.showToast(lv.label + ' is locked — pass the HSK 3 mock in Test Me to unlock.');
+            self.showToast(lv.label + ' is locked — pass the ' + highestDef.label + ' mock in Test Me to unlock.');
             return;
           }
-          var nextScenarios = SCENARIOS_BY_LEVEL[lv.level] || SCENARIOS_BY_LEVEL[3];
+          var nextScenarios = SCENARIOS_BY_LEVEL[lv.level] || [];
           self.setState({
             level: lv.level,
             help: LEVEL_META[lv.level].recHelp,
-            topic: nextScenarios[0].id,
+            topic: nextScenarios.length ? nextScenarios[0].id : '',
             showLevels: false
           });
         }
       };
     });
-    var rawScenarios = SCENARIOS_BY_LEVEL[st.level] || SCENARIOS_BY_LEVEL[3];
+    var rawScenarios = SCENARIOS_BY_LEVEL[st.level] || [];
     var scenarios = rawScenarios.map(function (s) {
       var on = st.topic === s.id;
       return {
@@ -417,6 +425,7 @@ class Component extends DCLogic {
     return {
       setCanvas: this.setCanvas,
       levelLabel: lvDef.label,
+      highestUnlockedUpper: highestDef.label.toUpperCase(),
       hskAria: 'Change level, current ' + lvDef.label,
       showLevels: st.showLevels,
       toggleLevels: this.toggleLevels,
@@ -439,7 +448,7 @@ class Component extends DCLogic {
       spkPillColor: meta.hasSpeaking ? '#5B4FD9' : '#6B6680',
       heroEyebrow: isScenarios ? 'LIVE VOICE TUTOR · SYLLABUS PRACTICE' : 'SPEAKING TEST PRACTICE · 2025 FORMAT',
       hskPace: meta.pace,
-      hskDesc: meta.desc,
+      hskDesc: fmtCount(lvDef.words) + ' cumulative words · ' + meta.desc,
       scenarioCount: rawScenarios.length,
       scenarios: scenarios,
       helps: helps,

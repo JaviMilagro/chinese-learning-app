@@ -48,11 +48,11 @@ a{color:#5B4FD9}a:hover{color:#3F35A8}
 </header>
 
 <sc-if value="{{hasLockedNotice}}" hint-placeholder-val="{{ false }}">
-<div style="background: #FFFFFF; border-radius: 14px; border: 1.5px solid #CFC6F7; padding: 9px 11px; display: flex; align-items: center; gap: 8px; flex-shrink: 0">
-<span style="flex-grow: 1; font-size: 12px; color: #2A2640"><strong>{{lockedTitle}}</strong> · Pass the HSK 3 mock to unlock.</span>
-<a href="TestMe.dc.html" style="padding: 5px 9px; border-radius: 9px; background: #F1EDFF; color: #5B4FD9; text-decoration: none; font: 600 11px Inter, sans-serif; flex-shrink: 0">Mock</a>
-<button type="button" onClick="{{dismissLocked}}" aria-label="Dismiss notice" style="width: 30px; height: 30px; border: 0; background: transparent; cursor: pointer; display: flex; align-items: center; justify-content: center; flex-shrink: 0">
-<svg aria-hidden="true" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#6B6680" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"></path></svg>
+<div style="background: #FFFFFF; border-radius: 14px; border: 1.5px solid #CFC6F7; padding: 6px 6px 6px 11px; display: flex; align-items: center; gap: 8px; flex-shrink: 0">
+<span style="flex-grow: 1; font-size: 12px; color: #2A2640"><strong>{{lockedTitle}}</strong> · {{unlockHint}}</span>
+<a href="TestMe.dc.html" style="height: 44px; min-width: 44px; padding: 0 12px; border-radius: 10px; background: #F1EDFF; color: #5B4FD9; text-decoration: none; font: 600 12px Inter, sans-serif; display: flex; align-items: center; justify-content: center; flex-shrink: 0; box-sizing: border-box">Mock</a>
+<button type="button" onClick="{{dismissLocked}}" aria-label="Dismiss notice" style="width: 44px; height: 44px; border: 0; background: transparent; cursor: pointer; display: flex; align-items: center; justify-content: center; flex-shrink: 0">
+<svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#6B6680" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"></path></svg>
 </button>
 </div>
 </sc-if>
@@ -89,7 +89,7 @@ a{color:#5B4FD9}a:hover{color:#3F35A8}
 </div>
 
 <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-shrink: 0">
-<button type="button" onClick="{{toggleRecog}}" aria-pressed="{{includeRecog}}" style="min-height: 36px; padding: 4px 10px; border-radius: 10px; border: 1.5px solid {{recogBorder}}; background: {{recogBg}}; font: 600 11.5px Inter, sans-serif; color: {{recogColor}}; cursor: pointer; display: inline-flex; align-items: center; gap: 6px">
+<button type="button" onClick="{{toggleRecog}}" aria-pressed="{{includeRecog}}" style="min-height: 44px; padding: 6px 10px; border-radius: 10px; border: 1.5px solid {{recogBorder}}; background: {{recogBg}}; font: 600 11.5px Inter, sans-serif; color: {{recogColor}}; cursor: pointer; display: inline-flex; align-items: center; gap: 6px">
 <span aria-hidden="true" style="width: 14px; height: 14px; border-radius: 4px; border: 1.5px solid {{recogBoxBorder}}; background: {{recogBoxBg}}; display: inline-flex; align-items: center; justify-content: center">
 <sc-if value="{{includeRecog}}" hint-placeholder-val="{{ false }}">
 <svg width="9" height="9" viewBox="0 0 16 16" fill="none" stroke="#FFFFFF" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8.5l3.2 3.2L13 4.8"></path></svg>
@@ -97,12 +97,12 @@ a{color:#5B4FD9}a:hover{color:#3F35A8}
 </span>
 <span>Include recognition-only</span>
 </button>
-<div style="display: flex; align-items: center; gap: 6px">
+<div style="display: flex; align-items: center; gap: 4px">
 <sc-if value="{{hasSelection}}" hint-placeholder-val="{{ true }}">
-<button type="button" onClick="{{clearPicked}}" style="min-height: 36px; padding: 0 6px; border: 0; background: transparent; font: 600 12px Inter, sans-serif; color: #5B4FD9; cursor: pointer">Clear</button>
+<button type="button" onClick="{{clearPicked}}" style="min-height: 44px; padding: 0 8px; border: 0; background: transparent; font: 600 12px Inter, sans-serif; color: #5B4FD9; cursor: pointer">Clear</button>
 </sc-if>
 <sc-if value="{{canSelectDue}}" hint-placeholder-val="{{ true }}">
-<button type="button" onClick="{{selectDue}}" style="min-height: 36px; padding: 0 6px; border: 0; background: transparent; font: 600 12px Inter, sans-serif; color: #1F7A55; cursor: pointer">Pick due</button>
+<button type="button" onClick="{{selectDue}}" style="min-height: 44px; padding: 0 8px; border: 0; background: transparent; font: 600 12px Inter, sans-serif; color: #1F7A55; cursor: pointer">Pick due</button>
 </sc-if>
 </div>
 </div>
@@ -165,7 +165,7 @@ a{color:#5B4FD9}a:hover{color:#3F35A8}
 <span style="font-size: 11px; color: #6B6680">{{g.hint}}</span>
 </div>
 </div>
-<button type="button" onClick="{{g.pickGroup}}" style="height: 36px; padding: 0 11px; border-radius: 10px; border: 1.5px solid #CFC6F7; background: #F1EDFF; font: 600 11.5px Inter, sans-serif; color: #5B4FD9; cursor: pointer">Pick all</button>
+<button type="button" onClick="{{g.pickGroup}}" style="height: 44px; padding: 0 12px; border-radius: 11px; border: 1.5px solid #CFC6F7; background: #F1EDFF; font: 600 12px Inter, sans-serif; color: #5B4FD9; cursor: pointer; flex-shrink: 0">Pick all</button>
 </div>
 <div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px">
 <sc-for list="{{g.items}}" as="ci" hint-placeholder-count="4">
@@ -187,7 +187,7 @@ a{color:#5B4FD9}a:hover{color:#3F35A8}
 <section style="background: #FFFFFF; border-radius: 18px; border: 1.5px solid #ECE7F6; padding: 11px 12px; display: flex; flex-direction: column; gap: 8px; box-shadow: 0 3px 10px rgba(106,90,224,.06)">
 <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px">
 <span style="font-size: 11.5px; font-weight: 600; color: #5B4FD9">{{p.tip}}</span>
-<button type="button" onClick="{{p.pickPair}}" style="height: 36px; padding: 0 11px; border-radius: 10px; border: 1.5px solid #CFC6F7; background: #F1EDFF; font: 600 11.5px Inter, sans-serif; color: #5B4FD9; cursor: pointer; flex-shrink: 0">Pick pair</button>
+<button type="button" onClick="{{p.pickPair}}" style="height: 44px; padding: 0 12px; border-radius: 11px; border: 1.5px solid #CFC6F7; background: #F1EDFF; font: 600 12px Inter, sans-serif; color: #5B4FD9; cursor: pointer; flex-shrink: 0">Pick pair</button>
 </div>
 <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px">
 <sc-for list="{{p.pair}}" as="ci" hint-placeholder-count="2">
@@ -249,109 +249,116 @@ function pinyinMatches(pinyin, q) {
   var key = searchKey(pinyin), query = searchKey(q);
   return key.indexOf(query) !== -1 || key.replace(/v/g, 'u').indexOf(query.replace(/v/g, 'u')) !== -1;
 }
+function levelById(id) {
+  var found = LEVELS.find(function (l) { return l.level === id; });
+  if (!found) throw new Error('Unknown HSK level: ' + id);
+  return found;
+}
 function isDueOrMistake(it) { return it.status === 'due' || it.status === 'mistake'; }
 function plural(n, one, many) { return n + ' ' + (n === 1 ? one : many); }
 
 // Verified against data/hsk/2025/characters.json & data/strokes/
+var ALL_CHARS = [
+  { char: '学', pinyin: 'xué', meaning: 'study, learn', strokes: 8, handwriteLevel: 2, status: 'mastered' },
+  { char: '写', pinyin: 'xiě', meaning: 'write', strokes: 5, handwriteLevel: 2, status: 'mastered' },
+  { char: '说', pinyin: 'shuō', meaning: 'speak, say', strokes: 9, handwriteLevel: 2, status: 'due' },
+  { char: '好', pinyin: 'hǎo', meaning: 'good, well', strokes: 6, handwriteLevel: 2, status: 'mastered' },
+  { char: '人', pinyin: 'rén', meaning: 'person', strokes: 2, handwriteLevel: 2, status: 'mastered' },
+  { char: '八', pinyin: 'bā', meaning: 'eight', strokes: 2, handwriteLevel: 2, status: 'mastered' },
+  { char: '几', pinyin: 'jǐ', meaning: 'how many', strokes: 2, handwriteLevel: 2, status: 'due' },
+  { char: '儿', pinyin: 'ér', meaning: 'child, son', strokes: 2, handwriteLevel: 2, status: 'new' },
+  { char: '日', pinyin: 'rì', meaning: 'sun, day', strokes: 4, handwriteLevel: 2, status: 'mastered' },
+  { char: '口', pinyin: 'kǒu', meaning: 'mouth', strokes: 3, handwriteLevel: 2, status: 'mastered' },
+  { char: '叫', pinyin: 'jiào', meaning: 'call, be called', strokes: 5, handwriteLevel: 2, status: 'due' },
+  { char: '可', pinyin: 'kě', meaning: 'may, can', strokes: 5, handwriteLevel: 2, status: 'mastered' },
+  { char: '同', pinyin: 'tóng', meaning: 'same, with', strokes: 6, handwriteLevel: 2, status: 'new' },
+  { char: '女', pinyin: 'nǚ', meaning: 'female, woman', strokes: 3, handwriteLevel: 2, status: 'mastered' },
+  { char: '家', pinyin: 'jiā', meaning: 'home, family', strokes: 10, handwriteLevel: 2, status: 'due' },
+  { char: '字', pinyin: 'zì', meaning: 'character', strokes: 6, handwriteLevel: 2, status: 'new' },
+  { char: '看', pinyin: 'kàn', meaning: 'look, read', strokes: 9, handwriteLevel: null, status: 'new' },
+  { char: '听', pinyin: 'tīng', meaning: 'listen', strokes: 7, handwriteLevel: null, status: 'new' },
+  { char: '读', pinyin: 'dú', meaning: 'read aloud', strokes: 10, handwriteLevel: null, status: 'new' },
+  { char: '比', pinyin: 'bǐ', meaning: 'compare', strokes: 4, handwriteLevel: 2, status: 'due' },
+  { char: '地', pinyin: 'de', meaning: '-ly, ground', strokes: 6, handwriteLevel: 2, status: 'mistake' },
+  { char: '过', pinyin: 'guò', meaning: 'pass, cross', strokes: 6, handwriteLevel: 2, status: 'due' },
+  { char: '为', pinyin: 'wèi', meaning: 'for, because', strokes: 4, handwriteLevel: 2, status: 'mastered' },
+  { char: '长', pinyin: 'cháng', meaning: 'long', strokes: 4, handwriteLevel: 2, status: 'new' },
+  { char: '爱', pinyin: 'ài', meaning: 'love, like', strokes: 10, handwriteLevel: 2, status: 'mastered' },
+  { char: '茶', pinyin: 'chá', meaning: 'tea', strokes: 9, handwriteLevel: 2, status: 'new' },
+  { char: '点', pinyin: 'diǎn', meaning: 'dot, o\'clock', strokes: 9, handwriteLevel: 2, status: 'due' },
+  { char: '时', pinyin: 'shí', meaning: 'time, hour', strokes: 7, handwriteLevel: 2, status: 'mastered' },
+  { char: '准', pinyin: 'zhǔn', meaning: 'allow, exact', strokes: 10, handwriteLevel: null, status: 'new' },
+  { char: '备', pinyin: 'bèi', meaning: 'prepare', strokes: 8, handwriteLevel: null, status: 'new' },
+  { char: '快', pinyin: 'kuài', meaning: 'fast, happy', strokes: 7, handwriteLevel: null, status: 'new' },
+  { char: '选', pinyin: 'xuǎn', meaning: 'choose, pick', strokes: 9, handwriteLevel: 3, status: 'due' },
+  { char: '答', pinyin: 'dá', meaning: 'answer, reply', strokes: 12, handwriteLevel: 3, status: 'mistake' },
+  { char: '练', pinyin: 'liàn', meaning: 'practice, train', strokes: 8, handwriteLevel: 3, status: 'mistake' },
+  { char: '安', pinyin: 'ān', meaning: 'safe, calm', strokes: 6, handwriteLevel: 3, status: 'learning' },
+  { char: '定', pinyin: 'dìng', meaning: 'fix, decide', strokes: 8, handwriteLevel: 3, status: 'due' },
+  { char: '变', pinyin: 'biàn', meaning: 'change', strokes: 8, handwriteLevel: 3, status: 'mastered' },
+  { char: '化', pinyin: 'huà', meaning: 'transform', strokes: 4, handwriteLevel: 3, status: 'mastered' },
+  { char: '单', pinyin: 'dān', meaning: 'single, list', strokes: 8, handwriteLevel: 3, status: 'new' },
+  { char: '信', pinyin: 'xìn', meaning: 'letter, trust', strokes: 9, handwriteLevel: 3, status: 'due' },
+  { char: '重', pinyin: 'zhòng', meaning: 'heavy, key', strokes: 9, handwriteLevel: 3, status: 'new' },
+  { char: '心', pinyin: 'xīn', meaning: 'heart, mind', strokes: 4, handwriteLevel: 3, status: 'mastered' },
+  { char: '必', pinyin: 'bì', meaning: 'must, surely', strokes: 5, handwriteLevel: 3, status: 'due' },
+  { char: '力', pinyin: 'lì', meaning: 'power, force', strokes: 2, handwriteLevel: 3, status: 'mastered' },
+  { char: '办', pinyin: 'bàn', meaning: 'handle, do', strokes: 4, handwriteLevel: 3, status: 'new' },
+  { char: '目', pinyin: 'mù', meaning: 'eye, item', strokes: 5, handwriteLevel: 3, status: 'new' },
+  { char: '海', pinyin: 'hǎi', meaning: 'sea, ocean', strokes: 10, handwriteLevel: 3, status: 'new' },
+  { char: '河', pinyin: 'hé', meaning: 'river', strokes: 8, handwriteLevel: 3, status: 'new' },
+  { char: '法', pinyin: 'fǎ', meaning: 'method, law', strokes: 8, handwriteLevel: 3, status: 'due' },
+  { char: '活', pinyin: 'huó', meaning: 'live, alive', strokes: 9, handwriteLevel: 3, status: 'new' },
+  { char: '纸', pinyin: 'zhǐ', meaning: 'paper', strokes: 7, handwriteLevel: 3, status: 'new' },
+  { char: '结', pinyin: 'jié', meaning: 'knot, end', strokes: 9, handwriteLevel: 3, status: 'new' },
+  { char: '冰', pinyin: 'bīng', meaning: 'ice', strokes: 6, handwriteLevel: 3, status: 'new' },
+  { char: '凉', pinyin: 'liáng', meaning: 'cool', strokes: 10, handwriteLevel: 3, status: 'new' },
+  { char: '净', pinyin: 'jìng', meaning: 'clean', strokes: 8, handwriteLevel: 3, status: 'new' },
+  { char: '收', pinyin: 'shōu', meaning: 'receive, collect', strokes: 6, handwriteLevel: 3, status: 'new' },
+  { char: '受', pinyin: 'shòu', meaning: 'receive, bear', strokes: 8, handwriteLevel: 3, status: 'new' },
+  { char: '遇', pinyin: 'yù', meaning: 'meet, run into', strokes: 12, handwriteLevel: null, status: 'new' },
+  { char: '环', pinyin: 'huán', meaning: 'ring, surround', strokes: 8, handwriteLevel: null, status: 'new' },
+  { char: '境', pinyin: 'jìng', meaning: 'border, place', strokes: 14, handwriteLevel: null, status: 'new' },
+  { char: '择', pinyin: 'zé', meaning: 'pick, choose', strokes: 8, handwriteLevel: null, status: 'new' }
+];
+var CHAR_BY_KEY = {};
+ALL_CHARS.forEach(function (c) { CHAR_BY_KEY[c.char] = c; });
+function charsFromKeys(keys) { return keys.map(function (k) { return CHAR_BY_KEY[k]; }); }
+
 var CHARS_BY_LEVEL = {
-  1: [
-    { char: '学', pinyin: 'xué', meaning: 'study, learn', strokes: 8, handwriteLevel: 2, status: 'mastered' },
-    { char: '写', pinyin: 'xiě', meaning: 'write', strokes: 5, handwriteLevel: 2, status: 'mastered' },
-    { char: '说', pinyin: 'shuō', meaning: 'speak, say', strokes: 9, handwriteLevel: 2, status: 'due' },
-    { char: '好', pinyin: 'hǎo', meaning: 'good, well', strokes: 6, handwriteLevel: 2, status: 'mastered' },
-    { char: '人', pinyin: 'rén', meaning: 'person', strokes: 2, handwriteLevel: 2, status: 'mastered' },
-    { char: '八', pinyin: 'bā', meaning: 'eight', strokes: 2, handwriteLevel: 2, status: 'mastered' },
-    { char: '几', pinyin: 'jǐ', meaning: 'how many', strokes: 2, handwriteLevel: 2, status: 'due' },
-    { char: '儿', pinyin: 'ér', meaning: 'child, son', strokes: 2, handwriteLevel: 2, status: 'new' },
-    { char: '日', pinyin: 'rì', meaning: 'sun, day', strokes: 4, handwriteLevel: 2, status: 'mastered' },
-    { char: '口', pinyin: 'kǒu', meaning: 'mouth', strokes: 3, handwriteLevel: 2, status: 'mastered' },
-    { char: '家', pinyin: 'jiā', meaning: 'home, family', strokes: 10, handwriteLevel: 2, status: 'due' },
-    { char: '字', pinyin: 'zì', meaning: 'character', strokes: 6, handwriteLevel: 2, status: 'new' },
-    { char: '看', pinyin: 'kàn', meaning: 'look, read', strokes: 9, handwriteLevel: null, status: 'new' },
-    { char: '听', pinyin: 'tīng', meaning: 'listen', strokes: 7, handwriteLevel: null, status: 'new' },
-    { char: '读', pinyin: 'dú', meaning: 'read aloud', strokes: 10, handwriteLevel: null, status: 'new' }
-  ],
-  2: [
-    { char: '比', pinyin: 'bǐ', meaning: 'compare', strokes: 4, handwriteLevel: 2, status: 'due' },
-    { char: '地', pinyin: 'de', meaning: '-ly, ground', strokes: 6, handwriteLevel: 2, status: 'mistake' },
-    { char: '过', pinyin: 'guò', meaning: 'pass, cross', strokes: 6, handwriteLevel: 2, status: 'due' },
-    { char: '为', pinyin: 'wèi', meaning: 'for, because', strokes: 4, handwriteLevel: 2, status: 'mastered' },
-    { char: '长', pinyin: 'cháng', meaning: 'long', strokes: 4, handwriteLevel: 2, status: 'new' },
-    { char: '爱', pinyin: 'ài', meaning: 'love, like', strokes: 10, handwriteLevel: 2, status: 'mastered' },
-    { char: '茶', pinyin: 'chá', meaning: 'tea', strokes: 9, handwriteLevel: 2, status: 'new' },
-    { char: '点', pinyin: 'diǎn', meaning: 'dot, o\'clock', strokes: 9, handwriteLevel: 2, status: 'due' },
-    { char: '时', pinyin: 'shí', meaning: 'time, hour', strokes: 7, handwriteLevel: 2, status: 'mastered' },
-    { char: '准', pinyin: 'zhǔn', meaning: 'allow, exact', strokes: 10, handwriteLevel: null, status: 'new' },
-    { char: '备', pinyin: 'bèi', meaning: 'prepare', strokes: 8, handwriteLevel: null, status: 'new' },
-    { char: '快', pinyin: 'kuài', meaning: 'fast, happy', strokes: 7, handwriteLevel: null, status: 'new' }
-  ],
-  3: [
-    { char: '选', pinyin: 'xuǎn', meaning: 'choose, pick', strokes: 9, handwriteLevel: 3, status: 'due' },
-    { char: '答', pinyin: 'dá', meaning: 'answer, reply', strokes: 12, handwriteLevel: 3, status: 'mistake' },
-    { char: '练', pinyin: 'liàn', meaning: 'practice, train', strokes: 8, handwriteLevel: 3, status: 'mistake' },
-    { char: '安', pinyin: 'ān', meaning: 'safe, calm', strokes: 6, handwriteLevel: 3, status: 'learning' },
-    { char: '定', pinyin: 'dìng', meaning: 'fix, decide', strokes: 8, handwriteLevel: 3, status: 'due' },
-    { char: '变', pinyin: 'biàn', meaning: 'change', strokes: 8, handwriteLevel: 3, status: 'mastered' },
-    { char: '化', pinyin: 'huà', meaning: 'transform', strokes: 4, handwriteLevel: 3, status: 'mastered' },
-    { char: '单', pinyin: 'dān', meaning: 'single, list', strokes: 8, handwriteLevel: 3, status: 'new' },
-    { char: '信', pinyin: 'xìn', meaning: 'letter, trust', strokes: 9, handwriteLevel: 3, status: 'due' },
-    { char: '重', pinyin: 'zhòng', meaning: 'heavy, key', strokes: 9, handwriteLevel: 3, status: 'new' },
-    { char: '心', pinyin: 'xīn', meaning: 'heart, mind', strokes: 4, handwriteLevel: 3, status: 'mastered' },
-    { char: '必', pinyin: 'bì', meaning: 'must, surely', strokes: 5, handwriteLevel: 3, status: 'due' },
-    { char: '力', pinyin: 'lì', meaning: 'power, force', strokes: 2, handwriteLevel: 3, status: 'mastered' },
-    { char: '办', pinyin: 'bàn', meaning: 'handle, do', strokes: 4, handwriteLevel: 3, status: 'new' },
-    { char: '目', pinyin: 'mù', meaning: 'eye, item', strokes: 5, handwriteLevel: 3, status: 'new' },
-    { char: '海', pinyin: 'hǎi', meaning: 'sea, ocean', strokes: 10, handwriteLevel: 3, status: 'new' },
-    { char: '河', pinyin: 'hé', meaning: 'river', strokes: 8, handwriteLevel: 3, status: 'new' },
-    { char: '法', pinyin: 'fǎ', meaning: 'method, law', strokes: 8, handwriteLevel: 3, status: 'due' },
-    { char: '活', pinyin: 'huó', meaning: 'live, alive', strokes: 9, handwriteLevel: 3, status: 'new' },
-    { char: '纸', pinyin: 'zhǐ', meaning: 'paper', strokes: 7, handwriteLevel: 3, status: 'new' },
-    { char: '结', pinyin: 'jié', meaning: 'knot, end', strokes: 9, handwriteLevel: 3, status: 'new' },
-    { char: '冰', pinyin: 'bīng', meaning: 'ice', strokes: 6, handwriteLevel: 3, status: 'new' },
-    { char: '凉', pinyin: 'liáng', meaning: 'cool', strokes: 10, handwriteLevel: 3, status: 'new' },
-    { char: '净', pinyin: 'jìng', meaning: 'clean', strokes: 8, handwriteLevel: 3, status: 'new' },
-    { char: '收', pinyin: 'shōu', meaning: 'receive, collect', strokes: 6, handwriteLevel: 3, status: 'new' },
-    { char: '受', pinyin: 'shòu', meaning: 'receive, bear', strokes: 8, handwriteLevel: 3, status: 'new' },
-    { char: '遇', pinyin: 'yù', meaning: 'meet, run into', strokes: 12, handwriteLevel: null, status: 'new' },
-    { char: '环', pinyin: 'huán', meaning: 'ring, surround', strokes: 8, handwriteLevel: null, status: 'new' },
-    { char: '境', pinyin: 'jìng', meaning: 'border, place', strokes: 14, handwriteLevel: null, status: 'new' },
-    { char: '择', pinyin: 'zé', meaning: 'pick, choose', strokes: 8, handwriteLevel: null, status: 'new' }
-  ]
+  1: charsFromKeys(['学', '写', '说', '好', '人', '八', '几', '儿', '日', '口', '叫', '可', '同', '女', '家', '字', '看', '听', '读']),
+  2: charsFromKeys(['比', '地', '过', '为', '长', '爱', '茶', '点', '时', '家', '字', '口', '叫', '可', '同', '人', '八', '几', '儿', '日', '准', '备', '快']),
+  3: charsFromKeys(['选', '答', '练', '安', '定', '变', '化', '单', '信', '重', '心', '必', '力', '办', '日', '目', '海', '河', '法', '活', '纸', '结', '冰', '凉', '净', '收', '受', '遇', '环', '境', '择'])
 };
 
+var SHARED_COMPONENTS_1_2 = [
+  { radical: '宀', name: 'Roof radical', hint: 'Home & shelter (HSK 1–2)', chars: ['家', '字'] },
+  { radical: '口', name: 'Mouth radical', hint: 'Speech & openings (HSK 1–2)', chars: ['口', '叫', '可', '同'] }
+];
 var COMPONENT_GROUPS = {
-  1: [
-    { radical: '宀', name: 'Roof radical', hint: 'Home & shelter', chars: [{ char: '家', pinyin: 'jiā' }, { char: '字', pinyin: 'zì' }] },
-    { radical: '口', name: 'Mouth radical', hint: 'Speech & openings', chars: [{ char: '口', pinyin: 'kǒu' }, { char: '叫', pinyin: 'jiào' }, { char: '可', pinyin: 'kě' }, { char: '同', pinyin: 'tóng' }] }
-  ],
-  2: [
-    { radical: '宀', name: 'Roof radical', hint: 'HSK 1–2 handwriting', chars: [{ char: '家', pinyin: 'jiā' }, { char: '字', pinyin: 'zì' }] },
-    { radical: '口', name: 'Mouth radical', hint: 'HSK 1–2 handwriting', chars: [{ char: '口', pinyin: 'kǒu' }, { char: '叫', pinyin: 'jiào' }, { char: '可', pinyin: 'kě' }, { char: '同', pinyin: 'tóng' }] }
-  ],
+  1: SHARED_COMPONENTS_1_2,
+  2: SHARED_COMPONENTS_1_2,
   3: [
-    { radical: '氵', name: 'Water radical', hint: 'Liquids & nature', chars: [{ char: '海', pinyin: 'hǎi' }, { char: '河', pinyin: 'hé' }, { char: '法', pinyin: 'fǎ' }, { char: '活', pinyin: 'huó' }] },
-    { radical: '纟', name: 'Silk radical', hint: 'Threads, paper & practice', chars: [{ char: '练', pinyin: 'liàn' }, { char: '纸', pinyin: 'zhǐ' }, { char: '结', pinyin: 'jié' }] },
-    { radical: '冫', name: 'Ice radical', hint: 'Cold & clean', chars: [{ char: '冰', pinyin: 'bīng' }, { char: '凉', pinyin: 'liáng' }, { char: '净', pinyin: 'jìng' }] },
-    { radical: '宀', name: 'Roof radical', hint: 'Calm & settled', chars: [{ char: '安', pinyin: 'ān' }, { char: '定', pinyin: 'dìng' }] }
+    { radical: '氵', name: 'Water radical', hint: 'Liquids & nature', chars: ['海', '河', '法', '活'] },
+    { radical: '纟', name: 'Silk radical', hint: 'Threads, paper & practice', chars: ['练', '纸', '结'] },
+    { radical: '冫', name: 'Ice radical', hint: 'Cold & clean', chars: ['冰', '凉', '净'] },
+    { radical: '宀', name: 'Roof radical', hint: 'Calm & settled', chars: ['安', '定'] }
   ]
 };
 
+var SHARED_LOOKALIKES_1_2 = [
+  { tip: 'Joined top vs split top', pair: ['人', '八'] },
+  { tip: 'Connected hook vs two strokes', pair: ['几', '儿'] },
+  { tip: 'Empty box vs one inner bar', pair: ['口', '日'] }
+];
 var LOOKALIKE_PAIRS = {
-  1: [
-    { tip: 'Joined top vs split top', pair: [{ char: '人', pinyin: 'rén', meaning: 'person' }, { char: '八', pinyin: 'bā', meaning: 'eight' }] },
-    { tip: 'Connected hook vs two strokes', pair: [{ char: '几', pinyin: 'jǐ', meaning: 'how many' }, { char: '儿', pinyin: 'ér', meaning: 'child' }] },
-    { tip: 'Empty box vs one inner bar', pair: [{ char: '口', pinyin: 'kǒu', meaning: 'mouth' }, { char: '日', pinyin: 'rì', meaning: 'sun, day' }] }
-  ],
-  2: [
-    { tip: 'Joined top vs split top', pair: [{ char: '人', pinyin: 'rén', meaning: 'person' }, { char: '八', pinyin: 'bā', meaning: 'eight' }] },
-    { tip: 'Connected hook vs two strokes', pair: [{ char: '几', pinyin: 'jǐ', meaning: 'how many' }, { char: '儿', pinyin: 'ér', meaning: 'child' }] },
-    { tip: 'Empty box vs one inner bar', pair: [{ char: '口', pinyin: 'kǒu', meaning: 'mouth' }, { char: '日', pinyin: 'rì', meaning: 'sun, day' }] }
-  ],
+  1: SHARED_LOOKALIKES_1_2,
+  2: SHARED_LOOKALIKES_1_2,
   3: [
-    { tip: 'Add a slash through 心 → 必', pair: [{ char: '心', pinyin: 'xīn', meaning: 'heart' }, { char: '必', pinyin: 'bì', meaning: 'must' }] },
-    { tip: 'Add two dots beside 力 → 办', pair: [{ char: '力', pinyin: 'lì', meaning: 'power' }, { char: '办', pinyin: 'bàn', meaning: 'handle' }] },
-    { tip: 'One inner bar (日) vs two (目)', pair: [{ char: '日', pinyin: 'rì', meaning: 'sun, day' }, { char: '目', pinyin: 'mù', meaning: 'eye, item' }] },
-    { tip: 'Same meaning family, different top', pair: [{ char: '收', pinyin: 'shōu', meaning: 'receive' }, { char: '受', pinyin: 'shòu', meaning: 'endure, get' }] }
+    { tip: 'Add a slash through 心 (xīn) → 必 (bì)', pair: ['心', '必'] },
+    { tip: 'Add two dots beside 力 (lì) → 办 (bàn)', pair: ['力', '办'] },
+    { tip: 'One inner bar (日 · rì) vs two (目 · mù)', pair: ['日', '目'] },
+    { tip: 'Same meaning family, different top', pair: ['收', '受'] }
   ]
 };
 
@@ -393,7 +400,8 @@ class Component extends DCLogic {
   }
   renderVals() {
     var self = this, st = this.state, q = (st.query || '').trim().toLowerCase();
-    var curLevel = LEVELS.find(function (l) { return l.level === st.level; }) || LEVELS[0];
+    var curLevel = levelById(st.level);
+    var highestLabel = levelById(HIGHEST_UNLOCKED).label;
     var pool = this.activePool(curLevel.level, st.includeRecog);
 
     var levels = LEVELS.map(function (l) {
@@ -406,7 +414,7 @@ class Component extends DCLogic {
         bg: on ? '#F1EDFF' : (locked ? '#FBFBFF' : 'transparent'),
         color: on ? '#5B4FD9' : (locked ? '#4A4560' : '#2A2640'),
         subColor: locked ? '#6B6680' : '#5B4FD9',
-        aria: l.label + (locked ? ', locked, pass the HSK 3 mock to unlock' : ', ' + hw),
+        aria: l.label + (locked ? ', locked, pass the ' + highestLabel + ' mock to unlock' : ', ' + hw),
         pick: function () {
           if (locked) {
             self.setState({ levelOpen: false, lockedNotice: l.label + ' is locked' });
@@ -481,10 +489,11 @@ class Component extends DCLogic {
     });
 
     var compGroups = (COMPONENT_GROUPS[curLevel.level] || []).map(function (g) {
+      var items = charsFromKeys(g.chars);
       return {
         radical: g.radical, name: g.name, hint: g.hint,
-        pickGroup: function () { self.pickMany(g.chars.map(function (c) { return c.char; })); },
-        items: g.chars.map(function (c) {
+        pickGroup: function () { self.pickMany(g.chars); },
+        items: items.map(function (c) {
           var on = !!st.picked[c.char];
           return {
             char: c.char, pinyin: c.pinyin, on: on,
@@ -497,10 +506,11 @@ class Component extends DCLogic {
     });
 
     var lookalikes = (LOOKALIKE_PAIRS[curLevel.level] || []).map(function (p) {
+      var pair = charsFromKeys(p.pair);
       return {
         tip: p.tip,
-        pickPair: function () { self.pickMany(p.pair.map(function (c) { return c.char; })); },
-        pair: p.pair.map(function (c) {
+        pickPair: function () { self.pickMany(p.pair); },
+        pair: pair.map(function (c) {
           var on = !!st.picked[c.char];
           return {
             char: c.char, pinyin: c.pinyin, meaning: c.meaning, on: on,
@@ -523,6 +533,7 @@ class Component extends DCLogic {
       levels: levels,
       hasLockedNotice: !!st.lockedNotice,
       lockedTitle: st.lockedNotice || '',
+      unlockHint: 'Pass the ' + highestLabel + ' mock to unlock.',
       dismissLocked: this.dismissLocked,
       modes: modes,
       isListMode: st.mode === 'list',

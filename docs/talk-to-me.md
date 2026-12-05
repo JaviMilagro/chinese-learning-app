@@ -45,7 +45,8 @@ In the production React PWA, Talk To Me does **not** keep local copies of shared
 - `lib/levels`: canonical `LEVELS` list (`level: 1..7`, `label`, cumulative `words` from `levels.json`), `recommendedHelp`, and `selectable(profile)` enforcing `level <= highest_unlocked_level` (sample learner: `level: 3`, `highestUnlockedLevel: 3`).
 - `lib/audio` (`useAudio()`): single active `HTMLAudioElement`, unified `SLOW_RATE = 0.75`, `"Playing…"` button state driven by audio events, automatic cleanup on unmount.
 - `lib/format`: `duration(sec)` (`m:ss`), `count(n)`, `plural(n, word)`.
-- `ui/NeuralOrb { size, mode }`: single shared 3D canvas orb supporting `idle | agent | user | recording | thinking | muted | sleeping | offline` (replaces the duplicated canvas code flagged in `docs/code-quality-report.md` S10; the standalone `.dc.html` prototypes embed an identical parameterized `mountNeuralOrb(cv, size, getMode)` helper only because Design Canvas files have no module imports).
+- `lib/countdown` (`useCountdown(deadline)`) & `ui/SectionTimer`: stores a timestamp deadline and derives remaining seconds without tab-sleep drift, handles warning colours, fires `onExpire` once, and clears timers on unmount.
+- `ui/NeuralOrb { size, mode }`: single shared 3D canvas orb mounted consistently in `componentDidMount` / `useEffect` supporting `idle | agent | user | recording | thinking | muted | sleeping | offline` (replaces the duplicated canvas code flagged in `docs/code-quality-report.md` S10; the standalone `.dc.html` prototypes embed an identical parameterized `mountNeuralOrb(cv, size, getMode)` helper only because Design Canvas files have no module imports).
 - `ui/LevelPicker`, `ui/SegmentedTabs`, `ui/AudioButton`, `ui/TranscriptLine`, `ui/WordRow`, `ui/Toast` (`useToast()`).
 
 ### Screen Inventory
@@ -53,11 +54,11 @@ In the production React PWA, Talk To Me does **not** keep local copies of shared
 | Screen | File | Purpose | Links Out |
 |---|---|---|---|
 | **Setup (Entry)** | `design/TalkToMe.dc.html` | Mode tabs (**Scenarios** vs **HSK Speaking**), `LevelPicker` (`HSK 1–3` selectable; `HSK 4–7–9` locked with `"Pass the HSK 3 mock to unlock"`), full **8 HSK 3 syllabus scenarios** (plus 6 HSK 1 and 6 HSK 2 sets when switching level), English help selector (`None`, `When stuck`, `Guided`), and **HSK Speaking 3** overview (or `"No speaking test at HSK 1–2"` notice when on HSK 1–2). | Back → `Main.dc.html`<br>Start conversation → `TalkToMeLive.dc.html`<br>HSK Speaking 3 → `TalkToMeSpeaking.dc.html` (or Part 2 / Part 3 directly)<br>*(System routes to `TalkToMeMicDenied.dc.html` if mic denied)* |
-| **Live Conversation** | `design/TalkToMeLive.dc.html` | Real-time voice call for the chosen syllabus scenario (`点菜和外卖` sample). Shows scenario Can-Do goal & target grammar IDs, live `NeuralOrb` + status pill (real state only, no preview toggle), toggleable tone-marked pinyin, replay buttons (`Replay` 1.0× and `0.75×`, showing `"Playing…"` while active), collapsible `Gentle tip` citing `grammar.json` ID (`G3-013`), `I'm stuck · English` drawer, Mute & End. | Back → `TalkToMe.dc.html`<br>End → `TalkToMeFeedback.dc.html`<br>*(System routes to `TalkToMeOffline.dc.html` on network drop)* |
-| **Conversation Feedback** | `design/TalkToMeFeedback.dc.html` | Post-call coaching: **Can-Do Goal** (`Done / Partly / Not yet`), **Target Grammar · HSK 3** (`G3-082`, `G3-029`, `G3-013` Used/Missed), **Mistakes to fix** (1.0× audio + grammar IDs), **Practise saying these** (`0.75×` slow audio, observable ASR/help tags, no tone grading), and **New words for Vocabulary** (`word/pinyin/meanings/level` → **Save to Vocabulary**). | Back / New topic → `TalkToMe.dc.html`<br>Practise again → `TalkToMeLive.dc.html`<br>Done → `Main.dc.html` |
-| **HSK Speaking 3 · Part 1** | `design/TalkToMeSpeaking.dc.html` | Exam-shaped **Listen & repeat** (`听后重复`): 8 items, 10 s recording window each, hidden transcript during attempt, `Play prompt` (`"Playing…"`), live 10 s countdown + `NeuralOrb` (`recording`), privacy note (`No audio stored`). | Back → `TalkToMe.dc.html`<br>Stepper / Next → `TalkToMeSpeakingPicture.dc.html` (or Part 3) |
-| **HSK Speaking 3 · Part 2** | `design/TalkToMeSpeakingPicture.dc.html` | Exam-shaped **Describe a picture** (`看图说话`): 5 items, 15 s speaking window each, Chinese-only prompt with no pinyin, custom HSK 3 scene illustration, live 15 s countdown + `NeuralOrb`, privacy note. | Back → `TalkToMeSpeaking.dc.html`<br>Stepper / Next → `TalkToMeSpeakingQuestions.dc.html` |
-| **HSK Speaking 3 · Part 3** | `design/TalkToMeSpeakingQuestions.dc.html` | Exam-shaped **Answer 2 questions** (`回答问题`): Chinese-only HSK 3 prompts with no pinyin, 3:00 prep timer per question (6 min prep total) with optional non-graded prep notes scratchpad, transitions into 1:30 answer recording with `NeuralOrb`, privacy note. | Back → `TalkToMeSpeakingPicture.dc.html`<br>Finish & view feedback → `TalkToMeSpeakingFeedback.dc.html` |
+| **Live Conversation** | `design/TalkToMeLive.dc.html` | Real-time voice call for the chosen syllabus scenario (`点菜和外卖 · diǎncài hé wàimài` sample). Shows scenario Can-Do goal & target grammar IDs, live `NeuralOrb` + status pill (real state only, no preview toggle), toggleable tone-marked pinyin, replay buttons (`Replay` 1.0× and `0.75×`, showing `"Playing…"` while active), collapsible `Gentle tip` citing `grammar.json` ID (`G3-013`), `I'm stuck · English` drawer, Mute & End. | Back → `TalkToMe.dc.html`<br>End → `TalkToMeFeedback.dc.html`<br>*(System routes to `TalkToMeOffline.dc.html` on network drop)* |
+| **Conversation Feedback** | `design/TalkToMeFeedback.dc.html` | Post-call coaching: **Can-Do Goal** (`Done / Partly / Not yet`), **Target Grammar · HSK 3** (`G3-082`, `G3-029`, `G3-013` Used/Missed), **Mistakes to fix** (1.0× audio + grammar IDs), **Practise saying these** (`0.75×` slow audio, observable ASR/help tags, no tone grading), and **New words for Vocabulary** (`word/pinyin/meanings/level` → **Save to Vocabulary**, pre-selecting `辣`, `菜单`, `碗` to match `Vocabulary.dc.html`). | Back / New topic → `TalkToMe.dc.html`<br>Practise again → `TalkToMeLive.dc.html`<br>Done → `Main.dc.html` |
+| **HSK Speaking 3 · Part 1** | `design/TalkToMeSpeaking.dc.html` | Exam-shaped **Listen & repeat** (`听后重复 · tīnghòu chóngfù`): 8 items, 10 s recording window each, hidden transcript during attempt, `Play prompt` (`"Playing…"`), live deadline-derived 10 s countdown + `NeuralOrb` (`recording`), privacy note (`No audio stored`). | Back → `TalkToMe.dc.html`<br>Stepper / Next → `TalkToMeSpeakingPicture.dc.html` (or Part 3) |
+| **HSK Speaking 3 · Part 2** | `design/TalkToMeSpeakingPicture.dc.html` | Exam-shaped **Describe a picture** (`看图说话 · kàntú shuōhuà`): 5 items, 15 s speaking window each, Chinese-only HSK 1–3 prompt (`请看这张照片，说一说你看到了什么。`) with no pinyin, 5 distinct HSK 3 scene illustrations, live deadline-derived 15 s countdown + `NeuralOrb`, privacy note. | Back → `TalkToMeSpeaking.dc.html`<br>Stepper / Next → `TalkToMeSpeakingQuestions.dc.html` |
+| **HSK Speaking 3 · Part 3** | `design/TalkToMeSpeakingQuestions.dc.html` | Exam-shaped **Answer 2 questions** (`回答问题 · huídá wèntí`): Chinese-only HSK 3 prompts with no pinyin, deadline-derived 3:00 prep timer per question (6 min prep total) with per-question optional non-graded prep notes scratchpad (`notesByIdx`), transitions into 1:30 answer recording with `NeuralOrb`, privacy note. | Back → `TalkToMeSpeakingPicture.dc.html`<br>Finish & view feedback → `TalkToMeSpeakingFeedback.dc.html` |
 | **HSK Speaking 3 · Feedback** | `design/TalkToMeSpeakingFeedback.dc.html` | Post-practice coaching with explicit `"Practice feedback · Not an official score · No audio stored"` notice: **Can-Do check by part** (`Done / Partly / Not yet`), **Target Grammar · HSK 3** (`G3-067`, `G3-086`, `G3-087`), **Mistakes to fix** (1.0×), **Practise saying these** (`0.75×`, no tone grading), and **Save to Vocabulary**. | Back / Back to setup → `TalkToMe.dc.html`<br>Practise again → `TalkToMeSpeaking.dc.html`<br>Done → `Main.dc.html` |
 | **Mic Permission Denied** *(system-triggered)* | `design/TalkToMeMicDenied.dc.html` | Blocking recovery screen when OS mic permission is denied/revoked (intentionally has no inbound user link). Sleeping `NeuralOrb`, iOS/Android Settings steps, privacy note (`No microphone audio is stored`), `Open Settings` CTA with auto-dismissing toast, and `Try again`. | Back / Back to setup → `TalkToMe.dc.html`<br>Try again → `TalkToMeLive.dc.html` |
 | **Connection Lost** *(system-triggered)* | `design/TalkToMeOffline.dc.html` | Mid-session network interruption screen (intentionally has no inbound user link). Amber `NeuralOrb`, live `role="status"` auto-retry pill (no preview toggle), **Last saved turn** confirmation (`5 turns kept, 2 yours`), `Reconnect now`, and `End & view feedback so far` (shown when ≥ 2 learner turns exist). | Back / Cancel → `TalkToMe.dc.html`<br>Reconnect now → `TalkToMeLive.dc.html`<br>End & view feedback → `TalkToMeFeedback.dc.html` |
@@ -125,10 +126,10 @@ TalkToMe.dc.html (Setup: Scenarios | HSK Speaking) ──[system: mic denied]─
   - Tapping **Save X words to Vocabulary** inserts selected words into `review_items` (`kind = 'word'`, `source = 'saved_from_talk'`) starting as new items per `docs/srs.md` (`reps = 0, intervalDays = 0, ease = 2.5, lapses = 0`), preserving each word's own HSK level badge even when above the learner's active level (e.g., `辣 là`, `level: 4`, saved from an HSK 3 session).
 
 ### 4.4 `TalkToMeSpeaking*.dc.html` (HSK Speaking Practice)
-- **Session state:** `sessionId`, `level` (`3..7`), `activePart` (`1 | 2 | 3`), `itemIndex`, `phase` (`"ready" | "playing" | "prep" | "recording" | "done"`), `secondsLeft`, `notes` (Part 3 scratchpad, ephemeral, not graded).
+- **Session state:** `sessionId`, `level` (`3..7`), `activePart` (`1 | 2 | 3`), `itemIndex`, `phase` (`"ready" | "playing" | "prep" | "recording" | "done"`), `deadline` (timestamp ms from which remaining seconds are derived via `lib/countdown`), `notesByIdx` (Part 3 per-question scratchpad, ephemeral, not graded).
 - **Item bank (HSK 3):**
   - Part 1: 8 spoken Mandarin sentences (`1..3` words only, each targeting an HSK 3 `grammarId`), played as audio only (no text during attempt), 10 s capture window.
-  - Part 2: 5 scene illustrations (`imageAsset`, `topic`, `targetGrammarIds[]`), Chinese-only prompt with no pinyin, 15 s capture window.
+  - Part 2: 5 distinct scene illustrations (`imageAsset`, `topic`, `targetGrammarIds[]`), Chinese-only HSK 1–3 prompt with no pinyin, 15 s capture window.
   - Part 3: 2 Chinese-only HSK 3 prompts with no pinyin, 180 s prep timer each (360 s total prep) and 90 s capture window each.
 - **Privacy invariant:** Live ASR streams transcripts into the in-memory session object; raw microphone PCM/audio buffers are discarded immediately after transcription and never persisted.
 
@@ -153,34 +154,34 @@ Speech rates track the GF0025-2021 listening/speaking benchmarks (`docs/hsk-curr
 ### 5.2 Syllabus-Grounded Scenario Library (S1)
 
 #### HSK 3 — Full Prototype Set (8 Scenarios on `TalkToMe.dc.html`)
-Every scenario word is verified in `data/hsk/2025/hsk1–3.json`, and every grammar ID is verified in `data/hsk/2025/grammar.json`.
+Every scenario word is verified in `data/hsk/2025/hsk1–3.json`, every grammar ID is verified in `data/hsk/2025/grammar.json`, and every scenario tag uses the official 2025 Topic Syllabus macro-topics (`docs/hsk-curriculum.md` §2, identical to Vocabulary: `Basic Info`, `Daily Life`, `Education`, `Workplace`, `Nature & Environment`, `Contemporary Society`, `Culture & Traditions`).
 
-| ID | Title (EN / CN / Pinyin) | 2025 Topic | Can-Do Goal | Target Grammar IDs |
+| ID | Title (EN / CN / Pinyin) | 2025 Macro-Topic | Can-Do Goal | Target Grammar IDs |
 |---|---|---|---|---|
-| `dining` | Ordering food & takeout (`点菜和外卖 · diǎncài hé wàimài`) | Daily Life · Dining | Order dishes, specify drinks & preferences, and use bowl/plate classifiers | `G3-013`, `G3-029`, `G3-082` |
-| `errands` | Leave & lost items (`请假和找东西 · qǐngjià hé zhǎo dōngxi`) | Daily Life · Errands | Report a lost umbrella/passport or request leave clearly | `G3-067`, `G3-070`, `G3-057` |
-| `bank` | Opening a bank card (`办银行卡 · bàn yínhángkǎ`) | Daily Life · Errands | Confirm passport, phone number & counter steps for a new card | `G3-004`, `G3-082`, `G3-050` |
-| `shopping` | Shopping & bargaining (`买鞋和衣服 · mǎi xié hé yīfu`) | Daily Life · Shopping | Try on shoes/clothes, compare options & ask politely for a lower price | `G3-012`, `G3-073`, `G3-089` |
-| `housing` | Apartment & moving (`搬家和新房子 · bānjiā hé xīn fángzi`) | Daily Life · Housing | Describe your new home, neighborhood convenience & moving plan | `G3-087`, `G3-044`, `G3-074` |
-| `office` | Office scheduling (`办公室开会 · bàngōngshì kāihuì`) | Workplace · Office | Coordinate a meeting time, check emails & split tasks with a colleague | `G3-018`, `G3-023`, `G3-092` |
+| `dining` | Ordering food & takeout (`点菜和外卖 · diǎncài hé wàimài`) | Daily Life | Order dishes, specify drinks & preferences, and use bowl/plate classifiers | `G3-013`, `G3-029`, `G3-082` |
+| `errands` | Leave & lost items (`请假和找东西 · qǐngjià hé zhǎo dōngxi`) | Daily Life | Report a lost umbrella/passport or request leave clearly | `G3-067`, `G3-070`, `G3-057` |
+| `bank` | Opening a bank card (`办银行卡 · bàn yínhángkǎ`) | Daily Life | Confirm passport, phone number & counter steps for a new card | `G3-004`, `G3-082`, `G3-050` |
+| `shopping` | Shopping & bargaining (`买鞋和衣服 · mǎi xié hé yīfu`) | Daily Life | Try on shoes/clothes, compare options & ask politely for a lower price | `G3-012`, `G3-073`, `G3-089` |
+| `housing` | Apartment & moving (`搬家和新房子 · bānjiā hé xīn fángzi`) | Daily Life | Describe your new home, neighborhood convenience & moving plan | `G3-087`, `G3-044`, `G3-074` |
+| `office` | Office scheduling (`办公室开会 · bàngōngshì kāihuì`) | Workplace | Coordinate a meeting time, check emails & split tasks with a colleague | `G3-018`, `G3-023`, `G3-092` |
 | `modern` | High-speed rail & cycling (`坐高铁和骑自行车 · zuò gāotiě hé qí zìxíngchē`) | Contemporary Society | Compare high-speed rail and cycling and explain modern convenience | `G3-039`, `G3-087`, `G3-016` |
-| `seasons` | Seasons & holidays (`季节和节日 · jìjié hé jiérì`) | Nature & Culture | Discuss favourite seasons, weather changes & holiday plans | `G3-049`, `G3-088`, `G3-063` |
+| `seasons` | Seasons & holidays (`季节和节日 · jìjié hé jiérì`) | Nature & Environment | Discuss favourite seasons, weather changes & holiday plans | `G3-049`, `G3-088`, `G3-063` |
 
 #### Other Levels' Syllabus Sets (S1 Coverage)
 - **HSK 1 (6 scenarios — active in `TalkToMe.dc.html` when HSK 1 is selected):**
-  1. Meet a new classmate (`认识新同学 · rènshi xīn tóngxué` — `G1-047`, `G1-053`)
-  2. Order dumplings & tea (`吃饺子喝茶 · chī jiǎozi hē chá` — `G1-005`, `G1-012`)
-  3. Ask prices at a shop (`在超市买东西 · zài chāoshì mǎi dōngxi` — `G1-012`, `G1-015`)
-  4. Ask movie time & date (`什么时候看电影 · shénme shíhou kàn diànyǐng` — `G1-047`, `G1-056`)
-  5. Tell a friend you are sick (`生病了去医院 · shēngbìng le qù yīyuàn` — `G1-020`, `G1-026`)
-  6. Sunday plans (`星期天做什么 · xīngqītiān zuò shénme` — `G1-005`, `G1-057`)
+  1. Meet a new classmate (`认识新同学 · rènshi xīn tóngxué` — `Basic Info` — `G1-047`, `G1-053`)
+  2. Order dumplings & tea (`吃饺子喝茶 · chī jiǎozi hē chá` — `Daily Life` — `G1-005`, `G1-012`)
+  3. Ask prices at a shop (`在超市买东西 · zài chāoshì mǎi dōngxi` — `Daily Life` — `G1-012`, `G1-015`)
+  4. Ask movie time & date (`什么时候看电影 · shénme shíhou kàn diànyǐng` — `Daily Life` — `G1-047`, `G1-056`)
+  5. Tell a friend you are sick (`生病了去医院 · shēngbìng le qù yīyuàn` — `Daily Life` — `G1-020`, `G1-026`)
+  6. Sunday plans (`星期天做什么 · xīngqītiān zuò shénme` — `Daily Life` — `G1-005`, `G1-057`)
 - **HSK 2 (6 scenarios — active in `TalkToMe.dc.html` when HSK 2 is selected):**
-  1. Ask & give directions (`问路坐地铁 · wèn lù zuò dìtiě` — `G2-050`, `G2-070`)
-  2. Compare clothes shopping (`买衣服比颜色 · mǎi yīfu bǐ yánsè` — `G2-061`, `G2-056`)
-  3. Family routines & chores (`家人和帮忙做饭 · jiārén hé bāngmáng zuò fàn` — `G2-069`, `G2-016`)
-  4. Doctor & medicine doses (`看病和吃药 · kànbìng hé chī yào` — `G2-070`, `G2-031`)
-  5. Spring Festival visit (`过年去朋友家 · guònián qù péngyou jiā` — `G2-074`, `G2-042`)
-  6. Using polite titles (`怎么叫老师和爷爷 · zěnme jiào lǎoshī hé yéye` — `G2-056`, `G2-068`)
+  1. Ask & give directions (`问路坐地铁 · wèn lù zuò dìtiě` — `Daily Life` — `G2-050`, `G2-070`)
+  2. Compare clothes shopping (`买衣服比颜色 · mǎi yīfu bǐ yánsè` — `Daily Life` — `G2-061`, `G2-056`)
+  3. Family routines & chores (`家人和帮忙做饭 · jiārén hé bāngmáng zuò fàn` — `Daily Life` — `G2-069`, `G2-016`)
+  4. Doctor & medicine doses (`看病和吃药 · kànbìng hé chī yào` — `Daily Life` — `G2-070`, `G2-013`)
+  5. Spring Festival visit (`过年去朋友家 · guònián qù péngyou jiā` — `Culture & Traditions` — `G2-074`, `G2-042`)
+  6. Using polite titles (`怎么叫老师和爷爷 · zěnme jiào lǎoshī hé yéye` — `Culture & Traditions` — `G2-056`, `G2-068`)
 - **HSK 4 (8 scenarios — unlocked after passing HSK 3 mock):**
   Negotiating an apartment lease (`G4-085`, `G4-086`); job interview & career goals (`G4-073`, `G4-069`); resolving a courier/delivery issue (`G4-055`, `G4-077`); online shopping & live-stream promotions (`G4-064`, `G4-079`); debating healthy lifestyles (`G4-066`, `G4-082`); recommending a Chinese landmark or film (`G4-073`, `G4-053`); talking about friendships & ideals (`G4-077`, `G4-090`); explaining QR payments or new tech (`G4-070`, `G4-085`).
 - **HSK 5 (8 scenarios — unlocked after passing HSK 4 mock):**
@@ -201,7 +202,7 @@ Every scenario word is verified in `data/hsk/2025/hsk1–3.json`, and every gram
 | Level | Parts & Official Timings | Pinyin in Prompts | Total Time | Official Exam Reference |
 |---|---|---|---|---|
 | **HSK 1–2** | **None.** Tab shows `"No HSK Speaking test at HSK 1–2"` and links back to syllabus scenarios. | — | — | `VERIFIED` (§8.4) |
-| **HSK 3** *(fully prototyped)* | **Part 1 (`听后重复`):** 8 items, 10 s each (audio only, hidden text)<br>**Part 2 (`看图说话`):** 5 pictures, 15 s each<br>**Part 3 (`回答问题`):** 2 questions, 3 min prep each (6 min prep total), 1.5 min answer each | **No pinyin** (Chinese-only exam convention, §12.3) | ~15 min incl. 6m prep | `VERIFIED` (§8.4: 100 pts, pass 60 — app shows Can-Do & grammar feedback, not an official score) |
+| **HSK 3** *(fully prototyped)* | **Part 1 (`听后重复 · tīnghòu chóngfù`):** 8 items, 10 s each (audio only, hidden text)<br>**Part 2 (`看图说话 · kàntú shuōhuà`):** 5 pictures, 15 s each<br>**Part 3 (`回答问题 · huídá wèntí`):** 2 questions, 3 min prep each (6 min prep total), 1.5 min answer each | **No pinyin** (Chinese-only exam convention, §12.3) | ~15 min incl. 6m prep | `VERIFIED` (§8.4: 100 pts, pass 60 — app shows Can-Do & grammar feedback, not an official score) |
 | **HSK 4** | **Part 1:** Listen & retell (2 items, 40 s each)<br>**Part 2:** Describe a picture (3m prep, 2m speak)<br>**Part 3:** Answer 2 questions (3.5m prep, 2m speak) | No pinyin | ~20 min incl. 10m prep | Structure `VERIFIED`; pass mark 60/100 `UNVERIFIED` (§8.4) |
 | **HSK 5** | **Part 1:** Listen & retell (2 items, 1.5m each)<br>**Part 2:** Describe a picture (3m prep, 2m speak)<br>**Part 3:** Answer 2 questions (3.5m prep, 2.5m speak) | No pinyin | ~23 min incl. 10m prep | `VERIFIED` (§8.4: 100 pts, pass 60) |
 | **HSK 6** | Same 3-part structure as Level 5, harder material | No pinyin | ~23 min incl. 10m prep | `VERIFIED` (§8.4: 100 pts, pass 60) |
@@ -214,10 +215,10 @@ Every scenario word is verified in `data/hsk/2025/hsk1–3.json`, and every gram
   3. `如果明天下雨，我们就坐地铁去公园。` (`G3-089`)
   4. `这双鞋不但好看，而且穿起来很舒服。` (`G3-087`, `G3-012`)
   5. `同事已经把邮件发给经理了。` (`G3-068`)
-  6. `坐高铁去旅游，比以前方便多了。` (`G3-073`)
+  6. `坐高铁去旅游，比以前更方便了。` (`G3-073`)
   7. `他一边听音乐，一边在公园里跑步。` (`G3-086`)
   8. `虽然今天有点儿冷，可是天气很舒服。` (`G3-088`)
-- **Part 2 (Describe a picture — 5 HSK 3 scenes, 15 s each):** Health & Leisure (friends jogging in an autumn park), Dining (family eating dumplings & rice), Modern Transport (boarding high-speed rail), Workplace (office schedule meeting), Housing (friends moving boxes into an apartment).
+- **Part 2 (Describe a picture — 5 distinct HSK 3 scene illustrations, 15 s each; HSK 1–3 Chinese-only instruction `请看这张照片，说一说你看到了什么。` *Qǐng kàn zhè zhāng zhàopiàn, shuō yi shuō nǐ kàn dào le shénme.*):** `Daily Life` (friends jogging in an autumn park), `Daily Life` (family eating dumplings & rice), `Contemporary Society` (boarding high-speed rail), `Workplace` (office schedule meeting), `Daily Life` (friends moving boxes into an apartment).
 - **Part 3 (Answer 2 questions — 3 min prep each, 1.5 min speak each, Chinese-only):**
   1. `你最喜欢哪个季节？为什么？请说一说你在这个季节常做什么。`
   2. `周末你喜欢在家休息，还是和朋友出去运动？为什么？`
@@ -268,10 +269,10 @@ On `user_requested_help`, call `emit_help_suggestions` with the English translat
 
 | Scenario (HSK 3 Sample) | First Message (`first_message`) |
 |---|---|
-| **Ordering food & takeout (`点菜和外卖`)** | `你好！欢迎！请问今天想先看菜单，还是马上点菜？`<br>*Nǐ hǎo! Huānyíng! Qǐngwèn jīntiān xiǎng xiān kàn càidān, háishi mǎshàng diǎncài?* |
-| **Leave & lost items (`请假和找东西`)** | `你好！你看起来有点儿着急，是东西丢了，还是想请假？`<br>*Nǐ hǎo! Nǐ kàn qǐlái yǒudiǎnr zháojí, shì dōngxi diū le, háishi xiǎng qǐngjià?* |
-| **Opening a bank card (`办银行卡`)** | `您好！欢迎来到银行。请问您今天要办银行卡吗？带护照了吗？`<br>*Nín hǎo! Huānyíng láidào yínháng. Qǐngwèn nín jīntiān yào bàn yínhángkǎ ma? Dài hùzhào le ma?* |
-| **Shopping & bargaining (`买鞋和衣服`)** | `你好！欢迎！你想看鞋还是看衣服？这双鞋很舒服，要试一下吗？`<br>*Nǐ hǎo! Huānyíng! Nǐ xiǎng kàn xié háishi kàn yīfu? Zhè shuāng xié hěn shūfu, yào shì yíxià ma?* |
+| **Ordering food & takeout (`点菜和外卖 · diǎncài hé wàimài`)** | `你好！欢迎！请问今天想先看菜单，还是马上点菜？`<br>*Nǐ hǎo! Huānyíng! Qǐngwèn jīntiān xiǎng xiān kàn càidān, háishi mǎshàng diǎncài?* |
+| **Leave & lost items (`请假和找东西 · qǐngjià hé zhǎo dōngxi`)** | `你好！你看起来有点儿着急，是东西丢了，还是想请假？`<br>*Nǐ hǎo! Nǐ kàn qǐlái yǒudiǎnr zháojí, shì dōngxi diū le, háishi xiǎng qǐngjià?* |
+| **Opening a bank card (`办银行卡 · bàn yínhángkǎ`)** | `您好！欢迎来到银行。请问您今天要办银行卡吗？带护照了吗？`<br>*Nín hǎo! Huānyíng láidào yínháng. Qǐngwèn nín jīntiān yào bàn yínhángkǎ ma? Dài hùzhào le ma?* |
+| **Shopping & bargaining (`买鞋和衣服 · mǎi xié hé yīfu`)** | `你好！欢迎！你想看鞋还是看衣服？这双鞋很舒服，要试一下吗？`<br>*Nǐ hǎo! Huānyíng! Nǐ xiǎng kàn xié háishi kàn yīfu? Zhè shuāng xié hěn shūfu, yào shì yíxià ma?* |
 
 ### 7.3 Post-Session Evaluation Payload (S3)
 
@@ -349,10 +350,10 @@ Generated by the FastAPI backend from the session transcript + telemetry (hesita
     }
   ],
   "newWords": [
-    { "word": "碗", "pinyin": "wǎn", "meanings": ["bowl (measure word)"], "level": 3, "alreadyInVocabulary": false },
-    { "word": "菜单", "pinyin": "càidān", "meanings": ["menu"], "level": 3, "alreadyInVocabulary": false },
-    { "word": "饮料", "pinyin": "yǐnliào", "meanings": ["beverage, drink"], "level": 3, "alreadyInVocabulary": false },
-    { "word": "辣", "pinyin": "là", "meanings": ["spicy"], "level": 4, "alreadyInVocabulary": false }
+    { "word": "辣", "pinyin": "là", "meanings": ["spicy, hot"], "level": 4, "alreadyInVocabulary": false, "selectedByDefault": true },
+    { "word": "菜单", "pinyin": "càidān", "meanings": ["menu"], "level": 3, "alreadyInVocabulary": false, "selectedByDefault": true },
+    { "word": "碗", "pinyin": "wǎn", "meanings": ["bowl (also measure word, G3-013)"], "level": 3, "alreadyInVocabulary": false, "selectedByDefault": true },
+    { "word": "饮料", "pinyin": "yǐnliào", "meanings": ["beverage, drink"], "level": 3, "alreadyInVocabulary": false, "selectedByDefault": false }
   ]
 }
 ```
@@ -391,13 +392,13 @@ Generated by the FastAPI backend from the session transcript + telemetry (hesita
    - **Speed variants:** `1.0×` natural and **`0.75×`** slow (`audio.SLOW_RATE`), showing `"Playing…"` while active.
    - **Mode:** Client-side buffered playback from the live stream.
 3. **HSK Speaking Practice Prompt Audio (`TalkToMeSpeaking.dc.html` & Part 1–3 instructions):**
-   - **What is spoken:** The 8 Part 1 listen-and-repeat Mandarin sentences at HSK 3 (and listen-and-retell clips at HSK 4–6 / Speaking 2 clips at HSK 7–9), plus brief spoken part instructions (`第一部分，听后重复`) and start/stop tone chimes.
+   - **What is spoken:** The 8 Part 1 listen-and-repeat Mandarin sentences at HSK 3 (and listen-and-retell clips at HSK 4–6 / Speaking 2 clips at HSK 7–9), plus brief spoken part instructions (`第一部分，听后重复` *Dì-yī bùfen, tīnghòu chóngfù*) and start/stop tone chimes.
    - **Voice type:** Studio-clean standard Mandarin narrator (neutral female and male alternating across items for realism at HSK 4+).
    - **Speed variants:** Level-appropriate exam speed (`0.95×` / ~175 chars/min at HSK 3; `1.00×`–`1.05×` at HSK 4–6; `1.05×`+ at HSK 7–9). No slow speed during the exam attempt itself.
    - **Mode:** **Pre-generated** static audio files per prompt set (cached by prompt ID).
 4. **Post-Session Correction & Shadowing Audio (`TalkToMeFeedback.dc.html`, `TalkToMeSpeakingFeedback.dc.html`):**
    - **What is spoken:** Corrected Mandarin phrases under **Mistakes to fix** (`1.0×` natural speed) and phrases under **Practise saying these** (**`0.75×`** slow speed for shadowing).
-   - **Voice type:** Same native Mandarin female tutor voice (`小雅`) for continuity.
+   - **Voice type:** Same native Mandarin female tutor voice (`小雅 Xiǎoyǎ`) for continuity.
    - **Mode:** **On-demand TTS** (cached by phrase hash; Vocabulary words can reuse pre-generated Vocabulary audio).
 
 ---

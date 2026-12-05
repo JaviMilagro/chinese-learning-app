@@ -17,7 +17,7 @@ a{color:#5B4FD9}a:hover{color:#3F35A8}
 .row-btn:active{background:#F6F5FB}
 </style>
 </helmet>
-<div style="position: relative; isolation: isolate; overflow: hidden; width: 390px; height: 844px; box-sizing: border-box; background: #F6F5FB; font-family: Inter, system-ui, sans-serif; color: #2A2640; display: flex; flex-direction: column; padding: 44px 20px 18px; gap: 11px">
+<div style="position: relative; isolation: isolate; overflow: hidden; width: 390px; height: 844px; box-sizing: border-box; background: #F6F5FB; font-family: Inter, system-ui, sans-serif; color: #2A2640; display: flex; flex-direction: column; padding: 42px 20px 16px; gap: 10px">
 
 <header style="display: flex; align-items: center; gap: 12px; flex-shrink: 0">
 <a href="Main.dc.html" aria-label="Back to Home" style="width: 44px; height: 44px; border-radius: 22px; background: #FFFFFF; border: 1px solid #E3E0EE; display: flex; align-items: center; justify-content: center; box-shadow: 0 2px 8px rgba(91,79,217,.08); flex-shrink: 0">
@@ -42,12 +42,15 @@ a{color:#5B4FD9}a:hover{color:#3F35A8}
 </sc-if>
 
 <sc-if value="{{editingName}}" hint-placeholder-val="{{ false }}">
-<div style="display: flex; flex-direction: column; gap: 10px">
+<div style="display: flex; flex-direction: column; gap: 7px">
 <span style="font-size: 12px; font-weight: 600; color: #6B6680; letter-spacing: .04em">EDIT DISPLAY NAME</span>
-<input type="text" maxlength="40" value="{{draftName}}" onInput="{{onDraftName}}" onChange="{{onDraftName}}" aria-label="Display name" placeholder="Your first name" style="height: 46px; padding: 0 14px; border-radius: 13px; border: 1.5px solid #6A5AE0; background: #FAF9FE; font: 500 15px Inter, sans-serif; color: #2A2640; outline: none; box-sizing: border-box">
+<input type="text" maxlength="40" value="{{draftName}}" onInput="{{onDraftName}}" onChange="{{onDraftName}}" aria-label="Display name" placeholder="Your first name" style="height: 44px; padding: 0 14px; border-radius: 13px; border: 1.5px solid {{nameInputBorder}}; background: #FAF9FE; font: 500 15px Inter, sans-serif; color: #2A2640; outline: none; box-sizing: border-box">
+<sc-if value="{{showNameError}}" hint-placeholder-val="{{ false }}">
+<span role="alert" style="font-size: 12px; font-weight: 500; color: #B5333A; margin-top: -2px">{{nameErrorText}}</span>
+</sc-if>
 <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px">
 <button type="button" onClick="{{cancelEditName}}" style="height: 44px; border-radius: 13px; border: 1px solid #E3E0EE; background: #FFFFFF; font: 600 13.5px Inter, sans-serif; color: #55516A; cursor: pointer">Cancel</button>
-<button type="button" onClick="{{saveEditName}}" style="height: 44px; border-radius: 13px; border: 0; background: #5B4FD9; font: 600 13.5px Inter, sans-serif; color: #FFFFFF; cursor: pointer">Save name</button>
+<button type="button" onClick="{{saveEditName}}" aria-disabled="{{cannotSaveName}}" style="height: 44px; border-radius: 13px; border: 0; background: {{saveBtnBg}}; font: 600 13.5px Inter, sans-serif; color: {{saveBtnColor}}; cursor: pointer">Save name</button>
 </div>
 </div>
 </sc-if>
@@ -242,7 +245,8 @@ class Component extends DCLogic {
       { level: 7, label: 'HSK 7–9', words: 11000 }
     ];
     this.levels = LEVELS;
-    this.examConfig = {
+    this.defaultLevel = 3;
+    this.examPass = {
       1: { max: 200, pass: 120, official: true },
       2: { max: 300, pass: 180, official: true },
       3: { max: 300, pass: 180, official: true },
@@ -257,7 +261,7 @@ class Component extends DCLogic {
       hskLevel: 3,
       highestUnlocked: 3,
       levelSource: 'Chosen',
-      vocabFamiliar: 420,
+      vocab: { mastered: 420, learning: 96 },
       lastMock: {
         sections: [
           { name: 'Listening', score: 63 },
@@ -270,16 +274,20 @@ class Component extends DCLogic {
       displayName: 'Maya',
       draftName: 'Maya',
       editingName: false,
+      triedInvalidName: false,
       modal: '',
       deleteConfirm: ''
     };
-    this.startEditName = () => this.setState({ editingName: true, draftName: this.state.displayName });
-    this.cancelEditName = () => this.setState({ editingName: false, draftName: this.state.displayName });
-    this.onDraftName = (e) => this.setState({ draftName: e && e.target ? e.target.value : '' });
+    this.startEditName = () => this.setState({ editingName: true, draftName: this.state.displayName, triedInvalidName: false });
+    this.cancelEditName = () => this.setState({ editingName: false, draftName: this.state.displayName, triedInvalidName: false });
+    this.onDraftName = (e) => this.setState({ draftName: e && e.target ? e.target.value : '', triedInvalidName: false });
     this.saveEditName = () => {
       var valid = this.validateDisplayName(this.state.draftName);
-      if (!valid) return;
-      this.setState({ displayName: valid, draftName: valid, editingName: false });
+      if (!valid) {
+        this.setState({ triedInvalidName: true });
+        return;
+      }
+      this.setState({ displayName: valid, draftName: valid, editingName: false, triedInvalidName: false });
     };
     this.openPrivacy = () => this.setState({ modal: 'privacy' });
     this.openSignOut = () => this.setState({ modal: 'signout' });
@@ -289,6 +297,17 @@ class Component extends DCLogic {
   }
   levelById(id) {
     return this.levels.find(function (l) { return l.level === id; }) || null;
+  }
+  passSummary(levelId) {
+    var cfg = this.examPass[levelId];
+    if (!cfg || !cfg.pass) return 'Band estimate';
+    return cfg.pass + ' / ' + cfg.max + (cfg.official ? ' est.' : ' benchmark');
+  }
+  // Same rule as the Test Me screens: at or above the 60% pass line is green, below it orange.
+  scoreTone(pct) {
+    return pct >= 60
+      ? { bar: '#2FA36B', text: '#1F7A55', bg: '#E3F4EB' }
+      : { bar: '#E07A4B', text: '#A8451B', bg: '#FFF0E6' };
   }
   validateDisplayName(raw) {
     var trimmed = (raw || '').trim();
@@ -305,27 +324,31 @@ class Component extends DCLogic {
     return (Array.from(trimmed)[0] || '?').toUpperCase();
   }
   renderVals() {
-    var st = this.state;
+    var self = this, st = this.state;
     var pf = this.profile;
-    var cur = this.levelById(pf.hskLevel);
-    var highest = this.levelById(pf.highestUnlocked);
-    var next = this.levelById(pf.hskLevel + 1);
-    var exam = this.examConfig[cur.level];
+    var cur = this.levelById(pf.hskLevel) || this.levelById(this.defaultLevel);
+    var highest = this.levelById(pf.highestUnlocked) || cur;
+    var next = this.levelById(cur.level + 1);
+    var exam = this.examPass[cur.level];
+    var passPct = exam.max && exam.pass ? Math.round((exam.pass / exam.max) * 100) : 60;
     var mockSections = pf.lastMock.sections.map(function (s) {
       return {
         name: s.name,
         score: s.score,
-        color: s.score >= 60 ? '#1F7A55' : '#A8451B'
+        color: self.scoreTone(s.score).text
       };
     });
     var mockTotal = mockSections.reduce(function (sum, s) { return sum + s.score; }, 0);
     var mockPctNum = exam.max ? Math.round((mockTotal / exam.max) * 100) : 0;
-    var passLinePct = exam.max && exam.pass ? (Math.round((exam.pass / exam.max) * 100) + '%') : '0%';
+    var mockTone = this.scoreTone(mockPctNum);
+    var passLinePct = exam.max && exam.pass ? (passPct + '%') : '0%';
     var ptsLeft = exam.pass ? Math.max(0, exam.pass - mockTotal) : 0;
     var passed = exam.pass ? mockTotal >= exam.pass : false;
-    var passShort = exam.pass
-      ? (exam.pass + ' / ' + exam.max + (exam.official ? ' est.' : ' benchmark'))
-      : 'Band estimate';
+    var passShort = this.passSummary(cur.level);
+    var vocabStarted = pf.vocab.mastered + pf.vocab.learning;
+    var validDraftName = this.validateDisplayName(st.draftName);
+    var canSaveName = validDraftName.length > 0;
+    var showNameError = st.triedInvalidName && !canSaveName;
     var nextTitle = next
       ? ('Next level: ' + next.label + ' (' + next.words.toLocaleString('en-US') + ' words)')
       : ('Top level unlocked · ' + cur.label + ' (' + cur.words.toLocaleString('en-US') + ' words)');
@@ -339,20 +362,26 @@ class Component extends DCLogic {
       editingName: st.editingName,
       notEditingName: !st.editingName,
       draftName: st.draftName,
+      nameInputBorder: showNameError ? '#B5333A' : '#6A5AE0',
+      showNameError: showNameError,
+      nameErrorText: 'Enter 1–' + this.maxNameLength + ' characters for your display name.',
+      cannotSaveName: !canSaveName,
+      saveBtnBg: canSaveName ? '#5B4FD9' : '#D7D3EC',
+      saveBtnColor: canSaveName ? '#FFFFFF' : '#55516A',
       curLabel: cur.label,
       curWords: cur.words.toLocaleString('en-US'),
       levelSource: pf.levelSource,
       mockScoreText: exam.max ? (mockTotal + ' / ' + exam.max) : 'Band est.',
       mockBadgeText: !exam.pass ? 'No pass line' : (passed ? 'Passed' : (ptsLeft + ' pts to pass')),
-      mockBadgeBg: !exam.pass ? '#F1EDFF' : (passed ? '#E3F4EB' : '#FFF0E6'),
-      mockBadgeColor: !exam.pass ? '#4A3EC4' : (passed ? '#1F7A55' : '#A8451B'),
+      mockBadgeBg: !exam.pass ? '#F1EDFF' : mockTone.bg,
+      mockBadgeColor: !exam.pass ? '#4A3EC4' : mockTone.text,
       mockPctNum: mockPctNum,
       mockPct: mockPctNum + '%',
       mockAriaLabel: 'Last ' + cur.label + ' mock estimated score, ' + mockTotal + ' of ' + exam.max + ', pass line ' + exam.pass,
       hasPassLine: !!exam.pass,
       passLinePct: passLinePct,
       passCaption: exam.pass ? ('Pass line: ' + passShort + ' (not CTI)') : '5 section scores · estimated band',
-      vocabSummary: pf.vocabFamiliar.toLocaleString('en-US') + ' / ' + cur.words.toLocaleString('en-US'),
+      vocabSummary: vocabStarted.toLocaleString('en-US') + ' / ' + cur.words.toLocaleString('en-US'),
       sectionCols: mockSections.length,
       mockSections: mockSections,
       nextTitle: nextTitle,

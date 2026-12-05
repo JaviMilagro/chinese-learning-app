@@ -17,7 +17,7 @@ The exercise flow follows a four-stage **audio-first listening comprehension loo
    - *Layer 3 — English (`EN`):* Unblocks meaning for unknown vocabulary or grammar frames.
 3. **Practice micro-control vs. Exam conditions:**
    - **Practice mode (default):** Learners can slow playback to `0.75×` (`audio.SLOW_RATE`), tap **Line** to replay the current/previous turn, scrub between line segments on the waveform, and reveal transcript layers.
-   - **Exam conditions (optional toggle):** Applies the official HSK exam audio rule for the learner's level (`docs/hsk-exam-format.md` §12.3): each clip plays **twice** at HSK 1–3 (with a brief pause between plays) and **once** at HSK 4–6 and HSK 7–9. Pause, replay, `0.75×`, waveform scrubbing, and transcript reveal are locked until the plays finish, and spoken questions (`问：…`) are heard rather than shown as text.
+   - **Exam conditions (optional toggle):** Applies the official HSK exam audio rule for the learner's level (`docs/hsk-exam-format.md` §12.3): each clip plays **twice** at HSK 1–3 (with a brief pause between plays) and **once** at HSK 4–6 and HSK 7–9. Pause, replay, `0.75×`, waveform scrubbing, and transcript reveal are locked until the plays finish, and spoken questions (`问：…`) are heard rather than shown as text. In `ListeningQuiz`, each question (with its spoken prompt) receives a fresh exam play allowance that resets when advancing to the next question.
 4. **Exam-shaped + teaching retrieval & error-anchored review:** Quizzes combine exam-shaped items (mirroring the level's real HSK Listening parts, badged e.g. `HSK 3 · Listening 2` and following §12.3 rules such as Chinese-only options with no pinyin from HSK 3 up) with teaching comprehension questions. Missed questions map back to the exact character range in the canonical transcript, cite their `data/hsk/2025/grammar.json` IDs, allow per-line replay, and schedule missed clips under the shared spaced-repetition rule (`docs/srs.md`).
 
 ---
@@ -43,9 +43,9 @@ ListeningReview.dc.html ──► ListeningPlayer.dc.html ("Listen again")
 
 | Screen | File | Role | Links Out |
 |---|---|---|---|
-| **Entry** | `design/Listening.dc.html` | Dropdown `LevelPicker` (levels `1..7`; HSK 1–3 selectable for an HSK 3 learner, HSK 4–7 locked until unlocked by passing the HSK 3 mock), level-accurate clip-type tabs (L1), clip cards with exam-part chips (`HSK 3 · Listening 2`, `HSK 3 · Listening 3`), duration/question count/speakers/status, and `Review missed clips`. | Back → `Main.dc.html`; Clip card → `ListeningPlayer.dc.html`; Review missed clips → `ListeningReview.dc.html` |
+| **Entry** | `design/Listening.dc.html` | Dropdown `LevelPicker` (levels `1..7`; HSK 1–3 selectable for an HSK 3 learner; tapping locked HSK 4–7 opens a non-dead-end unlock notice linking to `TestMe.dc.html` and `ProfilePreview.dc.html` for `HSK N+1`), level-accurate clip-type tabs (L1), clip cards with official exam-part chips (optional for teaching clips), duration/question count/speakers/status, and `Review missed clips`. | Back → `Main.dc.html`; Clip card → `ListeningPlayer.dc.html`; Review missed clips → `ListeningReview.dc.html`; Unlock notice → `TestMe.dc.html` / `ProfilePreview.dc.html` |
 | **Player** | `design/ListeningPlayer.dc.html` | Audio player with dynamic line-segmented waveform (derived from `clip.lines.length`), **Exam conditions** switch (`HSK 3`: plays twice, no pause/0.75×/scrub/text), `Play/Pause` (`Playing…` status), `0.75× / 1×` speed toggle, `Line` replay, and progressive transcript (`Hidden → Hanzi → Pīnyīn → EN`). | Back → `Listening.dc.html`; Primary CTA → `ListeningQuiz.dc.html` |
-| **Questions** | `design/ListeningQuiz.dc.html` | Comprehension quiz mixing exam-shaped questions (e.g. `HSK 3 · Listening 2`, spoken `问：…`, 3 Chinese-only printed options A–C with no pinyin) and teaching comprehension questions; inline mini audio bar (`Play/Pause` with timed auto-stop, `0.75×/1×`, and `Exam` toggle); instant feedback quoting the evidence line from `clip.lines` with full tone-marked pinyin and `grammar.json` ID. | Back → `ListeningPlayer.dc.html`; Final CTA (unlocked after answering final question) → `ListeningReview.dc.html` |
+| **Questions** | `design/ListeningQuiz.dc.html` | Comprehension quiz mixing exam-shaped questions (e.g. `HSK 3 · Listening 2`, spoken `问：…`, 3 Chinese-only printed options A–C with no pinyin) and teaching comprehension questions; inline mini audio bar (`Play/Pause` with timed auto-stop, `0.75×/1×`, and `Exam` toggle whose play allowance resets per question on Next); instant feedback quoting the evidence line from `clip.lines` with matching tone-marked pinyin and `grammar.json` ID. | Back → `ListeningPlayer.dc.html`; Final CTA (unlocked after answering final question) → `ListeningReview.dc.html` |
 | **Review** | `design/ListeningReview.dc.html` | Score summary computed from `clip` + `attempt`, full transcript with missed phrase inline-highlighted dynamically via `evidenceRange` (no duplicate `zh` slices stored), `All / Missed` filter, `Pīnyīn + EN / Hanzi only` toggle, timed per-line audio replay (`Playing…`), grammar-ID explanation cards, and `docs/srs.md` due interval. | Back → `Listening.dc.html`; Secondary CTA → `Listening.dc.html`; Primary CTA → `ListeningPlayer.dc.html` |
 
 ---
@@ -55,24 +55,22 @@ ListeningReview.dc.html ──► ListeningPlayer.dc.html ("Listen again")
 ### 4.1 Level Identity & Access Rules
 - Level IDs are integers `1..6` and **`7` for HSK 7–9** (never string keys `'7-9'` or `'HSK 7–9'`). Labels and cumulative word counts come from `data/hsk/2025/levels.json` via the shared `levels` module (`docs/code-standards.md` §1):
   - `1`: HSK 1 (300), `2`: HSK 2 (500), `3`: HSK 3 (1,000), `4`: HSK 4 (2,000), `5`: HSK 5 (3,600), `6`: HSK 6 (5,400), `7`: HSK 7–9 (11,000).
-- **Access rule (`docs/architecture.md`):** A learner may practise levels `1 .. highest_unlocked_level`. For the sample learner (`hsk_level = 3`, `highest_unlocked_level = 3`), levels `1–3` are selectable in `LevelPicker` and levels `4–7` appear locked with `"Pass the HSK 3 mock to unlock"`.
+- **Access rule (`docs/architecture.md`, `docs/account.md` §4):** A learner may practise levels `1 .. highest_unlocked_level`. For the sample learner (`hsk_level = 3`, `highest_unlocked_level = 3`), levels `1–3` are selectable in `LevelPicker` and levels `4–7` appear locked with an unlock hint derived from `highest_unlocked_level`. Tapping a locked level never dead-ends: it opens a calm notice linking to `TestMe.dc.html` (take the HSK N mock) and, for `highest_unlocked_level + 1`, `ProfilePreview.dc.html` (read-only preview).
 
 ### 4.2 Canonical Clip Document (Single Source of Truth)
-Player, Questions, and Review all read one canonical `ClipDocument` (eliminating duplicate scripts and pre-sliced highlight strings):
+Player, Questions, and Review all read one canonical `ClipDocument` (eliminating duplicate scripts, drifted fields, and pre-sliced highlight strings). Derived values — level label (`levels.byId(clip.level).label`), exam play count (`levels.exam(clip.level).listenPlays`: 2 for HSK 1–3, 1 for HSK 4–7–9), total duration (`lines[lines.length - 1].endSec`), and question count (`questions.length`) — are computed rather than stored on the clip:
 
 ```ts
 interface ClipDocument {
   id: string;                     // e.g. "hsk3-dialogue-cafe"
   level: 1 | 2 | 3 | 4 | 5 | 6 | 7;
   type: 'phrases' | 'dialogue' | 'monologue' | 'interview' | 'lecture' | 'debate';
-  examPart: string;               // e.g. "HSK 3 · Listening 2"
-  examMaxPlays: 1 | 2;            // 2 for levels 1–3, 1 for levels 4–7 (§12.3)
+  examPart: string | null;        // e.g. "HSK 3 · Listening 2", or null for teaching-only clips
   topics: string[];               // 2025 Topic Syllabus labels
   grammarIds: string[];           // IDs from data/hsk/2025/grammar.json, e.g. ["G3-087", "G3-090"]
   titleEn: string;
   titleZh: string;
   titlePinyin: string;
-  durationSec: number;            // at 1.0×; formatted via format.duration() (m:ss)
   speakerCount: number;
   speakerSummary: string;         // e.g. "2 speakers · Female & Male"
   audioUrlNormal: string;         // 1.0× asset
@@ -89,6 +87,7 @@ interface ClipDocument {
   }>;
   questions: Array<{
     id: string;
+    label: string;                // e.g. "Q1"
     examPart: string | null;      // e.g. "HSK 3 · Listening 2", or null for teaching items
     format: 'picture_choice' | 'picture_match' | 'spoken_mcq' | 'tf_not_mentioned' | 'short_answer' | 'teaching_mcq';
     promptZh?: string;            // spoken question "问：…" (audio-only in Exam conditions)
@@ -97,8 +96,10 @@ interface ClipDocument {
     correct: number;
     evidenceLineIds: number[];
     evidenceRange: [number, number] | null; // [charStart, charEnd] into line.zh for <mark>
+    evidenceQuotePy: string | null;         // slice-matched tone-marked pinyin when evidenceRange slices line.zh
     grammarIds: string[];         // data/hsk/2025/grammar.json IDs
-    note: string;                 // English + tone-marked pinyin feedback explanation
+    grammarSummary: string;       // English/Chinese + tone-marked pinyin grammar callout
+    explanation: string;          // concise English explanation
   }>;
 }
 ```
@@ -112,11 +113,11 @@ All three playback screens (`ListeningPlayer`, `ListeningQuiz`, `ListeningReview
 
 ### 4.4 Attempt State & Spaced Repetition (`docs/srs.md`)
 - Session tracking records `answers[]`, `missedQuestionIds[]`, `maxTranscriptStageUsed` (`0..3`), `usedSlowSpeed`, and `usedExamConditions`.
-- Scheduling uses the single shared `srs` module (`docs/srs.md`, no hand-typed intervals):
-  - **Again** (`1 day` / tomorrow on a new or learned clip, added to `Review missed clips`): 1 or more missed questions.
-  - **Hard** (`1 day` new; `max(interval + 1, round(interval × 1.2))` learned): all questions correct, but English transcript (`Layer 3`) was revealed before answering.
-  - **Good** (`2 days` new; `max(interval + 1, round(interval × ease))` learned): all questions correct with at most Hanzi/Pinyin hints (`Layer 1–2`) or `0.75×` speed.
-  - **Easy** (`4 days` new; `max(Good + 1, round(interval × ease × 1.3))` learned): all questions correct at `1×` speed with transcript hidden (`Layer 0`) or in Exam conditions.
+- All scheduling math, next-review intervals, ease updates, and due-date formatting come from the single shared `srs` module (`docs/srs.md`, Next review); Listening only picks the rating:
+  - **Again** (also added to `Review missed clips`): 1 or more missed questions.
+  - **Hard**: all questions correct, but English transcript (`Layer 3`) was revealed before answering.
+  - **Good**: all questions correct with at most Hanzi/Pinyin hints (`Layer 1–2`) or `0.75×` speed.
+  - **Easy**: all questions correct at `1×` speed with transcript hidden (`Layer 0`) or in Exam conditions.
 
 ---
 
@@ -158,7 +159,7 @@ All three HSK 3 sample clips follow **L1** (two **6-turn dialogues** and one **s
 
 ### Sample Clip 1 — 6-Turn Dialogue: *At the coffee shop* (`在咖啡店` · `zài kāfēidiàn`)
 - **Clip ID:** `hsk3-dialogue-cafe` · **Level:** `3` (HSK 3) · **Type:** 6-turn dialogue · **Exam prep:** `HSK 3 · Listening 2`
-- **Topic (2025 HSK 3):** Daily Life — Dining & Leisure · **Length:** 128 chars · **Est. duration (1×):** `0:42` (`0:56` at `0.75×`)
+- **Topic (2025 HSK 3):** Daily Life — Dining & Leisure · **Length:** 119 chars · **Est. duration (1×):** `0:42` (`0:56` at `0.75×`)
 - **Speakers:** 2 (`A`: Female, `B`: Male)
 - **Target HSK 3 Grammar (`grammar.json`):** `G3-087` (`不但……，而且……`), `G3-016` (`特别`), `G3-018` (`先`), `G3-031` / `G3-090` (`……的话，就……`), `G3-061` (`睡不好`), `G3-074` (`A跟B一样`), `G3-050` (`……以后`), `G3-011` (`别的`), `G3-082` (`先……，然后……`)
 - **HSK 3 target words (17 incl. quiz):** `不但`, `安静`, `而且`, `环境`, `特别`, `干净`, `先`, `菜单`, `的话`, `一样`, `蛋糕`, `以后`, `别的`, `打算`, `然后`, `最后`, `决定`
@@ -232,8 +233,8 @@ All three HSK 3 sample clips follow **L1** (two **6-turn dialogues** and one **s
 3. `问：有问题的话，大家应该去哪儿问？` → A `商店里面` · **B `三号门前面`** *(correct)* · C `车站外面` (Line 5, `G3-089` & `G3-011`)
 
 ### Other Level Catalog Titles (Verified Against `data/hsk/2025/`)
-- **HSK 1 (selectable in prototype):** *At the restaurant* (`在饭店 · zài fàndiàn`, 2-turn dialogue, `HSK 1 · Listening 3`), *Weather today* (`今天的天气 · jīntiān de tiānqì`, short phrases, `HSK 1 · Listening 1`), *Buying fruit* (`买水果 · mǎi shuǐguǒ`, Q&A dialogue, `HSK 1 · Listening 2`).
-- **HSK 2 (selectable in prototype):** *Taking the subway* (`坐地铁 · zuò dìtiě`, 4-turn dialogue, `HSK 2 · Listening 3`), *Asking for directions* (`问路 · wèn lù`, route dialogue, `HSK 2 · Listening 2`), *A trip by plane* (`坐飞机去旅游 · zuò fēijī qù lǚyóu`, short announcement, `HSK 2 · Listening 1`).
+- **HSK 1 (selectable in prototype):** *At the restaurant* (`在饭店 · zài fàndiàn`, 2-turn dialogue, `HSK 1 · Listening 3`), *Weather today* (`今天的天气 · jīntiān de tiānqì`, short phrases, `HSK 1 · Listening 1`), *Buying fruit* (`买水果 · mǎi shuǐguǒ`, 1-speaker spoken questions, `HSK 1 · Listening 2`).
+- **HSK 2 (selectable in prototype):** *Taking the subway* (`坐地铁 · zuò dìtiě`, 4-turn dialogue, `HSK 2 · Listening 3`), *Asking for directions* (`问路 · wèn lù`, route dialogue, `HSK 2 · Listening 2`), *A trip by plane* (`坐飞机去旅游 · zuò fēijī qù lǚyóu`, teaching announcement — no exam part at HSK 2).
 - **HSK 4–7–9 (locked until unlocked by mock exam; planned library titles):**
   - **HSK 4:** *Job interview* (`工作面试 · gōngzuò miànshì`), *Online shopping* (`网上购物 · wǎngshang gòuwù`), *Office notice* (`公司通知 · gōngsī tōngzhī`).
   - **HSK 5:** *Discussing a project* (`讨论项目 · tǎolùn xiàngmù`), *Workplace expressions* (`职场表达 · zhíchǎng biǎodá`), *City traffic report* (`城市交通报告 · chéngshì jiāotōng bàogào`).
@@ -316,10 +317,10 @@ Generate per-line segments (stitch with 600 ms inter-turn pause for Clips 1–2,
 | Case | Expected Behavior |
 |---|---|
 | **First use** | Show a brief one-time tip on `ListeningPlayer` explaining the hidden-transcript method and the optional **Exam conditions** toggle. Dismissed permanently after the learner completes their first clip. |
-| **Locked HSK levels** | Levels above `highest_unlocked_level` appear locked in `LevelPicker` (`"Pass the HSK 3 mock to unlock"`). They cannot be selected for playback; learners unlock the next level by passing their current level's mock in Test Me (`docs/architecture.md`). |
-| **Exam conditions interrupted** | If the user leaves the screen or switches off **Exam conditions** mid-play, stop and clean up the audio timer immediately and return cleanly to Practice mode without recording a partial attempt. |
+| **Locked HSK levels** | Levels above `highest_unlocked_level` appear locked in `LevelPicker` with an unlock hint derived from `highest_unlocked_level`. Tapping a locked level opens a dismissible notice linking to `TestMe.dc.html` (take the HSK N mock) and, for `HSK N+1`, `ProfilePreview.dc.html` (read-only preview) — never a silent dead end (`docs/account.md` §4). |
+| **Exam conditions transitions & interruption** | Advancing to the next question in `ListeningQuiz` stops any active playback or inter-play pause and resets the exam play counter so the new question gets its own fresh play allowance (`×2` at HSK 1–3, `×1` at HSK 4–7–9). If the user leaves the screen or switches off **Exam conditions** mid-play, stop and clean up the audio timer immediately and return cleanly to Practice mode without recording a partial attempt. |
 | **Empty filter / all clips completed** | If a clip-type tab has no unplayed clips left at the selected level, display a completion card with **Replay completed clips** (and **Take the HSK N mock** when ready to unlock the next level). When `missedClipCount === 0`, the bottom card shows `"All caught up · No missed phrases in HSK N"`. |
-| **Wrong answers in quiz** | Immediately lock the question, highlight the selected option in coral (`#C43E3E`) and the correct option in accessible green (`#157A62`), quote the evidence line from `clip.lines` with full tone-marked pinyin and `grammar.json` ID, and carry that missed line into `ListeningReview` with inline `<mark>` highlighting and SRS rescheduling (`Again` → `1 day` / tomorrow, per `docs/srs.md`). |
+| **Wrong answers in quiz** | Immediately lock the question, highlight the selected option in coral (`#C43E3E`) and the correct option in accessible green (`#157A62`), quote the evidence line from `clip.lines` with matching tone-marked pinyin and `grammar.json` ID, and carry that missed line into `ListeningReview` with inline `<mark>` highlighting and SRS rescheduling (`Again` rating via `docs/srs.md`). |
 | **Zero missed questions (3/3)** | On `ListeningReview`, hide `Missed (0)`, show `3/3 · Perfect listening!`, highlight `Caught` lines in green, and swap the secondary CTA to **Next clip**. |
 | **No network / offline** | Cached clips play normally with a `Downloaded` indicator. Uncached clips remain visible with an offline badge and open a clean offline sheet (*"Connect to download this clip"*) instead of hanging. |
 | **Longer clips (HSK 4–7–9)** | Waveform segment counts derive directly from `clip.lines.length`; for clips with >6 lines, render a horizontally scrollable segment strip so every tap target stays ≥ 44 px. Transcript containers scroll independently (`overflow-y: auto`) while header, audio controls, and primary bottom CTA stay pinned. |

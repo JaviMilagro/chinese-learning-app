@@ -90,7 +90,7 @@ a{color:#A8451B}a:hover{color:#863512}
 <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px">
 <div style="background: #FDF4F3; border-radius: 11px; padding: 7px 9px; display: flex; flex-direction: column; gap: 2px">
 <span style="font-size: 12px; font-weight: 600; color: #B5333A">还是 · háishi · G2-056</span>
-<span style="font-size: 11px; line-height: 1.35; color: #4A4560">Direct or embedded choice questions (我不知道去爬山还是看电影)</span>
+<span style="font-size: 11px; line-height: 1.35; color: #4A4560">Direct or embedded choice questions (我不知道去爬山还是看电影, wǒ bù zhīdào qù páshān háishi kàn diànyǐng)</span>
 </div>
 <div style="background: #EEF9F3; border-radius: 11px; padding: 7px 9px; display: flex; flex-direction: column; gap: 2px">
 <span style="font-size: 12px; font-weight: 600; color: #1F7A55">或者 · huòzhě · G3-029</span>
@@ -117,6 +117,9 @@ a{color:#A8451B}a:hover{color:#863512}
 <script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
 var LETTERS = ['A', 'B', 'C'];
 var CORRECT_IDX = 1;
+var ROUTE_LABELS = {
+  retest: { idle: 'Add to Retest', done: 'Added to Retest ✓' }
+};
 var OPTIONS = [
   { word: '还是', pinyin: 'háishi', meaning: 'or (choice questions · G2-056)',
     fbTitle: 'Ordinary statement',
@@ -173,7 +176,7 @@ class Component extends DCLogic {
       fbBadgeColor: isCorrect ? '#1F7A55' : '#B5333A',
       fbStatus: fbStatus, fbTitle: fbTitle, fbBody: fbBody,
       saved: st.saved,
-      saveLabel: st.saved ? 'In Retest ✓' : 'Add to Retest',
+      saveLabel: st.saved ? ROUTE_LABELS.retest.done : ROUTE_LABELS.retest.idle,
       saveBg: st.saved ? '#E3F4EB' : '#FFF6F1',
       saveBorder: st.saved ? '#2FA36B' : '#F0C6B0',
       saveColor: st.saved ? '#1F7A55' : '#A8451B',

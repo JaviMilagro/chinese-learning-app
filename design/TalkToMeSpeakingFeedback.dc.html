@@ -58,7 +58,7 @@ a{color:#5B4FD9}a:hover{color:#3F35A8}
 <section style="background: #FFFFFF; border-radius: 22px; padding: 14px 16px; display: flex; flex-direction: column; gap: 9px; box-shadow: 0 6px 18px rgba(91,79,217,.08); border: 1px solid #DFDCF5">
 <div style="display: flex; justify-content: space-between; align-items: center">
 <span style="font-size: 11px; font-weight: 600; color: #5B4FD9; letter-spacing: .06em">TARGET GRAMMAR · HSK 3</span>
-<span style="font-size: 11.5px; color: #6B6680">2 used · 1 missed</span>
+<span style="font-size: 11.5px; color: #6B6680">{{grammarSummary}}</span>
 </div>
 <div style="display: flex; flex-direction: column; gap: 7px">
 <sc-for list="{{grammarChecks}}" as="g" hint-placeholder-count="3">
@@ -78,7 +78,7 @@ a{color:#5B4FD9}a:hover{color:#3F35A8}
 
 <section style="background: #FFFFFF; border-radius: 22px; padding: 14px 16px; display: flex; flex-direction: column; gap: 10px; box-shadow: 0 6px 18px rgba(91,79,217,.08)">
 <div style="display: flex; justify-content: space-between; align-items: center">
-<span style="font-size: 11px; font-weight: 600; color: #5B4FD9; letter-spacing: .06em">MISTAKES TO FIX · 2</span>
+<span style="font-size: 11px; font-weight: 600; color: #5B4FD9; letter-spacing: .06em">MISTAKES TO FIX · {{fixCount}}</span>
 <span style="font-size: 11.5px; color: #6B6680">1.0× natural audio</span>
 </div>
 <sc-for list="{{fixes}}" as="f" hint-placeholder-count="2">
@@ -101,7 +101,7 @@ a{color:#5B4FD9}a:hover{color:#3F35A8}
 <section style="background: #FFFFFF; border-radius: 22px; padding: 14px 16px; display: flex; flex-direction: column; gap: 10px; box-shadow: 0 6px 18px rgba(59,116,216,.08)">
 <div style="display: flex; justify-content: space-between; align-items: center">
 <span style="font-size: 11px; font-weight: 600; color: #2F68C4; letter-spacing: .06em">PRACTISE SAYING THESE</span>
-<span style="font-size: 11.5px; color: #6B6680">0.75× slow · no tone grading</span>
+<span style="font-size: 11.5px; color: #6B6680">{{slowTag}} slow · no tone grading</span>
 </div>
 <sc-for list="{{practices}}" as="p" hint-placeholder-count="2">
 <div style="display: flex; align-items: center; gap: 10px; background: #F5F8FF; border-radius: 16px; padding: 10px 12px">
@@ -158,6 +158,7 @@ var LEVELS = [
   { level: 7, label: 'HSK 7–9', words: 11000 }
 ];
 var SLOW_RATE = 0.75;
+var BASE_AUDIO_MS = 1600;
 var PART_CHECKS = [
   { part: 'HSK Speaking 3 · Part 1 (Listen & repeat)', state: 'done', note: 'Repeated 7 of 8 sentences completely within 10 s, including 把 (bǎ) and 如果……就…… (rúguǒ…jiù…).' },
   { part: 'HSK Speaking 3 · Part 2 (Describe a picture)', state: 'partly', note: 'Named people and actions clearly in 15 s; add time or weather details to fill out descriptions.' },
@@ -173,8 +174,8 @@ var FIXES = [
   { id: 'sfix2', wrongZh: '秋天凉快，树好看', wrongPy: 'qiūtiān liángkuai, shù hǎokàn', rightZh: '秋天不但凉快，而且树特别好看', rightPy: 'qiūtiān búdàn liángkuai, érqiě shù tèbié hǎokàn', note: 'Connect two positive qualities with 不但……，而且…… (búdàn…, érqiě…, not only…, but also…).', grammarId: 'G3-087' }
 ];
 var PRACTICE_PHRASES = [
-  { id: 'spr1', word: '锻炼身体', pinyin: 'duànliàn shēntǐ', reason: 'Speech recognition unsure', note: 'To exercise / work out — needed a second pass to transcribe in Part 2. Shadow at 0.75×.' },
-  { id: 'spr2', word: '凉快', pinyin: 'liángkuai', reason: 'Paused mid-sentence', note: 'Pleasantly cool — hesitated before saying it in Part 3. Listen at 0.75× and repeat aloud.' }
+  { id: 'spr1', word: '锻炼身体', pinyin: 'duànliàn shēntǐ', reason: 'Speech recognition unsure', note: 'To exercise / work out — needed a second pass to transcribe in Part 2. Shadow at {rate}.' },
+  { id: 'spr2', word: '凉快', pinyin: 'liángkuai', reason: 'Paused mid-sentence', note: 'Pleasantly cool — hesitated before saying it in Part 3. Listen at {rate} and repeat aloud.' }
 ];
 var FEEDBACK_WORDS = [
   { word: '锻炼', pinyin: 'duànliàn', meanings: ['to exercise, to work out'], level: 3 },
@@ -182,9 +183,10 @@ var FEEDBACK_WORDS = [
   { word: '季节', pinyin: 'jìjié', meanings: ['season'], level: 3 },
   { word: '双', pinyin: 'shuāng', meanings: ['pair (measure word)'], level: 3 }
 ];
-function levelLabelOf(n) {
-  var hit = LEVELS.find(function (l) { return l.level === n; });
-  return hit ? hit.label : 'HSK ' + n;
+function levelById(id) {
+  var hit = LEVELS.find(function (l) { return l.level === id; });
+  if (!hit) throw new Error('Unknown HSK level: ' + id);
+  return hit;
 }
 function plural(n, singular) { return n + ' ' + (n === 1 ? singular : singular + 's'); }
 
@@ -210,7 +212,7 @@ class Component extends DCLogic {
       return;
     }
     this.setState({ playingId: clipId });
-    this.audioTimer = setTimeout(function () { self.setState({ playingId: '' }); }, slow ? 2200 : 1600);
+    this.audioTimer = setTimeout(function () { self.setState({ playingId: '' }); }, slow ? Math.round(BASE_AUDIO_MS / SLOW_RATE) : BASE_AUDIO_MS);
   }
   componentWillUnmount() {
     if (this.audioTimer) clearTimeout(this.audioTimer);
@@ -252,7 +254,7 @@ class Component extends DCLogic {
     var practices = PRACTICE_PHRASES.map(function (p) {
       var on = st.playingId === p.id;
       return {
-        word: p.word, pinyin: p.pinyin, reason: p.reason, note: p.note,
+        word: p.word, pinyin: p.pinyin, reason: p.reason, note: p.note.replace('{rate}', slowTag),
         btnLabel: on ? 'Playing…' : slowTag,
         aria: on ? 'Stop slow playback' : 'Play ' + p.word + ' (' + p.pinyin + ') at ' + slowTag,
         btnBg: on ? '#2F68C4' : '#FFFFFF',
@@ -264,7 +266,7 @@ class Component extends DCLogic {
     var words = FEEDBACK_WORDS.map(function (w) {
       var on = !!st.picked[w.word];
       return {
-        word: w.word, pinyin: w.pinyin, meaning: w.meanings[0], levelLabel: levelLabelOf(w.level), on: on,
+        word: w.word, pinyin: w.pinyin, meaning: w.meanings[0], levelLabel: levelById(w.level).label, on: on,
         bg: on ? '#F2F9FF' : '#FFFFFF',
         border: on ? '#2466A6' : '#E3EBF5',
         boxBg: on ? '#2466A6' : '#FFFFFF',
@@ -283,7 +285,12 @@ class Component extends DCLogic {
       : count
         ? 'Save ' + plural(count, 'word') + ' to Vocabulary'
         : 'Select words to save';
+    var usedCount = GRAMMAR_CHECKS.filter(function (g) { return g.used; }).length;
+    var missedCount = GRAMMAR_CHECKS.length - usedCount;
     return {
+      slowTag: slowTag,
+      grammarSummary: usedCount + ' used · ' + missedCount + ' missed',
+      fixCount: FIXES.length,
       partChecks: partChecks,
       grammarChecks: grammarChecks,
       fixes: fixes,

@@ -56,7 +56,7 @@ a{color:#A8451B}a:hover{color:#863512}
 </div>
 <div style="display: flex; flex-direction: column; gap: 2px">
 <span style="font-size: 11px; font-weight: 600; color: #1F7A55; letter-spacing: .05em">COMPLETED &amp; LOCKED</span>
-<span style="font-family: 'Space Grotesk', sans-serif; font-size: 17px; font-weight: 600">Section 1 · Listening (听力)</span>
+<span style="font-family: 'Space Grotesk', sans-serif; font-size: 17px; font-weight: 600">Section 1 · Listening (听力 · tīnglì)</span>
 </div>
 </div>
 
@@ -89,7 +89,7 @@ a{color:#A8451B}a:hover{color:#863512}
 </div>
 
 <div style="display: flex; flex-direction: column; gap: 2px">
-<span style="font-family: 'Space Grotesk', sans-serif; font-size: 20px; font-weight: 600">Reading (阅读)</span>
+<span style="font-family: 'Space Grotesk', sans-serif; font-size: 20px; font-weight: 600">Reading (阅读 · yuèdú)</span>
 <span style="font-size: 13px; color: #6B6680">30 items · Q31–Q60 · Free navigation enabled</span>
 </div>
 
@@ -114,6 +114,8 @@ a{color:#A8451B}a:hover{color:#863512}
 </div>
 </x-dc>
 <script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+var TRANSFER_MIN = 5;
+var INITIAL_SEC_LEFT = 252;
 function fmtDuration(sec) {
   var m = Math.floor(sec / 60);
   var s = sec % 60;
@@ -122,18 +124,27 @@ function fmtDuration(sec) {
 class Component extends DCLogic {
   constructor(p) {
     super(p);
+    var now = Date.now();
+    this.deadline = now + INITIAL_SEC_LEFT * 1000;
     this.timer = null;
-    this.state = { secLeft: 252, skipped: false };
+    this.state = { now: now, skipped: false };
     this.skipTransfer = () => {
       if (this.timer) { clearInterval(this.timer); this.timer = null; }
-      this.setState({ secLeft: 0, skipped: true });
+      this.setState({ skipped: true, now: Date.now() });
     };
+  }
+  remainingSec(now) {
+    return this.state.skipped ? 0 : Math.max(0, Math.ceil((this.deadline - now) / 1000));
   }
   componentDidMount() {
     var self = this;
     this.timer = setInterval(function () {
-      if (self.state.secLeft > 0) self.setState({ secLeft: self.state.secLeft - 1 });
-      else if (self.timer) { clearInterval(self.timer); self.timer = null; }
+      var now = Date.now();
+      if (self.remainingSec(now) === 0 && self.timer) {
+        clearInterval(self.timer);
+        self.timer = null;
+      }
+      self.setState({ now: now });
     }, 1000);
   }
   componentWillUnmount() {
@@ -141,11 +152,12 @@ class Component extends DCLogic {
   }
   renderVals() {
     var st = this.state;
-    var active = !st.skipped && st.secLeft > 0;
+    var secLeft = this.remainingSec(st.now);
+    var active = !st.skipped && secLeft > 0;
     return {
       canSkip: active,
       skipTransfer: this.skipTransfer,
-      transferStatus: active ? (fmtDuration(st.secLeft) + ' left of 5:00 window') : 'Ready to begin Reading'
+      transferStatus: active ? (fmtDuration(secLeft) + ' left of ' + fmtDuration(TRANSFER_MIN * 60) + ' window') : 'Ready to begin Reading'
     };
   }
 }

@@ -61,7 +61,7 @@ a{color:#A8451B}a:hover{color:#863512}
 </div>
 
 <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px; padding-top: 6px; border-top: 1px solid #F4E6DD">
-<span style="font-size: 11.5px; color: #57526B; line-height: 1.35">Official HSK 3 pass line is 180 / 300.</span>
+<span style="font-size: 11.5px; color: #57526B; line-height: 1.35">{{passRuleLine}}</span>
 <span style="padding: 3px 8px; border-radius: 7px; background: {{verdictBg}}; color: {{verdictColor}}; font: 600 11px Inter, sans-serif; flex-shrink: 0">{{verdict}}</span>
 </div>
 </section>
@@ -87,7 +87,7 @@ a{color:#A8451B}a:hover{color:#863512}
 <span style="width: 34px; height: 34px; border-radius: 10px; background: #FFF0E6; color: #B5481B; font: 600 13px 'Noto Sans SC', sans-serif; display: flex; align-items: center; justify-content: center; flex-shrink: 0">写</span>
 <div style="display: flex; flex-direction: column; gap: 1px">
 <span style="font-size: 13px; font-weight: 600">AI Writing Feedback · {{writingScore}} / 100</span>
-<span style="font-size: 11.5px; color: #6B6680">See rubric scores &amp; corrected Chinese</span>
+<span style="font-size: 11.5px; color: #6B6680">Section estimate · W1 chars + W2 Q66–Q70 rubric</span>
 </div>
 </div>
 <svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#B5481B" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"></path></svg>
@@ -123,49 +123,85 @@ a{color:#A8451B}a:hover{color:#863512}
 </div>
 </x-dc>
 <script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
-var MAX_SCORE = 300;
-var PASS_LINE = 180;
+var LEVELS = [
+  { level: 1, label: 'HSK 1', words: 300 },
+  { level: 2, label: 'HSK 2', words: 500 },
+  { level: 3, label: 'HSK 3', words: 1000 },
+  { level: 4, label: 'HSK 4', words: 2000 },
+  { level: 5, label: 'HSK 5', words: 3600 },
+  { level: 6, label: 'HSK 6', words: 5400 },
+  { level: 7, label: 'HSK 7–9', words: 11000 }
+];
+var EXAM_BLUEPRINT = { level: 3, maxScore: 300, passScore: 180, officialPass: true };
 var SECTION_SCORES = [
-  { name: 'Listening', val: 63, pct: '63%', bar: '#E07A4B' },
-  { name: 'Reading', val: 57, pct: '57%', bar: '#E07A4B' },
-  { name: 'Writing', val: 48, pct: '48%', bar: '#D9534F' }
+  { name: 'Listening', val: 63 },
+  { name: 'Reading', val: 57 },
+  { name: 'Writing', val: 48 }
 ];
 var PART_ACCURACY = [
-  { label: 'L1 Picture match', score: '8 / 10', pct: '80%', bar: '#2FA36B', col: '#1F7A55' },
-  { label: 'L2–L3 Dialogues', score: '11 / 20', pct: '55%', bar: '#E07A4B', col: '#A8451B' },
-  { label: 'R2 Word-bank gaps', score: '5 / 10', pct: '50%', bar: '#E07A4B', col: '#A8451B' },
-  { label: 'W1–W2 Char & Photo', score: '48 est.', pct: '48%', bar: '#D9534F', col: '#A8451B' }
+  { label: 'L1 Picture match', correct: 8, total: 10 },
+  { label: 'L2–L3 Dialogues', correct: 11, total: 20 },
+  { label: 'R2 Word-bank gaps', correct: 5, total: 10 },
+  { label: 'W1–W2 Char & Photo', estScore: 48 }
 ];
 var MISSED_ITEMS = [
   { id: 'tigao', word: '提高', pinyin: 'tígāo', part: 'R2 Q42', dest: 'vocab',
     note: 'to improve / raise (missed in word bank)' },
   { id: 'zhong', word: '重', pinyin: 'zhòng', part: 'W1 Q61', dest: 'writing',
     note: '重要 (zhòngyào, important) · HSK 3 handwriting (9 strokes)' },
-  { id: 'r2q45', word: '发现', pinyin: 'fāxiàn', part: 'R2 Q45 · G3-004', dest: 'retest',
-    note: 'Picked 应该 (yīnggāi, should) instead of 发现 (fāxiàn, discover)' }
+  { id: 'r2q44', word: '应该', pinyin: 'yīnggāi', part: 'R2 Q44 · G3-004', dest: 'retest',
+    note: 'Modal verb 应该 (yīnggāi, should, G3-004) fits advice — picked 发现 (fāxiàn, discover)' }
 ];
+var ROUTE_LABELS = {
+  vocab:   { idle: 'Save to Vocabulary', done: 'Saved to Vocabulary ✓', name: 'Vocabulary' },
+  writing: { idle: 'Add to Writing',     done: 'Added to Writing ✓',    name: 'Writing' },
+  retest:  { idle: 'Add to Retest',      done: 'Added to Retest ✓',     name: 'Retest' }
+};
+function levelById(id) {
+  for (var i = 0; i < LEVELS.length; i++) {
+    if (LEVELS[i].level === id) return LEVELS[i];
+  }
+  return null;
+}
+function scoreTone(pct) {
+  return pct >= 60
+    ? { bar: '#2FA36B', text: '#1F7A55', bg: '#E3F4EB' }
+    : { bar: '#E07A4B', text: '#A8451B', bg: '#FFF0E6' };
+}
 class Component extends DCLogic {
   constructor(p) {
     super(p);
-    this.state = { sent: { tigao: false, zhong: false, r2q45: true } };
+    this.state = { sent: { tigao: false, zhong: false, r2q44: true } };
   }
   renderVals() {
     var self = this, st = this.state;
+    var bp = EXAM_BLUEPRINT;
+    var curLv = levelById(bp.level);
+    var nextLv = levelById(bp.level + 1);
     var totalScore = SECTION_SCORES.reduce(function (sum, s) { return sum + s.val; }, 0);
+    var sectionScores = SECTION_SCORES.map(function (s) {
+      var tone = scoreTone(s.val);
+      return { name: s.name, val: s.val, pct: s.val + '%', bar: tone.bar };
+    });
+    var parts = PART_ACCURACY.map(function (pt) {
+      var pctNum = typeof pt.estScore === 'number'
+        ? pt.estScore
+        : Math.round((pt.correct / pt.total) * 100);
+      var tone = scoreTone(pctNum);
+      var scoreText = typeof pt.estScore === 'number'
+        ? (pt.estScore + ' est.')
+        : (pt.correct + ' / ' + pt.total);
+      return { label: pt.label, score: scoreText, pct: pctNum + '%', bar: tone.bar, col: tone.text };
+    });
     var sentCount = 0;
     var missed = MISSED_ITEMS.map(function (m) {
       var on = !!st.sent[m.id];
       if (on) sentCount++;
-      var btnText = m.dest === 'vocab'
-        ? (on ? 'In Vocab ✓' : 'Save to Vocabulary')
-        : m.dest === 'writing'
-          ? (on ? 'In Writing ✓' : 'Add to Writing')
-          : (on ? 'In Retest ✓' : 'Add to Retest');
-      var destName = m.dest === 'vocab' ? 'Vocabulary' : (m.dest === 'writing' ? 'Writing' : 'Retest');
+      var route = ROUTE_LABELS[m.dest];
       return {
         word: m.word, pinyin: m.pinyin, part: m.part, note: m.note, sent: on,
-        btnText: btnText,
-        aria: (on ? 'Remove ' : 'Add ') + m.word + (on ? ' from ' : ' to ') + destName,
+        btnText: on ? route.done : route.idle,
+        aria: (on ? 'Remove ' : 'Add ') + m.word + (on ? ' from ' : ' to ') + route.name,
         bg: on ? '#E3F4EB' : '#FFF6F1',
         border: on ? '#2FA36B' : '#F0C6B0',
         col: on ? '#1F7A55' : '#A8451B',
@@ -176,17 +212,20 @@ class Component extends DCLogic {
         }
       };
     });
-    var passed = totalScore >= PASS_LINE;
+    var passed = totalScore >= bp.passScore;
+    var verdictTone = scoreTone(Math.round((totalScore / bp.maxScore) * 100));
+    var unlockLabel = nextLv ? (nextLv.label + ' unlocked') : 'Passed';
     return {
-      verdict: passed ? 'HSK 4 unlocked' : (PASS_LINE - totalScore) + ' pts to pass',
-      verdictBg: passed ? '#E3F4EB' : '#FFF0E6',
-      verdictColor: passed ? '#1F7A55' : '#A8451B',
+      passRuleLine: 'Official ' + curLv.label + ' pass line is ' + bp.passScore + ' / ' + bp.maxScore + '.',
+      verdict: passed ? unlockLabel : ((bp.passScore - totalScore) + ' pts to pass'),
+      verdictBg: verdictTone.bg,
+      verdictColor: verdictTone.text,
       totalScore: totalScore,
-      maxScore: MAX_SCORE,
-      passLine: PASS_LINE,
+      maxScore: bp.maxScore,
+      passLine: bp.passScore,
       writingScore: SECTION_SCORES[2].val,
-      sectionScores: SECTION_SCORES,
-      parts: PART_ACCURACY,
+      sectionScores: sectionScores,
+      parts: parts,
       missed: missed,
       queueNote: sentCount + ' of ' + MISSED_ITEMS.length + ' routed'
     };
