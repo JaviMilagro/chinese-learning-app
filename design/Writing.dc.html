@@ -33,7 +33,7 @@ a{color:#5B4FD9}a:hover{color:#3F35A8}
 
 <div role="tablist" style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px; background: rgba(255,255,255,0.55); border-radius: 14px; padding: 4px">
 <button role="tab" aria-selected="{{isRandom}}" onClick="{{showRandom}}" style="height: 40px; border: 0; border-radius: 11px; background: {{randomBg}}; font: 600 14px Inter, sans-serif; color: #2A2640; cursor: pointer">Random</button>
-<button role="tab" aria-selected="{{isChoose}}" onClick="{{showChoose}}" style="height: 40px; border: 0; border-radius: 11px; background: {{chooseBg}}; font: 600 14px Inter, sans-serif; color: #2A2640; cursor: pointer">Choose</button>
+<a href="WritingChoose.dc.html" role="tab" aria-selected="{{isChoose}}" style="height: 40px; border-radius: 11px; background: {{chooseBg}}; font: 600 14px Inter, sans-serif; color: #2A2640; text-decoration: none; display: flex; align-items: center; justify-content: center">Choose</a>
 </div>
 
 <sc-if value="{{isRandom}}" hint-placeholder-val="{{ true }}">
@@ -61,7 +61,7 @@ a{color:#5B4FD9}a:hover{color:#3F35A8}
 <a href="WritingTrace.dc.html" style="height: 52px; border-radius: 16px; background: #6A5AE0; color: #FFFFFF; text-decoration: none; display: flex; align-items: center; justify-content: center; font: 600 16px Inter, sans-serif">Start writing</a>
 </section>
 
-<a href="WritingTrace.dc.html" style="text-decoration: none; color: #2A2640; background: #FFFFFF; border-radius: 20px; border: 1px solid #ECE6D8; padding: 16px; display: flex; align-items: center; gap: 14px">
+<a href="WritingReview.dc.html" style="text-decoration: none; color: #2A2640; background: #FFFFFF; border-radius: 20px; border: 1px solid #ECE6D8; padding: 16px; display: flex; align-items: center; gap: 14px">
 <div style="width: 44px; height: 44px; border-radius: 12px; background: #FBE5E3; display: flex; align-items: center; justify-content: center; flex-shrink: 0">
 <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#B5333A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7"></path><path d="M3 4v5h5"></path></svg>
 </div>
