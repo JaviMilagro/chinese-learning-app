@@ -24,41 +24,45 @@ a{color:#5B4FD9}a:hover{color:#3F35A8}
 <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#2A2640" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"></path></svg>
 </a>
 <div style="flex-grow: 1; display: flex; flex-direction: column; gap: 6px">
-<div style="display: flex; justify-content: space-between; font-size: 12px; font-weight: 600"><span style="color: #1F7A55">SESSION COMPLETE</span><span style="color: #6B6680">5 / 5</span></div>
+<div style="display: flex; justify-content: space-between; font-size: 12px; font-weight: 600"><span style="color: #1F7A55">SESSION COMPLETE</span><span style="color: #6B6680">{{progressText}}</span></div>
 <div style="height: 6px; border-radius: 3px; background: rgba(255,255,255,.7); overflow: hidden"><div style="width: 100%; height: 100%; background: #2FA36B; border-radius: 3px"></div></div>
 </div>
 </header>
 
-<section style="background: #FFFFFF; border-radius: 22px; border: 1.5px solid #2FA36B; padding: 14px 16px; display: flex; flex-direction: column; gap: 12px; box-shadow: 0 8px 24px rgba(47,163,107,.11); flex-shrink: 0">
+<section style="background: #FFFFFF; border-radius: 22px; border: 1.5px solid #2FA36B; padding: 13px 15px; display: flex; flex-direction: column; gap: 10px; box-shadow: 0 8px 24px rgba(47,163,107,.11); flex-shrink: 0">
 <div style="display: flex; align-items: center; gap: 12px">
-<div style="position: relative; width: 52px; height: 52px; flex-shrink: 0; border: 1.5px solid #2FA36B; border-radius: 8px; background: #F4FBF7; display: flex; align-items: center; justify-content: center">
-<svg aria-hidden="true" width="52" height="52" viewBox="0 0 52 52" style="position: absolute; inset: 0"><path d="M26 0V52M0 26H52M0 0L52 52M52 0L0 52" stroke="#2FA36B" stroke-opacity=".35" stroke-width="1" stroke-dasharray="3 3"></path></svg>
-<svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#1F7A55" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" style="position: relative"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg>
+<div style="position: relative; width: 48px; height: 48px; flex-shrink: 0; border: 1.5px solid #2FA36B; border-radius: 8px; background: #F4FBF7; display: flex; align-items: center; justify-content: center">
+<svg aria-hidden="true" width="48" height="48" viewBox="0 0 48 48" style="position: absolute; inset: 0"><path d="M24 0V48M0 24H48M0 0L48 48M48 0L0 48" stroke="#2FA36B" stroke-opacity=".35" stroke-width="1" stroke-dasharray="3 3"></path></svg>
+<svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#1F7A55" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" style="position: relative"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg>
 </div>
 <div style="display: flex; flex-direction: column; gap: 2px; flex-grow: 1">
-<h1 style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 21px; font-weight: 600; line-height: 1.15">Nice work!</h1>
-<span style="font-size: 13px; color: #6B6680">5 characters practised · HSK 3</span>
+<h1 style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 20px; font-weight: 600; line-height: 1.15">Nice work!</h1>
+<span style="font-size: 12.5px; color: #6B6680">{{sessionSub}}</span>
 </div>
 </div>
 <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px">
-<div style="background: #F6F5FB; border-radius: 14px; padding: 9px 8px; display: flex; flex-direction: column; align-items: center; gap: 2px">
-<span style="font-family: 'Space Grotesk', sans-serif; font-size: 18px; font-weight: 600; color: #1F7A55">2 / 5</span>
+<div style="background: #F6F5FB; border-radius: 14px; padding: 8px 6px; display: flex; flex-direction: column; align-items: center; gap: 2px">
+<span style="font-family: 'Space Grotesk', sans-serif; font-size: 17px; font-weight: 600; color: #156642">{{cleanRecallText}}</span>
 <span style="font-size: 11px; color: #6B6680">Clean recall</span>
 </div>
-<div style="background: #F6F5FB; border-radius: 14px; padding: 9px 8px; display: flex; flex-direction: column; align-items: center; gap: 2px">
-<span style="font-family: 'Space Grotesk', sans-serif; font-size: 18px; font-weight: 600; color: #B5333A">2</span>
+<div style="background: #F6F5FB; border-radius: 14px; padding: 8px 6px; display: flex; flex-direction: column; align-items: center; gap: 2px">
+<span style="font-family: 'Space Grotesk', sans-serif; font-size: 17px; font-weight: 600; color: #9E252C">{{backTomorrowCount}}</span>
 <span style="font-size: 11px; color: #6B6680">Back tomorrow</span>
 </div>
-<div style="background: #F6F5FB; border-radius: 14px; padding: 9px 8px; display: flex; flex-direction: column; align-items: center; gap: 2px">
-<span style="font-family: 'Space Grotesk', sans-serif; font-size: 18px; font-weight: 600; color: #5B4FD9">3</span>
-<span style="font-size: 11px; color: #6B6680">Hints used</span>
+<div style="background: #F6F5FB; border-radius: 14px; padding: 8px 6px; display: flex; flex-direction: column; align-items: center; gap: 2px">
+<span style="font-family: 'Space Grotesk', sans-serif; font-size: 17px; font-weight: 600; color: #5B4FD9">{{hintsUsedCount}}</span>
+<span style="font-size: 11px; color: #6B6680">Trace hints</span>
 </div>
+</div>
+<div style="font-size: 11.5px; color: #6B6680; display: flex; align-items: center; justify-content: space-between; border-top: 1px solid #F0ECF8; padding-top: 8px">
+<span>Pace: <strong style="color: #2A2640">{{paceLabel}}</strong></span>
+<span>HSK 3 target ≥20/min (optional)</span>
 </div>
 </section>
 
 <div role="tablist" style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px; background: rgba(255,255,255,0.6); border-radius: 14px; padding: 4px; flex-shrink: 0">
-<button type="button" role="tab" aria-selected="{{showAll}}" onClick="{{pickAll}}" style="height: 44px; border: 0; border-radius: 11px; background: {{allBg}}; font: 600 13px Inter, sans-serif; color: #2A2640; cursor: pointer">All characters (5)</button>
-<button type="button" role="tab" aria-selected="{{showTricky}}" onClick="{{pickTricky}}" style="height: 44px; border: 0; border-radius: 11px; background: {{trickyBg}}; font: 600 13px Inter, sans-serif; color: #2A2640; cursor: pointer">Back tomorrow (2)</button>
+<button type="button" role="tab" aria-selected="{{showAll}}" onClick="{{pickAll}}" style="height: 44px; border: 0; border-radius: 11px; background: {{allBg}}; font: 600 13px Inter, sans-serif; color: #2A2640; cursor: pointer">{{allTabLabel}}</button>
+<button type="button" role="tab" aria-selected="{{showTricky}}" onClick="{{pickTricky}}" style="height: 44px; border: 0; border-radius: 11px; background: {{trickyBg}}; font: 600 13px Inter, sans-serif; color: #2A2640; cursor: pointer">{{trickyTabLabel}}</button>
 </div>
 
 <div class="list-scroll" style="flex-grow: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; padding-bottom: 2px">
@@ -67,12 +71,12 @@ a{color:#5B4FD9}a:hover{color:#3F35A8}
 <div style="display: flex; align-items: center; gap: 11px; width: 100%">
 <div style="position: relative; width: 44px; height: 44px; flex-shrink: 0; border: 1.2px solid #2FA36B; border-radius: 8px; background: #FDFCFF; display: flex; align-items: center; justify-content: center">
 <svg aria-hidden="true" width="44" height="44" viewBox="0 0 44 44" style="position: absolute; inset: 0"><path d="M22 0V44M0 22H44M0 0L44 44M44 0L0 44" stroke="#2FA36B" stroke-opacity=".28" stroke-width="1" stroke-dasharray="3 3"></path></svg>
-<span style="position: relative; font-family: 'Noto Sans SC', sans-serif; font-size: 24px; line-height: 1; color: #2A2640">{{r.h}}</span>
+<span style="position: relative; font-family: 'Noto Sans SC', sans-serif; font-size: 24px; line-height: 1; color: #2A2640">{{r.char}}</span>
 </div>
 <div style="display: flex; flex-direction: column; gap: 2px; flex-grow: 1; min-width: 0">
 <div style="display: flex; align-items: baseline; gap: 6px; min-width: 0">
-<span style="font-size: 14px; font-weight: 600; color: #5B4FD9">{{r.p}}</span>
-<span style="font-size: 12px; color: #6B6680; overflow: hidden; text-overflow: ellipsis; white-space: nowrap">{{r.m}}</span>
+<span style="font-size: 14px; font-weight: 600; color: #5B4FD9">{{r.pinyin}}</span>
+<span style="font-size: 12px; color: #6B6680; overflow: hidden; text-overflow: ellipsis; white-space: nowrap">{{r.meaning}}</span>
 </div>
 <span style="font-size: 11.5px; color: #6B6680; overflow: hidden; text-overflow: ellipsis; white-space: nowrap">{{r.compact}}</span>
 </div>
@@ -98,85 +102,146 @@ a{color:#5B4FD9}a:hover{color:#3F35A8}
 </div>
 
 <div style="display: flex; flex-direction: column; gap: 8px; flex-shrink: 0">
-<a href="WritingTrace.dc.html" style="height: 52px; border-radius: 16px; background: #6A5AE0; color: #FFFFFF; text-decoration: none; display: flex; align-items: center; justify-content: center; font: 600 15px Inter, sans-serif; box-shadow: 0 8px 20px rgba(106,90,224,.24)">Practise 2 tricky characters</a>
+<a href="WritingTrace.dc.html" style="height: 50px; border-radius: 16px; background: #6A5AE0; color: #FFFFFF; text-decoration: none; display: flex; align-items: center; justify-content: center; font: 600 15px Inter, sans-serif; box-shadow: 0 8px 20px rgba(106,90,224,.24)">{{trickyCtaLabel}}</a>
 <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px">
-<a href="WritingTrace.dc.html" style="height: 46px; border-radius: 14px; background: rgba(255,255,255,.88); color: #2A2640; text-decoration: none; display: flex; align-items: center; justify-content: center; font: 600 14px Inter, sans-serif">New session</a>
-<a href="Writing.dc.html" style="height: 46px; border-radius: 14px; background: rgba(255,255,255,.88); color: #2A2640; text-decoration: none; display: flex; align-items: center; justify-content: center; font: 600 14px Inter, sans-serif">Back to Writing</a>
+<a href="WritingSentence.dc.html" style="height: 44px; border-radius: 14px; background: rgba(255,255,255,.9); color: #5B4FD9; text-decoration: none; display: flex; align-items: center; justify-content: center; font: 600 13.5px Inter, sans-serif">Try Writing 2</a>
+<a href="Writing.dc.html" style="height: 44px; border-radius: 14px; background: rgba(255,255,255,.9); color: #2A2640; text-decoration: none; display: flex; align-items: center; justify-content: center; font: 600 13.5px Inter, sans-serif">Back to Writing</a>
 </div>
 </div>
 
 </div>
 </x-dc>
 <script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+var LEVELS = [
+  { level: 1, label: 'HSK 1', words: 300 },
+  { level: 2, label: 'HSK 2', words: 500 },
+  { level: 3, label: 'HSK 3', words: 1000 },
+  { level: 4, label: 'HSK 4', words: 2000 },
+  { level: 5, label: 'HSK 5', words: 3600 },
+  { level: 6, label: 'HSK 6', words: 5400 },
+  { level: 7, label: 'HSK 7–9', words: 11000 }
+];
+var CURRENT_LEVEL = 3;
+// Unified rating tones shared with Vocabulary (code-quality-report C10)
+var RATING_TONES = {
+  again: { bg: '#FBE5E3', color: '#9E252C' },
+  hard: { bg: '#FFF3DF', color: '#8A4C08' },
+  good: { bg: '#E6F6EE', color: '#156642' },
+  easy: { bg: '#E6F3FF', color: '#185087' }
+};
+
+// docs/srs.md: single shared Writing rating & interval rules
+function roundHalfUp(x) { return Math.floor(x + 0.5); }
+function traceNeededHelp(it) {
+  return it.traceAutoHints >= 1 || it.traceAnimationUsed || it.traceMistakes >= 3;
+}
+function writingRating(it) {
+  var helped = traceNeededHelp(it);
+  if (it.gaveUp || it.recallMistakes >= 5) return 'again';
+  if (it.recallMistakes >= 3 || (it.recallMistakes >= 1 && helped)) return 'hard';
+  if (it.recallMistakes >= 1 || helped) return 'good';
+  return 'easy';
+}
+function srsSchedule(state, rating) {
+  var days;
+  if (rating === 'again') {
+    days = 1;
+  } else if (state.reps === 0) {
+    days = rating === 'hard' ? 1 : rating === 'good' ? 2 : 4;
+  } else {
+    var goodDays = Math.max(state.intervalDays + 1, roundHalfUp(state.intervalDays * state.ease));
+    if (rating === 'hard') days = Math.max(state.intervalDays + 1, roundHalfUp(state.intervalDays * 1.2));
+    else if (rating === 'good') days = goodDays;
+    else days = Math.max(goodDays + 1, roundHalfUp(state.intervalDays * state.ease * 1.3));
+  }
+  return Math.min(180, days);
+}
+function formatDueTitle(days) { return days === 1 ? 'Tomorrow' : ('In ' + days + ' days'); }
+function formatDueLower(days) { return days === 1 ? 'tomorrow' : ('in ' + days + ' days'); }
+function plural(n, one, many) { return n + ' ' + (n === 1 ? one : many); }
+
+// All 5 characters verified handwriteLevel === 3 in data/hsk/2025/characters.json
+var SESSION_ITEMS = [
+  { char: '安', pinyin: 'ān', meaning: 'safe, calm', traceMistakes: 0, traceAutoHints: 0, traceAnimationUsed: false, recallMistakes: 0, gaveUp: false, srsState: { reps: 0, intervalDays: 0, ease: 2.5 } },
+  { char: '选', pinyin: 'xuǎn', meaning: 'choose, pick', traceMistakes: 0, traceAutoHints: 0, traceAnimationUsed: false, recallMistakes: 1, gaveUp: false, srsState: { reps: 0, intervalDays: 0, ease: 2.5 } },
+  { char: '定', pinyin: 'dìng', meaning: 'fix, decide', traceMistakes: 2, traceAutoHints: 1, traceAnimationUsed: false, recallMistakes: 0, gaveUp: false, srsState: { reps: 0, intervalDays: 0, ease: 2.5 } },
+  { char: '答', pinyin: 'dá', meaning: 'answer, reply', traceMistakes: 2, traceAutoHints: 1, traceAnimationUsed: false, recallMistakes: 3, gaveUp: false, srsState: { reps: 0, intervalDays: 0, ease: 2.5 } },
+  { char: '练', pinyin: 'liàn', meaning: 'practice, train', traceMistakes: 2, traceAutoHints: 0, traceAnimationUsed: true, recallMistakes: 0, gaveUp: true, srsState: { reps: 0, intervalDays: 0, ease: 2.5 } }
+];
+var SESSION_PACE_CPM = 22;
+
+function buildRecord(it) {
+  var rating = writingRating(it);
+  var helped = traceNeededHelp(it);
+  var days = srsSchedule(it.srsState, rating);
+  var tracePart = it.traceAutoHints > 0
+    ? plural(it.traceAutoHints, 'auto-hint', 'auto-hints')
+    : (it.traceAnimationUsed ? 'stroke order peek' : plural(it.traceMistakes, 'mistake', 'mistakes'));
+  var recallPart = it.gaveUp
+    ? 'revealed'
+    : (it.recallMistakes === 0 ? 'perfect' : plural(it.recallMistakes, 'mistake', 'mistakes'));
+  var traceDetail = plural(it.traceMistakes, 'mistake', 'mistakes') + ' · ' +
+    (it.traceAnimationUsed ? 'stroke order peek' : plural(it.traceAutoHints, 'auto-hint', 'auto-hints'));
+  var recallDetail = it.gaveUp
+    ? 'Tapped "I don\'t remember"'
+    : (plural(it.recallMistakes, 'mistake', 'mistakes') + (it.recallMistakes === 0 ? ' · from memory' : ' · completed'));
+  var srsNote = rating === 'easy'
+    ? 'Easy — clean trace and perfect recall · returns ' + formatDueLower(days)
+    : rating === 'good'
+      ? (helped ? 'Good — trace help caps first interval at ' + days + ' days' : 'Good — ' + plural(it.recallMistakes, 'recall mistake', 'recall mistakes') + ' · returns ' + formatDueLower(days))
+      : rating === 'hard'
+        ? 'Hard — ' + plural(it.recallMistakes, 'recall mistake', 'recall mistakes') + ', added to Review mistakes'
+        : 'Again — answer revealed, returns ' + formatDueLower(days) + ' in Review mistakes';
+  return {
+    char: it.char, pinyin: it.pinyin, meaning: it.meaning,
+    rating: rating, days: days, next: formatDueTitle(days),
+    compact: 'Trace: ' + tracePart + ' · Recall: ' + recallPart,
+    traceDetail: traceDetail, recallDetail: recallDetail, srsNote: srsNote,
+    cleanRecall: !it.gaveUp && it.recallMistakes === 0,
+    isTricky: rating === 'hard' || rating === 'again',
+    hintsCount: it.traceAutoHints + (it.traceAnimationUsed ? 1 : 0)
+  };
+}
+
 class Component extends DCLogic {
   constructor(p) {
     super(p);
-    this.items = [
-      {
-        h: '安', p: 'ān', m: 'safe, calm', rating: 'easy', next: 'In 4 days',
-        compact: 'Trace: 0 err · Recall: perfect',
-        traceDetail: '0 mistakes · 0 hints',
-        recallDetail: '0 mistakes · from memory',
-        srsNote: 'Easy — clean trace and perfect recall'
-      },
-      {
-        h: '遇', p: 'yù', m: 'meet, run into', rating: 'good', next: 'In 2 days',
-        compact: 'Trace: 0 err · Recall: 1 mistake',
-        traceDetail: '0 mistakes · 0 hints',
-        recallDetail: '1 mistake · no reveal',
-        srsNote: 'Good — 1 recall mistake, comes back in 2 days'
-      },
-      {
-        h: '环', p: 'huán', m: 'ring, surround', rating: 'good', next: 'In 2 days',
-        compact: 'Trace: 1 hint · Recall: perfect',
-        traceDetail: '2 mistakes · 1 auto-hint',
-        recallDetail: '0 mistakes · from memory',
-        srsNote: 'Good — trace hint caps first interval at 2 days'
-      },
-      {
-        h: '选', p: 'xuǎn', m: 'choose, select', rating: 'hard', next: 'Tomorrow',
-        compact: 'Trace: 1 hint · Recall: 3 mistakes',
-        traceDetail: '2 mistakes · 1 auto-hint',
-        recallDetail: '3 mistakes · completed',
-        srsNote: 'Hard — 3–4 recall mistakes, added to Review mistakes'
-      },
-      {
-        h: '境', p: 'jìng', m: 'border, place', rating: 'again', next: 'Tomorrow',
-        compact: 'Trace: 1 peek · Recall: revealed',
-        traceDetail: '2 mistakes · stroke order peek',
-        recallDetail: 'Tapped "I don\'t remember"',
-        srsNote: 'Again — answer revealed, resets interval to tomorrow'
-      }
-    ];
+    this.records = SESSION_ITEMS.map(buildRecord);
     this.state = { filter: 'all', openChar: null };
     this.pickAll = () => this.setState({ filter: 'all' });
     this.pickTricky = () => this.setState({ filter: 'tricky' });
   }
   renderVals() {
     var self = this, st = this.state;
-    var styles = {
-      easy: { bg: '#E3F4EB', color: '#1F7A55' },
-      good: { bg: '#EFEBFF', color: '#5B4FD9' },
-      hard: { bg: '#FEF3DF', color: '#A35714' },
-      again: { bg: '#FBE5E3', color: '#B5333A' }
-    };
-    var filtered = this.items.filter(function (it) {
-      return st.filter === 'all' || it.rating === 'hard' || it.rating === 'again';
-    });
+    var curLevel = LEVELS.find(function (l) { return l.level === CURRENT_LEVEL; }) || LEVELS[0];
+    var total = this.records.length;
+    var cleanCount = this.records.filter(function (r) { return r.cleanRecall; }).length;
+    var trickyCount = this.records.filter(function (r) { return r.isTricky; }).length;
+    var hintsCount = this.records.reduce(function (sum, r) { return sum + r.hintsCount; }, 0);
+    var filtered = this.records.filter(function (r) { return st.filter === 'all' || r.isTricky; });
     var rows = filtered.map(function (it) {
-      var open = st.openChar === it.h;
-      var ps = styles[it.rating];
+      var open = st.openChar === it.char;
+      var ps = RATING_TONES[it.rating];
       return {
-        h: it.h, p: it.p, m: it.m, next: it.next,
+        char: it.char, pinyin: it.pinyin, meaning: it.meaning, next: it.next,
         compact: it.compact, traceDetail: it.traceDetail, recallDetail: it.recallDetail, srsNote: it.srsNote,
         open: open,
         cardBorder: open ? '#6A5AE0' : '#ECE7F6',
         pillBg: ps.bg, pillColor: ps.color,
-        toggle: function () { self.setState({ openChar: open ? null : it.h }); }
+        toggle: function () { self.setState({ openChar: open ? null : it.char }); }
       };
     });
     var showAll = st.filter === 'all';
     return {
+      progressText: total + ' / ' + total,
+      sessionSub: plural(total, 'handwriting character', 'handwriting characters') + ' · ' + curLevel.label,
+      cleanRecallText: cleanCount + ' / ' + total,
+      backTomorrowCount: trickyCount,
+      hintsUsedCount: hintsCount,
+      paceLabel: SESSION_PACE_CPM + ' chars/min',
+      allTabLabel: 'All characters (' + total + ')',
+      trickyTabLabel: 'Back tomorrow (' + trickyCount + ')',
+      trickyCtaLabel: 'Practise ' + plural(trickyCount, 'tricky character', 'tricky characters'),
       rows: rows,
       showAll: showAll, showTricky: !showAll,
       allBg: showAll ? '#FFFFFF' : 'transparent',

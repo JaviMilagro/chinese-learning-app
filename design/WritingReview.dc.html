@@ -20,36 +20,36 @@ a{color:#5B4FD9}a:hover{color:#3F35A8}
 <span aria-hidden="true" style="position: absolute; z-index: -1; right: -70px; bottom: -40px; width: 300px; height: 300px; display: flex; align-items: center; justify-content: center; font-family: 'Ma Shan Zheng', 'Noto Sans SC', serif; font-size: 250px; line-height: 1; color: #6A5AE0; opacity: .22; transform: rotate(-8deg)">写</span>
 
 <header style="display: flex; align-items: center; gap: 12px; flex-shrink: 0">
-<a href="Writing.dc.html" aria-label="Back to Writing" style="width: 44px; height: 44px; border-radius: 22px; background: #FFFFFF; border: 1px solid #E8E2D4; display: flex; align-items: center; justify-content: center; flex-shrink: 0">
+<a href="Writing.dc.html" aria-label="Back to Writing" style="width: 44px; height: 44px; border-radius: 22px; background: #FFFFFF; border: 1px solid #DFD9F2; display: flex; align-items: center; justify-content: center; flex-shrink: 0">
 <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#2A2640" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"></path></svg>
 </a>
 <div style="display: flex; flex-direction: column; flex-grow: 1">
 <span style="font-family: 'Noto Sans SC', sans-serif; font-size: 13px; color: #6A5AE0; letter-spacing: .08em">复习 · fùxí</span>
 <h1 style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 24px; font-weight: 600">Review mistakes</h1>
 </div>
-<span style="height: 34px; padding: 0 11px; border-radius: 17px; border: 1.5px solid #CFC6F7; background: #F1EDFF; font: 600 12px Inter, sans-serif; color: #5B4FD9; display: flex; align-items: center">HSK 3</span>
+<span style="height: 34px; padding: 0 11px; border-radius: 17px; border: 1.5px solid #CFC6F7; background: #F1EDFF; font: 600 12px Inter, sans-serif; color: #5B4FD9; display: flex; align-items: center">{{levelLabel}}</span>
 </header>
 
 <div role="tablist" style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px; background: rgba(255,255,255,0.6); border-radius: 14px; padding: 4px; flex-shrink: 0">
 <button type="button" role="tab" aria-selected="{{isDue}}" onClick="{{showDue}}" style="height: 44px; border: 0; border-radius: 11px; background: {{dueBg}}; font: 600 13px Inter, sans-serif; color: #2A2640; cursor: pointer">{{dueTabLabel}}</button>
-<button type="button" role="tab" aria-selected="{{isScheduled}}" onClick="{{showScheduled}}" style="height: 44px; border: 0; border-radius: 11px; background: {{scheduledBg}}; font: 600 13px Inter, sans-serif; color: #2A2640; cursor: pointer">Scheduled (4)</button>
+<button type="button" role="tab" aria-selected="{{isScheduled}}" onClick="{{showScheduled}}" style="height: 44px; border: 0; border-radius: 11px; background: {{scheduledBg}}; font: 600 13px Inter, sans-serif; color: #2A2640; cursor: pointer">{{scheduledTabLabel}}</button>
 </div>
 
-<sc-if value="{{showDueList}}" hint-placeholder-val="{{ true }}">
+<sc-if value="{{isDue}}" hint-placeholder-val="{{ true }}">
 <div style="display: flex; flex-direction: column; gap: 12px; flex-grow: 1; min-height: 0">
-<p style="margin: 0; font-size: 13px; color: #6B6680; padding: 0 2px">Characters rated Again or Hard in Recall wait here until you write them cleanly from memory.</p>
+<p style="margin: 0; font-size: 13px; color: #6B6680; padding: 0 2px">Handwriting characters rated Again or Hard in Recall wait here until you write them cleanly from memory.</p>
 
 <div class="list-scroll" style="flex-grow: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 9px">
 <sc-for list="{{dueItems}}" as="d" hint-placeholder-count="2">
 <div style="background: #FFFFFF; border-radius: 18px; border: 1.5px solid #F3D4D2; padding: 12px 13px; display: flex; align-items: center; gap: 12px; box-shadow: 0 3px 10px rgba(106,90,224,.06)">
 <div style="position: relative; width: 46px; height: 46px; flex-shrink: 0; border: 1.2px solid #2FA36B; border-radius: 8px; background: #FDFCFF; display: flex; align-items: center; justify-content: center">
 <svg aria-hidden="true" width="46" height="46" viewBox="0 0 46 46" style="position: absolute; inset: 0"><path d="M23 0V46M0 23H46M0 0L46 46M46 0L0 46" stroke="#2FA36B" stroke-opacity=".28" stroke-width="1" stroke-dasharray="3 3"></path></svg>
-<span style="position: relative; font-family: 'Noto Sans SC', sans-serif; font-size: 25px; line-height: 1; color: #2A2640">{{d.h}}</span>
+<span style="position: relative; font-family: 'Noto Sans SC', sans-serif; font-size: 25px; line-height: 1; color: #2A2640">{{d.char}}</span>
 </div>
 <div style="display: flex; flex-direction: column; gap: 2px; flex-grow: 1; min-width: 0">
 <div style="display: flex; align-items: baseline; gap: 6px">
-<span style="font-size: 14px; font-weight: 600; color: #5B4FD9">{{d.p}}</span>
-<span style="font-size: 12px; color: #6B6680; overflow: hidden; text-overflow: ellipsis; white-space: nowrap">{{d.m}}</span>
+<span style="font-size: 14px; font-weight: 600; color: #5B4FD9">{{d.pinyin}}</span>
+<span style="font-size: 12px; color: #6B6680; overflow: hidden; text-overflow: ellipsis; white-space: nowrap">{{d.meaning}}</span>
 </div>
 <span style="font-size: 11.5px; color: #6B6680">{{d.note}}</span>
 </div>
@@ -64,73 +64,27 @@ a{color:#5B4FD9}a:hover{color:#3F35A8}
 </div>
 
 <div style="margin-top: auto; display: flex; flex-direction: column; gap: 8px; flex-shrink: 0">
-<a href="WritingTrace.dc.html" style="height: 52px; border-radius: 16px; background: #6A5AE0; color: #FFFFFF; text-decoration: none; display: flex; align-items: center; justify-content: center; font: 600 15px Inter, sans-serif; box-shadow: 0 8px 20px rgba(106,90,224,.24)">Practise 2 mistakes</a>
-<button type="button" onClick="{{toggleEmptyPreview}}" style="height: 44px; border-radius: 14px; border: 1.5px solid #DFD9F2; background: rgba(255,255,255,.88); color: #2A2640; font: 600 13px Inter, sans-serif; cursor: pointer">Preview empty / first-use state</button>
-</div>
-</div>
-</sc-if>
-
-<sc-if value="{{showDueEmpty}}" hint-placeholder-val="{{ false }}">
-<div style="display: flex; flex-direction: column; gap: 12px; flex-grow: 1">
-<section style="background: #FFFFFF; border-radius: 24px; padding: 20px 18px; display: flex; flex-direction: column; align-items: center; text-align: center; gap: 8px; box-shadow: 0 8px 24px rgba(106,90,224,.10)">
-<div style="position: relative; width: 76px; height: 76px; border: 1.5px solid #2FA36B; border-radius: 12px; background: #F4FBF7; display: flex; align-items: center; justify-content: center; margin-bottom: 2px">
-<svg aria-hidden="true" width="76" height="76" viewBox="0 0 76 76" style="position: absolute; inset: 0"><path d="M38 0V76M0 38H76M0 0L76 76M76 0L0 76" stroke="#2FA36B" stroke-opacity=".35" stroke-width="1.1" stroke-dasharray="4 4"></path></svg>
-<svg aria-hidden="true" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#1F7A55" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" style="position: relative"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg>
-</div>
-<h2 style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 20px; font-weight: 600">No mistakes due now</h2>
-<p style="margin: 0; font-size: 13px; color: #6B6680; line-height: 1.45; max-width: 280px">You are all caught up. Any character you miss or reveal in Recall returns here when it is due.</p>
-</section>
-
-<section style="background: rgba(255,255,255,.92); border-radius: 22px; padding: 15px 17px; display: flex; flex-direction: column; gap: 10px; box-shadow: 0 4px 16px rgba(106,90,224,.07)">
-<span style="font-size: 11px; font-weight: 600; color: #5B4FD9; letter-spacing: .06em">HOW WRITING WORKS</span>
-<div style="display: flex; align-items: flex-start; gap: 12px">
-<span style="width: 26px; height: 26px; border-radius: 13px; background: #EFEBFF; color: #5B4FD9; font: 600 13px 'Space Grotesk', sans-serif; display: flex; align-items: center; justify-content: center; flex-shrink: 0">1</span>
-<div style="display: flex; flex-direction: column; gap: 1px">
-<span style="font-size: 13.5px; font-weight: 600">Trace in stroke order</span>
-<span style="font-size: 12px; color: #6B6680; line-height: 1.35">Follow the pink strokes while hearing the pronunciation.</span>
-</div>
-</div>
-<div style="display: flex; align-items: flex-start; gap: 12px">
-<span style="width: 26px; height: 26px; border-radius: 13px; background: #EFEBFF; color: #5B4FD9; font: 600 13px 'Space Grotesk', sans-serif; display: flex; align-items: center; justify-content: center; flex-shrink: 0">2</span>
-<div style="display: flex; flex-direction: column; gap: 1px">
-<span style="font-size: 13.5px; font-weight: 600">Write from memory</span>
-<span style="font-size: 12px; color: #6B6680; line-height: 1.35">Only the English meaning and pinyin are shown — no outline.</span>
-</div>
-</div>
-<div style="display: flex; align-items: flex-start; gap: 12px">
-<span style="width: 26px; height: 26px; border-radius: 13px; background: #E3F4EB; color: #1F7A55; font: 600 13px 'Space Grotesk', sans-serif; display: flex; align-items: center; justify-content: center; flex-shrink: 0">3</span>
-<div style="display: flex; flex-direction: column; gap: 1px">
-<span style="font-size: 13.5px; font-weight: 600">Spaced repetition schedules the rest</span>
-<span style="font-size: 12px; color: #6B6680; line-height: 1.35">Hard characters return tomorrow; clean recalls wait 2–4+ days.</span>
-</div>
-</div>
-</section>
-
-<div style="margin-top: auto; display: flex; flex-direction: column; gap: 8px">
-<a href="WritingTrace.dc.html" style="height: 50px; border-radius: 16px; background: #6A5AE0; color: #FFFFFF; text-decoration: none; display: flex; align-items: center; justify-content: center; font: 600 15px Inter, sans-serif; box-shadow: 0 8px 20px rgba(106,90,224,.24)">Start a 5-character session</a>
-<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px">
-<a href="WritingChoose.dc.html" style="height: 44px; border-radius: 14px; background: rgba(255,255,255,.88); color: #2A2640; text-decoration: none; display: flex; align-items: center; justify-content: center; font: 600 13px Inter, sans-serif">Choose characters</a>
-<button type="button" onClick="{{toggleEmptyPreview}}" style="height: 44px; border-radius: 14px; border: 1.5px solid #DFD9F2; background: rgba(255,255,255,.88); color: #5B4FD9; font: 600 13px Inter, sans-serif; cursor: pointer">Show 2 due mistakes</button>
-</div>
+<a href="WritingTrace.dc.html" style="height: 52px; border-radius: 16px; background: #6A5AE0; color: #FFFFFF; text-decoration: none; display: flex; align-items: center; justify-content: center; font: 600 15px Inter, sans-serif; box-shadow: 0 8px 20px rgba(106,90,224,.24)">{{practiseDueLabel}}</a>
+<a href="Writing.dc.html" style="height: 46px; border-radius: 14px; background: rgba(255,255,255,.88); color: #2A2640; text-decoration: none; display: flex; align-items: center; justify-content: center; font: 600 14px Inter, sans-serif">Back to Writing</a>
 </div>
 </div>
 </sc-if>
 
 <sc-if value="{{isScheduled}}" hint-placeholder-val="{{ false }}">
 <div style="display: flex; flex-direction: column; gap: 12px; flex-grow: 1; min-height: 0">
-<p style="margin: 0; font-size: 13px; color: #6B6680; padding: 0 2px">Characters already in your spaced-repetition schedule. They will move to <strong>Due now</strong> automatically when it is time.</p>
+<p style="margin: 0; font-size: 13px; color: #6B6680; padding: 0 2px">Characters already in your spaced-repetition schedule. They move to <strong>Due now</strong> automatically when it is time.</p>
 
 <div class="list-scroll" style="flex-grow: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 9px">
 <sc-for list="{{upcoming}}" as="u" hint-placeholder-count="4">
 <div style="background: #FFFFFF; border-radius: 18px; border: 1.5px solid #ECE7F6; padding: 11px 13px; display: flex; align-items: center; gap: 12px; box-shadow: 0 3px 10px rgba(106,90,224,.06)">
 <div style="position: relative; width: 46px; height: 46px; flex-shrink: 0; border: 1.2px solid #2FA36B; border-radius: 8px; background: #FDFCFF; display: flex; align-items: center; justify-content: center">
 <svg aria-hidden="true" width="46" height="46" viewBox="0 0 46 46" style="position: absolute; inset: 0"><path d="M23 0V46M0 23H46M0 0L46 46M46 0L0 46" stroke="#2FA36B" stroke-opacity=".28" stroke-width="1" stroke-dasharray="3 3"></path></svg>
-<span style="position: relative; font-family: 'Noto Sans SC', sans-serif; font-size: 25px; line-height: 1; color: #2A2640">{{u.h}}</span>
+<span style="position: relative; font-family: 'Noto Sans SC', sans-serif; font-size: 25px; line-height: 1; color: #2A2640">{{u.char}}</span>
 </div>
 <div style="display: flex; flex-direction: column; gap: 2px; flex-grow: 1; min-width: 0">
 <div style="display: flex; align-items: baseline; gap: 6px">
-<span style="font-size: 14px; font-weight: 600; color: #5B4FD9">{{u.p}}</span>
-<span style="font-size: 12px; color: #6B6680; overflow: hidden; text-overflow: ellipsis; white-space: nowrap">{{u.m}}</span>
+<span style="font-size: 14px; font-weight: 600; color: #5B4FD9">{{u.pinyin}}</span>
+<span style="font-size: 12px; color: #6B6680; overflow: hidden; text-overflow: ellipsis; white-space: nowrap">{{u.meaning}}</span>
 </div>
 <span style="font-size: 11.5px; color: #6B6680">{{u.note}}</span>
 </div>
@@ -149,39 +103,91 @@ a{color:#5B4FD9}a:hover{color:#3F35A8}
 </div>
 </x-dc>
 <script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+var LEVELS = [
+  { level: 1, label: 'HSK 1', words: 300 },
+  { level: 2, label: 'HSK 2', words: 500 },
+  { level: 3, label: 'HSK 3', words: 1000 },
+  { level: 4, label: 'HSK 4', words: 2000 },
+  { level: 5, label: 'HSK 5', words: 3600 },
+  { level: 6, label: 'HSK 6', words: 5400 },
+  { level: 7, label: 'HSK 7–9', words: 11000 }
+];
+var CURRENT_LEVEL = 3;
+// Unified rating tones shared with Vocabulary (code-quality-report C10)
+var RATING_TONES = {
+  again: { bg: '#FBE5E3', color: '#9E252C' },
+  hard: { bg: '#FFF3DF', color: '#8A4C08' },
+  good: { bg: '#E6F6EE', color: '#156642' },
+  easy: { bg: '#E6F3FF', color: '#185087' }
+};
+
+// docs/srs.md: single shared scheduling rule
+function roundHalfUp(x) { return Math.floor(x + 0.5); }
+function srsSchedule(state, rating) {
+  var days;
+  if (rating === 'again') {
+    days = 1;
+  } else if (state.reps === 0) {
+    days = rating === 'hard' ? 1 : rating === 'good' ? 2 : 4;
+  } else {
+    var goodDays = Math.max(state.intervalDays + 1, roundHalfUp(state.intervalDays * state.ease));
+    if (rating === 'hard') days = Math.max(state.intervalDays + 1, roundHalfUp(state.intervalDays * 1.2));
+    else if (rating === 'good') days = goodDays;
+    else days = Math.max(goodDays + 1, roundHalfUp(state.intervalDays * state.ease * 1.3));
+  }
+  return Math.min(180, days);
+}
+function formatDueTitle(days) { return days === 1 ? 'Tomorrow' : ('In ' + days + ' days'); }
+function plural(n, one, many) { return n + ' ' + (n === 1 ? one : many); }
+
+// All characters verified handwriteLevel === 3 in data/hsk/2025/characters.json
+var DUE_MISTAKES = [
+  { char: '练', pinyin: 'liàn', meaning: 'practice, train', note: 'Last: revealed answer in Recall', rating: 'again' },
+  { char: '答', pinyin: 'dá', meaning: 'answer, reply', note: 'Last: 3 mistakes in Recall', rating: 'hard' }
+];
+var SCHEDULED_ITEMS = [
+  { char: '选', pinyin: 'xuǎn', meaning: 'choose, pick', note: 'Last: 1 mistake in Recall', rating: 'good', srsState: { reps: 0, intervalDays: 0, ease: 2.5 } },
+  { char: '安', pinyin: 'ān', meaning: 'safe, calm', note: 'Last: perfect from memory', rating: 'easy', srsState: { reps: 0, intervalDays: 0, ease: 2.5 } },
+  { char: '变', pinyin: 'biàn', meaning: 'change', note: 'Mastered · clean recall', rating: 'good', srsState: { reps: 3, intervalDays: 10, ease: 2.35 } },
+  { char: '化', pinyin: 'huà', meaning: 'transform', note: 'Mastered · perfect from memory', rating: 'easy', srsState: { reps: 3, intervalDays: 10, ease: 2.35 } }
+];
+
 class Component extends DCLogic {
   constructor(p) {
     super(p);
-    this.state = { tab: 'due', emptyPreview: false };
+    this.state = { tab: 'due' };
     this.showDue = () => this.setState({ tab: 'due' });
     this.showScheduled = () => this.setState({ tab: 'scheduled' });
-    this.toggleEmptyPreview = () => this.setState({ emptyPreview: !this.state.emptyPreview });
-    this.dueItems = [
-      { h: '境', p: 'jìng', m: 'border, place', note: 'Last: revealed answer in Recall', due: 'Due now', pillBg: '#FBE5E3', pillColor: '#B5333A' },
-      { h: '择', p: 'zé', m: 'pick, choose', note: 'Last: 3 mistakes in Recall', due: 'Due now', pillBg: '#FEF3DF', pillColor: '#A35714' }
-    ];
-    this.upcoming = [
-      { h: '遇', p: 'yù', m: 'meet, run into', note: 'Last: 1 mistake in Recall', due: 'In 2 days', pillBg: '#EFEBFF', pillColor: '#5B4FD9' },
-      { h: '安', p: 'ān', m: 'safe, calm', note: 'Last: perfect from memory', due: 'In 4 days', pillBg: '#E3F4EB', pillColor: '#1F7A55' },
-      { h: '决', p: 'jué', m: 'decide', note: 'Mastered · clean recall', due: 'In 24 days', pillBg: '#E3F4EB', pillColor: '#1F7A55' },
-      { h: '化', p: 'huà', m: 'transform', note: 'Mastered · perfect from memory', due: 'In 31 days', pillBg: '#E3F4EB', pillColor: '#1F7A55' }
-    ];
   }
   renderVals() {
-    var st = this.state;
-    var isDue = st.tab === 'due';
-    var dueCount = st.emptyPreview ? 0 : this.dueItems.length;
+    var isDue = this.state.tab === 'due';
+    var curLevel = LEVELS.find(function (l) { return l.level === CURRENT_LEVEL; }) || LEVELS[0];
+    var dueItems = DUE_MISTAKES.map(function (it) {
+      var tone = RATING_TONES[it.rating];
+      return {
+        char: it.char, pinyin: it.pinyin, meaning: it.meaning, note: it.note,
+        due: 'Due now', pillBg: tone.bg, pillColor: tone.color
+      };
+    });
+    var upcoming = SCHEDULED_ITEMS.map(function (it) {
+      var tone = RATING_TONES[it.rating];
+      var days = srsSchedule(it.srsState, it.rating);
+      return {
+        char: it.char, pinyin: it.pinyin, meaning: it.meaning, note: it.note,
+        due: formatDueTitle(days), pillBg: tone.bg, pillColor: tone.color
+      };
+    });
     return {
+      levelLabel: curLevel.label,
       isDue: isDue, isScheduled: !isDue,
-      showDueList: isDue && !st.emptyPreview,
-      showDueEmpty: isDue && st.emptyPreview,
-      dueTabLabel: 'Due now (' + dueCount + ')',
+      dueTabLabel: 'Due now (' + dueItems.length + ')',
+      scheduledTabLabel: 'Scheduled (' + upcoming.length + ')',
+      practiseDueLabel: 'Practise ' + plural(dueItems.length, 'mistake', 'mistakes'),
       dueBg: isDue ? '#FFFFFF' : 'transparent',
       scheduledBg: isDue ? 'transparent' : '#FFFFFF',
       showDue: this.showDue, showScheduled: this.showScheduled,
-      toggleEmptyPreview: this.toggleEmptyPreview,
-      dueItems: this.dueItems,
-      upcoming: this.upcoming
+      dueItems: dueItems,
+      upcoming: upcoming
     };
   }
 }

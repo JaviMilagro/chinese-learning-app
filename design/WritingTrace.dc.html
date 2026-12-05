@@ -15,33 +15,41 @@ body{margin:0;background:#EEE8FF}
 a{color:#5B4FD9}a:hover{color:#3F35A8}
 </style>
 </helmet>
-<div style="position: relative; isolation: isolate; overflow: hidden; width: 390px; height: 844px; box-sizing: border-box; background: linear-gradient(160deg, #F4F0FF 0%, #E4DCFF 100%); font-family: Inter, system-ui, sans-serif; color: #2A2640; display: flex; flex-direction: column; padding: 48px 20px 22px; gap: 12px">
+<div style="position: relative; isolation: isolate; overflow: hidden; width: 390px; height: 844px; box-sizing: border-box; background: linear-gradient(160deg, #F4F0FF 0%, #E4DCFF 100%); font-family: Inter, system-ui, sans-serif; color: #2A2640; display: flex; flex-direction: column; padding: 48px 20px 22px; gap: 11px">
 <svg aria-hidden="true" width="300" height="300" viewBox="0 0 124 124" style="position: absolute; z-index: -1; right: -70px; bottom: -40px; transform: rotate(-8deg)"><rect x="2" y="2" width="120" height="120" rx="6" fill="rgba(255,255,255,0.45)" stroke="#C9653F" stroke-opacity=".35" stroke-width="1"></rect><path d="M62 2V122M2 62H122" stroke="#C9653F" stroke-opacity=".28" stroke-width=".6" stroke-dasharray="3 3"></path><path d="M2 2L122 122M122 2L2 122" stroke="#C9653F" stroke-opacity=".18" stroke-width=".6" stroke-dasharray="3 3"></path></svg>
 <span aria-hidden="true" style="position: absolute; z-index: -1; right: -70px; bottom: -40px; width: 300px; height: 300px; display: flex; align-items: center; justify-content: center; font-family: 'Ma Shan Zheng', 'Noto Sans SC', serif; font-size: 250px; line-height: 1; color: #6A5AE0; opacity: .22; transform: rotate(-8deg)">写</span>
+
 <header style="display: flex; align-items: center; gap: 12px">
 <a href="Writing.dc.html" aria-label="Back" style="width: 44px; height: 44px; border-radius: 22px; background: #FFFFFF; display: flex; align-items: center; justify-content: center; box-shadow: 0 2px 8px rgba(106,90,224,.12)">
 <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#2A2640" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"></path></svg>
 </a>
 <div style="flex-grow: 1; display: flex; flex-direction: column; gap: 6px">
-<div style="display: flex; justify-content: space-between; font-size: 12px; font-weight: 600"><span style="color: #5B4FD9">TRACE</span><span style="color: #6B6680">1 / 5</span></div>
-<div style="height: 6px; border-radius: 3px; background: rgba(255,255,255,.7); overflow: hidden"><div style="width: 10%; height: 100%; background: #6A5AE0; border-radius: 3px"></div></div>
+<div style="display: flex; justify-content: space-between; font-size: 12px; font-weight: 600"><span style="color: #5B4FD9">TRACE</span><span style="color: #6B6680">{{progressText}}</span></div>
+<div style="height: 6px; border-radius: 3px; background: rgba(255,255,255,.7); overflow: hidden"><div style="width: {{progressWidth}}; height: 100%; background: #6A5AE0; border-radius: 3px"></div></div>
 </div>
 </header>
-<section style="background: #FFFFFF; border-radius: 22px; padding: 16px 18px; display: flex; flex-direction: column; gap: 12px; box-shadow: 0 6px 20px rgba(106,90,224,.10)">
-<div style="display: flex; align-items: center; gap: 12px">
-<div style="display: flex; flex-direction: column; gap: 2px; flex-grow: 1">
-<span style="font-size: 11px; font-weight: 600; color: #6B6680; letter-spacing: .06em">TRACE THE CHARACTER FOR</span>
-<span style="font-family: 'Space Grotesk', sans-serif; font-size: 24px; font-weight: 600; line-height: 1.15">meet, run into</span>
-<span style="font-size: 17px; font-weight: 500; color: #5B4FD9">yù <span style="font-size: 13px; color: #6B6680; font-weight: 400">· 4th tone · as in yùdào</span><sc-if value="{{playing}}" hint-placeholder-val="{{ false }}"><span style="margin-left: 6px; font-size: 12px; font-weight: 600; color: #5B4FD9">Playing…</span></sc-if></span>
+
+<section style="background: #FFFFFF; border-radius: 22px; padding: 14px 16px; display: flex; flex-direction: column; gap: 11px; box-shadow: 0 6px 20px rgba(106,90,224,.10)">
+<div style="display: flex; align-items: center; gap: 10px">
+<div style="display: flex; flex-direction: column; gap: 2px; flex-grow: 1; min-width: 0">
+<div style="display: flex; align-items: center; gap: 6px">
+<span style="font-size: 10.5px; font-weight: 600; color: #6B6680; letter-spacing: .06em">TRACE THE CHARACTER</span>
+<span style="padding: 1px 7px; border-radius: 7px; background: #F1EDFF; color: #5B4FD9; font-size: 10.5px; font-weight: 600">HSK 3 · Writing 1</span>
 </div>
-<button type="button" onClick="{{playAudio}}" aria-pressed="{{playing}}" aria-label="{{audioAria}}" style="width: 48px; height: 48px; flex-shrink: 0; border-radius: 24px; border: 0; background: {{audioBg}}; box-shadow: {{audioShadow}}; display: flex; align-items: center; justify-content: center; cursor: pointer">
-<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="{{audioStroke}}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9H4z"></path><path d="M16.5 8.5a5 5 0 0 1 0 7"></path><sc-if value="{{playing}}" hint-placeholder-val="{{ false }}"><path d="M19.5 5.5a9 9 0 0 1 0 13"></path></sc-if></svg>
+<span style="font-family: 'Space Grotesk', sans-serif; font-size: 23px; font-weight: 600; line-height: 1.15">{{meaning}}</span>
+<span style="font-size: 16px; font-weight: 500; color: #5B4FD9">{{pinyin}} <span style="font-size: 12.5px; color: #6B6680; font-weight: 400">· {{tone}} · as in {{examplePinyin}}</span><sc-if value="{{playing}}" hint-placeholder-val="{{ false }}"><span style="margin-left: 6px; font-size: 12px; font-weight: 600; color: #5B4FD9">{{playingLabel}}</span></sc-if></span>
+</div>
+<div style="display: flex; flex-direction: column; gap: 5px; flex-shrink: 0; align-items: center">
+<button type="button" onClick="{{playNormal}}" aria-pressed="{{playingNormal}}" aria-label="{{audioAria}}" style="width: 46px; height: 46px; border-radius: 23px; border: 0; background: {{audioBg}}; box-shadow: {{audioShadow}}; display: flex; align-items: center; justify-content: center; cursor: pointer">
+<svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="{{audioStroke}}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9H4z"></path><path d="M16.5 8.5a5 5 0 0 1 0 7"></path><sc-if value="{{playingNormal}}" hint-placeholder-val="{{ false }}"><path d="M19.5 5.5a9 9 0 0 1 0 13"></path></sc-if></svg>
 </button>
+<button type="button" onClick="{{playSlow}}" aria-pressed="{{playingSlow}}" aria-label="Play pronunciation slowly at 0.75x" style="height: 24px; padding: 0 8px; border-radius: 10px; border: 1px solid {{slowBorder}}; background: {{slowBg}}; font: 600 10.5px Inter, sans-serif; color: {{slowColor}}; cursor: pointer">0.75×</button>
 </div>
-<div style="border-top: 1px solid #F0ECF8; padding-top: 12px; display: flex; flex-direction: column; gap: 8px">
-<span style="font-size: 11px; font-weight: 600; color: #6B6680; letter-spacing: .06em">STROKE ORDER · 12 STROKES</span>
+</div>
+<div style="border-top: 1px solid #F0ECF8; padding-top: 10px; display: flex; flex-direction: column; gap: 7px">
+<span style="font-size: 11px; font-weight: 600; color: #6B6680; letter-spacing: .06em">STROKE ORDER · {{strokeCountLabel}}</span>
 <div role="img" aria-label="Stroke order, step by step" style="display: grid; grid-template-columns: repeat({{cols}}, minmax(0, 1fr)); gap: 4px">
-<sc-for list="{{steps}}" as="st" hint-placeholder-count="12">
+<sc-for list="{{steps}}" as="st" hint-placeholder-count="9">
 <div style="position: relative; aspect-ratio: 1; border: 1.5px solid {{st.border}}; background: {{st.bg}}; border-radius: 6px; box-sizing: border-box; display: flex; align-items: center; justify-content: center">
 <svg width="86%" height="86%" viewBox="0 0 1024 1024" aria-hidden="true"><g transform="scale(1,-1) translate(0,-900)"><sc-for list="{{st.paths}}" as="p" hint-placeholder-count="3"><path d="{{p.d}}" fill="{{p.fill}}"></path></sc-for></g></svg>
 <span style="position: absolute; left: 3px; top: 1px; font-size: 9px; font-weight: 600; color: #6B6680">{{st.n}}</span>
@@ -50,72 +58,150 @@ a{color:#5B4FD9}a:hover{color:#3F35A8}
 </div>
 </div>
 </section>
-<div style="align-self: center; position: relative; width: 252px; height: 252px; flex-shrink: 0; background: #FFFFFF; border: 2px solid #2FA36B; border-radius: 10px; box-shadow: 0 10px 30px rgba(106,90,224,.14)">
-<svg aria-hidden="true" width="252" height="252" viewBox="0 0 252 252" style="position: absolute; inset: 0"><path d="M126 0V252M0 126H252M0 0L252 252M252 0L0 252" stroke="#2FA36B" stroke-opacity=".45" stroke-width="1.2" stroke-dasharray="6 6"></path></svg>
+
+<div style="align-self: center; position: relative; width: 244px; height: 244px; flex-shrink: 0; background: #FFFFFF; border: 2px solid #2FA36B; border-radius: 10px; box-shadow: 0 10px 30px rgba(106,90,224,.14)">
+<svg aria-hidden="true" width="244" height="244" viewBox="0 0 244 244" style="position: absolute; inset: 0"><path d="M122 0V244M0 122H244M0 0L244 244M244 0L0 244" stroke="#2FA36B" stroke-opacity=".45" stroke-width="1.2" stroke-dasharray="6 6"></path></svg>
 <div ref="{{setTarget}}" role="img" aria-label="Writing box: trace the pink character" style="position: absolute; inset: 0"></div>
 </div>
-<p style="margin: 0; text-align: center; font-size: 14px; font-weight: 500; color: {{statusColor}}; min-height: 20px">{{status}}</p>
+
+<p style="margin: 0; text-align: center; font-size: 13.5px; font-weight: 500; color: {{statusColor}}; min-height: 20px">{{status}}</p>
+
 <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-top: auto">
-<button type="button" onClick="{{animate}}" style="height: 50px; border-radius: 16px; border: 0; background: rgba(255,255,255,.85); font: 600 14px Inter, sans-serif; color: #2A2640; cursor: pointer">Show stroke order</button>
-<button type="button" onClick="{{restart}}" style="height: 50px; border-radius: 16px; border: 0; background: rgba(255,255,255,.85); font: 600 14px Inter, sans-serif; color: #2A2640; cursor: pointer">Try again</button>
+<button type="button" onClick="{{animate}}" style="height: 48px; border-radius: 16px; border: 0; background: rgba(255,255,255,.88); font: 600 14px Inter, sans-serif; color: #2A2640; cursor: pointer">Show stroke order</button>
+<button type="button" onClick="{{restart}}" style="height: 48px; border-radius: 16px; border: 0; background: rgba(255,255,255,.88); font: 600 14px Inter, sans-serif; color: #2A2640; cursor: pointer">Try again</button>
 </div>
-<a href="WritingRecall.dc.html" style="height: 54px; border-radius: 18px; background: #6A5AE0; color: #FFFFFF; text-decoration: none; display: flex; align-items: center; justify-content: center; font: 600 16px Inter, sans-serif; flex-shrink: 0">Now from memory</a>
+<a href="WritingRecall.dc.html" style="height: 52px; border-radius: 18px; background: #6A5AE0; color: #FFFFFF; text-decoration: none; display: flex; align-items: center; justify-content: center; font: 600 16px Inter, sans-serif; flex-shrink: 0; box-shadow: 0 8px 20px rgba(106,90,224,.24)">Now from memory</a>
 </div>
 </x-dc>
 <script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+var SLOW_RATE = 0.75;
+var BASE_AUDIO_MS = 1200;
+var SESSION_POS = 1;
+var SESSION_TOTAL = 5;
+var ITEM = { char: '选', pinyin: 'xuǎn', tone: '3rd tone', meaning: 'choose, pick', examplePinyin: 'xuǎnzé' };
+// Exact stroke data copied from data/strokes/选.json (handwriteLevel: 3 in data/hsk/2025/characters.json)
+var CHAR_DATA = {"strokes": ["M 489 587 Q 504 614 518 634 Q 525 646 513 657 Q 473 682 453 678 Q 444 677 447 663 Q 462 603 405 524 Q 392 505 384 494 Q 378 481 391 486 Q 427 492 479 570 L 489 587 Z", "M 637 575 Q 677 588 723 598 Q 756 608 760 613 Q 769 620 764 629 Q 757 639 728 645 Q 697 649 641 625 L 589 608 Q 546 596 495 589 Q 491 589 489 587 C 460 579 458 579 479 570 Q 525 549 590 563 L 637 575 Z", "M 629 469 Q 633 524 637 575 L 641 625 Q 644 704 661 763 Q 665 773 645 789 Q 611 808 588 811 Q 572 815 564 806 Q 557 799 565 784 Q 584 757 584 738 Q 588 677 589 608 L 590 563 Q 590 514 588 460 C 587 430 627 439 629 469 Z", "M 645 434 Q 712 444 807 447 Q 858 447 864 457 Q 868 467 853 479 Q 801 515 740 494 Q 694 485 629 469 L 588 460 Q 494 444 386 424 Q 367 421 382 407 Q 395 395 411 391 Q 430 387 445 392 Q 473 402 504 408 L 527 413 Q 576 428 611 428 L 645 434 Z", "M 504 408 Q 503 405 504 399 Q 516 299 379 172 Q 373 165 379 162 Q 401 158 462 204 Q 516 243 556 338 Q 563 353 572 368 Q 579 375 574 385 Q 562 404 527 413 C 504 420 504 420 504 408 Z", "M 911 199 Q 898 227 877 315 Q 876 330 869 334 Q 863 337 860 320 Q 839 226 824 196 Q 803 174 735 176 Q 708 177 689 186 Q 671 195 666 206 Q 648 249 675 391 Q 681 413 645 434 C 620 451 604 457 611 428 Q 611 424 613 418 Q 625 381 621 346 Q 608 186 640 155 Q 703 104 835 128 Q 839 129 845 130 Q 876 137 907 159 Q 925 174 911 199 Z", "M 241 707 Q 269 682 297 652 Q 312 637 330 637 Q 342 638 348 653 Q 354 669 345 704 Q 333 738 237 762 Q 219 766 212 763 Q 206 759 208 744 Q 212 731 241 707 Z", "M 307 167 Q 325 198 316 231 Q 309 250 284 289 Q 260 329 293 393 Q 312 435 331 457 Q 352 476 331 491 Q 309 506 274 518 Q 252 530 234 511 Q 207 487 171 470 Q 123 445 106 445 Q 99 445 97 440 Q 96 434 105 431 Q 147 416 229 457 Q 238 461 247 452 Q 272 428 249 395 Q 201 340 238 285 Q 280 219 273 169 C 271 139 294 140 307 167 Z", "M 273 169 Q 230 170 188 156 Q 154 144 104 142 Q 97 142 94 133 Q 90 126 99 116 Q 115 97 139 85 Q 151 78 170 92 Q 237 140 305 125 Q 372 112 506 55 Q 740 -47 821 -19 Q 882 3 935 42 Q 959 58 934 58 Q 709 49 545 92 Q 469 114 377 147 Q 343 162 307 167 L 273 169 Z"], "medians": [[[455, 668], [482, 638], [472, 605], [426, 526], [392, 494]], [[487, 571], [496, 577], [531, 575], [577, 582], [702, 619], [754, 623]], [[576, 797], [620, 759], [610, 494], [594, 467]], [[384, 416], [435, 411], [569, 441], [755, 472], [812, 472], [856, 462]], [[511, 404], [538, 374], [508, 295], [463, 231], [383, 167]], [[618, 424], [641, 409], [647, 397], [637, 264], [644, 201], [661, 172], [688, 158], [738, 148], [802, 152], [834, 161], [859, 177], [868, 186], [868, 328]], [[218, 755], [300, 701], [327, 658]], [[104, 438], [161, 446], [246, 485], [261, 485], [287, 468], [284, 427], [254, 360], [248, 327], [294, 220], [294, 189], [279, 175]], [[108, 128], [149, 115], [240, 147], [314, 144], [610, 45], [749, 18], [828, 21], [939, 50]]], "radStrokes": [6, 7, 8]};
+
+function plural(n, one, many) { return n + ' ' + (n === 1 ? one : many); }
+
 class Component extends DCLogic {
   constructor(p) {
     super(p);
-    this.charData = {"strokes":["M 440 745 Q 427 749 409 752 Q 399 755 395 750 Q 389 744 397 729 Q 430 660 449 547 Q 453 513 472 491 Q 490 470 494 485 Q 497 495 497 509 L 496 533 Q 495 546 492 560 Q 467 678 463 714 C 460 740 460 740 440 745 Z","M 694 535 Q 694 528 698 518 Q 704 503 716 505 Q 729 508 735 522 Q 750 544 769 647 Q 782 698 816 728 Q 834 744 818 758 Q 800 774 751 797 Q 739 804 678 790 Q 651 790 527 762 Q 478 752 440 745 C 411 739 434 706 463 714 Q 466 714 470 715 Q 501 727 550 735 L 587 741 Q 696 765 719 754 Q 731 747 726 712 Q 710 594 699 558 L 694 535 Z","M 571 652 Q 537 643 506 634 Q 493 631 509 619 Q 516 613 535 616 Q 551 620 571 622 L 612 628 Q 648 635 681 640 Q 700 643 693 654 Q 684 666 663 670 Q 644 671 613 664 L 571 652 Z","M 610 524 Q 655 531 694 535 C 724 538 724 542 699 558 Q 677 576 611 559 L 571 549 Q 531 542 496 533 C 467 526 467 508 497 509 Q 503 509 513 510 Q 543 514 571 518 L 610 524 Z","M 408 413 Q 396 425 376 430 Q 372 431 367 427 Q 363 421 367 410 Q 394 362 380 233 Q 376 214 385 196 Q 395 180 409 169 Q 419 162 422 170 Q 435 182 430 255 Q 427 342 429 375 C 430 394 430 394 408 413 Z","M 609 422 Q 679 435 763 442 Q 782 442 791 432 Q 798 425 795 411 Q 792 230 779 203 Q 775 193 762 195 Q 732 199 699 204 Q 672 205 692 188 Q 759 142 789 106 Q 799 93 813 103 Q 840 131 848 238 Q 848 380 867 411 Q 880 430 875 439 Q 866 451 817 481 Q 798 496 764 481 Q 748 478 609 453 L 570 447 Q 515 438 485 429 Q 442 419 408 413 C 379 407 400 369 429 375 Q 441 375 453 380 Q 493 396 570 414 L 609 422 Z","M 608 307 Q 608 368 609 422 L 609 453 Q 609 490 610 524 L 611 559 Q 611 595 612 628 L 613 664 Q 616 715 612 721 Q 599 734 587 741 C 562 758 537 762 550 735 Q 557 720 564 708 Q 570 690 571 652 L 571 622 Q 571 597 571 549 L 571 518 Q 571 487 570 447 L 570 414 Q 570 362 570 298 C 570 268 608 277 608 307 Z","M 684 326 Q 647 317 608 307 L 570 298 Q 477 283 467 282 Q 457 281 454 273 Q 453 263 459 255 Q 478 242 504 224 Q 513 221 523 228 Q 548 246 678 300 Q 685 304 695 308 C 723 320 713 333 684 326 Z","M 695 308 Q 710 272 723 268 Q 730 265 738 273 Q 745 282 746 305 Q 747 330 683 380 Q 673 386 668 386 Q 664 385 662 376 Q 661 367 674 346 Q 678 337 684 326 L 695 308 Z","M 235 716 Q 260 691 287 662 Q 300 646 318 646 Q 330 646 337 661 Q 343 677 334 710 Q 330 731 298 746 Q 225 777 208 771 Q 202 767 203 753 Q 207 740 235 716 Z","M 294 175 Q 306 185 312 201 Q 325 243 284 312 Q 239 357 317 461 Q 320 468 326 473 Q 348 492 328 507 Q 309 522 273 536 Q 251 549 233 531 Q 202 509 160 493 Q 105 471 88 474 Q 81 474 78 469 Q 77 465 85 460 Q 125 441 223 477 Q 233 480 242 468 Q 264 446 244 417 Q 195 365 240 303 Q 273 246 271 210 Q 270 191 264 178 C 255 149 274 153 294 175 Z","M 264 178 Q 222 179 180 166 Q 147 156 97 154 Q 90 154 86 146 Q 83 139 91 128 Q 107 109 131 96 Q 143 90 161 103 Q 227 149 297 133 Q 363 118 495 60 Q 726 -46 808 -18 Q 871 4 924 41 Q 946 57 923 57 Q 709 48 568 88 Q 481 112 369 154 Q 332 170 294 175 L 264 178 Z"],"medians":[[[403,743],[426,724],[437,704],[484,490]],[[447,742],[471,733],[693,777],[728,776],[748,767],[769,737],[748,675],[714,521]],[[515,628],[648,653],[685,649]],[[500,515],[566,534],[691,554]],[[374,421],[392,402],[405,371],[405,218],[415,179]],[[416,409],[441,398],[564,431],[741,459],[790,463],[812,452],[832,424],[822,351],[817,229],[803,174],[795,160],[776,163],[693,197]],[[557,730],[586,715],[593,676],[590,330],[575,306]],[[466,269],[511,257],[650,304],[689,310]],[[669,378],[713,322],[727,282]],[[213,763],[295,706],[317,667]],[[85,467],[113,464],[138,469],[244,504],[257,504],[282,486],[278,443],[245,376],[243,357],[252,321],[284,264],[293,228],[287,193],[272,180]],[[98,142],[140,127],[219,154],[298,154],[370,133],[598,48],[747,18],[816,21],[927,49]]],"radStrokes":[9,10,11]};
-    this.state = { status: 'Trace the pink strokes in order', ok: true, strokes: this.charData.strokes, done: 0, playing: false };
-    this.el = null; this.w = null; this.audioTimer = null;
+    this.state = { status: 'Trace the pink strokes in order', ok: true, done: 0, audioMode: null };
+    this.el = null; this.w = null; this.audioTimer = null; this.bootTimer = null; this.unmounted = false;
+    // Signals required by docs/srs.md ("Trace needed help")
+    this.startedDrawing = false;
+    this.traceMistakes = 0;
+    this.traceAutoHints = 0;
+    this.traceAnimationUsed = false;
+    this.strokeMisses = {};
     this.setTarget = (el) => { this.el = el; };
-    this.animate = () => { if (!this.w) return; this.w.cancelQuiz(); this.setState({ status: 'Watch the stroke order…', ok: true, done: 0 }); this.w.animateCharacter({ onComplete: () => this.quiz() }); };
-    this.restart = () => this.quiz();
-    this.playAudio = () => {
-      if (this.audioTimer) clearTimeout(this.audioTimer);
-      this.setState({ playing: true });
-      this.audioTimer = setTimeout(() => { this.audioTimer = null; this.setState({ playing: false }); }, 1200);
+    this.animate = () => {
+      if (!this.w) return;
+      if (this.startedDrawing) this.traceAnimationUsed = true;
+      this.w.cancelQuiz();
+      this.setState({ status: 'Watch the stroke order…', ok: true, done: 0 });
+      this.w.animateCharacter({ onComplete: () => { if (!this.unmounted) this.quiz(); } });
     };
+    this.restart = () => this.quiz();
+    this.playNormal = () => this.triggerAudio('normal');
+    this.playSlow = () => this.triggerAudio('slow');
+  }
+  triggerAudio(mode) {
+    if (this.audioTimer) clearTimeout(this.audioTimer);
+    var ms = mode === 'slow' ? Math.round(BASE_AUDIO_MS / SLOW_RATE) : BASE_AUDIO_MS;
+    this.setState({ audioMode: mode });
+    this.audioTimer = setTimeout(() => {
+      this.audioTimer = null;
+      if (!this.unmounted) this.setState({ audioMode: null });
+    }, ms);
   }
   componentDidMount() {
     var tries = 0, self = this;
-    (function boot() {
+    function boot() {
+      if (self.unmounted) return;
       if (window.HanziWriter && self.el) {
-        self.w = window.HanziWriter.create(self.el, '遇', { width: 248, height: 248, padding: 18, showCharacter: false, showOutline: true,
+        self.w = window.HanziWriter.create(self.el, ITEM.char, {
+          width: 240, height: 240, padding: 18, showCharacter: false, showOutline: true,
           outlineColor: '#F4C3C0', strokeColor: '#B5333A', drawingColor: '#2A2640', drawingWidth: 18, highlightColor: '#2FA36B',
-          strokeAnimationSpeed: 1.2, delayBetweenStrokes: 180, charDataLoader: function (c, onLoad) { Promise.resolve(self.charData).then(onLoad); } });
+          strokeAnimationSpeed: 1.2, delayBetweenStrokes: 180,
+          charDataLoader: function (c, onLoad) { Promise.resolve(CHAR_DATA).then(onLoad); }
+        });
         self.quiz();
-      } else if (tries++ < 50) setTimeout(boot, 100);
-      else self.setState({ status: 'The writing box could not load', ok: false });
-    })();
+      } else if (tries++ < 50) {
+        self.bootTimer = setTimeout(boot, 100);
+      } else {
+        self.setState({ status: 'The writing box could not load', ok: false });
+      }
+    }
+    boot();
   }
   componentWillUnmount() {
-    if (this.audioTimer) clearTimeout(this.audioTimer);
+    this.unmounted = true;
+    if (this.bootTimer) { clearTimeout(this.bootTimer); this.bootTimer = null; }
+    if (this.audioTimer) { clearTimeout(this.audioTimer); this.audioTimer = null; }
     if (this.w) this.w.cancelQuiz();
   }
   quiz() {
     if (!this.w) return;
+    var totalStrokes = CHAR_DATA.strokes.length;
+    this.strokeMisses = {};
     this.setState({ status: 'Trace the pink strokes in order', ok: true, done: 0 });
-    this.w.quiz({ showHintAfterMisses: 2, highlightOnComplete: true,
-      onMistake: (d) => this.setState({ status: 'Stroke ' + (d.strokeNum + 1) + ': check the order and direction', ok: false }),
-      onCorrectStroke: (d) => this.setState({ done: d.strokeNum + 1, status: 'Stroke ' + (d.strokeNum + 1) + ' of 12', ok: true }),
-      onComplete: (d) => this.setState({ done: 99, status: 'Nice! ' + (d.totalMistakes ? d.totalMistakes + (d.totalMistakes === 1 ? ' mistake' : ' mistakes') : 'No mistakes'), ok: true }) });
+    this.w.quiz({
+      showHintAfterMisses: 2, highlightOnComplete: true,
+      onMistake: (d) => {
+        this.startedDrawing = true;
+        this.traceMistakes += 1;
+        this.strokeMisses[d.strokeNum] = (this.strokeMisses[d.strokeNum] || 0) + 1;
+        if (this.strokeMisses[d.strokeNum] === 2) this.traceAutoHints += 1;
+        this.setState({ status: 'Stroke ' + (d.strokeNum + 1) + ': check the order and direction', ok: false });
+      },
+      onCorrectStroke: (d) => {
+        this.startedDrawing = true;
+        this.setState({ done: d.strokeNum + 1, status: 'Stroke ' + (d.strokeNum + 1) + ' of ' + totalStrokes, ok: true });
+      },
+      onComplete: () => {
+        var neededHelp = this.traceAutoHints >= 1 || this.traceAnimationUsed || this.traceMistakes >= 3;
+        var summary = neededHelp
+          ? 'Done · Trace help recorded (' + plural(this.traceMistakes, 'mistake', 'mistakes') + ')'
+          : (this.traceMistakes ? 'Nice! ' + plural(this.traceMistakes, 'mistake', 'mistakes') : 'Clean trace! Ready for Recall');
+        this.setState({ done: totalStrokes, status: summary, ok: true });
+      }
+    });
   }
   renderVals() {
-    var st = this.state, n = st.strokes.length || 12;
-    var steps = st.strokes.map(function (_, i) {
+    var st = this.state, strokes = CHAR_DATA.strokes, n = strokes.length;
+    var steps = strokes.map(function (_, i) {
       var drawn = i < st.done;
-      return { n: i + 1, paths: st.strokes.slice(0, i + 1).map(function (d, k) { return { d: d, fill: k === i ? '#B5333A' : '#4A4560' }; }),
-        bg: drawn ? '#E3F4EB' : '#FFFFFF', border: drawn ? '#2FA36B' : (i === st.done ? '#B5333A' : '#F0CFCB') };
+      return {
+        n: i + 1,
+        paths: strokes.slice(0, i + 1).map(function (d, k) { return { d: d, fill: k === i ? '#B5333A' : '#4A4560' }; }),
+        bg: drawn ? '#E3F4EB' : '#FFFFFF',
+        border: drawn ? '#2FA36B' : (i === st.done ? '#B5333A' : '#F0CFCB')
+      };
     });
-    return { steps: steps, cols: n > 8 ? Math.ceil(n / 2) : n, setTarget: this.setTarget, animate: this.animate, restart: this.restart,
-      playAudio: this.playAudio, playing: st.playing,
-      audioBg: st.playing ? '#6A5AE0' : '#EFEBFF',
-      audioStroke: st.playing ? '#FFFFFF' : '#5B4FD9',
-      audioShadow: st.playing ? '0 0 0 4px rgba(106,90,224,.22)' : 'none',
-      audioAria: st.playing ? 'Playing pronunciation' : 'Play pronunciation',
-      status: st.status, statusColor: st.ok ? '#1F7A55' : '#B5333A' };
+    var playingNormal = st.audioMode === 'normal';
+    var playingSlow = st.audioMode === 'slow';
+    var playing = st.audioMode !== null;
+    return {
+      progressText: SESSION_POS + ' / ' + SESSION_TOTAL,
+      progressWidth: Math.round((SESSION_POS / SESSION_TOTAL) * 100) + '%',
+      meaning: ITEM.meaning, pinyin: ITEM.pinyin, tone: ITEM.tone, examplePinyin: ITEM.examplePinyin,
+      strokeCountLabel: plural(n, 'STROKE', 'STROKES'),
+      steps: steps, cols: n > 8 ? Math.ceil(n / 2) : n,
+      setTarget: this.setTarget, animate: this.animate, restart: this.restart,
+      playNormal: this.playNormal, playSlow: this.playSlow,
+      playing: playing, playingNormal: playingNormal, playingSlow: playingSlow,
+      playingLabel: playingSlow ? 'Playing… (0.75×)' : 'Playing…',
+      audioBg: playingNormal ? '#6A5AE0' : '#EFEBFF',
+      audioStroke: playingNormal ? '#FFFFFF' : '#5B4FD9',
+      audioShadow: playingNormal ? '0 0 0 4px rgba(106,90,224,.22)' : 'none',
+      audioAria: playingNormal ? 'Playing pronunciation' : 'Play pronunciation',
+      slowBg: playingSlow ? '#6A5AE0' : '#F6F5FB',
+      slowBorder: playingSlow ? '#6A5AE0' : '#DFD9F2',
+      slowColor: playingSlow ? '#FFFFFF' : '#5B4FD9',
+      status: st.status, statusColor: st.ok ? '#1F7A55' : '#B5333A'
+    };
   }
 }
 </script>
