@@ -40,24 +40,30 @@ a{color:#5B4FD9}a:hover{color:#3F35A8}
 
 <section style="background: #FFFFFF; border-radius: 26px; padding: 20px; display: flex; flex-direction: column; gap: 14px; box-shadow: 0 8px 26px rgba(91,79,217,.10)">
 <div style="display: flex; flex-direction: column; gap: 6px; text-align: center">
-<span style="align-self: center; font-size: 11px; font-weight: 600; color: #C43E4B; background: #FCEBEC; padding: 4px 10px; border-radius: 10px; letter-spacing: .05em">PERMISSION NEEDED</span>
+<span style="align-self: center; font-size: 11px; font-weight: 600; color: #A62E3A; background: #FCEBEC; padding: 4px 10px; border-radius: 10px; letter-spacing: .05em">PERMISSION NEEDED</span>
 <h2 style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 21px; font-weight: 600; color: #2A2640">Microphone access is off</h2>
-<p style="margin: 0; font-size: 13.5px; color: #6B6680; line-height: 1.45">Talk To Me needs your microphone so your AI tutor can hear your Mandarin and give tone feedback.</p>
+<p style="margin: 0; font-size: 13.5px; color: #6B6680; line-height: 1.45">Talk To Me needs your microphone so your AI tutor can hear your Mandarin and reply in real time.</p>
 </div>
 
-<div style="background: #F6F5FB; border-radius: 16px; padding: 14px; display: flex; flex-direction: column; gap: 10px">
+<div style="background: #F6F5FB; border-radius: 16px; padding: 12px 14px; display: flex; flex-direction: column; gap: 10px">
+<div style="display: flex; align-items: center; justify-content: space-between; gap: 8px">
 <span style="font-size: 11px; font-weight: 600; color: #6B6680; letter-spacing: .06em">HOW TO TURN IT ON</span>
+<div role="radiogroup" aria-label="Phone platform" style="display: flex; gap: 4px; background: #E9E7F6; border-radius: 10px; padding: 2px">
+<button role="radio" onClick="{{pickIos}}" aria-checked="{{isIos}}" style="min-width: 48px; height: 44px; padding: 0 10px; border-radius: 8px; border: 0; background: {{iosBg}}; color: {{iosColor}}; font: 600 12px Inter, sans-serif; cursor: pointer">iOS</button>
+<button role="radio" onClick="{{pickAndroid}}" aria-checked="{{isAndroid}}" style="min-width: 60px; height: 44px; padding: 0 10px; border-radius: 8px; border: 0; background: {{androidBg}}; color: {{androidColor}}; font: 600 12px Inter, sans-serif; cursor: pointer">Android</button>
+</div>
+</div>
 <div style="display: flex; align-items: center; gap: 10px; font-size: 13px; color: #2A2640">
 <span style="width: 24px; height: 24px; flex-shrink: 0; border-radius: 12px; background: #FFFFFF; color: #5B4FD9; font-weight: 600; font-size: 12px; display: flex; align-items: center; justify-content: center; box-shadow: 0 2px 6px rgba(91,79,217,.10)">1</span>
 <span>Open your phone's <strong style="font-weight: 600">Settings</strong></span>
 </div>
 <div style="display: flex; align-items: center; gap: 10px; font-size: 13px; color: #2A2640">
 <span style="width: 24px; height: 24px; flex-shrink: 0; border-radius: 12px; background: #FFFFFF; color: #5B4FD9; font-weight: 600; font-size: 12px; display: flex; align-items: center; justify-content: center; box-shadow: 0 2px 6px rgba(91,79,217,.10)">2</span>
-<span>Tap <strong style="font-weight: 600">Learn Chinese → Microphone</strong></span>
+<span>Tap <strong style="font-weight: 600">{{settingsPath}}</strong></span>
 </div>
 <div style="display: flex; align-items: center; gap: 10px; font-size: 13px; color: #2A2640">
 <span style="width: 24px; height: 24px; flex-shrink: 0; border-radius: 12px; background: #FFFFFF; color: #5B4FD9; font-weight: 600; font-size: 12px; display: flex; align-items: center; justify-content: center; box-shadow: 0 2px 6px rgba(91,79,217,.10)">3</span>
-<span>Allow access, then return and tap <strong style="font-weight: 600">Try again</strong></span>
+<span>{{step3Text}}</span>
 </div>
 </div>
 
@@ -68,7 +74,10 @@ a{color:#5B4FD9}a:hover{color:#3F35A8}
 </section>
 
 <sc-if value="{{settingsOpened}}" hint-placeholder-val="{{ false }}">
-<p style="margin: 0; text-align: center; font-size: 12.5px; font-weight: 500; color: #5B4FD9">Opening device Settings… once allowed, tap Try again below.</p>
+<div role="status" style="background: #FFFFFF; border: 1px solid #D4CEFA; border-radius: 14px; padding: 2px 4px 2px 12px; display: flex; align-items: center; justify-content: space-between; gap: 8px; box-shadow: 0 4px 12px rgba(91,79,217,.08)">
+<span style="font-size: 12px; font-weight: 500; color: #453AB8; line-height: 1.35">Opening device Settings… once allowed, tap Try again below.</span>
+<button onClick="{{dismissSettings}}" aria-label="Dismiss Settings notice" style="width: 44px; height: 44px; flex-shrink: 0; border-radius: 22px; border: 0; background: transparent; color: #453AB8; font: 600 18px Inter, sans-serif; cursor: pointer; display: flex; align-items: center; justify-content: center; padding: 0">×</button>
+</div>
 </sc-if>
 
 <footer style="margin-top: auto; display: flex; flex-direction: column; gap: 10px">
@@ -87,8 +96,11 @@ class Component extends DCLogic {
     this.cv = null;
     this.raf = 0;
     this.setCanvas = (el) => { this.cv = el; };
-    this.state = { settingsOpened: false };
+    this.state = { settingsOpened: false, platform: 'ios' };
     this.openSettings = () => this.setState({ settingsOpened: true });
+    this.dismissSettings = () => this.setState({ settingsOpened: false });
+    this.pickIos = () => this.setState({ platform: 'ios' });
+    this.pickAndroid = () => this.setState({ platform: 'android' });
   }
   componentDidMount() { this.startOrb(); }
   componentWillUnmount() { cancelAnimationFrame(this.raf); }
@@ -140,10 +152,22 @@ class Component extends DCLogic {
     frame();
   }
   renderVals() {
+    var isIos = this.state.platform === 'ios';
     return {
       setCanvas: this.setCanvas,
       settingsOpened: this.state.settingsOpened,
-      openSettings: this.openSettings
+      openSettings: this.openSettings,
+      dismissSettings: this.dismissSettings,
+      pickIos: this.pickIos,
+      pickAndroid: this.pickAndroid,
+      isIos: isIos,
+      isAndroid: !isIos,
+      iosBg: isIos ? '#FFFFFF' : 'transparent',
+      iosColor: isIos ? '#453AB8' : '#2A2640',
+      androidBg: !isIos ? '#FFFFFF' : 'transparent',
+      androidColor: !isIos ? '#453AB8' : '#2A2640',
+      settingsPath: isIos ? 'Learn Chinese → Microphone' : 'Apps → Learn Chinese → Permissions → Microphone',
+      step3Text: isIos ? 'Allow access, then return and tap Try again' : 'Choose Allow while using the app, then tap Try again'
     };
   }
 }

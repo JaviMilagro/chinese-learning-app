@@ -49,21 +49,21 @@ a{color:#5B4FD9}a:hover{color:#3F35A8}
 
 <div style="align-self: flex-start; max-width: 88%; background: #FFFFFF; border: 1px solid #E5E4F5; border-radius: 18px 18px 18px 6px; padding: 11px 13px; display: flex; flex-direction: column; gap: 4px; box-shadow: 0 4px 12px rgba(91,79,217,.06)">
 <div style="display: flex; align-items: flex-start; justify-content: space-between; gap: 8px">
-<span style="font-family: 'Noto Sans SC', sans-serif; font-size: 16px; font-weight: 500; line-height: 1.45; color: #2A2640">你好！欢迎光临。请问今天想吃点什么？</span>
+<span style="font-family: 'Noto Sans SC', sans-serif; font-size: 16px; font-weight: 500; line-height: 1.45; color: #2A2640">你好！欢迎！请问今天想吃点什么？</span>
 <button onClick="{{replayLine1}}" aria-label="Replay tutor line 1" style="width: 44px; height: 44px; flex-shrink: 0; border-radius: 22px; border: 0; background: #F1EFFF; display: flex; align-items: center; justify-content: center; cursor: pointer; margin: -4px -4px 0 0">
 <svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#5B4FD9" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9H4z"></path><path d="M16.5 8.5a5 5 0 0 1 0 7"></path></svg>
 </button>
 </div>
 <sc-if value="{{showPinyin}}" hint-placeholder-val="{{ true }}">
-<span style="font-size: 12.5px; color: #5B4FD9; line-height: 1.35">Nǐ hǎo! Huānyíng guānglín. Qǐngwèn jīntiān xiǎng chī diǎn shénme?</span>
+<span style="font-size: 12.5px; color: #5B4FD9; line-height: 1.35">Nǐ hǎo! Huānyíng! Qǐngwèn jīntiān xiǎng chī diǎn shénme?</span>
 </sc-if>
 </div>
 
 <div style="align-self: flex-end; max-width: 86%; display: flex; flex-direction: column; align-items: flex-end; gap: 6px">
 <div style="background: linear-gradient(135deg, #6A5AE0 0%, #4A7AE6 100%); color: #FFFFFF; border-radius: 18px 18px 6px 18px; padding: 11px 14px; display: flex; flex-direction: column; gap: 3px; box-shadow: 0 6px 16px rgba(91,79,217,.18)">
-<span style="font-family: 'Noto Sans SC', sans-serif; font-size: 16px; font-weight: 500; line-height: 1.45">我要一份饺子和两个米饭。</span>
+<span style="font-family: 'Noto Sans SC', sans-serif; font-size: 16px; font-weight: 500; line-height: 1.45">我要十个饺子和两个米饭。</span>
 <sc-if value="{{showPinyin}}" hint-placeholder-val="{{ true }}">
-<span style="font-size: 12.5px; color: rgba(255,255,255,0.88); line-height: 1.35">Wǒ yào yī fèn jiǎozi hé liǎng gè mǐfàn.</span>
+<span style="font-size: 12.5px; color: rgba(255,255,255,0.88); line-height: 1.35">Wǒ yào shí gè jiǎozi hé liǎng gè mǐfàn.</span>
 </sc-if>
 </div>
 
@@ -81,21 +81,24 @@ a{color:#5B4FD9}a:hover{color:#3F35A8}
 
 <div style="align-self: flex-start; max-width: 88%; background: #FFFFFF; border: 1.5px solid #CFC8F7; border-radius: 18px 18px 18px 6px; padding: 11px 13px; display: flex; flex-direction: column; gap: 4px; box-shadow: 0 6px 16px rgba(91,79,217,.10)">
 <div style="display: flex; align-items: flex-start; justify-content: space-between; gap: 8px">
-<span style="font-family: 'Noto Sans SC', sans-serif; font-size: 16px; font-weight: 500; line-height: 1.45; color: #2A2640">好的，一份饺子，两碗米饭。您要喝点什么吗？</span>
+<span style="font-family: 'Noto Sans SC', sans-serif; font-size: 16px; font-weight: 500; line-height: 1.45; color: #2A2640">好的，十个饺子，两碗米饭。您要喝点什么吗？</span>
 <button onClick="{{replayLine2}}" aria-label="Replay tutor line 2" style="width: 44px; height: 44px; flex-shrink: 0; border-radius: 22px; border: 0; background: #F1EFFF; display: flex; align-items: center; justify-content: center; cursor: pointer; margin: -4px -4px 0 0">
 <svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#5B4FD9" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9H4z"></path><path d="M16.5 8.5a5 5 0 0 1 0 7"></path></svg>
 </button>
 </div>
 <sc-if value="{{showPinyin}}" hint-placeholder-val="{{ true }}">
-<span style="font-size: 12.5px; color: #5B4FD9; line-height: 1.35">Hǎo de, yī fèn jiǎozi, liǎng wǎn mǐfàn. Nín yào hē diǎn shénme ma?</span>
+<span style="font-size: 12.5px; color: #5B4FD9; line-height: 1.35">Hǎo de, shí gè jiǎozi, liǎng wǎn mǐfàn. Nín yào hē diǎn shénme ma?</span>
 </sc-if>
+</div>
+
 </div>
 
 <sc-if value="{{replayNotice}}" hint-placeholder-val="{{ false }}">
-<div style="align-self: center; font-size: 12px; font-weight: 500; color: #5B4FD9; background: rgba(255,255,255,0.85); padding: 4px 12px; border-radius: 12px">{{replayText}}</div>
-</sc-if>
-
+<div role="status" style="flex-shrink: 0; background: #FFFFFF; border: 1px solid #D4CEFA; border-radius: 14px; padding: 2px 4px 2px 12px; display: flex; align-items: center; justify-content: space-between; gap: 8px; box-shadow: 0 4px 12px rgba(91,79,217,.08)">
+<span style="font-size: 12px; font-weight: 500; color: #453AB8; line-height: 1.35">{{replayText}}</span>
+<button onClick="{{dismissReplay}}" aria-label="Dismiss replay notice" style="width: 44px; height: 44px; flex-shrink: 0; border-radius: 22px; border: 0; background: transparent; color: #453AB8; font: 600 18px Inter, sans-serif; cursor: pointer; display: flex; align-items: center; justify-content: center; padding: 0">×</button>
 </div>
+</sc-if>
 
 <sc-if value="{{helpOpen}}" hint-placeholder-val="{{ false }}">
 <section aria-label="English help and reply hints" style="flex-shrink: 0; background: #FFFFFF; border: 1.5px solid #B8CCFA; border-radius: 20px; padding: 12px 14px; display: flex; flex-direction: column; gap: 8px; box-shadow: 0 8px 24px rgba(59,116,216,.14)">
@@ -103,15 +106,15 @@ a{color:#5B4FD9}a:hover{color:#3F35A8}
 <span style="font-size: 11px; font-weight: 600; color: #2F68C4; letter-spacing: .06em">ENGLISH HELP · LAST LINE</span>
 <button onClick="{{toggleHelp}}" aria-label="Close help" style="width: 44px; height: 44px; margin: -8px -8px -8px 0; border-radius: 22px; border: 0; background: transparent; color: #2F68C4; font: 600 18px Inter, sans-serif; cursor: pointer; display: flex; align-items: center; justify-content: center; padding: 0">×</button>
 </div>
-<p style="margin: 0; font-size: 13px; color: #2A2640; line-height: 1.4">"Got it — one order of dumplings and two bowls of rice. Would you like something to drink?"</p>
+<p style="margin: 0; font-size: 13px; color: #2A2640; line-height: 1.4">"Got it — ten dumplings and two bowls of rice. Would you like something to drink?"</p>
 <div style="border-top: 1px solid #EEF2FC; padding-top: 8px; display: flex; flex-direction: column; gap: 6px">
 <span style="font-size: 11px; font-weight: 600; color: #6B6680; letter-spacing: .05em">TRY SAYING</span>
 <div style="background: #F6F8FF; border-radius: 12px; padding: 8px 10px; display: flex; flex-direction: column; gap: 1px">
-<span style="font-family: 'Noto Sans SC', sans-serif; font-size: 14px; font-weight: 600; color: #2A2640">我要一杯绿茶。 <span style="font-family: Inter, sans-serif; font-size: 12px; font-weight: 500; color: #5B4FD9">Wǒ yào yī bēi lǜchá.</span></span>
-<span style="font-size: 12px; color: #6B6680">I'd like a cup of green tea.</span>
+<span style="font-family: 'Noto Sans SC', sans-serif; font-size: 14px; font-weight: 600; color: #2A2640">我要喝绿茶。 <span style="font-family: Inter, sans-serif; font-size: 12px; font-weight: 500; color: #5B4FD9">Wǒ yào hē lǜchá.</span></span>
+<span style="font-size: 12px; color: #6B6680">I'd like to drink green tea.</span>
 </div>
 <div style="background: #F6F8FF; border-radius: 12px; padding: 8px 10px; display: flex; flex-direction: column; gap: 1px">
-<span style="font-family: 'Noto Sans SC', sans-serif; font-size: 14px; font-weight: 600; color: #2A2640">不用了，只要水就好。 <span style="font-family: Inter, sans-serif; font-size: 12px; font-weight: 500; color: #5B4FD9">Bùyòng le, zhǐ yào shuǐ jiù hǎo.</span></span>
+<span style="font-family: 'Noto Sans SC', sans-serif; font-size: 14px; font-weight: 600; color: #2A2640">不用了，只要水就好。 <span style="font-family: Inter, sans-serif; font-size: 12px; font-weight: 500; color: #5B4FD9">Búyòng le, zhǐ yào shuǐ jiù hǎo.</span></span>
 <span style="font-size: 12px; color: #6B6680">No thanks, just water is fine.</span>
 </div>
 </div>
@@ -133,7 +136,7 @@ a{color:#5B4FD9}a:hover{color:#3F35A8}
 <span>{{helpBtnLabel}}</span>
 </button>
 
-<a href="TalkToMeFeedback.dc.html" aria-label="End conversation and view feedback" style="height: 54px; padding: 0 18px; flex-shrink: 0; border-radius: 27px; background: #D64550; color: #FFFFFF; text-decoration: none; display: flex; align-items: center; justify-content: center; gap: 6px; font: 600 14.5px Inter, sans-serif; box-shadow: 0 6px 18px rgba(214,69,80,.28)">
+<a href="TalkToMeFeedback.dc.html" aria-label="End conversation and view feedback" style="height: 54px; padding: 0 18px; flex-shrink: 0; border-radius: 27px; background: #C43440; color: #FFFFFF; text-decoration: none; display: flex; align-items: center; justify-content: center; gap: 6px; font: 600 14.5px Inter, sans-serif; box-shadow: 0 6px 18px rgba(196,52,64,.28)">
 <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 15c4-3.5 10-3.5 14 0"></path><path d="M5 15l-1.5 3.5a1 1 0 0 0 1 1.4l2.5-.5a1 1 0 0 0 .8-.9V16"></path><path d="M19 15l1.5 3.5a1 1 0 0 1-1 1.4l-2.5-.5a1 1 0 0 1-.8-.9V16"></path></svg>
 <span>End</span>
 </a>
@@ -148,7 +151,7 @@ class Component extends DCLogic {
     this.raf = 0;
     this.orbMode = 'agent';
     this.setCanvas = (el) => { this.cv = el; };
-    this.state = { mode: 'agent', prevMode: 'agent', showPinyin: true, helpOpen: false, tipOpen: true, replayText: '' };
+    this.state = { mode: 'agent', prevMode: 'agent', showPinyin: true, helpOpen: false, tipOpen: true, replayText: '', replayLine: 0, replaySlow: false };
     this.togglePinyin = () => this.setState({ showPinyin: !this.state.showPinyin });
     this.toggleHelp = () => this.setState({ helpOpen: !this.state.helpOpen });
     this.toggleTip = () => this.setState({ tipOpen: !this.state.tipOpen });
@@ -167,8 +170,19 @@ class Component extends DCLogic {
       this.orbMode = next;
       this.setState({ mode: next });
     };
-    this.replayLine1 = () => this.setState({ replayText: 'Replaying audio at 0.85× speed (UI preview)' });
-    this.replayLine2 = () => this.setState({ replayText: 'Replaying latest tutor line (UI preview)' });
+    this.triggerReplay = (lineNum) => {
+      var st = this.state;
+      if (st.replayLine === lineNum && !st.replaySlow) {
+        this.setState({ replayLine: lineNum, replaySlow: true, replayText: 'Replaying line ' + lineNum + ' slowly at 0.80× (UI preview)' });
+      } else if (st.replayLine === lineNum && st.replaySlow) {
+        this.setState({ replayLine: 0, replaySlow: false, replayText: '' });
+      } else {
+        this.setState({ replayLine: lineNum, replaySlow: false, replayText: 'Replaying line ' + lineNum + ' at 1.0× · tap again for 0.80×' });
+      }
+    };
+    this.replayLine1 = () => this.triggerReplay(1);
+    this.replayLine2 = () => this.triggerReplay(2);
+    this.dismissReplay = () => this.setState({ replayLine: 0, replaySlow: false, replayText: '' });
   }
   componentDidMount() { this.startOrb(); }
   componentWillUnmount() { cancelAnimationFrame(this.raf); }
@@ -273,6 +287,7 @@ class Component extends DCLogic {
       cycleVoiceState: this.cycleVoiceState,
       replayLine1: this.replayLine1,
       replayLine2: this.replayLine2,
+      dismissReplay: this.dismissReplay,
       showPinyin: st.showPinyin,
       pinyinAria: st.showPinyin ? 'Hide pinyin in transcript' : 'Show pinyin in transcript',
       pinyinBg: st.showPinyin ? '#FFFFFF' : 'rgba(255,255,255,0.65)',
@@ -280,7 +295,7 @@ class Component extends DCLogic {
       pinyinColor: st.showPinyin ? '#2A2640' : '#6B6680',
       pinyinTag: st.showPinyin ? 'ON' : 'OFF',
       pinyinTagBg: st.showPinyin ? '#5B4FD9' : '#E5E3EF',
-      pinyinTagColor: st.showPinyin ? '#FFFFFF' : '#6B6680',
+      pinyinTagColor: st.showPinyin ? '#FFFFFF' : '#2A2640',
       orbAria: meta.label + '. Tap to switch voice state preview',
       orbShadow: meta.shadow,
       stateLabel: meta.label,

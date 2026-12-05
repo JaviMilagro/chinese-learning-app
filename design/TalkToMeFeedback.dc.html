@@ -30,11 +30,14 @@ a{color:#5B4FD9}a:hover{color:#3F35A8}
 <a href="Main.dc.html" style="height: 44px; padding: 0 14px; flex-shrink: 0; border-radius: 22px; background: #FFFFFF; border: 1px solid #E3E2F2; color: #5B4FD9; text-decoration: none; display: flex; align-items: center; justify-content: center; font: 600 13.5px Inter, sans-serif; box-shadow: 0 2px 8px rgba(91,79,217,.08)">Done</a>
 </header>
 
-<div class="feed" style="flex-grow: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 12px; padding-right: 2px; padding-bottom: 4px">
-
 <sc-if value="{{playNotice}}" hint-placeholder-val="{{ false }}">
-<div style="background: #FFFFFF; border: 1px solid #D4CEFA; border-radius: 14px; padding: 8px 12px; font-size: 12.5px; color: #5B4FD9; font-weight: 500">{{playNotice}}</div>
+<div role="status" style="flex-shrink: 0; background: #FFFFFF; border: 1px solid #D4CEFA; border-radius: 14px; padding: 2px 4px 2px 12px; display: flex; align-items: center; justify-content: space-between; gap: 8px; box-shadow: 0 4px 12px rgba(91,79,217,.08)">
+<span style="font-size: 12px; color: #453AB8; font-weight: 500; line-height: 1.35">{{playNotice}}</span>
+<button onClick="{{dismissPlayNotice}}" aria-label="Dismiss audio status" style="width: 44px; height: 44px; flex-shrink: 0; border-radius: 22px; border: 0; background: transparent; color: #453AB8; font: 600 18px Inter, sans-serif; cursor: pointer; display: flex; align-items: center; justify-content: center; padding: 0">×</button>
+</div>
 </sc-if>
+
+<div class="feed" style="flex-grow: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 12px; padding-right: 2px; padding-bottom: 4px">
 
 <section style="background: #FFFFFF; border-radius: 22px; padding: 14px 16px; display: flex; flex-direction: column; gap: 10px; box-shadow: 0 6px 18px rgba(31,158,128,.08); border: 1px solid #D7F1E6">
 <div style="display: flex; align-items: center; gap: 8px">
@@ -46,11 +49,11 @@ a{color:#5B4FD9}a:hover{color:#3F35A8}
 <div style="display: flex; flex-direction: column; gap: 8px">
 <div style="display: flex; gap: 8px; align-items: flex-start">
 <span aria-hidden="true" style="width: 6px; height: 6px; border-radius: 3px; background: #1F9E80; margin-top: 6px; flex-shrink: 0"></span>
-<span style="font-size: 13px; color: #2A2640; line-height: 1.4"><strong style="font-weight: 600">Polite openings:</strong> Used <span style="font-family: 'Noto Sans SC', sans-serif; font-weight: 500">你好</span> (nǐ hǎo) and <span style="font-family: 'Noto Sans SC', sans-serif; font-weight: 500">请问</span> (qǐngwèn, excuse me) smoothly.</span>
+<span style="font-size: 13px; color: #2A2640; line-height: 1.4"><strong style="font-weight: 600">Clear ordering:</strong> Ordered <span style="font-family: 'Noto Sans SC', sans-serif; font-weight: 500">十个饺子</span> (shí gè jiǎozi, ten dumplings) smoothly with the right measure word <span style="font-family: 'Noto Sans SC', sans-serif; font-weight: 500">个</span> (gè).</span>
 </div>
 <div style="display: flex; gap: 8px; align-items: flex-start">
 <span aria-hidden="true" style="width: 6px; height: 6px; border-radius: 3px; background: #1F9E80; margin-top: 6px; flex-shrink: 0"></span>
-<span style="font-size: 13px; color: #2A2640; line-height: 1.4"><strong style="font-weight: 600">Clear ordering:</strong> Ordered <span style="font-family: 'Noto Sans SC', sans-serif; font-weight: 500">一份饺子</span> (yī fèn jiǎozi, one order of dumplings) naturally.</span>
+<span style="font-size: 13px; color: #2A2640; line-height: 1.4"><strong style="font-weight: 600">Natural drink reply:</strong> Answered with <span style="font-family: 'Noto Sans SC', sans-serif; font-weight: 500">我要喝绿茶</span> (wǒ yào hē lǜchá, I'd like to drink green tea) right after the tutor's question.</span>
 </div>
 </div>
 </section>
@@ -77,42 +80,45 @@ a{color:#5B4FD9}a:hover{color:#3F35A8}
 <div style="background: #F8F7FD; border-radius: 16px; padding: 11px 12px; display: flex; flex-direction: column; gap: 6px">
 <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px">
 <div style="display: flex; flex-direction: column; gap: 3px; min-width: 0">
-<span style="font-size: 12.5px; color: #A63B46; text-decoration: line-through"><span style="font-family: 'Noto Sans SC', sans-serif">我不要很辣</span> (wǒ bùyào hěn là)</span>
-<span style="font-size: 15px; font-weight: 600; color: #177860"><span style="font-family: 'Noto Sans SC', sans-serif">不要太辣</span> <span style="font-size: 12.5px; font-weight: 500; color: #5B4FD9">bùyào tài là</span></span>
+<span style="font-size: 12.5px; color: #A63B46; text-decoration: line-through"><span style="font-family: 'Noto Sans SC', sans-serif">我不要很辣</span> (wǒ búyào hěn là)</span>
+<span style="font-size: 15px; font-weight: 600; color: #177860"><span style="font-family: 'Noto Sans SC', sans-serif">不要太辣</span> <span style="font-size: 12.5px; font-weight: 500; color: #5B4FD9">búyào tài là</span></span>
 </div>
-<button onClick="{{playFix2}}" aria-label="Play corrected phrase bùyào tài là" style="width: 44px; height: 44px; flex-shrink: 0; border-radius: 22px; border: 0; background: #EFEFFF; display: flex; align-items: center; justify-content: center; cursor: pointer">
+<button onClick="{{playFix2}}" aria-label="Play corrected phrase búyào tài là" style="width: 44px; height: 44px; flex-shrink: 0; border-radius: 22px; border: 0; background: #EFEFFF; display: flex; align-items: center; justify-content: center; cursor: pointer">
 <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#5B4FD9" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9H4z"></path><path d="M16.5 8.5a5 5 0 0 1 0 7"></path></svg>
 </button>
 </div>
-<span style="font-size: 12px; color: #6B6680; line-height: 1.35">After 不要 (bùyào, don't want), use <strong style="font-family: 'Noto Sans SC', sans-serif; color: #2A2640">太</strong> (tài, too) for "not too spicy".</span>
+<span style="font-size: 12px; color: #6B6680; line-height: 1.35">After 不要 (búyào, don't want), use <strong style="font-family: 'Noto Sans SC', sans-serif; color: #2A2640">太</strong> (tài, too) for "not too spicy".</span>
 </div>
 </section>
 
 <section style="background: #FFFFFF; border-radius: 22px; padding: 14px 16px; display: flex; flex-direction: column; gap: 10px; box-shadow: 0 6px 18px rgba(59,116,216,.08)">
-<span style="font-size: 11.5px; font-weight: 600; color: #2F68C4; letter-spacing: .06em">TONES TO WORK ON</span>
+<div style="display: flex; justify-content: space-between; align-items: center">
+<span style="font-size: 11.5px; font-weight: 600; color: #2F68C4; letter-spacing: .06em">PRACTISE SAYING THESE</span>
+<span style="font-size: 11.5px; color: #6B6680">0.80× slow audio</span>
+</div>
 
 <div style="display: flex; align-items: center; gap: 10px; background: #F5F8FF; border-radius: 16px; padding: 10px 12px">
-<div aria-hidden="true" style="width: 44px; height: 44px; flex-shrink: 0; border-radius: 12px; background: #FFFFFF; border: 1px solid #D7E5FC; display: flex; align-items: center; justify-content: center">
-<svg width="32" height="24" viewBox="0 0 32 24" fill="none"><path d="M4 11 C10 19, 18 21, 28 7" stroke="#5B4FD9" stroke-width="2.6" stroke-linecap="round"></path></svg>
+<div style="display: flex; flex-direction: column; gap: 3px; flex-grow: 1; min-width: 0">
+<div style="display: flex; align-items: center; gap: 6px; flex-wrap: wrap">
+<span style="font-size: 14.5px; font-weight: 600; color: #2A2640"><span style="font-family: 'Noto Sans SC', sans-serif">饺子</span> · jiǎozi</span>
+<span style="font-size: 11px; font-weight: 600; color: #2F68C4; background: #E7F0FF; padding: 2px 7px; border-radius: 8px">Speech recognition unsure</span>
 </div>
-<div style="display: flex; flex-direction: column; gap: 2px; flex-grow: 1; min-width: 0">
-<span style="font-size: 14.5px; font-weight: 600; color: #2A2640"><span style="font-family: 'Noto Sans SC', sans-serif">饺子</span> · jiǎozi <span style="font-size: 12px; font-weight: 500; color: #2F68C4">3rd + neutral · dumplings</span></span>
-<span style="font-size: 12px; color: #6B6680; line-height: 1.35">Sounded close to 2nd tone (jiáo). Dip low on 饺 (jiǎo) before light 子 (zi).</span>
+<span style="font-size: 12px; color: #6B6680; line-height: 1.35">Dumplings — needed a second try to transcribe. Tap to hear slowly and repeat aloud.</span>
 </div>
-<button onClick="{{playTone1}}" aria-label="Play pronunciation of jiǎozi" style="width: 44px; height: 44px; flex-shrink: 0; border-radius: 22px; border: 0; background: #FFFFFF; display: flex; align-items: center; justify-content: center; cursor: pointer">
+<button onClick="{{playPractice1}}" aria-label="Play 饺子 (jiǎozi) slowly" style="width: 44px; height: 44px; flex-shrink: 0; border-radius: 22px; border: 0; background: #FFFFFF; display: flex; align-items: center; justify-content: center; cursor: pointer">
 <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#2F68C4" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9H4z"></path><path d="M16.5 8.5a5 5 0 0 1 0 7"></path></svg>
 </button>
 </div>
 
 <div style="display: flex; align-items: center; gap: 10px; background: #F5F8FF; border-radius: 16px; padding: 10px 12px">
-<div aria-hidden="true" style="width: 44px; height: 44px; flex-shrink: 0; border-radius: 12px; background: #FFFFFF; border: 1px solid #D7E5FC; display: flex; align-items: center; justify-content: center">
-<svg width="34" height="24" viewBox="0 0 34 24" fill="none"><path d="M3 5 L14 19" stroke="#5B4FD9" stroke-width="2.5" stroke-linecap="round"></path><path d="M19 6 L31 6" stroke="#2F68C4" stroke-width="2.5" stroke-linecap="round"></path></svg>
+<div style="display: flex; flex-direction: column; gap: 3px; flex-grow: 1; min-width: 0">
+<div style="display: flex; align-items: center; gap: 6px; flex-wrap: wrap">
+<span style="font-size: 14.5px; font-weight: 600; color: #2A2640"><span style="font-family: 'Noto Sans SC', sans-serif">菜单</span> · càidān</span>
+<span style="font-size: 11px; font-weight: 600; color: #2F68C4; background: #E7F0FF; padding: 2px 7px; border-radius: 8px">Used English help</span>
 </div>
-<div style="display: flex; flex-direction: column; gap: 2px; flex-grow: 1; min-width: 0">
-<span style="font-size: 14.5px; font-weight: 600; color: #2A2640"><span style="font-family: 'Noto Sans SC', sans-serif">菜单</span> · càidān <span style="font-size: 12px; font-weight: 500; color: #2F68C4">4th + 1st · menu</span></span>
-<span style="font-size: 12px; color: #6B6680; line-height: 1.35">Keep 单 (dān) high and flat after the sharp fall on 菜 (cài).</span>
+<span style="font-size: 12px; color: #6B6680; line-height: 1.35">Menu — looked up during the chat. Shadow the slow clip once or twice.</span>
 </div>
-<button onClick="{{playTone2}}" aria-label="Play pronunciation of càidān" style="width: 44px; height: 44px; flex-shrink: 0; border-radius: 22px; border: 0; background: #FFFFFF; display: flex; align-items: center; justify-content: center; cursor: pointer">
+<button onClick="{{playPractice2}}" aria-label="Play 菜单 (càidān) slowly" style="width: 44px; height: 44px; flex-shrink: 0; border-radius: 22px; border: 0; background: #FFFFFF; display: flex; align-items: center; justify-content: center; cursor: pointer">
 <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#2F68C4" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9H4z"></path><path d="M16.5 8.5a5 5 0 0 1 0 7"></path></svg>
 </button>
 </div>
@@ -120,9 +126,10 @@ a{color:#5B4FD9}a:hover{color:#3F35A8}
 
 <section style="background: #FFFFFF; border-radius: 22px; padding: 14px 16px; display: flex; flex-direction: column; gap: 10px; box-shadow: 0 6px 18px rgba(47,124,196,.10); border: 1px solid #D5E8FA">
 <div style="display: flex; justify-content: space-between; align-items: center">
-<span style="font-size: 11.5px; font-weight: 600; color: #2F7CC4; letter-spacing: .06em">NEW WORDS FOR VOCABULARY</span>
-<span style="font-size: 12px; font-weight: 600; color: #2F7CC4">{{selectedCount}} selected</span>
+<span style="font-size: 11.5px; font-weight: 600; color: #2364A3; letter-spacing: .06em">NEW WORDS FOR VOCABULARY</span>
+<span style="font-size: 12px; font-weight: 600; color: #2364A3">{{selectedCount}} selected</span>
 </div>
+<span style="font-size: 12px; color: #6B6680; line-height: 1.35; margin-top: -4px">Added to Vocabulary → Saved as new items, keeping each word's HSK level.</span>
 
 <div style="display: flex; flex-direction: column; gap: 8px">
 <sc-for list="{{words}}" as="w" hint-placeholder-count="4">
@@ -131,15 +138,15 @@ a{color:#5B4FD9}a:hover{color:#3F35A8}
 <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="{{w.checkStroke}}" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg>
 </span>
 <div style="display: flex; flex-direction: column; gap: 1px; flex-grow: 1; min-width: 0">
-<span style="font-size: 15px; font-weight: 600; color: #2A2640"><span style="font-family: 'Noto Sans SC', sans-serif">{{w.zh}}</span> <span style="font-size: 12.5px; font-weight: 500; color: #2F7CC4">{{w.py}}</span></span>
+<span style="font-size: 15px; font-weight: 600; color: #2A2640"><span style="font-family: 'Noto Sans SC', sans-serif">{{w.zh}}</span> <span style="font-size: 12.5px; font-weight: 500; color: #2364A3">{{w.py}}</span></span>
 <span style="font-size: 12px; color: #6B6680">{{w.en}}</span>
 </div>
-<span style="font-size: 11px; font-weight: 600; color: #2F7CC4; background: #EAF6FF; padding: 3px 8px; border-radius: 8px; flex-shrink: 0">{{w.hsk}}</span>
+<span style="font-size: 11px; font-weight: 600; color: #2364A3; background: #EAF6FF; padding: 3px 8px; border-radius: 8px; flex-shrink: 0">{{w.hsk}}</span>
 </button>
 </sc-for>
 </div>
 
-<button onClick="{{sendWords}}" style="height: 46px; border-radius: 14px; border: 0; background: {{sendBg}}; color: #FFFFFF; font: 600 14.5px Inter, sans-serif; cursor: pointer">{{sendLabel}}</button>
+<button onClick="{{saveWords}}" aria-disabled="{{saveDisabled}}" style="height: 46px; border-radius: 14px; border: 0; background: {{saveBg}}; color: {{saveColor}}; font: 600 14.5px Inter, sans-serif; cursor: {{saveCursor}}">{{saveLabel}}</button>
 </section>
 
 </div>
@@ -156,18 +163,19 @@ class Component extends DCLogic {
     super(p);
     this.state = {
       picked: { '碗': true, '菜单': true, '饮料': true },
-      sent: false,
+      saved: false,
       playNotice: ''
     };
-    this.sendWords = () => {
+    this.saveWords = () => {
       var n = Object.keys(this.state.picked).length;
       if (!n) return;
-      this.setState({ sent: true });
+      this.setState({ saved: true });
     };
     this.playFix1 = () => this.setState({ playNotice: 'Playing: 两碗米饭 (liǎng wǎn mǐfàn) — UI preview' });
-    this.playFix2 = () => this.setState({ playNotice: 'Playing: 不要太辣 (bùyào tài là) — UI preview' });
-    this.playTone1 = () => this.setState({ playNotice: 'Playing slow tone: 饺子 (jiǎozi, 3rd + neutral) — UI preview' });
-    this.playTone2 = () => this.setState({ playNotice: 'Playing slow tone: 菜单 (càidān, 4th + 1st) — UI preview' });
+    this.playFix2 = () => this.setState({ playNotice: 'Playing: 不要太辣 (búyào tài là) — UI preview' });
+    this.playPractice1 = () => this.setState({ playNotice: 'Playing slowly (0.80×): 饺子 (jiǎozi) — UI preview' });
+    this.playPractice2 = () => this.setState({ playNotice: 'Playing slowly (0.80×): 菜单 (càidān) — UI preview' });
+    this.dismissPlayNotice = () => this.setState({ playNotice: '' });
   }
   renderVals() {
     var self = this, st = this.state;
@@ -182,35 +190,40 @@ class Component extends DCLogic {
       return {
         zh: w.zh, py: w.py, en: w.en, hsk: w.hsk, on: on,
         bg: on ? '#F2F9FF' : '#FFFFFF',
-        border: on ? '#2F7CC4' : '#E3EBF5',
-        boxBg: on ? '#2F7CC4' : '#FFFFFF',
-        boxBorder: on ? '#2F7CC4' : '#B8CBE0',
+        border: on ? '#2466A6' : '#E3EBF5',
+        boxBg: on ? '#2466A6' : '#FFFFFF',
+        boxBorder: on ? '#2466A6' : '#B8CBE0',
         checkStroke: on ? '#FFFFFF' : 'transparent',
         toggle: function () {
           var next = Object.assign({}, st.picked);
           if (next[w.zh]) delete next[w.zh]; else next[w.zh] = true;
-          self.setState({ picked: next, sent: false });
+          self.setState({ picked: next, saved: false });
         }
       };
     });
     var count = Object.keys(st.picked).length;
-    var sendLabel = st.sent
-      ? 'Sent ' + count + (count === 1 ? ' word' : ' words') + ' to Vocabulary ✓'
+    var saveLabel = st.saved
+      ? 'Saved ' + count + (count === 1 ? ' word' : ' words') + ' to Vocabulary ✓'
       : count
-        ? 'Send ' + count + (count === 1 ? ' word' : ' words') + ' to Vocabulary'
+        ? 'Save ' + count + (count === 1 ? ' word' : ' words') + ' to Vocabulary'
         : 'Select words to save';
-    var sendBg = st.sent ? '#1F9E80' : count ? '#2F7CC4' : '#A7B8CC';
+    var saveBg = st.saved ? '#157A62' : count ? '#2466A6' : '#DCE4EE';
+    var saveColor = count ? '#FFFFFF' : '#2A2640';
     return {
       words: words,
       selectedCount: count,
-      sendWords: this.sendWords,
-      sendLabel: sendLabel,
-      sendBg: sendBg,
+      saveWords: this.saveWords,
+      saveLabel: saveLabel,
+      saveBg: saveBg,
+      saveColor: saveColor,
+      saveDisabled: !count,
+      saveCursor: count ? 'pointer' : 'default',
       playNotice: st.playNotice,
+      dismissPlayNotice: this.dismissPlayNotice,
       playFix1: this.playFix1,
       playFix2: this.playFix2,
-      playTone1: this.playTone1,
-      playTone2: this.playTone2
+      playPractice1: this.playPractice1,
+      playPractice2: this.playPractice2
     };
   }
 }

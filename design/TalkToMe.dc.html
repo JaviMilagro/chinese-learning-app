@@ -38,11 +38,14 @@ a{color:#5B4FD9}a:hover{color:#3F35A8}
 </header>
 
 <sc-if value="{{showLevels}}" hint-placeholder-val="{{ false }}">
-<div role="radiogroup" aria-label="Choose HSK difficulty level" style="background: #FFFFFF; border-radius: 18px; padding: 10px 12px; display: flex; flex-direction: column; gap: 8px; box-shadow: 0 6px 18px rgba(91,79,217,.10)">
-<span style="font-size: 11px; font-weight: 600; color: #6B6680; letter-spacing: .06em">ADAPT CONVERSATION TO LEVEL</span>
-<div style="display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 6px">
-<sc-for list="{{hskList}}" as="lv" hint-placeholder-count="6">
-<button onClick="{{lv.pick}}" aria-pressed="{{lv.on}}" aria-label="HSK {{lv.n}}" style="height: 44px; border-radius: 12px; border: 1.5px solid {{lv.border}}; background: {{lv.bg}}; color: {{lv.color}}; font: 600 14px Inter, sans-serif; cursor: pointer; padding: 0">{{lv.n}}</button>
+<div style="position: absolute; top: 104px; left: 20px; right: 20px; z-index: 20; background: #FFFFFF; border: 1.5px solid #D9D4FA; border-radius: 20px; padding: 12px; display: flex; flex-direction: column; gap: 10px; box-shadow: 0 14px 36px rgba(42,38,64,.16)">
+<div style="display: flex; justify-content: space-between; align-items: center">
+<span style="font-size: 11px; font-weight: 600; color: #6B6680; letter-spacing: .06em">ADAPT CONVERSATION TO HSK 3.0 LEVEL</span>
+<button onClick="{{toggleLevels}}" aria-label="Close level picker" style="width: 44px; height: 44px; margin: -12px -8px -12px 0; border: 0; background: transparent; color: #5B4FD9; font: 600 18px Inter, sans-serif; cursor: pointer; display: flex; align-items: center; justify-content: center; padding: 0">×</button>
+</div>
+<div role="radiogroup" aria-label="Choose HSK difficulty level" style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px">
+<sc-for list="{{hskList}}" as="lv" hint-placeholder-count="7">
+<button role="radio" onClick="{{lv.pick}}" aria-checked="{{lv.on}}" aria-label="HSK {{lv.n}}" style="height: 44px; border-radius: 12px; border: 1.5px solid {{lv.border}}; background: {{lv.bg}}; color: {{lv.color}}; font: 600 14px Inter, sans-serif; cursor: pointer; padding: 0; grid-column: {{lv.span}}">HSK {{lv.n}}</button>
 </sc-for>
 </div>
 </div>
@@ -64,9 +67,9 @@ a{color:#5B4FD9}a:hover{color:#3F35A8}
 <span style="font-size: 11px; font-weight: 600; color: #6B6680; letter-spacing: .06em">CHOOSE A SCENARIO</span>
 <span style="font-size: 12px; color: #5B4FD9; font-weight: 500">{{selectedZh}}</span>
 </div>
-<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px">
+<div role="radiogroup" aria-label="Choose a scenario" style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px">
 <sc-for list="{{topics}}" as="t" hint-placeholder-count="4">
-<button class="card-btn" onClick="{{t.pick}}" aria-pressed="{{t.on}}" style="text-align: left; min-height: 108px; border-radius: 22px; border: 2px solid {{t.border}}; background: {{t.bg}}; padding: 14px; display: flex; flex-direction: column; gap: 4px; cursor: pointer; box-shadow: {{t.shadow}}">
+<button role="radio" class="card-btn" onClick="{{t.pick}}" aria-checked="{{t.on}}" style="text-align: left; min-height: 108px; border-radius: 22px; border: 2px solid {{t.border}}; background: {{t.bg}}; padding: 14px; display: flex; flex-direction: column; gap: 4px; cursor: pointer; box-shadow: {{t.shadow}}">
 <div style="display: flex; justify-content: space-between; align-items: center; width: 100%; margin-bottom: 2px">
 <span style="font-family: 'Noto Sans SC', sans-serif; font-size: 13px; font-weight: 600; color: {{t.accent}}">{{t.zh}}</span>
 <span aria-hidden="true" style="width: 20px; height: 20px; border-radius: 10px; background: {{t.dotBg}}; display: flex; align-items: center; justify-content: center">
@@ -88,7 +91,7 @@ a{color:#5B4FD9}a:hover{color:#3F35A8}
 </div>
 <div role="radiogroup" aria-label="English help level" style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; background: #F4F3FB; border-radius: 14px; padding: 4px">
 <sc-for list="{{helps}}" as="h" hint-placeholder-count="3">
-<button onClick="{{h.pick}}" aria-pressed="{{h.on}}" style="height: 44px; border-radius: 11px; border: 0; background: {{h.bg}}; color: {{h.color}}; font: 600 13px Inter, sans-serif; cursor: pointer; box-shadow: {{h.shadow}}">{{h.label}}</button>
+<button role="radio" onClick="{{h.pick}}" aria-checked="{{h.on}}" style="height: 44px; border-radius: 11px; border: 0; background: {{h.bg}}; color: {{h.color}}; font: 600 13px Inter, sans-serif; cursor: pointer; box-shadow: {{h.shadow}}">{{h.label}}</button>
 </sc-for>
 </div>
 <p style="margin: 0; font-size: 12.5px; color: #6B6680; line-height: 1.4">{{helpNote}}</p>
@@ -110,7 +113,7 @@ class Component extends DCLogic {
     this.cv = null;
     this.raf = 0;
     this.setCanvas = (el) => { this.cv = el; };
-    this.state = { hsk: 3, showLevels: false, topic: 'order', help: 'stuck' };
+    this.state = { hsk: '3', showLevels: false, topic: 'order', help: 'stuck' };
     this.toggleLevels = () => this.setState({ showLevels: !this.state.showLevels });
   }
   componentDidMount() { this.startOrb(); }
@@ -181,22 +184,24 @@ class Component extends DCLogic {
   renderVals() {
     var self = this, st = this.state;
     var hskMeta = {
-      1: { pace: 'Slow & clear', desc: '~150 core words · Short 4–6 word turns', recHelp: 'guided' },
-      2: { pace: 'Gentle pace', desc: '~300 words · Simple daily sentences', recHelp: 'guided' },
-      3: { pace: 'Natural pace', desc: '~600 words · Everyday topics & follow-ups', recHelp: 'stuck' },
-      4: { pace: 'Conversational', desc: '~1,200 words · Opinions & idioms', recHelp: 'stuck' },
-      5: { pace: 'Fluent flow', desc: '~2,500 words · Nuance & natural phrasing', recHelp: 'none' },
-      6: { pace: 'Native speed', desc: '5,000+ words · Unscripted discussion', recHelp: 'none' }
+      '1': { pace: 'Slow & clear', desc: '300 cumulative words · Short 4–6 word turns', recHelp: 'guided' },
+      '2': { pace: 'Gentle pace', desc: '500 cumulative words · Simple daily sentences', recHelp: 'guided' },
+      '3': { pace: 'Natural pace', desc: '1,000 cumulative words · Everyday topics & follow-ups', recHelp: 'stuck' },
+      '4': { pace: 'Conversational', desc: '2,000 cumulative words · Opinions & connected turns', recHelp: 'stuck' },
+      '5': { pace: 'Fluent flow', desc: '3,600 cumulative words · Nuance & natural phrasing', recHelp: 'none' },
+      '6': { pace: 'Advanced flow', desc: '5,400 cumulative words · Natural idioms & discussion', recHelp: 'none' },
+      '7–9': { pace: 'Native speed', desc: '11,000 cumulative words · Unscripted discussion', recHelp: 'none' }
     }[st.hsk];
-    var hskList = [1, 2, 3, 4, 5, 6].map(function (n) {
+    var hskList = ['1', '2', '3', '4', '5', '6', '7–9'].map(function (n) {
       var on = st.hsk === n;
       return {
         n: n, on: on,
+        span: n === '7–9' ? 'span 2' : 'auto',
         bg: on ? '#5B4FD9' : '#F6F5FB',
         border: on ? '#5B4FD9' : '#E3E2F2',
         color: on ? '#FFFFFF' : '#2A2640',
         pick: function () {
-          var rec = n <= 2 ? 'guided' : n <= 4 ? 'stuck' : 'none';
+          var rec = (n === '1' || n === '2') ? 'guided' : (n === '3' || n === '4') ? 'stuck' : 'none';
           self.setState({ hsk: n, help: rec, showLevels: false });
         }
       };
