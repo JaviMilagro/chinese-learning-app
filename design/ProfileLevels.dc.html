@@ -146,7 +146,7 @@ class Component extends DCLogic {
       this.clearToastTimer();
       this.setState({
         currentLevel: target,
-        focusLevel: 0,
+        focusLevel: null, // nothing focused after a switch (null, never 0: levelById(0) throws)
         toast: 'Switched to ' + targetDef.label + ' · Ready to practise'
       });
       this.toastTimer = setTimeout(() => {
@@ -179,18 +179,18 @@ class Component extends DCLogic {
   canSwitchTo(targetLevel, highestUnlocked) {
     return !!this.findLevel(targetLevel) && targetLevel <= highestUnlocked;
   }
-  // One wording for the pass line everywhere (same as Test Me's passMark).
-  passSummary(levelId) {
+  // Short unlock sentence (no nested brackets). HSK 5–6 have no official pass line: the app uses 180 / 300 as its own unlock benchmark.
+  unlockRule(levelId, nextLabel) {
     var cfg = this.examPass[levelId];
-    if (!cfg || !cfg.passScore) return 'Band only';
-    return cfg.passScore + ' / ' + cfg.maxScore + (cfg.official ? '' : ' benchmark (no official pass)');
+    var lv = this.levelById(levelId);
+    if (!cfg || !cfg.passScore) return 'Take the ' + lv.label + ' mock to unlock ' + nextLabel;
+    return 'Score ' + cfg.passScore + ' / ' + cfg.maxScore + ' on the ' + lv.label + ' mock' + (cfg.official ? '' : ' (app benchmark)') + ' to unlock ' + nextLabel;
   }
   renderVals() {
     var self = this, st = this.state;
     var cur = this.levelById(st.currentLevel);
     var highest = this.levelById(st.highestUnlocked);
-    var focus = this.levelById(st.focusLevel);
-    var unlockPass = this.passSummary(highest.level);
+    var focus = st.focusLevel === null ? null : this.levelById(st.focusLevel);
     var rows = this.levels.map(function (l) {
       var isCurrent = l.level === cur.level;
       var isUnlocked = !isCurrent && self.canSwitchTo(l.level, highest.level);
@@ -208,7 +208,7 @@ class Component extends DCLogic {
           : 'Previously unlocked · tap to switch back freely';
         pill = 'Open';
       } else if (isNextToUnlock) {
-        sub = 'Pass the ' + highest.label + ' mock (' + unlockPass + ') to unlock';
+        sub = self.unlockRule(highest.level, l.label);
         pill = 'Locked';
       } else {
         var prevDef = self.prevLevel(l.level);
@@ -246,7 +246,7 @@ class Component extends DCLogic {
     var focusBody = '';
     if (showLockedCard && focus) {
       focusBody = isFocusNext
-        ? ('Pass the ' + highest.label + ' mock (' + unlockPass + ') to unlock ' + focus.label + ', or preview its words first.')
+        ? (this.unlockRule(highest.level, focus.label) + ', or preview its words first.')
         : ('Unlock step by step via mocks, or take a placement test for ' + focus.label + ' (retake allowed once every ' + this.placementCooldownDays + ' days).');
     }
     var movingUpWithinUnlocked = showSwitchCard && focus.level > cur.level;

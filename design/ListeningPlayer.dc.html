@@ -342,7 +342,7 @@ class Component extends DCLogic {
     this.toggleSpeed = () => {
       if (this.state.examMode) return;
       var nextSlow = !this.state.slow;
-      this.setState({ slow: nextSlow, note: nextSlow ? ('Slow speed · ' + SLOW_LABEL) : 'Normal speed · 1×' });
+      this.setState({ slow: nextSlow, note: nextSlow ? ('Slow speed · ' + SLOW_LABEL) : 'Normal speed · ' + fmtRate(1) });
       if (this.state.playing) { this.stopTimer(); this.startTimer(nextSlow, false); }
     };
     this.replaySentence = () => {
@@ -461,7 +461,7 @@ class Component extends DCLogic {
       else if (st.examDone) status = EXAM_MAX_PLAYS + ' of ' + EXAM_MAX_PLAYS + ' played · answer now';
       else status = 'Tap play · ' + playsPhrase + ' (no pause)';
     } else {
-      status = st.note || (st.playing ? (st.slow ? ('Playing… · ' + SLOW_LABEL) : 'Playing… · 1×') : 'Ready to play');
+      status = st.note || (st.playing ? (st.slow ? ('Playing… · ' + SLOW_LABEL) : 'Playing… · ' + fmtRate(1)) : 'Ready to play');
     }
     var playLocked = st.examMode && (st.playing || st.examDone);
     var playAria = st.examMode
@@ -501,8 +501,8 @@ class Component extends DCLogic {
       togglePlay: this.togglePlay,
       toggleSpeed: this.toggleSpeed,
       replaySentence: this.replaySentence,
-      speedLabel: st.slow ? SLOW_LABEL : '1×',
-      speedAria: st.examMode ? 'Speed locked at 1× in exam conditions' : (st.slow ? ('Playback speed ' + SLOW_LABEL + ', tap for 1×') : ('Playback speed 1×, tap for ' + SLOW_LABEL)),
+      speedLabel: st.slow ? SLOW_LABEL : fmtRate(1),
+      speedAria: st.examMode ? 'Speed locked at ' + fmtRate(1) + ' in exam conditions' : (st.slow ? ('Playback speed ' + SLOW_LABEL + ', tap for ' + fmtRate(1)) : ('Playback speed ' + fmtRate(1) + ', tap for ' + SLOW_LABEL)),
       speedBg: st.slow ? '#E1F6EE' : '#F3FBF8',
       speedBorder: st.slow ? '#1F9E80' : '#D3ECE3',
       speedColor: st.slow ? '#146E58' : '#2A2640',

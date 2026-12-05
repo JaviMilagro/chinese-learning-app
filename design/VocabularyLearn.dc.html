@@ -354,9 +354,9 @@ class Component extends DCLogic {
     var mwText = mwCh ? (mwCh + ' (' + (this.MW_PINYIN[mwCh] || '') + ')') : '';
     var isNewSense = w.newSenseAt === this.activeLevel;
     var activeLv = this.levelById(this.activeLevel);
-    var activeLabel = activeLv ? activeLv.label : '';
+    var activeLabel = activeLv.label;
     var wordLv = this.levelById(w.level);
-    var wordLevelLabel = wordLv ? wordLv.label : '';
+    var wordLevelLabel = wordLv.label;
     var isPurple = w.noteTone === 'purple';
     var addDays = this.learnNextState('add').intervalDays;
     var knownDays = this.learnNextState('known').intervalDays;

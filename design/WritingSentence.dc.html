@@ -150,7 +150,7 @@ a{color:#5B4FD9}a:hover{color:#3F35A8}
 <span style="font-family: 'Noto Sans SC', Inter, sans-serif; font-size: 14px; color: {{r.textCol}}; line-height: 1.5">{{r.text}}</span>
 </div>
 </sc-for>
-<span style="font-size: 11px; color: #6B6680">Format check only (target word, at least 6 字 zì). Not an official HSK score.</span>
+<span style="font-size: 11px; color: #6B6680">Format check only (target word, at least {{minHanzi}} 字 zì). Not an official HSK score.</span>
 </section>
 <div style="margin-top: auto; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; flex-shrink: 0">
 <button type="button" onClick="{{restart}}" style="height: 48px; border-radius: 14px; border: 1.5px solid #CFC6F7; background: rgba(255,255,255,.92); color: #5B4FD9; font: 600 13.5px Inter, sans-serif; cursor: pointer">Practise again</button>
@@ -179,12 +179,18 @@ var PROMPTS = [
   }
 ];
 
-// Format check only: the target word and at least 6 hanzi. The real AI check runs in the app.
+// Format check only: the target word and at least MIN_SENTENCE_HANZI hanzi. The real AI check runs in the app.
+var MIN_SENTENCE_HANZI = 6;
+var SUMMARY_STATUS = {
+  ok: { label: 'Format OK', bg: '#E6F6EE', col: '#156642' },
+  revise: { label: 'Needs revision', bg: '#FFF3DF', col: '#8A4C08' },
+  empty: { label: 'Not written', bg: '#F3EFF7', col: '#57526B' }
+};
 function checkFormat(prompt, text) {
   var compact = (text || '').replace(/\s+/g, '');
   var hanzi = compact.replace(/[^\u4e00-\u9fff]/g, '');
   var hasWord = compact.indexOf(prompt.word) !== -1;
-  var isLongEnough = hanzi.length >= 6;
+  var isLongEnough = hanzi.length >= MIN_SENTENCE_HANZI;
   return {
     hanziCount: hanzi.length,
     hasWord: hasWord,
@@ -211,7 +217,7 @@ class Component extends DCLogic {
   }
   renderVals() {
     var st = this.state;
-    var prompt = PROMPTS[st.idx] || PROMPTS[0];
+    var prompt = PROMPTS[st.idx];
     var total = PROMPTS.length;
     var fc = checkFormat(prompt, st.text);
     var hasWord = fc.hasWord, isLongEnough = fc.isLongEnough, formatOk = fc.formatOk;
@@ -220,23 +226,25 @@ class Component extends DCLogic {
     var doneRows = PROMPTS.map(function (pr, i) {
       var t = st.answers[i] || '';
       var c = checkFormat(pr, t);
-      var status = !t.trim() ? 'Not written' : (c.formatOk ? 'Format OK' : 'Needs revision');
+      var statusKey = !t.trim() ? 'empty' : (c.formatOk ? 'ok' : 'revise');
+      var status = SUMMARY_STATUS[statusKey];
       return {
+        statusKey: statusKey,
         word: pr.word,
         wordPinyin: pr.wordPinyin,
         text: t.trim() ? t : '—',
         textCol: t.trim() ? '#2A2640' : '#6B6680',
-        status: status,
-        badgeBg: status === 'Format OK' ? '#E6F6EE' : (status === 'Needs revision' ? '#FFF3DF' : '#F3EFF7'),
-        badgeCol: status === 'Format OK' ? '#156642' : (status === 'Needs revision' ? '#8A4C08' : '#57526B')
+        status: status.label,
+        badgeBg: status.bg,
+        badgeCol: status.col
       };
     });
-    var okCount = doneRows.filter(function (r) { return r.status === 'Format OK'; }).length;
+    var okCount = doneRows.filter(function (r) { return r.statusKey === 'ok'; }).length;
     var fbBadge = !formatOk ? 'Needs revision' : (isModel ? 'Estimated · Strong sentence' : 'Format check passed');
     var fbSummary = !hasWord
       ? 'Your sentence does not include ' + prompt.word + ' (' + prompt.wordPinyin + ') yet.'
       : (!isLongEnough
-        ? 'Try a complete sentence (at least 6 字, zì) describing the picture.'
+        ? 'Try a complete sentence (at least ' + MIN_SENTENCE_HANZI + ' 字, zì) describing the picture.'
         : (isModel
           ? 'Natural HSK 3 sentence using ' + prompt.word + ' (' + prompt.wordPinyin + ') and matching the scene.'
           : 'Uses ' + prompt.word + ' (' + prompt.wordPinyin + ') in ' + fc.hanziCount + ' 字 (zì). In the app, the AI check grades grammar, words and fit to the picture here.'));
@@ -244,6 +252,7 @@ class Component extends DCLogic {
     return {
       progressText: st.done ? 'Done' : ((st.idx + 1) + ' / ' + total),
       progressWidth: st.done ? '100%' : (Math.round(((st.idx + 1) / total) * 100) + '%'),
+      minHanzi: MIN_SENTENCE_HANZI,
       isDone: st.done,
       notDone: !st.done,
       finish: this.finish,

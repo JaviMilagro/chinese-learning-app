@@ -232,6 +232,22 @@ a{color:#5B4FD9}a:hover{color:#3F35A8}
 </div>
 </x-dc>
 <script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+var TONE_PASS = { bar: '#2FA36B', text: '#1F7A55', bg: '#E3F4EB' };
+var TONE_BELOW = { bar: '#E07A4B', text: '#A8451B', bg: '#FFF0E6' };
+var TONE_NEUTRAL = { bar: '#8E88A8', text: '#57526B', bg: '#F3EFF7' };
+// Pass line as a percentage, or null when the level has no pass line (HSK 7–9 shows bands).
+function passPctOf(maxScore, passScore) {
+  return maxScore && passScore ? Math.round((passScore / maxScore) * 100) : null;
+}
+// Colour of a score against the pass line; neutral when there is no pass line.
+function scoreTone(pct, passPct) {
+  if (passPct === null) return TONE_NEUTRAL;
+  return pct >= passPct ? TONE_PASS : TONE_BELOW;
+}
+// Colour of a pass/fail verdict, decided on the exact score (179/300 is below 180 even though it rounds to 60%).
+function verdictTone(passed) {
+  return passed ? TONE_PASS : TONE_BELOW;
+}
 class Component extends DCLogic {
   constructor(p) {
     super(p);
@@ -306,14 +322,16 @@ class Component extends DCLogic {
   // One wording for the pass line everywhere (same as Test Me's passMark).
   passSummary(levelId) {
     var cfg = this.examPass[levelId];
-    if (!cfg || !cfg.passScore) return 'Band only';
+    if (!cfg) throw new Error('No exam config for HSK level: ' + levelId);
+    if (!cfg.passScore) return 'Band only';
     return cfg.passScore + ' / ' + cfg.maxScore + (cfg.official ? '' : ' benchmark (no official pass)');
   }
-  // Same rule as the Test Me screens: at or above the level's pass line (60% at HSK 1–6) is green, below it orange.
-  scoreTone(pct, passPct) {
-    return pct >= passPct
-      ? { bar: '#2FA36B', text: '#1F7A55', bg: '#E3F4EB' }
-      : { bar: '#E07A4B', text: '#A8451B', bg: '#FFF0E6' };
+  // Short unlock sentence (no nested brackets). HSK 5–6 have no official pass line: the app uses 180 / 300 as its own unlock benchmark.
+  unlockRule(levelId, nextLabel) {
+    var cfg = this.examPass[levelId];
+    var lv = this.levelById(levelId);
+    if (!cfg || !cfg.passScore) return 'Take the ' + lv.label + ' mock to unlock ' + nextLabel;
+    return 'Score ' + cfg.passScore + ' / ' + cfg.maxScore + ' on the ' + lv.label + ' mock' + (cfg.official ? '' : ' (app benchmark)') + ' to unlock ' + nextLabel;
   }
   validateDisplayName(raw) {
     var trimmed = (raw || '').trim();
@@ -336,12 +354,12 @@ class Component extends DCLogic {
     var highest = this.levelById(pf.highestUnlocked);
     var next = this.findLevel(cur.level + 1);
     var exam = this.examPass[cur.level];
-    var passPct = exam.maxScore && exam.passScore ? Math.round((exam.passScore / exam.maxScore) * 100) : null;
+    var passPct = passPctOf(exam.maxScore, exam.passScore);
     var mockSections = pf.lastMock.sections.map(function (s) {
       return {
         name: s.name,
         score: s.score,
-        color: self.scoreTone(s.score, passPct).text
+        color: scoreTone(s.score, passPct).text
       };
     });
     var mockTotal = mockSections.reduce(function (sum, s) { return sum + s.score; }, 0);
@@ -349,7 +367,7 @@ class Component extends DCLogic {
     var passLinePct = exam.maxScore && exam.passScore ? (passPct + '%') : '0%';
     var ptsLeft = exam.passScore ? Math.max(0, exam.passScore - mockTotal) : 0;
     var passed = exam.passScore ? mockTotal >= exam.passScore : false;
-    var mockTone = this.scoreTone(passed ? 100 : 0, passPct); // colour follows the exact pass verdict, not the rounded percentage
+    var mockTone = verdictTone(passed);
     var passShort = this.passSummary(cur.level);
     var vocabStarted = pf.vocab.mastered + pf.vocab.learning;
     var validDraftName = this.validateDisplayName(st.draftName);
@@ -359,7 +377,7 @@ class Component extends DCLogic {
       ? ('Next level: ' + next.label + ' (' + next.words.toLocaleString('en-US') + ' words)')
       : ('Top level unlocked · ' + cur.label + ' (' + cur.words.toLocaleString('en-US') + ' words)');
     var nextRule = next
-      ? ('Pass the ' + cur.label + ' mock (' + passShort + ') to unlock ' + next.label + '.')
+      ? (this.unlockRule(cur.level, next.label) + '.')
       : ('Take a ' + cur.label + ' mock any time to check your estimated band.');
     var canDelete = (st.deleteConfirm || '').trim().toUpperCase() === 'DELETE';
     return {

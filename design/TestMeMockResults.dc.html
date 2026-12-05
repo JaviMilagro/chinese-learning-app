@@ -175,10 +175,21 @@ function passMark(bp) {
   var line = bp.passScore + ' / ' + bp.maxScore;
   return bp.official ? line : (line + ' benchmark (no official pass)');
 }
+var TONE_PASS = { bar: '#2FA36B', text: '#1F7A55', bg: '#E3F4EB' };
+var TONE_BELOW = { bar: '#E07A4B', text: '#A8451B', bg: '#FFF0E6' };
+var TONE_NEUTRAL = { bar: '#8E88A8', text: '#57526B', bg: '#F3EFF7' };
+// Pass line as a percentage, or null when the level has no pass line (HSK 7–9 shows bands).
+function passPctOf(maxScore, passScore) {
+  return maxScore && passScore ? Math.round((passScore / maxScore) * 100) : null;
+}
+// Colour of a score against the pass line; neutral when there is no pass line.
 function scoreTone(pct, passPct) {
-  return pct >= passPct
-    ? { bar: '#2FA36B', text: '#1F7A55', bg: '#E3F4EB' }
-    : { bar: '#E07A4B', text: '#A8451B', bg: '#FFF0E6' };
+  if (passPct === null) return TONE_NEUTRAL;
+  return pct >= passPct ? TONE_PASS : TONE_BELOW;
+}
+// Colour of a pass/fail verdict, decided on the exact score (179/300 is below 180 even though it rounds to 60%).
+function verdictTone(passed) {
+  return passed ? TONE_PASS : TONE_BELOW;
 }
 class Component extends DCLogic {
   constructor(p) {
@@ -188,7 +199,7 @@ class Component extends DCLogic {
   renderVals() {
     var self = this, st = this.state;
     var bp = EXAM_BLUEPRINT;
-    var passPct = Math.round((bp.passScore / bp.maxScore) * 100);
+    var passPct = passPctOf(bp.maxScore, bp.passScore);
     var curLv = levelById(LAST_MOCK.level);
     var maxLevel = LEVELS[LEVELS.length - 1].level;
     var nextLv = LAST_MOCK.level < maxLevel ? levelById(LAST_MOCK.level + 1) : null;
@@ -228,14 +239,14 @@ class Component extends DCLogic {
       };
     });
     var passed = totalScore >= bp.passScore;
-    var verdictTone = scoreTone(passed ? 100 : 0, passPct); // colour follows the exact pass verdict, not the rounded percentage
+    var vTone = verdictTone(passed);
     var ptsLeft = bp.passScore - totalScore;
     var unlockLabel = nextLv ? (nextLv.label + ' unlocked') : 'Passed';
     return {
       passRuleLine: (bp.official ? ('Official ' + curLv.label + ' pass line is ') : (curLv.label + ': ')) + passMark(bp) + '.',
       verdict: passed ? unlockLabel : (ptsLeft + (ptsLeft === 1 ? ' pt' : ' pts') + ' to pass'),
-      verdictBg: verdictTone.bg,
-      verdictColor: verdictTone.text,
+      verdictBg: vTone.bg,
+      verdictColor: vTone.text,
       totalScore: totalScore,
       maxScore: bp.maxScore,
       passLine: bp.passScore,

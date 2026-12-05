@@ -294,7 +294,7 @@ Real CTI report scores use proprietary IRT scaling; Test Me therefore labels eve
 - **Total & Pass Display (all 4 official report layouts, formatted via shared `passMark(bp)` from `{ maxScore, passScore, official }`):**
   - **HSK 1:** `Listening + Reading` out of **200** · Pass mark **`120 / 200`**.
   - **HSK 2–4:** `Listening + Reading + Writing` out of **300** · Pass mark **`180 / 300`**. Passing unlocks the next HSK level (`highest_unlocked_level = max(highest_unlocked_level, level + 1)`).
-  - **HSK 5–6:** `Listening + Reading + Writing` out of **300** · Display **`180 / 300 benchmark (no official pass)`** (UNVERIFIED secondary benchmark) — never a hard pass/fail verdict.
+  - **HSK 5–6:** `Listening + Reading + Writing` out of **300** · Display **`180 / 300 benchmark (no official pass)`** (UNVERIFIED secondary benchmark). It is never presented as an official pass/fail; the app uses it only as its own unlock rule: reaching it unlocks the next level, worded "Score 180 / 300 on the HSK 5 mock (app benchmark) to unlock HSK 6". Decided by the coordinator on 6 Dec 2026, matching `docs/account.md`.
   - **HSK 7–9:** Five `0–100` section bars (`Listening`, `Reading`, `Writing`, `Translation`, `Speaking`) · Display **`Band only`** plus estimated band (`Below HSK 7`, `HSK 7`, `HSK 8`, `HSK 9`) derived from the mean of the five bars (`<60` / `60–74` / `75–87` / `≥88` as a transparent app heuristic, explicitly marked estimated — no pass/fail verdict).
 - **Results Page Hierarchy (`TestMeMockResults.dc.html`):**
   1. **Top:** Official-style score report card (section scores /100, total /200 or /300 or band, pass line, level-unlock badge when passed).

@@ -231,7 +231,7 @@ class Component extends DCLogic {
 
     var total = computed.length;
     var curLv = this.levelById(this.activeLevel);
-    var curLabel = curLv ? curLv.label : '';
+    var curLabel = curLv.label;
     return {
       progressText: total + ' / ' + total,
       summarySubtitle: total + ' ' + curLabel + ' words reviewed · ' + this.durationMin + ' min',

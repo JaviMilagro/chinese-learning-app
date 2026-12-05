@@ -97,7 +97,7 @@ a{color:#A8451B}a:hover{color:#863512}
 </x-dc>
 <script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
 var EXAM_BLUEPRINT = { level: 3, maxScore: 300, passScore: 180, official: true };
-var PASS_PCT = Math.round((EXAM_BLUEPRINT.passScore / EXAM_BLUEPRINT.maxScore) * 100);
+var PASS_PCT = passPctOf(EXAM_BLUEPRINT.maxScore, EXAM_BLUEPRINT.passScore);
 var RING_RADIUS = 31;
 var RING_CIRC = +(2 * Math.PI * RING_RADIUS).toFixed(1);
 var SKILL_RESULTS = [
@@ -119,10 +119,21 @@ var ROUTE_LABELS = {
   writing: { idle: 'Add to Writing',     done: 'Added to Writing ✓',    name: 'Writing' },
   retest:  { idle: 'Add to Retest',      done: 'Added to Retest ✓',     name: 'Retest' }
 };
+var TONE_PASS = { bar: '#2FA36B', text: '#1F7A55', bg: '#E3F4EB' };
+var TONE_BELOW = { bar: '#E07A4B', text: '#A8451B', bg: '#FFF0E6' };
+var TONE_NEUTRAL = { bar: '#8E88A8', text: '#57526B', bg: '#F3EFF7' };
+// Pass line as a percentage, or null when the level has no pass line (HSK 7–9 shows bands).
+function passPctOf(maxScore, passScore) {
+  return maxScore && passScore ? Math.round((passScore / maxScore) * 100) : null;
+}
+// Colour of a score against the pass line; neutral when there is no pass line.
 function scoreTone(pct, passPct) {
-  return pct >= passPct
-    ? { bar: '#2FA36B', text: '#1F7A55', bg: '#E3F4EB' }
-    : { bar: '#E07A4B', text: '#A8451B', bg: '#FFF0E6' };
+  if (passPct === null) return TONE_NEUTRAL;
+  return pct >= passPct ? TONE_PASS : TONE_BELOW;
+}
+// Colour of a pass/fail verdict, decided on the exact score (179/300 is below 180 even though it rounds to 60%).
+function verdictTone(passed) {
+  return passed ? TONE_PASS : TONE_BELOW;
 }
 class Component extends DCLogic {
   constructor(p) {

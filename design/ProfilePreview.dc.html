@@ -151,7 +151,8 @@ class Component extends DCLogic {
   // One wording for the pass line everywhere (same as Test Me's passMark).
   passSummary(levelId) {
     var cfg = this.examPass[levelId];
-    if (!cfg || !cfg.passScore) return 'Band only';
+    if (!cfg) throw new Error('No exam config for HSK level: ' + levelId);
+    if (!cfg.passScore) return 'Band only';
     return cfg.passScore + ' / ' + cfg.maxScore + (cfg.official ? '' : ' benchmark (no official pass)');
   }
   pinyinForms(str) {
