@@ -1,0 +1,198 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Onboarding · Choose Level</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=Space+Grotesk:wght@500;600&amp;family=Noto+Sans+SC:wght@400;500;600&amp;family=Ma+Shan+Zheng&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#F6F5FB}
+a{color:#5B4FD9}a:hover{color:#3F35A8}
+.cta-btn{transition:transform .12s ease}
+.cta-btn:active{transform:scale(0.985)}
+</style>
+</helmet>
+<div style="position: relative; isolation: isolate; overflow: hidden; width: 390px; height: 844px; box-sizing: border-box; background: #F6F5FB; font-family: Inter, system-ui, sans-serif; color: #2A2640; display: flex; flex-direction: column; padding: 48px 20px 22px; gap: 13px">
+
+<header style="display: flex; align-items: center; gap: 12px; flex-shrink: 0">
+<a href="Onboarding.dc.html" aria-label="Back to Your Name" style="width: 44px; height: 44px; border-radius: 22px; background: #FFFFFF; border: 1px solid #E3E0EE; display: flex; align-items: center; justify-content: center; box-shadow: 0 2px 8px rgba(91,79,217,.08); flex-shrink: 0">
+<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#2A2640" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"></path></svg>
+</a>
+<div style="flex-grow: 1; display: flex; flex-direction: column; gap: 6px">
+<div style="display: flex; justify-content: space-between; font-size: 12px; font-weight: 600">
+<span style="color: #5B4FD9; letter-spacing: .04em">STARTING LEVEL</span>
+<span style="color: #6B6680">Step 2 of 2</span>
+</div>
+<div role="progressbar" aria-valuenow="2" aria-valuemin="1" aria-valuemax="2" aria-label="Onboarding progress, step 2 of 2" style="height: 6px; border-radius: 3px; background: #E6E3F4; overflow: hidden">
+<div style="width: 100%; height: 100%; background: #6A5AE0; border-radius: 3px"></div>
+</div>
+</div>
+</header>
+
+<div style="display: flex; flex-direction: column; gap: 3px; flex-shrink: 0; padding: 0 2px">
+<span style="font-family: 'Noto Sans SC', sans-serif; font-size: 13px; font-weight: 500; color: #5B4FD9; letter-spacing: .06em">选择级别 · xuǎnzé jíbié</span>
+<h1 style="margin: 0; font-family: 'Space Grotesk', Inter, sans-serif; font-size: 25px; font-weight: 600; letter-spacing: -0.015em; line-height: 1.15">Where are you starting?</h1>
+</div>
+
+<a class="cta-btn" href="TestMe.dc.html" style="text-decoration: none; color: #2A2640; background: linear-gradient(135deg, #FFFFFF 0%, #EFEFFF 100%); border-radius: 22px; border: 1.5px solid #CFC8F7; padding: 14px 16px; display: flex; align-items: center; gap: 13px; box-shadow: 0 6px 20px rgba(91,79,217,.10); flex-shrink: 0">
+<div style="width: 44px; height: 44px; border-radius: 14px; background: #5B4FD9; display: flex; align-items: center; justify-content: center; flex-shrink: 0">
+<svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"></circle><circle cx="12" cy="12" r="4"></circle><circle cx="12" cy="12" r="1" fill="#FFFFFF"></circle></svg>
+</div>
+<div style="display: flex; flex-direction: column; gap: 2px; flex-grow: 1; min-width: 0">
+<span style="font-family: 'Space Grotesk', sans-serif; font-size: 15.5px; font-weight: 600; color: #2A2640">Not sure? Take a placement test</span>
+<span style="font-size: 12.5px; color: #55516A; line-height: 1.35">~5 min check across words &amp; listening · suggests your level</span>
+</div>
+<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#5B4FD9" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink: 0"><path d="M9 5l7 7-7 7"></path></svg>
+</a>
+
+<div style="display: flex; align-items: center; justify-content: space-between; padding: 2px 2px 0; flex-shrink: 0">
+<span style="font-size: 11px; font-weight: 600; color: #6B6680; letter-spacing: .06em">OR PICK YOUR LEVEL</span>
+<span style="font-size: 11.5px; font-weight: 500; color: #6B6680">HSK 3.0 · 2025</span>
+</div>
+
+<div role="radiogroup" aria-label="Choose starting HSK level" style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; flex-shrink: 0">
+<sc-for list="{{levelBtns}}" as="lv" hint-placeholder-count="7">
+<button type="button" role="radio" aria-checked="{{lv.on}}" onClick="{{lv.pick}}" style="height: 44px; border-radius: 13px; border: 1.5px solid {{lv.border}}; background: {{lv.bg}}; color: {{lv.color}}; font: 600 13.5px Inter, sans-serif; cursor: pointer; padding: 0; grid-column: {{lv.span}}; box-shadow: {{lv.shadow}}">{{lv.label}}</button>
+</sc-for>
+</div>
+
+<section style="background: #FFFFFF; border-radius: 24px; border: 1px solid #E7E4F3; padding: 17px 18px; display: flex; flex-direction: column; gap: 12px; box-shadow: 0 8px 24px rgba(91,79,217,.08); flex-grow: 1; min-height: 0">
+<div style="display: flex; align-items: center; justify-content: space-between; gap: 8px">
+<div style="display: flex; align-items: baseline; gap: 8px">
+<span style="font-family: 'Space Grotesk', sans-serif; font-size: 22px; font-weight: 600; color: #2A2640">{{curLabel}}</span>
+<span style="font-size: 12.5px; font-weight: 600; color: #5B4FD9">{{curBand}}</span>
+</div>
+<span style="padding: 4px 10px; border-radius: 10px; background: #F1EDFF; font-size: 12px; font-weight: 600; color: #4A3EC4; flex-shrink: 0">{{curWords}} words</span>
+</div>
+
+<p style="margin: 0; font-size: 13.5px; color: #4A4560; line-height: 1.45">{{curCanDo}}</p>
+
+<div style="display: flex; flex-direction: column; gap: 7px">
+<span style="font-size: 11px; font-weight: 600; color: #6B6680; letter-spacing: .06em">SAMPLE WORDS AT {{curUpper}}</span>
+<sc-for list="{{curSamples}}" as="w" hint-placeholder-count="3">
+<div style="background: #FAF9FE; border: 1px solid #ECE9F6; border-radius: 13px; padding: 9px 12px; display: flex; align-items: baseline; justify-content: space-between; gap: 10px">
+<div style="display: flex; align-items: baseline; gap: 8px; min-width: 0">
+<span style="font-family: 'Noto Sans SC', sans-serif; font-size: 17px; font-weight: 600; color: #2A2640; flex-shrink: 0">{{w.h}}</span>
+<span style="font-size: 12.5px; font-weight: 500; color: #5B4FD9; white-space: nowrap">{{w.p}}</span>
+</div>
+<span style="font-size: 12.5px; color: #55516A; text-align: right; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{w.m}}</span>
+</div>
+</sc-for>
+</div>
+
+<p style="margin: auto 0 0; font-size: 12px; color: #6B6680; line-height: 1.4">You'll practise {{curLabel}} and below. Unlock higher levels later by passing a mock exam.</p>
+</section>
+
+<a class="cta-btn" href="Main.dc.html" style="height: 54px; border-radius: 18px; background: #5B4FD9; color: #FFFFFF; text-decoration: none; display: flex; align-items: center; justify-content: center; gap: 8px; font: 600 16px Inter, sans-serif; box-shadow: 0 8px 22px rgba(91,79,217,.26); flex-shrink: 0">
+<span>Start learning at {{curLabel}}</span>
+<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"></path></svg>
+</a>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(p) {
+    super(p);
+    this.levelDefs = [
+      {
+        id: '1', label: 'HSK 1', band: 'Beginner', words: '300', span: 'span 1',
+        canDo: 'You can greet people, introduce yourself, and handle basic daily phrases.',
+        samples: [
+          { h: '你好', p: 'nǐ hǎo', m: 'hello, hi' },
+          { h: '朋友', p: 'péngyou', m: 'friend' },
+          { h: '学习', p: 'xuéxí', m: 'to learn, study' }
+        ]
+      },
+      {
+        id: '2', label: 'HSK 2', band: 'Elementary', words: '500', span: 'span 1',
+        canDo: 'You can talk about daily routines, plans and travel, and ask simple questions.',
+        samples: [
+          { h: '旅游', p: 'lǚyóu', m: 'trip, travel' },
+          { h: '准备', p: 'zhǔnbèi', m: 'to prepare' },
+          { h: '希望', p: 'xīwàng', m: 'to hope' }
+        ]
+      },
+      {
+        id: '3', label: 'HSK 3', band: 'Lower intermediate', words: '1,000', span: 'span 1',
+        canDo: 'You can hold everyday conversations, share opinions, and travel independently.',
+        samples: [
+          { h: '决定', p: 'juédìng', m: 'to decide' },
+          { h: '环境', p: 'huánjìng', m: 'environment' },
+          { h: '习惯', p: 'xíguàn', m: 'habit' }
+        ]
+      },
+      {
+        id: '4', label: 'HSK 4', band: 'Intermediate', words: '2,000', span: 'span 1',
+        canDo: 'You can discuss work, society and news, and read straightforward articles.',
+        samples: [
+          { h: '经验', p: 'jīngyàn', m: 'experience' },
+          { h: '社会', p: 'shèhuì', m: 'society' },
+          { h: '幽默', p: 'yōumò', m: 'humorous' }
+        ]
+      },
+      {
+        id: '5', label: 'HSK 5', band: 'Upper intermediate', words: '3,600', span: 'span 1',
+        canDo: 'You can follow Chinese media, debates and stories, and express nuanced ideas.',
+        samples: [
+          { h: '设计', p: 'shèjì', m: 'to design, plan' },
+          { h: '效率', p: 'xiàolǜ', m: 'efficiency' },
+          { h: '趋势', p: 'qūshì', m: 'trend' }
+        ]
+      },
+      {
+        id: '6', label: 'HSK 6', band: 'Advanced', words: '5,400', span: 'span 1',
+        canDo: 'You can read complex articles and reports and discuss abstract topics with ease.',
+        samples: [
+          { h: '探索', p: 'tànsuǒ', m: 'to explore' },
+          { h: '潜力', p: 'qiánlì', m: 'potential' },
+          { h: '政策', p: 'zhèngcè', m: 'policy' }
+        ]
+      },
+      {
+        id: '7-9', label: 'HSK 7–9', band: 'Proficient', words: '11,000', span: 'span 2',
+        canDo: 'You can engage with academic, professional and literary Chinese, including idioms.',
+        samples: [
+          { h: '战略', p: 'zhànlüè', m: 'strategy' },
+          { h: '缘分', p: 'yuánfèn', m: 'fate, affinity' },
+          { h: '循序渐进', p: 'xúnxù-jiànjìn', m: 'step by step' }
+        ]
+      }
+    ];
+    this.state = { selected: '3' };
+  }
+  renderVals() {
+    var self = this, st = this.state;
+    var cur = this.levelDefs.find(function (l) { return l.id === st.selected; }) || this.levelDefs[2];
+    var levelBtns = this.levelDefs.map(function (l) {
+      var on = l.id === cur.id;
+      return {
+        label: l.label,
+        span: l.span,
+        on: on,
+        bg: on ? '#5B4FD9' : '#FFFFFF',
+        border: on ? '#5B4FD9' : '#E3E0EE',
+        color: on ? '#FFFFFF' : '#2A2640',
+        shadow: on ? '0 4px 12px rgba(91,79,217,.22)' : 'none',
+        pick: function () { self.setState({ selected: l.id }); }
+      };
+    });
+    return {
+      levelBtns: levelBtns,
+      curLabel: cur.label,
+      curUpper: cur.label.toUpperCase(),
+      curBand: cur.band,
+      curWords: cur.words,
+      curCanDo: cur.canDo,
+      curSamples: cur.samples
+    };
+  }
+}
+</script>
+</body>
+</html>

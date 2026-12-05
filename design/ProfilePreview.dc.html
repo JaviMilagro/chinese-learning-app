@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Profile · Preview HSK 4</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=Space+Grotesk:wght@500;600&amp;family=Noto+Sans+SC:wght@400;500;600&amp;family=Ma+Shan+Zheng&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#F6F5FB}
+a{color:#5B4FD9}a:hover{color:#3F35A8}
+.pv-scroll::-webkit-scrollbar{display:none}
+.pv-scroll{scrollbar-width:none}
+</style>
+</helmet>
+<div style="position: relative; isolation: isolate; overflow: hidden; width: 390px; height: 844px; box-sizing: border-box; background: #F6F5FB; font-family: Inter, system-ui, sans-serif; color: #2A2640; display: flex; flex-direction: column; padding: 48px 20px 22px; gap: 12px">
+
+<header style="display: flex; align-items: center; gap: 12px; flex-shrink: 0">
+<a href="Profile.dc.html" aria-label="Back to Profile" style="width: 44px; height: 44px; border-radius: 22px; background: #FFFFFF; border: 1px solid #E3E0EE; display: flex; align-items: center; justify-content: center; box-shadow: 0 2px 8px rgba(91,79,217,.08); flex-shrink: 0">
+<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#2A2640" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"></path></svg>
+</a>
+<div style="display: flex; flex-direction: column; flex-grow: 1; min-width: 0">
+<span style="font-family: 'Noto Sans SC', sans-serif; font-size: 13px; font-weight: 500; color: #5B4FD9; letter-spacing: .06em">预览 · yùlǎn</span>
+<h1 style="margin: 0; font-family: 'Space Grotesk', Inter, sans-serif; font-size: 24px; font-weight: 600; line-height: 1.15">Preview HSK 4</h1>
+</div>
+<span style="height: 32px; padding: 0 11px; border-radius: 16px; background: #F1EDFF; border: 1px solid #D9D3F8; font: 600 11.5px Inter, sans-serif; color: #4A3EC4; display: flex; align-items: center; gap: 5px; flex-shrink: 0">
+<svg aria-hidden="true" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#4A3EC4" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="2.5"></rect><path d="M8 11V7a4 4 0 0 1 8 0v4"></path></svg>
+<span>Read-only</span>
+</span>
+</header>
+
+<div style="background: #FFFFFF; border-radius: 18px; border: 1px solid #E7E4F3; padding: 12px 14px; display: flex; align-items: flex-start; gap: 11px; flex-shrink: 0">
+<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#5B4FD9" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink: 0; margin-top: 2px"><path d="M2 12s3.5-6.5 10-6.5S22 12 22 12s-3.5 6.5-10 6.5S2 12 2 12z"></path><circle cx="12" cy="12" r="3"></circle></svg>
+<span style="font-size: 12.5px; color: #55516A; line-height: 1.45">Sneak peek at <strong style="color: #2A2640">HSK 4 (2,000 cumulative words)</strong>. Practice is locked until you pass the HSK 3 mock — except words you saved from Talk To Me or Test Me.</span>
+</div>
+
+<label style="height: 46px; flex-shrink: 0; border-radius: 14px; border: 1.5px solid #DFDAF2; background: #FFFFFF; display: flex; align-items: center; gap: 8px; padding: 0 6px 0 14px">
+<svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#6B6680" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-4-4"></path></svg>
+<input value="{{query}}" onInput="{{onQuery}}" onChange="{{onQuery}}" placeholder="Filter HSK 4 words (hanzi, pinyin, English)" aria-label="Filter HSK 4 preview words" style="border: 0; outline: none; flex-grow: 1; min-width: 0; font: 400 13.5px Inter, sans-serif; color: #2A2640; background: transparent">
+<sc-if value="{{hasQuery}}" hint-placeholder-val="{{ false }}">
+<button type="button" onClick="{{clearQuery}}" aria-label="Clear filter" style="width: 44px; height: 44px; border: 0; background: transparent; display: flex; align-items: center; justify-content: center; cursor: pointer; padding: 0; flex-shrink: 0">
+<svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#6B6680" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"></path></svg>
+</button>
+</sc-if>
+</label>
+
+<div style="display: flex; justify-content: space-between; align-items: center; padding: 0 2px; flex-shrink: 0">
+<span style="font-size: 11px; font-weight: 600; color: #6B6680; letter-spacing: .06em">HSK 4 SAMPLE LIST · 2025 SYLLABUS</span>
+<span style="font-size: 12px; color: #6B6680">{{countLabel}}</span>
+</div>
+
+<sc-if value="{{hasResults}}" hint-placeholder-val="{{ true }}">
+<div class="pv-scroll" role="list" aria-label="HSK 4 read-only word preview" style="display: flex; flex-direction: column; gap: 8px; flex-grow: 1; min-height: 0; overflow-y: auto; padding-bottom: 2px">
+<sc-for list="{{words}}" as="w" hint-placeholder-count="9">
+<div role="listitem" style="background: #FFFFFF; border-radius: 18px; border: 1px solid {{w.border}}; padding: 11px 13px; display: flex; align-items: center; gap: 10px; box-shadow: 0 2px 10px rgba(91,79,217,.05)">
+<div style="display: flex; flex-direction: column; gap: 2px; flex-grow: 1; min-width: 0">
+<div style="display: flex; align-items: baseline; gap: 8px">
+<span style="font-family: 'Noto Sans SC', sans-serif; font-size: 20px; font-weight: 600; color: #2A2640">{{w.h}}</span>
+<span style="font-size: 13px; font-weight: 500; color: #5B4FD9">{{w.p}}</span>
+</div>
+<span style="font-size: 12.5px; color: #55516A; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{w.m}}</span>
+</div>
+<sc-if value="{{w.saved}}" hint-placeholder-val="{{ false }}">
+<a href="Vocabulary.dc.html" style="padding: 0 11px; min-height: 44px; box-sizing: border-box; border-radius: 12px; background: #FFF3DF; color: #8A4C08; text-decoration: none; font-size: 11.5px; font-weight: 600; display: flex; align-items: center; flex-shrink: 0">Saved · open</a>
+</sc-if>
+<sc-if value="{{w.locked}}" hint-placeholder-val="{{ true }}">
+<span style="padding: 5px 9px; border-radius: 9px; background: #F4F3FA; color: #6B6680; font-size: 11px; font-weight: 600; display: inline-flex; align-items: center; gap: 4px; flex-shrink: 0">
+<svg aria-hidden="true" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="#6B6680" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="2.5"></rect><path d="M8 11V7a4 4 0 0 1 8 0v4"></path></svg>
+<span>Preview</span>
+</span>
+</sc-if>
+</div>
+</sc-for>
+</div>
+</sc-if>
+
+<sc-if value="{{isEmpty}}" hint-placeholder-val="{{ false }}">
+<div style="flex-grow: 1; background: #FFFFFF; border-radius: 22px; border: 1px solid #E7E4F3; padding: 26px 20px; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; gap: 8px">
+<span style="font-family: 'Space Grotesk', sans-serif; font-size: 17px; font-weight: 600">No matching HSK 4 words</span>
+<span style="font-size: 13px; color: #6B6680; line-height: 1.45">Try hanzi (经验), pinyin (jīngyàn) or English (experience).</span>
+<button type="button" onClick="{{clearQuery}}" style="margin-top: 4px; height: 44px; padding: 0 18px; border-radius: 14px; border: 1.5px solid #D3CCF7; background: #F1EDFF; color: #4A3EC4; font: 600 13px Inter, sans-serif; cursor: pointer">Clear filter</button>
+</div>
+</sc-if>
+
+<section style="background: #FFFFFF; border-radius: 22px; border: 1.5px solid #D9D3F8; padding: 14px 16px; display: flex; flex-direction: column; gap: 10px; box-shadow: 0 8px 24px rgba(91,79,217,.10); flex-shrink: 0">
+<div style="display: flex; align-items: center; justify-content: space-between; gap: 8px">
+<span style="font-family: 'Space Grotesk', sans-serif; font-size: 15.5px; font-weight: 600; color: #2A2640">Ready to unlock HSK 4?</span>
+<span style="font-size: 12px; font-weight: 600; color: #5B4FD9">Pass 12 / 20</span>
+</div>
+<a href="TestMe.dc.html" style="height: 48px; border-radius: 15px; background: #5B4FD9; color: #FFFFFF; text-decoration: none; display: flex; align-items: center; justify-content: center; gap: 8px; font: 600 15px Inter, sans-serif; box-shadow: 0 6px 16px rgba(91,79,217,.24)">
+<span>Take HSK 3 mock to unlock</span>
+<svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"></path></svg>
+</a>
+</section>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(p) {
+    super(p);
+    this.catalog = [
+      { h: '辣', p: 'là', pa: 'la', m: 'hot (spicy), pungent · saved from Talk To Me', saved: true },
+      { h: '经验', p: 'jīngyàn', pa: 'jingyan', m: 'experience', saved: false },
+      { h: '社会', p: 'shèhuì', pa: 'shehui', m: 'society', saved: false },
+      { h: '压力', p: 'yālì', pa: 'yali', m: 'pressure, stress', saved: false },
+      { h: '幽默', p: 'yōumò', pa: 'youmo', m: 'humor, humorous', saved: false },
+      { h: '负责', p: 'fùzé', pa: 'fuze', m: 'to be responsible for, in charge of', saved: false },
+      { h: '技术', p: 'jìshù', pa: 'jishu', m: 'technology, technique', saved: false },
+      { h: '国际', p: 'guójì', pa: 'guoji', m: 'international', saved: false },
+      { h: '记者', p: 'jìzhě', pa: 'jizhe', m: 'reporter, journalist', saved: false }
+    ];
+    this.state = { query: '' };
+    this.onQuery = (e) => this.setState({ query: e && e.target ? e.target.value : '' });
+    this.clearQuery = () => this.setState({ query: '' });
+  }
+  renderVals() {
+    var q = (this.state.query || '').trim().toLowerCase();
+    var filtered = this.catalog.filter(function (w) {
+      if (!q) return true;
+      return w.h.indexOf(q) >= 0 || w.p.toLowerCase().indexOf(q) >= 0 || w.pa.indexOf(q) >= 0 || w.m.toLowerCase().indexOf(q) >= 0;
+    }).map(function (w) {
+      return {
+        h: w.h, p: w.p, m: w.m,
+        saved: w.saved,
+        locked: !w.saved,
+        border: w.saved ? '#F2D7A8' : '#E9E6F5'
+      };
+    });
+    return {
+      query: this.state.query,
+      hasQuery: q.length > 0,
+      words: filtered,
+      hasResults: filtered.length > 0,
+      isEmpty: filtered.length === 0,
+      countLabel: filtered.length + ' of ' + this.catalog.length + ' shown',
+      onQuery: this.onQuery,
+      clearQuery: this.clearQuery
+    };
+  }
+}
+</script>
+</body>
+</html>

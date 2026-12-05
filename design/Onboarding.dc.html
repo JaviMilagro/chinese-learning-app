@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Onboarding · Your Name</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=Space+Grotesk:wght@500;600&amp;family=Noto+Sans+SC:wght@400;500;600&amp;family=Ma+Shan+Zheng&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#F6F5FB}
+a{color:#5B4FD9}a:hover{color:#3F35A8}
+.cta-btn{transition:transform .12s ease}
+.cta-btn:active{transform:scale(0.985)}
+</style>
+</helmet>
+<div style="position: relative; isolation: isolate; overflow: hidden; width: 390px; height: 844px; box-sizing: border-box; background: #F6F5FB; font-family: Inter, system-ui, sans-serif; color: #2A2640; display: flex; flex-direction: column; padding: 52px 20px 28px; gap: 20px">
+
+<svg aria-hidden="true" width="280" height="280" viewBox="0 0 280 280" style="position: absolute; z-index: -1; right: -90px; bottom: -60px; pointer-events: none">
+<circle cx="140" cy="140" r="130" fill="none" stroke="#6A5AE0" stroke-opacity=".08" stroke-width="1.5"></circle>
+<circle cx="140" cy="140" r="92" fill="none" stroke="#6A5AE0" stroke-opacity=".11" stroke-width="1.5"></circle>
+</svg>
+
+<header style="display: flex; align-items: center; gap: 12px; flex-shrink: 0">
+<a href="SignIn.dc.html" aria-label="Back to Sign in" style="width: 44px; height: 44px; border-radius: 22px; background: #FFFFFF; border: 1px solid #E3E0EE; display: flex; align-items: center; justify-content: center; box-shadow: 0 2px 8px rgba(91,79,217,.08); flex-shrink: 0">
+<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#2A2640" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"></path></svg>
+</a>
+<div style="flex-grow: 1; display: flex; flex-direction: column; gap: 6px">
+<div style="display: flex; justify-content: space-between; font-size: 12px; font-weight: 600">
+<span style="color: #5B4FD9; letter-spacing: .04em">GETTING STARTED</span>
+<span style="color: #6B6680">Step 1 of 2</span>
+</div>
+<div role="progressbar" aria-valuenow="1" aria-valuemin="1" aria-valuemax="2" aria-label="Onboarding progress, step 1 of 2" style="height: 6px; border-radius: 3px; background: #E6E3F4; overflow: hidden">
+<div style="width: 50%; height: 100%; background: #6A5AE0; border-radius: 3px"></div>
+</div>
+</div>
+</header>
+
+<div style="display: flex; flex-direction: column; gap: 6px; padding: 4px 2px 0">
+<span style="font-family: 'Noto Sans SC', sans-serif; font-size: 14px; font-weight: 500; color: #5B4FD9; letter-spacing: .06em">欢迎 · huānyíng</span>
+<h1 style="margin: 0; font-family: 'Space Grotesk', Inter, sans-serif; font-size: 28px; font-weight: 600; letter-spacing: -0.015em; line-height: 1.15">What should we call you?</h1>
+<p style="margin: 2px 0 0; font-size: 14px; color: #6B6680; line-height: 1.48">We pre-filled this from your Google account. Edit it if you prefer a nickname.</p>
+</div>
+
+<section style="background: #FFFFFF; border-radius: 26px; border: 1px solid #E7E4F3; padding: 20px; display: flex; flex-direction: column; gap: 14px; box-shadow: 0 10px 28px rgba(91,79,217,.08)">
+<div style="display: flex; align-items: center; justify-content: space-between">
+<label for="display-name-input" style="font-size: 13px; font-weight: 600; color: #2A2640">Display name</label>
+<span style="padding: 3px 9px; border-radius: 9px; background: #F1EDFF; font-size: 11px; font-weight: 600; color: #5B4FD9">{{sourceBadge}}</span>
+</div>
+
+<div style="height: 52px; border-radius: 15px; border: 1.5px solid {{inputBorder}}; background: #FAF9FE; display: flex; align-items: center; padding: 0 6px 0 14px; gap: 6px; box-sizing: border-box">
+<input id="display-name-input" type="text" maxlength="40" value="{{name}}" onInput="{{onName}}" onChange="{{onName}}" placeholder="Your first name" aria-label="Display name" style="border: 0; outline: none; flex-grow: 1; min-width: 0; font: 500 16px Inter, sans-serif; color: #2A2640; background: transparent">
+<sc-if value="{{hasName}}" hint-placeholder-val="{{ true }}">
+<button type="button" onClick="{{clearName}}" aria-label="Clear name" style="width: 44px; height: 44px; border: 0; background: transparent; display: flex; align-items: center; justify-content: center; cursor: pointer; flex-shrink: 0; padding: 0">
+<svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#6B6680" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"></path></svg>
+</button>
+</sc-if>
+</div>
+
+<sc-if value="{{showError}}" hint-placeholder-val="{{ false }}">
+<span style="font-size: 12.5px; font-weight: 500; color: #B5333A; margin-top: -6px">Please enter a name so we know how to greet you.</span>
+</sc-if>
+
+<div style="border-top: 1px solid #F0EDF8; padding-top: 14px; display: flex; flex-direction: column; gap: 8px">
+<span style="font-size: 11px; font-weight: 600; color: #6B6680; letter-spacing: .06em">HOME GREETING PREVIEW</span>
+<div style="background: #F6F5FB; border: 1px solid #E7E4F3; border-radius: 18px; padding: 14px 16px; display: flex; align-items: center; justify-content: space-between; gap: 12px">
+<div style="display: flex; flex-direction: column; gap: 3px; min-width: 0">
+<span style="font-size: 13px; color: #5B4FD9; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{greetingPreview}}</span>
+<span style="font-family: 'Space Grotesk', Inter, sans-serif; font-size: 20px; font-weight: 600; color: #2A2640">Learn Chinese</span>
+</div>
+<div aria-hidden="true" style="width: 40px; height: 40px; border-radius: 20px; background: #FFFFFF; border: 1px solid #E3E0EE; display: flex; align-items: center; justify-content: center; font-family: 'Space Grotesk', sans-serif; font-size: 16px; font-weight: 600; color: #5B4FD9; flex-shrink: 0">{{initial}}</div>
+</div>
+</div>
+</section>
+
+<div style="background: rgba(255,255,255,0.82); border-radius: 18px; border: 1px solid #E7E4F3; padding: 13px 15px; display: flex; align-items: flex-start; gap: 11px">
+<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#5B4FD9" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink: 0; margin-top: 2px"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg>
+<span style="font-size: 12.5px; color: #55516A; line-height: 1.45">We store only this display name in your profile. Your Google email stays private in Supabase Auth for sign-in only.</span>
+</div>
+
+<div style="margin-top: auto; display: flex; flex-direction: column; gap: 10px">
+<sc-if value="{{canContinue}}" hint-placeholder-val="{{ true }}">
+<a class="cta-btn" href="OnboardingLevel.dc.html" style="height: 54px; border-radius: 18px; background: #5B4FD9; color: #FFFFFF; text-decoration: none; display: flex; align-items: center; justify-content: center; gap: 8px; font: 600 16px Inter, sans-serif; box-shadow: 0 8px 22px rgba(91,79,217,.26)">
+<span>Continue</span>
+<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"></path></svg>
+</a>
+</sc-if>
+<sc-if value="{{cannotContinue}}" hint-placeholder-val="{{ false }}">
+<button type="button" onClick="{{nudgeEmpty}}" style="height: 54px; border-radius: 18px; border: 0; background: #D7D3EC; color: #55516A; font: 600 15.5px Inter, sans-serif; cursor: pointer">Enter your name to continue</button>
+</sc-if>
+</div>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(p) {
+    super(p);
+    this.state = { name: 'Maya', edited: false, triedEmpty: false };
+    this.onName = (e) => {
+      var v = e && e.target ? e.target.value : '';
+      this.setState({ name: v, edited: true, triedEmpty: false });
+    };
+    this.clearName = () => this.setState({ name: '', edited: true, triedEmpty: false });
+    this.nudgeEmpty = () => this.setState({ triedEmpty: true });
+  }
+  renderVals() {
+    var st = this.state;
+    var trimmed = (st.name || '').trim();
+    var hasName = trimmed.length > 0;
+    var initial = hasName ? trimmed.charAt(0).toUpperCase() : '?';
+    var greetingPreview = hasName ? ('你好，' + trimmed + ' · nǐ hǎo') : '你好 · nǐ hǎo';
+    return {
+      name: st.name,
+      hasName: hasName,
+      canContinue: hasName,
+      cannotContinue: !hasName,
+      showError: st.triedEmpty && !hasName,
+      inputBorder: (st.triedEmpty && !hasName) ? '#B5333A' : '#CFC8F7',
+      sourceBadge: st.edited ? 'Edited' : 'From Google',
+      greetingPreview: greetingPreview,
+      initial: initial,
+      onName: this.onName,
+      clearName: this.clearName,
+      nudgeEmpty: this.nudgeEmpty
+    };
+  }
+}
+</script>
+</body>
+</html>

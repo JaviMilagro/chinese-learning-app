@@ -1,0 +1,263 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Profile</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=Space+Grotesk:wght@500;600&amp;family=Noto+Sans+SC:wght@400;500;600&amp;family=Ma+Shan+Zheng&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#F6F5FB}
+a{color:#5B4FD9}a:hover{color:#3F35A8}
+.row-btn{transition:background .12s ease}
+.row-btn:active{background:#F6F5FB}
+</style>
+</helmet>
+<div style="position: relative; isolation: isolate; overflow: hidden; width: 390px; height: 844px; box-sizing: border-box; background: #F6F5FB; font-family: Inter, system-ui, sans-serif; color: #2A2640; display: flex; flex-direction: column; padding: 48px 20px 22px; gap: 13px">
+
+<header style="display: flex; align-items: center; gap: 12px; flex-shrink: 0">
+<a href="Main.dc.html" aria-label="Back to Home" style="width: 44px; height: 44px; border-radius: 22px; background: #FFFFFF; border: 1px solid #E3E0EE; display: flex; align-items: center; justify-content: center; box-shadow: 0 2px 8px rgba(91,79,217,.08); flex-shrink: 0">
+<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#2A2640" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"></path></svg>
+</a>
+<div style="display: flex; flex-direction: column; flex-grow: 1">
+<span style="font-family: 'Noto Sans SC', sans-serif; font-size: 13px; font-weight: 500; color: #5B4FD9; letter-spacing: .06em">我的 · wǒ de</span>
+<h1 style="margin: 0; font-family: 'Space Grotesk', Inter, sans-serif; font-size: 26px; font-weight: 600; line-height: 1.15">Profile</h1>
+</div>
+</header>
+
+<section style="background: #FFFFFF; border-radius: 24px; border: 1px solid #E7E4F3; padding: 14px 16px; display: flex; flex-direction: column; gap: 10px; box-shadow: 0 6px 20px rgba(91,79,217,.07); flex-shrink: 0">
+<sc-if value="{{notEditingName}}" hint-placeholder-val="{{ true }}">
+<div style="display: flex; align-items: center; gap: 13px">
+<div aria-hidden="true" style="width: 48px; height: 48px; border-radius: 24px; background: #F1EDFF; border: 1.5px solid #DDD6FA; display: flex; align-items: center; justify-content: center; font-family: 'Space Grotesk', sans-serif; font-size: 20px; font-weight: 600; color: #5B4FD9; flex-shrink: 0">{{initial}}</div>
+<div style="display: flex; flex-direction: column; gap: 2px; flex-grow: 1; min-width: 0">
+<span style="font-family: 'Space Grotesk', sans-serif; font-size: 19px; font-weight: 600; color: #2A2640; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{displayName}}</span>
+<span style="font-size: 12.5px; color: #6B6680">Signed in with Google</span>
+</div>
+<button type="button" onClick="{{startEditName}}" style="height: 44px; padding: 0 14px; border-radius: 14px; border: 1px solid #E3E0EE; background: #FAF9FE; font: 600 13px Inter, sans-serif; color: #5B4FD9; cursor: pointer; flex-shrink: 0">Edit</button>
+</div>
+</sc-if>
+
+<sc-if value="{{editingName}}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; flex-direction: column; gap: 10px">
+<span style="font-size: 12px; font-weight: 600; color: #6B6680; letter-spacing: .04em">EDIT DISPLAY NAME</span>
+<input type="text" maxlength="40" value="{{draftName}}" onInput="{{onDraftName}}" onChange="{{onDraftName}}" aria-label="Display name" placeholder="Your first name" style="height: 46px; padding: 0 14px; border-radius: 13px; border: 1.5px solid #6A5AE0; background: #FAF9FE; font: 500 15px Inter, sans-serif; color: #2A2640; outline: none; box-sizing: border-box">
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px">
+<button type="button" onClick="{{cancelEditName}}" style="height: 44px; border-radius: 13px; border: 1px solid #E3E0EE; background: #FFFFFF; font: 600 13.5px Inter, sans-serif; color: #55516A; cursor: pointer">Cancel</button>
+<button type="button" onClick="{{saveEditName}}" style="height: 44px; border-radius: 13px; border: 0; background: #5B4FD9; font: 600 13.5px Inter, sans-serif; color: #FFFFFF; cursor: pointer">Save name</button>
+</div>
+</div>
+</sc-if>
+</section>
+
+<section style="background: #FFFFFF; border-radius: 26px; border: 1.5px solid #D9D3F8; padding: 17px 18px; display: flex; flex-direction: column; gap: 12px; box-shadow: 0 8px 24px rgba(91,79,217,.10); flex-shrink: 0">
+<div style="display: flex; align-items: flex-start; justify-content: space-between; gap: 10px">
+<div style="display: flex; flex-direction: column; gap: 2px">
+<span style="font-size: 11px; font-weight: 600; color: #5B4FD9; letter-spacing: .06em">CURRENT LEVEL</span>
+<div style="display: flex; align-items: baseline; gap: 8px">
+<span style="font-family: 'Space Grotesk', sans-serif; font-size: 24px; font-weight: 600; color: #2A2640">HSK 3</span>
+<span style="font-size: 13px; color: #6B6680">1,000 cumulative words</span>
+</div>
+</div>
+<span style="padding: 4px 10px; border-radius: 10px; background: #F1EDFF; font-size: 11.5px; font-weight: 600; color: #4A3EC4; flex-shrink: 0">Chosen</span>
+</div>
+
+<div style="display: flex; flex-direction: column; gap: 6px">
+<div style="display: flex; justify-content: space-between; font-size: 12.5px">
+<span style="font-weight: 600; color: #2A2640">HSK 3 vocabulary progress</span>
+<span style="font-weight: 600; color: #5B4FD9">420 / 1,000</span>
+</div>
+<div role="progressbar" aria-valuenow="42" aria-valuemin="0" aria-valuemax="100" aria-label="HSK 3 vocabulary progress, 42 percent" style="height: 8px; border-radius: 4px; background: #ECE9F8; overflow: hidden">
+<div style="width: 42%; height: 100%; background: linear-gradient(90deg, #6A5AE0 0%, #5B4FD9 100%); border-radius: 4px"></div>
+</div>
+</div>
+
+<div style="background: #FAF9FE; border: 1px solid #ECE9F6; border-radius: 16px; padding: 12px 13px; display: flex; align-items: flex-start; gap: 11px">
+<div style="width: 34px; height: 34px; border-radius: 11px; background: #F1EDFF; display: flex; align-items: center; justify-content: center; flex-shrink: 0; margin-top: 1px">
+<svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#5B4FD9" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="2.5"></rect><path d="M8 11V7a4 4 0 0 1 8 0v4"></path></svg>
+</div>
+<div style="display: flex; flex-direction: column; gap: 3px; flex-grow: 1; min-width: 0">
+<span style="font-size: 13px; font-weight: 600; color: #2A2640">Next level: HSK 4 (2,000 words)</span>
+<span style="font-size: 12px; color: #55516A; line-height: 1.4">Pass the HSK 3 mock exam (60% · 12 / 20) to unlock HSK 4.</span>
+<span style="font-size: 11.5px; font-weight: 600; color: #A8451B; margin-top: 1px">Best mock so far: 11 / 20 (55%) · 1 more to pass</span>
+</div>
+</div>
+
+<a href="TestMe.dc.html" style="height: 48px; border-radius: 15px; background: #5B4FD9; color: #FFFFFF; text-decoration: none; display: flex; align-items: center; justify-content: center; gap: 8px; font: 600 15px Inter, sans-serif; box-shadow: 0 6px 16px rgba(91,79,217,.24)">
+<span>Take HSK 3 mock</span>
+<svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"></path></svg>
+</a>
+</section>
+
+<section style="background: #FFFFFF; border-radius: 22px; border: 1px solid #E7E4F3; overflow: hidden; box-shadow: 0 4px 16px rgba(91,79,217,.06); flex-shrink: 0">
+<a class="row-btn" href="ProfilePreview.dc.html" style="min-height: 58px; padding: 11px 16px; text-decoration: none; color: #2A2640; display: flex; align-items: center; gap: 12px; box-sizing: border-box">
+<div style="width: 38px; height: 38px; border-radius: 12px; background: #F1EDFF; display: flex; align-items: center; justify-content: center; flex-shrink: 0">
+<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#5B4FD9" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-6.5 10-6.5S22 12 22 12s-3.5 6.5-10 6.5S2 12 2 12z"></path><circle cx="12" cy="12" r="3"></circle></svg>
+</div>
+<div style="display: flex; flex-direction: column; gap: 1px; flex-grow: 1; min-width: 0">
+<div style="display: flex; align-items: center; gap: 7px">
+<span style="font-size: 14.5px; font-weight: 600">Preview HSK 4</span>
+<span style="padding: 2px 7px; border-radius: 7px; background: #F1EDFF; font-size: 10.5px; font-weight: 600; color: #5B4FD9">Read-only</span>
+</div>
+<span style="font-size: 12px; color: #6B6680">Browse what's coming next without unlocking</span>
+</div>
+<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#6B6680" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink: 0"><path d="M9 5l7 7-7 7"></path></svg>
+</a>
+
+<div style="height: 1px; background: #F0EDF8; margin: 0 16px"></div>
+
+<a class="row-btn" href="ProfileLevels.dc.html" style="min-height: 58px; padding: 11px 16px; text-decoration: none; color: #2A2640; display: flex; align-items: center; gap: 12px; box-sizing: border-box">
+<div style="width: 38px; height: 38px; border-radius: 12px; background: #F1EDFF; display: flex; align-items: center; justify-content: center; flex-shrink: 0">
+<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#5B4FD9" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 18h16M4 12h11M4 6h6"></path></svg>
+</div>
+<div style="display: flex; flex-direction: column; gap: 1px; flex-grow: 1; min-width: 0">
+<span style="font-size: 14.5px; font-weight: 600">Change level</span>
+<span style="font-size: 12px; color: #6B6680">Move down freely · unlock up via mock or placement</span>
+</div>
+<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#6B6680" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink: 0"><path d="M9 5l7 7-7 7"></path></svg>
+</a>
+</section>
+
+<section style="background: #FFFFFF; border-radius: 22px; border: 1px solid #E7E4F3; overflow: hidden; box-shadow: 0 4px 16px rgba(91,79,217,.06); margin-top: auto; flex-shrink: 0">
+<button type="button" class="row-btn" onClick="{{openPrivacy}}" style="width: 100%; min-height: 52px; padding: 10px 16px; border: 0; background: #FFFFFF; color: #2A2640; display: flex; align-items: center; gap: 12px; cursor: pointer; text-align: left">
+<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#5B4FD9" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink: 0"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg>
+<span style="font: 500 14.5px Inter, sans-serif; flex-grow: 1">Privacy &amp; stored data</span>
+<svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#6B6680" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"></path></svg>
+</button>
+
+<div style="height: 1px; background: #F0EDF8; margin: 0 16px"></div>
+
+<button type="button" class="row-btn" onClick="{{openSignOut}}" style="width: 100%; min-height: 52px; padding: 10px 16px; border: 0; background: #FFFFFF; color: #2A2640; display: flex; align-items: center; gap: 12px; cursor: pointer; text-align: left">
+<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#55516A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink: 0"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path><path d="M16 17l5-5-5-5M21 12H9"></path></svg>
+<span style="font: 500 14.5px Inter, sans-serif; flex-grow: 1">Sign out</span>
+</button>
+
+<div style="height: 1px; background: #F0EDF8; margin: 0 16px"></div>
+
+<button type="button" class="row-btn" onClick="{{openDelete}}" style="width: 100%; min-height: 52px; padding: 10px 16px; border: 0; background: #FFFFFF; color: #B5333A; display: flex; align-items: center; gap: 12px; cursor: pointer; text-align: left">
+<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#B5333A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink: 0"><path d="M3 6h18M8 6V4h8v2M6 6l1 14a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-14"></path></svg>
+<span style="font: 600 14.5px Inter, sans-serif; flex-grow: 1">Delete account</span>
+</button>
+</section>
+
+<sc-if value="{{modalPrivacy}}" hint-placeholder-val="{{ false }}">
+<div role="dialog" aria-modal="true" aria-label="Privacy and stored data" style="position: absolute; inset: 0; z-index: 30; background: rgba(42,38,64,.42); display: flex; flex-direction: column; justify-content: flex-end; padding: 16px">
+<div style="background: #FFFFFF; border-radius: 26px; padding: 20px; display: flex; flex-direction: column; gap: 12px; box-shadow: 0 18px 44px rgba(42,38,64,.22)">
+<div style="display: flex; align-items: center; justify-content: space-between">
+<h2 style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 20px; font-weight: 600">Privacy &amp; stored data</h2>
+<button type="button" onClick="{{closeModal}}" aria-label="Close" style="width: 44px; height: 44px; margin: -6px -8px -6px 0; border-radius: 22px; border: 0; background: #F4F3FB; color: #2A2640; font: 600 18px Inter, sans-serif; cursor: pointer">×</button>
+</div>
+<p style="margin: 0; font-size: 13.5px; color: #4A4560; line-height: 1.5">We store only your display name, HSK level, spaced-repetition progress, saved words and test scores. Your email stays in Supabase Auth for sign-in only.</p>
+<p style="margin: 0; font-size: 13.5px; color: #4A4560; line-height: 1.5">No microphone audio is ever stored. Talk To Me transcripts are kept only for your feedback screen and deleted automatically after a short retention window.</p>
+<button type="button" onClick="{{closeModal}}" style="height: 48px; border-radius: 15px; border: 0; background: #5B4FD9; color: #FFFFFF; font: 600 15px Inter, sans-serif; cursor: pointer; margin-top: 4px">Done</button>
+</div>
+</div>
+</sc-if>
+
+<sc-if value="{{modalSignOut}}" hint-placeholder-val="{{ false }}">
+<div role="dialog" aria-modal="true" aria-label="Confirm sign out" style="position: absolute; inset: 0; z-index: 30; background: rgba(42,38,64,.42); display: flex; flex-direction: column; justify-content: flex-end; padding: 16px">
+<div style="background: #FFFFFF; border-radius: 26px; padding: 20px; display: flex; flex-direction: column; gap: 12px; box-shadow: 0 18px 44px rgba(42,38,64,.22)">
+<h2 style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 20px; font-weight: 600">Sign out on this device?</h2>
+<p style="margin: 0; font-size: 13.5px; color: #55516A; line-height: 1.48">Your level, saved words and review progress stay safely in your account for when you sign back in.</p>
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-top: 4px">
+<button type="button" onClick="{{closeModal}}" style="height: 48px; border-radius: 15px; border: 1px solid #E3E0EE; background: #FFFFFF; color: #2A2640; font: 600 14.5px Inter, sans-serif; cursor: pointer">Cancel</button>
+<a href="SignIn.dc.html" style="height: 48px; border-radius: 15px; background: #5B4FD9; color: #FFFFFF; text-decoration: none; display: flex; align-items: center; justify-content: center; font: 600 14.5px Inter, sans-serif">Sign out</a>
+</div>
+</div>
+</div>
+</sc-if>
+
+<sc-if value="{{modalDelete}}" hint-placeholder-val="{{ false }}">
+<div role="dialog" aria-modal="true" aria-label="Delete account confirmation" style="position: absolute; inset: 0; z-index: 30; background: rgba(42,38,64,.46); display: flex; flex-direction: column; justify-content: flex-end; padding: 16px">
+<div style="background: #FFFFFF; border-radius: 26px; padding: 22px 20px 20px; display: flex; flex-direction: column; gap: 12px; box-shadow: 0 18px 44px rgba(42,38,64,.26)">
+<div style="display: flex; align-items: center; gap: 12px">
+<div style="width: 44px; height: 44px; border-radius: 14px; background: #FBE5E3; display: flex; align-items: center; justify-content: center; flex-shrink: 0">
+<svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#B5333A" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 9v4M12 17h.01"></path><path d="M10.3 3.6L1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.6a2 2 0 0 0-3.4 0z"></path></svg>
+</div>
+<div style="display: flex; flex-direction: column; gap: 2px">
+<h2 style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 20px; font-weight: 600; color: #2A2640">Delete your account?</h2>
+<span style="font-size: 12px; font-weight: 600; color: #B5333A">This cannot be undone</span>
+</div>
+</div>
+
+<p style="margin: 0; font-size: 13px; color: #4A4560; line-height: 1.5">This permanently deletes your profile, HSK level, all word &amp; character review history, saved words, and test results. Signing in again later will start fresh.</p>
+
+<label style="display: flex; flex-direction: column; gap: 6px">
+<span style="font-size: 12.5px; font-weight: 600; color: #2A2640">Type <span style="font-family: ui-monospace, monospace; color: #B5333A">DELETE</span> to confirm</span>
+<input type="text" value="{{deleteConfirm}}" onInput="{{onDeleteConfirm}}" onChange="{{onDeleteConfirm}}" placeholder="DELETE" aria-label="Type DELETE to confirm account deletion" style="height: 46px; padding: 0 14px; border-radius: 13px; border: 1.5px solid {{deleteInputBorder}}; background: #FAF9FE; font: 600 14.5px Inter, sans-serif; color: #2A2640; outline: none; box-sizing: border-box">
+</label>
+
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-top: 4px">
+<button type="button" onClick="{{closeModal}}" style="height: 48px; border-radius: 15px; border: 1px solid #E3E0EE; background: #FFFFFF; color: #2A2640; font: 600 14.5px Inter, sans-serif; cursor: pointer">Cancel</button>
+<sc-if value="{{canDelete}}" hint-placeholder-val="{{ false }}">
+<a href="SignIn.dc.html" style="height: 48px; border-radius: 15px; background: #B5333A; color: #FFFFFF; text-decoration: none; display: flex; align-items: center; justify-content: center; font: 600 14.5px Inter, sans-serif">Delete forever</a>
+</sc-if>
+<sc-if value="{{cannotDelete}}" hint-placeholder-val="{{ true }}">
+<button type="button" disabled style="height: 48px; border-radius: 15px; border: 0; background: #F0D4D6; color: #9E565B; font: 600 14.5px Inter, sans-serif; cursor: not-allowed">Delete forever</button>
+</sc-if>
+</div>
+</div>
+</div>
+</sc-if>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(p) {
+    super(p);
+    this.state = {
+      displayName: 'Maya',
+      draftName: 'Maya',
+      editingName: false,
+      modal: '',
+      deleteConfirm: ''
+    };
+    this.startEditName = () => this.setState({ editingName: true, draftName: this.state.displayName });
+    this.cancelEditName = () => this.setState({ editingName: false, draftName: this.state.displayName });
+    this.onDraftName = (e) => this.setState({ draftName: e && e.target ? e.target.value : '' });
+    this.saveEditName = () => {
+      var trimmed = (this.state.draftName || '').trim();
+      if (!trimmed) return;
+      this.setState({ displayName: trimmed, draftName: trimmed, editingName: false });
+    };
+    this.openPrivacy = () => this.setState({ modal: 'privacy' });
+    this.openSignOut = () => this.setState({ modal: 'signout' });
+    this.openDelete = () => this.setState({ modal: 'delete', deleteConfirm: '' });
+    this.closeModal = () => this.setState({ modal: '', deleteConfirm: '' });
+    this.onDeleteConfirm = (e) => this.setState({ deleteConfirm: e && e.target ? e.target.value : '' });
+  }
+  renderVals() {
+    var st = this.state;
+    var canDelete = (st.deleteConfirm || '').trim().toUpperCase() === 'DELETE';
+    return {
+      displayName: st.displayName,
+      initial: st.displayName ? st.displayName.charAt(0).toUpperCase() : '?',
+      editingName: st.editingName,
+      notEditingName: !st.editingName,
+      draftName: st.draftName,
+      modalPrivacy: st.modal === 'privacy',
+      modalSignOut: st.modal === 'signout',
+      modalDelete: st.modal === 'delete',
+      deleteConfirm: st.deleteConfirm,
+      canDelete: canDelete,
+      cannotDelete: !canDelete,
+      deleteInputBorder: canDelete ? '#B5333A' : '#E3D5D7',
+      startEditName: this.startEditName,
+      cancelEditName: this.cancelEditName,
+      onDraftName: this.onDraftName,
+      saveEditName: this.saveEditName,
+      openPrivacy: this.openPrivacy,
+      openSignOut: this.openSignOut,
+      openDelete: this.openDelete,
+      closeModal: this.closeModal,
+      onDeleteConfirm: this.onDeleteConfirm
+    };
+  }
+}
+</script>
+</body>
+</html>
