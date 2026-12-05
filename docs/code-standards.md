@@ -10,17 +10,18 @@ Each rule and each piece of data lives in exactly one place, and everything else
 
 | Module | Owns | Must have tests for |
 |---|---|---|
-| `levels` | The level list: `id` 1–7 (7 = HSK 7–9), `label` ("HSK 7–9"), cumulative unique words and characters (read from the generated `data/hsk/2025/levels.json`), `mockPass` (percent and items, from `docs/account.md` §6), `recommendedHelp` for Talk To Me, and sample words. Functions: `byId`, `prev`, `selectable(profile)`, `canSwitchTo(target, { hskLevel, highestUnlocked })` | Level rules 1, 3 and 5 in `docs/architecture.md`; PO decision 1 in `docs/account.md`; that each sample word exists at its level in `data/hsk/2025/` |
+| `levels` | The level list: `id` 1–7 (7 = HSK 7–9), `label` ("HSK 7–9"), cumulative words (`officialCumulativeWords` from the generated `data/hsk/2025/levels.json`; any rounding for display is done by `format`, never stored), handwriting characters per level (counted from `characters.json`), `exam` per level (sections, items, minutes, `listenPlays`, pinyin rule, `maxScore`, `passScore`, `official`, read from one exam-format data file built from `docs/test-me.md` §2.1 and `docs/account.md` §6), `recommendedHelp` for Talk To Me, and sample words. Functions: `byId` (no silent fallback to another level), `prev`, `selectable(profile)`, `canSwitchTo(target, { hskLevel, highestUnlocked })`, `unlockHint(profile)` | Level rules 1, 3 and 5 in `docs/architecture.md`; PO decision 1 in `docs/account.md`; that each sample word exists at its level in `data/hsk/2025/`; that each exam's item and minute totals equal the sum of its sections |
 | `srs` | `docs/srs.md`, all of it: `schedule(state, rating, now)`, `previewIntervals(state)`, `status(state, now)` (new / learning / due / mistake / mastered), `writingRating({ recallMistakes, gaveUp, traceNeededHelp })`, `formatDue(dueAt, now)` | Every cell of the worked-examples table; round half up; the 180-day cap; ease clamped to 1.3–2.8; lapses counted only after an item was learned; mastered at 21 days; every row of the Writing rating rule; Vocabulary's in-session re-queue (after 3 cards, at most 3 retries, per `docs/vocabulary.md`) |
 | `words` | Loading words by level (RLS-filtered, cached) and by id, plus the `Word` type, which uses the data's field names: `word`, `pinyin`, `meanings`, `measureWords`, `level`, `alsoInLevels` | Mapping and filtering, with a mocked Supabase client |
 | `characters` | The Writing character list from the generated `characters.json`: `char`, `level`, `strokeCount` | Lookup by level; `strokeCount` matches the stroke file |
 | `strokes` | `load(char)`, which fetches `/strokes/${encodeURIComponent(char)}.json` and keeps a memory cache. It is used as Hanzi Writer's `charDataLoader` | That the URL is encoded; that the cache returns the same object |
-| `pinyin` | `toneless`, `searchKey(word)` (ü → both `v` and `u`), `matches(query, word)` for hanzi, pinyin with or without tones, and English | 旅游 matches "lvyou", "luyou" and "lǚyóu"; idioms with hyphens; uppercase input |
-| `audio` | One active `HTMLAudioElement`; `play(src, { rate })`; `SLOW_RATE` (a single value, chosen by the owner); `playing` derived from `play`, `pause` and `ended` events; stop on unmount. Exposed through `useAudio()` | That only one clip plays at a time; that the state follows the element's events |
+| `pinyin` | `toneless`, `searchKey(word)` (ü → both `v` and `u`), `matches(query, word)` for hanzi, pinyin with or without tones, and English | 旅游 matches "lvyou", "luyou", "lüyou" and "lǚyóu"; 女 matches "nv"; 选择 matches "xuan ze"; 一路平安 matches "yilupingan" and "yi lu"; uppercase input. Note that NFD strips the diaeresis, so ü must be mapped before stripping marks (`docs/code-quality-report.md` C13) |
+| `audio` | One active `HTMLAudioElement`; `play(src, { rate })`; `SLOW_RATE = 0.75` (the owner's choice; every label such as "0.75×" is formatted from it, never typed); `playing` derived from `play`, `pause` and `ended` events; stop on unmount. Exposed through `useAudio()` | That only one clip plays at a time; that the state follows the element's events |
 | `format` | `duration(sec)` as m:ss, `count(n)`, `plural(n, word)` | 75 s → "1:15"; 0 s and 1 s; thousands separators |
 | `profile` | `validateDisplayName` (trim, 1–40 characters), `initialOf(name)` (first grapheme, using `Intl.Segmenter`) | Emoji, CJK names, names that are only spaces |
 | `config` | Product constants that are not about levels, such as `transcriptRetentionDays = 7` | none (constants only) |
-| `theme` | Colour, radius and shadow tokens; section colours from `docs/agent-brief.md`; `ratingTone` and `statusTone`, which give each rating and status the same colours in every section | none (tokens only) |
+| `theme` | Colour, radius and shadow tokens; section colours from `docs/agent-brief.md`; `ratingTone` and `statusTone`, which give each rating and status the same colours in every section; `scoreTone(pct)`, the one rule that colours a score or section bar | `scoreTone` thresholds |
+| `countdown` | `useCountdown(deadline)`: stores the deadline and derives the remaining seconds; warning thresholds (5:00 and 1:00) and `onExpire` from `docs/test-me.md` | Remaining time is right after the tab sleeps; `onExpire` fires exactly once; the timer is cleared on unmount |
 
 ### Backend and data
 
@@ -49,9 +50,12 @@ The prototypes already imply these components. Build each one once, before the s
 | `RatingBar`, `RatingPill` | VocabularyReview, VocabularySummary, WritingSummary, WritingReview |
 | `StatusTag` / `StatusDot` | WritingChoose, Vocabulary |
 | `MiZiGrid` (米字格) | Writing, WritingTrace, WritingRecall, WritingReview, WritingSummary |
-| `HanziWriterBox` + `useHanziWriter(char, opts)` | WritingTrace, WritingRecall |
+| `HanziWriterBox` + `useHanziWriter(char, opts)` | WritingTrace, WritingRecall, TestMeMockWriteChar |
+| `SectionTimer` (uses `useCountdown`) | TestMeMock* screens, TalkToMeSpeaking* screens |
+| `useExamPlayback(clip, levels.exam(id).listenPlays)` | ListeningPlayer, ListeningQuiz, TestMeMockListenPic, TestMeMockListenText |
+| `RouteButton` (`dest`: vocab, writing or retest; `sent`) | TestMeQuiz, TestMeResults, TestMeMockResults, TestMeFeedback, TestMeListen, TestMeWritingFeedback |
 | `StrokeOrderStrip` | WritingTrace |
-| `NeuralOrb` (`size`, `mode`) | Main, TalkToMe, TalkToMeLive, TalkToMeMicDenied, TalkToMeOffline |
+| `NeuralOrb` (`size`, `mode`) | Main, TalkToMe, TalkToMeLive, TalkToMeMicDenied, TalkToMeOffline, TalkToMeSpeaking, TalkToMeSpeakingQuestions, TalkToMeSpeakingPicture |
 | `TranscriptLine` (speaker, zh, py, en, highlight range) | ListeningPlayer, ListeningReview, TalkToMeLive |
 | `QuizOption` (A–D, correct and wrong states) | ListeningQuiz, TestMe screens |
 | `Toast` + `useToast()` | VocabularyLearn, VocabularyReview, TalkToMeLive, TalkToMeFeedback, TalkToMeMicDenied, ProfileLevels |
@@ -135,7 +139,7 @@ Imports point one way:
 2. **Extract on the second use.** The PR that would add a second copy of a rule, a constant, a data list or a component extracts it to `lib/` or `ui/` and makes the first copy use it.
 3. **No hardcoded product data in components.** Words, levels, counts, intervals, pass marks and clip scripts come from `data/`, the database or `lib/` config. Inline sample data is allowed only in tests and fixtures.
 4. **Derive, don't store.** Do not keep in state what can be computed from other state or props. Do not mirror state in instance fields or refs, except for a ref that is synced in an effect for an animation loop.
-5. **Clean up every side effect.** Every timer, listener, subscription, audio element and animation frame is released in the effect's cleanup. Do not poll for a library; import it.
+5. **Clean up every side effect.** Every timer, listener, subscription, audio element and animation frame is released in the effect's cleanup. Do not poll for a library; import it. A countdown stores its deadline and derives what is left; it never decrements state on every tick.
 6. **Every rule from `docs/` that the code implements has a test.** The test name or a comment cites the doc and section, for example `// docs/srs.md, Next review`. When a doc changes, the tests change in the same PR.
 7. **Docs are edited in place.** When a decision changes a rule, update the sentence that states it. Do not append an override at the end of the file.
 8. **No new dependency without a reason in the PR description:** what it does, why the platform or an existing dependency can't do it, and its licence. Pin exact versions in the lockfile.

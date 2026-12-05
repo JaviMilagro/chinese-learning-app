@@ -1,8 +1,20 @@
 # Code-quality report (prototypes and data build)
 
-Audit of 26 screens in `design/*.dc.html` (the five `TestMe*` files were left out because they are being rewritten), `scripts/build_hsk.py`, and the data in `data/`. The rules these findings are checked against are in `docs/code-standards.md`.
+Audit of every screen in `design/*.dc.html` except `Main.dc.html` (49 screens, including the 14 HSK Mock screens and `WritingSentence` added since the first audit), the section specs in `docs/`, `scripts/build_hsk.py` and `data/`. The rules these findings are checked against are in `docs/code-standards.md`.
 
-Method: I read every screen's markup and `<script data-dc-script>`, and used scripts to look for handlers, state and CSS that are never used. I compared the hand-typed data with `data/hsk/2025/` and `data/strokes/`. I also ran `python3 scripts/build_hsk.py` once to check that it is idempotent. It rewrote `data/hsk/*.json` with byte-identical output, and `git status` stayed clean.
+**Round 2 (re-audit after commits `3c192e1` … `4a179ff`).** Every old finding below carries a **Status** line checked against the code, not the commit messages. New findings are marked **(new)**. Line numbers in open findings were refreshed to the current files.
+
+Method, round 2:
+- Read every screen's `<script data-dc-script>` and the parts of the markup it binds to.
+- Scripts in the scratchpad, not committed:
+  - Compared every `LEVELS` block with `docs/hsk-alignment.md` §2 after whitespace normalisation. All 18 copies are identical.
+  - Ran all five SRS formula copies against the four worked-example rows in `docs/srs.md`, plus a 180-day-cap case. All five pass.
+  - Ran the three pinyin-search copies against the same nine queries (see C13).
+  - Hashed the 7 copies of `mountNeuralOrb` and the 15 copies of `fmtDuration`.
+  - Compared the embedded stroke data for 选 and 重 with `data/strokes/`. Both are byte-equal.
+  - Checked the `level` of 108 hand-typed words against `data/hsk/2025/`. There were 0 mismatches.
+  - Listed `renderVals` keys that the markup never binds, instance fields that are never read, unused state, and unused methods.
+  - Paired every `setTimeout`, `setInterval` and `requestAnimationFrame` with its cleanup.
 
 Severity levels:
 - **High** means the bug or pattern would break the real app or its data if it were carried over.
@@ -11,396 +23,487 @@ Severity levels:
 
 Finding IDs: **D** = data and build, **R** = rules from `docs/`, **S** = shared logic, **H** = hardcoded data, **L** = leftovers, **C** = correctness smells, **N** = naming.
 
+## Round 2 summary
+
+| | Fixed | Partly fixed | Still open | Total |
+|---|---|---|---|---|
+| Findings from round 1 | 28 | 20 | 18 | 66 |
+| New in round 2 | | | 18 | 18 |
+
+What improved:
+- The data build now dedupes: 10,940 unique `(word, pinyin)`, `level` is an int 1–7, and `levels.json` and `characters.json` are generated.
+- `LEVELS` is identical in all 18 copies, and no screen writes `'7-9'`.
+- SRS is computed everywhere, and every copy reproduces the worked examples.
+- The Writing rating follows `docs/srs.md`, and Trace records the "needed help" signals.
+- ProfileLevels follows PO decision 1.
+- One slow rate (0.75×) and one orb implementation.
+- Every timer has a cleanup.
+- No designer-only toggles remain, and every `<button>` has `type`.
+
+What is new:
+- A real search bug in WritingChoose (C13).
+- Three different score-colour rules for the same mock attempt (C14).
+- A spec contradiction about the "Already know" ease (R8).
+- The HSK Mock flow adds 11 hand-seeded countdowns and two more copies of the exam blueprint and pass marks (S26, S27).
+
 ---
 
 ## 1. Data and the build script
 
 ### D1 · High · The same word appears in several level files, with a `level` that disagrees with the file
-
-- **Where:** `scripts/build_hsk.py:116-125`, which writes one file per raw TSV without deduplicating, and `data/hsk/2025/*.json`.
-- **Evidence:** 162 words appear in more than one level file, which adds 172 extra entries. Summed over all files there are 11,068 entries, but only 10,896 unique words. For example, `hsk4.json` contains `{"word": "好", "level": 1, "alsoInLevels": [2], …}`, and `hsk2.json` contains another copy of the same entry. Its source is `raw/2025/hsk2.tsv:3`: `好 … 1（2）（4）`.
-- **Impact:** `docs/architecture.md:18` says the `words` table is "loaded from `data/hsk/2025/*.json`". That load would create duplicate rows. Every count derived from file lengths is also wrong. That includes the "Counts" table in `data/hsk/README.md:9-17` and the cumulative counts shown in the screens.
-- **Fix:** Have the build emit one entry per `(word, pinyin)`. Use the entry's own main `level`, and merge the other levels into `alsoInLevels`. Keep homographs with different readings as separate entries: 好 hǎo (1) and hào (5), 还 hái and huán. Add a test that `(word, pinyin)` is unique across all levels.
+**Status: Fixed.** The 2025 files now hold 10,940 entries with 0 duplicate `(word, pinyin)` pairs. 好 is one entry with `alsoInLevels`, and homographs (还 hái / huán) stay separate. `data/hsk/README.md` explains the gap with the official counts.
 
 ### D2 · High · `parse_level` drops every parenthesised level after the first
-
-- **Where:** `scripts/build_hsk.py:51`.
-- **Evidence:** The pattern is `m = re.match(r"\s*([\d-]+)\s*(?:（([\d、,，-]+)）)?", cell)`. The raw cell `1（2）（4）` becomes `alsoInLevels: [2]`, so level 4 is lost.
-- **Fix:** Collect every group with `re.findall(r"（([^）]+)）", cell)` and split each group on `、,，`. Add test cases for `2（6）`, `1（2）（4）` and `7-9`.
+**Status: Fixed.** `build_hsk.py:51` collects every group with `re.findall(r"（([^）]+)）", cell)` and splits on `、,，`. Its docstring covers `1（2）（4）` → `(1, [2, 4])`.
 
 ### D3 · High · One level has five spellings and two types
-
-- **The data** uses the int `1`–`6` but the string `"7-9"` (`build_hsk.py:53`, `:104`).
-- **The database** stores `hsk_level` as `7` (`docs/architecture.md:17`) and compares `level <= hsk_level` (`:29`). That comparison fails against a text `"7-9"`.
-- **The screens** use several other spellings:
-  - `'7-9'`: `Writing.dc.html:99`, `WritingChoose.dc.html:140`, `Vocabulary.dc.html:258`, `OnboardingLevel.dc.html:158`.
-  - `'7–9'` with an en dash: `TalkToMe.dc.html:193,195,199`.
-  - `'HSK 7–9'` as a key: `Listening.dc.html:111,165`.
-  - `idx: 7`: `ProfileLevels.dc.html:116`.
-- **Fix:** Use the integer `7` in all data and in the database. The label "HSK 7–9" should exist only in the `levels` config. The file name `hsk7-9.json` can stay, but the `level` field inside it must be `7`.
+**Status: Fixed.** In the data, `level` is an int 1–7 (`to_level`, `build_hsk.py:40-42`). Every screen uses `{ level: 7, label: 'HSK 7–9' }`. No `'7-9'`, `'7–9'` key or `idx` remains in `design/`.
 
 ### D4 · Medium · The build crashes on Windows
-
-- **Where:** `build_hsk.py:19`, `csv.field_size_limit(sys.maxsize)`.
-- **Problem:** On Windows CPython, `sys.maxsize` is larger than a C `long`, so this call raises `OverflowError`. The RTX 3090 machine runs Windows.
-- **Fix:** `csv.field_size_limit(2**31 - 1)`.
+**Status: Fixed.** `build_hsk.py:24` is `csv.field_size_limit(2**31 - 1)`.
 
 ### D5 · Medium · Writing has no character list per level
-
-- **Problem:** `data/hsk/` lists words only. `WritingChoose.dc.html:142-227` hand-curates characters, meanings and stroke counts (`s: 12`). I checked every `s` value against `data/strokes/`: all of them are correct today, but they are a second copy of that data.
-- **Data available:** From the 2025 lists, the number of characters first introduced at each level is 248 / 123 / 284 / 441 / 431 / 413 / 1,148. The cumulative totals are 248, 371, 655, 1,096, 1,527, 1,940 and 3,088.
-- **Fix:** Add a build step that emits `data/hsk/2025/characters.json`. Each entry has `char`, `level` (the first level whose words contain it) and `strokeCount` (`strokes.length` from `data/strokes/<char>.json`).
-- **Open question for the owner:** A character's pinyin and meaning cannot be derived reliably from words, because some characters have several readings (多音字). Decide where they come from before building Choose.
+**Status: Fixed.** `data/hsk/2025/characters.json` has 3,088 entries with `char`, `level`, `handwriteLevel`, `strokes`, `readings[{pinyin, level, meanings}]` and `examples`. `readings` answers the open question about 多音字.
 
 ### D6 · Medium · Stroke data and its licence are stored twice
-
-- **Evidence:**
-  - `data/strokes/strokes.tar.gz` (13 MB, 9,577 entries) holds the same content as the 9,574 extracted files. `tar -O strokes/遇.json | cmp - data/strokes/遇.json` reports them identical. Both are tracked in git.
-  - `data/ARPHICPL.TXT` and `data/strokes/ARPHICPL.TXT` are identical.
-  - `data/README.md` and `data/strokes/README.md` both describe the same folder.
-- **Fix:** Keep one copy. My recommendation is the extracted files, served as static assets (see H4). Delete the tarball, the root licence copy and the root README, or merge the README into the other one.
+**Status: Still open.** `data/strokes/strokes.tar.gz` is still tracked next to the 9,574 extracted files. `data/ARPHICPL.TXT` and `data/strokes/ARPHICPL.TXT` are still byte-identical. `data/README.md` and `data/strokes/README.md` still both describe the folder.
+**Fix:** unchanged. Keep the extracted files, and delete the tarball, the root licence copy and the root README.
 
 ### D7 · Low · Counts are maintained by hand next to the script that computes them
-
-- **Where:** `data/hsk/README.md:9-17` copies the summary that `build_hsk.py:128` prints. The screens then copy rounded versions of those numbers again (see S1).
-- **Fix:** Have the build write `data/hsk/2025/levels.json`, holding the unique words and characters per level and cumulatively. The README table, the frontend `levels` config and the backend all read that file.
-- **Correct cumulative unique words** after deduplication: 300, 497, 988, 1,978, 3,557, 5,334, 10,896.
+**Status: Fixed in the data.** The build writes `levels.json`, and `data/hsk/README.md` says "Use it; don't copy the numbers elsewhere". The screens still type rounded counts; that is tracked under H3.
 
 ### D8 · Low · The 2021 build produces data nothing uses
-
-- **Where:** `build_hsk.py:91-108` and `:113-123`. The 2021 output depends on running after the 2025 build because it reads 2025 meanings through `by_word` to fill gaps. That ordering is implicit in the tuple at `:113`.
-- **Problem:** `docs/architecture.md` uses only 2025.
-- **Fix:** Delete `build_2021` and `data/hsk/2021/`, keeping `raw/2021` if the comparison still matters. Alternatively, move it to a separate one-off script. This is the owner's call.
+**Status: Still open.** `build_hsk.py:101-102` and `:225-235` still build `2021/` and fill its gaps from 2025. This is still the owner's call.
 
 ### D9 · Low · Robustness of `build_hsk.py`
-
-- `open()` is called without `with` at `:60` and `:93`, so file handles leak.
-- `parse_level` raises `AttributeError` with no file or row context when a cell does not match (`:51-52`).
-- Nothing is validated, and the exit status is always 0. The 9 words in `2021/` with no meaning are only printed.
-- **Fix:** Use `with open(...)`. Validate every entry against a schema (non-empty `meanings` for 2025, `level` in 1–7, unique `(word, pinyin)`). Exit non-zero with `file:row` on any failure.
+**Status: Partly fixed.**
+- **Fixed:** errors now carry context (`ValueError(f"{path.name}:{n}: {err}")` at `:88`, `unreadable level cell` at `:50`), and a missing handwritten character raises (`:192`).
+- **Still open:**
+  - `open()` is called without `with` at `:68`, `:102`, `:149` and `:171`.
+  - There is no schema validation (the README documents 8 words without meanings).
+  - The exit status is not tied to validation.
+  - `scripts/tests/` does not exist.
 
 ### Structure verdict for `build_hsk.py`
-
-The script is small, readable and idempotent: re-running it produced byte-identical output. Its problems are D1–D4 and the lack of tests. The tests it needs are listed in `docs/code-standards.md` §3. After D1–D3 are fixed, it should stay a pure function from `raw/` to `data/hsk/2025/`, and CI should check it with `python scripts/build_hsk.py && git diff --exit-code data/hsk`.
+The script is still small and idempotent, and D1–D5 are fixed. What remains is D6, D8 and D9, plus the tests listed in `docs/code-standards.md` §3.
 
 ---
 
 ## 2. Rules from `docs/` implemented (or not) in the screens
 
 ### R1 · High · There is no SRS logic; intervals are hardcoded strings in 7 screens
-
-`docs/srs.md` is the single rule. None of these screens computes it:
-
-| File:line | What it hardcodes |
-|---|---|
-| `WritingRecall.dc.html:133` | `{ easy: 'in 4 days', good: 'in 2 days', hard: 'tomorrow', again: 'tomorrow' }[r]` |
-| `VocabularyReview.dc.html:237-287` | `// Intervals directly from docs/srs.md worked examples` … `ints: ['1 day', '3 days', '5 days', '7 days']` |
-| `VocabularySummary.dc.html:134-140` | `next: 'In 5 days'`, `next: 'In 31 days'` |
-| `VocabularyLearn.dc.html:178,186` | `'… added to review · returns tomorrow'`, `'… checks back in 4 days'` |
-| `WritingSummary.dc.html:116-148` | `next: 'In 2 days'`, `srsNote: '… comes back in 2 days'` |
-| `WritingReview.dc.html:164-167` | `due: 'In 24 days'`, `due: 'In 31 days'` |
-| `ListeningReview.dc.html:139` | `missSchedule: '… comes back tomorrow'` |
-
-**Fix:** Write one `srs` module with `schedule(state, rating, now)`, `previewIntervals(state)`, `status(state, now)` and `formatDue(dueAt, now)`. Unit-test it against the 4×4 worked-example table. Every screen calls it.
+**Status: Fixed in the prototype.** Every screen that shows a due date now computes it, and all five formula copies reproduce the four worked-example rows in `docs/srs.md` and the 180-day cap (run in round 2). The duplication that replaced the hardcoded strings is tracked as S25.
 
 ### R2 · High · The Writing rating rule exists in two versions, and neither matches `docs/srs.md`
-
-- `WritingRecall.dc.html:120` computes `var rating = (this.gaveUp || m >= 5) ? 'again' : m >= 3 ? 'hard' : m >= 1 ? 'good' : 'easy';`. It never uses "Trace needed help". By `docs/srs.md`, 1–2 Recall mistakes with help is Hard, and 0 mistakes with help is Good.
-- `WritingSummary.dc.html:130-134` does apply that rule: 环 has 0 Recall mistakes and an auto-hint, and is rated Good. So the two screens of one flow disagree.
-- `WritingTrace.dc.html` never records whether the learner needed help:
-  - The `animate` handler at `:73` does not note whether the learner had already started drawing.
-  - The `quiz()` callbacks at `:100-103` do not count hints or the 3+ mistakes threshold.
-
-**Fix:** Add `writingRating({ recallMistakes, gaveUp, traceNeededHelp })` to `srs`, with a table test that covers every row of the rule. The Trace screen produces `traceNeededHelp`.
+**Status: Fixed.**
+- `writingRating` in `WritingRecall.dc.html:106` and `WritingSummary.dc.html:138` follows every row of the rule.
+- `WritingTrace.dc.html:89-168` records the three signals that make up "needed help":
+  - an automatic hint, counted when a stroke reaches its second miss, which matches `showHintAfterMisses: 2`;
+  - the animation played after drawing started (`startedDrawing`);
+  - 3 or more Trace mistakes.
+- Recall mistakes now add up across Start over (`priorMistakes`).
+- The `traceNeededHelp` predicate is written twice: inline at `WritingTrace.dc.html:164` and as a function at `WritingSummary.dc.html:135`. This is acceptable in the prototype, and in the app it becomes `srs.writingRating`.
 
 ### R3 · High · ProfileLevels contradicts the product owner's decision 1, and the doc keeps the old rule
-
-- **Code:** `ProfileLevels.dc.html:134` sets `var isLocked = l.idx > st.currentIdx;`. After the learner moves down from HSK 3 to HSK 2, HSK 3 shows "Locked · Pass the HSK 2 mock to unlock". There is no `highestUnlocked` state at all.
-- **Decision:** `docs/account.md` decision 1 and `docs/architecture.md:35` (level rule 5) say returning to any level up to `highest_unlocked_level` is free.
-- **Doc:** `docs/account.md:184` still says "until decided, `ProfileLevels.dc.html` enforces the strict rule". The decision was appended at the end of the file and the stale sentence was left in place. That is a patch on a patch.
-
-**Fix:** Add `levels.canSwitchTo(target, { hskLevel, highestUnlocked })` with tests. Edit `account.md:184` in place instead of overriding it from below.
+**Status: Fixed.** `ProfileLevels.dc.html:172` has `canSwitchTo(target, highestUnlocked)`, and rows above the current level but at or below `highestUnlocked` say "switch back freely". The stale sentence in `docs/account.md` was edited in place.
 
 ### R4 · Medium · Level pickers offer levels the learner may not practise
-
-- **Where:** `Writing.dc.html:92-113`, `WritingChoose.dc.html:245-253`, `Vocabulary.dc.html:370-376`, `Listening.dc.html:112` (cycles through all 7), `TalkToMe.dc.html:195-205`.
-- **Problem:** Each lets an HSK 3 learner pick HSK 7–9. Rule 1 in `docs/architecture.md:25` says a learner practises their own level and below.
-- **Fix:** One `LevelPicker` that takes `levels.selectable(profile)`. Higher levels appear as locked, or as preview where rule 3 allows it.
+**Status: Fixed.** Writing, WritingChoose, Vocabulary, Listening and TalkToMe lock levels above `HIGHEST_UNLOCKED`. TestMe and TestMeMockIntro show them as a read-only blueprint preview, which rule 3 allows. The picker UI itself is still five different interactions (S2).
 
 ### R5 · Medium · Item status is derived three different ways
-
-- **WritingChoose** uses the statuses `new | learning | due | mistake | mastered`. The "due" filter also includes mistakes, and that predicate is written 4 times in one file: `:237`, `:256`, `:278` and `:303`, each as `it.st === 'due' || it.st === 'mistake'`.
-- **Vocabulary** uses the display strings `'New' | 'Learning' | 'Due' | 'Mastered'` as keys (`:272-356`, `:388-393`) and has no "mistake" status.
-- **`docs/srs.md`** defines both terms: mastered is `intervalDays ≥ 21`, and the mistakes list is "last rated Again or Hard".
-
-**Fix:** `srs.status(item, now)` returns one enum. Screens map it to a label and a colour (see C10).
+**Status: Partly fixed.** WritingChoose (`STATUS_DOTS`, `:239`) and Vocabulary (`STATUS_META`, `:313`) now share the lowercase enum `new | learning | due | mistake | mastered`. `isDueOrMistake` is one function (`WritingChoose.dc.html:249`). Statuses are still typed by hand instead of derived from SRS state, and one typed status contradicts the rule (R9).
 
 ### R6 · Medium · Two different slow playback speeds
-
-- **0.75×** in `ListeningPlayer.dc.html:174` (`1333` ms), `:200` and `:248-249`, in `ListeningQuiz.dc.html:171` (`'0:37'`) and `:179`, and in `VocabularyLearn.dc.html:205`.
-- **0.80×** in `TalkToMeLive.dc.html:176,180` and `TalkToMeFeedback.dc.html:176-177`.
-- Each section follows its own spec (`docs/listening.md:242`, `docs/talk-to-me.md:26-27`), so the inconsistency is in the specs, not only the code.
-
-**Fix:** The owner picks one rate. It lives in `audio.SLOW_RATE` and nowhere else.
+**Status: Fixed.** Every screen and spec now uses 0.75×. The constant is copied 10 times and the label is hand-typed next to it in about 15 places (S29).
 
 ### R7 · Low · Mock pass marks are hardcoded in copy
+**Status: Partly fixed → see S26.** Profile and ProfileLevels now derive the pass text from a per-level config (`{ max, pass, official }`). That config is copied twice, and the pass mark is still typed as text in four more places.
 
-- **Where:** `Profile.dc.html:84` ("60% · 12 / 20") and `ProfileLevels.dc.html:183` ("(60%)").
-- **Fix:** Store `mockPass` per level in the `levels` config, taken from the table in `docs/account.md:152-160`.
+### R8 · Medium · (new) `vocabulary.md` contradicts `srs.md` on "Already know", and `srs.md` misses Listening
+- `docs/vocabulary.md:115`: "Already know: … (`reps = 1`, `intervalDays = 4`, `ease = 2.5`) … matching rating a new item `Easy` in `docs/srs.md`". By `docs/srs.md`, Easy also applies `ease += 0.15`, so the state would be `ease = 2.65`. The two docs disagree, and the next interval differs. From interval 4: Good is `max(5, round(4 × 2.5)) = 10` versus `round(4 × 2.65) = 11`.
+- `docs/vocabulary.md:114`: "Add to review" enters with `intervalDays = 1` and no rating. That transition is not defined in `docs/srs.md`.
+- `docs/srs.md` "How each section picks the rating" lists Vocabulary, Writing, Test Me and Talk To Me but not Listening. `docs/listening.md:116-119` restates the formulas instead of linking to them, which is a second copy of the rule in the docs.
+- **Fix:**
+  - Edit `docs/srs.md` in place. Either define "Already know" as `schedule(new, 'easy')` (ease 2.65), or add an explicit "enter without rating" row for both Learn buttons.
+  - Add Listening to the "picks the rating" list.
+  - Replace the restated formulas in `listening.md` with a link.
+
+### R9 · Low · (new) WritingReview labels items "Mastered" that the rule says are not
+`WritingReview.dc.html:151-152` gives 变 and 化 the note `'Mastered · …'` with `srsState.intervalDays: 10`. `docs/srs.md` defines mastered as `intervalDays ≥ 21`. This is a typed status that contradicts the derived one.
+**Fix:** derive the label from `srs.status(state)`.
+
+### R10 · Low · (new) WritingSummary describes a rule that does not exist
+`WritingSummary.dc.html:191` prints "Good — trace help caps first interval at N days". By `docs/srs.md`, help changes the rating, and Good on a new item is 2 days because it is Good, not because of a cap.
+**Fix:** generate the note from the rating rule, for example "Good — clean recall, Trace needed help".
 
 ---
 
 ## 3. Duplicated logic that must become one shared module
 
-Every row below is one concept with several copies. The target module names are defined in `docs/code-standards.md` §1.
+The prototype cannot import, so a copy per screen is expected. The table at the end of this report says which copies are acceptable until the app exists. Each row's status says whether the copies are now **identical** (safe to extract later) or **diverging** (a bug waiting to happen).
 
-| ID | Concept | Copies (file:line) | Target |
-|---|---|---|---|
-| S1 | Level list, labels, cumulative counts | `Writing.dc.html:92-100`; `WritingChoose.dc.html:133-141`; `Vocabulary.dc.html:258-268`; `Listening.dc.html:111`; `TalkToMe.dc.html:186-195`; `OnboardingLevel.dc.html:102-166`; `ProfileLevels.dc.html:109-117`; `Profile.dc.html:61-62,83` (literal text). That is 8 copies in 4 shapes: `{id,name,words}`, parallel maps, labels only, and `{idx,label}`. | `levels` (+ generated `levels.json`) |
-| S2 | Level picker UI | dropdown: `Writing.dc.html:29-41`, `WritingChoose.dc.html:30-42`, `Vocabulary.dc.html:34-46`; cycle button: `Listening.dc.html:32`; grid popover: `TalkToMe.dc.html:35-52`; radio grid: `OnboardingLevel.dc.html:59-60`; list: `ProfileLevels.dc.html:38-60`. That is 5 different interactions for one choice. | `LevelPicker` |
-| S3 | Default level `'3'` and fallbacks | `Writing.dc.html:101,106`; `WritingChoose.dc.html:228,235,243,244`; `Vocabulary.dc.html:244`; `Listening.dc.html:110,171`; `TalkToMe.dc.html:116`; `OnboardingLevel.dc.html:167,171`; `ProfileLevels.dc.html:118,129` | profile from `useProfile()` |
-| S4 | SRS intervals and formatting | see R1 (7 files) | `srs` |
-| S5 | Search and pinyin normalisation | `WritingChoose.dc.html:242,282`; `Vocabulary.dc.html:395-400`; `ProfilePreview.dc.html:122-125`. Each catalogue also carries a hand-typed toneless `pa` field, with hacks for ü: `pa: 'lvyou luyou'` (`Vocabulary.dc.html:285`), `'xiaolv xiaolu'` (`:323`), `'zilv zilu'` (`:344`). | `pinyin.searchKey()` / `pinyin.matches()` |
-| S6 | Audio "playing" state | 5 patterns, see C4 | `audio` + `useAudio()` |
-| S7 | Slow rate and its derived values | see R6 | `audio.SLOW_RATE`, `format.duration()` |
-| S8 | Progress header ("TRACE · 1 / 5" + bar) | `WritingTrace.dc.html:25-28`; `WritingRecall.dc.html:25-28`; `WritingSummary.dc.html:26-29`; `VocabularyLearn.dc.html:31-34`; `VocabularyReview.dc.html:31-34`; `ListeningQuiz.dc.html:26-27` | `ProgressHeader` |
-| S9 | Toast or banner, 6 state names | `lastAction` (`VocabularyLearn.dc.html:168,172`); `toast` (`VocabularyReview.dc.html:186,194`); `replayText` (`TalkToMeLive.dc.html:154,185`); `playNotice` (`TalkToMeFeedback.dc.html:167,178`); `settingsOpened` (`TalkToMeMicDenied.dc.html:99-101`); `switched` (`ProfileLevels.dc.html:118`). None of them auto-dismisses. | `useToast()` + `Toast` |
-| S10 | Neural orb canvas, about 60 lines each | `Main.dc.html:88-150`; `TalkToMe.dc.html:121-183`; `TalkToMeLive.dc.html:189-271`; `TalkToMeMicDenied.dc.html:107-153`; `TalkToMeOffline.dc.html:95-158`. That is about 300 lines with only parameters changed (size, node count, palette, mode). | `NeuralOrb {size, mode}` |
-| S11 | Hanzi Writer setup (boot polling, loader, unmount) | `WritingTrace.dc.html:81-96`; `WritingRecall.dc.html:88-102` | `useHanziWriter(char, opts)` |
-| S12 | Embedded stroke JSON for 遇 | `WritingTrace.dc.html:69`; `WritingRecall.dc.html:65` (identical) | `strokes.load(char)` |
-| S13 | Audio-button styles (bg, stroke, shadow, aria on `playing`) | `WritingTrace.dc.html:113-117`; `WritingRecall.dc.html:135-139`; `VocabularyLearn.dc.html:202-206`; `VocabularyReview.dc.html:318-321` | `AudioButton` |
-| S14 | Rating colours | `WritingSummary.dc.html:157-162`; `WritingReview.dc.html:160-167` (inline per item); `VocabularySummary.dc.html:136-140`; `VocabularyReview.dc.html:137-151` (markup) | `theme.ratingTone` + `RatingPill` |
-| S15 | Status colours | `WritingChoose.dc.html:276`; `Vocabulary.dc.html:388-393` | `theme.statusTone` + `StatusTag` |
-| S16 | Display-name rule (trim, non-empty, initial, `maxlength="40"`) | `Onboarding.dc.html:55,112-114`; `Profile.dc.html:47,223-224,238` | `profile.validateDisplayName()`, `initialOf()` |
-| S17 | Privacy text (transcript retention) | `SignIn.dc.html:131`; `Profile.dc.html:154`. Commit `7f3ed9e` had to edit both files for one fact ("7 days"). | `PrivacyNote` + `config.transcriptRetentionDays` |
-| S18 | Mi-grid (米字格) box | `Writing.dc.html:52-53`; `WritingTrace.dc.html:54`; `WritingRecall.dc.html:44`; `WritingReview.dc.html:45-46,76-77,126-127`; `WritingSummary.dc.html:34-35,68-69` | `MiZiGrid {size}` |
-| S19 | Section background glyph (grid + 写) | `Writing.dc.html:18-19`; `WritingTrace.dc.html:19-20`; `WritingRecall.dc.html:19-20`; `WritingChoose.dc.html:19-20`; `WritingReview.dc.html:19-20`; `WritingSummary.dc.html:19-20` | `SectionBackground {section}` |
-| S20 | Segmented tabs (bg, colour and shadow on `on`) | `Writing.dc.html:44-47`; `WritingChoose.dc.html:45-48`; `WritingReview.dc.html:33-36,179-180`; `WritingSummary.dc.html:59-62,182-183`; `Vocabulary.dc.html:49-56,450-454`; `VocabularySummary.dc.html:97-98,146-147`; `Listening.dc.html:39-40,123-133`; `ListeningPlayer.dc.html:84-85,235-244`; `TalkToMe.dc.html:93-94,236-246`; `TalkToMeMicDenied.dc.html:52-53,165-168` | `SegmentedTabs` |
-| S21 | Search field + clear button | `WritingChoose.dc.html:50-58`; `Vocabulary.dc.html:183-191`; `ProfilePreview.dc.html:43-45` | `SearchField` |
-| S22 | Empty state | `WritingChoose.dc.html:102-111`; `Vocabulary.dc.html:224-233`; `ProfilePreview.dc.html:81-85` | `EmptyState` |
-| S23 | Number and plural formatting | `Vocabulary.dc.html:253-255` (`fmtNum`); hand-written `x === 1 ? ' word' : ' words'` in `Vocabulary.dc.html:471,476`, `WritingChoose.dc.html:321`, `WritingTrace.dc.html:103`, `WritingRecall.dc.html:126`, `Listening.dc.html:207`, `TalkToMeFeedback.dc.html:206-208` | `format.count()`, `format.plural()` |
-| S24 | Transcript line (speaker badge, zh, py, en) | `ListeningPlayer.dc.html:103-112`; `ListeningReview.dc.html:59-89`; `TalkToMeLive.dc.html:53-94` | `TranscriptLine` |
+| ID | Concept | Status (round 2) | Current copies | Target |
+|---|---|---|---|---|
+| S1 | Level list, labels, counts | **Partly fixed.** `LEVELS` is identical in 18 files. Labels are still typed beside it (`levelLabel: 'HSK 3'` in `ListeningPlayer:153`, `ListeningQuiz:105`, `ListeningReview:111`), and counts are typed inside copy (`TalkToMe.dc.html:210-216` `desc: '300 cumulative words …'`). The lookup helper is written 6 ways with 4 different fallbacks (see C7). | 18 `LEVELS` + helpers | `levels` |
+| S2 | Level picker UI | **Still open.** Dropdown (Writing, WritingChoose, Vocabulary, Listening), grid (TalkToMe), menu (TestMe, TestMeMockIntro), radio grid (OnboardingLevel), list (ProfileLevels). | 9 files, 5 interactions | `LevelPicker` |
+| S3 | Default level and highest unlocked | **Still open.** `3` is typed as `DEFAULT_LEVEL`, `HIGHEST_UNLOCKED`, `CURRENT_LEVEL`, `activeLevel`, `currentLevel`, `defaultLevel` or `state.level: 3` in 16 files (for example `Writing:165`, `Vocabulary:302`, `TalkToMe:208`, `TestMe:227`, `WritingReview:115`, `VocabularyLearn:148`). | 16 files | `useProfile()` |
+| S4 | SRS intervals and formatting | **Partly fixed → S25.** | | `srs` |
+| S5 | Search and pinyin normalisation | **Still open and diverging.** The hand-typed `pa` fields are gone. Three implementations remain: `WritingChoose.dc.html:241-248`, `Vocabulary.dc.html:490-503`, `ProfilePreview.dc.html:145-162`. They disagree on 6 of 9 test queries (C13). | 3 | `pinyin` |
+| S6 | Audio "playing" state | **Partly fixed → C4.** | | `audio` + `useAudio()` |
+| S7 | Slow rate and derived values | **Fixed** (one value, 0.75). The remaining copies are tracked in S29. | | `audio.SLOW_RATE` |
+| S8 | Progress header | **Still open** (expected). WritingTrace, WritingRecall, WritingSentence, WritingSummary, VocabularyLearn, VocabularyReview, ListeningQuiz, TestMeQuiz, TalkToMeSpeakingQuestions. | 9 | `ProgressHeader` |
+| S9 | Toast | **Partly fixed.** Every toast is now named `toast`, auto-dismisses and clears its timer. Durations differ: 4000 ms (`TalkToMe:347`, `TalkToMeMicDenied:184`), 5000 ms (`ProfileLevels:151`), 6000 ms (`VocabularyLearn:252`, `VocabularyReview:464`). | 5 | `useToast()` |
+| S10 | Neural orb | **Partly fixed.** `mountNeuralOrb(cv, size, getMode)` is byte-identical (md5) in 7 files: TalkToMe, TalkToMeLive, TalkToMeOffline, TalkToMeMicDenied, TalkToMeSpeaking, TalkToMeSpeakingQuestions, TalkToMeSpeakingPicture. That is 74 lines × 7 = 518 lines. `Main.dc.html` was not audited. | 7 | `NeuralOrb {size, mode}` |
+| S11 | Hanzi Writer setup (boot polling, loader, unmount) | **Still open, one more copy.** `WritingTrace.dc.html:119-137`, `WritingRecall.dc.html:162-179`, `TestMeMockWriteChar.dc.html:132-148`. All three now cancel cleanly (C1). | 3 | `useHanziWriter` |
+| S12 | Embedded stroke JSON | **Still open, one more copy.** 选 in `WritingTrace` and `WritingRecall` (identical to `data/strokes/选.json`), and 重 in `TestMeMockWriteChar.dc.html:123` (identical to `data/strokes/重.json`). | 3 | `strokes.load(char)` |
+| S13 | Audio-button styles | **Still open** (expected). Writing (2), Vocabulary (4), Talk To Me (3), Listening (3). | 12 | `AudioButton` |
+| S14 | Rating colours | **Partly fixed.** One map, `RATING_TONES`, identical in `WritingSummary:126`, `WritingReview:117` and `VocabularySummary:151`. `VocabularyReview` still types the four colours inline, and its rating bar markup is duplicated within the file (`:146-162` and `:220-236`). | 4 | `theme.ratingTone` + `RatingBar` |
+| S15 | Status colours | **Partly fixed.** "Due" is amber in both maps. There are still two maps (`WritingChoose:239`, `Vocabulary:313`). | 2 | `theme.statusTone` |
+| S16 | Display-name rule | **Fixed.** `validateDisplayName` and `initialOf` are identical in `Onboarding.dc.html:111-125` and `Profile.dc.html:293-306`, and use `Intl.Segmenter`. The copies are acceptable until the app exists. | 2, identical | `profile` |
+| S17 | Privacy text | **Partly fixed.** `transcriptRetentionDays = 7` is now one field per screen (`SignIn:149`, `Profile:256`) and is templated into the text. There are still two constants. | 2 | `config` + `PrivacyNote` |
+| S18–S22 | Mi-grid, section background, segmented tabs, search field, empty state | **Still open** (expected for UI copies). Same files as round 1, plus WritingSentence and the TestMe tabs. | | `ui/` components |
+| S23 | Number, plural and duration formatting | **Still open and grown.** Thousands separator: 4 implementations (`fmtNum` `Vocabulary:478`; `fmtWords` `TalkToMe:251`; `fmtCount` `Listening:188`, `TestMe:339`, `TestMeMockIntro:155`; `toLocaleString('en-US')` in Profile, ProfilePreview, ProfileLevels and OnboardingLevel). `plural`: 9 copies with 3 signatures (`(n, word)` adds "s"; `(n, singular)`; `(n, one, many)`). `m:ss`: 15 × `fmtDuration` (two textual variants, same behaviour) plus 3 × `fmtTime` (TalkToMeSpeaking, -Questions, -Picture). | 4 + 9 + 18 | `format` |
+| S24 | Transcript line | **Still open** (expected). ListeningPlayer, ListeningReview, TalkToMeLive. | 3 | `TranscriptLine` |
+
+### S25 · Medium · (new) The SRS scheduler now exists in 7 copies, and due dates are worded 6 ways
+- **Formula copies:** `WritingRecall.dc.html:112`, `WritingReview.dc.html:126`, `WritingSummary.dc.html:145`, `VocabularyReview.dc.html:393` and `VocabularySummary.dc.html:172`. All pass the worked examples today.
+- **Lookup-table copies:** `ListeningReview.dc.html:106` (`SRS_NEW_INTERVALS`) and `VocabularyLearn.dc.html:219` (`srsNewDays`). These silently go stale if `docs/srs.md` changes.
+- None of them returns the new state (`reps`, `ease`, `lapses`), only the day count.
+- **Six wordings of one date:**
+  - `'tomorrow' / 'in N days'` (`WritingRecall:126`, `WritingSummary:160`, `VocabularyLearn:222`)
+  - `'Tomorrow' / 'In N days'` (`WritingReview:140`, `WritingSummary:159`, `VocabularySummary:182`)
+  - `'1 day' / 'N days'` (`VocabularyReview:400`)
+  - `'in 1 day (tomorrow)'` (`ListeningReview:144`)
+  - `'tomorrow (1 day)'` (`VocabularyReview:447`)
+  - "Back tomorrow" as a tab name for every Hard or Again item (`WritingSummary:243`). That label is only true while `reps = 0`.
+- **Stringly typed:** `VocabularyReview.rate(rating, interval)` receives the display string and parses it back (`interval === '1 day'`, `:447`).
+- **Fix:** `srs.schedule(state, rating, now)` returns the full next state. `srs.formatDue(days)` has one wording, and a casing helper handles sentence position. Screens pass ratings and numbers, never display strings.
+
+### S26 · Medium · (new) The mock blueprint and pass marks live in 7 places in 3 shapes
+- **Blueprint:**
+  - `TestMe.dc.html:241-330`, `MOCK_SPECS`: strings such as `'70 items · 78 min'`, and `sub` repeats `items + ' · ' + time` inside the same object.
+  - `TestMeMockIntro.dc.html:146-154`, `MOCK_RULES`: the same data in another shape, such as `'70 items · 78m'`.
+  - `docs/test-me.md` §2.1.
+- **Pass marks:**
+  - `Profile.dc.html:245` `examConfig` and `ProfileLevels.dc.html:121` `examPass`: identical, under different names.
+  - `TestMe.dc.html` `passText` strings, such as `'180 / 300 (Est.)'`, plus markup at `:209` ("≥ 180 / 300").
+  - `TestMeMockResults.dc.html:126-127` `MAX_SCORE` and `PASS_LINE`, plus markup at `:64` ("Official HSK 3 pass line is 180 / 300").
+  - `TestMeResults.dc.html:99` `PASS_PCT = 60`.
+- The numbers agree today, but the totals are typed rather than summed from the sections. Listening, Reading and Writing are 30 + 30 + 10 = 70 items and 23 + 30 + 20 + 5 = 78 min, all typed.
+- **Fix:** one exam-format data file per level, taken from `docs/test-me.md` §2.1 and `docs/account.md` §6, with sections, item counts, minutes, `listenPlays`, the pinyin rule, `maxScore`, `passScore` and `official`. `levels.exam(id)` reads it, and every label is formatted from it.
+
+### S27 · Medium · (new) Exam countdowns decrement state every second from hand-typed values
+- **Where:** 11 Mock screens (`secLeft` in `TestMeMockListenPic:150`, `ListenText:137`, `Transition:126`, `PicMatch:182`, `ReplyMatch:117`, `WordBank:123`, `Reading:118`, `Order:104`, `WriteChar:125`, `WriteSentence:116`, `Essay:93`) and the HSK Speaking screens (`TalkToMeSpeaking:212`, `-Picture:215`, `-Questions:232/245`).
+- **Pattern:** each screen does `setInterval(() => setState({ secLeft: secLeft - 1 }), 1000)`, starting from a typed number (718, 452, 252, 1452, 1115, 1360, 1040, 1575, 1104, 765, 1000).
+- **What works:** cleanup is correct everywhere.
+- **What is missing:** `docs/test-me.md:274-277` asks for a warning colour at 5:00 and red at 1:00, and auto-submit at 0:00. No screen implements either, and the timer just stops at `0:00`.
+- **Why it matters:** a decrementing counter drifts when the tab sleeps, and it cannot survive leaving the screen. An exam section spans several screens.
+- **Fix:** `useCountdown(deadline)` stores the deadline and derives the remaining time. A `SectionTimer` component owns the thresholds and `onExpire`.
+
+### S28 · Medium · (new) The exam audio state machine is written twice, with a third variant
+- **Copies:**
+  - `ListeningPlayer.dc.html:274-305` and `ListeningQuiz.dc.html:257-290` both implement "play ×N, 3 s gap, locked controls" with `examPlayNum`, `examGapLeft` and `EXAM_GAP_SEC`.
+  - The Mock listening screens use a separate tick loop whose length is typed: `nextTick > 26` (`TestMeMockListenPic:159`) and `> 36` (`TestMeMockListenText:145`).
+- **Wrong owner:** `examMaxPlays: 2` is stored on each clip (`ListeningPlayer:156`, `ListeningQuiz:106`). The rule belongs to the level: ×2 at HSK 1–3 and ×1 at HSK 4+ (`docs/test-me.md:20`).
+- **Fix:** `levels.exam(id).listenPlays` plus one `useExamPlayback(clip, rule)`.
+
+### S29 · Low · (new) `SLOW_RATE` is a constant, but the copy hand-types "0.75×" next to it
+- **Constant copies (10):** `WritingTrace:77`, `WritingRecall:91`, `VocabularyLearn:149`, `VocabularyReview:271`, `ListeningPlayer:147`, `ListeningQuiz:98`, `TestMeListen:150`, `TalkToMeLive:145`, `TalkToMeFeedback:154`, `TalkToMeSpeakingFeedback:160`.
+- **Typed strings in the same files:**
+  - Listening: `ListeningPlayer:256,374,393,413,414`, `ListeningQuiz:337,357,358`, `TestMeListen:241,254,255`.
+  - Writing: `WritingTrace:195`, `WritingRecall:238`.
+  - Talk To Me: `TalkToMeFeedback:95,165,166`, `TalkToMeSpeakingFeedback:104`.
+- **Slow-clip durations are typed inconsistently:**
+  - Writing derives `BASE_AUDIO_MS / SLOW_RATE`.
+  - Vocabulary types 1600 (= 1200 / 0.75).
+  - Talk To Me types 2200 against 1600 (`TalkToMeLive:271`, `TalkToMeFeedback:202`, `TalkToMeSpeakingFeedback:213`), which is not ÷ 0.75.
+- **Fix:** `audio.SLOW_RATE` plus `format.rate(SLOW_RATE)`. Durations come from the audio element.
+
+### S30 · Low · (new) Review-routing buttons are worded two ways
+- **Copies:** `TestMeQuiz:321-324`, `TestMeResults:144-147`, `TestMeMockResults:160-163`, `TestMeFeedback:176`, `TestMeListen:267`, `TestMeWritingFeedback:153,160`.
+- **The two wordings:** "In Vocab ✓" versus "Saved to Vocabulary ✓", and "In Retest ✓" versus "Added to Retest ✓".
+- **Fix:** one `RouteButton { dest, sent }` with labels from one map.
+
+### S31 · Low · (new) Writing's handwriting counts and look-alike lists are typed twice
+- **Counts:**
+  - `Writing.dc.html:157-163` (`HANDWRITE_META[*].countLabel`) and `WritingChoose.dc.html:234-237` (`HANDWRITE_LABELS`) hold the same 7 strings.
+  - They match `characters.json` (cumulative `handwriteLevel`: 100 / 250 / 400 / 550 / 700 / 1,200), but they are typed.
+- **Look-alikes:**
+  - `LOOKALIKE_PAIRS[1]` and `[2]` are identical within `WritingChoose.dc.html` (`:338-347`).
+- **Fix:** derive the counts from `characters.json` (`levels.handwriteCount(id)`). Key shared lists once and reference them per level.
 
 ---
 
 ## 4. Hardcoded data that must come from `data/` or the backend
 
-### H1 · High · Ten word catalogues are typed into screens, in three shapes
-
-| Field names | Screens |
-|---|---|
-| `h/p/m` | `WritingChoose.dc.html:142-227`, `Vocabulary.dc.html:270-363`, `WritingReview.dc.html:159-168`, `WritingSummary.dc.html:114-150`, `ProfilePreview.dc.html:106-116`, `OnboardingLevel.dc.html:106-164` |
-| `hanzi/pinyin/meaning` | `VocabularyLearn.dc.html:126-167`, `VocabularyReview.dc.html:238-289` |
-| `zh/py/en` | `TalkToMeFeedback.dc.html:182-187` |
-
-The same word also differs between screens. 地图 has `m: 'map · mw: 张 (zhāng)'` (`Vocabulary.dc.html:296`, `VocabularySummary.dc.html:137`) in some places, and `meaning: 'map', mw: '张 (zhāng)'` (`VocabularyReview.dc.html:241`) in another. The measure word is baked into the meaning string, even though the data already has `measureWords`.
-
-**Fix:** Every word comes from the `words` loader using the data's field names: `word`, `pinyin`, `meanings`, `measureWords`, `level`.
-
-**Open question for the owner:** `data/hsk/README.md` says CC-CEDICT meanings are too long for learners, so a curated `shortMeaning` needs a source.
+### H1 · High · Word catalogues are typed into screens, in three shapes
+**Status: Partly fixed.**
+- **Fixed:**
+  - Vocabulary, VocabularyLearn, VocabularyReview, VocabularySummary, ProfilePreview, OnboardingLevel, TalkToMeFeedback and TalkToMeSpeakingFeedback now use the data's names (`word`, `pinyin`, `meanings[]`, `measureWords[]`, `level`).
+  - The measure word is no longer baked into the meaning.
+  - All 108 typed `level`s match `data/hsk/2025/`.
+- **Still open:**
+  - The catalogues are still typed (acceptable in the prototype).
+  - Writing uses `char/pinyin/meaning` (a single string), whereas `characters.json` has `readings[].meanings`.
+  - Measure-word pinyin is a hand map in 4 files with different contents (`MW_PINYIN`: `Vocabulary:322` has 9 entries; `VocabularyLearn:152`, `VocabularyReview:274` and `VocabularySummary:148` have 4).
+- **Open question for the owner:** unchanged (`shortMeaning` source). `docs/vocabulary.md` §3 now proposes an enrichment file.
 
 ### H2 · Medium · Vocabulary topics have no data source
-
-- **Where:** `Vocabulary.dc.html:379` filters by `['All', 'Daily life', 'Travel', 'Work & study', 'Nature']`.
-- **Problem:** The entry format (`data/hsk/README.md:21-33`) has no topic field.
-- **Fix:** Either add a topic dataset with a stated source, or drop the filter. Do not invent topics in code.
+**Status: Fixed for Vocabulary.** `TOPICS_BY_LEVEL` (`Vocabulary.dc.html:306-310`) uses the official macro-topics in `docs/vocabulary.md` §3.1. Talk To Me now has its own taxonomy (H7).
 
 ### H3 · Medium · Cumulative counts are rounded by hand, and Writing shows word counts for a characters section
-
-- **Where:** The values `'300'`, `'500'`, `'1,000'`, `'2,000'`, `'3,600'`, `'5,400'`, `'11,000'` appear in all S1 copies.
-- **Problem:** `Writing.dc.html:37` and `WritingChoose.dc.html:38` label them "words" in the level menu of a section that practises characters.
-- **Fix:** Take both counts from the generated `levels.json` (D7), and show character counts in Writing.
+**Status: Partly fixed.**
+- **Fixed:** Writing shows character counts.
+- **Still open:** the counts are typed twice (S31).
+- **The word counts are still the rounded values** from `docs/hsk-alignment.md` §2 (500, 1,000, 3,600 …). `levels.json` gives `officialCumulativeWords` 504 / 1,011 / 2,030 / 3,668 / 5,483 / 11,105.
+- **They now feed arithmetic,** not only labels:
+  - `Vocabulary.dc.html:509` computes `unseen = curLevel.words - started`.
+  - `:662-663` computes the mastered and learning percentages against 1,000.
+  - Profile shows `420 / 1,000`.
+- **Fix:** the app reads the counts from `levels.json`. Rounding, if wanted, is a `format` concern. `docs/code-standards.md` §1 was updated to say so.
 
 ### H4 · Medium · Stroke data and Hanzi Writer are prototype shortcuts
-
-- **Evidence:**
-  - Hanzi Writer is loaded from `<script src="/_blob/33ea1bd…">` (`WritingTrace.dc.html:7`, `WritingRecall.dc.html:7`). The agent brief forbids `/_blob/` URLs.
-  - The 遇 stroke data is pasted inline (S12).
-  - The stroke count 12 is hardcoded: `"STROKE ORDER · 12 STROKES"` (`WritingTrace.dc.html:42`), `'Stroke … of 12'` (`WritingTrace.dc.html:102`, `WritingRecall.dc.html:116`) and `n = st.strokes.length || 12` (`WritingTrace.dc.html:106`).
-  - The loader ignores its character argument: `charDataLoader: function (c, onLoad) { Promise.resolve(self.charData).then(onLoad); }`.
-- **How the real app should do it:**
-  - Install `hanzi-writer` from npm at a pinned version.
-  - At build time, copy the one kept copy of `data/strokes/` into `public/strokes/` (D6).
-  - `strokes.load(char)` fetches `/strokes/${encodeURIComponent(char)}.json`, caches it in a `Map`, and is passed as `charDataLoader`.
-  - The service worker caches `/strokes/*` cache-first so practised characters work offline.
-  - The stroke count is always `data.strokes.length`.
+**Status: Partly fixed.**
+- **Fixed:** the stroke count is derived from the data (`CHAR_DATA.strokes.length`, `WritingTrace:147,173`) instead of a typed 12.
+- **Still open:**
+  - `/_blob/33ea1bd…` is loaded by `WritingTrace:7`, `WritingRecall:7` and `TestMeMockWriteChar:7`.
+  - The data is inline (S12).
+  - `charDataLoader` still ignores its character argument in all three.
+- **Fix:** unchanged.
 
 ### H5 · Medium · The Listening clip is stored three times
-
-- **Evidence:**
-  - The dialogue is in `ListeningPlayer.dc.html:209-214`.
-  - It is quoted again in `ListeningQuiz.dc.html:96-127`.
-  - It appears a third time in `ListeningReview.dc.html:115-159`. There the missed line is stored twice in one object: `zh` and `zhBefore + zhMiss + zhAfter` (`:130-133`).
-- **Fix:** Use one clip document: `lines[{speaker, zh, py, en, startSec}]` and `questions[{…, evidenceLine, evidenceRange:[start,end]}]`. The quote, the highlight and the "missed" tag are computed from it.
+**Status: Partly fixed, now drifting.**
+- **Fixed:**
+  - One clip shape (`lines[{id, speaker, startSec, endSec, zh, py, en}]`, `questions[]`).
+  - The missed phrase is computed from `evidenceRange`, so `zh` is no longer stored next to its own pieces.
+  - The four-line assumption is gone (C9).
+- **Still open:** the document is still copied in `ListeningPlayer:150`, `ListeningQuiz:102` and `ListeningReview:108`, and the copies already disagree:
+  - `ListeningQuiz:129` has `evidenceLineIds: [3, 4]` (an array) where `ListeningReview:124` has `evidenceLineId: 4` (a scalar). The field name, type and value all differ.
+  - `durationSec: 42` is typed, although it equals the last line's `endSec`.
+  - `levelLabel: 'HSK 3'` is typed next to `level: 3` in all three.
+- **Fix:** one clip document, loaded by id. `durationSec` and labels are derived.
 
 ### H6 · Low · Saved words disagree between screens
+**Status: Still open (acceptable).** `TalkToMeFeedback` pre-selects 碗, 菜单 and 饮料 (`:185`), while `Vocabulary.SAVED_WORDS` (`:429`) has 辣, 菜单, 碗 and 干净.
 
-- **Where:** `TalkToMeFeedback.dc.html:165` pre-selects 碗, 菜单 and 饮料. `Vocabulary.dc.html:359-364` shows 辣, 菜单, 碗 and 干净.
-- **Note:** This is fine for a prototype. In the app, both screens read `review_items` with `source = saved_from_*`.
+### H7 · Low · (new) Talk To Me scenario topics are a second, invented taxonomy
+`TalkToMe.dc.html:218-245` tags scenarios with 'Shopping', 'Leisure', 'Health', 'Transport', 'Family', 'Errands', 'Housing', 'Modern Society' and 'Nature & Culture'. Vocabulary uses only the official macro-topics ('Daily Life', 'Education' …), and `docs/vocabulary.md` §3.1 says "never invented categories". The same learner sees two topic systems.
+**Fix:** tag scenarios with the official topic ids, or state the source of these tags in `docs/talk-to-me.md`.
 
 ---
 
 ## 5. Dead code, leftovers and prototype-only controls
 
 ### L1 · Low · Dead CSS
-`Main.dc.html:18` has `.talk:hover .ring{opacity:1}`, but no element has the class `ring`. Delete the rule.
+**Status: Still open, outside this audit's scope.** `Main.dc.html:18` still has `.talk:hover .ring{opacity:1}`. The round 2 dead-code scan of the other 49 screens found no unused `renderVals` keys, state or methods.
 
 ### L2 · Low · Leftovers from the earlier cream palette
-
-- `Writing.dc.html:13` sets `body{…background:#FBF8F1}`, while the root uses the purple gradient.
-- These cream borders remain: `#E8E2D4` (`Writing.dc.html:22`, `WritingChoose.dc.html:23`, `WritingReview.dc.html:23`), `#ECE6D8` (`Writing.dc.html:73`) and `#E0D9C8` (`Writing.dc.html:118`).
-- **Fix:** Use theme tokens.
+**Status: Fixed.** No `#FBF8F1`, `#E8E2D4`, `#ECE6D8` or `#E0D9C8` remains.
 
 ### L3 · Medium · Designer-only preview controls are rendered as real UI
-
-| File:line | Control |
-|---|---|
-| `WritingReview.dc.html:68,113` | "Preview empty / first-use state" |
-| `TalkToMeLive.dc.html:39,42,299` | `cycleVoiceState`, aria "Tap to switch voice state preview" |
-| `TalkToMeOffline.dc.html:46` | `toggleRetryState`, aria "Toggle reconnecting status preview" |
-| `TalkToMeLive.dc.html:176` | `'… (UI preview)'` in status strings |
-| `TalkToMeFeedback.dc.html:174-177` | `'… — UI preview'` in status strings |
-
-**Fix:** In the app, these states come from real events. Design states become test fixtures, not buttons.
+**Status: Fixed.** No preview toggles or "(UI preview)" strings remain. One remnant of the same idea: `VocabularyReview.dc.html:361` starts with `revealed: true`, so the canvas opens on the card's back.
 
 ### L4 · Medium · Hardcoded counts contradict the data in the same file
+**Status: Partly fixed.** Every count that round 1 listed is now derived:
+- WritingReview tab labels and "Practise N mistakes";
+- WritingSummary totals;
+- Vocabulary "0 / 5" and "Learn N new words";
+- the Profile level card;
+- Writing progress (one `SESSION_POS/SESSION_TOTAL` pair).
 
-- **WritingReview:** "Scheduled (4)" (`WritingReview.dc.html:35`) is typed, but the Due label is computed (`:178`). "Practise 2 mistakes" (`:67`) is also typed.
-- **WritingSummary:** "2 / 5", "2", "3", "(5)", "(2)" and "Practise 2 tricky characters" (`WritingSummary.dc.html:45,49,53,60,61,101`) are typed, while `this.items` exists in the same file.
-- **Vocabulary:** "0 / 5" (`Vocabulary.dc.html:88`), "Learn 5 new words" (`:98`) and "incl. 辣 (là) HSK 4" (`:110`) are typed.
-- **Profile:** the whole level card is literal text (`Profile.dc.html:61-85`).
-- **Writing progress:** the same position, "1 / 5", is drawn at 10% in `WritingTrace.dc.html:27` and at 20% in `WritingRecall.dc.html:27`.
+New typed counts are listed in L8.
 
 ### L5 · Low · Constant data is rebuilt on every render
-
-- **Where:**
-  - inside `renderVals()`: `Vocabulary.dc.html:258-363` (about 100 lines), `Listening.dc.html:117-170`, `ListeningPlayer.dc.html:209-246`, `ListeningReview.dc.html:115-159`, `TalkToMe.dc.html:186-234`, `TalkToMeFeedback.dc.html:182-187`, `TalkToMeLive.dc.html:274-279`, `WritingSummary.dc.html:157-162`, `VocabularySummary.dc.html:135-141`
-  - `VocabularyReview.dc.html:236-290`: `getWords()` rebuilds the array on every call from `rate()` and `renderVals()`
-- **Fix:** Use module constants, or loaders that return data.
+**Status: Fixed.** Catalogues moved to module scope or the constructor, and `VocabularyReview.getWords()` is gone.
 
 ### L6 · Low · A constant is kept in state
-`WritingTrace.dc.html:70` stores `strokes: this.charData.strokes` in state, and it never changes.
+**Status: Fixed.** `WritingTrace` reads `CHAR_DATA.strokes` directly.
 
 ### L7 · Low · `type="button"` is used inconsistently
-It is missing on every button in `Listening*` and `TalkToMe*`, and on 5 of the 12 buttons in `Vocabulary.dc.html` (`:34,40,50,51,55`). The other sections set it. A lint rule (`react/button-has-type`) enforces it.
+**Status: Fixed.** Every `<button>` in the 49 screens has `type="button"`.
+
+### L8 · Low · (new) Hand-typed values that should be derived
+- `TestMeMockResults.dc.html`:
+  - `:129-131` types `pct: '63%'` next to `val: 63`, and types each bar colour.
+  - `:134-137` types both `score: '8 / 10'` and `pct: '80%'`.
+  - `:181` types `'HSK 4 unlocked'` (it should be the next level's label).
+- `TestMe.dc.html:437` types `'All 4 selected'` and `' of 4 selected'` while `skillDefs.length` is in scope.
+- `WritingSentence.dc.html:130` has `TOTAL_PROMPTS = 5` but only 2 `PROMPTS`. `nextPrompt` wraps 2 → 1, so the progress never passes "2 / 5".
+- `TestMeQuiz.dc.html:164` stores `num` and `total: 10` on every question.
+- `TalkToMeLive` types a `latest` flag on each turn.
+- `TalkToMeSpeakingQuestions.dc.html:289` types `'… Question 2 of 2'`.
+- `TestMeResults.dc.html:100` has `RING_CIRC = 194.8` (2πr).
+- `ProfileLevels.dc.html:139` types `Math.min(…, 7)` for the top level.
+- **Fix:** compute each one from the data that is already in scope.
+
+### L9 · Low · (new) The lock copy hand-types "HSK 3 mock" next to `HIGHEST_UNLOCKED`
+- **Where:** `Writing:190`, `WritingChoose:407`, `TalkToMe:371,376`, `TestMe:380`, `TestMeMockIntro:187`, and the TestMe markup at `:209`.
+- **Problem:** if `HIGHEST_UNLOCKED` changes, all of these say the wrong level.
+- **Correct example:** `Vocabulary.dc.html:520,540-541` builds the text from `highestUnlocked`.
+- **Fix:** do the same everywhere, through `levels.unlockHint(profile)`.
+
+### L10 · Low · (new) Partial per-level tables fall back to HSK 3 silently
+- **Partial table:** `Writing.dc.html:160-163` fills only `countLabel` for levels 4–7. `meta = HANDWRITE_META[level] || HANDWRITE_META[3]` (`:178`) never falls back because the key exists, so if HSK 4 became selectable every exam field would render `undefined`.
+- **Silent fallbacks:** `Vocabulary:507,544` (`LEVEL_PROGRESS`, `TOPICS_BY_LEVEL`) and `TalkToMe:357,389` (`LEVEL_META`, `SCENARIOS_BY_LEVEL`) quietly show HSK 3 data under another level's label.
+- **Fix:** in the app, missing data for a level is an explicit empty or locked state, not another level's data.
 
 ---
 
 ## 6. Correctness smells
 
 ### C1 · Medium · Hanzi Writer boot polling is never cancelled
-
-- **Where:** `WritingTrace.dc.html:83-91` and `WritingRecall.dc.html:90-97` both run `else if (tries++ < 50) setTimeout(boot, 100);` and keep no handle.
-- **Problem:** `componentWillUnmount` (`:93-96` and `:99-102`) cannot stop the polling. After unmount it can create a writer on a detached node and call `setState`.
-- **Fix:** Import the library instead of polling for it, and put setup and cleanup in `useHanziWriter`.
+**Status: Fixed in the prototype.** `WritingTrace:119-143`, `WritingRecall:162-186` and `TestMeMockWriteChar:132-154` keep `bootTimer`, clear it on unmount and check `unmounted` before calling `setState`. The polling remains until the app imports the library.
 
 ### C2 · Medium · Canvas state is mirrored in instance fields
-
-- **Where:** `TalkToMeLive.dc.html:152,161,164,170` (`this.orbMode = next; this.setState({ mode: next })`) and `TalkToMeOffline.dc.html:84,89` (`this.retrying = next;`).
-- **Problem:** Each value has two sources of truth.
-- **Fix:** `NeuralOrb` receives `mode` as a prop, and an effect syncs it into a ref that the animation loop reads.
+**Status: Fixed.** The orb reads the mode through a `getMode` callback over `this.state` (`TalkToMeLive:275`). `this.orbMode` and `this.retrying` are gone.
 
 ### C3 · Medium · One rule is written twice in one component
-
-- **Where:** `TalkToMe.dc.html:187-193` stores `recHelp` per level, and `:204` re-derives it: `var rec = (n === '1' || n === '2') ? 'guided' : (n === '3' || n === '4') ? 'stuck' : 'none';`.
-- **Fix:** Read `levels.byId(n).recommendedHelp`.
+**Status: Fixed.** `recHelp` lives only in `LEVEL_META` (`TalkToMe.dc.html:209-217`).
 
 ### C4 · Medium · Audio "playing" state uses five different patterns
-
-| Pattern | Where |
-|---|---|
-| Fake 1200 ms timer | `WritingTrace.dc.html:75-79`, `WritingRecall.dc.html:82-86` |
-| Toggle that stays on forever | `VocabularyLearn.dc.html:169-171`, `VocabularyReview.dc.html:191-193`, `Vocabulary.dc.html:410,443`, `ListeningQuiz.dc.html:132`, `ListeningReview.dc.html:189` |
-| `setInterval` clock | `ListeningPlayer.dc.html:171-186` |
-| Status string | `TalkToMeLive.dc.html:173-185`, `TalkToMeFeedback.dc.html:174-177` |
-
-**Fix:** One `audio` module with a single active `HTMLAudioElement`. `playing` comes from the `play`, `pause` and `ended` events, there is one clip at a time, and playback stops on unmount. Expose it through `useAudio()`.
+**Status: Partly fixed.**
+- **Fixed:** no toggle stays on forever. Every fake clip is a `setTimeout` that is cleared on replay and on unmount.
+- **Still open:** two patterns remain (a `setTimeout` clip in Writing, Vocabulary and Talk To Me; a `setInterval` clock in the Listening and TestMe players), and the durations are typed (S29). This is expected until real audio exists.
 
 ### C5 · Low · Derived state is stored twice
-
-- **VocabularyReview:** `done`, `finished` and `pos/queue` overlap (`VocabularyReview.dc.html:178-188`). `done` is just `pos >= queue.length`.
-- **ListeningReview:** `zh` is stored next to its own three pieces (H5).
-- **Paired booleans:** `hasResults`/`isEmpty` (`WritingChoose.dc.html:313`), `hasSelection`/`noSelection` (`:314`), `isPlaying`/`isPaused` (`ListeningPlayer.dc.html:259-260`), `canDelete`/`cannotDelete` (`Profile.dc.html:246-247`) and `hasMissed`/`noMissed` (`Listening.dc.html:210-211`).
-- **Note:** The paired booleans exist because `<sc-if>` has no else, which is fine in Design Canvas. In React, use one boolean and a conditional.
+**Status: Fixed.**
+- VocabularyReview dropped `done` (`isDone = pos >= queue.length`).
+- ListeningReview no longer stores `zh` next to its pieces.
+- The paired booleans for `<sc-if>` remain, as allowed.
 
 ### C6 · Low · Durations of a minute or more print wrong
-
-- **Where:** `ListeningPlayer.dc.html:247` uses `var fmtSec = function (n) { return '0:' + (n < 10 ? '0' : '') + n; };`, and `:205` does the same inline.
-- **Problem:** Clips at HSK 4 and above last 0:42–1:55 (`Listening.dc.html:151-168`), so 75 seconds prints as "0:75".
-- **Fix:** `format.duration()` with tests.
+**Status: Fixed.** `fmtDuration` prints m:ss in all 15 copies, and `fmtTime` in 3 more (S23).
 
 ### C7 · Low · Index arithmetic is tied to array order
+**Status: Partly fixed.**
+- **Fixed:** `levelDefs[l.idx - 2]` and `% levels.length` are gone, and ProfileLevels uses `levelById(id - 1)`.
+- **Still open:** index fallbacks remain, and they disagree:
+  - `|| LEVELS[0]` (HSK 1) in `Writing:177`, `WritingChoose:394`, `WritingReview:164`, `WritingSummary:216`;
+  - `|| LEVELS[2]` (HSK 3) in `TalkToMe:356`, `TestMe:346`, `TestMeMockIntro:162`, `Vocabulary:476`;
+  - the label fallback `'HSK 3'` in `VocabularyLearn:261`, `VocabularyReview:420`, `VocabularySummary:192`;
+  - `'HSK ' + n` in `TalkToMeFeedback:175`.
 
-- **Where:** `ProfileLevels.dc.html:149` (`self.levelDefs[l.idx - 2]`), the fallback `|| this.levelDefs[2]` (`Writing.dc.html:106`, `WritingChoose.dc.html:243`, `OnboardingLevel.dc.html:171`, `ProfileLevels.dc.html:129`) and `% this.levels.length` (`Listening.dc.html:112`).
-- **Fix:** Use `levels.byId()` and `levels.prev(id)`.
+  An unknown level shows HSK 1 in Writing and HSK 3 everywhere else.
 
 ### C8 · Low · WritingChoose crashes on an empty level
-`WritingChoose.dc.html:304` does `var sample = items[0];` and then reads `sample.h` at `:317` with no guard. `Vocabulary.dc.html:475` does guard the same case.
+**Status: Fixed.** `WritingChoose.dc.html:515` has `var sample = pool[0] || {…}`.
 
 ### C9 · Low · Content depends on line count in the Listening player
-`'Line ' + (activeIdx + 1) + ' / 4'` (`ListeningPlayer.dc.html:254`), `% 4` (`:160`) and 7 bars per segment (`:194`) all assume a four-line clip. Derive them from the clip data.
+**Status: Fixed.** `'Line ' + (activeIdx + 1) + ' / ' + CLIP.lines.length` (`ListeningPlayer:387`). The bars come from each line's data.
 
 ### C10 · Low · The same rating has different colours in different sections
-
-- **Easy** is green in Writing (`WritingSummary.dc.html:158`) and blue in Vocabulary (`VocabularySummary.dc.html:140`, `VocabularyReview.dc.html:149`).
-- **Good** is purple in Writing (`:159`) and green in Vocabulary (`VocabularySummary.dc.html:138`).
-- **"Due"** is an amber dot in `WritingChoose.dc.html:276` and a red tag in `Vocabulary.dc.html:389`.
-- **Fix:** Define one tone per rating and status in `theme`.
+**Status: Partly fixed.** Ratings and statuses now share one set of colours (S14, S15). Score colours now diverge instead (C14).
 
 ### C11 · Low · `initialOf` uses `charAt(0)`
-`Onboarding.dc.html:114` and `Profile.dc.html:238` use `charAt(0)`, which splits surrogate pairs. `docs/account.md` says the avatar shows "the first grapheme". Use `Intl.Segmenter` in `initialOf()`.
+**Status: Fixed.** Both copies use `Intl.Segmenter` with an `Array.from` fallback.
 
 ### C12 · Low · Ad-hoc email validation
-`SignIn.dc.html:163` checks `trimmed.indexOf('@') < 1 || …`. In the app, rely on `type="email"` and Supabase's error, and do not keep a third copy of the rule.
+**Status: Fixed.** `SignIn.dc.html:166-169` uses the input's `checkValidity()` on `type="email"`.
+
+### C13 · Medium · (new) WritingChoose's pinyin search cannot find ü syllables or multi-syllable input
+- **Where:** `WritingChoose.dc.html:241-248`.
+- **Cause:** `stripTone` runs `normalize('NFD')` and removes U+0300–U+036F. That removes the diaeresis too, so `ü` becomes `u` before the `ü → v` and `ü → u` replacements run. Those two lines are dead code.
+- **Also:** spaces and hyphens are never removed.
+- **Result** for the nine queries run against all three copies:
+
+  | Pinyin | Query | WritingChoose | Vocabulary | ProfilePreview |
+  |---|---|---|---|---|
+  | lǚyóu | `lvyou` | **no** | yes | yes |
+  | lǚyóu | `lüyou` | **no** | yes | yes |
+  | nǚ | `nv` | **no** | yes | yes |
+  | yí-lù-píng-ān | `yilupingan` | **no** | yes | yes |
+  | yí-lù-píng-ān | `yi lu` | **no** | yes | yes |
+  | xuǎnzé | `xuan ze` | **no** | yes | yes |
+  | lǚyóu | `luyou`, `lǚyóu`; xuǎnzé `xuanze` | yes | yes | yes |
+
+  Writing's pool is single characters, so the main real loss is 女, 绿, 旅 and 律 typed with `v`.
+- **Fix:** one `pinyin.searchKey()` and `pinyin.matches()`. `Vocabulary.searchKey` is the best of the three today, and its 9 cases belong in the module's tests.
+
+### C14 · Medium · (new) One mock attempt is coloured by three different score rules
+The Profile and the Mock report show the same attempt: Listening 63, Reading 57, Writing 48, as the Test Me commit intended.
+
+| Screen | Rule | 63 | 57 | 48 |
+|---|---|---|---|---|
+| `Profile.dc.html:318` | ≥ 60 green, else orange | green | orange | orange |
+| `TestMeMockResults.dc.html:129-131` | colours typed per row | orange | orange | red |
+| `TestMeResults.dc.html:133-134` | ≥ 80 green, ≥ 60 orange, else red | orange | red | red |
+
+**Fix:** `theme.scoreTone(pct)` with one rule, ideally tied to the 60% pass line. The section bars are computed from it.
+
+### C15 · Low · (new) One orb, two lifecycles
+- **Where:** `TalkToMeSpeakingQuestions.dc.html:188-197`.
+- **Difference:** this screen mounts the orb inside the canvas ref callback. The other six mount it in `componentDidMount`.
+- **Dead field:** `this.cv` is assigned (`:190`) but never read there.
+- **Impact:** harmless, but the extraction to `NeuralOrb` should pick one lifecycle (an effect keyed on the canvas).
+
+### C16 · Low · (new) WritingRecall stores the rating in state while its inputs live in instance fields
+- **Where:** `WritingRecall.dc.html:134`.
+- **Inputs:** `priorMistakes`, `curRunMistakes` and `gaveUp` are instance fields, so changing them does not re-render.
+- **Mirror:** `state.result` holds the rating computed from them.
+- **Fix:** in React, keep the counters in one reducer and derive the rating.
 
 ---
 
 ## 7. Naming: the same concept under different names
 
-- **Level:**
-  - ids: `'3'`, `3`, `'HSK 3'`, `levelIdx: 2`, `currentIdx: 3`
-  - 7–9 spellings: see D3
-  - field for the level tag: `hskTag`, `hsk`, `hskLabel`, `level`
-- **Word fields:** `h/p/m`, `hanzi/pinyin/meaning`, `zh/py/en`, and in the data `word/pinyin/meanings`. Use the data's names everywhere.
-- **Item status:** `st` with `'mistake'` versus `status` with `'Due'`; see R5.
-- **Slow speed:** `slow` (a boolean in Listening), `'slow'` (a mode string in Vocabulary), `replaySlow` (Talk To Me).
-- **Notices:** see S9.
+**Status: Partly fixed.**
+- **Fixed:**
+  - A level is always an integer `level`, and labels come from `LEVELS`.
+  - Ratings are `again | hard | good | easy`.
+  - Statuses use the lowercase enum.
+  - Word fields follow the data, except in Writing.
+- **Still open:**
+  - The character fields `char/pinyin/meaning` differ from `characters.json`, which uses `readings[].meanings`.
+  - Slow speed is a boolean `slow` in Listening and TestMeListen, a mode `'slow'` in Writing and Vocabulary, and a `slow` argument in Talk To Me.
+  - The mock config is called `examConfig` in Profile and `examPass` in ProfileLevels.
+  - The level lookup is called `levelById`, `levelLabel` or `levelLabelOf`, with different return types.
+  - The blueprint is called `MOCK_SPECS` in TestMe and `MOCK_RULES` in TestMeMockIntro.
 
 ---
 
 ## Top 10
 
-1. **D1:** The same word sits in several level files with conflicting `level`. Counts and the planned `words` table would be wrong.
-2. **D3:** Level 7–9 has five spellings and two types, and the planned RLS comparison breaks on `"7-9"`.
-3. **R1:** There is no `srs` module. Intervals are hardcoded strings in 7 screens.
-4. **R2:** The Writing rating is implemented twice, differently, and neither copy follows `docs/srs.md`. Trace never records "needed help".
-5. **R3:** ProfileLevels locks levels the learner already unlocked, against PO decision 1, and `account.md:184` still states the old rule.
-6. **S1 + S2 + R4:** The level config has 8 copies, there are 5 different picker UIs, and the pickers ignore "your level and below".
-7. **S10:** The neural orb is copy-pasted into 5 files, about 300 lines.
-8. **H1 + H5:** Ten word catalogues use three field schemas, and the Listening clip is stored three times. All of it should come from `data/` or a single clip document.
-9. **C4 + R6:** Audio "playing" state uses 5 patterns, and there are two different slow rates (0.75× and 0.80×).
-10. **D2 + D4 + D9:** `build_hsk.py` drops levels, crashes on Windows, has no validation and has no tests.
+1. **S25 + R8: SRS.** There are 7 copies of the scheduler, 2 of them stale-prone lookup tables. None returns the next state, and due dates are worded 6 ways. On top of that, `vocabulary.md` and `srs.md` disagree on the "Already know" ease.
+2. **C13: WritingChoose search.** It fails on `v` for ü and on multi-syllable input. Two of the three pinyin copies work, the third does not.
+3. **S26: Mock exam data.** The blueprint and pass marks sit in 7 places in 3 shapes, and the totals are typed instead of summed.
+4. **S27: Exam countdowns.** 11 Mock screens and the Speaking screens decrement state from typed seconds. The specified 5:00 and 1:00 warnings and the 0:00 auto-submit are missing.
+5. **C14: Score colours.** One mock attempt is coloured by three different rules on three screens.
+6. **H5 + S28: Listening.** The clip document is copied three times and has already drifted (`evidenceLineIds` versus `evidenceLineId`). The exam-playback machine is written twice, and its ×2 rule is stored per clip instead of per level.
+7. **S1 + S3 + L9 + L10 + C7: Level config.** `LEVELS` is now identical (good), but the default level, `HIGHEST_UNLOCKED` and the "HSK 3 mock" text are typed in about 16 files. Unknown levels fall back to HSK 1 in some places and HSK 3 in others.
+8. **H3 + S31: Counts.** Rounded word counts are now used as denominators (mastered %, unseen), and the handwriting counts are typed twice. Both should come from `levels.json` and `characters.json`.
+9. **S10 + S11 + S12 + H4: Big copied blocks.** The orb is 518 lines in 7 identical copies, the Hanzi Writer setup has 3 copies, and the inline stroke data still loads through `/_blob/`. They are identical today, so extraction is mechanical, but it must happen before the app.
+10. **D6 + D8 + D9: Repo and build hygiene.** Stroke data and the licence are still stored twice, the unused 2021 build remains, file handles leak, and there is no validation and no `scripts/tests/`.
 
-## Prototype-only issue vs must not reach the real app
+## Which duplications are acceptable now, and which must become one module
 
-| Finding | Acceptable in the prototype | Must not reach the real app |
-|---|---|---|
-| D1, D2, D3: duplicate entries, dropped levels, `"7-9"` type | No (it is data, not prototype) | Yes, fix in the build before seeding `words` |
-| D4, D9: build crash on Windows, no validation | No | Yes |
-| D5: no character list | Yes (hand list) | Yes, generate it |
-| D6: stroke data twice | No (repo hygiene) | Yes, keep one copy |
-| R1, R2: hardcoded or incomplete SRS, Writing rating | Yes, as sample numbers | Yes, one tested `srs` module |
-| R3: strict move-up rule | No (contradicts a decision already taken) | Yes |
-| R4: pickers offer every level | Yes, to show all states | Yes, `selectable(profile)` |
-| R5, R6, R7: status, slow rate, pass mark | Yes | Yes, one enum and one constant each |
-| S1–S24: duplicated logic and UI | Yes (each screen is a standalone file) | Yes, one module or component each |
-| H1, H3, H5, H6: hardcoded words, counts, clips | Yes (the brief asks for inline sample data) | Yes, loaders only |
-| H2: invented topics | Yes | Yes, needs a source or must go |
-| H4: inline strokes, `/_blob/` Hanzi Writer | Yes, as a known shortcut | Yes, npm `hanzi-writer` + `strokes.load()` |
-| L1, L2, L5, L6, L7: dead CSS, palette leftovers, constants in render or state | Fix during the next edit of those files | Yes (lint rules) |
-| L3: preview toggles | Yes (they show states on the canvas) | Yes |
-| L4: hardcoded counts | Yes | Yes |
-| C1, C2: uncancelled polling, mirrored state | Yes | Yes |
-| C3, C5, C7–C12 | Yes | Yes |
-| C4: fake audio timers | Yes (no audio exists yet) | Yes, real player events |
-| C6: duration formatting | No (the prototype already shows clips over a minute) | Yes |
+The prototype has no shared imports, so a copy per screen is the only option today. A copy is **acceptable in the prototype** when it is byte-identical or behaviourally identical, and it is a **bug now** when the copies already disagree. Everything in this table must be one module or component in the real app (`docs/code-standards.md` §1).
+
+| Duplicated thing | Copies | Prototype verdict | Real app |
+|---|---|---|---|
+| `LEVELS` block | 18 | Acceptable: identical to `hsk-alignment.md` §2 | `levels` (counts from `levels.json`) |
+| Level lookup and fallback | 6 shapes | **Bug now:** HSK 1 versus HSK 3 fallback (C7) | `levels.byId` |
+| Default and highest level, lock text | about 16 | Acceptable for the value. **Bug now** for the typed "HSK 3 mock" text (L9) | `useProfile()`, `levels.unlockHint` |
+| SRS formula | 5 | Acceptable: all pass the worked examples | `srs.schedule` |
+| SRS lookup tables | 2 | **Fix now:** they will not follow a rule change | `srs.schedule` |
+| Due-date wording | 6 variants | **Fix now:** user-visible inconsistency | `srs.formatDue` |
+| Writing rating, needed-help predicate | 2 + 2 | Acceptable: identical | `srs.writingRating` |
+| Pinyin search | 3 | **Bug now** (C13) | `pinyin` |
+| `fmtDuration` / `fmtTime` | 18 | Acceptable: same behaviour | `format.duration` |
+| Thousands formatting | 4 implementations | Acceptable: same output today | `format.count` |
+| `plural` | 9, 3 signatures | Acceptable | `format.plural` |
+| `SLOW_RATE` | 10 | Acceptable for the constant. **Fix now** for typed "0.75×" and the 2200 ms clip | `audio.SLOW_RATE` |
+| Mock blueprint and pass marks | 7 | **Fix now:** two shapes, typed totals | exam-format data + `levels.exam` |
+| Countdown loop | 14 | Acceptable as a mock-up, but missing the specced behaviour | `useCountdown` + `SectionTimer` |
+| Exam playback machine | 2 + 2 variants | Acceptable | `useExamPlayback` |
+| Listening clip document | 3 | **Bug now:** field drift (H5) | clip loader |
+| Score tone | 3 rules | **Bug now** (C14) | `theme.scoreTone` |
+| Rating and status tones | 3 + 2 maps | Acceptable: identical | `theme.ratingTone` / `statusTone` |
+| Routing button labels | 6 files, 2 wordings | **Fix now:** user-visible inconsistency | `RouteButton` |
+| Neural orb | 7 | Acceptable: byte-identical | `NeuralOrb` |
+| Hanzi Writer setup, inline strokes | 3 + 3 | Acceptable as a known shortcut | `useHanziWriter`, `strokes.load` |
+| Display-name rule, `initialOf` | 2 | Acceptable: identical | `profile` |
+| Toast | 5 | Acceptable (durations differ) | `useToast` |
+| `MW_PINYIN` | 4, different contents | Acceptable | from `data/` (measure-word readings) |
+| Handwriting counts | 2 | Acceptable: correct today | `levels.handwriteCount` from `characters.json` |
+| UI copies (progress header, tabs, search field, empty state, mi-grid, audio button, transcript line, picker) | 3–12 each | Acceptable | `app/src/ui/` |
+| Data build (D6, D8, D9) | | Not prototype work: fix in the repo | |

@@ -241,11 +241,13 @@ var STATUS_DOTS = { mistake: '#9E252C', due: '#D97706', mastered: '#156642', lea
 function stripTone(s) {
   return (s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
 }
+// Search key: map ü to v BEFORE stripping tone marks (NFD turns ü into u + U+0308), drop spaces and apostrophes.
+function searchKey(s) {
+  return (s || '').toLowerCase().replace(/[\s'’-]/g, '').replace(/ü/g, 'v').normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+}
 function pinyinMatches(pinyin, q) {
-  var ascii = stripTone(pinyin);
-  var alt = ascii.replace(/ü/g, 'v');
-  var altU = ascii.replace(/ü/g, 'u');
-  return pinyin.toLowerCase().indexOf(q) !== -1 || ascii.indexOf(q) !== -1 || alt.indexOf(q) !== -1 || altU.indexOf(q) !== -1;
+  var key = searchKey(pinyin), query = searchKey(q);
+  return key.indexOf(query) !== -1 || key.replace(/v/g, 'u').indexOf(query.replace(/v/g, 'u')) !== -1;
 }
 function isDueOrMistake(it) { return it.status === 'due' || it.status === 'mistake'; }
 function plural(n, one, many) { return n + ' ' + (n === 1 ? one : many); }

@@ -112,7 +112,7 @@ Vocabulary-specific interaction rules on top of `docs/srs.md`:
 - **In-session re-queuing for `Again`:** Rating a card `Again` schedules its next review for `1 day` AND re-inserts the card 3 cards later in the active queue (up to 3 retries per word per session). Re-queuing does not change its `1 day` schedule.
 - **Entering SRS from Discovery (`VocabularyLearn`):**
   - **Add to review:** Enters the review queue as a new item (`reps = 0`, `intervalDays = 1`, `ease = 2.5`) due **tomorrow**.
-  - **Already know:** Enters the review queue with an initial check-in (`reps = 1`, `intervalDays = 4`, `ease = 2.5`) due **in 4 days** (matching rating a new item `Easy` in `docs/srs.md`).
+  - **Already know:** Enters the review queue with an initial check-in (`reps = 1`, `intervalDays = 4`, `ease = 2.65`) due **in 4 days**: exactly the state of rating a new item `Easy` in `docs/srs.md`.
 - **Entering SRS from Saved words:** Words saved from Talk To Me or Test Me start as new items (`reps = 0`, `intervalDays = 0`, `ease = 2.5`) in the **Saved** list until studied in `VocabularyLearn`.
 - **Status enum & shared tones:** Item status uses the shared lowercase enum `'new' | 'learning' | 'due' | 'mistake' | 'mastered'` (`docs/code-standards.md`, `srs.status`): `mistake` (red, last rated Again/Hard), `due` (amber), `learning` (blue), `mastered` (green, `intervalDays >= 21`), `new` (neutral). Rating pills use the shared 4-colour spectrum (`again` red, `hard` amber, `good` green, `easy` blue) proposed for `theme.ratingTone` across all sections.
 
