@@ -1,0 +1,311 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Talk To Me · Live</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=Space+Grotesk:wght@500;600&amp;family=Noto+Sans+SC:wght@400;500;600&amp;family=Ma+Shan+Zheng&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#F6F5FB}
+a{color:#5B4FD9}a:hover{color:#3F35A8}
+@keyframes pulseDot{0%,100%{transform:scale(1);opacity:1}50%{transform:scale(1.35);opacity:.55}}
+.live-dot{animation:pulseDot 1.6s ease-in-out infinite}
+.transcript::-webkit-scrollbar{width:4px}
+.transcript::-webkit-scrollbar-thumb{background:rgba(91,79,217,.18);border-radius:4px}
+</style>
+</helmet>
+<div style="position: relative; isolation: isolate; overflow: hidden; width: 390px; height: 844px; box-sizing: border-box; background: linear-gradient(170deg, #F3F0FF 0%, #EAEFFF 50%, #E1ECFF 100%); font-family: Inter, system-ui, sans-serif; color: #2A2640; display: flex; flex-direction: column; padding: 46px 18px 22px; gap: 12px">
+
+<header style="display: flex; align-items: center; gap: 10px; flex-shrink: 0">
+<a href="TalkToMe.dc.html" aria-label="Back to setup" style="width: 44px; height: 44px; flex-shrink: 0; border-radius: 22px; background: #FFFFFF; border: 1px solid #E3E2F2; display: flex; align-items: center; justify-content: center; box-shadow: 0 2px 8px rgba(91,79,217,.10)">
+<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#2A2640" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"></path></svg>
+</a>
+<div style="display: flex; flex-direction: column; flex-grow: 1; min-width: 0">
+<span style="font-family: 'Space Grotesk', sans-serif; font-size: 16px; font-weight: 600; line-height: 1.2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">Ordering food · <span style="font-family: 'Noto Sans SC', sans-serif; font-weight: 500; color: #5B4FD9">点菜</span></span>
+<span style="font-size: 12px; color: #6B6680">diǎncài · HSK 3 · 01:24</span>
+</div>
+<button onClick="{{togglePinyin}}" aria-pressed="{{showPinyin}}" aria-label="{{pinyinAria}}" style="height: 44px; padding: 0 12px; border-radius: 22px; border: 1.5px solid {{pinyinBorder}}; background: {{pinyinBg}}; color: {{pinyinColor}}; font: 600 12.5px Inter, sans-serif; cursor: pointer; flex-shrink: 0; display: flex; align-items: center; gap: 5px">
+<span>Pinyin</span>
+<span style="font-size: 11px; padding: 2px 6px; border-radius: 8px; background: {{pinyinTagBg}}; color: {{pinyinTagColor}}">{{pinyinTag}}</span>
+</button>
+</header>
+
+<section style="display: flex; flex-direction: column; align-items: center; gap: 10px; flex-shrink: 0; padding: 2px 0">
+<button onClick="{{cycleVoiceState}}" aria-label="{{orbAria}}" style="position: relative; width: 124px; height: 124px; border-radius: 62px; border: 4px solid #FFFFFF; background: #FFFFFF; padding: 0; cursor: pointer; overflow: hidden; box-shadow: {{orbShadow}}; transition: box-shadow .3s ease">
+<canvas ref="{{setCanvas}}" style="position: absolute; inset: 0; width: 100%; height: 100%; display: block"></canvas>
+</button>
+<button onClick="{{cycleVoiceState}}" aria-label="{{orbAria}}" style="min-height: 44px; padding: 0 14px; border-radius: 22px; border: 1px solid {{stateBorder}}; background: rgba(255,255,255,0.88); display: flex; align-items: center; gap: 7px; cursor: pointer">
+<span class="{{dotClass}}" style="width: 8px; height: 8px; border-radius: 4px; background: {{stateDot}}"></span>
+<span style="font-size: 12.5px; font-weight: 600; color: {{stateColor}}">{{stateLabel}}</span>
+</button>
+</section>
+
+<div class="transcript" role="log" aria-label="Live conversation transcript" style="flex-grow: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; padding-right: 2px">
+
+<div style="align-self: flex-start; max-width: 88%; background: #FFFFFF; border: 1px solid #E5E4F5; border-radius: 18px 18px 18px 6px; padding: 11px 13px; display: flex; flex-direction: column; gap: 4px; box-shadow: 0 4px 12px rgba(91,79,217,.06)">
+<div style="display: flex; align-items: flex-start; justify-content: space-between; gap: 8px">
+<span style="font-family: 'Noto Sans SC', sans-serif; font-size: 16px; font-weight: 500; line-height: 1.45; color: #2A2640">你好！欢迎光临。请问今天想吃点什么？</span>
+<button onClick="{{replayLine1}}" aria-label="Replay tutor line 1" style="width: 44px; height: 44px; flex-shrink: 0; border-radius: 22px; border: 0; background: #F1EFFF; display: flex; align-items: center; justify-content: center; cursor: pointer; margin: -4px -4px 0 0">
+<svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#5B4FD9" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9H4z"></path><path d="M16.5 8.5a5 5 0 0 1 0 7"></path></svg>
+</button>
+</div>
+<sc-if value="{{showPinyin}}" hint-placeholder-val="{{ true }}">
+<span style="font-size: 12.5px; color: #5B4FD9; line-height: 1.35">Nǐ hǎo! Huānyíng guānglín. Qǐngwèn jīntiān xiǎng chī diǎn shénme?</span>
+</sc-if>
+</div>
+
+<div style="align-self: flex-end; max-width: 86%; display: flex; flex-direction: column; align-items: flex-end; gap: 6px">
+<div style="background: linear-gradient(135deg, #6A5AE0 0%, #4A7AE6 100%); color: #FFFFFF; border-radius: 18px 18px 6px 18px; padding: 11px 14px; display: flex; flex-direction: column; gap: 3px; box-shadow: 0 6px 16px rgba(91,79,217,.18)">
+<span style="font-family: 'Noto Sans SC', sans-serif; font-size: 16px; font-weight: 500; line-height: 1.45">我要一份饺子和两个米饭。</span>
+<sc-if value="{{showPinyin}}" hint-placeholder-val="{{ true }}">
+<span style="font-size: 12.5px; color: rgba(255,255,255,0.88); line-height: 1.35">Wǒ yào yī fèn jiǎozi hé liǎng gè mǐfàn.</span>
+</sc-if>
+</div>
+
+<div style="width: 100%; box-sizing: border-box; background: rgba(255,255,255,0.92); border: 1px solid #D9D4FA; border-left: 3.5px solid #5B4FD9; border-radius: 14px; padding: 9px 11px; display: flex; flex-direction: column; gap: 3px">
+<div style="display: flex; align-items: center; justify-content: space-between; gap: 6px">
+<span style="font-size: 11px; font-weight: 600; color: #5B4FD9; letter-spacing: .04em">GENTLE TIP · MEASURE WORD</span>
+<button onClick="{{toggleTip}}" aria-expanded="{{tipOpen}}" aria-label="{{tipAria}}" style="min-width: 44px; min-height: 44px; margin: -12px -8px -12px 0; border: 0; background: transparent; color: #5B4FD9; font: 600 12px Inter, sans-serif; cursor: pointer; display: flex; align-items: center; justify-content: flex-end; padding: 0 8px">{{tipToggleLabel}}</button>
+</div>
+<span style="font-size: 13px; color: #2A2640; line-height: 1.35">Try <strong style="font-family: 'Noto Sans SC', sans-serif; font-weight: 600; color: #1F7A55">两碗米饭</strong> <span style="color: #5B4FD9">(liǎng wǎn mǐfàn)</span></span>
+<sc-if value="{{tipOpen}}" hint-placeholder-val="{{ true }}">
+<span style="font-size: 12px; color: #6B6680; line-height: 1.35">Use 碗 (wǎn, bowl) instead of 个 (gè) for bowls of rice.</span>
+</sc-if>
+</div>
+</div>
+
+<div style="align-self: flex-start; max-width: 88%; background: #FFFFFF; border: 1.5px solid #CFC8F7; border-radius: 18px 18px 18px 6px; padding: 11px 13px; display: flex; flex-direction: column; gap: 4px; box-shadow: 0 6px 16px rgba(91,79,217,.10)">
+<div style="display: flex; align-items: flex-start; justify-content: space-between; gap: 8px">
+<span style="font-family: 'Noto Sans SC', sans-serif; font-size: 16px; font-weight: 500; line-height: 1.45; color: #2A2640">好的，一份饺子，两碗米饭。您要喝点什么吗？</span>
+<button onClick="{{replayLine2}}" aria-label="Replay tutor line 2" style="width: 44px; height: 44px; flex-shrink: 0; border-radius: 22px; border: 0; background: #F1EFFF; display: flex; align-items: center; justify-content: center; cursor: pointer; margin: -4px -4px 0 0">
+<svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#5B4FD9" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9H4z"></path><path d="M16.5 8.5a5 5 0 0 1 0 7"></path></svg>
+</button>
+</div>
+<sc-if value="{{showPinyin}}" hint-placeholder-val="{{ true }}">
+<span style="font-size: 12.5px; color: #5B4FD9; line-height: 1.35">Hǎo de, yī fèn jiǎozi, liǎng wǎn mǐfàn. Nín yào hē diǎn shénme ma?</span>
+</sc-if>
+</div>
+
+<sc-if value="{{replayNotice}}" hint-placeholder-val="{{ false }}">
+<div style="align-self: center; font-size: 12px; font-weight: 500; color: #5B4FD9; background: rgba(255,255,255,0.85); padding: 4px 12px; border-radius: 12px">{{replayText}}</div>
+</sc-if>
+
+</div>
+
+<sc-if value="{{helpOpen}}" hint-placeholder-val="{{ false }}">
+<section aria-label="English help and reply hints" style="flex-shrink: 0; background: #FFFFFF; border: 1.5px solid #B8CCFA; border-radius: 20px; padding: 12px 14px; display: flex; flex-direction: column; gap: 8px; box-shadow: 0 8px 24px rgba(59,116,216,.14)">
+<div style="display: flex; align-items: center; justify-content: space-between; gap: 8px">
+<span style="font-size: 11px; font-weight: 600; color: #2F68C4; letter-spacing: .06em">ENGLISH HELP · LAST LINE</span>
+<button onClick="{{toggleHelp}}" aria-label="Close help" style="width: 44px; height: 44px; margin: -8px -8px -8px 0; border-radius: 22px; border: 0; background: transparent; color: #2F68C4; font: 600 18px Inter, sans-serif; cursor: pointer; display: flex; align-items: center; justify-content: center; padding: 0">×</button>
+</div>
+<p style="margin: 0; font-size: 13px; color: #2A2640; line-height: 1.4">"Got it — one order of dumplings and two bowls of rice. Would you like something to drink?"</p>
+<div style="border-top: 1px solid #EEF2FC; padding-top: 8px; display: flex; flex-direction: column; gap: 6px">
+<span style="font-size: 11px; font-weight: 600; color: #6B6680; letter-spacing: .05em">TRY SAYING</span>
+<div style="background: #F6F8FF; border-radius: 12px; padding: 8px 10px; display: flex; flex-direction: column; gap: 1px">
+<span style="font-family: 'Noto Sans SC', sans-serif; font-size: 14px; font-weight: 600; color: #2A2640">我要一杯绿茶。 <span style="font-family: Inter, sans-serif; font-size: 12px; font-weight: 500; color: #5B4FD9">Wǒ yào yī bēi lǜchá.</span></span>
+<span style="font-size: 12px; color: #6B6680">I'd like a cup of green tea.</span>
+</div>
+<div style="background: #F6F8FF; border-radius: 12px; padding: 8px 10px; display: flex; flex-direction: column; gap: 1px">
+<span style="font-family: 'Noto Sans SC', sans-serif; font-size: 14px; font-weight: 600; color: #2A2640">不用了，只要水就好。 <span style="font-family: Inter, sans-serif; font-size: 12px; font-weight: 500; color: #5B4FD9">Bùyòng le, zhǐ yào shuǐ jiù hǎo.</span></span>
+<span style="font-size: 12px; color: #6B6680">No thanks, just water is fine.</span>
+</div>
+</div>
+</section>
+</sc-if>
+
+<footer style="flex-shrink: 0; display: flex; align-items: center; gap: 10px; padding-top: 2px">
+<button onClick="{{toggleMute}}" aria-pressed="{{isMuted}}" aria-label="{{muteAria}}" style="width: 54px; height: 54px; flex-shrink: 0; border-radius: 27px; border: 1.5px solid {{muteBorder}}; background: {{muteBg}}; display: flex; align-items: center; justify-content: center; cursor: pointer; box-shadow: 0 4px 14px rgba(42,38,64,.08)">
+<sc-if value="{{notMuted}}" hint-placeholder-val="{{ true }}">
+<svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#2A2640" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="2" width="6" height="12" rx="3"></rect><path d="M5 10a7 7 0 0 0 14 0"></path><path d="M12 17v4M8 21h8"></path></svg>
+</sc-if>
+<sc-if value="{{isMuted}}" hint-placeholder-val="{{ false }}">
+<svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#C43E4B" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5a3 3 0 0 1 6 0v5"></path><path d="M5 10a7 7 0 0 0 11.2 5.6"></path><path d="M12 17v4M8 21h8"></path><path d="M3 3l18 18"></path></svg>
+</sc-if>
+</button>
+
+<button onClick="{{toggleHelp}}" aria-expanded="{{helpOpen}}" style="height: 54px; flex-grow: 1; border-radius: 27px; border: 1.5px solid {{helpBorder}}; background: {{helpBg}}; color: {{helpColor}}; font: 600 14px Inter, sans-serif; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px; box-shadow: 0 4px 14px rgba(91,79,217,.10)">
+<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="{{helpColor}}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"></circle><path d="M9.5 9.5a2.5 2.5 0 0 1 4.8.8c0 1.7-2.3 2.1-2.3 3.7"></path><circle cx="12" cy="17.2" r=".7" fill="{{helpColor}}"></circle></svg>
+<span>{{helpBtnLabel}}</span>
+</button>
+
+<a href="TalkToMeFeedback.dc.html" aria-label="End conversation and view feedback" style="height: 54px; padding: 0 18px; flex-shrink: 0; border-radius: 27px; background: #D64550; color: #FFFFFF; text-decoration: none; display: flex; align-items: center; justify-content: center; gap: 6px; font: 600 14.5px Inter, sans-serif; box-shadow: 0 6px 18px rgba(214,69,80,.28)">
+<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 15c4-3.5 10-3.5 14 0"></path><path d="M5 15l-1.5 3.5a1 1 0 0 0 1 1.4l2.5-.5a1 1 0 0 0 .8-.9V16"></path><path d="M19 15l1.5 3.5a1 1 0 0 1-1 1.4l-2.5-.5a1 1 0 0 1-.8-.9V16"></path></svg>
+<span>End</span>
+</a>
+</footer>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(p) {
+    super(p);
+    this.cv = null;
+    this.raf = 0;
+    this.orbMode = 'agent';
+    this.setCanvas = (el) => { this.cv = el; };
+    this.state = { mode: 'agent', prevMode: 'agent', showPinyin: true, helpOpen: false, tipOpen: true, replayText: '' };
+    this.togglePinyin = () => this.setState({ showPinyin: !this.state.showPinyin });
+    this.toggleHelp = () => this.setState({ helpOpen: !this.state.helpOpen });
+    this.toggleTip = () => this.setState({ tipOpen: !this.state.tipOpen });
+    this.toggleMute = () => {
+      if (this.state.mode === 'muted') {
+        var back = this.state.prevMode || 'user';
+        this.orbMode = back;
+        this.setState({ mode: back });
+      } else {
+        this.orbMode = 'muted';
+        this.setState({ prevMode: this.state.mode, mode: 'muted' });
+      }
+    };
+    this.cycleVoiceState = () => {
+      var next = { agent: 'user', user: 'thinking', thinking: 'agent', muted: 'user' }[this.state.mode] || 'agent';
+      this.orbMode = next;
+      this.setState({ mode: next });
+    };
+    this.replayLine1 = () => this.setState({ replayText: 'Replaying audio at 0.85× speed (UI preview)' });
+    this.replayLine2 = () => this.setState({ replayText: 'Replaying latest tutor line (UI preview)' });
+  }
+  componentDidMount() { this.startOrb(); }
+  componentWillUnmount() { cancelAnimationFrame(this.raf); }
+  startOrb() {
+    var cv = this.cv; if (!cv) return;
+    var ctx = cv.getContext('2d'), self = this;
+    var S = 116, DPR = Math.min(window.devicePixelRatio || 1, 2);
+    cv.width = S * DPR; cv.height = S * DPR; ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+    var R = S * 0.36, N = 84, nodes = [], golden = Math.PI * (3 - Math.sqrt(5));
+    for (var i = 0; i < N; i++) {
+      var y = 1 - (i / (N - 1)) * 2, r = Math.sqrt(1 - y * y), th = golden * i, j = 0.94 + Math.random() * 0.12;
+      nodes.push({ x: Math.cos(th) * r * j, y: y * j, z: Math.sin(th) * r * j, glow: 0, size: 0.95 + Math.random() * 0.95 });
+    }
+    var edges = [], adj = nodes.map(function () { return []; });
+    function add(a, b) {
+      for (var q = 0; q < adj[a].length; q++) if (adj[a][q].to === b) return;
+      edges.push({ a: a, b: b }); adj[a].push({ to: b }); adj[b].push({ to: a });
+    }
+    nodes.forEach(function (n, i) {
+      var ds = nodes.map(function (m, k) { var dx = n.x - m.x, dy = n.y - m.y, dz = n.z - m.z; return { k: k, d: k === i ? 9 : dx * dx + dy * dy + dz * dz }; });
+      ds.sort(function (p, q) { return p.d - q.d; });
+      for (var q = 0; q < 3; q++) add(i, ds[q].k);
+    });
+    var pulses = [];
+    function spawn(f, life) {
+      var o = adj[f]; if (!o.length) return;
+      var m = self.orbMode;
+      var hue = m === 'user' ? (168 + Math.random() * 38) : m === 'thinking' ? (245 + Math.random() * 25) : m === 'muted' ? 235 : (205 + Math.random() * 68);
+      var sp = m === 'agent' ? (0.024 + Math.random() * 0.026) : m === 'thinking' ? 0.032 : m === 'muted' ? 0.008 : (0.018 + Math.random() * 0.018);
+      pulses.push({ from: f, to: o[Math.floor(Math.random() * o.length)].to, p: 0, sp: sp, hue: hue, life: life });
+    }
+    var proj = nodes.map(function () { return { x: 0, y: 0, z: 0, s: 1 }; }), rotY = 0, rotX = 0.35, time = 0;
+    function frame() {
+      var m = self.orbMode;
+      time++;
+      rotY += m === 'agent' ? 0.007 : m === 'thinking' ? 0.011 : m === 'muted' ? 0.0012 : 0.004;
+      var breath = m === 'agent' ? (1 + 0.08 * Math.sin(time * 0.14)) : m === 'user' ? (1 + 0.05 * Math.sin(time * 0.08)) : 1;
+      var cy = Math.cos(rotY), sy = Math.sin(rotY), cx = Math.cos(rotX), sx = Math.sin(rotX);
+      for (var i = 0; i < nodes.length; i++) {
+        var n = nodes[i], x1 = n.x * cy + n.z * sy, z1 = -n.x * sy + n.z * cy, y2 = n.y * cx - z1 * sx, z2 = n.y * sx + z1 * cx, ps = 1 / (1 - z2 * 0.35);
+        proj[i].x = S / 2 + x1 * R * breath * ps; proj[i].y = S / 2 + y2 * R * breath * ps; proj[i].z = z2; proj[i].s = ps;
+      }
+      ctx.fillStyle = 'rgba(255,255,255,0.36)'; ctx.fillRect(0, 0, S, S);
+      var pl = 0.5 + 0.5 * Math.sin(time * (m === 'agent' ? 0.12 : 0.05));
+      var g = ctx.createRadialGradient(S / 2, S / 2, 0, S / 2, S / 2, R * 1.45);
+      if (m === 'user') {
+        g.addColorStop(0, 'rgba(31,158,128,' + (0.18 + pl * 0.12) + ')'); g.addColorStop(0.6, 'rgba(92,190,235,0.10)');
+      } else if (m === 'muted') {
+        g.addColorStop(0, 'rgba(145,140,170,0.12)'); g.addColorStop(0.6, 'rgba(180,180,200,0.05)');
+      } else {
+        g.addColorStop(0, 'rgba(164,142,255,' + (0.20 + pl * 0.14) + ')'); g.addColorStop(0.6, 'rgba(130,196,255,0.11)');
+      }
+      g.addColorStop(1, 'rgba(255,255,255,0)');
+      ctx.fillStyle = g; ctx.fillRect(0, 0, S, S);
+      for (var e = 0; e < edges.length; e++) {
+        var A = proj[edges[e].a], B = proj[edges[e].b], dep = (A.z + B.z) / 2;
+        var ec = m === 'user' ? 'rgba(31,158,128,' : m === 'muted' ? 'rgba(140,136,162,' : 'rgba(130,115,226,';
+        ctx.strokeStyle = ec + (0.06 + 0.16 * (dep + 1) / 2) + ')'; ctx.lineWidth = 0.9;
+        ctx.beginPath(); ctx.moveTo(A.x, A.y); ctx.lineTo(B.x, B.y); ctx.stroke();
+      }
+      for (var p = pulses.length - 1; p >= 0; p--) {
+        var q = pulses[p]; q.p += q.sp;
+        var A2 = proj[q.from], B2 = proj[q.to], px = A2.x + (B2.x - A2.x) * q.p, py = A2.y + (B2.y - A2.y) * q.p, t0 = Math.max(0, q.p - 0.28);
+        var sat = m === 'muted' ? 20 : 85;
+        var lg = ctx.createLinearGradient(A2.x + (B2.x - A2.x) * t0, A2.y + (B2.y - A2.y) * t0, px, py);
+        lg.addColorStop(0, 'hsla(' + q.hue + ',' + sat + '%,62%,0)'); lg.addColorStop(1, 'hsla(' + q.hue + ',' + sat + '%,56%,0.9)');
+        ctx.strokeStyle = lg; ctx.lineWidth = 1.8; ctx.beginPath(); ctx.moveTo(A2.x + (B2.x - A2.x) * t0, A2.y + (B2.y - A2.y) * t0); ctx.lineTo(px, py); ctx.stroke();
+        if (q.p >= 1) { nodes[q.to].glow = m === 'muted' ? 0.3 : 1; pulses.splice(p, 1); if (q.life > 0) spawn(q.to, q.life - 1); }
+      }
+      for (var k = 0; k < nodes.length; k++) {
+        var P = proj[k], nd = nodes[k]; nd.glow *= 0.92;
+        var a = 0.32 + 0.5 * (P.z + 1) / 2, rad = nd.size * P.s * (1 + nd.glow * 1.45);
+        var nh = m === 'user' ? (178 - nd.glow * 20) : (250 - nd.glow * 42);
+        var ns = m === 'muted' ? 18 : 76;
+        ctx.fillStyle = 'hsla(' + nh + ',' + ns + '%,' + (65 - nd.glow * 8) + '%,' + Math.min(1, a + nd.glow) + ')';
+        ctx.beginPath(); ctx.arc(P.x, P.y, rad, 0, 6.283); ctx.fill();
+      }
+      var rate = m === 'agent' ? 0.22 : m === 'thinking' ? 0.18 : m === 'muted' ? 0.02 : 0.12;
+      var cap = m === 'agent' ? 42 : m === 'muted' ? 6 : 26;
+      if (Math.random() < rate && pulses.length < cap) spawn(Math.floor(Math.random() * nodes.length), 6);
+      self.raf = requestAnimationFrame(frame);
+    }
+    ctx.fillStyle = '#FFFFFF'; ctx.fillRect(0, 0, S, S);
+    for (var s = 0; s < 5; s++) spawn(Math.floor(Math.random() * nodes.length), 6);
+    frame();
+  }
+  renderVals() {
+    var st = this.state, m = st.mode;
+    var meta = {
+      agent: { label: 'Tutor speaking', dot: '#5B4FD9', color: '#453AB8', border: '#D4CEFA', shadow: '0 10px 36px rgba(91,79,217,.30)', anim: 'live-dot' },
+      user: { label: 'Listening to you', dot: '#1F9E80', color: '#177860', border: '#BDEBD9', shadow: '0 10px 36px rgba(31,158,128,.28)', anim: 'live-dot' },
+      thinking: { label: 'Thinking…', dot: '#4A8FE7', color: '#2F68C4', border: '#C7DCFA', shadow: '0 10px 30px rgba(74,143,231,.24)', anim: 'live-dot' },
+      muted: { label: 'Microphone muted', dot: '#9A96AE', color: '#6B6680', border: '#DFDDE9', shadow: '0 6px 18px rgba(42,38,64,.10)', anim: '' }
+    }[m];
+    var isMuted = m === 'muted';
+    return {
+      setCanvas: this.setCanvas,
+      togglePinyin: this.togglePinyin,
+      toggleHelp: this.toggleHelp,
+      toggleTip: this.toggleTip,
+      toggleMute: this.toggleMute,
+      cycleVoiceState: this.cycleVoiceState,
+      replayLine1: this.replayLine1,
+      replayLine2: this.replayLine2,
+      showPinyin: st.showPinyin,
+      pinyinAria: st.showPinyin ? 'Hide pinyin in transcript' : 'Show pinyin in transcript',
+      pinyinBg: st.showPinyin ? '#FFFFFF' : 'rgba(255,255,255,0.65)',
+      pinyinBorder: st.showPinyin ? '#CFC8F7' : '#DFDDE9',
+      pinyinColor: st.showPinyin ? '#2A2640' : '#6B6680',
+      pinyinTag: st.showPinyin ? 'ON' : 'OFF',
+      pinyinTagBg: st.showPinyin ? '#5B4FD9' : '#E5E3EF',
+      pinyinTagColor: st.showPinyin ? '#FFFFFF' : '#6B6680',
+      orbAria: meta.label + '. Tap to switch voice state preview',
+      orbShadow: meta.shadow,
+      stateLabel: meta.label,
+      stateDot: meta.dot,
+      stateColor: meta.color,
+      stateBorder: meta.border,
+      dotClass: meta.anim,
+      tipOpen: st.tipOpen,
+      tipAria: st.tipOpen ? 'Hide grammar explanation' : 'Show grammar explanation',
+      tipToggleLabel: st.tipOpen ? 'Hide' : 'Why?',
+      helpOpen: st.helpOpen,
+      helpBorder: st.helpOpen ? '#3B74D8' : '#CFC8F7',
+      helpBg: st.helpOpen ? '#EFF4FF' : '#FFFFFF',
+      helpColor: st.helpOpen ? '#2558B0' : '#5B4FD9',
+      helpBtnLabel: st.helpOpen ? 'Hide English help' : "I'm stuck · English",
+      isMuted: isMuted,
+      notMuted: !isMuted,
+      muteAria: isMuted ? 'Unmute microphone' : 'Mute microphone',
+      muteBg: isMuted ? '#FCEBEC' : '#FFFFFF',
+      muteBorder: isMuted ? '#E9A7AE' : '#DFDDE9',
+      replayNotice: !!st.replayText,
+      replayText: st.replayText
+    };
+  }
+}
+</script>
+</body>
+</html>

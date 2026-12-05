@@ -1,0 +1,219 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Talk To Me · Feedback</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=Space+Grotesk:wght@500;600&amp;family=Noto+Sans+SC:wght@400;500;600&amp;family=Ma+Shan+Zheng&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#F6F5FB}
+a{color:#5B4FD9}a:hover{color:#3F35A8}
+.feed::-webkit-scrollbar{width:4px}
+.feed::-webkit-scrollbar-thumb{background:rgba(91,79,217,.18);border-radius:4px}
+</style>
+</helmet>
+<div style="position: relative; isolation: isolate; overflow: hidden; width: 390px; height: 844px; box-sizing: border-box; background: linear-gradient(165deg, #F3F0FF 0%, #EAEFFF 55%, #E0ECFF 100%); font-family: Inter, system-ui, sans-serif; color: #2A2640; display: flex; flex-direction: column; padding: 46px 18px 20px; gap: 12px">
+
+<header style="display: flex; align-items: center; gap: 10px; flex-shrink: 0">
+<a href="TalkToMe.dc.html" aria-label="Back to setup" style="width: 44px; height: 44px; flex-shrink: 0; border-radius: 22px; background: #FFFFFF; border: 1px solid #E3E2F2; display: flex; align-items: center; justify-content: center; box-shadow: 0 2px 8px rgba(91,79,217,.10)">
+<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#2A2640" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"></path></svg>
+</a>
+<div style="display: flex; flex-direction: column; flex-grow: 1; min-width: 0">
+<h1 style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 20px; font-weight: 600; line-height: 1.15">Session feedback</h1>
+<span style="font-size: 12px; color: #6B6680">点菜 (diǎncài) · 3m 40s · HSK 3</span>
+</div>
+<a href="Main.dc.html" style="height: 44px; padding: 0 14px; flex-shrink: 0; border-radius: 22px; background: #FFFFFF; border: 1px solid #E3E2F2; color: #5B4FD9; text-decoration: none; display: flex; align-items: center; justify-content: center; font: 600 13.5px Inter, sans-serif; box-shadow: 0 2px 8px rgba(91,79,217,.08)">Done</a>
+</header>
+
+<div class="feed" style="flex-grow: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 12px; padding-right: 2px; padding-bottom: 4px">
+
+<sc-if value="{{playNotice}}" hint-placeholder-val="{{ false }}">
+<div style="background: #FFFFFF; border: 1px solid #D4CEFA; border-radius: 14px; padding: 8px 12px; font-size: 12.5px; color: #5B4FD9; font-weight: 500">{{playNotice}}</div>
+</sc-if>
+
+<section style="background: #FFFFFF; border-radius: 22px; padding: 14px 16px; display: flex; flex-direction: column; gap: 10px; box-shadow: 0 6px 18px rgba(31,158,128,.08); border: 1px solid #D7F1E6">
+<div style="display: flex; align-items: center; gap: 8px">
+<span aria-hidden="true" style="width: 24px; height: 24px; border-radius: 12px; background: #E4F7EF; display: flex; align-items: center; justify-content: center">
+<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#178067" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg>
+</span>
+<span style="font-size: 11.5px; font-weight: 600; color: #178067; letter-spacing: .06em">WHAT WENT WELL</span>
+</div>
+<div style="display: flex; flex-direction: column; gap: 8px">
+<div style="display: flex; gap: 8px; align-items: flex-start">
+<span aria-hidden="true" style="width: 6px; height: 6px; border-radius: 3px; background: #1F9E80; margin-top: 6px; flex-shrink: 0"></span>
+<span style="font-size: 13px; color: #2A2640; line-height: 1.4"><strong style="font-weight: 600">Polite openings:</strong> Used <span style="font-family: 'Noto Sans SC', sans-serif; font-weight: 500">你好</span> (nǐ hǎo) and <span style="font-family: 'Noto Sans SC', sans-serif; font-weight: 500">请问</span> (qǐngwèn, excuse me) smoothly.</span>
+</div>
+<div style="display: flex; gap: 8px; align-items: flex-start">
+<span aria-hidden="true" style="width: 6px; height: 6px; border-radius: 3px; background: #1F9E80; margin-top: 6px; flex-shrink: 0"></span>
+<span style="font-size: 13px; color: #2A2640; line-height: 1.4"><strong style="font-weight: 600">Clear ordering:</strong> Ordered <span style="font-family: 'Noto Sans SC', sans-serif; font-weight: 500">一份饺子</span> (yī fèn jiǎozi, one order of dumplings) naturally.</span>
+</div>
+</div>
+</section>
+
+<section style="background: #FFFFFF; border-radius: 22px; padding: 14px 16px; display: flex; flex-direction: column; gap: 12px; box-shadow: 0 6px 18px rgba(91,79,217,.08)">
+<div style="display: flex; justify-content: space-between; align-items: center">
+<span style="font-size: 11.5px; font-weight: 600; color: #5B4FD9; letter-spacing: .06em">MISTAKES TO FIX · 2</span>
+<span style="font-size: 11.5px; color: #6B6680">Tap audio to hear</span>
+</div>
+
+<div style="background: #F8F7FD; border-radius: 16px; padding: 11px 12px; display: flex; flex-direction: column; gap: 6px">
+<div style="display: flex; align-items: center; justify-content: space-between; gap: 8px">
+<div style="display: flex; flex-direction: column; gap: 3px; min-width: 0">
+<span style="font-size: 12.5px; color: #A63B46; text-decoration: line-through"><span style="font-family: 'Noto Sans SC', sans-serif">两个米饭</span> (liǎng gè mǐfàn)</span>
+<span style="font-size: 15px; font-weight: 600; color: #177860"><span style="font-family: 'Noto Sans SC', sans-serif">两碗米饭</span> <span style="font-size: 12.5px; font-weight: 500; color: #5B4FD9">liǎng wǎn mǐfàn</span></span>
+</div>
+<button onClick="{{playFix1}}" aria-label="Play corrected phrase liǎng wǎn mǐfàn" style="width: 44px; height: 44px; flex-shrink: 0; border-radius: 22px; border: 0; background: #EFEFFF; display: flex; align-items: center; justify-content: center; cursor: pointer">
+<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#5B4FD9" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9H4z"></path><path d="M16.5 8.5a5 5 0 0 1 0 7"></path></svg>
+</button>
+</div>
+<span style="font-size: 12px; color: #6B6680; line-height: 1.35">Use measure word <strong style="font-family: 'Noto Sans SC', sans-serif; color: #2A2640">碗</strong> (wǎn, bowl) for rice instead of 个 (gè).</span>
+</div>
+
+<div style="background: #F8F7FD; border-radius: 16px; padding: 11px 12px; display: flex; flex-direction: column; gap: 6px">
+<div style="display: flex; align-items: center; justify-content: space-between; gap: 8px">
+<div style="display: flex; flex-direction: column; gap: 3px; min-width: 0">
+<span style="font-size: 12.5px; color: #A63B46; text-decoration: line-through"><span style="font-family: 'Noto Sans SC', sans-serif">我不要很辣</span> (wǒ bùyào hěn là)</span>
+<span style="font-size: 15px; font-weight: 600; color: #177860"><span style="font-family: 'Noto Sans SC', sans-serif">不要太辣</span> <span style="font-size: 12.5px; font-weight: 500; color: #5B4FD9">bùyào tài là</span></span>
+</div>
+<button onClick="{{playFix2}}" aria-label="Play corrected phrase bùyào tài là" style="width: 44px; height: 44px; flex-shrink: 0; border-radius: 22px; border: 0; background: #EFEFFF; display: flex; align-items: center; justify-content: center; cursor: pointer">
+<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#5B4FD9" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9H4z"></path><path d="M16.5 8.5a5 5 0 0 1 0 7"></path></svg>
+</button>
+</div>
+<span style="font-size: 12px; color: #6B6680; line-height: 1.35">After 不要 (bùyào, don't want), use <strong style="font-family: 'Noto Sans SC', sans-serif; color: #2A2640">太</strong> (tài, too) for "not too spicy".</span>
+</div>
+</section>
+
+<section style="background: #FFFFFF; border-radius: 22px; padding: 14px 16px; display: flex; flex-direction: column; gap: 10px; box-shadow: 0 6px 18px rgba(59,116,216,.08)">
+<span style="font-size: 11.5px; font-weight: 600; color: #2F68C4; letter-spacing: .06em">TONES TO WORK ON</span>
+
+<div style="display: flex; align-items: center; gap: 10px; background: #F5F8FF; border-radius: 16px; padding: 10px 12px">
+<div aria-hidden="true" style="width: 44px; height: 44px; flex-shrink: 0; border-radius: 12px; background: #FFFFFF; border: 1px solid #D7E5FC; display: flex; align-items: center; justify-content: center">
+<svg width="32" height="24" viewBox="0 0 32 24" fill="none"><path d="M4 11 C10 19, 18 21, 28 7" stroke="#5B4FD9" stroke-width="2.6" stroke-linecap="round"></path></svg>
+</div>
+<div style="display: flex; flex-direction: column; gap: 2px; flex-grow: 1; min-width: 0">
+<span style="font-size: 14.5px; font-weight: 600; color: #2A2640"><span style="font-family: 'Noto Sans SC', sans-serif">饺子</span> · jiǎozi <span style="font-size: 12px; font-weight: 500; color: #2F68C4">3rd + neutral · dumplings</span></span>
+<span style="font-size: 12px; color: #6B6680; line-height: 1.35">Sounded close to 2nd tone (jiáo). Dip low on 饺 (jiǎo) before light 子 (zi).</span>
+</div>
+<button onClick="{{playTone1}}" aria-label="Play pronunciation of jiǎozi" style="width: 44px; height: 44px; flex-shrink: 0; border-radius: 22px; border: 0; background: #FFFFFF; display: flex; align-items: center; justify-content: center; cursor: pointer">
+<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#2F68C4" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9H4z"></path><path d="M16.5 8.5a5 5 0 0 1 0 7"></path></svg>
+</button>
+</div>
+
+<div style="display: flex; align-items: center; gap: 10px; background: #F5F8FF; border-radius: 16px; padding: 10px 12px">
+<div aria-hidden="true" style="width: 44px; height: 44px; flex-shrink: 0; border-radius: 12px; background: #FFFFFF; border: 1px solid #D7E5FC; display: flex; align-items: center; justify-content: center">
+<svg width="34" height="24" viewBox="0 0 34 24" fill="none"><path d="M3 5 L14 19" stroke="#5B4FD9" stroke-width="2.5" stroke-linecap="round"></path><path d="M19 6 L31 6" stroke="#2F68C4" stroke-width="2.5" stroke-linecap="round"></path></svg>
+</div>
+<div style="display: flex; flex-direction: column; gap: 2px; flex-grow: 1; min-width: 0">
+<span style="font-size: 14.5px; font-weight: 600; color: #2A2640"><span style="font-family: 'Noto Sans SC', sans-serif">菜单</span> · càidān <span style="font-size: 12px; font-weight: 500; color: #2F68C4">4th + 1st · menu</span></span>
+<span style="font-size: 12px; color: #6B6680; line-height: 1.35">Keep 单 (dān) high and flat after the sharp fall on 菜 (cài).</span>
+</div>
+<button onClick="{{playTone2}}" aria-label="Play pronunciation of càidān" style="width: 44px; height: 44px; flex-shrink: 0; border-radius: 22px; border: 0; background: #FFFFFF; display: flex; align-items: center; justify-content: center; cursor: pointer">
+<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#2F68C4" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9H4z"></path><path d="M16.5 8.5a5 5 0 0 1 0 7"></path></svg>
+</button>
+</div>
+</section>
+
+<section style="background: #FFFFFF; border-radius: 22px; padding: 14px 16px; display: flex; flex-direction: column; gap: 10px; box-shadow: 0 6px 18px rgba(47,124,196,.10); border: 1px solid #D5E8FA">
+<div style="display: flex; justify-content: space-between; align-items: center">
+<span style="font-size: 11.5px; font-weight: 600; color: #2F7CC4; letter-spacing: .06em">NEW WORDS FOR VOCABULARY</span>
+<span style="font-size: 12px; font-weight: 600; color: #2F7CC4">{{selectedCount}} selected</span>
+</div>
+
+<div style="display: flex; flex-direction: column; gap: 8px">
+<sc-for list="{{words}}" as="w" hint-placeholder-count="4">
+<button onClick="{{w.toggle}}" aria-pressed="{{w.on}}" style="width: 100%; min-height: 52px; text-align: left; border-radius: 14px; border: 1.5px solid {{w.border}}; background: {{w.bg}}; padding: 8px 12px; display: flex; align-items: center; gap: 10px; cursor: pointer">
+<span aria-hidden="true" style="width: 22px; height: 22px; flex-shrink: 0; border-radius: 7px; border: 1.5px solid {{w.boxBorder}}; background: {{w.boxBg}}; display: flex; align-items: center; justify-content: center">
+<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="{{w.checkStroke}}" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg>
+</span>
+<div style="display: flex; flex-direction: column; gap: 1px; flex-grow: 1; min-width: 0">
+<span style="font-size: 15px; font-weight: 600; color: #2A2640"><span style="font-family: 'Noto Sans SC', sans-serif">{{w.zh}}</span> <span style="font-size: 12.5px; font-weight: 500; color: #2F7CC4">{{w.py}}</span></span>
+<span style="font-size: 12px; color: #6B6680">{{w.en}}</span>
+</div>
+<span style="font-size: 11px; font-weight: 600; color: #2F7CC4; background: #EAF6FF; padding: 3px 8px; border-radius: 8px; flex-shrink: 0">{{w.hsk}}</span>
+</button>
+</sc-for>
+</div>
+
+<button onClick="{{sendWords}}" style="height: 46px; border-radius: 14px; border: 0; background: {{sendBg}}; color: #FFFFFF; font: 600 14.5px Inter, sans-serif; cursor: pointer">{{sendLabel}}</button>
+</section>
+
+</div>
+
+<footer style="flex-shrink: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px">
+<a href="TalkToMe.dc.html" style="height: 50px; border-radius: 16px; background: rgba(255,255,255,0.92); border: 1px solid #E3E2F2; color: #2A2640; text-decoration: none; display: flex; align-items: center; justify-content: center; font: 600 14.5px Inter, sans-serif">New topic</a>
+<a href="TalkToMeLive.dc.html" style="height: 50px; border-radius: 16px; background: linear-gradient(135deg, #6A5AE0 0%, #3B74D8 100%); color: #FFFFFF; text-decoration: none; display: flex; align-items: center; justify-content: center; font: 600 14.5px Inter, sans-serif; box-shadow: 0 8px 18px rgba(91,79,217,.22)">Practise again</a>
+</footer>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(p) {
+    super(p);
+    this.state = {
+      picked: { '碗': true, '菜单': true, '饮料': true },
+      sent: false,
+      playNotice: ''
+    };
+    this.sendWords = () => {
+      var n = Object.keys(this.state.picked).length;
+      if (!n) return;
+      this.setState({ sent: true });
+    };
+    this.playFix1 = () => this.setState({ playNotice: 'Playing: 两碗米饭 (liǎng wǎn mǐfàn) — UI preview' });
+    this.playFix2 = () => this.setState({ playNotice: 'Playing: 不要太辣 (bùyào tài là) — UI preview' });
+    this.playTone1 = () => this.setState({ playNotice: 'Playing slow tone: 饺子 (jiǎozi, 3rd + neutral) — UI preview' });
+    this.playTone2 = () => this.setState({ playNotice: 'Playing slow tone: 菜单 (càidān, 4th + 1st) — UI preview' });
+  }
+  renderVals() {
+    var self = this, st = this.state;
+    var raw = [
+      { zh: '碗', py: 'wǎn', en: 'bowl (measure word)', hsk: 'HSK 3' },
+      { zh: '菜单', py: 'càidān', en: 'menu', hsk: 'HSK 3' },
+      { zh: '饮料', py: 'yǐnliào', en: 'beverage, drink', hsk: 'HSK 3' },
+      { zh: '辣', py: 'là', en: 'spicy', hsk: 'HSK 4' }
+    ];
+    var words = raw.map(function (w) {
+      var on = !!st.picked[w.zh];
+      return {
+        zh: w.zh, py: w.py, en: w.en, hsk: w.hsk, on: on,
+        bg: on ? '#F2F9FF' : '#FFFFFF',
+        border: on ? '#2F7CC4' : '#E3EBF5',
+        boxBg: on ? '#2F7CC4' : '#FFFFFF',
+        boxBorder: on ? '#2F7CC4' : '#B8CBE0',
+        checkStroke: on ? '#FFFFFF' : 'transparent',
+        toggle: function () {
+          var next = Object.assign({}, st.picked);
+          if (next[w.zh]) delete next[w.zh]; else next[w.zh] = true;
+          self.setState({ picked: next, sent: false });
+        }
+      };
+    });
+    var count = Object.keys(st.picked).length;
+    var sendLabel = st.sent
+      ? 'Sent ' + count + (count === 1 ? ' word' : ' words') + ' to Vocabulary ✓'
+      : count
+        ? 'Send ' + count + (count === 1 ? ' word' : ' words') + ' to Vocabulary'
+        : 'Select words to save';
+    var sendBg = st.sent ? '#1F9E80' : count ? '#2F7CC4' : '#A7B8CC';
+    return {
+      words: words,
+      selectedCount: count,
+      sendWords: this.sendWords,
+      sendLabel: sendLabel,
+      sendBg: sendBg,
+      playNotice: st.playNotice,
+      playFix1: this.playFix1,
+      playFix2: this.playFix2,
+      playTone1: this.playTone1,
+      playTone2: this.playTone2
+    };
+  }
+}
+</script>
+</body>
+</html>

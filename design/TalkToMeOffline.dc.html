@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Talk To Me · Connection Lost</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=Space+Grotesk:wght@500;600&amp;family=Noto+Sans+SC:wght@400;500;600&amp;family=Ma+Shan+Zheng&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#F6F5FB}
+a{color:#5B4FD9}a:hover{color:#3F35A8}
+@keyframes blinkAmber{0%,100%{opacity:1}50%{opacity:.35}}
+.amber-dot{animation:blinkAmber 1.3s ease-in-out infinite}
+</style>
+</helmet>
+<div style="position: relative; isolation: isolate; overflow: hidden; width: 390px; height: 844px; box-sizing: border-box; background: linear-gradient(170deg, #F3F0FF 0%, #EFEFF9 55%, #E7ECF8 100%); font-family: Inter, system-ui, sans-serif; color: #2A2640; display: flex; flex-direction: column; padding: 46px 18px 22px; gap: 14px">
+
+<header style="display: flex; align-items: center; gap: 10px; flex-shrink: 0">
+<a href="TalkToMe.dc.html" aria-label="Back to setup" style="width: 44px; height: 44px; flex-shrink: 0; border-radius: 22px; background: #FFFFFF; border: 1px solid #E3E2F2; display: flex; align-items: center; justify-content: center; box-shadow: 0 2px 8px rgba(91,79,217,.08)">
+<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#2A2640" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"></path></svg>
+</a>
+<div style="display: flex; flex-direction: column; flex-grow: 1; min-width: 0">
+<span style="font-family: 'Space Grotesk', sans-serif; font-size: 16px; font-weight: 600; line-height: 1.2">Ordering food · <span style="font-family: 'Noto Sans SC', sans-serif; font-weight: 500; color: #5B4FD9">点菜</span></span>
+<span style="font-size: 12px; color: #6B6680">diǎncài · HSK 3 · 01:24 paused</span>
+</div>
+<span style="height: 32px; padding: 0 11px; border-radius: 16px; background: #FFF4E0; border: 1px solid #F2C98A; color: #9A5B0A; font-size: 12px; font-weight: 600; display: flex; align-items: center; gap: 5px; flex-shrink: 0">
+<span aria-hidden="true" style="width: 7px; height: 7px; border-radius: 4px; background: #D98218"></span>
+<span>Offline</span>
+</span>
+</header>
+
+<section style="display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 4px 0">
+<div style="position: relative; width: 112px; height: 112px">
+<div style="position: relative; width: 112px; height: 112px; border-radius: 56px; overflow: hidden; background: #FFFFFF; border: 4px solid #FFFFFF; box-shadow: 0 8px 28px rgba(217,130,24,.20)">
+<canvas ref="{{setCanvas}}" style="position: absolute; inset: 0; width: 100%; height: 100%; display: block"></canvas>
+</div>
+<span aria-hidden="true" style="position: absolute; right: -2px; bottom: -2px; width: 38px; height: 38px; border-radius: 19px; background: #FFF4E0; border: 3px solid #FFFFFF; box-shadow: 0 4px 12px rgba(154,91,10,.18); display: flex; align-items: center; justify-content: center">
+<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#B46809" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.55a11 11 0 0 1 14.08 0"></path><path d="M8.53 16.11a6 6 0 0 1 6.95 0"></path><circle cx="12" cy="20" r="1" fill="#B46809"></circle><path d="M3 3l18 18"></path></svg>
+</span>
+</div>
+
+<button onClick="{{toggleRetryState}}" aria-label="Toggle reconnecting status preview" style="min-height: 44px; padding: 0 14px; border-radius: 22px; border: 1px solid #F2C98A; background: #FFF9EE; display: flex; align-items: center; gap: 7px; cursor: pointer">
+<span class="{{dotClass}}" style="width: 8px; height: 8px; border-radius: 4px; background: {{dotColor}}"></span>
+<span style="font-size: 12.5px; font-weight: 600; color: #9A5B0A">{{statusText}}</span>
+</button>
+</section>
+
+<div style="background: rgba(255,255,255,0.68); border: 1px solid #E3E2F2; border-radius: 18px; padding: 12px 14px; display: flex; flex-direction: column; gap: 4px">
+<div style="display: flex; justify-content: space-between; align-items: center">
+<span style="font-size: 11px; font-weight: 600; color: #6B6680; letter-spacing: .05em">LAST SAVED TURN · 3 TURNS KEPT</span>
+<span style="font-size: 11px; font-weight: 600; color: #178067">Saved</span>
+</div>
+<span style="font-family: 'Noto Sans SC', sans-serif; font-size: 15px; font-weight: 500; color: #4A4560; line-height: 1.4">好的，一份饺子，两碗米饭。您要喝点什么吗？</span>
+<span style="font-size: 12px; color: #6B6680">Hǎo de, yī fèn jiǎozi, liǎng wǎn mǐfàn. Nín yào hē diǎn shénme ma?</span>
+</div>
+
+<section style="background: #FFFFFF; border: 1.5px solid #F2C98A; border-radius: 24px; padding: 18px; display: flex; flex-direction: column; gap: 12px; box-shadow: 0 10px 26px rgba(154,91,10,.10)">
+<div style="display: flex; flex-direction: column; gap: 5px">
+<h1 style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 19px; font-weight: 600; color: #2A2640">Lost connection to your tutor</h1>
+<p style="margin: 0; font-size: 13.5px; color: #6B6680; line-height: 1.45">Your voice link dropped, but your conversation so far is safe. Check your Wi-Fi or mobile data to continue, or end now to review what you practised.</p>
+</div>
+
+<a href="TalkToMeLive.dc.html" style="height: 52px; border-radius: 16px; background: linear-gradient(135deg, #6A5AE0 0%, #3B74D8 100%); color: #FFFFFF; text-decoration: none; display: flex; align-items: center; justify-content: center; gap: 8px; font: 600 15.5px Inter, sans-serif; box-shadow: 0 8px 20px rgba(91,79,217,.24)">
+<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.64-6.36"></path><path d="M21 3v6h-6"></path></svg>
+<span>Reconnect now</span>
+</a>
+
+<a href="TalkToMeFeedback.dc.html" style="height: 48px; border-radius: 16px; background: #F5F4FC; border: 1px solid #DFDCF5; color: #2A2640; text-decoration: none; display: flex; align-items: center; justify-content: center; font: 600 14px Inter, sans-serif">End &amp; view feedback so far</a>
+</section>
+
+<a href="TalkToMe.dc.html" style="margin-top: auto; min-height: 44px; display: flex; align-items: center; justify-content: center; text-decoration: none; font: 600 14px Inter, sans-serif; color: #6B6680">Cancel and return to setup</a>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(p) {
+    super(p);
+    this.cv = null;
+    this.raf = 0;
+    this.retrying = true;
+    this.setCanvas = (el) => { this.cv = el; };
+    this.state = { retrying: true };
+    this.toggleRetryState = () => {
+      var next = !this.state.retrying;
+      this.retrying = next;
+      this.setState({ retrying: next });
+    };
+  }
+  componentDidMount() { this.startOrb(); }
+  componentWillUnmount() { cancelAnimationFrame(this.raf); }
+  startOrb() {
+    var cv = this.cv; if (!cv) return;
+    var ctx = cv.getContext('2d'), self = this;
+    var S = 104, DPR = Math.min(window.devicePixelRatio || 1, 2);
+    cv.width = S * DPR; cv.height = S * DPR; ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+    var R = S * 0.36, N = 64, nodes = [], golden = Math.PI * (3 - Math.sqrt(5));
+    for (var i = 0; i < N; i++) {
+      var y = 1 - (i / (N - 1)) * 2, r = Math.sqrt(1 - y * y), th = golden * i;
+      nodes.push({ x: Math.cos(th) * r, y: y, z: Math.sin(th) * r, glow: 0, size: 0.95 + Math.random() * 0.7 });
+    }
+    var edges = [], adj = nodes.map(function () { return []; });
+    function add(a, b) {
+      for (var q = 0; q < adj[a].length; q++) if (adj[a][q].to === b) return;
+      edges.push({ a: a, b: b }); adj[a].push({ to: b }); adj[b].push({ to: a });
+    }
+    nodes.forEach(function (n, i) {
+      var ds = nodes.map(function (m, k) { var dx = n.x - m.x, dy = n.y - m.y, dz = n.z - m.z; return { k: k, d: k === i ? 9 : dx * dx + dy * dy + dz * dz }; });
+      ds.sort(function (p, q) { return p.d - q.d; });
+      for (var q = 0; q < 3; q++) add(i, ds[q].k);
+    });
+    var pulses = [];
+    function spawn(f, life) {
+      var o = adj[f]; if (!o.length) return;
+      pulses.push({ from: f, to: o[Math.floor(Math.random() * o.length)].to, p: 0, sp: 0.015, hue: 32 + Math.random() * 14, life: life });
+    }
+    var proj = nodes.map(function () { return { x: 0, y: 0, z: 0, s: 1 }; }), rotY = 0, rotX = 0.35, time = 0;
+    function frame() {
+      time++;
+      rotY += self.retrying ? 0.003 : 0.0008;
+      var cy = Math.cos(rotY), sy = Math.sin(rotY), cx = Math.cos(rotX), sx = Math.sin(rotX);
+      for (var i = 0; i < nodes.length; i++) {
+        var n = nodes[i], x1 = n.x * cy + n.z * sy, z1 = -n.x * sy + n.z * cy, y2 = n.y * cx - z1 * sx, z2 = n.y * sx + z1 * cx, ps = 1 / (1 - z2 * 0.35);
+        proj[i].x = S / 2 + x1 * R * ps; proj[i].y = S / 2 + y2 * R * ps; proj[i].z = z2; proj[i].s = ps;
+      }
+      ctx.fillStyle = 'rgba(255,255,255,0.45)'; ctx.fillRect(0, 0, S, S);
+      var pl = 0.5 + 0.5 * Math.sin(time * 0.05);
+      var g = ctx.createRadialGradient(S / 2, S / 2, 0, S / 2, S / 2, R * 1.4);
+      g.addColorStop(0, 'rgba(235,165,65,' + (self.retrying ? (0.16 + pl * 0.10) : 0.08) + ')'); g.addColorStop(1, 'rgba(255,255,255,0)');
+      ctx.fillStyle = g; ctx.fillRect(0, 0, S, S);
+      for (var e = 0; e < edges.length; e++) {
+        var A = proj[edges[e].a], B = proj[edges[e].b], dep = (A.z + B.z) / 2;
+        ctx.strokeStyle = 'rgba(180,140,95,' + (0.08 + 0.14 * (dep + 1) / 2) + ')'; ctx.lineWidth = 0.85;
+        ctx.beginPath(); ctx.moveTo(A.x, A.y); ctx.lineTo(B.x, B.y); ctx.stroke();
+      }
+      for (var p = pulses.length - 1; p >= 0; p--) {
+        var q = pulses[p]; q.p += q.sp;
+        var A2 = proj[q.from], B2 = proj[q.to], px = A2.x + (B2.x - A2.x) * q.p, py = A2.y + (B2.y - A2.y) * q.p, t0 = Math.max(0, q.p - 0.3);
+        var lg = ctx.createLinearGradient(A2.x + (B2.x - A2.x) * t0, A2.y + (B2.y - A2.y) * t0, px, py);
+        lg.addColorStop(0, 'hsla(' + q.hue + ',85%,55%,0)'); lg.addColorStop(1, 'hsla(' + q.hue + ',85%,50%,0.85)');
+        ctx.strokeStyle = lg; ctx.lineWidth = 1.6; ctx.beginPath(); ctx.moveTo(A2.x + (B2.x - A2.x) * t0, A2.y + (B2.y - A2.y) * t0); ctx.lineTo(px, py); ctx.stroke();
+        if (q.p >= 1) { nodes[q.to].glow = 0.9; pulses.splice(p, 1); if (q.life > 0) spawn(q.to, q.life - 1); }
+      }
+      for (var k = 0; k < nodes.length; k++) {
+        var P = proj[k], nd = nodes[k]; nd.glow *= 0.92;
+        var a = 0.28 + 0.45 * (P.z + 1) / 2;
+        ctx.fillStyle = 'hsla(36,70%,' + (58 - nd.glow * 10) + '%,' + Math.min(1, a + nd.glow) + ')';
+        ctx.beginPath(); ctx.arc(P.x, P.y, nd.size * P.s * (1 + nd.glow * 1.2), 0, 6.283); ctx.fill();
+      }
+      if (self.retrying && Math.random() < 0.08 && pulses.length < 12) spawn(Math.floor(Math.random() * nodes.length), 4);
+      self.raf = requestAnimationFrame(frame);
+    }
+    ctx.fillStyle = '#FFFFFF'; ctx.fillRect(0, 0, S, S);
+    frame();
+  }
+  renderVals() {
+    var r = this.state.retrying;
+    return {
+      setCanvas: this.setCanvas,
+      toggleRetryState: this.toggleRetryState,
+      statusText: r ? 'Reconnecting automatically (2/3)…' : 'Still offline — check connection',
+      dotColor: r ? '#D98218' : '#C43E4B',
+      dotClass: r ? 'amber-dot' : ''
+    };
+  }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Talk To Me · Microphone Off</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=Space+Grotesk:wght@500;600&amp;family=Noto+Sans+SC:wght@400;500;600&amp;family=Ma+Shan+Zheng&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#F6F5FB}
+a{color:#5B4FD9}a:hover{color:#3F35A8}
+</style>
+</helmet>
+<div style="position: relative; isolation: isolate; overflow: hidden; width: 390px; height: 844px; box-sizing: border-box; background: linear-gradient(165deg, #F3F0FF 0%, #EAEFFF 55%, #E0ECFF 100%); font-family: Inter, system-ui, sans-serif; color: #2A2640; display: flex; flex-direction: column; padding: 52px 20px 24px; gap: 16px">
+
+<header style="display: flex; align-items: center; gap: 12px; flex-shrink: 0">
+<a href="TalkToMe.dc.html" aria-label="Back to setup" style="width: 44px; height: 44px; flex-shrink: 0; border-radius: 22px; background: #FFFFFF; border: 1px solid #E3E2F2; display: flex; align-items: center; justify-content: center; box-shadow: 0 2px 8px rgba(91,79,217,.10)">
+<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#2A2640" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"></path></svg>
+</a>
+<div style="display: flex; flex-direction: column; flex-grow: 1">
+<span style="font-family: 'Noto Sans SC', sans-serif; font-size: 13px; font-weight: 500; color: #5B4FD9; letter-spacing: .06em">对话 · duìhuà</span>
+<h1 style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 24px; font-weight: 600; line-height: 1.15">Talk To Me</h1>
+</div>
+</header>
+
+<div style="display: flex; justify-content: center; padding: 8px 0 2px">
+<div style="position: relative; width: 140px; height: 140px">
+<div style="position: relative; width: 140px; height: 140px; border-radius: 70px; overflow: hidden; background: #FFFFFF; border: 4px solid #FFFFFF; box-shadow: 0 10px 30px rgba(42,38,64,.10)">
+<canvas ref="{{setCanvas}}" style="position: absolute; inset: 0; width: 100%; height: 100%; display: block"></canvas>
+</div>
+<span aria-hidden="true" style="position: absolute; right: 2px; bottom: 2px; width: 46px; height: 46px; border-radius: 23px; background: #FCEBEC; border: 3px solid #FFFFFF; box-shadow: 0 6px 16px rgba(196,62,75,.20); display: flex; align-items: center; justify-content: center">
+<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#C43E4B" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5a3 3 0 0 1 6 0v5"></path><path d="M5 10a7 7 0 0 0 11.2 5.6"></path><path d="M12 17v4M8 21h8"></path><path d="M3 3l18 18"></path></svg>
+</span>
+</div>
+</div>
+
+<section style="background: #FFFFFF; border-radius: 26px; padding: 20px; display: flex; flex-direction: column; gap: 14px; box-shadow: 0 8px 26px rgba(91,79,217,.10)">
+<div style="display: flex; flex-direction: column; gap: 6px; text-align: center">
+<span style="align-self: center; font-size: 11px; font-weight: 600; color: #C43E4B; background: #FCEBEC; padding: 4px 10px; border-radius: 10px; letter-spacing: .05em">PERMISSION NEEDED</span>
+<h2 style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 21px; font-weight: 600; color: #2A2640">Microphone access is off</h2>
+<p style="margin: 0; font-size: 13.5px; color: #6B6680; line-height: 1.45">Talk To Me needs your microphone so your AI tutor can hear your Mandarin and give tone feedback.</p>
+</div>
+
+<div style="background: #F6F5FB; border-radius: 16px; padding: 14px; display: flex; flex-direction: column; gap: 10px">
+<span style="font-size: 11px; font-weight: 600; color: #6B6680; letter-spacing: .06em">HOW TO TURN IT ON</span>
+<div style="display: flex; align-items: center; gap: 10px; font-size: 13px; color: #2A2640">
+<span style="width: 24px; height: 24px; flex-shrink: 0; border-radius: 12px; background: #FFFFFF; color: #5B4FD9; font-weight: 600; font-size: 12px; display: flex; align-items: center; justify-content: center; box-shadow: 0 2px 6px rgba(91,79,217,.10)">1</span>
+<span>Open your phone's <strong style="font-weight: 600">Settings</strong></span>
+</div>
+<div style="display: flex; align-items: center; gap: 10px; font-size: 13px; color: #2A2640">
+<span style="width: 24px; height: 24px; flex-shrink: 0; border-radius: 12px; background: #FFFFFF; color: #5B4FD9; font-weight: 600; font-size: 12px; display: flex; align-items: center; justify-content: center; box-shadow: 0 2px 6px rgba(91,79,217,.10)">2</span>
+<span>Tap <strong style="font-weight: 600">Learn Chinese → Microphone</strong></span>
+</div>
+<div style="display: flex; align-items: center; gap: 10px; font-size: 13px; color: #2A2640">
+<span style="width: 24px; height: 24px; flex-shrink: 0; border-radius: 12px; background: #FFFFFF; color: #5B4FD9; font-weight: 600; font-size: 12px; display: flex; align-items: center; justify-content: center; box-shadow: 0 2px 6px rgba(91,79,217,.10)">3</span>
+<span>Allow access, then return and tap <strong style="font-weight: 600">Try again</strong></span>
+</div>
+</div>
+
+<div style="display: flex; align-items: center; gap: 8px; padding: 0 2px">
+<svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#1F9E80" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink: 0"><rect x="4" y="11" width="16" height="10" rx="2"></rect><path d="M8 11V7a4 4 0 0 1 8 0v4"></path></svg>
+<span style="font-size: 12px; color: #6B6680; line-height: 1.35">Your mic is only active during live conversations and can be muted at any time.</span>
+</div>
+</section>
+
+<sc-if value="{{settingsOpened}}" hint-placeholder-val="{{ false }}">
+<p style="margin: 0; text-align: center; font-size: 12.5px; font-weight: 500; color: #5B4FD9">Opening device Settings… once allowed, tap Try again below.</p>
+</sc-if>
+
+<footer style="margin-top: auto; display: flex; flex-direction: column; gap: 10px">
+<button onClick="{{openSettings}}" style="height: 54px; border-radius: 18px; border: 0; background: linear-gradient(135deg, #6A5AE0 0%, #3B74D8 100%); color: #FFFFFF; font: 600 16px Inter, sans-serif; cursor: pointer; box-shadow: 0 10px 22px rgba(91,79,217,.25)">Open Settings</button>
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px">
+<a href="TalkToMe.dc.html" style="height: 48px; border-radius: 16px; background: rgba(255,255,255,0.92); border: 1px solid #E3E2F2; color: #2A2640; text-decoration: none; display: flex; align-items: center; justify-content: center; font: 600 14.5px Inter, sans-serif">Back to setup</a>
+<a href="TalkToMeLive.dc.html" style="height: 48px; border-radius: 16px; background: #FFFFFF; border: 1.5px solid #CFC8F7; color: #5B4FD9; text-decoration: none; display: flex; align-items: center; justify-content: center; font: 600 14.5px Inter, sans-serif">Try again</a>
+</div>
+</footer>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(p) {
+    super(p);
+    this.cv = null;
+    this.raf = 0;
+    this.setCanvas = (el) => { this.cv = el; };
+    this.state = { settingsOpened: false };
+    this.openSettings = () => this.setState({ settingsOpened: true });
+  }
+  componentDidMount() { this.startOrb(); }
+  componentWillUnmount() { cancelAnimationFrame(this.raf); }
+  startOrb() {
+    var cv = this.cv; if (!cv) return;
+    var ctx = cv.getContext('2d'), self = this;
+    var S = 132, DPR = Math.min(window.devicePixelRatio || 1, 2);
+    cv.width = S * DPR; cv.height = S * DPR; ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+    var R = S * 0.36, N = 72, nodes = [], golden = Math.PI * (3 - Math.sqrt(5));
+    for (var i = 0; i < N; i++) {
+      var y = 1 - (i / (N - 1)) * 2, r = Math.sqrt(1 - y * y), th = golden * i;
+      nodes.push({ x: Math.cos(th) * r, y: y, z: Math.sin(th) * r, size: 1 + Math.random() * 0.7 });
+    }
+    var edges = [], adj = nodes.map(function () { return []; });
+    function add(a, b) {
+      for (var q = 0; q < adj[a].length; q++) if (adj[a][q].to === b) return;
+      edges.push({ a: a, b: b }); adj[a].push({ to: b }); adj[b].push({ to: a });
+    }
+    nodes.forEach(function (n, i) {
+      var ds = nodes.map(function (m, k) { var dx = n.x - m.x, dy = n.y - m.y, dz = n.z - m.z; return { k: k, d: k === i ? 9 : dx * dx + dy * dy + dz * dz }; });
+      ds.sort(function (p, q) { return p.d - q.d; });
+      for (var q = 0; q < 3; q++) add(i, ds[q].k);
+    });
+    var proj = nodes.map(function () { return { x: 0, y: 0, z: 0, s: 1 }; }), rotY = 0, rotX = 0.35;
+    function frame() {
+      rotY += 0.0012;
+      var cy = Math.cos(rotY), sy = Math.sin(rotY), cx = Math.cos(rotX), sx = Math.sin(rotX);
+      for (var i = 0; i < nodes.length; i++) {
+        var n = nodes[i], x1 = n.x * cy + n.z * sy, z1 = -n.x * sy + n.z * cy, y2 = n.y * cx - z1 * sx, z2 = n.y * sx + z1 * cx, ps = 1 / (1 - z2 * 0.35);
+        proj[i].x = S / 2 + x1 * R * ps; proj[i].y = S / 2 + y2 * R * ps; proj[i].z = z2; proj[i].s = ps;
+      }
+      ctx.fillStyle = '#FFFFFF'; ctx.fillRect(0, 0, S, S);
+      var g = ctx.createRadialGradient(S / 2, S / 2, 0, S / 2, S / 2, R * 1.35);
+      g.addColorStop(0, 'rgba(165,160,188,0.14)'); g.addColorStop(1, 'rgba(255,255,255,0)');
+      ctx.fillStyle = g; ctx.fillRect(0, 0, S, S);
+      for (var e = 0; e < edges.length; e++) {
+        var A = proj[edges[e].a], B = proj[edges[e].b], dep = (A.z + B.z) / 2;
+        ctx.strokeStyle = 'rgba(145,140,168,' + (0.07 + 0.14 * (dep + 1) / 2) + ')'; ctx.lineWidth = 0.9;
+        ctx.beginPath(); ctx.moveTo(A.x, A.y); ctx.lineTo(B.x, B.y); ctx.stroke();
+      }
+      for (var k = 0; k < nodes.length; k++) {
+        var P = proj[k], nd = nodes[k];
+        var a = 0.25 + 0.4 * (P.z + 1) / 2;
+        ctx.fillStyle = 'rgba(148,142,175,' + a + ')';
+        ctx.beginPath(); ctx.arc(P.x, P.y, nd.size * P.s, 0, 6.283); ctx.fill();
+      }
+      self.raf = requestAnimationFrame(frame);
+    }
+    frame();
+  }
+  renderVals() {
+    return {
+      setCanvas: this.setCanvas,
+      settingsOpened: this.state.settingsOpened,
+      openSettings: this.openSettings
+    };
+  }
+}
+</script>
+</body>
+</html>

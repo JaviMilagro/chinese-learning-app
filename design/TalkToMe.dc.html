@@ -1,0 +1,262 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Talk To Me</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=Space+Grotesk:wght@500;600&amp;family=Noto+Sans+SC:wght@400;500;600&amp;family=Ma+Shan+Zheng&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#F6F5FB}
+a{color:#5B4FD9}a:hover{color:#3F35A8}
+.card-btn{transition:transform .12s ease,box-shadow .12s ease}
+.card-btn:active{transform:scale(0.985)}
+</style>
+</helmet>
+<div style="position: relative; isolation: isolate; overflow: hidden; width: 390px; height: 844px; box-sizing: border-box; background: linear-gradient(165deg, #F3F0FF 0%, #EAEFFF 55%, #E0ECFF 100%); font-family: Inter, system-ui, sans-serif; color: #2A2640; display: flex; flex-direction: column; padding: 52px 20px 24px; gap: 14px">
+<svg aria-hidden="true" width="320" height="320" viewBox="0 0 320 320" style="position: absolute; z-index: -1; right: -110px; top: -70px; pointer-events: none">
+<circle cx="160" cy="160" r="146" fill="none" stroke="#6A5AE0" stroke-opacity=".09" stroke-width="1.5"></circle>
+<circle cx="160" cy="160" r="110" fill="none" stroke="#4A8FE7" stroke-opacity=".11" stroke-width="1.5"></circle>
+<circle cx="160" cy="160" r="74" fill="none" stroke="#6A5AE0" stroke-opacity=".12" stroke-width="1.5"></circle>
+</svg>
+
+<header style="display: flex; align-items: center; gap: 12px">
+<a href="Main.dc.html" aria-label="Back to Home" style="width: 44px; height: 44px; flex-shrink: 0; border-radius: 22px; background: #FFFFFF; border: 1px solid #E3E2F2; display: flex; align-items: center; justify-content: center; box-shadow: 0 2px 8px rgba(91,79,217,.10)">
+<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#2A2640" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"></path></svg>
+</a>
+<div style="display: flex; flex-direction: column; flex-grow: 1; min-width: 0">
+<span style="font-family: 'Noto Sans SC', sans-serif; font-size: 13px; font-weight: 500; color: #5B4FD9; letter-spacing: .06em">对话 · duìhuà</span>
+<h1 style="margin: 0; font-family: 'Space Grotesk', Inter, sans-serif; font-size: 26px; font-weight: 600; line-height: 1.15">Talk To Me</h1>
+</div>
+<button onClick="{{toggleLevels}}" aria-expanded="{{showLevels}}" aria-label="{{hskAria}}" style="height: 44px; padding: 0 14px; border-radius: 22px; border: 1.5px solid #CFC8F7; background: #FFFFFF; font: 600 13px Inter, sans-serif; color: #5B4FD9; display: flex; align-items: center; gap: 6px; cursor: pointer; box-shadow: 0 2px 8px rgba(91,79,217,.08)">HSK {{hsk}}
+<svg aria-hidden="true" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#5B4FD9" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"></path></svg>
+</button>
+</header>
+
+<sc-if value="{{showLevels}}" hint-placeholder-val="{{ false }}">
+<div role="radiogroup" aria-label="Choose HSK difficulty level" style="background: #FFFFFF; border-radius: 18px; padding: 10px 12px; display: flex; flex-direction: column; gap: 8px; box-shadow: 0 6px 18px rgba(91,79,217,.10)">
+<span style="font-size: 11px; font-weight: 600; color: #6B6680; letter-spacing: .06em">ADAPT CONVERSATION TO LEVEL</span>
+<div style="display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 6px">
+<sc-for list="{{hskList}}" as="lv" hint-placeholder-count="6">
+<button onClick="{{lv.pick}}" aria-pressed="{{lv.on}}" aria-label="HSK {{lv.n}}" style="height: 44px; border-radius: 12px; border: 1.5px solid {{lv.border}}; background: {{lv.bg}}; color: {{lv.color}}; font: 600 14px Inter, sans-serif; cursor: pointer; padding: 0">{{lv.n}}</button>
+</sc-for>
+</div>
+</div>
+</sc-if>
+
+<section style="background: #FFFFFF; border-radius: 24px; padding: 14px 16px; display: flex; align-items: center; gap: 14px; box-shadow: 0 8px 24px rgba(91,79,217,.10)">
+<div style="position: relative; width: 72px; height: 72px; flex-shrink: 0; border-radius: 36px; overflow: hidden; background: #FFFFFF; border: 2px solid #EAE7FA; box-shadow: 0 4px 16px rgba(91,79,217,.18)">
+<canvas ref="{{setCanvas}}" style="position: absolute; inset: 0; width: 100%; height: 100%; display: block"></canvas>
+</div>
+<div style="display: flex; flex-direction: column; gap: 3px; min-width: 0; flex-grow: 1">
+<span style="font-size: 11px; font-weight: 600; color: #5B4FD9; letter-spacing: .06em">LIVE VOICE TUTOR</span>
+<span style="font-family: 'Space Grotesk', sans-serif; font-size: 17px; font-weight: 600; line-height: 1.2">HSK {{hsk}} · {{hskPace}}</span>
+<span style="font-size: 12.5px; color: #6B6680; line-height: 1.35">{{hskDesc}}</span>
+</div>
+</section>
+
+<section style="display: flex; flex-direction: column; gap: 10px">
+<div style="display: flex; justify-content: space-between; align-items: baseline; padding: 0 2px">
+<span style="font-size: 11px; font-weight: 600; color: #6B6680; letter-spacing: .06em">CHOOSE A SCENARIO</span>
+<span style="font-size: 12px; color: #5B4FD9; font-weight: 500">{{selectedZh}}</span>
+</div>
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px">
+<sc-for list="{{topics}}" as="t" hint-placeholder-count="4">
+<button class="card-btn" onClick="{{t.pick}}" aria-pressed="{{t.on}}" style="text-align: left; min-height: 108px; border-radius: 22px; border: 2px solid {{t.border}}; background: {{t.bg}}; padding: 14px; display: flex; flex-direction: column; gap: 4px; cursor: pointer; box-shadow: {{t.shadow}}">
+<div style="display: flex; justify-content: space-between; align-items: center; width: 100%; margin-bottom: 2px">
+<span style="font-family: 'Noto Sans SC', sans-serif; font-size: 13px; font-weight: 600; color: {{t.accent}}">{{t.zh}}</span>
+<span aria-hidden="true" style="width: 20px; height: 20px; border-radius: 10px; background: {{t.dotBg}}; display: flex; align-items: center; justify-content: center">
+<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="{{t.dotStroke}}" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg>
+</span>
+</div>
+<span style="font-family: 'Space Grotesk', sans-serif; font-size: 16px; font-weight: 600; color: #2A2640; line-height: 1.2">{{t.title}}</span>
+<span style="font-size: 11.5px; color: #5B4FD9; font-weight: 500">{{t.pinyin}}</span>
+<span style="font-size: 12px; color: #6B6680; line-height: 1.3; margin-top: 2px">{{t.sub}}</span>
+</button>
+</sc-for>
+</div>
+</section>
+
+<section style="background: #FFFFFF; border-radius: 22px; padding: 14px 16px; display: flex; flex-direction: column; gap: 10px; box-shadow: 0 6px 20px rgba(91,79,217,.08)">
+<div style="display: flex; justify-content: space-between; align-items: center">
+<span style="font-size: 14px; font-weight: 600; color: #2A2640">English help</span>
+<span style="font-size: 12px; font-weight: 500; color: #5B4FD9; background: #EFEFFF; padding: 3px 9px; border-radius: 10px">{{helpBadge}}</span>
+</div>
+<div role="radiogroup" aria-label="English help level" style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; background: #F4F3FB; border-radius: 14px; padding: 4px">
+<sc-for list="{{helps}}" as="h" hint-placeholder-count="3">
+<button onClick="{{h.pick}}" aria-pressed="{{h.on}}" style="height: 44px; border-radius: 11px; border: 0; background: {{h.bg}}; color: {{h.color}}; font: 600 13px Inter, sans-serif; cursor: pointer; box-shadow: {{h.shadow}}">{{h.label}}</button>
+</sc-for>
+</div>
+<p style="margin: 0; font-size: 12.5px; color: #6B6680; line-height: 1.4">{{helpNote}}</p>
+</section>
+
+<div style="margin-top: auto; display: flex; flex-direction: column; gap: 8px">
+<a href="TalkToMeLive.dc.html" style="height: 56px; border-radius: 20px; background: linear-gradient(135deg, #6A5AE0 0%, #3B74D8 100%); color: #FFFFFF; text-decoration: none; display: flex; align-items: center; justify-content: center; gap: 10px; font: 600 16px Inter, sans-serif; box-shadow: 0 10px 24px rgba(91,79,217,.28)">
+<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="2" width="6" height="12" rx="3"></rect><path d="M5 10a7 7 0 0 0 14 0"></path><path d="M12 17v4M8 21h8"></path></svg>
+<span>Start conversation</span>
+</a>
+<p style="margin: 0; text-align: center; font-size: 12px; color: #6B6680">Uses your microphone · Live pinyin can be toggled any time</p>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(p) {
+    super(p);
+    this.cv = null;
+    this.raf = 0;
+    this.setCanvas = (el) => { this.cv = el; };
+    this.state = { hsk: 3, showLevels: false, topic: 'order', help: 'stuck' };
+    this.toggleLevels = () => this.setState({ showLevels: !this.state.showLevels });
+  }
+  componentDidMount() { this.startOrb(); }
+  componentWillUnmount() { cancelAnimationFrame(this.raf); }
+  startOrb() {
+    var cv = this.cv; if (!cv) return;
+    var ctx = cv.getContext('2d'), self = this;
+    var S = 72, DPR = Math.min(window.devicePixelRatio || 1, 2);
+    cv.width = S * DPR; cv.height = S * DPR; ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+    var R = S * 0.37, N = 56, nodes = [], golden = Math.PI * (3 - Math.sqrt(5));
+    for (var i = 0; i < N; i++) {
+      var y = 1 - (i / (N - 1)) * 2, r = Math.sqrt(1 - y * y), th = golden * i, j = 0.94 + Math.random() * 0.12;
+      nodes.push({ x: Math.cos(th) * r * j, y: y * j, z: Math.sin(th) * r * j, glow: 0, size: 0.9 + Math.random() * 0.8 });
+    }
+    var edges = [], adj = nodes.map(function () { return []; });
+    function add(a, b) {
+      for (var q = 0; q < adj[a].length; q++) if (adj[a][q].to === b) return;
+      edges.push({ a: a, b: b }); adj[a].push({ to: b }); adj[b].push({ to: a });
+    }
+    nodes.forEach(function (n, i) {
+      var ds = nodes.map(function (m, k) { var dx = n.x - m.x, dy = n.y - m.y, dz = n.z - m.z; return { k: k, d: k === i ? 9 : dx * dx + dy * dy + dz * dz }; });
+      ds.sort(function (p, q) { return p.d - q.d; });
+      for (var q = 0; q < 3; q++) add(i, ds[q].k);
+    });
+    var pulses = [];
+    function spawn(f, life) {
+      var o = adj[f]; if (!o.length) return;
+      pulses.push({ from: f, to: o[Math.floor(Math.random() * o.length)].to, p: 0, sp: 0.02 + Math.random() * 0.02, hue: 205 + Math.random() * 65, life: life });
+    }
+    var proj = nodes.map(function () { return { x: 0, y: 0, z: 0, s: 1 }; }), rotY = 0, rotX = 0.35, time = 0;
+    function frame() {
+      time++; rotY += 0.005;
+      var cy = Math.cos(rotY), sy = Math.sin(rotY), cx = Math.cos(rotX), sx = Math.sin(rotX);
+      for (var i = 0; i < nodes.length; i++) {
+        var n = nodes[i], x1 = n.x * cy + n.z * sy, z1 = -n.x * sy + n.z * cy, y2 = n.y * cx - z1 * sx, z2 = n.y * sx + z1 * cx, ps = 1 / (1 - z2 * 0.35);
+        proj[i].x = S / 2 + x1 * R * ps; proj[i].y = S / 2 + y2 * R * ps; proj[i].z = z2; proj[i].s = ps;
+      }
+      ctx.fillStyle = 'rgba(255,255,255,0.42)'; ctx.fillRect(0, 0, S, S);
+      var pl = 0.5 + 0.5 * Math.sin(time * 0.04), g = ctx.createRadialGradient(S / 2, S / 2, 0, S / 2, S / 2, R * 1.45);
+      g.addColorStop(0, 'rgba(164,148,255,' + (0.20 + pl * 0.08) + ')'); g.addColorStop(0.6, 'rgba(130,196,255,0.10)'); g.addColorStop(1, 'rgba(255,255,255,0)');
+      ctx.fillStyle = g; ctx.fillRect(0, 0, S, S);
+      for (var e = 0; e < edges.length; e++) {
+        var A = proj[edges[e].a], B = proj[edges[e].b], dep = (A.z + B.z) / 2;
+        ctx.strokeStyle = 'rgba(128,116,224,' + (0.08 + 0.18 * (dep + 1) / 2) + ')'; ctx.lineWidth = 0.85;
+        ctx.beginPath(); ctx.moveTo(A.x, A.y); ctx.lineTo(B.x, B.y); ctx.stroke();
+      }
+      for (var p = pulses.length - 1; p >= 0; p--) {
+        var q = pulses[p]; q.p += q.sp;
+        var A2 = proj[q.from], B2 = proj[q.to], px = A2.x + (B2.x - A2.x) * q.p, py = A2.y + (B2.y - A2.y) * q.p, t0 = Math.max(0, q.p - 0.3);
+        var lg = ctx.createLinearGradient(A2.x + (B2.x - A2.x) * t0, A2.y + (B2.y - A2.y) * t0, px, py);
+        lg.addColorStop(0, 'hsla(' + q.hue + ',85%,62%,0)'); lg.addColorStop(1, 'hsla(' + q.hue + ',85%,58%,0.92)');
+        ctx.strokeStyle = lg; ctx.lineWidth = 1.6; ctx.beginPath(); ctx.moveTo(A2.x + (B2.x - A2.x) * t0, A2.y + (B2.y - A2.y) * t0); ctx.lineTo(px, py); ctx.stroke();
+        if (q.p >= 1) { nodes[q.to].glow = 1; pulses.splice(p, 1); if (q.life > 0) spawn(q.to, q.life - 1); }
+      }
+      for (var k = 0; k < nodes.length; k++) {
+        var P = proj[k], nd = nodes[k]; nd.glow *= 0.92;
+        var a = 0.35 + 0.5 * (P.z + 1) / 2, rad = nd.size * P.s * (1 + nd.glow * 1.4);
+        ctx.fillStyle = 'hsla(' + (248 - nd.glow * 40) + ',78%,' + (64 - nd.glow * 8) + '%,' + Math.min(1, a + nd.glow) + ')';
+        ctx.beginPath(); ctx.arc(P.x, P.y, rad, 0, 6.283); ctx.fill();
+      }
+      if (Math.random() < 0.09 && pulses.length < 24) spawn(Math.floor(Math.random() * nodes.length), 5);
+      self.raf = requestAnimationFrame(frame);
+    }
+    ctx.fillStyle = '#FFFFFF'; ctx.fillRect(0, 0, S, S);
+    for (var s = 0; s < 4; s++) spawn(Math.floor(Math.random() * nodes.length), 5);
+    frame();
+  }
+  renderVals() {
+    var self = this, st = this.state;
+    var hskMeta = {
+      1: { pace: 'Slow & clear', desc: '~150 core words · Short 4–6 word turns', recHelp: 'guided' },
+      2: { pace: 'Gentle pace', desc: '~300 words · Simple daily sentences', recHelp: 'guided' },
+      3: { pace: 'Natural pace', desc: '~600 words · Everyday topics & follow-ups', recHelp: 'stuck' },
+      4: { pace: 'Conversational', desc: '~1,200 words · Opinions & idioms', recHelp: 'stuck' },
+      5: { pace: 'Fluent flow', desc: '~2,500 words · Nuance & natural phrasing', recHelp: 'none' },
+      6: { pace: 'Native speed', desc: '5,000+ words · Unscripted discussion', recHelp: 'none' }
+    }[st.hsk];
+    var hskList = [1, 2, 3, 4, 5, 6].map(function (n) {
+      var on = st.hsk === n;
+      return {
+        n: n, on: on,
+        bg: on ? '#5B4FD9' : '#F6F5FB',
+        border: on ? '#5B4FD9' : '#E3E2F2',
+        color: on ? '#FFFFFF' : '#2A2640',
+        pick: function () {
+          var rec = n <= 2 ? 'guided' : n <= 4 ? 'stuck' : 'none';
+          self.setState({ hsk: n, help: rec, showLevels: false });
+        }
+      };
+    });
+    var rawTopics = [
+      { id: 'order', zh: '点菜', pinyin: 'diǎncài', title: 'Ordering food', sub: 'Dishes, spice level & bill' },
+      { id: 'intro', zh: '自我介绍', pinyin: 'zìwǒ jièshào', title: 'Introduce yourself', sub: 'Name, work & hobbies' },
+      { id: 'cafe', zh: '在咖啡店', pinyin: 'zài kāfēidiàn', title: 'At a café', sub: 'Drinks, ice & Wi-Fi' },
+      { id: 'free', zh: '自由聊天', pinyin: 'zìyóu liáotiān', title: 'Free chat', sub: 'Talk about anything' }
+    ];
+    var selTopic = rawTopics[0];
+    var topics = rawTopics.map(function (t) {
+      var on = st.topic === t.id;
+      if (on) selTopic = t;
+      return {
+        zh: t.zh, pinyin: t.pinyin, title: t.title, sub: t.sub, on: on,
+        bg: on ? '#FFFFFF' : 'rgba(255,255,255,0.78)',
+        border: on ? '#5B4FD9' : 'rgba(227,226,242,0.9)',
+        accent: on ? '#5B4FD9' : '#6B6680',
+        dotBg: on ? '#5B4FD9' : '#EFEFF7',
+        dotStroke: on ? '#FFFFFF' : 'transparent',
+        shadow: on ? '0 8px 20px rgba(91,79,217,.15)' : '0 2px 8px rgba(42,38,64,.04)',
+        pick: function () { self.setState({ topic: t.id }); }
+      };
+    });
+    var rawHelps = [
+      { id: 'none', label: 'None', note: 'Mandarin only. If you pause, the tutor slows down and rephrases simply in Chinese.' },
+      { id: 'stuck', label: 'When stuck', note: 'Mandarin first. Tap "I\'m stuck" any time for an English translation and reply hints.' },
+      { id: 'guided', label: 'Guided', note: 'Brief English cues alongside gentle Mandarin so beginners never feel lost.' }
+    ];
+    var helpNote = '';
+    var helps = rawHelps.map(function (h) {
+      var on = st.help === h.id;
+      if (on) helpNote = h.note;
+      return {
+        label: h.label, on: on,
+        bg: on ? '#FFFFFF' : 'transparent',
+        color: on ? '#5B4FD9' : '#6B6680',
+        shadow: on ? '0 2px 8px rgba(91,79,217,.12)' : 'none',
+        pick: function () { self.setState({ help: h.id }); }
+      };
+    });
+    var helpBadge = st.help === hskMeta.recHelp ? 'Recommended for HSK ' + st.hsk : 'Custom';
+    return {
+      setCanvas: this.setCanvas,
+      hsk: st.hsk,
+      hskAria: 'Change level, current HSK ' + st.hsk,
+      showLevels: st.showLevels,
+      toggleLevels: this.toggleLevels,
+      hskList: hskList,
+      hskPace: hskMeta.pace,
+      hskDesc: hskMeta.desc,
+      topics: topics,
+      selectedZh: selTopic.zh + ' · ' + selTopic.pinyin,
+      helps: helps,
+      helpNote: helpNote,
+      helpBadge: helpBadge
+    };
+  }
+}
+</script>
+</body>
+</html>
