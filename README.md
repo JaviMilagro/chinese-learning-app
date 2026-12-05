@@ -20,6 +20,7 @@ A mobile app to learn Chinese at any level. The user picks their level (HSK) whe
 ## Folders
 
 - `design/` — the screen designs (Design canvas files: `Main`, `Writing`, `WritingTrace`, `WritingRecall`).
+- `data/hsk/` — HSK 3.0 word lists, levels 1–6 and 7–9 (2025 syllabus by default; see `data/hsk/README.md`).
 - `data/strokes/` — stroke-order data for 9,574 characters (hanzi-writer-data / Make Me a Hanzi, Arphic Public License).
 - `docs/` — notes and decisions.
 
