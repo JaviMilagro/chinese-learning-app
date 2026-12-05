@@ -11,7 +11,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=Space+Grotesk:wght@500;600&amp;family=Noto+Sans+SC:wght@400;500;600&amp;family=Ma+Shan+Zheng&amp;display=swap" rel="stylesheet">
 <style>
 body{margin:0;background:#FFF2EA}
-a{color:#C25A2C}a:hover{color:#9E431B}
+a{color:#A8451B}a:hover{color:#863512}
 </style>
 </helmet>
 <div style="position: relative; isolation: isolate; overflow: hidden; width: 390px; height: 844px; box-sizing: border-box; background: linear-gradient(160deg, #FFF2EA 0%, #FFD9C6 100%); font-family: Inter, system-ui, sans-serif; color: #2A2640; display: flex; flex-direction: column; padding: 48px 20px 24px; gap: 14px">
@@ -28,7 +28,7 @@ a{color:#C25A2C}a:hover{color:#9E431B}
 </a>
 <div style="flex-grow: 1; display: flex; flex-direction: column; gap: 6px">
 <div style="display: flex; justify-content: space-between; font-size: 12px; font-weight: 600">
-<span style="color: #B85226; letter-spacing: .04em">{{skillHeader}}</span>
+<span style="color: #A8451B; letter-spacing: .04em">{{skillHeader}}</span>
 <span style="color: #6B6680">{{progressText}}</span>
 </div>
 <div style="height: 6px; border-radius: 3px; background: rgba(255,255,255,.72); overflow: hidden">
@@ -39,7 +39,7 @@ a{color:#C25A2C}a:hover{color:#9E431B}
 
 <section style="background: #FFFFFF; border-radius: 24px; padding: 18px 20px; display: flex; flex-direction: column; gap: 10px; box-shadow: 0 8px 24px rgba(210,105,58,.12)">
 <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px">
-<span style="font-size: 11px; font-weight: 600; color: #B85226; background: #FFF0E6; padding: 4px 10px; border-radius: 10px; letter-spacing: .05em">{{typeBadge}}</span>
+<span style="font-size: 11px; font-weight: 600; color: #A8451B; background: #FFF0E6; padding: 4px 10px; border-radius: 10px; letter-spacing: .05em">{{typeBadge}}</span>
 <span style="font-size: 12px; font-weight: 600; color: #6B6680">HSK 3</span>
 </div>
 <div style="display: flex; flex-direction: column; align-items: center; text-align: center; gap: 6px; padding: 8px 0 4px">
@@ -48,7 +48,7 @@ a{color:#C25A2C}a:hover{color:#9E431B}
 <span style="font-size: 15px; font-weight: 500; color: #6B6680">{{promptSub}}</span>
 </sc-if>
 <sc-if value="{{showPinyinReveal}}" hint-placeholder-val="{{ false }}">
-<span style="font-size: 16px; font-weight: 600; color: #C25A2C">{{pinyinReveal}}</span>
+<span style="font-size: 16px; font-weight: 600; color: #A8451B">{{pinyinReveal}}</span>
 </sc-if>
 <span style="font-size: 13px; color: #6B6680">{{instruction}}</span>
 </div>
@@ -56,7 +56,7 @@ a{color:#C25A2C}a:hover{color:#9E431B}
 
 <div role="radiogroup" aria-label="Answer choices" style="display: flex; flex-direction: column; gap: 10px">
 <sc-for list="{{options}}" as="opt" hint-placeholder-count="4">
-<button onClick="{{opt.pick}}" aria-pressed="{{opt.selected}}" style="min-height: 56px; padding: 10px 14px; border-radius: 16px; border: 1.5px solid {{opt.border}}; background: {{opt.bg}}; display: flex; align-items: center; gap: 12px; cursor: pointer; text-align: left; box-shadow: {{opt.shadow}}">
+<button role="radio" onClick="{{opt.pick}}" aria-checked="{{opt.selected}}" style="min-height: 56px; padding: 10px 14px; border-radius: 16px; border: 1.5px solid {{opt.border}}; background: {{opt.bg}}; display: flex; align-items: center; gap: 12px; cursor: pointer; text-align: left; box-shadow: {{opt.shadow}}">
 <span style="width: 28px; height: 28px; border-radius: 14px; background: {{opt.letterBg}}; color: {{opt.letterColor}}; font: 600 13px Inter, sans-serif; display: flex; align-items: center; justify-content: center; flex-shrink: 0">{{opt.letter}}</span>
 <div style="display: flex; flex-direction: column; flex-grow: 1; gap: 1px">
 <span style="font-family: {{opt.font}}; font-size: {{opt.fontSize}}; font-weight: 600; color: #2A2640">{{opt.text}}</span>
@@ -79,15 +79,13 @@ a{color:#C25A2C}a:hover{color:#9E431B}
 </div>
 
 <sc-if value="{{answered}}" hint-placeholder-val="{{ false }}">
-<section style="background: #FFFFFF; border-radius: 20px; border: 1.5px solid {{fbBorder}}; padding: 14px 16px; display: flex; flex-direction: column; gap: 8px; box-shadow: 0 6px 18px rgba(42,38,64,.08)">
-<div style="display: flex; align-items: center; justify-content: space-between; gap: 8px">
-<div style="display: flex; align-items: center; gap: 8px">
-<span style="padding: 3px 9px; border-radius: 8px; background: {{fbBadgeBg}}; color: {{fbBadgeColor}}; font: 600 12px Inter, sans-serif">{{fbStatus}}</span>
+<section style="background: #FFFFFF; border-radius: 20px; border: 1.5px solid {{fbBorder}}; padding: 13px 15px; display: flex; flex-direction: column; gap: 8px; box-shadow: 0 6px 18px rgba(42,38,64,.08)">
+<div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap">
+<span style="padding: 3px 9px; border-radius: 8px; background: {{fbBadgeBg}}; color: {{fbBadgeColor}}; font: 600 12px Inter, sans-serif; flex-shrink: 0">{{fbStatus}}</span>
 <span style="font: 600 14px 'Space Grotesk', sans-serif; color: #2A2640">{{fbTitle}}</span>
 </div>
-<button onClick="{{toggleSave}}" aria-pressed="{{saved}}" style="height: 44px; padding: 0 12px; border-radius: 12px; border: 1px solid {{saveBorder}}; background: {{saveBg}}; font: 600 12px Inter, sans-serif; color: {{saveColor}}; cursor: pointer; flex-shrink: 0">{{saveLabel}}</button>
-</div>
-<p style="margin: 0; font-size: 13px; line-height: 1.48; color: #3D3856">{{fbBody}}</p>
+<p style="margin: 0; font-size: 13px; line-height: 1.46; color: #3D3856">{{fbBody}}</p>
+<button onClick="{{toggleSave}}" aria-pressed="{{saved}}" style="height: 44px; align-self: flex-start; padding: 0 14px; border-radius: 12px; border: 1px solid {{saveBorder}}; background: {{saveBg}}; font: 600 12px Inter, sans-serif; color: {{saveColor}}; cursor: pointer">{{saveLabel}}</button>
 </section>
 </sc-if>
 
@@ -97,11 +95,11 @@ a{color:#C25A2C}a:hover{color:#9E431B}
 </sc-if>
 
 <sc-if value="{{canNextLocal}}" hint-placeholder-val="{{ false }}">
-<button onClick="{{nextQ}}" style="height: 52px; border-radius: 16px; border: 0; background: #C85525; color: #FFFFFF; font: 600 16px Inter, sans-serif; cursor: pointer; box-shadow: 0 6px 16px rgba(200,85,37,.24)">Next question</button>
+<button onClick="{{nextQ}}" style="height: 52px; border-radius: 16px; border: 0; background: #B5481B; color: #FFFFFF; font: 600 16px Inter, sans-serif; cursor: pointer; box-shadow: 0 6px 16px rgba(181,72,27,.24)">Next question</button>
 </sc-if>
 
 <sc-if value="{{canNextScreen}}" hint-placeholder-val="{{ false }}">
-<a href="TestMeFeedback.dc.html" style="height: 52px; border-radius: 16px; background: #C85525; color: #FFFFFF; text-decoration: none; display: flex; align-items: center; justify-content: center; font: 600 16px Inter, sans-serif; box-shadow: 0 6px 16px rgba(200,85,37,.24)">Next: Sentence gap-fill</a>
+<a href="TestMeFeedback.dc.html" style="height: 52px; border-radius: 16px; background: #B5481B; color: #FFFFFF; text-decoration: none; display: flex; align-items: center; justify-content: center; font: 600 16px Inter, sans-serif; box-shadow: 0 6px 16px rgba(181,72,27,.24)">Next: Sentence gap-fill</a>
 </sc-if>
 </div>
 
@@ -126,18 +124,18 @@ class Component extends DCLogic {
         options: [
           { text: 'to decide', meta: '决定 · juédìng', font: 'Inter, sans-serif', size: '16px',
             fbTitle: 'Nice match!',
-            fb: '决定 (juédìng) = 决 (determine) + 定 (fix/set) → "to decide". Example: 我决定学中文 (I decided to study Chinese).' },
+            fb: '决定 (juédìng) = 决 (jué, decide) + 定 (dìng, fix/set) → "to decide". Example: 我决定学中文 (wǒ juédìng xué Zhōngwén, I decided to study Chinese).' },
           { text: 'to solve', meta: '解决 · jiějué', font: 'Inter, sans-serif', size: '16px',
-            fbTitle: 'Shared character 决',
-            fb: 'Both share 决 (jué), but 决定 (juédìng) means "to decide" (定 = fix). "To solve" is 解决 (jiějué).' },
+            fbTitle: 'Shared character 决 (jué)',
+            fb: 'Both share 决 (jué, decide), but 决定 (juédìng) means "to decide" (定 dìng = fix/set). "To solve" is 解决 (jiějué).' },
           { text: 'to agree', meta: '同意 · tóngyì', font: 'Inter, sans-serif', size: '16px',
             fbTitle: 'Different verb',
-            fb: '决定 (juédìng) means "to decide". "To agree" is 同意 (tóngyì) — 同 (same) + 意 (idea).' },
+            fb: '决定 (juédìng) means "to decide". "To agree" is 同意 (tóngyì) — 同 (tóng, same) + 意 (yì, idea).' },
           { text: 'to prepare', meta: '准备 · zhǔnbèi', font: 'Inter, sans-serif', size: '16px',
             fbTitle: 'Close topic, different word',
             fb: '决定 (juédìng) means "to decide" — committing to a choice. "To prepare" is 准备 (zhǔnbèi).' }
         ],
-        skipFb: '决定 (juédìng) means "to decide": 决 (determine) + 定 (fix/set). Watch out for 解决 (jiějué, to solve).'
+        skipFb: '决定 (juédìng) means "to decide": 决 (jué, decide) + 定 (dìng, fix/set). Watch out for 解决 (jiějué, to solve).'
       },
       {
         num: 2, total: 10,
@@ -153,18 +151,18 @@ class Component extends DCLogic {
         options: [
           { text: '舒服', meta: 'shūfu · comfortable', font: "'Noto Sans SC', sans-serif", size: '22px',
             fbTitle: 'Close feeling, different word',
-            fb: '舒服 (shūfu) means "comfortable". "Quiet, peaceful" is 安静 (ānjìng) — 安 (calm) + 静 (still).' },
+            fb: '舒服 (shūfu) means "comfortable". "Quiet, peaceful" is 安静 (ānjìng) — 安 (ān, calm) + 静 (jìng, still).' },
           { text: '安静', meta: 'ānjìng · quiet, peaceful', font: "'Noto Sans SC', sans-serif", size: '22px',
             fbTitle: 'Spot on!',
-            fb: '安 (calm) + 静 (still) = 安静 (ānjìng, quiet). Contrast with 干净 (gānjìng, clean) and 环境 (huánjìng, environment).' },
+            fb: '安 (ān, calm) + 静 (jìng, still) = 安静 (ānjìng, quiet). Contrast with 干净 (gānjìng, clean) and 环境 (huánjìng, environment).' },
           { text: '干净', meta: 'gānjìng · clean', font: "'Noto Sans SC', sans-serif", size: '22px',
-            fbTitle: 'Look at 净 vs 静',
-            fb: '干净 (gānjìng) means "clean" — 净 has the ice/water radical 冫. "Quiet" is 安静 (ānjìng, still).' },
+            fbTitle: 'Look at 净 vs 静 (jìng)',
+            fb: '干净 (gānjìng) means "clean" — 净 (jìng) has the ice radical 冫 (liǎngdiǎnshuǐ). "Quiet" is 安静 (ānjìng, still).' },
           { text: '环境', meta: 'huánjìng · environment', font: "'Noto Sans SC', sans-serif", size: '22px',
             fbTitle: 'Same jìng sound, different char',
-            fb: '环境 (huánjìng) means "environment" — 境 has the earth radical 土 (place). "Quiet" is 安静 (ānjìng).' }
+            fb: '环境 (huánjìng) means "environment" — 境 (jìng) has the earth radical 土 (tǔ, place). "Quiet" is 安静 (ānjìng).' }
         ],
-        skipFb: '安静 (ānjìng) means "quiet, peaceful": 安 (calm) + 静 (still). Easy to mix up with 干净 (clean).'
+        skipFb: '安静 (ānjìng) means "quiet, peaceful": 安 (ān, calm) + 静 (jìng, still). Easy to mix up with 干净 (gānjìng, clean).'
       },
       {
         num: 3, total: 10,
@@ -183,15 +181,15 @@ class Component extends DCLogic {
             fb: '选 (xuǎn, 3rd) dips low, then 择 (zé, 2nd) rises. After x, ü is always written as u.' },
           { text: 'xuánzé', meta: '2nd + 2nd tone', font: 'Inter, sans-serif', size: '18px',
             fbTitle: 'No tone sandhi here',
-            fb: '选 is 3rd tone (xuǎn). Third-tone sandhi only turns 3rd → 2nd before another 3rd tone — before 2nd tone (zé), 选 stays low.' },
+            fb: '选 (xuǎn) is 3rd tone. Third-tone sandhi only turns 3rd → 2nd before another 3rd tone — before 2nd tone 择 (zé), 选 (xuǎn) stays low.' },
           { text: 'xuǎnzè', meta: '3rd + 4th tone', font: 'Inter, sans-serif', size: '18px',
             fbTitle: 'Check the second tone',
-            fb: '择 is rising 2nd tone (zé), not falling 4th tone. Think of 选 dipping low and 择 rising up: xuǎnzé.' },
+            fb: '择 (zé) is rising 2nd tone, not falling 4th tone. Think of 选 (xuǎn) dipping low and 择 (zé) rising up: xuǎnzé.' },
           { text: 'xiǎnzé', meta: 'wrong vowel glide', font: 'Inter, sans-serif', size: '18px',
             fbTitle: 'Watch the vowel',
-            fb: '选 uses the rounded ü-glide written as u after x → xuǎn (not xiǎn). Together: xuǎnzé.' }
+            fb: '选 (xuǎn) uses the rounded ü-glide written as u after x → xuǎn (not xiǎn). Together: 选择 (xuǎnzé).' }
         ],
-        skipFb: '选择 is xuǎnzé (3rd + 2nd tone). Before a 2nd tone, 选 keeps its low 3rd tone.'
+        skipFb: '选择 (xuǎnzé) is 3rd + 2nd tone. Before a 2nd tone, 选 (xuǎn) keeps its low 3rd tone.'
       }
     ];
     this.state = { idx: 0, picked: null, skipped: false, saved: {} };
@@ -214,7 +212,7 @@ class Component extends DCLogic {
       var selected = st.picked === i;
       var isRight = answered && i === q.correct;
       var isWrong = answered && selected && i !== q.correct;
-      var bg = '#FFFFFF', border = '#EFE2DA', lBg = '#FFF0E6', lCol = '#B85226', shadow = '0 2px 8px rgba(210,105,58,.06)';
+      var bg = '#FFFFFF', border = '#EFE2DA', lBg = '#FFF0E6', lCol = '#A8451B', shadow = '0 2px 8px rgba(210,105,58,.06)';
       if (isRight) { bg = '#EEF9F3'; border = '#2FA36B'; lBg = '#2FA36B'; lCol = '#FFFFFF'; shadow = '0 4px 12px rgba(47,163,107,.16)'; }
       else if (isWrong) { bg = '#FDF0EF'; border = '#B5333A'; lBg = '#B5333A'; lCol = '#FFFFFF'; shadow = '0 4px 12px rgba(181,51,58,.14)'; }
       return {
@@ -255,10 +253,10 @@ class Component extends DCLogic {
       fbBadgeColor: isCorrect ? '#1F7A55' : '#B5333A',
       fbStatus: fbStatus, fbTitle: fbTitle, fbBody: fbBody,
       saved: saved,
-      saveLabel: saved ? 'In review ✓' : '+ Review',
+      saveLabel: saved ? 'Saved to Vocabulary ✓' : 'Save to Vocabulary',
       saveBg: saved ? '#E3F4EB' : '#FFF6F1',
       saveBorder: saved ? '#2FA36B' : '#F0C6B0',
-      saveColor: saved ? '#1F7A55' : '#B85226',
+      saveColor: saved ? '#1F7A55' : '#A8451B',
       toggleSave: this.toggleSave,
       dontKnow: this.dontKnow,
       nextQ: this.nextQ,
