@@ -1,0 +1,272 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Test Me · Quiz</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=Space+Grotesk:wght@500;600&amp;family=Noto+Sans+SC:wght@400;500;600&amp;family=Ma+Shan+Zheng&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#FFF2EA}
+a{color:#C25A2C}a:hover{color:#9E431B}
+</style>
+</helmet>
+<div style="position: relative; isolation: isolate; overflow: hidden; width: 390px; height: 844px; box-sizing: border-box; background: linear-gradient(160deg, #FFF2EA 0%, #FFD9C6 100%); font-family: Inter, system-ui, sans-serif; color: #2A2640; display: flex; flex-direction: column; padding: 48px 20px 24px; gap: 14px">
+
+<svg aria-hidden="true" width="260" height="260" viewBox="0 0 200 200" style="position: absolute; z-index: -1; right: -80px; bottom: -56px">
+<circle cx="100" cy="100" r="96" fill="none" stroke="#E07A4B" stroke-opacity=".12" stroke-width="10"></circle>
+<circle cx="100" cy="100" r="68" fill="none" stroke="#E07A4B" stroke-opacity=".16" stroke-width="10"></circle>
+<circle cx="100" cy="100" r="40" fill="rgba(255,255,255,.32)" stroke="#E07A4B" stroke-opacity=".20" stroke-width="10"></circle>
+</svg>
+
+<header style="display: flex; align-items: center; gap: 12px">
+<a href="TestMe.dc.html" aria-label="Back to Test Me" style="width: 44px; height: 44px; border-radius: 22px; background: #FFFFFF; display: flex; align-items: center; justify-content: center; box-shadow: 0 2px 8px rgba(210,105,58,.14); flex-shrink: 0">
+<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#2A2640" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"></path></svg>
+</a>
+<div style="flex-grow: 1; display: flex; flex-direction: column; gap: 6px">
+<div style="display: flex; justify-content: space-between; font-size: 12px; font-weight: 600">
+<span style="color: #B85226; letter-spacing: .04em">{{skillHeader}}</span>
+<span style="color: #6B6680">{{progressText}}</span>
+</div>
+<div style="height: 6px; border-radius: 3px; background: rgba(255,255,255,.72); overflow: hidden">
+<div style="width: {{progressPct}}; height: 100%; background: #E07A4B; border-radius: 3px"></div>
+</div>
+</div>
+</header>
+
+<section style="background: #FFFFFF; border-radius: 24px; padding: 18px 20px; display: flex; flex-direction: column; gap: 10px; box-shadow: 0 8px 24px rgba(210,105,58,.12)">
+<div style="display: flex; align-items: center; justify-content: space-between; gap: 8px">
+<span style="font-size: 11px; font-weight: 600; color: #B85226; background: #FFF0E6; padding: 4px 10px; border-radius: 10px; letter-spacing: .05em">{{typeBadge}}</span>
+<span style="font-size: 12px; font-weight: 600; color: #6B6680">HSK 3</span>
+</div>
+<div style="display: flex; flex-direction: column; align-items: center; text-align: center; gap: 6px; padding: 8px 0 4px">
+<span style="font-family: {{promptFont}}; font-size: {{promptSize}}; font-weight: 600; line-height: 1.15; color: #2A2640">{{promptMain}}</span>
+<sc-if value="{{hasSub}}" hint-placeholder-val="{{ false }}">
+<span style="font-size: 15px; font-weight: 500; color: #6B6680">{{promptSub}}</span>
+</sc-if>
+<sc-if value="{{showPinyinReveal}}" hint-placeholder-val="{{ false }}">
+<span style="font-size: 16px; font-weight: 600; color: #C25A2C">{{pinyinReveal}}</span>
+</sc-if>
+<span style="font-size: 13px; color: #6B6680">{{instruction}}</span>
+</div>
+</section>
+
+<div role="radiogroup" aria-label="Answer choices" style="display: flex; flex-direction: column; gap: 10px">
+<sc-for list="{{options}}" as="opt" hint-placeholder-count="4">
+<button onClick="{{opt.pick}}" aria-pressed="{{opt.selected}}" style="min-height: 56px; padding: 10px 14px; border-radius: 16px; border: 1.5px solid {{opt.border}}; background: {{opt.bg}}; display: flex; align-items: center; gap: 12px; cursor: pointer; text-align: left; box-shadow: {{opt.shadow}}">
+<span style="width: 28px; height: 28px; border-radius: 14px; background: {{opt.letterBg}}; color: {{opt.letterColor}}; font: 600 13px Inter, sans-serif; display: flex; align-items: center; justify-content: center; flex-shrink: 0">{{opt.letter}}</span>
+<div style="display: flex; flex-direction: column; flex-grow: 1; gap: 1px">
+<span style="font-family: {{opt.font}}; font-size: {{opt.fontSize}}; font-weight: 600; color: #2A2640">{{opt.text}}</span>
+<sc-if value="{{opt.showMeta}}" hint-placeholder-val="{{ false }}">
+<span style="font-size: 12px; color: #6B6680">{{opt.meta}}</span>
+</sc-if>
+</div>
+<sc-if value="{{opt.isRight}}" hint-placeholder-val="{{ false }}">
+<span aria-label="Correct answer" style="width: 24px; height: 24px; border-radius: 12px; background: #2FA36B; display: flex; align-items: center; justify-content: center; flex-shrink: 0">
+<svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg>
+</span>
+</sc-if>
+<sc-if value="{{opt.isWrong}}" hint-placeholder-val="{{ false }}">
+<span aria-label="Your incorrect choice" style="width: 24px; height: 24px; border-radius: 12px; background: #B5333A; display: flex; align-items: center; justify-content: center; flex-shrink: 0">
+<svg aria-hidden="true" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2.8" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"></path></svg>
+</span>
+</sc-if>
+</button>
+</sc-for>
+</div>
+
+<sc-if value="{{answered}}" hint-placeholder-val="{{ false }}">
+<section style="background: #FFFFFF; border-radius: 20px; border: 1.5px solid {{fbBorder}}; padding: 14px 16px; display: flex; flex-direction: column; gap: 8px; box-shadow: 0 6px 18px rgba(42,38,64,.08)">
+<div style="display: flex; align-items: center; justify-content: space-between; gap: 8px">
+<div style="display: flex; align-items: center; gap: 8px">
+<span style="padding: 3px 9px; border-radius: 8px; background: {{fbBadgeBg}}; color: {{fbBadgeColor}}; font: 600 12px Inter, sans-serif">{{fbStatus}}</span>
+<span style="font: 600 14px 'Space Grotesk', sans-serif; color: #2A2640">{{fbTitle}}</span>
+</div>
+<button onClick="{{toggleSave}}" aria-pressed="{{saved}}" style="height: 44px; padding: 0 12px; border-radius: 12px; border: 1px solid {{saveBorder}}; background: {{saveBg}}; font: 600 12px Inter, sans-serif; color: {{saveColor}}; cursor: pointer; flex-shrink: 0">{{saveLabel}}</button>
+</div>
+<p style="margin: 0; font-size: 13px; line-height: 1.48; color: #3D3856">{{fbBody}}</p>
+</section>
+</sc-if>
+
+<div style="margin-top: auto; display: flex; flex-direction: column; gap: 8px">
+<sc-if value="{{notAnswered}}" hint-placeholder-val="{{ true }}">
+<button onClick="{{dontKnow}}" style="height: 48px; border-radius: 16px; border: 1px solid rgba(224,122,75,.28); background: rgba(255,255,255,.82); font: 600 14px Inter, sans-serif; color: #4A4560; cursor: pointer">I'm not sure — show explanation</button>
+</sc-if>
+
+<sc-if value="{{canNextLocal}}" hint-placeholder-val="{{ false }}">
+<button onClick="{{nextQ}}" style="height: 52px; border-radius: 16px; border: 0; background: #C85525; color: #FFFFFF; font: 600 16px Inter, sans-serif; cursor: pointer; box-shadow: 0 6px 16px rgba(200,85,37,.24)">Next question</button>
+</sc-if>
+
+<sc-if value="{{canNextScreen}}" hint-placeholder-val="{{ false }}">
+<a href="TestMeFeedback.dc.html" style="height: 52px; border-radius: 16px; background: #C85525; color: #FFFFFF; text-decoration: none; display: flex; align-items: center; justify-content: center; font: 600 16px Inter, sans-serif; box-shadow: 0 6px 16px rgba(200,85,37,.24)">Next: Sentence gap-fill</a>
+</sc-if>
+</div>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(p) {
+    super(p);
+    this.questions = [
+      {
+        num: 1, total: 10,
+        skillHeader: 'MEANING',
+        typeBadge: 'HANZI → MEANING',
+        promptMain: '决定',
+        promptFont: "'Noto Sans SC', sans-serif",
+        promptSize: '46px',
+        promptSub: '',
+        pinyinReveal: 'juédìng · 2nd + 4th tone',
+        instruction: 'What does this word mean?',
+        correct: 0,
+        options: [
+          { text: 'to decide', meta: '决定 · juédìng', font: 'Inter, sans-serif', size: '16px',
+            fbTitle: 'Nice match!',
+            fb: '决定 (juédìng) = 决 (determine) + 定 (fix/set) → "to decide". Example: 我决定学中文 (I decided to study Chinese).' },
+          { text: 'to solve', meta: '解决 · jiějué', font: 'Inter, sans-serif', size: '16px',
+            fbTitle: 'Shared character 决',
+            fb: 'Both share 决 (jué), but 决定 (juédìng) means "to decide" (定 = fix). "To solve" is 解决 (jiějué).' },
+          { text: 'to agree', meta: '同意 · tóngyì', font: 'Inter, sans-serif', size: '16px',
+            fbTitle: 'Different verb',
+            fb: '决定 (juédìng) means "to decide". "To agree" is 同意 (tóngyì) — 同 (same) + 意 (idea).' },
+          { text: 'to prepare', meta: '准备 · zhǔnbèi', font: 'Inter, sans-serif', size: '16px',
+            fbTitle: 'Close topic, different word',
+            fb: '决定 (juédìng) means "to decide" — committing to a choice. "To prepare" is 准备 (zhǔnbèi).' }
+        ],
+        skipFb: '决定 (juédìng) means "to decide": 决 (determine) + 定 (fix/set). Watch out for 解决 (jiějué, to solve).'
+      },
+      {
+        num: 2, total: 10,
+        skillHeader: 'MEANING',
+        typeBadge: 'MEANING → HANZI',
+        promptMain: 'quiet, peaceful',
+        promptFont: "'Space Grotesk', Inter, sans-serif",
+        promptSize: '28px',
+        promptSub: '',
+        pinyinReveal: '安静 · ānjìng',
+        instruction: 'Pick the matching Chinese word',
+        correct: 1,
+        options: [
+          { text: '舒服', meta: 'shūfu · comfortable', font: "'Noto Sans SC', sans-serif", size: '22px',
+            fbTitle: 'Close feeling, different word',
+            fb: '舒服 (shūfu) means "comfortable". "Quiet, peaceful" is 安静 (ānjìng) — 安 (calm) + 静 (still).' },
+          { text: '安静', meta: 'ānjìng · quiet, peaceful', font: "'Noto Sans SC', sans-serif", size: '22px',
+            fbTitle: 'Spot on!',
+            fb: '安 (calm) + 静 (still) = 安静 (ānjìng, quiet). Contrast with 干净 (gānjìng, clean) and 环境 (huánjìng, environment).' },
+          { text: '干净', meta: 'gānjìng · clean', font: "'Noto Sans SC', sans-serif", size: '22px',
+            fbTitle: 'Look at 净 vs 静',
+            fb: '干净 (gānjìng) means "clean" — 净 has the ice/water radical 冫. "Quiet" is 安静 (ānjìng, still).' },
+          { text: '环境', meta: 'huánjìng · environment', font: "'Noto Sans SC', sans-serif", size: '22px',
+            fbTitle: 'Same jìng sound, different char',
+            fb: '环境 (huánjìng) means "environment" — 境 has the earth radical 土 (place). "Quiet" is 安静 (ānjìng).' }
+        ],
+        skipFb: '安静 (ānjìng) means "quiet, peaceful": 安 (calm) + 静 (still). Easy to mix up with 干净 (clean).'
+      },
+      {
+        num: 3, total: 10,
+        skillHeader: 'PINYIN & TONES',
+        typeBadge: 'PICK PINYIN & TONES',
+        promptMain: '选择',
+        promptFont: "'Noto Sans SC', sans-serif",
+        promptSize: '44px',
+        promptSub: 'to choose, choice',
+        pinyinReveal: 'xuǎnzé · 3rd + 2nd tone',
+        instruction: 'Choose the exact pinyin with tones',
+        correct: 0,
+        options: [
+          { text: 'xuǎnzé', meta: '3rd + 2nd tone · correct', font: 'Inter, sans-serif', size: '18px',
+            fbTitle: 'Exact tones!',
+            fb: '选 (xuǎn, 3rd) dips low, then 择 (zé, 2nd) rises. After x, ü is always written as u.' },
+          { text: 'xuánzé', meta: '2nd + 2nd tone', font: 'Inter, sans-serif', size: '18px',
+            fbTitle: 'No tone sandhi here',
+            fb: '选 is 3rd tone (xuǎn). Third-tone sandhi only turns 3rd → 2nd before another 3rd tone — before 2nd tone (zé), 选 stays low.' },
+          { text: 'xuǎnzè', meta: '3rd + 4th tone', font: 'Inter, sans-serif', size: '18px',
+            fbTitle: 'Check the second tone',
+            fb: '择 is rising 2nd tone (zé), not falling 4th tone. Think of 选 dipping low and 择 rising up: xuǎnzé.' },
+          { text: 'xiǎnzé', meta: 'wrong vowel glide', font: 'Inter, sans-serif', size: '18px',
+            fbTitle: 'Watch the vowel',
+            fb: '选 uses the rounded ü-glide written as u after x → xuǎn (not xiǎn). Together: xuǎnzé.' }
+        ],
+        skipFb: '选择 is xuǎnzé (3rd + 2nd tone). Before a 2nd tone, 选 keeps its low 3rd tone.'
+      }
+    ];
+    this.state = { idx: 0, picked: null, skipped: false, saved: {} };
+    this.dontKnow = () => this.setState({ picked: -1, skipped: true });
+    this.nextQ = () => this.setState({ idx: this.state.idx + 1, picked: null, skipped: false });
+    this.toggleSave = () => {
+      var next = Object.assign({}, this.state.saved);
+      var k = this.state.idx;
+      next[k] = !next[k];
+      this.setState({ saved: next });
+    };
+  }
+  renderVals() {
+    var self = this, st = this.state;
+    var q = this.questions[st.idx];
+    var answered = st.picked !== null;
+    var isCorrect = answered && !st.skipped && st.picked === q.correct;
+    var letters = ['A', 'B', 'C', 'D'];
+    var options = q.options.map(function (o, i) {
+      var selected = st.picked === i;
+      var isRight = answered && i === q.correct;
+      var isWrong = answered && selected && i !== q.correct;
+      var bg = '#FFFFFF', border = '#EFE2DA', lBg = '#FFF0E6', lCol = '#B85226', shadow = '0 2px 8px rgba(210,105,58,.06)';
+      if (isRight) { bg = '#EEF9F3'; border = '#2FA36B'; lBg = '#2FA36B'; lCol = '#FFFFFF'; shadow = '0 4px 12px rgba(47,163,107,.16)'; }
+      else if (isWrong) { bg = '#FDF0EF'; border = '#B5333A'; lBg = '#B5333A'; lCol = '#FFFFFF'; shadow = '0 4px 12px rgba(181,51,58,.14)'; }
+      return {
+        letter: letters[i], text: o.text, meta: o.meta,
+        font: o.font, fontSize: o.size,
+        selected: selected, isRight: isRight, isWrong: isWrong,
+        showMeta: answered,
+        bg: bg, border: border, letterBg: lBg, letterColor: lCol, shadow: shadow,
+        pick: function () { if (!answered) self.setState({ picked: i, skipped: false }); }
+      };
+    });
+    var fbTitle = '', fbBody = '', fbStatus = 'Correct';
+    if (answered) {
+      if (st.skipped) { fbStatus = 'Revealed'; fbTitle = 'Good to check'; fbBody = q.skipFb; }
+      else if (isCorrect) { fbStatus = 'Correct'; fbTitle = q.options[q.correct].fbTitle; fbBody = q.options[q.correct].fb; }
+      else { fbStatus = 'Not quite'; fbTitle = q.options[st.picked].fbTitle; fbBody = q.options[st.picked].fb; }
+    }
+    var saved = !!st.saved[st.idx];
+    var isLastLocal = st.idx === this.questions.length - 1;
+    return {
+      skillHeader: q.skillHeader,
+      progressText: q.num + ' / ' + q.total,
+      progressPct: (q.num * 10) + '%',
+      typeBadge: q.typeBadge,
+      promptMain: q.promptMain,
+      promptFont: q.promptFont,
+      promptSize: q.promptSize,
+      hasSub: !!q.promptSub,
+      promptSub: q.promptSub,
+      showPinyinReveal: answered,
+      pinyinReveal: q.pinyinReveal,
+      instruction: q.instruction,
+      options: options,
+      answered: answered,
+      notAnswered: !answered,
+      fbBorder: isCorrect ? '#2FA36B' : '#B5333A',
+      fbBadgeBg: isCorrect ? '#E3F4EB' : '#FBE5E3',
+      fbBadgeColor: isCorrect ? '#1F7A55' : '#B5333A',
+      fbStatus: fbStatus, fbTitle: fbTitle, fbBody: fbBody,
+      saved: saved,
+      saveLabel: saved ? 'In review ✓' : '+ Review',
+      saveBg: saved ? '#E3F4EB' : '#FFF6F1',
+      saveBorder: saved ? '#2FA36B' : '#F0C6B0',
+      saveColor: saved ? '#1F7A55' : '#B85226',
+      toggleSave: this.toggleSave,
+      dontKnow: this.dontKnow,
+      nextQ: this.nextQ,
+      canNextLocal: answered && !isLastLocal,
+      canNextScreen: answered && isLastLocal
+    };
+  }
+}
+</script>
+</body>
+</html>
