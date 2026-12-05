@@ -31,49 +31,87 @@ a{color:#5B4FD9}a:hover{color:#3F35A8}
 </header>
 
 <div role="tablist" style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px; background: rgba(255,255,255,0.6); border-radius: 14px; padding: 4px; flex-shrink: 0">
-<button type="button" role="tab" aria-selected="{{isDue}}" onClick="{{showDue}}" style="height: 40px; border: 0; border-radius: 11px; background: {{dueBg}}; font: 600 13px Inter, sans-serif; color: #2A2640; cursor: pointer">Due now (0)</button>
-<button type="button" role="tab" aria-selected="{{isScheduled}}" onClick="{{showScheduled}}" style="height: 40px; border: 0; border-radius: 11px; background: {{scheduledBg}}; font: 600 13px Inter, sans-serif; color: #2A2640; cursor: pointer">Scheduled (4)</button>
+<button type="button" role="tab" aria-selected="{{isDue}}" onClick="{{showDue}}" style="height: 44px; border: 0; border-radius: 11px; background: {{dueBg}}; font: 600 13px Inter, sans-serif; color: #2A2640; cursor: pointer">{{dueTabLabel}}</button>
+<button type="button" role="tab" aria-selected="{{isScheduled}}" onClick="{{showScheduled}}" style="height: 44px; border: 0; border-radius: 11px; background: {{scheduledBg}}; font: 600 13px Inter, sans-serif; color: #2A2640; cursor: pointer">Scheduled (4)</button>
 </div>
 
-<sc-if value="{{isDue}}" hint-placeholder-val="{{ true }}">
-<div style="display: flex; flex-direction: column; gap: 14px; flex-grow: 1">
-<section style="background: #FFFFFF; border-radius: 24px; padding: 22px 20px; display: flex; flex-direction: column; align-items: center; text-align: center; gap: 10px; box-shadow: 0 8px 24px rgba(106,90,224,.10)">
-<div style="position: relative; width: 82px; height: 82px; border: 1.5px solid #2FA36B; border-radius: 12px; background: #F4FBF7; display: flex; align-items: center; justify-content: center; margin-bottom: 2px">
-<svg aria-hidden="true" width="82" height="82" viewBox="0 0 82 82" style="position: absolute; inset: 0"><path d="M41 0V82M0 41H82M0 0L82 82M82 0L0 82" stroke="#2FA36B" stroke-opacity=".35" stroke-width="1.1" stroke-dasharray="4 4"></path></svg>
-<svg aria-hidden="true" width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#1F7A55" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" style="position: relative"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg>
+<sc-if value="{{showDueList}}" hint-placeholder-val="{{ true }}">
+<div style="display: flex; flex-direction: column; gap: 12px; flex-grow: 1; min-height: 0">
+<p style="margin: 0; font-size: 13px; color: #6B6680; padding: 0 2px">Characters rated Again or Hard in Recall wait here until you write them cleanly from memory.</p>
+
+<div class="list-scroll" style="flex-grow: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 9px">
+<sc-for list="{{dueItems}}" as="d" hint-placeholder-count="2">
+<div style="background: #FFFFFF; border-radius: 18px; border: 1.5px solid #F3D4D2; padding: 12px 13px; display: flex; align-items: center; gap: 12px; box-shadow: 0 3px 10px rgba(106,90,224,.06)">
+<div style="position: relative; width: 46px; height: 46px; flex-shrink: 0; border: 1.2px solid #2FA36B; border-radius: 8px; background: #FDFCFF; display: flex; align-items: center; justify-content: center">
+<svg aria-hidden="true" width="46" height="46" viewBox="0 0 46 46" style="position: absolute; inset: 0"><path d="M23 0V46M0 23H46M0 0L46 46M46 0L0 46" stroke="#2FA36B" stroke-opacity=".28" stroke-width="1" stroke-dasharray="3 3"></path></svg>
+<span style="position: relative; font-family: 'Noto Sans SC', sans-serif; font-size: 25px; line-height: 1; color: #2A2640">{{d.h}}</span>
 </div>
-<h2 style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 20px; font-weight: 600">No mistakes to review</h2>
-<p style="margin: 0; font-size: 13.5px; color: #6B6680; line-height: 1.5; max-width: 280px">You have a clean slate. Any character you miss or reveal while writing from memory will wait for you here.</p>
+<div style="display: flex; flex-direction: column; gap: 2px; flex-grow: 1; min-width: 0">
+<div style="display: flex; align-items: baseline; gap: 6px">
+<span style="font-size: 14px; font-weight: 600; color: #5B4FD9">{{d.p}}</span>
+<span style="font-size: 12px; color: #6B6680; overflow: hidden; text-overflow: ellipsis; white-space: nowrap">{{d.m}}</span>
+</div>
+<span style="font-size: 11.5px; color: #6B6680">{{d.note}}</span>
+</div>
+<span style="flex-shrink: 0; padding: 5px 10px; border-radius: 10px; background: {{d.pillBg}}; color: {{d.pillColor}}; font-size: 11px; font-weight: 600; white-space: nowrap">{{d.due}}</span>
+</div>
+</sc-for>
+
+<section style="background: rgba(255,255,255,.9); border-radius: 20px; padding: 14px 16px; display: flex; flex-direction: column; gap: 6px; margin-top: 4px; box-shadow: 0 4px 14px rgba(106,90,224,.06)">
+<span style="font-size: 11px; font-weight: 600; color: #5B4FD9; letter-spacing: .06em">HOW MISTAKES CLEAR</span>
+<span style="font-size: 12.5px; color: #6B6680; line-height: 1.45">Each character goes through Trace then Recall. A Good or Easy recall clears it from this list and schedules it 2–4+ days out.</span>
+</section>
+</div>
+
+<div style="margin-top: auto; display: flex; flex-direction: column; gap: 8px; flex-shrink: 0">
+<a href="WritingTrace.dc.html" style="height: 52px; border-radius: 16px; background: #6A5AE0; color: #FFFFFF; text-decoration: none; display: flex; align-items: center; justify-content: center; font: 600 15px Inter, sans-serif; box-shadow: 0 8px 20px rgba(106,90,224,.24)">Practise 2 mistakes</a>
+<button type="button" onClick="{{toggleEmptyPreview}}" style="height: 44px; border-radius: 14px; border: 1.5px solid #DFD9F2; background: rgba(255,255,255,.88); color: #2A2640; font: 600 13px Inter, sans-serif; cursor: pointer">Preview empty / first-use state</button>
+</div>
+</div>
+</sc-if>
+
+<sc-if value="{{showDueEmpty}}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; flex-direction: column; gap: 12px; flex-grow: 1">
+<section style="background: #FFFFFF; border-radius: 24px; padding: 20px 18px; display: flex; flex-direction: column; align-items: center; text-align: center; gap: 8px; box-shadow: 0 8px 24px rgba(106,90,224,.10)">
+<div style="position: relative; width: 76px; height: 76px; border: 1.5px solid #2FA36B; border-radius: 12px; background: #F4FBF7; display: flex; align-items: center; justify-content: center; margin-bottom: 2px">
+<svg aria-hidden="true" width="76" height="76" viewBox="0 0 76 76" style="position: absolute; inset: 0"><path d="M38 0V76M0 38H76M0 0L76 76M76 0L0 76" stroke="#2FA36B" stroke-opacity=".35" stroke-width="1.1" stroke-dasharray="4 4"></path></svg>
+<svg aria-hidden="true" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#1F7A55" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" style="position: relative"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg>
+</div>
+<h2 style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 20px; font-weight: 600">No mistakes due now</h2>
+<p style="margin: 0; font-size: 13px; color: #6B6680; line-height: 1.45; max-width: 280px">You are all caught up. Any character you miss or reveal in Recall returns here when it is due.</p>
 </section>
 
-<section style="background: rgba(255,255,255,.92); border-radius: 22px; padding: 16px 18px; display: flex; flex-direction: column; gap: 12px; box-shadow: 0 4px 16px rgba(106,90,224,.07)">
+<section style="background: rgba(255,255,255,.92); border-radius: 22px; padding: 15px 17px; display: flex; flex-direction: column; gap: 10px; box-shadow: 0 4px 16px rgba(106,90,224,.07)">
 <span style="font-size: 11px; font-weight: 600; color: #5B4FD9; letter-spacing: .06em">HOW WRITING WORKS</span>
 <div style="display: flex; align-items: flex-start; gap: 12px">
 <span style="width: 26px; height: 26px; border-radius: 13px; background: #EFEBFF; color: #5B4FD9; font: 600 13px 'Space Grotesk', sans-serif; display: flex; align-items: center; justify-content: center; flex-shrink: 0">1</span>
 <div style="display: flex; flex-direction: column; gap: 1px">
 <span style="font-size: 13.5px; font-weight: 600">Trace in stroke order</span>
-<span style="font-size: 12.5px; color: #6B6680; line-height: 1.35">Follow the pink strokes while hearing the pronunciation.</span>
+<span style="font-size: 12px; color: #6B6680; line-height: 1.35">Follow the pink strokes while hearing the pronunciation.</span>
 </div>
 </div>
 <div style="display: flex; align-items: flex-start; gap: 12px">
 <span style="width: 26px; height: 26px; border-radius: 13px; background: #EFEBFF; color: #5B4FD9; font: 600 13px 'Space Grotesk', sans-serif; display: flex; align-items: center; justify-content: center; flex-shrink: 0">2</span>
 <div style="display: flex; flex-direction: column; gap: 1px">
 <span style="font-size: 13.5px; font-weight: 600">Write from memory</span>
-<span style="font-size: 12.5px; color: #6B6680; line-height: 1.35">Only the English meaning and pinyin are shown — no outline.</span>
+<span style="font-size: 12px; color: #6B6680; line-height: 1.35">Only the English meaning and pinyin are shown — no outline.</span>
 </div>
 </div>
 <div style="display: flex; align-items: flex-start; gap: 12px">
 <span style="width: 26px; height: 26px; border-radius: 13px; background: #E3F4EB; color: #1F7A55; font: 600 13px 'Space Grotesk', sans-serif; display: flex; align-items: center; justify-content: center; flex-shrink: 0">3</span>
 <div style="display: flex; flex-direction: column; gap: 1px">
 <span style="font-size: 13.5px; font-weight: 600">Spaced repetition schedules the rest</span>
-<span style="font-size: 12.5px; color: #6B6680; line-height: 1.35">Hard characters return tomorrow; clean recalls wait 2–4+ days.</span>
+<span style="font-size: 12px; color: #6B6680; line-height: 1.35">Hard characters return tomorrow; clean recalls wait 2–4+ days.</span>
 </div>
 </div>
 </section>
 
 <div style="margin-top: auto; display: flex; flex-direction: column; gap: 8px">
-<a href="WritingTrace.dc.html" style="height: 52px; border-radius: 16px; background: #6A5AE0; color: #FFFFFF; text-decoration: none; display: flex; align-items: center; justify-content: center; font: 600 15px Inter, sans-serif; box-shadow: 0 8px 20px rgba(106,90,224,.24)">Start a 5-character session</a>
-<a href="WritingChoose.dc.html" style="height: 48px; border-radius: 15px; background: rgba(255,255,255,.88); color: #2A2640; text-decoration: none; display: flex; align-items: center; justify-content: center; font: 600 14px Inter, sans-serif">Choose characters yourself</a>
+<a href="WritingTrace.dc.html" style="height: 50px; border-radius: 16px; background: #6A5AE0; color: #FFFFFF; text-decoration: none; display: flex; align-items: center; justify-content: center; font: 600 15px Inter, sans-serif; box-shadow: 0 8px 20px rgba(106,90,224,.24)">Start a 5-character session</a>
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px">
+<a href="WritingChoose.dc.html" style="height: 44px; border-radius: 14px; background: rgba(255,255,255,.88); color: #2A2640; text-decoration: none; display: flex; align-items: center; justify-content: center; font: 600 13px Inter, sans-serif">Choose characters</a>
+<button type="button" onClick="{{toggleEmptyPreview}}" style="height: 44px; border-radius: 14px; border: 1.5px solid #DFD9F2; background: rgba(255,255,255,.88); color: #5B4FD9; font: 600 13px Inter, sans-serif; cursor: pointer">Show 2 due mistakes</button>
+</div>
 </div>
 </div>
 </sc-if>
@@ -102,7 +140,7 @@ a{color:#5B4FD9}a:hover{color:#3F35A8}
 </div>
 
 <div style="margin-top: auto; display: flex; flex-direction: column; gap: 8px; flex-shrink: 0">
-<a href="WritingTrace.dc.html" style="height: 52px; border-radius: 16px; background: #6A5AE0; color: #FFFFFF; text-decoration: none; display: flex; align-items: center; justify-content: center; font: 600 15px Inter, sans-serif; box-shadow: 0 8px 20px rgba(106,90,224,.24)">Practise 2 due tomorrow early</a>
+<a href="WritingTrace.dc.html" style="height: 52px; border-radius: 16px; background: #6A5AE0; color: #FFFFFF; text-decoration: none; display: flex; align-items: center; justify-content: center; font: 600 15px Inter, sans-serif; box-shadow: 0 8px 20px rgba(106,90,224,.24)">Practise upcoming early</a>
 <a href="Writing.dc.html" style="height: 46px; border-radius: 14px; background: rgba(255,255,255,.88); color: #2A2640; text-decoration: none; display: flex; align-items: center; justify-content: center; font: 600 14px Inter, sans-serif">Back to Writing</a>
 </div>
 </div>
@@ -114,23 +152,35 @@ a{color:#5B4FD9}a:hover{color:#3F35A8}
 class Component extends DCLogic {
   constructor(p) {
     super(p);
-    this.state = { tab: 'due' };
+    this.state = { tab: 'due', emptyPreview: false };
     this.showDue = () => this.setState({ tab: 'due' });
     this.showScheduled = () => this.setState({ tab: 'scheduled' });
+    this.toggleEmptyPreview = () => this.setState({ emptyPreview: !this.state.emptyPreview });
+    this.dueItems = [
+      { h: '境', p: 'jìng', m: 'border, place', note: 'Last: revealed answer in Recall', due: 'Due now', pillBg: '#FBE5E3', pillColor: '#B5333A' },
+      { h: '择', p: 'zé', m: 'pick, choose', note: 'Last: 3 mistakes in Recall', due: 'Due now', pillBg: '#FEF3DF', pillColor: '#A35714' }
+    ];
     this.upcoming = [
-      { h: '境', p: 'jìng', m: 'border, place', note: 'Last: revealed answer in Recall', due: 'Tomorrow', pillBg: '#FBE5E3', pillColor: '#B5333A' },
-      { h: '选', p: 'xuǎn', m: 'choose, select', note: 'Last: 3 mistakes in Recall', due: 'Tomorrow', pillBg: '#FEF3DF', pillColor: '#A35714' },
-      { h: '环', p: 'huán', m: 'ring, surround', note: 'Last: 1 hint in Trace · clean Recall', due: 'In 2 days', pillBg: '#EFEBFF', pillColor: '#5B4FD9' },
-      { h: '安', p: 'ān', m: 'safe, calm', note: 'Last: perfect from memory', due: 'In 4 days', pillBg: '#E3F4EB', pillColor: '#1F7A55' }
+      { h: '遇', p: 'yù', m: 'meet, run into', note: 'Last: 1 mistake in Recall', due: 'In 2 days', pillBg: '#EFEBFF', pillColor: '#5B4FD9' },
+      { h: '安', p: 'ān', m: 'safe, calm', note: 'Last: perfect from memory', due: 'In 4 days', pillBg: '#E3F4EB', pillColor: '#1F7A55' },
+      { h: '决', p: 'jué', m: 'decide', note: 'Mastered · clean recall', due: 'In 24 days', pillBg: '#E3F4EB', pillColor: '#1F7A55' },
+      { h: '化', p: 'huà', m: 'transform', note: 'Mastered · perfect from memory', due: 'In 31 days', pillBg: '#E3F4EB', pillColor: '#1F7A55' }
     ];
   }
   renderVals() {
-    var isDue = this.state.tab === 'due';
+    var st = this.state;
+    var isDue = st.tab === 'due';
+    var dueCount = st.emptyPreview ? 0 : this.dueItems.length;
     return {
       isDue: isDue, isScheduled: !isDue,
+      showDueList: isDue && !st.emptyPreview,
+      showDueEmpty: isDue && st.emptyPreview,
+      dueTabLabel: 'Due now (' + dueCount + ')',
       dueBg: isDue ? '#FFFFFF' : 'transparent',
       scheduledBg: isDue ? 'transparent' : '#FFFFFF',
       showDue: this.showDue, showScheduled: this.showScheduled,
+      toggleEmptyPreview: this.toggleEmptyPreview,
+      dueItems: this.dueItems,
       upcoming: this.upcoming
     };
   }

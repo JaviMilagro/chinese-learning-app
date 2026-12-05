@@ -57,8 +57,8 @@ a{color:#5B4FD9}a:hover{color:#3F35A8}
 </section>
 
 <div role="tablist" style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px; background: rgba(255,255,255,0.6); border-radius: 14px; padding: 4px; flex-shrink: 0">
-<button type="button" role="tab" aria-selected="{{showAll}}" onClick="{{pickAll}}" style="height: 40px; border: 0; border-radius: 11px; background: {{allBg}}; font: 600 13px Inter, sans-serif; color: #2A2640; cursor: pointer">All characters (5)</button>
-<button type="button" role="tab" aria-selected="{{showTricky}}" onClick="{{pickTricky}}" style="height: 40px; border: 0; border-radius: 11px; background: {{trickyBg}}; font: 600 13px Inter, sans-serif; color: #2A2640; cursor: pointer">Back tomorrow (2)</button>
+<button type="button" role="tab" aria-selected="{{showAll}}" onClick="{{pickAll}}" style="height: 44px; border: 0; border-radius: 11px; background: {{allBg}}; font: 600 13px Inter, sans-serif; color: #2A2640; cursor: pointer">All characters (5)</button>
+<button type="button" role="tab" aria-selected="{{showTricky}}" onClick="{{pickTricky}}" style="height: 44px; border: 0; border-radius: 11px; background: {{trickyBg}}; font: 600 13px Inter, sans-serif; color: #2A2640; cursor: pointer">Back tomorrow (2)</button>
 </div>
 
 <div class="list-scroll" style="flex-grow: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; padding-bottom: 2px">
@@ -120,7 +120,7 @@ class Component extends DCLogic {
         srsNote: 'Easy — clean trace and perfect recall'
       },
       {
-        h: '缘', p: 'yuán', m: 'fate, destiny', rating: 'good', next: 'In 2 days',
+        h: '遇', p: 'yù', m: 'meet, run into', rating: 'good', next: 'In 2 days',
         compact: 'Trace: 0 err · Recall: 1 mistake',
         traceDetail: '0 mistakes · 0 hints',
         recallDetail: '1 mistake · no reveal',
@@ -129,7 +129,7 @@ class Component extends DCLogic {
       {
         h: '环', p: 'huán', m: 'ring, surround', rating: 'good', next: 'In 2 days',
         compact: 'Trace: 1 hint · Recall: perfect',
-        traceDetail: '1 mistake · 1 auto-hint',
+        traceDetail: '2 mistakes · 1 auto-hint',
         recallDetail: '0 mistakes · from memory',
         srsNote: 'Good — trace hint caps first interval at 2 days'
       },
@@ -138,7 +138,7 @@ class Component extends DCLogic {
         compact: 'Trace: 1 hint · Recall: 3 mistakes',
         traceDetail: '2 mistakes · 1 auto-hint',
         recallDetail: '3 mistakes · completed',
-        srsNote: 'Hard — 3+ recall mistakes, added to Review mistakes'
+        srsNote: 'Hard — 3–4 recall mistakes, added to Review mistakes'
       },
       {
         h: '境', p: 'jìng', m: 'border, place', rating: 'again', next: 'Tomorrow',

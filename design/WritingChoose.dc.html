@@ -19,7 +19,7 @@ a{color:#5B4FD9}a:hover{color:#3F35A8}
 <svg aria-hidden="true" width="300" height="300" viewBox="0 0 124 124" style="position: absolute; z-index: -1; right: -70px; bottom: -40px; transform: rotate(-8deg)"><rect x="2" y="2" width="120" height="120" rx="6" fill="rgba(255,255,255,0.45)" stroke="#C9653F" stroke-opacity=".35" stroke-width="1"></rect><path d="M62 2V122M2 62H122" stroke="#C9653F" stroke-opacity=".28" stroke-width=".6" stroke-dasharray="3 3"></path><path d="M2 2L122 122M122 2L2 122" stroke="#C9653F" stroke-opacity=".18" stroke-width=".6" stroke-dasharray="3 3"></path></svg>
 <span aria-hidden="true" style="position: absolute; z-index: -1; right: -70px; bottom: -40px; width: 300px; height: 300px; display: flex; align-items: center; justify-content: center; font-family: 'Ma Shan Zheng', 'Noto Sans SC', serif; font-size: 250px; line-height: 1; color: #6A5AE0; opacity: .22; transform: rotate(-8deg)">写</span>
 
-<header style="display: flex; align-items: center; gap: 12px">
+<header style="position: relative; z-index: 10; display: flex; align-items: center; gap: 12px">
 <a href="Writing.dc.html" aria-label="Back to Writing" style="width: 44px; height: 44px; border-radius: 22px; background: #FFFFFF; border: 1px solid #E8E2D4; display: flex; align-items: center; justify-content: center; flex-shrink: 0">
 <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#2A2640" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"></path></svg>
 </a>
@@ -27,14 +27,24 @@ a{color:#5B4FD9}a:hover{color:#3F35A8}
 <span style="font-family: 'Noto Sans SC', sans-serif; font-size: 13px; color: #6A5AE0; letter-spacing: .08em">写作 · xiězuò</span>
 <h1 style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 26px; font-weight: 600">Writing</h1>
 </div>
-<button aria-label="Change level, current HSK 3" style="height: 44px; padding: 0 12px; border-radius: 22px; border: 1.5px solid #CFC6F7; background: #F1EDFF; font: 600 13px Inter, sans-serif; color: #5B4FD9; display: flex; align-items: center; gap: 6px; cursor: pointer">HSK 3
+<button type="button" onClick="{{toggleLevels}}" aria-expanded="{{levelOpen}}" aria-label="{{levelAria}}" style="height: 44px; padding: 0 14px; border-radius: 22px; border: 1.5px solid #CFC6F7; background: #F1EDFF; font: 600 13px Inter, sans-serif; color: #5B4FD9; display: flex; align-items: center; gap: 6px; cursor: pointer; flex-shrink: 0">{{levelLabel}}
 <svg aria-hidden="true" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#5B4FD9" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"></path></svg>
 </button>
+<sc-if value="{{levelOpen}}" hint-placeholder-val="{{ false }}">
+<div role="menu" aria-label="Select HSK level" style="position: absolute; right: 0; top: 52px; width: 210px; background: #FFFFFF; border-radius: 18px; border: 1px solid #DFD9F2; padding: 6px; box-shadow: 0 14px 32px rgba(91,79,217,.18); display: flex; flex-direction: column; gap: 2px; z-index: 30">
+<sc-for list="{{levels}}" as="lv" hint-placeholder-count="7">
+<button type="button" role="menuitem" onClick="{{lv.pick}}" style="height: 44px; padding: 0 12px; border: 0; border-radius: 12px; background: {{lv.bg}}; display: flex; align-items: center; justify-content: space-between; font: 600 13px Inter, sans-serif; color: {{lv.color}}; cursor: pointer">
+<span>{{lv.name}}</span>
+<span style="font-size: 11px; font-weight: 500; color: #6B6680">{{lv.words}} words</span>
+</button>
+</sc-for>
+</div>
+</sc-if>
 </header>
 
 <div role="tablist" style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px; background: rgba(255,255,255,0.55); border-radius: 14px; padding: 4px">
-<a href="Writing.dc.html" role="tab" aria-selected="false" style="height: 40px; border-radius: 11px; background: transparent; font: 600 14px Inter, sans-serif; color: #2A2640; text-decoration: none; display: flex; align-items: center; justify-content: center">Random</a>
-<span role="tab" aria-selected="true" style="height: 40px; border-radius: 11px; background: #FFFFFF; font: 600 14px Inter, sans-serif; color: #2A2640; display: flex; align-items: center; justify-content: center">Choose</span>
+<a href="Writing.dc.html" role="tab" aria-selected="false" style="height: 44px; border-radius: 11px; background: transparent; font: 600 14px Inter, sans-serif; color: #2A2640; text-decoration: none; display: flex; align-items: center; justify-content: center">Random</a>
+<span role="tab" aria-selected="true" style="height: 44px; border-radius: 11px; background: #FFFFFF; font: 600 14px Inter, sans-serif; color: #2A2640; display: flex; align-items: center; justify-content: center">Choose</span>
 </div>
 
 <label style="height: 46px; border-radius: 14px; border: 1.5px solid #DFD9F2; background: #FFFFFF; display: flex; align-items: center; gap: 8px; padding: 0 6px 0 14px; box-shadow: 0 4px 14px rgba(106,90,224,.07); flex-shrink: 0">
@@ -51,7 +61,7 @@ a{color:#5B4FD9}a:hover{color:#3F35A8}
 <sc-for list="{{filters}}" as="f" hint-placeholder-count="4">
 <button type="button" onClick="{{f.pick}}" aria-pressed="{{f.on}}" style="height: 44px; border-radius: 12px; border: 1.5px solid {{f.border}}; background: {{f.bg}}; font: 600 12px Inter, sans-serif; color: {{f.color}}; cursor: pointer; padding: 0 4px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px">
 <span>{{f.label}}</span>
-<span style="font-size: 10px; font-weight: 500; opacity: .8">{{f.count}}</span>
+<span style="font-size: 10px; font-weight: 500; opacity: .85">{{f.count}}</span>
 </button>
 </sc-for>
 </div>
@@ -72,7 +82,7 @@ a{color:#5B4FD9}a:hover{color:#3F35A8}
 <div class="grid-scroll" style="flex-grow: 1; min-height: 0; overflow-y: auto; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); align-content: start; gap: 9px; padding-bottom: 4px">
 <sc-for list="{{chars}}" as="c" hint-placeholder-count="12">
 <button type="button" onClick="{{c.toggle}}" aria-pressed="{{c.on}}" aria-label="{{c.ariaLabel}}" style="position: relative; height: 96px; border-radius: 16px; border: 1.5px solid {{c.border}}; background: {{c.bg}}; box-shadow: {{c.shadow}}; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; cursor: pointer; padding: 14px 6px 8px; box-sizing: border-box">
-<span style="position: absolute; left: 8px; top: 6px; font-size: 10px; font-weight: 500; color: #8A85A0">{{c.strokes}}</span>
+<span style="position: absolute; left: 8px; top: 6px; font-size: 10px; font-weight: 500; color: #6B6680">{{c.strokes}}</span>
 <span aria-hidden="true" style="position: absolute; right: 8px; top: 7px; width: 14px; height: 14px; border-radius: 7px; background: {{c.badgeBg}}; display: flex; align-items: center; justify-content: center">
 <sc-if value="{{c.on}}" hint-placeholder-val="{{ false }}">
 <svg width="9" height="9" viewBox="0 0 16 16" fill="none" stroke="#FFFFFF" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8.5l3.2 3.2L13 4.8"></path></svg>
@@ -95,8 +105,8 @@ a{color:#5B4FD9}a:hover{color:#3F35A8}
 <svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#6A5AE0" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-4-4"></path></svg>
 </div>
 <span style="font-family: 'Space Grotesk', sans-serif; font-size: 17px; font-weight: 600">No characters found</span>
-<span style="font-size: 13px; color: #6B6680; line-height: 1.45">Nothing in HSK 3 matches that search or filter. Try a character (环), pinyin (huan), or English meaning (choose).</span>
-<button type="button" onClick="{{resetFilters}}" style="margin-top: 6px; height: 44px; padding: 0 20px; border-radius: 14px; border: 1.5px solid #CFC6F7; background: #F1EDFF; font: 600 13px Inter, sans-serif; color: #5B4FD9; cursor: pointer">Show all HSK 3</button>
+<span style="font-size: 13px; color: #6B6680; line-height: 1.45">Nothing in {{levelLabel}} matches that search or filter. Try a character ({{sampleHint}}), pinyin ({{samplePinyin}}), or English meaning ({{sampleMeaning}}).</span>
+<button type="button" onClick="{{resetFilters}}" style="margin-top: 6px; height: 44px; padding: 0 20px; border-radius: 14px; border: 1.5px solid #CFC6F7; background: #F1EDFF; font: 600 13px Inter, sans-serif; color: #5B4FD9; cursor: pointer">Show all {{levelLabel}}</button>
 </div>
 </sc-if>
 
@@ -111,7 +121,7 @@ a{color:#5B4FD9}a:hover{color:#3F35A8}
 <a href="WritingTrace.dc.html" style="height: 54px; border-radius: 18px; background: #6A5AE0; color: #FFFFFF; text-decoration: none; display: flex; align-items: center; justify-content: center; font: 600 16px Inter, sans-serif; flex-shrink: 0; box-shadow: 0 8px 20px rgba(106,90,224,.25)">{{practiseLabel}}</a>
 </sc-if>
 <sc-if value="{{noSelection}}" hint-placeholder-val="{{ false }}">
-<span aria-disabled="true" style="height: 54px; border-radius: 18px; background: #D8D2F2; color: #6B6680; display: flex; align-items: center; justify-content: center; font: 600 16px Inter, sans-serif; flex-shrink: 0">Select at least 1 character</span>
+<span aria-disabled="true" style="height: 54px; border-radius: 18px; background: #D8D2F2; color: #2A2640; display: flex; align-items: center; justify-content: center; font: 600 16px Inter, sans-serif; flex-shrink: 0">Select at least 1 character</span>
 </sc-if>
 
 </div>
@@ -120,39 +130,129 @@ a{color:#5B4FD9}a:hover{color:#3F35A8}
 class Component extends DCLogic {
   constructor(p) {
     super(p);
-    this.items = [
-      { h: '环', p: 'huán', pa: 'huan', m: 'ring, surround', s: 8, st: 'due' },
-      { h: '境', p: 'jìng', pa: 'jing', m: 'border, place', s: 14, st: 'mistake' },
-      { h: '选', p: 'xuǎn', pa: 'xuan', m: 'choose, select', s: 9, st: 'due' },
-      { h: '择', p: 'zé', pa: 'ze', m: 'pick, choose', s: 8, st: 'mistake' },
-      { h: '解', p: 'jiě', pa: 'jie', m: 'solve, untie', s: 13, st: 'due' },
-      { h: '决', p: 'jué', pa: 'jue', m: 'decide', s: 6, st: 'mastered' },
-      { h: '安', p: 'ān', pa: 'an', m: 'safe, calm', s: 6, st: 'mastered' },
-      { h: '静', p: 'jìng', pa: 'jing', m: 'quiet, still', s: 14, st: 'new' },
-      { h: '简', p: 'jiǎn', pa: 'jian', m: 'simple', s: 13, st: 'due' },
-      { h: '单', p: 'dān', pa: 'dan', m: 'single, simple', s: 8, st: 'mastered' },
-      { h: '变', p: 'biàn', pa: 'bian', m: 'change', s: 8, st: 'new' },
-      { h: '化', p: 'huà', pa: 'hua', m: 'transform', s: 4, st: 'mastered' },
-      { h: '遇', p: 'yù', pa: 'yu', m: 'meet, run into', s: 12, st: 'new' },
-      { h: '照', p: 'zhào', pa: 'zhao', m: 'care for, shine', s: 13, st: 'new' },
-      { h: '顾', p: 'gù', pa: 'gu', m: 'look after', s: 10, st: 'new' },
-      { h: '担', p: 'dān', pa: 'dan', m: 'worry, carry', s: 8, st: 'new' }
+    this.levelDefs = [
+      { id: '1', name: 'HSK 1', words: '300' },
+      { id: '2', name: 'HSK 2', words: '500' },
+      { id: '3', name: 'HSK 3', words: '1,000' },
+      { id: '4', name: 'HSK 4', words: '2,000' },
+      { id: '5', name: 'HSK 5', words: '3,600' },
+      { id: '6', name: 'HSK 6', words: '5,400' },
+      { id: '7-9', name: 'HSK 7–9', words: '11,000' }
     ];
-    this.state = { query: '', filter: 'all', picked: { '环': true, '境': true, '选': true } };
+    this.byLevel = {
+      '1': [
+        { h: '学', p: 'xué', pa: 'xue', m: 'study, learn', s: 8, st: 'mastered' },
+        { h: '写', p: 'xiě', pa: 'xie', m: 'write', s: 5, st: 'mastered' },
+        { h: '看', p: 'kàn', pa: 'kan', m: 'look, read', s: 9, st: 'due' },
+        { h: '听', p: 'tīng', pa: 'ting', m: 'listen', s: 7, st: 'mastered' },
+        { h: '说', p: 'shuō', pa: 'shuo', m: 'speak, say', s: 9, st: 'due' },
+        { h: '读', p: 'dú', pa: 'du', m: 'read aloud', s: 10, st: 'mistake' },
+        { h: '好', p: 'hǎo', pa: 'hao', m: 'good, well', s: 6, st: 'mastered' },
+        { h: '人', p: 'rén', pa: 'ren', m: 'person', s: 2, st: 'mastered' },
+        { h: '水', p: 'shuǐ', pa: 'shui', m: 'water', s: 4, st: 'new' }
+      ],
+      '2': [
+        { h: '准', p: 'zhǔn', pa: 'zhun', m: 'allow, exact', s: 10, st: 'due' },
+        { h: '备', p: 'bèi', pa: 'bei', m: 'prepare', s: 8, st: 'mistake' },
+        { h: '帮', p: 'bāng', pa: 'bang', m: 'help', s: 9, st: 'due' },
+        { h: '快', p: 'kuài', pa: 'kuai', m: 'fast, happy', s: 7, st: 'mastered' },
+        { h: '乐', p: 'lè', pa: 'le', m: 'joyful', s: 5, st: 'mastered' },
+        { h: '等', p: 'děng', pa: 'deng', m: 'wait', s: 12, st: 'new' },
+        { h: '让', p: 'ràng', pa: 'rang', m: 'let, yield', s: 5, st: 'mastered' },
+        { h: '过', p: 'guò', pa: 'guo', m: 'pass, cross', s: 6, st: 'new' },
+        { h: '最', p: 'zuì', pa: 'zui', m: 'most', s: 12, st: 'new' }
+      ],
+      '3': [
+        { h: '环', p: 'huán', pa: 'huan', m: 'ring, surround', s: 8, st: 'due' },
+        { h: '境', p: 'jìng', pa: 'jing', m: 'border, place', s: 14, st: 'mistake' },
+        { h: '选', p: 'xuǎn', pa: 'xuan', m: 'choose, select', s: 9, st: 'due' },
+        { h: '择', p: 'zé', pa: 'ze', m: 'pick, choose', s: 8, st: 'mistake' },
+        { h: '解', p: 'jiě', pa: 'jie', m: 'solve, untie', s: 13, st: 'due' },
+        { h: '决', p: 'jué', pa: 'jue', m: 'decide', s: 6, st: 'mastered' },
+        { h: '安', p: 'ān', pa: 'an', m: 'safe, calm', s: 6, st: 'learning' },
+        { h: '静', p: 'jìng', pa: 'jing', m: 'quiet, still', s: 14, st: 'new' },
+        { h: '简', p: 'jiǎn', pa: 'jian', m: 'simple', s: 13, st: 'due' },
+        { h: '单', p: 'dān', pa: 'dan', m: 'single, simple', s: 8, st: 'new' },
+        { h: '变', p: 'biàn', pa: 'bian', m: 'change', s: 8, st: 'new' },
+        { h: '化', p: 'huà', pa: 'hua', m: 'transform', s: 4, st: 'mastered' },
+        { h: '遇', p: 'yù', pa: 'yu', m: 'meet, run into', s: 12, st: 'learning' },
+        { h: '照', p: 'zhào', pa: 'zhao', m: 'shine, illuminate', s: 13, st: 'new' },
+        { h: '顾', p: 'gù', pa: 'gu', m: 'look after', s: 10, st: 'new' },
+        { h: '担', p: 'dān', pa: 'dan', m: 'carry, bear', s: 8, st: 'new' }
+      ],
+      '4': [
+        { h: '警', p: 'jǐng', pa: 'jing', m: 'warn, police', s: 19, st: 'mistake' },
+        { h: '察', p: 'chá', pa: 'cha', m: 'inspect', s: 14, st: 'due' },
+        { h: '耐', p: 'nài', pa: 'nai', m: 'endure, patient', s: 9, st: 'due' },
+        { h: '验', p: 'yàn', pa: 'yan', m: 'test, examine', s: 10, st: 'new' },
+        { h: '鼓', p: 'gǔ', pa: 'gu', m: 'drum, encourage', s: 13, st: 'new' },
+        { h: '励', p: 'lì', pa: 'li', m: 'urge, encourage', s: 7, st: 'new' },
+        { h: '管', p: 'guǎn', pa: 'guan', m: 'manage, tube', s: 14, st: 'mastered' },
+        { h: '技', p: 'jì', pa: 'ji', m: 'skill, craft', s: 7, st: 'new' },
+        { h: '术', p: 'shù', pa: 'shu', m: 'art, method', s: 5, st: 'new' }
+      ],
+      '5': [
+        { h: '珍', p: 'zhēn', pa: 'zhen', m: 'treasure', s: 9, st: 'due' },
+        { h: '挑', p: 'tiāo', pa: 'tiao', m: 'carry, pick', s: 9, st: 'new' },
+        { h: '战', p: 'zhàn', pa: 'zhan', m: 'battle, fight', s: 9, st: 'due' },
+        { h: '趋', p: 'qū', pa: 'qu', m: 'tend toward', s: 12, st: 'mistake' },
+        { h: '势', p: 'shì', pa: 'shi', m: 'power, trend', s: 8, st: 'new' },
+        { h: '衡', p: 'héng', pa: 'heng', m: 'weigh, balance', s: 16, st: 'new' },
+        { h: '领', p: 'lǐng', pa: 'ling', m: 'lead, collar', s: 11, st: 'new' },
+        { h: '革', p: 'gé', pa: 'ge', m: 'leather, reform', s: 9, st: 'new' },
+        { h: '析', p: 'xī', pa: 'xi', m: 'split, analyze', s: 8, st: 'new' }
+      ],
+      '6': [
+        { h: '弥', p: 'mí', pa: 'mi', m: 'fill, full', s: 8, st: 'new' },
+        { h: '策', p: 'cè', pa: 'ce', m: 'plan, policy', s: 12, st: 'due' },
+        { h: '融', p: 'róng', pa: 'rong', m: 'melt, blend', s: 16, st: 'mistake' },
+        { h: '轮', p: 'lún', pa: 'lun', m: 'wheel, turn', s: 8, st: 'new' },
+        { h: '监', p: 'jiān', pa: 'jian', m: 'supervise', s: 10, st: 'new' },
+        { h: '督', p: 'dū', pa: 'du', m: 'oversee', s: 13, st: 'new' },
+        { h: '障', p: 'zhàng', pa: 'zhang', m: 'barrier, shield', s: 13, st: 'new' },
+        { h: '贷', p: 'dài', pa: 'dai', m: 'lend, loan', s: 9, st: 'new' },
+        { h: '剑', p: 'jiàn', pa: 'jian', m: 'sword', s: 9, st: 'new' }
+      ],
+      '7-9': [
+        { h: '若', p: 'ruò', pa: 'ruo', m: 'seem, if', s: 8, st: 'new' },
+        { h: '亦', p: 'yì', pa: 'yi', m: 'also', s: 6, st: 'new' },
+        { h: '丝', p: 'sī', pa: 'si', m: 'silk, thread', s: 5, st: 'due' },
+        { h: '偏', p: 'piān', pa: 'pian', m: 'lean, inclined', s: 11, st: 'new' },
+        { h: '驻', p: 'zhù', pa: 'zhu', m: 'halt, station', s: 8, st: 'new' },
+        { h: '勋', p: 'xūn', pa: 'xun', m: 'merit, medal', s: 9, st: 'new' },
+        { h: '跨', p: 'kuà', pa: 'kua', m: 'stride across', s: 13, st: 'mistake' },
+        { h: '盟', p: 'méng', pa: 'meng', m: 'alliance, oath', s: 13, st: 'new' },
+        { h: '皆', p: 'jiē', pa: 'jie', m: 'all, every', s: 9, st: 'new' }
+      ]
+    };
+    this.state = { level: '3', levelOpen: false, query: '', filter: 'all', picked: { '环': true, '境': true, '选': true } };
+    this.toggleLevels = () => this.setState({ levelOpen: !this.state.levelOpen });
     this.onQuery = (e) => this.setState({ query: e && e.target ? e.target.value : '' });
     this.clearQuery = () => this.setState({ query: '' });
     this.clearPicked = () => this.setState({ picked: {} });
     this.resetFilters = () => this.setState({ query: '', filter: 'all' });
     this.selectDue = () => {
+      var list = this.byLevel[this.state.level] || this.byLevel['3'];
       var next = Object.assign({}, this.state.picked);
-      this.items.forEach(function (it) { if (it.st === 'due' || it.st === 'mistake') next[it.h] = true; });
+      list.forEach(function (it) { if (it.st === 'due' || it.st === 'mistake') next[it.h] = true; });
       this.setState({ picked: next });
     };
   }
   renderVals() {
     var self = this, st = this.state, q = (st.query || '').trim().toLowerCase();
-    var counts = { all: this.items.length, due: 0, mistake: 0, new: 0 };
-    this.items.forEach(function (it) {
+    var curLevel = this.levelDefs.find(function (l) { return l.id === st.level; }) || this.levelDefs[2];
+    var items = this.byLevel[st.level] || this.byLevel['3'];
+    var levels = this.levelDefs.map(function (l) {
+      var on = l.id === st.level;
+      return {
+        name: l.name, words: l.words,
+        bg: on ? '#F1EDFF' : 'transparent',
+        color: on ? '#5B4FD9' : '#2A2640',
+        pick: function () { self.setState({ level: l.id, levelOpen: false, query: '', filter: 'all', picked: {} }); }
+      };
+    });
+    var counts = { all: items.length, due: 0, mistake: 0, new: 0 };
+    items.forEach(function (it) {
       if (it.st === 'due' || it.st === 'mistake') counts.due++;
       if (it.st === 'mistake') counts.mistake++;
       if (it.st === 'new') counts.new++;
@@ -173,8 +273,8 @@ class Component extends DCLogic {
         pick: function () { self.setState({ filter: d.id }); }
       };
     });
-    var dotMap = { mistake: '#B5333A', due: '#D97706', mastered: '#2FA36B', new: 'transparent' };
-    var filtered = this.items.filter(function (it) {
+    var dotMap = { mistake: '#B5333A', due: '#D97706', mastered: '#2FA36B', learning: 'transparent', new: 'transparent' };
+    var filtered = items.filter(function (it) {
       if (st.filter === 'due' && it.st !== 'due' && it.st !== 'mistake') return false;
       if (st.filter === 'mistake' && it.st !== 'mistake') return false;
       if (st.filter === 'new' && it.st !== 'new') return false;
@@ -183,7 +283,7 @@ class Component extends DCLogic {
     });
     var chars = filtered.map(function (it) {
       var on = !!st.picked[it.h];
-      var hasDot = !on && it.st !== 'new';
+      var hasDot = !on && it.st !== 'new' && it.st !== 'learning';
       return {
         h: it.h, p: it.p, m: it.m, strokes: it.s, on: on, showDot: hasDot,
         bg: on ? '#EFEBFF' : '#FFFFFF',
@@ -200,15 +300,24 @@ class Component extends DCLogic {
       };
     });
     var count = Object.keys(st.picked).length;
-    var dueUnselected = this.items.some(function (it) { return (it.st === 'due' || it.st === 'mistake') && !st.picked[it.h]; });
+    var dueUnselected = items.some(function (it) { return (it.st === 'due' || it.st === 'mistake') && !st.picked[it.h]; });
+    var sample = items[0];
     return {
+      levelLabel: curLevel.name,
+      levelAria: 'Change level, current ' + curLevel.name,
+      levelOpen: st.levelOpen,
+      toggleLevels: this.toggleLevels,
+      levels: levels,
       query: st.query, hasQuery: !!st.query, onQuery: this.onQuery, clearQuery: this.clearQuery,
       filters: filters, chars: chars,
       hasResults: chars.length > 0, isEmpty: chars.length === 0,
       hasSelection: count > 0, noSelection: count === 0,
       canSelectDue: dueUnselected,
       clearPicked: this.clearPicked, selectDue: this.selectDue, resetFilters: this.resetFilters,
-      summaryText: count ? (count + ' selected · ' + filtered.length + ' shown') : (filtered.length + ' characters in HSK 3'),
+      sampleHint: sample.h + ' · ' + sample.p,
+      samplePinyin: sample.pa,
+      sampleMeaning: sample.m.split(',')[0],
+      summaryText: count ? (count + ' selected · ' + filtered.length + ' shown') : (filtered.length + ' characters in ' + curLevel.name),
       practiseLabel: 'Practise ' + count + (count === 1 ? ' character' : ' characters')
     };
   }
