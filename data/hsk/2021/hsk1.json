@@ -1,0 +1,7807 @@
+[
+ {
+  "word": "的",
+  "pinyin": "de",
+  "otherReadings": [
+   "dī",
+   "dí",
+   "dì"
+  ],
+  "level": 1,
+  "meanings": [
+   "of",
+   "~'s (possessive particle)",
+   "(used after an attribute)",
+   "(used to form a nominal expression)",
+   "(used at the end of a declarative sentence for emphasis)",
+   "really and truly",
+   "aim",
+   "clear"
+  ],
+  "measureWords": []
+ },
+ {
+  "word": "我",
+  "pinyin": "wǒ",
+  "otherReadings": [],
+  "level": 1,
+  "meanings": [
+   "I",
+   "me",
+   "my"
+  ],
+  "measureWords": []
+ },
+ {
+  "word": "你",
+  "pinyin": "nǐ",
+  "otherReadings": [],
+  "level": 1,
+  "meanings": [
+   "you (informal, as opposed to courteous 您[nin2])"
+  ],
+  "measureWords": []
+ },
+ {
+  "word": "是",
+  "pinyin": "shì",
+  "otherReadings": [],
+  "level": 1,
+  "meanings": [
+   "is",
+   "are",
+   "am",
+   "yes",
+   "to be",
+   "(used in given names)"
+  ],
+  "measureWords": []
+ },
+ {
+  "word": "了",
+  "pinyin": "le",
+  "otherReadings": [
+   "liǎo",
+   "liào"
+  ],
+  "level": 1,
+  "meanings": [
+   "(modal particle intensifying preceding clause)",
+   "(completed action marker)",
+   "to finish",
+   "to achieve",
+   "to understand clearly",
+   "(of eyes) bright",
+   "clear-sighted",
+   "unofficial variant of 瞭[liao4]"
+  ],
+  "measureWords": []
+ },
+ {
+  "word": "不",
+  "pinyin": "bù",
+  "otherReadings": [],
+  "level": 1,
+  "meanings": [
+   "(negative prefix)",
+   "not",
+   "no"
+  ],
+  "measureWords": []
+ },
+ {
+  "word": "在",
+  "pinyin": "zài",
+  "otherReadings": [],
+  "level": 1,
+  "meanings": [
+   "(located) at",
+   "(to be) in",
+   "to exist",
+   "in the middle of doing sth",
+   "(indicating an action in progress)"
+  ],
+  "measureWords": []
+ },
+ {
+  "word": "他",
+  "pinyin": "tā",
+  "otherReadings": [],
+  "level": 1,
+  "meanings": [
+   "he or him",
+   "(used for either sex when the sex is unknown or unimportant)",
+   "(used before sb's name for emphasis)",
+   "(used as a meaningless mock object)",
+   "other",
+   "another"
+  ],
+  "measureWords": []
+ },
+ {
+  "word": "我们",
+  "pinyin": "wǒ",
+  "otherReadings": [
+   "men"
+  ],
+  "level": 1,
+  "meanings": [
+   "we",
+   "us",
+   "ourselves",
+   "our"
+  ],
+  "measureWords": []
+ },
+ {
+  "word": "好",
+  "pinyin": "hǎo",
+  "otherReadings": [
+   "hào"
+  ],
+  "level": 1,
+  "meanings": [
+   "good",
+   "well",
+   "proper",
+   "good to",
+   "easy to",
+   "very",
+   "so",
+   "(suffix indicating completion or readiness)",
+   "(of two people) close",
+   "on intimate terms",
+   "to be fond of",
+   "to have a tendency to",
+   "to be prone to"
+  ],
+  "measureWords": []
+ },
+ {
+  "word": "有",
+  "pinyin": "yǒu",
+  "otherReadings": [],
+  "level": 1,
+  "meanings": [
+   "to have",
+   "there is",
+   "there are",
+   "to exist",
+   "to be"
+  ],
+  "measureWords": []
+ },
+ {
+  "word": "这",
+  "pinyin": "zhè",
+  "otherReadings": [],
+  "level": 1,
+  "meanings": [
+   "this",
+   "these",
+   "(commonly pr. [zhei4] before a classifier, esp. in Beijing)"
+  ],
+  "measureWords": []
+ },
+ {
+  "word": "就",
+  "pinyin": "jiù",
+  "otherReadings": [],
+  "level": 1,
+  "meanings": [
+   "at once",
+   "right away",
+   "only",
+   "just (emphasis)",
+   "as early as",
+   "already",
+   "as soon as",
+   "then",
+   "in that case",
+   "as many as",
+   "even if",
+   "to approach",
+   "to move towards",
+   "to undertake",
+   "to engage in",
+   "to suffer",
+   "subjected to",
+   "to accomplish",
+   "to take advantage of",
+   "to go with (of foods)",
+   "with regard to",
+   "concerning"
+  ],
+  "measureWords": []
+ },
+ {
+  "word": "会",
+  "pinyin": "huì",
+  "otherReadings": [
+   "kuài"
+  ],
+  "level": 1,
+  "meanings": [
+   "can",
+   "to be possible",
+   "to be able to",
+   "will",
+   "to be likely to",
+   "to be sure to",
+   "to assemble",
+   "to meet",
+   "to gather",
+   "to see",
+   "union",
+   "group",
+   "association",
+   "a moment (Taiwan pr. for this sense is [hui3])",
+   "to balance an account",
+   "accountancy",
+   "accounting"
+  ],
+  "measureWords": [
+   "個"
+  ]
+ },
+ {
+  "word": "吗",
+  "pinyin": "mǎ",
+  "otherReadings": [
+   "ma"
+  ],
+  "level": 1,
+  "meanings": [
+   "(question particle for 'yes-no' questions)"
+  ],
+  "measureWords": []
+ },
+ {
+  "word": "要",
+  "pinyin": "yāo",
+  "otherReadings": [
+   "yào"
+  ],
+  "level": 1,
+  "meanings": [
+   "to demand",
+   "to request",
+   "to coerce",
+   "important",
+   "vital",
+   "to want",
+   "to ask for",
+   "will",
+   "going to (as future auxiliary)",
+   "may",
+   "must",
+   "(used in a comparison) must be",
+   "probably",
+   "if"
+  ],
+  "measureWords": []
+ },
+ {
+  "word": "什么",
+  "pinyin": "shén",
+  "otherReadings": [
+   "me"
+  ],
+  "level": 1,
+  "meanings": [
+   "what?",
+   "who?",
+   "something",
+   "anything"
+  ],
+  "measureWords": []
+ },
+ {
+  "word": "说",
+  "pinyin": "shuì",
+  "otherReadings": [
+   "shuō"
+  ],
+  "level": 1,
+  "meanings": [
+   "to persuade",
+   "to speak",
+   "to say",
+   "to explain",
+   "to scold",
+   "to tell off",
+   "a theory (usually in compounds such as 日心说 heliocentric theory)"
+  ],
+  "measureWords": []
+ },
+ {
+  "word": "她",
+  "pinyin": "tā",
+  "otherReadings": [],
+  "level": 1,
+  "meanings": [
+   "she"
+  ],
+  "measureWords": []
+ },
+ {
+  "word": "想",
+  "pinyin": "xiǎng",
+  "otherReadings": [],
+  "level": 1,
+  "meanings": [
+   "to think",
+   "to believe",
+   "to suppose",
+   "to wish",
+   "to want",
+   "to miss (feel wistful about the absence of sb or sth)"
+  ],
+  "measureWords": []
+ },
+ {
+  "word": "一",
+  "pinyin": "yī",
+  "otherReadings": [],
+  "level": 1,
+  "meanings": [
+   "one",
+   "1",
+   "single",
+   "a (article)",
+   "as soon as",
+   "entire",
+   "whole",
+   "all",
+   "throughout",
+   "'one' radical in Chinese characters (Kangxi radical 1)"
+  ],
+  "measureWords": []
+ },
+ {
+  "word": "很",
+  "pinyin": "hěn",
+  "otherReadings": [],
+  "level": 1,
+  "meanings": [
+   "(adverb of degree)",
+   "quite",
+   "very",
+   "awfully"
+  ],
+  "measureWords": []
+ },
+ {
+  "word": "知道",
+  "pinyin": "zhī",
+  "otherReadings": [
+   "dào"
+  ],
+  "level": 1,
+  "meanings": [
+   "to know",
+   "to become aware of"
+  ],
+  "measureWords": []
+ },
+ {
+  "word": "人",
+  "pinyin": "rén",
+  "otherReadings": [],
+  "level": 1,
+  "meanings": [
+   "man",
+   "person",
+   "people"
+  ],
+  "measureWords": [
+   "個",
+   "位"
+  ]
+ },
+ {
+  "word": "吧",
+  "pinyin": "bā",
+  "otherReadings": [
+   "ba"
+  ],
+  "level": 1,
+  "meanings": [
+   "bar (loanword) (serving drinks, or providing Internet access etc)",
+   "to puff (on a pipe etc)",
+   "(onom.) bang",
+   "abbr. for 貼吧|贴吧[tie1 ba1]",
+   "(modal particle indicating suggestion or surmise)",
+   "...right?",
+   "...OK?",
+   "...I presume."
+  ],
+  "measureWords": []
+ },
+ {
+  "word": "那",
+  "pinyin": "Nā",
+  "otherReadings": [
+   "Nuó",
+   "nǎ",
+   "nà",
+   "nuó"
+  ],
+  "level": 1,
+  "meanings": [
+   "surname Na",
+   "surname Nuo",
+   "that",
+   "those",
+   "then (in that case)",
+   "commonly pr. [nei4] before a classifier, esp. in Beijing",
+   "(archaic) many",
+   "beautiful",
+   "how"
+  ],
+  "measureWords": []
+ },
+ {
+  "word": "来",
+  "pinyin": "lái",
+  "otherReadings": [],
+  "level": 1,
+  "meanings": [
+   "to come",
+   "to arrive",
+   "to come round",
+   "ever since",
+   "next"
+  ],
+  "measureWords": []
+ },
+ {
+  "word": "都",
+  "pinyin": "Dū",
+  "otherReadings": [
+   "dōu",
+   "dū"
+  ],
+  "level": 1,
+  "meanings": [
+   "surname Du",
+   "all",
+   "both",
+   "entirely",
+   "(used for emphasis) even",
+   "already",
+   "(not) at all",
+   "capital city",
+   "metropolis"
+  ],
+  "measureWords": []
+ },
+ {
+  "word": "个",
+  "pinyin": "gè",
+  "otherReadings": [],
+  "level": 1,
+  "meanings": [
+   "individual",
+   "this",
+   "that",
+   "size",
+   "classifier for people or objects in general"
+  ],
+  "measureWords": []
+ },
+ {
+  "word": "能",
+  "pinyin": "Néng",
+  "otherReadings": [
+   "néng"
+  ],
+  "level": 1,
+  "meanings": [
+   "surname Neng",
+   "can",
+   "to be able to",
+   "might possibly",
+   "ability",
+   "(physics) energy"
+  ],
+  "measureWords": []
+ },
+ {
+  "word": "去",
+  "pinyin": "qù",
+  "otherReadings": [],
+  "level": 1,
+  "meanings": [
+   "to go",
+   "to go to (a place)",
+   "(of a time etc) last",
+   "just passed",
+   "to send",
+   "to remove",
+   "to get rid of",
+   "to reduce",
+   "to be apart from in space or time",
+   "to die (euphemism)",
+   "to play (a part)",
+   "(when used either before or after a verb) to go in order to do sth",
+   "(after a verb of motion indicates movement away from the speaker)",
+   "(used after certain verbs to indicate detachment or separation)"
+  ],
+  "measureWords": []
+ },
+ {
+  "word": "没",
+  "pinyin": "méi",
+  "otherReadings": [
+   "mò"
+  ],
+  "level": 1,
+  "meanings": [
+   "(negative prefix for verbs)",
+   "have not",
+   "not",
+   "drowned",
+   "to end",
+   "to die",
+   "to inundate"
+  ],
+  "measureWords": []
+ },
+ {
+  "word": "和",
+  "pinyin": "hé",
+  "otherReadings": [
+   "Hé",
+   "hè",
+   "hú",
+   "huó",
+   "huò"
+  ],
+  "level": 1,
+  "meanings": [
+   "and",
+   "together with",
+   "with",
+   "sum",
+   "union",
+   "peace",
+   "harmony",
+   "Taiwan pr. [han4] when it means 'and' or 'with'",
+   "harmonious",
+   "surname He",
+   "Japanese (food, clothes etc)",
+   "to compose a poem in reply (to sb's poem) using the same rhyme sequence",
+   "to join in the singing",
+   "to chime in with others",
+   "to complete a set in mahjong or playing cards",
+   "to combine a powdery substance (flour, plaster etc) with water",
+   "Taiwan pr. [huo4]",
+   "to mix (ingredients) together",
+   "to blend",
+   "classifier for rinses of clothes",
+   "classifier for boilings of medicinal herbs"
+  ],
+  "measureWords": []
+ },
+ {
+  "word": "他们",
+  "pinyin": "tā",
+  "otherReadings": [
+   "men"
+  ],
+  "level": 1,
+  "meanings": [
+   "they"
+  ],
+  "measureWords": []
+ },
+ {
+  "word": "到",
+  "pinyin": "dào",
+  "otherReadings": [],
+  "level": 1,
+  "meanings": [
+   "to (a place)",
+   "until (a time)",
+   "up to",
+   "to go",
+   "to arrive",
+   "(verb complement denoting completion or result of an action)"
+  ],
+  "measureWords": []
+ },
+ {
+  "word": "对",
+  "pinyin": "duì",
+  "otherReadings": [],
+  "level": 1,
+  "meanings": [
+   "right",
+   "correct",
+   "couple",
+   "pair",
+   "towards",
+   "at",
+   "for",
+   "to face",
+   "opposite",
+   "to treat (sb a certain way)",
+   "to match together",
+   "to adjust",
+   "to fit",
+   "to suit",
+   "to answer",
+   "to reply",
+   "classifier: couple"
+  ],
+  "measureWords": []
+ },
+ {
+  "word": "也",
+  "pinyin": "Yě",
+  "otherReadings": [
+   "yě"
+  ],
+  "level": 1,
+  "meanings": [
+   "surname Ye",
+   "also",
+   "too",
+   "(in Classical Chinese) final particle implying affirmation"
+  ],
+  "measureWords": []
+ },
+ {
+  "word": "还",
+  "pinyin": "Huán",
+  "otherReadings": [
+   "hái",
+   "huán"
+  ],
+  "level": 1,
+  "meanings": [
+   "surname Huan",
+   "still",
+   "still in progress",
+   "still more",
+   "yet",
+   "even more",
+   "in addition",
+   "fairly",
+   "passably (good)",
+   "as early as",
+   "even",
+   "also",
+   "else",
+   "to pay back",
+   "to return"
+  ],
+  "measureWords": []
+ },
+ {
+  "word": "做",
+  "pinyin": "zuò",
+  "otherReadings": [],
+  "level": 1,
+  "meanings": [
+   "to do",
+   "to make",
+   "to produce",
+   "to write",
+   "to compose",
+   "to act as",
+   "to engage in",
+   "to hold (a party)",
+   "to be",
+   "to become",
+   "to function (in some capacity)",
+   "to serve as",
+   "to be used for",
+   "to form (a bond or relationship)",
+   "to pretend",
+   "to feign",
+   "to act a part",
+   "to put on appearance"
+  ],
+  "measureWords": []
+ },
+ {
+  "word": "给",
+  "pinyin": "gěi",
+  "otherReadings": [
+   "jǐ"
+  ],
+  "level": 1,
+  "meanings": [
+   "to",
+   "for",
+   "for the benefit of",
+   "to give",
+   "to allow",
+   "to do sth (for sb)",
+   "(grammatical equivalent of 被)",
+   "(grammatical equivalent of 把)",
+   "(sentence intensifier)",
+   "to supply",
+   "to provide"
+  ],
+  "measureWords": []
+ },
+ {
+  "word": "上",
+  "pinyin": "shǎng",
+  "otherReadings": [
+   "shàng"
+  ],
+  "level": 1,
+  "meanings": [
+   "on top",
+   "upon",
+   "above",
+   "upper",
+   "previous",
+   "first (of multiple parts)",
+   "to climb",
+   "to get onto",
+   "to go up",
+   "to attend (class or university)"
+  ],
+  "measureWords": []
+ },
+ {
+  "word": "你们",
+  "pinyin": "nǐ",
+  "otherReadings": [
+   "men"
+  ],
+  "level": 1,
+  "meanings": [
+   "you (plural)"
+  ],
+  "measureWords": []
+ },
+ {
+  "word": "过",
+  "pinyin": "Guò",
+  "otherReadings": [
+   "guò",
+   "guo"
+  ],
+  "level": 1,
+  "meanings": [
+   "surname Guo",
+   "to cross",
+   "to go over",
+   "to pass (time)",
+   "to celebrate (a holiday)",
+   "to live",
+   "to get along",
+   "excessively",
+   "too-",
+   "(experienced action marker)"
+  ],
+  "measureWords": []
+ },
+ {
+  "word": "没有",
+  "pinyin": "méi",
+  "otherReadings": [
+   "yǒu"
+  ],
+  "level": 1,
+  "meanings": [
+   "haven't",
+   "hasn't",
+   "doesn't exist",
+   "to not have",
+   "to not be"
+  ],
+  "measureWords": []
+ },
+ {
+  "word": "看",
+  "pinyin": "kān",
+  "otherReadings": [
+   "kàn"
+  ],
+  "level": 1,
+  "meanings": [
+   "to look after",
+   "to take care of",
+   "to watch",
+   "to guard",
+   "to see",
+   "to look at",
+   "to read",
+   "to visit",
+   "to call on",
+   "to consider",
+   "to regard as",
+   "to treat (an illness)",
+   "to depend on",
+   "to feel (that)",
+   "(after verb) to give it a try",
+   "Watch out! (for a danger)"
+  ],
+  "measureWords": []
+ },
+ {
+  "word": "真",
+  "pinyin": "zhēn",
+  "otherReadings": [],
+  "level": 1,
+  "meanings": [
+   "really",
+   "truly",
+   "indeed",
+   "real",
+   "true",
+   "genuine"
+  ],
+  "measureWords": []
+ },
+ {
+  "word": "着",
+  "pinyin": "zhāo",
+  "otherReadings": [
+   "zháo",
+   "zhe",
+   "zhuó"
+  ],
+  "level": 1,
+  "meanings": [
+   "(chess) move",
+   "trick",
+   "all right!",
+   "(dialect) to add",
+   "to touch",
+   "to come in contact with",
+   "to feel",
+   "to be affected by",
+   "to catch fire",
+   "to burn",
+   "(coll.) to fall asleep",
+   "(after a verb) hitting the mark",
+   "succeeding in",
+   "aspect particle indicating action in progress",
+   "to wear (clothes)",
+   "to contact",
+   "to use",
+   "to apply"
+  ],
+  "measureWords": []
+ },
+ {
+  "word": "事",
+  "pinyin": "shì",
+  "otherReadings": [],
+  "level": 1,
+  "meanings": [
+   "matter",
+   "thing",
+   "item",
+   "work",
+   "affair"
+  ],
+  "measureWords": [
+   "件",
+   "樁",
+   "回"
+  ]
+ },
+ {
+  "word": "怎么",
+  "pinyin": "zěn",
+  "otherReadings": [
+   "me"
+  ],
+  "level": 1,
+  "meanings": [
+   "how?",
+   "what?",
+   "why?"
+  ],
+  "measureWords": []
+ },
+ {
+  "word": "现在",
+  "pinyin": "xiàn",
+  "otherReadings": [
+   "zài"
+  ],
+  "level": 1,
+  "meanings": [
+   "now",
+   "at present",
+   "at the moment",
+   "modern",
+   "current",
+   "nowadays"
+  ],
+  "measureWords": []
+ },
+ {
+  "word": "点",
+  "pinyin": "diǎn",
+  "otherReadings": [],
+  "level": 1,
+  "meanings": [
+   "point",
+   "dot",
+   "drop",
+   "speck",
+   "o'clock",
+   "point (in space or time)",
+   "to draw a dot",
+   "to check on a list",
+   "to choose",
+   "to order (food in a restaurant)",
+   "to touch briefly",
+   "to hint",
+   "to light",
+   "to ignite",
+   "to pour a liquid drop by drop",
+   "(old) one fifth of a two-hour watch 更[geng1]",
+   "dot stroke in Chinese characters",
+   "classifier for items"
+  ],
+  "measureWords": []
+ },
+ {
+  "word": "呢",
+  "pinyin": "ne",
+  "otherReadings": [
+   "ní"
+  ],
+  "level": 1,
+  "meanings": [
+   "particle indicating that a previously asked question is to be applied to the preceding word ('What about ...?', 'And ...?')",
+   "particle for inquiring about location ('Where is ...?')",
+   "particle signaling a pause, to emphasize the preceding words and allow the listener time to take them on board ('ok?', 'are you with me?')",
+   "(at the end of a declarative sentence) particle indicating continuation of a state or action",
+   "particle indicating strong affirmation",
+   "woolen material"
+  ],
+  "measureWords": []
+ },
+ {
+  "word": "不客气",
+  "pinyin": "bù",
+  "otherReadings": [
+   "kè",
+   "qi"
+  ],
+  "level": 1,
+  "meanings": [
+   "you're welcome",
+   "don't mention it",
+   "impolite",
+   "rude",
+   "blunt"
+  ],
+  "measureWords": []
+ },
+ {
+  "word": "别",
+  "pinyin": "Bié",
+  "otherReadings": [
+   "bié",
+   "biè"
+  ],
+  "level": 1,
+  "meanings": [
+   "surname Bie",
+   "to leave",
+   "to depart",
+   "to separate",
+   "to distinguish",
+   "to classify",
+   "other",
+   "another",
+   "don't ...!",
+   "to pin",
+   "to stick (sth) in",
+   "to make sb change their ways, opinions etc"
+  ],
+  "measureWords": []
+ },
+ {
+  "word": "走",
+  "pinyin": "zǒu",
+  "otherReadings": [],
+  "level": 1,
+  "meanings": [
+   "to walk",
+   "to go",
+   "to run",
+   "to move (of vehicle)",
+   "to visit",
+   "to leave",
+   "to go away",
+   "to die (euph.)",
+   "from",
+   "through",
+   "away (in compound verbs, such as 撤走[che4 zou3])",
+   "to change (shape, form, meaning)"
+  ],
+  "measureWords": []
+ },
+ {
+  "word": "太",
+  "pinyin": "tài",
+  "otherReadings": [],
+  "level": 1,
+  "meanings": [
+   "highest",
+   "greatest",
+   "too (much)",
+   "very",
+   "extremely"
+  ],
+  "measureWords": []
+ },
+ {
+  "word": "里",
+  "pinyin": "lǐ",
+  "otherReadings": [
+   "Lǐ"
+  ],
+  "level": 1,
+  "meanings": [
+   "lining",
+   "interior",
+   "inside",
+   "internal",
+   "also written 裏|里[li3]",
+   "li, ancient measure of length, approx. 500 m",
+   "neighborhood",
+   "ancient administrative unit of 25 families",
+   "(Tw) borough, administrative unit between the township 鎮|镇[zhen4] and neighborhood 鄰|邻[lin2] levels",
+   "Li (surname)"
+  ],
+  "measureWords": []
+ },
+ {
+  "word": "跟",
+  "pinyin": "gēn",
+  "otherReadings": [],
+  "level": 1,
+  "meanings": [
+   "heel",
+   "to follow closely",
+   "to go with",
+   "(of a woman) to marry sb",
+   "with",
+   "compared with",
+   "to",
+   "towards",
+   "and (joining two nouns)"
+  ],
+  "measureWords": []
+ },
+ {
+  "word": "女孩儿",
+  "pinyin": "nǔ",
+  "otherReadings": [
+   "hái",
+   "r"
+  ],
+  "level": 1,
+  "meanings": [
+   "erhua form of 女孩[nu : 3 hai2]"
+  ],
+  "measureWords": []
+ },
+ {
+  "word": "告诉",
+  "pinyin": "gào",
+  "otherReadings": [
+   "sù",
+   "gào",
+   "su"
+  ],
+  "level": 1,
+  "meanings": [
+   "to press charges",
+   "to file a complaint",
+   "to tell",
+   "to inform",
+   "to let know"
+  ],
+  "measureWords": []
+ },
+ {
+  "word": "再",
+  "pinyin": "zài",
+  "otherReadings": [],
+  "level": 1,
+  "meanings": [
+   "again",
+   "once more",
+   "re-",
+   "second",
+   "another",
+   "then (after sth, and not until then)"
+  ],
+  "measureWords": []
+ },
+ {
+  "word": "听",
+  "pinyin": "yǐn",
+  "otherReadings": [
+   "tīng",
+   "tìng"
+  ],
+  "level": 1,
+  "meanings": [
+   "smile (archaic)",
+   "to listen",
+   "to hear",
+   "to obey",
+   "a can (loanword from English 'tin')",
+   "classifier for canned beverages",
+   "(literary pronunciation, still advocated in Taiwan) to rule",
+   "to sentence",
+   "to allow"
+  ],
+  "measureWords": []
+ },
+ {
+  "word": "这里",
+  "pinyin": "zhè",
+  "otherReadings": [
+   "lǐ"
+  ],
+  "level": 1,
+  "meanings": [
+   "here"
+  ],
+  "measureWords": []
+ },
+ {
+  "word": "快",
+  "pinyin": "kuài",
+  "otherReadings": [],
+  "level": 1,
+  "meanings": [
+   "rapid",
+   "quick",
+   "speed",
+   "rate",
+   "soon",
+   "almost",
+   "to make haste",
+   "clever",
+   "sharp (of knives or wits)",
+   "forthright",
+   "plainspoken",
+   "gratified",
+   "pleased",
+   "pleasant"
+  ],
+  "measureWords": []
+ },
+ {
+  "word": "谁",
+  "pinyin": "shéi",
+  "otherReadings": [],
+  "level": 1,
+  "meanings": [
+   "who"
+  ],
+  "measureWords": []
+ },
+ {
+  "word": "多",
+  "pinyin": "duō",
+  "otherReadings": [],
+  "level": 1,
+  "meanings": [
+   "many",
+   "much",
+   "often",
+   "a lot of",
+   "numerous",
+   "more",
+   "in excess",
+   "how (to what extent)",
+   "multi-",
+   "Taiwan pr. [duo2] when it means 'how'"
+  ],
+  "measureWords": []
+ },
+ {
+  "word": "用",
+  "pinyin": "yòng",
+  "otherReadings": [],
+  "level": 1,
+  "meanings": [
+   "to use",
+   "to employ",
+   "to have to",
+   "to eat or drink",
+   "expense or outlay",
+   "usefulness",
+   "hence",
+   "therefore"
+  ],
+  "measureWords": []
+ },
+ {
+  "word": "时候",
+  "pinyin": "shí",
+  "otherReadings": [
+   "hou"
+  ],
+  "level": 1,
+  "meanings": [
+   "time",
+   "length of time",
+   "moment",
+   "period"
+  ],
+  "measureWords": []
+ },
+ {
+  "word": "下",
+  "pinyin": "xià",
+  "otherReadings": [],
+  "level": 1,
+  "meanings": [
+   "down",
+   "downwards",
+   "below",
+   "lower",
+   "later",
+   "next (week etc)",
+   "second (of two parts)",
+   "to decline",
+   "to go down",
+   "to arrive at (a decision, conclusion etc)",
+   "measure word to show the frequency of an action"
+  ],
+  "measureWords": []
+ },
+ {
+  "word": "谢谢",
+  "pinyin": "xiè",
+  "otherReadings": [
+   "xie"
+  ],
+  "level": 1,
+  "meanings": [
+   "to thank",
+   "thanks",
+   "thank you"
+  ],
+  "measureWords": []
+ },
+ {
+  "word": "觉得",
+  "pinyin": "jué",
+  "otherReadings": [
+   "de"
+  ],
+  "level": 1,
+  "meanings": [
+   "to think",
+   "to feel"
+  ],
+  "measureWords": []
+ },
+ {
+  "word": "天",
+  "pinyin": "tiān",
+  "otherReadings": [],
+  "level": 1,
+  "meanings": [
+   "day",
+   "sky",
+   "heaven"
+  ],
+  "measureWords": []
+ },
+ {
+  "word": "请进",
+  "pinyin": "qǐng",
+  "otherReadings": [
+   "jìn"
+  ],
+  "level": 1,
+  "meanings": [
+   "'please come in'"
+  ],
+  "measureWords": []
+ },
+ {
+  "word": "从",
+  "pinyin": "Cóng",
+  "otherReadings": [
+   "cóng",
+   "zòng"
+  ],
+  "level": 1,
+  "meanings": [
+   "surname Cong",
+   "from",
+   "through",
+   "via",
+   "to follow",
+   "to obey",
+   "to engage in (an activity)",
+   "never (in negative sentence)",
+   "(Taiwan pr. [zong4]) retainer",
+   "assistant",
+   "accomplice",
+   "related by common paternal grandfather or earlier ancestor",
+   "second cousin"
+  ],
+  "measureWords": []
+ },
+ {
+  "word": "先生",
+  "pinyin": "Xiān",
+  "otherReadings": [
+   "sheng",
+   "xiān",
+   "sheng"
+  ],
+  "level": 1,
+  "meanings": [
+   "Mister (Mr.)",
+   "teacher",
+   "husband",
+   "doctor (dialect)"
+  ],
+  "measureWords": [
+   "位"
+  ]
+ },
+ {
+  "word": "找",
+  "pinyin": "zhǎo",
+  "otherReadings": [],
+  "level": 1,
+  "meanings": [
+   "to try to find",
+   "to look for",
+   "to call on sb",
+   "to find",
+   "to seek",
+   "to return",
+   "to give change"
+  ],
+  "measureWords": []
+ },
+ {
+  "word": "最",
+  "pinyin": "zuì",
+  "otherReadings": [],
+  "level": 1,
+  "meanings": [
+   "most",
+   "the most",
+   "-est (superlative suffix)"
+  ],
+  "measureWords": []
+ },
+ {
+  "word": "喜欢",
+  "pinyin": "xǐ",
+  "otherReadings": [
+   "huan"
+  ],
+  "level": 1,
+  "meanings": [
+   "to like",
+   "to be fond of"
+  ],
+  "measureWords": []
+ },
+ {
+  "word": "大",
+  "pinyin": "dà",
+  "otherReadings": [
+   "dài"
+  ],
+  "level": 1,
+  "meanings": [
+   "big",
+   "huge",
+   "large",
+   "major",
+   "great",
+   "wide",
+   "deep",
+   "older (than)",
+   "oldest",
+   "eldest",
+   "greatly",
+   "very much",
+   "(dialect) father",
+   "father's elder or younger brother"
+  ],
+  "measureWords": []
+ },
+ {
+  "word": "次",
+  "pinyin": "cì",
+  "otherReadings": [],
+  "level": 1,
+  "meanings": [
+   "next in sequence",
+   "second",
+   "the second (day, time etc)",
+   "secondary",
+   "vice-",
+   "sub-",
+   "infra-",
+   "inferior quality",
+   "substandard",
+   "order",
+   "sequence",
+   "hypo- (chemistry)",
+   "classifier for enumerated events: time"
+  ],
+  "measureWords": []
+ },
+ {
+  "word": "出",
+  "pinyin": "chū",
+  "otherReadings": [],
+  "level": 1,
+  "meanings": [
+   "to go out",
+   "to come out",
+   "to occur",
+   "to produce",
+   "to go beyond",
+   "to rise",
+   "to put forth",
+   "to happen",
+   "classifier for dramas, plays, operas etc"
+  ],
+  "measureWords": []
+ },
+ {
+  "word": "干",
+  "pinyin": "gān",
+  "otherReadings": [
+   "Gān",
+   "gàn"
+  ],
+  "level": 1,
+  "meanings": [
+   "dry",
+   "clean",
+   "in vain",
+   "dried food",
+   "foster",
+   "adoptive",
+   "to ignore",
+   "to concern",
+   "to interfere",
+   "shield",
+   "stem",
+   "surname Gan",
+   "tree trunk",
+   "main part of sth",
+   "to manage",
+   "to work",
+   "to do",
+   "capable",
+   "cadre",
+   "to kill (slang)",
+   "to fuck (vulgar)"
+  ],
+  "measureWords": []
+ },
+ {
+  "word": "们",
+  "pinyin": "men",
+  "otherReadings": [],
+  "level": 1,
+  "meanings": [
+   "plural marker for pronouns, and nouns referring to individuals"
+  ],
+  "measureWords": []
+ },
+ {
+  "word": "话",
+  "pinyin": "huà",
+  "otherReadings": [],
+  "level": 1,
+  "meanings": [
+   "dialect",
+   "language",
+   "spoken words",
+   "speech",
+   "talk",
+   "words",
+   "conversation",
+   "what sb said"
+  ],
+  "measureWords": [
+   "種",
+   "席",
+   "句",
+   "口",
+   "番"
+  ]
+ },
+ {
+  "word": "东西",
+  "pinyin": "dōng",
+  "otherReadings": [
+   "xī",
+   "dōng",
+   "xi"
+  ],
+  "level": 1,
+  "meanings": [
+   "east and west",
+   "thing",
+   "stuff",
+   "person"
+  ],
+  "measureWords": [
+   "個",
+   "件"
+  ]
+ },
+ {
+  "word": "孩子",
+  "pinyin": "hái",
+  "otherReadings": [
+   "zi"
+  ],
+  "level": 1,
+  "meanings": [
+   "child"
+  ],
+  "measureWords": []
+ },
+ {
+  "word": "起来",
+  "pinyin": "qǐ",
+  "otherReadings": [
+   "lai",
+   "qi lai"
+  ],
+  "level": 1,
+  "meanings": [
+   "to stand up",
+   "to get up",
+   "(after a verb) indicating the beginning and continuation of an action or a state",
+   "indicating an upward movement (e.g. after 站[zhan4])",
+   "bringing things together (e.g. after 收拾[shou1 shi5])",
+   "(after a perception verb, e.g. 看[kan4]) expressing preliminary judgment"
+  ],
+  "measureWords": []
+ },
+ {
+  "word": "这些",
+  "pinyin": "zhè",
+  "otherReadings": [
+   "xiē"
+  ],
+  "level": 1,
+  "meanings": [
+   "these"
+  ],
+  "measureWords": []
+ },
+ {
+  "word": "两",
+  "pinyin": "liǎng",
+  "otherReadings": [],
+  "level": 1,
+  "meanings": [
+   "two",
+   "both",
+   "some",
+   "a few",
+   "tael, unit of weight equal to 50 grams (modern) or 1⁄16 of a catty 斤[jin1] (old)"
+  ],
+  "measureWords": []
+ },
+ {
+  "word": "小孩儿",
+  "pinyin": "xiǎo",
+  "otherReadings": [
+   "hái",
+   "r"
+  ],
+  "level": 1,
+  "meanings": [
+   "erhua variant of 小孩[xiao3 hai2]"
+  ],
+  "measureWords": []
+ },
+ {
+  "word": "错",
+  "pinyin": "Cuò",
+  "otherReadings": [
+   "cuò"
+  ],
+  "level": 1,
+  "meanings": [
+   "surname Cuo",
+   "mistake",
+   "wrong",
+   "bad",
+   "interlocking",
+   "complex",
+   "to grind",
+   "to polish",
+   "to alternate",
+   "to stagger",
+   "to miss",
+   "to let slip",
+   "to evade",
+   "to inlay with gold or silver"
+  ],
+  "measureWords": []
+ },
+ {
+  "word": "还有",
+  "pinyin": "hái",
+  "otherReadings": [
+   "yǒu"
+  ],
+  "level": 1,
+  "meanings": [
+   "furthermore",
+   "in addition",
+   "still",
+   "also"
+  ],
+  "measureWords": []
+ },
+ {
+  "word": "小",
+  "pinyin": "xiǎo",
+  "otherReadings": [],
+  "level": 1,
+  "meanings": [
+   "small",
+   "tiny",
+   "few",
+   "young"
+  ],
+  "measureWords": []
+ },
+ {
+  "word": "中",
+  "pinyin": "Zhōng",
+  "otherReadings": [
+   "zhōng",
+   "zhòng"
+  ],
+  "level": 1,
+  "meanings": [
+   "China",
+   "Chinese",
+   "surname Zhong",
+   "within",
+   "among",
+   "in",
+   "middle",
+   "center",
+   "while (doing sth)",
+   "during",
+   "(dialect) OK",
+   "all right",
+   "to hit (the mark)",
+   "to be hit by",
+   "to suffer",
+   "to win (a prize, a lottery)"
+  ],
+  "measureWords": []
+ },
+ {
+  "word": "叫",
+  "pinyin": "jiào",
+  "otherReadings": [],
+  "level": 1,
+  "meanings": [
+   "to shout",
+   "to call",
+   "to order",
+   "to ask",
+   "to be called",
+   "by (indicates agent in the passive mood)"
+  ],
+  "measureWords": []
+ },
+ {
+  "word": "等",
+  "pinyin": "děng",
+  "otherReadings": [],
+  "level": 1,
+  "meanings": [
+   "class",
+   "rank",
+   "grade",
+   "equal to",
+   "same as",
+   "to wait for",
+   "to await",
+   "et cetera",
+   "and so on",
+   "et al. (and other authors)",
+   "after",
+   "as soon as",
+   "once"
+  ],
+  "measureWords": []
+ },
+ {
+  "word": "一起",
+  "pinyin": "yī",
+  "otherReadings": [
+   "qǐ"
+  ],
+  "level": 1,
+  "meanings": [
+   "in the same place",
+   "together",
+   "with",
+   "altogether (in total)"
+  ],
+  "measureWords": []
+ },
+ {
+  "word": "拿",
+  "pinyin": "ná",
+  "otherReadings": [],
+  "level": 1,
+  "meanings": [
+   "to hold",
+   "to seize",
+   "to catch",
+   "to apprehend",
+   "to take",
+   "(used in the same way as 把[ba3]: to mark the following noun as a direct object)"
+  ],
+  "measureWords": []
+ },
+ {
+  "word": "帮",
+  "pinyin": "bāng",
+  "otherReadings": [],
+  "level": 1,
+  "meanings": [
+   "to help",
+   "to assist",
+   "to support",
+   "for sb (i.e. as a help)",
+   "hired (as worker)",
+   "side (of pail, boat etc)",
+   "outer layer",
+   "upper (of a shoe)",
+   "group",
+   "gang",
+   "clique",
+   "party",
+   "secret society"
+  ],
+  "measureWords": []
+ },
+ {
+  "word": "打",
+  "pinyin": "dá",
+  "otherReadings": [
+   "dǎ"
+  ],
+  "level": 1,
+  "meanings": [
+   "dozen (loanword)",
+   "to beat",
+   "to strike",
+   "to hit",
+   "to break",
+   "to type",
+   "to mix up",
+   "to build",
+   "to fight",
+   "to fetch",
+   "to make",
+   "to tie up",
+   "to issue",
+   "to shoot",
+   "to calculate",
+   "to play (a game)",
+   "since",
+   "from"
+  ],
+  "measureWords": []
+ },
+ {
+  "word": "爱",
+  "pinyin": "ài",
+  "otherReadings": [],
+  "level": 1,
+  "meanings": [
+   "love"
+  ],
+  "measureWords": []
+ },
+ {
+  "word": "时间",
+  "pinyin": "shí",
+  "otherReadings": [
+   "jiān"
+  ],
+  "level": 1,
+  "meanings": [
+   "time",
+   "period"
+  ],
+  "measureWords": [
+   "段"
+  ]
+ },
+ {
+  "word": "年",
+  "pinyin": "Nián",
+  "otherReadings": [
+   "nián"
+  ],
+  "level": 1,
+  "meanings": [
+   "surname Nian",
+   "year",
+   "grain",
+   "harvest (old)"
+  ],
+  "measureWords": [
+   "個"
+  ]
+ },
+ {
+  "word": "请",
+  "pinyin": "qǐng",
+  "otherReadings": [],
+  "level": 1,
+  "meanings": [
+   "to ask",
+   "to invite",
+   "please (do sth)",
+   "to treat (to a meal etc)",
+   "to request"
+  ],
+  "measureWords": []
+ },
+ {
+  "word": "回",
+  "pinyin": "huí",
+  "otherReadings": [],
+  "level": 1,
+  "meanings": [
+   "to circle",
+   "to go back",
+   "to turn around",
+   "to answer",
+   "to return",
+   "to revolve",
+   "Hui ethnic group (Chinese Muslims)",
+   "time",
+   "classifier for acts of a play",
+   "section or chapter (of a classic book)",
+   "to curve"
+  ],
+  "measureWords": []
+ },
+ {
+  "word": "工作",
+  "pinyin": "gōng",
+  "otherReadings": [
+   "zuò"
+  ],
+  "level": 1,
+  "meanings": [
+   "to work",
+   "(of a machine) to operate",
+   "job",
+   "work",
+   "task"
+  ],
+  "measureWords": [
+   "個",
+   "份",
+   "項"
+  ]
+ },
+ {
+  "word": "见",
+  "pinyin": "jiàn",
+  "otherReadings": [
+   "xiàn"
+  ],
+  "level": 1,
+  "meanings": [
+   "to see",
+   "to meet",
+   "to appear (to be sth)",
+   "to interview",
+   "to appear",
+   "also written 現|现[xian4]"
+  ],
+  "measureWords": []
+ },
+ {
+  "word": "钱",
+  "pinyin": "Qián",
+  "otherReadings": [
+   "qián"
+  ],
+  "level": 1,
+  "meanings": [
+   "surname Qian",
+   "coin",
+   "money",
+   "unit of weight, one tenth of a tael 兩|两[liang3]"
+  ],
+  "measureWords": [
+   "筆"
+  ]
+ },
+ {
+  "word": "一样",
+  "pinyin": "yī",
+  "otherReadings": [
+   "yàng"
+  ],
+  "level": 1,
+  "meanings": [
+   "same",
+   "like",
+   "equal to",
+   "the same as",
+   "just like"
+  ],
+  "measureWords": []
+ },
+ {
+  "word": "吃",
+  "pinyin": "chī",
+  "otherReadings": [],
+  "level": 1,
+  "meanings": [
+   "to eat",
+   "to consume",
+   "to eat at (a cafeteria etc)",
+   "to eradicate",
+   "to destroy",
+   "to absorb",
+   "to suffer",
+   "to stammer (Taiwan pr. for this sense is [ji2])"
+  ],
+  "measureWords": []
+ },
+ {
+  "word": "开",
+  "pinyin": "kāi",
+  "otherReadings": [],
+  "level": 1,
+  "meanings": [
+   "to open",
+   "to start",
+   "to turn on",
+   "to boil",
+   "to write out (a prescription, check, invoice etc)",
+   "to operate (a vehicle)",
+   "carat (gold)",
+   "abbr. for Kelvin, 開爾文|开尔文[Kai1 er3 wen2]",
+   "abbr. for 開本|开本[kai1 ben3], book format"
+  ],
+  "measureWords": []
+ },
+ {
+  "word": "家",
+  "pinyin": "jiā",
+  "otherReadings": [
+   "Jiā"
+  ],
+  "level": 1,
+  "meanings": [
+   "home",
+   "family",
+   "(polite) my (sister, uncle etc)",
+   "classifier for families or businesses",
+   "refers to the philosophical schools of pre-Han China",
+   "noun suffix for a specialist in some activity, such as a musician or revolutionary, corresponding to English -ist, -er, -ary or -ian",
+   "surname Jia"
+  ],
+  "measureWords": [
+   "個"
+  ]
+ },
+ {
+  "word": "非常",
+  "pinyin": "fēi",
+  "otherReadings": [
+   "cháng"
+  ],
+  "level": 1,
+  "meanings": [
+   "very",
+   "very much",
+   "unusual",
+   "extraordinary"
+  ],
+  "measureWords": []
+ },
+ {
+  "word": "看到",
+  "pinyin": "kàn",
+  "otherReadings": [
+   "dào"
+  ],
+  "level": 1,
+  "meanings": [
+   "view, receive, ken, observe, lamp, catch, see, take in, watch, chatter away, lay_eyes_on, boast, brag, shoot the breeze, spy, catch sight of, catch sight of"
+  ],
+  "measureWords": []
+ },
+ {
+  "word": "那些",
+  "pinyin": "nà",
+  "otherReadings": [
+   "xiē"
+  ],
+  "level": 1,
+  "meanings": [
+   "those"
+  ],
+  "measureWords": []
+ },
+ {
+  "word": "哪",
+  "pinyin": "nǎ",
+  "otherReadings": [
+   "na",
+   "něi"
+  ],
+  "level": 1,
+  "meanings": [
+   "how",
+   "which",
+   "(particle equivalent to 啊 after noun ending in -n)",
+   "which? (interrogative, followed by classifier or numeral-classifier)"
+  ],
+  "measureWords": []
+ },
+ {
+  "word": "行",
+  "pinyin": "háng",
+  "otherReadings": [
+   "xíng"
+  ],
+  "level": 1,
+  "meanings": [
+   "a row",
+   "series",
+   "age order (of brothers)",
+   "profession",
+   "professional",
+   "relating to company",
+   "to walk",
+   "to go",
+   "to travel",
+   "a visit",
+   "temporary",
+   "makeshift",
+   "current",
+   "in circulation",
+   "to do",
+   "to perform",
+   "capable",
+   "competent",
+   "effective",
+   "all right",
+   "OK!",
+   "will do",
+   "behavior",
+   "conduct",
+   "Taiwan pr. [xing4] for the behavior-conduct sense"
+  ],
+  "measureWords": []
+ },
+ {
+  "word": "朋友",
+  "pinyin": "péng",
+  "otherReadings": [
+   "you"
+  ],
+  "level": 1,
+  "meanings": [
+   "friend"
+  ],
+  "measureWords": [
+   "個",
+   "位"
+  ]
+ },
+ {
+  "word": "妈妈",
+  "pinyin": "mā",
+  "otherReadings": [
+   "ma"
+  ],
+  "level": 1,
+  "meanings": [
+   "mama",
+   "mommy",
+   "mother"
+  ],
+  "measureWords": [
+   "個",
+   "位"
+  ]
+ },
+ {
+  "word": "前",
+  "pinyin": "qián",
+  "otherReadings": [],
+  "level": 1,
+  "meanings": [
+   "front",
+   "forward",
+   "ahead",
+   "first",
+   "top (followed by a number)",
+   "future",
+   "ago",
+   "before",
+   "BC (e.g. 前293年)",
+   "former",
+   "formerly"
+  ],
+  "measureWords": []
+ },
+ {
+  "word": "这儿",
+  "pinyin": "zhè",
+  "otherReadings": [
+   "r"
+  ],
+  "level": 1,
+  "meanings": [
+   "here"
+  ],
+  "measureWords": []
+ },
+ {
+  "word": "今天",
+  "pinyin": "jīn",
+  "otherReadings": [
+   "tiān"
+  ],
+  "level": 1,
+  "meanings": [
+   "today",
+   "at the present",
+   "now"
+  ],
+  "measureWords": []
+ },
+ {
+  "word": "明白",
+  "pinyin": "míng",
+  "otherReadings": [
+   "bai"
+  ],
+  "level": 1,
+  "meanings": [
+   "clear",
+   "obvious",
+   "unequivocal",
+   "to understand",
+   "to realize"
+  ],
+  "measureWords": []
+ },
+ {
+  "word": "车",
+  "pinyin": "Chē",
+  "otherReadings": [
+   "chē",
+   "jū"
+  ],
+  "level": 1,
+  "meanings": [
+   "surname Che",
+   "car",
+   "vehicle",
+   "machine",
+   "to shape with a lathe",
+   "war chariot (archaic)",
+   "rook (in Chinese chess)",
+   "rook (in chess)"
+  ],
+  "measureWords": [
+   "輛"
+  ]
+ },
+ {
+  "word": "地方",
+  "pinyin": "dì",
+  "otherReadings": [
+   "fāng",
+   "dì",
+   "fang"
+  ],
+  "level": 1,
+  "meanings": [
+   "region",
+   "regional (away from the central administration)",
+   "local",
+   "area",
+   "place",
+   "space",
+   "room",
+   "territory"
+  ],
+  "measureWords": [
+   "處",
+   "個",
+   "塊"
+  ]
+ },
+ {
+  "word": "几",
+  "pinyin": "jī",
+  "otherReadings": [
+   "jǐ"
+  ],
+  "level": 1,
+  "meanings": [
+   "small table",
+   "almost",
+   "how much",
+   "how many",
+   "several",
+   "a few"
+  ],
+  "measureWords": []
+ },
+ {
+  "word": "回来",
+  "pinyin": "huí",
+  "otherReadings": [
+   "lai"
+  ],
+  "level": 1,
+  "meanings": [
+   "to return",
+   "to come back"
+  ],
+  "measureWords": []
+ },
+ {
+  "word": "准备",
+  "pinyin": "zhǔn",
+  "otherReadings": [
+   "bèi"
+  ],
+  "level": 1,
+  "meanings": [
+   "preparation",
+   "to prepare",
+   "to intend",
+   "to be about to",
+   "reserve (fund)"
+  ],
+  "measureWords": []
+ },
+ {
+  "word": "找到",
+  "pinyin": "zhǎo",
+  "otherReadings": [
+   "dào"
+  ],
+  "level": 1,
+  "meanings": [
+   "to find"
+  ],
+  "measureWords": []
+ },
+ {
+  "word": "后",
+  "pinyin": "Hòu",
+  "otherReadings": [
+   "hòu"
+  ],
+  "level": 1,
+  "meanings": [
+   "surname Hou",
+   "empress",
+   "queen",
+   "back",
+   "behind",
+   "rear",
+   "afterwards",
+   "after",
+   "later"
+  ],
+  "measureWords": []
+ },
+ {
+  "word": "爸爸",
+  "pinyin": "bà",
+  "otherReadings": [
+   "ba"
+  ],
+  "level": 1,
+  "meanings": [
+   "(informal) father"
+  ],
+  "measureWords": [
+   "個",
+   "位"
+  ]
+ },
+ {
+  "word": "比",
+  "pinyin": "Bǐ",
+  "otherReadings": [
+   "bǐ",
+   "bì"
+  ],
+  "level": 1,
+  "meanings": [
+   "Belgium",
+   "Belgian",
+   "abbr. for 比利時|比利时[Bi3 li4 shi2]",
+   "(particle used for comparison and '-er than')",
+   "to compare",
+   "to contrast",
+   "to gesture (with hands)",
+   "ratio",
+   "to associate with",
+   "to be near"
+  ],
+  "measureWords": []
+ },
+ {
+  "word": "出来",
+  "pinyin": "chū",
+  "otherReadings": [
+   "lái",
+   "chu lai"
+  ],
+  "level": 1,
+  "meanings": [
+   "to come out",
+   "to appear",
+   "to arise",
+   "(after a verb, indicates coming out, completion of an action, or ability to discern or detect)"
+  ],
+  "measureWords": []
+ },
+ {
+  "word": "对不起",
+  "pinyin": "duì",
+  "otherReadings": [
+   "bu",
+   "qǐ"
+  ],
+  "level": 1,
+  "meanings": [
+   "unworthy",
+   "to let down",
+   "I'm sorry",
+   "excuse me",
+   "pardon me",
+   "if you please",
+   "sorry? (please repeat)"
+  ],
+  "measureWords": []
+ },
+ {
+  "word": "问",
+  "pinyin": "wèn",
+  "otherReadings": [],
+  "level": 1,
+  "meanings": [
+   "to ask"
+  ],
+  "measureWords": []
+ },
+ {
+  "word": "起",
+  "pinyin": "qǐ",
+  "otherReadings": [],
+  "level": 1,
+  "meanings": [
+   "to rise",
+   "to raise",
+   "to get up",
+   "to set out",
+   "to start",
+   "to appear",
+   "to launch",
+   "to initiate (action)",
+   "to draft",
+   "to establish",
+   "to get (from a depot or counter)",
+   "verb suffix, to start",
+   "starting from (a time, place, price etc)",
+   "classifier for occurrences or unpredictable events: case, instance",
+   "classifier for groups: batch, group"
+  ],
+  "measureWords": []
+ },
+ {
+  "word": "还是",
+  "pinyin": "hái",
+  "otherReadings": [
+   "shi"
+  ],
+  "level": 1,
+  "meanings": [
+   "or",
+   "still",
+   "nevertheless",
+   "had better"
+  ],
+  "measureWords": []
+ },
+ {
+  "word": "住",
+  "pinyin": "zhù",
+  "otherReadings": [],
+  "level": 1,
+  "meanings": [
+   "to live",
+   "to dwell",
+   "to stay",
+   "to reside",
+   "to stop",
+   "(suffix indicating firmness, steadiness, or coming to a halt)"
+  ],
+  "measureWords": []
+ },
+ {
+  "word": "正",
+  "pinyin": "zhēng",
+  "otherReadings": [
+   "zhèng"
+  ],
+  "level": 1,
+  "meanings": [
+   "first month of the lunar year",
+   "straight",
+   "upright",
+   "proper",
+   "main",
+   "principal",
+   "to correct",
+   "to rectify",
+   "exactly",
+   "just (at that time)",
+   "right (in that place)",
+   "(math.) positive"
+  ],
+  "measureWords": []
+ },
+ {
+  "word": "放",
+  "pinyin": "fàng",
+  "otherReadings": [],
+  "level": 1,
+  "meanings": [
+   "to put",
+   "to place",
+   "to release",
+   "to free",
+   "to let go",
+   "to let out",
+   "to set off (fireworks)"
+  ],
+  "measureWords": []
+ },
+ {
+  "word": "请坐",
+  "pinyin": "qǐng",
+  "otherReadings": [
+   "zuò"
+  ],
+  "level": 1,
+  "meanings": [
+   "Sitting"
+  ],
+  "measureWords": []
+ },
+ {
+  "word": "电话",
+  "pinyin": "diàn",
+  "otherReadings": [
+   "huà"
+  ],
+  "level": 1,
+  "meanings": [
+   "telephone",
+   "phone call",
+   "phone number"
+  ],
+  "measureWords": [
+   "部",
+   "通"
+  ]
+ },
+ {
+  "word": "地",
+  "pinyin": "de",
+  "otherReadings": [
+   "dì"
+  ],
+  "level": 1,
+  "meanings": [
+   "-ly",
+   "structural particle: used before a verb or adjective, linking it to preceding modifying adverbial adjunct",
+   "earth",
+   "ground",
+   "field",
+   "place",
+   "land"
+  ],
+  "measureWords": [
+   "片"
+  ]
+ },
+ {
+  "word": "进",
+  "pinyin": "jìn",
+  "otherReadings": [],
+  "level": 1,
+  "meanings": [
+   "to go forward",
+   "to advance",
+   "to go in",
+   "to enter",
+   "to put in",
+   "to submit",
+   "to take in",
+   "to admit",
+   "(math.) base of a number system",
+   "classifier for sections in a building or residential compound"
+  ],
+  "measureWords": []
+ },
+ {
+  "word": "新",
+  "pinyin": "Xīn",
+  "otherReadings": [
+   "xīn"
+  ],
+  "level": 1,
+  "meanings": [
+   "abbr. for Xinjiang 新疆[Xin1 jiang1] or Singapore 新加坡[Xin1 jia1 po1]",
+   "surname Xin",
+   "new",
+   "newly",
+   "meso- (chemistry)"
+  ],
+  "measureWords": []
+ },
+ {
+  "word": "您",
+  "pinyin": "nín",
+  "otherReadings": [],
+  "level": 1,
+  "meanings": [
+   "you (courteous, as opposed to informal 你[ni3])"
+  ],
+  "measureWords": []
+ },
+ {
+  "word": "一些",
+  "pinyin": "yī",
+  "otherReadings": [
+   "xiē"
+  ],
+  "level": 1,
+  "meanings": [
+   "some",
+   "a few",
+   "a little"
+  ],
+  "measureWords": []
+ },
+ {
+  "word": "三",
+  "pinyin": "Sān",
+  "otherReadings": [
+   "sān"
+  ],
+  "level": 1,
+  "meanings": [
+   "surname San",
+   "three",
+   "3"
+  ],
+  "measureWords": []
+ },
+ {
+  "word": "那里",
+  "pinyin": "nà",
+  "otherReadings": [
+   "li"
+  ],
+  "level": 1,
+  "meanings": [
+   "there",
+   "that place",
+   "also written 那裡|那里"
+  ],
+  "measureWords": []
+ },
+ {
+  "word": "高兴",
+  "pinyin": "gāo",
+  "otherReadings": [
+   "xìng"
+  ],
+  "level": 1,
+  "meanings": [
+   "happy",
+   "glad",
+   "willing (to do sth)",
+   "in a cheerful mood"
+  ],
+  "measureWords": []
+ },
+ {
+  "word": "老",
+  "pinyin": "lǎo",
+  "otherReadings": [],
+  "level": 1,
+  "meanings": [
+   "prefix used before the surname of a person or a numeral indicating the order of birth of the children in a family or to indicate affection or familiarity",
+   "old (of people)",
+   "venerable (person)",
+   "experienced",
+   "of long standing",
+   "always",
+   "all the time",
+   "of the past",
+   "very",
+   "outdated",
+   "(of meat etc) tough"
+  ],
+  "measureWords": []
+ },
+ {
+  "word": "先",
+  "pinyin": "xiān",
+  "otherReadings": [],
+  "level": 1,
+  "meanings": [
+   "early",
+   "prior",
+   "former",
+   "in advance",
+   "first"
+  ],
+  "measureWords": []
+ },
+ {
+  "word": "买",
+  "pinyin": "mǎi",
+  "otherReadings": [],
+  "level": 1,
+  "meanings": [
+   "to buy",
+   "to purchase"
+  ],
+  "measureWords": []
+ },
+ {
+  "word": "医生",
+  "pinyin": "yī",
+  "otherReadings": [
+   "shēng"
+  ],
+  "level": 1,
+  "meanings": [
+   "doctor"
+  ],
+  "measureWords": [
+   "個",
+   "位",
+   "名"
+  ]
+ },
+ {
+  "word": "最后",
+  "pinyin": "zuì",
+  "otherReadings": [
+   "hòu"
+  ],
+  "level": 1,
+  "meanings": [
+   "final",
+   "last",
+   "finally",
+   "ultimate"
+  ],
+  "measureWords": []
+ },
+ {
+  "word": "手",
+  "pinyin": "shǒu",
+  "otherReadings": [],
+  "level": 1,
+  "meanings": [
+   "hand",
+   "(formal) to hold",
+   "person engaged in certain types of work",
+   "person skilled in certain types of work",
+   "personal(ly)",
+   "convenient",
+   "classifier for skill"
+  ],
+  "measureWords": [
+   "雙",
+   "隻"
+  ]
+ },
+ {
+  "word": "哪儿",
+  "pinyin": "nǎ",
+  "otherReadings": [
+   "r"
+  ],
+  "level": 1,
+  "meanings": [
+   "where?",
+   "wherever",
+   "anywhere"
+  ],
+  "measureWords": []
+ },
+ {
+  "word": "女人",
+  "pinyin": "nǔ",
+  "otherReadings": [
+   "rén",
+   "nǔ",
+   "ren"
+  ],
+  "level": 1,
+  "meanings": [
+   "woman",
+   "wife"
+  ],
+  "measureWords": []
+ },
+ {
+  "word": "名字",
+  "pinyin": "míng",
+  "otherReadings": [
+   "zi"
+  ],
+  "level": 1,
+  "meanings": [
+   "name (of a person or thing)"
+  ],
+  "measureWords": [
+   "個"
+  ]
+ },
+ {
+  "word": "认识",
+  "pinyin": "rèn",
+  "otherReadings": [
+   "shi"
+  ],
+  "level": 1,
+  "meanings": [
+   "to know",
+   "to recognize",
+   "to be familiar with",
+   "to get acquainted with sb",
+   "knowledge",
+   "understanding",
+   "awareness",
+   "cognition"
+  ],
+  "measureWords": []
+ },
+ {
+  "word": "坐",
+  "pinyin": "Zuò",
+  "otherReadings": [
+   "zuò"
+  ],
+  "level": 1,
+  "meanings": [
+   "surname Zuo",
+   "to sit",
+   "to take a seat",
+   "to take (a bus, airplane etc)",
+   "to bear fruit"
+  ],
+  "measureWords": []
+ },
+ {
+  "word": "喝",
+  "pinyin": "hē",
+  "otherReadings": [
+   "hè"
+  ],
+  "level": 1,
+  "meanings": [
+   "to drink",
+   "My goodness!",
+   "to shout loudly"
+  ],
+  "measureWords": []
+ },
+ {
+  "word": "记得",
+  "pinyin": "jì",
+  "otherReadings": [
+   "de"
+  ],
+  "level": 1,
+  "meanings": [
+   "to remember"
+  ],
+  "measureWords": []
+ },
+ {
+  "word": "写",
+  "pinyin": "xiě",
+  "otherReadings": [],
+  "level": 1,
+  "meanings": [
+   "to write"
+  ],
+  "measureWords": []
+ },
+ {
+  "word": "穿",
+  "pinyin": "chuān",
+  "otherReadings": [],
+  "level": 1,
+  "meanings": [
+   "to wear",
+   "to put on",
+   "to dress",
+   "to bore through",
+   "to pierce",
+   "to perforate",
+   "to penetrate",
+   "to pass through",
+   "to thread"
+  ],
+  "measureWords": []
+ },
+ {
+  "word": "哪里",
+  "pinyin": "nǎ",
+  "otherReadings": [
+   "lǐ"
+  ],
+  "level": 1,
+  "meanings": [
+   "where?",
+   "somewhere",
+   "anywhere",
+   "wherever",
+   "nowhere (negative answer to question)",
+   "humble expression denying compliment",
+   "also written 哪裡|哪里"
+  ],
+  "measureWords": []
+ },
+ {
+  "word": "送",
+  "pinyin": "sòng",
+  "otherReadings": [],
+  "level": 1,
+  "meanings": [
+   "to deliver",
+   "to carry",
+   "to give (as a present)",
+   "to present (with)",
+   "to see off",
+   "to send"
+  ],
+  "measureWords": []
+ },
+ {
+  "word": "跑",
+  "pinyin": "páo",
+  "otherReadings": [
+   "pǎo"
+  ],
+  "level": 1,
+  "meanings": [
+   "(of an animal) to paw (the ground)",
+   "to run",
+   "to run away",
+   "to escape",
+   "to run around (on errands etc)",
+   "(of a gas or liquid) to leak or evaporate",
+   "(verb complement) away",
+   "off"
+  ],
+  "measureWords": []
+ },
+ {
+  "word": "月",
+  "pinyin": "yuè",
+  "otherReadings": [],
+  "level": 1,
+  "meanings": [
+   "moon",
+   "month",
+   "monthly"
+  ],
+  "measureWords": [
+   "個",
+   "輪"
+  ]
+ },
+ {
+  "word": "早",
+  "pinyin": "zǎo",
+  "otherReadings": [],
+  "level": 1,
+  "meanings": [
+   "early",
+   "morning",
+   "Good morning!",
+   "long ago",
+   "prematurely"
+  ],
+  "measureWords": []
+ },
+ {
+  "word": "号",
+  "pinyin": "háo",
+  "otherReadings": [
+   "hào"
+  ],
+  "level": 1,
+  "meanings": [
+   "roar",
+   "cry",
+   "ordinal number",
+   "day of a month",
+   "mark",
+   "sign",
+   "business establishment",
+   "size",
+   "ship suffix",
+   "horn (wind instrument)",
+   "bugle call",
+   "assumed name",
+   "to take a pulse",
+   "classifier used to indicate number of people"
+  ],
+  "measureWords": [
+   "個"
+  ]
+ },
+ {
+  "word": "小时",
+  "pinyin": "xiǎo",
+  "otherReadings": [
+   "shí"
+  ],
+  "level": 1,
+  "meanings": [
+   "hour"
+  ],
+  "measureWords": [
+   "個"
+  ]
+ },
+ {
+  "word": "重要",
+  "pinyin": "zhòng",
+  "otherReadings": [
+   "yào"
+  ],
+  "level": 1,
+  "meanings": [
+   "important",
+   "significant",
+   "major"
+  ],
+  "measureWords": []
+ },
+ {
+  "word": "别人",
+  "pinyin": "bié",
+  "otherReadings": [
+   "ren"
+  ],
+  "level": 1,
+  "meanings": [
+   "other people",
+   "others",
+   "other person"
+  ],
+  "measureWords": []
+ },
+ {
+  "word": "男人",
+  "pinyin": "nán",
+  "otherReadings": [
+   "rén"
+  ],
+  "level": 1,
+  "meanings": [
+   "a man",
+   "a male",
+   "men"
+  ],
+  "measureWords": [
+   "個"
+  ]
+ },
+ {
+  "word": "岁",
+  "pinyin": "suì",
+  "otherReadings": [],
+  "level": 1,
+  "meanings": [
+   "years old",
+   "classifier for years (of age)",
+   "year",
+   "year (of crop harvests)"
+  ],
+  "measureWords": []
+ },
+ {
+  "word": "出去",
+  "pinyin": "chū",
+  "otherReadings": [
+   "qù"
+  ],
+  "level": 1,
+  "meanings": [
+   "to go out"
+  ],
+  "measureWords": []
+ },
+ {
+  "word": "看见",
+  "pinyin": "kàn",
+  "otherReadings": [
+   "jiàn"
+  ],
+  "level": 1,
+  "meanings": [
+   "to see",
+   "to catch sight of"
+  ],
+  "measureWords": []
+ },
+ {
+  "word": "打电话",
+  "pinyin": "dǎ",
+  "otherReadings": [
+   "diàn",
+   "huà"
+  ],
+  "level": 1,
+  "meanings": [
+   "to make a telephone call"
+  ],
+  "measureWords": []
+ },
+ {
+  "word": "得到",
+  "pinyin": "dé",
+  "otherReadings": [
+   "dào"
+  ],
+  "level": 1,
+  "meanings": [
+   "to get",
+   "to obtain",
+   "to receive"
+  ],
+  "measureWords": []
+ },
+ {
+  "word": "儿子",
+  "pinyin": "ér",
+  "otherReadings": [
+   "zi"
+  ],
+  "level": 1,
+  "meanings": [
+   "son"
+  ],
+  "measureWords": []
+ },
+ {
+  "word": "再见",
+  "pinyin": "zài",
+  "otherReadings": [
+   "jiàn"
+  ],
+  "level": 1,
+  "meanings": [
+   "goodbye",
+   "see you again later"
+  ],
+  "measureWords": []
+ },
+ {
+  "word": "本",
+  "pinyin": "běn",
+  "otherReadings": [],
+  "level": 1,
+  "meanings": [
+   "root",
+   "stem",
+   "origin",
+   "source",
+   "this",
+   "the current",
+   "original",
+   "inherent",
+   "originally",
+   "classifier for books, periodicals, files etc"
+  ],
+  "measureWords": []
+ },
+ {
+  "word": "马上",
+  "pinyin": "mǎ",
+  "otherReadings": [
+   "shàng"
+  ],
+  "level": 1,
+  "meanings": [
+   "at once",
+   "right away",
+   "immediately",
+   "on horseback (i.e. by military force)"
+  ],
+  "measureWords": []
+ },
+ {
+  "word": "那儿",
+  "pinyin": "nà",
+  "otherReadings": [
+   "r"
+  ],
+  "level": 1,
+  "meanings": [
+   "there"
+  ],
+  "measureWords": []
+ },
+ {
+  "word": "难",
+  "pinyin": "nán",
+  "otherReadings": [
+   "nàn"
+  ],
+  "level": 1,
+  "meanings": [
+   "difficult (to...)",
+   "problem",
+   "difficulty",
+   "difficult",
+   "not good",
+   "disaster",
+   "distress",
+   "to scold"
+  ],
+  "measureWords": []
+ },
+ {
+  "word": "明天",
+  "pinyin": "míng",
+  "otherReadings": [
+   "tiān"
+  ],
+  "level": 1,
+  "meanings": [
+   "tomorrow"
+  ],
+  "measureWords": []
+ },
+ {
+  "word": "站",
+  "pinyin": "zhàn",
+  "otherReadings": [],
+  "level": 1,
+  "meanings": [
+   "station",
+   "to stand",
+   "to halt",
+   "to stop",
+   "branch of a company or organization",
+   "website"
+  ],
+  "measureWords": []
+ },
+ {
+  "word": "多少",
+  "pinyin": "duō",
+  "otherReadings": [
+   "shǎo",
+   "duō",
+   "shao"
+  ],
+  "level": 1,
+  "meanings": [
+   "number",
+   "amount",
+   "somewhat",
+   "how much",
+   "how many",
+   "which (number)",
+   "as much as"
+  ],
+  "measureWords": []
+ },
+ {
+  "word": "晚上",
+  "pinyin": "wǎn",
+  "otherReadings": [
+   "shang"
+  ],
+  "level": 1,
+  "meanings": [
+   "evening",
+   "night",
+   "in the evening"
+  ],
+  "measureWords": [
+   "個"
+  ]
+ },
+ {
+  "word": "没什么",
+  "pinyin": "méi",
+  "otherReadings": [
+   "shén",
+   "me"
+  ],
+  "level": 1,
+  "meanings": [
+   "nothing",
+   "it doesn't matter",
+   "it's nothing",
+   "never mind"
+  ],
+  "measureWords": []
+ },
+ {
+  "word": "块",
+  "pinyin": "kuài",
+  "otherReadings": [],
+  "level": 1,
+  "meanings": [
+   "lump (of earth)",
+   "chunk",
+   "piece",
+   "classifier for pieces of cloth, cake, soap etc",
+   "(coll.) classifier for money and currency units"
+  ],
+  "measureWords": []
+ },
+ {
+  "word": "回家",
+  "pinyin": "huí",
+  "otherReadings": [
+   "jiā"
+  ],
+  "level": 1,
+  "meanings": [
+   "to return home"
+  ],
+  "measureWords": []
+ },
+ {
+  "word": "说话",
+  "pinyin": "shuō",
+  "otherReadings": [
+   "huà"
+  ],
+  "level": 1,
+  "meanings": [
+   "to speak",
+   "to say",
+   "to talk",
+   "to gossip",
+   "to tell stories",
+   "talk",
+   "word"
+  ],
+  "measureWords": []
+ },
+ {
+  "word": "花",
+  "pinyin": "Huā",
+  "otherReadings": [
+   "huā"
+  ],
+  "level": 1,
+  "meanings": [
+   "surname Hua",
+   "flower",
+   "blossom",
+   "fancy pattern",
+   "florid",
+   "to spend (money, time)"
+  ],
+  "measureWords": [
+   "朵",
+   "支",
+   "束",
+   "把",
+   "盆",
+   "簇"
+  ]
+ },
+ {
+  "word": "她们",
+  "pinyin": "tā",
+  "otherReadings": [
+   "men"
+  ],
+  "level": 1,
+  "meanings": [
+   "they",
+   "them (for females)"
+  ],
+  "measureWords": []
+ },
+ {
+  "word": "有些",
+  "pinyin": "yǒu",
+  "otherReadings": [
+   "xiē"
+  ],
+  "level": 1,
+  "meanings": [
+   "some",
+   "somewhat"
+  ],
+  "measureWords": []
+ },
+ {
+  "word": "门",
+  "pinyin": "Mén",
+  "otherReadings": [
+   "mén"
+  ],
+  "level": 1,
+  "meanings": [
+   "surname Men",
+   "gate",
+   "door",
+   "gateway",
+   "doorway",
+   "opening",
+   "valve",
+   "switch",
+   "way to do something",
+   "knack",
+   "family",
+   "house",
+   "(religious) sect",
+   "school (of thought)",
+   "class",
+   "category",
+   "phylum or division (taxonomy)",
+   "classifier for large guns",
+   "classifier for lessons, subjects, branches of technology",
+   "(suffix) -gate (i.e. scandal",
+   "derived from Watergate)"
+  ],
+  "measureWords": [
+   "扇",
+   "個"
+  ]
+ },
+ {
+  "word": "女儿",
+  "pinyin": "nǔ",
+  "otherReadings": [
+   "ér"
+  ],
+  "level": 1,
+  "meanings": [
+   "daughter"
+  ],
+  "measureWords": []
+ },
+ {
+  "word": "小姐",
+  "pinyin": "xiǎo",
+  "otherReadings": [
+   "jie"
+  ],
+  "level": 1,
+  "meanings": [
+   "young lady",
+   "miss",
+   "(slang) prostitute"
+  ],
+  "measureWords": [
+   "個",
+   "位"
+  ]
+ },
+ {
+  "word": "动",
+  "pinyin": "dòng",
+  "otherReadings": [],
+  "level": 1,
+  "meanings": [
+   "(of sth) to move",
+   "to set in movement",
+   "to displace",
+   "to touch",
+   "to make use of",
+   "to stir (emotions)",
+   "to alter",
+   "abbr. for 動詞|动词[dong4 ci2], verb"
+  ],
+  "measureWords": []
+ },
+ {
+  "word": "女",
+  "pinyin": "nǚ",
+  "otherReadings": [
+   "rǔ"
+  ],
+  "level": 1,
+  "meanings": [
+   "female",
+   "woman",
+   "daughter"
+  ],
+  "measureWords": []
+ },
+ {
+  "word": "忙",
+  "pinyin": "máng",
+  "otherReadings": [],
+  "level": 1,
+  "meanings": [
+   "busy",
+   "hurriedly",
+   "to hurry",
+   "to rush"
+  ],
+  "measureWords": []
+ },
+ {
+  "word": "房子",
+  "pinyin": "fáng",
+  "otherReadings": [
+   "zi"
+  ],
+  "level": 1,
+  "meanings": [
+   "house",
+   "building (single- or two-story)",
+   "apartment",
+   "room"
+  ],
+  "measureWords": [
+   "棟",
+   "幢",
+   "座",
+   "套"
+  ]
+ },
+ {
+  "word": "衣服",
+  "pinyin": "yī",
+  "otherReadings": [
+   "fu"
+  ],
+  "level": 1,
+  "meanings": [
+   "clothes"
+  ],
+  "measureWords": [
+   "件",
+   "套"
+  ]
+ },
+ {
+  "word": "睡",
+  "pinyin": "shuì",
+  "otherReadings": [],
+  "level": 1,
+  "meanings": [
+   "to sleep",
+   "to lie down"
+  ],
+  "measureWords": []
+ },
+ {
+  "word": "回去",
+  "pinyin": "huí",
+  "otherReadings": [
+   "qu"
+  ],
+  "level": 1,
+  "meanings": [
+   "to return",
+   "to go back"
+  ],
+  "measureWords": []
+ },
+ {
+  "word": "晚",
+  "pinyin": "wǎn",
+  "otherReadings": [],
+  "level": 1,
+  "meanings": [
+   "evening",
+   "night",
+   "late"
+  ],
+  "measureWords": []
+ },
+ {
+  "word": "坏",
+  "pinyin": "huài",
+  "otherReadings": [],
+  "level": 1,
+  "meanings": [
+   "bad",
+   "spoiled",
+   "broken",
+   "to break down",
+   "(suffix) to the utmost"
+  ],
+  "measureWords": []
+ },
+ {
+  "word": "水",
+  "pinyin": "Shuǐ",
+  "otherReadings": [
+   "shuǐ"
+  ],
+  "level": 1,
+  "meanings": [
+   "surname Shui",
+   "water",
+   "river",
+   "liquid",
+   "beverage",
+   "additional charges or income",
+   "(of clothes) classifier for number of washes"
+  ],
+  "measureWords": []
+ },
+ {
+  "word": "杯",
+  "pinyin": "bēi",
+  "otherReadings": [],
+  "level": 1,
+  "meanings": [
+   "cup",
+   "trophy cup",
+   "classifier for certain containers of liquids: glass, cup"
+  ],
+  "measureWords": []
+ },
+ {
+  "word": "学校",
+  "pinyin": "xué",
+  "otherReadings": [
+   "xiào"
+  ],
+  "level": 1,
+  "meanings": [
+   "school"
+  ],
+  "measureWords": [
+   "所"
+  ]
+ },
+ {
+  "word": "高",
+  "pinyin": "Gāo",
+  "otherReadings": [
+   "gāo"
+  ],
+  "level": 1,
+  "meanings": [
+   "surname Gao",
+   "high",
+   "tall",
+   "above average",
+   "loud",
+   "your (honorific)"
+  ],
+  "measureWords": []
+ },
+ {
+  "word": "电影",
+  "pinyin": "diàn",
+  "otherReadings": [
+   "yǐng"
+  ],
+  "level": 1,
+  "meanings": [
+   "movie",
+   "film"
+  ],
+  "measureWords": [
+   "部",
+   "片",
+   "幕",
+   "場"
+  ]
+ },
+ {
+  "word": "试",
+  "pinyin": "shì",
+  "otherReadings": [],
+  "level": 1,
+  "meanings": [
+   "to test",
+   "to try",
+   "experiment",
+   "examination",
+   "test"
+  ],
+  "measureWords": []
+ },
+ {
+  "word": "身上",
+  "pinyin": "shēn",
+  "otherReadings": [
+   "shang"
+  ],
+  "level": 1,
+  "meanings": [
+   "on the body",
+   "at hand",
+   "among"
+  ],
+  "measureWords": []
+ },
+ {
+  "word": "房间",
+  "pinyin": "fáng",
+  "otherReadings": [
+   "jiān"
+  ],
+  "level": 1,
+  "meanings": [
+   "room"
+  ],
+  "measureWords": [
+   "間",
+   "個"
+  ]
+ },
+ {
+  "word": "书",
+  "pinyin": "Shū",
+  "otherReadings": [
+   "shū"
+  ],
+  "level": 1,
+  "meanings": [
+   "abbr. for 書經|书经[Shu1 jing1]",
+   "book",
+   "letter",
+   "document",
+   "to write"
+  ],
+  "measureWords": [
+   "本",
+   "冊",
+   "部"
+  ]
+ },
+ {
+  "word": "球",
+  "pinyin": "qiú",
+  "otherReadings": [],
+  "level": 1,
+  "meanings": [
+   "ball",
+   "sphere",
+   "globe",
+   "ball game",
+   "match"
+  ],
+  "measureWords": [
+   "個",
+   "場"
+  ]
+ },
+ {
+  "word": "忘",
+  "pinyin": "wàng",
+  "otherReadings": [],
+  "level": 1,
+  "meanings": [
+   "to forget",
+   "to overlook",
+   "to neglect"
+  ],
+  "measureWords": []
+ },
+ {
+  "word": "进来",
+  "pinyin": "jìn",
+  "otherReadings": [
+   "lái"
+  ],
+  "level": 1,
+  "meanings": [
+   "to come in"
+  ],
+  "measureWords": []
+ },
+ {
+  "word": "路",
+  "pinyin": "Lù",
+  "otherReadings": [
+   "lù"
+  ],
+  "level": 1,
+  "meanings": [
+   "surname Lu",
+   "road",
+   "journey",
+   "route",
+   "line (bus etc)",
+   "sort",
+   "kind"
+  ],
+  "measureWords": [
+   "條"
+  ]
+ },
+ {
+  "word": "四",
+  "pinyin": "sì",
+  "otherReadings": [],
+  "level": 1,
+  "meanings": [
+   "four",
+   "4"
+  ],
+  "measureWords": []
+ },
+ {
+  "word": "第",
+  "pinyin": "dì",
+  "otherReadings": [],
+  "level": 1,
+  "meanings": [
+   "(prefix indicating ordinal number, e.g. first, number two etc)",
+   "order",
+   "(old) rank in the imperial examinations",
+   "mansion",
+   "(literary) but",
+   "just"
+  ],
+  "measureWords": []
+ },
+ {
+  "word": "进去",
+  "pinyin": "jìn",
+  "otherReadings": [
+   "qù"
+  ],
+  "level": 1,
+  "meanings": [
+   "to go in"
+  ],
+  "measureWords": []
+ },
+ {
+  "word": "听到",
+  "pinyin": "tīng",
+  "otherReadings": [
+   "dào"
+  ],
+  "level": 1,
+  "meanings": [
+   "to hear"
+  ],
+  "measureWords": []
+ },
+ {
+  "word": "正在",
+  "pinyin": "zhèng",
+  "otherReadings": [
+   "zài"
+  ],
+  "level": 1,
+  "meanings": [
+   "just at (that time)",
+   "right in (that place)",
+   "right in the middle of (doing sth)"
+  ],
+  "measureWords": []
+ },
+ {
+  "word": "笑",
+  "pinyin": "xiào",
+  "otherReadings": [],
+  "level": 1,
+  "meanings": [
+   "laugh",
+   "smile"
+  ],
+  "measureWords": [
+   "個"
+  ]
+ },
+ {
+  "word": "那边",
+  "pinyin": "nà",
+  "otherReadings": [
+   "bian"
+  ],
+  "level": 1,
+  "meanings": [
+   "over there",
+   "yonder"
+  ],
+  "measureWords": []
+ },
+ {
+  "word": "远",
+  "pinyin": "yuǎn",
+  "otherReadings": [
+   "yuàn"
+  ],
+  "level": 1,
+  "meanings": [
+   "far",
+   "distant",
+   "remote",
+   "(intensifier in a comparison) by far",
+   "much (lower etc)",
+   "to distance oneself from (classical)"
+  ],
+  "measureWords": []
+ },
+ {
+  "word": "床",
+  "pinyin": "chuáng",
+  "otherReadings": [],
+  "level": 1,
+  "meanings": [
+   "bed",
+   "couch",
+   "classifier for beds"
+  ],
+  "measureWords": [
+   "張"
+  ]
+ },
+ {
+  "word": "歌",
+  "pinyin": "gē",
+  "otherReadings": [],
+  "level": 1,
+  "meanings": [
+   "song",
+   "to sing"
+  ],
+  "measureWords": [
+   "支",
+   "首"
+  ]
+ },
+ {
+  "word": "唱",
+  "pinyin": "chàng",
+  "otherReadings": [],
+  "level": 1,
+  "meanings": [
+   "to sing",
+   "to call loudly",
+   "to chant"
+  ],
+  "measureWords": []
+ },
+ {
+  "word": "别的",
+  "pinyin": "bié",
+  "otherReadings": [
+   "de"
+  ],
+  "level": 1,
+  "meanings": [
+   "else",
+   "other"
+  ],
+  "measureWords": []
+ },
+ {
+  "word": "学",
+  "pinyin": "xué",
+  "otherReadings": [],
+  "level": 1,
+  "meanings": [
+   "to learn",
+   "to study",
+   "to imitate",
+   "science",
+   "-ology"
+  ],
+  "measureWords": []
+ },
+ {
+  "word": "关",
+  "pinyin": "Guān",
+  "otherReadings": [
+   "guān"
+  ],
+  "level": 1,
+  "meanings": [
+   "surname Guan",
+   "mountain pass",
+   "to close",
+   "to shut",
+   "to turn off",
+   "to concern",
+   "to involve"
+  ],
+  "measureWords": []
+ },
+ {
+  "word": "五",
+  "pinyin": "wǔ",
+  "otherReadings": [],
+  "level": 1,
+  "meanings": [
+   "five",
+   "5"
+  ],
+  "measureWords": []
+ },
+ {
+  "word": "男",
+  "pinyin": "nán",
+  "otherReadings": [],
+  "level": 1,
+  "meanings": [
+   "male",
+   "Baron, lowest of five orders of nobility 五等爵位[wu3 deng3 jue2 wei4]"
+  ],
+  "measureWords": [
+   "個"
+  ]
+ },
+ {
+  "word": "帮忙",
+  "pinyin": "bāng",
+  "otherReadings": [
+   "máng"
+  ],
+  "level": 1,
+  "meanings": [
+   "to help",
+   "to lend a hand",
+   "to do a favor",
+   "to do a good turn"
+  ],
+  "measureWords": []
+ },
+ {
+  "word": "国家",
+  "pinyin": "guó",
+  "otherReadings": [
+   "jiā"
+  ],
+  "level": 1,
+  "meanings": [
+   "country",
+   "nation",
+   "state"
+  ],
+  "measureWords": [
+   "個"
+  ]
+ },
+ {
+  "word": "间",
+  "pinyin": "jiān",
+  "otherReadings": [
+   "jiàn"
+  ],
+  "level": 1,
+  "meanings": [
+   "between",
+   "among",
+   "within a definite time or space",
+   "room",
+   "section of a room or lateral space between two pairs of pillars",
+   "classifier for rooms",
+   "gap",
+   "to separate",
+   "to thin out (seedlings)",
+   "to sow discontent"
+  ],
+  "measureWords": []
+ },
+ {
+  "word": "分",
+  "pinyin": "fēn",
+  "otherReadings": [
+   "fèn"
+  ],
+  "level": 1,
+  "meanings": [
+   "to divide",
+   "to separate",
+   "to distribute",
+   "to allocate",
+   "to distinguish (good and bad)",
+   "part or subdivision",
+   "fraction",
+   "one tenth (of certain units)",
+   "unit of length equivalent to 0.33 cm",
+   "minute",
+   "a point (in sports or games)",
+   "0.01 yuan (unit of money)",
+   "part",
+   "share",
+   "ingredient",
+   "component"
+  ],
+  "measureWords": []
+ },
+ {
+  "word": "医院",
+  "pinyin": "yī",
+  "otherReadings": [
+   "yuàn"
+  ],
+  "level": 1,
+  "meanings": [
+   "hospital"
+  ],
+  "measureWords": [
+   "所",
+   "家",
+   "座"
+  ]
+ },
+ {
+  "word": "半",
+  "pinyin": "bàn",
+  "otherReadings": [],
+  "level": 1,
+  "meanings": [
+   "half",
+   "semi-",
+   "incomplete",
+   "(after a number) and a half"
+  ],
+  "measureWords": []
+ },
+ {
+  "word": "少",
+  "pinyin": "shǎo",
+  "otherReadings": [
+   "shào"
+  ],
+  "level": 1,
+  "meanings": [
+   "few",
+   "less",
+   "to lack",
+   "to be missing",
+   "to stop (doing sth)",
+   "seldom",
+   "young"
+  ],
+  "measureWords": []
+ },
+ {
+  "word": "没关系",
+  "pinyin": "méi",
+  "otherReadings": [
+   "guān",
+   "xi"
+  ],
+  "level": 1,
+  "meanings": [
+   "it doesn't matter"
+  ],
+  "measureWords": []
+ },
+ {
+  "word": "真的",
+  "pinyin": "zhēn",
+  "otherReadings": [
+   "de"
+  ],
+  "level": 1,
+  "meanings": [
+   "really, truly, indeed"
+  ],
+  "measureWords": []
+ },
+ {
+  "word": "教",
+  "pinyin": "Jiào",
+  "otherReadings": [
+   "jiāo",
+   "jiào"
+  ],
+  "level": 1,
+  "meanings": [
+   "surname Jiao",
+   "to teach",
+   "religion",
+   "teaching",
+   "to make",
+   "to cause",
+   "to tell"
+  ],
+  "measureWords": []
+ },
+ {
+  "word": "重",
+  "pinyin": "chóng",
+  "otherReadings": [
+   "zhòng"
+  ],
+  "level": 1,
+  "meanings": [
+   "to repeat",
+   "repetition",
+   "again",
+   "re-",
+   "classifier: layer",
+   "heavy",
+   "serious",
+   "to attach importance to"
+  ],
+  "measureWords": []
+ },
+ {
+  "word": "飞机",
+  "pinyin": "fēi",
+  "otherReadings": [
+   "jī"
+  ],
+  "level": 1,
+  "meanings": [
+   "airplane"
+  ],
+  "measureWords": [
+   "架"
+  ]
+ },
+ {
+  "word": "打开",
+  "pinyin": "dǎ",
+  "otherReadings": [
+   "kāi"
+  ],
+  "level": 1,
+  "meanings": [
+   "to open",
+   "to show (a ticket)",
+   "to turn on",
+   "to switch on"
+  ],
+  "measureWords": []
+ },
+ {
+  "word": "早上",
+  "pinyin": "zǎo",
+  "otherReadings": [
+   "shang"
+  ],
+  "level": 1,
+  "meanings": [
+   "early morning"
+  ],
+  "measureWords": [
+   "個"
+  ]
+ },
+ {
+  "word": "二",
+  "pinyin": "èr",
+  "otherReadings": [],
+  "level": 1,
+  "meanings": [
+   "two",
+   "2",
+   "(Beijing dialect) stupid"
+  ],
+  "measureWords": []
+ },
+ {
+  "word": "电视",
+  "pinyin": "diàn",
+  "otherReadings": [
+   "shì"
+  ],
+  "level": 1,
+  "meanings": [
+   "television",
+   "TV"
+  ],
+  "measureWords": [
+   "臺",
+   "個"
+  ]
+ },
+ {
+  "word": "回到",
+  "pinyin": "huí",
+  "otherReadings": [
+   "dào"
+  ],
+  "level": 1,
+  "meanings": [
+   "to return to"
+  ],
+  "measureWords": []
+ },
+ {
+  "word": "身体",
+  "pinyin": "shēn",
+  "otherReadings": [
+   "tǐ"
+  ],
+  "level": 1,
+  "meanings": [
+   "the body",
+   "one's health",
+   "in person"
+  ],
+  "measureWords": [
+   "具",
+   "個"
+  ]
+ },
+ {
+  "word": "读",
+  "pinyin": "dòu",
+  "otherReadings": [
+   "dú"
+  ],
+  "level": 1,
+  "meanings": [
+   "comma",
+   "phrase marked by pause",
+   "to read",
+   "to study",
+   "reading of word (i.e. pronunciation), similar to 拼音[pin1 yin1]"
+  ],
+  "measureWords": []
+ },
+ {
+  "word": "这边",
+  "pinyin": "zhè",
+  "otherReadings": [
+   "biān"
+  ],
+  "level": 1,
+  "meanings": [
+   "this side",
+   "here"
+  ],
+  "measureWords": []
+ },
+ {
+  "word": "家里",
+  "pinyin": "jiā",
+  "otherReadings": [
+   "lǐ"
+  ],
+  "level": 1,
+  "meanings": [
+   "home"
+  ],
+  "measureWords": []
+ },
+ {
+  "word": "昨天",
+  "pinyin": "zuó",
+  "otherReadings": [
+   "tiān"
+  ],
+  "level": 1,
+  "meanings": [
+   "yesterday"
+  ],
+  "measureWords": []
+ },
+ {
+  "word": "大学",
+  "pinyin": "Dà",
+  "otherReadings": [
+   "xué",
+   "dà",
+   "xué"
+  ],
+  "level": 1,
+  "meanings": [
+   "the Great Learning, one of the Four Books 四書|四书[Si4 shu1] in Confucianism",
+   "university",
+   "college"
+  ],
+  "measureWords": [
+   "所"
+  ]
+ },
+ {
+  "word": "记",
+  "pinyin": "jì",
+  "otherReadings": [],
+  "level": 1,
+  "meanings": [
+   "to record",
+   "to note",
+   "to memorize",
+   "to remember",
+   "mark",
+   "sign",
+   "classifier for blows, kicks, shots"
+  ],
+  "measureWords": []
+ },
+ {
+  "word": "口",
+  "pinyin": "kǒu",
+  "otherReadings": [],
+  "level": 1,
+  "meanings": [
+   "mouth",
+   "classifier for things with mouths (people, domestic animals, cannons, wells etc)",
+   "classifier for bites or mouthfuls"
+  ],
+  "measureWords": []
+ },
+ {
+  "word": "日",
+  "pinyin": "Rì",
+  "otherReadings": [
+   "rì"
+  ],
+  "level": 1,
+  "meanings": [
+   "abbr. for 日本[Ri4 ben3], Japan",
+   "sun",
+   "day",
+   "date, day of the month"
+  ],
+  "measureWords": []
+ },
+ {
+  "word": "休息",
+  "pinyin": "xiū",
+  "otherReadings": [
+   "xi"
+  ],
+  "level": 1,
+  "meanings": [
+   "rest",
+   "to rest"
+  ],
+  "measureWords": []
+ },
+ {
+  "word": "回答",
+  "pinyin": "huí",
+  "otherReadings": [
+   "dá"
+  ],
+  "level": 1,
+  "meanings": [
+   "to reply",
+   "to answer",
+   "the answer"
+  ],
+  "measureWords": [
+   "個"
+  ]
+ },
+ {
+  "word": "外",
+  "pinyin": "wài",
+  "otherReadings": [],
+  "level": 1,
+  "meanings": [
+   "outside",
+   "in addition",
+   "foreign",
+   "external"
+  ],
+  "measureWords": []
+ },
+ {
+  "word": "睡觉",
+  "pinyin": "shuì",
+  "otherReadings": [
+   "jiào"
+  ],
+  "level": 1,
+  "meanings": [
+   "to go to bed",
+   "to sleep"
+  ],
+  "measureWords": []
+ },
+ {
+  "word": "子",
+  "pinyin": "zǐ",
+  "otherReadings": [
+   "zi"
+  ],
+  "level": 1,
+  "meanings": [
+   "son",
+   "child",
+   "seed",
+   "egg",
+   "small thing",
+   "1st earthly branch: 11 p.m.-1 a.m., midnight, 11th solar month (7th December to 5th January), year of the Rat",
+   "Viscount, fourth of five orders of nobility 五等爵位[wu3 deng3 jue2 wei4]",
+   "ancient Chinese compass point: 0° (north)",
+   "(noun suffix)"
+  ],
+  "measureWords": []
+ },
+ {
+  "word": "六",
+  "pinyin": "liù",
+  "otherReadings": [],
+  "level": 1,
+  "meanings": [
+   "six",
+   "6"
+  ],
+  "measureWords": []
+ },
+ {
+  "word": "飞",
+  "pinyin": "fēi",
+  "otherReadings": [],
+  "level": 1,
+  "meanings": [
+   "to fly"
+  ],
+  "measureWords": []
+ },
+ {
+  "word": "老师",
+  "pinyin": "lǎo",
+  "otherReadings": [
+   "shī"
+  ],
+  "level": 1,
+  "meanings": [
+   "teacher"
+  ],
+  "measureWords": [
+   "個",
+   "位"
+  ]
+ },
+ {
+  "word": "不用",
+  "pinyin": "bù",
+  "otherReadings": [
+   "yòng"
+  ],
+  "level": 1,
+  "meanings": [
+   "need not"
+  ],
+  "measureWords": []
+ },
+ {
+  "word": "星期",
+  "pinyin": "xīng",
+  "otherReadings": [
+   "qī"
+  ],
+  "level": 1,
+  "meanings": [
+   "week",
+   "day of the week",
+   "Sunday"
+  ],
+  "measureWords": [
+   "個"
+  ]
+ },
+ {
+  "word": "生气",
+  "pinyin": "shēng",
+  "otherReadings": [
+   "qì"
+  ],
+  "level": 1,
+  "meanings": [
+   "to get angry",
+   "to take offense",
+   "angry",
+   "vitality",
+   "liveliness"
+  ],
+  "measureWords": []
+ },
+ {
+  "word": "生日",
+  "pinyin": "shēng",
+  "otherReadings": [
+   "rì"
+  ],
+  "level": 1,
+  "meanings": [
+   "birthday"
+  ],
+  "measureWords": [
+   "個"
+  ]
+ },
+ {
+  "word": "病",
+  "pinyin": "bìng",
+  "otherReadings": [],
+  "level": 1,
+  "meanings": [
+   "illness",
+   "disease",
+   "to fall ill",
+   "defect"
+  ],
+  "measureWords": [
+   "場"
+  ]
+ },
+ {
+  "word": "包",
+  "pinyin": "Bāo",
+  "otherReadings": [
+   "bāo"
+  ],
+  "level": 1,
+  "meanings": [
+   "surname Bao",
+   "to cover",
+   "to wrap",
+   "to hold",
+   "to include",
+   "to take charge of",
+   "to contract (to or for)",
+   "package",
+   "wrapper",
+   "container",
+   "bag",
+   "to hold or embrace",
+   "bundle",
+   "packet"
+  ],
+  "measureWords": [
+   "個",
+   "隻"
+  ]
+ },
+ {
+  "word": "哥哥",
+  "pinyin": "gē",
+  "otherReadings": [
+   "ge"
+  ],
+  "level": 1,
+  "meanings": [
+   "older brother"
+  ],
+  "measureWords": [
+   "個",
+   "位"
+  ]
+ },
+ {
+  "word": "票",
+  "pinyin": "piào",
+  "otherReadings": [],
+  "level": 1,
+  "meanings": [
+   "ticket",
+   "ballot",
+   "banknote",
+   "person held for ransom",
+   "amateur performance of Chinese opera",
+   "classifier for groups, batches, business transactions"
+  ],
+  "measureWords": [
+   "張"
+  ]
+ },
+ {
+  "word": "手机",
+  "pinyin": "shǒu",
+  "otherReadings": [
+   "jī"
+  ],
+  "level": 1,
+  "meanings": [
+   "cell phone",
+   "mobile phone"
+  ],
+  "measureWords": [
+   "部",
+   "支"
+  ]
+ },
+ {
+  "word": "忘记",
+  "pinyin": "wàng",
+  "otherReadings": [
+   "jì"
+  ],
+  "level": 1,
+  "meanings": [
+   "to forget"
+  ],
+  "measureWords": []
+ },
+ {
+  "word": "十",
+  "pinyin": "shí",
+  "otherReadings": [],
+  "level": 1,
+  "meanings": [
+   "ten",
+   "10"
+  ],
+  "measureWords": []
+ },
+ {
+  "word": "楼",
+  "pinyin": "Lóu",
+  "otherReadings": [
+   "lóu"
+  ],
+  "level": 1,
+  "meanings": [
+   "surname Lou",
+   "house with more than 1 story",
+   "storied building",
+   "floor"
+  ],
+  "measureWords": [
+   "層",
+   "座",
+   "棟"
+  ]
+ },
+ {
+  "word": "记住",
+  "pinyin": "jì",
+  "otherReadings": [
+   "zhu"
+  ],
+  "level": 1,
+  "meanings": [
+   "to remember",
+   "to bear in mind",
+   "to learn by heart"
+  ],
+  "measureWords": []
+ },
+ {
+  "word": "洗",
+  "pinyin": "xǐ",
+  "otherReadings": [],
+  "level": 1,
+  "meanings": [
+   "to wash",
+   "to bathe",
+   "to develop (photo)"
+  ],
+  "measureWords": []
+ },
+ {
+  "word": "干什么",
+  "pinyin": "gàn",
+  "otherReadings": [
+   "shén",
+   "me"
+  ],
+  "level": 1,
+  "meanings": [
+   "what are you doing?",
+   "what's he up to?"
+  ],
+  "measureWords": []
+ },
+ {
+  "word": "病人",
+  "pinyin": "bìng",
+  "otherReadings": [
+   "rén"
+  ],
+  "level": 1,
+  "meanings": [
+   "sick person",
+   "patient",
+   "invalid"
+  ],
+  "measureWords": [
+   "個"
+  ]
+ },
+ {
+  "word": "弟弟",
+  "pinyin": "dì",
+  "otherReadings": [
+   "di"
+  ],
+  "level": 1,
+  "meanings": [
+   "younger brother"
+  ],
+  "measureWords": [
+   "個",
+   "位"
+  ]
+ },
+ {
+  "word": "见面",
+  "pinyin": "jiàn",
+  "otherReadings": [
+   "miàn"
+  ],
+  "level": 1,
+  "meanings": [
+   "to meet",
+   "to see each other"
+  ],
+  "measureWords": [
+   "次"
+  ]
+ },
+ {
+  "word": "来到",
+  "pinyin": "lái",
+  "otherReadings": [
+   "dào"
+  ],
+  "level": 1,
+  "meanings": [
+   "to come",
+   "to arrive"
+  ],
+  "measureWords": []
+ },
+ {
+  "word": "一会儿",
+  "pinyin": "yī",
+  "otherReadings": [
+   "huì",
+   "r"
+  ],
+  "level": 1,
+  "meanings": [
+   "a moment",
+   "a while",
+   "in a moment",
+   "now...now..."
+  ],
+  "measureWords": []
+ },
+ {
+  "word": "妹妹",
+  "pinyin": "mèi",
+  "otherReadings": [
+   "mei"
+  ],
+  "level": 1,
+  "meanings": [
+   "younger sister",
+   "young woman"
+  ],
+  "measureWords": [
+   "個"
+  ]
+ },
+ {
+  "word": "电脑",
+  "pinyin": "diàn",
+  "otherReadings": [
+   "nǎo"
+  ],
+  "level": 1,
+  "meanings": [
+   "computer"
+  ],
+  "measureWords": [
+   "臺"
+  ]
+ },
+ {
+  "word": "认真",
+  "pinyin": "rèn",
+  "otherReadings": [
+   "zhēn"
+  ],
+  "level": 1,
+  "meanings": [
+   "conscientious",
+   "earnest",
+   "serious",
+   "to take seriously",
+   "to take to heart"
+  ],
+  "measureWords": []
+ },
+ {
+  "word": "热",
+  "pinyin": "rè",
+  "otherReadings": [],
+  "level": 1,
+  "meanings": [
+   "to warm up",
+   "to heat up",
+   "hot (of weather)",
+   "heat",
+   "fervent"
+  ],
+  "measureWords": []
+ },
+ {
+  "word": "差",
+  "pinyin": "chā",
+  "otherReadings": [
+   "chà",
+   "chāi"
+  ],
+  "level": 1,
+  "meanings": [
+   "difference",
+   "discrepancy",
+   "to differ",
+   "error",
+   "to err",
+   "to make a mistake",
+   "to differ from",
+   "to fall short of",
+   "lacking",
+   "wrong",
+   "inferior",
+   "to send",
+   "to commission",
+   "messenger",
+   "mission"
+  ],
+  "measureWords": []
+ },
+ {
+  "word": "饿",
+  "pinyin": "è",
+  "otherReadings": [],
+  "level": 1,
+  "meanings": [
+   "to be hungry",
+   "hungry",
+   "to starve (sb)"
+  ],
+  "measureWords": []
+ },
+ {
+  "word": "学生",
+  "pinyin": "xué",
+  "otherReadings": [
+   "sheng"
+  ],
+  "level": 1,
+  "meanings": [
+   "student",
+   "schoolchild"
+  ],
+  "measureWords": []
+ },
+ {
+  "word": "下午",
+  "pinyin": "xià",
+  "otherReadings": [
+   "wǔ"
+  ],
+  "level": 1,
+  "meanings": [
+   "afternoon",
+   "p.m."
+  ],
+  "measureWords": [
+   "個"
+  ]
+ },
+ {
+  "word": "动作",
+  "pinyin": "dòng",
+  "otherReadings": [
+   "zuò"
+  ],
+  "level": 1,
+  "meanings": [
+   "movement",
+   "motion",
+   "action"
+  ],
+  "measureWords": [
+   "個"
+  ]
+ },
+ {
+  "word": "慢",
+  "pinyin": "màn",
+  "otherReadings": [],
+  "level": 1,
+  "meanings": [
+   "slow"
+  ],
+  "measureWords": []
+ },
+ {
+  "word": "家人",
+  "pinyin": "jiā",
+  "otherReadings": [
+   "rén"
+  ],
+  "level": 1,
+  "meanings": [
+   "household",
+   "(one's) family"
+  ],
+  "measureWords": []
+ },
+ {
+  "word": "坐下",
+  "pinyin": "zuò",
+  "otherReadings": [
+   "xia"
+  ],
+  "level": 1,
+  "meanings": [
+   "to sit down"
+  ],
+  "measureWords": []
+ },
+ {
+  "word": "白",
+  "pinyin": "Bái",
+  "otherReadings": [
+   "bái"
+  ],
+  "level": 1,
+  "meanings": [
+   "surname Bai",
+   "white",
+   "snowy",
+   "pure",
+   "bright",
+   "empty",
+   "blank",
+   "plain",
+   "clear",
+   "to make clear",
+   "in vain",
+   "gratuitous",
+   "free of charge",
+   "reactionary",
+   "anti-communist",
+   "funeral",
+   "to stare coldly",
+   "to write wrong character",
+   "to state",
+   "to explain",
+   "vernacular",
+   "spoken lines in opera"
+  ],
+  "measureWords": []
+ },
+ {
+  "word": "姐姐",
+  "pinyin": "jiě",
+  "otherReadings": [
+   "jie"
+  ],
+  "level": 1,
+  "meanings": [
+   "older sister"
+  ],
+  "measureWords": [
+   "個"
+  ]
+ },
+ {
+  "word": "女朋友",
+  "pinyin": "nǔ",
+  "otherReadings": [
+   "péng",
+   "you"
+  ],
+  "level": 1,
+  "meanings": [
+   "girlfriend"
+  ],
+  "measureWords": []
+ },
+ {
+  "word": "一半",
+  "pinyin": "yī",
+  "otherReadings": [
+   "bàn"
+  ],
+  "level": 1,
+  "meanings": [
+   "half"
+  ],
+  "measureWords": []
+ },
+ {
+  "word": "西",
+  "pinyin": "Xī",
+  "otherReadings": [
+   "xī"
+  ],
+  "level": 1,
+  "meanings": [
+   "the West",
+   "abbr. for Spain 西班牙[Xi1 ban1 ya2]",
+   "Spanish",
+   "west"
+  ],
+  "measureWords": []
+ },
+ {
+  "word": "一边",
+  "pinyin": "yī",
+  "otherReadings": [
+   "biān"
+  ],
+  "level": 1,
+  "meanings": [
+   "one side",
+   "either side",
+   "on the one hand",
+   "on the other hand",
+   "doing while"
+  ],
+  "measureWords": []
+ },
+ {
+  "word": "听见",
+  "pinyin": "tīng",
+  "otherReadings": [
+   "jiàn"
+  ],
+  "level": 1,
+  "meanings": [
+   "to hear"
+  ],
+  "measureWords": []
+ },
+ {
+  "word": "介绍",
+  "pinyin": "jiè",
+  "otherReadings": [
+   "shào"
+  ],
+  "level": 1,
+  "meanings": [
+   "to introduce (sb to sb)",
+   "to give a presentation",
+   "to present (sb for a job etc)",
+   "introduction"
+  ],
+  "measureWords": []
+ },
+ {
+  "word": "字",
+  "pinyin": "zì",
+  "otherReadings": [],
+  "level": 1,
+  "meanings": [
+   "letter",
+   "symbol",
+   "character",
+   "word",
+   "courtesy or style name traditionally given to males aged 20 in dynastic China"
+  ],
+  "measureWords": [
+   "個"
+  ]
+ },
+ {
+  "word": "男朋友",
+  "pinyin": "nán",
+  "otherReadings": [
+   "péng",
+   "you"
+  ],
+  "level": 1,
+  "meanings": [
+   "boyfriend"
+  ],
+  "measureWords": []
+ },
+ {
+  "word": "肉",
+  "pinyin": "ròu",
+  "otherReadings": [],
+  "level": 1,
+  "meanings": [
+   "meat",
+   "flesh",
+   "pulp (of a fruit)",
+   "(coll.) (of a fruit) squashy",
+   "(of a person) flabby",
+   "irresolute"
+  ],
+  "measureWords": []
+ },
+ {
+  "word": "有时候",
+  "pinyin": "yǒu",
+  "otherReadings": [
+   "shí",
+   "hou"
+  ],
+  "level": 1,
+  "meanings": [
+   "sometimes"
+  ],
+  "measureWords": []
+ },
+ {
+  "word": "开玩笑",
+  "pinyin": "kāi",
+  "otherReadings": [
+   "wán",
+   "xiào"
+  ],
+  "level": 1,
+  "meanings": [
+   "to play a joke",
+   "to make fun of",
+   "to joke"
+  ],
+  "measureWords": []
+ },
+ {
+  "word": "路上",
+  "pinyin": "lù",
+  "otherReadings": [
+   "shang"
+  ],
+  "level": 1,
+  "meanings": [
+   "on the road",
+   "on a journey",
+   "road surface"
+  ],
+  "measureWords": []
+ },
+ {
+  "word": "学习",
+  "pinyin": "xué",
+  "otherReadings": [
+   "xí"
+  ],
+  "level": 1,
+  "meanings": [
+   "to learn",
+   "to study"
+  ],
+  "measureWords": []
+ },
+ {
+  "word": "累",
+  "pinyin": "lěi",
+  "otherReadings": [
+   "lèi",
+   "Léi",
+   "léi"
+  ],
+  "level": 1,
+  "meanings": [
+   "to accumulate",
+   "to involve or implicate (Taiwan pr. [lei4])",
+   "continuous",
+   "repeated",
+   "tired",
+   "weary",
+   "to strain",
+   "to wear out",
+   "to work hard",
+   "surname Lei",
+   "rope",
+   "to bind together",
+   "to twist around"
+  ],
+  "measureWords": []
+ },
+ {
+  "word": "汽车",
+  "pinyin": "qì",
+  "otherReadings": [
+   "chē"
+  ],
+  "level": 1,
+  "meanings": [
+   "car",
+   "automobile",
+   "bus"
+  ],
+  "measureWords": [
+   "輛"
+  ]
+ },
+ {
+  "word": "冷",
+  "pinyin": "Lěng",
+  "otherReadings": [
+   "lěng"
+  ],
+  "level": 1,
+  "meanings": [
+   "surname Leng",
+   "cold"
+  ],
+  "measureWords": []
+ },
+ {
+  "word": "下次",
+  "pinyin": "xià",
+  "otherReadings": [
+   "cì"
+  ],
+  "level": 1,
+  "meanings": [
+   "next time"
+  ],
+  "measureWords": []
+ },
+ {
+  "word": "班",
+  "pinyin": "Bān",
+  "otherReadings": [
+   "bān"
+  ],
+  "level": 1,
+  "meanings": [
+   "surname Ban",
+   "team",
+   "class",
+   "squad",
+   "work shift",
+   "ranking",
+   "classifier for groups"
+  ],
+  "measureWords": [
+   "個"
+  ]
+ },
+ {
+  "word": "课",
+  "pinyin": "kè",
+  "otherReadings": [],
+  "level": 1,
+  "meanings": [
+   "subject",
+   "course",
+   "class",
+   "lesson",
+   "to levy",
+   "tax",
+   "form of divination"
+  ],
+  "measureWords": [
+   "門",
+   "堂",
+   "節"
+  ]
+ },
+ {
+  "word": "上班",
+  "pinyin": "shàng",
+  "otherReadings": [
+   "bān"
+  ],
+  "level": 1,
+  "meanings": [
+   "to go to work",
+   "to be on duty",
+   "to start work",
+   "to go to the office"
+  ],
+  "measureWords": []
+ },
+ {
+  "word": "山",
+  "pinyin": "Shān",
+  "otherReadings": [
+   "shān"
+  ],
+  "level": 1,
+  "meanings": [
+   "surname Shan",
+   "mountain",
+   "hill",
+   "anything that resembles a mountain",
+   "bundled straw in which silkworms spin cocoons",
+   "gable"
+  ],
+  "measureWords": [
+   "座"
+  ]
+ },
+ {
+  "word": "干净",
+  "pinyin": "gān",
+  "otherReadings": [
+   "jìng"
+  ],
+  "level": 1,
+  "meanings": [
+   "clean",
+   "neat"
+  ],
+  "measureWords": []
+ },
+ {
+  "word": "树",
+  "pinyin": "shù",
+  "otherReadings": [],
+  "level": 1,
+  "meanings": [
+   "tree",
+   "to cultivate",
+   "to set up"
+  ],
+  "measureWords": [
+   "棵"
+  ]
+ },
+ {
+  "word": "吃饭",
+  "pinyin": "chī",
+  "otherReadings": [
+   "fàn"
+  ],
+  "level": 1,
+  "meanings": [
+   "to have a meal",
+   "to eat",
+   "to make a living"
+  ],
+  "measureWords": []
+ },
+ {
+  "word": "旁边",
+  "pinyin": "páng",
+  "otherReadings": [
+   "biān"
+  ],
+  "level": 1,
+  "meanings": [
+   "lateral",
+   "side",
+   "to the side",
+   "beside"
+  ],
+  "measureWords": []
+ },
+ {
+  "word": "八",
+  "pinyin": "bā",
+  "otherReadings": [],
+  "level": 1,
+  "meanings": [
+   "eight",
+   "8"
+  ],
+  "measureWords": []
+ },
+ {
+  "word": "毛",
+  "pinyin": "Máo",
+  "otherReadings": [
+   "máo"
+  ],
+  "level": 1,
+  "meanings": [
+   "surname Mao",
+   "hair",
+   "feather",
+   "down",
+   "wool",
+   "mildew",
+   "mold",
+   "coarse or semifinished",
+   "young",
+   "raw",
+   "careless",
+   "unthinking",
+   "nervous",
+   "scared",
+   "(of currency) to devalue or depreciate",
+   "classifier for Chinese fractional monetary unit ( = 角[jiao3] , = one-tenth of a yuan or 10 fen 分[fen1])"
+  ],
+  "measureWords": []
+ },
+ {
+  "word": "常",
+  "pinyin": "Cháng",
+  "otherReadings": [
+   "cháng"
+  ],
+  "level": 1,
+  "meanings": [
+   "surname Chang",
+   "always",
+   "ever",
+   "often",
+   "frequently",
+   "common",
+   "general",
+   "constant"
+  ],
+  "measureWords": []
+ },
+ {
+  "word": "中国",
+  "pinyin": "Zhōng",
+  "otherReadings": [
+   "guó"
+  ],
+  "level": 1,
+  "meanings": [
+   "China"
+  ],
+  "measureWords": []
+ },
+ {
+  "word": "七",
+  "pinyin": "qī",
+  "otherReadings": [],
+  "level": 1,
+  "meanings": [
+   "seven",
+   "7"
+  ],
+  "measureWords": []
+ },
+ {
+  "word": "菜",
+  "pinyin": "cài",
+  "otherReadings": [],
+  "level": 1,
+  "meanings": [
+   "dish (type of food)",
+   "vegetable",
+   "cuisine",
+   "(coll.) (one's) type"
+  ],
+  "measureWords": [
+   "盤",
+   "道"
+  ]
+ },
+ {
+  "word": "元",
+  "pinyin": "Yuán",
+  "otherReadings": [
+   "yuán"
+  ],
+  "level": 1,
+  "meanings": [
+   "surname Yuan",
+   "the Yuan or Mongol dynasty (1279-1368)",
+   "currency unit (esp. Chinese yuan)",
+   "first",
+   "original",
+   "primary",
+   "fundamental",
+   "constituent",
+   "part",
+   "era (of a reign)",
+   "(math.) argument",
+   "variable",
+   "(Tw) (geology) eon"
+  ],
+  "measureWords": []
+ },
+ {
+  "word": "奶奶",
+  "pinyin": "nǎi",
+  "otherReadings": [
+   "nai"
+  ],
+  "level": 1,
+  "meanings": [
+   "(informal) grandma (paternal grandmother)",
+   "(respectful) mistress of the house",
+   "(coll.) boobies",
+   "breasts"
+  ],
+  "measureWords": [
+   "位"
+  ]
+ },
+ {
+  "word": "去年",
+  "pinyin": "qù",
+  "otherReadings": [
+   "nián"
+  ],
+  "level": 1,
+  "meanings": [
+   "last year"
+  ],
+  "measureWords": []
+ },
+ {
+  "word": "开车",
+  "pinyin": "kāi",
+  "otherReadings": [
+   "chē"
+  ],
+  "level": 1,
+  "meanings": [
+   "to drive a car"
+  ],
+  "measureWords": []
+ },
+ {
+  "word": "风",
+  "pinyin": "fēng",
+  "otherReadings": [],
+  "level": 1,
+  "meanings": [
+   "wind",
+   "news",
+   "style",
+   "custom",
+   "manner"
+  ],
+  "measureWords": [
+   "陣",
+   "絲"
+  ]
+ },
+ {
+  "word": "饭",
+  "pinyin": "fàn",
+  "otherReadings": [],
+  "level": 1,
+  "meanings": [
+   "food",
+   "cuisine",
+   "cooked rice",
+   "meal"
+  ],
+  "measureWords": [
+   "碗",
+   "頓"
+  ]
+ },
+ {
+  "word": "今年",
+  "pinyin": "jīn",
+  "otherReadings": [
+   "nián"
+  ],
+  "level": 1,
+  "meanings": [
+   "this year"
+  ],
+  "measureWords": []
+ },
+ {
+  "word": "左",
+  "pinyin": "Zuǒ",
+  "otherReadings": [
+   "zuǒ"
+  ],
+  "level": 1,
+  "meanings": [
+   "surname Zuo",
+   "left",
+   "the Left (politics)",
+   "east",
+   "unorthodox",
+   "queer",
+   "wrong",
+   "differing",
+   "opposite"
+  ],
+  "measureWords": []
+ },
+ {
+  "word": "地点",
+  "pinyin": "dì",
+  "otherReadings": [
+   "diǎn"
+  ],
+  "level": 1,
+  "meanings": [
+   "place",
+   "site",
+   "location",
+   "venue"
+  ],
+  "measureWords": [
+   "個"
+  ]
+ },
+ {
+  "word": "右",
+  "pinyin": "yòu",
+  "otherReadings": [],
+  "level": 1,
+  "meanings": [
+   "right (-hand)",
+   "the Right (politics)",
+   "west (old)"
+  ],
+  "measureWords": []
+ },
+ {
+  "word": "女生",
+  "pinyin": "nǔ",
+  "otherReadings": [
+   "shēng"
+  ],
+  "level": 1,
+  "meanings": [
+   "schoolgirl",
+   "female student",
+   "girl"
+  ],
+  "measureWords": []
+ },
+ {
+  "word": "上次",
+  "pinyin": "shàng",
+  "otherReadings": [
+   "cì"
+  ],
+  "level": 1,
+  "meanings": [
+   "last time"
+  ],
+  "measureWords": []
+ },
+ {
+  "word": "桌子",
+  "pinyin": "zhuō",
+  "otherReadings": [
+   "zi"
+  ],
+  "level": 1,
+  "meanings": [
+   "table",
+   "desk"
+  ],
+  "measureWords": [
+   "張",
+   "套"
+  ]
+ },
+ {
+  "word": "机场",
+  "pinyin": "jī",
+  "otherReadings": [
+   "chǎng"
+  ],
+  "level": 1,
+  "meanings": [
+   "airport",
+   "airfield"
+  ],
+  "measureWords": [
+   "家",
+   "處"
+  ]
+ },
+ {
+  "word": "爷爷",
+  "pinyin": "yé",
+  "otherReadings": [
+   "ye"
+  ],
+  "level": 1,
+  "meanings": [
+   "(coll.) father's father",
+   "paternal grandfather"
+  ],
+  "measureWords": [
+   "個"
+  ]
+ },
+ {
+  "word": "晚饭",
+  "pinyin": "wǎn",
+  "otherReadings": [
+   "fàn"
+  ],
+  "level": 1,
+  "meanings": [
+   "evening meal",
+   "dinner",
+   "supper"
+  ],
+  "measureWords": [
+   "份",
+   "頓",
+   "次",
+   "餐"
+  ]
+ },
+ {
+  "word": "中间",
+  "pinyin": "zhōng",
+  "otherReadings": [
+   "jiān"
+  ],
+  "level": 1,
+  "meanings": [
+   "between",
+   "intermediate",
+   "mid",
+   "middle"
+  ],
+  "measureWords": []
+ },
+ {
+  "word": "唱歌",
+  "pinyin": "chàng",
+  "otherReadings": [
+   "gē"
+  ],
+  "level": 1,
+  "meanings": [
+   "to sing a song"
+  ],
+  "measureWords": []
+ },
+ {
+  "word": "电",
+  "pinyin": "diàn",
+  "otherReadings": [],
+  "level": 1,
+  "meanings": [
+   "electric",
+   "electricity",
+   "electrical"
+  ],
+  "measureWords": []
+ },
+ {
+  "word": "火车",
+  "pinyin": "huǒ",
+  "otherReadings": [
+   "chē"
+  ],
+  "level": 1,
+  "meanings": [
+   "train"
+  ],
+  "measureWords": [
+   "列",
+   "節",
+   "班",
+   "趟"
+  ]
+ },
+ {
+  "word": "不对",
+  "pinyin": "bù",
+  "otherReadings": [
+   "duì"
+  ],
+  "level": 1,
+  "meanings": [
+   "incorrect",
+   "wrong",
+   "amiss",
+   "abnormal",
+   "queer"
+  ],
+  "measureWords": []
+ },
+ {
+  "word": "地上",
+  "pinyin": "dì",
+  "otherReadings": [
+   "shang"
+  ],
+  "level": 1,
+  "meanings": [
+   "on the ground",
+   "on the floor"
+  ],
+  "measureWords": []
+ },
+ {
+  "word": "午饭",
+  "pinyin": "wǔ",
+  "otherReadings": [
+   "fàn"
+  ],
+  "level": 1,
+  "meanings": [
+   "lunch"
+  ],
+  "measureWords": [
+   "份",
+   "頓",
+   "次",
+   "餐"
+  ]
+ },
+ {
+  "word": "有的",
+  "pinyin": "yǒu",
+  "otherReadings": [
+   "de"
+  ],
+  "level": 1,
+  "meanings": [
+   "(there are) some (who are...)",
+   "some (exist)"
+  ],
+  "measureWords": []
+ },
+ {
+  "word": "东",
+  "pinyin": "Dōng",
+  "otherReadings": [
+   "dōng"
+  ],
+  "level": 1,
+  "meanings": [
+   "surname Dong",
+   "east",
+   "host (i.e. sitting on east side of guest)",
+   "landlord"
+  ],
+  "measureWords": []
+ },
+ {
+  "word": "雨",
+  "pinyin": "yǔ",
+  "otherReadings": [
+   "yù"
+  ],
+  "level": 1,
+  "meanings": [
+   "rain",
+   "to rain",
+   "(of rain, snow etc) to fall",
+   "to precipitate",
+   "to wet"
+  ],
+  "measureWords": [
+   "陣",
+   "場"
+  ]
+ },
+ {
+  "word": "好看",
+  "pinyin": "hǎo",
+  "otherReadings": [
+   "kàn"
+  ],
+  "level": 1,
+  "meanings": [
+   "good-looking",
+   "nice-looking",
+   "good (of a movie, book, TV show etc)",
+   "embarrassed",
+   "humiliated"
+  ],
+  "measureWords": []
+ },
+ {
+  "word": "车上",
+  "pinyin": "chē",
+  "otherReadings": [
+   "shàng"
+  ],
+  "level": 1,
+  "meanings": [
+   "Car"
+  ],
+  "measureWords": []
+ },
+ {
+  "word": "天气",
+  "pinyin": "tiān",
+  "otherReadings": [
+   "qì"
+  ],
+  "level": 1,
+  "meanings": [
+   "weather"
+  ],
+  "measureWords": []
+ },
+ {
+  "word": "茶",
+  "pinyin": "chá",
+  "otherReadings": [],
+  "level": 1,
+  "meanings": [
+   "tea",
+   "tea plant"
+  ],
+  "measureWords": [
+   "杯",
+   "壺"
+  ]
+ },
+ {
+  "word": "上学",
+  "pinyin": "shàng",
+  "otherReadings": [
+   "xué"
+  ],
+  "level": 1,
+  "meanings": [
+   "to go to school",
+   "to attend school"
+  ],
+  "measureWords": []
+ },
+ {
+  "word": "九",
+  "pinyin": "jiǔ",
+  "otherReadings": [],
+  "level": 1,
+  "meanings": [
+   "nine",
+   "9"
+  ],
+  "measureWords": []
+ },
+ {
+  "word": "商店",
+  "pinyin": "shāng",
+  "otherReadings": [
+   "diàn"
+  ],
+  "level": 1,
+  "meanings": [
+   "store",
+   "shop"
+  ],
+  "measureWords": [
+   "家",
+   "個"
+  ]
+ },
+ {
+  "word": "好吃",
+  "pinyin": "hǎo",
+  "otherReadings": [
+   "chī",
+   "hào",
+   "chī"
+  ],
+  "level": 1,
+  "meanings": [
+   "tasty",
+   "delicious",
+   "to be fond of eating",
+   "to be gluttonous"
+  ],
+  "measureWords": []
+ },
+ {
+  "word": "地图",
+  "pinyin": "dì",
+  "otherReadings": [
+   "tú"
+  ],
+  "level": 1,
+  "meanings": [
+   "map"
+  ],
+  "measureWords": [
+   "張",
+   "本"
+  ]
+ },
+ {
+  "word": "面包",
+  "pinyin": "miàn",
+  "otherReadings": [
+   "bāo"
+  ],
+  "level": 1,
+  "meanings": [
+   "bread"
+  ],
+  "measureWords": [
+   "片",
+   "袋",
+   "塊"
+  ]
+ },
+ {
+  "word": "页",
+  "pinyin": "yè",
+  "otherReadings": [],
+  "level": 1,
+  "meanings": [
+   "page",
+   "leaf"
+  ],
+  "measureWords": []
+ },
+ {
+  "word": "南",
+  "pinyin": "Nán",
+  "otherReadings": [
+   "nán"
+  ],
+  "level": 1,
+  "meanings": [
+   "surname Nan",
+   "south"
+  ],
+  "measureWords": []
+ },
+ {
+  "word": "男生",
+  "pinyin": "nán",
+  "otherReadings": [
+   "shēng"
+  ],
+  "level": 1,
+  "meanings": [
+   "schoolboy",
+   "male student",
+   "boy",
+   "guy (young adult male)"
+  ],
+  "measureWords": []
+ },
+ {
+  "word": "考试",
+  "pinyin": "kǎo",
+  "otherReadings": [
+   "shì"
+  ],
+  "level": 1,
+  "meanings": [
+   "to take an exam",
+   "exam"
+  ],
+  "measureWords": [
+   "次"
+  ]
+ },
+ {
+  "word": "没事儿",
+  "pinyin": "méi",
+  "otherReadings": [
+   "shì",
+   "r"
+  ],
+  "level": 1,
+  "meanings": [
+   "to have spare time",
+   "free from work",
+   "it's not important",
+   "it's nothing",
+   "never mind"
+  ],
+  "measureWords": []
+ },
+ {
+  "word": "左边",
+  "pinyin": "zuǒ",
+  "otherReadings": [
+   "bian"
+  ],
+  "level": 1,
+  "meanings": [
+   "left",
+   "the left side",
+   "to the left of"
+  ],
+  "measureWords": []
+ },
+ {
+  "word": "同学",
+  "pinyin": "tóng",
+  "otherReadings": [
+   "xué"
+  ],
+  "level": 1,
+  "meanings": [
+   "to study at the same school",
+   "fellow student",
+   "classmate"
+  ],
+  "measureWords": [
+   "位",
+   "個"
+  ]
+ },
+ {
+  "word": "北",
+  "pinyin": "běi",
+  "otherReadings": [],
+  "level": 1,
+  "meanings": [
+   "north",
+   "to be defeated (classical)"
+  ],
+  "measureWords": []
+ },
+ {
+  "word": "请问",
+  "pinyin": "qǐng",
+  "otherReadings": [
+   "wèn"
+  ],
+  "level": 1,
+  "meanings": [
+   "Excuse me, may I ask...?"
+  ],
+  "measureWords": []
+ },
+ {
+  "word": "钱包",
+  "pinyin": "qián",
+  "otherReadings": [
+   "bāo"
+  ],
+  "level": 1,
+  "meanings": [
+   "purse",
+   "wallet"
+  ],
+  "measureWords": []
+ },
+ {
+  "word": "百",
+  "pinyin": "Bǎi",
+  "otherReadings": [
+   "bǎi"
+  ],
+  "level": 1,
+  "meanings": [
+   "surname Bai",
+   "hundred",
+   "numerous",
+   "all kinds of"
+  ],
+  "measureWords": []
+ },
+ {
+  "word": "网上",
+  "pinyin": "wǎng",
+  "otherReadings": [
+   "shàng"
+  ],
+  "level": 1,
+  "meanings": [
+   "online"
+  ],
+  "measureWords": []
+ },
+ {
+  "word": "贵",
+  "pinyin": "guì",
+  "otherReadings": [],
+  "level": 1,
+  "meanings": [
+   "expensive",
+   "noble",
+   "precious",
+   "(honorific) your"
+  ],
+  "measureWords": []
+ },
+ {
+  "word": "洗手间",
+  "pinyin": "xǐ",
+  "otherReadings": [
+   "shǒu",
+   "jiān"
+  ],
+  "level": 1,
+  "meanings": [
+   "toilet",
+   "lavatory",
+   "washroom"
+  ],
+  "measureWords": []
+ },
+ {
+  "word": "楼上",
+  "pinyin": "lóu",
+  "otherReadings": [
+   "shàng"
+  ],
+  "level": 1,
+  "meanings": [
+   "upstairs"
+  ],
+  "measureWords": []
+ },
+ {
+  "word": "一点儿",
+  "pinyin": "yī",
+  "otherReadings": [
+   "diǎn",
+   "r"
+  ],
+  "level": 1,
+  "meanings": [
+   "erhua variant of 一點|一点[yi1 dian3]"
+  ],
+  "measureWords": []
+ },
+ {
+  "word": "生病",
+  "pinyin": "shēng",
+  "otherReadings": [
+   "bìng"
+  ],
+  "level": 1,
+  "meanings": [
+   "to fall ill"
+  ],
+  "measureWords": []
+ },
+ {
+  "word": "最好",
+  "pinyin": "zuì",
+  "otherReadings": [
+   "hǎo"
+  ],
+  "level": 1,
+  "meanings": [
+   "best",
+   "(you) had better (do what we suggest)"
+  ],
+  "measureWords": []
+ },
+ {
+  "word": "国",
+  "pinyin": "Guó",
+  "otherReadings": [
+   "guó"
+  ],
+  "level": 1,
+  "meanings": [
+   "surname Guo",
+   "country",
+   "nation",
+   "state",
+   "national"
+  ],
+  "measureWords": [
+   "個"
+  ]
+ },
+ {
+  "word": "在家",
+  "pinyin": "zài",
+  "otherReadings": [
+   "jiā"
+  ],
+  "level": 1,
+  "meanings": [
+   "At home"
+  ],
+  "measureWords": []
+ },
+ {
+  "word": "学院",
+  "pinyin": "xué",
+  "otherReadings": [
+   "yuàn"
+  ],
+  "level": 1,
+  "meanings": [
+   "college",
+   "educational institute",
+   "school",
+   "faculty"
+  ],
+  "measureWords": [
+   "所"
+  ]
+ },
+ {
+  "word": "牛奶",
+  "pinyin": "niú",
+  "otherReadings": [
+   "nǎi"
+  ],
+  "level": 1,
+  "meanings": [
+   "cow's milk"
+  ],
+  "measureWords": [
+   "瓶",
+   "杯"
+  ]
+ },
+ {
+  "word": "右边",
+  "pinyin": "yòu",
+  "otherReadings": [
+   "bian"
+  ],
+  "level": 1,
+  "meanings": [
+   "right side",
+   "right, to the right"
+  ],
+  "measureWords": []
+ },
+ {
+  "word": "楼下",
+  "pinyin": "lóu",
+  "otherReadings": [
+   "xià"
+  ],
+  "level": 1,
+  "meanings": [
+   "downstairs"
+  ],
+  "measureWords": []
+ },
+ {
+  "word": "门口",
+  "pinyin": "mén",
+  "otherReadings": [
+   "kǒu"
+  ],
+  "level": 1,
+  "meanings": [
+   "doorway",
+   "gate"
+  ],
+  "measureWords": [
+   "個"
+  ]
+ },
+ {
+  "word": "下班",
+  "pinyin": "xià",
+  "otherReadings": [
+   "bān"
+  ],
+  "level": 1,
+  "meanings": [
+   "to finish work",
+   "to get off work"
+  ],
+  "measureWords": []
+ },
+ {
+  "word": "上课",
+  "pinyin": "shàng",
+  "otherReadings": [
+   "kè"
+  ],
+  "level": 1,
+  "meanings": [
+   "to go to class",
+   "to attend class",
+   "to go to teach a class"
+  ],
+  "measureWords": []
+ },
+ {
+  "word": "考",
+  "pinyin": "kǎo",
+  "otherReadings": [],
+  "level": 1,
+  "meanings": [
+   "to beat",
+   "to hit",
+   "to inspect",
+   "to test",
+   "to take an exam",
+   "to check",
+   "to verify",
+   "to examine",
+   "to take an entrance exam for",
+   "deceased father"
+  ],
+  "measureWords": []
+ },
+ {
+  "word": "起床",
+  "pinyin": "qǐ",
+  "otherReadings": [
+   "chuáng"
+  ],
+  "level": 1,
+  "meanings": [
+   "to get out of bed",
+   "to get up"
+  ],
+  "measureWords": []
+ },
+ {
+  "word": "奶",
+  "pinyin": "nǎi",
+  "otherReadings": [],
+  "level": 1,
+  "meanings": [
+   "breast",
+   "milk",
+   "to breastfeed",
+   "mother"
+  ],
+  "measureWords": []
+ },
+ {
+  "word": "图书馆",
+  "pinyin": "tú",
+  "otherReadings": [
+   "shū",
+   "guǎn"
+  ],
+  "level": 1,
+  "meanings": [
+   "library"
+  ],
+  "measureWords": [
+   "家",
+   "個"
+  ]
+ },
+ {
+  "word": "走路",
+  "pinyin": "zǒu",
+  "otherReadings": [
+   "lù"
+  ],
+  "level": 1,
+  "meanings": [
+   "to walk",
+   "to go on foot"
+  ],
+  "measureWords": []
+ },
+ {
+  "word": "常常",
+  "pinyin": "cháng",
+  "otherReadings": [
+   "cháng"
+  ],
+  "level": 1,
+  "meanings": [
+   "frequently",
+   "usually",
+   "often"
+  ],
+  "measureWords": []
+ },
+ {
+  "word": "鸡蛋",
+  "pinyin": "jī",
+  "otherReadings": [
+   "dàn"
+  ],
+  "level": 1,
+  "meanings": [
+   "(chicken) egg",
+   "hen's egg"
+  ],
+  "measureWords": [
+   "個",
+   "打"
+  ]
+ },
+ {
+  "word": "关上",
+  "pinyin": "guān",
+  "otherReadings": [
+   "shàng"
+  ],
+  "level": 1,
+  "meanings": [
+   "to close (a door)",
+   "to turn off (light, electrical equipment etc)"
+  ],
+  "measureWords": []
+ },
+ {
+  "word": "饭店",
+  "pinyin": "fàn",
+  "otherReadings": [
+   "diàn"
+  ],
+  "level": 1,
+  "meanings": [
+   "restaurant",
+   "hotel"
+  ],
+  "measureWords": [
+   "家",
+   "個"
+  ]
+ },
+ {
+  "word": "中午",
+  "pinyin": "zhōng",
+  "otherReadings": [
+   "wǔ"
+  ],
+  "level": 1,
+  "meanings": [
+   "noon",
+   "midday"
+  ],
+  "measureWords": [
+   "個"
+  ]
+ },
+ {
+  "word": "明年",
+  "pinyin": "míng",
+  "otherReadings": [
+   "nián"
+  ],
+  "level": 1,
+  "meanings": [
+   "next year"
+  ],
+  "measureWords": []
+ },
+ {
+  "word": "老人",
+  "pinyin": "lǎo",
+  "otherReadings": [
+   "rén"
+  ],
+  "level": 1,
+  "meanings": [
+   "old man or woman",
+   "the elderly",
+   "one's aged parents or grandparents"
+  ],
+  "measureWords": []
+ },
+ {
+  "word": "读书",
+  "pinyin": "dú",
+  "otherReadings": [
+   "shū"
+  ],
+  "level": 1,
+  "meanings": [
+   "to read a book",
+   "to study",
+   "to attend school"
+  ],
+  "measureWords": []
+ },
+ {
+  "word": "工人",
+  "pinyin": "gōng",
+  "otherReadings": [
+   "rén"
+  ],
+  "level": 1,
+  "meanings": [
+   "worker"
+  ],
+  "measureWords": [
+   "個",
+   "名"
+  ]
+ },
+ {
+  "word": "上午",
+  "pinyin": "shàng",
+  "otherReadings": [
+   "wǔ"
+  ],
+  "level": 1,
+  "meanings": [
+   "morning"
+  ],
+  "measureWords": [
+   "個"
+  ]
+ },
+ {
+  "word": "水果",
+  "pinyin": "shuǐ",
+  "otherReadings": [
+   "guǒ"
+  ],
+  "level": 1,
+  "meanings": [
+   "fruit"
+  ],
+  "measureWords": [
+   "個"
+  ]
+ },
+ {
+  "word": "白天",
+  "pinyin": "bái",
+  "otherReadings": [
+   "tiān"
+  ],
+  "level": 1,
+  "meanings": [
+   "daytime",
+   "during the day",
+   "day"
+  ],
+  "measureWords": [
+   "個"
+  ]
+ },
+ {
+  "word": "零",
+  "pinyin": "líng",
+  "otherReadings": [],
+  "level": 1,
+  "meanings": [
+   "zero",
+   "nought",
+   "zero sign",
+   "fractional",
+   "fragmentary",
+   "odd (of numbers)",
+   "(placed between two numbers to indicate a smaller quantity followed by a larger one)",
+   "fraction",
+   "(in mathematics) remainder (after division)",
+   "extra",
+   "to wither and fall",
+   "to wither"
+  ],
+  "measureWords": []
+ },
+ {
+  "word": "打球",
+  "pinyin": "dǎ",
+  "otherReadings": [
+   "qiú"
+  ],
+  "level": 1,
+  "meanings": [
+   "to play ball",
+   "to play with a ball"
+  ],
+  "measureWords": []
+ },
+ {
+  "word": "开会",
+  "pinyin": "kāi",
+  "otherReadings": [
+   "huì"
+  ],
+  "level": 1,
+  "meanings": [
+   "to hold a meeting",
+   "to attend a meeting"
+  ],
+  "measureWords": []
+ },
+ {
+  "word": "知识",
+  "pinyin": "zhī",
+  "otherReadings": [
+   "shi"
+  ],
+  "level": 1,
+  "meanings": [
+   "knowledge",
+   "intellectual"
+  ],
+  "measureWords": [
+   "門"
+  ]
+ },
+ {
+  "word": "上车",
+  "pinyin": "shàng",
+  "otherReadings": [
+   "chē"
+  ],
+  "level": 1,
+  "meanings": [
+   "to get on or into (a bus, train, car etc)"
+  ],
+  "measureWords": []
+ },
+ {
+  "word": "车站",
+  "pinyin": "chē",
+  "otherReadings": [
+   "zhàn"
+  ],
+  "level": 1,
+  "meanings": [
+   "rail station",
+   "bus stop"
+  ],
+  "measureWords": [
+   "處",
+   "個"
+  ]
+ },
+ {
+  "word": "杯子",
+  "pinyin": "bēi",
+  "otherReadings": [
+   "zi"
+  ],
+  "level": 1,
+  "meanings": [
+   "cup",
+   "glass"
+  ],
+  "measureWords": [
+   "個",
+   "支",
+   "枝"
+  ]
+ },
+ {
+  "word": "有用",
+  "pinyin": "yǒu",
+  "otherReadings": [
+   "yòng"
+  ],
+  "level": 1,
+  "meanings": [
+   "useful"
+  ],
+  "measureWords": []
+ },
+ {
+  "word": "日期",
+  "pinyin": "rì",
+  "otherReadings": [
+   "qī"
+  ],
+  "level": 1,
+  "meanings": [
+   "date"
+  ],
+  "measureWords": [
+   "個"
+  ]
+ },
+ {
+  "word": "哪些",
+  "pinyin": "nǎ",
+  "otherReadings": [
+   "xiē"
+  ],
+  "level": 1,
+  "meanings": [
+   "which ones?",
+   "who?",
+   "what?"
+  ],
+  "measureWords": []
+ },
+ {
+  "word": "早饭",
+  "pinyin": "zǎo",
+  "otherReadings": [
+   "fàn"
+  ],
+  "level": 1,
+  "meanings": [
+   "breakfast"
+  ],
+  "measureWords": [
+   "份",
+   "頓",
+   "次",
+   "餐"
+  ]
+ },
+ {
+  "word": "机票",
+  "pinyin": "jī",
+  "otherReadings": [
+   "piào"
+  ],
+  "level": 1,
+  "meanings": [
+   "air ticket",
+   "passenger ticket"
+  ],
+  "measureWords": [
+   "張"
+  ]
+ },
+ {
+  "word": "玩儿",
+  "pinyin": "wán",
+  "otherReadings": [
+   "r"
+  ],
+  "level": 1,
+  "meanings": [
+   "to play",
+   "to have fun",
+   "to hang out"
+  ],
+  "measureWords": []
+ },
+ {
+  "word": "星期天",
+  "pinyin": "Xīng",
+  "otherReadings": [
+   "qī",
+   "tiān"
+  ],
+  "level": 1,
+  "meanings": [
+   "Sunday"
+  ],
+  "measureWords": [
+   "個"
+  ]
+ },
+ {
+  "word": "小朋友",
+  "pinyin": "xiǎo",
+  "otherReadings": [
+   "péng",
+   "yǒu"
+  ],
+  "level": 1,
+  "meanings": [
+   "child"
+  ],
+  "measureWords": [
+   "個"
+  ]
+ },
+ {
+  "word": "新年",
+  "pinyin": "xīn",
+  "otherReadings": [
+   "nián"
+  ],
+  "level": 1,
+  "meanings": [
+   "New Year"
+  ],
+  "measureWords": [
+   "個"
+  ]
+ },
+ {
+  "word": "爱好",
+  "pinyin": "ài",
+  "otherReadings": [
+   "hào"
+  ],
+  "level": 1,
+  "meanings": [
+   "to like",
+   "to take pleasure in",
+   "keen on",
+   "fond of",
+   "interest",
+   "hobby",
+   "appetite for"
+  ],
+  "measureWords": [
+   "個"
+  ]
+ },
+ {
+  "word": "商场",
+  "pinyin": "shāng",
+  "otherReadings": [
+   "chǎng"
+  ],
+  "level": 1,
+  "meanings": [
+   "shopping mall",
+   "shopping center",
+   "department store",
+   "emporium",
+   "the business world"
+  ],
+  "measureWords": [
+   "家"
+  ]
+ },
+ {
+  "word": "是不是",
+  "pinyin": "shì",
+  "otherReadings": [
+   "bù",
+   "shì"
+  ],
+  "level": 1,
+  "meanings": [
+   "is or isn't",
+   "yes or no",
+   "whether or not"
+  ],
+  "measureWords": []
+ },
+ {
+  "word": "放学",
+  "pinyin": "fàng",
+  "otherReadings": [
+   "xué"
+  ],
+  "level": 1,
+  "meanings": [
+   "to dismiss students at the end of the school day"
+  ],
+  "measureWords": []
+ },
+ {
+  "word": "好听",
+  "pinyin": "hǎo",
+  "otherReadings": [
+   "tīng"
+  ],
+  "level": 1,
+  "meanings": [
+   "pleasant to hear"
+  ],
+  "measureWords": []
+ },
+ {
+  "word": "有名",
+  "pinyin": "yǒu",
+  "otherReadings": [
+   "míng"
+  ],
+  "level": 1,
+  "meanings": [
+   "famous",
+   "well-known"
+  ],
+  "measureWords": []
+ },
+ {
+  "word": "中学",
+  "pinyin": "zhōng",
+  "otherReadings": [
+   "xué"
+  ],
+  "level": 1,
+  "meanings": [
+   "middle school"
+  ],
+  "measureWords": [
+   "個"
+  ]
+ },
+ {
+  "word": "马路",
+  "pinyin": "mǎ",
+  "otherReadings": [
+   "lù"
+  ],
+  "level": 1,
+  "meanings": [
+   "street",
+   "road"
+  ],
+  "measureWords": [
+   "條"
+  ]
+ },
+ {
+  "word": "门票",
+  "pinyin": "mén",
+  "otherReadings": [
+   "piào"
+  ],
+  "level": 1,
+  "meanings": [
+   "ticket (for theater, cinema etc)"
+  ],
+  "measureWords": []
+ },
+ {
+  "word": "小学",
+  "pinyin": "xiǎo",
+  "otherReadings": [
+   "xué"
+  ],
+  "level": 1,
+  "meanings": [
+   "elementary school",
+   "primary school"
+  ],
+  "measureWords": [
+   "個"
+  ]
+ },
+ {
+  "word": "上网",
+  "pinyin": "shàng",
+  "otherReadings": [
+   "wǎng"
+  ],
+  "level": 1,
+  "meanings": [
+   "to go online",
+   "to connect to the Internet",
+   "(of a document etc) to be uploaded to the Internet",
+   "(tennis, volleyball etc) to move in close to the net"
+  ],
+  "measureWords": []
+ },
+ {
+  "word": "一块儿",
+  "pinyin": "yī",
+  "otherReadings": [
+   "kuài",
+   "r"
+  ],
+  "level": 1,
+  "meanings": [
+   "erhua variant of 一塊|一块[yi1 kuai4]"
+  ],
+  "measureWords": []
+ },
+ {
+  "word": "电视机",
+  "pinyin": "diàn",
+  "otherReadings": [
+   "shì",
+   "jī"
+  ],
+  "level": 1,
+  "meanings": [
+   "television set"
+  ],
+  "measureWords": [
+   "臺"
+  ]
+ },
+ {
+  "word": "外国",
+  "pinyin": "wài",
+  "otherReadings": [
+   "guó"
+  ],
+  "level": 1,
+  "meanings": [
+   "foreign (country)"
+  ],
+  "measureWords": [
+   "個"
+  ]
+ },
+ {
+  "word": "渴",
+  "pinyin": "kě",
+  "otherReadings": [],
+  "level": 1,
+  "meanings": [
+   "thirsty"
+  ],
+  "measureWords": []
+ },
+ {
+  "word": "国外",
+  "pinyin": "guó",
+  "otherReadings": [
+   "wài"
+  ],
+  "level": 1,
+  "meanings": [
+   "abroad",
+   "external (affairs)",
+   "overseas",
+   "foreign"
+  ],
+  "measureWords": []
+ },
+ {
+  "word": "书店",
+  "pinyin": "shū",
+  "otherReadings": [
+   "diàn"
+  ],
+  "level": 1,
+  "meanings": [
+   "bookstore"
+  ],
+  "measureWords": [
+   "家"
+  ]
+ },
+ {
+  "word": "下车",
+  "pinyin": "xià",
+  "otherReadings": [
+   "chē"
+  ],
+  "level": 1,
+  "meanings": [
+   "to get off or out of (a bus, train, car etc)"
+  ],
+  "measureWords": []
+ },
+ {
+  "word": "下雨",
+  "pinyin": "xià",
+  "otherReadings": [
+   "yǔ"
+  ],
+  "level": 1,
+  "meanings": [
+   "to rain"
+  ],
+  "measureWords": []
+ },
+ {
+  "word": "大学生",
+  "pinyin": "dà",
+  "otherReadings": [
+   "xué",
+   "shēng"
+  ],
+  "level": 1,
+  "meanings": [
+   "university student",
+   "college student"
+  ],
+  "measureWords": []
+ },
+ {
+  "word": "电影院",
+  "pinyin": "diàn",
+  "otherReadings": [
+   "yǐng",
+   "yuàn"
+  ],
+  "level": 1,
+  "meanings": [
+   "cinema",
+   "movie theater"
+  ],
+  "measureWords": [
+   "家",
+   "座"
+  ]
+ },
+ {
+  "word": "路口",
+  "pinyin": "lù",
+  "otherReadings": [
+   "kǒu"
+  ],
+  "level": 1,
+  "meanings": [
+   "crossing",
+   "intersection (of roads)"
+  ],
+  "measureWords": []
+ },
+ {
+  "word": "车票",
+  "pinyin": "chē",
+  "otherReadings": [
+   "piào"
+  ],
+  "level": 1,
+  "meanings": [
+   "ticket (for a bus or train)"
+  ],
+  "measureWords": []
+ },
+ {
+  "word": "不大",
+  "pinyin": "bù",
+  "otherReadings": [
+   "dà"
+  ],
+  "level": 1,
+  "meanings": [
+   "not very",
+   "not too",
+   "not often"
+  ],
+  "measureWords": []
+ },
+ {
+  "word": "北边",
+  "pinyin": "běi",
+  "otherReadings": [
+   "biān"
+  ],
+  "level": 1,
+  "meanings": [
+   "north",
+   "north side",
+   "northern part",
+   "to the north of"
+  ],
+  "measureWords": []
+ },
+ {
+  "word": "放假",
+  "pinyin": "fàng",
+  "otherReadings": [
+   "jià"
+  ],
+  "level": 1,
+  "meanings": [
+   "to have a holiday or vacation"
+  ],
+  "measureWords": []
+ },
+ {
+  "word": "南边",
+  "pinyin": "nán",
+  "otherReadings": [
+   "bian"
+  ],
+  "level": 1,
+  "meanings": [
+   "south",
+   "south side",
+   "southern part",
+   "to the south of"
+  ],
+  "measureWords": []
+ },
+ {
+  "word": "外边",
+  "pinyin": "wài",
+  "otherReadings": [
+   "bian"
+  ],
+  "level": 1,
+  "meanings": [
+   "outside",
+   "outer surface",
+   "abroad",
+   "place other than one's home"
+  ],
+  "measureWords": []
+ },
+ {
+  "word": "西边",
+  "pinyin": "xī",
+  "otherReadings": [
+   "biān"
+  ],
+  "level": 1,
+  "meanings": [
+   "west",
+   "west side",
+   "western part",
+   "to the west of"
+  ],
+  "measureWords": []
+ },
+ {
+  "word": "看病",
+  "pinyin": "kàn",
+  "otherReadings": [
+   "bìng"
+  ],
+  "level": 1,
+  "meanings": [
+   "to visit a doctor",
+   "to see a patient"
+  ],
+  "measureWords": []
+ },
+ {
+  "word": "米饭",
+  "pinyin": "mǐ",
+  "otherReadings": [
+   "fàn"
+  ],
+  "level": 1,
+  "meanings": [
+   "(cooked) rice"
+  ],
+  "measureWords": []
+ },
+ {
+  "word": "请假",
+  "pinyin": "qǐng",
+  "otherReadings": [
+   "jià"
+  ],
+  "level": 1,
+  "meanings": [
+   "to request leave of absence"
+  ],
+  "measureWords": []
+ },
+ {
+  "word": "北京",
+  "pinyin": "Běi",
+  "otherReadings": [
+   "jīng"
+  ],
+  "level": 1,
+  "meanings": [
+   "Beijing, capital of People's Republic of China",
+   "Peking",
+   "PRC government"
+  ],
+  "measureWords": []
+ },
+ {
+  "word": "中文",
+  "pinyin": "Zhōng",
+  "otherReadings": [
+   "wén"
+  ],
+  "level": 1,
+  "meanings": [
+   "Chinese language"
+  ],
+  "measureWords": []
+ },
+ {
+  "word": "里边",
+  "pinyin": "lǐ",
+  "otherReadings": [
+   "bian"
+  ],
+  "level": 1,
+  "meanings": [
+   "inside"
+  ],
+  "measureWords": []
+ },
+ {
+  "word": "东边",
+  "pinyin": "dōng",
+  "otherReadings": [
+   "bian"
+  ],
+  "level": 1,
+  "meanings": [
+   "east",
+   "east side",
+   "eastern part",
+   "to the east of"
+  ],
+  "measureWords": []
+ },
+ {
+  "word": "下课",
+  "pinyin": "xià",
+  "otherReadings": [
+   "kè"
+  ],
+  "level": 1,
+  "meanings": [
+   "to finish class",
+   "to get out of class"
+  ],
+  "measureWords": []
+ },
+ {
+  "word": "半天",
+  "pinyin": "bàn",
+  "otherReadings": [
+   "tiān"
+  ],
+  "level": 1,
+  "meanings": [
+   "half of the day",
+   "a long time",
+   "quite a while",
+   "midair"
+  ],
+  "measureWords": [
+   "個"
+  ]
+ },
+ {
+  "word": "前天",
+  "pinyin": "qián",
+  "otherReadings": [
+   "tiān"
+  ],
+  "level": 1,
+  "meanings": [
+   "the day before yesterday"
+  ],
+  "measureWords": []
+ },
+ {
+  "word": "上边",
+  "pinyin": "shàng",
+  "otherReadings": [
+   "bian"
+  ],
+  "level": 1,
+  "meanings": [
+   "the top",
+   "above",
+   "overhead",
+   "upwards",
+   "the top margin",
+   "above-mentioned",
+   "those higher up"
+  ],
+  "measureWords": []
+ },
+ {
+  "word": "本子",
+  "pinyin": "běn",
+  "otherReadings": [
+   "zi"
+  ],
+  "level": 1,
+  "meanings": [
+   "book",
+   "notebook",
+   "edition"
+  ],
+  "measureWords": [
+   "本"
+  ]
+ },
+ {
+  "word": "后边",
+  "pinyin": "hòu",
+  "otherReadings": [
+   "bian"
+  ],
+  "level": 1,
+  "meanings": [
+   "back",
+   "rear",
+   "behind"
+  ],
+  "measureWords": []
+ },
+ {
+  "word": "书包",
+  "pinyin": "shū",
+  "otherReadings": [
+   "bāo"
+  ],
+  "level": 1,
+  "meanings": [
+   "schoolbag",
+   "satchel"
+  ],
+  "measureWords": [
+   "個",
+   "隻"
+  ]
+ },
+ {
+  "word": "后天",
+  "pinyin": "hòu",
+  "otherReadings": [
+   "tiān"
+  ],
+  "level": 1,
+  "meanings": [
+   "the day after tomorrow",
+   "post-natal",
+   "acquired (not innate)",
+   "a posteriori"
+  ],
+  "measureWords": []
+ },
+ {
+  "word": "好玩儿",
+  "pinyin": "hǎo",
+  "otherReadings": [
+   "wán",
+   "r"
+  ],
+  "level": 1,
+  "meanings": [
+   "interesting",
+   "delightful",
+   "amusing"
+  ],
+  "measureWords": []
+ },
+ {
+  "word": "星期日",
+  "pinyin": "Xīng",
+  "otherReadings": [
+   "qī",
+   "rì"
+  ],
+  "level": 1,
+  "meanings": [
+   "Sunday"
+  ],
+  "measureWords": [
+   "個"
+  ]
+ },
+ {
+  "word": "课本",
+  "pinyin": "kè",
+  "otherReadings": [
+   "běn"
+  ],
+  "level": 1,
+  "meanings": [
+   "textbook"
+  ],
+  "measureWords": [
+   "本"
+  ]
+ },
+ {
+  "word": "外语",
+  "pinyin": "wài",
+  "otherReadings": [
+   "yǔ"
+  ],
+  "level": 1,
+  "meanings": [
+   "foreign language"
+  ],
+  "measureWords": [
+   "門"
+  ]
+ },
+ {
+  "word": "打车",
+  "pinyin": "dǎ",
+  "otherReadings": [
+   "chē"
+  ],
+  "level": 1,
+  "meanings": [
+   "to take a taxi (in town)",
+   "to hitch a lift"
+  ],
+  "measureWords": []
+ },
+ {
+  "word": "小学生",
+  "pinyin": "xiǎo",
+  "otherReadings": [
+   "xué",
+   "shēng"
+  ],
+  "level": 1,
+  "meanings": [
+   "primary school student",
+   "schoolchild"
+  ],
+  "measureWords": [
+   "個",
+   "名"
+  ]
+ },
+ {
+  "word": "下边",
+  "pinyin": "xià",
+  "otherReadings": [
+   "bian"
+  ],
+  "level": 1,
+  "meanings": [
+   "under",
+   "the underside",
+   "below"
+  ],
+  "measureWords": []
+ },
+ {
+  "word": "中学生",
+  "pinyin": "zhōng",
+  "otherReadings": [
+   "xué",
+   "shēng"
+  ],
+  "level": 1,
+  "meanings": [
+   "middle-school student",
+   "high school student"
+  ],
+  "measureWords": []
+ },
+ {
+  "word": "汉语",
+  "pinyin": "Hàn",
+  "otherReadings": [
+   "yǔ"
+  ],
+  "level": 1,
+  "meanings": [
+   "Chinese language"
+  ],
+  "measureWords": [
+   "門"
+  ]
+ },
+ {
+  "word": "包子",
+  "pinyin": "bāo",
+  "otherReadings": [
+   "zi"
+  ],
+  "level": 1,
+  "meanings": [
+   "steamed stuffed bun"
+  ],
+  "measureWords": [
+   "個"
+  ]
+ },
+ {
+  "word": "前边",
+  "pinyin": "qián",
+  "otherReadings": [
+   "bian"
+  ],
+  "level": 1,
+  "meanings": [
+   "front",
+   "the front side",
+   "in front of"
+  ],
+  "measureWords": []
+ },
+ {
+  "word": "教学楼",
+  "pinyin": "jiào",
+  "otherReadings": [
+   "xué",
+   "lóu"
+  ],
+  "level": 1,
+  "meanings": [
+   "teaching block",
+   "school building"
+  ],
+  "measureWords": []
+ },
+ {
+  "word": "汉字",
+  "pinyin": "hàn",
+  "otherReadings": [
+   "zì"
+  ],
+  "level": 1,
+  "meanings": [
+   "Chinese character",
+   "Japanese: kanji",
+   "Korean: hanja",
+   "Vietnamese: hán tự"
+  ],
+  "measureWords": [
+   "個"
+  ]
+ },
+ {
+  "word": "网友",
+  "pinyin": "wǎng",
+  "otherReadings": [
+   "yǒu"
+  ],
+  "level": 1,
+  "meanings": [
+   "online friend",
+   "Internet user"
+  ],
+  "measureWords": []
+ },
+ {
+  "word": "听写",
+  "pinyin": "tīng",
+  "otherReadings": [
+   "xiě"
+  ],
+  "level": 1,
+  "meanings": [
+   "dictate",
+   "dictation"
+  ],
+  "measureWords": [
+   "次"
+  ]
+ },
+ {
+  "word": "课文",
+  "pinyin": "kè",
+  "otherReadings": [
+   "wén"
+  ],
+  "level": 1,
+  "meanings": [
+   "text"
+  ],
+  "measureWords": [
+   "篇"
+  ]
+ },
+ {
+  "word": "半年",
+  "pinyin": "bàn",
+  "otherReadings": [
+   "nián"
+  ],
+  "level": 1,
+  "meanings": [
+   "half a year"
+  ],
+  "measureWords": []
+ },
+ {
+  "word": "面条儿",
+  "pinyin": "miàn",
+  "otherReadings": [
+   "tiáo",
+   "r"
+  ],
+  "level": 1,
+  "meanings": [
+   "erhua variant of 麵條|面条[mian4 tiao2]"
+  ],
+  "measureWords": []
+ },
+ {
+  "word": "男孩儿",
+  "pinyin": "nán",
+  "otherReadings": [
+   "hái",
+   "r"
+  ],
+  "level": 1,
+  "meanings": [
+   "erhua form of 男孩[nan2 hai2]"
+  ],
+  "measureWords": []
+ },
+ {
+  "word": "一下儿",
+  "pinyin": "yī",
+  "otherReadings": [
+   "xià",
+   "r"
+  ],
+  "level": 1,
+  "meanings": [],
+  "measureWords": []
+ }
+]

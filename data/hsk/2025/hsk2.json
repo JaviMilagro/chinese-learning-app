@@ -1,0 +1,3798 @@
+[
+ {
+  "word": "就",
+  "pinyin": "jiù",
+  "level": 2,
+  "alsoInLevels": [
+   "7-9"
+  ],
+  "pos": [
+   "副",
+   "介"
+  ],
+  "frequency": 65012716,
+  "meanings": [
+   "(after a suppositional clause) in that case",
+   "then",
+   "(after a clause of action) as soon as",
+   "immediately after",
+   "(same as 就是[jiu4 shi4]) merely",
+   "nothing else but",
+   "simply",
+   "just",
+   "precisely",
+   "exactly",
+   "only",
+   "as little as",
+   "as much as",
+   "as many as",
+   "to approach",
+   "to move towards",
+   "to undertake",
+   "to engage in",
+   "(often followed by 著|着[zhe5]) taking advantage of",
+   "(of food) to go with",
+   "with regard to",
+   "concerning",
+   "(pattern: 就[jiu4] ... 也[ye3] ...) even if ... still ...",
+   "(pattern: 不[bu4] ... 就[jiu4] ...) if not ... then must be ..."
+  ],
+  "measureWords": []
+ },
+ {
+  "word": "着",
+  "pinyin": "zhe",
+  "level": 2,
+  "alsoInLevels": [],
+  "pos": [
+   "助"
+  ],
+  "frequency": 45143802,
+  "meanings": [
+   "aspect particle indicating action in progress or ongoing state"
+  ],
+  "measureWords": []
+ },
+ {
+  "word": "好",
+  "pinyin": "hǎo",
+  "level": 1,
+  "alsoInLevels": [
+   2
+  ],
+  "pos": [
+   "形",
+   "副",
+   "动"
+  ],
+  "frequency": 41528330,
+  "meanings": [
+   "good",
+   "appropriate",
+   "proper",
+   "all right!",
+   "(before a verb) easy to",
+   "(before a verb) good to",
+   "(before an adjective for exclamatory effect) so",
+   "(verb complement indicating completion)",
+   "(of two people) close",
+   "on intimate terms",
+   "(after a personal pronoun) hello"
+  ],
+  "measureWords": []
+ },
+ {
+  "word": "等",
+  "pinyin": "děng",
+  "level": 2,
+  "alsoInLevels": [
+   4
+  ],
+  "pos": [
+   "动",
+   "介"
+  ],
+  "frequency": 36263392,
+  "meanings": [
+   "to wait for",
+   "to await",
+   "by the time",
+   "when",
+   "till",
+   "and so on",
+   "etc.",
+   "et al.",
+   "(bound form) class",
+   "rank",
+   "grade",
+   "(bound form) equal to",
+   "same as",
+   "(used to end an enumeration)",
+   "(literary) (plural suffix attached to a personal pronoun or noun)"
+  ],
+  "measureWords": []
+ },
+ {
+  "word": "地",
+  "pinyin": "de",
+  "level": 2,
+  "alsoInLevels": [],
+  "pos": [
+   "助"
+  ],
+  "frequency": 35624818,
+  "meanings": [
+   "-ly",
+   "structural particle: used before a verb or adjective, linking it to preceding modifying adverbial adjunct"
+  ],
+  "measureWords": []
+ },
+ {
+  "word": "自己",
+  "pinyin": "zìjǐ",
+  "level": 2,
+  "alsoInLevels": [],
+  "pos": [
+   "代"
+  ],
+  "frequency": 34157718,
+  "meanings": [
+   "oneself",
+   "one's own"
+  ],
+  "measureWords": []
+ },
+ {
+  "word": "但",
+  "pinyin": "dàn",
+  "level": 2,
+  "alsoInLevels": [
+   "7-9"
+  ],
+  "pos": [
+   "连",
+   "副"
+  ],
+  "frequency": 29614263,
+  "meanings": [
+   "but",
+   "yet",
+   "however",
+   "still",
+   "merely",
+   "only",
+   "just"
+  ],
+  "measureWords": []
+ },
+ {
+  "word": "从",
+  "pinyin": "cóng",
+  "level": 2,
+  "alsoInLevels": [
+   4
+  ],
+  "pos": [
+   "介",
+   "副"
+  ],
+  "frequency": 29106991,
+  "meanings": [
+   "from",
+   "through",
+   "via",
+   "(bound form) to follow",
+   "(bound form) to obey",
+   "(bound form) to engage in (an activity)",
+   "(used before a negative) ever",
+   "(bound form) (Taiwan pr. [zong4]) retainer",
+   "attendant",
+   "(bound form) (Taiwan pr. [zong4]) assistant",
+   "auxiliary",
+   "subordinate",
+   "(bound form) (Taiwan pr. [zong4]) related by common paternal grandfather or earlier ancestor"
+  ],
+  "measureWords": []
+ },
+ {
+  "word": "给",
+  "pinyin": "gěi",
+  "level": 1,
+  "alsoInLevels": [
+   2
+  ],
+  "pos": [
+   "动",
+   "介"
+  ],
+  "frequency": 28952371,
+  "meanings": [
+   "to",
+   "for",
+   "for the benefit of",
+   "to give",
+   "to allow",
+   "to do sth (for sb)",
+   "(grammatical equivalent of 被)",
+   "(grammatical equivalent of 把)",
+   "(sentence intensifier)"
+  ],
+  "measureWords": []
+ },
+ {
+  "word": "时",
+  "pinyin": "shí",
+  "level": 2,
+  "alsoInLevels": [
+   6
+  ],
+  "pos": [
+   "名",
+   "量"
+  ],
+  "frequency": 28073337,
+  "meanings": [
+   "o'clock",
+   "time",
+   "when",
+   "hour",
+   "season",
+   "period"
+  ],
+  "measureWords": []
+ },
+ {
+  "word": "啊",
+  "pinyin": "a",
+  "level": 2,
+  "alsoInLevels": [],
+  "pos": [
+   "助"
+  ],
+  "frequency": 26905491,
+  "meanings": [
+   "modal particle ending sentence, showing affirmation, approval, or consent"
+  ],
+  "measureWords": []
+ },
+ {
+  "word": "出",
+  "pinyin": "chū",
+  "level": 2,
+  "alsoInLevels": [],
+  "pos": [
+   "动"
+  ],
+  "frequency": 23324245,
+  "meanings": [
+   "to go out",
+   "to come out",
+   "to arise",
+   "to occur",
+   "to produce",
+   "to yield",
+   "to go beyond",
+   "to exceed",
+   "(used after a verb to indicate an outward direction or a positive result)",
+   "classifier for dramas, plays, operas etc"
+  ],
+  "measureWords": []
+ },
+ {
+  "word": "得",
+  "pinyin": "de",
+  "level": 2,
+  "alsoInLevels": [],
+  "pos": [
+   "助"
+  ],
+  "frequency": 22420955,
+  "meanings": [
+   "structural particle: used after a verb (or adjective as main verb), linking it to following phrase indicating effect, degree, possibility etc"
+  ],
+  "measureWords": []
+ },
+ {
+  "word": "让",
+  "pinyin": "ràng",
+  "level": 2,
+  "alsoInLevels": [
+   4
+  ],
+  "pos": [
+   "动",
+   "介"
+  ],
+  "frequency": 21971231,
+  "meanings": [
+   "to yield",
+   "to permit",
+   "to let sb do sth",
+   "to have sb do sth",
+   "to make sb (feel sad etc)",
+   "by (indicates the agent in a passive clause, like 被[bei4])"
+  ],
+  "measureWords": []
+ },
+ {
+  "word": "那",
+  "pinyin": "nà",
+  "level": 1,
+  "alsoInLevels": [
+   2
+  ],
+  "pos": [
+   "代",
+   "连"
+  ],
+  "frequency": 21808185,
+  "meanings": [
+   "(specifier) that",
+   "the",
+   "those (colloquial pr. [nei4])",
+   "(pronoun) that (referring to persons, things or situations)",
+   "then (in that case)"
+  ],
+  "measureWords": []
+ },
+ {
+  "word": "过",
+  "pinyin": "guò",
+  "level": 2,
+  "alsoInLevels": [],
+  "pos": [
+   "动"
+  ],
+  "frequency": 21257943,
+  "meanings": [
+   "to cross",
+   "to go over",
+   "to pass (time)",
+   "to celebrate (a holiday)",
+   "to live",
+   "to get along",
+   "excessively",
+   "too-"
+  ],
+  "measureWords": []
+ },
+ {
+  "word": "最",
+  "pinyin": "zuì",
+  "level": 2,
+  "alsoInLevels": [],
+  "pos": [
+   "副"
+  ],
+  "frequency": 19077013,
+  "meanings": [
+   "(before an adjective or verb) to the highest degree",
+   "(the) most ...",
+   "-est",
+   "(after 之[zhi1]) best or most extreme example (e.g. 世界之最[shi4 jie4 zhi1 zui4] 'the greatest in the world')"
+  ],
+  "measureWords": []
+ },
+ {
+  "word": "已经",
+  "pinyin": "yǐjīng",
+  "level": 2,
+  "alsoInLevels": [],
+  "pos": [
+   "副"
+  ],
+  "frequency": 18453164,
+  "meanings": [
+   "already"
+  ],
+  "measureWords": []
+ },
+ {
+  "word": "次",
+  "pinyin": "cì",
+  "level": 2,
+  "alsoInLevels": [
+   "7-9"
+  ],
+  "pos": [
+   "量",
+   "形"
+  ],
+  "frequency": 17518177,
+  "meanings": [
+   "next in sequence",
+   "second",
+   "the second (day, time etc)",
+   "secondary",
+   "vice-",
+   "sub-",
+   "infra-",
+   "inferior quality",
+   "substandard",
+   "order",
+   "sequence",
+   "hypo- (chemistry)",
+   "classifier for enumerated events: time"
+  ],
+  "measureWords": []
+ },
+ {
+  "word": "这样",
+  "pinyin": "zhèyàng",
+  "level": 2,
+  "alsoInLevels": [],
+  "pos": [
+   "代"
+  ],
+  "frequency": 15966815,
+  "meanings": [
+   "this kind of",
+   "so",
+   "this way",
+   "like this",
+   "such"
+  ],
+  "measureWords": []
+ },
+ {
+  "word": "名",
+  "pinyin": "míng",
+  "level": 2,
+  "alsoInLevels": [],
+  "pos": [
+   "名",
+   "量"
+  ],
+  "frequency": 15519462,
+  "meanings": [
+   "name",
+   "noun (part of speech)",
+   "place (e.g. among winners)",
+   "famous",
+   "classifier for people"
+  ],
+  "measureWords": []
+ },
+ {
+  "word": "因为",
+  "pinyin": "yīnwèi",
+  "level": 2,
+  "alsoInLevels": [],
+  "pos": [
+   "介",
+   "连"
+  ],
+  "frequency": 15060912,
+  "meanings": [
+   "because",
+   "owing to",
+   "on account of"
+  ],
+  "measureWords": []
+ },
+ {
+  "word": "还是",
+  "pinyin": "háishi",
+  "level": 2,
+  "alsoInLevels": [],
+  "pos": [
+   "副",
+   "连"
+  ],
+  "frequency": 14614773,
+  "meanings": [
+   "still (as before)",
+   "had better",
+   "unexpectedly",
+   "or"
+  ],
+  "measureWords": []
+ },
+ {
+  "word": "位",
+  "pinyin": "wèi",
+  "level": 2,
+  "alsoInLevels": [],
+  "pos": [
+   "量"
+  ],
+  "frequency": 14523517,
+  "meanings": [
+   "position",
+   "location",
+   "place",
+   "seat",
+   "classifier for people (honorific)",
+   "classifier for binary bits (e.g. 十六位 16-bit or 2 bytes)",
+   "(physics) potential"
+  ],
+  "measureWords": []
+ },
+ {
+  "word": "比",
+  "pinyin": "bǐ",
+  "level": 2,
+  "alsoInLevels": [],
+  "pos": [
+   "动",
+   "介"
+  ],
+  "frequency": 14464951,
+  "meanings": [
+   "to compare",
+   "(followed by a noun and adjective) more {adj.} than {noun}",
+   "ratio",
+   "to gesture",
+   "(Taiwan pr. [bi4] in some compounds derived from Classical Chinese)"
+  ],
+  "measureWords": []
+ },
+ {
+  "word": "高",
+  "pinyin": "gāo",
+  "level": 2,
+  "alsoInLevels": [],
+  "pos": [
+   "形",
+   "名"
+  ],
+  "frequency": 13289918,
+  "meanings": [
+   "high",
+   "tall",
+   "above average",
+   "loud",
+   "your (honorific)"
+  ],
+  "measureWords": []
+ },
+ {
+  "word": "手",
+  "pinyin": "shǒu",
+  "level": 2,
+  "alsoInLevels": [],
+  "pos": [
+   "名"
+  ],
+  "frequency": 13266506,
+  "meanings": [
+   "hand",
+   "(formal) to hold",
+   "person engaged in certain types of work",
+   "person skilled in certain types of work",
+   "personal(ly)",
+   "convenient",
+   "classifier for skill"
+  ],
+  "measureWords": [
+   "雙",
+   "隻"
+  ]
+ },
+ {
+  "word": "开始",
+  "pinyin": "kāishǐ",
+  "level": 2,
+  "alsoInLevels": [],
+  "pos": [
+   "动",
+   "名"
+  ],
+  "frequency": 13244622,
+  "meanings": [
+   "to begin",
+   "beginning",
+   "to start",
+   "initial"
+  ],
+  "measureWords": [
+   "個"
+  ]
+ },
+ {
+  "word": "但是",
+  "pinyin": "dànshì",
+  "level": 2,
+  "alsoInLevels": [],
+  "pos": [
+   "连"
+  ],
+  "frequency": 11099202,
+  "meanings": [
+   "but",
+   "however"
+  ],
+  "measureWords": []
+ },
+ {
+  "word": "走",
+  "pinyin": "zǒu",
+  "level": 2,
+  "alsoInLevels": [],
+  "pos": [
+   "动"
+  ],
+  "frequency": 10925488,
+  "meanings": [
+   "to walk",
+   "to go",
+   "to run",
+   "to move (of vehicle)",
+   "to visit",
+   "to leave",
+   "to go away",
+   "to die (euph.)",
+   "from",
+   "through",
+   "away (in compound verbs, such as 撤走[che4 zou3])",
+   "to change (shape, form, meaning)"
+  ],
+  "measureWords": []
+ },
+ {
+  "word": "可能",
+  "pinyin": "kěnéng",
+  "level": 2,
+  "alsoInLevels": [],
+  "pos": [
+   "形",
+   "名",
+   "动"
+  ],
+  "frequency": 10924987,
+  "meanings": [
+   "might (happen)",
+   "possible",
+   "probable",
+   "possibility",
+   "probability",
+   "maybe",
+   "perhaps"
+  ],
+  "measureWords": [
+   "個"
+  ]
+ },
+ {
+  "word": "打",
+  "pinyin": "dǎ",
+  "level": 2,
+  "alsoInLevels": [],
+  "pos": [
+   "动"
+  ],
+  "frequency": 10141725,
+  "meanings": [
+   "a semantically light, transitive verb that is combined with various grammatical objects to form compound verbs and verb-object phrases with a diverse range of meanings (e.g. 打傘|打伞[da3 san3] 'to hold an umbrella', 打電話|打电话[da3 dian4 hua4] 'to make a phone call', 打針|打针[da3 zhen1] 'to get an injection', 打手套[da3 shou3 tao4] 'to knit gloves', 打氣|打气[da3 qi4] 'to inflate')",
+   "to hit",
+   "to strike",
+   "to fight",
+   "(coll.) from",
+   "since (as in 打那以後|打那以后[da3 na4 yi3 hou4] 'since then')"
+  ],
+  "measureWords": []
+ },
+ {
+  "word": "所以",
+  "pinyin": "suǒyǐ",
+  "level": 2,
+  "alsoInLevels": [],
+  "pos": [
+   "连"
+  ],
+  "frequency": 8908397,
+  "meanings": [
+   "therefore",
+   "as a result",
+   "so",
+   "the reason why"
+  ],
+  "measureWords": []
+ },
+ {
+  "word": "长",
+  "pinyin": "cháng",
+  "level": 2,
+  "alsoInLevels": [],
+  "pos": [
+   "形"
+  ],
+  "frequency": 8800220,
+  "meanings": [
+   "long",
+   "(bound form) length",
+   "(bound form) strong point",
+   "forte",
+   "(bound form) to be good at",
+   "(literary) surplus",
+   "spare (Taiwan pr. [zhang4])"
+  ],
+  "measureWords": []
+ },
+ {
+  "word": "跟",
+  "pinyin": "gēn",
+  "level": 2,
+  "alsoInLevels": [
+   5
+  ],
+  "pos": [
+   "介",
+   "连",
+   "名",
+   "动"
+  ],
+  "frequency": 8722894,
+  "meanings": [
+   "heel",
+   "to follow closely",
+   "to go with",
+   "(of a woman) to marry sb",
+   "with",
+   "compared with",
+   "to",
+   "towards",
+   "and (joining two nouns)"
+  ],
+  "measureWords": []
+ },
+ {
+  "word": "希望",
+  "pinyin": "xīwàng",
+  "level": 2,
+  "alsoInLevels": [],
+  "pos": [
+   "动"
+  ],
+  "frequency": 8644589,
+  "meanings": [
+   "to hope",
+   "a hope",
+   "a wish (CL:個|个[ge4])"
+  ],
+  "measureWords": []
+ },
+ {
+  "word": "一起",
+  "pinyin": "yìqǐ",
+  "level": 2,
+  "alsoInLevels": [],
+  "pos": [
+   "副"
+  ],
+  "frequency": 8424127,
+  "meanings": [
+   "(in) the same place",
+   "together",
+   "in company (with)",
+   "altogether",
+   "in total",
+   "an instance of",
+   "a case of (murder, accident, dispute etc)"
+  ],
+  "measureWords": []
+ },
+ {
+  "word": "那么",
+  "pinyin": "nàme",
+  "level": 2,
+  "alsoInLevels": [],
+  "pos": [
+   "代",
+   "连"
+  ],
+  "frequency": 8243125,
+  "meanings": [
+   "like that",
+   "in that way",
+   "to that extent",
+   "(before a number) ... or so",
+   "about ...",
+   "then",
+   "in that case"
+  ],
+  "measureWords": []
+ },
+ {
+  "word": "起来",
+  "pinyin": "qǐlái",
+  "level": 2,
+  "alsoInLevels": [],
+  "pos": [
+   "动"
+  ],
+  "frequency": 8059704,
+  "meanings": [
+   "to stand up",
+   "to get up",
+   "(after a verb) indicating the beginning and continuation of an action or a state",
+   "indicating an upward movement (e.g. after 站[zhan4])",
+   "indicating completion",
+   "(after a perception verb, e.g. 看[kan4]) expressing preliminary judgment"
+  ],
+  "measureWords": []
+ },
+ {
+  "word": "快",
+  "pinyin": "kuài",
+  "level": 2,
+  "alsoInLevels": [],
+  "pos": [
+   "形",
+   "副"
+  ],
+  "frequency": 8057227,
+  "meanings": [
+   "rapid",
+   "quick",
+   "speed",
+   "rate",
+   "soon",
+   "almost",
+   "to make haste",
+   "clever",
+   "sharp (of knives or wits)",
+   "forthright",
+   "plainspoken",
+   "gratified",
+   "pleased",
+   "pleasant"
+  ],
+  "measureWords": []
+ },
+ {
+  "word": "这么",
+  "pinyin": "zhème",
+  "level": 2,
+  "alsoInLevels": [],
+  "pos": [
+   "代"
+  ],
+  "frequency": 7829309,
+  "meanings": [
+   "so much",
+   "this much",
+   "how much?",
+   "this way",
+   "like this"
+  ],
+  "measureWords": []
+ },
+ {
+  "word": "虽然",
+  "pinyin": "suīrán",
+  "level": 2,
+  "alsoInLevels": [],
+  "pos": [
+   "连"
+  ],
+  "frequency": 7553479,
+  "meanings": [
+   "although",
+   "even though (often used correlatively with 可是[ke3 shi4] or 但是[dan4 shi4] etc)"
+  ],
+  "measureWords": []
+ },
+ {
+  "word": "笑",
+  "pinyin": "xiào",
+  "level": 2,
+  "alsoInLevels": [],
+  "pos": [
+   "动"
+  ],
+  "frequency": 7352124,
+  "meanings": [
+   "to laugh",
+   "to smile",
+   "to laugh at"
+  ],
+  "measureWords": []
+ },
+ {
+  "word": "条",
+  "pinyin": "tiáo",
+  "level": 2,
+  "alsoInLevels": [
+   5
+  ],
+  "pos": [
+   "量",
+   "名"
+  ],
+  "frequency": 7169519,
+  "meanings": [
+   "strip",
+   "item",
+   "article",
+   "clause (of law or treaty)",
+   "classifier for long thin things (ribbon, river, road, trousers etc)"
+  ],
+  "measureWords": []
+ },
+ {
+  "word": "出来",
+  "pinyin": "chūlái",
+  "level": 2,
+  "alsoInLevels": [],
+  "pos": [
+   "动"
+  ],
+  "frequency": 6185846,
+  "meanings": [
+   "to come out",
+   "to appear",
+   "to arise"
+  ],
+  "measureWords": []
+ },
+ {
+  "word": "周",
+  "pinyin": "zhōu",
+  "level": 2,
+  "alsoInLevels": [
+   6
+  ],
+  "pos": [
+   "名",
+   "量"
+  ],
+  "frequency": 5920956,
+  "meanings": [
+   "to make a circuit",
+   "to circle",
+   "circle",
+   "circumference",
+   "lap",
+   "cycle",
+   "complete",
+   "all",
+   "all over",
+   "thorough",
+   "to help financially",
+   "week",
+   "weekly"
+  ],
+  "measureWords": []
+ },
+ {
+  "word": "每",
+  "pinyin": "měi",
+  "level": 2,
+  "alsoInLevels": [
+   4
+  ],
+  "pos": [
+   "代",
+   "副"
+  ],
+  "frequency": 5904552,
+  "meanings": [
+   "each",
+   "every"
+  ],
+  "measureWords": []
+ },
+ {
+  "word": "路",
+  "pinyin": "lù",
+  "level": 2,
+  "alsoInLevels": [],
+  "pos": [
+   "名"
+  ],
+  "frequency": 5824732,
+  "meanings": [
+   "road (CL:條|条[tiao2])",
+   "journey",
+   "route",
+   "line (bus etc)",
+   "sort",
+   "kind"
+  ],
+  "measureWords": []
+ },
+ {
+  "word": "头",
+  "pinyin": "tóu",
+  "level": 2,
+  "alsoInLevels": [
+   3
+  ],
+  "pos": [
+   "名",
+   "量",
+   "形"
+  ],
+  "frequency": 5670592,
+  "meanings": [
+   "head",
+   "hair style",
+   "the top",
+   "end",
+   "beginning or end",
+   "a stub",
+   "remnant",
+   "chief",
+   "boss",
+   "side",
+   "aspect",
+   "first",
+   "leading",
+   "classifier for pigs or livestock"
+  ],
+  "measureWords": [
+   "個"
+  ]
+ },
+ {
+  "word": "别",
+  "pinyin": "bié",
+  "level": 2,
+  "alsoInLevels": [],
+  "pos": [
+   "副"
+  ],
+  "frequency": 5547188,
+  "meanings": [
+   "to leave",
+   "to part (from)",
+   "(literary) to differentiate",
+   "to distinguish",
+   "(dialect) to turn away",
+   "to turn aside",
+   "to avert (one's face, gaze etc)",
+   "(bound form) other",
+   "another",
+   "different",
+   "don't ...!",
+   "to fasten with a pin or clip",
+   "to stick in",
+   "to insert (in order to hinder movement)",
+   "(noun suffix) category (as in 性別|性别[xing4 bie2], 派別|派别[pai4 bie2])"
+  ],
+  "measureWords": []
+ },
+ {
+  "word": "正",
+  "pinyin": "zhèng",
+  "level": 2,
+  "alsoInLevels": [
+   5
+  ],
+  "pos": [
+   "副",
+   "形"
+  ],
+  "frequency": 5486379,
+  "meanings": [
+   "straight",
+   "upright",
+   "proper",
+   "main",
+   "principal",
+   "to correct",
+   "to rectify",
+   "exactly",
+   "just (at that time)",
+   "right (in that place)",
+   "(math.) positive"
+  ],
+  "measureWords": []
+ },
+ {
+  "word": "事情",
+  "pinyin": "shìqing",
+  "level": 2,
+  "alsoInLevels": [],
+  "pos": [
+   "名"
+  ],
+  "frequency": 5385352,
+  "meanings": [
+   "affair",
+   "matter",
+   "thing",
+   "business"
+  ],
+  "measureWords": [
+   "件",
+   "樁"
+  ]
+ },
+ {
+  "word": "面",
+  "pinyin": "miàn",
+  "level": 2,
+  "alsoInLevels": [
+   5
+  ],
+  "pos": [
+   "后缀",
+   "动",
+   "名",
+   "量"
+  ],
+  "frequency": 5188966,
+  "meanings": [
+   "face",
+   "side",
+   "surface",
+   "aspect",
+   "top",
+   "classifier for objects with flat surfaces such as drums, mirrors, flags etc",
+   "flour",
+   "noodles",
+   "(of food) soft (not crunchy)",
+   "(slang) (of a person) ineffectual",
+   "spineless"
+  ],
+  "measureWords": []
+ },
+ {
+  "word": "介绍",
+  "pinyin": "jièshào",
+  "level": 2,
+  "alsoInLevels": [],
+  "pos": [
+   "动"
+  ],
+  "frequency": 5100620,
+  "meanings": [
+   "to introduce (sb to sb)",
+   "to give a presentation",
+   "to present (sb for a job etc)",
+   "introduction"
+  ],
+  "measureWords": []
+ },
+ {
+  "word": "告诉",
+  "pinyin": "gàosu",
+  "level": 2,
+  "alsoInLevels": [],
+  "pos": [
+   "动"
+  ],
+  "frequency": 5024560,
+  "meanings": [
+   "to tell",
+   "to inform",
+   "to let know"
+  ],
+  "measureWords": []
+ },
+ {
+  "word": "过去",
+  "pinyin": "guòqù",
+  "level": 2,
+  "alsoInLevels": [],
+  "pos": [
+   "动"
+  ],
+  "frequency": 4956320,
+  "meanings": [
+   "(in the) past",
+   "former",
+   "previous",
+   "to go over",
+   "to pass by"
+  ],
+  "measureWords": []
+ },
+ {
+  "word": "拿",
+  "pinyin": "ná",
+  "level": 2,
+  "alsoInLevels": [],
+  "pos": [
+   "动"
+  ],
+  "frequency": 4903114,
+  "meanings": [
+   "to hold",
+   "to seize",
+   "to catch",
+   "to apprehend",
+   "to take",
+   "(used in the same way as 把[ba3]: to mark the following noun as a direct object)"
+  ],
+  "measureWords": []
+ },
+ {
+  "word": "站",
+  "pinyin": "zhàn",
+  "level": 2,
+  "alsoInLevels": [],
+  "pos": [
+   "名"
+  ],
+  "frequency": 4876405,
+  "meanings": [
+   "station",
+   "to stand",
+   "to halt",
+   "to stop",
+   "branch of a company or organization",
+   "website"
+  ],
+  "measureWords": []
+ },
+ {
+  "word": "进",
+  "pinyin": "jìn",
+  "level": 2,
+  "alsoInLevels": [],
+  "pos": [
+   "动"
+  ],
+  "frequency": 4814607,
+  "meanings": [
+   "to go forward",
+   "to advance",
+   "to go in",
+   "to enter",
+   "to put in",
+   "to submit",
+   "to take in",
+   "to admit",
+   "(math.) base of a number system",
+   "classifier for sections in a building or residential compound"
+  ],
+  "measureWords": []
+ },
+ {
+  "word": "门",
+  "pinyin": "mén",
+  "level": 2,
+  "alsoInLevels": [],
+  "pos": [
+   "名"
+  ],
+  "frequency": 4739059,
+  "meanings": [
+   "gate",
+   "door",
+   "gateway",
+   "doorway",
+   "opening",
+   "valve",
+   "switch",
+   "way to do something",
+   "knack",
+   "family",
+   "house",
+   "(religious) sect",
+   "school (of thought)",
+   "class",
+   "category",
+   "phylum or division (taxonomy)",
+   "classifier for large guns",
+   "classifier for lessons, subjects, branches of technology",
+   "(suffix) -gate (i.e. scandal",
+   "derived from Watergate)"
+  ],
+  "measureWords": [
+   "扇",
+   "個"
+  ]
+ },
+ {
+  "word": "送",
+  "pinyin": "sòng",
+  "level": 2,
+  "alsoInLevels": [],
+  "pos": [
+   "动"
+  ],
+  "frequency": 4686241,
+  "meanings": [
+   "to send",
+   "to deliver",
+   "to transmit",
+   "to give (as a present)",
+   "to see (sb) off",
+   "to accompany",
+   "to go along with"
+  ],
+  "measureWords": []
+ },
+ {
+  "word": "完",
+  "pinyin": "wán",
+  "level": 2,
+  "alsoInLevels": [],
+  "pos": [
+   "动"
+  ],
+  "frequency": 4639664,
+  "meanings": [
+   "to finish",
+   "to be over",
+   "whole",
+   "complete",
+   "entire"
+  ],
+  "measureWords": []
+ },
+ {
+  "word": "准备",
+  "pinyin": "zhǔnbèi",
+  "level": 2,
+  "alsoInLevels": [],
+  "pos": [
+   "动"
+  ],
+  "frequency": 4607197,
+  "meanings": [
+   "preparation",
+   "to prepare",
+   "to intend",
+   "to be about to",
+   "reserve (fund)"
+  ],
+  "measureWords": []
+ },
+ {
+  "word": "花",
+  "pinyin": "huā",
+  "level": 2,
+  "alsoInLevels": [
+   6
+  ],
+  "pos": [
+   "名",
+   "形"
+  ],
+  "frequency": 4562491,
+  "meanings": [
+   "flower",
+   "blossom",
+   "fancy pattern",
+   "florid",
+   "to spend (money, time)",
+   "(coll.) lecherous",
+   "lustful"
+  ],
+  "measureWords": [
+   "朵",
+   "支",
+   "束",
+   "把",
+   "盆",
+   "簇"
+  ]
+ },
+ {
+  "word": "间",
+  "pinyin": "jiān",
+  "level": 2,
+  "alsoInLevels": [
+   4
+  ],
+  "pos": [
+   "量",
+   "名"
+  ],
+  "frequency": 4464230,
+  "meanings": [
+   "between",
+   "among",
+   "within a definite time or space",
+   "room",
+   "section of a room or lateral space between two pairs of pillars",
+   "classifier for rooms"
+  ],
+  "measureWords": []
+ },
+ {
+  "word": "为什么",
+  "pinyin": "wèi shénme",
+  "level": 2,
+  "alsoInLevels": [],
+  "pos": [],
+  "frequency": 4421303,
+  "meanings": [
+   "why?",
+   "for what reason?"
+  ],
+  "measureWords": []
+ },
+ {
+  "word": "近",
+  "pinyin": "jìn",
+  "level": 2,
+  "alsoInLevels": [],
+  "pos": [
+   "形"
+  ],
+  "frequency": 4235874,
+  "meanings": [
+   "near",
+   "close to",
+   "approximately"
+  ],
+  "measureWords": []
+ },
+ {
+  "word": "不错",
+  "pinyin": "búcuò",
+  "level": 2,
+  "alsoInLevels": [],
+  "pos": [
+   "形"
+  ],
+  "frequency": 4169385,
+  "meanings": [
+   "correct",
+   "right",
+   "not bad",
+   "pretty good"
+  ],
+  "measureWords": []
+ },
+ {
+  "word": "球",
+  "pinyin": "qiú",
+  "level": 2,
+  "alsoInLevels": [],
+  "pos": [
+   "名"
+  ],
+  "frequency": 4056497,
+  "meanings": [
+   "ball used for playing games (variant of 球[qiu2])",
+   "ball",
+   "sphere",
+   "globe",
+   "ball game",
+   "match"
+  ],
+  "measureWords": [
+   "個",
+   "場"
+  ]
+ },
+ {
+  "word": "帮",
+  "pinyin": "bāng",
+  "level": 2,
+  "alsoInLevels": [],
+  "pos": [
+   "动"
+  ],
+  "frequency": 3573358,
+  "meanings": [
+   "to help",
+   "to assist",
+   "to support",
+   "for sb (i.e. as a help)",
+   "hired (as worker)",
+   "side (of pail, boat etc)",
+   "outer layer",
+   "upper (of a shoe)",
+   "group",
+   "gang",
+   "clique",
+   "party",
+   "secret society"
+  ],
+  "measureWords": []
+ },
+ {
+  "word": "楼",
+  "pinyin": "lóu",
+  "level": 2,
+  "alsoInLevels": [],
+  "pos": [
+   "名"
+  ],
+  "frequency": 3562632,
+  "meanings": [
+   "house with more than 1 story",
+   "storied building",
+   "floor"
+  ],
+  "measureWords": [
+   "層",
+   "座",
+   "棟"
+  ]
+ },
+ {
+  "word": "包",
+  "pinyin": "bāo",
+  "level": 2,
+  "alsoInLevels": [],
+  "pos": [
+   "动",
+   "名",
+   "量"
+  ],
+  "frequency": 3463373,
+  "meanings": [
+   "to cover",
+   "to wrap",
+   "to hold",
+   "to include",
+   "to take charge of",
+   "to contract (to or for)",
+   "package",
+   "wrapper",
+   "container",
+   "bag",
+   "to hold or embrace",
+   "bundle",
+   "packet"
+  ],
+  "measureWords": [
+   "個",
+   "隻"
+  ]
+ },
+ {
+  "word": "快乐",
+  "pinyin": "kuàilè",
+  "level": 2,
+  "alsoInLevels": [],
+  "pos": [
+   "形"
+  ],
+  "frequency": 3444915,
+  "meanings": [
+   "happy",
+   "joyful"
+  ],
+  "measureWords": []
+ },
+ {
+  "word": "药",
+  "pinyin": "yào",
+  "level": 2,
+  "alsoInLevels": [],
+  "pos": [
+   "名"
+  ],
+  "frequency": 3201514,
+  "meanings": [
+   "leaf of the iris",
+   "medicine",
+   "drug",
+   "substance used for a specific purpose (e.g. poisoning, explosion, fermenting)",
+   "to poison"
+  ],
+  "measureWords": [
+   "種",
+   "服",
+   "味"
+  ]
+ },
+ {
+  "word": "飞",
+  "pinyin": "fēi",
+  "level": 2,
+  "alsoInLevels": [],
+  "pos": [
+   "动"
+  ],
+  "frequency": 3105818,
+  "meanings": [
+   "to fly"
+  ],
+  "measureWords": []
+ },
+ {
+  "word": "远",
+  "pinyin": "yuǎn",
+  "level": 2,
+  "alsoInLevels": [],
+  "pos": [
+   "形"
+  ],
+  "frequency": 3061803,
+  "meanings": [
+   "far",
+   "distant",
+   "remote",
+   "(intensifier in a comparison) by far",
+   "much (lower etc)"
+  ],
+  "measureWords": []
+ },
+ {
+  "word": "动",
+  "pinyin": "dòng",
+  "level": 2,
+  "alsoInLevels": [],
+  "pos": [
+   "动"
+  ],
+  "frequency": 3047197,
+  "meanings": [
+   "(of sth) to move",
+   "to set in movement",
+   "to displace",
+   "to touch",
+   "to make use of",
+   "to stir (emotions)",
+   "to alter",
+   "abbr. for 動詞|动词[dong4 ci2], verb"
+  ],
+  "measureWords": []
+ },
+ {
+  "word": "回来",
+  "pinyin": "huílái",
+  "level": 2,
+  "alsoInLevels": [],
+  "pos": [
+   "动"
+  ],
+  "frequency": 3024352,
+  "meanings": [
+   "to return",
+   "to come back"
+  ],
+  "measureWords": []
+ },
+ {
+  "word": "身体",
+  "pinyin": "shēntǐ",
+  "level": 2,
+  "alsoInLevels": [],
+  "pos": [
+   "名"
+  ],
+  "frequency": 3014124,
+  "meanings": [
+   "the body",
+   "one's health"
+  ],
+  "measureWords": []
+ },
+ {
+  "word": "跑",
+  "pinyin": "pǎo",
+  "level": 2,
+  "alsoInLevels": [],
+  "pos": [
+   "动"
+  ],
+  "frequency": 2925078,
+  "meanings": [
+   "to run",
+   "to run away",
+   "to escape",
+   "to run around (on errands etc)",
+   "(of a gas or liquid) to leak or evaporate",
+   "(verb complement) away",
+   "off"
+  ],
+  "measureWords": []
+ },
+ {
+  "word": "运动",
+  "pinyin": "yùndòng",
+  "level": 2,
+  "alsoInLevels": [],
+  "pos": [
+   "动",
+   "名"
+  ],
+  "frequency": 2891104,
+  "meanings": [
+   "to move",
+   "to exercise",
+   "sports",
+   "exercise",
+   "motion",
+   "movement",
+   "campaign"
+  ],
+  "measureWords": [
+   "場"
+  ]
+ },
+ {
+  "word": "旅游",
+  "pinyin": "lǚyóu",
+  "level": 2,
+  "alsoInLevels": [],
+  "pos": [
+   "动"
+  ],
+  "frequency": 2852386,
+  "meanings": [
+   "trip",
+   "journey",
+   "tourism",
+   "travel",
+   "tour",
+   "to travel"
+  ],
+  "measureWords": []
+ },
+ {
+  "word": "懂",
+  "pinyin": "dǒng",
+  "level": 2,
+  "alsoInLevels": [],
+  "pos": [
+   "动"
+  ],
+  "frequency": 2817020,
+  "meanings": [
+   "to understand",
+   "to comprehend"
+  ],
+  "measureWords": []
+ },
+ {
+  "word": "错",
+  "pinyin": "cuò",
+  "level": 2,
+  "alsoInLevels": [],
+  "pos": [
+   "形"
+  ],
+  "frequency": 2571415,
+  "meanings": [
+   "mistake",
+   "wrong",
+   "bad",
+   "interlocking",
+   "complex",
+   "to grind",
+   "to polish",
+   "to alternate",
+   "to stagger",
+   "to miss",
+   "to let slip",
+   "to evade",
+   "to inlay with gold or silver"
+  ],
+  "measureWords": []
+ },
+ {
+  "word": "里面",
+  "pinyin": "lǐmiàn",
+  "level": 2,
+  "alsoInLevels": [],
+  "pos": [
+   "名"
+  ],
+  "frequency": 2555210,
+  "meanings": [
+   "inside",
+   "interior"
+  ],
+  "measureWords": []
+ },
+ {
+  "word": "经常",
+  "pinyin": "jīngcháng",
+  "level": 2,
+  "alsoInLevels": [],
+  "pos": [
+   "副"
+  ],
+  "frequency": 2517369,
+  "meanings": [
+   "frequently",
+   "constantly",
+   "regularly",
+   "often",
+   "day-to-day",
+   "everyday",
+   "daily"
+  ],
+  "measureWords": []
+ },
+ {
+  "word": "往",
+  "pinyin": "wǎng",
+  "level": 2,
+  "alsoInLevels": [],
+  "pos": [
+   "动",
+   "介"
+  ],
+  "frequency": 2499192,
+  "meanings": [
+   "to go (in a direction)",
+   "to",
+   "towards",
+   "(of a train) bound for",
+   "past",
+   "previous"
+  ],
+  "measureWords": []
+ },
+ {
+  "word": "下来",
+  "pinyin": "xiàlái",
+  "level": 2,
+  "alsoInLevels": [],
+  "pos": [
+   "动"
+  ],
+  "frequency": 2485627,
+  "meanings": [
+   "to come down",
+   "(completed action marker)",
+   "(after verb of motion, indicates motion down and towards us, also fig.)",
+   "(indicates continuation from the past towards us)",
+   "to be harvested (of crops)",
+   "to be over (of a period of time)",
+   "to go among the masses (said of leaders)"
+  ],
+  "measureWords": []
+ },
+ {
+  "word": "眼睛",
+  "pinyin": "yǎnjing",
+  "level": 2,
+  "alsoInLevels": [],
+  "pos": [
+   "名"
+  ],
+  "frequency": 2316150,
+  "meanings": [
+   "eye"
+  ],
+  "measureWords": [
+   "隻",
+   "雙"
+  ]
+ },
+ {
+  "word": "票",
+  "pinyin": "piào",
+  "level": 2,
+  "alsoInLevels": [],
+  "pos": [
+   "名"
+  ],
+  "frequency": 2277946,
+  "meanings": [
+   "ticket",
+   "ballot",
+   "banknote",
+   "person held for ransom",
+   "amateur performance of Chinese opera",
+   "classifier for groups, batches, business transactions"
+  ],
+  "measureWords": [
+   "張"
+  ]
+ },
+ {
+  "word": "考试",
+  "pinyin": "kǎoshì",
+  "level": 2,
+  "alsoInLevels": [],
+  "pos": [
+   "动",
+   "名"
+  ],
+  "frequency": 2225151,
+  "meanings": [
+   "to take an exam",
+   "exam"
+  ],
+  "measureWords": [
+   "次"
+  ]
+ },
+ {
+  "word": "记得",
+  "pinyin": "jìde",
+  "level": 2,
+  "alsoInLevels": [],
+  "pos": [
+   "动"
+  ],
+  "frequency": 2163744,
+  "meanings": [
+   "to remember"
+  ],
+  "measureWords": []
+ },
+ {
+  "word": "过来",
+  "pinyin": "guòlái",
+  "level": 2,
+  "alsoInLevels": [],
+  "pos": [
+   "动"
+  ],
+  "frequency": 2150245,
+  "meanings": [
+   "to come over",
+   "to manage",
+   "to handle",
+   "to be able to take care of"
+  ],
+  "measureWords": []
+ },
+ {
+  "word": "累",
+  "pinyin": "lèi",
+  "level": 2,
+  "alsoInLevels": [],
+  "pos": [
+   "形",
+   "动"
+  ],
+  "frequency": 2090262,
+  "meanings": [
+   "tired",
+   "weary",
+   "to strain",
+   "to wear out",
+   "to work hard"
+  ],
+  "measureWords": []
+ },
+ {
+  "word": "班",
+  "pinyin": "bān",
+  "level": 2,
+  "alsoInLevels": [
+   5
+  ],
+  "pos": [
+   "名",
+   "量"
+  ],
+  "frequency": 2066829,
+  "meanings": [
+   "team",
+   "class",
+   "grade",
+   "(military) squad",
+   "work shift",
+   "classifier for groups of people and scheduled transport vehicles"
+  ],
+  "measureWords": [
+   "個"
+  ]
+ },
+ {
+  "word": "左",
+  "pinyin": "zuǒ",
+  "level": 2,
+  "alsoInLevels": [],
+  "pos": [
+   "名"
+  ],
+  "frequency": 2033323,
+  "meanings": [
+   "left",
+   "the Left (politics)",
+   "east",
+   "unorthodox",
+   "queer",
+   "wrong",
+   "differing",
+   "opposite"
+  ],
+  "measureWords": []
+ },
+ {
+  "word": "鱼",
+  "pinyin": "yú",
+  "level": 2,
+  "alsoInLevels": [],
+  "pos": [
+   "名"
+  ],
+  "frequency": 2028606,
+  "meanings": [
+   "fish (CL:條|条[tiao2],尾[wei3])",
+   "used in the names of various aquatic animals that are not fish (including abalone 鮑魚|鲍鱼[bao4 yu2], alligators and crocodiles 鱷魚|鳄鱼[e4 yu2] and octopi 章魚|章鱼[zhang1 yu2])"
+  ],
+  "measureWords": []
+ },
+ {
+  "word": "下去",
+  "pinyin": "xiàqù",
+  "level": 2,
+  "alsoInLevels": [],
+  "pos": [
+   "动"
+  ],
+  "frequency": 1997508,
+  "meanings": [
+   "to go down",
+   "to descend",
+   "to go on",
+   "to continue",
+   "(of a servant) to withdraw"
+  ],
+  "measureWords": []
+ },
+ {
+  "word": "考",
+  "pinyin": "kǎo",
+  "level": 2,
+  "alsoInLevels": [],
+  "pos": [
+   "动"
+  ],
+  "frequency": 1992002,
+  "meanings": [
+   "to beat",
+   "to hit",
+   "to inspect",
+   "to test",
+   "to take an exam",
+   "to check",
+   "to verify",
+   "to examine",
+   "to take an entrance exam for",
+   "deceased father"
+  ],
+  "measureWords": []
+ },
+ {
+  "word": "肉",
+  "pinyin": "ròu",
+  "level": 2,
+  "alsoInLevels": [],
+  "pos": [
+   "名"
+  ],
+  "frequency": 1987246,
+  "meanings": [
+   "meat",
+   "flesh",
+   "pulp (of a fruit)",
+   "(coll.) (of a fruit) squashy",
+   "(of a person) flabby",
+   "irresolute",
+   "Kangxi radical 130"
+  ],
+  "measureWords": []
+ },
+ {
+  "word": "出去",
+  "pinyin": "chūqù",
+  "level": 2,
+  "alsoInLevels": [],
+  "pos": [
+   "动"
+  ],
+  "frequency": 1967909,
+  "meanings": [
+   "to go out"
+  ],
+  "measureWords": []
+ },
+ {
+  "word": "离",
+  "pinyin": "lí",
+  "level": 2,
+  "alsoInLevels": [],
+  "pos": [
+   "动"
+  ],
+  "frequency": 1951415,
+  "meanings": [
+   "to leave",
+   "to part from",
+   "to be away from",
+   "(in giving distances) from",
+   "without (sth)",
+   "independent of",
+   "one of the Eight Trigrams 八卦[ba1 gua4], symbolizing fire",
+   "☲"
+  ],
+  "measureWords": []
+ },
+ {
+  "word": "那样",
+  "pinyin": "nàyàng",
+  "level": 2,
+  "alsoInLevels": [],
+  "pos": [
+   "代"
+  ],
+  "frequency": 1939848,
+  "meanings": [
+   "that kind",
+   "that sort"
+  ],
+  "measureWords": []
+ },
+ {
+  "word": "教",
+  "pinyin": "jiāo",
+  "level": 2,
+  "alsoInLevels": [],
+  "pos": [
+   "动"
+  ],
+  "frequency": 1847051,
+  "meanings": [
+   "to teach",
+   "to instruct"
+  ],
+  "measureWords": []
+ },
+ {
+  "word": "右",
+  "pinyin": "yòu",
+  "level": 2,
+  "alsoInLevels": [],
+  "pos": [
+   "名"
+  ],
+  "frequency": 1769990,
+  "meanings": [
+   "(bound form) right",
+   "right-hand side",
+   "(bound form) (politics) right of center",
+   "(bound form) (old) west",
+   "(literary) the right side as the side of precedence"
+  ],
+  "measureWords": []
+ },
+ {
+  "word": "床",
+  "pinyin": "chuáng",
+  "level": 2,
+  "alsoInLevels": [],
+  "pos": [
+   "名"
+  ],
+  "frequency": 1756978,
+  "meanings": [
+   "bed",
+   "couch (furniture that one can lie down on) (CL:張|张[zhang1])",
+   "bottom (of rivers, oceans, gardens etc)",
+   "frame",
+   "chassis",
+   "classifier for blankets, quilts etc"
+  ],
+  "measureWords": []
+ },
+ {
+  "word": "画",
+  "pinyin": "huà",
+  "level": 2,
+  "alsoInLevels": [],
+  "pos": [
+   "动",
+   "名"
+  ],
+  "frequency": 1754654,
+  "meanings": [
+   "to draw",
+   "to paint",
+   "picture",
+   "painting (CL:幅[fu2],張|张[zhang1])",
+   "to draw (a line) (variant of 劃|划[hua4])",
+   "stroke of a Chinese character (variant of 劃|划[hua4])",
+   "(calligraphy) horizontal stroke (variant of 劃|划[hua4])"
+  ],
+  "measureWords": []
+ },
+ {
+  "word": "笔",
+  "pinyin": "bǐ",
+  "level": 2,
+  "alsoInLevels": [
+   5
+  ],
+  "pos": [
+   "名",
+   "量"
+  ],
+  "frequency": 1608287,
+  "meanings": [
+   "writing brush",
+   "writing implement (pen, pencil etc) (CL:支[zhi1],枝[zhi1])",
+   "brushstroke",
+   "stroke (in painting or calligraphy)",
+   "(bound form) style of writing",
+   "literary manner",
+   "technique of brushwork",
+   "(classifier) stroke of a Chinese character",
+   "(classifier) sum of money",
+   "financial transaction",
+   "piece of business",
+   "(literary) to write (with a brush or pen)"
+  ],
+  "measureWords": []
+ },
+ {
+  "word": "忘",
+  "pinyin": "wàng",
+  "level": 2,
+  "alsoInLevels": [],
+  "pos": [
+   "动"
+  ],
+  "frequency": 1604281,
+  "meanings": [
+   "to forget",
+   "to overlook",
+   "to neglect"
+  ],
+  "measureWords": []
+ },
+ {
+  "word": "足球",
+  "pinyin": "zúqiú",
+  "level": 2,
+  "alsoInLevels": [],
+  "pos": [
+   "名"
+  ],
+  "frequency": 1538009,
+  "meanings": [
+   "soccer",
+   "football",
+   "a soccer ball",
+   "a football (CL:個|个[ge4])"
+  ],
+  "measureWords": []
+ },
+ {
+  "word": "洗",
+  "pinyin": "xǐ",
+  "level": 2,
+  "alsoInLevels": [],
+  "pos": [
+   "动"
+  ],
+  "frequency": 1458451,
+  "meanings": [
+   "to wash",
+   "to bathe",
+   "to develop (photographs)",
+   "to shuffle (cards etc)",
+   "to erase (a recording)"
+  ],
+  "measureWords": []
+ },
+ {
+  "word": "打开",
+  "pinyin": "dǎkāi",
+  "level": 2,
+  "alsoInLevels": [],
+  "pos": [
+   "动"
+  ],
+  "frequency": 1431808,
+  "meanings": [
+   "to open",
+   "to show (a ticket)",
+   "to turn on",
+   "to switch on"
+  ],
+  "measureWords": []
+ },
+ {
+  "word": "意思",
+  "pinyin": "yìsi",
+  "level": 2,
+  "alsoInLevels": [],
+  "pos": [
+   "名"
+  ],
+  "frequency": 1414729,
+  "meanings": [
+   "idea",
+   "opinion",
+   "meaning",
+   "wish",
+   "desire",
+   "interest",
+   "fun",
+   "token of appreciation, affection etc",
+   "to give as a small token",
+   "to do sth as a gesture of goodwill etc"
+  ],
+  "measureWords": [
+   "個"
+  ]
+ },
+ {
+  "word": "题",
+  "pinyin": "tí",
+  "level": 2,
+  "alsoInLevels": [],
+  "pos": [
+   "名"
+  ],
+  "frequency": 1396225,
+  "meanings": [
+   "topic",
+   "problem for discussion",
+   "exam question",
+   "subject",
+   "to inscribe",
+   "to mention"
+  ],
+  "measureWords": [
+   "個",
+   "道"
+  ]
+ },
+ {
+  "word": "妻子",
+  "pinyin": "qīzi",
+  "level": 2,
+  "alsoInLevels": [],
+  "pos": [
+   "名"
+  ],
+  "frequency": 1330676,
+  "meanings": [
+   "wife"
+  ],
+  "measureWords": []
+ },
+ {
+  "word": "鸟",
+  "pinyin": "niǎo",
+  "level": 2,
+  "alsoInLevels": [],
+  "pos": [
+   "名"
+  ],
+  "frequency": 1318454,
+  "meanings": [
+   "bird",
+   "'bird' radical in Chinese characters (Kangxi radical 196)",
+   "(dialect) to pay attention to",
+   "(intensifier) damned",
+   "goddamn"
+  ],
+  "measureWords": [
+   "隻",
+   "群"
+  ]
+ },
+ {
+  "word": "上面",
+  "pinyin": "shàngmiàn",
+  "level": 2,
+  "alsoInLevels": [],
+  "pos": [
+   "名"
+  ],
+  "frequency": 1310429,
+  "meanings": [
+   "on top of",
+   "above-mentioned"
+  ],
+  "measureWords": []
+ },
+ {
+  "word": "回去",
+  "pinyin": "huíqù",
+  "level": 2,
+  "alsoInLevels": [],
+  "pos": [
+   "动"
+  ],
+  "frequency": 1302474,
+  "meanings": [
+   "to return",
+   "to go back"
+  ],
+  "measureWords": []
+ },
+ {
+  "word": "后面",
+  "pinyin": "hòumiàn",
+  "level": 2,
+  "alsoInLevels": [],
+  "pos": [
+   "名"
+  ],
+  "frequency": 1294860,
+  "meanings": [
+   "the back",
+   "the rear",
+   "the last bit",
+   "behind",
+   "near the end",
+   "at the back",
+   "later",
+   "afterwards"
+  ],
+  "measureWords": []
+ },
+ {
+  "word": "游",
+  "pinyin": "yóu",
+  "level": 2,
+  "alsoInLevels": [],
+  "pos": [
+   "动"
+  ],
+  "frequency": 1285463,
+  "meanings": [
+   "to swim",
+   "to walk",
+   "to tour",
+   "to roam",
+   "to travel"
+  ],
+  "measureWords": []
+ },
+ {
+  "word": "酒店",
+  "pinyin": "jiǔdiàn",
+  "level": 2,
+  "alsoInLevels": [],
+  "pos": [
+   "名"
+  ],
+  "frequency": 1231322,
+  "meanings": [
+   "wine shop",
+   "pub (public house)",
+   "hotel",
+   "restaurant",
+   "(Tw) hostess club"
+  ],
+  "measureWords": []
+ },
+ {
+  "word": "有时",
+  "pinyin": "yǒushí",
+  "level": 2,
+  "alsoInLevels": [],
+  "pos": [
+   "副"
+  ],
+  "frequency": 1218290,
+  "meanings": [
+   "sometimes",
+   "now and then"
+  ],
+  "measureWords": []
+ },
+ {
+  "word": "坏",
+  "pinyin": "huài",
+  "level": 2,
+  "alsoInLevels": [],
+  "pos": [
+   "形"
+  ],
+  "frequency": 1197540,
+  "meanings": [
+   "bad",
+   "spoiled",
+   "broken",
+   "to break down",
+   "(suffix) to the utmost"
+  ],
+  "measureWords": []
+ },
+ {
+  "word": "下面",
+  "pinyin": "xiàmiàn",
+  "level": 2,
+  "alsoInLevels": [],
+  "pos": [
+   "名"
+  ],
+  "frequency": 1159872,
+  "meanings": [
+   "below",
+   "under",
+   "next",
+   "the following",
+   "to boil noodles"
+  ],
+  "measureWords": []
+ },
+ {
+  "word": "疼",
+  "pinyin": "téng",
+  "level": 2,
+  "alsoInLevels": [
+   6
+  ],
+  "pos": [
+   "形",
+   "动"
+  ],
+  "frequency": 1148361,
+  "meanings": [
+   "(it) hurts",
+   "sore",
+   "to love dearly"
+  ],
+  "measureWords": []
+ },
+ {
+  "word": "外面",
+  "pinyin": "wàimiàn",
+  "level": 2,
+  "alsoInLevels": [],
+  "pos": [
+   "名"
+  ],
+  "frequency": 1141090,
+  "meanings": [
+   "outside (also pr. [wai4 mian5] for this sense)",
+   "surface",
+   "exterior",
+   "external appearance"
+  ],
+  "measureWords": []
+ },
+ {
+  "word": "绿色",
+  "pinyin": "lǜsè",
+  "level": 2,
+  "alsoInLevels": [
+   4
+  ],
+  "pos": [
+   "名",
+   "形"
+  ],
+  "frequency": 1140840,
+  "meanings": [
+   "green"
+  ],
+  "measureWords": []
+ },
+ {
+  "word": "路上",
+  "pinyin": "lùshang",
+  "level": 2,
+  "alsoInLevels": [],
+  "pos": [
+   "名"
+  ],
+  "frequency": 1137274,
+  "meanings": [
+   "on the road",
+   "on the way",
+   "en route"
+  ],
+  "measureWords": []
+ },
+ {
+  "word": "颜色",
+  "pinyin": "yánsè",
+  "level": 2,
+  "alsoInLevels": [],
+  "pos": [
+   "名"
+  ],
+  "frequency": 1119646,
+  "meanings": [
+   "color",
+   "countenance",
+   "appearance",
+   "facial expression",
+   "pigment",
+   "dyestuff"
+  ],
+  "measureWords": []
+ },
+ {
+  "word": "生日",
+  "pinyin": "shēngrì",
+  "level": 2,
+  "alsoInLevels": [],
+  "pos": [
+   "名"
+  ],
+  "frequency": 1097618,
+  "meanings": [
+   "birthday"
+  ],
+  "measureWords": [
+   "個"
+  ]
+ },
+ {
+  "word": "丈夫",
+  "pinyin": "zhàngfu",
+  "level": 2,
+  "alsoInLevels": [],
+  "pos": [
+   "名"
+  ],
+  "frequency": 1090817,
+  "meanings": [
+   "husband"
+  ],
+  "measureWords": []
+ },
+ {
+  "word": "词",
+  "pinyin": "cí",
+  "level": 2,
+  "alsoInLevels": [],
+  "pos": [
+   "名"
+  ],
+  "frequency": 1083788,
+  "meanings": [
+   "word",
+   "statement",
+   "speech",
+   "lyrics",
+   "a form of lyric poetry, flourishing in the Song dynasty 宋朝[Song4 chao2] (CL:首[shou3])"
+  ],
+  "measureWords": []
+ },
+ {
+  "word": "前面",
+  "pinyin": "qiánmiàn",
+  "level": 2,
+  "alsoInLevels": [],
+  "pos": [
+   "名"
+  ],
+  "frequency": 1059669,
+  "meanings": [
+   "ahead",
+   "in front",
+   "preceding",
+   "above"
+  ],
+  "measureWords": []
+ },
+ {
+  "word": "旁边",
+  "pinyin": "pángbiān",
+  "level": 2,
+  "alsoInLevels": [],
+  "pos": [
+   "名"
+  ],
+  "frequency": 1051256,
+  "meanings": [
+   "side",
+   "adjacent place"
+  ],
+  "measureWords": []
+ },
+ {
+  "word": "黑色",
+  "pinyin": "hēisè",
+  "level": 2,
+  "alsoInLevels": [],
+  "pos": [
+   "名"
+  ],
+  "frequency": 1014295,
+  "meanings": [
+   "black"
+  ],
+  "measureWords": []
+ },
+ {
+  "word": "上来",
+  "pinyin": "shànglái",
+  "level": 2,
+  "alsoInLevels": [],
+  "pos": [
+   "动"
+  ],
+  "frequency": 981435,
+  "meanings": [
+   "to come up",
+   "to approach",
+   "(verb complement indicating success)"
+  ],
+  "measureWords": []
+ },
+ {
+  "word": "慢",
+  "pinyin": "màn",
+  "level": 2,
+  "alsoInLevels": [],
+  "pos": [
+   "形"
+  ],
+  "frequency": 943706,
+  "meanings": [
+   "slow"
+  ],
+  "measureWords": []
+ },
+ {
+  "word": "红色",
+  "pinyin": "hóngsè",
+  "level": 2,
+  "alsoInLevels": [],
+  "pos": [
+   "名"
+  ],
+  "frequency": 936963,
+  "meanings": [
+   "red (color)",
+   "revolutionary"
+  ],
+  "measureWords": []
+ },
+ {
+  "word": "过年",
+  "pinyin": "guònián",
+  "level": 2,
+  "alsoInLevels": [],
+  "pos": [
+   "动"
+  ],
+  "frequency": 919755,
+  "meanings": [
+   "to celebrate the Chinese New Year"
+  ],
+  "measureWords": []
+ },
+ {
+  "word": "外国",
+  "pinyin": "wàiguó",
+  "level": 2,
+  "alsoInLevels": [],
+  "pos": [
+   "名"
+  ],
+  "frequency": 892710,
+  "meanings": [
+   "foreign country"
+  ],
+  "measureWords": []
+ },
+ {
+  "word": "白色",
+  "pinyin": "báisè",
+  "level": 2,
+  "alsoInLevels": [],
+  "pos": [
+   "名"
+  ],
+  "frequency": 892287,
+  "meanings": [
+   "white",
+   "fig. reactionary",
+   "anti-communist"
+  ],
+  "measureWords": []
+ },
+ {
+  "word": "咖啡",
+  "pinyin": "kāfēi",
+  "level": 2,
+  "alsoInLevels": [],
+  "pos": [
+   "名"
+  ],
+  "frequency": 886968,
+  "meanings": [
+   "(loanword) coffee"
+  ],
+  "measureWords": [
+   "杯"
+  ]
+ },
+ {
+  "word": "上网",
+  "pinyin": "shàngwǎng",
+  "level": 2,
+  "alsoInLevels": [],
+  "pos": [
+   "动"
+  ],
+  "frequency": 880170,
+  "meanings": [
+   "to go online",
+   "to connect to the Internet",
+   "(of a document etc) to be uploaded to the Internet",
+   "(tennis, volleyball etc) to move in close to the net"
+  ],
+  "measureWords": []
+ },
+ {
+  "word": "地铁",
+  "pinyin": "dìtiě",
+  "level": 2,
+  "alsoInLevels": [],
+  "pos": [
+   "名"
+  ],
+  "frequency": 878737,
+  "meanings": [
+   "underground railway",
+   "subway",
+   "subway train"
+  ],
+  "measureWords": []
+ },
+ {
+  "word": "出门",
+  "pinyin": "chūmén",
+  "level": 2,
+  "alsoInLevels": [],
+  "pos": [
+   "动"
+  ],
+  "frequency": 876420,
+  "meanings": [
+   "to go out",
+   "to leave home",
+   "to go on a journey",
+   "away from home",
+   "(of a woman) to get married"
+  ],
+  "measureWords": []
+ },
+ {
+  "word": "高中",
+  "pinyin": "gāozhōng",
+  "level": 2,
+  "alsoInLevels": [],
+  "pos": [
+   "名"
+  ],
+  "frequency": 867281,
+  "meanings": [
+   "senior high school",
+   "abbr. for 高級中學|高级中学[gao1 ji2 zhong1 xue2]"
+  ],
+  "measureWords": []
+ },
+ {
+  "word": "进去",
+  "pinyin": "jìnqù",
+  "level": 2,
+  "alsoInLevels": [],
+  "pos": [
+   "动"
+  ],
+  "frequency": 855683,
+  "meanings": [
+   "to go in"
+  ],
+  "measureWords": []
+ },
+ {
+  "word": "上去",
+  "pinyin": "shàngqù",
+  "level": 2,
+  "alsoInLevels": [],
+  "pos": [
+   "动"
+  ],
+  "frequency": 834739,
+  "meanings": [
+   "to go up"
+  ],
+  "measureWords": []
+ },
+ {
+  "word": "阴",
+  "pinyin": "yīn",
+  "level": 2,
+  "alsoInLevels": [],
+  "pos": [
+   "形"
+  ],
+  "frequency": 827435,
+  "meanings": [
+   "overcast (weather)",
+   "cloudy",
+   "shady",
+   "Yin (the negative principle of Yin and Yang)",
+   "negative (electric.)",
+   "feminine",
+   "moon",
+   "implicit",
+   "hidden",
+   "genitalia"
+  ],
+  "measureWords": []
+ },
+ {
+  "word": "机场",
+  "pinyin": "jīchǎng",
+  "level": 2,
+  "alsoInLevels": [],
+  "pos": [
+   "名"
+  ],
+  "frequency": 798585,
+  "meanings": [
+   "airport",
+   "airfield",
+   "(slang) service provider for Shadowsocks or similar software for circumventing Internet censorship"
+  ],
+  "measureWords": [
+   "家",
+   "處"
+  ]
+ },
+ {
+  "word": "右边",
+  "pinyin": "yòubian",
+  "level": 2,
+  "alsoInLevels": [],
+  "pos": [
+   "名"
+  ],
+  "frequency": 750384,
+  "meanings": [
+   "right side",
+   "right, to the right"
+  ],
+  "measureWords": []
+ },
+ {
+  "word": "帮忙",
+  "pinyin": "bāngmáng",
+  "level": 2,
+  "alsoInLevels": [],
+  "pos": [
+   "动"
+  ],
+  "frequency": 745131,
+  "meanings": [
+   "to help",
+   "to lend a hand",
+   "to do a favor",
+   "to do a good turn"
+  ],
+  "measureWords": []
+ },
+ {
+  "word": "进来",
+  "pinyin": "jìnlái",
+  "level": 2,
+  "alsoInLevels": [],
+  "pos": [
+   "动"
+  ],
+  "frequency": 706626,
+  "meanings": [
+   "to come in"
+  ],
+  "measureWords": []
+ },
+ {
+  "word": "踢",
+  "pinyin": "tī",
+  "level": 2,
+  "alsoInLevels": [],
+  "pos": [
+   "动"
+  ],
+  "frequency": 675568,
+  "meanings": [
+   "to kick",
+   "to play (e.g. soccer)",
+   "(slang) butch (in a lesbian relationship)"
+  ],
+  "measureWords": []
+ },
+ {
+  "word": "一会儿",
+  "pinyin": "yíhuìr",
+  "level": 2,
+  "alsoInLevels": [
+   3
+  ],
+  "pos": [
+   "数量",
+   "副"
+  ],
+  "frequency": 653674,
+  "meanings": [
+   "a moment",
+   "a while",
+   "in a moment",
+   "now...now..."
+  ],
+  "measureWords": []
+ },
+ {
+  "word": "舒服",
+  "pinyin": "shūfu",
+  "level": 2,
+  "alsoInLevels": [],
+  "pos": [
+   "形"
+  ],
+  "frequency": 639777,
+  "meanings": [
+   "comfortable",
+   "feeling well"
+  ],
+  "measureWords": []
+ },
+ {
+  "word": "商场",
+  "pinyin": "shāngchǎng",
+  "level": 2,
+  "alsoInLevels": [],
+  "pos": [
+   "名"
+  ],
+  "frequency": 584380,
+  "meanings": [
+   "shopping mall",
+   "shopping center",
+   "department store",
+   "emporium",
+   "the business world"
+  ],
+  "measureWords": [
+   "家"
+  ]
+ },
+ {
+  "word": "小时候",
+  "pinyin": "xiǎoshíhou",
+  "level": 2,
+  "alsoInLevels": [],
+  "pos": [
+   "名"
+  ],
+  "frequency": 572816,
+  "meanings": [
+   "in one's childhood"
+  ],
+  "measureWords": []
+ },
+ {
+  "word": "晴",
+  "pinyin": "qíng",
+  "level": 2,
+  "alsoInLevels": [],
+  "pos": [
+   "形"
+  ],
+  "frequency": 554248,
+  "meanings": [
+   "clear",
+   "fine (weather)"
+  ],
+  "measureWords": []
+ },
+ {
+  "word": "从小",
+  "pinyin": "cóngxiǎo",
+  "level": 2,
+  "alsoInLevels": [],
+  "pos": [
+   "副"
+  ],
+  "frequency": 527487,
+  "meanings": [
+   "from childhood",
+   "from a young age"
+  ],
+  "measureWords": []
+ },
+ {
+  "word": "篮球",
+  "pinyin": "lánqiú",
+  "level": 2,
+  "alsoInLevels": [],
+  "pos": [
+   "名"
+  ],
+  "frequency": 524399,
+  "meanings": [
+   "basketball"
+  ],
+  "measureWords": [
+   "個",
+   "隻"
+  ]
+ },
+ {
+  "word": "奶奶",
+  "pinyin": "nǎinai",
+  "level": 2,
+  "alsoInLevels": [],
+  "pos": [
+   "名"
+  ],
+  "frequency": 524047,
+  "meanings": [
+   "(informal) grandma (paternal grandmother)",
+   "(respectful) mistress of the house",
+   "(coll.) boobies",
+   "breasts"
+  ],
+  "measureWords": [
+   "位"
+  ]
+ },
+ {
+  "word": "姓名",
+  "pinyin": "xìngmíng",
+  "level": 2,
+  "alsoInLevels": [],
+  "pos": [
+   "名"
+  ],
+  "frequency": 470358,
+  "meanings": [
+   "surname and given name",
+   "full name"
+  ],
+  "measureWords": []
+ },
+ {
+  "word": "爷爷",
+  "pinyin": "yéye",
+  "level": 2,
+  "alsoInLevels": [],
+  "pos": [
+   "名"
+  ],
+  "frequency": 469847,
+  "meanings": [
+   "(coll.) paternal grandfather",
+   "grandpa"
+  ],
+  "measureWords": []
+ },
+ {
+  "word": "姓",
+  "pinyin": "xìng",
+  "level": 2,
+  "alsoInLevels": [],
+  "pos": [
+   "名",
+   "动"
+  ],
+  "frequency": 446188,
+  "meanings": [
+   "family name",
+   "surname",
+   "to be surnamed ..."
+  ],
+  "measureWords": []
+ },
+ {
+  "word": "游泳",
+  "pinyin": "yóuyǒng",
+  "level": 2,
+  "alsoInLevels": [],
+  "pos": [
+   "动"
+  ],
+  "frequency": 440493,
+  "meanings": [
+   "swimming",
+   "to swim"
+  ],
+  "measureWords": []
+ },
+ {
+  "word": "不好意思",
+  "pinyin": "bù hǎoyìsi",
+  "level": 2,
+  "alsoInLevels": [],
+  "pos": [],
+  "frequency": 421657,
+  "meanings": [
+   "to feel embarrassed",
+   "to find it embarrassing",
+   "to be sorry (for inconveniencing sb)"
+  ],
+  "measureWords": []
+ },
+ {
+  "word": "有意思",
+  "pinyin": "yǒu yìsi",
+  "level": 2,
+  "alsoInLevels": [],
+  "pos": [],
+  "frequency": 418458,
+  "meanings": [
+   "interesting",
+   "meaningful",
+   "enjoyable",
+   "fun"
+  ],
+  "measureWords": []
+ },
+ {
+  "word": "门票",
+  "pinyin": "ménpiào",
+  "level": 2,
+  "alsoInLevels": [],
+  "pos": [
+   "名"
+  ],
+  "frequency": 409857,
+  "meanings": [
+   "ticket (for theater, cinema etc)"
+  ],
+  "measureWords": []
+ },
+ {
+  "word": "车站",
+  "pinyin": "chēzhàn",
+  "level": 2,
+  "alsoInLevels": [],
+  "pos": [
+   "名"
+  ],
+  "frequency": 395451,
+  "meanings": [
+   "rail station",
+   "bus stop"
+  ],
+  "measureWords": [
+   "處",
+   "個"
+  ]
+ },
+ {
+  "word": "教室",
+  "pinyin": "jiàoshì",
+  "level": 2,
+  "alsoInLevels": [],
+  "pos": [
+   "名"
+  ],
+  "frequency": 388532,
+  "meanings": [
+   "classroom"
+  ],
+  "measureWords": [
+   "間"
+  ]
+ },
+ {
+  "word": "爱好",
+  "pinyin": "àihào",
+  "level": 2,
+  "alsoInLevels": [],
+  "pos": [
+   "动",
+   "名"
+  ],
+  "frequency": 366081,
+  "meanings": [
+   "to like",
+   "to be fond of",
+   "to take pleasure in",
+   "to be keen on",
+   "interest",
+   "hobby"
+  ],
+  "measureWords": [
+   "個"
+  ]
+ },
+ {
+  "word": "出国",
+  "pinyin": "chūguó",
+  "level": 2,
+  "alsoInLevels": [],
+  "pos": [
+   "动"
+  ],
+  "frequency": 326843,
+  "meanings": [
+   "to go abroad",
+   "to leave the country"
+  ],
+  "measureWords": []
+ },
+ {
+  "word": "裤子",
+  "pinyin": "kùzi",
+  "level": 2,
+  "alsoInLevels": [],
+  "pos": [
+   "名"
+  ],
+  "frequency": 317924,
+  "meanings": [
+   "pants",
+   "trousers"
+  ],
+  "measureWords": [
+   "條"
+  ]
+ },
+ {
+  "word": "走路",
+  "pinyin": "zǒulù",
+  "level": 2,
+  "alsoInLevels": [],
+  "pos": [
+   "动"
+  ],
+  "frequency": 314848,
+  "meanings": [
+   "to walk",
+   "to go on foot",
+   "to leave",
+   "to depart",
+   "(informal) to clear off",
+   "to beat it",
+   "(of sb who gets fired or resigns) to leave the job",
+   "to get out"
+  ],
+  "measureWords": []
+ },
+ {
+  "word": "机票",
+  "pinyin": "jīpiào",
+  "level": 2,
+  "alsoInLevels": [],
+  "pos": [
+   "名"
+  ],
+  "frequency": 301528,
+  "meanings": [
+   "plane ticket",
+   "airline ticket"
+  ],
+  "measureWords": [
+   "張"
+  ]
+ },
+ {
+  "word": "左边",
+  "pinyin": "zuǒbian",
+  "level": 2,
+  "alsoInLevels": [],
+  "pos": [
+   "名"
+  ],
+  "frequency": 270387,
+  "meanings": [
+   "left",
+   "the left side",
+   "to the left of"
+  ],
+  "measureWords": []
+ },
+ {
+  "word": "跳舞",
+  "pinyin": "tiàowǔ",
+  "level": 2,
+  "alsoInLevels": [],
+  "pos": [
+   "动"
+  ],
+  "frequency": 262417,
+  "meanings": [
+   "to dance"
+  ],
+  "measureWords": []
+ },
+ {
+  "word": "快要",
+  "pinyin": "kuàiyào",
+  "level": 2,
+  "alsoInLevels": [],
+  "pos": [
+   "副"
+  ],
+  "frequency": 240091,
+  "meanings": [
+   "nearly at the point of (doing sth)",
+   "about to (do sth)"
+  ],
+  "measureWords": []
+ },
+ {
+  "word": "手表",
+  "pinyin": "shǒubiǎo",
+  "level": 2,
+  "alsoInLevels": [],
+  "pos": [
+   "名"
+  ],
+  "frequency": 200228,
+  "meanings": [
+   "wristwatch"
+  ],
+  "measureWords": [
+   "塊",
+   "隻",
+   "個"
+  ]
+ },
+ {
+  "word": "开学",
+  "pinyin": "kāixué",
+  "level": 2,
+  "alsoInLevels": [],
+  "pos": [
+   "动"
+  ],
+  "frequency": 197731,
+  "meanings": [
+   "(of a student) to start school",
+   "(of a semester) to begin",
+   "(old) to found a school",
+   "the start of a new term"
+  ],
+  "measureWords": []
+ },
+ {
+  "word": "药店",
+  "pinyin": "yàodiàn",
+  "level": 2,
+  "alsoInLevels": [],
+  "pos": [
+   "名"
+  ],
+  "frequency": 194211,
+  "meanings": [
+   "pharmacy",
+   "drugstore"
+  ],
+  "measureWords": []
+ },
+ {
+  "word": "奶茶",
+  "pinyin": "nǎichá",
+  "level": 2,
+  "alsoInLevels": [],
+  "pos": [
+   "名"
+  ],
+  "frequency": 178436,
+  "meanings": [
+   "milk tea"
+  ],
+  "measureWords": []
+ },
+ {
+  "word": "跑步",
+  "pinyin": "pǎobù",
+  "level": 2,
+  "alsoInLevels": [],
+  "pos": [
+   "动"
+  ],
+  "frequency": 176074,
+  "meanings": [
+   "to run",
+   "to jog",
+   "(military) to march at the double"
+  ],
+  "measureWords": []
+ },
+ {
+  "word": "绿茶",
+  "pinyin": "lǜchá",
+  "level": 2,
+  "alsoInLevels": [],
+  "pos": [
+   "名"
+  ],
+  "frequency": 138006,
+  "meanings": [
+   "green tea",
+   "(slang) (of a girl) seemingly innocent and charming but actually calculating and manipulative",
+   "a girl who has these qualities"
+  ],
+  "measureWords": []
+ },
+ {
+  "word": "书包",
+  "pinyin": "shūbāo",
+  "level": 2,
+  "alsoInLevels": [],
+  "pos": [
+   "名"
+  ],
+  "frequency": 121209,
+  "meanings": [
+   "schoolbag",
+   "satchel",
+   "bookbag"
+  ],
+  "measureWords": [
+   "個",
+   "隻"
+  ]
+ },
+ {
+  "word": "个子",
+  "pinyin": "gèzi",
+  "level": 2,
+  "alsoInLevels": [],
+  "pos": [
+   "名"
+  ],
+  "frequency": 88665,
+  "meanings": [
+   "stature",
+   "height",
+   "size (of a person or object)",
+   "(agriculture) bundle of cereal stalks tied together"
+  ],
+  "measureWords": []
+ },
+ {
+  "word": "没意思",
+  "pinyin": "méi yìsi",
+  "level": 2,
+  "alsoInLevels": [],
+  "pos": [],
+  "frequency": 87733,
+  "meanings": [
+   "boring",
+   "of no interest"
+  ],
+  "measureWords": []
+ },
+ {
+  "word": "本子",
+  "pinyin": "běnzi",
+  "level": 2,
+  "alsoInLevels": [],
+  "pos": [
+   "名"
+  ],
+  "frequency": 87588,
+  "meanings": [
+   "book",
+   "notebook",
+   "Japanese-style self-published comic (esp. an erotic one), aka 'dōjinshi'",
+   "edition"
+  ],
+  "measureWords": [
+   "本"
+  ]
+ },
+ {
+  "word": "洗手间",
+  "pinyin": "xǐshǒujiān",
+  "level": 2,
+  "alsoInLevels": [],
+  "pos": [
+   "名"
+  ],
+  "frequency": 70594,
+  "meanings": [
+   "toilet",
+   "lavatory",
+   "washroom"
+  ],
+  "measureWords": []
+ },
+ {
+  "word": "红茶",
+  "pinyin": "hóngchá",
+  "level": 2,
+  "alsoInLevels": [],
+  "pos": [
+   "名"
+  ],
+  "frequency": 67224,
+  "meanings": [
+   "black tea"
+  ],
+  "measureWords": [
+   "杯",
+   "壺"
+  ]
+ },
+ {
+  "word": "饭馆",
+  "pinyin": "fànguǎn",
+  "level": 2,
+  "alsoInLevels": [],
+  "pos": [
+   "名"
+  ],
+  "frequency": 64686,
+  "meanings": [
+   "restaurant"
+  ],
+  "measureWords": [
+   "家"
+  ]
+ },
+ {
+  "word": "女孩儿",
+  "pinyin": "nǚháir",
+  "level": 2,
+  "alsoInLevels": [],
+  "pos": [
+   "名"
+  ],
+  "frequency": 62598,
+  "meanings": [
+   "erhua form of 女孩[nu : 3 hai2]"
+  ],
+  "measureWords": []
+ },
+ {
+  "word": "小孩儿",
+  "pinyin": "xiǎoháir",
+  "level": 2,
+  "alsoInLevels": [],
+  "pos": [
+   "名"
+  ],
+  "frequency": 36298,
+  "meanings": [
+   "erhua variant of 小孩[xiao3 hai2]"
+  ],
+  "measureWords": []
+ },
+ {
+  "word": "多",
+  "pinyin": "duō",
+  "level": 1,
+  "alsoInLevels": [
+   2
+  ],
+  "pos": [
+   "形",
+   "代",
+   "动",
+   "数"
+  ],
+  "frequency": 0,
+  "meanings": [
+   "many",
+   "much",
+   "more",
+   "a lot of",
+   "too many",
+   "in excess",
+   "(after a numeral) ... odd",
+   "how (to what extent) (Taiwan pr. [duo2])",
+   "(bound form) multi-",
+   "poly-"
+  ],
+  "measureWords": []
+ },
+ {
+  "word": "打车",
+  "pinyin": "dǎchē",
+  "level": 2,
+  "alsoInLevels": [],
+  "pos": [
+   "动"
+  ],
+  "frequency": 0,
+  "meanings": [
+   "to take a taxi (in town)",
+   "to hitch a lift"
+  ],
+  "measureWords": []
+ },
+ {
+  "word": "点",
+  "pinyin": "diǎn",
+  "level": 2,
+  "alsoInLevels": [
+   4
+  ],
+  "pos": [
+   "动",
+   "名",
+   "量"
+  ],
+  "frequency": 0,
+  "meanings": [
+   "to touch briefly",
+   "to tap",
+   "to mark with a dot",
+   "to check off (on a list)",
+   "to order (food etc)",
+   "to select",
+   "to mention",
+   "to bring up (a topic or person)",
+   "to hint at",
+   "to imply",
+   "to administer (eye medicine etc) in drops",
+   "to light (a fire, a lamp etc)",
+   "to ignite",
+   "to nod (one's head) in agreement",
+   "to beckon by moving (one's hand) up and down",
+   "point",
+   "dot",
+   "spot",
+   "speck",
+   "dot stroke in Chinese characters",
+   "(math.) decimal point",
+   "point in time or space",
+   "(after a number) o'clock",
+   "a small amount",
+   "a bit",
+   "(after a verb or adjective) a bit more",
+   "classifier for small amounts"
+  ],
+  "measureWords": []
+ },
+ {
+  "word": "公交车",
+  "pinyin": "gōngjiāochē",
+  "level": 2,
+  "alsoInLevels": [],
+  "pos": [
+   "名"
+  ],
+  "frequency": 0,
+  "meanings": [
+   "public transport vehicle",
+   "town bus"
+  ],
+  "measureWords": [
+   "輛"
+  ]
+ },
+ {
+  "word": "门口",
+  "pinyin": "ménkǒu",
+  "level": 2,
+  "alsoInLevels": [],
+  "pos": [
+   "名"
+  ],
+  "frequency": 0,
+  "meanings": [
+   "doorway",
+   "gate"
+  ],
+  "measureWords": [
+   "個"
+  ]
+ },
+ {
+  "word": "男孩儿",
+  "pinyin": "nánháir",
+  "level": 2,
+  "alsoInLevels": [],
+  "pos": [
+   "名"
+  ],
+  "frequency": 0,
+  "meanings": [
+   "erhua form of 男孩[nan2 hai2]"
+  ],
+  "measureWords": []
+ },
+ {
+  "word": "万",
+  "pinyin": "wàn",
+  "level": 2,
+  "alsoInLevels": [],
+  "pos": [
+   "数"
+  ],
+  "frequency": 0,
+  "meanings": [
+   "ten thousand",
+   "a great number"
+  ],
+  "measureWords": []
+ },
+ {
+  "word": "网上",
+  "pinyin": "wǎngshang",
+  "level": 2,
+  "alsoInLevels": [],
+  "pos": [
+   "名"
+  ],
+  "frequency": 0,
+  "meanings": [
+   "online"
+  ],
+  "measureWords": []
+ }
+]
