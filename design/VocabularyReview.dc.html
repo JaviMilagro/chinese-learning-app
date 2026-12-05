@@ -442,6 +442,9 @@ class Component extends DCLogic {
         nextFinished[wordIdx] = true;
         msg = cur.word + ' (' + cur.pinyin + ') · Again (max retries) · next review ' + interval;
       }
+    } else if (nextRetries[wordIdx]) {
+      nextFinished[wordIdx] = true;
+      msg = cur.word + ' (' + cur.pinyin + ') · ' + labelMap[rating] + ' on retry · schedule unchanged, next review tomorrow (1 day)';
     } else {
       nextFinished[wordIdx] = true;
       var when = interval === '1 day' ? 'tomorrow (1 day)' : ('in ' + interval);
@@ -472,10 +475,13 @@ class Component extends DCLogic {
     var isDone = st.pos >= st.queue.length;
     var wordIdx = !isDone ? st.queue[st.pos] : 0;
     var w = this.words[wordIdx];
-    var ints = this.previewIntervals(w.srs);
     var doneCount = Object.keys(st.finished).length;
     var retryNum = st.retries[wordIdx] || 0;
     var isRetry = retryNum > 0;
+    // docs/srs.md: a same-session retry of an Again card does not change its schedule (already 1 day).
+    var ints = isRetry
+      ? { again: '1 day', hard: '1 day', good: '1 day', easy: '1 day' }
+      : this.previewIntervals(w.srs);
     var isW = st.playing === 'word', isS = st.playing === 'slow', isE = st.playing === 'sent';
     var activeDueTag = isRetry ? ('Retry · Again (' + retryNum + '/3)') : w.dueTag;
     var isAlertTag = isRetry || w.overdue;

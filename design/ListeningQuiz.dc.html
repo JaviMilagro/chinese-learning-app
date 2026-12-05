@@ -249,7 +249,8 @@ class Component extends DCLogic {
     this.goNext = () => {
       if (this.state.qIdx < CLIP.questions.length - 1) {
         this.stopTimer();
-        this.setState({ qIdx: this.state.qIdx + 1, picked: null, playing: false, sec: 0 });
+        // Exam rule (hsk-exam-format.md §12.3.1): each item's audio, spoken question included, plays twice when the item appears.
+        this.setState({ qIdx: this.state.qIdx + 1, picked: null, playing: false, sec: 0, examPlayNum: 0, examGapLeft: 0, examDone: false });
       }
     };
   }
