@@ -16,123 +16,192 @@ a{color:#1E5C99}a:hover{color:#164575}
 .v-scroll{scrollbar-width:none}
 </style>
 </helmet>
-<div style="position: relative; isolation: isolate; overflow: hidden; width: 390px; height: 844px; box-sizing: border-box; background: linear-gradient(200deg, #EAF6FF 0%, #CFE6FA 100%); font-family: Inter, system-ui, sans-serif; color: #2A2640; display: flex; flex-direction: column; padding: 54px 20px 24px; gap: 16px">
+<div style="position: relative; isolation: isolate; overflow: hidden; width: 390px; height: 844px; box-sizing: border-box; background: linear-gradient(200deg, #EAF6FF 0%, #CFE6FA 100%); font-family: Inter, system-ui, sans-serif; color: #2A2640; display: flex; flex-direction: column; padding: 48px 20px 20px; gap: 12px">
 
 <span aria-hidden="true" style="position: absolute; z-index: -1; right: -26px; bottom: -28px; width: 196px; height: 236px; border-radius: 26px; background: rgba(255,255,255,0.42); transform: rotate(12deg)"></span>
 <span aria-hidden="true" style="position: absolute; z-index: -1; right: 2px; bottom: -20px; width: 196px; height: 236px; border-radius: 26px; background: rgba(255,255,255,0.58); box-shadow: 0 12px 32px rgba(47,124,196,.12); transform: rotate(-6deg); display: flex; align-items: center; justify-content: center">
 <span style="font-family: 'Ma Shan Zheng', 'Noto Sans SC', serif; font-size: 132px; line-height: 1; color: #2F7CC4; opacity: .20">词</span>
 </span>
 
-<header style="position: relative; z-index: 5; display: flex; align-items: center; gap: 12px">
+<header style="position: relative; z-index: 5; display: flex; align-items: center; gap: 12px; flex-shrink: 0">
 <a href="Main.dc.html" aria-label="Back to Home" style="width: 44px; height: 44px; flex-shrink: 0; border-radius: 22px; background: #FFFFFF; border: 1px solid #D7E8F8; display: flex; align-items: center; justify-content: center; box-shadow: 0 2px 8px rgba(47,124,196,.10)">
 <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#2A2640" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"></path></svg>
 </a>
-<div style="display: flex; flex-direction: column; flex-grow: 1">
+<div style="display: flex; flex-direction: column; flex-grow: 1; min-width: 0">
 <span style="font-family: 'Noto Sans SC', sans-serif; font-size: 13px; font-weight: 500; color: #1E5C99; letter-spacing: .08em">词汇 · cíhuì</span>
-<h1 style="margin: 0; font-family: 'Space Grotesk', Inter, sans-serif; font-size: 26px; font-weight: 600; line-height: 1.15">Vocabulary</h1>
+<h1 style="margin: 0; font-family: 'Space Grotesk', Inter, sans-serif; font-size: 25px; font-weight: 600; line-height: 1.15">Vocabulary</h1>
 </div>
-<button onClick="{{toggleLevels}}" aria-expanded="{{levelOpen}}" aria-label="{{levelAria}}" style="height: 44px; padding: 0 14px; border-radius: 22px; border: 1.5px solid #B7D8F6; background: #FFFFFF; font: 600 13px Inter, sans-serif; color: #1E5C99; display: flex; align-items: center; gap: 6px; cursor: pointer; box-shadow: 0 2px 8px rgba(47,124,196,.08)">{{levelLabel}}
+<button onClick="{{toggleLevels}}" aria-expanded="{{levelOpen}}" aria-label="{{levelAria}}" style="height: 44px; padding: 0 13px; border-radius: 22px; border: 1.5px solid #B7D8F6; background: #FFFFFF; font: 600 13px Inter, sans-serif; color: #1E5C99; display: flex; align-items: center; gap: 6px; cursor: pointer; flex-shrink: 0; box-shadow: 0 2px 8px rgba(47,124,196,.08)">{{levelLabel}}
 <svg aria-hidden="true" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#1E5C99" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"></path></svg>
 </button>
 <sc-if value="{{levelOpen}}" hint-placeholder-val="{{ false }}">
-<div role="menu" aria-label="Select HSK level" style="position: absolute; right: 0; top: 52px; width: 176px; background: #FFFFFF; border-radius: 18px; border: 1px solid #D7E8F8; padding: 6px; box-shadow: 0 14px 32px rgba(30,92,153,.18); display: flex; flex-direction: column; gap: 2px; z-index: 20">
-<sc-for list="{{levels}}" as="lv" hint-placeholder-count="6">
+<div role="menu" aria-label="Select HSK level" style="position: absolute; right: 0; top: 52px; width: 196px; background: #FFFFFF; border-radius: 18px; border: 1px solid #D7E8F8; padding: 6px; box-shadow: 0 14px 32px rgba(30,92,153,.18); display: flex; flex-direction: column; gap: 2px; z-index: 20">
+<sc-for list="{{levels}}" as="lv" hint-placeholder-count="7">
 <button role="menuitem" onClick="{{lv.pick}}" style="height: 44px; padding: 0 12px; border: 0; border-radius: 12px; background: {{lv.bg}}; display: flex; align-items: center; justify-content: space-between; font: 600 13px Inter, sans-serif; color: {{lv.color}}; cursor: pointer">
 <span>{{lv.name}}</span>
-<span style="font-size: 11px; font-weight: 500; color: #6B6680">{{lv.words}} words</span>
+<span style="font-size: 11px; font-weight: 500; color: #55516A">{{lv.words}} words</span>
 </button>
 </sc-for>
 </div>
 </sc-if>
 </header>
 
-<div role="tablist" style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px; background: rgba(255,255,255,0.62); border-radius: 16px; padding: 4px">
-<button role="tab" aria-selected="{{isToday}}" onClick="{{showToday}}" style="height: 44px; border: 0; border-radius: 12px; background: {{todayBg}}; font: 600 14px Inter, sans-serif; color: {{todayColor}}; cursor: pointer; box-shadow: {{todayShadow}}">Today</button>
-<button role="tab" aria-selected="{{isBrowse}}" onClick="{{showBrowse}}" style="height: 44px; border: 0; border-radius: 12px; background: {{browseBg}}; font: 600 14px Inter, sans-serif; color: {{browseColor}}; cursor: pointer; box-shadow: {{browseShadow}}">Browse</button>
+<div role="tablist" style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; background: rgba(255,255,255,0.62); border-radius: 16px; padding: 4px; flex-shrink: 0">
+<button role="tab" aria-selected="{{isToday}}" onClick="{{showToday}}" style="height: 44px; border: 0; border-radius: 12px; background: {{todayBg}}; font: 600 13.5px Inter, sans-serif; color: {{todayColor}}; cursor: pointer; box-shadow: {{todayShadow}}">Today</button>
+<button role="tab" aria-selected="{{isSaved}}" onClick="{{showSaved}}" style="height: 44px; border: 0; border-radius: 12px; background: {{savedBg}}; font: 600 13.5px Inter, sans-serif; color: {{savedColor}}; cursor: pointer; box-shadow: {{savedShadow}}; display: flex; align-items: center; justify-content: center; gap: 5px">
+<span>Saved</span>
+<span style="padding: 1px 6px; border-radius: 8px; background: {{savedBadgeBg}}; color: {{savedBadgeColor}}; font-size: 11px; font-weight: 600">{{savedTotal}}</span>
+</button>
+<button role="tab" aria-selected="{{isBrowse}}" onClick="{{showBrowse}}" style="height: 44px; border: 0; border-radius: 12px; background: {{browseBg}}; font: 600 13.5px Inter, sans-serif; color: {{browseColor}}; cursor: pointer; box-shadow: {{browseShadow}}">Browse</button>
 </div>
 
 <sc-if value="{{isToday}}" hint-placeholder-val="{{ true }}">
-<div style="display: flex; flex-direction: column; gap: 14px; flex-grow: 1">
+<div style="display: flex; flex-direction: column; gap: 11px; flex-grow: 1; min-height: 0">
 
-<section style="background: #FFFFFF; border-radius: 24px; border: 1.5px solid #2F7CC4; padding: 18px; display: flex; flex-direction: column; gap: 14px; box-shadow: 0 8px 24px rgba(47,124,196,.14)">
-<div style="display: flex; gap: 14px; align-items: center">
-<div style="width: 56px; height: 56px; flex-shrink: 0; border-radius: 16px; background: linear-gradient(155deg, #EAF6FF 0%, #D5EAFC 100%); display: flex; flex-direction: column; align-items: center; justify-content: center">
-<span style="font-family: 'Space Grotesk', sans-serif; font-size: 24px; font-weight: 600; line-height: 1; color: #1E5C99">{{dueTotal}}</span>
-<span style="font-size: 10px; font-weight: 600; color: #2F7CC4; letter-spacing: .04em">DUE</span>
+<section style="background: #FFFFFF; border-radius: 22px; border: 1.5px solid #2F7CC4; padding: 15px 16px; display: flex; flex-direction: column; gap: 11px; box-shadow: 0 8px 24px rgba(47,124,196,.14)">
+<div style="display: flex; gap: 12px; align-items: center">
+<div style="width: 52px; height: 52px; flex-shrink: 0; border-radius: 15px; background: linear-gradient(155deg, #EAF6FF 0%, #D5EAFC 100%); display: flex; flex-direction: column; align-items: center; justify-content: center">
+<span style="font-family: 'Space Grotesk', sans-serif; font-size: 22px; font-weight: 600; line-height: 1; color: #1E5C99">{{dueTotal}}</span>
+<span style="font-size: 10px; font-weight: 600; color: #1E5C99; letter-spacing: .04em">DUE</span>
 </div>
-<div style="display: flex; flex-direction: column; gap: 3px; flex-grow: 1">
+<div style="display: flex; flex-direction: column; gap: 2px; flex-grow: 1">
 <span style="font-size: 11px; font-weight: 600; color: #1E5C99; letter-spacing: .06em">SPACED REPETITION</span>
-<span style="font-family: 'Space Grotesk', sans-serif; font-size: 19px; font-weight: 600; line-height: 1.2">Review due words</span>
-<span style="font-size: 13px; color: #6B6680">Words return right before you forget</span>
+<span style="font-family: 'Space Grotesk', sans-serif; font-size: 18px; font-weight: 600; line-height: 1.2">Review due words</span>
+<span style="font-size: 12.5px; color: #6B6680">Words return right before you forget</span>
 </div>
 </div>
-<div style="display: flex; gap: 8px; flex-wrap: wrap">
-<span style="padding: 5px 10px; border-radius: 10px; background: #FBE5E3; font-size: 12px; font-weight: 600; color: #A82A31">{{overdueCount}} overdue</span>
-<span style="padding: 5px 10px; border-radius: 10px; background: #E6F3FF; font-size: 12px; font-weight: 600; color: #1E5C99">{{dueTodayCount}} due today</span>
-<span style="padding: 5px 10px; border-radius: 10px; background: #F3F5FA; font-size: 12px; font-weight: 500; color: #6B6680">~4 min</span>
+<div style="display: flex; gap: 7px; flex-wrap: wrap">
+<span style="padding: 4px 9px; border-radius: 9px; background: #FBE5E3; font-size: 12px; font-weight: 600; color: #9E252C">{{overdueCount}} overdue</span>
+<span style="padding: 4px 9px; border-radius: 9px; background: #E6F3FF; font-size: 12px; font-weight: 600; color: #1E5C99">{{dueTodayCount}} due today</span>
+<span style="padding: 4px 9px; border-radius: 9px; background: #F3F5FA; font-size: 12px; font-weight: 500; color: #55516A">{{dueMinutesText}}</span>
 </div>
-<a href="VocabularyReview.dc.html" style="height: 52px; border-radius: 16px; background: #256DB0; color: #FFFFFF; text-decoration: none; display: flex; align-items: center; justify-content: center; font: 600 16px Inter, sans-serif; box-shadow: 0 4px 14px rgba(37,109,176,.26)">Start review</a>
+<a href="VocabularyReview.dc.html" style="height: 48px; border-radius: 15px; background: #256DB0; color: #FFFFFF; text-decoration: none; display: flex; align-items: center; justify-content: center; font: 600 15.5px Inter, sans-serif; box-shadow: 0 4px 14px rgba(37,109,176,.26)">Start review</a>
 </section>
 
-<section style="background: #FFFFFF; border-radius: 24px; border: 1px solid #DCEBF9; padding: 18px; display: flex; flex-direction: column; gap: 14px; box-shadow: 0 6px 20px rgba(47,124,196,.08)">
+<section style="background: #FFFFFF; border-radius: 22px; border: 1px solid #DCEBF9; padding: 15px 16px; display: flex; flex-direction: column; gap: 11px; box-shadow: 0 6px 20px rgba(47,124,196,.08)">
 <div style="display: flex; align-items: flex-start; justify-content: space-between; gap: 10px">
-<div style="display: flex; flex-direction: column; gap: 3px">
-<span style="font-size: 11px; font-weight: 600; color: #1F8A5B; letter-spacing: .06em">DAILY DISCOVERY</span>
-<span style="font-family: 'Space Grotesk', sans-serif; font-size: 19px; font-weight: 600; line-height: 1.2">Today's new words</span>
-<span style="font-size: 13px; color: #6B6680">5 new words from your {{levelLabel}} list</span>
+<div style="display: flex; flex-direction: column; gap: 2px">
+<span style="font-size: 11px; font-weight: 600; color: #156642; letter-spacing: .06em">DAILY DISCOVERY</span>
+<span style="font-family: 'Space Grotesk', sans-serif; font-size: 18px; font-weight: 600; line-height: 1.2">Today's new words</span>
+<span style="font-size: 12.5px; color: #6B6680">5 new words from your {{levelLabel}} list</span>
 </div>
-<span style="padding: 5px 10px; border-radius: 12px; background: #E6F6EE; font-size: 12px; font-weight: 600; color: #1A754E; flex-shrink: 0">0 / 5</span>
+<span style="padding: 4px 9px; border-radius: 11px; background: #E6F6EE; font-size: 12px; font-weight: 600; color: #156642; flex-shrink: 0">0 / 5</span>
 </div>
 <div style="display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px">
 <sc-for list="{{newWords}}" as="w" hint-placeholder-count="5">
-<div style="background: #F4F9FE; border: 1px solid #DFEEFA; border-radius: 12px; padding: 8px 2px; display: flex; flex-direction: column; align-items: center; gap: 2px">
-<span style="font-family: 'Noto Sans SC', sans-serif; font-size: 16px; font-weight: 500; color: #2A2640; line-height: 1.15">{{w.h}}</span>
+<div style="background: #F4F9FE; border: 1px solid #DFEEFA; border-radius: 12px; padding: 7px 2px; display: flex; flex-direction: column; align-items: center; gap: 2px">
+<span style="font-family: 'Noto Sans SC', sans-serif; font-size: 15px; font-weight: 500; color: #2A2640; line-height: 1.15">{{w.h}}</span>
 <span style="font-size: 10px; font-weight: 500; color: #1E5C99; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%">{{w.p}}</span>
 </div>
 </sc-for>
 </div>
-<a href="VocabularyLearn.dc.html" style="height: 48px; border-radius: 15px; background: #E6F3FF; color: #1E5C99; text-decoration: none; display: flex; align-items: center; justify-content: center; gap: 8px; font: 600 15px Inter, sans-serif">Learn 5 new words
+<a href="VocabularyLearn.dc.html" style="height: 46px; border-radius: 14px; background: #E6F3FF; color: #1E5C99; text-decoration: none; display: flex; align-items: center; justify-content: center; gap: 8px; font: 600 14.5px Inter, sans-serif">Learn 5 new words
 <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#1E5C99" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"></path></svg>
 </a>
 </section>
 
-<section style="background: rgba(255,255,255,0.88); border-radius: 22px; border: 1px solid #DCEBF9; padding: 16px 18px; display: flex; flex-direction: column; gap: 10px; margin-top: auto">
+<button type="button" onClick="{{showSaved}}" style="width: 100%; min-height: 58px; background: #FFFFFF; border-radius: 20px; border: 1px solid #D5E8FA; padding: 11px 14px; display: flex; align-items: center; gap: 11px; text-align: left; cursor: pointer; box-shadow: 0 4px 14px rgba(47,124,196,.08)">
+<div style="width: 40px; height: 40px; flex-shrink: 0; border-radius: 12px; background: #F1EDFF; display: flex; align-items: center; justify-content: center">
+<svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#5B4FD9" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M6 4h12a1 1 0 0 1 1 1v15l-7-4-7 4V5a1 1 0 0 1 1-1z"></path></svg>
+</div>
+<div style="display: flex; flex-direction: column; gap: 2px; flex-grow: 1; min-width: 0">
+<div style="display: flex; align-items: center; gap: 6px">
+<span style="font-family: 'Space Grotesk', Inter, sans-serif; font-size: 14.5px; font-weight: 600; color: #2A2640">Saved words · {{savedTotal}}</span>
+<span style="padding: 2px 7px; border-radius: 7px; background: #FFF3DF; font-size: 10.5px; font-weight: 600; color: #8A4C08">incl. 辣 (là) HSK 4</span>
+</div>
+<span style="font-size: 12px; color: #6B6680; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">From Talk To Me &amp; Test Me · start as new items</span>
+</div>
+<svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#1E5C99" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink: 0"><path d="M9 5l7 7-7 7"></path></svg>
+</button>
+
+<section style="background: rgba(255,255,255,0.90); border-radius: 20px; border: 1px solid #DCEBF9; padding: 13px 16px; display: flex; flex-direction: column; gap: 8px; margin-top: auto">
 <div style="display: flex; justify-content: space-between; align-items: baseline">
 <span style="font-size: 13px; font-weight: 600; color: #2A2640">{{levelLabel}} word list</span>
-<span style="font-size: 13px; font-weight: 600; color: #1E5C99">{{startedCount}} / {{totalWords}}</span>
+<span style="font-size: 13px; font-weight: 600; color: #1E5C99">{{startedText}} / {{totalWordsText}}</span>
 </div>
-<div role="img" aria-label="{{progressAria}}" style="height: 10px; border-radius: 5px; background: #E4EEF8; overflow: hidden; display: flex; gap: 2px">
+<div role="img" aria-label="{{progressAria}}" style="height: 9px; border-radius: 5px; background: #E4EEF8; overflow: hidden; display: flex; gap: 2px">
 <div style="width: {{masteredPct}}%; height: 100%; background: #2FA36B; border-radius: 5px 0 0 5px"></div>
 <div style="width: {{learningPct}}%; height: 100%; background: #2F7CC4"></div>
 </div>
-<div style="display: flex; justify-content: space-between; font-size: 12px; color: #6B6680">
-<span style="display: flex; align-items: center; gap: 5px"><span style="width: 8px; height: 8px; border-radius: 4px; background: #2FA36B; display: inline-block"></span>{{masteredCount}} mastered</span>
-<span style="display: flex; align-items: center; gap: 5px"><span style="width: 8px; height: 8px; border-radius: 4px; background: #2F7CC4; display: inline-block"></span>{{learningCount}} learning</span>
-<span style="display: flex; align-items: center; gap: 5px"><span style="width: 8px; height: 8px; border-radius: 4px; background: #CBDCEE; display: inline-block"></span>{{unseenCount}} new</span>
+<div style="display: flex; justify-content: space-between; font-size: 11.5px; color: #55516A">
+<span style="display: flex; align-items: center; gap: 5px"><span style="width: 8px; height: 8px; border-radius: 4px; background: #2FA36B; display: inline-block"></span>{{masteredText}} mastered</span>
+<span style="display: flex; align-items: center; gap: 5px"><span style="width: 8px; height: 8px; border-radius: 4px; background: #2F7CC4; display: inline-block"></span>{{learningText}} learning</span>
+<span style="display: flex; align-items: center; gap: 5px"><span style="width: 8px; height: 8px; border-radius: 4px; background: #CBDCEE; display: inline-block"></span>{{unseenText}} new</span>
 </div>
 </section>
 
 </div>
 </sc-if>
 
+<sc-if value="{{isSaved}}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; flex-direction: column; gap: 11px; flex-grow: 1; min-height: 0">
+
+<div style="background: rgba(255,255,255,0.88); border: 1px solid #D5E8FA; border-radius: 16px; padding: 11px 14px; display: flex; flex-direction: column; gap: 3px; flex-shrink: 0">
+<span style="font-size: 12px; font-weight: 600; color: #1E5C99">SAVED FROM TALK TO ME &amp; TEST ME</span>
+<span style="font-size: 12.5px; color: #55516A; line-height: 1.4">Saved words keep their own HSK badge even above {{levelLabel}}, and start as new items in your queue.</span>
+</div>
+
+<div role="group" aria-label="Filter saved words by source" style="display: flex; gap: 6px; flex-shrink: 0">
+<sc-for list="{{savedFilters}}" as="sf" hint-placeholder-count="3">
+<button type="button" onClick="{{sf.pick}}" aria-pressed="{{sf.on}}" style="height: 44px; padding: 0 13px; border-radius: 14px; border: 1.5px solid {{sf.border}}; background: {{sf.bg}}; font: 600 12.5px Inter, sans-serif; color: {{sf.color}}; cursor: pointer">{{sf.label}}</button>
+</sc-for>
+</div>
+
+<sc-if value="{{hasSavedRows}}" hint-placeholder-val="{{ true }}">
+<div class="v-scroll" style="display: flex; flex-direction: column; gap: 9px; flex-grow: 1; min-height: 0; overflow-y: auto; padding-bottom: 4px">
+<sc-for list="{{savedRows}}" as="sw" hint-placeholder-count="4">
+<div style="background: #FFFFFF; border-radius: 18px; border: 1px solid #DFEEFA; padding: 11px 10px 11px 14px; display: flex; align-items: center; gap: 10px; box-shadow: 0 3px 10px rgba(47,124,196,.06)">
+<a href="VocabularyLearn.dc.html" style="display: flex; flex-direction: column; gap: 4px; flex-grow: 1; min-width: 0; text-decoration: none; color: inherit">
+<div style="display: flex; align-items: baseline; gap: 7px; flex-wrap: wrap">
+<span style="font-family: 'Noto Sans SC', sans-serif; font-size: 20px; font-weight: 600; color: #2A2640">{{sw.h}}</span>
+<span style="font-size: 13px; font-weight: 500; color: #1E5C99">{{sw.p}}</span>
+<span style="padding: 2px 7px; border-radius: 7px; background: {{sw.hskBg}}; font-size: 10.5px; font-weight: 600; color: {{sw.hskColor}}">{{sw.hskLabel}}</span>
+</div>
+<span style="font-size: 12.5px; color: #55516A; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{sw.m}}</span>
+<div style="display: flex; align-items: center; gap: 6px; margin-top: 1px">
+<span style="padding: 2px 7px; border-radius: 7px; background: {{sw.srcBg}}; font-size: 10.5px; font-weight: 600; color: {{sw.srcColor}}">{{sw.sourceLabel}}</span>
+<span style="padding: 2px 7px; border-radius: 7px; background: #F1F3F8; font-size: 10.5px; font-weight: 600; color: #55516A">New</span>
+</div>
+</a>
+<button type="button" onClick="{{sw.play}}" aria-label="{{sw.audioAria}}" style="width: 44px; height: 44px; flex-shrink: 0; border-radius: 22px; border: 0; background: {{sw.playBg}}; display: flex; align-items: center; justify-content: center; cursor: pointer">
+<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="{{sw.playIcon}}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9H4z"></path><path d="M16.5 8.5a5 5 0 0 1 0 7"></path></svg>
+</button>
+</div>
+</sc-for>
+</div>
+</sc-if>
+
+<sc-if value="{{hasSavedRows}}" hint-placeholder-val="{{ true }}">
+<a href="VocabularyLearn.dc.html" style="height: 50px; border-radius: 16px; background: #256DB0; color: #FFFFFF; text-decoration: none; display: flex; align-items: center; justify-content: center; font: 600 15.5px Inter, sans-serif; flex-shrink: 0; box-shadow: 0 4px 14px rgba(37,109,176,.26)">{{learnSavedLabel}}</a>
+</sc-if>
+
+</div>
+</sc-if>
+
 <sc-if value="{{isBrowse}}" hint-placeholder-val="{{ false }}">
-<div style="display: flex; flex-direction: column; gap: 12px; flex-grow: 1; min-height: 0">
-<label style="height: 46px; flex-shrink: 0; border-radius: 14px; border: 1.5px solid #CFE3F6; background: #FFFFFF; display: flex; align-items: center; gap: 10px; padding: 0 14px">
+<div style="display: flex; flex-direction: column; gap: 11px; flex-grow: 1; min-height: 0">
+<label style="height: 46px; flex-shrink: 0; border-radius: 14px; border: 1.5px solid #CFE3F6; background: #FFFFFF; display: flex; align-items: center; gap: 8px; padding: 0 6px 0 14px">
 <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#6B6680" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-4-4"></path></svg>
-<input placeholder="Search hanzi, pinyin or meaning" aria-label="Search vocabulary words" style="border: 0; outline: none; flex-grow: 1; min-width: 0; font: 400 14px Inter, sans-serif; color: #2A2640; background: transparent">
+<input value="{{query}}" onInput="{{onQuery}}" onChange="{{onQuery}}" placeholder="Search hanzi, pinyin or meaning" aria-label="Search vocabulary words" style="border: 0; outline: none; flex-grow: 1; min-width: 0; font: 400 14px Inter, sans-serif; color: #2A2640; background: transparent">
+<sc-if value="{{hasQuery}}" hint-placeholder-val="{{ false }}">
+<button type="button" onClick="{{clearQuery}}" aria-label="Clear search" style="width: 44px; height: 44px; border: 0; background: transparent; display: flex; align-items: center; justify-content: center; cursor: pointer; padding: 0; flex-shrink: 0">
+<svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#55516A" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"></path></svg>
+</button>
+</sc-if>
 </label>
 
 <div class="v-scroll" role="group" aria-label="Filter by topic" style="display: flex; gap: 6px; overflow-x: auto; flex-shrink: 0; padding-bottom: 2px">
 <sc-for list="{{topics}}" as="t" hint-placeholder-count="5">
-<button onClick="{{t.pick}}" aria-pressed="{{t.on}}" style="height: 44px; padding: 0 14px; border-radius: 14px; border: 1.5px solid {{t.border}}; background: {{t.bg}}; font: 600 13px Inter, sans-serif; color: {{t.color}}; white-space: nowrap; flex-shrink: 0; cursor: pointer">{{t.label}}</button>
+<button type="button" onClick="{{t.pick}}" aria-pressed="{{t.on}}" style="height: 44px; padding: 0 14px; border-radius: 14px; border: 1.5px solid {{t.border}}; background: {{t.bg}}; font: 600 13px Inter, sans-serif; color: {{t.color}}; white-space: nowrap; flex-shrink: 0; cursor: pointer">{{t.label}}</button>
 </sc-for>
 </div>
 
 <div style="display: flex; justify-content: space-between; align-items: center; padding: 0 2px; flex-shrink: 0">
-<span style="font-size: 12px; font-weight: 600; color: #6B6680; letter-spacing: .04em">{{browseHeading}}</span>
-<span style="font-size: 12px; color: #6B6680">{{browseCount}} words</span>
+<span style="font-size: 12px; font-weight: 600; color: #55516A; letter-spacing: .04em">{{browseHeading}}</span>
+<span style="font-size: 12px; color: #55516A">{{browseCountLabel}}</span>
 </div>
 
+<sc-if value="{{hasBrowseResults}}" hint-placeholder-val="{{ true }}">
 <div class="v-scroll" style="display: flex; flex-direction: column; gap: 8px; flex-grow: 1; min-height: 0; overflow-y: auto; padding-bottom: 4px">
 <sc-for list="{{browseWords}}" as="bw" hint-placeholder-count="8">
 <div style="background: #FFFFFF; border-radius: 18px; border: 1px solid #DFEEFA; padding: 10px 10px 10px 14px; display: flex; align-items: center; gap: 10px; box-shadow: 0 3px 10px rgba(47,124,196,.06)">
@@ -141,15 +210,28 @@ a{color:#1E5C99}a:hover{color:#164575}
 <span style="font-family: 'Noto Sans SC', sans-serif; font-size: 20px; font-weight: 600; color: #2A2640">{{bw.h}}</span>
 <span style="font-size: 13px; font-weight: 500; color: #1E5C99">{{bw.p}}</span>
 </div>
-<span style="font-size: 13px; color: #6B6680; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{bw.m}}</span>
+<span style="font-size: 13px; color: #55516A; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{bw.m}}</span>
 </a>
 <span style="padding: 4px 9px; border-radius: 9px; background: {{bw.tagBg}}; font-size: 11px; font-weight: 600; color: {{bw.tagColor}}; flex-shrink: 0">{{bw.status}}</span>
-<button onClick="{{bw.play}}" aria-label="{{bw.audioAria}}" style="width: 44px; height: 44px; flex-shrink: 0; border-radius: 22px; border: 0; background: {{bw.playBg}}; display: flex; align-items: center; justify-content: center; cursor: pointer">
+<button type="button" onClick="{{bw.play}}" aria-label="{{bw.audioAria}}" style="width: 44px; height: 44px; flex-shrink: 0; border-radius: 22px; border: 0; background: {{bw.playBg}}; display: flex; align-items: center; justify-content: center; cursor: pointer">
 <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="{{bw.playIcon}}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9H4z"></path><path d="M16.5 8.5a5 5 0 0 1 0 7"></path></svg>
 </button>
 </div>
 </sc-for>
 </div>
+</sc-if>
+
+<sc-if value="{{isBrowseEmpty}}" hint-placeholder-val="{{ false }}">
+<div style="flex-grow: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; background: #FFFFFF; border-radius: 22px; padding: 28px 22px; gap: 10px; box-shadow: 0 6px 20px rgba(47,124,196,.08)">
+<div style="width: 54px; height: 54px; border-radius: 14px; border: 1.5px dashed #B7D8F6; background: #F4F9FE; display: flex; align-items: center; justify-content: center">
+<svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#1E5C99" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-4-4"></path></svg>
+</div>
+<span style="font-family: 'Space Grotesk', sans-serif; font-size: 17px; font-weight: 600">No words found</span>
+<span style="font-size: 13px; color: #55516A; line-height: 1.45">Nothing in {{levelLabel}} matches that search or topic. Try hanzi ({{emptyExample}}), pinyin, or English meaning.</span>
+<button type="button" onClick="{{resetBrowse}}" style="margin-top: 4px; height: 44px; padding: 0 18px; border-radius: 14px; border: 1.5px solid #B7D8F6; background: #E6F3FF; font: 600 13px Inter, sans-serif; color: #1E5C99; cursor: pointer">Show all {{levelLabel}}</button>
+</div>
+</sc-if>
+
 </div>
 </sc-if>
 
@@ -159,30 +241,138 @@ a{color:#1E5C99}a:hover{color:#164575}
 class Component extends DCLogic {
   constructor(p) {
     super(p);
-    this.state = { tab: 'today', level: 3, levelOpen: false, topic: 'All', playing: '' };
+    this.state = { tab: 'today', level: '3', levelOpen: false, topic: 'All', query: '', savedSrc: 'all', playing: '' };
     this.showToday = () => this.setState({ tab: 'today', levelOpen: false });
+    this.showSaved = () => this.setState({ tab: 'saved', levelOpen: false });
     this.showBrowse = () => this.setState({ tab: 'browse', levelOpen: false });
     this.toggleLevels = () => this.setState({ levelOpen: !this.state.levelOpen });
+    this.onQuery = (e) => this.setState({ query: e && e.target ? e.target.value : '' });
+    this.clearQuery = () => this.setState({ query: '' });
+    this.resetBrowse = () => this.setState({ query: '', topic: 'All' });
+  }
+  fmtNum(n) {
+    return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
   }
   renderVals() {
     var self = this, st = this.state;
+    var levelKeys = ['1', '2', '3', '4', '5', '6', '7-9'];
+    var levelLabels = { '1': 'HSK 1', '2': 'HSK 2', '3': 'HSK 3', '4': 'HSK 4', '5': 'HSK 5', '6': 'HSK 6', '7-9': 'HSK 7–9' };
+    var levelOrder = { '1': 1, '2': 2, '3': 3, '4': 4, '5': 5, '6': 6, '7-9': 7 };
     var levelData = {
-      1: { words: 150, due: 6, overdue: 1, mastered: 92, learning: 30, preview: [['谢谢','xièxie'],['朋友','péngyou'],['老师','lǎoshī'],['天气','tiānqì'],['电话','diànhuà']] },
-      2: { words: 150, due: 9, overdue: 2, mastered: 68, learning: 34, preview: [['准备','zhǔnbèi'],['旅游','lǚyóu'],['帮助','bāngzhù'],['希望','xīwàng'],['时间','shíjiān']] },
-      3: { words: 300, due: 12, overdue: 3, mastered: 74, learning: 44, preview: [['字典','zìdiǎn'],['决定','juédìng'],['环境','huánjìng'],['方便','fāngbiàn'],['习惯','xíguàn']] },
-      4: { words: 600, due: 15, overdue: 4, mastered: 120, learning: 65, preview: [['经验','jīngyàn'],['耐心','nàixīn'],['适合','shìhé'],['计划','jìhuà'],['坚持','jiānchí']] },
-      5: { words: 1300, due: 18, overdue: 5, mastered: 210, learning: 95, preview: [['鼓励','gǔlì'],['效率','xiàolǜ'],['珍惜','zhēnxī'],['挑战','tiǎozhàn'],['适应','shìyìng']] },
-      6: { words: 2500, due: 20, overdue: 6, mastered: 340, learning: 140, preview: [['启发','qǐfā'],['弥补','míbǔ'],['趋势','qūshì'],['平衡','pínghéng'],['突破','tūpò']] }
+      '1': { words: 300, due: 4, overdue: 1, mastered: 180, learning: 48, preview: [['谢谢','xièxie'],['朋友','péngyou'],['老师','lǎoshī'],['天气','tiānqì'],['电话','diànhuà']] },
+      '2': { words: 500, due: 6, overdue: 1, mastered: 260, learning: 64, preview: [['准备','zhǔnbèi'],['旅游','lǚyóu'],['希望','xīwàng'],['地铁','dìtiě'],['运动','yùndòng']] },
+      '3': { words: 1000, due: 5, overdue: 1, mastered: 420, learning: 96, preview: [['字典','zìdiǎn'],['决定','juédìng'],['环境','huánjìng'],['方便','fāngbiàn'],['习惯','xíguàn']] },
+      '4': { words: 2000, due: 9, overdue: 2, mastered: 820, learning: 140, preview: [['经验','jīngyàn'],['耐心','nàixīn'],['适合','shìhé'],['计划','jìhuà'],['鼓励','gǔlì']] },
+      '5': { words: 3600, due: 12, overdue: 3, mastered: 1540, learning: 210, preview: [['效率','xiàolǜ'],['珍惜','zhēnxī'],['挑战','tiǎozhàn'],['趋势','qūshì'],['平衡','pínghéng']] },
+      '6': { words: 5400, due: 15, overdue: 4, mastered: 2680, learning: 280, preview: [['启发','qǐfā'],['弥补','míbǔ'],['突破','tūpò'],['探索','tànsuǒ'],['潜力','qiánlì']] },
+      '7-9': { words: 11000, due: 18, overdue: 5, mastered: 4800, learning: 350, preview: [['缘分','yuánfèn'],['契机','qìjī'],['共鸣','gòngmíng'],['统筹','tǒngchóu'],['韧性','rènxìng']] }
     };
+    var catalogByLevel = {
+      '1': [
+        { h: '谢谢', p: 'xièxie', pa: 'xiexie', m: 'to thank, thanks', topic: 'Daily life', status: 'New' },
+        { h: '朋友', p: 'péngyou', pa: 'pengyou', m: 'friend', topic: 'Daily life', status: 'New' },
+        { h: '老师', p: 'lǎoshī', pa: 'laoshi', m: 'teacher', topic: 'Work & study', status: 'New' },
+        { h: '天气', p: 'tiānqì', pa: 'tianqi', m: 'weather', topic: 'Nature', status: 'New' },
+        { h: '电话', p: 'diànhuà', pa: 'dianhua', m: 'telephone · mw: 部 (bù)', topic: 'Daily life', status: 'New' },
+        { h: '火车', p: 'huǒchē', pa: 'huoche', m: 'train · mw: 列 (liè)', topic: 'Travel', status: 'Due' },
+        { h: '飞机', p: 'fēijī', pa: 'feiji', m: 'airplane · mw: 架 (jià)', topic: 'Travel', status: 'Due' },
+        { h: '学习', p: 'xuéxí', pa: 'xuexi', m: 'to learn, to study', topic: 'Work & study', status: 'Learning' },
+        { h: '书', p: 'shū', pa: 'shu', m: 'book · mw: 本 (běn)', topic: 'Work & study', status: 'Mastered' },
+        { h: '水', p: 'shuǐ', pa: 'shui', m: 'water', topic: 'Nature', status: 'Mastered' }
+      ],
+      '2': [
+        { h: '准备', p: 'zhǔnbèi', pa: 'zhunbei', m: 'to prepare; preparation', topic: 'Work & study', status: 'New' },
+        { h: '旅游', p: 'lǚyóu', pa: 'lvyou luyou', m: 'to travel; trip', topic: 'Travel', status: 'New' },
+        { h: '希望', p: 'xīwàng', pa: 'xiwang', m: 'to hope; hope', topic: 'Daily life', status: 'New' },
+        { h: '地铁', p: 'dìtiě', pa: 'ditie', m: 'subway, metro', topic: 'Travel', status: 'New' },
+        { h: '运动', p: 'yùndòng', pa: 'yundong', m: 'exercise, sport · mw: 场 (chǎng)', topic: 'Daily life', status: 'New' },
+        { h: '咖啡', p: 'kāfēi', pa: 'kafei', m: 'coffee · mw: 杯 (bēi)', topic: 'Daily life', status: 'Due' },
+        { h: '机场', p: 'jīchǎng', pa: 'jichang', m: 'airport', topic: 'Travel', status: 'Due' },
+        { h: '考试', p: 'kǎoshì', pa: 'kaoshi', m: 'exam; to take an exam', topic: 'Work & study', status: 'Learning' },
+        { h: '花', p: 'huā', pa: 'hua', m: 'flower · mw: 朵 (duǒ)', topic: 'Nature', status: 'Mastered' },
+        { h: '晴', p: 'qíng', pa: 'qing', m: 'clear, sunny (weather)', topic: 'Nature', status: 'Mastered' }
+      ],
+      '3': [
+        { h: '地图', p: 'dìtú', pa: 'ditu', m: 'map · mw: 张 (zhāng)', topic: 'Travel', status: 'Due' },
+        { h: '字典', p: 'zìdiǎn', pa: 'zidian', m: 'dictionary · mw: 本 (běn)', topic: 'Work & study', status: 'New' },
+        { h: '决定', p: 'juédìng', pa: 'jueding', m: 'to decide; decision', topic: 'Work & study', status: 'New' },
+        { h: '环境', p: 'huánjìng', pa: 'huanjing', m: 'environment, surroundings', topic: 'Nature', status: 'New' },
+        { h: '伞', p: 'sǎn', pa: 'san', m: 'umbrella · mw: 把 (bǎ)', topic: 'Nature', status: 'Due' },
+        { h: '习惯', p: 'xíguàn', pa: 'xiguan', m: 'habit; to be used to', topic: 'Daily life', status: 'New' },
+        { h: '方便', p: 'fāngbiàn', pa: 'fangbian', m: 'convenient', topic: 'Daily life', status: 'New' },
+        { h: '选择', p: 'xuǎnzé', pa: 'xuanze', m: 'to choose; choice', topic: 'Work & study', status: 'Due' },
+        { h: '解决', p: 'jiějué', pa: 'jiejue', m: 'to solve, resolve', topic: 'Work & study', status: 'Due' },
+        { h: '简单', p: 'jiǎndān', pa: 'jiandan', m: 'simple, easy', topic: 'Work & study', status: 'Due' },
+        { h: '护照', p: 'hùzhào', pa: 'huzhao', m: 'passport · mw: 本 (běn)', topic: 'Travel', status: 'Mastered' },
+        { h: '行李', p: 'xíngli', pa: 'xingli', m: 'luggage · mw: 件 (jiàn)', topic: 'Travel', status: 'Mastered' },
+        { h: '关心', p: 'guānxīn', pa: 'guanxin', m: 'to care about', topic: 'Daily life', status: 'Learning' }
+      ],
+      '4': [
+        { h: '经验', p: 'jīngyàn', pa: 'jingyan', m: 'experience', topic: 'Work & study', status: 'New' },
+        { h: '耐心', p: 'nàixīn', pa: 'naixin', m: 'patient; patience', topic: 'Daily life', status: 'New' },
+        { h: '适合', p: 'shìhé', pa: 'shihe', m: 'to suit, to fit', topic: 'Daily life', status: 'New' },
+        { h: '计划', p: 'jìhuà', pa: 'jihua', m: 'plan; to plan', topic: 'Work & study', status: 'New' },
+        { h: '鼓励', p: 'gǔlì', pa: 'guli', m: 'to encourage', topic: 'Daily life', status: 'New' },
+        { h: '航班', p: 'hángbān', pa: 'hangban', m: 'scheduled flight', topic: 'Travel', status: 'Due' },
+        { h: '签证', p: 'qiānzhèng', pa: 'qianzheng', m: 'visa', topic: 'Travel', status: 'Due' },
+        { h: '森林', p: 'sēnlín', pa: 'senlin', m: 'forest · mw: 片 (piàn)', topic: 'Nature', status: 'Learning' },
+        { h: '风景', p: 'fēngjǐng', pa: 'fengjing', m: 'scenery, landscape', topic: 'Nature', status: 'Mastered' },
+        { h: '适应', p: 'shìyìng', pa: 'shiying', m: 'to adapt, to get used to', topic: 'Work & study', status: 'Mastered' }
+      ],
+      '5': [
+        { h: '效率', p: 'xiàolǜ', pa: 'xiaolv xiaolu', m: 'efficiency', topic: 'Work & study', status: 'New' },
+        { h: '珍惜', p: 'zhēnxī', pa: 'zhenxi', m: 'to treasure, to cherish', topic: 'Daily life', status: 'New' },
+        { h: '挑战', p: 'tiǎozhàn', pa: 'tiaozhan', m: 'to challenge; challenge', topic: 'Work & study', status: 'New' },
+        { h: '趋势', p: 'qūshì', pa: 'qushi', m: 'trend, tendency', topic: 'Work & study', status: 'New' },
+        { h: '平衡', p: 'pínghéng', pa: 'pingheng', m: 'balance, equilibrium', topic: 'Daily life', status: 'New' },
+        { h: '行程', p: 'xíngchéng', pa: 'xingcheng', m: 'itinerary, travel route', topic: 'Travel', status: 'Due' },
+        { h: '简历', p: 'jiǎnlì', pa: 'jianli', m: 'résumé, CV', topic: 'Work & study', status: 'Due' },
+        { h: '沙漠', p: 'shāmò', pa: 'shamo', m: 'desert', topic: 'Nature', status: 'Learning' },
+        { h: '地震', p: 'dìzhèn', pa: 'dizhen', m: 'earthquake', topic: 'Nature', status: 'Mastered' },
+        { h: '欣赏', p: 'xīnshǎng', pa: 'xinshang', m: 'to appreciate, admire', topic: 'Daily life', status: 'Mastered' }
+      ],
+      '6': [
+        { h: '启发', p: 'qǐfā', pa: 'qifa', m: 'to inspire, enlighten', topic: 'Work & study', status: 'New' },
+        { h: '弥补', p: 'míbǔ', pa: 'mibu', m: 'to make up for, remedy', topic: 'Work & study', status: 'New' },
+        { h: '突破', p: 'tūpò', pa: 'tupo', m: 'to break through; breakthrough', topic: 'Work & study', status: 'New' },
+        { h: '探索', p: 'tànsuǒ', pa: 'tansuo', m: 'to explore, probe', topic: 'Travel', status: 'New' },
+        { h: '潜力', p: 'qiánlì', pa: 'qianli', m: 'potential, latent capacity', topic: 'Work & study', status: 'New' },
+        { h: '生态', p: 'shēngtài', pa: 'shengtai', m: 'ecology, ecosystem', topic: 'Nature', status: 'Due' },
+        { h: '地形', p: 'dìxíng', pa: 'dixing', m: 'terrain, topography', topic: 'Nature', status: 'Due' },
+        { h: '考察', p: 'kǎochá', pa: 'kaocha', m: 'field study, inspect', topic: 'Travel', status: 'Learning' },
+        { h: '谦虚', p: 'qiānxū', pa: 'qianxu', m: 'modest, humble', topic: 'Daily life', status: 'Mastered' },
+        { h: '自律', p: 'zìlǜ', pa: 'zilv zilu', m: 'self-discipline', topic: 'Daily life', status: 'Mastered' }
+      ],
+      '7-9': [
+        { h: '缘分', p: 'yuánfèn', pa: 'yuanfen', m: 'destined affinity, fate', topic: 'Daily life', status: 'New' },
+        { h: '契机', p: 'qìjī', pa: 'qiji', m: 'turning point, opportunity', topic: 'Work & study', status: 'New' },
+        { h: '共鸣', p: 'gòngmíng', pa: 'gongming', m: 'resonance; to resonate', topic: 'Daily life', status: 'New' },
+        { h: '统筹', p: 'tǒngchóu', pa: 'tongchou', m: 'overall planning, coordinate', topic: 'Work & study', status: 'New' },
+        { h: '韧性', p: 'rènxìng', pa: 'renxing', m: 'resilience, toughness', topic: 'Daily life', status: 'New' },
+        { h: '沿途', p: 'yántú', pa: 'yantu', m: 'along the way', topic: 'Travel', status: 'Due' },
+        { h: '峡谷', p: 'xiágǔ', pa: 'xiagu', m: 'canyon, gorge', topic: 'Nature', status: 'Due' },
+        { h: '湿地', p: 'shīdì', pa: 'shidi', m: 'wetland', topic: 'Nature', status: 'Learning' },
+        { h: '里程碑', p: 'lǐchéngbēi', pa: 'lichengbei', m: 'milestone', topic: 'Work & study', status: 'Mastered' },
+        { h: '循序渐进', p: 'xúnxù-jiànjìn', pa: 'xunxujianjin', m: 'step by step, gradually', topic: 'Work & study', status: 'Mastered' }
+      ]
+    };
+    var savedList = [
+      { h: '辣', p: 'là', m: 'spicy, hot', hsk: '4', source: 'talk', sourceLabel: 'From Talk To Me' },
+      { h: '菜单', p: 'càidān', m: 'menu · mw: 份 (fèn)', hsk: '3', source: 'talk', sourceLabel: 'From Talk To Me' },
+      { h: '碗', p: 'wǎn', m: 'bowl (also measure word)', hsk: '3', source: 'talk', sourceLabel: 'From Talk To Me' },
+      { h: '干净', p: 'gānjìng', m: 'clean, neat', hsk: '3', source: 'test', sourceLabel: 'From Test Me' }
+    ];
     var cur = levelData[st.level];
     var started = cur.mastered + cur.learning;
     var unseen = cur.words - started;
-    var levels = [1, 2, 3, 4, 5, 6].map(function (n) {
-      var on = st.level === n;
+    var curLabel = levelLabels[st.level];
+    var dueMins = Math.max(1, Math.round(cur.due / 3));
+    var levels = levelKeys.map(function (k) {
+      var on = st.level === k;
       return {
-        name: 'HSK ' + n, words: levelData[n].words,
+        name: levelLabels[k], words: self.fmtNum(levelData[k].words),
         bg: on ? '#E6F3FF' : 'transparent', color: on ? '#1E5C99' : '#2A2640',
-        pick: function () { self.setState({ level: n, levelOpen: false }); }
+        pick: function () { self.setState({ level: k, levelOpen: false, topic: 'All', query: '' }); }
       };
     });
     var newWords = cur.preview.map(function (w) { return { h: w[0], p: w[1] }; });
@@ -190,64 +380,101 @@ class Component extends DCLogic {
     var topics = topicList.map(function (label) {
       var on = st.topic === label;
       return {
-        label: label === 'All' ? 'All HSK ' + st.level : label, on: on,
+        label: label === 'All' ? 'All ' + curLabel : label, on: on,
         bg: on ? '#256DB0' : '#FFFFFF', border: on ? '#256DB0' : '#CFE3F6', color: on ? '#FFFFFF' : '#2A2640',
         pick: function () { self.setState({ topic: label }); }
       };
     });
-    var catalog = [
-      { h: '地图', p: 'dìtú', m: 'map · mw: 张 (zhāng)', topic: 'Travel', status: 'Due' },
-      { h: '字典', p: 'zìdiǎn', m: 'dictionary · mw: 本 (běn)', topic: 'Work & study', status: 'New' },
-      { h: '决定', p: 'juédìng', m: 'to decide; decision', topic: 'Work & study', status: 'New' },
-      { h: '环境', p: 'huánjìng', m: 'environment, surroundings', topic: 'Nature', status: 'New' },
-      { h: '伞', p: 'sǎn', m: 'umbrella · mw: 把 (bǎ)', topic: 'Nature', status: 'Due' },
-      { h: '习惯', p: 'xíguàn', m: 'habit; to be used to', topic: 'Daily life', status: 'New' },
-      { h: '方便', p: 'fāngbiàn', m: 'convenient', topic: 'Daily life', status: 'Learning' },
-      { h: '解决', p: 'jiějué', m: 'to solve, resolve', topic: 'Work & study', status: 'Due' },
-      { h: '简单', p: 'jiǎndān', m: 'simple, easy', topic: 'Work & study', status: 'Learning' },
-      { h: '护照', p: 'hùzhào', m: 'passport · mw: 本 (běn)', topic: 'Travel', status: 'Mastered' },
-      { h: '地铁', p: 'dìtiě', m: 'subway, metro', topic: 'Travel', status: 'Mastered' },
-      { h: '关心', p: 'guānxīn', m: 'to care about', topic: 'Daily life', status: 'Mastered' }
-    ];
     var statusStyle = {
-      Due: ['#FBE5E3', '#A82A31'],
+      Due: ['#FBE5E3', '#9E252C'],
       Learning: ['#E6F3FF', '#1E5C99'],
-      Mastered: ['#E6F6EE', '#1A754E'],
-      New: ['#F1F3F8', '#5E5A72']
+      Mastered: ['#E6F6EE', '#156642'],
+      New: ['#F1F3F8', '#55516A']
     };
-    var filtered = catalog.filter(function (w) { return st.topic === 'All' || w.topic === st.topic; });
+    var catalog = catalogByLevel[st.level] || [];
+    var q = (st.query || '').trim().toLowerCase();
+    var filtered = catalog.filter(function (w) {
+      if (st.topic !== 'All' && w.topic !== st.topic) return false;
+      if (!q) return true;
+      return w.h.indexOf(q) !== -1 || w.p.toLowerCase().indexOf(q) !== -1 || w.pa.indexOf(q) !== -1 || w.m.toLowerCase().indexOf(q) !== -1;
+    });
     var browseWords = filtered.map(function (w) {
       var col = statusStyle[w.status];
-      var isPlaying = st.playing === w.h;
+      var isPlaying = st.playing === 'b:' + w.h;
       return {
         h: w.h, p: w.p, m: w.m, status: w.status,
         tagBg: col[0], tagColor: col[1],
         audioAria: 'Play pronunciation for ' + w.h + ' ' + w.p,
         playBg: isPlaying ? '#256DB0' : '#EAF4FD',
         playIcon: isPlaying ? '#FFFFFF' : '#1E5C99',
-        play: function () { self.setState({ playing: isPlaying ? '' : w.h }); }
+        play: function () { self.setState({ playing: isPlaying ? '' : 'b:' + w.h }); }
       };
     });
-    var isToday = st.tab === 'today';
+    var talkCount = savedList.filter(function (x) { return x.source === 'talk'; }).length;
+    var testCount = savedList.filter(function (x) { return x.source === 'test'; }).length;
+    var savedFilterDefs = [
+      { id: 'all', label: 'All (' + savedList.length + ')' },
+      { id: 'talk', label: 'Talk To Me (' + talkCount + ')' },
+      { id: 'test', label: 'Test Me (' + testCount + ')' }
+    ];
+    var savedFilters = savedFilterDefs.map(function (f) {
+      var on = st.savedSrc === f.id;
+      return {
+        label: f.label, on: on,
+        bg: on ? '#256DB0' : '#FFFFFF', border: on ? '#256DB0' : '#CFE3F6', color: on ? '#FFFFFF' : '#2A2640',
+        pick: function () { self.setState({ savedSrc: f.id }); }
+      };
+    });
+    var filteredSaved = savedList.filter(function (sw) { return st.savedSrc === 'all' || sw.source === st.savedSrc; });
+    var savedRows = filteredSaved.map(function (sw) {
+      var above = levelOrder[sw.hsk] > levelOrder[st.level];
+      var isPlaying = st.playing === 's:' + sw.h;
+      return {
+        h: sw.h, p: sw.p, m: sw.m,
+        hskLabel: levelLabels[sw.hsk],
+        hskBg: above ? '#FFF3DF' : '#E6F3FF',
+        hskColor: above ? '#8A4C08' : '#1E5C99',
+        sourceLabel: sw.sourceLabel,
+        srcBg: sw.source === 'talk' ? '#F1EDFF' : '#FFF2EA',
+        srcColor: sw.source === 'talk' ? '#5B4FD9' : '#A4451D',
+        audioAria: 'Play pronunciation for ' + sw.h + ' ' + sw.p,
+        playBg: isPlaying ? '#256DB0' : '#EAF4FD',
+        playIcon: isPlaying ? '#FFFFFF' : '#1E5C99',
+        play: function () { self.setState({ playing: isPlaying ? '' : 's:' + sw.h }); }
+      };
+    });
+    var isToday = st.tab === 'today', isSaved = st.tab === 'saved', isBrowse = st.tab === 'browse';
+    var sampleFirst = catalog[0];
     return {
-      isToday: isToday, isBrowse: !isToday,
-      todayBg: isToday ? '#FFFFFF' : 'transparent', browseBg: isToday ? 'transparent' : '#FFFFFF',
-      todayColor: isToday ? '#2A2640' : '#55516A', browseColor: isToday ? '#55516A' : '#2A2640',
+      isToday: isToday, isSaved: isSaved, isBrowse: isBrowse,
+      todayBg: isToday ? '#FFFFFF' : 'transparent', savedBg: isSaved ? '#FFFFFF' : 'transparent', browseBg: isBrowse ? '#FFFFFF' : 'transparent',
+      todayColor: isToday ? '#2A2640' : '#55516A', savedColor: isSaved ? '#2A2640' : '#55516A', browseColor: isBrowse ? '#2A2640' : '#55516A',
       todayShadow: isToday ? '0 2px 8px rgba(47,124,196,.12)' : 'none',
-      browseShadow: isToday ? 'none' : '0 2px 8px rgba(47,124,196,.12)',
-      showToday: this.showToday, showBrowse: this.showBrowse,
+      savedShadow: isSaved ? '0 2px 8px rgba(47,124,196,.12)' : 'none',
+      browseShadow: isBrowse ? '0 2px 8px rgba(47,124,196,.12)' : 'none',
+      savedBadgeBg: isSaved ? '#E6F3FF' : 'rgba(47,124,196,0.14)',
+      savedBadgeColor: '#1E5C99',
+      showToday: this.showToday, showSaved: this.showSaved, showBrowse: this.showBrowse,
       toggleLevels: this.toggleLevels, levelOpen: st.levelOpen,
-      levelLabel: 'HSK ' + st.level, levelAria: 'Change level, current HSK ' + st.level,
+      levelLabel: curLabel, levelAria: 'Change level, current ' + curLabel,
       levels: levels,
       dueTotal: cur.due, overdueCount: cur.overdue, dueTodayCount: cur.due - cur.overdue,
+      dueMinutesText: '~' + dueMins + ' min',
       newWords: newWords,
-      startedCount: started, totalWords: cur.words,
-      masteredCount: cur.mastered, learningCount: cur.learning, unseenCount: unseen,
+      startedText: this.fmtNum(started), totalWordsText: this.fmtNum(cur.words),
+      masteredText: this.fmtNum(cur.mastered), learningText: this.fmtNum(cur.learning), unseenText: this.fmtNum(unseen),
       masteredPct: Math.round((cur.mastered / cur.words) * 100),
       learningPct: Math.round((cur.learning / cur.words) * 100),
-      progressAria: 'HSK ' + st.level + ' progress: ' + cur.mastered + ' mastered, ' + cur.learning + ' learning, ' + unseen + ' new',
-      topics: topics, browseWords: browseWords, browseCount: browseWords.length,
-      browseHeading: st.topic === 'All' ? 'HSK ' + st.level + ' WORD LIST' : st.topic.toUpperCase()
+      progressAria: curLabel + ' progress: ' + cur.mastered + ' mastered, ' + cur.learning + ' learning, ' + unseen + ' new out of ' + cur.words + ' cumulative words',
+      savedTotal: savedList.length, savedFilters: savedFilters, savedRows: savedRows,
+      hasSavedRows: savedRows.length > 0,
+      learnSavedLabel: 'Learn ' + savedRows.length + (savedRows.length === 1 ? ' saved word' : ' saved words'),
+      query: st.query, hasQuery: !!st.query, onQuery: this.onQuery, clearQuery: this.clearQuery, resetBrowse: this.resetBrowse,
+      topics: topics, browseWords: browseWords,
+      hasBrowseResults: browseWords.length > 0, isBrowseEmpty: browseWords.length === 0,
+      emptyExample: sampleFirst ? sampleFirst.h + ' · ' + sampleFirst.p : '字典 · zìdiǎn',
+      browseCountLabel: browseWords.length + (browseWords.length === 1 ? ' word' : ' words'),
+      browseHeading: st.topic === 'All' ? curLabel.toUpperCase() + ' SAMPLE LIST' : st.topic.toUpperCase()
     };
   }
 }

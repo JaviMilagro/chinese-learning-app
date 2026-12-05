@@ -28,7 +28,7 @@ a{color:#1E5C99}a:hover{color:#164575}
 <div style="flex-grow: 1; display: flex; flex-direction: column; gap: 6px">
 <div style="display: flex; justify-content: space-between; font-size: 12px; font-weight: 600">
 <span style="color: #1E5C99; letter-spacing: .04em">SPACED REVIEW</span>
-<span style="color: #6B6680">{{progressText}}</span>
+<span style="color: #55516A">{{progressText}}</span>
 </div>
 <div style="height: 6px; border-radius: 3px; background: rgba(255,255,255,.75); overflow: hidden">
 <div style="width: {{progressPct}}%; height: 100%; background: #2F7CC4; border-radius: 3px"></div>
@@ -37,9 +37,12 @@ a{color:#1E5C99}a:hover{color:#164575}
 </header>
 
 <sc-if value="{{hasToast}}" hint-placeholder-val="{{ false }}">
-<div style="background: rgba(255,255,255,0.90); border-radius: 14px; padding: 10px 14px; display: flex; align-items: center; gap: 8px; font-size: 13px; color: #2A2640; box-shadow: 0 4px 12px rgba(47,124,196,.08)">
-<svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#1F8A5B" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg>
-<span>{{toastText}}</span>
+<div style="background: rgba(255,255,255,0.92); border-radius: 14px; padding: 4px 4px 4px 12px; min-height: 44px; box-sizing: border-box; display: flex; align-items: center; gap: 8px; font-size: 12.5px; color: #2A2640; box-shadow: 0 4px 12px rgba(47,124,196,.08)">
+<svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#156642" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink: 0"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg>
+<span style="flex-grow: 1; line-height: 1.35">{{toastText}}</span>
+<button type="button" onClick="{{clearToast}}" aria-label="Dismiss notification" style="width: 44px; height: 44px; flex-shrink: 0; margin: -4px 0; border: 0; background: transparent; display: flex; align-items: center; justify-content: center; cursor: pointer; padding: 0">
+<svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#55516A" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"></path></svg>
+</button>
 </div>
 </sc-if>
 
@@ -47,32 +50,32 @@ a{color:#1E5C99}a:hover{color:#164575}
 <div style="display: flex; flex-direction: column; gap: 14px; flex-grow: 1">
 <section style="background: #FFFFFF; border-radius: 26px; padding: 18px; display: flex; flex-direction: column; flex-grow: 1; box-shadow: 0 10px 28px rgba(47,124,196,.14)">
 <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px">
-<div style="display: flex; align-items: center; gap: 6px">
+<div style="display: flex; align-items: center; gap: 6px; flex-wrap: wrap">
 <span style="padding: 4px 10px; border-radius: 10px; background: {{dueBg}}; font-size: 11px; font-weight: 600; color: {{dueColor}}">{{dueTag}}</span>
-<span style="padding: 4px 10px; border-radius: 10px; background: #E6F3FF; font-size: 11px; font-weight: 600; color: #1E5C99">HSK 3</span>
+<span style="padding: 4px 10px; border-radius: 10px; background: #E6F3FF; font-size: 11px; font-weight: 600; color: #1E5C99">{{hskTag}}</span>
 </div>
-<button onClick="{{flipCard}}" aria-label="Show answer" style="height: 44px; padding: 0 12px; border-radius: 14px; border: 1px solid #DFEEFA; background: #F4F9FE; font: 600 12px Inter, sans-serif; color: #1E5C99; cursor: pointer">Flip</button>
+<button type="button" onClick="{{flipCard}}" aria-label="Show answer" style="height: 44px; padding: 0 12px; border-radius: 14px; border: 1px solid #DFEEFA; background: #F4F9FE; font: 600 12px Inter, sans-serif; color: #1E5C99; cursor: pointer">Flip</button>
 </div>
 
 <div style="flex-grow: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px; text-align: center; padding: 12px 0">
-<span style="font-size: 12px; font-weight: 600; color: #6B6680; letter-spacing: .06em">DO YOU REMEMBER THIS WORD?</span>
+<span style="font-size: 12px; font-weight: 600; color: #55516A; letter-spacing: .06em">DO YOU REMEMBER THIS WORD?</span>
 <span style="font-family: 'Noto Sans SC', sans-serif; font-size: 64px; font-weight: 500; line-height: 1.1; color: #2A2640; letter-spacing: .04em">{{hanzi}}</span>
 <sc-if value="{{hintOn}}" hint-placeholder-val="{{ false }}">
 <span style="font-size: 20px; font-weight: 600; color: #1E5C99">{{pinyin}}</span>
 </sc-if>
 <div style="display: flex; gap: 10px; margin-top: 6px">
-<button onClick="{{playWord}}" aria-pressed="{{isWordPlaying}}" aria-label="Play pronunciation hint" style="height: 44px; padding: 0 16px; border-radius: 22px; border: 1.5px solid {{wordPlayBorder}}; background: {{wordPlayBg}}; color: {{wordPlayColor}}; font: 600 13px Inter, sans-serif; display: flex; align-items: center; gap: 7px; cursor: pointer">
+<button type="button" onClick="{{playWord}}" aria-pressed="{{isWordPlaying}}" aria-label="Play pronunciation hint" style="height: 44px; padding: 0 16px; border-radius: 22px; border: 1.5px solid {{wordPlayBorder}}; background: {{wordPlayBg}}; color: {{wordPlayColor}}; font: 600 13px Inter, sans-serif; display: flex; align-items: center; gap: 7px; cursor: pointer">
 <svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="{{wordPlayColor}}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9H4z"></path><path d="M16.5 8.5a5 5 0 0 1 0 7"></path></svg>
 <span>{{wordPlayLabel}}</span>
 </button>
-<button onClick="{{toggleHint}}" aria-pressed="{{hintOn}}" style="height: 44px; padding: 0 16px; border-radius: 22px; border: 1.5px solid #D5E7F7; background: {{hintBg}}; color: {{hintColor}}; font: 600 13px Inter, sans-serif; cursor: pointer">{{hintLabel}}</button>
+<button type="button" onClick="{{toggleHint}}" aria-pressed="{{hintOn}}" style="height: 44px; padding: 0 16px; border-radius: 22px; border: 1.5px solid #D5E7F7; background: {{hintBg}}; color: {{hintColor}}; font: 600 13px Inter, sans-serif; cursor: pointer">{{hintLabel}}</button>
 </div>
 </div>
 
-<p style="margin: 0; text-align: center; font-size: 13px; color: #6B6680">Recall the meaning silently, then reveal to rate yourself</p>
+<p style="margin: 0; text-align: center; font-size: 13px; color: #55516A">Recall the meaning silently, then reveal to rate yourself</p>
 </section>
 
-<button onClick="{{flipCard}}" style="height: 54px; border-radius: 18px; border: 0; background: #256DB0; color: #FFFFFF; font: 600 16px Inter, sans-serif; cursor: pointer; flex-shrink: 0; box-shadow: 0 4px 14px rgba(37,109,176,.26)">Show answer</button>
+<button type="button" onClick="{{flipCard}}" style="height: 54px; border-radius: 18px; border: 0; background: #256DB0; color: #FFFFFF; font: 600 16px Inter, sans-serif; cursor: pointer; flex-shrink: 0; box-shadow: 0 4px 14px rgba(37,109,176,.26)">Show answer</button>
 </div>
 </sc-if>
 
@@ -86,10 +89,10 @@ a{color:#1E5C99}a:hover{color:#164575}
 <span style="padding: 4px 10px; border-radius: 10px; background: {{dueBg}}; font-size: 11px; font-weight: 600; color: {{dueColor}}">{{dueTag}}</span>
 <span style="padding: 4px 10px; border-radius: 10px; background: #F3F5FA; font-size: 11px; font-weight: 600; color: #55516A">{{pos}}</span>
 <sc-if value="{{hasMw}}" hint-placeholder-val="{{ true }}">
-<span style="padding: 4px 10px; border-radius: 10px; background: #FFF5E5; font-size: 11px; font-weight: 600; color: #9A570E">mw: {{mw}}</span>
+<span style="padding: 4px 10px; border-radius: 10px; background: #FFF5E5; font-size: 11px; font-weight: 600; color: #8A4C08">mw: {{mw}}</span>
 </sc-if>
 </div>
-<button onClick="{{flipCard}}" aria-label="Show front of card" style="height: 44px; padding: 0 12px; border-radius: 14px; border: 1px solid #DFEEFA; background: #F4F9FE; font: 600 12px Inter, sans-serif; color: #1E5C99; flex-shrink: 0; cursor: pointer">Front</button>
+<button type="button" onClick="{{flipCard}}" aria-label="Show front of card" style="height: 44px; padding: 0 12px; border-radius: 14px; border: 1px solid #DFEEFA; background: #F4F9FE; font: 600 12px Inter, sans-serif; color: #1E5C99; flex-shrink: 0; cursor: pointer">Front</button>
 </div>
 
 <div style="display: flex; align-items: center; justify-content: space-between; gap: 12px">
@@ -98,28 +101,28 @@ a{color:#1E5C99}a:hover{color:#164575}
 <span style="font-size: 18px; font-weight: 600; color: #1E5C99">{{pinyin}}</span>
 </div>
 <div style="display: flex; gap: 8px; flex-shrink: 0">
-<button onClick="{{playWord}}" aria-pressed="{{isWordPlaying}}" aria-label="Play word pronunciation" style="width: 46px; height: 46px; border-radius: 23px; border: 1.5px solid {{wordPlayBorder}}; background: {{wordPlayBg}}; display: flex; align-items: center; justify-content: center; cursor: pointer">
+<button type="button" onClick="{{playWord}}" aria-pressed="{{isWordPlaying}}" aria-label="Play word pronunciation" style="width: 46px; height: 46px; border-radius: 23px; border: 1.5px solid {{wordPlayBorder}}; background: {{wordPlayBg}}; display: flex; align-items: center; justify-content: center; cursor: pointer">
 <svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="{{wordPlayColor}}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9H4z"></path><path d="M16.5 8.5a5 5 0 0 1 0 7"></path></svg>
 </button>
-<button onClick="{{playSlow}}" aria-pressed="{{isSlowPlaying}}" aria-label="Play slow pronunciation" style="width: 46px; height: 46px; border-radius: 23px; border: 1.5px solid {{slowBorder}}; background: {{slowBg}}; font: 600 11px Inter, sans-serif; color: {{slowColor}}; display: flex; align-items: center; justify-content: center; cursor: pointer">0.75×</button>
+<button type="button" onClick="{{playSlow}}" aria-pressed="{{isSlowPlaying}}" aria-label="Play slow pronunciation" style="width: 46px; height: 46px; border-radius: 23px; border: 1.5px solid {{slowBorder}}; background: {{slowBg}}; font: 600 11px Inter, sans-serif; color: {{slowColor}}; display: flex; align-items: center; justify-content: center; cursor: pointer">0.75×</button>
 </div>
 </div>
 
 <div style="display: flex; flex-direction: column; gap: 4px">
 <span style="font-family: 'Space Grotesk', Inter, sans-serif; font-size: 22px; font-weight: 600; color: #2A2640; line-height: 1.2">{{meaning}}</span>
-<span style="font-size: 13px; color: #6B6680">{{breakdown}}</span>
+<span style="font-size: 13px; color: #55516A">{{breakdown}}</span>
 </div>
 
 <div style="border-top: 1px solid #EEF4FA; padding-top: 12px; display: flex; flex-direction: column; gap: 5px">
 <div style="display: flex; align-items: center; justify-content: space-between; gap: 10px">
-<span style="font-size: 11px; font-weight: 600; color: #6B6680; letter-spacing: .06em">EXAMPLE</span>
-<button onClick="{{playSent}}" aria-pressed="{{isSentPlaying}}" aria-label="Play example sentence" style="width: 44px; height: 44px; flex-shrink: 0; border-radius: 22px; border: 0; background: {{sentBg}}; display: flex; align-items: center; justify-content: center; cursor: pointer">
+<span style="font-size: 11px; font-weight: 600; color: #55516A; letter-spacing: .06em">EXAMPLE</span>
+<button type="button" onClick="{{playSent}}" aria-pressed="{{isSentPlaying}}" aria-label="Play example sentence" style="width: 44px; height: 44px; flex-shrink: 0; border-radius: 22px; border: 0; background: {{sentBg}}; display: flex; align-items: center; justify-content: center; cursor: pointer">
 <svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="{{sentColor}}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9H4z"></path><path d="M16.5 8.5a5 5 0 0 1 0 7"></path></svg>
 </button>
 </div>
 <p style="margin: 0; font-family: 'Noto Sans SC', sans-serif; font-size: 16px; line-height: 1.45; color: #2A2640">{{exBefore}}<strong style="color: #1E5C99; font-weight: 600">{{hanzi}}</strong>{{exAfter}}</p>
 <p style="margin: 0; font-size: 13px; font-weight: 500; line-height: 1.38; color: #1E5C99">{{exPinyin}}</p>
-<p style="margin: 0; font-size: 13px; line-height: 1.38; color: #6B6680">{{exEnglish}}</p>
+<p style="margin: 0; font-size: 13px; line-height: 1.38; color: #55516A">{{exEnglish}}</p>
 </div>
 
 </section>
@@ -127,25 +130,25 @@ a{color:#1E5C99}a:hover{color:#164575}
 <div style="display: flex; flex-direction: column; gap: 10px; margin-top: auto">
 <div style="display: flex; justify-content: space-between; align-items: center; padding: 0 2px">
 <span style="font-size: 13px; font-weight: 600; color: #2A2640">How well did you remember?</span>
-<span style="font-size: 12px; color: #6B6680">Sets next review</span>
+<span style="font-size: 12px; color: #55516A">Sets next review</span>
 </div>
 
 <div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px">
-<button onClick="{{rateAgain}}" style="height: 68px; border-radius: 16px; border: 1.5px solid #F0B9B5; background: #FBE5E3; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; cursor: pointer; padding: 0">
+<button type="button" onClick="{{rateAgain}}" style="height: 68px; border-radius: 16px; border: 1.5px solid #F0B9B5; background: #FBE5E3; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; cursor: pointer; padding: 0">
 <span style="font: 600 14px Inter, sans-serif; color: #9E252C">Again</span>
-<span style="font: 500 11px Inter, sans-serif; color: #B5333A">{{intAgain}}</span>
+<span style="font: 500 11px Inter, sans-serif; color: #9E252C">{{intAgain}}</span>
 </button>
-<button onClick="{{rateHard}}" style="height: 68px; border-radius: 16px; border: 1.5px solid #F0CE91; background: #FFF3DF; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; cursor: pointer; padding: 0">
+<button type="button" onClick="{{rateHard}}" style="height: 68px; border-radius: 16px; border: 1.5px solid #F0CE91; background: #FFF3DF; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; cursor: pointer; padding: 0">
 <span style="font: 600 14px Inter, sans-serif; color: #8A4C08">Hard</span>
-<span style="font: 500 11px Inter, sans-serif; color: #9A570E">{{intHard}}</span>
+<span style="font: 500 11px Inter, sans-serif; color: #8A4C08">{{intHard}}</span>
 </button>
-<button onClick="{{rateGood}}" style="height: 68px; border-radius: 16px; border: 1.5px solid #9FD8BC; background: #E6F6EE; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; cursor: pointer; padding: 0">
+<button type="button" onClick="{{rateGood}}" style="height: 68px; border-radius: 16px; border: 1.5px solid #9FD8BC; background: #E6F6EE; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; cursor: pointer; padding: 0">
 <span style="font: 600 14px Inter, sans-serif; color: #156642">Good</span>
-<span style="font: 500 11px Inter, sans-serif; color: #1A754E">{{intGood}}</span>
+<span style="font: 500 11px Inter, sans-serif; color: #156642">{{intGood}}</span>
 </button>
-<button onClick="{{rateEasy}}" style="height: 68px; border-radius: 16px; border: 1.5px solid #A5CEF5; background: #E6F3FF; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; cursor: pointer; padding: 0">
+<button type="button" onClick="{{rateEasy}}" style="height: 68px; border-radius: 16px; border: 1.5px solid #A5CEF5; background: #E6F3FF; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; cursor: pointer; padding: 0">
 <span style="font: 600 14px Inter, sans-serif; color: #185087">Easy</span>
-<span style="font: 500 11px Inter, sans-serif; color: #1E5C99">{{intEasy}}</span>
+<span style="font: 500 11px Inter, sans-serif; color: #185087">{{intEasy}}</span>
 </button>
 </div>
 
@@ -158,10 +161,10 @@ a{color:#1E5C99}a:hover{color:#164575}
 <sc-if value="{{isDone}}" hint-placeholder-val="{{ false }}">
 <section style="background: #FFFFFF; border-radius: 26px; padding: 28px 20px; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; gap: 14px; flex-grow: 1; box-shadow: 0 10px 28px rgba(47,124,196,.14)">
 <div style="width: 64px; height: 64px; border-radius: 32px; background: #E6F6EE; display: flex; align-items: center; justify-content: center">
-<svg aria-hidden="true" width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#1F8A5B" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg>
+<svg aria-hidden="true" width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#156642" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg>
 </div>
-<h2 style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 24px; font-weight: 600; color: #2A2640">All words reviewed!</h2>
-<p style="margin: 0; font-size: 14px; color: #6B6680; line-height: 1.45">Your spaced-repetition schedule has been updated based on each rating.</p>
+<h2 style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 24px; font-weight: 600; color: #2A2640">All 5 words reviewed!</h2>
+<p style="margin: 0; font-size: 14px; color: #55516A; line-height: 1.45">Your spaced-repetition schedule has been updated based on each rating.</p>
 <a href="VocabularySummary.dc.html" style="margin-top: 8px; width: 100%; height: 54px; border-radius: 18px; background: #256DB0; color: #FFFFFF; text-decoration: none; display: flex; align-items: center; justify-content: center; font: 600 16px Inter, sans-serif; box-shadow: 0 4px 14px rgba(37,109,176,.26)">View session summary</a>
 </section>
 </sc-if>
@@ -172,85 +175,139 @@ a{color:#1E5C99}a:hover{color:#164575}
 class Component extends DCLogic {
   constructor(p) {
     super(p);
-    this.state = { idx: 0, revealed: true, hintOn: false, playing: '', toast: '', done: false };
+    this.state = {
+      queue: [0, 1, 2, 3, 4],
+      pos: 0,
+      retries: {},
+      finished: {},
+      revealed: true,
+      hintOn: false,
+      playing: '',
+      toast: '',
+      done: false
+    };
     this.flipCard = () => this.setState({ revealed: !this.state.revealed, playing: '' });
     this.toggleHint = () => this.setState({ hintOn: !this.state.hintOn });
     this.playWord = () => this.setState({ playing: this.state.playing === 'word' ? '' : 'word' });
     this.playSlow = () => this.setState({ playing: this.state.playing === 'slow' ? '' : 'slow' });
     this.playSent = () => this.setState({ playing: this.state.playing === 'sent' ? '' : 'sent' });
+    this.clearToast = () => this.setState({ toast: '' });
   }
   rate(label, interval) {
     var words = this.getWords();
-    var cur = words[this.state.idx];
-    var nextIdx = this.state.idx + 1;
-    var msg = cur.hanzi + ' · ' + label + ' (' + (label === 'Again' ? 're-queued in 10 min' : 'next review ' + interval) + ')';
-    if (nextIdx >= words.length) {
-      this.setState({ done: true, toast: msg, playing: '' });
+    var st = this.state;
+    var wordIdx = st.queue[st.pos];
+    var cur = words[wordIdx];
+    var nextQueue = st.queue.slice();
+    var nextRetries = Object.assign({}, st.retries);
+    var nextFinished = Object.assign({}, st.finished);
+    var msg = '';
+
+    if (label === 'Again') {
+      var tries = (nextRetries[wordIdx] || 0) + 1;
+      nextRetries[wordIdx] = tries;
+      if (tries <= 3) {
+        var insertAt = Math.min(nextQueue.length, st.pos + 4);
+        nextQueue.splice(insertAt, 0, wordIdx);
+        msg = cur.hanzi + ' (' + cur.pinyin + ') · Again — returns later this session · next review 1 day';
+      } else {
+        nextFinished[wordIdx] = true;
+        msg = cur.hanzi + ' (' + cur.pinyin + ') · Again (max retries) · next review 1 day';
+      }
     } else {
-      this.setState({ idx: nextIdx, revealed: false, hintOn: false, playing: '', toast: msg });
+      nextFinished[wordIdx] = true;
+      var when = interval === '1 day' ? 'tomorrow (1 day)' : 'in ' + interval;
+      msg = cur.hanzi + ' (' + cur.pinyin + ') · ' + label + ' · next review ' + when;
+    }
+
+    var nextPos = st.pos + 1;
+    if (nextPos >= nextQueue.length) {
+      this.setState({
+        queue: nextQueue, retries: nextRetries, finished: nextFinished,
+        done: true, toast: msg, playing: ''
+      });
+    } else {
+      this.setState({
+        queue: nextQueue, pos: nextPos, retries: nextRetries, finished: nextFinished,
+        revealed: false, hintOn: false, playing: '', toast: msg
+      });
     }
   }
   getWords() {
+    // Intervals directly from docs/srs.md worked examples
     return [
       {
+        hskTag: 'HSK 3',
         hanzi: '地图', pinyin: 'dìtú', meaning: 'map', pos: 'noun', mw: '张 (zhāng)',
         dueTag: 'Due today', overdue: false,
         breakdown: '地 (dì) earth, ground · 图 (tú) picture, chart',
         exBefore: '请帮我拿一下那张', exAfter: '。',
         exPinyin: 'Qǐng bāng wǒ ná yīxià nà zhāng dìtú.',
         exEnglish: 'Please hand me that map.',
-        ints: ['10 min', '1 day', '2 days', '4 days']
+        ints: ['1 day', '1 day', '2 days', '4 days']
       },
       {
+        hskTag: 'HSK 3',
         hanzi: '伞', pinyin: 'sǎn', meaning: 'umbrella', pos: 'noun', mw: '把 (bǎ)',
         dueTag: 'Overdue · 2d', overdue: true,
         breakdown: '伞 (sǎn) umbrella · single-character noun',
         exBefore: '外面下雨了，记得带一把', exAfter: '。',
         exPinyin: 'Wàimiàn xiàyǔ le, jìde dài yī bǎ sǎn.',
         exEnglish: 'It is raining outside; remember to bring an umbrella.',
-        ints: ['10 min', '1 day', '2 days', '4 days']
+        ints: ['1 day', '1 day', '2 days', '4 days']
       },
       {
-        hanzi: '选择', pinyin: 'xuǎnzé', meaning: 'to choose; choice', pos: 'verb / noun', mw: '个 (gè)',
+        hskTag: 'HSK 3',
+        hanzi: '选择', pinyin: 'xuǎnzé', meaning: 'to choose; choice', pos: 'verb / noun', mw: '',
         dueTag: 'Due today', overdue: false,
         breakdown: '选 (xuǎn) select · 择 (zé) pick, choose',
         exBefore: '你可以', exAfter: '自己喜欢的颜色。',
         exPinyin: 'Nǐ kěyǐ xuǎnzé zìjǐ xǐhuan de yánsè.',
         exEnglish: 'You can choose the color you like.',
-        ints: ['10 min', '2 days', '4 days', '7 days']
+        ints: ['1 day', '3 days', '5 days', '7 days']
       },
       {
+        hskTag: 'HSK 3',
         hanzi: '解决', pinyin: 'jiějué', meaning: 'to solve, to resolve', pos: 'verb', mw: '',
         dueTag: 'Due today', overdue: false,
-        breakdown: '解 (jiě) untie, explain · 决 (jué) decide, settle',
+        breakdown: '解 (jiě) untie, solve · 决 (jué) decide',
         exBefore: '我们一定能', exAfter: '这个问题。',
         exPinyin: 'Wǒmen yīdìng néng jiějué zhège wèntí.',
         exEnglish: 'We can definitely solve this problem.',
-        ints: ['10 min', '1 day', '2 days', '4 days']
+        ints: ['1 day', '5 days', '10 days', '13 days']
       },
       {
+        hskTag: 'HSK 3',
         hanzi: '简单', pinyin: 'jiǎndān', meaning: 'simple, easy', pos: 'adjective', mw: '',
         dueTag: 'Due today', overdue: false,
         breakdown: '简 (jiǎn) brief, simple · 单 (dān) single',
         exBefore: '这个问题很', exAfter: '，不用担心。',
         exPinyin: 'Zhège wèntí hěn jiǎndān, bùyòng dānxīn.',
         exEnglish: 'This question is very simple, no need to worry.',
-        ints: ['10 min', '3 days', '7 days', '12 days']
+        ints: ['1 day', '12 days', '24 days', '31 days']
       }
     ];
   }
   renderVals() {
     var self = this, st = this.state, words = this.getWords();
-    var w = words[st.idx], n = words.length;
+    var total = words.length;
+    var wordIdx = st.queue[st.pos] !== undefined ? st.queue[st.pos] : 0;
+    var w = words[wordIdx];
+    var doneCount = Object.keys(st.finished).length;
+    var retryNum = st.retries[wordIdx] || 0;
+    var isRetry = retryNum > 0;
     var isW = st.playing === 'word', isS = st.playing === 'slow', isE = st.playing === 'sent';
+    var activeDueTag = isRetry ? 'Retry · Again (' + retryNum + '/3)' : w.dueTag;
+    var isAlertTag = isRetry || w.overdue;
     return {
-      progressText: st.done ? n + ' / ' + n : (st.idx + 1) + ' / ' + n,
-      progressPct: st.done ? 100 : Math.round(((st.idx + 1) / n) * 100),
-      hasToast: !!st.toast, toastText: st.toast,
+      progressText: st.done ? total + ' / ' + total : Math.min(doneCount + 1, total) + ' / ' + total + (isRetry ? ' · Retry' : ''),
+      progressPct: st.done ? 100 : Math.round((Math.min(doneCount + 1, total) / total) * 100),
+      hasToast: !!st.toast, toastText: st.toast, clearToast: this.clearToast,
       showFront: !st.done && !st.revealed,
       showBack: !st.done && st.revealed,
       isDone: st.done,
-      dueTag: w.dueTag, dueBg: w.overdue ? '#FBE5E3' : '#E6F3FF', dueColor: w.overdue ? '#A82A31' : '#1E5C99',
+      hskTag: w.hskTag,
+      dueTag: activeDueTag, dueBg: isAlertTag ? '#FBE5E3' : '#E6F3FF', dueColor: isAlertTag ? '#9E252C' : '#1E5C99',
       hanzi: w.hanzi, pinyin: w.pinyin, meaning: w.meaning, pos: w.pos,
       hasMw: !!w.mw, mw: w.mw, breakdown: w.breakdown,
       exBefore: w.exBefore, exAfter: w.exAfter, exPinyin: w.exPinyin, exEnglish: w.exEnglish,
@@ -266,9 +323,9 @@ class Component extends DCLogic {
       flipCard: this.flipCard, toggleHint: this.toggleHint,
       playWord: this.playWord, playSlow: this.playSlow, playSent: this.playSent,
       rateAgain: function () { self.rate('Again', w.ints[0]); },
-      rateHard: function () { self.rate('Hard', 'in ' + w.ints[1]); },
-      rateGood: function () { self.rate('Good', 'in ' + w.ints[2]); },
-      rateEasy: function () { self.rate('Easy', 'in ' + w.ints[3]); }
+      rateHard: function () { self.rate('Hard', w.ints[1]); },
+      rateGood: function () { self.rate('Good', w.ints[2]); },
+      rateEasy: function () { self.rate('Easy', w.ints[3]); }
     };
   }
 }
