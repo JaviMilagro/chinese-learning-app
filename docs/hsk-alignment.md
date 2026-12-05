@@ -74,14 +74,32 @@ The prototype has no shared imports, so copies of this list are allowed for now,
 - The setup screen offers the syllabus scenarios for the learner's level (S1); design the HSK 3 set fully and show that other levels have their own.
 - Spec: per level, the agent's vocabulary ceiling, turn length, speech rate and register (S2).
 - The feedback screen checks the scenario's **can-do goal** (done / partly / not yet), lists the level's target grammar points the learner used or missed, with their `grammar.json` ids, and keeps "Practise saying these" with no tone grading (S3).
-- Spec: note that the new exam has a separate speaking test (HSK Speaking 3–6, `docs/hsk-exam-format.md` §8.4) as a possible future "speaking exam practice" mode. Don't design it now.
+- Add an **HSK Speaking practice** mode (the separate speaking test, `docs/hsk-exam-format.md` §8.4), designed for HSK 3: listen & repeat (8 items, 10 s each), describe a picture (5 items, 15 s each), answer 2 questions (prep timer, then 1.5 min each). HSK 1–2 have no speaking test, so the mode says so instead of appearing. Same feedback rules as conversations: can-do and grammar, "Practise saying these", no tone grading and no score presented as official. No audio is stored (`docs/architecture.md`, Privacy).
 
 ### Account
 - `ProfileLevels` must let the learner move freely to any level up to `highest_unlocked_level`, lock only the levels above it, and show the 3-day wait for a placement retake.
 - Apply section 2 to the onboarding and profile level lists.
 
-### Test Me
-Its exam redesign is running now; T1–T4 come in its next round.
+### Test Me: T1–T4
+- The HSK Mock (14 screens) is approved; keep its exam rules.
+- Quick Quiz stays a teaching quiz, built around the exam: mix the level's exam item types (`docs/hsk-exam-format.md` §12.2) with the T1 workbook exercise types, following section 5.
+- T2: every grammar or sentence item cites its `grammar.json` id; a missed one goes to Retest with a one-line explanation. T3: the routing contract (`docs/fix-round-1.md`). T4: spec the automatic level check (words 1..N, at least one level-N word or grammar point) and make the sample items pass it.
+- Fix every finding in `docs/code-quality-report.md` and `docs/code-standards.md` that applies to the TestMe files (the audit skipped them; apply its rules to them yourself).
+
+## 5. The exam is the main thing in mind
+
+Product owner, 5 Dec 2026: in every section, the main thing in mind is the HSK test of the learner's level. This is a direction, not a rule that every question must copy an exam item. A section should still teach in the way that works best (Learn cards, Trace, meaning recall, conversation); what changes is that each section knows which parts of the exam it prepares for, and its practice clearly builds toward them.
+
+- **Map it.** The spec lists, per level, which exam parts the section prepares for (`docs/hsk-exam-format.md` §1–7 and §12.2) and which of its question types train each one. Where the exam has nothing to copy, use the level's workbook exercise types (`docs/hsk-curriculum.md`, "Typical Workbook Exercise Types" and T1).
+- **Use exam-shaped questions where they fit naturally**, alongside the section's own teaching questions. A question that does mirror an exam part may show a small chip in this format: `HSK 3 · Listening 2`, `HSK 3 · Reading 2`, `HSK 3 · Writing 1`, `HSK Speaking 3 · Part 2`. The chip is optional; use it where it helps the learner see the link.
+- **Exam conventions apply to the exam-shaped questions** (§12.3): Chinese-only options from HSK 3 up, pinyin above printed Chinese at HSK 1–2 and none from HSK 3 (except above a Writing 1 gap), 3 options at HSK 1–3 and 4 from HSK 4, matching banks of 6 with one spare. Teaching questions may keep English and pinyin.
+- **Suggestions for the HSK 3 sample** (adopt what fits, say why you skipped the rest):
+  - Vocabulary review: add one or two exam-shaped formats, e.g. shared 6-word bank gap-fill (Reading 2) or sentence ↔ reply matching (Reading 1).
+  - Writing: a Recall prompt can be a sentence with a gap and the pinyin above it (Writing 1, "write the character"). Optionally a Sentences step: photo + given word → write one sentence (Writing 2), AI-checked and labelled as an estimate.
+  - Listening: quiz questions that follow the level's listening parts (dialogue → picture, dialogue or monologue + spoken question + 3 printed options).
+  - Talk To Me: scenarios train the can-do goals; HSK Speaking practice trains the speaking test (section 4).
+  - Test Me: section 4.
+- Don't invent exam facts. If `docs/hsk-exam-format.md` marks something UNVERIFIED, say so in the spec rather than present it as the real exam.
 
 ## How to work
 
