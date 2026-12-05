@@ -144,6 +144,7 @@ a{color:#5B4FD9}a:hover{color:#3F35A8}
 <script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
 var SLOW_RATE = 0.75;
 var BASE_AUDIO_MS = 1600;
+function fmtRate(r) { return r + '×'; }
 var VOICE_STATES = {
   agent:    { label: 'Tutor speaking',   dot: '#5B4FD9', color: '#453AB8', border: '#D4CEFA', shadow: '0 10px 34px rgba(91,79,217,.28)', anim: 'live-dot' },
   user:     { label: 'Listening to you', dot: '#1F9E80', color: '#177860', border: '#BDEBD9', shadow: '0 10px 34px rgba(31,158,128,.26)', anim: 'live-dot' },
@@ -283,7 +284,7 @@ class Component extends DCLogic {
     var self = this, st = this.state, m = st.mode;
     var meta = VOICE_STATES[m] || VOICE_STATES.agent;
     var isMuted = m === 'muted';
-    var slowLabelText = SLOW_RATE.toFixed(2) + '×';
+    var slowLabelText = fmtRate(SLOW_RATE);
     var turns = TURNS.map(function (t, idx) {
       var isAgent = t.speaker === 'agent';
       var isLatest = idx === TURNS.length - 1;
@@ -297,7 +298,7 @@ class Component extends DCLogic {
         zh: t.zh,
         pinyin: t.pinyin,
         normalLabel: normOn ? 'Playing…' : 'Replay',
-        normalAria: normOn ? 'Stop playback' : 'Replay tutor line at normal speed',
+        normalAria: normOn ? 'Stop playback' : 'Replay tutor line at ' + fmtRate(1) + ' speed',
         normalBg: normOn ? '#5B4FD9' : '#F3F1FF',
         normalBorder: normOn ? '#5B4FD9' : '#DFDCF5',
         normalColor: normOn ? '#FFFFFF' : '#5B4FD9',

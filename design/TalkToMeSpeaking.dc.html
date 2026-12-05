@@ -103,8 +103,15 @@ var REPEAT_ITEMS = [
   { id: 8, promptHint: 'Nature & Environment · ~15 characters', grammarId: 'G3-088' }
 ];
 var RECORD_SECONDS = 10;
+var WARN_SECONDS = 5;
+var RED_SECONDS = 3;
 function remainingSeconds(deadline, now) {
   return Math.max(0, Math.ceil((deadline - now) / 1000));
+}
+function timerColor(secLeft, warnSec, redSec) {
+  if (secLeft <= redSec) return '#C43440';
+  if (secLeft <= warnSec) return '#A8451B';
+  return '#2A2640';
 }
 function fmtTime(sec) {
   var m = Math.floor(sec / 60), s = sec % 60;
@@ -193,7 +200,8 @@ class Component extends DCLogic {
     this.audioTimer = null;
     this.recInterval = null;
     this.setCanvas = (el) => { this.cv = el; };
-    this.state = { idx: 0, phase: 'ready', deadline: 0, now: Date.now(), stoppedSec: RECORD_SECONDS };
+    var now = Date.now();
+    this.state = { idx: 0, phase: 'ready', deadline: now + RECORD_SECONDS * 1000, now: now };
     this.playPrompt = () => {
       var self = this;
       this.clearTimers();
@@ -201,39 +209,40 @@ class Component extends DCLogic {
         this.setState({ phase: 'ready' });
         return;
       }
-      this.setState({ phase: 'playing', deadline: 0, stoppedSec: RECORD_SECONDS });
+      var playNow = Date.now();
+      this.setState({ phase: 'playing', deadline: playNow + RECORD_SECONDS * 1000, now: playNow });
       this.audioTimer = setTimeout(function () { self.setState({ phase: 'ready' }); }, 1800);
     };
     this.toggleRecord = () => {
       var self = this;
       this.clearTimers();
       if (this.state.phase === 'recording') {
-        var rem = this.state.deadline ? remainingSeconds(this.state.deadline, Date.now()) : 0;
-        this.setState({ phase: 'done', deadline: 0, stoppedSec: rem });
+        this.setState({ phase: 'done', now: Date.now() });
         return;
       }
       var startNow = Date.now();
-      var deadline = startNow + RECORD_SECONDS * 1000;
-      this.setState({ phase: 'recording', deadline: deadline, now: startNow, stoppedSec: RECORD_SECONDS });
+      this.setState({ phase: 'recording', deadline: startNow + RECORD_SECONDS * 1000, now: startNow });
       this.recInterval = setInterval(function () {
-        var now = Date.now();
-        if (remainingSeconds(self.state.deadline, now) <= 0) {
+        var tickNow = Date.now();
+        if (remainingSeconds(self.state.deadline, tickNow) === 0) {
           self.clearTimers();
-          self.setState({ phase: 'done', deadline: 0, now: now, stoppedSec: 0 });
+          self.setState({ phase: 'done', now: tickNow });
         } else {
-          self.setState({ now: now });
+          self.setState({ now: tickNow });
         }
-      }, 250);
+      }, 1000);
     };
     this.prevItem = () => {
       if (this.state.idx <= 0) return;
       this.clearTimers();
-      this.setState({ idx: this.state.idx - 1, phase: 'ready', deadline: 0, stoppedSec: RECORD_SECONDS });
+      var resetNow = Date.now();
+      this.setState({ idx: this.state.idx - 1, phase: 'ready', deadline: resetNow + RECORD_SECONDS * 1000, now: resetNow });
     };
     this.nextItem = () => {
       this.clearTimers();
       var nextIdx = (this.state.idx + 1) % REPEAT_ITEMS.length;
-      this.setState({ idx: nextIdx, phase: 'ready', deadline: 0, stoppedSec: RECORD_SECONDS });
+      var resetNow = Date.now();
+      this.setState({ idx: nextIdx, phase: 'ready', deadline: resetNow + RECORD_SECONDS * 1000, now: resetNow });
     };
   }
   clearTimers() {
@@ -258,7 +267,7 @@ class Component extends DCLogic {
     var isRecording = st.phase === 'recording';
     var isDone = st.phase === 'done';
     var isFirst = st.idx === 0;
-    var secLeft = isRecording ? (st.deadline ? remainingSeconds(st.deadline, st.now) : 0) : isDone ? st.stoppedSec : RECORD_SECONDS;
+    var secLeft = remainingSeconds(st.deadline, st.now);
     return {
       setCanvas: this.setCanvas,
       playPrompt: this.playPrompt,
@@ -281,7 +290,7 @@ class Component extends DCLogic {
       dotClass: (isRecording || isPlaying) ? 'live-dot' : '',
       statusDot: isRecording ? '#C43440' : isPlaying ? '#5B4FD9' : isDone ? '#1F9E80' : '#9A96AE',
       timerText: fmtTime(secLeft),
-      timerColor: isRecording ? '#C43440' : '#2A2640',
+      timerColor: timerColor(secLeft, WARN_SECONDS, RED_SECONDS),
       statusLabel: isRecording ? 'Recording…' : isPlaying ? 'Listening…' : isDone ? 'Recorded ✓' : RECORD_SECONDS + ' s window',
       recBg: isRecording ? '#C43440' : '#5B4FD9',
       recBtnLabel: isRecording ? 'Stop recording' : isDone ? 'Record item again' : 'Start ' + RECORD_SECONDS + ' s recording',

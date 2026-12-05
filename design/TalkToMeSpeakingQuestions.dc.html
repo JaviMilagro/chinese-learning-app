@@ -96,8 +96,15 @@ var QUESTIONS = [
 ];
 var PREP_SECONDS = 180;
 var SPEAK_SECONDS = 90;
+var WARN_SECONDS = 30;
+var RED_SECONDS = 10;
 function remainingSeconds(deadline, now) {
   return Math.max(0, Math.ceil((deadline - now) / 1000));
+}
+function timerColor(secLeft, warnSec, redSec) {
+  if (secLeft <= redSec) return '#C43440';
+  if (secLeft <= warnSec) return '#A8451B';
+  return '#2A2640';
 }
 function fmtTime(sec) {
   var m = Math.floor(sec / 60), s = sec % 60;
@@ -185,13 +192,13 @@ class Component extends DCLogic {
     this.stopOrb = null;
     this.timer = null;
     this.setCanvas = (el) => { this.cv = el; };
+    var now = Date.now();
     this.state = {
       idx: 0,
       phase: 'prep',
-      deadline: 0,
-      now: Date.now(),
-      pausedPrepSec: PREP_SECONDS,
-      stoppedSpeakSec: SPEAK_SECONDS,
+      deadline: now + PREP_SECONDS * 1000,
+      now: now,
+      pausedPrepMs: 0,
       notesByIdx: { 0: '秋天 · 凉快 · 去公园跑步、拍照', 1: '' }
     };
     this.onNotes = (e) => {
@@ -201,73 +208,70 @@ class Component extends DCLogic {
       this.setState({ notesByIdx: next });
     };
     this.startSpeaking = () => {
-      var remPrep = this.state.phase === 'prep' && this.state.deadline
-        ? remainingSeconds(this.state.deadline, Date.now())
-        : this.state.pausedPrepSec;
-      this.setState({ pausedPrepSec: remPrep });
-      this.runSpeakClock(SPEAK_SECONDS);
+      var clickNow = Date.now();
+      var remPrepMs = this.state.phase === 'prep'
+        ? Math.max(0, this.state.deadline - clickNow)
+        : this.state.pausedPrepMs;
+      this.runSpeakClock(SPEAK_SECONDS * 1000, remPrepMs);
     };
     this.backToPrep = () => {
-      var resumeSec = this.state.pausedPrepSec > 0 ? this.state.pausedPrepSec : PREP_SECONDS;
-      this.runPrepClock(resumeSec);
+      var resumeMs = this.state.pausedPrepMs > 0 ? this.state.pausedPrepMs : PREP_SECONDS * 1000;
+      this.runPrepClock(resumeMs);
     };
     this.toggleRecording = () => {
       this.clearTimer();
       if (this.state.phase === 'recording') {
-        var rem = this.state.deadline ? remainingSeconds(this.state.deadline, Date.now()) : 0;
-        this.setState({ phase: 'done', deadline: 0, stoppedSpeakSec: rem });
+        this.setState({ phase: 'done', now: Date.now() });
       } else {
-        this.runSpeakClock(SPEAK_SECONDS);
+        this.runSpeakClock(SPEAK_SECONDS * 1000, this.state.pausedPrepMs);
       }
     };
     this.switchQuestion = () => {
       var nextIdx = (this.state.idx + 1) % QUESTIONS.length;
-      this.setState({ idx: nextIdx, stoppedSpeakSec: SPEAK_SECONDS });
-      this.runPrepClock(PREP_SECONDS);
+      this.runPrepClock(PREP_SECONDS * 1000, { idx: nextIdx });
     };
   }
   clearTimer() {
     if (this.timer) { clearInterval(this.timer); this.timer = null; }
   }
-  runPrepClock(seconds) {
+  runPrepClock(durationMs, extra) {
     var self = this;
     this.clearTimer();
     var startNow = Date.now();
-    var deadline = startNow + seconds * 1000;
-    this.setState({ phase: 'prep', deadline: deadline, now: startNow, pausedPrepSec: seconds });
+    var deadline = startNow + durationMs;
+    this.setState(Object.assign({ phase: 'prep', deadline: deadline, now: startNow, pausedPrepMs: 0 }, extra || {}));
     this.timer = setInterval(function () {
-      var now = Date.now();
-      if (remainingSeconds(self.state.deadline, now) <= 0) {
+      var tickNow = Date.now();
+      if (remainingSeconds(self.state.deadline, tickNow) === 0) {
         self.clearTimer();
-        self.setState({ pausedPrepSec: 0 });
-        self.runSpeakClock(SPEAK_SECONDS);
+        self.runSpeakClock(SPEAK_SECONDS * 1000, 0);
       } else {
-        self.setState({ now: now });
+        self.setState({ now: tickNow });
       }
-    }, 250);
+    }, 1000);
   }
-  runSpeakClock(seconds) {
+  runSpeakClock(durationMs, pausedPrepMs) {
     var self = this;
     this.clearTimer();
     var startNow = Date.now();
-    var deadline = startNow + seconds * 1000;
-    this.setState({ phase: 'recording', deadline: deadline, now: startNow, stoppedSpeakSec: seconds });
+    var deadline = startNow + durationMs;
+    this.setState({ phase: 'recording', deadline: deadline, now: startNow, pausedPrepMs: pausedPrepMs });
     this.timer = setInterval(function () {
-      var now = Date.now();
-      if (remainingSeconds(self.state.deadline, now) <= 0) {
+      var tickNow = Date.now();
+      if (remainingSeconds(self.state.deadline, tickNow) === 0) {
         self.clearTimer();
-        self.setState({ phase: 'done', deadline: 0, now: now, stoppedSpeakSec: 0 });
+        self.setState({ phase: 'done', now: tickNow });
       } else {
-        self.setState({ now: now });
+        self.setState({ now: tickNow });
       }
-    }, 250);
+    }, 1000);
   }
   componentDidMount() {
     var self = this;
     this.stopOrb = mountNeuralOrb(this.cv, 92, function () {
       return self.state.phase === 'recording' ? 'recording' : 'idle';
     });
-    this.runPrepClock(PREP_SECONDS);
+    this.runPrepClock(PREP_SECONDS * 1000);
   }
   componentWillUnmount() {
     if (this.stopOrb) this.stopOrb();
@@ -279,10 +283,9 @@ class Component extends DCLogic {
     var isPrep = st.phase === 'prep';
     var isRecording = st.phase === 'recording';
     var isDone = st.phase === 'done';
-    var prepLeft = isPrep ? (st.deadline ? remainingSeconds(st.deadline, st.now) : st.pausedPrepSec) : st.pausedPrepSec;
-    var speakLeft = isRecording ? (st.deadline ? remainingSeconds(st.deadline, st.now) : 0) : st.stoppedSpeakSec;
-    var prepUrgent = prepLeft <= 10;
-    var prepWarn = !prepUrgent && prepLeft <= 60;
+    var prepLeft = isPrep ? remainingSeconds(st.deadline, st.now) : Math.ceil(st.pausedPrepMs / 1000);
+    var speakLeft = (isRecording || isDone) ? remainingSeconds(st.deadline, st.now) : SPEAK_SECONDS;
+    var prepUrgent = prepLeft <= RED_SECONDS;
     var nextNum = ((st.idx + 1) % QUESTIONS.length) + 1;
     var switchQLabel = (st.idx < QUESTIONS.length - 1 ? 'Next: Question ' : 'Back to Question ') + nextNum + ' of ' + QUESTIONS.length;
     return {
@@ -303,13 +306,13 @@ class Component extends DCLogic {
       speakDisplay: isPrep ? 'none' : 'flex',
       prepDot: prepUrgent ? '#C43440' : '#D98218',
       prepLabelColor: prepUrgent ? '#C43440' : '#9A5B0A',
-      prepTimerColor: prepUrgent ? '#C43440' : prepWarn ? '#B46809' : '#2A2640',
+      prepTimerColor: timerColor(prepLeft, WARN_SECONDS, RED_SECONDS),
       prepTimerText: fmtTime(prepLeft),
       speakTimerText: fmtTime(speakLeft),
       orbShadow: isRecording ? '0 10px 28px rgba(196,52,64,.26)' : '0 6px 18px rgba(91,79,217,.14)',
       dotClass: isRecording ? 'live-dot' : '',
       statusDot: isRecording ? '#C43440' : isDone ? '#1F9E80' : '#9A96AE',
-      timerColor: isRecording ? '#C43440' : '#2A2640',
+      timerColor: timerColor(speakLeft, WARN_SECONDS, RED_SECONDS),
       speakStatusLabel: isRecording ? 'Recording…' : 'Answer recorded ✓',
       recBg: isRecording ? '#C43440' : '#5B4FD9',
       recBtnLabel: isRecording ? 'Stop answer' : 'Record again',
