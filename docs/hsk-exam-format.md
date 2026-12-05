@@ -286,7 +286,7 @@ Also: the official HSK page says the new HSK tests five skills (listening, speak
 
 **2021 standard → 2025 syllabus:**
 - The 2021 national standard (GF0025-2021) created the 3 stages / 9 levels and its word lists. HSK 7–9 has been examined on it since 2022 [S10].
-- The Nov 2025 syllabus re-cut the word lists. Per `data/hsk/README.md`, the official 2025 lists are 300 / 204 / 507 / 1,019 / 1,638 / 1,815 / 5,622 words for levels 1–6 and 7–9, against 500 / 772 / 973 / 1,000 / 1,071 / 1,140 / 5,636 in 2021. It also added task, topic, character and grammar syllabi per level [S2] (VERIFIED).
+- The Nov 2025 syllabus re-cut the word lists. The official 2025 lists are 300 / 204 / 507 / 1,019 / 1,638 / 1,815 / 5,622 words (cumulative counts in `data/hsk/2025/levels.json`) for levels 1–6 and 7–9, against 500 / 772 / 973 / 1,000 / 1,071 / 1,140 / 5,636 in 2021. It also added task, topic, character and grammar syllabi per level [S2] (VERIFIED).
 - HSK 1–6 was never examined on the 2021 lists in a new format. The new HSK 1–6 exam arrives together with the 2025 syllabus [S1][S2][S12].
 - HSK 7–9 was trimmed from 98 to 91 items (reading 47→40, ~210→~200 min). Listening part 1 now has three choices (true / false / not mentioned) instead of two [S11][S3][S10] (VERIFIED).
 

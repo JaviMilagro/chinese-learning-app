@@ -3,7 +3,7 @@
 Source: https://github.com/krmanik/HSK-3.0 (commit in data/hsk/raw/SOURCE_COMMIT).
 Run from the repo root:  python3 scripts/build_hsk.py
 
-Output, per syllabus version (2025, 2021):
+Output, in data/hsk/2025/ (the 2025 revised syllabus):
   hsk1.json … hsk6.json, hsk7-9.json   one entry per word and reading, filed under the
                                         lowest level that introduces it (HSK 7–9 is level 7)
   levels.json                           per-level counts, the only place counts come from
@@ -98,24 +98,6 @@ def read_2025(suffix):
         }
 
 
-def read_2021(suffix):
-    for row in csv.reader(open(RAW / "2021" / f"hsk{suffix}.tsv", encoding="utf-8"), delimiter="\t"):
-        if len(row) < 6 or row[0].startswith("#"):
-            continue
-        word, _trad, py_html, _zy, _sound, body = row[:6]
-        pinyin = [clean(p) for p in re.findall(r'<span class="t\d">(.*?)</span>', py_html)] or [clean(py_html)]
-        meanings, measure = split_items([clean(x) for x in LI.findall(body)])
-        yield {
-            "word": word,
-            "pinyin": pinyin[0],
-            "otherReadings": pinyin[1:],
-            "level": FILES[suffix],
-            "alsoInLevels": [],
-            "meanings": meanings,
-            "measureWords": measure,
-        }
-
-
 def merge(entries_by_file):
     """One entry per (word, reading), filed under the lowest level that introduces it.
 
@@ -131,9 +113,8 @@ def merge(entries_by_file):
             continue
         first, seen = merged[key]
         seen |= levels
-        for field in ("meanings", "measureWords", "pos", "otherReadings"):
-            if field in entry:
-                first[field] += [x for x in entry[field] if x not in first[field]]
+        for field in ("meanings", "measureWords", "pos"):
+            first[field] += [x for x in entry[field] if x not in first[field]]
     result = []
     for entry, levels in merged.values():
         entry["level"] = min(levels)
@@ -222,20 +203,9 @@ def build_grammar():
 
 def main():
     words_2025 = merge((level, e) for suffix, level in FILES.items() for e in read_2025(suffix))
-    words_2021 = merge((level, e) for suffix, level in FILES.items() for e in read_2021(suffix))
-
-    by_word = {}
-    for e in words_2025:
-        by_word.setdefault(e["word"], e)
-    for e in words_2021:  # the 2021 source has gaps, mostly 儿 words: fill them from 2025
-        if not e["meanings"] and e["word"] in by_word:
-            e["meanings"] = list(by_word[e["word"]]["meanings"])
-            e["measureWords"] = e["measureWords"] or list(by_word[e["word"]]["measureWords"])
-
-    for version, entries, official in (("2025", words_2025, official_counts()), ("2021", words_2021, None)):
-        levels = write(version, entries, official)
-        empty = sum(1 for e in entries if not e["meanings"])
-        print(version, [(l["label"], l["entries"]) for l in levels], "no meaning:", empty)
+    levels = write("2025", words_2025, official_counts())
+    empty = sum(1 for e in words_2025 if not e["meanings"])
+    print("2025", [(l["label"], l["entries"]) for l in levels], "no meaning:", empty)
 
     for name, rows in (("characters.json", build_characters(words_2025)), ("grammar.json", build_grammar())):
         (OUT / "2025" / name).write_text(json.dumps(rows, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")

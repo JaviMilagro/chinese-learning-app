@@ -73,7 +73,7 @@ What is new:
 **Status: Fixed in the data.** The build writes `levels.json`, and `data/hsk/README.md` says "Use it; don't copy the numbers elsewhere". The screens still type rounded counts; that is tracked under H3.
 
 ### D8 · Low · The 2021 build produces data nothing uses
-**Status: Still open.** `build_hsk.py:101-102` and `:225-235` still build `2021/` and fill its gaps from 2025. This is still the owner's call.
+**Status: Fixed.** The owner approved removing the 2021 lists (5 Dec 2026): `data/hsk/2021/`, `data/hsk/raw/2021/` and `read_2021()` are gone, and the build writes only `2025/`.
 
 ### D9 · Low · Robustness of `build_hsk.py`
 **Status: Partly fixed.**
@@ -472,7 +472,7 @@ The Profile and the Mock report show the same attempt: Listening 63, Reading 57,
 7. **S1 + S3 + L9 + L10 + C7: Level config.** `LEVELS` is now identical (good), but the default level, `HIGHEST_UNLOCKED` and the "HSK 3 mock" text are typed in about 16 files. Unknown levels fall back to HSK 1 in some places and HSK 3 in others.
 8. **H3 + S31: Counts.** Rounded word counts are now used as denominators (mastered %, unseen), and the handwriting counts are typed twice. Both should come from `levels.json` and `characters.json`.
 9. **S10 + S11 + S12 + H4: Big copied blocks.** The orb is 518 lines in 7 identical copies, the Hanzi Writer setup has 3 copies, and the inline stroke data still loads through `/_blob/`. They are identical today, so extraction is mechanical, but it must happen before the app.
-10. **D6 + D8 + D9: Repo and build hygiene.** Stroke data and the licence are still stored twice, the unused 2021 build remains, file handles leak, and there is no validation and no `scripts/tests/`.
+10. **D6 + D8 + D9: Repo and build hygiene.** Stroke data and the licence are still stored twice (the unused 2021 build is now removed), file handles leak, and there is no validation and no `scripts/tests/`.
 
 ## Which duplications are acceptable now, and which must become one module
 

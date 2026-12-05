@@ -1,6 +1,6 @@
 # HSK 3.0 word lists
 
-The app's word database, one JSON file per level. **`2025/` is the default**: it follows the revised syllabus (新版HSK考试大纲, 2025). `2021/` keeps the original HSK 3.0 standard (GF0025-2021) for comparison.
+The app's word database, one JSON file per level, in `2025/`: it follows the revised syllabus (新版HSK考试大纲, 2025). The earlier lists of the 2021 standard (GF0025-2021) were removed in December 2026: every screen and spec uses the 2025 lists, which also have complete meanings, parts of speech and frequencies.
 
 Levels 7, 8 and 9 are **one list** (`hsk7-9.json`). The official syllabus defines them as a single advanced band (高等) and does not split words between 7, 8 and 9, so neither does this data.
 
@@ -25,7 +25,7 @@ Each word appears **once per reading**, filed under the lowest level that introd
 }
 ```
 
-`level` is a number: 1–6, and **7 for HSK 7–9** (the file is still `hsk7-9.json`). `alsoInLevels` lists the other levels where the same word and reading appears, usually with another sense. `pos` and `frequency` exist only in `2025/`; `2021/` entries have `otherReadings` instead.
+`level` is a number: 1–6, and **7 for HSK 7–9** (the file is still `hsk7-9.json`). `alsoInLevels` lists the other levels where the same word and reading appears, usually with another sense.
 
 ## Characters and grammar (2025 only)
 
@@ -39,7 +39,6 @@ Sources: `raw/2025-hanzi/` (recognition and handwriting lists) and `raw/2025-gra
 - Meanings come from CC-CEDICT, a dictionary, so some are long or list rare senses. They are fine for search and reference; the app should show learners a shorter, curated meaning.
 - Pinyin is the citation form (`yī`, `bù`); some idioms use the source's sandhi spelling (`yìsī-bùgǒu`).
 - Traditional characters are left out: the source's traditional column often holds a variant instead (花 → 蘤, 是 → 昰).
-- In `2021/`, 8 words have no meaning in the source (一下儿, 快点儿, 干吗, 老头儿, 一个劲儿, 兜儿, 火暴, 馅儿). The other gaps were filled from the 2025 data.
 
 ## Source and license
 
