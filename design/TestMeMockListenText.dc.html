@@ -1,0 +1,210 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Test Me · HSK 4 Listening (Shared Audio)</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=Space+Grotesk:wght@500;600&amp;family=Noto+Sans+SC:wght@400;500;600&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#FFF2EA}
+a{color:#A8451B}a:hover{color:#863512}
+</style>
+</helmet>
+<div style="position: relative; isolation: isolate; overflow: hidden; width: 390px; height: 844px; box-sizing: border-box; background: linear-gradient(160deg, #FFF2EA 0%, #FFD9C6 100%); font-family: Inter, system-ui, sans-serif; color: #2A2640; display: flex; flex-direction: column; padding: 48px 20px 22px; gap: 12px">
+
+<svg aria-hidden="true" width="260" height="260" viewBox="0 0 200 200" style="position: absolute; z-index: -1; right: -80px; bottom: -56px">
+<circle cx="100" cy="100" r="96" fill="none" stroke="#E07A4B" stroke-opacity=".12" stroke-width="10"></circle>
+<circle cx="100" cy="100" r="68" fill="none" stroke="#E07A4B" stroke-opacity=".16" stroke-width="10"></circle>
+<circle cx="100" cy="100" r="40" fill="rgba(255,255,255,.32)" stroke="#E07A4B" stroke-opacity=".20" stroke-width="10"></circle>
+</svg>
+
+<header style="display: flex; align-items: center; gap: 10px">
+<a href="TestMeMockIntro.dc.html" aria-label="Exit mock exam" style="width: 44px; height: 44px; border-radius: 22px; background: #FFFFFF; display: flex; align-items: center; justify-content: center; box-shadow: 0 2px 8px rgba(210,105,58,.14); flex-shrink: 0">
+<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#2A2640" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"></path></svg>
+</a>
+<div style="flex-grow: 1; display: flex; flex-direction: column; gap: 5px; min-width: 0">
+<div style="display: flex; justify-content: space-between; align-items: center; font-size: 11.5px; font-weight: 600">
+<span style="color: #A8451B; letter-spacing: .04em">HSK 4 · 听力 第二部分</span>
+<span style="color: #57526B">第 20–21 / 32 题</span>
+</div>
+<div style="height: 6px; border-radius: 3px; background: rgba(255,255,255,.72); overflow: hidden">
+<div style="width: 64%; height: 100%; background: #E07A4B; border-radius: 3px"></div>
+</div>
+</div>
+<div style="height: 36px; padding: 0 11px; border-radius: 12px; background: #FFFFFF; border: 1px solid #F1C4AC; display: flex; align-items: center; gap: 5px; flex-shrink: 0">
+<svg aria-hidden="true" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#B5481B" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="13" r="8"></circle><path d="M12 9v4l2.5 2"></path></svg>
+<span style="font: 600 12.5px 'Space Grotesk', sans-serif; color: #2A2640">{{sectionTimer}}</span>
+</div>
+</header>
+
+<section style="background: #FFFFFF; border-radius: 22px; border: 1.5px solid #F1C4AC; padding: 14px 16px; display: flex; flex-direction: column; gap: 10px; box-shadow: 0 8px 24px rgba(210,105,58,.11)">
+<div style="display: flex; align-items: center; justify-content: space-between; gap: 8px">
+<span style="font-family: 'Noto Sans SC', sans-serif; font-size: 13px; font-weight: 600; color: #2A2640">第 20–21 题 · 同段录音</span>
+<span style="padding: 3px 9px; border-radius: 8px; background: {{phaseBg}}; color: {{phaseColor}}; font: 600 11.5px Inter, sans-serif">{{phaseBadge}}</span>
+</div>
+
+<div style="background: #FFF7F2; border: 1.5px solid #F4D7C7; border-radius: 16px; padding: 12px 13px; display: flex; align-items: center; gap: 12px">
+<div aria-hidden="true" style="width: 44px; height: 44px; border-radius: 22px; background: {{orbBg}}; display: flex; align-items: center; justify-content: center; flex-shrink: 0">
+<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9H4z"></path><path d="M16.5 8.5a5 5 0 0 1 0 7"></path></svg>
+</div>
+<div style="flex-grow: 1; display: flex; flex-direction: column; gap: 5px; min-width: 0">
+<div style="display: flex; align-items: center; justify-content: space-between">
+<span style="font-size: 13px; font-weight: 600; color: #2A2640">{{statusLine}}</span>
+<span style="font-size: 11px; font-weight: 600; color: #A8451B">{{stepTimer}}</span>
+</div>
+<div style="height: 6px; border-radius: 3px; background: #F2DFD3; overflow: hidden">
+<div style="width: {{barPct}}; height: 100%; background: {{barColor}}; border-radius: 3px"></div>
+</div>
+<div style="display: flex; justify-content: space-between; font-size: 11px; color: #6B6680">
+<span>HSK 4 · plays ONCE only</span>
+<span>Spoken “问：…” included</span>
+</div>
+</div>
+</div>
+
+<div role="tablist" aria-label="Questions for this audio" style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px">
+<button role="tab" aria-selected="{{isQ1}}" onClick="{{showQ1}}" style="height: 44px; border-radius: 12px; border: 1.5px solid {{q1Border}}; background: {{q1Bg}}; font: 600 13px 'Noto Sans SC', Inter, sans-serif; color: {{q1Color}}; display: flex; align-items: center; justify-content: center; gap: 6px; cursor: pointer">
+<span>第 20 题</span>
+<span style="padding: 1px 7px; border-radius: 6px; background: {{q1PillBg}}; color: {{q1PillCol}}; font: 600 11px Inter, sans-serif">{{q1Pill}}</span>
+</button>
+<button role="tab" aria-selected="{{isQ2}}" onClick="{{showQ2}}" style="height: 44px; border-radius: 12px; border: 1.5px solid {{q2Border}}; background: {{q2Bg}}; font: 600 13px 'Noto Sans SC', Inter, sans-serif; color: {{q2Color}}; display: flex; align-items: center; justify-content: center; gap: 6px; cursor: pointer">
+<span>第 21 题</span>
+<span style="padding: 1px 7px; border-radius: 6px; background: {{q2PillBg}}; color: {{q2PillCol}}; font: 600 11px Inter, sans-serif">{{q2Pill}}</span>
+</button>
+</div>
+</section>
+
+<div style="padding: 0 4px; display: flex; align-items: center; justify-content: space-between">
+<span style="font-family: 'Noto Sans SC', sans-serif; font-size: 14px; font-weight: 600; color: #2A2640">{{activeQHeader}}</span>
+<span style="font-size: 11.5px; color: #6B6680">Question spoken in audio</span>
+</div>
+
+<div role="radiogroup" aria-label="Chinese answer options A to D" style="display: flex; flex-direction: column; gap: 10px">
+<sc-for list="{{options}}" as="opt" hint-placeholder-count="4">
+<button role="radio" onClick="{{opt.pick}}" aria-checked="{{opt.selected}}" style="min-height: 60px; padding: 12px 14px; border-radius: 16px; border: 2px solid {{opt.border}}; background: {{opt.bg}}; display: flex; align-items: center; gap: 12px; cursor: pointer; text-align: left; box-shadow: {{opt.shadow}}">
+<span style="width: 30px; height: 30px; border-radius: 15px; background: {{opt.lBg}}; color: {{opt.lCol}}; font: 600 13.5px 'Space Grotesk', sans-serif; display: flex; align-items: center; justify-content: center; flex-shrink: 0">{{opt.letter}}</span>
+<span style="font-family: 'Noto Sans SC', sans-serif; font-size: 18px; font-weight: 500; color: #2A2640; line-height: 1.3">{{opt.text}}</span>
+</button>
+</sc-for>
+</div>
+
+<div style="margin-top: auto; display: flex; align-items: center; justify-content: space-between; gap: 10px; background: rgba(255,255,255,.88); border: 1px solid #F2DED2; border-radius: 16px; padding: 10px 14px">
+<div style="display: flex; flex-direction: column; gap: 1px">
+<span style="font-size: 12px; font-weight: 600; color: #2A2640">{{answeredSummary}}</span>
+<span style="font-size: 11px; color: #6B6680">Shared stimulus · 4 options · no pinyin</span>
+</div>
+<a href="TestMeMockTransition.dc.html" style="height: 44px; padding: 0 14px; border-radius: 12px; background: #B5481B; color: #FFFFFF; text-decoration: none; display: flex; align-items: center; justify-content: center; font: 600 13px Inter, sans-serif; flex-shrink: 0">Section break →</a>
+</div>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(p) {
+    super(p);
+    this.timer = null;
+    this.questions = [
+      {
+        num: 20,
+        header: '第 20 题 · 请选择正确答案',
+        options: [
+          { letter: 'A', text: '离他家更近了' },
+          { letter: 'B', text: '附近交通很方便' },
+          { letter: 'C', text: '周围没有饭馆' },
+          { letter: 'D', text: '中午不能休息' }
+        ]
+      },
+      {
+        num: 21,
+        header: '第 21 题 · 请选择正确答案',
+        options: [
+          { letter: 'A', text: '回家做饭' },
+          { letter: 'B', text: '去公园运动' },
+          { letter: 'C', text: '看书或者吃饭' },
+          { letter: 'D', text: '去商店买衣服' }
+        ]
+      }
+    ];
+    this.state = { activeQ: 0, picks: { 0: null, 1: null }, tick: 3, secLeft: 452 };
+    this.showQ1 = () => this.setState({ activeQ: 0 });
+    this.showQ2 = () => this.setState({ activeQ: 1 });
+  }
+  componentDidMount() {
+    var self = this;
+    this.timer = setInterval(function () {
+      var nextTick = self.state.tick + 1;
+      if (nextTick > 36) nextTick = 1;
+      var nextSec = self.state.secLeft > 0 ? self.state.secLeft - 1 : 0;
+      self.setState({ tick: nextTick, secLeft: nextSec });
+    }, 1000);
+  }
+  componentWillUnmount() {
+    if (this.timer) { clearInterval(this.timer); this.timer = null; }
+  }
+  renderVals() {
+    var self = this, st = this.state;
+    var mins = Math.floor(st.secLeft / 60);
+    var secs = st.secLeft % 60;
+    var sectionTimer = mins + ':' + (secs < 10 ? '0' : '') + secs;
+    var phaseBadge = 'Playing 1 of 1', statusLine = 'Playing monologue (once only)', stepTimer = '0:' + (st.tick < 10 ? '0' : '') + st.tick + ' / 0:18';
+    var barPct = Math.min(100, Math.round((st.tick / 18) * 100)) + '%', barColor = '#B5481B', orbBg = '#B5481B';
+    var phaseBg = '#FFF0E6', phaseColor = '#A8451B';
+    if (st.tick > 18 && st.tick <= 21) {
+      phaseBadge = 'Playing 1 of 1'; statusLine = 'Spoken question · 第20题 问：…';
+      stepTimer = 'Q20'; barPct = '100%';
+    } else if (st.tick > 21) {
+      var rem = 37 - st.tick;
+      phaseBadge = 'Answer now'; statusLine = 'Answer Q20–Q21 · auto-advances in ' + rem + 's';
+      stepTimer = rem + 's left'; barPct = Math.round(((15 - rem) / 15) * 100) + '%';
+      barColor = '#2FA36B'; orbBg = '#2FA36B'; phaseBg = '#E3F4EB'; phaseColor = '#1F7A55';
+    }
+    var q = this.questions[st.activeQ];
+    var curPick = st.picks[st.activeQ];
+    var options = q.options.map(function (o) {
+      var on = curPick === o.letter;
+      return {
+        letter: o.letter, text: o.text, selected: on,
+        border: on ? '#B5481B' : '#EFE2DA',
+        bg: on ? '#FFF6F0' : '#FFFFFF',
+        lBg: on ? '#B5481B' : '#FFF0E6',
+        lCol: on ? '#FFFFFF' : '#A8451B',
+        shadow: on ? '0 5px 14px rgba(181,72,27,.15)' : '0 2px 8px rgba(210,105,58,.06)',
+        pick: function () {
+          var next = Object.assign({}, st.picks);
+          next[st.activeQ] = o.letter;
+          self.setState({ picks: next });
+        }
+      };
+    });
+    var answeredCount = (st.picks[0] ? 1 : 0) + (st.picks[1] ? 1 : 0);
+    return {
+      sectionTimer: sectionTimer,
+      phaseBadge: phaseBadge, phaseBg: phaseBg, phaseColor: phaseColor,
+      statusLine: statusLine, stepTimer: stepTimer, barPct: barPct, barColor: barColor, orbBg: orbBg,
+      isQ1: st.activeQ === 0, isQ2: st.activeQ === 1,
+      showQ1: this.showQ1, showQ2: this.showQ2,
+      q1Border: st.activeQ === 0 ? '#E07A4B' : '#EFE2DA',
+      q1Bg: st.activeQ === 0 ? '#FFF0E6' : '#FFFFFF',
+      q1Color: st.activeQ === 0 ? '#A8451B' : '#2A2640',
+      q1Pill: st.picks[0] || '—',
+      q1PillBg: st.picks[0] ? '#E3F4EB' : '#F3EEF8',
+      q1PillCol: st.picks[0] ? '#1F7A55' : '#6B6680',
+      q2Border: st.activeQ === 1 ? '#E07A4B' : '#EFE2DA',
+      q2Bg: st.activeQ === 1 ? '#FFF0E6' : '#FFFFFF',
+      q2Color: st.activeQ === 1 ? '#A8451B' : '#2A2640',
+      q2Pill: st.picks[1] || '—',
+      q2PillBg: st.picks[1] ? '#E3F4EB' : '#F3EEF8',
+      q2PillCol: st.picks[1] ? '#1F7A55' : '#6B6680',
+      activeQHeader: q.header,
+      options: options,
+      answeredSummary: answeredCount + ' of 2 answered for this audio'
+    };
+  }
+}
+</script>
+</body>
+</html>

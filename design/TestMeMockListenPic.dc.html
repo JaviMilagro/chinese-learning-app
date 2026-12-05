@@ -1,0 +1,207 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Test Me · HSK 1 Listening (Picture Choice)</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=Space+Grotesk:wght@500;600&amp;family=Noto+Sans+SC:wght@400;500;600&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#FFF2EA}
+a{color:#A8451B}a:hover{color:#863512}
+</style>
+</helmet>
+<div style="position: relative; isolation: isolate; overflow: hidden; width: 390px; height: 844px; box-sizing: border-box; background: linear-gradient(160deg, #FFF2EA 0%, #FFD9C6 100%); font-family: Inter, system-ui, sans-serif; color: #2A2640; display: flex; flex-direction: column; padding: 48px 20px 22px; gap: 12px">
+
+<svg aria-hidden="true" width="260" height="260" viewBox="0 0 200 200" style="position: absolute; z-index: -1; right: -80px; bottom: -56px">
+<circle cx="100" cy="100" r="96" fill="none" stroke="#E07A4B" stroke-opacity=".12" stroke-width="10"></circle>
+<circle cx="100" cy="100" r="68" fill="none" stroke="#E07A4B" stroke-opacity=".16" stroke-width="10"></circle>
+<circle cx="100" cy="100" r="40" fill="rgba(255,255,255,.32)" stroke="#E07A4B" stroke-opacity=".20" stroke-width="10"></circle>
+</svg>
+
+<header style="display: flex; align-items: center; gap: 10px">
+<a href="TestMeMockIntro.dc.html" aria-label="Exit mock exam" style="width: 44px; height: 44px; border-radius: 22px; background: #FFFFFF; display: flex; align-items: center; justify-content: center; box-shadow: 0 2px 8px rgba(210,105,58,.14); flex-shrink: 0">
+<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#2A2640" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"></path></svg>
+</a>
+<div style="flex-grow: 1; display: flex; flex-direction: column; gap: 5px; min-width: 0">
+<div style="display: flex; justify-content: space-between; align-items: center; font-size: 11.5px; font-weight: 600">
+<span style="color: #A8451B; letter-spacing: .04em">HSK 1 · 听力 第一部分</span>
+<span style="color: #57526B">第 1 / 20 题</span>
+</div>
+<div style="height: 6px; border-radius: 3px; background: rgba(255,255,255,.72); overflow: hidden">
+<div style="width: 5%; height: 100%; background: #E07A4B; border-radius: 3px"></div>
+</div>
+</div>
+<div style="height: 36px; padding: 0 11px; border-radius: 12px; background: #FFFFFF; border: 1px solid #F1C4AC; display: flex; align-items: center; gap: 5px; flex-shrink: 0">
+<svg aria-hidden="true" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#B5481B" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="13" r="8"></circle><path d="M12 9v4l2.5 2"></path></svg>
+<span style="font: 600 12.5px 'Space Grotesk', sans-serif; color: #2A2640">{{sectionTimer}}</span>
+</div>
+</header>
+
+<section style="background: #FFFFFF; border-radius: 22px; border: 1.5px solid #F1C4AC; padding: 14px 16px; display: flex; flex-direction: column; gap: 10px; box-shadow: 0 8px 24px rgba(210,105,58,.11)">
+<div style="display: flex; align-items: center; justify-content: space-between; gap: 8px">
+<span style="font-family: 'Noto Sans SC', sans-serif; font-size: 13px; font-weight: 600; color: #2A2640">第 1 题 · 听句子，选图片</span>
+<span style="padding: 3px 9px; border-radius: 8px; background: {{phaseBg}}; color: {{phaseColor}}; font: 600 11.5px Inter, sans-serif">{{phaseBadge}}</span>
+</div>
+
+<div style="background: #FFF7F2; border: 1.5px solid #F4D7C7; border-radius: 16px; padding: 12px 13px; display: flex; align-items: center; gap: 12px">
+<div aria-hidden="true" style="width: 44px; height: 44px; border-radius: 22px; background: {{orbBg}}; display: flex; align-items: center; justify-content: center; flex-shrink: 0">
+<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9H4z"></path><path d="M16.5 8.5a5 5 0 0 1 0 7"></path><path d="M19.5 5.5a9 9 0 0 1 0 13"></path></svg>
+</div>
+<div style="flex-grow: 1; display: flex; flex-direction: column; gap: 5px; min-width: 0">
+<div style="display: flex; align-items: center; justify-content: space-between">
+<span style="font-size: 13px; font-weight: 600; color: #2A2640">{{statusLine}}</span>
+<span style="font-size: 11px; font-weight: 600; color: #A8451B">{{stepTimer}}</span>
+</div>
+<div style="height: 6px; border-radius: 3px; background: #F2DFD3; overflow: hidden">
+<div style="width: {{barPct}}; height: 100%; background: {{barColor}}; border-radius: 3px"></div>
+</div>
+<div style="display: flex; justify-content: space-between; font-size: 11px; color: #6B6680">
+<span>Auto-play ×2 · controls locked</span>
+<span>No going back</span>
+</div>
+</div>
+</div>
+</section>
+
+<div role="radiogroup" aria-label="Picture options A, B, C" style="display: flex; flex-direction: column; gap: 10px">
+
+<button role="radio" onClick="{{pickA}}" aria-checked="{{isA}}" aria-label="Option A: a person drinking tea" style="padding: 10px 14px; border-radius: 20px; border: 2px solid {{borderA}}; background: {{bgA}}; display: flex; align-items: center; gap: 14px; cursor: pointer; box-shadow: {{shadowA}}; text-align: left">
+<span style="width: 34px; height: 34px; border-radius: 17px; background: {{badgeBgA}}; color: {{badgeColA}}; font: 600 15px 'Space Grotesk', sans-serif; display: flex; align-items: center; justify-content: center; flex-shrink: 0">A</span>
+<div style="flex-grow: 1; height: 106px; border-radius: 14px; background: #FFF8F2; border: 1px solid #F2DFD3; display: flex; align-items: center; justify-content: center; overflow: hidden">
+<svg aria-hidden="true" width="180" height="96" viewBox="0 0 180 96" fill="none">
+<rect width="180" height="96" fill="#FFF9F3"></rect>
+<ellipse cx="90" cy="84" rx="58" ry="8" fill="#F0DFD3"></ellipse>
+<circle cx="72" cy="30" r="14" fill="#F7C9A9" stroke="#2A2640" stroke-width="2"></circle>
+<path d="M58 28c2-11 26-12 28 0" fill="#2A2640"></path>
+<circle cx="67" cy="30" r="1.5" fill="#2A2640"></circle>
+<circle cx="77" cy="30" r="1.5" fill="#2A2640"></circle>
+<path d="M69 36c2 2 5 2 7 0" stroke="#2A2640" stroke-width="1.6" stroke-linecap="round"></path>
+<path d="M52 78c0-17 9-28 20-28s20 11 20 28" fill="#4A7C59" stroke="#2A2640" stroke-width="2"></path>
+<path d="M84 57l18-5" stroke="#F7C9A9" stroke-width="6" stroke-linecap="round"></path>
+<rect x="102" y="42" width="24" height="22" rx="5" fill="#FFFFFF" stroke="#2A2640" stroke-width="2"></rect>
+<path d="M126 47h5a4 4 0 0 1 0 10h-5" stroke="#2A2640" stroke-width="2"></path>
+<rect x="105" y="46" width="18" height="6" rx="2" fill="#88B06A"></rect>
+<path d="M109 36c0-4 4-4 4-8M117 36c0-4 4-4 4-8" stroke="#C9896B" stroke-width="1.8" stroke-linecap="round"></path>
+</svg>
+</div>
+</button>
+
+<button role="radio" onClick="{{pickB}}" aria-checked="{{isB}}" aria-label="Option B: a person reading a book" style="padding: 10px 14px; border-radius: 20px; border: 2px solid {{borderB}}; background: {{bgB}}; display: flex; align-items: center; gap: 14px; cursor: pointer; box-shadow: {{shadowB}}; text-align: left">
+<span style="width: 34px; height: 34px; border-radius: 17px; background: {{badgeBgB}}; color: {{badgeColB}}; font: 600 15px 'Space Grotesk', sans-serif; display: flex; align-items: center; justify-content: center; flex-shrink: 0">B</span>
+<div style="flex-grow: 1; height: 106px; border-radius: 14px; background: #F5F8FD; border: 1px solid #DDE7F5; display: flex; align-items: center; justify-content: center; overflow: hidden">
+<svg aria-hidden="true" width="180" height="96" viewBox="0 0 180 96" fill="none">
+<rect width="180" height="96" fill="#F4F8FD"></rect>
+<rect x="34" y="74" width="112" height="8" rx="4" fill="#D5B89E" stroke="#2A2640" stroke-width="1.8"></rect>
+<circle cx="90" cy="24" r="13" fill="#F7C9A9" stroke="#2A2640" stroke-width="2"></circle>
+<path d="M77 22c2-11 24-11 26 0" fill="#2A2640"></path>
+<path d="M68 62c0-13 9-21 22-21s22 8 22 21" fill="#5A82D6" stroke="#2A2640" stroke-width="2"></path>
+<path d="M56 54l34 8 34-8v22l-34 7-34-7V54z" fill="#FFFFFF" stroke="#2A2640" stroke-width="2" stroke-linejoin="round"></path>
+<path d="M90 62v21" stroke="#2A2640" stroke-width="1.8"></path>
+<path d="M63 62h18M63 68h18M99 62h18M99 68h18" stroke="#9AA8C2" stroke-width="2" stroke-linecap="round"></path>
+</svg>
+</div>
+</button>
+
+<button role="radio" onClick="{{pickC}}" aria-checked="{{isC}}" aria-label="Option C: a person sleeping in bed" style="padding: 10px 14px; border-radius: 20px; border: 2px solid {{borderC}}; background: {{bgC}}; display: flex; align-items: center; gap: 14px; cursor: pointer; box-shadow: {{shadowC}}; text-align: left">
+<span style="width: 34px; height: 34px; border-radius: 17px; background: {{badgeBgC}}; color: {{badgeColC}}; font: 600 15px 'Space Grotesk', sans-serif; display: flex; align-items: center; justify-content: center; flex-shrink: 0">C</span>
+<div style="flex-grow: 1; height: 106px; border-radius: 14px; background: #F5F2FB; border: 1px solid #E3DCF2; display: flex; align-items: center; justify-content: center; overflow: hidden">
+<svg aria-hidden="true" width="180" height="96" viewBox="0 0 180 96" fill="none">
+<rect width="180" height="96" fill="#F2EFFA"></rect>
+<path d="M138 14a11 11 0 1 0 10 15 9 9 0 1 1-10-15z" fill="#E8B949" stroke="#2A2640" stroke-width="1.6"></path>
+<text x="108" y="34" fill="#6A5AE0" font-family="Space Grotesk, sans-serif" font-size="13" font-weight="600">Z</text>
+<text x="120" y="25" fill="#6A5AE0" font-family="Space Grotesk, sans-serif" font-size="10" font-weight="600">z</text>
+<rect x="26" y="42" width="10" height="42" rx="3" fill="#B58963" stroke="#2A2640" stroke-width="2"></rect>
+<rect x="144" y="54" width="10" height="30" rx="3" fill="#B58963" stroke="#2A2640" stroke-width="2"></rect>
+<rect x="34" y="64" width="112" height="14" rx="4" fill="#FFFFFF" stroke="#2A2640" stroke-width="2"></rect>
+<rect x="38" y="52" width="26" height="12" rx="6" fill="#FFFFFF" stroke="#2A2640" stroke-width="1.8"></rect>
+<circle cx="58" cy="52" r="10" fill="#F7C9A9" stroke="#2A2640" stroke-width="2"></circle>
+<path d="M54 52c2 1.5 4 1.5 6 0" stroke="#2A2640" stroke-width="1.5" stroke-linecap="round"></path>
+<path d="M68 50h68a8 8 0 0 1 8 8v12H68V50z" fill="#8C7CE6" stroke="#2A2640" stroke-width="2"></path>
+</svg>
+</div>
+</button>
+
+</div>
+
+<div style="margin-top: auto; display: flex; align-items: center; justify-content: space-between; gap: 10px; background: rgba(255,255,255,.88); border: 1px solid #F2DED2; border-radius: 16px; padding: 10px 14px">
+<div style="display: flex; flex-direction: column; gap: 1px">
+<span style="font-size: 12px; font-weight: 600; color: #2A2640">{{footerMain}}</span>
+<span style="font-size: 11px; color: #6B6680">No instant grading in HSK Mock</span>
+</div>
+<a href="TestMeMockListenText.dc.html" style="height: 44px; padding: 0 14px; border-radius: 12px; background: #B5481B; color: #FFFFFF; text-decoration: none; display: flex; align-items: center; justify-content: center; font: 600 13px Inter, sans-serif; flex-shrink: 0">Next sample →</a>
+</div>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(p) {
+    super(p);
+    this.timer = null;
+    this.state = { picked: null, tick: 1, secLeft: 718 };
+    this.pickA = () => this.setState({ picked: 'A' });
+    this.pickB = () => this.setState({ picked: 'B' });
+    this.pickC = () => this.setState({ picked: 'C' });
+  }
+  componentDidMount() {
+    var self = this;
+    this.timer = setInterval(function () {
+      var nextTick = self.state.tick + 1;
+      if (nextTick > 26) nextTick = 1;
+      var nextSec = self.state.secLeft > 0 ? self.state.secLeft - 1 : 0;
+      self.setState({ tick: nextTick, secLeft: nextSec });
+    }, 1000);
+  }
+  componentWillUnmount() {
+    if (this.timer) { clearInterval(this.timer); this.timer = null; }
+  }
+  renderVals() {
+    var st = this.state;
+    var mins = Math.floor(st.secLeft / 60);
+    var secs = st.secLeft % 60;
+    var sectionTimer = mins + ':' + (secs < 10 ? '0' : '') + secs;
+    var phaseBadge = 'Playing 1 of 2', statusLine = 'Listening · play 1 of 2', stepTimer = '0:0' + Math.min(st.tick, 4) + ' / 0:04';
+    var barPct = Math.min(100, st.tick * 25) + '%', barColor = '#B5481B', orbBg = '#B5481B';
+    var phaseBg = '#FFF0E6', phaseColor = '#A8451B';
+    if (st.tick > 4 && st.tick <= 7) {
+      phaseBadge = 'Pause (3s)'; statusLine = 'Short pause before play 2…';
+      stepTimer = (8 - st.tick) + 's'; barPct = ((st.tick - 4) * 33) + '%'; barColor = '#E07A4B'; orbBg = '#E07A4B';
+    } else if (st.tick > 7 && st.tick <= 11) {
+      phaseBadge = 'Playing 2 of 2'; statusLine = 'Listening · play 2 of 2';
+      stepTimer = '0:0' + (st.tick - 7) + ' / 0:04'; barPct = ((st.tick - 7) * 25) + '%';
+    } else if (st.tick > 11) {
+      var rem = 27 - st.tick;
+      phaseBadge = 'Answer now'; statusLine = 'Auto-advances in ' + rem + 's';
+      stepTimer = rem + 's left'; barPct = Math.round(((15 - rem) / 15) * 100) + '%';
+      barColor = '#2FA36B'; orbBg = '#2FA36B'; phaseBg = '#E3F4EB'; phaseColor = '#1F7A55';
+    }
+    var styleFor = function (k) {
+      var on = st.picked === k;
+      return {
+        on: on,
+        border: on ? '#B5481B' : '#EFE2DA',
+        bg: on ? '#FFF6F0' : '#FFFFFF',
+        badgeBg: on ? '#B5481B' : '#FFF0E6',
+        badgeCol: on ? '#FFFFFF' : '#A8451B',
+        shadow: on ? '0 6px 18px rgba(181,72,27,.16)' : '0 3px 10px rgba(210,105,58,.06)'
+      };
+    };
+    var a = styleFor('A'), b = styleFor('B'), c = styleFor('C');
+    return {
+      sectionTimer: sectionTimer,
+      phaseBadge: phaseBadge, phaseBg: phaseBg, phaseColor: phaseColor,
+      statusLine: statusLine, stepTimer: stepTimer, barPct: barPct, barColor: barColor, orbBg: orbBg,
+      pickA: this.pickA, isA: a.on, borderA: a.border, bgA: a.bg, badgeBgA: a.badgeBg, badgeColA: a.badgeCol, shadowA: a.shadow,
+      pickB: this.pickB, isB: b.on, borderB: b.border, bgB: b.bg, badgeBgB: b.badgeBg, badgeColB: b.badgeCol, shadowB: b.shadow,
+      pickC: this.pickC, isC: c.on, borderC: c.border, bgC: c.bg, badgeBgC: c.badgeBg, badgeColC: c.badgeCol, shadowC: c.shadow,
+      footerMain: st.picked ? ('Selected: ' + st.picked + ' (changeable until advance)') : 'Tap A, B, or C'
+    };
+  }
+}
+</script>
+</body>
+</html>

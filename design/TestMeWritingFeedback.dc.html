@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Test Me · AI Writing Feedback</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=Space+Grotesk:wght@500;600&amp;family=Noto+Sans+SC:wght@400;500;600&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#FFF2EA}
+a{color:#A8451B}a:hover{color:#863512}
+</style>
+</helmet>
+<div style="position: relative; isolation: isolate; overflow: hidden; width: 390px; height: 844px; box-sizing: border-box; background: linear-gradient(160deg, #FFF2EA 0%, #FFD9C6 100%); font-family: Inter, system-ui, sans-serif; color: #2A2640; display: flex; flex-direction: column; padding: 46px 18px 18px; gap: 10px">
+
+<svg aria-hidden="true" width="260" height="260" viewBox="0 0 200 200" style="position: absolute; z-index: -1; right: -80px; bottom: -56px">
+<circle cx="100" cy="100" r="96" fill="none" stroke="#E07A4B" stroke-opacity=".12" stroke-width="10"></circle>
+<circle cx="100" cy="100" r="68" fill="none" stroke="#E07A4B" stroke-opacity=".16" stroke-width="10"></circle>
+<circle cx="100" cy="100" r="40" fill="rgba(255,255,255,.32)" stroke="#E07A4B" stroke-opacity=".20" stroke-width="10"></circle>
+</svg>
+
+<header style="display: flex; align-items: center; gap: 10px">
+<a href="TestMeMockResults.dc.html" aria-label="Back to score report" style="width: 44px; height: 44px; border-radius: 22px; background: #FFFFFF; display: flex; align-items: center; justify-content: center; box-shadow: 0 2px 8px rgba(210,105,58,.14); flex-shrink: 0">
+<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#2A2640" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"></path></svg>
+</a>
+<div style="display: flex; flex-direction: column; flex-grow: 1">
+<span style="font-size: 10.5px; font-weight: 600; color: #A8451B; letter-spacing: .06em">AI WRITING MARKING · POST-TEST</span>
+<h1 style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 20px; font-weight: 600">Writing feedback</h1>
+</div>
+<span style="padding: 5px 9px; border-radius: 10px; background: #E3F4EB; color: #1F7A55; font: 600 12px 'Space Grotesk', sans-serif">{{scoreBig}}/100</span>
+</header>
+
+<div role="tablist" aria-label="Writing task review" style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px; background: rgba(255,255,255,.65); border-radius: 13px; padding: 3px">
+<button role="tab" aria-selected="{{isEssay}}" onClick="{{showEssay}}" style="height: 44px; border: 0; border-radius: 10px; background: {{essayBg}}; box-shadow: {{essayShadow}}; font: 600 12px Inter, sans-serif; color: {{essayCol}}; cursor: pointer">HSK 4 · Composition</button>
+<button role="tab" aria-selected="{{isSent}}" onClick="{{showSent}}" style="height: 44px; border: 0; border-radius: 10px; background: {{sentBg}}; box-shadow: {{sentShadow}}; font: 600 12px Inter, sans-serif; color: {{sentCol}}; cursor: pointer">HSK 3 · Photo sentence</button>
+</div>
+
+<section style="background: #FFFFFF; border-radius: 20px; border: 1.5px solid #F1C4AC; padding: 12px 14px; display: flex; flex-direction: column; gap: 8px; box-shadow: 0 6px 20px rgba(210,105,58,.10)">
+<div style="display: flex; justify-content: space-between; align-items: center; gap: 6px">
+<span style="font-size: 10.5px; font-weight: 600; color: #A8451B; letter-spacing: .05em">AI RUBRIC · ESTIMATED SCORE</span>
+<span style="padding: 2px 8px; border-radius: 7px; background: #E3F4EB; color: #1F7A55; font: 600 11px Inter, sans-serif">{{lengthBadge}}</span>
+</div>
+
+<sc-for list="{{criteria}}" as="cr" hint-placeholder-count="4">
+<div style="display: flex; flex-direction: column; gap: 3px">
+<div style="display: flex; justify-content: space-between; align-items: baseline">
+<span style="font-size: 12px; font-weight: 600; color: #2A2640">{{cr.name}}</span>
+<span style="font-size: 11.5px; font-weight: 600; color: {{cr.col}}">{{cr.pts}}</span>
+</div>
+<div style="height: 5px; border-radius: 3px; background: #F5ECE7; overflow: hidden">
+<div style="width: {{cr.pct}}; height: 100%; background: {{cr.bar}}; border-radius: 3px"></div>
+</div>
+<span style="font-size: 11px; line-height: 1.35; color: #57526B">{{cr.note}}</span>
+</div>
+</sc-for>
+</section>
+
+<section style="background: #FFFFFF; border-radius: 18px; border: 1px solid #F2DED2; padding: 11px 14px; display: flex; flex-direction: column; gap: 6px; box-shadow: 0 4px 14px rgba(210,105,58,.08)">
+<span style="font-size: 10.5px; font-weight: 600; color: #6B6680; letter-spacing: .05em">YOUR SUBMISSION</span>
+<p style="margin: 0; font-family: 'Noto Sans SC', sans-serif; font-size: 13.5px; line-height: 1.55; color: #4A4560">{{yourText}}</p>
+</section>
+
+<section style="background: #FFFFFF; border-radius: 18px; border: 1.5px solid #2FA36B; padding: 11px 14px; display: flex; flex-direction: column; gap: 6px; box-shadow: 0 4px 14px rgba(47,163,107,.10)">
+<div style="display: flex; justify-content: space-between; align-items: center">
+<span style="font-size: 10.5px; font-weight: 600; color: #1F7A55; letter-spacing: .05em">POLISHED VERSION</span>
+<span style="font-size: 11px; color: #6B6680">Key edits highlighted</span>
+</div>
+<p style="margin: 0; font-family: 'Noto Sans SC', sans-serif; font-size: 13.5px; line-height: 1.58; color: #2A2640">
+{{corrBefore}}<strong style="background: #E3F4EB; color: #1F7A55; padding: 0 4px; border-radius: 4px; font-weight: 600">{{corrHighlight}}</strong>{{corrAfter}}
+</p>
+<span style="font-size: 11.5px; line-height: 1.4; color: #3D3856; border-top: 1px solid #EEF5F0; padding-top: 6px">{{tipLine}}</span>
+</section>
+
+<div style="margin-top: auto; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px">
+<button onClick="{{toggleVocab}}" aria-pressed="{{savedVocab}}" style="height: 46px; border-radius: 14px; border: 1.5px solid {{vBorder}}; background: {{vBg}}; font: 600 12.5px Inter, sans-serif; color: {{vCol}}; cursor: pointer">{{vLabel}}</button>
+<button onClick="{{toggleRetest}}" aria-pressed="{{savedRetest}}" style="height: 46px; border-radius: 14px; border: 1.5px solid {{rBorder}}; background: {{rBg}}; font: 600 12.5px Inter, sans-serif; color: {{rCol}}; cursor: pointer">{{rLabel}}</button>
+</div>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(p) {
+    super(p);
+    this.tasks = {
+      essay: {
+        score: 78,
+        lengthBadge: '94 / 80 字 ✓',
+        criteria: [
+          { name: 'Task & Content', pts: '22 / 25', pct: '88%', bar: '#2FA36B', col: '#1F7A55', note: 'Clearly explains both your daily method and why it works.' },
+          { name: 'Grammar & Accuracy', pts: '18 / 25', pct: '72%', bar: '#E07A4B', col: '#A8451B', note: 'Use 坚持下来以后 (jiānchí xiàlái yǐhòu) with 得 (de) for result.' },
+          { name: 'Vocabulary & Naturalness', pts: '19 / 25', pct: '76%', bar: '#E07A4B', col: '#A8451B', note: 'Strong HSK 4 words: 坚持 (jiānchí), 效果 (xiàoguǒ), 既…又… (jì…yòu…).' },
+          { name: 'Characters & Length', pts: '19 / 25', pct: '76%', bar: '#2FA36B', col: '#1F7A55', note: '94 characters meets the ≥80-character minimum with clean punctuation.' }
+        ],
+        yourText: '我最喜欢每天早上听十分钟中文新闻，然后把不认识的词语记在本子上。晚上我会复习这些词，并用它们写句子。虽然刚开始遇到了困难，但是坚持以后，我的听力和阅读都提高很快。我觉得这种办法既简单又有效果。',
+        corrBefore: '……虽然刚开始时遇到了不少困难，但是坚持下来以后，我的听力和阅读都',
+        corrHighlight: '提高得很快',
+        corrAfter: '。我觉得这种学习方式既简单又有效果。',
+        tipLine: 'Tip: After a verb like 提高 (tígāo, improve), add 得 (de) before the degree phrase 很快 (hěn kuài): 提高得很快 (tígāo de hěn kuài).',
+        vocabWord: '效果 (xiàoguǒ)'
+      },
+      sent: {
+        score: 84,
+        lengthBadge: 'Used 「比赛」 ✓',
+        criteria: [
+          { name: 'Photo & Word Fit', pts: '23 / 25', pct: '92%', bar: '#2FA36B', col: '#1F7A55', note: 'Accurately describes the school soccer match using 比赛 (bǐsài).' },
+          { name: 'Grammar & Structure', pts: '20 / 25', pct: '80%', bar: '#2FA36B', col: '#1F7A55', note: 'Expand the action with 来参加了 (lái cānjiā le) so it matches the active players in the photo.' },
+          { name: 'Vocabulary', pts: '21 / 25', pct: '84%', bar: '#2FA36B', col: '#1F7A55', note: 'Natural HSK 1–3 words: 下午 (xiàwǔ), 学校 (xuéxiào), 同学们 (tóngxuémen), 开心 (kāixīn).' },
+          { name: 'Characters & Punctuation', pts: '20 / 25', pct: '80%', bar: '#2FA36B', col: '#1F7A55', note: 'Correct simplified characters and punctuation throughout.' }
+        ],
+        yourText: '今天下午我们学校有足球比赛，同学们都很高兴。',
+        corrBefore: '今天下午我们学校有足球比赛，同学们都',
+        corrHighlight: '来参加了',
+        corrAfter: '，大家非常开心。',
+        tipLine: 'Tip: Pairing 参加 (cānjiā, take part in) with 比赛 (bǐsài, match) directly describes the action shown in the photo.',
+        vocabWord: '比赛 (bǐsài)'
+      }
+    };
+    this.state = { tab: 'essay', savedVocab: false, savedRetest: false };
+    this.showEssay = () => this.setState({ tab: 'essay' });
+    this.showSent = () => this.setState({ tab: 'sent' });
+    this.toggleVocab = () => this.setState({ savedVocab: !this.state.savedVocab });
+    this.toggleRetest = () => this.setState({ savedRetest: !this.state.savedRetest });
+  }
+  renderVals() {
+    var st = this.state;
+    var isEssay = st.tab === 'essay';
+    var t = isEssay ? this.tasks.essay : this.tasks.sent;
+    return {
+      isEssay: isEssay, isSent: !isEssay,
+      showEssay: this.showEssay, showSent: this.showSent,
+      essayBg: isEssay ? '#FFFFFF' : 'transparent',
+      essayShadow: isEssay ? '0 2px 6px rgba(210,105,58,.15)' : 'none',
+      essayCol: isEssay ? '#A8451B' : '#57526B',
+      sentBg: isEssay ? 'transparent' : '#FFFFFF',
+      sentShadow: isEssay ? 'none' : '0 2px 6px rgba(210,105,58,.15)',
+      sentCol: isEssay ? '#57526B' : '#A8451B',
+      scoreBig: t.score,
+      lengthBadge: t.lengthBadge,
+      criteria: t.criteria,
+      yourText: t.yourText,
+      corrBefore: t.corrBefore, corrHighlight: t.corrHighlight, corrAfter: t.corrAfter,
+      tipLine: t.tipLine,
+      savedVocab: st.savedVocab,
+      toggleVocab: this.toggleVocab,
+      vLabel: st.savedVocab ? 'Saved to Vocabulary ✓' : 'Save to Vocabulary',
+      vBg: st.savedVocab ? '#E3F4EB' : '#FFFFFF',
+      vBorder: st.savedVocab ? '#2FA36B' : '#E07A4B',
+      vCol: st.savedVocab ? '#1F7A55' : '#A8451B',
+      savedRetest: st.savedRetest,
+      toggleRetest: this.toggleRetest,
+      rLabel: st.savedRetest ? 'Added to Retest ✓' : 'Add to Retest',
+      rBg: st.savedRetest ? '#E3F4EB' : '#FFF6F1',
+      rBorder: st.savedRetest ? '#2FA36B' : '#F0C6B0',
+      rCol: st.savedRetest ? '#1F7A55' : '#A8451B'
+    };
+  }
+}
+</script>
+</body>
+</html>

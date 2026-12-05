@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Test Me · HSK 5 Reading (Paragraph Ordering)</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=Space+Grotesk:wght@500;600&amp;family=Noto+Sans+SC:wght@400;500;600&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#FFF2EA}
+a{color:#A8451B}a:hover{color:#863512}
+</style>
+</helmet>
+<div style="position: relative; isolation: isolate; overflow: hidden; width: 390px; height: 844px; box-sizing: border-box; background: linear-gradient(160deg, #FFF2EA 0%, #FFD9C6 100%); font-family: Inter, system-ui, sans-serif; color: #2A2640; display: flex; flex-direction: column; padding: 48px 20px 20px; gap: 10px">
+
+<svg aria-hidden="true" width="260" height="260" viewBox="0 0 200 200" style="position: absolute; z-index: -1; right: -80px; bottom: -56px">
+<circle cx="100" cy="100" r="96" fill="none" stroke="#E07A4B" stroke-opacity=".12" stroke-width="10"></circle>
+<circle cx="100" cy="100" r="68" fill="none" stroke="#E07A4B" stroke-opacity=".16" stroke-width="10"></circle>
+<circle cx="100" cy="100" r="40" fill="rgba(255,255,255,.32)" stroke="#E07A4B" stroke-opacity=".20" stroke-width="10"></circle>
+</svg>
+
+<header style="display: flex; align-items: center; gap: 10px">
+<a href="TestMeMockReading.dc.html" aria-label="Previous sample" style="width: 44px; height: 44px; border-radius: 22px; background: #FFFFFF; display: flex; align-items: center; justify-content: center; box-shadow: 0 2px 8px rgba(210,105,58,.14); flex-shrink: 0">
+<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#2A2640" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"></path></svg>
+</a>
+<div style="flex-grow: 1; display: flex; flex-direction: column; gap: 5px; min-width: 0">
+<div style="display: flex; justify-content: space-between; font-size: 11.5px; font-weight: 600">
+<span style="color: #A8451B; letter-spacing: .04em">HSK 5 · 阅读 第二部分</span>
+<span style="color: #57526B">第 46–50 / 70 题</span>
+</div>
+<div style="height: 6px; border-radius: 3px; background: rgba(255,255,255,.72); overflow: hidden">
+<div style="width: 58%; height: 100%; background: #E07A4B; border-radius: 3px"></div>
+</div>
+</div>
+<div style="height: 36px; padding: 0 10px; border-radius: 12px; background: #FFFFFF; border: 1px solid #F1C4AC; display: flex; align-items: center; gap: 5px; flex-shrink: 0">
+<svg aria-hidden="true" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#B5481B" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="13" r="8"></circle><path d="M12 9v4l2.5 2"></path></svg>
+<span style="font: 600 12.5px 'Space Grotesk', sans-serif; color: #2A2640">{{sectionTimer}}</span>
+</div>
+</header>
+
+<section style="background: #FFFFFF; border-radius: 18px; border: 1.5px solid #F1C4AC; padding: 11px 14px; display: flex; flex-direction: column; gap: 8px; box-shadow: 0 6px 18px rgba(210,105,58,.10)">
+<div style="display: flex; justify-content: space-between; align-items: center">
+<span style="font-family: 'Noto Sans SC', sans-serif; font-size: 13px; font-weight: 600; color: #A8451B">段落排序 · 请将 A–E 排成通顺的短文</span>
+<span style="font-size: 11px; color: #6B6680">5 items</span>
+</div>
+<div style="display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px">
+<sc-for list="{{slots}}" as="sl" hint-placeholder-count="5">
+<div style="background: #FFF7F2; border: 1px solid #F3D6C6; border-radius: 10px; padding: 5px 4px; display: flex; flex-direction: column; align-items: center; gap: 1px">
+<span style="font-size: 10px; font-weight: 600; color: #6B6680">{{sl.qNum}}</span>
+<span style="font: 600 14px 'Space Grotesk', sans-serif; color: #A8451B">{{sl.letter}}</span>
+</div>
+</sc-for>
+</div>
+</section>
+
+<div role="list" aria-label="Reorderable paragraphs A to E" style="display: flex; flex-direction: column; gap: 8px">
+<sc-for list="{{cards}}" as="c" hint-placeholder-count="5">
+<div role="listitem" style="background: #FFFFFF; border-radius: 16px; border: 1.5px solid #EFE2DA; padding: 9px 10px; display: flex; align-items: center; gap: 9px; box-shadow: 0 3px 10px rgba(210,105,58,.06)">
+<div style="display: flex; flex-direction: column; align-items: center; gap: 3px; flex-shrink: 0">
+<span style="width: 28px; height: 28px; border-radius: 14px; background: #FFF0E6; color: #A8451B; font: 600 13px 'Space Grotesk', sans-serif; display: flex; align-items: center; justify-content: center">{{c.letter}}</span>
+<span style="font-size: 10px; font-weight: 600; color: #6B6680">#{{c.qNum}}</span>
+</div>
+<p style="margin: 0; flex-grow: 1; font-family: 'Noto Sans SC', sans-serif; font-size: 14px; font-weight: 400; line-height: 1.48; color: #2A2640">{{c.text}}</p>
+<div style="display: flex; gap: 5px; flex-shrink: 0">
+<button onClick="{{c.up}}" aria-label="{{c.upAria}}" style="width: 44px; height: 44px; border-radius: 11px; border: 1px solid {{c.upBorder}}; background: {{c.upBg}}; display: flex; align-items: center; justify-content: center; cursor: {{c.upCursor}}">
+<svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="{{c.upStroke}}" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M18 15l-6-6-6 6"></path></svg>
+</button>
+<button onClick="{{c.down}}" aria-label="{{c.downAria}}" style="width: 44px; height: 44px; border-radius: 11px; border: 1px solid {{c.dnBorder}}; background: {{c.dnBg}}; display: flex; align-items: center; justify-content: center; cursor: {{c.dnCursor}}">
+<svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="{{c.dnStroke}}" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"></path></svg>
+</button>
+</div>
+</div>
+</sc-for>
+</div>
+
+<div style="margin-top: auto; display: flex; gap: 10px">
+<button onClick="{{resetOrder}}" style="height: 48px; flex: 1; border-radius: 14px; border: 1px solid #EED5C8; background: rgba(255,255,255,.9); font: 600 13.5px Inter, sans-serif; color: #2A2640; cursor: pointer">Reset order</button>
+<a href="TestMeMockWriteChar.dc.html" style="height: 48px; flex: 1.7; border-radius: 14px; background: #B5481B; color: #FFFFFF; text-decoration: none; display: flex; align-items: center; justify-content: center; font: 600 14.5px Inter, sans-serif; box-shadow: 0 5px 14px rgba(181,72,27,.22)">Next: Write char →</a>
+</div>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(p) {
+    super(p);
+    this.paragraphs = {
+      A: '后来，随着市场需求不断变化，他们决定重新设计产品。',
+      B: '新产品推出后，因为实用又环保，很快受到消费者欢迎。',
+      C: '最初，这家企业只生产简单的日常用品，规模很小。',
+      D: '如今，它已经发展成为行业内具有影响力的品牌。',
+      E: '为了提高质量，团队花了两年时间进行研究，并反复测试。'
+    };
+    this.initial = ['A', 'B', 'C', 'D', 'E'];
+    this.timer = null;
+    this.state = { order: ['A', 'B', 'C', 'D', 'E'], secLeft: 1575 };
+    this.resetOrder = () => this.setState({ order: this.initial.slice() });
+  }
+  componentDidMount() {
+    var self = this;
+    this.timer = setInterval(function () {
+      if (self.state.secLeft > 0) self.setState({ secLeft: self.state.secLeft - 1 });
+    }, 1000);
+  }
+  componentWillUnmount() { if (this.timer) { clearInterval(this.timer); this.timer = null; } }
+  swap(i, j) {
+    if (j < 0 || j >= this.state.order.length) return;
+    var next = this.state.order.slice();
+    var tmp = next[i]; next[i] = next[j]; next[j] = tmp;
+    this.setState({ order: next });
+  }
+  renderVals() {
+    var self = this, st = this.state;
+    var mins = Math.floor(st.secLeft / 60), secs = st.secLeft % 60;
+    var sectionTimer = mins + ':' + (secs < 10 ? '0' : '') + secs;
+    var slots = st.order.map(function (letter, i) {
+      return { qNum: 46 + i, letter: letter };
+    });
+    var cards = st.order.map(function (letter, i) {
+      var canUp = i > 0, canDn = i < st.order.length - 1;
+      return {
+        letter: letter, qNum: 46 + i, text: self.paragraphs[letter],
+        upAria: 'Move paragraph ' + letter + ' up',
+        downAria: 'Move paragraph ' + letter + ' down',
+        up: function () { if (canUp) self.swap(i, i - 1); },
+        down: function () { if (canDn) self.swap(i, i + 1); },
+        upBg: canUp ? '#FFF7F2' : '#F6F4FA',
+        upBorder: canUp ? '#F0CBB6' : '#ECE8F2',
+        upStroke: canUp ? '#A8451B' : '#C4BFD1',
+        upCursor: canUp ? 'pointer' : 'default',
+        dnBg: canDn ? '#FFF7F2' : '#F6F4FA',
+        dnBorder: canDn ? '#F0CBB6' : '#ECE8F2',
+        dnStroke: canDn ? '#A8451B' : '#C4BFD1',
+        dnCursor: canDn ? 'pointer' : 'default'
+      };
+    });
+    return {
+      sectionTimer: sectionTimer,
+      slots: slots,
+      cards: cards,
+      resetOrder: this.resetOrder
+    };
+  }
+}
+</script>
+</body>
+</html>

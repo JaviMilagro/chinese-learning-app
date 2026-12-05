@@ -1,0 +1,264 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Test Me · HSK Mock Score Report</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=Space+Grotesk:wght@500;600&amp;family=Noto+Sans+SC:wght@400;500;600&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#FFF2EA}
+a{color:#A8451B}a:hover{color:#863512}
+</style>
+</helmet>
+<div style="position: relative; isolation: isolate; overflow: hidden; width: 390px; height: 844px; box-sizing: border-box; background: linear-gradient(160deg, #FFF2EA 0%, #FFD9C6 100%); font-family: Inter, system-ui, sans-serif; color: #2A2640; display: flex; flex-direction: column; padding: 44px 18px 18px; gap: 10px">
+
+<svg aria-hidden="true" width="260" height="260" viewBox="0 0 200 200" style="position: absolute; z-index: -1; right: -80px; bottom: -56px">
+<circle cx="100" cy="100" r="96" fill="none" stroke="#E07A4B" stroke-opacity=".12" stroke-width="10"></circle>
+<circle cx="100" cy="100" r="68" fill="none" stroke="#E07A4B" stroke-opacity=".16" stroke-width="10"></circle>
+<circle cx="100" cy="100" r="40" fill="rgba(255,255,255,.32)" stroke="#E07A4B" stroke-opacity=".20" stroke-width="10"></circle>
+</svg>
+
+<header style="display: flex; align-items: center; gap: 10px">
+<a href="TestMe.dc.html" aria-label="Back to Test Me" style="width: 44px; height: 44px; border-radius: 22px; background: #FFFFFF; display: flex; align-items: center; justify-content: center; box-shadow: 0 2px 8px rgba(210,105,58,.14); flex-shrink: 0">
+<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#2A2640" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"></path></svg>
+</a>
+<div style="display: flex; flex-direction: column; flex-grow: 1">
+<span style="font-size: 10.5px; font-weight: 600; color: #A8451B; letter-spacing: .06em">{{reportHeader}}</span>
+<h1 style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 20px; font-weight: 600">Score report</h1>
+</div>
+<span style="padding: 5px 9px; border-radius: 10px; background: rgba(255,255,255,.88); font: 600 11px Inter, sans-serif; color: #57526B">Estimated</span>
+</header>
+
+<div role="tablist" aria-label="Preview score report by HSK level" style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 5px; background: rgba(255,255,255,.65); border-radius: 13px; padding: 3px">
+<sc-for list="{{levelTabs}}" as="lt" hint-placeholder-count="4">
+<button role="tab" aria-selected="{{lt.on}}" onClick="{{lt.pick}}" style="height: 44px; border: 0; border-radius: 10px; background: {{lt.bg}}; box-shadow: {{lt.shadow}}; font: 600 11.5px Inter, sans-serif; color: {{lt.col}}; cursor: pointer">{{lt.label}}</button>
+</sc-for>
+</div>
+
+<section style="background: #FFFFFF; border-radius: 20px; border: 1.5px solid #F1C4AC; padding: 13px 15px; display: flex; flex-direction: column; gap: 10px; box-shadow: 0 8px 22px rgba(210,105,58,.12)">
+<div style="display: flex; align-items: flex-start; justify-content: space-between; gap: 8px">
+<div style="display: flex; flex-direction: column; gap: 2px">
+<span style="font-size: 10.5px; font-weight: 600; color: #6B6680; letter-spacing: .05em">OFFICIAL-STYLE ESTIMATE (NOT CTI SCALING)</span>
+<div style="display: flex; align-items: baseline; gap: 6px">
+<span style="font-family: 'Space Grotesk', sans-serif; font-size: 28px; font-weight: 600; color: #2A2640; line-height: 1.05">{{totalBig}}</span>
+<span style="font-size: 13px; font-weight: 600; color: #6B6680">{{totalSub}}</span>
+</div>
+</div>
+<span style="padding: 4px 9px; border-radius: 9px; background: {{verdictBg}}; color: {{verdictCol}}; font: 600 11px Inter, sans-serif; text-align: right; flex-shrink: 0">{{verdictText}}</span>
+</div>
+
+<div style="display: grid; grid-template-columns: repeat({{scoreCols}}, minmax(0, 1fr)); gap: 7px">
+<sc-for list="{{sectionScores}}" as="sc" hint-placeholder-count="3">
+<div style="background: #FFF8F4; border: 1px solid #F4DFD3; border-radius: 12px; padding: 7px 8px; display: flex; flex-direction: column; gap: 3px">
+<span style="font-size: 10.5px; font-weight: 600; color: #6B6680">{{sc.name}}</span>
+<div style="display: flex; align-items: baseline; gap: 2px">
+<span style="font-family: 'Space Grotesk', sans-serif; font-size: 17px; font-weight: 600; color: #2A2640">{{sc.val}}</span>
+<span style="font-size: 10.5px; color: #6B6680">/100</span>
+</div>
+<div style="height: 4px; border-radius: 2px; background: #F0DED4; overflow: hidden">
+<div style="width: {{sc.pct}}; height: 100%; background: {{sc.bar}}; border-radius: 2px"></div>
+</div>
+</div>
+</sc-for>
+</div>
+
+<span style="font-size: 11px; color: #57526B; line-height: 1.35">{{passNote}}</span>
+</section>
+
+<section style="background: #FFFFFF; border-radius: 18px; border: 1px solid #F2DED2; padding: 11px 14px; display: flex; flex-direction: column; gap: 7px; box-shadow: 0 4px 14px rgba(210,105,58,.08)">
+<div style="display: flex; justify-content: space-between; align-items: center">
+<span style="font-size: 10.5px; font-weight: 600; color: #6B6680; letter-spacing: .06em">PER-PART ACCURACY</span>
+<span style="font-size: 11px; color: #A8451B; font-weight: 600">Teaching layer</span>
+</div>
+<sc-for list="{{parts}}" as="pt" hint-placeholder-count="4">
+<div style="display: flex; align-items: center; gap: 8px">
+<span style="width: 144px; font-size: 12px; font-weight: 500; color: #2A2640; flex-shrink: 0">{{pt.label}}</span>
+<div style="flex-grow: 1; height: 6px; border-radius: 3px; background: #F5ECE7; overflow: hidden">
+<div style="width: {{pt.pct}}; height: 100%; background: {{pt.bar}}; border-radius: 3px"></div>
+</div>
+<span style="width: 44px; text-align: right; font-size: 11.5px; font-weight: 600; color: {{pt.col}}; flex-shrink: 0">{{pt.score}}</span>
+</div>
+</sc-for>
+</section>
+
+<sc-if value="{{hasWriting}}" hint-placeholder-val="{{ true }}">
+<a href="TestMeWritingFeedback.dc.html" style="text-decoration: none; color: #2A2640; background: #FFFFFF; border-radius: 16px; border: 1.5px solid #E07A4B; padding: 10px 13px; display: flex; align-items: center; justify-content: space-between; gap: 10px; box-shadow: 0 4px 12px rgba(210,105,58,.10)">
+<div style="display: flex; align-items: center; gap: 10px">
+<span style="width: 34px; height: 34px; border-radius: 10px; background: #FFF0E6; color: #B5481B; font: 600 13px 'Noto Sans SC', sans-serif; display: flex; align-items: center; justify-content: center; flex-shrink: 0">写</span>
+<div style="display: flex; flex-direction: column; gap: 1px">
+<span style="font-size: 13px; font-weight: 600">AI Writing Feedback · {{writingBadge}}</span>
+<span style="font-size: 11.5px; color: #6B6680">See criteria scores &amp; corrected Chinese</span>
+</div>
+</div>
+<svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#B5481B" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"></path></svg>
+</a>
+</sc-if>
+
+<section style="display: flex; flex-direction: column; gap: 7px">
+<div style="display: flex; justify-content: space-between; align-items: center; padding: 0 2px">
+<span style="font-size: 10.5px; font-weight: 600; color: #57526B; letter-spacing: .06em">MISSED ITEMS · REVIEW WITH PINYIN</span>
+<span style="font-size: 11px; font-weight: 600; color: #1F7A55">{{queueNote}}</span>
+</div>
+
+<sc-for list="{{missed}}" as="m" hint-placeholder-count="2">
+<div style="background: #FFFFFF; border-radius: 15px; border: 1px solid #F2DCD0; padding: 9px 11px; display: flex; flex-direction: column; gap: 5px; box-shadow: 0 3px 10px rgba(210,105,58,.06)">
+<div style="display: flex; align-items: center; justify-content: space-between; gap: 8px">
+<div style="display: flex; flex-direction: column; gap: 1px; min-width: 0">
+<div style="display: flex; align-items: baseline; gap: 6px; flex-wrap: wrap">
+<span style="font-family: 'Noto Sans SC', sans-serif; font-size: 16px; font-weight: 600; color: #2A2640">{{m.zh}}</span>
+<span style="font-size: 12px; font-weight: 500; color: #A8451B">{{m.py}}</span>
+</div>
+<span style="font-size: 11px; color: #6B6680">{{m.part}} · {{m.note}}</span>
+</div>
+<button onClick="{{m.toggle}}" aria-pressed="{{m.sent}}" style="height: 44px; padding: 0 10px; border-radius: 11px; border: 1.5px solid {{m.border}}; background: {{m.bg}}; font: 600 11.5px Inter, sans-serif; color: {{m.col}}; cursor: pointer; flex-shrink: 0">{{m.btnText}}</button>
+</div>
+</div>
+</sc-for>
+</section>
+
+<div style="margin-top: auto; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px">
+<a href="TestMeFeedback.dc.html" style="height: 46px; border-radius: 14px; background: rgba(255,255,255,.92); border: 1px solid #EED5C8; color: #2A2640; text-decoration: none; display: flex; align-items: center; justify-content: center; font: 600 14px Inter, sans-serif">Retest missed</a>
+<a href="TestMe.dc.html" style="height: 46px; border-radius: 14px; background: #B5481B; color: #FFFFFF; text-decoration: none; display: flex; align-items: center; justify-content: center; font: 600 14px Inter, sans-serif; box-shadow: 0 5px 14px rgba(181,72,27,.22)">New mock</a>
+</div>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(p) {
+    super(p);
+    this.reports = [
+      {
+        label: 'HSK 1', header: 'HSK 1 · FULL MOCK · 31M 40S',
+        totalBig: '165', totalSub: '/ 200 (Est.)',
+        verdictText: 'Pass ≥ 120', verdictBg: '#E3F4EB', verdictCol: '#1F7A55',
+        passNote: 'Official HSK 1 pass line is 120 / 200 (no Writing section).',
+        cols: 2, hasWriting: false, writingBadge: '',
+        scores: [
+          { name: 'Listening', val: 85, pct: '85%', bar: '#2FA36B' },
+          { name: 'Reading', val: 80, pct: '80%', bar: '#2FA36B' }
+        ],
+        parts: [
+          { label: 'L1 Picture choice', score: '5 / 5', pct: '100%', bar: '#2FA36B', col: '#1F7A55' },
+          { label: 'L2–L4 Dialogues', score: '12 / 15', pct: '80%', bar: '#2FA36B', col: '#1F7A55' },
+          { label: 'R1–R2 Picture/Reply', score: '8 / 10', pct: '80%', bar: '#2FA36B', col: '#1F7A55' },
+          { label: 'R3–R4 Bank & ★ Q', score: '8 / 10', pct: '80%', bar: '#E07A4B', col: '#A8451B' }
+        ]
+      },
+      {
+        label: 'HSK 3', header: 'HSK 3 · FULL MOCK · 71M 15S',
+        totalBig: '234', totalSub: '/ 300 (Est.)',
+        verdictText: 'Pass ≥ 180', verdictBg: '#E3F4EB', verdictCol: '#1F7A55',
+        passNote: 'Official HSK 3 pass line is 180 / 300 (round(100 × correct / items)).',
+        cols: 3, hasWriting: true, writingBadge: '74 / 100',
+        scores: [
+          { name: 'Listening', val: 83, pct: '83%', bar: '#2FA36B' },
+          { name: 'Reading', val: 77, pct: '77%', bar: '#2FA36B' },
+          { name: 'Writing', val: 74, pct: '74%', bar: '#E07A4B' }
+        ],
+        parts: [
+          { label: 'L1 Picture match', score: '9 / 10', pct: '90%', bar: '#2FA36B', col: '#1F7A55' },
+          { label: 'L2–L3 Dialogues', score: '16 / 20', pct: '80%', bar: '#2FA36B', col: '#1F7A55' },
+          { label: 'R2 Word-bank gaps', score: '7 / 10', pct: '70%', bar: '#E07A4B', col: '#A8451B' },
+          { label: 'W1–W2 Char & Photo', score: '74 est.', pct: '74%', bar: '#E07A4B', col: '#A8451B' }
+        ]
+      },
+      {
+        label: 'HSK 5', header: 'HSK 5 · FULL MOCK · 98M 10S',
+        totalBig: '215', totalSub: '/ 300 (Est.)',
+        verdictText: 'No official pass', verdictBg: '#F4F1FA', verdictCol: '#57526B',
+        passNote: 'No official pass mark is stated for HSK 5–6; 180 / 300 is a common benchmark.',
+        cols: 3, hasWriting: true, writingBadge: '72 / 100',
+        scores: [
+          { name: 'Listening', val: 74, pct: '74%', bar: '#2FA36B' },
+          { name: 'Reading', val: 69, pct: '69%', bar: '#E07A4B' },
+          { name: 'Writing', val: 72, pct: '72%', bar: '#E07A4B' }
+        ],
+        parts: [
+          { label: 'L1–L2 Dialogues/Talks', score: '26 / 35', pct: '74%', bar: '#2FA36B', col: '#1F7A55' },
+          { label: 'R1 Cloze passages', score: '7 / 10', pct: '70%', bar: '#E07A4B', col: '#A8451B' },
+          { label: 'R2 Paragraph order', score: '6 / 10', pct: '60%', bar: '#D4573B', col: '#B5333A' },
+          { label: 'W1–W2 Story & Essay', score: '72 est.', pct: '72%', bar: '#E07A4B', col: '#A8451B' }
+        ]
+      },
+      {
+        label: '7–9', header: 'HSK 7–9 · FULL MOCK · 192M',
+        totalBig: 'HSK 7', totalSub: 'Band (Estimated)',
+        verdictText: 'IRT band · no pass/fail', verdictBg: '#F4F1FA', verdictCol: '#57526B',
+        passNote: 'HSK 7–9 reports five 0–100 scores and a level band (<7, 7, 8, or 9), not pass/fail.',
+        cols: 5, hasWriting: true, writingBadge: '70 / 100',
+        scores: [
+          { name: 'List.', val: 78, pct: '78%', bar: '#2FA36B' },
+          { name: 'Read.', val: 75, pct: '75%', bar: '#2FA36B' },
+          { name: 'Write', val: 70, pct: '70%', bar: '#E07A4B' },
+          { name: 'Trans.', val: 72, pct: '72%', bar: '#E07A4B' },
+          { name: 'Speak', val: 74, pct: '74%', bar: '#2FA36B' }
+        ],
+        parts: [
+          { label: 'L1 True/False/NM', score: '8 / 10', pct: '80%', bar: '#2FA36B', col: '#1F7A55' },
+          { label: 'R2 Paragraph order', score: '4 / 5', pct: '80%', bar: '#2FA36B', col: '#1F7A55' },
+          { label: 'R3 ≤10字 short ans.', score: '10 / 14', pct: '71%', bar: '#E07A4B', col: '#A8451B' },
+          { label: 'W1–W2 Chart & Essay', score: '70 est.', pct: '70%', bar: '#E07A4B', col: '#A8451B' }
+        ]
+      }
+    ];
+    this.missedDefs = [
+      { id: 'tigao', zh: '提高', py: 'tígāo', part: 'R2 Word bank', dest: 'vocab', note: 'to improve/raise (missed Q42)' },
+      { id: 'l2q18', zh: '刚才发现手机忘了', py: 'gāngcái fāxiàn…', part: 'R2 Gap Q45', dest: 'retest', note: 'Picked 应该 instead of 发现 (discover)' }
+    ];
+    this.state = { repIdx: 1, sent: { tigao: false, l2q18: true } };
+  }
+  renderVals() {
+    var self = this, st = this.state;
+    var r = this.reports[st.repIdx];
+    var levelTabs = this.reports.map(function (rep, i) {
+      var on = i === st.repIdx;
+      return {
+        label: rep.label, on: on,
+        bg: on ? '#FFFFFF' : 'transparent',
+        shadow: on ? '0 2px 6px rgba(210,105,58,.15)' : 'none',
+        col: on ? '#A8451B' : '#57526B',
+        pick: function () { self.setState({ repIdx: i }); }
+      };
+    });
+    var sentCount = 0;
+    var missed = this.missedDefs.map(function (m) {
+      var on = !!st.sent[m.id];
+      if (on) sentCount++;
+      var isVocab = m.dest === 'vocab';
+      return {
+        zh: m.zh, py: m.py, part: m.part, note: m.note, sent: on,
+        btnText: isVocab ? (on ? 'In Vocab ✓' : 'Save to Vocab') : (on ? 'In Retest ✓' : 'Add to Retest'),
+        bg: on ? '#E3F4EB' : '#FFF6F1',
+        border: on ? '#2FA36B' : '#F0C6B0',
+        col: on ? '#1F7A55' : '#A8451B',
+        toggle: function () {
+          var next = Object.assign({}, st.sent);
+          next[m.id] = !on;
+          self.setState({ sent: next });
+        }
+      };
+    });
+    return {
+      reportHeader: r.header,
+      levelTabs: levelTabs,
+      totalBig: r.totalBig, totalSub: r.totalSub,
+      verdictText: r.verdictText, verdictBg: r.verdictBg, verdictCol: r.verdictCol,
+      passNote: r.passNote,
+      scoreCols: r.cols,
+      sectionScores: r.scores,
+      parts: r.parts,
+      hasWriting: r.hasWriting,
+      writingBadge: r.writingBadge,
+      missed: missed,
+      queueNote: sentCount + ' of 2 queued'
+    };
+  }
+}
+</script>
+</body>
+</html>

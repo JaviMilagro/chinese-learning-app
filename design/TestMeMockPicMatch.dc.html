@@ -1,0 +1,252 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Test Me · HSK 2 Reading (Picture Match A–F)</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=Space+Grotesk:wght@500;600&amp;family=Noto+Sans+SC:wght@400;500;600&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#FFF2EA}
+a{color:#A8451B}a:hover{color:#863512}
+</style>
+</helmet>
+<div style="position: relative; isolation: isolate; overflow: hidden; width: 390px; height: 844px; box-sizing: border-box; background: linear-gradient(160deg, #FFF2EA 0%, #FFD9C6 100%); font-family: Inter, system-ui, sans-serif; color: #2A2640; display: flex; flex-direction: column; padding: 48px 20px 20px; gap: 11px">
+
+<svg aria-hidden="true" width="260" height="260" viewBox="0 0 200 200" style="position: absolute; z-index: -1; right: -80px; bottom: -56px">
+<circle cx="100" cy="100" r="96" fill="none" stroke="#E07A4B" stroke-opacity=".12" stroke-width="10"></circle>
+<circle cx="100" cy="100" r="68" fill="none" stroke="#E07A4B" stroke-opacity=".16" stroke-width="10"></circle>
+<circle cx="100" cy="100" r="40" fill="rgba(255,255,255,.32)" stroke="#E07A4B" stroke-opacity=".20" stroke-width="10"></circle>
+</svg>
+
+<header style="display: flex; align-items: center; gap: 10px">
+<a href="TestMeMockTransition.dc.html" aria-label="Back to section break" style="width: 44px; height: 44px; border-radius: 22px; background: #FFFFFF; display: flex; align-items: center; justify-content: center; box-shadow: 0 2px 8px rgba(210,105,58,.14); flex-shrink: 0">
+<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#2A2640" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"></path></svg>
+</a>
+<div style="flex-grow: 1; display: flex; flex-direction: column; gap: 5px; min-width: 0">
+<div style="display: flex; justify-content: space-between; font-size: 11.5px; font-weight: 600">
+<span style="color: #A8451B; letter-spacing: .04em">HSK 2 · 阅读 第一部分</span>
+<span style="color: #57526B">第 {{activeNum}} / 25 题</span>
+</div>
+<div style="height: 6px; border-radius: 3px; background: rgba(255,255,255,.72); overflow: hidden">
+<div style="width: 20%; height: 100%; background: #E07A4B; border-radius: 3px"></div>
+</div>
+</div>
+<div style="height: 36px; padding: 0 10px; border-radius: 12px; background: #FFFFFF; border: 1px solid #F1C4AC; display: flex; align-items: center; gap: 5px; flex-shrink: 0">
+<svg aria-hidden="true" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#B5481B" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="13" r="8"></circle><path d="M12 9v4l2.5 2"></path></svg>
+<span style="font: 600 12.5px 'Space Grotesk', sans-serif; color: #2A2640">{{sectionTimer}}</span>
+</div>
+</header>
+
+<div role="tablist" aria-label="Reading part 1 questions" style="display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px">
+<sc-for list="{{navItems}}" as="n" hint-placeholder-count="5">
+<button role="tab" aria-selected="{{n.active}}" onClick="{{n.go}}" style="height: 44px; border-radius: 12px; border: 1.5px solid {{n.border}}; background: {{n.bg}}; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; cursor: pointer">
+<span style="font: 600 12px 'Space Grotesk', sans-serif; color: {{n.numCol}}">{{n.num}}</span>
+<span style="font: 600 11px Inter, sans-serif; color: {{n.ansCol}}">{{n.ans}}</span>
+</button>
+</sc-for>
+</div>
+
+<section style="background: #FFFFFF; border-radius: 22px; border: 1.5px solid #F1C4AC; padding: 14px 16px; display: flex; flex-direction: column; gap: 10px; box-shadow: 0 8px 24px rgba(210,105,58,.11)">
+<div style="display: flex; align-items: center; justify-content: space-between">
+<span style="font-family: 'Noto Sans SC', sans-serif; font-size: 13px; font-weight: 600; color: #A8451B">第 {{activeNum}} 题 · 看句子，选图片 (A–F，1项多余)</span>
+<span style="padding: 2px 8px; border-radius: 7px; background: #FFF0E6; font: 600 12px 'Space Grotesk', sans-serif; color: #A8451B">{{activeAnsLabel}}</span>
+</div>
+
+<div style="display: flex; flex-wrap: wrap; align-items: flex-end; gap: 6px 8px; padding: 6px 2px 2px">
+<sc-for list="{{tokens}}" as="tk" hint-placeholder-count="8">
+<span style="display: inline-flex; flex-direction: column; align-items: center; gap: 1px">
+<span style="font-size: 11px; font-weight: 500; color: #6B6680; line-height: 1.1; min-height: 12px">{{tk.py}}</span>
+<span style="font-family: 'Noto Sans SC', sans-serif; font-size: 20px; font-weight: 500; color: #2A2640; line-height: 1.2">{{tk.zh}}</span>
+</span>
+</sc-for>
+</div>
+</section>
+
+<div role="radiogroup" aria-label="Pictures A to F, one spare" style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 9px">
+
+<button role="radio" onClick="{{pickA}}" aria-checked="{{isA}}" aria-label="Picture A: raining outside" style="position: relative; padding: 8px; border-radius: 16px; border: 2px solid {{borderA}}; background: {{bgA}}; display: flex; flex-direction: column; align-items: center; gap: 5px; cursor: pointer; box-shadow: {{shadowA}}">
+<div style="width: 100%; display: flex; justify-content: space-between; align-items: center">
+<span style="width: 24px; height: 24px; border-radius: 12px; background: {{lBgA}}; color: {{lColA}}; font: 600 12px 'Space Grotesk', sans-serif; display: flex; align-items: center; justify-content: center">A</span>
+<span style="font-size: 10.5px; font-weight: 600; color: #6B6680">{{usedA}}</span>
+</div>
+<svg aria-hidden="true" width="84" height="72" viewBox="0 0 84 72" fill="none">
+<rect width="84" height="72" rx="10" fill="#EFF6FC"></rect>
+<path d="M22 30a10 10 0 0 1 19-3 8 8 0 0 1 15 3 7 7 0 0 1-1 14H24a7 7 0 0 1-2-14z" fill="#9BB5D4" stroke="#2A2640" stroke-width="1.8"></path>
+<path d="M28 50l-3 9M40 50l-3 9M52 50l-3 9M62 50l-3 9" stroke="#3B79C9" stroke-width="2.2" stroke-linecap="round"></path>
+</svg>
+</button>
+
+<button role="radio" onClick="{{pickB}}" aria-checked="{{isB}}" aria-label="Picture B: playing soccer" style="position: relative; padding: 8px; border-radius: 16px; border: 2px solid {{borderB}}; background: {{bgB}}; display: flex; flex-direction: column; align-items: center; gap: 5px; cursor: pointer; box-shadow: {{shadowB}}">
+<div style="width: 100%; display: flex; justify-content: space-between; align-items: center">
+<span style="width: 24px; height: 24px; border-radius: 12px; background: {{lBgB}}; color: {{lColB}}; font: 600 12px 'Space Grotesk', sans-serif; display: flex; align-items: center; justify-content: center">B</span>
+<span style="font-size: 10.5px; font-weight: 600; color: #6B6680">{{usedB}}</span>
+</div>
+<svg aria-hidden="true" width="84" height="72" viewBox="0 0 84 72" fill="none">
+<rect width="84" height="72" rx="10" fill="#EEF9F1"></rect>
+<rect x="0" y="52" width="84" height="20" rx="4" fill="#A9DCBA"></rect>
+<circle cx="42" cy="36" r="18" fill="#FFFFFF" stroke="#2A2640" stroke-width="2"></circle>
+<polygon points="42,27 49,33 46,41 38,41 35,33" fill="#2A2640"></polygon>
+<path d="M42 18v9M49 33l9-4M46 41l6 9M38 41l-6 9M35 33l-9-4" stroke="#2A2640" stroke-width="1.6"></path>
+</svg>
+</button>
+
+<button role="radio" onClick="{{pickC}}" aria-checked="{{isC}}" aria-label="Picture C: airplane flying" style="position: relative; padding: 8px; border-radius: 16px; border: 2px solid {{borderC}}; background: {{bgC}}; display: flex; flex-direction: column; align-items: center; gap: 5px; cursor: pointer; box-shadow: {{shadowC}}">
+<div style="width: 100%; display: flex; justify-content: space-between; align-items: center">
+<span style="width: 24px; height: 24px; border-radius: 12px; background: {{lBgC}}; color: {{lColC}}; font: 600 12px 'Space Grotesk', sans-serif; display: flex; align-items: center; justify-content: center">C</span>
+<span style="font-size: 10.5px; font-weight: 600; color: #6B6680">{{usedC}}</span>
+</div>
+<svg aria-hidden="true" width="84" height="72" viewBox="0 0 84 72" fill="none">
+<rect width="84" height="72" rx="10" fill="#EEF4FD"></rect>
+<path d="M14 54h20a6 6 0 0 0 0-12 7 7 0 0 0-13-2 6 6 0 0 0-7 14z" fill="#FFFFFF"></path>
+<path d="M18 40l46-16 6 2-18 11 4 14-6 2-7-11-12 4-4 8-4 1 1-9-8-3 2-3z" fill="#5A82D6" stroke="#2A2640" stroke-width="1.8" stroke-linejoin="round"></path>
+</svg>
+</button>
+
+<button role="radio" onClick="{{pickD}}" aria-checked="{{isD}}" aria-label="Picture D: cup of coffee" style="position: relative; padding: 8px; border-radius: 16px; border: 2px solid {{borderD}}; background: {{bgD}}; display: flex; flex-direction: column; align-items: center; gap: 5px; cursor: pointer; box-shadow: {{shadowD}}">
+<div style="width: 100%; display: flex; justify-content: space-between; align-items: center">
+<span style="width: 24px; height: 24px; border-radius: 12px; background: {{lBgD}}; color: {{lColD}}; font: 600 12px 'Space Grotesk', sans-serif; display: flex; align-items: center; justify-content: center">D</span>
+<span style="font-size: 10.5px; font-weight: 600; color: #6B6680">{{usedD}}</span>
+</div>
+<svg aria-hidden="true" width="84" height="72" viewBox="0 0 84 72" fill="none">
+<rect width="84" height="72" rx="10" fill="#FDF5EE"></rect>
+<ellipse cx="40" cy="56" rx="26" ry="5" fill="#DFC3AC"></ellipse>
+<rect x="22" y="28" width="32" height="26" rx="6" fill="#FFFFFF" stroke="#2A2640" stroke-width="2"></rect>
+<path d="M54 33h6a5 5 0 0 1 0 11h-6" stroke="#2A2640" stroke-width="2"></path>
+<rect x="26" y="32" width="24" height="7" rx="3" fill="#6F4428"></rect>
+<path d="M32 22c0-4 4-4 4-8M42 22c0-4 4-4 4-8" stroke="#B56A3F" stroke-width="1.8" stroke-linecap="round"></path>
+</svg>
+</button>
+
+<button role="radio" onClick="{{pickE}}" aria-checked="{{isE}}" aria-label="Picture E: city bus" style="position: relative; padding: 8px; border-radius: 16px; border: 2px solid {{borderE}}; background: {{bgE}}; display: flex; flex-direction: column; align-items: center; gap: 5px; cursor: pointer; box-shadow: {{shadowE}}">
+<div style="width: 100%; display: flex; justify-content: space-between; align-items: center">
+<span style="width: 24px; height: 24px; border-radius: 12px; background: {{lBgE}}; color: {{lColE}}; font: 600 12px 'Space Grotesk', sans-serif; display: flex; align-items: center; justify-content: center">E</span>
+<span style="font-size: 10.5px; font-weight: 600; color: #6B6680">{{usedE}}</span>
+</div>
+<svg aria-hidden="true" width="84" height="72" viewBox="0 0 84 72" fill="none">
+<rect width="84" height="72" rx="10" fill="#FFF7EB"></rect>
+<rect x="10" y="20" width="64" height="32" rx="7" fill="#E89A3C" stroke="#2A2640" stroke-width="2"></rect>
+<rect x="16" y="26" width="14" height="12" rx="2" fill="#FFFFFF" stroke="#2A2640" stroke-width="1.5"></rect>
+<rect x="35" y="26" width="14" height="12" rx="2" fill="#FFFFFF" stroke="#2A2640" stroke-width="1.5"></rect>
+<rect x="54" y="26" width="14" height="12" rx="2" fill="#FFFFFF" stroke="#2A2640" stroke-width="1.5"></rect>
+<circle cx="24" cy="54" r="6" fill="#2A2640"></circle>
+<circle cx="60" cy="54" r="6" fill="#2A2640"></circle>
+<circle cx="24" cy="54" r="2.2" fill="#FFFFFF"></circle>
+<circle cx="60" cy="54" r="2.2" fill="#FFFFFF"></circle>
+</svg>
+</button>
+
+<button role="radio" onClick="{{pickF}}" aria-checked="{{isF}}" aria-label="Picture F: person swimming in pool" style="position: relative; padding: 8px; border-radius: 16px; border: 2px solid {{borderF}}; background: {{bgF}}; display: flex; flex-direction: column; align-items: center; gap: 5px; cursor: pointer; box-shadow: {{shadowF}}">
+<div style="width: 100%; display: flex; justify-content: space-between; align-items: center">
+<span style="width: 24px; height: 24px; border-radius: 12px; background: {{lBgF}}; color: {{lColF}}; font: 600 12px 'Space Grotesk', sans-serif; display: flex; align-items: center; justify-content: center">F</span>
+<span style="font-size: 10.5px; font-weight: 600; color: #6B6680">{{usedF}}</span>
+</div>
+<svg aria-hidden="true" width="84" height="72" viewBox="0 0 84 72" fill="none">
+<rect width="84" height="72" rx="10" fill="#E9F7FB"></rect>
+<circle cx="52" cy="27" r="7" fill="#F7C9A9" stroke="#2A2640" stroke-width="1.8"></circle>
+<path d="M22 40l18-7 18 7" stroke="#2A2640" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"></path>
+<path d="M10 47c6-4 12-4 18 0s12 4 18 0 12-4 18 0 10 4 10 4" stroke="#2B93C7" stroke-width="2.4" stroke-linecap="round"></path>
+<path d="M10 57c6-4 12-4 18 0s12 4 18 0 12-4 18 0 10 4 10 4" stroke="#2B93C7" stroke-width="2.4" stroke-linecap="round"></path>
+</svg>
+</button>
+
+</div>
+
+<div style="margin-top: auto; display: flex; gap: 10px">
+<button onClick="{{prevItem}}" style="height: 48px; flex: 1; border-radius: 14px; border: 1px solid #EED5C8; background: rgba(255,255,255,.9); font: 600 14px Inter, sans-serif; color: #2A2640; cursor: pointer">← Prev</button>
+<a href="TestMeMockReplyMatch.dc.html" style="height: 48px; flex: 1.8; border-radius: 14px; background: #B5481B; color: #FFFFFF; text-decoration: none; display: flex; align-items: center; justify-content: center; font: 600 14.5px Inter, sans-serif; box-shadow: 0 5px 14px rgba(181,72,27,.22)">Next: Reply match →</a>
+</div>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(p) {
+    super(p);
+    this.items = [
+      { num: 26, tokens: [{ py: 'Wǒ', zh: '我' }, { py: 'měitiān', zh: '每天' }, { py: 'zǎoshang', zh: '早上' }, { py: 'dōu', zh: '都' }, { py: 'hē', zh: '喝' }, { py: 'kāfēi', zh: '咖啡' }, { py: '', zh: '。' }] },
+      { num: 27, tokens: [{ py: 'Tā', zh: '他' }, { py: 'xǐhuan', zh: '喜欢' }, { py: 'xīngqītiān', zh: '星期天' }, { py: 'hé', zh: '和' }, { py: 'péngyou', zh: '朋友' }, { py: 'yìqǐ', zh: '一起' }, { py: 'tī', zh: '踢' }, { py: 'zúqiú', zh: '足球' }, { py: '', zh: '。' }] },
+      { num: 28, tokens: [{ py: 'Míngtiān', zh: '明天' }, { py: 'wǒmen', zh: '我们' }, { py: 'yào', zh: '要' }, { py: 'qù', zh: '去' }, { py: 'jīchǎng', zh: '机场' }, { py: 'zuò', zh: '坐' }, { py: 'fēijī', zh: '飞机' }, { py: '', zh: '。' }] },
+      { num: 29, tokens: [{ py: 'Wàimiàn', zh: '外面' }, { py: 'xiàyǔ', zh: '下雨' }, { py: 'le', zh: '了' }, { py: '', zh: '，' }, { py: 'wǒmen', zh: '我们' }, { py: 'zài', zh: '在' }, { py: 'jiā', zh: '家' }, { py: 'xiūxi', zh: '休息' }, { py: 'ba', zh: '吧' }, { py: '', zh: '。' }] },
+      { num: 30, tokens: [{ py: 'Wǒ', zh: '我' }, { py: 'měitiān', zh: '每天' }, { py: 'zuò', zh: '坐' }, { py: 'gōngjiāochē', zh: '公交车' }, { py: 'qù', zh: '去' }, { py: 'xuéxiào', zh: '学校' }, { py: '', zh: '。' }] }
+    ];
+    this.timer = null;
+    this.state = { idx: 0, answers: { 0: 'D', 1: 'B', 2: null, 3: null, 4: null }, secLeft: 1452 };
+    this.pick = (letter) => {
+      var next = Object.assign({}, this.state.answers);
+      Object.keys(next).forEach((k) => { if (next[k] === letter) next[k] = null; });
+      next[this.state.idx] = letter;
+      var nextIdx = this.state.idx < this.items.length - 1 ? this.state.idx + 1 : this.state.idx;
+      this.setState({ answers: next, idx: nextIdx });
+    };
+    this.pickA = () => this.pick('A');
+    this.pickB = () => this.pick('B');
+    this.pickC = () => this.pick('C');
+    this.pickD = () => this.pick('D');
+    this.pickE = () => this.pick('E');
+    this.pickF = () => this.pick('F');
+    this.prevItem = () => this.setState({ idx: Math.max(0, this.state.idx - 1) });
+  }
+  componentDidMount() {
+    var self = this;
+    this.timer = setInterval(function () {
+      if (self.state.secLeft > 0) self.setState({ secLeft: self.state.secLeft - 1 });
+    }, 1000);
+  }
+  componentWillUnmount() { if (this.timer) { clearInterval(this.timer); this.timer = null; } }
+  renderVals() {
+    var self = this, st = this.state;
+    var mins = Math.floor(st.secLeft / 60), secs = st.secLeft % 60;
+    var sectionTimer = mins + ':' + (secs < 10 ? '0' : '') + secs;
+    var active = this.items[st.idx];
+    var usedBy = {};
+    this.items.forEach(function (it, i) { if (st.answers[i]) usedBy[st.answers[i]] = it.num; });
+    var navItems = this.items.map(function (it, i) {
+      var on = i === st.idx;
+      var ans = st.answers[i];
+      return {
+        num: it.num, ans: ans || '—', active: on,
+        border: on ? '#B5481B' : (ans ? '#B7E4CE' : '#EFE2DA'),
+        bg: on ? '#FFF0E6' : (ans ? '#EEF9F3' : '#FFFFFF'),
+        numCol: on ? '#A8451B' : '#57526B',
+        ansCol: ans ? '#1F7A55' : '#9A95AD',
+        go: function () { self.setState({ idx: i }); }
+      };
+    });
+    var picStyle = function (letter) {
+      var isCur = st.answers[st.idx] === letter;
+      var owner = usedBy[letter];
+      var usedOther = owner && !isCur;
+      return {
+        on: isCur,
+        used: owner ? ('#' + owner) : '',
+        border: isCur ? '#B5481B' : (usedOther ? '#E2DBD6' : '#EFE2DA'),
+        bg: isCur ? '#FFF6F0' : (usedOther ? '#FAF7F5' : '#FFFFFF'),
+        lBg: isCur ? '#B5481B' : (usedOther ? '#E8E3E0' : '#FFF0E6'),
+        lCol: isCur ? '#FFFFFF' : (usedOther ? '#6B6680' : '#A8451B'),
+        shadow: isCur ? '0 5px 14px rgba(181,72,27,.18)' : '0 2px 8px rgba(210,105,58,.06)'
+      };
+    };
+    var A = picStyle('A'), B = picStyle('B'), C = picStyle('C'), D = picStyle('D'), E = picStyle('E'), F = picStyle('F');
+    return {
+      sectionTimer: sectionTimer,
+      activeNum: active.num,
+      activeAnsLabel: st.answers[st.idx] ? ('Picked ' + st.answers[st.idx]) : 'Unanswered',
+      tokens: active.tokens,
+      navItems: navItems,
+      prevItem: this.prevItem,
+      pickA: this.pickA, isA: A.on, usedA: A.used, borderA: A.border, bgA: A.bg, lBgA: A.lBg, lColA: A.lCol, shadowA: A.shadow,
+      pickB: this.pickB, isB: B.on, usedB: B.used, borderB: B.border, bgB: B.bg, lBgB: B.lBg, lColB: B.lCol, shadowB: B.shadow,
+      pickC: this.pickC, isC: C.on, usedC: C.used, borderC: C.border, bgC: C.bg, lBgC: C.lBg, lColC: C.lCol, shadowC: C.shadow,
+      pickD: this.pickD, isD: D.on, usedD: D.used, borderD: D.border, bgD: D.bg, lBgD: D.lBg, lColD: D.lCol, shadowD: D.shadow,
+      pickE: this.pickE, isE: E.on, usedE: E.used, borderE: E.border, bgE: E.bg, lBgE: E.lBg, lColE: E.lCol, shadowE: E.shadow,
+      pickF: this.pickF, isF: F.on, usedF: F.used, borderF: F.border, bgF: F.bg, lBgF: F.lBg, lColF: F.lCol, shadowF: F.shadow
+    };
+  }
+}
+</script>
+</body>
+</html>

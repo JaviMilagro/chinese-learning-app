@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Test Me · HSK 4 Writing (Timed Composition)</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=Space+Grotesk:wght@500;600&amp;family=Noto+Sans+SC:wght@400;500;600&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#FFF2EA}
+a{color:#A8451B}a:hover{color:#863512}
+</style>
+</helmet>
+<div style="position: relative; isolation: isolate; overflow: hidden; width: 390px; height: 844px; box-sizing: border-box; background: linear-gradient(160deg, #FFF2EA 0%, #FFD9C6 100%); font-family: Inter, system-ui, sans-serif; color: #2A2640; display: flex; flex-direction: column; padding: 48px 20px 20px; gap: 11px">
+
+<svg aria-hidden="true" width="260" height="260" viewBox="0 0 200 200" style="position: absolute; z-index: -1; right: -80px; bottom: -56px">
+<circle cx="100" cy="100" r="96" fill="none" stroke="#E07A4B" stroke-opacity=".12" stroke-width="10"></circle>
+<circle cx="100" cy="100" r="68" fill="none" stroke="#E07A4B" stroke-opacity=".16" stroke-width="10"></circle>
+<circle cx="100" cy="100" r="40" fill="rgba(255,255,255,.32)" stroke="#E07A4B" stroke-opacity=".20" stroke-width="10"></circle>
+</svg>
+
+<header style="display: flex; align-items: center; gap: 10px">
+<a href="TestMeMockWriteSentence.dc.html" aria-label="Previous sample" style="width: 44px; height: 44px; border-radius: 22px; background: #FFFFFF; display: flex; align-items: center; justify-content: center; box-shadow: 0 2px 8px rgba(210,105,58,.14); flex-shrink: 0">
+<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#2A2640" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"></path></svg>
+</a>
+<div style="flex-grow: 1; display: flex; flex-direction: column; gap: 5px; min-width: 0">
+<div style="display: flex; justify-content: space-between; font-size: 11.5px; font-weight: 600">
+<span style="color: #A8451B; letter-spacing: .04em">HSK 4 · 书写 第二部分</span>
+<span style="color: #57526B">第 70 / 70 题</span>
+</div>
+<div style="height: 6px; border-radius: 3px; background: rgba(255,255,255,.72); overflow: hidden">
+<div style="width: 100%; height: 100%; background: #E07A4B; border-radius: 3px"></div>
+</div>
+</div>
+<div style="height: 36px; padding: 0 10px; border-radius: 12px; background: #FFFFFF; border: 1px solid #F1C4AC; display: flex; align-items: center; gap: 5px; flex-shrink: 0">
+<svg aria-hidden="true" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#B5481B" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="13" r="8"></circle><path d="M12 9v4l2.5 2"></path></svg>
+<span style="font: 600 12.5px 'Space Grotesk', sans-serif; color: #2A2640">{{sectionTimer}}</span>
+</div>
+</header>
+
+<section style="background: #FFFFFF; border-radius: 22px; border: 1.5px solid #F1C4AC; padding: 14px 16px; display: flex; flex-direction: column; gap: 8px; box-shadow: 0 8px 24px rgba(210,105,58,.11)">
+<div style="display: flex; justify-content: space-between; align-items: center">
+<span style="font-family: 'Noto Sans SC', sans-serif; font-size: 13px; font-weight: 600; color: #A8451B">第 70 题 · 短文写作</span>
+<span style="padding: 3px 9px; border-radius: 8px; background: #FFF0E6; font: 600 11.5px Inter, sans-serif; color: #A8451B">≥ 80 字 · No pinyin</span>
+</div>
+<p style="margin: 0; font-family: 'Noto Sans SC', sans-serif; font-size: 16.5px; font-weight: 500; line-height: 1.62; color: #2A2640">
+你最喜欢用什么方式学习中文？请写80字以上的文章，说说你的做法和原因。
+</p>
+</section>
+
+<section style="background: #FFFFFF; border-radius: 22px; border: 1.5px solid #EFE2DA; padding: 14px 15px; display: flex; flex-direction: column; gap: 10px; box-shadow: 0 6px 20px rgba(210,105,58,.09); flex-grow: 1">
+<div style="display: flex; justify-content: space-between; align-items: center; gap: 8px">
+<div style="display: flex; align-items: baseline; gap: 6px">
+<span style="font-family: 'Space Grotesk', sans-serif; font-size: 20px; font-weight: 600; color: {{countCol}}">{{charCount}}</span>
+<span style="font-size: 12.5px; font-weight: 600; color: #6B6680">/ 80 字</span>
+</div>
+<span style="padding: 4px 10px; border-radius: 9px; background: {{badgeBg}}; color: {{badgeCol}}; font: 600 11.5px Inter, sans-serif">{{badgeText}}</span>
+</div>
+
+<div style="height: 6px; border-radius: 3px; background: #F5ECE7; overflow: hidden">
+<div style="width: {{barPct}}; height: 100%; background: {{barCol}}; border-radius: 3px"></div>
+</div>
+
+<textarea value="{{text}}" onInput="{{onType}}" aria-label="Write a Chinese composition of at least 80 characters" placeholder="请在这里写80字以上的中文文章……" style="width: 100%; flex-grow: 1; min-height: 230px; box-sizing: border-box; resize: none; border-radius: 14px; border: 1.5px solid #EBD8CD; background: #FFFDFB; padding: 12px 13px; font-family: 'Noto Sans SC', Inter, sans-serif; font-size: 16px; line-height: 1.7; color: #2A2640; outline: none"></textarea>
+
+<div style="display: flex; justify-content: space-between; align-items: center; gap: 8px">
+<span style="font-size: 11.5px; color: #6B6680">Auto-submits at 0:00 · AI-marked</span>
+<div style="display: flex; gap: 6px">
+<button onClick="{{useShort}}" style="height: 44px; padding: 0 11px; border-radius: 10px; border: 1px solid #EFE2DA; background: #FFF8F4; font: 600 11.5px Inter, sans-serif; color: #57526B; cursor: pointer">Short draft</button>
+<button onClick="{{useFull}}" style="height: 44px; padding: 0 11px; border-radius: 10px; border: 1px solid #EFE2DA; background: #FFF8F4; font: 600 11.5px Inter, sans-serif; color: #57526B; cursor: pointer">Full draft</button>
+</div>
+</div>
+</section>
+
+<div style="display: flex; flex-direction: column; gap: 8px">
+<a href="TestMeMockResults.dc.html" style="height: 52px; border-radius: 16px; background: #B5481B; color: #FFFFFF; text-decoration: none; display: flex; align-items: center; justify-content: center; font: 600 16px Inter, sans-serif; box-shadow: 0 6px 16px rgba(181,72,27,.24)">Submit Writing &amp; view score report</a>
+</div>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(p) {
+    super(p);
+    this.fullSample = '我最喜欢每天早上听十分钟中文新闻，然后把不认识的词语记在本子上。晚上我会复习这些词，并试着用它们写句子。虽然刚开始时遇到了不少困难，但是坚持下来以后，我的听力和阅读都提高得很快。我觉得这种办法既简单又有效果。';
+    this.shortSample = '我最喜欢每天早上听中文新闻，然后把不认识的词语记在本子上。晚上我会复习这些词。';
+    this.timer = null;
+    this.state = { text: this.fullSample, secLeft: 1000 };
+    this.onType = (e) => this.setState({ text: e.target ? e.target.value : '' });
+    this.useShort = () => this.setState({ text: this.shortSample });
+    this.useFull = () => this.setState({ text: this.fullSample });
+  }
+  componentDidMount() {
+    var self = this;
+    this.timer = setInterval(function () {
+      if (self.state.secLeft > 0) self.setState({ secLeft: self.state.secLeft - 1 });
+    }, 1000);
+  }
+  componentWillUnmount() { if (this.timer) { clearInterval(this.timer); this.timer = null; } }
+  renderVals() {
+    var st = this.state;
+    var mins = Math.floor(st.secLeft / 60), secs = st.secLeft % 60;
+    var sectionTimer = mins + ':' + (secs < 10 ? '0' : '') + secs;
+    var count = (st.text || '').replace(/\s+/g, '').length;
+    var target = 80;
+    var reached = count >= target;
+    var pct = Math.min(100, Math.round((count / target) * 100)) + '%';
+    return {
+      sectionTimer: sectionTimer,
+      text: st.text,
+      onType: this.onType,
+      useShort: this.useShort,
+      useFull: this.useFull,
+      charCount: count,
+      countCol: reached ? '#1F7A55' : '#A8451B',
+      badgeText: reached ? 'Minimum reached ✓' : ((target - count) + ' more needed'),
+      badgeBg: reached ? '#E3F4EB' : '#FFF0E6',
+      badgeCol: reached ? '#1F7A55' : '#A8451B',
+      barPct: pct,
+      barCol: reached ? '#2FA36B' : '#E07A4B'
+    };
+  }
+}
+</script>
+</body>
+</html>
