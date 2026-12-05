@@ -192,3 +192,13 @@ All level lists use the 7 official HSK 3.0 (2025) levels (`data/hsk/2025/`) and 
 3. **Talk To Me transcript retention window:** `docs/architecture.md` notes Talk To Me transcripts are deleted after a fixed period *(to decide)*. Once that exact duration is chosen (e.g., 24 hours, 7 days, or 30 days), we should replace *"a short retention window"* in `SignIn.dc.html` and `Profile.dc.html`'s Privacy sheets with the exact number of days for EU GDPR clarity.
 4. **Magic-link sign-in for existing Google users (account linking):** If a learner originally signed up with Google (`maya@gmail.com`) and later uses the email magic-link fallback with the same address, Supabase automatically links identities by default — confirm we want automatic linking enabled so learners never end up with two separate accounts.
 5. **Re-taking the placement test from Profile:** Should there be a cooldown (e.g., once per 7 days) on taking the placement test from `ProfileLevels.dc.html` to jump multiple levels, so learners still feel motivated to pass level mocks rather than repeatedly retrying placement?
+
+## Decisions (product owner, 5 Dec 2026)
+
+These answer the open questions above and override anything that disagrees.
+
+1. **Moving down and back up:** the app stores `highest_unlocked_level`. Returning to any level up to it is free; going above it needs a passed mock or placement test.
+2. **High levels at onboarding:** any level can be chosen. From HSK 4 upward the app suggests the placement test, but does not require it.
+3. **Talk To Me transcripts:** deleted 7 days after the session. Both privacy sheets say "7 days".
+4. **Google and email link with the same address:** one account (Supabase identity linking on a verified email).
+5. **Placement re-test from Profile:** at most once every 3 days.
