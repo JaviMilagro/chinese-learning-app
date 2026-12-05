@@ -32,7 +32,7 @@ Each word appears **once per reading**, filed under the lowest level that introd
 - Meanings come from CC-CEDICT, a dictionary, so some are long or list rare senses. They are fine for search and reference; the app should show learners a shorter, curated meaning.
 - Pinyin is the citation form (`yī`, `bù`); some idioms use the source's sandhi spelling (`yìsī-bùgǒu`).
 - Traditional characters are left out: the source's traditional column often holds a variant instead (花 → 蘤, 是 → 昰).
-- In `2021/`, 9 words have no meaning in the source (一下儿, 快点儿, 干吗, 老头儿, 一个劲儿, 兜儿, 火暴, 馅儿). The other gaps were filled from the 2025 data.
+- In `2021/`, 8 words have no meaning in the source (一下儿, 快点儿, 干吗, 老头儿, 一个劲儿, 兜儿, 火暴, 馅儿). The other gaps were filled from the 2025 data.
 
 ## Source and license
 
