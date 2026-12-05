@@ -29,7 +29,7 @@ a{color:#178067}a:hover{color:#11614E}
 </header>
 
 <section style="background: #FFFFFF; border-radius: 20px; padding: 12px 14px; display: flex; align-items: center; gap: 12px; box-shadow: 0 4px 16px rgba(31,158,128,.09); flex-shrink: 0">
-<button onClick="{{toggleAudio}}" aria-label="{{audioAria}}" style="width: 44px; height: 44px; border-radius: 22px; border: 0; background: #1F9E80; display: flex; align-items: center; justify-content: center; cursor: pointer; flex-shrink: 0">
+<button onClick="{{toggleAudio}}" aria-label="{{audioAria}}" style="width: 44px; height: 44px; border-radius: 22px; border: 0; background: #157A62; display: flex; align-items: center; justify-content: center; cursor: pointer; flex-shrink: 0">
 <sc-if value="{{replaying}}" hint-placeholder-val="{{ false }}">
 <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="#FFFFFF"><rect x="6" y="5" width="4.5" height="14" rx="1.5"></rect><rect x="13.5" y="5" width="4.5" height="14" rx="1.5"></rect></svg>
 </sc-if>
@@ -45,14 +45,14 @@ a{color:#178067}a:hover{color:#11614E}
 </section>
 
 <section style="background: #FFFFFF; border-radius: 24px; padding: 18px; display: flex; flex-direction: column; gap: 8px; box-shadow: 0 6px 20px rgba(31,158,128,.10); flex-shrink: 0">
-<span style="font-size: 11px; font-weight: 600; color: #178067; letter-spacing: .06em">{{qTag}}</span>
+<span style="font-size: 11px; font-weight: 600; color: #146E58; letter-spacing: .06em">{{qTag}}</span>
 <h1 style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 20px; font-weight: 600; line-height: 1.25">{{qPrompt}}</h1>
 <span style="font-size: 13px; color: #6B6680">{{qHint}}</span>
 </section>
 
 <div role="radiogroup" aria-label="Answer choices" style="display: flex; flex-direction: column; gap: 10px">
 <sc-for list="{{options}}" as="opt" hint-placeholder-count="4">
-<button onClick="{{opt.choose}}" aria-pressed="{{opt.selected}}" style="min-height: 54px; width: 100%; border-radius: 16px; border: 1.5px solid {{opt.border}}; background: {{opt.bg}}; padding: 10px 14px; display: flex; align-items: center; gap: 12px; text-align: left; cursor: pointer; box-shadow: 0 2px 10px rgba(31,158,128,.06)">
+<button role="radio" aria-checked="{{opt.selected}}" onClick="{{opt.choose}}" style="min-height: 54px; width: 100%; border-radius: 16px; border: 1.5px solid {{opt.border}}; background: {{opt.bg}}; padding: 10px 14px; display: flex; align-items: center; gap: 12px; text-align: left; cursor: {{opt.cursor}}; box-shadow: 0 2px 10px rgba(31,158,128,.06)">
 <span style="width: 28px; height: 28px; border-radius: 14px; background: {{opt.letterBg}}; color: {{opt.letterColor}}; font: 600 13px Inter, sans-serif; display: flex; align-items: center; justify-content: center; flex-shrink: 0">{{opt.letter}}</span>
 <span style="font: 500 14px Inter, sans-serif; line-height: 1.35; color: #2A2640; flex-grow: 1">{{opt.text}}</span>
 </button>
@@ -60,19 +60,23 @@ a{color:#178067}a:hover{color:#11614E}
 </div>
 
 <sc-if value="{{hasAnswered}}" hint-placeholder-val="{{ false }}">
-<div style="background: {{fbBg}}; border: 1.5px solid {{fbBorder}}; border-radius: 18px; padding: 12px 14px; display: flex; flex-direction: column; gap: 4px">
+<div style="background: {{fbBg}}; border: 1.5px solid {{fbBorder}}; border-radius: 18px; padding: 11px 14px; display: flex; flex-direction: column; gap: 3px">
 <span style="font-size: 13px; font-weight: 600; color: {{fbColor}}">{{fbTitle}}</span>
 <span style="font-family: 'Noto Sans SC', sans-serif; font-size: 13px; color: #2A2640; line-height: 1.4">{{fbQuote}}</span>
-<span style="font-size: 12px; color: #6B6680">{{fbNote}}</span>
+<span style="font-size: 12px; color: #146E58; line-height: 1.35">{{fbQuotePy}}</span>
+<span style="font-size: 12px; color: #6B6680; line-height: 1.35">{{fbNote}}</span>
 </div>
 </sc-if>
 
 <div style="margin-top: auto; display: flex; flex-direction: column; gap: 8px; flex-shrink: 0">
 <sc-if value="{{showNextBtn}}" hint-placeholder-val="{{ true }}">
-<button onClick="{{goNext}}" style="height: 54px; border-radius: 18px; border: 0; background: {{nextBg}}; color: #FFFFFF; font: 600 16px Inter, sans-serif; cursor: pointer; box-shadow: 0 6px 18px rgba(31,158,128,.20)">{{nextLabel}}</button>
+<button onClick="{{goNext}}" style="height: 54px; border-radius: 18px; border: 0; background: {{nextBg}}; color: {{nextColor}}; font: 600 16px Inter, sans-serif; cursor: pointer; box-shadow: {{nextShadow}}">{{nextLabel}}</button>
+</sc-if>
+<sc-if value="{{showFinishLocked}}" hint-placeholder-val="{{ false }}">
+<button disabled="disabled" aria-disabled="true" style="height: 54px; border-radius: 18px; border: 0; background: #CFEAE0; color: #2A2640; font: 600 15px Inter, sans-serif; cursor: not-allowed">Select an answer to see results</button>
 </sc-if>
 <sc-if value="{{showFinishLink}}" hint-placeholder-val="{{ false }}">
-<a href="ListeningReview.dc.html" style="height: 54px; border-radius: 18px; background: #1F9E80; color: #FFFFFF; text-decoration: none; display: flex; align-items: center; justify-content: center; font: 600 16px Inter, sans-serif; box-shadow: 0 6px 18px rgba(31,158,128,.24)">See results &amp; transcript</a>
+<a href="ListeningReview.dc.html" style="height: 54px; border-radius: 18px; background: #157A62; color: #FFFFFF; text-decoration: none; display: flex; align-items: center; justify-content: center; font: 600 16px Inter, sans-serif; box-shadow: 0 6px 18px rgba(21,122,98,.24)">See results &amp; transcript</a>
 </sc-if>
 </div>
 
@@ -90,7 +94,8 @@ class Component extends DCLogic {
         correct: 1,
         options: ['Hot coffee', 'Green tea', 'Cold water', 'Milk tea'],
         quote: '我喝绿茶吧。· 那我也点一杯绿茶',
-        note: 'Both Ming and Lin order green tea (lǜchá).'
+        quotePy: 'Wǒ hē lǜchá ba. · Nà wǒ yě diǎn yī bēi lǜchá',
+        note: 'Both speakers (A and B) order green tea (绿茶 · lǜchá).'
       },
       {
         tag: 'QUESTION 2 · REASON',
@@ -104,7 +109,8 @@ class Component extends DCLogic {
           'He does not like the taste of coffee'
         ],
         quote: '下午喝咖啡的话，我晚上常常睡不着。',
-        note: 'Wǎnshang chángcháng shuì bu zháo — he often cannot fall asleep at night.'
+        quotePy: 'Xiàwǔ hē kāfēi dehuà, wǒ wǎnshang chángcháng shuì bu zháo.',
+        note: '晚上常常睡不着 (wǎnshang chángcháng shuì bu zháo) — he often cannot fall asleep at night.'
       },
       {
         tag: 'QUESTION 3 · NEXT PLAN',
@@ -118,7 +124,8 @@ class Component extends DCLogic {
           'To a restaurant for dinner'
         ],
         quote: '喝完茶我们去旁边的书店看看新书。',
-        note: 'Pángbiān de shūdiàn — the bookstore next door.'
+        quotePy: 'Hē wán chá wǒmen qù pángbiān de shūdiàn kànkan xīn shū.',
+        note: '旁边的书店 (pángbiān de shūdiàn) — the bookstore next door.'
       }
     ];
     this.state = { qIdx: 0, picked: null, replaying: false, slow: false };
@@ -142,7 +149,7 @@ class Component extends DCLogic {
       var right = i === q.correct;
       var bg = '#FFFFFF', border = '#E2F0EA', lBg = '#F1F8F5', lColor = '#146E58';
       if (hasAnswered && right) {
-        bg = '#E3F7EF'; border = '#1F9E80'; lBg = '#1F9E80'; lColor = '#FFFFFF';
+        bg = '#E3F7EF'; border = '#157A62'; lBg = '#157A62'; lColor = '#FFFFFF';
       } else if (hasAnswered && selected && !right) {
         bg = '#FDECE8'; border = '#C43E3E'; lBg = '#C43E3E'; lColor = '#FFFFFF';
       }
@@ -154,9 +161,14 @@ class Component extends DCLogic {
         border: border,
         letterBg: lBg,
         letterColor: lColor,
-        choose: function () { self.setState({ picked: i }); }
+        cursor: hasAnswered ? 'default' : 'pointer',
+        choose: function () {
+          if (self.state.picked !== null) return;
+          self.setState({ picked: i });
+        }
       };
     });
+    var clipLen = st.slow ? '0:37' : '0:28';
     return {
       progressText: (st.qIdx + 1) + ' / ' + this.questions.length,
       progressPct: Math.round(((st.qIdx + 1) / this.questions.length) * 100),
@@ -164,13 +176,13 @@ class Component extends DCLogic {
       notReplaying: !st.replaying,
       toggleAudio: this.toggleAudio,
       audioAria: st.replaying ? 'Pause clip replay' : 'Replay clip',
-      audioStatus: st.replaying ? (st.slow ? 'Replaying at 0.75×…' : 'Replaying at 1×…') : 'Tap to replay clip · 0:28',
-      audioStatusColor: st.replaying ? '#178067' : '#6B6680',
+      audioStatus: st.replaying ? (st.slow ? 'Replaying at 0.75×…' : 'Replaying at 1×…') : 'Tap to replay clip · ' + clipLen,
+      audioStatusColor: st.replaying ? '#146E58' : '#6B6680',
       toggleSpeed: this.toggleSpeed,
       speedLabel: st.slow ? '0.75×' : '1×',
       speedAria: st.slow ? 'Speed 0.75x, tap for 1x' : 'Speed 1x, tap for 0.75x',
       speedBg: st.slow ? '#E1F6EE' : '#F3FBF8',
-      speedBorder: st.slow ? '#1F9E80' : '#D3ECE3',
+      speedBorder: st.slow ? '#157A62' : '#D3ECE3',
       speedColor: st.slow ? '#146E58' : '#2A2640',
       qTag: q.tag,
       qPrompt: q.prompt,
@@ -182,11 +194,15 @@ class Component extends DCLogic {
       fbColor: isCorrect ? '#146E58' : '#B83B33',
       fbTitle: isCorrect ? 'Correct!' : 'Missed — listen closely to this phrase:',
       fbQuote: q.quote,
+      fbQuotePy: q.quotePy,
       fbNote: q.note,
       showNextBtn: !isLast,
-      showFinishLink: isLast,
+      showFinishLocked: isLast && !hasAnswered,
+      showFinishLink: isLast && hasAnswered,
       goNext: this.goNext,
-      nextBg: hasAnswered ? '#1F9E80' : '#7BC5B1',
+      nextBg: hasAnswered ? '#157A62' : '#CFEAE0',
+      nextColor: hasAnswered ? '#FFFFFF' : '#2A2640',
+      nextShadow: hasAnswered ? '0 6px 18px rgba(21,122,98,.24)' : 'none',
       nextLabel: hasAnswered ? 'Next question' : 'Skip to next question'
     };
   }

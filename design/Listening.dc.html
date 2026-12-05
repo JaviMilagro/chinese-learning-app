@@ -26,7 +26,7 @@ a{color:#178067}a:hover{color:#11614E}
 <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#2A2640" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"></path></svg>
 </a>
 <div style="display: flex; flex-direction: column; flex-grow: 1">
-<span style="font-family: 'Noto Sans SC', sans-serif; font-size: 13px; font-weight: 500; color: #178067; letter-spacing: .08em">听力 · tīnglì</span>
+<span style="font-family: 'Noto Sans SC', sans-serif; font-size: 13px; font-weight: 500; color: #146E58; letter-spacing: .08em">听力 · tīnglì</span>
 <h1 style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 26px; font-weight: 600; line-height: 1.15">Listening</h1>
 </div>
 <button onClick="{{cycleLevel}}" aria-label="{{levelAria}}" style="height: 44px; padding: 0 14px; border-radius: 22px; border: 1.5px solid #AEE2CF; background: #E3F7EF; font: 600 13px Inter, sans-serif; color: #146E58; display: flex; align-items: center; gap: 6px; cursor: pointer; flex-shrink: 0">
@@ -56,7 +56,7 @@ a{color:#178067}a:hover{color:#11614E}
 <div style="display: flex; align-items: center; gap: 12px">
 <div style="display: flex; flex-direction: column; gap: 2px; flex-grow: 1; min-width: 0">
 <span style="font-family: 'Space Grotesk', sans-serif; font-size: 18px; font-weight: 600; line-height: 1.2">{{c.titleEn}}</span>
-<span style="font-family: 'Noto Sans SC', sans-serif; font-size: 13px; color: #178067; font-weight: 500">{{c.titleZh}} <span style="font-family: Inter, sans-serif; color: #6B6680; font-weight: 400">· {{c.pinyin}}</span></span>
+<span style="font-family: 'Noto Sans SC', sans-serif; font-size: 13px; color: #146E58; font-weight: 500">{{c.titleZh}} <span style="font-family: Inter, sans-serif; color: #6B6680; font-weight: 400">· {{c.pinyin}}</span></span>
 </div>
 <div aria-hidden="true" style="width: 44px; height: 44px; border-radius: 22px; background: {{c.playBg}}; display: flex; align-items: center; justify-content: center; flex-shrink: 0">
 <svg width="18" height="18" viewBox="0 0 24 24" fill="{{c.playFill}}"><path d="M8 5.5v13l11-6.5-11-6.5z"></path></svg>
@@ -77,16 +77,29 @@ a{color:#178067}a:hover{color:#11614E}
 </sc-if>
 </div>
 
+<sc-if value="{{hasMissed}}" hint-placeholder-val="{{ true }}">
 <a href="ListeningReview.dc.html" style="text-decoration: none; color: #2A2640; background: #FFFFFF; border-radius: 20px; border: 1px solid #D9EEE5; padding: 14px 16px; display: flex; align-items: center; gap: 14px; box-shadow: 0 4px 14px rgba(31,158,128,.08); flex-shrink: 0">
 <div style="width: 44px; height: 44px; border-radius: 14px; background: #FFEAE4; display: flex; align-items: center; justify-content: center; flex-shrink: 0">
 <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#C43E3E" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7"></path><path d="M3 4v5h5"></path></svg>
 </div>
-<div style="display: flex; flex-direction: column; gap: 2px; flex-grow: 1">
+<div style="display: flex; flex-direction: column; gap: 2px; flex-grow: 1; min-width: 0">
 <span style="font-weight: 600; font-size: 15px">Review missed clips</span>
-<span style="font-size: 13px; color: #6B6680">1 clip with a missed phrase</span>
+<span style="font-size: 13px; color: #6B6680">{{missedSubtitle}}</span>
 </div>
 <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#6B6680" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"></path></svg>
 </a>
+</sc-if>
+<sc-if value="{{noMissed}}" hint-placeholder-val="{{ false }}">
+<div style="color: #2A2640; background: #FFFFFF; border-radius: 20px; border: 1px solid #D9EEE5; padding: 14px 16px; display: flex; align-items: center; gap: 14px; box-shadow: 0 4px 14px rgba(31,158,128,.08); flex-shrink: 0">
+<div style="width: 44px; height: 44px; border-radius: 14px; background: #E3F7EF; display: flex; align-items: center; justify-content: center; flex-shrink: 0">
+<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#146E58" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 13l4 4L19 7"></path></svg>
+</div>
+<div style="display: flex; flex-direction: column; gap: 2px; flex-grow: 1; min-width: 0">
+<span style="font-weight: 600; font-size: 15px">All caught up</span>
+<span style="font-size: 13px; color: #6B6680">No missed phrases in {{level}}</span>
+</div>
+</div>
+</sc-if>
 
 </div>
 </x-dc>
@@ -95,7 +108,7 @@ class Component extends DCLogic {
   constructor(p) {
     super(p);
     this.state = { filter: 'all', levelIdx: 2 };
-    this.levels = ['HSK 1', 'HSK 2', 'HSK 3', 'HSK 4'];
+    this.levels = ['HSK 1', 'HSK 2', 'HSK 3', 'HSK 4', 'HSK 5', 'HSK 6', 'HSK 7–9'];
     this.cycleLevel = () => this.setState({ levelIdx: (this.state.levelIdx + 1) % this.levels.length });
   }
   renderVals() {
@@ -118,44 +131,45 @@ class Component extends DCLogic {
         pick: function () { self.setState({ filter: t.id }); }
       };
     });
-    var allClips = [
-      {
-        id: 'cafe',
-        type: 'dialogue',
-        typeLabel: 'SHORT DIALOGUE',
-        titleEn: 'At the coffee shop',
-        titleZh: '在咖啡店',
-        pinyin: 'zài kāfēidiàn',
-        meta: '0:28 · 3 questions',
-        speakers: '2 speakers · Female & Male',
-        status: 'Recommended',
-        featured: true
-      },
-      {
-        id: 'daily',
-        type: 'sentences',
-        typeLabel: 'SINGLE SENTENCES',
-        titleEn: 'Everyday situations',
-        titleZh: '日常句子',
-        pinyin: 'rìcháng jùzi',
-        meta: '0:22 · 4 questions',
-        speakers: '1 speaker · 4 quick clips',
-        status: 'Unplayed',
-        featured: false
-      },
-      {
-        id: 'station',
-        type: 'story',
-        typeLabel: 'ANNOUNCEMENT',
-        titleEn: 'The train to Shanghai',
-        titleZh: '去上海的火车',
-        pinyin: 'qù Shànghǎi de huǒchē',
-        meta: '0:32 · 3 questions',
-        speakers: '1 speaker · Station PA',
-        status: '2 / 3 · Review',
-        featured: false
-      }
-    ];
+    var clipsByLevel = {
+      'HSK 1': [
+        { id: 'hsk1-rest', type: 'dialogue', typeLabel: 'SHORT DIALOGUE', titleEn: 'At the restaurant', titleZh: '在饭店', pinyin: 'zài fàndiàn', meta: '0:14 · 2 questions', speakers: '2 speakers · Female & Male', status: 'Recommended', featured: true, missed: false },
+        { id: 'hsk1-weather', type: 'sentences', typeLabel: 'SINGLE SENTENCES', titleEn: 'Weather today', titleZh: '今天的天气', pinyin: 'jīntiān de tiānqì', meta: '0:12 · 3 questions', speakers: '1 speaker · 3 quick clips', status: 'Unplayed', featured: false, missed: false },
+        { id: 'hsk1-fruit', type: 'story', typeLabel: 'MINI STORY', titleEn: 'Buying fruit', titleZh: '买水果', pinyin: 'mǎi shuǐguǒ', meta: '0:16 · 3 questions', speakers: '1 speaker · Narrator', status: 'Unplayed', featured: false, missed: false }
+      ],
+      'HSK 2': [
+        { id: 'hsk2-subway', type: 'dialogue', typeLabel: 'SHORT DIALOGUE', titleEn: 'Taking the subway', titleZh: '坐地铁', pinyin: 'zuò dìtiě', meta: '0:20 · 3 questions', speakers: '2 speakers · Female & Male', status: 'Recommended', featured: true, missed: false },
+        { id: 'hsk2-way', type: 'sentences', typeLabel: 'SINGLE SENTENCES', titleEn: 'Asking for directions', titleZh: '问路', pinyin: 'wèn lù', meta: '0:18 · 3 questions', speakers: '1 speaker · 3 quick clips', status: 'Unplayed', featured: false, missed: false },
+        { id: 'hsk2-trip', type: 'story', typeLabel: 'MINI STORY', titleEn: 'A trip by plane', titleZh: '坐飞机去旅游', pinyin: 'zuò fēijī qù lǚyóu', meta: '0:24 · 3 questions', speakers: '1 speaker · Narrator', status: 'Unplayed', featured: false, missed: false }
+      ],
+      'HSK 3': [
+        { id: 'cafe', type: 'dialogue', typeLabel: 'SHORT DIALOGUE', titleEn: 'At the coffee shop', titleZh: '在咖啡店', pinyin: 'zài kāfēidiàn', meta: '0:28 · 3 questions', speakers: '2 speakers · Female & Male', status: '2 / 3 · Review', featured: true, missed: true },
+        { id: 'daily', type: 'sentences', typeLabel: 'SINGLE SENTENCES', titleEn: 'Everyday sentences', titleZh: '生活中的句子', pinyin: 'shēnghuó zhōng de jùzi', meta: '0:22 · 4 questions', speakers: '1 speaker · 4 quick clips', status: 'Unplayed', featured: false, missed: false },
+        { id: 'station', type: 'story', typeLabel: 'ANNOUNCEMENT', titleEn: 'The train to Shanghai', titleZh: '去上海的火车', pinyin: 'qù Shànghǎi de huǒchē', meta: '0:32 · 3 questions', speakers: '1 speaker · Station PA', status: 'Unplayed', featured: false, missed: false }
+      ],
+      'HSK 4': [
+        { id: 'hsk4-interview', type: 'dialogue', typeLabel: 'SHORT DIALOGUE', titleEn: 'Job interview', titleZh: '工作面试', pinyin: 'gōngzuò miànshì', meta: '0:42 · 4 questions', speakers: '2 speakers · Female & Male', status: 'Recommended', featured: true, missed: false },
+        { id: 'hsk4-shop', type: 'sentences', typeLabel: 'SINGLE SENTENCES', titleEn: 'Online shopping', titleZh: '网上购物', pinyin: 'wǎngshang gòuwù', meta: '0:36 · 4 questions', speakers: '1 speaker · 4 quick clips', status: 'Unplayed', featured: false, missed: false },
+        { id: 'hsk4-notice', type: 'story', typeLabel: 'ANNOUNCEMENT', titleEn: 'Office notice', titleZh: '公司通知', pinyin: 'gōngsī tōngzhī', meta: '0:48 · 4 questions', speakers: '1 speaker · Office PA', status: 'Unplayed', featured: false, missed: false }
+      ],
+      'HSK 5': [
+        { id: 'hsk5-project', type: 'dialogue', typeLabel: 'SHORT DIALOGUE', titleEn: 'Discussing a project', titleZh: '讨论项目', pinyin: 'tǎolùn xiàngmù', meta: '0:58 · 4 questions', speakers: '2 speakers · Female & Male', status: 'Recommended', featured: true, missed: false },
+        { id: 'hsk5-work', type: 'sentences', typeLabel: 'SINGLE SENTENCES', titleEn: 'Workplace expressions', titleZh: '职场表达', pinyin: 'zhíchǎng biǎodá', meta: '0:50 · 4 questions', speakers: '1 speaker · 4 quick clips', status: 'Unplayed', featured: false, missed: false },
+        { id: 'hsk5-traffic', type: 'story', typeLabel: 'NEWS REPORT', titleEn: 'City traffic report', titleZh: '城市交通报告', pinyin: 'chéngshì jiāotōng bàogào', meta: '1:08 · 5 questions', speakers: '1 speaker · Radio host', status: 'Unplayed', featured: false, missed: false }
+      ],
+      'HSK 6': [
+        { id: 'hsk6-ai', type: 'dialogue', typeLabel: 'DISCUSSION', titleEn: 'AI and education', titleZh: '人工智能与教育', pinyin: 'réngōng zhìnéng yǔ jiàoyù', meta: '1:15 · 5 questions', speakers: '2 speakers · Female & Male', status: 'Recommended', featured: true, missed: false },
+        { id: 'hsk6-idioms', type: 'sentences', typeLabel: 'SINGLE SENTENCES', titleEn: 'Idioms in speech', titleZh: '成语运用', pinyin: 'chéngyǔ yùnyòng', meta: '0:55 · 4 questions', speakers: '1 speaker · 4 quick clips', status: 'Unplayed', featured: false, missed: false },
+        { id: 'hsk6-env', type: 'story', typeLabel: 'NEWS BRIEF', titleEn: 'Environmental policy', titleZh: '环保政策', pinyin: 'huánbǎo zhèngcè', meta: '1:24 · 5 questions', speakers: '1 speaker · News anchor', status: 'Unplayed', featured: false, missed: false }
+      ],
+      'HSK 7–9': [
+        { id: 'hsk7-ethics', type: 'dialogue', typeLabel: 'PANEL DEBATE', titleEn: 'Tech ethics debate', titleZh: '科技伦理辩论', pinyin: 'kējì lúnlǐ biànlùn', meta: '1:45 · 5 questions', speakers: '2 speakers · Panelists', status: 'Recommended', featured: true, missed: false },
+        { id: 'hsk7-academic', type: 'sentences', typeLabel: 'SINGLE SENTENCES', titleEn: 'Academic discourse', titleZh: '学术话语', pinyin: 'xuéshù huàyǔ', meta: '1:10 · 5 questions', speakers: '1 speaker · Lecturer', status: 'Unplayed', featured: false, missed: false },
+        { id: 'hsk7-econ', type: 'story', typeLabel: 'COMMENTARY', titleEn: 'Economic outlook', titleZh: '经济展望', pinyin: 'jīngjì zhǎnwàng', meta: '1:55 · 5 questions', speakers: '1 speaker · Analyst', status: 'Unplayed', featured: false, missed: false }
+      ]
+    };
+    var allClips = clipsByLevel[level] || clipsByLevel['HSK 3'];
+    var missedClips = allClips.filter(function (c) { return c.missed; });
     var filtered = st.filter === 'all' ? allClips : allClips.filter(function (c) { return c.type === st.filter; });
     var clips = filtered.map(function (c) {
       return {
@@ -166,21 +180,24 @@ class Component extends DCLogic {
         meta: c.meta,
         speakers: c.speakers,
         status: c.status,
-        border: c.featured ? '#1F9E80' : '#E2F0EA',
+        border: c.featured ? '#157A62' : '#E2F0EA',
         shadow: c.featured ? '0 8px 22px rgba(31,158,128,.14)' : '0 4px 12px rgba(31,158,128,.07)',
         badgeBg: c.featured ? '#E1F6EE' : '#F3F7F5',
         badgeColor: c.featured ? '#146E58' : '#526A62',
-        playBg: c.featured ? '#1F9E80' : '#E5F7F0',
-        playFill: c.featured ? '#FFFFFF' : '#1F9E80',
-        statusColor: c.featured ? '#178067' : '#6B6680'
+        playBg: c.featured ? '#157A62' : '#E5F7F0',
+        playFill: c.featured ? '#FFFFFF' : '#146E58',
+        statusColor: c.missed ? '#B83B33' : (c.featured ? '#146E58' : '#6B6680')
       };
     });
     var headingMap = {
       all: level + ' · ALL CLIP TYPES',
       dialogue: level + ' · SHORT DIALOGUES',
       sentences: level + ' · SINGLE SENTENCES',
-      story: level + ' · STORIES & ANNOUNCEMENTS'
+      story: level + ' · STORIES & REPORTS'
     };
+    var missedSubtitle = missedClips.length === 1
+      ? '1 clip · ' + missedClips[0].titleEn + ' (1 missed phrase)'
+      : missedClips.length + ' clips with missed phrases';
     return {
       level: level,
       levelAria: 'Change level, current ' + level,
@@ -189,7 +206,10 @@ class Component extends DCLogic {
       listHeading: headingMap[st.filter],
       clipCountLabel: clips.length + (clips.length === 1 ? ' clip' : ' clips'),
       clips: clips,
-      showTip: clips.length < 3
+      showTip: clips.length < 3,
+      hasMissed: missedClips.length > 0,
+      noMissed: missedClips.length === 0,
+      missedSubtitle: missedSubtitle
     };
   }
 }
