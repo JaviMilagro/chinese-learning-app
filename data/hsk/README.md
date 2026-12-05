@@ -27,6 +27,13 @@ Each word appears **once per reading**, filed under the lowest level that introd
 
 `level` is a number: 1–6, and **7 for HSK 7–9** (the file is still `hsk7-9.json`). `alsoInLevels` lists the other levels where the same word and reading appears, usually with another sense. `pos` and `frequency` exist only in `2025/`; `2021/` entries have `otherReadings` instead.
 
+## Characters and grammar (2025 only)
+
+- `characters.json` — all 3,088 characters of the 2025 syllabus. `level` is when a character must be **recognised**; `handwriteLevel` is when it must be **written by hand** (1,200 characters; the syllabus lists HSK 1–2 together, so those are `2`; `null` = recognition only). Also `strokes` (count, from `data/strokes/`), `readings` (when the character is a word on its own) and up to three `examples` (words containing it, lowest level first). 389 handwriting characters are never a word on their own, so they have examples but no reading yet.
+- `grammar.json` — the 593 grammar points of the 2025 syllabus with stable ids (`G3-012` = HSK 3, item 12), category, name, detail and content (in Chinese, as in the syllabus).
+
+Sources: `raw/2025-hanzi/` (recognition and handwriting lists) and `raw/2025-grammar/`, from the same repository and commit.
+
 ## Known limitations
 
 - Meanings come from CC-CEDICT, a dictionary, so some are long or list rare senses. They are fine for search and reference; the app should show learners a shorter, curated meaning.

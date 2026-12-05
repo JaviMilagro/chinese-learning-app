@@ -167,6 +167,59 @@ def write(version, entries, official=None):
     return levels
 
 
+def hanzi_list(name):
+    return [c for c in open(RAW / "2025-hanzi" / name, encoding="utf-8").read() if "㐀" <= c <= "鿿"]
+
+
+def build_characters(words):
+    """Characters of the 2025 syllabus: when each is to be recognised and when handwritten.
+
+    The syllabus lists handwriting for HSK 1–2 together, so those characters get
+    handwriteLevel 2. Readings come from the character's own entries in the word list
+    (most common first); characters that are never a word on their own have none yet.
+    """
+    single = {}
+    for e in sorted(words, key=lambda e: (e["level"], -(e.get("frequency") or 0))):
+        if len(e["word"]) == 1:
+            single.setdefault(e["word"], []).append({"pinyin": e["pinyin"], "level": e["level"], "meanings": e["meanings"][:5]})
+    chars = {}
+    for suffix, level in FILES.items():
+        for c in hanzi_list(f"recognition{suffix}.txt"):
+            chars.setdefault(c, {"char": c, "level": level, "handwriteLevel": None})
+    for suffix, level in (("1-2", 2), ("3", 3), ("4", 4), ("5", 5), ("6", 6), ("7-9", 7)):
+        for c in hanzi_list(f"handwritten{suffix}.txt"):
+            if c not in chars:
+                raise ValueError(f"handwritten character {c} is missing from the recognition lists")
+            chars[c]["handwriteLevel"] = chars[c]["handwriteLevel"] or level
+    examples = {}
+    for e in sorted(words, key=lambda e: (e["level"], -(e.get("frequency") or 0))):
+        for c in set(e["word"]):
+            if c in chars and len(examples.setdefault(c, [])) < 3 and len(e["word"]) > 1:
+                examples[c].append({"word": e["word"], "pinyin": e["pinyin"], "level": e["level"], "meaning": e["meanings"][0]})
+    for c, info in chars.items():
+        stroke_file = ROOT / "data" / "strokes" / f"{c}.json"
+        info["strokes"] = len(json.loads(stroke_file.read_text(encoding="utf-8"))["strokes"]) if stroke_file.exists() else None
+        info["readings"] = single.get(c, [])
+        info["examples"] = examples.get(c, [])
+    return list(chars.values())
+
+
+def build_grammar():
+    """Grammar points of the 2025 syllabus, with a stable id per level and position."""
+    points = []
+    for suffix, level in FILES.items():
+        for n, row in enumerate(json.loads((RAW / "2025-grammar" / f"hsk{suffix}.json").read_text(encoding="utf-8")), 1):
+            points.append({
+                "id": f"G{level}-{n:03d}",
+                "level": level,
+                "category": row["类别"],
+                "name": row["类别名称"],
+                "detail": row["细目"],
+                "content": row["语法内容"],
+            })
+    return points
+
+
 def main():
     words_2025 = merge((level, e) for suffix, level in FILES.items() for e in read_2025(suffix))
     words_2021 = merge((level, e) for suffix, level in FILES.items() for e in read_2021(suffix))
@@ -183,6 +236,10 @@ def main():
         levels = write(version, entries, official)
         empty = sum(1 for e in entries if not e["meanings"])
         print(version, [(l["label"], l["entries"]) for l in levels], "no meaning:", empty)
+
+    for name, rows in (("characters.json", build_characters(words_2025)), ("grammar.json", build_grammar())):
+        (OUT / "2025" / name).write_text(json.dumps(rows, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+        print(name, len(rows))
 
 
 if __name__ == "__main__":
