@@ -2,182 +2,239 @@
 
 ## 1. Purpose & Section Boundaries
 
-**Vocabulary** is the Home tile at top right (blue `#2F7CC4`, gradient `#EAF6FF -> #CFE6FA`). Its job is **discovering new Chinese words** at the learner's HSK level (or saved from other sections) and **retaining them long-term through spaced repetition**.
+**Vocabulary** is the Home tile at top right (blue `#2F7CC4`, gradient `#EAF6FF -> #CFE6FA`). Its job is **building active command of the 2025 HSK syllabus vocabulary** for the learner's level—discovering new words in pedagogical order, retaining them through spaced repetition, and practising them in formats that build directly toward the HSK exam of that level.
 
 Clear boundaries with sibling sections:
-- **Vocabulary vs. Test Me:** Vocabulary is a low-pressure *learning and review* space. There are no grades, percentages, timers, or pass/fail scores. Learners self-rate how easily they recalled a word so the scheduler knows when to bring it back. Formal assessment, quizzes, and sentence/listening retests live in **Test Me**.
-- **Vocabulary vs. Writing:** Vocabulary focuses on **word recognition, pronunciation, meaning, measure words, and usage in context**. Stroke-by-stroke character production and character review live in **Writing**.
+- **Vocabulary vs. Test Me:** Vocabulary is a low-pressure *learning and review* space. There are no exam scores, percentages, timers, or pass/fail verdicts—learners self-rate how easily they recalled a word so the scheduler knows when to bring it back. Vocabulary includes exam-shaped practice (such as shared 6-word bank gap-fills) to bridge word memory to the real HSK Reading paper, while full timed mocks, formal scoring, and sentence/listening retests live in **Test Me**.
+- **Vocabulary vs. Writing:** Vocabulary focuses on **word recognition (including all 3,088 official recognition characters), pronunciation, level-scoped meanings, level-gated measure words, separable verbs, and contextual reading**. Stroke-by-stroke handwriting of the 1,200 official handwritten characters (`handwriteLevel`) lives in **Writing**.
 - **Cross-section "Save to Vocabulary" contract:** Vocabulary is the receiving end for **words** saved via `"Save to Vocabulary"` from **Talk To Me** session feedback and **Test Me** word (meaning or pinyin) questions. Saved words land in the **Saved** list on `Vocabulary.dc.html`, keep their own HSK badge even if above the learner's active HSK level (e.g., `辣 · là · HSK 4` while studying HSK 3), and start as new items (`reps = 0`). Characters missed in Writing stay in Writing's review list, and sentence/grammar or listening questions from Test Me stay in Test Me's **"Retest missed"** list.
 
 ---
 
-## 2. Learning Method & Rationale
+## 2. Learning Method & Exam Alignment
 
-Chinese vocabulary acquisition fails when learners treat words as isolated translation pairs. This section uses a **two-stage learning loop** grounded in cognitive science and Chinese pedagogy:
+Chinese vocabulary acquisition fails when learners memorize isolated English glosses that collapse on the real HSK reading paper. This section pairs a **two-stage SRS loop** with **exam-shaped contextual review**:
 
 1. **Stage 1 — Rich First-Encounter Discovery (`VocabularyLearn`):**
-   New words are never tested blind. On first encounter, the learner sees the full word card: simplified hanzi (`Noto Sans SC` for crisp, non-cursive legibility), tone-marked pinyin, English meaning, part of speech, **measure word** only when the word really takes a specific classifier (e.g., `本 běn` for `字典`, `张 zhāng` for `地图`, `把 bǎ` for `伞`), normal and slow (`0.75×`) audio, a **character breakdown** showing each morpheme's pinyin and literal meaning (e.g., `字` character + `典` canon, book → `字典` dictionary; shared morphemes use consistent glosses such as `决 jué` = `decide`), and an **HSK-appropriate example sentence** with tone-marked pinyin, English translation, and sentence audio.
+   New words are introduced in **V2 curriculum order** (survival/function words first, then concrete-to-abstract syllabus topic clusters sorted by SUBTLEX-CH `frequency`). Each card presents simplified hanzi (`Noto Sans SC`), tone-marked pinyin, level-appropriate English meaning, part of speech, official syllabus topic, **level-gated measure word** (V4, shown as its own pill only for classifiers introduced at or below level `N`), **separable-verb flagging** (V5, `离合词` at HSK 1–3 with `grammar.json` ID and split example), **multi-sense flagging** (V3, `New meaning at HSK N` with an earlier-sense reminder when `alsoInLevels` applies), normal and `0.75×` slow audio, character breakdown, and an HSK `1..N` example sentence with audio.
 
-2. **Stage 2 — Active-Recall Review with Honest Self-Rating (`VocabularyReview`):**
-   Once a word enters the learner's review queue, it returns right before the learner is expected to forget it. The card opens on the **Front (recall prompt)** showing only the hanzi—hiding pinyin is the recall exercise, while optional `Listen` and `Pinyin hint` helpers ensure beginners aren't blocked. After retrieving the meaning mentally, the learner taps **Show answer**, checks their recall against the full card and example sentence, and selects one of four self-ratings (**Again**, **Hard**, **Good**, **Easy**) that set the next review interval.
+2. **Stage 2 — Active-Recall & Exam-Shaped Review (`VocabularyReview`):**
+   Due words return right before forgetting in two switchable review modes that feed the same shared SRS self-rating bar (`Again`, `Hard`, `Good`, `Easy`):
+   - **Recall cards (teaching mode):** Opens on the hanzi-only Front (with optional `Listen` and `Pinyin hint` helpers), flips to the Back with full meaning, breakdown, and example sentence, and lets the learner self-rate with intervals computed from `docs/srs.md`.
+   - **Exam-shaped review (`HSK 3 · Reading 2` in the HSK 3 sample):** Mirrors the real exam's shared **6-word bank gap-fill (`选词填空`, A–F with 1 spare)** using the 5 due words plus 1 level-`N` distractor. While answering, exam conventions from `docs/hsk-exam-format.md` §12.3 apply strictly (Chinese-only bank and sentences, no pinyin, no English at HSK 3+). After checking, feedback reveals tone-marked pinyin, English meaning, and the 4-button SRS rating bar so the learner still updates their schedule calmly without exam scoring pressure.
 
 3. **Transparent Reinforcement (`VocabularySummary`):**
-   Sessions end with a calm summary showing the self-rating distribution and a clear **"Coming back next"** schedule (`Tomorrow` / `In 2–6 days` / `In 1+ week`), reinforcing *why* self-rating matters without turning review into a scored exam.
+   Sessions end with a calm summary showing the self-rating distribution and a clear **"Coming back next"** schedule (`Tomorrow` / `In 2–6 days` / `In 1+ week`), all computed dynamically from `docs/srs.md`.
+
+### 2.1 Exam-Part Mapping per Level (`docs/hsk-exam-format.md` §1–7, §12.2–12.3)
+
+Vocabulary trains the lexical core of every level's Reading paper (and listening word recognition via audio). Teaching cards (`VocabularyLearn`, `Recall cards`) always keep tone-marked pinyin and English feedback; **exam-shaped review items** follow `docs/hsk-exam-format.md` §12.3 strictly:
+
+| Level | Exam Parts Vocabulary Prepares For | Vocabulary Review Question Types | Exam Conventions Applied to Exam-Shaped Items (§12.3) |
+|---|---|---|---|
+| **HSK 1** | **R1** (sentence ↔ 6 pictures), **R2** (question ↔ 6 replies), **R3** (5 gaps, 6-word bank), **R4** (sentence + ★ question, A–C); workbook classifier & word–picture matching | Recall cards + **HSK 1 · Reading 3** (6-word bank gap-fill) + **HSK 1 · Reading 2** (question ↔ reply match) | Pinyin printed above every Chinese character; 6-item banks with 1 spare; 3 options (A–C) for single questions; Chinese-only options |
+| **HSK 2** | **R1** (sentence ↔ 6 pictures), **R2** (5 gaps, 6-word bank), **R3** (statement ↔ 6 replies), **R4** (short sentence + ★ question, A–C); workbook classifier (`个/本/条/位/次`) & compound building | Recall cards + **HSK 2 · Reading 2** (6-word bank gap-fill) + **HSK 2 · Reading 3** (reply match) | Pinyin printed above every Chinese character; 6-item banks with 1 spare; 3 options (A–C) |
+| **HSK 3** | **R1** (sentence ↔ 6 replies), **R2** (5 gapped sentences / mini-dialogues, 6-word bank), **R3** (short text + ★ question, A–C); workbook separable-verb insertion & word compounding | Recall cards + **HSK 3 · Reading 2** (6-word bank gap-fill, built into `VocabularyReview.dc.html`) + optional **HSK 3 · Reading 1** (sentence ↔ reply match) | **Chinese-only, zero pinyin, zero English** during prompt; 6-word bank A–F with 1 spare; 3 options (A–C) for R3-style checks |
+| **HSK 4** | **R1** (gapped sentences & mini-dialogues, 6-word bank with 1 distractor), **R2** (short texts + ★ question, A–D); workbook near-synonym discrimination (`词语辨析`) | Recall cards + **HSK 4 · Reading 1** (6-word near-synonym bank gap-fill) | Chinese-only, no pinyin; 6-word bank with 1 distractor; **4 options (A–D)** for single-choice synonym drills |
+| **HSK 5** | **R1** (cloze passages, 4 word options per gap), **R3** (meaning of underlined phrase in context, A–D); workbook collocation & discourse cloze (`完形填空`) | Recall cards + **HSK 5 · Reading 1** (4-option contextual cloze) + **HSK 5 · Reading 3** (underlined-phrase meaning) | Chinese-only, no pinyin; **4 options (A–D)** per gap |
+| **HSK 6** | **R1** (cloze passage, 4 word options per gap), **R3** (long-passage lexical inference, A–D); workbook quasi-affix & idiom nuance (`选词填空`) | Recall cards + **HSK 6 · Reading 1** (4-option synonym/idiom cloze) + quasi-affix family drills (`G6-001`, `G6-002`) | Chinese-only, no pinyin; **4 options (A–D)** |
+| **HSK 7–9** | **R1** (academic/media lexical precision, A–D), **R3** (≤10-char short answers), **Translation 1–2** (register-accurate lexical rendering); workbook formal/literary nuance | Recall cards + **HSK 7–9 · Reading 1** (4-option formal/idiomatic nuance) + quasi-affix families (`G7-001`, `G7-002`) | Chinese-only, no pinyin; **4 options (A–D)**; register tags (`formal / literary / spoken`) shown on feedback |
+
+*HSK 3 prototype decision:* `VocabularyReview.dc.html` implements **`HSK 3 · Reading 2` (6-word bank gap-fill)** because it directly tests contextual selection of all 5 due words from a shared 6-word bank (1 spare), matching the 5-card due session 1-to-1. **`HSK 3 · Reading 1` (sentence ↔ reply matching)** is specified above for conversational expressions and will be offered as an additional review mode in the app, but was left out of the prototype screen to avoid crowding a 390×844 layout with a third tab.
+
+*Unverified exam facts:* Per `docs/hsk-exam-format.md`, official pass marks for HSK 5–6 and the list of source languages for HSK 7–9 Translation are **UNVERIFIED**; Vocabulary makes no pass-mark claims and links locked levels only to Test Me's mock flow.
 
 ---
 
-## 3. Spaced-Repetition Rule
+## 3. Syllabus Curriculum Rules (V1–V6)
 
-Vocabulary uses the app's single shared spaced-repetition rule defined in **`docs/srs.md`** (state fields `reps`, `intervalDays`, `ease`, `lapses`; interval formulas; `180`-day cap; mastery at `intervalDays >= 21`; and mistakes-queue behavior for `Again`/`Hard`). Do not duplicate or diverge from those formulas here.
+### 3.1 V1 — Official 2025 Topic Syllabus Grouping
+Browse filters use **only** the official macro-topics from `docs/hsk-curriculum.md` §2 (never invented categories):
+- **HSK 1 & HSK 2 (5 macro-topics):** `Basic Info` (Basic Information), `Daily Life`, `Education`, `Workplace`, `Culture & Traditions`.
+- **HSK 3 (6 macro-topics):** `Daily Life`, `Education`, `Workplace`, `Nature & Environment`, `Contemporary Society`, `Culture & Traditions`.
+- **HSK 4, HSK 5 & HSK 6 (7 macro-topics):** `Daily Life`, `Education`, `Workplace`, `Nature & Environment`, `Science & Technology`, `Contemporary Society`, `Culture & Traditions`.
+- **HSK 7–9 (5 advanced macro-themes):** `Individual & Society`, `State & Society`, `Culture & Traditions`, `Nature & Environment`, `Science & Technology`.
+
+### 3.2 V2 — Curriculum Order of Introduction
+Within each HSK level, new words enter `VocabularyLearn` and default Browse in **curriculum order** rather than alphabetical pinyin:
+1. **Tier 0 — Survival & Function Core:** Pronouns, numerals, dates/times, core politeness, high-utility particles/conjunctions/modals introduced at level `N`, sorted by SUBTLEX-CH `frequency` descending.
+2. **Tier 1..K — Official Topic Clusters (Concrete → Abstract):** Ordered by each level's official macro-topic sequence (`Basic Info` → `Daily Life` → `Education` → `Workplace` → `Nature & Environment` → `Science & Technology` → `Contemporary Society` → `Culture & Traditions`; and for HSK 7–9: `Individual & Society` → `Culture & Traditions` → `Nature & Environment` → `Science & Technology` → `State & Society`), sorted by SUBTLEX-CH `frequency` descending within each cluster (ties broken deterministically by entry order).
+
+### 3.3 Offline AI-Tagging & Ordering Pipeline (All 10,940 Entries)
+`data/hsk/2025/` contains **10,940** unique `(word, pinyin)` entries (`levels.json`) without topic tags or level-split learner glosses. Before shipping the real app, an offline batch script produces a committed enrichment file (`data/hsk/2025/word_curriculum.json`, keyed by `(word, pinyin)`):
+1. **Inputs:** `hsk1.json` … `hsk7-9.json`, `grammar.json`, and the official 2025 Level-1/Level-2 topic taxonomy per level (`docs/hsk-curriculum.md` §2).
+2. **AI-Tagging Job:** Processes all 10,940 entries in deterministic batches (temperature `0`, strict JSON schema) to assign:
+   - `primaryTopic` (exactly one official L1 macro-topic for that word's level) and optional `subTopics[]` (official L2 tags);
+   - `isCoreFunction` boolean (for Tier 0 ordering);
+   - `shortMeaningsByLevel` (concise learner glosses per level, splitting senses for every word with non-empty `alsoInLevels`);
+   - `curriculumRank` (computed deterministically in Python from `(isCoreFunction, topicClusterIndex, -frequency)` — never invented by the LLM).
+3. **Quality Assurance by Sampling:**
+   - **100% manual review** of all **105 `alsoInLevels` multi-sense entries** and all **HSK 1–3 separable verbs** (`G1-007`, `G2-005`, `G3-005`, `G3-006`).
+   - **Stratified human sampling** of **≥5% (~550 entries)** drawn proportionally across all 7 levels and every macro-topic, checking topic accuracy, short-meaning accuracy, and register notes.
+   - **Release gate:** ≥95% topic agreement and 0 level-leaking senses in the sample; any topic/level bucket scoring below 92% is re-prompted with targeted rules and re-sampled.
+   - **CI validation:** Automated schema check confirms every `(word, pinyin)` in `data/hsk/2025/` has a valid level-appropriate `primaryTopic`, non-empty `shortMeaningsByLevel[level]`, and a unique `curriculumRank` per level.
+
+### 3.4 V3 — Multi-Sense & `alsoInLevels` Handling
+When a word appears in `data/hsk/2025/` with a non-empty `alsoInLevels` array (e.g., `过去` `level: 2, alsoInLevels: [3]`; `站` `level: 2, alsoInLevels: [3]`; `会` `level: 1, alsoInLevels: [3]`; `花` `level: 2, alsoInLevels: [6]`):
+- At the word's base level (`level`), Browse, Learn, and Review display **only** the `pos` and curated sense(s) taught at that level (e.g., at HSK 2, `站` shows `noun · station, stop` only; `花` shows `noun · flower` only).
+- When the learner studies a higher level `M` listed in `alsoInLevels`, the word surfaces in level `M`'s deck badged **`New meaning at HSK M`** with the new `pos`/sense and a one-line reminder of the earlier sense (e.g., at HSK 3, `过去` shows `New meaning at HSK 3`, `noun · the past`, and *"Earlier at HSK 2: verb 'to go over, pass by'"*).
+
+### 3.5 V4 — Level-Gated Measure Words
+A word's `measureWords` array from `data/hsk/2025/` is converted to Simplified Chinese and **filtered strictly** to classifiers introduced at or below the learner's active level `N` in `data/hsk/2025/grammar.json`:
+- **HSK 1 (`G1-012`, `G1-013`):** `本、个、家、口、块、件、只、元、杯` (plus time `G1-014`: `日、号、岁、点、分、年、天`).
+- **HSK 2 (`G2-011`–`G2-013`):** adds `条、位、间、名、包、次`.
+- **HSK 3 (`G3-012`–`G3-014`):** adds `把、双、张、种、层、封、页、辆、节、所、班、段、头、句、公斤、斤、角、毛、刻、米、碗、盘、口、回、遍、声`.
+- **HSK 4 (`G4-003`–`G4-005`):** adds `打、袋、棵、台、幅、脸、手、盒、屋子、桌子、场、顿、趟`.
+- **HSK 5 (`G5-003`–`G5-004`):** adds `册、朵、届、颗、匹、行、架、群、支、根、批、束、副、集、周、眼`.
+- **HSK 6 (`G6-004`–`G6-005`):** adds `串、滴、枝、扇、卷、番`.
+- **HSK 7–9 (`G7-008`–`G7-010`):** adds `重、截、缕、码、枚、摊、丸、则、幢、宗、通、人次`.
+
+Only concrete nouns that take a specific non-generic classifier display the `Measure word` pill (e.g., `字典 → 本 (běn)`, `地图 → 张 (zhāng)`, `伞 → 把 (bǎ)`, `菜单 → 张 (zhāng)` at HSK 3, `筷子 → 双 (shuāng)` at HSK 3; `花` omits `朵` until HSK 5; `飞机` omits `架` until HSK 5; `会议` omits `场/届` until HSK 4–5). Measure words are stored in `measureWords` and rendered as a dedicated badge—never concatenated into `meanings`.
+
+### 3.6 V5 — Separable Verbs (`离合词`) & Quasi-Affixes (`类词缀`)
+- **HSK 1–3 Separable Verbs (`离合词`):** Flagged from `data/hsk/2025/grammar.json` (`G1-007`: `看病、睡觉、说话、上课、下课、上班、下班、生病`; `G2-005`: `帮忙、游泳、跳舞、跑步`; `G3-005`: `放假、见面、结婚、洗澡`; `G3-006`: `离开、完成、分开`). Browse shows a `离合词 · G3-005` chip; `VocabularyLearn` shows a split-usage note with an HSK `1..N` example (e.g., `我们只见过一次面 · jiàn guo yī cì miàn`).
+- **HSK 6–9 Quasi-Affix Families (`类词缀`):** Browse at HSK 6 and HSK 7–9 offers a family filter/chip grouping productive affix families from `grammar.json` (`G6-001` prefixes `超—、多—、反—、无—、亚—、准—`; `G6-002` suffixes `—化、—式、—型、—性`; `G7-001` prefixes `后—、亲—`; `G7-002` suffixes `—观、—鬼、—界、—然、—坛、—为、—制`) so advanced learners expand vocabulary systematically.
+
+### 3.7 V6 — Recognition Hanzi Coverage Plan (3,088 Characters)
+All **3,088 official 2025 recognition characters** (`246 / 371 / 655 / 1,096 / 1,527 / 1,940 / 3,088` cumulative in `data/hsk/2025/characters.json`) must be encountered and recognised through Vocabulary and Reading without forcing the **1,888 recognition-only characters** (`handwriteLevel: null`) into Writing Recall:
+1. **Verified lexical coverage:** Auditing `characters.json` against `data/hsk/2025/hsk1.json..hsk7-9.json` shows **3,087 of 3,088** recognition characters already appear inside at least one syllabus word at or below their recognition `level`.
+2. **Closing the sole gap (`留`, `level: 2`, `handwriteLevel: null`):** `留` is introduced for recognition at HSK 2 in `characters.json`, while its first syllabus words (`留学`, `留学生`) appear at HSK 3 (`留` standalone is HSK 4). The HSK 2 curriculum therefore includes a dedicated recognition-character spotlight card for `留 (liú)` (linked from HSK 2 Browse/Reading) so 100% of HSK 2's 371 recognition characters are covered on schedule.
+3. **Character-exposure tracking:** Completing a `VocabularyLearn` card or rating a `VocabularyReview` card `Good`/`Easy` records passive recognition exposure for every character in `word` (via its character breakdown). The progress data tracks recognition-character coverage (`charsSeen / levelRecTotal`) alongside word progress; recognition-only characters (`handwriteLevel: null`) are never pushed into Writing's handwriting queue.
+
+---
+
+## 4. Spaced-Repetition Rule
+
+Vocabulary uses the app's single shared spaced-repetition rule defined in **`docs/srs.md`** (state fields `reps`, `intervalDays`, `ease`, `lapses`; round half up; `180`-day cap; mastery at `intervalDays >= 21`; and mistakes-queue behavior for `Again`/`Hard`). Every interval shown in `VocabularyLearn`, `VocabularyReview`, and `VocabularySummary` is computed from `srs` state—never typed as a hardcoded string.
 
 Vocabulary-specific interaction rules on top of `docs/srs.md`:
-- **How Vocabulary picks the rating:** The learner self-rates (`Again`, `Hard`, `Good`, `Easy`) on the back of each card in `VocabularyReview`. Every rating button previews the exact interval produced by `docs/srs.md`.
-- **In-session re-queuing for `Again`:** Per `docs/srs.md`, rating a card `Again` schedules its next review for `1 day` AND re-inserts the card later in the same session (after 3 more cards, or at the end of the session if fewer than 3 cards remain), capped at 3 retries per word per session so the learner never gets trapped in an infinite loop. Re-queuing does not change its `1 day` schedule.
+- **How Vocabulary picks the rating:** The learner self-rates (`again`, `hard`, `good`, `easy`) on the back of each Recall card or after checking an exam-shaped Reading 2 item in `VocabularyReview`.
+- **In-session re-queuing for `Again`:** Rating a card `Again` schedules its next review for `1 day` AND re-inserts the card 3 cards later in the active queue (up to 3 retries per word per session). Re-queuing does not change its `1 day` schedule.
 - **Entering SRS from Discovery (`VocabularyLearn`):**
   - **Add to review:** Enters the review queue as a new item (`reps = 0`, `intervalDays = 1`, `ease = 2.5`) due **tomorrow**.
-  - **Already know:** Enters the review queue with an initial check-in (`reps = 1`, `intervalDays = 4`, `ease = 2.5`) due **in 4 days** (equivalent to rating a new item `Easy` in `docs/srs.md`).
-- **Entering SRS from Saved words:** Words saved from Talk To Me or Test Me start as new items (`reps = 0`, `intervalDays = 0`, `ease = 2.5`) in the **Saved** list until the learner studies them in `VocabularyLearn` (or taps `Add to review` / `Already know`).
+  - **Already know:** Enters the review queue with an initial check-in (`reps = 1`, `intervalDays = 4`, `ease = 2.5`) due **in 4 days** (matching rating a new item `Easy` in `docs/srs.md`).
+- **Entering SRS from Saved words:** Words saved from Talk To Me or Test Me start as new items (`reps = 0`, `intervalDays = 0`, `ease = 2.5`) in the **Saved** list until studied in `VocabularyLearn`.
+- **Status enum & shared tones:** Item status uses the shared lowercase enum `'new' | 'learning' | 'due' | 'mistake' | 'mastered'` (`docs/code-standards.md`, `srs.status`): `mistake` (red, last rated Again/Hard), `due` (amber), `learning` (blue), `mastered` (green, `intervalDays >= 21`), `new` (neutral). Rating pills use the shared 4-colour spectrum (`again` red, `hard` amber, `good` green, `easy` blue) proposed for `theme.ratingTone` across all sections.
 
 ---
 
-## 4. Screens & Navigation Flow
+## 5. Screens & Navigation Flow
 
-All screens are `390 × 844` mobile layouts using the Vocabulary blue palette (`#2F7CC4` accents, `#256DB0` high-contrast primary buttons, `#1E5C99` readable blue text, `#EAF6FF -> #CFE6FA` gradient background, white 20–26px rounded cards, all tap targets ≥ 44px, WCAG AA contrast).
+All screens are `390 × 844` mobile layouts using the Vocabulary blue palette (`#2F7CC4` accents, `#256DB0` primary buttons, `#1E5C99` blue text, `#EAF6FF -> #CFE6FA` gradient background, white 20–26px rounded cards, all tap targets ≥ 44px, `type="button"` on every `<button>`, WCAG AA contrast).
 
 ```
 Main.dc.html (Home)
    └──▶ Vocabulary.dc.html (Entry: Today | Saved | Browse)
-           ├── "Start review" ─────────▶ VocabularyReview.dc.html ──▶ VocabularySummary.dc.html
+           ├── "Start review" ─────────▶ VocabularyReview.dc.html (Recall cards | HSK 3 · Reading 2) ──▶ VocabularySummary.dc.html
            ├── "Learn 5 new words" ────▶ VocabularyLearn.dc.html  ──▶ VocabularySummary.dc.html
            ├── Saved word / CTA tap ───▶ VocabularyLearn.dc.html
-           └── Browse word row tap ────▶ VocabularyLearn.dc.html
+           ├── Browse word row tap ────▶ VocabularyLearn.dc.html
+           └── Locked HSK 4 preview ───▶ ProfilePreview.dc.html / TestMe.dc.html
 ```
 
-### 4.1 `design/Vocabulary.dc.html` — Entry Screen
-- **Header:** 44px round white back button linking to `Main.dc.html`, section title (`词汇 · cíhuì` / `Vocabulary`), and interactive `HSK 3 ▾` level selector pill opening a 7-item menu for **HSK 1, 2, 3, 4, 5, 6, and 7–9** with cumulative word counts (`300`, `500`, `1,000`, `2,000`, `3,600`, `5,400`, `11,000`).
+### 5.1 `design/Vocabulary.dc.html` — Entry Screen
+- **Header:** 44px round white back button → `Main.dc.html`, section title (`词汇 · cíhuì` / `Vocabulary`), and interactive `HSK 3 ▾` level selector pill powered by the shared `LEVELS` config (`level: 1..7`, cumulative counts `300 / 500 / 1,000 / 2,000 / 3,600 / 5,400 / 11,000`). For the sample HSK 3 learner (`highest_unlocked_level = 3`), **HSK 1–3 are selectable** and **HSK 4–7–9 are locked** (`"Pass the HSK 3 mock to unlock"`). Tapping a locked level keeps practice locked and displays a dismissible banner linking to `TestMe.dc.html` (and, for HSK 4, a read-only `Preview HSK 4` link to `ProfilePreview.dc.html`).
 - **Segmented Tabs (`Today` | `Saved` | `Browse`):**
   - **Today tab (default):**
-    1. **Review due words** hero card: shows due count badge, overdue vs. due-today pills, dynamically computed time estimate (`~Math.max(1, Math.round(due / 3)) min`), and primary `Start review` CTA → `VocabularyReview.dc.html`. (HSK 3 default shows `5 DUE`: `1 overdue`, `4 due today`, `~2 min`, matching the 5 cards in `VocabularyReview` and `VocabularySummary`.)
-    2. **Today's new words** card: shows daily goal (`0 / 5`), 5 preview chips sourced from `data/hsk/2025/` for the active HSK level (hanzi + tone-marked pinyin), and `Learn 5 new words` CTA → `VocabularyLearn.dc.html`.
-    3. **Saved words banner:** compact interactive card showing the count of saved words from Talk To Me & Test Me (including out-of-level preview such as `辣 (là) HSK 4`); tapping switches straight to the **Saved** tab.
-    4. **HSK word list progress** card: cumulative progress bar (`mastered` green, `learning` blue, `new` pale blue-gray) out of the active level's cumulative total (e.g., `516 / 1,000` for HSK 3).
-  - **Saved tab:**
-    - Explains that words saved from Talk To Me and Test Me keep their own HSK badge even above the active level and start as `New` items.
-    - Source filter pills (`All`, `Talk To Me`, `Test Me`).
-    - Scrollable list of saved words (e.g., `辣 · là · HSK 4`, `菜单 · càidān · HSK 3`, `碗 · wǎn · HSK 3` from Talk To Me; `干净 · gānjìng · HSK 3` from Test Me), each displaying its own HSK badge (amber-highlighted when above the learner's active level), source tag, `New` status badge, and 44×44px audio button. Tapping a row or the `Learn N saved words` CTA opens `VocabularyLearn.dc.html`.
+    1. **Review due words** hero card: dynamic due count (`5 DUE`), exam-prep chip (`HSK 3 · Reading 1–2`), overdue / due-today pills, computed time estimate (`~Math.max(1, Math.round(due / 3)) min`), and `Start review` → `VocabularyReview.dc.html`.
+    2. **Today's new words** card: `CURRICULUM ORDER` label, dynamic daily goal (`0 / 5`), 5 preview chips in V2 curriculum order (`过去`, `见面`, `字典`, `决定`, `环境` for HSK 3, matching `VocabularyLearn.dc.html`), and dynamic `Learn 5 new words` CTA → `VocabularyLearn.dc.html`.
+    3. **Saved words banner:** dynamic count of saved words and dynamic out-of-level highlight (`incl. 辣 (là) HSK 4`); tapping switches to **Saved**.
+    4. **HSK word list progress** card: cumulative progress bar (`mastered` green, `learning` blue, `new` pale blue-gray) out of the active level's cumulative syllabus count.
+  - **Saved tab:** Source filters (`All`, `Talk To Me`, `Test Me`), scrollable saved words (`辣` HSK 4, `菜单` HSK 3 with level-gated `mw: 张 (zhāng)`, `碗` HSK 3, `干净` HSK 3), and `Learn N saved words` CTA.
   - **Browse tab:**
-    - Functional search bar (`Search hanzi, pinyin or meaning`) with clear button (`×`), matching hanzi, tone-marked pinyin, ASCII tone-stripped pinyin, and English meaning, plus an empty-search state with a `Show all` reset button.
-    - Horizontal topic filter pills (`All HSK N`, `Daily life`, `Travel`, `Work & study`, `Nature`).
-    - Level-aware scrollable word list keyed to the active HSK level (HSK 1 through HSK 7–9, every word verified in `data/hsk/2025/`). Each row shows hanzi, tone-marked pinyin, English meaning (plus specific measure word only when applicable), SRS status pill (`Due`, `Learning`, `Mastered`, `New`), and a 44×44px quick-play audio button.
+    - Search bar using diacritic-normalising `searchKey()` (matches hanzi, tone-marked pinyin, ASCII pinyin including `ü` as `v` or `u`, and English meanings) with clear button (`×`) and empty-search reset.
+    - Horizontal **2025 syllabus topic pills** keyed to the active level (HSK 1–2: 5 macro-topics; HSK 3: 6 macro-topics).
+    - Curriculum-ordered word list using `data/hsk/2025/` field names (`word`, `pinyin`, `meanings`, `measureWords`, `level`, `alsoInLevels`), separate `mw:` pills (V4), `New meaning at HSK N` pills (V3), `离合词 · G…` chips (V5), lowercase SRS status badges (`Mistake`, `Due`, `Learning`, `Mastered`, `New`), and 44×44px timed audio buttons.
 
-### 4.2 `design/VocabularyLearn.dc.html` — New Word Discovery Card
-- **Header:** Back button → `Vocabulary.dc.html`, `NEW WORDS` label, progress counter (`1 / 5`) and bar.
-- **Word Card:**
-  - Badges: word's own HSK level badge (e.g. `HSK 3`, or `HSK 4` when studying a saved word like `辣`), part of speech, and **Measure word** badge rendered only when the word takes a specific classifier (shown for `字典` → `本 (běn)`; omitted for `决定`, `环境`, `方便`, `习惯`).
-  - Centered large hanzi (`52px`, `Noto Sans SC`), tone-marked pinyin, English meaning.
-  - Dual audio controls: `Listen` (normal 1.0×) and `0.75× Slow`.
-  - **Character breakdown** box showing each character's pinyin and literal gloss (e.g., `决 jué` = `decide`).
-  - **Example sentence** using only HSK 1..N words from `data/hsk/2025/`, with target word highlighted in blue, tone-marked pinyin, English translation, and 44×44px sentence audio button.
-- **Schedule / Action banner:** Shows the default schedule hint (`First review tomorrow · Already know checks in 4 days`). After advancing past a word, names the previous word with pinyin (e.g., `字典 (zìdiǎn) added to review · returns tomorrow`) and provides a 44×44px dismiss button (`×`) so it never reads as applying to the newly shown card.
-- **Footer actions:** `Already know` (4-day interval) and `Add to review` (tomorrow); stepping through the 5 sample words leads to `Finish session` → `VocabularySummary.dc.html`.
+### 5.2 `design/VocabularyLearn.dc.html` — New Word Discovery Card
+- **Header:** Back → `Vocabulary.dc.html`, `NEW WORDS`, progress counter (`1 / 5`) and bar.
+- **Word Card:** Displays `level` badge, official syllabus `topic` pill, `pos`, and conditional V3/V4/V5 badges (`New meaning at HSK 3`, `Separable · 离合词 (G3-005)`, `Measure word: 本 (běn)`). Includes context callout for multi-sense history (`过去`) or separable-verb splitting (`见面`), centered hanzi + tone-marked pinyin + English meaning, normal + `0.75× Slow` audio buttons (`Playing…` state with timer cleanup on unmount), 2-column character breakdown, and an HSK `1..3` example sentence with audio.
+- **Schedule / Toast bar:** Shows SRS schedule computed from `docs/srs.md` (`First review tomorrow · Already know checks in 4 days`) or auto-dismissible confirmation toast (`toast` state) after advancing.
+- **Footer:** `Already know` (4 days) and `Add to review` (tomorrow), ending with `Finish session` → `VocabularySummary.dc.html`.
 
-### 4.3 `design/VocabularyReview.dc.html` — Spaced-Repetition Review & Self-Rating
-- **Header:** Back button → `Vocabulary.dc.html`, `SPACED REVIEW` label, progress counter (`1 / 5`, plus `· Retry` when re-reviewing an `Again` card) and bar.
-- **Dismissible feedback toast:** Confirms the previous rating with hanzi + tone-marked pinyin and next review interval.
-- **Two-phase card interaction:**
-  - **Phase 1 — Front (Recall Prompt):** Shows `Due today` / `Overdue · 2d` / `Retry · Again` badge, word's HSK tag, large centered hanzi (`64px`), optional `Listen` and `Pinyin hint` helper pills (both 44px tall), and full-width `Show answer` CTA.
-  - **Phase 2 — Back (Revealed Answer + Self-Rating):** Shows due/retry badge, part of speech, measure word only when applicable (`张 zhāng` for `地图`, `把 bǎ` for `伞`; omitted for `选择`, `解决`, `简单`), hanzi + pinyin, normal & `0.75×` audio buttons, English meaning, concise character breakdown line, and example sentence with audio. Below the card sits the 4-button **Self-Rating bar** (`Again`, `Hard`, `Good`, `Easy`) displaying exact intervals from `docs/srs.md` worked examples (`1 day / 1 day / 2 days / 4 days`, `1 day / 3 days / 5 days / 7 days`, `1 day / 5 days / 10 days / 13 days`, `1 day / 12 days / 24 days / 31 days`).
-  - **Live `Again` re-queuing:** Rating `Again` re-inserts the card 3 cards later in the active queue (up to 3 retries per session) while keeping its `1 day` scheduled interval.
-  - *Design-canvas note:* Card 1 defaults to Phase 2 so the self-rating bar is immediately visible on the static artboard; tapping `Front` flips Card 1 to Phase 1, and rating Card 1 advances to the remaining cards starting on Phase 1.
-- **Completion:** Rating all 5 words shows a completion state linking to `VocabularySummary.dc.html` (and `End session & view summary` allows finishing early).
+### 5.3 `design/VocabularyReview.dc.html` — Spaced Review & Exam-Shaped Practice
+- **Header + Mode Switcher:** Back → `Vocabulary.dc.html`, `SPACED REVIEW` progress bar (`1 / 5`, plus `· Retry` on re-queued `Again` cards), and a 2-tab format toggle (`Recall cards` | `HSK 3 · Reading 2`).
+- **Mode 1 — `Recall cards` (default):**
+  - **Front (Recall Prompt):** Due/overdue/retry badge, level & topic chips, large hanzi (`62px`), optional `Listen` and `Pinyin hint` pills, `Show answer` CTA.
+  - **Back (Revealed Answer + Self-Rating):** Full word card with separate `mw:` badge, normal & `0.75×` audio (`Playing…`, timer cleaned on unmount), character breakdown, HSK `1..3` example sentence, and the 4-button SRS self-rating bar (`Again`, `Hard`, `Good`, `Easy`) whose intervals are computed directly from each word's `{ reps, intervalDays, ease, lapses }` via `docs/srs.md`.
+- **Mode 2 — `HSK 3 · Reading 2` (exam-shaped word-bank gap-fill):**
+  - Exam chip `HSK 3 · Reading 2` (`选词填空 · 6 words, 1 spare · No pinyin`).
+  - Shared Chinese-only 6-word bank (A–F: the 5 due HSK 3 words `地图`, `伞`, `选择`, `解决`, `简单` + 1 HSK 3 spare distractor `方便`), with **zero pinyin and zero English** while prompting (§12.3).
+  - Gapped HSK `1..3` sentence; tapping a bank word fills the blank, tapping `Check answer` checks it, reveals tone-marked pinyin + English meaning, and displays the same 4-button SRS rating bar to schedule the word and advance.
+- **Completion:** Derives `isDone = pos >= queue.length` (no duplicate state) and links to `VocabularySummary.dc.html`.
 
-### 4.4 `design/VocabularySummary.dc.html` — Session Summary
-- **Header:** Back button → `Vocabulary.dc.html`, `SESSION SUMMARY`, completed green progress bar (`5 / 5`).
-- **Hero Completion Card:** Calm confirmation (`Well done!`, `5 HSK 3 words reviewed · 2 min`) and 4-tile self-rating breakdown (`1 Again`, `1 Hard`, `2 Good`, `1 Easy`)—no percentage grade.
-- **Coming Back Next Card:** Groups the 5 reviewed words into three upcoming windows (`2 words Tomorrow`, `1 word In 2–6 days`, `2 words In 1+ week`), matching the `docs/srs.md` intervals of the exact 5 cards from `VocabularyReview`.
-- **Words in This Session Card:** Lists all 5 words studied (`伞`, `地图`, `选择`, `解决`, `简单`) with their exact next-review pills (`Tomorrow`, `Tomorrow`, `In 5 days`, `In 10 days`, `In 31 days`), filterable by `All (5)` vs `Soonest (2)`.
-- **Footer Actions:** `Back to Vocabulary` → `Vocabulary.dc.html` (primary) and `Learn 5 new words` → `VocabularyLearn.dc.html` (secondary).
+### 5.4 `design/VocabularySummary.dc.html` — Session Summary
+- **Header:** Back → `Vocabulary.dc.html`, `SESSION SUMMARY`, dynamic completed bar (`5 / 5`).
+- **Hero Card:** Calm confirmation (`Well done!`, dynamically computed `5 HSK 3 words reviewed · 2 min`) and dynamically counted 4-tile self-rating breakdown (`Again`, `Hard`, `Good`, `Easy`)—no percentage grade.
+- **Coming Back Next Card:** Dynamically buckets all reviewed words into `Tomorrow`, `In 2–6 days`, and `In 1+ week` using intervals computed from `docs/srs.md`, with a subtle `HSK 3 · Reading 1–2` badge.
+- **Words in This Session Card:** Lists every reviewed word using `word`, `pinyin`, `meanings`, separate `mw:` pill, and computed next-review pill, filterable by `All (N)` vs `Soonest (M)`.
+- **Footer:** `Back to Vocabulary` → `Vocabulary.dc.html` and dynamic `Learn 5 new words` → `VocabularyLearn.dc.html`.
 
 ---
 
-## 5. Data Requirements
+## 6. Data Requirements
 
-All HSK word lists come from **`data/hsk/2025/`** (`hsk1.json` … `hsk6.json`, `hsk7-9.json`), following the HSK 3.0 (2025) syllabus.
+All HSK word lists come from **`data/hsk/2025/`** (`hsk1.json` … `hsk6.json`, `hsk7-9.json`), `characters.json`, `grammar.json`, and `levels.json`. Every screen uses the data's canonical field names (`word`, `pinyin`, `meanings`, `measureWords`, `level`, `alsoInLevels`) and integer `level` ids `1..7` (`7` = `HSK 7–9`).
 
 | Screen | Data Needed | Fields | Source |
 |---|---|---|---|
-| `Vocabulary` (Today) | Level metadata & summary | `hskLevel` (`'1'..'6' \| '7-9'`), `cumulativeWordCount`, `dueCount`, `overdueCount`, `masteredCount`, `learningCount`, `dailyNewGoal`, `dailyNewDone`, `todayNewWords[5]` (`id`, `hanzi`, `pinyin`), `savedCount`, `savedHighlight` | Bundled `data/hsk/2025/` lexicon + local SRS database (SQLite / IndexedDB) |
-| `Vocabulary` (Saved) | Cross-section saved words | `id`, `hanzi`, `pinyin`, `meaning`, `measureWord?`, `hskLevel` (word's own level, may exceed user's active level), `source` (`'talk_to_me' \| 'test_me'`), `savedAt`, `srsState` (starts `'new'`, `reps = 0`), `audioWordUrl` | Local saved-words inbox populated by Talk To Me & Test Me `"Save to Vocabulary"` actions |
-| `Vocabulary` (Browse) | Level-keyed filterable catalog | `id`, `hanzi`, `pinyin`, `pinyinAscii`, `meaning`, `measureWord?`, `hskLevel`, `topics[]`, `srsState` (`new`/`learning`/`due`/`mastered`), `audioWordUrl` | Bundled `data/hsk/2025/` lexicon joined with user SRS state |
-| `VocabularyLearn` | Full word card entry | `id`, `hanzi`, `pinyin`, `meaning`, `partOfSpeech`, `measureWord?` (`hanzi`, `pinyin`, simplified), `hskLevel`, `characters[]` (`char`, `pinyin`, `gloss`), `example` (`chinese`, `targetRange`, `pinyin`, `english`, `audioUrl`), `audioNormalUrl`, `audioSlowUrl` | Bundled `data/hsk/2025/` lexicon + curated learner glosses/sentences + cached audio |
-| `VocabularyReview` | Due review queue + SRS state | Full word card entry (above) + `srs` (`reps`, `intervalDays`, `ease`, `lapses`, `dueAt`, `daysOverdue` per `docs/srs.md`) + precomputed `previewIntervals` (`again`, `hard`, `good`, `easy`) | Local SRS database query (`dueAt <= now`, ordered overdue-first, then oldest due) |
-| `VocabularySummary` | Completed session log | `sessionType` (`review`/`learn`), `durationSec`, `countsByRating` (`again`, `hard`, `good`, `easy`), `upcomingBuckets` (`tomorrow`, `days2to6`, `weekPlus`), `reviewedItems[]` (`wordId`, `hanzi`, `pinyin`, `meaning`, `measureWord?`, `rating`, `nextIntervalLabel`) | In-memory session record persisted to local study-history table on completion |
+| `Vocabulary` (Today) | Profile level, counts & daily deck | `level` (`1..7`), `highestUnlocked` (`1..7`), `LEVELS` (from `levels.json`), `dueCount`, `overdueCount`, `masteredCount`, `learningCount`, `dailyNewDone`, `newWords[]` (`word`, `pinyin`), `savedCount`, `aboveSavedHighlight` | `levels` module + `data/hsk/2025/` + `word_curriculum.json` + Supabase `profiles` & `review_items` (RLS `level <= hsk_level`) |
+| `Vocabulary` (Saved) | Cross-section saved words | `word`, `pinyin`, `meanings[]`, `measureWords[]` (filtered ≤ word's level), `level`, `source` (`'saved_from_talk' \| 'saved_from_test'`), `savedAt`, `srs`, `audioWordUrl` | Supabase `review_items` (`source != 'level'`, exempt from `level <= hsk_level` per `docs/architecture.md`) |
+| `Vocabulary` (Browse) | Level-keyed curriculum catalog | `word`, `pinyin`, `meanings[]` (level-scoped), `measureWords[]` (filtered ≤ active level via `grammar.json`), `level`, `alsoInLevels[]`, `primaryTopic`, `curriculumRank`, `separable`, `grammarId?`, `status` (`'new' \| 'learning' \| 'due' \| 'mistake' \| 'mastered'`), `audioWordUrl` | `data/hsk/2025/` + `word_curriculum.json` + `grammar.json` + `srs.status()` |
+| `VocabularyLearn` | Full discovery card | `word`, `pinyin`, `meanings[]` (level-scoped), `pos`, `measureWords[]` (level-gated), `level`, `alsoInLevels[]`, `priorSense?`, `primaryTopic`, `separable`, `separableNote?`, `grammarId?`, `parts[]` (`char`, `pinyin`, `gloss`), `example` (`before`, `after`, `pinyin`, `english`, `audioUrl`), `audioNormalUrl`, `audioSlowUrl` | `data/hsk/2025/` + `word_curriculum.json` + curated HSK `1..N` examples + cached ElevenLabs audio |
+| `VocabularyReview` | Due queue + Reading 2 bank | Full word entry + `srs` (`reps`, `intervalDays`, `ease`, `lapses`, `dueAt`) + computed `previewIntervals(srs)` + `examBank[6]` (`letter` A–F, `word`, 5 due + 1 level-`N` distractor) + `examGap` (`before`, `after`, `pinyin`, `english`) | `review_items` (`due_at <= now`, overdue first) + `srs` module + level-`N` gap-fill templates |
+| `VocabularySummary` | Completed session log | `level`, `durationMin`, `items[]` (`word`, `pinyin`, `meanings[]`, `measureWords[]`, `srs`, `rating`) — all counts, buckets, and next-review labels derived via `srs.schedule()` | Session state persisted to local study-history table |
 
 ---
 
-## 6. Adaptation to HSK Level (HSK 3.0, 2025 Syllabus)
+## 7. Adaptation to HSK Level (HSK 3.0, 2025 Syllabus)
 
-Every part of Vocabulary adapts automatically to the learner's selected HSK level (**HSK 1, 2, 3, 4, 5, 6, and 7–9**):
-
-- **Cumulative word counts:** Level pickers and progress bars use the 2025 syllabus cumulative counts: **HSK 1 = 300**, **HSK 2 = 500**, **HSK 3 = 1,000**, **HSK 4 = 2,000**, **HSK 5 = 3,600**, **HSK 6 = 5,400**, **HSK 7–9 = 11,000**.
-- **Word list & progression:** Daily discovery queues new words from the active level's file in `data/hsk/2025/`. Switching levels via the header pill updates Today's 5 preview words, the Browse sample list, due counts, estimated review minutes, and cumulative progress. **Exception for Saved words:** Words saved from Talk To Me or Test Me appear in the **Saved** tab regardless of level and keep their own HSK badge (highlighted in amber when above the learner's active level).
-- **Example sentence constraint:** Example sentences for an HSK *N* word use only vocabulary from HSK `1..N` in `data/hsk/2025/` (plus proper nouns/names) so the learner can read the sentence without tripping over unfamiliar words.
-- **Pinyin scaffolding:** Outside the `VocabularyReview` front prompt (where hiding pinyin is the recall test), all Chinese shown to the learner carries tone-marked pinyin (including action banners, toasts, saved-word previews, and empty-search hints).
-  - **HSK 1–2:** `Pinyin hint` button is prominent and optionally auto-enabled in settings for absolute beginners transitioning from pinyin to hanzi.
-  - **HSK 3–4:** Review front shows hanzi only by default; `Pinyin hint` and `Listen` remain one tap away.
-  - **HSK 5–6 & 7–9:** Review front shows hanzi only; character breakdown stays useful for formal compounds and four-character idioms (`成语 · chéngyǔ`, e.g. `循序渐进 · xúnxù-jiànjìn`), and example sentences include register notes (formal/written vs. spoken) where helpful.
-- **Measure words:** Sourced from `measureWords` in `data/hsk/2025/` (converted from CC-CEDICT traditional characters to Simplified Chinese) and curated so the badge is shown **only** for concrete nouns that really take a specific classifier (e.g., `本`, `张`, `把`, `件`, `杯`, `朵`, `片`). Omitted cleanly when `measureWords` is empty or only generic `个` applies to verbs, adjectives, adverbs, or abstract nouns (such as `决定`, `环境`, `习惯`, `选择`).
-- **Daily new-word default:** Scales sensibly by level (default `5/day` for HSK 1–3, configurable up to `10–20/day` for HSK 4–9).
+- **Level representation & access:** Uses integer `level` `1..7` (`7` = `HSK 7–9`) and cumulative syllabus display counts (`300 / 500 / 1,000 / 2,000 / 3,600 / 5,400 / 11,000`). Learners freely practise `1..highest_unlocked_level` (`docs/architecture.md`, rule 1 & 5). Levels above `highest_unlocked_level` are locked in the picker (`"Pass the HSK N mock to unlock"`), with the next level offering a read-only preview (`ProfilePreview.dc.html`). Saved words from Talk To Me / Test Me remain practisable above the active level.
+- **Example sentence & exam-item ceiling:** Every example sentence and Reading-format gap-fill item for HSK `N` uses exclusively words from `data/hsk/2025/` levels `1..N` (verified automatically against the JSON word lists), with at least one level-`N` word per item.
+- **Pinyin scaffolding:**
+  - **Teaching cards (`VocabularyLearn`, `Recall cards` back, all feedback & Browse/Saved lists):** Always display tone-marked pinyin.
+  - **Exam-shaped review prompts (`VocabularyReview` exam tab):** Follow `docs/hsk-exam-format.md` §12.3 strictly—pinyin printed above all Chinese at **HSK 1–2**, and **no pinyin and no English** from **HSK 3 upward** until after the learner checks their answer.
+- **Daily new-word default:** `5/day` for HSK 1–3, configurable up to `10–20/day` for HSK 4–9.
 
 ---
 
-## 7. Audio Needs
+## 8. Audio Needs
 
-All audio will be produced from the product owner's **ElevenLabs** account. No audio is generated by this design spec; the controls in the UI (`Listen`, `0.75× Slow`, example-sentence play button, Browse and Saved row play buttons) map to the following asset plan:
+All audio will be produced from the product owner's **ElevenLabs** account. No audio is generated by this spec; UI controls map to this asset plan:
 
 | Audio Item | Exact Text Spoken | Voice Type | Speed Variants | Generation Strategy |
 |---|---|---|---|---|
-| **Isolated word pronunciation** | The vocabulary word's Simplified Chinese text (e.g., `字典`, `决定`, `地图`, `伞`, `辣`) | Native Standard Mandarin (`普通话`), clear studio diction; female default (optional male alternation across words for ear training—see Open Questions) | **Normal (`1.0×`)** and **Slow (`0.75×`)** — preferably pre-generated at slow natural articulation (or client-side `0.75×` pitch-preserved playback if generating 1× only) | **Pre-generated** offline in batch for the `data/hsk/2025/` lexicon, stored as compressed MP3/AAC files keyed by `wordId` + `speed`, cached on-device per HSK level |
-| **Example sentence audio** | The full Chinese example sentence for each word (e.g., `我买了一本新的汉语字典。`, `这个图书馆的环境非常安静。`, `请帮我拿一下那张地图。`) | Same native Standard Mandarin voice profile, natural conversational prosody | **Normal (`1.0×`)** (client-side `0.75×` optional if needed later) | **Pre-generated** offline in batch, keyed by `wordId` + `exampleId`, streamed on demand and cached locally after first play |
+| **Isolated word pronunciation** | The word's Simplified Chinese text (e.g., `过去`, `见面`, `字典`, `决定`, `环境`, `地图`, `伞`, `辣`) | Native Standard Mandarin (`普通话`), clear studio diction; female default (optional male alternation—see Open Questions) | **Normal (`1.0×`)** and **Slow (`0.75×`, `audio.SLOW_RATE`)** — pre-generated slow or pitch-preserved `0.75×` playback | **Pre-generated** offline in batch for `data/hsk/2025/`, stored as compressed MP3/AAC keyed by `(word, pinyin, speed)`, cached on-device per HSK level |
+| **Example sentence audio** | The full Chinese example sentence (e.g., `过去我住得很远，现在住在学校附近。`, `我们明天上午十点在公园见面。`) | Same native Standard Mandarin voice profile, natural conversational prosody | **Normal (`1.0×`)** | **Pre-generated** offline in batch, keyed by `wordId` + `exampleId`, streamed on demand and cached locally after first play |
 
-**Playback UX rules:**
-- Tapping any audio button stops any currently playing clip and highlights the active button (`Playing…` / solid blue fill) until playback finishes.
-- Audio never auto-plays unexpectedly on `Browse`, `Saved`, or the `Review` front (unless the user enables auto-play in settings), so learners can study silently in public.
+**Unified playback behavior (`docs/code-standards.md`, `audio` + `useAudio()`):**
+- Only one clip plays at a time across the app; tapping another play button stops the active clip immediately.
+- Every play button shows `"Playing…"` (or highlighted active state + `"Playing…"` `aria-label` on icon-only row buttons) while playing, returns to idle automatically when the clip finishes, and cleans up all timers/audio listeners in unmount cleanup (`componentWillUnmount` / `useEffect` cleanup).
+- Slow speed is **`0.75×`** everywhere. Audio never auto-plays unexpectedly on `Browse`, `Saved`, or `Review` front.
 
 ---
 
-## 8. Edge Cases
+## 9. Edge Cases
 
-1. **First use (new learner, zero reviews):**
-   - On `Vocabulary.dc.html` (`Today` tab), when `dueCount === 0` and `startedCount === 0`, the **Today's new words** card promotes to the primary (top) hero card with the solid `#256DB0` CTA (`Start your first 5 words`), and the `Review due words` card is replaced by a subtle info card: *"Your review queue starts tomorrow once you learn your first words."*
+1. **First use (new learner, zero reviews):** When `dueCount === 0` and `startedCount === 0`, **Today's new words** promotes to the primary hero card (`Start your first 5 words`) and the due-review card shows *"Your review queue starts tomorrow once you learn your first words."*
 2. **Empty states:**
-   - **All caught up for today:** When `dueCount === 0` and today's 5 new words are finished, the Today tab shows a calm caught-up state (`All caught up for today! · Next review: 5 words tomorrow`) with gentle options: `Learn 5 extra words` or `Browse HSK 3 list`.
-   - **Empty Saved tab:** When no words have been saved from Talk To Me or Test Me yet, the Saved tab explains how to save words during a Talk To Me call or after a Test Me quiz, and hides the compact Saved strip on Today.
-   - **Empty Browse search:** Shows a `No words found` card with a tone-marked Chinese example and a `Show all HSK N` reset button.
-3. **Repeated `Again` ratings ("leech" words):**
-   - Within a single session, a word rated `Again` is re-queued after 3 more cards up to **3 retries per session**; after the 3rd retry it finishes the session scheduled for `1 day` (per `docs/srs.md`) so it never creates an infinite loop.
-   - Across sessions, items rated `Again` or `Hard` stay in Vocabulary's mistakes list until next rated `Good` or `Easy` (per `docs/srs.md`); if `lapses >= 6`, flag the word quietly as `"Tricky word"` in Browse so the learner can revisit `VocabularyLearn`.
-4. **Large overdue backlog (returning after weeks away):**
-   - Cap a single review session at **20 cards** by default (showing e.g. `20 of 84 overdue — let's take it 20 at a time`) so a returning learner isn't intimidated by a giant queue. Overdue cards are ordered shortest-interval first so easy wins build momentum.
-5. **No network / offline mode:**
-   - All text data (`data/hsk/2025/` word lists, pinyin, meanings, breakdowns, example sentences) and the SRS database live **100% on-device**, so discovering, reviewing, and rating work completely offline.
-   - Audio assets for the learner's active HSK level are downloaded in the background on Wi-Fi; if an audio clip isn't cached while offline, tapping play displays a non-blocking dismissible toast (`Audio unavailable offline`) rather than an error modal.
-6. **Very long words, 4-character idioms (`成语 · chéngyǔ`), and long example sentences:**
-   - Word card hanzi scales down gracefully by character count: `1–2 chars → 52px`, `3 chars → 44px`, `4+ chars (chéngyǔ / phrases, common in HSK 7–9) → 36px` with wrapping allowed if ever needed.
-   - Character breakdown grid switches from 2 columns to 2×2 (for 4-char idioms) so the card still fits inside `390 × 844` (with internal card scroll as a safety fallback).
-   - Example sentences wrap naturally to 2–3 lines without truncation; Browse and Saved rows truncate very long English glosses cleanly with `text-overflow: ellipsis`.
-7. **Words saved from Talk To Me / Test Me that are already in the learner's SRS queue:**
-   - If a learner taps `"Save to Vocabulary"` on a word they already have in `learning` or `mastered` state, avoid creating a duplicate entry: keep their existing SRS record, optionally flag it in the Saved tab as `"Already in your queue"`, and let them jump straight to its card.
-8. **Leaving mid-session:**
-   - Every rating is persisted immediately as the learner taps `Again` / `Hard` / `Good` / `Easy`. Tapping the header Back button returns to `Vocabulary.dc.html` without losing any progress already rated; remaining cards stay in the due queue.
+   - **All caught up:** Shows *"All caught up for today · Next review tomorrow"* with gentle actions (`Learn 5 extra words`, `Browse HSK N list`).
+   - **Empty Saved tab:** Explains how to save words in Talk To Me or Test Me and hides the compact Saved strip on Today.
+   - **Empty Browse search:** Shows `No words found` with a tone-marked Chinese example from the active level and a `Show all HSK N` reset button.
+3. **Repeated `Again` ratings ("leech" words):** Re-queued after 3 cards up to **3 retries per session** (keeping the `1 day` schedule). Across sessions, items last rated `Again` or `Hard` carry status `'mistake'` until next rated `Good` or `Easy`; at `lapses >= 6`, surface a quiet `"Tricky word"` tag in Browse linking back to `VocabularyLearn`.
+4. **Large overdue backlog:** Cap a single review session at **20 cards** by default (shortest-interval first so easy wins build momentum). In `HSK 3 · Reading 2` mode, words are grouped into banks of 5 (+ 1 level-`N` spare distractor each); if fewer than 5 due words remain, the bank fills remaining slots with recently studied words from the same level so the 6-word bank format stays intact.
+5. **No network / offline mode:** All lexicon, topic, grammar, and SRS data live on-device, so discovery, Recall review, and Reading-2 gap-fills work 100% offline. Uncached audio shows a non-blocking dismissible toast (`Audio unavailable offline`).
+6. **Very long words & 4-character idioms (`成语 · chéngyǔ`):** Hanzi scales by length (`1–2 chars → 48–52px`, `3 chars → 42px`, `4+ chars → 34px`), character breakdown switches to a 2×2 grid for 4-char idioms, and example sentences wrap naturally without truncation.
+7. **Duplicate saves from Talk To Me / Test Me:** Saving a word already in `learning` or `mastered` state preserves its existing SRS record instead of duplicating it, displaying `"Already in your queue"` in the Saved tab.
+8. **Leaving mid-session:** Each rating persists immediately; tapping Back returns to `Vocabulary.dc.html` without losing rated progress.
 
 ---
 
-## 9. Open Questions for the Product Owner
+## 10. Open Questions for the Product Owner
 
-1. **Citation tones vs. spoken tone sandhi in pinyin:** Existing screens (`Main.dc.html`: `你好 · nǐ hǎo`) display lexical/citation tones. Should example sentences keep citation tones for `一` (`yī běn`) and `不` (`bùyòng`), or display spoken sandhi tones (`yì běn`, `búyòng`)? (Audio will naturally speak with real tone sandhi either way.)
-2. **ElevenLabs voice variety & slow speed:** Should all Vocabulary audio use one consistent Mandarin voice, or alternate between a female and male voice for listening variety? And for `0.75× Slow`, do you want a separately pre-generated slow ElevenLabs file per word (more natural articulation) or client-side `0.75×` playback of the `1.0×` file (half the audio storage/generation cost)?
-3. **Cross-section link to Writing:** On `VocabularySummary.dc.html` or `VocabularyLearn.dc.html`, would you like a direct shortcut such as *"Practise writing these characters"* that deep-links into `WritingTrace.dc.html` pre-loaded with the characters just studied?
-4. **Cross-level review queue:** When a learner moves up from HSK 2 to HSK 3, should due reviews from HSK 1–2 automatically stay mixed into their daily Vocabulary review queue, or should each HSK level have an isolated queue?
-5. **Daily new-word cap & session size:** Is `5 new words / day` and a `20-word` review session cap the right default, and should learners be able to customize both in Profile/Settings?
-6. **Curated meanings over CC-CEDICT:** `data/hsk/README.md` notes that CC-CEDICT meanings can be long or list rare senses. Should we curate short learner meanings for HSK 1–6 (and 7–9) ahead of launch, or fall back to the first CC-CEDICT gloss for HSK 7–9?
+1. **Citation tones vs. spoken tone sandhi in pinyin:** Should example sentences keep lexical/citation tones for `一` (`yī běn`) and `不` (`bùyòng`), or display spoken sandhi tones (`yì běn`, `búyòng`)? (Audio speaks natural sandhi either way.)
+2. **ElevenLabs voice variety & `0.75×` slow files:** Should Vocabulary audio use one consistent Mandarin voice or alternate female/male voices? And should `0.75×` slow clips be separately pre-generated (more natural articulation) or played via client-side `0.75×` pitch-preserved playback (half the generation cost)?
+3. **Cross-section link to Writing:** On `VocabularyLearn` or `VocabularySummary`, should words containing characters on the learner's handwriting list (`handwriteLevel <= N`) offer a shortcut *"Practise writing these characters"* into Writing, while skipping recognition-only characters (`handwriteLevel: null`)?
+4. **Cross-level review queue:** When a learner unlocks HSK 4, should due HSK 1–3 words stay mixed into their daily Vocabulary review queue (recommended for long-term retention), or be isolated per level?
+5. **Rating colour unification (`theme.ratingTone`):** `VocabularyReview` and `VocabularySummary` use red (`Again`), amber (`Hard`), green (`Good`), blue (`Easy`), whereas `WritingSummary` currently uses purple for `Good` and green for `Easy`. Should the shared `theme.ratingTone` module standardize on red / amber / green / blue across every section?
+6. **Curated short meanings & AI-tagging QA:** Confirm the offline AI-tagging pipeline (§3.3) with ≥5% stratified human sampling (plus 100% review of all 105 `alsoInLevels` multi-sense entries) as the approved source for `word_curriculum.json`.

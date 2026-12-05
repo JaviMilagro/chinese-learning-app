@@ -30,7 +30,7 @@ a{color:#1E5C99}a:hover{color:#164575}
 <div style="flex-grow: 1; display: flex; flex-direction: column; gap: 6px">
 <div style="display: flex; justify-content: space-between; font-size: 12px; font-weight: 600">
 <span style="color: #1E5C99; letter-spacing: .04em">SESSION SUMMARY</span>
-<span style="color: #156642">5 / 5</span>
+<span style="color: #156642">{{progressText}}</span>
 </div>
 <div style="height: 6px; border-radius: 3px; background: rgba(255,255,255,.75); overflow: hidden">
 <div style="width: 100%; height: 100%; background: #2FA36B; border-radius: 3px"></div>
@@ -45,46 +45,49 @@ a{color:#1E5C99}a:hover{color:#164575}
 </div>
 <div style="display: flex; flex-direction: column; gap: 2px">
 <h1 style="margin: 0; font-family: 'Space Grotesk', Inter, sans-serif; font-size: 22px; font-weight: 600; line-height: 1.15">Well done!</h1>
-<span style="font-size: 13px; color: #55516A">5 HSK 3 words reviewed · 2 min</span>
+<span style="font-size: 13px; color: #55516A">{{summarySubtitle}}</span>
 </div>
 </div>
 
 <div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px">
 <div style="border-radius: 14px; background: #FBE5E3; padding: 10px 4px; display: flex; flex-direction: column; align-items: center; gap: 2px">
-<span style="font-family: 'Space Grotesk', sans-serif; font-size: 19px; font-weight: 600; color: #9E252C; line-height: 1.1">1</span>
+<span style="font-family: 'Space Grotesk', sans-serif; font-size: 19px; font-weight: 600; color: #9E252C; line-height: 1.1">{{againCount}}</span>
 <span style="font-size: 11px; font-weight: 600; color: #9E252C">Again</span>
 </div>
 <div style="border-radius: 14px; background: #FFF3DF; padding: 10px 4px; display: flex; flex-direction: column; align-items: center; gap: 2px">
-<span style="font-family: 'Space Grotesk', sans-serif; font-size: 19px; font-weight: 600; color: #8A4C08; line-height: 1.1">1</span>
+<span style="font-family: 'Space Grotesk', sans-serif; font-size: 19px; font-weight: 600; color: #8A4C08; line-height: 1.1">{{hardCount}}</span>
 <span style="font-size: 11px; font-weight: 600; color: #8A4C08">Hard</span>
 </div>
 <div style="border-radius: 14px; background: #E6F6EE; padding: 10px 4px; display: flex; flex-direction: column; align-items: center; gap: 2px">
-<span style="font-family: 'Space Grotesk', sans-serif; font-size: 19px; font-weight: 600; color: #156642; line-height: 1.1">2</span>
+<span style="font-family: 'Space Grotesk', sans-serif; font-size: 19px; font-weight: 600; color: #156642; line-height: 1.1">{{goodCount}}</span>
 <span style="font-size: 11px; font-weight: 600; color: #156642">Good</span>
 </div>
 <div style="border-radius: 14px; background: #E6F3FF; padding: 10px 4px; display: flex; flex-direction: column; align-items: center; gap: 2px">
-<span style="font-family: 'Space Grotesk', sans-serif; font-size: 19px; font-weight: 600; color: #185087; line-height: 1.1">1</span>
+<span style="font-family: 'Space Grotesk', sans-serif; font-size: 19px; font-weight: 600; color: #185087; line-height: 1.1">{{easyCount}}</span>
 <span style="font-size: 11px; font-weight: 600; color: #185087">Easy</span>
 </div>
 </div>
 </section>
 
 <section style="background: #FFFFFF; border-radius: 20px; border: 1px solid #DFEEFA; padding: 14px 16px; display: flex; flex-direction: column; gap: 10px">
+<div style="display: flex; align-items: center; justify-content: space-between; gap: 7px">
 <div style="display: flex; align-items: center; gap: 7px">
 <svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#1E5C99" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="3"></rect><path d="M3 10h18M8 3v4M16 3v4"></path></svg>
 <span style="font-size: 11px; font-weight: 600; color: #55516A; letter-spacing: .06em">COMING BACK NEXT</span>
 </div>
+<span style="padding: 2px 7px; border-radius: 7px; background: #FFF2EA; font-size: 10.5px; font-weight: 600; color: #A8451B">{{examBadge}}</span>
+</div>
 <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px">
 <div style="background: #F6FAFF; border-radius: 12px; padding: 9px 8px; display: flex; flex-direction: column; gap: 2px">
-<span style="font-family: 'Space Grotesk', sans-serif; font-size: 16px; font-weight: 600; color: #2A2640">2 words</span>
+<span style="font-family: 'Space Grotesk', sans-serif; font-size: 16px; font-weight: 600; color: #2A2640">{{tomorrowLabel}}</span>
 <span style="font-size: 11px; color: #55516A">Tomorrow</span>
 </div>
 <div style="background: #F6FAFF; border-radius: 12px; padding: 9px 8px; display: flex; flex-direction: column; gap: 2px">
-<span style="font-family: 'Space Grotesk', sans-serif; font-size: 16px; font-weight: 600; color: #2A2640">1 word</span>
+<span style="font-family: 'Space Grotesk', sans-serif; font-size: 16px; font-weight: 600; color: #2A2640">{{days2to6Label}}</span>
 <span style="font-size: 11px; color: #55516A">In 2–6 days</span>
 </div>
 <div style="background: #F6FAFF; border-radius: 12px; padding: 9px 8px; display: flex; flex-direction: column; gap: 2px">
-<span style="font-family: 'Space Grotesk', sans-serif; font-size: 16px; font-weight: 600; color: #2A2640">2 words</span>
+<span style="font-family: 'Space Grotesk', sans-serif; font-size: 16px; font-weight: 600; color: #2A2640">{{weekPlusLabel}}</span>
 <span style="font-size: 11px; color: #55516A">In 1+ week</span>
 </div>
 </div>
@@ -94,20 +97,23 @@ a{color:#1E5C99}a:hover{color:#164575}
 <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-shrink: 0">
 <span style="font-size: 11px; font-weight: 600; color: #55516A; letter-spacing: .06em">WORDS IN THIS SESSION</span>
 <div role="group" aria-label="Filter session words" style="display: flex; gap: 4px; background: #F1F6FC; border-radius: 13px; padding: 3px">
-<button type="button" onClick="{{showAll}}" aria-pressed="{{isAll}}" style="height: 44px; min-width: 56px; padding: 0 10px; border: 0; border-radius: 10px; background: {{allBg}}; font: 600 12px Inter, sans-serif; color: {{allColor}}; cursor: pointer">All (5)</button>
-<button type="button" onClick="{{showSoon}}" aria-pressed="{{isSoon}}" style="height: 44px; min-width: 78px; padding: 0 10px; border: 0; border-radius: 10px; background: {{soonBg}}; font: 600 12px Inter, sans-serif; color: {{soonColor}}; cursor: pointer">Soonest (2)</button>
+<button type="button" onClick="{{showAll}}" aria-pressed="{{isAll}}" style="height: 44px; min-width: 56px; padding: 0 10px; border: 0; border-radius: 10px; background: {{allBg}}; font: 600 12px Inter, sans-serif; color: {{allColor}}; cursor: pointer">{{allTabLabel}}</button>
+<button type="button" onClick="{{showSoon}}" aria-pressed="{{isSoon}}" style="height: 44px; min-width: 78px; padding: 0 10px; border: 0; border-radius: 10px; background: {{soonBg}}; font: 600 12px Inter, sans-serif; color: {{soonColor}}; cursor: pointer">{{soonTabLabel}}</button>
 </div>
 </div>
 
 <div class="v-scroll" style="display: flex; flex-direction: column; gap: 8px; overflow-y: auto; flex-grow: 1; min-height: 0">
 <sc-for list="{{rows}}" as="r" hint-placeholder-count="5">
 <div style="display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 9px 10px; border-radius: 14px; background: #F8FBFF; border: 1px solid #E8F2FC">
-<div style="display: flex; flex-direction: column; gap: 1px; min-width: 0">
-<div style="display: flex; align-items: baseline; gap: 7px">
-<span style="font-family: 'Noto Sans SC', sans-serif; font-size: 18px; font-weight: 600; color: #2A2640">{{r.h}}</span>
-<span style="font-size: 12px; font-weight: 500; color: #1E5C99">{{r.p}}</span>
+<div style="display: flex; flex-direction: column; gap: 2px; min-width: 0">
+<div style="display: flex; align-items: baseline; gap: 7px; flex-wrap: wrap">
+<span style="font-family: 'Noto Sans SC', sans-serif; font-size: 18px; font-weight: 600; color: #2A2640">{{r.word}}</span>
+<span style="font-size: 12px; font-weight: 500; color: #1E5C99">{{r.pinyin}}</span>
+<sc-if value="{{r.hasMw}}" hint-placeholder-val="{{ false }}">
+<span style="padding: 1px 6px; border-radius: 6px; background: #FFF5E5; font-size: 10px; font-weight: 600; color: #8A4C08">mw: {{r.mwText}}</span>
+</sc-if>
 </div>
-<span style="font-size: 12px; color: #55516A; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{r.m}}</span>
+<span style="font-size: 12px; color: #55516A; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{r.meaning}}</span>
 </div>
 <span style="padding: 5px 10px; border-radius: 10px; background: {{r.bg}}; font-size: 11px; font-weight: 600; color: {{r.color}}; flex-shrink: 0">{{r.next}}</span>
 </div>
@@ -117,7 +123,7 @@ a{color:#1E5C99}a:hover{color:#164575}
 
 <div style="display: flex; flex-direction: column; gap: 10px; flex-shrink: 0">
 <a href="Vocabulary.dc.html" style="height: 52px; border-radius: 17px; background: #256DB0; color: #FFFFFF; text-decoration: none; display: flex; align-items: center; justify-content: center; font: 600 16px Inter, sans-serif; box-shadow: 0 4px 14px rgba(37,109,176,.26)">Back to Vocabulary</a>
-<a href="VocabularyLearn.dc.html" style="height: 46px; border-radius: 16px; background: rgba(255,255,255,0.88); border: 1.5px solid #CFE3F6; color: #1E5C99; text-decoration: none; display: flex; align-items: center; justify-content: center; font: 600 14px Inter, sans-serif">Learn 5 new words</a>
+<a href="VocabularyLearn.dc.html" style="height: 46px; border-radius: 16px; background: rgba(255,255,255,0.88); border: 1.5px solid #CFE3F6; color: #1E5C99; text-decoration: none; display: flex; align-items: center; justify-content: center; font: 600 14px Inter, sans-serif">{{learnNextLabel}}</a>
 </div>
 
 </div>
@@ -126,22 +132,109 @@ a{color:#1E5C99}a:hover{color:#164575}
 class Component extends DCLogic {
   constructor(p) {
     super(p);
+    var LEVELS = [
+      { level: 1, label: 'HSK 1', words: 300 },
+      { level: 2, label: 'HSK 2', words: 500 },
+      { level: 3, label: 'HSK 3', words: 1000 },
+      { level: 4, label: 'HSK 4', words: 2000 },
+      { level: 5, label: 'HSK 5', words: 3600 },
+      { level: 6, label: 'HSK 6', words: 5400 },
+      { level: 7, label: 'HSK 7–9', words: 11000 }
+    ];
+    this.LEVELS = LEVELS;
+    this.activeLevel = 3;
+    this.durationMin = 2;
+    this.dailyNewGoal = 5;
+    this.MW_PINYIN = { '把': 'bǎ', '张': 'zhāng', '本': 'běn', '件': 'jiàn' };
+
+    // Shared rating tone map (docs/code-standards.md theme.ratingTone)
+    this.RATING_TONE = {
+      again: { bg: '#FBE5E3', color: '#9E252C' },
+      hard: { bg: '#FFF3DF', color: '#8A4C08' },
+      good: { bg: '#E6F6EE', color: '#156642' },
+      easy: { bg: '#E6F3FF', color: '#185087' }
+    };
+
+    // Matches the 5 cards in VocabularyReview.dc.html; next intervals computed via docs/srs.md
+    this.sessionItems = [
+      { word: '伞', pinyin: 'sǎn', level: 3, meanings: ['umbrella'], measureWords: ['把'], srs: { reps: 0, intervalDays: 0, ease: 2.5, lapses: 1 }, rating: 'again' },
+      { word: '地图', pinyin: 'dìtú', level: 3, meanings: ['map'], measureWords: ['张'], srs: { reps: 0, intervalDays: 0, ease: 2.5, lapses: 0 }, rating: 'hard' },
+      { word: '选择', pinyin: 'xuǎnzé', level: 3, meanings: ['to choose; choice'], measureWords: [], srs: { reps: 1, intervalDays: 2, ease: 2.5, lapses: 0 }, rating: 'good' },
+      { word: '解决', pinyin: 'jiějué', level: 3, meanings: ['to solve, resolve'], measureWords: [], srs: { reps: 2, intervalDays: 4, ease: 2.5, lapses: 0 }, rating: 'good' },
+      { word: '简单', pinyin: 'jiǎndān', level: 3, meanings: ['simple, easy'], measureWords: [], srs: { reps: 3, intervalDays: 10, ease: 2.35, lapses: 0 }, rating: 'easy' }
+    ];
+
     this.state = { filter: 'all' };
     this.showAll = () => this.setState({ filter: 'all' });
     this.showSoon = () => this.setState({ filter: 'soon' });
   }
+  // docs/srs.md, Next review: round half up, 180-day cap
+  nextDays(srs, rating) {
+    var r = srs.reps, iv = srs.intervalDays, e = srs.ease;
+    var round = function (x) { return Math.floor(x + 0.5); };
+    var cap = function (d) { return Math.min(180, d); };
+    if (rating === 'again') return 1;
+    if (rating === 'hard') return r === 0 ? 1 : cap(Math.max(iv + 1, round(iv * 1.2)));
+    var good = r === 0 ? 2 : cap(Math.max(iv + 1, round(iv * e)));
+    if (rating === 'good') return good;
+    return r === 0 ? 4 : cap(Math.max(good + 1, round(iv * e * 1.3)));
+  }
+  formatNext(days) {
+    return days === 1 ? 'Tomorrow' : ('In ' + days + ' days');
+  }
+  plural(n, word) {
+    return n + ' ' + (n === 1 ? word : word + 's');
+  }
+  levelLabel(id) {
+    for (var i = 0; i < this.LEVELS.length; i++) {
+      if (this.LEVELS[i].level === id) return this.LEVELS[i].label;
+    }
+    return 'HSK 3';
+  }
   renderVals() {
-    // Matches the 5 cards in VocabularyReview.dc.html and docs/srs.md worked examples
-    var items = [
-      { h: '伞', p: 'sǎn', m: 'umbrella · mw: 把 (bǎ)', next: 'Tomorrow', soon: true, bg: '#FBE5E3', color: '#9E252C' },
-      { h: '地图', p: 'dìtú', m: 'map · mw: 张 (zhāng)', next: 'Tomorrow', soon: true, bg: '#FFF3DF', color: '#8A4C08' },
-      { h: '选择', p: 'xuǎnzé', m: 'to choose; choice', next: 'In 5 days', soon: false, bg: '#E6F6EE', color: '#156642' },
-      { h: '解决', p: 'jiějué', m: 'to solve, to resolve', next: 'In 10 days', soon: false, bg: '#E6F6EE', color: '#156642' },
-      { h: '简单', p: 'jiǎndān', m: 'simple, easy', next: 'In 31 days', soon: false, bg: '#E6F3FF', color: '#185087' }
-    ];
+    var self = this;
+    var counts = { again: 0, hard: 0, good: 0, easy: 0 };
+    var buckets = { tomorrow: 0, days2to6: 0, weekPlus: 0 };
+    var computed = this.sessionItems.map(function (it) {
+      counts[it.rating]++;
+      var days = self.nextDays(it.srs, it.rating);
+      if (days <= 1) buckets.tomorrow++;
+      else if (days <= 6) buckets.days2to6++;
+      else buckets.weekPlus++;
+      var tone = self.RATING_TONE[it.rating] || self.RATING_TONE.good;
+      var mwCh = it.measureWords && it.measureWords.length ? it.measureWords[0] : '';
+      var mwText = mwCh ? (mwCh + ' (' + (self.MW_PINYIN[mwCh] || '') + ')') : '';
+      return {
+        word: it.word,
+        pinyin: it.pinyin,
+        meaning: it.meanings.join('; '),
+        hasMw: !!mwText,
+        mwText: mwText,
+        next: self.formatNext(days),
+        soon: days <= 1,
+        bg: tone.bg,
+        color: tone.color
+      };
+    });
+
     var isAll = this.state.filter === 'all';
-    var rows = isAll ? items : items.filter(function (x) { return x.soon; });
+    var rows = isAll ? computed : computed.filter(function (x) { return x.soon; });
+    var total = computed.length;
+    var curLabel = this.levelLabel(this.activeLevel);
     return {
+      progressText: total + ' / ' + total,
+      summarySubtitle: total + ' ' + curLabel + ' words reviewed · ' + this.durationMin + ' min',
+      examBadge: curLabel + ' · Reading 1–2',
+      againCount: counts.again,
+      hardCount: counts.hard,
+      goodCount: counts.good,
+      easyCount: counts.easy,
+      tomorrowLabel: this.plural(buckets.tomorrow, 'word'),
+      days2to6Label: this.plural(buckets.days2to6, 'word'),
+      weekPlusLabel: this.plural(buckets.weekPlus, 'word'),
+      allTabLabel: 'All (' + total + ')',
+      soonTabLabel: 'Soonest (' + buckets.tomorrow + ')',
+      learnNextLabel: 'Learn ' + this.plural(this.dailyNewGoal, 'new word'),
       isAll: isAll, isSoon: !isAll,
       allBg: isAll ? '#FFFFFF' : 'transparent', allColor: isAll ? '#2A2640' : '#55516A',
       soonBg: isAll ? 'transparent' : '#FFFFFF', soonColor: isAll ? '#55516A' : '#2A2640',

@@ -14,14 +14,14 @@ body{margin:0;background:#EAF6FF}
 a{color:#1E5C99}a:hover{color:#164575}
 </style>
 </helmet>
-<div style="position: relative; isolation: isolate; overflow: hidden; width: 390px; height: 844px; box-sizing: border-box; background: linear-gradient(200deg, #EAF6FF 0%, #CFE6FA 100%); font-family: Inter, system-ui, sans-serif; color: #2A2640; display: flex; flex-direction: column; padding: 48px 20px 24px; gap: 14px">
+<div style="position: relative; isolation: isolate; overflow: hidden; width: 390px; height: 844px; box-sizing: border-box; background: linear-gradient(200deg, #EAF6FF 0%, #CFE6FA 100%); font-family: Inter, system-ui, sans-serif; color: #2A2640; display: flex; flex-direction: column; padding: 48px 20px 20px; gap: 11px">
 
 <span aria-hidden="true" style="position: absolute; z-index: -1; right: -26px; bottom: -28px; width: 196px; height: 236px; border-radius: 26px; background: rgba(255,255,255,0.42); transform: rotate(12deg)"></span>
 <span aria-hidden="true" style="position: absolute; z-index: -1; right: 2px; bottom: -20px; width: 196px; height: 236px; border-radius: 26px; background: rgba(255,255,255,0.58); box-shadow: 0 12px 32px rgba(47,124,196,.12); transform: rotate(-6deg); display: flex; align-items: center; justify-content: center">
 <span style="font-family: 'Ma Shan Zheng', 'Noto Sans SC', serif; font-size: 132px; line-height: 1; color: #2F7CC4; opacity: .20">词</span>
 </span>
 
-<header style="display: flex; align-items: center; gap: 12px">
+<header style="display: flex; align-items: center; gap: 12px; flex-shrink: 0">
 <a href="Vocabulary.dc.html" aria-label="Back to Vocabulary" style="width: 44px; height: 44px; flex-shrink: 0; border-radius: 22px; background: #FFFFFF; display: flex; align-items: center; justify-content: center; box-shadow: 0 2px 8px rgba(47,124,196,.12)">
 <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#2A2640" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"></path></svg>
 </a>
@@ -36,21 +36,32 @@ a{color:#1E5C99}a:hover{color:#164575}
 </div>
 </header>
 
-<section style="background: #FFFFFF; border-radius: 26px; padding: 18px; display: flex; flex-direction: column; gap: 14px; box-shadow: 0 10px 28px rgba(47,124,196,.14)">
+<section style="background: #FFFFFF; border-radius: 26px; padding: 15px 16px; display: flex; flex-direction: column; gap: 11px; box-shadow: 0 10px 28px rgba(47,124,196,.14)">
 
 <div style="display: flex; align-items: center; gap: 6px; flex-wrap: wrap">
-<span style="padding: 4px 10px; border-radius: 10px; background: #E6F3FF; font-size: 11px; font-weight: 600; color: #1E5C99">{{hskTag}}</span>
-<span style="padding: 4px 10px; border-radius: 10px; background: #F3F5FA; font-size: 11px; font-weight: 600; color: #55516A">{{pos}}</span>
-<sc-if value="{{hasMw}}" hint-placeholder-val="{{ true }}">
-<span style="padding: 4px 10px; border-radius: 10px; background: #FFF5E5; font-size: 11px; font-weight: 600; color: #8A4C08">Measure word: {{mw}}</span>
+<span style="padding: 4px 9px; border-radius: 9px; background: #E6F3FF; font-size: 11px; font-weight: 600; color: #1E5C99">{{levelLabel}}</span>
+<span style="padding: 4px 9px; border-radius: 9px; background: #F3F5FA; font-size: 11px; font-weight: 600; color: #55516A">{{topic}}</span>
+<span style="padding: 4px 9px; border-radius: 9px; background: #F3F5FA; font-size: 11px; font-weight: 600; color: #55516A">{{pos}}</span>
+<sc-if value="{{isNewSense}}" hint-placeholder-val="{{ true }}">
+<span style="padding: 4px 9px; border-radius: 9px; background: #F1EDFF; font-size: 11px; font-weight: 600; color: #4A3EC4">{{newSenseLabel}}</span>
+</sc-if>
+<sc-if value="{{isSeparable}}" hint-placeholder-val="{{ false }}">
+<span style="padding: 4px 9px; border-radius: 9px; background: #E6F6EE; font-size: 11px; font-weight: 600; color: #156642">Separable · 离合词 ({{grammarId}})</span>
+</sc-if>
+<sc-if value="{{hasMw}}" hint-placeholder-val="{{ false }}">
+<span style="padding: 4px 9px; border-radius: 9px; background: #FFF5E5; font-size: 11px; font-weight: 600; color: #8A4C08">Measure word: {{mwText}}</span>
 </sc-if>
 </div>
 
-<div style="display: flex; flex-direction: column; align-items: center; text-align: center; gap: 4px; padding: 4px 0 2px">
-<span style="font-family: 'Noto Sans SC', sans-serif; font-size: 52px; font-weight: 500; line-height: 1.1; color: #2A2640; letter-spacing: .04em">{{hanzi}}</span>
-<span style="font-size: 20px; font-weight: 600; color: #1E5C99">{{pinyin}}</span>
-<span style="font-family: 'Space Grotesk', Inter, sans-serif; font-size: 21px; font-weight: 600; color: #2A2640; margin-top: 2px">{{meaning}}</span>
+<div style="display: flex; flex-direction: column; align-items: center; text-align: center; gap: 3px; padding: 2px 0">
+<span style="font-family: 'Noto Sans SC', sans-serif; font-size: 48px; font-weight: 500; line-height: 1.1; color: #2A2640; letter-spacing: .04em">{{word}}</span>
+<span style="font-size: 19px; font-weight: 600; color: #1E5C99">{{pinyin}}</span>
+<span style="font-family: 'Space Grotesk', Inter, sans-serif; font-size: 20px; font-weight: 600; color: #2A2640; margin-top: 2px">{{meaning}}</span>
 </div>
+
+<sc-if value="{{hasGrammarNote}}" hint-placeholder-val="{{ true }}">
+<div style="background: {{noteBg}}; border: 1px solid {{noteBorder}}; border-radius: 13px; padding: 8px 11px; font-size: 12px; color: {{noteColor}}; line-height: 1.4">{{grammarNote}}</div>
+</sc-if>
 
 <div style="display: flex; justify-content: center; gap: 10px">
 <button type="button" onClick="{{playNormal}}" aria-pressed="{{isNormalPlaying}}" aria-label="Play word pronunciation" style="height: 44px; padding: 0 18px; border-radius: 22px; border: 1.5px solid {{normalBorder}}; background: {{normalBg}}; color: {{normalColor}}; font: 600 14px Inter, sans-serif; display: flex; align-items: center; gap: 8px; cursor: pointer">
@@ -63,12 +74,12 @@ a{color:#1E5C99}a:hover{color:#164575}
 </button>
 </div>
 
-<div style="background: #F4F9FE; border: 1px solid #DFEEFA; border-radius: 16px; padding: 11px 12px; display: flex; flex-direction: column; gap: 8px">
+<div style="background: #F4F9FE; border: 1px solid #DFEEFA; border-radius: 16px; padding: 10px 12px; display: flex; flex-direction: column; gap: 7px">
 <span style="font-size: 11px; font-weight: 600; color: #55516A; letter-spacing: .06em">CHARACTER BREAKDOWN</span>
 <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px">
 <sc-for list="{{parts}}" as="pt" hint-placeholder-count="2">
-<div style="background: #FFFFFF; border-radius: 12px; padding: 8px 10px; display: flex; align-items: center; gap: 9px">
-<span style="font-family: 'Noto Sans SC', sans-serif; font-size: 24px; font-weight: 500; line-height: 1; color: #2A2640">{{pt.c}}</span>
+<div style="background: #FFFFFF; border-radius: 12px; padding: 7px 10px; display: flex; align-items: center; gap: 9px">
+<span style="font-family: 'Noto Sans SC', sans-serif; font-size: 23px; font-weight: 500; line-height: 1; color: #2A2640">{{pt.c}}</span>
 <div style="display: flex; flex-direction: column; gap: 1px; min-width: 0">
 <span style="font-size: 12px; font-weight: 600; color: #1E5C99">{{pt.p}}</span>
 <span style="font-size: 12px; color: #55516A; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{pt.g}}</span>
@@ -78,25 +89,26 @@ a{color:#1E5C99}a:hover{color:#164575}
 </div>
 </div>
 
-<div style="border-top: 1px solid #EEF4FA; padding-top: 14px; display: flex; flex-direction: column; gap: 6px">
+<div style="border-top: 1px solid #EEF4FA; padding-top: 11px; display: flex; flex-direction: column; gap: 5px">
 <div style="display: flex; align-items: center; justify-content: space-between; gap: 10px">
 <span style="font-size: 11px; font-weight: 600; color: #55516A; letter-spacing: .06em">EXAMPLE SENTENCE</span>
-<button type="button" onClick="{{playSentence}}" aria-pressed="{{isSentencePlaying}}" aria-label="Play example sentence audio" style="width: 44px; height: 44px; flex-shrink: 0; border-radius: 22px; border: 0; background: {{sentBg}}; display: flex; align-items: center; justify-content: center; cursor: pointer">
-<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="{{sentColor}}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9H4z"></path><path d="M16.5 8.5a5 5 0 0 1 0 7"></path></svg>
+<button type="button" onClick="{{playSentence}}" aria-pressed="{{isSentencePlaying}}" aria-label="{{sentAria}}" style="height: 44px; padding: 0 12px; flex-shrink: 0; border-radius: 22px; border: 0; background: {{sentBg}}; color: {{sentColor}}; font: 600 12px Inter, sans-serif; display: flex; align-items: center; gap: 6px; cursor: pointer">
+<svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="{{sentColor}}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9H4z"></path><path d="M16.5 8.5a5 5 0 0 1 0 7"></path></svg>
+<span>{{sentLabel}}</span>
 </button>
 </div>
-<p style="margin: 0; font-family: 'Noto Sans SC', sans-serif; font-size: 17px; line-height: 1.45; color: #2A2640">{{exBefore}}<strong style="color: #1E5C99; font-weight: 600">{{hanzi}}</strong>{{exAfter}}</p>
-<p style="margin: 0; font-size: 13px; font-weight: 500; line-height: 1.4; color: #1E5C99">{{exPinyin}}</p>
-<p style="margin: 0; font-size: 13px; line-height: 1.4; color: #55516A">{{exEnglish}}</p>
+<p style="margin: 0; font-family: 'Noto Sans SC', sans-serif; font-size: 16.5px; line-height: 1.42; color: #2A2640">{{exBefore}}<strong style="color: #1E5C99; font-weight: 600">{{word}}</strong>{{exAfter}}</p>
+<p style="margin: 0; font-size: 12.5px; font-weight: 500; line-height: 1.38; color: #1E5C99">{{exPinyin}}</p>
+<p style="margin: 0; font-size: 12.5px; line-height: 1.38; color: #55516A">{{exEnglish}}</p>
 </div>
 
 </section>
 
-<div style="background: rgba(255,255,255,0.88); border-radius: 16px; padding: 6px 6px 6px 14px; min-height: 44px; box-sizing: border-box; display: flex; align-items: center; gap: 10px; font-size: 12.5px; color: #4A4560">
+<div role="status" style="background: rgba(255,255,255,0.90); border-radius: 16px; padding: 6px 6px 6px 14px; min-height: 44px; box-sizing: border-box; display: flex; align-items: center; gap: 10px; font-size: 12.5px; color: #4A4560">
 <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#1E5C99" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink: 0"><rect x="3" y="5" width="18" height="16" rx="3"></rect><path d="M3 10h18M8 3v4M16 3v4"></path></svg>
 <span style="flex-grow: 1; line-height: 1.35">{{scheduleNote}}</span>
-<sc-if value="{{hasAction}}" hint-placeholder-val="{{ false }}">
-<button type="button" onClick="{{clearAction}}" aria-label="Dismiss previous action notice" style="width: 44px; height: 44px; flex-shrink: 0; margin: -6px 0; border: 0; background: transparent; display: flex; align-items: center; justify-content: center; cursor: pointer; padding: 0">
+<sc-if value="{{hasToast}}" hint-placeholder-val="{{ false }}">
+<button type="button" onClick="{{clearToast}}" aria-label="Dismiss previous action notice" style="width: 44px; height: 44px; flex-shrink: 0; margin: -6px 0; border: 0; background: transparent; display: flex; align-items: center; justify-content: center; cursor: pointer; padding: 0">
 <svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#55516A" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"></path></svg>
 </button>
 </sc-if>
@@ -104,16 +116,16 @@ a{color:#1E5C99}a:hover{color:#164575}
 
 <div style="display: grid; grid-template-columns: 1fr 1.35fr; gap: 10px; margin-top: auto">
 <sc-if value="{{hasNext}}" hint-placeholder-val="{{ true }}">
-<button type="button" onClick="{{markKnown}}" style="height: 54px; border-radius: 17px; border: 1.5px solid #CFE3F6; background: rgba(255,255,255,.92); font: 600 14px Inter, sans-serif; color: #2A2640; cursor: pointer">Already know</button>
+<button type="button" onClick="{{markKnown}}" style="height: 52px; border-radius: 17px; border: 1.5px solid #CFE3F6; background: rgba(255,255,255,.92); font: 600 14px Inter, sans-serif; color: #2A2640; cursor: pointer">Already know</button>
 </sc-if>
 <sc-if value="{{hasNext}}" hint-placeholder-val="{{ true }}">
-<button type="button" onClick="{{addReview}}" style="height: 54px; border-radius: 17px; border: 0; background: #256DB0; font: 600 15px Inter, sans-serif; color: #FFFFFF; cursor: pointer; box-shadow: 0 4px 14px rgba(37,109,176,.26)">Add to review</button>
+<button type="button" onClick="{{addReview}}" style="height: 52px; border-radius: 17px; border: 0; background: #256DB0; font: 600 15px Inter, sans-serif; color: #FFFFFF; cursor: pointer; box-shadow: 0 4px 14px rgba(37,109,176,.26)">Add to review</button>
 </sc-if>
 <sc-if value="{{isLast}}" hint-placeholder-val="{{ false }}">
-<a href="VocabularySummary.dc.html" style="height: 54px; border-radius: 17px; border: 1.5px solid #CFE3F6; background: rgba(255,255,255,.92); font: 600 14px Inter, sans-serif; color: #2A2640; text-decoration: none; display: flex; align-items: center; justify-content: center">Already know</a>
+<a href="VocabularySummary.dc.html" style="height: 52px; border-radius: 17px; border: 1.5px solid #CFE3F6; background: rgba(255,255,255,.92); font: 600 14px Inter, sans-serif; color: #2A2640; text-decoration: none; display: flex; align-items: center; justify-content: center">Already know</a>
 </sc-if>
 <sc-if value="{{isLast}}" hint-placeholder-val="{{ false }}">
-<a href="VocabularySummary.dc.html" style="height: 54px; border-radius: 17px; background: #256DB0; font: 600 15px Inter, sans-serif; color: #FFFFFF; text-decoration: none; display: flex; align-items: center; justify-content: center; box-shadow: 0 4px 14px rgba(37,109,176,.26)">Finish session</a>
+<a href="VocabularySummary.dc.html" style="height: 52px; border-radius: 17px; background: #256DB0; font: 600 15px Inter, sans-serif; color: #FFFFFF; text-decoration: none; display: flex; align-items: center; justify-content: center; box-shadow: 0 4px 14px rgba(37,109,176,.26)">Finish session</a>
 </sc-if>
 </div>
 
@@ -123,92 +135,176 @@ a{color:#1E5C99}a:hover{color:#164575}
 class Component extends DCLogic {
   constructor(p) {
     super(p);
+    var LEVELS = [
+      { level: 1, label: 'HSK 1', words: 300 },
+      { level: 2, label: 'HSK 2', words: 500 },
+      { level: 3, label: 'HSK 3', words: 1000 },
+      { level: 4, label: 'HSK 4', words: 2000 },
+      { level: 5, label: 'HSK 5', words: 3600 },
+      { level: 6, label: 'HSK 6', words: 5400 },
+      { level: 7, label: 'HSK 7–9', words: 11000 }
+    ];
+    this.LEVELS = LEVELS;
+    this.activeLevel = 3;
+    this.SLOW_RATE = 0.75;
+    this.audioTimer = null;
+    this.toastTimer = null;
+    this.MW_PINYIN = { '本': 'běn', '张': 'zhāng', '把': 'bǎ', '件': 'jiàn' };
+
+    // 5 HSK 3 words in V2 curriculum order (concrete -> abstract, freq desc) matching Vocabulary.dc.html
     this.words = [
       {
-        hskTag: 'HSK 3',
-        hanzi: '字典', pinyin: 'zìdiǎn', meaning: 'dictionary', pos: 'noun', mw: '本 (běn)',
+        word: '过去', pinyin: 'guòqù', level: 2, alsoInLevels: [3], newSenseAt: 3,
+        meanings: ['the past'], pos: 'noun', measureWords: [], topic: 'Daily Life',
+        grammarNote: 'Earlier at HSK 2: verb "to go over, pass by". At HSK 3 you add the noun sense.',
+        noteTone: 'purple',
+        parts: [{ c: '过', p: 'guò', g: 'pass, cross' }, { c: '去', p: 'qù', g: 'go' }],
+        exBefore: '', exAfter: '我住得很远，现在住在学校附近。',
+        exPinyin: 'Guòqù wǒ zhù de hěn yuǎn, xiànzài zhù zài xuéxiào fùjìn.',
+        exEnglish: 'In the past I lived far away; now I live near the school.'
+      },
+      {
+        word: '见面', pinyin: 'jiànmiàn', level: 3, alsoInLevels: [],
+        meanings: ['to meet, see each other'], pos: 'verb', measureWords: [], topic: 'Daily Life',
+        separable: true, grammarId: 'G3-005',
+        grammarNote: 'Separable verb: insert 过/了 or a measure word inside — 我们只见过一次面 (jiàn guo yī cì miàn).',
+        noteTone: 'green',
+        parts: [{ c: '见', p: 'jiàn', g: 'see, meet' }, { c: '面', p: 'miàn', g: 'face, side' }],
+        exBefore: '我们明天上午十点在公园', exAfter: '。',
+        exPinyin: 'Wǒmen míngtiān shàngwǔ shí diǎn zài gōngyuán jiànmiàn.',
+        exEnglish: 'We are meeting at the park at 10 a.m. tomorrow.'
+      },
+      {
+        word: '字典', pinyin: 'zìdiǎn', level: 3, alsoInLevels: [],
+        meanings: ['dictionary'], pos: 'noun', measureWords: ['本'], topic: 'Education',
         parts: [{ c: '字', p: 'zì', g: 'character' }, { c: '典', p: 'diǎn', g: 'canon, book' }],
         exBefore: '我买了一本新的汉语', exAfter: '。',
         exPinyin: 'Wǒ mǎi le yī běn xīn de Hànyǔ zìdiǎn.',
         exEnglish: 'I bought a new Chinese dictionary.'
       },
       {
-        hskTag: 'HSK 3',
-        hanzi: '决定', pinyin: 'juédìng', meaning: 'to decide; decision', pos: 'verb / noun', mw: '',
+        word: '决定', pinyin: 'juédìng', level: 3, alsoInLevels: [],
+        meanings: ['to decide; decision'], pos: 'verb / noun', measureWords: [], topic: 'Workplace',
         parts: [{ c: '决', p: 'jué', g: 'decide' }, { c: '定', p: 'dìng', g: 'settle, fix' }],
         exBefore: '我', exAfter: '明年去中国工作。',
         exPinyin: 'Wǒ juédìng míngnián qù Zhōngguó gōngzuò.',
         exEnglish: 'I decided to go work in China next year.'
       },
       {
-        hskTag: 'HSK 3',
-        hanzi: '环境', pinyin: 'huánjìng', meaning: 'environment, surroundings', pos: 'noun', mw: '',
+        word: '环境', pinyin: 'huánjìng', level: 3, alsoInLevels: [],
+        meanings: ['environment, surroundings'], pos: 'noun', measureWords: [], topic: 'Nature & Environment',
         parts: [{ c: '环', p: 'huán', g: 'surround' }, { c: '境', p: 'jìng', g: 'place, area' }],
         exBefore: '这个图书馆的', exAfter: '非常安静。',
         exPinyin: 'Zhège túshūguǎn de huánjìng fēicháng ānjìng.',
         exEnglish: 'The environment of this library is very quiet.'
-      },
-      {
-        hskTag: 'HSK 3',
-        hanzi: '方便', pinyin: 'fāngbiàn', meaning: 'convenient', pos: 'adjective', mw: '',
-        parts: [{ c: '方', p: 'fāng', g: 'way, method' }, { c: '便', p: 'biàn', g: 'handy, easy' }],
-        exBefore: '坐地铁去机场很', exAfter: '。',
-        exPinyin: 'Zuò dìtiě qù jīchǎng hěn fāngbiàn.',
-        exEnglish: 'Taking the subway to the airport is very convenient.'
-      },
-      {
-        hskTag: 'HSK 3',
-        hanzi: '习惯', pinyin: 'xíguàn', meaning: 'habit; to be used to', pos: 'noun / verb', mw: '',
-        parts: [{ c: '习', p: 'xí', g: 'practise' }, { c: '惯', p: 'guàn', g: 'accustomed to' }],
-        exBefore: '早睡早起是一个好', exAfter: '。',
-        exPinyin: 'Zǎo shuì zǎo qǐ shì yī gè hǎo xíguàn.',
-        exEnglish: 'Going to bed early and waking up early is a good habit.'
       }
     ];
-    this.state = { idx: 0, playing: '', lastAction: '' };
-    this.playNormal = () => this.setState({ playing: this.state.playing === 'normal' ? '' : 'normal' });
-    this.playSlow = () => this.setState({ playing: this.state.playing === 'slow' ? '' : 'slow' });
-    this.playSentence = () => this.setState({ playing: this.state.playing === 'sentence' ? '' : 'sentence' });
-    this.clearAction = () => this.setState({ lastAction: '' });
-    this.addReview = () => {
-      var prev = this.words[this.state.idx];
-      this.setState({
-        idx: Math.min(this.words.length - 1, this.state.idx + 1),
-        playing: '',
-        lastAction: prev.hanzi + ' (' + prev.pinyin + ') added to review · returns tomorrow'
-      });
+
+    this.state = { idx: 0, playing: '', toast: '' };
+    this.playNormal = () => this.playClip('normal', 1200);
+    this.playSlow = () => this.playClip('slow', 1600);
+    this.playSentence = () => this.playClip('sentence', 2200);
+    this.clearToast = () => {
+      if (this.toastTimer) { clearTimeout(this.toastTimer); this.toastTimer = null; }
+      this.setState({ toast: '' });
     };
-    this.markKnown = () => {
-      var prev = this.words[this.state.idx];
-      this.setState({
-        idx: Math.min(this.words.length - 1, this.state.idx + 1),
-        playing: '',
-        lastAction: prev.hanzi + ' (' + prev.pinyin + ') marked known · checks back in 4 days'
-      });
-    };
+    this.addReview = () => this.advanceWith('add');
+    this.markKnown = () => this.advanceWith('known');
+  }
+  componentWillUnmount() {
+    if (this.audioTimer) { clearTimeout(this.audioTimer); this.audioTimer = null; }
+    if (this.toastTimer) { clearTimeout(this.toastTimer); this.toastTimer = null; }
+  }
+  // docs/srs.md: new item (reps=0) -> add enters at 1 day; already know = Easy (4 days)
+  srsNewDays(kind) {
+    return kind === 'known' ? 4 : 1;
+  }
+  formatDays(d) {
+    return d === 1 ? 'tomorrow' : ('in ' + d + ' days');
+  }
+  playClip(key, ms) {
+    if (this.audioTimer) { clearTimeout(this.audioTimer); this.audioTimer = null; }
+    if (this.state.playing === key) {
+      this.setState({ playing: '' });
+      return;
+    }
+    this.setState({ playing: key });
+    var self = this;
+    this.audioTimer = setTimeout(function () {
+      self.audioTimer = null;
+      self.setState({ playing: '' });
+    }, ms);
+  }
+  advanceWith(kind) {
+    if (this.audioTimer) { clearTimeout(this.audioTimer); this.audioTimer = null; }
+    if (this.toastTimer) { clearTimeout(this.toastTimer); this.toastTimer = null; }
+    var prev = this.words[this.state.idx];
+    var days = this.srsNewDays(kind);
+    var msg = kind === 'known'
+      ? (prev.word + ' (' + prev.pinyin + ') marked known · checks back ' + this.formatDays(days))
+      : (prev.word + ' (' + prev.pinyin + ') added to review · returns ' + this.formatDays(days));
+    this.setState({
+      idx: Math.min(this.words.length - 1, this.state.idx + 1),
+      playing: '',
+      toast: msg
+    });
+    var self = this;
+    this.toastTimer = setTimeout(function () {
+      self.toastTimer = null;
+      self.setState({ toast: '' });
+    }, 6000);
+  }
+  levelLabel(id) {
+    for (var i = 0; i < this.LEVELS.length; i++) {
+      if (this.LEVELS[i].level === id) return this.LEVELS[i].label;
+    }
+    return 'HSK 3';
   }
   renderVals() {
     var st = this.state, w = this.words[st.idx], n = this.words.length;
     var isNorm = st.playing === 'normal', isSlow = st.playing === 'slow', isSent = st.playing === 'sentence';
     var isLast = st.idx === n - 1;
+    var mwCh = w.measureWords && w.measureWords.length ? w.measureWords[0] : '';
+    var mwText = mwCh ? (mwCh + ' (' + (this.MW_PINYIN[mwCh] || '') + ')') : '';
+    var isNewSense = w.newSenseAt === this.activeLevel;
+    var activeLabel = this.levelLabel(this.activeLevel);
+    var isPurple = w.noteTone === 'purple';
+    var defaultSchedule = 'First review ' + this.formatDays(this.srsNewDays('add')) + ' · Already know checks ' + this.formatDays(this.srsNewDays('known'));
     return {
       progressText: (st.idx + 1) + ' / ' + n,
       progressPct: Math.round(((st.idx + 1) / n) * 100),
-      hskTag: w.hskTag,
-      hanzi: w.hanzi, pinyin: w.pinyin, meaning: w.meaning, pos: w.pos,
-      hasMw: !!w.mw, mw: w.mw, parts: w.parts,
+      levelLabel: isNewSense ? activeLabel : this.levelLabel(w.level),
+      topic: w.topic,
+      pos: w.pos,
+      isNewSense: isNewSense,
+      newSenseLabel: isNewSense ? ('New meaning at ' + activeLabel) : '',
+      isSeparable: !!w.separable,
+      grammarId: w.grammarId || '',
+      hasMw: !!mwText,
+      mwText: mwText,
+      word: w.word,
+      pinyin: w.pinyin,
+      meaning: w.meanings.join('; '),
+      hasGrammarNote: !!w.grammarNote,
+      grammarNote: w.grammarNote || '',
+      noteBg: isPurple ? '#F5F2FF' : '#ECF9F2',
+      noteBorder: isPurple ? '#DCD4FA' : '#C5EAD6',
+      noteColor: isPurple ? '#4A3EC4' : '#156642',
+      parts: w.parts,
       exBefore: w.exBefore, exAfter: w.exAfter, exPinyin: w.exPinyin, exEnglish: w.exEnglish,
       isNormalPlaying: isNorm, isSlowPlaying: isSlow, isSentencePlaying: isSent,
       normalBg: isNorm ? '#256DB0' : '#E6F3FF', normalBorder: isNorm ? '#256DB0' : '#C7E2FA', normalColor: isNorm ? '#FFFFFF' : '#1E5C99',
       normalLabel: isNorm ? 'Playing…' : 'Listen',
       slowBg: isSlow ? '#256DB0' : '#FFFFFF', slowBorder: isSlow ? '#256DB0' : '#D5E7F7', slowColor: isSlow ? '#FFFFFF' : '#2A2640',
-      slowLabel: isSlow ? 'Playing 0.75×' : '0.75× Slow',
+      slowLabel: isSlow ? 'Playing…' : (this.SLOW_RATE + '× Slow'),
       sentBg: isSent ? '#256DB0' : '#E6F3FF', sentColor: isSent ? '#FFFFFF' : '#1E5C99',
-      hasAction: !!st.lastAction,
-      scheduleNote: st.lastAction || 'First review tomorrow · Already know checks in 4 days',
+      sentLabel: isSent ? 'Playing…' : 'Listen',
+      sentAria: isSent ? 'Playing example sentence' : 'Play example sentence audio',
+      hasToast: !!st.toast,
+      scheduleNote: st.toast || defaultSchedule,
       hasNext: !isLast, isLast: isLast,
       playNormal: this.playNormal, playSlow: this.playSlow, playSentence: this.playSentence,
-      clearAction: this.clearAction, addReview: this.addReview, markKnown: this.markKnown
+      clearToast: this.clearToast, addReview: this.addReview, markKnown: this.markKnown
     };
   }
 }
