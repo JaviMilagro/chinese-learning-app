@@ -9,7 +9,7 @@ One rule for every item the app schedules: characters in Writing, words in Vocab
 | `reps` | 0 | Reviews in a row not rated Again |
 | `intervalDays` | 0 | Days until the next review |
 | `ease` | 2.5 | Growth factor, kept between 1.3 and 2.8 |
-| `lapses` | 0 | Times rated Again after being learned |
+| `lapses` | 0 | Times rated Again after being learned (an item is *learned* when `reps ≥ 1` before the rating) |
 
 ## Next review
 
@@ -17,7 +17,7 @@ One rule for every item the app schedules: characters in Writing, words in Vocab
 
 | Rating | When `reps = 0` (new or lapsed) | When `reps ≥ 1` | Then |
 |---|---|---|---|
-| **Again** | 1 day | 1 day | `reps = 0`, `ease −= 0.20`, `lapses += 1` (if it had been learned) |
+| **Again** | 1 day | 1 day | `reps = 0`, `ease −= 0.20`, `lapses += 1` only when `reps ≥ 1` before the rating (so a new or already-lapsed item rated Again does not add a lapse) |
 | **Hard** | 1 day | `max(interval + 1, round(interval × 1.2))` | `reps += 1`, `ease −= 0.15` |
 | **Good** | 2 days | `max(interval + 1, round(interval × ease))` | `reps += 1` |
 | **Easy** | 4 days | `max(Good + 1, round(interval × ease × 1.3))` | `reps += 1`, `ease += 0.15` |
@@ -32,6 +32,7 @@ An item is **mastered** once `intervalDays ≥ 21`. A mastered item rated Again 
 | `interval 2`, `ease 2.5` | 1 day | 3 days | 5 days | 7 days |
 | `interval 4`, `ease 2.5` | 1 day | 5 days | 10 days | 13 days |
 | `interval 10`, `ease 2.35` | 1 day | 12 days | 24 days | 31 days |
+| Lapsed item: `reps 0`, `interval 1`, `ease 2.3`, `lapses 1` | 1 day (`lapses` stays 1) | 1 day | 2 days | 4 days |
 
 ## How each section picks the rating
 
@@ -42,6 +43,12 @@ An item is **mastered** once `intervalDays ≥ 21`. A mastered item rated Again 
   - Good: 1–2 Recall mistakes with a clean Trace, or 0 Recall mistakes when Trace needed help.
   - Easy: 0 Recall mistakes with a clean Trace.
   - "Trace needed help" = any automatic hint, the stroke-order animation was played after starting to draw, or 3 or more Trace mistakes. Note that Hanzi Writer only shows an automatic hint after 2 misses on the same stroke.
+- **Listening:** the app rates the clip from the attempt.
+  - Again: 1 or more missed questions.
+  - Hard: all correct, but the English transcript was revealed before answering.
+  - Good: all correct with at most hanzi or pinyin hints, or at the slow speed.
+  - Easy: all correct at normal speed with the transcript hidden, or in Exam conditions.
+- **Vocabulary Learn:** "Already know" rates the new word Easy (4 days, `ease` 2.65). "Add to review" records no rating: the word stays a new item (`reps = 0`, `ease` 2.5) and is first shown in Review tomorrow.
 - **Test Me and Talk To Me:** items sent to review start as new items (`reps = 0`) in the section that receives them (see `docs/fix-round-1.md`).
 
 Items rated Again or Hard go into that section's "mistakes" list until they are next rated Good or Easy.
