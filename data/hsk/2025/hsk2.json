@@ -4,7 +4,7 @@
   "pinyin": "jiù",
   "level": 2,
   "alsoInLevels": [
-   "7-9"
+   7
   ],
   "pos": [
    "副",
@@ -54,43 +54,19 @@
   "measureWords": []
  },
  {
-  "word": "好",
-  "pinyin": "hǎo",
-  "level": 1,
-  "alsoInLevels": [
-   2
-  ],
-  "pos": [
-   "形",
-   "副",
-   "动"
-  ],
-  "frequency": 41528330,
-  "meanings": [
-   "good",
-   "appropriate",
-   "proper",
-   "all right!",
-   "(before a verb) easy to",
-   "(before a verb) good to",
-   "(before an adjective for exclamatory effect) so",
-   "(verb complement indicating completion)",
-   "(of two people) close",
-   "on intimate terms",
-   "(after a personal pronoun) hello"
-  ],
-  "measureWords": []
- },
- {
   "word": "等",
   "pinyin": "děng",
   "level": 2,
   "alsoInLevels": [
-   4
+   4,
+   5
   ],
   "pos": [
    "动",
-   "介"
+   "介",
+   "助",
+   "名",
+   "量"
   ],
   "frequency": 36263392,
   "meanings": [
@@ -147,7 +123,7 @@
   "pinyin": "dàn",
   "level": 2,
   "alsoInLevels": [
-   "7-9"
+   7
   ],
   "pos": [
    "连",
@@ -191,31 +167,6 @@
    "auxiliary",
    "subordinate",
    "(bound form) (Taiwan pr. [zong4]) related by common paternal grandfather or earlier ancestor"
-  ],
-  "measureWords": []
- },
- {
-  "word": "给",
-  "pinyin": "gěi",
-  "level": 1,
-  "alsoInLevels": [
-   2
-  ],
-  "pos": [
-   "动",
-   "介"
-  ],
-  "frequency": 28952371,
-  "meanings": [
-   "to",
-   "for",
-   "for the benefit of",
-   "to give",
-   "to allow",
-   "to do sth (for sb)",
-   "(grammatical equivalent of 被)",
-   "(grammatical equivalent of 把)",
-   "(sentence intensifier)"
   ],
   "measureWords": []
  },
@@ -315,27 +266,6 @@
   "measureWords": []
  },
  {
-  "word": "那",
-  "pinyin": "nà",
-  "level": 1,
-  "alsoInLevels": [
-   2
-  ],
-  "pos": [
-   "代",
-   "连"
-  ],
-  "frequency": 21808185,
-  "meanings": [
-   "(specifier) that",
-   "the",
-   "those (colloquial pr. [nei4])",
-   "(pronoun) that (referring to persons, things or situations)",
-   "then (in that case)"
-  ],
-  "measureWords": []
- },
- {
   "word": "过",
   "pinyin": "guò",
   "level": 2,
@@ -392,7 +322,7 @@
   "pinyin": "cì",
   "level": 2,
   "alsoInLevels": [
-   "7-9"
+   7
   ],
   "pos": [
    "量",
@@ -657,9 +587,12 @@
   "word": "打",
   "pinyin": "dǎ",
   "level": 2,
-  "alsoInLevels": [],
+  "alsoInLevels": [
+   7
+  ],
   "pos": [
-   "动"
+   "动",
+   "介"
   ],
   "frequency": 10141725,
   "meanings": [
@@ -997,7 +930,8 @@
   "pinyin": "tóu",
   "level": 2,
   "alsoInLevels": [
-   3
+   3,
+   5
   ],
   "pos": [
    "名",
@@ -1029,9 +963,12 @@
   "word": "别",
   "pinyin": "bié",
   "level": 2,
-  "alsoInLevels": [],
+  "alsoInLevels": [
+   5
+  ],
   "pos": [
-   "副"
+   "副",
+   "动"
   ],
   "frequency": 5547188,
   "meanings": [
@@ -1166,9 +1103,12 @@
   "word": "过去",
   "pinyin": "guòqù",
   "level": 2,
-  "alsoInLevels": [],
+  "alsoInLevels": [
+   3
+  ],
   "pos": [
-   "动"
+   "动",
+   "名"
   ],
   "frequency": 4956320,
   "meanings": [
@@ -1203,9 +1143,12 @@
   "word": "站",
   "pinyin": "zhàn",
   "level": 2,
-  "alsoInLevels": [],
+  "alsoInLevels": [
+   3
+  ],
   "pos": [
-   "名"
+   "名",
+   "动"
   ],
   "frequency": 4876405,
   "meanings": [
@@ -3632,34 +3575,6 @@
   "measureWords": []
  },
  {
-  "word": "多",
-  "pinyin": "duō",
-  "level": 1,
-  "alsoInLevels": [
-   2
-  ],
-  "pos": [
-   "形",
-   "代",
-   "动",
-   "数"
-  ],
-  "frequency": 0,
-  "meanings": [
-   "many",
-   "much",
-   "more",
-   "a lot of",
-   "too many",
-   "in excess",
-   "(after a numeral) ... odd",
-   "how (to what extent) (Taiwan pr. [duo2])",
-   "(bound form) multi-",
-   "poly-"
-  ],
-  "measureWords": []
- },
- {
   "word": "打车",
   "pinyin": "dǎchē",
   "level": 2,
@@ -3671,50 +3586,6 @@
   "meanings": [
    "to take a taxi (in town)",
    "to hitch a lift"
-  ],
-  "measureWords": []
- },
- {
-  "word": "点",
-  "pinyin": "diǎn",
-  "level": 2,
-  "alsoInLevels": [
-   4
-  ],
-  "pos": [
-   "动",
-   "名",
-   "量"
-  ],
-  "frequency": 0,
-  "meanings": [
-   "to touch briefly",
-   "to tap",
-   "to mark with a dot",
-   "to check off (on a list)",
-   "to order (food etc)",
-   "to select",
-   "to mention",
-   "to bring up (a topic or person)",
-   "to hint at",
-   "to imply",
-   "to administer (eye medicine etc) in drops",
-   "to light (a fire, a lamp etc)",
-   "to ignite",
-   "to nod (one's head) in agreement",
-   "to beckon by moving (one's hand) up and down",
-   "point",
-   "dot",
-   "spot",
-   "speck",
-   "dot stroke in Chinese characters",
-   "(math.) decimal point",
-   "point in time or space",
-   "(after a number) o'clock",
-   "a small amount",
-   "a bit",
-   "(after a verb or adjective) a bit more",
-   "classifier for small amounts"
   ],
   "measureWords": []
  },

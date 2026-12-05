@@ -91,10 +91,13 @@
   "word": "和",
   "pinyin": "hé",
   "level": 1,
-  "alsoInLevels": [],
+  "alsoInLevels": [
+   7
+  ],
   "pos": [
    "介",
-   "连"
+   "连",
+   "形"
   ],
   "frequency": 118878434,
   "meanings": [
@@ -468,7 +471,8 @@
   "pinyin": "hǎo",
   "level": 1,
   "alsoInLevels": [
-   2
+   2,
+   4
   ],
   "pos": [
    "形",
@@ -514,9 +518,12 @@
   "word": "会",
   "pinyin": "huì",
   "level": 1,
-  "alsoInLevels": [],
+  "alsoInLevels": [
+   3
+  ],
   "pos": [
-   "动"
+   "动",
+   "名"
   ],
   "frequency": 40026863,
   "meanings": [
@@ -635,9 +642,12 @@
   "word": "两",
   "pinyin": "liǎng",
   "level": 1,
-  "alsoInLevels": [],
+  "alsoInLevels": [
+   4
+  ],
   "pos": [
-   "数"
+   "数",
+   "量"
   ],
   "frequency": 32745515,
   "meanings": [
@@ -1235,9 +1245,13 @@
   "word": "本",
   "pinyin": "běn",
   "level": 1,
-  "alsoInLevels": [],
+  "alsoInLevels": [
+   5
+  ],
   "pos": [
-   "量"
+   "量",
+   "副",
+   "代"
   ],
   "frequency": 15546838,
   "meanings": [
@@ -3818,9 +3832,12 @@
   "word": "喂",
   "pinyin": "wèi",
   "level": 1,
-  "alsoInLevels": [],
+  "alsoInLevels": [
+   5
+  ],
   "pos": [
-   "叹"
+   "叹",
+   "动"
   ],
   "frequency": 1042918,
   "meanings": [
@@ -5034,11 +5051,14 @@
   "pinyin": "diǎn",
   "level": 1,
   "alsoInLevels": [
-   3
+   2,
+   3,
+   4
   ],
   "pos": [
    "量",
-   "名"
+   "名",
+   "动"
   ],
   "frequency": 0,
   "meanings": [

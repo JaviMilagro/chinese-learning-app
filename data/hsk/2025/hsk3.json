@@ -38,32 +38,6 @@
   "measureWords": []
  },
  {
-  "word": "会",
-  "pinyin": "huì",
-  "level": 3,
-  "alsoInLevels": [],
-  "pos": [
-   "名"
-  ],
-  "frequency": 40026863,
-  "meanings": [
-   "can",
-   "to have the skill",
-   "to know how to",
-   "to be likely to",
-   "to be sure to",
-   "to meet",
-   "to get together",
-   "meeting",
-   "gathering",
-   "(suffix) union",
-   "group",
-   "association",
-   "(bound form) a moment (Taiwan pr. [hui3])"
-  ],
-  "measureWords": []
- },
- {
   "word": "还",
   "pinyin": "huán",
   "level": 3,
@@ -219,31 +193,6 @@
   "measureWords": []
  },
  {
-  "word": "家",
-  "pinyin": "jiā",
-  "level": 1,
-  "alsoInLevels": [
-   3
-  ],
-  "pos": [
-   "名",
-   "量",
-   "后缀"
-  ],
-  "frequency": 17971399,
-  "meanings": [
-   "home",
-   "family",
-   "(polite) my (sister, uncle etc)",
-   "classifier for families or businesses",
-   "refers to the philosophical schools of pre-Han China",
-   "noun suffix for a specialist in some activity, such as a musician or revolutionary, corresponding to English -ist, -er, -ary or -ian"
-  ],
-  "measureWords": [
-   "個"
-  ]
- },
- {
   "word": "可",
   "pinyin": "kě",
   "level": 3,
@@ -305,9 +254,12 @@
   "word": "该",
   "pinyin": "gāi",
   "level": 3,
-  "alsoInLevels": [],
+  "alsoInLevels": [
+   6
+  ],
   "pos": [
-   "动"
+   "动",
+   "代"
   ],
   "frequency": 15641284,
   "meanings": [
@@ -431,37 +383,6 @@
   "measureWords": []
  },
  {
-  "word": "分",
-  "pinyin": "fēn",
-  "level": 1,
-  "alsoInLevels": [
-   3
-  ],
-  "pos": [
-   "量",
-   "动",
-   "名"
-  ],
-  "frequency": 11826179,
-  "meanings": [
-   "to divide",
-   "to separate",
-   "to distribute",
-   "to allocate",
-   "to distinguish (good and bad)",
-   "(bound form) branch of (an organization)",
-   "sub- (as in 分局[fen1 ju2])",
-   "fraction",
-   "one tenth (of certain units)",
-   "unit of length equivalent to 0.33 cm",
-   "minute (unit of time)",
-   "minute (angular measurement unit)",
-   "a point (in sports or games)",
-   "0.01 yuan (unit of money)"
-  ],
-  "measureWords": []
- },
- {
   "word": "起",
   "pinyin": "qǐ",
   "level": 3,
@@ -496,9 +417,12 @@
   "word": "才",
   "pinyin": "cái",
   "level": 3,
-  "alsoInLevels": [],
+  "alsoInLevels": [
+   5
+  ],
   "pos": [
-   "副"
+   "副",
+   "名"
   ],
   "frequency": 11164766,
   "meanings": [
@@ -744,7 +668,8 @@
   "pinyin": "xiàng",
   "level": 3,
   "alsoInLevels": [
-   4
+   4,
+   7
   ],
   "pos": [
    "动",
@@ -1249,33 +1174,6 @@
   "measureWords": []
  },
  {
-  "word": "回",
-  "pinyin": "huí",
-  "level": 1,
-  "alsoInLevels": [
-   3
-  ],
-  "pos": [
-   "动",
-   "量"
-  ],
-  "frequency": 6341453,
-  "meanings": [
-   "to circle",
-   "to go back",
-   "to turn around",
-   "to answer",
-   "to return",
-   "to revolve",
-   "Hui ethnic group (Chinese Muslims)",
-   "time",
-   "classifier for acts of a play",
-   "section or chapter (of a classic book)",
-   "to curve"
-  ],
-  "measureWords": []
- },
- {
   "word": "张",
   "pinyin": "zhāng",
   "level": 3,
@@ -1506,39 +1404,6 @@
   "measureWords": []
  },
  {
-  "word": "头",
-  "pinyin": "tóu",
-  "level": 2,
-  "alsoInLevels": [
-   3
-  ],
-  "pos": [
-   "名",
-   "量",
-   "形"
-  ],
-  "frequency": 5670592,
-  "meanings": [
-   "head",
-   "hair style",
-   "the top",
-   "end",
-   "beginning or end",
-   "a stub",
-   "remnant",
-   "chief",
-   "boss",
-   "side",
-   "aspect",
-   "first",
-   "leading",
-   "classifier for pigs or livestock"
-  ],
-  "measureWords": [
-   "個"
-  ]
- },
- {
   "word": "关注",
   "pinyin": "guānzhù",
   "level": 3,
@@ -1765,24 +1630,6 @@
   ]
  },
  {
-  "word": "有些",
-  "pinyin": "yǒuxiē",
-  "level": 1,
-  "alsoInLevels": [
-   3
-  ],
-  "pos": [
-   "代",
-   "副"
-  ],
-  "frequency": 5287025,
-  "meanings": [
-   "some",
-   "somewhat"
-  ],
-  "measureWords": []
- },
- {
   "word": "方法",
   "pinyin": "fāngfǎ",
   "level": 3,
@@ -1892,24 +1739,6 @@
   "measureWords": []
  },
  {
-  "word": "过去",
-  "pinyin": "guòqù",
-  "level": 3,
-  "alsoInLevels": [],
-  "pos": [
-   "名"
-  ],
-  "frequency": 4956320,
-  "meanings": [
-   "(in the) past",
-   "former",
-   "previous",
-   "to go over",
-   "to pass by"
-  ],
-  "measureWords": []
- },
- {
   "word": "越",
   "pinyin": "yuè",
   "level": 3,
@@ -1923,25 +1752,6 @@
    "to climb over",
    "to surpass",
    "the more... the more"
-  ],
-  "measureWords": []
- },
- {
-  "word": "站",
-  "pinyin": "zhàn",
-  "level": 3,
-  "alsoInLevels": [],
-  "pos": [
-   "动"
-  ],
-  "frequency": 4876405,
-  "meanings": [
-   "station",
-   "to stand",
-   "to halt",
-   "to stop",
-   "branch of a company or organization",
-   "website"
   ],
   "measureWords": []
  },
@@ -3367,7 +3177,7 @@
   "pinyin": "tǐng",
   "level": 3,
   "alsoInLevels": [
-   "7-9"
+   7
   ],
   "pos": [
    "副",
@@ -6202,26 +6012,6 @@
   "measureWords": []
  },
  {
-  "word": "一会儿",
-  "pinyin": "yíhuìr",
-  "level": 2,
-  "alsoInLevels": [
-   3
-  ],
-  "pos": [
-   "数量",
-   "副"
-  ],
-  "frequency": 653674,
-  "meanings": [
-   "a moment",
-   "a while",
-   "in a moment",
-   "now...now..."
-  ],
-  "measureWords": []
- },
- {
   "word": "外地",
   "pinyin": "wàidì",
   "level": 3,
@@ -8715,49 +8505,6 @@
   "frequency": 2005,
   "meanings": [
    "erhua variant of 聊天[liao2 tian1]"
-  ],
-  "measureWords": []
- },
- {
-  "word": "点",
-  "pinyin": "diǎn",
-  "level": 1,
-  "alsoInLevels": [
-   3
-  ],
-  "pos": [
-   "量",
-   "名"
-  ],
-  "frequency": 0,
-  "meanings": [
-   "to touch briefly",
-   "to tap",
-   "to mark with a dot",
-   "to check off (on a list)",
-   "to order (food etc)",
-   "to select",
-   "to mention",
-   "to bring up (a topic or person)",
-   "to hint at",
-   "to imply",
-   "to administer (eye medicine etc) in drops",
-   "to light (a fire, a lamp etc)",
-   "to ignite",
-   "to nod (one's head) in agreement",
-   "to beckon by moving (one's hand) up and down",
-   "point",
-   "dot",
-   "spot",
-   "speck",
-   "dot stroke in Chinese characters",
-   "(math.) decimal point",
-   "point in time or space",
-   "(after a number) o'clock",
-   "a small amount",
-   "a bit",
-   "(after a verb or adjective) a bit more",
-   "classifier for small amounts"
   ],
   "measureWords": []
  },

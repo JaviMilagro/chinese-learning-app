@@ -8,6 +8,7 @@
    "dì"
   ],
   "level": 1,
+  "alsoInLevels": [],
   "meanings": [
    "of",
    "~'s (possessive particle)",
@@ -25,6 +26,7 @@
   "pinyin": "wǒ",
   "otherReadings": [],
   "level": 1,
+  "alsoInLevels": [],
   "meanings": [
    "I",
    "me",
@@ -37,6 +39,7 @@
   "pinyin": "nǐ",
   "otherReadings": [],
   "level": 1,
+  "alsoInLevels": [],
   "meanings": [
    "you (informal, as opposed to courteous 您[nin2])"
   ],
@@ -47,6 +50,7 @@
   "pinyin": "shì",
   "otherReadings": [],
   "level": 1,
+  "alsoInLevels": [],
   "meanings": [
    "is",
    "are",
@@ -65,6 +69,9 @@
    "liào"
   ],
   "level": 1,
+  "alsoInLevels": [
+   3
+  ],
   "meanings": [
    "(modal particle intensifying preceding clause)",
    "(completed action marker)",
@@ -82,6 +89,7 @@
   "pinyin": "bù",
   "otherReadings": [],
   "level": 1,
+  "alsoInLevels": [],
   "meanings": [
    "(negative prefix)",
    "not",
@@ -94,6 +102,7 @@
   "pinyin": "zài",
   "otherReadings": [],
   "level": 1,
+  "alsoInLevels": [],
   "meanings": [
    "(located) at",
    "(to be) in",
@@ -108,6 +117,7 @@
   "pinyin": "tā",
   "otherReadings": [],
   "level": 1,
+  "alsoInLevels": [],
   "meanings": [
    "he or him",
    "(used for either sex when the sex is unknown or unimportant)",
@@ -125,6 +135,7 @@
    "men"
   ],
   "level": 1,
+  "alsoInLevels": [],
   "meanings": [
    "we",
    "us",
@@ -140,6 +151,10 @@
    "hào"
   ],
   "level": 1,
+  "alsoInLevels": [
+   2,
+   4
+  ],
   "meanings": [
    "good",
    "well",
@@ -162,6 +177,7 @@
   "pinyin": "yǒu",
   "otherReadings": [],
   "level": 1,
+  "alsoInLevels": [],
   "meanings": [
    "to have",
    "there is",
@@ -176,6 +192,7 @@
   "pinyin": "zhè",
   "otherReadings": [],
   "level": 1,
+  "alsoInLevels": [],
   "meanings": [
    "this",
    "these",
@@ -188,6 +205,7 @@
   "pinyin": "jiù",
   "otherReadings": [],
   "level": 1,
+  "alsoInLevels": [],
   "meanings": [
    "at once",
    "right away",
@@ -221,6 +239,9 @@
    "kuài"
   ],
   "level": 1,
+  "alsoInLevels": [
+   2
+  ],
   "meanings": [
    "can",
    "to be possible",
@@ -251,6 +272,7 @@
    "ma"
   ],
   "level": 1,
+  "alsoInLevels": [],
   "meanings": [
    "(question particle for 'yes-no' questions)"
   ],
@@ -263,6 +285,9 @@
    "yào"
   ],
   "level": 1,
+  "alsoInLevels": [
+   4
+  ],
   "meanings": [
    "to demand",
    "to request",
@@ -288,6 +313,7 @@
    "me"
   ],
   "level": 1,
+  "alsoInLevels": [],
   "meanings": [
    "what?",
    "who?",
@@ -303,6 +329,7 @@
    "shuō"
   ],
   "level": 1,
+  "alsoInLevels": [],
   "meanings": [
    "to persuade",
    "to speak",
@@ -319,6 +346,7 @@
   "pinyin": "tā",
   "otherReadings": [],
   "level": 1,
+  "alsoInLevels": [],
   "meanings": [
    "she"
   ],
@@ -329,6 +357,7 @@
   "pinyin": "xiǎng",
   "otherReadings": [],
   "level": 1,
+  "alsoInLevels": [],
   "meanings": [
    "to think",
    "to believe",
@@ -344,6 +373,7 @@
   "pinyin": "yī",
   "otherReadings": [],
   "level": 1,
+  "alsoInLevels": [],
   "meanings": [
    "one",
    "1",
@@ -363,6 +393,7 @@
   "pinyin": "hěn",
   "otherReadings": [],
   "level": 1,
+  "alsoInLevels": [],
   "meanings": [
    "(adverb of degree)",
    "quite",
@@ -378,6 +409,7 @@
    "dào"
   ],
   "level": 1,
+  "alsoInLevels": [],
   "meanings": [
    "to know",
    "to become aware of"
@@ -389,6 +421,7 @@
   "pinyin": "rén",
   "otherReadings": [],
   "level": 1,
+  "alsoInLevels": [],
   "meanings": [
    "man",
    "person",
@@ -406,6 +439,7 @@
    "ba"
   ],
   "level": 1,
+  "alsoInLevels": [],
   "meanings": [
    "bar (loanword) (serving drinks, or providing Internet access etc)",
    "to puff (on a pipe etc)",
@@ -428,6 +462,9 @@
    "nuó"
   ],
   "level": 1,
+  "alsoInLevels": [
+   2
+  ],
   "meanings": [
    "surname Na",
    "surname Nuo",
@@ -446,6 +483,7 @@
   "pinyin": "lái",
   "otherReadings": [],
   "level": 1,
+  "alsoInLevels": [],
   "meanings": [
    "to come",
    "to arrive",
@@ -463,6 +501,7 @@
    "dū"
   ],
   "level": 1,
+  "alsoInLevels": [],
   "meanings": [
    "surname Du",
    "all",
@@ -481,6 +520,7 @@
   "pinyin": "gè",
   "otherReadings": [],
   "level": 1,
+  "alsoInLevels": [],
   "meanings": [
    "individual",
    "this",
@@ -497,6 +537,7 @@
    "néng"
   ],
   "level": 1,
+  "alsoInLevels": [],
   "meanings": [
    "surname Neng",
    "can",
@@ -512,6 +553,7 @@
   "pinyin": "qù",
   "otherReadings": [],
   "level": 1,
+  "alsoInLevels": [],
   "meanings": [
    "to go",
    "to go to (a place)",
@@ -537,6 +579,7 @@
    "mò"
   ],
   "level": 1,
+  "alsoInLevels": [],
   "meanings": [
    "(negative prefix for verbs)",
    "have not",
@@ -559,6 +602,7 @@
    "huò"
   ],
   "level": 1,
+  "alsoInLevels": [],
   "meanings": [
    "and",
    "together with",
@@ -591,6 +635,7 @@
    "men"
   ],
   "level": 1,
+  "alsoInLevels": [],
   "meanings": [
    "they"
   ],
@@ -601,6 +646,7 @@
   "pinyin": "dào",
   "otherReadings": [],
   "level": 1,
+  "alsoInLevels": [],
   "meanings": [
    "to (a place)",
    "until (a time)",
@@ -616,6 +662,9 @@
   "pinyin": "duì",
   "otherReadings": [],
   "level": 1,
+  "alsoInLevels": [
+   2
+  ],
   "meanings": [
    "right",
    "correct",
@@ -644,6 +693,7 @@
    "yě"
   ],
   "level": 1,
+  "alsoInLevels": [],
   "meanings": [
    "surname Ye",
    "also",
@@ -660,6 +710,7 @@
    "huán"
   ],
   "level": 1,
+  "alsoInLevels": [],
   "meanings": [
    "surname Huan",
    "still",
@@ -684,6 +735,7 @@
   "pinyin": "zuò",
   "otherReadings": [],
   "level": 1,
+  "alsoInLevels": [],
   "meanings": [
    "to do",
    "to make",
@@ -713,6 +765,7 @@
    "jǐ"
   ],
   "level": 1,
+  "alsoInLevels": [],
   "meanings": [
    "to",
    "for",
@@ -735,6 +788,7 @@
    "shàng"
   ],
   "level": 1,
+  "alsoInLevels": [],
   "meanings": [
    "on top",
    "upon",
@@ -756,6 +810,7 @@
    "men"
   ],
   "level": 1,
+  "alsoInLevels": [],
   "meanings": [
    "you (plural)"
   ],
@@ -769,6 +824,9 @@
    "guo"
   ],
   "level": 1,
+  "alsoInLevels": [
+   2
+  ],
   "meanings": [
    "surname Guo",
    "to cross",
@@ -790,6 +848,7 @@
    "yǒu"
   ],
   "level": 1,
+  "alsoInLevels": [],
   "meanings": [
    "haven't",
    "hasn't",
@@ -806,6 +865,9 @@
    "kàn"
   ],
   "level": 1,
+  "alsoInLevels": [
+   6
+  ],
   "meanings": [
    "to look after",
    "to take care of",
@@ -831,6 +893,7 @@
   "pinyin": "zhēn",
   "otherReadings": [],
   "level": 1,
+  "alsoInLevels": [],
   "meanings": [
    "really",
    "truly",
@@ -850,6 +913,9 @@
    "zhuó"
   ],
   "level": 1,
+  "alsoInLevels": [
+   4
+  ],
   "meanings": [
    "(chess) move",
    "trick",
@@ -877,6 +943,7 @@
   "pinyin": "shì",
   "otherReadings": [],
   "level": 1,
+  "alsoInLevels": [],
   "meanings": [
    "matter",
    "thing",
@@ -897,6 +964,7 @@
    "me"
   ],
   "level": 1,
+  "alsoInLevels": [],
   "meanings": [
    "how?",
    "what?",
@@ -911,6 +979,7 @@
    "zài"
   ],
   "level": 1,
+  "alsoInLevels": [],
   "meanings": [
    "now",
    "at present",
@@ -926,6 +995,7 @@
   "pinyin": "diǎn",
   "otherReadings": [],
   "level": 1,
+  "alsoInLevels": [],
   "meanings": [
    "point",
    "dot",
@@ -955,6 +1025,7 @@
    "ní"
   ],
   "level": 1,
+  "alsoInLevels": [],
   "meanings": [
    "particle indicating that a previously asked question is to be applied to the preceding word ('What about ...?', 'And ...?')",
    "particle for inquiring about location ('Where is ...?')",
@@ -973,6 +1044,7 @@
    "qi"
   ],
   "level": 1,
+  "alsoInLevels": [],
   "meanings": [
    "you're welcome",
    "don't mention it",
@@ -990,6 +1062,9 @@
    "biè"
   ],
   "level": 1,
+  "alsoInLevels": [
+   4
+  ],
   "meanings": [
    "surname Bie",
    "to leave",
@@ -1011,6 +1086,7 @@
   "pinyin": "zǒu",
   "otherReadings": [],
   "level": 1,
+  "alsoInLevels": [],
   "meanings": [
    "to walk",
    "to go",
@@ -1032,6 +1108,7 @@
   "pinyin": "tài",
   "otherReadings": [],
   "level": 1,
+  "alsoInLevels": [],
   "meanings": [
    "highest",
    "greatest",
@@ -1048,6 +1125,7 @@
    "Lǐ"
   ],
   "level": 1,
+  "alsoInLevels": [],
   "meanings": [
    "lining",
    "interior",
@@ -1067,6 +1145,7 @@
   "pinyin": "gēn",
   "otherReadings": [],
   "level": 1,
+  "alsoInLevels": [],
   "meanings": [
    "heel",
    "to follow closely",
@@ -1088,6 +1167,7 @@
    "r"
   ],
   "level": 1,
+  "alsoInLevels": [],
   "meanings": [
    "erhua form of 女孩[nu : 3 hai2]"
   ],
@@ -1102,6 +1182,7 @@
    "su"
   ],
   "level": 1,
+  "alsoInLevels": [],
   "meanings": [
    "to press charges",
    "to file a complaint",
@@ -1116,6 +1197,7 @@
   "pinyin": "zài",
   "otherReadings": [],
   "level": 1,
+  "alsoInLevels": [],
   "meanings": [
    "again",
    "once more",
@@ -1134,6 +1216,7 @@
    "tìng"
   ],
   "level": 1,
+  "alsoInLevels": [],
   "meanings": [
    "smile (archaic)",
    "to listen",
@@ -1154,6 +1237,7 @@
    "lǐ"
   ],
   "level": 1,
+  "alsoInLevels": [],
   "meanings": [
    "here"
   ],
@@ -1164,6 +1248,7 @@
   "pinyin": "kuài",
   "otherReadings": [],
   "level": 1,
+  "alsoInLevels": [],
   "meanings": [
    "rapid",
    "quick",
@@ -1187,6 +1272,7 @@
   "pinyin": "shéi",
   "otherReadings": [],
   "level": 1,
+  "alsoInLevels": [],
   "meanings": [
    "who"
   ],
@@ -1197,6 +1283,9 @@
   "pinyin": "duō",
   "otherReadings": [],
   "level": 1,
+  "alsoInLevels": [
+   2
+  ],
   "meanings": [
    "many",
    "much",
@@ -1216,6 +1305,7 @@
   "pinyin": "yòng",
   "otherReadings": [],
   "level": 1,
+  "alsoInLevels": [],
   "meanings": [
    "to use",
    "to employ",
@@ -1235,6 +1325,7 @@
    "hou"
   ],
   "level": 1,
+  "alsoInLevels": [],
   "meanings": [
    "time",
    "length of time",
@@ -1248,6 +1339,9 @@
   "pinyin": "xià",
   "otherReadings": [],
   "level": 1,
+  "alsoInLevels": [
+   2
+  ],
   "meanings": [
    "down",
    "downwards",
@@ -1270,6 +1364,7 @@
    "xie"
   ],
   "level": 1,
+  "alsoInLevels": [],
   "meanings": [
    "to thank",
    "thanks",
@@ -1284,6 +1379,7 @@
    "de"
   ],
   "level": 1,
+  "alsoInLevels": [],
   "meanings": [
    "to think",
    "to feel"
@@ -1295,6 +1391,7 @@
   "pinyin": "tiān",
   "otherReadings": [],
   "level": 1,
+  "alsoInLevels": [],
   "meanings": [
    "day",
    "sky",
@@ -1309,6 +1406,7 @@
    "jìn"
   ],
   "level": 1,
+  "alsoInLevels": [],
   "meanings": [
    "'please come in'"
   ],
@@ -1322,6 +1420,7 @@
    "zòng"
   ],
   "level": 1,
+  "alsoInLevels": [],
   "meanings": [
    "surname Cong",
    "from",
@@ -1348,6 +1447,7 @@
    "sheng"
   ],
   "level": 1,
+  "alsoInLevels": [],
   "meanings": [
    "Mister (Mr.)",
    "teacher",
@@ -1363,6 +1463,7 @@
   "pinyin": "zhǎo",
   "otherReadings": [],
   "level": 1,
+  "alsoInLevels": [],
   "meanings": [
    "to try to find",
    "to look for",
@@ -1379,6 +1480,7 @@
   "pinyin": "zuì",
   "otherReadings": [],
   "level": 1,
+  "alsoInLevels": [],
   "meanings": [
    "most",
    "the most",
@@ -1393,6 +1495,7 @@
    "huan"
   ],
   "level": 1,
+  "alsoInLevels": [],
   "meanings": [
    "to like",
    "to be fond of"
@@ -1406,6 +1509,7 @@
    "dài"
   ],
   "level": 1,
+  "alsoInLevels": [],
   "meanings": [
    "big",
    "huge",
@@ -1429,6 +1533,9 @@
   "pinyin": "cì",
   "otherReadings": [],
   "level": 1,
+  "alsoInLevels": [
+   4
+  ],
   "meanings": [
    "next in sequence",
    "second",
@@ -1451,6 +1558,7 @@
   "pinyin": "chū",
   "otherReadings": [],
   "level": 1,
+  "alsoInLevels": [],
   "meanings": [
    "to go out",
    "to come out",
@@ -1472,6 +1580,7 @@
    "gàn"
   ],
   "level": 1,
+  "alsoInLevels": [],
   "meanings": [
    "dry",
    "clean",
@@ -1502,6 +1611,7 @@
   "pinyin": "men",
   "otherReadings": [],
   "level": 1,
+  "alsoInLevels": [],
   "meanings": [
    "plural marker for pronouns, and nouns referring to individuals"
   ],
@@ -1512,6 +1622,7 @@
   "pinyin": "huà",
   "otherReadings": [],
   "level": 1,
+  "alsoInLevels": [],
   "meanings": [
    "dialect",
    "language",
@@ -1539,6 +1650,7 @@
    "xi"
   ],
   "level": 1,
+  "alsoInLevels": [],
   "meanings": [
    "east and west",
    "thing",
@@ -1557,6 +1669,7 @@
    "zi"
   ],
   "level": 1,
+  "alsoInLevels": [],
   "meanings": [
    "child"
   ],
@@ -1570,6 +1683,7 @@
    "qi lai"
   ],
   "level": 1,
+  "alsoInLevels": [],
   "meanings": [
    "to stand up",
    "to get up",
@@ -1587,6 +1701,7 @@
    "xiē"
   ],
   "level": 1,
+  "alsoInLevels": [],
   "meanings": [
    "these"
   ],
@@ -1597,6 +1712,9 @@
   "pinyin": "liǎng",
   "otherReadings": [],
   "level": 1,
+  "alsoInLevels": [
+   2
+  ],
   "meanings": [
    "two",
    "both",
@@ -1614,6 +1732,7 @@
    "r"
   ],
   "level": 1,
+  "alsoInLevels": [],
   "meanings": [
    "erhua variant of 小孩[xiao3 hai2]"
   ],
@@ -1626,6 +1745,7 @@
    "cuò"
   ],
   "level": 1,
+  "alsoInLevels": [],
   "meanings": [
    "surname Cuo",
    "mistake",
@@ -1651,6 +1771,7 @@
    "yǒu"
   ],
   "level": 1,
+  "alsoInLevels": [],
   "meanings": [
    "furthermore",
    "in addition",
@@ -1664,6 +1785,9 @@
   "pinyin": "xiǎo",
   "otherReadings": [],
   "level": 1,
+  "alsoInLevels": [
+   2
+  ],
   "meanings": [
    "small",
    "tiny",
@@ -1680,6 +1804,7 @@
    "zhòng"
   ],
   "level": 1,
+  "alsoInLevels": [],
   "meanings": [
    "China",
    "Chinese",
@@ -1705,6 +1830,9 @@
   "pinyin": "jiào",
   "otherReadings": [],
   "level": 1,
+  "alsoInLevels": [
+   3
+  ],
   "meanings": [
    "to shout",
    "to call",
@@ -1720,6 +1848,9 @@
   "pinyin": "děng",
   "otherReadings": [],
   "level": 1,
+  "alsoInLevels": [
+   2
+  ],
   "meanings": [
    "class",
    "rank",
@@ -1744,6 +1875,7 @@
    "qǐ"
   ],
   "level": 1,
+  "alsoInLevels": [],
   "meanings": [
    "in the same place",
    "together",
@@ -1757,6 +1889,7 @@
   "pinyin": "ná",
   "otherReadings": [],
   "level": 1,
+  "alsoInLevels": [],
   "meanings": [
    "to hold",
    "to seize",
@@ -1772,6 +1905,7 @@
   "pinyin": "bāng",
   "otherReadings": [],
   "level": 1,
+  "alsoInLevels": [],
   "meanings": [
    "to help",
    "to assist",
@@ -1796,6 +1930,10 @@
    "dǎ"
   ],
   "level": 1,
+  "alsoInLevels": [
+   4,
+   5
+  ],
   "meanings": [
    "dozen (loanword)",
    "to beat",
@@ -1823,6 +1961,7 @@
   "pinyin": "ài",
   "otherReadings": [],
   "level": 1,
+  "alsoInLevels": [],
   "meanings": [
    "love"
   ],
@@ -1835,6 +1974,7 @@
    "jiān"
   ],
   "level": 1,
+  "alsoInLevels": [],
   "meanings": [
    "time",
    "period"
@@ -1850,6 +1990,7 @@
    "nián"
   ],
   "level": 1,
+  "alsoInLevels": [],
   "meanings": [
    "surname Nian",
    "year",
@@ -1865,6 +2006,7 @@
   "pinyin": "qǐng",
   "otherReadings": [],
   "level": 1,
+  "alsoInLevels": [],
   "meanings": [
    "to ask",
    "to invite",
@@ -1879,6 +2021,9 @@
   "pinyin": "huí",
   "otherReadings": [],
   "level": 1,
+  "alsoInLevels": [
+   2
+  ],
   "meanings": [
    "to circle",
    "to go back",
@@ -1901,6 +2046,7 @@
    "zuò"
   ],
   "level": 1,
+  "alsoInLevels": [],
   "meanings": [
    "to work",
    "(of a machine) to operate",
@@ -1921,6 +2067,7 @@
    "xiàn"
   ],
   "level": 1,
+  "alsoInLevels": [],
   "meanings": [
    "to see",
    "to meet",
@@ -1938,6 +2085,7 @@
    "qián"
   ],
   "level": 1,
+  "alsoInLevels": [],
   "meanings": [
    "surname Qian",
    "coin",
@@ -1955,6 +2103,7 @@
    "yàng"
   ],
   "level": 1,
+  "alsoInLevels": [],
   "meanings": [
    "same",
    "like",
@@ -1969,6 +2118,7 @@
   "pinyin": "chī",
   "otherReadings": [],
   "level": 1,
+  "alsoInLevels": [],
   "meanings": [
    "to eat",
    "to consume",
@@ -1986,6 +2136,7 @@
   "pinyin": "kāi",
   "otherReadings": [],
   "level": 1,
+  "alsoInLevels": [],
   "meanings": [
    "to open",
    "to start",
@@ -2006,6 +2157,9 @@
    "Jiā"
   ],
   "level": 1,
+  "alsoInLevels": [
+   2
+  ],
   "meanings": [
    "home",
    "family",
@@ -2026,6 +2180,7 @@
    "cháng"
   ],
   "level": 1,
+  "alsoInLevels": [],
   "meanings": [
    "very",
    "very much",
@@ -2041,6 +2196,7 @@
    "dào"
   ],
   "level": 1,
+  "alsoInLevels": [],
   "meanings": [
    "view, receive, ken, observe, lamp, catch, see, take in, watch, chatter away, lay_eyes_on, boast, brag, shoot the breeze, spy, catch sight of, catch sight of"
   ],
@@ -2053,6 +2209,7 @@
    "xiē"
   ],
   "level": 1,
+  "alsoInLevels": [],
   "meanings": [
    "those"
   ],
@@ -2066,6 +2223,9 @@
    "něi"
   ],
   "level": 1,
+  "alsoInLevels": [
+   4
+  ],
   "meanings": [
    "how",
    "which",
@@ -2081,6 +2241,9 @@
    "xíng"
   ],
   "level": 1,
+  "alsoInLevels": [
+   3
+  ],
   "meanings": [
    "a row",
    "series",
@@ -2117,6 +2280,7 @@
    "you"
   ],
   "level": 1,
+  "alsoInLevels": [],
   "meanings": [
    "friend"
   ],
@@ -2132,6 +2296,7 @@
    "ma"
   ],
   "level": 1,
+  "alsoInLevels": [],
   "meanings": [
    "mama",
    "mommy",
@@ -2147,6 +2312,7 @@
   "pinyin": "qián",
   "otherReadings": [],
   "level": 1,
+  "alsoInLevels": [],
   "meanings": [
    "front",
    "forward",
@@ -2169,6 +2335,7 @@
    "r"
   ],
   "level": 1,
+  "alsoInLevels": [],
   "meanings": [
    "here"
   ],
@@ -2181,6 +2348,7 @@
    "tiān"
   ],
   "level": 1,
+  "alsoInLevels": [],
   "meanings": [
    "today",
    "at the present",
@@ -2195,6 +2363,7 @@
    "bai"
   ],
   "level": 1,
+  "alsoInLevels": [],
   "meanings": [
    "clear",
    "obvious",
@@ -2212,6 +2381,7 @@
    "jū"
   ],
   "level": 1,
+  "alsoInLevels": [],
   "meanings": [
    "surname Che",
    "car",
@@ -2235,6 +2405,9 @@
    "fang"
   ],
   "level": 1,
+  "alsoInLevels": [
+   4
+  ],
   "meanings": [
    "region",
    "regional (away from the central administration)",
@@ -2258,6 +2431,7 @@
    "jǐ"
   ],
   "level": 1,
+  "alsoInLevels": [],
   "meanings": [
    "small table",
    "almost",
@@ -2275,6 +2449,7 @@
    "lai"
   ],
   "level": 1,
+  "alsoInLevels": [],
   "meanings": [
    "to return",
    "to come back"
@@ -2288,6 +2463,7 @@
    "bèi"
   ],
   "level": 1,
+  "alsoInLevels": [],
   "meanings": [
    "preparation",
    "to prepare",
@@ -2304,6 +2480,7 @@
    "dào"
   ],
   "level": 1,
+  "alsoInLevels": [],
   "meanings": [
    "to find"
   ],
@@ -2316,6 +2493,7 @@
    "hòu"
   ],
   "level": 1,
+  "alsoInLevels": [],
   "meanings": [
    "surname Hou",
    "empress",
@@ -2336,6 +2514,7 @@
    "ba"
   ],
   "level": 1,
+  "alsoInLevels": [],
   "meanings": [
    "(informal) father"
   ],
@@ -2352,6 +2531,7 @@
    "bì"
   ],
   "level": 1,
+  "alsoInLevels": [],
   "meanings": [
    "Belgium",
    "Belgian",
@@ -2374,6 +2554,7 @@
    "chu lai"
   ],
   "level": 1,
+  "alsoInLevels": [],
   "meanings": [
    "to come out",
    "to appear",
@@ -2390,6 +2571,7 @@
    "qǐ"
   ],
   "level": 1,
+  "alsoInLevels": [],
   "meanings": [
    "unworthy",
    "to let down",
@@ -2406,6 +2588,7 @@
   "pinyin": "wèn",
   "otherReadings": [],
   "level": 1,
+  "alsoInLevels": [],
   "meanings": [
    "to ask"
   ],
@@ -2416,6 +2599,7 @@
   "pinyin": "qǐ",
   "otherReadings": [],
   "level": 1,
+  "alsoInLevels": [],
   "meanings": [
    "to rise",
    "to raise",
@@ -2442,6 +2626,7 @@
    "shi"
   ],
   "level": 1,
+  "alsoInLevels": [],
   "meanings": [
    "or",
    "still",
@@ -2455,6 +2640,7 @@
   "pinyin": "zhù",
   "otherReadings": [],
   "level": 1,
+  "alsoInLevels": [],
   "meanings": [
    "to live",
    "to dwell",
@@ -2472,6 +2658,9 @@
    "zhèng"
   ],
   "level": 1,
+  "alsoInLevels": [
+   3
+  ],
   "meanings": [
    "first month of the lunar year",
    "straight",
@@ -2493,6 +2682,7 @@
   "pinyin": "fàng",
   "otherReadings": [],
   "level": 1,
+  "alsoInLevels": [],
   "meanings": [
    "to put",
    "to place",
@@ -2511,6 +2701,7 @@
    "zuò"
   ],
   "level": 1,
+  "alsoInLevels": [],
   "meanings": [
    "Sitting"
   ],
@@ -2523,6 +2714,7 @@
    "huà"
   ],
   "level": 1,
+  "alsoInLevels": [],
   "meanings": [
    "telephone",
    "phone call",
@@ -2540,6 +2732,7 @@
    "dì"
   ],
   "level": 1,
+  "alsoInLevels": [],
   "meanings": [
    "-ly",
    "structural particle: used before a verb or adjective, linking it to preceding modifying adverbial adjunct",
@@ -2558,6 +2751,7 @@
   "pinyin": "jìn",
   "otherReadings": [],
   "level": 1,
+  "alsoInLevels": [],
   "meanings": [
    "to go forward",
    "to advance",
@@ -2579,6 +2773,7 @@
    "xīn"
   ],
   "level": 1,
+  "alsoInLevels": [],
   "meanings": [
    "abbr. for Xinjiang 新疆[Xin1 jiang1] or Singapore 新加坡[Xin1 jia1 po1]",
    "surname Xin",
@@ -2593,6 +2788,7 @@
   "pinyin": "nín",
   "otherReadings": [],
   "level": 1,
+  "alsoInLevels": [],
   "meanings": [
    "you (courteous, as opposed to informal 你[ni3])"
   ],
@@ -2605,6 +2801,7 @@
    "xiē"
   ],
   "level": 1,
+  "alsoInLevels": [],
   "meanings": [
    "some",
    "a few",
@@ -2619,6 +2816,7 @@
    "sān"
   ],
   "level": 1,
+  "alsoInLevels": [],
   "meanings": [
    "surname San",
    "three",
@@ -2633,6 +2831,7 @@
    "li"
   ],
   "level": 1,
+  "alsoInLevels": [],
   "meanings": [
    "there",
    "that place",
@@ -2647,6 +2846,7 @@
    "xìng"
   ],
   "level": 1,
+  "alsoInLevels": [],
   "meanings": [
    "happy",
    "glad",
@@ -2660,6 +2860,9 @@
   "pinyin": "lǎo",
   "otherReadings": [],
   "level": 1,
+  "alsoInLevels": [
+   2
+  ],
   "meanings": [
    "prefix used before the surname of a person or a numeral indicating the order of birth of the children in a family or to indicate affection or familiarity",
    "old (of people)",
@@ -2680,6 +2883,7 @@
   "pinyin": "xiān",
   "otherReadings": [],
   "level": 1,
+  "alsoInLevels": [],
   "meanings": [
    "early",
    "prior",
@@ -2694,6 +2898,7 @@
   "pinyin": "mǎi",
   "otherReadings": [],
   "level": 1,
+  "alsoInLevels": [],
   "meanings": [
    "to buy",
    "to purchase"
@@ -2707,6 +2912,7 @@
    "shēng"
   ],
   "level": 1,
+  "alsoInLevels": [],
   "meanings": [
    "doctor"
   ],
@@ -2723,6 +2929,7 @@
    "hòu"
   ],
   "level": 1,
+  "alsoInLevels": [],
   "meanings": [
    "final",
    "last",
@@ -2736,6 +2943,7 @@
   "pinyin": "shǒu",
   "otherReadings": [],
   "level": 1,
+  "alsoInLevels": [],
   "meanings": [
    "hand",
    "(formal) to hold",
@@ -2757,6 +2965,7 @@
    "r"
   ],
   "level": 1,
+  "alsoInLevels": [],
   "meanings": [
    "where?",
    "wherever",
@@ -2773,6 +2982,7 @@
    "ren"
   ],
   "level": 1,
+  "alsoInLevels": [],
   "meanings": [
    "woman",
    "wife"
@@ -2786,6 +2996,7 @@
    "zi"
   ],
   "level": 1,
+  "alsoInLevels": [],
   "meanings": [
    "name (of a person or thing)"
   ],
@@ -2800,6 +3011,7 @@
    "shi"
   ],
   "level": 1,
+  "alsoInLevels": [],
   "meanings": [
    "to know",
    "to recognize",
@@ -2819,6 +3031,7 @@
    "zuò"
   ],
   "level": 1,
+  "alsoInLevels": [],
   "meanings": [
    "surname Zuo",
    "to sit",
@@ -2835,6 +3048,7 @@
    "hè"
   ],
   "level": 1,
+  "alsoInLevels": [],
   "meanings": [
    "to drink",
    "My goodness!",
@@ -2849,6 +3063,7 @@
    "de"
   ],
   "level": 1,
+  "alsoInLevels": [],
   "meanings": [
    "to remember"
   ],
@@ -2859,6 +3074,7 @@
   "pinyin": "xiě",
   "otherReadings": [],
   "level": 1,
+  "alsoInLevels": [],
   "meanings": [
    "to write"
   ],
@@ -2869,6 +3085,7 @@
   "pinyin": "chuān",
   "otherReadings": [],
   "level": 1,
+  "alsoInLevels": [],
   "meanings": [
    "to wear",
    "to put on",
@@ -2889,6 +3106,7 @@
    "lǐ"
   ],
   "level": 1,
+  "alsoInLevels": [],
   "meanings": [
    "where?",
    "somewhere",
@@ -2905,6 +3123,7 @@
   "pinyin": "sòng",
   "otherReadings": [],
   "level": 1,
+  "alsoInLevels": [],
   "meanings": [
    "to deliver",
    "to carry",
@@ -2922,6 +3141,7 @@
    "pǎo"
   ],
   "level": 1,
+  "alsoInLevels": [],
   "meanings": [
    "(of an animal) to paw (the ground)",
    "to run",
@@ -2939,6 +3159,7 @@
   "pinyin": "yuè",
   "otherReadings": [],
   "level": 1,
+  "alsoInLevels": [],
   "meanings": [
    "moon",
    "month",
@@ -2954,6 +3175,7 @@
   "pinyin": "zǎo",
   "otherReadings": [],
   "level": 1,
+  "alsoInLevels": [],
   "meanings": [
    "early",
    "morning",
@@ -2970,6 +3192,7 @@
    "hào"
   ],
   "level": 1,
+  "alsoInLevels": [],
   "meanings": [
    "roar",
    "cry",
@@ -2997,6 +3220,7 @@
    "shí"
   ],
   "level": 1,
+  "alsoInLevels": [],
   "meanings": [
    "hour"
   ],
@@ -3011,6 +3235,7 @@
    "yào"
   ],
   "level": 1,
+  "alsoInLevels": [],
   "meanings": [
    "important",
    "significant",
@@ -3025,6 +3250,7 @@
    "ren"
   ],
   "level": 1,
+  "alsoInLevels": [],
   "meanings": [
    "other people",
    "others",
@@ -3039,6 +3265,7 @@
    "rén"
   ],
   "level": 1,
+  "alsoInLevels": [],
   "meanings": [
    "a man",
    "a male",
@@ -3053,6 +3280,7 @@
   "pinyin": "suì",
   "otherReadings": [],
   "level": 1,
+  "alsoInLevels": [],
   "meanings": [
    "years old",
    "classifier for years (of age)",
@@ -3068,6 +3296,7 @@
    "qù"
   ],
   "level": 1,
+  "alsoInLevels": [],
   "meanings": [
    "to go out"
   ],
@@ -3080,6 +3309,7 @@
    "jiàn"
   ],
   "level": 1,
+  "alsoInLevels": [],
   "meanings": [
    "to see",
    "to catch sight of"
@@ -3094,6 +3324,7 @@
    "huà"
   ],
   "level": 1,
+  "alsoInLevels": [],
   "meanings": [
    "to make a telephone call"
   ],
@@ -3106,6 +3337,7 @@
    "dào"
   ],
   "level": 1,
+  "alsoInLevels": [],
   "meanings": [
    "to get",
    "to obtain",
@@ -3120,6 +3352,7 @@
    "zi"
   ],
   "level": 1,
+  "alsoInLevels": [],
   "meanings": [
    "son"
   ],
@@ -3132,6 +3365,7 @@
    "jiàn"
   ],
   "level": 1,
+  "alsoInLevels": [],
   "meanings": [
    "goodbye",
    "see you again later"
@@ -3143,6 +3377,9 @@
   "pinyin": "běn",
   "otherReadings": [],
   "level": 1,
+  "alsoInLevels": [
+   6
+  ],
   "meanings": [
    "root",
    "stem",
@@ -3164,6 +3401,7 @@
    "shàng"
   ],
   "level": 1,
+  "alsoInLevels": [],
   "meanings": [
    "at once",
    "right away",
@@ -3179,6 +3417,7 @@
    "r"
   ],
   "level": 1,
+  "alsoInLevels": [],
   "meanings": [
    "there"
   ],
@@ -3191,6 +3430,7 @@
    "nàn"
   ],
   "level": 1,
+  "alsoInLevels": [],
   "meanings": [
    "difficult (to...)",
    "problem",
@@ -3210,6 +3450,7 @@
    "tiān"
   ],
   "level": 1,
+  "alsoInLevels": [],
   "meanings": [
    "tomorrow"
   ],
@@ -3220,6 +3461,9 @@
   "pinyin": "zhàn",
   "otherReadings": [],
   "level": 1,
+  "alsoInLevels": [
+   2
+  ],
   "meanings": [
    "station",
    "to stand",
@@ -3239,6 +3483,7 @@
    "shao"
   ],
   "level": 1,
+  "alsoInLevels": [],
   "meanings": [
    "number",
    "amount",
@@ -3257,6 +3502,7 @@
    "shang"
   ],
   "level": 1,
+  "alsoInLevels": [],
   "meanings": [
    "evening",
    "night",
@@ -3274,6 +3520,7 @@
    "me"
   ],
   "level": 1,
+  "alsoInLevels": [],
   "meanings": [
    "nothing",
    "it doesn't matter",
@@ -3287,6 +3534,7 @@
   "pinyin": "kuài",
   "otherReadings": [],
   "level": 1,
+  "alsoInLevels": [],
   "meanings": [
    "lump (of earth)",
    "chunk",
@@ -3303,6 +3551,7 @@
    "jiā"
   ],
   "level": 1,
+  "alsoInLevels": [],
   "meanings": [
    "to return home"
   ],
@@ -3315,6 +3564,7 @@
    "huà"
   ],
   "level": 1,
+  "alsoInLevels": [],
   "meanings": [
    "to speak",
    "to say",
@@ -3333,6 +3583,10 @@
    "huā"
   ],
   "level": 1,
+  "alsoInLevels": [
+   2,
+   4
+  ],
   "meanings": [
    "surname Hua",
    "flower",
@@ -3357,6 +3611,7 @@
    "men"
   ],
   "level": 1,
+  "alsoInLevels": [],
   "meanings": [
    "they",
    "them (for females)"
@@ -3370,6 +3625,7 @@
    "xiē"
   ],
   "level": 1,
+  "alsoInLevels": [],
   "meanings": [
    "some",
    "somewhat"
@@ -3383,6 +3639,7 @@
    "mén"
   ],
   "level": 1,
+  "alsoInLevels": [],
   "meanings": [
    "surname Men",
    "gate",
@@ -3418,6 +3675,7 @@
    "ér"
   ],
   "level": 1,
+  "alsoInLevels": [],
   "meanings": [
    "daughter"
   ],
@@ -3430,6 +3688,7 @@
    "jie"
   ],
   "level": 1,
+  "alsoInLevels": [],
   "meanings": [
    "young lady",
    "miss",
@@ -3445,6 +3704,7 @@
   "pinyin": "dòng",
   "otherReadings": [],
   "level": 1,
+  "alsoInLevels": [],
   "meanings": [
    "(of sth) to move",
    "to set in movement",
@@ -3464,6 +3724,7 @@
    "rǔ"
   ],
   "level": 1,
+  "alsoInLevels": [],
   "meanings": [
    "female",
    "woman",
@@ -3476,6 +3737,7 @@
   "pinyin": "máng",
   "otherReadings": [],
   "level": 1,
+  "alsoInLevels": [],
   "meanings": [
    "busy",
    "hurriedly",
@@ -3491,6 +3753,7 @@
    "zi"
   ],
   "level": 1,
+  "alsoInLevels": [],
   "meanings": [
    "house",
    "building (single- or two-story)",
@@ -3511,6 +3774,7 @@
    "fu"
   ],
   "level": 1,
+  "alsoInLevels": [],
   "meanings": [
    "clothes"
   ],
@@ -3524,6 +3788,7 @@
   "pinyin": "shuì",
   "otherReadings": [],
   "level": 1,
+  "alsoInLevels": [],
   "meanings": [
    "to sleep",
    "to lie down"
@@ -3537,6 +3802,7 @@
    "qu"
   ],
   "level": 1,
+  "alsoInLevels": [],
   "meanings": [
    "to return",
    "to go back"
@@ -3548,6 +3814,7 @@
   "pinyin": "wǎn",
   "otherReadings": [],
   "level": 1,
+  "alsoInLevels": [],
   "meanings": [
    "evening",
    "night",
@@ -3560,6 +3827,7 @@
   "pinyin": "huài",
   "otherReadings": [],
   "level": 1,
+  "alsoInLevels": [],
   "meanings": [
    "bad",
    "spoiled",
@@ -3576,6 +3844,7 @@
    "shuǐ"
   ],
   "level": 1,
+  "alsoInLevels": [],
   "meanings": [
    "surname Shui",
    "water",
@@ -3592,6 +3861,7 @@
   "pinyin": "bēi",
   "otherReadings": [],
   "level": 1,
+  "alsoInLevels": [],
   "meanings": [
    "cup",
    "trophy cup",
@@ -3606,6 +3876,7 @@
    "xiào"
   ],
   "level": 1,
+  "alsoInLevels": [],
   "meanings": [
    "school"
   ],
@@ -3620,6 +3891,7 @@
    "gāo"
   ],
   "level": 1,
+  "alsoInLevels": [],
   "meanings": [
    "surname Gao",
    "high",
@@ -3637,6 +3909,7 @@
    "yǐng"
   ],
   "level": 1,
+  "alsoInLevels": [],
   "meanings": [
    "movie",
    "film"
@@ -3653,6 +3926,7 @@
   "pinyin": "shì",
   "otherReadings": [],
   "level": 1,
+  "alsoInLevels": [],
   "meanings": [
    "to test",
    "to try",
@@ -3669,6 +3943,7 @@
    "shang"
   ],
   "level": 1,
+  "alsoInLevels": [],
   "meanings": [
    "on the body",
    "at hand",
@@ -3683,6 +3958,7 @@
    "jiān"
   ],
   "level": 1,
+  "alsoInLevels": [],
   "meanings": [
    "room"
   ],
@@ -3698,6 +3974,7 @@
    "shū"
   ],
   "level": 1,
+  "alsoInLevels": [],
   "meanings": [
    "abbr. for 書經|书经[Shu1 jing1]",
    "book",
@@ -3716,6 +3993,7 @@
   "pinyin": "qiú",
   "otherReadings": [],
   "level": 1,
+  "alsoInLevels": [],
   "meanings": [
    "ball",
    "sphere",
@@ -3733,6 +4011,7 @@
   "pinyin": "wàng",
   "otherReadings": [],
   "level": 1,
+  "alsoInLevels": [],
   "meanings": [
    "to forget",
    "to overlook",
@@ -3747,6 +4026,7 @@
    "lái"
   ],
   "level": 1,
+  "alsoInLevels": [],
   "meanings": [
    "to come in"
   ],
@@ -3759,6 +4039,7 @@
    "lù"
   ],
   "level": 1,
+  "alsoInLevels": [],
   "meanings": [
    "surname Lu",
    "road",
@@ -3777,6 +4058,7 @@
   "pinyin": "sì",
   "otherReadings": [],
   "level": 1,
+  "alsoInLevels": [],
   "meanings": [
    "four",
    "4"
@@ -3788,6 +4070,7 @@
   "pinyin": "dì",
   "otherReadings": [],
   "level": 1,
+  "alsoInLevels": [],
   "meanings": [
    "(prefix indicating ordinal number, e.g. first, number two etc)",
    "order",
@@ -3805,6 +4088,7 @@
    "qù"
   ],
   "level": 1,
+  "alsoInLevels": [],
   "meanings": [
    "to go in"
   ],
@@ -3817,6 +4101,7 @@
    "dào"
   ],
   "level": 1,
+  "alsoInLevels": [],
   "meanings": [
    "to hear"
   ],
@@ -3829,6 +4114,7 @@
    "zài"
   ],
   "level": 1,
+  "alsoInLevels": [],
   "meanings": [
    "just at (that time)",
    "right in (that place)",
@@ -3841,6 +4127,7 @@
   "pinyin": "xiào",
   "otherReadings": [],
   "level": 1,
+  "alsoInLevels": [],
   "meanings": [
    "laugh",
    "smile"
@@ -3856,6 +4143,7 @@
    "bian"
   ],
   "level": 1,
+  "alsoInLevels": [],
   "meanings": [
    "over there",
    "yonder"
@@ -3869,6 +4157,7 @@
    "yuàn"
   ],
   "level": 1,
+  "alsoInLevels": [],
   "meanings": [
    "far",
    "distant",
@@ -3884,6 +4173,7 @@
   "pinyin": "chuáng",
   "otherReadings": [],
   "level": 1,
+  "alsoInLevels": [],
   "meanings": [
    "bed",
    "couch",
@@ -3898,6 +4188,7 @@
   "pinyin": "gē",
   "otherReadings": [],
   "level": 1,
+  "alsoInLevels": [],
   "meanings": [
    "song",
    "to sing"
@@ -3912,6 +4203,7 @@
   "pinyin": "chàng",
   "otherReadings": [],
   "level": 1,
+  "alsoInLevels": [],
   "meanings": [
    "to sing",
    "to call loudly",
@@ -3926,6 +4218,7 @@
    "de"
   ],
   "level": 1,
+  "alsoInLevels": [],
   "meanings": [
    "else",
    "other"
@@ -3937,6 +4230,7 @@
   "pinyin": "xué",
   "otherReadings": [],
   "level": 1,
+  "alsoInLevels": [],
   "meanings": [
    "to learn",
    "to study",
@@ -3953,6 +4247,9 @@
    "guān"
   ],
   "level": 1,
+  "alsoInLevels": [
+   4
+  ],
   "meanings": [
    "surname Guan",
    "mountain pass",
@@ -3969,6 +4266,7 @@
   "pinyin": "wǔ",
   "otherReadings": [],
   "level": 1,
+  "alsoInLevels": [],
   "meanings": [
    "five",
    "5"
@@ -3980,6 +4278,7 @@
   "pinyin": "nán",
   "otherReadings": [],
   "level": 1,
+  "alsoInLevels": [],
   "meanings": [
    "male",
    "Baron, lowest of five orders of nobility 五等爵位[wu3 deng3 jue2 wei4]"
@@ -3995,6 +4294,7 @@
    "máng"
   ],
   "level": 1,
+  "alsoInLevels": [],
   "meanings": [
    "to help",
    "to lend a hand",
@@ -4010,6 +4310,7 @@
    "jiā"
   ],
   "level": 1,
+  "alsoInLevels": [],
   "meanings": [
    "country",
    "nation",
@@ -4026,6 +4327,7 @@
    "jiàn"
   ],
   "level": 1,
+  "alsoInLevels": [],
   "meanings": [
    "between",
    "among",
@@ -4047,6 +4349,9 @@
    "fèn"
   ],
   "level": 1,
+  "alsoInLevels": [
+   2
+  ],
   "meanings": [
    "to divide",
    "to separate",
@@ -4074,6 +4379,7 @@
    "yuàn"
   ],
   "level": 1,
+  "alsoInLevels": [],
   "meanings": [
    "hospital"
   ],
@@ -4088,6 +4394,7 @@
   "pinyin": "bàn",
   "otherReadings": [],
   "level": 1,
+  "alsoInLevels": [],
   "meanings": [
    "half",
    "semi-",
@@ -4103,6 +4410,7 @@
    "shào"
   ],
   "level": 1,
+  "alsoInLevels": [],
   "meanings": [
    "few",
    "less",
@@ -4122,6 +4430,7 @@
    "xi"
   ],
   "level": 1,
+  "alsoInLevels": [],
   "meanings": [
    "it doesn't matter"
   ],
@@ -4134,6 +4443,7 @@
    "de"
   ],
   "level": 1,
+  "alsoInLevels": [],
   "meanings": [
    "really, truly, indeed"
   ],
@@ -4147,6 +4457,7 @@
    "jiào"
   ],
   "level": 1,
+  "alsoInLevels": [],
   "meanings": [
    "surname Jiao",
    "to teach",
@@ -4165,6 +4476,9 @@
    "zhòng"
   ],
   "level": 1,
+  "alsoInLevels": [
+   3
+  ],
   "meanings": [
    "to repeat",
    "repetition",
@@ -4184,6 +4498,7 @@
    "jī"
   ],
   "level": 1,
+  "alsoInLevels": [],
   "meanings": [
    "airplane"
   ],
@@ -4198,6 +4513,7 @@
    "kāi"
   ],
   "level": 1,
+  "alsoInLevels": [],
   "meanings": [
    "to open",
    "to show (a ticket)",
@@ -4213,6 +4529,7 @@
    "shang"
   ],
   "level": 1,
+  "alsoInLevels": [],
   "meanings": [
    "early morning"
   ],
@@ -4225,6 +4542,7 @@
   "pinyin": "èr",
   "otherReadings": [],
   "level": 1,
+  "alsoInLevels": [],
   "meanings": [
    "two",
    "2",
@@ -4239,6 +4557,7 @@
    "shì"
   ],
   "level": 1,
+  "alsoInLevels": [],
   "meanings": [
    "television",
    "TV"
@@ -4255,6 +4574,7 @@
    "dào"
   ],
   "level": 1,
+  "alsoInLevels": [],
   "meanings": [
    "to return to"
   ],
@@ -4267,6 +4587,7 @@
    "tǐ"
   ],
   "level": 1,
+  "alsoInLevels": [],
   "meanings": [
    "the body",
    "one's health",
@@ -4284,6 +4605,7 @@
    "dú"
   ],
   "level": 1,
+  "alsoInLevels": [],
   "meanings": [
    "comma",
    "phrase marked by pause",
@@ -4300,6 +4622,7 @@
    "biān"
   ],
   "level": 1,
+  "alsoInLevels": [],
   "meanings": [
    "this side",
    "here"
@@ -4313,6 +4636,7 @@
    "lǐ"
   ],
   "level": 1,
+  "alsoInLevels": [],
   "meanings": [
    "home"
   ],
@@ -4325,6 +4649,7 @@
    "tiān"
   ],
   "level": 1,
+  "alsoInLevels": [],
   "meanings": [
    "yesterday"
   ],
@@ -4339,6 +4664,7 @@
    "xué"
   ],
   "level": 1,
+  "alsoInLevels": [],
   "meanings": [
    "the Great Learning, one of the Four Books 四書|四书[Si4 shu1] in Confucianism",
    "university",
@@ -4353,6 +4679,7 @@
   "pinyin": "jì",
   "otherReadings": [],
   "level": 1,
+  "alsoInLevels": [],
   "meanings": [
    "to record",
    "to note",
@@ -4369,6 +4696,7 @@
   "pinyin": "kǒu",
   "otherReadings": [],
   "level": 1,
+  "alsoInLevels": [],
   "meanings": [
    "mouth",
    "classifier for things with mouths (people, domestic animals, cannons, wells etc)",
@@ -4383,6 +4711,7 @@
    "rì"
   ],
   "level": 1,
+  "alsoInLevels": [],
   "meanings": [
    "abbr. for 日本[Ri4 ben3], Japan",
    "sun",
@@ -4398,6 +4727,7 @@
    "xi"
   ],
   "level": 1,
+  "alsoInLevels": [],
   "meanings": [
    "rest",
    "to rest"
@@ -4411,6 +4741,7 @@
    "dá"
   ],
   "level": 1,
+  "alsoInLevels": [],
   "meanings": [
    "to reply",
    "to answer",
@@ -4425,6 +4756,7 @@
   "pinyin": "wài",
   "otherReadings": [],
   "level": 1,
+  "alsoInLevels": [],
   "meanings": [
    "outside",
    "in addition",
@@ -4440,6 +4772,7 @@
    "jiào"
   ],
   "level": 1,
+  "alsoInLevels": [],
   "meanings": [
    "to go to bed",
    "to sleep"
@@ -4453,6 +4786,7 @@
    "zi"
   ],
   "level": 1,
+  "alsoInLevels": [],
   "meanings": [
    "son",
    "child",
@@ -4471,6 +4805,7 @@
   "pinyin": "liù",
   "otherReadings": [],
   "level": 1,
+  "alsoInLevels": [],
   "meanings": [
    "six",
    "6"
@@ -4482,6 +4817,7 @@
   "pinyin": "fēi",
   "otherReadings": [],
   "level": 1,
+  "alsoInLevels": [],
   "meanings": [
    "to fly"
   ],
@@ -4494,6 +4830,7 @@
    "shī"
   ],
   "level": 1,
+  "alsoInLevels": [],
   "meanings": [
    "teacher"
   ],
@@ -4509,6 +4846,7 @@
    "yòng"
   ],
   "level": 1,
+  "alsoInLevels": [],
   "meanings": [
    "need not"
   ],
@@ -4521,6 +4859,7 @@
    "qī"
   ],
   "level": 1,
+  "alsoInLevels": [],
   "meanings": [
    "week",
    "day of the week",
@@ -4537,6 +4876,7 @@
    "qì"
   ],
   "level": 1,
+  "alsoInLevels": [],
   "meanings": [
    "to get angry",
    "to take offense",
@@ -4553,6 +4893,7 @@
    "rì"
   ],
   "level": 1,
+  "alsoInLevels": [],
   "meanings": [
    "birthday"
   ],
@@ -4565,6 +4906,7 @@
   "pinyin": "bìng",
   "otherReadings": [],
   "level": 1,
+  "alsoInLevels": [],
   "meanings": [
    "illness",
    "disease",
@@ -4582,6 +4924,7 @@
    "bāo"
   ],
   "level": 1,
+  "alsoInLevels": [],
   "meanings": [
    "surname Bao",
    "to cover",
@@ -4610,6 +4953,7 @@
    "ge"
   ],
   "level": 1,
+  "alsoInLevels": [],
   "meanings": [
    "older brother"
   ],
@@ -4623,6 +4967,7 @@
   "pinyin": "piào",
   "otherReadings": [],
   "level": 1,
+  "alsoInLevels": [],
   "meanings": [
    "ticket",
    "ballot",
@@ -4642,6 +4987,7 @@
    "jī"
   ],
   "level": 1,
+  "alsoInLevels": [],
   "meanings": [
    "cell phone",
    "mobile phone"
@@ -4658,6 +5004,7 @@
    "jì"
   ],
   "level": 1,
+  "alsoInLevels": [],
   "meanings": [
    "to forget"
   ],
@@ -4668,6 +5015,7 @@
   "pinyin": "shí",
   "otherReadings": [],
   "level": 1,
+  "alsoInLevels": [],
   "meanings": [
    "ten",
    "10"
@@ -4681,6 +5029,7 @@
    "lóu"
   ],
   "level": 1,
+  "alsoInLevels": [],
   "meanings": [
    "surname Lou",
    "house with more than 1 story",
@@ -4700,6 +5049,7 @@
    "zhu"
   ],
   "level": 1,
+  "alsoInLevels": [],
   "meanings": [
    "to remember",
    "to bear in mind",
@@ -4712,6 +5062,7 @@
   "pinyin": "xǐ",
   "otherReadings": [],
   "level": 1,
+  "alsoInLevels": [],
   "meanings": [
    "to wash",
    "to bathe",
@@ -4727,6 +5078,7 @@
    "me"
   ],
   "level": 1,
+  "alsoInLevels": [],
   "meanings": [
    "what are you doing?",
    "what's he up to?"
@@ -4740,6 +5092,7 @@
    "rén"
   ],
   "level": 1,
+  "alsoInLevels": [],
   "meanings": [
    "sick person",
    "patient",
@@ -4756,6 +5109,7 @@
    "di"
   ],
   "level": 1,
+  "alsoInLevels": [],
   "meanings": [
    "younger brother"
   ],
@@ -4771,6 +5125,7 @@
    "miàn"
   ],
   "level": 1,
+  "alsoInLevels": [],
   "meanings": [
    "to meet",
    "to see each other"
@@ -4786,6 +5141,7 @@
    "dào"
   ],
   "level": 1,
+  "alsoInLevels": [],
   "meanings": [
    "to come",
    "to arrive"
@@ -4800,6 +5156,9 @@
    "r"
   ],
   "level": 1,
+  "alsoInLevels": [
+   2
+  ],
   "meanings": [
    "a moment",
    "a while",
@@ -4815,6 +5174,7 @@
    "mei"
   ],
   "level": 1,
+  "alsoInLevels": [],
   "meanings": [
    "younger sister",
    "young woman"
@@ -4830,6 +5190,7 @@
    "nǎo"
   ],
   "level": 1,
+  "alsoInLevels": [],
   "meanings": [
    "computer"
   ],
@@ -4844,6 +5205,7 @@
    "zhēn"
   ],
   "level": 1,
+  "alsoInLevels": [],
   "meanings": [
    "conscientious",
    "earnest",
@@ -4858,6 +5220,7 @@
   "pinyin": "rè",
   "otherReadings": [],
   "level": 1,
+  "alsoInLevels": [],
   "meanings": [
    "to warm up",
    "to heat up",
@@ -4875,6 +5238,7 @@
    "chāi"
   ],
   "level": 1,
+  "alsoInLevels": [],
   "meanings": [
    "difference",
    "discrepancy",
@@ -4899,6 +5263,7 @@
   "pinyin": "è",
   "otherReadings": [],
   "level": 1,
+  "alsoInLevels": [],
   "meanings": [
    "to be hungry",
    "hungry",
@@ -4913,6 +5278,7 @@
    "sheng"
   ],
   "level": 1,
+  "alsoInLevels": [],
   "meanings": [
    "student",
    "schoolchild"
@@ -4926,6 +5292,7 @@
    "wǔ"
   ],
   "level": 1,
+  "alsoInLevels": [],
   "meanings": [
    "afternoon",
    "p.m."
@@ -4941,6 +5308,7 @@
    "zuò"
   ],
   "level": 1,
+  "alsoInLevels": [],
   "meanings": [
    "movement",
    "motion",
@@ -4955,6 +5323,7 @@
   "pinyin": "màn",
   "otherReadings": [],
   "level": 1,
+  "alsoInLevels": [],
   "meanings": [
    "slow"
   ],
@@ -4967,6 +5336,7 @@
    "rén"
   ],
   "level": 1,
+  "alsoInLevels": [],
   "meanings": [
    "household",
    "(one's) family"
@@ -4980,6 +5350,7 @@
    "xia"
   ],
   "level": 1,
+  "alsoInLevels": [],
   "meanings": [
    "to sit down"
   ],
@@ -4992,6 +5363,9 @@
    "bái"
   ],
   "level": 1,
+  "alsoInLevels": [
+   3
+  ],
   "meanings": [
    "surname Bai",
    "white",
@@ -5025,6 +5399,7 @@
    "jie"
   ],
   "level": 1,
+  "alsoInLevels": [],
   "meanings": [
    "older sister"
   ],
@@ -5040,6 +5415,7 @@
    "you"
   ],
   "level": 1,
+  "alsoInLevels": [],
   "meanings": [
    "girlfriend"
   ],
@@ -5052,6 +5428,7 @@
    "bàn"
   ],
   "level": 1,
+  "alsoInLevels": [],
   "meanings": [
    "half"
   ],
@@ -5064,6 +5441,7 @@
    "xī"
   ],
   "level": 1,
+  "alsoInLevels": [],
   "meanings": [
    "the West",
    "abbr. for Spain 西班牙[Xi1 ban1 ya2]",
@@ -5079,6 +5457,7 @@
    "biān"
   ],
   "level": 1,
+  "alsoInLevels": [],
   "meanings": [
    "one side",
    "either side",
@@ -5095,6 +5474,7 @@
    "jiàn"
   ],
   "level": 1,
+  "alsoInLevels": [],
   "meanings": [
    "to hear"
   ],
@@ -5107,6 +5487,7 @@
    "shào"
   ],
   "level": 1,
+  "alsoInLevels": [],
   "meanings": [
    "to introduce (sb to sb)",
    "to give a presentation",
@@ -5120,6 +5501,7 @@
   "pinyin": "zì",
   "otherReadings": [],
   "level": 1,
+  "alsoInLevels": [],
   "meanings": [
    "letter",
    "symbol",
@@ -5139,6 +5521,7 @@
    "you"
   ],
   "level": 1,
+  "alsoInLevels": [],
   "meanings": [
    "boyfriend"
   ],
@@ -5149,6 +5532,7 @@
   "pinyin": "ròu",
   "otherReadings": [],
   "level": 1,
+  "alsoInLevels": [],
   "meanings": [
    "meat",
    "flesh",
@@ -5167,6 +5551,7 @@
    "hou"
   ],
   "level": 1,
+  "alsoInLevels": [],
   "meanings": [
    "sometimes"
   ],
@@ -5180,6 +5565,7 @@
    "xiào"
   ],
   "level": 1,
+  "alsoInLevels": [],
   "meanings": [
    "to play a joke",
    "to make fun of",
@@ -5194,6 +5580,7 @@
    "shang"
   ],
   "level": 1,
+  "alsoInLevels": [],
   "meanings": [
    "on the road",
    "on a journey",
@@ -5208,6 +5595,7 @@
    "xí"
   ],
   "level": 1,
+  "alsoInLevels": [],
   "meanings": [
    "to learn",
    "to study"
@@ -5223,6 +5611,7 @@
    "léi"
   ],
   "level": 1,
+  "alsoInLevels": [],
   "meanings": [
    "to accumulate",
    "to involve or implicate (Taiwan pr. [lei4])",
@@ -5247,6 +5636,7 @@
    "chē"
   ],
   "level": 1,
+  "alsoInLevels": [],
   "meanings": [
    "car",
    "automobile",
@@ -5263,6 +5653,7 @@
    "lěng"
   ],
   "level": 1,
+  "alsoInLevels": [],
   "meanings": [
    "surname Leng",
    "cold"
@@ -5276,6 +5667,7 @@
    "cì"
   ],
   "level": 1,
+  "alsoInLevels": [],
   "meanings": [
    "next time"
   ],
@@ -5288,6 +5680,7 @@
    "bān"
   ],
   "level": 1,
+  "alsoInLevels": [],
   "meanings": [
    "surname Ban",
    "team",
@@ -5306,6 +5699,7 @@
   "pinyin": "kè",
   "otherReadings": [],
   "level": 1,
+  "alsoInLevels": [],
   "meanings": [
    "subject",
    "course",
@@ -5328,6 +5722,7 @@
    "bān"
   ],
   "level": 1,
+  "alsoInLevels": [],
   "meanings": [
    "to go to work",
    "to be on duty",
@@ -5343,6 +5738,7 @@
    "shān"
   ],
   "level": 1,
+  "alsoInLevels": [],
   "meanings": [
    "surname Shan",
    "mountain",
@@ -5362,6 +5758,7 @@
    "jìng"
   ],
   "level": 1,
+  "alsoInLevels": [],
   "meanings": [
    "clean",
    "neat"
@@ -5373,6 +5770,7 @@
   "pinyin": "shù",
   "otherReadings": [],
   "level": 1,
+  "alsoInLevels": [],
   "meanings": [
    "tree",
    "to cultivate",
@@ -5389,6 +5787,7 @@
    "fàn"
   ],
   "level": 1,
+  "alsoInLevels": [],
   "meanings": [
    "to have a meal",
    "to eat",
@@ -5403,6 +5802,7 @@
    "biān"
   ],
   "level": 1,
+  "alsoInLevels": [],
   "meanings": [
    "lateral",
    "side",
@@ -5416,6 +5816,7 @@
   "pinyin": "bā",
   "otherReadings": [],
   "level": 1,
+  "alsoInLevels": [],
   "meanings": [
    "eight",
    "8"
@@ -5429,6 +5830,9 @@
    "máo"
   ],
   "level": 1,
+  "alsoInLevels": [
+   3
+  ],
   "meanings": [
    "surname Mao",
    "hair",
@@ -5456,6 +5860,7 @@
    "cháng"
   ],
   "level": 1,
+  "alsoInLevels": [],
   "meanings": [
    "surname Chang",
    "always",
@@ -5475,6 +5880,7 @@
    "guó"
   ],
   "level": 1,
+  "alsoInLevels": [],
   "meanings": [
    "China"
   ],
@@ -5485,6 +5891,7 @@
   "pinyin": "qī",
   "otherReadings": [],
   "level": 1,
+  "alsoInLevels": [],
   "meanings": [
    "seven",
    "7"
@@ -5496,6 +5903,7 @@
   "pinyin": "cài",
   "otherReadings": [],
   "level": 1,
+  "alsoInLevels": [],
   "meanings": [
    "dish (type of food)",
    "vegetable",
@@ -5514,6 +5922,7 @@
    "yuán"
   ],
   "level": 1,
+  "alsoInLevels": [],
   "meanings": [
    "surname Yuan",
    "the Yuan or Mongol dynasty (1279-1368)",
@@ -5538,6 +5947,7 @@
    "nai"
   ],
   "level": 1,
+  "alsoInLevels": [],
   "meanings": [
    "(informal) grandma (paternal grandmother)",
    "(respectful) mistress of the house",
@@ -5555,6 +5965,7 @@
    "nián"
   ],
   "level": 1,
+  "alsoInLevels": [],
   "meanings": [
    "last year"
   ],
@@ -5567,6 +5978,7 @@
    "chē"
   ],
   "level": 1,
+  "alsoInLevels": [],
   "meanings": [
    "to drive a car"
   ],
@@ -5577,6 +5989,7 @@
   "pinyin": "fēng",
   "otherReadings": [],
   "level": 1,
+  "alsoInLevels": [],
   "meanings": [
    "wind",
    "news",
@@ -5594,6 +6007,7 @@
   "pinyin": "fàn",
   "otherReadings": [],
   "level": 1,
+  "alsoInLevels": [],
   "meanings": [
    "food",
    "cuisine",
@@ -5612,6 +6026,7 @@
    "nián"
   ],
   "level": 1,
+  "alsoInLevels": [],
   "meanings": [
    "this year"
   ],
@@ -5624,6 +6039,7 @@
    "zuǒ"
   ],
   "level": 1,
+  "alsoInLevels": [],
   "meanings": [
    "surname Zuo",
    "left",
@@ -5644,6 +6060,7 @@
    "diǎn"
   ],
   "level": 1,
+  "alsoInLevels": [],
   "meanings": [
    "place",
    "site",
@@ -5659,6 +6076,7 @@
   "pinyin": "yòu",
   "otherReadings": [],
   "level": 1,
+  "alsoInLevels": [],
   "meanings": [
    "right (-hand)",
    "the Right (politics)",
@@ -5673,6 +6091,7 @@
    "shēng"
   ],
   "level": 1,
+  "alsoInLevels": [],
   "meanings": [
    "schoolgirl",
    "female student",
@@ -5687,6 +6106,7 @@
    "cì"
   ],
   "level": 1,
+  "alsoInLevels": [],
   "meanings": [
    "last time"
   ],
@@ -5699,6 +6119,7 @@
    "zi"
   ],
   "level": 1,
+  "alsoInLevels": [],
   "meanings": [
    "table",
    "desk"
@@ -5715,6 +6136,7 @@
    "chǎng"
   ],
   "level": 1,
+  "alsoInLevels": [],
   "meanings": [
    "airport",
    "airfield"
@@ -5731,6 +6153,7 @@
    "ye"
   ],
   "level": 1,
+  "alsoInLevels": [],
   "meanings": [
    "(coll.) father's father",
    "paternal grandfather"
@@ -5746,6 +6169,7 @@
    "fàn"
   ],
   "level": 1,
+  "alsoInLevels": [],
   "meanings": [
    "evening meal",
    "dinner",
@@ -5765,6 +6189,7 @@
    "jiān"
   ],
   "level": 1,
+  "alsoInLevels": [],
   "meanings": [
    "between",
    "intermediate",
@@ -5780,6 +6205,7 @@
    "gē"
   ],
   "level": 1,
+  "alsoInLevels": [],
   "meanings": [
    "to sing a song"
   ],
@@ -5790,6 +6216,7 @@
   "pinyin": "diàn",
   "otherReadings": [],
   "level": 1,
+  "alsoInLevels": [],
   "meanings": [
    "electric",
    "electricity",
@@ -5804,6 +6231,7 @@
    "chē"
   ],
   "level": 1,
+  "alsoInLevels": [],
   "meanings": [
    "train"
   ],
@@ -5821,6 +6249,7 @@
    "duì"
   ],
   "level": 1,
+  "alsoInLevels": [],
   "meanings": [
    "incorrect",
    "wrong",
@@ -5837,6 +6266,7 @@
    "shang"
   ],
   "level": 1,
+  "alsoInLevels": [],
   "meanings": [
    "on the ground",
    "on the floor"
@@ -5850,6 +6280,7 @@
    "fàn"
   ],
   "level": 1,
+  "alsoInLevels": [],
   "meanings": [
    "lunch"
   ],
@@ -5867,6 +6298,7 @@
    "de"
   ],
   "level": 1,
+  "alsoInLevels": [],
   "meanings": [
    "(there are) some (who are...)",
    "some (exist)"
@@ -5880,6 +6312,7 @@
    "dōng"
   ],
   "level": 1,
+  "alsoInLevels": [],
   "meanings": [
    "surname Dong",
    "east",
@@ -5895,6 +6328,7 @@
    "yù"
   ],
   "level": 1,
+  "alsoInLevels": [],
   "meanings": [
    "rain",
    "to rain",
@@ -5914,6 +6348,7 @@
    "kàn"
   ],
   "level": 1,
+  "alsoInLevels": [],
   "meanings": [
    "good-looking",
    "nice-looking",
@@ -5930,6 +6365,7 @@
    "shàng"
   ],
   "level": 1,
+  "alsoInLevels": [],
   "meanings": [
    "Car"
   ],
@@ -5942,6 +6378,7 @@
    "qì"
   ],
   "level": 1,
+  "alsoInLevels": [],
   "meanings": [
    "weather"
   ],
@@ -5952,6 +6389,7 @@
   "pinyin": "chá",
   "otherReadings": [],
   "level": 1,
+  "alsoInLevels": [],
   "meanings": [
    "tea",
    "tea plant"
@@ -5968,6 +6406,7 @@
    "xué"
   ],
   "level": 1,
+  "alsoInLevels": [],
   "meanings": [
    "to go to school",
    "to attend school"
@@ -5979,6 +6418,7 @@
   "pinyin": "jiǔ",
   "otherReadings": [],
   "level": 1,
+  "alsoInLevels": [],
   "meanings": [
    "nine",
    "9"
@@ -5992,6 +6432,7 @@
    "diàn"
   ],
   "level": 1,
+  "alsoInLevels": [],
   "meanings": [
    "store",
    "shop"
@@ -6010,6 +6451,7 @@
    "chī"
   ],
   "level": 1,
+  "alsoInLevels": [],
   "meanings": [
    "tasty",
    "delicious",
@@ -6025,6 +6467,7 @@
    "tú"
   ],
   "level": 1,
+  "alsoInLevels": [],
   "meanings": [
    "map"
   ],
@@ -6040,6 +6483,7 @@
    "bāo"
   ],
   "level": 1,
+  "alsoInLevels": [],
   "meanings": [
    "bread"
   ],
@@ -6054,6 +6498,7 @@
   "pinyin": "yè",
   "otherReadings": [],
   "level": 1,
+  "alsoInLevels": [],
   "meanings": [
    "page",
    "leaf"
@@ -6067,6 +6512,7 @@
    "nán"
   ],
   "level": 1,
+  "alsoInLevels": [],
   "meanings": [
    "surname Nan",
    "south"
@@ -6080,6 +6526,7 @@
    "shēng"
   ],
   "level": 1,
+  "alsoInLevels": [],
   "meanings": [
    "schoolboy",
    "male student",
@@ -6095,6 +6542,7 @@
    "shì"
   ],
   "level": 1,
+  "alsoInLevels": [],
   "meanings": [
    "to take an exam",
    "exam"
@@ -6111,6 +6559,7 @@
    "r"
   ],
   "level": 1,
+  "alsoInLevels": [],
   "meanings": [
    "to have spare time",
    "free from work",
@@ -6127,6 +6576,7 @@
    "bian"
   ],
   "level": 1,
+  "alsoInLevels": [],
   "meanings": [
    "left",
    "the left side",
@@ -6141,6 +6591,7 @@
    "xué"
   ],
   "level": 1,
+  "alsoInLevels": [],
   "meanings": [
    "to study at the same school",
    "fellow student",
@@ -6156,6 +6607,7 @@
   "pinyin": "běi",
   "otherReadings": [],
   "level": 1,
+  "alsoInLevels": [],
   "meanings": [
    "north",
    "to be defeated (classical)"
@@ -6169,6 +6621,7 @@
    "wèn"
   ],
   "level": 1,
+  "alsoInLevels": [],
   "meanings": [
    "Excuse me, may I ask...?"
   ],
@@ -6181,6 +6634,7 @@
    "bāo"
   ],
   "level": 1,
+  "alsoInLevels": [],
   "meanings": [
    "purse",
    "wallet"
@@ -6194,6 +6648,7 @@
    "bǎi"
   ],
   "level": 1,
+  "alsoInLevels": [],
   "meanings": [
    "surname Bai",
    "hundred",
@@ -6209,6 +6664,7 @@
    "shàng"
   ],
   "level": 1,
+  "alsoInLevels": [],
   "meanings": [
    "online"
   ],
@@ -6219,6 +6675,7 @@
   "pinyin": "guì",
   "otherReadings": [],
   "level": 1,
+  "alsoInLevels": [],
   "meanings": [
    "expensive",
    "noble",
@@ -6235,6 +6692,7 @@
    "jiān"
   ],
   "level": 1,
+  "alsoInLevels": [],
   "meanings": [
    "toilet",
    "lavatory",
@@ -6249,6 +6707,7 @@
    "shàng"
   ],
   "level": 1,
+  "alsoInLevels": [],
   "meanings": [
    "upstairs"
   ],
@@ -6262,6 +6721,7 @@
    "r"
   ],
   "level": 1,
+  "alsoInLevels": [],
   "meanings": [
    "erhua variant of 一點|一点[yi1 dian3]"
   ],
@@ -6274,6 +6734,7 @@
    "bìng"
   ],
   "level": 1,
+  "alsoInLevels": [],
   "meanings": [
    "to fall ill"
   ],
@@ -6286,6 +6747,7 @@
    "hǎo"
   ],
   "level": 1,
+  "alsoInLevels": [],
   "meanings": [
    "best",
    "(you) had better (do what we suggest)"
@@ -6299,6 +6761,7 @@
    "guó"
   ],
   "level": 1,
+  "alsoInLevels": [],
   "meanings": [
    "surname Guo",
    "country",
@@ -6317,6 +6780,7 @@
    "jiā"
   ],
   "level": 1,
+  "alsoInLevels": [],
   "meanings": [
    "At home"
   ],
@@ -6329,6 +6793,7 @@
    "yuàn"
   ],
   "level": 1,
+  "alsoInLevels": [],
   "meanings": [
    "college",
    "educational institute",
@@ -6346,6 +6811,7 @@
    "nǎi"
   ],
   "level": 1,
+  "alsoInLevels": [],
   "meanings": [
    "cow's milk"
   ],
@@ -6361,6 +6827,7 @@
    "bian"
   ],
   "level": 1,
+  "alsoInLevels": [],
   "meanings": [
    "right side",
    "right, to the right"
@@ -6374,6 +6841,7 @@
    "xià"
   ],
   "level": 1,
+  "alsoInLevels": [],
   "meanings": [
    "downstairs"
   ],
@@ -6386,6 +6854,7 @@
    "kǒu"
   ],
   "level": 1,
+  "alsoInLevels": [],
   "meanings": [
    "doorway",
    "gate"
@@ -6401,6 +6870,7 @@
    "bān"
   ],
   "level": 1,
+  "alsoInLevels": [],
   "meanings": [
    "to finish work",
    "to get off work"
@@ -6414,6 +6884,7 @@
    "kè"
   ],
   "level": 1,
+  "alsoInLevels": [],
   "meanings": [
    "to go to class",
    "to attend class",
@@ -6426,6 +6897,7 @@
   "pinyin": "kǎo",
   "otherReadings": [],
   "level": 1,
+  "alsoInLevels": [],
   "meanings": [
    "to beat",
    "to hit",
@@ -6447,6 +6919,7 @@
    "chuáng"
   ],
   "level": 1,
+  "alsoInLevels": [],
   "meanings": [
    "to get out of bed",
    "to get up"
@@ -6458,6 +6931,7 @@
   "pinyin": "nǎi",
   "otherReadings": [],
   "level": 1,
+  "alsoInLevels": [],
   "meanings": [
    "breast",
    "milk",
@@ -6474,6 +6948,7 @@
    "guǎn"
   ],
   "level": 1,
+  "alsoInLevels": [],
   "meanings": [
    "library"
   ],
@@ -6489,6 +6964,7 @@
    "lù"
   ],
   "level": 1,
+  "alsoInLevels": [],
   "meanings": [
    "to walk",
    "to go on foot"
@@ -6502,6 +6978,7 @@
    "cháng"
   ],
   "level": 1,
+  "alsoInLevels": [],
   "meanings": [
    "frequently",
    "usually",
@@ -6516,6 +6993,7 @@
    "dàn"
   ],
   "level": 1,
+  "alsoInLevels": [],
   "meanings": [
    "(chicken) egg",
    "hen's egg"
@@ -6532,6 +7010,7 @@
    "shàng"
   ],
   "level": 1,
+  "alsoInLevels": [],
   "meanings": [
    "to close (a door)",
    "to turn off (light, electrical equipment etc)"
@@ -6545,6 +7024,7 @@
    "diàn"
   ],
   "level": 1,
+  "alsoInLevels": [],
   "meanings": [
    "restaurant",
    "hotel"
@@ -6561,6 +7041,7 @@
    "wǔ"
   ],
   "level": 1,
+  "alsoInLevels": [],
   "meanings": [
    "noon",
    "midday"
@@ -6576,6 +7057,7 @@
    "nián"
   ],
   "level": 1,
+  "alsoInLevels": [],
   "meanings": [
    "next year"
   ],
@@ -6588,6 +7070,7 @@
    "rén"
   ],
   "level": 1,
+  "alsoInLevels": [],
   "meanings": [
    "old man or woman",
    "the elderly",
@@ -6602,6 +7085,7 @@
    "shū"
   ],
   "level": 1,
+  "alsoInLevels": [],
   "meanings": [
    "to read a book",
    "to study",
@@ -6616,6 +7100,7 @@
    "rén"
   ],
   "level": 1,
+  "alsoInLevels": [],
   "meanings": [
    "worker"
   ],
@@ -6631,6 +7116,7 @@
    "wǔ"
   ],
   "level": 1,
+  "alsoInLevels": [],
   "meanings": [
    "morning"
   ],
@@ -6645,6 +7131,7 @@
    "guǒ"
   ],
   "level": 1,
+  "alsoInLevels": [],
   "meanings": [
    "fruit"
   ],
@@ -6659,6 +7146,7 @@
    "tiān"
   ],
   "level": 1,
+  "alsoInLevels": [],
   "meanings": [
    "daytime",
    "during the day",
@@ -6673,6 +7161,7 @@
   "pinyin": "líng",
   "otherReadings": [],
   "level": 1,
+  "alsoInLevels": [],
   "meanings": [
    "zero",
    "nought",
@@ -6696,6 +7185,7 @@
    "qiú"
   ],
   "level": 1,
+  "alsoInLevels": [],
   "meanings": [
    "to play ball",
    "to play with a ball"
@@ -6709,6 +7199,7 @@
    "huì"
   ],
   "level": 1,
+  "alsoInLevels": [],
   "meanings": [
    "to hold a meeting",
    "to attend a meeting"
@@ -6722,6 +7213,7 @@
    "shi"
   ],
   "level": 1,
+  "alsoInLevels": [],
   "meanings": [
    "knowledge",
    "intellectual"
@@ -6737,6 +7229,7 @@
    "chē"
   ],
   "level": 1,
+  "alsoInLevels": [],
   "meanings": [
    "to get on or into (a bus, train, car etc)"
   ],
@@ -6749,6 +7242,7 @@
    "zhàn"
   ],
   "level": 1,
+  "alsoInLevels": [],
   "meanings": [
    "rail station",
    "bus stop"
@@ -6765,6 +7259,7 @@
    "zi"
   ],
   "level": 1,
+  "alsoInLevels": [],
   "meanings": [
    "cup",
    "glass"
@@ -6782,6 +7277,7 @@
    "yòng"
   ],
   "level": 1,
+  "alsoInLevels": [],
   "meanings": [
    "useful"
   ],
@@ -6794,6 +7290,7 @@
    "qī"
   ],
   "level": 1,
+  "alsoInLevels": [],
   "meanings": [
    "date"
   ],
@@ -6808,6 +7305,7 @@
    "xiē"
   ],
   "level": 1,
+  "alsoInLevels": [],
   "meanings": [
    "which ones?",
    "who?",
@@ -6822,6 +7320,7 @@
    "fàn"
   ],
   "level": 1,
+  "alsoInLevels": [],
   "meanings": [
    "breakfast"
   ],
@@ -6839,6 +7338,7 @@
    "piào"
   ],
   "level": 1,
+  "alsoInLevels": [],
   "meanings": [
    "air ticket",
    "passenger ticket"
@@ -6854,6 +7354,7 @@
    "r"
   ],
   "level": 1,
+  "alsoInLevels": [],
   "meanings": [
    "to play",
    "to have fun",
@@ -6869,6 +7370,7 @@
    "tiān"
   ],
   "level": 1,
+  "alsoInLevels": [],
   "meanings": [
    "Sunday"
   ],
@@ -6884,6 +7386,7 @@
    "yǒu"
   ],
   "level": 1,
+  "alsoInLevels": [],
   "meanings": [
    "child"
   ],
@@ -6898,6 +7401,7 @@
    "nián"
   ],
   "level": 1,
+  "alsoInLevels": [],
   "meanings": [
    "New Year"
   ],
@@ -6912,6 +7416,7 @@
    "hào"
   ],
   "level": 1,
+  "alsoInLevels": [],
   "meanings": [
    "to like",
    "to take pleasure in",
@@ -6932,6 +7437,7 @@
    "chǎng"
   ],
   "level": 1,
+  "alsoInLevels": [],
   "meanings": [
    "shopping mall",
    "shopping center",
@@ -6951,6 +7457,7 @@
    "shì"
   ],
   "level": 1,
+  "alsoInLevels": [],
   "meanings": [
    "is or isn't",
    "yes or no",
@@ -6965,6 +7472,7 @@
    "xué"
   ],
   "level": 1,
+  "alsoInLevels": [],
   "meanings": [
    "to dismiss students at the end of the school day"
   ],
@@ -6977,6 +7485,7 @@
    "tīng"
   ],
   "level": 1,
+  "alsoInLevels": [],
   "meanings": [
    "pleasant to hear"
   ],
@@ -6989,6 +7498,7 @@
    "míng"
   ],
   "level": 1,
+  "alsoInLevels": [],
   "meanings": [
    "famous",
    "well-known"
@@ -7002,6 +7512,7 @@
    "xué"
   ],
   "level": 1,
+  "alsoInLevels": [],
   "meanings": [
    "middle school"
   ],
@@ -7016,6 +7527,7 @@
    "lù"
   ],
   "level": 1,
+  "alsoInLevels": [],
   "meanings": [
    "street",
    "road"
@@ -7031,6 +7543,7 @@
    "piào"
   ],
   "level": 1,
+  "alsoInLevels": [],
   "meanings": [
    "ticket (for theater, cinema etc)"
   ],
@@ -7043,6 +7556,7 @@
    "xué"
   ],
   "level": 1,
+  "alsoInLevels": [],
   "meanings": [
    "elementary school",
    "primary school"
@@ -7058,6 +7572,7 @@
    "wǎng"
   ],
   "level": 1,
+  "alsoInLevels": [],
   "meanings": [
    "to go online",
    "to connect to the Internet",
@@ -7074,6 +7589,7 @@
    "r"
   ],
   "level": 1,
+  "alsoInLevels": [],
   "meanings": [
    "erhua variant of 一塊|一块[yi1 kuai4]"
   ],
@@ -7087,6 +7603,7 @@
    "jī"
   ],
   "level": 1,
+  "alsoInLevels": [],
   "meanings": [
    "television set"
   ],
@@ -7101,6 +7618,7 @@
    "guó"
   ],
   "level": 1,
+  "alsoInLevels": [],
   "meanings": [
    "foreign (country)"
   ],
@@ -7113,6 +7631,7 @@
   "pinyin": "kě",
   "otherReadings": [],
   "level": 1,
+  "alsoInLevels": [],
   "meanings": [
    "thirsty"
   ],
@@ -7125,6 +7644,7 @@
    "wài"
   ],
   "level": 1,
+  "alsoInLevels": [],
   "meanings": [
    "abroad",
    "external (affairs)",
@@ -7140,6 +7660,7 @@
    "diàn"
   ],
   "level": 1,
+  "alsoInLevels": [],
   "meanings": [
    "bookstore"
   ],
@@ -7154,6 +7675,7 @@
    "chē"
   ],
   "level": 1,
+  "alsoInLevels": [],
   "meanings": [
    "to get off or out of (a bus, train, car etc)"
   ],
@@ -7166,6 +7688,7 @@
    "yǔ"
   ],
   "level": 1,
+  "alsoInLevels": [],
   "meanings": [
    "to rain"
   ],
@@ -7179,6 +7702,7 @@
    "shēng"
   ],
   "level": 1,
+  "alsoInLevels": [],
   "meanings": [
    "university student",
    "college student"
@@ -7193,6 +7717,7 @@
    "yuàn"
   ],
   "level": 1,
+  "alsoInLevels": [],
   "meanings": [
    "cinema",
    "movie theater"
@@ -7209,6 +7734,7 @@
    "kǒu"
   ],
   "level": 1,
+  "alsoInLevels": [],
   "meanings": [
    "crossing",
    "intersection (of roads)"
@@ -7222,6 +7748,7 @@
    "piào"
   ],
   "level": 1,
+  "alsoInLevels": [],
   "meanings": [
    "ticket (for a bus or train)"
   ],
@@ -7234,6 +7761,7 @@
    "dà"
   ],
   "level": 1,
+  "alsoInLevels": [],
   "meanings": [
    "not very",
    "not too",
@@ -7248,6 +7776,7 @@
    "biān"
   ],
   "level": 1,
+  "alsoInLevels": [],
   "meanings": [
    "north",
    "north side",
@@ -7263,6 +7792,7 @@
    "jià"
   ],
   "level": 1,
+  "alsoInLevels": [],
   "meanings": [
    "to have a holiday or vacation"
   ],
@@ -7275,6 +7805,7 @@
    "bian"
   ],
   "level": 1,
+  "alsoInLevels": [],
   "meanings": [
    "south",
    "south side",
@@ -7290,6 +7821,7 @@
    "bian"
   ],
   "level": 1,
+  "alsoInLevels": [],
   "meanings": [
    "outside",
    "outer surface",
@@ -7305,6 +7837,7 @@
    "biān"
   ],
   "level": 1,
+  "alsoInLevels": [],
   "meanings": [
    "west",
    "west side",
@@ -7320,6 +7853,7 @@
    "bìng"
   ],
   "level": 1,
+  "alsoInLevels": [],
   "meanings": [
    "to visit a doctor",
    "to see a patient"
@@ -7333,6 +7867,7 @@
    "fàn"
   ],
   "level": 1,
+  "alsoInLevels": [],
   "meanings": [
    "(cooked) rice"
   ],
@@ -7345,6 +7880,7 @@
    "jià"
   ],
   "level": 1,
+  "alsoInLevels": [],
   "meanings": [
    "to request leave of absence"
   ],
@@ -7357,6 +7893,7 @@
    "jīng"
   ],
   "level": 1,
+  "alsoInLevels": [],
   "meanings": [
    "Beijing, capital of People's Republic of China",
    "Peking",
@@ -7371,6 +7908,7 @@
    "wén"
   ],
   "level": 1,
+  "alsoInLevels": [],
   "meanings": [
    "Chinese language"
   ],
@@ -7383,6 +7921,7 @@
    "bian"
   ],
   "level": 1,
+  "alsoInLevels": [],
   "meanings": [
    "inside"
   ],
@@ -7395,6 +7934,7 @@
    "bian"
   ],
   "level": 1,
+  "alsoInLevels": [],
   "meanings": [
    "east",
    "east side",
@@ -7410,6 +7950,7 @@
    "kè"
   ],
   "level": 1,
+  "alsoInLevels": [],
   "meanings": [
    "to finish class",
    "to get out of class"
@@ -7423,6 +7964,7 @@
    "tiān"
   ],
   "level": 1,
+  "alsoInLevels": [],
   "meanings": [
    "half of the day",
    "a long time",
@@ -7440,6 +7982,7 @@
    "tiān"
   ],
   "level": 1,
+  "alsoInLevels": [],
   "meanings": [
    "the day before yesterday"
   ],
@@ -7452,6 +7995,7 @@
    "bian"
   ],
   "level": 1,
+  "alsoInLevels": [],
   "meanings": [
    "the top",
    "above",
@@ -7470,6 +8014,7 @@
    "zi"
   ],
   "level": 1,
+  "alsoInLevels": [],
   "meanings": [
    "book",
    "notebook",
@@ -7486,6 +8031,7 @@
    "bian"
   ],
   "level": 1,
+  "alsoInLevels": [],
   "meanings": [
    "back",
    "rear",
@@ -7500,6 +8046,7 @@
    "bāo"
   ],
   "level": 1,
+  "alsoInLevels": [],
   "meanings": [
    "schoolbag",
    "satchel"
@@ -7516,6 +8063,7 @@
    "tiān"
   ],
   "level": 1,
+  "alsoInLevels": [],
   "meanings": [
    "the day after tomorrow",
    "post-natal",
@@ -7532,6 +8080,7 @@
    "r"
   ],
   "level": 1,
+  "alsoInLevels": [],
   "meanings": [
    "interesting",
    "delightful",
@@ -7547,6 +8096,7 @@
    "rì"
   ],
   "level": 1,
+  "alsoInLevels": [],
   "meanings": [
    "Sunday"
   ],
@@ -7561,6 +8111,7 @@
    "běn"
   ],
   "level": 1,
+  "alsoInLevels": [],
   "meanings": [
    "textbook"
   ],
@@ -7575,6 +8126,7 @@
    "yǔ"
   ],
   "level": 1,
+  "alsoInLevels": [],
   "meanings": [
    "foreign language"
   ],
@@ -7589,6 +8141,7 @@
    "chē"
   ],
   "level": 1,
+  "alsoInLevels": [],
   "meanings": [
    "to take a taxi (in town)",
    "to hitch a lift"
@@ -7603,6 +8156,7 @@
    "shēng"
   ],
   "level": 1,
+  "alsoInLevels": [],
   "meanings": [
    "primary school student",
    "schoolchild"
@@ -7619,6 +8173,7 @@
    "bian"
   ],
   "level": 1,
+  "alsoInLevels": [],
   "meanings": [
    "under",
    "the underside",
@@ -7634,6 +8189,7 @@
    "shēng"
   ],
   "level": 1,
+  "alsoInLevels": [],
   "meanings": [
    "middle-school student",
    "high school student"
@@ -7647,6 +8203,7 @@
    "yǔ"
   ],
   "level": 1,
+  "alsoInLevels": [],
   "meanings": [
    "Chinese language"
   ],
@@ -7661,6 +8218,7 @@
    "zi"
   ],
   "level": 1,
+  "alsoInLevels": [],
   "meanings": [
    "steamed stuffed bun"
   ],
@@ -7675,6 +8233,7 @@
    "bian"
   ],
   "level": 1,
+  "alsoInLevels": [],
   "meanings": [
    "front",
    "the front side",
@@ -7690,6 +8249,7 @@
    "lóu"
   ],
   "level": 1,
+  "alsoInLevels": [],
   "meanings": [
    "teaching block",
    "school building"
@@ -7703,6 +8263,7 @@
    "zì"
   ],
   "level": 1,
+  "alsoInLevels": [],
   "meanings": [
    "Chinese character",
    "Japanese: kanji",
@@ -7720,6 +8281,7 @@
    "yǒu"
   ],
   "level": 1,
+  "alsoInLevels": [],
   "meanings": [
    "online friend",
    "Internet user"
@@ -7733,6 +8295,7 @@
    "xiě"
   ],
   "level": 1,
+  "alsoInLevels": [],
   "meanings": [
    "dictate",
    "dictation"
@@ -7748,6 +8311,7 @@
    "wén"
   ],
   "level": 1,
+  "alsoInLevels": [],
   "meanings": [
    "text"
   ],
@@ -7762,6 +8326,7 @@
    "nián"
   ],
   "level": 1,
+  "alsoInLevels": [],
   "meanings": [
    "half a year"
   ],
@@ -7775,6 +8340,7 @@
    "r"
   ],
   "level": 1,
+  "alsoInLevels": [],
   "meanings": [
    "erhua variant of 麵條|面条[mian4 tiao2]"
   ],
@@ -7788,6 +8354,7 @@
    "r"
   ],
   "level": 1,
+  "alsoInLevels": [],
   "meanings": [
    "erhua form of 男孩[nan2 hai2]"
   ],
@@ -7801,6 +8368,9 @@
    "r"
   ],
   "level": 1,
+  "alsoInLevels": [
+   5
+  ],
   "meanings": [],
   "measureWords": []
  }

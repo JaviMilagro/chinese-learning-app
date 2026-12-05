@@ -181,21 +181,13 @@ All level lists use the 7 official HSK 3.0 (2025) levels (`data/hsk/2025/`) and 
 | **Email magic-link expired, mistyped, or opened on another device** | Show inline email validation before sending. On *"Check your inbox"*, allow **Resend link** (rate-limited, e.g. 60s cooldown in production) and **Use another method**. If the user taps an expired link, land on `SignIn.dc.html` with *"That sign-in link has expired — enter your email for a fresh one."* |
 | **Deleting an account** | Guarded by a two-step modal in `Profile.dc.html` requiring the user to type `DELETE` to unlock the red **Delete forever** CTA. Deletion runs server-side in FastAPI (`DELETE /account`) so `review_items`, `test_results`, `retest_items`, `profiles`, any temporary Talk To Me transcripts, and `auth.users` are all removed atomically. Clear local IndexedDB/localStorage/service-worker user caches before redirecting to `SignIn.dc.html` with a brief confirmation banner (*"Your account and learning data have been deleted."*). If deletion fails mid-request, keep the user signed in, show an error with **Retry**, and never claim deletion succeeded. |
 | **Offline** | - **Sign-in / Magic link:** Disable OAuth and magic-link actions with an inline banner (*"You're offline — connect to the internet to sign in."*).<br>- **Onboarding:** Allow browsing the 7 level descriptions/sample words offline if cached, but show *"Connect to save your profile and start"* before submitting.<br>- **Profile:** Render cached `display_name`, `hsk_level`, and progress normally with a subtle *"Offline"* pill. Queue or disable **Edit name** and **Move down** with clear feedback (*"Needs internet to update your account"*). **Delete account** is strictly blocked while offline (*"Connect to the internet to permanently delete your account"*) so local wipe never diverges from server data. |
-| **Moving down, then wanting to return to a previously reached level** | Moving down is always free and preserves all `review_items` and `test_results`. Behaviour when moving *back up* to a previously unlocked level depends on Product Owner decision #1 below; until decided, `ProfileLevels.dc.html` enforces the strict rule (mock pass or placement test to move up). |
+| **Moving down, then wanting to return to a previously reached level** | Moving down is always free and preserves all `review_items` and `test_results`. Moving back up to any level up to `highest_unlocked_level` is also free; only levels above it need a passed mock or placement test (decision 1). |
 
 ---
 
-## 9. Open Questions for the Product Owner
+## 9. Decisions (product owner, 5 Dec 2026)
 
-1. **Moving down and back up ("high-water mark"):** If a learner is at HSK 3 (either chosen at onboarding or earned by passing the HSK 2 mock) and temporarily moves down to HSK 2 to review basics, should moving *back up* to HSK 3 be free (tracking a `highest_unlocked_level` alongside `hsk_level`), or should moving up *always* require passing the HSK 2 mock / placement test?
-2. **Initial level choice at Onboarding vs. level gating:** At onboarding, can a learner freely pick any level up to HSK 7–9 without a placement test (trusting their self-assessment once, then requiring mocks to go higher afterward), or should picking HSK 4+ at onboarding prompt/require a quick placement check so learners don't accidentally bypass the progression rule on day one?
-3. **Talk To Me transcript retention window:** `docs/architecture.md` notes Talk To Me transcripts are deleted after a fixed period *(to decide)*. Once that exact duration is chosen (e.g., 24 hours, 7 days, or 30 days), we should replace *"a short retention window"* in `SignIn.dc.html` and `Profile.dc.html`'s Privacy sheets with the exact number of days for EU GDPR clarity.
-4. **Magic-link sign-in for existing Google users (account linking):** If a learner originally signed up with Google (`maya@gmail.com`) and later uses the email magic-link fallback with the same address, Supabase automatically links identities by default — confirm we want automatic linking enabled so learners never end up with two separate accounts.
-5. **Re-taking the placement test from Profile:** Should there be a cooldown (e.g., once per 7 days) on taking the placement test from `ProfileLevels.dc.html` to jump multiple levels, so learners still feel motivated to pass level mocks rather than repeatedly retrying placement?
-
-## Decisions (product owner, 5 Dec 2026)
-
-These answer the open questions above and override anything that disagrees.
+Decided by the product owner; the rest of this spec follows them.
 
 1. **Moving down and back up:** the app stores `highest_unlocked_level`. Returning to any level up to it is free; going above it needs a passed mock or placement test.
 2. **High levels at onboarding:** any level can be chosen. From HSK 4 upward the app suggests the placement test, but does not require it.

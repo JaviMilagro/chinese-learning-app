@@ -2,21 +2,26 @@
 
 Source: https://github.com/krmanik/HSK-3.0 (commit in data/hsk/raw/SOURCE_COMMIT).
 Run from the repo root:  python3 scripts/build_hsk.py
+
+Output, per syllabus version (2025, 2021):
+  hsk1.json … hsk6.json, hsk7-9.json   one entry per word and reading, filed under the
+                                        lowest level that introduces it (HSK 7–9 is level 7)
+  levels.json                           per-level counts, the only place counts come from
 """
 
 import csv
 import html
 import json
 import re
-import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 RAW = ROOT / "data" / "hsk" / "raw"
 OUT = ROOT / "data" / "hsk"
-LEVELS = ["1", "2", "3", "4", "5", "6", "7-9"]
+FILES = {"1": 1, "2": 2, "3": 3, "4": 4, "5": 5, "6": 6, "7-9": 7}  # file suffix -> level number
+LABELS = {n: f"HSK {s.replace('-', '–')}" for s, n in FILES.items()}
 
-csv.field_size_limit(sys.maxsize)
+csv.field_size_limit(2**31 - 1)  # sys.maxsize overflows on Windows
 
 LI = re.compile(r"<li>(.*?)</li>", re.S)
 TAG = re.compile(r"<[^>]+>")
@@ -33,31 +38,34 @@ def norm(pinyin):
     return re.sub(r"[\s\d'’-]", "", pinyin)
 
 
+def to_level(text):
+    text = text.strip()
+    return 7 if text.startswith("7") else int(text)
+
+
+def parse_level(cell):
+    """'2（6）' -> (2, [6]); '1（2）（4）' -> (1, [2, 4]); '7-9' -> (7, [])."""
+    m = re.match(r"\s*(\d+(?:-\d+)?)", cell)
+    if not m:
+        raise ValueError(f"unreadable level cell {cell!r}")
+    extra = [to_level(x) for group in re.findall(r"（([^）]+)）", cell) for x in re.split(r"[、,，]", group) if x.strip()]
+    return to_level(m.group(1)), extra
+
+
 def split_items(items):
     """Separate CC-CEDICT 'CL:' entries (measure words) from real meanings."""
     meanings, measure = [], []
     for it in items:
         if it.startswith("CL:"):
-            for w in CL.findall(it):
-                if w not in measure:
-                    measure.append(w)
+            measure += [w for w in CL.findall(it) if w not in measure]
         elif it and not NOISE.search(it) and it not in meanings:
             meanings.append(it)
     return meanings, measure
 
 
-def parse_level(cell):
-    """'2（6）' -> (2, [6]); '7-9' -> ('7-9', [])."""
-    m = re.match(r"\s*([\d-]+)\s*(?:（([\d、,，-]+)）)?", cell)
-    main = m.group(1)
-    main = int(main) if main.isdigit() else main
-    other = [int(x) if x.isdigit() else x for x in re.split(r"[、,，]", m.group(2))] if m.group(2) else []
-    return main, other
-
-
-def build_2025(level):
-    entries = []
-    for row in csv.reader(open(RAW / "2025" / f"hsk{level}.tsv", encoding="utf-8"), delimiter="\t", quoting=csv.QUOTE_NONE):
+def read_2025(suffix):
+    path = RAW / "2025" / f"hsk{suffix}.tsv"
+    for n, row in enumerate(csv.reader(open(path, encoding="utf-8"), delimiter="\t", quoting=csv.QUOTE_NONE), 1):
         if len(row) < 8 or row[0].startswith("#"):
             continue
         word, _trad, pinyin, _zhuyin, lvl, pos, freq, body = row[:8]
@@ -74,58 +82,107 @@ def build_2025(level):
             meanings, measure = split_items(fallback)
         if not meanings:  # e.g. 标识 is only "variant of 标志": keep that note rather than nothing
             meanings = [x for x in fallback if not x.startswith("CL:")]
-        main, other = parse_level(lvl)
-        entries.append({
+        try:
+            level, extra = parse_level(lvl)
+        except ValueError as err:
+            raise ValueError(f"{path.name}:{n}: {err}") from None
+        yield {
             "word": word,
             "pinyin": pinyin,
-            "level": main,
-            "alsoInLevels": other,
-            "pos": [p.strip("（）()") for p in re.split(r"、", pos) if p.strip("（）()")],
+            "level": level,
+            "alsoInLevels": extra,
+            "pos": [p.strip("（）()") for p in pos.split("、") if p.strip("（）()")],
             "frequency": int(freq) if freq.isdigit() else None,
             "meanings": meanings,
             "measureWords": measure,
-        })
-    return entries
+        }
 
 
-def build_2021(level):
-    entries = []
-    for row in csv.reader(open(RAW / "2021" / f"hsk{level}.tsv", encoding="utf-8"), delimiter="\t"):
+def read_2021(suffix):
+    for row in csv.reader(open(RAW / "2021" / f"hsk{suffix}.tsv", encoding="utf-8"), delimiter="\t"):
         if len(row) < 6 or row[0].startswith("#"):
             continue
         word, _trad, py_html, _zy, _sound, body = row[:6]
         pinyin = [clean(p) for p in re.findall(r'<span class="t\d">(.*?)</span>', py_html)] or [clean(py_html)]
-        items = [clean(x) for x in LI.findall(body)]
-        meanings, measure = split_items(items)
-        entries.append({
+        meanings, measure = split_items([clean(x) for x in LI.findall(body)])
+        yield {
             "word": word,
             "pinyin": pinyin[0],
             "otherReadings": pinyin[1:],
-            "level": int(level) if level.isdigit() else level,
+            "level": FILES[suffix],
+            "alsoInLevels": [],
             "meanings": meanings,
             "measureWords": measure,
-        })
-    return entries
+        }
+
+
+def merge(entries_by_file):
+    """One entry per (word, reading), filed under the lowest level that introduces it.
+
+    The source lists a word again in every level that adds a sense (好 hǎo is in HSK 1, 2
+    and 4); different readings stay separate entries (还 hái HSK 1, 还 huán HSK 3).
+    """
+    merged = {}
+    for file_level, entry in entries_by_file:
+        key = (entry["word"], norm(entry["pinyin"]))
+        levels = {file_level, entry["level"], *entry["alsoInLevels"]}
+        if key not in merged:
+            merged[key] = (entry, levels)
+            continue
+        first, seen = merged[key]
+        seen |= levels
+        for field in ("meanings", "measureWords", "pos", "otherReadings"):
+            if field in entry:
+                first[field] += [x for x in entry[field] if x not in first[field]]
+    result = []
+    for entry, levels in merged.values():
+        entry["level"] = min(levels)
+        entry["alsoInLevels"] = sorted(levels - {entry["level"]})
+        result.append(entry)
+    return result
+
+
+def official_counts():
+    """Cumulative size of the official 2025 word list (homographs numbered separately, e.g. 花1, 花2)."""
+    total, counts = 0, {}
+    for suffix, level in FILES.items():
+        total += sum(1 for line in open(RAW / "2025-words" / f"hsk{suffix}.txt", encoding="utf-8") if line.strip())
+        counts[level] = total
+    return counts
+
+
+def write(version, entries, official=None):
+    folder = OUT / version
+    folder.mkdir(parents=True, exist_ok=True)
+    levels, cumulative = [], 0
+    for suffix, level in FILES.items():
+        rows = [e for e in entries if e["level"] == level]
+        (folder / f"hsk{suffix}.json").write_text(json.dumps(rows, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+        cumulative += len(rows)
+        info = {"level": level, "label": LABELS[level], "file": f"hsk{suffix}.json", "entries": len(rows), "cumulativeEntries": cumulative}
+        if official:
+            info["officialCumulativeWords"] = official[level]
+        levels.append(info)
+    (folder / "levels.json").write_text(json.dumps(levels, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+    return levels
 
 
 def main():
-    summary, by_word = {}, {}
-    for version, build in (("2025", build_2025), ("2021", build_2021)):
-        (OUT / version).mkdir(parents=True, exist_ok=True)
-        summary[version] = {}
-        for level in LEVELS:
-            entries = build(level)
-            for e in entries:
-                if version == "2025":
-                    by_word.setdefault(e["word"], e)
-                elif not e["meanings"] and e["word"] in by_word:  # 2021 source has gaps (mostly 儿 words)
-                    e["meanings"] = by_word[e["word"]]["meanings"]
-                    e["measureWords"] = e["measureWords"] or by_word[e["word"]]["measureWords"]
-            path = OUT / version / f"hsk{level}.json"
-            path.write_text(json.dumps(entries, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
-            empty = sum(1 for e in entries if not e["meanings"])
-            summary[version][level] = {"words": len(entries), "noMeaning": empty}
-    print(json.dumps(summary, indent=1))
+    words_2025 = merge((level, e) for suffix, level in FILES.items() for e in read_2025(suffix))
+    words_2021 = merge((level, e) for suffix, level in FILES.items() for e in read_2021(suffix))
+
+    by_word = {}
+    for e in words_2025:
+        by_word.setdefault(e["word"], e)
+    for e in words_2021:  # the 2021 source has gaps, mostly 儿 words: fill them from 2025
+        if not e["meanings"] and e["word"] in by_word:
+            e["meanings"] = list(by_word[e["word"]]["meanings"])
+            e["measureWords"] = e["measureWords"] or list(by_word[e["word"]]["measureWords"])
+
+    for version, entries, official in (("2025", words_2025, official_counts()), ("2021", words_2021, None)):
+        levels = write(version, entries, official)
+        empty = sum(1 for e in entries if not e["meanings"])
+        print(version, [(l["label"], l["entries"]) for l in levels], "no meaning:", empty)
 
 
 if __name__ == "__main__":

@@ -16,28 +16,6 @@
   "measureWords": []
  },
  {
-  "word": "时",
-  "pinyin": "shí",
-  "level": 2,
-  "alsoInLevels": [
-   6
-  ],
-  "pos": [
-   "名",
-   "量"
-  ],
-  "frequency": 28073337,
-  "meanings": [
-   "o'clock",
-   "time",
-   "when",
-   "hour",
-   "season",
-   "period"
-  ],
-  "measureWords": []
- },
- {
   "word": "于",
   "pinyin": "yú",
   "level": 6,
@@ -62,69 +40,6 @@
    "out of",
    "(used in comparison) than",
    "(used in the passive voice) by"
-  ],
-  "measureWords": []
- },
- {
-  "word": "该",
-  "pinyin": "gāi",
-  "level": 6,
-  "alsoInLevels": [],
-  "pos": [
-   "代"
-  ],
-  "frequency": 15641284,
-  "meanings": [
-   "should",
-   "ought to",
-   "probably",
-   "must be",
-   "to deserve",
-   "to owe",
-   "to be sb's turn to do sth",
-   "that",
-   "the above-mentioned"
-  ],
-  "measureWords": []
- },
- {
-  "word": "所",
-  "pinyin": "suǒ",
-  "level": 6,
-  "alsoInLevels": [],
-  "pos": [
-   "助"
-  ],
-  "frequency": 15084080,
-  "meanings": [
-   "actually",
-   "place",
-   "classifier for houses, small buildings, institutions etc",
-   "that which",
-   "particle introducing a relative clause or passive"
-  ],
-  "measureWords": [
-   "個"
-  ]
- },
- {
-  "word": "或",
-  "pinyin": "huò",
-  "level": 3,
-  "alsoInLevels": [
-   6
-  ],
-  "pos": [
-   "连",
-   "副"
-  ],
-  "frequency": 13198499,
-  "meanings": [
-   "maybe",
-   "perhaps",
-   "might",
-   "possibly",
-   "or"
   ],
   "measureWords": []
  },
@@ -202,11 +117,12 @@
   "pinyin": "zé",
   "level": 6,
   "alsoInLevels": [
-   "7-9"
+   7
   ],
   "pos": [
    "连",
-   "助"
+   "助",
+   "量"
   ],
   "frequency": 8161904,
   "meanings": [
@@ -269,35 +185,6 @@
   "measureWords": []
  },
  {
-  "word": "周",
-  "pinyin": "zhōu",
-  "level": 2,
-  "alsoInLevels": [
-   6
-  ],
-  "pos": [
-   "名",
-   "量"
-  ],
-  "frequency": 5920956,
-  "meanings": [
-   "to make a circuit",
-   "to circle",
-   "circle",
-   "circumference",
-   "lap",
-   "cycle",
-   "complete",
-   "all",
-   "all over",
-   "thorough",
-   "to help financially",
-   "week",
-   "weekly"
-  ],
-  "measureWords": []
- },
- {
   "word": "款",
   "pinyin": "kuǎn",
   "level": 6,
@@ -334,33 +221,6 @@
    "not",
    "8th earthly branch: 1-3 p.m., 6th solar month (7th July-6th August), year of the Sheep",
    "ancient Chinese compass point: 210°"
-  ],
-  "measureWords": []
- },
- {
-  "word": "作用",
-  "pinyin": "zuòyòng",
-  "level": 4,
-  "alsoInLevels": [
-   6
-  ],
-  "pos": [
-   "名",
-   "动"
-  ],
-  "frequency": 5764545,
-  "meanings": [
-   "to act on",
-   "to affect",
-   "action",
-   "function",
-   "activity",
-   "impact",
-   "result",
-   "effect",
-   "purpose",
-   "intent",
-   "(suffix) -ation, -tion etc, as in 抑制作用[yi4 zhi4 zuo4 yong4], inhibition"
   ],
   "measureWords": []
  },
@@ -414,36 +274,6 @@
   "measureWords": []
  },
  {
-  "word": "花",
-  "pinyin": "huā",
-  "level": 2,
-  "alsoInLevels": [
-   6
-  ],
-  "pos": [
-   "名",
-   "形"
-  ],
-  "frequency": 4562491,
-  "meanings": [
-   "flower",
-   "blossom",
-   "fancy pattern",
-   "florid",
-   "to spend (money, time)",
-   "(coll.) lecherous",
-   "lustful"
-  ],
-  "measureWords": [
-   "朵",
-   "支",
-   "束",
-   "把",
-   "盆",
-   "簇"
-  ]
- },
- {
   "word": "群众",
   "pinyin": "qúnzhòng",
   "level": 6,
@@ -487,7 +317,7 @@
   "pinyin": "pán",
   "level": 6,
   "alsoInLevels": [
-   "7-9"
+   7
   ],
   "pos": [
    "量",
@@ -601,26 +431,6 @@
   "measureWords": []
  },
  {
-  "word": "另",
-  "pinyin": "lìng",
-  "level": 4,
-  "alsoInLevels": [
-   6
-  ],
-  "pos": [
-   "代",
-   "副"
-  ],
-  "frequency": 3363879,
-  "meanings": [
-   "other",
-   "another",
-   "separate",
-   "separately"
-  ],
-  "measureWords": []
- },
- {
   "word": "人士",
   "pinyin": "rénshì",
   "level": 6,
@@ -681,27 +491,6 @@
    "expression",
    "(coll.) awesome",
    "amazing"
-  ],
-  "measureWords": []
- },
- {
-  "word": "难",
-  "pinyin": "nán",
-  "level": 3,
-  "alsoInLevels": [
-   6
-  ],
-  "pos": [
-   "形",
-   "动"
-  ],
-  "frequency": 3149843,
-  "meanings": [
-   "difficult (to...)",
-   "problem",
-   "difficulty",
-   "difficult",
-   "not good"
   ],
   "measureWords": []
  },
@@ -847,27 +636,6 @@
   "measureWords": []
  },
  {
-  "word": "支",
-  "pinyin": "zhī",
-  "level": 6,
-  "alsoInLevels": [],
-  "pos": [
-   "动"
-  ],
-  "frequency": 2693426,
-  "meanings": [
-   "to support",
-   "to sustain",
-   "to erect",
-   "to raise",
-   "branch",
-   "division",
-   "to draw money",
-   "classifier for rods such as pens and guns, for army divisions and for songs or compositions"
-  ],
-  "measureWords": []
- },
- {
   "word": "杀",
   "pinyin": "shā",
   "level": 6,
@@ -965,34 +733,6 @@
   "meanings": [
    "modal particle indicating that sth is obvious",
    "particle indicating a pause for emphasis"
-  ],
-  "measureWords": []
- },
- {
-  "word": "倒",
-  "pinyin": "dào",
-  "level": 4,
-  "alsoInLevels": [
-   6
-  ],
-  "pos": [
-   "动",
-   "副"
-  ],
-  "frequency": 2399404,
-  "meanings": [
-   "to invert",
-   "to place upside down or frontside back",
-   "to pour out",
-   "to tip out",
-   "to dump",
-   "inverted",
-   "upside down",
-   "reversed",
-   "to go backward",
-   "contrary to what one might expect",
-   "but",
-   "yet"
   ],
   "measureWords": []
  },
@@ -1144,27 +884,6 @@
    "middle",
    "center",
    "central authorities (of a state)"
-  ],
-  "measureWords": []
- },
- {
-  "word": "升",
-  "pinyin": "shēng",
-  "level": 6,
-  "alsoInLevels": [],
-  "pos": [
-   "量"
-  ],
-  "frequency": 2241323,
-  "meanings": [
-   "to ascend",
-   "to rise",
-   "to promote",
-   "to elevate",
-   "liter",
-   "unit of dry measure for grain (= one liter or one-tenth dou 斗[dou3])",
-   "to rise (variant of 升[sheng1])",
-   "to elevate (variant of 升[sheng1])"
   ],
   "measureWords": []
  },
@@ -1764,7 +1483,7 @@
   "pinyin": "jìn",
   "level": 6,
   "alsoInLevels": [
-   "7-9"
+   7
   ],
   "pos": [
    "动",
@@ -2037,26 +1756,6 @@
    "to buy",
    "to purchase",
    "to procure"
-  ],
-  "measureWords": []
- },
- {
-  "word": "副",
-  "pinyin": "fù",
-  "level": 6,
-  "alsoInLevels": [],
-  "pos": [
-   "形"
-  ],
-  "frequency": 1596191,
-  "meanings": [
-   "secondary",
-   "auxiliary",
-   "deputy",
-   "assistant",
-   "vice-",
-   "abbr. for 副詞|副词 adverb",
-   "classifier for pairs, sets of things & facial expressions"
   ],
   "measureWords": []
  },
@@ -2360,28 +2059,6 @@
    "to surround",
    "to encircle",
    "to hem in"
-  ],
-  "measureWords": []
- },
- {
-  "word": "化",
-  "pinyin": "huà",
-  "level": 5,
-  "alsoInLevels": [
-   6
-  ],
-  "pos": [
-   "后缀",
-   "动"
-  ],
-  "frequency": 1459853,
-  "meanings": [
-   "to make into",
-   "to change into",
-   "-ization",
-   "to ... -ize",
-   "to transform",
-   "abbr. for 化學|化学[hua4 xue2]"
   ],
   "measureWords": []
  },
@@ -2740,30 +2417,6 @@
   "measureWords": []
  },
  {
-  "word": "土",
-  "pinyin": "tǔ",
-  "level": 4,
-  "alsoInLevels": [
-   6
-  ],
-  "pos": [
-   "名",
-   "形"
-  ],
-  "frequency": 1314154,
-  "meanings": [
-   "earth",
-   "dust",
-   "clay",
-   "local",
-   "indigenous",
-   "crude opium",
-   "unsophisticated",
-   "one of the eight categories of ancient musical instruments 八音[ba1 yin1]"
-  ],
-  "measureWords": []
- },
- {
   "word": "解",
   "pinyin": "jiě",
   "level": 6,
@@ -2875,27 +2528,6 @@
    "ecology (the study of interactions between organisms and their environment)",
    "ecological state (the condition or health of a natural environment)",
    "(fig.) ecosystem (a complex network, e.g. in tech, business or media, as in 數字生態|数字生态[shu4 zi4 sheng1 tai4] 'digital ecosystem')"
-  ],
-  "measureWords": []
- },
- {
-  "word": "封",
-  "pinyin": "fēng",
-  "level": 3,
-  "alsoInLevels": [
-   6
-  ],
-  "pos": [
-   "量",
-   "动"
-  ],
-  "frequency": 1276309,
-  "meanings": [
-   "to confer",
-   "to grant",
-   "to bestow a title",
-   "to seal",
-   "classifier for sealed objects, esp. letters"
   ],
   "measureWords": []
  },
@@ -3411,25 +3043,6 @@
   "measureWords": []
  },
  {
-  "word": "疼",
-  "pinyin": "téng",
-  "level": 2,
-  "alsoInLevels": [
-   6
-  ],
-  "pos": [
-   "形",
-   "动"
-  ],
-  "frequency": 1148361,
-  "meanings": [
-   "(it) hurts",
-   "sore",
-   "to love dearly"
-  ],
-  "measureWords": []
- },
- {
   "word": "至于",
   "pinyin": "zhìyú",
   "level": 6,
@@ -3579,28 +3192,6 @@
    "the whole of China",
    "realm",
    "rule"
-  ],
-  "measureWords": []
- },
- {
-  "word": "宽",
-  "pinyin": "kuān",
-  "level": 5,
-  "alsoInLevels": [
-   6
-  ],
-  "pos": [
-   "形",
-   "名",
-   "动"
-  ],
-  "frequency": 1100797,
-  "meanings": [
-   "wide",
-   "broad",
-   "loose",
-   "relaxed",
-   "lenient"
   ],
   "measureWords": []
  },
@@ -4441,30 +4032,6 @@
   ]
  },
  {
-  "word": "齐",
-  "pinyin": "qí",
-  "level": 5,
-  "alsoInLevels": [
-   6
-  ],
-  "pos": [
-   "形",
-   "动",
-   "副"
-  ],
-  "frequency": 956429,
-  "meanings": [
-   "neat",
-   "even",
-   "level with",
-   "identical",
-   "simultaneous",
-   "all together",
-   "to even sth out"
-  ],
-  "measureWords": []
- },
- {
   "word": "引发",
   "pinyin": "yǐnfā",
   "level": 6,
@@ -4679,29 +4246,6 @@
    "a fit",
    "a peal",
    "a spell (period of time)"
-  ],
-  "measureWords": []
- },
- {
-  "word": "大概",
-  "pinyin": "dàgài",
-  "level": 3,
-  "alsoInLevels": [
-   6
-  ],
-  "pos": [
-   "形",
-   "副",
-   "名"
-  ],
-  "frequency": 922927,
-  "meanings": [
-   "roughly",
-   "probably",
-   "rough",
-   "approximate",
-   "about",
-   "general idea"
   ],
   "measureWords": []
  },
@@ -7067,26 +6611,6 @@
   "measureWords": []
  },
  {
-  "word": "乘",
-  "pinyin": "chéng",
-  "level": 6,
-  "alsoInLevels": [],
-  "pos": [
-   "动"
-  ],
-  "frequency": 703129,
-  "meanings": [
-   "to ride",
-   "to mount",
-   "to make use of",
-   "to avail oneself of",
-   "to take advantage of",
-   "to multiply (math.)",
-   "Buddhist sect or creed"
-  ],
-  "measureWords": []
- },
- {
   "word": "航空",
   "pinyin": "hángkōng",
   "level": 6,
@@ -7310,9 +6834,12 @@
   "word": "露",
   "pinyin": "lù",
   "level": 6,
-  "alsoInLevels": [],
+  "alsoInLevels": [
+   7
+  ],
   "pos": [
-   "动"
+   "动",
+   "名"
   ],
   "frequency": 688731,
   "meanings": [

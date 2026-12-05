@@ -1,0 +1,167 @@
+# Code standards
+
+Every change must meet these rules before it is merged. The code-quality reviewer (`docs/pipeline.md`, step 4) applies the checklist in §5 to every PR. `docs/code-quality-report.md` lists what the prototypes currently break.
+
+## 1. Single sources of truth
+
+Each rule and each piece of data lives in exactly one place, and everything else imports it. If a module below does not exist yet, the first PR that needs it creates it. Nobody writes a local copy "for now".
+
+### Shared logic: `app/src/lib/`
+
+| Module | Owns | Must have tests for |
+|---|---|---|
+| `levels` | The level list: `id` 1–7 (7 = HSK 7–9), `label` ("HSK 7–9"), cumulative unique words and characters (read from the generated `data/hsk/2025/levels.json`), `mockPass` (percent and items, from `docs/account.md` §6), `recommendedHelp` for Talk To Me, and sample words. Functions: `byId`, `prev`, `selectable(profile)`, `canSwitchTo(target, { hskLevel, highestUnlocked })` | Level rules 1, 3 and 5 in `docs/architecture.md`; PO decision 1 in `docs/account.md`; that each sample word exists at its level in `data/hsk/2025/` |
+| `srs` | `docs/srs.md`, all of it: `schedule(state, rating, now)`, `previewIntervals(state)`, `status(state, now)` (new / learning / due / mistake / mastered), `writingRating({ recallMistakes, gaveUp, traceNeededHelp })`, `formatDue(dueAt, now)` | Every cell of the worked-examples table; round half up; the 180-day cap; ease clamped to 1.3–2.8; lapses counted only after an item was learned; mastered at 21 days; every row of the Writing rating rule; Vocabulary's in-session re-queue (after 3 cards, at most 3 retries, per `docs/vocabulary.md`) |
+| `words` | Loading words by level (RLS-filtered, cached) and by id, plus the `Word` type, which uses the data's field names: `word`, `pinyin`, `meanings`, `measureWords`, `level`, `alsoInLevels` | Mapping and filtering, with a mocked Supabase client |
+| `characters` | The Writing character list from the generated `characters.json`: `char`, `level`, `strokeCount` | Lookup by level; `strokeCount` matches the stroke file |
+| `strokes` | `load(char)`, which fetches `/strokes/${encodeURIComponent(char)}.json` and keeps a memory cache. It is used as Hanzi Writer's `charDataLoader` | That the URL is encoded; that the cache returns the same object |
+| `pinyin` | `toneless`, `searchKey(word)` (ü → both `v` and `u`), `matches(query, word)` for hanzi, pinyin with or without tones, and English | 旅游 matches "lvyou", "luyou" and "lǚyóu"; idioms with hyphens; uppercase input |
+| `audio` | One active `HTMLAudioElement`; `play(src, { rate })`; `SLOW_RATE` (a single value, chosen by the owner); `playing` derived from `play`, `pause` and `ended` events; stop on unmount. Exposed through `useAudio()` | That only one clip plays at a time; that the state follows the element's events |
+| `format` | `duration(sec)` as m:ss, `count(n)`, `plural(n, word)` | 75 s → "1:15"; 0 s and 1 s; thousands separators |
+| `profile` | `validateDisplayName` (trim, 1–40 characters), `initialOf(name)` (first grapheme, using `Intl.Segmenter`) | Emoji, CJK names, names that are only spaces |
+| `config` | Product constants that are not about levels, such as `transcriptRetentionDays = 7` | none (constants only) |
+| `theme` | Colour, radius and shadow tokens; section colours from `docs/agent-brief.md`; `ratingTone` and `statusTone`, which give each rating and status the same colours in every section | none (tokens only) |
+
+### Backend and data
+
+- `scripts/build_hsk.py` is the only writer of `data/hsk/2025/`. It emits the per-level word files, `characters.json` and `levels.json`.
+  - The frontend `levels` module and the FastAPI backend read the counts from those files. Nobody types them in.
+  - The README counts table is generated from them or removed.
+- `data/strokes/` is kept as one copy and copied into `app/public/strokes/` at build time.
+- If Python ever needs a rule that TypeScript already implements, such as SRS, it is still implemented once, in one place. The other side uses it through the API. If both sides really must implement it, they both run the same test vectors from `shared/test-vectors/<rule>.json`.
+
+### Shared UI components: `app/src/ui/`
+
+The prototypes already imply these components. Build each one once, before the second screen that needs it.
+
+| Component | Used by (prototype screens) |
+|---|---|
+| `ScreenHeader` (back button, section label, title, trailing slot) | All screens |
+| `ProgressHeader` (step label, n / total, bar) | WritingTrace, WritingRecall, WritingSummary, VocabularyLearn, VocabularyReview, ListeningQuiz, TestMe screens |
+| `LevelPicker` (fed by `levels.selectable(profile)`) | Writing, WritingChoose, Vocabulary, Listening, TalkToMe, OnboardingLevel, ProfileLevels |
+| `LevelBadge` | Vocabulary (saved), VocabularyLearn, VocabularyReview, WritingReview, TalkToMeFeedback, ProfilePreview |
+| `SegmentedTabs` | Writing, WritingChoose, WritingReview, WritingSummary, Vocabulary, VocabularySummary, Listening, ListeningPlayer, TalkToMe, TalkToMeMicDenied |
+| `SearchField` | WritingChoose, Vocabulary, ProfilePreview |
+| `EmptyState` | WritingChoose, WritingReview, Vocabulary, ProfilePreview |
+| `AudioButton` (normal and slow variants, using `useAudio`) | WritingTrace, WritingRecall, Vocabulary, VocabularyLearn, VocabularyReview, ListeningQuiz, ListeningReview, TalkToMeLive, TalkToMeFeedback |
+| `AudioPlayer` (segments, play/pause, speed, replay line) | ListeningPlayer, ListeningQuiz (mini), TestMeListen |
+| `WordRow` (hanzi, pinyin, meaning, trailing slot) | Vocabulary, VocabularySummary, ProfilePreview, TalkToMeFeedback, WritingReview, WritingSummary, OnboardingLevel |
+| `RatingBar`, `RatingPill` | VocabularyReview, VocabularySummary, WritingSummary, WritingReview |
+| `StatusTag` / `StatusDot` | WritingChoose, Vocabulary |
+| `MiZiGrid` (米字格) | Writing, WritingTrace, WritingRecall, WritingReview, WritingSummary |
+| `HanziWriterBox` + `useHanziWriter(char, opts)` | WritingTrace, WritingRecall |
+| `StrokeOrderStrip` | WritingTrace |
+| `NeuralOrb` (`size`, `mode`) | Main, TalkToMe, TalkToMeLive, TalkToMeMicDenied, TalkToMeOffline |
+| `TranscriptLine` (speaker, zh, py, en, highlight range) | ListeningPlayer, ListeningReview, TalkToMeLive |
+| `QuizOption` (A–D, correct and wrong states) | ListeningQuiz, TestMe screens |
+| `Toast` + `useToast()` | VocabularyLearn, VocabularyReview, TalkToMeLive, TalkToMeFeedback, TalkToMeMicDenied, ProfileLevels |
+| `Sheet`, `ConfirmDialog` | SignIn (privacy), Profile (privacy, sign out, delete) |
+| `PrivacyNote` (uses `config.transcriptRetentionDays`) | SignIn, Profile |
+| `SectionBackground` | All Writing and Vocabulary screens |
+| `Button` (primary, secondary, ghost, danger) | All screens |
+
+## 2. Project structure
+
+```
+app/                         React PWA (Vite, TypeScript)
+  src/
+    lib/                     shared logic from §1, each module with a *.test.ts next to it
+    ui/                      shared components from §1
+    features/
+      writing/  vocabulary/  listening/  talk/  testme/  account/
+                             screens and hooks used by one section only
+    data/                    Supabase client and queries (the only place that calls Supabase)
+    routes.tsx
+  public/strokes/            copied from data/strokes at build time (git-ignored)
+server/                      FastAPI
+  app/
+    main.py  settings.py     settings read from env; keys never reach the client
+    routers/                 account.py, talk.py, exercises.py
+    services/                ElevenLabs, LLM and agent calls
+    schemas/                 Pydantic models
+  tests/
+supabase/migrations/         SQL, including RLS policies
+scripts/                     build_hsk.py and its tests in scripts/tests/
+shared/test-vectors/         JSON cases for any rule tested in both languages
+data/                        built data (see data/hsk/README.md)
+design/                      prototypes: reference only, never imported
+docs/
+```
+
+Imports point one way:
+- `features/*` may import from `ui/`, `lib/` and `data/`.
+- `ui/` may import from `lib/`, but never from `features/`.
+- `lib/` imports nothing from the app.
+- One feature never imports from another feature. When two features need the same thing, it moves to `ui/` or `lib/`.
+
+## 3. Tooling (CI runs all of it on every PR)
+
+### Frontend
+
+- **TypeScript:** `"strict": true` plus `noUncheckedIndexedAccess`, `noImplicitOverride` and `noFallthroughCasesInSwitch`. No `any` unless a comment explains why. No `@ts-ignore`; `@ts-expect-error` is allowed only with a reason.
+- **ESLint:** `typescript-eslint` strict-type-checked, `react-hooks` (exhaustive-deps as an error), `jsx-a11y`, `react/button-has-type`, `import/no-cycle`, and `no-restricted-imports` to enforce the import directions in §2.
+- **Prettier:** default config, checked in CI.
+- **Tests:** Vitest with React Testing Library. Every `lib/` module has 100% branch coverage.
+- **`knip`:** fails on unused files, exports and dependencies. Reason for adding it: dead code is the most common problem in the prototypes.
+- **`jscpd`:** fails on duplicated blocks over a small threshold. Reason for adding it: "no copy in a second place" has to be checkable.
+
+### Backend and scripts
+
+- **Python:** 3.12.
+- **ruff:** used for lint (rules E, F, I, B, UP and SIM) and for formatting.
+- **mypy:** `--strict`.
+- **pytest.**
+
+### Tests `scripts/build_hsk.py` needs
+
+- `parse_level`: `2（6）`, `1（2）（4）`, `7-9`, and a malformed cell (must raise an error that names the file and row).
+- `split_items`: `CL:` parsing, noise filtering and deduplication.
+- `norm`.
+- Sense selection: 花 skips the surname reading Huā; 血 xiě falls back to all readings; 标识 keeps the "variant of" note.
+- Output invariants: `(word, pinyin)` is unique across levels; `level` is an int from 1 to 7; no 2025 entry has empty `meanings`; counts match `levels.json`.
+- Idempotence: running the build twice gives identical bytes.
+
+### CI jobs
+
+| Job | Steps |
+|---|---|
+| `web` | `npm ci` → `tsc --noEmit` → `eslint .` → `prettier --check .` → `vitest run --coverage` → `knip` → `jscpd` |
+| `server` | `ruff check` → `ruff format --check` → `mypy` → `pytest` |
+| `data` | `pytest scripts/tests` → `python scripts/build_hsk.py` → `git diff --exit-code data/hsk` |
+
+## 4. Rules
+
+1. **Delete, don't comment out.** Git keeps the history. No commented-out code, no unused exports, no `_old` or `v2` files, and no dead CSS.
+2. **Extract on the second use.** The PR that would add a second copy of a rule, a constant, a data list or a component extracts it to `lib/` or `ui/` and makes the first copy use it.
+3. **No hardcoded product data in components.** Words, levels, counts, intervals, pass marks and clip scripts come from `data/`, the database or `lib/` config. Inline sample data is allowed only in tests and fixtures.
+4. **Derive, don't store.** Do not keep in state what can be computed from other state or props. Do not mirror state in instance fields or refs, except for a ref that is synced in an effect for an animation loop.
+5. **Clean up every side effect.** Every timer, listener, subscription, audio element and animation frame is released in the effect's cleanup. Do not poll for a library; import it.
+6. **Every rule from `docs/` that the code implements has a test.** The test name or a comment cites the doc and section, for example `// docs/srs.md, Next review`. When a doc changes, the tests change in the same PR.
+7. **Docs are edited in place.** When a decision changes a rule, update the sentence that states it. Do not append an override at the end of the file.
+8. **No new dependency without a reason in the PR description:** what it does, why the platform or an existing dependency can't do it, and its licence. Pin exact versions in the lockfile.
+9. **Small PRs.** Each PR does one thing, usually under about 400 changed lines excluding generated data. Refactors and behaviour changes go in separate PRs.
+10. **No designer-only controls in the app.** States such as "empty", "offline" or "muted" are triggered by real events in the app and by fixtures in tests.
+11. **Naming.**
+    - Use the data's field names (`word`, `pinyin`, `meanings`).
+    - A level is always an integer id; the label comes from `levels`.
+    - Ratings are `again | hard | good | easy`.
+    - Statuses are the `srs.status` enum.
+12. **Accessibility from the brief:** tap targets at least 44 px, an `aria-label` on every icon-only button, and `type` on every `<button>`.
+13. **Secrets** live only in server env vars. The client never receives an ElevenLabs or LLM key.
+
+## 5. Review checklist (applied to every PR)
+
+A PR is merged only if every answer is yes, or the PR explains why an item does not apply.
+
+- [ ] CI is green: types, lint, format, tests, knip, jscpd and the data diff.
+- [ ] No logic, constant, data list or component in this diff already exists elsewhere (search for the key literals, such as `'1 day'`, `'HSK '`, `0.75` and `charAt(0)`).
+- [ ] Any second use was extracted to `lib/` or `ui/`, and the first copy now imports it.
+- [ ] No commented-out code, no unused exports, state, props or CSS, and no leftover TODOs without an issue link.
+- [ ] No product data is hardcoded in a component (words, counts, intervals, pass marks, clip text).
+- [ ] Each rule from `docs/` touched here has a test that cites the doc, and the doc and the code agree.
+- [ ] State is minimal: nothing derivable is stored, and nothing is mirrored.
+- [ ] Every timer, listener, audio element and animation frame is cleaned up.
+- [ ] Levels use integer ids and get their labels from `levels`. Ratings and statuses use the shared enums.
+- [ ] Any new dependency has a stated reason and licence and is pinned.
+- [ ] The PR does one thing, and its size is reviewable.
+- [ ] Docs changed by the PR were edited in place, with no appended overrides.

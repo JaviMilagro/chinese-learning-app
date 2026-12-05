@@ -1,27 +1,5 @@
 [
  {
-  "word": "为",
-  "pinyin": "wéi",
-  "level": 5,
-  "alsoInLevels": [],
-  "pos": [
-   "介"
-  ],
-  "frequency": 57419345,
-  "meanings": [
-   "as (in the capacity of)",
-   "to take sth as",
-   "to act as",
-   "to serve as",
-   "to behave as",
-   "to become",
-   "to be",
-   "to do",
-   "by (in the passive voice)"
-  ],
-  "measureWords": []
- },
- {
   "word": "好",
   "pinyin": "hào",
   "level": 5,
@@ -38,43 +16,11 @@
   "measureWords": []
  },
  {
-  "word": "等",
-  "pinyin": "děng",
-  "level": 4,
-  "alsoInLevels": [
-   5
-  ],
-  "pos": [
-   "助",
-   "名",
-   "量"
-  ],
-  "frequency": 36263392,
-  "meanings": [
-   "to wait for",
-   "to await",
-   "by the time",
-   "when",
-   "till",
-   "and so on",
-   "etc.",
-   "et al.",
-   "(bound form) class",
-   "rank",
-   "grade",
-   "(bound form) equal to",
-   "same as",
-   "(used to end an enumeration)",
-   "(literary) (plural suffix attached to a personal pronoun or noun)"
-  ],
-  "measureWords": []
- },
- {
   "word": "以",
   "pinyin": "yǐ",
   "level": 5,
   "alsoInLevels": [
-   "7-9"
+   7
   ],
   "pos": [
    "介",
@@ -128,33 +74,6 @@
   ]
  },
  {
-  "word": "可",
-  "pinyin": "kě",
-  "level": 3,
-  "alsoInLevels": [
-   5
-  ],
-  "pos": [
-   "连",
-   "副"
-  ],
-  "frequency": 17369621,
-  "meanings": [
-   "(prefix) can",
-   "may",
-   "able to",
-   "-able",
-   "to approve",
-   "to permit",
-   "to suit",
-   "(particle used for emphasis) certainly",
-   "very",
-   "but",
-   "however"
-  ],
-  "measureWords": []
- },
- {
   "word": "其",
   "pinyin": "qí",
   "level": 5,
@@ -175,42 +94,16 @@
   "measureWords": []
  },
  {
-  "word": "本",
-  "pinyin": "běn",
-  "level": 5,
-  "alsoInLevels": [],
-  "pos": [
-   "副",
-   "代"
-  ],
-  "frequency": 15546838,
-  "meanings": [
-   "(bound form) root",
-   "stem",
-   "(bound form) origin",
-   "source",
-   "(bound form) one's own",
-   "this",
-   "(bound form) this",
-   "the current (year etc)",
-   "(bound form) original",
-   "(bound form) inherent",
-   "originally",
-   "initially",
-   "capital",
-   "principal",
-   "classifier for books, periodicals, files etc"
-  ],
-  "measureWords": []
- },
- {
   "word": "所",
   "pinyin": "suǒ",
   "level": 5,
-  "alsoInLevels": [],
+  "alsoInLevels": [
+   6
+  ],
   "pos": [
    "量",
-   "名"
+   "名",
+   "助"
   ],
   "frequency": 15084080,
   "meanings": [
@@ -238,77 +131,6 @@
    "to reach",
    "up to",
    "in time for"
-  ],
-  "measureWords": []
- },
- {
-  "word": "经济",
-  "pinyin": "jīngjì",
-  "level": 4,
-  "alsoInLevels": [
-   5
-  ],
-  "pos": [
-   "名",
-   "形"
-  ],
-  "frequency": 13362290,
-  "meanings": [
-   "economy",
-   "economic"
-  ],
-  "measureWords": []
- },
- {
-  "word": "起",
-  "pinyin": "qǐ",
-  "level": 3,
-  "alsoInLevels": [
-   5
-  ],
-  "pos": [
-   "动",
-   "量"
-  ],
-  "frequency": 11487882,
-  "meanings": [
-   "to rise",
-   "to raise",
-   "to get up",
-   "to set out",
-   "to start",
-   "to appear",
-   "to launch",
-   "to initiate (action)",
-   "to draft",
-   "to establish",
-   "to get (from a depot or counter)",
-   "verb suffix, to start",
-   "starting from (a time, place, price etc)",
-   "classifier for occurrences or unpredictable events: case, instance",
-   "classifier for groups: batch, group"
-  ],
-  "measureWords": []
- },
- {
-  "word": "才",
-  "pinyin": "cái",
-  "level": 5,
-  "alsoInLevels": [],
-  "pos": [
-   "名"
-  ],
-  "frequency": 11164766,
-  "meanings": [
-   "ability",
-   "talent",
-   "sb of a certain type",
-   "a capable individual",
-   "then and only then",
-   "just now",
-   "(before an expression of quantity) only",
-   "(variant of 才[cai2]) just now",
-   "(variant of 才[cai2]) (before an expression of quantity) only"
   ],
   "measureWords": []
  },
@@ -423,33 +245,6 @@
   "measureWords": []
  },
  {
-  "word": "跟",
-  "pinyin": "gēn",
-  "level": 2,
-  "alsoInLevels": [
-   5
-  ],
-  "pos": [
-   "介",
-   "连",
-   "名",
-   "动"
-  ],
-  "frequency": 8722894,
-  "meanings": [
-   "heel",
-   "to follow closely",
-   "to go with",
-   "(of a woman) to marry sb",
-   "with",
-   "compared with",
-   "to",
-   "towards",
-   "and (joining two nouns)"
-  ],
-  "measureWords": []
- },
- {
   "word": "生产",
   "pinyin": "shēngchǎn",
   "level": 5,
@@ -466,40 +261,6 @@
   "measureWords": []
  },
  {
-  "word": "带",
-  "pinyin": "dài",
-  "level": 3,
-  "alsoInLevels": [
-   5
-  ],
-  "pos": [
-   "动",
-   "名"
-  ],
-  "frequency": 8410064,
-  "meanings": [
-   "band",
-   "belt",
-   "girdle",
-   "ribbon",
-   "tire",
-   "area",
-   "zone",
-   "region",
-   "to wear",
-   "to carry",
-   "to take along",
-   "to bear (i.e. to have)",
-   "to lead",
-   "to bring",
-   "to look after",
-   "to raise"
-  ],
-  "measureWords": [
-   "條"
-  ]
- },
- {
   "word": "如",
   "pinyin": "rú",
   "level": 5,
@@ -513,53 +274,6 @@
    "as",
    "as if",
    "such as"
-  ],
-  "measureWords": []
- },
- {
-  "word": "不过",
-  "pinyin": "búguò",
-  "level": 4,
-  "alsoInLevels": [
-   5
-  ],
-  "pos": [
-   "连",
-   "副"
-  ],
-  "frequency": 7607718,
-  "meanings": [
-   "only",
-   "merely",
-   "no more than",
-   "but",
-   "however",
-   "anyway (to get back to a previous topic)",
-   "cannot be more (after adjectival)"
-  ],
-  "measureWords": []
- },
- {
-  "word": "死",
-  "pinyin": "sǐ",
-  "level": 4,
-  "alsoInLevels": [
-   5
-  ],
-  "pos": [
-   "动",
-   "形",
-   "副"
-  ],
-  "frequency": 7572512,
-  "meanings": [
-   "to die",
-   "impassable",
-   "uncrossable",
-   "inflexible",
-   "rigid",
-   "extremely",
-   "damned"
   ],
   "measureWords": []
  },
@@ -597,27 +311,6 @@
   "measureWords": [
    "個"
   ]
- },
- {
-  "word": "条",
-  "pinyin": "tiáo",
-  "level": 2,
-  "alsoInLevels": [
-   5
-  ],
-  "pos": [
-   "量",
-   "名"
-  ],
-  "frequency": 7169519,
-  "meanings": [
-   "strip",
-   "item",
-   "article",
-   "clause (of law or treaty)",
-   "classifier for long thin things (ribbon, river, road, trousers etc)"
-  ],
-  "measureWords": []
  },
  {
   "word": "同",
@@ -661,28 +354,6 @@
   ]
  },
  {
-  "word": "组",
-  "pinyin": "zǔ",
-  "level": 4,
-  "alsoInLevels": [
-   5
-  ],
-  "pos": [
-   "名",
-   "动",
-   "量"
-  ],
-  "frequency": 6693387,
-  "meanings": [
-   "to form",
-   "to organize",
-   "group",
-   "team",
-   "classifier for sets, series, groups of people, batteries"
-  ],
-  "measureWords": []
- },
- {
   "word": "人民",
   "pinyin": "rénmín",
   "level": 5,
@@ -699,57 +370,6 @@
   ]
  },
  {
-  "word": "省",
-  "pinyin": "shěng",
-  "level": 5,
-  "alsoInLevels": [],
-  "pos": [
-   "动"
-  ],
-  "frequency": 6536068,
-  "meanings": [
-   "to save",
-   "to economize",
-   "to be frugal",
-   "to omit",
-   "to delete",
-   "to leave out",
-   "province",
-   "provincial capital",
-   "a ministry (of the Japanese government)"
-  ],
-  "measureWords": []
- },
- {
-  "word": "总",
-  "pinyin": "zǒng",
-  "level": 3,
-  "alsoInLevels": [
-   5
-  ],
-  "pos": [
-   "副",
-   "动",
-   "形"
-  ],
-  "frequency": 6443030,
-  "meanings": [
-   "(bound form) general",
-   "overall",
-   "to sum up",
-   "in every case",
-   "always",
-   "invariably",
-   "anyway",
-   "after all",
-   "eventually",
-   "sooner or later",
-   "surely",
-   "(after a person's name) abbr. for 總經理|总经理[zong3 jing1 li3] or 總編|总编[zong3 bian1] etc"
-  ],
-  "measureWords": []
- },
- {
   "word": "哦",
   "pinyin": "ò",
   "level": 5,
@@ -760,27 +380,6 @@
   "frequency": 6312883,
   "meanings": [
    "oh (interjection indicating that one has just learned sth)"
-  ],
-  "measureWords": []
- },
- {
-  "word": "所有",
-  "pinyin": "suǒyǒu",
-  "level": 4,
-  "alsoInLevels": [
-   5
-  ],
-  "pos": [
-   "形",
-   "动",
-   "名"
-  ],
-  "frequency": 5983705,
-  "meanings": [
-   "all",
-   "to have",
-   "to possess",
-   "to own"
   ],
   "measureWords": []
  },
@@ -796,29 +395,6 @@
   "frequency": 5961138,
   "meanings": [
    "system"
-  ],
-  "measureWords": [
-   "個"
-  ]
- },
- {
-  "word": "根据",
-  "pinyin": "gēnjù",
-  "level": 3,
-  "alsoInLevels": [
-   5
-  ],
-  "pos": [
-   "动",
-   "介",
-   "名"
-  ],
-  "frequency": 5937666,
-  "meanings": [
-   "according to",
-   "based on",
-   "basis",
-   "foundation"
   ],
   "measureWords": [
    "個"
@@ -842,28 +418,6 @@
    "篇",
    "份"
   ]
- },
- {
-  "word": "电",
-  "pinyin": "diàn",
-  "level": 3,
-  "alsoInLevels": [
-   5
-  ],
-  "pos": [
-   "名",
-   "动"
-  ],
-  "frequency": 5915529,
-  "meanings": [
-   "lightning",
-   "electricity",
-   "electric (bound form)",
-   "to get (or give) an electric shock",
-   "phone call or telegram etc",
-   "to send via telephone or telegram etc"
-  ],
-  "measureWords": []
  },
  {
   "word": "头",
@@ -973,86 +527,6 @@
    "name",
    "appellation",
    "to praise"
-  ],
-  "measureWords": []
- },
- {
-  "word": "别",
-  "pinyin": "bié",
-  "level": 5,
-  "alsoInLevels": [],
-  "pos": [
-   "动"
-  ],
-  "frequency": 5547188,
-  "meanings": [
-   "to leave",
-   "to part (from)",
-   "(literary) to differentiate",
-   "to distinguish",
-   "(dialect) to turn away",
-   "to turn aside",
-   "to avert (one's face, gaze etc)",
-   "(bound form) other",
-   "another",
-   "different",
-   "don't ...!",
-   "to fasten with a pin or clip",
-   "to stick in",
-   "to insert (in order to hinder movement)",
-   "(noun suffix) category (as in 性別|性别[xing4 bie2], 派別|派别[pai4 bie2])"
-  ],
-  "measureWords": []
- },
- {
-  "word": "连",
-  "pinyin": "lián",
-  "level": 4,
-  "alsoInLevels": [
-   5
-  ],
-  "pos": [
-   "介",
-   "动",
-   "副"
-  ],
-  "frequency": 5495219,
-  "meanings": [
-   "to link",
-   "to join",
-   "to connect",
-   "continuously",
-   "in succession",
-   "including",
-   "(used with 也[ye3], 都[dou1] etc) even",
-   "company (military)"
-  ],
-  "measureWords": []
- },
- {
-  "word": "正",
-  "pinyin": "zhèng",
-  "level": 2,
-  "alsoInLevels": [
-   5
-  ],
-  "pos": [
-   "副",
-   "形"
-  ],
-  "frequency": 5486379,
-  "meanings": [
-   "straight",
-   "upright",
-   "proper",
-   "main",
-   "principal",
-   "to correct",
-   "to rectify",
-   "exactly",
-   "just (at that time)",
-   "right (in that place)",
-   "(math.) positive"
   ],
   "measureWords": []
  },
@@ -1217,30 +691,6 @@
   "measureWords": []
  },
  {
-  "word": "面",
-  "pinyin": "miàn",
-  "level": 5,
-  "alsoInLevels": [],
-  "pos": [
-   "名"
-  ],
-  "frequency": 5188966,
-  "meanings": [
-   "face",
-   "side",
-   "surface",
-   "aspect",
-   "top",
-   "classifier for objects with flat surfaces such as drums, mirrors, flags etc",
-   "flour",
-   "noodles",
-   "(of food) soft (not crunchy)",
-   "(slang) (of a person) ineffectual",
-   "spineless"
-  ],
-  "measureWords": []
- },
- {
   "word": "合作",
   "pinyin": "hézuò",
   "level": 5,
@@ -1373,27 +823,6 @@
    "to worry"
   ],
   "measureWords": []
- },
- {
-  "word": "队",
-  "pinyin": "duì",
-  "level": 4,
-  "alsoInLevels": [
-   5
-  ],
-  "pos": [
-   "名",
-   "量"
-  ],
-  "frequency": 5050937,
-  "meanings": [
-   "squadron",
-   "team",
-   "group"
-  ],
-  "measureWords": [
-   "個"
-  ]
  },
  {
   "word": "机构",
@@ -1815,35 +1244,6 @@
   "measureWords": []
  },
  {
-  "word": "台",
-  "pinyin": "tái",
-  "level": 4,
-  "alsoInLevels": [
-   5
-  ],
-  "pos": [
-   "量",
-   "名"
-  ],
-  "frequency": 4332149,
-  "meanings": [
-   "(classical) you (in letters)",
-   "desk",
-   "table",
-   "counter",
-   "platform",
-   "stage",
-   "terrace",
-   "stand",
-   "support",
-   "station",
-   "broadcasting station",
-   "classifier for vehicles or machines",
-   "typhoon"
-  ],
-  "measureWords": []
- },
- {
   "word": "呀",
   "pinyin": "yā",
   "level": 5,
@@ -2114,27 +1514,6 @@
   "meanings": [
    "to implement",
    "to carry out"
-  ],
-  "measureWords": []
- },
- {
-  "word": "重",
-  "pinyin": "chóng",
-  "level": 4,
-  "alsoInLevels": [
-   5
-  ],
-  "pos": [
-   "副",
-   "动"
-  ],
-  "frequency": 4004920,
-  "meanings": [
-   "to repeat",
-   "repetition",
-   "again",
-   "re-",
-   "classifier: layer"
   ],
   "measureWords": []
  },
@@ -2600,38 +1979,6 @@
   "measureWords": []
  },
  {
-  "word": "管",
-  "pinyin": "guǎn",
-  "level": 4,
-  "alsoInLevels": [
-   5
-  ],
-  "pos": [
-   "动",
-   "名",
-   "量"
-  ],
-  "frequency": 3367058,
-  "meanings": [
-   "to take care (of)",
-   "to control",
-   "to manage",
-   "to be in charge of",
-   "to look after",
-   "to run",
-   "to care about",
-   "tube",
-   "pipe",
-   "woodwind",
-   "classifier for tube-shaped objects",
-   "particle similar to 把[ba3] in 管...叫 constructions",
-   "writing brush",
-   "(coll.) to",
-   "towards"
-  ],
-  "measureWords": []
- },
- {
   "word": "政治",
   "pinyin": "zhèngzhì",
   "level": 5,
@@ -2925,7 +2272,7 @@
   "pinyin": "quán",
   "level": 5,
   "alsoInLevels": [
-   "7-9"
+   7
   ],
   "pos": [
    "名",
@@ -2999,23 +2346,6 @@
   "meanings": [
    "ton (loanword)",
    "Taiwan pr. [dun4]"
-  ],
-  "measureWords": []
- },
- {
-  "word": "深",
-  "pinyin": "shēn",
-  "level": 4,
-  "alsoInLevels": [
-   5
-  ],
-  "pos": [
-   "形",
-   "副"
-  ],
-  "frequency": 3016729,
-  "meanings": [
-   "deep (lit. and fig.)"
   ],
   "measureWords": []
  },
@@ -3151,38 +2481,6 @@
   "frequency": 2925044,
   "meanings": [
    "consumer"
-  ],
-  "measureWords": []
- },
- {
-  "word": "干",
-  "pinyin": "gān",
-  "level": 4,
-  "alsoInLevels": [
-   5
-  ],
-  "pos": [
-   "形",
-   "名"
-  ],
-  "frequency": 2922650,
-  "meanings": [
-   "dry",
-   "dried food",
-   "empty",
-   "hollow",
-   "taken in to nominal kinship",
-   "adoptive",
-   "foster",
-   "futile",
-   "in vain",
-   "(dialect) rude",
-   "blunt",
-   "(dialect) to cold-shoulder",
-   "(bound form) to have to do with",
-   "to concern oneself with",
-   "one of the ten heavenly stems 天干[tian1 gan1]",
-   "(archaic) shield"
   ],
   "measureWords": []
  },
@@ -3614,30 +2912,6 @@
   "measureWords": []
  },
  {
-  "word": "牛",
-  "pinyin": "niú",
-  "level": 3,
-  "alsoInLevels": [
-   5
-  ],
-  "pos": [
-   "名",
-   "形"
-  ],
-  "frequency": 2731763,
-  "meanings": [
-   "ox",
-   "cow",
-   "bull",
-   "newton (abbr. for 牛頓|牛顿[niu2 dun4])",
-   "(slang) awesome"
-  ],
-  "measureWords": [
-   "條",
-   "頭"
-  ]
- },
- {
   "word": "理论",
   "pinyin": "lǐlùn",
   "level": 5,
@@ -3679,9 +2953,12 @@
   "word": "支",
   "pinyin": "zhī",
   "level": 5,
-  "alsoInLevels": [],
+  "alsoInLevels": [
+   6
+  ],
   "pos": [
-   "量"
+   "量",
+   "动"
   ],
   "frequency": 2693426,
   "meanings": [
@@ -3877,7 +3154,7 @@
   "pinyin": "pài",
   "level": 5,
   "alsoInLevels": [
-   "7-9"
+   7
   ],
   "pos": [
    "动",
@@ -4498,28 +3775,6 @@
   ]
  },
  {
-  "word": "出口",
-  "pinyin": "chūkǒu",
-  "level": 4,
-  "alsoInLevels": [
-   5
-  ],
-  "pos": [
-   "名",
-   "动"
-  ],
-  "frequency": 2383789,
-  "meanings": [
-   "an exit",
-   "to speak",
-   "to export",
-   "(of a ship) to leave port"
-  ],
-  "measureWords": [
-   "個"
-  ]
- },
- {
   "word": "现代",
   "pinyin": "xiàndài",
   "level": 5,
@@ -4934,9 +4189,12 @@
   "word": "升",
   "pinyin": "shēng",
   "level": 5,
-  "alsoInLevels": [],
+  "alsoInLevels": [
+   6
+  ],
   "pos": [
-   "动"
+   "动",
+   "量"
   ],
   "frequency": 2241323,
   "meanings": [
@@ -5449,30 +4707,6 @@
   "measureWords": []
  },
  {
-  "word": "班",
-  "pinyin": "bān",
-  "level": 2,
-  "alsoInLevels": [
-   5
-  ],
-  "pos": [
-   "名",
-   "量"
-  ],
-  "frequency": 2066829,
-  "meanings": [
-   "team",
-   "class",
-   "grade",
-   "(military) squad",
-   "work shift",
-   "classifier for groups of people and scheduled transport vehicles"
-  ],
-  "measureWords": [
-   "個"
-  ]
- },
- {
   "word": "依然",
   "pinyin": "yīrán",
   "level": 5,
@@ -5507,7 +4741,7 @@
   "pinyin": "píng",
   "level": 5,
   "alsoInLevels": [
-   "7-9"
+   7
   ],
   "pos": [
    "形",
@@ -5840,37 +5074,6 @@
   "frequency": 1958670,
   "meanings": [
    "medical treatment"
-  ],
-  "measureWords": []
- },
- {
-  "word": "毛",
-  "pinyin": "máo",
-  "level": 3,
-  "alsoInLevels": [
-   5
-  ],
-  "pos": [
-   "量",
-   "名"
-  ],
-  "frequency": 1958184,
-  "meanings": [
-   "hair",
-   "feather",
-   "down",
-   "wool",
-   "mildew",
-   "mold",
-   "coarse or semifinished",
-   "young",
-   "raw",
-   "careless",
-   "unthinking",
-   "nervous",
-   "scared",
-   "(of currency) to devalue or depreciate",
-   "classifier for Chinese fractional monetary unit ( = 角[jiao3] , = one-tenth of a yuan or 10 fen 分[fen1])"
   ],
   "measureWords": []
  },
@@ -6606,26 +5809,6 @@
   "measureWords": []
  },
  {
-  "word": "空",
-  "pinyin": "kōng",
-  "level": 4,
-  "alsoInLevels": [
-   5
-  ],
-  "pos": [
-   "形",
-   "副"
-  ],
-  "frequency": 1755273,
-  "meanings": [
-   "empty",
-   "air",
-   "sky",
-   "in vain"
-  ],
-  "measureWords": []
- },
- {
   "word": "增",
   "pinyin": "zēng",
   "level": 5,
@@ -7036,33 +6219,6 @@
   "measureWords": []
  },
  {
-  "word": "准",
-  "pinyin": "zhǔn",
-  "level": 4,
-  "alsoInLevels": [
-   5
-  ],
-  "pos": [
-   "形",
-   "副"
-  ],
-  "frequency": 1662405,
-  "meanings": [
-   "to allow",
-   "to grant",
-   "in accordance with",
-   "in the light of",
-   "accurate",
-   "standard",
-   "definitely",
-   "certainly",
-   "about to become (bride, son-in-law etc)",
-   "quasi-",
-   "para-"
-  ],
-  "measureWords": []
- },
- {
   "word": "开放",
   "pinyin": "kāifàng",
   "level": 5,
@@ -7142,7 +6298,7 @@
   "pinyin": "pǐn",
   "level": 5,
   "alsoInLevels": [
-   "7-9"
+   7
   ],
   "pos": [
    "后缀",
@@ -7410,34 +6566,6 @@
   ]
  },
  {
-  "word": "笔",
-  "pinyin": "bǐ",
-  "level": 2,
-  "alsoInLevels": [
-   5
-  ],
-  "pos": [
-   "名",
-   "量"
-  ],
-  "frequency": 1608287,
-  "meanings": [
-   "writing brush",
-   "writing implement (pen, pencil etc) (CL:支[zhi1],枝[zhi1])",
-   "brushstroke",
-   "stroke (in painting or calligraphy)",
-   "(bound form) style of writing",
-   "literary manner",
-   "technique of brushwork",
-   "(classifier) stroke of a Chinese character",
-   "(classifier) sum of money",
-   "financial transaction",
-   "piece of business",
-   "(literary) to write (with a brush or pen)"
-  ],
-  "measureWords": []
- },
- {
   "word": "领",
   "pinyin": "lǐng",
   "level": 5,
@@ -7495,9 +6623,12 @@
   "word": "副",
   "pinyin": "fù",
   "level": 5,
-  "alsoInLevels": [],
+  "alsoInLevels": [
+   6
+  ],
   "pos": [
-   "量"
+   "量",
+   "形"
   ],
   "frequency": 1596191,
   "meanings": [
@@ -8297,31 +7428,6 @@
   "frequency": 1467720,
   "meanings": [
    "style"
-  ],
-  "measureWords": []
- },
- {
-  "word": "关",
-  "pinyin": "guān",
-  "level": 3,
-  "alsoInLevels": [
-   5
-  ],
-  "pos": [
-   "动",
-   "名"
-  ],
-  "frequency": 1463591,
-  "meanings": [
-   "mountain pass",
-   "to close",
-   "to shut",
-   "to turn off",
-   "to confine",
-   "to lock (sb) up",
-   "to shut (sb in a room, a bird in a cage etc)",
-   "to concern",
-   "to involve"
   ],
   "measureWords": []
  },
@@ -9692,29 +8798,6 @@
   "measureWords": []
  },
  {
-  "word": "困",
-  "pinyin": "kùn",
-  "level": 4,
-  "alsoInLevels": [
-   5
-  ],
-  "pos": [
-   "形",
-   "动"
-  ],
-  "frequency": 1238238,
-  "meanings": [
-   "to trap",
-   "to surround",
-   "hard-pressed",
-   "stranded",
-   "destitute",
-   "sleepy",
-   "tired"
-  ],
-  "measureWords": []
- },
- {
   "word": "诊断",
   "pinyin": "zhěnduàn",
   "level": 5,
@@ -10953,9 +10036,12 @@
   "word": "命",
   "pinyin": "mìng",
   "level": 5,
-  "alsoInLevels": [],
+  "alsoInLevels": [
+   7
+  ],
   "pos": [
-   "名"
+   "名",
+   "动"
   ],
   "frequency": 1093409,
   "meanings": [
@@ -11113,30 +10199,6 @@
   "measureWords": []
  },
  {
-  "word": "棒",
-  "pinyin": "bàng",
-  "level": 4,
-  "alsoInLevels": [
-   5
-  ],
-  "pos": [
-   "形",
-   "名"
-  ],
-  "frequency": 1071768,
-  "meanings": [
-   "stick",
-   "club",
-   "cudgel",
-   "smart",
-   "capable",
-   "strong",
-   "wonderful",
-   "classifier for legs of a relay race"
-  ],
-  "measureWords": []
- },
- {
   "word": "讲话",
   "pinyin": "jiǎnghuà",
   "level": 5,
@@ -11258,22 +10320,6 @@
    "native place",
    "home village or town",
    "township (PRC administrative unit)"
-  ],
-  "measureWords": []
- },
- {
-  "word": "喂",
-  "pinyin": "wèi",
-  "level": 5,
-  "alsoInLevels": [],
-  "pos": [
-   "动"
-  ],
-  "frequency": 1042918,
-  "meanings": [
-   "hey",
-   "to feed (an animal, baby, invalid etc)",
-   "to feed"
   ],
   "measureWords": []
  },
@@ -11497,28 +10543,6 @@
   "measureWords": []
  },
  {
-  "word": "究竟",
-  "pinyin": "jiūjìng",
-  "level": 4,
-  "alsoInLevels": [
-   5
-  ],
-  "pos": [
-   "副",
-   "名"
-  ],
-  "frequency": 1013940,
-  "meanings": [
-   "to go to the bottom of a matter",
-   "after all",
-   "when all is said and done",
-   "(in an interrogative sentence) finally",
-   "outcome",
-   "result"
-  ],
-  "measureWords": []
- },
- {
   "word": "粮食",
   "pinyin": "liángshi",
   "level": 5,
@@ -11667,30 +10691,6 @@
    "to cherish"
   ],
   "measureWords": []
- },
- {
-  "word": "冰",
-  "pinyin": "bīng",
-  "level": 3,
-  "alsoInLevels": [
-   5
-  ],
-  "pos": [
-   "名",
-   "动"
-  ],
-  "frequency": 996578,
-  "meanings": [
-   "ice",
-   "to chill sth",
-   "(of an object or substance) to feel cold",
-   "(of a person) cold",
-   "unfriendly",
-   "(slang) methamphetamine"
-  ],
-  "measureWords": [
-   "塊"
-  ]
  },
  {
   "word": "适当",
@@ -13029,31 +12029,6 @@
   "frequency": 870502,
   "meanings": [
    "scholar"
-  ],
-  "measureWords": []
- },
- {
-  "word": "奖",
-  "pinyin": "jiǎng",
-  "level": 4,
-  "alsoInLevels": [
-   5
-  ],
-  "pos": [
-   "名",
-   "动"
-  ],
-  "frequency": 870492,
-  "meanings": [
-   "prize",
-   "award",
-   "bonus",
-   "reward",
-   "(bound form) to encourage",
-   "to commend",
-   "to praise",
-   "to award",
-   "to give as a reward"
   ],
   "measureWords": []
  },
@@ -15424,9 +14399,12 @@
   "word": "签",
   "pinyin": "qiān",
   "level": 5,
-  "alsoInLevels": [],
+  "alsoInLevels": [
+   7
+  ],
   "pos": [
-   "动"
+   "动",
+   "名"
   ],
   "frequency": 693014,
   "meanings": [
@@ -15819,7 +14797,7 @@
   "pinyin": "bùrán",
   "level": 5,
   "alsoInLevels": [
-   "7-9"
+   7
   ],
   "pos": [
    "连",
@@ -17355,29 +16333,6 @@
   "frequency": 550703,
   "meanings": [
    "courage"
-  ],
-  "measureWords": []
- },
- {
-  "word": "刻",
-  "pinyin": "kè",
-  "level": 3,
-  "alsoInLevels": [
-   5
-  ],
-  "pos": [
-   "量",
-   "动"
-  ],
-  "frequency": 549660,
-  "meanings": [
-   "quarter (hour)",
-   "moment",
-   "to carve",
-   "to engrave",
-   "to cut",
-   "oppressive",
-   "classifier for short time intervals"
   ],
   "measureWords": []
  },
@@ -25234,9 +24189,12 @@
   "word": "成年",
   "pinyin": "chéngnián",
   "level": 5,
-  "alsoInLevels": [],
+  "alsoInLevels": [
+   7
+  ],
   "pos": [
-   "动"
+   "动",
+   "副"
   ],
   "frequency": 164104,
   "meanings": [
