@@ -165,6 +165,15 @@ function lockHint(level, highest, levels) {
   if (level !== highest + 1) return 'Unlocks after ' + labelOf(level - 1);
   return unlockRule(EXAM_PASS[highest], labelOf(highest), labelOf(level));
 }
+// Hands a pick to the screens that follow; null clears it. Blocked storage just means they open on their default.
+function writeSession(key, value) {
+  try {
+    if (value === null) window.localStorage.removeItem('hskApp.' + key);
+    else window.localStorage.setItem('hskApp.' + key, JSON.stringify(value));
+  } catch (e) {
+    // Storage unavailable: nothing to hand over.
+  }
+}
 var LEVELS = [
   { level: 1, label: 'HSK 1', words: 300 },
   { level: 2, label: 'HSK 2', words: 500 },
@@ -184,17 +193,8 @@ var LEVEL_META = {
   6: { recHelp: 'none' },
   7: { recHelp: 'none' }
 };
-// The chosen topic travels to TalkToMeLive, TalkToMeOffline and TalkToMeFeedback through browser storage, because every
-// canvas screen keeps its own state. Free chat clears it. Blocked storage just means free chat.
-var TOPIC_STORE_KEY = 'talkToMe.topic';
-function storeTopic(topic) {
-  try {
-    if (topic) window.localStorage.setItem(TOPIC_STORE_KEY, JSON.stringify(topic));
-    else window.localStorage.removeItem(TOPIC_STORE_KEY);
-  } catch (e) {
-    // Storage unavailable: the call opens as free chat.
-  }
-}
+// The call, offline and feedback screens learn the picked level and topic from the session key
+// 'talkToMe.session' (writeSession, docs/code-standards.md §6 rule 2). Start talking hands over no topic.
 // Optional syllabus topics per level (grammarIds stay in data/prompt only, never rendered)
 // firstMessage is 小雅's verified opening line (docs/talk-to-me.md §7.2) where one is written.
 var TOPICS_BY_LEVEL = {
@@ -326,7 +326,7 @@ class Component extends DCLogic {
     this.toggleTopics = () => this.setState({ showTopics: !this.state.showTopics, showSettings: false });
     this.toggleSettings = () => this.setState({ showSettings: !this.state.showSettings, showTopics: false });
     this.closeSheets = () => this.setState({ showTopics: false, showSettings: false });
-    this.startFreeChat = () => storeTopic(null);
+    this.startFreeChat = () => writeSession('talkToMe.session', { level: this.state.level, topic: null });
     this.dismissToast = () => {
       if (this.toastTimer) clearTimeout(this.toastTimer);
       this.setState({ toast: '' });
@@ -376,7 +376,9 @@ class Component extends DCLogic {
     var topics = (TOPICS_BY_LEVEL[st.level] || []).map(function (t) {
       return {
         zh: t.zh, pinyin: t.pinyin, title: t.title, scene: t.scene,
-        pick: function () { storeTopic({ id: t.id, level: st.level, zh: t.zh, pinyin: t.pinyin, title: t.title, scene: t.scene, firstMessage: t.firstMessage || null }); }
+        pick: function () {
+          writeSession('talkToMe.session', { level: st.level, topic: { id: t.id, level: st.level, zh: t.zh, pinyin: t.pinyin, title: t.title, scene: t.scene, firstMessage: t.firstMessage || null } });
+        }
       };
     });
     var helpNote = '';

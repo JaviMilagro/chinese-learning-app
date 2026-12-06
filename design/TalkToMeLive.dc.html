@@ -162,6 +162,26 @@ a{color:#5B4FD9}a:hover{color:#3F35A8}
 </div>
 </x-dc>
 <script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+// What an earlier screen picked (level, clip, topic, word…), handed over in browser storage under 'hskApp.<key>'
+// because every canvas screen keeps its own state (docs/code-standards.md §6 rule 2). Returns null when nothing
+// was picked or storage is blocked or unreadable; the screen then opens on its default.
+function readSession(key) {
+  try {
+    var raw = window.localStorage.getItem('hskApp.' + key);
+    return raw === null ? null : JSON.parse(raw);
+  } catch (e) {
+    return null;
+  }
+}
+// Calls onChange(value) when another screen changes the key while this one stays mounted (canvas view). Returns unwatch().
+function watchSession(key, onChange) {
+  if (typeof window === 'undefined' || !window.addEventListener) return function () {};
+  var listener = function (e) {
+    if (e.key === 'hskApp.' + key) onChange(readSession(key));
+  };
+  window.addEventListener('storage', listener);
+  return function () { window.removeEventListener('storage', listener); };
+}
 var LEVELS = [
   { level: 1, label: 'HSK 1', words: 300 },
   { level: 2, label: 'HSK 2', words: 500 },
@@ -171,19 +191,17 @@ var LEVELS = [
   { level: 6, label: 'HSK 6', words: 5400 },
   { level: 7, label: 'HSK 7–9', words: 11000 }
 ];
-// The launcher (TalkToMe.dc.html) hands the chosen topic to the call and feedback screens through
-// browser storage, because every canvas screen keeps its own state. Nothing stored (or storage
-// blocked) means free chat. A stored topic is { id, level, zh, pinyin, title, scene, firstMessage }.
-var TOPIC_STORE_KEY = 'talkToMe.topic';
-function readStoredTopic() {
-  try {
-    var t = JSON.parse(window.localStorage.getItem(TOPIC_STORE_KEY) || 'null');
-    return t && typeof t.id === 'string' && typeof t.zh === 'string' && typeof t.pinyin === 'string' ? t : null;
-  } catch (e) {
-    return null;
-  }
+// The launcher (TalkToMe.dc.html) hands over { level, topic } under the session key 'talkToMe.session'
+// (readSession, docs/code-standards.md §6 rule 2): the level picked in its settings and the topic picked in
+// its sheet (null = free chat). A topic is { id, level, zh, pinyin, title, scene, firstMessage }. Nothing
+// handed over means a free chat at the learner's profile level.
+var PROFILE_LEVEL = 3; // session fixture: set by Onboarding (the learner's level)
+function sessionFrom(v) {
+  var level = v && LEVELS.some(function (l) { return l.level === v.level; }) ? v.level : PROFILE_LEVEL;
+  var t = v && v.topic;
+  var topic = t && typeof t.id === 'string' && typeof t.zh === 'string' && typeof t.pinyin === 'string' ? t : null;
+  return { level: level, topic: topic };
 }
-var SESSION_LEVEL = 3; // session fixture: set by TalkToMe.dc.html
 var ELAPSED_SEC = 8; // demo fixture: elapsed seconds of the live call
 var SLOW_RATE = 0.75;
 var BASE_AUDIO_MS = 1600;
@@ -433,7 +451,9 @@ function mountNeuralOrb(cv, size, getMode) {
   return function () { cancelAnimationFrame(raf); };
 }
 
-var STARTERS = CONVERSATION_STARTERS[levelById(SESSION_LEVEL).level];
+function startersOf(st) {
+  return CONVERSATION_STARTERS[levelById(st.level).level];
+}
 function canCycle(st) {
   return !st.topic && !st.starterPicked && st.mode === 'user';
 }
@@ -451,18 +471,19 @@ class Component extends DCLogic {
     this.reducedMotion = false;
     this.unmounted = false;
     this.lastCycleKey = '';
-    this.onTopicStore = null;
+    this.unwatchSession = null;
     this.setCanvas = (el) => { this.cv = el; };
-    var topic = readStoredTopic();
+    var session = sessionFrom(readSession('talkToMe.session'));
     this.state = {
-      topic: topic,
-      mode: topic ? 'agent' : 'user',
-      showPinyin: SESSION_LEVEL <= 4,
+      level: session.level,
+      topic: session.topic,
+      mode: session.topic ? 'agent' : 'user',
+      showPinyin: session.level <= 4,
       helpOpen: false,
       tipOpenId: null,
       playingId: '',
       starterIdx: 0,
-      typedLen: STARTERS[0].zh.length,
+      typedLen: CONVERSATION_STARTERS[session.level][0].zh.length,
       starterPicked: false
     };
     this.togglePinyin = () => this.setState({ showPinyin: !this.state.showPinyin });
@@ -474,17 +495,19 @@ class Component extends DCLogic {
       return prev.starterPicked ? null : { starterPicked: true };
     });
   }
-  // Another screen changed the stored topic while this one stays mounted (canvas view): start over on it.
-  applyTopic(topic) {
+  // The launcher handed over a new level or topic while this screen stays mounted (canvas view): start over on it.
+  applySession(session) {
     this.stopAudio();
     this.setState({
-      topic: topic,
-      mode: topic ? 'agent' : 'user',
+      level: session.level,
+      topic: session.topic,
+      mode: session.topic ? 'agent' : 'user',
+      showPinyin: session.level <= 4,
       helpOpen: false,
       tipOpenId: null,
       playingId: '',
       starterIdx: 0,
-      typedLen: this.reducedMotion ? STARTERS[0].zh.length : 1,
+      typedLen: this.reducedMotion ? CONVERSATION_STARTERS[session.level][0].zh.length : 1,
       starterPicked: false
     });
   }
@@ -503,23 +526,24 @@ class Component extends DCLogic {
     var self = this;
     this.clearStarterTimer();
     if (this.unmounted || !canCycle(st)) return;
-    var current = STARTERS[st.starterIdx];
+    var current = startersOf(st)[st.starterIdx];
     var delay = this.reducedMotion
       ? STARTER_REDUCED_MS
       : (st.typedLen < current.zh.length ? STARTER_TYPE_MS : STARTER_HOLD_MS);
     this.starterTimer = setTimeout(function () {
       self.starterTimer = null;
       if (self.unmounted || !canCycle(self.state)) return;
-      var cur = STARTERS[self.state.starterIdx];
+      var starters = startersOf(self.state);
+      var cur = starters[self.state.starterIdx];
       if (!self.reducedMotion && self.state.typedLen < cur.zh.length) {
         self.setState(function (prev) {
           return { typedLen: prev.typedLen + 1 };
         });
       } else {
-        var nextIdx = (self.state.starterIdx + 1) % STARTERS.length;
+        var nextIdx = (self.state.starterIdx + 1) % starters.length;
         self.setState({
           starterIdx: nextIdx,
-          typedLen: self.reducedMotion ? STARTERS[nextIdx].zh.length : 1
+          typedLen: self.reducedMotion ? starters[nextIdx].zh.length : 1
         });
       }
     }, delay);
@@ -565,12 +589,7 @@ class Component extends DCLogic {
   componentDidMount() {
     var self = this;
     this.stopOrb = mountNeuralOrb(this.cv, 116, function () { return self.state.mode; });
-    if (typeof window !== 'undefined' && window.addEventListener) {
-      this.onTopicStore = function (e) {
-        if (e.key === TOPIC_STORE_KEY) self.applyTopic(readStoredTopic());
-      };
-      window.addEventListener('storage', this.onTopicStore);
-    }
+    this.unwatchSession = watchSession('talkToMe.session', function (v) { self.applySession(sessionFrom(v)); });
     if (typeof window !== 'undefined' && window.matchMedia) {
       this.motionMql = window.matchMedia('(prefers-reduced-motion: reduce)');
       this.reducedMotion = !!this.motionMql.matches;
@@ -578,7 +597,7 @@ class Component extends DCLogic {
         this.onMotionChange = function (e) {
           self.reducedMotion = !!e.matches;
           if (!canCycle(self.state)) return;
-          var curLen = STARTERS[self.state.starterIdx].zh.length;
+          var curLen = startersOf(self.state)[self.state.starterIdx].zh.length;
           if (self.reducedMotion) {
             if (self.state.typedLen < curLen) self.setState({ typedLen: curLen });
             else self.scheduleStarterTick(self.state);
@@ -602,7 +621,7 @@ class Component extends DCLogic {
   componentDidUpdate() {
     if (this.unmounted) return;
     var st = this.state;
-    var key = [st.topic ? st.topic.id : '', st.mode, st.starterPicked, st.starterIdx, st.typedLen].join('|');
+    var key = [st.level, st.topic ? st.topic.id : '', st.mode, st.starterPicked, st.starterIdx, st.typedLen].join('|');
     if (key === this.lastCycleKey) return;
     this.lastCycleKey = key;
     if (canCycle(this.state)) {
@@ -616,10 +635,7 @@ class Component extends DCLogic {
     if (this.stopOrb) this.stopOrb();
     this.stopAudio();
     this.clearStarterTimer();
-    if (this.onTopicStore) {
-      window.removeEventListener('storage', this.onTopicStore);
-      this.onTopicStore = null;
-    }
+    if (this.unwatchSession) { this.unwatchSession(); this.unwatchSession = null; }
     if (this.motionMql && this.onMotionChange && this.motionMql.removeEventListener) {
       this.motionMql.removeEventListener('change', this.onMotionChange);
       this.motionMql = null;
@@ -632,9 +648,9 @@ class Component extends DCLogic {
     var isMuted = m === 'muted';
     var slowLabelText = fmtRate(SLOW_RATE);
     var topic = st.topic;
-    var levelLabel = levelById(topic && topic.level ? topic.level : SESSION_LEVEL).label;
+    var levelLabel = levelById(st.level).label;
     var durationLabel = formatDuration(ELAPSED_SEC);
-    var currentStarter = STARTERS[st.starterIdx];
+    var currentStarter = startersOf(st)[st.starterIdx];
     var pickedStarter = !topic && st.starterPicked ? currentStarter : null;
     var baseTurns = turnsFor(topic);
     var rawTurns = pickedStarter

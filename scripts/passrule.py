@@ -1,7 +1,9 @@
-"""Shared pass-rule and score-tone block for the design prototypes (docs/code-standards.md §6).
+"""Shared units for the design prototypes (docs/code-standards.md §6): the pass-rule and score-tone block,
+and the session handoff (readSession / writeSession / watchSession) that carries a pick from one screen to the next.
 
 Design Canvas files have no imports, so each screen carries a byte-identical copy of the units it calls.
-This file is the master copy. After editing a unit here, run:
+This file is the master copy of the cross-section units; scripts/units/<section>.js holds each section's own
+shared data (see below). After editing a unit, run:
 
     python3 scripts/passrule.py design/*.dc.html          # re-sync every screen
     python3 scripts/passrule.py --check design/*.dc.html  # fail if any copy has drifted
@@ -10,7 +12,7 @@ A screen gets only the units it calls (function units are matched as calls, name
 variable with the same name is not a call), plus the units those units call. The block goes at the top
 of the script, because tables like EXAM_PASS can be read by top-level code before the component.
 """
-import re, sys
+import glob, os, re, sys
 
 UNITS = [
  ('EXAM_PASS', '// Pass rule per level (docs/test-me.md §7): official pass at HSK 1–4, app benchmark at HSK 5–6, band only at HSK 7–9.\nvar EXAM_PASS = {\n  1: { maxScore: 200, passScore: 120, official: true },\n  2: { maxScore: 300, passScore: 180, official: true },\n  3: { maxScore: 300, passScore: 180, official: true },\n  4: { maxScore: 300, passScore: 180, official: true },\n  5: { maxScore: 300, passScore: 180, official: false },\n  6: { maxScore: 300, passScore: 180, official: false },\n  7: { maxScore: null, passScore: null, official: false }\n};\n'),
@@ -82,8 +84,48 @@ function headlineScore(bp, sections) {
   return bp.maxScore ? total : Math.round(total / sections.length);
 }
 """),
+ ('readSession', """// What an earlier screen picked (level, clip, topic, word…), handed over in browser storage under 'hskApp.<key>'
+// because every canvas screen keeps its own state (docs/code-standards.md §6 rule 2). Returns null when nothing
+// was picked or storage is blocked or unreadable; the screen then opens on its default.
+function readSession(key) {
+  try {
+    var raw = window.localStorage.getItem('hskApp.' + key);
+    return raw === null ? null : JSON.parse(raw);
+  } catch (e) {
+    return null;
+  }
+}
+"""),
+ ('writeSession', """// Hands a pick to the screens that follow; null clears it. Blocked storage just means they open on their default.
+function writeSession(key, value) {
+  try {
+    if (value === null) window.localStorage.removeItem('hskApp.' + key);
+    else window.localStorage.setItem('hskApp.' + key, JSON.stringify(value));
+  } catch (e) {
+    // Storage unavailable: nothing to hand over.
+  }
+}
+"""),
+ ('watchSession', """// Calls onChange(value) when another screen changes the key while this one stays mounted (canvas view). Returns unwatch().
+function watchSession(key, onChange) {
+  if (typeof window === 'undefined' || !window.addEventListener) return function () {};
+  var listener = function (e) {
+    if (e.key === 'hskApp.' + key) onChange(readSession(key));
+  };
+  window.addEventListener('storage', listener);
+  return function () { window.removeEventListener('storage', listener); };
+}
+"""),
 ]
+# Section-owned shared units (data tables a section's screens all read, such as its clip or word catalogue)
+# live in scripts/units/<section>.js, one master per unit, each starting with a line `// @unit NAME`.
+UNIT_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'units')
+for _path in sorted(glob.glob(os.path.join(UNIT_DIR, '*.js'))):
+    for _chunk in re.split(r'^// @unit ', open(_path, encoding='utf-8').read(), flags=re.M)[1:]:
+        _name, _body = _chunk.split('\n', 1)
+        UNITS.append((_name.strip(), _body.rstrip('\n') + '\n'))
 NAMES = [n for n, _ in UNITS]
+assert len(NAMES) == len(set(NAMES)), 'duplicate shared unit name'
 # Earlier shapes of units, stripped on sync so a screen never keeps an old copy.
 LEGACY = [
     "function scoreOutOf(bp, total) {\n  return bp.maxScore ? (total + ' / ' + bp.maxScore) : 'Band est.';\n}\n",
@@ -100,7 +142,7 @@ def strip(code):
 
 def used(code, name):
     code = re.sub(r'//[^\n]*', '', code)  # a name in a comment is not a use
-    is_table = name == 'EXAM_PASS' or name.startswith('TONE_')
+    is_table = name == name.upper()  # UPPER_CASE units are tables, read as values; others are functions, called
     pattern = r'\b' + re.escape(name) + (r'\b' if is_table else r'\s*\(')
     return re.search(pattern, code) is not None
 

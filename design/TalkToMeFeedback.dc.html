@@ -131,6 +131,26 @@ a{color:#5B4FD9}a:hover{color:#3F35A8}
 </div>
 </x-dc>
 <script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+// What an earlier screen picked (level, clip, topic, word…), handed over in browser storage under 'hskApp.<key>'
+// because every canvas screen keeps its own state (docs/code-standards.md §6 rule 2). Returns null when nothing
+// was picked or storage is blocked or unreadable; the screen then opens on its default.
+function readSession(key) {
+  try {
+    var raw = window.localStorage.getItem('hskApp.' + key);
+    return raw === null ? null : JSON.parse(raw);
+  } catch (e) {
+    return null;
+  }
+}
+// Calls onChange(value) when another screen changes the key while this one stays mounted (canvas view). Returns unwatch().
+function watchSession(key, onChange) {
+  if (typeof window === 'undefined' || !window.addEventListener) return function () {};
+  var listener = function (e) {
+    if (e.key === 'hskApp.' + key) onChange(readSession(key));
+  };
+  window.addEventListener('storage', listener);
+  return function () { window.removeEventListener('storage', listener); };
+}
 // Recorded clips (ElevenLabs, voice Yun, uploaded to the canvas), keyed by the Chinese text they say.
 var AUDIO_SRC = {
   '点了两碗米饭': '/_blob/1a39fde2d9ef21010516b48c96fecfda',
@@ -171,19 +191,17 @@ var LEVELS = [
   { level: 6, label: 'HSK 6', words: 5400 },
   { level: 7, label: 'HSK 7–9', words: 11000 }
 ];
-// The launcher (TalkToMe.dc.html) hands the chosen topic to the call and feedback screens through
-// browser storage, because every canvas screen keeps its own state. Nothing stored (or storage
-// blocked) means free chat. A stored topic is { id, level, zh, pinyin, title, scene, firstMessage }.
-var TOPIC_STORE_KEY = 'talkToMe.topic';
-function readStoredTopic() {
-  try {
-    var t = JSON.parse(window.localStorage.getItem(TOPIC_STORE_KEY) || 'null');
-    return t && typeof t.id === 'string' && typeof t.zh === 'string' && typeof t.pinyin === 'string' ? t : null;
-  } catch (e) {
-    return null;
-  }
+// The launcher (TalkToMe.dc.html) hands over { level, topic } under the session key 'talkToMe.session'
+// (readSession, docs/code-standards.md §6 rule 2): the level picked in its settings and the topic picked in
+// its sheet (null = free chat). A topic is { id, level, zh, pinyin, title, scene, firstMessage }. Nothing
+// handed over means a free chat at the learner's profile level.
+var PROFILE_LEVEL = 3; // session fixture: set by Onboarding (the learner's level)
+function sessionFrom(v) {
+  var level = v && LEVELS.some(function (l) { return l.level === v.level; }) ? v.level : PROFILE_LEVEL;
+  var t = v && v.topic;
+  var topic = t && typeof t.id === 'string' && typeof t.zh === 'string' && typeof t.pinyin === 'string' ? t : null;
+  return { level: level, topic: topic };
 }
-var SESSION_LEVEL = 3; // session fixture: set by TalkToMe.dc.html
 var ELAPSED_SEC = 220; // session fixture: set by TalkToMeLive.dc.html
 var SLOW_RATE = 0.75;
 var BASE_AUDIO_MS = 1600;
@@ -257,9 +275,9 @@ class Component extends DCLogic {
   constructor(p) {
     super(p);
     this.stopClip = null;
-    this.onTopicStore = null;
+    this.unwatchSession = null;
     this.state = {
-      topic: feedbackTopic(readStoredTopic()),
+      session: sessionFrom(readSession('talkToMe.session')),
       picked: { '辣': true, '菜单': true, '碗': true },
       saved: false,
       playingId: '',
@@ -288,26 +306,20 @@ class Component extends DCLogic {
   }
   componentDidMount() {
     var self = this;
-    if (typeof window === 'undefined' || !window.addEventListener) return;
-    this.onTopicStore = function (e) {
-      if (e.key !== TOPIC_STORE_KEY) return;
+    this.unwatchSession = watchSession('talkToMe.session', function (v) {
       if (self.stopClip) { self.stopClip(); self.stopClip = null; }
-      self.setState({ topic: feedbackTopic(readStoredTopic()), playingId: '', saved: false });
-    };
-    window.addEventListener('storage', this.onTopicStore);
+      self.setState({ session: sessionFrom(v), playingId: '', saved: false });
+    });
   }
   componentWillUnmount() {
     if (this.stopClip) { this.stopClip(); this.stopClip = null; }
-    if (this.onTopicStore) {
-      window.removeEventListener('storage', this.onTopicStore);
-      this.onTopicStore = null;
-    }
+    if (this.unwatchSession) { this.unwatchSession(); this.unwatchSession = null; }
   }
   renderVals() {
     var self = this, st = this.state;
-    var levelLabel = levelById(SESSION_LEVEL).label;
+    var levelLabel = levelById(st.session.level).label;
     var durationLabel = formatDuration(ELAPSED_SEC);
-    var topic = st.topic;
+    var topic = feedbackTopic(st.session.topic);
     var feedback = FEEDBACK_BY_MODE[topic ? topic.id : 'free'];
     var headerSub = topic
       ? topic.title + ' · ' + topic.zh + ' (' + topic.pinyin + ') · ' + durationLabel

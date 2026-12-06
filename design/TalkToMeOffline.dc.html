@@ -74,6 +74,26 @@ a{color:#5B4FD9}a:hover{color:#3F35A8}
 </div>
 </x-dc>
 <script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+// What an earlier screen picked (level, clip, topic, word…), handed over in browser storage under 'hskApp.<key>'
+// because every canvas screen keeps its own state (docs/code-standards.md §6 rule 2). Returns null when nothing
+// was picked or storage is blocked or unreadable; the screen then opens on its default.
+function readSession(key) {
+  try {
+    var raw = window.localStorage.getItem('hskApp.' + key);
+    return raw === null ? null : JSON.parse(raw);
+  } catch (e) {
+    return null;
+  }
+}
+// Calls onChange(value) when another screen changes the key while this one stays mounted (canvas view). Returns unwatch().
+function watchSession(key, onChange) {
+  if (typeof window === 'undefined' || !window.addEventListener) return function () {};
+  var listener = function (e) {
+    if (e.key === 'hskApp.' + key) onChange(readSession(key));
+  };
+  window.addEventListener('storage', listener);
+  return function () { window.removeEventListener('storage', listener); };
+}
 var LEVELS = [
   { level: 1, label: 'HSK 1', words: 300 },
   { level: 2, label: 'HSK 2', words: 500 },
@@ -83,19 +103,17 @@ var LEVELS = [
   { level: 6, label: 'HSK 6', words: 5400 },
   { level: 7, label: 'HSK 7–9', words: 11000 }
 ];
-// The launcher (TalkToMe.dc.html) hands the chosen topic to the call and feedback screens through
-// browser storage, because every canvas screen keeps its own state. Nothing stored (or storage
-// blocked) means free chat. A stored topic is { id, level, zh, pinyin, title, scene, firstMessage }.
-var TOPIC_STORE_KEY = 'talkToMe.topic';
-function readStoredTopic() {
-  try {
-    var t = JSON.parse(window.localStorage.getItem(TOPIC_STORE_KEY) || 'null');
-    return t && typeof t.id === 'string' && typeof t.zh === 'string' && typeof t.pinyin === 'string' ? t : null;
-  } catch (e) {
-    return null;
-  }
+// The launcher (TalkToMe.dc.html) hands over { level, topic } under the session key 'talkToMe.session'
+// (readSession, docs/code-standards.md §6 rule 2): the level picked in its settings and the topic picked in
+// its sheet (null = free chat). A topic is { id, level, zh, pinyin, title, scene, firstMessage }. Nothing
+// handed over means a free chat at the learner's profile level.
+var PROFILE_LEVEL = 3; // session fixture: set by Onboarding (the learner's level)
+function sessionFrom(v) {
+  var level = v && LEVELS.some(function (l) { return l.level === v.level; }) ? v.level : PROFILE_LEVEL;
+  var t = v && v.topic;
+  var topic = t && typeof t.id === 'string' && typeof t.zh === 'string' && typeof t.pinyin === 'string' ? t : null;
+  return { level: level, topic: topic };
 }
-var SESSION_LEVEL = 3; // session fixture: set by TalkToMe.dc.html
 var ELAPSED_SEC = 138; // session fixture: set by TalkToMeLive.dc.html
 var SAVED_TURNS = { // session fixture: set by TalkToMeLive.dc.html
   free: [
@@ -214,29 +232,22 @@ class Component extends DCLogic {
     super(p);
     this.cv = null;
     this.stopOrb = null;
-    this.onTopicStore = null;
+    this.unwatchSession = null;
     this.setCanvas = (el) => { this.cv = el; };
-    this.state = { topic: readStoredTopic() };
+    this.state = { session: sessionFrom(readSession('talkToMe.session')) };
   }
   componentDidMount() {
     var self = this;
     this.stopOrb = mountNeuralOrb(this.cv, 104, function () { return 'offline'; });
-    if (typeof window === 'undefined' || !window.addEventListener) return;
-    this.onTopicStore = function (e) {
-      if (e.key === TOPIC_STORE_KEY) self.setState({ topic: readStoredTopic() });
-    };
-    window.addEventListener('storage', this.onTopicStore);
+    this.unwatchSession = watchSession('talkToMe.session', function (v) { self.setState({ session: sessionFrom(v) }); });
   }
   componentWillUnmount() {
     if (this.stopOrb) this.stopOrb();
-    if (this.onTopicStore) {
-      window.removeEventListener('storage', this.onTopicStore);
-      this.onTopicStore = null;
-    }
+    if (this.unwatchSession) { this.unwatchSession(); this.unwatchSession = null; }
   }
   renderVals() {
-    var topic = this.state.topic;
-    var levelLabel = levelById(topic && topic.level ? topic.level : SESSION_LEVEL).label;
+    var topic = this.state.session.topic;
+    var levelLabel = levelById(this.state.session.level).label;
     var durationLabel = formatDuration(ELAPSED_SEC);
     var turns = savedTurnsFor(topic);
     var lastTurn = turns.length ? turns[turns.length - 1] : { zh: '', pinyin: '' };
