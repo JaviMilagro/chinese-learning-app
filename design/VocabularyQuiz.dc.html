@@ -358,9 +358,10 @@ class Component extends DCLogic {
     var isShownZhToEn = isLast ? isZhPrompt : isNextZhToEn;
     var isShownEnToZh = !isShownZhToEn;
     var hasPendingDir = st.nextDir !== st.activeDir;
+    var nextDirLabel = isNextZhToEn ? '中文 → EN' : 'EN → 中文';
     var pendingDirNote = isLast
-      ? 'Applies to your next round'
-      : ('Switches to ' + (isNextZhToEn ? '中文 → EN' : 'EN → 中文') + ' from next question');
+      ? (nextDirLabel + ' applies to your next round')
+      : ('Switches to ' + nextDirLabel + ' from next question');
     var wordLv = levelById(q.level);
 
     var options = q.options.map(function (opt, i) {
