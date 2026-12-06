@@ -176,6 +176,11 @@ var SESSION_LEVEL = 3; // session fixture: set by TalkToMe.dc.html
 var ELAPSED_SEC = 8; // demo fixture: elapsed seconds of the live call
 var SLOW_RATE = 0.75;
 var BASE_AUDIO_MS = 1600;
+// Recorded clips (ElevenLabs, voice "Yun", uploaded to the canvas), keyed by turn id.
+// A line without a clip falls back to the timed placeholder.
+var AUDIO_SRC = {
+  f1: '/_blob/4a0b0cf870e278482f7f9bb297b5e421'
+};
 var STARTER_TYPE_MS = 75;
 var STARTER_HOLD_MS = 3000;
 var STARTER_REDUCED_MS = 3500;
@@ -411,6 +416,7 @@ class Component extends DCLogic {
     this.cv = null;
     this.stopOrb = null;
     this.audioTimer = null;
+    this.audioEl = null;
     this.starterTimer = null;
     this.motionMql = null;
     this.onMotionChange = null;
@@ -473,15 +479,43 @@ class Component extends DCLogic {
       }
     }, delay);
   }
-  playClip(clipId, slow) {
+  stopAudio() {
+    if (this.audioTimer) { clearTimeout(this.audioTimer); this.audioTimer = null; }
+    if (this.audioEl) { this.audioEl.onended = null; this.audioEl.pause(); this.audioEl = null; }
+  }
+  playClip(clipId, slow, src) {
     var self = this;
-    if (this.audioTimer) clearTimeout(this.audioTimer);
-    if (this.state.playingId === clipId) {
+    var wasPlaying = this.state.playingId === clipId;
+    this.stopAudio();
+    if (wasPlaying) {
       this.setState({ playingId: '' });
       return;
     }
     this.setState({ playingId: clipId });
-    this.audioTimer = setTimeout(function () { self.setState({ playingId: '' }); }, slow ? Math.round(BASE_AUDIO_MS / SLOW_RATE) : BASE_AUDIO_MS);
+    var done = function () {
+      self.audioEl = null;
+      self.audioTimer = null;
+      if (self.unmounted) return;
+      self.setState(function (prev) { return prev.playingId === clipId ? { playingId: '' } : null; });
+    };
+    var placeholder = function () {
+      self.audioTimer = setTimeout(done, slow ? Math.round(BASE_AUDIO_MS / SLOW_RATE) : BASE_AUDIO_MS);
+    };
+    if (!src || typeof Audio === 'undefined') { placeholder(); return; }
+    var el = new Audio(src);
+    el.preservesPitch = true;
+    el.defaultPlaybackRate = slow ? SLOW_RATE : 1;
+    el.playbackRate = slow ? SLOW_RATE : 1;
+    el.onended = done;
+    this.audioEl = el;
+    var started = el.play();
+    if (started && started.catch) {
+      started.catch(function () {
+        if (self.audioEl !== el) return;
+        self.audioEl = null;
+        placeholder();
+      });
+    }
   }
   componentDidMount() {
     var self = this;
@@ -529,7 +563,7 @@ class Component extends DCLogic {
   componentWillUnmount() {
     this.unmounted = true;
     if (this.stopOrb) this.stopOrb();
-    if (this.audioTimer) { clearTimeout(this.audioTimer); this.audioTimer = null; }
+    this.stopAudio();
     this.clearStarterTimer();
     if (this.motionMql && this.onMotionChange && this.motionMql.removeEventListener) {
       this.motionMql.removeEventListener('change', this.onMotionChange);
@@ -576,13 +610,13 @@ class Component extends DCLogic {
         normalBg: normOn ? '#5B4FD9' : '#F3F1FF',
         normalBorder: normOn ? '#5B4FD9' : '#DFDCF5',
         normalColor: normOn ? '#FFFFFF' : '#5B4FD9',
-        playNormal: function () { self.playClip(normId, false); },
+        playNormal: function () { self.playClip(normId, false, AUDIO_SRC[t.id]); },
         slowLabel: slowOn ? 'Playing…' : slowLabelText,
         slowAria: slowOn ? 'Stop slow playback' : 'Replay tutor line at ' + slowLabelText + ' speed',
         slowBg: slowOn ? '#2F68C4' : '#F5F8FF',
         slowBorder: slowOn ? '#2F68C4' : '#D5E4FA',
         slowColor: slowOn ? '#FFFFFF' : '#2F68C4',
-        playSlow: function () { self.playClip(slowId, true); },
+        playSlow: function () { self.playClip(slowId, true, AUDIO_SRC[t.id]); },
         hasTip: !!t.tip,
         tipOpen: tipOpen,
         tipChevron: tipOpen ? 'rotate(180deg)' : 'none',
