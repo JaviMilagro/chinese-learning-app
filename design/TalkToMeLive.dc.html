@@ -416,6 +416,7 @@ class Component extends DCLogic {
     this.onMotionChange = null;
     this.reducedMotion = false;
     this.unmounted = false;
+    this.lastCycleKey = '';
     this.setCanvas = (el) => { this.cv = el; };
     this.state = {
       mode: TOPIC ? 'agent' : 'user',
@@ -511,13 +512,14 @@ class Component extends DCLogic {
       this.setState({ starterIdx: 0, typedLen: 1 });
     }
   }
-  componentDidUpdate(prevProps, prevState) {
+  // The canvas runtime passes only prevProps here (no prevState), so the
+  // last cycle state is remembered on the instance instead.
+  componentDidUpdate() {
     if (this.unmounted) return;
-    var cycleChanged = prevState.mode !== this.state.mode
-      || prevState.starterPicked !== this.state.starterPicked
-      || prevState.starterIdx !== this.state.starterIdx
-      || prevState.typedLen !== this.state.typedLen;
-    if (!cycleChanged) return;
+    var st = this.state;
+    var key = [st.mode, st.starterPicked, st.starterIdx, st.typedLen].join('|');
+    if (key === this.lastCycleKey) return;
+    this.lastCycleKey = key;
     if (canCycle(this.state)) {
       this.scheduleStarterTick(this.state);
     } else {
