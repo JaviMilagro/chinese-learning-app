@@ -62,7 +62,7 @@ a{color:#A8451B}a:hover{color:#863512}
 
 <div role="radiogroup" aria-label="Shared word bank A to F" style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px">
 <sc-for list="{{bank}}" as="w" hint-placeholder-count="6">
-<button type="button" role="radio" onClick="{{w.pick}}" aria-checked="{{w.isCur}}" style="min-height: 52px; padding: 6px 8px; border-radius: 13px; border: 1.5px solid {{w.border}}; background: {{w.bg}}; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; cursor: pointer; box-shadow: {{w.shadow}}">
+<button type="button" disabled="{{expired}}" role="radio" onClick="{{w.pick}}" aria-checked="{{w.isCur}}" style="min-height: 52px; padding: 6px 8px; border-radius: 13px; border: 1.5px solid {{w.border}}; background: {{w.bg}}; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; cursor: {{answerCursor}}; box-shadow: {{w.shadow}}">
 <div style="width: 100%; display: flex; justify-content: space-between; align-items: center">
 <span style="font: 600 11px 'Space Grotesk', sans-serif; color: {{w.lCol}}">{{w.letter}}</span>
 <span style="font-size: 10px; font-weight: 600; color: #6B6680">{{w.usedTag}}</span>
@@ -83,7 +83,7 @@ a{color:#A8451B}a:hover{color:#863512}
 </p>
 <div style="display: flex; justify-content: space-between; align-items: center; padding-top: 6px; border-top: 1px solid #F4EAE4">
 <span style="font-size: 11.5px; color: #6B6680">Tap a word from A–F above to fill the blank</span>
-<button type="button" onClick="{{clearCur}}" style="height: 44px; padding: 0 12px; border-radius: 10px; border: 1px solid #EFE2DA; background: #FFF8F4; font: 600 12px Inter, sans-serif; color: #57526B; cursor: pointer">Clear</button>
+<button type="button" disabled="{{expired}}" onClick="{{clearCur}}" style="height: 44px; padding: 0 12px; border-radius: 10px; border: 1px solid #EFE2DA; background: #FFF8F4; font: 600 12px Inter, sans-serif; color: #57526B; cursor: {{answerCursor}}">Clear</button>
 </div>
 </section>
 
@@ -224,6 +224,7 @@ class Component extends DCLogic {
       sectionTimer: fmtDuration(secLeft),
       timerBg: tSt.bg, timerBorder: tSt.border, timerCol: tSt.col, timerStroke: tSt.stroke,
       expired: expired,
+      answerCursor: expired ? 'default' : 'pointer', // answers are frozen once the section is submitted
       activeNum: active.num,
       beforeGap: active.before,
       afterGap: active.after,

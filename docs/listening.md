@@ -73,7 +73,7 @@ interface ClipDocument {
   titlePinyin: string;
   speakerCount: number;
   speakerSummary: string;         // e.g. "2 speakers · Female & Male"
-  audioUrlNormal: string;         // 1.0× asset
+  audioUrlNormal: string;         // 1× asset
   audioUrlSlow?: string;          // optional dedicated 0.75× render (Section 7.5)
   lines: Array<{
     id: number;
@@ -306,8 +306,8 @@ Generate per-line segments (stitch with 600 ms inter-turn pause for Clips 1–2,
   5. `[M2]` `如果还有其他问题，可以去三号门前面问我们。谢谢大家！`
   - Spoken exam questions (`[M2]`): `问：去上海的火车为什么晚开？` · `问：火车现在几点开？` · `问：有问题的话，大家应该去哪儿问？`
 
-### 7.5 Speed Variants (`1.0×` and `0.75×`)
-- **Normal (`1.0×`):** Generated at the level's Table 7.2 `speed` setting.
+### 7.5 Speed Variants (`1×` and `0.75×`)
+- **Normal (`1×`):** Generated at the level's Table 7.2 `speed` setting.
 - **Slow (`0.75×` — `audio.SLOW_RATE`):** Available in Practice mode on `ListeningPlayer` and `ListeningQuiz` (locked off in Exam conditions). Recommend evaluating a dedicated slower ElevenLabs render (`0.75×` of the level's normal speed) vs. client pitch-preserving `HTMLAudioElement.playbackRate = 0.75` (`preservesPitch = true`). Because lines are stitched with known `startSec`/`endSec` boundaries, **Line** replay and Review per-line replay seek directly within the main file.
 
 ---
@@ -330,7 +330,7 @@ Generate per-line segments (stitch with 600 ms inter-turn pause for Clips 1–2,
 
 ## 9. Open Questions for the Product Owner
 
-1. **How should `0.75×` slow audio be produced?** Pre-generate a dedicated slower ElevenLabs render for cleaner Mandarin tone prosody (2× one-time generation cost), or use a single `1.0×` file with client-side pitch-preserving `playbackRate = 0.75`?
+1. **How should `0.75×` slow audio be produced?** Pre-generate a dedicated slower ElevenLabs render for cleaner Mandarin tone prosody (2× one-time generation cost), or use a single `1×` file with client-side pitch-preserving `playbackRate = 0.75`?
 2. **Pinyin tone-sandhi convention:** Transcripts currently follow `data/hsk/2025/` spellings (`búdàn`, `yíyàng`, `yìqǐ`, `búyòng`, `yíhuìr`, `yìdiǎnr`) with neutral tone on grammatical complements (`shuì bu hǎo`, `kànkan`) and lexical tones elsewhere (`yī bēi`). Confirm whether to keep this hybrid convention or apply full spoken tone sandhi (`yì bēi`) throughout.
 3. **Regional Mandarin variety at HSK 5–9 (L3):** Confirm which specific ElevenLabs voice profiles / regional accents (e.g., Beijing erhua, southern Mandarin) should be included in the HSK 5–9 voice pool.
 4. **Impact of transcript hints on SRS rating:** Section 4.4 maps a `3/3` score with English revealed (`Layer 3`) to `Hard` (`1 day` on a new clip, `docs/srs.md`) so the clip returns sooner for a no-transcript listen. Confirm whether `Hard` or `Good` (`2 days`) is preferred when hints were used.

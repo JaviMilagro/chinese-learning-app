@@ -72,7 +72,7 @@ a{color:#A8451B}a:hover{color:#863512}
 
 <div role="radiogroup" aria-label="Pictures A to F, one spare" style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 9px">
 
-<button type="button" role="radio" onClick="{{pickA}}" aria-checked="{{isA}}" aria-label="Picture A: raining outside" style="position: relative; padding: 8px; border-radius: 16px; border: 2px solid {{borderA}}; background: {{bgA}}; display: flex; flex-direction: column; align-items: center; gap: 5px; cursor: pointer; box-shadow: {{shadowA}}">
+<button type="button" disabled="{{expired}}" role="radio" onClick="{{pickA}}" aria-checked="{{isA}}" aria-label="Picture A: raining outside" style="position: relative; padding: 8px; border-radius: 16px; border: 2px solid {{borderA}}; background: {{bgA}}; display: flex; flex-direction: column; align-items: center; gap: 5px; cursor: {{answerCursor}}; box-shadow: {{shadowA}}">
 <div style="width: 100%; display: flex; justify-content: space-between; align-items: center">
 <span style="width: 24px; height: 24px; border-radius: 12px; background: {{lBgA}}; color: {{lColA}}; font: 600 12px 'Space Grotesk', sans-serif; display: flex; align-items: center; justify-content: center">A</span>
 <span style="font-size: 10.5px; font-weight: 600; color: #6B6680">{{usedA}}</span>
@@ -84,7 +84,7 @@ a{color:#A8451B}a:hover{color:#863512}
 </svg>
 </button>
 
-<button type="button" role="radio" onClick="{{pickB}}" aria-checked="{{isB}}" aria-label="Picture B: playing soccer" style="position: relative; padding: 8px; border-radius: 16px; border: 2px solid {{borderB}}; background: {{bgB}}; display: flex; flex-direction: column; align-items: center; gap: 5px; cursor: pointer; box-shadow: {{shadowB}}">
+<button type="button" disabled="{{expired}}" role="radio" onClick="{{pickB}}" aria-checked="{{isB}}" aria-label="Picture B: playing soccer" style="position: relative; padding: 8px; border-radius: 16px; border: 2px solid {{borderB}}; background: {{bgB}}; display: flex; flex-direction: column; align-items: center; gap: 5px; cursor: {{answerCursor}}; box-shadow: {{shadowB}}">
 <div style="width: 100%; display: flex; justify-content: space-between; align-items: center">
 <span style="width: 24px; height: 24px; border-radius: 12px; background: {{lBgB}}; color: {{lColB}}; font: 600 12px 'Space Grotesk', sans-serif; display: flex; align-items: center; justify-content: center">B</span>
 <span style="font-size: 10.5px; font-weight: 600; color: #6B6680">{{usedB}}</span>
@@ -98,7 +98,7 @@ a{color:#A8451B}a:hover{color:#863512}
 </svg>
 </button>
 
-<button type="button" role="radio" onClick="{{pickC}}" aria-checked="{{isC}}" aria-label="Picture C: airplane flying" style="position: relative; padding: 8px; border-radius: 16px; border: 2px solid {{borderC}}; background: {{bgC}}; display: flex; flex-direction: column; align-items: center; gap: 5px; cursor: pointer; box-shadow: {{shadowC}}">
+<button type="button" disabled="{{expired}}" role="radio" onClick="{{pickC}}" aria-checked="{{isC}}" aria-label="Picture C: airplane flying" style="position: relative; padding: 8px; border-radius: 16px; border: 2px solid {{borderC}}; background: {{bgC}}; display: flex; flex-direction: column; align-items: center; gap: 5px; cursor: {{answerCursor}}; box-shadow: {{shadowC}}">
 <div style="width: 100%; display: flex; justify-content: space-between; align-items: center">
 <span style="width: 24px; height: 24px; border-radius: 12px; background: {{lBgC}}; color: {{lColC}}; font: 600 12px 'Space Grotesk', sans-serif; display: flex; align-items: center; justify-content: center">C</span>
 <span style="font-size: 10.5px; font-weight: 600; color: #6B6680">{{usedC}}</span>
@@ -110,7 +110,7 @@ a{color:#A8451B}a:hover{color:#863512}
 </svg>
 </button>
 
-<button type="button" role="radio" onClick="{{pickD}}" aria-checked="{{isD}}" aria-label="Picture D: cup of coffee" style="position: relative; padding: 8px; border-radius: 16px; border: 2px solid {{borderD}}; background: {{bgD}}; display: flex; flex-direction: column; align-items: center; gap: 5px; cursor: pointer; box-shadow: {{shadowD}}">
+<button type="button" disabled="{{expired}}" role="radio" onClick="{{pickD}}" aria-checked="{{isD}}" aria-label="Picture D: cup of coffee" style="position: relative; padding: 8px; border-radius: 16px; border: 2px solid {{borderD}}; background: {{bgD}}; display: flex; flex-direction: column; align-items: center; gap: 5px; cursor: {{answerCursor}}; box-shadow: {{shadowD}}">
 <div style="width: 100%; display: flex; justify-content: space-between; align-items: center">
 <span style="width: 24px; height: 24px; border-radius: 12px; background: {{lBgD}}; color: {{lColD}}; font: 600 12px 'Space Grotesk', sans-serif; display: flex; align-items: center; justify-content: center">D</span>
 <span style="font-size: 10.5px; font-weight: 600; color: #6B6680">{{usedD}}</span>
@@ -125,7 +125,7 @@ a{color:#A8451B}a:hover{color:#863512}
 </svg>
 </button>
 
-<button type="button" role="radio" onClick="{{pickE}}" aria-checked="{{isE}}" aria-label="Picture E: city bus" style="position: relative; padding: 8px; border-radius: 16px; border: 2px solid {{borderE}}; background: {{bgE}}; display: flex; flex-direction: column; align-items: center; gap: 5px; cursor: pointer; box-shadow: {{shadowE}}">
+<button type="button" disabled="{{expired}}" role="radio" onClick="{{pickE}}" aria-checked="{{isE}}" aria-label="Picture E: city bus" style="position: relative; padding: 8px; border-radius: 16px; border: 2px solid {{borderE}}; background: {{bgE}}; display: flex; flex-direction: column; align-items: center; gap: 5px; cursor: {{answerCursor}}; box-shadow: {{shadowE}}">
 <div style="width: 100%; display: flex; justify-content: space-between; align-items: center">
 <span style="width: 24px; height: 24px; border-radius: 12px; background: {{lBgE}}; color: {{lColE}}; font: 600 12px 'Space Grotesk', sans-serif; display: flex; align-items: center; justify-content: center">E</span>
 <span style="font-size: 10.5px; font-weight: 600; color: #6B6680">{{usedE}}</span>
@@ -143,7 +143,7 @@ a{color:#A8451B}a:hover{color:#863512}
 </svg>
 </button>
 
-<button type="button" role="radio" onClick="{{pickF}}" aria-checked="{{isF}}" aria-label="Picture F: person swimming in pool" style="position: relative; padding: 8px; border-radius: 16px; border: 2px solid {{borderF}}; background: {{bgF}}; display: flex; flex-direction: column; align-items: center; gap: 5px; cursor: pointer; box-shadow: {{shadowF}}">
+<button type="button" disabled="{{expired}}" role="radio" onClick="{{pickF}}" aria-checked="{{isF}}" aria-label="Picture F: person swimming in pool" style="position: relative; padding: 8px; border-radius: 16px; border: 2px solid {{borderF}}; background: {{bgF}}; display: flex; flex-direction: column; align-items: center; gap: 5px; cursor: {{answerCursor}}; box-shadow: {{shadowF}}">
 <div style="width: 100%; display: flex; justify-content: space-between; align-items: center">
 <span style="width: 24px; height: 24px; border-radius: 12px; background: {{lBgF}}; color: {{lColF}}; font: 600 12px 'Space Grotesk', sans-serif; display: flex; align-items: center; justify-content: center">F</span>
 <span style="font-size: 10.5px; font-weight: 600; color: #6B6680">{{usedF}}</span>
@@ -283,6 +283,7 @@ class Component extends DCLogic {
       sectionTimer: fmtDuration(secLeft),
       timerBg: tSt.bg, timerBorder: tSt.border, timerCol: tSt.col, timerStroke: tSt.stroke,
       expired: expired,
+      answerCursor: expired ? 'default' : 'pointer', // answers are frozen once the section is submitted
       activeNum: active.num,
       activeAnsLabel: st.answers[st.idx] ? ('Picked ' + st.answers[st.idx]) : 'Unanswered',
       tokens: active.tokens,

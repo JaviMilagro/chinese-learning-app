@@ -423,6 +423,23 @@ function passMark(bp) {
   var line = bp.passScore + ' / ' + bp.maxScore;
   return bp.official ? line : (line + ' benchmark (no official pass)');
 }
+// Words for a score against the level's rule: official pass (HSK 1–4), app benchmark (HSK 5–6) or band only (HSK 7–9).
+function passRuleWords(bp) {
+  if (!bp.passScore) return { label: 'Result', target: '', met: 'Band estimate' };
+  return bp.official ? { label: 'Pass mark', target: 'pass', met: 'Passed' } : { label: 'App benchmark', target: 'benchmark', met: 'Benchmark met' };
+}
+function hasPassed(bp, total) {
+  return !!bp.passScore && total >= bp.passScore;
+}
+function gapText(bp, total) {
+  var w = passRuleWords(bp);
+  if (!bp.passScore || hasPassed(bp, total)) return w.met;
+  var gap = bp.passScore - total;
+  return gap + (gap === 1 ? ' pt' : ' pts') + ' to ' + w.target;
+}
+function scoreOutOf(bp, total) {
+  return bp.maxScore ? (total + '/' + bp.maxScore) : 'Band est.';
+}
 function fmtCount(n) {
   return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
 }
@@ -432,7 +449,8 @@ function levelById(id) {
   return l;
 }
 function unlockHint(highest) {
-  return 'Pass the ' + levelById(highest).label + ' mock to unlock';
+  var label = levelById(highest).label;
+  return EXAM_BLUEPRINTS[highest].official ? ('Pass the ' + label + ' mock to unlock') : ('Reach the ' + label + ' mock benchmark to unlock');
 }
 class Component extends DCLogic {
   constructor(p) {
@@ -472,12 +490,9 @@ class Component extends DCLogic {
     var lastBp = EXAM_BLUEPRINTS[LAST_MOCK.level];
     var lastLv = levelById(LAST_MOCK.level);
     var lastTotal = LAST_MOCK.sections.reduce(function (sum, s) { return sum + s.score; }, 0);
-    var lastPassPct = passPctOf(lastBp.maxScore, lastBp.passScore);
-    var lastPassed = lastBp.passScore ? lastTotal >= lastBp.passScore : false;
-    var lastTone = lastBp.passScore ? verdictTone(lastPassed) : TONE_NEUTRAL;
+    var lastTone = lastBp.passScore ? verdictTone(hasPassed(lastBp, lastTotal)) : TONE_NEUTRAL;
     var lastPartsLine = LAST_MOCK.sections.map(function (s) { return s.id + ' ' + s.score; }).join(' · ');
-    var lastPtsGap = lastBp.passScore ? Math.max(0, lastBp.passScore - lastTotal) : 0;
-    var lastGapText = lastPtsGap > 0 ? (lastPtsGap + (lastPtsGap === 1 ? ' pt' : ' pts') + ' to pass') : 'Passed';
+    var lastGapText = gapText(lastBp, lastTotal);
     var highestLv = levelById(HIGHEST_UNLOCKED);
     var highestBp = EXAM_BLUEPRINTS[HIGHEST_UNLOCKED];
     var maxLevel = LEVELS[LEVELS.length - 1].level;
@@ -566,12 +581,12 @@ class Component extends DCLogic {
       mockSummaryLine: isFull ? fullSub : miniSub,
       audioBadge: 'Audio auto-play ×' + bp.listenPlays,
       sections: formatBlueprintRows(bp, isFull),
-      passLabel: bp.passScore ? 'Pass mark' : 'Result',
+      passLabel: passRuleWords(bp).label,
       passText: passMark(bp),
       passColor: bp.official ? '#1F7A55' : '#57526B',
       pinyinRule: bp.pinyinRule,
       optionsRule: bp.optionsRule,
-      lastMockBadge: lastTotal + '/' + lastBp.maxScore,
+      lastMockBadge: scoreOutOf(lastBp, lastTotal),
       lastMockPillBg: lastTone.bg,
       lastMockPillCol: lastTone.text,
       lastMockTitle: 'Last ' + lastLv.label + ' Mock · Estimated',

@@ -71,7 +71,7 @@ a{color:#A8451B}a:hover{color:#863512}
 
 <div role="radiogroup" aria-label="Replies A to F, one spare" style="display: flex; flex-direction: column; gap: 7px">
 <sc-for list="{{replies}}" as="r" hint-placeholder-count="6">
-<button type="button" role="radio" onClick="{{r.pick}}" aria-checked="{{r.selected}}" style="min-height: 54px; padding: 6px 12px; border-radius: 14px; border: 1.5px solid {{r.border}}; background: {{r.bg}}; display: flex; align-items: center; gap: 10px; cursor: pointer; text-align: left; box-shadow: {{r.shadow}}">
+<button type="button" disabled="{{expired}}" role="radio" onClick="{{r.pick}}" aria-checked="{{r.selected}}" style="min-height: 54px; padding: 6px 12px; border-radius: 14px; border: 1.5px solid {{r.border}}; background: {{r.bg}}; display: flex; align-items: center; gap: 10px; cursor: {{answerCursor}}; text-align: left; box-shadow: {{r.shadow}}">
 <span style="width: 26px; height: 26px; border-radius: 13px; background: {{r.lBg}}; color: {{r.lCol}}; font: 600 12.5px 'Space Grotesk', sans-serif; display: flex; align-items: center; justify-content: center; flex-shrink: 0">{{r.letter}}</span>
 <div style="display: flex; flex-wrap: wrap; align-items: flex-end; gap: 2px 6px; flex-grow: 1">
 <sc-for list="{{r.tokens}}" as="rt" hint-placeholder-count="4">
@@ -211,6 +211,7 @@ class Component extends DCLogic {
       sectionTimer: fmtDuration(secLeft),
       timerBg: tSt.bg, timerBorder: tSt.border, timerCol: tSt.col, timerStroke: tSt.stroke,
       expired: expired,
+      answerCursor: expired ? 'default' : 'pointer', // answers are frozen once the section is submitted
       activeNum: active.num,
       activeAnsLabel: st.answers[st.idx] ? ('Picked ' + st.answers[st.idx]) : 'Unanswered',
       qTokens: active.tokens,

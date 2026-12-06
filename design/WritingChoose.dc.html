@@ -379,7 +379,18 @@ class Component extends DCLogic {
     this.clearQuery = () => this.setState({ query: '' });
     this.clearPicked = () => this.setState({ picked: {} });
     this.resetFilters = () => this.setState({ query: '', filter: 'all' });
-    this.toggleRecog = () => this.setState({ includeRecog: !this.state.includeRecog });
+    this.toggleRecog = () => {
+      var include = !this.state.includeRecog;
+      var picked = this.state.picked;
+      if (!include) {
+        // Hiding recognition-only characters also unpicks them, so the count matches what is shown.
+        picked = {};
+        Object.keys(this.state.picked).forEach(function (ch) {
+          if (CHAR_BY_KEY[ch].handwriteLevel !== null) picked[ch] = true;
+        });
+      }
+      this.setState({ includeRecog: include, picked: picked });
+    };
     this.selectDue = () => {
       var list = this.activePool(this.state.level, this.state.includeRecog);
       var next = Object.assign({}, this.state.picked);

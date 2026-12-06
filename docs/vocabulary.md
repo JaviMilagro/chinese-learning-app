@@ -206,8 +206,8 @@ All audio will be produced from the product owner's **ElevenLabs** account. No a
 
 | Audio Item | Exact Text Spoken | Voice Type | Speed Variants | Generation Strategy |
 |---|---|---|---|---|
-| **Isolated word pronunciation** | The word's Simplified Chinese text (e.g., `过去`, `见面`, `字典`, `决定`, `环境`, `地图`, `伞`, `辣`) | Native Standard Mandarin (`普通话`), clear studio diction; female default (optional male alternation—see Open Questions) | **Normal (`1.0×`)** and **Slow (`0.75×`, `audio.SLOW_RATE`)** — pre-generated slow or pitch-preserved `0.75×` playback | **Pre-generated** offline in batch for `data/hsk/2025/`, stored as compressed MP3/AAC keyed by `(word, pinyin, speed)`, cached on-device per HSK level |
-| **Example sentence audio** | The full Chinese example sentence (e.g., `过去我住得很远，现在住在学校附近。`, `我们明天上午十点在公园见面。`) | Same native Standard Mandarin voice profile, natural conversational prosody | **Normal (`1.0×`)** | **Pre-generated** offline in batch, keyed by `wordId` + `exampleId`, streamed on demand and cached locally after first play |
+| **Isolated word pronunciation** | The word's Simplified Chinese text (e.g., `过去`, `见面`, `字典`, `决定`, `环境`, `地图`, `伞`, `辣`) | Native Standard Mandarin (`普通话`), clear studio diction; female default (optional male alternation—see Open Questions) | **Normal (`1×`)** and **Slow (`0.75×`, `audio.SLOW_RATE`)** — pre-generated slow or pitch-preserved `0.75×` playback | **Pre-generated** offline in batch for `data/hsk/2025/`, stored as compressed MP3/AAC keyed by `(word, pinyin, speed)`, cached on-device per HSK level |
+| **Example sentence audio** | The full Chinese example sentence (e.g., `过去我住得很远，现在住在学校附近。`, `我们明天上午十点在公园见面。`) | Same native Standard Mandarin voice profile, natural conversational prosody | **Normal (`1×`)** | **Pre-generated** offline in batch, keyed by `wordId` + `exampleId`, streamed on demand and cached locally after first play |
 
 **Unified playback behavior (`docs/code-standards.md`, `audio` + `useAudio()`):**
 - Only one clip plays at a time across the app; tapping another play button stops the active clip immediately.

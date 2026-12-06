@@ -129,15 +129,17 @@ class Component extends DCLogic {
       7: { maxScore: null, passScore: null, official: false }
     };
     this.toastTimer = null;
+    // The next locked level, so its unlock card shows; null at the top level (never a level you could switch to).
+    this.lockedFocus = (highest) => highest < this.maxLevel ? highest + 1 : null;
     this.state = {
       currentLevel: this.defaultLevel,
       highestUnlocked: this.defaultLevel,
-      focusLevel: Math.min(this.defaultLevel + 1, this.maxLevel),
+      focusLevel: this.lockedFocus(this.defaultLevel),
       toast: ''
     };
     this.cancelFocus = () => {
       this.clearToastTimer();
-      this.setState({ focusLevel: Math.min(this.state.highestUnlocked + 1, this.maxLevel), toast: '' });
+      this.setState({ focusLevel: this.lockedFocus(this.state.highestUnlocked), toast: '' });
     };
     this.confirmSwitch = () => {
       var target = this.state.focusLevel;

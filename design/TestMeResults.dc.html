@@ -188,7 +188,9 @@ class Component extends DCLogic {
       ringCirc: RING_CIRC,
       ringOffset: ringOffset,
       scoreDetail: totalCorrect + ' of ' + totalItems + ' correct · ' + MISSED_ITEMS.length + ' missed',
-      benchmarkLabel: scorePct >= PASS_PCT ? ('Above HSK 3 pass line (' + PASS_PCT + '%)') : ('Below HSK 3 pass line (' + PASS_PCT + '%)'),
+      benchmarkLabel: PASS_PCT === null
+        ? 'No pass line (band estimate)'
+        : ((scorePct >= PASS_PCT ? 'Above' : 'Below') + ' HSK ' + EXAM_BLUEPRINT.level + (EXAM_BLUEPRINT.official ? ' pass line' : ' benchmark') + ' (' + PASS_PCT + '%)'),
       benchmarkBg: benchTone.bg,
       benchmarkCol: benchTone.text,
       skills: skills,

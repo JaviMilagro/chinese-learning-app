@@ -363,11 +363,13 @@ class Component extends DCLogic {
       };
     });
     var mockTotal = mockSections.reduce(function (sum, s) { return sum + s.score; }, 0);
-    var mockPctNum = exam.maxScore ? Math.round((mockTotal / exam.maxScore) * 100) : 0;
+    // HSK 7–9 has no total out of a maximum: the bar shows the mean section score (each section is out of 100).
+    var mockPctNum = exam.maxScore ? Math.round((mockTotal / exam.maxScore) * 100) : Math.round(mockTotal / mockSections.length);
     var passLinePct = exam.maxScore && exam.passScore ? (passPct + '%') : '0%';
     var ptsLeft = exam.passScore ? Math.max(0, exam.passScore - mockTotal) : 0;
-    var passed = exam.passScore ? mockTotal >= exam.passScore : false;
+    var passed = !!exam.passScore && mockTotal >= exam.passScore;
     var mockTone = verdictTone(passed);
+    var ruleWord = exam.official ? 'pass' : 'benchmark'; // HSK 5–6: the app's unlock benchmark, never an official pass
     var passShort = this.passSummary(cur.level);
     var vocabStarted = pf.vocab.mastered + pf.vocab.learning;
     var validDraftName = this.validateDisplayName(st.draftName);
@@ -396,15 +398,17 @@ class Component extends DCLogic {
       curWords: cur.words.toLocaleString('en-US'),
       levelSource: pf.levelSource,
       mockScoreText: exam.maxScore ? (mockTotal + ' / ' + exam.maxScore) : 'Band est.',
-      mockBadgeText: !exam.passScore ? 'No pass line' : (passed ? 'Passed' : (ptsLeft + (ptsLeft === 1 ? ' pt' : ' pts') + ' to pass')),
+      mockBadgeText: !exam.passScore ? 'No pass line' : (passed ? (exam.official ? 'Passed' : 'Benchmark met') : (ptsLeft + (ptsLeft === 1 ? ' pt' : ' pts') + ' to ' + ruleWord)),
       mockBadgeBg: !exam.passScore ? '#F1EDFF' : mockTone.bg,
       mockBadgeColor: !exam.passScore ? '#4A3EC4' : mockTone.text,
       mockPctNum: mockPctNum,
       mockPct: mockPctNum + '%',
-      mockAriaLabel: 'Last ' + cur.label + ' mock estimated score, ' + mockTotal + ' of ' + exam.maxScore + ', pass line ' + exam.passScore,
+      mockAriaLabel: exam.maxScore
+        ? ('Last ' + cur.label + ' mock estimated score, ' + mockTotal + ' of ' + exam.maxScore + (exam.passScore ? ', ' + (exam.official ? 'pass line ' : 'app benchmark ') + exam.passScore : ''))
+        : ('Last ' + cur.label + ' mock, mean section score ' + mockPctNum + ' of 100, estimated band'),
       hasPassLine: !!exam.passScore,
       passLinePct: passLinePct,
-      passCaption: exam.passScore ? ('Pass line: ' + passShort + ' (not CTI)') : '5 section scores · estimated band',
+      passCaption: exam.passScore ? ((exam.official ? 'Pass line: ' : 'Unlock at ') + passShort + ' · not CTI') : '5 section scores · estimated band',
       vocabSummary: vocabStarted.toLocaleString('en-US') + ' / ' + cur.words.toLocaleString('en-US'),
       sectionCols: mockSections.length,
       mockSections: mockSections,

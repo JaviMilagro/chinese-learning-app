@@ -72,8 +72,8 @@ a{color:#A8451B}a:hover{color:#863512}
 <svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#B5481B" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="10" rx="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>
 </div>
 <div style="display: flex; flex-direction: column; gap: 2px">
-<span style="font-size: 13.5px; font-weight: 600; color: #2A2640">Listening is locked · Reading &amp; Writing free</span>
-<span style="font-size: 12px; line-height: 1.4; color: #57526B">You cannot go back in Listening. In Reading &amp; Writing you can jump between items until the timer hits 0:00.</span>
+<span style="font-size: 13.5px; font-weight: 600; color: #2A2640">Listening is locked · {{freeSections}} free</span>
+<span style="font-size: 12px; line-height: 1.4; color: #57526B">You cannot go back in Listening. In {{freeSections}} you can jump between items until the timer hits 0:00.</span>
 </div>
 </div>
 
@@ -275,8 +275,13 @@ function sumItems(secs) {
 function sumMinutes(secs, transferMin) {
   return secs.reduce(function (sum, s) { return sum + s.min; }, 0) + (transferMin || 0);
 }
-function formatTimersLine(secs) {
-  return secs.map(function (s) { return s.id + ' ' + (s.approx ? '≈' : '') + s.min + 'm'; }).join(' · ');
+function formatTimersLine(secs, transferMin) {
+  var line = secs.map(function (s) { return s.id + ' ' + (s.approx ? '≈' : '') + s.min + 'm'; }).join(' · ');
+  return transferMin ? (line + ' · +' + transferMin + 'm transfer') : line;
+}
+// Reading and Writing allow free navigation (docs/hsk-exam-format.md); HSK 1 has no Writing section.
+function freeSectionsText(secs) {
+  return secs.filter(function (s) { return s.id === 'R' || s.id === 'W'; }).map(function (s) { return s.name; }).join(' & ');
 }
 function fmtRate(r) {
   return r + '×';
@@ -355,7 +360,8 @@ class Component extends DCLogic {
       totalInfo: totalItems + ' items · ' + (bp.ibtOnly ? '~' : '') + totalMin + 'm',
       audioTitle: bp.listenPlays === 2 ? 'Each clip plays twice' : 'Each clip plays ONCE only',
       slowRateLabel: fmtRate(SLOW_RATE),
-      timersLine: formatTimersLine(bp.sections),
+      timersLine: formatTimersLine(bp.sections, isPaper ? bp.transferMin : 0),
+      freeSections: freeSectionsText(bp.sections),
       pinyinTitle: bp.pinyinRule,
       pinyinDetail: bp.pinyinDetail,
       ibtOnly: bp.ibtOnly,

@@ -73,7 +73,7 @@ a{color:#A8451B}a:hover{color:#863512}
 
 <div role="radiogroup" aria-label="Reading choices A to D" style="display: flex; flex-direction: column; gap: 8px">
 <sc-for list="{{options}}" as="opt" hint-placeholder-count="4">
-<button type="button" role="radio" onClick="{{opt.pick}}" aria-checked="{{opt.selected}}" style="min-height: 52px; padding: 9px 13px; border-radius: 15px; border: 2px solid {{opt.border}}; background: {{opt.bg}}; display: flex; align-items: center; gap: 11px; cursor: pointer; text-align: left; box-shadow: {{opt.shadow}}">
+<button type="button" disabled="{{expired}}" role="radio" onClick="{{opt.pick}}" aria-checked="{{opt.selected}}" style="min-height: 52px; padding: 9px 13px; border-radius: 15px; border: 2px solid {{opt.border}}; background: {{opt.bg}}; display: flex; align-items: center; gap: 11px; cursor: {{answerCursor}}; text-align: left; box-shadow: {{opt.shadow}}">
 <span style="width: 28px; height: 28px; border-radius: 14px; background: {{opt.lBg}}; color: {{opt.lCol}}; font: 600 13px 'Space Grotesk', sans-serif; display: flex; align-items: center; justify-content: center; flex-shrink: 0">{{opt.letter}}</span>
 <span style="font-family: 'Noto Sans SC', sans-serif; font-size: 17px; font-weight: 500; color: #2A2640">{{opt.text}}</span>
 </button>
@@ -191,6 +191,7 @@ class Component extends DCLogic {
       sectionTimer: fmtDuration(secLeft),
       timerBg: tSt.bg, timerBorder: tSt.border, timerCol: tSt.col, timerStroke: tSt.stroke,
       expired: expired,
+      answerCursor: expired ? 'default' : 'pointer', // answers are frozen once the section is submitted
       isQ1: st.activeQ === 0, isQ2: st.activeQ === 1,
       showQ1: this.showQ1, showQ2: this.showQ2, toggleQ: this.toggleQ,
       switchLabel: st.activeQ === 0 ? 'Go to Q52 →' : '← Back to Q51',

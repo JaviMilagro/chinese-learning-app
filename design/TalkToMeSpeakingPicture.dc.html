@@ -241,10 +241,11 @@ var RED_SECONDS = 3;
 function remainingSeconds(deadline, now) {
   return Math.max(0, Math.ceil((deadline - now) / 1000));
 }
+var TIMER_IDLE = '#2A2640';
 function timerColor(secLeft, warnSec, redSec) {
   if (secLeft <= redSec) return '#C43440';
   if (secLeft <= warnSec) return '#A8451B';
-  return '#2A2640';
+  return TIMER_IDLE;
 }
 function fmtTime(sec) {
   var m = Math.floor(sec / 60), s = sec % 60;
@@ -409,7 +410,7 @@ class Component extends DCLogic {
       dotClass: isRecording ? 'live-dot' : '',
       statusDot: isRecording ? '#C43440' : isDone ? '#1F9E80' : '#9A96AE',
       timerText: fmtTime(secLeft),
-      timerColor: timerColor(secLeft, WARN_SECONDS, RED_SECONDS),
+      timerColor: isRecording ? timerColor(secLeft, WARN_SECONDS, RED_SECONDS) : TIMER_IDLE, // warning colours only while the clock runs
       statusLabel: isRecording ? 'Recording description…' : isDone ? 'Description recorded ✓' : 'Ready · ' + RECORD_SECONDS + ' s speaking time',
       recBg: isRecording ? '#C43440' : '#5B4FD9',
       recBtnLabel: isRecording ? 'Stop recording' : isDone ? 'Record picture again' : 'Start ' + RECORD_SECONDS + ' s recording',
