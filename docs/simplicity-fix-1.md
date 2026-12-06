@@ -16,7 +16,7 @@ The coordinator's ruling on `docs/simplicity-report-1.md`, written for the secti
    - "Speech recognition doesn't grade tones" appears once, beside "Practise saying these".
    - "Estimated" appears once on each screen that shows a score, next to the score ("Estimated score").
    - The HSK 5–6 benchmark and HSK 7–9 band wording are pass-rule content, not caveats, so they stay.
-4. **Shared pass-rule block.** Do not edit the shared units at the top of a script: `EXAM_PASS`, `TONE_*`, `passPctOf`, `scoreTone`, `passMark`, `passRuleWords`, `hasPassed`, `gapText`, `resultTone`, `scoreOutOf`, `unlockRule`, `lockHint` and `headlineScore`. They are byte-identical copies across screens. If a screen stops calling one, leave it in place; the coordinator re-syncs the block afterwards. Keep `lockHint` wherever a level picker stays.
+4. **Shared pass-rule block.** Do not edit the shared units at the top of a script: `EXAM_PASS`, `TONE_*`, `passPctOf`, `scoreTone`, `passRuleWords`, `hasPassed`, `gapText`, `resultTone`, `scoreOutOf`, `unlockRule`, `lockHint` and `headlineScore`. They are byte-identical copies across screens. If a screen stops calling one, leave it in place; the coordinator re-syncs the block afterwards. Keep `lockHint` wherever a level picker stays.
 5. **Behind a tap** means a disclosure control: a button at least 44 px tall, with `aria-expanded`, collapsed by default. It holds the full content, because nothing behind a tap is lost.
 6. **Never cut** correct Chinese (characters, tone-marked pinyin, meanings), the rules of an exam inside a mock, `aria-label`s and 44 px tap targets, or an honest caveat where the learner would otherwise be misled (`docs/simplicity.md`).
 7. **Shared facts don't change.**

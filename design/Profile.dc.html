@@ -290,7 +290,7 @@ function resultTone(bp, total) {
   return hasPassed(bp, total) ? TONE_PASS : TONE_BELOW;
 }
 function scoreOutOf(bp, total) {
-  return bp.maxScore ? (total + ' / ' + bp.maxScore) : 'Band est.';
+  return bp.maxScore ? (total + ' / ' + bp.maxScore) : 'Band';
 }
 // One unlock sentence. HSK 5–6 have no official pass line: the app uses 180 / 300 as its own unlock benchmark.
 function unlockRule(bp, label, nextLabel) {
