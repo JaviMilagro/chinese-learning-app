@@ -468,6 +468,11 @@ var VOCAB_CATALOG_BY_LEVEL = {
       word: '饺子', pinyin: 'jiǎozi', level: 1, alsoInLevels: [], meanings: ['dumpling'], pos: 'noun', measureWords: [], topic: 'Culture & Traditions', status: 'mistake',
       parts: [{ c: '饺', p: 'jiǎo', g: 'dumpling' }, { c: '子', p: 'zi', g: 'noun suffix' }],
       exBefore: '我很喜欢吃', exAfter: '。', exPinyin: 'Wǒ hěn xǐhuan chī jiǎozi.', exEnglish: 'I really like eating dumplings.', sentAudio: true
+    },
+    {
+      word: '便宜', pinyin: 'piányi', level: 1, alsoInLevels: [], meanings: ['cheap, inexpensive'], pos: 'adjective', measureWords: [], topic: 'Daily Life', status: 'mistake',
+      parts: [{ c: '便', p: 'pián', g: 'cheap (in this word)' }, { c: '宜', p: 'yi', g: 'suitable' }],
+      exBefore: '这个苹果很', exAfter: '。', exPinyin: 'Zhège píngguǒ hěn piányi.', exEnglish: 'This apple is very cheap.', sentAudio: true
     }
   ],
   2: [
@@ -540,7 +545,7 @@ var VOCAB_CATALOG_BY_LEVEL = {
     {
       word: '姓', pinyin: 'xìng', level: 2, alsoInLevels: [], meanings: ['surname; to be surnamed'], pos: 'noun / verb', measureWords: [], topic: 'Culture & Traditions', status: 'mastered',
       parts: [{ c: '姓', p: 'xìng', g: 'surname' }],
-      exBefore: '请问您贵', exAfter: '？', exPinyin: 'Qǐngwèn nín guìxìng?', exEnglish: 'May I ask your surname?', sentAudio: true
+      exBefore: '你', exAfter: '什么？', exPinyin: 'Nǐ xìng shénme?', exEnglish: 'What is your surname?', sentAudio: true
     }
   ],
   3: [
@@ -698,6 +703,16 @@ var VOCAB_CATALOG_BY_LEVEL = {
       word: '筷子', pinyin: 'kuàizi', level: 3, alsoInLevels: [], meanings: ['chopsticks'], pos: 'noun', measureWords: ['双'], topic: 'Culture & Traditions', status: 'mastered',
       parts: [{ c: '筷', p: 'kuài', g: 'chopsticks' }, { c: '子', p: 'zi', g: 'noun suffix' }],
       exBefore: '我会用', exAfter: '吃米饭。', exPinyin: 'Wǒ huì yòng kuàizi chī mǐfàn.', exEnglish: 'I know how to eat rice with chopsticks.', sentAudio: false
+    },
+    {
+      word: '坚持', pinyin: 'jiānchí', level: 3, alsoInLevels: [], meanings: ['to persist, keep at'], pos: 'verb', measureWords: [], topic: 'Daily Life', status: 'mistake',
+      parts: [{ c: '坚', p: 'jiān', g: 'firm' }, { c: '持', p: 'chí', g: 'hold' }],
+      exBefore: '他每天', exAfter: '跑步。', exPinyin: 'Tā měitiān jiānchí pǎobù.', exEnglish: 'He keeps running every day.', sentAudio: true
+    },
+    {
+      word: '照顾', pinyin: 'zhàogù', level: 3, alsoInLevels: [], meanings: ['to take care of, look after'], pos: 'verb', measureWords: [], topic: 'Daily Life', status: 'mistake',
+      parts: [{ c: '照', p: 'zhào', g: 'look after' }, { c: '顾', p: 'gù', g: 'attend to' }],
+      exBefore: '她在家', exAfter: '妈妈。', exPinyin: 'Tā zài jiā zhàogù māma.', exEnglish: 'She looks after her mother at home.', sentAudio: true
     }
   ]
 };
@@ -716,10 +731,10 @@ var VOCAB_REVIEW_BY_LEVEL = {
       {
         word: '说话', srs: { reps: 0, intervalDays: 0, ease: 2.5, lapses: 0 }, defaultRating: 'hard',
         examLetter: 'A',
-        examBefore: '他们正在房间里', examAfter: '。',
-        examPinyinBefore: 'Tāmen zhèngzài fángjiān lǐ ', examPinyinAfter: '.',
-        examPinyin: 'Tāmen zhèngzài fángjiān lǐ shuōhuà.',
-        examEnglish: 'They are talking in the room.'
+        examBefore: '他在电话里跟妈妈', examAfter: '。',
+        examPinyinBefore: 'Tā zài diànhuà lǐ gēn māma ', examPinyinAfter: '.',
+        examPinyin: 'Tā zài diànhuà lǐ gēn māma shuōhuà.',
+        examEnglish: 'He is talking to his mom on the phone.'
       },
       {
         word: '饺子', srs: { reps: 0, intervalDays: 1, ease: 2.3, lapses: 1 }, defaultRating: 'again',
@@ -732,10 +747,10 @@ var VOCAB_REVIEW_BY_LEVEL = {
       {
         word: '衣服', srs: { reps: 1, intervalDays: 2, ease: 2.5, lapses: 0 }, defaultRating: 'good',
         examLetter: 'B',
-        examBefore: '妈妈去商店买', examAfter: '。',
-        examPinyinBefore: 'Māma qù shāngdiàn mǎi ', examPinyinAfter: '.',
-        examPinyin: 'Māma qù shāngdiàn mǎi yīfu.',
-        examEnglish: 'Mom went to the shop to buy clothes.'
+        examBefore: '妈妈给我买了一件新', examAfter: '。',
+        examPinyinBefore: 'Māma gěi wǒ mǎi le yí jiàn xīn ', examPinyinAfter: '.',
+        examPinyin: 'Māma gěi wǒ mǎi le yí jiàn xīn yīfu.',
+        examEnglish: 'Mom bought me a new piece of clothing.'
       },
       {
         word: '天气', srs: { reps: 2, intervalDays: 4, ease: 2.5, lapses: 0 }, defaultRating: 'good',
@@ -865,18 +880,43 @@ function vocabLookupCatalogWord(level, word) {
   if (!hit) throw new Error('Unknown Vocabulary word "' + word + '" at HSK ' + level);
   return hit;
 }
-function vocabReviewSet(level) {
+// The words Quiz results hands over with "Review these" (vocabulary.reviewFocus = { level, words: [{ word, level }] }).
+// Kept only for the same level's review and only words that have a catalogue card; anything else means no focus.
+function vocabReviewFocusFrom(val, level) {
+  if (!val || val.level !== level || !Array.isArray(val.words)) return [];
+  return val.words.filter(function (f) {
+    return f && typeof f.word === 'string' && Object.prototype.hasOwnProperty.call(VOCAB_CATALOG_BY_LEVEL, f.level) &&
+      VOCAB_CATALOG_BY_LEVEL[f.level].some(function (w) { return w.word === f.word; });
+  }).map(function (f) { return { word: f.word, level: f.level }; });
+}
+// The level's due set, with the handed-over focus words (just missed in the quiz) first. A focus card has no
+// exam gap-fill, so it is reviewed as a flashcard; it is due again tomorrow (missed = 'again').
+function vocabReviewSet(level, focus) {
   var def = VOCAB_REVIEW_BY_LEVEL[level];
   if (!def) throw new Error('No Vocabulary review set for HSK ' + level);
-  var words = def.items.map(function (it) {
-    var base = vocabLookupCatalogWord(level, it.word);
-    var breakdown = base.parts.length === 1
+  var breakdownOf = function (base) {
+    return base.parts.length === 1
       ? (base.parts[0].c + ' (' + base.parts[0].p + ') ' + base.parts[0].g + ' · single-character ' + base.pos)
       : base.parts.map(function (pt) { return pt.c + ' (' + pt.p + ') ' + pt.g; }).join(' · ');
+  };
+  var focusWords = (focus || []).map(function (f) {
+    var base = vocabLookupCatalogWord(f.level, f.word);
+    return Object.assign({}, base, {
+      srs: { reps: 1, intervalDays: 1, ease: 2.5, lapses: 0 },
+      defaultRating: 'again',
+      breakdown: breakdownOf(base),
+      fromQuiz: true,
+      examLetter: null, examBefore: null, examAfter: null, examPinyinBefore: '', examPinyinAfter: '', examPinyin: '', examEnglish: ''
+    });
+  });
+  var focused = focusWords.map(function (w) { return w.word; });
+  var words = def.items.filter(function (it) { return focused.indexOf(it.word) === -1; }).map(function (it) {
+    var base = vocabLookupCatalogWord(level, it.word);
     return Object.assign({}, base, {
       srs: it.srs,
       defaultRating: it.defaultRating,
-      breakdown: breakdown,
+      breakdown: breakdownOf(base),
+      fromQuiz: false,
       examLetter: it.examLetter,
       examBefore: it.examBefore,
       examAfter: it.examAfter,
@@ -886,7 +926,7 @@ function vocabReviewSet(level) {
       examEnglish: it.examEnglish
     });
   });
-  return { words: words, bank: def.bank };
+  return { words: focusWords.concat(words), bank: def.bank };
 }
 var BASE_AUDIO_MS = 1200;
 var SLOW_RATE = 0.75;
@@ -904,9 +944,11 @@ class Component extends DCLogic {
     this.unwatchLevel = null;
 
     var level = vocabLevelFrom(readSession('vocabulary.level'));
-    var rSet = vocabReviewSet(level);
+    var focus = vocabReviewFocusFrom(readSession('vocabulary.reviewFocus'), level);
+    var rSet = vocabReviewSet(level, focus);
     this.state = {
       level: level,
+      focus: focus,
       mode: 'card',
       queue: initialQueue(rSet.words.length),
       pos: 0,
@@ -937,20 +979,22 @@ class Component extends DCLogic {
     };
     this.openSummary = () => {
       var st = this.state;
-      var curSet = vocabReviewSet(st.level);
+      var curSet = vocabReviewSet(st.level, st.focus);
       writeSession('vocabulary.level', st.level);
       if (Object.keys(st.ratings).length > 0) {
         var ratings = curSet.words.map(function (w, i) { return st.ratings[i] || w.defaultRating; });
-        writeSession('vocabulary.reviewSession', { level: st.level, ratings: ratings });
+        writeSession('vocabulary.reviewSession', { level: st.level, ratings: ratings, focus: st.focus });
       }
     };
   }
   applyLevel(level) {
     if (this.stopClip) { this.stopClip(); this.stopClip = null; }
     if (this.toastTimer) { clearTimeout(this.toastTimer); this.toastTimer = null; }
-    var rSet = vocabReviewSet(level);
+    var focus = vocabReviewFocusFrom(readSession('vocabulary.reviewFocus'), level);
+    var rSet = vocabReviewSet(level, focus);
     this.setState({
       level: level,
+      focus: focus,
       mode: 'card',
       queue: initialQueue(rSet.words.length),
       pos: 0,
@@ -985,7 +1029,7 @@ class Component extends DCLogic {
     }
     this.setState({ playing: key });
     var self = this;
-    var rSet = vocabReviewSet(this.state.level);
+    var rSet = vocabReviewSet(this.state.level, this.state.focus);
     var w = rSet.words[this.state.queue[this.state.pos]];
     var text = key === 'sent' ? (w.exBefore + w.word + w.exAfter) : w.word;
     this.stopClip = playRecorded(VOCAB_AUDIO_SRC[text], key === 'slow' ? SLOW_RATE : 1, ms, function () {
@@ -997,7 +1041,7 @@ class Component extends DCLogic {
     if (this.stopClip) { this.stopClip(); this.stopClip = null; }
     if (this.toastTimer) { clearTimeout(this.toastTimer); this.toastTimer = null; }
     var st = this.state;
-    var rSet = vocabReviewSet(st.level);
+    var rSet = vocabReviewSet(st.level, st.focus);
     var wordIdx = st.queue[st.pos];
     var cur = rSet.words[wordIdx];
     var nextQueue = st.queue.slice();
@@ -1048,7 +1092,7 @@ class Component extends DCLogic {
   }
   renderVals() {
     var self = this, st = this.state;
-    var rSet = vocabReviewSet(st.level);
+    var rSet = vocabReviewSet(st.level, st.focus);
     var words = rSet.words;
     var examBankDefs = rSet.bank;
     var total = words.length;
@@ -1066,8 +1110,9 @@ class Component extends DCLogic {
     var retryLabel = isRetry ? ('Retry (' + retryNum + '/3)') : '';
     var mwCh = w.measureWords && w.measureWords.length ? w.measureWords[0] : '';
     var mwText = mwCh ? (mwCh + ' (' + (VOCAB_MW_PINYIN[mwCh] || '') + ')') : '';
-    var isCardMode = st.mode === 'card';
-    var isExamMode = st.mode === 'exam';
+    // A card just missed in the quiz has no gap-fill: it is always reviewed as a flashcard.
+    var isExamMode = st.mode === 'exam' && !!w.examBefore;
+    var isCardMode = !isExamMode;
     var showFront = !isDone && isCardMode && !st.revealed;
     var showBack = !isDone && isCardMode && st.revealed;
     var showExam = !isDone && isExamMode;

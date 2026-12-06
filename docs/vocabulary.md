@@ -159,6 +159,7 @@ Picks travel across screens in browser storage (`hskApp.<key>`) via `writeSessio
 | `vocabulary.word` | `{ word, level, source: 'browse' \| 'saved' }`, `{ mode: 'saved', source: 'all' \| 'talk' \| 'test' }`, or `null` (clear to open the level's 5-word daily Learn set) | `Vocabulary` (tapping a Browse row, Saved row, `Learn N saved words`, `Learn 5 new words`, or switching level), `VocabularySummary` (`Learn N new words` clears it) | `VocabularyLearn` (opens the tapped single word as `1 / 1`, the saved deck, or the active level's 5-word daily set) |
 | `vocabulary.reviewSession` | `{ level, ratings: ('again' \| 'hard' \| 'good' \| 'easy')[] }` or `null` | `VocabularyReview` (on `End session` / `View summary` when at least one card was rated), `Vocabulary` (cleared on level switch) | `VocabularySummary` (uses handed-over ratings for the active level, or derives default ratings from `VOCAB_REVIEW_BY_LEVEL[level]`) |
 | `vocabulary.quizResult` | `{ level, missedIdxs: number[] }` or `null` | `VocabularyQuiz` (`See results` on the last question), `VocabularyQuizResults` (`Play again` clears it), `Vocabulary` (cleared on level switch) | `VocabularyQuizResults` (derives score and missed words directly from `VOCAB_QUIZ_BY_LEVEL[level]`; falls back to `defaultMissedIdxs` when standalone) |
+| `vocabulary.reviewFocus` | `{ level, words: [{ word, level }] }` or `null` | `VocabularyQuizResults` (`Review these`: the missed words); `null` from the hub's and Learn's `Review due words` | `VocabularyReview` puts these words first, as flashcards (they have no gap-fill), then the level's due set; `vocabulary.reviewSession` carries the same `focus` so `VocabularySummary` rebuilds the same set |
 | `vocabulary.quizDir` | `'zh-en' \| 'en-zh'` | `VocabularyQuiz` (`See results` carries over `nextDir`) | `VocabularyQuiz` (fallback `QUIZ_DIRECTION = 'zh-en'`) |
 
 #### Per-Level Prototype Content (HSK 1, HSK 2 & HSK 3)
@@ -307,7 +308,7 @@ All 57 spoken isolated words (including every HSK 1, HSK 2, HSK 3 Learn, Review,
 | `今天我有很多事情。` | Yun | `VocabularyLearn` (HSK 2 Browse tap) | 8 |
 | `我已经准备好考试了。` | Yun | `VocabularyLearn` (HSK 2 Learn) | 9 |
 | `今年我回家和家人过年。` | Yun | `VocabularyLearn` (HSK 2 Browse tap), `VocabularyReview` (HSK 2 Review) | 10 |
-| `请问您贵姓？` | Yun | `VocabularyLearn` (HSK 2 Browse tap) | 5 |
+| `你姓什么？` | Yun | `VocabularyLearn` (HSK 2 Browse tap) | 5 |
 | `这个菜有点儿辣。` | Yun | `VocabularyLearn` (Saved) | 7 |
 | `请问可以看菜单吗？` | Yun | `VocabularyLearn` (Saved) | 8 |
 | `我要两碗米饭。` | Yun | `VocabularyLearn` (Saved) | 6 |

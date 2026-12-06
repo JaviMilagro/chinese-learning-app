@@ -78,7 +78,7 @@ var LISTENING_CLIPS = {
         evidenceLineIds: [1, 2],
         evidenceRange: null,
         evidenceQuotePy: null,
-        grammarIds: ['G1-021', 'G1-008'],
+        grammarIds: ['G1-021'],
         grammarSummary: '在 + 地方 (zài + place)',
         explanation: 'they are ordering food and drinks at a restaurant.'
       }
@@ -361,7 +361,7 @@ var LISTENING_CLIPS = {
         evidenceLineIds: [1],
         evidenceRange: null,
         evidenceQuotePy: null,
-        grammarIds: ['G1-055', 'G2-001'],
+        grammarIds: ['G1-055'],
         grammarSummary: '旁边有…… (pángbiān yǒu …)',
         explanation: 'she asks if there is a pharmacy nearby.'
       },
@@ -401,7 +401,7 @@ var LISTENING_CLIPS = {
         evidenceLineIds: [4],
         evidenceRange: null,
         evidenceQuotePy: null,
-        grammarIds: ['G2-001', 'G2-002'],
+        grammarIds: ['G1-003', 'G2-001'],
         grammarSummary: '在……后面 (zài … hòumiàn)',
         explanation: 'the pharmacy is on the right, right behind a restaurant.'
       }
@@ -705,7 +705,7 @@ var LISTENING_CLIPS = {
         evidenceLineIds: [1],
         evidenceRange: null,
         evidenceQuotePy: null,
-        grammarIds: ['G3-012'],
+        grammarIds: ['G2-070'],
         grammarSummary: '因为……，……晚二十分钟开 (yīnwèi …, … wǎn èrshí fēnzhōng kāi)',
         explanation: 'the train is delayed twenty minutes because of heavy rain today.'
       },
@@ -781,3 +781,8 @@ function listeningClipsForLevel(level) {
     .filter(function (c) { return c.level === level; });
 }
 
+// @unit listeningLevelFrom
+// The level picked on the Listening hub (listening.level), valid only if unlocked; else the profile level.
+function listeningLevelFrom(v) {
+  return typeof v === 'number' && v >= 1 && v <= HIGHEST_UNLOCKED && Math.floor(v) === v ? v : PROFILE_LEVEL;
+}

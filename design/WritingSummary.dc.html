@@ -264,6 +264,17 @@ function writingRating(sig) {
   if (sig.recallMistakes >= 1 || helped) return 'good';
   return 'easy';
 }
+// The characters of the practice session (writing.queue = { level, chars }), handed over by Quick start (the first
+// `size` of the level's pool), Choose ("Practise N characters"), Review ("Practise N mistakes") and Summary
+// ("Practise tricky"). Kept only for this level, with every character in the pool and the current one among them;
+// otherwise the session is the current character alone.
+function writingQueueFrom(raw, level, char) {
+  var pool = WRITING_CHAR_POOLS[level];
+  var ok = raw && raw.level === level && Array.isArray(raw.chars) && raw.chars.length > 0 &&
+    raw.chars.every(function (c) { return typeof c === 'string' && pool.indexOf(c) !== -1; }) &&
+    raw.chars.indexOf(char) !== -1;
+  return ok ? raw.chars.slice() : [char];
+}
 function traceNeededHelp(it) {
   return it.traceAutoHints >= 1 || it.traceAnimationUsed || it.traceMistakes >= 3;
 }
@@ -293,17 +304,11 @@ var SESSION_ITEMS_BY_LEVEL = {
   ]
 };
 
-function itemsForSession(level, pickedChar, isPicked) {
-  var list = SESSION_ITEMS_BY_LEVEL[level].map(function (it) { return Object.assign({}, it); });
-  if (!isPicked) return list;
-  var idx = list.findIndex(function (it) { return it.char === pickedChar; });
-  if (idx !== -1) {
-    var hit = list.splice(idx, 1)[0];
-    list.unshift(hit);
-  } else {
-    list[0] = Object.assign({}, list[0], { char: pickedChar });
-  }
-  return list;
+// One record per character of the session, in session order. The per-character results are this prototype's
+// sample (the level's sample records, reused in turn); the characters are the ones the learner practised.
+function itemsForSession(level, queue) {
+  var sample = SESSION_ITEMS_BY_LEVEL[level];
+  return queue.map(function (c, i) { return Object.assign({}, sample[i % sample.length], { char: c }); });
 }
 
 function buildRecord(it) {
@@ -344,37 +349,40 @@ class Component extends DCLogic {
   constructor(p) {
     super(p);
     var session = resolveWritingSession(readSession('writing.level'), readSession('writing.char'), PROFILE_LEVEL);
-    this.unwatchLevel = null; this.unwatchChar = null;
-    this.state = { level: session.level, char: session.char, picked: session.picked, filter: 'all', openChar: null };
+    this.unwatchLevel = null; this.unwatchChar = null; this.unwatchQueue = null;
+    this.state = { level: session.level, char: session.char, queue: readSession('writing.queue'), filter: 'all', openChar: null };
     this.pickAll = () => this.setState({ filter: 'all' });
     this.pickTricky = () => this.setState({ filter: 'tricky' });
     this.syncLevel = () => writeSession('writing.level', this.state.level);
     this.practiseTricky = () => {
-      var recs = itemsForSession(this.state.level, this.state.char, this.state.picked).map(buildRecord);
+      var recs = itemsForSession(this.state.level, writingQueueFrom(this.state.queue, this.state.level, this.state.char)).map(buildRecord);
       var tricky = recs.filter(function (r) { return r.isTricky; });
       var nextChar = tricky.length ? tricky[0].char : this.state.char;
       writeSession('writing.level', this.state.level);
+      writeSession('writing.queue', { level: this.state.level, chars: tricky.length ? tricky.map(function (r) { return r.char; }) : [nextChar] });
       writeSession('writing.char', nextChar);
     };
   }
   applySession() {
     var next = resolveWritingSession(readSession('writing.level'), readSession('writing.char'), PROFILE_LEVEL);
-    if (next.level === this.state.level && next.char === this.state.char && next.picked === this.state.picked) return;
-    this.setState({ level: next.level, char: next.char, picked: next.picked, filter: 'all', openChar: null });
+    if (next.level === this.state.level && next.char === this.state.char) return;
+    this.setState({ level: next.level, char: next.char, filter: 'all', openChar: null });
   }
   componentDidMount() {
     var self = this;
     this.unwatchLevel = watchSession('writing.level', function () { self.applySession(); });
     this.unwatchChar = watchSession('writing.char', function () { self.applySession(); });
+    this.unwatchQueue = watchSession('writing.queue', function (v) { self.setState({ queue: v }); });
   }
   componentWillUnmount() {
     if (this.unwatchLevel) { this.unwatchLevel(); this.unwatchLevel = null; }
     if (this.unwatchChar) { this.unwatchChar(); this.unwatchChar = null; }
+    if (this.unwatchQueue) { this.unwatchQueue(); this.unwatchQueue = null; }
   }
   renderVals() {
     var self = this, st = this.state;
     var curLevel = levelById(st.level);
-    var records = itemsForSession(st.level, st.char, st.picked).map(buildRecord);
+    var records = itemsForSession(st.level, writingQueueFrom(st.queue, st.level, st.char)).map(buildRecord);
     var total = records.length;
     var showFilterTabs = total > 5;
     var cleanCount = records.filter(function (r) { return r.cleanRecall; }).length;

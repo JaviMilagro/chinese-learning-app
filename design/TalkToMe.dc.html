@@ -175,11 +175,23 @@ var LEVELS = [
   { level: 6, label: 'HSK 6', words: 5400 },
   { level: 7, label: 'HSK 7–9', words: 11000 }
 ];
+var PROFILE_LEVEL = 3; // session fixture: set by OnboardingLevel.dc.html (the learner's level; a level picked in a hub overrides it)
 var HIGHEST_UNLOCKED = 3; // session fixture: set by ProfileLevels.dc.html (the highest level a passed mock has unlocked)
 function levelById(id) {
   var hit = LEVELS.find(function (l) { return l.level === id; });
   if (!hit) throw new Error('Unknown HSK level: ' + id);
   return hit;
+}
+// What an earlier screen picked (level, clip, topic, word…), handed over in browser storage under 'hskApp.<key>'
+// because every canvas screen keeps its own state (docs/code-standards.md §6 rule 2). Returns null when nothing
+// was picked or storage is blocked or unreadable; the screen then opens on its default.
+function readSession(key) {
+  try {
+    var raw = window.localStorage.getItem('hskApp.' + key);
+    return raw === null ? null : JSON.parse(raw);
+  } catch (e) {
+    return null;
+  }
 }
 // Hands a pick to the screens that follow; null clears it. Blocked storage just means they open on their default.
 function writeSession(key, value) {
@@ -189,6 +201,15 @@ function writeSession(key, value) {
   } catch (e) {
     // Storage unavailable: nothing to hand over.
   }
+}
+// Calls onChange(value) when another screen changes the key while this one stays mounted (canvas view). Returns unwatch().
+function watchSession(key, onChange) {
+  if (typeof window === 'undefined' || !window.addEventListener) return function () {};
+  var listener = function (e) {
+    if (e.key === 'hskApp.' + key) onChange(readSession(key));
+  };
+  window.addEventListener('storage', listener);
+  return function () { window.removeEventListener('storage', listener); };
 }
 // Optional syllabus topics per level (docs/talk-to-me.md §5.2 & §7.2).
 // targetGrammarIds stay in data/prompts only, never rendered; firstMessage is 小雅's verified opener.
@@ -210,16 +231,16 @@ var TTM_TOPICS_BY_LEVEL = {
   2: [
     { id: 'l2_route', zh: '问路坐地铁', pinyin: 'wèn lù zuò dìtiě', title: 'Ask & give directions', scene: 'Find your way to the nearest subway station.', targetGrammarIds: ['G2-050', 'G2-070'],
       firstMessage: { zh: '你好！你要去地铁站吗？我帮你。', pinyin: 'Nǐ hǎo! Nǐ yào qù dìtiě zhàn ma? Wǒ bāng nǐ.', en: 'Hi! Are you heading to the subway station? I\'ll help you.' } },
-    { id: 'l2_compare', zh: '买衣服比颜色', pinyin: 'mǎi yīfu bǐ yánsè', title: 'Compare clothes shopping', scene: 'Try on a couple of colours at a clothing store.', targetGrammarIds: ['G2-061', 'G2-056'],
+    { id: 'l2_compare', zh: '买什么颜色的衣服', pinyin: 'mǎi shénme yánsè de yīfu', title: 'Compare clothes shopping', scene: 'Try on a couple of colours at a clothing store.', targetGrammarIds: ['G2-061', 'G2-056'],
       firstMessage: { zh: '你喜欢红色还是白色的衣服？', pinyin: 'Nǐ xǐhuan hóngsè háishi báisè de yīfu?', en: 'Do you prefer red or white clothes?' } },
-    { id: 'l2_family', zh: '家人和帮忙做饭', pinyin: 'jiārén hé bāngmáng zuò fàn', title: 'Family routines & chores', scene: 'Talk about who cooks and helps out at home.', targetGrammarIds: ['G2-069', 'G2-016'],
+    { id: 'l2_family', zh: '在家帮忙做饭', pinyin: 'zài jiā bāngmáng zuò fàn', title: 'Family routines & chores', scene: 'Talk about who cooks and helps out at home.', targetGrammarIds: ['G2-069', 'G2-016'],
       firstMessage: { zh: '在家谁经常做饭？你也帮忙吗？', pinyin: 'Zài jiā shéi jīngcháng zuò fàn? Nǐ yě bāngmáng ma?', en: 'Who usually cooks at home? Do you help out too?' } },
     { id: 'l2_doctor', zh: '看病和吃药', pinyin: 'kànbìng hé chī yào', title: 'Doctor & medicine doses', scene: 'Visit a clinic and check how to take your medicine.', targetGrammarIds: ['G2-070', 'G2-013'],
       firstMessage: { zh: '你好！你哪儿不舒服？头疼吗？', pinyin: 'Nǐ hǎo! Nǐ nǎr bù shūfu? Tóu téng ma?', en: 'Hello! Where aren\'t you feeling well? Do you have a headache?' } },
     { id: 'l2_newyear', zh: '过年去朋友家', pinyin: 'guònián qù péngyou jiā', title: 'Spring Festival visit', scene: 'Drop by a friend\'s place for Spring Festival.', targetGrammarIds: ['G2-074', 'G2-042'],
       firstMessage: { zh: '过年好！快进来坐，想喝茶吗？', pinyin: 'Guònián hǎo! Kuài jìnlái zuò, xiǎng hē chá ma?', en: 'Happy New Year! Come on in and sit down — would you like some tea?' } },
     { id: 'l2_titles', zh: '怎么叫老师和爷爷', pinyin: 'zěnme jiào lǎoshī hé yéye', title: 'Using polite titles', scene: 'Greet teachers and elders politely at a gathering.', targetGrammarIds: ['G2-056', 'G2-068'],
-      firstMessage: { zh: '你好！那是你的老师吗？你怎么叫他？', pinyin: 'Nǐ hǎo! Nà shì nǐ de lǎoshī ma? Nǐ zěnme jiào tā?', en: 'Hi! Is that your teacher? What do you call him?' } }
+      firstMessage: { zh: '你好！那是你的老师吗？你叫他什么？', pinyin: 'Nǐ hǎo! Nà shì nǐ de lǎoshī ma? Nǐ jiào tā shénme?', en: 'Hi! Is that your teacher? What do you call him?' } }
   ],
   3: [
     { id: 'dining', zh: '点菜和外卖', pinyin: 'diǎncài hé wàimài', title: 'Ordering food & takeout', scene: 'Look over the menu and order lunch at a restaurant.', targetGrammarIds: ['G3-013', 'G3-029', 'G3-082'],
@@ -240,6 +261,17 @@ var TTM_TOPICS_BY_LEVEL = {
       firstMessage: { zh: '你最喜欢哪个季节？喜欢什么节日？', pinyin: 'Nǐ zuì xǐhuan nǎge jìjié? Xǐhuan shénme jiérì?', en: 'Which season do you like best? What holidays do you like?' } }
   ]
 };
+// Validates { level, topic } read from 'talkToMe.session'. The level must be unlocked (1..HIGHEST_UNLOCKED), else
+// PROFILE_LEVEL; the topic is looked up by id in that level's catalogue, and an id that is not there means free chat.
+function ttmSessionFrom(v) {
+  var level = v && typeof v.level === 'number' && v.level >= 1 && v.level <= HIGHEST_UNLOCKED && Math.floor(v.level) === v.level ? v.level : PROFILE_LEVEL;
+  var id = v && v.topic && v.topic.id;
+  var catalog = TTM_TOPICS_BY_LEVEL[level].find(function (x) { return x.id === id; });
+  var topic = catalog
+    ? { id: catalog.id, level: level, zh: catalog.zh, pinyin: catalog.pinyin, title: catalog.title, scene: catalog.scene, firstMessage: catalog.firstMessage || null }
+    : null;
+  return { level: level, topic: topic };
+}
 var LEVEL_META = {
   1: { recHelp: 'guided' },
   2: { recHelp: 'guided' },
@@ -341,7 +373,9 @@ class Component extends DCLogic {
     this.stopOrb = null;
     this.toastTimer = null;
     this.setCanvas = (el) => { this.cv = el; };
-    this.state = { level: HIGHEST_UNLOCKED, help: LEVEL_META[HIGHEST_UNLOCKED].recHelp, showTopics: false, showSettings: false, toast: '' };
+    this.unwatchSession = null;
+    var startLevel = ttmSessionFrom(readSession('talkToMe.session')).level;
+    this.state = { level: startLevel, help: LEVEL_META[startLevel].recHelp, showTopics: false, showSettings: false, toast: '' };
     this.toggleTopics = () => this.setState({ showTopics: !this.state.showTopics, showSettings: false });
     this.toggleSettings = () => this.setState({ showSettings: !this.state.showSettings, showTopics: false });
     this.closeSheets = () => this.setState({ showTopics: false, showSettings: false });
@@ -357,9 +391,18 @@ class Component extends DCLogic {
     this.setState({ toast: msg });
     this.toastTimer = setTimeout(function () { self.setState({ toast: '' }); }, 4000);
   }
-  componentDidMount() { this.stopOrb = mountNeuralOrb(this.cv, 184, function () { return 'idle'; }); }
+  componentDidMount() {
+    var self = this;
+    this.stopOrb = mountNeuralOrb(this.cv, 184, function () { return 'idle'; });
+    // Back from a call (or a level changed in another open view): the launcher shows the session's level.
+    this.unwatchSession = watchSession('talkToMe.session', function (v) {
+      var lv = ttmSessionFrom(v).level;
+      if (lv !== self.state.level) self.setState({ level: lv, help: LEVEL_META[lv].recHelp });
+    });
+  }
   componentWillUnmount() {
     if (this.stopOrb) this.stopOrb();
+    if (this.unwatchSession) { this.unwatchSession(); this.unwatchSession = null; }
     if (this.toastTimer) clearTimeout(this.toastTimer);
   }
   renderVals() {
@@ -388,6 +431,7 @@ class Component extends DCLogic {
             self.showToast(lv.label + ' is locked. ' + lockHint(lv.level, HIGHEST_UNLOCKED, LEVELS) + '.');
             return;
           }
+          writeSession('talkToMe.session', { level: lv.level, topic: null });
           self.setState({ level: lv.level, help: LEVEL_META[lv.level].recHelp });
         }
       };

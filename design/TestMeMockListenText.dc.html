@@ -407,13 +407,12 @@ var Q21_AUDIO_SRC = '/_blob/88cc26575d9f0e0162c016c9768b1eeb';
 var ITEMS_BY_LEVEL = {
   1: {
     partLabel: '听力 第四部分',
-    cardTitle: '第 16 题 · 听句子，回答问题',
-    fullNum: '第 16', miniNum: '第 6', progressNum: 16, miniProgressNum: 6,
+    cardLabel: '听句子，回答问题',
     clipSec: 7, gapSec: 3, qSpeakSec: 4, answerSec: 15, startedAgo: 180,
     audioSrc: null, // unrecorded: see docs/test-me.md §9 Audio needs
     questions: [
       {
-        num: 16, qSrc: null, header: '第 16 题 · 请选择正确答案',
+        num: 16, miniNum: 6, qSrc: null,
         options: [
           { letter: 'A', text: '去商店', pinyin: 'qù shāngdiàn' },
           { letter: 'B', text: '看电影', pinyin: 'kàn diànyǐng' },
@@ -424,13 +423,12 @@ var ITEMS_BY_LEVEL = {
   },
   2: {
     partLabel: '听力 第三部分',
-    cardTitle: '第 16 题 · 听对话，回答问题',
-    fullNum: '第 16', miniNum: '第 6', progressNum: 16, miniProgressNum: 6,
+    cardLabel: '听对话，回答问题',
     clipSec: 9, gapSec: 4, qSpeakSec: 4, answerSec: 15, startedAgo: 260,
     audioSrc: null, // unrecorded: see docs/test-me.md §9 Audio needs
     questions: [
       {
-        num: 16, qSrc: null, header: '第 16 题 · 请选择正确答案',
+        num: 16, miniNum: 6, qSrc: null,
         options: [
           { letter: 'A', text: '早上八点', pinyin: 'zǎoshang bā diǎn' },
           { letter: 'B', text: '早上九点', pinyin: 'zǎoshang jiǔ diǎn' },
@@ -441,13 +439,12 @@ var ITEMS_BY_LEVEL = {
   },
   3: {
     partLabel: '听力 第三部分',
-    cardTitle: '第 21 题 · 听短文，回答问题',
-    fullNum: '第 21', miniNum: '第 7', progressNum: 21, miniProgressNum: 7,
+    cardLabel: '听短文，回答问题',
     clipSec: 18, gapSec: 4, qSpeakSec: 6, answerSec: 15, startedAgo: 420,
     audioSrc: MONOLOGUE_AUDIO_SRC,
     questions: [
       {
-        num: 21, qSrc: Q21_AUDIO_SRC, header: '第 21 题 · 请选择正确答案',
+        num: 21, miniNum: 7, qSrc: Q21_AUDIO_SRC,
         options: [
           { letter: 'A', text: '回家做饭', pinyin: '' },
           { letter: 'B', text: '去公园运动', pinyin: '' },
@@ -458,13 +455,12 @@ var ITEMS_BY_LEVEL = {
   },
   4: {
     partLabel: '听力 第二部分',
-    cardTitle: '第 20–21 题 · 同段录音',
-    fullNum: '第 20–21', miniNum: '第 7–8', progressNum: 21, miniProgressNum: 8,
+    cardLabel: '同段录音',
     clipSec: 18, gapSec: 0, qSpeakSec: 6, answerSec: 15, startedAgo: 748,
     audioSrc: MONOLOGUE_AUDIO_SRC,
     questions: [
       {
-        num: 20, qSrc: Q20_AUDIO_SRC, header: '第 20 题 · 请选择正确答案',
+        num: 20, miniNum: 7, qSrc: Q20_AUDIO_SRC,
         options: [
           { letter: 'A', text: '离他家更近了', pinyin: '' },
           { letter: 'B', text: '附近交通很方便', pinyin: '' },
@@ -473,7 +469,7 @@ var ITEMS_BY_LEVEL = {
         ]
       },
       {
-        num: 21, qSrc: Q21_AUDIO_SRC, header: '第 21 题 · 请选择正确答案',
+        num: 21, miniNum: 8, qSrc: Q21_AUDIO_SRC,
         options: [
           { letter: 'A', text: '回家做饭', pinyin: '' },
           { letter: 'B', text: '去公园运动', pinyin: '' },
@@ -680,12 +676,16 @@ class Component extends DCLogic {
         : (hasMultiQ
           ? (answeredCount + ' of ' + it.questions.length + ' answered for this audio')
           : (curPick ? ('Selected: ' + curPick + ' (changeable until advance)') : 'Tap A, B, or C'));
-    var progNum = st.mockLength === 'mini' ? it.miniProgressNum : it.progressNum;
+    // Question numbers follow the length picked: a mini mock numbers its own questions (6 of 12), the full paper its own (16 of 40).
+    var numOf = function (qq) { return st.mockLength === 'mini' ? qq.miniNum : qq.num; };
+    var nums = it.questions.map(numOf);
+    var rangeText = '第 ' + (nums.length > 1 ? nums[0] + '–' + nums[nums.length - 1] : nums[0]);
+    var progNum = nums[nums.length - 1];
     return {
       itemLevelLabel: levelById(st.level).label,
       partLabel: it.partLabel,
-      cardTitle: it.cardTitle,
-      itemRangeText: st.mockLength === 'mini' ? it.miniNum : it.fullNum,
+      cardTitle: rangeText + ' 题 · ' + it.cardLabel,
+      itemRangeText: rangeText,
       playsRule: (plays === 1 ? 'Plays once' : 'Plays twice') + ' · locked',
       examTotal: examTotal,
       progressPct: Math.round((progNum / examTotal) * 100) + '%',
@@ -696,8 +696,8 @@ class Component extends DCLogic {
       locked: locked,
       optCursor: locked ? 'default' : 'pointer',
       hasMultiQ: hasMultiQ,
-      q1Num: it.questions[0].num,
-      q2Num: hasMultiQ ? it.questions[1].num : 0,
+      q1Num: nums[0],
+      q2Num: hasMultiQ ? nums[1] : 0,
       isQ1: activeIdx === 0, isQ2: activeIdx === 1,
       showQ1: this.showQ1, showQ2: this.showQ2,
       q1Border: activeIdx === 0 ? '#E07A4B' : '#EFE2DA',
@@ -712,7 +712,7 @@ class Component extends DCLogic {
       q2Pill: st.picks[1] || '—',
       q2PillBg: st.picks[1] ? '#E3F4EB' : '#F3EEF8',
       q2PillCol: st.picks[1] ? '#1F7A55' : '#6B6680',
-      activeQHeader: q.header,
+      activeQHeader: '第 ' + numOf(q) + ' 题 · 请选择正确答案',
       optionsAria: q.options.length === 4 ? 'Chinese answer options A to D' : 'Chinese answer options A to C',
       options: options,
       answeredSummary: answeredSummary,

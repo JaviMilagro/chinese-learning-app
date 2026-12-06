@@ -427,6 +427,11 @@ var VOCAB_CATALOG_BY_LEVEL = {
       word: '饺子', pinyin: 'jiǎozi', level: 1, alsoInLevels: [], meanings: ['dumpling'], pos: 'noun', measureWords: [], topic: 'Culture & Traditions', status: 'mistake',
       parts: [{ c: '饺', p: 'jiǎo', g: 'dumpling' }, { c: '子', p: 'zi', g: 'noun suffix' }],
       exBefore: '我很喜欢吃', exAfter: '。', exPinyin: 'Wǒ hěn xǐhuan chī jiǎozi.', exEnglish: 'I really like eating dumplings.', sentAudio: true
+    },
+    {
+      word: '便宜', pinyin: 'piányi', level: 1, alsoInLevels: [], meanings: ['cheap, inexpensive'], pos: 'adjective', measureWords: [], topic: 'Daily Life', status: 'mistake',
+      parts: [{ c: '便', p: 'pián', g: 'cheap (in this word)' }, { c: '宜', p: 'yi', g: 'suitable' }],
+      exBefore: '这个苹果很', exAfter: '。', exPinyin: 'Zhège píngguǒ hěn piányi.', exEnglish: 'This apple is very cheap.', sentAudio: true
     }
   ],
   2: [
@@ -499,7 +504,7 @@ var VOCAB_CATALOG_BY_LEVEL = {
     {
       word: '姓', pinyin: 'xìng', level: 2, alsoInLevels: [], meanings: ['surname; to be surnamed'], pos: 'noun / verb', measureWords: [], topic: 'Culture & Traditions', status: 'mastered',
       parts: [{ c: '姓', p: 'xìng', g: 'surname' }],
-      exBefore: '请问您贵', exAfter: '？', exPinyin: 'Qǐngwèn nín guìxìng?', exEnglish: 'May I ask your surname?', sentAudio: true
+      exBefore: '你', exAfter: '什么？', exPinyin: 'Nǐ xìng shénme?', exEnglish: 'What is your surname?', sentAudio: true
     }
   ],
   3: [
@@ -657,6 +662,16 @@ var VOCAB_CATALOG_BY_LEVEL = {
       word: '筷子', pinyin: 'kuàizi', level: 3, alsoInLevels: [], meanings: ['chopsticks'], pos: 'noun', measureWords: ['双'], topic: 'Culture & Traditions', status: 'mastered',
       parts: [{ c: '筷', p: 'kuài', g: 'chopsticks' }, { c: '子', p: 'zi', g: 'noun suffix' }],
       exBefore: '我会用', exAfter: '吃米饭。', exPinyin: 'Wǒ huì yòng kuàizi chī mǐfàn.', exEnglish: 'I know how to eat rice with chopsticks.', sentAudio: false
+    },
+    {
+      word: '坚持', pinyin: 'jiānchí', level: 3, alsoInLevels: [], meanings: ['to persist, keep at'], pos: 'verb', measureWords: [], topic: 'Daily Life', status: 'mistake',
+      parts: [{ c: '坚', p: 'jiān', g: 'firm' }, { c: '持', p: 'chí', g: 'hold' }],
+      exBefore: '他每天', exAfter: '跑步。', exPinyin: 'Tā měitiān jiānchí pǎobù.', exEnglish: 'He keeps running every day.', sentAudio: true
+    },
+    {
+      word: '照顾', pinyin: 'zhàogù', level: 3, alsoInLevels: [], meanings: ['to take care of, look after'], pos: 'verb', measureWords: [], topic: 'Daily Life', status: 'mistake',
+      parts: [{ c: '照', p: 'zhào', g: 'look after' }, { c: '顾', p: 'gù', g: 'attend to' }],
+      exBefore: '她在家', exAfter: '妈妈。', exPinyin: 'Tā zài jiā zhàogù māma.', exEnglish: 'She looks after her mother at home.', sentAudio: true
     }
   ]
 };
@@ -719,7 +734,7 @@ function vocabWordPickFrom(val) {
     var swHit = VOCAB_SAVED_WORDS.find(function (sw) { return sw.word === val.word; });
     return swHit ? { mode: 'word', source: 'saved', level: swHit.level, words: [swHit] } : null;
   }
-  if (typeof val.word === 'string' && VOCAB_CATALOG_BY_LEVEL[val.level]) {
+  if (typeof val.word === 'string' && Object.prototype.hasOwnProperty.call(VOCAB_CATALOG_BY_LEVEL, val.level)) {
     var catHit = VOCAB_CATALOG_BY_LEVEL[val.level].find(function (w) { return w.word === val.word; });
     return catHit ? { mode: 'word', source: 'browse', level: val.level, words: [catHit] } : null;
   }
@@ -764,7 +779,10 @@ class Component extends DCLogic {
     };
     this.addReview = () => this.advanceWith('add');
     this.markKnown = () => this.advanceWith('known');
-    this.openReview = () => { writeSession('vocabulary.level', this.state.level); };
+    this.openReview = () => {
+      writeSession('vocabulary.level', this.state.level);
+      writeSession('vocabulary.reviewFocus', null); // the plain due set, no quiz focus
+    };
   }
   activeWords(st) {
     return st.wordPick ? st.wordPick.words : vocabLearnWords(st.level);

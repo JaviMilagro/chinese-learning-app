@@ -42,10 +42,12 @@ a{color:#A8451B}a:hover{color:#863512}
 </sc-if>
 
 <sc-if value="{{hasWriting}}" hint-placeholder-val="{{ true }}">
+<sc-if value="{{hasTab2}}" hint-placeholder-val="{{ true }}">
 <div role="tablist" aria-label="Writing task review" style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px; background: rgba(255,255,255,.65); border-radius: 13px; padding: 3px; flex-shrink: 0">
 <button type="button" role="tab" aria-selected="{{isTab1}}" onClick="{{showTab1}}" style="height: 44px; border: 0; border-radius: 10px; background: {{tab1Bg}}; box-shadow: {{tab1Shadow}}; font: 600 12.5px Inter, sans-serif; color: {{tab1Col}}; cursor: pointer">{{tab1Label}}</button>
 <button type="button" role="tab" aria-selected="{{isTab2}}" onClick="{{showTab2}}" style="height: 44px; border: 0; border-radius: 10px; background: {{tab2Bg}}; box-shadow: {{tab2Shadow}}; font: 600 12.5px Inter, sans-serif; color: {{tab2Col}}; cursor: pointer">{{tab2Label}}</button>
 </div>
+</sc-if>
 
 <div style="flex-grow: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 11px">
 
@@ -295,6 +297,19 @@ var TESTME_LAST_MOCKS = {
       { label: 'Reading · matching', correct: 8, total: 10 },
       { label: 'Reading · gaps & ★', correct: 6, total: 10 }
     ],
+    // The mini mock is scored on its own items (6 + 6), not the full paper's parts.
+    mini: {
+      sections: [
+        { id: 'L', name: 'Listening', score: 67 },
+        { id: 'R', name: 'Reading', score: 83 }
+      ],
+      parts: [
+        { label: 'Listening · pictures', correct: 2, total: 3 },
+        { label: 'Listening · Q&A', correct: 2, total: 3 },
+        { label: 'Reading · matching', correct: 3, total: 3 },
+        { label: 'Reading · gaps & ★', correct: 2, total: 3 }
+      ]
+    },
     missed: [
       { id: 'h1_ben', word: '本', pinyin: 'běn', part: 'Reading · word bank', dest: 'vocab', grammarId: 'G1-012',
         note: 'measure word for books — 一本书 (yì běn shū)' },
@@ -321,6 +336,20 @@ var TESTME_LAST_MOCKS = {
       { label: 'Reading · ★ questions', correct: 4, total: 5 },
       { label: 'Writing', sectionId: 'W' }
     ],
+    mini: {
+      sections: [
+        { id: 'L', name: 'Listening', score: 71 },
+        { id: 'R', name: 'Reading', score: 71 },
+        { id: 'W', name: 'Writing', score: 67 }
+      ],
+      parts: [
+        { label: 'Listening · pictures', correct: 3, total: 4 },
+        { label: 'Listening · dialogues', correct: 2, total: 3 },
+        { label: 'Reading · matching & gaps', correct: 4, total: 5 },
+        { label: 'Reading · ★ questions', correct: 1, total: 2 },
+        { label: 'Writing', sectionId: 'W' }
+      ]
+    },
     missed: [
       { id: 'h2_jieshao', word: '介绍', pinyin: 'jièshào', part: 'Reading · word bank', dest: 'vocab', grammarId: null,
         note: 'to introduce — 介绍一下 (jièshào yíxià)' },
@@ -343,9 +372,26 @@ var TESTME_LAST_MOCKS = {
     parts: [
       { label: 'Listening · pictures', correct: 8, total: 10 },
       { label: 'Dialogues & talks', correct: 11, total: 20 },
+      { label: 'Reading · reply match', correct: 6, total: 10 },
       { label: 'Reading · word bank', correct: 5, total: 10 },
+      { label: 'Reading · ★ reading', correct: 6, total: 10 },
       { label: 'Writing', sectionId: 'W' }
     ],
+    mini: {
+      sections: [
+        { id: 'L', name: 'Listening', score: 63 },
+        { id: 'R', name: 'Reading', score: 63 },
+        { id: 'W', name: 'Writing', score: 50 }
+      ],
+      parts: [
+        { label: 'Listening · pictures', correct: 3, total: 4 },
+        { label: 'Dialogues & talks', correct: 2, total: 4 },
+        { label: 'Reading · reply match', correct: 2, total: 3 },
+        { label: 'Reading · word bank', correct: 1, total: 2 },
+        { label: 'Reading · ★ reading', correct: 2, total: 3 },
+        { label: 'Writing', sectionId: 'W' }
+      ]
+    },
     missed: [
       { id: 'tigao', word: '提高', pinyin: 'tígāo', part: 'Reading · word bank', dest: 'vocab', grammarId: null,
         note: 'to improve / raise' },
@@ -373,7 +419,6 @@ function mockWritingScoreOf(lv) {
 var TASKS_BY_LEVEL = {
   2: {
     tab1Label: 'HSK 2 · Write char',
-    tab2Label: 'HSK 2 · Components',
     tab1: {
       level: 2,
       eyebrowText: 'HSK 2 · Character feedback',
@@ -392,25 +437,6 @@ var TASKS_BY_LEVEL = {
       corrAfter: '。 (Zhè tiáo kùzi hěn cháng.)',
       tipLine: 'Tip: 长 (cháng, long) describes length; 常 (cháng) is used in 经常 (jīngcháng, often).',
       vocabWord: '裤子 (kùzi)'
-    },
-    tab2: {
-      level: 2,
-      eyebrowText: 'HSK 2 · Component feedback',
-      grammarIds: [],
-      grammarPattern: '讠 + 青 → 请 (qǐng)',
-      requiredWord: '请', requiredPinyin: 'qǐng', minChars: null,
-      criteria: [
-        { name: 'Component Match', score: 20, max: 25, note: 'Speech radical 讠 (yánzìpáng) + 青 (qīng) forms 请 (qǐng, please).' },
-        { name: 'Sound vs Meaning Clue', score: 20, max: 25, note: '青 (qīng) gives the sound clue while 讠 (yánzìpáng) marks speech.' },
-        { name: 'Word Usage', score: 20, max: 25, note: 'Used naturally in 请问 (qǐngwèn, excuse me / may I ask).' },
-        { name: 'Overall W1 Accuracy', score: 20, max: 25, note: '4 of 5 component items matched on the first pass.' }
-      ],
-      yourText: '请问，洗手间在哪儿？ (讠 + 青)',
-      corrBefore: '',
-      corrHighlight: '请问',
-      corrAfter: '，洗手间在哪儿？ (Qǐngwèn, xǐshǒujiān zài nǎr?)',
-      tipLine: 'Tip: Speech radical 讠 (yánzìpáng) appears in speaking verbs like 请 (qǐng), 说 (shuō), and 话 (huà).',
-      vocabWord: '请问 (qǐngwèn)'
     }
   },
   3: {
@@ -539,7 +565,8 @@ class Component extends DCLogic {
     var hasWriting = TESTME_BLUEPRINTS[st.level].sections.some(function (sec) { return sec.id === 'W'; });
     var pack = TASKS_BY_LEVEL[st.level] || TASKS_BY_LEVEL[3];
     var isTab1 = st.tab === 'tab1';
-    var t = pack[st.tab];
+    var hasTab2 = !!pack.tab2; // HSK 2 reviews one task (W2); its mock has no W1 screen
+    var t = pack[hasTab2 ? st.tab : 'tab1'];
     var exam = EXAM_PASS[t.level];
     var passPct = passPctOf(exam.maxScore, exam.passScore);
     var hanziCount = countHanzi(t.yourText);
@@ -563,12 +590,13 @@ class Component extends DCLogic {
     var savedRetest = !!st.savedRetest[saveKey];
     var lvLabel = levelById(st.level).label;
     return {
+      hasTab2: hasTab2,
       levelLabel: lvLabel,
       hasWriting: hasWriting,
       noWriting: !hasWriting,
       eyebrow: hasWriting ? t.eyebrowText : (lvLabel + ' · No Writing section'),
       tab1Label: pack.tab1Label,
-      tab2Label: pack.tab2Label,
+      tab2Label: pack.tab2Label || '',
       isTab1: isTab1, isTab2: !isTab1,
       showTab1: this.showTab1, showTab2: this.showTab2,
       tab1Bg: isTab1 ? '#FFFFFF' : 'transparent',

@@ -269,8 +269,12 @@ class Component extends DCLogic {
     this.toggleLevels = () => this.setState({ levelOpen: !this.state.levelOpen });
     this.dismissLocked = () => this.setState({ lockedNotice: null });
     this.startQuick = () => {
-      writeSession('writing.level', this.state.level);
-      writeSession('writing.char', WRITING_DEFAULT_CHAR[this.state.level]);
+      // The session: the level's default character first, then the pool in order, cut to the picked size.
+      var lv = this.state.level, first = WRITING_DEFAULT_CHAR[lv];
+      var chars = [first].concat(WRITING_CHAR_POOLS[lv].filter(function (c) { return c !== first; })).slice(0, this.state.size);
+      writeSession('writing.level', lv);
+      writeSession('writing.queue', { level: lv, chars: chars });
+      writeSession('writing.char', first);
     };
     this.openChoose = () => writeSession('writing.level', this.state.level);
     this.openSentences = () => writeSession('writing.level', this.state.level);

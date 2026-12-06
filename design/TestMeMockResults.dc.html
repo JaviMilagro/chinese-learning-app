@@ -348,6 +348,19 @@ var TESTME_LAST_MOCKS = {
       { label: 'Reading · matching', correct: 8, total: 10 },
       { label: 'Reading · gaps & ★', correct: 6, total: 10 }
     ],
+    // The mini mock is scored on its own items (6 + 6), not the full paper's parts.
+    mini: {
+      sections: [
+        { id: 'L', name: 'Listening', score: 67 },
+        { id: 'R', name: 'Reading', score: 83 }
+      ],
+      parts: [
+        { label: 'Listening · pictures', correct: 2, total: 3 },
+        { label: 'Listening · Q&A', correct: 2, total: 3 },
+        { label: 'Reading · matching', correct: 3, total: 3 },
+        { label: 'Reading · gaps & ★', correct: 2, total: 3 }
+      ]
+    },
     missed: [
       { id: 'h1_ben', word: '本', pinyin: 'běn', part: 'Reading · word bank', dest: 'vocab', grammarId: 'G1-012',
         note: 'measure word for books — 一本书 (yì běn shū)' },
@@ -374,6 +387,20 @@ var TESTME_LAST_MOCKS = {
       { label: 'Reading · ★ questions', correct: 4, total: 5 },
       { label: 'Writing', sectionId: 'W' }
     ],
+    mini: {
+      sections: [
+        { id: 'L', name: 'Listening', score: 71 },
+        { id: 'R', name: 'Reading', score: 71 },
+        { id: 'W', name: 'Writing', score: 67 }
+      ],
+      parts: [
+        { label: 'Listening · pictures', correct: 3, total: 4 },
+        { label: 'Listening · dialogues', correct: 2, total: 3 },
+        { label: 'Reading · matching & gaps', correct: 4, total: 5 },
+        { label: 'Reading · ★ questions', correct: 1, total: 2 },
+        { label: 'Writing', sectionId: 'W' }
+      ]
+    },
     missed: [
       { id: 'h2_jieshao', word: '介绍', pinyin: 'jièshào', part: 'Reading · word bank', dest: 'vocab', grammarId: null,
         note: 'to introduce — 介绍一下 (jièshào yíxià)' },
@@ -396,9 +423,26 @@ var TESTME_LAST_MOCKS = {
     parts: [
       { label: 'Listening · pictures', correct: 8, total: 10 },
       { label: 'Dialogues & talks', correct: 11, total: 20 },
+      { label: 'Reading · reply match', correct: 6, total: 10 },
       { label: 'Reading · word bank', correct: 5, total: 10 },
+      { label: 'Reading · ★ reading', correct: 6, total: 10 },
       { label: 'Writing', sectionId: 'W' }
     ],
+    mini: {
+      sections: [
+        { id: 'L', name: 'Listening', score: 63 },
+        { id: 'R', name: 'Reading', score: 63 },
+        { id: 'W', name: 'Writing', score: 50 }
+      ],
+      parts: [
+        { label: 'Listening · pictures', correct: 3, total: 4 },
+        { label: 'Dialogues & talks', correct: 2, total: 4 },
+        { label: 'Reading · reply match', correct: 2, total: 3 },
+        { label: 'Reading · word bank', correct: 1, total: 2 },
+        { label: 'Reading · ★ reading', correct: 2, total: 3 },
+        { label: 'Writing', sectionId: 'W' }
+      ]
+    },
     missed: [
       { id: 'tigao', word: '提高', pinyin: 'tígāo', part: 'Reading · word bank', dest: 'vocab', grammarId: null,
         note: 'to improve / raise' },
@@ -468,19 +512,20 @@ class Component extends DCLogic {
   renderVals() {
     var self = this, st = this.state;
     var mock = TESTME_LAST_MOCKS[st.level];
+    var scored = st.mockLength === 'mini' ? mock.mini : mock; // the mini mock is scored on its own items
     var bp = EXAM_PASS[mock.level];
     var passPct = passPctOf(bp.maxScore, bp.passScore);
     var curLv = levelById(mock.level);
     var maxLevel = LEVELS[LEVELS.length - 1].level;
     var nextLv = mock.level < maxLevel ? levelById(mock.level + 1) : null;
-    var writingSec = findMockSection(mock, 'W');
-    var totalScore = mock.sections.reduce(function (sum, s) { return sum + s.score; }, 0);
-    var sectionScores = mock.sections.map(function (s) {
+    var writingSec = findMockSection(scored, 'W');
+    var totalScore = scored.sections.reduce(function (sum, s) { return sum + s.score; }, 0);
+    var sectionScores = scored.sections.map(function (s) {
       var tone = scoreTone(s.score, passPct);
       return { name: s.name, val: s.score, pct: s.score + '%', bar: tone.bar };
     });
-    var parts = mock.parts.filter(function (pt) { return !pt.sectionId || findMockSection(mock, pt.sectionId); }).map(function (pt) {
-      var secScore = pt.sectionId ? mockSectionById(mock, pt.sectionId).score : null;
+    var parts = scored.parts.filter(function (pt) { return !pt.sectionId || findMockSection(scored, pt.sectionId); }).map(function (pt) {
+      var secScore = pt.sectionId ? mockSectionById(scored, pt.sectionId).score : null;
       var pctNum = secScore !== null
         ? secScore
         : Math.round((pt.correct / pt.total) * 100);
@@ -521,8 +566,8 @@ class Component extends DCLogic {
       mockLevelLabel: curLv.label,
       mockLengthLabel: st.mockLength === 'mini' ? 'Mini Mock' : 'Full Mock',
       elapsedText: testMeFmtElapsed(elapsedSec),
-      headlineScore: headlineScore(bp, mock.sections),
-      sectionCols: mock.sections.length,
+      headlineScore: headlineScore(bp, scored.sections),
+      sectionCols: scored.sections.length,
       outOfText: bp.maxScore ? ('/ ' + bp.maxScore) : '/ 100 mean',
       rulePill: rule.short,
       rulePillBg: rule.tone.bg,
@@ -532,7 +577,7 @@ class Component extends DCLogic {
       partsChevron: st.partsOpen ? 'rotate(180deg)' : 'none',
       hasWriting: !!writingSec,
       writingScore: writingSec ? writingSec.score : 0,
-      writingSub: mock.level === 2 ? 'Characters & components review' : 'Characters & sentence review',
+      writingSub: mock.level === 2 ? 'Character writing review' : 'Characters & sentence review',
       sectionScores: sectionScores,
       parts: parts,
       missed: missed,

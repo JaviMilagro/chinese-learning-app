@@ -529,7 +529,8 @@ class Component extends DCLogic {
         ? this.state.lastPicked
         : (keys[0] || WRITING_DEFAULT_CHAR[this.state.level]);
       writeSession('writing.level', this.state.level);
-      writeSession('writing.char', active);
+      writeSession('writing.queue', { level: this.state.level, chars: keys.length ? keys : [active] });
+      writeSession('writing.char', keys.length ? keys[0] : active);
     };
   }
   componentDidMount() {

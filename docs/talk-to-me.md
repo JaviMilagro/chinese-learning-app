@@ -96,6 +96,7 @@ TalkToMe.dc.html (Launcher: Start talking | Give me a topic sheet | Settings she
 - **Level gating (`docs/architecture.md`):** Inside the Conversation settings sheet (`id="settings-sheet"`, opened via `aria-controls="settings-sheet"`), levels `<= highest_unlocked_level` are selectable; levels above it render locked with a short `Locked` badge on the level row and `lockHint(level, highestUnlocked, LEVELS)` wrapped on a second, full-width line.
 - **Optional topic catalogue (`TTM_TOPICS_BY_LEVEL`, shared in `scripts/units/talktome.js`):** `{ id, level, title, zh, pinyin, scene, targetGrammarIds[], agentContextPrompt?, firstMessage }`, with `firstMessage` as `{ zh, pinyin, en }` for every topic at HSK 1 (6), HSK 2 (6) and HSK 3 (8) — verified against `data/hsk/2025/` and listed in §7.2. `targetGrammarIds` is passed to the agent session config and never displayed in the topic sheet.
 - **Session launch mode:** `topicId: string | null` (`null` when tapping **Start talking** for free chat; topic `id` when picking a topic from **Give me a topic**).
+- **Launcher level:** `TalkToMe.dc.html` opens on `ttmSessionFrom(readSession('talkToMe.session')).level`, writes `{ level, topic: null }` when a level is picked in settings, and follows the key while mounted, so returning from a call keeps the level.
 - **Session handoff (prototype):** every canvas screen keeps its own state, so the launcher hands over `{ level, topic }` under the session key `talkToMe.session` (`writeSession`, code standards §6 rule 2): **Start talking** sends the level picked in settings with `topic: null`, a topic row sends the level and the topic `{ id, level, zh, pinyin, title, scene, firstMessage }`. `TalkToMeLive`, `TalkToMeOffline` and `TalkToMeFeedback` read it on load (`readSession`), validate it via shared `ttmSessionFrom(v)` in `scripts/units/talktome.js` (only an unlocked level, `1..HIGHEST_UNLOCKED`; the topic is resolved by id in that level's `TTM_TOPICS_BY_LEVEL`, and an id that is not there means free chat), and follow changes while mounted (`watchSession`); the handed-over level drives the header, pinyin default, free-chat opener (`TTM_FREE_OPENERS`), conversation starters, `"I'm stuck"` help, offline saved turns, and post-call feedback sample. Nothing valid handed over means a free chat at the profile level (`PROFILE_LEVEL = 3`). In `app/` this becomes the session's `topicId` and `level`.
 
 ### 4.2 `TalkToMeLive.dc.html` (Live Conversation)
@@ -183,8 +184,8 @@ These topics appear inside **Give me a topic** and also inform 小雅's gentle c
   6. Sunday plans (`星期天做什么 · xīngqītiān zuò shénme` — `G1-005`, `G1-057`)
 - **HSK 2 (6 topics — active in `TalkToMe.dc.html` when HSK 2 is selected in Conversation settings):**
   1. Ask & give directions (`问路坐地铁 · wèn lù zuò dìtiě` — `G2-050`, `G2-070`)
-  2. Compare clothes shopping (`买衣服比颜色 · mǎi yīfu bǐ yánsè` — `G2-061`, `G2-056`)
-  3. Family routines & chores (`家人和帮忙做饭 · jiārén hé bāngmáng zuò fàn` — `G2-069`, `G2-016`)
+  2. Compare clothes shopping (`买什么颜色的衣服 · mǎi shénme yánsè de yīfu` — `G2-061`, `G2-056`)
+  3. Family routines & chores (`在家帮忙做饭 · zài jiā bāngmáng zuò fàn` — `G2-069`, `G2-016`)
   4. Doctor & medicine doses (`看病和吃药 · kànbìng hé chī yào` — `G2-070`, `G2-013`)
   5. Spring Festival visit (`过年去朋友家 · guònián qù péngyou jiā` — `G2-074`, `G2-042`)
   6. Using polite titles (`怎么叫老师和爷爷 · zěnme jiào lǎoshī hé yéye` — `G2-056`, `G2-068`)
@@ -264,11 +265,11 @@ All HSK 1, HSK 2 and HSK 3 free-chat openers (`TTM_FREE_OPENERS`) and topic `fir
 | **HSK 1 · Sunday plans (`星期天做什么`)** | `星期天你想做什么？`<br>*Xīngqītiān nǐ xiǎng zuò shénme?* |
 | **HSK 2 · Open conversation** | `你好！今天天气不错，你准备做什么？`<br>*Nǐ hǎo! Jīntiān tiānqì búcuò, nǐ zhǔnbèi zuò shénme?* |
 | **HSK 2 · Ask & give directions (`问路坐地铁`)** | `你好！你要去地铁站吗？我帮你。`<br>*Nǐ hǎo! Nǐ yào qù dìtiě zhàn ma? Wǒ bāng nǐ.* |
-| **HSK 2 · Compare clothes shopping (`买衣服比颜色`)** | `你喜欢红色还是白色的衣服？`<br>*Nǐ xǐhuan hóngsè háishi báisè de yīfu?* |
-| **HSK 2 · Family routines & chores (`家人和帮忙做饭`)** | `在家谁经常做饭？你也帮忙吗？`<br>*Zài jiā shéi jīngcháng zuò fàn? Nǐ yě bāngmáng ma?* |
+| **HSK 2 · Compare clothes shopping (`买什么颜色的衣服`)** | `你喜欢红色还是白色的衣服？`<br>*Nǐ xǐhuan hóngsè háishi báisè de yīfu?* |
+| **HSK 2 · Family routines & chores (`在家帮忙做饭`)** | `在家谁经常做饭？你也帮忙吗？`<br>*Zài jiā shéi jīngcháng zuò fàn? Nǐ yě bāngmáng ma?* |
 | **HSK 2 · Doctor & medicine doses (`看病和吃药`)** | `你好！你哪儿不舒服？头疼吗？`<br>*Nǐ hǎo! Nǐ nǎr bù shūfu? Tóu téng ma?* |
 | **HSK 2 · Spring Festival visit (`过年去朋友家`)** | `过年好！快进来坐，想喝茶吗？`<br>*Guònián hǎo! Kuài jìnlái zuò, xiǎng hē chá ma?* |
-| **HSK 2 · Using polite titles (`怎么叫老师和爷爷`)** | `你好！那是你的老师吗？你怎么叫他？`<br>*Nǐ hǎo! Nà shì nǐ de lǎoshī ma? Nǐ zěnme jiào tā?* |
+| **HSK 2 · Using polite titles (`怎么叫老师和爷爷`)** | `你好！那是你的老师吗？你叫他什么？`<br>*Nǐ hǎo! Nà shì nǐ de lǎoshī ma? Nǐ jiào tā shénme?* |
 | **HSK 3 · Open conversation** *(recorded)* | `你好！最近怎么样？周末去哪儿玩了？`<br>*Nǐ hǎo! Zuìjìn zěnmeyàng? Zhōumò qù nǎr wán le?* |
 | **HSK 3 · Ordering food & takeout (`点菜和外卖`)** | `你好！欢迎！请问今天想先看菜单，还是马上点菜？`<br>*Nǐ hǎo! Huānyíng! Qǐngwèn jīntiān xiǎng xiān kàn càidān, háishi mǎshàng diǎncài?* |
 | **HSK 3 · Leave & lost items (`请假和找东西`)** | `你好！你看起来有点儿着急，是东西丢了，还是想请假？`<br>*Nǐ hǎo! Nǐ kàn qǐlái yǒudiǎnr zháojí, shì dōngxi diū le, háishi xiǎng qǐngjià?* |
@@ -392,7 +393,7 @@ All lines below use voice **Yun** (female, standard Beijing Mandarin — 小雅)
 | 11 | `TalkToMeLive.dc.html` | HSK 2 topic `l2_family` | `在家谁经常做饭？你也帮忙吗？` | Yun | 12 |
 | 12 | `TalkToMeLive.dc.html` | HSK 2 topic `l2_doctor` | `你好！你哪儿不舒服？头疼吗？` | Yun | 11 |
 | 13 | `TalkToMeLive.dc.html` | HSK 2 topic `l2_newyear` | `过年好！快进来坐，想喝茶吗？` | Yun | 11 |
-| 14 | `TalkToMeLive.dc.html` | HSK 2 topic `l2_titles` | `你好！那是你的老师吗？你怎么叫他？` | Yun | 13 |
+| 14 | `TalkToMeLive.dc.html` | HSK 2 topic `l2_titles` | `你好！那是你的老师吗？你叫他什么？` | Yun | 13 |
 | 15 | `TalkToMeLive.dc.html` | HSK 3 topic `housing` | `你搬家了吗？新房子附近方便吗？` | Yun | 13 |
 | 16 | `TalkToMeLive.dc.html` | HSK 3 topic `office` | `明天办公室开会，你上午还是下午方便？` | Yun | 16 |
 | 17 | `TalkToMeLive.dc.html` | HSK 3 topic `modern` | `你更喜欢坐高铁还是骑自行车？` | Yun | 13 |

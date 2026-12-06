@@ -281,11 +281,13 @@ class Component extends DCLogic {
       var list = DUE_MISTAKES_BY_LEVEL[this.state.level];
       var match = this.state.picked && list.some(function (it) { return it.char === this.state.char; }.bind(this));
       writeSession('writing.level', this.state.level);
+      writeSession('writing.queue', { level: this.state.level, chars: list.map(function (it) { return it.char; }) });
       writeSession('writing.char', match ? this.state.char : list[0].char);
     };
     this.practiseUpcoming = () => {
       var up = this.upcomingList(this.state);
       writeSession('writing.level', this.state.level);
+      writeSession('writing.queue', { level: this.state.level, chars: up.map(function (it) { return it.char; }) });
       writeSession('writing.char', up[0].char);
     };
   }

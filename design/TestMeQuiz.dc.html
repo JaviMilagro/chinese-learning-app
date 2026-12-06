@@ -23,7 +23,7 @@ a{color:#A8451B}a:hover{color:#863512}
 </svg>
 
 <header style="display: flex; align-items: center; gap: 12px">
-<a href="TestMe.dc.html" aria-label="Back to Test Me" style="width: 44px; height: 44px; border-radius: 22px; background: #FFFFFF; display: flex; align-items: center; justify-content: center; box-shadow: 0 2px 8px rgba(210,105,58,.14); flex-shrink: 0">
+<a href="{{backHref}}" aria-label="Back to Test Me" style="width: 44px; height: 44px; border-radius: 22px; background: #FFFFFF; display: flex; align-items: center; justify-content: center; box-shadow: 0 2px 8px rgba(210,105,58,.14); flex-shrink: 0">
 <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#2A2640" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"></path></svg>
 </a>
 <div style="flex-grow: 1; display: flex; flex-direction: column; gap: 6px">
@@ -174,7 +174,7 @@ a{color:#A8451B}a:hover{color:#863512}
 </sc-if>
 
 <sc-if value="{{canNextScreen}}" hint-placeholder-val="{{ false }}">
-<a href="TestMeFeedback.dc.html" style="height: 52px; border-radius: 16px; background: #B5481B; color: #FFFFFF; text-decoration: none; display: flex; align-items: center; justify-content: center; font: 600 16px Inter, sans-serif; box-shadow: 0 6px 16px rgba(181,72,27,.24)">Next: Grammar gap-fill</a>
+<a href="{{nextScreenHref}}" style="height: 52px; border-radius: 16px; background: #B5481B; color: #FFFFFF; text-decoration: none; display: flex; align-items: center; justify-content: center; font: 600 16px Inter, sans-serif; box-shadow: 0 6px 16px rgba(181,72,27,.24)">Next: Grammar gap-fill</a>
 </sc-if>
 </div>
 
@@ -342,8 +342,8 @@ function testMeReadQuizSize() {
   var raw = readSession('testMe.quizSize');
   return (raw === 5 || raw === 10 || raw === 20) ? raw : 10;
 }
-var LETTERS = ['A', 'B', 'C'];
-var QUESTIONS_BY_LEVEL = {
+// Quick Quiz questions per level (TestMeQuiz); each one's skillHeader names the skill it practises.
+var TESTME_QUIZ_QUESTIONS = {
   1: [
     {
       kind: 'mcq', dest: 'vocab', grammarId: 'G1-012', showPinyin: true, showOptPinyin: true,
@@ -457,7 +457,7 @@ var QUESTIONS_BY_LEVEL = {
     {
       kind: 'order', dest: 'retest', grammarId: 'G2-061', showPinyin: true,
       skillHeader: 'Sentences',
-      instruction: 'Arrange the words into a 比 (bǐ) comparison',
+      instruction: 'Arrange the words into a 比 (bǐ) comparison: "My older brother is taller than me."',
       revealPinyin: 'Gēge bǐ wǒ gāo.',
       revealEnglish: 'My older brother is taller than me.',
       pool: ['高', '哥哥', '我', '比'],
@@ -474,12 +474,12 @@ var QUESTIONS_BY_LEVEL = {
     {
       kind: 'mcq', dest: 'vocab', grammarId: '', showPinyin: false, showOptPinyin: false,
       skillHeader: 'Vocabulary',
-      beforeGap: '下个星期我',
-      afterGap: '去图书馆准备考试。',
+      beforeGap: '我',
+      afterGap: '下个星期去图书馆准备考试。',
       gapPinyin: '',
       instruction: 'Pick the word that fits the sentence',
-      revealPinyin: 'Xià gè xīngqī wǒ juédìng qù túshūguǎn zhǔnbèi kǎoshì.',
-      revealEnglish: 'Next week I decided to go to the library to prepare for the exam.',
+      revealPinyin: 'Wǒ juédìng xià gè xīngqī qù túshūguǎn zhǔnbèi kǎoshì.',
+      revealEnglish: 'I have decided to go to the library next week to prepare for the exam.',
       correct: 0,
       options: [
         { word: '决定', pinyin: 'juédìng', meaning: 'to decide',
@@ -533,18 +533,77 @@ var QUESTIONS_BY_LEVEL = {
     }
   ]
 };
+// The Quick Quiz skill toggles: HSK 1–2 practise pinyin, HSK 3+ characters (docs/test-me.md, Quick Quiz).
+var TESTME_QUIZ_SKILLS = {
+  low: [
+  { id: 'reading', label: 'Reading & Vocab' },
+  { id: 'pinyin', label: 'Pinyin & Tones' },
+  { id: 'grammar', label: 'Sentences' },
+  { id: 'listening', label: 'Listening' }
+],
+  std: [
+  { id: 'reading', label: 'Reading & Vocab' },
+  { id: 'grammar', label: 'Grammar & Order' },
+  { id: 'listening', label: 'Listening' },
+  { id: 'chars', label: 'Chars & Writing' }
+]
+};
+// Which toggle a question belongs to, by the skill header it shows.
+var TESTME_SKILL_OF_HEADER = {
+  'Reading & Vocab': 'reading', 'Vocabulary': 'reading', 'Pinyin & Tones': 'pinyin', 'Characters': 'chars',
+  'Sentences': 'grammar', 'Grammar': 'grammar', 'Grammar & Order': 'grammar', 'Listening': 'listening'
+};
+function testMeSkillDefs(level) {
+  return level <= 2 ? TESTME_QUIZ_SKILLS.low : TESTME_QUIZ_SKILLS.std;
+}
+// The skills ticked on the hub (testMe.skills, a list of ids), as { id: true }. Only ids of this level's toggles
+// count; nothing valid (or nothing ticked) means every skill, as the hub starts.
+function testMeReadSkills(level) {
+  var ids = testMeSkillDefs(level).map(function (d) { return d.id; });
+  var raw = readSession('testMe.skills');
+  var on = Array.isArray(raw) ? raw.filter(function (id) { return ids.indexOf(id) !== -1; }) : [];
+  var picked = on.length ? on : ids;
+  var out = {};
+  picked.forEach(function (id) { out[id] = true; });
+  return out;
+}
+// The level's Quick Quiz questions whose skill is ticked.
+function testMeQuizQuestions(level, skills) {
+  return TESTME_QUIZ_QUESTIONS[level].filter(function (q) { return !!skills[TESTME_SKILL_OF_HEADER[q.skillHeader]]; });
+}
+// The Quick Quiz screens in order, keeping only those with a ticked skill: the question set (TestMeQuiz), the
+// sentence/grammar item (TestMeFeedback, skill 'grammar') and the listening item (TestMeListen); then the results.
+function testMeQuizFlow(level, skills) {
+  var flow = [];
+  if (testMeQuizQuestions(level, skills).length) flow.push('TestMeQuiz.dc.html');
+  if (skills.grammar) flow.push('TestMeFeedback.dc.html');
+  if (skills.listening) flow.push('TestMeListen.dc.html');
+  flow.push('TestMeResults.dc.html');
+  return flow;
+}
+// The screen after (step 1) or before (step -1) `file` in the flow: before the first screen is the hub.
+function testMeQuizStep(level, skills, file, step) {
+  var flow = testMeQuizFlow(level, skills);
+  var i = flow.indexOf(file);
+  if (i === -1) return step > 0 ? flow[0] : 'TestMe.dc.html';
+  var j = i + step;
+  return j < 0 ? 'TestMe.dc.html' : flow[Math.min(j, flow.length - 1)];
+}
+var LETTERS = ['A', 'B', 'C'];
 function quizLevelOf() {
   var lv = testMeReadLevel();
-  return QUESTIONS_BY_LEVEL[lv] ? lv : PROFILE_LEVEL;
+  return TESTME_QUIZ_QUESTIONS[lv] ? lv : PROFILE_LEVEL;
 }
 class Component extends DCLogic {
   constructor(p) {
     super(p);
     this.unwatchLevel = null;
     this.unwatchSize = null;
+    this.unwatchSkills = null;
     this.state = {
       level: quizLevelOf(),
       quizSize: testMeReadQuizSize(),
+      skills: testMeReadSkills(quizLevelOf()),
       idx: 0, picked: null, skipped: false, orderPicked: [], orderChecked: false, saved: {}
     };
     this.dontKnow = () => this.setState({ picked: -1, skipped: true, orderChecked: true });
@@ -560,7 +619,10 @@ class Component extends DCLogic {
   componentDidMount() {
     var self = this;
     this.unwatchLevel = watchSession('testMe.level', function () {
-      self.setState({ level: quizLevelOf(), idx: 0, picked: null, skipped: false, orderPicked: [], orderChecked: false, saved: {} });
+      self.setState({ level: quizLevelOf(), skills: testMeReadSkills(quizLevelOf()), idx: 0, picked: null, skipped: false, orderPicked: [], orderChecked: false, saved: {} });
+    });
+    this.unwatchSkills = watchSession('testMe.skills', function () {
+      self.setState({ skills: testMeReadSkills(self.state.level), idx: 0, picked: null, skipped: false, orderPicked: [], orderChecked: false, saved: {} });
     });
     this.unwatchSize = watchSession('testMe.quizSize', function () {
       self.setState({ quizSize: testMeReadQuizSize() });
@@ -569,10 +631,13 @@ class Component extends DCLogic {
   componentWillUnmount() {
     if (this.unwatchLevel) this.unwatchLevel();
     if (this.unwatchSize) this.unwatchSize();
+    if (this.unwatchSkills) this.unwatchSkills();
   }
   renderVals() {
     var self = this, st = this.state;
-    var questions = QUESTIONS_BY_LEVEL[st.level];
+    // Only the ticked skills' questions; opened on its own with none of them ticked, the screen shows them all.
+    var ticked = testMeQuizQuestions(st.level, st.skills);
+    var questions = ticked.length ? ticked : TESTME_QUIZ_QUESTIONS[st.level];
     var q = questions[st.idx];
     var isMcq = q.kind === 'mcq';
     var isOrder = q.kind === 'order';
@@ -660,6 +725,8 @@ class Component extends DCLogic {
     var fullOrderBuilt = isOrder && st.orderPicked.length === q.pool.length;
     var showPromptPinyin = isMcq && !!q.showPinyin;
     return {
+      nextScreenHref: testMeQuizStep(st.level, st.skills, 'TestMeQuiz.dc.html', 1),
+      backHref: testMeQuizStep(st.level, st.skills, 'TestMeQuiz.dc.html', -1),
       levelLabel: levelById(st.level).label,
       skillHeader: q.skillHeader,
       progressText: qNum + ' / ' + st.quizSize,

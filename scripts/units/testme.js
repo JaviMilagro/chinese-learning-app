@@ -182,6 +182,19 @@ var TESTME_LAST_MOCKS = {
       { label: 'Reading · matching', correct: 8, total: 10 },
       { label: 'Reading · gaps & ★', correct: 6, total: 10 }
     ],
+    // The mini mock is scored on its own items (6 + 6), not the full paper's parts.
+    mini: {
+      sections: [
+        { id: 'L', name: 'Listening', score: 67 },
+        { id: 'R', name: 'Reading', score: 83 }
+      ],
+      parts: [
+        { label: 'Listening · pictures', correct: 2, total: 3 },
+        { label: 'Listening · Q&A', correct: 2, total: 3 },
+        { label: 'Reading · matching', correct: 3, total: 3 },
+        { label: 'Reading · gaps & ★', correct: 2, total: 3 }
+      ]
+    },
     missed: [
       { id: 'h1_ben', word: '本', pinyin: 'běn', part: 'Reading · word bank', dest: 'vocab', grammarId: 'G1-012',
         note: 'measure word for books — 一本书 (yì běn shū)' },
@@ -208,6 +221,20 @@ var TESTME_LAST_MOCKS = {
       { label: 'Reading · ★ questions', correct: 4, total: 5 },
       { label: 'Writing', sectionId: 'W' }
     ],
+    mini: {
+      sections: [
+        { id: 'L', name: 'Listening', score: 71 },
+        { id: 'R', name: 'Reading', score: 71 },
+        { id: 'W', name: 'Writing', score: 67 }
+      ],
+      parts: [
+        { label: 'Listening · pictures', correct: 3, total: 4 },
+        { label: 'Listening · dialogues', correct: 2, total: 3 },
+        { label: 'Reading · matching & gaps', correct: 4, total: 5 },
+        { label: 'Reading · ★ questions', correct: 1, total: 2 },
+        { label: 'Writing', sectionId: 'W' }
+      ]
+    },
     missed: [
       { id: 'h2_jieshao', word: '介绍', pinyin: 'jièshào', part: 'Reading · word bank', dest: 'vocab', grammarId: null,
         note: 'to introduce — 介绍一下 (jièshào yíxià)' },
@@ -230,9 +257,26 @@ var TESTME_LAST_MOCKS = {
     parts: [
       { label: 'Listening · pictures', correct: 8, total: 10 },
       { label: 'Dialogues & talks', correct: 11, total: 20 },
+      { label: 'Reading · reply match', correct: 6, total: 10 },
       { label: 'Reading · word bank', correct: 5, total: 10 },
+      { label: 'Reading · ★ reading', correct: 6, total: 10 },
       { label: 'Writing', sectionId: 'W' }
     ],
+    mini: {
+      sections: [
+        { id: 'L', name: 'Listening', score: 63 },
+        { id: 'R', name: 'Reading', score: 63 },
+        { id: 'W', name: 'Writing', score: 50 }
+      ],
+      parts: [
+        { label: 'Listening · pictures', correct: 3, total: 4 },
+        { label: 'Dialogues & talks', correct: 2, total: 4 },
+        { label: 'Reading · reply match', correct: 2, total: 3 },
+        { label: 'Reading · word bank', correct: 1, total: 2 },
+        { label: 'Reading · ★ reading', correct: 2, total: 3 },
+        { label: 'Writing', sectionId: 'W' }
+      ]
+    },
     missed: [
       { id: 'tigao', word: '提高', pinyin: 'tígāo', part: 'Reading · word bank', dest: 'vocab', grammarId: null,
         note: 'to improve / raise' },
@@ -415,3 +459,267 @@ function testMeStartSectionClock(screen) {
   }, 1000);
   return function stop() { clearInterval(timer); };
 }
+
+// @unit TESTME_QUIZ_QUESTIONS
+// Quick Quiz questions per level (TestMeQuiz); each one's skillHeader names the skill it practises.
+var TESTME_QUIZ_QUESTIONS = {
+  1: [
+    {
+      kind: 'mcq', dest: 'vocab', grammarId: 'G1-012', showPinyin: true, showOptPinyin: true,
+      skillHeader: 'Reading & Vocab',
+      beforeTokens: [{ py: 'Wǒ', zh: '我' }, { py: 'mǎi', zh: '买' }, { py: 'le', zh: '了' }, { py: 'yì', zh: '一' }],
+      afterTokens: [{ py: 'shū', zh: '书' }, { py: '', zh: '。' }],
+      gapPinyin: '',
+      instruction: 'Pick the measure word for books',
+      revealPinyin: 'Wǒ mǎi le yì běn shū.',
+      revealEnglish: 'I bought a book.',
+      correct: 0,
+      options: [
+        { word: '本', pinyin: 'běn', meaning: 'measure word for books',
+          fbTitle: 'Right measure word!',
+          fb: '本 (běn) counts books and notebooks: 一本书 (yì běn shū, one book).' },
+        { word: '块', pinyin: 'kuài', meaning: 'yuan / piece',
+          fbTitle: 'Used for money or pieces',
+          fb: '块 (kuài) is for prices like 五块钱 (wǔ kuài qián) or pieces. Books take 本 (běn): 一本书 (yì běn shū).' },
+        { word: '口', pinyin: 'kǒu', meaning: 'measure word for family members',
+          fbTitle: 'Used for family size',
+          fb: '口 (kǒu) counts people in a family, like 三口人 (sān kǒu rén). Books take 本 (běn).' }
+      ],
+      skipFb: '本 (běn) is the measure word for books: 我买了一本书 (Wǒ mǎi le yì běn shū).'
+    },
+    {
+      kind: 'mcq', dest: 'vocab', grammarId: 'G1-070', showPinyin: true, showOptPinyin: false,
+      skillHeader: 'Pinyin & Tones',
+      beforeTokens: [{ py: 'Xiànzài', zh: '现在' }, { py: 'jiǔ', zh: '九' }, { py: 'diǎn', zh: '点' }],
+      afterTokens: [{ py: '', zh: '。' }],
+      gapPinyin: 'bàn',
+      instruction: 'Pick the character matching the pinyin bàn',
+      revealPinyin: 'Xiànzài jiǔ diǎn bàn.',
+      revealEnglish: 'It is half past nine now.',
+      correct: 0,
+      options: [
+        { word: '半', pinyin: 'bàn', meaning: 'half; half past',
+          fbTitle: 'Spot on!',
+          fb: '半 (bàn, 4th tone) means "half": 九点半 (jiǔ diǎn bàn, 9:30).' },
+        { word: '百', pinyin: 'bǎi', meaning: 'hundred',
+          fbTitle: 'Different final and tone',
+          fb: '百 (bǎi, 3rd tone) means "hundred". "Half past" is 半 (bàn): 九点半 (jiǔ diǎn bàn).' },
+        { word: '八', pinyin: 'bā', meaning: 'eight',
+          fbTitle: 'Different tone and final',
+          fb: '八 (bā, 1st tone) means "eight". "Half past nine" uses 半 (bàn): 九点半 (jiǔ diǎn bàn).' }
+      ],
+      skipFb: '九点半 (jiǔ diǎn bàn) means half past nine. 半 (bàn) is 4th tone; 百 (bǎi) is 3rd tone; 八 (bā) is 1st tone.'
+    },
+    {
+      kind: 'order', dest: 'retest', grammarId: 'G1-021', showPinyin: true,
+      skillHeader: 'Sentences',
+      instruction: 'Arrange the words into a sentence with 在 (zài)',
+      revealPinyin: 'Wǒ zài xuéxiào kànshū.',
+      revealEnglish: 'I read books at school.',
+      pool: ['看书', '学校', '我', '在'],
+      poolPy: { '看书': 'kànshū', '学校': 'xuéxiào', '我': 'wǒ', '在': 'zài' },
+      correctOrder: ['我', '在', '学校', '看书'],
+      rightTitle: 'Clean 在 (zài) word order!',
+      rightFb: 'Location goes before the verb: 我 (wǒ) + 在 (zài) + 学校 (xuéxiào) + 看书 (kànshū).',
+      wrongTitle: 'Put 在 (zài) + place before the verb',
+      wrongFb: 'In Chinese, 在 (zài) + place comes before the action: 我在学校看书 (Wǒ zài xuéxiào kànshū).',
+      skipFb: 'Pattern: Subject + 在 (zài) + Place + Verb → 我在学校看书 (Wǒ zài xuéxiào kànshū).'
+    }
+  ],
+  2: [
+    {
+      kind: 'mcq', dest: 'vocab', grammarId: 'G2-061', showPinyin: true, showOptPinyin: true,
+      skillHeader: 'Reading & Vocab',
+      beforeTokens: [{ py: 'Jīntiān', zh: '今天' }, { py: 'de', zh: '的' }, { py: 'tiānqì', zh: '天气' }],
+      afterTokens: [{ py: 'zuótiān', zh: '昨天' }, { py: 'lěng', zh: '冷' }, { py: '', zh: '。' }],
+      gapPinyin: '',
+      instruction: 'Pick the word that compares today and yesterday',
+      revealPinyin: 'Jīntiān de tiānqì bǐ zuótiān lěng.',
+      revealEnglish: "Today's weather is colder than yesterday's.",
+      correct: 0,
+      options: [
+        { word: '比', pinyin: 'bǐ', meaning: 'compared with / than',
+          fbTitle: 'Right comparison word!',
+          fb: 'A 比 (bǐ) B + Adjective compares two things: 今天的天气比昨天冷 (Jīntiān de tiānqì bǐ zuótiān lěng).' },
+        { word: '从', pinyin: 'cóng', meaning: 'from',
+          fbTitle: 'Marks a starting point',
+          fb: '从 (cóng) means "from" (a place or time). To compare two things, use 比 (bǐ).' },
+        { word: '往', pinyin: 'wǎng', meaning: 'toward',
+          fbTitle: 'Marks direction',
+          fb: '往 (wǎng) gives direction, like 往左走 (wǎng zuǒ zǒu). Comparisons use 比 (bǐ).' }
+      ],
+      skipFb: 'Use 比 (bǐ) to compare: 今天的天气比昨天冷 (Jīntiān de tiānqì bǐ zuótiān lěng).'
+    },
+    {
+      kind: 'mcq', dest: 'writing', grammarId: '', showPinyin: true, showOptPinyin: false,
+      skillHeader: 'Pinyin & Tones',
+      beforeTokens: [{ py: 'Wǒmen', zh: '我们' }, { py: 'yìqǐ', zh: '一起' }],
+      afterTokens: [{ py: 'nián', zh: '年' }, { py: '', zh: '。' }],
+      gapPinyin: 'guò',
+      instruction: 'Pick the matching HSK 2 handwriting character',
+      revealPinyin: 'Wǒmen yìqǐ guònián.',
+      revealEnglish: 'We celebrate the New Year together.',
+      correct: 0,
+      options: [
+        { word: '过', pinyin: 'guò', meaning: 'to spend / celebrate (过年 guònián · HSK 2 handwriting)',
+          fbTitle: 'Spot on!',
+          fb: '过 (guò, 6 strokes) is on the HSK 2 handwriting list and forms 过年 (guònián, celebrate the New Year).' },
+        { word: '国', pinyin: 'guó', meaning: 'country (中国 Zhōngguó)',
+          fbTitle: '2nd tone guó, not 4th tone guò',
+          fb: '国 (guó) means "country", as in 中国 (Zhōngguó). 过年 (guònián) uses 过 (guò).' },
+        { word: '贵', pinyin: 'guì', meaning: 'expensive',
+          fbTitle: 'Different final guì',
+          fb: '贵 (guì) means "expensive". "Spend/celebrate the New Year" is 过年 (guònián) with 过 (guò).' }
+      ],
+      skipFb: '过年 (guònián, celebrate the New Year) uses 过 (guò, 6 strokes, HSK 2 handwriting).'
+    },
+    {
+      kind: 'order', dest: 'retest', grammarId: 'G2-061', showPinyin: true,
+      skillHeader: 'Sentences',
+      instruction: 'Arrange the words into a 比 (bǐ) comparison: "My older brother is taller than me."',
+      revealPinyin: 'Gēge bǐ wǒ gāo.',
+      revealEnglish: 'My older brother is taller than me.',
+      pool: ['高', '哥哥', '我', '比'],
+      poolPy: { '高': 'gāo', '哥哥': 'gēge', '我': 'wǒ', '比': 'bǐ' },
+      correctOrder: ['哥哥', '比', '我', '高'],
+      rightTitle: 'Clean 比 (bǐ) comparison!',
+      rightFb: 'Comparison pattern: A (哥哥 gēge) + 比 (bǐ) + B (我 wǒ) + Adjective (高 gāo).',
+      wrongTitle: 'Check A + 比 (bǐ) + B + Adjective',
+      wrongFb: 'Put the adjective at the end after 比 (bǐ) + B: 哥哥比我高 (Gēge bǐ wǒ gāo).',
+      skipFb: 'Pattern: A + 比 (bǐ) + B + Adjective → 哥哥比我高 (Gēge bǐ wǒ gāo).'
+    }
+  ],
+  3: [
+    {
+      kind: 'mcq', dest: 'vocab', grammarId: '', showPinyin: false, showOptPinyin: false,
+      skillHeader: 'Vocabulary',
+      beforeGap: '我',
+      afterGap: '下个星期去图书馆准备考试。',
+      gapPinyin: '',
+      instruction: 'Pick the word that fits the sentence',
+      revealPinyin: 'Wǒ juédìng xià gè xīngqī qù túshūguǎn zhǔnbèi kǎoshì.',
+      revealEnglish: 'I have decided to go to the library next week to prepare for the exam.',
+      correct: 0,
+      options: [
+        { word: '决定', pinyin: 'juédìng', meaning: 'to decide',
+          fbTitle: 'Right verb!',
+          fb: '决定 (juédìng) means "to decide": 决 (jué, decide) + 定 (dìng, set). It naturally takes a verb phrase like 去图书馆 (qù túshūguǎn).' },
+        { word: '解决', pinyin: 'jiějué', meaning: 'to solve',
+          fbTitle: 'Shared character 决 (jué)',
+          fb: '解决 (jiějué) means "to solve" (a problem), not "to decide" on an action. Use 决定 (juédìng) before 去图书馆 (qù túshūguǎn).' },
+        { word: '同意', pinyin: 'tóngyì', meaning: 'to agree',
+          fbTitle: 'Needs someone else’s idea',
+          fb: '同意 (tóngyì) means "to agree" with a proposal. Choosing your own study plan takes 决定 (juédìng, to decide).' }
+      ],
+      skipFb: '决定 (juédìng, to decide) fits a personal plan. Contrast with 解决 (jiějué, to solve) and 同意 (tóngyì, to agree).'
+    },
+    {
+      kind: 'mcq', dest: 'writing', grammarId: '', showPinyin: false, showOptPinyin: false,
+      skillHeader: 'Characters',
+      beforeGap: '今天房间很干',
+      afterGap: '，非常舒服。',
+      gapPinyin: 'jìng',
+      instruction: 'Pick the matching HSK 3 handwriting character',
+      revealPinyin: 'Jīntiān fángjiān hěn gānjìng, fēicháng shūfu.',
+      revealEnglish: 'Today the room is very clean and comfortable.',
+      correct: 0,
+      options: [
+        { word: '净', pinyin: 'jìng', meaning: 'clean (干净 gānjìng · HSK 3 handwriting)',
+          fbTitle: 'Spot on!',
+          fb: '净 (jìng) has the ice radical 冫 (liǎngdiǎnshuǐ, two dots) and forms 干净 (gānjìng, clean). It is on the HSK 3 handwriting list (8 strokes).' },
+        { word: '静', pinyin: 'jìng', meaning: 'quiet, still (安静 ānjìng)',
+          fbTitle: 'Same sound jìng, different meaning',
+          fb: '静 (jìng) means "still/quiet", as in 安静 (ānjìng). After 干 (gān), "clean" uses 净 (jìng) with the ice radical 冫 (liǎngdiǎnshuǐ): 干净 (gānjìng).' },
+        { word: '境', pinyin: 'jìng', meaning: 'place, environment (环境 huánjìng)',
+          fbTitle: 'Watch the 土 (tǔ) radical',
+          fb: '境 (jìng) has the earth radical 土 (tǔ, place), used in 环境 (huánjìng, environment). "Clean" is 干净 (gānjìng).' }
+      ],
+      skipFb: '干净 (gānjìng, clean) uses 净 (jìng, ice radical 冫 liǎngdiǎnshuǐ). Contrast with 安静 (ānjìng, quiet) and 环境 (huánjìng, environment).'
+    },
+    {
+      kind: 'order', dest: 'retest', grammarId: 'G3-067', showPinyin: false,
+      skillHeader: 'Grammar',
+      instruction: 'Arrange the words into a 把 (bǎ) sentence',
+      revealPinyin: 'Qǐng bǎ shǒujī fàng zài zhuōzi shàng.',
+      revealEnglish: 'Please put your phone on the table.',
+      pool: ['手机', '把', '桌子上', '请', '放在'],
+      correctOrder: ['请', '把', '手机', '放在', '桌子上'],
+      rightTitle: 'Clean 把 (bǎ) word order!',
+      rightFb: '把 (bǎ) sentence: Subject + 把 (bǎ) + Object (手机 shǒujī) + Verb + 在/到 (zài/dào) + Place (放在桌子上 fàng zài zhuōzi shàng).',
+      wrongTitle: 'Check 把 (bǎ) + Object + Verb + 在 (zài)',
+      wrongFb: 'A 把 (bǎ) sentence puts the object right after 把 (bǎ) and the location after 放在 (fàng zài): 请把手机放在桌子上 (Qǐng bǎ shǒujī fàng zài zhuōzi shàng).',
+      skipFb: '把 (bǎ) sentence: 请 (qǐng) + 把 (bǎ) + 手机 (shǒujī) + 放在 (fàng zài) + 桌子上 (zhuōzi shàng).'
+    }
+  ]
+};
+
+// @unit TESTME_QUIZ_SKILLS
+// The Quick Quiz skill toggles: HSK 1–2 practise pinyin, HSK 3+ characters (docs/test-me.md, Quick Quiz).
+var TESTME_QUIZ_SKILLS = {
+  low: [
+  { id: 'reading', label: 'Reading & Vocab' },
+  { id: 'pinyin', label: 'Pinyin & Tones' },
+  { id: 'grammar', label: 'Sentences' },
+  { id: 'listening', label: 'Listening' }
+],
+  std: [
+  { id: 'reading', label: 'Reading & Vocab' },
+  { id: 'grammar', label: 'Grammar & Order' },
+  { id: 'listening', label: 'Listening' },
+  { id: 'chars', label: 'Chars & Writing' }
+]
+};
+
+// @unit TESTME_SKILL_OF_HEADER
+// Which toggle a question belongs to, by the skill header it shows.
+var TESTME_SKILL_OF_HEADER = {
+  'Reading & Vocab': 'reading', 'Vocabulary': 'reading', 'Pinyin & Tones': 'pinyin', 'Characters': 'chars',
+  'Sentences': 'grammar', 'Grammar': 'grammar', 'Grammar & Order': 'grammar', 'Listening': 'listening'
+};
+
+// @unit testMeSkillDefs
+function testMeSkillDefs(level) {
+  return level <= 2 ? TESTME_QUIZ_SKILLS.low : TESTME_QUIZ_SKILLS.std;
+}
+
+// @unit testMeReadSkills
+// The skills ticked on the hub (testMe.skills, a list of ids), as { id: true }. Only ids of this level's toggles
+// count; nothing valid (or nothing ticked) means every skill, as the hub starts.
+function testMeReadSkills(level) {
+  var ids = testMeSkillDefs(level).map(function (d) { return d.id; });
+  var raw = readSession('testMe.skills');
+  var on = Array.isArray(raw) ? raw.filter(function (id) { return ids.indexOf(id) !== -1; }) : [];
+  var picked = on.length ? on : ids;
+  var out = {};
+  picked.forEach(function (id) { out[id] = true; });
+  return out;
+}
+
+// @unit testMeQuizQuestions
+// The level's Quick Quiz questions whose skill is ticked.
+function testMeQuizQuestions(level, skills) {
+  return TESTME_QUIZ_QUESTIONS[level].filter(function (q) { return !!skills[TESTME_SKILL_OF_HEADER[q.skillHeader]]; });
+}
+
+// @unit testMeQuizFlow
+// The Quick Quiz screens in order, keeping only those with a ticked skill: the question set (TestMeQuiz), the
+// sentence/grammar item (TestMeFeedback, skill 'grammar') and the listening item (TestMeListen); then the results.
+function testMeQuizFlow(level, skills) {
+  var flow = [];
+  if (testMeQuizQuestions(level, skills).length) flow.push('TestMeQuiz.dc.html');
+  if (skills.grammar) flow.push('TestMeFeedback.dc.html');
+  if (skills.listening) flow.push('TestMeListen.dc.html');
+  flow.push('TestMeResults.dc.html');
+  return flow;
+}
+
+// @unit testMeQuizStep
+// The screen after (step 1) or before (step -1) `file` in the flow: before the first screen is the hub.
+function testMeQuizStep(level, skills, file, step) {
+  var flow = testMeQuizFlow(level, skills);
+  var i = flow.indexOf(file);
+  if (i === -1) return step > 0 ? flow[0] : 'TestMe.dc.html';
+  var j = i + step;
+  return j < 0 ? 'TestMe.dc.html' : flow[Math.min(j, flow.length - 1)];
+}
+

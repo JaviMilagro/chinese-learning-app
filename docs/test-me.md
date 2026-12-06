@@ -160,6 +160,7 @@ Picks travel across Design Canvas screens via the shared `writeSession` / `readS
 | `testMe.mockLength` | `'full'` \| `'mini'` (fallback `'full'`) | `TestMe.dc.html` (`Full Mock` / `Mini Mock` radios, Mock links), `TestMeMockIntro.dc.html` | `TestMe.dc.html`, `TestMeMockIntro.dc.html`, every `TestMeMock*.dc.html` screen |
 | `testMe.delivery` | `'paper'` \| `'computer'` (fallback `'paper'`, or `'computer'` when `computerOnly`) | `TestMeMockIntro.dc.html` (`Paper` / `Computer` radios and `Begin Section 1`) | `TestMeMockIntro.dc.html`, `TestMeMockTransition.dc.html`, `TestMeMockWriteChar.dc.html` |
 | `testMe.quizSize` | `5` \| `10` \| `20` (fallback `10`) | `TestMe.dc.html` (question-count buttons and Quick Quiz links) | `TestMe.dc.html`, `TestMeQuiz.dc.html`, `TestMeFeedback.dc.html`, `TestMeListen.dc.html` |
+| `testMe.skills` | List of the ticked Quick Quiz skill ids (`TESTME_QUIZ_SKILLS`: HSK 1–2 `reading`, `pinyin`, `grammar`, `listening`; HSK 3+ `reading`, `grammar`, `listening`, `chars`); nothing valid means all | `TestMe.dc.html` (each toggle and `Start … quiz`); `null` on `Retest` and `Last quiz` | `TestMe.dc.html`, `TestMeQuiz.dc.html` (serves only ticked skills' questions), `TestMeFeedback.dc.html`, `TestMeListen.dc.html`; `testMeQuizFlow` skips a screen whose skill is off (Quiz → grammar item → listening item → results) |
 
 ---
 

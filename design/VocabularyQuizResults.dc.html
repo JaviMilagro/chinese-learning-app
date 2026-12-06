@@ -627,7 +627,12 @@ class Component extends DCLogic {
       quizResult: vocabQuizResultFrom(readSession('vocabulary.quizResult'), level),
       playing: ''
     };
-    this.openReview = () => { writeSession('vocabulary.level', this.state.level); };
+    this.openReview = () => {
+      writeSession('vocabulary.level', this.state.level);
+      // Review puts the words just missed first (docs/vocabulary.md, Quiz results).
+      var missed = vocabQuizResultFrom(readSession('vocabulary.quizResult'), this.state.level).missed;
+      writeSession('vocabulary.reviewFocus', { level: this.state.level, words: missed.map(function (m) { return { word: m.word, level: m.level }; }) });
+    };
     this.openPlayAgain = () => {
       writeSession('vocabulary.level', this.state.level);
       writeSession('vocabulary.quizResult', null);
