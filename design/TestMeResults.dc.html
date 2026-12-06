@@ -151,6 +151,7 @@ var LEVELS = [
   { level: 7, label: 'HSK 7–9', words: 11000 }
 ];
 var PROFILE_LEVEL = 3; // session fixture: set by OnboardingLevel.dc.html (the learner's level; a level picked in a hub overrides it)
+var HIGHEST_UNLOCKED = 3; // session fixture: set by ProfileLevels.dc.html (the highest level a passed mock has unlocked)
 function levelById(id) {
   var hit = LEVELS.find(function (l) { return l.level === id; });
   if (!hit) throw new Error('Unknown HSK level: ' + id);
@@ -337,7 +338,7 @@ var TESTME_LAST_QUIZZES = {
       { name: 'Chars & Writing', correct: 1, total: 2 }
     ],
     missed: [
-      { id: 'huozhe', word: '或者', pinyin: 'huòzhě', tag: 'Grammar', grammarId: 'G3-029', relatedGrammarId: 'G2-056', dest: 'retest',
+      { id: 'huozhe', word: '或者', pinyin: 'huòzhě', tag: 'Grammar', grammarId: 'G3-029', dest: 'retest',
         note: 'Picked 还是 (háishi) — 或者 (huòzhě) links alternatives in statements; 还是 (háishi) is for choice questions.' },
       { id: 'jing', word: '净', pinyin: 'jìng', tag: 'Character', dest: 'writing',
         note: 'Picked 静 (jìng, quiet) — 干净 (gānjìng, clean) uses 净 (jìng, ice radical 冫 liǎngdiǎnshuǐ).' },
@@ -347,10 +348,11 @@ var TESTME_LAST_QUIZZES = {
     initialSent: { huozhe: true, jing: false, jueding: false }
   }
 };
-function testMeReadLevel(fallback) {
+// The level the Test Me hub handed over (testMe.level), valid only if it is unlocked (1..HIGHEST_UNLOCKED);
+// otherwise the profile level.
+function testMeReadLevel() {
   var raw = readSession('testMe.level');
-  var fb = fallback !== undefined ? fallback : PROFILE_LEVEL;
-  return (typeof raw === 'number' && TESTME_BLUEPRINTS[raw]) ? raw : fb;
+  return (typeof raw === 'number' && raw >= 1 && raw <= HIGHEST_UNLOCKED && TESTME_BLUEPRINTS[raw]) ? raw : PROFILE_LEVEL;
 }
 function testMeFmtElapsed(sec) {
   var m = Math.floor(sec / 60);
@@ -360,7 +362,7 @@ function testMeFmtElapsed(sec) {
 var RING_RADIUS = 31;
 var RING_CIRC = +(2 * Math.PI * RING_RADIUS).toFixed(1);
 function resultsLevelOf() {
-  var lv = testMeReadLevel(PROFILE_LEVEL);
+  var lv = testMeReadLevel();
   return TESTME_LAST_QUIZZES[lv] ? lv : PROFILE_LEVEL;
 }
 class Component extends DCLogic {

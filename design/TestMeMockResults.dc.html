@@ -193,6 +193,7 @@ var LEVELS = [
   { level: 7, label: 'HSK 7–9', words: 11000 }
 ];
 var PROFILE_LEVEL = 3; // session fixture: set by OnboardingLevel.dc.html (the learner's level; a level picked in a hub overrides it)
+var HIGHEST_UNLOCKED = 3; // session fixture: set by ProfileLevels.dc.html (the highest level a passed mock has unlocked)
 function levelById(id) {
   var hit = LEVELS.find(function (l) { return l.level === id; });
   if (!hit) throw new Error('Unknown HSK level: ' + id);
@@ -409,10 +410,11 @@ var TESTME_LAST_MOCKS = {
     initialSent: { tigao: true, zhong: false, r2q44: true }
   }
 };
-function testMeReadLevel(fallback) {
+// The level the Test Me hub handed over (testMe.level), valid only if it is unlocked (1..HIGHEST_UNLOCKED);
+// otherwise the profile level.
+function testMeReadLevel() {
   var raw = readSession('testMe.level');
-  var fb = fallback !== undefined ? fallback : PROFILE_LEVEL;
-  return (typeof raw === 'number' && TESTME_BLUEPRINTS[raw]) ? raw : fb;
+  return (typeof raw === 'number' && raw >= 1 && raw <= HIGHEST_UNLOCKED && TESTME_BLUEPRINTS[raw]) ? raw : PROFILE_LEVEL;
 }
 function testMeReadMockLength() {
   return readSession('testMe.mockLength') === 'mini' ? 'mini' : 'full';
@@ -423,7 +425,7 @@ function testMeFmtElapsed(sec) {
   return m + 'm ' + (s < 10 ? '0' : '') + s + 's';
 }
 function mockResultsLevelOf() {
-  var lv = testMeReadLevel(PROFILE_LEVEL);
+  var lv = testMeReadLevel();
   return TESTME_LAST_MOCKS[lv] ? lv : PROFILE_LEVEL;
 }
 // Optional section (HSK 1 has no Writing): null is a real answer here.

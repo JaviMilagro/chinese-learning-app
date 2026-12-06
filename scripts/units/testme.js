@@ -292,7 +292,7 @@ var TESTME_LAST_QUIZZES = {
       { name: 'Chars & Writing', correct: 1, total: 2 }
     ],
     missed: [
-      { id: 'huozhe', word: '或者', pinyin: 'huòzhě', tag: 'Grammar', grammarId: 'G3-029', relatedGrammarId: 'G2-056', dest: 'retest',
+      { id: 'huozhe', word: '或者', pinyin: 'huòzhě', tag: 'Grammar', grammarId: 'G3-029', dest: 'retest',
         note: 'Picked 还是 (háishi) — 或者 (huòzhě) links alternatives in statements; 还是 (háishi) is for choice questions.' },
       { id: 'jing', word: '净', pinyin: 'jìng', tag: 'Character', dest: 'writing',
         note: 'Picked 静 (jìng, quiet) — 干净 (gānjìng, clean) uses 净 (jìng, ice radical 冫 liǎngdiǎnshuǐ).' },
@@ -303,10 +303,25 @@ var TESTME_LAST_QUIZZES = {
   }
 };
 // @unit testMeReadLevel
-function testMeReadLevel(fallback) {
+// The level the Test Me hub handed over (testMe.level), valid only if it is unlocked (1..HIGHEST_UNLOCKED);
+// otherwise the profile level.
+function testMeReadLevel() {
   var raw = readSession('testMe.level');
-  var fb = fallback !== undefined ? fallback : PROFILE_LEVEL;
-  return (typeof raw === 'number' && TESTME_BLUEPRINTS[raw]) ? raw : fb;
+  return (typeof raw === 'number' && raw >= 1 && raw <= HIGHEST_UNLOCKED && TESTME_BLUEPRINTS[raw]) ? raw : PROFILE_LEVEL;
+}
+
+// @unit testMeReadMockLevel
+// The same level for a mock section screen. With nothing valid handed over, a screen that is not part of the
+// profile level's mock opens on the lowest unlocked level whose mock includes it, so the canvas shows it with
+// real content; if no unlocked mock includes it, the profile level (the screen then shows its notice).
+function testMeReadMockLevel(screenFile) {
+  var raw = readSession('testMe.level');
+  if (typeof raw === 'number' && raw >= 1 && raw <= HIGHEST_UNLOCKED && TESTME_BLUEPRINTS[raw]) return raw;
+  if (testMeMockNav(PROFILE_LEVEL, screenFile).inFlow) return PROFILE_LEVEL;
+  for (var lv = 1; lv <= HIGHEST_UNLOCKED; lv++) {
+    if (TESTME_MOCK_FLOWS[lv] && testMeMockNav(lv, screenFile).inFlow) return lv;
+  }
+  return PROFILE_LEVEL;
 }
 // @unit testMeReadMockLength
 function testMeReadMockLength() {
@@ -387,4 +402,16 @@ function testMeTimerStyle(secLeft) {
   if (secLeft <= 60) return { bg: '#FDF0EF', border: '#B5333A', col: '#B5333A', stroke: '#B5333A' };
   if (secLeft <= 300) return { bg: '#FFF0E6', border: '#E07A4B', col: '#A8451B', stroke: '#B5481B' };
   return { bg: '#FFFFFF', border: '#F1C4AC', col: '#2A2640', stroke: '#B5481B' };
+}
+
+// @unit testMeStartSectionClock
+// A mock screen's section clock: ticks state.now every second until state.deadline, then stops. Returns stop().
+// Started on mount and again by resetFor (a new level, length or delivery sets a new deadline), so it never stays frozen.
+function testMeStartSectionClock(screen) {
+  var timer = setInterval(function () {
+    var now = Date.now();
+    screen.setState({ now: now });
+    if (remainingSeconds(screen.state.deadline, now) === 0) clearInterval(timer);
+  }, 1000);
+  return function stop() { clearInterval(timer); };
 }

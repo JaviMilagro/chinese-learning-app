@@ -120,6 +120,7 @@ var LEVELS = [
   { level: 7, label: 'HSK 7–9', words: 11000 }
 ];
 var PROFILE_LEVEL = 3; // session fixture: set by OnboardingLevel.dc.html (the learner's level; a level picked in a hub overrides it)
+var HIGHEST_UNLOCKED = 3; // session fixture: set by ProfileLevels.dc.html (the highest level a passed mock has unlocked)
 function levelById(id) {
   var hit = LEVELS.find(function (l) { return l.level === id; });
   if (!hit) throw new Error('Unknown HSK level: ' + id);
@@ -314,10 +315,17 @@ var TESTME_MOCK_FLOWS = {
     { file: 'TestMeMockResults.dc.html', label: 'Score report' }
   ]
 };
-function testMeReadLevel(fallback) {
+// The same level for a mock section screen. With nothing valid handed over, a screen that is not part of the
+// profile level's mock opens on the lowest unlocked level whose mock includes it, so the canvas shows it with
+// real content; if no unlocked mock includes it, the profile level (the screen then shows its notice).
+function testMeReadMockLevel(screenFile) {
   var raw = readSession('testMe.level');
-  var fb = fallback !== undefined ? fallback : PROFILE_LEVEL;
-  return (typeof raw === 'number' && TESTME_BLUEPRINTS[raw]) ? raw : fb;
+  if (typeof raw === 'number' && raw >= 1 && raw <= HIGHEST_UNLOCKED && TESTME_BLUEPRINTS[raw]) return raw;
+  if (testMeMockNav(PROFILE_LEVEL, screenFile).inFlow) return PROFILE_LEVEL;
+  for (var lv = 1; lv <= HIGHEST_UNLOCKED; lv++) {
+    if (TESTME_MOCK_FLOWS[lv] && testMeMockNav(lv, screenFile).inFlow) return lv;
+  }
+  return PROFILE_LEVEL;
 }
 function testMeReadMockLength() {
   return readSession('testMe.mockLength') === 'mini' ? 'mini' : 'full';
@@ -367,6 +375,16 @@ function testMeTimerStyle(secLeft) {
   if (secLeft <= 60) return { bg: '#FDF0EF', border: '#B5333A', col: '#B5333A', stroke: '#B5333A' };
   if (secLeft <= 300) return { bg: '#FFF0E6', border: '#E07A4B', col: '#A8451B', stroke: '#B5481B' };
   return { bg: '#FFFFFF', border: '#F1C4AC', col: '#2A2640', stroke: '#B5481B' };
+}
+// A mock screen's section clock: ticks state.now every second until state.deadline, then stops. Returns stop().
+// Started on mount and again by resetFor (a new level, length or delivery sets a new deadline), so it never stays frozen.
+function testMeStartSectionClock(screen) {
+  var timer = setInterval(function () {
+    var now = Date.now();
+    screen.setState({ now: now });
+    if (remainingSeconds(screen.state.deadline, now) === 0) clearInterval(timer);
+  }, 1000);
+  return function stop() { clearInterval(timer); };
 }
 var SECTION_ID = 'R';
 var SECTION_STARTED_SEC_AGO = 760; // demo fixture
@@ -478,7 +496,7 @@ var PASSAGES_BY_LEVEL = {
   }
 };
 function readingLevelOf() {
-  var lv = testMeReadLevel(PROFILE_LEVEL);
+  var lv = testMeReadMockLevel('TestMeMockReading.dc.html');
   return PASSAGES_BY_LEVEL[lv] ? lv : PROFILE_LEVEL;
 }
 class Component extends DCLogic {
@@ -489,7 +507,7 @@ class Component extends DCLogic {
     var now = Date.now();
     var section = testMeSectionById(testMeActiveSections(lv, len), SECTION_ID);
     var ago = Math.min(SECTION_STARTED_SEC_AGO, Math.max(0, section.min * 60 - 60));
-    this.timer = null;
+    this.stopClock = null;
     this.unwatchLevel = null;
     this.unwatchLength = null;
     this.state = {
@@ -514,14 +532,12 @@ class Component extends DCLogic {
       deadline: now + (section.min * 60 - ago) * 1000,
       now: now
     });
+    if (this.stopClock) this.stopClock();
+    this.stopClock = testMeStartSectionClock(this);
   }
   componentDidMount() {
     var self = this;
-    this.timer = setInterval(function () {
-      var now = Date.now();
-      if (remainingSeconds(self.state.deadline, now) === 0 && self.timer) { clearInterval(self.timer); self.timer = null; }
-      self.setState({ now: now });
-    }, 1000);
+    this.stopClock = testMeStartSectionClock(this);
     this.unwatchLevel = watchSession('testMe.level', function () {
       self.resetFor(readingLevelOf(), self.state.mockLength);
     });
@@ -530,7 +546,7 @@ class Component extends DCLogic {
     });
   }
   componentWillUnmount() {
-    if (this.timer) { clearInterval(this.timer); this.timer = null; }
+    if (this.stopClock) { this.stopClock(); this.stopClock = null; }
     if (this.unwatchLevel) this.unwatchLevel();
     if (this.unwatchLength) this.unwatchLength();
   }

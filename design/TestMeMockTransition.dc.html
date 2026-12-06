@@ -98,6 +98,7 @@ var LEVELS = [
   { level: 7, label: 'HSK 7–9', words: 11000 }
 ];
 var PROFILE_LEVEL = 3; // session fixture: set by OnboardingLevel.dc.html (the learner's level; a level picked in a hub overrides it)
+var HIGHEST_UNLOCKED = 3; // session fixture: set by ProfileLevels.dc.html (the highest level a passed mock has unlocked)
 function levelById(id) {
   var hit = LEVELS.find(function (l) { return l.level === id; });
   if (!hit) throw new Error('Unknown HSK level: ' + id);
@@ -292,10 +293,11 @@ var TESTME_MOCK_FLOWS = {
     { file: 'TestMeMockResults.dc.html', label: 'Score report' }
   ]
 };
-function testMeReadLevel(fallback) {
+// The level the Test Me hub handed over (testMe.level), valid only if it is unlocked (1..HIGHEST_UNLOCKED);
+// otherwise the profile level.
+function testMeReadLevel() {
   var raw = readSession('testMe.level');
-  var fb = fallback !== undefined ? fallback : PROFILE_LEVEL;
-  return (typeof raw === 'number' && TESTME_BLUEPRINTS[raw]) ? raw : fb;
+  return (typeof raw === 'number' && raw >= 1 && raw <= HIGHEST_UNLOCKED && TESTME_BLUEPRINTS[raw]) ? raw : PROFILE_LEVEL;
 }
 function testMeReadMockLength() {
   return readSession('testMe.mockLength') === 'mini' ? 'mini' : 'full';
@@ -348,6 +350,16 @@ function testMeFmtElapsed(sec) {
   var s = sec % 60;
   return m + 'm ' + (s < 10 ? '0' : '') + s + 's';
 }
+// A mock screen's section clock: ticks state.now every second until state.deadline, then stops. Returns stop().
+// Started on mount and again by resetFor (a new level, length or delivery sets a new deadline), so it never stays frozen.
+function testMeStartSectionClock(screen) {
+  var timer = setInterval(function () {
+    var now = Date.now();
+    screen.setState({ now: now });
+    if (remainingSeconds(screen.state.deadline, now) === 0) clearInterval(timer);
+  }, 1000);
+  return function stop() { clearInterval(timer); };
+}
 var SECTION_STARTED_SEC_AGO = 48; // demo fixture
 function transferMinFor(lv, len, delivery) {
   var bp = TESTME_BLUEPRINTS[lv];
@@ -357,12 +369,12 @@ function transferMinFor(lv, len, delivery) {
 class Component extends DCLogic {
   constructor(p) {
     super(p);
-    var lv = testMeReadLevel(PROFILE_LEVEL);
+    var lv = testMeReadLevel();
     var len = testMeReadMockLength();
     var del = testMeReadDelivery(lv);
     var now = Date.now();
     var tMin = transferMinFor(lv, len, del);
-    this.timer = null;
+    this.stopClock = null;
     this.unwatchLevel = null;
     this.unwatchLength = null;
     this.unwatchDelivery = null;
@@ -374,7 +386,7 @@ class Component extends DCLogic {
       now: now
     };
     this.skipTransfer = () => {
-      if (this.timer) { clearInterval(this.timer); this.timer = null; }
+      if (this.stopClock) { this.stopClock(); this.stopClock = null; }
       var t = Date.now();
       this.setState({ deadline: t, now: t });
     };
@@ -387,19 +399,14 @@ class Component extends DCLogic {
       deadline: now + Math.max(0, tMin * 60 - SECTION_STARTED_SEC_AGO) * 1000,
       now: now
     });
+    if (this.stopClock) this.stopClock();
+    this.stopClock = testMeStartSectionClock(this);
   }
   componentDidMount() {
     var self = this;
-    this.timer = setInterval(function () {
-      var now = Date.now();
-      if (remainingSeconds(self.state.deadline, now) === 0 && self.timer) {
-        clearInterval(self.timer);
-        self.timer = null;
-      }
-      self.setState({ now: now });
-    }, 1000);
+    this.stopClock = testMeStartSectionClock(this);
     this.unwatchLevel = watchSession('testMe.level', function () {
-      var lv = testMeReadLevel(PROFILE_LEVEL);
+      var lv = testMeReadLevel();
       self.resetFor(lv, self.state.mockLength, testMeReadDelivery(lv));
     });
     this.unwatchLength = watchSession('testMe.mockLength', function () {
@@ -410,7 +417,7 @@ class Component extends DCLogic {
     });
   }
   componentWillUnmount() {
-    if (this.timer) { clearInterval(this.timer); this.timer = null; }
+    if (this.stopClock) { this.stopClock(); this.stopClock = null; }
     if (this.unwatchLevel) this.unwatchLevel();
     if (this.unwatchLength) this.unwatchLength();
     if (this.unwatchDelivery) this.unwatchDelivery();

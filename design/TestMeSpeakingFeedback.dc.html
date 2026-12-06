@@ -178,6 +178,7 @@ var LEVELS = [
   { level: 7, label: 'HSK 7–9', words: 11000 }
 ];
 var PROFILE_LEVEL = 3; // session fixture: set by OnboardingLevel.dc.html (the learner's level; a level picked in a hub overrides it)
+var HIGHEST_UNLOCKED = 3; // session fixture: set by ProfileLevels.dc.html (the highest level a passed mock has unlocked)
 function levelById(id) {
   var hit = LEVELS.find(function (l) { return l.level === id; });
   if (!hit) throw new Error('Unknown HSK level: ' + id);
@@ -231,15 +232,124 @@ function watchSession(key, onChange) {
   window.addEventListener('storage', listener);
   return function () { window.removeEventListener('storage', listener); };
 }
-// Validates the HSK level handed over from TestMe.dc.html under 'testMe.level' (integer 1..7, or { level }).
-// Falls back to defaultLevel (PROFILE_LEVEL) when nothing valid was handed over.
-function speakingLevelFrom(v, defaultLevel) {
-  var raw = v && typeof v === 'object' ? v.level : v;
-  return typeof raw === 'number' && raw >= 1 && raw <= 7 && Math.floor(raw) === raw ? raw : defaultLevel;
-}
 // Display label for an integer HSK level 1..7 (7 = HSK 7–9).
 function speakingLevelLabel(level) {
   return level === 7 ? 'HSK 7–9' : ('HSK ' + level);
+}
+var TESTME_BLUEPRINTS = {
+  1: {
+    listenPlays: 2, transferMin: 3, computerOnly: false, readingPinyin: true,
+    pinyinRule: 'Pinyin shown',
+    pinyinDetail: 'Pinyin appears above printed Chinese, not on pictures.',
+    sections: [
+      { id: 'L', name: 'Listening', items: 20, min: 12, approx: true },
+      { id: 'R', name: 'Reading', items: 20, min: 20, approx: false }
+    ],
+    miniSections: [
+      { id: 'L', name: 'Listening', items: 6, min: 4, approx: true },
+      { id: 'R', name: 'Reading', items: 6, min: 6, approx: false }
+    ]
+  },
+  2: {
+    listenPlays: 2, transferMin: 3, computerOnly: false, readingPinyin: true,
+    pinyinRule: 'Pinyin shown',
+    pinyinDetail: 'Pinyin appears above all printed Chinese.',
+    sections: [
+      { id: 'L', name: 'Listening', items: 25, min: 17, approx: true },
+      { id: 'R', name: 'Reading', items: 25, min: 25, approx: false },
+      { id: 'W', name: 'Writing', items: 10, min: 10, approx: false }
+    ],
+    miniSections: [
+      { id: 'L', name: 'Listening', items: 7, min: 5, approx: true },
+      { id: 'R', name: 'Reading', items: 7, min: 7, approx: false },
+      { id: 'W', name: 'Writing', items: 3, min: 3, approx: false }
+    ]
+  },
+  3: {
+    listenPlays: 2, transferMin: 5, computerOnly: false, readingPinyin: false,
+    pinyinRule: 'Pinyin on character gaps only',
+    pinyinDetail: 'No pinyin in Listening, Reading, or sentences — only above character gaps.',
+    sections: [
+      { id: 'L', name: 'Listening', items: 30, min: 23, approx: true },
+      { id: 'R', name: 'Reading', items: 30, min: 30, approx: false },
+      { id: 'W', name: 'Writing', items: 10, min: 20, approx: false }
+    ],
+    miniSections: [
+      { id: 'L', name: 'Listening', items: 8, min: 6, approx: true },
+      { id: 'R', name: 'Reading', items: 8, min: 8, approx: false },
+      { id: 'W', name: 'Writing', items: 4, min: 6, approx: false }
+    ]
+  },
+  4: {
+    listenPlays: 1, transferMin: 5, computerOnly: false, readingPinyin: false,
+    pinyinRule: 'No pinyin',
+    pinyinDetail: 'No pinyin anywhere in the exam.',
+    sections: [
+      { id: 'L', name: 'Listening', items: 32, min: 20, approx: true },
+      { id: 'R', name: 'Reading', items: 32, min: 30, approx: false },
+      { id: 'W', name: 'Writing', items: 6, min: 25, approx: false }
+    ],
+    miniSections: [
+      { id: 'L', name: 'Listening', items: 8, min: 5, approx: true },
+      { id: 'R', name: 'Reading', items: 8, min: 8, approx: false },
+      { id: 'W', name: 'Writing', items: 3, min: 8, approx: false }
+    ]
+  },
+  5: {
+    listenPlays: 1, transferMin: 5, computerOnly: false, readingPinyin: false,
+    pinyinRule: 'No pinyin',
+    pinyinDetail: 'No pinyin anywhere in the exam.',
+    sections: [
+      { id: 'L', name: 'Listening', items: 35, min: 25, approx: true },
+      { id: 'R', name: 'Reading', items: 35, min: 35, approx: false },
+      { id: 'W', name: 'Writing', items: 2, min: 40, approx: false }
+    ],
+    miniSections: [
+      { id: 'L', name: 'Listening', items: 9, min: 7, approx: true },
+      { id: 'R', name: 'Reading', items: 9, min: 9, approx: false },
+      { id: 'W', name: 'Writing', items: 2, min: 12, approx: false }
+    ]
+  },
+  6: {
+    listenPlays: 1, transferMin: 5, computerOnly: false, readingPinyin: false,
+    pinyinRule: 'No pinyin',
+    pinyinDetail: 'No pinyin anywhere in the exam.',
+    sections: [
+      { id: 'L', name: 'Listening', items: 40, min: 30, approx: true },
+      { id: 'R', name: 'Reading', items: 40, min: 40, approx: false },
+      { id: 'W', name: 'Writing', items: 2, min: 45, approx: false }
+    ],
+    miniSections: [
+      { id: 'L', name: 'Listening', items: 10, min: 8, approx: true },
+      { id: 'R', name: 'Reading', items: 10, min: 10, approx: false },
+      { id: 'W', name: 'Writing', items: 2, min: 14, approx: false }
+    ]
+  },
+  7: {
+    listenPlays: 1, transferMin: 0, computerOnly: true, readingPinyin: false,
+    pinyinRule: 'No pinyin',
+    pinyinDetail: 'No pinyin anywhere in the exam.',
+    sections: [
+      { id: 'L', name: 'Listening', items: 40, min: 33, approx: true },
+      { id: 'R', name: 'Reading', items: 40, min: 50, approx: false },
+      { id: 'W', name: 'Writing', items: 2, min: 55, approx: false },
+      { id: 'T', name: 'Translation', items: 4, min: 42, approx: true },
+      { id: 'S', name: 'Speaking', items: 5, min: 20, approx: true }
+    ],
+    miniSections: [
+      { id: 'L', name: 'Listening', items: 10, min: 9, approx: true },
+      { id: 'R', name: 'Reading', items: 10, min: 13, approx: false },
+      { id: 'W', name: 'Writing', items: 1, min: 14, approx: false },
+      { id: 'T', name: 'Translation', items: 2, min: 9, approx: true },
+      { id: 'S', name: 'Speaking', items: 1, min: 5, approx: true }
+    ]
+  }
+};
+// The level the Test Me hub handed over (testMe.level), valid only if it is unlocked (1..HIGHEST_UNLOCKED);
+// otherwise the profile level.
+function testMeReadLevel() {
+  var raw = readSession('testMe.level');
+  return (typeof raw === 'number' && raw >= 1 && raw <= HIGHEST_UNLOCKED && TESTME_BLUEPRINTS[raw]) ? raw : PROFILE_LEVEL;
 }
 // Recorded clips (ElevenLabs, voice Yun, uploaded to the canvas), keyed by the Chinese text they say.
 var AUDIO_SRC = {
@@ -304,7 +414,7 @@ class Component extends DCLogic {
     this.stopClip = null;
     this.unwatchLevel = null;
     this.state = {
-      level: speakingLevelFrom(readSession('testMe.level'), PROFILE_LEVEL),
+      level: testMeReadLevel(),
       picked: { '锻炼': true, '凉快': true, '季节': true },
       saved: false,
       playingId: '',
@@ -337,7 +447,7 @@ class Component extends DCLogic {
     var self = this;
     this.unwatchLevel = watchSession('testMe.level', function (v) {
       if (self.stopClip) { self.stopClip(); self.stopClip = null; }
-      self.setState({ level: speakingLevelFrom(v, PROFILE_LEVEL), playingId: '' });
+      self.setState({ level: testMeReadLevel(), playingId: '' });
     });
   }
   componentWillUnmount() {

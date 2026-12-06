@@ -173,6 +173,7 @@ var LEVELS = [
   { level: 7, label: 'HSK 7–9', words: 11000 }
 ];
 var PROFILE_LEVEL = 3; // session fixture: set by OnboardingLevel.dc.html (the learner's level; a level picked in a hub overrides it)
+var HIGHEST_UNLOCKED = 3; // session fixture: set by ProfileLevels.dc.html (the highest level a passed mock has unlocked)
 function levelById(id) {
   var hit = LEVELS.find(function (l) { return l.level === id; });
   if (!hit) throw new Error('Unknown HSK level: ' + id);
@@ -283,18 +284,15 @@ var TTM_FREE_OPENERS = {
   2: { id: 'f1_l2', speaker: 'agent', zh: '你好！今天天气不错，你准备做什么？', pinyin: 'Nǐ hǎo! Jīntiān tiānqì búcuò, nǐ zhǔnbèi zuò shénme?', en: 'Hi! The weather is nice today — what are you planning to do?' },
   3: { id: 'f1', speaker: 'agent', zh: '你好！最近怎么样？周末去哪儿玩了？', pinyin: 'Nǐ hǎo! Zuìjìn zěnmeyàng? Zhōumò qù nǎr wán le?', en: 'Hi! How have you been lately? Where did you go over the weekend?' }
 };
-// Validates { level, topic } read from 'talkToMe.session'; falls back to defaultLevel (PROFILE_LEVEL) and free chat.
-function ttmSessionFrom(v, defaultLevel) {
-  var level = v && typeof v.level === 'number' && v.level >= 1 && v.level <= 7 && Math.floor(v.level) === v.level ? v.level : defaultLevel;
-  var t = v && v.topic;
-  var topic = null;
-  if (t && typeof t.id === 'string' && typeof t.zh === 'string' && typeof t.pinyin === 'string') {
-    var list = TTM_TOPICS_BY_LEVEL[level] || [];
-    var catalog = list.find(function (x) { return x.id === t.id; });
-    topic = catalog
-      ? { id: catalog.id, level: level, zh: catalog.zh, pinyin: catalog.pinyin, title: catalog.title, scene: catalog.scene, firstMessage: catalog.firstMessage || null }
-      : t;
-  }
+// Validates { level, topic } read from 'talkToMe.session'. The level must be unlocked (1..HIGHEST_UNLOCKED), else
+// PROFILE_LEVEL; the topic is looked up by id in that level's catalogue, and an id that is not there means free chat.
+function ttmSessionFrom(v) {
+  var level = v && typeof v.level === 'number' && v.level >= 1 && v.level <= HIGHEST_UNLOCKED && Math.floor(v.level) === v.level ? v.level : PROFILE_LEVEL;
+  var id = v && v.topic && v.topic.id;
+  var catalog = TTM_TOPICS_BY_LEVEL[level].find(function (x) { return x.id === id; });
+  var topic = catalog
+    ? { id: catalog.id, level: level, zh: catalog.zh, pinyin: catalog.pinyin, title: catalog.title, scene: catalog.scene, firstMessage: catalog.firstMessage || null }
+    : null;
   return { level: level, topic: topic };
 }
 // Builds 小雅's opening turn for a chosen topic: uses its verified firstMessage, or falls back to naming the topic.
@@ -329,11 +327,11 @@ var STARTER_REDUCED_MS = 3500;
 // A topic with its own scripted call (TRANSCRIPTS_BY_TOPIC, HELP_BY_TOPIC) uses it. Any other topic
 // opens on its verified first message (docs/talk-to-me.md §7.2) via shared ttmTopicOpener(topic).
 function turnsFor(level, topic) {
-  if (!topic) return [TTM_FREE_OPENERS[level] || TTM_FREE_OPENERS[3]];
+  if (!topic) return [TTM_FREE_OPENERS[level]];
   return TRANSCRIPTS_BY_TOPIC[topic.id] || [ttmTopicOpener(topic)];
 }
 function helpFor(level, topic, pickedStarter) {
-  var lvlHelp = HELP_BY_LEVEL[level] || HELP_BY_LEVEL[3];
+  var lvlHelp = HELP_BY_LEVEL[level];
   if (pickedStarter) return { lastLineEn: '"' + pickedStarter.en + '"', suggestions: lvlHelp.starter.suggestions };
   if (!topic) return lvlHelp.free;
   return HELP_BY_TOPIC[topic.id] || { lastLineEn: '"' + ttmTopicOpener(topic).en + '"', suggestions: lvlHelp.starter.suggestions };
@@ -586,7 +584,7 @@ class Component extends DCLogic {
     this.lastCycleKey = '';
     this.unwatchSession = null;
     this.setCanvas = (el) => { this.cv = el; };
-    var session = ttmSessionFrom(readSession('talkToMe.session'), PROFILE_LEVEL);
+    var session = ttmSessionFrom(readSession('talkToMe.session'));
     this.state = {
       level: session.level,
       topic: session.topic,
@@ -683,7 +681,7 @@ class Component extends DCLogic {
   componentDidMount() {
     var self = this;
     this.stopOrb = mountNeuralOrb(this.cv, 116, function () { return self.state.mode; });
-    this.unwatchSession = watchSession('talkToMe.session', function (v) { self.applySession(ttmSessionFrom(v, PROFILE_LEVEL)); });
+    this.unwatchSession = watchSession('talkToMe.session', function (v) { self.applySession(ttmSessionFrom(v)); });
     if (typeof window !== 'undefined' && window.matchMedia) {
       this.motionMql = window.matchMedia('(prefers-reduced-motion: reduce)');
       this.reducedMotion = !!this.motionMql.matches;

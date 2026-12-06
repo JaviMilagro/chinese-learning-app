@@ -292,18 +292,71 @@ for _name, _body in UNITS:
     assert re.fullmatch(r'[A-Za-z_$][\w$]*', _name), 'bad @unit name: %r' % _name
     _decl = (r'^var ' if _name == _name.upper() else r'^function ') + re.escape(_name) + r'\b'
     assert re.search(_decl, _body, re.M), 'unit %s does not declare itself as a %s' % (_name, 'var' if _name == _name.upper() else 'function')
+# Retired unit names (merged into another unit or deleted): any declaration of them is stripped on sync.
+RETIRED = ['speakingLevelFrom', 'vocabPlayRecorded', 'writingPlayRecorded', 'listeningMakeTrack', 'listeningSyncTrack',
+           'vocabLevelById', 'testMeLevelById', 'writingLevelById', 'vocabFindLevel', 'VOCAB_LEVELS', 'TESTME_LEVELS',
+           'WRITING_LEVELS', 'VOCAB_PROFILE_LEVEL', 'TESTME_PROFILE_LEVEL', 'vocabSrsSchedule', 'writingSrsSchedule',
+           'vocabPreviewIntervals', 'vocabFormatDue', 'writingFormatDue', 'VOCAB_RATING_TONES', 'WRITING_RATING_TONES',
+           'testMeFmtDuration', 'testMeRemainingSec', 'vocabPlural', 'vocabCapFirst', 'testMeCountHanzi']
 # Earlier shapes of units, stripped on sync so a screen never keeps an old copy.
 LEGACY = [
     "function scoreOutOf(bp, total) {\n  return bp.maxScore ? (total + ' / ' + bp.maxScore) : 'Band est.';\n}\n",
 ]
 
 
+def decl_end(code, start):
+    """Index just past the top-level declaration that starts at `start`: a function ends at its closing brace,
+    a var at the first ; outside brackets. Strings and // comments are skipped."""
+    i, depth, quote, is_fn = start, 0, None, code.startswith('function', start)
+    while i < len(code):
+        ch = code[i]
+        if quote:
+            if ch == '\\':
+                i += 2
+                continue
+            if ch == quote:
+                quote = None
+        elif ch in '\'"`':
+            quote = ch
+        elif code.startswith('//', i):
+            i = code.find('\n', i)
+            if i == -1:
+                return len(code)
+            continue
+        elif ch in '{[(':
+            depth += 1
+        elif ch in '}])':
+            depth -= 1
+            if depth == 0 and is_fn and ch == '}':
+                end = code.find('\n', i)
+                return end + 1 if end != -1 else len(code)
+        elif ch == ';' and depth == 0 and not is_fn:
+            end = code.find('\n', i)
+            return end + 1 if end != -1 else len(code)
+        i += 1
+    return len(code)
+
+
 def strip(code):
+    """The script without any copy of a shared unit: the current master text, a legacy shape, and any other top-level
+    declaration of a unit's name (an older master or a hand copy) together with the comment lines right above it."""
     for _, unit in UNITS:
         code = code.replace(unit, '')
     for unit in LEGACY:
         code = code.replace(unit, '')
-    return code
+    names = set(NAMES) | set(RETIRED)
+    while True:
+        hit = next((m for m in DECL.finditer(code) if (m.group(1) or m.group(2)) in names), None)
+        if not hit:
+            return code
+        start = hit.start()
+        while start > 0:
+            prev = code.rfind('\n', 0, start - 1) + 1
+            if code[prev:start].lstrip().startswith('//'):
+                start = prev
+            else:
+                break
+        code = code[:start] + code[decl_end(code, hit.start()):]
 
 
 STRINGS = re.compile(r"'(?:\\.|[^'\\\n])*'|\"(?:\\.|[^\"\\\n])*\"|`(?:\\.|[^`\\])*`")

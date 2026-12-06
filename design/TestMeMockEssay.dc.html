@@ -104,6 +104,7 @@ var LEVELS = [
   { level: 7, label: 'HSK 7–9', words: 11000 }
 ];
 var PROFILE_LEVEL = 3; // session fixture: set by OnboardingLevel.dc.html (the learner's level; a level picked in a hub overrides it)
+var HIGHEST_UNLOCKED = 3; // session fixture: set by ProfileLevels.dc.html (the highest level a passed mock has unlocked)
 function levelById(id) {
   var hit = LEVELS.find(function (l) { return l.level === id; });
   if (!hit) throw new Error('Unknown HSK level: ' + id);
@@ -251,10 +252,68 @@ var TESTME_BLUEPRINTS = {
     ]
   }
 };
-function testMeReadLevel(fallback) {
+// Ordered mock screens per level following docs/hsk-exam-format.md §12; screens for question types absent at a level are skipped.
+var TESTME_MOCK_FLOWS = {
+  1: [
+    { file: 'TestMeMockListenPic.dc.html', label: 'Listening · Pictures' },
+    { file: 'TestMeMockListenText.dc.html', label: 'Listening · Q&A' },
+    { file: 'TestMeMockTransition.dc.html', label: 'Section break' },
+    { file: 'TestMeMockPicMatch.dc.html', label: 'Picture match' },
+    { file: 'TestMeMockReplyMatch.dc.html', label: 'Reply match' },
+    { file: 'TestMeMockWordBank.dc.html', label: 'Word bank' },
+    { file: 'TestMeMockReading.dc.html', label: '★ Reading' },
+    { file: 'TestMeMockResults.dc.html', label: 'Score report' }
+  ],
+  2: [
+    { file: 'TestMeMockListenPic.dc.html', label: 'Listening · Pictures' },
+    { file: 'TestMeMockListenText.dc.html', label: 'Listening · Dialogue' },
+    { file: 'TestMeMockTransition.dc.html', label: 'Section break' },
+    { file: 'TestMeMockPicMatch.dc.html', label: 'Picture match' },
+    { file: 'TestMeMockWordBank.dc.html', label: 'Word bank' },
+    { file: 'TestMeMockReplyMatch.dc.html', label: 'Reply match' },
+    { file: 'TestMeMockReading.dc.html', label: '★ Reading' },
+    { file: 'TestMeMockWriteChar.dc.html', label: 'Write char' },
+    { file: 'TestMeMockResults.dc.html', label: 'Score report' }
+  ],
+  3: [
+    { file: 'TestMeMockListenText.dc.html', label: 'Listening · Passages' },
+    { file: 'TestMeMockTransition.dc.html', label: 'Section break' },
+    { file: 'TestMeMockReplyMatch.dc.html', label: 'Reply match' },
+    { file: 'TestMeMockWordBank.dc.html', label: 'Word bank' },
+    { file: 'TestMeMockReading.dc.html', label: '★ Reading' },
+    { file: 'TestMeMockWriteChar.dc.html', label: 'Write char' },
+    { file: 'TestMeMockWriteSentence.dc.html', label: 'Photo sentence' },
+    { file: 'TestMeMockResults.dc.html', label: 'Score report' }
+  ],
+  4: [
+    { file: 'TestMeMockListenText.dc.html', label: 'Listening · Passages' },
+    { file: 'TestMeMockTransition.dc.html', label: 'Section break' },
+    { file: 'TestMeMockWordBank.dc.html', label: 'Word bank' },
+    { file: 'TestMeMockReading.dc.html', label: '★ Reading' },
+    { file: 'TestMeMockWriteSentence.dc.html', label: 'Photo sentence' },
+    { file: 'TestMeMockEssay.dc.html', label: 'Composition' },
+    { file: 'TestMeMockResults.dc.html', label: 'Score report' }
+  ],
+  5: [
+    { file: 'TestMeMockListenText.dc.html', label: 'Listening · Passages' },
+    { file: 'TestMeMockTransition.dc.html', label: 'Section break' },
+    { file: 'TestMeMockOrder.dc.html', label: 'Ordering' },
+    { file: 'TestMeMockReading.dc.html', label: '★ Reading' },
+    { file: 'TestMeMockEssay.dc.html', label: 'Composition' },
+    { file: 'TestMeMockResults.dc.html', label: 'Score report' }
+  ]
+};
+// The same level for a mock section screen. With nothing valid handed over, a screen that is not part of the
+// profile level's mock opens on the lowest unlocked level whose mock includes it, so the canvas shows it with
+// real content; if no unlocked mock includes it, the profile level (the screen then shows its notice).
+function testMeReadMockLevel(screenFile) {
   var raw = readSession('testMe.level');
-  var fb = fallback !== undefined ? fallback : PROFILE_LEVEL;
-  return (typeof raw === 'number' && TESTME_BLUEPRINTS[raw]) ? raw : fb;
+  if (typeof raw === 'number' && raw >= 1 && raw <= HIGHEST_UNLOCKED && TESTME_BLUEPRINTS[raw]) return raw;
+  if (testMeMockNav(PROFILE_LEVEL, screenFile).inFlow) return PROFILE_LEVEL;
+  for (var lv = 1; lv <= HIGHEST_UNLOCKED; lv++) {
+    if (TESTME_MOCK_FLOWS[lv] && testMeMockNav(lv, screenFile).inFlow) return lv;
+  }
+  return PROFILE_LEVEL;
 }
 function testMeReadMockLength() {
   return readSession('testMe.mockLength') === 'mini' ? 'mini' : 'full';
@@ -267,10 +326,48 @@ function testMeActiveSections(level, length) {
 function testMeSumItems(secs) {
   return secs.reduce(function (sum, s) { return sum + s.items; }, 0);
 }
+function testMeMockNav(level, file) {
+  var flow = TESTME_MOCK_FLOWS[level];
+  if (!flow) throw new Error('No mock flow for HSK level: ' + level);
+  var idx = -1;
+  for (var i = 0; i < flow.length; i++) {
+    if (flow[i].file === file) { idx = i; break; }
+  }
+  if (idx === -1) {
+    return {
+      inFlow: false,
+      firstHref: flow[0].file,
+      prevHref: 'TestMeMockIntro.dc.html',
+      prevLabel: 'Mock rules',
+      nextHref: flow[0].file,
+      nextLabel: 'Continue ' + levelById(level).label + ' mock →'
+    };
+  }
+  var prev = idx > 0 ? flow[idx - 1] : { file: 'TestMeMockIntro.dc.html', label: 'Mock rules' };
+  var next = idx < flow.length - 1 ? flow[idx + 1] : { file: 'TestMeMockResults.dc.html', label: 'Score report' };
+  return {
+    inFlow: true,
+    firstHref: flow[0].file,
+    prevHref: prev.file,
+    prevLabel: prev.label,
+    nextHref: next.file,
+    nextLabel: next.file === 'TestMeMockResults.dc.html' ? 'Submit & view score report' : ('Next: ' + next.label + ' →')
+  };
+}
 function testMeTimerStyle(secLeft) {
   if (secLeft <= 60) return { bg: '#FDF0EF', border: '#B5333A', col: '#B5333A', stroke: '#B5333A' };
   if (secLeft <= 300) return { bg: '#FFF0E6', border: '#E07A4B', col: '#A8451B', stroke: '#B5481B' };
   return { bg: '#FFFFFF', border: '#F1C4AC', col: '#2A2640', stroke: '#B5481B' };
+}
+// A mock screen's section clock: ticks state.now every second until state.deadline, then stops. Returns stop().
+// Started on mount and again by resetFor (a new level, length or delivery sets a new deadline), so it never stays frozen.
+function testMeStartSectionClock(screen) {
+  var timer = setInterval(function () {
+    var now = Date.now();
+    screen.setState({ now: now });
+    if (remainingSeconds(screen.state.deadline, now) === 0) clearInterval(timer);
+  }, 1000);
+  return function stop() { clearInterval(timer); };
 }
 var SECTION_ID = 'W';
 var SECTION_STARTED_SEC_AGO = 500; // demo fixture
@@ -284,12 +381,12 @@ function writingSecFor(lv, len) {
 class Component extends DCLogic {
   constructor(p) {
     super(p);
-    var lv = testMeReadLevel(4);
+    var lv = testMeReadMockLevel('TestMeMockEssay.dc.html');
     var len = testMeReadMockLength();
     var now = Date.now();
     var section = writingSecFor(lv, len);
     var ago = Math.min(SECTION_STARTED_SEC_AGO, Math.max(0, section.min * 60 - 60));
-    this.timer = null;
+    this.stopClock = null;
     this.unwatchLevel = null;
     this.unwatchLength = null;
     this.state = {
@@ -313,23 +410,21 @@ class Component extends DCLogic {
     var section = writingSecFor(lv, len);
     var ago = Math.min(SECTION_STARTED_SEC_AGO, Math.max(0, section.min * 60 - 60));
     this.setState({ level: lv, mockLength: len, deadline: now + (section.min * 60 - ago) * 1000, now: now });
+    if (this.stopClock) this.stopClock();
+    this.stopClock = testMeStartSectionClock(this);
   }
   componentDidMount() {
     var self = this;
-    this.timer = setInterval(function () {
-      var now = Date.now();
-      if (remainingSeconds(self.state.deadline, now) === 0 && self.timer) { clearInterval(self.timer); self.timer = null; }
-      self.setState({ now: now });
-    }, 1000);
+    this.stopClock = testMeStartSectionClock(this);
     this.unwatchLevel = watchSession('testMe.level', function () {
-      self.resetFor(testMeReadLevel(4), self.state.mockLength);
+      self.resetFor(testMeReadMockLevel('TestMeMockEssay.dc.html'), self.state.mockLength);
     });
     this.unwatchLength = watchSession('testMe.mockLength', function () {
       self.resetFor(self.state.level, testMeReadMockLength());
     });
   }
   componentWillUnmount() {
-    if (this.timer) { clearInterval(this.timer); this.timer = null; }
+    if (this.stopClock) { this.stopClock(); this.stopClock = null; }
     if (this.unwatchLevel) this.unwatchLevel();
     if (this.unwatchLength) this.unwatchLength();
   }

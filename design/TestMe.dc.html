@@ -556,7 +556,7 @@ var TESTME_LAST_QUIZZES = {
       { name: 'Chars & Writing', correct: 1, total: 2 }
     ],
     missed: [
-      { id: 'huozhe', word: '或者', pinyin: 'huòzhě', tag: 'Grammar', grammarId: 'G3-029', relatedGrammarId: 'G2-056', dest: 'retest',
+      { id: 'huozhe', word: '或者', pinyin: 'huòzhě', tag: 'Grammar', grammarId: 'G3-029', dest: 'retest',
         note: 'Picked 还是 (háishi) — 或者 (huòzhě) links alternatives in statements; 还是 (háishi) is for choice questions.' },
       { id: 'jing', word: '净', pinyin: 'jìng', tag: 'Character', dest: 'writing',
         note: 'Picked 静 (jìng, quiet) — 干净 (gānjìng, clean) uses 净 (jìng, ice radical 冫 liǎngdiǎnshuǐ).' },
@@ -566,10 +566,11 @@ var TESTME_LAST_QUIZZES = {
     initialSent: { huozhe: true, jing: false, jueding: false }
   }
 };
-function testMeReadLevel(fallback) {
+// The level the Test Me hub handed over (testMe.level), valid only if it is unlocked (1..HIGHEST_UNLOCKED);
+// otherwise the profile level.
+function testMeReadLevel() {
   var raw = readSession('testMe.level');
-  var fb = fallback !== undefined ? fallback : PROFILE_LEVEL;
-  return (typeof raw === 'number' && TESTME_BLUEPRINTS[raw]) ? raw : fb;
+  return (typeof raw === 'number' && raw >= 1 && raw <= HIGHEST_UNLOCKED && TESTME_BLUEPRINTS[raw]) ? raw : PROFILE_LEVEL;
 }
 function testMeReadMockLength() {
   return readSession('testMe.mockLength') === 'mini' ? 'mini' : 'full';
@@ -638,7 +639,7 @@ function fmtCount(n) {
 class Component extends DCLogic {
   constructor(p) {
     super(p);
-    var initLevel = testMeReadLevel(PROFILE_LEVEL);
+    var initLevel = testMeReadLevel();
     if (initLevel > HIGHEST_UNLOCKED) initLevel = HIGHEST_UNLOCKED;
     this.unwatchLevel = null;
     this.unwatchLength = null;
@@ -696,7 +697,7 @@ class Component extends DCLogic {
   componentDidMount() {
     var self = this;
     this.unwatchLevel = watchSession('testMe.level', function () {
-      var lv = testMeReadLevel(PROFILE_LEVEL);
+      var lv = testMeReadLevel();
       self.setState({ level: lv > HIGHEST_UNLOCKED ? HIGHEST_UNLOCKED : lv });
     });
     this.unwatchLength = watchSession('testMe.mockLength', function () {

@@ -948,7 +948,6 @@ function listeningClipDurationSec(clip) {
 }
 var SLOW_RATE = 0.75;
 var EXAM_GAP_SEC = 3;
-var EXAM_MODE = false; // session fixture: set by ListeningPlayer.dc.html
 var LETTERS = ['A', 'B', 'C', 'D'];
 
 // docs/hsk-exam-format.md §9 & §12.3: HSK 1-3 play twice; HSK 4+ play once
@@ -982,9 +981,13 @@ class Component extends DCLogic {
     var clip = listeningClipById(clipId);
     this.timer = null;
     this.unwatchSession = null;
+    this.unwatchExam = null;
     this.track = makeTrack(clip.audio && clip.audio.full ? clip.audio.full : null);
     this.state = {
       clipId: clipId,
+      examMode: readSession('listening.examMode') === true,
+      missed: [],
+      slowUsed: false,
       qIdx: 0,
       picked: null,
       playing: false,
@@ -999,7 +1002,7 @@ class Component extends DCLogic {
       var st = this.state;
       var curClip = listeningClipById(st.clipId);
       var durationSec = listeningClipDurationSec(curClip);
-      if (EXAM_MODE) {
+      if (st.examMode) {
         if (st.playing || st.examDone) return;
         this.stopTimer();
         this.setState({ playing: true, sec: 0, examPlayNum: 1, examGapLeft: 0 });
@@ -1017,9 +1020,9 @@ class Component extends DCLogic {
       }
     };
     this.toggleSpeed = () => {
-      if (EXAM_MODE) return;
+      if (this.state.examMode) return;
       var nextSlow = !this.state.slow;
-      this.setState({ slow: nextSlow });
+      this.setState({ slow: nextSlow, slowUsed: this.state.slowUsed || nextSlow });
       if (this.state.playing) { this.stopTimer(); this.startTimer(nextSlow, false); }
     };
     this.goNext = () => {
@@ -1039,6 +1042,8 @@ class Component extends DCLogic {
     this.track = makeTrack(nextClip.audio && nextClip.audio.full ? nextClip.audio.full : null);
     this.setState({
       clipId: nextClipId,
+      missed: [],
+      slowUsed: false,
       qIdx: 0,
       picked: null,
       playing: false,
@@ -1057,7 +1062,7 @@ class Component extends DCLogic {
       var curClip = listeningClipById(st.clipId);
       var durationSec = listeningClipDurationSec(curClip);
       var examMaxPlays = examListenPlays(curClip.level);
-      if (EXAM_MODE) {
+      if (st.examMode) {
         if (st.examGapLeft > 1) {
           self.setState({ examGapLeft: st.examGapLeft - 1 });
           return;
@@ -1094,18 +1099,23 @@ class Component extends DCLogic {
     this.unwatchSession = watchSession('listening.clip', function (v) {
       self.applyClip(listeningClipIdFrom(v));
     });
+    this.unwatchExam = watchSession('listening.examMode', function (v) {
+      self.stopTimer();
+      self.setState({ examMode: v === true, playing: false, sec: 0, examPlayNum: 0, examGapLeft: 0, examDone: false });
+    });
   }
   componentWillUnmount() {
     this.stopTimer();
     syncTrack(this.track, false, 0, 1);
     if (this.unwatchSession) { this.unwatchSession(); this.unwatchSession = null; }
+    if (this.unwatchExam) { this.unwatchExam(); this.unwatchExam = null; }
   }
   componentDidUpdate() {
     var st = this.state;
     var curClip = listeningClipById(st.clipId);
     var durationSec = listeningClipDurationSec(curClip);
-    var on = st.playing && !(EXAM_MODE && st.examGapLeft > 0) && st.sec < durationSec;
-    syncTrack(this.track, on, st.sec, (!EXAM_MODE && st.slow) ? SLOW_RATE : 1);
+    var on = st.playing && !(st.examMode && st.examGapLeft > 0) && st.sec < durationSec;
+    syncTrack(this.track, on, st.sec, (!st.examMode && st.slow) ? SLOW_RATE : 1);
   }
   renderVals() {
     var self = this, st = this.state;
@@ -1144,16 +1154,19 @@ class Component extends DCLogic {
         cursor: hasAnswered ? 'default' : 'pointer',
         choose: function () {
           if (self.state.picked !== null) return;
-          self.setState({ picked: i });
+          var missed = i === q.correct ? self.state.missed : self.state.missed.concat([q.id]);
+          self.setState({ picked: i, missed: missed });
+          // The review screen shows this attempt (listening.attempt), not a fixture.
+          writeSession('listening.attempt', { clipId: self.state.clipId, missedQuestionIds: missed, usedSlowSpeed: self.state.slowUsed });
         }
       };
     });
-    var clipLen = fmtDuration((!EXAM_MODE && st.slow) ? Math.round(durationSec / SLOW_RATE) : durationSec);
-    var elapsed = fmtDuration((!EXAM_MODE && st.slow) ? Math.round(st.sec / SLOW_RATE) : st.sec);
+    var clipLen = fmtDuration((!st.examMode && st.slow) ? Math.round(durationSec / SLOW_RATE) : durationSec);
+    var elapsed = fmtDuration((!st.examMode && st.slow) ? Math.round(st.sec / SLOW_RATE) : st.sec);
     var playsPhrase = examMaxPlays === 1 ? 'plays once' : 'plays twice';
-    var playsLeft = EXAM_MODE ? (st.examDone ? 0 : Math.max(0, examMaxPlays - st.examPlayNum)) : 0;
+    var playsLeft = st.examMode ? (st.examDone ? 0 : Math.max(0, examMaxPlays - st.examPlayNum)) : 0;
     var audioStatus;
-    if (EXAM_MODE) {
+    if (st.examMode) {
       if (st.examGapLeft > 0) audioStatus = 'Pause before play ' + (st.examPlayNum + 1) + ' of ' + examMaxPlays + '…';
       else if (st.playing) audioStatus = 'Playing… ' + st.examPlayNum + ' of ' + examMaxPlays + ' · ' + elapsed;
       else if (st.examDone) audioStatus = examMaxPlays + ' of ' + examMaxPlays + ' played · replay locked';
@@ -1163,12 +1176,12 @@ class Component extends DCLogic {
         ? ('Playing… ' + elapsed + ' / ' + clipLen + (st.slow ? (' · ' + SLOW_LABEL) : ''))
         : ('Tap to replay clip · ' + clipLen);
     }
-    var playLocked = EXAM_MODE && (st.playing || st.examDone);
-    var audioAria = EXAM_MODE
+    var playLocked = st.examMode && (st.playing || st.examDone);
+    var audioAria = st.examMode
       ? (st.playing ? ('Playing ' + st.examPlayNum + ' of ' + examMaxPlays + ', pause locked') : (st.examDone ? 'Exam plays finished' : 'Start exam playback'))
       : (st.playing ? 'Pause clip replay' : 'Replay clip');
-    var qHint = EXAM_MODE ? q.hintExam : q.hintPractice;
-    var qPromptPy = (!EXAM_MODE && showPinyinOnChinese && q.promptPracticePy) ? q.promptPracticePy : '';
+    var qHint = st.examMode ? q.hintExam : q.hintPractice;
+    var qPromptPy = (!st.examMode && showPinyinOnChinese && q.promptPracticePy) ? q.promptPracticePy : '';
     return {
       headerLabel: 'QUESTIONS · ' + clipLevelLabel,
       progressText: (st.qIdx + 1) + ' / ' + clip.questions.length,
@@ -1178,27 +1191,27 @@ class Component extends DCLogic {
       playLocked: playLocked,
       playBtnBg: playLocked ? '#75B4A3' : '#157A62',
       playBtnCursor: playLocked ? 'not-allowed' : 'pointer',
-      showPauseIcon: st.playing && !EXAM_MODE,
-      showPlayingWaves: st.playing && EXAM_MODE,
+      showPauseIcon: st.playing && !st.examMode,
+      showPlayingWaves: st.playing && st.examMode,
       showPlayIcon: !st.playing,
       toggleAudio: this.toggleAudio,
       audioAria: audioAria,
       audioStatus: audioStatus,
-      audioStatusColor: EXAM_MODE ? '#A8451B' : (st.playing ? '#146E58' : '#6B6680'),
-      showSpeedBtn: !EXAM_MODE,
+      audioStatusColor: st.examMode ? '#A8451B' : (st.playing ? '#146E58' : '#6B6680'),
+      showSpeedBtn: !st.examMode,
       toggleSpeed: this.toggleSpeed,
       speedLabel: st.slow ? SLOW_LABEL : fmtRate(1),
       speedAria: st.slow ? ('Speed ' + SLOW_LABEL + ', tap for ' + fmtRate(1)) : ('Speed ' + fmtRate(1) + ', tap for ' + SLOW_LABEL),
       speedBg: st.slow ? '#E1F6EE' : '#F3FBF8',
       speedBorder: st.slow ? '#157A62' : '#D3ECE3',
       speedColor: st.slow ? '#146E58' : '#2A2640',
-      isExamMode: EXAM_MODE,
+      isExamMode: st.examMode,
       playsLeftLabel: plural(playsLeft, 'play') + ' left',
       qTag: q.tag,
       hasPromptPy: Boolean(qPromptPy),
       qPromptPy: qPromptPy,
-      promptFont: (q.isChineseOptions && !EXAM_MODE) ? "'Noto Sans SC', sans-serif" : "'Space Grotesk', sans-serif",
-      qPrompt: EXAM_MODE ? q.promptExam : q.promptPractice,
+      promptFont: (q.isChineseOptions && !st.examMode) ? "'Noto Sans SC', sans-serif" : "'Space Grotesk', sans-serif",
+      qPrompt: st.examMode ? q.promptExam : q.promptPractice,
       hasHint: qHint !== null,
       qHint: qHint || '',
       options: options,

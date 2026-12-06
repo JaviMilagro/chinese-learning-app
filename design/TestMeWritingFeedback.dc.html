@@ -136,6 +136,7 @@ var LEVELS = [
   { level: 7, label: 'HSK 7–9', words: 11000 }
 ];
 var PROFILE_LEVEL = 3; // session fixture: set by OnboardingLevel.dc.html (the learner's level; a level picked in a hub overrides it)
+var HIGHEST_UNLOCKED = 3; // session fixture: set by ProfileLevels.dc.html (the highest level a passed mock has unlocked)
 function levelById(id) {
   var hit = LEVELS.find(function (l) { return l.level === id; });
   if (!hit) throw new Error('Unknown HSK level: ' + id);
@@ -356,10 +357,11 @@ var TESTME_LAST_MOCKS = {
     initialSent: { tigao: true, zhong: false, r2q44: true }
   }
 };
-function testMeReadLevel(fallback) {
+// The level the Test Me hub handed over (testMe.level), valid only if it is unlocked (1..HIGHEST_UNLOCKED);
+// otherwise the profile level.
+function testMeReadLevel() {
   var raw = readSession('testMe.level');
-  var fb = fallback !== undefined ? fallback : PROFILE_LEVEL;
-  return (typeof raw === 'number' && TESTME_BLUEPRINTS[raw]) ? raw : fb;
+  return (typeof raw === 'number' && raw >= 1 && raw <= HIGHEST_UNLOCKED && TESTME_BLUEPRINTS[raw]) ? raw : PROFILE_LEVEL;
 }
 var HSK4_ESSAY_MIN_CHARS = 80;
 function mockWritingScoreOf(lv) {
@@ -501,7 +503,7 @@ class Component extends DCLogic {
     super(p);
     this.unwatchLevel = null;
     this.state = {
-      level: testMeReadLevel(PROFILE_LEVEL),
+      level: testMeReadLevel(),
       tab: 'tab1',
       rubricOpen: false,
       savedVocab: {},
@@ -526,7 +528,7 @@ class Component extends DCLogic {
   componentDidMount() {
     var self = this;
     this.unwatchLevel = watchSession('testMe.level', function () {
-      self.setState({ level: testMeReadLevel(PROFILE_LEVEL), tab: 'tab1', rubricOpen: false });
+      self.setState({ level: testMeReadLevel(), tab: 'tab1', rubricOpen: false });
     });
   }
   componentWillUnmount() {
@@ -534,7 +536,7 @@ class Component extends DCLogic {
   }
   renderVals() {
     var st = this.state;
-    var hasWriting = st.level >= 2;
+    var hasWriting = TESTME_BLUEPRINTS[st.level].sections.some(function (sec) { return sec.id === 'W'; });
     var pack = TASKS_BY_LEVEL[st.level] || TASKS_BY_LEVEL[3];
     var isTab1 = st.tab === 'tab1';
     var t = pack[st.tab];

@@ -968,12 +968,17 @@ function listeningClipIdFrom(v) {
     ? v
     : 'hsk3-dialogue-cafe';
 }
-var ATTEMPT = { // session fixture: set by ListeningQuiz.dc.html
-  missedQuestionIds: ['q2'],
-  maxTranscriptStage: 0,
-  usedSlowSpeed: false,
-  priorSrs: { reps: 0, intervalDays: 0, ease: 2.5, lapses: 0 }
-};
+// The learner's quiz answers come from ListeningQuiz (listening.attempt: { clipId, missedQuestionIds, usedSlowSpeed }).
+// SAMPLE_ATTEMPT is shown only when this screen opens without an attempt for its clip (opened on its own).
+var SAMPLE_ATTEMPT = { missedQuestionIds: ['q2'], usedSlowSpeed: false };
+var PRIOR_SRS = { reps: 0, intervalDays: 0, ease: 2.5, lapses: 0 }; // session fixture: the clip's review state before this attempt
+function attemptFor(v, clip) {
+  var ids = clip.questions.map(function (q) { return q.id; });
+  var ok = v && v.clipId === clip.id && Array.isArray(v.missedQuestionIds) &&
+    v.missedQuestionIds.every(function (id) { return ids.indexOf(id) !== -1; });
+  var a = ok ? v : SAMPLE_ATTEMPT;
+  return { missedQuestionIds: a.missedQuestionIds.slice(), maxTranscriptStage: 0, usedSlowSpeed: !!a.usedSlowSpeed, priorSrs: PRIOR_SRS };
+}
 
 // docs/listening.md §4.4: pick SRS rating from attempt signals
 function listeningRating(attempt) {
@@ -989,18 +994,19 @@ class Component extends DCLogic {
     var clipId = listeningClipIdFrom(readSession('listening.clip'));
     this.stopClip = null;
     this.unwatchSession = null;
-    this.state = { clipId: clipId, missedOnly: false, englishOpen: false, activeLine: null };
+    this.unwatchAttempt = null;
+    this.state = { clipId: clipId, attempt: attemptFor(readSession('listening.attempt'), listeningClipById(clipId)), missedOnly: false, englishOpen: false, activeLine: null };
     this.keepClip = () => writeSession('listening.clip', this.state.clipId);
     this.showAll = () => this.setState({ missedOnly: false });
     this.showMissed = () => {
-      if (ATTEMPT.missedQuestionIds.length > 0) this.setState({ missedOnly: true });
+      if (this.state.attempt.missedQuestionIds.length > 0) this.setState({ missedOnly: true });
     };
     this.toggleEnglish = () => this.setState({ englishOpen: !this.state.englishOpen });
   }
   applyClip(nextClipId) {
     if (nextClipId === this.state.clipId) return;
     this.stopTimer();
-    this.setState({ clipId: nextClipId, missedOnly: false, englishOpen: false, activeLine: null });
+    this.setState({ clipId: nextClipId, attempt: attemptFor(readSession('listening.attempt'), listeningClipById(nextClipId)), missedOnly: false, englishOpen: false, activeLine: null });
   }
   stopTimer() {
     if (this.stopClip) { this.stopClip(); this.stopClip = null; }
@@ -1026,10 +1032,14 @@ class Component extends DCLogic {
     this.unwatchSession = watchSession('listening.clip', function (v) {
       self.applyClip(listeningClipIdFrom(v));
     });
+    this.unwatchAttempt = watchSession('listening.attempt', function (v) {
+      self.setState({ attempt: attemptFor(v, listeningClipById(self.state.clipId)), missedOnly: false });
+    });
   }
   componentWillUnmount() {
     this.stopTimer();
     if (this.unwatchSession) { this.unwatchSession(); this.unwatchSession = null; }
+    if (this.unwatchAttempt) { this.unwatchAttempt(); this.unwatchAttempt = null; }
   }
   renderVals() {
     var self = this, st = this.state;
@@ -1037,18 +1047,18 @@ class Component extends DCLogic {
     var clipLevelLabel = levelById(clip.level).label;
     var missedByLine = {};
     clip.questions.forEach(function (q) {
-      if (ATTEMPT.missedQuestionIds.indexOf(q.id) === -1) return;
+      if (st.attempt.missedQuestionIds.indexOf(q.id) === -1) return;
       q.evidenceLineIds.forEach(function (lineId) {
         missedByLine[lineId] = q;
       });
     });
     var totalQ = clip.questions.length;
-    var missedCount = ATTEMPT.missedQuestionIds.length;
+    var missedCount = st.attempt.missedQuestionIds.length;
     var hasMissed = missedCount > 0;
     var missedOnly = hasMissed && st.missedOnly;
     var score = totalQ - missedCount;
-    var rating = listeningRating(ATTEMPT);
-    var nextSrs = srsSchedule(ATTEMPT.priorSrs, rating);
+    var rating = listeningRating(st.attempt);
+    var nextSrs = srsSchedule(st.attempt.priorSrs, rating);
     var scheduleText = hasMissed
       ? ('Added to missed-clip review · due ' + formatDue(nextSrs.intervalDays))
       : ('Scheduled for review · due ' + formatDue(nextSrs.intervalDays));

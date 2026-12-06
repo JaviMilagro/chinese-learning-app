@@ -1251,3 +1251,17 @@ Vocabulary already hands its equivalents over (`vocabulary.quizResult`, `vocabul
 4. **S50:** one SRS master used by Vocabulary, Writing and ListeningReview.
 5. **C33 + C34:** readers valid only for levels and topics that have content; lookups that throw instead of `|| X[3]`.
 6. **C35, S52, R16, L19:** harden the sync script, use `playRecorded` in TalkToMeLive, hand over the Listening exam mode and attempt, and remove the `.pyc`.
+
+### Round 9: coordinator fixes
+
+- **C31 Fixed:** the 14 stale hand copies are deleted. `passrule.py --check` now fails when a screen declares a shared unit's name twice, and the sync strips any top-level declaration of a shared or retired unit name (an older master, a hand copy) before inserting the master, so editing a master can no longer leave the old copy behind.
+- **S49 Fixed:** `LEVELS`, `levelById`, `findLevel`, `PROFILE_LEVEL` and `HIGHEST_UNLOCKED` are cross-section units in `passrule.py`; the section masters and local copies are gone. One reader per key: `testMeReadLevel()` for `testMe.level` (HSK Speaking uses it too; `speakingLevelFrom` is retired).
+- **S50 Fixed:** one `srsSchedule`, `previewIntervals`, `formatDue`, `RATING_TONES`, identical to all three old versions on 2,304 cases.
+- **S51 Fixed:** one `fmtDuration`, `fmtRate`, `remainingSeconds`, `plural`, `capitalize`, `countHanzi` (CJK Extension A included).
+- **S52 Fixed:** TalkToMeLive plays through `playRecorded`.
+- **C32 Fixed:** one `testMeStartSectionClock(screen)` in `scripts/units/testme.js`, started on mount and again by `resetFor`; tested with fake timers on all 11 screens (runs out, level changes, clock restarts; stopped on unmount).
+- **C33 Fixed in part:** readers accept only unlocked levels (`testMeReadLevel`, `testMeReadMockLevel(file)`, `ttmSessionFrom`), every per-screen fallback level is gone, and the Talk To Me `|| X[3]` lookups are removed. **Accepted exception:** ListenPic, PicMatch, WriteChar and WritingFeedback still compute a sample item behind their "not part of this level's mock" notice, because their timing logic needs one; nothing of it is shown. Rebuilding those four renderVals around a null item is left for `app/`.
+- **C34 Fixed:** `ttmSessionFrom` resolves the topic only from the catalogue at the stored level; an unknown id means free chat.
+- **C35 Fixed:** strings, comments, properties, object keys and declarations are no longer counted as uses; stale copies are stripped from screens that stop using a unit; every `@unit` header is validated (identifier, and `var` for UPPER_CASE, `function` otherwise); retired names are listed in `RETIRED`.
+- **R16 Fixed for Listening:** `listening.examMode` and `listening.attempt` are handed over (docs/listening.md). TestMeResults still shows the hub's "last quiz" fixture; that screen is labelled as the last quiz, so it is left as is.
+- **L19 Fixed:** the `.pyc` is removed and `__pycache__/` ignored; `relatedGrammarId` deleted; TestMeWritingFeedback reads `hasWriting` from the blueprint's sections.

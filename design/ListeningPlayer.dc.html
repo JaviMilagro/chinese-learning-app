@@ -1005,7 +1005,7 @@ class Component extends DCLogic {
       slow: false,
       stage: 0,
       note: '',
-      examMode: false,
+      examMode: readSession('listening.examMode') === true,
       examPlayNum: 0,
       examGapLeft: 0,
       examDone: false
@@ -1014,6 +1014,7 @@ class Component extends DCLogic {
     this.toggleExamMode = () => {
       this.stopTimer();
       var nextExam = !this.state.examMode;
+      writeSession('listening.examMode', nextExam);
       if (nextExam) {
         this.setState({
           examMode: true,
@@ -1095,7 +1096,7 @@ class Component extends DCLogic {
       slow: false,
       stage: 0,
       note: '',
-      examMode: false,
+      examMode: this.state.examMode,
       examPlayNum: 0,
       examGapLeft: 0,
       examDone: false

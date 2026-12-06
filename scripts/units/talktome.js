@@ -57,18 +57,15 @@ var TTM_FREE_OPENERS = {
   3: { id: 'f1', speaker: 'agent', zh: '你好！最近怎么样？周末去哪儿玩了？', pinyin: 'Nǐ hǎo! Zuìjìn zěnmeyàng? Zhōumò qù nǎr wán le?', en: 'Hi! How have you been lately? Where did you go over the weekend?' }
 };
 // @unit ttmSessionFrom
-// Validates { level, topic } read from 'talkToMe.session'; falls back to defaultLevel (PROFILE_LEVEL) and free chat.
-function ttmSessionFrom(v, defaultLevel) {
-  var level = v && typeof v.level === 'number' && v.level >= 1 && v.level <= 7 && Math.floor(v.level) === v.level ? v.level : defaultLevel;
-  var t = v && v.topic;
-  var topic = null;
-  if (t && typeof t.id === 'string' && typeof t.zh === 'string' && typeof t.pinyin === 'string') {
-    var list = TTM_TOPICS_BY_LEVEL[level] || [];
-    var catalog = list.find(function (x) { return x.id === t.id; });
-    topic = catalog
-      ? { id: catalog.id, level: level, zh: catalog.zh, pinyin: catalog.pinyin, title: catalog.title, scene: catalog.scene, firstMessage: catalog.firstMessage || null }
-      : t;
-  }
+// Validates { level, topic } read from 'talkToMe.session'. The level must be unlocked (1..HIGHEST_UNLOCKED), else
+// PROFILE_LEVEL; the topic is looked up by id in that level's catalogue, and an id that is not there means free chat.
+function ttmSessionFrom(v) {
+  var level = v && typeof v.level === 'number' && v.level >= 1 && v.level <= HIGHEST_UNLOCKED && Math.floor(v.level) === v.level ? v.level : PROFILE_LEVEL;
+  var id = v && v.topic && v.topic.id;
+  var catalog = TTM_TOPICS_BY_LEVEL[level].find(function (x) { return x.id === id; });
+  var topic = catalog
+    ? { id: catalog.id, level: level, zh: catalog.zh, pinyin: catalog.pinyin, title: catalog.title, scene: catalog.scene, firstMessage: catalog.firstMessage || null }
+    : null;
   return { level: level, topic: topic };
 }
 // @unit ttmTopicOpener
@@ -82,13 +79,6 @@ function ttmTopicOpener(topic) {
     pinyin: 'Hǎo a, jīntiān wǒmen jiù liáoliao “' + topic.pinyin + '” ba! Nǐ xiǎng xiān shuō shénme?',
     en: 'Sure, let\'s talk about “' + topic.title + '” today! What would you like to say first?'
   };
-}
-// @unit speakingLevelFrom
-// Validates the HSK level handed over from TestMe.dc.html under 'testMe.level' (integer 1..7, or { level }).
-// Falls back to defaultLevel (PROFILE_LEVEL) when nothing valid was handed over.
-function speakingLevelFrom(v, defaultLevel) {
-  var raw = v && typeof v === 'object' ? v.level : v;
-  return typeof raw === 'number' && raw >= 1 && raw <= 7 && Math.floor(raw) === raw ? raw : defaultLevel;
 }
 // @unit speakingLevelLabel
 // Display label for an integer HSK level 1..7 (7 = HSK 7–9).
