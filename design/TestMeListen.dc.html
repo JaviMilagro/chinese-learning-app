@@ -142,8 +142,32 @@ a{color:#A8451B}a:hover{color:#863512}
 </div>
 </x-dc>
 <script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+// The item as one recording (ElevenLabs): the statement (voice Zen) at 0:00, then the spoken question (voice Yun) at 0:05.
+var CLIP_AUDIO_SRC = '/_blob/978e5179be130deeb2d9babed9a5df0d';
+// Keeps one recording in step with the player's own clock: it plays from `sec` at `rate` while
+// `playing` and pauses otherwise, seeking only when the two drift more than a second apart.
+// Without audio support, or when the browser blocks playback, the player simply runs silent.
+function makeTrack(src) {
+  if (typeof Audio === 'undefined') return null;
+  var track = new Audio(src);
+  track.preservesPitch = true;
+  track.preload = 'auto';
+  return track;
+}
+function syncTrack(track, playing, sec, rate) {
+  if (!track) return;
+  track.defaultPlaybackRate = rate;
+  track.playbackRate = rate;
+  if (!playing) { if (!track.paused) track.pause(); return; }
+  if (Math.abs(track.currentTime - sec) > 1.2) track.currentTime = sec;
+  else if (track.ended) return;
+  if (track.paused) {
+    var started = track.play();
+    if (started && started.catch) started.catch(function () {});
+  }
+}
 var SLOW_RATE = 0.75;
-var CLIP_SEC = 6;
+var CLIP_SEC = 8; // length of the recording: statement, short pause, spoken question
 var LETTERS = ['A', 'B', 'C'];
 var CORRECT_IDX = 1;
 var ROUTE_LABELS = {
@@ -173,6 +197,7 @@ class Component extends DCLogic {
   constructor(p) {
     super(p);
     this.timer = null;
+    this.track = makeTrack(CLIP_AUDIO_SRC);
     this.state = { playing: false, sec: 0, slow: false, plays: 0, picked: null, skipped: false, saved: false };
     this.togglePlay = () => {
       if (this.state.playing) {
@@ -213,7 +238,14 @@ class Component extends DCLogic {
   stopTimer() {
     if (this.timer) { clearInterval(this.timer); this.timer = null; }
   }
-  componentWillUnmount() { this.stopTimer(); }
+  componentWillUnmount() {
+    this.stopTimer();
+    syncTrack(this.track, false, 0, 1);
+  }
+  componentDidUpdate() {
+    var st = this.state;
+    syncTrack(this.track, st.playing && st.sec < CLIP_SEC, st.sec, st.slow ? SLOW_RATE : 1);
+  }
   renderVals() {
     var self = this, st = this.state;
     var answered = st.picked !== null;

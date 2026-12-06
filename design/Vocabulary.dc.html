@@ -280,6 +280,86 @@ function lockHint(level, highest, levels) {
   if (level !== highest + 1) return 'Unlocks after ' + labelOf(level - 1);
   return unlockRule(EXAM_PASS[highest], labelOf(highest), labelOf(level));
 }
+// Recorded clips (ElevenLabs, voice Yun, uploaded to the canvas), keyed by the Chinese text they say.
+var AUDIO_SRC = {
+  '谢谢': '/_blob/7860df99aa2fbd78ae8edaa289af7c92',
+  '朋友': '/_blob/8e10537dc0657357134913388f4a20e8',
+  '睡觉': '/_blob/2c263ca76014acc69a2e19aea683c3fd',
+  '老师': '/_blob/e0611cf15910dd56b0f62507bfb36278',
+  '工作': '/_blob/dc56efe52f4f36d86347d5e8e29d46fa',
+  '站': '/_blob/a0e698f9e715d8cb5c97a3888cc45622',
+  '花': '/_blob/5a9ea901461d3e4cd27670d173f6ad86',
+  '旅游': '/_blob/331bf695f8839c4879755b72d283809e',
+  '帮忙': '/_blob/bce5687e4ae44433000d8b2675454313',
+  '准备': '/_blob/efaaa83aeec9a40249de9f97be3b0a8a',
+  '过去': '/_blob/b6eeb86504c095e21d4b15c5d7887fca',
+  '见面': '/_blob/a4166b02858502e83ae1d97e047f20de',
+  '字典': '/_blob/b78bca28f949c84a0dc12633ecb6aa3f',
+  '决定': '/_blob/fccb9c87eac438a2511dc975e8ec3834',
+  '环境': '/_blob/c59d630e061a60bc83c3831d4f55a662',
+  '天气': '/_blob/4cbe7d881052cb41c7e5dea8a2c780eb',
+  '说话': '/_blob/53c714ea6d97046b0468c444dd737fd7',
+  '衣服': '/_blob/10e6c8e46e3afea6661638db5306d370',
+  '学习': '/_blob/e8310e79c61a2d312369a37fd34f3f5a',
+  '书': '/_blob/85cea7cacb3423cf737043f73df181cd',
+  '公司': '/_blob/d16e7417c984e0e6824ce13003e98b4d',
+  '茶': '/_blob/208c2b28e84927082cf6c1c019824eaf',
+  '饺子': '/_blob/f19e47017b5458b314f19d8269235865',
+  '介绍': '/_blob/41ae5b93e689b97bb5b4153577c37ae9',
+  '咖啡': '/_blob/9dffe836c0ef95470605cd1595cf03c8',
+  '地铁': '/_blob/37d20889e48c180d6d292e668b98feaf',
+  '游泳': '/_blob/e75545cc7c16023e45a43502f853e009',
+  '考试': '/_blob/bf49591fe866b40cc1f819f1e6da03e3',
+  '事情': '/_blob/65f60772b172f3d70058237254aac3dc',
+  '过年': '/_blob/fe11dc2b5d4a4f61849e92531f52b28b',
+  '姓': '/_blob/7915b22160c8a9cc989ab965d8038975',
+  '习惯': '/_blob/9bb252f05c7f5346136616fdc5320cab',
+  '方便': '/_blob/b7e1002ee61bc2cbac87b8a51de43607',
+  '洗澡': '/_blob/982fe356e334c3398a75977d587c3efd',
+  '地图': '/_blob/ff50bc198f1dfcff0e193e933f6b2f75',
+  '伞': '/_blob/8260d4609182819f6077b7425cbec581',
+  '行李': '/_blob/e4ef1d5f43c2db8c79df4a97ccde4463',
+  '护照': '/_blob/84e5c3df5ecc01fd94efd19c3cf807c1',
+  '选择': '/_blob/c12c44a803aa0dcc91f382ca1fa0214f',
+  '简单': '/_blob/7926d9096efd90240e4258f7615fcd22',
+  '图书馆': '/_blob/bdc4b1b3acbe581499ca0ba86cc8f466',
+  '解决': '/_blob/f13522bf22d1262ea05e4f0ef2af0da6',
+  '会议': '/_blob/f5767e8f68e8c18940a14f3496ccd6ab',
+  '同事': '/_blob/ede6052c5a4b1fd8aab6c6c548763bd7',
+  '大熊猫': '/_blob/cced8ec09428fe3fd272cf6579323a0b',
+  '比赛': '/_blob/af7a3348529b51a5c01245098568929c',
+  '高铁': '/_blob/10dfee9fcad69c9a2f860a153fac6493',
+  '文化': '/_blob/7ab93eaa50bb5fc42791a788351130bc',
+  '节日': '/_blob/281468ffb66514bed544f336ccf3e54f',
+  '筷子': '/_blob/589039a721e35714c4a72005506d3e5b',
+  '辣': '/_blob/1845b3e3038929f3adabfb95100e1025',
+  '菜单': '/_blob/da17ee2f2ea05243f27bd6393d6a5a10',
+  '碗': '/_blob/83a51d58446a7c744078a073508673d0',
+  '提高': '/_blob/512cd57444d6b7a1a512834340c9aa0d'
+};
+// Plays a recorded clip at the given rate and calls done() when it ends. With no clip, or when the
+// browser blocks playback, it waits fallbackMs instead, so the button still resets. Returns cancel().
+function playRecorded(src, rate, fallbackMs, done) {
+  var el = null, timer = null, over = false;
+  function stop() {
+    if (timer) { clearTimeout(timer); timer = null; }
+    if (el) { el.onended = null; el.pause(); el = null; }
+  }
+  function finish() { if (over) return; over = true; stop(); done(); }
+  function fallback() { timer = setTimeout(finish, fallbackMs); }
+  if (!src || typeof Audio === 'undefined') {
+    fallback();
+  } else {
+    el = new Audio(src);
+    el.preservesPitch = true;
+    el.defaultPlaybackRate = rate;
+    el.playbackRate = rate;
+    el.onended = finish;
+    var started = el.play();
+    if (started && started.catch) started.catch(function () { if (!over && el) { el = null; fallback(); } });
+  }
+  return function cancel() { over = true; stop(); };
+}
 class Component extends DCLogic {
   constructor(p) {
     super(p);
@@ -294,7 +374,7 @@ class Component extends DCLogic {
     ];
     this.LEVELS = LEVELS;
     this.highestUnlocked = 3;
-    this.audioTimer = null;
+    this.stopClip = null;
 
     // Official 2025 Topic Syllabus macro-topics per unlocked level (docs/hsk-curriculum.md)
     this.TOPICS_BY_LEVEL = {
@@ -439,20 +519,20 @@ class Component extends DCLogic {
     this.resetBrowse = () => this.setState({ query: '', topic: 'All' });
   }
   componentWillUnmount() {
-    if (this.audioTimer) { clearTimeout(this.audioTimer); this.audioTimer = null; }
+    if (this.stopClip) { this.stopClip(); this.stopClip = null; }
   }
-  playClip(key) {
-    if (this.audioTimer) { clearTimeout(this.audioTimer); this.audioTimer = null; }
+  playClip(key, word) {
+    if (this.stopClip) { this.stopClip(); this.stopClip = null; }
     if (this.state.playing === key) {
       this.setState({ playing: '' });
       return;
     }
     this.setState({ playing: key });
     var self = this;
-    this.audioTimer = setTimeout(function () {
-      self.audioTimer = null;
+    this.stopClip = playRecorded(AUDIO_SRC[word], 1, 1200, function () {
+      self.stopClip = null;
       self.setState({ playing: '' });
-    }, 1200);
+    });
   }
   levelById(id) {
     var lv = this.LEVELS.find(function (l) { return l.level === id; });
@@ -577,7 +657,7 @@ class Component extends DCLogic {
         audioAria: isPlaying ? ('Playing ' + w.word + ' ' + w.pinyin) : ('Play pronunciation for ' + w.word + ' ' + w.pinyin),
         playBg: isPlaying ? '#256DB0' : '#EAF4FD',
         playIcon: isPlaying ? '#FFFFFF' : '#1E5C99',
-        play: function () { self.playClip(key); }
+        play: function () { self.playClip(key, w.word); }
       };
     });
 
@@ -617,7 +697,7 @@ class Component extends DCLogic {
         audioAria: isPlaying ? ('Playing ' + sw.word + ' ' + sw.pinyin) : ('Play pronunciation for ' + sw.word + ' ' + sw.pinyin),
         playBg: isPlaying ? '#256DB0' : '#EAF4FD',
         playIcon: isPlaying ? '#FFFFFF' : '#1E5C99',
-        play: function () { self.playClip(key); }
+        play: function () { self.playClip(key, sw.word); }
       };
     });
 

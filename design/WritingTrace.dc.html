@@ -73,6 +73,33 @@ a{color:#5B4FD9}a:hover{color:#3F35A8}
 </div>
 </x-dc>
 <script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+// Recorded clips (ElevenLabs, voice Yun, uploaded to the canvas), keyed by the Chinese text they say.
+var AUDIO_SRC = {
+  '选': '/_blob/9989b57ad7f014613459222f158a9617'
+};
+// Plays a recorded clip at the given rate and calls done() when it ends. With no clip, or when the
+// browser blocks playback, it waits fallbackMs instead, so the button still resets. Returns cancel().
+function playRecorded(src, rate, fallbackMs, done) {
+  var el = null, timer = null, over = false;
+  function stop() {
+    if (timer) { clearTimeout(timer); timer = null; }
+    if (el) { el.onended = null; el.pause(); el = null; }
+  }
+  function finish() { if (over) return; over = true; stop(); done(); }
+  function fallback() { timer = setTimeout(finish, fallbackMs); }
+  if (!src || typeof Audio === 'undefined') {
+    fallback();
+  } else {
+    el = new Audio(src);
+    el.preservesPitch = true;
+    el.defaultPlaybackRate = rate;
+    el.playbackRate = rate;
+    el.onended = finish;
+    var started = el.play();
+    if (started && started.catch) started.catch(function () { if (!over && el) { el = null; fallback(); } });
+  }
+  return function cancel() { over = true; stop(); };
+}
 var SLOW_RATE = 0.75;
 var BASE_AUDIO_MS = 1200;
 var SESSION_POS = 1;
@@ -88,7 +115,7 @@ class Component extends DCLogic {
   constructor(p) {
     super(p);
     this.state = { status: 'Trace the pink strokes in order', ok: true, done: 0, audioMode: null };
-    this.el = null; this.w = null; this.audioTimer = null; this.bootTimer = null; this.unmounted = false;
+    this.el = null; this.w = null; this.stopClip = null; this.bootTimer = null; this.unmounted = false;
     // Signals required by docs/srs.md ("Trace needed help")
     this.startedDrawing = false;
     this.traceMistakes = 0;
@@ -108,13 +135,13 @@ class Component extends DCLogic {
     this.playSlow = () => this.triggerAudio('slow');
   }
   triggerAudio(mode) {
-    if (this.audioTimer) clearTimeout(this.audioTimer);
+    if (this.stopClip) this.stopClip();
     var ms = mode === 'slow' ? Math.round(BASE_AUDIO_MS / SLOW_RATE) : BASE_AUDIO_MS;
     this.setState({ audioMode: mode });
-    this.audioTimer = setTimeout(() => {
-      this.audioTimer = null;
+    this.stopClip = playRecorded(AUDIO_SRC[ITEM.char], mode === 'slow' ? SLOW_RATE : 1, ms, () => {
+      this.stopClip = null;
       if (!this.unmounted) this.setState({ audioMode: null });
-    }, ms);
+    });
   }
   componentDidMount() {
     var tries = 0, self = this;
@@ -139,7 +166,7 @@ class Component extends DCLogic {
   componentWillUnmount() {
     this.unmounted = true;
     if (this.bootTimer) { clearTimeout(this.bootTimer); this.bootTimer = null; }
-    if (this.audioTimer) { clearTimeout(this.audioTimer); this.audioTimer = null; }
+    if (this.stopClip) { this.stopClip(); this.stopClip = null; }
     if (this.w) this.w.cancelQuiz();
   }
   quiz() {

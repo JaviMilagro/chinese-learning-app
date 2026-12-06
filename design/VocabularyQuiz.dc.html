@@ -122,6 +122,47 @@ a{color:#1E5C99}a:hover{color:#164575}
 </div>
 </x-dc>
 <script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+// Recorded clips (ElevenLabs, voice Yun, uploaded to the canvas), keyed by the Chinese text they say.
+var AUDIO_SRC = {
+  '地图': '/_blob/ff50bc198f1dfcff0e193e933f6b2f75',
+  '坚持': '/_blob/3bc8d2ae52f833abcb40022ef66b7b04',
+  '方便': '/_blob/b7e1002ee61bc2cbac87b8a51de43607',
+  '地铁': '/_blob/37d20889e48c180d6d292e668b98feaf',
+  '行李': '/_blob/e4ef1d5f43c2db8c79df4a97ccde4463',
+  '解决': '/_blob/f13522bf22d1262ea05e4f0ef2af0da6',
+  '饺子': '/_blob/f19e47017b5458b314f19d8269235865',
+  '简单': '/_blob/7926d9096efd90240e4258f7615fcd22',
+  '同事': '/_blob/ede6052c5a4b1fd8aab6c6c548763bd7',
+  '介绍': '/_blob/41ae5b93e689b97bb5b4153577c37ae9',
+  '习惯': '/_blob/9bb252f05c7f5346136616fdc5320cab',
+  '照顾': '/_blob/d3c29998a995297262ddcdac487dab72',
+  '筷子': '/_blob/589039a721e35714c4a72005506d3e5b',
+  '便宜': '/_blob/641b44c12a1ae54993bf3eee1383569c',
+  '图书馆': '/_blob/bdc4b1b3acbe581499ca0ba86cc8f466'
+};
+// Plays a recorded clip at the given rate and calls done() when it ends. With no clip, or when the
+// browser blocks playback, it waits fallbackMs instead, so the button still resets. Returns cancel().
+function playRecorded(src, rate, fallbackMs, done) {
+  var el = null, timer = null, over = false;
+  function stop() {
+    if (timer) { clearTimeout(timer); timer = null; }
+    if (el) { el.onended = null; el.pause(); el = null; }
+  }
+  function finish() { if (over) return; over = true; stop(); done(); }
+  function fallback() { timer = setTimeout(finish, fallbackMs); }
+  if (!src || typeof Audio === 'undefined') {
+    fallback();
+  } else {
+    el = new Audio(src);
+    el.preservesPitch = true;
+    el.defaultPlaybackRate = rate;
+    el.playbackRate = rate;
+    el.onended = finish;
+    var started = el.play();
+    if (started && started.catch) started.catch(function () { if (!over && el) { el = null; fallback(); } });
+  }
+  return function cancel() { over = true; stop(); };
+}
 var LEVELS = [
   { level: 1, label: 'HSK 1', words: 300 },
   { level: 2, label: 'HSK 2', words: 500 },
@@ -285,7 +326,7 @@ function levelById(id) {
 class Component extends DCLogic {
   constructor(p) {
     super(p);
-    this.audioTimer = null;
+    this.stopClip = null;
     this.state = {
       idx: 0,
       activeDir: QUIZ_DIRECTION,
@@ -303,24 +344,25 @@ class Component extends DCLogic {
     this.goNext = () => this.advance();
   }
   componentWillUnmount() {
-    if (this.audioTimer) { clearTimeout(this.audioTimer); this.audioTimer = null; }
+    if (this.stopClip) { this.stopClip(); this.stopClip = null; }
   }
   setDirection(dir) {
     // Always queue for the next question (or next round on the last question) so switching never reveals the current prompt's answer.
     this.setState({ nextDir: dir });
   }
   toggleAudio() {
-    if (this.audioTimer) { clearTimeout(this.audioTimer); this.audioTimer = null; }
+    if (this.stopClip) { this.stopClip(); this.stopClip = null; }
     if (this.state.playing) {
       this.setState({ playing: false });
       return;
     }
     this.setState({ playing: true });
     var self = this;
-    this.audioTimer = setTimeout(function () {
-      self.audioTimer = null;
+    var q = QUIZ_QUESTIONS[this.state.idx];
+    this.stopClip = playRecorded(AUDIO_SRC[q.options[q.answerIdx].word], 1, BASE_AUDIO_MS, function () {
+      self.stopClip = null;
       self.setState({ playing: false });
-    }, BASE_AUDIO_MS);
+    });
   }
   chooseOption(optIdx) {
     var st = this.state;
@@ -333,7 +375,7 @@ class Component extends DCLogic {
     });
   }
   advance() {
-    if (this.audioTimer) { clearTimeout(this.audioTimer); this.audioTimer = null; }
+    if (this.stopClip) { this.stopClip(); this.stopClip = null; }
     var st = this.state;
     if (st.idx + 1 >= QUIZ_QUESTIONS.length) return;
     this.setState({

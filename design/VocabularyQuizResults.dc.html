@@ -97,6 +97,36 @@ a{color:#1E5C99}a:hover{color:#164575}
 </div>
 </x-dc>
 <script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+// Recorded clips (ElevenLabs, voice Yun, uploaded to the canvas), keyed by the Chinese text they say.
+var AUDIO_SRC = {
+  '坚持': '/_blob/3bc8d2ae52f833abcb40022ef66b7b04',
+  '行李': '/_blob/e4ef1d5f43c2db8c79df4a97ccde4463',
+  '习惯': '/_blob/9bb252f05c7f5346136616fdc5320cab',
+  '照顾': '/_blob/d3c29998a995297262ddcdac487dab72'
+};
+// Plays a recorded clip at the given rate and calls done() when it ends. With no clip, or when the
+// browser blocks playback, it waits fallbackMs instead, so the button still resets. Returns cancel().
+function playRecorded(src, rate, fallbackMs, done) {
+  var el = null, timer = null, over = false;
+  function stop() {
+    if (timer) { clearTimeout(timer); timer = null; }
+    if (el) { el.onended = null; el.pause(); el = null; }
+  }
+  function finish() { if (over) return; over = true; stop(); done(); }
+  function fallback() { timer = setTimeout(finish, fallbackMs); }
+  if (!src || typeof Audio === 'undefined') {
+    fallback();
+  } else {
+    el = new Audio(src);
+    el.preservesPitch = true;
+    el.defaultPlaybackRate = rate;
+    el.playbackRate = rate;
+    el.onended = finish;
+    var started = el.play();
+    if (started && started.catch) started.catch(function () { if (!over && el) { el = null; fallback(); } });
+  }
+  return function cancel() { over = true; stop(); };
+}
 var BASE_AUDIO_MS = 1200;
 // session fixture: set by VocabularyQuiz.dc.html (4 missed words from the 15-word quiz fixture)
 var QUIZ_RESULT = {
@@ -112,24 +142,24 @@ var QUIZ_RESULT = {
 class Component extends DCLogic {
   constructor(p) {
     super(p);
-    this.audioTimer = null;
+    this.stopClip = null;
     this.state = { playing: '' };
   }
   componentWillUnmount() {
-    if (this.audioTimer) { clearTimeout(this.audioTimer); this.audioTimer = null; }
+    if (this.stopClip) { this.stopClip(); this.stopClip = null; }
   }
   playClip(word) {
-    if (this.audioTimer) { clearTimeout(this.audioTimer); this.audioTimer = null; }
+    if (this.stopClip) { this.stopClip(); this.stopClip = null; }
     if (this.state.playing === word) {
       this.setState({ playing: '' });
       return;
     }
     this.setState({ playing: word });
     var self = this;
-    this.audioTimer = setTimeout(function () {
-      self.audioTimer = null;
+    this.stopClip = playRecorded(AUDIO_SRC[word], 1, BASE_AUDIO_MS, function () {
+      self.stopClip = null;
       self.setState({ playing: '' });
-    }, BASE_AUDIO_MS);
+    });
   }
   renderVals() {
     var self = this, st = this.state;

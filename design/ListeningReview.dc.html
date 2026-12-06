@@ -111,6 +111,38 @@ a{color:#178067}a:hover{color:#11614E}
 </div>
 </x-dc>
 <script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+// Recorded dialogue lines (ElevenLabs: speaker A voice Yun, speaker B voice Zen), keyed by the Chinese text they say.
+var AUDIO_SRC = {
+  '这里不但很安静，而且环境特别干净，我们坐在这儿吧。': '/_blob/9a7dd35376058bd57fe723fad1faa1eb',
+  '好啊。你先看看菜单，想喝咖啡还是喝茶？': '/_blob/5f9f834cf6d620be4bd52a13c9cda56e',
+  '我点一杯绿茶吧。下午喝咖啡的话，我晚上就睡不好。': '/_blob/48e62ea9cbbff7f5da4d5ac746ce686f',
+  '我跟你一样，也喝绿茶。再来两块蛋糕，怎么样？': '/_blob/224a4996074804fc0ce2549a7a5e2060',
+  '太好了！喝完茶以后，你今天下午还有别的打算吗？': '/_blob/9b13b3200468cd17b72dba0b39911718',
+  '我们先去旁边的书店看看新书，然后一起去吃晚饭吧。': '/_blob/dc9aaea9ba44edf8d89dd609b2a9618b'
+};
+// Plays a recorded clip at the given rate and calls done() when it ends. With no clip, or when the
+// browser blocks playback, it waits fallbackMs instead, so the button still resets. Returns cancel().
+function playRecorded(src, rate, fallbackMs, done) {
+  var el = null, timer = null, over = false;
+  function stop() {
+    if (timer) { clearTimeout(timer); timer = null; }
+    if (el) { el.onended = null; el.pause(); el = null; }
+  }
+  function finish() { if (over) return; over = true; stop(); done(); }
+  function fallback() { timer = setTimeout(finish, fallbackMs); }
+  if (!src || typeof Audio === 'undefined') {
+    fallback();
+  } else {
+    el = new Audio(src);
+    el.preservesPitch = true;
+    el.defaultPlaybackRate = rate;
+    el.playbackRate = rate;
+    el.onended = finish;
+    var started = el.play();
+    if (started && started.catch) started.catch(function () { if (!over && el) { el = null; fallback(); } });
+  }
+  return function cancel() { over = true; stop(); };
+}
 var LEVELS = [
   { level: 1, label: 'HSK 1', words: 300 },
   { level: 2, label: 'HSK 2', words: 500 },
@@ -259,7 +291,7 @@ function plural(n, word) {
 class Component extends DCLogic {
   constructor(p) {
     super(p);
-    this.timer = null;
+    this.stopClip = null;
     this.state = { missedOnly: false, englishOpen: false, activeLine: null };
     this.showAll = () => this.setState({ missedOnly: false });
     this.showMissed = () => {
@@ -268,7 +300,7 @@ class Component extends DCLogic {
     this.toggleEnglish = () => this.setState({ englishOpen: !this.state.englishOpen });
   }
   stopTimer() {
-    if (this.timer) { clearTimeout(this.timer); this.timer = null; }
+    if (this.stopClip) { this.stopClip(); this.stopClip = null; }
   }
   playLine(ln) {
     var self = this;
@@ -279,10 +311,10 @@ class Component extends DCLogic {
     }
     this.setState({ activeLine: ln.id });
     var ms = Math.max(1500, (ln.endSec - ln.startSec) * 1000);
-    this.timer = setTimeout(function () {
-      self.timer = null;
+    this.stopClip = playRecorded(AUDIO_SRC[ln.zh], 1, ms, function () {
+      self.stopClip = null;
       self.setState({ activeLine: null });
-    }, ms);
+    });
   }
   componentWillUnmount() { this.stopTimer(); }
   renderVals() {

@@ -210,6 +210,42 @@ a{color:#1E5C99}a:hover{color:#164575}
 </div>
 </x-dc>
 <script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+// Recorded clips (ElevenLabs, voice Yun, uploaded to the canvas), keyed by the Chinese text they say.
+var AUDIO_SRC = {
+  '地图': '/_blob/ff50bc198f1dfcff0e193e933f6b2f75',
+  '伞': '/_blob/8260d4609182819f6077b7425cbec581',
+  '选择': '/_blob/c12c44a803aa0dcc91f382ca1fa0214f',
+  '解决': '/_blob/f13522bf22d1262ea05e4f0ef2af0da6',
+  '简单': '/_blob/7926d9096efd90240e4258f7615fcd22',
+  '请帮我拿一下那张地图。': '/_blob/6493fe2a4bdbc5e322704fce3048162f',
+  '外面下雨了，记得带一把伞。': '/_blob/e6955a1d65b1d8208d4aaba5b49fd0ac',
+  '你可以选择自己喜欢的颜色。': '/_blob/b66f8eb211f35c59e354642f20d68d1f',
+  '我们一定能解决这个问题。': '/_blob/492aba3710074cb9eb0d26a696c9faca',
+  '这个问题很简单，不用担心。': '/_blob/bed9688fbb2a4eaf1510b7980665fa66'
+};
+// Plays a recorded clip at the given rate and calls done() when it ends. With no clip, or when the
+// browser blocks playback, it waits fallbackMs instead, so the button still resets. Returns cancel().
+function playRecorded(src, rate, fallbackMs, done) {
+  var el = null, timer = null, over = false;
+  function stop() {
+    if (timer) { clearTimeout(timer); timer = null; }
+    if (el) { el.onended = null; el.pause(); el = null; }
+  }
+  function finish() { if (over) return; over = true; stop(); done(); }
+  function fallback() { timer = setTimeout(finish, fallbackMs); }
+  if (!src || typeof Audio === 'undefined') {
+    fallback();
+  } else {
+    el = new Audio(src);
+    el.preservesPitch = true;
+    el.defaultPlaybackRate = rate;
+    el.playbackRate = rate;
+    el.onended = finish;
+    var started = el.play();
+    if (started && started.catch) started.catch(function () { if (!over && el) { el = null; fallback(); } });
+  }
+  return function cancel() { over = true; stop(); };
+}
 function fmtRate(r) { return r + '×'; }
 class Component extends DCLogic {
   constructor(p) {
@@ -226,7 +262,7 @@ class Component extends DCLogic {
     this.LEVELS = LEVELS;
     this.BASE_AUDIO_MS = 1200;
     this.SLOW_RATE = 0.75;
-    this.audioTimer = null;
+    this.stopClip = null;
     this.toastTimer = null;
     this.MW_PINYIN = { '张': 'zhāng', '把': 'bǎ', '本': 'běn', '件': 'jiàn' };
 
@@ -347,7 +383,7 @@ class Component extends DCLogic {
     };
   }
   componentWillUnmount() {
-    if (this.audioTimer) { clearTimeout(this.audioTimer); this.audioTimer = null; }
+    if (this.stopClip) { this.stopClip(); this.stopClip = null; }
     if (this.toastTimer) { clearTimeout(this.toastTimer); this.toastTimer = null; }
   }
   // docs/srs.md, Next review: round half up, 180-day cap, ease clamped 1.3..2.8
@@ -385,17 +421,19 @@ class Component extends DCLogic {
     return str ? (str.charAt(0).toUpperCase() + str.slice(1)) : '';
   }
   playClip(key, ms) {
-    if (this.audioTimer) { clearTimeout(this.audioTimer); this.audioTimer = null; }
+    if (this.stopClip) { this.stopClip(); this.stopClip = null; }
     if (this.state.playing === key) {
       this.setState({ playing: '' });
       return;
     }
     this.setState({ playing: key });
     var self = this;
-    this.audioTimer = setTimeout(function () {
-      self.audioTimer = null;
+    var w = this.words[this.state.queue[this.state.pos]];
+    var text = key === 'sent' ? (w.exBefore + w.word + w.exAfter) : w.word;
+    this.stopClip = playRecorded(AUDIO_SRC[text], key === 'slow' ? this.SLOW_RATE : 1, ms, function () {
+      self.stopClip = null;
       self.setState({ playing: '' });
-    }, ms);
+    });
   }
   levelById(id) {
     var lv = this.LEVELS.find(function (l) { return l.level === id; });
@@ -403,7 +441,7 @@ class Component extends DCLogic {
     return lv;
   }
   rate(rating, days) {
-    if (this.audioTimer) { clearTimeout(this.audioTimer); this.audioTimer = null; }
+    if (this.stopClip) { this.stopClip(); this.stopClip = null; }
     if (this.toastTimer) { clearTimeout(this.toastTimer); this.toastTimer = null; }
     var st = this.state;
     var wordIdx = st.queue[st.pos];

@@ -93,6 +93,30 @@ a{color:#178067}a:hover{color:#11614E}
 </div>
 </x-dc>
 <script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+// The whole dialogue as one recording (ElevenLabs: speaker A voice Yun, speaker B voice Zen), each line placed at its startSec.
+var CLIP_AUDIO_SRC = '/_blob/f4f315df76501dfadf4c33a65c8b70e4';
+// Keeps one recording in step with the player's own clock: it plays from `sec` at `rate` while
+// `playing` and pauses otherwise, seeking only when the two drift more than a second apart.
+// Without audio support, or when the browser blocks playback, the player simply runs silent.
+function makeTrack(src) {
+  if (typeof Audio === 'undefined') return null;
+  var track = new Audio(src);
+  track.preservesPitch = true;
+  track.preload = 'auto';
+  return track;
+}
+function syncTrack(track, playing, sec, rate) {
+  if (!track) return;
+  track.defaultPlaybackRate = rate;
+  track.playbackRate = rate;
+  if (!playing) { if (!track.paused) track.pause(); return; }
+  if (Math.abs(track.currentTime - sec) > 1.2) track.currentTime = sec;
+  else if (track.ended) return;
+  if (track.paused) {
+    var started = track.play();
+    if (started && started.catch) started.catch(function () {});
+  }
+}
 var LEVELS = [
   { level: 1, label: 'HSK 1', words: 300 },
   { level: 2, label: 'HSK 2', words: 500 },
@@ -234,6 +258,7 @@ class Component extends DCLogic {
   constructor(p) {
     super(p);
     this.timer = null;
+    this.track = makeTrack(CLIP_AUDIO_SRC);
     this.state = {
       qIdx: 0,
       picked: null,
@@ -314,7 +339,15 @@ class Component extends DCLogic {
   stopTimer() {
     if (this.timer) { clearInterval(this.timer); this.timer = null; }
   }
-  componentWillUnmount() { this.stopTimer(); }
+  componentWillUnmount() {
+    this.stopTimer();
+    syncTrack(this.track, false, 0, 1);
+  }
+  componentDidUpdate() {
+    var st = this.state;
+    var on = st.playing && !(EXAM_MODE && st.examGapLeft > 0) && st.sec < CLIP_DURATION_SEC;
+    syncTrack(this.track, on, st.sec, (!EXAM_MODE && st.slow) ? SLOW_RATE : 1);
+  }
   renderVals() {
     var self = this, st = this.state;
     var q = CLIP.questions[st.qIdx];

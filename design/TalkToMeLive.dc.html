@@ -171,7 +171,18 @@ var LEVELS = [
   { level: 6, label: 'HSK 6', words: 5400 },
   { level: 7, label: 'HSK 7–9', words: 11000 }
 ];
-var TOPIC_ID = null; // session fixture: set by TalkToMe.dc.html (null = free chat)
+// The launcher (TalkToMe.dc.html) hands the chosen topic to the call and feedback screens through
+// browser storage, because every canvas screen keeps its own state. Nothing stored (or storage
+// blocked) means free chat. A stored topic is { id, level, zh, pinyin, title, scene, firstMessage }.
+var TOPIC_STORE_KEY = 'talkToMe.topic';
+function readStoredTopic() {
+  try {
+    var t = JSON.parse(window.localStorage.getItem(TOPIC_STORE_KEY) || 'null');
+    return t && typeof t.id === 'string' && typeof t.zh === 'string' && typeof t.pinyin === 'string' ? t : null;
+  } catch (e) {
+    return null;
+  }
+}
 var SESSION_LEVEL = 3; // session fixture: set by TalkToMe.dc.html
 var ELAPSED_SEC = 8; // demo fixture: elapsed seconds of the live call
 var SLOW_RATE = 0.75;
@@ -179,7 +190,14 @@ var BASE_AUDIO_MS = 1600;
 // Recorded clips (ElevenLabs, voice "Yun", uploaded to the canvas), keyed by turn id.
 // A line without a clip falls back to the timed placeholder.
 var AUDIO_SRC = {
-  f1: '/_blob/4a0b0cf870e278482f7f9bb297b5e421'
+  f1: '/_blob/4a0b0cf870e278482f7f9bb297b5e421',
+  starter_s3_1: '/_blob/cc5059f7a1e42cf41dd30956404e8b9c',
+  starter_s3_2: '/_blob/bfdd137018553dce24ba5b34931592cb',
+  starter_s3_3: '/_blob/9961533fe3d832e5fedc047d32d8fb15',
+  starter_s3_4: '/_blob/f82afe646ae583c697ee0bea67582c10',
+  starter_s3_5: '/_blob/332ac046b2323aff2691860ab30187cf',
+  starter_s3_6: '/_blob/9341c47e79184c82eeafb731099b7f14',
+  starter_s3_7: '/_blob/a3fbc19e1499e97f2c1670bf0bc3f745'
 };
 var STARTER_TYPE_MS = 75;
 var STARTER_HOLD_MS = 3000;
@@ -194,17 +212,27 @@ function formatDuration(sec) {
   var m = Math.floor(sec / 60), s = sec % 60;
   return m + ':' + (s < 10 ? '0' : '') + s;
 }
-var TOPICS = [
-  { id: 'dining', zh: '点菜和外卖', pinyin: 'diǎncài hé wàimài', title: 'Ordering food & takeout', scene: 'Look over the menu and order lunch at a restaurant.', targetGrammarIds: ['G3-013', 'G3-029', 'G3-082'] }
-];
-function topicById(id) {
-  if (id === null) return null;
-  var hit = TOPICS.find(function (t) { return t.id === id; });
-  if (!hit) throw new Error('Unknown topic: ' + id);
-  return hit;
+// A topic with its own scripted call (TRANSCRIPTS, HELP_BY_MODE) uses it. Any other topic opens on its
+// verified first message (docs/talk-to-me.md §7.2) or, where none is written yet, on 小雅 naming the
+// topic and handing the learner the first turn.
+function topicOpener(topic) {
+  var fm = topic.firstMessage;
+  if (fm && fm.zh) return { id: 'topic_open', speaker: 'agent', zh: fm.zh, pinyin: fm.pinyin, en: fm.en };
+  return {
+    id: 'topic_open', speaker: 'agent',
+    zh: '好啊，今天我们就聊聊“' + topic.zh + '”吧！你想先说什么？',
+    pinyin: 'Hǎo a, jīntiān wǒmen jiù liáoliao “' + topic.pinyin + '” ba! Nǐ xiǎng xiān shuō shénme?',
+    en: 'Sure, let\'s talk about “' + topic.title + '” today! What would you like to say first?'
+  };
 }
-var TOPIC = topicById(TOPIC_ID);
-var MODE_KEY = TOPIC ? TOPIC.id : 'free';
+function turnsFor(topic) {
+  if (!topic) return TRANSCRIPTS.free;
+  return TRANSCRIPTS[topic.id] || [topicOpener(topic)];
+}
+function helpFor(topic) {
+  if (!topic) return HELP_BY_MODE.free;
+  return HELP_BY_MODE[topic.id] || { lastLineEn: '"' + topicOpener(topic).en + '"', suggestions: HELP_BY_MODE.starter.suggestions };
+}
 var VOICE_STATES = {
   agent:    { label: 'Tutor speaking',   dot: '#5B4FD9', color: '#453AB8', border: '#D4CEFA', shadow: '0 10px 34px rgba(91,79,217,.28)', anim: 'live-dot' },
   user:     { label: 'Listening to you', dot: '#1F9E80', color: '#177860', border: '#BDEBD9', shadow: '0 10px 34px rgba(31,158,128,.26)', anim: 'live-dot' },
@@ -407,7 +435,7 @@ function mountNeuralOrb(cv, size, getMode) {
 
 var STARTERS = CONVERSATION_STARTERS[levelById(SESSION_LEVEL).level];
 function canCycle(st) {
-  return !TOPIC && !st.starterPicked && st.mode === 'user';
+  return !st.topic && !st.starterPicked && st.mode === 'user';
 }
 
 class Component extends DCLogic {
@@ -423,9 +451,12 @@ class Component extends DCLogic {
     this.reducedMotion = false;
     this.unmounted = false;
     this.lastCycleKey = '';
+    this.onTopicStore = null;
     this.setCanvas = (el) => { this.cv = el; };
+    var topic = readStoredTopic();
     this.state = {
-      mode: TOPIC ? 'agent' : 'user',
+      topic: topic,
+      mode: topic ? 'agent' : 'user',
       showPinyin: SESSION_LEVEL <= 4,
       helpOpen: false,
       tipOpenId: null,
@@ -441,6 +472,20 @@ class Component extends DCLogic {
     });
     this.pickStarter = () => this.setState(function (prev) {
       return prev.starterPicked ? null : { starterPicked: true };
+    });
+  }
+  // Another screen changed the stored topic while this one stays mounted (canvas view): start over on it.
+  applyTopic(topic) {
+    this.stopAudio();
+    this.setState({
+      topic: topic,
+      mode: topic ? 'agent' : 'user',
+      helpOpen: false,
+      tipOpenId: null,
+      playingId: '',
+      starterIdx: 0,
+      typedLen: this.reducedMotion ? STARTERS[0].zh.length : 1,
+      starterPicked: false
     });
   }
   toggleTip(id) {
@@ -520,6 +565,12 @@ class Component extends DCLogic {
   componentDidMount() {
     var self = this;
     this.stopOrb = mountNeuralOrb(this.cv, 116, function () { return self.state.mode; });
+    if (typeof window !== 'undefined' && window.addEventListener) {
+      this.onTopicStore = function (e) {
+        if (e.key === TOPIC_STORE_KEY) self.applyTopic(readStoredTopic());
+      };
+      window.addEventListener('storage', this.onTopicStore);
+    }
     if (typeof window !== 'undefined' && window.matchMedia) {
       this.motionMql = window.matchMedia('(prefers-reduced-motion: reduce)');
       this.reducedMotion = !!this.motionMql.matches;
@@ -551,7 +602,7 @@ class Component extends DCLogic {
   componentDidUpdate() {
     if (this.unmounted) return;
     var st = this.state;
-    var key = [st.mode, st.starterPicked, st.starterIdx, st.typedLen].join('|');
+    var key = [st.topic ? st.topic.id : '', st.mode, st.starterPicked, st.starterIdx, st.typedLen].join('|');
     if (key === this.lastCycleKey) return;
     this.lastCycleKey = key;
     if (canCycle(this.state)) {
@@ -565,6 +616,10 @@ class Component extends DCLogic {
     if (this.stopOrb) this.stopOrb();
     this.stopAudio();
     this.clearStarterTimer();
+    if (this.onTopicStore) {
+      window.removeEventListener('storage', this.onTopicStore);
+      this.onTopicStore = null;
+    }
     if (this.motionMql && this.onMotionChange && this.motionMql.removeEventListener) {
       this.motionMql.removeEventListener('change', this.onMotionChange);
       this.motionMql = null;
@@ -576,17 +631,18 @@ class Component extends DCLogic {
     var meta = VOICE_STATES[m];
     var isMuted = m === 'muted';
     var slowLabelText = fmtRate(SLOW_RATE);
-    var levelLabel = levelById(SESSION_LEVEL).label;
+    var topic = st.topic;
+    var levelLabel = levelById(topic && topic.level ? topic.level : SESSION_LEVEL).label;
     var durationLabel = formatDuration(ELAPSED_SEC);
     var currentStarter = STARTERS[st.starterIdx];
-    var pickedStarter = !TOPIC && st.starterPicked ? currentStarter : null;
-    var baseTurns = TRANSCRIPTS[MODE_KEY];
+    var pickedStarter = !topic && st.starterPicked ? currentStarter : null;
+    var baseTurns = turnsFor(topic);
     var rawTurns = pickedStarter
       ? baseTurns.concat([{ id: 'starter_' + pickedStarter.id, speaker: 'agent', zh: pickedStarter.zh, pinyin: pickedStarter.pinyin }])
       : baseTurns;
     var helpData = pickedStarter
       ? { lastLineEn: '"' + pickedStarter.en + '"', suggestions: HELP_BY_MODE.starter.suggestions }
-      : HELP_BY_MODE[MODE_KEY];
+      : helpFor(topic);
     var showStarters = canCycle(st);
     var starterComplete = this.reducedMotion || st.typedLen >= currentStarter.zh.length;
     var starterZh = starterComplete ? currentStarter.zh : currentStarter.zh.slice(0, st.typedLen);
@@ -633,12 +689,12 @@ class Component extends DCLogic {
       toggleHelp: this.toggleHelp,
       toggleMute: this.toggleMute,
       pickStarter: this.pickStarter,
-      hasTopic: !!TOPIC,
-      isFreeChat: !TOPIC,
+      hasTopic: !!topic,
+      isFreeChat: !topic,
       levelLabel: levelLabel,
-      topicTitle: TOPIC ? TOPIC.title : '',
-      topicZh: TOPIC ? TOPIC.zh : '',
-      headerSub: TOPIC ? TOPIC.pinyin + ' · ' + levelLabel + ' · ' + durationLabel : 'Xiǎoyǎ · ' + durationLabel,
+      topicTitle: topic ? topic.title : '',
+      topicZh: topic ? topic.zh : '',
+      headerSub: topic ? topic.pinyin + ' · ' + levelLabel + ' · ' + durationLabel : 'Xiǎoyǎ · ' + durationLabel,
       turns: turns,
       showStarters: showStarters,
       starterAria: starterAria,

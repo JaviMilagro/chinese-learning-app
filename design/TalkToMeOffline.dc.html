@@ -83,20 +83,20 @@ var LEVELS = [
   { level: 6, label: 'HSK 6', words: 5400 },
   { level: 7, label: 'HSK 7–9', words: 11000 }
 ];
-var TOPIC_ID = null; // session fixture: set by TalkToMe.dc.html (null = free chat)
+// The launcher (TalkToMe.dc.html) hands the chosen topic to the call and feedback screens through
+// browser storage, because every canvas screen keeps its own state. Nothing stored (or storage
+// blocked) means free chat. A stored topic is { id, level, zh, pinyin, title, scene, firstMessage }.
+var TOPIC_STORE_KEY = 'talkToMe.topic';
+function readStoredTopic() {
+  try {
+    var t = JSON.parse(window.localStorage.getItem(TOPIC_STORE_KEY) || 'null');
+    return t && typeof t.id === 'string' && typeof t.zh === 'string' && typeof t.pinyin === 'string' ? t : null;
+  } catch (e) {
+    return null;
+  }
+}
 var SESSION_LEVEL = 3; // session fixture: set by TalkToMe.dc.html
 var ELAPSED_SEC = 138; // session fixture: set by TalkToMeLive.dc.html
-var TOPICS = [
-  { id: 'dining', zh: '点菜和外卖', pinyin: 'diǎncài hé wàimài', title: 'Ordering food & takeout', scene: 'Look over the menu and order lunch at a restaurant.', targetGrammarIds: ['G3-013', 'G3-029', 'G3-082'] }
-];
-function topicById(id) {
-  if (id === null) return null;
-  var hit = TOPICS.find(function (t) { return t.id === id; });
-  if (!hit) throw new Error('Unknown topic: ' + id);
-  return hit;
-}
-var TOPIC = topicById(TOPIC_ID);
-var MODE_KEY = TOPIC ? TOPIC.id : 'free';
 var SAVED_TURNS = { // session fixture: set by TalkToMeLive.dc.html
   free: [
     { speaker: 'agent', zh: '你好！最近怎么样？周末去哪儿玩了？', pinyin: 'Nǐ hǎo! Zuìjìn zěnmeyàng? Zhōumò qù nǎr wán le?' },
@@ -113,6 +113,17 @@ var SAVED_TURNS = { // session fixture: set by TalkToMeLive.dc.html
     { speaker: 'agent', zh: '好的，绿茶。您还要别的饮料或者菜吗？', pinyin: 'Hǎo de, lǜchá. Nín hái yào biéde yǐnliào huòzhě cài ma?' }
   ]
 };
+// A topic without its own saved call shows 小雅's opening line for it (same line as TalkToMeLive).
+function savedTurnsFor(topic) {
+  if (!topic) return SAVED_TURNS.free;
+  var fm = topic.firstMessage;
+  if (!SAVED_TURNS[topic.id] && fm && fm.zh) return [{ speaker: 'agent', zh: fm.zh, pinyin: fm.pinyin }];
+  return SAVED_TURNS[topic.id] || [{
+    speaker: 'agent',
+    zh: '好啊，今天我们就聊聊“' + topic.zh + '”吧！你想先说什么？',
+    pinyin: 'Hǎo a, jīntiān wǒmen jiù liáoliao “' + topic.pinyin + '” ba! Nǐ xiǎng xiān shuō shénme?'
+  }];
+}
 function plural(n, singular) { return n + ' ' + (n === 1 ? singular : singular + 's'); }
 function formatDuration(sec) {
   var m = Math.floor(sec / 60), s = sec % 60;
@@ -203,24 +214,41 @@ class Component extends DCLogic {
     super(p);
     this.cv = null;
     this.stopOrb = null;
+    this.onTopicStore = null;
     this.setCanvas = (el) => { this.cv = el; };
+    this.state = { topic: readStoredTopic() };
   }
-  componentDidMount() { this.stopOrb = mountNeuralOrb(this.cv, 104, function () { return 'offline'; }); }
-  componentWillUnmount() { if (this.stopOrb) this.stopOrb(); }
+  componentDidMount() {
+    var self = this;
+    this.stopOrb = mountNeuralOrb(this.cv, 104, function () { return 'offline'; });
+    if (typeof window === 'undefined' || !window.addEventListener) return;
+    this.onTopicStore = function (e) {
+      if (e.key === TOPIC_STORE_KEY) self.setState({ topic: readStoredTopic() });
+    };
+    window.addEventListener('storage', this.onTopicStore);
+  }
+  componentWillUnmount() {
+    if (this.stopOrb) this.stopOrb();
+    if (this.onTopicStore) {
+      window.removeEventListener('storage', this.onTopicStore);
+      this.onTopicStore = null;
+    }
+  }
   renderVals() {
-    var levelLabel = levelById(SESSION_LEVEL).label;
+    var topic = this.state.topic;
+    var levelLabel = levelById(topic && topic.level ? topic.level : SESSION_LEVEL).label;
     var durationLabel = formatDuration(ELAPSED_SEC);
-    var turns = SAVED_TURNS[MODE_KEY];
+    var turns = savedTurnsFor(topic);
     var lastTurn = turns.length ? turns[turns.length - 1] : { zh: '', pinyin: '' };
     var learnerTurns = turns.filter(function (t) { return t.speaker === 'user'; }).length;
     return {
       setCanvas: this.setCanvas,
-      hasTopic: !!TOPIC,
-      isFreeChat: !TOPIC,
+      hasTopic: !!topic,
+      isFreeChat: !topic,
       levelLabel: levelLabel,
-      topicTitle: TOPIC ? TOPIC.title : '',
-      topicZh: TOPIC ? TOPIC.zh : '',
-      headerSub: TOPIC ? TOPIC.pinyin + ' · ' + levelLabel + ' · ' + durationLabel : 'Xiǎoyǎ · ' + durationLabel,
+      topicTitle: topic ? topic.title : '',
+      topicZh: topic ? topic.zh : '',
+      headerSub: topic ? topic.pinyin + ' · ' + levelLabel + ' · ' + durationLabel : 'Xiǎoyǎ · ' + durationLabel,
       keptTurnsText: plural(turns.length, 'turn').toUpperCase() + ' KEPT',
       lastTurnZh: lastTurn.zh,
       lastTurnPinyin: lastTurn.pinyin,

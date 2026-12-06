@@ -89,6 +89,40 @@ a{color:#5B4FD9}a:hover{color:#3F35A8}
 </div>
 </x-dc>
 <script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+// Recorded clips (ElevenLabs, voice Yun, uploaded to the canvas), keyed by the Chinese text they say.
+var AUDIO_SRC = {
+  '我刚才把伞放在桌子上了。': '/_blob/61363f60977b505c8ac0bfab167c0370',
+  '除了看书以外，我们还可以去图书馆上网。': '/_blob/3477f5692eb117b9c96f85a4b609414d',
+  '如果明天下雨，我们就坐地铁去公园。': '/_blob/168d70890e7f4f0e5c0e96a876f4eb85',
+  '这双鞋不但好看，而且穿起来很舒服。': '/_blob/45840005035921566a97422f30b5aa95',
+  '同事已经把邮件发给经理了。': '/_blob/b6c520d5692bfd5af693cc5bc63dc713',
+  '坐高铁去旅游，比以前更方便了。': '/_blob/b1d0a4ca13b0e9d0b65e89e115661b12',
+  '他一边听音乐，一边在公园里跑步。': '/_blob/8cafe534e0111be01ef697e99afa935f',
+  '虽然今天有点儿冷，可是天气很舒服。': '/_blob/317f68370dd90d1cfa4627bb755af921'
+};
+// Plays a recorded clip at the given rate and calls done() when it ends. With no clip, or when the
+// browser blocks playback, it waits fallbackMs instead, so the button still resets. Returns cancel().
+function playRecorded(src, rate, fallbackMs, done) {
+  var el = null, timer = null, over = false;
+  function stop() {
+    if (timer) { clearTimeout(timer); timer = null; }
+    if (el) { el.onended = null; el.pause(); el = null; }
+  }
+  function finish() { if (over) return; over = true; stop(); done(); }
+  function fallback() { timer = setTimeout(finish, fallbackMs); }
+  if (!src || typeof Audio === 'undefined') {
+    fallback();
+  } else {
+    el = new Audio(src);
+    el.preservesPitch = true;
+    el.defaultPlaybackRate = rate;
+    el.playbackRate = rate;
+    el.onended = finish;
+    var started = el.play();
+    if (started && started.catch) started.catch(function () { if (!over && el) { el = null; fallback(); } });
+  }
+  return function cancel() { over = true; stop(); };
+}
 var SPEAKING_LEVEL = 3; // session fixture: set by TestMe.dc.html. The task content below (items, Chinese part heading) is the HSK 3 fixture; the app loads each level's own tasks.
 // HSK 7–9 has no separate speaking test (speaking is inside the HSK 7–9 exam).
 function speakingTitleOf(level) {
@@ -107,15 +141,16 @@ function speakingPartsOf(level) {
   if (!parts) throw new Error('No speaking test for HSK level: ' + level);
   return parts;
 }
+// Part 1 repeat-after-me sentences, spoken only (the screen never shows them): docs/test-me-speaking.md §3.2.
 var REPEAT_ITEMS = [
-  { id: 1, grammarId: 'G3-067' },
-  { id: 2, grammarId: 'G3-044' },
-  { id: 3, grammarId: 'G3-089' },
-  { id: 4, grammarId: 'G3-087' },
-  { id: 5, grammarId: 'G3-068' },
-  { id: 6, grammarId: 'G3-073' },
-  { id: 7, grammarId: 'G3-086' },
-  { id: 8, grammarId: 'G3-088' }
+  { id: 1, grammarId: 'G3-067', zh: '我刚才把伞放在桌子上了。' },
+  { id: 2, grammarId: 'G3-044', zh: '除了看书以外，我们还可以去图书馆上网。' },
+  { id: 3, grammarId: 'G3-089', zh: '如果明天下雨，我们就坐地铁去公园。' },
+  { id: 4, grammarId: 'G3-087', zh: '这双鞋不但好看，而且穿起来很舒服。' },
+  { id: 5, grammarId: 'G3-068', zh: '同事已经把邮件发给经理了。' },
+  { id: 6, grammarId: 'G3-073', zh: '坐高铁去旅游，比以前更方便了。' },
+  { id: 7, grammarId: 'G3-086', zh: '他一边听音乐，一边在公园里跑步。' },
+  { id: 8, grammarId: 'G3-088', zh: '虽然今天有点儿冷，可是天气很舒服。' }
 ];
 var RECORD_SECONDS = 10;
 var WARN_SECONDS = 5;
@@ -213,7 +248,7 @@ class Component extends DCLogic {
     super(p);
     this.cv = null;
     this.stopOrb = null;
-    this.audioTimer = null;
+    this.stopClip = null;
     this.recInterval = null;
     this.setCanvas = (el) => { this.cv = el; };
     var now = Date.now();
@@ -227,7 +262,11 @@ class Component extends DCLogic {
       }
       var playNow = Date.now();
       this.setState({ phase: 'playing', deadline: playNow + RECORD_SECONDS * 1000, now: playNow });
-      this.audioTimer = setTimeout(function () { self.setState({ phase: 'ready' }); }, 1800);
+      var item = REPEAT_ITEMS[this.state.idx] || REPEAT_ITEMS[0];
+      this.stopClip = playRecorded(AUDIO_SRC[item.zh], 1, 1800, function () {
+        self.stopClip = null;
+        self.setState({ phase: 'ready' });
+      });
     };
     this.toggleRecord = () => {
       var self = this;
@@ -262,7 +301,7 @@ class Component extends DCLogic {
     };
   }
   clearTimers() {
-    if (this.audioTimer) { clearTimeout(this.audioTimer); this.audioTimer = null; }
+    if (this.stopClip) { this.stopClip(); this.stopClip = null; }
     if (this.recInterval) { clearInterval(this.recInterval); this.recInterval = null; }
   }
   componentDidMount() {

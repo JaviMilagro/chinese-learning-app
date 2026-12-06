@@ -131,6 +131,37 @@ a{color:#5B4FD9}a:hover{color:#3F35A8}
 </div>
 </x-dc>
 <script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+// Recorded clips (ElevenLabs, voice Yun, uploaded to the canvas), keyed by the Chinese text they say.
+var AUDIO_SRC = {
+  '点了两碗米饭': '/_blob/1a39fde2d9ef21010516b48c96fecfda',
+  '那家饭馆的菜不太辣': '/_blob/00542e1eb73d0fe5646b45ddf46ba5a1',
+  '饭馆': '/_blob/5f49fdf5870cfbfb4032fe26bded5074',
+  '菜单': '/_blob/da17ee2f2ea05243f27bd6393d6a5a10',
+  '饺子': '/_blob/f19e47017b5458b314f19d8269235865'
+};
+// Plays a recorded clip at the given rate and calls done() when it ends. With no clip, or when the
+// browser blocks playback, it waits fallbackMs instead, so the button still resets. Returns cancel().
+function playRecorded(src, rate, fallbackMs, done) {
+  var el = null, timer = null, over = false;
+  function stop() {
+    if (timer) { clearTimeout(timer); timer = null; }
+    if (el) { el.onended = null; el.pause(); el = null; }
+  }
+  function finish() { if (over) return; over = true; stop(); done(); }
+  function fallback() { timer = setTimeout(finish, fallbackMs); }
+  if (!src || typeof Audio === 'undefined') {
+    fallback();
+  } else {
+    el = new Audio(src);
+    el.preservesPitch = true;
+    el.defaultPlaybackRate = rate;
+    el.playbackRate = rate;
+    el.onended = finish;
+    var started = el.play();
+    if (started && started.catch) started.catch(function () { if (!over && el) { el = null; fallback(); } });
+  }
+  return function cancel() { over = true; stop(); };
+}
 var LEVELS = [
   { level: 1, label: 'HSK 1', words: 300 },
   { level: 2, label: 'HSK 2', words: 500 },
@@ -140,22 +171,22 @@ var LEVELS = [
   { level: 6, label: 'HSK 6', words: 5400 },
   { level: 7, label: 'HSK 7–9', words: 11000 }
 ];
-var TOPIC_ID = null; // session fixture: set by TalkToMe.dc.html (null = free chat)
+// The launcher (TalkToMe.dc.html) hands the chosen topic to the call and feedback screens through
+// browser storage, because every canvas screen keeps its own state. Nothing stored (or storage
+// blocked) means free chat. A stored topic is { id, level, zh, pinyin, title, scene, firstMessage }.
+var TOPIC_STORE_KEY = 'talkToMe.topic';
+function readStoredTopic() {
+  try {
+    var t = JSON.parse(window.localStorage.getItem(TOPIC_STORE_KEY) || 'null');
+    return t && typeof t.id === 'string' && typeof t.zh === 'string' && typeof t.pinyin === 'string' ? t : null;
+  } catch (e) {
+    return null;
+  }
+}
 var SESSION_LEVEL = 3; // session fixture: set by TalkToMe.dc.html
 var ELAPSED_SEC = 220; // session fixture: set by TalkToMeLive.dc.html
 var SLOW_RATE = 0.75;
 var BASE_AUDIO_MS = 1600;
-var TOPICS = [
-  { id: 'dining', zh: '点菜和外卖', pinyin: 'diǎncài hé wàimài', title: 'Ordering food & takeout', scene: 'Look over the menu and order lunch at a restaurant.', targetGrammarIds: ['G3-013', 'G3-029', 'G3-082'] }
-];
-function topicById(id) {
-  if (id === null) return null;
-  var hit = TOPICS.find(function (t) { return t.id === id; });
-  if (!hit) throw new Error('Unknown topic: ' + id);
-  return hit;
-}
-var TOPIC = topicById(TOPIC_ID);
-var MODE_KEY = TOPIC ? TOPIC.id : 'free';
 var REASON_LABELS = {
   asr_uncertain: 'Speech recognition unsure',
   used_help: 'Used English help',
@@ -206,11 +237,10 @@ var FEEDBACK_BY_MODE = {
     ]
   }
 };
-var FEEDBACK = FEEDBACK_BY_MODE[MODE_KEY];
-var GRAMMAR_USED = FEEDBACK.grammarUsed;
-var FIXES = FEEDBACK.fixes;
-var PRACTICE_PHRASES = FEEDBACK.practicePhrases;
-var FEEDBACK_WORDS = FEEDBACK.words;
+// Only a topic with its own sample feedback is shown as that topic; any other call shows the free-chat sample.
+function feedbackTopic(topic) {
+  return topic && FEEDBACK_BY_MODE[topic.id] ? topic : null;
+}
 function levelById(id) {
   var hit = LEVELS.find(function (l) { return l.level === id; });
   if (!hit) throw new Error('Unknown HSK level: ' + id);
@@ -226,8 +256,10 @@ function plural(n, singular) { return n + ' ' + (n === 1 ? singular : singular +
 class Component extends DCLogic {
   constructor(p) {
     super(p);
-    this.audioTimer = null;
+    this.stopClip = null;
+    this.onTopicStore = null;
     this.state = {
+      topic: feedbackTopic(readStoredTopic()),
       picked: { '辣': true, '菜单': true, '碗': true },
       saved: false,
       playingId: '',
@@ -241,32 +273,51 @@ class Component extends DCLogic {
     this.togglePractice = () => this.setState({ practiceOpen: !this.state.practiceOpen });
     this.toggleGrammar = () => this.setState({ grammarOpen: !this.state.grammarOpen });
   }
-  playClip(clipId, slow) {
+  playClip(clipId, slow, text) {
     var self = this;
-    if (this.audioTimer) clearTimeout(this.audioTimer);
+    if (this.stopClip) { this.stopClip(); this.stopClip = null; }
     if (this.state.playingId === clipId) {
       this.setState({ playingId: '' });
       return;
     }
     this.setState({ playingId: clipId });
-    this.audioTimer = setTimeout(function () { self.setState({ playingId: '' }); }, slow ? Math.round(BASE_AUDIO_MS / SLOW_RATE) : BASE_AUDIO_MS);
+    this.stopClip = playRecorded(AUDIO_SRC[text], slow ? SLOW_RATE : 1, slow ? Math.round(BASE_AUDIO_MS / SLOW_RATE) : BASE_AUDIO_MS, function () {
+      self.stopClip = null;
+      self.setState({ playingId: '' });
+    });
+  }
+  componentDidMount() {
+    var self = this;
+    if (typeof window === 'undefined' || !window.addEventListener) return;
+    this.onTopicStore = function (e) {
+      if (e.key !== TOPIC_STORE_KEY) return;
+      if (self.stopClip) { self.stopClip(); self.stopClip = null; }
+      self.setState({ topic: feedbackTopic(readStoredTopic()), playingId: '', saved: false });
+    };
+    window.addEventListener('storage', this.onTopicStore);
   }
   componentWillUnmount() {
-    if (this.audioTimer) clearTimeout(this.audioTimer);
+    if (this.stopClip) { this.stopClip(); this.stopClip = null; }
+    if (this.onTopicStore) {
+      window.removeEventListener('storage', this.onTopicStore);
+      this.onTopicStore = null;
+    }
   }
   renderVals() {
     var self = this, st = this.state;
     var levelLabel = levelById(SESSION_LEVEL).label;
     var durationLabel = formatDuration(ELAPSED_SEC);
-    var headerSub = TOPIC
-      ? TOPIC.title + ' · ' + TOPIC.zh + ' (' + TOPIC.pinyin + ') · ' + durationLabel
+    var topic = st.topic;
+    var feedback = FEEDBACK_BY_MODE[topic ? topic.id : 'free'];
+    var headerSub = topic
+      ? topic.title + ' · ' + topic.zh + ' (' + topic.pinyin + ') · ' + durationLabel
       : '小雅 (Xiǎoyǎ) · ' + levelLabel + ' · ' + durationLabel;
-    var takeaway = FEEDBACK.takeaway;
+    var takeaway = feedback.takeaway;
     var slowTag = fmtRate(SLOW_RATE);
-    var grammarUsed = GRAMMAR_USED.map(function (g) {
+    var grammarUsed = feedback.grammarUsed.map(function (g) {
       return { pattern: g.pattern, note: g.note };
     });
-    var fixes = FIXES.map(function (f) {
+    var fixes = feedback.fixes.map(function (f) {
       var on = st.playingId === f.id;
       return {
         wrongZh: f.wrongZh, wrongPy: f.wrongPy, rightZh: f.rightZh, rightPy: f.rightPy,
@@ -276,10 +327,10 @@ class Component extends DCLogic {
         btnBg: on ? '#5B4FD9' : '#EFEFFF',
         btnBorder: on ? '#5B4FD9' : '#DFDCF5',
         btnColor: on ? '#FFFFFF' : '#5B4FD9',
-        play: function () { self.playClip(f.id, false); }
+        play: function () { self.playClip(f.id, false, f.rightZh); }
       };
     });
-    var practices = PRACTICE_PHRASES.map(function (p) {
+    var practices = feedback.practicePhrases.map(function (p) {
       var on = st.playingId === p.id;
       return {
         word: p.word, pinyin: p.pinyin, reason: REASON_LABELS[p.reasonTag], note: p.note,
@@ -288,10 +339,10 @@ class Component extends DCLogic {
         btnBg: on ? '#2F68C4' : '#FFFFFF',
         btnBorder: on ? '#2F68C4' : '#D5E4FA',
         btnColor: on ? '#FFFFFF' : '#2F68C4',
-        play: function () { self.playClip(p.id, true); }
+        play: function () { self.playClip(p.id, true, p.word); }
       };
     });
-    var words = FEEDBACK_WORDS.map(function (w) {
+    var words = feedback.words.map(function (w) {
       var on = !!st.picked[w.word];
       return {
         word: w.word, pinyin: w.pinyin, meaning: w.meanings[0], levelLabel: levelById(w.level).label, on: on,
@@ -317,7 +368,7 @@ class Component extends DCLogic {
       headerSub: headerSub,
       takeaway: takeaway,
       slowTag: slowTag,
-      fixCount: FIXES.length,
+      fixCount: feedback.fixes.length,
       fixes: fixes,
       words: words,
       selectedCount: count,
@@ -330,7 +381,7 @@ class Component extends DCLogic {
       practiceOpen: st.practiceOpen,
       togglePractice: this.togglePractice,
       practiceChevron: st.practiceOpen ? 'rotate(180deg)' : 'none',
-      practiceCount: PRACTICE_PHRASES.length,
+      practiceCount: feedback.practicePhrases.length,
       practices: practices,
       grammarOpen: st.grammarOpen,
       toggleGrammar: this.toggleGrammar,

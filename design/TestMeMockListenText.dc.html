@@ -97,6 +97,28 @@ a{color:#A8451B}a:hover{color:#863512}
 </div>
 </x-dc>
 <script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+// Recorded item audio (ElevenLabs): the monologue (voice Zen), then each spoken question (announcer voice Nostos).
+var MONOLOGUE_AUDIO_SRC = '/_blob/e35d2b1e317dc2d2a8a4d49aff35fe51';
+var Q20_AUDIO_SRC = '/_blob/de7292e3ddb9e0745a7873c50470d55e';
+var Q21_AUDIO_SRC = '/_blob/88cc26575d9f0e0162c016c9768b1eeb';
+// Plays each cue's recording when the item clock (started at startMs) reaches cue.atSec,
+// exam-style: no controls. Returns cancel(). If the browser blocks playback the item runs silent.
+function scheduleCues(cues, startMs) {
+  var timers = [], els = [];
+  cues.forEach(function (cue) {
+    timers.push(setTimeout(function () {
+      if (typeof Audio === 'undefined') return;
+      var el = new Audio(cue.src);
+      els.push(el);
+      var started = el.play();
+      if (started && started.catch) started.catch(function () {});
+    }, Math.max(0, startMs + cue.atSec * 1000 - Date.now())));
+  });
+  return function cancel() {
+    timers.forEach(clearTimeout);
+    els.forEach(function (el) { el.pause(); });
+  };
+}
 var EXAM_SECTIONS = [
   { id: 'L', items: 32, min: 20 },
   { id: 'R', items: 32, min: 30 },
@@ -106,7 +128,7 @@ var EXAM_TOTAL = EXAM_SECTIONS.reduce(function (s, x) { return s + x.items; }, 0
 var ITEM_LEVEL_LABEL = 'HSK 4'; // sample item written for HSK 4 Listening 2
 var LISTEN_PLAYS = 1;
 var CLIP_SEC = 18;
-var Q_SPEAK_SEC = 3;
+var Q_SPEAK_SEC = 6; // each spoken question runs 4.4–5.4 s
 var ANSWER_SEC = 15;
 var SECTION_ID = 'L';
 var SECTION_STARTED_SEC_AGO = 748; // demo fixture
@@ -133,8 +155,9 @@ class Component extends DCLogic {
     super(p);
     var now = Date.now();
     var section = sectionById(SECTION_ID);
-    this.itemStartMs = now - 3000;
+    this.itemStartMs = now;
     this.timer = null;
+    this.stopCues = null;
     this.questions = [
       {
         num: 20,
@@ -175,6 +198,11 @@ class Component extends DCLogic {
   }
   componentDidMount() {
     var self = this;
+    this.stopCues = scheduleCues([
+      { src: MONOLOGUE_AUDIO_SRC, atSec: 0 },
+      { src: Q20_AUDIO_SRC, atSec: CLIP_SEC },
+      { src: Q21_AUDIO_SRC, atSec: CLIP_SEC + Q_SPEAK_SEC + ANSWER_SEC }
+    ], this.itemStartMs);
     this.timer = setInterval(function () {
       var now = Date.now();
       if (remainingSeconds(self.state.deadline, now) === 0 && self.timer) {
@@ -186,6 +214,7 @@ class Component extends DCLogic {
   }
   componentWillUnmount() {
     if (this.timer) { clearInterval(this.timer); this.timer = null; }
+    if (this.stopCues) { this.stopCues(); this.stopCues = null; }
   }
   renderVals() {
     var self = this, st = this.state;

@@ -149,6 +149,36 @@ a{color:#5B4FD9}a:hover{color:#3F35A8}
 </div>
 </x-dc>
 <script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+// Recorded clips (ElevenLabs, voice Yun, uploaded to the canvas), keyed by the Chinese text they say.
+var AUDIO_SRC = {
+  '一双新鞋': '/_blob/b62fc7cbb0ae87a4e7c2b6886c49fe3f',
+  '秋天不但凉快，而且树特别好看': '/_blob/47dd6f5c3222789742960aab244e8974',
+  '锻炼身体': '/_blob/0a21fc051ac9d07afff3f22df3925dcd',
+  '凉快': '/_blob/b2a6ba7aea6ec97609e462e88e105dda'
+};
+// Plays a recorded clip at the given rate and calls done() when it ends. With no clip, or when the
+// browser blocks playback, it waits fallbackMs instead, so the button still resets. Returns cancel().
+function playRecorded(src, rate, fallbackMs, done) {
+  var el = null, timer = null, over = false;
+  function stop() {
+    if (timer) { clearTimeout(timer); timer = null; }
+    if (el) { el.onended = null; el.pause(); el = null; }
+  }
+  function finish() { if (over) return; over = true; stop(); done(); }
+  function fallback() { timer = setTimeout(finish, fallbackMs); }
+  if (!src || typeof Audio === 'undefined') {
+    fallback();
+  } else {
+    el = new Audio(src);
+    el.preservesPitch = true;
+    el.defaultPlaybackRate = rate;
+    el.playbackRate = rate;
+    el.onended = finish;
+    var started = el.play();
+    if (started && started.catch) started.catch(function () { if (!over && el) { el = null; fallback(); } });
+  }
+  return function cancel() { over = true; stop(); };
+}
 var LEVELS = [
   { level: 1, label: 'HSK 1', words: 300 },
   { level: 2, label: 'HSK 2', words: 500 },
@@ -219,7 +249,7 @@ function plural(n, singular) { return n + ' ' + (n === 1 ? singular : singular +
 class Component extends DCLogic {
   constructor(p) {
     super(p);
-    this.audioTimer = null;
+    this.stopClip = null;
     this.state = {
       picked: { '锻炼': true, '凉快': true, '季节': true },
       saved: false,
@@ -236,18 +266,21 @@ class Component extends DCLogic {
     this.togglePractice = () => this.setState({ practiceOpen: !this.state.practiceOpen });
     this.toggleGrammar = () => this.setState({ grammarOpen: !this.state.grammarOpen });
   }
-  playClip(clipId, slow) {
+  playClip(clipId, slow, text) {
     var self = this;
-    if (this.audioTimer) clearTimeout(this.audioTimer);
+    if (this.stopClip) { this.stopClip(); this.stopClip = null; }
     if (this.state.playingId === clipId) {
       this.setState({ playingId: '' });
       return;
     }
     this.setState({ playingId: clipId });
-    this.audioTimer = setTimeout(function () { self.setState({ playingId: '' }); }, slow ? Math.round(BASE_AUDIO_MS / SLOW_RATE) : BASE_AUDIO_MS);
+    this.stopClip = playRecorded(AUDIO_SRC[text], slow ? SLOW_RATE : 1, slow ? Math.round(BASE_AUDIO_MS / SLOW_RATE) : BASE_AUDIO_MS, function () {
+      self.stopClip = null;
+      self.setState({ playingId: '' });
+    });
   }
   componentWillUnmount() {
-    if (this.audioTimer) clearTimeout(this.audioTimer);
+    if (this.stopClip) { this.stopClip(); this.stopClip = null; }
   }
   renderVals() {
     var self = this, st = this.state;
@@ -280,7 +313,7 @@ class Component extends DCLogic {
         btnBg: on ? '#5B4FD9' : '#EFEFFF',
         btnBorder: on ? '#5B4FD9' : '#DFDCF5',
         btnColor: on ? '#FFFFFF' : '#5B4FD9',
-        play: function () { self.playClip(f.id, false); }
+        play: function () { self.playClip(f.id, false, f.rightZh); }
       };
     });
     var practices = PRACTICE_PHRASES.map(function (p) {
@@ -292,7 +325,7 @@ class Component extends DCLogic {
         btnBg: on ? '#2F68C4' : '#FFFFFF',
         btnBorder: on ? '#2F68C4' : '#D5E4FA',
         btnColor: on ? '#FFFFFF' : '#2F68C4',
-        play: function () { self.playClip(p.id, true); }
+        play: function () { self.playClip(p.id, true, p.word); }
       };
     });
     var words = FEEDBACK_WORDS.map(function (w) {

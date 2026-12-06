@@ -132,6 +132,26 @@ a{color:#A8451B}a:hover{color:#863512}
 </div>
 </x-dc>
 <script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+// Recorded item audio (ElevenLabs, voice Yun): 他在喝茶。
+var ITEM_AUDIO_SRC = '/_blob/7a8e2b3b736a65b54389662e7ec6c5d7';
+// Plays each cue's recording when the item clock (started at startMs) reaches cue.atSec,
+// exam-style: no controls. Returns cancel(). If the browser blocks playback the item runs silent.
+function scheduleCues(cues, startMs) {
+  var timers = [], els = [];
+  cues.forEach(function (cue) {
+    timers.push(setTimeout(function () {
+      if (typeof Audio === 'undefined') return;
+      var el = new Audio(cue.src);
+      els.push(el);
+      var started = el.play();
+      if (started && started.catch) started.catch(function () {});
+    }, Math.max(0, startMs + cue.atSec * 1000 - Date.now())));
+  });
+  return function cancel() {
+    timers.forEach(clearTimeout);
+    els.forEach(function (el) { el.pause(); });
+  };
+}
 var EXAM_SECTIONS = [
   { id: 'L', items: 20, min: 12 },
   { id: 'R', items: 20, min: 20 }
@@ -167,8 +187,9 @@ class Component extends DCLogic {
     super(p);
     var now = Date.now();
     var section = sectionById(SECTION_ID);
-    this.itemStartMs = now - 1000;
+    this.itemStartMs = now;
     this.timer = null;
+    this.stopCues = null;
     this.state = {
       picked: null,
       deadline: now + (section.min * 60 - SECTION_STARTED_SEC_AGO) * 1000,
@@ -191,6 +212,7 @@ class Component extends DCLogic {
   }
   componentDidMount() {
     var self = this;
+    this.stopCues = scheduleCues([{ src: ITEM_AUDIO_SRC, atSec: 0 }, { src: ITEM_AUDIO_SRC, atSec: CLIP_SEC + GAP_SEC }], this.itemStartMs);
     this.timer = setInterval(function () {
       var now = Date.now();
       if (remainingSeconds(self.state.deadline, now) === 0 && self.timer) {
@@ -202,6 +224,7 @@ class Component extends DCLogic {
   }
   componentWillUnmount() {
     if (this.timer) { clearInterval(this.timer); this.timer = null; }
+    if (this.stopCues) { this.stopCues(); this.stopCues = null; }
   }
   renderVals() {
     var st = this.state;
