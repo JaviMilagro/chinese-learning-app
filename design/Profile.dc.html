@@ -112,7 +112,7 @@ a{color:#5B4FD9}a:hover{color:#3F35A8}
 </div>
 
 <a href="TestMe.dc.html" style="height: 46px; border-radius: 15px; background: #5B4FD9; color: #FFFFFF; text-decoration: none; display: flex; align-items: center; justify-content: center; gap: 8px; font: 600 14.5px Inter, sans-serif; box-shadow: 0 6px 16px rgba(91,79,217,.24)">
-<span>Take {{curLabel}} mock</span>
+<span>Take {{unlockMockLabel}} mock</span>
 <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"></path></svg>
 </a>
 </section>
@@ -264,11 +264,13 @@ function scoreTone(pct, passPct) {
   return pct >= passPct ? TONE_PASS : TONE_BELOW;
 }
 // Words for a score against the level's rule: official pass (HSK 1–4), app benchmark (HSK 5–6) or band only (HSK 7–9).
+// value goes next to label ("App benchmark · 180 / 300 (no official pass)"); passMark is the same rule standing alone.
 function passRuleWords(bp) {
-  if (!bp.passScore) return { label: 'Result', short: 'Band only', target: '', met: 'Band estimate', tone: TONE_NEUTRAL };
+  if (!bp.passScore) return { label: 'Result', value: 'Band only', short: 'Band only', target: '', met: 'Band estimate', tone: TONE_NEUTRAL };
+  var line = bp.passScore + ' / ' + bp.maxScore;
   return bp.official
-    ? { label: 'Pass mark', short: 'Pass ≥ ' + bp.passScore, target: 'pass', met: 'Passed', tone: TONE_PASS }
-    : { label: 'App benchmark', short: 'Benchmark ≥ ' + bp.passScore, target: 'benchmark', met: 'Benchmark met', tone: TONE_PASS };
+    ? { label: 'Pass mark', value: line, short: 'Pass ≥ ' + bp.passScore, target: 'pass', met: 'Passed', tone: TONE_PASS }
+    : { label: 'App benchmark', value: line + ' (no official pass)', short: 'Benchmark ≥ ' + bp.passScore, target: 'benchmark', met: 'Benchmark met', tone: TONE_PASS };
 }
 function hasPassed(bp, total) {
   return !!bp.passScore && total >= bp.passScore;
@@ -366,7 +368,8 @@ class Component extends DCLogic {
     var pf = this.profile;
     var cur = this.levelById(pf.hskLevel);
     var highest = this.levelById(pf.highestUnlocked);
-    var next = this.findLevel(cur.level + 1);
+    // The next level to unlock follows the highest unlocked level, not the level being practised (moving down keeps unlocks).
+    var next = this.findLevel(highest.level + 1);
     var mockLv = this.levelById(LAST_MOCK.level);
     var exam = EXAM_PASS[mockLv.level];
     var rule = passRuleWords(exam);
@@ -389,10 +392,10 @@ class Component extends DCLogic {
     var showNameError = st.triedInvalidName && !canSaveName;
     var nextTitle = next
       ? ('Next level: ' + next.label + ' (' + next.words.toLocaleString('en-US') + ' words)')
-      : ('Top level unlocked · ' + cur.label + ' (' + cur.words.toLocaleString('en-US') + ' words)');
+      : ('Top level unlocked · ' + highest.label + ' (' + highest.words.toLocaleString('en-US') + ' words)');
     var nextRule = next
-      ? (unlockRule(EXAM_PASS[cur.level], cur.label, next.label) + '.')
-      : ('Take a ' + cur.label + ' mock any time to check your estimated band.');
+      ? (unlockRule(EXAM_PASS[highest.level], highest.label, next.label) + '.')
+      : ('Take a ' + highest.label + ' mock any time to check your estimated band.');
     var canDelete = (st.deleteConfirm || '').trim().toUpperCase() === 'DELETE';
     return {
       displayName: st.displayName,
@@ -407,6 +410,7 @@ class Component extends DCLogic {
       saveBtnBg: canSaveName ? '#5B4FD9' : '#D7D3EC',
       saveBtnColor: canSaveName ? '#FFFFFF' : '#55516A',
       curLabel: cur.label,
+      unlockMockLabel: highest.label, // the mock that unlocks the next level
       curWords: cur.words.toLocaleString('en-US'),
       levelSource: pf.levelSource,
       mockLabel: mockLv.label,

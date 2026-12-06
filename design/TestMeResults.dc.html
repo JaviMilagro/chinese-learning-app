@@ -157,11 +157,13 @@ function scoreTone(pct, passPct) {
   return pct >= passPct ? TONE_PASS : TONE_BELOW;
 }
 // Words for a score against the level's rule: official pass (HSK 1–4), app benchmark (HSK 5–6) or band only (HSK 7–9).
+// value goes next to label ("App benchmark · 180 / 300 (no official pass)"); passMark is the same rule standing alone.
 function passRuleWords(bp) {
-  if (!bp.passScore) return { label: 'Result', short: 'Band only', target: '', met: 'Band estimate', tone: TONE_NEUTRAL };
+  if (!bp.passScore) return { label: 'Result', value: 'Band only', short: 'Band only', target: '', met: 'Band estimate', tone: TONE_NEUTRAL };
+  var line = bp.passScore + ' / ' + bp.maxScore;
   return bp.official
-    ? { label: 'Pass mark', short: 'Pass ≥ ' + bp.passScore, target: 'pass', met: 'Passed', tone: TONE_PASS }
-    : { label: 'App benchmark', short: 'Benchmark ≥ ' + bp.passScore, target: 'benchmark', met: 'Benchmark met', tone: TONE_PASS };
+    ? { label: 'Pass mark', value: line, short: 'Pass ≥ ' + bp.passScore, target: 'pass', met: 'Passed', tone: TONE_PASS }
+    : { label: 'App benchmark', value: line + ' (no official pass)', short: 'Benchmark ≥ ' + bp.passScore, target: 'benchmark', met: 'Benchmark met', tone: TONE_PASS };
 }
 class Component extends DCLogic {
   constructor(p) {
@@ -217,8 +219,8 @@ class Component extends DCLogic {
       ringOffset: ringOffset,
       scoreDetail: totalCorrect + ' of ' + totalItems + ' correct · ' + MISSED_ITEMS.length + ' missed',
       benchmarkLabel: PASS_PCT === null
-        ? 'No pass line (band estimate)'
-        : ((scorePct >= PASS_PCT ? 'Above ' : 'Below ') + levelById(QUIZ_LEVEL).label + ' ' + passRuleWords(QUIZ_PASS).label.toLowerCase() + ' (' + PASS_PCT + '%)'),
+        ? passRuleWords(QUIZ_PASS).met
+        : ((scorePct >= PASS_PCT ? 'At or above ' : 'Below ') + levelById(QUIZ_LEVEL).label + ' ' + passRuleWords(QUIZ_PASS).label.toLowerCase() + ' (' + PASS_PCT + '%)'),
       quizLevelUpper: levelById(QUIZ_LEVEL).label.toUpperCase(),
       benchmarkBg: benchTone.bg,
       benchmarkCol: benchTone.text,

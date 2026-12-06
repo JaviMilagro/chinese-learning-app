@@ -105,7 +105,7 @@ a{color:#A8451B}a:hover{color:#863512}
 <a href="TestMeQuiz.dc.html" style="height: 52px; border-radius: 16px; background: #B5481B; color: #FFFFFF; text-decoration: none; display: flex; align-items: center; justify-content: center; font: 600 16px Inter, sans-serif; box-shadow: 0 6px 16px rgba(181,72,27,.24)">{{startLabel}}</a>
 </sc-if>
 <sc-if value="{{isLocked}}" hint-placeholder-val="{{ false }}">
-<button type="button" onClick="{{backToUnlocked}}" style="height: 52px; border-radius: 16px; border: 1.5px solid #E5D4CA; background: #F7F3F0; color: #57526B; font: 600 14px Inter, sans-serif; cursor: pointer">{{lockedBtnText}}</button>
+<button type="button" onClick="{{backToUnlocked}}" style="min-height: 52px; padding: 8px 14px; line-height: 1.3; border-radius: 16px; border: 1.5px solid #E5D4CA; background: #F7F3F0; color: #57526B; font: 600 14px Inter, sans-serif; cursor: pointer">{{lockedBtnText}}</button>
 </sc-if>
 </section>
 
@@ -189,7 +189,7 @@ a{color:#A8451B}a:hover{color:#863512}
 <a href="TestMeMockIntro.dc.html" style="height: 52px; border-radius: 16px; background: #B5481B; color: #FFFFFF; text-decoration: none; display: flex; align-items: center; justify-content: center; font: 600 16px Inter, sans-serif; box-shadow: 0 6px 16px rgba(181,72,27,.24)">Start {{levelLabel}} {{mockModeTitle}}</a>
 </sc-if>
 <sc-if value="{{isLocked}}" hint-placeholder-val="{{ false }}">
-<button type="button" onClick="{{backToUnlocked}}" style="height: 52px; border-radius: 16px; border: 1.5px solid #E5D4CA; background: #F7F3F0; color: #57526B; font: 600 13.5px Inter, sans-serif; cursor: pointer">{{lockedBtnText}}</button>
+<button type="button" onClick="{{backToUnlocked}}" style="min-height: 52px; padding: 8px 14px; line-height: 1.3; border-radius: 16px; border: 1.5px solid #E5D4CA; background: #F7F3F0; color: #57526B; font: 600 13.5px Inter, sans-serif; cursor: pointer">{{lockedBtnText}}</button>
 </sc-if>
 </section>
 
@@ -413,18 +413,14 @@ function levelById(id) {
 var TONE_PASS = { bar: '#2FA36B', text: '#1F7A55', bg: '#E3F4EB' };
 var TONE_BELOW = { bar: '#E07A4B', text: '#A8451B', bg: '#FFF0E6' };
 var TONE_NEUTRAL = { bar: '#8E88A8', text: '#57526B', bg: '#F3EFF7' };
-// The rule's value: "180 / 300", "180 / 300 benchmark (no official pass)" or "Band only".
-function passMark(bp) {
-  if (!bp.passScore) return 'Band only';
-  var line = bp.passScore + ' / ' + bp.maxScore;
-  return bp.official ? line : (line + ' benchmark (no official pass)');
-}
 // Words for a score against the level's rule: official pass (HSK 1–4), app benchmark (HSK 5–6) or band only (HSK 7–9).
+// value goes next to label ("App benchmark · 180 / 300 (no official pass)"); passMark is the same rule standing alone.
 function passRuleWords(bp) {
-  if (!bp.passScore) return { label: 'Result', short: 'Band only', target: '', met: 'Band estimate', tone: TONE_NEUTRAL };
+  if (!bp.passScore) return { label: 'Result', value: 'Band only', short: 'Band only', target: '', met: 'Band estimate', tone: TONE_NEUTRAL };
+  var line = bp.passScore + ' / ' + bp.maxScore;
   return bp.official
-    ? { label: 'Pass mark', short: 'Pass ≥ ' + bp.passScore, target: 'pass', met: 'Passed', tone: TONE_PASS }
-    : { label: 'App benchmark', short: 'Benchmark ≥ ' + bp.passScore, target: 'benchmark', met: 'Benchmark met', tone: TONE_PASS };
+    ? { label: 'Pass mark', value: line, short: 'Pass ≥ ' + bp.passScore, target: 'pass', met: 'Passed', tone: TONE_PASS }
+    : { label: 'App benchmark', value: line + ' (no official pass)', short: 'Benchmark ≥ ' + bp.passScore, target: 'benchmark', met: 'Benchmark met', tone: TONE_PASS };
 }
 function hasPassed(bp, total) {
   return !!bp.passScore && total >= bp.passScore;
@@ -493,13 +489,15 @@ class Component extends DCLogic {
     var maxLevel = LEVELS[LEVELS.length - 1].level;
     var nextLv = HIGHEST_UNLOCKED < maxLevel ? levelById(HIGHEST_UNLOCKED + 1) : null;
     var hintText = nextLv ? unlockRule(highestBp, highestLv.label, nextLv.label) : ''; // nothing is locked at the top level
+    // The next locked level gets the full unlock sentence; levels further up say which level opens them.
+    var lockHintFor = function (level) { return level === HIGHEST_UNLOCKED + 1 ? hintText : ('Unlocks after ' + levelById(level - 1).label); };
     var unlockFooterPrefix = nextLv ? (hintText + '. HSK Speaking 3–6 practice is in') : 'HSK Speaking 3–6 practice is in';
     var levelOptions = LEVELS.map(function (lv) {
       var locked = lv.level > HIGHEST_UNLOCKED;
       var selected = lv.level === lvObj.level;
       return {
         label: lv.label,
-        sub: locked ? (lv.level === HIGHEST_UNLOCKED + 1 ? hintText : ('Unlocks after ' + levelById(lv.level - 1).label)) : (fmtCount(lv.words) + ' cumulative words'),
+        sub: locked ? lockHintFor(lv.level) : (fmtCount(lv.words) + ' cumulative words'),
         tag: locked ? 'Preview' : (selected ? 'Active' : 'Unlocked'),
         tagBg: locked ? '#F3EFF7' : (selected ? '#B5481B' : '#E3F4EB'),
         tagCol: locked ? '#6B6680' : (selected ? '#FFFFFF' : '#1F7A55'),
@@ -548,7 +546,7 @@ class Component extends DCLogic {
       levelOptions: levelOptions,
       isUnlocked: !isLocked,
       isLocked: isLocked,
-      lockedBtnText: 'Locked · ' + hintText,
+      lockedBtnText: 'Locked · ' + (isLocked ? lockHintFor(lvObj.level) : ''),
       backToUnlocked: this.backToUnlocked,
       isQuick: isQuick, isMock: !isQuick,
       quickBg: isQuick ? '#FFFFFF' : 'transparent',
@@ -576,7 +574,7 @@ class Component extends DCLogic {
       audioBadge: 'Audio auto-play ×' + bp.listenPlays,
       sections: formatBlueprintRows(bp, isFull),
       passLabel: passRuleWords(bp).label,
-      passText: passMark(bp),
+      passText: passRuleWords(bp).value,
       passColor: passRuleWords(bp).tone.text,
       pinyinRule: bp.pinyinRule,
       optionsRule: bp.optionsRule,

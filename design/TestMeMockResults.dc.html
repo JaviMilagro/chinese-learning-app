@@ -27,7 +27,7 @@ a{color:#A8451B}a:hover{color:#863512}
 <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#2A2640" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"></path></svg>
 </a>
 <div style="display: flex; flex-direction: column; flex-grow: 1">
-<span style="font-size: 10.5px; font-weight: 600; color: #A8451B; letter-spacing: .06em">HSK 3 · FULL MOCK · 71M 15S</span>
+<span style="font-size: 10.5px; font-weight: 600; color: #A8451B; letter-spacing: .06em">{{mockLevelUpper}} · FULL MOCK · 71M 15S</span>
 <h1 style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 20px; font-weight: 600">Score report</h1>
 </div>
 <span style="padding: 5px 9px; border-radius: 10px; background: rgba(255,255,255,.88); font: 600 11px Inter, sans-serif; color: #57526B">Estimated</span>
@@ -38,14 +38,14 @@ a{color:#A8451B}a:hover{color:#863512}
 <div style="display: flex; flex-direction: column; gap: 2px">
 <span style="font-size: 10.5px; font-weight: 600; color: #6B6680; letter-spacing: .05em">OFFICIAL-STYLE ESTIMATE (NOT CTI SCALING)</span>
 <div style="display: flex; align-items: baseline; gap: 6px">
-<span style="font-family: 'Space Grotesk', sans-serif; font-size: 30px; font-weight: 600; color: #2A2640; line-height: 1.05">{{totalScore}}</span>
+<span style="font-family: 'Space Grotesk', sans-serif; font-size: 30px; font-weight: 600; color: #2A2640; line-height: 1.05">{{headlineScore}}</span>
 <span style="font-size: 13px; font-weight: 600; color: #6B6680">{{outOfText}}</span>
 </div>
 </div>
 <span style="padding: 4px 9px; border-radius: 9px; background: {{rulePillBg}}; color: {{rulePillCol}}; font: 600 11.5px Inter, sans-serif; text-align: right; flex-shrink: 0">{{rulePill}}</span>
 </div>
 
-<div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 7px">
+<div style="display: grid; grid-template-columns: repeat({{sectionCols}}, minmax(0, 1fr)); gap: 7px">
 <sc-for list="{{sectionScores}}" as="sc" hint-placeholder-count="3">
 <div style="background: #FFF8F4; border: 1px solid #F4DFD3; border-radius: 12px; padding: 8px 9px; display: flex; flex-direction: column; gap: 3px">
 <span style="font-size: 10.5px; font-weight: 600; color: #6B6680">{{sc.name}}</span>
@@ -82,6 +82,7 @@ a{color:#A8451B}a:hover{color:#863512}
 </sc-for>
 </section>
 
+<sc-if value="{{hasWriting}}" hint-placeholder-val="{{ true }}">
 <a href="TestMeWritingFeedback.dc.html" style="text-decoration: none; color: #2A2640; background: #FFFFFF; border-radius: 16px; border: 1.5px solid #E07A4B; padding: 11px 13px; display: flex; align-items: center; justify-content: space-between; gap: 10px; box-shadow: 0 4px 12px rgba(210,105,58,.10)">
 <div style="display: flex; align-items: center; gap: 10px">
 <span style="width: 34px; height: 34px; border-radius: 10px; background: #FFF0E6; color: #B5481B; font: 600 13px 'Noto Sans SC', sans-serif; display: flex; align-items: center; justify-content: center; flex-shrink: 0">写</span>
@@ -92,6 +93,7 @@ a{color:#A8451B}a:hover{color:#863512}
 </div>
 <svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#B5481B" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"></path></svg>
 </a>
+</sc-if>
 
 <section style="display: flex; flex-direction: column; gap: 7px">
 <div style="display: flex; justify-content: space-between; align-items: center; padding: 0 2px">
@@ -174,6 +176,10 @@ function levelById(id) {
   if (!l) throw new Error('Unknown HSK level: ' + id);
   return l;
 }
+// Optional section (HSK 1 has no Writing): null is a real answer here.
+function findMockSection(id) {
+  return LAST_MOCK.sections.find(function (x) { return x.id === id; }) || null;
+}
 function mockSectionById(id) {
   var s = LAST_MOCK.sections.find(function (x) { return x.id === id; });
   if (!s) throw new Error('Unknown mock section: ' + id);
@@ -191,18 +197,14 @@ function scoreTone(pct, passPct) {
   if (passPct === null) return TONE_NEUTRAL;
   return pct >= passPct ? TONE_PASS : TONE_BELOW;
 }
-// The rule's value: "180 / 300", "180 / 300 benchmark (no official pass)" or "Band only".
-function passMark(bp) {
-  if (!bp.passScore) return 'Band only';
-  var line = bp.passScore + ' / ' + bp.maxScore;
-  return bp.official ? line : (line + ' benchmark (no official pass)');
-}
 // Words for a score against the level's rule: official pass (HSK 1–4), app benchmark (HSK 5–6) or band only (HSK 7–9).
+// value goes next to label ("App benchmark · 180 / 300 (no official pass)"); passMark is the same rule standing alone.
 function passRuleWords(bp) {
-  if (!bp.passScore) return { label: 'Result', short: 'Band only', target: '', met: 'Band estimate', tone: TONE_NEUTRAL };
+  if (!bp.passScore) return { label: 'Result', value: 'Band only', short: 'Band only', target: '', met: 'Band estimate', tone: TONE_NEUTRAL };
+  var line = bp.passScore + ' / ' + bp.maxScore;
   return bp.official
-    ? { label: 'Pass mark', short: 'Pass ≥ ' + bp.passScore, target: 'pass', met: 'Passed', tone: TONE_PASS }
-    : { label: 'App benchmark', short: 'Benchmark ≥ ' + bp.passScore, target: 'benchmark', met: 'Benchmark met', tone: TONE_PASS };
+    ? { label: 'Pass mark', value: line, short: 'Pass ≥ ' + bp.passScore, target: 'pass', met: 'Passed', tone: TONE_PASS }
+    : { label: 'App benchmark', value: line + ' (no official pass)', short: 'Benchmark ≥ ' + bp.passScore, target: 'benchmark', met: 'Benchmark met', tone: TONE_PASS };
 }
 function hasPassed(bp, total) {
   return !!bp.passScore && total >= bp.passScore;
@@ -230,12 +232,14 @@ class Component extends DCLogic {
     var curLv = levelById(LAST_MOCK.level);
     var maxLevel = LEVELS[LEVELS.length - 1].level;
     var nextLv = LAST_MOCK.level < maxLevel ? levelById(LAST_MOCK.level + 1) : null;
+    var writingSec = findMockSection('W');
     var totalScore = LAST_MOCK.sections.reduce(function (sum, s) { return sum + s.score; }, 0);
     var sectionScores = LAST_MOCK.sections.map(function (s) {
       var tone = scoreTone(s.score, passPct);
       return { name: s.name, val: s.score, pct: s.score + '%', bar: tone.bar };
     });
-    var parts = PART_ACCURACY.map(function (pt) {
+    // Rows tied to a section the attempt does not have (HSK 1 has no Writing) are left out.
+    var parts = PART_ACCURACY.filter(function (pt) { return !pt.sectionId || findMockSection(pt.sectionId); }).map(function (pt) {
       var estScore = pt.sectionId ? mockSectionById(pt.sectionId).score : null;
       var pctNum = estScore !== null
         ? estScore
@@ -269,16 +273,20 @@ class Component extends DCLogic {
     var vTone = resultTone(bp, totalScore);
     var rule = passRuleWords(bp);
     return {
-      passRuleLine: curLv.label + ' ' + rule.label.toLowerCase() + ': ' + passMark(bp) + '.',
+      passRuleLine: curLv.label + ' ' + rule.label.toLowerCase() + ': ' + rule.value + '.',
       verdict: passed && nextLv ? (nextLv.label + ' unlocked') : gapText(bp, totalScore),
       verdictBg: vTone.bg,
       verdictColor: vTone.text,
-      totalScore: totalScore,
-      outOfText: bp.maxScore ? ('/ ' + bp.maxScore + ' (Est.)') : 'Band est.',
+      mockLevelUpper: curLv.label.toUpperCase(),
+      // HSK 7–9 reports no total: the headline is the mean section score, the same as Profile.
+      headlineScore: bp.maxScore ? totalScore : Math.round(totalScore / LAST_MOCK.sections.length),
+      sectionCols: LAST_MOCK.sections.length,
+      outOfText: bp.maxScore ? ('/ ' + bp.maxScore + ' (Est.)') : '/ 100 mean · Band est.',
       rulePill: rule.short,
       rulePillBg: rule.tone.bg,
       rulePillCol: rule.tone.text,
-      writingScore: mockSectionById('W').score,
+      hasWriting: !!writingSec,
+      writingScore: writingSec ? writingSec.score : 0,
       sectionScores: sectionScores,
       parts: parts,
       missed: missed,

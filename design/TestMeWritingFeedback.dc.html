@@ -34,8 +34,8 @@ a{color:#A8451B}a:hover{color:#863512}
 </header>
 
 <div role="tablist" aria-label="Writing task review" style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px; background: rgba(255,255,255,.65); border-radius: 13px; padding: 3px">
-<button type="button" role="tab" aria-selected="{{isSent}}" onClick="{{showSent}}" style="height: 44px; border: 0; border-radius: 10px; background: {{sentBg}}; box-shadow: {{sentShadow}}; font: 600 12px Inter, sans-serif; color: {{sentCol}}; cursor: pointer">HSK 3 · Photo sentence</button>
-<button type="button" role="tab" aria-selected="{{isEssay}}" onClick="{{showEssay}}" style="height: 44px; border: 0; border-radius: 10px; background: {{essayBg}}; box-shadow: {{essayShadow}}; font: 600 12px Inter, sans-serif; color: {{essayCol}}; cursor: pointer">HSK 4 · Composition</button>
+<button type="button" role="tab" aria-selected="{{isSent}}" onClick="{{showSent}}" style="height: 44px; border: 0; border-radius: 10px; background: {{sentBg}}; box-shadow: {{sentShadow}}; font: 600 12px Inter, sans-serif; color: {{sentCol}}; cursor: pointer">{{sentTabLabel}}</button>
+<button type="button" role="tab" aria-selected="{{isEssay}}" onClick="{{showEssay}}" style="height: 44px; border: 0; border-radius: 10px; background: {{essayBg}}; box-shadow: {{essayShadow}}; font: 600 12px Inter, sans-serif; color: {{essayCol}}; cursor: pointer">{{essayTabLabel}}</button>
 </div>
 
 <section style="background: #FFFFFF; border-radius: 20px; border: 1.5px solid #F1C4AC; padding: 12px 14px; display: flex; flex-direction: column; gap: 8px; box-shadow: 0 6px 20px rgba(210,105,58,.10)">
@@ -236,6 +236,8 @@ class Component extends DCLogic {
     var savedRetest = !!st.savedRetest[st.tab];
     return {
       eyebrow: levelById(t.level).label.toUpperCase() + t.eyebrowTail,
+      sentTabLabel: levelById(TASKS.sent.level).label + ' · Photo sentence',
+      essayTabLabel: levelById(TASKS.essay.level).label + ' · Composition',
       rubricHeading: t.rubricHeading,
       isEssay: isEssay, isSent: !isEssay,
       showEssay: this.showEssay, showSent: this.showSent,

@@ -102,7 +102,7 @@ a{color:#A8451B}a:hover{color:#863512}
 </div>
 
 <div style="display: flex; gap: 6px; flex-wrap: wrap">
-<span style="padding: 4px 9px; border-radius: 8px; background: #FFF0E6; font-size: 11px; font-weight: 600; color: #A8451B">No pinyin at {{mockLevelLabel}}</span>
+<span style="padding: 4px 9px; border-radius: 8px; background: #FFF0E6; font-size: 11px; font-weight: 600; color: #A8451B">{{pinyinChip}}</span>
 <span style="padding: 4px 9px; border-radius: 8px; background: #F7F5FC; font-size: 11px; font-weight: 600; color: #4A4560">Auto-submits at 0:00</span>
 </div>
 </section>
@@ -177,7 +177,8 @@ class Component extends DCLogic {
     return {
       canSkip: active,
       skipTransfer: this.skipTransfer,
-      mockLevelLabel: levelById(MOCK_LEVEL).label,
+      // HSK 1–2 print pinyin above all Chinese; from HSK 3 Reading has none (docs/hsk-exam-format.md §12.3).
+      pinyinChip: (MOCK_LEVEL <= 2 ? 'Pinyin shown at ' : 'No pinyin at ') + levelById(MOCK_LEVEL).label,
       mockLevelUpper: levelById(MOCK_LEVEL).label.toUpperCase(),
       transferStatus: active ? (fmtDuration(secLeft) + ' left of ' + fmtDuration(TRANSFER_MIN * 60) + ' window') : 'Ready to begin Reading'
     };

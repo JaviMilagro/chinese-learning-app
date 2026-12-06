@@ -35,7 +35,7 @@ a{color:#5B4FD9}a:hover{color:#3F35A8}
 
 <div style="background: #FFFFFF; border-radius: 18px; border: 1px solid #E7E4F3; padding: 12px 14px; display: flex; align-items: flex-start; gap: 11px; flex-shrink: 0">
 <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#5B4FD9" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink: 0; margin-top: 2px"><path d="M2 12s3.5-6.5 10-6.5S22 12 22 12s-3.5 6.5-10 6.5S2 12 2 12z"></path><circle cx="12" cy="12" r="3"></circle></svg>
-<span style="font-size: 12.5px; color: #55516A; line-height: 1.45">Sneak peek at <strong style="color: #2A2640">{{previewLabel}} ({{previewWords}} cumulative words)</strong>. Practice is locked. {{unlockSentence}}; until then you can practise only words you saved from Talk To Me or Test Me.</span>
+<span style="font-size: 12.5px; color: #55516A; line-height: 1.45">Sneak peek at <strong style="color: #2A2640">{{previewLabel}} ({{previewWords}} cumulative words)</strong>. {{lockNote}}</span>
 </div>
 
 <label style="height: 46px; flex-shrink: 0; border-radius: 14px; border: 1.5px solid #DFDAF2; background: #FFFFFF; display: flex; align-items: center; gap: 8px; padding: 0 6px 0 14px">
@@ -89,7 +89,7 @@ a{color:#5B4FD9}a:hover{color:#3F35A8}
 <section style="background: #FFFFFF; border-radius: 22px; border: 1.5px solid #D9D3F8; padding: 14px 16px; display: flex; flex-direction: column; gap: 10px; box-shadow: 0 8px 24px rgba(91,79,217,.10); flex-shrink: 0">
 <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px">
 <span style="font-family: 'Space Grotesk', sans-serif; font-size: 15.5px; font-weight: 600; color: #2A2640">Ready to unlock {{previewLabel}}?</span>
-<span style="font-size: 12px; font-weight: 600; color: #5B4FD9">{{passLabel}}</span>
+<span style="font-size: 12px; font-weight: 600; color: {{passColor}}">{{passLabel}}</span>
 </div>
 <a href="TestMe.dc.html" style="height: 48px; border-radius: 15px; background: #5B4FD9; color: #FFFFFF; text-decoration: none; display: flex; align-items: center; justify-content: center; gap: 8px; font: 600 15px Inter, sans-serif; box-shadow: 0 6px 16px rgba(91,79,217,.24)">
 <span>Take {{curLabel}} mock to unlock</span>
@@ -113,11 +113,13 @@ var EXAM_PASS = {
 var TONE_PASS = { bar: '#2FA36B', text: '#1F7A55', bg: '#E3F4EB' };
 var TONE_NEUTRAL = { bar: '#8E88A8', text: '#57526B', bg: '#F3EFF7' };
 // Words for a score against the level's rule: official pass (HSK 1–4), app benchmark (HSK 5–6) or band only (HSK 7–9).
+// value goes next to label ("App benchmark · 180 / 300 (no official pass)"); passMark is the same rule standing alone.
 function passRuleWords(bp) {
-  if (!bp.passScore) return { label: 'Result', short: 'Band only', target: '', met: 'Band estimate', tone: TONE_NEUTRAL };
+  if (!bp.passScore) return { label: 'Result', value: 'Band only', short: 'Band only', target: '', met: 'Band estimate', tone: TONE_NEUTRAL };
+  var line = bp.passScore + ' / ' + bp.maxScore;
   return bp.official
-    ? { label: 'Pass mark', short: 'Pass ≥ ' + bp.passScore, target: 'pass', met: 'Passed', tone: TONE_PASS }
-    : { label: 'App benchmark', short: 'Benchmark ≥ ' + bp.passScore, target: 'benchmark', met: 'Benchmark met', tone: TONE_PASS };
+    ? { label: 'Pass mark', value: line, short: 'Pass ≥ ' + bp.passScore, target: 'pass', met: 'Passed', tone: TONE_PASS }
+    : { label: 'App benchmark', value: line + ' (no official pass)', short: 'Benchmark ≥ ' + bp.passScore, target: 'benchmark', met: 'Benchmark met', tone: TONE_PASS };
 }
 // One unlock sentence. HSK 5–6 have no official pass line: the app uses 180 / 300 as its own unlock benchmark.
 function unlockRule(bp, label, nextLabel) {
@@ -185,7 +187,8 @@ class Component extends DCLogic {
   renderVals() {
     var self = this;
     var cur = this.levelById(this.currentLevel);
-    var preview = this.findLevel(cur.level + 1) || cur; // at the top level there is nothing above to preview
+    var next = this.findLevel(cur.level + 1);
+    var preview = next || cur; // at the top level there is nothing above to preview
     var curExam = EXAM_PASS[cur.level];
     var q = (this.state.query || '').trim().toLowerCase();
     var filtered = this.catalog.filter(function (w) {
@@ -208,7 +211,10 @@ class Component extends DCLogic {
       previewWords: preview.words.toLocaleString('en-US'),
       // HSK 5–6 have no official pass: the 180 / 300 line is the app's unlock benchmark.
       passLabel: passRuleWords(curExam).short,
-      unlockSentence: unlockRule(curExam, cur.label, preview.label),
+      passColor: passRuleWords(curExam).tone.text,
+      lockNote: next
+        ? ('Practice is locked. ' + unlockRule(curExam, cur.label, next.label) + '; until then you can practise only words you saved from Talk To Me or Test Me.')
+        : 'Every level is unlocked, so there is nothing above to preview.',
       query: this.state.query,
       hasQuery: q.length > 0,
       words: filtered,

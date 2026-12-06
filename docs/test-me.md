@@ -378,7 +378,7 @@ Audio will come from the product owner's **ElevenLabs** account. No audio is gen
 | Edge Case | Handling |
 | :--- | :--- |
 | **First use (no history)** | Hide the `"Last HSK Mock"` and `"Last Quick Quiz"` shortcut cards on `TestMe.dc.html` until the first session completes. |
-| **Locked level selected** | Choosing a level above `highest_unlocked_level` shows a read-only blueprint preview on `TestMe.dc.html` / `TestMeMockIntro.dc.html` and replaces the Start button with `"Locked · Score 180 / 300 on the HSK N mock to unlock HSK N+1"` (the shared `unlockRule`; HSK 5–6 add "(app benchmark)"). |
+| **Locked level selected** | Choosing a level above `highest_unlocked_level` shows a read-only blueprint preview on `TestMe.dc.html` / `TestMeMockIntro.dc.html` and replaces the Start button with the same text as the picker row: `"Locked · Score 180 / 300 on the HSK N mock to unlock HSK N+1"` (the shared `unlockRule`; HSK 5–6 add "(app benchmark)") on the next locked level, `"Locked · Unlocks after HSK M"` on levels further up; the button grows to fit the text. |
 | **Empty Retest queue (0 items)** | Hide `"Retest missed items"` or show a quiet neutral state `"No missed items waiting"`. |
 | **Offline / audio not cached** | Quick Quiz text skills work offline; Listening shows an inline download notice. **HSK Mock blocks starting** until the full mock's audio pack is downloaded locally (e.g., *"Download HSK 3 Mock audio (12 MB) before starting"*), so mid-exam audio never stalls. |
 | **Audio fails mid-listening** | Pause the listening section timer, show an inline retry banner (*"Audio paused due to connection — Retry clip"*), and never burn a play count on a failed buffer. |
