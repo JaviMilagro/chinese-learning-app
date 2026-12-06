@@ -295,7 +295,8 @@ function levelById(id) {
   return l;
 }
 function unlockHint(highest) {
-  return 'Pass the ' + levelById(highest).label + ' mock to unlock';
+  var label = levelById(highest).label;
+  return EXAM_BLUEPRINTS[highest].official ? ('Pass the ' + label + ' mock to unlock') : ('Reach the ' + label + ' mock benchmark to unlock');
 }
 class Component extends DCLogic {
   constructor(p) {
