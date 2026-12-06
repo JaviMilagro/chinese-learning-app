@@ -294,9 +294,10 @@ function levelById(id) {
   if (!l) throw new Error('Unknown HSK level: ' + id);
   return l;
 }
-function unlockHint(highest) {
-  var label = levelById(highest).label;
-  return EXAM_BLUEPRINTS[highest].official ? ('Pass the ' + label + ' mock to unlock') : ('Reach the ' + label + ' mock benchmark to unlock');
+// One unlock sentence. HSK 5–6 have no official pass line: the app uses 180 / 300 as its own unlock benchmark.
+function unlockRule(bp, label, nextLabel) {
+  if (!bp.passScore) return 'Take the ' + label + ' mock to unlock ' + nextLabel;
+  return 'Score ' + bp.passScore + ' / ' + bp.maxScore + ' on the ' + label + ' mock' + (bp.official ? '' : ' (app benchmark)') + ' to unlock ' + nextLabel;
 }
 class Component extends DCLogic {
   constructor(p) {
@@ -316,7 +317,9 @@ class Component extends DCLogic {
     var bp = EXAM_BLUEPRINTS[lvObj.level];
     var isPaper = st.delivery === 'paper' && !bp.ibtOnly;
     var isLocked = lvObj.level > HIGHEST_UNLOCKED;
-    var hintText = unlockHint(HIGHEST_UNLOCKED);
+    var highestLv = levelById(HIGHEST_UNLOCKED);
+    var nextLv = HIGHEST_UNLOCKED < LEVELS[LEVELS.length - 1].level ? levelById(HIGHEST_UNLOCKED + 1) : null;
+    var hintText = nextLv ? unlockRule(EXAM_BLUEPRINTS[HIGHEST_UNLOCKED], highestLv.label, nextLv.label) : ''; // nothing is locked at the top level
     var totalItems = sumItems(bp.sections);
     var totalMin = sumMinutes(bp.sections, isPaper ? bp.transferMin : 0); // iBT has no answer-sheet transfer
     var isUnverifiedIbt = lvObj.level === 2 || lvObj.level === 3;
@@ -336,7 +339,7 @@ class Component extends DCLogic {
       var selected = lv.level === lvObj.level;
       return {
         label: lv.label,
-        sub: locked ? hintText : (fmtCount(lv.words) + ' cumulative words'),
+        sub: locked ? (lv.level === HIGHEST_UNLOCKED + 1 ? hintText : ('Unlocks after ' + levelById(lv.level - 1).label)) : (fmtCount(lv.words) + ' cumulative words'),
         tag: locked ? 'Preview' : (selected ? 'Active' : 'Unlocked'),
         tagBg: locked ? '#F3EFF7' : (selected ? '#B5481B' : '#E3F4EB'),
         tagCol: locked ? '#6B6680' : (selected ? '#FFFFFF' : '#1F7A55'),

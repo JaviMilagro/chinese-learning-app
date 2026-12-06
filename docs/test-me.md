@@ -35,7 +35,7 @@ Every screen uses the shared integer level model (`level` `1`–`6`, and `7` for
 | `7` | `HSK 7–9` | `11000` |
 
 - **Data sources (`data/hsk/2025/`):** `hsk1.json`…`hsk6.json`, `hsk7-9.json` (words), `characters.json` (`level` + `handwriteLevel`), `grammar.json` (593 stable grammar IDs like `G3-029`, `G3-067`), and `levels.json`.
-- **Level gating (`docs/architecture.md`, `docs/account.md`):** a learner practises their own level and every level below it up to `highest_unlocked_level` (sample learner: **HSK 3**, `highest_unlocked_level = 3`). Level pickers show HSK 1–3 as selectable and HSK 4+ as locked (*"Pass the HSK 3 mock to unlock"*); selecting a locked level offers a **read-only blueprint preview** without allowing a quiz or mock to start. Passing the current level's mock unlocks the next level.
+- **Level gating (`docs/architecture.md`, `docs/account.md`):** a learner practises their own level and every level below it up to `highest_unlocked_level` (sample learner: **HSK 3**, `highest_unlocked_level = 3`). Level pickers show HSK 1–3 as selectable and HSK 4+ as locked (the next locked level shows the shared `unlockRule` sentence, *"Score 180 / 300 on the HSK 3 mock to unlock HSK 4"*; levels further up show *"Unlocks after HSK N"*); selecting a locked level offers a **read-only blueprint preview** without allowing a quiz or mock to start. Passing the current level's mock unlocks the next level.
 - **Unverified official details (`docs/hsk-exam-format.md`):** the following points are explicitly marked `UNVERIFIED` in research and are never presented as official CTI guarantees: (a) HSK 5–6 pass mark (no pass mark is stated on official pages; 180/300 is shown only as a common benchmark), (b) even 100-point section weighting in the new 300-point format, (c) computer-based (iBT) input mechanics for HSK 2 W1–W2 and HSK 3 W1, (d) which source languages besides English are offered for HSK 7–9 Translation, and (e) HSK Speaking Level 4 pass mark (`60` by analogy with L3/5/6).
 
 ---
@@ -378,7 +378,7 @@ Audio will come from the product owner's **ElevenLabs** account. No audio is gen
 | Edge Case | Handling |
 | :--- | :--- |
 | **First use (no history)** | Hide the `"Last HSK Mock"` and `"Last Quick Quiz"` shortcut cards on `TestMe.dc.html` until the first session completes. |
-| **Locked level selected** | Choosing a level above `highest_unlocked_level` shows a read-only blueprint preview on `TestMe.dc.html` / `TestMeMockIntro.dc.html` and replaces the Start button with `"Locked · Pass the HSK N mock to unlock"`. |
+| **Locked level selected** | Choosing a level above `highest_unlocked_level` shows a read-only blueprint preview on `TestMe.dc.html` / `TestMeMockIntro.dc.html` and replaces the Start button with `"Locked · Score 180 / 300 on the HSK N mock to unlock HSK N+1"` (the shared `unlockRule`; HSK 5–6 add "(app benchmark)"). |
 | **Empty Retest queue (0 items)** | Hide `"Retest missed items"` or show a quiet neutral state `"No missed items waiting"`. |
 | **Offline / audio not cached** | Quick Quiz text skills work offline; Listening shows an inline download notice. **HSK Mock blocks starting** until the full mock's audio pack is downloaded locally (e.g., *"Download HSK 3 Mock audio (12 MB) before starting"*), so mid-exam audio never stalls. |
 | **Audio fails mid-listening** | Pause the listening section timer, show an inline retry banner (*"Audio paused due to connection — Retry clip"*), and never burn a play count on a failed buffer. |

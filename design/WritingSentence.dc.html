@@ -31,7 +31,7 @@ a{color:#5B4FD9}a:hover{color:#3F35A8}
 <sc-if value="{{notDone}}" hint-placeholder-val="{{ true }}">
 <section style="background: #FFFFFF; border-radius: 22px; border: 1.5px solid #CFC6F7; padding: 13px 15px; display: flex; flex-direction: column; gap: 10px; box-shadow: 0 8px 24px rgba(106,90,224,.10); flex-shrink: 0">
 <div style="display: flex; justify-content: space-between; align-items: center">
-<span style="padding: 2px 8px; border-radius: 8px; background: #F1EDFF; color: #5B4FD9; font-size: 11px; font-weight: 600">HSK 3 · Writing 2</span>
+<span style="padding: 2px 8px; border-radius: 8px; background: #F1EDFF; color: #5B4FD9; font-size: 11px; font-weight: 600">{{examPart}}</span>
 <span style="font-size: 11px; font-weight: 500; color: #6B6680">Photo + word · no pinyin</span>
 </div>
 
@@ -138,7 +138,7 @@ a{color:#5B4FD9}a:hover{color:#3F35A8}
 <section style="background: #FFFFFF; border-radius: 22px; border: 1.5px solid #CFC6F7; padding: 14px 15px; display: flex; flex-direction: column; gap: 10px; box-shadow: 0 8px 24px rgba(106,90,224,.10)">
 <div style="display: flex; justify-content: space-between; align-items: center">
 <span style="font-size: 15px; font-weight: 600; color: #2A2640">Sentence practice done</span>
-<span style="padding: 2px 8px; border-radius: 8px; background: #F1EDFF; color: #5B4FD9; font-size: 11px; font-weight: 600">HSK 3 · Writing 2</span>
+<span style="padding: 2px 8px; border-radius: 8px; background: #F1EDFF; color: #5B4FD9; font-size: 11px; font-weight: 600">{{examPart}}</span>
 </div>
 <span style="font-size: 12px; color: #6B6680; line-height: 1.4">{{doneSummary}}</span>
 <sc-for list="{{doneRows}}" as="r">
@@ -162,6 +162,9 @@ a{color:#5B4FD9}a:hover{color:#3F35A8}
 </x-dc>
 <script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
 // All words verified in data/hsk/2025/hsk1.json..hsk3.json; grammar IDs verified in data/hsk/2025/grammar.json
+// Sample items are written for one exam part; the label is item data (like Listening's examChip), stated once.
+var ITEM_LEVEL_LABEL = 'HSK 3';
+var EXAM_PART = ITEM_LEVEL_LABEL + ' · Writing 2';
 var PROMPTS = [
   {
     word: '安静',
@@ -246,12 +249,13 @@ class Component extends DCLogic {
       : (!isLongEnough
         ? 'Try a complete sentence (at least ' + MIN_SENTENCE_HANZI + ' 字, zì) describing the picture.'
         : (isModel
-          ? 'Natural HSK 3 sentence using ' + prompt.word + ' (' + prompt.wordPinyin + ') and matching the scene.'
+          ? 'Natural ' + ITEM_LEVEL_LABEL + ' sentence using ' + prompt.word + ' (' + prompt.wordPinyin + ') and matching the scene.'
           : 'Uses ' + prompt.word + ' (' + prompt.wordPinyin + ') in ' + fc.hanziCount + ' 字 (zì). In the app, the AI check grades grammar, words and fit to the picture here.'));
     var ok = formatOk;
     return {
       progressText: st.done ? 'Done' : ((st.idx + 1) + ' / ' + total),
       progressWidth: st.done ? '100%' : (Math.round(((st.idx + 1) / total) * 100) + '%'),
+      examPart: EXAM_PART,
       minHanzi: MIN_SENTENCE_HANZI,
       isDone: st.done,
       notDone: !st.done,

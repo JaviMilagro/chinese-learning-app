@@ -60,7 +60,7 @@ a{color:#A8451B}a:hover{color:#863512}
 <div style="width: {{barPct}}; height: 100%; background: {{barColor}}; border-radius: 3px"></div>
 </div>
 <div style="display: flex; justify-content: space-between; font-size: 11px; color: #6B6680">
-<span>HSK 4 · plays ONCE only</span>
+<span>{{playsRule}}</span>
 <span>Spoken “问：…” included</span>
 </div>
 </div>
@@ -109,6 +109,7 @@ var EXAM_SECTIONS = [
   { id: 'W', items: 6, min: 25 }
 ];
 var EXAM_TOTAL = EXAM_SECTIONS.reduce(function (s, x) { return s + x.items; }, 0);
+var ITEM_LEVEL_LABEL = 'HSK 4'; // sample item written for HSK 4 Listening 2
 var LISTEN_PLAYS = 1;
 var CLIP_SEC = 18;
 var Q_SPEAK_SEC = 3;
@@ -260,6 +261,7 @@ class Component extends DCLogic {
         ? (answeredCount + ' of ' + this.questions.length + ' locked · Advancing…')
         : (answeredCount + ' of ' + this.questions.length + ' answered for this audio');
     return {
+      playsRule: ITEM_LEVEL_LABEL + ' · ' + (LISTEN_PLAYS === 1 ? 'plays ONCE only' : 'plays ' + LISTEN_PLAYS + ' times'),
       examTotal: EXAM_TOTAL,
       progressPct: Math.round((21 / EXAM_TOTAL) * 100) + '%',
       sectionTimer: fmtDuration(secLeft),

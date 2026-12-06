@@ -91,8 +91,16 @@ var LEVELS = [
   { level: 6, label: 'HSK 6', words: 5400 },
   { level: 7, label: 'HSK 7–9', words: 11000 }
 ];
-var EXAM_BLUEPRINT = { level: 3, maxScore: 300, passScore: 180, official: true };
-var PASS_PCT = passPctOf(EXAM_BLUEPRINT.maxScore, EXAM_BLUEPRINT.passScore);
+// Pass rule per level (docs/test-me.md §5): official pass at HSK 1–4, app benchmark at HSK 5–6, band only at HSK 7–9.
+var EXAM_PASS = {
+  1: { maxScore: 200, passScore: 120, official: true },
+  2: { maxScore: 300, passScore: 180, official: true },
+  3: { maxScore: 300, passScore: 180, official: true },
+  4: { maxScore: 300, passScore: 180, official: true },
+  5: { maxScore: 300, passScore: 180, official: false },
+  6: { maxScore: 300, passScore: 180, official: false },
+  7: { maxScore: null, passScore: null, official: false }
+};
 var HSK4_ESSAY_MIN_CHARS = 80;
 var LAST_MOCK = {
   level: 3,
@@ -119,27 +127,12 @@ function mockSectionById(id) {
 function countHanzi(s) {
   return (s || '').replace(/[^\u4e00-\u9fff]/g, '').length;
 }
-var TONE_PASS = { bar: '#2FA36B', text: '#1F7A55', bg: '#E3F4EB' };
-var TONE_BELOW = { bar: '#E07A4B', text: '#A8451B', bg: '#FFF0E6' };
-var TONE_NEUTRAL = { bar: '#8E88A8', text: '#57526B', bg: '#F3EFF7' };
-// Pass line as a percentage, or null when the level has no pass line (HSK 7–9 shows bands).
-function passPctOf(maxScore, passScore) {
-  return maxScore && passScore ? Math.round((passScore / maxScore) * 100) : null;
-}
-// Colour of a score against the pass line; neutral when there is no pass line.
-function scoreTone(pct, passPct) {
-  if (passPct === null) return TONE_NEUTRAL;
-  return pct >= passPct ? TONE_PASS : TONE_BELOW;
-}
-// Colour of a pass/fail verdict, decided on the exact score (179/300 is below 180 even though it rounds to 60%).
-function verdictTone(passed) {
-  return passed ? TONE_PASS : TONE_BELOW;
-}
 var WRITING_SCORE = mockSectionById('W').score;
 var LAST_LEVEL_LABEL = levelById(LAST_MOCK.level).label;
 var TASKS = {
   sent: {
-    eyebrow: LAST_LEVEL_LABEL.toUpperCase() + ' WRITING · SECTION ' + WRITING_SCORE + ' / 100',
+    level: LAST_MOCK.level,
+    eyebrowTail: ' WRITING · SECTION ' + WRITING_SCORE + ' / 100',
     itemTag: 'Q66',
     rubricHeading: 'W2 Q66 RUBRIC · SECTION AVG ' + WRITING_SCORE + '/100',
     grammarBadge: LAST_LEVEL_LABEL + ' · W2',
@@ -160,7 +153,8 @@ var TASKS = {
     vocabWord: '比赛 (bǐsài)'
   },
   essay: {
-    eyebrow: levelById(4).label.toUpperCase() + ' WRITING · SAMPLE RUBRIC',
+    level: 4, // sample HSK 4 composition (Q70)
+    eyebrowTail: ' WRITING · SAMPLE RUBRIC',
     itemTag: 'Q70',
     rubricHeading: 'W2 Q70 RUBRIC · ESTIMATED SCORE',
     grammarBadge: 'G2-052 · G3-060 · G4-067',
@@ -181,6 +175,18 @@ var TASKS = {
     vocabWord: '效果 (xiàoguǒ)'
   }
 };
+var TONE_PASS = { bar: '#2FA36B', text: '#1F7A55', bg: '#E3F4EB' };
+var TONE_BELOW = { bar: '#E07A4B', text: '#A8451B', bg: '#FFF0E6' };
+var TONE_NEUTRAL = { bar: '#8E88A8', text: '#57526B', bg: '#F3EFF7' };
+// Pass line as a percentage, or null when the level has no pass line (HSK 7–9 shows bands).
+function passPctOf(maxScore, passScore) {
+  return maxScore && passScore ? Math.round((passScore / maxScore) * 100) : null;
+}
+// Colour of a score against the pass line; neutral when there is no pass line.
+function scoreTone(pct, passPct) {
+  if (passPct === null) return TONE_NEUTRAL;
+  return pct >= passPct ? TONE_PASS : TONE_BELOW;
+}
 class Component extends DCLogic {
   constructor(p) {
     super(p);
@@ -208,6 +214,8 @@ class Component extends DCLogic {
     var st = this.state;
     var isEssay = st.tab === 'essay';
     var t = TASKS[st.tab];
+    var exam = EXAM_PASS[t.level];
+    var passPct = passPctOf(exam.maxScore, exam.passScore);
     var hanziCount = countHanzi(t.yourText);
     var totalScore = 0;
     var totalMax = 0;
@@ -215,19 +223,19 @@ class Component extends DCLogic {
       totalScore += c.score;
       totalMax += c.max;
       var pct = Math.round((c.score / c.max) * 100);
-      var tone = scoreTone(pct, PASS_PCT);
+      var tone = scoreTone(pct, passPct);
       var note = c.note || (hanziCount + ' hanzi meets the ≥' + t.minChars + '-character minimum with clean punctuation.');
       return { name: c.name, pts: c.score + ' / ' + c.max, pct: pct + '%', bar: tone.bar, col: tone.text, note: note };
     });
     var scorePct = totalMax ? Math.round((totalScore / totalMax) * 100) : 0;
-    var headerTone = scoreTone(scorePct, PASS_PCT);
+    var headerTone = scoreTone(scorePct, passPct);
     var lengthBadge = t.minChars
       ? (hanziCount + ' / ' + t.minChars + ' chars ✓')
       : ('Used ' + t.requiredWord + ' (' + t.requiredPinyin + ') ✓');
     var savedVocab = !!st.savedVocab[st.tab];
     var savedRetest = !!st.savedRetest[st.tab];
     return {
-      eyebrow: t.eyebrow,
+      eyebrow: levelById(t.level).label.toUpperCase() + t.eyebrowTail,
       rubricHeading: t.rubricHeading,
       isEssay: isEssay, isSent: !isEssay,
       showEssay: this.showEssay, showSent: this.showSent,

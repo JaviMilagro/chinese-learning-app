@@ -35,7 +35,7 @@ a{color:#5B4FD9}a:hover{color:#3F35A8}
 
 <div style="background: #FFFFFF; border-radius: 18px; border: 1px solid #E7E4F3; padding: 12px 14px; display: flex; align-items: flex-start; gap: 11px; flex-shrink: 0">
 <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#5B4FD9" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink: 0; margin-top: 2px"><path d="M2 12s3.5-6.5 10-6.5S22 12 22 12s-3.5 6.5-10 6.5S2 12 2 12z"></path><circle cx="12" cy="12" r="3"></circle></svg>
-<span style="font-size: 12.5px; color: #55516A; line-height: 1.45">Sneak peek at <strong style="color: #2A2640">{{previewLabel}} ({{previewWords}} cumulative words)</strong>. Practice is locked until you {{unlockPhrase}} — except words you saved from Talk To Me or Test Me.</span>
+<span style="font-size: 12.5px; color: #55516A; line-height: 1.45">Sneak peek at <strong style="color: #2A2640">{{previewLabel}} ({{previewWords}} cumulative words)</strong>. Practice is locked. {{unlockSentence}}; until then you can practise only words you saved from Talk To Me or Test Me.</span>
 </div>
 
 <label style="height: 46px; flex-shrink: 0; border-radius: 14px; border: 1.5px solid #DFDAF2; background: #FFFFFF; display: flex; align-items: center; gap: 8px; padding: 0 6px 0 14px">
@@ -100,6 +100,30 @@ a{color:#5B4FD9}a:hover{color:#3F35A8}
 </div>
 </x-dc>
 <script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+// Pass rule per level (docs/test-me.md §5): official pass at HSK 1–4, app benchmark at HSK 5–6, band only at HSK 7–9.
+var EXAM_PASS = {
+  1: { maxScore: 200, passScore: 120, official: true },
+  2: { maxScore: 300, passScore: 180, official: true },
+  3: { maxScore: 300, passScore: 180, official: true },
+  4: { maxScore: 300, passScore: 180, official: true },
+  5: { maxScore: 300, passScore: 180, official: false },
+  6: { maxScore: 300, passScore: 180, official: false },
+  7: { maxScore: null, passScore: null, official: false }
+};
+var TONE_PASS = { bar: '#2FA36B', text: '#1F7A55', bg: '#E3F4EB' };
+var TONE_NEUTRAL = { bar: '#8E88A8', text: '#57526B', bg: '#F3EFF7' };
+// Words for a score against the level's rule: official pass (HSK 1–4), app benchmark (HSK 5–6) or band only (HSK 7–9).
+function passRuleWords(bp) {
+  if (!bp.passScore) return { label: 'Result', short: 'Band only', target: '', met: 'Band estimate', tone: TONE_NEUTRAL };
+  return bp.official
+    ? { label: 'Pass mark', short: 'Pass ≥ ' + bp.passScore, target: 'pass', met: 'Passed', tone: TONE_PASS }
+    : { label: 'App benchmark', short: 'Benchmark ≥ ' + bp.passScore, target: 'benchmark', met: 'Benchmark met', tone: TONE_PASS };
+}
+// One unlock sentence. HSK 5–6 have no official pass line: the app uses 180 / 300 as its own unlock benchmark.
+function unlockRule(bp, label, nextLabel) {
+  if (!bp.passScore) return 'Take the ' + label + ' mock to unlock ' + nextLabel;
+  return 'Score ' + bp.passScore + ' / ' + bp.maxScore + ' on the ' + label + ' mock' + (bp.official ? '' : ' (app benchmark)') + ' to unlock ' + nextLabel;
+}
 class Component extends DCLogic {
   constructor(p) {
     super(p);
@@ -114,15 +138,6 @@ class Component extends DCLogic {
     ];
     this.levels = LEVELS;
     this.defaultLevel = 3;
-    this.examPass = {
-      1: { maxScore: 200, passScore: 120, official: true },
-      2: { maxScore: 300, passScore: 180, official: true },
-      3: { maxScore: 300, passScore: 180, official: true },
-      4: { maxScore: 300, passScore: 180, official: true },
-      5: { maxScore: 300, passScore: 180, official: false },
-      6: { maxScore: 300, passScore: 180, official: false },
-      7: { maxScore: null, passScore: null, official: false }
-    };
     this.currentLevel = this.defaultLevel;
     this.catalog = [
       { word: '辣', pinyin: 'là', meanings: ['hot (spicy)', 'pungent'], level: 4, saved: true, savedNote: 'saved from Talk To Me' },
@@ -148,13 +163,6 @@ class Component extends DCLogic {
   findLevel(id) {
     return this.levels.find(function (l) { return l.level === id; }) || null;
   }
-  // One wording for the pass line everywhere (same as Test Me's passMark).
-  passSummary(levelId) {
-    var cfg = this.examPass[levelId];
-    if (!cfg) throw new Error('No exam config for HSK level: ' + levelId);
-    if (!cfg.passScore) return 'Band only';
-    return cfg.passScore + ' / ' + cfg.maxScore + (cfg.official ? '' : ' benchmark (no official pass)');
-  }
   pinyinForms(str) {
     var base = String(str || '').toLowerCase().normalize('NFD');
     var vForm = base.replace(/u\u0308/g, 'v').replace(/[\u0300-\u036f]/g, '').replace(/[-\s'’]+/g, '');
@@ -178,7 +186,7 @@ class Component extends DCLogic {
     var self = this;
     var cur = this.levelById(this.currentLevel);
     var preview = this.findLevel(cur.level + 1) || cur; // at the top level there is nothing above to preview
-    var curExam = this.examPass[cur.level];
+    var curExam = EXAM_PASS[cur.level];
     var q = (this.state.query || '').trim().toLowerCase();
     var filtered = this.catalog.filter(function (w) {
       return self.matchesWord(q, w);
@@ -199,8 +207,8 @@ class Component extends DCLogic {
       previewUpper: preview.label.toUpperCase(),
       previewWords: preview.words.toLocaleString('en-US'),
       // HSK 5–6 have no official pass: the 180 / 300 line is the app's unlock benchmark.
-      passLabel: !curExam.passScore ? this.passSummary(cur.level) : (curExam.official ? ('Pass ' + this.passSummary(cur.level)) : ('Benchmark ' + curExam.passScore + ' / ' + curExam.maxScore)),
-      unlockPhrase: (!curExam.passScore ? 'take the ' : curExam.official ? 'pass the ' : 'reach the app benchmark on the ') + cur.label + ' mock',
+      passLabel: passRuleWords(curExam).short,
+      unlockSentence: unlockRule(curExam, cur.label, preview.label),
       query: this.state.query,
       hasQuery: q.length > 0,
       words: filtered,

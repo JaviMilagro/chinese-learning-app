@@ -224,9 +224,9 @@ function plural(n, word) {
 class Component extends DCLogic {
   constructor(p) {
     super(p);
-    this.state = { filter: 'all', level: DEFAULT_LEVEL, levelOpen: false, lockedLevel: 0 };
+    this.state = { filter: 'all', level: DEFAULT_LEVEL, levelOpen: false, lockedLevel: null };
     this.toggleLevels = () => this.setState({ levelOpen: !this.state.levelOpen });
-    this.dismissLocked = () => this.setState({ lockedLevel: 0 });
+    this.dismissLocked = () => this.setState({ lockedLevel: null });
   }
   renderVals() {
     var self = this, st = this.state;
@@ -248,12 +248,12 @@ class Component extends DCLogic {
           if (locked) {
             self.setState({ levelOpen: false, lockedLevel: l.level });
           } else {
-            self.setState({ level: l.level, filter: 'all', levelOpen: false, lockedLevel: 0 });
+            self.setState({ level: l.level, filter: 'all', levelOpen: false, lockedLevel: null });
           }
         }
       };
     });
-    var lockedLv = st.lockedLevel ? levelById(st.lockedLevel) : null;
+    var lockedLv = st.lockedLevel === null ? null : levelById(st.lockedLevel);
     var canPreviewLocked = Boolean(lockedLv && lockedLv.level === HIGHEST_UNLOCKED + 1);
     var lockedNoticeTitle = lockedLv ? (lockedLv.label + ' is locked') : '';
     var lockedNoticeBody = lockedLv

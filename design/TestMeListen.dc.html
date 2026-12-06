@@ -39,7 +39,7 @@ a{color:#A8451B}a:hover{color:#863512}
 
 <section style="background: #FFFFFF; border-radius: 24px; padding: 16px 18px; display: flex; flex-direction: column; gap: 12px; box-shadow: 0 8px 24px rgba(210,105,58,.12)">
 <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px">
-<span style="font-size: 11px; font-weight: 600; color: #A8451B; background: #FFF0E6; padding: 4px 10px; border-radius: 10px; letter-spacing: .04em">HSK 3 · Listening 3</span>
+<span style="font-size: 11px; font-weight: 600; color: #A8451B; background: #FFF0E6; padding: 4px 10px; border-radius: 10px; letter-spacing: .04em">{{examPart}}</span>
 <span style="font-size: 12px; font-weight: 500; color: #6B6680">{{playCounter}}</span>
 </div>
 
@@ -147,6 +147,9 @@ a{color:#A8451B}a:hover{color:#863512}
 </div>
 </x-dc>
 <script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+// Sample item written for one exam part; the label is item data, stated once.
+var ITEM_LEVEL_LABEL = 'HSK 3';
+var EXAM_PART = ITEM_LEVEL_LABEL + ' · Listening 3';
 var SLOW_RATE = 0.75;
 var CLIP_SEC = 6;
 var LETTERS = ['A', 'B', 'C'];
@@ -254,7 +257,8 @@ class Component extends DCLogic {
       playAria: st.playing ? 'Pause audio clip' : 'Play audio clip',
       playStatus: playStatus,
       durationText: fmtDuration(totalSec),
-      playCounter: st.plays === 0 ? 'Not played yet · HSK 3' : 'Played ' + st.plays + '× · HSK 3',
+      examPart: EXAM_PART,
+      playCounter: st.plays === 0 ? ('Not played yet · ' + ITEM_LEVEL_LABEL) : ('Played ' + st.plays + '× · ' + ITEM_LEVEL_LABEL),
       wave1: st.playing || st.sec > 0 ? '#B5481B' : '#E07A4B',
       wave2: st.playing ? '#E07A4B' : '#F2C6AF',
       slow: st.slow,

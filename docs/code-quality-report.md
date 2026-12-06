@@ -2,23 +2,23 @@
 
 Audit of every screen in `design/*.dc.html` except `Main.dc.html` (49 screens, including the 14 HSK Mock screens and `WritingSentence`), the section specs in `docs/`, `scripts/build_hsk.py` and `data/`. The rules these findings are checked against are in `docs/code-standards.md`.
 
-**Round 4 (re-audit after commits `c62131e`, `7edfca0`, `aceeaba`, `c678a0f` and `2542242`).** Every finding carries a **Status** line checked against the code, not the commit messages. Findings new in round 2 are marked **(new, r2)**, in round 3 **(new, r3)**, and in this round **(new, r4)**. Line numbers in open findings were refreshed to the current files.
+**Round 5 (re-audit after commits `6f80b43` and `0de4042`).** Every finding carries a **Status** line checked against the code, not the commit messages. Findings new in round 2 are marked **(new, r2)**, in round 3 **(new, r3)**, in round 4 **(new, r4)**, and in this round **(new, r5)**. Line numbers in open findings were refreshed to the current files.
 
-The coordinator fixed these app-wide rules before this round, and this audit checks the screens against them:
-- `levelById` throws on an unknown id; `findLevel` returns `null` and is used only for an optional neighbour (the level above or below).
+The coordinator fixed these app-wide rules, and this audit checks the screens against them:
+- `levelById` throws on an unknown id; `findLevel` returns `null` and is used only for an optional neighbour (the level above or below). "No level" is `null`, never `0`.
 - One countdown shape: `state.deadline` + `state.now` + `remainingSeconds(deadline, now)`, ticking every 1 s.
 - `fmtRate(r) = r + '×'` for every speed label.
 - Pass wording: "180 / 300", "180 / 300 benchmark (no official pass)", "Band only".
+- Rule words (`docs/test-me.md` §7, which names a shared `passRuleWords(bp)`): HSK 1–4 "Pass mark" / "N pts to pass" / "Passed"; HSK 5–6 "App benchmark" / "N pts to benchmark" / "Benchmark met"; HSK 7–9 "Result" / "Band estimate" in neutral colours.
 
-Method, round 4 (scripts in the scratchpad, not committed):
-- Read `git diff c62131e..HEAD -- design docs` (42 files) and the script of every changed screen.
-- Extracted every copy of `levelById`, `findLevel`, `remainingSeconds`, `timerStyle`, `passMark`, `passSummary`, `scoreTone`, `fmtRate`, `sectionById`, `mockSectionById` and `LAST_MOCK`, normalised whitespace and grouped them by body. Results: `levelById` 23 copies, 6 spellings, **one behaviour** (all throw); `findLevel` 4 copies, one behaviour; `remainingSeconds` 14 copies, **one body**; `timerStyle` 10, one body; `sectionById` 10, one body; `scoreTone` 5, one body; `passMark` 2 + `passSummary` 3, one wording; `fmtRate` 12, one body (two parameter names); `LAST_MOCK` 3 copies, byte-identical (md5).
-- Listed every call site of `levelById` and `findLevel`, and every `x ? x.label : …` guard left behind. Ran `ProfileLevels`'s component in Node with a stub `DCLogic`: tapping HSK 2 and confirming the switch makes the next render throw `Unknown HSK level: 0` (C22).
-- Compared every `LEVELS` block after removing whitespace: all **23** copies are identical (one more than round 3).
-- Extracted all **7** `srsSchedule` copies and ran them against all five rows of the worked-examples table in `docs/srs.md` (including the new lapsed-item row), the 180-day cap (interval 100, Easy), the ease floor, "Already know" (new + Easy → 4 days, ease 2.65), and a learned item rated Again. **All 7 copies agree on every case**, including `lapses` (C17 fixed).
-- Ran the three search copies on 15 queries (the 12 from round 3 plus `xi'an`, `lu` for lǜ, and the empty query). All three agree on every non-empty query (C18 fixed).
-- Paired every `setTimeout`, `setInterval` and `addEventListener` in the 37 changed screens with its cleanup: all are released on unmount, and every countdown also stops itself at 0.
-- Listed functions, `var`s and `renderVals` keys in the changed screens that nothing reads. The scan found **none** (every candidate was a nested key or a ternary).
+Method, round 5 (scripts in the scratchpad, not committed):
+- Read `git diff 6f80b43~1..HEAD -- design docs` (24 screens, 8 docs) and `docs/breaker-report-4.md`.
+- Counted the definitions and call sites of every pass-rule helper (`passPctOf`, `scoreTone`, `verdictTone`, `passMark`, `passSummary`, `passRuleWords`, `hasPassed`, `gapText`, `scoreOutOf`, `unlockRule`, `unlockHint`, the `TONE_*` constants) in the 8 screens that show a score or a pass rule.
+- Rendered TestMe, TestMeMockResults, Profile and ProfilePreview in Node with a stub `DCLogic` at HSK 1, 3, 5 and 7–9, once below the line and once exactly on it (179 / 180-style cases), with `LAST_MOCK.level`, `EXAM_BLUEPRINT` and `profile.hskLevel` set to the same level. Compared every label, badge, pill and colour (results in S39).
+- Re-checked every open finding from round 4 by `grep` and by reading the lines it cites.
+- Paired every `setTimeout`, `setInterval` and `addEventListener` in the 24 changed screens with its cleanup: all are released on unmount. 0de4042 adds no timer (`TIMER_IDLE` is a colour).
+
+Round 4 method, for the record: extraction of every copy of `levelById` (23, one behaviour), `findLevel` (4), `remainingSeconds` (14, one body), `timerStyle` (10), `sectionById` (10), `scoreTone` (5), `passMark` + `passSummary` (2 + 3), `fmtRate` (12) and `LAST_MOCK` (3, md5-identical); all 23 `LEVELS` blocks identical; all 7 `srsSchedule` copies agree on every row of `docs/srs.md`; the three search copies agree on 15 queries.
 
 Severity levels:
 - **High** means the bug or pattern would break the real app or its data if it were carried over.
@@ -27,30 +27,43 @@ Severity levels:
 
 Finding IDs: **D** = data and build, **R** = rules from `docs/`, **S** = shared logic, **H** = hardcoded data, **L** = leftovers, **C** = correctness smells, **N** = naming.
 
-## Round 4 summary
+## Round 5 summary
 
 | | Fixed | Partly fixed | Still open | Total |
 |---|---|---|---|---|
 | Findings from rounds 1–2 | 52 | 20 | 12 | 84 |
-| Findings from round 3 | 4 | 2 | 7 | 13 |
-| New in round 4 | | | 6 (1 High, 1 Medium, 4 Low) | 6 |
-| **All findings** | **56** | **22** | **25** | **103** |
+| Findings from round 3 | 5 | 1 | 7 | 13 |
+| Findings from round 4 | 4 | 1 | 1 | 6 |
+| New in round 5 | | | 4 (1 Medium, 3 Low) | 4 |
+| **All findings** | **61** | **22** | **24** | **107** |
 
-Round 3 stood at 47 fixed, 25 partly fixed and 25 open. This round closed 9 (R7, R8, S5, S27, C7, S32, S34, C17, C18), moved S33 and S35 to "partly fixed", and added 6. One of the new findings is **High**: the `levelById` change made `ProfileLevels` crash after its main action (C22).
+Round 4 stood at 56 fixed, 22 partly fixed and 25 open. This round closed 5 (R11, S37, C22, C23, S35), moved C24 to "partly fixed", and added 4. No new finding is High.
 
 What improved:
-- **Fix-now list from round 3:** C7, C17, C18, S32 and S34 are fixed; S33 and S35 are partly fixed (one copy each left behind, details below).
-- **Level lookup:** `levelById` throws in all 23 copies, the silent `|| levelById(DEFAULT_LEVEL)` fallbacks are gone, and `findLevel` is used only for a neighbour that may not exist (`Profile:337`, `ProfileLevels:177,180`, `ProfilePreview:179`, `Vocabulary:521`).
-- **SRS:** `docs/srs.md` defines *learned*, lists Listening and "Add to review", and has a lapsed-item row. All 7 copies reproduce every row.
-- **Search:** the three copies agree on all 15 queries; `nv` no longer finds 怒 and `xian` finds xī’ān everywhere.
-- **Countdowns:** all 14 timed screens use one shape (`state.deadline`, `state.now`, the same `remainingSeconds`, a 1 s tick). Mock section offsets are named fixtures (`SECTION_STARTED_SEC_AGO`), and the Transition screen's skip just moves the deadline.
-- **Exam data:** the pass config has one field set (`maxScore`, `passScore`, `official`) in all 8 copies, one wording, and every `scoreTone` gets its threshold from the pass ratio, not a typed `60`. `LAST_MOCK` is one shape in 3 Test Me screens, looked up by section id; "48 / 100" is no longer typed in strings.
-- **Rate labels:** one formatter name (`fmtRate`) in 12 screens; "1.0×" and `toFixed(2)` are gone.
+- **C22:** `ProfileLevels` stores `focusLevel: null` after a switch and looks a focus up only when it is not null (`:151`, `:195`). 0de4042 also routed `cancelFocus` through `lockedFocus(highest)` (`:133`, `:142`), which returns `null` at the top level, so "Keep HSK N" no longer reopens the switch card at HSK 7–9.
+- **R11:** `docs/account.md:25,118` and `docs/test-me.md:297` now say the same thing (HSK 5–6 benchmark is the app's unlock rule) and use the three shared pass strings; the unlock sentences have no nested brackets.
+- **S37:** `passPctOf` returns `null` without a pass line in all 5 copies; `scoreTone(pct, null)` is neutral; `verdictTone(passed)` replaced the `passed ? 100 : 0` trick. Rendered at HSK 7–9: every section bar is neutral on Profile, TestMe and TestMeMockResults.
+- **Pass verdicts no longer coerce `null`:** `hasPassed(bp, total)` is `!!bp.passScore && total >= bp.passScore` (TestMe, TestMeMockResults), and Profile has the same expression inline. HSK 7–9 no longer prints "Passed" next to "/ null".
+- **C23, S35:** the six dead `x ? x.label : ''` guards are gone, `passSummary` throws on a missing config, and Listening has no typed `'1×'`.
+- **0de4042's other fixes are clean:** `TIMER_IDLE` with warning colours only while recording (3 Speaking screens, same body), `formatTimersLine(secs, transferMin)` and `freeSectionsText` derived from the blueprint (TestMeMockIntro), `disabled="{{expired}}"` + `answerCursor` in the five Reading mock screens.
 
 What is new:
-- **C22 (High):** after confirming a level switch, `ProfileLevels` stores `focusLevel: 0` and the next render calls `levelById(0)`, which now throws.
-- **R11 (Medium):** `docs/account.md` still prints the old pass wording ("180 / 300 est.") that the code no longer uses, and the two docs disagree on whether the HSK 5–6 benchmark is a verdict.
-- **Four Low findings:** guards left behind after `levelById` started throwing (C23); the pass ratio derived in 5 places with three behaviours when a level has no pass line (S37); exam values typed again next to the blueprint (S38); WritingSentence's new summary keyed on display strings (C24).
+- **S39 (Medium):** the pass-rule words are one helper block in two Test Me screens and re-implemented inline in four others, and the copies already disagree for the same blueprint: Profile shows HSK 7–9 as "No pass line" in purple instead of "Band estimate" in neutral; the HSK 5–6 rule is green on TestMeMockResults and grey on TestMe; there are two short forms of the rule and three wordings of the HSK 5–6 unlock condition.
+- **L14 (Low):** the copied tone block left dead helpers: `passPctOf` and `scoreTone` in TestMe, `verdictTone` in TestMeResults and TestMeWritingFeedback.
+- **C25 (Low):** `unlockRule` keeps the `!cfg ||` guard that C23 removed from `passSummary` (Profile, ProfileLevels).
+- **S40 (Low):** the WritingChoose fix wrote the "recognition-only" predicate a third time.
+
+### Coordinator fixes after round 5 (not yet re-audited)
+
+The "fix now" list, applied by the coordinator; each change rendered in Node at HSK 1, 3, 5, 6 and 7–9, below and exactly on the line.
+- **S39:** one pass-rule block (`passMark`, `passRuleWords` with `short` and `tone`, `hasPassed`, `gapText`, `resultTone`, `scoreOutOf`, `unlockRule`, plus the theme tones) inserted byte-identical into TestMe, TestMeMockIntro, TestMeMockResults, TestMeResults, TestMeWritingFeedback, Profile, ProfilePreview and ProfileLevels; each screen gets only the units it calls (closure over references). `passSummary`, `ruleWord`, `unlockHint`, `unlockPhrase`, `passColor`'s typed hex and Profile's inline `passed` / `ptsLeft` are gone. The pass table is one top-level `EXAM_PASS` (same text in every copy), replacing three `this.examPass` and three `EXAM_BLUEPRINT { level: 3 }`. Rendered result: the same words and colours on every screen (HSK 7–9 "Band estimate" in neutral everywhere; the HSK 5–6 rule green everywhere; one short form "Pass ≥ 180" / "Benchmark ≥ 180"; one unlock sentence; one "168 / 300" and one "Band est.").
+- **S33 + S38:** Profile reads a top-level `LAST_MOCK` (same shape and ids as Test Me's) and grades it by `LAST_MOCK.level`, labelled with that level; TestMeMockResults grades by `EXAM_PASS[LAST_MOCK.level]`; TestMeWritingFeedback tasks carry `level` (the essay sample is HSK 4) and take their pass line from it; TestMeMockTransition derives `TRANSFER_MIN` from a per-level table and its labels from `levelById(MOCK_LEVEL)`.
+- **L14 + C25:** gone with S39 (no uncalled helper is copied; `unlockRule` has no `!cfg` guard; TestMe's `highestBp &&` is gone).
+- **S40:** one `isRecogOnly(c)` in WritingChoose, used by the filter, the prune and the tile.
+- **L13 + C24 (partly):** Listening and Vocabulary use `lockedLevel: null`; TestMeResults takes its chip and label from `levelById(QUIZ_LEVEL)`. Decision: sample items written for one exam part (WritingSentence, TestMeListen, TestMeMockListenText) state that label once as item data (`ITEM_LEVEL_LABEL`, `EXAM_PART`), like Listening's `examChip`, instead of carrying a `LEVELS` copy each.
+- Known limit, part of S3: outside Test Me and Account, lock hints still say "Pass the HSK N mock to unlock", which is right only at HSK 1–4; it goes away when levels and pass rules become one module.
+
+Round 4 summary, for the record: 56 fixed, 22 partly fixed, 25 open of 103. New in round 4: C22 (High, ProfileLevels crash), R11 (Medium, docs disagreed on the HSK 5–6 verdict), and four Low (C23, S37, S38, C24).
 
 ---
 
@@ -140,7 +153,7 @@ Small, idempotent and now single-version. What remains is D6, D9, L11 and the te
 **Status: Fixed.** The note now reads "Good — clean recall, Trace needed help · returns …" (`WritingSummary.dc.html:202`).
 
 ### R11 · Medium · (new, r4) `docs/account.md` keeps the old pass wording, and the docs disagree on the HSK 5–6 verdict
-**Status: Fixed (coordinator, after r4).** Decision: HSK 5–6 have no official pass, and the app uses 180 / 300 as its own unlock rule. `docs/test-me.md` and `docs/account.md` now say the same. Unlock sentences use a short form with no nested brackets ("Score 180 / 300 on the HSK 5 mock (app benchmark) to unlock HSK 6") in Profile, ProfileLevels and TestMe. `docs/account.md` uses the three shared pass strings.
+**Status: Fixed (verified r5).** `docs/account.md:25,118` and `docs/test-me.md:297` agree, and `grep "est\."` finds no old pass string in `docs/account.md`. The words around the rule are tracked in S39. Decision: HSK 5–6 have no official pass, and the app uses 180 / 300 as its own unlock rule. `docs/test-me.md` and `docs/account.md` now say the same. Unlock sentences use a short form with no nested brackets ("Score 180 / 300 on the HSK 5 mock (app benchmark) to unlock HSK 6") in Profile, ProfileLevels and TestMe. `docs/account.md` uses the three shared pass strings.
 - **Wording:** the screens now print "180 / 300", "180 / 300 benchmark (no official pass)" and "Band only", which is what `docs/test-me.md:296-298` says. `docs/account.md` still specifies the old strings: "Pass the HSK N mock (180 / 300 est.) to unlock" (`:25`, `:118`, which also gives "120 / 200 est." and "180 / 300 benchmark") and "Pass 180 / 300 est." (`:26`). Rule 7 asks for docs edited in place, and the checklist asks that the doc and the code agree.
 - **Verdict at HSK 5–6:** `docs/test-me.md:297` says the benchmark is "never a hard pass/fail verdict". `docs/account.md:162-163` says the app uses it to unlock HSK 6 and 7–9. The code follows `account.md`: `TestMeMockResults:230-236` and `Profile:351,381` compute `passed` and print "N pts to pass" or "HSK 6 unlocked" for any level that has a `passScore`, official or not.
 - **Nested wording:** `passMark` is spliced into parentheses, so HSK 5–6 reads "Pass the HSK 5 mock (180 / 300 benchmark (no official pass)) to unlock" (`ProfileLevels:211`, `:249`) and "(≥ 180 / 300 benchmark (no official pass))" (`TestMe:475`).
@@ -156,7 +169,7 @@ The prototype cannot import, so a copy per screen is expected. The table at the 
 |---|---|---|---|---|
 | S1 | Level list, labels, counts | **Partly fixed (prototype-complete).** `LEVELS` is identical in 23 files, and `levelById` throws in all 23 (C7 fixed). The copies remain because the prototype cannot import. | 23 `LEVELS` + 23 lookups + 4 `findLevel` | `levels` |
 | S2 | Level picker UI | **Still open** (expected). 5 interactions in 9 files. | 9 | `LevelPicker` |
-| S3 | Default level and highest unlocked | **Still open (unchanged in r4).** `3` is typed as `DEFAULT_LEVEL`, `HIGHEST_UNLOCKED`, `CURRENT_LEVEL`, `activeLevel`, `defaultLevel`, `highestUnlocked`, `hskLevel` or `state.level: 3` in 19 files (for example `Writing:165,177`, `WritingChoose:238,369`, `TalkToMe:208,341`, `TestMe:227-228`, `Profile:248,261`, `VocabularyLearn:201`). `TalkToMe:341` also types `LEVEL_META[3]` next to `level: 3`. | 19 | `useProfile()` |
+| S3 | Default level and highest unlocked | **Still open (unchanged in r5).** `3` is typed as `DEFAULT_LEVEL`, `HIGHEST_UNLOCKED`, `CURRENT_LEVEL`, `activeLevel`, `defaultLevel`, `highestUnlocked`, `hskLevel` or `state.level: 3` in 19 files (for example `Writing:165,177`, `WritingChoose:238,369`, `TalkToMe:208,341`, `TestMe:227-228`, `Profile:248,261`, `VocabularyLearn:201`). `TalkToMe:341` also types `LEVEL_META[3]` next to `level: 3`. | 19 | `useProfile()` |
 | S4 | SRS intervals and formatting | **Fixed** → remaining work in S25 and C17. | | `srs` |
 | S5 | Search and pinyin normalisation | **Fixed in the prototype (r4).** The 3 copies agree on all 15 test queries (C13, C18 fixed). Two textual shapes remain: `searchKey` + a `u` fallback on the key (`WritingChoose.dc.html:245-254`, `Vocabulary.dc.html:494-512`) and `pinyinForms` (`ProfilePreview.dc.html:157-173`). | 3 | `pinyin` |
 | S6 | Audio "playing" state | **Partly fixed → C4.** | | `audio` + `useAudio()` |
@@ -249,10 +262,10 @@ Round 3 text, for the record:
 - **Fix:** `useCountdown(deadline)` with one shape. The section deadline belongs to the exam session (set once when the section starts, read by every screen in it), and `SectionTimer` owns the thresholds and `onExpire`. Demo offsets become fixture data ("section started N s ago"), not arithmetic in the screen. `docs/code-standards.md` §1 `countdown` was updated to say where the deadline lives.
 
 ### S33 · Low · (new, r3) The last mock attempt is a fixture copied in 4 places, in 3 shapes
-**Status: Partly fixed (r4).**
+**Status: Partly fixed (unchanged in r5).** Profile still keeps its own `lastMock` without `id` or `level` (`Profile.dc.html:280-286`) and grades it with `this.examPass[cur.level]` (`:356`). Rendered at `hskLevel: 7`, the HSK 3 attempt is shown as an HSK 7–9 band ("mean section score 56 of 100") because nothing ties the attempt to its level.
 - **Fixed:** `LAST_MOCK = { level, sections: [{ id, name, score }] }` is byte-identical (md5) in `TestMe.dc.html:366`, `TestMeMockResults.dc.html:136` and `TestMeWritingFeedback.dc.html:97`. Sections are read by id (`mockSectionById('W')`, which throws on an unknown id), totals are summed, and every "48" in strings is templated from `WRITING_SCORE` (`TestMeWritingFeedback:132-151`). `PART_ACCURACY` links to sections by `sectionId`.
 - **Still open:**
-  - `Profile.dc.html:264-270` keeps a fourth copy as `lastMock.sections[{ name, score }]`, with no `id` and no `level`. Profile grades it against the learner's *current* level (`this.examPass[cur.level]`, `:338`, where `cur` is `pf.hskLevel`), so after a level switch the same attempt would be graded against another level's pass line.
+  - `Profile.dc.html:280-286` keeps a fourth copy as `lastMock.sections[{ name, score }]`, with no `id` and no `level`. Profile grades it against the learner's *current* level (`this.examPass[cur.level]`, `:356`, where `cur` is `pf.hskLevel`), so after a level switch the same attempt would be graded against another level's pass line.
   - `TestMeMockResults` and `TestMeWritingFeedback` grade `LAST_MOCK` against a separate one-line `EXAM_BLUEPRINT` that types `level: 3` again (S38).
 - **Fix:** Profile uses the same fixture shape, and every screen reads the exam config from `LAST_MOCK.level`.
 
@@ -283,10 +296,9 @@ Round 3 text, for the record:
 - **Fix:** the exam-format file uses one shape (`maxScore`, `passScore`, `official`, plus the writing minimums); `format.passMark(exam)` gives one wording; `theme.scoreTone` takes the pass ratio from the exam, not a literal.
 
 ### S35 · Low · (new, r3) The rate label is formatted two ways, and normal speed is written two ways
-**Status: Fixed (coordinator, after r4).** Listening's six typed "1×" strings now use `fmtRate(1)`.
-**Status: Partly fixed (r4).**
+**Status: Fixed (verified r5).** Listening's six typed "1×" strings now use `fmtRate(1)`; `grep "'1×'" Listening*.dc.html` finds none. History:
 - **Fixed:** one name and one body, `fmtRate(r) { return r + '×'; }`, in 12 screens. `formatRate` and the `toFixed(2)` variant are gone, Vocabulary no longer inlines it, and Talk To Me and `TestMeListen` format normal speed as `fmtRate(1)`. No screen prints "1.0×" or "0.80×".
-- **Still open:** Listening still types the normal-speed label as a literal `'1×'` in 6 strings (`ListeningPlayer.dc.html:345`, `:464`, `:504`, `:505`; `ListeningQuiz.dc.html:401`, `:402`), next to a `SLOW_LABEL` that is formatted. The output is the same today.
+- **Open in r4, fixed since:** Listening typed the normal-speed label as a literal `'1×'` in 6 strings (`ListeningPlayer.dc.html:345`, `:464`, `:504`, `:505`; `ListeningQuiz.dc.html:401`, `:402`), next to a `SLOW_LABEL` that is formatted. The output is the same today.
 - **Fix:** `NORMAL_LABEL = fmtRate(1)` beside `SLOW_LABEL` in both screens; in the app, `format.rate(1)`.
 
 Round 3 text, for the record:
@@ -303,7 +315,7 @@ Round 3 text, for the record:
 - **Fix:** one `characters.countHanzi(text)` with the build's range (added to `docs/code-standards.md` §1), used for every length rule (HSK 3 sentence, HSK 4–6 compositions).
 
 ### S37 · Low · (new, r4) The pass ratio is derived in 5 places, with three behaviours for a level without a pass line
-**Status: Fixed (coordinator, after r4).** All 5 copies use `passPctOf(maxScore, passScore)`, which returns `null` without a pass line; `scoreTone` returns a neutral tone for `null`; `verdictTone(passed)` replaces `scoreTone(passed ? 100 : 0, …)`.
+**Status: Fixed (verified r5).** All 5 copies use `passPctOf(maxScore, passScore)`, which returns `null` without a pass line; `scoreTone` returns a neutral tone for `null`; `verdictTone(passed)` replaces `scoreTone(passed ? 100 : 0, …)`. Rendered at HSK 7–9, every section bar is neutral on Profile, TestMe and TestMeMockResults. Side effect: the tone block was pasted whole into every screen, so three screens now define helpers they never call (L14).
 - **Copies:** `Profile.dc.html:339`, `TestMe.dc.html:464`, `TestMeMockResults.dc.html:191`, `TestMeResults.dc.html:100`, `TestMeWritingFeedback.dc.html:95` all compute `round(passScore / maxScore × 100)` and pass it to `scoreTone`.
 - **They differ when `passScore` is `null` (HSK 7–9):**
   - Profile falls back to `null`, and `pct >= null` is true, so every section bar is **green**.
@@ -315,10 +327,63 @@ Round 3 text, for the record:
 - **Fix:** `levels.exam(id).passRatio` (or `null`), `theme.scoreTone(pct, exam)` returning a neutral tone when there is no pass line, and `theme.verdictTone(passed)` for the verdict. `docs/code-standards.md` §1 `theme` was updated to say so.
 
 ### S38 · Low · (new, r4) Exam values are typed again next to the data that holds them
+**Status: Still open (unchanged in r5).** `TRANSFER_MIN = 5` at `TestMeMockTransition.dc.html:117` (read at `:133` and `:163`); `EXAM_BLUEPRINT = { level: 3, … }` at `TestMeMockResults.dc.html:135`, `TestMeResults.dc.html:99` and `TestMeWritingFeedback.dc.html:94`; `levelById(4)` at `TestMeWritingFeedback.dc.html:163`. The round-5 harness had to overwrite `EXAM_BLUEPRINT` by hand to render TestMeMockResults at another level, which is the bug: setting `LAST_MOCK.level` alone grades the attempt against HSK 3. TestMeResults now also builds a level label from the typed level (L13).
 - `TestMeMockTransition.dc.html:117` types `TRANSFER_MIN = 5`, while the blueprint holds `transferMin` per level and `docs/test-me.md:273` gives 3:00 at HSK 1–2.
 - The one-line `EXAM_BLUEPRINT = { level: 3, … }` at `TestMeMockResults.dc.html:135`, `TestMeResults.dc.html:99` and `TestMeWritingFeedback.dc.html:94` types the level again beside `LAST_MOCK.level: 3` (`TestMeMockResults:137`, `TestMeWritingFeedback:98`). `TestMe.dc.html:461` does it right (`EXAM_BLUEPRINTS[LAST_MOCK.level]`). If the fixture moves to HSK 4, these two screens grade it against HSK 3's pass line.
 - `TestMeWritingFeedback.dc.html:152` types `levelById(4)` for the essay tab next to `HSK4_ESSAY_MIN_CHARS`, so the level is written twice there too.
 - **Fix:** read the exam config from the attempt's level (`EXAM_BLUEPRINTS[LAST_MOCK.level]`, or one `LAST_EXAM` derived from it), the transfer pause from `bp.transferMin`, and give the essay sample a `level` field that drives both the label and the minimum.
+
+### S39 · Medium · (new, r5) The pass-rule words are one helper in two screens and inline in four, and the copies already disagree
+**Status: Still open.**
+`docs/test-me.md:297` names one shared `passRuleWords(bp)`. 0de4042 put `passRuleWords`, `hasPassed` and `gapText` into TestMe (`:427-439`) and TestMeMockResults (`:179-191`), byte-identical, plus `scoreOutOf` in TestMe only (`:440`). The other screens that show the same rule rebuilt it inline:
+- `Profile.dc.html:369-373,399-411`: `passed`, `ptsLeft`, `ruleWord` and the `'Passed' / 'Benchmark met'` choice are a second copy of `hasPassed` + `gapText`.
+- `ProfilePreview.dc.html:181,202-203`: `passLabel` and `unlockPhrase` branch on `curExam.passScore` and `curExam.official` inline.
+- `TestMeResults.dc.html:191-193`: `official ? ' pass line' : ' benchmark'`.
+- `TestMe.dc.html:586`: `passColor: bp.official ? '#1F7A55' : '#57526B'`, two typed hexes beside `TONE_PASS` and `TONE_NEUTRAL`.
+- Unlock sentences: `unlockRule` in Profile (`:330-335`) and ProfileLevels (`:185-190`), the same sentence inline in TestMe's `unlockFooterPrefix` (`:500-502`), plus `unlockHint` in TestMe (`:451-454`) and TestMeMockIntro (`:297-300`).
+
+Rendered in Node at HSK 1, 3, 5 and 7–9 (below and exactly on the line), with the attempt, the blueprint and the profile on the same level. HSK 1–4 agree everywhere. These do not:
+
+| What | HSK | TestMe | TestMeMockResults | Profile | ProfilePreview |
+|---|---|---|---|---|---|
+| Result badge | 7–9 | "Band estimate", neutral `#F3EFF7 / #57526B` | "Band estimate", neutral | **"No pass line", purple `#F1EDFF / #4A3EC4`** (`:401-403`) | n/a |
+| Rule colour | 5–6 | **grey `#57526B`** (`passColor`) | **green `TONE_PASS`** (`rulePill`, `:257`) | n/a | brand purple (markup) |
+| Short form of the rule | 1–4 / 5–6 | "Pass mark" + "180 / 300" / "App benchmark" + "180 / 300 benchmark (no official pass)" | "Pass ≥ 180" / "Benchmark ≥ 180" (`:265`) | "Pass line: 180 / 300" / "Unlock at 180 / 300 benchmark (no official pass)" | "Pass 180 / 300" / "Benchmark 180 / 300" (`:202`) |
+| Unlock condition | 5–6 | "Reach the HSK 5 mock benchmark to unlock" (`unlockHint`) and "Score 180 / 300 on the HSK 5 mock (app benchmark) to unlock HSK 6" (footer) | n/a | "Score 180 / 300 on the HSK 5 mock (app benchmark) to unlock HSK 6." | "reach the app benchmark on the HSK 5 mock" (`:203`) |
+| Score out of max | all | "168/300", "Band est." (`scoreOutOf`) | "/ 300 (Est.)", "(Est. band)" (`:264`) | "168 / 300", "Band est." (`:400`) | n/a |
+
+- The first row breaks `docs/test-me.md:297` ("HSK 7–9 say Result and Band estimate in neutral colours"). The others are drift: three wordings of the HSK 5–6 unlock condition where `docs/account.md:118` and `docs/test-me.md:297` specify one ("Score 180 / 300 on the HSK N mock (app benchmark) to unlock HSK N+1"), and one rule shown in two colours.
+- Minor: on TestMe at HSK 5–6 the row reads "App benchmark · 180 / 300 benchmark (no official pass)", so "benchmark" appears twice.
+- `unlockHint` decides on `official` alone, so a level without a pass line would read "Reach the HSK 7–9 mock benchmark". It is unreachable today (nothing is locked once HSK 7–9 is unlocked), but it is a third test for the same rule type.
+- **Why Medium:** the table at the end of this report counts copies that already disagree as a bug now. Each round has fixed the rule in the screens the breaker happened to render, and the inline copies drift in the next round.
+- **Fix (smallest consistent shape):** one set of helpers, each function byte-identical wherever it appears (md5-checkable per function, like `LAST_MOCK`), in every screen that shows a score or the rule: TestMe, TestMeMockIntro, TestMeMockResults, TestMeResults, Profile, ProfilePreview and ProfileLevels. A screen copies only the functions it calls (L14), so ProfileLevels gets `unlockRule` alone. It replaces `passSummary`, `ruleWord`, the inline `passed`/`ptsLeft`, `unlockHint`, `unlockPhrase`, `unlockFooterPrefix` and `passColor`:
+
+  ```js
+  // docs/test-me.md §7: official pass (HSK 1–4), app benchmark (HSK 5–6), band only (HSK 7–9).
+  function passRuleWords(bp) {
+    if (!bp.passScore) return { label: 'Result', target: '', met: 'Band estimate', short: 'Band only', tone: TONE_NEUTRAL };
+    return bp.official
+      ? { label: 'Pass mark', target: 'pass', met: 'Passed', short: 'Pass ≥ ' + bp.passScore, tone: TONE_PASS }
+      : { label: 'App benchmark', target: 'benchmark', met: 'Benchmark met', short: 'Benchmark ≥ ' + bp.passScore, tone: TONE_PASS };
+  }
+  function passMark(bp) { /* unchanged: "180 / 300" | "… benchmark (no official pass)" | "Band only" */ }
+  function hasPassed(bp, total) { return !!bp.passScore && total >= bp.passScore; }
+  function gapText(bp, total) { /* unchanged */ }
+  function resultTone(bp, total) { return bp.passScore ? verdictTone(hasPassed(bp, total)) : TONE_NEUTRAL; }
+  function scoreOutOf(bp, total) { return bp.maxScore ? (total + ' / ' + bp.maxScore) : 'Band est.'; }
+  function unlockRule(bp, label, nextLabel) {
+    if (!bp.passScore) return 'Take the ' + label + ' mock to check your band';
+    return 'Score ' + bp.passScore + ' / ' + bp.maxScore + ' on the ' + label + ' mock' + (bp.official ? '' : ' (app benchmark)') + ' to unlock ' + nextLabel;
+  }
+  ```
+
+  Then Profile's badge is `gapText(exam, total)` in `resultTone(exam, total)`; ProfilePreview's footer is `passRuleWords(exam).short` and its sentence uses `unlockRule`; TestMe's rule colour is `passRuleWords(bp).tone.text`; TestMeResults takes "pass line"/"benchmark" from `passRuleWords(bp).target` (after S38 gives it the real level). Profile and ProfilePreview pass their `examPass[level]` entry as `bp`; it already has the blueprint's field set (S34). The rule colour follows TestMeMockResults (green whenever there is a line), because "Benchmark met" is already green on every screen; if the coordinator prefers grey for HSK 5–6, change the one `tone` field. In the app this block is `format.passRule(exam)` + `format.unlockRule(exam, next)` + `theme.resultTone(exam, total)` (`docs/code-standards.md` §1, updated this round).
+
+### S40 · Low · (new, r5) WritingChoose's fix writes the "recognition-only" predicate a third time
+**Status: Still open.**
+- `toggleRecog` (`WritingChoose.dc.html:382-393`) now prunes the selection with `CHAR_BY_KEY[ch].handwriteLevel !== null` (`:389`). The same test is in `activePool` (`:403`) and, negated, in `renderVals` (`isRecogOnly`, `:490`).
+- The behaviour is right (breaker r4 m4 is closed), but rule 2 (extract on the second use) is now broken on the third. If "recognition-only" ever means "above the current level" rather than "no handwriting level", three places change.
+- **Fix:** one `isRecogOnly(c)` next to `CHAR_BY_KEY`, used by all three; `toggleRecog` keeps the picked keys whose character is not `isRecogOnly`.
 
 ---
 
@@ -353,7 +418,7 @@ Round 3 text, for the record:
 ## 5. Dead code, leftovers and prototype-only controls
 
 ### L1 · Low · Dead CSS
-**Status: Fixed.** `Main.dc.html` no longer has `.ring` (commit `825e0a9`). The round 3 scan of the other 49 screens and the round 4 scan of the 37 changed screens found no unused `renderVals` keys, fields, functions or methods.
+**Status: Fixed** (r5: four uncalled JS helpers are tracked as L14). `Main.dc.html` no longer has `.ring` (commit `825e0a9`). The round 3 scan of the other 49 screens and the round 4 scan of the 37 changed screens found no unused `renderVals` keys, fields, functions or methods.
 
 ### L2 · Low · Leftovers from the earlier cream palette
 **Status: Fixed (r2).**
@@ -406,11 +471,18 @@ Round 3 text, for the record:
 - **Fix:** in the app, render items from a list, keep per-item state in a map built from the item ids, and take positions from the index.
 
 ### L13 · Low · (new, r3) Level labels typed next to the level id that should produce them
-**Status: Still open.** All three strings are unchanged (`TestMeListen:257`, `TestMeResults:180`, `TestMeMockListenText:63`). `WritingSentence.dc.html:241` adds a fourth ("Natural HSK 3 sentence"), and S38 covers `levelById(4)` in `TestMeWritingFeedback`.
+**Status: Still open (r5: one string templated the wrong way).** `TestMeResults.dc.html:193` now builds "Above HSK 3 pass line" as `' HSK ' + EXAM_BLUEPRINT.level`, the `'HSK ' + id` pattern that L9 removed: the screen has no `LEVELS`, and at level 7 it would print "HSK 7", not "HSK 7–9" (rule 11). It also picks "pass line" or "benchmark" with its own `official ?` branch (S39). Still typed: `TestMeListen:42,257`, `TestMeResults:30` ("HSK 3 · QUICK QUIZ"), `TestMeMockListenText:63`, and `WritingSentence:34,141,249` (C24). S38 covers `levelById(4)` in `TestMeWritingFeedback`. Round 4 text, for the record: three strings (`TestMeListen:257`, `TestMeResults:180`, `TestMeMockListenText:63`) plus "Natural HSK 3 sentence" in WritingSentence.
 - `TestMeListen.dc.html:257`: `'Not played yet · HSK 3'`.
 - `TestMeResults.dc.html:180`: `'Above HSK 3 pass line'` next to `EXAM_BLUEPRINT.level`.
 - `TestMeMockListenText.dc.html:63`: "HSK 4 · plays ONCE only" next to `LISTEN_PLAYS`.
 - **Fix:** template the label from `levels.byId(id).label` and the play count from the exam rule, as L9 now does for the lock text.
+
+### L14 · Low · (new, r5) The copied tone block left helpers that nothing calls
+**Status: Still open.** Counted definitions against call sites in the 8 screens that show a score:
+- `TestMe.dc.html`: `passPctOf` (`:384`) and `scoreTone` (`:388`) are defined and never called. `scoreTone` lost its last caller in `6f80b43` (S37 replaced it with `verdictTone`), and `passPctOf` in `0de4042` (`lastPassPct` was removed).
+- `TestMeResults.dc.html:135` and `TestMeWritingFeedback.dc.html:135`: `verdictTone` is defined and never called. It arrived in `6f80b43` with the rest of the block, and neither screen shows a verdict.
+- This is what `knip` would fail on (`docs/code-standards.md` §3), and it breaks rule 1. The round-4 scan of unused functions ran before these commits.
+- **Fix:** delete the four definitions. If the coordinator wants the tone block to stay byte-identical across screens for checking, say so in `docs/code-standards.md` instead; the cleaner rule is "copy only what the screen calls".
 
 ---
 
@@ -532,7 +604,7 @@ The queries that still split the copies are in C18.
 - **Fix:** `MAX_RETRIES = 3` and `RETRY_GAP_CARDS = 3` beside the re-queue rule (tested in `srs`, per `docs/code-standards.md` §1), and the toast uses the day count the button already showed.
 
 ### C22 · High · (new, r4) ProfileLevels crashes after the learner confirms a level switch
-**Status: Fixed (coordinator, after r4).** `confirmSwitch` sets `focusLevel: null`, and `renderVals` only looks a focus up when it is not null. Simulated: switching to HSK 2 renders the toast "Switched to HSK 2 · Ready to practise".
+**Status: Fixed (verified r5).** `confirmSwitch` sets `focusLevel: null` (`ProfileLevels.dc.html:151`), and `renderVals` only looks a focus up when it is not null (`:195`). Simulated: switching to HSK 2 renders the toast "Switched to HSK 2 · Ready to practise". 0de4042 also sends the initial focus and `cancelFocus` through `lockedFocus(highest)` (`:133`, `:137`, `:142`), which is `null` at the top level, so "Keep HSK N" no longer reopens the switch card at HSK 7–9 (breaker r4 M1).
 - `confirmSwitch` (`ProfileLevels.dc.html:142-156`) sets `focusLevel: 0` to mean "no level focused" (`:149`).
 - `renderVals` then calls `this.levelById(st.focusLevel)` (`:192`). Before `aceeaba`, `levelById(0)` returned `null` and the `focus ? … : ''` guards below handled it. Now it throws `Unknown HSK level: 0`.
 - **Reproduced:** in Node with a stub `DCLogic`, tapping the HSK 2 row and calling `confirmSwitch()` leaves state `{ currentLevel: 2, focusLevel: 0, toast: 'Switched to HSK 2 · Ready to practise' }`, and the next `renderVals()` throws. The screen's main action breaks it, and the success toast never shows.
@@ -540,7 +612,7 @@ The queries that still split the copies are in C18.
 - **Fix:** store `focusLevel: null` for "nothing focused" and look it up as `var focus = st.focusLevel === null ? null : this.levelById(st.focusLevel)`. The existing `focus ? …` guards then become meaningful again. Use `null`, not `0`, for "no level" in Listening and Vocabulary too, so a level id is always valid or absent. `docs/code-standards.md` §1 `levels` now states this.
 
 ### C23 · Low · (new, r4) Guards left behind after `levelById` started throwing
-**Status: Fixed (coordinator, after r4).** The six `x ? x.label : ''` guards are gone, and `passSummary` throws when a level has no exam config.
+**Status: Fixed (verified r5).** The six `x ? x.label : ''` guards are gone (`grep` finds none in the four Vocabulary screens), and `passSummary` throws when a level has no exam config (`Profile:325`, `ProfilePreview:154`). `unlockRule` kept the same silent guard (C25).
 These values come from `levelById`, which never returns a falsy value, so the `: ''` branch is dead code that suggests a level can be missing:
 - `VocabularyLearn.dc.html:357` (`activeLv ? activeLv.label : ''`) and `:359` (`wordLv ? …`).
 - `VocabularySummary.dc.html:234` (`curLv ? …`).
@@ -552,18 +624,25 @@ The `focus ? …` guards in `ProfileLevels:199-272` look the same but are needed
 **Fix:** drop the dead branches; make `passSummary` read the config through a lookup that throws.
 
 ### C24 · Low · (new, r4) WritingSentence's new summary keys its colours on display strings
-**Status: Mostly fixed (coordinator, after r4).** The summary uses a `SUMMARY_STATUS` enum (`ok`, `revise`, `empty`) for labels and colours and counts passes by key; `MIN_SENTENCE_HANZI = 6` drives the check, the hint and the footnote; the `PROMPTS[0]` fallback is gone. Still open: the typed "HSK 3" chip and the `String.replace` on the grammar note.
+**Status: Partly fixed (verified r5).** The summary uses a `SUMMARY_STATUS` enum (`ok`, `revise`, `empty`) for labels and colours and counts passes by key (`WritingSentence.dc.html:184`); `MIN_SENTENCE_HANZI = 6` (`:183`) drives the check, the hint and the footnote; the `PROMPTS[0]` fallback is gone. Still open: the typed "HSK 3 · Writing 2" chip (`:34`, `:141`), "Natural HSK 3 sentence" (`:249`), and the `String.replace('Grammar used:', …)` on the fixture text (`:285`).
 - `WritingSentence.dc.html:223` builds `status` as the display text ('Not written', 'Format OK', 'Needs revision'), and `:230-231` and `:234` compare against those strings to pick colours and count passes. Rewording a label silently breaks the colours and the count.
 - The 6-hanzi minimum is typed twice (`:187` and the message at `:239`, plus the markup at `:153`), and `:241` types "HSK 3".
 - `:276` turns "Grammar used:" into "Model sentence grammar:" with `String.replace` on the fixture text.
 - `:214` falls back to `PROMPTS[0]` for an index that cannot be out of range.
 - **Fix:** a `status` enum (`empty | ok | revise`) with a label map and a tone map; `MIN_SENTENCE_HANZI = 6` used in the check and the copy; the grammar list as data, with the heading chosen by the screen.
 
+### C25 · Low · (new, r5) `unlockRule` keeps the silent guard that C23 removed from `passSummary`
+**Status: Still open.**
+- `unlockRule` in `Profile.dc.html:333` and `ProfileLevels.dc.html:188` starts with `if (!cfg || !cfg.passScore) return 'Take the ' + lv.label + ' mock to unlock ' + nextLabel;`. `examPass` has all 7 levels, so `!cfg` can only be true for an unknown id, and then the screen prints a sentence instead of failing like `levelById` and `passSummary` (`Profile:325`).
+- The `!cfg.passScore` half is unreachable too: only HSK 7–9 has no pass line, and it has no next level to unlock.
+- `TestMe.dc.html:500` has the same kind of guard: `nextLv && highestBp && highestBp.passScore`, where `highestBp` is always defined.
+- **Fix:** drop `!cfg ||` and `highestBp &&`; the S39 `unlockRule(bp, …)` reads the config through the same lookup as everything else.
+
 ---
 
 ## 7. Naming: the same concept under different names
 
-**Status: Partly fixed (r4: two items closed, one added).**
+**Status: Partly fixed (r5: the `0` sentinel is gone from ProfileLevels; Listening and Vocabulary still use it).**
 - **Fixed:**
   - Levels are integer ids, ratings are `again | hard | good | easy`, and statuses use the lowercase enum (but see R5).
   - The blueprint is called `EXAM_BLUEPRINTS` in both TestMe screens.
@@ -572,35 +651,35 @@ The `focus ? …` guards in `ProfileLevels:199-272` look the same but are needed
   - Writing characters use `char/pinyin/meaning`; `characters.json` uses `readings[].meanings`.
   - Slow speed is `slow: boolean` (Listening, TestMeListen), `audioMode: 'slow'` (Writing), `playing: 'slow'` (Vocabulary) and a `slow` argument (Talk To Me).
   - One function goes by two names: `capFirst`/`capitalize`. (Fixed in r4: the pass config has one field set, S34, and the rate formatter has one name, S35.)
-  - "No level selected" is `0` in `Listening`, `Vocabulary` and `ProfileLevels`, not `null` (C22).
+  - "No level selected" is still `0` in `Listening` (`lockedLevel`, `:227`, `:229`, `:251`) and `Vocabulary` (`:440`, `:451`, `:550`), against `docs/code-standards.md` §1 `levels` ("never `0`"). Both test it before `levelById` (`Listening:256`, `Vocabulary:556`), so nothing crashes today; ProfileLevels was fixed by C22.
   - `docs/listening.md` §4.4 names the attempt fields `maxTranscriptStageUsed` and `usedExamConditions`; `ListeningReview.dc.html:197-201` has `maxTranscriptStage` and no exam flag.
 
 ---
 
 ## Top 10
 
-1. **C22: ProfileLevels crashes after a level switch (High, new).** `confirmSwitch` stores `focusLevel: 0`, and the next render calls `levelById(0)`, which now throws. Use `null` for "nothing focused" and skip the lookup for it. This is the only finding that breaks a screen today.
-2. **R11 + S37: The pass rule's last loose ends.** `docs/account.md` still specifies "180 / 300 est.", the two docs disagree on whether the HSK 5–6 benchmark unlocks the next level (the code says it does), the wording nests parentheses, and the pass ratio has three behaviours for a level without a pass line (green, orange, `NaN`).
-3. **S33 + S38: One attempt, graded against the wrong level.** `LAST_MOCK` is one shape in Test Me, but Profile keeps a fourth copy without `id` or `level`, and two screens grade the attempt against a separately typed `EXAM_BLUEPRINT { level: 3 }`. `TRANSFER_MIN = 5` ignores the blueprint's `transferMin` (3 min at HSK 1–2).
-4. **S26 + S28 + C19: Exam data and playback.** The blueprint is still copied (2 full, 10 slices, 3 one-liners, 3 `examPass` maps). "Plays per level" has three forms, and the Mock listening screens compute each item's length twice.
-5. **S3 + S1: Level config.** `LEVELS` and `levelById` now agree in all 23 copies (C7 fixed), but the learner's level and highest unlocked level are still typed as `3` in 19 files. In the app they come from `useProfile()`.
-6. **C23 + C24 + L13: Leftovers from this round's rewrites.** Six guards that `levelById` makes dead, `passSummary`'s silent `!cfg` branch, WritingSentence's summary keyed on display strings, and level labels typed in strings ("HSK 3 pass line", "Natural HSK 3 sentence").
-7. **S25 + R5: SRS.** All 7 scheduler copies now agree on every row of `docs/srs.md` (C17 fixed). What remains: 2 textual families, two casing helpers, a three-value `srsStatus` next to a five-value status enum, and catalogues that type a status instead of SRS state.
-8. **H3 + S31 + S36: Counts.** Rounded word counts are still denominators in Vocabulary and Profile, handwriting counts are typed in two maps and four strings, and `countHanzi` (4 copies) uses a narrower range than the build.
-9. **S10 + S11 + S12 + H4 + C20 + C21 + L12: Big copied blocks and rules restated in one screen.** Orb ×7, Hanzi Writer setup and inline strokes ×2; WritingRecall stores derived text; VocabularyReview types its retry limits; `isPic0…4` flags in three screens.
+1. **S39: The pass rule is worded and coloured per screen (Medium, new).** One helper block in TestMe and TestMeMockResults, inline copies in Profile, ProfilePreview, TestMeResults and TestMe's `passColor`. Profile shows HSK 7–9 as "No pass line" in purple, against `docs/test-me.md:297` ("Band estimate", neutral); the HSK 5–6 rule is green on one screen and grey on another; the HSK 5–6 unlock condition has three wordings. One byte-identical block (`passRuleWords` with `short` and `tone`, `hasPassed`, `gapText`, `resultTone`, `scoreOutOf`, `unlockRule`) in the seven screens fixes all of it.
+2. **S33 + S38: One attempt, graded against the wrong level (unchanged).** Profile keeps its own `lastMock` without `level` and grades it against the learner's current level; TestMeMockResults, TestMeResults and TestMeWritingFeedback grade against an `EXAM_BLUEPRINT` that types `level: 3` beside `LAST_MOCK.level`; `TRANSFER_MIN = 5` ignores the blueprint's `transferMin`; `levelById(4)` is typed for the essay.
+3. **S26 + S28 + C19: Exam data and playback (unchanged).** The blueprint is still copied (2 full, 10 slices, 3 one-liners, 3 `examPass` maps), "plays per level" has three forms, and the Mock listening screens compute each item's length twice.
+4. **L14 + C25: Leftovers from the last two rounds of fixes.** Four helpers defined and never called (`passPctOf` and `scoreTone` in TestMe, `verdictTone` in TestMeResults and TestMeWritingFeedback), and `unlockRule`'s `!cfg ||` guard that C23 removed everywhere else.
+5. **S3 + S1 + naming: Level config.** `LEVELS` and `levelById` agree in all 23 copies, but the learner's level is still typed as `3` in 19 files, and Listening and Vocabulary still use `0` for "no level" against `docs/code-standards.md` §1.
+6. **L13 + C24: Level labels typed in strings.** "HSK 3 · Writing 2" and "Natural HSK 3 sentence" in WritingSentence, "HSK 3 · QUICK QUIZ" and a new `' HSK ' + EXAM_BLUEPRINT.level` in TestMeResults, plus TestMeListen and TestMeMockListenText.
+7. **S25 + R5: SRS.** All 7 scheduler copies agree on every row of `docs/srs.md`. What remains: 2 textual families, two casing helpers, a three-value `srsStatus` next to a five-value status enum, and catalogues that type a status instead of SRS state.
+8. **H3 + S31 + S36 + S40: Counts and predicates.** Rounded word counts are denominators in Vocabulary and Profile, handwriting counts are typed in two maps and four strings, `countHanzi` (4 copies) uses a narrower range than the build, and WritingChoose's "recognition-only" test is now written three times.
+9. **S10 + S11 + S12 + H4 + C20 + C21 + L12: Big copied blocks and rules restated in one screen (unchanged).** Orb ×7, Hanzi Writer setup and inline strokes ×2; WritingRecall stores derived text; VocabularyReview types its retry limits; `isPic0…4` flags in three screens.
 10. **D6 + D9 + L11: Repo and build hygiene (unchanged).** Stroke data and licence stored twice, three unclosed `open()` calls, no schema validation, no `scripts/tests/`, and `write()` still shaped for the deleted 2021 path.
 
 ## Which duplications are acceptable now, and which must become one module
 
 The prototype has no shared imports, so a copy per screen is the only option today. A copy is **acceptable in the prototype** when it is byte-identical or behaviourally identical, and it is a **bug now** when the copies already disagree or break a screen. Everything in this table must be one module or component in the real app (`docs/code-standards.md` §1).
 
-| Duplicated thing | Copies (r4) | Prototype verdict | Real app |
+| Duplicated thing | Copies (r5) | Prototype verdict | Real app |
 |---|---|---|---|
 | `LEVELS` block | 23 | Acceptable: identical to `hsk-alignment.md` §2 | `levels` (counts from `levels.json`) |
-| `levelById` | 23, 6 spellings, 1 behaviour (throws) | Acceptable. **Fix now** the one caller that passes a sentinel `0` (C22) and the dead guards (C23) | `levels.byId` |
+| `levelById` | 23, 6 spellings, 1 behaviour (throws) | Acceptable (C22 and C23 fixed). Listening and Vocabulary still use `0` for "no level" (naming) | `levels.byId` |
 | `findLevel` / "next level" | 4 + 2 inline (`< maxLevel ? … : null`) | Acceptable: only for optional neighbours | `levels.find`, `levels.next`, `levels.prev` |
 | Default and highest level | 19 | Acceptable (same value) | `useProfile()` |
-| Lock text (`unlockHint`) | 2 + 2 inline | Acceptable: derived, throws on an unknown level | `levels.unlockHint` |
+| Lock and unlock text (`unlockHint`, `unlockRule`, `unlockPhrase`, `unlockFooterPrefix`) | 2 + 2 + 1 + 1 inline, three wordings at HSK 5–6 | **Fix now** as part of S39: one `unlockRule(bp, label, next)` | `format.unlockRule` |
 | SRS formula | 7 | Acceptable: identical results on every row of `srs.md` (C17 fixed) | `srs.schedule` |
 | `formatDue` | 7 | Acceptable: identical | `srs.formatDue` |
 | `capFirst` / `capitalize` | 3 + 2 | Acceptable: same body | `format.capitalize` |
@@ -610,15 +689,16 @@ The prototype has no shared imports, so a copy per screen is the only option tod
 | Thousands formatting | 4 implementations | Acceptable: same output | `format.count` |
 | `plural` | 11, 3 signatures | Acceptable | `format.plural` |
 | `SLOW_RATE` | 13 | Acceptable: one value, durations and labels derived | `audio.SLOW_RATE` |
-| `fmtRate` | 12, one body | Acceptable. Listening's 6 typed `'1×'` should use it (S35) | `format.rate` |
-| Exam blueprint | 2 full + 10 slices + 3 one-liners | Acceptable where identical. **Fix now** the one-liners that type the level beside `LAST_MOCK.level`, and `TRANSFER_MIN` (S38) | exam-format data + `levels.exam` |
+| `fmtRate` | 12, one body | Acceptable (S35 fixed) | `format.rate` |
+| Exam blueprint | 2 full + 10 slices + 3 one-liners | Acceptable where identical. **Fix now** the one-liners that type the level beside `LAST_MOCK.level`, `TRANSFER_MIN` and `levelById(4)` (S38, unchanged) | exam-format data + `levels.exam` |
 | Pass config (`examPass` / blueprints) | 3 + 5, one shape | Acceptable: one shape (S34 fixed) | `levels.exam` |
-| `passMark` / `passSummary` | 2 + 3, one wording | Acceptable in code. **Fix now** `docs/account.md` and the HSK 5–6 verdict question (R11) | `format.passMark` |
-| Pass ratio (`passPct`) | 5, three behaviours with no pass line | **Fix now** (cheap): one guard everywhere (S37) | `levels.exam(id).passRatio` |
-| `scoreTone` | 5, one body | Acceptable; the `passed ? 100 : 0` trick should become a verdict tone (S37) | `theme.scoreTone`, `theme.verdictTone` |
-| Last mock attempt fixture | 3 identical + 1 different (Profile) | **Fix now** Profile's copy (no `id`, no `level`; S33) | `test_results` fixture |
+| `passMark` / `passSummary` | 2 + 2, one wording | Acceptable (R11 fixed); `passSummary` folds into the S39 block | `format.passMark` |
+| Rule words (`passRuleWords`, `hasPassed`, `gapText`, `scoreOutOf`) and their inline copies | 2 identical + inline in Profile, ProfilePreview, TestMeResults, TestMe `passColor` | **Fix now (S39):** the copies disagree at HSK 5–6 and 7–9 | `format.passRule`, `theme.resultTone` |
+| Pass ratio (`passPctOf`) | 5 (one unused, L14), one behaviour | Acceptable (S37 fixed) | `levels.exam(id).passRatio` |
+| `scoreTone`, `verdictTone`, `TONE_*` | 5 + 5, one body each; `scoreTone` unused in TestMe, `verdictTone` unused in 2 screens (L14) | Acceptable; **fix now** the dead copies (L14) | `theme.scoreTone`, `theme.verdictTone` |
+| Last mock attempt fixture | 3 identical + 1 different (Profile) | **Fix now** Profile's copy (no `id`, no `level`; S33, unchanged) | `test_results` fixture |
 | `remainingSeconds` + countdown shape | 14, one body, one shape | Acceptable (S32 fixed) | `useCountdown` |
-| `timerStyle` / `timerColor` | 10 + 3 | Acceptable: thresholds follow the docs; the two reds differ | `SectionTimer` (thresholds as props) |
+| `timerStyle` / `timerColor` + `TIMER_IDLE` | 10 + 3 | Acceptable: thresholds follow the docs, Speaking warns only while recording; the two reds still differ | `SectionTimer` (thresholds as props) |
 | `sectionById`, `mockSectionById` | 10 + 2 | Acceptable: identical, throw on unknown id | `levels.exam(id).section(id)`, attempt lookup |
 | Exam playback machine | 2 + 2 Mock timelines | Acceptable, except the double timeline (C19) | `useExamPlayback` |
 | Plays-per-level rule | 3 forms | Acceptable: agree today | `levels.exam(id).listenPlays` |
@@ -633,7 +713,15 @@ The prototype has no shared imports, so a copy per screen is the only option tod
 | Toast | 5 | Acceptable (durations differ) | `useToast` |
 | `MW_PINYIN` | 4, different contents | Acceptable (values agree where they overlap) | from `data/` (measure-word readings) |
 | Handwriting counts | 2 maps + 4 strings | Acceptable: correct today | `levels.handwriteCount` from `characters.json` |
+| "Recognition-only" predicate (WritingChoose) | 3 in one screen | **Fix now** (cheap): one `isRecogOnly` (S40) | `characters` |
 | UI copies (progress header, tabs, search field, empty state, mi-grid, audio button, transcript line, picker) | 3–12 each | Acceptable | `app/src/ui/` |
 | Data build (D6, D9, L11) | | Not prototype work: fix in the repo | |
 
-**Fix now, in order:** C22 (crash), R11 (owner decision plus a doc edit), S33's Profile copy and S38's typed level (same root: grade the attempt by its own level), S37 (one `passPct` guard), C23, and S35's six `'1×'` literals. Everything else in the table is acceptable until `app/` exists.
+**Fix now, in order:**
+1. **S39:** one set of pass-rule helpers, each byte-identical wherever it is copied, in TestMe, TestMeMockIntro, TestMeMockResults, TestMeResults, Profile, ProfilePreview and ProfileLevels (shape in S39). This fixes Profile's HSK 7–9 badge, the HSK 5–6 rule colour, the two short forms and the three unlock wordings in one change, and removes `passSummary`, `ruleWord`, `unlockHint`, `unlockPhrase`, `unlockFooterPrefix` and `passColor`.
+2. **S33 + S38:** grade the attempt by its own level. Profile uses the `LAST_MOCK` shape; the three one-line `EXAM_BLUEPRINT`s become a lookup by `LAST_MOCK.level`; `TRANSFER_MIN` reads `bp.transferMin`; the essay sample gets a `level`.
+3. **L14 + C25:** delete the four uncalled helpers and the `!cfg ||` / `highestBp &&` guards (they go away by themselves if S39 copies only what each screen calls).
+4. **S40:** one `isRecogOnly` in WritingChoose.
+5. **L13 + C24:** template the level labels from `levelById` (including TestMeResults' new `' HSK ' +`), and replace `lockedLevel: 0` with `null` in Listening and Vocabulary.
+
+Everything else in the table is acceptable until `app/` exists.

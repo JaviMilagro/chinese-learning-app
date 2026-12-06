@@ -377,22 +377,6 @@ function sumItems(secs) {
 function sumMinutes(secs, transferMin) {
   return secs.reduce(function (sum, s) { return sum + s.min; }, 0) + (transferMin || 0);
 }
-var TONE_PASS = { bar: '#2FA36B', text: '#1F7A55', bg: '#E3F4EB' };
-var TONE_BELOW = { bar: '#E07A4B', text: '#A8451B', bg: '#FFF0E6' };
-var TONE_NEUTRAL = { bar: '#8E88A8', text: '#57526B', bg: '#F3EFF7' };
-// Pass line as a percentage, or null when the level has no pass line (HSK 7–9 shows bands).
-function passPctOf(maxScore, passScore) {
-  return maxScore && passScore ? Math.round((passScore / maxScore) * 100) : null;
-}
-// Colour of a score against the pass line; neutral when there is no pass line.
-function scoreTone(pct, passPct) {
-  if (passPct === null) return TONE_NEUTRAL;
-  return pct >= passPct ? TONE_PASS : TONE_BELOW;
-}
-// Colour of a pass/fail verdict, decided on the exact score (179/300 is below 180 even though it rounds to 60%).
-function verdictTone(passed) {
-  return passed ? TONE_PASS : TONE_BELOW;
-}
 function formatBlueprintRows(bp, isFull) {
   var secs = isFull ? bp.sections : bp.miniSections;
   if (secs.length <= 3) {
@@ -418,6 +402,18 @@ function formatBlueprintRows(bp, isFull) {
     { name: 'Translation + Speaking', detail: 'T ' + T.items + ' (≈' + T.min + 'm) · S ' + S.items + ' (≈' + S.min + 'm)' }
   ];
 }
+function fmtCount(n) {
+  return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+}
+function levelById(id) {
+  var l = LEVELS.find(function (x) { return x.level === id; });
+  if (!l) throw new Error('Unknown HSK level: ' + id);
+  return l;
+}
+var TONE_PASS = { bar: '#2FA36B', text: '#1F7A55', bg: '#E3F4EB' };
+var TONE_BELOW = { bar: '#E07A4B', text: '#A8451B', bg: '#FFF0E6' };
+var TONE_NEUTRAL = { bar: '#8E88A8', text: '#57526B', bg: '#F3EFF7' };
+// The rule's value: "180 / 300", "180 / 300 benchmark (no official pass)" or "Band only".
 function passMark(bp) {
   if (!bp.passScore) return 'Band only';
   var line = bp.passScore + ' / ' + bp.maxScore;
@@ -425,8 +421,10 @@ function passMark(bp) {
 }
 // Words for a score against the level's rule: official pass (HSK 1–4), app benchmark (HSK 5–6) or band only (HSK 7–9).
 function passRuleWords(bp) {
-  if (!bp.passScore) return { label: 'Result', target: '', met: 'Band estimate' };
-  return bp.official ? { label: 'Pass mark', target: 'pass', met: 'Passed' } : { label: 'App benchmark', target: 'benchmark', met: 'Benchmark met' };
+  if (!bp.passScore) return { label: 'Result', short: 'Band only', target: '', met: 'Band estimate', tone: TONE_NEUTRAL };
+  return bp.official
+    ? { label: 'Pass mark', short: 'Pass ≥ ' + bp.passScore, target: 'pass', met: 'Passed', tone: TONE_PASS }
+    : { label: 'App benchmark', short: 'Benchmark ≥ ' + bp.passScore, target: 'benchmark', met: 'Benchmark met', tone: TONE_PASS };
 }
 function hasPassed(bp, total) {
   return !!bp.passScore && total >= bp.passScore;
@@ -437,20 +435,18 @@ function gapText(bp, total) {
   var gap = bp.passScore - total;
   return gap + (gap === 1 ? ' pt' : ' pts') + ' to ' + w.target;
 }
+// Colour of a total against the rule, decided on the exact score (179/300 is below 180 even though it rounds to 60%).
+function resultTone(bp, total) {
+  if (!bp.passScore) return TONE_NEUTRAL;
+  return hasPassed(bp, total) ? TONE_PASS : TONE_BELOW;
+}
 function scoreOutOf(bp, total) {
-  return bp.maxScore ? (total + '/' + bp.maxScore) : 'Band est.';
+  return bp.maxScore ? (total + ' / ' + bp.maxScore) : 'Band est.';
 }
-function fmtCount(n) {
-  return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
-}
-function levelById(id) {
-  var l = LEVELS.find(function (x) { return x.level === id; });
-  if (!l) throw new Error('Unknown HSK level: ' + id);
-  return l;
-}
-function unlockHint(highest) {
-  var label = levelById(highest).label;
-  return EXAM_BLUEPRINTS[highest].official ? ('Pass the ' + label + ' mock to unlock') : ('Reach the ' + label + ' mock benchmark to unlock');
+// One unlock sentence. HSK 5–6 have no official pass line: the app uses 180 / 300 as its own unlock benchmark.
+function unlockRule(bp, label, nextLabel) {
+  if (!bp.passScore) return 'Take the ' + label + ' mock to unlock ' + nextLabel;
+  return 'Score ' + bp.passScore + ' / ' + bp.maxScore + ' on the ' + label + ' mock' + (bp.official ? '' : ' (app benchmark)') + ' to unlock ' + nextLabel;
 }
 class Component extends DCLogic {
   constructor(p) {
@@ -478,7 +474,6 @@ class Component extends DCLogic {
     var isQuick = st.tab === 'quick';
     var isFull = st.mockLength === 'full';
     var isLocked = lvObj.level > HIGHEST_UNLOCKED;
-    var hintText = unlockHint(HIGHEST_UNLOCKED);
     var fullItems = sumItems(bp.sections);
     var fullMin = sumMinutes(bp.sections, bp.transferMin);
     var miniItems = sumItems(bp.miniSections);
@@ -490,22 +485,21 @@ class Component extends DCLogic {
     var lastBp = EXAM_BLUEPRINTS[LAST_MOCK.level];
     var lastLv = levelById(LAST_MOCK.level);
     var lastTotal = LAST_MOCK.sections.reduce(function (sum, s) { return sum + s.score; }, 0);
-    var lastTone = lastBp.passScore ? verdictTone(hasPassed(lastBp, lastTotal)) : TONE_NEUTRAL;
+    var lastTone = resultTone(lastBp, lastTotal);
     var lastPartsLine = LAST_MOCK.sections.map(function (s) { return s.id + ' ' + s.score; }).join(' · ');
     var lastGapText = gapText(lastBp, lastTotal);
     var highestLv = levelById(HIGHEST_UNLOCKED);
     var highestBp = EXAM_BLUEPRINTS[HIGHEST_UNLOCKED];
     var maxLevel = LEVELS[LEVELS.length - 1].level;
     var nextLv = HIGHEST_UNLOCKED < maxLevel ? levelById(HIGHEST_UNLOCKED + 1) : null;
-    var unlockFooterPrefix = nextLv && highestBp && highestBp.passScore
-      ? ('Score ' + highestBp.passScore + ' / ' + highestBp.maxScore + ' on the ' + highestLv.label + ' mock' + (highestBp.official ? '' : ' (app benchmark)') + ' to unlock ' + nextLv.label + '. HSK Speaking 3–6 practice is in')
-      : 'HSK Speaking 3–6 practice is in';
+    var hintText = nextLv ? unlockRule(highestBp, highestLv.label, nextLv.label) : ''; // nothing is locked at the top level
+    var unlockFooterPrefix = nextLv ? (hintText + '. HSK Speaking 3–6 practice is in') : 'HSK Speaking 3–6 practice is in';
     var levelOptions = LEVELS.map(function (lv) {
       var locked = lv.level > HIGHEST_UNLOCKED;
       var selected = lv.level === lvObj.level;
       return {
         label: lv.label,
-        sub: locked ? hintText : (fmtCount(lv.words) + ' cumulative words'),
+        sub: locked ? (lv.level === HIGHEST_UNLOCKED + 1 ? hintText : ('Unlocks after ' + levelById(lv.level - 1).label)) : (fmtCount(lv.words) + ' cumulative words'),
         tag: locked ? 'Preview' : (selected ? 'Active' : 'Unlocked'),
         tagBg: locked ? '#F3EFF7' : (selected ? '#B5481B' : '#E3F4EB'),
         tagCol: locked ? '#6B6680' : (selected ? '#FFFFFF' : '#1F7A55'),
@@ -583,7 +577,7 @@ class Component extends DCLogic {
       sections: formatBlueprintRows(bp, isFull),
       passLabel: passRuleWords(bp).label,
       passText: passMark(bp),
-      passColor: bp.official ? '#1F7A55' : '#57526B',
+      passColor: passRuleWords(bp).tone.text,
       pinyinRule: bp.pinyinRule,
       optionsRule: bp.optionsRule,
       lastMockBadge: scoreOutOf(lastBp, lastTotal),

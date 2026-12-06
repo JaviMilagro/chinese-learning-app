@@ -103,6 +103,21 @@ Practise <strong style="color: #2A2640">{{curLevelLabel}} and below</strong>. Sw
 </div>
 </x-dc>
 <script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+// Pass rule per level (docs/test-me.md §5): official pass at HSK 1–4, app benchmark at HSK 5–6, band only at HSK 7–9.
+var EXAM_PASS = {
+  1: { maxScore: 200, passScore: 120, official: true },
+  2: { maxScore: 300, passScore: 180, official: true },
+  3: { maxScore: 300, passScore: 180, official: true },
+  4: { maxScore: 300, passScore: 180, official: true },
+  5: { maxScore: 300, passScore: 180, official: false },
+  6: { maxScore: 300, passScore: 180, official: false },
+  7: { maxScore: null, passScore: null, official: false }
+};
+// One unlock sentence. HSK 5–6 have no official pass line: the app uses 180 / 300 as its own unlock benchmark.
+function unlockRule(bp, label, nextLabel) {
+  if (!bp.passScore) return 'Take the ' + label + ' mock to unlock ' + nextLabel;
+  return 'Score ' + bp.passScore + ' / ' + bp.maxScore + ' on the ' + label + ' mock' + (bp.official ? '' : ' (app benchmark)') + ' to unlock ' + nextLabel;
+}
 class Component extends DCLogic {
   constructor(p) {
     super(p);
@@ -119,15 +134,6 @@ class Component extends DCLogic {
     this.defaultLevel = 3;
     this.maxLevel = this.levels[this.levels.length - 1].level;
     this.placementCooldownDays = 3;
-    this.examPass = {
-      1: { maxScore: 200, passScore: 120, official: true },
-      2: { maxScore: 300, passScore: 180, official: true },
-      3: { maxScore: 300, passScore: 180, official: true },
-      4: { maxScore: 300, passScore: 180, official: true },
-      5: { maxScore: 300, passScore: 180, official: false },
-      6: { maxScore: 300, passScore: 180, official: false },
-      7: { maxScore: null, passScore: null, official: false }
-    };
     this.toastTimer = null;
     // The next locked level, so its unlock card shows; null at the top level (never a level you could switch to).
     this.lockedFocus = (highest) => highest < this.maxLevel ? highest + 1 : null;
@@ -181,13 +187,6 @@ class Component extends DCLogic {
   canSwitchTo(targetLevel, highestUnlocked) {
     return !!this.findLevel(targetLevel) && targetLevel <= highestUnlocked;
   }
-  // Short unlock sentence (no nested brackets). HSK 5–6 have no official pass line: the app uses 180 / 300 as its own unlock benchmark.
-  unlockRule(levelId, nextLabel) {
-    var cfg = this.examPass[levelId];
-    var lv = this.levelById(levelId);
-    if (!cfg || !cfg.passScore) return 'Take the ' + lv.label + ' mock to unlock ' + nextLabel;
-    return 'Score ' + cfg.passScore + ' / ' + cfg.maxScore + ' on the ' + lv.label + ' mock' + (cfg.official ? '' : ' (app benchmark)') + ' to unlock ' + nextLabel;
-  }
   renderVals() {
     var self = this, st = this.state;
     var cur = this.levelById(st.currentLevel);
@@ -210,7 +209,7 @@ class Component extends DCLogic {
           : 'Previously unlocked · tap to switch back freely';
         pill = 'Open';
       } else if (isNextToUnlock) {
-        sub = self.unlockRule(highest.level, l.label);
+        sub = unlockRule(EXAM_PASS[highest.level], highest.label, l.label);
         pill = 'Locked';
       } else {
         var prevDef = self.prevLevel(l.level);
@@ -248,7 +247,7 @@ class Component extends DCLogic {
     var focusBody = '';
     if (showLockedCard && focus) {
       focusBody = isFocusNext
-        ? (this.unlockRule(highest.level, focus.label) + ', or preview its words first.')
+        ? (unlockRule(EXAM_PASS[highest.level], highest.label, focus.label) + ', or preview its words first.')
         : ('Unlock step by step via mocks, or take a placement test for ' + focus.label + ' (retake allowed once every ' + this.placementCooldownDays + ' days).');
     }
     var movingUpWithinUnlocked = showSwitchCard && focus.level > cur.level;

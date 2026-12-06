@@ -324,6 +324,8 @@ var ALL_CHARS = [
   { char: '境', pinyin: 'jìng', meaning: 'border, place', strokes: 14, handwriteLevel: null, status: 'new' },
   { char: '择', pinyin: 'zé', meaning: 'pick, choose', strokes: 8, handwriteLevel: null, status: 'new' }
 ];
+// Recognition-only: read but not on the handwriting list at any level.
+function isRecogOnly(c) { return c.handwriteLevel === null; }
 var CHAR_BY_KEY = {};
 ALL_CHARS.forEach(function (c) { CHAR_BY_KEY[c.char] = c; });
 function charsFromKeys(keys) { return keys.map(function (k) { return CHAR_BY_KEY[k]; }); }
@@ -386,7 +388,7 @@ class Component extends DCLogic {
         // Hiding recognition-only characters also unpicks them, so the count matches what is shown.
         picked = {};
         Object.keys(this.state.picked).forEach(function (ch) {
-          if (CHAR_BY_KEY[ch].handwriteLevel !== null) picked[ch] = true;
+          if (!isRecogOnly(CHAR_BY_KEY[ch])) picked[ch] = true;
         });
       }
       this.setState({ includeRecog: include, picked: picked });
@@ -400,7 +402,7 @@ class Component extends DCLogic {
   }
   activePool(level, includeRecog) {
     var all = CHARS_BY_LEVEL[level] || [];
-    return includeRecog ? all : all.filter(function (it) { return it.handwriteLevel !== null; });
+    return includeRecog ? all : all.filter(function (it) { return !isRecogOnly(it); });
   }
   toggleChar(ch) {
     var next = Object.assign({}, this.state.picked);
@@ -487,17 +489,17 @@ class Component extends DCLogic {
 
     var chars = filtered.map(function (it) {
       var on = !!st.picked[it.char];
-      var isRecogOnly = it.handwriteLevel === null;
+      var recogOnly = isRecogOnly(it);
       var hasDot = !on && it.status !== 'new' && it.status !== 'learning';
       return {
         char: it.char, pinyin: it.pinyin, meaning: it.meaning, strokes: it.strokes,
-        on: on, showDot: hasDot, isRecogOnly: isRecogOnly,
+        on: on, showDot: hasDot, isRecogOnly: recogOnly,
         bg: on ? '#EFEBFF' : '#FFFFFF',
-        border: on ? '#6A5AE0' : (isRecogOnly ? '#F2D7A8' : '#ECE7F6'),
+        border: on ? '#6A5AE0' : (recogOnly ? '#F2D7A8' : '#ECE7F6'),
         shadow: on ? '0 4px 12px rgba(106,90,224,.16)' : '0 2px 8px rgba(106,90,224,.06)',
         badgeBg: on ? '#6A5AE0' : 'transparent',
         dotColor: STATUS_DOTS[it.status],
-        ariaLabel: it.char + ' ' + it.pinyin + ', ' + it.meaning + ', ' + it.strokes + ' strokes' + (isRecogOnly ? ', recognition only, not on handwriting list' : '') + (on ? ', selected' : ''),
+        ariaLabel: it.char + ' ' + it.pinyin + ', ' + it.meaning + ', ' + it.strokes + ' strokes' + (recogOnly ? ', recognition only, not on handwriting list' : '') + (on ? ', selected' : ''),
         toggle: function () { self.toggleChar(it.char); }
       };
     });

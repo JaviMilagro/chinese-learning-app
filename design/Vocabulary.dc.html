@@ -437,7 +437,7 @@ class Component extends DCLogic {
       tab: 'today',
       level: 3,
       levelOpen: false,
-      lockedLevel: 0,
+      lockedLevel: null,
       topic: 'All',
       query: '',
       savedSrc: 'all',
@@ -448,7 +448,7 @@ class Component extends DCLogic {
     this.showSaved = () => this.setState({ tab: 'saved', levelOpen: false });
     this.showBrowse = () => this.setState({ tab: 'browse', levelOpen: false });
     this.toggleLevels = () => this.setState({ levelOpen: !this.state.levelOpen });
-    this.dismissLocked = () => this.setState({ lockedLevel: 0 });
+    this.dismissLocked = () => this.setState({ lockedLevel: null });
     this.onQuery = (e) => this.setState({ query: e && e.target ? e.target.value : '' });
     this.clearQuery = () => this.setState({ query: '' });
     this.resetBrowse = () => this.setState({ query: '', topic: 'All' });
@@ -547,13 +547,13 @@ class Component extends DCLogic {
           if (locked) {
             self.setState({ levelOpen: false, lockedLevel: lv.level });
           } else {
-            self.setState({ level: lv.level, levelOpen: false, lockedLevel: 0, topic: 'All', query: '' });
+            self.setState({ level: lv.level, levelOpen: false, lockedLevel: null, topic: 'All', query: '' });
           }
         }
       };
     });
 
-    var lockedLv = st.lockedLevel ? this.levelById(st.lockedLevel) : null;
+    var lockedLv = st.lockedLevel === null ? null : this.levelById(st.lockedLevel);
     var canPreviewLocked = !!lockedLv && lockedLv.level === this.highestUnlocked + 1;
     var lockedNoticeTitle = lockedLv ? (lockedLv.label + ' is locked') : '';
     var lockedNoticeBody = lockedLv
