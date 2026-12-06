@@ -128,10 +128,18 @@ function levelById(id) {
   if (!l) throw new Error('Unknown HSK level: ' + id);
   return l;
 }
-// Answer-sheet transfer minutes per level (same as EXAM_BLUEPRINTS[n].transferMin in TestMe; HSK 7–9 is iBT only).
-var TRANSFER_MIN_BY_LEVEL = { 1: 3, 2: 3, 3: 5, 4: 5, 5: 5, 6: 5, 7: 0 };
+// Paper rules per level, the same values as EXAM_BLUEPRINTS[n].transferMin and .pinyinRule in TestMe (HSK 7–9 is iBT only).
+var PAPER_RULES = {
+  1: { transferMin: 3, readingPinyin: true },
+  2: { transferMin: 3, readingPinyin: true },
+  3: { transferMin: 5, readingPinyin: false },
+  4: { transferMin: 5, readingPinyin: false },
+  5: { transferMin: 5, readingPinyin: false },
+  6: { transferMin: 5, readingPinyin: false },
+  7: { transferMin: 0, readingPinyin: false }
+};
 var MOCK_LEVEL = 3; // demo fixture: Maya's HSK 3 paper mock
-var TRANSFER_MIN = TRANSFER_MIN_BY_LEVEL[MOCK_LEVEL];
+var TRANSFER_MIN = PAPER_RULES[MOCK_LEVEL].transferMin;
 var SECTION_STARTED_SEC_AGO = 48; // demo fixture
 function remainingSeconds(deadline, now) {
   return Math.max(0, Math.ceil((deadline - now) / 1000));
@@ -177,8 +185,7 @@ class Component extends DCLogic {
     return {
       canSkip: active,
       skipTransfer: this.skipTransfer,
-      // HSK 1–2 print pinyin above all Chinese; from HSK 3 Reading has none (docs/hsk-exam-format.md §12.3).
-      pinyinChip: (MOCK_LEVEL <= 2 ? 'Pinyin shown at ' : 'No pinyin at ') + levelById(MOCK_LEVEL).label,
+      pinyinChip: (PAPER_RULES[MOCK_LEVEL].readingPinyin ? 'Pinyin shown at ' : 'No pinyin at ') + levelById(MOCK_LEVEL).label,
       mockLevelUpper: levelById(MOCK_LEVEL).label.toUpperCase(),
       transferStatus: active ? (fmtDuration(secLeft) + ' left of ' + fmtDuration(TRANSFER_MIN * 60) + ' window') : 'Ready to begin Reading'
     };

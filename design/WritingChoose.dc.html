@@ -222,6 +222,31 @@ a{color:#5B4FD9}a:hover{color:#3F35A8}
 </div>
 </x-dc>
 <script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+// Pass rule per level (docs/test-me.md §7): official pass at HSK 1–4, app benchmark at HSK 5–6, band only at HSK 7–9.
+var EXAM_PASS = {
+  1: { maxScore: 200, passScore: 120, official: true },
+  2: { maxScore: 300, passScore: 180, official: true },
+  3: { maxScore: 300, passScore: 180, official: true },
+  4: { maxScore: 300, passScore: 180, official: true },
+  5: { maxScore: 300, passScore: 180, official: false },
+  6: { maxScore: 300, passScore: 180, official: false },
+  7: { maxScore: null, passScore: null, official: false }
+};
+// One unlock sentence. HSK 5–6 have no official pass line: the app uses 180 / 300 as its own unlock benchmark.
+function unlockRule(bp, label, nextLabel) {
+  if (!bp.passScore) return 'Take the ' + label + ' mock to unlock ' + nextLabel;
+  return 'Score ' + bp.passScore + ' / ' + bp.maxScore + ' on the ' + label + ' mock' + (bp.official ? '' : ' (app benchmark)') + ' to unlock ' + nextLabel;
+}
+// What a locked level says: the next one gives the unlock sentence; levels further up say which level opens them.
+function lockHint(level, highest, levels) {
+  var labelOf = function (id) {
+    var l = levels.find(function (x) { return x.level === id; });
+    if (!l) throw new Error('Unknown HSK level: ' + id);
+    return l.label;
+  };
+  if (level !== highest + 1) return 'Unlocks after ' + labelOf(level - 1);
+  return unlockRule(EXAM_PASS[highest], labelOf(highest), labelOf(level));
+}
 var LEVELS = [
   { level: 1, label: 'HSK 1', words: 300 },
   { level: 2, label: 'HSK 2', words: 500 },
@@ -417,7 +442,6 @@ class Component extends DCLogic {
   renderVals() {
     var self = this, st = this.state, q = (st.query || '').trim().toLowerCase();
     var curLevel = levelById(st.level);
-    var highestLabel = levelById(HIGHEST_UNLOCKED).label;
     var pool = this.activePool(curLevel.level, st.includeRecog);
 
     var levels = LEVELS.map(function (l) {
@@ -430,10 +454,10 @@ class Component extends DCLogic {
         bg: on ? '#F1EDFF' : (locked ? '#FBFBFF' : 'transparent'),
         color: on ? '#5B4FD9' : (locked ? '#4A4560' : '#2A2640'),
         subColor: locked ? '#6B6680' : '#5B4FD9',
-        aria: l.label + (locked ? ', locked, pass the ' + highestLabel + ' mock to unlock' : ', ' + hw),
+        aria: l.label + (locked ? ', locked, ' + lockHint(l.level, HIGHEST_UNLOCKED, LEVELS) : ', ' + hw),
         pick: function () {
           if (locked) {
-            self.setState({ levelOpen: false, lockedNotice: l.label + ' is locked' });
+            self.setState({ levelOpen: false, lockedNotice: l.level });
           } else {
             self.setState({ level: l.level, levelOpen: false, lockedNotice: null, query: '', filter: 'all', picked: {} });
           }
@@ -547,9 +571,9 @@ class Component extends DCLogic {
       levelOpen: st.levelOpen,
       toggleLevels: this.toggleLevels,
       levels: levels,
-      hasLockedNotice: !!st.lockedNotice,
-      lockedTitle: st.lockedNotice || '',
-      unlockHint: 'Pass the ' + highestLabel + ' mock to unlock.',
+      hasLockedNotice: st.lockedNotice !== null,
+      lockedTitle: st.lockedNotice === null ? '' : (levelById(st.lockedNotice).label + ' is locked'),
+      unlockHint: st.lockedNotice === null ? '' : (lockHint(st.lockedNotice, HIGHEST_UNLOCKED, LEVELS) + '.'),
       dismissLocked: this.dismissLocked,
       modes: modes,
       isListMode: st.mode === 'list',

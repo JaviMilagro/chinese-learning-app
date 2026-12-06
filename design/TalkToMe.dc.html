@@ -196,6 +196,31 @@ a{color:#5B4FD9}a:hover{color:#3F35A8}
 </div>
 </x-dc>
 <script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+// Pass rule per level (docs/test-me.md §7): official pass at HSK 1–4, app benchmark at HSK 5–6, band only at HSK 7–9.
+var EXAM_PASS = {
+  1: { maxScore: 200, passScore: 120, official: true },
+  2: { maxScore: 300, passScore: 180, official: true },
+  3: { maxScore: 300, passScore: 180, official: true },
+  4: { maxScore: 300, passScore: 180, official: true },
+  5: { maxScore: 300, passScore: 180, official: false },
+  6: { maxScore: 300, passScore: 180, official: false },
+  7: { maxScore: null, passScore: null, official: false }
+};
+// One unlock sentence. HSK 5–6 have no official pass line: the app uses 180 / 300 as its own unlock benchmark.
+function unlockRule(bp, label, nextLabel) {
+  if (!bp.passScore) return 'Take the ' + label + ' mock to unlock ' + nextLabel;
+  return 'Score ' + bp.passScore + ' / ' + bp.maxScore + ' on the ' + label + ' mock' + (bp.official ? '' : ' (app benchmark)') + ' to unlock ' + nextLabel;
+}
+// What a locked level says: the next one gives the unlock sentence; levels further up say which level opens them.
+function lockHint(level, highest, levels) {
+  var labelOf = function (id) {
+    var l = levels.find(function (x) { return x.level === id; });
+    if (!l) throw new Error('Unknown HSK level: ' + id);
+    return l.label;
+  };
+  if (level !== highest + 1) return 'Unlocks after ' + labelOf(level - 1);
+  return unlockRule(EXAM_PASS[highest], labelOf(highest), labelOf(level));
+}
 var LEVELS = [
   { level: 1, label: 'HSK 1', words: 300 },
   { level: 2, label: 'HSK 2', words: 500 },
@@ -376,12 +401,12 @@ class Component extends DCLogic {
         color: on ? '#FFFFFF' : locked ? '#928DA6' : '#2A2640',
         subColor: on ? 'rgba(255,255,255,0.82)' : locked ? '#A5A0B8' : '#6B6680',
         badgeColor: on ? '#FFFFFF' : locked ? '#928DA6' : '#5B4FD9',
-        statusText: on ? 'Selected' : locked ? 'Locked · Pass ' + highestDef.label + ' mock' : 'Available',
+        statusText: on ? 'Selected' : locked ? 'Locked · ' + lockHint(lv.level, HIGHEST_UNLOCKED, LEVELS) : 'Available',
         cursor: locked ? 'not-allowed' : 'pointer',
         pick: function () {
           if (locked) {
             self.setState({ showLevels: false });
-            self.showToast(lv.label + ' is locked — pass the ' + highestDef.label + ' mock in Test Me to unlock.');
+            self.showToast(lv.label + ' is locked. ' + lockHint(lv.level, HIGHEST_UNLOCKED, LEVELS) + '.');
             return;
           }
           var nextScenarios = SCENARIOS_BY_LEVEL[lv.level] || [];

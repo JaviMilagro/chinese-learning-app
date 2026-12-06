@@ -96,6 +96,37 @@ a{color:#A8451B}a:hover{color:#863512}
 </div>
 </x-dc>
 <script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+// Pass rule per level (docs/test-me.md §7): official pass at HSK 1–4, app benchmark at HSK 5–6, band only at HSK 7–9.
+var EXAM_PASS = {
+  1: { maxScore: 200, passScore: 120, official: true },
+  2: { maxScore: 300, passScore: 180, official: true },
+  3: { maxScore: 300, passScore: 180, official: true },
+  4: { maxScore: 300, passScore: 180, official: true },
+  5: { maxScore: 300, passScore: 180, official: false },
+  6: { maxScore: 300, passScore: 180, official: false },
+  7: { maxScore: null, passScore: null, official: false }
+};
+var TONE_PASS = { bar: '#2FA36B', text: '#1F7A55', bg: '#E3F4EB' };
+var TONE_BELOW = { bar: '#E07A4B', text: '#A8451B', bg: '#FFF0E6' };
+var TONE_NEUTRAL = { bar: '#8E88A8', text: '#57526B', bg: '#F3EFF7' };
+// Pass line as a percentage, or null when the level has no pass line (HSK 7–9 shows bands).
+function passPctOf(maxScore, passScore) {
+  return maxScore && passScore ? Math.round((passScore / maxScore) * 100) : null;
+}
+// Colour of a score against the pass line; neutral when there is no pass line.
+function scoreTone(pct, passPct) {
+  if (passPct === null) return TONE_NEUTRAL;
+  return pct >= passPct ? TONE_PASS : TONE_BELOW;
+}
+// Words for a score against the level's rule: official pass (HSK 1–4), app benchmark (HSK 5–6) or band only (HSK 7–9).
+// value goes next to label ("App benchmark · 180 / 300 (no official pass)"); short is the compact form ("Benchmark ≥ 180").
+function passRuleWords(bp) {
+  if (!bp.passScore) return { label: 'Result', value: 'Band only', short: 'Band only', target: '', met: 'Band estimate', tone: TONE_NEUTRAL };
+  var line = bp.passScore + ' / ' + bp.maxScore;
+  return bp.official
+    ? { label: 'Pass mark', value: line, short: 'Pass ≥ ' + bp.passScore, target: 'pass', met: 'Passed', tone: TONE_PASS }
+    : { label: 'App benchmark', value: line + ' (no official pass)', short: 'Benchmark ≥ ' + bp.passScore, target: 'benchmark', met: 'Benchmark met', tone: TONE_PASS };
+}
 var LEVELS = [
   { level: 1, label: 'HSK 1', words: 300 },
   { level: 2, label: 'HSK 2', words: 500 },
@@ -106,16 +137,6 @@ var LEVELS = [
   { level: 7, label: 'HSK 7–9', words: 11000 }
 ];
 var QUIZ_LEVEL = 3; // demo fixture: the quiz was taken at Maya's level
-// Pass rule per level (docs/test-me.md §5): official pass at HSK 1–4, app benchmark at HSK 5–6, band only at HSK 7–9.
-var EXAM_PASS = {
-  1: { maxScore: 200, passScore: 120, official: true },
-  2: { maxScore: 300, passScore: 180, official: true },
-  3: { maxScore: 300, passScore: 180, official: true },
-  4: { maxScore: 300, passScore: 180, official: true },
-  5: { maxScore: 300, passScore: 180, official: false },
-  6: { maxScore: 300, passScore: 180, official: false },
-  7: { maxScore: null, passScore: null, official: false }
-};
 function levelById(id) {
   var l = LEVELS.find(function (x) { return x.level === id; });
   if (!l) throw new Error('Unknown HSK level: ' + id);
@@ -144,27 +165,6 @@ var ROUTE_LABELS = {
   writing: { idle: 'Add to Writing',     done: 'Added to Writing ✓',    name: 'Writing' },
   retest:  { idle: 'Add to Retest',      done: 'Added to Retest ✓',     name: 'Retest' }
 };
-var TONE_PASS = { bar: '#2FA36B', text: '#1F7A55', bg: '#E3F4EB' };
-var TONE_BELOW = { bar: '#E07A4B', text: '#A8451B', bg: '#FFF0E6' };
-var TONE_NEUTRAL = { bar: '#8E88A8', text: '#57526B', bg: '#F3EFF7' };
-// Pass line as a percentage, or null when the level has no pass line (HSK 7–9 shows bands).
-function passPctOf(maxScore, passScore) {
-  return maxScore && passScore ? Math.round((passScore / maxScore) * 100) : null;
-}
-// Colour of a score against the pass line; neutral when there is no pass line.
-function scoreTone(pct, passPct) {
-  if (passPct === null) return TONE_NEUTRAL;
-  return pct >= passPct ? TONE_PASS : TONE_BELOW;
-}
-// Words for a score against the level's rule: official pass (HSK 1–4), app benchmark (HSK 5–6) or band only (HSK 7–9).
-// value goes next to label ("App benchmark · 180 / 300 (no official pass)"); passMark is the same rule standing alone.
-function passRuleWords(bp) {
-  if (!bp.passScore) return { label: 'Result', value: 'Band only', short: 'Band only', target: '', met: 'Band estimate', tone: TONE_NEUTRAL };
-  var line = bp.passScore + ' / ' + bp.maxScore;
-  return bp.official
-    ? { label: 'Pass mark', value: line, short: 'Pass ≥ ' + bp.passScore, target: 'pass', met: 'Passed', tone: TONE_PASS }
-    : { label: 'App benchmark', value: line + ' (no official pass)', short: 'Benchmark ≥ ' + bp.passScore, target: 'benchmark', met: 'Benchmark met', tone: TONE_PASS };
-}
 class Component extends DCLogic {
   constructor(p) {
     super(p);

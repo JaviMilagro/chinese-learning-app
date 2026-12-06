@@ -28,7 +28,7 @@ a{color:#A8451B}a:hover{color:#863512}
 </a>
 <div style="flex-grow: 1; display: flex; flex-direction: column; gap: 5px; min-width: 0">
 <div style="display: flex; justify-content: space-between; align-items: center; font-size: 11.5px; font-weight: 600">
-<span style="color: #A8451B; letter-spacing: .04em">HSK 4 · 听力 第二部分</span>
+<span style="color: #A8451B; letter-spacing: .04em">{{itemLevelLabel}} · 听力 第二部分</span>
 <span style="color: #57526B">第 20–21 / {{examTotal}} 题</span>
 </div>
 <div style="height: 6px; border-radius: 3px; background: rgba(255,255,255,.72); overflow: hidden">
@@ -261,6 +261,7 @@ class Component extends DCLogic {
         ? (answeredCount + ' of ' + this.questions.length + ' locked · Advancing…')
         : (answeredCount + ' of ' + this.questions.length + ' answered for this audio');
     return {
+      itemLevelLabel: ITEM_LEVEL_LABEL,
       playsRule: ITEM_LEVEL_LABEL + ' · ' + (LISTEN_PLAYS === 1 ? 'plays ONCE only' : 'plays ' + LISTEN_PLAYS + ' times'),
       examTotal: EXAM_TOTAL,
       progressPct: Math.round((21 / EXAM_TOTAL) * 100) + '%',

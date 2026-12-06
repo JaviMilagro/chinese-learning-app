@@ -286,6 +286,31 @@ a{color:#1E5C99}a:hover{color:#164575}
 </div>
 </x-dc>
 <script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+// Pass rule per level (docs/test-me.md §7): official pass at HSK 1–4, app benchmark at HSK 5–6, band only at HSK 7–9.
+var EXAM_PASS = {
+  1: { maxScore: 200, passScore: 120, official: true },
+  2: { maxScore: 300, passScore: 180, official: true },
+  3: { maxScore: 300, passScore: 180, official: true },
+  4: { maxScore: 300, passScore: 180, official: true },
+  5: { maxScore: 300, passScore: 180, official: false },
+  6: { maxScore: 300, passScore: 180, official: false },
+  7: { maxScore: null, passScore: null, official: false }
+};
+// One unlock sentence. HSK 5–6 have no official pass line: the app uses 180 / 300 as its own unlock benchmark.
+function unlockRule(bp, label, nextLabel) {
+  if (!bp.passScore) return 'Take the ' + label + ' mock to unlock ' + nextLabel;
+  return 'Score ' + bp.passScore + ' / ' + bp.maxScore + ' on the ' + label + ' mock' + (bp.official ? '' : ' (app benchmark)') + ' to unlock ' + nextLabel;
+}
+// What a locked level says: the next one gives the unlock sentence; levels further up say which level opens them.
+function lockHint(level, highest, levels) {
+  var labelOf = function (id) {
+    var l = levels.find(function (x) { return x.level === id; });
+    if (!l) throw new Error('Unknown HSK level: ' + id);
+    return l.label;
+  };
+  if (level !== highest + 1) return 'Unlocks after ' + labelOf(level - 1);
+  return unlockRule(EXAM_PASS[highest], labelOf(highest), labelOf(level));
+}
 class Component extends DCLogic {
   constructor(p) {
     super(p);
@@ -538,7 +563,7 @@ class Component extends DCLogic {
       return {
         label: lv.label,
         locked: locked,
-        lockSub: 'Pass the ' + highestLabel + ' mock to unlock',
+        lockSub: locked ? lockHint(lv.level, self.highestUnlocked, self.LEVELS) : '',
         metaText: locked ? (isNext ? 'Preview' : 'Locked') : (self.fmtNum(lv.words) + ' words'),
         metaColor: locked ? (isNext ? '#1E5C99' : '#6B6680') : '#55516A',
         bg: on ? '#E6F3FF' : 'transparent',
@@ -558,8 +583,8 @@ class Component extends DCLogic {
     var lockedNoticeTitle = lockedLv ? (lockedLv.label + ' is locked') : '';
     var lockedNoticeBody = lockedLv
       ? (canPreviewLocked
-        ? 'Pass the ' + highestLabel + ' mock to unlock practice, or browse a read-only preview.'
-        : 'Pass the ' + highestLabel + ' mock to unlock the next level first.')
+        ? lockHint(lockedLv.level, this.highestUnlocked, this.LEVELS) + ', or browse a read-only preview.'
+        : lockHint(lockedLv.level, this.highestUnlocked, this.LEVELS) + '.')
       : '';
 
     var topicList = this.TOPICS_BY_LEVEL[st.level] || ['All'];

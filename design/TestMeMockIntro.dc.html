@@ -133,6 +133,31 @@ a{color:#A8451B}a:hover{color:#863512}
 </div>
 </x-dc>
 <script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+// Pass rule per level (docs/test-me.md §7): official pass at HSK 1–4, app benchmark at HSK 5–6, band only at HSK 7–9.
+var EXAM_PASS = {
+  1: { maxScore: 200, passScore: 120, official: true },
+  2: { maxScore: 300, passScore: 180, official: true },
+  3: { maxScore: 300, passScore: 180, official: true },
+  4: { maxScore: 300, passScore: 180, official: true },
+  5: { maxScore: 300, passScore: 180, official: false },
+  6: { maxScore: 300, passScore: 180, official: false },
+  7: { maxScore: null, passScore: null, official: false }
+};
+// One unlock sentence. HSK 5–6 have no official pass line: the app uses 180 / 300 as its own unlock benchmark.
+function unlockRule(bp, label, nextLabel) {
+  if (!bp.passScore) return 'Take the ' + label + ' mock to unlock ' + nextLabel;
+  return 'Score ' + bp.passScore + ' / ' + bp.maxScore + ' on the ' + label + ' mock' + (bp.official ? '' : ' (app benchmark)') + ' to unlock ' + nextLabel;
+}
+// What a locked level says: the next one gives the unlock sentence; levels further up say which level opens them.
+function lockHint(level, highest, levels) {
+  var labelOf = function (id) {
+    var l = levels.find(function (x) { return x.level === id; });
+    if (!l) throw new Error('Unknown HSK level: ' + id);
+    return l.label;
+  };
+  if (level !== highest + 1) return 'Unlocks after ' + labelOf(level - 1);
+  return unlockRule(EXAM_PASS[highest], labelOf(highest), labelOf(level));
+}
 var LEVELS = [
   { level: 1, label: 'HSK 1', words: 300 },
   { level: 2, label: 'HSK 2', words: 500 },
@@ -294,11 +319,6 @@ function levelById(id) {
   if (!l) throw new Error('Unknown HSK level: ' + id);
   return l;
 }
-// One unlock sentence. HSK 5–6 have no official pass line: the app uses 180 / 300 as its own unlock benchmark.
-function unlockRule(bp, label, nextLabel) {
-  if (!bp.passScore) return 'Take the ' + label + ' mock to unlock ' + nextLabel;
-  return 'Score ' + bp.passScore + ' / ' + bp.maxScore + ' on the ' + label + ' mock' + (bp.official ? '' : ' (app benchmark)') + ' to unlock ' + nextLabel;
-}
 class Component extends DCLogic {
   constructor(p) {
     super(p);
@@ -320,8 +340,6 @@ class Component extends DCLogic {
     var highestLv = levelById(HIGHEST_UNLOCKED);
     var nextLv = HIGHEST_UNLOCKED < LEVELS[LEVELS.length - 1].level ? levelById(HIGHEST_UNLOCKED + 1) : null;
     var hintText = nextLv ? unlockRule(EXAM_BLUEPRINTS[HIGHEST_UNLOCKED], highestLv.label, nextLv.label) : ''; // nothing is locked at the top level
-    // The next locked level gets the full unlock sentence; levels further up say which level opens them.
-    var lockHintFor = function (level) { return level === HIGHEST_UNLOCKED + 1 ? hintText : ('Unlocks after ' + levelById(level - 1).label); };
     var totalItems = sumItems(bp.sections);
     var totalMin = sumMinutes(bp.sections, isPaper ? bp.transferMin : 0); // iBT has no answer-sheet transfer
     var isUnverifiedIbt = lvObj.level === 2 || lvObj.level === 3;
@@ -341,7 +359,7 @@ class Component extends DCLogic {
       var selected = lv.level === lvObj.level;
       return {
         label: lv.label,
-        sub: locked ? lockHintFor(lv.level) : (fmtCount(lv.words) + ' cumulative words'),
+        sub: locked ? lockHint(lv.level, HIGHEST_UNLOCKED, LEVELS) : (fmtCount(lv.words) + ' cumulative words'),
         tag: locked ? 'Preview' : (selected ? 'Active' : 'Unlocked'),
         tagBg: locked ? '#F3EFF7' : (selected ? '#B5481B' : '#E3F4EB'),
         tagCol: locked ? '#6B6680' : (selected ? '#FFFFFF' : '#1F7A55'),
@@ -361,7 +379,7 @@ class Component extends DCLogic {
       toggleMenu: this.toggleMenu,
       levelOptions: levelOptions,
       isUnlocked: !isLocked, isLocked: isLocked,
-      lockedBtnText: 'Locked · ' + (isLocked ? lockHintFor(lvObj.level) : ''),
+      lockedBtnText: 'Locked · ' + (isLocked ? lockHint(lvObj.level, HIGHEST_UNLOCKED, LEVELS) : ''),
       backToUnlocked: this.backToUnlocked,
       totalInfo: totalItems + ' items · ' + (bp.ibtOnly ? '~' : '') + totalMin + 'm',
       audioTitle: bp.listenPlays === 2 ? 'Each clip plays twice' : 'Each clip plays ONCE only',

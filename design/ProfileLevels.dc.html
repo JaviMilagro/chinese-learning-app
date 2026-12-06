@@ -103,7 +103,7 @@ Practise <strong style="color: #2A2640">{{curLevelLabel}} and below</strong>. Sw
 </div>
 </x-dc>
 <script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
-// Pass rule per level (docs/test-me.md §5): official pass at HSK 1–4, app benchmark at HSK 5–6, band only at HSK 7–9.
+// Pass rule per level (docs/test-me.md §7): official pass at HSK 1–4, app benchmark at HSK 5–6, band only at HSK 7–9.
 var EXAM_PASS = {
   1: { maxScore: 200, passScore: 120, official: true },
   2: { maxScore: 300, passScore: 180, official: true },
@@ -117,6 +117,16 @@ var EXAM_PASS = {
 function unlockRule(bp, label, nextLabel) {
   if (!bp.passScore) return 'Take the ' + label + ' mock to unlock ' + nextLabel;
   return 'Score ' + bp.passScore + ' / ' + bp.maxScore + ' on the ' + label + ' mock' + (bp.official ? '' : ' (app benchmark)') + ' to unlock ' + nextLabel;
+}
+// What a locked level says: the next one gives the unlock sentence; levels further up say which level opens them.
+function lockHint(level, highest, levels) {
+  var labelOf = function (id) {
+    var l = levels.find(function (x) { return x.level === id; });
+    if (!l) throw new Error('Unknown HSK level: ' + id);
+    return l.label;
+  };
+  if (level !== highest + 1) return 'Unlocks after ' + labelOf(level - 1);
+  return unlockRule(EXAM_PASS[highest], labelOf(highest), labelOf(level));
 }
 class Component extends DCLogic {
   constructor(p) {
@@ -181,9 +191,6 @@ class Component extends DCLogic {
   findLevel(id) {
     return this.levels.find(function (l) { return l.level === id; }) || null;
   }
-  prevLevel(id) {
-    return this.findLevel(id - 1);
-  }
   canSwitchTo(targetLevel, highestUnlocked) {
     return !!this.findLevel(targetLevel) && targetLevel <= highestUnlocked;
   }
@@ -208,12 +215,8 @@ class Component extends DCLogic {
           ? 'Unlocked · tap to move down freely'
           : 'Previously unlocked · tap to switch back freely';
         pill = 'Open';
-      } else if (isNextToUnlock) {
-        sub = unlockRule(EXAM_PASS[highest.level], highest.label, l.label);
-        pill = 'Locked';
       } else {
-        var prevDef = self.prevLevel(l.level);
-        sub = 'Unlock ' + (prevDef ? prevDef.label : highest.label) + ' first · or placement test';
+        sub = lockHint(l.level, highest.level, self.levels) + (isNextToUnlock ? '' : ' · or placement test');
         pill = 'Locked';
       }
       return {

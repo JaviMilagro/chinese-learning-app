@@ -215,6 +215,60 @@ a{color:#A8451B}a:hover{color:#863512}
 </div>
 </x-dc>
 <script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+// Pass rule per level (docs/test-me.md §7): official pass at HSK 1–4, app benchmark at HSK 5–6, band only at HSK 7–9.
+var EXAM_PASS = {
+  1: { maxScore: 200, passScore: 120, official: true },
+  2: { maxScore: 300, passScore: 180, official: true },
+  3: { maxScore: 300, passScore: 180, official: true },
+  4: { maxScore: 300, passScore: 180, official: true },
+  5: { maxScore: 300, passScore: 180, official: false },
+  6: { maxScore: 300, passScore: 180, official: false },
+  7: { maxScore: null, passScore: null, official: false }
+};
+var TONE_PASS = { bar: '#2FA36B', text: '#1F7A55', bg: '#E3F4EB' };
+var TONE_BELOW = { bar: '#E07A4B', text: '#A8451B', bg: '#FFF0E6' };
+var TONE_NEUTRAL = { bar: '#8E88A8', text: '#57526B', bg: '#F3EFF7' };
+// Words for a score against the level's rule: official pass (HSK 1–4), app benchmark (HSK 5–6) or band only (HSK 7–9).
+// value goes next to label ("App benchmark · 180 / 300 (no official pass)"); short is the compact form ("Benchmark ≥ 180").
+function passRuleWords(bp) {
+  if (!bp.passScore) return { label: 'Result', value: 'Band only', short: 'Band only', target: '', met: 'Band estimate', tone: TONE_NEUTRAL };
+  var line = bp.passScore + ' / ' + bp.maxScore;
+  return bp.official
+    ? { label: 'Pass mark', value: line, short: 'Pass ≥ ' + bp.passScore, target: 'pass', met: 'Passed', tone: TONE_PASS }
+    : { label: 'App benchmark', value: line + ' (no official pass)', short: 'Benchmark ≥ ' + bp.passScore, target: 'benchmark', met: 'Benchmark met', tone: TONE_PASS };
+}
+function hasPassed(bp, total) {
+  return !!bp.passScore && total >= bp.passScore;
+}
+function gapText(bp, total) {
+  var w = passRuleWords(bp);
+  if (!bp.passScore || hasPassed(bp, total)) return w.met;
+  var gap = bp.passScore - total;
+  return gap + (gap === 1 ? ' pt' : ' pts') + ' to ' + w.target;
+}
+// Colour of a total against the rule, decided on the exact score (179/300 is below 180 even though it rounds to 60%).
+function resultTone(bp, total) {
+  if (!bp.passScore) return TONE_NEUTRAL;
+  return hasPassed(bp, total) ? TONE_PASS : TONE_BELOW;
+}
+function scoreOutOf(bp, total) {
+  return bp.maxScore ? (total + ' / ' + bp.maxScore) : 'Band est.';
+}
+// One unlock sentence. HSK 5–6 have no official pass line: the app uses 180 / 300 as its own unlock benchmark.
+function unlockRule(bp, label, nextLabel) {
+  if (!bp.passScore) return 'Take the ' + label + ' mock to unlock ' + nextLabel;
+  return 'Score ' + bp.passScore + ' / ' + bp.maxScore + ' on the ' + label + ' mock' + (bp.official ? '' : ' (app benchmark)') + ' to unlock ' + nextLabel;
+}
+// What a locked level says: the next one gives the unlock sentence; levels further up say which level opens them.
+function lockHint(level, highest, levels) {
+  var labelOf = function (id) {
+    var l = levels.find(function (x) { return x.level === id; });
+    if (!l) throw new Error('Unknown HSK level: ' + id);
+    return l.label;
+  };
+  if (level !== highest + 1) return 'Unlocks after ' + labelOf(level - 1);
+  return unlockRule(EXAM_PASS[highest], labelOf(highest), labelOf(level));
+}
 var LEVELS = [
   { level: 1, label: 'HSK 1', words: 300 },
   { level: 2, label: 'HSK 2', words: 500 },
@@ -410,40 +464,6 @@ function levelById(id) {
   if (!l) throw new Error('Unknown HSK level: ' + id);
   return l;
 }
-var TONE_PASS = { bar: '#2FA36B', text: '#1F7A55', bg: '#E3F4EB' };
-var TONE_BELOW = { bar: '#E07A4B', text: '#A8451B', bg: '#FFF0E6' };
-var TONE_NEUTRAL = { bar: '#8E88A8', text: '#57526B', bg: '#F3EFF7' };
-// Words for a score against the level's rule: official pass (HSK 1–4), app benchmark (HSK 5–6) or band only (HSK 7–9).
-// value goes next to label ("App benchmark · 180 / 300 (no official pass)"); passMark is the same rule standing alone.
-function passRuleWords(bp) {
-  if (!bp.passScore) return { label: 'Result', value: 'Band only', short: 'Band only', target: '', met: 'Band estimate', tone: TONE_NEUTRAL };
-  var line = bp.passScore + ' / ' + bp.maxScore;
-  return bp.official
-    ? { label: 'Pass mark', value: line, short: 'Pass ≥ ' + bp.passScore, target: 'pass', met: 'Passed', tone: TONE_PASS }
-    : { label: 'App benchmark', value: line + ' (no official pass)', short: 'Benchmark ≥ ' + bp.passScore, target: 'benchmark', met: 'Benchmark met', tone: TONE_PASS };
-}
-function hasPassed(bp, total) {
-  return !!bp.passScore && total >= bp.passScore;
-}
-function gapText(bp, total) {
-  var w = passRuleWords(bp);
-  if (!bp.passScore || hasPassed(bp, total)) return w.met;
-  var gap = bp.passScore - total;
-  return gap + (gap === 1 ? ' pt' : ' pts') + ' to ' + w.target;
-}
-// Colour of a total against the rule, decided on the exact score (179/300 is below 180 even though it rounds to 60%).
-function resultTone(bp, total) {
-  if (!bp.passScore) return TONE_NEUTRAL;
-  return hasPassed(bp, total) ? TONE_PASS : TONE_BELOW;
-}
-function scoreOutOf(bp, total) {
-  return bp.maxScore ? (total + ' / ' + bp.maxScore) : 'Band est.';
-}
-// One unlock sentence. HSK 5–6 have no official pass line: the app uses 180 / 300 as its own unlock benchmark.
-function unlockRule(bp, label, nextLabel) {
-  if (!bp.passScore) return 'Take the ' + label + ' mock to unlock ' + nextLabel;
-  return 'Score ' + bp.passScore + ' / ' + bp.maxScore + ' on the ' + label + ' mock' + (bp.official ? '' : ' (app benchmark)') + ' to unlock ' + nextLabel;
-}
 class Component extends DCLogic {
   constructor(p) {
     super(p);
@@ -489,15 +509,13 @@ class Component extends DCLogic {
     var maxLevel = LEVELS[LEVELS.length - 1].level;
     var nextLv = HIGHEST_UNLOCKED < maxLevel ? levelById(HIGHEST_UNLOCKED + 1) : null;
     var hintText = nextLv ? unlockRule(highestBp, highestLv.label, nextLv.label) : ''; // nothing is locked at the top level
-    // The next locked level gets the full unlock sentence; levels further up say which level opens them.
-    var lockHintFor = function (level) { return level === HIGHEST_UNLOCKED + 1 ? hintText : ('Unlocks after ' + levelById(level - 1).label); };
     var unlockFooterPrefix = nextLv ? (hintText + '. HSK Speaking 3–6 practice is in') : 'HSK Speaking 3–6 practice is in';
     var levelOptions = LEVELS.map(function (lv) {
       var locked = lv.level > HIGHEST_UNLOCKED;
       var selected = lv.level === lvObj.level;
       return {
         label: lv.label,
-        sub: locked ? lockHintFor(lv.level) : (fmtCount(lv.words) + ' cumulative words'),
+        sub: locked ? lockHint(lv.level, HIGHEST_UNLOCKED, LEVELS) : (fmtCount(lv.words) + ' cumulative words'),
         tag: locked ? 'Preview' : (selected ? 'Active' : 'Unlocked'),
         tagBg: locked ? '#F3EFF7' : (selected ? '#B5481B' : '#E3F4EB'),
         tagCol: locked ? '#6B6680' : (selected ? '#FFFFFF' : '#1F7A55'),
@@ -546,7 +564,7 @@ class Component extends DCLogic {
       levelOptions: levelOptions,
       isUnlocked: !isLocked,
       isLocked: isLocked,
-      lockedBtnText: 'Locked · ' + (isLocked ? lockHintFor(lvObj.level) : ''),
+      lockedBtnText: 'Locked · ' + (isLocked ? lockHint(lvObj.level, HIGHEST_UNLOCKED, LEVELS) : ''),
       backToUnlocked: this.backToUnlocked,
       isQuick: isQuick, isMock: !isQuick,
       quickBg: isQuick ? '#FFFFFF' : 'transparent',

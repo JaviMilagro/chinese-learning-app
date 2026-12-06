@@ -232,7 +232,7 @@ a{color:#5B4FD9}a:hover{color:#3F35A8}
 </div>
 </x-dc>
 <script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
-// Pass rule per level (docs/test-me.md §5): official pass at HSK 1–4, app benchmark at HSK 5–6, band only at HSK 7–9.
+// Pass rule per level (docs/test-me.md §7): official pass at HSK 1–4, app benchmark at HSK 5–6, band only at HSK 7–9.
 var EXAM_PASS = {
   1: { maxScore: 200, passScore: 120, official: true },
   2: { maxScore: 300, passScore: 180, official: true },
@@ -241,15 +241,6 @@ var EXAM_PASS = {
   5: { maxScore: 300, passScore: 180, official: false },
   6: { maxScore: 300, passScore: 180, official: false },
   7: { maxScore: null, passScore: null, official: false }
-};
-// Maya's last mock (same attempt as Test Me's LAST_MOCK); graded by its own level, not the level she practises now.
-var LAST_MOCK = {
-  level: 3,
-  sections: [
-    { id: 'L', name: 'Listening', score: 63 },
-    { id: 'R', name: 'Reading', score: 57 },
-    { id: 'W', name: 'Writing', score: 48 }
-  ]
 };
 var TONE_PASS = { bar: '#2FA36B', text: '#1F7A55', bg: '#E3F4EB' };
 var TONE_BELOW = { bar: '#E07A4B', text: '#A8451B', bg: '#FFF0E6' };
@@ -264,7 +255,7 @@ function scoreTone(pct, passPct) {
   return pct >= passPct ? TONE_PASS : TONE_BELOW;
 }
 // Words for a score against the level's rule: official pass (HSK 1–4), app benchmark (HSK 5–6) or band only (HSK 7–9).
-// value goes next to label ("App benchmark · 180 / 300 (no official pass)"); passMark is the same rule standing alone.
+// value goes next to label ("App benchmark · 180 / 300 (no official pass)"); short is the compact form ("Benchmark ≥ 180").
 function passRuleWords(bp) {
   if (!bp.passScore) return { label: 'Result', value: 'Band only', short: 'Band only', target: '', met: 'Band estimate', tone: TONE_NEUTRAL };
   var line = bp.passScore + ' / ' + bp.maxScore;
@@ -294,6 +285,20 @@ function unlockRule(bp, label, nextLabel) {
   if (!bp.passScore) return 'Take the ' + label + ' mock to unlock ' + nextLabel;
   return 'Score ' + bp.passScore + ' / ' + bp.maxScore + ' on the ' + label + ' mock' + (bp.official ? '' : ' (app benchmark)') + ' to unlock ' + nextLabel;
 }
+// The headline number of an attempt: the total, or at HSK 7–9 (no total) the mean section score out of 100.
+function headlineScore(bp, sections) {
+  var total = sections.reduce(function (sum, s) { return sum + s.score; }, 0);
+  return bp.maxScore ? total : Math.round(total / sections.length);
+}
+// Maya's last mock (same attempt as Test Me's LAST_MOCK); graded by its own level, not the level she practises now.
+var LAST_MOCK = {
+  level: 3,
+  sections: [
+    { id: 'L', name: 'Listening', score: 63 },
+    { id: 'R', name: 'Reading', score: 57 },
+    { id: 'W', name: 'Writing', score: 48 }
+  ]
+};
 class Component extends DCLogic {
   constructor(p) {
     super(p);
@@ -383,7 +388,8 @@ class Component extends DCLogic {
     });
     var mockTotal = mockSections.reduce(function (sum, s) { return sum + s.score; }, 0);
     // HSK 7–9 has no total out of a maximum: the bar shows the mean section score (each section is out of 100).
-    var mockPctNum = exam.maxScore ? Math.round((mockTotal / exam.maxScore) * 100) : Math.round(mockTotal / mockSections.length);
+    var headline = headlineScore(exam, LAST_MOCK.sections);
+    var mockPctNum = exam.maxScore ? Math.round((headline / exam.maxScore) * 100) : headline;
     var passLinePct = exam.maxScore && exam.passScore ? (passPct + '%') : '0%';
     var mockTone = resultTone(exam, mockTotal);
     var vocabStarted = pf.vocab.mastered + pf.vocab.learning;
