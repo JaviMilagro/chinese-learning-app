@@ -17,7 +17,7 @@ All in `data/hsk/2025/` (read `data/hsk/README.md`):
 |---|---|
 | `hsk1.json` … `hsk6.json`, `hsk7-9.json` | Words, one entry per word and reading, filed at the lowest level. `level` is a number; **HSK 7–9 is `7`**. `alsoInLevels` = levels that add another sense. |
 | `characters.json` | Characters: `level` (recognise), `handwriteLevel` (write by hand; HSK 1–2 share one list → `2`; `null` = never handwritten), `strokes`, `readings`, `examples`. |
-| `grammar.json` | The 593 grammar points with ids like `G3-012`. Grammar named on a screen or in a spec cites its id. |
+| `grammar.json` | The 593 grammar points with ids like `G3-012`. Grammar named in a spec or in screen data cites its id. A screen shows the learner the pattern (`把 sentence`, `不但……，而且……`), never the id (`docs/simplicity.md` rule 3). |
 | `levels.json` | Per-level counts. |
 
 Sample content for HSK N uses only words from levels 1..N, and at least one item comes from level N itself. A character practised in Writing at level N has `handwriteLevel ≤ N`.
@@ -71,10 +71,12 @@ The prototype has no shared imports, so copies of this list are allowed for now,
 - Question types by level as in L5. Listening stays a practice mode (replay and 0.75× allowed); add an optional "Exam conditions" toggle that applies the exam's play rule for the level (twice at HSK 1–3, once from HSK 4, no pause), per `docs/hsk-exam-format.md` §12.3.
 
 ### Talk To Me: S1–S3
-- The setup screen offers the syllabus scenarios for the learner's level (S1); design the HSK 3 set fully and show that other levels have their own.
-- Spec: per level, the agent's vocabulary ceiling, turn length, speech rate and register (S2).
-- The feedback screen checks the scenario's **can-do goal** (done / partly / not yet), lists the level's target grammar points the learner used or missed, with their `grammar.json` ids, and keeps "Practise saying these" with no tone grading (S3).
-- Add an **HSK Speaking practice** mode (the separate speaking test, `docs/hsk-exam-format.md` §8.4), designed for HSK 3: listen & repeat (8 items, 10 s each), describe a picture (5 items, 15 s each), answer 2 questions (prep timer, then 1.5 min each). HSK 1–2 have no speaking test, so the mode says so instead of appearing. Same feedback rules as conversations: can-do and grammar, "Practise saying these", no tone grading and no score presented as official. No audio is stored (`docs/architecture.md`, Privacy).
+Talk To Me is a free conversation with a native speaker (product owner, 6 Dec 2026). The syllabus shapes what the partner says, not what the learner has to read or choose before speaking.
+- The partner adapts to the learner's level without asking (S2): per level, vocabulary ceiling, turn length, speech rate and register, in the spec. Syllabus topics (S1) are optional suggestions ("Give me a topic"), not a required choice.
+- The feedback after a conversation checks the can-do goal and the level's target grammar in the data (S3), and shows the learner plain takeaways: fixes with the corrected Chinese, the grammar as patterns, "Practise saying these" with no tone grading, words to save.
+
+### Test Me: HSK Speaking (moved from Talk To Me, `docs/test-me-speaking.md`)
+- An **HSK Speaking practice** mode (the separate speaking test, `docs/hsk-exam-format.md` §8.4), designed for HSK 3: listen & repeat (8 items, 10 s each), describe a picture (5 items, 15 s each), answer 2 questions (prep timer, then 1.5 min each). HSK 1–2 have no speaking test, so the mode says so instead of appearing. Same feedback rules as conversations: can-do and grammar, "Practise saying these", no tone grading and no score presented as official. No audio is stored (`docs/architecture.md`, Privacy).
 
 ### Account
 - `ProfileLevels` must let the learner move freely to any level up to `highest_unlocked_level`, lock only the levels above it, and show the 3-day wait for a placement retake.
@@ -83,7 +85,7 @@ The prototype has no shared imports, so copies of this list are allowed for now,
 ### Test Me: T1–T4
 - The HSK Mock (14 screens) is approved; keep its exam rules.
 - Quick Quiz stays a teaching quiz, built around the exam: mix the level's exam item types (`docs/hsk-exam-format.md` §12.2) with the T1 workbook exercise types, following section 5.
-- T2: every grammar or sentence item cites its `grammar.json` id; a missed one goes to Retest with a one-line explanation. T3: the routing contract (`docs/fix-round-1.md`). T4: spec the automatic level check (words 1..N, at least one level-N word or grammar point) and make the sample items pass it.
+- T2: every grammar or sentence item cites its `grammar.json` id in its data; a missed one goes to Retest with a one-line explanation. T3: the routing contract (`docs/fix-round-1.md`). T4: spec the automatic level check (words 1..N, at least one level-N word or grammar point) and make the sample items pass it.
 - Fix every finding in `docs/code-quality-report.md` and `docs/code-standards.md` that applies to the TestMe files (the audit skipped them; apply its rules to them yourself).
 
 ## 5. The exam is the main thing in mind
