@@ -119,57 +119,47 @@ All 23 Test Me screens (19 below plus 4 HSK Speaking screens in [`docs/test-me-s
 
 | Screen | File | Mode / Level | Purpose |
 | :--- | :--- | :--- | :--- |
-| **Entry** | `design/TestMe.dc.html` | Quick Quiz, HSK Mock, HSK Speaking · HSK 1–3 unlocked, 4–7–9 preview | Shared `LEVELS` dropdown (`highest_unlocked_level = 3`), 3-tab switcher (`Quick Quiz`, `HSK Mock`, `HSK Speaking`). Mock tab keeps Full/Mini choice, one-line summary via `examSummary(secs, transferMin)` + section names, pass-rule line, and Last Mock card (`168 / 300 · Estimated`). HSK Speaking tab formats its summary from structured `SPEAKING_BLUEPRINTS` (`{ hasTest, minutes }`: only the total time is documented, so parts carry no minutes) plus the shared `SPEAKING_PARTS` table (byte-identical across `TestMe.dc.html` and the four `TestMeSpeaking*` screens) and links to `TestMeSpeaking.dc.html` (shows "No speaking test at HSK 1–2" at HSK 1–2; locked levels use `lockHint`). |
-| **Mock Intro & Rules** | `design/TestMeMockIntro.dc.html` | Mock · single pre-flight | Inherits chosen level (`MOCK_LEVEL`) and length (`MOCK_LENGTH`, `'full'` or `'mini'`) from `TestMe.dc.html` with no second level picker. Header shows `HSK N Full mock` or `HSK N Mini mock`, totals come from `examSummary(activeSecs, transferMin)` over the byte-identical superset `EXAM_BLUEPRINTS` (`sections` for Full, `miniSections` with no paper transfer pause for Mini), exam rules appear in plain English (auto-play count, locked listening, section timers, pinyin policy), and Paper vs Computer choice respects `computerOnly`. |
-| **Listen: Picture Choice** | `design/TestMeMockListenPic.dc.html` | Mock · HSK 1 L1 | Auto-play ×2 (`Playing 1 of 2` → 3s pause → `Playing 2 of 2` → 15s answer window → locked), concise `"Plays twice · locked"` caption, 3 inline SVG pictures A/B/C, no pinyin |
-| **Listen: Shared Audio** | `design/TestMeMockListenText.dc.html` | Mock · HSK 4 L2 | Auto-play ×1 (`Playing 1 of 1` → spoken Q20 + 15s window → spoken Q21 + 15s window → locked), concise `"Plays once · locked"` caption, shared monologue (`stimulusId`) with 2 questions (Q20–Q21), 4 Chinese-only options A–D, no pinyin |
-| **Section Transition** | `design/TestMeMockTransition.dc.html` | Mock · HSK 3 | Inherits `MOCK_LEVEL` from `TestMe.dc.html` for transfer minutes and Reading pinyin policy; compact 1-line Listening summary (`30 / 30 answered · 22m 48s`) + single Reading card with plain-English summary (`30 questions · 30 min · no pinyin`), live 5:00 paper-transfer countdown with `"Skip wait"`, and `Start Reading now` CTA |
-| **Read: Picture Match A–F** | `design/TestMeMockPicMatch.dc.html` | Mock · HSK 2 R1 | 5 sentences with pinyin above every Chinese word ↔ 6 inline SVG pictures A–F (1 spare), free navigation, section countdown |
-| **Read: Reply Match A–F** | `design/TestMeMockReplyMatch.dc.html` | Mock · HSK 1 R2 | 5 questions with pinyin above every word ↔ 6 Chinese replies A–F with pinyin (1 spare), free navigation, section countdown |
-| **Read: Word-Bank Gap-Fill** | `design/TestMeMockWordBank.dc.html` | Mock · HSK 3 R2 | 5 gapped sentences + shared 6-word bank A–F (1 spare), no pinyin, free navigation, section countdown |
-| **Read: ★ Shared Passage** | `design/TestMeMockReading.dc.html` | Mock · HSK 4 R2 | Shared Chinese passage (`stimulusId`) + 2 switchable ★ questions (Q51–Q52), 4 Chinese options A–D, no pinyin |
-| **Read: Paragraph Order** | `design/TestMeMockOrder.dc.html` | Mock · HSK 5 R2 | 5 shuffled paragraphs A–E with live Q46–Q50 sequence bar and 44px ↑/↓ reorder controls, no pinyin |
-| **Write: Char from Pinyin** | `design/TestMeMockWriteChar.dc.html` | Mock · HSK 3 W1 | Interactive Q61–Q65 strip (`handwriteLevel ≤ 3`), sentence with pinyin **only above the gap**, delivery mode (`paper` or `computer`) inherited from `TestMeMockIntro.dc.html` (`DELIVERY_MODE` session fixture in the prototype; no mid-exam switcher). Paper shows freehand ink canvas saving neutral `"Written ✓"`; Computer shows pinyin candidate picker. |
-| **Write: Photo + Word** | `design/TestMeMockWriteSentence.dc.html` | Mock · HSK 3 W2 | Interactive Q66–Q70 strip with 5 distinct inline SVG scenes & HSK 3 given words (`比赛`, `安静`, `地图`, `蛋糕`, `伞`), no pinyin, per-item saved Chinese textarea with hanzi count & timer |
-| **Write: Timed Composition** | `design/TestMeMockEssay.dc.html` | Mock · HSK 4 W2 | Chinese prompt (≥80字), no pinyin, live character counter (`X / 80 字`) + progress bar + `Clear` + auto-submit timer |
-| **Mock Score Report** | `design/TestMeMockResults.dc.html` | Mock · HSK 3 | Score report card (`Estimated score` shown once, `168 / 300`, Pass ≥ 180, `"12 pts to pass"` or `"HSK 4 unlocked"`, same `LAST_MOCK` as Profile), collapsed `"Part breakdown"` disclosure (`partsOpen`, `aria-expanded`, `aria-controls="parts-panel"`, plain-word part names), Writing feedback entry card (guarded by `hasWriting`), and missed items with tone-marked pinyin + 3-way saving (`Save to Vocabulary` / `Add to Writing` / `Add to Retest`; grammar IDs kept in data only) |
-| **AI Writing Feedback** | `design/TestMeWritingFeedback.dc.html` | Mock · HSK 3 W2 & HSK 4 W2 | Plain-English header (`Sentence feedback · Estimated` / `Essay feedback · Estimated`), 4 rubric criteria collapsed behind `"Score breakdown"` disclosure (`rubricOpen`, `aria-expanded`, `aria-controls="rubric-panel"`), learner submission vs highlighted polished version showing Chinese grammar patterns (`grammarIds` stored in data only, never rendered), pinyin + English tip, `Save to Vocabulary` / `Add to Retest`. Precondition: reachable only when `LAST_MOCK` has a Writing (`'W'`) section (HSK 2+); `TestMeMockResults.dc.html` guards the link with `hasWriting`, and `TestMeWritingFeedback.dc.html` fails loudly on lookup if no Writing section is present. |
-| **Quick Quiz (Core Mix)** | `design/TestMeQuiz.dc.html` | Quick Quiz · HSK 3 | Q1 word-in-context (`决定` → Vocabulary); Q2 confusable char (`净`, `handwriteLevel: 3` → Writing); Q3 interactive `把`-sentence reorder (`G3-067` in data → Retest) |
-| **Quick Quiz (Grammar Gap)** | `design/TestMeFeedback.dc.html` | Quick Quiz · HSK 3 | Q4 connector gap-fill (`或者` vs `还是`, `G3-029`/`G2-056` in data only), concise contrast card, `Try fresh`, `Add to Retest` |
-| **Quick Quiz (Listening)** | `design/TestMeListen.dc.html` | Quick Quiz · HSK 3 | Q10 monologue + spoken question + 3 Chinese options A–C; learner-controlled audio (`"Playing…"`, replay, `0.75×` slow), transcript reveal, `Add to Retest` |
-| **Quick Quiz Results** | `design/TestMeResults.dc.html` | Quick Quiz · HSK 3 | Inherits `QUIZ_LEVEL` from `TestMe.dc.html`; score ring, collapsed `"By skill"` disclosure (`skillsOpen`, `aria-expanded`, `aria-controls="skills-panel"`), missed items with plain skill labels and explicit save buttons (`Add to Retest`, `Add to Writing`, `Save to Vocabulary`) |
+| **Entry** | `design/TestMe.dc.html` | Quick Quiz, HSK Mock, HSK Speaking · HSK 1–3 unlocked, 4–7–9 preview | Shared `TESTME_LEVELS` dropdown (`highest_unlocked_level = 3`), 3-tab switcher (`Quick Quiz`, `HSK Mock`, `HSK Speaking` — labelled `Speaking (3+)` in muted styling at HSK 1–2 with no Speaking link). Writes `testMe.level`, `testMe.mockLength`, and `testMe.quizSize` via `writeSession` on pick and before every link out (including `TestMeSpeaking.dc.html` at HSK 3+). Last Quick Quiz and Last Mock cards read `TESTME_LAST_QUIZZES` / `TESTME_LAST_MOCKS` for the picked unlocked level. |
+| **Mock Intro & Rules** | `design/TestMeMockIntro.dc.html` | Mock · HSK 1–7 (Full / Mini) | Reads `testMe.level`, `testMe.mockLength`, and `testMe.delivery` (and follows `watchSession`); writes `testMe.delivery` (`'paper'` \| `'computer'`). Totals come from `testMeExamSummary` over `TESTME_BLUEPRINTS`, and `Begin Section 1 · Listening` routes to the level's first mock screen via `testMeMockNav` (`TestMeMockListenPic` at HSK 1–2; `TestMeMockListenText` at HSK 3+). |
+| **Listen: Picture Choice** | `design/TestMeMockListenPic.dc.html` | Mock · HSK 1 L1 & HSK 2 L1 | Auto-play ×2, locked controls, 3 inline SVG pictures A/B/C, no pinyin. HSK 1 keeps the recorded clip (`他在喝茶。`); HSK 2 plays its HSK 2 sentence (`每天晚上睡觉前，他都喜欢看书。`, silent timer until recorded). Skipped in the HSK 3 flow (shows a skip notice back into the HSK 3 mock if opened directly while `testMe.level === 3`). |
+| **Listen: Text Choice** | `design/TestMeMockListenText.dc.html` | Mock · HSK 1 L4, HSK 2 L3, HSK 3 L3 (HSK 4 L2 kept for level 4) | Adapts to `testMe.level` & `testMe.mockLength`: HSK 1 L4 (Q16, ×2 plays, 3 options A–C with pinyin), HSK 2 L3 (Q16, ×2 plays, 3 options A–C with pinyin), HSK 3 L3 (Q21, ×2 plays, 3 Chinese-only options A–C, no pinyin, reusing the existing HSK 1–3 monologue and Q21 recordings). |
+| **Section Transition** | `design/TestMeMockTransition.dc.html` | Mock · HSK 1–3 (Full / Mini, Paper / Computer) | Reads `testMe.level`, `testMe.mockLength`, and `testMe.delivery`. Renders a 2-step stepper at HSK 1 (no Writing) and 3-step stepper at HSK 2–3; shows the level's real Listening & Reading counts/timers, Reading pinyin rule, and paper-transfer countdown only when Full + Paper (`3:00` at HSK 1–2, `5:00` at HSK 3). Links to `TestMeMockPicMatch` at HSK 1–2 and skips straight to `TestMeMockReplyMatch` at HSK 3. |
+| **Read: Picture Match A–F** | `design/TestMeMockPicMatch.dc.html` | Mock · HSK 1 R1 & HSK 2 R1 | 5 sentences (sliced to Mini Mock count in Mini mode) with pinyin above every word ↔ 6 inline SVG pictures A–F (HSK 1 picture set: rain, apple, airplane, tea, cat, book; HSK 2 picture set: rain, soccer, airplane, coffee, bus, swimming). Skipped at HSK 3; routes to Reply Match at HSK 1 and Word Bank at HSK 2 per official part order. |
+| **Read: Reply Match A–F** | `design/TestMeMockReplyMatch.dc.html` | Mock · HSK 1 R2, HSK 2 R3, HSK 3 R1 | 5 questions/statements ↔ 6 replies A–F (1 spare). Pinyin shown above every word at HSK 1–2; no pinyin at HSK 3. Links follow each level's part order (`Word Bank` at HSK 1 & 3; `★ Reading` at HSK 2). |
+| **Read: Word-Bank Gap-Fill** | `design/TestMeMockWordBank.dc.html` | Mock · HSK 1 R3, HSK 2 R2, HSK 3 R2 | 5 gapped sentences + shared 6-word bank A–F (1 spare). Pinyin shown above words and bank at HSK 1–2; no pinyin at HSK 3. Links to `★ Reading` at HSK 1 & 3, and to `Reply Match` at HSK 2. |
+| **Read: ★ Comprehension** | `design/TestMeMockReading.dc.html` | Mock · HSK 1 R4, HSK 2 R4, HSK 3 R3 (HSK 4 R2 kept for level 4) | HSK 1 R4 (Q36, 1 ★ question, 3 options A–C with pinyin) → submits directly to `TestMeMockResults`; HSK 2 R4 (Q46, 1 ★ question, 3 options A–C with pinyin) → `TestMeMockWriteChar`; HSK 3 R3 (Q57–58 shared HSK 3 passage, 2 ★ questions, 3 options A–C, no pinyin) → `TestMeMockWriteChar`. |
+| **Read: Paragraph Order** | `design/TestMeMockOrder.dc.html` | Mock · HSK 5 R2 (skipped at HSK 1–4) | 5 shuffled paragraphs A–E for HSK 5 R2; skipped in HSK 1–3 mock flows and displays a skip notice back into the active level's flow if opened while `testMe.level < 5`. |
+| **Write: Char from Pinyin** | `design/TestMeMockWriteChar.dc.html` | Mock · HSK 2 W2 & HSK 3 W1 (skipped at HSK 1) | Reads `testMe.level`, `testMe.mockLength`, and `testMe.delivery` (`'paper'` ink canvas vs `'computer'` pinyin candidate picker). HSK 2 W2 (Q56–60, `handwriteLevel ≤ 2`: `比/过/为/长/茶`) shows pinyin above every word and submits to `TestMeMockResults`; HSK 3 W1 (Q61–65, `handwriteLevel ≤ 3`: `重/净/安/参/护`) shows pinyin on the gap only and links to `TestMeMockWriteSentence`. |
+| **Write: Photo + Word** | `design/TestMeMockWriteSentence.dc.html` | Mock · HSK 3 W2 (skipped at HSK 1–2) | Interactive Q66–Q70 strip (Q19–Q20 in Mini) with 5 inline SVG scenes & HSK 3 given words (`比赛`, `安静`, `地图`, `蛋糕`, `伞`), no pinyin, hanzi counter & timer; submits directly to `TestMeMockResults` (skipping `TestMeMockEssay`). |
+| **Write: Timed Composition** | `design/TestMeMockEssay.dc.html` | Mock · HSK 4 W2 (skipped at HSK 1–3) | Chinese prompt (≥80字), live character counter & timer; skipped in HSK 1–3 flows and shows a skip notice back to `TestMeMockResults` if opened while `testMe.level < 4`. |
+| **Mock Score Report** | `design/TestMeMockResults.dc.html` | Mock · HSK 1, HSK 2, HSK 3 | Reads `testMe.level` & `testMe.mockLength` and renders `TESTME_LAST_MOCKS[level]` + `EXAM_PASS[level]`: HSK 1 (`145 / 200`, Pass ≥ 120, L+R only, no Writing card), HSK 2 (`214 / 300`, Pass ≥ 180, L+R+W, Writing card), HSK 3 (`168 / 300`, Pass ≥ 180, L+R+W, Writing card). Collapsed `"Part breakdown"` disclosure and level-specific missed items with 3-way saving. |
+| **AI Writing Feedback** | `design/TestMeWritingFeedback.dc.html` | Mock · HSK 2 (W2 & W1) & HSK 3 (W2 & W1) | Reads `testMe.level`. HSK 2 shows `Write char` (`长`) & `Components` (`请`); HSK 3 shows `Photo sentence` (`比赛`) & `Write char` (`重`); HSK 1 is guarded on `TestMeMockResults` (`hasWriting: false`) and renders a clean `"No Writing section at HSK 1"` notice if opened directly. |
+| **Quick Quiz (Core Mix)** | `design/TestMeQuiz.dc.html` | Quick Quiz · HSK 1, HSK 2, HSK 3 | Reads `testMe.level` & `testMe.quizSize`. Real 3-item mixes per level: HSK 1 (`本` measure word, `半` pinyin/tones, `我在学校看书` order — pinyin shown); HSK 2 (`比`, `过` handwriting, `哥哥比我高` order — pinyin shown); HSK 3 (`决定`, `净`, `请把手机放在桌子上` — no pinyin until answered except gap pinyin). |
+| **Quick Quiz (Grammar Gap)** | `design/TestMeFeedback.dc.html` | Quick Quiz · HSK 1, HSK 2, HSK 3 | Reads `testMe.level` & `testMe.quizSize`. HSK 1 (`没有` vs `不`, `G1-020`, pinyin shown); HSK 2 (`虽然……但是` vs `因为……所以`, `G2-069`, pinyin shown); HSK 3 (`或者` vs `还是`, `G3-029`, no pinyin until answered). |
+| **Quick Quiz (Listening)** | `design/TestMeListen.dc.html` | Quick Quiz · HSK 1, HSK 2, HSK 3 | Reads `testMe.level` & `testMe.quizSize`. HSK 1 (`热茶` clip, options with pinyin, silent timer until recorded); HSK 2 (`坐公交车` clip, options with pinyin, silent timer until recorded); HSK 3 (`骑自行车` clip, recorded `/_blob/...`, Chinese-only options until answered). |
+| **Quick Quiz Results** | `design/TestMeResults.dc.html` | Quick Quiz · HSK 1, HSK 2, HSK 3 | Reads `testMe.level` and renders `TESTME_LAST_QUIZZES[level]` (matching `TestMe.dc.html`): score ring, pass-line badge via `EXAM_PASS`, collapsed `"By skill"` disclosure, and level-specific missed items with explicit save buttons. |
 
 ```text
 Main.dc.html
- └──► TestMe.dc.html
+ └──► TestMe.dc.html  (writes testMe.level, testMe.mockLength, testMe.quizSize)
        ├── [Quick Quiz]   TestMeQuiz → TestMeFeedback → TestMeListen → TestMeResults → TestMe
-       ├── [HSK Speaking] TestMeSpeaking → TestMeSpeakingPicture → TestMeSpeakingQuestions → TestMeSpeakingFeedback → TestMe (see docs/test-me-speaking.md)
-       └── [HSK Mock]     TestMeMockIntro
-                           └──► TestMeMockListenPic (HSK 1 L1)
-                                 └──► TestMeMockListenText (HSK 4 L2)
-                                       └──► TestMeMockTransition (Listening → Reading)
-                                             └──► TestMeMockPicMatch (HSK 2 R1)
-                                                   └──► TestMeMockReplyMatch (HSK 1 R2)
-                                                         └──► TestMeMockWordBank (HSK 3 R2)
-                                                               └──► TestMeMockReading (HSK 4 R2)
-                                                                     └──► TestMeMockOrder (HSK 5 R2)
-                                                                           └──► TestMeMockWriteChar (HSK 3 W1)
-                                                                                 └──► TestMeMockWriteSentence (HSK 3 W2)
-                                                                                       └──► TestMeMockEssay (HSK 4 W2)
-                                                                                             └──► TestMeMockResults ◄──► TestMeWritingFeedback
+       ├── [HSK Speaking] TestMeSpeaking → … → TestMe (HSK 3+ only; HSK 1–2 shows notice with no link)
+       └── [HSK Mock]     TestMeMockIntro (writes testMe.delivery)
+            ├── HSK 1: ListenPic → ListenText → Transition (2 sections) → PicMatch → ReplyMatch → WordBank → Reading → MockResults
+            ├── HSK 2: ListenPic → ListenText → Transition (3 sections) → PicMatch → WordBank → ReplyMatch → Reading → WriteChar → MockResults ◄──► WritingFeedback
+            └── HSK 3: ListenText → Transition (3 sections) → ReplyMatch → WordBank → Reading → WriteChar → WriteSentence → MockResults ◄──► WritingFeedback
 ```
 
-### 4.1 Prototype Session Fixtures (`docs/code-standards.md` §6)
+### 4.1 Session Handoff Keys & Shared Units (`docs/code-standards.md` §6)
 
-Because standalone Design Canvas screens cannot pass router state, these top-level constants stand in for session values set by an earlier screen:
+Picks travel across Design Canvas screens via the shared `writeSession` / `readSession` / `watchSession` units in `scripts/passrule.py` (stored under `hskApp.<key>`). Shared Test Me tables and helpers live once in `scripts/units/testme.js` (`TESTME_PROFILE_LEVEL = 3`, `TESTME_LEVELS`, `TESTME_BLUEPRINTS`, `TESTME_MOCK_FLOWS`, `TESTME_ROUTE_LABELS`, `TESTME_LAST_MOCKS`, `TESTME_LAST_QUIZZES`, and `testMe*` helpers) and are synced into every Test Me screen via `scripts/passrule.py`.
 
-| Screen | Constant | Default | Set by | Role |
-| :--- | :--- | :--- | :--- | :--- |
-| `design/TestMeMockIntro.dc.html` | `MOCK_LEVEL` | `3` | `TestMe.dc.html` | Chosen HSK level (`1..7`) for the mock |
-| `design/TestMeMockIntro.dc.html` | `MOCK_LENGTH` | `'full'` | `TestMe.dc.html` | Chosen mock length (`'full' \| 'mini'`); drives the header (`Full mock` / `Mini mock`), `sections` vs `miniSections`, and whether Full-mock paper transfer time applies |
-| `design/TestMeMockTransition.dc.html` | `MOCK_LEVEL` | `3` | `TestMe.dc.html` | Chosen HSK level for the paper-transfer window and Reading pinyin note |
-| `design/TestMeMockWriteChar.dc.html` | `DELIVERY_MODE` | `'paper'` | `TestMeMockIntro.dc.html` | Chosen delivery mode (`'paper' \| 'computer'`), selecting freehand ink canvas vs pinyin candidate picker |
-| `design/TestMeResults.dc.html` | `QUIZ_LEVEL` | `3` | `TestMe.dc.html` | Chosen HSK level of the completed Quick Quiz for the header label and pass-line badge |
+| Key | Values & Default | Written by | Read & watched by |
+| :--- | :--- | :--- | :--- |
+| `testMe.level` | Integer `1..3` (validated against `TESTME_BLUEPRINTS`; fallback `TESTME_PROFILE_LEVEL = 3`, or screen's standalone sample level for skipped-only screens) | `TestMe.dc.html` (level dropdown, `backToUnlocked`, and every link out including `TestMeSpeaking.dc.html`), `TestMeMockIntro.dc.html` (`Begin Section 1`) | Every `TestMe*.dc.html` screen (and the four `TestMeSpeaking*.dc.html` screens owned by Talk To Me) |
+| `testMe.mockLength` | `'full'` \| `'mini'` (fallback `'full'`) | `TestMe.dc.html` (`Full Mock` / `Mini Mock` radios, Mock links), `TestMeMockIntro.dc.html` | `TestMe.dc.html`, `TestMeMockIntro.dc.html`, every `TestMeMock*.dc.html` screen |
+| `testMe.delivery` | `'paper'` \| `'computer'` (fallback `'paper'`, or `'computer'` when `computerOnly`) | `TestMeMockIntro.dc.html` (`Paper` / `Computer` radios and `Begin Section 1`) | `TestMeMockIntro.dc.html`, `TestMeMockTransition.dc.html`, `TestMeMockWriteChar.dc.html` |
+| `testMe.quizSize` | `5` \| `10` \| `20` (fallback `10`) | `TestMe.dc.html` (question-count buttons and Quick Quiz links) | `TestMe.dc.html`, `TestMeQuiz.dc.html`, `TestMeFeedback.dc.html`, `TestMeListen.dc.html` |
 
 ---
 
@@ -377,16 +367,42 @@ All Chinese appearing in AI feedback notes must carry tone-marked pinyin per [`d
 
 ## 9. Audio Needs (ElevenLabs — Not Generated Here)
 
-Audio will come from the product owner's **ElevenLabs** account. No audio is generated by this spec; all prototype audio controls are UI-only simulations using the shared `audio.SLOW_RATE = 0.75`, `"Playing…"` active state, and cleanup on unmount.
+Audio will come from the product owner's **ElevenLabs** account. No audio is generated by this spec; unrecorded lines run silently on their timer with guarded playback (`makeTrack` / `scheduleCues`), and all existing recorded `/_blob/...` clips remain wired unchanged.
+
+### 9.1 Existing Recorded Clips Kept Unchanged
+
+| Screen | Level | Voices | Recorded Text |
+| :--- | :--- | :--- | :--- |
+| `TestMeListen.dc.html` | HSK 3 | Zen + Yun | `今天地铁人太多了，我打算骑自行车去公司。问：他打算怎么去公司？` (`/_blob/978e5179be130deeb2d9babed9a5df0d`) |
+| `TestMeMockListenPic.dc.html` | HSK 1 L1 | Yun | `他在喝茶。` (`/_blob/7a8e2b3b736a65b54389662e7ec6c5d7`) |
+| `TestMeMockListenText.dc.html` | HSK 3 L3 (and HSK 4 L2) | Zen + Nostos | Monologue (`/_blob/e35d2b1e317dc2d2a8a4d49aff35fe51`), Q21 (`/_blob/88cc26575d9f0e0162c016c9768b1eeb`), and Q20 for HSK 4 (`/_blob/de7292e3ddb9e0745a7873c50470d55e`) |
+
+### 9.2 New Lines to Record (HSK 1 & HSK 2 — 127 Chinese Characters Total)
+
+| Screen | Level / Part | Voice | Exact Chinese Text | Chinese Chars |
+| :--- | :--- | :--- | :--- | :---: |
+| `TestMeListen.dc.html` | HSK 1 Quick Quiz | Zen | `今天天气很冷，我想在家喝热茶。` | 13 |
+| `TestMeListen.dc.html` | HSK 1 Quick Quiz (Q) | Yun | `问：他今天想做什么？` | 8 |
+| `TestMeListen.dc.html` | HSK 2 Quick Quiz | Zen | `外边下雨了，别走路了，我们坐公交车去吧。` | 17 |
+| `TestMeListen.dc.html` | HSK 2 Quick Quiz (Q) | Yun | `问：他们怎么去？` | 6 |
+| `TestMeMockListenPic.dc.html` | HSK 2 L1 | Yun | `每天晚上睡觉前，他都喜欢看书。` | 13 |
+| `TestMeMockListenText.dc.html` | HSK 1 L4 | Yun | `我上午去商店买了一件衣服，下午想去看电影。` | 19 |
+| `TestMeMockListenText.dc.html` | HSK 1 L4 (Q16) | Nostos | `第十六题，问：她下午想做什么？` | 12 |
+| `TestMeMockListenText.dc.html` | HSK 2 L3 (Speaker 1) | Yun | `明天是星期天，我们一起去踢足球吧？` | 15 |
+| `TestMeMockListenText.dc.html` | HSK 2 L3 (Speaker 2) | Zen | `好啊，早上九点在学校门口见。` | 12 |
+| `TestMeMockListenText.dc.html` | HSK 2 L3 (Q16) | Nostos | `第十六题，问：他们明天几点见？` | 12 |
+| **Total new spoken characters** | | | | **127** |
+
+### 9.3 Production Asset Strategy
 
 | Asset Group | What Gets Spoken | Voices | Play Count & Speed | Generation Strategy |
 | :--- | :--- | :--- | :--- | :--- |
-| **Mock section & part instructions** | Standard Chinese exam narration: e.g. `"第一部分，一共5个题，每题听两次。"` / `"第二部分，一共18个题，每题听一次。"` + spoken worked example (`"例如：…"`) | 1 consistent native Standard Mandarin (`普通话 Pǔtōnghuà`) female announcer voice | Played once before each section/part at `1×` | **Pre-generated**, reused across mock forms at the same level |
-| **Mock listening stimuli (HSK 1–3)** | Short phrases (`"他在喝茶。"`), questions, 2-line and 4-line dialogues, short monologues | Pool of **2–4 native Standard Mandarin voices** (at least 1 female + 1 male for 2-speaker dialogues) | **×2** (client plays clip, waits `3 s` at HSK 1 or `6–8 s` at HSK 2–3, plays clip again) · `1×` only (no slow variant in Mock) | **Pre-generated**, keyed by `stimulusId` |
-| **Mock listening stimuli (HSK 4–6 & 7–9)** | Longer dialogues, monologues, news reports, interviews (e.g. HSK 4 L2 `hsk4-l2-s07` company relocation monologue) | Pool of **4 native Standard Mandarin voices** (2 female + 2 male for interviews/dialogues) | **×1 only** · `1×` natural native speed | **Pre-generated**, keyed by `stimulusId` |
-| **Mock spoken questions (`问：…`)** | Question number + `"问：…"` read by announcer (e.g. `"第20题，问：关于新公司，可以知道什么？"`) | Same announcer voice (distinct from dialogue speakers) | Plays immediately after the stimulus (×2 at HSK 1–3 if part of item, ×1 at HSK 4+); followed by `~15 s` silent answer window | **Pre-generated**, keyed by `itemId` |
-| **Quick Quiz listening clips** | Exam-shaped standalone clips + spoken question (e.g. `今天地铁人太多了，我打算骑自行车去公司。问：他打算怎么去公司？`) | Pool of 2–4 native Mandarin voices + announcer for spoken question | Unlimited learner replays; **`1×` normal + `0.75×` slow** (formatted via `format.rate`; dedicated slow render preferred for clean Mandarin tones) | **Pre-generated**, keyed by Quick Quiz `itemId` |
-| **Post-test review word audio** | Isolated target word pronunciation on Results & Writing Feedback | Single native Mandarin female voice (shared with Vocabulary & Writing sections) | Learner-triggered `1×` | **Pre-generated**, shared by word ID |
+| **Mock section & part instructions** | Standard Chinese exam narration: e.g. `"第一部分，一共5个题，每题听两次。"` / `"第二部分，一共18个题，每题听一次。"` + spoken worked example (`"例如：…"`) | Nostos (announcer) | Played once before each section/part at `1×` | **Pre-generated**, reused across mock forms at the same level |
+| **Mock listening stimuli (HSK 1–3)** | Short phrases (`"他在喝茶。"`), questions, 2-line and 4-line dialogues, short monologues | Yun (female) & Zen (male) | **×2** (client plays clip, waits `3 s` at HSK 1 or `4–8 s` at HSK 2–3, plays clip again) · `1×` only (no slow variant in Mock) | **Pre-generated**, keyed by `stimulusId` |
+| **Mock listening stimuli (HSK 4–6 & 7–9)** | Longer dialogues, monologues, news reports, interviews | Yun, Zen & additional Mandarin voices | **×1 only** · `1×` natural native speed | **Pre-generated**, keyed by `stimulusId` |
+| **Mock spoken questions (`问：…`)** | Question number + `"问：…"` read by announcer | Nostos (male announcer) | Plays after stimulus; followed by `~15 s` silent answer window | **Pre-generated**, keyed by `itemId` |
+| **Quick Quiz listening clips** | Exam-shaped standalone clips + spoken question | Zen (statement) + Yun (spoken question) | Unlimited learner replays; **`1×` normal + `0.75×` slow** (`audio.SLOW_RATE`) | **Pre-generated**, keyed by Quick Quiz `itemId` |
+| **Post-test review word audio** | Isolated target word pronunciation on Results & Writing Feedback | Yun (shared with Vocabulary & Writing sections) | Learner-triggered `1×` | **Pre-generated**, shared by word ID |
 
 ---
 

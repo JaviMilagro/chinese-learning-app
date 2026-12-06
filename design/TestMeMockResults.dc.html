@@ -27,7 +27,7 @@ a{color:#A8451B}a:hover{color:#863512}
 <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#2A2640" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"></path></svg>
 </a>
 <div style="display: flex; flex-direction: column; flex-grow: 1">
-<span style="font-size: 12px; font-weight: 500; color: #A8451B">{{mockLevelLabel}} · Full Mock · 71m 15s</span>
+<span style="font-size: 12px; font-weight: 500; color: #A8451B">{{mockLevelLabel}} · {{mockLengthLabel}} · {{elapsedText}}</span>
 <h1 style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 21px; font-weight: 600">Score report</h1>
 </div>
 </header>
@@ -93,7 +93,7 @@ a{color:#A8451B}a:hover{color:#863512}
 <span style="width: 36px; height: 36px; border-radius: 10px; background: #FFF0E6; color: #B5481B; font: 600 14px 'Noto Sans SC', sans-serif; display: flex; align-items: center; justify-content: center; flex-shrink: 0">写</span>
 <div style="display: flex; flex-direction: column; gap: 1px">
 <span style="font-size: 13.5px; font-weight: 600">Writing feedback · {{writingScore}} / 100</span>
-<span style="font-size: 12px; color: #6B6680">Characters &amp; sentence review</span>
+<span style="font-size: 12px; color: #6B6680">{{writingSub}}</span>
 </div>
 </div>
 <svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#B5481B" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"></path></svg>
@@ -182,7 +182,28 @@ function headlineScore(bp, sections) {
   var total = sections.reduce(function (sum, s) { return sum + s.score; }, 0);
   return bp.maxScore ? total : Math.round(total / sections.length);
 }
-var LEVELS = [
+// What an earlier screen picked (level, clip, topic, word…), handed over in browser storage under 'hskApp.<key>'
+// because every canvas screen keeps its own state (docs/code-standards.md §6 rule 2). Returns null when nothing
+// was picked or storage is blocked or unreadable; the screen then opens on its default.
+function readSession(key) {
+  try {
+    var raw = window.localStorage.getItem('hskApp.' + key);
+    return raw === null ? null : JSON.parse(raw);
+  } catch (e) {
+    return null;
+  }
+}
+// Calls onChange(value) when another screen changes the key while this one stays mounted (canvas view). Returns unwatch().
+function watchSession(key, onChange) {
+  if (typeof window === 'undefined' || !window.addEventListener) return function () {};
+  var listener = function (e) {
+    if (e.key === 'hskApp.' + key) onChange(readSession(key));
+  };
+  window.addEventListener('storage', listener);
+  return function () { window.removeEventListener('storage', listener); };
+}
+var TESTME_PROFILE_LEVEL = 3; // session fixture: set by Onboarding (the learner's level)
+var TESTME_LEVELS = [
   { level: 1, label: 'HSK 1', words: 300 },
   { level: 2, label: 'HSK 2', words: 500 },
   { level: 3, label: 'HSK 3', words: 1000 },
@@ -191,72 +212,272 @@ var LEVELS = [
   { level: 6, label: 'HSK 6', words: 5400 },
   { level: 7, label: 'HSK 7–9', words: 11000 }
 ];
-var LAST_MOCK = {
-  level: 3,
-  sections: [
-    { id: 'L', name: 'Listening', score: 63 },
-    { id: 'R', name: 'Reading', score: 57 },
-    { id: 'W', name: 'Writing', score: 48 }
-  ]
+var TESTME_BLUEPRINTS = {
+  1: {
+    listenPlays: 2, transferMin: 3, computerOnly: false, readingPinyin: true,
+    pinyinRule: 'Pinyin shown',
+    pinyinDetail: 'Pinyin appears above printed Chinese, not on pictures.',
+    sections: [
+      { id: 'L', name: 'Listening', items: 20, min: 12, approx: true },
+      { id: 'R', name: 'Reading', items: 20, min: 20, approx: false }
+    ],
+    miniSections: [
+      { id: 'L', name: 'Listening', items: 6, min: 4, approx: true },
+      { id: 'R', name: 'Reading', items: 6, min: 6, approx: false }
+    ]
+  },
+  2: {
+    listenPlays: 2, transferMin: 3, computerOnly: false, readingPinyin: true,
+    pinyinRule: 'Pinyin shown',
+    pinyinDetail: 'Pinyin appears above all printed Chinese.',
+    sections: [
+      { id: 'L', name: 'Listening', items: 25, min: 17, approx: true },
+      { id: 'R', name: 'Reading', items: 25, min: 25, approx: false },
+      { id: 'W', name: 'Writing', items: 10, min: 10, approx: false }
+    ],
+    miniSections: [
+      { id: 'L', name: 'Listening', items: 7, min: 5, approx: true },
+      { id: 'R', name: 'Reading', items: 7, min: 7, approx: false },
+      { id: 'W', name: 'Writing', items: 3, min: 3, approx: false }
+    ]
+  },
+  3: {
+    listenPlays: 2, transferMin: 5, computerOnly: false, readingPinyin: false,
+    pinyinRule: 'Pinyin on character gaps only',
+    pinyinDetail: 'No pinyin in Listening, Reading, or sentences — only above character gaps.',
+    sections: [
+      { id: 'L', name: 'Listening', items: 30, min: 23, approx: true },
+      { id: 'R', name: 'Reading', items: 30, min: 30, approx: false },
+      { id: 'W', name: 'Writing', items: 10, min: 20, approx: false }
+    ],
+    miniSections: [
+      { id: 'L', name: 'Listening', items: 8, min: 6, approx: true },
+      { id: 'R', name: 'Reading', items: 8, min: 8, approx: false },
+      { id: 'W', name: 'Writing', items: 4, min: 6, approx: false }
+    ]
+  },
+  4: {
+    listenPlays: 1, transferMin: 5, computerOnly: false, readingPinyin: false,
+    pinyinRule: 'No pinyin',
+    pinyinDetail: 'No pinyin anywhere in the exam.',
+    sections: [
+      { id: 'L', name: 'Listening', items: 32, min: 20, approx: true },
+      { id: 'R', name: 'Reading', items: 32, min: 30, approx: false },
+      { id: 'W', name: 'Writing', items: 6, min: 25, approx: false }
+    ],
+    miniSections: [
+      { id: 'L', name: 'Listening', items: 8, min: 5, approx: true },
+      { id: 'R', name: 'Reading', items: 8, min: 8, approx: false },
+      { id: 'W', name: 'Writing', items: 3, min: 8, approx: false }
+    ]
+  },
+  5: {
+    listenPlays: 1, transferMin: 5, computerOnly: false, readingPinyin: false,
+    pinyinRule: 'No pinyin',
+    pinyinDetail: 'No pinyin anywhere in the exam.',
+    sections: [
+      { id: 'L', name: 'Listening', items: 35, min: 25, approx: true },
+      { id: 'R', name: 'Reading', items: 35, min: 35, approx: false },
+      { id: 'W', name: 'Writing', items: 2, min: 40, approx: false }
+    ],
+    miniSections: [
+      { id: 'L', name: 'Listening', items: 9, min: 7, approx: true },
+      { id: 'R', name: 'Reading', items: 9, min: 9, approx: false },
+      { id: 'W', name: 'Writing', items: 2, min: 12, approx: false }
+    ]
+  },
+  6: {
+    listenPlays: 1, transferMin: 5, computerOnly: false, readingPinyin: false,
+    pinyinRule: 'No pinyin',
+    pinyinDetail: 'No pinyin anywhere in the exam.',
+    sections: [
+      { id: 'L', name: 'Listening', items: 40, min: 30, approx: true },
+      { id: 'R', name: 'Reading', items: 40, min: 40, approx: false },
+      { id: 'W', name: 'Writing', items: 2, min: 45, approx: false }
+    ],
+    miniSections: [
+      { id: 'L', name: 'Listening', items: 10, min: 8, approx: true },
+      { id: 'R', name: 'Reading', items: 10, min: 10, approx: false },
+      { id: 'W', name: 'Writing', items: 2, min: 14, approx: false }
+    ]
+  },
+  7: {
+    listenPlays: 1, transferMin: 0, computerOnly: true, readingPinyin: false,
+    pinyinRule: 'No pinyin',
+    pinyinDetail: 'No pinyin anywhere in the exam.',
+    sections: [
+      { id: 'L', name: 'Listening', items: 40, min: 33, approx: true },
+      { id: 'R', name: 'Reading', items: 40, min: 50, approx: false },
+      { id: 'W', name: 'Writing', items: 2, min: 55, approx: false },
+      { id: 'T', name: 'Translation', items: 4, min: 42, approx: true },
+      { id: 'S', name: 'Speaking', items: 5, min: 20, approx: true }
+    ],
+    miniSections: [
+      { id: 'L', name: 'Listening', items: 10, min: 9, approx: true },
+      { id: 'R', name: 'Reading', items: 10, min: 13, approx: false },
+      { id: 'W', name: 'Writing', items: 1, min: 14, approx: false },
+      { id: 'T', name: 'Translation', items: 2, min: 9, approx: true },
+      { id: 'S', name: 'Speaking', items: 1, min: 5, approx: true }
+    ]
+  }
 };
-var PART_ACCURACY = [
-  { label: 'Listening · pictures', correct: 8, total: 10 },
-  { label: 'Dialogues & talks', correct: 11, total: 20 },
-  { label: 'Reading · word bank', correct: 5, total: 10 },
-  { label: 'Writing', sectionId: 'W' }
-];
-var MISSED_ITEMS = [
-  { id: 'tigao', word: '提高', pinyin: 'tígāo', part: 'Reading · word bank', dest: 'vocab', grammarId: null,
-    note: 'to improve / raise' },
-  { id: 'zhong', word: '重', pinyin: 'zhòng', part: 'Writing · character', dest: 'writing', grammarId: null,
-    note: '重要 (zhòngyào, important)' },
-  { id: 'r2q44', word: '应该', pinyin: 'yīnggāi', part: 'Reading · word bank', dest: 'retest', grammarId: 'G3-004',
-    note: '应该 (yīnggāi, should) fits advice — picked 发现 (fāxiàn, discover)' }
-];
-var ROUTE_LABELS = {
+var TESTME_ROUTE_LABELS = {
   vocab:   { idle: 'Save to Vocabulary', done: 'Saved to Vocabulary ✓', name: 'Vocabulary' },
   writing: { idle: 'Add to Writing',     done: 'Added to Writing ✓',    name: 'Writing' },
   retest:  { idle: 'Add to Retest',      done: 'Added to Retest ✓',     name: 'Retest' }
 };
-function levelById(id) {
-  var l = LEVELS.find(function (x) { return x.level === id; });
+var TESTME_LAST_MOCKS = {
+  1: {
+    level: 1,
+    elapsedFullSec: 1780,
+    elapsedMiniSec: 500,
+    sections: [
+      { id: 'L', name: 'Listening', score: 75 },
+      { id: 'R', name: 'Reading', score: 70 }
+    ],
+    parts: [
+      { label: 'Listening · pictures', correct: 8, total: 10 },
+      { label: 'Listening · Q&A', correct: 7, total: 10 },
+      { label: 'Reading · matching', correct: 8, total: 10 },
+      { label: 'Reading · gaps & ★', correct: 6, total: 10 }
+    ],
+    missed: [
+      { id: 'h1_ben', word: '本', pinyin: 'běn', part: 'Reading · word bank', dest: 'vocab', grammarId: 'G1-012',
+        note: 'measure word for books — 一本书 (yì běn shū)' },
+      { id: 'h1_xiayu', word: '下雨', pinyin: 'xiàyǔ', part: 'Listening · Q&A', dest: 'retest', grammarId: null,
+        note: '明天会下雨 (míngtiān huì xiàyǔ, it will rain tomorrow)' },
+      { id: 'h1_shudian', word: '书店', pinyin: 'shūdiàn', part: 'Reading · word bank', dest: 'vocab', grammarId: null,
+        note: 'bookstore — 去书店买书 (qù shūdiàn mǎi shū)' }
+    ],
+    initialSent: { h1_ben: true, h1_xiayu: false, h1_shudian: false }
+  },
+  2: {
+    level: 2,
+    elapsedFullSec: 2895,
+    elapsedMiniSec: 790,
+    sections: [
+      { id: 'L', name: 'Listening', score: 76 },
+      { id: 'R', name: 'Reading', score: 72 },
+      { id: 'W', name: 'Writing', score: 66 }
+    ],
+    parts: [
+      { label: 'Listening · pictures', correct: 12, total: 15 },
+      { label: 'Listening · dialogues', correct: 7, total: 10 },
+      { label: 'Reading · matching & gaps', correct: 14, total: 20 },
+      { label: 'Reading · ★ questions', correct: 4, total: 5 },
+      { label: 'Writing', sectionId: 'W' }
+    ],
+    missed: [
+      { id: 'h2_jieshao', word: '介绍', pinyin: 'jièshào', part: 'Reading · word bank', dest: 'vocab', grammarId: null,
+        note: 'to introduce — 介绍一下 (jièshào yíxià)' },
+      { id: 'h2_chang', word: '长', pinyin: 'cháng', part: 'Writing · character', dest: 'writing', grammarId: null,
+        note: '这条裤子很长 (zhè tiáo kùzi hěn cháng, these trousers are long)' },
+      { id: 'h2_suiran', word: '但是', pinyin: 'dànshì', part: 'Reading · ★ question', dest: 'retest', grammarId: 'G2-069',
+        note: 'pairs with 虽然 (suīrán, although) — picked 所以 (suǒyǐ, so)' }
+    ],
+    initialSent: { h2_jieshao: true, h2_chang: false, h2_suiran: true }
+  },
+  3: {
+    level: 3,
+    elapsedFullSec: 4275,
+    elapsedMiniSec: 1110,
+    sections: [
+      { id: 'L', name: 'Listening', score: 63 },
+      { id: 'R', name: 'Reading', score: 57 },
+      { id: 'W', name: 'Writing', score: 48 }
+    ],
+    parts: [
+      { label: 'Listening · pictures', correct: 8, total: 10 },
+      { label: 'Dialogues & talks', correct: 11, total: 20 },
+      { label: 'Reading · word bank', correct: 5, total: 10 },
+      { label: 'Writing', sectionId: 'W' }
+    ],
+    missed: [
+      { id: 'tigao', word: '提高', pinyin: 'tígāo', part: 'Reading · word bank', dest: 'vocab', grammarId: null,
+        note: 'to improve / raise' },
+      { id: 'zhong', word: '重', pinyin: 'zhòng', part: 'Writing · character', dest: 'writing', grammarId: null,
+        note: '重要 (zhòngyào, important)' },
+      { id: 'r2q44', word: '应该', pinyin: 'yīnggāi', part: 'Reading · word bank', dest: 'retest', grammarId: 'G3-004',
+        note: '应该 (yīnggāi, should) fits advice — picked 发现 (fāxiàn, discover)' }
+    ],
+    initialSent: { tigao: true, zhong: false, r2q44: true }
+  }
+};
+function testMeLevelById(id) {
+  var l = TESTME_LEVELS.find(function (x) { return x.level === id; });
   if (!l) throw new Error('Unknown HSK level: ' + id);
   return l;
 }
-// Optional section (HSK 1 has no Writing): null is a real answer here.
-function findMockSection(id) {
-  return LAST_MOCK.sections.find(function (x) { return x.id === id; }) || null;
+function testMeReadLevel(fallback) {
+  var raw = readSession('testMe.level');
+  var fb = fallback !== undefined ? fallback : TESTME_PROFILE_LEVEL;
+  return (typeof raw === 'number' && TESTME_BLUEPRINTS[raw]) ? raw : fb;
 }
-function mockSectionById(id) {
-  var s = findMockSection(id);
+function testMeReadMockLength() {
+  return readSession('testMe.mockLength') === 'mini' ? 'mini' : 'full';
+}
+function testMeFmtElapsed(sec) {
+  var m = Math.floor(sec / 60);
+  var s = sec % 60;
+  return m + 'm ' + (s < 10 ? '0' : '') + s + 's';
+}
+function mockResultsLevelOf() {
+  var lv = testMeReadLevel(TESTME_PROFILE_LEVEL);
+  return TESTME_LAST_MOCKS[lv] ? lv : TESTME_PROFILE_LEVEL;
+}
+// Optional section (HSK 1 has no Writing): null is a real answer here.
+function findMockSection(mock, id) {
+  return mock.sections.find(function (x) { return x.id === id; }) || null;
+}
+function mockSectionById(mock, id) {
+  var s = findMockSection(mock, id);
   if (!s) throw new Error('Unknown mock section: ' + id);
   return s;
 }
 class Component extends DCLogic {
   constructor(p) {
     super(p);
+    var lv = mockResultsLevelOf();
+    this.unwatchLevel = null;
+    this.unwatchLength = null;
     this.state = {
+      level: lv,
+      mockLength: testMeReadMockLength(),
       partsOpen: false,
-      sent: { tigao: true, zhong: false, r2q44: true } // 提高 is already in Vocabulary's Saved list
+      sent: Object.assign({}, TESTME_LAST_MOCKS[lv].initialSent)
     };
     this.toggleParts = () => this.setState({ partsOpen: !this.state.partsOpen });
   }
+  componentDidMount() {
+    var self = this;
+    this.unwatchLevel = watchSession('testMe.level', function () {
+      var lv = mockResultsLevelOf();
+      self.setState({ level: lv, partsOpen: false, sent: Object.assign({}, TESTME_LAST_MOCKS[lv].initialSent) });
+    });
+    this.unwatchLength = watchSession('testMe.mockLength', function () {
+      self.setState({ mockLength: testMeReadMockLength() });
+    });
+  }
+  componentWillUnmount() {
+    if (this.unwatchLevel) this.unwatchLevel();
+    if (this.unwatchLength) this.unwatchLength();
+  }
   renderVals() {
     var self = this, st = this.state;
-    var bp = EXAM_PASS[LAST_MOCK.level]; // the attempt is graded by its own level
+    var mock = TESTME_LAST_MOCKS[st.level];
+    var bp = EXAM_PASS[mock.level];
     var passPct = passPctOf(bp.maxScore, bp.passScore);
-    var curLv = levelById(LAST_MOCK.level);
-    var maxLevel = LEVELS[LEVELS.length - 1].level;
-    var nextLv = LAST_MOCK.level < maxLevel ? levelById(LAST_MOCK.level + 1) : null;
-    var writingSec = findMockSection('W');
-    var totalScore = LAST_MOCK.sections.reduce(function (sum, s) { return sum + s.score; }, 0);
-    var sectionScores = LAST_MOCK.sections.map(function (s) {
+    var curLv = testMeLevelById(mock.level);
+    var maxLevel = TESTME_LEVELS[TESTME_LEVELS.length - 1].level;
+    var nextLv = mock.level < maxLevel ? testMeLevelById(mock.level + 1) : null;
+    var writingSec = findMockSection(mock, 'W');
+    var totalScore = mock.sections.reduce(function (sum, s) { return sum + s.score; }, 0);
+    var sectionScores = mock.sections.map(function (s) {
       var tone = scoreTone(s.score, passPct);
       return { name: s.name, val: s.score, pct: s.score + '%', bar: tone.bar };
     });
-    // Rows tied to a section the attempt does not have (HSK 1 has no Writing) are left out.
-    var parts = PART_ACCURACY.filter(function (pt) { return !pt.sectionId || findMockSection(pt.sectionId); }).map(function (pt) {
-      var secScore = pt.sectionId ? mockSectionById(pt.sectionId).score : null;
+    var parts = mock.parts.filter(function (pt) { return !pt.sectionId || findMockSection(mock, pt.sectionId); }).map(function (pt) {
+      var secScore = pt.sectionId ? mockSectionById(mock, pt.sectionId).score : null;
       var pctNum = secScore !== null
         ? secScore
         : Math.round((pt.correct / pt.total) * 100);
@@ -267,10 +488,10 @@ class Component extends DCLogic {
       return { label: pt.label, score: scoreText, pct: pctNum + '%', bar: tone.bar, col: tone.text };
     });
     var sentCount = 0;
-    var missed = MISSED_ITEMS.map(function (m) {
+    var missed = mock.missed.map(function (m) {
       var on = !!st.sent[m.id];
       if (on) sentCount++;
-      var route = ROUTE_LABELS[m.dest];
+      var route = TESTME_ROUTE_LABELS[m.dest];
       return {
         word: m.word, pinyin: m.pinyin, part: m.part, note: m.note, sent: on,
         btnText: on ? route.done : route.idle,
@@ -288,14 +509,17 @@ class Component extends DCLogic {
     var passed = hasPassed(bp, totalScore);
     var vTone = resultTone(bp, totalScore);
     var rule = passRuleWords(bp);
+    var elapsedSec = st.mockLength === 'mini' ? mock.elapsedMiniSec : mock.elapsedFullSec;
     return {
       passRuleLine: curLv.label + ' ' + rule.label.toLowerCase() + ': ' + rule.value + '.',
       verdict: passed && nextLv ? (nextLv.label + ' unlocked') : gapText(bp, totalScore),
       verdictBg: vTone.bg,
       verdictColor: vTone.text,
       mockLevelLabel: curLv.label,
-      headlineScore: headlineScore(bp, LAST_MOCK.sections),
-      sectionCols: LAST_MOCK.sections.length,
+      mockLengthLabel: st.mockLength === 'mini' ? 'Mini Mock' : 'Full Mock',
+      elapsedText: testMeFmtElapsed(elapsedSec),
+      headlineScore: headlineScore(bp, mock.sections),
+      sectionCols: mock.sections.length,
       outOfText: bp.maxScore ? ('/ ' + bp.maxScore) : '/ 100 mean',
       rulePill: rule.short,
       rulePillBg: rule.tone.bg,
@@ -305,10 +529,11 @@ class Component extends DCLogic {
       partsChevron: st.partsOpen ? 'rotate(180deg)' : 'none',
       hasWriting: !!writingSec,
       writingScore: writingSec ? writingSec.score : 0,
+      writingSub: mock.level === 2 ? 'Characters & components review' : 'Characters & sentence review',
       sectionScores: sectionScores,
       parts: parts,
       missed: missed,
-      queueNote: sentCount + ' of ' + MISSED_ITEMS.length + ' saved'
+      queueNote: sentCount + ' of ' + mock.missed.length + ' saved'
     };
   }
 }

@@ -50,13 +50,13 @@ The section consists of **7 screens**:
 
 | Screen | File | Role |
 |---|---|---|
-| **Entry (Launcher)** | `design/Writing.dc.html` | Clean 3-card launcher with header level picker (`HSK 1–3` selectable, `HSK 4–7` locked using `lockHint` at `highest_unlocked_level = 3`): **Quick handwriting** (5 / 10 / 20 chars), a secondary **"Choose characters, radicals & look-alikes"** link, **Sentences**, and **Review mistakes** (with due count badge). No `Random \| Choose` tab switcher, separate Components card, exam-part chips, or pace caption |
-| **Choose Characters** | `design/WritingChoose.dc.html` | Header Back button and level picker, Search input (hanzi, tone-marked or toneless pinyin including `ü`/`v`/`u`, or English), one **Filter** disclosure button opening a bottom sheet (Browse mode: **All chars / Components / Look-alikes**, Review status: `All / Due / Mistakes / New`, **"Include recognition-only"** toggle badging `Recog` per W3, and the status dot legend), plus one **Pick due** action. Tiles omit stroke counts and state each character's review status in `aria-label` so colour alone never carries meaning |
-| **Review Mistakes** | `design/WritingReview.dc.html` | Focused due-mistakes list (no repeated per-row `Due now` pills) with primary **`Practise N mistakes`** CTA, plus a collapsed-by-default **`Upcoming (N)`** disclosure holding the spaced-repetition schedule (`Mastered` at `intervalDays >= 21`, intervals derived via `docs/srs.md`) and `Practise upcoming early` |
-| **Trace** | `design/WritingTrace.dc.html` | Guided stroke-order tracing over pink outline with dynamic stroke-order strip (`strokes.length`), pinyin + example word (no exam-part chip or redundant tone-number text), normal (`1×`) and slow (`0.75×`) audio controls, animate & retry controls, and live tracking of `traceMistakes`, `traceAutoHints`, and `traceAnimationUsed` |
-| **Recall** | `design/WritingRecall.dc.html` | Sentence-gap prompt (pinyin above gap only at HSK 3, no exam-part chip) with optional collapsible meaning hint (no redundant tone-number text), blank *mǐzìgé* grid, cumulative mistakes across "Start over", "I don't remember" reveal, and live `docs/srs.md` rating & next-review banner |
-| **Sentence Practice** | `design/WritingSentence.dc.html` | Photo + given HSK 3 word (no pinyin on prompt, chip reads **`Sentence`**) → write one sentence, live target-word check and a count of Chinese characters only (punctuation is not 字). AI feedback appears with **`Estimated AI feedback`** stated once on the feedback card, showing tone-marked pinyin and plain Chinese grammar patterns (keeping `grammarIds[]` in data only). The session has as many prompts as the prompt list (2 in the prototype) and ends with Finish, which shows the screen's own summary: each prompt's word, the learner's sentence and its format result (Format OK / Needs revision / Not written), with Practise again and Back to Writing. It does not go to `WritingSummary`, which is the handwriting session summary. The answer box starts empty; "Model" fills in the model sentence. The prototype only checks format (target word, ≥ 6 字); it shows the sample AI feedback for the model sentence alone and says the real check runs in the app, so it never grades text it did not check |
-| **Session Summary** | `design/WritingSummary.dc.html` | End-of-session score strip (all counts derived from session records; no pace line), expandable Trace vs Recall breakdown with unified rating pills (`All / Tricky` filter tabs shown only when a session has more than 5 characters), and next-step links (`Practise tricky`, **`Practise sentences`**, `Back to Writing`) |
+| **Entry (Launcher)** | `design/Writing.dc.html` | Clean 3-card launcher with header level picker (`HSK 1–3` selectable, `HSK 4–7` locked using `lockHint` at `highest_unlocked_level = 3`): **Quick handwriting** (5 / 10 / 20 chars, with level-specific preview character `学` / `比` / `选`), a secondary **"Choose characters, radicals & look-alikes"** link, **Sentences** (clickable at HSK 1–3, noting optional practice at HSK 1–2 since official sentence writing starts at HSK 3), and **Review mistakes** (with level-specific due count badge). Writes `writing.level` on level pick and hands over `writing.level` / `writing.char` on outgoing links |
+| **Choose Characters** | `design/WritingChoose.dc.html` | Header Back button and level picker, Search input (hanzi, tone-marked or toneless pinyin including `ü`/`v`/`u`, or English), one **Filter** disclosure button opening a bottom sheet (Browse mode: **All chars / Components / Look-alikes**, Review status: `All / Due / Mistakes / New`, **"Include recognition-only"** toggle badging `Recog` per W3, and the status dot legend), plus one **Pick due** action. Tiles omit stroke counts and state each character's review status in `aria-label`. Reads `writing.level` / `writing.char` and writes both as the learner picks characters or taps **Practise** |
+| **Review Mistakes** | `design/WritingReview.dc.html` | Focused level-specific due-mistakes list (HSK 1: `写`, `说`; HSK 2: `地`, `过`; HSK 3: `练`, `答`) with primary **`Practise N mistakes`** CTA, plus a collapsed-by-default **`Upcoming (N)`** disclosure holding the level's spaced-repetition schedule (`Mastered` at `intervalDays >= 21`, intervals derived via `docs/srs.md`) and `Practise upcoming early`. Reads `writing.level` and `writing.char` and hands over the picked mistake/upcoming character to `WritingTrace` |
+| **Trace** | `design/WritingTrace.dc.html` | Guided stroke-order tracing over pink outline with dynamic stroke-order strip (`strokes.length`, `cols = n > 8 ? Math.ceil(n / 2) : Math.max(5, n)`), header level label (`TRACE · HSK N`), pinyin + example word (`exampleWord` + `examplePinyin`), normal (`1×`) and slow (`0.75×`) audio controls, animate & retry controls, and live tracking of `traceMistakes`, `traceAutoHints`, and `traceAnimationUsed`. Reads `writing.level` and `writing.char` (falling back to `PROFILE_LEVEL = 3` and `WRITING_DEFAULT_CHAR[level]`) and renders the exact stroke geometry from `WRITING_STROKES` |
+| **Recall** | `design/WritingRecall.dc.html` | Exam-shaped sentence-gap prompt with header level label (`FROM MEMORY · HSK N`) — pinyin printed above all Chinese at HSK 1–2 and **only above the gap** at HSK 3 — with optional collapsible meaning hint, blank *mǐzìgé* grid loaded from `WRITING_STROKES`, cumulative mistakes across "Start over", "I don't remember" reveal, and live `docs/srs.md` rating & next-review banner. Reads `writing.level` and `writing.char` and preserves both on Back, Next character, and Finish |
+| **Sentence Practice** | `design/WritingSentence.dc.html` | Photo + given level-`N` word → write one sentence, live target-word check and Chinese-character-only count (`≥ 6 字`). Adapts to `writing.level`: HSK 1 (`喜欢`, `天气`) and HSK 2 (`一起`, `因为`) show pinyin above the given word with a **`Practice`** chip (noting optional practice before HSK 3's writing exam); HSK 3 (`安静`, `决定`) omits prompt pinyin with a **`Sentence`** chip matching HSK 3 Writing 2. AI feedback appears with **`Estimated AI feedback`** stated once on the feedback card, showing tone-marked pinyin and plain Chinese grammar patterns (keeping `grammarIds[]` in data only). Ends with an inline summary |
+| **Session Summary** | `design/WritingSummary.dc.html` | End-of-session score strip for the picked level (5 characters per level: HSK 1 `学/好/家/说/写`, HSK 2 `为/比/爱/过/地`, HSK 3 `安/选/定/答/练`, with any explicitly picked `writing.char` featured first), expandable Trace vs Recall breakdown with unified rating pills (`All / Tricky` filter tabs shown only when a session has more than 5 characters), and next-step links (`Practise tricky`, **`Practise sentences`**, `Back to Writing`) |
 
 ### Navigation Graph
 
@@ -160,32 +160,125 @@ All next-review dates are computed by `srs.schedule(state, rating, now)` from `d
 | `WritingSentence` | Photo/scene asset, target level-`N` word, learner input text, FastAPI AI feedback payload (`estimatedVerdict`, `summary`, `pinyin`, `grammarIds[]` in data, plain `grammar` pattern for UI, `modelSentence`) | `data/hsk/2025/` + FastAPI `/exercises/writing-check` |
 | `WritingSummary` | Completed session records with raw Trace + Recall signals, computed ratings & intervals via `lib/srs` | Completed session payload + `lib/srs` |
 
+### 6.3 Prototype Session Handoff & Shared Units (`scripts/units/writing.js`)
+
+In the Design Canvas prototypes (`design/Writing*.dc.html`), picks travel between screens via browser storage (`readSession` / `writeSession` / `watchSession` from `scripts/passrule.py`, `docs/code-standards.md` §6 rule 2). When nothing valid is stored, every screen falls back to `PROFILE_LEVEL = 3` (`// session fixture: set by Onboarding (the learner's level)`) and `WRITING_DEFAULT_CHAR[level]` (`1: '学'`, `2: '比'`, `3: '选'`).
+
+| Session Key | Value | Written By | Read & Watched By |
+|---|---|---|---|
+| `writing.level` | `1 \| 2 \| 3` (integer HSK level) | `Writing` (level picker + outgoing links), `WritingChoose` (level picker + character picks + Practise/Back), `WritingTrace`, `WritingRecall`, `WritingReview`, `WritingSentence`, `WritingSummary` (on outgoing links) | `Writing`, `WritingChoose`, `WritingTrace`, `WritingRecall`, `WritingReview`, `WritingSentence`, `WritingSummary` |
+| `writing.char` | Single Chinese character from `WRITING_CHAR_POOLS[level]` (or `null` when cleared on level switch) | `Writing` (default char on Quick start; `null` on level switch), `WritingChoose` (most recently picked char on toggle / group / pair / due / Practise; `null` on Clear or level switch), `WritingTrace` & `WritingRecall` (preserved across Next / Finish / Back), `WritingReview` (first due mistake or upcoming item), `WritingSummary` (first tricky character) | `WritingChoose`, `WritingTrace`, `WritingRecall`, `WritingReview`, `WritingSummary` |
+
+All shared Writing tables and helpers live once in **`scripts/units/writing.js`** (`WRITING_LEVELS`, `WRITING_DEFAULT_CHAR`, `WRITING_CHAR_POOLS`, `WRITING_CHARS` — 44 characters across HSK 1–3 with verified `handwriteLevel`, `strokes`, `exampleWord`/`examplePinyin`, and at-or-below-level recall sentences — `WRITING_STROKES` copied verbatim from `data/strokes/<char>.json`, `WRITING_RATING_TONES`, `writingLevelById`, `writingCharByKey`, `resolveWritingSession`, `writingRating`, `writingSrsSchedule`, `writingFormatDue`, `writingPlayRecorded`) and are synced into `design/Writing*.dc.html` via `scripts/passrule.py`.
+
 ---
 
 ## 7. Adaptation to HSK Level & Level Rules
 
 The learner can practise their current `hsk_level` and any level below it (`1..highest_unlocked_level`, `docs/architecture.md`). In the sample state (`hsk_level = 3`, `highest_unlocked_level = 3`), **HSK 1–3** are selectable and **HSK 4–7** appear locked (*"Pass the HSK 3 mock to unlock"* with a link to `TestMe.dc.html`).
 
-- **HSK 1 (W2)**: Labelled **"Starter 100 (shared with HSK 2)"**, Trace-first, defaults to 5 characters. No sentence-writing exam task.
-- **HSK 2 (W2, W4)**: Full 100-character handwriting pool (`handwriteLevel: 2`); components & `形近字` in `WritingChoose` (via Filter sheet) train HSK 2 Writing 1; Recall prompts show pinyin above all printed Chinese (mirroring HSK 2 · Writing 2).
-- **HSK 3**: 250 cumulative handwriting characters (150 new); Recall prompts mirror HSK 3 Writing 1 (pinyin above gap only); `WritingSentence` unlocks HSK 3 Writing 2 (photo + word → 1 sentence).
+- **HSK 1 (W2)**: Labelled **"Starter 100 (shared with HSK 2)"**, Trace-first, defaults to 5 characters (`学` preview/default; 15 handwriting + 2 recognition-only prototype characters in `WritingChoose`; HSK 1 due mistakes `写`, `说`; optional HSK 1 sentence practice with pinyin on prompts: `喜欢`, `天气`).
+- **HSK 2 (W2, W4)**: Full 100-character handwriting pool (`handwriteLevel: 2`; `比` preview/default; 16 handwriting + 2 recognition-only prototype characters in `WritingChoose`, sharing 10 characters with HSK 1; components & `形近字` train HSK 2 Writing 1; Recall prompts show pinyin above all printed Chinese mirroring HSK 2 · Writing 2; HSK 2 due mistakes `地`, `过`; optional HSK 2 sentence practice with pinyin on prompts: `一起`, `因为`).
+- **HSK 3**: 250 cumulative handwriting characters (150 new; `选` preview/default; 17 handwriting + 3 recognition-only prototype characters in `WritingChoose`); Recall prompts mirror HSK 3 Writing 1 (pinyin above gap only); `WritingSentence` trains HSK 3 Writing 2 (`安静`, `决定`, photo + word → 1 sentence, no pinyin on prompt).
 - **HSK 4–7**: 400 / 550 / 700 / 1,200 cumulative handwriting characters; no pinyin on prompts; `WritingSentence` scales to HSK 4–7 exam writing formats (see §3).
 - **Optional pace benchmarks (W5)**: Syllabus handwriting speed benchmarks (≥10 / ≥15 / ≥20 chars/min for HSK 1–3) are omitted from the default launcher and summary views to reduce visual clutter, and never affect SRS ratings.
-- **Stroke-order strip layout**: `cols = n > 8 ? Math.ceil(n / 2) : n` (1 row for `<= 8` strokes, 2 balanced rows for `9..16` strokes, e.g. `选` 9 strokes = 5+4; capped at 8 columns per row with a 3rd row for `> 16` strokes).
+- **Stroke-order strip layout**: `cols = n > 8 ? Math.ceil(n / 2) : Math.max(5, n)` (1 row of 5–8 columns for `<= 8` strokes so low-stroke characters stay compact, 2 balanced rows for `9..16` strokes, e.g. `选` 9 strokes = 5+4; capped at 8 columns per row with a 3rd row for `> 16` strokes).
 
 ---
 
 ## 8. Audio Needs
 
-All audio is pre-generated via the product owner's **ElevenLabs** account (no TTS calls are made in the prototypes). Every play button follows one behaviour (`docs/hsk-alignment.md` §3): shows **"Playing…"** while the clip plays, offers a **`0.75×`** slow button, allows only one active clip at a time, and clears all timers/audio on unmount.
+All audio is pre-generated via the product owner's **ElevenLabs** account (no TTS calls are made in the prototypes). Every play button follows one behaviour (`docs/hsk-alignment.md` §3): shows **"Playing…"** while the clip plays, offers a **`0.75×`** slow button, allows only one active clip at a time, and clears all timers/audio on unmount. Unrecorded lines fall back cleanly to a silent timer without errors.
 
-| Item | Text Spoken | Voice Type | Speed Variants | Generation Mode | Used On |
-|---|---|---|---|---|---|
-| **Character pronunciation** | Single Chinese character (e.g. `选 · xuǎn`, `答 · dá`, `练 · liàn`, `安 · ān`, `定 · dìng`) with clear tone contour | Native Mandarin (Standard Putonghua), clear studio voice matching Vocabulary & Listening | Normal (`1×`) + Slow (`0.75×`) | **Pre-generated** batch for all 1,200 handwriting characters (plus recognition characters on demand), cached offline | `WritingTrace`, `WritingRecall` |
-| **Example word pronunciation** *(optional)* | Level-appropriate 2-character compound from `characters.json` `examples` (e.g. `选择 · xuǎnzé`, `回答 · huídá`, `练习 · liànxí`) | Same Mandarin voice | Normal (`1×`) + Slow (`0.75×`) | **Pre-generated** (shared directly with Vocabulary word audio) | `WritingTrace`, `WritingRecall` (optional second tap / example audio) |
+### 8.1 Existing Prototype Recordings (Kept Unchanged)
+
+| Text | Voice | Screen |
+|---|---|---|
+| `选` | Yun | `WritingTrace` |
+| `请选择一个地方。` | Yun | `WritingRecall` (used by `选` and `择`) |
+
+### 8.2 New Prototype Lines to Record (HSK 1–3)
+
+Voice: **Yun** (female, standard Beijing Mandarin) at `1×` (slow `0.75×` is played client-side via `playbackRate` with `preservesPitch = true`).
+
+#### Single characters (`WritingTrace` — 43 new lines, 43 Chinese characters)
+
+| Text | Pinyin (for polyphone check) | Voice | Screen |
+|---|---|---|---|
+| `学` | xué | Yun | `WritingTrace` |
+| `写` | xiě | Yun | `WritingTrace` |
+| `说` | shuō | Yun | `WritingTrace` |
+| `好` | hǎo | Yun | `WritingTrace` |
+| `人` | rén | Yun | `WritingTrace` |
+| `八` | bā | Yun | `WritingTrace` |
+| `几` | jǐ | Yun | `WritingTrace` |
+| `儿` | ér | Yun | `WritingTrace` |
+| `日` | rì | Yun | `WritingTrace` |
+| `口` | kǒu | Yun | `WritingTrace` |
+| `叫` | jiào | Yun | `WritingTrace` |
+| `可` | kě | Yun | `WritingTrace` |
+| `女` | nǚ | Yun | `WritingTrace` |
+| `家` | jiā | Yun | `WritingTrace` |
+| `字` | zì | Yun | `WritingTrace` |
+| `看` | kàn | Yun | `WritingTrace` |
+| `读` | dú | Yun | `WritingTrace` |
+| `比` | bǐ | Yun | `WritingTrace` |
+| `地` | de *(neutral adverb marker)* | Yun | `WritingTrace` |
+| `过` | guò | Yun | `WritingTrace` |
+| `为` | wèi | Yun | `WritingTrace` |
+| `长` | cháng *(long)* | Yun | `WritingTrace` |
+| `爱` | ài | Yun | `WritingTrace` |
+| `准` | zhǔn | Yun | `WritingTrace` |
+| `备` | bèi | Yun | `WritingTrace` |
+| `答` | dá | Yun | `WritingTrace` |
+| `练` | liàn | Yun | `WritingTrace` |
+| `安` | ān | Yun | `WritingTrace` |
+| `定` | dìng | Yun | `WritingTrace` |
+| `变` | biàn | Yun | `WritingTrace` |
+| `化` | huà | Yun | `WritingTrace` |
+| `心` | xīn | Yun | `WritingTrace` |
+| `必` | bì | Yun | `WritingTrace` |
+| `力` | lì | Yun | `WritingTrace` |
+| `办` | bàn | Yun | `WritingTrace` |
+| `目` | mù | Yun | `WritingTrace` |
+| `海` | hǎi | Yun | `WritingTrace` |
+| `河` | hé | Yun | `WritingTrace` |
+| `法` | fǎ | Yun | `WritingTrace` |
+| `纸` | zhǐ | Yun | `WritingTrace` |
+| `择` | zé | Yun | `WritingTrace` |
+| `环` | huán | Yun | `WritingTrace` |
+| `境` | jìng | Yun | `WritingTrace` |
+
+#### Recall sentences (`WritingRecall` — 21 new lines, 113 Chinese characters / 134 incl. punctuation)
+
+| Text | Chars covered | Voice | Screen | Hanzi |
+|---|---|---|---|---|
+| `我学写汉字。` | 学, 写, 字 | Yun | `WritingRecall` | 5 |
+| `他说汉语。` | 说 | Yun | `WritingRecall` | 4 |
+| `我家有八口人。` | 家, 八, 口, 人 | Yun | `WritingRecall` | 6 |
+| `女儿几岁了？` | 女, 儿, 几 | Yun | `WritingRecall` | 5 |
+| `星期日我看书。` | 日, 看 | Yun | `WritingRecall` | 6 |
+| `我可以叫他吗？` | 可, 叫 | Yun | `WritingRecall` | 6 |
+| `我喜欢读书。` | 读 | Yun | `WritingRecall` | 5 |
+| `这个比那个长。` | 比, 长 | Yun | `WritingRecall` | 5 |
+| `他高兴地走过去。` | 地, 过 | Yun | `WritingRecall` | 7 |
+| `因为下雨，我没去。` | 为 | Yun | `WritingRecall` | 6 |
+| `我准备好了。` | 准, 备 | Yun | `WritingRecall` | 5 |
+| `请练习回答。` | 练, 答 | Yun | `WritingRecall` | 5 |
+| `这里很安静。` | 安 | Yun | `WritingRecall` | 5 |
+| `我决定明天去。` | 定 | Yun | `WritingRecall` | 5 |
+| `这里变化很大。` | 变, 化 | Yun | `WritingRecall` | 6 |
+| `你必须小心。` | 必, 心 | Yun | `WritingRecall` | 5 |
+| `努力想办法。` | 力, 办, 法 | Yun | `WritingRecall` | 5 |
+| `这个节目很好。` | 目 | Yun | `WritingRecall` | 6 |
+| `海比河大。` | 海, 河 | Yun | `WritingRecall` | 4 |
+| `请给我一张纸。` | 纸 | Yun | `WritingRecall` | 6 |
+| `这里环境很好。` | 环, 境 | Yun | `WritingRecall` | 6 |
+
+**Total new audio to record:** **64 lines** — **156 Chinese characters** (177 characters including sentence-ending `。`/`？`), within the 180-character budget.
 
 - **No real-time TTS required** for Writing — the character list is finite and deterministic, enabling instant offline playback.
-- **Polyphonic characters (`多音字 · duōyīnzì`)**: Pre-generation must pass pinyin/context hints and verify polyphonic characters manually (e.g. `重` *zhòng* in `重要 · zhòngyào` [HSK 3] vs *chóng* in `重复 · chóngfù` [HSK 4]; `长` *cháng* in `长` [HSK 2] vs *zhǎng* in `长大 · zhǎngdà` [HSK 3]).
+- **Polyphonic characters (`多音字 · duōyīnzì`)**: Pre-generation must pass pinyin/context hints and verify polyphonic characters manually (e.g. `地` *de* vs *dì*; `长` *cháng* in `长` [HSK 2] vs *zhǎng* in `长大 · zhǎngdà` [HSK 3]; `好` *hǎo* vs *hào*; `为` *wèi* vs *wéi*; `看` *kàn* vs *kān*).
 
 ---
 

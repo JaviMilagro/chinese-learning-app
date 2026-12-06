@@ -32,7 +32,7 @@ a{color:#A8451B}a:hover{color:#863512}
 <span style="font-size: 11px; font-weight: 600; color: #A8451B; letter-spacing: .06em">{{quizLevelUpper}} · QUICK QUIZ</span>
 <h1 style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 21px; font-weight: 600">Quiz results</h1>
 </div>
-<span style="padding: 6px 11px; border-radius: 14px; background: rgba(255,255,255,.85); font: 600 12px Inter, sans-serif; color: #57526B">2m 40s</span>
+<span style="padding: 6px 11px; border-radius: 14px; background: rgba(255,255,255,.85); font: 600 12px Inter, sans-serif; color: #57526B">{{elapsedText}}</span>
 </header>
 
 <section style="background: #FFFFFF; border-radius: 22px; padding: 13px 15px; display: flex; align-items: center; gap: 14px; box-shadow: 0 8px 24px rgba(210,105,58,.12)">
@@ -140,7 +140,28 @@ function passRuleWords(bp) {
     ? { label: 'Pass mark', value: line, short: 'Pass ≥ ' + bp.passScore, target: 'pass', met: 'Passed', tone: TONE_PASS }
     : { label: 'App benchmark', value: line + ' (no official pass)', short: 'Benchmark ≥ ' + bp.passScore, target: 'benchmark', met: 'Benchmark met', tone: TONE_PASS };
 }
-var LEVELS = [
+// What an earlier screen picked (level, clip, topic, word…), handed over in browser storage under 'hskApp.<key>'
+// because every canvas screen keeps its own state (docs/code-standards.md §6 rule 2). Returns null when nothing
+// was picked or storage is blocked or unreadable; the screen then opens on its default.
+function readSession(key) {
+  try {
+    var raw = window.localStorage.getItem('hskApp.' + key);
+    return raw === null ? null : JSON.parse(raw);
+  } catch (e) {
+    return null;
+  }
+}
+// Calls onChange(value) when another screen changes the key while this one stays mounted (canvas view). Returns unwatch().
+function watchSession(key, onChange) {
+  if (typeof window === 'undefined' || !window.addEventListener) return function () {};
+  var listener = function (e) {
+    if (e.key === 'hskApp.' + key) onChange(readSession(key));
+  };
+  window.addEventListener('storage', listener);
+  return function () { window.removeEventListener('storage', listener); };
+}
+var TESTME_PROFILE_LEVEL = 3; // session fixture: set by Onboarding (the learner's level)
+var TESTME_LEVELS = [
   { level: 1, label: 'HSK 1', words: 300 },
   { level: 2, label: 'HSK 2', words: 500 },
   { level: 3, label: 'HSK 3', words: 1000 },
@@ -149,65 +170,248 @@ var LEVELS = [
   { level: 6, label: 'HSK 6', words: 5400 },
   { level: 7, label: 'HSK 7–9', words: 11000 }
 ];
-var QUIZ_LEVEL = 3; // session fixture: set by TestMe.dc.html
-function levelById(id) {
-  var l = LEVELS.find(function (x) { return x.level === id; });
-  if (!l) throw new Error('Unknown HSK level: ' + id);
-  return l;
-}
-var QUIZ_PASS = EXAM_PASS[QUIZ_LEVEL];
-var PASS_PCT = passPctOf(QUIZ_PASS.maxScore, QUIZ_PASS.passScore);
-var RING_RADIUS = 31;
-var RING_CIRC = +(2 * Math.PI * RING_RADIUS).toFixed(1);
-var SKILL_RESULTS = [
-  { name: 'Listening', correct: 2, total: 2 },
-  { name: 'Reading & Vocab', correct: 2, total: 3 },
-  { name: 'Grammar & Order', correct: 2, total: 3 },
-  { name: 'Chars & Writing', correct: 1, total: 2 }
-];
-var MISSED_ITEMS = [
-  { id: 'huozhe', word: '或者', pinyin: 'huòzhě', tag: 'Grammar', grammarId: 'G3-029', relatedGrammarId: 'G2-056', dest: 'retest',
-    note: 'Picked 还是 (háishi) — 或者 (huòzhě) links alternatives in statements; 还是 (háishi) is for choice questions.' },
-  { id: 'jing', word: '净', pinyin: 'jìng', tag: 'Character', dest: 'writing',
-    note: 'Picked 静 (jìng, quiet) — 干净 (gānjìng, clean) uses 净 (jìng, ice radical 冫 liǎngdiǎnshuǐ).' },
-  { id: 'jueding', word: '决定', pinyin: 'juédìng', tag: 'Word', dest: 'vocab',
-    note: 'Picked 解决 (jiějué, to solve) — 决定 (juédìng) means "to decide" on an action.' }
-];
-var ROUTE_LABELS = {
+var TESTME_BLUEPRINTS = {
+  1: {
+    listenPlays: 2, transferMin: 3, computerOnly: false, readingPinyin: true,
+    pinyinRule: 'Pinyin shown',
+    pinyinDetail: 'Pinyin appears above printed Chinese, not on pictures.',
+    sections: [
+      { id: 'L', name: 'Listening', items: 20, min: 12, approx: true },
+      { id: 'R', name: 'Reading', items: 20, min: 20, approx: false }
+    ],
+    miniSections: [
+      { id: 'L', name: 'Listening', items: 6, min: 4, approx: true },
+      { id: 'R', name: 'Reading', items: 6, min: 6, approx: false }
+    ]
+  },
+  2: {
+    listenPlays: 2, transferMin: 3, computerOnly: false, readingPinyin: true,
+    pinyinRule: 'Pinyin shown',
+    pinyinDetail: 'Pinyin appears above all printed Chinese.',
+    sections: [
+      { id: 'L', name: 'Listening', items: 25, min: 17, approx: true },
+      { id: 'R', name: 'Reading', items: 25, min: 25, approx: false },
+      { id: 'W', name: 'Writing', items: 10, min: 10, approx: false }
+    ],
+    miniSections: [
+      { id: 'L', name: 'Listening', items: 7, min: 5, approx: true },
+      { id: 'R', name: 'Reading', items: 7, min: 7, approx: false },
+      { id: 'W', name: 'Writing', items: 3, min: 3, approx: false }
+    ]
+  },
+  3: {
+    listenPlays: 2, transferMin: 5, computerOnly: false, readingPinyin: false,
+    pinyinRule: 'Pinyin on character gaps only',
+    pinyinDetail: 'No pinyin in Listening, Reading, or sentences — only above character gaps.',
+    sections: [
+      { id: 'L', name: 'Listening', items: 30, min: 23, approx: true },
+      { id: 'R', name: 'Reading', items: 30, min: 30, approx: false },
+      { id: 'W', name: 'Writing', items: 10, min: 20, approx: false }
+    ],
+    miniSections: [
+      { id: 'L', name: 'Listening', items: 8, min: 6, approx: true },
+      { id: 'R', name: 'Reading', items: 8, min: 8, approx: false },
+      { id: 'W', name: 'Writing', items: 4, min: 6, approx: false }
+    ]
+  },
+  4: {
+    listenPlays: 1, transferMin: 5, computerOnly: false, readingPinyin: false,
+    pinyinRule: 'No pinyin',
+    pinyinDetail: 'No pinyin anywhere in the exam.',
+    sections: [
+      { id: 'L', name: 'Listening', items: 32, min: 20, approx: true },
+      { id: 'R', name: 'Reading', items: 32, min: 30, approx: false },
+      { id: 'W', name: 'Writing', items: 6, min: 25, approx: false }
+    ],
+    miniSections: [
+      { id: 'L', name: 'Listening', items: 8, min: 5, approx: true },
+      { id: 'R', name: 'Reading', items: 8, min: 8, approx: false },
+      { id: 'W', name: 'Writing', items: 3, min: 8, approx: false }
+    ]
+  },
+  5: {
+    listenPlays: 1, transferMin: 5, computerOnly: false, readingPinyin: false,
+    pinyinRule: 'No pinyin',
+    pinyinDetail: 'No pinyin anywhere in the exam.',
+    sections: [
+      { id: 'L', name: 'Listening', items: 35, min: 25, approx: true },
+      { id: 'R', name: 'Reading', items: 35, min: 35, approx: false },
+      { id: 'W', name: 'Writing', items: 2, min: 40, approx: false }
+    ],
+    miniSections: [
+      { id: 'L', name: 'Listening', items: 9, min: 7, approx: true },
+      { id: 'R', name: 'Reading', items: 9, min: 9, approx: false },
+      { id: 'W', name: 'Writing', items: 2, min: 12, approx: false }
+    ]
+  },
+  6: {
+    listenPlays: 1, transferMin: 5, computerOnly: false, readingPinyin: false,
+    pinyinRule: 'No pinyin',
+    pinyinDetail: 'No pinyin anywhere in the exam.',
+    sections: [
+      { id: 'L', name: 'Listening', items: 40, min: 30, approx: true },
+      { id: 'R', name: 'Reading', items: 40, min: 40, approx: false },
+      { id: 'W', name: 'Writing', items: 2, min: 45, approx: false }
+    ],
+    miniSections: [
+      { id: 'L', name: 'Listening', items: 10, min: 8, approx: true },
+      { id: 'R', name: 'Reading', items: 10, min: 10, approx: false },
+      { id: 'W', name: 'Writing', items: 2, min: 14, approx: false }
+    ]
+  },
+  7: {
+    listenPlays: 1, transferMin: 0, computerOnly: true, readingPinyin: false,
+    pinyinRule: 'No pinyin',
+    pinyinDetail: 'No pinyin anywhere in the exam.',
+    sections: [
+      { id: 'L', name: 'Listening', items: 40, min: 33, approx: true },
+      { id: 'R', name: 'Reading', items: 40, min: 50, approx: false },
+      { id: 'W', name: 'Writing', items: 2, min: 55, approx: false },
+      { id: 'T', name: 'Translation', items: 4, min: 42, approx: true },
+      { id: 'S', name: 'Speaking', items: 5, min: 20, approx: true }
+    ],
+    miniSections: [
+      { id: 'L', name: 'Listening', items: 10, min: 9, approx: true },
+      { id: 'R', name: 'Reading', items: 10, min: 13, approx: false },
+      { id: 'W', name: 'Writing', items: 1, min: 14, approx: false },
+      { id: 'T', name: 'Translation', items: 2, min: 9, approx: true },
+      { id: 'S', name: 'Speaking', items: 1, min: 5, approx: true }
+    ]
+  }
+};
+var TESTME_ROUTE_LABELS = {
   vocab:   { idle: 'Save to Vocabulary', done: 'Saved to Vocabulary ✓', name: 'Vocabulary' },
   writing: { idle: 'Add to Writing',     done: 'Added to Writing ✓',    name: 'Writing' },
   retest:  { idle: 'Add to Retest',      done: 'Added to Retest ✓',     name: 'Retest' }
 };
+var TESTME_LAST_QUIZZES = {
+  1: {
+    level: 1,
+    elapsedSec: 115,
+    skills: [
+      { name: 'Listening', correct: 2, total: 2 },
+      { name: 'Reading & Vocab', correct: 3, total: 3 },
+      { name: 'Pinyin & Tones', correct: 2, total: 3 },
+      { name: 'Sentences', correct: 1, total: 2 }
+    ],
+    missed: [
+      { id: 'h1_meiyou', word: '没有', pinyin: 'méiyǒu', tag: 'Sentences', grammarId: 'G1-020', dest: 'retest',
+        note: 'Picked 不 (bù) — use 没有 (méiyǒu) to negate past actions like 昨天没有去 (zuótiān méiyǒu qù).' },
+      { id: 'h1_ban', word: '半', pinyin: 'bàn', tag: 'Pinyin & Tones', dest: 'vocab',
+        note: 'Picked 百 (bǎi, hundred) — 九点半 (jiǔ diǎn bàn) means half past nine.' }
+    ],
+    initialSent: { h1_meiyou: true, h1_ban: false }
+  },
+  2: {
+    level: 2,
+    elapsedSec: 140,
+    skills: [
+      { name: 'Listening', correct: 2, total: 2 },
+      { name: 'Reading & Vocab', correct: 2, total: 3 },
+      { name: 'Pinyin & Tones', correct: 2, total: 3 },
+      { name: 'Sentences', correct: 1, total: 2 }
+    ],
+    missed: [
+      { id: 'h2_danshi', word: '但是', pinyin: 'dànshì', tag: 'Sentences', grammarId: 'G2-069', dest: 'retest',
+        note: 'Picked 所以 (suǒyǐ) — 虽然 (suīrán, although) pairs with 但是 (dànshì, but).' },
+      { id: 'h2_guo', word: '过', pinyin: 'guò', tag: 'Character', dest: 'writing',
+        note: 'Picked 国 (guó, country) — 过年 (guònián) uses 过 (guò, HSK 2 handwriting).' },
+      { id: 'h2_bi', word: '比', pinyin: 'bǐ', tag: 'Word', dest: 'vocab',
+        note: 'Picked 从 (cóng, from) — 比 (bǐ) compares two things: 今天比昨天冷 (jīntiān bǐ zuótiān lěng).' }
+    ],
+    initialSent: { h2_danshi: true, h2_guo: false, h2_bi: false }
+  },
+  3: {
+    level: 3,
+    elapsedSec: 160,
+    skills: [
+      { name: 'Listening', correct: 2, total: 2 },
+      { name: 'Reading & Vocab', correct: 2, total: 3 },
+      { name: 'Grammar & Order', correct: 2, total: 3 },
+      { name: 'Chars & Writing', correct: 1, total: 2 }
+    ],
+    missed: [
+      { id: 'huozhe', word: '或者', pinyin: 'huòzhě', tag: 'Grammar', grammarId: 'G3-029', relatedGrammarId: 'G2-056', dest: 'retest',
+        note: 'Picked 还是 (háishi) — 或者 (huòzhě) links alternatives in statements; 还是 (háishi) is for choice questions.' },
+      { id: 'jing', word: '净', pinyin: 'jìng', tag: 'Character', dest: 'writing',
+        note: 'Picked 静 (jìng, quiet) — 干净 (gānjìng, clean) uses 净 (jìng, ice radical 冫 liǎngdiǎnshuǐ).' },
+      { id: 'jueding', word: '决定', pinyin: 'juédìng', tag: 'Word', dest: 'vocab',
+        note: 'Picked 解决 (jiějué, to solve) — 决定 (juédìng) means "to decide" on an action.' }
+    ],
+    initialSent: { huozhe: true, jing: false, jueding: false }
+  }
+};
+function testMeLevelById(id) {
+  var l = TESTME_LEVELS.find(function (x) { return x.level === id; });
+  if (!l) throw new Error('Unknown HSK level: ' + id);
+  return l;
+}
+function testMeReadLevel(fallback) {
+  var raw = readSession('testMe.level');
+  var fb = fallback !== undefined ? fallback : TESTME_PROFILE_LEVEL;
+  return (typeof raw === 'number' && TESTME_BLUEPRINTS[raw]) ? raw : fb;
+}
+function testMeFmtElapsed(sec) {
+  var m = Math.floor(sec / 60);
+  var s = sec % 60;
+  return m + 'm ' + (s < 10 ? '0' : '') + s + 's';
+}
+var RING_RADIUS = 31;
+var RING_CIRC = +(2 * Math.PI * RING_RADIUS).toFixed(1);
+function resultsLevelOf() {
+  var lv = testMeReadLevel(TESTME_PROFILE_LEVEL);
+  return TESTME_LAST_QUIZZES[lv] ? lv : TESTME_PROFILE_LEVEL;
+}
 class Component extends DCLogic {
   constructor(p) {
     super(p);
-    this.state = { sent: { huozhe: true, jing: false, jueding: false }, skillsOpen: false };
+    var lv = resultsLevelOf();
+    this.unwatchLevel = null;
+    this.state = {
+      level: lv,
+      sent: Object.assign({}, TESTME_LAST_QUIZZES[lv].initialSent),
+      skillsOpen: false
+    };
     this.toggleSkills = () => this.setState({ skillsOpen: !this.state.skillsOpen });
     this.sendAll = () => {
-      if (MISSED_ITEMS.every((m) => !!this.state.sent[m.id])) return;
+      var missed = TESTME_LAST_QUIZZES[this.state.level].missed;
+      if (missed.every((m) => !!this.state.sent[m.id])) return;
       var next = {};
-      MISSED_ITEMS.forEach((m) => { next[m.id] = true; });
+      missed.forEach((m) => { next[m.id] = true; });
       this.setState({ sent: next });
     };
   }
+  componentDidMount() {
+    var self = this;
+    this.unwatchLevel = watchSession('testMe.level', function () {
+      var lv = resultsLevelOf();
+      self.setState({ level: lv, sent: Object.assign({}, TESTME_LAST_QUIZZES[lv].initialSent), skillsOpen: false });
+    });
+  }
+  componentWillUnmount() {
+    if (this.unwatchLevel) this.unwatchLevel();
+  }
   renderVals() {
     var self = this, st = this.state;
+    var quiz = TESTME_LAST_QUIZZES[st.level];
+    var quizPass = EXAM_PASS[st.level];
+    var passPct = passPctOf(quizPass.maxScore, quizPass.passScore);
     var totalCorrect = 0, totalItems = 0;
-    var skills = SKILL_RESULTS.map(function (sk) {
+    var skills = quiz.skills.map(function (sk) {
       totalCorrect += sk.correct;
       totalItems += sk.total;
       var pct = Math.round((sk.correct / sk.total) * 100);
-      var tone = scoreTone(pct, PASS_PCT);
+      var tone = scoreTone(pct, passPct);
       return { name: sk.name, score: sk.correct + ' / ' + sk.total, pct: pct + '%', bar: tone.bar, color: tone.text };
     });
     var scorePct = Math.round((totalCorrect / totalItems) * 100);
-    var benchTone = scoreTone(scorePct, PASS_PCT);
+    var benchTone = scoreTone(scorePct, passPct);
     var ringOffset = (RING_CIRC * (1 - scorePct / 100)).toFixed(1);
     var sentCount = 0;
-    var missed = MISSED_ITEMS.map(function (m) {
+    var missed = quiz.missed.map(function (m) {
       var on = !!st.sent[m.id];
       if (on) sentCount++;
-      var route = ROUTE_LABELS[m.dest];
+      var route = TESTME_ROUTE_LABELS[m.dest];
       var aria = (on ? 'Remove ' : 'Add ') + m.word + (on ? ' from ' : ' to ') + route.name;
       return {
         word: m.word, pinyin: m.pinyin, tag: m.tag, note: m.note,
@@ -222,29 +426,30 @@ class Component extends DCLogic {
         }
       };
     });
-    var pending = MISSED_ITEMS.length - sentCount;
+    var pending = quiz.missed.length - sentCount;
     var allSent = pending === 0;
     var allLabel = allSent ? 'All missed items saved ✓' : 'Save all missed items';
     return {
+      elapsedText: testMeFmtElapsed(quiz.elapsedSec),
       scorePct: scorePct,
       ringCirc: RING_CIRC,
       ringOffset: ringOffset,
-      scoreDetail: totalCorrect + ' of ' + totalItems + ' correct · ' + MISSED_ITEMS.length + ' missed',
-      benchmarkLabel: PASS_PCT === null
-        ? passRuleWords(QUIZ_PASS).met
-        : ((scorePct >= PASS_PCT ? 'At or above ' : 'Below ') + levelById(QUIZ_LEVEL).label + ' ' + passRuleWords(QUIZ_PASS).label.toLowerCase() + ' (' + PASS_PCT + '%)'),
-      quizLevelUpper: levelById(QUIZ_LEVEL).label.toUpperCase(),
+      scoreDetail: totalCorrect + ' of ' + totalItems + ' correct · ' + quiz.missed.length + ' missed',
+      benchmarkLabel: passPct === null
+        ? passRuleWords(quizPass).met
+        : ((scorePct >= passPct ? 'At or above ' : 'Below ') + testMeLevelById(st.level).label + ' ' + passRuleWords(quizPass).label.toLowerCase() + ' (' + passPct + '%)'),
+      quizLevelUpper: testMeLevelById(st.level).label.toUpperCase(),
       benchmarkBg: benchTone.bg,
       benchmarkCol: benchTone.text,
       skillsOpen: st.skillsOpen,
       toggleSkills: this.toggleSkills,
       skillsChevron: st.skillsOpen ? 'rotate(180deg)' : 'none',
       skills: skills,
-      missedHeading: 'ITEMS MISSED · ' + MISSED_ITEMS.length,
+      missedHeading: 'ITEMS MISSED · ' + quiz.missed.length,
       missed: missed,
       allSent: allSent,
       sendAll: this.sendAll,
-      queueStatus: sentCount + ' of ' + MISSED_ITEMS.length + ' saved',
+      queueStatus: sentCount + ' of ' + quiz.missed.length + ' saved',
       queueStatusColor: sentCount ? '#176646' : '#57526B',
       allLabel: allLabel,
       allBg: allSent ? '#E3F4EB' : '#FFFFFF',

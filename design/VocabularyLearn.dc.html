@@ -94,10 +94,12 @@ a{color:#1E5C99}a:hover{color:#164575}
 <div style="border-top: 1px solid #EEF4FA; padding-top: 11px; display: flex; flex-direction: column; gap: 5px">
 <div style="display: flex; align-items: center; justify-content: space-between; gap: 10px">
 <span style="font-size: 11px; font-weight: 600; color: #55516A; letter-spacing: .06em">EXAMPLE SENTENCE</span>
+<sc-if value="{{hasSentAudio}}" hint-placeholder-val="{{ true }}">
 <button type="button" onClick="{{playSentence}}" aria-pressed="{{isSentencePlaying}}" aria-label="{{sentAria}}" style="height: 44px; padding: 0 12px; flex-shrink: 0; border-radius: 22px; border: 0; background: {{sentBg}}; color: {{sentColor}}; font: 600 12px Inter, sans-serif; display: flex; align-items: center; gap: 6px; cursor: pointer">
 <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="{{sentColor}}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9H4z"></path><path d="M16.5 8.5a5 5 0 0 1 0 7"></path></svg>
 <span>{{sentLabel}}</span>
 </button>
+</sc-if>
 </div>
 <p style="margin: 0; font-family: 'Noto Sans SC', sans-serif; font-size: 16.5px; line-height: 1.42; color: #2A2640">{{exBefore}}<strong style="color: #1E5C99; font-weight: 600">{{word}}</strong>{{exAfter}}</p>
 <p style="margin: 0; font-size: 12.5px; font-weight: 500; line-height: 1.38; color: #1E5C99">{{exPinyin}}</p>
@@ -176,7 +178,7 @@ a{color:#1E5C99}a:hover{color:#164575}
 
 <div style="display: flex; flex-direction: column; gap: 10px; flex-shrink: 0">
 <a href="Vocabulary.dc.html" style="height: 52px; border-radius: 17px; background: #256DB0; color: #FFFFFF; text-decoration: none; display: flex; align-items: center; justify-content: center; font: 600 16px Inter, sans-serif; box-shadow: 0 4px 14px rgba(37,109,176,.26)">Back to Vocabulary</a>
-<a href="VocabularyReview.dc.html" style="height: 46px; border-radius: 16px; background: rgba(255,255,255,0.88); border: 1.5px solid #CFE3F6; color: #1E5C99; text-decoration: none; display: flex; align-items: center; justify-content: center; font: 600 14px Inter, sans-serif">Review due words</a>
+<a href="VocabularyReview.dc.html" onClick="{{openReview}}" style="height: 46px; border-radius: 16px; background: rgba(255,255,255,0.88); border: 1.5px solid #CFE3F6; color: #1E5C99; text-decoration: none; display: flex; align-items: center; justify-content: center; font: 600 14px Inter, sans-serif">Review due words</a>
 </div>
 
 </div>
@@ -185,19 +187,6 @@ a{color:#1E5C99}a:hover{color:#164575}
 </div>
 </x-dc>
 <script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
-// Recorded clips (ElevenLabs, voice Yun, uploaded to the canvas), keyed by the Chinese text they say.
-var AUDIO_SRC = {
-  '过去': '/_blob/b6eeb86504c095e21d4b15c5d7887fca',
-  '见面': '/_blob/a4166b02858502e83ae1d97e047f20de',
-  '字典': '/_blob/b78bca28f949c84a0dc12633ecb6aa3f',
-  '决定': '/_blob/fccb9c87eac438a2511dc975e8ec3834',
-  '环境': '/_blob/c59d630e061a60bc83c3831d4f55a662',
-  '过去我住得很远，现在住在学校附近。': '/_blob/5a92d94200ede24ab491c7e684fde127',
-  '我们明天上午十点在公园见面。': '/_blob/063a4316a1b0c072e12411ff1dfd2e60',
-  '我买了一本新的汉语字典。': '/_blob/e5b5c067a2d214dc5d7edb3b844908bf',
-  '我决定明年去中国工作。': '/_blob/146a689a3587b8378bc37cf9ca6ce8a6',
-  '这个图书馆的环境非常安静。': '/_blob/19579203d41ca12b2d72f3ed0de3ea0b'
-};
 // Plays a recorded clip at the given rate and calls done() when it ends. With no clip, or when the
 // browser blocks playback, it waits fallbackMs instead, so the button still resets. Returns cancel().
 function playRecorded(src, rate, fallbackMs, done) {
@@ -221,80 +210,555 @@ function playRecorded(src, rate, fallbackMs, done) {
   }
   return function cancel() { over = true; stop(); };
 }
+// What an earlier screen picked (level, clip, topic, word…), handed over in browser storage under 'hskApp.<key>'
+// because every canvas screen keeps its own state (docs/code-standards.md §6 rule 2). Returns null when nothing
+// was picked or storage is blocked or unreadable; the screen then opens on its default.
+function readSession(key) {
+  try {
+    var raw = window.localStorage.getItem('hskApp.' + key);
+    return raw === null ? null : JSON.parse(raw);
+  } catch (e) {
+    return null;
+  }
+}
+// Hands a pick to the screens that follow; null clears it. Blocked storage just means they open on their default.
+function writeSession(key, value) {
+  try {
+    if (value === null) window.localStorage.removeItem('hskApp.' + key);
+    else window.localStorage.setItem('hskApp.' + key, JSON.stringify(value));
+  } catch (e) {
+    // Storage unavailable: nothing to hand over.
+  }
+}
+// Calls onChange(value) when another screen changes the key while this one stays mounted (canvas view). Returns unwatch().
+function watchSession(key, onChange) {
+  if (typeof window === 'undefined' || !window.addEventListener) return function () {};
+  var listener = function (e) {
+    if (e.key === 'hskApp.' + key) onChange(readSession(key));
+  };
+  window.addEventListener('storage', listener);
+  return function () { window.removeEventListener('storage', listener); };
+}
+var VOCAB_PROFILE_LEVEL = 3; // session fixture: set by Onboarding (the learner's level)
+var VOCAB_LEVELS = [
+  { level: 1, label: 'HSK 1', words: 300 },
+  { level: 2, label: 'HSK 2', words: 500 },
+  { level: 3, label: 'HSK 3', words: 1000 },
+  { level: 4, label: 'HSK 4', words: 2000 },
+  { level: 5, label: 'HSK 5', words: 3600 },
+  { level: 6, label: 'HSK 6', words: 5400 },
+  { level: 7, label: 'HSK 7–9', words: 11000 }
+];
+// Recorded clips (ElevenLabs, voice Yun, uploaded to the canvas), keyed by the Chinese text they say.
+// Lines without an entry run on playRecorded's fallback timer until recorded (docs/vocabulary.md §8).
+var VOCAB_AUDIO_SRC = {
+  '谢谢': '/_blob/7860df99aa2fbd78ae8edaa289af7c92',
+  '朋友': '/_blob/8e10537dc0657357134913388f4a20e8',
+  '睡觉': '/_blob/2c263ca76014acc69a2e19aea683c3fd',
+  '老师': '/_blob/e0611cf15910dd56b0f62507bfb36278',
+  '工作': '/_blob/dc56efe52f4f36d86347d5e8e29d46fa',
+  '站': '/_blob/a0e698f9e715d8cb5c97a3888cc45622',
+  '花': '/_blob/5a9ea901461d3e4cd27670d173f6ad86',
+  '旅游': '/_blob/331bf695f8839c4879755b72d283809e',
+  '帮忙': '/_blob/bce5687e4ae44433000d8b2675454313',
+  '准备': '/_blob/efaaa83aeec9a40249de9f97be3b0a8a',
+  '过去': '/_blob/b6eeb86504c095e21d4b15c5d7887fca',
+  '见面': '/_blob/a4166b02858502e83ae1d97e047f20de',
+  '字典': '/_blob/b78bca28f949c84a0dc12633ecb6aa3f',
+  '决定': '/_blob/fccb9c87eac438a2511dc975e8ec3834',
+  '环境': '/_blob/c59d630e061a60bc83c3831d4f55a662',
+  '天气': '/_blob/4cbe7d881052cb41c7e5dea8a2c780eb',
+  '说话': '/_blob/53c714ea6d97046b0468c444dd737fd7',
+  '衣服': '/_blob/10e6c8e46e3afea6661638db5306d370',
+  '学习': '/_blob/e8310e79c61a2d312369a37fd34f3f5a',
+  '书': '/_blob/85cea7cacb3423cf737043f73df181cd',
+  '公司': '/_blob/d16e7417c984e0e6824ce13003e98b4d',
+  '茶': '/_blob/208c2b28e84927082cf6c1c019824eaf',
+  '饺子': '/_blob/f19e47017b5458b314f19d8269235865',
+  '介绍': '/_blob/41ae5b93e689b97bb5b4153577c37ae9',
+  '咖啡': '/_blob/9dffe836c0ef95470605cd1595cf03c8',
+  '地铁': '/_blob/37d20889e48c180d6d292e668b98feaf',
+  '游泳': '/_blob/e75545cc7c16023e45a43502f853e009',
+  '考试': '/_blob/bf49591fe866b40cc1f819f1e6da03e3',
+  '事情': '/_blob/65f60772b172f3d70058237254aac3dc',
+  '过年': '/_blob/fe11dc2b5d4a4f61849e92531f52b28b',
+  '姓': '/_blob/7915b22160c8a9cc989ab965d8038975',
+  '习惯': '/_blob/9bb252f05c7f5346136616fdc5320cab',
+  '方便': '/_blob/b7e1002ee61bc2cbac87b8a51de43607',
+  '洗澡': '/_blob/982fe356e334c3398a75977d587c3efd',
+  '地图': '/_blob/ff50bc198f1dfcff0e193e933f6b2f75',
+  '伞': '/_blob/8260d4609182819f6077b7425cbec581',
+  '行李': '/_blob/e4ef1d5f43c2db8c79df4a97ccde4463',
+  '护照': '/_blob/84e5c3df5ecc01fd94efd19c3cf807c1',
+  '选择': '/_blob/c12c44a803aa0dcc91f382ca1fa0214f',
+  '简单': '/_blob/7926d9096efd90240e4258f7615fcd22',
+  '图书馆': '/_blob/bdc4b1b3acbe581499ca0ba86cc8f466',
+  '解决': '/_blob/f13522bf22d1262ea05e4f0ef2af0da6',
+  '会议': '/_blob/f5767e8f68e8c18940a14f3496ccd6ab',
+  '同事': '/_blob/ede6052c5a4b1fd8aab6c6c548763bd7',
+  '大熊猫': '/_blob/cced8ec09428fe3fd272cf6579323a0b',
+  '比赛': '/_blob/af7a3348529b51a5c01245098568929c',
+  '高铁': '/_blob/10dfee9fcad69c9a2f860a153fac6493',
+  '文化': '/_blob/7ab93eaa50bb5fc42791a788351130bc',
+  '节日': '/_blob/281468ffb66514bed544f336ccf3e54f',
+  '筷子': '/_blob/589039a721e35714c4a72005506d3e5b',
+  '辣': '/_blob/1845b3e3038929f3adabfb95100e1025',
+  '菜单': '/_blob/da17ee2f2ea05243f27bd6393d6a5a10',
+  '碗': '/_blob/83a51d58446a7c744078a073508673d0',
+  '提高': '/_blob/512cd57444d6b7a1a512834340c9aa0d',
+  '坚持': '/_blob/3bc8d2ae52f833abcb40022ef66b7b04',
+  '照顾': '/_blob/d3c29998a995297262ddcdac487dab72',
+  '便宜': '/_blob/641b44c12a1ae54993bf3eee1383569c',
+  '过去我住得很远，现在住在学校附近。': '/_blob/5a92d94200ede24ab491c7e684fde127',
+  '我们明天上午十点在公园见面。': '/_blob/063a4316a1b0c072e12411ff1dfd2e60',
+  '我买了一本新的汉语字典。': '/_blob/e5b5c067a2d214dc5d7edb3b844908bf',
+  '我决定明年去中国工作。': '/_blob/146a689a3587b8378bc37cf9ca6ce8a6',
+  '这个图书馆的环境非常安静。': '/_blob/19579203d41ca12b2d72f3ed0de3ea0b',
+  '请帮我拿一下那张地图。': '/_blob/6493fe2a4bdbc5e322704fce3048162f',
+  '外面下雨了，记得带一把伞。': '/_blob/e6955a1d65b1d8208d4aaba5b49fd0ac',
+  '你可以选择自己喜欢的颜色。': '/_blob/b66f8eb211f35c59e354642f20d68d1f',
+  '我们一定能解决这个问题。': '/_blob/492aba3710074cb9eb0d26a696c9faca',
+  '这个问题很简单，不用担心。': '/_blob/bed9688fbb2a4eaf1510b7980665fa66'
+};
+var VOCAB_MW_PINYIN = { '本': 'běn', '张': 'zhāng', '把': 'bǎ', '件': 'jiàn', '家': 'jiā', '杯': 'bēi', '次': 'cì', '双': 'shuāng' };
+// Single master word catalogue per unlocked HSK level (data/hsk/2025/ field names, V2 curriculum order, V4 level-gated measure words).
+var VOCAB_CATALOG_BY_LEVEL = {
+  1: [
+    {
+      word: '朋友', pinyin: 'péngyou', level: 1, alsoInLevels: [], meanings: ['friend'], pos: 'noun', measureWords: [], topic: 'Basic Info', status: 'new',
+      parts: [{ c: '朋', p: 'péng', g: 'companion' }, { c: '友', p: 'yǒu', g: 'friend' }],
+      exBefore: '他是我的好', exAfter: '。', exPinyin: 'Tā shì wǒ de hǎo péngyou.', exEnglish: 'He is my good friend.', sentAudio: true
+    },
+    {
+      word: '天气', pinyin: 'tiānqì', level: 1, alsoInLevels: [], meanings: ['weather'], pos: 'noun', measureWords: [], topic: 'Basic Info', status: 'due',
+      parts: [{ c: '天', p: 'tiān', g: 'sky, day' }, { c: '气', p: 'qì', g: 'air, weather' }],
+      exBefore: '今天的', exAfter: '很好。', exPinyin: 'Jīntiān de tiānqì hěn hǎo.', exEnglish: "Today's weather is very nice.", sentAudio: true
+    },
+    {
+      word: '谢谢', pinyin: 'xièxie', level: 1, alsoInLevels: [], meanings: ['to thank, thanks'], pos: 'verb', measureWords: [], topic: 'Daily Life', status: 'new',
+      parts: [{ c: '谢', p: 'xiè', g: 'to thank' }, { c: '谢', p: 'xie', g: 'neutral tone' }],
+      exBefore: '', exAfter: '你来看我。', exPinyin: 'Xièxie nǐ lái kàn wǒ.', exEnglish: 'Thank you for coming to see me.', sentAudio: true
+    },
+    {
+      word: '睡觉', pinyin: 'shuìjiào', level: 1, alsoInLevels: [], meanings: ['to sleep, go to bed'], pos: 'verb', measureWords: [], topic: 'Daily Life',
+      separable: true, grammarId: 'G1-007',
+      grammarNote: 'Separable verb: put 了 (le) or a duration inside — 我睡了八个小时觉 (wǒ shuì le bā gè xiǎoshí jiào).',
+      noteTone: 'green', status: 'new',
+      parts: [{ c: '睡', p: 'shuì', g: 'sleep' }, { c: '觉', p: 'jiào', g: 'sleep, nap' }],
+      exBefore: '我晚上十点', exAfter: '。', exPinyin: 'Wǒ wǎnshang shí diǎn shuìjiào.', exEnglish: 'I go to bed at 10 p.m.', sentAudio: true
+    },
+    {
+      word: '说话', pinyin: 'shuōhuà', level: 1, alsoInLevels: [], meanings: ['to speak, to talk'], pos: 'verb', measureWords: [], topic: 'Daily Life',
+      separable: true, grammarId: 'G1-007',
+      grammarNote: 'Separable verb: insert 了 (le) or a modifier inside — 他和朋友说了很多话 (tā hé péngyou shuō le hěn duō huà).',
+      noteTone: 'green', status: 'due',
+      parts: [{ c: '说', p: 'shuō', g: 'speak, say' }, { c: '话', p: 'huà', g: 'speech, words' }],
+      exBefore: '请不要在这里', exAfter: '。', exPinyin: 'Qǐng búyào zài zhèlǐ shuōhuà.', exEnglish: 'Please do not talk here.', sentAudio: true
+    },
+    {
+      word: '衣服', pinyin: 'yīfu', level: 1, alsoInLevels: [], meanings: ['clothes'], pos: 'noun', measureWords: ['件'], topic: 'Daily Life', status: 'due',
+      parts: [{ c: '衣', p: 'yī', g: 'clothing' }, { c: '服', p: 'fú', g: 'garment' }],
+      exBefore: '这件', exAfter: '很漂亮。', exPinyin: 'Zhè jiàn yīfu hěn piàoliang.', exEnglish: 'This piece of clothing is very pretty.', sentAudio: true
+    },
+    {
+      word: '学习', pinyin: 'xuéxí', level: 1, alsoInLevels: [], meanings: ['to learn, to study'], pos: 'verb', measureWords: [], topic: 'Education', status: 'due',
+      parts: [{ c: '学', p: 'xué', g: 'study' }, { c: '习', p: 'xí', g: 'practice' }],
+      exBefore: '我在学校', exAfter: '汉语。', exPinyin: 'Wǒ zài xuéxiào xuéxí Hànyǔ.', exEnglish: 'I study Chinese at school.', sentAudio: true
+    },
+    {
+      word: '书', pinyin: 'shū', level: 1, alsoInLevels: [], meanings: ['book'], pos: 'noun', measureWords: ['本'], topic: 'Education', status: 'mastered',
+      parts: [{ c: '书', p: 'shū', g: 'book' }],
+      exBefore: '我买了一本中文', exAfter: '。', exPinyin: 'Wǒ mǎi le yì běn Zhōngwén shū.', exEnglish: 'I bought a Chinese book.', sentAudio: true
+    },
+    {
+      word: '老师', pinyin: 'lǎoshī', level: 1, alsoInLevels: [], meanings: ['teacher'], pos: 'noun', measureWords: [], topic: 'Education', status: 'new',
+      parts: [{ c: '老', p: 'lǎo', g: 'senior, respectful' }, { c: '师', p: 'shī', g: 'teacher, master' }],
+      exBefore: '她是我的汉语', exAfter: '。', exPinyin: 'Tā shì wǒ de Hànyǔ lǎoshī.', exEnglish: 'She is my Chinese teacher.', sentAudio: true
+    },
+    {
+      word: '工作', pinyin: 'gōngzuò', level: 1, alsoInLevels: [], meanings: ['to work; job'], pos: 'verb / noun', measureWords: [], topic: 'Workplace', status: 'new',
+      parts: [{ c: '工', p: 'gōng', g: 'work, craft' }, { c: '作', p: 'zuò', g: 'do, make' }],
+      exBefore: '我爸爸在医院', exAfter: '。', exPinyin: 'Wǒ bàba zài yīyuàn gōngzuò.', exEnglish: 'My dad works at a hospital.', sentAudio: true
+    },
+    {
+      word: '公司', pinyin: 'gōngsī', level: 1, alsoInLevels: [], meanings: ['company, firm'], pos: 'noun', measureWords: ['家'], topic: 'Workplace', status: 'learning',
+      parts: [{ c: '公', p: 'gōng', g: 'public, joint' }, { c: '司', p: 'sī', g: 'manage, office' }],
+      exBefore: '这家', exAfter: '很大。', exPinyin: 'Zhè jiā gōngsī hěn dà.', exEnglish: 'This company is very big.', sentAudio: true
+    },
+    {
+      word: '茶', pinyin: 'chá', level: 1, alsoInLevels: [], meanings: ['tea'], pos: 'noun', measureWords: ['杯'], topic: 'Culture & Traditions', status: 'mastered',
+      parts: [{ c: '茶', p: 'chá', g: 'tea' }],
+      exBefore: '请喝一杯热', exAfter: '。', exPinyin: 'Qǐng hē yì bēi rè chá.', exEnglish: 'Please have a cup of hot tea.', sentAudio: true
+    },
+    {
+      word: '饺子', pinyin: 'jiǎozi', level: 1, alsoInLevels: [], meanings: ['dumpling'], pos: 'noun', measureWords: [], topic: 'Culture & Traditions', status: 'mistake',
+      parts: [{ c: '饺', p: 'jiǎo', g: 'dumpling' }, { c: '子', p: 'zi', g: 'noun suffix' }],
+      exBefore: '我很喜欢吃', exAfter: '。', exPinyin: 'Wǒ hěn xǐhuan chī jiǎozi.', exEnglish: 'I really like eating dumplings.', sentAudio: true
+    }
+  ],
+  2: [
+    {
+      word: '介绍', pinyin: 'jièshào', level: 2, alsoInLevels: [], meanings: ['to introduce'], pos: 'verb', measureWords: [], topic: 'Basic Info', status: 'due',
+      parts: [{ c: '介', p: 'jiè', g: 'between, introduce' }, { c: '绍', p: 'shào', g: 'connect, introduce' }],
+      exBefore: '我来', exAfter: '一下我的朋友。', exPinyin: 'Wǒ lái jièshào yíxià wǒ de péngyou.', exEnglish: 'Let me introduce my friend.', sentAudio: true
+    },
+    {
+      word: '站', pinyin: 'zhàn', level: 2, alsoInLevels: [3], meanings: ['station, stop'], pos: 'noun', measureWords: [], topic: 'Daily Life', status: 'new',
+      parts: [{ c: '站', p: 'zhàn', g: 'station, stop' }],
+      exBefore: '前面就是地铁', exAfter: '。', exPinyin: 'Qiánmiàn jiù shì dìtiě zhàn.', exEnglish: 'The subway station is right ahead.', sentAudio: true
+    },
+    {
+      word: '花', pinyin: 'huā', level: 2, alsoInLevels: [6], meanings: ['flower, blossom'], pos: 'noun', measureWords: [], topic: 'Daily Life', status: 'new',
+      parts: [{ c: '花', p: 'huā', g: 'flower, blossom' }],
+      exBefore: '桌子上的', exAfter: '很漂亮。', exPinyin: 'Zhuōzi shàng de huā hěn piàoliang.', exEnglish: 'The flowers on the table are very pretty.', sentAudio: true
+    },
+    {
+      word: '旅游', pinyin: 'lǚyóu', level: 2, alsoInLevels: [], meanings: ['to travel; trip'], pos: 'verb', measureWords: [], topic: 'Daily Life', status: 'new',
+      parts: [{ c: '旅', p: 'lǚ', g: 'travel, journey' }, { c: '游', p: 'yóu', g: 'tour, roam' }],
+      exBefore: '明年我想去中国', exAfter: '。', exPinyin: 'Míngnián wǒ xiǎng qù Zhōngguó lǚyóu.', exEnglish: 'Next year I want to travel to China.', sentAudio: true
+    },
+    {
+      word: '咖啡', pinyin: 'kāfēi', level: 2, alsoInLevels: [], meanings: ['coffee'], pos: 'noun', measureWords: ['杯'], topic: 'Daily Life', status: 'due',
+      parts: [{ c: '咖', p: 'kā', g: 'coffee (phonetic)' }, { c: '啡', p: 'fēi', g: 'coffee (phonetic)' }],
+      exBefore: '我早上喝一杯', exAfter: '。', exPinyin: 'Wǒ zǎoshang hē yì bēi kāfēi.', exEnglish: 'I drink a cup of coffee in the morning.', sentAudio: true
+    },
+    {
+      word: '地铁', pinyin: 'dìtiě', level: 2, alsoInLevels: [], meanings: ['subway, metro'], pos: 'noun', measureWords: [], topic: 'Daily Life', status: 'mastered',
+      parts: [{ c: '地', p: 'dì', g: 'earth, ground' }, { c: '铁', p: 'tiě', g: 'iron, rail' }],
+      exBefore: '我每天坐', exAfter: '上班。', exPinyin: 'Wǒ měi tiān zuò dìtiě shàngbān.', exEnglish: 'I take the subway to work every day.', sentAudio: true
+    },
+    {
+      word: '帮忙', pinyin: 'bāngmáng', level: 2, alsoInLevels: [], meanings: ['to help, lend a hand'], pos: 'verb', measureWords: [], topic: 'Daily Life',
+      separable: true, grammarId: 'G2-005',
+      grammarNote: 'Separable verb: put an object or measure word inside — 谢谢你帮了我一个大忙 (xièxie nǐ bāng le wǒ yí gè dà máng).',
+      noteTone: 'green', status: 'new',
+      parts: [{ c: '帮', p: 'bāng', g: 'help, assist' }, { c: '忙', p: 'máng', g: 'busy, task' }],
+      exBefore: '谢谢你今天来', exAfter: '。', exPinyin: 'Xièxie nǐ jīntiān lái bāngmáng.', exEnglish: 'Thank you for coming to help today.', sentAudio: true
+    },
+    {
+      word: '游泳', pinyin: 'yóuyǒng', level: 2, alsoInLevels: [], meanings: ['to swim; swimming'], pos: 'verb', measureWords: [], topic: 'Daily Life',
+      separable: true, grammarId: 'G2-005',
+      grammarNote: 'Separable verb: insert 了 (le) and a duration inside — 我游了一个小时泳 (wǒ yóu le yí gè xiǎoshí yǒng).',
+      noteTone: 'green', status: 'mistake',
+      parts: [{ c: '游', p: 'yóu', g: 'swim' }, { c: '泳', p: 'yǒng', g: 'swim' }],
+      exBefore: '天气很热，我们去', exAfter: '吧。', exPinyin: 'Tiānqì hěn rè, wǒmen qù yóuyǒng ba.', exEnglish: 'The weather is hot; let us go swimming.', sentAudio: true
+    },
+    {
+      word: '考试', pinyin: 'kǎoshì', level: 2, alsoInLevels: [], meanings: ['exam; to take an exam'], pos: 'verb / noun', measureWords: ['次'], topic: 'Education', status: 'due',
+      parts: [{ c: '考', p: 'kǎo', g: 'test, examine' }, { c: '试', p: 'shì', g: 'try, exam' }],
+      exBefore: '下个星期我们有', exAfter: '。', exPinyin: 'Xià gè xīngqī wǒmen yǒu kǎoshì.', exEnglish: 'We have an exam next week.', sentAudio: true
+    },
+    {
+      word: '事情', pinyin: 'shìqing', level: 2, alsoInLevels: [], meanings: ['matter, affair, task'], pos: 'noun', measureWords: ['件'], topic: 'Workplace', status: 'learning',
+      parts: [{ c: '事', p: 'shì', g: 'matter, business' }, { c: '情', p: 'qing', g: 'situation' }],
+      exBefore: '今天我有很多', exAfter: '。', exPinyin: 'Jīntiān wǒ yǒu hěn duō shìqing.', exEnglish: 'I have many things to do today.', sentAudio: true
+    },
+    {
+      word: '准备', pinyin: 'zhǔnbèi', level: 2, alsoInLevels: [], meanings: ['to prepare; preparation'], pos: 'verb', measureWords: [], topic: 'Workplace', status: 'new',
+      parts: [{ c: '准', p: 'zhǔn', g: 'exact, ready' }, { c: '备', p: 'bèi', g: 'prepare, equip' }],
+      exBefore: '我已经', exAfter: '好考试了。', exPinyin: 'Wǒ yǐjīng zhǔnbèi hǎo kǎoshì le.', exEnglish: 'I am already prepared for the exam.', sentAudio: true
+    },
+    {
+      word: '过年', pinyin: 'guònián', level: 2, alsoInLevels: [], meanings: ['to celebrate Spring Festival'], pos: 'verb', measureWords: [], topic: 'Culture & Traditions', status: 'due',
+      parts: [{ c: '过', p: 'guò', g: 'spend, celebrate' }, { c: '年', p: 'nián', g: 'year, New Year' }],
+      exBefore: '今年我回家和家人', exAfter: '。', exPinyin: 'Jīnnián wǒ huí jiā hé jiārén guònián.', exEnglish: 'This year I am going home to celebrate Spring Festival with family.', sentAudio: true
+    },
+    {
+      word: '姓', pinyin: 'xìng', level: 2, alsoInLevels: [], meanings: ['surname; to be surnamed'], pos: 'noun / verb', measureWords: [], topic: 'Culture & Traditions', status: 'mastered',
+      parts: [{ c: '姓', p: 'xìng', g: 'surname' }],
+      exBefore: '请问您贵', exAfter: '？', exPinyin: 'Qǐngwèn nín guìxìng?', exEnglish: 'May I ask your surname?', sentAudio: true
+    }
+  ],
+  3: [
+    {
+      word: '过去', pinyin: 'guòqù', level: 2, alsoInLevels: [3], newSenseAt: 3, meanings: ['the past'], pos: 'noun', measureWords: [], topic: 'Daily Life',
+      grammarNote: 'Earlier at HSK 2: verb "to go over, pass by". At HSK 3 you add the noun sense.',
+      noteTone: 'purple', status: 'new',
+      parts: [{ c: '过', p: 'guò', g: 'pass, cross' }, { c: '去', p: 'qù', g: 'go' }],
+      exBefore: '', exAfter: '我住得很远，现在住在学校附近。',
+      exPinyin: 'Guòqù wǒ zhù de hěn yuǎn, xiànzài zhù zài xuéxiào fùjìn.',
+      exEnglish: 'In the past I lived far away; now I live near the school.', sentAudio: true
+    },
+    {
+      word: '站', pinyin: 'zhàn', level: 2, alsoInLevels: [3], newSenseAt: 3, meanings: ['to stand'], pos: 'verb', measureWords: [], topic: 'Daily Life',
+      grammarNote: 'Earlier at HSK 2: noun "station, stop". At HSK 3 you add the verb sense.',
+      noteTone: 'purple', status: 'learning',
+      parts: [{ c: '站', p: 'zhàn', g: 'stand, halt' }],
+      exBefore: '请大家', exAfter: '起来。', exPinyin: 'Qǐng dàjiā zhàn qǐlái.', exEnglish: 'Please everyone stand up.', sentAudio: false
+    },
+    {
+      word: '习惯', pinyin: 'xíguàn', level: 3, alsoInLevels: [], meanings: ['habit; to be used to'], pos: 'noun / verb', measureWords: [], topic: 'Daily Life', status: 'learning',
+      parts: [{ c: '习', p: 'xí', g: 'practice, habit' }, { c: '惯', p: 'guàn', g: 'accustomed' }],
+      exBefore: '我', exAfter: '早睡早起。', exPinyin: 'Wǒ xíguàn zǎo shuì zǎo qǐ.', exEnglish: 'I am used to going to bed early and getting up early.', sentAudio: false
+    },
+    {
+      word: '方便', pinyin: 'fāngbiàn', level: 3, alsoInLevels: [], meanings: ['convenient'], pos: 'adjective', measureWords: [], topic: 'Daily Life', status: 'mastered',
+      parts: [{ c: '方', p: 'fāng', g: 'way, method' }, { c: '便', p: 'biàn', g: 'handy, convenient' }],
+      exBefore: '坐地铁上班很', exAfter: '。', exPinyin: 'Zuò dìtiě shàngbān hěn fāngbiàn.', exEnglish: 'Taking the subway to work is very convenient.', sentAudio: false
+    },
+    {
+      word: '见面', pinyin: 'jiànmiàn', level: 3, alsoInLevels: [], meanings: ['to meet, see each other'], pos: 'verb', measureWords: [], topic: 'Daily Life',
+      separable: true, grammarId: 'G3-005',
+      grammarNote: 'Separable verb: insert 过 (guò) / 了 (le) or a measure word inside — 我们只见过一次面 (wǒmen zhǐ jiàn guo yí cì miàn).',
+      noteTone: 'green', status: 'new',
+      parts: [{ c: '见', p: 'jiàn', g: 'see, meet' }, { c: '面', p: 'miàn', g: 'face, side' }],
+      exBefore: '我们明天上午十点在公园', exAfter: '。',
+      exPinyin: 'Wǒmen míngtiān shàngwǔ shí diǎn zài gōngyuán jiànmiàn.',
+      exEnglish: 'We are meeting at the park at 10 a.m. tomorrow.', sentAudio: true
+    },
+    {
+      word: '洗澡', pinyin: 'xǐzǎo', level: 3, alsoInLevels: [], meanings: ['to take a shower, bathe'], pos: 'verb', measureWords: [], topic: 'Daily Life',
+      separable: true, grammarId: 'G3-005',
+      grammarNote: 'Separable verb: insert 了 (le) and a measure word inside — 我洗了一个澡 (wǒ xǐ le yí gè zǎo).',
+      noteTone: 'green', status: 'learning',
+      parts: [{ c: '洗', p: 'xǐ', g: 'wash' }, { c: '澡', p: 'zǎo', g: 'bath' }],
+      exBefore: '我晚上先', exAfter: '再睡觉。', exPinyin: 'Wǒ wǎnshang xiān xǐzǎo zài shuìjiào.', exEnglish: 'In the evening I shower first and then go to bed.', sentAudio: false
+    },
+    {
+      word: '地图', pinyin: 'dìtú', level: 3, alsoInLevels: [], meanings: ['map'], pos: 'noun', measureWords: ['张'], topic: 'Daily Life', status: 'due',
+      parts: [{ c: '地', p: 'dì', g: 'earth, ground' }, { c: '图', p: 'tú', g: 'picture, chart' }],
+      exBefore: '请帮我拿一下那张', exAfter: '。',
+      exPinyin: 'Qǐng bāng wǒ ná yíxià nà zhāng dìtú.',
+      exEnglish: 'Please hand me that map.', sentAudio: true
+    },
+    {
+      word: '伞', pinyin: 'sǎn', level: 3, alsoInLevels: [], meanings: ['umbrella'], pos: 'noun', measureWords: ['把'], topic: 'Daily Life', status: 'mistake',
+      parts: [{ c: '伞', p: 'sǎn', g: 'umbrella' }],
+      exBefore: '外面下雨了，记得带一把', exAfter: '。',
+      exPinyin: 'Wàimiàn xiàyǔ le, jìde dài yì bǎ sǎn.',
+      exEnglish: 'It is raining outside; remember to bring an umbrella.', sentAudio: true
+    },
+    {
+      word: '行李', pinyin: 'xíngli', level: 3, alsoInLevels: [], meanings: ['luggage'], pos: 'noun', measureWords: ['件'], topic: 'Daily Life', status: 'mastered',
+      parts: [{ c: '行', p: 'xíng', g: 'travel' }, { c: '李', p: 'li', g: 'luggage' }],
+      exBefore: '请拿好你的', exAfter: '。', exPinyin: 'Qǐng ná hǎo nǐ de xíngli.', exEnglish: 'Please hold on to your luggage.', sentAudio: false
+    },
+    {
+      word: '护照', pinyin: 'hùzhào', level: 3, alsoInLevels: [], meanings: ['passport'], pos: 'noun', measureWords: ['本'], topic: 'Daily Life', status: 'mastered',
+      parts: [{ c: '护', p: 'hù', g: 'protect' }, { c: '照', p: 'zhào', g: 'permit, photo' }],
+      exBefore: '出国别忘了带', exAfter: '。', exPinyin: 'Chūguó bié wàng le dài hùzhào.', exEnglish: 'Do not forget to bring your passport when going abroad.', sentAudio: false
+    },
+    {
+      word: '选择', pinyin: 'xuǎnzé', level: 3, alsoInLevels: [], meanings: ['to choose; choice'], pos: 'verb / noun', measureWords: [], topic: 'Education', status: 'due',
+      parts: [{ c: '选', p: 'xuǎn', g: 'select' }, { c: '择', p: 'zé', g: 'pick, choose' }],
+      exBefore: '你可以', exAfter: '自己喜欢的颜色。',
+      exPinyin: 'Nǐ kěyǐ xuǎnzé zìjǐ xǐhuan de yánsè.',
+      exEnglish: 'You can choose the color you like.', sentAudio: true
+    },
+    {
+      word: '简单', pinyin: 'jiǎndān', level: 3, alsoInLevels: [], meanings: ['simple, easy'], pos: 'adjective', measureWords: [], topic: 'Education', status: 'due',
+      parts: [{ c: '简', p: 'jiǎn', g: 'brief, simple' }, { c: '单', p: 'dān', g: 'single' }],
+      exBefore: '这个问题很', exAfter: '，不用担心。',
+      exPinyin: 'Zhège wèntí hěn jiǎndān, búyòng dānxīn.',
+      exEnglish: 'This question is very simple, no need to worry.', sentAudio: true
+    },
+    {
+      word: '图书馆', pinyin: 'túshūguǎn', level: 3, alsoInLevels: [], meanings: ['library'], pos: 'noun', measureWords: ['家'], topic: 'Education', status: 'mastered',
+      parts: [{ c: '图', p: 'tú', g: 'chart, book' }, { c: '书', p: 'shū', g: 'book' }, { c: '馆', p: 'guǎn', g: 'hall, building' }],
+      exBefore: '我常去', exAfter: '看书。', exPinyin: 'Wǒ cháng qù túshūguǎn kàn shū.', exEnglish: 'I often go to the library to read.', sentAudio: false
+    },
+    {
+      word: '字典', pinyin: 'zìdiǎn', level: 3, alsoInLevels: [], meanings: ['dictionary'], pos: 'noun', measureWords: ['本'], topic: 'Education', status: 'new',
+      parts: [{ c: '字', p: 'zì', g: 'character' }, { c: '典', p: 'diǎn', g: 'canon, book' }],
+      exBefore: '我买了一本新的汉语', exAfter: '。',
+      exPinyin: 'Wǒ mǎi le yì běn xīn de Hànyǔ zìdiǎn.',
+      exEnglish: 'I bought a new Chinese dictionary.', sentAudio: true
+    },
+    {
+      word: '解决', pinyin: 'jiějué', level: 3, alsoInLevels: [], meanings: ['to solve, resolve'], pos: 'verb', measureWords: [], topic: 'Workplace', status: 'due',
+      parts: [{ c: '解', p: 'jiě', g: 'untie, solve' }, { c: '决', p: 'jué', g: 'decide' }],
+      exBefore: '我们一定能', exAfter: '这个问题。',
+      exPinyin: 'Wǒmen yídìng néng jiějué zhège wèntí.',
+      exEnglish: 'We can definitely solve this problem.', sentAudio: true
+    },
+    {
+      word: '决定', pinyin: 'juédìng', level: 3, alsoInLevels: [], meanings: ['to decide; decision'], pos: 'verb / noun', measureWords: [], topic: 'Workplace', status: 'new',
+      parts: [{ c: '决', p: 'jué', g: 'decide' }, { c: '定', p: 'dìng', g: 'settle, fix' }],
+      exBefore: '我', exAfter: '明年去中国工作。',
+      exPinyin: 'Wǒ juédìng míngnián qù Zhōngguó gōngzuò.',
+      exEnglish: 'I decided to go work in China next year.', sentAudio: true
+    },
+    {
+      word: '会议', pinyin: 'huìyì', level: 3, alsoInLevels: [], meanings: ['meeting, conference'], pos: 'noun', measureWords: [], topic: 'Workplace', status: 'learning',
+      parts: [{ c: '会', p: 'huì', g: 'gather, meeting' }, { c: '议', p: 'yì', g: 'discuss' }],
+      exBefore: '下午三点有一个', exAfter: '。', exPinyin: 'Xiàwǔ sān diǎn yǒu yí gè huìyì.', exEnglish: 'There is a meeting at 3 p.m.', sentAudio: false
+    },
+    {
+      word: '同事', pinyin: 'tóngshì', level: 3, alsoInLevels: [], meanings: ['colleague, co-worker'], pos: 'noun', measureWords: [], topic: 'Workplace', status: 'mastered',
+      parts: [{ c: '同', p: 'tóng', g: 'same, together' }, { c: '事', p: 'shì', g: 'work, affair' }],
+      exBefore: '他是我公司的', exAfter: '。', exPinyin: 'Tā shì wǒ gōngsī de tóngshì.', exEnglish: 'He is a colleague at my company.', sentAudio: false
+    },
+    {
+      word: '环境', pinyin: 'huánjìng', level: 3, alsoInLevels: [], meanings: ['environment, surroundings'], pos: 'noun', measureWords: [], topic: 'Nature & Environment', status: 'new',
+      parts: [{ c: '环', p: 'huán', g: 'surround' }, { c: '境', p: 'jìng', g: 'place, area' }],
+      exBefore: '这个图书馆的', exAfter: '非常安静。',
+      exPinyin: 'Zhège túshūguǎn de huánjìng fēicháng ānjìng.',
+      exEnglish: 'The environment of this library is very quiet.', sentAudio: true
+    },
+    {
+      word: '大熊猫', pinyin: 'dàxióngmāo', level: 3, alsoInLevels: [], meanings: ['giant panda'], pos: 'noun', measureWords: [], topic: 'Nature & Environment', status: 'learning',
+      parts: [{ c: '大', p: 'dà', g: 'big, giant' }, { c: '熊', p: 'xióng', g: 'bear' }, { c: '猫', p: 'māo', g: 'cat' }],
+      exBefore: '孩子们都喜欢', exAfter: '。', exPinyin: 'Háizimen dōu xǐhuan dàxióngmāo.', exEnglish: 'Children all like giant pandas.', sentAudio: false
+    },
+    {
+      word: '比赛', pinyin: 'bǐsài', level: 3, alsoInLevels: [], meanings: ['match, competition'], pos: 'noun / verb', measureWords: ['次'], topic: 'Contemporary Society', status: 'mastered',
+      parts: [{ c: '比', p: 'bǐ', g: 'compare, compete' }, { c: '赛', p: 'sài', g: 'match, race' }],
+      exBefore: '明天有足球', exAfter: '。', exPinyin: 'Míngtiān yǒu zúqiú bǐsài.', exEnglish: 'There is a football match tomorrow.', sentAudio: false
+    },
+    {
+      word: '高铁', pinyin: 'gāotiě', level: 3, alsoInLevels: [], meanings: ['high-speed rail'], pos: 'noun', measureWords: [], topic: 'Contemporary Society', status: 'learning',
+      parts: [{ c: '高', p: 'gāo', g: 'high' }, { c: '铁', p: 'tiě', g: 'iron, railway' }],
+      exBefore: '坐', exAfter: '去旅游很快。', exPinyin: 'Zuò gāotiě qù lǚyóu hěn kuài.', exEnglish: 'Taking the high-speed rail to travel is very fast.', sentAudio: false
+    },
+    {
+      word: '文化', pinyin: 'wénhuà', level: 3, alsoInLevels: [], meanings: ['culture, civilization'], pos: 'noun', measureWords: [], topic: 'Culture & Traditions', status: 'mastered',
+      parts: [{ c: '文', p: 'wén', g: 'writing, culture' }, { c: '化', p: 'huà', g: 'transform, -ization' }],
+      exBefore: '我对中国', exAfter: '很感兴趣。', exPinyin: 'Wǒ duì Zhōngguó wénhuà hěn gǎn xìngqù.', exEnglish: 'I am very interested in Chinese culture.', sentAudio: false
+    },
+    {
+      word: '节日', pinyin: 'jiérì', level: 3, alsoInLevels: [], meanings: ['festival, holiday'], pos: 'noun', measureWords: [], topic: 'Culture & Traditions', status: 'learning',
+      parts: [{ c: '节', p: 'jié', g: 'festival, season' }, { c: '日', p: 'rì', g: 'day' }],
+      exBefore: '过年是中国重要的', exAfter: '。', exPinyin: 'Guònián shì Zhōngguó zhòngyào de jiérì.', exEnglish: 'Spring Festival is an important festival in China.', sentAudio: false
+    },
+    {
+      word: '筷子', pinyin: 'kuàizi', level: 3, alsoInLevels: [], meanings: ['chopsticks'], pos: 'noun', measureWords: ['双'], topic: 'Culture & Traditions', status: 'mastered',
+      parts: [{ c: '筷', p: 'kuài', g: 'chopsticks' }, { c: '子', p: 'zi', g: 'noun suffix' }],
+      exBefore: '我会用', exAfter: '吃米饭。', exPinyin: 'Wǒ huì yòng kuàizi chī mǐfàn.', exEnglish: 'I know how to eat rice with chopsticks.', sentAudio: false
+    }
+  ]
+};
+// Saved words from Talk To Me & Test Me (菜单 uses HSK 3 classifier 张 from G3-012).
+var VOCAB_SAVED_WORDS = [
+  {
+    word: '辣', pinyin: 'là', level: 4, alsoInLevels: [], meanings: ['spicy, hot'], pos: 'adjective', measureWords: [], topic: 'Daily Life',
+    source: 'talk', sourceLabel: 'From Talk To Me',
+    parts: [{ c: '辣', p: 'là', g: 'spicy, hot' }],
+    exBefore: '这个菜有点儿', exAfter: '。', exPinyin: 'Zhège cài yǒudiǎnr là.', exEnglish: 'This dish is a little spicy.', sentAudio: true
+  },
+  {
+    word: '菜单', pinyin: 'càidān', level: 3, alsoInLevels: [], meanings: ['menu'], pos: 'noun', measureWords: ['张'], topic: 'Daily Life',
+    source: 'talk', sourceLabel: 'From Talk To Me',
+    parts: [{ c: '菜', p: 'cài', g: 'dish, food' }, { c: '单', p: 'dān', g: 'list, sheet' }],
+    exBefore: '请问可以看', exAfter: '吗？', exPinyin: 'Qǐngwèn kěyǐ kàn càidān ma?', exEnglish: 'Excuse me, may I see the menu?', sentAudio: true
+  },
+  {
+    word: '碗', pinyin: 'wǎn', level: 3, alsoInLevels: [], meanings: ['bowl (also measure word)'], pos: 'noun / measure word', measureWords: [], topic: 'Daily Life',
+    grammarId: 'G3-013', source: 'talk', sourceLabel: 'From Talk To Me',
+    parts: [{ c: '碗', p: 'wǎn', g: 'bowl' }],
+    exBefore: '我要两', exAfter: '米饭。', exPinyin: 'Wǒ yào liǎng wǎn mǐfàn.', exEnglish: 'I would like two bowls of rice.', sentAudio: true
+  },
+  {
+    word: '提高', pinyin: 'tígāo', level: 3, alsoInLevels: [], meanings: ['to raise, to improve'], pos: 'verb', measureWords: [], topic: 'Education',
+    source: 'test', sourceLabel: 'From Test Me',
+    parts: [{ c: '提', p: 'tí', g: 'lift, raise' }, { c: '高', p: 'gāo', g: 'high' }],
+    exBefore: '我的汉语', exAfter: '了很多。', exPinyin: 'Wǒ de Hànyǔ tígāo le hěn duō.', exEnglish: 'My Chinese has improved a lot.', sentAudio: true
+  }
+];
+// Daily 5 new words per level in V2 curriculum order (resolved from VOCAB_CATALOG_BY_LEVEL).
+var VOCAB_LEARN_ORDER = {
+  1: ['谢谢', '朋友', '睡觉', '老师', '工作'],
+  2: ['站', '花', '旅游', '帮忙', '准备'],
+  3: ['过去', '见面', '字典', '决定', '环境']
+};
+function vocabLevelById(id) {
+  var lv = VOCAB_LEVELS.find(function (l) { return l.level === id; });
+  if (!lv) throw new Error('Unknown HSK level: ' + id);
+  return lv;
+}
+function vocabLevelFrom(val) {
+  return (val === 1 || val === 2 || val === 3) ? val : VOCAB_PROFILE_LEVEL;
+}
+function vocabLookupCatalogWord(level, word) {
+  var list = VOCAB_CATALOG_BY_LEVEL[level];
+  if (!list) throw new Error('No Vocabulary catalog for HSK ' + level);
+  var hit = list.find(function (w) { return w.word === word; });
+  if (!hit) throw new Error('Unknown Vocabulary word "' + word + '" at HSK ' + level);
+  return hit;
+}
+function vocabLearnWords(level) {
+  var order = VOCAB_LEARN_ORDER[level];
+  if (!order) throw new Error('No Vocabulary learn set for HSK ' + level);
+  return order.map(function (w) { return vocabLookupCatalogWord(level, w); });
+}
+function vocabWordPickFrom(val) {
+  if (!val || typeof val !== 'object') return null;
+  if (val.mode === 'saved') {
+    var src = (val.source === 'talk' || val.source === 'test') ? val.source : 'all';
+    var words = VOCAB_SAVED_WORDS.filter(function (sw) { return src === 'all' || sw.source === src; });
+    return words.length ? { mode: 'saved', source: src, words: words } : null;
+  }
+  if (typeof val.word === 'string' && val.source === 'saved') {
+    var swHit = VOCAB_SAVED_WORDS.find(function (sw) { return sw.word === val.word; });
+    return swHit ? { mode: 'word', source: 'saved', level: swHit.level, words: [swHit] } : null;
+  }
+  if (typeof val.word === 'string' && VOCAB_CATALOG_BY_LEVEL[val.level]) {
+    var catHit = VOCAB_CATALOG_BY_LEVEL[val.level].find(function (w) { return w.word === val.word; });
+    return catHit ? { mode: 'word', source: 'browse', level: val.level, words: [catHit] } : null;
+  }
+  return null;
+}
+// docs/srs.md, Next review: round half up, 180-day cap, ease clamped 1.3..2.8
+function vocabSrsSchedule(srs, rating) {
+  var r = srs.reps, iv = srs.intervalDays, e = srs.ease, l = srs.lapses;
+  var round = function (x) { return Math.floor(x + 0.5); };
+  var cap = function (d) { return Math.min(180, d); };
+  var clampEase = function (x) { return Math.round(Math.min(2.8, Math.max(1.3, x)) * 100) / 100; };
+  if (rating === 'again') {
+    return { reps: 0, intervalDays: 1, ease: clampEase(e - 0.20), lapses: l + (r > 0 ? 1 : 0) };
+  }
+  if (rating === 'hard') {
+    var hardDays = r === 0 ? 1 : cap(Math.max(iv + 1, round(iv * 1.2)));
+    return { reps: r + 1, intervalDays: hardDays, ease: clampEase(e - 0.15), lapses: l };
+  }
+  var goodDays = r === 0 ? 2 : cap(Math.max(iv + 1, round(iv * e)));
+  if (rating === 'good') {
+    return { reps: r + 1, intervalDays: goodDays, ease: e, lapses: l };
+  }
+  var easyDays = r === 0 ? 4 : cap(Math.max(goodDays + 1, round(iv * e * 1.3)));
+  return { reps: r + 1, intervalDays: easyDays, ease: clampEase(e + 0.15), lapses: l };
+}
+function vocabFormatDue(days) {
+  return days === 1 ? 'tomorrow' : ('in ' + days + ' days');
+}
+function vocabCapFirst(str) {
+  return str ? (str.charAt(0).toUpperCase() + str.slice(1)) : '';
+}
+function vocabPlural(n, word) {
+  return n + ' ' + (n === 1 ? word : word + 's');
+}
+var BASE_AUDIO_MS = 1200;
+var SLOW_RATE = 0.75;
 function fmtRate(r) { return r + '×'; }
+// docs/vocabulary.md §4: Already know = schedule(new, 'easy'); Add to review = unrated entry due tomorrow
+function learnNextState(kind) {
+  var fresh = { reps: 0, intervalDays: 0, ease: 2.5, lapses: 0 };
+  if (kind === 'known') return vocabSrsSchedule(fresh, 'easy');
+  return { reps: 0, intervalDays: 1, ease: 2.5, lapses: 0 };
+}
+
 class Component extends DCLogic {
   constructor(p) {
     super(p);
-    var LEVELS = [
-      { level: 1, label: 'HSK 1', words: 300 },
-      { level: 2, label: 'HSK 2', words: 500 },
-      { level: 3, label: 'HSK 3', words: 1000 },
-      { level: 4, label: 'HSK 4', words: 2000 },
-      { level: 5, label: 'HSK 5', words: 3600 },
-      { level: 6, label: 'HSK 6', words: 5400 },
-      { level: 7, label: 'HSK 7–9', words: 11000 }
-    ];
-    this.LEVELS = LEVELS;
-    this.activeLevel = 3;
-    this.BASE_AUDIO_MS = 1200;
-    this.SLOW_RATE = 0.75;
     this.stopClip = null;
     this.toastTimer = null;
-    this.MW_PINYIN = { '本': 'běn', '张': 'zhāng', '把': 'bǎ', '件': 'jiàn' };
+    this.unwatchLevel = null;
+    this.unwatchWord = null;
 
-    // 5 HSK 3 words in V2 curriculum order (concrete -> abstract, freq desc) matching Vocabulary.dc.html
-    this.words = [
-      {
-        word: '过去', pinyin: 'guòqù', level: 2, alsoInLevels: [3], newSenseAt: 3,
-        meanings: ['the past'], pos: 'noun', measureWords: [], topic: 'Daily Life',
-        grammarNote: 'Earlier at HSK 2: verb "to go over, pass by". At HSK 3 you add the noun sense.',
-        noteTone: 'purple',
-        parts: [{ c: '过', p: 'guò', g: 'pass, cross' }, { c: '去', p: 'qù', g: 'go' }],
-        exBefore: '', exAfter: '我住得很远，现在住在学校附近。',
-        exPinyin: 'Guòqù wǒ zhù de hěn yuǎn, xiànzài zhù zài xuéxiào fùjìn.',
-        exEnglish: 'In the past I lived far away; now I live near the school.'
-      },
-      {
-        word: '见面', pinyin: 'jiànmiàn', level: 3, alsoInLevels: [],
-        meanings: ['to meet, see each other'], pos: 'verb', measureWords: [], topic: 'Daily Life',
-        separable: true, grammarId: 'G3-005',
-        grammarNote: 'Separable verb: insert 过 (guò) / 了 (le) or a measure word inside — 我们只见过一次面 (wǒmen zhǐ jiàn guo yī cì miàn).',
-        noteTone: 'green',
-        parts: [{ c: '见', p: 'jiàn', g: 'see, meet' }, { c: '面', p: 'miàn', g: 'face, side' }],
-        exBefore: '我们明天上午十点在公园', exAfter: '。',
-        exPinyin: 'Wǒmen míngtiān shàngwǔ shí diǎn zài gōngyuán jiànmiàn.',
-        exEnglish: 'We are meeting at the park at 10 a.m. tomorrow.'
-      },
-      {
-        word: '字典', pinyin: 'zìdiǎn', level: 3, alsoInLevels: [],
-        meanings: ['dictionary'], pos: 'noun', measureWords: ['本'], topic: 'Education',
-        parts: [{ c: '字', p: 'zì', g: 'character' }, { c: '典', p: 'diǎn', g: 'canon, book' }],
-        exBefore: '我买了一本新的汉语', exAfter: '。',
-        exPinyin: 'Wǒ mǎi le yī běn xīn de Hànyǔ zìdiǎn.',
-        exEnglish: 'I bought a new Chinese dictionary.'
-      },
-      {
-        word: '决定', pinyin: 'juédìng', level: 3, alsoInLevels: [],
-        meanings: ['to decide; decision'], pos: 'verb / noun', measureWords: [], topic: 'Workplace',
-        parts: [{ c: '决', p: 'jué', g: 'decide' }, { c: '定', p: 'dìng', g: 'settle, fix' }],
-        exBefore: '我', exAfter: '明年去中国工作。',
-        exPinyin: 'Wǒ juédìng míngnián qù Zhōngguó gōngzuò.',
-        exEnglish: 'I decided to go work in China next year.'
-      },
-      {
-        word: '环境', pinyin: 'huánjìng', level: 3, alsoInLevels: [],
-        meanings: ['environment, surroundings'], pos: 'noun', measureWords: [], topic: 'Nature & Environment',
-        parts: [{ c: '环', p: 'huán', g: 'surround' }, { c: '境', p: 'jìng', g: 'place, area' }],
-        exBefore: '这个图书馆的', exAfter: '非常安静。',
-        exPinyin: 'Zhège túshūguǎn de huánjìng fēicháng ānjìng.',
-        exEnglish: 'The environment of this library is very quiet.'
-      }
-    ];
+    var level = vocabLevelFrom(readSession('vocabulary.level'));
+    var wordPick = vocabWordPickFrom(readSession('vocabulary.word'));
+    this.state = {
+      level: level,
+      wordPick: wordPick,
+      idx: 0,
+      decisions: {},
+      playing: '',
+      toast: '',
+      charsOpen: false
+    };
 
-    this.state = { idx: 0, decisions: {}, playing: '', toast: '', charsOpen: false };
     this.toggleChars = () => this.setState({ charsOpen: !this.state.charsOpen });
-    this.playNormal = () => this.playClip('normal', this.BASE_AUDIO_MS);
-    this.playSlow = () => this.playClip('slow', Math.round(this.BASE_AUDIO_MS / this.SLOW_RATE));
+    this.playNormal = () => this.playClip('normal', BASE_AUDIO_MS);
+    this.playSlow = () => this.playClip('slow', Math.round(BASE_AUDIO_MS / SLOW_RATE));
     this.playSentence = () => this.playClip('sentence', 2200);
     this.clearToast = () => {
       if (this.toastTimer) { clearTimeout(this.toastTimer); this.toastTimer = null; }
@@ -302,42 +766,30 @@ class Component extends DCLogic {
     };
     this.addReview = () => this.advanceWith('add');
     this.markKnown = () => this.advanceWith('known');
+    this.openReview = () => { writeSession('vocabulary.level', this.state.level); };
+  }
+  activeWords(st) {
+    return st.wordPick ? st.wordPick.words : vocabLearnWords(st.level);
+  }
+  resetSession(patch) {
+    if (this.stopClip) { this.stopClip(); this.stopClip = null; }
+    if (this.toastTimer) { clearTimeout(this.toastTimer); this.toastTimer = null; }
+    this.setState(Object.assign({ idx: 0, decisions: {}, playing: '', toast: '', charsOpen: false }, patch));
+  }
+  componentDidMount() {
+    var self = this;
+    this.unwatchLevel = watchSession('vocabulary.level', function (v) {
+      self.resetSession({ level: vocabLevelFrom(v) });
+    });
+    this.unwatchWord = watchSession('vocabulary.word', function (v) {
+      self.resetSession({ wordPick: vocabWordPickFrom(v) });
+    });
   }
   componentWillUnmount() {
     if (this.stopClip) { this.stopClip(); this.stopClip = null; }
     if (this.toastTimer) { clearTimeout(this.toastTimer); this.toastTimer = null; }
-  }
-  // docs/srs.md, Next review: round half up, 180-day cap, ease clamped 1.3..2.8
-  srsSchedule(srs, rating) {
-    var r = srs.reps, iv = srs.intervalDays, e = srs.ease, l = srs.lapses;
-    var round = function (x) { return Math.floor(x + 0.5); };
-    var cap = function (d) { return Math.min(180, d); };
-    var clampEase = function (x) { return Math.round(Math.min(2.8, Math.max(1.3, x)) * 100) / 100; };
-    if (rating === 'again') {
-      return { reps: 0, intervalDays: 1, ease: clampEase(e - 0.20), lapses: l + (r > 0 ? 1 : 0) };
-    }
-    if (rating === 'hard') {
-      var hardDays = r === 0 ? 1 : cap(Math.max(iv + 1, round(iv * 1.2)));
-      return { reps: r + 1, intervalDays: hardDays, ease: clampEase(e - 0.15), lapses: l };
-    }
-    var goodDays = r === 0 ? 2 : cap(Math.max(iv + 1, round(iv * e)));
-    if (rating === 'good') {
-      return { reps: r + 1, intervalDays: goodDays, ease: e, lapses: l };
-    }
-    var easyDays = r === 0 ? 4 : cap(Math.max(goodDays + 1, round(iv * e * 1.3)));
-    return { reps: r + 1, intervalDays: easyDays, ease: clampEase(e + 0.15), lapses: l };
-  }
-  // docs/vocabulary.md §4: Already know = schedule(new, 'easy'); Add to review = unrated entry due tomorrow
-  learnNextState(kind) {
-    var fresh = { reps: 0, intervalDays: 0, ease: 2.5, lapses: 0 };
-    if (kind === 'known') return this.srsSchedule(fresh, 'easy');
-    return { reps: 0, intervalDays: 1, ease: 2.5, lapses: 0 };
-  }
-  formatDue(days) {
-    return days === 1 ? 'tomorrow' : ('in ' + days + ' days');
-  }
-  capFirst(str) {
-    return str ? (str.charAt(0).toUpperCase() + str.slice(1)) : '';
+    if (this.unwatchLevel) { this.unwatchLevel(); this.unwatchLevel = null; }
+    if (this.unwatchWord) { this.unwatchWord(); this.unwatchWord = null; }
   }
   playClip(key, ms) {
     if (this.stopClip) { this.stopClip(); this.stopClip = null; }
@@ -347,9 +799,10 @@ class Component extends DCLogic {
     }
     this.setState({ playing: key });
     var self = this;
-    var w = this.words[this.state.idx];
+    var words = this.activeWords(this.state);
+    var w = words[this.state.idx];
     var text = key === 'sentence' ? (w.exBefore + w.word + w.exAfter) : w.word;
-    this.stopClip = playRecorded(AUDIO_SRC[text], key === 'slow' ? this.SLOW_RATE : 1, ms, function () {
+    this.stopClip = playRecorded(VOCAB_AUDIO_SRC[text], key === 'slow' ? SLOW_RATE : 1, ms, function () {
       self.stopClip = null;
       self.setState({ playing: '' });
     });
@@ -357,15 +810,16 @@ class Component extends DCLogic {
   advanceWith(kind) {
     if (this.stopClip) { this.stopClip(); this.stopClip = null; }
     if (this.toastTimer) { clearTimeout(this.toastTimer); this.toastTimer = null; }
+    var words = this.activeWords(this.state);
     var curIdx = this.state.idx;
-    if (curIdx >= this.words.length) return;
-    var prev = this.words[curIdx];
-    var nextSrs = this.learnNextState(kind);
+    if (curIdx >= words.length) return;
+    var prev = words[curIdx];
+    var nextSrs = learnNextState(kind);
     var nextDecisions = Object.assign({}, this.state.decisions);
     nextDecisions[curIdx] = kind;
     var msg = kind === 'known'
-      ? (prev.word + ' (' + prev.pinyin + ') marked known · checks back ' + this.formatDue(nextSrs.intervalDays))
-      : (prev.word + ' (' + prev.pinyin + ') added to review · returns ' + this.formatDue(nextSrs.intervalDays));
+      ? (prev.word + ' (' + prev.pinyin + ') marked known · checks back ' + vocabFormatDue(nextSrs.intervalDays))
+      : (prev.word + ' (' + prev.pinyin + ') added to review · returns ' + vocabFormatDue(nextSrs.intervalDays));
     this.setState({
       idx: curIdx + 1,
       decisions: nextDecisions,
@@ -379,30 +833,26 @@ class Component extends DCLogic {
       self.setState({ toast: '' });
     }, 6000);
   }
-  levelById(id) {
-    var lv = this.LEVELS.find(function (l) { return l.level === id; });
-    if (!lv) throw new Error('Unknown HSK level: ' + id);
-    return lv;
-  }
   renderVals() {
-    var self = this, st = this.state, n = this.words.length;
+    var st = this.state;
+    var words = this.activeWords(st);
+    var n = words.length;
     var isDone = st.idx >= n;
-    var w = this.words[isDone ? 0 : st.idx];
+    var w = words[isDone ? 0 : st.idx];
     var isNorm = st.playing === 'normal', isSlow = st.playing === 'slow', isSent = st.playing === 'sentence';
     var isLast = st.idx === n - 1;
     var mwCh = w.measureWords && w.measureWords.length ? w.measureWords[0] : '';
-    var mwText = mwCh ? (mwCh + ' (' + (this.MW_PINYIN[mwCh] || '') + ')') : '';
-    var isNewSense = w.newSenseAt === this.activeLevel;
-    var activeLv = this.levelById(this.activeLevel);
-    var activeLabel = activeLv.label;
-    var wordLv = this.levelById(w.level);
-    var wordLevelLabel = wordLv.label;
-    var cardLevelLabel = isNewSense ? activeLabel : wordLevelLabel;
+    var mwText = mwCh ? (mwCh + ' (' + (VOCAB_MW_PINYIN[mwCh] || '') + ')') : '';
+    var contextLevel = (st.wordPick && st.wordPick.mode === 'word') ? st.wordPick.level : st.level;
+    var isNewSense = w.newSenseAt === contextLevel;
+    var activeLabel = vocabLevelById(st.level).label;
+    var wordLevelLabel = vocabLevelById(w.level).label;
+    var cardLevelLabel = isNewSense ? vocabLevelById(contextLevel).label : wordLevelLabel;
     var calloutText = '';
     var calloutBg = '';
     var calloutColor = '';
     if (isNewSense) {
-      calloutText = 'New meaning at ' + activeLabel;
+      calloutText = 'New meaning at ' + cardLevelLabel;
       calloutBg = '#F1EDFF';
       calloutColor = '#4A3EC4';
     } else if (w.separable) {
@@ -415,38 +865,53 @@ class Component extends DCLogic {
       calloutColor = '#8A4C08';
     }
     var isPurple = w.noteTone === 'purple';
-    var addDays = this.learnNextState('add').intervalDays;
-    var knownDays = this.learnNextState('known').intervalDays;
+    var addDays = learnNextState('add').intervalDays;
+    var knownDays = learnNextState('known').intervalDays;
+    var sentText = w.exBefore + w.word + w.exAfter;
+    var hasSentAudio = !!(VOCAB_AUDIO_SRC[sentText] || w.sentAudio);
+
+    var headerTag = isDone
+      ? (activeLabel.toUpperCase() + ' SUMMARY')
+      : (st.wordPick
+        ? (st.wordPick.mode === 'saved'
+          ? 'SAVED WORDS'
+          : (st.wordPick.source === 'saved' ? 'SAVED WORD' : (cardLevelLabel.toUpperCase() + ' WORD CARD')))
+        : (activeLabel.toUpperCase() + ' NEW WORDS'));
+    var doneSubtitle = st.wordPick
+      ? (st.wordPick.source === 'saved' || st.wordPick.mode === 'saved'
+        ? (vocabPlural(n, 'saved word') + ' finished · added to your schedule')
+        : (n + ' ' + cardLevelLabel + ' word finished · added to your schedule'))
+      : (n + ' ' + activeLabel + ' new words finished · added to your schedule');
 
     var addedCount = 0, knownCount = 0;
-    var learnedRows = this.words.map(function (it, i) {
+    var learnedRows = words.map(function (it, i) {
       var kind = st.decisions[i] || 'add';
       if (kind === 'known') knownCount++;
       else addedCount++;
-      var days = self.learnNextState(kind).intervalDays;
+      var days = learnNextState(kind).intervalDays;
       return {
         word: it.word,
         pinyin: it.pinyin,
         meaning: it.meanings.join('; '),
-        next: self.capFirst(self.formatDue(days)),
+        next: vocabCapFirst(vocabFormatDue(days)),
         bg: kind === 'known' ? '#E6F6EE' : '#E6F3FF',
         color: kind === 'known' ? '#156642' : '#185087'
       };
     });
 
     return {
-      headerTag: isDone ? 'LEARN SUMMARY' : 'NEW WORDS',
+      headerTag: headerTag,
       progressText: isDone ? (n + ' / ' + n) : ((st.idx + 1) + ' / ' + n),
       progressPct: isDone ? 100 : Math.round(((st.idx + 1) / n) * 100),
       progressColor: isDone ? '#156642' : '#55516A',
       progressBarBg: isDone ? '#2FA36B' : '#2F7CC4',
       isNotDone: !isDone,
       isDone: isDone,
-      doneSubtitle: n + ' ' + activeLabel + ' new words finished · added to your schedule',
+      doneSubtitle: doneSubtitle,
       addedCount: addedCount,
       knownCount: knownCount,
-      addDueTitle: this.capFirst(this.formatDue(addDays)),
-      knownDueTitle: this.capFirst(this.formatDue(knownDays)),
+      addDueTitle: vocabCapFirst(vocabFormatDue(addDays)),
+      knownDueTitle: vocabCapFirst(vocabFormatDue(knownDays)),
       learnedRows: learnedRows,
       metaLine: cardLevelLabel + ' · ' + w.pos + ' · ' + w.topic,
       hasCallout: !!calloutText,
@@ -466,11 +931,12 @@ class Component extends DCLogic {
       toggleChars: this.toggleChars,
       parts: w.parts,
       exBefore: w.exBefore, exAfter: w.exAfter, exPinyin: w.exPinyin, exEnglish: w.exEnglish,
+      hasSentAudio: hasSentAudio,
       isNormalPlaying: isNorm, isSlowPlaying: isSlow, isSentencePlaying: isSent,
       normalBg: isNorm ? '#256DB0' : '#E6F3FF', normalBorder: isNorm ? '#256DB0' : '#C7E2FA', normalColor: isNorm ? '#FFFFFF' : '#1E5C99',
       normalLabel: isNorm ? 'Playing…' : 'Listen',
       slowBg: isSlow ? '#256DB0' : '#FFFFFF', slowBorder: isSlow ? '#256DB0' : '#D5E7F7', slowColor: isSlow ? '#FFFFFF' : '#2A2640',
-      slowLabel: isSlow ? 'Playing…' : (fmtRate(this.SLOW_RATE) + ' Slow'),
+      slowLabel: isSlow ? 'Playing…' : (fmtRate(SLOW_RATE) + ' Slow'),
       sentBg: isSent ? '#256DB0' : '#E6F3FF', sentColor: isSent ? '#FFFFFF' : '#1E5C99',
       sentLabel: isSent ? 'Playing…' : 'Listen',
       sentAria: isSent ? 'Playing example sentence' : 'Play example sentence audio',
@@ -478,7 +944,8 @@ class Component extends DCLogic {
       toastText: st.toast,
       addBtnLabel: isLast ? 'Add & finish' : 'Add to review',
       playNormal: this.playNormal, playSlow: this.playSlow, playSentence: this.playSentence,
-      clearToast: this.clearToast, addReview: this.addReview, markKnown: this.markKnown
+      clearToast: this.clearToast, addReview: this.addReview, markKnown: this.markKnown,
+      openReview: this.openReview
     };
   }
 }

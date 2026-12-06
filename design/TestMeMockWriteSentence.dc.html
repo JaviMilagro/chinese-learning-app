@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>Test Me · HSK 3 Writing (Photo + Word)</title>
+<title>Test Me · Mock Writing (Photo + Word)</title>
 <script src="./support.js"></script>
 </head>
 <body>
@@ -23,12 +23,12 @@ a{color:#A8451B}a:hover{color:#863512}
 </svg>
 
 <header style="display: flex; align-items: center; gap: 10px">
-<a href="TestMeMockWriteChar.dc.html" aria-label="Previous sample" style="width: 44px; height: 44px; border-radius: 22px; background: #FFFFFF; display: flex; align-items: center; justify-content: center; box-shadow: 0 2px 8px rgba(210,105,58,.14); flex-shrink: 0">
+<a href="{{prevHref}}" aria-label="Back to {{prevLabel}}" style="width: 44px; height: 44px; border-radius: 22px; background: #FFFFFF; display: flex; align-items: center; justify-content: center; box-shadow: 0 2px 8px rgba(210,105,58,.14); flex-shrink: 0">
 <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#2A2640" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"></path></svg>
 </a>
 <div style="flex-grow: 1; display: flex; flex-direction: column; gap: 5px; min-width: 0">
 <div style="display: flex; justify-content: space-between; font-size: 11.5px; font-weight: 600">
-<span style="color: #A8451B; letter-spacing: .04em">HSK 3 · 书写 第二部分</span>
+<span style="color: #A8451B; letter-spacing: .04em">{{levelLabel}} · 书写 第二部分</span>
 <span style="color: #57526B">第 {{activeNum}} / {{examTotal}} 题</span>
 </div>
 <div style="height: 6px; border-radius: 3px; background: rgba(255,255,255,.72); overflow: hidden">
@@ -45,7 +45,16 @@ a{color:#A8451B}a:hover{color:#863512}
 <div role="status" style="background: #FDF0EF; border: 1.5px solid #B5333A; border-radius: 13px; padding: 8px 12px; font-size: 12px; font-weight: 600; color: #B5333A; text-align: center">Time’s up — section submitted</div>
 </sc-if>
 
-<div role="tablist" aria-label="Writing part 2 questions 66 to 70" style="display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px">
+<sc-if value="{{skippedLevel}}" hint-placeholder-val="{{ false }}">
+<section style="background: #FFFFFF; border-radius: 22px; border: 1.5px solid #F1C4AC; padding: 20px 18px; display: flex; flex-direction: column; gap: 12px; box-shadow: 0 8px 24px rgba(210,105,58,.11)">
+<span style="font-family: 'Space Grotesk', sans-serif; font-size: 18px; font-weight: 600">Skipped in {{levelLabel}} mock</span>
+<p style="margin: 0; font-size: 13.5px; color: #57526B; line-height: 1.48">Photo-and-word sentences start at HSK 3 Writing Part 2 and are not part of {{levelLabel}}.</p>
+<a href="{{skipHref}}" style="height: 48px; border-radius: 14px; background: #B5481B; color: #FFFFFF; text-decoration: none; display: flex; align-items: center; justify-content: center; font: 600 14.5px Inter, sans-serif">{{skipLabel}}</a>
+</section>
+</sc-if>
+
+<sc-if value="{{inFlow}}" hint-placeholder-val="{{ true }}">
+<div role="tablist" aria-label="Writing part 2 questions" style="display: grid; grid-template-columns: repeat({{navCols}}, minmax(0, 1fr)); gap: 6px">
 <sc-for list="{{navItems}}" as="n" hint-placeholder-count="5">
 <button type="button" role="tab" aria-selected="{{n.active}}" onClick="{{n.go}}" style="height: 44px; border-radius: 12px; border: 1.5px solid {{n.border}}; background: {{n.bg}}; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; cursor: pointer">
 <span style="font: 600 12px 'Space Grotesk', sans-serif; color: {{n.numCol}}">{{n.num}}</span>
@@ -160,56 +169,301 @@ a{color:#A8451B}a:hover{color:#863512}
 </section>
 
 <div style="display: flex; gap: 10px">
-<a href="TestMeMockWriteChar.dc.html" style="height: 48px; flex: 1; border-radius: 14px; border: 1px solid #EED5C8; background: rgba(255,255,255,.9); color: #2A2640; text-decoration: none; display: flex; align-items: center; justify-content: center; font: 600 14px Inter, sans-serif">← Prev</a>
-<a href="TestMeMockEssay.dc.html" style="height: 48px; flex: 1.8; border-radius: 14px; background: #B5481B; color: #FFFFFF; text-decoration: none; display: flex; align-items: center; justify-content: center; font: 600 14.5px Inter, sans-serif; box-shadow: 0 5px 14px rgba(181,72,27,.22)">Next: Composition →</a>
+<a href="{{prevHref}}" style="height: 48px; flex: 1; border-radius: 14px; border: 1px solid #EED5C8; background: rgba(255,255,255,.9); color: #2A2640; text-decoration: none; display: flex; align-items: center; justify-content: center; font: 600 14px Inter, sans-serif">← Prev</a>
+<a href="{{nextHref}}" style="height: 48px; flex: 1.8; border-radius: 14px; background: #B5481B; color: #FFFFFF; text-decoration: none; display: flex; align-items: center; justify-content: center; font: 600 14.5px Inter, sans-serif; box-shadow: 0 5px 14px rgba(181,72,27,.22)">{{nextLabel}}</a>
 </div>
+</sc-if>
 
 </div>
 </x-dc>
 <script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
-var EXAM_SECTIONS = [
-  { id: 'L', items: 30, min: 23 },
-  { id: 'R', items: 30, min: 30 },
-  { id: 'W', items: 10, min: 20 }
-];
-var EXAM_TOTAL = EXAM_SECTIONS.reduce(function (s, x) { return s + x.items; }, 0);
-var SECTION_ID = 'W';
-var SECTION_STARTED_SEC_AGO = 435; // demo fixture
-function sectionById(id) {
-  var s = EXAM_SECTIONS.find(function (x) { return x.id === id; });
-  if (!s) throw new Error('Unknown exam section: ' + id);
-  return s;
+// What an earlier screen picked (level, clip, topic, word…), handed over in browser storage under 'hskApp.<key>'
+// because every canvas screen keeps its own state (docs/code-standards.md §6 rule 2). Returns null when nothing
+// was picked or storage is blocked or unreadable; the screen then opens on its default.
+function readSession(key) {
+  try {
+    var raw = window.localStorage.getItem('hskApp.' + key);
+    return raw === null ? null : JSON.parse(raw);
+  } catch (e) {
+    return null;
+  }
 }
-function remainingSeconds(deadline, now) {
+// Calls onChange(value) when another screen changes the key while this one stays mounted (canvas view). Returns unwatch().
+function watchSession(key, onChange) {
+  if (typeof window === 'undefined' || !window.addEventListener) return function () {};
+  var listener = function (e) {
+    if (e.key === 'hskApp.' + key) onChange(readSession(key));
+  };
+  window.addEventListener('storage', listener);
+  return function () { window.removeEventListener('storage', listener); };
+}
+var TESTME_PROFILE_LEVEL = 3; // session fixture: set by Onboarding (the learner's level)
+var TESTME_LEVELS = [
+  { level: 1, label: 'HSK 1', words: 300 },
+  { level: 2, label: 'HSK 2', words: 500 },
+  { level: 3, label: 'HSK 3', words: 1000 },
+  { level: 4, label: 'HSK 4', words: 2000 },
+  { level: 5, label: 'HSK 5', words: 3600 },
+  { level: 6, label: 'HSK 6', words: 5400 },
+  { level: 7, label: 'HSK 7–9', words: 11000 }
+];
+var TESTME_BLUEPRINTS = {
+  1: {
+    listenPlays: 2, transferMin: 3, computerOnly: false, readingPinyin: true,
+    pinyinRule: 'Pinyin shown',
+    pinyinDetail: 'Pinyin appears above printed Chinese, not on pictures.',
+    sections: [
+      { id: 'L', name: 'Listening', items: 20, min: 12, approx: true },
+      { id: 'R', name: 'Reading', items: 20, min: 20, approx: false }
+    ],
+    miniSections: [
+      { id: 'L', name: 'Listening', items: 6, min: 4, approx: true },
+      { id: 'R', name: 'Reading', items: 6, min: 6, approx: false }
+    ]
+  },
+  2: {
+    listenPlays: 2, transferMin: 3, computerOnly: false, readingPinyin: true,
+    pinyinRule: 'Pinyin shown',
+    pinyinDetail: 'Pinyin appears above all printed Chinese.',
+    sections: [
+      { id: 'L', name: 'Listening', items: 25, min: 17, approx: true },
+      { id: 'R', name: 'Reading', items: 25, min: 25, approx: false },
+      { id: 'W', name: 'Writing', items: 10, min: 10, approx: false }
+    ],
+    miniSections: [
+      { id: 'L', name: 'Listening', items: 7, min: 5, approx: true },
+      { id: 'R', name: 'Reading', items: 7, min: 7, approx: false },
+      { id: 'W', name: 'Writing', items: 3, min: 3, approx: false }
+    ]
+  },
+  3: {
+    listenPlays: 2, transferMin: 5, computerOnly: false, readingPinyin: false,
+    pinyinRule: 'Pinyin on character gaps only',
+    pinyinDetail: 'No pinyin in Listening, Reading, or sentences — only above character gaps.',
+    sections: [
+      { id: 'L', name: 'Listening', items: 30, min: 23, approx: true },
+      { id: 'R', name: 'Reading', items: 30, min: 30, approx: false },
+      { id: 'W', name: 'Writing', items: 10, min: 20, approx: false }
+    ],
+    miniSections: [
+      { id: 'L', name: 'Listening', items: 8, min: 6, approx: true },
+      { id: 'R', name: 'Reading', items: 8, min: 8, approx: false },
+      { id: 'W', name: 'Writing', items: 4, min: 6, approx: false }
+    ]
+  },
+  4: {
+    listenPlays: 1, transferMin: 5, computerOnly: false, readingPinyin: false,
+    pinyinRule: 'No pinyin',
+    pinyinDetail: 'No pinyin anywhere in the exam.',
+    sections: [
+      { id: 'L', name: 'Listening', items: 32, min: 20, approx: true },
+      { id: 'R', name: 'Reading', items: 32, min: 30, approx: false },
+      { id: 'W', name: 'Writing', items: 6, min: 25, approx: false }
+    ],
+    miniSections: [
+      { id: 'L', name: 'Listening', items: 8, min: 5, approx: true },
+      { id: 'R', name: 'Reading', items: 8, min: 8, approx: false },
+      { id: 'W', name: 'Writing', items: 3, min: 8, approx: false }
+    ]
+  },
+  5: {
+    listenPlays: 1, transferMin: 5, computerOnly: false, readingPinyin: false,
+    pinyinRule: 'No pinyin',
+    pinyinDetail: 'No pinyin anywhere in the exam.',
+    sections: [
+      { id: 'L', name: 'Listening', items: 35, min: 25, approx: true },
+      { id: 'R', name: 'Reading', items: 35, min: 35, approx: false },
+      { id: 'W', name: 'Writing', items: 2, min: 40, approx: false }
+    ],
+    miniSections: [
+      { id: 'L', name: 'Listening', items: 9, min: 7, approx: true },
+      { id: 'R', name: 'Reading', items: 9, min: 9, approx: false },
+      { id: 'W', name: 'Writing', items: 2, min: 12, approx: false }
+    ]
+  },
+  6: {
+    listenPlays: 1, transferMin: 5, computerOnly: false, readingPinyin: false,
+    pinyinRule: 'No pinyin',
+    pinyinDetail: 'No pinyin anywhere in the exam.',
+    sections: [
+      { id: 'L', name: 'Listening', items: 40, min: 30, approx: true },
+      { id: 'R', name: 'Reading', items: 40, min: 40, approx: false },
+      { id: 'W', name: 'Writing', items: 2, min: 45, approx: false }
+    ],
+    miniSections: [
+      { id: 'L', name: 'Listening', items: 10, min: 8, approx: true },
+      { id: 'R', name: 'Reading', items: 10, min: 10, approx: false },
+      { id: 'W', name: 'Writing', items: 2, min: 14, approx: false }
+    ]
+  },
+  7: {
+    listenPlays: 1, transferMin: 0, computerOnly: true, readingPinyin: false,
+    pinyinRule: 'No pinyin',
+    pinyinDetail: 'No pinyin anywhere in the exam.',
+    sections: [
+      { id: 'L', name: 'Listening', items: 40, min: 33, approx: true },
+      { id: 'R', name: 'Reading', items: 40, min: 50, approx: false },
+      { id: 'W', name: 'Writing', items: 2, min: 55, approx: false },
+      { id: 'T', name: 'Translation', items: 4, min: 42, approx: true },
+      { id: 'S', name: 'Speaking', items: 5, min: 20, approx: true }
+    ],
+    miniSections: [
+      { id: 'L', name: 'Listening', items: 10, min: 9, approx: true },
+      { id: 'R', name: 'Reading', items: 10, min: 13, approx: false },
+      { id: 'W', name: 'Writing', items: 1, min: 14, approx: false },
+      { id: 'T', name: 'Translation', items: 2, min: 9, approx: true },
+      { id: 'S', name: 'Speaking', items: 1, min: 5, approx: true }
+    ]
+  }
+};
+// Ordered mock screens per level following docs/hsk-exam-format.md §12; screens for question types absent at a level are skipped.
+var TESTME_MOCK_FLOWS = {
+  1: [
+    { file: 'TestMeMockListenPic.dc.html', label: 'Listening · Pictures' },
+    { file: 'TestMeMockListenText.dc.html', label: 'Listening · Q&A' },
+    { file: 'TestMeMockTransition.dc.html', label: 'Section break' },
+    { file: 'TestMeMockPicMatch.dc.html', label: 'Picture match' },
+    { file: 'TestMeMockReplyMatch.dc.html', label: 'Reply match' },
+    { file: 'TestMeMockWordBank.dc.html', label: 'Word bank' },
+    { file: 'TestMeMockReading.dc.html', label: '★ Reading' },
+    { file: 'TestMeMockResults.dc.html', label: 'Score report' }
+  ],
+  2: [
+    { file: 'TestMeMockListenPic.dc.html', label: 'Listening · Pictures' },
+    { file: 'TestMeMockListenText.dc.html', label: 'Listening · Dialogue' },
+    { file: 'TestMeMockTransition.dc.html', label: 'Section break' },
+    { file: 'TestMeMockPicMatch.dc.html', label: 'Picture match' },
+    { file: 'TestMeMockWordBank.dc.html', label: 'Word bank' },
+    { file: 'TestMeMockReplyMatch.dc.html', label: 'Reply match' },
+    { file: 'TestMeMockReading.dc.html', label: '★ Reading' },
+    { file: 'TestMeMockWriteChar.dc.html', label: 'Write char' },
+    { file: 'TestMeMockResults.dc.html', label: 'Score report' }
+  ],
+  3: [
+    { file: 'TestMeMockListenText.dc.html', label: 'Listening · Passages' },
+    { file: 'TestMeMockTransition.dc.html', label: 'Section break' },
+    { file: 'TestMeMockReplyMatch.dc.html', label: 'Reply match' },
+    { file: 'TestMeMockWordBank.dc.html', label: 'Word bank' },
+    { file: 'TestMeMockReading.dc.html', label: '★ Reading' },
+    { file: 'TestMeMockWriteChar.dc.html', label: 'Write char' },
+    { file: 'TestMeMockWriteSentence.dc.html', label: 'Photo sentence' },
+    { file: 'TestMeMockResults.dc.html', label: 'Score report' }
+  ],
+  4: [
+    { file: 'TestMeMockListenText.dc.html', label: 'Listening · Passages' },
+    { file: 'TestMeMockTransition.dc.html', label: 'Section break' },
+    { file: 'TestMeMockWordBank.dc.html', label: 'Word bank' },
+    { file: 'TestMeMockReading.dc.html', label: '★ Reading' },
+    { file: 'TestMeMockWriteSentence.dc.html', label: 'Photo sentence' },
+    { file: 'TestMeMockEssay.dc.html', label: 'Composition' },
+    { file: 'TestMeMockResults.dc.html', label: 'Score report' }
+  ],
+  5: [
+    { file: 'TestMeMockListenText.dc.html', label: 'Listening · Passages' },
+    { file: 'TestMeMockTransition.dc.html', label: 'Section break' },
+    { file: 'TestMeMockOrder.dc.html', label: 'Ordering' },
+    { file: 'TestMeMockReading.dc.html', label: '★ Reading' },
+    { file: 'TestMeMockEssay.dc.html', label: 'Composition' },
+    { file: 'TestMeMockResults.dc.html', label: 'Score report' }
+  ]
+};
+function testMeLevelById(id) {
+  var l = TESTME_LEVELS.find(function (x) { return x.level === id; });
+  if (!l) throw new Error('Unknown HSK level: ' + id);
+  return l;
+}
+function testMeReadLevel(fallback) {
+  var raw = readSession('testMe.level');
+  var fb = fallback !== undefined ? fallback : TESTME_PROFILE_LEVEL;
+  return (typeof raw === 'number' && TESTME_BLUEPRINTS[raw]) ? raw : fb;
+}
+function testMeReadMockLength() {
+  return readSession('testMe.mockLength') === 'mini' ? 'mini' : 'full';
+}
+function testMeActiveSections(level, length) {
+  var bp = TESTME_BLUEPRINTS[level];
+  if (!bp) throw new Error('Unknown HSK level: ' + level);
+  return length === 'mini' ? bp.miniSections : bp.sections;
+}
+function testMeSumItems(secs) {
+  return secs.reduce(function (sum, s) { return sum + s.items; }, 0);
+}
+function testMeMockNav(level, file) {
+  var flow = TESTME_MOCK_FLOWS[level];
+  if (!flow) throw new Error('No mock flow for HSK level: ' + level);
+  var idx = -1;
+  for (var i = 0; i < flow.length; i++) {
+    if (flow[i].file === file) { idx = i; break; }
+  }
+  if (idx === -1) {
+    return {
+      inFlow: false,
+      firstHref: flow[0].file,
+      prevHref: 'TestMeMockIntro.dc.html',
+      prevLabel: 'Mock rules',
+      nextHref: flow[0].file,
+      nextLabel: 'Continue ' + testMeLevelById(level).label + ' mock →'
+    };
+  }
+  var prev = idx > 0 ? flow[idx - 1] : { file: 'TestMeMockIntro.dc.html', label: 'Mock rules' };
+  var next = idx < flow.length - 1 ? flow[idx + 1] : { file: 'TestMeMockResults.dc.html', label: 'Score report' };
+  return {
+    inFlow: true,
+    firstHref: flow[0].file,
+    prevHref: prev.file,
+    prevLabel: prev.label,
+    nextHref: next.file,
+    nextLabel: next.file === 'TestMeMockResults.dc.html' ? 'Submit & view score report' : ('Next: ' + next.label + ' →')
+  };
+}
+function testMeRemainingSec(deadline, now) {
   return Math.max(0, Math.ceil((deadline - now) / 1000));
 }
-var ITEMS = [
-  { num: 66, word: '比赛', aria: 'Illustration: students playing a soccer match on a school field' },
-  { num: 67, word: '安静', aria: 'Illustration: a student reading quietly at a library desk beside bookshelves' },
-  { num: 68, word: '地图', aria: 'Illustration: an open folded travel map with a dotted route and pin' },
-  { num: 69, word: '蛋糕', aria: 'Illustration: a two-tier birthday cake with three lit candles' },
-  { num: 70, word: '伞', aria: 'Illustration: an open orange umbrella under rain clouds' }
-];
-function countHanzi(s) {
-  return (s || '').replace(/[^\u4e00-\u9fff]/g, '').length;
-}
-function fmtDuration(sec) {
+function testMeFmtDuration(sec) {
   var m = Math.floor(sec / 60);
   var s = sec % 60;
   return m + ':' + (s < 10 ? '0' : '') + s;
 }
-function timerStyle(secLeft) {
+function testMeTimerStyle(secLeft) {
   if (secLeft <= 60) return { bg: '#FDF0EF', border: '#B5333A', col: '#B5333A', stroke: '#B5333A' };
   if (secLeft <= 300) return { bg: '#FFF0E6', border: '#E07A4B', col: '#A8451B', stroke: '#B5481B' };
   return { bg: '#FFFFFF', border: '#F1C4AC', col: '#2A2640', stroke: '#B5481B' };
 }
+function testMeCountHanzi(s) {
+  return (s || '').replace(/[^\u4e00-\u9fff]/g, '').length;
+}
+var SECTION_ID = 'W';
+var SECTION_STARTED_SEC_AGO = 435; // demo fixture
+var ITEMS = [
+  { num: 66, miniNum: 19, word: '比赛', aria: 'Illustration: students playing a soccer match on a school field' },
+  { num: 67, miniNum: 20, word: '安静', aria: 'Illustration: a student reading quietly at a library desk beside bookshelves' },
+  { num: 68, miniNum: 20, word: '地图', aria: 'Illustration: an open folded travel map with a dotted route and pin' },
+  { num: 69, miniNum: 20, word: '蛋糕', aria: 'Illustration: a two-tier birthday cake with three lit candles' },
+  { num: 70, miniNum: 20, word: '伞', aria: 'Illustration: an open orange umbrella under rain clouds' }
+];
+function activeSentItemsFor(len) {
+  if (len !== 'mini') return ITEMS;
+  return ITEMS.slice(0, 2).map(function (it) { return Object.assign({}, it, { num: it.miniNum }); });
+}
+function writingSecFor(lv, len) {
+  var secs = testMeActiveSections(lv, len);
+  var w = secs.find(function (x) { return x.id === SECTION_ID; });
+  return w || secs[secs.length - 1];
+}
 class Component extends DCLogic {
   constructor(p) {
     super(p);
+    var lv = testMeReadLevel(TESTME_PROFILE_LEVEL);
+    var len = testMeReadMockLength();
     var now = Date.now();
-    var section = sectionById(SECTION_ID);
+    var section = writingSecFor(lv, len);
+    var ago = Math.min(SECTION_STARTED_SEC_AGO, Math.max(0, section.min * 60 - 60));
     this.timer = null;
+    this.unwatchLevel = null;
+    this.unwatchLength = null;
     this.state = {
+      level: lv,
+      mockLength: len,
       idx: 0,
       texts: {
         0: '今天下午我们学校有足球比赛，同学们都很高兴。',
@@ -218,42 +472,64 @@ class Component extends DCLogic {
         3: '',
         4: ''
       },
-      deadline: now + (section.min * 60 - SECTION_STARTED_SEC_AGO) * 1000,
+      deadline: now + (section.min * 60 - ago) * 1000,
       now: now
     };
     this.onType = (e) => {
-      if (remainingSeconds(this.state.deadline, Date.now()) === 0) return;
+      if (testMeRemainingSec(this.state.deadline, Date.now()) === 0) return;
       var next = Object.assign({}, this.state.texts);
       next[this.state.idx] = e.target ? e.target.value : '';
       this.setState({ texts: next });
     };
     this.clearText = () => {
-      if (remainingSeconds(this.state.deadline, Date.now()) === 0) return;
+      if (testMeRemainingSec(this.state.deadline, Date.now()) === 0) return;
       var next = Object.assign({}, this.state.texts);
       next[this.state.idx] = '';
       this.setState({ texts: next });
     };
   }
+  resetFor(lv, len) {
+    var now = Date.now();
+    var section = writingSecFor(lv, len);
+    var ago = Math.min(SECTION_STARTED_SEC_AGO, Math.max(0, section.min * 60 - 60));
+    this.setState({ level: lv, mockLength: len, idx: 0, deadline: now + (section.min * 60 - ago) * 1000, now: now });
+  }
   componentDidMount() {
     var self = this;
     this.timer = setInterval(function () {
       var now = Date.now();
-      if (remainingSeconds(self.state.deadline, now) === 0 && self.timer) { clearInterval(self.timer); self.timer = null; }
+      if (testMeRemainingSec(self.state.deadline, now) === 0 && self.timer) { clearInterval(self.timer); self.timer = null; }
       self.setState({ now: now });
     }, 1000);
+    this.unwatchLevel = watchSession('testMe.level', function () {
+      self.resetFor(testMeReadLevel(TESTME_PROFILE_LEVEL), self.state.mockLength);
+    });
+    this.unwatchLength = watchSession('testMe.mockLength', function () {
+      self.resetFor(self.state.level, testMeReadMockLength());
+    });
   }
-  componentWillUnmount() { if (this.timer) { clearInterval(this.timer); this.timer = null; } }
+  componentWillUnmount() {
+    if (this.timer) { clearInterval(this.timer); this.timer = null; }
+    if (this.unwatchLevel) this.unwatchLevel();
+    if (this.unwatchLength) this.unwatchLength();
+  }
   renderVals() {
     var self = this, st = this.state;
-    var secLeft = remainingSeconds(st.deadline, st.now);
+    var secs = testMeActiveSections(st.level, st.mockLength);
+    var examTotal = testMeSumItems(secs);
+    var nav = TESTME_MOCK_FLOWS[st.level] ? testMeMockNav(st.level, 'TestMeMockWriteSentence.dc.html') : { inFlow: false, prevHref: 'TestMeMockWriteChar.dc.html', prevLabel: 'Write char', nextHref: 'TestMeMockResults.dc.html', nextLabel: 'Score report' };
+    var inFlow = nav.inFlow && (st.level === 3 || st.level === 4);
+    var items = activeSentItemsFor(st.mockLength);
+    var idx = Math.min(st.idx, items.length - 1);
+    var secLeft = testMeRemainingSec(st.deadline, st.now);
     var expired = secLeft === 0;
-    var tSt = timerStyle(secLeft);
-    var item = ITEMS[st.idx];
-    var text = st.texts[st.idx] || '';
+    var tSt = testMeTimerStyle(secLeft);
+    var item = items[idx];
+    var text = st.texts[idx] || '';
     var hasWord = text.indexOf(item.word) !== -1;
-    var navItems = ITEMS.map(function (it, i) {
-      var on = i === st.idx;
-      var done = countHanzi(st.texts[i]) > 0;
+    var navItems = items.map(function (it, i) {
+      var on = i === idx;
+      var done = testMeCountHanzi(st.texts[i]) > 0;
       return {
         num: it.num,
         ans: done ? '✓' : '—',
@@ -265,20 +541,32 @@ class Component extends DCLogic {
         go: function () { self.setState({ idx: i }); }
       };
     });
+    var skipHref = 'TestMeMockResults.dc.html';
+    var skipLabel = 'View ' + testMeLevelById(st.level).label + ' score report →';
     return {
-      examTotal: EXAM_TOTAL,
+      levelLabel: testMeLevelById(st.level).label,
+      inFlow: inFlow,
+      skippedLevel: !inFlow,
+      skipHref: skipHref,
+      skipLabel: skipLabel,
+      prevHref: nav.prevHref,
+      prevLabel: nav.prevLabel,
+      nextHref: nav.nextHref,
+      nextLabel: nav.nextLabel,
+      examTotal: examTotal,
       activeNum: item.num,
-      progressPct: Math.round((item.num / EXAM_TOTAL) * 100) + '%',
-      sectionTimer: fmtDuration(secLeft),
+      progressPct: Math.min(100, Math.round((item.num / examTotal) * 100)) + '%',
+      sectionTimer: testMeFmtDuration(secLeft),
       timerBg: tSt.bg, timerBorder: tSt.border, timerCol: tSt.col, timerStroke: tSt.stroke,
       expired: expired,
+      navCols: items.length,
       navItems: navItems,
       sceneAria: item.aria,
-      isPic0: st.idx === 0,
-      isPic1: st.idx === 1,
-      isPic2: st.idx === 2,
-      isPic3: st.idx === 3,
-      isPic4: st.idx === 4,
+      isPic0: idx === 0,
+      isPic1: idx === 1,
+      isPic2: idx === 2,
+      isPic3: idx === 3,
+      isPic4: idx === 4,
       givenWord: item.word,
       text: text,
       textareaAria: 'Write a Chinese sentence using ' + item.word,
@@ -286,7 +574,7 @@ class Component extends DCLogic {
       onType: this.onType,
       clearText: this.clearText,
       clearCursor: expired ? 'default' : 'pointer',
-      charCount: countHanzi(text),
+      charCount: testMeCountHanzi(text),
       wordStatus: hasWord ? ('已包含「' + item.word + '」✓') : ('请使用「' + item.word + '」'),
       wordCol: hasWord ? '#1F7A55' : '#A8451B'
     };

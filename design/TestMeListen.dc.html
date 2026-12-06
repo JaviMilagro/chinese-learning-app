@@ -28,8 +28,8 @@ a{color:#A8451B}a:hover{color:#863512}
 </a>
 <div style="flex-grow: 1; display: flex; flex-direction: column; gap: 6px">
 <div style="display: flex; justify-content: space-between; font-size: 12px; font-weight: 600">
-<span style="color: #A8451B; letter-spacing: .04em">Listening</span>
-<span style="color: #6B6680">10 / 10</span>
+<span style="color: #A8451B; letter-spacing: .04em">{{levelLabel}} · Listening</span>
+<span style="color: #6B6680">{{progressText}}</span>
 </div>
 <div style="height: 6px; border-radius: 3px; background: rgba(255,255,255,.72); overflow: hidden">
 <div style="width: 100%; height: 100%; background: #E07A4B; border-radius: 3px"></div>
@@ -87,8 +87,8 @@ a{color:#A8451B}a:hover{color:#863512}
 <sc-if value="{{answered}}" hint-placeholder-val="{{ false }}">
 <div style="background: #F7F5FC; border-radius: 13px; padding: 10px 12px; display: flex; flex-direction: column; gap: 3px">
 <span style="font-size: 11px; font-weight: 600; color: #6B6680; letter-spacing: .05em">TRANSCRIPT &amp; SPOKEN QUESTION</span>
-<span style="font-family: 'Noto Sans SC', sans-serif; font-size: 15px; font-weight: 500; color: #2A2640">今天地铁人太多了，我<strong style="color: #1F7A55; font-weight: 600">打算骑自行车</strong>去公司。问：他打算怎么去公司？</span>
-<span style="font-size: 12px; color: #6B6680">Jīntiān dìtiě rén tài duō le, wǒ dǎsuàn qí zìxíngchē qù gōngsī. Wèn: Tā dǎsuàn zěnme qù gōngsī?</span>
+<span style="font-family: 'Noto Sans SC', sans-serif; font-size: 15px; font-weight: 500; color: #2A2640">{{trBefore}}<strong style="color: #1F7A55; font-weight: 600">{{trKey}}</strong>{{trAfter}}</span>
+<span style="font-size: 12px; color: #6B6680">{{trPinyin}}</span>
 </div>
 </sc-if>
 </section>
@@ -100,7 +100,7 @@ a{color:#A8451B}a:hover{color:#863512}
 <div style="display: flex; flex-direction: column; flex-grow: 1; gap: 1px">
 <span style="font-family: 'Noto Sans SC', sans-serif; font-size: 20px; font-weight: 600; color: #2A2640">{{opt.word}}</span>
 <sc-if value="{{opt.showMeta}}" hint-placeholder-val="{{ false }}">
-<span style="font-size: 12px; color: #6B6680">{{opt.pinyin}} · {{opt.meaning}}</span>
+<span style="font-size: 12px; color: #6B6680">{{opt.meta}}</span>
 </sc-if>
 </div>
 <sc-if value="{{opt.isRight}}" hint-placeholder-val="{{ false }}">
@@ -142,18 +142,17 @@ a{color:#A8451B}a:hover{color:#863512}
 </div>
 </x-dc>
 <script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
-// The item as one recording (ElevenLabs): the statement (voice Zen) at 0:00, then the spoken question (voice Yun) at 0:05.
-var CLIP_AUDIO_SRC = '/_blob/978e5179be130deeb2d9babed9a5df0d';
-// Keeps one recording in step with the player's own clock: it plays from `sec` at `rate` while
-// `playing` and pauses otherwise, seeking only when the two drift more than a second apart.
-// Without audio support, or when the browser blocks playback, the player simply runs silent.
+// One recording that follows a player's own clock (syncTrack). Returns null when there is no recording
+// yet or no Audio support, and the player then runs silently on its timer.
 function makeTrack(src) {
-  if (typeof Audio === 'undefined') return null;
+  if (!src || typeof Audio === 'undefined') return null;
   var track = new Audio(src);
   track.preservesPitch = true;
   track.preload = 'auto';
   return track;
 }
+// Keeps the track in step with the player: plays from `sec` at `rate` while `playing`, pauses otherwise,
+// and seeks only when the two drift more than a second apart. If the browser blocks playback it stays silent.
 function syncTrack(track, playing, sec, rate) {
   if (!track) return;
   track.defaultPlaybackRate = rate;
@@ -166,45 +165,267 @@ function syncTrack(track, playing, sec, rate) {
     if (started && started.catch) started.catch(function () {});
   }
 }
-var SLOW_RATE = 0.75;
-var CLIP_SEC = 8; // length of the recording: statement, short pause, spoken question
-var LETTERS = ['A', 'B', 'C'];
-var CORRECT_IDX = 1;
-var ROUTE_LABELS = {
-  retest: { idle: 'Add to Retest', done: 'Added to Retest ✓' }
-};
-function fmtRate(r) {
-  return r + '×';
+// What an earlier screen picked (level, clip, topic, word…), handed over in browser storage under 'hskApp.<key>'
+// because every canvas screen keeps its own state (docs/code-standards.md §6 rule 2). Returns null when nothing
+// was picked or storage is blocked or unreadable; the screen then opens on its default.
+function readSession(key) {
+  try {
+    var raw = window.localStorage.getItem('hskApp.' + key);
+    return raw === null ? null : JSON.parse(raw);
+  } catch (e) {
+    return null;
+  }
 }
-var CHOICES = [
-  { word: '坐地铁', pinyin: 'zuò dìtiě', meaning: 'by subway',
-    fbTitle: 'Subway was ruled out',
-    fb: 'You heard 地铁 (dìtiě, subway), but the speaker said 人太多了 (rén tài duō le, too crowded) and plans to 骑自行车 (qí zìxíngchē, ride a bike) instead.' },
-  { word: '骑自行车', pinyin: 'qí zìxíngchē', meaning: 'by bicycle',
-    fbTitle: 'Great listening!',
-    fb: 'You caught the cue: 地铁人太多了 (dìtiě rén tài duō le, subway is too crowded) → 打算骑自行车 (dǎsuàn qí zìxíngchē, plan to ride a bike).' },
-  { word: '坐公交车', pinyin: 'zuò gōngjiāochē', meaning: 'by bus',
-    fbTitle: 'Bike, not bus',
-    fb: 'The speaker plans to 骑自行车 (qí zìxíngchē, ride a bicycle) because the subway is too crowded. "Bus" is 公交车 (gōngjiāochē).' }
+// Calls onChange(value) when another screen changes the key while this one stays mounted (canvas view). Returns unwatch().
+function watchSession(key, onChange) {
+  if (typeof window === 'undefined' || !window.addEventListener) return function () {};
+  var listener = function (e) {
+    if (e.key === 'hskApp.' + key) onChange(readSession(key));
+  };
+  window.addEventListener('storage', listener);
+  return function () { window.removeEventListener('storage', listener); };
+}
+var TESTME_PROFILE_LEVEL = 3; // session fixture: set by Onboarding (the learner's level)
+var TESTME_LEVELS = [
+  { level: 1, label: 'HSK 1', words: 300 },
+  { level: 2, label: 'HSK 2', words: 500 },
+  { level: 3, label: 'HSK 3', words: 1000 },
+  { level: 4, label: 'HSK 4', words: 2000 },
+  { level: 5, label: 'HSK 5', words: 3600 },
+  { level: 6, label: 'HSK 6', words: 5400 },
+  { level: 7, label: 'HSK 7–9', words: 11000 }
 ];
-var SKIP_FB = '地铁人太多了 (dìtiě rén tài duō le, the subway is too crowded) → 打算骑自行车 (dǎsuàn qí zìxíngchē, plan to ride a bicycle) 去公司 (qù gōngsī, to the office).';
-function fmtDuration(sec) {
+var TESTME_BLUEPRINTS = {
+  1: {
+    listenPlays: 2, transferMin: 3, computerOnly: false, readingPinyin: true,
+    pinyinRule: 'Pinyin shown',
+    pinyinDetail: 'Pinyin appears above printed Chinese, not on pictures.',
+    sections: [
+      { id: 'L', name: 'Listening', items: 20, min: 12, approx: true },
+      { id: 'R', name: 'Reading', items: 20, min: 20, approx: false }
+    ],
+    miniSections: [
+      { id: 'L', name: 'Listening', items: 6, min: 4, approx: true },
+      { id: 'R', name: 'Reading', items: 6, min: 6, approx: false }
+    ]
+  },
+  2: {
+    listenPlays: 2, transferMin: 3, computerOnly: false, readingPinyin: true,
+    pinyinRule: 'Pinyin shown',
+    pinyinDetail: 'Pinyin appears above all printed Chinese.',
+    sections: [
+      { id: 'L', name: 'Listening', items: 25, min: 17, approx: true },
+      { id: 'R', name: 'Reading', items: 25, min: 25, approx: false },
+      { id: 'W', name: 'Writing', items: 10, min: 10, approx: false }
+    ],
+    miniSections: [
+      { id: 'L', name: 'Listening', items: 7, min: 5, approx: true },
+      { id: 'R', name: 'Reading', items: 7, min: 7, approx: false },
+      { id: 'W', name: 'Writing', items: 3, min: 3, approx: false }
+    ]
+  },
+  3: {
+    listenPlays: 2, transferMin: 5, computerOnly: false, readingPinyin: false,
+    pinyinRule: 'Pinyin on character gaps only',
+    pinyinDetail: 'No pinyin in Listening, Reading, or sentences — only above character gaps.',
+    sections: [
+      { id: 'L', name: 'Listening', items: 30, min: 23, approx: true },
+      { id: 'R', name: 'Reading', items: 30, min: 30, approx: false },
+      { id: 'W', name: 'Writing', items: 10, min: 20, approx: false }
+    ],
+    miniSections: [
+      { id: 'L', name: 'Listening', items: 8, min: 6, approx: true },
+      { id: 'R', name: 'Reading', items: 8, min: 8, approx: false },
+      { id: 'W', name: 'Writing', items: 4, min: 6, approx: false }
+    ]
+  },
+  4: {
+    listenPlays: 1, transferMin: 5, computerOnly: false, readingPinyin: false,
+    pinyinRule: 'No pinyin',
+    pinyinDetail: 'No pinyin anywhere in the exam.',
+    sections: [
+      { id: 'L', name: 'Listening', items: 32, min: 20, approx: true },
+      { id: 'R', name: 'Reading', items: 32, min: 30, approx: false },
+      { id: 'W', name: 'Writing', items: 6, min: 25, approx: false }
+    ],
+    miniSections: [
+      { id: 'L', name: 'Listening', items: 8, min: 5, approx: true },
+      { id: 'R', name: 'Reading', items: 8, min: 8, approx: false },
+      { id: 'W', name: 'Writing', items: 3, min: 8, approx: false }
+    ]
+  },
+  5: {
+    listenPlays: 1, transferMin: 5, computerOnly: false, readingPinyin: false,
+    pinyinRule: 'No pinyin',
+    pinyinDetail: 'No pinyin anywhere in the exam.',
+    sections: [
+      { id: 'L', name: 'Listening', items: 35, min: 25, approx: true },
+      { id: 'R', name: 'Reading', items: 35, min: 35, approx: false },
+      { id: 'W', name: 'Writing', items: 2, min: 40, approx: false }
+    ],
+    miniSections: [
+      { id: 'L', name: 'Listening', items: 9, min: 7, approx: true },
+      { id: 'R', name: 'Reading', items: 9, min: 9, approx: false },
+      { id: 'W', name: 'Writing', items: 2, min: 12, approx: false }
+    ]
+  },
+  6: {
+    listenPlays: 1, transferMin: 5, computerOnly: false, readingPinyin: false,
+    pinyinRule: 'No pinyin',
+    pinyinDetail: 'No pinyin anywhere in the exam.',
+    sections: [
+      { id: 'L', name: 'Listening', items: 40, min: 30, approx: true },
+      { id: 'R', name: 'Reading', items: 40, min: 40, approx: false },
+      { id: 'W', name: 'Writing', items: 2, min: 45, approx: false }
+    ],
+    miniSections: [
+      { id: 'L', name: 'Listening', items: 10, min: 8, approx: true },
+      { id: 'R', name: 'Reading', items: 10, min: 10, approx: false },
+      { id: 'W', name: 'Writing', items: 2, min: 14, approx: false }
+    ]
+  },
+  7: {
+    listenPlays: 1, transferMin: 0, computerOnly: true, readingPinyin: false,
+    pinyinRule: 'No pinyin',
+    pinyinDetail: 'No pinyin anywhere in the exam.',
+    sections: [
+      { id: 'L', name: 'Listening', items: 40, min: 33, approx: true },
+      { id: 'R', name: 'Reading', items: 40, min: 50, approx: false },
+      { id: 'W', name: 'Writing', items: 2, min: 55, approx: false },
+      { id: 'T', name: 'Translation', items: 4, min: 42, approx: true },
+      { id: 'S', name: 'Speaking', items: 5, min: 20, approx: true }
+    ],
+    miniSections: [
+      { id: 'L', name: 'Listening', items: 10, min: 9, approx: true },
+      { id: 'R', name: 'Reading', items: 10, min: 13, approx: false },
+      { id: 'W', name: 'Writing', items: 1, min: 14, approx: false },
+      { id: 'T', name: 'Translation', items: 2, min: 9, approx: true },
+      { id: 'S', name: 'Speaking', items: 1, min: 5, approx: true }
+    ]
+  }
+};
+var TESTME_ROUTE_LABELS = {
+  vocab:   { idle: 'Save to Vocabulary', done: 'Saved to Vocabulary ✓', name: 'Vocabulary' },
+  writing: { idle: 'Add to Writing',     done: 'Added to Writing ✓',    name: 'Writing' },
+  retest:  { idle: 'Add to Retest',      done: 'Added to Retest ✓',     name: 'Retest' }
+};
+function testMeLevelById(id) {
+  var l = TESTME_LEVELS.find(function (x) { return x.level === id; });
+  if (!l) throw new Error('Unknown HSK level: ' + id);
+  return l;
+}
+function testMeReadLevel(fallback) {
+  var raw = readSession('testMe.level');
+  var fb = fallback !== undefined ? fallback : TESTME_PROFILE_LEVEL;
+  return (typeof raw === 'number' && TESTME_BLUEPRINTS[raw]) ? raw : fb;
+}
+function testMeReadQuizSize() {
+  var raw = readSession('testMe.quizSize');
+  return (raw === 5 || raw === 10 || raw === 20) ? raw : 10;
+}
+function testMeFmtDuration(sec) {
   var m = Math.floor(sec / 60);
   var s = sec % 60;
   return m + ':' + (s < 10 ? '0' : '') + s;
 }
+var SLOW_RATE = 0.75;
+var LETTERS = ['A', 'B', 'C'];
+function fmtRate(r) {
+  return r + '×';
+}
+var ITEMS_BY_LEVEL = {
+  1: {
+    src: null, // unrecorded: see docs/test-me.md §9 Audio needs
+    clipSec: 7,
+    showOptPinyin: true,
+    correctIdx: 1,
+    trBefore: '今天天气很冷，我',
+    trKey: '想在家喝热茶',
+    trAfter: '。问：他今天想做什么？',
+    trPinyin: 'Jīntiān tiānqì hěn lěng, wǒ xiǎng zài jiā hē rè chá. Wèn: Tā jīntiān xiǎng zuò shénme?',
+    skipFb: '今天天气很冷 (jīntiān tiānqì hěn lěng, today is cold) → 想在家喝热茶 (xiǎng zài jiā hē rè chá, wants to drink hot tea at home).',
+    choices: [
+      { word: '去买水果', pinyin: 'qù mǎi shuǐguǒ', meaning: 'buy fruit',
+        fbTitle: 'No shopping mentioned',
+        fb: 'The speaker did not mention 水果 (shuǐguǒ, fruit). Because 天气很冷 (tiānqì hěn lěng), he wants to 在家喝热茶 (zài jiā hē rè chá).' },
+      { word: '在家喝茶', pinyin: 'zài jiā hē chá', meaning: 'drink tea at home',
+        fbTitle: 'Great listening!',
+        fb: 'You caught the key phrase: 天气很冷 (tiānqì hěn lěng, cold weather) → 想在家喝热茶 (xiǎng zài jiā hē rè chá, drink hot tea at home).' },
+      { word: '去医院', pinyin: 'qù yīyuàn', meaning: 'go to the hospital',
+        fbTitle: 'He is cold, not sick',
+        fb: '冷 (lěng) means "cold" (weather), not 生病 (shēngbìng, sick). He wants to 在家喝热茶 (zài jiā hē rè chá).' }
+    ]
+  },
+  2: {
+    src: null, // unrecorded: see docs/test-me.md §9 Audio needs
+    clipSec: 8,
+    showOptPinyin: true,
+    correctIdx: 1,
+    trBefore: '外边下雨了，别走路了，我们',
+    trKey: '坐公交车',
+    trAfter: '去吧。问：他们怎么去？',
+    trPinyin: 'Wàibian xiàyǔ le, bié zǒulù le, wǒmen zuò gōngjiāochē qù ba. Wèn: Tāmen zěnme qù?',
+    skipFb: '别走路了 (bié zǒulù le, don’t walk) → 坐公交车去 (zuò gōngjiāochē qù, take the bus).',
+    choices: [
+      { word: '走路', pinyin: 'zǒulù', meaning: 'on foot / walk',
+        fbTitle: 'Walking was ruled out',
+        fb: 'You heard 走路 (zǒulù, walk), but 别走路了 (bié zǒulù le) means "don’t walk" — they decide to 坐公交车 (zuò gōngjiāochē, take the bus).' },
+      { word: '坐公交车', pinyin: 'zuò gōngjiāochē', meaning: 'by bus',
+        fbTitle: 'Great listening!',
+        fb: 'Because 外边下雨了 (wàibian xiàyǔ le, it is raining outside), they say 别走路了 (bié zǒulù le) and decide to 坐公交车 (zuò gōngjiāochē).' },
+      { word: '坐火车', pinyin: 'zuò huǒchē', meaning: 'by train',
+        fbTitle: 'Bus, not train',
+        fb: '公交车 (gōngjiāochē) is a city bus, whereas 火车 (huǒchē) is a train.' }
+    ]
+  },
+  3: {
+    // Recorded item audio (ElevenLabs): statement (voice Zen) at 0:00, then spoken question (voice Yun) at 0:05.
+    src: '/_blob/978e5179be130deeb2d9babed9a5df0d',
+    clipSec: 8,
+    showOptPinyin: false,
+    correctIdx: 1,
+    trBefore: '今天地铁人太多了，我',
+    trKey: '打算骑自行车',
+    trAfter: '去公司。问：他打算怎么去公司？',
+    trPinyin: 'Jīntiān dìtiě rén tài duō le, wǒ dǎsuàn qí zìxíngchē qù gōngsī. Wèn: Tā dǎsuàn zěnme qù gōngsī?',
+    skipFb: '地铁人太多了 (dìtiě rén tài duō le, the subway is too crowded) → 打算骑自行车 (dǎsuàn qí zìxíngchē, plan to ride a bicycle) 去公司 (qù gōngsī, to the office).',
+    choices: [
+      { word: '坐地铁', pinyin: 'zuò dìtiě', meaning: 'by subway',
+        fbTitle: 'Subway was ruled out',
+        fb: 'You heard 地铁 (dìtiě, subway), but the speaker said 人太多了 (rén tài duō le, too crowded) and plans to 骑自行车 (qí zìxíngchē, ride a bike) instead.' },
+      { word: '骑自行车', pinyin: 'qí zìxíngchē', meaning: 'by bicycle',
+        fbTitle: 'Great listening!',
+        fb: 'You caught the cue: 地铁人太多了 (dìtiě rén tài duō le, subway is too crowded) → 打算骑自行车 (dǎsuàn qí zìxíngchē, plan to ride a bike).' },
+      { word: '坐公交车', pinyin: 'zuò gōngjiāochē', meaning: 'by bus',
+        fbTitle: 'Bike, not bus',
+        fb: 'The speaker plans to 骑自行车 (qí zìxíngchē, ride a bicycle) because the subway is too crowded. "Bus" is 公交车 (gōngjiāochē).' }
+    ]
+  }
+};
+function listenLevelOf() {
+  var lv = testMeReadLevel(TESTME_PROFILE_LEVEL);
+  return ITEMS_BY_LEVEL[lv] ? lv : TESTME_PROFILE_LEVEL;
+}
 class Component extends DCLogic {
   constructor(p) {
     super(p);
+    var lv = listenLevelOf();
     this.timer = null;
-    this.track = makeTrack(CLIP_AUDIO_SRC);
-    this.state = { playing: false, sec: 0, slow: false, plays: 0, picked: null, skipped: false, saved: false };
+    this.unwatchLevel = null;
+    this.unwatchSize = null;
+    this.track = makeTrack(ITEMS_BY_LEVEL[lv].src);
+    this.state = {
+      level: lv,
+      quizSize: testMeReadQuizSize(),
+      playing: false, sec: 0, slow: false, plays: 0, picked: null, skipped: false, saved: false
+    };
     this.togglePlay = () => {
+      var clipSec = ITEMS_BY_LEVEL[this.state.level].clipSec;
       if (this.state.playing) {
         this.stopTimer();
         this.setState({ playing: false });
       } else {
-        var fresh = this.state.sec === 0 || this.state.sec >= CLIP_SEC;
+        var fresh = this.state.sec === 0 || this.state.sec >= clipSec;
         var nextPlays = fresh ? this.state.plays + 1 : this.state.plays;
         var nextSec = fresh ? 0 : this.state.sec;
         this.setState({ playing: true, sec: nextSec, plays: nextPlays });
@@ -226,8 +447,9 @@ class Component extends DCLogic {
     var self = this;
     var stepMs = Math.round(1000 / (isSlow ? SLOW_RATE : 1));
     this.timer = setInterval(function () {
+      var clipSec = ITEMS_BY_LEVEL[self.state.level].clipSec;
       var nextSec = self.state.sec + 1;
-      if (nextSec >= CLIP_SEC) {
+      if (nextSec >= clipSec) {
         self.stopTimer();
         self.setState({ playing: false, sec: 0 });
       } else {
@@ -238,49 +460,74 @@ class Component extends DCLogic {
   stopTimer() {
     if (this.timer) { clearInterval(this.timer); this.timer = null; }
   }
+  componentDidMount() {
+    var self = this;
+    this.unwatchLevel = watchSession('testMe.level', function () {
+      var lv = listenLevelOf();
+      self.stopTimer();
+      syncTrack(self.track, false, 0, 1);
+      self.track = makeTrack(ITEMS_BY_LEVEL[lv].src);
+      self.setState({ level: lv, playing: false, sec: 0, plays: 0, picked: null, skipped: false, saved: false });
+    });
+    this.unwatchSize = watchSession('testMe.quizSize', function () {
+      self.setState({ quizSize: testMeReadQuizSize() });
+    });
+  }
   componentWillUnmount() {
     this.stopTimer();
     syncTrack(this.track, false, 0, 1);
+    if (this.unwatchLevel) this.unwatchLevel();
+    if (this.unwatchSize) this.unwatchSize();
   }
   componentDidUpdate() {
     var st = this.state;
-    syncTrack(this.track, st.playing && st.sec < CLIP_SEC, st.sec, st.slow ? SLOW_RATE : 1);
+    var clipSec = ITEMS_BY_LEVEL[st.level].clipSec;
+    syncTrack(this.track, st.playing && st.sec < clipSec, st.sec, st.slow ? SLOW_RATE : 1);
   }
   renderVals() {
     var self = this, st = this.state;
+    var item = ITEMS_BY_LEVEL[st.level];
     var answered = st.picked !== null;
-    var isCorrect = answered && !st.skipped && st.picked === CORRECT_IDX;
-    var options = CHOICES.map(function (c, i) {
+    var isCorrect = answered && !st.skipped && st.picked === item.correctIdx;
+    var options = item.choices.map(function (c, i) {
       var selected = st.picked === i;
-      var isRight = answered && i === CORRECT_IDX;
-      var isWrong = answered && selected && i !== CORRECT_IDX;
+      var isRight = answered && i === item.correctIdx;
+      var isWrong = answered && selected && i !== item.correctIdx;
       var bg = '#FFFFFF', border = '#EFE2DA', lBg = '#FFF0E6', lCol = '#A8451B', shadow = '0 2px 8px rgba(210,105,58,.06)';
       if (isRight) { bg = '#EEF9F3'; border = '#2FA36B'; lBg = '#2FA36B'; lCol = '#FFFFFF'; shadow = '0 4px 12px rgba(47,163,107,.16)'; }
       else if (isWrong) { bg = '#FDF0EF'; border = '#B5333A'; lBg = '#B5333A'; lCol = '#FFFFFF'; shadow = '0 4px 12px rgba(181,51,58,.14)'; }
+      var showMeta = answered || item.showOptPinyin;
       return {
-        letter: LETTERS[i], word: c.word, pinyin: c.pinyin, meaning: c.meaning,
+        letter: LETTERS[i], word: c.word,
+        meta: answered ? (c.pinyin + ' · ' + c.meaning) : c.pinyin,
         selected: selected, isRight: isRight, isWrong: isWrong,
-        showMeta: answered, bg: bg, border: border, letterBg: lBg, letterColor: lCol, shadow: shadow,
+        showMeta: showMeta, bg: bg, border: border, letterBg: lBg, letterColor: lCol, shadow: shadow,
         pick: function () { if (!answered) self.setState({ picked: i, skipped: false }); }
       };
     });
     var fbStatus = 'Correct', fbTitle = '', fbBody = '';
     if (answered) {
-      if (st.skipped) { fbStatus = 'Revealed'; fbTitle = 'Key phrase revealed'; fbBody = SKIP_FB; }
-      else if (isCorrect) { fbStatus = 'Correct'; fbTitle = CHOICES[CORRECT_IDX].fbTitle; fbBody = CHOICES[CORRECT_IDX].fb; }
-      else { fbStatus = 'Not quite'; fbTitle = CHOICES[st.picked].fbTitle; fbBody = CHOICES[st.picked].fb; }
+      if (st.skipped) { fbStatus = 'Revealed'; fbTitle = 'Key phrase revealed'; fbBody = item.skipFb; }
+      else if (isCorrect) { fbStatus = 'Correct'; fbTitle = item.choices[item.correctIdx].fbTitle; fbBody = item.choices[item.correctIdx].fb; }
+      else { fbStatus = 'Not quite'; fbTitle = item.choices[st.picked].fbTitle; fbBody = item.choices[st.picked].fb; }
     }
     var slowRateText = fmtRate(SLOW_RATE);
     var playStatus = 'Tap to play';
     if (st.playing) { playStatus = st.slow ? ('Playing… (' + slowRateText + ')') : 'Playing…'; }
     else if (st.sec > 0) { playStatus = 'Paused · tap to resume'; }
     else if (st.plays > 0) { playStatus = 'Tap to replay'; }
-    var totalSec = st.slow ? Math.round(CLIP_SEC / SLOW_RATE) : CLIP_SEC;
+    var totalSec = st.slow ? Math.round(item.clipSec / SLOW_RATE) : item.clipSec;
     return {
+      levelLabel: testMeLevelById(st.level).label,
+      progressText: st.quizSize + ' / ' + st.quizSize,
+      trBefore: item.trBefore,
+      trKey: item.trKey,
+      trAfter: item.trAfter,
+      trPinyin: item.trPinyin,
       isPlaying: st.playing, isPaused: !st.playing,
       playAria: st.playing ? 'Pause audio clip' : 'Play audio clip',
       playStatus: playStatus,
-      durationText: fmtDuration(totalSec),
+      durationText: testMeFmtDuration(totalSec),
       playCounter: st.plays === 0 ? 'Not played yet' : ('Played ' + st.plays + '×'),
       wave1: st.playing || st.sec > 0 ? '#B5481B' : '#E07A4B',
       wave2: st.playing ? '#E07A4B' : '#F2C6AF',
@@ -298,7 +545,7 @@ class Component extends DCLogic {
       fbBadgeColor: isCorrect ? '#1F7A55' : '#B5333A',
       fbStatus: fbStatus, fbTitle: fbTitle, fbBody: fbBody,
       saved: st.saved,
-      saveLabel: st.saved ? ROUTE_LABELS.retest.done : ROUTE_LABELS.retest.idle,
+      saveLabel: st.saved ? TESTME_ROUTE_LABELS.retest.done : TESTME_ROUTE_LABELS.retest.idle,
       saveBg: st.saved ? '#E3F4EB' : '#FFF6F1',
       saveBorder: st.saved ? '#2FA36B' : '#F0C6B0',
       saveColor: st.saved ? '#1F7A55' : '#A8451B',

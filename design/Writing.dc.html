@@ -64,7 +64,7 @@ a{color:#5B4FD9}a:hover{color:#3F35A8}
 <div style="display: flex; gap: 13px; align-items: center">
 <div style="position: relative; width: 66px; height: 66px; flex-shrink: 0; border: 1.5px solid #2FA36B; border-radius: 8px">
 <svg aria-hidden="true" width="66" height="66" viewBox="0 0 66 66" style="position: absolute; inset: 0"><path d="M33 0V66M0 33H66M0 0L66 66M66 0L0 66" stroke="#2FA36B" stroke-opacity=".55" stroke-width="1" stroke-dasharray="3 3"></path></svg>
-<span style="position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-family: 'Noto Sans SC', sans-serif; font-size: 32px; font-weight: 500; color: #B5333A">选</span>
+<span style="position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-family: 'Noto Sans SC', sans-serif; font-size: 32px; font-weight: 500; color: #B5333A">{{previewChar}}</span>
 </div>
 <div style="display: flex; flex-direction: column; gap: 3px; min-width: 0">
 <span style="font-family: 'Space Grotesk', sans-serif; font-size: 18px; font-weight: 600; line-height: 1.15">Quick handwriting</span>
@@ -79,16 +79,15 @@ a{color:#5B4FD9}a:hover{color:#3F35A8}
 </sc-for>
 </div>
 </div>
-<a href="WritingTrace.dc.html" style="height: 50px; border-radius: 16px; background: #6A5AE0; color: #FFFFFF; text-decoration: none; display: flex; align-items: center; justify-content: center; font: 600 15.5px Inter, sans-serif; box-shadow: 0 6px 16px rgba(106,90,224,.24)">{{startLabel}}</a>
+<a href="WritingTrace.dc.html" onClick="{{startQuick}}" style="height: 50px; border-radius: 16px; background: #6A5AE0; color: #FFFFFF; text-decoration: none; display: flex; align-items: center; justify-content: center; font: 600 15.5px Inter, sans-serif; box-shadow: 0 6px 16px rgba(106,90,224,.24)">{{startLabel}}</a>
 </section>
 
-<a href="WritingChoose.dc.html" style="min-height: 44px; padding: 0 14px; border-radius: 14px; background: rgba(255,255,255,.68); border: 1px solid #DFD9F2; color: #5B4FD9; text-decoration: none; display: flex; align-items: center; justify-content: space-between; gap: 8px; font: 600 13.5px Inter, sans-serif">
+<a href="WritingChoose.dc.html" onClick="{{openChoose}}" style="min-height: 44px; padding: 0 14px; border-radius: 14px; background: rgba(255,255,255,.68); border: 1px solid #DFD9F2; color: #5B4FD9; text-decoration: none; display: flex; align-items: center; justify-content: space-between; gap: 8px; font: 600 13.5px Inter, sans-serif">
 <span>Choose characters, radicals &amp; look-alikes</span>
 <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#5B4FD9" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"></path></svg>
 </a>
 
-<sc-if value="{{hasSentenceExam}}" hint-placeholder-val="{{ true }}">
-<a href="WritingSentence.dc.html" style="text-decoration: none; color: #2A2640; background: #FFFFFF; border-radius: 20px; border: 1.5px solid #CFC6F7; padding: 14px 15px; display: flex; align-items: center; gap: 13px; box-shadow: 0 4px 14px rgba(106,90,224,.08)">
+<a href="WritingSentence.dc.html" onClick="{{openSentences}}" style="text-decoration: none; color: #2A2640; background: #FFFFFF; border-radius: 20px; border: 1.5px solid #CFC6F7; padding: 14px 15px; display: flex; align-items: center; gap: 13px; box-shadow: 0 4px 14px rgba(106,90,224,.08)">
 <div style="width: 44px; height: 44px; border-radius: 12px; background: #F1EDFF; display: flex; align-items: center; justify-content: center; flex-shrink: 0">
 <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#5B4FD9" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="14" rx="3"></rect><circle cx="8.5" cy="9.5" r="1.5"></circle><path d="M21 15l-4.5-4.5L9 18"></path></svg>
 </div>
@@ -98,21 +97,8 @@ a{color:#5B4FD9}a:hover{color:#3F35A8}
 </div>
 <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#6B6680" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"></path></svg>
 </a>
-</sc-if>
 
-<sc-if value="{{noSentenceExam}}" hint-placeholder-val="{{ false }}">
-<div style="background: rgba(255,255,255,.78); border-radius: 20px; border: 1px solid #DFD9F2; padding: 13px 15px; display: flex; align-items: center; gap: 13px">
-<div style="width: 44px; height: 44px; border-radius: 12px; background: #EFEFF6; display: flex; align-items: center; justify-content: center; flex-shrink: 0">
-<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#6B6680" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="14" rx="3"></rect><path d="M7 14l3-3 4 4"></path></svg>
-</div>
-<div style="display: flex; flex-direction: column; gap: 2px; flex-grow: 1">
-<span style="font-weight: 600; font-size: 14px; color: #4A4560">Sentences</span>
-<span style="font-size: 12px; color: #6B6680">{{sentenceNote}}</span>
-</div>
-</div>
-</sc-if>
-
-<a href="WritingReview.dc.html" style="text-decoration: none; color: #2A2640; background: #FFFFFF; border-radius: 20px; border: 1px solid #ECE7F6; padding: 14px 15px; display: flex; align-items: center; gap: 13px; box-shadow: 0 3px 10px rgba(106,90,224,.06)">
+<a href="WritingReview.dc.html" onClick="{{openReview}}" style="text-decoration: none; color: #2A2640; background: #FFFFFF; border-radius: 20px; border: 1px solid #ECE7F6; padding: 14px 15px; display: flex; align-items: center; gap: 13px; box-shadow: 0 3px 10px rgba(106,90,224,.06)">
 <div style="width: 44px; height: 44px; border-radius: 12px; background: #FBE5E3; display: flex; align-items: center; justify-content: center; flex-shrink: 0">
 <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#9E252C" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7"></path><path d="M3 4v5h5"></path></svg>
 </div>
@@ -153,7 +139,36 @@ function lockHint(level, highest, levels) {
   if (level !== highest + 1) return 'Unlocks after ' + labelOf(level - 1);
   return unlockRule(EXAM_PASS[highest], labelOf(highest), labelOf(level));
 }
-var LEVELS = [
+// What an earlier screen picked (level, clip, topic, word…), handed over in browser storage under 'hskApp.<key>'
+// because every canvas screen keeps its own state (docs/code-standards.md §6 rule 2). Returns null when nothing
+// was picked or storage is blocked or unreadable; the screen then opens on its default.
+function readSession(key) {
+  try {
+    var raw = window.localStorage.getItem('hskApp.' + key);
+    return raw === null ? null : JSON.parse(raw);
+  } catch (e) {
+    return null;
+  }
+}
+// Hands a pick to the screens that follow; null clears it. Blocked storage just means they open on their default.
+function writeSession(key, value) {
+  try {
+    if (value === null) window.localStorage.removeItem('hskApp.' + key);
+    else window.localStorage.setItem('hskApp.' + key, JSON.stringify(value));
+  } catch (e) {
+    // Storage unavailable: nothing to hand over.
+  }
+}
+// Calls onChange(value) when another screen changes the key while this one stays mounted (canvas view). Returns unwatch().
+function watchSession(key, onChange) {
+  if (typeof window === 'undefined' || !window.addEventListener) return function () {};
+  var listener = function (e) {
+    if (e.key === 'hskApp.' + key) onChange(readSession(key));
+  };
+  window.addEventListener('storage', listener);
+  return function () { window.removeEventListener('storage', listener); };
+}
+var WRITING_LEVELS = [
   { level: 1, label: 'HSK 1', words: 300 },
   { level: 2, label: 'HSK 2', words: 500 },
   { level: 3, label: 'HSK 3', words: 1000 },
@@ -162,36 +177,168 @@ var LEVELS = [
   { level: 6, label: 'HSK 6', words: 5400 },
   { level: 7, label: 'HSK 7–9', words: 11000 }
 ];
-var HANDWRITE_META = {
-  1: { countLabel: 'Starter 100', poolLabel: 'Starter 100 (shared with HSK 2) · Trace-first', startLabel: 'Start tracing', hasSentenceExam: false, sentenceNote: 'HSK 1 has no writing exam · Sentences start at HSK 3' },
-  2: { countLabel: '100 chars', poolLabel: '100 handwriting characters (HSK 1–2 list)', startLabel: 'Start writing', hasSentenceExam: false, sentenceNote: 'HSK 2 tests components & characters · Sentences at HSK 3' },
-  3: { countLabel: '250 chars', poolLabel: '250 handwriting chars (150 new at HSK 3)', startLabel: 'Start writing', hasSentenceExam: true, sentenceNote: 'Photo + given word → 1 sentence' },
-  4: { countLabel: '400 chars', poolLabel: '400 handwriting chars (150 new at HSK 4)', startLabel: 'Start writing', hasSentenceExam: true, sentenceNote: 'Photo sentence & ≥80-char text' },
-  5: { countLabel: '550 chars', poolLabel: '550 handwriting chars (150 new at HSK 5)', startLabel: 'Start writing', hasSentenceExam: true, sentenceNote: '4-picture story & ≥200-char essay' },
-  6: { countLabel: '700 chars', poolLabel: '700 handwriting chars (150 new at HSK 6)', startLabel: 'Start writing', hasSentenceExam: true, sentenceNote: 'Practical text & ≥300-char essay' },
-  7: { countLabel: '1,200 chars', poolLabel: '1,200 handwriting chars (500 new at HSK 7–9)', startLabel: 'Start writing', hasSentenceExam: true, sentenceNote: 'Chart analysis & ≥600-char essay' }
+var WRITING_DEFAULT_CHAR = { 1: '学', 2: '比', 3: '选' };
+var WRITING_CHAR_POOLS = {
+  1: ['学', '写', '说', '好', '人', '八', '几', '儿', '日', '口', '叫', '可', '女', '家', '字', '看', '读'],
+  2: ['比', '地', '过', '为', '长', '爱', '家', '字', '口', '叫', '可', '人', '八', '几', '儿', '日', '准', '备'],
+  3: ['选', '答', '练', '安', '定', '变', '化', '心', '必', '力', '办', '日', '目', '海', '河', '法', '纸', '择', '环', '境']
 };
-var HIGHEST_UNLOCKED = 3;
-var DUE_MISTAKE_COUNT = 2;
-
-function levelById(id) {
-  var found = LEVELS.find(function (l) { return l.level === id; });
+var WRITING_CHARS = [
+  {"char": "学", "pinyin": "xué", "meaning": "study, learn", "strokes": 8, "handwriteLevel": 2, "status": "mastered", "exampleWord": "学习", "examplePinyin": "xuéxí", "sentenceBefore": "我", "sentenceAfter": "写汉字。", "sentenceBeforePinyin": "Wǒ", "sentenceAfterPinyin": "xiě Hànzì.", "sentenceGloss": "I am learning to write Chinese characters."},
+  {"char": "写", "pinyin": "xiě", "meaning": "write", "strokes": 5, "handwriteLevel": 2, "status": "mistake", "exampleWord": "写汉字", "examplePinyin": "xiě Hànzì", "sentenceBefore": "我学", "sentenceAfter": "汉字。", "sentenceBeforePinyin": "Wǒ xué", "sentenceAfterPinyin": "Hànzì.", "sentenceGloss": "I am learning to write Chinese characters."},
+  {"char": "说", "pinyin": "shuō", "meaning": "speak, say", "strokes": 9, "handwriteLevel": 2, "status": "mistake", "exampleWord": "说话", "examplePinyin": "shuōhuà", "sentenceBefore": "他", "sentenceAfter": "汉语。", "sentenceBeforePinyin": "Tā", "sentenceAfterPinyin": "Hànyǔ.", "sentenceGloss": "He speaks Chinese."},
+  {"char": "好", "pinyin": "hǎo", "meaning": "good, well", "strokes": 6, "handwriteLevel": 2, "status": "mastered", "exampleWord": "你好", "examplePinyin": "nǐ hǎo", "sentenceBefore": "今天天气很", "sentenceAfter": "。", "sentenceBeforePinyin": "Jīntiān tiānqì hěn", "sentenceAfterPinyin": "", "sentenceGloss": "The weather is very good today."},
+  {"char": "人", "pinyin": "rén", "meaning": "person", "strokes": 2, "handwriteLevel": 2, "status": "mastered", "exampleWord": "家人", "examplePinyin": "jiārén", "sentenceBefore": "我家有八口", "sentenceAfter": "。", "sentenceBeforePinyin": "Wǒ jiā yǒu bā kǒu", "sentenceAfterPinyin": "", "sentenceGloss": "There are eight people in my family."},
+  {"char": "八", "pinyin": "bā", "meaning": "eight", "strokes": 2, "handwriteLevel": 2, "status": "due", "exampleWord": "八口人", "examplePinyin": "bā kǒu rén", "sentenceBefore": "我家有", "sentenceAfter": "口人。", "sentenceBeforePinyin": "Wǒ jiā yǒu", "sentenceAfterPinyin": "kǒu rén.", "sentenceGloss": "There are eight people in my family."},
+  {"char": "几", "pinyin": "jǐ", "meaning": "how many", "strokes": 2, "handwriteLevel": 2, "status": "due", "exampleWord": "几岁", "examplePinyin": "jǐ suì", "sentenceBefore": "女儿", "sentenceAfter": "岁了？", "sentenceBeforePinyin": "Nǚ'ér", "sentenceAfterPinyin": "suì le?", "sentenceGloss": "How old is your daughter?"},
+  {"char": "儿", "pinyin": "ér", "meaning": "child, son", "strokes": 2, "handwriteLevel": 2, "status": "new", "exampleWord": "女儿", "examplePinyin": "nǚ'ér", "sentenceBefore": "女", "sentenceAfter": "几岁了？", "sentenceBeforePinyin": "Nǚ", "sentenceAfterPinyin": "jǐ suì le?", "sentenceGloss": "How old is your daughter?"},
+  {"char": "日", "pinyin": "rì", "meaning": "sun, day", "strokes": 4, "handwriteLevel": 2, "status": "mastered", "exampleWord": "星期日", "examplePinyin": "xīngqīrì", "sentenceBefore": "星期", "sentenceAfter": "我看书。", "sentenceBeforePinyin": "Xīngqī", "sentenceAfterPinyin": "wǒ kàn shū.", "sentenceGloss": "On Sunday I read books."},
+  {"char": "口", "pinyin": "kǒu", "meaning": "mouth, measure word", "strokes": 3, "handwriteLevel": 2, "status": "mastered", "exampleWord": "八口人", "examplePinyin": "bā kǒu rén", "sentenceBefore": "我家有八", "sentenceAfter": "人。", "sentenceBeforePinyin": "Wǒ jiā yǒu bā", "sentenceAfterPinyin": "rén.", "sentenceGloss": "There are eight people in my family."},
+  {"char": "叫", "pinyin": "jiào", "meaning": "call, be called", "strokes": 5, "handwriteLevel": 2, "status": "due", "exampleWord": "叫什么", "examplePinyin": "jiào shénme", "sentenceBefore": "我可以", "sentenceAfter": "他吗？", "sentenceBeforePinyin": "Wǒ kěyǐ", "sentenceAfterPinyin": "tā ma?", "sentenceGloss": "May I call him?"},
+  {"char": "可", "pinyin": "kě", "meaning": "may, can", "strokes": 5, "handwriteLevel": 2, "status": "learning", "exampleWord": "可以", "examplePinyin": "kěyǐ", "sentenceBefore": "我", "sentenceAfter": "以叫他吗？", "sentenceBeforePinyin": "Wǒ", "sentenceAfterPinyin": "yǐ jiào tā ma?", "sentenceGloss": "May I call him?"},
+  {"char": "女", "pinyin": "nǚ", "meaning": "female, woman", "strokes": 3, "handwriteLevel": 2, "status": "mastered", "exampleWord": "女儿", "examplePinyin": "nǚ'ér", "sentenceBefore": "", "sentenceAfter": "儿几岁了？", "sentenceBeforePinyin": "", "sentenceAfterPinyin": "ér jǐ suì le?", "sentenceGloss": "How old is your daughter?"},
+  {"char": "家", "pinyin": "jiā", "meaning": "home, family", "strokes": 10, "handwriteLevel": 2, "status": "due", "exampleWord": "家人", "examplePinyin": "jiārén", "sentenceBefore": "我", "sentenceAfter": "有八口人。", "sentenceBeforePinyin": "Wǒ", "sentenceAfterPinyin": "yǒu bā kǒu rén.", "sentenceGloss": "There are eight people in my family."},
+  {"char": "字", "pinyin": "zì", "meaning": "character", "strokes": 6, "handwriteLevel": 2, "status": "new", "exampleWord": "汉字", "examplePinyin": "Hànzì", "sentenceBefore": "我学写汉", "sentenceAfter": "。", "sentenceBeforePinyin": "Wǒ xué xiě Hàn", "sentenceAfterPinyin": "", "sentenceGloss": "I am learning to write Chinese characters."},
+  {"char": "看", "pinyin": "kàn", "meaning": "look, read", "strokes": 9, "handwriteLevel": null, "status": "new", "exampleWord": "看见", "examplePinyin": "kànjiàn", "sentenceBefore": "星期日我", "sentenceAfter": "书。", "sentenceBeforePinyin": "Xīngqīrì wǒ", "sentenceAfterPinyin": "shū.", "sentenceGloss": "On Sunday I read books."},
+  {"char": "读", "pinyin": "dú", "meaning": "read aloud", "strokes": 10, "handwriteLevel": null, "status": "new", "exampleWord": "读书", "examplePinyin": "dúshū", "sentenceBefore": "我喜欢", "sentenceAfter": "书。", "sentenceBeforePinyin": "Wǒ xǐhuan", "sentenceAfterPinyin": "shū.", "sentenceGloss": "I like reading."},
+  {"char": "比", "pinyin": "bǐ", "meaning": "compare", "strokes": 4, "handwriteLevel": 2, "status": "due", "exampleWord": "比他高", "examplePinyin": "bǐ tā gāo", "sentenceBefore": "这个", "sentenceAfter": "那个长。", "sentenceBeforePinyin": "Zhège", "sentenceAfterPinyin": "nàge cháng.", "sentenceGloss": "This is longer than that one."},
+  {"char": "地", "pinyin": "de", "meaning": "-ly, ground", "strokes": 6, "handwriteLevel": 2, "status": "mistake", "exampleWord": "高兴地", "examplePinyin": "gāoxìng de", "sentenceBefore": "他高兴", "sentenceAfter": "走过去。", "sentenceBeforePinyin": "Tā gāoxìng", "sentenceAfterPinyin": "zǒu guòqù.", "sentenceGloss": "He walked over happily."},
+  {"char": "过", "pinyin": "guò", "meaning": "pass, cross", "strokes": 6, "handwriteLevel": 2, "status": "mistake", "exampleWord": "过去", "examplePinyin": "guòqù", "sentenceBefore": "他高兴地走", "sentenceAfter": "去。", "sentenceBeforePinyin": "Tā gāoxìng de zǒu", "sentenceAfterPinyin": "qù.", "sentenceGloss": "He walked over happily."},
+  {"char": "为", "pinyin": "wèi", "meaning": "for, because", "strokes": 4, "handwriteLevel": 2, "status": "mastered", "exampleWord": "因为", "examplePinyin": "yīnwèi", "sentenceBefore": "因", "sentenceAfter": "下雨，我没去。", "sentenceBeforePinyin": "Yīn", "sentenceAfterPinyin": "xià yǔ, wǒ méi qù.", "sentenceGloss": "Because it was raining, I didn't go."},
+  {"char": "长", "pinyin": "cháng", "meaning": "long", "strokes": 4, "handwriteLevel": 2, "status": "new", "exampleWord": "很长", "examplePinyin": "hěn cháng", "sentenceBefore": "这个比那个", "sentenceAfter": "。", "sentenceBeforePinyin": "Zhège bǐ nàge", "sentenceAfterPinyin": "", "sentenceGloss": "This is longer than that one."},
+  {"char": "爱", "pinyin": "ài", "meaning": "love, like", "strokes": 10, "handwriteLevel": 2, "status": "mastered", "exampleWord": "爱好", "examplePinyin": "àihào", "sentenceBefore": "我", "sentenceAfter": "我的家。", "sentenceBeforePinyin": "Wǒ", "sentenceAfterPinyin": "wǒ de jiā.", "sentenceGloss": "I love my home."},
+  {"char": "准", "pinyin": "zhǔn", "meaning": "allow, exact", "strokes": 10, "handwriteLevel": null, "status": "new", "exampleWord": "准备", "examplePinyin": "zhǔnbèi", "sentenceBefore": "我", "sentenceAfter": "备好了。", "sentenceBeforePinyin": "Wǒ", "sentenceAfterPinyin": "bèi hǎo le.", "sentenceGloss": "I am ready."},
+  {"char": "备", "pinyin": "bèi", "meaning": "prepare", "strokes": 8, "handwriteLevel": null, "status": "new", "exampleWord": "准备", "examplePinyin": "zhǔnbèi", "sentenceBefore": "我准", "sentenceAfter": "好了。", "sentenceBeforePinyin": "Wǒ zhǔn", "sentenceAfterPinyin": "hǎo le.", "sentenceGloss": "I am ready."},
+  {"char": "选", "pinyin": "xuǎn", "meaning": "choose, pick", "strokes": 9, "handwriteLevel": 3, "status": "due", "exampleWord": "选择", "examplePinyin": "xuǎnzé", "sentenceBefore": "请", "sentenceAfter": "择一个地方。", "sentenceBeforePinyin": "Qǐng", "sentenceAfterPinyin": "zé yí gè dìfang.", "sentenceGloss": "Please choose a place."},
+  {"char": "答", "pinyin": "dá", "meaning": "answer, reply", "strokes": 12, "handwriteLevel": 3, "status": "mistake", "exampleWord": "回答", "examplePinyin": "huídá", "sentenceBefore": "请练习回", "sentenceAfter": "。", "sentenceBeforePinyin": "Qǐng liànxí huí", "sentenceAfterPinyin": "", "sentenceGloss": "Please practise answering."},
+  {"char": "练", "pinyin": "liàn", "meaning": "practice, train", "strokes": 8, "handwriteLevel": 3, "status": "mistake", "exampleWord": "练习", "examplePinyin": "liànxí", "sentenceBefore": "请", "sentenceAfter": "习回答。", "sentenceBeforePinyin": "Qǐng", "sentenceAfterPinyin": "xí huídá.", "sentenceGloss": "Please practise answering."},
+  {"char": "安", "pinyin": "ān", "meaning": "safe, calm", "strokes": 6, "handwriteLevel": 3, "status": "learning", "exampleWord": "安静", "examplePinyin": "ānjìng", "sentenceBefore": "这里很", "sentenceAfter": "静。", "sentenceBeforePinyin": "Zhèlǐ hěn", "sentenceAfterPinyin": "jìng.", "sentenceGloss": "It is very quiet here."},
+  {"char": "定", "pinyin": "dìng", "meaning": "fix, decide", "strokes": 8, "handwriteLevel": 3, "status": "due", "exampleWord": "决定", "examplePinyin": "juédìng", "sentenceBefore": "我决", "sentenceAfter": "明天去。", "sentenceBeforePinyin": "Wǒ jué", "sentenceAfterPinyin": "míngtiān qù.", "sentenceGloss": "I have decided to go tomorrow."},
+  {"char": "变", "pinyin": "biàn", "meaning": "change", "strokes": 8, "handwriteLevel": 3, "status": "mastered", "exampleWord": "变化", "examplePinyin": "biànhuà", "sentenceBefore": "这里", "sentenceAfter": "化很大。", "sentenceBeforePinyin": "Zhèlǐ", "sentenceAfterPinyin": "huà hěn dà.", "sentenceGloss": "Things have changed a lot here."},
+  {"char": "化", "pinyin": "huà", "meaning": "transform", "strokes": 4, "handwriteLevel": 3, "status": "mastered", "exampleWord": "变化", "examplePinyin": "biànhuà", "sentenceBefore": "这里变", "sentenceAfter": "很大。", "sentenceBeforePinyin": "Zhèlǐ biàn", "sentenceAfterPinyin": "hěn dà.", "sentenceGloss": "Things have changed a lot here."},
+  {"char": "心", "pinyin": "xīn", "meaning": "heart, mind", "strokes": 4, "handwriteLevel": 3, "status": "mastered", "exampleWord": "小心", "examplePinyin": "xiǎoxīn", "sentenceBefore": "你必须小", "sentenceAfter": "。", "sentenceBeforePinyin": "Nǐ bìxū xiǎo", "sentenceAfterPinyin": "", "sentenceGloss": "You must be careful."},
+  {"char": "必", "pinyin": "bì", "meaning": "must, surely", "strokes": 5, "handwriteLevel": 3, "status": "due", "exampleWord": "必须", "examplePinyin": "bìxū", "sentenceBefore": "你", "sentenceAfter": "须小心。", "sentenceBeforePinyin": "Nǐ", "sentenceAfterPinyin": "xū xiǎoxīn.", "sentenceGloss": "You must be careful."},
+  {"char": "力", "pinyin": "lì", "meaning": "power, force", "strokes": 2, "handwriteLevel": 3, "status": "mastered", "exampleWord": "努力", "examplePinyin": "nǔlì", "sentenceBefore": "努", "sentenceAfter": "想办法。", "sentenceBeforePinyin": "Nǔ", "sentenceAfterPinyin": "xiǎng bànfǎ.", "sentenceGloss": "Work hard to find a way."},
+  {"char": "办", "pinyin": "bàn", "meaning": "handle, do", "strokes": 4, "handwriteLevel": 3, "status": "new", "exampleWord": "办法", "examplePinyin": "bànfǎ", "sentenceBefore": "努力想", "sentenceAfter": "法。", "sentenceBeforePinyin": "Nǔlì xiǎng", "sentenceAfterPinyin": "fǎ.", "sentenceGloss": "Work hard to find a way."},
+  {"char": "目", "pinyin": "mù", "meaning": "eye, item", "strokes": 5, "handwriteLevel": 3, "status": "new", "exampleWord": "节目", "examplePinyin": "jiémù", "sentenceBefore": "这个节", "sentenceAfter": "很好。", "sentenceBeforePinyin": "Zhège jié", "sentenceAfterPinyin": "hěn hǎo.", "sentenceGloss": "This programme is very good."},
+  {"char": "海", "pinyin": "hǎi", "meaning": "sea, ocean", "strokes": 10, "handwriteLevel": 3, "status": "new", "exampleWord": "看海", "examplePinyin": "kàn hǎi", "sentenceBefore": "", "sentenceAfter": "比河大。", "sentenceBeforePinyin": "", "sentenceAfterPinyin": "bǐ hé dà.", "sentenceGloss": "The sea is bigger than a river."},
+  {"char": "河", "pinyin": "hé", "meaning": "river", "strokes": 8, "handwriteLevel": 3, "status": "new", "exampleWord": "一条河", "examplePinyin": "yì tiáo hé", "sentenceBefore": "海比", "sentenceAfter": "大。", "sentenceBeforePinyin": "Hǎi bǐ", "sentenceAfterPinyin": "dà.", "sentenceGloss": "The sea is bigger than a river."},
+  {"char": "法", "pinyin": "fǎ", "meaning": "method, law", "strokes": 8, "handwriteLevel": 3, "status": "due", "exampleWord": "办法", "examplePinyin": "bànfǎ", "sentenceBefore": "努力想办", "sentenceAfter": "。", "sentenceBeforePinyin": "Nǔlì xiǎng bàn", "sentenceAfterPinyin": "", "sentenceGloss": "Work hard to find a way."},
+  {"char": "纸", "pinyin": "zhǐ", "meaning": "paper", "strokes": 7, "handwriteLevel": 3, "status": "new", "exampleWord": "报纸", "examplePinyin": "bàozhǐ", "sentenceBefore": "请给我一张", "sentenceAfter": "。", "sentenceBeforePinyin": "Qǐng gěi wǒ yì zhāng", "sentenceAfterPinyin": "", "sentenceGloss": "Please give me a sheet of paper."},
+  {"char": "择", "pinyin": "zé", "meaning": "pick, choose", "strokes": 8, "handwriteLevel": null, "status": "new", "exampleWord": "选择", "examplePinyin": "xuǎnzé", "sentenceBefore": "请选", "sentenceAfter": "一个地方。", "sentenceBeforePinyin": "Qǐng xuǎn", "sentenceAfterPinyin": "yí gè dìfang.", "sentenceGloss": "Please choose a place."},
+  {"char": "环", "pinyin": "huán", "meaning": "ring, surround", "strokes": 8, "handwriteLevel": null, "status": "new", "exampleWord": "环境", "examplePinyin": "huánjìng", "sentenceBefore": "这里", "sentenceAfter": "境很好。", "sentenceBeforePinyin": "Zhèlǐ", "sentenceAfterPinyin": "jìng hěn hǎo.", "sentenceGloss": "The environment here is very good."},
+  {"char": "境", "pinyin": "jìng", "meaning": "border, place", "strokes": 14, "handwriteLevel": null, "status": "new", "exampleWord": "环境", "examplePinyin": "huánjìng", "sentenceBefore": "这里环", "sentenceAfter": "很好。", "sentenceBeforePinyin": "Zhèlǐ huán", "sentenceAfterPinyin": "hěn hǎo.", "sentenceGloss": "The environment here is very good."}
+];
+function writingLevelById(id) {
+  var found = WRITING_LEVELS.find(function (l) { return l.level === id; });
   if (!found) throw new Error('Unknown HSK level: ' + id);
   return found;
 }
+function writingCharByKey(ch) {
+  if (ch === null) return null;
+  var found = WRITING_CHARS.find(function (c) { return c.char === ch; });
+  if (!found) throw new Error('Unknown Writing character: ' + ch);
+  return found;
+}
+// Validates handed-over level (1..3) and character against that level's pool; falls back to defaults.
+function resolveWritingSession(rawLevel, rawChar, fallbackLevel) {
+  var level = (rawLevel === 1 || rawLevel === 2 || rawLevel === 3) ? rawLevel : fallbackLevel;
+  var pool = WRITING_CHAR_POOLS[level];
+  var picked = typeof rawChar === 'string' && pool.indexOf(rawChar) !== -1;
+  return { level: level, char: picked ? rawChar : WRITING_DEFAULT_CHAR[level], picked: picked };
+}
+var WRITING_CHARS = [
+  {"char": "学", "pinyin": "xué", "meaning": "study, learn", "strokes": 8, "handwriteLevel": 2, "status": "mastered", "exampleWord": "学习", "examplePinyin": "xuéxí", "sentenceBefore": "我", "sentenceAfter": "写汉字。", "sentenceBeforePinyin": "Wǒ", "sentenceAfterPinyin": "xiě Hànzì.", "sentenceGloss": "I am learning to write Chinese characters."},
+  {"char": "写", "pinyin": "xiě", "meaning": "write", "strokes": 5, "handwriteLevel": 2, "status": "mistake", "exampleWord": "写汉字", "examplePinyin": "xiě Hànzì", "sentenceBefore": "我学", "sentenceAfter": "汉字。", "sentenceBeforePinyin": "Wǒ xué", "sentenceAfterPinyin": "Hànzì.", "sentenceGloss": "I am learning to write Chinese characters."},
+  {"char": "说", "pinyin": "shuō", "meaning": "speak, say", "strokes": 9, "handwriteLevel": 2, "status": "mistake", "exampleWord": "说话", "examplePinyin": "shuōhuà", "sentenceBefore": "她", "sentenceAfter": "你好。", "sentenceBeforePinyin": "Tā", "sentenceAfterPinyin": "nǐ hǎo.", "sentenceGloss": "She says hello."},
+  {"char": "好", "pinyin": "hǎo", "meaning": "good, well", "strokes": 6, "handwriteLevel": 2, "status": "mastered", "exampleWord": "你好", "examplePinyin": "nǐ hǎo", "sentenceBefore": "她说你", "sentenceAfter": "。", "sentenceBeforePinyin": "Tā shuō nǐ", "sentenceAfterPinyin": "", "sentenceGloss": "She says hello."},
+  {"char": "人", "pinyin": "rén", "meaning": "person", "strokes": 2, "handwriteLevel": 2, "status": "mastered", "exampleWord": "家人", "examplePinyin": "jiārén", "sentenceBefore": "我家有八口", "sentenceAfter": "。", "sentenceBeforePinyin": "Wǒ jiā yǒu bā kǒu", "sentenceAfterPinyin": "", "sentenceGloss": "There are eight people in my family."},
+  {"char": "八", "pinyin": "bā", "meaning": "eight", "strokes": 2, "handwriteLevel": 2, "status": "due", "exampleWord": "八口人", "examplePinyin": "bā kǒu rén", "sentenceBefore": "我家有", "sentenceAfter": "口人。", "sentenceBeforePinyin": "Wǒ jiā yǒu", "sentenceAfterPinyin": "kǒu rén.", "sentenceGloss": "There are eight people in my family."},
+  {"char": "几", "pinyin": "jǐ", "meaning": "how many", "strokes": 2, "handwriteLevel": 2, "status": "due", "exampleWord": "几岁", "examplePinyin": "jǐ suì", "sentenceBefore": "女儿", "sentenceAfter": "岁了？", "sentenceBeforePinyin": "Nǚ'ér", "sentenceAfterPinyin": "suì le?", "sentenceGloss": "How old is your daughter?"},
+  {"char": "儿", "pinyin": "ér", "meaning": "child, son", "strokes": 2, "handwriteLevel": 2, "status": "new", "exampleWord": "女儿", "examplePinyin": "nǚ'ér", "sentenceBefore": "女", "sentenceAfter": "几岁了？", "sentenceBeforePinyin": "Nǚ", "sentenceAfterPinyin": "jǐ suì le?", "sentenceGloss": "How old is your daughter?"},
+  {"char": "日", "pinyin": "rì", "meaning": "sun, day", "strokes": 4, "handwriteLevel": 2, "status": "mastered", "exampleWord": "星期日", "examplePinyin": "xīngqīrì", "sentenceBefore": "星期", "sentenceAfter": "我看书。", "sentenceBeforePinyin": "Xīngqī", "sentenceAfterPinyin": "wǒ kàn shū.", "sentenceGloss": "On Sunday I read books."},
+  {"char": "口", "pinyin": "kǒu", "meaning": "mouth, measure word", "strokes": 3, "handwriteLevel": 2, "status": "mastered", "exampleWord": "八口人", "examplePinyin": "bā kǒu rén", "sentenceBefore": "我家有八", "sentenceAfter": "人。", "sentenceBeforePinyin": "Wǒ jiā yǒu bā", "sentenceAfterPinyin": "rén.", "sentenceGloss": "There are eight people in my family."},
+  {"char": "叫", "pinyin": "jiào", "meaning": "call, be called", "strokes": 5, "handwriteLevel": 2, "status": "due", "exampleWord": "叫什么", "examplePinyin": "jiào shénme", "sentenceBefore": "我可以", "sentenceAfter": "他吗？", "sentenceBeforePinyin": "Wǒ kěyǐ", "sentenceAfterPinyin": "tā ma?", "sentenceGloss": "May I call him?"},
+  {"char": "可", "pinyin": "kě", "meaning": "may, can", "strokes": 5, "handwriteLevel": 2, "status": "learning", "exampleWord": "可以", "examplePinyin": "kěyǐ", "sentenceBefore": "我", "sentenceAfter": "以叫他吗？", "sentenceBeforePinyin": "Wǒ", "sentenceAfterPinyin": "yǐ jiào tā ma?", "sentenceGloss": "May I call him?"},
+  {"char": "女", "pinyin": "nǚ", "meaning": "female, woman", "strokes": 3, "handwriteLevel": 2, "status": "mastered", "exampleWord": "女儿", "examplePinyin": "nǚ'ér", "sentenceBefore": "", "sentenceAfter": "儿几岁了？", "sentenceBeforePinyin": "", "sentenceAfterPinyin": "ér jǐ suì le?", "sentenceGloss": "How old is your daughter?"},
+  {"char": "家", "pinyin": "jiā", "meaning": "home, family", "strokes": 10, "handwriteLevel": 2, "status": "due", "exampleWord": "家人", "examplePinyin": "jiārén", "sentenceBefore": "我", "sentenceAfter": "有八口人。", "sentenceBeforePinyin": "Wǒ", "sentenceAfterPinyin": "yǒu bā kǒu rén.", "sentenceGloss": "There are eight people in my family."},
+  {"char": "字", "pinyin": "zì", "meaning": "character", "strokes": 6, "handwriteLevel": 2, "status": "new", "exampleWord": "汉字", "examplePinyin": "Hànzì", "sentenceBefore": "我学写汉", "sentenceAfter": "。", "sentenceBeforePinyin": "Wǒ xué xiě Hàn", "sentenceAfterPinyin": "", "sentenceGloss": "I am learning to write Chinese characters."},
+  {"char": "看", "pinyin": "kàn", "meaning": "look, read", "strokes": 9, "handwriteLevel": null, "status": "new", "exampleWord": "看见", "examplePinyin": "kànjiàn", "sentenceBefore": "星期日我", "sentenceAfter": "书。", "sentenceBeforePinyin": "Xīngqīrì wǒ", "sentenceAfterPinyin": "shū.", "sentenceGloss": "On Sunday I read books."},
+  {"char": "读", "pinyin": "dú", "meaning": "read aloud", "strokes": 10, "handwriteLevel": null, "status": "new", "exampleWord": "读书", "examplePinyin": "dúshū", "sentenceBefore": "我喜欢", "sentenceAfter": "书。", "sentenceBeforePinyin": "Wǒ xǐhuan", "sentenceAfterPinyin": "shū.", "sentenceGloss": "I like reading."},
+  {"char": "比", "pinyin": "bǐ", "meaning": "compare", "strokes": 4, "handwriteLevel": 2, "status": "due", "exampleWord": "比他长", "examplePinyin": "bǐ tā cháng", "sentenceBefore": "这", "sentenceAfter": "那个长。", "sentenceBeforePinyin": "Zhè", "sentenceAfterPinyin": "nà gè cháng.", "sentenceGloss": "This is longer than that one."},
+  {"char": "地", "pinyin": "de", "meaning": "-ly, ground", "strokes": 6, "handwriteLevel": 2, "status": "mistake", "exampleWord": "高兴地", "examplePinyin": "gāoxìng de", "sentenceBefore": "他高兴", "sentenceAfter": "走过去。", "sentenceBeforePinyin": "Tā gāoxìng", "sentenceAfterPinyin": "zǒu guòqù.", "sentenceGloss": "He walked over happily."},
+  {"char": "过", "pinyin": "guò", "meaning": "pass, cross", "strokes": 6, "handwriteLevel": 2, "status": "mistake", "exampleWord": "过去", "examplePinyin": "guòqù", "sentenceBefore": "他高兴地走", "sentenceAfter": "去。", "sentenceBeforePinyin": "Tā gāoxìng de zǒu", "sentenceAfterPinyin": "qù.", "sentenceGloss": "He walked over happily."},
+  {"char": "为", "pinyin": "wèi", "meaning": "for, because", "strokes": 4, "handwriteLevel": 2, "status": "mastered", "exampleWord": "因为", "examplePinyin": "yīnwèi", "sentenceBefore": "因", "sentenceAfter": "我爱中文。", "sentenceBeforePinyin": "Yīn", "sentenceAfterPinyin": "wǒ ài Zhōngwén.", "sentenceGloss": "Because I love Chinese."},
+  {"char": "长", "pinyin": "cháng", "meaning": "long", "strokes": 4, "handwriteLevel": 2, "status": "new", "exampleWord": "很长", "examplePinyin": "hěn cháng", "sentenceBefore": "这比那个", "sentenceAfter": "。", "sentenceBeforePinyin": "Zhè bǐ nà gè", "sentenceAfterPinyin": "", "sentenceGloss": "This is longer than that one."},
+  {"char": "爱", "pinyin": "ài", "meaning": "love, like", "strokes": 10, "handwriteLevel": 2, "status": "mastered", "exampleWord": "爱好", "examplePinyin": "àihào", "sentenceBefore": "因为我", "sentenceAfter": "中文。", "sentenceBeforePinyin": "Yīnwèi wǒ", "sentenceAfterPinyin": "Zhōngwén.", "sentenceGloss": "Because I love Chinese."},
+  {"char": "准", "pinyin": "zhǔn", "meaning": "allow, exact", "strokes": 10, "handwriteLevel": null, "status": "new", "exampleWord": "准备", "examplePinyin": "zhǔnbèi", "sentenceBefore": "我", "sentenceAfter": "备好了。", "sentenceBeforePinyin": "Wǒ", "sentenceAfterPinyin": "bèi hǎo le.", "sentenceGloss": "I am ready."},
+  {"char": "备", "pinyin": "bèi", "meaning": "prepare", "strokes": 8, "handwriteLevel": null, "status": "new", "exampleWord": "准备", "examplePinyin": "zhǔnbèi", "sentenceBefore": "我准", "sentenceAfter": "好了。", "sentenceBeforePinyin": "Wǒ zhǔn", "sentenceAfterPinyin": "hǎo le.", "sentenceGloss": "I am ready."},
+  {"char": "选", "pinyin": "xuǎn", "meaning": "choose, pick", "strokes": 9, "handwriteLevel": 3, "status": "due", "exampleWord": "选择", "examplePinyin": "xuǎnzé", "sentenceBefore": "请", "sentenceAfter": "择一个地方。", "sentenceBeforePinyin": "Qǐng", "sentenceAfterPinyin": "zé yí gè dìfang.", "sentenceGloss": "Please choose a place."},
+  {"char": "答", "pinyin": "dá", "meaning": "answer, reply", "strokes": 12, "handwriteLevel": 3, "status": "mistake", "exampleWord": "回答", "examplePinyin": "huídá", "sentenceBefore": "请练习回", "sentenceAfter": "。", "sentenceBeforePinyin": "Qǐng liànxí huí", "sentenceAfterPinyin": "", "sentenceGloss": "Please practise answering."},
+  {"char": "练", "pinyin": "liàn", "meaning": "practice, train", "strokes": 8, "handwriteLevel": 3, "status": "mistake", "exampleWord": "练习", "examplePinyin": "liànxí", "sentenceBefore": "请", "sentenceAfter": "习回答。", "sentenceBeforePinyin": "Qǐng", "sentenceAfterPinyin": "xí huídá.", "sentenceGloss": "Please practise answering."},
+  {"char": "安", "pinyin": "ān", "meaning": "safe, calm", "strokes": 6, "handwriteLevel": 3, "status": "learning", "exampleWord": "安静", "examplePinyin": "ānjìng", "sentenceBefore": "这里很", "sentenceAfter": "静。", "sentenceBeforePinyin": "Zhèlǐ hěn", "sentenceAfterPinyin": "jìng.", "sentenceGloss": "It is very quiet here."},
+  {"char": "定", "pinyin": "dìng", "meaning": "fix, decide", "strokes": 8, "handwriteLevel": 3, "status": "due", "exampleWord": "决定", "examplePinyin": "juédìng", "sentenceBefore": "我决", "sentenceAfter": "去了。", "sentenceBeforePinyin": "Wǒ jué", "sentenceAfterPinyin": "qù le.", "sentenceGloss": "I have decided to go."},
+  {"char": "变", "pinyin": "biàn", "meaning": "change", "strokes": 8, "handwriteLevel": 3, "status": "mastered", "exampleWord": "变化", "examplePinyin": "biànhuà", "sentenceBefore": "这里", "sentenceAfter": "化很大。", "sentenceBeforePinyin": "Zhèlǐ", "sentenceAfterPinyin": "huà hěn dà.", "sentenceGloss": "Things have changed a lot here."},
+  {"char": "化", "pinyin": "huà", "meaning": "transform", "strokes": 4, "handwriteLevel": 3, "status": "mastered", "exampleWord": "变化", "examplePinyin": "biànhuà", "sentenceBefore": "这里变", "sentenceAfter": "很大。", "sentenceBeforePinyin": "Zhèlǐ biàn", "sentenceAfterPinyin": "hěn dà.", "sentenceGloss": "Things have changed a lot here."},
+  {"char": "心", "pinyin": "xīn", "meaning": "heart, mind", "strokes": 4, "handwriteLevel": 3, "status": "mastered", "exampleWord": "小心", "examplePinyin": "xiǎoxīn", "sentenceBefore": "你必须小", "sentenceAfter": "。", "sentenceBeforePinyin": "Nǐ bìxū xiǎo", "sentenceAfterPinyin": "", "sentenceGloss": "You must be careful."},
+  {"char": "必", "pinyin": "bì", "meaning": "must, surely", "strokes": 5, "handwriteLevel": 3, "status": "due", "exampleWord": "必须", "examplePinyin": "bìxū", "sentenceBefore": "你", "sentenceAfter": "须小心。", "sentenceBeforePinyin": "Nǐ", "sentenceAfterPinyin": "xū xiǎoxīn.", "sentenceGloss": "You must be careful."},
+  {"char": "力", "pinyin": "lì", "meaning": "power, force", "strokes": 2, "handwriteLevel": 3, "status": "mastered", "exampleWord": "努力", "examplePinyin": "nǔlì", "sentenceBefore": "努", "sentenceAfter": "想办法。", "sentenceBeforePinyin": "Nǔ", "sentenceAfterPinyin": "xiǎng bànfǎ.", "sentenceGloss": "Work hard to find a way."},
+  {"char": "办", "pinyin": "bàn", "meaning": "handle, do", "strokes": 4, "handwriteLevel": 3, "status": "new", "exampleWord": "办法", "examplePinyin": "bànfǎ", "sentenceBefore": "努力想", "sentenceAfter": "法。", "sentenceBeforePinyin": "Nǔlì xiǎng", "sentenceAfterPinyin": "fǎ.", "sentenceGloss": "Work hard to find a way."},
+  {"char": "目", "pinyin": "mù", "meaning": "eye, item", "strokes": 5, "handwriteLevel": 3, "status": "new", "exampleWord": "节目", "examplePinyin": "jiémù", "sentenceBefore": "这个节", "sentenceAfter": "很好。", "sentenceBeforePinyin": "Zhège jié", "sentenceAfterPinyin": "hěn hǎo.", "sentenceGloss": "This programme is very good."},
+  {"char": "海", "pinyin": "hǎi", "meaning": "sea, ocean", "strokes": 10, "handwriteLevel": 3, "status": "new", "exampleWord": "看海", "examplePinyin": "kàn hǎi", "sentenceBefore": "", "sentenceAfter": "比河大。", "sentenceBeforePinyin": "", "sentenceAfterPinyin": "bǐ hé dà.", "sentenceGloss": "The sea is bigger than a river."},
+  {"char": "河", "pinyin": "hé", "meaning": "river", "strokes": 8, "handwriteLevel": 3, "status": "new", "exampleWord": "一条河", "examplePinyin": "yì tiáo hé", "sentenceBefore": "海比", "sentenceAfter": "大。", "sentenceBeforePinyin": "Hǎi bǐ", "sentenceAfterPinyin": "dà.", "sentenceGloss": "The sea is bigger than a river."},
+  {"char": "法", "pinyin": "fǎ", "meaning": "method, law", "strokes": 8, "handwriteLevel": 3, "status": "due", "exampleWord": "办法", "examplePinyin": "bànfǎ", "sentenceBefore": "努力想办", "sentenceAfter": "。", "sentenceBeforePinyin": "Nǔlì xiǎng bàn", "sentenceAfterPinyin": "", "sentenceGloss": "Work hard to find a way."},
+  {"char": "纸", "pinyin": "zhǐ", "meaning": "paper", "strokes": 7, "handwriteLevel": 3, "status": "new", "exampleWord": "报纸", "examplePinyin": "bàozhǐ", "sentenceBefore": "请给我一张", "sentenceAfter": "。", "sentenceBeforePinyin": "Qǐng gěi wǒ yì zhāng", "sentenceAfterPinyin": "", "sentenceGloss": "Please give me a sheet of paper."},
+  {"char": "择", "pinyin": "zé", "meaning": "pick, choose", "strokes": 8, "handwriteLevel": null, "status": "new", "exampleWord": "选择", "examplePinyin": "xuǎnzé", "sentenceBefore": "请选", "sentenceAfter": "一个地方。", "sentenceBeforePinyin": "Qǐng xuǎn", "sentenceAfterPinyin": "yí gè dìfang.", "sentenceGloss": "Please choose a place."},
+  {"char": "环", "pinyin": "huán", "meaning": "ring, surround", "strokes": 8, "handwriteLevel": null, "status": "new", "exampleWord": "环境", "examplePinyin": "huánjìng", "sentenceBefore": "这里", "sentenceAfter": "境很好。", "sentenceBeforePinyin": "Zhèlǐ", "sentenceAfterPinyin": "jìng hěn hǎo.", "sentenceGloss": "The environment here is very good."},
+  {"char": "境", "pinyin": "jìng", "meaning": "border, place", "strokes": 14, "handwriteLevel": null, "status": "new", "exampleWord": "环境", "examplePinyin": "huánjìng", "sentenceBefore": "这里环", "sentenceAfter": "很好。", "sentenceBeforePinyin": "Zhèlǐ huán", "sentenceAfterPinyin": "hěn hǎo.", "sentenceGloss": "The environment here is very good."}
+];
+var PROFILE_LEVEL = 3; // session fixture: set by Onboarding (the learner's level)
+var HIGHEST_UNLOCKED = 3;
+var HANDWRITE_META = {
+  1: { countLabel: 'Starter 100', poolLabel: 'Starter 100 (shared with HSK 2) · Trace-first', startLabel: 'Start tracing', sentenceNote: 'Optional practice · HSK 1 has no writing exam' },
+  2: { countLabel: '100 chars', poolLabel: '100 handwriting characters (HSK 1–2 list)', startLabel: 'Start writing', sentenceNote: 'Optional practice · HSK 2 tests chars & components' },
+  3: { countLabel: '250 chars', poolLabel: '250 handwriting chars (150 new at HSK 3)', startLabel: 'Start writing', sentenceNote: 'Photo + given word → 1 sentence' },
+  4: { countLabel: '400 chars', poolLabel: '400 handwriting chars (150 new at HSK 4)', startLabel: 'Start writing', sentenceNote: 'Photo sentence & ≥80-char text' },
+  5: { countLabel: '550 chars', poolLabel: '550 handwriting chars (150 new at HSK 5)', startLabel: 'Start writing', sentenceNote: '4-picture story & ≥200-char essay' },
+  6: { countLabel: '700 chars', poolLabel: '700 handwriting chars (150 new at HSK 6)', startLabel: 'Start writing', sentenceNote: 'Practical text & ≥300-char essay' },
+  7: { countLabel: '1,200 chars', poolLabel: '1,200 handwriting chars (500 new at HSK 7–9)', startLabel: 'Start writing', sentenceNote: 'Chart analysis & ≥600-char essay' }
+};
 
 class Component extends DCLogic {
   constructor(p) {
     super(p);
-    this.state = { level: 3, levelOpen: false, size: 5, lockedNotice: null };
+    var session = resolveWritingSession(readSession('writing.level'), null, PROFILE_LEVEL);
+    this.unwatchLevel = null;
+    this.state = { level: session.level, levelOpen: false, size: 5, lockedNotice: null };
     this.toggleLevels = () => this.setState({ levelOpen: !this.state.levelOpen });
     this.dismissLocked = () => this.setState({ lockedNotice: null });
+    this.startQuick = () => {
+      writeSession('writing.level', this.state.level);
+      writeSession('writing.char', WRITING_DEFAULT_CHAR[this.state.level]);
+    };
+    this.openChoose = () => writeSession('writing.level', this.state.level);
+    this.openSentences = () => writeSession('writing.level', this.state.level);
+    this.openReview = () => writeSession('writing.level', this.state.level);
+  }
+  componentDidMount() {
+    var self = this;
+    this.unwatchLevel = watchSession('writing.level', function (v) {
+      var next = resolveWritingSession(v, null, PROFILE_LEVEL).level;
+      if (next !== self.state.level) self.setState({ level: next, levelOpen: false, lockedNotice: null });
+    });
+  }
+  componentWillUnmount() {
+    if (this.unwatchLevel) { this.unwatchLevel(); this.unwatchLevel = null; }
   }
   renderVals() {
     var self = this, st = this.state;
-    var curLevel = levelById(st.level);
+    var curLevel = writingLevelById(st.level);
     var meta = HANDWRITE_META[curLevel.level];
-    var levels = LEVELS.map(function (l) {
+    var dueMistakes = WRITING_CHAR_POOLS[curLevel.level].filter(function (ch) {
+      return writingCharByKey(ch).status === 'mistake';
+    }).length;
+    var levels = WRITING_LEVELS.map(function (l) {
       var on = l.level === st.level;
       var locked = l.level > HIGHEST_UNLOCKED;
       var hw = HANDWRITE_META[l.level];
@@ -202,11 +349,13 @@ class Component extends DCLogic {
         bg: on ? '#F1EDFF' : (locked ? '#FBFBFF' : 'transparent'),
         color: on ? '#5B4FD9' : (locked ? '#4A4560' : '#2A2640'),
         subColor: locked ? '#6B6680' : '#5B4FD9',
-        aria: l.label + (locked ? ', locked, ' + lockHint(l.level, HIGHEST_UNLOCKED, LEVELS) : ', ' + hw.countLabel),
+        aria: l.label + (locked ? ', locked, ' + lockHint(l.level, HIGHEST_UNLOCKED, WRITING_LEVELS) : ', ' + hw.countLabel),
         pick: function () {
           if (locked) {
             self.setState({ levelOpen: false, lockedNotice: l.level });
           } else {
+            writeSession('writing.level', l.level);
+            writeSession('writing.char', null);
             self.setState({ level: l.level, levelOpen: false, lockedNotice: null });
           }
         }
@@ -228,15 +377,18 @@ class Component extends DCLogic {
       toggleLevels: this.toggleLevels,
       levels: levels,
       hasLockedNotice: st.lockedNotice !== null,
-      lockedTitle: st.lockedNotice === null ? '' : (levelById(st.lockedNotice).label + ' is locked'),
-      unlockHint: st.lockedNotice === null ? '' : (lockHint(st.lockedNotice, HIGHEST_UNLOCKED, LEVELS) + '.'),
+      lockedTitle: st.lockedNotice === null ? '' : (writingLevelById(st.lockedNotice).label + ' is locked'),
+      unlockHint: st.lockedNotice === null ? '' : (lockHint(st.lockedNotice, HIGHEST_UNLOCKED, WRITING_LEVELS) + '.'),
       dismissLocked: this.dismissLocked,
+      previewChar: WRITING_DEFAULT_CHAR[curLevel.level],
       poolLabel: meta.poolLabel,
       startLabel: meta.startLabel,
-      hasSentenceExam: meta.hasSentenceExam,
-      noSentenceExam: !meta.hasSentenceExam,
+      startQuick: this.startQuick,
+      openChoose: this.openChoose,
+      openSentences: this.openSentences,
+      openReview: this.openReview,
       sentenceNote: meta.sentenceNote,
-      dueBadge: DUE_MISTAKE_COUNT + ' due',
+      dueBadge: dueMistakes + ' due',
       sizes: sizes
     };
   }

@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>Test Me · HSK 1 Listening (Picture Choice)</title>
+<title>Test Me · Mock Listening (Picture Choice)</title>
 <script src="./support.js"></script>
 </head>
 <body>
@@ -28,7 +28,7 @@ a{color:#A8451B}a:hover{color:#863512}
 </a>
 <div style="flex-grow: 1; display: flex; flex-direction: column; gap: 5px; min-width: 0">
 <div style="display: flex; justify-content: space-between; align-items: center; font-size: 11.5px; font-weight: 600">
-<span style="color: #A8451B; letter-spacing: .04em">HSK 1 · 听力 第一部分</span>
+<span style="color: #A8451B; letter-spacing: .04em">{{levelLabel}} · 听力 第一部分</span>
 <span style="color: #57526B">第 {{itemNum}} / {{examTotal}} 题</span>
 </div>
 <div style="height: 6px; border-radius: 3px; background: rgba(255,255,255,.72); overflow: hidden">
@@ -41,6 +41,15 @@ a{color:#A8451B}a:hover{color:#863512}
 </div>
 </header>
 
+<sc-if value="{{skippedLevel}}" hint-placeholder-val="{{ false }}">
+<section style="background: #FFFFFF; border-radius: 22px; border: 1.5px solid #F1C4AC; padding: 20px 18px; display: flex; flex-direction: column; gap: 12px; box-shadow: 0 8px 24px rgba(210,105,58,.11)">
+<span style="font-family: 'Space Grotesk', sans-serif; font-size: 18px; font-weight: 600">Skipped in {{levelLabel}} mock</span>
+<p style="margin: 0; font-size: 13.5px; color: #57526B; line-height: 1.48">3-picture choice is part of HSK 1 and HSK 2 Listening Part 1. {{levelLabel}} starts directly with dialogues and passages.</p>
+<a href="{{nextHref}}" style="height: 48px; border-radius: 14px; background: #B5481B; color: #FFFFFF; text-decoration: none; display: flex; align-items: center; justify-content: center; font: 600 14.5px Inter, sans-serif">{{nextLabel}}</a>
+</section>
+</sc-if>
+
+<sc-if value="{{inFlow}}" hint-placeholder-val="{{ true }}">
 <section style="background: #FFFFFF; border-radius: 22px; border: 1.5px solid #F1C4AC; padding: 14px 16px; display: flex; flex-direction: column; gap: 10px; box-shadow: 0 8px 24px rgba(210,105,58,.11)">
 <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px">
 <span style="font-family: 'Noto Sans SC', sans-serif; font-size: 13px; font-weight: 600; color: #2A2640">第 1 题 · 听句子，选图片</span>
@@ -126,19 +135,19 @@ a{color:#A8451B}a:hover{color:#863512}
 
 <div style="margin-top: auto; display: flex; align-items: center; justify-content: space-between; gap: 10px; background: rgba(255,255,255,.88); border: 1px solid #F2DED2; border-radius: 16px; padding: 10px 14px">
 <span style="font-size: 12.5px; font-weight: 600; color: #2A2640">{{footerMain}}</span>
-<a href="TestMeMockListenText.dc.html" style="height: 44px; padding: 0 14px; border-radius: 12px; background: #B5481B; color: #FFFFFF; text-decoration: none; display: flex; align-items: center; justify-content: center; font: 600 13px Inter, sans-serif; flex-shrink: 0">Next sample →</a>
+<a href="{{nextHref}}" style="height: 44px; padding: 0 14px; border-radius: 12px; background: #B5481B; color: #FFFFFF; text-decoration: none; display: flex; align-items: center; justify-content: center; font: 600 13px Inter, sans-serif; flex-shrink: 0">{{nextLabel}}</a>
 </div>
+</sc-if>
 
 </div>
 </x-dc>
 <script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
-// Recorded item audio (ElevenLabs, voice Yun): 他在喝茶。
-var ITEM_AUDIO_SRC = '/_blob/7a8e2b3b736a65b54389662e7ec6c5d7';
-// Plays each cue's recording when the item clock (started at startMs) reaches cue.atSec,
-// exam-style: no controls. Returns cancel(). If the browser blocks playback the item runs silent.
+// Plays each cue's recording when the item clock (started at startMs) reaches cue.atSec, exam-style with
+// no controls. A cue without a recording is skipped. Returns cancel(). If the browser blocks playback it runs silent.
 function scheduleCues(cues, startMs) {
   var timers = [], els = [];
   cues.forEach(function (cue) {
+    if (!cue.src) return;
     timers.push(setTimeout(function () {
       if (typeof Audio === 'undefined') return;
       var el = new Audio(cue.src);
@@ -152,45 +161,287 @@ function scheduleCues(cues, startMs) {
     els.forEach(function (el) { el.pause(); });
   };
 }
-var EXAM_SECTIONS = [
-  { id: 'L', items: 20, min: 12 },
-  { id: 'R', items: 20, min: 20 }
+// What an earlier screen picked (level, clip, topic, word…), handed over in browser storage under 'hskApp.<key>'
+// because every canvas screen keeps its own state (docs/code-standards.md §6 rule 2). Returns null when nothing
+// was picked or storage is blocked or unreadable; the screen then opens on its default.
+function readSession(key) {
+  try {
+    var raw = window.localStorage.getItem('hskApp.' + key);
+    return raw === null ? null : JSON.parse(raw);
+  } catch (e) {
+    return null;
+  }
+}
+// Calls onChange(value) when another screen changes the key while this one stays mounted (canvas view). Returns unwatch().
+function watchSession(key, onChange) {
+  if (typeof window === 'undefined' || !window.addEventListener) return function () {};
+  var listener = function (e) {
+    if (e.key === 'hskApp.' + key) onChange(readSession(key));
+  };
+  window.addEventListener('storage', listener);
+  return function () { window.removeEventListener('storage', listener); };
+}
+var TESTME_PROFILE_LEVEL = 3; // session fixture: set by Onboarding (the learner's level)
+var TESTME_LEVELS = [
+  { level: 1, label: 'HSK 1', words: 300 },
+  { level: 2, label: 'HSK 2', words: 500 },
+  { level: 3, label: 'HSK 3', words: 1000 },
+  { level: 4, label: 'HSK 4', words: 2000 },
+  { level: 5, label: 'HSK 5', words: 3600 },
+  { level: 6, label: 'HSK 6', words: 5400 },
+  { level: 7, label: 'HSK 7–9', words: 11000 }
 ];
-var EXAM_TOTAL = EXAM_SECTIONS.reduce(function (s, x) { return s + x.items; }, 0);
-var LISTEN_PLAYS = 2;
-var ITEM_NUM = 1;
-var CLIP_SEC = 4;
-var GAP_SEC = 3;
-var ANSWER_SEC = 15;
-var SECTION_ID = 'L';
-var SECTION_STARTED_SEC_AGO = 2; // demo fixture
-function sectionById(id) {
-  var s = EXAM_SECTIONS.find(function (x) { return x.id === id; });
+var TESTME_BLUEPRINTS = {
+  1: {
+    listenPlays: 2, transferMin: 3, computerOnly: false, readingPinyin: true,
+    pinyinRule: 'Pinyin shown',
+    pinyinDetail: 'Pinyin appears above printed Chinese, not on pictures.',
+    sections: [
+      { id: 'L', name: 'Listening', items: 20, min: 12, approx: true },
+      { id: 'R', name: 'Reading', items: 20, min: 20, approx: false }
+    ],
+    miniSections: [
+      { id: 'L', name: 'Listening', items: 6, min: 4, approx: true },
+      { id: 'R', name: 'Reading', items: 6, min: 6, approx: false }
+    ]
+  },
+  2: {
+    listenPlays: 2, transferMin: 3, computerOnly: false, readingPinyin: true,
+    pinyinRule: 'Pinyin shown',
+    pinyinDetail: 'Pinyin appears above all printed Chinese.',
+    sections: [
+      { id: 'L', name: 'Listening', items: 25, min: 17, approx: true },
+      { id: 'R', name: 'Reading', items: 25, min: 25, approx: false },
+      { id: 'W', name: 'Writing', items: 10, min: 10, approx: false }
+    ],
+    miniSections: [
+      { id: 'L', name: 'Listening', items: 7, min: 5, approx: true },
+      { id: 'R', name: 'Reading', items: 7, min: 7, approx: false },
+      { id: 'W', name: 'Writing', items: 3, min: 3, approx: false }
+    ]
+  },
+  3: {
+    listenPlays: 2, transferMin: 5, computerOnly: false, readingPinyin: false,
+    pinyinRule: 'Pinyin on character gaps only',
+    pinyinDetail: 'No pinyin in Listening, Reading, or sentences — only above character gaps.',
+    sections: [
+      { id: 'L', name: 'Listening', items: 30, min: 23, approx: true },
+      { id: 'R', name: 'Reading', items: 30, min: 30, approx: false },
+      { id: 'W', name: 'Writing', items: 10, min: 20, approx: false }
+    ],
+    miniSections: [
+      { id: 'L', name: 'Listening', items: 8, min: 6, approx: true },
+      { id: 'R', name: 'Reading', items: 8, min: 8, approx: false },
+      { id: 'W', name: 'Writing', items: 4, min: 6, approx: false }
+    ]
+  },
+  4: {
+    listenPlays: 1, transferMin: 5, computerOnly: false, readingPinyin: false,
+    pinyinRule: 'No pinyin',
+    pinyinDetail: 'No pinyin anywhere in the exam.',
+    sections: [
+      { id: 'L', name: 'Listening', items: 32, min: 20, approx: true },
+      { id: 'R', name: 'Reading', items: 32, min: 30, approx: false },
+      { id: 'W', name: 'Writing', items: 6, min: 25, approx: false }
+    ],
+    miniSections: [
+      { id: 'L', name: 'Listening', items: 8, min: 5, approx: true },
+      { id: 'R', name: 'Reading', items: 8, min: 8, approx: false },
+      { id: 'W', name: 'Writing', items: 3, min: 8, approx: false }
+    ]
+  },
+  5: {
+    listenPlays: 1, transferMin: 5, computerOnly: false, readingPinyin: false,
+    pinyinRule: 'No pinyin',
+    pinyinDetail: 'No pinyin anywhere in the exam.',
+    sections: [
+      { id: 'L', name: 'Listening', items: 35, min: 25, approx: true },
+      { id: 'R', name: 'Reading', items: 35, min: 35, approx: false },
+      { id: 'W', name: 'Writing', items: 2, min: 40, approx: false }
+    ],
+    miniSections: [
+      { id: 'L', name: 'Listening', items: 9, min: 7, approx: true },
+      { id: 'R', name: 'Reading', items: 9, min: 9, approx: false },
+      { id: 'W', name: 'Writing', items: 2, min: 12, approx: false }
+    ]
+  },
+  6: {
+    listenPlays: 1, transferMin: 5, computerOnly: false, readingPinyin: false,
+    pinyinRule: 'No pinyin',
+    pinyinDetail: 'No pinyin anywhere in the exam.',
+    sections: [
+      { id: 'L', name: 'Listening', items: 40, min: 30, approx: true },
+      { id: 'R', name: 'Reading', items: 40, min: 40, approx: false },
+      { id: 'W', name: 'Writing', items: 2, min: 45, approx: false }
+    ],
+    miniSections: [
+      { id: 'L', name: 'Listening', items: 10, min: 8, approx: true },
+      { id: 'R', name: 'Reading', items: 10, min: 10, approx: false },
+      { id: 'W', name: 'Writing', items: 2, min: 14, approx: false }
+    ]
+  },
+  7: {
+    listenPlays: 1, transferMin: 0, computerOnly: true, readingPinyin: false,
+    pinyinRule: 'No pinyin',
+    pinyinDetail: 'No pinyin anywhere in the exam.',
+    sections: [
+      { id: 'L', name: 'Listening', items: 40, min: 33, approx: true },
+      { id: 'R', name: 'Reading', items: 40, min: 50, approx: false },
+      { id: 'W', name: 'Writing', items: 2, min: 55, approx: false },
+      { id: 'T', name: 'Translation', items: 4, min: 42, approx: true },
+      { id: 'S', name: 'Speaking', items: 5, min: 20, approx: true }
+    ],
+    miniSections: [
+      { id: 'L', name: 'Listening', items: 10, min: 9, approx: true },
+      { id: 'R', name: 'Reading', items: 10, min: 13, approx: false },
+      { id: 'W', name: 'Writing', items: 1, min: 14, approx: false },
+      { id: 'T', name: 'Translation', items: 2, min: 9, approx: true },
+      { id: 'S', name: 'Speaking', items: 1, min: 5, approx: true }
+    ]
+  }
+};
+// Ordered mock screens per level following docs/hsk-exam-format.md §12; screens for question types absent at a level are skipped.
+var TESTME_MOCK_FLOWS = {
+  1: [
+    { file: 'TestMeMockListenPic.dc.html', label: 'Listening · Pictures' },
+    { file: 'TestMeMockListenText.dc.html', label: 'Listening · Q&A' },
+    { file: 'TestMeMockTransition.dc.html', label: 'Section break' },
+    { file: 'TestMeMockPicMatch.dc.html', label: 'Picture match' },
+    { file: 'TestMeMockReplyMatch.dc.html', label: 'Reply match' },
+    { file: 'TestMeMockWordBank.dc.html', label: 'Word bank' },
+    { file: 'TestMeMockReading.dc.html', label: '★ Reading' },
+    { file: 'TestMeMockResults.dc.html', label: 'Score report' }
+  ],
+  2: [
+    { file: 'TestMeMockListenPic.dc.html', label: 'Listening · Pictures' },
+    { file: 'TestMeMockListenText.dc.html', label: 'Listening · Dialogue' },
+    { file: 'TestMeMockTransition.dc.html', label: 'Section break' },
+    { file: 'TestMeMockPicMatch.dc.html', label: 'Picture match' },
+    { file: 'TestMeMockWordBank.dc.html', label: 'Word bank' },
+    { file: 'TestMeMockReplyMatch.dc.html', label: 'Reply match' },
+    { file: 'TestMeMockReading.dc.html', label: '★ Reading' },
+    { file: 'TestMeMockWriteChar.dc.html', label: 'Write char' },
+    { file: 'TestMeMockResults.dc.html', label: 'Score report' }
+  ],
+  3: [
+    { file: 'TestMeMockListenText.dc.html', label: 'Listening · Passages' },
+    { file: 'TestMeMockTransition.dc.html', label: 'Section break' },
+    { file: 'TestMeMockReplyMatch.dc.html', label: 'Reply match' },
+    { file: 'TestMeMockWordBank.dc.html', label: 'Word bank' },
+    { file: 'TestMeMockReading.dc.html', label: '★ Reading' },
+    { file: 'TestMeMockWriteChar.dc.html', label: 'Write char' },
+    { file: 'TestMeMockWriteSentence.dc.html', label: 'Photo sentence' },
+    { file: 'TestMeMockResults.dc.html', label: 'Score report' }
+  ],
+  4: [
+    { file: 'TestMeMockListenText.dc.html', label: 'Listening · Passages' },
+    { file: 'TestMeMockTransition.dc.html', label: 'Section break' },
+    { file: 'TestMeMockWordBank.dc.html', label: 'Word bank' },
+    { file: 'TestMeMockReading.dc.html', label: '★ Reading' },
+    { file: 'TestMeMockWriteSentence.dc.html', label: 'Photo sentence' },
+    { file: 'TestMeMockEssay.dc.html', label: 'Composition' },
+    { file: 'TestMeMockResults.dc.html', label: 'Score report' }
+  ],
+  5: [
+    { file: 'TestMeMockListenText.dc.html', label: 'Listening · Passages' },
+    { file: 'TestMeMockTransition.dc.html', label: 'Section break' },
+    { file: 'TestMeMockOrder.dc.html', label: 'Ordering' },
+    { file: 'TestMeMockReading.dc.html', label: '★ Reading' },
+    { file: 'TestMeMockEssay.dc.html', label: 'Composition' },
+    { file: 'TestMeMockResults.dc.html', label: 'Score report' }
+  ]
+};
+function testMeLevelById(id) {
+  var l = TESTME_LEVELS.find(function (x) { return x.level === id; });
+  if (!l) throw new Error('Unknown HSK level: ' + id);
+  return l;
+}
+function testMeReadLevel(fallback) {
+  var raw = readSession('testMe.level');
+  var fb = fallback !== undefined ? fallback : TESTME_PROFILE_LEVEL;
+  return (typeof raw === 'number' && TESTME_BLUEPRINTS[raw]) ? raw : fb;
+}
+function testMeReadMockLength() {
+  return readSession('testMe.mockLength') === 'mini' ? 'mini' : 'full';
+}
+function testMeActiveSections(level, length) {
+  var bp = TESTME_BLUEPRINTS[level];
+  if (!bp) throw new Error('Unknown HSK level: ' + level);
+  return length === 'mini' ? bp.miniSections : bp.sections;
+}
+function testMeSumItems(secs) {
+  return secs.reduce(function (sum, s) { return sum + s.items; }, 0);
+}
+function testMeSectionById(secs, id) {
+  var s = secs.find(function (x) { return x.id === id; });
   if (!s) throw new Error('Unknown exam section: ' + id);
   return s;
 }
-function remainingSeconds(deadline, now) {
+function testMeMockNav(level, file) {
+  var flow = TESTME_MOCK_FLOWS[level];
+  if (!flow) throw new Error('No mock flow for HSK level: ' + level);
+  var idx = -1;
+  for (var i = 0; i < flow.length; i++) {
+    if (flow[i].file === file) { idx = i; break; }
+  }
+  if (idx === -1) {
+    return {
+      inFlow: false,
+      firstHref: flow[0].file,
+      prevHref: 'TestMeMockIntro.dc.html',
+      prevLabel: 'Mock rules',
+      nextHref: flow[0].file,
+      nextLabel: 'Continue ' + testMeLevelById(level).label + ' mock →'
+    };
+  }
+  var prev = idx > 0 ? flow[idx - 1] : { file: 'TestMeMockIntro.dc.html', label: 'Mock rules' };
+  var next = idx < flow.length - 1 ? flow[idx + 1] : { file: 'TestMeMockResults.dc.html', label: 'Score report' };
+  return {
+    inFlow: true,
+    firstHref: flow[0].file,
+    prevHref: prev.file,
+    prevLabel: prev.label,
+    nextHref: next.file,
+    nextLabel: next.file === 'TestMeMockResults.dc.html' ? 'Submit & view score report' : ('Next: ' + next.label + ' →')
+  };
+}
+function testMeRemainingSec(deadline, now) {
   return Math.max(0, Math.ceil((deadline - now) / 1000));
 }
-function fmtDuration(sec) {
+function testMeFmtDuration(sec) {
   var m = Math.floor(sec / 60);
   var s = sec % 60;
   return m + ':' + (s < 10 ? '0' : '') + s;
 }
-function timerStyle(secLeft) {
+function testMeTimerStyle(secLeft) {
   if (secLeft <= 60) return { bg: '#FDF0EF', border: '#B5333A', col: '#B5333A', stroke: '#B5333A' };
   if (secLeft <= 300) return { bg: '#FFF0E6', border: '#E07A4B', col: '#A8451B', stroke: '#B5481B' };
   return { bg: '#FFFFFF', border: '#F1C4AC', col: '#2A2640', stroke: '#B5481B' };
 }
+// Recorded item audio for HSK 1 (ElevenLabs, voice Yun): 他在喝茶。
+// HSK 2 item (每天晚上睡觉前，他都喜欢看书。) is unrecorded; see docs/test-me.md §9 Audio needs.
+var ITEMS_BY_LEVEL = {
+  1: { src: '/_blob/7a8e2b3b736a65b54389662e7ec6c5d7', clipSec: 4, gapSec: 3, answerSec: 15 },
+  2: { src: null, clipSec: 5, gapSec: 3, answerSec: 15 }
+};
+var ITEM_NUM = 1;
+var SECTION_ID = 'L';
+var SECTION_STARTED_SEC_AGO = 2; // demo fixture
 class Component extends DCLogic {
   constructor(p) {
     super(p);
+    var lv = testMeReadLevel(1);
+    var len = testMeReadMockLength();
     var now = Date.now();
-    var section = sectionById(SECTION_ID);
+    var section = testMeSectionById(testMeActiveSections(lv, len), SECTION_ID);
     this.itemStartMs = now;
     this.timer = null;
     this.stopCues = null;
+    this.unwatchLevel = null;
+    this.unwatchLength = null;
     this.state = {
+      level: lv,
+      mockLength: len,
       picked: null,
       deadline: now + (section.min * 60 - SECTION_STARTED_SEC_AGO) * 1000,
       now: now
@@ -203,44 +454,81 @@ class Component extends DCLogic {
     this.pickB = () => this.pick('B');
     this.pickC = () => this.pick('C');
   }
+  itemSpec(lv) {
+    return ITEMS_BY_LEVEL[lv] || ITEMS_BY_LEVEL[1];
+  }
   itemTotalSec() {
-    return LISTEN_PLAYS * CLIP_SEC + (LISTEN_PLAYS - 1) * GAP_SEC + ANSWER_SEC;
+    var it = this.itemSpec(this.state.level);
+    var plays = TESTME_BLUEPRINTS[this.state.level].listenPlays;
+    return plays * it.clipSec + (plays - 1) * it.gapSec + it.answerSec;
   }
   isLocked(now) {
     var elapsed = Math.floor((now - this.itemStartMs) / 1000);
-    return remainingSeconds(this.state.deadline, now) === 0 || elapsed >= this.itemTotalSec();
+    return testMeRemainingSec(this.state.deadline, now) === 0 || elapsed >= this.itemTotalSec();
+  }
+  startAudioFor(lv) {
+    if (this.stopCues) { this.stopCues(); this.stopCues = null; }
+    var it = ITEMS_BY_LEVEL[lv];
+    if (!it || !it.src) return;
+    this.stopCues = scheduleCues([{ src: it.src, atSec: 0 }, { src: it.src, atSec: it.clipSec + it.gapSec }], this.itemStartMs);
+  }
+  resetFor(lv, len) {
+    var now = Date.now();
+    var section = testMeSectionById(testMeActiveSections(lv, len), SECTION_ID);
+    this.itemStartMs = now;
+    this.startAudioFor(lv);
+    this.setState({
+      level: lv, mockLength: len, picked: null,
+      deadline: now + (section.min * 60 - SECTION_STARTED_SEC_AGO) * 1000,
+      now: now
+    });
   }
   componentDidMount() {
     var self = this;
-    this.stopCues = scheduleCues([{ src: ITEM_AUDIO_SRC, atSec: 0 }, { src: ITEM_AUDIO_SRC, atSec: CLIP_SEC + GAP_SEC }], this.itemStartMs);
+    this.startAudioFor(this.state.level);
     this.timer = setInterval(function () {
       var now = Date.now();
-      if (remainingSeconds(self.state.deadline, now) === 0 && self.timer) {
+      if (testMeRemainingSec(self.state.deadline, now) === 0 && self.timer) {
         clearInterval(self.timer);
         self.timer = null;
       }
       self.setState({ now: now });
     }, 1000);
+    this.unwatchLevel = watchSession('testMe.level', function () {
+      self.resetFor(testMeReadLevel(1), self.state.mockLength);
+    });
+    this.unwatchLength = watchSession('testMe.mockLength', function () {
+      self.resetFor(self.state.level, testMeReadMockLength());
+    });
   }
   componentWillUnmount() {
     if (this.timer) { clearInterval(this.timer); this.timer = null; }
     if (this.stopCues) { this.stopCues(); this.stopCues = null; }
+    if (this.unwatchLevel) this.unwatchLevel();
+    if (this.unwatchLength) this.unwatchLength();
   }
   renderVals() {
     var st = this.state;
-    var secLeft = remainingSeconds(st.deadline, st.now);
+    var secs = testMeActiveSections(st.level, st.mockLength);
+    var examTotal = testMeSumItems(secs);
+    var bp = TESTME_BLUEPRINTS[st.level];
+    var nav = testMeMockNav(st.level, 'TestMeMockListenPic.dc.html');
+    var inFlow = nav.inFlow && !!ITEMS_BY_LEVEL[st.level];
+    var it = this.itemSpec(st.level);
+    var plays = bp.listenPlays;
+    var secLeft = testMeRemainingSec(st.deadline, st.now);
     var expired = secLeft === 0;
-    var tSt = timerStyle(secLeft);
+    var tSt = testMeTimerStyle(secLeft);
     var elapsed = Math.max(0, Math.floor((st.now - this.itemStartMs) / 1000));
-    var play2Start = CLIP_SEC + GAP_SEC;
-    var ansStart = play2Start + CLIP_SEC;
-    var itemEnd = ansStart + ANSWER_SEC;
+    var play2Start = it.clipSec + it.gapSec;
+    var ansStart = play2Start + it.clipSec;
+    var itemEnd = ansStart + it.answerSec;
     var itemDone = elapsed >= itemEnd;
     var locked = expired || itemDone;
-    var phaseBadge = 'Playing 1 of ' + LISTEN_PLAYS;
-    var statusLine = 'Listening · play 1 of ' + LISTEN_PLAYS;
-    var stepTimer = fmtDuration(Math.min(elapsed, CLIP_SEC)) + ' / ' + fmtDuration(CLIP_SEC);
-    var barPct = Math.min(100, Math.round((Math.min(elapsed, CLIP_SEC) / CLIP_SEC) * 100)) + '%';
+    var phaseBadge = 'Playing 1 of ' + plays;
+    var statusLine = 'Listening · play 1 of ' + plays;
+    var stepTimer = testMeFmtDuration(Math.min(elapsed, it.clipSec)) + ' / ' + testMeFmtDuration(it.clipSec);
+    var barPct = Math.min(100, Math.round((Math.min(elapsed, it.clipSec) / it.clipSec) * 100)) + '%';
     var barColor = '#B5481B', orbBg = '#B5481B', phaseBg = '#FFF0E6', phaseColor = '#A8451B';
     if (expired) {
       phaseBadge = 'Time’s up'; statusLine = 'Time’s up — section submitted';
@@ -248,22 +536,22 @@ class Component extends DCLogic {
       barColor = '#B5333A'; orbBg = '#B5333A'; phaseBg = '#FDF0EF'; phaseColor = '#B5333A';
     } else if (itemDone) {
       phaseBadge = 'Locked'; statusLine = 'Locked · Advancing to next item…';
-      stepTimer = LISTEN_PLAYS + ' of ' + LISTEN_PLAYS + ' done'; barPct = '100%';
+      stepTimer = plays + ' of ' + plays + ' done'; barPct = '100%';
       barColor = '#6B6680'; orbBg = '#6B6680'; phaseBg = '#F3EFF7'; phaseColor = '#57526B';
-    } else if (elapsed >= CLIP_SEC && elapsed < play2Start) {
+    } else if (elapsed >= it.clipSec && elapsed < play2Start) {
       var pauseRem = play2Start - elapsed;
-      phaseBadge = 'Pause (' + GAP_SEC + 's)'; statusLine = 'Short pause before play 2…';
-      stepTimer = pauseRem + 's'; barPct = Math.round(((elapsed - CLIP_SEC) / GAP_SEC) * 100) + '%';
+      phaseBadge = 'Pause (' + it.gapSec + 's)'; statusLine = 'Short pause before play 2…';
+      stepTimer = pauseRem + 's'; barPct = Math.round(((elapsed - it.clipSec) / it.gapSec) * 100) + '%';
       barColor = '#E07A4B'; orbBg = '#E07A4B';
     } else if (elapsed >= play2Start && elapsed < ansStart) {
       var p2Sec = elapsed - play2Start + 1;
-      phaseBadge = 'Playing 2 of ' + LISTEN_PLAYS; statusLine = 'Listening · play 2 of ' + LISTEN_PLAYS;
-      stepTimer = fmtDuration(Math.min(p2Sec, CLIP_SEC)) + ' / ' + fmtDuration(CLIP_SEC);
-      barPct = Math.min(100, Math.round((p2Sec / CLIP_SEC) * 100)) + '%';
+      phaseBadge = 'Playing 2 of ' + plays; statusLine = 'Listening · play 2 of ' + plays;
+      stepTimer = testMeFmtDuration(Math.min(p2Sec, it.clipSec)) + ' / ' + testMeFmtDuration(it.clipSec);
+      barPct = Math.min(100, Math.round((p2Sec / it.clipSec) * 100)) + '%';
     } else if (elapsed >= ansStart) {
       var rem = itemEnd - elapsed;
       phaseBadge = 'Answer now'; statusLine = 'Auto-advances in ' + rem + 's';
-      stepTimer = rem + 's left'; barPct = Math.round(((ANSWER_SEC - rem) / ANSWER_SEC) * 100) + '%';
+      stepTimer = rem + 's left'; barPct = Math.round(((it.answerSec - rem) / it.answerSec) * 100) + '%';
       barColor = '#2FA36B'; orbBg = '#2FA36B'; phaseBg = '#E3F4EB'; phaseColor = '#1F7A55';
     }
     var styleFor = function (k) {
@@ -284,11 +572,16 @@ class Component extends DCLogic {
         ? (st.picked ? ('Locked: ' + st.picked + ' · Advancing…') : 'Unanswered · Locked')
         : (st.picked ? ('Selected: ' + st.picked + ' (changeable until advance)') : 'Tap A, B, or C');
     return {
+      levelLabel: testMeLevelById(st.level).label,
+      inFlow: inFlow,
+      skippedLevel: !inFlow,
+      nextHref: nav.nextHref,
+      nextLabel: nav.nextLabel,
       itemNum: ITEM_NUM,
-      examTotal: EXAM_TOTAL,
-      progressPct: Math.max(3, Math.round((ITEM_NUM / EXAM_TOTAL) * 100)) + '%',
-      playsRule: (LISTEN_PLAYS === 2 ? 'Plays twice' : 'Plays ' + LISTEN_PLAYS + '×') + ' · locked',
-      sectionTimer: fmtDuration(secLeft),
+      examTotal: examTotal,
+      progressPct: Math.max(3, Math.round((ITEM_NUM / examTotal) * 100)) + '%',
+      playsRule: (plays === 2 ? 'Plays twice' : 'Plays ' + plays + '×') + ' · locked',
+      sectionTimer: testMeFmtDuration(secLeft),
       timerBg: tSt.bg, timerBorder: tSt.border, timerCol: tSt.col, timerStroke: tSt.stroke,
       phaseBadge: phaseBadge, phaseBg: phaseBg, phaseColor: phaseColor,
       statusLine: statusLine, stepTimer: stepTimer, barPct: barPct, barColor: barColor, orbBg: orbBg,

@@ -54,7 +54,7 @@ a{color:#A8451B}a:hover{color:#863512}
 <div role="tablist" aria-label="Test mode" style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; background: rgba(255,255,255,0.65); border-radius: 14px; padding: 4px">
 <button type="button" role="tab" aria-selected="{{isQuick}}" onClick="{{showQuick}}" style="height: 44px; border: 0; border-radius: 11px; background: {{quickBg}}; box-shadow: {{quickShadow}}; font: 600 13px Inter, sans-serif; color: #2A2640; cursor: pointer">Quick Quiz</button>
 <button type="button" role="tab" aria-selected="{{isMock}}" onClick="{{showMock}}" style="height: 44px; border: 0; border-radius: 11px; background: {{mockBg}}; box-shadow: {{mockShadow}}; font: 600 13px Inter, sans-serif; color: #2A2640; cursor: pointer">HSK Mock</button>
-<button type="button" role="tab" aria-selected="{{isSpeaking}}" onClick="{{showSpeaking}}" style="height: 44px; border: 0; border-radius: 11px; background: {{speakBg}}; box-shadow: {{speakShadow}}; font: 600 13px Inter, sans-serif; color: #2A2640; cursor: pointer">HSK Speaking</button>
+<button type="button" role="tab" aria-selected="{{isSpeaking}}" onClick="{{showSpeaking}}" style="height: 44px; border: 0; border-radius: 11px; background: {{speakBg}}; box-shadow: {{speakShadow}}; font: 600 13px Inter, sans-serif; color: {{speakCol}}; cursor: pointer">{{speakTabLabel}}</button>
 </div>
 
 <sc-if value="{{isQuick}}" hint-placeholder-val="{{ false }}">
@@ -102,14 +102,14 @@ a{color:#A8451B}a:hover{color:#863512}
 </div>
 
 <sc-if value="{{isUnlocked}}" hint-placeholder-val="{{ true }}">
-<a href="TestMeQuiz.dc.html" style="height: 52px; border-radius: 16px; background: #B5481B; color: #FFFFFF; text-decoration: none; display: flex; align-items: center; justify-content: center; font: 600 16px Inter, sans-serif; box-shadow: 0 6px 16px rgba(181,72,27,.24)">{{startLabel}}</a>
+<a href="TestMeQuiz.dc.html" onClick="{{startQuiz}}" style="height: 52px; border-radius: 16px; background: #B5481B; color: #FFFFFF; text-decoration: none; display: flex; align-items: center; justify-content: center; font: 600 16px Inter, sans-serif; box-shadow: 0 6px 16px rgba(181,72,27,.24)">{{startLabel}}</a>
 </sc-if>
 <sc-if value="{{isLocked}}" hint-placeholder-val="{{ false }}">
 <button type="button" onClick="{{backToUnlocked}}" style="min-height: 52px; padding: 8px 14px; line-height: 1.3; border-radius: 16px; border: 1.5px solid #E5D4CA; background: #F7F3F0; color: #57526B; font: 600 14px Inter, sans-serif; cursor: pointer">{{lockedBtnText}}</button>
 </sc-if>
 </section>
 
-<a href="TestMeFeedback.dc.html" style="text-decoration: none; color: #2A2640; background: #FFFFFF; border-radius: 20px; border: 1px solid #F2DED2; padding: 13px 16px; display: flex; align-items: center; gap: 14px; box-shadow: 0 4px 14px rgba(210,105,58,.08)">
+<a href="TestMeFeedback.dc.html" onClick="{{openRetest}}" style="text-decoration: none; color: #2A2640; background: #FFFFFF; border-radius: 20px; border: 1px solid #F2DED2; padding: 13px 16px; display: flex; align-items: center; gap: 14px; box-shadow: 0 4px 14px rgba(210,105,58,.08)">
 <div style="width: 44px; height: 44px; border-radius: 13px; background: #FBE5E3; display: flex; align-items: center; justify-content: center; flex-shrink: 0">
 <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#B5333A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7"></path><path d="M3 4v5h5"></path></svg>
 </div>
@@ -120,11 +120,11 @@ a{color:#A8451B}a:hover{color:#863512}
 <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#6B6680" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"></path></svg>
 </a>
 
-<a href="TestMeResults.dc.html" style="text-decoration: none; color: #2A2640; background: rgba(255,255,255,0.85); border-radius: 18px; border: 1px solid #F2DED2; padding: 12px 16px; display: flex; align-items: center; justify-content: space-between; gap: 12px">
+<a href="TestMeResults.dc.html" onClick="{{openLastQuiz}}" style="text-decoration: none; color: #2A2640; background: rgba(255,255,255,0.85); border-radius: 18px; border: 1px solid #F2DED2; padding: 12px 16px; display: flex; align-items: center; justify-content: space-between; gap: 12px">
 <div style="display: flex; align-items: center; gap: 10px">
-<span style="padding: 4px 10px; border-radius: 10px; background: #E3F4EB; color: #1F7A55; font: 600 13px Inter, sans-serif">70%</span>
+<span style="padding: 4px 10px; border-radius: 10px; background: #E3F4EB; color: #1F7A55; font: 600 13px Inter, sans-serif">{{lastQuizPct}}%</span>
 <div style="display: flex; flex-direction: column; gap: 1px">
-<span style="font-size: 14px; font-weight: 600">Last Quick Quiz · 7 of 10</span>
+<span style="font-size: 14px; font-weight: 600">{{lastQuizTitle}}</span>
 <span style="font-size: 12px; color: #6B6680">See breakdown &amp; missed items</span>
 </div>
 </div>
@@ -168,14 +168,14 @@ a{color:#A8451B}a:hover{color:#863512}
 </div>
 
 <sc-if value="{{isUnlocked}}" hint-placeholder-val="{{ true }}">
-<a href="TestMeMockIntro.dc.html" style="height: 52px; border-radius: 16px; background: #B5481B; color: #FFFFFF; text-decoration: none; display: flex; align-items: center; justify-content: center; font: 600 16px Inter, sans-serif; box-shadow: 0 6px 16px rgba(181,72,27,.24)">Start {{levelLabel}} {{mockModeTitle}}</a>
+<a href="TestMeMockIntro.dc.html" onClick="{{startMock}}" style="height: 52px; border-radius: 16px; background: #B5481B; color: #FFFFFF; text-decoration: none; display: flex; align-items: center; justify-content: center; font: 600 16px Inter, sans-serif; box-shadow: 0 6px 16px rgba(181,72,27,.24)">Start {{levelLabel}} {{mockModeTitle}}</a>
 </sc-if>
 <sc-if value="{{isLocked}}" hint-placeholder-val="{{ false }}">
 <button type="button" onClick="{{backToUnlocked}}" style="min-height: 52px; padding: 8px 14px; line-height: 1.3; border-radius: 16px; border: 1.5px solid #E5D4CA; background: #F7F3F0; color: #57526B; font: 600 13.5px Inter, sans-serif; cursor: pointer">{{lockedBtnText}}</button>
 </sc-if>
 </section>
 
-<a href="TestMeMockResults.dc.html" style="text-decoration: none; color: #2A2640; background: #FFFFFF; border-radius: 18px; border: 1px solid #F2DED2; padding: 14px 16px; display: flex; align-items: center; justify-content: space-between; gap: 12px; box-shadow: 0 4px 12px rgba(210,105,58,.07)">
+<a href="TestMeMockResults.dc.html" onClick="{{openLastMock}}" style="text-decoration: none; color: #2A2640; background: #FFFFFF; border-radius: 18px; border: 1px solid #F2DED2; padding: 14px 16px; display: flex; align-items: center; justify-content: space-between; gap: 12px; box-shadow: 0 4px 12px rgba(210,105,58,.07)">
 <div style="display: flex; flex-direction: column; gap: 2px">
 <span style="font-size: 14px; font-weight: 600">{{lastMockTitle}}</span>
 <span style="font-size: 13px; font-weight: 600; color: {{lastMockCol}}">{{lastMockLine}}</span>
@@ -207,7 +207,7 @@ a{color:#A8451B}a:hover{color:#863512}
 <p style="margin: 0; font-size: 13px; color: #57526B; line-height: 1.45">{{speakingNote}}</p>
 
 <sc-if value="{{isUnlocked}}" hint-placeholder-val="{{ true }}">
-<a href="TestMeSpeaking.dc.html" style="height: 52px; border-radius: 16px; background: #B5481B; color: #FFFFFF; text-decoration: none; display: flex; align-items: center; justify-content: center; font: 600 16px Inter, sans-serif; box-shadow: 0 6px 16px rgba(181,72,27,.24)">Start {{speakingTitle}}</a>
+<a href="TestMeSpeaking.dc.html" onClick="{{startSpeaking}}" style="height: 52px; border-radius: 16px; background: #B5481B; color: #FFFFFF; text-decoration: none; display: flex; align-items: center; justify-content: center; font: 600 16px Inter, sans-serif; box-shadow: 0 6px 16px rgba(181,72,27,.24)">Start {{speakingTitle}}</a>
 </sc-if>
 <sc-if value="{{isLocked}}" hint-placeholder-val="{{ false }}">
 <button type="button" onClick="{{backToUnlocked}}" style="min-height: 52px; padding: 8px 14px; line-height: 1.3; border-radius: 16px; border: 1.5px solid #E5D4CA; background: #F7F3F0; color: #57526B; font: 600 13.5px Inter, sans-serif; cursor: pointer">{{lockedBtnText}}</button>
@@ -277,7 +277,37 @@ function lockHint(level, highest, levels) {
   if (level !== highest + 1) return 'Unlocks after ' + labelOf(level - 1);
   return unlockRule(EXAM_PASS[highest], labelOf(highest), labelOf(level));
 }
-var LEVELS = [
+// What an earlier screen picked (level, clip, topic, word…), handed over in browser storage under 'hskApp.<key>'
+// because every canvas screen keeps its own state (docs/code-standards.md §6 rule 2). Returns null when nothing
+// was picked or storage is blocked or unreadable; the screen then opens on its default.
+function readSession(key) {
+  try {
+    var raw = window.localStorage.getItem('hskApp.' + key);
+    return raw === null ? null : JSON.parse(raw);
+  } catch (e) {
+    return null;
+  }
+}
+// Hands a pick to the screens that follow; null clears it. Blocked storage just means they open on their default.
+function writeSession(key, value) {
+  try {
+    if (value === null) window.localStorage.removeItem('hskApp.' + key);
+    else window.localStorage.setItem('hskApp.' + key, JSON.stringify(value));
+  } catch (e) {
+    // Storage unavailable: nothing to hand over.
+  }
+}
+// Calls onChange(value) when another screen changes the key while this one stays mounted (canvas view). Returns unwatch().
+function watchSession(key, onChange) {
+  if (typeof window === 'undefined' || !window.addEventListener) return function () {};
+  var listener = function (e) {
+    if (e.key === 'hskApp.' + key) onChange(readSession(key));
+  };
+  window.addEventListener('storage', listener);
+  return function () { window.removeEventListener('storage', listener); };
+}
+var TESTME_PROFILE_LEVEL = 3; // session fixture: set by Onboarding (the learner's level)
+var TESTME_LEVELS = [
   { level: 1, label: 'HSK 1', words: 300 },
   { level: 2, label: 'HSK 2', words: 500 },
   { level: 3, label: 'HSK 3', words: 1000 },
@@ -286,24 +316,9 @@ var LEVELS = [
   { level: 6, label: 'HSK 6', words: 5400 },
   { level: 7, label: 'HSK 7–9', words: 11000 }
 ];
-var DEFAULT_LEVEL = 3;
-var HIGHEST_UNLOCKED = 3;
-var QUIZ_SIZES = [5, 10, 20];
-var SKILLS_LOW = [
-  { id: 'reading', label: 'Reading & Vocab' },
-  { id: 'pinyin', label: 'Pinyin & Tones' },
-  { id: 'grammar', label: 'Sentences' },
-  { id: 'listening', label: 'Listening' }
-];
-var SKILLS_STD = [
-  { id: 'reading', label: 'Reading & Vocab' },
-  { id: 'grammar', label: 'Grammar & Order' },
-  { id: 'listening', label: 'Listening' },
-  { id: 'chars', label: 'Chars & Writing' }
-];
-var EXAM_BLUEPRINTS = {
+var TESTME_BLUEPRINTS = {
   1: {
-    listenPlays: 2, transferMin: 3, computerOnly: false,
+    listenPlays: 2, transferMin: 3, computerOnly: false, readingPinyin: true,
     pinyinRule: 'Pinyin shown',
     pinyinDetail: 'Pinyin appears above printed Chinese, not on pictures.',
     sections: [
@@ -316,7 +331,7 @@ var EXAM_BLUEPRINTS = {
     ]
   },
   2: {
-    listenPlays: 2, transferMin: 3, computerOnly: false,
+    listenPlays: 2, transferMin: 3, computerOnly: false, readingPinyin: true,
     pinyinRule: 'Pinyin shown',
     pinyinDetail: 'Pinyin appears above all printed Chinese.',
     sections: [
@@ -331,7 +346,7 @@ var EXAM_BLUEPRINTS = {
     ]
   },
   3: {
-    listenPlays: 2, transferMin: 5, computerOnly: false,
+    listenPlays: 2, transferMin: 5, computerOnly: false, readingPinyin: false,
     pinyinRule: 'Pinyin on character gaps only',
     pinyinDetail: 'No pinyin in Listening, Reading, or sentences — only above character gaps.',
     sections: [
@@ -346,7 +361,7 @@ var EXAM_BLUEPRINTS = {
     ]
   },
   4: {
-    listenPlays: 1, transferMin: 5, computerOnly: false,
+    listenPlays: 1, transferMin: 5, computerOnly: false, readingPinyin: false,
     pinyinRule: 'No pinyin',
     pinyinDetail: 'No pinyin anywhere in the exam.',
     sections: [
@@ -361,7 +376,7 @@ var EXAM_BLUEPRINTS = {
     ]
   },
   5: {
-    listenPlays: 1, transferMin: 5, computerOnly: false,
+    listenPlays: 1, transferMin: 5, computerOnly: false, readingPinyin: false,
     pinyinRule: 'No pinyin',
     pinyinDetail: 'No pinyin anywhere in the exam.',
     sections: [
@@ -376,7 +391,7 @@ var EXAM_BLUEPRINTS = {
     ]
   },
   6: {
-    listenPlays: 1, transferMin: 5, computerOnly: false,
+    listenPlays: 1, transferMin: 5, computerOnly: false, readingPinyin: false,
     pinyinRule: 'No pinyin',
     pinyinDetail: 'No pinyin anywhere in the exam.',
     sections: [
@@ -391,7 +406,7 @@ var EXAM_BLUEPRINTS = {
     ]
   },
   7: {
-    listenPlays: 1, transferMin: 0, computerOnly: true,
+    listenPlays: 1, transferMin: 0, computerOnly: true, readingPinyin: false,
     pinyinRule: 'No pinyin',
     pinyinDetail: 'No pinyin anywhere in the exam.',
     sections: [
@@ -410,6 +425,180 @@ var EXAM_BLUEPRINTS = {
     ]
   }
 };
+var TESTME_LAST_MOCKS = {
+  1: {
+    level: 1,
+    elapsedFullSec: 1780,
+    elapsedMiniSec: 500,
+    sections: [
+      { id: 'L', name: 'Listening', score: 75 },
+      { id: 'R', name: 'Reading', score: 70 }
+    ],
+    parts: [
+      { label: 'Listening · pictures', correct: 8, total: 10 },
+      { label: 'Listening · Q&A', correct: 7, total: 10 },
+      { label: 'Reading · matching', correct: 8, total: 10 },
+      { label: 'Reading · gaps & ★', correct: 6, total: 10 }
+    ],
+    missed: [
+      { id: 'h1_ben', word: '本', pinyin: 'běn', part: 'Reading · word bank', dest: 'vocab', grammarId: 'G1-012',
+        note: 'measure word for books — 一本书 (yì běn shū)' },
+      { id: 'h1_xiayu', word: '下雨', pinyin: 'xiàyǔ', part: 'Listening · Q&A', dest: 'retest', grammarId: null,
+        note: '明天会下雨 (míngtiān huì xiàyǔ, it will rain tomorrow)' },
+      { id: 'h1_shudian', word: '书店', pinyin: 'shūdiàn', part: 'Reading · word bank', dest: 'vocab', grammarId: null,
+        note: 'bookstore — 去书店买书 (qù shūdiàn mǎi shū)' }
+    ],
+    initialSent: { h1_ben: true, h1_xiayu: false, h1_shudian: false }
+  },
+  2: {
+    level: 2,
+    elapsedFullSec: 2895,
+    elapsedMiniSec: 790,
+    sections: [
+      { id: 'L', name: 'Listening', score: 76 },
+      { id: 'R', name: 'Reading', score: 72 },
+      { id: 'W', name: 'Writing', score: 66 }
+    ],
+    parts: [
+      { label: 'Listening · pictures', correct: 12, total: 15 },
+      { label: 'Listening · dialogues', correct: 7, total: 10 },
+      { label: 'Reading · matching & gaps', correct: 14, total: 20 },
+      { label: 'Reading · ★ questions', correct: 4, total: 5 },
+      { label: 'Writing', sectionId: 'W' }
+    ],
+    missed: [
+      { id: 'h2_jieshao', word: '介绍', pinyin: 'jièshào', part: 'Reading · word bank', dest: 'vocab', grammarId: null,
+        note: 'to introduce — 介绍一下 (jièshào yíxià)' },
+      { id: 'h2_chang', word: '长', pinyin: 'cháng', part: 'Writing · character', dest: 'writing', grammarId: null,
+        note: '这条裤子很长 (zhè tiáo kùzi hěn cháng, these trousers are long)' },
+      { id: 'h2_suiran', word: '但是', pinyin: 'dànshì', part: 'Reading · ★ question', dest: 'retest', grammarId: 'G2-069',
+        note: 'pairs with 虽然 (suīrán, although) — picked 所以 (suǒyǐ, so)' }
+    ],
+    initialSent: { h2_jieshao: true, h2_chang: false, h2_suiran: true }
+  },
+  3: {
+    level: 3,
+    elapsedFullSec: 4275,
+    elapsedMiniSec: 1110,
+    sections: [
+      { id: 'L', name: 'Listening', score: 63 },
+      { id: 'R', name: 'Reading', score: 57 },
+      { id: 'W', name: 'Writing', score: 48 }
+    ],
+    parts: [
+      { label: 'Listening · pictures', correct: 8, total: 10 },
+      { label: 'Dialogues & talks', correct: 11, total: 20 },
+      { label: 'Reading · word bank', correct: 5, total: 10 },
+      { label: 'Writing', sectionId: 'W' }
+    ],
+    missed: [
+      { id: 'tigao', word: '提高', pinyin: 'tígāo', part: 'Reading · word bank', dest: 'vocab', grammarId: null,
+        note: 'to improve / raise' },
+      { id: 'zhong', word: '重', pinyin: 'zhòng', part: 'Writing · character', dest: 'writing', grammarId: null,
+        note: '重要 (zhòngyào, important)' },
+      { id: 'r2q44', word: '应该', pinyin: 'yīnggāi', part: 'Reading · word bank', dest: 'retest', grammarId: 'G3-004',
+        note: '应该 (yīnggāi, should) fits advice — picked 发现 (fāxiàn, discover)' }
+    ],
+    initialSent: { tigao: true, zhong: false, r2q44: true }
+  }
+};
+var TESTME_LAST_QUIZZES = {
+  1: {
+    level: 1,
+    elapsedSec: 115,
+    skills: [
+      { name: 'Listening', correct: 2, total: 2 },
+      { name: 'Reading & Vocab', correct: 3, total: 3 },
+      { name: 'Pinyin & Tones', correct: 2, total: 3 },
+      { name: 'Sentences', correct: 1, total: 2 }
+    ],
+    missed: [
+      { id: 'h1_meiyou', word: '没有', pinyin: 'méiyǒu', tag: 'Sentences', grammarId: 'G1-020', dest: 'retest',
+        note: 'Picked 不 (bù) — use 没有 (méiyǒu) to negate past actions like 昨天没有去 (zuótiān méiyǒu qù).' },
+      { id: 'h1_ban', word: '半', pinyin: 'bàn', tag: 'Pinyin & Tones', dest: 'vocab',
+        note: 'Picked 百 (bǎi, hundred) — 九点半 (jiǔ diǎn bàn) means half past nine.' }
+    ],
+    initialSent: { h1_meiyou: true, h1_ban: false }
+  },
+  2: {
+    level: 2,
+    elapsedSec: 140,
+    skills: [
+      { name: 'Listening', correct: 2, total: 2 },
+      { name: 'Reading & Vocab', correct: 2, total: 3 },
+      { name: 'Pinyin & Tones', correct: 2, total: 3 },
+      { name: 'Sentences', correct: 1, total: 2 }
+    ],
+    missed: [
+      { id: 'h2_danshi', word: '但是', pinyin: 'dànshì', tag: 'Sentences', grammarId: 'G2-069', dest: 'retest',
+        note: 'Picked 所以 (suǒyǐ) — 虽然 (suīrán, although) pairs with 但是 (dànshì, but).' },
+      { id: 'h2_guo', word: '过', pinyin: 'guò', tag: 'Character', dest: 'writing',
+        note: 'Picked 国 (guó, country) — 过年 (guònián) uses 过 (guò, HSK 2 handwriting).' },
+      { id: 'h2_bi', word: '比', pinyin: 'bǐ', tag: 'Word', dest: 'vocab',
+        note: 'Picked 从 (cóng, from) — 比 (bǐ) compares two things: 今天比昨天冷 (jīntiān bǐ zuótiān lěng).' }
+    ],
+    initialSent: { h2_danshi: true, h2_guo: false, h2_bi: false }
+  },
+  3: {
+    level: 3,
+    elapsedSec: 160,
+    skills: [
+      { name: 'Listening', correct: 2, total: 2 },
+      { name: 'Reading & Vocab', correct: 2, total: 3 },
+      { name: 'Grammar & Order', correct: 2, total: 3 },
+      { name: 'Chars & Writing', correct: 1, total: 2 }
+    ],
+    missed: [
+      { id: 'huozhe', word: '或者', pinyin: 'huòzhě', tag: 'Grammar', grammarId: 'G3-029', relatedGrammarId: 'G2-056', dest: 'retest',
+        note: 'Picked 还是 (háishi) — 或者 (huòzhě) links alternatives in statements; 还是 (háishi) is for choice questions.' },
+      { id: 'jing', word: '净', pinyin: 'jìng', tag: 'Character', dest: 'writing',
+        note: 'Picked 静 (jìng, quiet) — 干净 (gānjìng, clean) uses 净 (jìng, ice radical 冫 liǎngdiǎnshuǐ).' },
+      { id: 'jueding', word: '决定', pinyin: 'juédìng', tag: 'Word', dest: 'vocab',
+        note: 'Picked 解决 (jiějué, to solve) — 决定 (juédìng) means "to decide" on an action.' }
+    ],
+    initialSent: { huozhe: true, jing: false, jueding: false }
+  }
+};
+function testMeLevelById(id) {
+  var l = TESTME_LEVELS.find(function (x) { return x.level === id; });
+  if (!l) throw new Error('Unknown HSK level: ' + id);
+  return l;
+}
+function testMeReadLevel(fallback) {
+  var raw = readSession('testMe.level');
+  var fb = fallback !== undefined ? fallback : TESTME_PROFILE_LEVEL;
+  return (typeof raw === 'number' && TESTME_BLUEPRINTS[raw]) ? raw : fb;
+}
+function testMeReadMockLength() {
+  return readSession('testMe.mockLength') === 'mini' ? 'mini' : 'full';
+}
+function testMeReadQuizSize() {
+  var raw = readSession('testMe.quizSize');
+  return (raw === 5 || raw === 10 || raw === 20) ? raw : 10;
+}
+function testMeSumItems(secs) {
+  return secs.reduce(function (sum, s) { return sum + s.items; }, 0);
+}
+function testMeSumMinutes(secs, transferMin) {
+  return secs.reduce(function (sum, s) { return sum + s.min; }, 0) + (transferMin || 0);
+}
+function testMeExamSummary(secs, transferMin) {
+  return testMeSumItems(secs) + ' questions · ~' + testMeSumMinutes(secs, transferMin) + ' min';
+}
+var HIGHEST_UNLOCKED = 3;
+var QUIZ_SIZES = [5, 10, 20];
+var SKILLS_LOW = [
+  { id: 'reading', label: 'Reading & Vocab' },
+  { id: 'pinyin', label: 'Pinyin & Tones' },
+  { id: 'grammar', label: 'Sentences' },
+  { id: 'listening', label: 'Listening' }
+];
+var SKILLS_STD = [
+  { id: 'reading', label: 'Reading & Vocab' },
+  { id: 'grammar', label: 'Grammar & Order' },
+  { id: 'listening', label: 'Listening' },
+  { id: 'chars', label: 'Chars & Writing' }
+];
 // HSK Speaking per level (docs/test-me-speaking.md §3.1). The spec documents only the total time, so parts carry no minutes.
 var SPEAKING_BLUEPRINTS = {
   1: { hasTest: false, minutes: null },
@@ -433,23 +622,6 @@ function speakingPartsOf(level) {
   if (!parts) throw new Error('No speaking test for HSK level: ' + level);
   return parts;
 }
-var LAST_MOCK = {
-  level: 3,
-  sections: [
-    { id: 'L', name: 'Listening', score: 63 },
-    { id: 'R', name: 'Reading', score: 57 },
-    { id: 'W', name: 'Writing', score: 48 }
-  ]
-};
-function sumItems(secs) {
-  return secs.reduce(function (sum, s) { return sum + s.items; }, 0);
-}
-function sumMinutes(secs, transferMin) {
-  return secs.reduce(function (sum, s) { return sum + s.min; }, 0) + (transferMin || 0);
-}
-function examSummary(secs, transferMin) {
-  return sumItems(secs) + ' questions · ~' + sumMinutes(secs, transferMin) + ' min';
-}
 // HSK 7–9 has no separate speaking test (speaking is inside the HSK 7–9 exam).
 function speakingTitleOf(level) {
   return level === 7 ? 'HSK 7–9 Speaking' : ('HSK Speaking ' + level);
@@ -462,35 +634,82 @@ function speakingSummary(sp, level) {
 function fmtCount(n) {
   return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
 }
-function levelById(id) {
-  var l = LEVELS.find(function (x) { return x.level === id; });
-  if (!l) throw new Error('Unknown HSK level: ' + id);
-  return l;
-}
 class Component extends DCLogic {
   constructor(p) {
     super(p);
-    this.retestCount = 3;
+    var initLevel = testMeReadLevel(TESTME_PROFILE_LEVEL);
+    if (initLevel > HIGHEST_UNLOCKED) initLevel = HIGHEST_UNLOCKED;
+    this.unwatchLevel = null;
+    this.unwatchLength = null;
     this.state = {
       tab: 'mock',
-      mockLength: 'full',
-      size: 10,
-      level: DEFAULT_LEVEL,
+      mockLength: testMeReadMockLength(),
+      size: testMeReadQuizSize(),
+      level: initLevel,
       menuOpen: false,
       skills: { reading: true, pinyin: true, grammar: true, listening: true, chars: true }
     };
     this.showQuick = () => this.setState({ tab: 'quick', menuOpen: false });
     this.showMock = () => this.setState({ tab: 'mock', menuOpen: false });
     this.showSpeaking = () => this.setState({ tab: 'speaking', menuOpen: false });
-    this.pickFull = () => this.setState({ mockLength: 'full' });
-    this.pickMini = () => this.setState({ mockLength: 'mini' });
+    this.pickFull = () => {
+      writeSession('testMe.mockLength', 'full');
+      this.setState({ mockLength: 'full' });
+    };
+    this.pickMini = () => {
+      writeSession('testMe.mockLength', 'mini');
+      this.setState({ mockLength: 'mini' });
+    };
     this.toggleMenu = () => this.setState({ menuOpen: !this.state.menuOpen });
-    this.backToUnlocked = () => this.setState({ level: HIGHEST_UNLOCKED, menuOpen: false });
+    this.backToUnlocked = () => {
+      writeSession('testMe.level', HIGHEST_UNLOCKED);
+      this.setState({ level: HIGHEST_UNLOCKED, menuOpen: false });
+    };
+    this.startQuiz = () => {
+      writeSession('testMe.level', this.unlockedLevel());
+      writeSession('testMe.quizSize', this.state.size);
+    };
+    this.openRetest = () => {
+      writeSession('testMe.level', this.unlockedLevel());
+      writeSession('testMe.quizSize', this.state.size);
+    };
+    this.openLastQuiz = () => {
+      writeSession('testMe.level', this.unlockedLevel());
+      writeSession('testMe.quizSize', 10);
+    };
+    this.startMock = () => {
+      writeSession('testMe.level', this.unlockedLevel());
+      writeSession('testMe.mockLength', this.state.mockLength);
+    };
+    this.openLastMock = () => {
+      writeSession('testMe.level', this.unlockedLevel());
+      writeSession('testMe.mockLength', this.state.mockLength);
+    };
+    this.startSpeaking = () => {
+      writeSession('testMe.level', this.unlockedLevel());
+    };
+  }
+  unlockedLevel() {
+    return this.state.level > HIGHEST_UNLOCKED ? HIGHEST_UNLOCKED : this.state.level;
+  }
+  componentDidMount() {
+    var self = this;
+    this.unwatchLevel = watchSession('testMe.level', function () {
+      var lv = testMeReadLevel(TESTME_PROFILE_LEVEL);
+      self.setState({ level: lv > HIGHEST_UNLOCKED ? HIGHEST_UNLOCKED : lv });
+    });
+    this.unwatchLength = watchSession('testMe.mockLength', function () {
+      self.setState({ mockLength: testMeReadMockLength() });
+    });
+  }
+  componentWillUnmount() {
+    if (this.unwatchLevel) this.unwatchLevel();
+    if (this.unwatchLength) this.unwatchLength();
   }
   renderVals() {
     var self = this, st = this.state;
-    var lvObj = levelById(st.level);
-    var bp = EXAM_BLUEPRINTS[lvObj.level];
+    var lvObj = testMeLevelById(st.level);
+    var bp = TESTME_BLUEPRINTS[lvObj.level];
     var passBp = EXAM_PASS[lvObj.level];
     var sp = SPEAKING_BLUEPRINTS[lvObj.level];
     var isQuick = st.tab === 'quick';
@@ -498,33 +717,42 @@ class Component extends DCLogic {
     var isSpeaking = st.tab === 'speaking';
     var isFull = st.mockLength === 'full';
     var isLocked = lvObj.level > HIGHEST_UNLOCKED;
+    var unlockedLv = this.unlockedLevel();
     var activeSecs = isFull ? bp.sections : bp.miniSections;
     var sectionNames = activeSecs.map(function (s) { return s.name; }).join(', ');
-    var mockOneLine = examSummary(activeSecs, isFull ? bp.transferMin : 0) + ' · ' + sectionNames;
-    var fullSub = examSummary(bp.sections, bp.transferMin);
-    var miniSub = examSummary(bp.miniSections, 0);
+    var mockOneLine = testMeExamSummary(activeSecs, isFull ? bp.transferMin : 0) + ' · ' + sectionNames;
+    var fullSub = testMeExamSummary(bp.sections, bp.transferMin);
+    var miniSub = testMeExamSummary(bp.miniSections, 0);
     var speakingInMain = bp.sections.some(function (s) { return s.id === 'S'; });
     var speakingTitle = sp.hasTest ? speakingTitleOf(lvObj.level) : '';
     var speakingNote = sp.hasTest
       ? (speakingInMain ? ('Speaking tasks included inside the ' + lvObj.label + ' exam.') : ('Timed speaking practice mirroring the separate ' + speakingTitle + ' test.'))
       : '';
-    var lastPassBp = EXAM_PASS[LAST_MOCK.level];
-    var lastLv = levelById(LAST_MOCK.level);
-    var lastTotal = LAST_MOCK.sections.reduce(function (sum, s) { return sum + s.score; }, 0);
+    var lastMock = TESTME_LAST_MOCKS[unlockedLv];
+    var lastPassBp = EXAM_PASS[lastMock.level];
+    var lastLv = testMeLevelById(lastMock.level);
+    var lastTotal = lastMock.sections.reduce(function (sum, s) { return sum + s.score; }, 0);
     var lastTone = resultTone(lastPassBp, lastTotal);
-    var levelOptions = LEVELS.map(function (lv) {
+    var lastQuiz = TESTME_LAST_QUIZZES[unlockedLv];
+    var lqCorrect = 0, lqTotal = 0;
+    lastQuiz.skills.forEach(function (sk) { lqCorrect += sk.correct; lqTotal += sk.total; });
+    var lqPct = Math.round((lqCorrect / lqTotal) * 100);
+    var levelOptions = TESTME_LEVELS.map(function (lv) {
       var locked = lv.level > HIGHEST_UNLOCKED;
       var selected = lv.level === lvObj.level;
       return {
         label: lv.label,
-        sub: locked ? lockHint(lv.level, HIGHEST_UNLOCKED, LEVELS) : (fmtCount(lv.words) + ' words'),
+        sub: locked ? lockHint(lv.level, HIGHEST_UNLOCKED, TESTME_LEVELS) : (fmtCount(lv.words) + ' words'),
         tag: locked ? 'Preview' : (selected ? 'Active' : 'Unlocked'),
         tagBg: locked ? '#F3EFF7' : (selected ? '#B5481B' : '#E3F4EB'),
         tagCol: locked ? '#6B6680' : (selected ? '#FFFFFF' : '#1F7A55'),
         selected: selected,
         bg: selected ? '#FFF4EC' : '#FFFFFF',
         col: locked ? '#6B6680' : '#2A2640',
-        pick: function () { self.setState({ level: lv.level, menuOpen: false }); }
+        pick: function () {
+          if (!locked) writeSession('testMe.level', lv.level);
+          self.setState({ level: lv.level, menuOpen: false });
+        }
       };
     });
     var sizes = QUIZ_SIZES.map(function (n) {
@@ -534,7 +762,10 @@ class Component extends DCLogic {
         bg: on ? '#FFF0E6' : '#FFFFFF',
         border: on ? '#E07A4B' : '#E7DCD4',
         color: on ? '#A8451B' : '#2A2640',
-        pick: function () { self.setState({ size: n }); }
+        pick: function () {
+          writeSession('testMe.quizSize', n);
+          self.setState({ size: n });
+        }
       };
     });
     var skillDefs = lvObj.level <= 2 ? SKILLS_LOW : SKILLS_STD;
@@ -558,6 +789,7 @@ class Component extends DCLogic {
       };
     });
     var rule = passRuleWords(passBp);
+    var retestCount = lastQuiz.missed.length;
     return {
       levelLabel: lvObj.label,
       levelWords: fmtCount(lvObj.words),
@@ -567,12 +799,14 @@ class Component extends DCLogic {
       levelOptions: levelOptions,
       isUnlocked: !isLocked,
       isLocked: isLocked,
-      lockedBtnText: 'Locked · ' + (isLocked ? lockHint(lvObj.level, HIGHEST_UNLOCKED, LEVELS) : ''),
+      lockedBtnText: 'Locked · ' + (isLocked ? lockHint(lvObj.level, HIGHEST_UNLOCKED, TESTME_LEVELS) : ''),
       backToUnlocked: this.backToUnlocked,
       isQuick: isQuick, isMock: isMock, isSpeaking: isSpeaking,
       quickBg: isQuick ? '#FFFFFF' : 'transparent',
       mockBg: isMock ? '#FFFFFF' : 'transparent',
       speakBg: isSpeaking ? '#FFFFFF' : 'transparent',
+      speakCol: sp.hasTest || isSpeaking ? '#2A2640' : '#6B6680',
+      speakTabLabel: sp.hasTest ? 'HSK Speaking' : 'Speaking (3+)',
       quickShadow: isQuick ? '0 2px 8px rgba(210,105,58,.14)' : 'none',
       mockShadow: isMock ? '0 2px 8px rgba(210,105,58,.14)' : 'none',
       speakShadow: isSpeaking ? '0 2px 8px rgba(210,105,58,.14)' : 'none',
@@ -580,7 +814,12 @@ class Component extends DCLogic {
       sizes: sizes, skills: skills,
       skillCountText: activeCount === skillDefs.length ? ('All ' + skillDefs.length + ' selected') : (activeCount + ' of ' + skillDefs.length + ' selected'),
       startLabel: 'Start ' + st.size + '-question ' + lvObj.label + ' quiz',
-      retestSub: this.retestCount + ' ' + lvObj.label + ' grammar & listening items queued',
+      startQuiz: this.startQuiz,
+      openRetest: this.openRetest,
+      openLastQuiz: this.openLastQuiz,
+      retestSub: retestCount + ' ' + lastLv.label + ' missed items queued',
+      lastQuizPct: lqPct,
+      lastQuizTitle: 'Last ' + lastLv.label + ' quiz · ' + lqCorrect + ' of ' + lqTotal,
       isFull: isFull, isMini: !isFull,
       pickFull: this.pickFull, pickMini: this.pickMini,
       fullBg: isFull ? '#FFF0E6' : '#FFFFFF',
@@ -596,6 +835,8 @@ class Component extends DCLogic {
       passLabel: rule.label,
       passText: rule.value,
       passColor: rule.tone.text,
+      startMock: this.startMock,
+      openLastMock: this.openLastMock,
       lastMockTitle: 'Last ' + lastLv.label + ' mock',
       lastMockLine: scoreOutOf(lastPassBp, lastTotal) + ' · Estimated',
       lastMockCol: lastTone.text,
@@ -603,7 +844,8 @@ class Component extends DCLogic {
       noSpeakingTest: !sp.hasTest,
       speakingTitle: speakingTitle,
       speakingSummary: speakingSummary(sp, lvObj.level),
-      speakingNote: speakingNote
+      speakingNote: speakingNote,
+      startSpeaking: this.startSpeaking
     };
   }
 }

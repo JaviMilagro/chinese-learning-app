@@ -23,6 +23,7 @@ a{color:#5B4FD9}a:hover{color:#3F35A8}
 <a href="TestMe.dc.html" aria-label="Back to Test Me" style="width: 44px; height: 44px; flex-shrink: 0; border-radius: 22px; background: #FFFFFF; border: 1px solid #E3E2F2; display: flex; align-items: center; justify-content: center; box-shadow: 0 2px 8px rgba(91,79,217,.10)">
 <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#2A2640" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"></path></svg>
 </a>
+<sc-if value="{{hasSpeaking}}" hint-placeholder-val="{{ true }}">
 <div style="flex-grow: 1; display: flex; flex-direction: column; gap: 5px; min-width: 0">
 <div style="display: flex; justify-content: space-between; align-items: center; gap: 6px">
 <span style="font-size: 11px; font-weight: 600; color: #5B4FD9; letter-spacing: .04em">{{speakingLabel}} · Part 1</span>
@@ -32,7 +33,30 @@ a{color:#5B4FD9}a:hover{color:#3F35A8}
 <div style="width: {{progressPct}}; height: 100%; background: linear-gradient(90deg, #6A5AE0, #3B74D8); border-radius: 3px"></div>
 </div>
 </div>
+</sc-if>
+<sc-if value="{{noSpeaking}}" hint-placeholder-val="{{ false }}">
+<div style="flex-grow: 1; display: flex; flex-direction: column; gap: 1px; min-width: 0">
+<span style="font-family: 'Noto Sans SC', sans-serif; font-size: 12px; font-weight: 500; color: #5B4FD9; letter-spacing: .04em">口语 · kǒuyǔ</span>
+<span style="font-family: 'Space Grotesk', sans-serif; font-size: 18px; font-weight: 600; color: #2A2640">{{levelLabel}} · HSK Speaking</span>
+</div>
+</sc-if>
 </header>
+
+<sc-if value="{{noSpeaking}}" hint-placeholder-val="{{ false }}">
+<div style="flex-grow: 1; display: flex; flex-direction: column; justify-content: center">
+<section style="background: #FFFFFF; border-radius: 26px; border: 1.5px solid #CFC8F7; padding: 24px 20px; display: flex; flex-direction: column; gap: 14px; box-shadow: 0 10px 28px rgba(91,79,217,.12)">
+<div style="display: flex; flex-direction: column; gap: 6px">
+<h1 style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 21px; font-weight: 600; color: #2A2640">No speaking test at {{levelLabel}}</h1>
+<p style="margin: 0; font-size: 14px; color: #57526B; line-height: 1.5">There is no official HSK Speaking test at HSK 1 or HSK 2. Speaking tests start at HSK 3 — practise everyday conversation in Talk To Me, or return to Test Me for your {{levelLabel}} mock.</p>
+</div>
+<a href="TestMe.dc.html" style="height: 50px; border-radius: 16px; background: linear-gradient(135deg, #6A5AE0 0%, #3B74D8 100%); color: #FFFFFF; text-decoration: none; display: flex; align-items: center; justify-content: center; font: 600 15px Inter, sans-serif; box-shadow: 0 8px 18px rgba(91,79,217,.22)">Back to Test Me</a>
+<a href="TalkToMe.dc.html" style="height: 48px; border-radius: 16px; background: #F6F5FE; border: 1.5px solid #CFC8F7; color: #5B4FD9; text-decoration: none; display: flex; align-items: center; justify-content: center; font: 600 14px Inter, sans-serif">Practise in Talk To Me</a>
+</section>
+</div>
+</sc-if>
+
+<sc-if value="{{hasSpeaking}}" hint-placeholder-val="{{ true }}">
+<div style="flex-grow: 1; min-height: 0; display: flex; flex-direction: column; gap: 11px">
 
 <nav aria-label="{{partsNavAria}}" style="flex-shrink: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px">
 <span aria-current="step" style="box-sizing: border-box; height: 44px; padding: 0 6px; border-radius: 12px; background: #5B4FD9; color: #FFFFFF; font-size: 11px; font-weight: 600; line-height: 1.2; text-align: center; display: flex; align-items: center; justify-content: center">{{part1Nav}}</span>
@@ -87,19 +111,10 @@ a{color:#5B4FD9}a:hover{color:#3F35A8}
 
 <a href="TestMeSpeakingPicture.dc.html" style="flex-shrink: 0; height: 50px; border-radius: 16px; background: linear-gradient(135deg, #6A5AE0 0%, #3B74D8 100%); color: #FFFFFF; text-decoration: none; display: flex; align-items: center; justify-content: center; font: 600 14.5px Inter, sans-serif; box-shadow: 0 8px 18px rgba(91,79,217,.22)">{{nextPartLabel}}</a>
 </div>
+</sc-if>
+</div>
 </x-dc>
 <script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
-// Recorded clips (ElevenLabs, voice Yun, uploaded to the canvas), keyed by the Chinese text they say.
-var AUDIO_SRC = {
-  '我刚才把伞放在桌子上了。': '/_blob/61363f60977b505c8ac0bfab167c0370',
-  '除了看书以外，我们还可以去图书馆上网。': '/_blob/3477f5692eb117b9c96f85a4b609414d',
-  '如果明天下雨，我们就坐地铁去公园。': '/_blob/168d70890e7f4f0e5c0e96a876f4eb85',
-  '这双鞋不但好看，而且穿起来很舒服。': '/_blob/45840005035921566a97422f30b5aa95',
-  '同事已经把邮件发给经理了。': '/_blob/b6c520d5692bfd5af693cc5bc63dc713',
-  '坐高铁去旅游，比以前更方便了。': '/_blob/b1d0a4ca13b0e9d0b65e89e115661b12',
-  '他一边听音乐，一边在公园里跑步。': '/_blob/8cafe534e0111be01ef697e99afa935f',
-  '虽然今天有点儿冷，可是天气很舒服。': '/_blob/317f68370dd90d1cfa4627bb755af921'
-};
 // Plays a recorded clip at the given rate and calls done() when it ends. With no clip, or when the
 // browser blocks playback, it waits fallbackMs instead, so the button still resets. Returns cancel().
 function playRecorded(src, rate, fallbackMs, done) {
@@ -123,7 +138,50 @@ function playRecorded(src, rate, fallbackMs, done) {
   }
   return function cancel() { over = true; stop(); };
 }
-var SPEAKING_LEVEL = 3; // session fixture: set by TestMe.dc.html. The task content below (items, Chinese part heading) is the HSK 3 fixture; the app loads each level's own tasks.
+// What an earlier screen picked (level, clip, topic, word…), handed over in browser storage under 'hskApp.<key>'
+// because every canvas screen keeps its own state (docs/code-standards.md §6 rule 2). Returns null when nothing
+// was picked or storage is blocked or unreadable; the screen then opens on its default.
+function readSession(key) {
+  try {
+    var raw = window.localStorage.getItem('hskApp.' + key);
+    return raw === null ? null : JSON.parse(raw);
+  } catch (e) {
+    return null;
+  }
+}
+// Calls onChange(value) when another screen changes the key while this one stays mounted (canvas view). Returns unwatch().
+function watchSession(key, onChange) {
+  if (typeof window === 'undefined' || !window.addEventListener) return function () {};
+  var listener = function (e) {
+    if (e.key === 'hskApp.' + key) onChange(readSession(key));
+  };
+  window.addEventListener('storage', listener);
+  return function () { window.removeEventListener('storage', listener); };
+}
+// Validates the HSK level handed over from TestMe.dc.html under 'testMe.level' (integer 1..7, or { level }).
+// Falls back to defaultLevel (PROFILE_LEVEL) when nothing valid was handed over.
+function speakingLevelFrom(v, defaultLevel) {
+  var raw = v && typeof v === 'object' ? v.level : v;
+  return typeof raw === 'number' && raw >= 1 && raw <= 7 && Math.floor(raw) === raw ? raw : defaultLevel;
+}
+// Display label for an integer HSK level 1..7 (7 = HSK 7–9).
+function speakingLevelLabel(level) {
+  return level === 7 ? 'HSK 7–9' : ('HSK ' + level);
+}
+// Recorded clips (ElevenLabs, voice Yun, uploaded to the canvas), keyed by the Chinese text they say.
+var AUDIO_SRC = {
+  '我刚才把伞放在桌子上了。': '/_blob/61363f60977b505c8ac0bfab167c0370',
+  '除了看书以外，我们还可以去图书馆上网。': '/_blob/3477f5692eb117b9c96f85a4b609414d',
+  '如果明天下雨，我们就坐地铁去公园。': '/_blob/168d70890e7f4f0e5c0e96a876f4eb85',
+  '这双鞋不但好看，而且穿起来很舒服。': '/_blob/45840005035921566a97422f30b5aa95',
+  '同事已经把邮件发给经理了。': '/_blob/b6c520d5692bfd5af693cc5bc63dc713',
+  '坐高铁去旅游，比以前更方便了。': '/_blob/b1d0a4ca13b0e9d0b65e89e115661b12',
+  '他一边听音乐，一边在公园里跑步。': '/_blob/8cafe534e0111be01ef697e99afa935f',
+  '虽然今天有点儿冷，可是天气很舒服。': '/_blob/317f68370dd90d1cfa4627bb755af921'
+};
+// TestMe.dc.html hands over the picked HSK level under 'testMe.level' (readSession, docs/code-standards.md §6 rule 2).
+// Nothing handed over falls back to PROFILE_LEVEL; HSK 1–2 show the no-speaking-test state (docs/hsk-exam-format.md §8.4).
+var PROFILE_LEVEL = 3; // session fixture: set by Onboarding (the learner's level)
 // HSK 7–9 has no separate speaking test (speaking is inside the HSK 7–9 exam).
 function speakingTitleOf(level) {
   return level === 7 ? 'HSK 7–9 Speaking' : ('HSK Speaking ' + level);
@@ -250,9 +308,10 @@ class Component extends DCLogic {
     this.stopOrb = null;
     this.stopClip = null;
     this.recInterval = null;
+    this.unwatchLevel = null;
     this.setCanvas = (el) => { this.cv = el; };
     var now = Date.now();
-    this.state = { idx: 0, phase: 'ready', deadline: now + RECORD_SECONDS * 1000, now: now };
+    this.state = { level: speakingLevelFrom(readSession('testMe.level'), PROFILE_LEVEL), idx: 0, phase: 'ready', deadline: now + RECORD_SECONDS * 1000, now: now };
     this.playPrompt = () => {
       var self = this;
       this.clearTimers();
@@ -304,28 +363,52 @@ class Component extends DCLogic {
     if (this.stopClip) { this.stopClip(); this.stopClip = null; }
     if (this.recInterval) { clearInterval(this.recInterval); this.recInterval = null; }
   }
+  ensureOrb() {
+    var self = this;
+    var hasSpeaking = !!SPEAKING_PARTS[this.state.level];
+    if (hasSpeaking && this.cv && !this.stopOrb) {
+      this.stopOrb = mountNeuralOrb(this.cv, 104, function () {
+        var ph = self.state.phase;
+        return ph === 'playing' ? 'agent' : ph === 'recording' ? 'recording' : 'idle';
+      });
+    } else if (!hasSpeaking && this.stopOrb) {
+      this.stopOrb();
+      this.stopOrb = null;
+    }
+  }
   componentDidMount() {
     var self = this;
-    this.stopOrb = mountNeuralOrb(this.cv, 104, function () {
-      var ph = self.state.phase;
-      return ph === 'playing' ? 'agent' : ph === 'recording' ? 'recording' : 'idle';
+    this.ensureOrb();
+    this.unwatchLevel = watchSession('testMe.level', function (v) {
+      self.clearTimers();
+      var resetNow = Date.now();
+      self.setState({ level: speakingLevelFrom(v, PROFILE_LEVEL), idx: 0, phase: 'ready', deadline: resetNow + RECORD_SECONDS * 1000, now: resetNow });
     });
   }
+  componentDidUpdate() {
+    this.ensureOrb();
+  }
   componentWillUnmount() {
-    if (this.stopOrb) this.stopOrb();
+    if (this.stopOrb) { this.stopOrb(); this.stopOrb = null; }
+    if (this.unwatchLevel) { this.unwatchLevel(); this.unwatchLevel = null; }
     this.clearTimers();
   }
   renderVals() {
     var st = this.state;
+    var hasSpeaking = !!SPEAKING_PARTS[st.level];
+    var levelLabel = speakingLevelLabel(st.level);
     var item = REPEAT_ITEMS[st.idx] || REPEAT_ITEMS[0];
     var isPlaying = st.phase === 'playing';
     var isRecording = st.phase === 'recording';
     var isDone = st.phase === 'done';
     var isFirst = st.idx === 0;
     var secLeft = remainingSeconds(st.deadline, st.now);
-    var speakingLabel = speakingTitleOf(SPEAKING_LEVEL);
-    var parts = speakingPartsOf(SPEAKING_LEVEL);
+    var speakingLabel = hasSpeaking ? speakingTitleOf(st.level) : '';
+    var parts = hasSpeaking ? speakingPartsOf(st.level) : ['', '', ''];
     return {
+      hasSpeaking: hasSpeaking,
+      noSpeaking: !hasSpeaking,
+      levelLabel: levelLabel,
       speakingLabel: speakingLabel,
       partsNavAria: speakingLabel + ' parts',
       part1Nav: '1 · ' + parts[0],

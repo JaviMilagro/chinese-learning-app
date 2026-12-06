@@ -29,7 +29,7 @@ a{color:#1E5C99}a:hover{color:#164575}
 </a>
 <div style="flex-grow: 1; display: flex; flex-direction: column; gap: 6px">
 <div style="display: flex; justify-content: space-between; font-size: 12px; font-weight: 600">
-<span style="color: #1E5C99; letter-spacing: .04em">WORD QUIZ</span>
+<span style="color: #1E5C99; letter-spacing: .04em">{{headerTag}}</span>
 <span style="color: #156642">{{progressText}}</span>
 </div>
 <div style="height: 6px; border-radius: 3px; background: rgba(255,255,255,.75); overflow: hidden">
@@ -86,10 +86,10 @@ a{color:#1E5C99}a:hover{color:#164575}
 
 <div style="display: flex; flex-direction: column; gap: 10px; flex-shrink: 0">
 <sc-if value="{{hasMissed}}" hint-placeholder-val="{{ true }}">
-<a href="VocabularyReview.dc.html" style="height: 52px; border-radius: 17px; background: #256DB0; color: #FFFFFF; text-decoration: none; display: flex; align-items: center; justify-content: center; font: 600 16px Inter, sans-serif; box-shadow: 0 4px 14px rgba(37,109,176,.26)">Review these</a>
+<a href="VocabularyReview.dc.html" onClick="{{openReview}}" style="height: 52px; border-radius: 17px; background: #256DB0; color: #FFFFFF; text-decoration: none; display: flex; align-items: center; justify-content: center; font: 600 16px Inter, sans-serif; box-shadow: 0 4px 14px rgba(37,109,176,.26)">Review these</a>
 </sc-if>
 <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px">
-<a href="VocabularyQuiz.dc.html" style="height: 46px; border-radius: 16px; background: {{playAgainBg}}; border: 1.5px solid {{playAgainBorder}}; color: {{playAgainColor}}; text-decoration: none; display: flex; align-items: center; justify-content: center; font: 600 14.5px Inter, sans-serif">Play again</a>
+<a href="VocabularyQuiz.dc.html" onClick="{{openPlayAgain}}" style="height: 46px; border-radius: 16px; background: {{playAgainBg}}; border: 1.5px solid {{playAgainBorder}}; color: {{playAgainColor}}; text-decoration: none; display: flex; align-items: center; justify-content: center; font: 600 14.5px Inter, sans-serif">Play again</a>
 <a href="Vocabulary.dc.html" style="height: 46px; border-radius: 16px; background: rgba(255,255,255,0.92); border: 1.5px solid #CFE3F6; color: #2A2640; text-decoration: none; display: flex; align-items: center; justify-content: center; font: 600 14.5px Inter, sans-serif">Done</a>
 </div>
 </div>
@@ -97,13 +97,6 @@ a{color:#1E5C99}a:hover{color:#164575}
 </div>
 </x-dc>
 <script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
-// Recorded clips (ElevenLabs, voice Yun, uploaded to the canvas), keyed by the Chinese text they say.
-var AUDIO_SRC = {
-  '坚持': '/_blob/3bc8d2ae52f833abcb40022ef66b7b04',
-  '行李': '/_blob/e4ef1d5f43c2db8c79df4a97ccde4463',
-  '习惯': '/_blob/9bb252f05c7f5346136616fdc5320cab',
-  '照顾': '/_blob/d3c29998a995297262ddcdac487dab72'
-};
 // Plays a recorded clip at the given rate and calls done() when it ends. With no clip, or when the
 // browser blocks playback, it waits fallbackMs instead, so the button still resets. Returns cancel().
 function playRecorded(src, rate, fallbackMs, done) {
@@ -127,26 +120,541 @@ function playRecorded(src, rate, fallbackMs, done) {
   }
   return function cancel() { over = true; stop(); };
 }
-var BASE_AUDIO_MS = 1200;
-// session fixture: set by VocabularyQuiz.dc.html (4 missed words from the 15-word quiz fixture)
-var QUIZ_RESULT = {
-  total: 15,
-  missed: [
-    { word: '坚持', pinyin: 'jiānchí', gloss: 'to persist', level: 3 },
-    { word: '行李', pinyin: 'xíngli', gloss: 'luggage', level: 3 },
-    { word: '习惯', pinyin: 'xíguàn', gloss: 'habit', level: 3 },
-    { word: '照顾', pinyin: 'zhàogù', gloss: 'to take care of', level: 3 }
-  ]
+// What an earlier screen picked (level, clip, topic, word…), handed over in browser storage under 'hskApp.<key>'
+// because every canvas screen keeps its own state (docs/code-standards.md §6 rule 2). Returns null when nothing
+// was picked or storage is blocked or unreadable; the screen then opens on its default.
+function readSession(key) {
+  try {
+    var raw = window.localStorage.getItem('hskApp.' + key);
+    return raw === null ? null : JSON.parse(raw);
+  } catch (e) {
+    return null;
+  }
+}
+// Hands a pick to the screens that follow; null clears it. Blocked storage just means they open on their default.
+function writeSession(key, value) {
+  try {
+    if (value === null) window.localStorage.removeItem('hskApp.' + key);
+    else window.localStorage.setItem('hskApp.' + key, JSON.stringify(value));
+  } catch (e) {
+    // Storage unavailable: nothing to hand over.
+  }
+}
+// Calls onChange(value) when another screen changes the key while this one stays mounted (canvas view). Returns unwatch().
+function watchSession(key, onChange) {
+  if (typeof window === 'undefined' || !window.addEventListener) return function () {};
+  var listener = function (e) {
+    if (e.key === 'hskApp.' + key) onChange(readSession(key));
+  };
+  window.addEventListener('storage', listener);
+  return function () { window.removeEventListener('storage', listener); };
+}
+var VOCAB_PROFILE_LEVEL = 3; // session fixture: set by Onboarding (the learner's level)
+var VOCAB_LEVELS = [
+  { level: 1, label: 'HSK 1', words: 300 },
+  { level: 2, label: 'HSK 2', words: 500 },
+  { level: 3, label: 'HSK 3', words: 1000 },
+  { level: 4, label: 'HSK 4', words: 2000 },
+  { level: 5, label: 'HSK 5', words: 3600 },
+  { level: 6, label: 'HSK 6', words: 5400 },
+  { level: 7, label: 'HSK 7–9', words: 11000 }
+];
+// Recorded clips (ElevenLabs, voice Yun, uploaded to the canvas), keyed by the Chinese text they say.
+// Lines without an entry run on playRecorded's fallback timer until recorded (docs/vocabulary.md §8).
+var VOCAB_AUDIO_SRC = {
+  '谢谢': '/_blob/7860df99aa2fbd78ae8edaa289af7c92',
+  '朋友': '/_blob/8e10537dc0657357134913388f4a20e8',
+  '睡觉': '/_blob/2c263ca76014acc69a2e19aea683c3fd',
+  '老师': '/_blob/e0611cf15910dd56b0f62507bfb36278',
+  '工作': '/_blob/dc56efe52f4f36d86347d5e8e29d46fa',
+  '站': '/_blob/a0e698f9e715d8cb5c97a3888cc45622',
+  '花': '/_blob/5a9ea901461d3e4cd27670d173f6ad86',
+  '旅游': '/_blob/331bf695f8839c4879755b72d283809e',
+  '帮忙': '/_blob/bce5687e4ae44433000d8b2675454313',
+  '准备': '/_blob/efaaa83aeec9a40249de9f97be3b0a8a',
+  '过去': '/_blob/b6eeb86504c095e21d4b15c5d7887fca',
+  '见面': '/_blob/a4166b02858502e83ae1d97e047f20de',
+  '字典': '/_blob/b78bca28f949c84a0dc12633ecb6aa3f',
+  '决定': '/_blob/fccb9c87eac438a2511dc975e8ec3834',
+  '环境': '/_blob/c59d630e061a60bc83c3831d4f55a662',
+  '天气': '/_blob/4cbe7d881052cb41c7e5dea8a2c780eb',
+  '说话': '/_blob/53c714ea6d97046b0468c444dd737fd7',
+  '衣服': '/_blob/10e6c8e46e3afea6661638db5306d370',
+  '学习': '/_blob/e8310e79c61a2d312369a37fd34f3f5a',
+  '书': '/_blob/85cea7cacb3423cf737043f73df181cd',
+  '公司': '/_blob/d16e7417c984e0e6824ce13003e98b4d',
+  '茶': '/_blob/208c2b28e84927082cf6c1c019824eaf',
+  '饺子': '/_blob/f19e47017b5458b314f19d8269235865',
+  '介绍': '/_blob/41ae5b93e689b97bb5b4153577c37ae9',
+  '咖啡': '/_blob/9dffe836c0ef95470605cd1595cf03c8',
+  '地铁': '/_blob/37d20889e48c180d6d292e668b98feaf',
+  '游泳': '/_blob/e75545cc7c16023e45a43502f853e009',
+  '考试': '/_blob/bf49591fe866b40cc1f819f1e6da03e3',
+  '事情': '/_blob/65f60772b172f3d70058237254aac3dc',
+  '过年': '/_blob/fe11dc2b5d4a4f61849e92531f52b28b',
+  '姓': '/_blob/7915b22160c8a9cc989ab965d8038975',
+  '习惯': '/_blob/9bb252f05c7f5346136616fdc5320cab',
+  '方便': '/_blob/b7e1002ee61bc2cbac87b8a51de43607',
+  '洗澡': '/_blob/982fe356e334c3398a75977d587c3efd',
+  '地图': '/_blob/ff50bc198f1dfcff0e193e933f6b2f75',
+  '伞': '/_blob/8260d4609182819f6077b7425cbec581',
+  '行李': '/_blob/e4ef1d5f43c2db8c79df4a97ccde4463',
+  '护照': '/_blob/84e5c3df5ecc01fd94efd19c3cf807c1',
+  '选择': '/_blob/c12c44a803aa0dcc91f382ca1fa0214f',
+  '简单': '/_blob/7926d9096efd90240e4258f7615fcd22',
+  '图书馆': '/_blob/bdc4b1b3acbe581499ca0ba86cc8f466',
+  '解决': '/_blob/f13522bf22d1262ea05e4f0ef2af0da6',
+  '会议': '/_blob/f5767e8f68e8c18940a14f3496ccd6ab',
+  '同事': '/_blob/ede6052c5a4b1fd8aab6c6c548763bd7',
+  '大熊猫': '/_blob/cced8ec09428fe3fd272cf6579323a0b',
+  '比赛': '/_blob/af7a3348529b51a5c01245098568929c',
+  '高铁': '/_blob/10dfee9fcad69c9a2f860a153fac6493',
+  '文化': '/_blob/7ab93eaa50bb5fc42791a788351130bc',
+  '节日': '/_blob/281468ffb66514bed544f336ccf3e54f',
+  '筷子': '/_blob/589039a721e35714c4a72005506d3e5b',
+  '辣': '/_blob/1845b3e3038929f3adabfb95100e1025',
+  '菜单': '/_blob/da17ee2f2ea05243f27bd6393d6a5a10',
+  '碗': '/_blob/83a51d58446a7c744078a073508673d0',
+  '提高': '/_blob/512cd57444d6b7a1a512834340c9aa0d',
+  '坚持': '/_blob/3bc8d2ae52f833abcb40022ef66b7b04',
+  '照顾': '/_blob/d3c29998a995297262ddcdac487dab72',
+  '便宜': '/_blob/641b44c12a1ae54993bf3eee1383569c',
+  '过去我住得很远，现在住在学校附近。': '/_blob/5a92d94200ede24ab491c7e684fde127',
+  '我们明天上午十点在公园见面。': '/_blob/063a4316a1b0c072e12411ff1dfd2e60',
+  '我买了一本新的汉语字典。': '/_blob/e5b5c067a2d214dc5d7edb3b844908bf',
+  '我决定明年去中国工作。': '/_blob/146a689a3587b8378bc37cf9ca6ce8a6',
+  '这个图书馆的环境非常安静。': '/_blob/19579203d41ca12b2d72f3ed0de3ea0b',
+  '请帮我拿一下那张地图。': '/_blob/6493fe2a4bdbc5e322704fce3048162f',
+  '外面下雨了，记得带一把伞。': '/_blob/e6955a1d65b1d8208d4aaba5b49fd0ac',
+  '你可以选择自己喜欢的颜色。': '/_blob/b66f8eb211f35c59e354642f20d68d1f',
+  '我们一定能解决这个问题。': '/_blob/492aba3710074cb9eb0d26a696c9faca',
+  '这个问题很简单，不用担心。': '/_blob/bed9688fbb2a4eaf1510b7980665fa66'
 };
+// Word quiz questions per level (verified against data/hsk/2025/hsk1..3.json).
+// Distractors match level and part of speech with zero synonyms; Quiz results derive from these tables.
+var VOCAB_QUIZ_BY_LEVEL = {
+  1: {
+    defaultMissedIdxs: [1, 4, 8],
+    questions: [
+      {
+        level: 1, answerIdx: 1,
+        options: [
+          { word: '医生', pinyin: 'yīshēng', gloss: 'doctor' },
+          { word: '朋友', pinyin: 'péngyou', gloss: 'friend' },
+          { word: '学生', pinyin: 'xuéshēng', gloss: 'student' },
+          { word: '孩子', pinyin: 'háizi', gloss: 'child' }
+        ]
+      },
+      {
+        level: 1, answerIdx: 0,
+        options: [
+          { word: '睡觉', pinyin: 'shuìjiào', gloss: 'to sleep' },
+          { word: '起床', pinyin: 'qǐchuáng', gloss: 'to get up' },
+          { word: '读书', pinyin: 'dúshū', gloss: 'to read' },
+          { word: '开车', pinyin: 'kāichē', gloss: 'to drive' }
+        ]
+      },
+      {
+        level: 1, answerIdx: 2,
+        options: [
+          { word: '电话', pinyin: 'diànhuà', gloss: 'telephone' },
+          { word: '电脑', pinyin: 'diànnǎo', gloss: 'computer' },
+          { word: '衣服', pinyin: 'yīfu', gloss: 'clothes' },
+          { word: '飞机', pinyin: 'fēijī', gloss: 'airplane' }
+        ]
+      },
+      {
+        level: 1, answerIdx: 3,
+        options: [
+          { word: '苹果', pinyin: 'píngguǒ', gloss: 'apple' },
+          { word: '牛奶', pinyin: 'niúnǎi', gloss: 'milk' },
+          { word: '面包', pinyin: 'miànbāo', gloss: 'bread' },
+          { word: '饺子', pinyin: 'jiǎozi', gloss: 'dumpling' }
+        ]
+      },
+      {
+        level: 1, answerIdx: 1,
+        options: [
+          { word: '看见', pinyin: 'kànjiàn', gloss: 'to see' },
+          { word: '说话', pinyin: 'shuōhuà', gloss: 'to speak' },
+          { word: '听见', pinyin: 'tīngjiàn', gloss: 'to hear' },
+          { word: '喜欢', pinyin: 'xǐhuan', gloss: 'to like' }
+        ]
+      },
+      {
+        level: 1, answerIdx: 2,
+        options: [
+          { word: '漂亮', pinyin: 'piàoliang', gloss: 'pretty' },
+          { word: '高兴', pinyin: 'gāoxìng', gloss: 'happy' },
+          { word: '便宜', pinyin: 'piányi', gloss: 'cheap' },
+          { word: '忙', pinyin: 'máng', gloss: 'busy' }
+        ]
+      },
+      {
+        level: 1, answerIdx: 0,
+        options: [
+          { word: '公司', pinyin: 'gōngsī', gloss: 'company' },
+          { word: '学校', pinyin: 'xuéxiào', gloss: 'school' },
+          { word: '医院', pinyin: 'yīyuàn', gloss: 'hospital' },
+          { word: '大学', pinyin: 'dàxué', gloss: 'university' }
+        ]
+      },
+      {
+        level: 1, answerIdx: 3,
+        options: [
+          { word: '认识', pinyin: 'rènshi', gloss: 'to know (someone)' },
+          { word: '上班', pinyin: 'shàngbān', gloss: 'to go to work' },
+          { word: '看病', pinyin: 'kànbìng', gloss: 'to see a doctor' },
+          { word: '学习', pinyin: 'xuéxí', gloss: 'to study' }
+        ]
+      },
+      {
+        level: 1, answerIdx: 1,
+        options: [
+          { word: '名字', pinyin: 'míngzi', gloss: 'name' },
+          { word: '天气', pinyin: 'tiānqì', gloss: 'weather' },
+          { word: '时间', pinyin: 'shíjiān', gloss: 'time' },
+          { word: '问题', pinyin: 'wèntí', gloss: 'question' }
+        ]
+      },
+      {
+        level: 1, answerIdx: 0,
+        options: [
+          { word: '茶', pinyin: 'chá', gloss: 'tea' },
+          { word: '书', pinyin: 'shū', gloss: 'book' },
+          { word: '车', pinyin: 'chē', gloss: 'car' },
+          { word: '猫', pinyin: 'māo', gloss: 'cat' }
+        ]
+      }
+    ]
+  },
+  2: {
+    defaultMissedIdxs: [2, 4, 8],
+    questions: [
+      {
+        level: 2, answerIdx: 1,
+        options: [
+          { word: '跑步', pinyin: 'pǎobù', gloss: 'to run' },
+          { word: '旅游', pinyin: 'lǚyóu', gloss: 'to travel' },
+          { word: '跳舞', pinyin: 'tiàowǔ', gloss: 'to dance' },
+          { word: '上网', pinyin: 'shàngwǎng', gloss: 'to go online' }
+        ]
+      },
+      {
+        level: 2, answerIdx: 0,
+        options: [
+          { word: '咖啡', pinyin: 'kāfēi', gloss: 'coffee' },
+          { word: '裤子', pinyin: 'kùzi', gloss: 'trousers' },
+          { word: '书包', pinyin: 'shūbāo', gloss: 'schoolbag' },
+          { word: '手表', pinyin: 'shǒubiǎo', gloss: 'wristwatch' }
+        ]
+      },
+      {
+        level: 2, answerIdx: 2,
+        options: [
+          { word: '告诉', pinyin: 'gàosu', gloss: 'to tell' },
+          { word: '希望', pinyin: 'xīwàng', gloss: 'to hope' },
+          { word: '帮忙', pinyin: 'bāngmáng', gloss: 'to help' },
+          { word: '记得', pinyin: 'jìde', gloss: 'to remember' }
+        ]
+      },
+      {
+        level: 2, answerIdx: 3,
+        options: [
+          { word: '机场', pinyin: 'jīchǎng', gloss: 'airport' },
+          { word: '酒店', pinyin: 'jiǔdiàn', gloss: 'hotel' },
+          { word: '商场', pinyin: 'shāngchǎng', gloss: 'shopping mall' },
+          { word: '地铁', pinyin: 'dìtiě', gloss: 'subway' }
+        ]
+      },
+      {
+        level: 2, answerIdx: 1,
+        options: [
+          { word: '开始', pinyin: 'kāishǐ', gloss: 'to begin' },
+          { word: '准备', pinyin: 'zhǔnbèi', gloss: 'to prepare' },
+          { word: '打开', pinyin: 'dǎkāi', gloss: 'to open' },
+          { word: '出国', pinyin: 'chūguó', gloss: 'to go abroad' }
+        ]
+      },
+      {
+        level: 1, answerIdx: 0,
+        options: [
+          { word: '老师', pinyin: 'lǎoshī', gloss: 'teacher' },
+          { word: '医生', pinyin: 'yīshēng', gloss: 'doctor' },
+          { word: '学生', pinyin: 'xuéshēng', gloss: 'student' },
+          { word: '同学', pinyin: 'tóngxué', gloss: 'classmate' }
+        ]
+      },
+      {
+        level: 2, answerIdx: 2,
+        options: [
+          { word: '走路', pinyin: 'zǒulù', gloss: 'to walk' },
+          { word: '打车', pinyin: 'dǎchē', gloss: 'to take a taxi' },
+          { word: '游泳', pinyin: 'yóuyǒng', gloss: 'to swim' },
+          { word: '出门', pinyin: 'chūmén', gloss: 'to go out' }
+        ]
+      },
+      {
+        level: 2, answerIdx: 3,
+        options: [
+          { word: '生日', pinyin: 'shēngrì', gloss: 'birthday' },
+          { word: '爱好', pinyin: 'àihào', gloss: 'hobby' },
+          { word: '颜色', pinyin: 'yánsè', gloss: 'color' },
+          { word: '考试', pinyin: 'kǎoshì', gloss: 'exam' }
+        ]
+      },
+      {
+        level: 2, answerIdx: 1,
+        options: [
+          { word: '回来', pinyin: 'huílái', gloss: 'to come back' },
+          { word: '介绍', pinyin: 'jièshào', gloss: 'to introduce' },
+          { word: '进去', pinyin: 'jìnqù', gloss: 'to go in' },
+          { word: '开学', pinyin: 'kāixué', gloss: 'to start school' }
+        ]
+      },
+      {
+        level: 2, answerIdx: 0,
+        options: [
+          { word: '事情', pinyin: 'shìqing', gloss: 'matter, affair' },
+          { word: '身体', pinyin: 'shēntǐ', gloss: 'body' },
+          { word: '眼睛', pinyin: 'yǎnjing', gloss: 'eye' },
+          { word: '意思', pinyin: 'yìsi', gloss: 'meaning' }
+        ]
+      },
+      {
+        level: 1, answerIdx: 2,
+        options: [
+          { word: '谢谢', pinyin: 'xièxie', gloss: 'to thank' },
+          { word: '睡觉', pinyin: 'shuìjiào', gloss: 'to sleep' },
+          { word: '工作', pinyin: 'gōngzuò', gloss: 'to work' },
+          { word: '开车', pinyin: 'kāichē', gloss: 'to drive' }
+        ]
+      },
+      {
+        level: 2, answerIdx: 3,
+        options: [
+          { word: '运动', pinyin: 'yùndòng', gloss: 'to exercise' },
+          { word: '跳舞', pinyin: 'tiàowǔ', gloss: 'to dance' },
+          { word: '上网', pinyin: 'shàngwǎng', gloss: 'to go online' },
+          { word: '过年', pinyin: 'guònián', gloss: 'to celebrate Spring Festival' }
+        ]
+      }
+    ]
+  },
+  3: {
+    defaultMissedIdxs: [1, 4, 10, 11],
+    questions: [
+      {
+        level: 3, answerIdx: 1,
+        options: [
+          { word: '护照', pinyin: 'hùzhào', gloss: 'passport' },
+          { word: '地图', pinyin: 'dìtú', gloss: 'map' },
+          { word: '报纸', pinyin: 'bàozhǐ', gloss: 'newspaper' },
+          { word: '照片', pinyin: 'zhàopiàn', gloss: 'photograph' }
+        ]
+      },
+      {
+        level: 3, answerIdx: 0,
+        options: [
+          { word: '坚持', pinyin: 'jiānchí', gloss: 'to persist' },
+          { word: '忘记', pinyin: 'wàngjì', gloss: 'to forget' },
+          { word: '离开', pinyin: 'líkāi', gloss: 'to leave' },
+          { word: '同意', pinyin: 'tóngyì', gloss: 'to agree' }
+        ]
+      },
+      {
+        level: 3, answerIdx: 2,
+        options: [
+          { word: '安静', pinyin: 'ānjìng', gloss: 'quiet' },
+          { word: '年轻', pinyin: 'niánqīng', gloss: 'young' },
+          { word: '方便', pinyin: 'fāngbiàn', gloss: 'convenient' },
+          { word: '新鲜', pinyin: 'xīnxiān', gloss: 'fresh' }
+        ]
+      },
+      {
+        level: 2, answerIdx: 3,
+        options: [
+          { word: '机场', pinyin: 'jīchǎng', gloss: 'airport' },
+          { word: '教室', pinyin: 'jiàoshì', gloss: 'classroom' },
+          { word: '生日', pinyin: 'shēngrì', gloss: 'birthday' },
+          { word: '地铁', pinyin: 'dìtiě', gloss: 'subway' }
+        ]
+      },
+      {
+        level: 3, answerIdx: 1,
+        options: [
+          { word: '礼物', pinyin: 'lǐwù', gloss: 'gift' },
+          { word: '行李', pinyin: 'xíngli', gloss: 'luggage' },
+          { word: '冰箱', pinyin: 'bīngxiāng', gloss: 'refrigerator' },
+          { word: '黑板', pinyin: 'hēibǎn', gloss: 'blackboard' }
+        ]
+      },
+      {
+        level: 3, answerIdx: 2,
+        options: [
+          { word: '参加', pinyin: 'cānjiā', gloss: 'to take part' },
+          { word: '回答', pinyin: 'huídá', gloss: 'to reply' },
+          { word: '解决', pinyin: 'jiějué', gloss: 'to solve' },
+          { word: '出发', pinyin: 'chūfā', gloss: 'to set off' }
+        ]
+      },
+      {
+        level: 1, answerIdx: 0,
+        options: [
+          { word: '饺子', pinyin: 'jiǎozi', gloss: 'dumpling' },
+          { word: '苹果', pinyin: 'píngguǒ', gloss: 'apple' },
+          { word: '牛奶', pinyin: 'niúnǎi', gloss: 'milk' },
+          { word: '面包', pinyin: 'miànbāo', gloss: 'bread' }
+        ]
+      },
+      {
+        level: 3, answerIdx: 3,
+        options: [
+          { word: '奇怪', pinyin: 'qíguài', gloss: 'strange' },
+          { word: '重要', pinyin: 'zhòngyào', gloss: 'important' },
+          { word: '聪明', pinyin: 'cōngmíng', gloss: 'clever' },
+          { word: '简单', pinyin: 'jiǎndān', gloss: 'simple' }
+        ]
+      },
+      {
+        level: 3, answerIdx: 1,
+        options: [
+          { word: '邻居', pinyin: 'línjū', gloss: 'neighbor' },
+          { word: '同事', pinyin: 'tóngshì', gloss: 'colleague' },
+          { word: '司机', pinyin: 'sījī', gloss: 'driver' },
+          { word: '病人', pinyin: 'bìngrén', gloss: 'patient' }
+        ]
+      },
+      {
+        level: 2, answerIdx: 2,
+        options: [
+          { word: '希望', pinyin: 'xīwàng', gloss: 'to hope' },
+          { word: '记得', pinyin: 'jìde', gloss: 'to remember' },
+          { word: '介绍', pinyin: 'jièshào', gloss: 'to introduce' },
+          { word: '打开', pinyin: 'dǎkāi', gloss: 'to open' }
+        ]
+      },
+      {
+        level: 3, answerIdx: 0,
+        options: [
+          { word: '习惯', pinyin: 'xíguàn', gloss: 'habit' },
+          { word: '历史', pinyin: 'lìshǐ', gloss: 'history' },
+          { word: '声音', pinyin: 'shēngyīn', gloss: 'sound' },
+          { word: '季节', pinyin: 'jìjié', gloss: 'season' }
+        ]
+      },
+      {
+        level: 3, answerIdx: 3,
+        options: [
+          { word: '选择', pinyin: 'xuǎnzé', gloss: 'to choose' },
+          { word: '害怕', pinyin: 'hàipà', gloss: 'to be afraid' },
+          { word: '结婚', pinyin: 'jiéhūn', gloss: 'to get married' },
+          { word: '照顾', pinyin: 'zhàogù', gloss: 'to take care of' }
+        ]
+      },
+      {
+        level: 3, answerIdx: 1,
+        options: [
+          { word: '铅笔', pinyin: 'qiānbǐ', gloss: 'pencil' },
+          { word: '筷子', pinyin: 'kuàizi', gloss: 'chopsticks' },
+          { word: '伞', pinyin: 'sǎn', gloss: 'umbrella' },
+          { word: '空调', pinyin: 'kōngtiáo', gloss: 'air conditioner' }
+        ]
+      },
+      {
+        level: 1, answerIdx: 2,
+        options: [
+          { word: '漂亮', pinyin: 'piàoliang', gloss: 'pretty' },
+          { word: '高兴', pinyin: 'gāoxìng', gloss: 'happy' },
+          { word: '便宜', pinyin: 'piányi', gloss: 'cheap' },
+          { word: '忙', pinyin: 'máng', gloss: 'busy' }
+        ]
+      },
+      {
+        level: 3, answerIdx: 0,
+        options: [
+          { word: '图书馆', pinyin: 'túshūguǎn', gloss: 'library' },
+          { word: '银行', pinyin: 'yínháng', gloss: 'bank' },
+          { word: '公园', pinyin: 'gōngyuán', gloss: 'park' },
+          { word: '办公室', pinyin: 'bàngōngshì', gloss: 'office' }
+        ]
+      }
+    ]
+  }
+};
+function vocabLevelById(id) {
+  var lv = VOCAB_LEVELS.find(function (l) { return l.level === id; });
+  if (!lv) throw new Error('Unknown HSK level: ' + id);
+  return lv;
+}
+function vocabLevelFrom(val) {
+  return (val === 1 || val === 2 || val === 3) ? val : VOCAB_PROFILE_LEVEL;
+}
+function vocabQuizSet(level) {
+  var qSet = VOCAB_QUIZ_BY_LEVEL[level];
+  if (!qSet) throw new Error('No Vocabulary quiz for HSK ' + level);
+  return qSet;
+}
+function vocabQuizResultFrom(val, level) {
+  var qSet = vocabQuizSet(level);
+  var total = qSet.questions.length;
+  var idxs = qSet.defaultMissedIdxs;
+  if (val && val.level === level && Array.isArray(val.missedIdxs)) {
+    var ok = val.missedIdxs.every(function (i) { return typeof i === 'number' && i >= 0 && i < total && Math.floor(i) === i; });
+    if (ok) {
+      idxs = val.missedIdxs.filter(function (i, p, arr) { return arr.indexOf(i) === p; });
+    }
+  }
+  var missed = idxs.map(function (i) {
+    var q = qSet.questions[i];
+    var ans = q.options[q.answerIdx];
+    return { word: ans.word, pinyin: ans.pinyin, gloss: ans.gloss, level: q.level };
+  });
+  return { total: total, missed: missed };
+}
+var BASE_AUDIO_MS = 1200;
 
 class Component extends DCLogic {
   constructor(p) {
     super(p);
     this.stopClip = null;
-    this.state = { playing: '' };
+    this.unwatchLevel = null;
+    this.unwatchResult = null;
+    var level = vocabLevelFrom(readSession('vocabulary.level'));
+    this.state = {
+      level: level,
+      quizResult: vocabQuizResultFrom(readSession('vocabulary.quizResult'), level),
+      playing: ''
+    };
+    this.openReview = () => { writeSession('vocabulary.level', this.state.level); };
+    this.openPlayAgain = () => {
+      writeSession('vocabulary.level', this.state.level);
+      writeSession('vocabulary.quizResult', null);
+    };
+  }
+  componentDidMount() {
+    var self = this;
+    this.unwatchLevel = watchSession('vocabulary.level', function (v) {
+      var next = vocabLevelFrom(v);
+      if (self.stopClip) { self.stopClip(); self.stopClip = null; }
+      self.setState({
+        level: next,
+        quizResult: vocabQuizResultFrom(readSession('vocabulary.quizResult'), next),
+        playing: ''
+      });
+    });
+    this.unwatchResult = watchSession('vocabulary.quizResult', function (v) {
+      if (self.stopClip) { self.stopClip(); self.stopClip = null; }
+      self.setState({
+        quizResult: vocabQuizResultFrom(v, self.state.level),
+        playing: ''
+      });
+    });
   }
   componentWillUnmount() {
     if (this.stopClip) { this.stopClip(); this.stopClip = null; }
+    if (this.unwatchLevel) { this.unwatchLevel(); this.unwatchLevel = null; }
+    if (this.unwatchResult) { this.unwatchResult(); this.unwatchResult = null; }
   }
   playClip(word) {
     if (this.stopClip) { this.stopClip(); this.stopClip = null; }
@@ -156,15 +664,16 @@ class Component extends DCLogic {
     }
     this.setState({ playing: word });
     var self = this;
-    this.stopClip = playRecorded(AUDIO_SRC[word], 1, BASE_AUDIO_MS, function () {
+    this.stopClip = playRecorded(VOCAB_AUDIO_SRC[word], 1, BASE_AUDIO_MS, function () {
       self.stopClip = null;
       self.setState({ playing: '' });
     });
   }
   renderVals() {
     var self = this, st = this.state;
-    var total = QUIZ_RESULT.total;
-    var missed = QUIZ_RESULT.missed;
+    var activeLv = vocabLevelById(st.level);
+    var total = st.quizResult.total;
+    var missed = st.quizResult.missed;
     var missedCount = missed.length;
     var correctCount = total - missedCount;
     var hasMissed = missedCount > 0;
@@ -186,6 +695,7 @@ class Component extends DCLogic {
     });
 
     return {
+      headerTag: activeLv.label.toUpperCase() + ' WORD QUIZ',
       progressText: total + ' / ' + total,
       scoreText: correctCount + ' / ' + total,
       resultHeading: !hasMissed
@@ -205,7 +715,9 @@ class Component extends DCLogic {
       missedRows: missedRows,
       playAgainBg: hasMissed ? '#E6F3FF' : '#256DB0',
       playAgainBorder: hasMissed ? '#B7D8F6' : '#256DB0',
-      playAgainColor: hasMissed ? '#1E5C99' : '#FFFFFF'
+      playAgainColor: hasMissed ? '#1E5C99' : '#FFFFFF',
+      openReview: this.openReview,
+      openPlayAgain: this.openPlayAgain
     };
   }
 }

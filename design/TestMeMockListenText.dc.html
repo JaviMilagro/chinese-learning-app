@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>Test Me · HSK 4 Listening (Shared Audio)</title>
+<title>Test Me · Mock Listening (Text Choice)</title>
 <script src="./support.js"></script>
 </head>
 <body>
@@ -28,8 +28,8 @@ a{color:#A8451B}a:hover{color:#863512}
 </a>
 <div style="flex-grow: 1; display: flex; flex-direction: column; gap: 5px; min-width: 0">
 <div style="display: flex; justify-content: space-between; align-items: center; font-size: 11.5px; font-weight: 600">
-<span style="color: #A8451B; letter-spacing: .04em">{{itemLevelLabel}} · 听力 第二部分</span>
-<span style="color: #57526B">第 20–21 / {{examTotal}} 题</span>
+<span style="color: #A8451B; letter-spacing: .04em">{{itemLevelLabel}} · {{partLabel}}</span>
+<span style="color: #57526B">{{itemRangeText}} / {{examTotal}} 题</span>
 </div>
 <div style="height: 6px; border-radius: 3px; background: rgba(255,255,255,.72); overflow: hidden">
 <div style="width: {{progressPct}}; height: 100%; background: #E07A4B; border-radius: 3px"></div>
@@ -43,7 +43,7 @@ a{color:#A8451B}a:hover{color:#863512}
 
 <section style="background: #FFFFFF; border-radius: 22px; border: 1.5px solid #F1C4AC; padding: 14px 16px; display: flex; flex-direction: column; gap: 10px; box-shadow: 0 8px 24px rgba(210,105,58,.11)">
 <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px">
-<span style="font-family: 'Noto Sans SC', sans-serif; font-size: 13px; font-weight: 600; color: #2A2640">第 20–21 题 · 同段录音</span>
+<span style="font-family: 'Noto Sans SC', sans-serif; font-size: 13px; font-weight: 600; color: #2A2640">{{cardTitle}}</span>
 <span style="padding: 3px 9px; border-radius: 8px; background: {{phaseBg}}; color: {{phaseColor}}; font: 600 11.5px Inter, sans-serif">{{phaseBadge}}</span>
 </div>
 
@@ -63,16 +63,18 @@ a{color:#A8451B}a:hover{color:#863512}
 </div>
 </div>
 
+<sc-if value="{{hasMultiQ}}" hint-placeholder-val="{{ false }}">
 <div role="tablist" aria-label="Questions for this audio" style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px">
 <button type="button" role="tab" aria-selected="{{isQ1}}" onClick="{{showQ1}}" style="height: 44px; border-radius: 12px; border: 1.5px solid {{q1Border}}; background: {{q1Bg}}; font: 600 13px 'Noto Sans SC', Inter, sans-serif; color: {{q1Color}}; display: flex; align-items: center; justify-content: center; gap: 6px; cursor: pointer">
-<span>第 20 题</span>
+<span>第 {{q1Num}} 题</span>
 <span style="padding: 1px 7px; border-radius: 6px; background: {{q1PillBg}}; color: {{q1PillCol}}; font: 600 11px Inter, sans-serif">{{q1Pill}}</span>
 </button>
 <button type="button" role="tab" aria-selected="{{isQ2}}" onClick="{{showQ2}}" style="height: 44px; border-radius: 12px; border: 1.5px solid {{q2Border}}; background: {{q2Bg}}; font: 600 13px 'Noto Sans SC', Inter, sans-serif; color: {{q2Color}}; display: flex; align-items: center; justify-content: center; gap: 6px; cursor: pointer">
-<span>第 21 题</span>
+<span>第 {{q2Num}} 题</span>
 <span style="padding: 1px 7px; border-radius: 6px; background: {{q2PillBg}}; color: {{q2PillCol}}; font: 600 11px Inter, sans-serif">{{q2Pill}}</span>
 </button>
 </div>
+</sc-if>
 </section>
 
 <div style="padding: 0 4px; display: flex; align-items: center; justify-content: space-between">
@@ -80,32 +82,34 @@ a{color:#A8451B}a:hover{color:#863512}
 <span style="font-size: 11.5px; color: #6B6680">Spoken in audio</span>
 </div>
 
-<div role="radiogroup" aria-label="Chinese answer options A to D" style="display: flex; flex-direction: column; gap: 10px">
-<sc-for list="{{options}}" as="opt" hint-placeholder-count="4">
-<button type="button" role="radio" disabled="{{locked}}" onClick="{{opt.pick}}" aria-checked="{{opt.selected}}" style="min-height: 60px; padding: 12px 14px; border-radius: 16px; border: 2px solid {{opt.border}}; background: {{opt.bg}}; display: flex; align-items: center; gap: 12px; cursor: {{optCursor}}; text-align: left; box-shadow: {{opt.shadow}}">
+<div role="radiogroup" aria-label="{{optionsAria}}" style="display: flex; flex-direction: column; gap: 10px">
+<sc-for list="{{options}}" as="opt" hint-placeholder-count="3">
+<button type="button" role="radio" disabled="{{locked}}" onClick="{{opt.pick}}" aria-checked="{{opt.selected}}" style="min-height: 60px; padding: 10px 14px; border-radius: 16px; border: 2px solid {{opt.border}}; background: {{opt.bg}}; display: flex; align-items: center; gap: 12px; cursor: {{optCursor}}; text-align: left; box-shadow: {{opt.shadow}}">
 <span style="width: 30px; height: 30px; border-radius: 15px; background: {{opt.lBg}}; color: {{opt.lCol}}; font: 600 13.5px 'Space Grotesk', sans-serif; display: flex; align-items: center; justify-content: center; flex-shrink: 0">{{opt.letter}}</span>
+<div style="display: flex; flex-direction: column; gap: 2px">
+<sc-if value="{{opt.hasPy}}" hint-placeholder-val="{{ false }}">
+<span style="font-size: 11.5px; font-weight: 500; color: #6B6680; line-height: 1.15">{{opt.pinyin}}</span>
+</sc-if>
 <span style="font-family: 'Noto Sans SC', sans-serif; font-size: 18px; font-weight: 500; color: #2A2640; line-height: 1.3">{{opt.text}}</span>
+</div>
 </button>
 </sc-for>
 </div>
 
 <div style="margin-top: auto; display: flex; align-items: center; justify-content: space-between; gap: 10px; background: rgba(255,255,255,.88); border: 1px solid #F2DED2; border-radius: 16px; padding: 10px 14px">
 <span style="font-size: 12.5px; font-weight: 600; color: #2A2640">{{answeredSummary}}</span>
-<a href="TestMeMockTransition.dc.html" style="height: 44px; padding: 0 14px; border-radius: 12px; background: #B5481B; color: #FFFFFF; text-decoration: none; display: flex; align-items: center; justify-content: center; font: 600 13px Inter, sans-serif; flex-shrink: 0">Section break →</a>
+<a href="{{nextHref}}" style="height: 44px; padding: 0 14px; border-radius: 12px; background: #B5481B; color: #FFFFFF; text-decoration: none; display: flex; align-items: center; justify-content: center; font: 600 13px Inter, sans-serif; flex-shrink: 0">Section break →</a>
 </div>
 
 </div>
 </x-dc>
 <script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
-// Recorded item audio (ElevenLabs): the monologue (voice Zen), then each spoken question (announcer voice Nostos).
-var MONOLOGUE_AUDIO_SRC = '/_blob/e35d2b1e317dc2d2a8a4d49aff35fe51';
-var Q20_AUDIO_SRC = '/_blob/de7292e3ddb9e0745a7873c50470d55e';
-var Q21_AUDIO_SRC = '/_blob/88cc26575d9f0e0162c016c9768b1eeb';
-// Plays each cue's recording when the item clock (started at startMs) reaches cue.atSec,
-// exam-style: no controls. Returns cancel(). If the browser blocks playback the item runs silent.
+// Plays each cue's recording when the item clock (started at startMs) reaches cue.atSec, exam-style with
+// no controls. A cue without a recording is skipped. Returns cancel(). If the browser blocks playback it runs silent.
 function scheduleCues(cues, startMs) {
   var timers = [], els = [];
   cues.forEach(function (cue) {
+    if (!cue.src) return;
     timers.push(setTimeout(function () {
       if (typeof Audio === 'undefined') return;
       var el = new Audio(cue.src);
@@ -119,119 +123,464 @@ function scheduleCues(cues, startMs) {
     els.forEach(function (el) { el.pause(); });
   };
 }
-var EXAM_SECTIONS = [
-  { id: 'L', items: 32, min: 20 },
-  { id: 'R', items: 32, min: 30 },
-  { id: 'W', items: 6, min: 25 }
+// What an earlier screen picked (level, clip, topic, word…), handed over in browser storage under 'hskApp.<key>'
+// because every canvas screen keeps its own state (docs/code-standards.md §6 rule 2). Returns null when nothing
+// was picked or storage is blocked or unreadable; the screen then opens on its default.
+function readSession(key) {
+  try {
+    var raw = window.localStorage.getItem('hskApp.' + key);
+    return raw === null ? null : JSON.parse(raw);
+  } catch (e) {
+    return null;
+  }
+}
+// Calls onChange(value) when another screen changes the key while this one stays mounted (canvas view). Returns unwatch().
+function watchSession(key, onChange) {
+  if (typeof window === 'undefined' || !window.addEventListener) return function () {};
+  var listener = function (e) {
+    if (e.key === 'hskApp.' + key) onChange(readSession(key));
+  };
+  window.addEventListener('storage', listener);
+  return function () { window.removeEventListener('storage', listener); };
+}
+var TESTME_PROFILE_LEVEL = 3; // session fixture: set by Onboarding (the learner's level)
+var TESTME_LEVELS = [
+  { level: 1, label: 'HSK 1', words: 300 },
+  { level: 2, label: 'HSK 2', words: 500 },
+  { level: 3, label: 'HSK 3', words: 1000 },
+  { level: 4, label: 'HSK 4', words: 2000 },
+  { level: 5, label: 'HSK 5', words: 3600 },
+  { level: 6, label: 'HSK 6', words: 5400 },
+  { level: 7, label: 'HSK 7–9', words: 11000 }
 ];
-var EXAM_TOTAL = EXAM_SECTIONS.reduce(function (s, x) { return s + x.items; }, 0);
-var ITEM_LEVEL_LABEL = 'HSK 4'; // sample item written for HSK 4 Listening 2
-var LISTEN_PLAYS = 1;
-var CLIP_SEC = 18;
-var Q_SPEAK_SEC = 6; // each spoken question runs 4.4–5.4 s
-var ANSWER_SEC = 15;
-var SECTION_ID = 'L';
-var SECTION_STARTED_SEC_AGO = 748; // demo fixture
-function sectionById(id) {
-  var s = EXAM_SECTIONS.find(function (x) { return x.id === id; });
+var TESTME_BLUEPRINTS = {
+  1: {
+    listenPlays: 2, transferMin: 3, computerOnly: false, readingPinyin: true,
+    pinyinRule: 'Pinyin shown',
+    pinyinDetail: 'Pinyin appears above printed Chinese, not on pictures.',
+    sections: [
+      { id: 'L', name: 'Listening', items: 20, min: 12, approx: true },
+      { id: 'R', name: 'Reading', items: 20, min: 20, approx: false }
+    ],
+    miniSections: [
+      { id: 'L', name: 'Listening', items: 6, min: 4, approx: true },
+      { id: 'R', name: 'Reading', items: 6, min: 6, approx: false }
+    ]
+  },
+  2: {
+    listenPlays: 2, transferMin: 3, computerOnly: false, readingPinyin: true,
+    pinyinRule: 'Pinyin shown',
+    pinyinDetail: 'Pinyin appears above all printed Chinese.',
+    sections: [
+      { id: 'L', name: 'Listening', items: 25, min: 17, approx: true },
+      { id: 'R', name: 'Reading', items: 25, min: 25, approx: false },
+      { id: 'W', name: 'Writing', items: 10, min: 10, approx: false }
+    ],
+    miniSections: [
+      { id: 'L', name: 'Listening', items: 7, min: 5, approx: true },
+      { id: 'R', name: 'Reading', items: 7, min: 7, approx: false },
+      { id: 'W', name: 'Writing', items: 3, min: 3, approx: false }
+    ]
+  },
+  3: {
+    listenPlays: 2, transferMin: 5, computerOnly: false, readingPinyin: false,
+    pinyinRule: 'Pinyin on character gaps only',
+    pinyinDetail: 'No pinyin in Listening, Reading, or sentences — only above character gaps.',
+    sections: [
+      { id: 'L', name: 'Listening', items: 30, min: 23, approx: true },
+      { id: 'R', name: 'Reading', items: 30, min: 30, approx: false },
+      { id: 'W', name: 'Writing', items: 10, min: 20, approx: false }
+    ],
+    miniSections: [
+      { id: 'L', name: 'Listening', items: 8, min: 6, approx: true },
+      { id: 'R', name: 'Reading', items: 8, min: 8, approx: false },
+      { id: 'W', name: 'Writing', items: 4, min: 6, approx: false }
+    ]
+  },
+  4: {
+    listenPlays: 1, transferMin: 5, computerOnly: false, readingPinyin: false,
+    pinyinRule: 'No pinyin',
+    pinyinDetail: 'No pinyin anywhere in the exam.',
+    sections: [
+      { id: 'L', name: 'Listening', items: 32, min: 20, approx: true },
+      { id: 'R', name: 'Reading', items: 32, min: 30, approx: false },
+      { id: 'W', name: 'Writing', items: 6, min: 25, approx: false }
+    ],
+    miniSections: [
+      { id: 'L', name: 'Listening', items: 8, min: 5, approx: true },
+      { id: 'R', name: 'Reading', items: 8, min: 8, approx: false },
+      { id: 'W', name: 'Writing', items: 3, min: 8, approx: false }
+    ]
+  },
+  5: {
+    listenPlays: 1, transferMin: 5, computerOnly: false, readingPinyin: false,
+    pinyinRule: 'No pinyin',
+    pinyinDetail: 'No pinyin anywhere in the exam.',
+    sections: [
+      { id: 'L', name: 'Listening', items: 35, min: 25, approx: true },
+      { id: 'R', name: 'Reading', items: 35, min: 35, approx: false },
+      { id: 'W', name: 'Writing', items: 2, min: 40, approx: false }
+    ],
+    miniSections: [
+      { id: 'L', name: 'Listening', items: 9, min: 7, approx: true },
+      { id: 'R', name: 'Reading', items: 9, min: 9, approx: false },
+      { id: 'W', name: 'Writing', items: 2, min: 12, approx: false }
+    ]
+  },
+  6: {
+    listenPlays: 1, transferMin: 5, computerOnly: false, readingPinyin: false,
+    pinyinRule: 'No pinyin',
+    pinyinDetail: 'No pinyin anywhere in the exam.',
+    sections: [
+      { id: 'L', name: 'Listening', items: 40, min: 30, approx: true },
+      { id: 'R', name: 'Reading', items: 40, min: 40, approx: false },
+      { id: 'W', name: 'Writing', items: 2, min: 45, approx: false }
+    ],
+    miniSections: [
+      { id: 'L', name: 'Listening', items: 10, min: 8, approx: true },
+      { id: 'R', name: 'Reading', items: 10, min: 10, approx: false },
+      { id: 'W', name: 'Writing', items: 2, min: 14, approx: false }
+    ]
+  },
+  7: {
+    listenPlays: 1, transferMin: 0, computerOnly: true, readingPinyin: false,
+    pinyinRule: 'No pinyin',
+    pinyinDetail: 'No pinyin anywhere in the exam.',
+    sections: [
+      { id: 'L', name: 'Listening', items: 40, min: 33, approx: true },
+      { id: 'R', name: 'Reading', items: 40, min: 50, approx: false },
+      { id: 'W', name: 'Writing', items: 2, min: 55, approx: false },
+      { id: 'T', name: 'Translation', items: 4, min: 42, approx: true },
+      { id: 'S', name: 'Speaking', items: 5, min: 20, approx: true }
+    ],
+    miniSections: [
+      { id: 'L', name: 'Listening', items: 10, min: 9, approx: true },
+      { id: 'R', name: 'Reading', items: 10, min: 13, approx: false },
+      { id: 'W', name: 'Writing', items: 1, min: 14, approx: false },
+      { id: 'T', name: 'Translation', items: 2, min: 9, approx: true },
+      { id: 'S', name: 'Speaking', items: 1, min: 5, approx: true }
+    ]
+  }
+};
+// Ordered mock screens per level following docs/hsk-exam-format.md §12; screens for question types absent at a level are skipped.
+var TESTME_MOCK_FLOWS = {
+  1: [
+    { file: 'TestMeMockListenPic.dc.html', label: 'Listening · Pictures' },
+    { file: 'TestMeMockListenText.dc.html', label: 'Listening · Q&A' },
+    { file: 'TestMeMockTransition.dc.html', label: 'Section break' },
+    { file: 'TestMeMockPicMatch.dc.html', label: 'Picture match' },
+    { file: 'TestMeMockReplyMatch.dc.html', label: 'Reply match' },
+    { file: 'TestMeMockWordBank.dc.html', label: 'Word bank' },
+    { file: 'TestMeMockReading.dc.html', label: '★ Reading' },
+    { file: 'TestMeMockResults.dc.html', label: 'Score report' }
+  ],
+  2: [
+    { file: 'TestMeMockListenPic.dc.html', label: 'Listening · Pictures' },
+    { file: 'TestMeMockListenText.dc.html', label: 'Listening · Dialogue' },
+    { file: 'TestMeMockTransition.dc.html', label: 'Section break' },
+    { file: 'TestMeMockPicMatch.dc.html', label: 'Picture match' },
+    { file: 'TestMeMockWordBank.dc.html', label: 'Word bank' },
+    { file: 'TestMeMockReplyMatch.dc.html', label: 'Reply match' },
+    { file: 'TestMeMockReading.dc.html', label: '★ Reading' },
+    { file: 'TestMeMockWriteChar.dc.html', label: 'Write char' },
+    { file: 'TestMeMockResults.dc.html', label: 'Score report' }
+  ],
+  3: [
+    { file: 'TestMeMockListenText.dc.html', label: 'Listening · Passages' },
+    { file: 'TestMeMockTransition.dc.html', label: 'Section break' },
+    { file: 'TestMeMockReplyMatch.dc.html', label: 'Reply match' },
+    { file: 'TestMeMockWordBank.dc.html', label: 'Word bank' },
+    { file: 'TestMeMockReading.dc.html', label: '★ Reading' },
+    { file: 'TestMeMockWriteChar.dc.html', label: 'Write char' },
+    { file: 'TestMeMockWriteSentence.dc.html', label: 'Photo sentence' },
+    { file: 'TestMeMockResults.dc.html', label: 'Score report' }
+  ],
+  4: [
+    { file: 'TestMeMockListenText.dc.html', label: 'Listening · Passages' },
+    { file: 'TestMeMockTransition.dc.html', label: 'Section break' },
+    { file: 'TestMeMockWordBank.dc.html', label: 'Word bank' },
+    { file: 'TestMeMockReading.dc.html', label: '★ Reading' },
+    { file: 'TestMeMockWriteSentence.dc.html', label: 'Photo sentence' },
+    { file: 'TestMeMockEssay.dc.html', label: 'Composition' },
+    { file: 'TestMeMockResults.dc.html', label: 'Score report' }
+  ],
+  5: [
+    { file: 'TestMeMockListenText.dc.html', label: 'Listening · Passages' },
+    { file: 'TestMeMockTransition.dc.html', label: 'Section break' },
+    { file: 'TestMeMockOrder.dc.html', label: 'Ordering' },
+    { file: 'TestMeMockReading.dc.html', label: '★ Reading' },
+    { file: 'TestMeMockEssay.dc.html', label: 'Composition' },
+    { file: 'TestMeMockResults.dc.html', label: 'Score report' }
+  ]
+};
+function testMeLevelById(id) {
+  var l = TESTME_LEVELS.find(function (x) { return x.level === id; });
+  if (!l) throw new Error('Unknown HSK level: ' + id);
+  return l;
+}
+function testMeReadLevel(fallback) {
+  var raw = readSession('testMe.level');
+  var fb = fallback !== undefined ? fallback : TESTME_PROFILE_LEVEL;
+  return (typeof raw === 'number' && TESTME_BLUEPRINTS[raw]) ? raw : fb;
+}
+function testMeReadMockLength() {
+  return readSession('testMe.mockLength') === 'mini' ? 'mini' : 'full';
+}
+function testMeActiveSections(level, length) {
+  var bp = TESTME_BLUEPRINTS[level];
+  if (!bp) throw new Error('Unknown HSK level: ' + level);
+  return length === 'mini' ? bp.miniSections : bp.sections;
+}
+function testMeSumItems(secs) {
+  return secs.reduce(function (sum, s) { return sum + s.items; }, 0);
+}
+function testMeSectionById(secs, id) {
+  var s = secs.find(function (x) { return x.id === id; });
   if (!s) throw new Error('Unknown exam section: ' + id);
   return s;
 }
-function remainingSeconds(deadline, now) {
+function testMeMockNav(level, file) {
+  var flow = TESTME_MOCK_FLOWS[level];
+  if (!flow) throw new Error('No mock flow for HSK level: ' + level);
+  var idx = -1;
+  for (var i = 0; i < flow.length; i++) {
+    if (flow[i].file === file) { idx = i; break; }
+  }
+  if (idx === -1) {
+    return {
+      inFlow: false,
+      firstHref: flow[0].file,
+      prevHref: 'TestMeMockIntro.dc.html',
+      prevLabel: 'Mock rules',
+      nextHref: flow[0].file,
+      nextLabel: 'Continue ' + testMeLevelById(level).label + ' mock →'
+    };
+  }
+  var prev = idx > 0 ? flow[idx - 1] : { file: 'TestMeMockIntro.dc.html', label: 'Mock rules' };
+  var next = idx < flow.length - 1 ? flow[idx + 1] : { file: 'TestMeMockResults.dc.html', label: 'Score report' };
+  return {
+    inFlow: true,
+    firstHref: flow[0].file,
+    prevHref: prev.file,
+    prevLabel: prev.label,
+    nextHref: next.file,
+    nextLabel: next.file === 'TestMeMockResults.dc.html' ? 'Submit & view score report' : ('Next: ' + next.label + ' →')
+  };
+}
+function testMeRemainingSec(deadline, now) {
   return Math.max(0, Math.ceil((deadline - now) / 1000));
 }
-function fmtDuration(sec) {
+function testMeFmtDuration(sec) {
   var m = Math.floor(sec / 60);
   var s = sec % 60;
   return m + ':' + (s < 10 ? '0' : '') + s;
 }
-function timerStyle(secLeft) {
+function testMeTimerStyle(secLeft) {
   if (secLeft <= 60) return { bg: '#FDF0EF', border: '#B5333A', col: '#B5333A', stroke: '#B5333A' };
   if (secLeft <= 300) return { bg: '#FFF0E6', border: '#E07A4B', col: '#A8451B', stroke: '#B5481B' };
   return { bg: '#FFFFFF', border: '#F1C4AC', col: '#2A2640', stroke: '#B5481B' };
 }
-class Component extends DCLogic {
-  constructor(p) {
-    super(p);
-    var now = Date.now();
-    var section = sectionById(SECTION_ID);
-    this.itemStartMs = now;
-    this.timer = null;
-    this.stopCues = null;
-    this.questions = [
+// Recorded item audio (ElevenLabs): monologue (voice Zen, 100% HSK 1–3 words), then spoken questions (announcer voice Nostos).
+var MONOLOGUE_AUDIO_SRC = '/_blob/e35d2b1e317dc2d2a8a4d49aff35fe51';
+var Q20_AUDIO_SRC = '/_blob/de7292e3ddb9e0745a7873c50470d55e';
+var Q21_AUDIO_SRC = '/_blob/88cc26575d9f0e0162c016c9768b1eeb';
+var ITEMS_BY_LEVEL = {
+  1: {
+    partLabel: '听力 第四部分',
+    cardTitle: '第 16 题 · 听句子，回答问题',
+    fullNum: '第 16', miniNum: '第 6', progressNum: 16, miniProgressNum: 6,
+    clipSec: 7, gapSec: 3, qSpeakSec: 4, answerSec: 15, startedAgo: 180,
+    audioSrc: null, // unrecorded: see docs/test-me.md §9 Audio needs
+    questions: [
       {
-        num: 20,
-        header: '第 20 题 · 请选择正确答案',
+        num: 16, qSrc: null, header: '第 16 题 · 请选择正确答案',
         options: [
-          { letter: 'A', text: '离他家更近了' },
-          { letter: 'B', text: '附近交通很方便' },
-          { letter: 'C', text: '周围没有饭馆' },
-          { letter: 'D', text: '中午不能休息' }
+          { letter: 'A', text: '去商店', pinyin: 'qù shāngdiàn' },
+          { letter: 'B', text: '看电影', pinyin: 'kàn diànyǐng' },
+          { letter: 'C', text: '买衣服', pinyin: 'mǎi yīfu' }
+        ]
+      }
+    ]
+  },
+  2: {
+    partLabel: '听力 第三部分',
+    cardTitle: '第 16 题 · 听对话，回答问题',
+    fullNum: '第 16', miniNum: '第 6', progressNum: 16, miniProgressNum: 6,
+    clipSec: 9, gapSec: 4, qSpeakSec: 4, answerSec: 15, startedAgo: 260,
+    audioSrc: null, // unrecorded: see docs/test-me.md §9 Audio needs
+    questions: [
+      {
+        num: 16, qSrc: null, header: '第 16 题 · 请选择正确答案',
+        options: [
+          { letter: 'A', text: '早上八点', pinyin: 'zǎoshang bā diǎn' },
+          { letter: 'B', text: '早上九点', pinyin: 'zǎoshang jiǔ diǎn' },
+          { letter: 'C', text: '下午三点', pinyin: 'xiàwǔ sān diǎn' }
+        ]
+      }
+    ]
+  },
+  3: {
+    partLabel: '听力 第三部分',
+    cardTitle: '第 21 题 · 听短文，回答问题',
+    fullNum: '第 21', miniNum: '第 7', progressNum: 21, miniProgressNum: 7,
+    clipSec: 18, gapSec: 4, qSpeakSec: 6, answerSec: 15, startedAgo: 420,
+    audioSrc: MONOLOGUE_AUDIO_SRC,
+    questions: [
+      {
+        num: 21, qSrc: Q21_AUDIO_SRC, header: '第 21 题 · 请选择正确答案',
+        options: [
+          { letter: 'A', text: '回家做饭', pinyin: '' },
+          { letter: 'B', text: '去公园运动', pinyin: '' },
+          { letter: 'C', text: '看书或者吃饭', pinyin: '' }
+        ]
+      }
+    ]
+  },
+  4: {
+    partLabel: '听力 第二部分',
+    cardTitle: '第 20–21 题 · 同段录音',
+    fullNum: '第 20–21', miniNum: '第 7–8', progressNum: 21, miniProgressNum: 8,
+    clipSec: 18, gapSec: 0, qSpeakSec: 6, answerSec: 15, startedAgo: 748,
+    audioSrc: MONOLOGUE_AUDIO_SRC,
+    questions: [
+      {
+        num: 20, qSrc: Q20_AUDIO_SRC, header: '第 20 题 · 请选择正确答案',
+        options: [
+          { letter: 'A', text: '离他家更近了', pinyin: '' },
+          { letter: 'B', text: '附近交通很方便', pinyin: '' },
+          { letter: 'C', text: '周围没有饭馆', pinyin: '' },
+          { letter: 'D', text: '中午不能休息', pinyin: '' }
         ]
       },
       {
-        num: 21,
-        header: '第 21 题 · 请选择正确答案',
+        num: 21, qSrc: Q21_AUDIO_SRC, header: '第 21 题 · 请选择正确答案',
         options: [
-          { letter: 'A', text: '回家做饭' },
-          { letter: 'B', text: '去公园运动' },
-          { letter: 'C', text: '看书或者吃饭' },
-          { letter: 'D', text: '去商店买衣服' }
+          { letter: 'A', text: '回家做饭', pinyin: '' },
+          { letter: 'B', text: '去公园运动', pinyin: '' },
+          { letter: 'C', text: '看书或者吃饭', pinyin: '' },
+          { letter: 'D', text: '去商店买衣服', pinyin: '' }
         ]
       }
-    ];
+    ]
+  }
+};
+var SECTION_ID = 'L';
+function listenTextLevelOf() {
+  var lv = testMeReadLevel(TESTME_PROFILE_LEVEL);
+  return ITEMS_BY_LEVEL[lv] ? lv : TESTME_PROFILE_LEVEL;
+}
+class Component extends DCLogic {
+  constructor(p) {
+    super(p);
+    var lv = listenTextLevelOf();
+    var len = testMeReadMockLength();
+    var now = Date.now();
+    var section = testMeSectionById(testMeActiveSections(lv, len), SECTION_ID);
+    var ago = Math.min(ITEMS_BY_LEVEL[lv].startedAgo, Math.max(0, section.min * 60 - 60));
+    this.itemStartMs = now;
+    this.timer = null;
+    this.stopCues = null;
+    this.unwatchLevel = null;
+    this.unwatchLength = null;
     this.state = {
+      level: lv,
+      mockLength: len,
       activeQ: 0,
       picks: { 0: null, 1: null },
-      deadline: now + (section.min * 60 - SECTION_STARTED_SEC_AGO) * 1000,
+      deadline: now + (section.min * 60 - ago) * 1000,
       now: now
     };
     this.showQ1 = () => this.setState({ activeQ: 0 });
     this.showQ2 = () => this.setState({ activeQ: 1 });
   }
-  itemTotalSec() {
-    return CLIP_SEC + this.questions.length * (Q_SPEAK_SEC + ANSWER_SEC);
+  itemTotalSec(lv) {
+    var it = ITEMS_BY_LEVEL[lv];
+    var plays = TESTME_BLUEPRINTS[lv].listenPlays;
+    if (plays === 2) {
+      return 2 * it.clipSec + it.gapSec + it.qSpeakSec + it.answerSec;
+    }
+    return it.clipSec + it.questions.length * (it.qSpeakSec + it.answerSec);
   }
   isLocked(now) {
     var elapsed = Math.floor((now - this.itemStartMs) / 1000);
-    return remainingSeconds(this.state.deadline, now) === 0 || elapsed >= this.itemTotalSec();
+    return testMeRemainingSec(this.state.deadline, now) === 0 || elapsed >= this.itemTotalSec(this.state.level);
+  }
+  startAudioFor(lv) {
+    if (this.stopCues) { this.stopCues(); this.stopCues = null; }
+    var it = ITEMS_BY_LEVEL[lv];
+    var plays = TESTME_BLUEPRINTS[lv].listenPlays;
+    var cues = [];
+    if (plays === 2) {
+      if (it.audioSrc) {
+        cues.push({ src: it.audioSrc, atSec: 0 });
+        cues.push({ src: it.audioSrc, atSec: it.clipSec + it.gapSec });
+      }
+      if (it.questions[0].qSrc) {
+        cues.push({ src: it.questions[0].qSrc, atSec: 2 * it.clipSec + it.gapSec });
+      }
+    } else {
+      if (it.audioSrc) cues.push({ src: it.audioSrc, atSec: 0 });
+      it.questions.forEach(function (q, idx) {
+        if (q.qSrc) cues.push({ src: q.qSrc, atSec: it.clipSec + idx * (it.qSpeakSec + it.answerSec) });
+      });
+    }
+    this.stopCues = scheduleCues(cues, this.itemStartMs);
+  }
+  resetFor(lv, len) {
+    var now = Date.now();
+    var section = testMeSectionById(testMeActiveSections(lv, len), SECTION_ID);
+    var ago = Math.min(ITEMS_BY_LEVEL[lv].startedAgo, Math.max(0, section.min * 60 - 60));
+    this.itemStartMs = now;
+    this.startAudioFor(lv);
+    this.setState({
+      level: lv, mockLength: len, activeQ: 0, picks: { 0: null, 1: null },
+      deadline: now + (section.min * 60 - ago) * 1000,
+      now: now
+    });
   }
   componentDidMount() {
     var self = this;
-    this.stopCues = scheduleCues([
-      { src: MONOLOGUE_AUDIO_SRC, atSec: 0 },
-      { src: Q20_AUDIO_SRC, atSec: CLIP_SEC },
-      { src: Q21_AUDIO_SRC, atSec: CLIP_SEC + Q_SPEAK_SEC + ANSWER_SEC }
-    ], this.itemStartMs);
+    this.startAudioFor(this.state.level);
     this.timer = setInterval(function () {
       var now = Date.now();
-      if (remainingSeconds(self.state.deadline, now) === 0 && self.timer) {
+      if (testMeRemainingSec(self.state.deadline, now) === 0 && self.timer) {
         clearInterval(self.timer);
         self.timer = null;
       }
       self.setState({ now: now });
     }, 1000);
+    this.unwatchLevel = watchSession('testMe.level', function () {
+      self.resetFor(listenTextLevelOf(), self.state.mockLength);
+    });
+    this.unwatchLength = watchSession('testMe.mockLength', function () {
+      self.resetFor(self.state.level, testMeReadMockLength());
+    });
   }
   componentWillUnmount() {
     if (this.timer) { clearInterval(this.timer); this.timer = null; }
     if (this.stopCues) { this.stopCues(); this.stopCues = null; }
+    if (this.unwatchLevel) this.unwatchLevel();
+    if (this.unwatchLength) this.unwatchLength();
   }
   renderVals() {
     var self = this, st = this.state;
-    var secLeft = remainingSeconds(st.deadline, st.now);
+    var it = ITEMS_BY_LEVEL[st.level];
+    var bp = TESTME_BLUEPRINTS[st.level];
+    var plays = bp.listenPlays;
+    var secs = testMeActiveSections(st.level, st.mockLength);
+    var examTotal = testMeSumItems(secs);
+    var nav = testMeMockNav(st.level, 'TestMeMockListenText.dc.html');
+    var secLeft = testMeRemainingSec(st.deadline, st.now);
     var expired = secLeft === 0;
-    var tSt = timerStyle(secLeft);
+    var tSt = testMeTimerStyle(secLeft);
     var elapsed = Math.max(0, Math.floor((st.now - this.itemStartMs) / 1000));
-    var q20AnsStart = CLIP_SEC + Q_SPEAK_SEC;
-    var q21SpeakStart = q20AnsStart + ANSWER_SEC;
-    var q21AnsStart = q21SpeakStart + Q_SPEAK_SEC;
-    var itemEnd = q21AnsStart + ANSWER_SEC;
+    var itemEnd = this.itemTotalSec(st.level);
     var itemDone = elapsed >= itemEnd;
     var locked = expired || itemDone;
-    var phaseBadge = 'Playing 1 of ' + LISTEN_PLAYS;
-    var statusLine = 'Playing monologue (once only)';
-    var stepTimer = fmtDuration(Math.min(elapsed, CLIP_SEC)) + ' / ' + fmtDuration(CLIP_SEC);
-    var barPct = Math.min(100, Math.round((Math.min(elapsed, CLIP_SEC) / CLIP_SEC) * 100)) + '%';
+    var phaseBadge = 'Playing 1 of ' + plays;
+    var statusLine = plays === 2 ? ('Listening · play 1 of ' + plays) : 'Playing monologue (once only)';
+    var stepTimer = testMeFmtDuration(Math.min(elapsed, it.clipSec)) + ' / ' + testMeFmtDuration(it.clipSec);
+    var barPct = Math.min(100, Math.round((Math.min(elapsed, it.clipSec) / it.clipSec) * 100)) + '%';
     var barColor = '#B5481B', orbBg = '#B5481B', phaseBg = '#FFF0E6', phaseColor = '#A8451B';
     if (expired) {
       phaseBadge = 'Time’s up'; statusLine = 'Time’s up — section submitted';
@@ -239,31 +588,61 @@ class Component extends DCLogic {
       barColor = '#B5333A'; orbBg = '#B5333A'; phaseBg = '#FDF0EF'; phaseColor = '#B5333A';
     } else if (itemDone) {
       phaseBadge = 'Locked'; statusLine = 'Locked · Advancing to next item…';
-      stepTimer = '1 of 1 done'; barPct = '100%';
+      stepTimer = plays + ' of ' + plays + ' done'; barPct = '100%';
       barColor = '#6B6680'; orbBg = '#6B6680'; phaseBg = '#F3EFF7'; phaseColor = '#57526B';
-    } else if (elapsed >= CLIP_SEC && elapsed < q20AnsStart) {
-      phaseBadge = 'Playing 1 of ' + LISTEN_PLAYS; statusLine = 'Spoken question · 第20题 问：…';
-      stepTimer = 'Q20'; barPct = '100%';
-    } else if (elapsed >= q20AnsStart && elapsed < q21SpeakStart) {
-      var rem20 = q21SpeakStart - elapsed;
-      phaseBadge = 'Answer Q20'; statusLine = 'Q20 window · Q21 plays in ' + rem20 + 's';
-      stepTimer = rem20 + 's left'; barPct = Math.round(((ANSWER_SEC - rem20) / ANSWER_SEC) * 100) + '%';
-      barColor = '#2FA36B'; orbBg = '#2FA36B'; phaseBg = '#E3F4EB'; phaseColor = '#1F7A55';
-    } else if (elapsed >= q21SpeakStart && elapsed < q21AnsStart) {
-      phaseBadge = 'Playing 1 of ' + LISTEN_PLAYS; statusLine = 'Spoken question · 第21题 问：…';
-      stepTimer = 'Q21'; barPct = '100%';
-    } else if (elapsed >= q21AnsStart) {
-      var rem21 = itemEnd - elapsed;
-      phaseBadge = 'Answer Q21'; statusLine = 'Q21 window · auto-advances in ' + rem21 + 's';
-      stepTimer = rem21 + 's left'; barPct = Math.round(((ANSWER_SEC - rem21) / ANSWER_SEC) * 100) + '%';
-      barColor = '#2FA36B'; orbBg = '#2FA36B'; phaseBg = '#E3F4EB'; phaseColor = '#1F7A55';
+    } else if (plays === 2) {
+      var p2Start = it.clipSec + it.gapSec;
+      var qSpeakStart = p2Start + it.clipSec;
+      var ansStart = qSpeakStart + it.qSpeakSec;
+      if (elapsed >= it.clipSec && elapsed < p2Start) {
+        var pauseRem = p2Start - elapsed;
+        phaseBadge = 'Pause (' + it.gapSec + 's)'; statusLine = 'Short pause before play 2…';
+        stepTimer = pauseRem + 's'; barPct = Math.round(((elapsed - it.clipSec) / it.gapSec) * 100) + '%';
+        barColor = '#E07A4B'; orbBg = '#E07A4B';
+      } else if (elapsed >= p2Start && elapsed < qSpeakStart) {
+        var p2Sec = elapsed - p2Start + 1;
+        phaseBadge = 'Playing 2 of 2'; statusLine = 'Listening · play 2 of 2';
+        stepTimer = testMeFmtDuration(Math.min(p2Sec, it.clipSec)) + ' / ' + testMeFmtDuration(it.clipSec);
+        barPct = Math.min(100, Math.round((p2Sec / it.clipSec) * 100)) + '%';
+      } else if (elapsed >= qSpeakStart && elapsed < ansStart) {
+        phaseBadge = 'Spoken question'; statusLine = '第' + it.questions[0].num + '题 问：…';
+        stepTimer = 'Q' + it.questions[0].num; barPct = '100%';
+      } else if (elapsed >= ansStart) {
+        var rem = itemEnd - elapsed;
+        phaseBadge = 'Answer now'; statusLine = 'Auto-advances in ' + rem + 's';
+        stepTimer = rem + 's left'; barPct = Math.round(((it.answerSec - rem) / it.answerSec) * 100) + '%';
+        barColor = '#2FA36B'; orbBg = '#2FA36B'; phaseBg = '#E3F4EB'; phaseColor = '#1F7A55';
+      }
+    } else {
+      var q1AnsStart = it.clipSec + it.qSpeakSec;
+      var q2SpeakStart = q1AnsStart + it.answerSec;
+      var q2AnsStart = q2SpeakStart + it.qSpeakSec;
+      if (elapsed >= it.clipSec && elapsed < q1AnsStart) {
+        phaseBadge = 'Playing 1 of 1'; statusLine = 'Spoken question · 第20题 问：…';
+        stepTimer = 'Q20'; barPct = '100%';
+      } else if (elapsed >= q1AnsStart && elapsed < q2SpeakStart) {
+        var rem20 = q2SpeakStart - elapsed;
+        phaseBadge = 'Answer Q20'; statusLine = 'Q20 window · Q21 plays in ' + rem20 + 's';
+        stepTimer = rem20 + 's left'; barPct = Math.round(((it.answerSec - rem20) / it.answerSec) * 100) + '%';
+        barColor = '#2FA36B'; orbBg = '#2FA36B'; phaseBg = '#E3F4EB'; phaseColor = '#1F7A55';
+      } else if (elapsed >= q2SpeakStart && elapsed < q2AnsStart) {
+        phaseBadge = 'Playing 1 of 1'; statusLine = 'Spoken question · 第21题 问：…';
+        stepTimer = 'Q21'; barPct = '100%';
+      } else if (elapsed >= q2AnsStart) {
+        var rem21 = itemEnd - elapsed;
+        phaseBadge = 'Answer Q21'; statusLine = 'Q21 window · auto-advances in ' + rem21 + 's';
+        stepTimer = rem21 + 's left'; barPct = Math.round(((it.answerSec - rem21) / it.answerSec) * 100) + '%';
+        barColor = '#2FA36B'; orbBg = '#2FA36B'; phaseBg = '#E3F4EB'; phaseColor = '#1F7A55';
+      }
     }
-    var q = this.questions[st.activeQ];
-    var curPick = st.picks[st.activeQ];
+    var hasMultiQ = it.questions.length > 1;
+    var activeIdx = hasMultiQ ? st.activeQ : 0;
+    var q = it.questions[activeIdx];
+    var curPick = st.picks[activeIdx];
     var options = q.options.map(function (o) {
       var on = curPick === o.letter;
       return {
-        letter: o.letter, text: o.text, selected: on,
+        letter: o.letter, text: o.text, pinyin: o.pinyin, hasPy: !!o.pinyin, selected: on,
         border: on ? '#B5481B' : '#EFE2DA',
         bg: on ? '#FFF6F0' : '#FFFFFF',
         lBg: on ? '#B5481B' : '#FFF0E6',
@@ -272,45 +651,57 @@ class Component extends DCLogic {
         pick: function () {
           if (self.isLocked(Date.now())) return;
           var next = Object.assign({}, st.picks);
-          next[st.activeQ] = o.letter;
+          next[activeIdx] = o.letter;
           self.setState({ picks: next });
         }
       };
     });
-    var answeredCount = (st.picks[0] ? 1 : 0) + (st.picks[1] ? 1 : 0);
+    var answeredCount = 0;
+    for (var qi = 0; qi < it.questions.length; qi++) { if (st.picks[qi]) answeredCount++; }
     var answeredSummary = expired
       ? 'Time’s up — section submitted'
       : itemDone
-        ? (answeredCount + ' of ' + this.questions.length + ' locked · Advancing…')
-        : (answeredCount + ' of ' + this.questions.length + ' answered for this audio');
+        ? (answeredCount + ' of ' + it.questions.length + ' locked · Advancing…')
+        : (hasMultiQ
+          ? (answeredCount + ' of ' + it.questions.length + ' answered for this audio')
+          : (curPick ? ('Selected: ' + curPick + ' (changeable until advance)') : 'Tap A, B, or C'));
+    var progNum = st.mockLength === 'mini' ? it.miniProgressNum : it.progressNum;
     return {
-      itemLevelLabel: ITEM_LEVEL_LABEL,
-      playsRule: (LISTEN_PLAYS === 1 ? 'Plays once' : 'Plays ' + LISTEN_PLAYS + ' times') + ' · locked',
-      examTotal: EXAM_TOTAL,
-      progressPct: Math.round((21 / EXAM_TOTAL) * 100) + '%',
-      sectionTimer: fmtDuration(secLeft),
+      itemLevelLabel: testMeLevelById(st.level).label,
+      partLabel: it.partLabel,
+      cardTitle: it.cardTitle,
+      itemRangeText: st.mockLength === 'mini' ? it.miniNum : it.fullNum,
+      playsRule: (plays === 1 ? 'Plays once' : 'Plays twice') + ' · locked',
+      examTotal: examTotal,
+      progressPct: Math.round((progNum / examTotal) * 100) + '%',
+      sectionTimer: testMeFmtDuration(secLeft),
       timerBg: tSt.bg, timerBorder: tSt.border, timerCol: tSt.col, timerStroke: tSt.stroke,
       phaseBadge: phaseBadge, phaseBg: phaseBg, phaseColor: phaseColor,
       statusLine: statusLine, stepTimer: stepTimer, barPct: barPct, barColor: barColor, orbBg: orbBg,
       locked: locked,
       optCursor: locked ? 'default' : 'pointer',
-      isQ1: st.activeQ === 0, isQ2: st.activeQ === 1,
+      hasMultiQ: hasMultiQ,
+      q1Num: it.questions[0].num,
+      q2Num: hasMultiQ ? it.questions[1].num : 0,
+      isQ1: activeIdx === 0, isQ2: activeIdx === 1,
       showQ1: this.showQ1, showQ2: this.showQ2,
-      q1Border: st.activeQ === 0 ? '#E07A4B' : '#EFE2DA',
-      q1Bg: st.activeQ === 0 ? '#FFF0E6' : '#FFFFFF',
-      q1Color: st.activeQ === 0 ? '#A8451B' : '#2A2640',
+      q1Border: activeIdx === 0 ? '#E07A4B' : '#EFE2DA',
+      q1Bg: activeIdx === 0 ? '#FFF0E6' : '#FFFFFF',
+      q1Color: activeIdx === 0 ? '#A8451B' : '#2A2640',
       q1Pill: st.picks[0] || '—',
       q1PillBg: st.picks[0] ? '#E3F4EB' : '#F3EEF8',
       q1PillCol: st.picks[0] ? '#1F7A55' : '#6B6680',
-      q2Border: st.activeQ === 1 ? '#E07A4B' : '#EFE2DA',
-      q2Bg: st.activeQ === 1 ? '#FFF0E6' : '#FFFFFF',
-      q2Color: st.activeQ === 1 ? '#A8451B' : '#2A2640',
+      q2Border: activeIdx === 1 ? '#E07A4B' : '#EFE2DA',
+      q2Bg: activeIdx === 1 ? '#FFF0E6' : '#FFFFFF',
+      q2Color: activeIdx === 1 ? '#A8451B' : '#2A2640',
       q2Pill: st.picks[1] || '—',
       q2PillBg: st.picks[1] ? '#E3F4EB' : '#F3EEF8',
       q2PillCol: st.picks[1] ? '#1F7A55' : '#6B6680',
       activeQHeader: q.header,
+      optionsAria: q.options.length === 4 ? 'Chinese answer options A to D' : 'Chinese answer options A to C',
       options: options,
-      answeredSummary: answeredSummary
+      answeredSummary: answeredSummary,
+      nextHref: nav.nextHref
     };
   }
 }

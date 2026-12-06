@@ -28,7 +28,7 @@ a{color:#A8451B}a:hover{color:#863512}
 </a>
 <div style="flex-grow: 1; display: flex; flex-direction: column; gap: 6px">
 <div style="display: flex; justify-content: space-between; font-size: 12px; font-weight: 600">
-<span style="color: #A8451B; letter-spacing: .04em">{{skillHeader}}</span>
+<span style="color: #A8451B; letter-spacing: .04em">{{levelLabel}} · {{skillHeader}}</span>
 <span style="color: #6B6680">{{progressText}}</span>
 </div>
 <div style="height: 6px; border-radius: 3px; background: rgba(255,255,255,.72); overflow: hidden">
@@ -41,6 +41,27 @@ a{color:#A8451B}a:hover{color:#863512}
 
 <sc-if value="{{isMcq}}" hint-placeholder-val="{{ true }}">
 <div style="display: flex; flex-direction: column; gap: 8px; padding: 4px 0">
+<sc-if value="{{showPromptPinyin}}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; flex-wrap: wrap; align-items: flex-end; gap: 4px 7px">
+<sc-for list="{{beforeTokens}}" as="bt" hint-placeholder-count="4">
+<span style="display: inline-flex; flex-direction: column; align-items: center; gap: 1px">
+<span style="font-size: 11px; font-weight: 500; color: #6B6680; line-height: 1.1; min-height: 12px">{{bt.py}}</span>
+<span style="font-family: 'Noto Sans SC', sans-serif; font-size: 21px; font-weight: 500; line-height: 1.25; color: #2A2640">{{bt.zh}}</span>
+</span>
+</sc-for>
+<span style="display: inline-flex; flex-direction: column; align-items: center; margin: 0 2px">
+<span style="font-family: Inter, sans-serif; font-size: 12px; font-weight: 600; color: #B5481B; line-height: 1.1; min-height: 12px; margin-bottom: 2px">{{gapPinyin}}</span>
+<span style="min-width: 44px; height: 32px; padding: 0 8px; border-radius: 8px; background: {{blankBg}}; border: 1.5px solid {{blankBorder}}; color: {{blankColor}}; font-family: 'Noto Sans SC', sans-serif; font-size: 20px; font-weight: 600; display: inline-flex; align-items: center; justify-content: center">{{blankText}}</span>
+</span>
+<sc-for list="{{afterTokens}}" as="at" hint-placeholder-count="4">
+<span style="display: inline-flex; flex-direction: column; align-items: center; gap: 1px">
+<span style="font-size: 11px; font-weight: 500; color: #6B6680; line-height: 1.1; min-height: 12px">{{at.py}}</span>
+<span style="font-family: 'Noto Sans SC', sans-serif; font-size: 21px; font-weight: 500; line-height: 1.25; color: #2A2640">{{at.zh}}</span>
+</span>
+</sc-for>
+</div>
+</sc-if>
+<sc-if value="{{hidePromptPinyin}}" hint-placeholder-val="{{ true }}">
 <div style="display: flex; flex-wrap: wrap; align-items: flex-end; gap: 2px; font-family: 'Noto Sans SC', sans-serif; font-size: 21px; font-weight: 500; line-height: 1.5; color: #2A2640">
 <span>{{beforeGap}}</span>
 <span style="display: inline-flex; flex-direction: column; align-items: center; margin: 0 3px">
@@ -51,6 +72,7 @@ a{color:#A8451B}a:hover{color:#863512}
 </span>
 <span>{{afterGap}}</span>
 </div>
+</sc-if>
 <span style="font-size: 12.5px; color: #6B6680">{{instruction}}</span>
 </div>
 </sc-if>
@@ -63,7 +85,12 @@ a{color:#A8451B}a:hover{color:#863512}
 <span style="font-size: 13px; color: #8B859D">Tap words below in order…</span>
 </sc-if>
 <sc-for list="{{placedTokens}}" as="pt" hint-placeholder-count="5">
-<button type="button" onClick="{{pt.remove}}" aria-label="{{pt.aria}}" style="height: 44px; min-width: 44px; padding: 0 12px; border-radius: 10px; border: 1.5px solid #E07A4B; background: #FFF0E6; font-family: 'Noto Sans SC', sans-serif; font-size: 17px; font-weight: 600; color: #A8451B; cursor: pointer">{{pt.word}}</button>
+<button type="button" onClick="{{pt.remove}}" aria-label="{{pt.aria}}" style="min-height: 44px; min-width: 44px; padding: 4px 12px; border-radius: 10px; border: 1.5px solid #E07A4B; background: #FFF0E6; display: inline-flex; flex-direction: column; align-items: center; justify-content: center; cursor: pointer">
+<sc-if value="{{pt.hasPy}}" hint-placeholder-val="{{ false }}">
+<span style="font: 500 10.5px Inter, sans-serif; color: #A8451B; line-height: 1.1">{{pt.py}}</span>
+</sc-if>
+<span style="font-family: 'Noto Sans SC', sans-serif; font-size: 17px; font-weight: 600; color: #A8451B">{{pt.word}}</span>
+</button>
 </sc-for>
 </div>
 <div style="display: flex; justify-content: space-between; align-items: center">
@@ -112,7 +139,12 @@ a{color:#A8451B}a:hover{color:#863512}
 <sc-if value="{{isOrder}}" hint-placeholder-val="{{ false }}">
 <div style="display: flex; flex-wrap: wrap; gap: 9px">
 <sc-for list="{{orderPool}}" as="tk" hint-placeholder-count="5">
-<button type="button" onClick="{{tk.tap}}" aria-pressed="{{tk.used}}" style="min-height: 48px; padding: 0 15px; border-radius: 14px; border: 1.5px solid {{tk.border}}; background: {{tk.bg}}; font-family: 'Noto Sans SC', sans-serif; font-size: 19px; font-weight: 600; color: {{tk.col}}; cursor: {{tk.cursor}}; box-shadow: {{tk.shadow}}">{{tk.word}}</button>
+<button type="button" onClick="{{tk.tap}}" aria-pressed="{{tk.used}}" style="min-height: 48px; padding: 5px 14px; border-radius: 14px; border: 1.5px solid {{tk.border}}; background: {{tk.bg}}; display: inline-flex; flex-direction: column; align-items: center; justify-content: center; cursor: {{tk.cursor}}; box-shadow: {{tk.shadow}}">
+<sc-if value="{{tk.hasPy}}" hint-placeholder-val="{{ false }}">
+<span style="font: 500 10.5px Inter, sans-serif; color: {{tk.pyCol}}; line-height: 1.1">{{tk.py}}</span>
+</sc-if>
+<span style="font-family: 'Noto Sans SC', sans-serif; font-size: 19px; font-weight: 600; color: {{tk.col}}">{{tk.word}}</span>
+</button>
 </sc-for>
 </div>
 </sc-if>
@@ -149,79 +181,369 @@ a{color:#A8451B}a:hover{color:#863512}
 </div>
 </x-dc>
 <script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
-var LETTERS = ['A', 'B', 'C'];
-var QUIZ_TOTAL = 10;
-var ROUTE_LABELS = {
-  vocab:   { idle: 'Save to Vocabulary', done: 'Saved to Vocabulary ✓' },
-  writing: { idle: 'Add to Writing',     done: 'Added to Writing ✓' },
-  retest:  { idle: 'Add to Retest',      done: 'Added to Retest ✓' }
-};
-var QUESTIONS = [
-  {
-    kind: 'mcq', dest: 'vocab', grammarId: '',
-    skillHeader: 'Vocabulary',
-    beforeGap: '下个星期我',
-    afterGap: '去图书馆准备考试。',
-    gapPinyin: '',
-    instruction: 'Pick the word that fits the sentence',
-    revealPinyin: 'Xià gè xīngqī wǒ juédìng qù túshūguǎn zhǔnbèi kǎoshì.',
-    revealEnglish: 'Next week I decided to go to the library to prepare for the exam.',
-    correct: 0,
-    options: [
-      { word: '决定', pinyin: 'juédìng', meaning: 'to decide',
-        fbTitle: 'Right verb!',
-        fb: '决定 (juédìng) means "to decide": 决 (jué, decide) + 定 (dìng, set). It naturally takes a verb phrase like 去图书馆 (qù túshūguǎn).' },
-      { word: '解决', pinyin: 'jiějué', meaning: 'to solve',
-        fbTitle: 'Shared character 决 (jué)',
-        fb: '解决 (jiějué) means "to solve" (a problem), not "to decide" on an action. Use 决定 (juédìng) before 去图书馆 (qù túshūguǎn).' },
-      { word: '同意', pinyin: 'tóngyì', meaning: 'to agree',
-        fbTitle: 'Needs someone else’s idea',
-        fb: '同意 (tóngyì) means "to agree" with a proposal. Choosing your own study plan takes 决定 (juédìng, to decide).' }
-    ],
-    skipFb: '决定 (juédìng, to decide) fits a personal plan. Contrast with 解决 (jiějué, to solve) and 同意 (tóngyì, to agree).'
-  },
-  {
-    kind: 'mcq', dest: 'writing', grammarId: '',
-    skillHeader: 'Characters',
-    beforeGap: '今天房间很干',
-    afterGap: '，非常舒服。',
-    gapPinyin: 'jìng',
-    instruction: 'Pick the matching HSK 3 handwriting character',
-    revealPinyin: 'Jīntiān fángjiān hěn gānjìng, fēicháng shūfu.',
-    revealEnglish: 'Today the room is very clean and comfortable.',
-    correct: 0,
-    options: [
-      { word: '净', pinyin: 'jìng', meaning: 'clean (干净 gānjìng · HSK 3 handwriting)',
-        fbTitle: 'Spot on!',
-        fb: '净 (jìng) has the ice radical 冫 (liǎngdiǎnshuǐ, two dots) and forms 干净 (gānjìng, clean). It is on the HSK 3 handwriting list (8 strokes).' },
-      { word: '静', pinyin: 'jìng', meaning: 'quiet, still (安静 ānjìng)',
-        fbTitle: 'Same sound jìng, different meaning',
-        fb: '静 (jìng) means "still/quiet", as in 安静 (ānjìng). After 干 (gān), "clean" uses 净 (jìng) with the ice radical 冫 (liǎngdiǎnshuǐ): 干净 (gānjìng).' },
-      { word: '境', pinyin: 'jìng', meaning: 'place, environment (环境 huánjìng)',
-        fbTitle: 'Watch the 土 (tǔ) radical',
-        fb: '境 (jìng) has the earth radical 土 (tǔ, place), used in 环境 (huánjìng, environment). "Clean" is 干净 (gānjìng).' }
-    ],
-    skipFb: '干净 (gānjìng, clean) uses 净 (jìng, ice radical 冫 liǎngdiǎnshuǐ). Contrast with 安静 (ānjìng, quiet) and 环境 (huánjìng, environment).'
-  },
-  {
-    kind: 'order', dest: 'retest', grammarId: 'G3-067',
-    skillHeader: 'Grammar',
-    instruction: 'Arrange the words into a 把 (bǎ) sentence',
-    revealPinyin: 'Qǐng bǎ shǒujī fàng zài zhuōzi shàng.',
-    revealEnglish: 'Please put your phone on the table.',
-    pool: ['手机', '把', '桌子上', '请', '放在'],
-    correctOrder: ['请', '把', '手机', '放在', '桌子上'],
-    rightTitle: 'Clean 把 (bǎ) word order!',
-    rightFb: '把 (bǎ) sentence: Subject + 把 (bǎ) + Object (手机 shǒujī) + Verb + 在/到 (zài/dào) + Place (放在桌子上 fàng zài zhuōzi shàng).',
-    wrongTitle: 'Check 把 (bǎ) + Object + Verb + 在 (zài)',
-    wrongFb: 'A 把 (bǎ) sentence puts the object right after 把 (bǎ) and the location after 放在 (fàng zài): 请把手机放在桌子上 (Qǐng bǎ shǒujī fàng zài zhuōzi shàng).',
-    skipFb: '把 (bǎ) sentence: 请 (qǐng) + 把 (bǎ) + 手机 (shǒujī) + 放在 (fàng zài) + 桌子上 (zhuōzi shàng).'
+// What an earlier screen picked (level, clip, topic, word…), handed over in browser storage under 'hskApp.<key>'
+// because every canvas screen keeps its own state (docs/code-standards.md §6 rule 2). Returns null when nothing
+// was picked or storage is blocked or unreadable; the screen then opens on its default.
+function readSession(key) {
+  try {
+    var raw = window.localStorage.getItem('hskApp.' + key);
+    return raw === null ? null : JSON.parse(raw);
+  } catch (e) {
+    return null;
   }
+}
+// Calls onChange(value) when another screen changes the key while this one stays mounted (canvas view). Returns unwatch().
+function watchSession(key, onChange) {
+  if (typeof window === 'undefined' || !window.addEventListener) return function () {};
+  var listener = function (e) {
+    if (e.key === 'hskApp.' + key) onChange(readSession(key));
+  };
+  window.addEventListener('storage', listener);
+  return function () { window.removeEventListener('storage', listener); };
+}
+var TESTME_PROFILE_LEVEL = 3; // session fixture: set by Onboarding (the learner's level)
+var TESTME_LEVELS = [
+  { level: 1, label: 'HSK 1', words: 300 },
+  { level: 2, label: 'HSK 2', words: 500 },
+  { level: 3, label: 'HSK 3', words: 1000 },
+  { level: 4, label: 'HSK 4', words: 2000 },
+  { level: 5, label: 'HSK 5', words: 3600 },
+  { level: 6, label: 'HSK 6', words: 5400 },
+  { level: 7, label: 'HSK 7–9', words: 11000 }
 ];
+var TESTME_BLUEPRINTS = {
+  1: {
+    listenPlays: 2, transferMin: 3, computerOnly: false, readingPinyin: true,
+    pinyinRule: 'Pinyin shown',
+    pinyinDetail: 'Pinyin appears above printed Chinese, not on pictures.',
+    sections: [
+      { id: 'L', name: 'Listening', items: 20, min: 12, approx: true },
+      { id: 'R', name: 'Reading', items: 20, min: 20, approx: false }
+    ],
+    miniSections: [
+      { id: 'L', name: 'Listening', items: 6, min: 4, approx: true },
+      { id: 'R', name: 'Reading', items: 6, min: 6, approx: false }
+    ]
+  },
+  2: {
+    listenPlays: 2, transferMin: 3, computerOnly: false, readingPinyin: true,
+    pinyinRule: 'Pinyin shown',
+    pinyinDetail: 'Pinyin appears above all printed Chinese.',
+    sections: [
+      { id: 'L', name: 'Listening', items: 25, min: 17, approx: true },
+      { id: 'R', name: 'Reading', items: 25, min: 25, approx: false },
+      { id: 'W', name: 'Writing', items: 10, min: 10, approx: false }
+    ],
+    miniSections: [
+      { id: 'L', name: 'Listening', items: 7, min: 5, approx: true },
+      { id: 'R', name: 'Reading', items: 7, min: 7, approx: false },
+      { id: 'W', name: 'Writing', items: 3, min: 3, approx: false }
+    ]
+  },
+  3: {
+    listenPlays: 2, transferMin: 5, computerOnly: false, readingPinyin: false,
+    pinyinRule: 'Pinyin on character gaps only',
+    pinyinDetail: 'No pinyin in Listening, Reading, or sentences — only above character gaps.',
+    sections: [
+      { id: 'L', name: 'Listening', items: 30, min: 23, approx: true },
+      { id: 'R', name: 'Reading', items: 30, min: 30, approx: false },
+      { id: 'W', name: 'Writing', items: 10, min: 20, approx: false }
+    ],
+    miniSections: [
+      { id: 'L', name: 'Listening', items: 8, min: 6, approx: true },
+      { id: 'R', name: 'Reading', items: 8, min: 8, approx: false },
+      { id: 'W', name: 'Writing', items: 4, min: 6, approx: false }
+    ]
+  },
+  4: {
+    listenPlays: 1, transferMin: 5, computerOnly: false, readingPinyin: false,
+    pinyinRule: 'No pinyin',
+    pinyinDetail: 'No pinyin anywhere in the exam.',
+    sections: [
+      { id: 'L', name: 'Listening', items: 32, min: 20, approx: true },
+      { id: 'R', name: 'Reading', items: 32, min: 30, approx: false },
+      { id: 'W', name: 'Writing', items: 6, min: 25, approx: false }
+    ],
+    miniSections: [
+      { id: 'L', name: 'Listening', items: 8, min: 5, approx: true },
+      { id: 'R', name: 'Reading', items: 8, min: 8, approx: false },
+      { id: 'W', name: 'Writing', items: 3, min: 8, approx: false }
+    ]
+  },
+  5: {
+    listenPlays: 1, transferMin: 5, computerOnly: false, readingPinyin: false,
+    pinyinRule: 'No pinyin',
+    pinyinDetail: 'No pinyin anywhere in the exam.',
+    sections: [
+      { id: 'L', name: 'Listening', items: 35, min: 25, approx: true },
+      { id: 'R', name: 'Reading', items: 35, min: 35, approx: false },
+      { id: 'W', name: 'Writing', items: 2, min: 40, approx: false }
+    ],
+    miniSections: [
+      { id: 'L', name: 'Listening', items: 9, min: 7, approx: true },
+      { id: 'R', name: 'Reading', items: 9, min: 9, approx: false },
+      { id: 'W', name: 'Writing', items: 2, min: 12, approx: false }
+    ]
+  },
+  6: {
+    listenPlays: 1, transferMin: 5, computerOnly: false, readingPinyin: false,
+    pinyinRule: 'No pinyin',
+    pinyinDetail: 'No pinyin anywhere in the exam.',
+    sections: [
+      { id: 'L', name: 'Listening', items: 40, min: 30, approx: true },
+      { id: 'R', name: 'Reading', items: 40, min: 40, approx: false },
+      { id: 'W', name: 'Writing', items: 2, min: 45, approx: false }
+    ],
+    miniSections: [
+      { id: 'L', name: 'Listening', items: 10, min: 8, approx: true },
+      { id: 'R', name: 'Reading', items: 10, min: 10, approx: false },
+      { id: 'W', name: 'Writing', items: 2, min: 14, approx: false }
+    ]
+  },
+  7: {
+    listenPlays: 1, transferMin: 0, computerOnly: true, readingPinyin: false,
+    pinyinRule: 'No pinyin',
+    pinyinDetail: 'No pinyin anywhere in the exam.',
+    sections: [
+      { id: 'L', name: 'Listening', items: 40, min: 33, approx: true },
+      { id: 'R', name: 'Reading', items: 40, min: 50, approx: false },
+      { id: 'W', name: 'Writing', items: 2, min: 55, approx: false },
+      { id: 'T', name: 'Translation', items: 4, min: 42, approx: true },
+      { id: 'S', name: 'Speaking', items: 5, min: 20, approx: true }
+    ],
+    miniSections: [
+      { id: 'L', name: 'Listening', items: 10, min: 9, approx: true },
+      { id: 'R', name: 'Reading', items: 10, min: 13, approx: false },
+      { id: 'W', name: 'Writing', items: 1, min: 14, approx: false },
+      { id: 'T', name: 'Translation', items: 2, min: 9, approx: true },
+      { id: 'S', name: 'Speaking', items: 1, min: 5, approx: true }
+    ]
+  }
+};
+var TESTME_ROUTE_LABELS = {
+  vocab:   { idle: 'Save to Vocabulary', done: 'Saved to Vocabulary ✓', name: 'Vocabulary' },
+  writing: { idle: 'Add to Writing',     done: 'Added to Writing ✓',    name: 'Writing' },
+  retest:  { idle: 'Add to Retest',      done: 'Added to Retest ✓',     name: 'Retest' }
+};
+function testMeLevelById(id) {
+  var l = TESTME_LEVELS.find(function (x) { return x.level === id; });
+  if (!l) throw new Error('Unknown HSK level: ' + id);
+  return l;
+}
+function testMeReadLevel(fallback) {
+  var raw = readSession('testMe.level');
+  var fb = fallback !== undefined ? fallback : TESTME_PROFILE_LEVEL;
+  return (typeof raw === 'number' && TESTME_BLUEPRINTS[raw]) ? raw : fb;
+}
+function testMeReadQuizSize() {
+  var raw = readSession('testMe.quizSize');
+  return (raw === 5 || raw === 10 || raw === 20) ? raw : 10;
+}
+var LETTERS = ['A', 'B', 'C'];
+var QUESTIONS_BY_LEVEL = {
+  1: [
+    {
+      kind: 'mcq', dest: 'vocab', grammarId: 'G1-012', showPinyin: true, showOptPinyin: true,
+      skillHeader: 'Reading & Vocab',
+      beforeTokens: [{ py: 'Wǒ', zh: '我' }, { py: 'mǎi', zh: '买' }, { py: 'le', zh: '了' }, { py: 'yì', zh: '一' }],
+      afterTokens: [{ py: 'shū', zh: '书' }, { py: '', zh: '。' }],
+      gapPinyin: '',
+      instruction: 'Pick the measure word for books',
+      revealPinyin: 'Wǒ mǎi le yì běn shū.',
+      revealEnglish: 'I bought a book.',
+      correct: 0,
+      options: [
+        { word: '本', pinyin: 'běn', meaning: 'measure word for books',
+          fbTitle: 'Right measure word!',
+          fb: '本 (běn) counts books and notebooks: 一本书 (yì běn shū, one book).' },
+        { word: '块', pinyin: 'kuài', meaning: 'yuan / piece',
+          fbTitle: 'Used for money or pieces',
+          fb: '块 (kuài) is for prices like 五块钱 (wǔ kuài qián) or pieces. Books take 本 (běn): 一本书 (yì běn shū).' },
+        { word: '口', pinyin: 'kǒu', meaning: 'measure word for family members',
+          fbTitle: 'Used for family size',
+          fb: '口 (kǒu) counts people in a family, like 三口人 (sān kǒu rén). Books take 本 (běn).' }
+      ],
+      skipFb: '本 (běn) is the measure word for books: 我买了一本书 (Wǒ mǎi le yì běn shū).'
+    },
+    {
+      kind: 'mcq', dest: 'vocab', grammarId: 'G1-070', showPinyin: true, showOptPinyin: false,
+      skillHeader: 'Pinyin & Tones',
+      beforeTokens: [{ py: 'Xiànzài', zh: '现在' }, { py: 'jiǔ', zh: '九' }, { py: 'diǎn', zh: '点' }],
+      afterTokens: [{ py: '', zh: '。' }],
+      gapPinyin: 'bàn',
+      instruction: 'Pick the character matching the pinyin bàn',
+      revealPinyin: 'Xiànzài jiǔ diǎn bàn.',
+      revealEnglish: 'It is half past nine now.',
+      correct: 0,
+      options: [
+        { word: '半', pinyin: 'bàn', meaning: 'half; half past',
+          fbTitle: 'Spot on!',
+          fb: '半 (bàn, 4th tone) means "half": 九点半 (jiǔ diǎn bàn, 9:30).' },
+        { word: '百', pinyin: 'bǎi', meaning: 'hundred',
+          fbTitle: 'Different final and tone',
+          fb: '百 (bǎi, 3rd tone) means "hundred". "Half past" is 半 (bàn): 九点半 (jiǔ diǎn bàn).' },
+        { word: '八', pinyin: 'bā', meaning: 'eight',
+          fbTitle: 'Different tone and final',
+          fb: '八 (bā, 1st tone) means "eight". "Half past nine" uses 半 (bàn): 九点半 (jiǔ diǎn bàn).' }
+      ],
+      skipFb: '九点半 (jiǔ diǎn bàn) means half past nine. 半 (bàn) is 4th tone; 百 (bǎi) is 3rd tone; 八 (bā) is 1st tone.'
+    },
+    {
+      kind: 'order', dest: 'retest', grammarId: 'G1-021', showPinyin: true,
+      skillHeader: 'Sentences',
+      instruction: 'Arrange the words into a sentence with 在 (zài)',
+      revealPinyin: 'Wǒ zài xuéxiào kànshū.',
+      revealEnglish: 'I read books at school.',
+      pool: ['看书', '学校', '我', '在'],
+      poolPy: { '看书': 'kànshū', '学校': 'xuéxiào', '我': 'wǒ', '在': 'zài' },
+      correctOrder: ['我', '在', '学校', '看书'],
+      rightTitle: 'Clean 在 (zài) word order!',
+      rightFb: 'Location goes before the verb: 我 (wǒ) + 在 (zài) + 学校 (xuéxiào) + 看书 (kànshū).',
+      wrongTitle: 'Put 在 (zài) + place before the verb',
+      wrongFb: 'In Chinese, 在 (zài) + place comes before the action: 我在学校看书 (Wǒ zài xuéxiào kànshū).',
+      skipFb: 'Pattern: Subject + 在 (zài) + Place + Verb → 我在学校看书 (Wǒ zài xuéxiào kànshū).'
+    }
+  ],
+  2: [
+    {
+      kind: 'mcq', dest: 'vocab', grammarId: 'G2-061', showPinyin: true, showOptPinyin: true,
+      skillHeader: 'Reading & Vocab',
+      beforeTokens: [{ py: 'Jīntiān', zh: '今天' }, { py: 'de', zh: '的' }, { py: 'tiānqì', zh: '天气' }],
+      afterTokens: [{ py: 'zuótiān', zh: '昨天' }, { py: 'lěng', zh: '冷' }, { py: '', zh: '。' }],
+      gapPinyin: '',
+      instruction: 'Pick the word that compares today and yesterday',
+      revealPinyin: 'Jīntiān de tiānqì bǐ zuótiān lěng.',
+      revealEnglish: "Today's weather is colder than yesterday's.",
+      correct: 0,
+      options: [
+        { word: '比', pinyin: 'bǐ', meaning: 'compared with / than',
+          fbTitle: 'Right comparison word!',
+          fb: 'A 比 (bǐ) B + Adjective compares two things: 今天的天气比昨天冷 (Jīntiān de tiānqì bǐ zuótiān lěng).' },
+        { word: '从', pinyin: 'cóng', meaning: 'from',
+          fbTitle: 'Marks a starting point',
+          fb: '从 (cóng) means "from" (a place or time). To compare two things, use 比 (bǐ).' },
+        { word: '往', pinyin: 'wǎng', meaning: 'toward',
+          fbTitle: 'Marks direction',
+          fb: '往 (wǎng) gives direction, like 往左走 (wǎng zuǒ zǒu). Comparisons use 比 (bǐ).' }
+      ],
+      skipFb: 'Use 比 (bǐ) to compare: 今天的天气比昨天冷 (Jīntiān de tiānqì bǐ zuótiān lěng).'
+    },
+    {
+      kind: 'mcq', dest: 'writing', grammarId: '', showPinyin: true, showOptPinyin: false,
+      skillHeader: 'Pinyin & Tones',
+      beforeTokens: [{ py: 'Wǒmen', zh: '我们' }, { py: 'yìqǐ', zh: '一起' }],
+      afterTokens: [{ py: 'nián', zh: '年' }, { py: '', zh: '。' }],
+      gapPinyin: 'guò',
+      instruction: 'Pick the matching HSK 2 handwriting character',
+      revealPinyin: 'Wǒmen yìqǐ guònián.',
+      revealEnglish: 'We celebrate the New Year together.',
+      correct: 0,
+      options: [
+        { word: '过', pinyin: 'guò', meaning: 'to spend / celebrate (过年 guònián · HSK 2 handwriting)',
+          fbTitle: 'Spot on!',
+          fb: '过 (guò, 6 strokes) is on the HSK 2 handwriting list and forms 过年 (guònián, celebrate the New Year).' },
+        { word: '国', pinyin: 'guó', meaning: 'country (中国 Zhōngguó)',
+          fbTitle: '2nd tone guó, not 4th tone guò',
+          fb: '国 (guó) means "country", as in 中国 (Zhōngguó). 过年 (guònián) uses 过 (guò).' },
+        { word: '贵', pinyin: 'guì', meaning: 'expensive',
+          fbTitle: 'Different final guì',
+          fb: '贵 (guì) means "expensive". "Spend/celebrate the New Year" is 过年 (guònián) with 过 (guò).' }
+      ],
+      skipFb: '过年 (guònián, celebrate the New Year) uses 过 (guò, 6 strokes, HSK 2 handwriting).'
+    },
+    {
+      kind: 'order', dest: 'retest', grammarId: 'G2-061', showPinyin: true,
+      skillHeader: 'Sentences',
+      instruction: 'Arrange the words into a 比 (bǐ) comparison',
+      revealPinyin: 'Gēge bǐ wǒ gāo.',
+      revealEnglish: 'My older brother is taller than me.',
+      pool: ['高', '哥哥', '我', '比'],
+      poolPy: { '高': 'gāo', '哥哥': 'gēge', '我': 'wǒ', '比': 'bǐ' },
+      correctOrder: ['哥哥', '比', '我', '高'],
+      rightTitle: 'Clean 比 (bǐ) comparison!',
+      rightFb: 'Comparison pattern: A (哥哥 gēge) + 比 (bǐ) + B (我 wǒ) + Adjective (高 gāo).',
+      wrongTitle: 'Check A + 比 (bǐ) + B + Adjective',
+      wrongFb: 'Put the adjective at the end after 比 (bǐ) + B: 哥哥比我高 (Gēge bǐ wǒ gāo).',
+      skipFb: 'Pattern: A + 比 (bǐ) + B + Adjective → 哥哥比我高 (Gēge bǐ wǒ gāo).'
+    }
+  ],
+  3: [
+    {
+      kind: 'mcq', dest: 'vocab', grammarId: '', showPinyin: false, showOptPinyin: false,
+      skillHeader: 'Vocabulary',
+      beforeGap: '下个星期我',
+      afterGap: '去图书馆准备考试。',
+      gapPinyin: '',
+      instruction: 'Pick the word that fits the sentence',
+      revealPinyin: 'Xià gè xīngqī wǒ juédìng qù túshūguǎn zhǔnbèi kǎoshì.',
+      revealEnglish: 'Next week I decided to go to the library to prepare for the exam.',
+      correct: 0,
+      options: [
+        { word: '决定', pinyin: 'juédìng', meaning: 'to decide',
+          fbTitle: 'Right verb!',
+          fb: '决定 (juédìng) means "to decide": 决 (jué, decide) + 定 (dìng, set). It naturally takes a verb phrase like 去图书馆 (qù túshūguǎn).' },
+        { word: '解决', pinyin: 'jiějué', meaning: 'to solve',
+          fbTitle: 'Shared character 决 (jué)',
+          fb: '解决 (jiějué) means "to solve" (a problem), not "to decide" on an action. Use 决定 (juédìng) before 去图书馆 (qù túshūguǎn).' },
+        { word: '同意', pinyin: 'tóngyì', meaning: 'to agree',
+          fbTitle: 'Needs someone else’s idea',
+          fb: '同意 (tóngyì) means "to agree" with a proposal. Choosing your own study plan takes 决定 (juédìng, to decide).' }
+      ],
+      skipFb: '决定 (juédìng, to decide) fits a personal plan. Contrast with 解决 (jiějué, to solve) and 同意 (tóngyì, to agree).'
+    },
+    {
+      kind: 'mcq', dest: 'writing', grammarId: '', showPinyin: false, showOptPinyin: false,
+      skillHeader: 'Characters',
+      beforeGap: '今天房间很干',
+      afterGap: '，非常舒服。',
+      gapPinyin: 'jìng',
+      instruction: 'Pick the matching HSK 3 handwriting character',
+      revealPinyin: 'Jīntiān fángjiān hěn gānjìng, fēicháng shūfu.',
+      revealEnglish: 'Today the room is very clean and comfortable.',
+      correct: 0,
+      options: [
+        { word: '净', pinyin: 'jìng', meaning: 'clean (干净 gānjìng · HSK 3 handwriting)',
+          fbTitle: 'Spot on!',
+          fb: '净 (jìng) has the ice radical 冫 (liǎngdiǎnshuǐ, two dots) and forms 干净 (gānjìng, clean). It is on the HSK 3 handwriting list (8 strokes).' },
+        { word: '静', pinyin: 'jìng', meaning: 'quiet, still (安静 ānjìng)',
+          fbTitle: 'Same sound jìng, different meaning',
+          fb: '静 (jìng) means "still/quiet", as in 安静 (ānjìng). After 干 (gān), "clean" uses 净 (jìng) with the ice radical 冫 (liǎngdiǎnshuǐ): 干净 (gānjìng).' },
+        { word: '境', pinyin: 'jìng', meaning: 'place, environment (环境 huánjìng)',
+          fbTitle: 'Watch the 土 (tǔ) radical',
+          fb: '境 (jìng) has the earth radical 土 (tǔ, place), used in 环境 (huánjìng, environment). "Clean" is 干净 (gānjìng).' }
+      ],
+      skipFb: '干净 (gānjìng, clean) uses 净 (jìng, ice radical 冫 liǎngdiǎnshuǐ). Contrast with 安静 (ānjìng, quiet) and 环境 (huánjìng, environment).'
+    },
+    {
+      kind: 'order', dest: 'retest', grammarId: 'G3-067', showPinyin: false,
+      skillHeader: 'Grammar',
+      instruction: 'Arrange the words into a 把 (bǎ) sentence',
+      revealPinyin: 'Qǐng bǎ shǒujī fàng zài zhuōzi shàng.',
+      revealEnglish: 'Please put your phone on the table.',
+      pool: ['手机', '把', '桌子上', '请', '放在'],
+      correctOrder: ['请', '把', '手机', '放在', '桌子上'],
+      rightTitle: 'Clean 把 (bǎ) word order!',
+      rightFb: '把 (bǎ) sentence: Subject + 把 (bǎ) + Object (手机 shǒujī) + Verb + 在/到 (zài/dào) + Place (放在桌子上 fàng zài zhuōzi shàng).',
+      wrongTitle: 'Check 把 (bǎ) + Object + Verb + 在 (zài)',
+      wrongFb: 'A 把 (bǎ) sentence puts the object right after 把 (bǎ) and the location after 放在 (fàng zài): 请把手机放在桌子上 (Qǐng bǎ shǒujī fàng zài zhuōzi shàng).',
+      skipFb: '把 (bǎ) sentence: 请 (qǐng) + 把 (bǎ) + 手机 (shǒujī) + 放在 (fàng zài) + 桌子上 (zhuōzi shàng).'
+    }
+  ]
+};
+function quizLevelOf() {
+  var lv = testMeReadLevel(TESTME_PROFILE_LEVEL);
+  return QUESTIONS_BY_LEVEL[lv] ? lv : TESTME_PROFILE_LEVEL;
+}
 class Component extends DCLogic {
   constructor(p) {
     super(p);
-    this.state = { idx: 0, picked: null, skipped: false, orderPicked: [], orderChecked: false, saved: {} };
+    this.unwatchLevel = null;
+    this.unwatchSize = null;
+    this.state = {
+      level: quizLevelOf(),
+      quizSize: testMeReadQuizSize(),
+      idx: 0, picked: null, skipped: false, orderPicked: [], orderChecked: false, saved: {}
+    };
     this.dontKnow = () => this.setState({ picked: -1, skipped: true, orderChecked: true });
     this.nextQ = () => this.setState({ idx: this.state.idx + 1, picked: null, skipped: false, orderPicked: [], orderChecked: false });
     this.clearOrder = () => this.setState({ orderPicked: [] });
@@ -232,9 +554,23 @@ class Component extends DCLogic {
       this.setState({ saved: next });
     };
   }
+  componentDidMount() {
+    var self = this;
+    this.unwatchLevel = watchSession('testMe.level', function () {
+      self.setState({ level: quizLevelOf(), idx: 0, picked: null, skipped: false, orderPicked: [], orderChecked: false, saved: {} });
+    });
+    this.unwatchSize = watchSession('testMe.quizSize', function () {
+      self.setState({ quizSize: testMeReadQuizSize() });
+    });
+  }
+  componentWillUnmount() {
+    if (this.unwatchLevel) this.unwatchLevel();
+    if (this.unwatchSize) this.unwatchSize();
+  }
   renderVals() {
     var self = this, st = this.state;
-    var q = QUESTIONS[st.idx];
+    var questions = QUESTIONS_BY_LEVEL[st.level];
+    var q = questions[st.idx];
     var isMcq = q.kind === 'mcq';
     var isOrder = q.kind === 'order';
     var answered = isMcq ? (st.picked !== null) : st.orderChecked;
@@ -256,10 +592,12 @@ class Component extends DCLogic {
         var bg = '#FFFFFF', border = '#EFE2DA', lBg = '#FFF0E6', lCol = '#A8451B', shadow = '0 2px 8px rgba(210,105,58,.06)';
         if (isRight) { bg = '#EEF9F3'; border = '#2FA36B'; lBg = '#2FA36B'; lCol = '#FFFFFF'; shadow = '0 4px 12px rgba(47,163,107,.16)'; }
         else if (isWrong) { bg = '#FDF0EF'; border = '#B5333A'; lBg = '#B5333A'; lCol = '#FFFFFF'; shadow = '0 4px 12px rgba(181,51,58,.14)'; }
+        var showMeta = answered || !!q.showOptPinyin;
         return {
-          letter: LETTERS[i], word: o.word, meta: o.pinyin + ' · ' + o.meaning,
+          letter: LETTERS[i], word: o.word,
+          meta: answered ? (o.pinyin + ' · ' + o.meaning) : o.pinyin,
           selected: selected, isRight: isRight, isWrong: isWrong,
-          showMeta: answered, bg: bg, border: border, letterBg: lBg, letterColor: lCol, shadow: shadow,
+          showMeta: showMeta, bg: bg, border: border, letterBg: lBg, letterColor: lCol, shadow: shadow,
           pick: function () { if (!answered) self.setState({ picked: i, skipped: false }); }
         };
       });
@@ -268,8 +606,9 @@ class Component extends DCLogic {
     var orderPool = [];
     if (isOrder) {
       placedTokens = st.orderPicked.map(function (w, i) {
+        var py = q.showPinyin && q.poolPy ? (q.poolPy[w] || '') : '';
         return {
-          word: w, aria: 'Remove ' + w,
+          word: w, py: py, hasPy: !!py, aria: 'Remove ' + w,
           remove: function () {
             if (answered) return;
             var next = st.orderPicked.slice();
@@ -280,11 +619,13 @@ class Component extends DCLogic {
       });
       orderPool = q.pool.map(function (w) {
         var used = st.orderPicked.indexOf(w) !== -1;
+        var py = q.showPinyin && q.poolPy ? (q.poolPy[w] || '') : '';
         return {
-          word: w, used: used,
+          word: w, py: py, hasPy: !!py, used: used,
           border: used ? '#E7DDD7' : '#EFE2DA',
           bg: used ? '#F8F4F1' : '#FFFFFF',
           col: used ? '#B0AABF' : '#2A2640',
+          pyCol: used ? '#B0AABF' : '#6B6680',
           cursor: (used || answered) ? 'default' : 'pointer',
           shadow: used ? 'none' : '0 2px 8px rgba(210,105,58,.07)',
           tap: function () {
@@ -308,17 +649,23 @@ class Component extends DCLogic {
       }
     }
     var saved = !!st.saved[st.idx];
-    var route = ROUTE_LABELS[q.dest];
+    var route = TESTME_ROUTE_LABELS[q.dest];
     var saveLabel = saved ? route.done : route.idle;
     var qNum = st.idx + 1;
-    var isLastLocal = st.idx === QUESTIONS.length - 1;
+    var isLastLocal = st.idx === questions.length - 1;
     var blankText = isMcq ? (answered ? q.options[q.correct].word : '____') : '';
     var fullOrderBuilt = isOrder && st.orderPicked.length === q.pool.length;
+    var showPromptPinyin = isMcq && !!q.showPinyin;
     return {
+      levelLabel: testMeLevelById(st.level).label,
       skillHeader: q.skillHeader,
-      progressText: qNum + ' / ' + QUIZ_TOTAL,
-      progressPct: Math.round((qNum / QUIZ_TOTAL) * 100) + '%',
+      progressText: qNum + ' / ' + st.quizSize,
+      progressPct: Math.round((qNum / st.quizSize) * 100) + '%',
       isMcq: isMcq, isOrder: isOrder,
+      showPromptPinyin: showPromptPinyin,
+      hidePromptPinyin: isMcq && !showPromptPinyin,
+      beforeTokens: q.beforeTokens || [],
+      afterTokens: q.afterTokens || [],
       beforeGap: q.beforeGap || '', afterGap: q.afterGap || '',
       hasGapPinyin: !!q.gapPinyin, gapPinyin: q.gapPinyin || '',
       blankText: blankText,

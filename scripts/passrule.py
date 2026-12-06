@@ -84,6 +84,75 @@ function headlineScore(bp, sections) {
   return bp.maxScore ? total : Math.round(total / sections.length);
 }
 """),
+ ('playRecorded', """// Plays a recorded clip at the given rate and calls done() when it ends. With no clip, or when the
+// browser blocks playback, it waits fallbackMs instead, so the button still resets. Returns cancel().
+function playRecorded(src, rate, fallbackMs, done) {
+  var el = null, timer = null, over = false;
+  function stop() {
+    if (timer) { clearTimeout(timer); timer = null; }
+    if (el) { el.onended = null; el.pause(); el = null; }
+  }
+  function finish() { if (over) return; over = true; stop(); done(); }
+  function fallback() { timer = setTimeout(finish, fallbackMs); }
+  if (!src || typeof Audio === 'undefined') {
+    fallback();
+  } else {
+    el = new Audio(src);
+    el.preservesPitch = true;
+    el.defaultPlaybackRate = rate;
+    el.playbackRate = rate;
+    el.onended = finish;
+    var started = el.play();
+    if (started && started.catch) started.catch(function () { if (!over && el) { el = null; fallback(); } });
+  }
+  return function cancel() { over = true; stop(); };
+}
+"""),
+ ('makeTrack', """// One recording that follows a player's own clock (syncTrack). Returns null when there is no recording
+// yet or no Audio support, and the player then runs silently on its timer.
+function makeTrack(src) {
+  if (!src || typeof Audio === 'undefined') return null;
+  var track = new Audio(src);
+  track.preservesPitch = true;
+  track.preload = 'auto';
+  return track;
+}
+"""),
+ ('syncTrack', """// Keeps the track in step with the player: plays from `sec` at `rate` while `playing`, pauses otherwise,
+// and seeks only when the two drift more than a second apart. If the browser blocks playback it stays silent.
+function syncTrack(track, playing, sec, rate) {
+  if (!track) return;
+  track.defaultPlaybackRate = rate;
+  track.playbackRate = rate;
+  if (!playing) { if (!track.paused) track.pause(); return; }
+  if (Math.abs(track.currentTime - sec) > 1.2) track.currentTime = sec;
+  else if (track.ended) return;
+  if (track.paused) {
+    var started = track.play();
+    if (started && started.catch) started.catch(function () {});
+  }
+}
+"""),
+ ('scheduleCues', """// Plays each cue's recording when the item clock (started at startMs) reaches cue.atSec, exam-style with
+// no controls. A cue without a recording is skipped. Returns cancel(). If the browser blocks playback it runs silent.
+function scheduleCues(cues, startMs) {
+  var timers = [], els = [];
+  cues.forEach(function (cue) {
+    if (!cue.src) return;
+    timers.push(setTimeout(function () {
+      if (typeof Audio === 'undefined') return;
+      var el = new Audio(cue.src);
+      els.push(el);
+      var started = el.play();
+      if (started && started.catch) started.catch(function () {});
+    }, Math.max(0, startMs + cue.atSec * 1000 - Date.now())));
+  });
+  return function cancel() {
+    timers.forEach(clearTimeout);
+    els.forEach(function (el) { el.pause(); });
+  };
+}
+"""),
  ('readSession', """// What an earlier screen picked (level, clip, topic, word…), handed over in browser storage under 'hskApp.<key>'
 // because every canvas screen keeps its own state (docs/code-standards.md §6 rule 2). Returns null when nothing
 // was picked or storage is blocked or unreadable; the screen then opens on its default.

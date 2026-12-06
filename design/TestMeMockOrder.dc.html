@@ -28,7 +28,7 @@ a{color:#A8451B}a:hover{color:#863512}
 </a>
 <div style="flex-grow: 1; display: flex; flex-direction: column; gap: 5px; min-width: 0">
 <div style="display: flex; justify-content: space-between; font-size: 11.5px; font-weight: 600">
-<span style="color: #A8451B; letter-spacing: .04em">HSK 5 · 阅读 第二部分</span>
+<span style="color: #A8451B; letter-spacing: .04em">{{levelLabel}} · 阅读 第二部分</span>
 <span style="color: #57526B">第 46–50 / {{examTotal}} 题</span>
 </div>
 <div style="height: 6px; border-radius: 3px; background: rgba(255,255,255,.72); overflow: hidden">
@@ -45,6 +45,15 @@ a{color:#A8451B}a:hover{color:#863512}
 <div role="status" style="background: #FDF0EF; border: 1.5px solid #B5333A; border-radius: 13px; padding: 8px 12px; font-size: 12px; font-weight: 600; color: #B5333A; text-align: center">Time’s up — section submitted</div>
 </sc-if>
 
+<sc-if value="{{skippedLevel}}" hint-placeholder-val="{{ false }}">
+<section style="background: #FFFFFF; border-radius: 22px; border: 1.5px solid #F1C4AC; padding: 20px 18px; display: flex; flex-direction: column; gap: 12px; box-shadow: 0 8px 24px rgba(210,105,58,.11)">
+<span style="font-family: 'Space Grotesk', sans-serif; font-size: 18px; font-weight: 600">Skipped in {{levelLabel}} mock</span>
+<p style="margin: 0; font-size: 13.5px; color: #57526B; line-height: 1.48">Paragraph ordering starts at HSK 5 (Reading Part 2) and is not part of the {{levelLabel}} exam.</p>
+<a href="{{skipHref}}" style="height: 48px; border-radius: 14px; background: #B5481B; color: #FFFFFF; text-decoration: none; display: flex; align-items: center; justify-content: center; font: 600 14.5px Inter, sans-serif">{{skipLabel}}</a>
+</section>
+</sc-if>
+
+<sc-if value="{{inFlow}}" hint-placeholder-val="{{ true }}">
 <section style="background: #FFFFFF; border-radius: 18px; border: 1.5px solid #F1C4AC; padding: 11px 14px; display: flex; flex-direction: column; gap: 8px; box-shadow: 0 6px 18px rgba(210,105,58,.10)">
 <span style="font-family: 'Noto Sans SC', sans-serif; font-size: 13px; font-weight: 600; color: #A8451B">将 A–E 排成通顺的短文</span>
 <div style="display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px">
@@ -79,43 +88,280 @@ a{color:#A8451B}a:hover{color:#863512}
 
 <div style="margin-top: auto; display: flex; gap: 10px">
 <button type="button" disabled="{{expired}}" onClick="{{resetOrder}}" style="height: 48px; flex: 1; border-radius: 14px; border: 1px solid #EED5C8; background: rgba(255,255,255,.9); font: 600 13.5px Inter, sans-serif; color: #2A2640; cursor: {{answerCursor}}">Reset order</button>
-<a href="TestMeMockWriteChar.dc.html" style="height: 48px; flex: 1.7; border-radius: 14px; background: #B5481B; color: #FFFFFF; text-decoration: none; display: flex; align-items: center; justify-content: center; font: 600 14.5px Inter, sans-serif; box-shadow: 0 5px 14px rgba(181,72,27,.22)">Next: Write char →</a>
+<a href="{{nextHref}}" style="height: 48px; flex: 1.7; border-radius: 14px; background: #B5481B; color: #FFFFFF; text-decoration: none; display: flex; align-items: center; justify-content: center; font: 600 14.5px Inter, sans-serif; box-shadow: 0 5px 14px rgba(181,72,27,.22)">{{nextLabel}}</a>
 </div>
+</sc-if>
 
 </div>
 </x-dc>
 <script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
-var EXAM_SECTIONS = [
-  { id: 'L', items: 35, min: 25 },
-  { id: 'R', items: 35, min: 35 },
-  { id: 'W', items: 2, min: 40 }
+// What an earlier screen picked (level, clip, topic, word…), handed over in browser storage under 'hskApp.<key>'
+// because every canvas screen keeps its own state (docs/code-standards.md §6 rule 2). Returns null when nothing
+// was picked or storage is blocked or unreadable; the screen then opens on its default.
+function readSession(key) {
+  try {
+    var raw = window.localStorage.getItem('hskApp.' + key);
+    return raw === null ? null : JSON.parse(raw);
+  } catch (e) {
+    return null;
+  }
+}
+// Calls onChange(value) when another screen changes the key while this one stays mounted (canvas view). Returns unwatch().
+function watchSession(key, onChange) {
+  if (typeof window === 'undefined' || !window.addEventListener) return function () {};
+  var listener = function (e) {
+    if (e.key === 'hskApp.' + key) onChange(readSession(key));
+  };
+  window.addEventListener('storage', listener);
+  return function () { window.removeEventListener('storage', listener); };
+}
+var TESTME_PROFILE_LEVEL = 3; // session fixture: set by Onboarding (the learner's level)
+var TESTME_LEVELS = [
+  { level: 1, label: 'HSK 1', words: 300 },
+  { level: 2, label: 'HSK 2', words: 500 },
+  { level: 3, label: 'HSK 3', words: 1000 },
+  { level: 4, label: 'HSK 4', words: 2000 },
+  { level: 5, label: 'HSK 5', words: 3600 },
+  { level: 6, label: 'HSK 6', words: 5400 },
+  { level: 7, label: 'HSK 7–9', words: 11000 }
 ];
-var EXAM_TOTAL = EXAM_SECTIONS.reduce(function (s, x) { return s + x.items; }, 0);
-var SECTION_ID = 'R';
-var SECTION_STARTED_SEC_AGO = 525; // demo fixture
-function sectionById(id) {
-  var s = EXAM_SECTIONS.find(function (x) { return x.id === id; });
+var TESTME_BLUEPRINTS = {
+  1: {
+    listenPlays: 2, transferMin: 3, computerOnly: false, readingPinyin: true,
+    pinyinRule: 'Pinyin shown',
+    pinyinDetail: 'Pinyin appears above printed Chinese, not on pictures.',
+    sections: [
+      { id: 'L', name: 'Listening', items: 20, min: 12, approx: true },
+      { id: 'R', name: 'Reading', items: 20, min: 20, approx: false }
+    ],
+    miniSections: [
+      { id: 'L', name: 'Listening', items: 6, min: 4, approx: true },
+      { id: 'R', name: 'Reading', items: 6, min: 6, approx: false }
+    ]
+  },
+  2: {
+    listenPlays: 2, transferMin: 3, computerOnly: false, readingPinyin: true,
+    pinyinRule: 'Pinyin shown',
+    pinyinDetail: 'Pinyin appears above all printed Chinese.',
+    sections: [
+      { id: 'L', name: 'Listening', items: 25, min: 17, approx: true },
+      { id: 'R', name: 'Reading', items: 25, min: 25, approx: false },
+      { id: 'W', name: 'Writing', items: 10, min: 10, approx: false }
+    ],
+    miniSections: [
+      { id: 'L', name: 'Listening', items: 7, min: 5, approx: true },
+      { id: 'R', name: 'Reading', items: 7, min: 7, approx: false },
+      { id: 'W', name: 'Writing', items: 3, min: 3, approx: false }
+    ]
+  },
+  3: {
+    listenPlays: 2, transferMin: 5, computerOnly: false, readingPinyin: false,
+    pinyinRule: 'Pinyin on character gaps only',
+    pinyinDetail: 'No pinyin in Listening, Reading, or sentences — only above character gaps.',
+    sections: [
+      { id: 'L', name: 'Listening', items: 30, min: 23, approx: true },
+      { id: 'R', name: 'Reading', items: 30, min: 30, approx: false },
+      { id: 'W', name: 'Writing', items: 10, min: 20, approx: false }
+    ],
+    miniSections: [
+      { id: 'L', name: 'Listening', items: 8, min: 6, approx: true },
+      { id: 'R', name: 'Reading', items: 8, min: 8, approx: false },
+      { id: 'W', name: 'Writing', items: 4, min: 6, approx: false }
+    ]
+  },
+  4: {
+    listenPlays: 1, transferMin: 5, computerOnly: false, readingPinyin: false,
+    pinyinRule: 'No pinyin',
+    pinyinDetail: 'No pinyin anywhere in the exam.',
+    sections: [
+      { id: 'L', name: 'Listening', items: 32, min: 20, approx: true },
+      { id: 'R', name: 'Reading', items: 32, min: 30, approx: false },
+      { id: 'W', name: 'Writing', items: 6, min: 25, approx: false }
+    ],
+    miniSections: [
+      { id: 'L', name: 'Listening', items: 8, min: 5, approx: true },
+      { id: 'R', name: 'Reading', items: 8, min: 8, approx: false },
+      { id: 'W', name: 'Writing', items: 3, min: 8, approx: false }
+    ]
+  },
+  5: {
+    listenPlays: 1, transferMin: 5, computerOnly: false, readingPinyin: false,
+    pinyinRule: 'No pinyin',
+    pinyinDetail: 'No pinyin anywhere in the exam.',
+    sections: [
+      { id: 'L', name: 'Listening', items: 35, min: 25, approx: true },
+      { id: 'R', name: 'Reading', items: 35, min: 35, approx: false },
+      { id: 'W', name: 'Writing', items: 2, min: 40, approx: false }
+    ],
+    miniSections: [
+      { id: 'L', name: 'Listening', items: 9, min: 7, approx: true },
+      { id: 'R', name: 'Reading', items: 9, min: 9, approx: false },
+      { id: 'W', name: 'Writing', items: 2, min: 12, approx: false }
+    ]
+  },
+  6: {
+    listenPlays: 1, transferMin: 5, computerOnly: false, readingPinyin: false,
+    pinyinRule: 'No pinyin',
+    pinyinDetail: 'No pinyin anywhere in the exam.',
+    sections: [
+      { id: 'L', name: 'Listening', items: 40, min: 30, approx: true },
+      { id: 'R', name: 'Reading', items: 40, min: 40, approx: false },
+      { id: 'W', name: 'Writing', items: 2, min: 45, approx: false }
+    ],
+    miniSections: [
+      { id: 'L', name: 'Listening', items: 10, min: 8, approx: true },
+      { id: 'R', name: 'Reading', items: 10, min: 10, approx: false },
+      { id: 'W', name: 'Writing', items: 2, min: 14, approx: false }
+    ]
+  },
+  7: {
+    listenPlays: 1, transferMin: 0, computerOnly: true, readingPinyin: false,
+    pinyinRule: 'No pinyin',
+    pinyinDetail: 'No pinyin anywhere in the exam.',
+    sections: [
+      { id: 'L', name: 'Listening', items: 40, min: 33, approx: true },
+      { id: 'R', name: 'Reading', items: 40, min: 50, approx: false },
+      { id: 'W', name: 'Writing', items: 2, min: 55, approx: false },
+      { id: 'T', name: 'Translation', items: 4, min: 42, approx: true },
+      { id: 'S', name: 'Speaking', items: 5, min: 20, approx: true }
+    ],
+    miniSections: [
+      { id: 'L', name: 'Listening', items: 10, min: 9, approx: true },
+      { id: 'R', name: 'Reading', items: 10, min: 13, approx: false },
+      { id: 'W', name: 'Writing', items: 1, min: 14, approx: false },
+      { id: 'T', name: 'Translation', items: 2, min: 9, approx: true },
+      { id: 'S', name: 'Speaking', items: 1, min: 5, approx: true }
+    ]
+  }
+};
+// Ordered mock screens per level following docs/hsk-exam-format.md §12; screens for question types absent at a level are skipped.
+var TESTME_MOCK_FLOWS = {
+  1: [
+    { file: 'TestMeMockListenPic.dc.html', label: 'Listening · Pictures' },
+    { file: 'TestMeMockListenText.dc.html', label: 'Listening · Q&A' },
+    { file: 'TestMeMockTransition.dc.html', label: 'Section break' },
+    { file: 'TestMeMockPicMatch.dc.html', label: 'Picture match' },
+    { file: 'TestMeMockReplyMatch.dc.html', label: 'Reply match' },
+    { file: 'TestMeMockWordBank.dc.html', label: 'Word bank' },
+    { file: 'TestMeMockReading.dc.html', label: '★ Reading' },
+    { file: 'TestMeMockResults.dc.html', label: 'Score report' }
+  ],
+  2: [
+    { file: 'TestMeMockListenPic.dc.html', label: 'Listening · Pictures' },
+    { file: 'TestMeMockListenText.dc.html', label: 'Listening · Dialogue' },
+    { file: 'TestMeMockTransition.dc.html', label: 'Section break' },
+    { file: 'TestMeMockPicMatch.dc.html', label: 'Picture match' },
+    { file: 'TestMeMockWordBank.dc.html', label: 'Word bank' },
+    { file: 'TestMeMockReplyMatch.dc.html', label: 'Reply match' },
+    { file: 'TestMeMockReading.dc.html', label: '★ Reading' },
+    { file: 'TestMeMockWriteChar.dc.html', label: 'Write char' },
+    { file: 'TestMeMockResults.dc.html', label: 'Score report' }
+  ],
+  3: [
+    { file: 'TestMeMockListenText.dc.html', label: 'Listening · Passages' },
+    { file: 'TestMeMockTransition.dc.html', label: 'Section break' },
+    { file: 'TestMeMockReplyMatch.dc.html', label: 'Reply match' },
+    { file: 'TestMeMockWordBank.dc.html', label: 'Word bank' },
+    { file: 'TestMeMockReading.dc.html', label: '★ Reading' },
+    { file: 'TestMeMockWriteChar.dc.html', label: 'Write char' },
+    { file: 'TestMeMockWriteSentence.dc.html', label: 'Photo sentence' },
+    { file: 'TestMeMockResults.dc.html', label: 'Score report' }
+  ],
+  4: [
+    { file: 'TestMeMockListenText.dc.html', label: 'Listening · Passages' },
+    { file: 'TestMeMockTransition.dc.html', label: 'Section break' },
+    { file: 'TestMeMockWordBank.dc.html', label: 'Word bank' },
+    { file: 'TestMeMockReading.dc.html', label: '★ Reading' },
+    { file: 'TestMeMockWriteSentence.dc.html', label: 'Photo sentence' },
+    { file: 'TestMeMockEssay.dc.html', label: 'Composition' },
+    { file: 'TestMeMockResults.dc.html', label: 'Score report' }
+  ],
+  5: [
+    { file: 'TestMeMockListenText.dc.html', label: 'Listening · Passages' },
+    { file: 'TestMeMockTransition.dc.html', label: 'Section break' },
+    { file: 'TestMeMockOrder.dc.html', label: 'Ordering' },
+    { file: 'TestMeMockReading.dc.html', label: '★ Reading' },
+    { file: 'TestMeMockEssay.dc.html', label: 'Composition' },
+    { file: 'TestMeMockResults.dc.html', label: 'Score report' }
+  ]
+};
+function testMeLevelById(id) {
+  var l = TESTME_LEVELS.find(function (x) { return x.level === id; });
+  if (!l) throw new Error('Unknown HSK level: ' + id);
+  return l;
+}
+function testMeReadLevel(fallback) {
+  var raw = readSession('testMe.level');
+  var fb = fallback !== undefined ? fallback : TESTME_PROFILE_LEVEL;
+  return (typeof raw === 'number' && TESTME_BLUEPRINTS[raw]) ? raw : fb;
+}
+function testMeReadMockLength() {
+  return readSession('testMe.mockLength') === 'mini' ? 'mini' : 'full';
+}
+function testMeActiveSections(level, length) {
+  var bp = TESTME_BLUEPRINTS[level];
+  if (!bp) throw new Error('Unknown HSK level: ' + level);
+  return length === 'mini' ? bp.miniSections : bp.sections;
+}
+function testMeSumItems(secs) {
+  return secs.reduce(function (sum, s) { return sum + s.items; }, 0);
+}
+function testMeSectionById(secs, id) {
+  var s = secs.find(function (x) { return x.id === id; });
   if (!s) throw new Error('Unknown exam section: ' + id);
   return s;
 }
-function remainingSeconds(deadline, now) {
+function testMeMockNav(level, file) {
+  var flow = TESTME_MOCK_FLOWS[level];
+  if (!flow) throw new Error('No mock flow for HSK level: ' + level);
+  var idx = -1;
+  for (var i = 0; i < flow.length; i++) {
+    if (flow[i].file === file) { idx = i; break; }
+  }
+  if (idx === -1) {
+    return {
+      inFlow: false,
+      firstHref: flow[0].file,
+      prevHref: 'TestMeMockIntro.dc.html',
+      prevLabel: 'Mock rules',
+      nextHref: flow[0].file,
+      nextLabel: 'Continue ' + testMeLevelById(level).label + ' mock →'
+    };
+  }
+  var prev = idx > 0 ? flow[idx - 1] : { file: 'TestMeMockIntro.dc.html', label: 'Mock rules' };
+  var next = idx < flow.length - 1 ? flow[idx + 1] : { file: 'TestMeMockResults.dc.html', label: 'Score report' };
+  return {
+    inFlow: true,
+    firstHref: flow[0].file,
+    prevHref: prev.file,
+    prevLabel: prev.label,
+    nextHref: next.file,
+    nextLabel: next.file === 'TestMeMockResults.dc.html' ? 'Submit & view score report' : ('Next: ' + next.label + ' →')
+  };
+}
+function testMeRemainingSec(deadline, now) {
   return Math.max(0, Math.ceil((deadline - now) / 1000));
 }
-function fmtDuration(sec) {
+function testMeFmtDuration(sec) {
   var m = Math.floor(sec / 60);
   var s = sec % 60;
   return m + ':' + (s < 10 ? '0' : '') + s;
 }
-function timerStyle(secLeft) {
+function testMeTimerStyle(secLeft) {
   if (secLeft <= 60) return { bg: '#FDF0EF', border: '#B5333A', col: '#B5333A', stroke: '#B5333A' };
   if (secLeft <= 300) return { bg: '#FFF0E6', border: '#E07A4B', col: '#A8451B', stroke: '#B5481B' };
   return { bg: '#FFFFFF', border: '#F1C4AC', col: '#2A2640', stroke: '#B5481B' };
 }
+var SECTION_ID = 'R';
+var SECTION_STARTED_SEC_AGO = 525; // demo fixture
 class Component extends DCLogic {
   constructor(p) {
     super(p);
+    var lv = testMeReadLevel(5);
+    var len = testMeReadMockLength();
     var now = Date.now();
-    var section = sectionById(SECTION_ID);
+    var section = testMeSectionById(testMeActiveSections(lv, len), SECTION_ID);
+    var ago = Math.min(SECTION_STARTED_SEC_AGO, Math.max(0, section.min * 60 - 60));
     this.paragraphs = {
       A: '后来，随着市场需求不断变化，他们决定重新设计产品。',
       B: '新产品推出后，因为实用又环保，很快受到消费者欢迎。',
@@ -125,27 +371,47 @@ class Component extends DCLogic {
     };
     this.initial = ['A', 'B', 'C', 'D', 'E'];
     this.timer = null;
+    this.unwatchLevel = null;
+    this.unwatchLength = null;
     this.state = {
+      level: lv,
+      mockLength: len,
       order: ['A', 'B', 'C', 'D', 'E'],
-      deadline: now + (section.min * 60 - SECTION_STARTED_SEC_AGO) * 1000,
+      deadline: now + (section.min * 60 - ago) * 1000,
       now: now
     };
     this.resetOrder = () => {
-      if (remainingSeconds(this.state.deadline, Date.now()) === 0) return;
+      if (testMeRemainingSec(this.state.deadline, Date.now()) === 0) return;
       this.setState({ order: this.initial.slice() });
     };
+  }
+  resetFor(lv, len) {
+    var now = Date.now();
+    var section = testMeSectionById(testMeActiveSections(lv, len), SECTION_ID);
+    var ago = Math.min(SECTION_STARTED_SEC_AGO, Math.max(0, section.min * 60 - 60));
+    this.setState({ level: lv, mockLength: len, deadline: now + (section.min * 60 - ago) * 1000, now: now });
   }
   componentDidMount() {
     var self = this;
     this.timer = setInterval(function () {
       var now = Date.now();
-      if (remainingSeconds(self.state.deadline, now) === 0 && self.timer) { clearInterval(self.timer); self.timer = null; }
+      if (testMeRemainingSec(self.state.deadline, now) === 0 && self.timer) { clearInterval(self.timer); self.timer = null; }
       self.setState({ now: now });
     }, 1000);
+    this.unwatchLevel = watchSession('testMe.level', function () {
+      self.resetFor(testMeReadLevel(5), self.state.mockLength);
+    });
+    this.unwatchLength = watchSession('testMe.mockLength', function () {
+      self.resetFor(self.state.level, testMeReadMockLength());
+    });
   }
-  componentWillUnmount() { if (this.timer) { clearInterval(this.timer); this.timer = null; } }
+  componentWillUnmount() {
+    if (this.timer) { clearInterval(this.timer); this.timer = null; }
+    if (this.unwatchLevel) this.unwatchLevel();
+    if (this.unwatchLength) this.unwatchLength();
+  }
   swap(i, j) {
-    if (remainingSeconds(this.state.deadline, Date.now()) === 0) return;
+    if (testMeRemainingSec(this.state.deadline, Date.now()) === 0) return;
     if (j < 0 || j >= this.state.order.length) return;
     var next = this.state.order.slice();
     var tmp = next[i]; next[i] = next[j]; next[j] = tmp;
@@ -153,9 +419,15 @@ class Component extends DCLogic {
   }
   renderVals() {
     var self = this, st = this.state;
-    var secLeft = remainingSeconds(st.deadline, st.now);
+    var secs = testMeActiveSections(st.level, st.mockLength);
+    var examTotal = testMeSumItems(secs);
+    var inFlow = st.level === 5 || st.level === 7;
+    var nav = TESTME_MOCK_FLOWS[st.level] ? testMeMockNav(st.level, 'TestMeMockOrder.dc.html') : { nextHref: 'TestMeMockResults.dc.html', nextLabel: 'Score report' };
+    var skipHref = st.level === 1 ? 'TestMeMockResults.dc.html' : (st.level <= 3 ? 'TestMeMockWriteChar.dc.html' : 'TestMeMockReading.dc.html');
+    var skipLabel = 'Continue ' + testMeLevelById(st.level).label + ' mock →';
+    var secLeft = testMeRemainingSec(st.deadline, st.now);
     var expired = secLeft === 0;
-    var tSt = timerStyle(secLeft);
+    var tSt = testMeTimerStyle(secLeft);
     var slots = st.order.map(function (letter, i) {
       return { qNum: 46 + i, letter: letter };
     });
@@ -178,12 +450,19 @@ class Component extends DCLogic {
       };
     });
     return {
-      examTotal: EXAM_TOTAL,
-      progressPct: Math.round((50 / EXAM_TOTAL) * 100) + '%',
-      sectionTimer: fmtDuration(secLeft),
+      levelLabel: testMeLevelById(st.level).label,
+      inFlow: inFlow,
+      skippedLevel: !inFlow,
+      skipHref: skipHref,
+      skipLabel: skipLabel,
+      nextHref: nav.nextHref,
+      nextLabel: nav.nextLabel,
+      examTotal: examTotal,
+      progressPct: Math.min(100, Math.round((50 / examTotal) * 100)) + '%',
+      sectionTimer: testMeFmtDuration(secLeft),
       timerBg: tSt.bg, timerBorder: tSt.border, timerCol: tSt.col, timerStroke: tSt.stroke,
       expired: expired,
-      answerCursor: expired ? 'default' : 'pointer', // answers are frozen once the section is submitted
+      answerCursor: expired ? 'default' : 'pointer',
       slots: slots,
       cards: cards,
       resetOrder: this.resetOrder

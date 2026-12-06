@@ -43,10 +43,16 @@ ListeningReview.dc.html ──► ListeningPlayer.dc.html ("Listen again")
 
 | Screen | File | Role | Links Out |
 |---|---|---|---|
-| **Entry** | `design/Listening.dc.html` | Dropdown `LevelPicker` (levels `1..7`; HSK 1–3 selectable for an HSK 3 learner; tapping locked HSK 4–7 opens a non-dead-end unlock notice linking to `TestMe.dc.html` and `ProfilePreview.dc.html` for `HSK N+1`), level-accurate clip-type tabs (L1), clean clip cards showing `type · length · questions` (e.g. `Dialogue · 0:42 · 3 questions`) plus status (no exam-part chips or duplicate speaker rows), and `Review missed clips`. | Back → `Main.dc.html`; Clip card → `ListeningPlayer.dc.html`; Review missed clips → `ListeningReview.dc.html`; Unlock notice → `TestMe.dc.html` / `ProfilePreview.dc.html` |
-| **Player** | `design/ListeningPlayer.dc.html` | Clean title header (no exam-part or line-count chips), one-line **Exam conditions** switch (`Plays twice · no pause or text` at HSK 1–3; `Plays once · no pause or text` at HSK 4+), dynamic line-segmented waveform (derived from `clip.lines.length`), `Play/Pause` (`Playing…` status), `0.75× / 1×` speed toggle, `Line` replay, and one progressive transcript disclosure control (`Show Hanzi` → `Add Pinyin` → `Add English` → `Hide transcript`, `aria-expanded`, plus an early `Hide` button once expanded on Hanzi/Pinyin so hiding never forces revealing English). | Back → `Listening.dc.html`; Primary CTA → `ListeningQuiz.dc.html` |
-| **Questions** | `design/ListeningQuiz.dc.html` | Comprehension quiz mixing exam-shaped questions (spoken `问：…`, 3 Chinese-only printed options A–C with no pinyin at HSK 3; no exam-part chips) and teaching comprehension questions; inherits `Exam conditions` from `ListeningPlayer` (fixture constant `EXAM_MODE` in prototype; no duplicate `Exam` toggle); inline mini audio bar shows `0.75× / 1×` in Practice mode or a plays-left indicator (`2 plays left` at HSK 1–3, `1 play left` at HSK 4+) that resets per question on Next; instant feedback quotes the evidence line from `clip.lines` with matching tone-marked pinyin and the plain Chinese grammar pattern (no rendered `grammar.json` IDs). | Back → `ListeningPlayer.dc.html`; Final CTA (unlocked after answering final question) → `ListeningReview.dc.html` |
-| **Review** | `design/ListeningReview.dc.html` | Score summary computed from `clip` + `attempt` (missed-phrase pill when >0 missed, or the `docs/srs.md` next-review line on `3/3`; no `No transcript used` pill), transcript showing Hanzi + tone-marked Pinyin by default with English tucked behind an **`English`** disclosure button (`aria-expanded` / `aria-controls`, collapsed by default), `All / Missed` filter (hidden when `0` missed), badges only on missed lines (`Missed · Q2`; no `Context` / `Caught` pills or exam-part headers), inline `<mark>` highlighting via `evidenceRange` (no duplicate `zh` slices stored), timed per-line audio replay (`Playing…`), plain-pattern explanation cards shown for every missed question (with or without `evidenceRange`), and `docs/srs.md` due interval. | Back → `Listening.dc.html`; Secondary CTA → `Listening.dc.html` (`All clips`); Primary CTA → `ListeningPlayer.dc.html` |
+| **Entry** | `design/Listening.dc.html` | Dropdown `LevelPicker` (levels `1..7`; defaults to `PROFILE_LEVEL = 3`; HSK 1–3 selectable for an HSK 3 learner; tapping locked HSK 4–7 opens a non-dead-end unlock notice linking to `TestMe.dc.html` and `ProfilePreview.dc.html` for `HSK N+1`), level-accurate clip-type tabs (L1), clip cards derived from `LISTENING_CLIPS` showing `type · length · questions` plus status (tapping writes `writeSession('listening.clip', clipId)`), and `Review missed clips` (writes `writeSession('listening.clip', missedClipId)`). | Back → `Main.dc.html`; Clip card → `ListeningPlayer.dc.html`; Review missed clips → `ListeningReview.dc.html`; Unlock notice → `TestMe.dc.html` / `ProfilePreview.dc.html` |
+| **Player** | `design/ListeningPlayer.dc.html` | Reads and watches `listening.clip` (default `'hsk3-dialogue-cafe'`). Clean title header (`LISTEN · HSK N`), one-line **Exam conditions** switch (`Plays twice · no pause or text` at HSK 1–3; `Plays once · no pause or text` at HSK 4+), dynamic line-segmented waveform (derived from `clip.lines.length`), `Play/Pause` (`Playing…` status; plays recorded audio when present or runs silently on its timer when `clip.audio` is `null`), `0.75× / 1×` speed toggle, `Line` replay, and one progressive transcript disclosure control (`Show Hanzi` → `Add Pinyin` → `Add English` → `Hide transcript`, `aria-expanded`, plus early `Hide`). | Back → `Listening.dc.html`; Primary CTA → `ListeningQuiz.dc.html` (preserves `listening.clip`) |
+| **Questions** | `design/ListeningQuiz.dc.html` | Reads and watches `listening.clip` (default `'hsk3-dialogue-cafe'`). Comprehension quiz matching the clip's HSK level: HSK 1–2 show tone-marked pinyin above every printed Chinese option (and above the Practice prompt); HSK 3 shows Chinese-only options with no pinyin (plus an English teaching item on `hsk3-dialogue-cafe`). Inherits `Exam conditions` from `ListeningPlayer` (session fixture `EXAM_MODE = false`); inline mini audio bar plays the clip recording or runs silently on its timer, shows `0.75× / 1×` in Practice mode or a plays-left indicator (`2 plays left` at HSK 1–3, `1 play left` at HSK 4+) that resets per question on Next; instant feedback quotes the evidence line from `clip.lines` with tone-marked pinyin and the plain Chinese grammar pattern. | Back → `ListeningPlayer.dc.html` (preserves `listening.clip`); Final CTA (unlocked after answering final question) → `ListeningReview.dc.html` (preserves `listening.clip`) |
+| **Review** | `design/ListeningReview.dc.html` | Reads and watches `listening.clip` (default `'hsk3-dialogue-cafe'`). Score summary computed from `clip` + `ATTEMPT` (session fixture set by `ListeningQuiz.dc.html`), transcript showing Hanzi + tone-marked Pinyin by default with English tucked behind an **`English`** disclosure button (`aria-expanded` / `aria-controls`, collapsed by default), `All / Missed` filter (hidden when `0` missed), badges only on missed lines (`Missed · Q2`), inline `<mark>` highlighting via `evidenceRange`, timed per-line audio replay (`Playing…`, using `clip.audio.lines[id]` or timer fallback), plain-pattern explanation cards, and `docs/srs.md` due interval. | Back → `Listening.dc.html`; Secondary CTA → `Listening.dc.html` (`All clips`); Primary CTA → `ListeningPlayer.dc.html` (preserves `listening.clip`) |
+
+### 3.1 Session Handoff & Prototype Fixtures
+- **Handoff key:** `listening.clip` (stored via shared `writeSession` / `readSession` / `watchSession` from `scripts/passrule.py`, under `hskApp.listening.clip`).
+  - **Writers:** `Listening.dc.html` writes the tapped clip's `id` on every clip card (`ListeningPlayer.dc.html`) and on `Review missed clips` (`ListeningReview.dc.html`). `ListeningPlayer.dc.html`, `ListeningQuiz.dc.html` and `ListeningReview.dc.html` preserve the active `clipId` across every link between them (`Answer questions`, `Back to Player`, `See results & transcript`, `Listen again`).
+  - **Readers / watchers:** `ListeningPlayer.dc.html`, `ListeningQuiz.dc.html` and `ListeningReview.dc.html` read `listening.clip` on construction via `listeningClipIdFrom(...)` (validating against `LISTENING_CLIPS` and falling back to `'hsk3-dialogue-cafe'` when nothing valid was handed over) and subscribe with `watchSession('listening.clip', ...)` while mounted (unwatching on unmount). Lookups by id go through `listeningClipById(id)`, which throws on an unknown id.
+- **Session fixtures:** `PROFILE_LEVEL = 3` (`Listening.dc.html`, set by Onboarding), `EXAM_MODE = false` (`ListeningQuiz.dc.html`, set by `ListeningPlayer.dc.html`), and `ATTEMPT` (`ListeningReview.dc.html`, set by `ListeningQuiz.dc.html`).
 
 ---
 
@@ -58,7 +64,7 @@ ListeningReview.dc.html ──► ListeningPlayer.dc.html ("Listen again")
 - **Access rule (`docs/architecture.md`, `docs/account.md` §4):** A learner may practise levels `1 .. highest_unlocked_level`. For the sample learner (`hsk_level = 3`, `highest_unlocked_level = 3`), levels `1–3` are selectable in `LevelPicker` and levels `4–7` appear locked with an unlock hint derived from `highest_unlocked_level`. Tapping a locked level never dead-ends: it opens a calm notice linking to `TestMe.dc.html` (take the HSK N mock) and, for `highest_unlocked_level + 1`, `ProfilePreview.dc.html` (read-only preview).
 
 ### 4.2 Canonical Clip Document (Single Source of Truth)
-Player, Questions, and Review all read one canonical `ClipDocument` (eliminating duplicate scripts, drifted fields, and pre-sliced highlight strings). Derived values — level label (`levels.byId(clip.level).label`), exam play count (`levels.exam(clip.level).listenPlays`: 2 for HSK 1–3, 1 for HSK 4–7–9), total duration (`lines[lines.length - 1].endSec`), and question count (`questions.length`) — are computed rather than stored on the clip:
+In the prototype, all four Listening screens share one master catalogue `LISTENING_CLIPS` in `scripts/units/listening.js` (synced by `scripts/passrule.py`), with helper units `listeningClipById`, `listeningClipIdFrom`, `listeningClipDurationSec`, `listeningClipsForLevel`, `listeningMakeTrack`, and `listeningSyncTrack`. Entry, Player, Questions, and Review all read the same canonical `ClipDocument` (eliminating per-screen clip copies, drifted fields, and pre-sliced highlight strings). Derived values — level label (`levels.byId(clip.level).label`), exam play count (`levels.exam(clip.level).listenPlays`: 2 for HSK 1–3, 1 for HSK 4–7–9), total duration (`lines[lines.length - 1].endSec`), and question count (`questions.length`) — are computed rather than stored on the clip. Each clip carries `audio`: `{ full, lines: { [lineId]: url } }` when recorded (currently `hsk3-dialogue-cafe`), or `null` when not yet recorded (in which case Player, Questions and Review run silently on their timers without errors):
 
 ```ts
 interface ClipDocument {
@@ -146,14 +152,42 @@ Every clip is built for the learner's target **HSK 3.0 (2025 syllabus)** level a
 
 ---
 
-## 6. Sample Clips (HSK 3 — 2025 Syllabus)
+## 6. Prototype Clips (HSK 1–3 — 2025 Syllabus)
 
-All three HSK 3 sample clips follow **L1** (two **6-turn dialogues** and one **short daily-life monologue**), **L2** (`≤ 300` characters each, ~175–180 chars/min), and **L4** (every single word and reading verified against `data/hsk/2025/hsk1.json`–`hsk3.json`, with zero HSK 4+ words or readings). Pinyin follows `data/hsk/2025/` tone-marked spellings (`búdàn`, `yíyàng`, `yìqǐ`, `búyòng`, `yíhuìr`, `yìdiǎnr`), with neutral tone on unstressed grammatical complements (`shuì bu hǎo`, `kànkan`, `xièxie`).
+All nine prototype clips across HSK 1, HSK 2, and HSK 3 live in `scripts/units/listening.js` (`LISTENING_CLIPS`) and are selectable from `Listening.dc.html`. Every word and reading in each level `N` clip and its quiz options is verified against `data/hsk/2025/hsk1.json` … `hskN.json`, with zero higher-level vocabulary. Pinyin uses tone marks with real tone changes (`yí`/`yì`, `bú`, neutral tones).
 
 **Verified non-standalone tokens (HSK 1–3):**
-- **Clip 1:** `咖啡店` (`咖啡` HSK 2 + `店` HSK 1), `杯` (HSK 1 borrowed classifier `G1-013`, from `杯子` HSK 1), `看看` (reduplication of `看` HSK 1). Zero HSK 4+ readings (`睡不好` replaces earlier `睡不着`, whose `zháo` reading is HSK 4).
-- **Clip 2:** `雨伞` (`雨` HSK 1 + `伞` HSK 3), `会议室` (`会议` HSK 3 + `室` HSK 3), `刮风` (`刮` HSK 3 + `风` HSK 3), `下大雨` (`下雨` HSK 1 + `大` HSK 1), `高铁票` (`高铁` HSK 3 + `票` HSK 2), and proper city name `上海` (`上` HSK 1 + `海` HSK 3).
-- **Clip 3:** `下大雨` (`下雨` HSK 1 + `大` HSK 1), `二十` (`二` HSK 1 + `十` HSK 1), and proper city name `上海`.
+- **HSK 1 (`hsk1-rest`):** `杯` (HSK 1 borrowed classifier `G1-013`, from `杯子` HSK 1).
+- **HSK 2 (`hsk2-subway`):** `地铁站` (`地铁` HSK 2 + `站` HSK 2).
+- **HSK 3 (`hsk3-dialogue-cafe`):** `咖啡店` (`咖啡` HSK 2 + `店` HSK 1), `杯` (`G1-013`), `看看` (reduplication of `看` HSK 1).
+- **HSK 3 (`hsk3-dialogue-office`):** `雨伞` (`雨` HSK 1 + `伞` HSK 3), `会议室` (`会议` HSK 3 + `室` HSK 3), `刮风` (`刮` HSK 3 + `风` HSK 3), `下大雨` (`下雨` HSK 1 + `大` HSK 1), `高铁票` (`高铁` HSK 3 + `票` HSK 2), proper city name `上海` (`上` HSK 1 + `海` HSK 3).
+- **HSK 3 (`hsk3-monologue-train`):** `下大雨` (`下雨` HSK 1 + `大` HSK 1), `二十` (`二` HSK 1 + `十` HSK 1), proper city name `上海`.
+
+### HSK 1 Clips (3 clips · short, slow ~3 chars/s, 3 Chinese options A–C with pinyin)
+
+1. **`hsk1-rest` — *At the restaurant* (`在饭店 · zài fàndiàn`)** · Dialogue · 4 turns · 31 hanzi · Est. `0:13`
+   - Lines: `[A]` `你好！你想吃什么？` (0–3s) · `[B]` `我要饺子和米饭。` (3–6s) · `[A]` `好的。你想喝茶吗？` (6–9s) · `[B]` `不喝茶，我要一杯水。谢谢！` (9–13s)
+   - Questions (pinyin shown above options): Q1 `问：男的想吃什么？` → **B `饺子和米饭`**; Q2 `问：男的要喝什么？` → **C `水`** (`evidenceRange [4, 9]` on line 4); Q3 `问：他们在哪儿？` → **A `饭店`**.
+2. **`hsk1-weather` — *Weather today* (`今天的天气 · jīntiān de tiānqì`)** · Phrases · 3 lines · 33 hanzi · Est. `0:12`
+   - Lines: `[A]` `今天上午不下雨，天气很好。` (0–4s) · `[A]` `中午有点儿热，我想喝冷水。` (4–8s) · `[A]` `明天会下雨，也会有点儿冷。` (8–12s)
+   - Questions (pinyin shown above options): Q1 `问：今天上午天气怎么样？` → **B `很好`**; Q2 `问：中午天气怎么样？` → **A `有点儿热`** (`evidenceRange [0, 6]` on line 2); Q3 `问：明天天气怎么样？` → **C `会下雨，有点儿冷`**.
+3. **`hsk1-fruit` — *Buying fruit* (`买水果 · mǎi shuǐguǒ`)** · Spoken Q&A · 4 lines · 39 hanzi · Est. `0:16`
+   - Lines: `[A]` `请问，这个苹果多少钱？` (0–4s) · `[B]` `不贵，三块钱一个，非常好吃。` (4–8s) · `[A]` `太好了！我要五个苹果。` (8–12s) · `[B]` `五个十五块钱。给您水果！` (12–16s)
+   - Questions (pinyin shown above options): Q1 `问：一个苹果多少钱？` → **A `三块钱`**; Q2 `问：女的要买几个苹果？` → **B `五个`** (`evidenceRange [4, 10]` on line 3); Q3 `问：五个苹果多少钱？` → **C `十五块钱`**.
+
+### HSK 2 Clips (3 clips · ~4 chars/s, 3 Chinese options A–C with pinyin)
+
+1. **`hsk2-subway` — *Taking the subway* (`坐地铁 · zuò dìtiě`)** · Dialogue · 4 turns · 67 hanzi · Est. `0:20`
+   - Lines: `[A]` `我们今天怎么去商场？坐公交车还是坐地铁？` (0–5s) · `[B]` `坐地铁吧。坐地铁比坐公交车快，也不远。` (5–10s) · `[A]` `地铁站离这里近吗？要走几分钟？` (10–14s) · `[B]` `很近，从门口走路五分钟就到了。我们现在出门吧！` (14–20s)
+   - Questions (pinyin shown above options): Q1 `问：他们今天要去哪儿？` → **B `商场`**; Q2 `问：男的为什么想坐地铁？` → **A `比公交车快`** (`evidenceRange [5, 14]` on line 2); Q3 `问：从门口走路到地铁站要几分钟？` → **A `五分钟`**.
+2. **`hsk2-way` — *Asking for directions* (`问路 · wèn lù`)** · Dialogue · 4 turns · 53 hanzi · Est. `0:18`
+   - Lines: `[A]` `不好意思，请问这儿旁边有药店吗？` (0–4s) · `[B]` `有。你从这条路往前走，到前面再往左走。` (4–9s) · `[A]` `药店在左边还是右边？` (9–13s) · `[B]` `在右边，就在一个饭馆后面，很好找。` (13–18s)
+   - Questions (pinyin shown above options): Q1 `问：女的想去哪儿？` → **B `药店`**; Q2 `问：男的让她到前面往哪边走？` → **A `往左走`** (`evidenceRange [11, 18]` on line 2); Q3 `问：药店在哪儿？` → **B `饭馆后面`**.
+3. **`hsk2-trip` — *A trip by plane* (`坐飞机去旅游 · zuò fēijī qù lǚyóu`)** · Monologue · 4 lines · 68 hanzi · Est. `0:24`
+   - Lines: `[N]` `我下个月要跟朋友一起坐飞机出国旅游。` (0–6s) · `[N]` `机票和酒店都已经准备好了，我真高兴！` (6–12s) · `[N]` `因为飞机早上八点飞，所以我们六点就去机场。` (12–18s) · `[N]` `希望那几天天气不错，我们都玩得很高兴。` (18–24s)
+   - Questions (pinyin shown above options): Q1 `问：他下个月要跟谁一起去旅游？` → **B `朋友`**; Q2 `问：他们为什么六点就去机场？` → **B `飞机早上八点飞`** (`evidenceRange [0, 9]` on line 3); Q3 `问：什么已经准备好了？` → **C `机票和酒店`**.
+
+### HSK 3 Clips (3 clips · ~5 chars/s, 3 Chinese-only options A–C without pinyin)
 
 ---
 
@@ -232,9 +266,7 @@ All three HSK 3 sample clips follow **L1** (two **6-turn dialogues** and one **s
 2. `问：火车现在几点开？` → A `十点十分` · B `十点二十分` · **C `十点半`** *(correct)* (Line 2, `G3-004` & `G3-018`)
 3. `问：有问题的话，大家应该去哪儿问？` → A `商店里面` · **B `三号门前面`** *(correct)* · C `车站外面` (Line 5, `G3-089` & `G3-011`)
 
-### Other Level Catalog Titles (Verified Against `data/hsk/2025/`)
-- **HSK 1 (selectable in prototype):** *At the restaurant* (`在饭店 · zài fàndiàn`, 2-turn dialogue, `HSK 1 · Listening 3`), *Weather today* (`今天的天气 · jīntiān de tiānqì`, short phrases, `HSK 1 · Listening 1`), *Buying fruit* (`买水果 · mǎi shuǐguǒ`, 1-speaker spoken questions, `HSK 1 · Listening 2`).
-- **HSK 2 (selectable in prototype):** *Taking the subway* (`坐地铁 · zuò dìtiě`, 4-turn dialogue, `HSK 2 · Listening 3`), *Asking for directions* (`问路 · wèn lù`, route dialogue, `HSK 2 · Listening 2`), *A trip by plane* (`坐飞机去旅游 · zuò fēijī qù lǚyóu`, teaching announcement — no exam part at HSK 2).
+### Planned Locked-Level Catalog Titles (HSK 4–7–9)
 - **HSK 4–7–9 (locked until unlocked by mock exam; planned library titles):**
   - **HSK 4:** *Job interview* (`工作面试 · gōngzuò miànshì`), *Online shopping* (`网上购物 · wǎngshang gòuwù`), *Office notice* (`公司通知 · gōngsī tōngzhī`).
   - **HSK 5:** *Discussing a project* (`讨论项目 · tǎolùn xiàngmù`), *Workplace expressions* (`职场表达 · zhíchǎng biǎodá`), *City traffic report* (`城市交通报告 · chéngshì jiāotōng bàogào`).
@@ -272,39 +304,58 @@ Calibrated to GF0025-2021 listening benchmarks (`docs/hsk-curriculum.md` L2) usi
 | **HSK 4** | Natural everyday Putonghua with conversational hesitations, light pauses, and subtle environmental cue where fitting | `stability: 0.55–0.65`, `similarity_boost: 0.75`, `style: 0.20–0.30` | Natural fillers/pauses (`嗯`, brief thinking beats); optional very subtle station/café EQ in post-processing |
 | **HSK 5–9** | Varied speaker ages and registers (interviewer, broadcast anchor, lecturer, panelist); mild regional Mandarin cadence and realistic speech dynamics | `stability: 0.45–0.55`, `similarity_boost: 0.75`, `style: 0.30–0.45` | Authentic discourse markers, occasional self-corrections, implied stance/irony, and mild northern/southern Mandarin cadence (intelligibility kept high) |
 
-### 7.4 Voice Casting & Exact HSK 3 Scripts to Voice
+### 7.4 Voice Casting & New Lines to Record (Prototype Audio Needs)
 
-| Voice Slot | Used In | Voice Profile |
-|---|---|---|
-| **Voice F1 (Female conversational)** | Clip 1 (Speaker A), Clip 2 (Speaker A) | Native Mandarin female, late 20s–30s, warm and clear |
-| **Voice M1 (Male conversational)** | Clip 1 (Speaker B), Clip 2 (Speaker B) | Native Mandarin male, late 20s–30s, relaxed and distinct from F1 |
-| **Voice M2 (Male announcer / narrator)** | Clip 3 (Station PA) + spoken `问：…` exam questions | Native Mandarin male, 30s–40s, calm, crisp broadcast diction |
+`hsk3-dialogue-cafe` (`在咖啡店`) is **already recorded** (full track + 6 per-line blobs wired in `LISTENING_CLIPS['hsk3-dialogue-cafe'].audio`) and needs **0 new characters**.
 
-Generate per-line segments (stitch with 600 ms inter-turn pause for Clips 1–2, 500 ms inter-sentence pause for Clip 3) plus individual spoken-question segments (`问：…`) for exam-shaped items:
+Voice mapping for all new recordings:
+- **Yun** — female, standard Beijing Mandarin (Speaker `A` in dialogues and single-speaker phrases)
+- **Zen** — male, standard Mandarin (Speaker `B` in dialogues and Speaker `N` in monologues / station PA)
 
-- **Clip 1 (`hsk3-dialogue-cafe`, 6 turns, F1/M1, 600 ms pause):**
-  1. `[F1]` `这里不但很安静，而且环境特别干净，我们坐在这儿吧。`
-  2. `[M1]` `好啊。你先看看菜单，想喝咖啡还是喝茶？`
-  3. `[F1]` `我点一杯绿茶吧。下午喝咖啡的话，我晚上就睡不好。`
-  4. `[M1]` `我跟你一样，也喝绿茶。再来两块蛋糕，怎么样？`
-  5. `[F1]` `太好了！喝完茶以后，你今天下午还有别的打算吗？`
-  6. `[M1]` `我们先去旁边的书店看看新书，然后一起去吃晚饭吧。`
-  - Spoken exam questions (`[M2]`): `问：他们最后决定喝什么？` · `问：女的为什么不喝咖啡？`
-- **Clip 2 (`hsk3-dialogue-office`, 6 turns, F1/M1, 600 ms pause):**
-  1. `[F1]` `你刚才看见我的雨伞了吗？我到处找都找不到。`
-  2. `[M1]` `是不是忘在会议室里了？上午开会的时候，你带着伞进去的。`
-  3. `[F1]` `对！我把伞放在桌子旁边了，开完会就忘记拿了。`
-  4. `[M1]` `外面已经开始刮风了，下午可能会下大雨，你快去拿吧。`
-  5. `[F1]` `谢谢你告诉我！明天去上海的高铁票你买好了吗？`
-  6. `[M1]` `早就买好了，手机上就能看。坐高铁虽然比坐飞机慢一点儿，可是更方便。`
-  - Spoken exam questions (`[M2]`): `问：女的在找什么？` · `问：她把东西忘在哪里了？` · `问：男的觉得坐高铁怎么样？`
-- **Clip 3 (`hsk3-monologue-train`, 5 sentences, M2, 500 ms pause):**
-  1. `[M2]` `大家好，请注意：今天因为下大雨，去上海的火车要晚二十分钟开。`
-  2. `[M2]` `这班火车应该十点十分开，现在十点半才开。`
-  3. `[M2]` `请大家带好自己的行李，先在三号门旁边休息一会儿，不用着急。`
-  4. `[M2]` `如果大家渴了，三号门旁边就有商店，可以买水和饮料。`
-  5. `[M2]` `如果还有其他问题，可以去三号门前面问我们。谢谢大家！`
-  - Spoken exam questions (`[M2]`): `问：去上海的火车为什么晚开？` · `问：火车现在几点开？` · `问：有问题的话，大家应该去哪儿问？`
+Every new line below is played as a stitched full clip in `ListeningPlayer.dc.html` & `ListeningQuiz.dc.html`, and as individual per-line replays in `ListeningReview.dc.html`. After recording, replace the estimated `startSec`/`endSec` per line and set `audio: { full, lines: { 1: ..., ... } }` in `scripts/units/listening.js`.
+
+| Clip (Level) | Line | Voice | Exact Text to Record | Chinese Chars | Screens Playing It |
+|---|---|---|---|---:|---|
+| `hsk1-rest` (HSK 1) | 1 | Yun | `你好！你想吃什么？` | 7 | ListeningPlayer, ListeningQuiz, ListeningReview |
+| `hsk1-rest` (HSK 1) | 2 | Zen | `我要饺子和米饭。` | 7 | ListeningPlayer, ListeningQuiz, ListeningReview |
+| `hsk1-rest` (HSK 1) | 3 | Yun | `好的。你想喝茶吗？` | 7 | ListeningPlayer, ListeningQuiz, ListeningReview |
+| `hsk1-rest` (HSK 1) | 4 | Zen | `不喝茶，我要一杯水。谢谢！` | 10 | ListeningPlayer, ListeningQuiz, ListeningReview |
+| `hsk1-weather` (HSK 1) | 1 | Yun | `今天上午不下雨，天气很好。` | 11 | ListeningPlayer, ListeningQuiz, ListeningReview |
+| `hsk1-weather` (HSK 1) | 2 | Yun | `中午有点儿热，我想喝冷水。` | 11 | ListeningPlayer, ListeningQuiz, ListeningReview |
+| `hsk1-weather` (HSK 1) | 3 | Yun | `明天会下雨，也会有点儿冷。` | 11 | ListeningPlayer, ListeningQuiz, ListeningReview |
+| `hsk1-fruit` (HSK 1) | 1 | Yun | `请问，这个苹果多少钱？` | 9 | ListeningPlayer, ListeningQuiz, ListeningReview |
+| `hsk1-fruit` (HSK 1) | 2 | Zen | `不贵，三块钱一个，非常好吃。` | 11 | ListeningPlayer, ListeningQuiz, ListeningReview |
+| `hsk1-fruit` (HSK 1) | 3 | Yun | `太好了！我要五个苹果。` | 9 | ListeningPlayer, ListeningQuiz, ListeningReview |
+| `hsk1-fruit` (HSK 1) | 4 | Zen | `五个十五块钱。给您水果！` | 10 | ListeningPlayer, ListeningQuiz, ListeningReview |
+| `hsk2-subway` (HSK 2) | 1 | Yun | `我们今天怎么去商场？坐公交车还是坐地铁？` | 18 | ListeningPlayer, ListeningQuiz, ListeningReview |
+| `hsk2-subway` (HSK 2) | 2 | Zen | `坐地铁吧。坐地铁比坐公交车快，也不远。` | 15 | ListeningPlayer, ListeningQuiz, ListeningReview |
+| `hsk2-subway` (HSK 2) | 3 | Yun | `地铁站离这里近吗？要走几分钟？` | 13 | ListeningPlayer, ListeningQuiz, ListeningReview |
+| `hsk2-subway` (HSK 2) | 4 | Zen | `很近，从门口走路五分钟就到了。我们现在出门吧！` | 21 | ListeningPlayer, ListeningQuiz, ListeningReview |
+| `hsk2-way` (HSK 2) | 1 | Yun | `不好意思，请问这儿旁边有药店吗？` | 14 | ListeningPlayer, ListeningQuiz, ListeningReview |
+| `hsk2-way` (HSK 2) | 2 | Zen | `有。你从这条路往前走，到前面再往左走。` | 16 | ListeningPlayer, ListeningQuiz, ListeningReview |
+| `hsk2-way` (HSK 2) | 3 | Yun | `药店在左边还是右边？` | 9 | ListeningPlayer, ListeningQuiz, ListeningReview |
+| `hsk2-way` (HSK 2) | 4 | Zen | `在右边，就在一个饭馆后面，很好找。` | 14 | ListeningPlayer, ListeningQuiz, ListeningReview |
+| `hsk2-trip` (HSK 2) | 1 | Zen | `我下个月要跟朋友一起坐飞机出国旅游。` | 17 | ListeningPlayer, ListeningQuiz, ListeningReview |
+| `hsk2-trip` (HSK 2) | 2 | Zen | `机票和酒店都已经准备好了，我真高兴！` | 15 | ListeningPlayer, ListeningQuiz, ListeningReview |
+| `hsk2-trip` (HSK 2) | 3 | Zen | `因为飞机早上八点飞，所以我们六点就去机场。` | 19 | ListeningPlayer, ListeningQuiz, ListeningReview |
+| `hsk2-trip` (HSK 2) | 4 | Zen | `希望那几天天气不错，我们都玩得很高兴。` | 17 | ListeningPlayer, ListeningQuiz, ListeningReview |
+| `hsk3-dialogue-office` (HSK 3) | 1 | Yun | `你刚才看见我的雨伞了吗？我到处找都找不到。` | 19 | ListeningPlayer, ListeningQuiz, ListeningReview |
+| `hsk3-dialogue-office` (HSK 3) | 2 | Zen | `是不是忘在会议室里了？上午开会的时候，你带着伞进去的。` | 24 | ListeningPlayer, ListeningQuiz, ListeningReview |
+| `hsk3-dialogue-office` (HSK 3) | 3 | Yun | `对！我把伞放在桌子旁边了，开完会就忘记拿了。` | 19 | ListeningPlayer, ListeningQuiz, ListeningReview |
+| `hsk3-dialogue-office` (HSK 3) | 4 | Zen | `外面已经开始刮风了，下午可能会下大雨，你快去拿吧。` | 22 | ListeningPlayer, ListeningQuiz, ListeningReview |
+| `hsk3-dialogue-office` (HSK 3) | 5 | Yun | `谢谢你告诉我！明天去上海的高铁票你买好了吗？` | 20 | ListeningPlayer, ListeningQuiz, ListeningReview |
+| `hsk3-dialogue-office` (HSK 3) | 6 | Zen | `早就买好了，手机上就能看。坐高铁虽然比坐飞机慢一点儿，可是更方便。` | 29 | ListeningPlayer, ListeningQuiz, ListeningReview |
+| `hsk3-monologue-train` (HSK 3) | 1 | Zen | `大家好，请注意：今天因为下大雨，去上海的火车要晚二十分钟开。` | 26 | ListeningPlayer, ListeningQuiz, ListeningReview |
+| `hsk3-monologue-train` (HSK 3) | 2 | Zen | `这班火车应该十点十分开，现在十点半才开。` | 18 | ListeningPlayer, ListeningQuiz, ListeningReview |
+| `hsk3-monologue-train` (HSK 3) | 3 | Zen | `请大家带好自己的行李，先在三号门旁边休息一会儿，不用着急。` | 26 | ListeningPlayer, ListeningQuiz, ListeningReview |
+| `hsk3-monologue-train` (HSK 3) | 4 | Zen | `如果大家渴了，三号门旁边就有商店，可以买水和饮料。` | 22 | ListeningPlayer, ListeningQuiz, ListeningReview |
+| `hsk3-monologue-train` (HSK 3) | 5 | Zen | `如果还有其他问题，可以去三号门前面问我们。谢谢大家！` | 23 | ListeningPlayer, ListeningQuiz, ListeningReview |
+
+**Totals (all 8 new clips, 34 lines):**
+- **HSK 1 (3 clips):** 103 Chinese characters (126 incl. punctuation)
+- **HSK 2 (3 clips):** 188 Chinese characters (214 incl. punctuation)
+- **HSK 3 (2 new clips):** 248 Chinese characters (280 incl. punctuation)
+- **Grand total:** **539 Chinese characters** (620 characters including punctuation) — within the 650-character budget.
 
 ### 7.5 Speed Variants (`1×` and `0.75×`)
 - **Normal (`1×`):** Generated at the level's Table 7.2 `speed` setting.
