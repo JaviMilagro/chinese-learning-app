@@ -34,7 +34,7 @@ a{color:#5B4FD9}a:hover{color:#3F35A8}
 <span style="font-family: 'Noto Sans SC', sans-serif; font-size: 13px; font-weight: 500; color: #5B4FD9; letter-spacing: .06em">对话 · duìhuà</span>
 <h1 style="margin: 0; font-family: 'Space Grotesk', Inter, sans-serif; font-size: 24px; font-weight: 600; line-height: 1.15">Talk To Me</h1>
 </div>
-<button type="button" onClick="{{toggleSettings}}" aria-expanded="{{showSettings}}" aria-label="Conversation settings" style="width: 44px; height: 44px; flex-shrink: 0; border-radius: 22px; border: 1px solid #E3E2F2; background: #FFFFFF; display: flex; align-items: center; justify-content: center; cursor: pointer; box-shadow: 0 2px 8px rgba(91,79,217,.10); padding: 0">
+<button type="button" onClick="{{toggleSettings}}" aria-expanded="{{showSettings}}" aria-controls="settings-sheet" aria-label="Conversation settings" style="width: 44px; height: 44px; flex-shrink: 0; border-radius: 22px; border: 1px solid #E3E2F2; background: #FFFFFF; display: flex; align-items: center; justify-content: center; cursor: pointer; box-shadow: 0 2px 8px rgba(91,79,217,.10); padding: 0">
 <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#5B4FD9" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.08a1.65 1.65 0 0 0 .92-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51h.08a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.08a1.65 1.65 0 0 0 1.51.92H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg>
 </button>
 </header>
@@ -51,7 +51,7 @@ a{color:#5B4FD9}a:hover{color:#3F35A8}
 <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="2" width="6" height="12" rx="3"></rect><path d="M5 10a7 7 0 0 0 14 0"></path><path d="M12 17v4M8 21h8"></path></svg>
 <span>Start talking</span>
 </a>
-<button type="button" onClick="{{toggleTopics}}" aria-expanded="{{showTopics}}" style="height: 48px; border-radius: 18px; border: 1.5px solid #D9D4FA; background: rgba(255,255,255,0.88); color: #453AB8; font: 600 14.5px Inter, sans-serif; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px; box-shadow: 0 4px 14px rgba(91,79,217,.08)">
+<button type="button" onClick="{{toggleTopics}}" aria-expanded="{{showTopics}}" aria-controls="topics-sheet" style="height: 48px; border-radius: 18px; border: 1.5px solid #D9D4FA; background: rgba(255,255,255,0.88); color: #453AB8; font: 600 14.5px Inter, sans-serif; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px; box-shadow: 0 4px 14px rgba(91,79,217,.08)">
 <span>Give me a topic</span>
 </button>
 </footer>
@@ -59,7 +59,7 @@ a{color:#5B4FD9}a:hover{color:#3F35A8}
 <sc-if value="{{showTopics}}" hint-placeholder-val="{{ false }}">
 <div style="position: absolute; inset: 0; z-index: 20; background: rgba(42,38,64,0.34); display: flex; flex-direction: column; justify-content: flex-end">
 <button type="button" onClick="{{closeSheets}}" aria-label="Close topics" style="flex-grow: 1; border: 0; background: transparent; cursor: pointer; padding: 0"></button>
-<section role="dialog" aria-modal="true" aria-label="Choose a topic" style="background: #FFFFFF; border-radius: 26px 26px 0 0; padding: 16px 18px 26px; max-height: 76%; display: flex; flex-direction: column; gap: 12px; box-shadow: 0 -10px 34px rgba(42,38,64,.18)">
+<section id="topics-sheet" role="dialog" aria-modal="true" aria-label="Choose a topic" style="background: #FFFFFF; border-radius: 26px 26px 0 0; padding: 16px 18px 26px; max-height: 76%; display: flex; flex-direction: column; gap: 12px; box-shadow: 0 -10px 34px rgba(42,38,64,.18)">
 <div style="display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-shrink: 0">
 <div style="display: flex; flex-direction: column; gap: 2px">
 <h2 style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 18px; font-weight: 600; color: #2A2640">Pick a topic</h2>
@@ -89,7 +89,7 @@ a{color:#5B4FD9}a:hover{color:#3F35A8}
 <sc-if value="{{showSettings}}" hint-placeholder-val="{{ false }}">
 <div style="position: absolute; inset: 0; z-index: 20; background: rgba(42,38,64,0.34); display: flex; flex-direction: column; justify-content: flex-end">
 <button type="button" onClick="{{closeSheets}}" aria-label="Close conversation settings" style="flex-grow: 1; border: 0; background: transparent; cursor: pointer; padding: 0"></button>
-<section role="dialog" aria-modal="true" aria-label="Conversation settings" style="background: #FFFFFF; border-radius: 26px 26px 0 0; padding: 16px 18px 26px; max-height: 82%; display: flex; flex-direction: column; gap: 14px; box-shadow: 0 -10px 34px rgba(42,38,64,.18)">
+<section id="settings-sheet" role="dialog" aria-modal="true" aria-label="Conversation settings" style="background: #FFFFFF; border-radius: 26px 26px 0 0; padding: 16px 18px 26px; max-height: 82%; display: flex; flex-direction: column; gap: 14px; box-shadow: 0 -10px 34px rgba(42,38,64,.18)">
 <div style="display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-shrink: 0">
 <h2 style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 18px; font-weight: 600; color: #2A2640">Conversation settings</h2>
 <button type="button" onClick="{{closeSheets}}" aria-label="Close conversation settings" style="width: 44px; height: 44px; margin: -6px -8px -6px 0; border-radius: 22px; border: 0; background: transparent; color: #5B4FD9; font: 600 20px Inter, sans-serif; cursor: pointer; display: flex; align-items: center; justify-content: center; padding: 0">×</button>
@@ -107,12 +107,17 @@ a{color:#5B4FD9}a:hover{color:#3F35A8}
 <span style="font-size: 12px; font-weight: 600; color: #6B6680; letter-spacing: .04em">HSK LEVEL · UP TO {{highestUnlockedUpper}}</span>
 <div role="radiogroup" aria-label="Choose HSK level" style="display: flex; flex-direction: column; gap: 6px">
 <sc-for list="{{levelOptions}}" as="lv" hint-placeholder-count="7">
-<button type="button" role="radio" onClick="{{lv.pick}}" aria-checked="{{lv.on}}" aria-disabled="{{lv.locked}}" style="min-height: 44px; padding: 8px 12px; border-radius: 12px; border: 1.5px solid {{lv.border}}; background: {{lv.bg}}; color: {{lv.color}}; font: 600 13.5px Inter, sans-serif; cursor: {{lv.cursor}}; display: flex; align-items: center; justify-content: space-between; gap: 8px; text-align: left">
+<button type="button" role="radio" onClick="{{lv.pick}}" aria-checked="{{lv.on}}" aria-disabled="{{lv.locked}}" style="min-height: 44px; width: 100%; box-sizing: border-box; padding: 8px 12px; border-radius: 12px; border: 1.5px solid {{lv.border}}; background: {{lv.bg}}; color: {{lv.color}}; font: 600 13.5px Inter, sans-serif; cursor: {{lv.cursor}}; display: flex; flex-direction: column; justify-content: center; gap: 4px; text-align: left">
+<div style="display: flex; align-items: center; justify-content: space-between; gap: 8px; width: 100%">
 <div style="display: flex; align-items: center; gap: 8px; min-width: 0">
 <span>{{lv.label}}</span>
 <span style="font-size: 11.5px; font-weight: 500; color: {{lv.subColor}}">{{lv.wordsText}}</span>
 </div>
-<span style="font-size: 11px; font-weight: 600; color: {{lv.badgeColor}}; flex-shrink: 0; text-align: right">{{lv.statusText}}</span>
+<span style="font-size: 11px; font-weight: 600; padding: 2px 7px; border-radius: 6px; background: {{lv.badgeBg}}; color: {{lv.badgeColor}}; flex-shrink: 0">{{lv.statusText}}</span>
+</div>
+<sc-if value="{{lv.locked}}" hint-placeholder-val="{{ false }}">
+<span style="font-size: 11.5px; font-weight: 500; color: #6B6680; line-height: 1.35">{{lv.lockHintText}}</span>
+</sc-if>
 </button>
 </sc-for>
 </div>
@@ -336,10 +341,12 @@ class Component extends DCLogic {
         locked: locked,
         bg: on ? '#5B4FD9' : locked ? '#F8F7FC' : '#F4F3FB',
         border: on ? '#5B4FD9' : locked ? '#ECEBF4' : '#DFDCF5',
-        color: on ? '#FFFFFF' : locked ? '#928DA6' : '#2A2640',
-        subColor: on ? 'rgba(255,255,255,0.82)' : locked ? '#A5A0B8' : '#6B6680',
-        badgeColor: on ? '#FFFFFF' : locked ? '#928DA6' : '#5B4FD9',
-        statusText: on ? 'Selected' : locked ? 'Locked · ' + lockHint(lv.level, HIGHEST_UNLOCKED, LEVELS) : 'Available',
+        color: on ? '#FFFFFF' : locked ? '#5E5973' : '#2A2640',
+        subColor: on ? 'rgba(255,255,255,0.90)' : '#6B6680',
+        badgeBg: on ? '#3F35A8' : locked ? '#ECEAF5' : '#E9E6FA',
+        badgeColor: on ? '#FFFFFF' : locked ? '#5E5973' : '#453AB8',
+        statusText: on ? 'Selected' : locked ? 'Locked' : 'Available',
+        lockHintText: locked ? lockHint(lv.level, HIGHEST_UNLOCKED, LEVELS) : '',
         cursor: locked ? 'not-allowed' : 'pointer',
         pick: function () {
           if (locked) {

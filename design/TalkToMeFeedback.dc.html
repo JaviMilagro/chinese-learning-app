@@ -162,10 +162,16 @@ var GRAMMAR_USED = [
   { grammarId: 'G3-082', pattern: '先……，再/然后…… (xiān…, zài/ránhòu…)', note: 'Used smoothly: 我们先看菜单，然后点了饺子 (wǒmen xiān kàn càidān, ránhòu diǎn le jiǎozi).' },
   { grammarId: 'G3-029', pattern: '或者 (huòzhě)', note: 'Understood and answered the drink choice naturally.' }
 ];
-var FIXES = [
-  { id: 'fix1', wrongZh: '两个米饭', wrongPy: 'liǎng gè mǐfàn', rightZh: '两碗米饭', rightPy: 'liǎng wǎn mǐfàn', note: 'Use 碗 (wǎn, bowl) instead of 个 (gè) for bowls of rice.', grammarId: 'G3-013' },
-  { id: 'fix2', wrongZh: '我不要很辣', wrongPy: 'wǒ búyào hěn là', rightZh: '不要太辣', rightPy: 'búyào tài là', note: 'Use 太 (tài, too) after 不要 (búyào) for "not too spicy".', grammarId: 'G1-015' }
-];
+var FIXES_BY_MODE = {
+  free: [
+    { id: 'fix1', wrongZh: '两个米饭', wrongPy: 'liǎng gè mǐfàn', rightZh: '两碗米饭', rightPy: 'liǎng wǎn mǐfàn', note: 'Use 碗 (wǎn, bowl) instead of 个 (gè) for bowls of rice.', grammarId: 'G3-013' },
+    { id: 'fix2', wrongZh: '那家饭馆的菜不很辣', wrongPy: 'nà jiā fànguǎn de cài bù hěn là', rightZh: '那家饭馆的菜不太辣', rightPy: 'nà jiā fànguǎn de cài bú tài là', note: 'In speech, 不太 (bú tài) is the natural way to say "not very"; 不很 sounds stiff.', grammarId: 'G1-015' }
+  ],
+  dining: [
+    { id: 'fix1', wrongZh: '两个米饭', wrongPy: 'liǎng gè mǐfàn', rightZh: '两碗米饭', rightPy: 'liǎng wǎn mǐfàn', note: 'Use 碗 (wǎn, bowl) instead of 个 (gè) for bowls of rice.', grammarId: 'G3-013' },
+    { id: 'fix2', wrongZh: '我不要很辣', wrongPy: 'wǒ búyào hěn là', rightZh: '不要太辣', rightPy: 'búyào tài là', note: 'Use 太 (tài, too) after 不要 (búyào) for "not too spicy".', grammarId: 'G1-015' }
+  ]
+};
 var PRACTICE_PHRASES = [
   { id: 'pr1', word: '饺子', pinyin: 'jiǎozi', reasonTag: 'asr_uncertain', note: 'Dumplings — needed a second try to transcribe.' },
   { id: 'pr2', word: '菜单', pinyin: 'càidān', reasonTag: 'used_help', note: 'Menu — looked up during the chat.' }
@@ -222,12 +228,14 @@ class Component extends DCLogic {
     var headerSub = topic
       ? topic.title + ' · ' + topic.zh + ' (' + topic.pinyin + ') · ' + DURATION_LABEL
       : '小雅 (Xiǎoyǎ) · ' + levelLabel + ' · ' + DURATION_LABEL;
-    var takeaway = TAKEAWAYS[topic ? topic.id : 'free'] || TAKEAWAYS.free;
+    var modeKey = topic ? topic.id : 'free';
+    var takeaway = TAKEAWAYS[modeKey] || TAKEAWAYS.free;
+    var activeFixes = FIXES_BY_MODE[modeKey] || FIXES_BY_MODE.free;
     var slowTag = fmtRate(SLOW_RATE);
     var grammarUsed = GRAMMAR_USED.map(function (g) {
       return { pattern: g.pattern, note: g.note };
     });
-    var fixes = FIXES.map(function (f) {
+    var fixes = activeFixes.map(function (f) {
       var on = st.playingId === f.id;
       return {
         wrongZh: f.wrongZh, wrongPy: f.wrongPy, rightZh: f.rightZh, rightPy: f.rightPy,
@@ -278,7 +286,7 @@ class Component extends DCLogic {
       headerSub: headerSub,
       takeaway: takeaway,
       slowTag: slowTag,
-      fixCount: FIXES.length,
+      fixCount: fixes.length,
       fixes: fixes,
       words: words,
       selectedCount: count,

@@ -51,7 +51,7 @@ a{color:#5B4FD9}a:hover{color:#3F35A8}
 </section>
 
 <div style="background: rgba(255,255,255,0.68); border: 1px solid #E3E2F2; border-radius: 18px; padding: 12px 14px; display: flex; flex-direction: column; gap: 4px">
-<span style="font-size: 11px; font-weight: 600; color: #6B6680; letter-spacing: .05em">LAST SAVED TURN · 5 TURNS KEPT</span>
+<span style="font-size: 11px; font-weight: 600; color: #6B6680; letter-spacing: .05em">LAST SAVED TURN · {{keptTurnsText}}</span>
 <span style="font-family: 'Noto Sans SC', sans-serif; font-size: 15px; font-weight: 500; color: #4A4560; line-height: 1.4">{{lastTurnZh}}</span>
 <span style="font-size: 12px; color: #6B6680">{{lastTurnPinyin}}</span>
 </div>
@@ -67,7 +67,9 @@ a{color:#5B4FD9}a:hover{color:#3F35A8}
 <span>Try again</span>
 </a>
 
+<sc-if value="{{canViewFeedback}}" hint-placeholder-val="{{ true }}">
 <a href="TalkToMeFeedback.dc.html" style="height: 48px; border-radius: 16px; background: #F5F4FC; border: 1px solid #DFDCF5; color: #2A2640; text-decoration: none; display: flex; align-items: center; justify-content: center; font: 600 14px Inter, sans-serif">End &amp; view feedback</a>
+</sc-if>
 </section>
 </div>
 </x-dc>
@@ -87,16 +89,23 @@ var ELAPSED_TIME = '02:18';
 var TOPICS = [
   { id: 'dining', zh: '点菜和外卖', pinyin: 'diǎncài hé wàimài', title: 'Ordering food & takeout', scene: 'Look over the menu and order lunch at a restaurant.', targetGrammarIds: ['G3-013', 'G3-029', 'G3-082'] }
 ];
-var LAST_TURNS = {
-  free: {
-    zh: '真不错！两碗米饭和饺子一定很好吃。那家饭馆的菜辣不辣？',
-    pinyin: 'Zhēn búcuò! Liǎng wǎn mǐfàn hé jiǎozi yídìng hěn hǎochī. Nà jiā fànguǎn de cài là bu là?'
-  },
-  dining: {
-    zh: '好的，绿茶。您还要别的饮料或者菜吗？',
-    pinyin: 'Hǎo de, lǜchá. Nín hái yào biéde yǐnliào huòzhě cài ma?'
-  }
+var SAVED_TURNS = { // session fixture: set by TalkToMeLive.dc.html
+  free: [
+    { speaker: 'agent', zh: '你好！最近怎么样？周末去哪儿玩了？', pinyin: 'Nǐ hǎo! Zuìjìn zěnmeyàng? Zhōumò qù nǎr wán le?' },
+    { speaker: 'user', zh: '周末我跟朋友去了一家新饭馆。', pinyin: 'Zhōumò wǒ gēn péngyou qù le yì jiā xīn fànguǎn.' },
+    { speaker: 'agent', zh: '听起来不错！你们点了什么菜？', pinyin: 'Tīng qǐlái búcuò! Nǐmen diǎn le shénme cài?' },
+    { speaker: 'user', zh: '我们先看菜单，然后点了饺子和两个米饭。', pinyin: 'Wǒmen xiān kàn càidān, ránhòu diǎn le jiǎozi hé liǎng gè mǐfàn.' },
+    { speaker: 'agent', zh: '真不错！两碗米饭和饺子一定很好吃。那家饭馆的菜辣不辣？', pinyin: 'Zhēn búcuò! Liǎng wǎn mǐfàn hé jiǎozi yídìng hěn hǎochī. Nà jiā fànguǎn de cài là bu là?' }
+  ],
+  dining: [
+    { speaker: 'agent', zh: '你好！欢迎！请问今天想先看菜单，还是马上点菜？', pinyin: 'Nǐ hǎo! Huānyíng! Qǐngwèn jīntiān xiǎng xiān kàn càidān, háishi mǎshàng diǎncài?' },
+    { speaker: 'user', zh: '我先看菜单，然后要十个饺子和两个米饭。', pinyin: 'Wǒ xiān kàn càidān, ránhòu yào shí gè jiǎozi hé liǎng gè mǐfàn.' },
+    { speaker: 'agent', zh: '好的，十个饺子，两碗米饭。您要喝绿茶或者别的饮料吗？', pinyin: 'Hǎo de, shí gè jiǎozi, liǎng wǎn mǐfàn. Nín yào hē lǜchá huòzhě biéde yǐnliào ma?' },
+    { speaker: 'user', zh: '我要喝绿茶。', pinyin: 'Wǒ yào hē lǜchá.' },
+    { speaker: 'agent', zh: '好的，绿茶。您还要别的饮料或者菜吗？', pinyin: 'Hǎo de, lǜchá. Nín hái yào biéde yǐnliào huòzhě cài ma?' }
+  ]
 };
+function plural(n, singular) { return n + ' ' + (n === 1 ? singular : singular + 's'); }
 function levelById(id) {
   var hit = LEVELS.find(function (l) { return l.level === id; });
   if (!hit) throw new Error('Unknown HSK level: ' + id);
@@ -189,7 +198,9 @@ class Component extends DCLogic {
   renderVals() {
     var levelLabel = levelById(SESSION_LEVEL).label;
     var topic = TOPIC_ID ? TOPICS.find(function (x) { return x.id === TOPIC_ID; }) || null : null;
-    var lastTurn = LAST_TURNS[topic ? topic.id : 'free'] || LAST_TURNS.free;
+    var turns = SAVED_TURNS[topic ? topic.id : 'free'] || SAVED_TURNS.free;
+    var lastTurn = turns.length ? turns[turns.length - 1] : { zh: '', pinyin: '' };
+    var learnerTurns = turns.filter(function (t) { return t.speaker === 'user'; }).length;
     return {
       setCanvas: this.setCanvas,
       hasTopic: !!topic,
@@ -198,8 +209,10 @@ class Component extends DCLogic {
       topicTitle: topic ? topic.title : '',
       topicZh: topic ? topic.zh : '',
       headerSub: topic ? topic.pinyin + ' · ' + levelLabel + ' · ' + ELAPSED_TIME : 'Xiǎoyǎ · ' + ELAPSED_TIME,
+      keptTurnsText: plural(turns.length, 'turn').toUpperCase() + ' KEPT',
       lastTurnZh: lastTurn.zh,
-      lastTurnPinyin: lastTurn.pinyin
+      lastTurnPinyin: lastTurn.pinyin,
+      canViewFeedback: learnerTurns >= 2
     };
   }
 }
