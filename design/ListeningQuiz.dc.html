@@ -101,6 +101,31 @@ a{color:#178067}a:hover{color:#11614E}
 </div>
 </x-dc>
 <script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+// HSK levels (level 7 is the combined HSK 7–9 paper) with their cumulative word counts (docs/hsk-curriculum.md).
+var LEVELS = [
+  { level: 1, label: 'HSK 1', words: 300 },
+  { level: 2, label: 'HSK 2', words: 500 },
+  { level: 3, label: 'HSK 3', words: 1000 },
+  { level: 4, label: 'HSK 4', words: 2000 },
+  { level: 5, label: 'HSK 5', words: 3600 },
+  { level: 6, label: 'HSK 6', words: 5400 },
+  { level: 7, label: 'HSK 7–9', words: 11000 }
+];
+function levelById(id) {
+  var hit = LEVELS.find(function (l) { return l.level === id; });
+  if (!hit) throw new Error('Unknown HSK level: ' + id);
+  return hit;
+}
+// Seconds as m:ss (84 -> 1:24).
+function fmtDuration(sec) {
+  var m = Math.floor(sec / 60), s = sec % 60;
+  return m + ':' + (s < 10 ? '0' : '') + s;
+}
+function fmtRate(rate) { return rate + '×'; }
+// "1 clip", "3 clips"; pass `many` for an irregular plural.
+function plural(n, one, many) {
+  return n + ' ' + (n === 1 ? one : (many || one + 's'));
+}
 // One recording that follows a player's own clock (syncTrack). Returns null when there is no recording
 // yet or no Audio support, and the player then runs silently on its timer.
 function makeTrack(src) {
@@ -921,41 +946,17 @@ function listeningClipIdFrom(v) {
 function listeningClipDurationSec(clip) {
   return clip.lines.length ? clip.lines[clip.lines.length - 1].endSec : 0;
 }
-var LEVELS = [
-  { level: 1, label: 'HSK 1', words: 300 },
-  { level: 2, label: 'HSK 2', words: 500 },
-  { level: 3, label: 'HSK 3', words: 1000 },
-  { level: 4, label: 'HSK 4', words: 2000 },
-  { level: 5, label: 'HSK 5', words: 3600 },
-  { level: 6, label: 'HSK 6', words: 5400 },
-  { level: 7, label: 'HSK 7–9', words: 11000 }
-];
 var SLOW_RATE = 0.75;
 var EXAM_GAP_SEC = 3;
 var EXAM_MODE = false; // session fixture: set by ListeningPlayer.dc.html
 var LETTERS = ['A', 'B', 'C', 'D'];
 
-function levelById(id) {
-  var lv = LEVELS.find(function (l) { return l.level === id; });
-  if (!lv) throw new Error('Unknown HSK level: ' + id);
-  return lv;
-}
 // docs/hsk-exam-format.md §9 & §12.3: HSK 1-3 play twice; HSK 4+ play once
 function examListenPlays(level) {
   return level <= 3 ? 2 : 1;
 }
-function fmtRate(rate) {
-  return rate + '×';
-}
 var SLOW_LABEL = fmtRate(SLOW_RATE);
 
-function fmtDuration(sec) {
-  var m = Math.floor(sec / 60), s = sec % 60;
-  return m + ':' + (s < 10 ? '0' : '') + s;
-}
-function plural(n, word) {
-  return n + ' ' + (n === 1 ? word : word + 's');
-}
 function buildEvidence(clip, q) {
   var lineById = function (id) {
     return clip.lines.find(function (l) { return l.id === id; });

@@ -1,15 +1,3 @@
-// @unit TESTME_PROFILE_LEVEL
-var TESTME_PROFILE_LEVEL = 3; // session fixture: set by Onboarding (the learner's level)
-// @unit TESTME_LEVELS
-var TESTME_LEVELS = [
-  { level: 1, label: 'HSK 1', words: 300 },
-  { level: 2, label: 'HSK 2', words: 500 },
-  { level: 3, label: 'HSK 3', words: 1000 },
-  { level: 4, label: 'HSK 4', words: 2000 },
-  { level: 5, label: 'HSK 5', words: 3600 },
-  { level: 6, label: 'HSK 6', words: 5400 },
-  { level: 7, label: 'HSK 7–9', words: 11000 }
-];
 // @unit TESTME_BLUEPRINTS
 var TESTME_BLUEPRINTS = {
   1: {
@@ -314,16 +302,10 @@ var TESTME_LAST_QUIZZES = {
     initialSent: { huozhe: true, jing: false, jueding: false }
   }
 };
-// @unit testMeLevelById
-function testMeLevelById(id) {
-  var l = TESTME_LEVELS.find(function (x) { return x.level === id; });
-  if (!l) throw new Error('Unknown HSK level: ' + id);
-  return l;
-}
 // @unit testMeReadLevel
 function testMeReadLevel(fallback) {
   var raw = readSession('testMe.level');
-  var fb = fallback !== undefined ? fallback : TESTME_PROFILE_LEVEL;
+  var fb = fallback !== undefined ? fallback : PROFILE_LEVEL;
   return (typeof raw === 'number' && TESTME_BLUEPRINTS[raw]) ? raw : fb;
 }
 // @unit testMeReadMockLength
@@ -380,7 +362,7 @@ function testMeMockNav(level, file) {
       prevHref: 'TestMeMockIntro.dc.html',
       prevLabel: 'Mock rules',
       nextHref: flow[0].file,
-      nextLabel: 'Continue ' + testMeLevelById(level).label + ' mock →'
+      nextLabel: 'Continue ' + levelById(level).label + ' mock →'
     };
   }
   var prev = idx > 0 ? flow[idx - 1] : { file: 'TestMeMockIntro.dc.html', label: 'Mock rules' };
@@ -394,16 +376,6 @@ function testMeMockNav(level, file) {
     nextLabel: next.file === 'TestMeMockResults.dc.html' ? 'Submit & view score report' : ('Next: ' + next.label + ' →')
   };
 }
-// @unit testMeRemainingSec
-function testMeRemainingSec(deadline, now) {
-  return Math.max(0, Math.ceil((deadline - now) / 1000));
-}
-// @unit testMeFmtDuration
-function testMeFmtDuration(sec) {
-  var m = Math.floor(sec / 60);
-  var s = sec % 60;
-  return m + ':' + (s < 10 ? '0' : '') + s;
-}
 // @unit testMeFmtElapsed
 function testMeFmtElapsed(sec) {
   var m = Math.floor(sec / 60);
@@ -415,8 +387,4 @@ function testMeTimerStyle(secLeft) {
   if (secLeft <= 60) return { bg: '#FDF0EF', border: '#B5333A', col: '#B5333A', stroke: '#B5333A' };
   if (secLeft <= 300) return { bg: '#FFF0E6', border: '#E07A4B', col: '#A8451B', stroke: '#B5481B' };
   return { bg: '#FFFFFF', border: '#F1C4AC', col: '#2A2640', stroke: '#B5481B' };
-}
-// @unit testMeCountHanzi
-function testMeCountHanzi(s) {
-  return (s || '').replace(/[^\u4e00-\u9fff]/g, '').length;
 }

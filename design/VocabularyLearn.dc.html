@@ -187,6 +187,49 @@ a{color:#1E5C99}a:hover{color:#164575}
 </div>
 </x-dc>
 <script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+// HSK levels (level 7 is the combined HSK 7–9 paper) with their cumulative word counts (docs/hsk-curriculum.md).
+var LEVELS = [
+  { level: 1, label: 'HSK 1', words: 300 },
+  { level: 2, label: 'HSK 2', words: 500 },
+  { level: 3, label: 'HSK 3', words: 1000 },
+  { level: 4, label: 'HSK 4', words: 2000 },
+  { level: 5, label: 'HSK 5', words: 3600 },
+  { level: 6, label: 'HSK 6', words: 5400 },
+  { level: 7, label: 'HSK 7–9', words: 11000 }
+];
+var PROFILE_LEVEL = 3; // session fixture: set by OnboardingLevel.dc.html (the learner's level; a level picked in a hub overrides it)
+function levelById(id) {
+  var hit = LEVELS.find(function (l) { return l.level === id; });
+  if (!hit) throw new Error('Unknown HSK level: ' + id);
+  return hit;
+}
+function fmtRate(rate) { return rate + '×'; }
+// "1 clip", "3 clips"; pass `many` for an irregular plural.
+function plural(n, one, many) {
+  return n + ' ' + (n === 1 ? one : (many || one + 's'));
+}
+function capitalize(s) { return s ? (s.charAt(0).toUpperCase() + s.slice(1)) : ''; }
+// docs/srs.md, Next review: round half up, 180-day cap, ease clamped 1.3..2.8; 'again' adds a lapse once learned.
+function srsSchedule(srs, rating) {
+  var r = srs.reps, iv = srs.intervalDays, e = srs.ease, l = srs.lapses || 0;
+  var round = function (x) { return Math.floor(x + 0.5); };
+  var cap = function (d) { return Math.min(180, d); };
+  var clampEase = function (x) { return Math.round(Math.min(2.8, Math.max(1.3, x)) * 100) / 100; };
+  if (rating === 'again') {
+    return { reps: 0, intervalDays: 1, ease: clampEase(e - 0.20), lapses: l + (r > 0 ? 1 : 0) };
+  }
+  if (rating === 'hard') {
+    var hardDays = r === 0 ? 1 : cap(Math.max(iv + 1, round(iv * 1.2)));
+    return { reps: r + 1, intervalDays: hardDays, ease: clampEase(e - 0.15), lapses: l };
+  }
+  var goodDays = r === 0 ? 2 : cap(Math.max(iv + 1, round(iv * e)));
+  if (rating === 'good') {
+    return { reps: r + 1, intervalDays: goodDays, ease: clampEase(e), lapses: l };
+  }
+  var easyDays = r === 0 ? 4 : cap(Math.max(goodDays + 1, round(iv * e * 1.3)));
+  return { reps: r + 1, intervalDays: easyDays, ease: clampEase(e + 0.15), lapses: l };
+}
+function formatDue(days) { return days === 1 ? 'tomorrow' : ('in ' + days + ' days'); }
 // Plays a recorded clip at the given rate and calls done() when it ends. With no clip, or when the
 // browser blocks playback, it waits fallbackMs instead, so the button still resets. Returns cancel().
 function playRecorded(src, rate, fallbackMs, done) {
@@ -239,16 +282,6 @@ function watchSession(key, onChange) {
   window.addEventListener('storage', listener);
   return function () { window.removeEventListener('storage', listener); };
 }
-var VOCAB_PROFILE_LEVEL = 3; // session fixture: set by Onboarding (the learner's level)
-var VOCAB_LEVELS = [
-  { level: 1, label: 'HSK 1', words: 300 },
-  { level: 2, label: 'HSK 2', words: 500 },
-  { level: 3, label: 'HSK 3', words: 1000 },
-  { level: 4, label: 'HSK 4', words: 2000 },
-  { level: 5, label: 'HSK 5', words: 3600 },
-  { level: 6, label: 'HSK 6', words: 5400 },
-  { level: 7, label: 'HSK 7–9', words: 11000 }
-];
 // Recorded clips (ElevenLabs, voice Yun, uploaded to the canvas), keyed by the Chinese text they say.
 // Lines without an entry run on playRecorded's fallback timer until recorded (docs/vocabulary.md §8).
 var VOCAB_AUDIO_SRC = {
@@ -660,13 +693,8 @@ var VOCAB_LEARN_ORDER = {
   2: ['站', '花', '旅游', '帮忙', '准备'],
   3: ['过去', '见面', '字典', '决定', '环境']
 };
-function vocabLevelById(id) {
-  var lv = VOCAB_LEVELS.find(function (l) { return l.level === id; });
-  if (!lv) throw new Error('Unknown HSK level: ' + id);
-  return lv;
-}
 function vocabLevelFrom(val) {
-  return (val === 1 || val === 2 || val === 3) ? val : VOCAB_PROFILE_LEVEL;
+  return (val === 1 || val === 2 || val === 3) ? val : PROFILE_LEVEL;
 }
 function vocabLookupCatalogWord(level, word) {
   var list = VOCAB_CATALOG_BY_LEVEL[level];
@@ -697,42 +725,12 @@ function vocabWordPickFrom(val) {
   }
   return null;
 }
-// docs/srs.md, Next review: round half up, 180-day cap, ease clamped 1.3..2.8
-function vocabSrsSchedule(srs, rating) {
-  var r = srs.reps, iv = srs.intervalDays, e = srs.ease, l = srs.lapses;
-  var round = function (x) { return Math.floor(x + 0.5); };
-  var cap = function (d) { return Math.min(180, d); };
-  var clampEase = function (x) { return Math.round(Math.min(2.8, Math.max(1.3, x)) * 100) / 100; };
-  if (rating === 'again') {
-    return { reps: 0, intervalDays: 1, ease: clampEase(e - 0.20), lapses: l + (r > 0 ? 1 : 0) };
-  }
-  if (rating === 'hard') {
-    var hardDays = r === 0 ? 1 : cap(Math.max(iv + 1, round(iv * 1.2)));
-    return { reps: r + 1, intervalDays: hardDays, ease: clampEase(e - 0.15), lapses: l };
-  }
-  var goodDays = r === 0 ? 2 : cap(Math.max(iv + 1, round(iv * e)));
-  if (rating === 'good') {
-    return { reps: r + 1, intervalDays: goodDays, ease: e, lapses: l };
-  }
-  var easyDays = r === 0 ? 4 : cap(Math.max(goodDays + 1, round(iv * e * 1.3)));
-  return { reps: r + 1, intervalDays: easyDays, ease: clampEase(e + 0.15), lapses: l };
-}
-function vocabFormatDue(days) {
-  return days === 1 ? 'tomorrow' : ('in ' + days + ' days');
-}
-function vocabCapFirst(str) {
-  return str ? (str.charAt(0).toUpperCase() + str.slice(1)) : '';
-}
-function vocabPlural(n, word) {
-  return n + ' ' + (n === 1 ? word : word + 's');
-}
 var BASE_AUDIO_MS = 1200;
 var SLOW_RATE = 0.75;
-function fmtRate(r) { return r + '×'; }
 // docs/vocabulary.md §4: Already know = schedule(new, 'easy'); Add to review = unrated entry due tomorrow
 function learnNextState(kind) {
   var fresh = { reps: 0, intervalDays: 0, ease: 2.5, lapses: 0 };
-  if (kind === 'known') return vocabSrsSchedule(fresh, 'easy');
+  if (kind === 'known') return srsSchedule(fresh, 'easy');
   return { reps: 0, intervalDays: 1, ease: 2.5, lapses: 0 };
 }
 
@@ -818,8 +816,8 @@ class Component extends DCLogic {
     var nextDecisions = Object.assign({}, this.state.decisions);
     nextDecisions[curIdx] = kind;
     var msg = kind === 'known'
-      ? (prev.word + ' (' + prev.pinyin + ') marked known · checks back ' + vocabFormatDue(nextSrs.intervalDays))
-      : (prev.word + ' (' + prev.pinyin + ') added to review · returns ' + vocabFormatDue(nextSrs.intervalDays));
+      ? (prev.word + ' (' + prev.pinyin + ') marked known · checks back ' + formatDue(nextSrs.intervalDays))
+      : (prev.word + ' (' + prev.pinyin + ') added to review · returns ' + formatDue(nextSrs.intervalDays));
     this.setState({
       idx: curIdx + 1,
       decisions: nextDecisions,
@@ -845,9 +843,9 @@ class Component extends DCLogic {
     var mwText = mwCh ? (mwCh + ' (' + (VOCAB_MW_PINYIN[mwCh] || '') + ')') : '';
     var contextLevel = (st.wordPick && st.wordPick.mode === 'word') ? st.wordPick.level : st.level;
     var isNewSense = w.newSenseAt === contextLevel;
-    var activeLabel = vocabLevelById(st.level).label;
-    var wordLevelLabel = vocabLevelById(w.level).label;
-    var cardLevelLabel = isNewSense ? vocabLevelById(contextLevel).label : wordLevelLabel;
+    var activeLabel = levelById(st.level).label;
+    var wordLevelLabel = levelById(w.level).label;
+    var cardLevelLabel = isNewSense ? levelById(contextLevel).label : wordLevelLabel;
     var calloutText = '';
     var calloutBg = '';
     var calloutColor = '';
@@ -879,7 +877,7 @@ class Component extends DCLogic {
         : (activeLabel.toUpperCase() + ' NEW WORDS'));
     var doneSubtitle = st.wordPick
       ? (st.wordPick.source === 'saved' || st.wordPick.mode === 'saved'
-        ? (vocabPlural(n, 'saved word') + ' finished · added to your schedule')
+        ? (plural(n, 'saved word') + ' finished · added to your schedule')
         : (n + ' ' + cardLevelLabel + ' word finished · added to your schedule'))
       : (n + ' ' + activeLabel + ' new words finished · added to your schedule');
 
@@ -893,7 +891,7 @@ class Component extends DCLogic {
         word: it.word,
         pinyin: it.pinyin,
         meaning: it.meanings.join('; '),
-        next: vocabCapFirst(vocabFormatDue(days)),
+        next: capitalize(formatDue(days)),
         bg: kind === 'known' ? '#E6F6EE' : '#E6F3FF',
         color: kind === 'known' ? '#156642' : '#185087'
       };
@@ -910,8 +908,8 @@ class Component extends DCLogic {
       doneSubtitle: doneSubtitle,
       addedCount: addedCount,
       knownCount: knownCount,
-      addDueTitle: vocabCapFirst(vocabFormatDue(addDays)),
-      knownDueTitle: vocabCapFirst(vocabFormatDue(knownDays)),
+      addDueTitle: capitalize(formatDue(addDays)),
+      knownDueTitle: capitalize(formatDue(knownDays)),
       learnedRows: learnedRows,
       metaLine: cardLevelLabel + ' · ' + w.pos + ' · ' + w.topic,
       hasCallout: !!calloutText,

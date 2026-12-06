@@ -94,6 +94,55 @@ a{color:#1E5C99}a:hover{color:#164575}
 </div>
 </x-dc>
 <script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+// HSK levels (level 7 is the combined HSK 7–9 paper) with their cumulative word counts (docs/hsk-curriculum.md).
+var LEVELS = [
+  { level: 1, label: 'HSK 1', words: 300 },
+  { level: 2, label: 'HSK 2', words: 500 },
+  { level: 3, label: 'HSK 3', words: 1000 },
+  { level: 4, label: 'HSK 4', words: 2000 },
+  { level: 5, label: 'HSK 5', words: 3600 },
+  { level: 6, label: 'HSK 6', words: 5400 },
+  { level: 7, label: 'HSK 7–9', words: 11000 }
+];
+var PROFILE_LEVEL = 3; // session fixture: set by OnboardingLevel.dc.html (the learner's level; a level picked in a hub overrides it)
+function levelById(id) {
+  var hit = LEVELS.find(function (l) { return l.level === id; });
+  if (!hit) throw new Error('Unknown HSK level: ' + id);
+  return hit;
+}
+// "1 clip", "3 clips"; pass `many` for an irregular plural.
+function plural(n, one, many) {
+  return n + ' ' + (n === 1 ? one : (many || one + 's'));
+}
+function capitalize(s) { return s ? (s.charAt(0).toUpperCase() + s.slice(1)) : ''; }
+// docs/srs.md, Next review: round half up, 180-day cap, ease clamped 1.3..2.8; 'again' adds a lapse once learned.
+function srsSchedule(srs, rating) {
+  var r = srs.reps, iv = srs.intervalDays, e = srs.ease, l = srs.lapses || 0;
+  var round = function (x) { return Math.floor(x + 0.5); };
+  var cap = function (d) { return Math.min(180, d); };
+  var clampEase = function (x) { return Math.round(Math.min(2.8, Math.max(1.3, x)) * 100) / 100; };
+  if (rating === 'again') {
+    return { reps: 0, intervalDays: 1, ease: clampEase(e - 0.20), lapses: l + (r > 0 ? 1 : 0) };
+  }
+  if (rating === 'hard') {
+    var hardDays = r === 0 ? 1 : cap(Math.max(iv + 1, round(iv * 1.2)));
+    return { reps: r + 1, intervalDays: hardDays, ease: clampEase(e - 0.15), lapses: l };
+  }
+  var goodDays = r === 0 ? 2 : cap(Math.max(iv + 1, round(iv * e)));
+  if (rating === 'good') {
+    return { reps: r + 1, intervalDays: goodDays, ease: clampEase(e), lapses: l };
+  }
+  var easyDays = r === 0 ? 4 : cap(Math.max(goodDays + 1, round(iv * e * 1.3)));
+  return { reps: r + 1, intervalDays: easyDays, ease: clampEase(e + 0.15), lapses: l };
+}
+function formatDue(days) { return days === 1 ? 'tomorrow' : ('in ' + days + ' days'); }
+// Review rating buttons and tags (docs/srs.md): the same four colours in every section.
+var RATING_TONES = {
+  again: { label: 'Again', bg: '#FBE5E3', border: '#F0B9B5', color: '#9E252C' },
+  hard: { label: 'Hard', bg: '#FFF3DF', border: '#F0CE91', color: '#8A4C08' },
+  good: { label: 'Good', bg: '#E6F6EE', border: '#9FD8BC', color: '#156642' },
+  easy: { label: 'Easy', bg: '#E6F3FF', border: '#A5CEF5', color: '#185087' }
+};
 // What an earlier screen picked (level, clip, topic, word…), handed over in browser storage under 'hskApp.<key>'
 // because every canvas screen keeps its own state (docs/code-standards.md §6 rule 2). Returns null when nothing
 // was picked or storage is blocked or unreadable; the screen then opens on its default.
@@ -123,22 +172,6 @@ function watchSession(key, onChange) {
   window.addEventListener('storage', listener);
   return function () { window.removeEventListener('storage', listener); };
 }
-var VOCAB_PROFILE_LEVEL = 3; // session fixture: set by Onboarding (the learner's level)
-var VOCAB_LEVELS = [
-  { level: 1, label: 'HSK 1', words: 300 },
-  { level: 2, label: 'HSK 2', words: 500 },
-  { level: 3, label: 'HSK 3', words: 1000 },
-  { level: 4, label: 'HSK 4', words: 2000 },
-  { level: 5, label: 'HSK 5', words: 3600 },
-  { level: 6, label: 'HSK 6', words: 5400 },
-  { level: 7, label: 'HSK 7–9', words: 11000 }
-];
-var VOCAB_RATING_TONES = {
-  again: { label: 'Again', bg: '#FBE5E3', border: '#F0B9B5', color: '#9E252C' },
-  hard: { label: 'Hard', bg: '#FFF3DF', border: '#F0CE91', color: '#8A4C08' },
-  good: { label: 'Good', bg: '#E6F6EE', border: '#9FD8BC', color: '#156642' },
-  easy: { label: 'Easy', bg: '#E6F3FF', border: '#A5CEF5', color: '#185087' }
-};
 // Single master word catalogue per unlocked HSK level (data/hsk/2025/ field names, V2 curriculum order, V4 level-gated measure words).
 var VOCAB_CATALOG_BY_LEVEL = {
   1: [
@@ -605,13 +638,8 @@ var VOCAB_REVIEW_BY_LEVEL = {
     ]
   }
 };
-function vocabLevelById(id) {
-  var lv = VOCAB_LEVELS.find(function (l) { return l.level === id; });
-  if (!lv) throw new Error('Unknown HSK level: ' + id);
-  return lv;
-}
 function vocabLevelFrom(val) {
-  return (val === 1 || val === 2 || val === 3) ? val : VOCAB_PROFILE_LEVEL;
+  return (val === 1 || val === 2 || val === 3) ? val : PROFILE_LEVEL;
 }
 function vocabLookupCatalogWord(level, word) {
   var list = VOCAB_CATALOG_BY_LEVEL[level];
@@ -657,35 +685,6 @@ function vocabReviewSessionFrom(val, level) {
   }
   return rSet.words.map(function (w) { return w.defaultRating; });
 }
-// docs/srs.md, Next review: round half up, 180-day cap, ease clamped 1.3..2.8
-function vocabSrsSchedule(srs, rating) {
-  var r = srs.reps, iv = srs.intervalDays, e = srs.ease, l = srs.lapses;
-  var round = function (x) { return Math.floor(x + 0.5); };
-  var cap = function (d) { return Math.min(180, d); };
-  var clampEase = function (x) { return Math.round(Math.min(2.8, Math.max(1.3, x)) * 100) / 100; };
-  if (rating === 'again') {
-    return { reps: 0, intervalDays: 1, ease: clampEase(e - 0.20), lapses: l + (r > 0 ? 1 : 0) };
-  }
-  if (rating === 'hard') {
-    var hardDays = r === 0 ? 1 : cap(Math.max(iv + 1, round(iv * 1.2)));
-    return { reps: r + 1, intervalDays: hardDays, ease: clampEase(e - 0.15), lapses: l };
-  }
-  var goodDays = r === 0 ? 2 : cap(Math.max(iv + 1, round(iv * e)));
-  if (rating === 'good') {
-    return { reps: r + 1, intervalDays: goodDays, ease: e, lapses: l };
-  }
-  var easyDays = r === 0 ? 4 : cap(Math.max(goodDays + 1, round(iv * e * 1.3)));
-  return { reps: r + 1, intervalDays: easyDays, ease: clampEase(e + 0.15), lapses: l };
-}
-function vocabFormatDue(days) {
-  return days === 1 ? 'tomorrow' : ('in ' + days + ' days');
-}
-function vocabCapFirst(str) {
-  return str ? (str.charAt(0).toUpperCase() + str.slice(1)) : '';
-}
-function vocabPlural(n, word) {
-  return n + ' ' + (n === 1 ? word : word + 's');
-}
 class Component extends DCLogic {
   constructor(p) {
     super(p);
@@ -726,7 +725,7 @@ class Component extends DCLogic {
   renderVals() {
     var st = this.state;
     var rSet = vocabReviewSet(st.level);
-    var curLv = vocabLevelById(st.level);
+    var curLv = levelById(st.level);
     var curLabel = curLv.label;
     var dailyNewGoal = vocabLearnWords(st.level).length;
     var counts = { again: 0, hard: 0, good: 0, easy: 0 };
@@ -734,21 +733,21 @@ class Component extends DCLogic {
     var rows = rSet.words.map(function (it, i) {
       var rating = st.ratings[i] || it.defaultRating;
       counts[rating]++;
-      var days = vocabSrsSchedule(it.srs, rating).intervalDays;
+      var days = srsSchedule(it.srs, rating).intervalDays;
       if (days <= 1) tomorrowCount++;
-      var tone = VOCAB_RATING_TONES[rating] || VOCAB_RATING_TONES.good;
+      var tone = RATING_TONES[rating] || RATING_TONES.good;
       return {
         word: it.word,
         pinyin: it.pinyin,
         meaning: it.meanings.join('; '),
-        next: vocabCapFirst(vocabFormatDue(days)),
+        next: capitalize(formatDue(days)),
         bg: tone.bg,
         color: tone.color
       };
     });
 
     var ratingTiles = ['again', 'hard', 'good', 'easy'].map(function (r) {
-      var tone = VOCAB_RATING_TONES[r];
+      var tone = RATING_TONES[r];
       return { label: tone.label, count: counts[r], bg: tone.bg, color: tone.color };
     });
 
@@ -762,7 +761,7 @@ class Component extends DCLogic {
       ratingsChevron: ratingsOpen ? 'rotate(180deg)' : 'none',
       toggleRatings: this.toggleRatings,
       ratingTiles: ratingTiles,
-      learnNextLabel: 'Learn ' + vocabPlural(dailyNewGoal, 'new word'),
+      learnNextLabel: 'Learn ' + plural(dailyNewGoal, 'new word'),
       openLearn: this.openLearn,
       rows: rows
     };

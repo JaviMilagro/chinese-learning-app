@@ -162,6 +162,51 @@ a{color:#5B4FD9}a:hover{color:#3F35A8}
 </div>
 </x-dc>
 <script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+// HSK levels (level 7 is the combined HSK 7–9 paper) with their cumulative word counts (docs/hsk-curriculum.md).
+var LEVELS = [
+  { level: 1, label: 'HSK 1', words: 300 },
+  { level: 2, label: 'HSK 2', words: 500 },
+  { level: 3, label: 'HSK 3', words: 1000 },
+  { level: 4, label: 'HSK 4', words: 2000 },
+  { level: 5, label: 'HSK 5', words: 3600 },
+  { level: 6, label: 'HSK 6', words: 5400 },
+  { level: 7, label: 'HSK 7–9', words: 11000 }
+];
+var PROFILE_LEVEL = 3; // session fixture: set by OnboardingLevel.dc.html (the learner's level; a level picked in a hub overrides it)
+function levelById(id) {
+  var hit = LEVELS.find(function (l) { return l.level === id; });
+  if (!hit) throw new Error('Unknown HSK level: ' + id);
+  return hit;
+}
+// Seconds as m:ss (84 -> 1:24).
+function fmtDuration(sec) {
+  var m = Math.floor(sec / 60), s = sec % 60;
+  return m + ':' + (s < 10 ? '0' : '') + s;
+}
+function fmtRate(rate) { return rate + '×'; }
+// Plays a recorded clip at the given rate and calls done() when it ends. With no clip, or when the
+// browser blocks playback, it waits fallbackMs instead, so the button still resets. Returns cancel().
+function playRecorded(src, rate, fallbackMs, done) {
+  var el = null, timer = null, over = false;
+  function stop() {
+    if (timer) { clearTimeout(timer); timer = null; }
+    if (el) { el.onended = null; el.pause(); el = null; }
+  }
+  function finish() { if (over) return; over = true; stop(); done(); }
+  function fallback() { timer = setTimeout(finish, fallbackMs); }
+  if (!src || typeof Audio === 'undefined') {
+    fallback();
+  } else {
+    el = new Audio(src);
+    el.preservesPitch = true;
+    el.defaultPlaybackRate = rate;
+    el.playbackRate = rate;
+    el.onended = finish;
+    var started = el.play();
+    if (started && started.catch) started.catch(function () { if (!over && el) { el = null; fallback(); } });
+  }
+  return function cancel() { over = true; stop(); };
+}
 // What an earlier screen picked (level, clip, topic, word…), handed over in browser storage under 'hskApp.<key>'
 // because every canvas screen keeps its own state (docs/code-standards.md §6 rule 2). Returns null when nothing
 // was picked or storage is blocked or unreadable; the screen then opens on its default.
@@ -263,20 +308,6 @@ function ttmTopicOpener(topic) {
     en: 'Sure, let\'s talk about “' + topic.title + '” today! What would you like to say first?'
   };
 }
-var LEVELS = [
-  { level: 1, label: 'HSK 1', words: 300 },
-  { level: 2, label: 'HSK 2', words: 500 },
-  { level: 3, label: 'HSK 3', words: 1000 },
-  { level: 4, label: 'HSK 4', words: 2000 },
-  { level: 5, label: 'HSK 5', words: 3600 },
-  { level: 6, label: 'HSK 6', words: 5400 },
-  { level: 7, label: 'HSK 7–9', words: 11000 }
-];
-// The launcher (TalkToMe.dc.html) hands over { level, topic } under the session key 'talkToMe.session'
-// (readSession, docs/code-standards.md §6 rule 2): the level picked in its settings and the topic picked in
-// its sheet (null = free chat). A topic is { id, level, zh, pinyin, title, scene, firstMessage }. Nothing
-// handed over means a free chat at the learner's profile level.
-var PROFILE_LEVEL = 3; // session fixture: set by Onboarding (the learner's level)
 var ELAPSED_SEC = 8; // demo fixture: elapsed seconds of the live call
 var SLOW_RATE = 0.75;
 var BASE_AUDIO_MS = 1600;
@@ -295,16 +326,6 @@ var AUDIO_SRC = {
 var STARTER_TYPE_MS = 75;
 var STARTER_HOLD_MS = 3000;
 var STARTER_REDUCED_MS = 3500;
-function levelById(id) {
-  var hit = LEVELS.find(function (l) { return l.level === id; });
-  if (!hit) throw new Error('Unknown HSK level: ' + id);
-  return hit;
-}
-function fmtRate(r) { return r + '×'; }
-function formatDuration(sec) {
-  var m = Math.floor(sec / 60), s = sec % 60;
-  return m + ':' + (s < 10 ? '0' : '') + s;
-}
 // A topic with its own scripted call (TRANSCRIPTS_BY_TOPIC, HELP_BY_TOPIC) uses it. Any other topic
 // opens on its verified first message (docs/talk-to-me.md §7.2) via shared ttmTopicOpener(topic).
 function turnsFor(level, topic) {
@@ -556,8 +577,7 @@ class Component extends DCLogic {
     super(p);
     this.cv = null;
     this.stopOrb = null;
-    this.audioTimer = null;
-    this.audioEl = null;
+    this.stopClip = null;
     this.starterTimer = null;
     this.motionMql = null;
     this.onMotionChange = null;
@@ -642,8 +662,7 @@ class Component extends DCLogic {
     }, delay);
   }
   stopAudio() {
-    if (this.audioTimer) { clearTimeout(this.audioTimer); this.audioTimer = null; }
-    if (this.audioEl) { this.audioEl.onended = null; this.audioEl.pause(); this.audioEl = null; }
+    if (this.stopClip) { this.stopClip(); this.stopClip = null; }
   }
   playClip(clipId, slow, src) {
     var self = this;
@@ -654,30 +673,12 @@ class Component extends DCLogic {
       return;
     }
     this.setState({ playingId: clipId });
-    var done = function () {
-      self.audioEl = null;
-      self.audioTimer = null;
+    var rate = slow ? SLOW_RATE : 1;
+    this.stopClip = playRecorded(src, rate, Math.round(BASE_AUDIO_MS / rate), function () {
+      self.stopClip = null;
       if (self.unmounted) return;
       self.setState(function (prev) { return prev.playingId === clipId ? { playingId: '' } : null; });
-    };
-    var placeholder = function () {
-      self.audioTimer = setTimeout(done, slow ? Math.round(BASE_AUDIO_MS / SLOW_RATE) : BASE_AUDIO_MS);
-    };
-    if (!src || typeof Audio === 'undefined') { placeholder(); return; }
-    var el = new Audio(src);
-    el.preservesPitch = true;
-    el.defaultPlaybackRate = slow ? SLOW_RATE : 1;
-    el.playbackRate = slow ? SLOW_RATE : 1;
-    el.onended = done;
-    this.audioEl = el;
-    var started = el.play();
-    if (started && started.catch) {
-      started.catch(function () {
-        if (self.audioEl !== el) return;
-        self.audioEl = null;
-        placeholder();
-      });
-    }
+    });
   }
   componentDidMount() {
     var self = this;
@@ -742,7 +743,7 @@ class Component extends DCLogic {
     var slowLabelText = fmtRate(SLOW_RATE);
     var topic = st.topic;
     var levelLabel = levelById(st.level).label;
-    var durationLabel = formatDuration(ELAPSED_SEC);
+    var durationLabel = fmtDuration(ELAPSED_SEC);
     var currentStarter = startersOf(st)[st.starterIdx];
     var pickedStarter = !topic && st.starterPicked ? currentStarter : null;
     var baseTurns = turnsFor(st.level, topic);

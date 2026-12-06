@@ -97,6 +97,22 @@ a{color:#1E5C99}a:hover{color:#164575}
 </div>
 </x-dc>
 <script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+// HSK levels (level 7 is the combined HSK 7–9 paper) with their cumulative word counts (docs/hsk-curriculum.md).
+var LEVELS = [
+  { level: 1, label: 'HSK 1', words: 300 },
+  { level: 2, label: 'HSK 2', words: 500 },
+  { level: 3, label: 'HSK 3', words: 1000 },
+  { level: 4, label: 'HSK 4', words: 2000 },
+  { level: 5, label: 'HSK 5', words: 3600 },
+  { level: 6, label: 'HSK 6', words: 5400 },
+  { level: 7, label: 'HSK 7–9', words: 11000 }
+];
+var PROFILE_LEVEL = 3; // session fixture: set by OnboardingLevel.dc.html (the learner's level; a level picked in a hub overrides it)
+function levelById(id) {
+  var hit = LEVELS.find(function (l) { return l.level === id; });
+  if (!hit) throw new Error('Unknown HSK level: ' + id);
+  return hit;
+}
 // Plays a recorded clip at the given rate and calls done() when it ends. With no clip, or when the
 // browser blocks playback, it waits fallbackMs instead, so the button still resets. Returns cancel().
 function playRecorded(src, rate, fallbackMs, done) {
@@ -149,16 +165,6 @@ function watchSession(key, onChange) {
   window.addEventListener('storage', listener);
   return function () { window.removeEventListener('storage', listener); };
 }
-var VOCAB_PROFILE_LEVEL = 3; // session fixture: set by Onboarding (the learner's level)
-var VOCAB_LEVELS = [
-  { level: 1, label: 'HSK 1', words: 300 },
-  { level: 2, label: 'HSK 2', words: 500 },
-  { level: 3, label: 'HSK 3', words: 1000 },
-  { level: 4, label: 'HSK 4', words: 2000 },
-  { level: 5, label: 'HSK 5', words: 3600 },
-  { level: 6, label: 'HSK 6', words: 5400 },
-  { level: 7, label: 'HSK 7–9', words: 11000 }
-];
 // Recorded clips (ElevenLabs, voice Yun, uploaded to the canvas), keyed by the Chinese text they say.
 // Lines without an entry run on playRecorded's fallback timer until recorded (docs/vocabulary.md §8).
 var VOCAB_AUDIO_SRC = {
@@ -582,13 +588,8 @@ var VOCAB_QUIZ_BY_LEVEL = {
     ]
   }
 };
-function vocabLevelById(id) {
-  var lv = VOCAB_LEVELS.find(function (l) { return l.level === id; });
-  if (!lv) throw new Error('Unknown HSK level: ' + id);
-  return lv;
-}
 function vocabLevelFrom(val) {
-  return (val === 1 || val === 2 || val === 3) ? val : VOCAB_PROFILE_LEVEL;
+  return (val === 1 || val === 2 || val === 3) ? val : PROFILE_LEVEL;
 }
 function vocabQuizSet(level) {
   var qSet = VOCAB_QUIZ_BY_LEVEL[level];
@@ -671,7 +672,7 @@ class Component extends DCLogic {
   }
   renderVals() {
     var self = this, st = this.state;
-    var activeLv = vocabLevelById(st.level);
+    var activeLv = levelById(st.level);
     var total = st.quizResult.total;
     var missed = st.quizResult.missed;
     var missedCount = missed.length;

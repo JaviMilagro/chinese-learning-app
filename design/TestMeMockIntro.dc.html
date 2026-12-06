@@ -104,6 +104,23 @@ a{color:#A8451B}a:hover{color:#863512}
 </div>
 </x-dc>
 <script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+// HSK levels (level 7 is the combined HSK 7–9 paper) with their cumulative word counts (docs/hsk-curriculum.md).
+var LEVELS = [
+  { level: 1, label: 'HSK 1', words: 300 },
+  { level: 2, label: 'HSK 2', words: 500 },
+  { level: 3, label: 'HSK 3', words: 1000 },
+  { level: 4, label: 'HSK 4', words: 2000 },
+  { level: 5, label: 'HSK 5', words: 3600 },
+  { level: 6, label: 'HSK 6', words: 5400 },
+  { level: 7, label: 'HSK 7–9', words: 11000 }
+];
+var PROFILE_LEVEL = 3; // session fixture: set by OnboardingLevel.dc.html (the learner's level; a level picked in a hub overrides it)
+function levelById(id) {
+  var hit = LEVELS.find(function (l) { return l.level === id; });
+  if (!hit) throw new Error('Unknown HSK level: ' + id);
+  return hit;
+}
+function fmtRate(rate) { return rate + '×'; }
 // What an earlier screen picked (level, clip, topic, word…), handed over in browser storage under 'hskApp.<key>'
 // because every canvas screen keeps its own state (docs/code-standards.md §6 rule 2). Returns null when nothing
 // was picked or storage is blocked or unreadable; the screen then opens on its default.
@@ -133,16 +150,6 @@ function watchSession(key, onChange) {
   window.addEventListener('storage', listener);
   return function () { window.removeEventListener('storage', listener); };
 }
-var TESTME_PROFILE_LEVEL = 3; // session fixture: set by Onboarding (the learner's level)
-var TESTME_LEVELS = [
-  { level: 1, label: 'HSK 1', words: 300 },
-  { level: 2, label: 'HSK 2', words: 500 },
-  { level: 3, label: 'HSK 3', words: 1000 },
-  { level: 4, label: 'HSK 4', words: 2000 },
-  { level: 5, label: 'HSK 5', words: 3600 },
-  { level: 6, label: 'HSK 6', words: 5400 },
-  { level: 7, label: 'HSK 7–9', words: 11000 }
-];
 var TESTME_BLUEPRINTS = {
   1: {
     listenPlays: 2, transferMin: 3, computerOnly: false, readingPinyin: true,
@@ -303,14 +310,9 @@ var TESTME_MOCK_FLOWS = {
     { file: 'TestMeMockResults.dc.html', label: 'Score report' }
   ]
 };
-function testMeLevelById(id) {
-  var l = TESTME_LEVELS.find(function (x) { return x.level === id; });
-  if (!l) throw new Error('Unknown HSK level: ' + id);
-  return l;
-}
 function testMeReadLevel(fallback) {
   var raw = readSession('testMe.level');
-  var fb = fallback !== undefined ? fallback : TESTME_PROFILE_LEVEL;
+  var fb = fallback !== undefined ? fallback : PROFILE_LEVEL;
   return (typeof raw === 'number' && TESTME_BLUEPRINTS[raw]) ? raw : fb;
 }
 function testMeReadMockLength() {
@@ -349,7 +351,7 @@ function testMeMockNav(level, file) {
       prevHref: 'TestMeMockIntro.dc.html',
       prevLabel: 'Mock rules',
       nextHref: flow[0].file,
-      nextLabel: 'Continue ' + testMeLevelById(level).label + ' mock →'
+      nextLabel: 'Continue ' + levelById(level).label + ' mock →'
     };
   }
   var prev = idx > 0 ? flow[idx - 1] : { file: 'TestMeMockIntro.dc.html', label: 'Mock rules' };
@@ -372,13 +374,10 @@ function formatTimersLine(secs, transferMin) {
 function freeSectionsText(secs) {
   return secs.filter(function (s) { return s.id === 'R' || s.id === 'W'; }).map(function (s) { return s.name; }).join(' & ');
 }
-function fmtRate(r) {
-  return r + '×';
-}
 class Component extends DCLogic {
   constructor(p) {
     super(p);
-    var lv = testMeReadLevel(TESTME_PROFILE_LEVEL);
+    var lv = testMeReadLevel(PROFILE_LEVEL);
     this.unwatchLevel = null;
     this.unwatchLength = null;
     this.unwatchDelivery = null;
@@ -406,7 +405,7 @@ class Component extends DCLogic {
   componentDidMount() {
     var self = this;
     this.unwatchLevel = watchSession('testMe.level', function () {
-      var lv = testMeReadLevel(TESTME_PROFILE_LEVEL);
+      var lv = testMeReadLevel(PROFILE_LEVEL);
       self.setState({ level: lv, delivery: testMeReadDelivery(lv) });
     });
     this.unwatchLength = watchSession('testMe.mockLength', function () {
@@ -423,7 +422,7 @@ class Component extends DCLogic {
   }
   renderVals() {
     var st = this.state;
-    var lvObj = testMeLevelById(st.level);
+    var lvObj = levelById(st.level);
     var bp = TESTME_BLUEPRINTS[lvObj.level];
     var isFull = st.mockLength === 'full';
     var activeSecs = testMeActiveSections(lvObj.level, st.mockLength);

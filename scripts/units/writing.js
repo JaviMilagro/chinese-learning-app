@@ -1,17 +1,6 @@
 // Shared Writing section units (master copy; synced by scripts/passrule.py).
 // Verified against data/hsk/2025/characters.json, hsk1.json..hsk3.json and data/strokes/<char>.json.
 
-// @unit WRITING_LEVELS
-var WRITING_LEVELS = [
-  { level: 1, label: 'HSK 1', words: 300 },
-  { level: 2, label: 'HSK 2', words: 500 },
-  { level: 3, label: 'HSK 3', words: 1000 },
-  { level: 4, label: 'HSK 4', words: 2000 },
-  { level: 5, label: 'HSK 5', words: 3600 },
-  { level: 6, label: 'HSK 6', words: 5400 },
-  { level: 7, label: 'HSK 7–9', words: 11000 }
-];
-
 // @unit WRITING_DEFAULT_CHAR
 var WRITING_DEFAULT_CHAR = { 1: '学', 2: '比', 3: '选' };
 
@@ -70,13 +59,6 @@ var WRITING_CHARS = [
   {"char": "境", "pinyin": "jìng", "meaning": "border, place", "strokes": 14, "handwriteLevel": null, "status": "new", "exampleWord": "环境", "examplePinyin": "huánjìng", "sentenceBefore": "这里环", "sentenceAfter": "很好。", "sentenceBeforePinyin": "Zhèlǐ huán", "sentenceAfterPinyin": "hěn hǎo.", "sentenceGloss": "The environment here is very good."}
 ];
 
-// @unit writingLevelById
-function writingLevelById(id) {
-  var found = WRITING_LEVELS.find(function (l) { return l.level === id; });
-  if (!found) throw new Error('Unknown HSK level: ' + id);
-  return found;
-}
-
 // @unit writingCharByKey
 function writingCharByKey(ch) {
   if (ch === null) return null;
@@ -94,14 +76,6 @@ function resolveWritingSession(rawLevel, rawChar, fallbackLevel) {
   return { level: level, char: picked ? rawChar : WRITING_DEFAULT_CHAR[level], picked: picked };
 }
 
-// @unit WRITING_RATING_TONES
-var WRITING_RATING_TONES = {
-  again: { bg: '#FBE5E3', color: '#9E252C' },
-  hard: { bg: '#FFF3DF', color: '#8A4C08' },
-  good: { bg: '#E6F6EE', color: '#156642' },
-  easy: { bg: '#E6F3FF', color: '#185087' }
-};
-
 // @unit writingRating
 // docs/srs.md: single shared Writing rating rule.
 function writingRating(sig) {
@@ -112,34 +86,6 @@ function writingRating(sig) {
   if (sig.recallMistakes >= 3 || (sig.recallMistakes >= 1 && helped)) return 'hard';
   if (sig.recallMistakes >= 1 || helped) return 'good';
   return 'easy';
-}
-
-// @unit writingSrsSchedule
-// docs/srs.md: single shared spaced-repetition interval rule.
-function writingSrsSchedule(state, rating) {
-  var roundHalfUp = function (x) { return Math.floor(x + 0.5); };
-  var clampEase = function (e) { return Math.max(1.3, Math.min(2.8, Math.round(e * 100) / 100)); };
-  var lapses = state.lapses || 0;
-  if (rating === 'again') {
-    var wasLearned = state.reps >= 1;
-    return { reps: 0, intervalDays: 1, ease: clampEase(state.ease - 0.2), lapses: lapses + (wasLearned ? 1 : 0) };
-  }
-  var days;
-  if (state.reps === 0) {
-    days = rating === 'hard' ? 1 : rating === 'good' ? 2 : 4;
-  } else {
-    var goodDays = Math.max(state.intervalDays + 1, roundHalfUp(state.intervalDays * state.ease));
-    if (rating === 'hard') days = Math.max(state.intervalDays + 1, roundHalfUp(state.intervalDays * 1.2));
-    else if (rating === 'good') days = goodDays;
-    else days = Math.max(goodDays + 1, roundHalfUp(state.intervalDays * state.ease * 1.3));
-  }
-  var easeDelta = rating === 'hard' ? -0.15 : rating === 'easy' ? 0.15 : 0;
-  return { reps: state.reps + 1, intervalDays: Math.min(180, days), ease: clampEase(state.ease + easeDelta), lapses: lapses };
-}
-
-// @unit writingFormatDue
-function writingFormatDue(days) {
-  return days === 1 ? 'tomorrow' : ('in ' + days + ' days');
 }
 
 // @unit WRITING_STROKES

@@ -142,6 +142,28 @@ a{color:#A8451B}a:hover{color:#863512}
 </div>
 </x-dc>
 <script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+// HSK levels (level 7 is the combined HSK 7–9 paper) with their cumulative word counts (docs/hsk-curriculum.md).
+var LEVELS = [
+  { level: 1, label: 'HSK 1', words: 300 },
+  { level: 2, label: 'HSK 2', words: 500 },
+  { level: 3, label: 'HSK 3', words: 1000 },
+  { level: 4, label: 'HSK 4', words: 2000 },
+  { level: 5, label: 'HSK 5', words: 3600 },
+  { level: 6, label: 'HSK 6', words: 5400 },
+  { level: 7, label: 'HSK 7–9', words: 11000 }
+];
+var PROFILE_LEVEL = 3; // session fixture: set by OnboardingLevel.dc.html (the learner's level; a level picked in a hub overrides it)
+function levelById(id) {
+  var hit = LEVELS.find(function (l) { return l.level === id; });
+  if (!hit) throw new Error('Unknown HSK level: ' + id);
+  return hit;
+}
+// Seconds as m:ss (84 -> 1:24).
+function fmtDuration(sec) {
+  var m = Math.floor(sec / 60), s = sec % 60;
+  return m + ':' + (s < 10 ? '0' : '') + s;
+}
+function fmtRate(rate) { return rate + '×'; }
 // One recording that follows a player's own clock (syncTrack). Returns null when there is no recording
 // yet or no Audio support, and the player then runs silently on its timer.
 function makeTrack(src) {
@@ -185,16 +207,6 @@ function watchSession(key, onChange) {
   window.addEventListener('storage', listener);
   return function () { window.removeEventListener('storage', listener); };
 }
-var TESTME_PROFILE_LEVEL = 3; // session fixture: set by Onboarding (the learner's level)
-var TESTME_LEVELS = [
-  { level: 1, label: 'HSK 1', words: 300 },
-  { level: 2, label: 'HSK 2', words: 500 },
-  { level: 3, label: 'HSK 3', words: 1000 },
-  { level: 4, label: 'HSK 4', words: 2000 },
-  { level: 5, label: 'HSK 5', words: 3600 },
-  { level: 6, label: 'HSK 6', words: 5400 },
-  { level: 7, label: 'HSK 7–9', words: 11000 }
-];
 var TESTME_BLUEPRINTS = {
   1: {
     listenPlays: 2, transferMin: 3, computerOnly: false, readingPinyin: true,
@@ -309,30 +321,17 @@ var TESTME_ROUTE_LABELS = {
   writing: { idle: 'Add to Writing',     done: 'Added to Writing ✓',    name: 'Writing' },
   retest:  { idle: 'Add to Retest',      done: 'Added to Retest ✓',     name: 'Retest' }
 };
-function testMeLevelById(id) {
-  var l = TESTME_LEVELS.find(function (x) { return x.level === id; });
-  if (!l) throw new Error('Unknown HSK level: ' + id);
-  return l;
-}
 function testMeReadLevel(fallback) {
   var raw = readSession('testMe.level');
-  var fb = fallback !== undefined ? fallback : TESTME_PROFILE_LEVEL;
+  var fb = fallback !== undefined ? fallback : PROFILE_LEVEL;
   return (typeof raw === 'number' && TESTME_BLUEPRINTS[raw]) ? raw : fb;
 }
 function testMeReadQuizSize() {
   var raw = readSession('testMe.quizSize');
   return (raw === 5 || raw === 10 || raw === 20) ? raw : 10;
 }
-function testMeFmtDuration(sec) {
-  var m = Math.floor(sec / 60);
-  var s = sec % 60;
-  return m + ':' + (s < 10 ? '0' : '') + s;
-}
 var SLOW_RATE = 0.75;
 var LETTERS = ['A', 'B', 'C'];
-function fmtRate(r) {
-  return r + '×';
-}
 var ITEMS_BY_LEVEL = {
   1: {
     src: null, // unrecorded: see docs/test-me.md §9 Audio needs
@@ -403,8 +402,8 @@ var ITEMS_BY_LEVEL = {
   }
 };
 function listenLevelOf() {
-  var lv = testMeReadLevel(TESTME_PROFILE_LEVEL);
-  return ITEMS_BY_LEVEL[lv] ? lv : TESTME_PROFILE_LEVEL;
+  var lv = testMeReadLevel(PROFILE_LEVEL);
+  return ITEMS_BY_LEVEL[lv] ? lv : PROFILE_LEVEL;
 }
 class Component extends DCLogic {
   constructor(p) {
@@ -518,7 +517,7 @@ class Component extends DCLogic {
     else if (st.plays > 0) { playStatus = 'Tap to replay'; }
     var totalSec = st.slow ? Math.round(item.clipSec / SLOW_RATE) : item.clipSec;
     return {
-      levelLabel: testMeLevelById(st.level).label,
+      levelLabel: levelById(st.level).label,
       progressText: st.quizSize + ' / ' + st.quizSize,
       trBefore: item.trBefore,
       trKey: item.trKey,
@@ -527,7 +526,7 @@ class Component extends DCLogic {
       isPlaying: st.playing, isPaused: !st.playing,
       playAria: st.playing ? 'Pause audio clip' : 'Play audio clip',
       playStatus: playStatus,
-      durationText: testMeFmtDuration(totalSec),
+      durationText: fmtDuration(totalSec),
       playCounter: st.plays === 0 ? 'Not played yet' : ('Played ' + st.plays + '×'),
       wave1: st.playing || st.sec > 0 ? '#B5481B' : '#E07A4B',
       wave2: st.playing ? '#E07A4B' : '#F2C6AF',

@@ -1,17 +1,5 @@
 // Shared data and helpers for the Vocabulary section (docs/code-standards.md §6 rule 1).
 // Synced into Vocabulary*.dc.html by `python3 scripts/passrule.py`.
-// @unit VOCAB_PROFILE_LEVEL
-var VOCAB_PROFILE_LEVEL = 3; // session fixture: set by Onboarding (the learner's level)
-// @unit VOCAB_LEVELS
-var VOCAB_LEVELS = [
-  { level: 1, label: 'HSK 1', words: 300 },
-  { level: 2, label: 'HSK 2', words: 500 },
-  { level: 3, label: 'HSK 3', words: 1000 },
-  { level: 4, label: 'HSK 4', words: 2000 },
-  { level: 5, label: 'HSK 5', words: 3600 },
-  { level: 6, label: 'HSK 6', words: 5400 },
-  { level: 7, label: 'HSK 7–9', words: 11000 }
-];
 // @unit VOCAB_AUDIO_SRC
 // Recorded clips (ElevenLabs, voice Yun, uploaded to the canvas), keyed by the Chinese text they say.
 // Lines without an entry run on playRecorded's fallback timer until recorded (docs/vocabulary.md §8).
@@ -86,13 +74,6 @@ var VOCAB_AUDIO_SRC = {
 };
 // @unit VOCAB_MW_PINYIN
 var VOCAB_MW_PINYIN = { '本': 'běn', '张': 'zhāng', '把': 'bǎ', '件': 'jiàn', '家': 'jiā', '杯': 'bēi', '次': 'cì', '双': 'shuāng' };
-// @unit VOCAB_RATING_TONES
-var VOCAB_RATING_TONES = {
-  again: { label: 'Again', bg: '#FBE5E3', border: '#F0B9B5', color: '#9E252C' },
-  hard: { label: 'Hard', bg: '#FFF3DF', border: '#F0CE91', color: '#8A4C08' },
-  good: { label: 'Good', bg: '#E6F6EE', border: '#9FD8BC', color: '#156642' },
-  easy: { label: 'Easy', bg: '#E6F3FF', border: '#A5CEF5', color: '#185087' }
-};
 // @unit VOCAB_TOPICS_BY_LEVEL
 var VOCAB_TOPICS_BY_LEVEL = {
   1: ['All', 'Basic Info', 'Daily Life', 'Education', 'Workplace', 'Culture & Traditions'],
@@ -955,19 +936,9 @@ var VOCAB_QUIZ_BY_LEVEL = {
     ]
   }
 };
-// @unit vocabLevelById
-function vocabLevelById(id) {
-  var lv = VOCAB_LEVELS.find(function (l) { return l.level === id; });
-  if (!lv) throw new Error('Unknown HSK level: ' + id);
-  return lv;
-}
-// @unit vocabFindLevel
-function vocabFindLevel(id) {
-  return VOCAB_LEVELS.find(function (l) { return l.level === id; }) || null;
-}
 // @unit vocabLevelFrom
 function vocabLevelFrom(val) {
-  return (val === 1 || val === 2 || val === 3) ? val : VOCAB_PROFILE_LEVEL;
+  return (val === 1 || val === 2 || val === 3) ? val : PROFILE_LEVEL;
 }
 // @unit vocabLookupCatalogWord
 function vocabLookupCatalogWord(level, word) {
@@ -1058,46 +1029,4 @@ function vocabQuizResultFrom(val, level) {
     return { word: ans.word, pinyin: ans.pinyin, gloss: ans.gloss, level: q.level };
   });
   return { total: total, missed: missed };
-}
-// @unit vocabSrsSchedule
-// docs/srs.md, Next review: round half up, 180-day cap, ease clamped 1.3..2.8
-function vocabSrsSchedule(srs, rating) {
-  var r = srs.reps, iv = srs.intervalDays, e = srs.ease, l = srs.lapses;
-  var round = function (x) { return Math.floor(x + 0.5); };
-  var cap = function (d) { return Math.min(180, d); };
-  var clampEase = function (x) { return Math.round(Math.min(2.8, Math.max(1.3, x)) * 100) / 100; };
-  if (rating === 'again') {
-    return { reps: 0, intervalDays: 1, ease: clampEase(e - 0.20), lapses: l + (r > 0 ? 1 : 0) };
-  }
-  if (rating === 'hard') {
-    var hardDays = r === 0 ? 1 : cap(Math.max(iv + 1, round(iv * 1.2)));
-    return { reps: r + 1, intervalDays: hardDays, ease: clampEase(e - 0.15), lapses: l };
-  }
-  var goodDays = r === 0 ? 2 : cap(Math.max(iv + 1, round(iv * e)));
-  if (rating === 'good') {
-    return { reps: r + 1, intervalDays: goodDays, ease: e, lapses: l };
-  }
-  var easyDays = r === 0 ? 4 : cap(Math.max(goodDays + 1, round(iv * e * 1.3)));
-  return { reps: r + 1, intervalDays: easyDays, ease: clampEase(e + 0.15), lapses: l };
-}
-// @unit vocabPreviewIntervals
-function vocabPreviewIntervals(srs) {
-  return {
-    again: vocabSrsSchedule(srs, 'again').intervalDays,
-    hard: vocabSrsSchedule(srs, 'hard').intervalDays,
-    good: vocabSrsSchedule(srs, 'good').intervalDays,
-    easy: vocabSrsSchedule(srs, 'easy').intervalDays
-  };
-}
-// @unit vocabFormatDue
-function vocabFormatDue(days) {
-  return days === 1 ? 'tomorrow' : ('in ' + days + ' days');
-}
-// @unit vocabCapFirst
-function vocabCapFirst(str) {
-  return str ? (str.charAt(0).toUpperCase() + str.slice(1)) : '';
-}
-// @unit vocabPlural
-function vocabPlural(n, word) {
-  return n + ' ' + (n === 1 ? word : word + 's');
 }

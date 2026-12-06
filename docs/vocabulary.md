@@ -149,9 +149,9 @@ Main.dc.html (Home)
 
 ### 5.0 Prototype Session Handoff & Single Shared Catalogue (`scripts/units/vocabulary.js`)
 
-All six Vocabulary screens share one committed master data & helper source in `scripts/units/vocabulary.js` (synced via `scripts/passrule.py`, never duplicated by hand): `VOCAB_LEVELS`, `VOCAB_CATALOG_BY_LEVEL` (HSK 1–3), `VOCAB_SAVED_WORDS`, `VOCAB_LEARN_ORDER`, `VOCAB_REVIEW_BY_LEVEL`, `VOCAB_QUIZ_BY_LEVEL`, `VOCAB_AUDIO_SRC`, `VOCAB_MW_PINYIN`, `VOCAB_RATING_TONES`, `VOCAB_TOPICS_BY_LEVEL`, `VOCAB_LEVEL_PROGRESS`, and shared SRS/formatting/lookup helpers.
+All six Vocabulary screens share one committed master data & helper source in `scripts/units/vocabulary.js` (synced via `scripts/passrule.py`, never duplicated by hand): `LEVELS`, `VOCAB_CATALOG_BY_LEVEL` (HSK 1–3), `VOCAB_SAVED_WORDS`, `VOCAB_LEARN_ORDER`, `VOCAB_REVIEW_BY_LEVEL`, `VOCAB_QUIZ_BY_LEVEL`, `VOCAB_AUDIO_SRC`, `VOCAB_MW_PINYIN`, `VOCAB_RATING_TONES`, `VOCAB_TOPICS_BY_LEVEL`, `VOCAB_LEVEL_PROGRESS`, and shared SRS/formatting/lookup helpers.
 
-Picks travel across screens in browser storage (`hskApp.<key>`) via `writeSession`, `readSession`, and `watchSession` (`docs/code-standards.md` §6 rule 2). Every reader validates its value and falls back to `VOCAB_PROFILE_LEVEL = 3` (session fixture: set by Onboarding) or the level's default deck when opened standalone or when storage is empty/invalid:
+Picks travel across screens in browser storage (`hskApp.<key>`) via `writeSession`, `readSession`, and `watchSession` (`docs/code-standards.md` §6 rule 2). Every reader validates its value and falls back to `PROFILE_LEVEL = 3` (session fixture: set by Onboarding) or the level's default deck when opened standalone or when storage is empty/invalid:
 
 | Key | Value Shape | Written By | Read & Watched By |
 |---|---|---|---|
@@ -170,7 +170,7 @@ Picks travel across screens in browser storage (`hskApp.<key>`) via `writeSessio
 | **HSK 3** | `过去` (`New meaning at HSK 3`), `见面` (`G3-005`), `字典` (`本`), `决定`, `环境` | `地图` (`张`), `伞` (`把`), `选择`, `解决`, `简单` · spare `方便` (Gap-fill is Chinese-only, zero pinyin per §12.3) | 15 questions (11 HSK 3 + 2 HSK 2 + 2 HSK 1); default missed `[1, 4, 10, 11]` (`坚持`, `行李`, `习惯`, `照顾`) → `11 / 15` |
 
 ### 5.1 `design/Vocabulary.dc.html` — Entry Screen
-- **Header:** 44px round white back button → `Main.dc.html`, section title (`词汇 · cíhuì` / `Vocabulary`), and interactive `HSK N ▾` level selector pill powered by the shared `VOCAB_LEVELS` config (`level: 1..7`, cumulative counts `300 / 500 / 1,000 / 2,000 / 3,600 / 5,400 / 11,000`). For the sample HSK 3 learner (`highest_unlocked_level = 3`), **HSK 1–3 are selectable** (writing `vocabulary.level` immediately on pick) and **HSK 4–7–9 are locked** (using `lockHint`). Tapping a locked level keeps practice locked and displays a dismissible banner linking to `TestMe.dc.html` (and, for HSK 4, a read-only `Preview HSK 4` link to `ProfilePreview.dc.html`).
+- **Header:** 44px round white back button → `Main.dc.html`, section title (`词汇 · cíhuì` / `Vocabulary`), and interactive `HSK N ▾` level selector pill powered by the shared `LEVELS` config (`level: 1..7`, cumulative counts `300 / 500 / 1,000 / 2,000 / 3,600 / 5,400 / 11,000`). For the sample HSK 3 learner (`highest_unlocked_level = 3`), **HSK 1–3 are selectable** (writing `vocabulary.level` immediately on pick) and **HSK 4–7–9 are locked** (using `lockHint`). Tapping a locked level keeps practice locked and displays a dismissible banner linking to `TestMe.dc.html` (and, for HSK 4, a read-only `Preview HSK 4` link to `ProfilePreview.dc.html`).
 - **Segmented Tabs (`Today` | `Saved` | `Browse`):**
   - **Today tab (default; fits on 390 × 844 with no scroll, and scrolls cleanly via `overflow-y: auto` when a locked-level notice is open):**
     1. **Review due words** hero card: dynamic due count derived from `vocabReviewSet(level).words.length` (`5 DUE` across HSK 1–3), one merged subtitle combining overdue, due-today and estimated minutes (`1 overdue · 4 due today · ~2 min`, or `All caught up for today` when 0 due), and `Start review` → `VocabularyReview.dc.html`. No exam-part chip or eyebrow.

@@ -280,6 +280,31 @@ function lockHint(level, highest, levels) {
   if (level !== highest + 1) return 'Unlocks after ' + labelOf(level - 1);
   return unlockRule(EXAM_PASS[highest], labelOf(highest), labelOf(level));
 }
+// HSK levels (level 7 is the combined HSK 7–9 paper) with their cumulative word counts (docs/hsk-curriculum.md).
+var LEVELS = [
+  { level: 1, label: 'HSK 1', words: 300 },
+  { level: 2, label: 'HSK 2', words: 500 },
+  { level: 3, label: 'HSK 3', words: 1000 },
+  { level: 4, label: 'HSK 4', words: 2000 },
+  { level: 5, label: 'HSK 5', words: 3600 },
+  { level: 6, label: 'HSK 6', words: 5400 },
+  { level: 7, label: 'HSK 7–9', words: 11000 }
+];
+var PROFILE_LEVEL = 3; // session fixture: set by OnboardingLevel.dc.html (the learner's level; a level picked in a hub overrides it)
+var HIGHEST_UNLOCKED = 3; // session fixture: set by ProfileLevels.dc.html (the highest level a passed mock has unlocked)
+function levelById(id) {
+  var hit = LEVELS.find(function (l) { return l.level === id; });
+  if (!hit) throw new Error('Unknown HSK level: ' + id);
+  return hit;
+}
+// Optional neighbour (the level above or below may not exist): null is a real answer here, not a fallback.
+function findLevel(id) {
+  return LEVELS.find(function (l) { return l.level === id; }) || null;
+}
+// "1 clip", "3 clips"; pass `many` for an irregular plural.
+function plural(n, one, many) {
+  return n + ' ' + (n === 1 ? one : (many || one + 's'));
+}
 // Plays a recorded clip at the given rate and calls done() when it ends. With no clip, or when the
 // browser blocks playback, it waits fallbackMs instead, so the button still resets. Returns cancel().
 function playRecorded(src, rate, fallbackMs, done) {
@@ -332,16 +357,6 @@ function watchSession(key, onChange) {
   window.addEventListener('storage', listener);
   return function () { window.removeEventListener('storage', listener); };
 }
-var VOCAB_PROFILE_LEVEL = 3; // session fixture: set by Onboarding (the learner's level)
-var VOCAB_LEVELS = [
-  { level: 1, label: 'HSK 1', words: 300 },
-  { level: 2, label: 'HSK 2', words: 500 },
-  { level: 3, label: 'HSK 3', words: 1000 },
-  { level: 4, label: 'HSK 4', words: 2000 },
-  { level: 5, label: 'HSK 5', words: 3600 },
-  { level: 6, label: 'HSK 6', words: 5400 },
-  { level: 7, label: 'HSK 7–9', words: 11000 }
-];
 // Recorded clips (ElevenLabs, voice Yun, uploaded to the canvas), keyed by the Chinese text they say.
 // Lines without an entry run on playRecorded's fallback timer until recorded (docs/vocabulary.md §8).
 var VOCAB_AUDIO_SRC = {
@@ -1268,16 +1283,8 @@ var VOCAB_QUIZ_BY_LEVEL = {
     ]
   }
 };
-function vocabLevelById(id) {
-  var lv = VOCAB_LEVELS.find(function (l) { return l.level === id; });
-  if (!lv) throw new Error('Unknown HSK level: ' + id);
-  return lv;
-}
-function vocabFindLevel(id) {
-  return VOCAB_LEVELS.find(function (l) { return l.level === id; }) || null;
-}
 function vocabLevelFrom(val) {
-  return (val === 1 || val === 2 || val === 3) ? val : VOCAB_PROFILE_LEVEL;
+  return (val === 1 || val === 2 || val === 3) ? val : PROFILE_LEVEL;
 }
 function vocabLookupCatalogWord(level, word) {
   var list = VOCAB_CATALOG_BY_LEVEL[level];
@@ -1319,10 +1326,6 @@ function vocabQuizSet(level) {
   if (!qSet) throw new Error('No Vocabulary quiz for HSK ' + level);
   return qSet;
 }
-function vocabPlural(n, word) {
-  return n + ' ' + (n === 1 ? word : word + 's');
-}
-var HIGHEST_UNLOCKED = 3;
 // Shared SRS status enum tones (docs/srs.md, docs/code-standards.md theme.statusTone)
 var STATUS_META = {
   mistake: { label: 'Mistake', bg: '#FBE5E3', color: '#9E252C' },
@@ -1420,12 +1423,12 @@ class Component extends DCLogic {
   }
   renderVals() {
     var self = this, st = this.state;
-    var curLevel = vocabLevelById(st.level);
+    var curLevel = levelById(st.level);
     var curLabel = curLevel.label;
     var curTotalWords = curLevel.words;
-    var highestLv = vocabLevelById(HIGHEST_UNLOCKED);
+    var highestLv = levelById(HIGHEST_UNLOCKED);
     var highestLabel = highestLv.label;
-    var nextUnlockLv = vocabFindLevel(HIGHEST_UNLOCKED + 1);
+    var nextUnlockLv = findLevel(HIGHEST_UNLOCKED + 1);
     var nextUnlockLabel = nextUnlockLv ? nextUnlockLv.label : '';
     var curProg = VOCAB_LEVEL_PROGRESS[st.level];
     var dueCount = vocabReviewSet(st.level).words.length;
@@ -1442,14 +1445,14 @@ class Component extends DCLogic {
         : (dueCount + ' due · ~' + dueMins + ' min'));
     var dailyTarget = newWords.length;
 
-    var levels = VOCAB_LEVELS.map(function (lv) {
+    var levels = LEVELS.map(function (lv) {
       var on = st.level === lv.level;
       var locked = lv.level > HIGHEST_UNLOCKED;
       var isNext = lv.level === HIGHEST_UNLOCKED + 1;
       return {
         label: lv.label,
         locked: locked,
-        lockSub: locked ? lockHint(lv.level, HIGHEST_UNLOCKED, VOCAB_LEVELS) : '',
+        lockSub: locked ? lockHint(lv.level, HIGHEST_UNLOCKED, LEVELS) : '',
         metaText: locked ? (isNext ? 'Preview' : 'Locked') : (self.fmtNum(lv.words) + ' words'),
         metaColor: locked ? (isNext ? '#1E5C99' : '#6B6680') : '#55516A',
         bg: on ? '#E6F3FF' : 'transparent',
@@ -1468,13 +1471,13 @@ class Component extends DCLogic {
       };
     });
 
-    var lockedLv = st.lockedLevel === null ? null : vocabLevelById(st.lockedLevel);
+    var lockedLv = st.lockedLevel === null ? null : levelById(st.lockedLevel);
     var canPreviewLocked = !!lockedLv && lockedLv.level === HIGHEST_UNLOCKED + 1;
     var lockedNoticeTitle = lockedLv ? (lockedLv.label + ' is locked') : '';
     var lockedNoticeBody = lockedLv
       ? (canPreviewLocked
-        ? lockHint(lockedLv.level, HIGHEST_UNLOCKED, VOCAB_LEVELS) + ', or browse a read-only preview.'
-        : lockHint(lockedLv.level, HIGHEST_UNLOCKED, VOCAB_LEVELS) + '.')
+        ? lockHint(lockedLv.level, HIGHEST_UNLOCKED, LEVELS) + ', or browse a read-only preview.'
+        : lockHint(lockedLv.level, HIGHEST_UNLOCKED, LEVELS) + '.')
       : '';
 
     var topicList = VOCAB_TOPICS_BY_LEVEL[st.level] || ['All'];
@@ -1537,7 +1540,7 @@ class Component extends DCLogic {
       var above = sw.level > st.level;
       var key = 's:' + sw.word;
       var isPlaying = st.playing === key;
-      var swLv = vocabLevelById(sw.level);
+      var swLv = levelById(sw.level);
       return {
         word: sw.word,
         pinyin: sw.pinyin,
@@ -1585,9 +1588,9 @@ class Component extends DCLogic {
       dueSummaryText: dueSummaryText,
       newSubtitle: curProg.newSubtitle,
       dailyGoalText: curProg.dailyDone + ' / ' + dailyTarget,
-      learnCtaLabel: 'Learn ' + vocabPlural(dailyTarget, 'new word'),
+      learnCtaLabel: 'Learn ' + plural(dailyTarget, 'new word'),
       newWords: newWords,
-      quizRowTitle: 'Word quiz · ' + vocabPlural(quizCount, 'word'),
+      quizRowTitle: 'Word quiz · ' + plural(quizCount, 'word'),
       openReview: this.openReview,
       openLearn: this.openLearn,
       openQuiz: this.openQuiz,
@@ -1599,12 +1602,12 @@ class Component extends DCLogic {
       progressAria: curLabel + ' progress: ' + curProg.mastered + ' mastered, ' + curProg.learning + ' learning, ' + unseen + ' new out of ' + curTotalWords + ' cumulative words',
       savedTotal: VOCAB_SAVED_WORDS.length, savedFilters: savedFilters, savedRows: savedRows,
       hasSavedRows: savedRows.length > 0,
-      learnSavedLabel: 'Learn ' + vocabPlural(savedRows.length, 'saved word'),
+      learnSavedLabel: 'Learn ' + plural(savedRows.length, 'saved word'),
       query: st.query, hasQuery: !!st.query, onQuery: this.onQuery, clearQuery: this.clearQuery, resetBrowse: this.resetBrowse,
       topics: topics, browseWords: browseWords,
       hasBrowseResults: browseWords.length > 0, isBrowseEmpty: browseWords.length === 0,
       emptyExample: sampleFirst ? sampleFirst.word + ' · ' + sampleFirst.pinyin : '字典 · zìdiǎn',
-      browseCountLabel: vocabPlural(browseWords.length, 'word'),
+      browseCountLabel: plural(browseWords.length, 'word'),
       browseHeading: st.topic === 'All' ? curLabel.toUpperCase() + ' WORDS' : st.topic.toUpperCase()
     };
   }

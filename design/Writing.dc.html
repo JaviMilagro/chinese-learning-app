@@ -139,6 +139,23 @@ function lockHint(level, highest, levels) {
   if (level !== highest + 1) return 'Unlocks after ' + labelOf(level - 1);
   return unlockRule(EXAM_PASS[highest], labelOf(highest), labelOf(level));
 }
+// HSK levels (level 7 is the combined HSK 7–9 paper) with their cumulative word counts (docs/hsk-curriculum.md).
+var LEVELS = [
+  { level: 1, label: 'HSK 1', words: 300 },
+  { level: 2, label: 'HSK 2', words: 500 },
+  { level: 3, label: 'HSK 3', words: 1000 },
+  { level: 4, label: 'HSK 4', words: 2000 },
+  { level: 5, label: 'HSK 5', words: 3600 },
+  { level: 6, label: 'HSK 6', words: 5400 },
+  { level: 7, label: 'HSK 7–9', words: 11000 }
+];
+var PROFILE_LEVEL = 3; // session fixture: set by OnboardingLevel.dc.html (the learner's level; a level picked in a hub overrides it)
+var HIGHEST_UNLOCKED = 3; // session fixture: set by ProfileLevels.dc.html (the highest level a passed mock has unlocked)
+function levelById(id) {
+  var hit = LEVELS.find(function (l) { return l.level === id; });
+  if (!hit) throw new Error('Unknown HSK level: ' + id);
+  return hit;
+}
 // What an earlier screen picked (level, clip, topic, word…), handed over in browser storage under 'hskApp.<key>'
 // because every canvas screen keeps its own state (docs/code-standards.md §6 rule 2). Returns null when nothing
 // was picked or storage is blocked or unreadable; the screen then opens on its default.
@@ -168,15 +185,6 @@ function watchSession(key, onChange) {
   window.addEventListener('storage', listener);
   return function () { window.removeEventListener('storage', listener); };
 }
-var WRITING_LEVELS = [
-  { level: 1, label: 'HSK 1', words: 300 },
-  { level: 2, label: 'HSK 2', words: 500 },
-  { level: 3, label: 'HSK 3', words: 1000 },
-  { level: 4, label: 'HSK 4', words: 2000 },
-  { level: 5, label: 'HSK 5', words: 3600 },
-  { level: 6, label: 'HSK 6', words: 5400 },
-  { level: 7, label: 'HSK 7–9', words: 11000 }
-];
 var WRITING_DEFAULT_CHAR = { 1: '学', 2: '比', 3: '选' };
 var WRITING_CHAR_POOLS = {
   1: ['学', '写', '说', '好', '人', '八', '几', '儿', '日', '口', '叫', '可', '女', '家', '字', '看', '读'],
@@ -229,11 +237,6 @@ var WRITING_CHARS = [
   {"char": "环", "pinyin": "huán", "meaning": "ring, surround", "strokes": 8, "handwriteLevel": null, "status": "new", "exampleWord": "环境", "examplePinyin": "huánjìng", "sentenceBefore": "这里", "sentenceAfter": "境很好。", "sentenceBeforePinyin": "Zhèlǐ", "sentenceAfterPinyin": "jìng hěn hǎo.", "sentenceGloss": "The environment here is very good."},
   {"char": "境", "pinyin": "jìng", "meaning": "border, place", "strokes": 14, "handwriteLevel": null, "status": "new", "exampleWord": "环境", "examplePinyin": "huánjìng", "sentenceBefore": "这里环", "sentenceAfter": "很好。", "sentenceBeforePinyin": "Zhèlǐ huán", "sentenceAfterPinyin": "hěn hǎo.", "sentenceGloss": "The environment here is very good."}
 ];
-function writingLevelById(id) {
-  var found = WRITING_LEVELS.find(function (l) { return l.level === id; });
-  if (!found) throw new Error('Unknown HSK level: ' + id);
-  return found;
-}
 function writingCharByKey(ch) {
   if (ch === null) return null;
   var found = WRITING_CHARS.find(function (c) { return c.char === ch; });
@@ -247,8 +250,6 @@ function resolveWritingSession(rawLevel, rawChar, fallbackLevel) {
   var picked = typeof rawChar === 'string' && pool.indexOf(rawChar) !== -1;
   return { level: level, char: picked ? rawChar : WRITING_DEFAULT_CHAR[level], picked: picked };
 }
-var PROFILE_LEVEL = 3; // session fixture: set by Onboarding (the learner's level)
-var HIGHEST_UNLOCKED = 3;
 var HANDWRITE_META = {
   1: { countLabel: 'Starter 100', poolLabel: 'Starter 100 (shared with HSK 2) · Trace-first', startLabel: 'Start tracing', sentenceNote: 'Optional practice · HSK 1 has no writing exam' },
   2: { countLabel: '100 chars', poolLabel: '100 handwriting characters (HSK 1–2 list)', startLabel: 'Start writing', sentenceNote: 'Optional practice · HSK 2 tests chars & components' },
@@ -287,12 +288,12 @@ class Component extends DCLogic {
   }
   renderVals() {
     var self = this, st = this.state;
-    var curLevel = writingLevelById(st.level);
+    var curLevel = levelById(st.level);
     var meta = HANDWRITE_META[curLevel.level];
     var dueMistakes = WRITING_CHAR_POOLS[curLevel.level].filter(function (ch) {
       return writingCharByKey(ch).status === 'mistake';
     }).length;
-    var levels = WRITING_LEVELS.map(function (l) {
+    var levels = LEVELS.map(function (l) {
       var on = l.level === st.level;
       var locked = l.level > HIGHEST_UNLOCKED;
       var hw = HANDWRITE_META[l.level];
@@ -303,7 +304,7 @@ class Component extends DCLogic {
         bg: on ? '#F1EDFF' : (locked ? '#FBFBFF' : 'transparent'),
         color: on ? '#5B4FD9' : (locked ? '#4A4560' : '#2A2640'),
         subColor: locked ? '#6B6680' : '#5B4FD9',
-        aria: l.label + (locked ? ', locked, ' + lockHint(l.level, HIGHEST_UNLOCKED, WRITING_LEVELS) : ', ' + hw.countLabel),
+        aria: l.label + (locked ? ', locked, ' + lockHint(l.level, HIGHEST_UNLOCKED, LEVELS) : ', ' + hw.countLabel),
         pick: function () {
           if (locked) {
             self.setState({ levelOpen: false, lockedNotice: l.level });
@@ -331,8 +332,8 @@ class Component extends DCLogic {
       toggleLevels: this.toggleLevels,
       levels: levels,
       hasLockedNotice: st.lockedNotice !== null,
-      lockedTitle: st.lockedNotice === null ? '' : (writingLevelById(st.lockedNotice).label + ' is locked'),
-      unlockHint: st.lockedNotice === null ? '' : (lockHint(st.lockedNotice, HIGHEST_UNLOCKED, WRITING_LEVELS) + '.'),
+      lockedTitle: st.lockedNotice === null ? '' : (levelById(st.lockedNotice).label + ' is locked'),
+      unlockHint: st.lockedNotice === null ? '' : (lockHint(st.lockedNotice, HIGHEST_UNLOCKED, LEVELS) + '.'),
       dismissLocked: this.dismissLocked,
       previewChar: WRITING_DEFAULT_CHAR[curLevel.level],
       poolLabel: meta.poolLabel,

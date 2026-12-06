@@ -162,6 +162,33 @@ function lockHint(level, highest, levels) {
   if (level !== highest + 1) return 'Unlocks after ' + labelOf(level - 1);
   return unlockRule(EXAM_PASS[highest], labelOf(highest), labelOf(level));
 }
+// HSK levels (level 7 is the combined HSK 7–9 paper) with their cumulative word counts (docs/hsk-curriculum.md).
+var LEVELS = [
+  { level: 1, label: 'HSK 1', words: 300 },
+  { level: 2, label: 'HSK 2', words: 500 },
+  { level: 3, label: 'HSK 3', words: 1000 },
+  { level: 4, label: 'HSK 4', words: 2000 },
+  { level: 5, label: 'HSK 5', words: 3600 },
+  { level: 6, label: 'HSK 6', words: 5400 },
+  { level: 7, label: 'HSK 7–9', words: 11000 }
+];
+var PROFILE_LEVEL = 3; // session fixture: set by OnboardingLevel.dc.html (the learner's level; a level picked in a hub overrides it)
+var HIGHEST_UNLOCKED = 3; // session fixture: set by ProfileLevels.dc.html (the highest level a passed mock has unlocked)
+function levelById(id) {
+  var hit = LEVELS.find(function (l) { return l.level === id; });
+  if (!hit) throw new Error('Unknown HSK level: ' + id);
+  return hit;
+}
+// Seconds as m:ss (84 -> 1:24).
+function fmtDuration(sec) {
+  var m = Math.floor(sec / 60), s = sec % 60;
+  return m + ':' + (s < 10 ? '0' : '') + s;
+}
+function fmtRate(rate) { return rate + '×'; }
+// "1 clip", "3 clips"; pass `many` for an irregular plural.
+function plural(n, one, many) {
+  return n + ' ' + (n === 1 ? one : (many || one + 's'));
+}
 // Hands a pick to the screens that follow; null clears it. Blocked storage just means they open on their default.
 function writeSession(key, value) {
   try {
@@ -932,17 +959,6 @@ function listeningClipsForLevel(level) {
     .map(function (id) { return LISTENING_CLIPS[id]; })
     .filter(function (c) { return c.level === level; });
 }
-var LEVELS = [
-  { level: 1, label: 'HSK 1', words: 300 },
-  { level: 2, label: 'HSK 2', words: 500 },
-  { level: 3, label: 'HSK 3', words: 1000 },
-  { level: 4, label: 'HSK 4', words: 2000 },
-  { level: 5, label: 'HSK 5', words: 3600 },
-  { level: 6, label: 'HSK 6', words: 5400 },
-  { level: 7, label: 'HSK 7–9', words: 11000 }
-];
-var PROFILE_LEVEL = 3; // session fixture: set by Onboarding (the learner's level)
-var HIGHEST_UNLOCKED = 3;
 var SLOW_RATE = 0.75;
 
 var TABS_BY_LEVEL = {
@@ -970,23 +986,8 @@ var HEADING_SUFFIX = {
   monologue: 'MONOLOGUES'
 };
 
-function levelById(id) {
-  var lv = LEVELS.find(function (l) { return l.level === id; });
-  if (!lv) throw new Error('Unknown HSK level: ' + id);
-  return lv;
-}
-function fmtRate(rate) {
-  return rate + '×';
-}
 function fmtCount(n) {
   return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
-}
-function fmtDuration(sec) {
-  var m = Math.floor(sec / 60), s = sec % 60;
-  return m + ':' + (s < 10 ? '0' : '') + s;
-}
-function plural(n, word) {
-  return n + ' ' + (n === 1 ? word : word + 's');
 }
 
 class Component extends DCLogic {

@@ -84,6 +84,98 @@ function headlineScore(bp, sections) {
   return bp.maxScore ? total : Math.round(total / sections.length);
 }
 """),
+ ('LEVELS', """// HSK levels (level 7 is the combined HSK 7–9 paper) with their cumulative word counts (docs/hsk-curriculum.md).
+var LEVELS = [
+  { level: 1, label: 'HSK 1', words: 300 },
+  { level: 2, label: 'HSK 2', words: 500 },
+  { level: 3, label: 'HSK 3', words: 1000 },
+  { level: 4, label: 'HSK 4', words: 2000 },
+  { level: 5, label: 'HSK 5', words: 3600 },
+  { level: 6, label: 'HSK 6', words: 5400 },
+  { level: 7, label: 'HSK 7–9', words: 11000 }
+];
+"""),
+ ('PROFILE_LEVEL', """var PROFILE_LEVEL = 3; // session fixture: set by OnboardingLevel.dc.html (the learner's level; a level picked in a hub overrides it)
+"""),
+ ('HIGHEST_UNLOCKED', """var HIGHEST_UNLOCKED = 3; // session fixture: set by ProfileLevels.dc.html (the highest level a passed mock has unlocked)
+"""),
+ ('levelById', """function levelById(id) {
+  var hit = LEVELS.find(function (l) { return l.level === id; });
+  if (!hit) throw new Error('Unknown HSK level: ' + id);
+  return hit;
+}
+"""),
+ ('findLevel', """// Optional neighbour (the level above or below may not exist): null is a real answer here, not a fallback.
+function findLevel(id) {
+  return LEVELS.find(function (l) { return l.level === id; }) || null;
+}
+"""),
+ ('fmtDuration', """// Seconds as m:ss (84 -> 1:24).
+function fmtDuration(sec) {
+  var m = Math.floor(sec / 60), s = sec % 60;
+  return m + ':' + (s < 10 ? '0' : '') + s;
+}
+"""),
+ ('fmtRate', """function fmtRate(rate) { return rate + '×'; }
+"""),
+ ('remainingSeconds', """// Whole seconds left before a deadline (both in ms), never below 0.
+function remainingSeconds(deadline, now) {
+  return Math.max(0, Math.ceil((deadline - now) / 1000));
+}
+"""),
+ ('plural', """// "1 clip", "3 clips"; pass `many` for an irregular plural.
+function plural(n, one, many) {
+  return n + ' ' + (n === 1 ? one : (many || one + 's'));
+}
+"""),
+ ('capitalize', """function capitalize(s) { return s ? (s.charAt(0).toUpperCase() + s.slice(1)) : ''; }
+"""),
+ ('countHanzi', """// Chinese characters in a string (CJK Unified Ideographs and Extension A), for length rules on written answers.
+function countHanzi(s) {
+  return (s || '').replace(/[^\\u3400-\\u4dbf\\u4e00-\\u9fff]/g, '').length;
+}
+"""),
+ ('srsSchedule', """// docs/srs.md, Next review: round half up, 180-day cap, ease clamped 1.3..2.8; 'again' adds a lapse once learned.
+function srsSchedule(srs, rating) {
+  var r = srs.reps, iv = srs.intervalDays, e = srs.ease, l = srs.lapses || 0;
+  var round = function (x) { return Math.floor(x + 0.5); };
+  var cap = function (d) { return Math.min(180, d); };
+  var clampEase = function (x) { return Math.round(Math.min(2.8, Math.max(1.3, x)) * 100) / 100; };
+  if (rating === 'again') {
+    return { reps: 0, intervalDays: 1, ease: clampEase(e - 0.20), lapses: l + (r > 0 ? 1 : 0) };
+  }
+  if (rating === 'hard') {
+    var hardDays = r === 0 ? 1 : cap(Math.max(iv + 1, round(iv * 1.2)));
+    return { reps: r + 1, intervalDays: hardDays, ease: clampEase(e - 0.15), lapses: l };
+  }
+  var goodDays = r === 0 ? 2 : cap(Math.max(iv + 1, round(iv * e)));
+  if (rating === 'good') {
+    return { reps: r + 1, intervalDays: goodDays, ease: clampEase(e), lapses: l };
+  }
+  var easyDays = r === 0 ? 4 : cap(Math.max(goodDays + 1, round(iv * e * 1.3)));
+  return { reps: r + 1, intervalDays: easyDays, ease: clampEase(e + 0.15), lapses: l };
+}
+"""),
+ ('previewIntervals', """// Days until the next review for each rating button.
+function previewIntervals(srs) {
+  return {
+    again: srsSchedule(srs, 'again').intervalDays,
+    hard: srsSchedule(srs, 'hard').intervalDays,
+    good: srsSchedule(srs, 'good').intervalDays,
+    easy: srsSchedule(srs, 'easy').intervalDays
+  };
+}
+"""),
+ ('formatDue', """function formatDue(days) { return days === 1 ? 'tomorrow' : ('in ' + days + ' days'); }
+"""),
+ ('RATING_TONES', """// Review rating buttons and tags (docs/srs.md): the same four colours in every section.
+var RATING_TONES = {
+  again: { label: 'Again', bg: '#FBE5E3', border: '#F0B9B5', color: '#9E252C' },
+  hard: { label: 'Hard', bg: '#FFF3DF', border: '#F0CE91', color: '#8A4C08' },
+  good: { label: 'Good', bg: '#E6F6EE', border: '#9FD8BC', color: '#156642' },
+  easy: { label: 'Easy', bg: '#E6F3FF', border: '#A5CEF5', color: '#185087' }
+};
+"""),
  ('playRecorded', """// Plays a recorded clip at the given rate and calls done() when it ends. With no clip, or when the
 // browser blocks playback, it waits fallbackMs instead, so the button still resets. Returns cancel().
 function playRecorded(src, rate, fallbackMs, done) {
@@ -195,6 +287,11 @@ for _path in sorted(glob.glob(os.path.join(UNIT_DIR, '*.js'))):
         UNITS.append((_name.strip(), _body.rstrip('\n') + '\n'))
 NAMES = [n for n, _ in UNITS]
 assert len(NAMES) == len(set(NAMES)), 'duplicate shared unit name'
+for _name, _body in UNITS:
+    # A unit's name is an identifier; UPPER_CASE units are tables declared with var, the others functions.
+    assert re.fullmatch(r'[A-Za-z_$][\w$]*', _name), 'bad @unit name: %r' % _name
+    _decl = (r'^var ' if _name == _name.upper() else r'^function ') + re.escape(_name) + r'\b'
+    assert re.search(_decl, _body, re.M), 'unit %s does not declare itself as a %s' % (_name, 'var' if _name == _name.upper() else 'function')
 # Earlier shapes of units, stripped on sync so a screen never keeps an old copy.
 LEGACY = [
     "function scoreOutOf(bp, total) {\n  return bp.maxScore ? (total + ' / ' + bp.maxScore) : 'Band est.';\n}\n",
@@ -209,11 +306,30 @@ def strip(code):
     return code
 
 
+STRINGS = re.compile(r"'(?:\\.|[^'\\\n])*'|\"(?:\\.|[^\"\\\n])*\"|`(?:\\.|[^`\\])*`")
+
+
+def code_only(code):
+    """The script without strings and comments: a name inside either is not a use, and '//' in a string is not a comment."""
+    code = STRINGS.sub("''", code)
+    code = re.sub(r'/\*.*?\*/', '', code, flags=re.S)
+    return re.sub(r'//[^\n]*', '', code)
+
+
 def used(code, name):
-    code = re.sub(r'//[^\n]*', '', code)  # a name in a comment is not a use
-    is_table = name == name.upper()  # UPPER_CASE units are tables, read as values; others are functions, called
-    pattern = r'\b' + re.escape(name) + (r'\b' if is_table else r'\s*\(')
-    return re.search(pattern, code) is not None
+    """UPPER_CASE units are tables, read as values; the others are functions, called. A property (a.NAME, a.name()),
+    an object key ({ NAME: … }) or a declaration (function name) is not a use."""
+    code = code_only(code)
+    is_table = name == name.upper()
+    pattern = r'(?<![.\w$])' + re.escape(name) + (r'(?![\w$])' if is_table else r'\s*\(')
+    for m in re.finditer(pattern, code):
+        before = code[:m.start()].rstrip()
+        if not is_table and before.endswith('function'):
+            continue
+        if is_table and before[-1:] in '{,' and re.match(r'\s*:', code[m.end():]):
+            continue
+        return True
+    return False
 
 
 def synced(script):
@@ -227,7 +343,7 @@ def synced(script):
                 include.add(n)
                 changed = True
     if not include:
-        return script, include
+        return code, include  # stripped too: a screen that stopped using units drops their copies
     block = ''.join(u for n, u in UNITS if n in include)
     return '\n' + block + code.lstrip('\n'), include
 

@@ -125,6 +125,26 @@ function scoreTone(pct, passPct) {
   if (passPct === null) return TONE_NEUTRAL;
   return pct >= passPct ? TONE_PASS : TONE_BELOW;
 }
+// HSK levels (level 7 is the combined HSK 7–9 paper) with their cumulative word counts (docs/hsk-curriculum.md).
+var LEVELS = [
+  { level: 1, label: 'HSK 1', words: 300 },
+  { level: 2, label: 'HSK 2', words: 500 },
+  { level: 3, label: 'HSK 3', words: 1000 },
+  { level: 4, label: 'HSK 4', words: 2000 },
+  { level: 5, label: 'HSK 5', words: 3600 },
+  { level: 6, label: 'HSK 6', words: 5400 },
+  { level: 7, label: 'HSK 7–9', words: 11000 }
+];
+var PROFILE_LEVEL = 3; // session fixture: set by OnboardingLevel.dc.html (the learner's level; a level picked in a hub overrides it)
+function levelById(id) {
+  var hit = LEVELS.find(function (l) { return l.level === id; });
+  if (!hit) throw new Error('Unknown HSK level: ' + id);
+  return hit;
+}
+// Chinese characters in a string (CJK Unified Ideographs and Extension A), for length rules on written answers.
+function countHanzi(s) {
+  return (s || '').replace(/[^\u3400-\u4dbf\u4e00-\u9fff]/g, '').length;
+}
 // What an earlier screen picked (level, clip, topic, word…), handed over in browser storage under 'hskApp.<key>'
 // because every canvas screen keeps its own state (docs/code-standards.md §6 rule 2). Returns null when nothing
 // was picked or storage is blocked or unreadable; the screen then opens on its default.
@@ -145,16 +165,6 @@ function watchSession(key, onChange) {
   window.addEventListener('storage', listener);
   return function () { window.removeEventListener('storage', listener); };
 }
-var TESTME_PROFILE_LEVEL = 3; // session fixture: set by Onboarding (the learner's level)
-var TESTME_LEVELS = [
-  { level: 1, label: 'HSK 1', words: 300 },
-  { level: 2, label: 'HSK 2', words: 500 },
-  { level: 3, label: 'HSK 3', words: 1000 },
-  { level: 4, label: 'HSK 4', words: 2000 },
-  { level: 5, label: 'HSK 5', words: 3600 },
-  { level: 6, label: 'HSK 6', words: 5400 },
-  { level: 7, label: 'HSK 7–9', words: 11000 }
-];
 var TESTME_BLUEPRINTS = {
   1: {
     listenPlays: 2, transferMin: 3, computerOnly: false, readingPinyin: true,
@@ -346,18 +356,10 @@ var TESTME_LAST_MOCKS = {
     initialSent: { tigao: true, zhong: false, r2q44: true }
   }
 };
-function testMeLevelById(id) {
-  var l = TESTME_LEVELS.find(function (x) { return x.level === id; });
-  if (!l) throw new Error('Unknown HSK level: ' + id);
-  return l;
-}
 function testMeReadLevel(fallback) {
   var raw = readSession('testMe.level');
-  var fb = fallback !== undefined ? fallback : TESTME_PROFILE_LEVEL;
+  var fb = fallback !== undefined ? fallback : PROFILE_LEVEL;
   return (typeof raw === 'number' && TESTME_BLUEPRINTS[raw]) ? raw : fb;
-}
-function testMeCountHanzi(s) {
-  return (s || '').replace(/[^\u4e00-\u9fff]/g, '').length;
 }
 var HSK4_ESSAY_MIN_CHARS = 80;
 function mockWritingScoreOf(lv) {
@@ -499,7 +501,7 @@ class Component extends DCLogic {
     super(p);
     this.unwatchLevel = null;
     this.state = {
-      level: testMeReadLevel(TESTME_PROFILE_LEVEL),
+      level: testMeReadLevel(PROFILE_LEVEL),
       tab: 'tab1',
       rubricOpen: false,
       savedVocab: {},
@@ -524,7 +526,7 @@ class Component extends DCLogic {
   componentDidMount() {
     var self = this;
     this.unwatchLevel = watchSession('testMe.level', function () {
-      self.setState({ level: testMeReadLevel(TESTME_PROFILE_LEVEL), tab: 'tab1', rubricOpen: false });
+      self.setState({ level: testMeReadLevel(PROFILE_LEVEL), tab: 'tab1', rubricOpen: false });
     });
   }
   componentWillUnmount() {
@@ -538,7 +540,7 @@ class Component extends DCLogic {
     var t = pack[st.tab];
     var exam = EXAM_PASS[t.level];
     var passPct = passPctOf(exam.maxScore, exam.passScore);
-    var hanziCount = testMeCountHanzi(t.yourText);
+    var hanziCount = countHanzi(t.yourText);
     var totalScore = 0;
     var totalMax = 0;
     var criteria = t.criteria.map(function (c) {
@@ -557,7 +559,7 @@ class Component extends DCLogic {
     var saveKey = st.level + '_' + st.tab;
     var savedVocab = !!st.savedVocab[saveKey];
     var savedRetest = !!st.savedRetest[saveKey];
-    var lvLabel = testMeLevelById(st.level).label;
+    var lvLabel = levelById(st.level).label;
     return {
       levelLabel: lvLabel,
       hasWriting: hasWriting,

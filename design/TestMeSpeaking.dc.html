@@ -115,6 +115,16 @@ a{color:#5B4FD9}a:hover{color:#3F35A8}
 </div>
 </x-dc>
 <script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+var PROFILE_LEVEL = 3; // session fixture: set by OnboardingLevel.dc.html (the learner's level; a level picked in a hub overrides it)
+// Seconds as m:ss (84 -> 1:24).
+function fmtDuration(sec) {
+  var m = Math.floor(sec / 60), s = sec % 60;
+  return m + ':' + (s < 10 ? '0' : '') + s;
+}
+// Whole seconds left before a deadline (both in ms), never below 0.
+function remainingSeconds(deadline, now) {
+  return Math.max(0, Math.ceil((deadline - now) / 1000));
+}
 // Plays a recorded clip at the given rate and calls done() when it ends. With no clip, or when the
 // browser blocks playback, it waits fallbackMs instead, so the button still resets. Returns cancel().
 function playRecorded(src, rate, fallbackMs, done) {
@@ -179,9 +189,6 @@ var AUDIO_SRC = {
   '他一边听音乐，一边在公园里跑步。': '/_blob/8cafe534e0111be01ef697e99afa935f',
   '虽然今天有点儿冷，可是天气很舒服。': '/_blob/317f68370dd90d1cfa4627bb755af921'
 };
-// TestMe.dc.html hands over the picked HSK level under 'testMe.level' (readSession, docs/code-standards.md §6 rule 2).
-// Nothing handed over falls back to PROFILE_LEVEL; HSK 1–2 show the no-speaking-test state (docs/hsk-exam-format.md §8.4).
-var PROFILE_LEVEL = 3; // session fixture: set by Onboarding (the learner's level)
 // HSK 7–9 has no separate speaking test (speaking is inside the HSK 7–9 exam).
 function speakingTitleOf(level) {
   return level === 7 ? 'HSK 7–9 Speaking' : ('HSK Speaking ' + level);
@@ -213,18 +220,11 @@ var REPEAT_ITEMS = [
 var RECORD_SECONDS = 10;
 var WARN_SECONDS = 5;
 var RED_SECONDS = 3;
-function remainingSeconds(deadline, now) {
-  return Math.max(0, Math.ceil((deadline - now) / 1000));
-}
 var TIMER_IDLE = '#2A2640';
 function timerColor(secLeft, warnSec, redSec) {
   if (secLeft <= redSec) return '#C43440';
   if (secLeft <= warnSec) return '#A8451B';
   return TIMER_IDLE;
-}
-function fmtTime(sec) {
-  var m = Math.floor(sec / 60), s = sec % 60;
-  return m + ':' + (s < 10 ? '0' : '') + s;
 }
 function mountNeuralOrb(cv, size, getMode) {
   if (!cv) return function () {};
@@ -433,7 +433,7 @@ class Component extends DCLogic {
       orbShadow: isRecording ? '0 10px 30px rgba(196,52,64,.26)' : isPlaying ? '0 10px 30px rgba(91,79,217,.26)' : '0 6px 20px rgba(91,79,217,.12)',
       dotClass: (isRecording || isPlaying) ? 'live-dot' : '',
       statusDot: isRecording ? '#C43440' : isPlaying ? '#5B4FD9' : isDone ? '#1F9E80' : '#9A96AE',
-      timerText: fmtTime(secLeft),
+      timerText: fmtDuration(secLeft),
       timerColor: isRecording ? timerColor(secLeft, WARN_SECONDS, RED_SECONDS) : TIMER_IDLE, // warning colours only while the clock runs
       statusLabel: isRecording ? 'Recording…' : isPlaying ? 'Listening…' : isDone ? 'Recorded ✓' : RECORD_SECONDS + ' s window',
       recBg: isRecording ? '#C43440' : '#5B4FD9',

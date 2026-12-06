@@ -142,6 +142,31 @@ a{color:#A8451B}a:hover{color:#863512}
 </div>
 </x-dc>
 <script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+// HSK levels (level 7 is the combined HSK 7–9 paper) with their cumulative word counts (docs/hsk-curriculum.md).
+var LEVELS = [
+  { level: 1, label: 'HSK 1', words: 300 },
+  { level: 2, label: 'HSK 2', words: 500 },
+  { level: 3, label: 'HSK 3', words: 1000 },
+  { level: 4, label: 'HSK 4', words: 2000 },
+  { level: 5, label: 'HSK 5', words: 3600 },
+  { level: 6, label: 'HSK 6', words: 5400 },
+  { level: 7, label: 'HSK 7–9', words: 11000 }
+];
+var PROFILE_LEVEL = 3; // session fixture: set by OnboardingLevel.dc.html (the learner's level; a level picked in a hub overrides it)
+function levelById(id) {
+  var hit = LEVELS.find(function (l) { return l.level === id; });
+  if (!hit) throw new Error('Unknown HSK level: ' + id);
+  return hit;
+}
+// Seconds as m:ss (84 -> 1:24).
+function fmtDuration(sec) {
+  var m = Math.floor(sec / 60), s = sec % 60;
+  return m + ':' + (s < 10 ? '0' : '') + s;
+}
+// Whole seconds left before a deadline (both in ms), never below 0.
+function remainingSeconds(deadline, now) {
+  return Math.max(0, Math.ceil((deadline - now) / 1000));
+}
 // What an earlier screen picked (level, clip, topic, word…), handed over in browser storage under 'hskApp.<key>'
 // because every canvas screen keeps its own state (docs/code-standards.md §6 rule 2). Returns null when nothing
 // was picked or storage is blocked or unreadable; the screen then opens on its default.
@@ -162,16 +187,6 @@ function watchSession(key, onChange) {
   window.addEventListener('storage', listener);
   return function () { window.removeEventListener('storage', listener); };
 }
-var TESTME_PROFILE_LEVEL = 3; // session fixture: set by Onboarding (the learner's level)
-var TESTME_LEVELS = [
-  { level: 1, label: 'HSK 1', words: 300 },
-  { level: 2, label: 'HSK 2', words: 500 },
-  { level: 3, label: 'HSK 3', words: 1000 },
-  { level: 4, label: 'HSK 4', words: 2000 },
-  { level: 5, label: 'HSK 5', words: 3600 },
-  { level: 6, label: 'HSK 6', words: 5400 },
-  { level: 7, label: 'HSK 7–9', words: 11000 }
-];
 var TESTME_BLUEPRINTS = {
   1: {
     listenPlays: 2, transferMin: 3, computerOnly: false, readingPinyin: true,
@@ -332,14 +347,9 @@ var TESTME_MOCK_FLOWS = {
     { file: 'TestMeMockResults.dc.html', label: 'Score report' }
   ]
 };
-function testMeLevelById(id) {
-  var l = TESTME_LEVELS.find(function (x) { return x.level === id; });
-  if (!l) throw new Error('Unknown HSK level: ' + id);
-  return l;
-}
 function testMeReadLevel(fallback) {
   var raw = readSession('testMe.level');
-  var fb = fallback !== undefined ? fallback : TESTME_PROFILE_LEVEL;
+  var fb = fallback !== undefined ? fallback : PROFILE_LEVEL;
   return (typeof raw === 'number' && TESTME_BLUEPRINTS[raw]) ? raw : fb;
 }
 function testMeReadMockLength() {
@@ -372,7 +382,7 @@ function testMeMockNav(level, file) {
       prevHref: 'TestMeMockIntro.dc.html',
       prevLabel: 'Mock rules',
       nextHref: flow[0].file,
-      nextLabel: 'Continue ' + testMeLevelById(level).label + ' mock →'
+      nextLabel: 'Continue ' + levelById(level).label + ' mock →'
     };
   }
   var prev = idx > 0 ? flow[idx - 1] : { file: 'TestMeMockIntro.dc.html', label: 'Mock rules' };
@@ -385,14 +395,6 @@ function testMeMockNav(level, file) {
     nextHref: next.file,
     nextLabel: next.file === 'TestMeMockResults.dc.html' ? 'Submit & view score report' : ('Next: ' + next.label + ' →')
   };
-}
-function testMeRemainingSec(deadline, now) {
-  return Math.max(0, Math.ceil((deadline - now) / 1000));
-}
-function testMeFmtDuration(sec) {
-  var m = Math.floor(sec / 60);
-  var s = sec % 60;
-  return m + ':' + (s < 10 ? '0' : '') + s;
 }
 function testMeTimerStyle(secLeft) {
   if (secLeft <= 60) return { bg: '#FDF0EF', border: '#B5333A', col: '#B5333A', stroke: '#B5333A' };
@@ -449,7 +451,7 @@ function writingSecFor(lv, len) {
 class Component extends DCLogic {
   constructor(p) {
     super(p);
-    var lv = testMeReadLevel(TESTME_PROFILE_LEVEL);
+    var lv = testMeReadLevel(PROFILE_LEVEL);
     var len = testMeReadMockLength();
     var del = testMeReadDelivery(lv);
     var now = Date.now();
@@ -476,7 +478,7 @@ class Component extends DCLogic {
     };
     this.setCanvas = (el) => { this.canvas = el; };
     this.onPointerDown = (e) => {
-      if (testMeRemainingSec(this.state.deadline, Date.now()) === 0 || !this.canvas) return;
+      if (remainingSeconds(this.state.deadline, Date.now()) === 0 || !this.canvas) return;
       if (e.preventDefault) e.preventDefault();
       var pt = this.getCanvasPoint(e);
       this.drawing = true;
@@ -505,7 +507,7 @@ class Component extends DCLogic {
       this.setState({ strokeCounts: nextCounts, savedPaper: nextSaved });
     };
     this.clearBox = () => {
-      if (testMeRemainingSec(this.state.deadline, Date.now()) === 0) return;
+      if (remainingSeconds(this.state.deadline, Date.now()) === 0) return;
       var idx = this.state.idx;
       this.strokesByIdx[idx] = [];
       this.drawing = false;
@@ -518,7 +520,7 @@ class Component extends DCLogic {
       this.setState({ strokeCounts: nextCounts, savedPaper: nextSaved });
     };
     this.recordWritten = () => {
-      if (testMeRemainingSec(this.state.deadline, Date.now()) === 0) return;
+      if (remainingSeconds(this.state.deadline, Date.now()) === 0) return;
       var idx = this.state.idx;
       if ((this.state.strokeCounts[idx] || 0) < 1) return;
       var nextSaved = Object.assign({}, this.state.savedPaper);
@@ -580,7 +582,7 @@ class Component extends DCLogic {
     var self = this;
     this.timer = setInterval(function () {
       var now = Date.now();
-      if (testMeRemainingSec(self.state.deadline, now) === 0 && self.timer) { clearInterval(self.timer); self.timer = null; }
+      if (remainingSeconds(self.state.deadline, now) === 0 && self.timer) { clearInterval(self.timer); self.timer = null; }
       self.setState({ now: now });
     }, 1000);
     if (this.canvas && this.canvas.addEventListener) {
@@ -591,7 +593,7 @@ class Component extends DCLogic {
       this.redrawCanvas(this.state.idx);
     }
     this.unwatchLevel = watchSession('testMe.level', function () {
-      var lv = testMeReadLevel(TESTME_PROFILE_LEVEL);
+      var lv = testMeReadLevel(PROFILE_LEVEL);
       self.resetFor(lv, self.state.mockLength, testMeReadDelivery(lv));
     });
     this.unwatchLength = watchSession('testMe.mockLength', function () {
@@ -622,7 +624,7 @@ class Component extends DCLogic {
     var spec = ITEMS_BY_LEVEL[st.level] || ITEMS_BY_LEVEL[3];
     var items = activeWriteItemsFor(st.level, st.mockLength);
     var idx = Math.min(st.idx, items.length - 1);
-    var secLeft = testMeRemainingSec(st.deadline, st.now);
+    var secLeft = remainingSeconds(st.deadline, st.now);
     var expired = secLeft === 0;
     var tSt = testMeTimerStyle(secLeft);
     var item = items[idx];
@@ -658,7 +660,7 @@ class Component extends DCLogic {
         col: on ? '#A8451B' : '#2A2640',
         cursor: expired ? 'default' : 'pointer',
         pick: function () {
-          if (testMeRemainingSec(self.state.deadline, Date.now()) === 0) return;
+          if (remainingSeconds(self.state.deadline, Date.now()) === 0) return;
           var next = Object.assign({}, st.imePicks);
           next[idx] = ch;
           self.setState({ imePicks: next });
@@ -679,7 +681,7 @@ class Component extends DCLogic {
     var skipHref = st.level === 1 ? 'TestMeMockResults.dc.html' : nav.nextHref;
     var skipLabel = st.level === 1 ? 'View HSK 1 score report →' : nav.nextLabel;
     return {
-      levelLabel: testMeLevelById(st.level).label,
+      levelLabel: levelById(st.level).label,
       partLabel: spec.partLabel,
       inFlow: inFlow,
       skippedLevel: !inFlow,
@@ -696,7 +698,7 @@ class Component extends DCLogic {
       examTotal: examTotal,
       activeNum: item.num,
       progressPct: Math.min(100, Math.round((item.num / examTotal) * 100)) + '%',
-      sectionTimer: testMeFmtDuration(secLeft),
+      sectionTimer: fmtDuration(secLeft),
       timerBg: tSt.bg, timerBorder: tSt.border, timerCol: tSt.col, timerStroke: tSt.stroke,
       expired: expired,
       navCols: items.length,

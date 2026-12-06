@@ -167,6 +167,27 @@ a{color:#5B4FD9}a:hover{color:#3F35A8}
 </div>
 </x-dc>
 <script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+// HSK levels (level 7 is the combined HSK 7–9 paper) with their cumulative word counts (docs/hsk-curriculum.md).
+var LEVELS = [
+  { level: 1, label: 'HSK 1', words: 300 },
+  { level: 2, label: 'HSK 2', words: 500 },
+  { level: 3, label: 'HSK 3', words: 1000 },
+  { level: 4, label: 'HSK 4', words: 2000 },
+  { level: 5, label: 'HSK 5', words: 3600 },
+  { level: 6, label: 'HSK 6', words: 5400 },
+  { level: 7, label: 'HSK 7–9', words: 11000 }
+];
+var PROFILE_LEVEL = 3; // session fixture: set by OnboardingLevel.dc.html (the learner's level; a level picked in a hub overrides it)
+function levelById(id) {
+  var hit = LEVELS.find(function (l) { return l.level === id; });
+  if (!hit) throw new Error('Unknown HSK level: ' + id);
+  return hit;
+}
+function fmtRate(rate) { return rate + '×'; }
+// "1 clip", "3 clips"; pass `many` for an irregular plural.
+function plural(n, one, many) {
+  return n + ' ' + (n === 1 ? one : (many || one + 's'));
+}
 // Plays a recorded clip at the given rate and calls done() when it ends. With no clip, or when the
 // browser blocks playback, it waits fallbackMs instead, so the button still resets. Returns cancel().
 function playRecorded(src, rate, fallbackMs, done) {
@@ -227,18 +248,6 @@ var AUDIO_SRC = {
   '锻炼身体': '/_blob/0a21fc051ac9d07afff3f22df3925dcd',
   '凉快': '/_blob/b2a6ba7aea6ec97609e462e88e105dda'
 };
-var LEVELS = [
-  { level: 1, label: 'HSK 1', words: 300 },
-  { level: 2, label: 'HSK 2', words: 500 },
-  { level: 3, label: 'HSK 3', words: 1000 },
-  { level: 4, label: 'HSK 4', words: 2000 },
-  { level: 5, label: 'HSK 5', words: 3600 },
-  { level: 6, label: 'HSK 6', words: 5400 },
-  { level: 7, label: 'HSK 7–9', words: 11000 }
-];
-// TestMe.dc.html hands over the picked HSK level under 'testMe.level' (readSession, docs/code-standards.md §6 rule 2).
-// Nothing handed over falls back to PROFILE_LEVEL; HSK 1–2 show the no-speaking-test state (docs/hsk-exam-format.md §8.4).
-var PROFILE_LEVEL = 3; // session fixture: set by Onboarding (the learner's level)
 // HSK 7–9 has no separate speaking test (speaking is inside the HSK 7–9 exam).
 function speakingTitleOf(level) {
   return level === 7 ? 'HSK 7–9 Speaking' : ('HSK Speaking ' + level);
@@ -288,13 +297,6 @@ var FEEDBACK_WORDS = [
   { word: '季节', pinyin: 'jìjié', meanings: ['season'], level: 3 },
   { word: '双', pinyin: 'shuāng', meanings: ['pair (measure word)'], level: 3 }
 ];
-function levelById(id) {
-  var hit = LEVELS.find(function (l) { return l.level === id; });
-  if (!hit) throw new Error('Unknown HSK level: ' + id);
-  return hit;
-}
-function fmtRate(r) { return r + '×'; }
-function plural(n, singular) { return n + ' ' + (n === 1 ? singular : singular + 's'); }
 
 class Component extends DCLogic {
   constructor(p) {

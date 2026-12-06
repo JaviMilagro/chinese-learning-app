@@ -104,6 +104,31 @@ a{color:#A8451B}a:hover{color:#863512}
 </div>
 </x-dc>
 <script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+// HSK levels (level 7 is the combined HSK 7–9 paper) with their cumulative word counts (docs/hsk-curriculum.md).
+var LEVELS = [
+  { level: 1, label: 'HSK 1', words: 300 },
+  { level: 2, label: 'HSK 2', words: 500 },
+  { level: 3, label: 'HSK 3', words: 1000 },
+  { level: 4, label: 'HSK 4', words: 2000 },
+  { level: 5, label: 'HSK 5', words: 3600 },
+  { level: 6, label: 'HSK 6', words: 5400 },
+  { level: 7, label: 'HSK 7–9', words: 11000 }
+];
+var PROFILE_LEVEL = 3; // session fixture: set by OnboardingLevel.dc.html (the learner's level; a level picked in a hub overrides it)
+function levelById(id) {
+  var hit = LEVELS.find(function (l) { return l.level === id; });
+  if (!hit) throw new Error('Unknown HSK level: ' + id);
+  return hit;
+}
+// Seconds as m:ss (84 -> 1:24).
+function fmtDuration(sec) {
+  var m = Math.floor(sec / 60), s = sec % 60;
+  return m + ':' + (s < 10 ? '0' : '') + s;
+}
+// Whole seconds left before a deadline (both in ms), never below 0.
+function remainingSeconds(deadline, now) {
+  return Math.max(0, Math.ceil((deadline - now) / 1000));
+}
 // Plays each cue's recording when the item clock (started at startMs) reaches cue.atSec, exam-style with
 // no controls. A cue without a recording is skipped. Returns cancel(). If the browser blocks playback it runs silent.
 function scheduleCues(cues, startMs) {
@@ -143,16 +168,6 @@ function watchSession(key, onChange) {
   window.addEventListener('storage', listener);
   return function () { window.removeEventListener('storage', listener); };
 }
-var TESTME_PROFILE_LEVEL = 3; // session fixture: set by Onboarding (the learner's level)
-var TESTME_LEVELS = [
-  { level: 1, label: 'HSK 1', words: 300 },
-  { level: 2, label: 'HSK 2', words: 500 },
-  { level: 3, label: 'HSK 3', words: 1000 },
-  { level: 4, label: 'HSK 4', words: 2000 },
-  { level: 5, label: 'HSK 5', words: 3600 },
-  { level: 6, label: 'HSK 6', words: 5400 },
-  { level: 7, label: 'HSK 7–9', words: 11000 }
-];
 var TESTME_BLUEPRINTS = {
   1: {
     listenPlays: 2, transferMin: 3, computerOnly: false, readingPinyin: true,
@@ -313,14 +328,9 @@ var TESTME_MOCK_FLOWS = {
     { file: 'TestMeMockResults.dc.html', label: 'Score report' }
   ]
 };
-function testMeLevelById(id) {
-  var l = TESTME_LEVELS.find(function (x) { return x.level === id; });
-  if (!l) throw new Error('Unknown HSK level: ' + id);
-  return l;
-}
 function testMeReadLevel(fallback) {
   var raw = readSession('testMe.level');
-  var fb = fallback !== undefined ? fallback : TESTME_PROFILE_LEVEL;
+  var fb = fallback !== undefined ? fallback : PROFILE_LEVEL;
   return (typeof raw === 'number' && TESTME_BLUEPRINTS[raw]) ? raw : fb;
 }
 function testMeReadMockLength() {
@@ -353,7 +363,7 @@ function testMeMockNav(level, file) {
       prevHref: 'TestMeMockIntro.dc.html',
       prevLabel: 'Mock rules',
       nextHref: flow[0].file,
-      nextLabel: 'Continue ' + testMeLevelById(level).label + ' mock →'
+      nextLabel: 'Continue ' + levelById(level).label + ' mock →'
     };
   }
   var prev = idx > 0 ? flow[idx - 1] : { file: 'TestMeMockIntro.dc.html', label: 'Mock rules' };
@@ -366,14 +376,6 @@ function testMeMockNav(level, file) {
     nextHref: next.file,
     nextLabel: next.file === 'TestMeMockResults.dc.html' ? 'Submit & view score report' : ('Next: ' + next.label + ' →')
   };
-}
-function testMeRemainingSec(deadline, now) {
-  return Math.max(0, Math.ceil((deadline - now) / 1000));
-}
-function testMeFmtDuration(sec) {
-  var m = Math.floor(sec / 60);
-  var s = sec % 60;
-  return m + ':' + (s < 10 ? '0' : '') + s;
 }
 function testMeTimerStyle(secLeft) {
   if (secLeft <= 60) return { bg: '#FDF0EF', border: '#B5333A', col: '#B5333A', stroke: '#B5333A' };
@@ -466,8 +468,8 @@ var ITEMS_BY_LEVEL = {
 };
 var SECTION_ID = 'L';
 function listenTextLevelOf() {
-  var lv = testMeReadLevel(TESTME_PROFILE_LEVEL);
-  return ITEMS_BY_LEVEL[lv] ? lv : TESTME_PROFILE_LEVEL;
+  var lv = testMeReadLevel(PROFILE_LEVEL);
+  return ITEMS_BY_LEVEL[lv] ? lv : PROFILE_LEVEL;
 }
 class Component extends DCLogic {
   constructor(p) {
@@ -503,7 +505,7 @@ class Component extends DCLogic {
   }
   isLocked(now) {
     var elapsed = Math.floor((now - this.itemStartMs) / 1000);
-    return testMeRemainingSec(this.state.deadline, now) === 0 || elapsed >= this.itemTotalSec(this.state.level);
+    return remainingSeconds(this.state.deadline, now) === 0 || elapsed >= this.itemTotalSec(this.state.level);
   }
   startAudioFor(lv) {
     if (this.stopCues) { this.stopCues(); this.stopCues = null; }
@@ -543,7 +545,7 @@ class Component extends DCLogic {
     this.startAudioFor(this.state.level);
     this.timer = setInterval(function () {
       var now = Date.now();
-      if (testMeRemainingSec(self.state.deadline, now) === 0 && self.timer) {
+      if (remainingSeconds(self.state.deadline, now) === 0 && self.timer) {
         clearInterval(self.timer);
         self.timer = null;
       }
@@ -570,7 +572,7 @@ class Component extends DCLogic {
     var secs = testMeActiveSections(st.level, st.mockLength);
     var examTotal = testMeSumItems(secs);
     var nav = testMeMockNav(st.level, 'TestMeMockListenText.dc.html');
-    var secLeft = testMeRemainingSec(st.deadline, st.now);
+    var secLeft = remainingSeconds(st.deadline, st.now);
     var expired = secLeft === 0;
     var tSt = testMeTimerStyle(secLeft);
     var elapsed = Math.max(0, Math.floor((st.now - this.itemStartMs) / 1000));
@@ -579,7 +581,7 @@ class Component extends DCLogic {
     var locked = expired || itemDone;
     var phaseBadge = 'Playing 1 of ' + plays;
     var statusLine = plays === 2 ? ('Listening · play 1 of ' + plays) : 'Playing monologue (once only)';
-    var stepTimer = testMeFmtDuration(Math.min(elapsed, it.clipSec)) + ' / ' + testMeFmtDuration(it.clipSec);
+    var stepTimer = fmtDuration(Math.min(elapsed, it.clipSec)) + ' / ' + fmtDuration(it.clipSec);
     var barPct = Math.min(100, Math.round((Math.min(elapsed, it.clipSec) / it.clipSec) * 100)) + '%';
     var barColor = '#B5481B', orbBg = '#B5481B', phaseBg = '#FFF0E6', phaseColor = '#A8451B';
     if (expired) {
@@ -602,7 +604,7 @@ class Component extends DCLogic {
       } else if (elapsed >= p2Start && elapsed < qSpeakStart) {
         var p2Sec = elapsed - p2Start + 1;
         phaseBadge = 'Playing 2 of 2'; statusLine = 'Listening · play 2 of 2';
-        stepTimer = testMeFmtDuration(Math.min(p2Sec, it.clipSec)) + ' / ' + testMeFmtDuration(it.clipSec);
+        stepTimer = fmtDuration(Math.min(p2Sec, it.clipSec)) + ' / ' + fmtDuration(it.clipSec);
         barPct = Math.min(100, Math.round((p2Sec / it.clipSec) * 100)) + '%';
       } else if (elapsed >= qSpeakStart && elapsed < ansStart) {
         phaseBadge = 'Spoken question'; statusLine = '第' + it.questions[0].num + '题 问：…';
@@ -667,14 +669,14 @@ class Component extends DCLogic {
           : (curPick ? ('Selected: ' + curPick + ' (changeable until advance)') : 'Tap A, B, or C'));
     var progNum = st.mockLength === 'mini' ? it.miniProgressNum : it.progressNum;
     return {
-      itemLevelLabel: testMeLevelById(st.level).label,
+      itemLevelLabel: levelById(st.level).label,
       partLabel: it.partLabel,
       cardTitle: it.cardTitle,
       itemRangeText: st.mockLength === 'mini' ? it.miniNum : it.fullNum,
       playsRule: (plays === 1 ? 'Plays once' : 'Plays twice') + ' · locked',
       examTotal: examTotal,
       progressPct: Math.round((progNum / examTotal) * 100) + '%',
-      sectionTimer: testMeFmtDuration(secLeft),
+      sectionTimer: fmtDuration(secLeft),
       timerBg: tSt.bg, timerBorder: tSt.border, timerCol: tSt.col, timerStroke: tSt.stroke,
       phaseBadge: phaseBadge, phaseBg: phaseBg, phaseColor: phaseColor,
       statusLine: statusLine, stepTimer: stepTimer, barPct: barPct, barColor: barColor, orbBg: orbBg,

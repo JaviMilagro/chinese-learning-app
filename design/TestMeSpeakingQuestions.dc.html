@@ -114,6 +114,16 @@ a{color:#5B4FD9}a:hover{color:#3F35A8}
 </div>
 </x-dc>
 <script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+var PROFILE_LEVEL = 3; // session fixture: set by OnboardingLevel.dc.html (the learner's level; a level picked in a hub overrides it)
+// Seconds as m:ss (84 -> 1:24).
+function fmtDuration(sec) {
+  var m = Math.floor(sec / 60), s = sec % 60;
+  return m + ':' + (s < 10 ? '0' : '') + s;
+}
+// Whole seconds left before a deadline (both in ms), never below 0.
+function remainingSeconds(deadline, now) {
+  return Math.max(0, Math.ceil((deadline - now) / 1000));
+}
 // What an earlier screen picked (level, clip, topic, word…), handed over in browser storage under 'hskApp.<key>'
 // because every canvas screen keeps its own state (docs/code-standards.md §6 rule 2). Returns null when nothing
 // was picked or storage is blocked or unreadable; the screen then opens on its default.
@@ -144,9 +154,6 @@ function speakingLevelFrom(v, defaultLevel) {
 function speakingLevelLabel(level) {
   return level === 7 ? 'HSK 7–9' : ('HSK ' + level);
 }
-// TestMe.dc.html hands over the picked HSK level under 'testMe.level' (readSession, docs/code-standards.md §6 rule 2).
-// Nothing handed over falls back to PROFILE_LEVEL; HSK 1–2 show the no-speaking-test state (docs/hsk-exam-format.md §8.4).
-var PROFILE_LEVEL = 3; // session fixture: set by Onboarding (the learner's level)
 // HSK 7–9 has no separate speaking test (speaking is inside the HSK 7–9 exam).
 function speakingTitleOf(level) {
   return level === 7 ? 'HSK 7–9 Speaking' : ('HSK Speaking ' + level);
@@ -172,18 +179,11 @@ var PREP_SECONDS = 180;
 var SPEAK_SECONDS = 90;
 var WARN_SECONDS = 30;
 var RED_SECONDS = 10;
-function remainingSeconds(deadline, now) {
-  return Math.max(0, Math.ceil((deadline - now) / 1000));
-}
 var TIMER_IDLE = '#2A2640';
 function timerColor(secLeft, warnSec, redSec) {
   if (secLeft <= redSec) return '#C43440';
   if (secLeft <= warnSec) return '#A8451B';
   return TIMER_IDLE;
-}
-function fmtTime(sec) {
-  var m = Math.floor(sec / 60), s = sec % 60;
-  return m + ':' + (s < 10 ? '0' : '') + s;
 }
 function mountNeuralOrb(cv, size, getMode) {
   if (!cv) return function () {};
@@ -419,8 +419,8 @@ class Component extends DCLogic {
       prepDot: prepUrgent ? '#C43440' : '#D98218',
       prepLabelColor: prepUrgent ? '#C43440' : '#9A5B0A',
       prepTimerColor: timerColor(prepLeft, WARN_SECONDS, RED_SECONDS),
-      prepTimerText: fmtTime(prepLeft),
-      speakTimerText: fmtTime(speakLeft),
+      prepTimerText: fmtDuration(prepLeft),
+      speakTimerText: fmtDuration(speakLeft),
       orbShadow: isRecording ? '0 10px 28px rgba(196,52,64,.26)' : '0 6px 18px rgba(91,79,217,.14)',
       dotClass: isRecording ? 'live-dot' : '',
       statusDot: isRecording ? '#C43440' : isDone ? '#1F9E80' : '#9A96AE',
