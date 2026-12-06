@@ -988,3 +988,122 @@ Both were rendered in Node with `LAST_MOCK` at HSK 7–9. At the default HSK 3 f
 3. **S45:** one blueprint shape (`computerOnly`), one `examSummary`, fix the Transition comment.
 4. **L16 + R13:** rename the session fixtures, add `MOCK_LENGTH`, `SPEAKING_LEVEL` and `TOPIC_ID`, and edit the specs in place.
 5. **C27, L15, S46, S44:** whenever those screens are touched next.
+
+## Round 8 (re-audit of the fix round and the product owner's features: commits `19a052d`, `9c8e64c`, `cfa40f9`)
+
+Scope: `git diff 6a9ae64 HEAD -- design docs scripts` (31 screens touched, 2 new: `VocabularyQuiz`, `VocabularyQuizResults`; 7 docs; `scripts/dc_check.py` added). Checked against `docs/code-standards.md` (§6 included) and the round-7 findings. Findings new in this round are marked **(new, r8)**. Rounds 1–6 findings were not re-audited and are carried over unchanged.
+
+Method (scripts in the scratchpad, not committed):
+- `python3 scripts/dc_check.py design/*.dc.html`: all 52 screens render with no hole missing a value and no unused key. `python3 scripts/passrule.py --check design/*.dc.html` exits 0; a copy of `TestMe` with one `passScore` changed makes it exit 1 and name the file, so the check really detects drift.
+- Extracted every top-level `var` / `function` from every screen at `6a9ae64` and at `HEAD`, hashed each one and compared copies and variants per name.
+- Loaded each changed screen in Node with the stub `DCLogic`, fake `setTimeout` / `clearTimeout` and a fake `matchMedia`, and drove it through its handlers: TalkToMeLive's starter cycle (typing, hold, mute, unmute, pick, unmount, reduced motion, and the same run with `setState` deferred until the handler returns, as React batches it), the whole VocabularyQuiz round (both directions, double tap, switching on question 1, mid-round and on the last question), TestMeMockIntro at HSK 1, 3 and 7 in Full and Mini, TestMe at HSK 1, 2, 3 and 7, TalkToMeMicDenied with `MIC_ORIGIN = 'speaking'`, TalkToMeOffline and TalkToMeFeedback with `TOPIC_ID = 'dining'`, TestMeSpeakingFeedback at `SPEAKING_LEVEL = 7`.
+- Diffed the markup and scripts of TalkToMeFeedback and TestMeSpeakingFeedback line by line.
+- Checked every `QUIZ_QUESTIONS` option (60 words) against `data/hsk/2025/` for word, level and pinyin, and every `CONVERSATION_STARTERS` line by longest-match segmentation against the words of levels `1..N`.
+- Catalogued every `aria-expanded` control and every `role="dialog"`, and checked every `href` and `canvas.json` reference against the files on disk.
+
+### Round 8 summary
+
+| | Fixed | Partly fixed | Still open | Total |
+|---|---|---|---|---|
+| Findings from rounds 1–6 (carried over) | 72 | 21 | 17 | 110 |
+| Findings from round 7 | 9 | 1 | 0 | 10 |
+| New in round 8 | | | 7 (2 Medium, 5 Low) | 7 |
+| **All findings** | **81** | **22** | **24** | **127** |
+
+The fix round did what round 7 asked. The two feedback screens now share one payload and byte-identical blocks, the exam blueprint is one shape in two identical copies with one `examSummary`, every disclosure follows §6.3, every session fixture follows §6.2, and the pass-rule master is in the repo with a working `--check`. The new code is mostly clean too: the quiz fixture is right word by word, the starter cycle releases every timer on mute, pick and unmount, and nothing new is unused. What this round adds is smaller: the starter cycle reads `this.state` straight after `setState`, the specs give the quiz's schedule change two different triggers, and the Talk To Me session (topic, mode, elapsed time) is looked up and typed in several places.
+
+### Round-7 findings: disposition
+
+| Finding | Verdict | Evidence |
+|---|---|---|
+| S43: one feedback in two copies | **Fixed** | Both specs name one payload: `fixes[]`, `grammarUsed[]`, `practicePhrases[]` with `REASON_LABELS` (`docs/talk-to-me.md:124-128` and `docs/test-me-speaking.md:34-38` agree with each other and with both screens). `GRAMMAR_CHECKS`, the `used: false` row and the `{rate}` replace are gone (`grep` finds none). The Fixes, Practise, Grammar and Save-words markup is identical line for line (`TalkToMeFeedback:37-124` = `TestMeSpeakingFeedback:57-144`), and so are the `renderVals` lines that feed it, apart from `fixCount: fixes.length` against `FIXES.length` (`:289` / `:312`), which give the same number. `REASON_LABELS` is md5-identical in both. |
+| S44: four disclosure shapes | **Fixed** | All 19 disclosure controls now use `<name>Open`, `toggle<Name>`, `<name>Chevron: open ? 'rotate(180deg)' : 'none'`, the one path `M6 9l6 6 6-6`, a fixed label (Profile now says "View breakdown" in both states), `aria-controls` with a matching `id`, and a button at least 44 px tall. The swapped SVG paths (VocabularyLearn, VocabularySummary) and the "Show / Hide" labels are gone. The five level-picker menus (Listening, TestMe, Vocabulary, Writing, WritingChoose) still have no `aria-controls`; they are `LevelPicker`, not `Disclosure`, and were not in S44. |
+| S45: blueprint forked, total formatted four ways | **Fixed** | `EXAM_BLUEPRINTS` is one superset shape (`listenPlays`, `transferMin`, `computerOnly`, `pinyinRule`, `pinyinDetail`, `sections[].approx`, `miniSections`), md5-identical in TestMe and TestMeMockIntro. `examSummary` is md5-identical in both and feeds `mockOneLine`, `fullSub`, `miniSub` and `totalInfo`; rendered: HSK 3 "70 questions · ~78 min" / "20 questions · ~20 min", HSK 7 "91 questions · ~200 min". The Transition comment now names both screens (`TestMeMockTransition:100`). `PAPER_RULES` stays as an accepted third copy; its values still match at all 7 levels. |
+| S46: speaking blueprint as prose | **Partly fixed** | `SPEAKING_BLUEPRINTS` is `{ hasTest, minutes, parts[] }` and `speakingSummary` joins it (`TestMe:414-422`). Two things are left. First, the part names exist in three vocabularies: "Listen & repeat, Pictures, Questions" (TestMe), "1 · Repeat / 2 · Picture / 3 · Questions" typed in the step navigation of the three `TestMeSpeaking*` screens (`:38-40`), and "Part 2 · Describe a picture" in `PART_CHECKS` (`TestMeSpeakingFeedback:174-176`). The navigation also ignores `SPEAKING_LEVEL`: at HSK 4–6 Part 1 is "Listen & retell" in TestMe but still "Repeat" on the screens. Second, the coordinator decided that parts carry no minutes, but `docs/code-standards.md` §1 (`levels`) still says "the HSK Speaking parts with their names and minutes". That sentence is the coordinator's to change (see R15). |
+| C26: "Band est." | **Fixed** (by the coordinator in `6a9ae64`) | `scoreOutOf` returns `'Band'` (`scripts/passrule.py:59`), and both copies are in sync. |
+| C27: WritingChoose prune and status names | **Fixed** | `withoutRecogOnly` is called from `resetAllFilters` and `toggleRecog`. `STATUS_DEFS` feeds the legend (`statusLegend`), the filter labels and the aria labels; `STATUS_DOTS` and `STATUS_NAMES` are gone. |
+| L15: unread data | **Fixed** | `PICTURE_ITEMS[].tag` and `QUESTIONS[].topic` are gone, and the spec now lists `{ id, bg, border, aria }` and `{ id, prompt }` (`docs/test-me-speaking.md:32-33`). `hintPractice` is `null` in all three clip copies, read through `hasHint: qHint !== null`. `CLIP` is still md5-identical in ListeningQuiz, ListeningPlayer and ListeningReview. |
+| L16: session fixtures | **Fixed** | `MOCK_LEVEL`, `MOCK_LENGTH` (TestMeMockIntro, which now renders "Full mock" / "Mini mock" and the mini sections from it), `SPEAKING_LEVEL` (all four `TestMeSpeaking*` screens), `TOPIC_ID` and `SESSION_LEVEL` (TalkToMeLive, TalkToMeOffline, TalkToMeFeedback), `MIC_ORIGIN`, `SAVED_TURNS`, `QUIZ_RESULT`, `DELIVERY_MODE`, `QUIZ_LEVEL`: each has the §6.2 comment and is named in its spec (`docs/test-me.md:168-172`, `docs/talk-to-me.md:58-61,101`, `docs/vocabulary.md:217`). TalkToMe's state starts from `HIGHEST_UNLOCKED` instead of a typed `3`. Two session values are still typed outside the convention: see L18 and C30. |
+| L17: master copy outside the repo | **Fixed** (in `6a9ae64`) | `scripts/passrule.py` is committed, `passMark` is only in its `LEGACY` strip list, function units match as calls (`name(`), tables as names, and `--check` exits 1 on drift (tested above). VocabularyReview's local is `gapFillText`. `docs/simplicity-fix-1.md` no longer mentions `passMark`. |
+| R13: stale specs | **Fixed** | Payload names, picture items, the session level, Mini Mock and microphone denial all match the code now. `TalkToMeMicDenied` takes `MIC_ORIGIN` through a `MIC_ORIGINS` table and throws on an unknown origin; with `'speaking'` it renders "Back to Test Me", `TestMe.dc.html` and retry `TestMeSpeaking.dc.html`, as `docs/test-me-speaking.md:21` says. |
+
+Byte-identity claims checked this round (md5 of each top-level unit): `EXAM_BLUEPRINTS` 2 copies, `examSummary` 2, `speakingTitleOf` 5, `REASON_LABELS` 2, `TOPICS` 3, `CLIP` 3, `LEVELS` 20, `mountNeuralOrb` 7, and the pass-rule block (`EXAM_PASS` 12, `TONE_PASS` 6, `TONE_BELOW` 5, `TONE_NEUTRAL` 6, `passPctOf` 4, `scoreTone` 4, `passRuleWords` 5, `hasPassed` 3, `gapText` 2, `resultTone` 3, `scoreOutOf` 2, `unlockRule` 8, `lockHint` 7, `headlineScore` 2): each is one variant. VocabularyQuiz copied `levelById` and `LETTERS` from ListeningQuiz, so it adds a copy to an existing variant and no new variant.
+
+Content claims checked this round: all 60 `QUIZ_QUESTIONS` options exist in `data/hsk/2025/` at the level their question states, with the same pinyin, and the answer levels are 11 × HSK 3, 2 × HSK 2, 2 × HSK 1, as the comment and `docs/vocabulary.md` say. The four `QUIZ_RESULT` rows match their quiz answers. Every character of every `CONVERSATION_STARTERS` line is covered by a longest-match segmentation into words of levels `1..N`. This shows that no character falls outside the level; it does not show that the segmentation is the natural one.
+
+### New findings (r8)
+
+#### C28 · Medium · (new, r8) The starter cycle reads `this.state` right after `setState`, so with batched updates it freezes after unmute
+`toggleMute` (`TalkToMeLive:413-421`) sets `mode` and then calls `startStarterCycle(this.state.starterIdx, nextMode)`. The second argument exists because `this.state.mode` may still be `'muted'` at that point, and `startStarterCycle` uses it for its first check (`:439-440`). But `startStarterCycle` then calls `stepStarterType` in the same call stack, and that method reads `this.state.mode` again (`:460`). If `setState` is applied after the handler returns, as React batches it, that read still sees `'muted'` and the method returns without scheduling anything.
+- **Run in Node with a deferred `setState`:** mount, type 3 characters, mute, unmute. The starter area shows "说" with a blinking caret, pinyin and English at opacity 0, and no timer is pending. Five seconds later nothing has changed. With the synchronous stub the same steps resume typing, which is why `dc_check.py` and the coordinator's checks pass.
+- **What else is right:** every timer is cleared on mute, on pick and in `componentWillUnmount` (0 pending after each); reduced motion shows whole starters every 3.5 s with no caret; a topic session schedules nothing.
+- **Why Medium:** it is patch-on-patch. A parameter was added for one of the two reads of the same value, and whether the screen works depends on a runtime detail the prototype does not control. The app's `useEffect` version would hit the same stale read.
+- **Fix:** decide "may the cycle run" in one place, from values passed in or from the state the timer callback sees: `canCycle(st) = !topic && !st.pickedStarter && st.mode === 'user'`. Start the cycle only from `componentDidMount` and from the timer callbacks, and have `toggleMute` change only `mode`, with the cycle (re)started when `mode` becomes `'user'` (in the app, an effect on `mode`). Rule added as `docs/code-standards.md` §6.6.
+
+#### R14 · Medium · (new, r8) The specs give the quiz's schedule change two different triggers
+- `docs/srs.md:53` and `docs/vocabulary.md:125` say a missed word *gets* `dueAt = now`, and the results screen tells the learner "missed words are due today" whatever they tap next (`docs/vocabulary.md:127`, `VocabularyQuizResults` `srsRuleLine`).
+- `docs/vocabulary.md:234` says that tapping **Review these** "marks missed `review_items` due today (`due_at = min(due_at, now)`) and opens `VocabularyReview`".
+- If the write happens only on that tap, a learner who taps **Play again** or **Done** is told the words are due today when they are not. If it happens when the round ends, `:234` describes a second write that does nothing.
+- **Why Medium:** this is a scheduling rule, the thing `srs` exists to keep in one place, and the two readings give different schedules.
+- **Fix:** one trigger. The text of the results screen implies "when the round is completed (the results screen opens)". Say so in `docs/srs.md:53`, edit `docs/vocabulary.md:234` in place so **Review these** only navigates, and keep `:126` (leaving mid-round writes nothing). The test cites `docs/srs.md`, Vocabulary Word quiz.
+
+#### S47 · Low · (new, r8) The Talk To Me session is looked up four times, with silent fallbacks
+- `TOPIC_ID ? TOPICS.find(…) || null : null` appears twice in TalkToMeLive (`:438`, `:507`), and once each in TalkToMeOffline (`:200`) and TalkToMeFeedback (`:227`). Each screen then picks its content with `X[modeKey] || X.free` (`TRANSCRIPTS`, `HELP_BY_MODE`, `SAVED_TURNS`, `TAKEAWAYS`, `FIXES_BY_MODE`).
+- The launcher offers 20 topics, and these screens know one (`dining`). An unknown id silently becomes a free chat, while `levelById` next to it throws on an unknown level.
+- The header (title line plus `headerSub`) is the same expression and almost the same markup in Live and Offline.
+- The starter list is looked up as `CONVERSATION_STARTERS[levelById(SESSION_LEVEL).level] || []` four times (`:423`, `:441`, `:459`, and in `renderVals`). The `|| []` and `!list.length` guards are dead for a table that has 7 starters at every level, and so is `len >= 0` in `stepStarterType` (`:464`), which is never called with a negative length.
+- **Fix now:** one `topicById(id)` that returns `null` for `null` and throws for an unknown id, one `modeKey`, no `|| X.free` fallback, and one top-level `STARTERS = CONVERSATION_STARTERS[levelById(SESSION_LEVEL).level]` without the dead guards.
+- **App:** one `useTalkSession()` in `features/talk` that every Talk To Me screen reads.
+
+#### S48 · Low · (new, r8) Half of the Talk To Me feedback is keyed by mode, and the other half is shared by both modes
+TalkToMeFeedback keys `TAKEAWAYS` and `FIXES_BY_MODE` by `free` / `dining`. `GRAMMAR_USED`, `PRACTICE_PHRASES` and `FEEDBACK_WORDS` are one list for both modes, so the free chat shows dining notes such as "Understood and answered the drink choice naturally" (`:161-163`). The free and dining `fix1` rows are also the same row typed twice.
+- **Fix:** one `FEEDBACK_BY_MODE[mode] = { takeaway, fixes, grammarUsed, practicePhrases, words }`, which is the documented `ConversationFeedback` payload once per conversation. TestMeSpeakingFeedback keeps one payload with the same keys.
+
+#### C29 · Low · (new, r8) TalkToMeLive keeps state that is derivable or has two encodings
+- `pickedStarter` stores a copy of the starter object, which is always `list[starterIdx]` at the moment of the tap (`:427`). Store `starterPicked: true` (or the id) and read the starter from the list.
+- `reducedMotion` (`:407`, `:447`, `:454`) mirrors `matchMedia` once per cycle, with no `change` listener. "Show the whole starter" is encoded twice: as `typedLen: -1` and as `reducedMotion: true`. `starterComplete` and `showCaret` (`:518-521`) have to read both.
+- `tipOpen` is one boolean shared by every turn's tip (`:412`), while each tip gets its own `aria-controls`. With a second tip in a transcript, both would open together. Use `tipOpenId`.
+
+#### C30 · Low · (new, r8) VocabularyQuiz: derivable state, and a queued direction with nowhere to go
+- `answeredCount` (`:294`, `:337`) is always `idx + (picked === null ? 0 : 1)`. Derive it.
+- On the last question a tap on the other direction shows "Applies to your next round" (`:367`), and `docs/vocabulary.md` §5.5 says **Play again** then starts in it. But nothing carries `nextDir` out of the screen, and `VocabularyQuiz` always starts at `'zh-en'` (`:289`). Either add a `QUIZ_DIRECTION` session fixture (§6.2) read by the quiz, or drop the promise from the note and the spec.
+- The rule "switching before answering question 1 applies immediately" (`:310`) has a side effect. A learner who has seen 地图 and four English glosses can switch, see "map" above four hanzi, and know the answer. Questions 2–15 avoid this by queueing the switch. This is low-stakes practice, but the spec should say whether that is intended.
+- **Nit:** the 1200 ms "Playing…" timeout is typed in two screens (`VocabularyQuiz:327`, `VocabularyQuizResults:131`), next to `BASE_AUDIO_MS = 1600` elsewhere. In the app both are `useAudio`.
+
+#### L18 · Low · (new, r8) Elapsed time is session data typed as display strings in two formats
+- `ELAPSED_TIME = TOPIC_ID ? '01:24' : '00:08'` (`TalkToMeLive:176`) is a fixture that branches on another fixture.
+- `ELAPSED_TIME = '02:18'` (`TalkToMeOffline:88`) and `DURATION_LABEL = '3m 40s'` (`TalkToMeFeedback:145`) are the same session value in two formats. None of them has the §6.2 comment, and the takeaway text types it a third time ("Nice 4-minute chat").
+- The spec's state is `elapsedSeconds` (`docs/talk-to-me.md:113`).
+- **Fix:** `ELAPSED_SEC` as a number with `// session fixture: set by TalkToMeLive.dc.html` where it is inherited, and one formatter (`format.duration`).
+
+#### R15 · Low · (new, r8) Specs and standards that no longer match
+- **Standards:** `docs/code-standards.md` §1 `levels`: "the HSK Speaking parts with their names and minutes". The coordinator kept only the documented total (S46). This reviewer may add rules to that file but not rewrite a module's contents, so the coordinator should change the sentence.
+- **Vocabulary spec:** `docs/vocabulary.md` §5.5 promises that **Play again** starts in the queued direction (C30).
+- **Speaking spec:** `docs/test-me-speaking.md:28` says every part-navigation label derives from `speakingTitleOf`. Only the navigation's `aria-label` does; the visible part names are typed (S46).
+
+#### Nits (not counted)
+- **ListeningReview:** "missed only" is guarded twice, in the handler (`showMissed`) and in the render (`hasMissed && st.missedOnly`). The render guard alone is enough.
+- **TestMeSpeakingFeedback:** the summary sentence "Clear answers in Parts 1 and 3 — add time or weather details in Part 2." is typed in markup next to the `PART_CHECKS` it restates.
+- **Page titles:** the `<title>` of the four `TestMeSpeaking*` screens says "HSK Speaking 3" whatever `SPEAKING_LEVEL` is.
+- **VocabularyQuizResults:** it says "Nice work!" at 0 / 15.
+- **ListeningReview:** the CTA reads "Next clip" on a perfect score but links to the clip list.
+
+### Which new duplications are acceptable
+
+| Duplicated thing | Copies | Prototype verdict | Real app |
+|---|---|---|---|
+| Feedback blocks | 2 screens, identical | Acceptable | `ui/ConversationFeedback` |
+| `speakingTitleOf` | 5, identical | Acceptable | `format` / `levels` |
+| `EXAM_BLUEPRINTS`, `examSummary` | 2 each, identical | Acceptable | `levels.exam(id)`, `format.examSummary` |
+| Dining topic record | 4 (TalkToMe's `TOPICS_BY_LEVEL[3]` row + 3 `TOPICS`) | Acceptable as fixture | `topics` data |
+| Opening line and dining turns | `TRANSCRIPTS` (Live), `SAVED_TURNS` (Offline), `HELP_BY_MODE` gloss | Acceptable as fixture; they agree | session transcript |
+| Topic lookup, mode key, header | 4 lookups, 2 headers | **Fix now (S47)**, cheap | `features/talk` session hook |
+| `levelById`, `LETTERS` in VocabularyQuiz | +1 copy each of an existing variant | Acceptable | `levels`, `ui/QuizOption` |
+| "Playing…" timeout | 2 literals | Acceptable until `useAudio` | `useAudio` |
+
+**Fix now, in order:**
+1. **C28:** one guard for the starter cycle, no reads of `this.state` straight after `setState`, and re-run the deferred-`setState` check.
+2. **R14:** one trigger for the quiz's schedule change, in `docs/srs.md` and `docs/vocabulary.md`.
+3. **S47 + S48:** `topicById` that throws, one `modeKey`, one starter list, and one feedback payload per mode.
+4. **L18, C29, C30:** elapsed time as a number fixture, drop the derivable state, and decide the queued direction.
+5. **S46 remainder + R15:** one list of part names per level feeding TestMe, the step navigation and `PART_CHECKS`, and the coordinator's sentence in §1.
