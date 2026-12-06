@@ -22,7 +22,7 @@ a{color:#5B4FD9}a:hover{color:#3F35A8}
 <header style="display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-shrink: 0">
 <div style="display: flex; flex-direction: column; flex-grow: 1; min-width: 0">
 <h1 style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 22px; font-weight: 600; line-height: 1.15">Session feedback</h1>
-<span style="font-size: 12px; color: #6B6680">点菜和外卖 (diǎncài hé wàimài) · 3m 40s</span>
+<span style="font-size: 12px; color: #6B6680">{{headerSub}}</span>
 </div>
 <a href="Main.dc.html" style="height: 44px; padding: 0 16px; flex-shrink: 0; border-radius: 22px; background: #FFFFFF; border: 1px solid #E3E2F2; color: #5B4FD9; text-decoration: none; display: flex; align-items: center; justify-content: center; font: 600 13.5px Inter, sans-serif; box-shadow: 0 2px 8px rgba(91,79,217,.08)">Done</a>
 </header>
@@ -33,11 +33,11 @@ a{color:#5B4FD9}a:hover{color:#3F35A8}
 <span aria-hidden="true" style="width: 24px; height: 24px; flex-shrink: 0; border-radius: 12px; background: #E4F7EF; display: flex; align-items: center; justify-content: center; margin-top: 1px">
 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#156E58" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg>
 </span>
-<p style="margin: 0; font-size: 13.5px; font-weight: 500; color: #2A2640; line-height: 1.4">Nice 4-minute chat — you ordered food, picked a drink, and handled follow-up questions.</p>
+<p style="margin: 0; font-size: 13.5px; font-weight: 500; color: #2A2640; line-height: 1.4">{{takeaway}}</p>
 </section>
 
 <section style="background: #FFFFFF; border-radius: 22px; padding: 14px 16px; display: flex; flex-direction: column; gap: 10px; box-shadow: 0 6px 18px rgba(91,79,217,.08)">
-<span style="font-size: 11px; font-weight: 600; color: #5B4FD9; letter-spacing: .06em">FIXES TO TRY · {{fixCount}}</span>
+<span style="font-size: 12px; font-weight: 600; color: #5B4FD9">Fixes to try · {{fixCount}}</span>
 <sc-for list="{{fixes}}" as="f" hint-placeholder-count="2">
 <div style="background: #F8F7FD; border-radius: 16px; padding: 11px 12px; display: flex; flex-direction: column; gap: 6px">
 <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px">
@@ -57,10 +57,9 @@ a{color:#5B4FD9}a:hover{color:#3F35A8}
 
 <section style="background: #FFFFFF; border-radius: 22px; padding: 14px 16px; display: flex; flex-direction: column; gap: 10px; box-shadow: 0 6px 18px rgba(47,124,196,.09); border: 1px solid #D5E8FA">
 <div style="display: flex; justify-content: space-between; align-items: center">
-<span style="font-size: 11px; font-weight: 600; color: #2364A3; letter-spacing: .06em">SAVE NEW WORDS</span>
+<span style="font-size: 12px; font-weight: 600; color: #2364A3">Save new words</span>
 <span style="font-size: 12px; font-weight: 600; color: #2364A3">{{selectedCount}} selected</span>
 </div>
-
 <div style="display: flex; flex-direction: column; gap: 8px">
 <sc-for list="{{words}}" as="w" hint-placeholder-count="4">
 <button type="button" onClick="{{w.toggle}}" aria-pressed="{{w.on}}" style="width: 100%; min-height: 50px; text-align: left; border-radius: 14px; border: 1.5px solid {{w.border}}; background: {{w.bg}}; padding: 8px 12px; display: flex; align-items: center; gap: 10px; cursor: pointer">
@@ -75,20 +74,21 @@ a{color:#5B4FD9}a:hover{color:#3F35A8}
 </button>
 </sc-for>
 </div>
-
 <button type="button" onClick="{{saveWords}}" aria-disabled="{{saveDisabled}}" style="height: 46px; border-radius: 14px; border: 0; background: {{saveBg}}; color: {{saveColor}}; font: 600 14.5px Inter, sans-serif; cursor: {{saveCursor}}">{{saveLabel}}</button>
 </section>
 
-<section style="background: #FFFFFF; border-radius: 20px; border: 1px solid #DFDCF5; overflow: hidden; box-shadow: 0 4px 14px rgba(59,116,216,.06)">
-<button type="button" onClick="{{togglePractice}}" aria-expanded="{{practiceOpen}}" style="width: 100%; min-height: 52px; box-sizing: border-box; border: 0; background: transparent; padding: 12px 16px; display: flex; align-items: center; justify-content: space-between; gap: 10px; cursor: pointer; text-align: left">
-<span style="font-size: 13.5px; font-weight: 600; color: #2A2640">Practise saying these <span style="color: #2F68C4">({{practiceCount}})</span></span>
-<span style="font-size: 12px; font-weight: 600; color: #2F68C4">{{practiceToggleLabel}}</span>
+<section style="background: #FFFFFF; border-radius: 22px; padding: 12px 14px; display: flex; flex-direction: column; gap: 9px; box-shadow: 0 6px 18px rgba(59,116,216,.08); border: 1px solid #DFDCF5">
+<button type="button" onClick="{{togglePractice}}" aria-expanded="{{practiceOpen}}" aria-controls="practice-panel" style="min-height: 44px; width: 100%; border: 0; background: transparent; padding: 2px; display: flex; align-items: center; justify-content: space-between; gap: 10px; cursor: pointer; text-align: left">
+<div style="display: flex; flex-direction: column; gap: 2px; min-width: 0">
+<span style="font-size: 13px; font-weight: 600; color: #2F68C4">Practise saying these ({{practiceCount}})</span>
+<span style="font-size: 11.5px; color: #6B6680">Speech recognition doesn't grade tones — listen at {{slowTag}} and compare.</span>
+</div>
+<svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#2F68C4" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink: 0; transform: {{practiceChevron}}; transition: transform .15s"><path d="M6 9l6 6 6-6"></path></svg>
 </button>
 <sc-if value="{{practiceOpen}}" hint-placeholder-val="{{ false }}">
-<div style="padding: 0 16px 14px; display: flex; flex-direction: column; gap: 10px; border-top: 1px solid #EEF2FC; padding-top: 10px">
-<span style="font-size: 12px; color: #6B6680; line-height: 1.4">Speech recognition doesn't grade tones — listen at {{slowTag}} and compare.</span>
+<div id="practice-panel" style="display: flex; flex-direction: column; gap: 8px">
 <sc-for list="{{practices}}" as="p" hint-placeholder-count="2">
-<div style="display: flex; align-items: center; gap: 10px; background: #F5F8FF; border-radius: 14px; padding: 10px 12px">
+<div style="display: flex; align-items: center; gap: 10px; background: #F5F8FF; border-radius: 16px; padding: 10px 12px">
 <div style="display: flex; flex-direction: column; gap: 3px; flex-grow: 1; min-width: 0">
 <div style="display: flex; align-items: center; gap: 6px; flex-wrap: wrap">
 <span style="font-size: 14.5px; font-weight: 600; color: #2A2640"><span style="font-family: 'Noto Sans SC', sans-serif">{{p.word}}</span> · {{p.pinyin}}</span>
@@ -103,15 +103,15 @@ a{color:#5B4FD9}a:hover{color:#3F35A8}
 </sc-if>
 </section>
 
-<section style="background: #FFFFFF; border-radius: 20px; border: 1px solid #DFDCF5; overflow: hidden; box-shadow: 0 4px 14px rgba(91,79,217,.06)">
-<button type="button" onClick="{{toggleGrammar}}" aria-expanded="{{grammarOpen}}" style="width: 100%; min-height: 52px; box-sizing: border-box; border: 0; background: transparent; padding: 12px 16px; display: flex; align-items: center; justify-content: space-between; gap: 10px; cursor: pointer; text-align: left">
-<span style="font-size: 13.5px; font-weight: 600; color: #2A2640">Grammar used <span style="color: #5B4FD9">({{grammarUsedCount}})</span></span>
-<span style="font-size: 12px; font-weight: 600; color: #5B4FD9">{{grammarToggleLabel}}</span>
+<section style="background: #FFFFFF; border-radius: 22px; padding: 12px 14px; display: flex; flex-direction: column; gap: 9px; box-shadow: 0 6px 18px rgba(91,79,217,.08); border: 1px solid #DFDCF5">
+<button type="button" onClick="{{toggleGrammar}}" aria-expanded="{{grammarOpen}}" aria-controls="grammar-panel" style="min-height: 44px; width: 100%; border: 0; background: transparent; padding: 2px; display: flex; align-items: center; justify-content: space-between; gap: 10px; cursor: pointer; text-align: left">
+<span style="font-size: 13px; font-weight: 600; color: #5B4FD9">Grammar used ({{grammarUsedCount}})</span>
+<svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#5B4FD9" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink: 0; transform: {{grammarChevron}}; transition: transform .15s"><path d="M6 9l6 6 6-6"></path></svg>
 </button>
 <sc-if value="{{grammarOpen}}" hint-placeholder-val="{{ false }}">
-<div style="padding: 10px 16px 14px; display: flex; flex-direction: column; gap: 8px; border-top: 1px solid #F0EEFA">
+<div id="grammar-panel" style="display: flex; flex-direction: column; gap: 7px">
 <sc-for list="{{grammarUsed}}" as="g" hint-placeholder-count="2">
-<div style="background: #F8F7FD; border-radius: 14px; padding: 10px 12px; display: flex; flex-direction: column; gap: 3px">
+<div style="background: #F8F7FD; border-radius: 14px; padding: 9px 11px; display: flex; flex-direction: column; gap: 3px">
 <span style="font-family: 'Noto Sans SC', sans-serif; font-size: 13.5px; font-weight: 600; color: #2A2640">{{g.pattern}}</span>
 <span style="font-size: 12px; color: #6B6680; line-height: 1.35">{{g.note}}</span>
 </div>
@@ -140,21 +140,35 @@ var LEVELS = [
   { level: 6, label: 'HSK 6', words: 5400 },
   { level: 7, label: 'HSK 7–9', words: 11000 }
 ];
+var TOPIC_ID = null; // session fixture: set by TalkToMe.dc.html (null = free chat)
+var SESSION_LEVEL = 3; // session fixture: set by TalkToMe.dc.html
+var DURATION_LABEL = '3m 40s';
 var SLOW_RATE = 0.75;
 var BASE_AUDIO_MS = 1600;
+var TOPICS = [
+  { id: 'dining', zh: '点菜和外卖', pinyin: 'diǎncài hé wàimài', title: 'Ordering food & takeout', scene: 'Look over the menu and order lunch at a restaurant.', targetGrammarIds: ['G3-013', 'G3-029', 'G3-082'] }
+];
+var TAKEAWAYS = {
+  free: 'Nice 4-minute chat — you talked about your weekend meal and handled follow-up questions naturally.',
+  dining: 'Nice 4-minute chat — you ordered food, picked a drink, and handled follow-up questions.'
+};
+var REASON_LABELS = {
+  asr_uncertain: 'Speech recognition unsure',
+  used_help: 'Used English help',
+  hesitated: 'Paused mid-sentence'
+};
 // grammarIds stay in data only, never rendered to the learner
-var GRAMMAR_CHECKS = [
-  { grammarId: 'G3-082', pattern: '先……，再/然后…… (xiān…, zài/ránhòu…)', used: true, note: 'Used smoothly: 我先看菜单，然后要十个饺子 (wǒ xiān kàn càidān, ránhòu yào shí gè jiǎozi).' },
-  { grammarId: 'G3-029', pattern: '或者 (huòzhě)', used: true, note: 'Understood and answered the drink choice naturally.' },
-  { grammarId: 'G3-013', pattern: '碗、盘 (wǎn, pán)', used: false, note: 'Merged into Fixes to try.' }
+var GRAMMAR_USED = [
+  { grammarId: 'G3-082', pattern: '先……，再/然后…… (xiān…, zài/ránhòu…)', note: 'Used smoothly: 我们先看菜单，然后点了饺子 (wǒmen xiān kàn càidān, ránhòu diǎn le jiǎozi).' },
+  { grammarId: 'G3-029', pattern: '或者 (huòzhě)', note: 'Understood and answered the drink choice naturally.' }
 ];
 var FIXES = [
   { id: 'fix1', wrongZh: '两个米饭', wrongPy: 'liǎng gè mǐfàn', rightZh: '两碗米饭', rightPy: 'liǎng wǎn mǐfàn', note: 'Use 碗 (wǎn, bowl) instead of 个 (gè) for bowls of rice.', grammarId: 'G3-013' },
   { id: 'fix2', wrongZh: '我不要很辣', wrongPy: 'wǒ búyào hěn là', rightZh: '不要太辣', rightPy: 'búyào tài là', note: 'Use 太 (tài, too) after 不要 (búyào) for "not too spicy".', grammarId: 'G1-015' }
 ];
 var PRACTICE_PHRASES = [
-  { id: 'pr1', word: '饺子', pinyin: 'jiǎozi', reason: 'Speech recognition unsure', note: 'Dumplings — needed a second try to transcribe.' },
-  { id: 'pr2', word: '菜单', pinyin: 'càidān', reason: 'Used English help', note: 'Menu — looked up during the chat.' }
+  { id: 'pr1', word: '饺子', pinyin: 'jiǎozi', reasonTag: 'asr_uncertain', note: 'Dumplings — needed a second try to transcribe.' },
+  { id: 'pr2', word: '菜单', pinyin: 'càidān', reasonTag: 'used_help', note: 'Menu — looked up during the chat.' }
 ];
 var FEEDBACK_WORDS = [
   { word: '辣', pinyin: 'là', meanings: ['spicy, hot'], level: 4 },
@@ -203,8 +217,14 @@ class Component extends DCLogic {
   }
   renderVals() {
     var self = this, st = this.state;
+    var levelLabel = levelById(SESSION_LEVEL).label;
+    var topic = TOPIC_ID ? TOPICS.find(function (x) { return x.id === TOPIC_ID; }) || null : null;
+    var headerSub = topic
+      ? topic.title + ' · ' + topic.zh + ' (' + topic.pinyin + ') · ' + DURATION_LABEL
+      : '小雅 (Xiǎoyǎ) · ' + levelLabel + ' · ' + DURATION_LABEL;
+    var takeaway = TAKEAWAYS[topic ? topic.id : 'free'] || TAKEAWAYS.free;
     var slowTag = fmtRate(SLOW_RATE);
-    var grammarUsed = GRAMMAR_CHECKS.filter(function (g) { return g.used; }).map(function (g) {
+    var grammarUsed = GRAMMAR_USED.map(function (g) {
       return { pattern: g.pattern, note: g.note };
     });
     var fixes = FIXES.map(function (f) {
@@ -223,7 +243,7 @@ class Component extends DCLogic {
     var practices = PRACTICE_PHRASES.map(function (p) {
       var on = st.playingId === p.id;
       return {
-        word: p.word, pinyin: p.pinyin, reason: p.reason, note: p.note,
+        word: p.word, pinyin: p.pinyin, reason: REASON_LABELS[p.reasonTag], note: p.note,
         btnLabel: on ? 'Playing…' : slowTag,
         aria: on ? 'Stop slow playback' : 'Play ' + p.word + ' (' + p.pinyin + ') at ' + slowTag,
         btnBg: on ? '#2F68C4' : '#FFFFFF',
@@ -255,6 +275,8 @@ class Component extends DCLogic {
         ? 'Save ' + plural(count, 'word') + ' to Vocabulary'
         : 'Select words to save';
     return {
+      headerSub: headerSub,
+      takeaway: takeaway,
       slowTag: slowTag,
       fixCount: FIXES.length,
       fixes: fixes,
@@ -268,13 +290,13 @@ class Component extends DCLogic {
       saveCursor: count ? 'pointer' : 'default',
       practiceOpen: st.practiceOpen,
       togglePractice: this.togglePractice,
+      practiceChevron: st.practiceOpen ? 'rotate(180deg)' : 'none',
       practiceCount: PRACTICE_PHRASES.length,
-      practiceToggleLabel: st.practiceOpen ? 'Hide' : 'Show',
       practices: practices,
       grammarOpen: st.grammarOpen,
       toggleGrammar: this.toggleGrammar,
+      grammarChevron: st.grammarOpen ? 'rotate(180deg)' : 'none',
       grammarUsedCount: grammarUsed.length,
-      grammarToggleLabel: st.grammarOpen ? 'Hide' : 'Show',
       grammarUsed: grammarUsed
     };
   }

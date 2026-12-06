@@ -1,0 +1,468 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Vocabulary · Word Quiz</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=Space+Grotesk:wght@500;600&amp;family=Noto+Sans+SC:wght@400;500;600&amp;family=Ma+Shan+Zheng&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#EAF6FF}
+a{color:#1E5C99}a:hover{color:#164575}
+</style>
+</helmet>
+<div style="position: relative; isolation: isolate; overflow: hidden; width: 390px; height: 844px; box-sizing: border-box; background: linear-gradient(200deg, #EAF6FF 0%, #CFE6FA 100%); font-family: Inter, system-ui, sans-serif; color: #2A2640; display: flex; flex-direction: column; padding: 48px 20px 22px; gap: 11px">
+
+<span aria-hidden="true" style="position: absolute; z-index: -1; right: -26px; bottom: -28px; width: 196px; height: 236px; border-radius: 26px; background: rgba(255,255,255,0.42); transform: rotate(12deg)"></span>
+<span aria-hidden="true" style="position: absolute; z-index: -1; right: 2px; bottom: -20px; width: 196px; height: 236px; border-radius: 26px; background: rgba(255,255,255,0.58); box-shadow: 0 12px 32px rgba(47,124,196,.12); transform: rotate(-6deg); display: flex; align-items: center; justify-content: center">
+<span style="font-family: 'Ma Shan Zheng', 'Noto Sans SC', serif; font-size: 132px; line-height: 1; color: #2F7CC4; opacity: .20">词</span>
+</span>
+
+<header style="display: flex; align-items: center; gap: 12px; flex-shrink: 0">
+<a href="Vocabulary.dc.html" aria-label="Back to Vocabulary" style="width: 44px; height: 44px; flex-shrink: 0; border-radius: 22px; background: #FFFFFF; display: flex; align-items: center; justify-content: center; box-shadow: 0 2px 8px rgba(47,124,196,.12)">
+<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#2A2640" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"></path></svg>
+</a>
+<div style="flex-grow: 1; display: flex; flex-direction: column; gap: 6px; min-width: 0">
+<div style="display: flex; justify-content: space-between; font-size: 12px; font-weight: 600">
+<span style="color: #1E5C99; letter-spacing: .04em">WORD QUIZ</span>
+<span style="color: #55516A">{{progressText}}</span>
+</div>
+<div style="height: 6px; border-radius: 3px; background: rgba(255,255,255,.75); overflow: hidden">
+<div style="width: {{progressPct}}%; height: 100%; background: #2F7CC4; border-radius: 3px"></div>
+</div>
+</div>
+</header>
+
+<div style="display: flex; align-items: center; gap: 8px; flex-shrink: 0">
+<div role="group" aria-label="Quiz direction" style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 3px; background: rgba(255,255,255,0.68); border-radius: 14px; padding: 3px; flex-grow: 1">
+<button type="button" onClick="{{pickZhToEn}}" aria-pressed="{{isNextZhToEn}}" aria-label="Chinese to English" style="height: 44px; border: 0; border-radius: 11px; background: {{zhEnBg}}; color: {{zhEnColor}}; font: 600 12.5px Inter, sans-serif; cursor: pointer; box-shadow: {{zhEnShadow}}">中文 → EN</button>
+<button type="button" onClick="{{pickEnToZh}}" aria-pressed="{{isNextEnToZh}}" aria-label="English to Chinese" style="height: 44px; border: 0; border-radius: 11px; background: {{enZhBg}}; color: {{enZhColor}}; font: 600 12.5px Inter, sans-serif; cursor: pointer; box-shadow: {{enZhShadow}}">EN → 中文</button>
+</div>
+<button type="button" onClick="{{togglePinyin}}" aria-pressed="{{showPinyin}}" aria-label="{{pinyinBtnAria}}" style="height: 50px; padding: 0 13px; flex-shrink: 0; border-radius: 14px; border: 1.5px solid {{pinyinBorder}}; background: {{pinyinBg}}; color: {{pinyinColor}}; font: 600 12.5px Inter, sans-serif; cursor: pointer; display: flex; align-items: center; gap: 5px">{{pinyinBtnLabel}}</button>
+</div>
+
+<sc-if value="{{hasPendingDir}}" hint-placeholder-val="{{ false }}">
+<div role="status" style="padding: 6px 12px; border-radius: 11px; background: rgba(255,255,255,0.82); border: 1px solid #CFE3F6; font-size: 12px; font-weight: 500; color: #1E5C99; text-align: center; flex-shrink: 0">{{pendingDirNote}}</div>
+</sc-if>
+
+<section style="background: #FFFFFF; border-radius: 24px; padding: 16px 18px 20px; display: flex; flex-direction: column; gap: 8px; box-shadow: 0 10px 28px rgba(47,124,196,.12); flex-shrink: 0">
+<div style="display: flex; align-items: center; justify-content: space-between; gap: 8px">
+<span style="padding: 3px 9px; border-radius: 9px; background: #EAF4FD; font-size: 11px; font-weight: 600; color: #1E5C99">{{wordLevelLabel}}</span>
+<span style="font-size: 12px; font-weight: 500; color: #55516A">{{promptMeta}}</span>
+</div>
+
+<div style="display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; min-height: 92px; gap: 4px; padding: 4px 0">
+<sc-if value="{{isZhPrompt}}" hint-placeholder-val="{{ true }}">
+<span style="font-family: 'Noto Sans SC', sans-serif; font-size: 52px; font-weight: 500; line-height: 1.12; color: #2A2640; letter-spacing: .04em">{{promptWord}}</span>
+<sc-if value="{{showPromptPinyin}}" hint-placeholder-val="{{ true }}">
+<span style="font-size: 18px; font-weight: 600; color: #1E5C99">{{promptPinyin}}</span>
+</sc-if>
+</sc-if>
+<sc-if value="{{isEnPrompt}}" hint-placeholder-val="{{ false }}">
+<span style="font-family: 'Space Grotesk', Inter, sans-serif; font-size: 27px; font-weight: 600; line-height: 1.25; color: #2A2640">{{promptGloss}}</span>
+</sc-if>
+</div>
+</section>
+
+<div role="group" aria-label="Answer choices" style="display: flex; flex-direction: column; gap: 9px; flex-shrink: 0">
+<sc-for list="{{options}}" as="opt" hint-placeholder-count="4">
+<button type="button" onClick="{{opt.choose}}" disabled="{{opt.locked}}" aria-disabled="{{opt.locked}}" aria-label="{{opt.aria}}" style="min-height: 56px; width: 100%; border-radius: 16px; border: 1.5px solid {{opt.border}}; background: {{opt.bg}}; padding: 10px 14px; display: flex; align-items: center; gap: 12px; text-align: left; cursor: {{opt.cursor}}; box-sizing: border-box; box-shadow: 0 3px 10px rgba(47,124,196,.06)">
+<span style="width: 28px; height: 28px; border-radius: 14px; background: {{opt.badgeBg}}; color: {{opt.badgeColor}}; font: 600 13px 'Space Grotesk', Inter, sans-serif; display: flex; align-items: center; justify-content: center; flex-shrink: 0">{{opt.letter}}</span>
+<div style="display: flex; align-items: baseline; gap: 8px; flex-grow: 1; min-width: 0; flex-wrap: wrap">
+<span style="font-family: {{opt.mainFont}}; font-size: {{opt.mainSize}}; font-weight: 600; line-height: 1.25; color: {{opt.mainColor}}">{{opt.mainText}}</span>
+<sc-if value="{{opt.hasSub}}" hint-placeholder-val="{{ false }}">
+<span style="font-size: 13.5px; font-weight: 500; color: {{opt.subColor}}">{{opt.subText}}</span>
+</sc-if>
+</div>
+<sc-if value="{{opt.showCheck}}" hint-placeholder-val="{{ false }}">
+<span style="display: flex; align-items: center; gap: 4px; font-size: 12px; font-weight: 600; color: #156642; flex-shrink: 0">
+<svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#156642" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg>
+<span>Correct</span>
+</span>
+</sc-if>
+<sc-if value="{{opt.showCross}}" hint-placeholder-val="{{ false }}">
+<span style="display: flex; align-items: center; gap: 4px; font-size: 12px; font-weight: 600; color: #9E252C; flex-shrink: 0">
+<svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#9E252C" stroke-width="2.6" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"></path></svg>
+<span>Wrong</span>
+</span>
+</sc-if>
+</button>
+</sc-for>
+</div>
+
+<sc-if value="{{isAnswered}}" hint-placeholder-val="{{ false }}">
+<div role="status" style="background: {{fbBg}}; border: 1.5px solid {{fbBorder}}; border-radius: 18px; padding: 10px 10px 10px 14px; display: flex; align-items: center; gap: 10px; flex-shrink: 0">
+<div style="display: flex; flex-direction: column; gap: 2px; flex-grow: 1; min-width: 0">
+<span style="font-size: 12px; font-weight: 600; color: {{fbColor}}">{{fbHeading}}</span>
+<div style="display: flex; align-items: baseline; gap: 7px; flex-wrap: wrap">
+<span style="font-family: 'Noto Sans SC', sans-serif; font-size: 18px; font-weight: 600; color: #2A2640">{{answerWord}}</span>
+<span style="font-size: 13px; font-weight: 600; color: #1E5C99">{{answerPinyin}}</span>
+<span style="font-size: 13px; color: #55516A">— {{answerGloss}}</span>
+</div>
+</div>
+<button type="button" onClick="{{playAnswer}}" aria-pressed="{{isAudioPlaying}}" aria-label="{{audioAria}}" style="height: 44px; padding: 0 12px; flex-shrink: 0; border-radius: 22px; border: 1.5px solid {{audioBorder}}; background: {{audioBg}}; color: {{audioColor}}; font: 600 12.5px Inter, sans-serif; display: flex; align-items: center; gap: 6px; cursor: pointer">
+<svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="{{audioColor}}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9H4z"></path><path d="M16.5 8.5a5 5 0 0 1 0 7"></path></svg>
+<span>{{audioLabel}}</span>
+</button>
+</div>
+</sc-if>
+
+<div style="margin-top: auto; flex-shrink: 0">
+<sc-if value="{{showNextBtn}}" hint-placeholder-val="{{ false }}">
+<button type="button" onClick="{{goNext}}" style="width: 100%; height: 52px; border-radius: 17px; border: 0; background: #256DB0; color: #FFFFFF; font: 600 16px Inter, sans-serif; cursor: pointer; box-shadow: 0 4px 14px rgba(37,109,176,.26)">Next</button>
+</sc-if>
+<sc-if value="{{showResultsLink}}" hint-placeholder-val="{{ false }}">
+<a href="VocabularyQuizResults.dc.html" style="width: 100%; height: 52px; border-radius: 17px; background: #256DB0; color: #FFFFFF; text-decoration: none; display: flex; align-items: center; justify-content: center; font: 600 16px Inter, sans-serif; box-shadow: 0 4px 14px rgba(37,109,176,.26)">{{resultsBtnLabel}}</a>
+</sc-if>
+</div>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+var LEVELS = [
+  { level: 1, label: 'HSK 1', words: 300 },
+  { level: 2, label: 'HSK 2', words: 500 },
+  { level: 3, label: 'HSK 3', words: 1000 },
+  { level: 4, label: 'HSK 4', words: 2000 },
+  { level: 5, label: 'HSK 5', words: 3600 },
+  { level: 6, label: 'HSK 6', words: 5400 },
+  { level: 7, label: 'HSK 7–9', words: 11000 }
+];
+var LETTERS = ['A', 'B', 'C', 'D'];
+
+// 15-word quiz fixture for Maya (HSK 3 learner): 11 HSK 3, 2 HSK 2, 2 HSK 1 words already met.
+// Every word, pinyin and level verified against data/hsk/2025/hsk1..3.json.
+// Distractors share the same level and part of speech, with zero synonyms or overlapping glosses.
+var QUIZ_QUESTIONS = [
+  {
+    level: 3, answerIdx: 1,
+    options: [
+      { word: '护照', pinyin: 'hùzhào', gloss: 'passport' },
+      { word: '地图', pinyin: 'dìtú', gloss: 'map' },
+      { word: '报纸', pinyin: 'bàozhǐ', gloss: 'newspaper' },
+      { word: '照片', pinyin: 'zhàopiàn', gloss: 'photograph' }
+    ]
+  },
+  {
+    level: 3, answerIdx: 0,
+    options: [
+      { word: '坚持', pinyin: 'jiānchí', gloss: 'to persist' },
+      { word: '忘记', pinyin: 'wàngjì', gloss: 'to forget' },
+      { word: '离开', pinyin: 'líkāi', gloss: 'to leave' },
+      { word: '同意', pinyin: 'tóngyì', gloss: 'to agree' }
+    ]
+  },
+  {
+    level: 3, answerIdx: 2,
+    options: [
+      { word: '安静', pinyin: 'ānjìng', gloss: 'quiet' },
+      { word: '年轻', pinyin: 'niánqīng', gloss: 'young' },
+      { word: '方便', pinyin: 'fāngbiàn', gloss: 'convenient' },
+      { word: '新鲜', pinyin: 'xīnxiān', gloss: 'fresh' }
+    ]
+  },
+  {
+    level: 2, answerIdx: 3,
+    options: [
+      { word: '机场', pinyin: 'jīchǎng', gloss: 'airport' },
+      { word: '教室', pinyin: 'jiàoshì', gloss: 'classroom' },
+      { word: '生日', pinyin: 'shēngrì', gloss: 'birthday' },
+      { word: '地铁', pinyin: 'dìtiě', gloss: 'subway' }
+    ]
+  },
+  {
+    level: 3, answerIdx: 1,
+    options: [
+      { word: '礼物', pinyin: 'lǐwù', gloss: 'gift' },
+      { word: '行李', pinyin: 'xíngli', gloss: 'luggage' },
+      { word: '冰箱', pinyin: 'bīngxiāng', gloss: 'refrigerator' },
+      { word: '黑板', pinyin: 'hēibǎn', gloss: 'blackboard' }
+    ]
+  },
+  {
+    level: 3, answerIdx: 2,
+    options: [
+      { word: '参加', pinyin: 'cānjiā', gloss: 'to take part' },
+      { word: '回答', pinyin: 'huídá', gloss: 'to reply' },
+      { word: '解决', pinyin: 'jiějué', gloss: 'to solve' },
+      { word: '出发', pinyin: 'chūfā', gloss: 'to set off' }
+    ]
+  },
+  {
+    level: 1, answerIdx: 0,
+    options: [
+      { word: '饺子', pinyin: 'jiǎozi', gloss: 'dumpling' },
+      { word: '苹果', pinyin: 'píngguǒ', gloss: 'apple' },
+      { word: '牛奶', pinyin: 'niúnǎi', gloss: 'milk' },
+      { word: '面包', pinyin: 'miànbāo', gloss: 'bread' }
+    ]
+  },
+  {
+    level: 3, answerIdx: 3,
+    options: [
+      { word: '奇怪', pinyin: 'qíguài', gloss: 'strange' },
+      { word: '重要', pinyin: 'zhòngyào', gloss: 'important' },
+      { word: '聪明', pinyin: 'cōngmíng', gloss: 'clever' },
+      { word: '简单', pinyin: 'jiǎndān', gloss: 'simple' }
+    ]
+  },
+  {
+    level: 3, answerIdx: 1,
+    options: [
+      { word: '邻居', pinyin: 'línjū', gloss: 'neighbor' },
+      { word: '同事', pinyin: 'tóngshì', gloss: 'colleague' },
+      { word: '司机', pinyin: 'sījī', gloss: 'driver' },
+      { word: '病人', pinyin: 'bìngrén', gloss: 'patient' }
+    ]
+  },
+  {
+    level: 2, answerIdx: 2,
+    options: [
+      { word: '希望', pinyin: 'xīwàng', gloss: 'to hope' },
+      { word: '记得', pinyin: 'jìde', gloss: 'to remember' },
+      { word: '介绍', pinyin: 'jièshào', gloss: 'to introduce' },
+      { word: '打开', pinyin: 'dǎkāi', gloss: 'to open' }
+    ]
+  },
+  {
+    level: 3, answerIdx: 0,
+    options: [
+      { word: '习惯', pinyin: 'xíguàn', gloss: 'habit' },
+      { word: '历史', pinyin: 'lìshǐ', gloss: 'history' },
+      { word: '声音', pinyin: 'shēngyīn', gloss: 'sound' },
+      { word: '季节', pinyin: 'jìjié', gloss: 'season' }
+    ]
+  },
+  {
+    level: 3, answerIdx: 3,
+    options: [
+      { word: '选择', pinyin: 'xuǎnzé', gloss: 'to choose' },
+      { word: '害怕', pinyin: 'hàipà', gloss: 'to be afraid' },
+      { word: '结婚', pinyin: 'jiéhūn', gloss: 'to get married' },
+      { word: '照顾', pinyin: 'zhàogù', gloss: 'to take care of' }
+    ]
+  },
+  {
+    level: 3, answerIdx: 1,
+    options: [
+      { word: '铅笔', pinyin: 'qiānbǐ', gloss: 'pencil' },
+      { word: '筷子', pinyin: 'kuàizi', gloss: 'chopsticks' },
+      { word: '伞', pinyin: 'sǎn', gloss: 'umbrella' },
+      { word: '空调', pinyin: 'kōngtiáo', gloss: 'air conditioner' }
+    ]
+  },
+  {
+    level: 1, answerIdx: 2,
+    options: [
+      { word: '漂亮', pinyin: 'piàoliang', gloss: 'pretty' },
+      { word: '高兴', pinyin: 'gāoxìng', gloss: 'happy' },
+      { word: '便宜', pinyin: 'piányi', gloss: 'cheap' },
+      { word: '忙', pinyin: 'máng', gloss: 'busy' }
+    ]
+  },
+  {
+    level: 3, answerIdx: 0,
+    options: [
+      { word: '图书馆', pinyin: 'túshūguǎn', gloss: 'library' },
+      { word: '银行', pinyin: 'yínháng', gloss: 'bank' },
+      { word: '公园', pinyin: 'gōngyuán', gloss: 'park' },
+      { word: '办公室', pinyin: 'bàngōngshì', gloss: 'office' }
+    ]
+  }
+];
+
+function levelById(id) {
+  var lv = LEVELS.find(function (l) { return l.level === id; });
+  if (!lv) throw new Error('Unknown HSK level: ' + id);
+  return lv;
+}
+
+class Component extends DCLogic {
+  constructor(p) {
+    super(p);
+    this.audioTimer = null;
+    this.state = {
+      idx: 0,
+      activeDir: 'zh-en',
+      nextDir: 'zh-en',
+      showPinyin: true,
+      picked: null,
+      score: 0,
+      answeredCount: 0,
+      playing: false
+    };
+
+    this.pickZhToEn = () => this.setDirection('zh-en');
+    this.pickEnToZh = () => this.setDirection('en-zh');
+    this.togglePinyin = () => this.setState({ showPinyin: !this.state.showPinyin });
+    this.playAnswer = () => this.toggleAudio();
+    this.goNext = () => this.advance();
+  }
+  componentWillUnmount() {
+    if (this.audioTimer) { clearTimeout(this.audioTimer); this.audioTimer = null; }
+  }
+  setDirection(dir) {
+    var st = this.state;
+    // Before answering question 1, apply immediately; mid-round, apply from the next question.
+    if (st.idx === 0 && st.picked === null) {
+      this.setState({ activeDir: dir, nextDir: dir });
+    } else {
+      this.setState({ nextDir: dir });
+    }
+  }
+  toggleAudio() {
+    if (this.audioTimer) { clearTimeout(this.audioTimer); this.audioTimer = null; }
+    if (this.state.playing) {
+      this.setState({ playing: false });
+      return;
+    }
+    this.setState({ playing: true });
+    var self = this;
+    this.audioTimer = setTimeout(function () {
+      self.audioTimer = null;
+      self.setState({ playing: false });
+    }, 1200);
+  }
+  chooseOption(optIdx) {
+    var st = this.state;
+    if (st.picked !== null) return;
+    var q = QUIZ_QUESTIONS[st.idx];
+    var isRight = optIdx === q.answerIdx;
+    this.setState({
+      picked: optIdx,
+      score: st.score + (isRight ? 1 : 0),
+      answeredCount: st.answeredCount + 1
+    });
+  }
+  advance() {
+    if (this.audioTimer) { clearTimeout(this.audioTimer); this.audioTimer = null; }
+    var st = this.state;
+    if (st.idx + 1 >= QUIZ_QUESTIONS.length) return;
+    this.setState({
+      idx: st.idx + 1,
+      activeDir: st.nextDir,
+      picked: null,
+      playing: false
+    });
+  }
+  renderVals() {
+    var self = this, st = this.state;
+    var total = QUIZ_QUESTIONS.length;
+    var q = QUIZ_QUESTIONS[st.idx];
+    var ans = q.options[q.answerIdx];
+    var isAnswered = st.picked !== null;
+    var isCorrectPick = isAnswered && st.picked === q.answerIdx;
+    var isLast = st.idx === total - 1;
+    var isZhPrompt = st.activeDir === 'zh-en';
+    var isEnPrompt = !isZhPrompt;
+    var isNextZhToEn = st.nextDir === 'zh-en';
+    var isNextEnToZh = !isNextZhToEn;
+    var hasPendingDir = !isLast && st.nextDir !== st.activeDir;
+    var wordLv = levelById(q.level);
+
+    var options = q.options.map(function (opt, i) {
+      var letter = LETTERS[i];
+      var isAns = i === q.answerIdx;
+      var isPicked = st.picked === i;
+      var showCheck = isAnswered && isAns;
+      var showCross = isAnswered && isPicked && !isAns;
+      var isDim = isAnswered && !showCheck && !showCross;
+
+      var bg = showCheck ? '#E6F6EE' : (showCross ? '#FBE5E3' : (isDim ? 'rgba(255,255,255,0.68)' : '#FFFFFF'));
+      var border = showCheck ? '#2FA36B' : (showCross ? '#D96368' : (isDim ? '#E2ECF6' : '#DCEBF9'));
+      var badgeBg = showCheck ? '#156642' : (showCross ? '#9E252C' : '#EAF4FD');
+      var badgeColor = (showCheck || showCross) ? '#FFFFFF' : '#1E5C99';
+      var mainColor = showCheck ? '#156642' : (showCross ? '#9E252C' : (isDim ? '#6B6680' : '#2A2640'));
+      var subColor = showCheck ? '#156642' : (showCross ? '#9E252C' : '#1E5C99');
+
+      var mainText = isZhPrompt ? opt.gloss : opt.word;
+      var hasSub = isEnPrompt && (st.showPinyin || isAnswered);
+      var subText = hasSub ? opt.pinyin : '';
+      var ariaBase = 'Option ' + letter + ': ' + (isZhPrompt ? opt.gloss : (opt.word + (hasSub ? ' ' + opt.pinyin : '')));
+      var ariaStatus = showCheck ? ', correct answer' : (showCross ? ', wrong answer' : '');
+
+      return {
+        letter: letter,
+        mainText: mainText,
+        mainFont: isZhPrompt ? 'Inter, system-ui, sans-serif' : "'Noto Sans SC', sans-serif",
+        mainSize: isZhPrompt ? '15.5px' : '21px',
+        mainColor: mainColor,
+        hasSub: hasSub,
+        subText: subText,
+        subColor: subColor,
+        bg: bg,
+        border: border,
+        badgeBg: badgeBg,
+        badgeColor: badgeColor,
+        showCheck: showCheck,
+        showCross: showCross,
+        locked: isAnswered,
+        cursor: isAnswered ? 'default' : 'pointer',
+        aria: ariaBase + ariaStatus,
+        choose: function () { self.chooseOption(i); }
+      };
+    });
+
+    var promptMeta = st.answeredCount > 0
+      ? (st.score + ' / ' + st.answeredCount + ' right')
+      : (isZhPrompt ? 'Pick the English meaning' : 'Pick the Chinese word');
+
+    return {
+      progressText: (st.idx + 1) + ' / ' + total,
+      progressPct: Math.round(((st.idx + 1) / total) * 100),
+      isNextZhToEn: isNextZhToEn,
+      isNextEnToZh: isNextEnToZh,
+      zhEnBg: isNextZhToEn ? '#FFFFFF' : 'transparent',
+      enZhBg: isNextEnToZh ? '#FFFFFF' : 'transparent',
+      zhEnColor: isNextZhToEn ? '#1E5C99' : '#55516A',
+      enZhColor: isNextEnToZh ? '#1E5C99' : '#55516A',
+      zhEnShadow: isNextZhToEn ? '0 2px 8px rgba(47,124,196,.12)' : 'none',
+      enZhShadow: isNextEnToZh ? '0 2px 8px rgba(47,124,196,.12)' : 'none',
+      pickZhToEn: this.pickZhToEn,
+      pickEnToZh: this.pickEnToZh,
+      showPinyin: st.showPinyin,
+      pinyinBtnLabel: st.showPinyin ? 'Pinyin on' : 'Pinyin off',
+      pinyinBtnAria: st.showPinyin ? 'Hide pinyin' : 'Show pinyin',
+      pinyinBg: st.showPinyin ? '#FFFFFF' : 'rgba(255,255,255,0.58)',
+      pinyinBorder: st.showPinyin ? '#B7D8F6' : '#DCEBF9',
+      pinyinColor: st.showPinyin ? '#1E5C99' : '#55516A',
+      togglePinyin: this.togglePinyin,
+      hasPendingDir: hasPendingDir,
+      pendingDirNote: 'Switches to ' + (isNextZhToEn ? '中文 → EN' : 'EN → 中文') + ' from next question',
+      wordLevelLabel: wordLv.label,
+      promptMeta: promptMeta,
+      isZhPrompt: isZhPrompt,
+      isEnPrompt: isEnPrompt,
+      promptWord: ans.word,
+      promptPinyin: ans.pinyin,
+      showPromptPinyin: st.showPinyin || isAnswered,
+      promptGloss: ans.gloss,
+      options: options,
+      isAnswered: isAnswered,
+      fbBg: isCorrectPick ? '#E6F6EE' : '#FBE5E3',
+      fbBorder: isCorrectPick ? '#9FD8BC' : '#F0B9B5',
+      fbColor: isCorrectPick ? '#156642' : '#9E252C',
+      fbHeading: isCorrectPick ? 'Correct' : 'Correct answer',
+      answerWord: ans.word,
+      answerPinyin: ans.pinyin,
+      answerGloss: ans.gloss,
+      isAudioPlaying: st.playing,
+      audioBg: st.playing ? '#256DB0' : '#FFFFFF',
+      audioBorder: st.playing ? '#256DB0' : '#C7E2FA',
+      audioColor: st.playing ? '#FFFFFF' : '#1E5C99',
+      audioLabel: st.playing ? 'Playing…' : 'Listen',
+      audioAria: st.playing ? ('Playing ' + ans.word + ' ' + ans.pinyin) : ('Play pronunciation for ' + ans.word + ' ' + ans.pinyin),
+      playAnswer: this.playAnswer,
+      showNextBtn: isAnswered && !isLast,
+      showResultsLink: isAnswered && isLast,
+      resultsBtnLabel: 'See results (' + st.score + ' / ' + total + ')',
+      goNext: this.goNext
+    };
+  }
+}
+</script>
+</body>
+</html>

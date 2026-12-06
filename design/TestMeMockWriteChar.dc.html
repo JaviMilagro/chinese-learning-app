@@ -118,7 +118,7 @@ var EXAM_SECTIONS = [
 var EXAM_TOTAL = EXAM_SECTIONS.reduce(function (s, x) { return s + x.items; }, 0);
 var SECTION_ID = 'W';
 var SECTION_STARTED_SEC_AGO = 96; // demo fixture
-var DELIVERY_MODE = 'paper'; // chosen on TestMeMockIntro ('paper' | 'computer')
+var DELIVERY_MODE = 'paper'; // session fixture: set by TestMeMockIntro.dc.html
 function sectionById(id) {
   var s = EXAM_SECTIONS.find(function (x) { return x.id === id; });
   if (!s) throw new Error('Unknown exam section: ' + id);

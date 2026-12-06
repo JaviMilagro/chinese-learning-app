@@ -53,10 +53,13 @@ a{color:#178067}a:hover{color:#11614E}
 <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; flex-shrink: 0">
 <button type="button" onClick="{{showAll}}" aria-pressed="{{isAll}}" style="height: 44px; border-radius: 12px; border: 1.5px solid {{allBorder}}; background: {{allBg}}; font: 600 12px Inter, sans-serif; color: {{allColor}}; cursor: pointer">{{allLabel}}</button>
 <button type="button" onClick="{{showMissed}}" aria-pressed="{{isMissedOnly}}" style="height: 44px; border-radius: 12px; border: 1.5px solid {{missedBorder}}; background: {{missedBg}}; font: 600 12px Inter, sans-serif; color: {{missedColor}}; cursor: pointer">{{missedLabel}}</button>
-<button type="button" onClick="{{toggleEnglish}}" aria-expanded="{{showEnglish}}" style="height: 44px; border-radius: 12px; border: 1.5px solid {{enBorder}}; background: {{enBg}}; font: 600 12px Inter, sans-serif; color: {{enColor}}; cursor: pointer">{{enLabel}}</button>
+<button type="button" onClick="{{toggleEnglish}}" aria-expanded="{{englishOpen}}" aria-controls="review-transcript" style="height: 44px; border-radius: 12px; border: 1.5px solid {{enBorder}}; background: {{enBg}}; font: 600 12px Inter, sans-serif; color: {{enColor}}; display: flex; align-items: center; justify-content: center; gap: 5px; cursor: pointer">
+<span>English</span>
+<svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="transform: {{englishChevron}}; transition: transform .15s ease; flex-shrink: 0"><path d="M6 9l6 6 6-6"></path></svg>
+</button>
 </div>
 
-<div style="display: flex; flex-direction: column; gap: 10px; flex-grow: 1; min-height: 0; overflow-y: auto; padding-right: 2px">
+<div id="review-transcript" style="display: flex; flex-direction: column; gap: 10px; flex-grow: 1; min-height: 0; overflow-y: auto; padding-right: 2px">
 <sc-for list="{{lines}}" as="ln" hint-placeholder-count="6">
 <div style="background: {{ln.bg}}; border: 1.5px solid {{ln.border}}; border-radius: 16px; padding: 12px; display: flex; flex-direction: column; gap: 8px">
 <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px">
@@ -79,7 +82,7 @@ a{color:#178067}a:hover{color:#11614E}
 <p style="margin: 0; font-family: 'Noto Sans SC', sans-serif; font-size: 15px; font-weight: 500; line-height: 1.5; color: #2A2640">{{ln.zh}}</p>
 </sc-if>
 <span style="font-size: 12px; color: {{ln.pyColor}}; line-height: 1.4">{{ln.py}}</span>
-<sc-if value="{{showEnglish}}" hint-placeholder-val="{{ false }}">
+<sc-if value="{{englishOpen}}" hint-placeholder-val="{{ false }}">
 <span style="font-size: 12px; color: #6B6680; line-height: 1.4">{{ln.en}}</span>
 </sc-if>
 </div>
@@ -135,7 +138,7 @@ var CLIP = {
       tag: 'QUESTION 1 · DETAIL',
       promptPractice: '问：他们最后决定喝什么？',
       promptExam: 'Listen to the spoken question (问 · wèn: …)',
-      hintPractice: '',
+      hintPractice: null,
       hintExam: 'Question is spoken in the audio',
       correct: 1,
       options: ['咖啡', '绿茶', '牛奶'],
@@ -153,7 +156,7 @@ var CLIP = {
       tag: 'QUESTION 2 · REASON',
       promptPractice: '问：女的为什么不喝咖啡？',
       promptExam: 'Listen to the spoken question (问 · wèn: …)',
-      hintPractice: '',
+      hintPractice: null,
       hintExam: 'Question is spoken in the audio',
       correct: 1,
       options: ['这里没有咖啡', '下午喝了晚上睡不好', '咖啡太贵了'],
@@ -252,10 +255,10 @@ class Component extends DCLogic {
   constructor(p) {
     super(p);
     this.timer = null;
-    this.state = { missedOnly: false, showEnglish: false, activeLine: null };
+    this.state = { missedOnly: false, englishOpen: false, activeLine: null };
     this.showAll = () => this.setState({ missedOnly: false });
     this.showMissed = () => this.setState({ missedOnly: true });
-    this.toggleEnglish = () => this.setState({ showEnglish: !this.state.showEnglish });
+    this.toggleEnglish = () => this.setState({ englishOpen: !this.state.englishOpen });
   }
   stopTimer() {
     if (this.timer) { clearTimeout(this.timer); this.timer = null; }
@@ -357,17 +360,17 @@ class Component extends DCLogic {
       toggleEnglish: this.toggleEnglish,
       isAll: !st.missedOnly,
       isMissedOnly: st.missedOnly,
-      showEnglish: st.showEnglish,
+      englishOpen: st.englishOpen,
+      englishChevron: st.englishOpen ? 'rotate(180deg)' : 'none',
       allBg: !st.missedOnly ? '#E3F7EF' : '#FFFFFF',
       allBorder: !st.missedOnly ? '#1F9E80' : '#DCECE5',
       allColor: !st.missedOnly ? '#146E58' : '#6B6680',
       missedBg: st.missedOnly ? '#FFEAE4' : '#FFFFFF',
       missedBorder: st.missedOnly ? '#D14A3E' : '#DCECE5',
       missedColor: st.missedOnly ? '#B83B33' : '#6B6680',
-      enBg: st.showEnglish ? '#E3F7EF' : '#FFFFFF',
-      enBorder: st.showEnglish ? '#1F9E80' : '#DCECE5',
-      enColor: st.showEnglish ? '#146E58' : '#6B6680',
-      enLabel: st.showEnglish ? 'Hide English' : 'Show English',
+      enBg: st.englishOpen ? '#E3F7EF' : '#FFFFFF',
+      enBorder: st.englishOpen ? '#1F9E80' : '#DCECE5',
+      enColor: st.englishOpen ? '#146E58' : '#6B6680',
       replayStatus: st.activeLine ? ('Playing… · Line ' + st.activeLine) : 'Tap speaker to replay'
     };
   }

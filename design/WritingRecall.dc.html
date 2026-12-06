@@ -49,13 +49,16 @@ a{color:#5B4FD9}a:hover{color:#3F35A8}
 </div>
 </div>
 <div style="display: flex; align-items: center; gap: 8px">
-<button type="button" onClick="{{toggleHint}}" aria-expanded="{{showHint}}" style="height: 44px; padding: 0 12px; border-radius: 12px; border: 1px solid #DFD9F2; background: #F6F5FB; font: 600 12px Inter, sans-serif; color: #5B4FD9; cursor: pointer">{{hintBtnLabel}}</button>
+<button type="button" onClick="{{toggleHint}}" aria-expanded="{{hintOpen}}" aria-controls="meaning-hint-panel" style="height: 44px; padding: 0 12px; border-radius: 12px; border: 1px solid #DFD9F2; background: #F6F5FB; font: 600 12px Inter, sans-serif; color: #5B4FD9; display: inline-flex; align-items: center; gap: 6px; cursor: pointer">
+<span>Meaning hint</span>
+<svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#5B4FD9" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="transform: {{hintChevron}}; transition: transform .15s ease"><path d="M6 9l6 6 6-6"></path></svg>
+</button>
 <sc-if value="{{playing}}" hint-placeholder-val="{{ false }}">
 <span style="font-size: 12px; font-weight: 600; color: #5B4FD9">{{playingLabel}}</span>
 </sc-if>
 </div>
-<sc-if value="{{showHint}}" hint-placeholder-val="{{ false }}">
-<div style="border-top: 1px solid #F0ECF8; padding-top: 8px; font-size: 12.5px; color: #4A4560">
+<sc-if value="{{hintOpen}}" hint-placeholder-val="{{ false }}">
+<div id="meaning-hint-panel" style="border-top: 1px solid #F0ECF8; padding-top: 8px; font-size: 12.5px; color: #4A4560">
 <strong>{{meaning}}</strong> · {{pinyin}} (as in {{examplePinyin}}) — "{{sentenceGloss}}"
 </div>
 </sc-if>
@@ -133,11 +136,11 @@ class Component extends DCLogic {
     this.state = {
       status: 'Write the missing character, no hints', ok: true,
       phase: 'writing', priorMistakes: 0, curRunMistakes: 0, gaveUp: false,
-      audioMode: null, showHint: false
+      audioMode: null, hintOpen: false
     };
     this.el = null; this.w = null; this.audioTimer = null; this.bootTimer = null; this.unmounted = false;
     this.setTarget = (el) => { this.el = el; };
-    this.toggleHint = () => this.setState({ showHint: !this.state.showHint });
+    this.toggleHint = () => this.setState({ hintOpen: !this.state.hintOpen });
     this.restart = () => {
       var nextPrior = this.state.priorMistakes + this.state.curRunMistakes;
       this.quiz(nextPrior, this.state.gaveUp);
@@ -242,8 +245,8 @@ class Component extends DCLogic {
       sentenceBefore: ITEM.sentenceBefore, sentenceAfter: ITEM.sentenceAfter, sentenceGloss: ITEM.sentenceGloss,
       slotChar: isResolved ? ITEM.char : '',
       slotBg: st.phase === 'complete' ? '#E3F4EB' : (st.phase === 'revealed' ? '#FBE5E3' : '#F8F7FC'),
-      showHint: st.showHint, toggleHint: this.toggleHint,
-      hintBtnLabel: st.showHint ? 'Hide meaning hint' : 'Meaning hint',
+      hintOpen: st.hintOpen, toggleHint: this.toggleHint,
+      hintChevron: st.hintOpen ? 'rotate(180deg)' : 'none',
       setTarget: this.setTarget, restart: this.restart, giveUp: this.giveUp,
       showNext: isResolved, nextReview: rating ? formatDue(nextDays) : '',
       playNormal: this.playNormal, playSlow: this.playSlow,

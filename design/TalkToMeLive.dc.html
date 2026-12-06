@@ -26,8 +26,13 @@ a{color:#5B4FD9}a:hover{color:#3F35A8}
 <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#2A2640" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"></path></svg>
 </a>
 <div style="display: flex; flex-direction: column; flex-grow: 1; min-width: 0">
-<span style="font-family: 'Space Grotesk', sans-serif; font-size: 15.5px; font-weight: 600; line-height: 1.2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">Ordering food · <span style="font-family: 'Noto Sans SC', sans-serif; font-weight: 500; color: #5B4FD9">点菜和外卖</span></span>
-<span style="font-size: 12px; color: #6B6680">diǎncài hé wàimài · HSK 3 · 01:24</span>
+<sc-if value="{{hasTopic}}" hint-placeholder-val="{{ false }}">
+<span style="font-family: 'Space Grotesk', sans-serif; font-size: 15.5px; font-weight: 600; line-height: 1.2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{topicTitle}} · <span style="font-family: 'Noto Sans SC', sans-serif; font-weight: 500; color: #5B4FD9">{{topicZh}}</span></span>
+</sc-if>
+<sc-if value="{{isFreeChat}}" hint-placeholder-val="{{ true }}">
+<span style="font-family: 'Space Grotesk', sans-serif; font-size: 15.5px; font-weight: 600; line-height: 1.2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis"><span style="font-family: 'Noto Sans SC', sans-serif; font-weight: 600; color: #5B4FD9">小雅</span> · {{levelLabel}}</span>
+</sc-if>
+<span style="font-size: 12px; color: #6B6680">{{headerSub}}</span>
 </div>
 <button type="button" onClick="{{togglePinyin}}" aria-pressed="{{showPinyin}}" aria-label="{{pinyinAria}}" style="height: 44px; padding: 0 12px; border-radius: 22px; border: 1.5px solid {{pinyinBorder}}; background: {{pinyinBg}}; color: {{pinyinColor}}; font: 600 12.5px Inter, sans-serif; cursor: pointer; flex-shrink: 0; display: flex; align-items: center; gap: 5px">
 <span>Pinyin</span>
@@ -76,12 +81,12 @@ a{color:#5B4FD9}a:hover{color:#3F35A8}
 
 <sc-if value="{{t.hasTip}}" hint-placeholder-val="{{ true }}">
 <div style="width: 100%; box-sizing: border-box; background: rgba(255,255,255,0.94); border: 1px solid #D9D4FA; border-left: 3.5px solid #5B4FD9; border-radius: 14px; overflow: hidden">
-<button type="button" onClick="{{toggleTip}}" aria-expanded="{{tipOpen}}" aria-label="{{tipAria}}" style="width: 100%; min-height: 44px; box-sizing: border-box; border: 0; background: transparent; padding: 8px 11px; display: flex; align-items: center; justify-content: space-between; gap: 8px; cursor: pointer; text-align: left">
+<button type="button" onClick="{{toggleTip}}" aria-expanded="{{tipOpen}}" aria-controls="{{t.tipPanelId}}" style="width: 100%; min-height: 44px; box-sizing: border-box; border: 0; background: transparent; padding: 8px 11px; display: flex; align-items: center; justify-content: space-between; gap: 8px; cursor: pointer; text-align: left">
 <span style="font-size: 12.5px; color: #2A2640; line-height: 1.3; min-width: 0"><strong style="font-weight: 600; color: #5B4FD9">Tip:</strong> <strong style="font-family: 'Noto Sans SC', sans-serif; font-weight: 600; color: #177860">{{t.tipFixZh}}</strong> <span style="color: #5B4FD9">({{t.tipFixPinyin}})</span></span>
-<span style="font-size: 11.5px; font-weight: 600; color: #5B4FD9; flex-shrink: 0">{{tipToggleLabel}}</span>
+<svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#5B4FD9" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink: 0; transform: {{tipChevron}}; transition: transform .15s"><path d="M6 9l6 6 6-6"></path></svg>
 </button>
 <sc-if value="{{tipOpen}}" hint-placeholder-val="{{ false }}">
-<div style="padding: 0 11px 10px; font-size: 12px; color: #6B6680; line-height: 1.4">{{t.tipNote}}</div>
+<div id="{{t.tipPanelId}}" style="padding: 0 11px 10px; font-size: 12px; color: #6B6680; line-height: 1.4">{{t.tipNote}}</div>
 </sc-if>
 </div>
 </sc-if>
@@ -93,22 +98,20 @@ a{color:#5B4FD9}a:hover{color:#3F35A8}
 </div>
 
 <sc-if value="{{helpOpen}}" hint-placeholder-val="{{ false }}">
-<section aria-label="English help and reply hints" style="flex-shrink: 0; background: #FFFFFF; border: 1.5px solid #B8CCFA; border-radius: 20px; padding: 12px 14px; display: flex; flex-direction: column; gap: 8px; box-shadow: 0 8px 24px rgba(59,116,216,.14)">
+<section id="help-panel" aria-label="English help and reply hints" style="flex-shrink: 0; background: #FFFFFF; border: 1.5px solid #B8CCFA; border-radius: 20px; padding: 12px 14px; display: flex; flex-direction: column; gap: 8px; box-shadow: 0 8px 24px rgba(59,116,216,.14)">
 <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px">
 <span style="font-size: 11px; font-weight: 600; color: #2F68C4; letter-spacing: .06em">ENGLISH HELP · LAST LINE</span>
 <button type="button" onClick="{{toggleHelp}}" aria-label="Close help" style="width: 44px; height: 44px; margin: -8px -8px -8px 0; border-radius: 22px; border: 0; background: transparent; color: #2F68C4; font: 600 18px Inter, sans-serif; cursor: pointer; display: flex; align-items: center; justify-content: center; padding: 0">×</button>
 </div>
-<p style="margin: 0; font-size: 13px; color: #2A2640; line-height: 1.4">"Got it — ten dumplings and two bowls of rice. Would you like green tea or another drink?"</p>
+<p style="margin: 0; font-size: 13px; color: #2A2640; line-height: 1.4">{{helpLastLineEn}}</p>
 <div style="border-top: 1px solid #EEF2FC; padding-top: 8px; display: flex; flex-direction: column; gap: 6px">
 <span style="font-size: 11px; font-weight: 600; color: #6B6680; letter-spacing: .05em">TRY SAYING</span>
+<sc-for list="{{helpSuggestions}}" as="s" hint-placeholder-count="2">
 <div style="background: #F6F8FF; border-radius: 12px; padding: 8px 10px; display: flex; flex-direction: column; gap: 1px">
-<span style="font-family: 'Noto Sans SC', sans-serif; font-size: 14px; font-weight: 600; color: #2A2640">我要喝绿茶，不要太甜。 <span style="font-family: Inter, sans-serif; font-size: 12px; font-weight: 500; color: #5B4FD9">Wǒ yào hē lǜchá, búyào tài tián.</span></span>
-<span style="font-size: 12px; color: #6B6680">I'd like green tea, not too sweet.</span>
+<span style="font-family: 'Noto Sans SC', sans-serif; font-size: 14px; font-weight: 600; color: #2A2640">{{s.zh}} <span style="font-family: Inter, sans-serif; font-size: 12px; font-weight: 500; color: #5B4FD9">{{s.pinyin}}</span></span>
+<span style="font-size: 12px; color: #6B6680">{{s.en}}</span>
 </div>
-<div style="background: #F6F8FF; border-radius: 12px; padding: 8px 10px; display: flex; flex-direction: column; gap: 1px">
-<span style="font-family: 'Noto Sans SC', sans-serif; font-size: 14px; font-weight: 600; color: #2A2640">不用了，只要水就好。 <span style="font-family: Inter, sans-serif; font-size: 12px; font-weight: 500; color: #5B4FD9">Búyòng le, zhǐ yào shuǐ jiù hǎo.</span></span>
-<span style="font-size: 12px; color: #6B6680">No thanks, just water is fine.</span>
-</div>
+</sc-for>
 </div>
 </section>
 </sc-if>
@@ -123,7 +126,7 @@ a{color:#5B4FD9}a:hover{color:#3F35A8}
 </sc-if>
 </button>
 
-<button type="button" onClick="{{toggleHelp}}" aria-expanded="{{helpOpen}}" style="height: 54px; flex-grow: 1; border-radius: 27px; border: 1.5px solid {{helpBorder}}; background: {{helpBg}}; color: {{helpColor}}; font: 600 14px Inter, sans-serif; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px; box-shadow: 0 4px 14px rgba(91,79,217,.10)">
+<button type="button" onClick="{{toggleHelp}}" aria-expanded="{{helpOpen}}" aria-controls="help-panel" style="height: 54px; flex-grow: 1; border-radius: 27px; border: 1.5px solid {{helpBorder}}; background: {{helpBg}}; color: {{helpColor}}; font: 600 14px Inter, sans-serif; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px; box-shadow: 0 4px 14px rgba(91,79,217,.10)">
 <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="{{helpColor}}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"></circle><path d="M9.5 9.5a2.5 2.5 0 0 1 4.8.8c0 1.7-2.3 2.1-2.3 3.7"></path><circle cx="12" cy="17.2" r=".7" fill="{{helpColor}}"></circle></svg>
 <span>{{helpBtnLabel}}</span>
 </button>
@@ -136,38 +139,99 @@ a{color:#5B4FD9}a:hover{color:#3F35A8}
 </div>
 </x-dc>
 <script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+var LEVELS = [
+  { level: 1, label: 'HSK 1', words: 300 },
+  { level: 2, label: 'HSK 2', words: 500 },
+  { level: 3, label: 'HSK 3', words: 1000 },
+  { level: 4, label: 'HSK 4', words: 2000 },
+  { level: 5, label: 'HSK 5', words: 3600 },
+  { level: 6, label: 'HSK 6', words: 5400 },
+  { level: 7, label: 'HSK 7–9', words: 11000 }
+];
+var TOPIC_ID = null; // session fixture: set by TalkToMe.dc.html (null = free chat)
+var SESSION_LEVEL = 3; // session fixture: set by TalkToMe.dc.html
+var ELAPSED_TIME = '01:24';
 var SLOW_RATE = 0.75;
 var BASE_AUDIO_MS = 1600;
+function levelById(id) {
+  var hit = LEVELS.find(function (l) { return l.level === id; });
+  if (!hit) throw new Error('Unknown HSK level: ' + id);
+  return hit;
+}
 function fmtRate(r) { return r + '×'; }
+var TOPICS = [
+  { id: 'dining', zh: '点菜和外卖', pinyin: 'diǎncài hé wàimài', title: 'Ordering food & takeout', scene: 'Look over the menu and order lunch at a restaurant.', targetGrammarIds: ['G3-013', 'G3-029', 'G3-082'] }
+];
 var VOICE_STATES = {
   agent:    { label: 'Tutor speaking',   dot: '#5B4FD9', color: '#453AB8', border: '#D4CEFA', shadow: '0 10px 34px rgba(91,79,217,.28)', anim: 'live-dot' },
   user:     { label: 'Listening to you', dot: '#1F9E80', color: '#177860', border: '#BDEBD9', shadow: '0 10px 34px rgba(31,158,128,.26)', anim: 'live-dot' },
   thinking: { label: 'Thinking…',        dot: '#4A8FE7', color: '#2F68C4', border: '#C7DCFA', shadow: '0 10px 28px rgba(74,143,231,.22)', anim: 'live-dot' },
   muted:    { label: 'Microphone muted', dot: '#9A96AE', color: '#6B6680', border: '#DFDDE9', shadow: '0 6px 18px rgba(42,38,64,.10)', anim: '' }
 };
-var TURNS = [
-  {
-    id: 't1', speaker: 'agent',
-    zh: '你好！欢迎！请问今天想先看菜单，还是马上点菜？',
-    pinyin: 'Nǐ hǎo! Huānyíng! Qǐngwèn jīntiān xiǎng xiān kàn càidān, háishi mǎshàng diǎncài?'
-  },
-  {
-    id: 't2', speaker: 'user',
-    zh: '我先看菜单，然后要十个饺子和两个米饭。',
-    pinyin: 'Wǒ xiān kàn càidān, ránhòu yào shí gè jiǎozi hé liǎng gè mǐfàn.',
-    tip: {
-      grammarId: 'G3-013',
-      fixZh: '两碗米饭',
-      fixPinyin: 'liǎng wǎn mǐfàn',
-      note: 'Use 碗 (wǎn, bowl) instead of 个 (gè) for bowls of rice.'
+var TRANSCRIPTS = {
+  free: [
+    {
+      id: 'f1', speaker: 'agent',
+      zh: '你好！最近怎么样？周末去哪儿玩了？',
+      pinyin: 'Nǐ hǎo! Zuìjìn zěnmeyàng? Zhōumò qù nǎr wán le?'
+    },
+    {
+      id: 'f2', speaker: 'user',
+      zh: '我和朋友去了一家新饭馆。我们先看菜单，然后点了饺子和两个米饭。',
+      pinyin: 'Wǒ hé péngyou qù le yì jiā xīn fànguǎn. Wǒmen xiān kàn càidān, ránhòu diǎn le jiǎozi hé liǎng gè mǐfàn.',
+      tip: {
+        grammarId: 'G3-013',
+        fixZh: '两碗米饭',
+        fixPinyin: 'liǎng wǎn mǐfàn',
+        note: 'Use 碗 (wǎn, bowl) instead of 个 (gè) for bowls of rice.'
+      }
+    },
+    {
+      id: 'f3', speaker: 'agent',
+      zh: '真不错！两碗米饭和饺子一定很好吃。那家饭馆的菜辣不辣？你们喝绿茶或者别的饮料了吗？',
+      pinyin: 'Zhēn búcuò! Liǎng wǎn mǐfàn hé jiǎozi yídìng hěn hǎochī. Nà jiā fànguǎn de cài là bu là? Nǐmen hē lǜchá huòzhě biéde yǐnliào le ma?'
     }
+  ],
+  dining: [
+    {
+      id: 't1', speaker: 'agent',
+      zh: '你好！欢迎！请问今天想先看菜单，还是马上点菜？',
+      pinyin: 'Nǐ hǎo! Huānyíng! Qǐngwèn jīntiān xiǎng xiān kàn càidān, háishi mǎshàng diǎncài?'
+    },
+    {
+      id: 't2', speaker: 'user',
+      zh: '我先看菜单，然后要十个饺子和两个米饭。',
+      pinyin: 'Wǒ xiān kàn càidān, ránhòu yào shí gè jiǎozi hé liǎng gè mǐfàn.',
+      tip: {
+        grammarId: 'G3-013',
+        fixZh: '两碗米饭',
+        fixPinyin: 'liǎng wǎn mǐfàn',
+        note: 'Use 碗 (wǎn, bowl) instead of 个 (gè) for bowls of rice.'
+      }
+    },
+    {
+      id: 't3', speaker: 'agent',
+      zh: '好的，十个饺子，两碗米饭。您要喝绿茶或者别的饮料吗？',
+      pinyin: 'Hǎo de, shí gè jiǎozi, liǎng wǎn mǐfàn. Nín yào hē lǜchá huòzhě biéde yǐnliào ma?'
+    }
+  ]
+};
+var HELP_BY_MODE = {
+  free: {
+    lastLineEn: '"Sounds great! Two bowls of rice and dumplings must have been delicious. Was the food at that restaurant spicy? Did you have green tea or another drink?"',
+    suggestions: [
+      { zh: '有点儿辣，可是很好吃，我们喝了绿茶。', pinyin: 'Yǒudiǎnr là, kěshì hěn hǎochī, wǒmen hē le lǜchá.', en: 'A little spicy, but really tasty — we had green tea.' },
+      { zh: '不太辣，我们只喝了水。', pinyin: 'Bú tài là, wǒmen zhǐ hē le shuǐ.', en: 'Not too spicy — we just drank water.' }
+    ]
   },
-  {
-    id: 't3', speaker: 'agent',
-    zh: '好的，十个饺子，两碗米饭。您要喝绿茶或者别的饮料吗？',
-    pinyin: 'Hǎo de, shí gè jiǎozi, liǎng wǎn mǐfàn. Nín yào hē lǜchá huòzhě biéde yǐnliào ma?'
+  dining: {
+    lastLineEn: '"Got it — ten dumplings and two bowls of rice. Would you like green tea or another drink?"',
+    suggestions: [
+      { zh: '我要喝绿茶，不要太甜。', pinyin: 'Wǒ yào hē lǜchá, búyào tài tián.', en: "I'd like green tea, not too sweet." },
+      { zh: '不用了，只要水就好。', pinyin: 'Búyòng le, zhǐ yào shuǐ jiù hǎo.', en: 'No thanks, just water is fine.' }
+    ]
   }
-];
+};
 function mountNeuralOrb(cv, size, getMode) {
   if (!cv) return function () {};
   var ctx = cv.getContext('2d'), DPR = Math.min(window.devicePixelRatio || 1, 2);
@@ -279,9 +343,14 @@ class Component extends DCLogic {
     var meta = VOICE_STATES[m] || VOICE_STATES.agent;
     var isMuted = m === 'muted';
     var slowLabelText = fmtRate(SLOW_RATE);
-    var turns = TURNS.map(function (t, idx) {
+    var levelLabel = levelById(SESSION_LEVEL).label;
+    var topic = TOPIC_ID ? TOPICS.find(function (x) { return x.id === TOPIC_ID; }) || null : null;
+    var modeKey = topic ? topic.id : 'free';
+    var rawTurns = TRANSCRIPTS[modeKey] || TRANSCRIPTS.free;
+    var helpData = HELP_BY_MODE[modeKey] || HELP_BY_MODE.free;
+    var turns = rawTurns.map(function (t, idx) {
       var isAgent = t.speaker === 'agent';
-      var isLatest = idx === TURNS.length - 1;
+      var isLatest = idx === rawTurns.length - 1;
       var normId = t.id + '_1x', slowId = t.id + '_slow';
       var normOn = st.playingId === normId, slowOn = st.playingId === slowId;
       return {
@@ -304,6 +373,7 @@ class Component extends DCLogic {
         slowColor: slowOn ? '#FFFFFF' : '#2F68C4',
         playSlow: function () { self.playClip(slowId, true); },
         hasTip: !!t.tip,
+        tipPanelId: t.id + '-tip',
         tipFixZh: t.tip ? t.tip.fixZh : '',
         tipFixPinyin: t.tip ? t.tip.fixPinyin : '',
         tipNote: t.tip ? t.tip.note : ''
@@ -315,6 +385,12 @@ class Component extends DCLogic {
       toggleHelp: this.toggleHelp,
       toggleTip: this.toggleTip,
       toggleMute: this.toggleMute,
+      hasTopic: !!topic,
+      isFreeChat: !topic,
+      levelLabel: levelLabel,
+      topicTitle: topic ? topic.title : '',
+      topicZh: topic ? topic.zh : '',
+      headerSub: topic ? topic.pinyin + ' · ' + levelLabel + ' · ' + ELAPSED_TIME : 'Xiǎoyǎ · ' + ELAPSED_TIME,
       turns: turns,
       showPinyin: st.showPinyin,
       pinyinAria: st.showPinyin ? 'Hide pinyin in transcript' : 'Show pinyin in transcript',
@@ -331,9 +407,10 @@ class Component extends DCLogic {
       stateBorder: meta.border,
       dotClass: meta.anim,
       tipOpen: st.tipOpen,
-      tipAria: st.tipOpen ? 'Hide grammar explanation' : 'Show grammar explanation',
-      tipToggleLabel: st.tipOpen ? 'Hide' : 'Why?',
+      tipChevron: st.tipOpen ? 'rotate(180deg)' : 'none',
       helpOpen: st.helpOpen,
+      helpLastLineEn: helpData.lastLineEn,
+      helpSuggestions: helpData.suggestions,
       helpBorder: st.helpOpen ? '#3B74D8' : '#CFC8F7',
       helpBg: st.helpOpen ? '#EFF4FF' : '#FFFFFF',
       helpColor: st.helpOpen ? '#2558B0' : '#5B4FD9',

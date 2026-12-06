@@ -94,7 +94,7 @@ a{color:#178067}a:hover{color:#11614E}
 <span style="font-family: 'Space Grotesk', sans-serif; font-size: 15px; font-weight: 600; color: #2A2640">{{hiddenTitle}}</span>
 <span style="font-size: 12.5px; color: #6B6680; line-height: 1.4">{{hiddenBody}}</span>
 <sc-if value="{{canReveal}}" hint-placeholder-val="{{ true }}">
-<button type="button" onClick="{{nextStage}}" aria-expanded="false" style="margin-top: 2px; height: 44px; padding: 0 18px; border-radius: 14px; border: 1.5px solid #157A62; background: #FFFFFF; font: 600 13.5px Inter, sans-serif; color: #146E58; cursor: pointer">{{nextStageLabel}}</button>
+<button type="button" onClick="{{nextStage}}" aria-expanded="false" aria-controls="player-transcript" style="margin-top: 2px; height: 44px; padding: 0 18px; border-radius: 14px; border: 1.5px solid #157A62; background: #FFFFFF; font: 600 13.5px Inter, sans-serif; color: #146E58; cursor: pointer">{{nextStageLabel}}</button>
 </sc-if>
 </div>
 </sc-if>
@@ -106,7 +106,7 @@ a{color:#178067}a:hover{color:#11614E}
 <button type="button" onClick="{{hideTranscript}}" aria-label="Hide transcript" style="height: 44px; margin: -10px -8px -10px 0; padding: 0 10px; border: 0; background: transparent; font: 600 12.5px Inter, sans-serif; color: #146E58; cursor: pointer">Hide</button>
 </sc-if>
 </div>
-<div style="display: flex; flex-direction: column; gap: 8px; flex-grow: 1; min-height: 0; overflow-y: auto; padding-right: 2px">
+<div id="player-transcript" style="display: flex; flex-direction: column; gap: 8px; flex-grow: 1; min-height: 0; overflow-y: auto; padding-right: 2px">
 <sc-for list="{{lines}}" as="ln" hint-placeholder-count="6">
 <div style="background: {{ln.bg}}; border: 1px solid {{ln.border}}; border-radius: 14px; padding: 9px 11px; display: flex; gap: 9px; align-items: flex-start">
 <span style="width: 24px; height: 24px; border-radius: 12px; background: {{ln.badgeBg}}; color: {{ln.badgeColor}}; font: 600 11px Inter, sans-serif; display: flex; align-items: center; justify-content: center; flex-shrink: 0; margin-top: 2px">{{ln.speaker}}</span>
@@ -122,7 +122,7 @@ a{color:#178067}a:hover{color:#11614E}
 </div>
 </sc-for>
 </div>
-<button type="button" onClick="{{nextStage}}" aria-expanded="true" style="height: 44px; border-radius: 14px; border: 1.5px solid #CBEADF; background: #F3FBF8; font: 600 13px Inter, sans-serif; color: #146E58; cursor: pointer; flex-shrink: 0">{{nextStageLabel}}</button>
+<button type="button" onClick="{{nextStage}}" aria-expanded="true" aria-controls="player-transcript" style="height: 44px; border-radius: 14px; border: 1.5px solid #CBEADF; background: #F3FBF8; font: 600 13px Inter, sans-serif; color: #146E58; cursor: pointer; flex-shrink: 0">{{nextStageLabel}}</button>
 </sc-if>
 </section>
 
@@ -165,7 +165,7 @@ var CLIP = {
       tag: 'QUESTION 1 · DETAIL',
       promptPractice: '问：他们最后决定喝什么？',
       promptExam: 'Listen to the spoken question (问 · wèn: …)',
-      hintPractice: '',
+      hintPractice: null,
       hintExam: 'Question is spoken in the audio',
       correct: 1,
       options: ['咖啡', '绿茶', '牛奶'],
@@ -183,7 +183,7 @@ var CLIP = {
       tag: 'QUESTION 2 · REASON',
       promptPractice: '问：女的为什么不喝咖啡？',
       promptExam: 'Listen to the spoken question (问 · wèn: …)',
-      hintPractice: '',
+      hintPractice: null,
       hintExam: 'Question is spoken in the audio',
       correct: 1,
       options: ['这里没有咖啡', '下午喝了晚上睡不好', '咖啡太贵了'],

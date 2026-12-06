@@ -41,16 +41,16 @@ a{color:#A8451B}a:hover{color:#863512}
 <div style="flex-grow: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 11px">
 
 <section style="background: #FFFFFF; border-radius: 20px; border: 1.5px solid #F1C4AC; padding: 4px 14px; display: flex; flex-direction: column; box-shadow: 0 6px 20px rgba(210,105,58,.10); flex-shrink: 0">
-<button type="button" onClick="{{toggleRubric}}" aria-expanded="{{showRubric}}" style="min-height: 48px; border: 0; background: transparent; padding: 8px 0; display: flex; justify-content: space-between; align-items: center; gap: 8px; cursor: pointer; text-align: left; width: 100%">
+<button type="button" onClick="{{toggleRubric}}" aria-expanded="{{rubricOpen}}" aria-controls="rubric-panel" style="min-height: 48px; border: 0; background: transparent; padding: 8px 0; display: flex; justify-content: space-between; align-items: center; gap: 8px; cursor: pointer; text-align: left; width: 100%">
 <div style="display: flex; flex-direction: column; gap: 2px">
 <span style="font: 600 13.5px Inter, sans-serif; color: #2A2640">Score breakdown</span>
 <span style="font: 500 11.5px Inter, sans-serif; color: #1F7A55">{{lengthNote}}</span>
 </div>
-<svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#6B6680" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="transform: {{rubricRot}}; flex-shrink: 0"><path d="M6 9l6 6 6-6"></path></svg>
+<svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#6B6680" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="transform: {{rubricChevron}}; flex-shrink: 0"><path d="M6 9l6 6 6-6"></path></svg>
 </button>
 
-<sc-if value="{{showRubric}}" hint-placeholder-val="{{ false }}">
-<div style="display: flex; flex-direction: column; gap: 9px; padding: 8px 0 12px; border-top: 1px solid #F4E6DD">
+<sc-if value="{{rubricOpen}}" hint-placeholder-val="{{ false }}">
+<div id="rubric-panel" style="display: flex; flex-direction: column; gap: 9px; padding: 8px 0 12px; border-top: 1px solid #F4E6DD">
 <sc-for list="{{criteria}}" as="cr" hint-placeholder-count="4">
 <div style="display: flex; flex-direction: column; gap: 3px">
 <div style="display: flex; justify-content: space-between; align-items: baseline">
@@ -200,13 +200,13 @@ class Component extends DCLogic {
     super(p);
     this.state = {
       tab: 'sent',
-      showRubric: false,
+      rubricOpen: false,
       savedVocab: { sent: false, essay: false },
       savedRetest: { sent: false, essay: false }
     };
-    this.showEssay = () => this.setState({ tab: 'essay', showRubric: false });
-    this.showSent = () => this.setState({ tab: 'sent', showRubric: false });
-    this.toggleRubric = () => this.setState({ showRubric: !this.state.showRubric });
+    this.showEssay = () => this.setState({ tab: 'essay', rubricOpen: false });
+    this.showSent = () => this.setState({ tab: 'sent', rubricOpen: false });
+    this.toggleRubric = () => this.setState({ rubricOpen: !this.state.rubricOpen });
     this.toggleVocab = () => {
       var tab = this.state.tab;
       var next = Object.assign({}, this.state.savedVocab);
@@ -259,9 +259,9 @@ class Component extends DCLogic {
       scorePill: totalScore + ' / ' + totalMax,
       scoreBg: headerTone.bg,
       scoreCol: headerTone.text,
-      showRubric: st.showRubric,
+      rubricOpen: st.rubricOpen,
       toggleRubric: this.toggleRubric,
-      rubricRot: st.showRubric ? 'rotate(180deg)' : 'rotate(0deg)',
+      rubricChevron: st.rubricOpen ? 'rotate(180deg)' : 'none',
       lengthNote: lengthNote,
       grammarPattern: t.grammarPattern,
       criteria: criteria,

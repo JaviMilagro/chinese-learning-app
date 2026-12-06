@@ -24,8 +24,13 @@ a{color:#5B4FD9}a:hover{color:#3F35A8}
 <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#2A2640" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"></path></svg>
 </a>
 <div style="display: flex; flex-direction: column; flex-grow: 1; min-width: 0">
-<span style="font-family: 'Space Grotesk', sans-serif; font-size: 16px; font-weight: 600; line-height: 1.2">Ordering food · <span style="font-family: 'Noto Sans SC', sans-serif; font-weight: 500; color: #5B4FD9">点菜和外卖</span></span>
-<span style="font-size: 12px; color: #6B6680">diǎncài hé wàimài · HSK 3 · 02:18</span>
+<sc-if value="{{hasTopic}}" hint-placeholder-val="{{ false }}">
+<span style="font-family: 'Space Grotesk', sans-serif; font-size: 16px; font-weight: 600; line-height: 1.2">{{topicTitle}} · <span style="font-family: 'Noto Sans SC', sans-serif; font-weight: 500; color: #5B4FD9">{{topicZh}}</span></span>
+</sc-if>
+<sc-if value="{{isFreeChat}}" hint-placeholder-val="{{ true }}">
+<span style="font-family: 'Space Grotesk', sans-serif; font-size: 16px; font-weight: 600; line-height: 1.2"><span style="font-family: 'Noto Sans SC', sans-serif; font-weight: 600; color: #5B4FD9">小雅</span> · {{levelLabel}}</span>
+</sc-if>
+<span style="font-size: 12px; color: #6B6680">{{headerSub}}</span>
 </div>
 </header>
 
@@ -47,8 +52,8 @@ a{color:#5B4FD9}a:hover{color:#3F35A8}
 
 <div style="background: rgba(255,255,255,0.68); border: 1px solid #E3E2F2; border-radius: 18px; padding: 12px 14px; display: flex; flex-direction: column; gap: 4px">
 <span style="font-size: 11px; font-weight: 600; color: #6B6680; letter-spacing: .05em">LAST SAVED TURN · 5 TURNS KEPT</span>
-<span style="font-family: 'Noto Sans SC', sans-serif; font-size: 15px; font-weight: 500; color: #4A4560; line-height: 1.4">好的，绿茶。您还要别的饮料或者菜吗？</span>
-<span style="font-size: 12px; color: #6B6680">Hǎo de, lǜchá. Nín hái yào biéde yǐnliào huòzhě cài ma?</span>
+<span style="font-family: 'Noto Sans SC', sans-serif; font-size: 15px; font-weight: 500; color: #4A4560; line-height: 1.4">{{lastTurnZh}}</span>
+<span style="font-size: 12px; color: #6B6680">{{lastTurnPinyin}}</span>
 </div>
 
 <section style="background: #FFFFFF; border: 1.5px solid #F2C98A; border-radius: 24px; padding: 18px; display: flex; flex-direction: column; gap: 12px; box-shadow: 0 10px 26px rgba(154,91,10,.10)">
@@ -67,6 +72,36 @@ a{color:#5B4FD9}a:hover{color:#3F35A8}
 </div>
 </x-dc>
 <script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+var LEVELS = [
+  { level: 1, label: 'HSK 1', words: 300 },
+  { level: 2, label: 'HSK 2', words: 500 },
+  { level: 3, label: 'HSK 3', words: 1000 },
+  { level: 4, label: 'HSK 4', words: 2000 },
+  { level: 5, label: 'HSK 5', words: 3600 },
+  { level: 6, label: 'HSK 6', words: 5400 },
+  { level: 7, label: 'HSK 7–9', words: 11000 }
+];
+var TOPIC_ID = null; // session fixture: set by TalkToMe.dc.html (null = free chat)
+var SESSION_LEVEL = 3; // session fixture: set by TalkToMe.dc.html
+var ELAPSED_TIME = '02:18';
+var TOPICS = [
+  { id: 'dining', zh: '点菜和外卖', pinyin: 'diǎncài hé wàimài', title: 'Ordering food & takeout', scene: 'Look over the menu and order lunch at a restaurant.', targetGrammarIds: ['G3-013', 'G3-029', 'G3-082'] }
+];
+var LAST_TURNS = {
+  free: {
+    zh: '真不错！两碗米饭和饺子一定很好吃。那家饭馆的菜辣不辣？',
+    pinyin: 'Zhēn búcuò! Liǎng wǎn mǐfàn hé jiǎozi yídìng hěn hǎochī. Nà jiā fànguǎn de cài là bu là?'
+  },
+  dining: {
+    zh: '好的，绿茶。您还要别的饮料或者菜吗？',
+    pinyin: 'Hǎo de, lǜchá. Nín hái yào biéde yǐnliào huòzhě cài ma?'
+  }
+};
+function levelById(id) {
+  var hit = LEVELS.find(function (l) { return l.level === id; });
+  if (!hit) throw new Error('Unknown HSK level: ' + id);
+  return hit;
+}
 function mountNeuralOrb(cv, size, getMode) {
   if (!cv) return function () {};
   var ctx = cv.getContext('2d'), DPR = Math.min(window.devicePixelRatio || 1, 2);
@@ -152,7 +187,20 @@ class Component extends DCLogic {
   componentDidMount() { this.stopOrb = mountNeuralOrb(this.cv, 104, function () { return 'offline'; }); }
   componentWillUnmount() { if (this.stopOrb) this.stopOrb(); }
   renderVals() {
-    return { setCanvas: this.setCanvas };
+    var levelLabel = levelById(SESSION_LEVEL).label;
+    var topic = TOPIC_ID ? TOPICS.find(function (x) { return x.id === TOPIC_ID; }) || null : null;
+    var lastTurn = LAST_TURNS[topic ? topic.id : 'free'] || LAST_TURNS.free;
+    return {
+      setCanvas: this.setCanvas,
+      hasTopic: !!topic,
+      isFreeChat: !topic,
+      levelLabel: levelLabel,
+      topicTitle: topic ? topic.title : '',
+      topicZh: topic ? topic.zh : '',
+      headerSub: topic ? topic.pinyin + ' · ' + levelLabel + ' · ' + ELAPSED_TIME : 'Xiǎoyǎ · ' + ELAPSED_TIME,
+      lastTurnZh: lastTurn.zh,
+      lastTurnPinyin: lastTurn.pinyin
+    };
   }
 }
 </script>

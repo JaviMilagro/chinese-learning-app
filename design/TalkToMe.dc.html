@@ -59,7 +59,7 @@ a{color:#5B4FD9}a:hover{color:#3F35A8}
 <sc-if value="{{showTopics}}" hint-placeholder-val="{{ false }}">
 <div style="position: absolute; inset: 0; z-index: 20; background: rgba(42,38,64,0.34); display: flex; flex-direction: column; justify-content: flex-end">
 <button type="button" onClick="{{closeSheets}}" aria-label="Close topics" style="flex-grow: 1; border: 0; background: transparent; cursor: pointer; padding: 0"></button>
-<section role="dialog" aria-label="Choose a topic" style="background: #FFFFFF; border-radius: 26px 26px 0 0; padding: 16px 18px 26px; max-height: 76%; display: flex; flex-direction: column; gap: 12px; box-shadow: 0 -10px 34px rgba(42,38,64,.18)">
+<section role="dialog" aria-modal="true" aria-label="Choose a topic" style="background: #FFFFFF; border-radius: 26px 26px 0 0; padding: 16px 18px 26px; max-height: 76%; display: flex; flex-direction: column; gap: 12px; box-shadow: 0 -10px 34px rgba(42,38,64,.18)">
 <div style="display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-shrink: 0">
 <div style="display: flex; flex-direction: column; gap: 2px">
 <h2 style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 18px; font-weight: 600; color: #2A2640">Pick a topic</h2>
@@ -89,7 +89,7 @@ a{color:#5B4FD9}a:hover{color:#3F35A8}
 <sc-if value="{{showSettings}}" hint-placeholder-val="{{ false }}">
 <div style="position: absolute; inset: 0; z-index: 20; background: rgba(42,38,64,0.34); display: flex; flex-direction: column; justify-content: flex-end">
 <button type="button" onClick="{{closeSheets}}" aria-label="Close conversation settings" style="flex-grow: 1; border: 0; background: transparent; cursor: pointer; padding: 0"></button>
-<section role="dialog" aria-label="Conversation settings" style="background: #FFFFFF; border-radius: 26px 26px 0 0; padding: 16px 18px 26px; max-height: 82%; display: flex; flex-direction: column; gap: 14px; box-shadow: 0 -10px 34px rgba(42,38,64,.18)">
+<section role="dialog" aria-modal="true" aria-label="Conversation settings" style="background: #FFFFFF; border-radius: 26px 26px 0 0; padding: 16px 18px 26px; max-height: 82%; display: flex; flex-direction: column; gap: 14px; box-shadow: 0 -10px 34px rgba(42,38,64,.18)">
 <div style="display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-shrink: 0">
 <h2 style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 18px; font-weight: 600; color: #2A2640">Conversation settings</h2>
 <button type="button" onClick="{{closeSheets}}" aria-label="Close conversation settings" style="width: 44px; height: 44px; margin: -6px -8px -6px 0; border-radius: 22px; border: 0; background: transparent; color: #5B4FD9; font: 600 20px Inter, sans-serif; cursor: pointer; display: flex; align-items: center; justify-content: center; padding: 0">×</button>
@@ -302,7 +302,7 @@ class Component extends DCLogic {
     this.stopOrb = null;
     this.toastTimer = null;
     this.setCanvas = (el) => { this.cv = el; };
-    this.state = { level: 3, help: LEVEL_META[3].recHelp, showTopics: false, showSettings: false, toast: '' };
+    this.state = { level: HIGHEST_UNLOCKED, help: LEVEL_META[HIGHEST_UNLOCKED].recHelp, showTopics: false, showSettings: false, toast: '' };
     this.toggleTopics = () => this.setState({ showTopics: !this.state.showTopics, showSettings: false });
     this.toggleSettings = () => this.setState({ showSettings: !this.state.showSettings, showTopics: false });
     this.closeSheets = () => this.setState({ showTopics: false, showSettings: false });

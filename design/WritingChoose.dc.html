@@ -69,7 +69,7 @@ a{color:#5B4FD9}a:hover{color:#3F35A8}
 </sc-if>
 </label>
 </sc-if>
-<button type="button" onClick="{{openFilter}}" aria-expanded="{{filterOpen}}" aria-label="{{filterAria}}" style="height: 44px; padding: 0 12px; border-radius: 14px; border: 1.5px solid {{filterBtnBorder}}; background: {{filterBtnBg}}; font: 600 12.5px Inter, sans-serif; color: {{filterBtnColor}}; cursor: pointer; display: inline-flex; align-items: center; gap: 5px; flex-shrink: 0">
+<button type="button" onClick="{{openFilter}}" aria-expanded="{{filterOpen}}" aria-controls="filter-sheet" aria-label="{{filterAria}}" style="height: 44px; padding: 0 12px; border-radius: 14px; border: 1.5px solid {{filterBtnBorder}}; background: {{filterBtnBg}}; font: 600 12.5px Inter, sans-serif; color: {{filterBtnColor}}; cursor: pointer; display: inline-flex; align-items: center; gap: 5px; flex-shrink: 0">
 <svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M6 12h12M10 18h4"></path></svg>
 <span>{{filterBtnLabel}}</span>
 </button>
@@ -187,7 +187,7 @@ a{color:#5B4FD9}a:hover{color:#3F35A8}
 </sc-if>
 
 <sc-if value="{{filterOpen}}" hint-placeholder-val="{{ false }}">
-<div role="dialog" aria-modal="true" aria-label="Filter characters" style="position: absolute; inset: 0; z-index: 40; background: rgba(42,38,64,.42); display: flex; flex-direction: column; justify-content: flex-end">
+<div id="filter-sheet" role="dialog" aria-modal="true" aria-label="Filter characters" style="position: absolute; inset: 0; z-index: 40; background: rgba(42,38,64,.42); display: flex; flex-direction: column; justify-content: flex-end">
 <button type="button" onClick="{{closeFilter}}" aria-label="Close filter sheet" style="flex-grow: 1; border: 0; background: transparent; cursor: pointer; padding: 0"></button>
 <div style="background: #FFFFFF; border-radius: 24px 24px 0 0; padding: 16px 18px 22px; display: flex; flex-direction: column; gap: 14px; box-shadow: 0 -10px 30px rgba(42,38,64,.18)">
 <div style="display: flex; align-items: center; justify-content: space-between">
@@ -232,9 +232,9 @@ a{color:#5B4FD9}a:hover{color:#3F35A8}
 
 <div style="display: flex; align-items: center; gap: 12px; font-size: 11.5px; color: #6B6680; border-top: 1px solid #F0ECF8; padding-top: 10px">
 <span style="font-weight: 600; color: #4A4560">Status dots:</span>
-<span style="display: inline-flex; align-items: center; gap: 4px"><span style="width: 7px; height: 7px; border-radius: 4px; background: #9E252C"></span>Mistake</span>
-<span style="display: inline-flex; align-items: center; gap: 4px"><span style="width: 7px; height: 7px; border-radius: 4px; background: #D97706"></span>Due</span>
-<span style="display: inline-flex; align-items: center; gap: 4px"><span style="width: 7px; height: 7px; border-radius: 4px; background: #156642"></span>Mastered</span>
+<sc-for list="{{statusLegend}}" as="sl" hint-placeholder-count="3">
+<span style="display: inline-flex; align-items: center; gap: 4px"><span style="width: 7px; height: 7px; border-radius: 4px; background: {{sl.dot}}"></span>{{sl.label}}</span>
+</sc-for>
 </div>
 
 <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px">
@@ -287,8 +287,15 @@ var HANDWRITE_LABELS = {
   4: '400 chars', 5: '550 chars', 6: '700 chars', 7: '1,200 chars'
 };
 var HIGHEST_UNLOCKED = 3;
-var STATUS_DOTS = { mistake: '#9E252C', due: '#D97706', mastered: '#156642', learning: 'transparent', new: 'transparent' };
-var STATUS_NAMES = { mistake: 'mistake', due: 'due for review', mastered: 'mastered', learning: 'learning', new: 'new' };
+var STATUS_DEFS = [
+  { id: 'mistake', label: 'Mistake', filterLabel: 'Mistakes', aria: 'mistake', dot: '#9E252C' },
+  { id: 'due', label: 'Due', aria: 'due for review', dot: '#D97706' },
+  { id: 'mastered', label: 'Mastered', aria: 'mastered', dot: '#156642' },
+  { id: 'learning', label: 'Learning', aria: 'learning', dot: null },
+  { id: 'new', label: 'New', aria: 'new', dot: null }
+];
+var STATUS_BY_ID = {};
+STATUS_DEFS.forEach(function (s) { STATUS_BY_ID[s.id] = s; });
 
 function stripTone(s) {
   return (s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
@@ -381,6 +388,14 @@ function isRecogOnly(c) { return c.handwriteLevel === null; }
 var CHAR_BY_KEY = {};
 ALL_CHARS.forEach(function (c) { CHAR_BY_KEY[c.char] = c; });
 function charsFromKeys(keys) { return keys.map(function (k) { return CHAR_BY_KEY[k]; }); }
+// Hiding recognition-only characters also unpicks them, so the count matches what is shown.
+function withoutRecogOnly(picked) {
+  var next = {};
+  Object.keys(picked).forEach(function (ch) {
+    if (!isRecogOnly(CHAR_BY_KEY[ch])) next[ch] = true;
+  });
+  return next;
+}
 
 var CHARS_BY_LEVEL = {
   1: charsFromKeys(['学', '写', '说', '好', '人', '八', '几', '儿', '日', '口', '叫', '可', '同', '女', '家', '字', '看', '听', '读']),
@@ -436,22 +451,11 @@ class Component extends DCLogic {
     this.clearPicked = () => this.setState({ picked: {} });
     this.resetFilters = () => this.setState({ query: '', filter: 'all' });
     this.resetAllFilters = () => {
-      var picked = {};
-      Object.keys(this.state.picked).forEach(function (ch) {
-        if (!isRecogOnly(CHAR_BY_KEY[ch])) picked[ch] = true;
-      });
-      this.setState({ mode: 'list', filter: 'all', includeRecog: false, picked: picked });
+      this.setState({ mode: 'list', filter: 'all', includeRecog: false, picked: withoutRecogOnly(this.state.picked) });
     };
     this.toggleRecog = () => {
       var include = !this.state.includeRecog;
-      var picked = this.state.picked;
-      if (!include) {
-        // Hiding recognition-only characters also unpicks them, so the count matches what is shown.
-        picked = {};
-        Object.keys(this.state.picked).forEach(function (ch) {
-          if (!isRecogOnly(CHAR_BY_KEY[ch])) picked[ch] = true;
-        });
-      }
+      var picked = include ? this.state.picked : withoutRecogOnly(this.state.picked);
       this.setState({ includeRecog: include, picked: picked });
     };
     this.selectDue = () => {
@@ -523,20 +527,22 @@ class Component extends DCLogic {
       if (it.status === 'mistake') counts.mistake++;
       if (it.status === 'new') counts.new++;
     });
-    var filters = [
-      { id: 'all', label: 'All', count: counts.all },
-      { id: 'due', label: 'Due', count: counts.due },
-      { id: 'mistake', label: 'Mistakes', count: counts.mistake },
-      { id: 'new', label: 'New', count: counts.new }
-    ].map(function (d) {
+    var filters = [{ id: 'all', label: 'All' }].concat(['due', 'mistake', 'new'].map(function (id) {
+      var def = STATUS_BY_ID[id];
+      return { id: def.id, label: def.filterLabel || def.label };
+    })).map(function (d) {
       var on = st.filter === d.id;
       return {
-        label: d.label, count: d.count, on: on,
+        label: d.label, count: counts[d.id], on: on,
         bg: on ? '#6A5AE0' : 'rgba(255,255,255,0.85)',
         border: on ? '#6A5AE0' : '#E3DEF2',
         color: on ? '#FFFFFF' : '#2A2640',
         pick: function () { self.setState({ mode: 'list', filter: d.id }); }
       };
+    });
+
+    var statusLegend = STATUS_DEFS.filter(function (s) { return s.dot !== null; }).map(function (s) {
+      return { label: s.label, dot: s.dot };
     });
 
     var filtered = pool.filter(function (it) {
@@ -550,7 +556,8 @@ class Component extends DCLogic {
     var chars = filtered.map(function (it) {
       var on = !!st.picked[it.char];
       var recogOnly = isRecogOnly(it);
-      var hasDot = !on && it.status !== 'new' && it.status !== 'learning';
+      var statusDef = STATUS_BY_ID[it.status];
+      var hasDot = !on && statusDef.dot !== null;
       return {
         char: it.char, pinyin: it.pinyin, meaning: it.meaning,
         on: on, showDot: hasDot, isRecogOnly: recogOnly,
@@ -558,8 +565,8 @@ class Component extends DCLogic {
         border: on ? '#6A5AE0' : (recogOnly ? '#F2D7A8' : '#ECE7F6'),
         shadow: on ? '0 4px 12px rgba(106,90,224,.16)' : '0 2px 8px rgba(106,90,224,.06)',
         badgeBg: on ? '#6A5AE0' : 'transparent',
-        dotColor: STATUS_DOTS[it.status],
-        ariaLabel: it.char + ' ' + it.pinyin + ', ' + it.meaning + ', ' + STATUS_NAMES[it.status] + (recogOnly ? ', recognition only, not on handwriting list' : '') + (on ? ', selected' : ''),
+        dotColor: statusDef.dot || 'transparent',
+        ariaLabel: it.char + ' ' + it.pinyin + ', ' + it.meaning + ', ' + statusDef.aria + (recogOnly ? ', recognition only, not on handwriting list' : '') + (on ? ', selected' : ''),
         toggle: function () { self.toggleChar(it.char); }
       };
     });
@@ -640,7 +647,7 @@ class Component extends DCLogic {
       recogBoxBg: st.includeRecog ? '#D99B38' : '#FFFFFF',
       recogBoxBorder: st.includeRecog ? '#D99B38' : '#CFC6F7',
       query: st.query, hasQuery: !!st.query, onQuery: this.onQuery, clearQuery: this.clearQuery,
-      filters: filters, chars: chars, compGroups: compGroups, lookalikes: lookalikes,
+      filters: filters, statusLegend: statusLegend, chars: chars, compGroups: compGroups, lookalikes: lookalikes,
       hasResults: chars.length > 0, isEmpty: chars.length === 0,
       hasSelection: count > 0, noSelection: count === 0,
       canSelectDue: dueUnselected,

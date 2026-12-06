@@ -25,7 +25,7 @@ a{color:#5B4FD9}a:hover{color:#3F35A8}
 </a>
 <div style="flex-grow: 1; display: flex; flex-direction: column; gap: 5px; min-width: 0">
 <div style="display: flex; justify-content: space-between; align-items: center; gap: 6px">
-<span style="font-size: 11px; font-weight: 600; color: #5B4FD9; letter-spacing: .04em">HSK Speaking 3 · Part 3</span>
+<span style="font-size: 11px; font-weight: 600; color: #5B4FD9; letter-spacing: .04em">{{speakingLabel}} · Part 3</span>
 <span style="font-size: 11.5px; font-weight: 600; color: #6B6680">{{qPosLabel}}</span>
 </div>
 <div style="height: 6px; border-radius: 3px; background: rgba(255,255,255,.78); overflow: hidden">
@@ -34,7 +34,7 @@ a{color:#5B4FD9}a:hover{color:#3F35A8}
 </div>
 </header>
 
-<nav aria-label="HSK Speaking 3 parts" style="flex-shrink: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px">
+<nav aria-label="{{partsNavAria}}" style="flex-shrink: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px">
 <a href="TestMeSpeaking.dc.html" style="height: 44px; border-radius: 12px; background: #E4F7EF; border: 1px solid #BDEBD9; color: #156E58; text-decoration: none; font-size: 11.5px; font-weight: 600; display: flex; align-items: center; justify-content: center">1 · Repeat ✓</a>
 <a href="TestMeSpeakingPicture.dc.html" style="height: 44px; border-radius: 12px; background: #E4F7EF; border: 1px solid #BDEBD9; color: #156E58; text-decoration: none; font-size: 11.5px; font-weight: 600; display: flex; align-items: center; justify-content: center">2 · Picture ✓</a>
 <span aria-current="step" style="height: 44px; border-radius: 12px; background: #5B4FD9; color: #FFFFFF; font-size: 11.5px; font-weight: 600; display: flex; align-items: center; justify-content: center">3 · Questions</span>
@@ -88,9 +88,10 @@ a{color:#5B4FD9}a:hover{color:#3F35A8}
 </div>
 </x-dc>
 <script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+var SPEAKING_LEVEL = 3; // session fixture: set by TestMe.dc.html
 var QUESTIONS = [
-  { id: 1, topic: 'Nature & Environment', prompt: '你最喜欢哪个季节？为什么？请说一说你在这个季节常做什么。' },
-  { id: 2, topic: 'Daily Life', prompt: '周末你喜欢在家休息，还是和朋友出去运动？为什么？' }
+  { id: 1, prompt: '你最喜欢哪个季节？为什么？请说一说你在这个季节常做什么。' },
+  { id: 2, prompt: '周末你喜欢在家休息，还是和朋友出去运动？为什么？' }
 ];
 var PREP_SECONDS = 180;
 var SPEAK_SECONDS = 90;
@@ -287,7 +288,10 @@ class Component extends DCLogic {
     var prepUrgent = prepLeft <= RED_SECONDS;
     var nextNum = ((st.idx + 1) % QUESTIONS.length) + 1;
     var switchQLabel = (st.idx < QUESTIONS.length - 1 ? 'Next: Question ' : 'Back to Question ') + nextNum + ' of ' + QUESTIONS.length;
+    var speakingLabel = 'HSK Speaking ' + (SPEAKING_LEVEL === 7 ? '7–9' : SPEAKING_LEVEL);
     return {
+      speakingLabel: speakingLabel,
+      partsNavAria: speakingLabel + ' parts',
       setCanvas: this.setCanvas,
       onNotes: this.onNotes,
       startSpeaking: this.startSpeaking,

@@ -72,12 +72,12 @@ a{color:#1E5C99}a:hover{color:#164575}
 </div>
 
 <div style="background: #F4F9FE; border: 1px solid #DFEEFA; border-radius: 16px; display: flex; flex-direction: column; overflow: hidden; flex-shrink: 0">
-<button type="button" onClick="{{toggleChars}}" aria-expanded="{{charsOpen}}" style="width: 100%; min-height: 44px; padding: 0 12px; border: 0; background: transparent; display: flex; align-items: center; justify-content: space-between; font: 600 12.5px Inter, sans-serif; color: #1E5C99; cursor: pointer">
+<button type="button" onClick="{{toggleChars}}" aria-expanded="{{charsOpen}}" aria-controls="learn-chars-panel" style="width: 100%; min-height: 44px; padding: 0 12px; border: 0; background: transparent; display: flex; align-items: center; justify-content: space-between; font: 600 12.5px Inter, sans-serif; color: #1E5C99; cursor: pointer">
 <span>Character meanings</span>
-<svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#1E5C99" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="{{charsArrowPath}}"></path></svg>
+<svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#1E5C99" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" style="transform: {{charsChevron}}; transition: transform .15s ease"><path d="M6 9l6 6 6-6"></path></svg>
 </button>
 <sc-if value="{{charsOpen}}" hint-placeholder-val="{{ false }}">
-<div style="padding: 0 12px 10px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px">
+<div id="learn-chars-panel" style="padding: 0 12px 10px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px">
 <sc-for list="{{parts}}" as="pt" hint-placeholder-count="2">
 <div style="background: #FFFFFF; border-radius: 12px; padding: 7px 10px; display: flex; align-items: center; gap: 9px">
 <span style="font-family: 'Noto Sans SC', sans-serif; font-size: 23px; font-weight: 500; line-height: 1; color: #2A2640">{{pt.c}}</span>
@@ -424,7 +424,7 @@ class Component extends DCLogic {
       noteBorder: isPurple ? '#DCD4FA' : '#C5EAD6',
       noteColor: isPurple ? '#4A3EC4' : '#156642',
       charsOpen: st.charsOpen,
-      charsArrowPath: st.charsOpen ? 'M6 15l6-6 6 6' : 'M6 9l6 6 6-6',
+      charsChevron: st.charsOpen ? 'rotate(180deg)' : 'none',
       toggleChars: this.toggleChars,
       parts: w.parts,
       exBefore: w.exBefore, exAfter: w.exAfter, exPinyin: w.exPinyin, exEnglish: w.exEnglish,

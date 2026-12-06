@@ -34,7 +34,7 @@ The **2025 Revised HSK 3.0 Syllabus** (`data/hsk/2025/`) shapes how 小雅 adapt
 
 1. **Zero-Friction Speaking Entry:** Removing pre-call setup gates lowers hesitation and makes speaking the default action—learners tap once to talk, or tap once for a topic suggestion.
 2. **Syllabus-Bounded Comprehensible Output (S1–S2):** Constraining the partner to `data/hsk/2025/` levels `1..N` (allowing at most 1–2 practical words just above level, badged cleanly when saved) keeps open chat comprehensible while gently steering toward level-`N` topics and grammar.
-3. **Implicit Recasting Over Harsh Interruption:** Interrupting mid-sentence raises anxiety and breaks fluency. During live speech, 小雅 echoes the natural form smoothly (e.g., `两碗米饭 liǎng wǎn mǐfàn` after `两个米饭 liǎng gè mǐfàn`) while the transcript offers a quiet one-line tap-to-expand **Tip** (`Tip: 两碗米饭 (liǎng wǎn mǐfàn) · Why?`).
+3. **Implicit Recasting Over Harsh Interruption:** Interrupting mid-sentence raises anxiety and breaks fluency. During live speech, 小雅 echoes the natural form smoothly (e.g., `两碗米饭 liǎng wǎn mǐfàn` after `两个米饭 liǎng gè mǐfàn`) while the transcript offers a quiet one-line tap-to-expand **Tip** (`Tip: 两碗米饭 (liǎng wǎn mǐfàn)` with a chevron disclosure, collapsed by default).
 4. **Scaffolded L1 Fallback ("I'm stuck"):** Keeping Mandarin as the default while offering an on-demand `I'm stuck` drawer lowers anxiety without turning the conversation into English.
 5. **Immediate Transfer to Shared SRS (`docs/srs.md`):** Surfacing 3–4 useful words after every chat and saving them straight to **Vocabulary → Saved** as new items (`reps = 0, intervalDays = 0, ease = 2.5, lapses = 0`) closes the loop between speaking and long-term retention.
 
@@ -48,17 +48,17 @@ In the production React PWA, Talk To Me uses shared utilities and UI primitives 
 - `lib/format`: `duration(sec)`, `count(n)`, `plural(n, word)`, `rate(r)` (`0.75` → `"0.75×"`, `1` → `"1×"`), `unlockRule`, and `lockHint` for locked levels in the Conversation settings sheet.
 - `lib/audio` (`useAudio()`): single active `HTMLAudioElement`, unified `SLOW_RATE = 0.75`, `"Playing…"` button state driven by audio events, automatic cleanup on unmount.
 - `ui/NeuralOrb { size, mode }`: single shared 3D canvas orb supporting `idle | agent | user | thinking | muted | sleeping | offline` (the standalone `.dc.html` prototypes embed an identical parameterized `mountNeuralOrb(cv, size, getMode)` helper only because Design Canvas files have no module imports).
-- `ui/Sheet`, `ui/LevelPicker`, `ui/AudioButton`, `ui/TranscriptLine`, `ui/WordRow`, `ui/Toast` (`useToast()`).
+- `ui/Sheet` (`role="dialog"`, `aria-modal="true"`), `ui/Disclosure`, `ui/ConversationFeedback` (shared with `TestMeSpeakingFeedback.dc.html`, §4.3 = `docs/test-me-speaking.md` §2), `ui/LevelPicker`, `ui/AudioButton`, `ui/TranscriptLine`, `ui/WordRow`, `ui/Toast` (`useToast()`).
 
 ### Screen Inventory
 
 | Screen | File | Purpose | Links Out |
 |---|---|---|---|
 | **Launcher (Entry)** | `design/TalkToMe.dc.html` | Calm single-viewport launcher: large animated `NeuralOrb`, one line (*"Chat with 小雅 (Xiǎoyǎ) in Mandarin"*), primary **Start talking** CTA, optional **Give me a topic** sheet (level's syllabus topics showing Chinese + English title, pinyin, and 1-line scene; tapping any topic starts the call), and top-right gear button (`aria-label="Conversation settings"`) opening a sheet for **HSK level** (defaulting to profile level, locked levels using `lockHint`) and **English help** (defaulting to §5.1). | Back → `Main.dc.html`<br>Start talking / Pick any topic → `TalkToMeLive.dc.html`<br>*(System routes to `TalkToMeMicDenied.dc.html` if mic denied)* |
-| **Live Conversation** | `design/TalkToMeLive.dc.html` | Voice-first live call. Header shows the topic title (e.g., `Ordering food · 点菜和外卖`) when a topic was picked, or `小雅 (Xiǎoyǎ) · HSK 3` in a free chat, plus `Pinyin` toggle. Live `NeuralOrb` + status pill, scrollable transcript with `Replay` (`1×`) and `0.75×` audio buttons (`"Playing…"` while active), quiet 1-line tap-to-expand **Tip** (collapsed by default, `aria-expanded`, zero grammar IDs), `I'm stuck` drawer, Mute, and End. | Back → `TalkToMe.dc.html`<br>End → `TalkToMeFeedback.dc.html`<br>*(System routes to `TalkToMeOffline.dc.html` on network drop)* |
-| **Session Feedback** | `design/TalkToMeFeedback.dc.html` | Scannable post-call coaching. **Visible:** 1-line warm takeaway, **Fixes to try** (merging missed target grammar so nothing is reported twice; `1×` audio; zero grammar IDs), and **Save new words** (`辣`, `菜单`, `碗` preselected to stay synced with `Vocabulary.dc.html`; plain meaning on `碗`). **Behind a tap** (`>= 44 px` disclosure buttons with `aria-expanded`, collapsed by default): **Practise saying these** (holding the single tone caveat + `0.75×` slow clips) and **Grammar used** (Chinese patterns only). Two exits: **Talk again** and **Done**. | Talk again → `TalkToMeLive.dc.html`<br>Done → `Main.dc.html` |
-| **Mic Permission Denied** *(system-triggered)* | `design/TalkToMeMicDenied.dc.html` | Blocking recovery screen when OS/browser mic permission is denied/revoked (intentionally has no inbound user link). Sleeping `NeuralOrb`, crisp 1-line settings instruction, the single `"No microphone audio is stored"` privacy note, `Open Settings` (with auto-dismissing toast), `Back`, and `Try again`. | Back → `TalkToMe.dc.html`<br>Try again → `TalkToMeLive.dc.html` |
-| **Connection Lost** *(system-triggered)* | `design/TalkToMeOffline.dc.html` | Mid-session network drop recovery screen (intentionally has no inbound user link). Amber `NeuralOrb`, live `role="status"` auto-retry pill, **Last saved turn** card keeping spoken turns safe, `Try again` (reconnect), and `End & view feedback` (shown when ≥ 2 learner turns exist). No repeated privacy caveat. | Back → `TalkToMe.dc.html`<br>Try again → `TalkToMeLive.dc.html`<br>End & view feedback → `TalkToMeFeedback.dc.html` |
+| **Live Conversation** | `design/TalkToMeLive.dc.html` | Voice-first live call. Reads session fixtures `TOPIC_ID` (`null` = free chat, prototype default) and `SESSION_LEVEL` (`3`). Header shows `小雅 · HSK 3` (with `Xiǎoyǎ · mm:ss`) in a free chat, or the topic's title (`Ordering food & takeout · 点菜和外卖`, matching `TOPICS_BY_LEVEL`) when a topic was picked, plus `Pinyin` toggle. Live `NeuralOrb` + status pill, mode-specific transcript (`TRANSCRIPTS`) with `Replay` (`1×`) and `0.75×` audio buttons (`"Playing…"` while active), quiet 1-line §6 chevron **Tip** disclosure (`tipOpen`, `toggleTip`, `tipChevron`, `aria-expanded`, `aria-controls`, zero grammar IDs), mode-specific `I'm stuck` drawer, Mute, and End. | Back → `TalkToMe.dc.html`<br>End → `TalkToMeFeedback.dc.html`<br>*(System routes to `TalkToMeOffline.dc.html` on network drop)* |
+| **Session Feedback** | `design/TalkToMeFeedback.dc.html` | Scannable post-call coaching sharing the `ConversationFeedback` payload and blocks with `TestMeSpeakingFeedback.dc.html`. Reads `TOPIC_ID` (`null` = free chat) and `SESSION_LEVEL` (`3`) for its header and takeaway (no typed topic). **Visible:** 1-line warm takeaway, **Fixes to try** (merging missed target grammar so nothing is reported twice; `1×` audio; zero grammar IDs), and **Save new words** (`辣`, `菜单`, `碗` preselected to stay synced with `Vocabulary.dc.html`; plain meaning on `碗`). **Behind a tap** (§6 disclosure controls: `>= 44 px`, `aria-expanded`, `aria-controls`, rotating chevron, collapsed by default): **Practise saying these** (holding the single tone caveat beside the heading + `0.75×` slow clips via `REASON_LABELS`) and **Grammar used** (clean patterns only). Two exits: **Talk again** and **Done**. | Talk again → `TalkToMeLive.dc.html`<br>Done → `Main.dc.html` |
+| **Mic Permission Denied** *(system-triggered)* | `design/TalkToMeMicDenied.dc.html` | Blocking recovery screen when OS/browser mic permission is denied/revoked (intentionally has no inbound user link). Takes session fixture `RETURN_TO` (default `'TalkToMe.dc.html'`; HSK Speaking sets `'TestMeSpeaking.dc.html'`). Sleeping `NeuralOrb`, crisp 1-line settings instruction, the single `"No microphone audio is stored"` privacy note, `Open Settings` (with auto-dismissing toast), `Back`, and `Try again`. | Back → `RETURN_TO`<br>Try again → `TalkToMeLive.dc.html` (when `RETURN_TO` is `TalkToMe.dc.html`) or `RETURN_TO` |
+| **Connection Lost** *(system-triggered)* | `design/TalkToMeOffline.dc.html` | Mid-session network drop recovery screen (intentionally has no inbound user link). Reads `TOPIC_ID` (`null` = free chat) and `SESSION_LEVEL` (`3`) for its header and **Last saved turn** card. Amber `NeuralOrb`, live `role="status"` auto-retry pill, `Try again` (reconnect), and `End & view feedback` (shown when ≥ 2 learner turns exist). No repeated privacy caveat. | Back → `TalkToMe.dc.html`<br>Try again → `TalkToMeLive.dc.html`<br>End & view feedback → `TalkToMeFeedback.dc.html` |
 
 ### Navigation Diagram
 
@@ -98,23 +98,30 @@ TalkToMe.dc.html (Launcher: Start talking | Give me a topic sheet | Settings she
 - **Session launch mode:** `topicId: string | null` (`null` when tapping **Start talking** for free chat; topic `id` when picking a topic from **Give me a topic**).
 
 ### 4.2 `TalkToMeLive.dc.html` (Live Conversation)
-- **Session config:** `sessionId`, `topicId` (`string | null`), `topicTitle?`, `topicZh?`, `topicPinyin?`, `level` (`1..7`), `targetGrammarIds[]` (backend/prompt only), `englishHelpMode`, `showPinyin`.
-  - Header displays `topicTitle · topicZh` (and `topicPinyin · HSK N · mm:ss`) when a topic was picked, or `小雅 (Xiǎoyǎ) · HSK N` (and `mm:ss`) in a free chat.
+- **Prototype session fixtures:** `TOPIC_ID` (`null` = free chat, set by `TalkToMe.dc.html`) and `SESSION_LEVEL` (`3`, set by `TalkToMe.dc.html`). `TalkToMeOffline.dc.html` reads the same two fixtures.
+- **Session config:** `sessionId`, `topicId` (`string | null`), topic record `{ id, zh, pinyin, title, scene, targetGrammarIds[] }` (matching `TOPICS_BY_LEVEL` when `topicId` is non-null), `level` (`1..7`), `englishHelpMode`, `showPinyin`.
+  - Header displays `小雅 · HSK N` (subline `Xiǎoyǎ · mm:ss`, no topic title) when `topicId === null`, or `<topic.title> · <topic.zh>` (subline `<topic.pinyin> · HSK N · mm:ss`) when a topic was picked.
 - **Real-time ElevenLabs state:** `connectionState` (`"connecting" | "connected" | "reconnecting" | "disconnected"`), `mode` (`"agent" | "user" | "thinking" | "muted"`), `elapsedSeconds`.
-- **Transcript items (`turns[]`):** `{ turnId, speaker: "agent" | "user", zh, pinyin, englishTranslation?, audioClipRef?, inlineTip?: { grammarId, fixZh, fixPinyin, noteEn }, asrLowConfidence: boolean }`.
-  - `inlineTip` renders collapsed by default as a 1-line disclosure button (`Tip: <fixZh> (<fixPinyin>)`) with `aria-expanded`; tapping reveals `noteEn`. `grammarId` is stored for telemetry only and never shown.
+- **Transcript items (`TRANSCRIPTS[modeKey]` → `turns[]`):** `{ id, speaker: "agent" | "user", zh, pinyin, audioClipRef?, tip?: { grammarId, fixZh, fixPinyin, note }, asrLowConfidence?: boolean }`.
+  - `tip` renders collapsed by default using the §6 disclosure shape (`tipOpen: false`, `toggleTip`, `tipChevron`, single chevron path, `aria-expanded`, `aria-controls` pointing at the note panel); tapping reveals `note`. `grammarId` is stored for telemetry only and never shown.
+- **English help (`HELP_BY_MODE[modeKey]`):** `{ lastLineEn, suggestions: [{ zh, pinyin, en }] }`, matching the active free-chat or topic conversation.
 - **Audio replay:** Client-side buffered playback at `1×` or `audio.SLOW_RATE` (`0.75×`), formatted via `format.rate(r)`, showing `"Playing…"` while active and releasing playback on unmount.
 
 ### 4.3 `TalkToMeFeedback.dc.html` (Session Feedback)
-- **Conversation metadata:** `sessionId`, `topic` (`{ id, title, zh, pinyin } | null`), `level` (`1..7`), `durationSeconds`, `turnCount`, `learnerTurnCount`.
-- **Session takeaway (`takeawayEn`):** One warm sentence derived from `canDoEvaluation` (when a topic was active) or the open-chat summary, shown without formal rubric chrome.
-- **Fixes to try (`fixes[]`):** `{ id, grammarId, learnerZh, learnerPinyin, correctedZh, correctedPinyin, explanationEn, ttsAudioKey }` (replayed at `1×`). Missed syllabus grammar items (where `used === false`) are merged directly into `fixes[]` so the same mistake is never reported twice; `grammarId` stays in data only.
-- **Save new words (`newWords[]`):** `{ word, pinyin, meanings[], level, grammarId?, alreadyInVocabulary, selectedByDefault }`.
+Shares the `ConversationFeedback` payload and UI blocks with `TestMeSpeakingFeedback.dc.html` (`docs/test-me-speaking.md` §2):
+- **Prototype session fixtures:** `TOPIC_ID` (`null` = free chat, set by `TalkToMe.dc.html`) and `SESSION_LEVEL` (`3`, set by `TalkToMe.dc.html`).
+- **Conversation metadata:** `sessionId`, `topic` (`{ id, title, zh, pinyin } | null`), `level` (`1..7`), `durationSeconds`, `turnCount`, `learnerTurnCount`. Header displays `小雅 (Xiǎoyǎ) · HSK N · <duration>` when `topic` is `null`, or `<topic.title> · <topic.zh> (<topic.pinyin>) · <duration>` when a topic was picked.
+- **Session takeaway (`takeaway`):** One warm sentence matched to the free chat or chosen topic, shown without formal rubric chrome.
+- **Fixes to try (`fixes[]`):** `{ id, wrongZh, wrongPy, rightZh, rightPy, note, grammarId }` (replayed at `1×`). Missed syllabus grammar items are merged directly into `fixes[]` so the same mistake is never reported twice; `grammarId` stays in data only.
+- **Save new words (`words[]` / `FEEDBACK_WORDS`):** `{ word, pinyin, meanings[], level, grammarId? }`.
   - Tapping **Save X words to Vocabulary** inserts selected words into `review_items` (`kind = 'word'`, `source = 'saved_from_talk'`) starting as new items per `docs/srs.md` (`reps = 0, intervalDays = 0, ease = 2.5, lapses = 0`), preserving each word's own HSK level badge even when above the learner's active level (e.g., `辣 là`, `level: 4`, saved from an HSK 3 session). Meanings are plain English without grammar IDs.
-- **Practise saying these (`practicePhrases[]`, behind a tap):** `{ id, word, pinyin, reasonTag: "asr_uncertain" | "used_help" | "hesitated", noteEn, ttsAudioKey }` (replayed at `0.75×`, holding the single `"Speech recognition doesn't grade tones"` note).
-- **Grammar used (`grammarChecks[]` filtered to `used === true`, behind a tap):** `{ grammarId, pattern, used: true, noteEn }`. Displays only `pattern` and `noteEn`; `grammarId` stays in data only.
+- **Practise saying these (`practicePhrases[]`, behind a §6 disclosure `practiceOpen` / `togglePractice` / `practiceChevron` / `aria-controls="practice-panel"`):** `{ id, word, pinyin, reasonTag, note }` where `reasonTag` maps via shared `REASON_LABELS` (`asr_uncertain: "Speech recognition unsure"`, `used_help: "Used English help"`, `hesitated: "Paused mid-sentence"`). Replayed at `0.75×`; the single `"Speech recognition doesn't grade tones — listen at 0.75× and compare."` note sits beside the disclosure heading.
+- **Grammar used (`grammarUsed[]`, behind a §6 disclosure `grammarOpen` / `toggleGrammar` / `grammarChevron` / `aria-controls="grammar-panel"`):** `{ grammarId, pattern, note }` containing only patterns used cleanly (no `used: false` rows). Displays only `pattern` and `note`; `grammarId` stays in data only.
 
-### 4.4 HSK Speaking practice
+### 4.4 `TalkToMeMicDenied.dc.html` (Mic Permission Denied)
+- **Prototype session fixture:** `RETURN_TO` (default `'TalkToMe.dc.html'`; HSK Speaking sets `'TestMeSpeaking.dc.html'`). `Back` navigates to `RETURN_TO`; `Try again` navigates to `TalkToMeLive.dc.html` when `RETURN_TO === 'TalkToMe.dc.html'`, otherwise back to `RETURN_TO`.
+
+### 4.5 HSK Speaking practice
 
 Moved to Test Me: see `docs/test-me-speaking.md`.
 
@@ -207,8 +214,8 @@ You are 小雅 (Xiǎoyǎ), a warm, friendly native Mandarin Chinese conversation
 
 ## Core Persona & Conversation Rules
 1. Speak like a real native friend, never like a textbook drill or exam proctor.
-2. Open conversation (when Topic is "Open conversation"): follow whatever the learner wants to talk about. If they aren't sure what to say or the chat lulls, steer gently toward everyday themes and structures from {{level_syllabus_topics}} without announcing it as a lesson.
-3. Chosen topic (when a topic is set): play along naturally in the scene while keeping your warmth, giving the learner easy openings to express themselves.
+2. **Opening a free chat (`topicId === null`, default from "Start talking"):** Open warmly with a brief greeting and an everyday open-ended question about the learner's day, week, or weekend (e.g., `你好！最近怎么样？周末去哪儿玩了？`), and let the learner steer where the conversation goes. Follow their lead naturally; only if they pause or ask for ideas, steer gently toward themes from {{level_syllabus_topics}} without announcing it as a lesson.
+3. **Opening a chosen topic (`topicId` set from "Give me a topic"):** Replace the open greeting with an in-scene opener that drops straight into {{topic_title}} ({{topic_scene}}), inviting the learner to respond in character while keeping your warmth.
 4. Obey the turn-length ceiling strictly and end with a natural comment or question that invites the learner to speak next.
 5. Keep your vocabulary inside data/hsk/2025/ levels 1..{{hsk_level}}. You may use at most 1–2 practical words one level above if the conversation calls for them (e.g., 辣 là in an HSK 3 food chat) and make their meaning clear from context.
 6. Use Simplified Chinese characters in all transcript text and tool calls. Always use tone-marked pinyin (nǐ hǎo), never tone numbers (ni3 hao3). Never mention grammar IDs (like G3-013) or syllabus jargon in speech or tips.
@@ -233,7 +240,7 @@ On `user_requested_help`, call `emit_help_suggestions` with the English translat
 
 | Mode / Topic (HSK 3 Sample) | First Message (`first_message`) |
 |---|---|
-| **Open conversation (default — no topic picked)** | `你好！最近怎么样？今天想聊什么？`<br>*Nǐ hǎo! Zuìjìn zěnmeyàng? Jīntiān xiǎng liáo shénme?* |
+| **Open conversation (default — `TOPIC_ID = null`)** | `你好！最近怎么样？周末去哪儿玩了？`<br>*Nǐ hǎo! Zuìjìn zěnmeyàng? Zhōumò qù nǎr wán le?* |
 | **Ordering food & takeout (`点菜和外卖 · diǎncài hé wàimài`)** | `你好！欢迎！请问今天想先看菜单，还是马上点菜？`<br>*Nǐ hǎo! Huānyíng! Qǐngwèn jīntiān xiǎng xiān kàn càidān, háishi mǎshàng diǎncài?* |
 | **Leave & lost items (`请假和找东西 · qǐngjià hé zhǎo dōngxi`)** | `你好！你看起来有点儿着急，是东西丢了，还是想请假？`<br>*Nǐ hǎo! Nǐ kàn qǐlái yǒudiǎnr zháojí, shì dōngxi diū le, háishi xiǎng qǐngjià?* |
 | **Opening a bank card (`办银行卡 · bàn yínhángkǎ`)** | `您好！欢迎来到银行。请问您今天要办银行卡吗？带护照了吗？`<br>*Nín hǎo! Huānyíng láidào yínháng. Qǐngwèn nín jīntiān yào bàn yínhángkǎ ma? Dài hùzhào le ma?* |
@@ -246,78 +253,65 @@ Generated by the FastAPI backend from the session transcript + telemetry (hesita
 ```json
 {
   "sessionId": "conv_01j9x4k2...",
-  "topic": {
-    "id": "dining",
-    "title": "Ordering food & takeout",
-    "zh": "点菜和外卖",
-    "pinyin": "diǎncài hé wàimài"
-  },
+  "topic": null,
   "level": 3,
   "durationSeconds": 220,
   "turnCount": 12,
   "learnerTurnCount": 6,
-  "takeawayEn": "Nice 4-minute chat — you ordered food, picked a drink, and handled follow-up questions.",
-  "canDoEvaluation": {
-    "goal": "Order dishes, specify drinks and preferences, and respond to server follow-ups.",
-    "status": "done"
-  },
-  "grammarChecks": [
+  "takeaway": "Nice 4-minute chat — you talked about your weekend meal and handled follow-up questions naturally.",
+  "grammarUsed": [
     {
       "grammarId": "G3-082",
       "pattern": "先……，再/然后…… (xiān…, zài/ránhòu…)",
-      "used": true,
-      "noteEn": "Used smoothly: 我先看菜单，然后要十个饺子 (wǒ xiān kàn càidān, ránhòu yào shí gè jiǎozi)."
+      "note": "Used smoothly: 我们先看菜单，然后点了饺子 (wǒmen xiān kàn càidān, ránhòu diǎn le jiǎozi)."
     },
     {
       "grammarId": "G3-029",
       "pattern": "或者 (huòzhě)",
-      "used": true,
-      "noteEn": "Understood and answered the drink choice naturally."
-    },
-    {
-      "grammarId": "G3-013",
-      "pattern": "碗、盘 (wǎn, pán)",
-      "used": false,
-      "noteEn": "Merged into fixes below."
+      "note": "Understood and answered the drink choice naturally."
     }
   ],
   "fixes": [
     {
-      "grammarId": "G3-013",
-      "learnerZh": "两个米饭",
-      "learnerPinyin": "liǎng gè mǐfàn",
-      "correctedZh": "两碗米饭",
-      "correctedPinyin": "liǎng wǎn mǐfàn",
-      "explanationEn": "Use 碗 (wǎn, bowl) instead of 个 (gè) for bowls of rice."
+      "id": "fix1",
+      "wrongZh": "两个米饭",
+      "wrongPy": "liǎng gè mǐfàn",
+      "rightZh": "两碗米饭",
+      "rightPy": "liǎng wǎn mǐfàn",
+      "note": "Use 碗 (wǎn, bowl) instead of 个 (gè) for bowls of rice.",
+      "grammarId": "G3-013"
     },
     {
-      "grammarId": "G1-015",
-      "learnerZh": "我不要很辣",
-      "learnerPinyin": "wǒ búyào hěn là",
-      "correctedZh": "不要太辣",
-      "correctedPinyin": "búyào tài là",
-      "explanationEn": "Use 太 (tài, too) after 不要 (búyào) for 'not too spicy'."
+      "id": "fix2",
+      "wrongZh": "我不要很辣",
+      "wrongPy": "wǒ búyào hěn là",
+      "rightZh": "不要太辣",
+      "rightPy": "búyào tài là",
+      "note": "Use 太 (tài, too) after 不要 (búyào) for \"not too spicy\".",
+      "grammarId": "G1-015"
     }
   ],
   "practicePhrases": [
     {
+      "id": "pr1",
       "word": "饺子",
       "pinyin": "jiǎozi",
       "reasonTag": "asr_uncertain",
-      "noteEn": "Dumplings — needed a second try to transcribe."
+      "note": "Dumplings — needed a second try to transcribe."
     },
     {
+      "id": "pr2",
       "word": "菜单",
       "pinyin": "càidān",
       "reasonTag": "used_help",
-      "noteEn": "Menu — looked up during the chat."
+      "note": "Menu — looked up during the chat."
     }
   ],
-  "newWords": [
-    { "word": "辣", "pinyin": "là", "meanings": ["spicy, hot"], "level": 4, "alreadyInVocabulary": false, "selectedByDefault": true },
-    { "word": "菜单", "pinyin": "càidān", "meanings": ["menu"], "level": 3, "alreadyInVocabulary": false, "selectedByDefault": true },
-    { "word": "碗", "pinyin": "wǎn", "meanings": ["bowl (also measure word)"], "level": 3, "grammarId": "G3-013", "alreadyInVocabulary": false, "selectedByDefault": true },
-    { "word": "饮料", "pinyin": "yǐnliào", "meanings": ["beverage, drink"], "level": 3, "alreadyInVocabulary": false, "selectedByDefault": false }
+  "words": [
+    { "word": "辣", "pinyin": "là", "meanings": ["spicy, hot"], "level": 4 },
+    { "word": "菜单", "pinyin": "càidān", "meanings": ["menu"], "level": 3 },
+    { "word": "碗", "pinyin": "wǎn", "meanings": ["bowl (also measure word)"], "level": 3, "grammarId": "G3-013" },
+    { "word": "饮料", "pinyin": "yǐnliào", "meanings": ["beverage, drink"], "level": 3 }
   ]
 }
 ```

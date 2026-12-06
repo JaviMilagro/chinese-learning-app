@@ -50,12 +50,12 @@ a{color:#1E5C99}a:hover{color:#164575}
 </div>
 
 <div style="border-top: 1px solid #EEF4FA; padding-top: 2px; display: flex; flex-direction: column; gap: 8px">
-<button type="button" onClick="{{toggleRatings}}" aria-expanded="{{ratingsOpen}}" style="width: 100%; min-height: 44px; padding: 0 2px; border: 0; background: transparent; display: flex; align-items: center; justify-content: space-between; font: 600 12.5px Inter, sans-serif; color: #1E5C99; cursor: pointer">
+<button type="button" onClick="{{toggleRatings}}" aria-expanded="{{ratingsOpen}}" aria-controls="summary-ratings-panel" style="width: 100%; min-height: 44px; padding: 0 2px; border: 0; background: transparent; display: flex; align-items: center; justify-content: space-between; font: 600 12.5px Inter, sans-serif; color: #1E5C99; cursor: pointer">
 <span>Rating breakdown</span>
-<svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#1E5C99" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="{{ratingsArrowPath}}"></path></svg>
+<svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#1E5C99" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" style="transform: {{ratingsChevron}}; transition: transform .15s ease"><path d="M6 9l6 6 6-6"></path></svg>
 </button>
 <sc-if value="{{ratingsOpen}}" hint-placeholder-val="{{ false }}">
-<div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; padding-bottom: 2px">
+<div id="summary-ratings-panel" style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; padding-bottom: 2px">
 <sc-for list="{{ratingTiles}}" as="rt" hint-placeholder-count="4">
 <div style="border-radius: 14px; background: {{rt.bg}}; padding: 10px 4px; display: flex; flex-direction: column; align-items: center; gap: 2px">
 <span style="font-family: 'Space Grotesk', sans-serif; font-size: 19px; font-weight: 600; color: {{rt.color}}; line-height: 1.1">{{rt.count}}</span>
@@ -196,7 +196,7 @@ class Component extends DCLogic {
       progressText: total + ' / ' + total,
       summarySubtitle: total + ' ' + curLabel + ' words reviewed · ' + tomorrowCount + ' due tomorrow',
       ratingsOpen: ratingsOpen,
-      ratingsArrowPath: ratingsOpen ? 'M6 15l6-6 6 6' : 'M6 9l6 6 6-6',
+      ratingsChevron: ratingsOpen ? 'rotate(180deg)' : 'none',
       toggleRatings: this.toggleRatings,
       ratingTiles: ratingTiles,
       learnNextLabel: 'Learn ' + this.plural(this.dailyNewGoal, 'new word'),

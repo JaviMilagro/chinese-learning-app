@@ -88,13 +88,13 @@ a{color:#5B4FD9}a:hover{color:#3F35A8}
 </div>
 </div>
 
-<button type="button" onClick="{{toggleBreakdown}}" aria-expanded="{{breakdownOpen}}" style="width: 100%; min-height: 44px; padding: 0 12px; border-radius: 13px; border: 1px solid #ECE9F6; background: #FAF9FE; color: #5B4FD9; display: flex; align-items: center; justify-content: space-between; font: 600 13px Inter, sans-serif; cursor: pointer; box-sizing: border-box">
-<span>{{breakdownLabel}}</span>
+<button type="button" onClick="{{toggleBreakdown}}" aria-expanded="{{breakdownOpen}}" aria-controls="breakdown-panel" style="width: 100%; min-height: 44px; padding: 0 12px; border-radius: 13px; border: 1px solid #ECE9F6; background: #FAF9FE; color: #5B4FD9; display: flex; align-items: center; justify-content: space-between; font: 600 13px Inter, sans-serif; cursor: pointer; box-sizing: border-box">
+<span>View breakdown</span>
 <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#5B4FD9" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="transform: {{breakdownChevron}}; transition: transform .15s ease"><path d="M6 9l6 6 6-6"></path></svg>
 </button>
 
 <sc-if value="{{breakdownOpen}}" hint-placeholder-val="{{ false }}">
-<div style="display: flex; flex-direction: column; gap: 8px">
+<div id="breakdown-panel" style="display: flex; flex-direction: column; gap: 8px">
 <div style="display: grid; grid-template-columns: repeat({{sectionCols}}, minmax(0, 1fr)); gap: 6px">
 <sc-for list="{{mockSections}}" as="s" hint-placeholder-count="3">
 <div style="background: #FAF9FE; border: 1px solid #ECE9F6; border-radius: 11px; padding: 6px 8px; display: flex; flex-direction: column; gap: 1px">
@@ -444,8 +444,7 @@ class Component extends DCLogic {
       passLinePct: passLinePct,
       passCaption: exam.passScore ? rule.short : (mockSections.length + ' sections · ' + rule.short),
       breakdownOpen: st.breakdownOpen,
-      breakdownLabel: st.breakdownOpen ? 'Hide breakdown' : 'View breakdown',
-      breakdownChevron: st.breakdownOpen ? 'rotate(180deg)' : 'rotate(0deg)',
+      breakdownChevron: st.breakdownOpen ? 'rotate(180deg)' : 'none',
       vocabSummary: vocabStarted.toLocaleString('en-US') + ' / ' + cur.words.toLocaleString('en-US'),
       sectionCols: mockSections.length,
       mockSections: mockSections,

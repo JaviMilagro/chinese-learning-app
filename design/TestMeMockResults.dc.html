@@ -68,12 +68,12 @@ a{color:#A8451B}a:hover{color:#863512}
 </section>
 
 <section style="background: #FFFFFF; border-radius: 18px; border: 1px solid #F2DED2; padding: 4px 14px; display: flex; flex-direction: column; box-shadow: 0 4px 14px rgba(210,105,58,.08); flex-shrink: 0">
-<button type="button" onClick="{{toggleParts}}" aria-expanded="{{showParts}}" style="min-height: 44px; border: 0; background: transparent; padding: 6px 0; display: flex; justify-content: space-between; align-items: center; gap: 8px; cursor: pointer; text-align: left; width: 100%">
+<button type="button" onClick="{{toggleParts}}" aria-expanded="{{partsOpen}}" aria-controls="parts-panel" style="min-height: 44px; border: 0; background: transparent; padding: 6px 0; display: flex; justify-content: space-between; align-items: center; gap: 8px; cursor: pointer; text-align: left; width: 100%">
 <span style="font: 600 13px Inter, sans-serif; color: #2A2640">Part breakdown</span>
-<svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#6B6680" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="transform: {{partsChevronRot}}; flex-shrink: 0"><path d="M6 9l6 6 6-6"></path></svg>
+<svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#6B6680" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="transform: {{partsChevron}}; flex-shrink: 0"><path d="M6 9l6 6 6-6"></path></svg>
 </button>
-<sc-if value="{{showParts}}" hint-placeholder-val="{{ false }}">
-<div style="display: flex; flex-direction: column; gap: 8px; padding: 6px 0 10px; border-top: 1px solid #F4E6DD">
+<sc-if value="{{partsOpen}}" hint-placeholder-val="{{ false }}">
+<div id="parts-panel" style="display: flex; flex-direction: column; gap: 8px; padding: 6px 0 10px; border-top: 1px solid #F4E6DD">
 <sc-for list="{{parts}}" as="pt" hint-placeholder-count="4">
 <div style="display: flex; align-items: center; gap: 8px">
 <span style="width: 146px; font-size: 12px; font-weight: 500; color: #2A2640; flex-shrink: 0">{{pt.label}}</span>
@@ -236,10 +236,10 @@ class Component extends DCLogic {
   constructor(p) {
     super(p);
     this.state = {
-      showParts: false,
+      partsOpen: false,
       sent: { tigao: true, zhong: false, r2q44: true } // 提高 is already in Vocabulary's Saved list
     };
-    this.toggleParts = () => this.setState({ showParts: !this.state.showParts });
+    this.toggleParts = () => this.setState({ partsOpen: !this.state.partsOpen });
   }
   renderVals() {
     var self = this, st = this.state;
@@ -300,9 +300,9 @@ class Component extends DCLogic {
       rulePill: rule.short,
       rulePillBg: rule.tone.bg,
       rulePillCol: rule.tone.text,
-      showParts: st.showParts,
+      partsOpen: st.partsOpen,
       toggleParts: this.toggleParts,
-      partsChevronRot: st.showParts ? 'rotate(180deg)' : 'rotate(0deg)',
+      partsChevron: st.partsOpen ? 'rotate(180deg)' : 'none',
       hasWriting: !!writingSec,
       writingScore: writingSec ? writingSec.score : 0,
       sectionScores: sectionScores,

@@ -25,7 +25,7 @@ a{color:#5B4FD9}a:hover{color:#3F35A8}
 </a>
 <div style="flex-grow: 1; display: flex; flex-direction: column; gap: 5px; min-width: 0">
 <div style="display: flex; justify-content: space-between; align-items: center; gap: 6px">
-<span style="font-size: 11px; font-weight: 600; color: #5B4FD9; letter-spacing: .04em">HSK Speaking 3 · Part 2</span>
+<span style="font-size: 11px; font-weight: 600; color: #5B4FD9; letter-spacing: .04em">{{speakingLabel}} · Part 2</span>
 <span style="font-size: 11.5px; font-weight: 600; color: #6B6680">{{itemPosLabel}}</span>
 </div>
 <div style="height: 6px; border-radius: 3px; background: rgba(255,255,255,.78); overflow: hidden">
@@ -34,7 +34,7 @@ a{color:#5B4FD9}a:hover{color:#3F35A8}
 </div>
 </header>
 
-<nav aria-label="HSK Speaking 3 parts" style="flex-shrink: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px">
+<nav aria-label="{{partsNavAria}}" style="flex-shrink: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px">
 <a href="TestMeSpeaking.dc.html" style="height: 44px; border-radius: 12px; background: #E4F7EF; border: 1px solid #BDEBD9; color: #156E58; text-decoration: none; font-size: 11.5px; font-weight: 600; display: flex; align-items: center; justify-content: center">1 · Repeat ✓</a>
 <span aria-current="step" style="height: 44px; border-radius: 12px; background: #5B4FD9; color: #FFFFFF; font-size: 11.5px; font-weight: 600; display: flex; align-items: center; justify-content: center">2 · Picture</span>
 <a href="TestMeSpeakingQuestions.dc.html" style="height: 44px; border-radius: 12px; background: rgba(255,255,255,0.82); border: 1px solid #DFDCF5; color: #57526B; text-decoration: none; font-size: 11.5px; font-weight: 600; display: flex; align-items: center; justify-content: center">3 · Questions</a>
@@ -226,12 +226,13 @@ a{color:#5B4FD9}a:hover{color:#3F35A8}
 </div>
 </x-dc>
 <script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+var SPEAKING_LEVEL = 3; // session fixture: set by TestMe.dc.html
 var PICTURE_ITEMS = [
-  { id: 1, tag: 'Daily Life', bg: '#EAF4FF', border: '#DCE7F5', aria: 'Two friends jogging along a sunny autumn park path, one wearing headphones listening to music' },
-  { id: 2, tag: 'Daily Life', bg: '#FFF3E4', border: '#EED9BF', aria: 'Family eating dumplings and rice at a restaurant table' },
-  { id: 3, tag: 'Contemporary Society', bg: '#E3F2FF', border: '#CDE0F5', aria: 'Passengers boarding a high-speed train at a bright station platform' },
-  { id: 4, tag: 'Workplace', bg: '#F2F0FC', border: '#DBD5F5', aria: 'Colleagues discussing a schedule around laptops in an office' },
-  { id: 5, tag: 'Daily Life', bg: '#F8F5EE', border: '#E5DAC8', aria: 'Friends carrying boxes while moving into a new apartment' }
+  { id: 1, bg: '#EAF4FF', border: '#DCE7F5', aria: 'Two friends jogging along a sunny autumn park path, one wearing headphones listening to music' },
+  { id: 2, bg: '#FFF3E4', border: '#EED9BF', aria: 'Family eating dumplings and rice at a restaurant table' },
+  { id: 3, bg: '#E3F2FF', border: '#CDE0F5', aria: 'Passengers boarding a high-speed train at a bright station platform' },
+  { id: 4, bg: '#F2F0FC', border: '#DBD5F5', aria: 'Colleagues discussing a schedule around laptops in an office' },
+  { id: 5, bg: '#F8F5EE', border: '#E5DAC8', aria: 'Friends carrying boxes while moving into a new apartment' }
 ];
 var RECORD_SECONDS = 15;
 var WARN_SECONDS = 5;
@@ -385,7 +386,10 @@ class Component extends DCLogic {
     var isDone = st.phase === 'done';
     var isFirst = st.idx === 0;
     var secLeft = remainingSeconds(st.deadline, st.now);
+    var speakingLabel = 'HSK Speaking ' + (SPEAKING_LEVEL === 7 ? '7–9' : SPEAKING_LEVEL);
     return {
+      speakingLabel: speakingLabel,
+      partsNavAria: speakingLabel + ' parts',
       setCanvas: this.setCanvas,
       toggleRecord: this.toggleRecord,
       prevItem: this.prevItem,

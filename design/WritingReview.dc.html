@@ -48,13 +48,13 @@ a{color:#5B4FD9}a:hover{color:#3F35A8}
 </div>
 </sc-for>
 
-<button type="button" onClick="{{toggleUpcoming}}" aria-expanded="{{upcomingOpen}}" style="min-height: 44px; padding: 0 14px; margin-top: 4px; border-radius: 16px; border: 1px solid #DFD9F2; background: rgba(255,255,255,.85); color: #2A2640; font: 600 13.5px Inter, sans-serif; display: flex; align-items: center; justify-content: space-between; cursor: pointer; flex-shrink: 0">
+<button type="button" onClick="{{toggleUpcoming}}" aria-expanded="{{upcomingOpen}}" aria-controls="upcoming-panel" style="min-height: 44px; padding: 0 14px; margin-top: 4px; border-radius: 16px; border: 1px solid #DFD9F2; background: rgba(255,255,255,.85); color: #2A2640; font: 600 13.5px Inter, sans-serif; display: flex; align-items: center; justify-content: space-between; cursor: pointer; flex-shrink: 0">
 <span>{{upcomingToggleLabel}}</span>
-<svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#5B4FD9" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="transform: {{upcomingArrow}}"><path d="M6 9l6 6 6-6"></path></svg>
+<svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#5B4FD9" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="transform: {{upcomingChevron}}; transition: transform .15s ease"><path d="M6 9l6 6 6-6"></path></svg>
 </button>
 
 <sc-if value="{{upcomingOpen}}" hint-placeholder-val="{{ false }}">
-<div style="display: flex; flex-direction: column; gap: 8px">
+<div id="upcoming-panel" style="display: flex; flex-direction: column; gap: 8px">
 <sc-for list="{{upcoming}}" as="u" hint-placeholder-count="4">
 <div style="background: #FFFFFF; border-radius: 18px; border: 1.5px solid #ECE7F6; padding: 11px 13px; display: flex; align-items: center; gap: 12px; box-shadow: 0 3px 10px rgba(106,90,224,.06)">
 <div style="position: relative; width: 46px; height: 46px; flex-shrink: 0; border: 1.2px solid #2FA36B; border-radius: 8px; background: #FDFCFF; display: flex; align-items: center; justify-content: center">
@@ -178,7 +178,7 @@ class Component extends DCLogic {
       upcomingOpen: upcomingOpen,
       toggleUpcoming: this.toggleUpcoming,
       upcomingToggleLabel: 'Upcoming (' + upcoming.length + ')',
-      upcomingArrow: upcomingOpen ? 'rotate(180deg)' : 'rotate(0deg)',
+      upcomingChevron: upcomingOpen ? 'rotate(180deg)' : 'none',
       practiseDueLabel: 'Practise ' + plural(dueItems.length, 'mistake', 'mistakes'),
       dueItems: dueItems,
       upcoming: upcoming

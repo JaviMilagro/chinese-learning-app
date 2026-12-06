@@ -18,12 +18,12 @@ a{color:#5B4FD9}a:hover{color:#3F35A8}
 <div style="position: relative; isolation: isolate; overflow: hidden; width: 390px; height: 844px; box-sizing: border-box; background: linear-gradient(165deg, #F3F0FF 0%, #EAEFFF 55%, #E0ECFF 100%); font-family: Inter, system-ui, sans-serif; color: #2A2640; display: flex; flex-direction: column; padding: 52px 20px 28px; gap: 20px">
 
 <header style="display: flex; align-items: center; gap: 12px; flex-shrink: 0">
-<a href="TalkToMe.dc.html" aria-label="Back" style="width: 44px; height: 44px; flex-shrink: 0; border-radius: 22px; background: #FFFFFF; border: 1px solid #E3E2F2; display: flex; align-items: center; justify-content: center; box-shadow: 0 2px 8px rgba(91,79,217,.10)">
+<a href="{{backHref}}" aria-label="Back" style="width: 44px; height: 44px; flex-shrink: 0; border-radius: 22px; background: #FFFFFF; border: 1px solid #E3E2F2; display: flex; align-items: center; justify-content: center; box-shadow: 0 2px 8px rgba(91,79,217,.10)">
 <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#2A2640" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"></path></svg>
 </a>
 <div style="display: flex; flex-direction: column; flex-grow: 1">
-<span style="font-family: 'Noto Sans SC', sans-serif; font-size: 13px; font-weight: 500; color: #5B4FD9; letter-spacing: .06em">对话 · duìhuà</span>
-<h1 style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 24px; font-weight: 600; line-height: 1.15">Talk To Me</h1>
+<span style="font-family: 'Noto Sans SC', sans-serif; font-size: 13px; font-weight: 500; color: #5B4FD9; letter-spacing: .06em">{{headerEyebrow}}</span>
+<h1 style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 24px; font-weight: 600; line-height: 1.15">{{headerTitle}}</h1>
 </div>
 </header>
 
@@ -60,13 +60,14 @@ a{color:#5B4FD9}a:hover{color:#3F35A8}
 <footer style="margin-top: auto; display: flex; flex-direction: column; gap: 10px">
 <button type="button" onClick="{{openSettings}}" style="height: 54px; border-radius: 18px; border: 0; background: linear-gradient(135deg, #6A5AE0 0%, #3B74D8 100%); color: #FFFFFF; font: 600 16px Inter, sans-serif; cursor: pointer; box-shadow: 0 10px 22px rgba(91,79,217,.25)">Open Settings</button>
 <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px">
-<a href="TalkToMe.dc.html" style="height: 48px; border-radius: 16px; background: rgba(255,255,255,0.92); border: 1px solid #E3E2F2; color: #2A2640; text-decoration: none; display: flex; align-items: center; justify-content: center; font: 600 14.5px Inter, sans-serif">Back</a>
-<a href="TalkToMeLive.dc.html" style="height: 48px; border-radius: 16px; background: #FFFFFF; border: 1.5px solid #CFC8F7; color: #5B4FD9; text-decoration: none; display: flex; align-items: center; justify-content: center; font: 600 14.5px Inter, sans-serif">Try again</a>
+<a href="{{backHref}}" style="height: 48px; border-radius: 16px; background: rgba(255,255,255,0.92); border: 1px solid #E3E2F2; color: #2A2640; text-decoration: none; display: flex; align-items: center; justify-content: center; font: 600 14.5px Inter, sans-serif">Back</a>
+<a href="{{retryHref}}" style="height: 48px; border-radius: 16px; background: #FFFFFF; border: 1.5px solid #CFC8F7; color: #5B4FD9; text-decoration: none; display: flex; align-items: center; justify-content: center; font: 600 14.5px Inter, sans-serif">Try again</a>
 </div>
 </footer>
 </div>
 </x-dc>
 <script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+var RETURN_TO = 'TalkToMe.dc.html'; // session fixture: set by TalkToMe.dc.html or TestMeSpeaking.dc.html
 function mountNeuralOrb(cv, size, getMode) {
   if (!cv) return function () {};
   var ctx = cv.getContext('2d'), DPR = Math.min(window.devicePixelRatio || 1, 2);
@@ -167,8 +168,13 @@ class Component extends DCLogic {
     if (this.toastTimer) clearTimeout(this.toastTimer);
   }
   renderVals() {
+    var isTalkToMe = RETURN_TO === 'TalkToMe.dc.html';
     return {
       setCanvas: this.setCanvas,
+      backHref: RETURN_TO,
+      retryHref: isTalkToMe ? 'TalkToMeLive.dc.html' : RETURN_TO,
+      headerEyebrow: isTalkToMe ? '对话 · duìhuà' : '口语 · kǒuyǔ',
+      headerTitle: isTalkToMe ? 'Talk To Me' : 'HSK Speaking',
       hasToast: !!this.state.toast,
       toast: this.state.toast,
       openSettings: this.openSettings,

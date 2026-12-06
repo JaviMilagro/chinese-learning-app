@@ -25,7 +25,7 @@ a{color:#5B4FD9}a:hover{color:#3F35A8}
 </a>
 <div style="display: flex; flex-direction: column; flex-grow: 1; min-width: 0">
 <h1 style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 20px; font-weight: 600; line-height: 1.15">Speaking feedback</h1>
-<span style="font-size: 12px; color: #6B6680">{{levelLabel}} Speaking · 15 items</span>
+<span style="font-size: 12px; color: #6B6680">{{speakingLabel}} · 15 items</span>
 </div>
 </header>
 
@@ -37,12 +37,12 @@ a{color:#5B4FD9}a:hover{color:#3F35A8}
 <span style="font-size: 12px; font-weight: 600; color: #178067">{{partsSummary}}</span>
 </div>
 <p style="margin: 0; font-size: 13.5px; color: #2A2640; line-height: 1.45">Clear answers in Parts 1 and 3 — add time or weather details in Part 2.</p>
-<button type="button" onClick="{{toggleParts}}" aria-expanded="{{showParts}}" style="min-height: 44px; width: 100%; border-radius: 13px; border: 1px solid #D7F1E6; background: #F8FBF9; padding: 0 12px; display: flex; align-items: center; justify-content: space-between; cursor: pointer; font: 600 13px Inter, sans-serif; color: #178067">
+<button type="button" onClick="{{toggleParts}}" aria-expanded="{{partsOpen}}" aria-controls="parts-panel" style="min-height: 44px; width: 100%; border-radius: 13px; border: 1px solid #D7F1E6; background: #F8FBF9; padding: 0 12px; display: flex; align-items: center; justify-content: space-between; cursor: pointer; font: 600 13px Inter, sans-serif; color: #178067">
 <span>Part-by-part breakdown ({{partCount}})</span>
 <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#178067" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="transform: {{partsChevron}}; transition: transform .15s"><path d="M6 9l6 6 6-6"></path></svg>
 </button>
-<sc-if value="{{showParts}}" hint-placeholder-val="{{ false }}">
-<div style="display: flex; flex-direction: column; gap: 7px">
+<sc-if value="{{partsOpen}}" hint-placeholder-val="{{ false }}">
+<div id="parts-panel" style="display: flex; flex-direction: column; gap: 7px">
 <sc-for list="{{partChecks}}" as="pc" hint-placeholder-count="3">
 <div style="background: #F8FBF9; border: 1px solid #E2F2EA; border-radius: 14px; padding: 9px 11px; display: flex; flex-direction: column; gap: 3px">
 <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px">
@@ -75,7 +75,7 @@ a{color:#5B4FD9}a:hover{color:#3F35A8}
 </sc-for>
 </section>
 
-<section style="background: #FFFFFF; border-radius: 22px; padding: 14px 16px; display: flex; flex-direction: column; gap: 10px; box-shadow: 0 6px 18px rgba(47,124,196,.10); border: 1px solid #D5E8FA">
+<section style="background: #FFFFFF; border-radius: 22px; padding: 14px 16px; display: flex; flex-direction: column; gap: 10px; box-shadow: 0 6px 18px rgba(47,124,196,.09); border: 1px solid #D5E8FA">
 <div style="display: flex; justify-content: space-between; align-items: center">
 <span style="font-size: 12px; font-weight: 600; color: #2364A3">Save new words</span>
 <span style="font-size: 12px; font-weight: 600; color: #2364A3">{{selectedCount}} selected</span>
@@ -90,22 +90,23 @@ a{color:#5B4FD9}a:hover{color:#3F35A8}
 <span style="font-size: 15px; font-weight: 600; color: #2A2640"><span style="font-family: 'Noto Sans SC', sans-serif">{{w.word}}</span> <span style="font-size: 12.5px; font-weight: 500; color: #2364A3">{{w.pinyin}}</span></span>
 <span style="font-size: 12px; color: #6B6680">{{w.meaning}}</span>
 </div>
+<span style="font-size: 11px; font-weight: 600; color: #2364A3; background: #EAF6FF; padding: 3px 8px; border-radius: 8px; flex-shrink: 0">{{w.levelLabel}}</span>
 </button>
 </sc-for>
 </div>
 <button type="button" onClick="{{saveWords}}" aria-disabled="{{saveDisabled}}" style="height: 46px; border-radius: 14px; border: 0; background: {{saveBg}}; color: {{saveColor}}; font: 600 14.5px Inter, sans-serif; cursor: {{saveCursor}}">{{saveLabel}}</button>
 </section>
 
-<section style="background: #FFFFFF; border-radius: 22px; padding: 12px 14px; display: flex; flex-direction: column; gap: 9px; box-shadow: 0 6px 18px rgba(59,116,216,.08)">
-<button type="button" onClick="{{togglePractice}}" aria-expanded="{{showPractice}}" style="min-height: 44px; width: 100%; border: 0; background: transparent; padding: 2px; display: flex; align-items: center; justify-content: space-between; gap: 10px; cursor: pointer; text-align: left">
+<section style="background: #FFFFFF; border-radius: 22px; padding: 12px 14px; display: flex; flex-direction: column; gap: 9px; box-shadow: 0 6px 18px rgba(59,116,216,.08); border: 1px solid #DFDCF5">
+<button type="button" onClick="{{togglePractice}}" aria-expanded="{{practiceOpen}}" aria-controls="practice-panel" style="min-height: 44px; width: 100%; border: 0; background: transparent; padding: 2px; display: flex; align-items: center; justify-content: space-between; gap: 10px; cursor: pointer; text-align: left">
 <div style="display: flex; flex-direction: column; gap: 2px; min-width: 0">
 <span style="font-size: 13px; font-weight: 600; color: #2F68C4">Practise saying these ({{practiceCount}})</span>
-<span style="font-size: 11.5px; color: #6B6680">Speech recognition doesn't grade tones</span>
+<span style="font-size: 11.5px; color: #6B6680">Speech recognition doesn't grade tones — listen at {{slowTag}} and compare.</span>
 </div>
 <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#2F68C4" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink: 0; transform: {{practiceChevron}}; transition: transform .15s"><path d="M6 9l6 6 6-6"></path></svg>
 </button>
-<sc-if value="{{showPractice}}" hint-placeholder-val="{{ false }}">
-<div style="display: flex; flex-direction: column; gap: 8px">
+<sc-if value="{{practiceOpen}}" hint-placeholder-val="{{ false }}">
+<div id="practice-panel" style="display: flex; flex-direction: column; gap: 8px">
 <sc-for list="{{practices}}" as="p" hint-placeholder-count="2">
 <div style="display: flex; align-items: center; gap: 10px; background: #F5F8FF; border-radius: 16px; padding: 10px 12px">
 <div style="display: flex; flex-direction: column; gap: 3px; flex-grow: 1; min-width: 0">
@@ -123,12 +124,12 @@ a{color:#5B4FD9}a:hover{color:#3F35A8}
 </section>
 
 <section style="background: #FFFFFF; border-radius: 22px; padding: 12px 14px; display: flex; flex-direction: column; gap: 9px; box-shadow: 0 6px 18px rgba(91,79,217,.08); border: 1px solid #DFDCF5">
-<button type="button" onClick="{{toggleGrammar}}" aria-expanded="{{showGrammar}}" style="min-height: 44px; width: 100%; border: 0; background: transparent; padding: 2px; display: flex; align-items: center; justify-content: space-between; gap: 10px; cursor: pointer; text-align: left">
+<button type="button" onClick="{{toggleGrammar}}" aria-expanded="{{grammarOpen}}" aria-controls="grammar-panel" style="min-height: 44px; width: 100%; border: 0; background: transparent; padding: 2px; display: flex; align-items: center; justify-content: space-between; gap: 10px; cursor: pointer; text-align: left">
 <span style="font-size: 13px; font-weight: 600; color: #5B4FD9">Grammar used ({{grammarUsedCount}})</span>
 <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#5B4FD9" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink: 0; transform: {{grammarChevron}}; transition: transform .15s"><path d="M6 9l6 6 6-6"></path></svg>
 </button>
-<sc-if value="{{showGrammar}}" hint-placeholder-val="{{ false }}">
-<div style="display: flex; flex-direction: column; gap: 7px">
+<sc-if value="{{grammarOpen}}" hint-placeholder-val="{{ false }}">
+<div id="grammar-panel" style="display: flex; flex-direction: column; gap: 7px">
 <sc-for list="{{grammarUsed}}" as="g" hint-placeholder-count="2">
 <div style="background: #F8F7FD; border-radius: 14px; padding: 9px 11px; display: flex; flex-direction: column; gap: 3px">
 <span style="font-family: 'Noto Sans SC', sans-serif; font-size: 13.5px; font-weight: 600; color: #2A2640">{{g.pattern}}</span>
@@ -157,14 +158,20 @@ var LEVELS = [
   { level: 6, label: 'HSK 6', words: 5400 },
   { level: 7, label: 'HSK 7–9', words: 11000 }
 ];
-var SPEAKING_LEVEL = 3;
+var SPEAKING_LEVEL = 3; // session fixture: set by TestMe.dc.html
 var SLOW_RATE = 0.75;
 var BASE_AUDIO_MS = 1600;
+var REASON_LABELS = {
+  asr_uncertain: 'Speech recognition unsure',
+  used_help: 'Used English help',
+  hesitated: 'Paused mid-sentence'
+};
 var PART_CHECKS = [
   { part: 'Part 1 · Listen & repeat', state: 'done', note: 'Repeated 7 of 8 sentences completely within 10 s, including 把 (bǎ) and 如果……就…… (rúguǒ…jiù…).' },
   { part: 'Part 2 · Describe a picture', state: 'partly', note: 'Named people and actions clearly in 15 s; add time or weather details to fill out descriptions.' },
   { part: 'Part 3 · Answer 2 questions', state: 'done', note: 'Gave clear reasons and weekend examples across both 1.5-minute answers.' }
 ];
+// grammarIds stay in data only, never rendered to the learner
 var GRAMMAR_USED = [
   { grammarId: 'G3-067', pattern: '把……放在/到…… (bǎ…fàng zài/dào…)', note: 'Repeated cleanly in Part 1: 我刚才把伞放在桌子上了 (wǒ gāngcái bǎ sǎn fàng zài zhuōzi shàng le).' },
   { grammarId: 'G3-086', pattern: '一边……，一边…… (yìbiān…, yìbiān…)', note: 'Used in Part 2: 他们一边听音乐，一边在公园里跑步 (tāmen yìbiān tīng yīnyuè, yìbiān zài gōngyuán lǐ pǎobù).' }
@@ -174,8 +181,8 @@ var FIXES = [
   { id: 'sfix2', wrongZh: '秋天凉快，树好看', wrongPy: 'qiūtiān liángkuai, shù hǎokàn', rightZh: '秋天不但凉快，而且树特别好看', rightPy: 'qiūtiān búdàn liángkuai, érqiě shù tèbié hǎokàn', note: 'Connect two positive qualities with 不但……，而且…… (búdàn…, érqiě…, not only…, but also…).', grammarId: 'G3-087' }
 ];
 var PRACTICE_PHRASES = [
-  { id: 'spr1', word: '锻炼身体', pinyin: 'duànliàn shēntǐ', reason: 'Speech recognition unsure', note: 'To exercise / work out — needed a second pass to transcribe in Part 2. Shadow at {rate}.' },
-  { id: 'spr2', word: '凉快', pinyin: 'liángkuai', reason: 'Paused mid-sentence', note: 'Pleasantly cool — hesitated before saying it in Part 3. Listen at {rate} and repeat aloud.' }
+  { id: 'spr1', word: '锻炼身体', pinyin: 'duànliàn shēntǐ', reasonTag: 'asr_uncertain', note: 'To exercise / work out — needed a second pass to transcribe in Part 2.' },
+  { id: 'spr2', word: '凉快', pinyin: 'liángkuai', reasonTag: 'hesitated', note: 'Pleasantly cool — hesitated before saying it in Part 3.' }
 ];
 var FEEDBACK_WORDS = [
   { word: '锻炼', pinyin: 'duànliàn', meanings: ['to exercise, to work out'], level: 3 },
@@ -199,17 +206,17 @@ class Component extends DCLogic {
       picked: { '锻炼': true, '凉快': true, '季节': true },
       saved: false,
       playingId: '',
-      showParts: false,
-      showPractice: false,
-      showGrammar: false
+      partsOpen: false,
+      practiceOpen: false,
+      grammarOpen: false
     };
-    this.toggleParts = () => this.setState({ showParts: !this.state.showParts });
-    this.togglePractice = () => this.setState({ showPractice: !this.state.showPractice });
-    this.toggleGrammar = () => this.setState({ showGrammar: !this.state.showGrammar });
+    this.toggleParts = () => this.setState({ partsOpen: !this.state.partsOpen });
     this.saveWords = () => {
       if (!Object.keys(this.state.picked).length) return;
       this.setState({ saved: true });
     };
+    this.togglePractice = () => this.setState({ practiceOpen: !this.state.practiceOpen });
+    this.toggleGrammar = () => this.setState({ grammarOpen: !this.state.grammarOpen });
   }
   playClip(clipId, slow) {
     var self = this;
@@ -226,7 +233,7 @@ class Component extends DCLogic {
   }
   renderVals() {
     var self = this, st = this.state;
-    var slowTag = fmtRate(SLOW_RATE);
+    var speakingLabel = 'HSK Speaking ' + (SPEAKING_LEVEL === 7 ? '7–9' : SPEAKING_LEVEL);
     var doneParts = PART_CHECKS.filter(function (pc) { return pc.state === 'done'; }).length;
     var partChecks = PART_CHECKS.map(function (pc) {
       var isDone = pc.state === 'done';
@@ -238,6 +245,7 @@ class Component extends DCLogic {
         badgeColor: isDone ? '#156E58' : isPartly ? '#9A5B0A' : '#A62E3A'
       };
     });
+    var slowTag = fmtRate(SLOW_RATE);
     var grammarUsed = GRAMMAR_USED.map(function (g) {
       return { pattern: g.pattern, note: g.note };
     });
@@ -257,7 +265,7 @@ class Component extends DCLogic {
     var practices = PRACTICE_PHRASES.map(function (p) {
       var on = st.playingId === p.id;
       return {
-        word: p.word, pinyin: p.pinyin, reason: p.reason, note: p.note.replace('{rate}', slowTag),
+        word: p.word, pinyin: p.pinyin, reason: REASON_LABELS[p.reasonTag], note: p.note,
         btnLabel: on ? 'Playing…' : slowTag,
         aria: on ? 'Stop slow playback' : 'Play ' + p.word + ' (' + p.pinyin + ') at ' + slowTag,
         btnBg: on ? '#2F68C4' : '#FFFFFF',
@@ -269,7 +277,7 @@ class Component extends DCLogic {
     var words = FEEDBACK_WORDS.map(function (w) {
       var on = !!st.picked[w.word];
       return {
-        word: w.word, pinyin: w.pinyin, meaning: w.meanings[0], on: on,
+        word: w.word, pinyin: w.pinyin, meaning: w.meanings[0], levelLabel: levelById(w.level).label, on: on,
         bg: on ? '#F2F9FF' : '#FFFFFF',
         border: on ? '#2466A6' : '#E3EBF5',
         boxBg: on ? '#2466A6' : '#FFFFFF',
@@ -289,13 +297,14 @@ class Component extends DCLogic {
         ? 'Save ' + plural(count, 'word') + ' to Vocabulary'
         : 'Select words to save';
     return {
-      levelLabel: levelById(SPEAKING_LEVEL).label,
+      speakingLabel: speakingLabel,
       partsSummary: doneParts + ' of ' + PART_CHECKS.length + ' parts done',
       partCount: PART_CHECKS.length,
-      showParts: st.showParts,
+      partsOpen: st.partsOpen,
       toggleParts: this.toggleParts,
-      partsChevron: st.showParts ? 'rotate(180deg)' : 'rotate(0deg)',
+      partsChevron: st.partsOpen ? 'rotate(180deg)' : 'none',
       partChecks: partChecks,
+      slowTag: slowTag,
       fixCount: FIXES.length,
       fixes: fixes,
       words: words,
@@ -306,15 +315,15 @@ class Component extends DCLogic {
       saveColor: count ? '#FFFFFF' : '#2A2640',
       saveDisabled: !count,
       saveCursor: count ? 'pointer' : 'default',
-      practiceCount: PRACTICE_PHRASES.length,
-      showPractice: st.showPractice,
+      practiceOpen: st.practiceOpen,
       togglePractice: this.togglePractice,
-      practiceChevron: st.showPractice ? 'rotate(180deg)' : 'rotate(0deg)',
+      practiceChevron: st.practiceOpen ? 'rotate(180deg)' : 'none',
+      practiceCount: PRACTICE_PHRASES.length,
       practices: practices,
-      grammarUsedCount: GRAMMAR_USED.length,
-      showGrammar: st.showGrammar,
+      grammarOpen: st.grammarOpen,
       toggleGrammar: this.toggleGrammar,
-      grammarChevron: st.showGrammar ? 'rotate(180deg)' : 'rotate(0deg)',
+      grammarChevron: st.grammarOpen ? 'rotate(180deg)' : 'none',
+      grammarUsedCount: grammarUsed.length,
       grammarUsed: grammarUsed
     };
   }

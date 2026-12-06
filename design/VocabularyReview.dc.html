@@ -154,7 +154,7 @@ a{color:#1E5C99}a:hover{color:#164575}
 </sc-if>
 </div>
 <p style="margin: 0; font-family: 'Noto Sans SC', sans-serif; font-size: 20px; font-weight: 500; line-height: 1.65; color: #2A2640">
-{{examBefore}}<span style="display: inline-block; min-width: 58px; text-align: center; padding: 0 8px; margin: 0 2px; border-radius: 9px; background: {{gapBg}}; border: 1.5px solid {{gapBorder}}; color: {{gapColor}}; font-weight: 600">{{gapText}}</span>{{examAfter}}
+{{examBefore}}<span style="display: inline-block; min-width: 58px; text-align: center; padding: 0 8px; margin: 0 2px; border-radius: 9px; background: {{gapBg}}; border: 1.5px solid {{gapBorder}}; color: {{gapColor}}; font-weight: 600">{{gapFillText}}</span>{{examAfter}}
 </p>
 <sc-if value="{{examChecked}}" hint-placeholder-val="{{ false }}">
 <div style="border-top: 1px solid #EEF4FA; padding-top: 9px; display: flex; flex-direction: column; gap: 3px">
@@ -521,7 +521,7 @@ class Component extends DCLogic {
       };
     });
 
-    var gapText = st.examPick ? bankByLetter[st.examPick] : '____';
+    var gapFillText = st.examPick ? bankByLetter[st.examPick] : '____';
     var gapBg = st.examChecked ? (examCorrect ? '#E6F6EE' : '#FBE5E3') : (st.examPick ? '#E6F3FF' : '#F4F9FE');
     var gapBorder = st.examChecked ? (examCorrect ? '#2FA36B' : '#D96368') : '#2F7CC4';
     var gapColor = st.examChecked ? (examCorrect ? '#156642' : '#9E252C') : (st.examPick ? '#1E5C99' : '#8A85A0');
@@ -572,7 +572,7 @@ class Component extends DCLogic {
       examBank: examBank,
       examBefore: w.examBefore, examAfter: w.examAfter,
       examPinyin: w.examPinyin, examEnglish: w.examEnglish,
-      gapText: gapText, gapBg: gapBg, gapBorder: gapBorder, gapColor: gapColor,
+      gapFillText: gapFillText, gapBg: gapBg, gapBorder: gapBorder, gapColor: gapColor,
       examStatusText: st.examPick ? ('Picked ' + st.examPick) : 'Pick A–F',
       examChecked: st.examChecked,
       examNotChecked: !st.examChecked,

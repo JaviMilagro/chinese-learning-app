@@ -27,7 +27,7 @@ a{color:#A8451B}a:hover{color:#863512}
 <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#2A2640" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"></path></svg>
 </a>
 <div style="display: flex; flex-direction: column; flex-grow: 1">
-<h1 style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 22px; font-weight: 600">{{levelLabel}} Full Mock</h1>
+<h1 style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 22px; font-weight: 600">{{levelLabel}} {{mockLengthLabel}}</h1>
 <span style="font-size: 12.5px; color: #57526B">{{totalInfo}}</span>
 </div>
 </header>
@@ -113,7 +113,8 @@ var LEVELS = [
   { level: 6, label: 'HSK 6', words: 5400 },
   { level: 7, label: 'HSK 7–9', words: 11000 }
 ];
-var DEFAULT_LEVEL = 3; // level comes from TestMe.dc.html
+var MOCK_LEVEL = 3; // session fixture: set by TestMe.dc.html
+var MOCK_LENGTH = 'full'; // session fixture: set by TestMe.dc.html
 var SLOW_RATE = 0.75;
 var EXAM_BLUEPRINTS = {
   1: {
@@ -123,6 +124,10 @@ var EXAM_BLUEPRINTS = {
     sections: [
       { id: 'L', name: 'Listening', items: 20, min: 12, approx: true },
       { id: 'R', name: 'Reading', items: 20, min: 20, approx: false }
+    ],
+    miniSections: [
+      { id: 'L', name: 'Listening', items: 6, min: 4, approx: true },
+      { id: 'R', name: 'Reading', items: 6, min: 6, approx: false }
     ]
   },
   2: {
@@ -133,6 +138,11 @@ var EXAM_BLUEPRINTS = {
       { id: 'L', name: 'Listening', items: 25, min: 17, approx: true },
       { id: 'R', name: 'Reading', items: 25, min: 25, approx: false },
       { id: 'W', name: 'Writing', items: 10, min: 10, approx: false }
+    ],
+    miniSections: [
+      { id: 'L', name: 'Listening', items: 7, min: 5, approx: true },
+      { id: 'R', name: 'Reading', items: 7, min: 7, approx: false },
+      { id: 'W', name: 'Writing', items: 3, min: 3, approx: false }
     ]
   },
   3: {
@@ -143,6 +153,11 @@ var EXAM_BLUEPRINTS = {
       { id: 'L', name: 'Listening', items: 30, min: 23, approx: true },
       { id: 'R', name: 'Reading', items: 30, min: 30, approx: false },
       { id: 'W', name: 'Writing', items: 10, min: 20, approx: false }
+    ],
+    miniSections: [
+      { id: 'L', name: 'Listening', items: 8, min: 6, approx: true },
+      { id: 'R', name: 'Reading', items: 8, min: 8, approx: false },
+      { id: 'W', name: 'Writing', items: 4, min: 6, approx: false }
     ]
   },
   4: {
@@ -153,6 +168,11 @@ var EXAM_BLUEPRINTS = {
       { id: 'L', name: 'Listening', items: 32, min: 20, approx: true },
       { id: 'R', name: 'Reading', items: 32, min: 30, approx: false },
       { id: 'W', name: 'Writing', items: 6, min: 25, approx: false }
+    ],
+    miniSections: [
+      { id: 'L', name: 'Listening', items: 8, min: 5, approx: true },
+      { id: 'R', name: 'Reading', items: 8, min: 8, approx: false },
+      { id: 'W', name: 'Writing', items: 3, min: 8, approx: false }
     ]
   },
   5: {
@@ -163,6 +183,11 @@ var EXAM_BLUEPRINTS = {
       { id: 'L', name: 'Listening', items: 35, min: 25, approx: true },
       { id: 'R', name: 'Reading', items: 35, min: 35, approx: false },
       { id: 'W', name: 'Writing', items: 2, min: 40, approx: false }
+    ],
+    miniSections: [
+      { id: 'L', name: 'Listening', items: 9, min: 7, approx: true },
+      { id: 'R', name: 'Reading', items: 9, min: 9, approx: false },
+      { id: 'W', name: 'Writing', items: 2, min: 12, approx: false }
     ]
   },
   6: {
@@ -173,6 +198,11 @@ var EXAM_BLUEPRINTS = {
       { id: 'L', name: 'Listening', items: 40, min: 30, approx: true },
       { id: 'R', name: 'Reading', items: 40, min: 40, approx: false },
       { id: 'W', name: 'Writing', items: 2, min: 45, approx: false }
+    ],
+    miniSections: [
+      { id: 'L', name: 'Listening', items: 10, min: 8, approx: true },
+      { id: 'R', name: 'Reading', items: 10, min: 10, approx: false },
+      { id: 'W', name: 'Writing', items: 2, min: 14, approx: false }
     ]
   },
   7: {
@@ -185,6 +215,13 @@ var EXAM_BLUEPRINTS = {
       { id: 'W', name: 'Writing', items: 2, min: 55, approx: false },
       { id: 'T', name: 'Translation', items: 4, min: 42, approx: true },
       { id: 'S', name: 'Speaking', items: 5, min: 20, approx: true }
+    ],
+    miniSections: [
+      { id: 'L', name: 'Listening', items: 10, min: 9, approx: true },
+      { id: 'R', name: 'Reading', items: 10, min: 13, approx: false },
+      { id: 'W', name: 'Writing', items: 1, min: 14, approx: false },
+      { id: 'T', name: 'Translation', items: 2, min: 9, approx: true },
+      { id: 'S', name: 'Speaking', items: 1, min: 5, approx: true }
     ]
   }
 };
@@ -193,6 +230,9 @@ function sumItems(secs) {
 }
 function sumMinutes(secs, transferMin) {
   return secs.reduce(function (sum, s) { return sum + s.min; }, 0) + (transferMin || 0);
+}
+function examSummary(secs, transferMin) {
+  return sumItems(secs) + ' questions · ~' + sumMinutes(secs, transferMin) + ' min';
 }
 function formatTimersLine(secs, transferMin) {
   var line = secs.map(function (s) { return s.name + ' ' + (s.approx ? '~' : '') + s.min + 'm'; }).join(' · ');
@@ -215,31 +255,33 @@ class Component extends DCLogic {
     super(p);
     this.state = { delivery: 'paper' };
     this.pickPaper = () => {
-      if (EXAM_BLUEPRINTS[DEFAULT_LEVEL].computerOnly) return;
+      if (EXAM_BLUEPRINTS[MOCK_LEVEL].computerOnly) return;
       this.setState({ delivery: 'paper' });
     };
     this.pickComputer = () => this.setState({ delivery: 'computer' });
   }
   renderVals() {
     var st = this.state;
-    var lvObj = levelById(DEFAULT_LEVEL);
+    var lvObj = levelById(MOCK_LEVEL);
     var bp = EXAM_BLUEPRINTS[lvObj.level];
+    var isFull = MOCK_LENGTH === 'full';
+    var activeSecs = isFull ? bp.sections : bp.miniSections;
     var isPaper = st.delivery === 'paper' && !bp.computerOnly;
-    var totalItems = sumItems(bp.sections);
-    var totalMin = sumMinutes(bp.sections, isPaper ? bp.transferMin : 0);
+    var transferMin = isFull && isPaper ? bp.transferMin : 0;
     var paperSub = bp.computerOnly
       ? 'Unavailable'
-      : ((lvObj.level === 1 ? 'Answer sheet' : 'Write by hand') + ' · +' + bp.transferMin + 'm transfer');
+      : ((lvObj.level === 1 ? 'Answer sheet' : 'Write by hand') + (isFull ? (' · +' + bp.transferMin + 'm transfer') : ' · no transfer'));
     var compSub = bp.computerOnly
       ? 'Computer only · no transfer'
       : (lvObj.level === 1 ? 'On screen · no transfer' : 'Type with pinyin · no transfer');
     return {
       levelLabel: lvObj.label,
-      totalInfo: totalItems + ' questions · ~' + totalMin + ' min',
+      mockLengthLabel: isFull ? 'Full mock' : 'Mini mock',
+      totalInfo: examSummary(activeSecs, transferMin),
       audioTitle: bp.listenPlays === 2 ? 'Each clip plays twice' : 'Each clip plays once',
       slowRateLabel: fmtRate(SLOW_RATE),
-      timersLine: formatTimersLine(bp.sections, isPaper ? bp.transferMin : 0),
-      freeSections: freeSectionsText(bp.sections),
+      timersLine: formatTimersLine(activeSecs, transferMin),
+      freeSections: freeSectionsText(activeSecs),
       pinyinTitle: bp.pinyinRule,
       pinyinDetail: bp.pinyinDetail,
       computerOnly: bp.computerOnly,

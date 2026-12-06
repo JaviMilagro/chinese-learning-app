@@ -53,12 +53,12 @@ a{color:#A8451B}a:hover{color:#863512}
 <div class="feed" style="flex-grow: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; padding-right: 2px">
 
 <section style="background: #FFFFFF; border-radius: 20px; padding: 8px 14px; display: flex; flex-direction: column; gap: 8px; box-shadow: 0 6px 18px rgba(210,105,58,.09)">
-<button type="button" onClick="{{toggleSkills}}" aria-expanded="{{showSkills}}" style="min-height: 44px; width: 100%; border: 0; background: transparent; padding: 0; display: flex; align-items: center; justify-content: space-between; gap: 8px; cursor: pointer; text-align: left">
+<button type="button" onClick="{{toggleSkills}}" aria-expanded="{{skillsOpen}}" aria-controls="skills-panel" style="min-height: 44px; width: 100%; border: 0; background: transparent; padding: 0; display: flex; align-items: center; justify-content: space-between; gap: 8px; cursor: pointer; text-align: left">
 <span style="font-size: 13px; font-weight: 600; color: #2A2640">By skill</span>
 <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#6B6680" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="transform: {{skillsChevron}}; transition: transform .15s"><path d="M6 9l6 6 6-6"></path></svg>
 </button>
-<sc-if value="{{showSkills}}" hint-placeholder-val="{{ false }}">
-<div style="display: flex; flex-direction: column; gap: 7px; padding-bottom: 4px">
+<sc-if value="{{skillsOpen}}" hint-placeholder-val="{{ false }}">
+<div id="skills-panel" style="display: flex; flex-direction: column; gap: 7px; padding-bottom: 4px">
 <sc-for list="{{skills}}" as="sk" hint-placeholder-count="4">
 <div style="display: flex; align-items: center; gap: 10px">
 <span style="width: 116px; font-size: 12.5px; font-weight: 500; color: #2A2640; flex-shrink: 0">{{sk.name}}</span>
@@ -149,7 +149,7 @@ var LEVELS = [
   { level: 6, label: 'HSK 6', words: 5400 },
   { level: 7, label: 'HSK 7–9', words: 11000 }
 ];
-var QUIZ_LEVEL = 3; // demo fixture: the quiz was taken at Maya's level
+var QUIZ_LEVEL = 3; // session fixture: set by TestMe.dc.html
 function levelById(id) {
   var l = LEVELS.find(function (x) { return x.level === id; });
   if (!l) throw new Error('Unknown HSK level: ' + id);
@@ -181,8 +181,8 @@ var ROUTE_LABELS = {
 class Component extends DCLogic {
   constructor(p) {
     super(p);
-    this.state = { sent: { huozhe: true, jing: false, jueding: false }, showSkills: false };
-    this.toggleSkills = () => this.setState({ showSkills: !this.state.showSkills });
+    this.state = { sent: { huozhe: true, jing: false, jueding: false }, skillsOpen: false };
+    this.toggleSkills = () => this.setState({ skillsOpen: !this.state.skillsOpen });
     this.sendAll = () => {
       if (MISSED_ITEMS.every((m) => !!this.state.sent[m.id])) return;
       var next = {};
@@ -236,9 +236,9 @@ class Component extends DCLogic {
       quizLevelUpper: levelById(QUIZ_LEVEL).label.toUpperCase(),
       benchmarkBg: benchTone.bg,
       benchmarkCol: benchTone.text,
-      showSkills: st.showSkills,
+      skillsOpen: st.skillsOpen,
       toggleSkills: this.toggleSkills,
-      skillsChevron: st.showSkills ? 'rotate(180deg)' : 'rotate(0deg)',
+      skillsChevron: st.skillsOpen ? 'rotate(180deg)' : 'none',
       skills: skills,
       missedHeading: 'ITEMS MISSED · ' + MISSED_ITEMS.length,
       missed: missed,

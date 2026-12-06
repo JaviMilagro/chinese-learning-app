@@ -303,107 +303,122 @@ var SKILLS_STD = [
 ];
 var EXAM_BLUEPRINTS = {
   1: {
-    transferMin: 3, ibtOnly: false,
+    listenPlays: 2, transferMin: 3, computerOnly: false,
+    pinyinRule: 'Pinyin shown',
+    pinyinDetail: 'Pinyin appears above printed Chinese, not on pictures.',
     sections: [
-      { id: 'L', name: 'Listening', items: 20, min: 12 },
-      { id: 'R', name: 'Reading', items: 20, min: 20 }
+      { id: 'L', name: 'Listening', items: 20, min: 12, approx: true },
+      { id: 'R', name: 'Reading', items: 20, min: 20, approx: false }
     ],
     miniSections: [
-      { id: 'L', name: 'Listening', items: 6, min: 4 },
-      { id: 'R', name: 'Reading', items: 6, min: 6 }
+      { id: 'L', name: 'Listening', items: 6, min: 4, approx: true },
+      { id: 'R', name: 'Reading', items: 6, min: 6, approx: false }
     ]
   },
   2: {
-    transferMin: 3, ibtOnly: false,
+    listenPlays: 2, transferMin: 3, computerOnly: false,
+    pinyinRule: 'Pinyin shown',
+    pinyinDetail: 'Pinyin appears above all printed Chinese.',
     sections: [
-      { id: 'L', name: 'Listening', items: 25, min: 17 },
-      { id: 'R', name: 'Reading', items: 25, min: 25 },
-      { id: 'W', name: 'Writing', items: 10, min: 10 }
+      { id: 'L', name: 'Listening', items: 25, min: 17, approx: true },
+      { id: 'R', name: 'Reading', items: 25, min: 25, approx: false },
+      { id: 'W', name: 'Writing', items: 10, min: 10, approx: false }
     ],
     miniSections: [
-      { id: 'L', name: 'Listening', items: 7, min: 5 },
-      { id: 'R', name: 'Reading', items: 7, min: 7 },
-      { id: 'W', name: 'Writing', items: 3, min: 3 }
+      { id: 'L', name: 'Listening', items: 7, min: 5, approx: true },
+      { id: 'R', name: 'Reading', items: 7, min: 7, approx: false },
+      { id: 'W', name: 'Writing', items: 3, min: 3, approx: false }
     ]
   },
   3: {
-    transferMin: 5, ibtOnly: false,
+    listenPlays: 2, transferMin: 5, computerOnly: false,
+    pinyinRule: 'Pinyin on character gaps only',
+    pinyinDetail: 'No pinyin in Listening, Reading, or sentences — only above character gaps.',
     sections: [
-      { id: 'L', name: 'Listening', items: 30, min: 23 },
-      { id: 'R', name: 'Reading', items: 30, min: 30 },
-      { id: 'W', name: 'Writing', items: 10, min: 20 }
+      { id: 'L', name: 'Listening', items: 30, min: 23, approx: true },
+      { id: 'R', name: 'Reading', items: 30, min: 30, approx: false },
+      { id: 'W', name: 'Writing', items: 10, min: 20, approx: false }
     ],
     miniSections: [
-      { id: 'L', name: 'Listening', items: 8, min: 6 },
-      { id: 'R', name: 'Reading', items: 8, min: 8 },
-      { id: 'W', name: 'Writing', items: 4, min: 6 }
+      { id: 'L', name: 'Listening', items: 8, min: 6, approx: true },
+      { id: 'R', name: 'Reading', items: 8, min: 8, approx: false },
+      { id: 'W', name: 'Writing', items: 4, min: 6, approx: false }
     ]
   },
   4: {
-    transferMin: 5, ibtOnly: false,
+    listenPlays: 1, transferMin: 5, computerOnly: false,
+    pinyinRule: 'No pinyin',
+    pinyinDetail: 'No pinyin anywhere in the exam.',
     sections: [
-      { id: 'L', name: 'Listening', items: 32, min: 20 },
-      { id: 'R', name: 'Reading', items: 32, min: 30 },
-      { id: 'W', name: 'Writing', items: 6, min: 25 }
+      { id: 'L', name: 'Listening', items: 32, min: 20, approx: true },
+      { id: 'R', name: 'Reading', items: 32, min: 30, approx: false },
+      { id: 'W', name: 'Writing', items: 6, min: 25, approx: false }
     ],
     miniSections: [
-      { id: 'L', name: 'Listening', items: 8, min: 5 },
-      { id: 'R', name: 'Reading', items: 8, min: 8 },
-      { id: 'W', name: 'Writing', items: 3, min: 8 }
+      { id: 'L', name: 'Listening', items: 8, min: 5, approx: true },
+      { id: 'R', name: 'Reading', items: 8, min: 8, approx: false },
+      { id: 'W', name: 'Writing', items: 3, min: 8, approx: false }
     ]
   },
   5: {
-    transferMin: 5, ibtOnly: false,
+    listenPlays: 1, transferMin: 5, computerOnly: false,
+    pinyinRule: 'No pinyin',
+    pinyinDetail: 'No pinyin anywhere in the exam.',
     sections: [
-      { id: 'L', name: 'Listening', items: 35, min: 25 },
-      { id: 'R', name: 'Reading', items: 35, min: 35 },
-      { id: 'W', name: 'Writing', items: 2, min: 40 }
+      { id: 'L', name: 'Listening', items: 35, min: 25, approx: true },
+      { id: 'R', name: 'Reading', items: 35, min: 35, approx: false },
+      { id: 'W', name: 'Writing', items: 2, min: 40, approx: false }
     ],
     miniSections: [
-      { id: 'L', name: 'Listening', items: 9, min: 7 },
-      { id: 'R', name: 'Reading', items: 9, min: 9 },
-      { id: 'W', name: 'Writing', items: 2, min: 12 }
+      { id: 'L', name: 'Listening', items: 9, min: 7, approx: true },
+      { id: 'R', name: 'Reading', items: 9, min: 9, approx: false },
+      { id: 'W', name: 'Writing', items: 2, min: 12, approx: false }
     ]
   },
   6: {
-    transferMin: 5, ibtOnly: false,
+    listenPlays: 1, transferMin: 5, computerOnly: false,
+    pinyinRule: 'No pinyin',
+    pinyinDetail: 'No pinyin anywhere in the exam.',
     sections: [
-      { id: 'L', name: 'Listening', items: 40, min: 30 },
-      { id: 'R', name: 'Reading', items: 40, min: 40 },
-      { id: 'W', name: 'Writing', items: 2, min: 45 }
+      { id: 'L', name: 'Listening', items: 40, min: 30, approx: true },
+      { id: 'R', name: 'Reading', items: 40, min: 40, approx: false },
+      { id: 'W', name: 'Writing', items: 2, min: 45, approx: false }
     ],
     miniSections: [
-      { id: 'L', name: 'Listening', items: 10, min: 8 },
-      { id: 'R', name: 'Reading', items: 10, min: 10 },
-      { id: 'W', name: 'Writing', items: 2, min: 14 }
+      { id: 'L', name: 'Listening', items: 10, min: 8, approx: true },
+      { id: 'R', name: 'Reading', items: 10, min: 10, approx: false },
+      { id: 'W', name: 'Writing', items: 2, min: 14, approx: false }
     ]
   },
   7: {
-    transferMin: 0, ibtOnly: true,
+    listenPlays: 1, transferMin: 0, computerOnly: true,
+    pinyinRule: 'No pinyin',
+    pinyinDetail: 'No pinyin anywhere in the exam.',
     sections: [
-      { id: 'L', name: 'Listening', items: 40, min: 33 },
-      { id: 'R', name: 'Reading', items: 40, min: 50 },
-      { id: 'W', name: 'Writing', items: 2, min: 55 },
-      { id: 'T', name: 'Translation', items: 4, min: 42 },
-      { id: 'S', name: 'Speaking', items: 5, min: 20 }
+      { id: 'L', name: 'Listening', items: 40, min: 33, approx: true },
+      { id: 'R', name: 'Reading', items: 40, min: 50, approx: false },
+      { id: 'W', name: 'Writing', items: 2, min: 55, approx: false },
+      { id: 'T', name: 'Translation', items: 4, min: 42, approx: true },
+      { id: 'S', name: 'Speaking', items: 5, min: 20, approx: true }
     ],
     miniSections: [
-      { id: 'L', name: 'Listening', items: 10, min: 9 },
-      { id: 'R', name: 'Reading', items: 10, min: 13 },
-      { id: 'W', name: 'Writing', items: 1, min: 14 },
-      { id: 'T', name: 'Translation', items: 2, min: 9 },
-      { id: 'S', name: 'Speaking', items: 1, min: 5 }
+      { id: 'L', name: 'Listening', items: 10, min: 9, approx: true },
+      { id: 'R', name: 'Reading', items: 10, min: 13, approx: false },
+      { id: 'W', name: 'Writing', items: 1, min: 14, approx: false },
+      { id: 'T', name: 'Translation', items: 2, min: 9, approx: true },
+      { id: 'S', name: 'Speaking', items: 1, min: 5, approx: true }
     ]
   }
 };
+// HSK Speaking per level (docs/test-me-speaking.md §3.1). The spec documents only the total time, so parts carry no minutes.
 var SPEAKING_BLUEPRINTS = {
-  1: { hasTest: false },
-  2: { hasTest: false },
-  3: { hasTest: true, title: 'HSK Speaking 3', summary: '3 parts · ~15 min · Listen & repeat, Pictures, Questions', note: 'Timed speaking practice mirroring the separate HSK Speaking 3 test.' },
-  4: { hasTest: true, title: 'HSK Speaking 4', summary: '3 parts · ~20 min · Listen & retell, Pictures, Questions', note: 'Timed speaking practice mirroring the separate HSK Speaking 4 test.' },
-  5: { hasTest: true, title: 'HSK Speaking 5', summary: '3 parts · ~23 min · Listen & retell, Pictures, Questions', note: 'Timed speaking practice mirroring the separate HSK Speaking 5 test.' },
-  6: { hasTest: true, title: 'HSK Speaking 6', summary: '3 parts · ~23 min · Listen & retell, Pictures, Questions', note: 'Timed speaking practice mirroring the separate HSK Speaking 6 test.' },
-  7: { hasTest: true, title: 'HSK 7–9 Speaking', summary: '3 parts · ~20 min · Role task, Listen & answer, Opinion', note: 'Speaking tasks included inside the HSK 7–9 exam.' }
+  1: { hasTest: false, minutes: null, parts: [] },
+  2: { hasTest: false, minutes: null, parts: [] },
+  3: { hasTest: true, minutes: 15, parts: ['Listen & repeat', 'Pictures', 'Questions'] },
+  4: { hasTest: true, minutes: 20, parts: ['Listen & retell', 'Pictures', 'Questions'] },
+  5: { hasTest: true, minutes: 23, parts: ['Listen & retell', 'Pictures', 'Questions'] },
+  6: { hasTest: true, minutes: 23, parts: ['Listen & retell', 'Pictures', 'Questions'] },
+  7: { hasTest: true, minutes: 20, parts: ['Role task', 'Listen & answer', 'Opinion'] }
 };
 var LAST_MOCK = {
   level: 3,
@@ -418,6 +433,13 @@ function sumItems(secs) {
 }
 function sumMinutes(secs, transferMin) {
   return secs.reduce(function (sum, s) { return sum + s.min; }, 0) + (transferMin || 0);
+}
+function examSummary(secs, transferMin) {
+  return sumItems(secs) + ' questions · ~' + sumMinutes(secs, transferMin) + ' min';
+}
+function speakingSummary(sp) {
+  if (!sp.hasTest) return '';
+  return sp.parts.length + (sp.parts.length === 1 ? ' part' : ' parts') + ' · ~' + sp.minutes + ' min · ' + sp.parts.join(', ');
 }
 function fmtCount(n) {
   return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
@@ -459,16 +481,15 @@ class Component extends DCLogic {
     var isFull = st.mockLength === 'full';
     var isLocked = lvObj.level > HIGHEST_UNLOCKED;
     var activeSecs = isFull ? bp.sections : bp.miniSections;
-    var fullItems = sumItems(bp.sections);
-    var fullMin = sumMinutes(bp.sections, bp.transferMin);
-    var miniItems = sumItems(bp.miniSections);
-    var miniMin = sumMinutes(bp.miniSections, 0);
-    var activeItems = isFull ? fullItems : miniItems;
-    var activeMin = isFull ? fullMin : miniMin;
     var sectionNames = activeSecs.map(function (s) { return s.name; }).join(', ');
-    var mockOneLine = activeItems + ' questions · ~' + activeMin + ' min · ' + sectionNames;
-    var fullSub = fullItems + ' questions · ' + (bp.ibtOnly ? '~' : '') + fullMin + ' min';
-    var miniSub = miniItems + ' questions · ~' + miniMin + ' min';
+    var mockOneLine = examSummary(activeSecs, isFull ? bp.transferMin : 0) + ' · ' + sectionNames;
+    var fullSub = examSummary(bp.sections, bp.transferMin);
+    var miniSub = examSummary(bp.miniSections, 0);
+    var speakingInMain = bp.sections.some(function (s) { return s.id === 'S'; });
+    var speakingTitle = sp.hasTest ? (speakingInMain ? (lvObj.label + ' Speaking') : ('HSK Speaking ' + lvObj.level)) : '';
+    var speakingNote = sp.hasTest
+      ? (speakingInMain ? ('Speaking tasks included inside the ' + lvObj.label + ' exam.') : ('Timed speaking practice mirroring the separate ' + speakingTitle + ' test.'))
+      : '';
     var lastPassBp = EXAM_PASS[LAST_MOCK.level];
     var lastLv = levelById(LAST_MOCK.level);
     var lastTotal = LAST_MOCK.sections.reduce(function (sum, s) { return sum + s.score; }, 0);
@@ -562,9 +583,9 @@ class Component extends DCLogic {
       lastMockCol: lastTone.text,
       hasSpeakingTest: sp.hasTest,
       noSpeakingTest: !sp.hasTest,
-      speakingTitle: sp.title || '',
-      speakingSummary: sp.summary || '',
-      speakingNote: sp.note || ''
+      speakingTitle: speakingTitle,
+      speakingSummary: speakingSummary(sp),
+      speakingNote: speakingNote
     };
   }
 }

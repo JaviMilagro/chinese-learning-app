@@ -97,7 +97,7 @@ function levelById(id) {
   if (!l) throw new Error('Unknown HSK level: ' + id);
   return l;
 }
-// Paper rules per level, the same values as EXAM_BLUEPRINTS[n].transferMin and .pinyinRule in TestMe (HSK 7–9 is iBT only).
+// Paper rules per level, matching EXAM_BLUEPRINTS[n].transferMin and .pinyinRule in TestMe / TestMeMockIntro (HSK 7–9 is computer-only).
 var PAPER_RULES = {
   1: { transferMin: 3, readingPinyin: true },
   2: { transferMin: 3, readingPinyin: true },
@@ -107,7 +107,7 @@ var PAPER_RULES = {
   6: { transferMin: 5, readingPinyin: false },
   7: { transferMin: 0, readingPinyin: false }
 };
-var MOCK_LEVEL = 3; // demo fixture: Maya's HSK 3 paper mock
+var MOCK_LEVEL = 3; // session fixture: set by TestMe.dc.html
 var TRANSFER_MIN = PAPER_RULES[MOCK_LEVEL].transferMin;
 var SECTION_STARTED_SEC_AGO = 48; // demo fixture
 function remainingSeconds(deadline, now) {
