@@ -80,8 +80,3 @@ function ttmTopicOpener(topic) {
     en: 'Sure, let\'s talk about “' + topic.title + '” today! What would you like to say first?'
   };
 }
-// @unit speakingLevelLabel
-// Display label for an integer HSK level 1..7 (7 = HSK 7–9).
-function speakingLevelLabel(level) {
-  return level === 7 ? 'HSK 7–9' : ('HSK ' + level);
-}

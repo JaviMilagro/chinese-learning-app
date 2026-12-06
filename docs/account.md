@@ -124,6 +124,18 @@ The shared visual & behavioural pattern demonstrated in `ProfileLevels.dc.html` 
 
 ---
 
+### Prototype session handoff
+
+The level picks on these screens are handed over (`docs/code-standards.md` §6 rule 2), through the shared units in `scripts/passrule.py`:
+
+| Key | Value | Written by | Read by |
+|---|---|---|---|
+| `profile.level` | Integer `1..7` (`profileLevelFrom(v)`; anything else means HSK 3) | `OnboardingLevel.dc.html` (each level pick), `ProfileLevels.dc.html` (a confirmed switch), both via `writeProfileLevel(level)` | `OnboardingLevel` (reopens on it), `Profile` and `ProfileLevels` (current level, followed while mounted), and every screen through `PROFILE_LEVEL` |
+
+- `writeProfileLevel(level)` also writes the level to each section's key (`listening.level`, `vocabulary.level`, `writing.level`, `testMe.level`, and `talkToMe.session` as `{ level, topic: null }`), so open hubs follow it and fresh ones open on it. A level picked later in a hub overrides it for that section.
+- `PROFILE_LEVEL` is the handed-over level capped at `HIGHEST_UNLOCKED`. The prototype has content for HSK 1–3 only and `HIGHEST_UNLOCKED = 3` stays a session fixture (no screen passes a mock), so an onboarding pick of HSK 4–7–9 is kept in `profile.level` but the sections open at HSK 3. In `app/` the onboarding pick also sets `highest_unlocked_level` (§3.3).
+- `ProfilePreview` previews the level above `HIGHEST_UNLOCKED`, not above the current level.
+
 ## 5. Placement Test Needs (Handoff to the Test Me Agent)
 
 In the current design prototypes, choosing **"Take a placement test"** on `OnboardingLevel.dc.html` or `ProfileLevels.dc.html` links directly to `TestMe.dc.html`. Because another agent owns **Test Me**, here is the contract Account needs when Placement mode is added to Test Me:

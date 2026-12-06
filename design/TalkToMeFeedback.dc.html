@@ -141,12 +141,25 @@ var LEVELS = [
   { level: 6, label: 'HSK 6', words: 5400 },
   { level: 7, label: 'HSK 7–9', words: 11000 }
 ];
-var PROFILE_LEVEL = 3; // session fixture: set by OnboardingLevel.dc.html (the learner's level; a level picked in a hub overrides it)
-var HIGHEST_UNLOCKED = 3; // session fixture: set by ProfileLevels.dc.html (the highest level a passed mock has unlocked)
+// The highest level a passed mock has unlocked. Session fixture: no screen of the prototype passes a mock, and the
+// prototype has content for HSK 1–3 only.
+var HIGHEST_UNLOCKED = 3;
+// The learner's level as handed over in profile.level by OnboardingLevel (any level 1..7) or ProfileLevels (a switch
+// within the unlocked levels). Anything else means the fixture level, HSK 3.
+function profileLevelFrom(v) {
+  return typeof v === 'number' && findLevel(v) ? v : 3;
+}
+// The level every section opens on until one of its hubs picks another: the learner's level (profile.level), capped
+// at the highest unlocked level, so an onboarding pick of HSK 4+ opens the sections at HSK 3 in the prototype.
+var PROFILE_LEVEL = Math.min(profileLevelFrom(readSession('profile.level')), HIGHEST_UNLOCKED);
 function levelById(id) {
   var hit = LEVELS.find(function (l) { return l.level === id; });
   if (!hit) throw new Error('Unknown HSK level: ' + id);
   return hit;
+}
+// Optional neighbour (the level above or below may not exist): null is a real answer here, not a fallback.
+function findLevel(id) {
+  return LEVELS.find(function (l) { return l.level === id; }) || null;
 }
 // Seconds as m:ss (84 -> 1:24).
 function fmtDuration(sec) {
@@ -268,7 +281,18 @@ var AUDIO_SRC = {
   '那家饭馆的菜不太辣': '/_blob/00542e1eb73d0fe5646b45ddf46ba5a1',
   '饭馆': '/_blob/5f49fdf5870cfbfb4032fe26bded5074',
   '菜单': '/_blob/da17ee2f2ea05243f27bd6393d6a5a10',
-  '饺子': '/_blob/f19e47017b5458b314f19d8269235865'
+  '饺子': '/_blob/f19e47017b5458b314f19d8269235865',
+  '买两个苹果': '/_blob/90d79fc98405552625fa76ff75b585fb',
+  '我不太喜欢喝茶': '/_blob/5bd25e58dd3083924b2380fadb303bbb',
+  '苹果': '/_blob/5302519b7ca2d5b6b6aa55b07ec1de57',
+  '牛奶': '/_blob/005f9415073cbe694cd44aa8ca35ea69',
+  '他比我跑得快': '/_blob/1eaa31d149a5f3284605c844420b6379',
+  '我每周都打篮球': '/_blob/1966da3999168978d24755a48cb70de8',
+  '准备': '/_blob/54b2bb65ebbddc1256fbceff087b3524',
+  '运动': '/_blob/95685efa4076357c6f13f42de181ac62',
+  '两碗米饭': '/_blob/b7641216d34179e21df5bd87d28db3db',
+  '不要太辣': '/_blob/21be9d4ac3d345f14ea358521efed71e',
+  '饮料': '/_blob/387a9cf91d79cbdbf91fc1e29b21a24f'
 };
 var ELAPSED_SEC = 220; // session fixture: set by TalkToMeLive.dc.html
 var SLOW_RATE = 0.75;

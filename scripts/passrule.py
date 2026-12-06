@@ -95,9 +95,28 @@ var LEVELS = [
   { level: 7, label: 'HSK 7–9', words: 11000 }
 ];
 """),
- ('PROFILE_LEVEL', """var PROFILE_LEVEL = 3; // session fixture: set by OnboardingLevel.dc.html (the learner's level; a level picked in a hub overrides it)
+ ('HIGHEST_UNLOCKED', """// The highest level a passed mock has unlocked. Session fixture: no screen of the prototype passes a mock, and the
+// prototype has content for HSK 1–3 only.
+var HIGHEST_UNLOCKED = 3;
 """),
- ('HIGHEST_UNLOCKED', """var HIGHEST_UNLOCKED = 3; // session fixture: set by ProfileLevels.dc.html (the highest level a passed mock has unlocked)
+ ('profileLevelFrom', """// The learner's level as handed over in profile.level by OnboardingLevel (any level 1..7) or ProfileLevels (a switch
+// within the unlocked levels). Anything else means the fixture level, HSK 3.
+function profileLevelFrom(v) {
+  return typeof v === 'number' && findLevel(v) ? v : 3;
+}
+"""),
+ ('PROFILE_LEVEL', """// The level every section opens on until one of its hubs picks another: the learner's level (profile.level), capped
+// at the highest unlocked level, so an onboarding pick of HSK 4+ opens the sections at HSK 3 in the prototype.
+var PROFILE_LEVEL = Math.min(profileLevelFrom(readSession('profile.level')), HIGHEST_UNLOCKED);
+"""),
+ ('writeProfileLevel', """// Hands over the learner's level (OnboardingLevel pick, ProfileLevels switch). It is also written to each section's
+// level key (capped like PROFILE_LEVEL), so the open hubs follow it; a level picked later in a hub overrides it there.
+function writeProfileLevel(level) {
+  var open = Math.min(level, HIGHEST_UNLOCKED);
+  writeSession('profile.level', level);
+  ['listening.level', 'vocabulary.level', 'writing.level', 'testMe.level'].forEach(function (k) { writeSession(k, open); });
+  writeSession('talkToMe.session', { level: open, topic: null });
+}
 """),
  ('levelById', """function levelById(id) {
   var hit = LEVELS.find(function (l) { return l.level === id; });
@@ -297,7 +316,8 @@ RETIRED = ['speakingLevelFrom', 'vocabPlayRecorded', 'writingPlayRecorded', 'lis
            'vocabLevelById', 'testMeLevelById', 'writingLevelById', 'vocabFindLevel', 'VOCAB_LEVELS', 'TESTME_LEVELS',
            'WRITING_LEVELS', 'VOCAB_PROFILE_LEVEL', 'TESTME_PROFILE_LEVEL', 'vocabSrsSchedule', 'writingSrsSchedule',
            'vocabPreviewIntervals', 'vocabFormatDue', 'writingFormatDue', 'VOCAB_RATING_TONES', 'WRITING_RATING_TONES',
-           'testMeFmtDuration', 'testMeRemainingSec', 'vocabPlural', 'vocabCapFirst', 'testMeCountHanzi']
+           'testMeFmtDuration', 'testMeRemainingSec', 'vocabPlural', 'vocabCapFirst', 'testMeCountHanzi',
+           'speakingLevelLabel', 'TESTME_SKILL_OF_HEADER']
 # Earlier shapes of units, stripped on sync so a screen never keeps an old copy.
 LEGACY = [
     "function scoreOutOf(bp, total) {\n  return bp.maxScore ? (total + ' / ' + bp.maxScore) : 'Band est.';\n}\n",
@@ -333,8 +353,13 @@ def decl_end(code, start):
         elif ch == ';' and depth == 0 and not is_fn:
             end = code.find('\n', i)
             return end + 1 if end != -1 else len(code)
+        elif ch == '\n' and depth == 0 and not is_fn and NEXT_TOP.match(code, i + 1):
+            return i + 1  # a var with no ';' ends where the next top-level statement starts
         i += 1
     return len(code)
+
+
+NEXT_TOP = re.compile(r'(?:var|let|const|function|class)\b|//')
 
 
 def strip(code):
@@ -359,12 +384,13 @@ def strip(code):
         code = code[:start] + code[decl_end(code, hit.start()):]
 
 
+TEMPLATE_EXPR = re.compile(r'\$\{([^}]*)\}')
 STRINGS = re.compile(r"'(?:\\.|[^'\\\n])*'|\"(?:\\.|[^\"\\\n])*\"|`(?:\\.|[^`\\])*`")
 
 
 def code_only(code):
     """The script without strings and comments: a name inside either is not a use, and '//' in a string is not a comment."""
-    code = STRINGS.sub("''", code)
+    code = STRINGS.sub(lambda m: "''" + (' '.join(TEMPLATE_EXPR.findall(m.group(0))) if m.group(0)[0] == '`' else ''), code)
     code = re.sub(r'/\*.*?\*/', '', code, flags=re.S)
     return re.sub(r'//[^\n]*', '', code)
 
@@ -374,13 +400,15 @@ def used(code, name):
     an object key ({ NAME: … }) or a declaration (function name) is not a use."""
     code = code_only(code)
     is_table = name == name.upper()
-    pattern = r'(?<![.\w$])' + re.escape(name) + (r'(?![\w$])' if is_table else r'\s*\(')
-    for m in re.finditer(pattern, code):
-        before = code[:m.start()].rstrip()
-        if not is_table and before.endswith('function'):
-            continue
-        if is_table and before[-1:] in '{,' and re.match(r'\s*:', code[m.end():]):
-            continue
+    for m in re.finditer(r'(?<![.\w$])' + re.escape(name) + r'(?![\w$])', code):
+        before, after = code[:m.start()].rstrip(), code[m.end():]
+        if re.search(r'(?:\bfunction|\bvar|\blet|\bconst)$', before):
+            continue  # a declaration (a local copy is reported by shadowed())
+        if before[-1:] in '{,' and re.match(r'\s*:', after):
+            continue  # an object key
+        line_start = code.rfind('\n', 0, m.start()) + 1
+        if not is_table and not code[line_start:m.start()].strip() and re.match(r'\s*\([^()]*\)\s*\{', after):
+            continue  # a method definition: `name(args) {` on its own line
         return True
     return False
 
@@ -404,14 +432,46 @@ def synced(script):
 DECL = re.compile(r'^(?:var|let|const)\s+(\w+)\s*=|^function\s+(\w+)\s*\(', re.M)
 
 
+ANY_DECL = re.compile(r'^[ \t]*(?:(?:var|let|const)\s+(\w+)\s*=|function\s+(\w+)\s*\(|(\w+)\s*\([^()\n]*\)\s*\{)', re.M)
+
+
 def shadowed(script):
-    """Shared unit names a screen declares more than once: a hand copy left next to the synced one (the later wins)."""
-    counts = {}
-    for m in DECL.finditer(script):
-        n = m.group(1) or m.group(2)
-        if n in NAMES:
-            counts[n] = counts.get(n, 0) + 1
-    return sorted(n for n, c in counts.items() if c > 1)
+    """Shared unit names a screen declares besides its synced master: a copy inside a function or class (a local
+    var, a method), an indented one, or a second top-level one. One column-0 declaration that is not the current
+    master is an older master and is replaced on sync, so it is not reported."""
+    code = script
+    for _, unit in UNITS:
+        code = code.replace(unit, '')
+    code = code_only(code)
+    top, hits = {}, set()
+    for m in ANY_DECL.finditer(code):
+        n = m.group(1) or m.group(2) or m.group(3)
+        if n not in NAMES and n not in RETIRED:
+            continue
+        if m.group(3) and n not in ('if', 'for', 'while', 'switch', 'catch'):
+            hits.add(n)  # a method with a unit's name
+        elif code[m.start()] in ' \t':
+            hits.add(n)  # indented: inside a function or class, or an indented top-level copy
+        else:
+            top[n] = top.get(n, 0) + 1
+            if top[n] > 1:
+                hits.add(n)
+    return sorted(hits)
+
+
+def stale_doc_names():
+    """Retired unit names still written in the specs (docs/*.md; review and breaker reports keep history)."""
+    docs = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'docs')
+    hits = []
+    for f in sorted(glob.glob(os.path.join(docs, '*.md'))):
+        base = os.path.basename(f)
+        if re.search(r'report|fix-round', base):
+            continue
+        text = open(f, encoding='utf-8').read()
+        for n in RETIRED:
+            if re.search(r'(?<![\w$])' + re.escape(n) + r'(?![\w$])', text):
+                hits.append(base + ' ' + n)
+    return hits
 
 
 def main(args):
@@ -423,10 +483,11 @@ def main(args):
         m = re.search(r'(<script type="text/x-dc" data-dc-script[^>]*>)(.*?)(</script>)', s, re.S)
         if not m:
             continue
-        new_script, include = synced(m.group(2))
-        dup = shadowed(new_script)
+        dup = shadowed(m.group(2))
         if dup:
             copies.append(path.split('/')[-1] + ' ' + ', '.join(dup))
+            continue  # never sync over a hand copy: it would be stripped or keep shadowing the master
+        new_script, include = synced(m.group(2))
         if new_script == m.group(2):
             continue
         if check:
@@ -434,11 +495,14 @@ def main(args):
         else:
             open(path, 'w', encoding='utf-8').write(s[:m.start(2)] + new_script + s[m.end(2):])
             print(path.split('/')[-1], sorted(include, key=NAMES.index))
+    stale = stale_doc_names() if check else []
+    if stale:
+        print('Specs name retired units (use the passrule.py names):', '; '.join(stale))
     if copies:
-        print('Shared unit declared again (delete the hand copy):', '; '.join(copies))
+        print('Shared unit declared again (delete the copy and call the shared unit):', '; '.join(copies))
     if drift:
         print('Out of sync:', ', '.join(drift))
-    if drift or copies:
+    if drift or copies or stale:
         sys.exit(1)
 
 

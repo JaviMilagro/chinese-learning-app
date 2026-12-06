@@ -132,11 +132,25 @@ var LEVELS = [
   { level: 6, label: 'HSK 6', words: 5400 },
   { level: 7, label: 'HSK 7–9', words: 11000 }
 ];
-var PROFILE_LEVEL = 3; // session fixture: set by OnboardingLevel.dc.html (the learner's level; a level picked in a hub overrides it)
+// The highest level a passed mock has unlocked. Session fixture: no screen of the prototype passes a mock, and the
+// prototype has content for HSK 1–3 only.
+var HIGHEST_UNLOCKED = 3;
+// The learner's level as handed over in profile.level by OnboardingLevel (any level 1..7) or ProfileLevels (a switch
+// within the unlocked levels). Anything else means the fixture level, HSK 3.
+function profileLevelFrom(v) {
+  return typeof v === 'number' && findLevel(v) ? v : 3;
+}
+// The level every section opens on until one of its hubs picks another: the learner's level (profile.level), capped
+// at the highest unlocked level, so an onboarding pick of HSK 4+ opens the sections at HSK 3 in the prototype.
+var PROFILE_LEVEL = Math.min(profileLevelFrom(readSession('profile.level')), HIGHEST_UNLOCKED);
 function levelById(id) {
   var hit = LEVELS.find(function (l) { return l.level === id; });
   if (!hit) throw new Error('Unknown HSK level: ' + id);
   return hit;
+}
+// Optional neighbour (the level above or below may not exist): null is a real answer here, not a fallback.
+function findLevel(id) {
+  return LEVELS.find(function (l) { return l.level === id; }) || null;
 }
 // Plays a recorded clip at the given rate and calls done() when it ends. With no clip, or when the
 // browser blocks playback, it waits fallbackMs instead, so the button still resets. Returns cancel().
@@ -259,7 +273,40 @@ var VOCAB_AUDIO_SRC = {
   '外面下雨了，记得带一把伞。': '/_blob/e6955a1d65b1d8208d4aaba5b49fd0ac',
   '你可以选择自己喜欢的颜色。': '/_blob/b66f8eb211f35c59e354642f20d68d1f',
   '我们一定能解决这个问题。': '/_blob/492aba3710074cb9eb0d26a696c9faca',
-  '这个问题很简单，不用担心。': '/_blob/bed9688fbb2a4eaf1510b7980665fa66'
+  '这个问题很简单，不用担心。': '/_blob/bed9688fbb2a4eaf1510b7980665fa66',
+  '他是我的好朋友。': '/_blob/1b999a7049c36b8f9b80ce656dd92765',
+  '今天的天气很好。': '/_blob/655f8ca91a35d7d7d061232ec0030df7',
+  '谢谢你来看我。': '/_blob/aab85177d7f7df691f1d026ab78b0e62',
+  '我晚上十点睡觉。': '/_blob/09138399f05b2312dde4c49db0029cb8',
+  '请不要在这里说话。': '/_blob/2dc2b23710843ac1658102ba256ecbb6',
+  '这件衣服很漂亮。': '/_blob/fc0e5f33ce222275b7122417949908b9',
+  '我在学校学习汉语。': '/_blob/042ef34e5da39506bbc00591afd4e0ac',
+  '我买了一本中文书。': '/_blob/f6d618e7a39517740387a1156d726e70',
+  '她是我的汉语老师。': '/_blob/f03a132417414a733a244c92943d20d5',
+  '我爸爸在医院工作。': '/_blob/a881214d46b51a7a19f53a66cbaed657',
+  '这家公司很大。': '/_blob/d4de3bced9e3e0991fb1aa94276573ff',
+  '请喝一杯热茶。': '/_blob/ad026419e6f3c04a817b332c08eb02e3',
+  '我很喜欢吃饺子。': '/_blob/c84c51e4ccde7011816978f9e9ba452c',
+  '这个苹果很便宜。': '/_blob/c90d7e817fc2640c38f764bcf3c720c7',
+  '我来介绍一下我的朋友。': '/_blob/2811f9fd5a52be6e45ce1e6234f4380b',
+  '前面就是地铁站。': '/_blob/950280cb934cc931db22a861913dc2de',
+  '桌子上的花很漂亮。': '/_blob/bd0d99da5afdf7686d68161610b1da15',
+  '明年我想去中国旅游。': '/_blob/2a2c3d14edaeffd79996434334fd8093',
+  '我早上喝一杯咖啡。': '/_blob/5c5c0c8f6f4d8414bd04ea592ca13c18',
+  '我每天坐地铁上班。': '/_blob/3805c7670fa6e5c698b857da825aaad6',
+  '谢谢你今天来帮忙。': '/_blob/da1cb340cf1bab23f22dfe5c65e088c1',
+  '天气很热，我们去游泳吧。': '/_blob/35a5edd3b581102156265286f1163a9b',
+  '下个星期我们有考试。': '/_blob/d31d9ee2a3d50c674f7c7eda0cb77b8d',
+  '今天我有很多事情。': '/_blob/cf708cc64aaffb912f6d5cbfd246460e',
+  '我已经准备好考试了。': '/_blob/a6b3846a708bbd952de8daa8fad81239',
+  '今年我回家和家人过年。': '/_blob/3313d52ee5e7868304e061807fccd46d',
+  '你姓什么？': '/_blob/105a4e9e66afd54adfe3401780506c87',
+  '他每天坚持跑步。': '/_blob/ff3ad6502129665e9ce4b4e8352ecf52',
+  '她在家照顾妈妈。': '/_blob/4741b81c329ef170878da1dd041b9e76',
+  '这个菜有点儿辣。': '/_blob/6e494e947b7bd64115259f768d1bb013',
+  '请问可以看菜单吗？': '/_blob/5643dbbbd7573caf8fb63fe098798130',
+  '我要两碗米饭。': '/_blob/b1c59273851e0e63b2ab20342fd7d32f',
+  '我的汉语提高了很多。': '/_blob/cadbadcbfd0a11d8c10553a20e1cff36'
 };
 // Word quiz questions per level (verified against data/hsk/2025/hsk1..3.json).
 // Distractors match level and part of speech with zero synonyms; Quiz results derive from these tables.

@@ -191,12 +191,25 @@ var LEVELS = [
   { level: 6, label: 'HSK 6', words: 5400 },
   { level: 7, label: 'HSK 7–9', words: 11000 }
 ];
-var PROFILE_LEVEL = 3; // session fixture: set by OnboardingLevel.dc.html (the learner's level; a level picked in a hub overrides it)
-var HIGHEST_UNLOCKED = 3; // session fixture: set by ProfileLevels.dc.html (the highest level a passed mock has unlocked)
+// The highest level a passed mock has unlocked. Session fixture: no screen of the prototype passes a mock, and the
+// prototype has content for HSK 1–3 only.
+var HIGHEST_UNLOCKED = 3;
+// The learner's level as handed over in profile.level by OnboardingLevel (any level 1..7) or ProfileLevels (a switch
+// within the unlocked levels). Anything else means the fixture level, HSK 3.
+function profileLevelFrom(v) {
+  return typeof v === 'number' && findLevel(v) ? v : 3;
+}
+// The level every section opens on until one of its hubs picks another: the learner's level (profile.level), capped
+// at the highest unlocked level, so an onboarding pick of HSK 4+ opens the sections at HSK 3 in the prototype.
+var PROFILE_LEVEL = Math.min(profileLevelFrom(readSession('profile.level')), HIGHEST_UNLOCKED);
 function levelById(id) {
   var hit = LEVELS.find(function (l) { return l.level === id; });
   if (!hit) throw new Error('Unknown HSK level: ' + id);
   return hit;
+}
+// Optional neighbour (the level above or below may not exist): null is a real answer here, not a fallback.
+function findLevel(id) {
+  return LEVELS.find(function (l) { return l.level === id; }) || null;
 }
 // What an earlier screen picked (level, clip, topic, word…), handed over in browser storage under 'hskApp.<key>'
 // because every canvas screen keeps its own state (docs/code-standards.md §6 rule 2). Returns null when nothing
@@ -342,12 +355,14 @@ function testMeReadQuizSize() {
   var raw = readSession('testMe.quizSize');
   return (raw === 5 || raw === 10 || raw === 20) ? raw : 10;
 }
-// Quick Quiz questions per level (TestMeQuiz); each one's skillHeader names the skill it practises.
+// Quick Quiz questions per level (TestMeQuiz): `skill` is the toggle that includes it (TESTME_QUIZ_SKILLS),
+// `skillHeader` only the card's label.
 var TESTME_QUIZ_QUESTIONS = {
   1: [
     {
       kind: 'mcq', dest: 'vocab', grammarId: 'G1-012', showPinyin: true, showOptPinyin: true,
       skillHeader: 'Reading & Vocab',
+      skill: 'reading',
       beforeTokens: [{ py: 'Wǒ', zh: '我' }, { py: 'mǎi', zh: '买' }, { py: 'le', zh: '了' }, { py: 'yì', zh: '一' }],
       afterTokens: [{ py: 'shū', zh: '书' }, { py: '', zh: '。' }],
       gapPinyin: '',
@@ -371,6 +386,7 @@ var TESTME_QUIZ_QUESTIONS = {
     {
       kind: 'mcq', dest: 'vocab', grammarId: 'G1-070', showPinyin: true, showOptPinyin: false,
       skillHeader: 'Pinyin & Tones',
+      skill: 'pinyin',
       beforeTokens: [{ py: 'Xiànzài', zh: '现在' }, { py: 'jiǔ', zh: '九' }, { py: 'diǎn', zh: '点' }],
       afterTokens: [{ py: '', zh: '。' }],
       gapPinyin: 'bàn',
@@ -394,6 +410,7 @@ var TESTME_QUIZ_QUESTIONS = {
     {
       kind: 'order', dest: 'retest', grammarId: 'G1-021', showPinyin: true,
       skillHeader: 'Sentences',
+      skill: 'grammar',
       instruction: 'Arrange the words into a sentence with 在 (zài)',
       revealPinyin: 'Wǒ zài xuéxiào kànshū.',
       revealEnglish: 'I read books at school.',
@@ -411,6 +428,7 @@ var TESTME_QUIZ_QUESTIONS = {
     {
       kind: 'mcq', dest: 'vocab', grammarId: 'G2-061', showPinyin: true, showOptPinyin: true,
       skillHeader: 'Reading & Vocab',
+      skill: 'reading',
       beforeTokens: [{ py: 'Jīntiān', zh: '今天' }, { py: 'de', zh: '的' }, { py: 'tiānqì', zh: '天气' }],
       afterTokens: [{ py: 'zuótiān', zh: '昨天' }, { py: 'lěng', zh: '冷' }, { py: '', zh: '。' }],
       gapPinyin: '',
@@ -434,6 +452,7 @@ var TESTME_QUIZ_QUESTIONS = {
     {
       kind: 'mcq', dest: 'writing', grammarId: '', showPinyin: true, showOptPinyin: false,
       skillHeader: 'Pinyin & Tones',
+      skill: 'pinyin',
       beforeTokens: [{ py: 'Wǒmen', zh: '我们' }, { py: 'yìqǐ', zh: '一起' }],
       afterTokens: [{ py: 'nián', zh: '年' }, { py: '', zh: '。' }],
       gapPinyin: 'guò',
@@ -457,6 +476,7 @@ var TESTME_QUIZ_QUESTIONS = {
     {
       kind: 'order', dest: 'retest', grammarId: 'G2-061', showPinyin: true,
       skillHeader: 'Sentences',
+      skill: 'grammar',
       instruction: 'Arrange the words into a 比 (bǐ) comparison: "My older brother is taller than me."',
       revealPinyin: 'Gēge bǐ wǒ gāo.',
       revealEnglish: 'My older brother is taller than me.',
@@ -474,6 +494,7 @@ var TESTME_QUIZ_QUESTIONS = {
     {
       kind: 'mcq', dest: 'vocab', grammarId: '', showPinyin: false, showOptPinyin: false,
       skillHeader: 'Vocabulary',
+      skill: 'reading',
       beforeGap: '我',
       afterGap: '下个星期去图书馆准备考试。',
       gapPinyin: '',
@@ -497,6 +518,7 @@ var TESTME_QUIZ_QUESTIONS = {
     {
       kind: 'mcq', dest: 'writing', grammarId: '', showPinyin: false, showOptPinyin: false,
       skillHeader: 'Characters',
+      skill: 'chars',
       beforeGap: '今天房间很干',
       afterGap: '，非常舒服。',
       gapPinyin: 'jìng',
@@ -520,6 +542,7 @@ var TESTME_QUIZ_QUESTIONS = {
     {
       kind: 'order', dest: 'retest', grammarId: 'G3-067', showPinyin: false,
       skillHeader: 'Grammar',
+      skill: 'grammar',
       instruction: 'Arrange the words into a 把 (bǎ) sentence',
       revealPinyin: 'Qǐng bǎ shǒujī fàng zài zhuōzi shàng.',
       revealEnglish: 'Please put your phone on the table.',
@@ -548,11 +571,6 @@ var TESTME_QUIZ_SKILLS = {
   { id: 'chars', label: 'Chars & Writing' }
 ]
 };
-// Which toggle a question belongs to, by the skill header it shows.
-var TESTME_SKILL_OF_HEADER = {
-  'Reading & Vocab': 'reading', 'Vocabulary': 'reading', 'Pinyin & Tones': 'pinyin', 'Characters': 'chars',
-  'Sentences': 'grammar', 'Grammar': 'grammar', 'Grammar & Order': 'grammar', 'Listening': 'listening'
-};
 function testMeSkillDefs(level) {
   return level <= 2 ? TESTME_QUIZ_SKILLS.low : TESTME_QUIZ_SKILLS.std;
 }
@@ -569,7 +587,11 @@ function testMeReadSkills(level) {
 }
 // The level's Quick Quiz questions whose skill is ticked.
 function testMeQuizQuestions(level, skills) {
-  return TESTME_QUIZ_QUESTIONS[level].filter(function (q) { return !!skills[TESTME_SKILL_OF_HEADER[q.skillHeader]]; });
+  var ids = TESTME_QUIZ_SKILLS.low.concat(TESTME_QUIZ_SKILLS.std).map(function (d) { return d.id; });
+  return TESTME_QUIZ_QUESTIONS[level].filter(function (q) {
+    if (ids.indexOf(q.skill) === -1) throw new Error('Quiz question "' + q.skillHeader + '" has no skill toggle: ' + q.skill);
+    return !!skills[q.skill];
+  });
 }
 // The Quick Quiz screens in order, keeping only those with a ticked skill: the question set (TestMeQuiz), the
 // sentence/grammar item (TestMeFeedback, skill 'grammar') and the listening item (TestMeListen); then the results.
@@ -590,9 +612,11 @@ function testMeQuizStep(level, skills, file, step) {
   return j < 0 ? 'TestMe.dc.html' : flow[Math.min(j, flow.length - 1)];
 }
 var LETTERS = ['A', 'B', 'C'];
+// The level handed over; a level without content here is a missing-content error, never another level's screen.
 function quizLevelOf() {
   var lv = testMeReadLevel();
-  return TESTME_QUIZ_QUESTIONS[lv] ? lv : PROFILE_LEVEL;
+  if (!TESTME_QUIZ_QUESTIONS[lv]) throw new Error('TestMeQuiz: no content for HSK ' + lv);
+  return lv;
 }
 class Component extends DCLogic {
   constructor(p) {

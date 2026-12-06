@@ -172,12 +172,25 @@ var LEVELS = [
   { level: 6, label: 'HSK 6', words: 5400 },
   { level: 7, label: 'HSK 7–9', words: 11000 }
 ];
-var PROFILE_LEVEL = 3; // session fixture: set by OnboardingLevel.dc.html (the learner's level; a level picked in a hub overrides it)
-var HIGHEST_UNLOCKED = 3; // session fixture: set by ProfileLevels.dc.html (the highest level a passed mock has unlocked)
+// The highest level a passed mock has unlocked. Session fixture: no screen of the prototype passes a mock, and the
+// prototype has content for HSK 1–3 only.
+var HIGHEST_UNLOCKED = 3;
+// The learner's level as handed over in profile.level by OnboardingLevel (any level 1..7) or ProfileLevels (a switch
+// within the unlocked levels). Anything else means the fixture level, HSK 3.
+function profileLevelFrom(v) {
+  return typeof v === 'number' && findLevel(v) ? v : 3;
+}
+// The level every section opens on until one of its hubs picks another: the learner's level (profile.level), capped
+// at the highest unlocked level, so an onboarding pick of HSK 4+ opens the sections at HSK 3 in the prototype.
+var PROFILE_LEVEL = Math.min(profileLevelFrom(readSession('profile.level')), HIGHEST_UNLOCKED);
 function levelById(id) {
   var hit = LEVELS.find(function (l) { return l.level === id; });
   if (!hit) throw new Error('Unknown HSK level: ' + id);
   return hit;
+}
+// Optional neighbour (the level above or below may not exist): null is a real answer here, not a fallback.
+function findLevel(id) {
+  return LEVELS.find(function (l) { return l.level === id; }) || null;
 }
 // Seconds as m:ss (84 -> 1:24).
 function fmtDuration(sec) {
@@ -309,17 +322,55 @@ function ttmTopicOpener(topic) {
 var ELAPSED_SEC = 8; // demo fixture: elapsed seconds of the live call
 var SLOW_RATE = 0.75;
 var BASE_AUDIO_MS = 1600;
-// Recorded clips (ElevenLabs, voice "Yun", uploaded to the canvas), keyed by turn id.
-// A line without a clip falls back to the timed placeholder.
+// Recorded clips (ElevenLabs, voice "Yun", uploaded to the canvas), keyed by the spoken text: every topic
+// opener has the turn id topic_open, so an id cannot tell them apart. A line without a clip falls back to the
+// timed placeholder.
 var AUDIO_SRC = {
-  f1: '/_blob/4a0b0cf870e278482f7f9bb297b5e421',
-  starter_s3_1: '/_blob/cc5059f7a1e42cf41dd30956404e8b9c',
-  starter_s3_2: '/_blob/bfdd137018553dce24ba5b34931592cb',
-  starter_s3_3: '/_blob/9961533fe3d832e5fedc047d32d8fb15',
-  starter_s3_4: '/_blob/f82afe646ae583c697ee0bea67582c10',
-  starter_s3_5: '/_blob/332ac046b2323aff2691860ab30187cf',
-  starter_s3_6: '/_blob/9341c47e79184c82eeafb731099b7f14',
-  starter_s3_7: '/_blob/a3fbc19e1499e97f2c1670bf0bc3f745'
+  '你好！最近怎么样？周末去哪儿玩了？': '/_blob/4a0b0cf870e278482f7f9bb297b5e421',
+  '说说你住的地方。': '/_blob/cc5059f7a1e42cf41dd30956404e8b9c',
+  '介绍一下你的家。': '/_blob/bfdd137018553dce24ba5b34931592cb',
+  '说说你的一个家人。': '/_blob/9961533fe3d832e5fedc047d32d8fb15',
+  '你周末一般做什么？': '/_blob/f82afe646ae583c697ee0bea67582c10',
+  '你家附近有什么有意思的地方？': '/_blob/332ac046b2323aff2691860ab30187cf',
+  '你平时喜欢听什么音乐？': '/_blob/9341c47e79184c82eeafb731099b7f14',
+  '你更喜欢住在大城市还是小城市？': '/_blob/a3fbc19e1499e97f2c1670bf0bc3f745',
+  '你好！你今天忙吗？': '/_blob/288af8c491dc86e4311f7dc471213107',
+  '你好！今天天气不错，你准备做什么？': '/_blob/aa151e7ed6c7e8e296a7779efc1c9ecf',
+  '你好！我是新同学，你叫什么名字？': '/_blob/2cfba22ac552793e6991f0170f218f9f',
+  '你好！今天想吃饺子吗？': '/_blob/2ca172e10c8b8202a9aa4e583371471b',
+  '你好！今天想买什么东西？': '/_blob/02a189bfb3465f2643565d4b56327417',
+  '我们什么时候去看电影？': '/_blob/53e896bd7a7fd01527c61841a572aa52',
+  '你怎么了？生病了吗？': '/_blob/531138b418cc5e054a6d1a281ba640d4',
+  '星期天你想做什么？': '/_blob/16fb022e500bc93b9846db4b7b9c944d',
+  '你好！你要去地铁站吗？我帮你。': '/_blob/387dfba85ca0ebf2eb646852c87e6a79',
+  '你喜欢红色还是白色的衣服？': '/_blob/c266c6f7b4198215c651585472cb28e3',
+  '在家谁经常做饭？你也帮忙吗？': '/_blob/f52386d9287059b88a9fa95d1e87a469',
+  '你好！你哪儿不舒服？头疼吗？': '/_blob/519823027e8b8cfc38d8c40e1872dc79',
+  '过年好！快进来坐，想喝茶吗？': '/_blob/5bdd466441149e4be0fe1492249e715d',
+  '你好！那是你的老师吗？你叫他什么？': '/_blob/2c4a43cb64582cf53bb9d41ad3526514',
+  '你好！欢迎！请问今天想先看菜单，还是马上点菜？': '/_blob/32556cc16165e23a4e8e71c3a1debd5f',
+  '你好！你看起来有点儿着急，是东西丢了，还是想请假？': '/_blob/e71b85fddf776fd6eed03e5d91fddedb',
+  '您好！欢迎来到银行。请问您今天要办银行卡吗？带护照了吗？': '/_blob/87c2b87e80a8d3b647d832d31a2d2c13',
+  '你好！欢迎！你想看鞋还是看衣服？这双鞋很舒服，要试一下吗？': '/_blob/6e6ff266e5a4869ea9cbc0b62285c520',
+  '你搬家了吗？新房子附近方便吗？': '/_blob/2e033414337f15a8f1240453b8708c99',
+  '明天办公室开会，你上午还是下午方便？': '/_blob/fcd034f1b8193bae9325a7b8b728c68b',
+  '你更喜欢坐高铁还是骑自行车？': '/_blob/be837b7aa84cc94d8d72f94108c03a9e',
+  '你最喜欢哪个季节？喜欢什么节日？': '/_blob/e75a493b1834f620b10e6930358613c3',
+  '说说你的家人。': '/_blob/72b66a74d5948f7d603419a25ea9e06d',
+  '你喜欢吃什么？': '/_blob/eb24dea7b828b7a64afe714f36d17c2f',
+  '你住在哪儿？': '/_blob/f3f04925039ab4e02420b1a93d532708',
+  '说说你的房间。': '/_blob/40e70e263fb57076078c75c52bf08a62',
+  '星期天你做什么？': '/_blob/0bcc5523b7cc27c613e12b3c4e175d64',
+  '你喜欢看什么电影？': '/_blob/91338887b80f3a7f72578590103b6d8e',
+  '你早上几点起床？': '/_blob/d36ce98c6551f73f15e586b4ff784dcc',
+  '介绍一下你的好朋友。': '/_blob/6de84c4168fce39de4bff3d8a7b3945b',
+  '你经常跟朋友一起做什么？': '/_blob/588ab44845e9e12619992927564f8a91',
+  '你有什么爱好？': '/_blob/d612d17c00cd62a1fe1beb6f01d6ae50',
+  '你最喜欢什么运动？': '/_blob/27231b55da427724d411eba6983f6158',
+  '你晚上经常做什么？': '/_blob/0b46bf0362fc0e2247106048f15b360c',
+  '你为什么学习中文？': '/_blob/7986994caec1a5f4b4769d84601231c7',
+  '你最想去哪儿旅游？': '/_blob/a47b28bf78b94ae8880eca8f79c41eb9',
+  '好的，十个饺子，两碗米饭。您要喝绿茶或者别的饮料吗？': '/_blob/c25735a3ef2ebe26206187371797ef47'
 };
 var STARTER_TYPE_MS = 75;
 var STARTER_HOLD_MS = 3000;
@@ -772,13 +823,13 @@ class Component extends DCLogic {
         normalBg: normOn ? '#5B4FD9' : '#F3F1FF',
         normalBorder: normOn ? '#5B4FD9' : '#DFDCF5',
         normalColor: normOn ? '#FFFFFF' : '#5B4FD9',
-        playNormal: function () { self.playClip(normId, false, AUDIO_SRC[t.id]); },
+        playNormal: function () { self.playClip(normId, false, AUDIO_SRC[t.zh]); },
         slowLabel: slowOn ? 'Playing…' : slowLabelText,
         slowAria: slowOn ? 'Stop slow playback' : 'Replay tutor line at ' + slowLabelText + ' speed',
         slowBg: slowOn ? '#2F68C4' : '#F5F8FF',
         slowBorder: slowOn ? '#2F68C4' : '#D5E4FA',
         slowColor: slowOn ? '#FFFFFF' : '#2F68C4',
-        playSlow: function () { self.playClip(slowId, true, AUDIO_SRC[t.id]); },
+        playSlow: function () { self.playClip(slowId, true, AUDIO_SRC[t.zh]); },
         hasTip: !!t.tip,
         tipOpen: tipOpen,
         tipChevron: tipOpen ? 'rotate(180deg)' : 'none',

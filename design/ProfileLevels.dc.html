@@ -135,6 +135,25 @@ var LEVELS = [
   { level: 6, label: 'HSK 6', words: 5400 },
   { level: 7, label: 'HSK 7–9', words: 11000 }
 ];
+// The highest level a passed mock has unlocked. Session fixture: no screen of the prototype passes a mock, and the
+// prototype has content for HSK 1–3 only.
+var HIGHEST_UNLOCKED = 3;
+// The learner's level as handed over in profile.level by OnboardingLevel (any level 1..7) or ProfileLevels (a switch
+// within the unlocked levels). Anything else means the fixture level, HSK 3.
+function profileLevelFrom(v) {
+  return typeof v === 'number' && findLevel(v) ? v : 3;
+}
+// The level every section opens on until one of its hubs picks another: the learner's level (profile.level), capped
+// at the highest unlocked level, so an onboarding pick of HSK 4+ opens the sections at HSK 3 in the prototype.
+var PROFILE_LEVEL = Math.min(profileLevelFrom(readSession('profile.level')), HIGHEST_UNLOCKED);
+// Hands over the learner's level (OnboardingLevel pick, ProfileLevels switch). It is also written to each section's
+// level key (capped like PROFILE_LEVEL), so the open hubs follow it; a level picked later in a hub overrides it there.
+function writeProfileLevel(level) {
+  var open = Math.min(level, HIGHEST_UNLOCKED);
+  writeSession('profile.level', level);
+  ['listening.level', 'vocabulary.level', 'writing.level', 'testMe.level'].forEach(function (k) { writeSession(k, open); });
+  writeSession('talkToMe.session', { level: open, topic: null });
+}
 function levelById(id) {
   var hit = LEVELS.find(function (l) { return l.level === id; });
   if (!hit) throw new Error('Unknown HSK level: ' + id);
@@ -144,25 +163,45 @@ function levelById(id) {
 function findLevel(id) {
   return LEVELS.find(function (l) { return l.level === id; }) || null;
 }
+// What an earlier screen picked (level, clip, topic, word…), handed over in browser storage under 'hskApp.<key>'
+// because every canvas screen keeps its own state (docs/code-standards.md §6 rule 2). Returns null when nothing
+// was picked or storage is blocked or unreadable; the screen then opens on its default.
+function readSession(key) {
+  try {
+    var raw = window.localStorage.getItem('hskApp.' + key);
+    return raw === null ? null : JSON.parse(raw);
+  } catch (e) {
+    return null;
+  }
+}
+// Hands a pick to the screens that follow; null clears it. Blocked storage just means they open on their default.
+function writeSession(key, value) {
+  try {
+    if (value === null) window.localStorage.removeItem('hskApp.' + key);
+    else window.localStorage.setItem('hskApp.' + key, JSON.stringify(value));
+  } catch (e) {
+    // Storage unavailable: nothing to hand over.
+  }
+}
+// Calls onChange(value) when another screen changes the key while this one stays mounted (canvas view). Returns unwatch().
+function watchSession(key, onChange) {
+  if (typeof window === 'undefined' || !window.addEventListener) return function () {};
+  var listener = function (e) {
+    if (e.key === 'hskApp.' + key) onChange(readSession(key));
+  };
+  window.addEventListener('storage', listener);
+  return function () { window.removeEventListener('storage', listener); };
+}
 class Component extends DCLogic {
   constructor(p) {
     super(p);
-    var LEVELS = [
-      { level: 1, label: 'HSK 1', words: 300 },
-      { level: 2, label: 'HSK 2', words: 500 },
-      { level: 3, label: 'HSK 3', words: 1000 },
-      { level: 4, label: 'HSK 4', words: 2000 },
-      { level: 5, label: 'HSK 5', words: 3600 },
-      { level: 6, label: 'HSK 6', words: 5400 },
-      { level: 7, label: 'HSK 7–9', words: 11000 }
-    ];
     this.levels = LEVELS;
-    this.defaultLevel = 3;
+    this.unwatchProfile = null;
     this.placementCooldownDays = 3;
     this.toastTimer = null;
     this.state = {
-      currentLevel: this.defaultLevel,
-      highestUnlocked: this.defaultLevel,
+      currentLevel: PROFILE_LEVEL, // the learner's level (profile.level); a switch hands it over
+      highestUnlocked: HIGHEST_UNLOCKED,
       focusLevel: null,
       toast: ''
     };
@@ -173,8 +212,9 @@ class Component extends DCLogic {
     this.confirmSwitch = () => {
       var target = this.state.focusLevel;
       if (!this.canSwitchTo(target, this.state.highestUnlocked) || target === this.state.currentLevel) return;
-      var targetDef = this.levelById(target);
+      var targetDef = levelById(target);
       this.clearToastTimer();
+      writeProfileLevel(target);
       this.setState({
         currentLevel: target,
         focusLevel: null, // nothing focused after a switch (null, never 0: levelById(0) throws)
@@ -186,8 +226,15 @@ class Component extends DCLogic {
       }, 5000);
     };
   }
+  componentDidMount() {
+    var self = this;
+    this.unwatchProfile = watchSession('profile.level', function (v) {
+      self.setState({ currentLevel: Math.min(profileLevelFrom(v), HIGHEST_UNLOCKED) });
+    });
+  }
   componentWillUnmount() {
     this.clearToastTimer();
+    if (this.unwatchProfile) { this.unwatchProfile(); this.unwatchProfile = null; }
   }
   clearToastTimer() {
     if (this.toastTimer) {
@@ -195,23 +242,14 @@ class Component extends DCLogic {
       this.toastTimer = null;
     }
   }
-  levelById(id) {
-    var lv = this.levels.find(function (l) { return l.level === id; });
-    if (!lv) throw new Error('Unknown HSK level: ' + id);
-    return lv;
-  }
-  // Optional neighbour (the level above or below may not exist): null is a real answer here, not a fallback.
-  findLevel(id) {
-    return this.levels.find(function (l) { return l.level === id; }) || null;
-  }
   canSwitchTo(targetLevel, highestUnlocked) {
-    return !!this.findLevel(targetLevel) && targetLevel <= highestUnlocked;
+    return !!findLevel(targetLevel) && targetLevel <= highestUnlocked;
   }
   renderVals() {
     var self = this, st = this.state;
-    var cur = this.levelById(st.currentLevel);
-    var highest = this.levelById(st.highestUnlocked);
-    var focus = st.focusLevel === null ? null : this.levelById(st.focusLevel);
+    var cur = levelById(st.currentLevel);
+    var highest = levelById(st.highestUnlocked);
+    var focus = st.focusLevel === null ? null : levelById(st.focusLevel);
     var rows = this.levels.map(function (l) {
       var isCurrent = l.level === cur.level;
       var isUnlocked = !isCurrent && self.canSwitchTo(l.level, highest.level);

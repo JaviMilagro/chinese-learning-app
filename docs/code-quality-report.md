@@ -1265,3 +1265,204 @@ Vocabulary already hands its equivalents over (`vocabulary.quizResult`, `vocabul
 - **C35 Fixed:** strings, comments, properties, object keys and declarations are no longer counted as uses; stale copies are stripped from screens that stop using a unit; every `@unit` header is validated (identifier, and `var` for UPPER_CASE, `function` otherwise); retired names are listed in `RETIRED`.
 - **R16 Fixed for Listening:** `listening.examMode` and `listening.attempt` are handed over (docs/listening.md). TestMeResults still shows the hub's "last quiz" fixture; that screen is labelled as the last quiz, so it is left as is.
 - **L19 Fixed:** the `.pyc` is removed and `__pycache__/` ignored; `relatedGrammarId` deleted; TestMeWritingFeedback reads `hasWriting` from the blueprint's sections.
+
+## Round 9b (fix review: commits `bc911a6`, `656c849`, `f283781`, `f38fce0`)
+
+Scope: `git diff ccf7587..f38fce0`. That covers the code-quality round-9 fixes listed under "Round 9: coordinator fixes" above, and the fixes for `docs/breaker-report-8.md` listed in its "Coordinator response" table. Checked against `docs/code-standards.md` (all of it, with §6 rules 1, 2, 5, 6 and 7 in detail). Findings new in this round are marked **(new, r9b)**. Rounds 1–8 findings were not re-audited and are carried over unchanged.
+
+Method (scripts in the scratchpad, not committed):
+- `python3 scripts/passrule.py --check design/*.dc.html` exits 0, and `python3 scripts/dc_check.py design/*.dc.html` reports all 52 screens `ok`.
+- Imported `scripts/passrule.py` and ran `strip()`, `used()`, `synced()`, `shadowed()` and `main(['--check', …])` on the screens and on hand-made samples. The samples cover hand copies (top-level, indented, without `;`, containing a regex with a quote), template literals, units passed as values, method definitions and inner declarations.
+- Listed the top-level declarations of every screen before (`ccf7587`) and after, without shared units, and hashed the ones that appear in several screens.
+- Evaluated every screen in Node with a stub `DCLogic`, a fake `window.localStorage` with `storage` events, fake timers and a fake clock. Every screen mounts, renders and unmounts with no `storage` or media-query listener and no timer left. At HSK 1, 2 and 3 (both mock lengths, a clip and a topic of that level), no screen renders `undefined`, `NaN` or `[object Object]`.
+- Walked each fix claim: the section clock on all 11 timed mock screens (expiry, then level and length changes, then two changes in a row, then unmount), every TestMe screen for `testMe.level` set to none, 1, 2, 3 and 4, Quick Quiz skills across a level change, a Writing session from Quick start (20) through Trace, Recall and Summary at each level, the mini mock attempts against the blueprint item counts, the Listening exam mode and attempt handoff, and **Review these** into a mounted Vocabulary Review.
+- Checked which handoff keys each screen reads but does not watch, and which state keys nothing reads (none in the changed screens).
+
+### Round 9b summary
+
+| | Fixed | Partly fixed | Still open | Total |
+|---|---|---|---|---|
+| Findings from rounds 1–7 (carried over) | 81 | 22 | 17 | 120 |
+| Findings from round 8 (carried over) | 6 | 2 | 0 | 8 |
+| Findings from round 9 | 8 | 3 | 0 | 11 |
+| New in round 9b | | | 11 (3 Medium, 8 Low) | 11 |
+| **All findings** | **95** | **27** | **28** | **150** |
+
+Most of the fix round holds up when run. The stale catalogues are gone, and the screens now evaluate the corrected Chinese (`我真高兴！`, `你叫他什么？`, `比他高`). There is one SRS rule and one set of formatters, and TalkToMeLive plays through `playRecorded`. The section clock restarts after a level or length change without stacking intervals. A Writing session visits each character once, with the right progress, and ends on a Summary of exactly those characters. Every mini attempt's parts add up to the mini's items. Every `watchSession` is released on unmount.
+
+Three problems are new:
+- **C36:** the sync script still counts a method definition as a call. It therefore injects the level master into the four Profile and Onboarding screens, which keep running their own constructor copies. S49 and C35 are reported as fixed, but they are not.
+- **C37:** the Quick Quiz skill toggles keep the previous level's ticks when the level changes, so a skill the learner never turned off is dropped from the quiz.
+- **C38:** Vocabulary Review never follows `vocabulary.reviewFocus` while it is mounted, so in the canvas **Review these** shows the old set.
+
+### Round-9 findings: disposition
+
+| Finding | Verdict | Evidence |
+|---|---|---|
+| C31: 14 screens ran stale catalogue copies | **Fixed** | The copies are gone, and the evaluated screens show the fixed lines. `--check` fails on a second top-level declaration (reported as "Out of sync"). It still misses an indented copy (C39). |
+| C32: mock section clock froze after a level change | **Fixed** | `testMeStartSectionClock` (`testme.js:451`). On all 11 screens: one interval after mount, still one after three changes in a row, none after expiry, one again after a level change (remaining time 358 → 348 s over 10 s on ListenPic), none after unmount. The deadline arithmetic is still typed twice per screen (S54). |
+| S49: cross-section level units split per section | **Partly fixed** | `LEVELS`, `levelById`, `findLevel`, `PROFILE_LEVEL` and `HIGHEST_UNLOCKED` are in `passrule.py`, and the section masters are gone. But four screens keep a local `LEVELS`, local `levelById` / `findLevel` methods and typed profile levels (C36), and `speakingLevelLabel` still types `'HSK 7–9'` (S55). |
+| S50: three SRS implementations | **Fixed** | One `srsSchedule` / `previewIntervals` / `formatDue` / `RATING_TONES`. ListeningReview calls `srsSchedule`, with no local `roundHalfUp` or `clampEase`. |
+| S51: formatters under several names | **Fixed** | `fmtTime`, `formatDuration`, `testMeFmtDuration`, `testMeRemainingSec`, `vocabPlural`, `vocabCapFirst` and `testMeCountHanzi` are gone from every screen. Two timer palettes remain (`timerColor`, `testMeTimerStyle`); they were not part of the claim. |
+| C33: readers accepted levels without content | **Partly fixed** | `testMeReadLevel`, `testMeReadMockLevel` and `ttmSessionFrom` cap at `HIGHEST_UNLOCKED`, and `testMe.level = 4` now resolves to 3 (or to 1 on ListenPic and PicMatch). The accepted exception (ListenPic, PicMatch, WriteChar and WritingFeedback compute a hidden item) stands. But nine screens wrap the reader in a fallback to `PROFILE_LEVEL` for a level without content, which is the old `\|\| X[3]` in another place (C40). |
+| C34: uncatalogued topic passed through | **Fixed** | `ttmSessionFrom` resolves only from `TTM_TOPICS_BY_LEVEL[level]`, so an unknown id gives free chat. The launcher still writes the whole topic object, though (L20). |
+| S52: TalkToMeLive's own `playRecorded` | **Fixed** | `TalkToMeLive:675` calls `playRecorded`. |
+| C35: sync-script edge cases | **Partly fixed** | Strings, comments, `a.name()`, object keys and `function name` declarations no longer count as uses, stale copies are stripped when no unit is used, and `@unit` headers are validated. Method definitions and inner `var` declarations still count (C36), and other edge cases remain (C39). |
+| R16: learner choices passed as fixtures in Listening | **Fixed** | `listening.examMode` and `listening.attempt` are written, read and validated (`attemptFor`, `ListeningReview:975`), and Review follows the attempt. `docs/listening.md:57` still lists the old fixtures (R17). |
+| L19: leftovers | **Fixed** | No `.pyc` is tracked, `__pycache__/` is ignored, `relatedGrammarId` is gone, and `hasWriting` is read from the blueprint (`TestMeWritingFeedback:565`). |
+
+Breaker round-8 claims were also checked in Node. M1, M2, M3, M5 and m8 hold. M6 holds within one level but breaks across a level change (C37). M4 holds only on a fresh load (C38).
+
+### New findings (r9b)
+
+#### C36 · Medium · (new, r9b) The sync script injects the level master into four screens that keep running their own copy
+`used()` (`passrule.py:372`) still counts a method definition, `levelById(id) {`, as a call to `levelById`. It also counts an inner declaration, `var LEVELS = [`, as a read of `LEVELS`. So `656c849` added the master `LEVELS` / `levelById` / `findLevel` to OnboardingLevel, Profile, ProfileLevels and ProfilePreview, but each screen still uses its own copies:
+- **Local level table:** each constructor declares its own `var LEVELS = [...]` (`OnboardingLevel:118`, `Profile:338`, `ProfileLevels:150`, `ProfilePreview:130`), which shadows the master.
+- **Local lookups:** `levelById` and `findLevel` are methods (`Profile:382`, `:388`, `ProfileLevels:198`, `:204`, `ProfilePreview:157`, `:163`, `OnboardingLevel:196`), and every call is `this.levelById(…)`.
+- **Dead masters:** the injected masters (for example `Profile:308-326`, `ProfileLevels:129-147`) are never called, so a change to the master never reaches these screens. This is the C31 situation again, with data that happens to be identical today.
+- **Profile level typed again:** the same screens type the profile fixtures: `this.defaultLevel = 3` (OnboardingLevel, ProfileLevels, ProfilePreview), and `hskLevel: 3, highestUnlocked: 3` (`Profile:351-352`).
+- **Why the checks pass:** `strip()` and `shadowed()` look only at column-0 declarations, so neither sees a copy inside a constructor or a class body.
+
+**Rule:** §6.1, "A screen gets a unit only if it calls the unit … No local name may shadow a shared unit's name". This contradicts the S49 claim ("local copies are gone") and the C35 claim ("declarations are no longer counted as uses").
+
+**Fix:**
+- In the four screens, delete the constructor `LEVELS`, delete the `levelById` / `findLevel` methods, call the shared units (`levelById(x)`, `LEVELS`), and use `PROFILE_LEVEL` / `HIGHEST_UNLOCKED` instead of the typed 3s.
+- In `used()`, skip a function-unit match followed by `)\s*{` (a method definition), and skip a table match preceded by `var|let|const`.
+- In `--check`, fail on any declaration of a unit name at any indentation, as a method, or as a parameter.
+
+#### C37 · Medium · (new, r9b) Quick Quiz skill ticks carry over from the previous level, so a skill the learner never turned off is dropped
+The hub keeps `skills` as `{ id: true }` for the level it opened on (`TestMe:923`). Neither the level pick (`TestMe:1029-1031`) nor the `testMe.level` watcher (`:975-978`) re-derives it, while the toggles and **Start** use the new level's ids (`testMeSkillDefs(lv)`, `:945`, `:1048-1064`).
+- **HSK 3 → HSK 1:** the hub shows `Pinyin & Tones` off. **Start** writes `["reading","grammar","listening"]`, and TestMeQuiz serves 2 of the 3 HSK 1 questions (the `bàn` pinyin question is gone).
+- **HSK 1 → HSK 3:** `Chars & Writing` shows off, so the 净 character question is dropped.
+- **Rule:** §6.2, a destination never ignores a pick. Here the destination receives a pick the learner never made. This is breaker M6, which is fixed only within one level.
+
+**Fix:** on a level change (both the pick and the watcher), set `skills` to the new level's set. Keep the ticks for ids the two levels share, and turn new ids on: `testMeSkillDefs(lv).forEach(d => next[d.id] = d.id in old ? old[d.id] : true)`. Then write `testMe.skills`. Better still, keep `skills` as a list of unticked ids, so a new level's skills start on by construction.
+
+#### C38 · Medium · (new, r9b) Vocabulary Review does not follow `vocabulary.reviewFocus` while mounted
+VocabularyReview reads the focus when it loads (`:947`) and in its level watcher (`:993`), but it watches only `vocabulary.level` (`:1014`).
+- **Run in Node:** mount Review at HSK 3 (the first card is 地图), then tap **Review these** on QuizResults, which writes `{ level: 3, words: [坚持, 行李, 习惯, 照顾] }`. The mounted Review still starts on 地图 with `focus: []`. Only a fresh mount starts on 坚持.
+- **Effect:** in the canvas, where every screen stays mounted, breaker M4 ("Review puts the missed words first") does not happen.
+- **Rule:** §6.2, every screen after the writer "follows `watchSession(key, onChange)` while mounted".
+
+**Fix:** add `this.unwatchFocus = watchSession('vocabulary.reviewFocus', …)`, which rebuilds the set through the same path as the level watcher, and release it in `componentWillUnmount`.
+
+The scan for keys that are read but not watched found nothing else new. The remaining hits are writers (TestMe hub, ListeningPlayer) or older cases (`VocabularyQuiz` reading its own `quizDir`, `WritingChoose` reading `writing.char`).
+
+#### S53 · Low · (new, r9b) The quiz's skill filter is keyed on display strings
+`testMeQuizQuestions` (`testme.js:700`) maps each question's `skillHeader` text through `TESTME_SKILL_OF_HEADER` (`:673`, 8 strings for 4 ids).
+- **Silent drop:** a header that is relabelled or mistyped maps to `undefined`, so `skills[undefined]` is false and the question disappears without an error.
+- **Two label sets:** the HSK 3 cards say `Vocabulary`, `Characters` and `Grammar`, while the toggles that control them say `Reading & Vocab`, `Chars & Writing` and `Grammar & Order`.
+- **Same pattern as C24:** behaviour keyed on display text.
+
+**Fix:** give each question `skill: 'reading' | 'pinyin' | 'grammar' | 'listening' | 'chars'`, filter on `q.skill`, throw on an id that is not in `TESTME_QUIZ_SKILLS`, and derive the card header from the toggle label. Delete `TESTME_SKILL_OF_HEADER`.
+
+#### C39 · Low · (new, r9b) Sync-script edge cases that remain after C35
+Each case was reproduced on samples with `strip()`, `synced()` or `main(['--check'])`:
+- **`shadowed()` can never fire.** It runs on the synced output (`passrule.py:427`), where `strip()` has already removed every copy. A hand copy is therefore reported only as the generic "Out of sync", and a plain sync deletes an edited hand copy without a word. The message "Shared unit declared again (delete the hand copy)" is dead code.
+- **An indented hand copy passes.** `  var LEVELS = [];` at top level is invisible to `DECL` (`:404`, anchored at column 0), so `--check` exits 0 while the copy overrides the master at runtime.
+- **`decl_end()` can delete following code** (`:307`):
+  - A hand-copied `var` with no `;` runs to the next top-level `;`. `var LEVELS = [1,2]\nvar keepMe = 5;` loses `keepMe`.
+  - A regex literal containing a quote (`/'/g`) inside a stripped copy deletes the rest of the script. Screens already use such regexes (`WritingChoose:415`, `Vocabulary:1441`, `ProfilePreview:168-169`), but not yet inside a unit-named declaration.
+- **Uses that `used()` misses:** a call inside a template literal (`` `${fmtDuration(5)}` ``), and a function unit passed as a value (`.map(fmtDuration)`). Either way the unit is not injected, so the screen throws a `ReferenceError` while `--check` passes. No screen does either today.
+- **Lost comments:** `strip()` also deletes the comment lines directly above a stripped copy, even a section heading that belongs to the code after it.
+
+**Fix:**
+- Run the shadow scan on the input script (top-level at any indentation, inner declarations, methods, parameters), and fail in both sync and `--check` instead of stripping silently.
+- In `decl_end()`, end a `var` at the next line that starts a new declaration at column 0, and raise an error rather than guess when strings or regexes leave the end unclear.
+- Count a function unit's name followed by anything other than `(` as a value use.
+
+#### C40 · Low · (new, r9b) Nine screens wrap the level reader in a fallback to another level's content
+`fbLevelOf` (`TestMeFeedback:609`), `listenLevelOf` (`TestMeListen:653`), `listenTextLevelOf` (`TestMeMockListenText:484`), `readingLevelOf` (`TestMeMockReading:498`), `replyLevelOf` (`TestMeMockReplyMatch:442`), `bankLevelOf` (`TestMeMockWordBank:479`), `mockResultsLevelOf` (`TestMeMockResults:471`), `quizLevelOf` (`TestMeQuiz:593`) and `resultsLevelOf` (`TestMeResults:364`) all return `X[lv] ? lv : PROFILE_LEVEL`.
+- **The old fallback in a new place:** with `PROFILE_LEVEL = 3`, this is round 9's `|| X[3]` moved into the reader. A level without content opens the screen on HSK 3, both its content and its header, so the pick is ignored.
+- **Dead today:** every table has HSK 1–3 and the reader stops at `HIGHEST_UNLOCKED = 3`, so the wrappers are unreachable.
+- **When it matters:** they decide what happens on the day HSK 4 unlocks.
+- **Claim not met:** this contradicts "every per-screen fallback level is gone".
+- **Rules:** §6.2 (missing content is a finding, never a reason to show another level) and §6.7 (no fallback to another record).
+
+**Fix:** delete the nine wrappers, call `testMeReadLevel()` / `testMeReadMockLevel(file)` directly, and let a missing table entry throw. ListenPic `:478` and WriteChar `:458`, `:640` remain as the documented C33 exception.
+
+#### S54 · Low · (new, r9b) The mock section deadline is still typed twice in each timed screen
+C32 asked for one shared section clock. The interval is shared now, but each of the 11 timed mock screens still types `ago = Math.min(SECTION_STARTED_SEC_AGO, Math.max(0, section.min * 60 - 60))` and `deadline = now + (section.min * 60 - ago) * 1000` in both the constructor and `resetFor` (for example `TestMeMockReading` constructor and `resetFor`, 14 copies in all). The constructor also repeats the rest of `resetFor`'s state.
+
+**Fix:** add `testMeSectionDeadline(lv, len, sectionId, startedAgoSec, now)` to `testme.js`, and give each screen one `stateFor(lv, len)` that both the constructor (`this.state = this.stateFor(…)`) and `resetFor` (`setState(this.stateFor(…))`) use. App: `useCountdown` with the deadline in the exam session.
+
+#### S55 · Low · (new, r9b) `speakingLevelLabel` still types the level labels
+`speakingLevelLabel` (`talktome.js:85`) returns `'HSK 7–9'` / `'HSK ' + level`, a second source for `LEVELS[].label`. It is called by all four Speaking screens (`TestMeSpeaking:509`, `TestMeSpeakingPicture:590`, `TestMeSpeakingQuestions:494`, `TestMeSpeakingFeedback:460`). S49 named it, and it was left out.
+
+**Fix:** use `levelById(level).label`, and add `speakingLevelLabel` to `RETIRED`.
+
+#### R17 · Low · (new, r9b) Specs still name retired units and old readers
+- **Listening:** `docs/listening.md:57` still lists `EXAM_MODE` and `ATTEMPT` as session fixtures, which contradicts `:53` (both are now handed over). `:69` names `listeningMakeTrack` / `listeningSyncTrack`.
+- **Talk To Me:** `docs/talk-to-me.md:58-61`, `:103` and `:123` say `formatDuration(sec)` (now `fmtDuration`), `ttmSessionFrom(readSession(…), PROFILE_LEVEL)` (it takes one argument now), and "set by Onboarding".
+- **HSK Speaking:** `docs/test-me-speaking.md` (Session handoff) says the reader validates "the integer `1..7` (or `{ level }`)". `testMeReadLevel()` accepts only `1..HIGHEST_UNLOCKED` and no object.
+- **Test Me:** `docs/test-me.md` (Shared units) lists `PROFILE_LEVEL` and `LEVELS` among the tables in `scripts/units/testme.js`. They live in `passrule.py`.
+- **Vocabulary and Writing:** `docs/vocabulary.md:152` and `docs/writing.md:173` list `LEVELS`, `levelById`, `VOCAB_RATING_TONES`, `WRITING_RATING_TONES`, `writingSrsSchedule`, `writingFormatDue` and `writingPlayRecorded` as section units. `docs/vocabulary.md:195`, `:206` and `:254` cite `vocabSrsSchedule` and `VOCAB_RATING_TONES`.
+
+**Fix:** use the `passrule.py` names. Then let `passrule.py --check` also fail when a `RETIRED` name appears in `docs/*.md` (excluding the report files), so a rename cannot leave the specs behind again.
+
+#### R18 · Low · (new, r9b) The profile level is a learner choice made in the canvas, but nothing hands it over
+The new shared units say `PROFILE_LEVEL = 3 // session fixture: set by OnboardingLevel.dc.html` and `HIGHEST_UNLOCKED = 3 // … set by ProfileLevels.dc.html`. Both screens are pickers in the canvas, and neither (nor Profile) calls `writeSession` or `readSession`. Picking HSK 1 in onboarding or switching level in ProfileLevels changes nothing on any hub.
+
+§6.2 since `86239d9`: "A choice the learner makes in the canvas is not a fixture: it is handed over." This predates the round, but the round made `PROFILE_LEVEL` the one place every reader falls back to, so it is now the one place to fix.
+
+**Fix:**
+- Hand over `profile.level` (from OnboardingLevel and the ProfileLevels switch) and `profile.highestUnlocked`, each with a validating reader (`profileLevelFrom`) in `passrule.py` that falls back to the current constants.
+- Make the readers that now fall back to `PROFILE_LEVEL` use it.
+- List both keys in `docs/account.md`.
+
+If the spec instead wants the profile to stay a fixture in the prototype, say so in §6.2 and in the unit comment.
+
+#### L20 · Low · (new, r9b) Leftovers in the new handoffs and fixtures
+- **Unread topic fields:** the Talk To Me launcher still writes the whole topic, `{ id, level, zh, pinyin, title, scene, firstMessage }` (`TalkToMe:443`), but since C34 `ttmSessionFrom` reads only `topic.id`. The other six fields are a stale copy of the catalogue in storage that no screen reads (§6.5), and they invite the kind of pass-through that C34 removed. Write `{ level, topic: { id } }` and update `docs/talk-to-me.md:100`.
+- **Unreachable rating:** `attemptFor` types `maxTranscriptStage: 0` (`ListeningReview:980`), so `listeningRating`'s `hard` branch can never be reached. The spec's attempt (`docs/listening.md:123`) has `maxTranscriptStageUsed`. Either hand it over in `listening.attempt`, or say in the spec that the prototype rates without it.
+- **Fixture comment:** `PRIOR_SRS` (`ListeningReview:974`) does not use the §6.2 form `// session fixture: set by <Screen>.dc.html`.
+- **Derived scores typed by hand:** the new `mini` attempts in `TESTME_LAST_MOCKS` type each section score next to the parts it derives from (HSK 1 L 67 = 4/6, R 83 = 5/6; all six are correct today). Derive `sections[].score` from `parts` in the report, as C5 asks for derived values.
+
+#### Nits (not counted)
+- **Quiz flow off the path:** `testMeQuizStep` returns the first screen of the flow for a file that is not in it. TestMeFeedback opened directly with `grammar` off therefore links **Next** back to TestMeQuiz.
+- **Size picker beyond the pool:** Writing **Quick start 20** gives 17 characters at HSK 1 and 18 at HSK 2 (the pool sizes), while the size picker still reads 20.
+- **Heavy dependency:** `testMeReadLevel` checks `TESTME_BLUEPRINTS[raw]` after already capping at `HIGHEST_UNLOCKED`. That redundant check pulls the whole blueprint table into the four Speaking screens, and `testMeQuizFlow` pulls `TESTME_QUIZ_QUESTIONS` into TestMeFeedback and TestMeListen only for a `.length`.
+- **Dead clamp:** the TestMe hub's level watcher clamps `testMeReadLevel()` to `HIGHEST_UNLOCKED`, which it already is.
+- **Spec wording:** `docs/code-standards.md:180` still cites `EXAM_MODE` as an example fixture, and no screen has one now.
+- **Disabled checks:** the `@unit` checks in `passrule.py` are `assert` statements, so `python -O` skips them.
+
+### Which new duplications are acceptable
+
+| Duplicated thing | Copies | Prototype verdict | Real app |
+|---|---|---|---|
+| Level table and lookups in the profile and onboarding screens | 4 local `LEVELS` + 7 methods, plus 4 dead masters | **Fix now (C36)** | `lib/levels` |
+| `X[lv] ? lv : PROFILE_LEVEL` level wrappers | 9 | **Fix now (C40)**: delete | `lib/levels.byId` + content check |
+| Section deadline arithmetic | 14 (11 screens) | Fix with S54 | `useCountdown` + exam session |
+| `TESTME_QUIZ_QUESTIONS` synced into TestMe, TestMeFeedback and TestMeListen | 1 master, synced | Acceptable (§6.1) | `data/` |
+| `speakingLevelLabel` | 1 unit, second label source | Fix with S55 (cheap) | `levels.label` |
+| `writingSecFor`, `timerColor`, `SPEAKING_PARTS`, `speakingPartsOf`, `speakingTitleOf`, `mountNeuralOrb` | 3 / 3 / 5 / 5 / 5 / 7, identical | Unchanged from round 9 | `format`, `ui/NeuralOrb` |
+
+**Fix now, in order:**
+1. **C36:** remove the local level copies from the four profile and onboarding screens, and stop `used()` from counting method definitions and inner declarations.
+2. **C37:** re-derive the Quick Quiz skills on a level change.
+3. **C38:** watch `vocabulary.reviewFocus` in Vocabulary Review.
+4. **C39:** run the shadow scan on the input, fail instead of stripping silently, and make `decl_end()` safe.
+5. **C40, S53, S55:** delete the level wrappers, key the quiz skills on ids, and use `levelById(level).label`.
+6. **R17, R18, S54, L20:** update the specs (and check them for retired names), decide on the profile handoff, share the deadline arithmetic, and trim the topic handoff.
+
+### Round 9b: coordinator fixes
+
+Every fix below was run in Node:
+- `passrule.py --check` exits 0 and `dc_check.py` reports all 52 screens `ok`.
+- Every screen mounts, renders and unmounts at HSK 1, 2 and 3, handed over through the profile, with no `undefined`/`NaN` and no listener left (156 renders).
+- The pick walk passes (310 checks), as do the earlier fix tests and a new round-9b test (34 checks).
+- The sync-script cases from C39 were run on samples.
+
+| Finding | Fix |
+|---|---|
+| C36 | OnboardingLevel, Profile, ProfileLevels and ProfilePreview drop their constructor `LEVELS` and their `levelById` / `findLevel` methods. They call the shared units and read `PROFILE_LEVEL` / `HIGHEST_UNLOCKED` instead of typed 3s. ProfilePreview previews the level above `HIGHEST_UNLOCKED`. In `used()`, a method definition (`name(args) {` on its own line) and a `var`/`let`/`const`/`function` declaration are not uses. `shadowed()` now scans the input before `strip()`. It reports a unit name declared inside a function or class, as a method, indented, or twice at top level, and both sync and `--check` refuse the file. One column-0 declaration that differs from the master is still treated as an older master and replaced. |
+| C37 | The hub keeps the skills as a full `{ id: on }` map for its level. `applyLevel` (the level pick and the `testMe.level` watcher) re-derives it for the new level: a toggle both levels share keeps its tick, a new toggle starts on. It then writes `testMe.skills`. HSK 3 → 1 keeps `reading` off if it was off and turns `pinyin` on. |
+| C38 | VocabularyReview watches `vocabulary.reviewFocus` and rebuilds its set through `applyLevel`. A mounted Review starts on 坚持 after **Review these**. |
+| C39 | `shadowed()` can now fire (C36), and indented copies are caught. `decl_end()` ends a `var` with no `;` at the next column-0 statement. `code_only()` keeps `${…}` expressions, and a function unit's bare name (`.map(fmtDuration)`) counts as a use. **Still open:** a regex literal containing a quote inside a stripped copy, and comment lines above a stripped copy. |
+| C40 | The nine wrappers throw on a level without content instead of returning `PROFILE_LEVEL`. |
+| S53 | Each quiz question carries `skill` (a `TESTME_QUIZ_SKILLS` id), and the filter throws on an id that has no toggle. `TESTME_SKILL_OF_HEADER` is retired. |
+| S54 | **Open.** The deadline arithmetic is still typed in each timed screen's constructor and `resetFor`. |
+| S55 | The four Speaking screens use `levelById(level).label`, and `speakingLevelLabel` is retired. |
+| R17 | The specs use the `passrule.py` names. `--check` now also fails when a `RETIRED` name appears in `docs/*.md`, except the report files. |
+| R18 | `profile.level` is handed over. `writeProfileLevel(level)` comes from the OnboardingLevel pick and the ProfileLevels switch, and is read through `profileLevelFrom`. It also writes each section's level key, so open hubs follow it. `PROFILE_LEVEL` is the handed-over level capped at `HIGHEST_UNLOCKED`. Profile, ProfileLevels and OnboardingLevel follow the key while mounted. `HIGHEST_UNLOCKED` stays a documented fixture, because no screen passes a mock. Documented in `docs/account.md`. |
+| L20 | The launcher hands over the topic as `{ id }`. **Still open:** the Listening "Hard" rating (`maxTranscriptStage`) and the `PRIOR_SRS` comment form. |

@@ -114,12 +114,25 @@ var LEVELS = [
   { level: 6, label: 'HSK 6', words: 5400 },
   { level: 7, label: 'HSK 7–9', words: 11000 }
 ];
-var PROFILE_LEVEL = 3; // session fixture: set by OnboardingLevel.dc.html (the learner's level; a level picked in a hub overrides it)
-var HIGHEST_UNLOCKED = 3; // session fixture: set by ProfileLevels.dc.html (the highest level a passed mock has unlocked)
+// The highest level a passed mock has unlocked. Session fixture: no screen of the prototype passes a mock, and the
+// prototype has content for HSK 1–3 only.
+var HIGHEST_UNLOCKED = 3;
+// The learner's level as handed over in profile.level by OnboardingLevel (any level 1..7) or ProfileLevels (a switch
+// within the unlocked levels). Anything else means the fixture level, HSK 3.
+function profileLevelFrom(v) {
+  return typeof v === 'number' && findLevel(v) ? v : 3;
+}
+// The level every section opens on until one of its hubs picks another: the learner's level (profile.level), capped
+// at the highest unlocked level, so an onboarding pick of HSK 4+ opens the sections at HSK 3 in the prototype.
+var PROFILE_LEVEL = Math.min(profileLevelFrom(readSession('profile.level')), HIGHEST_UNLOCKED);
 function levelById(id) {
   var hit = LEVELS.find(function (l) { return l.level === id; });
   if (!hit) throw new Error('Unknown HSK level: ' + id);
   return hit;
+}
+// Optional neighbour (the level above or below may not exist): null is a real answer here, not a fallback.
+function findLevel(id) {
+  return LEVELS.find(function (l) { return l.level === id; }) || null;
 }
 // Seconds as m:ss (84 -> 1:24).
 function fmtDuration(sec) {
@@ -408,11 +421,11 @@ var ITEMS_BY_LEVEL = {
   1: {
     partLabel: '听力 第四部分',
     cardLabel: '听句子，回答问题',
-    clipSec: 7, gapSec: 3, qSpeakSec: 4, answerSec: 15, startedAgo: 180,
-    audioSrc: null, // unrecorded: see docs/test-me.md §9 Audio needs
+    clipSec: 6, gapSec: 3, qSpeakSec: 4, answerSec: 15, startedAgo: 180,
+    audioSrc: '/_blob/97df80cbcacc518c47e6037938aa8254', // voice Yun; the question (问, Nostos) is its own clip
     questions: [
       {
-        num: 16, miniNum: 6, qSrc: null,
+        num: 16, miniNum: 6, qSrc: '/_blob/3fe5227ae6c43f538997e6f3248f42d1',
         options: [
           { letter: 'A', text: '去商店', pinyin: 'qù shāngdiàn' },
           { letter: 'B', text: '看电影', pinyin: 'kàn diànyǐng' },
@@ -424,11 +437,11 @@ var ITEMS_BY_LEVEL = {
   2: {
     partLabel: '听力 第三部分',
     cardLabel: '听对话，回答问题',
-    clipSec: 9, gapSec: 4, qSpeakSec: 4, answerSec: 15, startedAgo: 260,
-    audioSrc: null, // unrecorded: see docs/test-me.md §9 Audio needs
+    clipSec: 8, gapSec: 4, qSpeakSec: 3, answerSec: 15, startedAgo: 260,
+    audioSrc: '/_blob/c354bcfcb4f2d860663484765923f4fc', // dialogue: Yun then Zen; the question (问, Nostos) is its own clip
     questions: [
       {
-        num: 16, miniNum: 6, qSrc: null,
+        num: 16, miniNum: 6, qSrc: '/_blob/0cfd2243a76b182ee99a945552814570',
         options: [
           { letter: 'A', text: '早上八点', pinyin: 'zǎoshang bā diǎn' },
           { letter: 'B', text: '早上九点', pinyin: 'zǎoshang jiǔ diǎn' },
@@ -481,9 +494,11 @@ var ITEMS_BY_LEVEL = {
   }
 };
 var SECTION_ID = 'L';
+// The level handed over; a level without content here is a missing-content error, never another level's screen.
 function listenTextLevelOf() {
   var lv = testMeReadMockLevel('TestMeMockListenText.dc.html');
-  return ITEMS_BY_LEVEL[lv] ? lv : PROFILE_LEVEL;
+  if (!ITEMS_BY_LEVEL[lv]) throw new Error('TestMeMockListenText: no content for HSK ' + lv);
+  return lv;
 }
 class Component extends DCLogic {
   constructor(p) {

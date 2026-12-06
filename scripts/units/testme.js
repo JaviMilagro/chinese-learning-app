@@ -461,12 +461,14 @@ function testMeStartSectionClock(screen) {
 }
 
 // @unit TESTME_QUIZ_QUESTIONS
-// Quick Quiz questions per level (TestMeQuiz); each one's skillHeader names the skill it practises.
+// Quick Quiz questions per level (TestMeQuiz): `skill` is the toggle that includes it (TESTME_QUIZ_SKILLS),
+// `skillHeader` only the card's label.
 var TESTME_QUIZ_QUESTIONS = {
   1: [
     {
       kind: 'mcq', dest: 'vocab', grammarId: 'G1-012', showPinyin: true, showOptPinyin: true,
       skillHeader: 'Reading & Vocab',
+      skill: 'reading',
       beforeTokens: [{ py: 'Wǒ', zh: '我' }, { py: 'mǎi', zh: '买' }, { py: 'le', zh: '了' }, { py: 'yì', zh: '一' }],
       afterTokens: [{ py: 'shū', zh: '书' }, { py: '', zh: '。' }],
       gapPinyin: '',
@@ -490,6 +492,7 @@ var TESTME_QUIZ_QUESTIONS = {
     {
       kind: 'mcq', dest: 'vocab', grammarId: 'G1-070', showPinyin: true, showOptPinyin: false,
       skillHeader: 'Pinyin & Tones',
+      skill: 'pinyin',
       beforeTokens: [{ py: 'Xiànzài', zh: '现在' }, { py: 'jiǔ', zh: '九' }, { py: 'diǎn', zh: '点' }],
       afterTokens: [{ py: '', zh: '。' }],
       gapPinyin: 'bàn',
@@ -513,6 +516,7 @@ var TESTME_QUIZ_QUESTIONS = {
     {
       kind: 'order', dest: 'retest', grammarId: 'G1-021', showPinyin: true,
       skillHeader: 'Sentences',
+      skill: 'grammar',
       instruction: 'Arrange the words into a sentence with 在 (zài)',
       revealPinyin: 'Wǒ zài xuéxiào kànshū.',
       revealEnglish: 'I read books at school.',
@@ -530,6 +534,7 @@ var TESTME_QUIZ_QUESTIONS = {
     {
       kind: 'mcq', dest: 'vocab', grammarId: 'G2-061', showPinyin: true, showOptPinyin: true,
       skillHeader: 'Reading & Vocab',
+      skill: 'reading',
       beforeTokens: [{ py: 'Jīntiān', zh: '今天' }, { py: 'de', zh: '的' }, { py: 'tiānqì', zh: '天气' }],
       afterTokens: [{ py: 'zuótiān', zh: '昨天' }, { py: 'lěng', zh: '冷' }, { py: '', zh: '。' }],
       gapPinyin: '',
@@ -553,6 +558,7 @@ var TESTME_QUIZ_QUESTIONS = {
     {
       kind: 'mcq', dest: 'writing', grammarId: '', showPinyin: true, showOptPinyin: false,
       skillHeader: 'Pinyin & Tones',
+      skill: 'pinyin',
       beforeTokens: [{ py: 'Wǒmen', zh: '我们' }, { py: 'yìqǐ', zh: '一起' }],
       afterTokens: [{ py: 'nián', zh: '年' }, { py: '', zh: '。' }],
       gapPinyin: 'guò',
@@ -576,6 +582,7 @@ var TESTME_QUIZ_QUESTIONS = {
     {
       kind: 'order', dest: 'retest', grammarId: 'G2-061', showPinyin: true,
       skillHeader: 'Sentences',
+      skill: 'grammar',
       instruction: 'Arrange the words into a 比 (bǐ) comparison: "My older brother is taller than me."',
       revealPinyin: 'Gēge bǐ wǒ gāo.',
       revealEnglish: 'My older brother is taller than me.',
@@ -593,6 +600,7 @@ var TESTME_QUIZ_QUESTIONS = {
     {
       kind: 'mcq', dest: 'vocab', grammarId: '', showPinyin: false, showOptPinyin: false,
       skillHeader: 'Vocabulary',
+      skill: 'reading',
       beforeGap: '我',
       afterGap: '下个星期去图书馆准备考试。',
       gapPinyin: '',
@@ -616,6 +624,7 @@ var TESTME_QUIZ_QUESTIONS = {
     {
       kind: 'mcq', dest: 'writing', grammarId: '', showPinyin: false, showOptPinyin: false,
       skillHeader: 'Characters',
+      skill: 'chars',
       beforeGap: '今天房间很干',
       afterGap: '，非常舒服。',
       gapPinyin: 'jìng',
@@ -639,6 +648,7 @@ var TESTME_QUIZ_QUESTIONS = {
     {
       kind: 'order', dest: 'retest', grammarId: 'G3-067', showPinyin: false,
       skillHeader: 'Grammar',
+      skill: 'grammar',
       instruction: 'Arrange the words into a 把 (bǎ) sentence',
       revealPinyin: 'Qǐng bǎ shǒujī fàng zài zhuōzi shàng.',
       revealEnglish: 'Please put your phone on the table.',
@@ -670,12 +680,6 @@ var TESTME_QUIZ_SKILLS = {
 ]
 };
 
-// @unit TESTME_SKILL_OF_HEADER
-// Which toggle a question belongs to, by the skill header it shows.
-var TESTME_SKILL_OF_HEADER = {
-  'Reading & Vocab': 'reading', 'Vocabulary': 'reading', 'Pinyin & Tones': 'pinyin', 'Characters': 'chars',
-  'Sentences': 'grammar', 'Grammar': 'grammar', 'Grammar & Order': 'grammar', 'Listening': 'listening'
-};
 
 // @unit testMeSkillDefs
 function testMeSkillDefs(level) {
@@ -698,7 +702,11 @@ function testMeReadSkills(level) {
 // @unit testMeQuizQuestions
 // The level's Quick Quiz questions whose skill is ticked.
 function testMeQuizQuestions(level, skills) {
-  return TESTME_QUIZ_QUESTIONS[level].filter(function (q) { return !!skills[TESTME_SKILL_OF_HEADER[q.skillHeader]]; });
+  var ids = TESTME_QUIZ_SKILLS.low.concat(TESTME_QUIZ_SKILLS.std).map(function (d) { return d.id; });
+  return TESTME_QUIZ_QUESTIONS[level].filter(function (q) {
+    if (ids.indexOf(q.skill) === -1) throw new Error('Quiz question "' + q.skillHeader + '" has no skill toggle: ' + q.skill);
+    return !!skills[q.skill];
+  });
 }
 
 // @unit testMeQuizFlow
