@@ -14,7 +14,13 @@
 body{margin:0;background:#F6F5FB}
 a{color:#5B4FD9}a:hover{color:#3F35A8}
 @keyframes pulseDot{0%,100%{transform:scale(1);opacity:1}50%{transform:scale(1.35);opacity:.55}}
+@keyframes blinkCaret{0%,49%{opacity:1}50%,100%{opacity:0}}
 .live-dot{animation:pulseDot 1.6s ease-in-out infinite}
+.starter-caret{animation:blinkCaret .9s step-end infinite}
+.starter-btn{transition:background .15s ease}
+.starter-btn:hover,.starter-btn:focus-visible{background:rgba(91,79,217,0.06)!important}
+.starter-btn:focus-visible{outline:2px solid #5B4FD9;outline-offset:2px}
+@media (prefers-reduced-motion:reduce){.live-dot,.starter-caret{animation:none}}
 .transcript::-webkit-scrollbar{width:4px}
 .transcript::-webkit-scrollbar-thumb{background:rgba(91,79,217,.18);border-radius:4px}
 </style>
@@ -50,8 +56,9 @@ a{color:#5B4FD9}a:hover{color:#3F35A8}
 </div>
 </section>
 
-<div class="transcript" role="log" aria-label="Live conversation transcript" style="flex-grow: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; padding-right: 2px">
-<sc-for list="{{turns}}" as="t" hint-placeholder-count="3">
+<div class="transcript" style="flex-grow: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 12px; padding-right: 2px">
+<div role="log" aria-label="Live conversation transcript" style="display: flex; flex-direction: column; gap: 10px">
+<sc-for list="{{turns}}" as="t" hint-placeholder-count="1">
 <div style="display: flex; flex-direction: column; align-items: {{t.align}}; gap: 6px">
 
 <sc-if value="{{t.isAgent}}" hint-placeholder-val="{{ true }}">
@@ -95,6 +102,22 @@ a{color:#5B4FD9}a:hover{color:#3F35A8}
 
 </div>
 </sc-for>
+</div>
+
+<sc-if value="{{showStarters}}" hint-placeholder-val="{{ true }}">
+<div style="padding: 6px 2px 2px; display: flex; flex-direction: column; gap: 2px">
+<span style="padding-left: 8px; font-size: 11.5px; font-weight: 500; color: #6B6680; letter-spacing: .02em">Or talk about…</span>
+<button type="button" class="starter-btn" onClick="{{pickStarter}}" aria-label="{{starterAria}}" style="width: 100%; min-height: 60px; box-sizing: border-box; padding: 6px 8px; border: 0; border-radius: 14px; background: transparent; text-align: left; cursor: pointer; display: flex; flex-direction: column; justify-content: flex-start; gap: 2px">
+<span aria-hidden="true" style="display: flex; flex-direction: column; gap: 2px">
+<span style="font-family: 'Noto Sans SC', sans-serif; font-size: 15px; font-weight: 500; line-height: 1.45; color: #615C78">{{starterZh}}<sc-if value="{{showCaret}}" hint-placeholder-val="{{ false }}"><span class="starter-caret" style="display: inline-block; width: 1.5px; height: 14px; margin-left: 2px; vertical-align: -2px; background: #6B6680"></span></sc-if></span>
+<sc-if value="{{showPinyin}}" hint-placeholder-val="{{ true }}">
+<span style="font-size: 12px; color: #66617C; line-height: 1.35; opacity: {{starterSubOpacity}}; transition: opacity .22s ease">{{starterPinyin}}</span>
+</sc-if>
+<span style="font-size: 12px; color: #6B6680; line-height: 1.35; opacity: {{starterSubOpacity}}; transition: opacity .22s ease">{{starterEn}}</span>
+</span>
+</button>
+</div>
+</sc-if>
 </div>
 
 <sc-if value="{{helpOpen}}" hint-placeholder-val="{{ false }}">
@@ -150,9 +173,12 @@ var LEVELS = [
 ];
 var TOPIC_ID = null; // session fixture: set by TalkToMe.dc.html (null = free chat)
 var SESSION_LEVEL = 3; // session fixture: set by TalkToMe.dc.html
-var ELAPSED_TIME = '01:24';
+var ELAPSED_TIME = TOPIC_ID ? '01:24' : '00:08';
 var SLOW_RATE = 0.75;
 var BASE_AUDIO_MS = 1600;
+var STARTER_TYPE_MS = 75;
+var STARTER_HOLD_MS = 3000;
+var STARTER_REDUCED_MS = 3500;
 function levelById(id) {
   var hit = LEVELS.find(function (l) { return l.level === id; });
   if (!hit) throw new Error('Unknown HSK level: ' + id);
@@ -174,22 +200,6 @@ var TRANSCRIPTS = {
       id: 'f1', speaker: 'agent',
       zh: '你好！最近怎么样？周末去哪儿玩了？',
       pinyin: 'Nǐ hǎo! Zuìjìn zěnmeyàng? Zhōumò qù nǎr wán le?'
-    },
-    {
-      id: 'f2', speaker: 'user',
-      zh: '我和朋友去了一家新饭馆。我们先看菜单，然后点了饺子和两个米饭。',
-      pinyin: 'Wǒ hé péngyou qù le yì jiā xīn fànguǎn. Wǒmen xiān kàn càidān, ránhòu diǎn le jiǎozi hé liǎng gè mǐfàn.',
-      tip: {
-        grammarId: 'G3-013',
-        fixZh: '两碗米饭',
-        fixPinyin: 'liǎng wǎn mǐfàn',
-        note: 'Use 碗 (wǎn, bowl) instead of 个 (gè) for bowls of rice.'
-      }
-    },
-    {
-      id: 'f3', speaker: 'agent',
-      zh: '真不错！两碗米饭和饺子一定很好吃。那家饭馆的菜辣不辣？你们喝绿茶或者别的饮料了吗？',
-      pinyin: 'Zhēn búcuò! Liǎng wǎn mǐfàn hé jiǎozi yídìng hěn hǎochī. Nà jiā fànguǎn de cài là bu là? Nǐmen hē lǜchá huòzhě biéde yǐnliào le ma?'
     }
   ],
   dining: [
@@ -216,12 +226,83 @@ var TRANSCRIPTS = {
     }
   ]
 };
+var CONVERSATION_STARTERS = {
+  1: [
+    { id: 's1_1', zh: '说说你的家人。', pinyin: 'Shuōshuo nǐ de jiārén.', en: 'Tell me about your family.' },
+    { id: 's1_2', zh: '你喜欢吃什么？', pinyin: 'Nǐ xǐhuan chī shénme?', en: 'What do you like to eat?' },
+    { id: 's1_3', zh: '你住在哪儿？', pinyin: 'Nǐ zhù zài nǎr?', en: 'Where do you live?' },
+    { id: 's1_4', zh: '说说你的房间。', pinyin: 'Shuōshuo nǐ de fángjiān.', en: 'Describe your room.' },
+    { id: 's1_5', zh: '星期天你做什么？', pinyin: 'Xīngqītiān nǐ zuò shénme?', en: 'What do you do on Sundays?' },
+    { id: 's1_6', zh: '你喜欢看什么电影？', pinyin: 'Nǐ xǐhuan kàn shénme diànyǐng?', en: 'What films do you like to watch?' },
+    { id: 's1_7', zh: '你早上几点起床？', pinyin: 'Nǐ zǎoshang jǐ diǎn qǐchuáng?', en: 'What time do you get up in the morning?' }
+  ],
+  2: [
+    { id: 's2_1', zh: '介绍一下你的家。', pinyin: 'Jièshào yíxià nǐ de jiā.', en: 'Describe your home.' },
+    { id: 's2_2', zh: '你经常跟朋友一起做什么？', pinyin: 'Nǐ jīngcháng gēn péngyou yìqǐ zuò shénme?', en: 'What do you often do with friends?' },
+    { id: 's2_3', zh: '你有什么爱好？', pinyin: 'Nǐ yǒu shénme àihào?', en: 'What hobbies do you have?' },
+    { id: 's2_4', zh: '你最喜欢什么运动？', pinyin: 'Nǐ zuì xǐhuan shénme yùndòng?', en: 'What sport do you like best?' },
+    { id: 's2_5', zh: '你每天晚上经常做什么？', pinyin: 'Nǐ měitiān wǎnshang jīngcháng zuò shénme?', en: 'What do you usually do in the evenings?' },
+    { id: 's2_6', zh: '你为什么学习中文？', pinyin: 'Nǐ wèi shénme xuéxí Zhōngwén?', en: 'Why are you learning Chinese?' },
+    { id: 's2_7', zh: '你最想去哪儿旅游？', pinyin: 'Nǐ zuì xiǎng qù nǎr lǚyóu?', en: 'Where would you most like to travel?' }
+  ],
+  3: [
+    { id: 's3_1', zh: '说说你住的地方。', pinyin: 'Shuōshuo nǐ zhù de dìfang.', en: 'Describe where you live.' },
+    { id: 's3_2', zh: '介绍一下你的家。', pinyin: 'Jièshào yíxià nǐ de jiā.', en: 'Describe your house.' },
+    { id: 's3_3', zh: '说说你的一个家人。', pinyin: 'Shuōshuo nǐ de yí gè jiārén.', en: 'Describe a family member.' },
+    { id: 's3_4', zh: '你周末一般做什么？', pinyin: 'Nǐ zhōumò yìbān zuò shénme?', en: 'What do you usually do on weekends?' },
+    { id: 's3_5', zh: '你家附近有什么有意思的地方？', pinyin: 'Nǐ jiā fùjìn yǒu shénme yǒu yìsi de dìfang?', en: 'What interesting places are near your home?' },
+    { id: 's3_6', zh: '你平时喜欢听什么音乐？', pinyin: 'Nǐ píngshí xǐhuan tīng shénme yīnyuè?', en: 'What kind of music do you usually listen to?' },
+    { id: 's3_7', zh: '你更喜欢住在大城市还是小城市？', pinyin: 'Nǐ gèng xǐhuan zhù zài dà chéngshì háishi xiǎo chéngshì?', en: 'Do you prefer living in a big city or a small city?' }
+  ],
+  4: [
+    { id: 's4_1', zh: '介绍一下你的家乡，那里有什么美食？', pinyin: 'Jièshào yíxià nǐ de jiāxiāng, nàlǐ yǒu shénme měishí?', en: 'Describe your hometown and its local food.' },
+    { id: 's4_2', zh: '你觉得住在大城市和住在农村有什么区别？', pinyin: 'Nǐ juéde zhù zài dà chéngshì hé zhù zài nóngcūn yǒu shénme qūbié?', en: 'How is living in a big city different from the countryside?' },
+    { id: 's4_3', zh: '工作或者学习压力大的时候，你一般怎么放松？', pinyin: 'Gōngzuò huòzhě xuéxí yālì dà de shíhou, nǐ yìbān zěnme fàngsōng?', en: 'How do you unwind when work or study gets stressful?' },
+    { id: 's4_4', zh: '说说一次让你很难忘的旅行经历。', pinyin: 'Shuōshuo yí cì ràng nǐ hěn nánwàng de lǚxíng jīnglì.', en: 'Tell me about a trip you will never forget.' },
+    { id: 's4_5', zh: '你平时更喜欢网购还是去商店买东西？为什么？', pinyin: 'Nǐ píngshí gèng xǐhuan wǎnggòu háishi qù shāngdiàn mǎi dōngxi? Wèi shénme?', en: 'Do you prefer shopping online or in stores, and why?' },
+    { id: 's4_6', zh: '说说一个对你性格影响很大的人。', pinyin: 'Shuōshuo yí gè duì nǐ xìnggé yǐngxiǎng hěn dà de rén.', en: 'Describe someone who shaped your personality.' },
+    { id: 's4_7', zh: '最近几年，你的生活方式有什么改变？', pinyin: 'Zuìjìn jǐ nián, nǐ de shēnghuó fāngshì yǒu shénme gǎibiàn?', en: 'How has your lifestyle changed in recent years?' }
+  ],
+  5: [
+    { id: 's5_1', zh: '如果让你推荐一个值得居住的社区，你最注重哪些条件？', pinyin: 'Rúguǒ ràng nǐ tuījiàn yí gè zhídé jūzhù de shèqū, nǐ zuì zhùzhòng nǎxiē tiáojiàn?', en: 'If you recommended a neighbourhood to live in, what would matter most?' },
+    { id: 's5_2', zh: '你觉得工作和生活应该怎么保持平衡？', pinyin: 'Nǐ juéde gōngzuò hé shēnghuó yīnggāi zěnme bǎochí pínghéng?', en: 'How do you think work and life should stay in balance?' },
+    { id: 's5_3', zh: '说说一部让你印象特别深刻的电影或者书。', pinyin: 'Shuōshuo yí bù ràng nǐ yìnxiàng tèbié shēnkè de diànyǐng huòzhě shū.', en: 'Talk about a film or book that left a deep impression on you.' },
+    { id: 's5_4', zh: '和以前相比，你觉得现在人们的消费观念有什么变化？', pinyin: 'Hé yǐqián xiāngbǐ, nǐ juéde xiànzài rénmen de xiāofèi guānniàn yǒu shénme biànhuà?', en: "How have people's spending habits and attitudes changed compared to before?" },
+    { id: 's5_5', zh: '如果可以自由选择，你更希望住在现代城市还是安静的乡村？', pinyin: 'Rúguǒ kěyǐ zìyóu xuǎnzé, nǐ gèng xīwàng zhù zài xiàndài chéngshì háishi ānjìng de xiāngcūn?', en: 'If you could choose freely, would you live in a modern city or a quiet village?' },
+    { id: 's5_6', zh: '你觉得成长过程中，哪一次挑战让你收获最大？', pinyin: 'Nǐ juéde chéngzhǎng guòchéng zhōng, nǎ yí cì tiǎozhàn ràng nǐ shōuhuò zuì dà?', en: 'Which challenge taught you the most as you grew up?' },
+    { id: 's5_7', zh: '面对新科技，你觉得它提高了生活效率，还是增加了压力？', pinyin: 'Miànduì xīn kējì, nǐ juéde tā tígāo le shēnghuó xiàolǜ, háishi zēngjiā le yālì?', en: 'Does new technology make daily life more efficient, or just add pressure?' }
+  ],
+  6: [
+    { id: 's6_1', zh: '你怎么看待人工智能进入日常生活这件事？', pinyin: 'Nǐ zěnme kàndài réngōng zhìnéng jìnrù rìcháng shēnghuó zhè jiàn shì?', en: 'How do you view AI becoming part of everyday life?' },
+    { id: 's6_2', zh: '在快节奏的城市生活里，你是如何保持专注和自律的？', pinyin: 'Zài kuài jiézòu de chéngshì shēnghuó lǐ, nǐ shì rúhé bǎochí zhuānzhù hé zìlǜ de?', en: 'How do you stay focused and disciplined in fast-paced city life?' },
+    { id: 's6_3', zh: '你认为远程办公会成为未来的主流吗？它有哪些局限？', pinyin: 'Nǐ rènwéi yuǎnchéng bàngōng huì chéngwéi wèilái de zhǔliú ma? Tā yǒu nǎxiē júxiàn?', en: 'Will remote work become the norm, and what are its limits?' },
+    { id: 's6_4', zh: '在数字化时代，你怎么衡量便利和个人隐私之间的关系？', pinyin: 'Zài shùzìhuà shídài, nǐ zěnme héngliáng biànlì hé gèrén yǐnsī zhījiān de guānxì?', en: 'In a digital age, how do you weigh convenience against personal privacy?' },
+    { id: 's6_5', zh: '说说你住的城市的本土文化，哪些传统最值得传承？', pinyin: 'Shuōshuo nǐ zhù de chéngshì de běntǔ wénhuà, nǎxiē chuántǒng zuì zhídé chuánchéng?', en: "Tell me about your city's local culture — which traditions are worth keeping?" },
+    { id: 's6_6', zh: '如果重新规划自己的生活节奏，你最想改变哪一方面？', pinyin: 'Rúguǒ chóngxīn guīhuà zìjǐ de shēnghuó jiézòu, nǐ zuì xiǎng gǎibiàn nǎ yì fāngmiàn?', en: 'If you redesigned your daily pace of life, what would you change first?' },
+    { id: 's6_7', zh: '你觉得多元文化的环境会怎样塑造一个人的审美和想法？', pinyin: 'Nǐ juéde duōyuán wénhuà de huánjìng huì zěnyàng sùzào yí gè rén de shěnměi hé xiǎngfǎ?', en: "How does a multicultural environment shape someone's taste and outlook?" }
+  ],
+  7: [
+    { id: 's7_1', zh: '从宜居的视角看，一个理想的社区应该具备哪些条件？', pinyin: 'Cóng yíjū de shìjiǎo kàn, yí gè lǐxiǎng de shèqū yīnggāi jùbèi nǎxiē tiáojiàn?', en: 'From a liveability perspective, what makes an ideal neighbourhood?' },
+    { id: 's7_2', zh: '在追求高效率和保持内心从容之间，你是如何权衡利弊的？', pinyin: 'Zài zhuīqiú gāo xiàolǜ hé bǎochí nèixīn cóngróng zhījiān, nǐ shì rúhé quánhéng lìbì de?', en: 'How do you weigh high efficiency against staying calm inside?' },
+    { id: 's7_3', zh: '线上社交越来越普遍，你觉得它给人际关系带来了哪些变化？', pinyin: 'Xiànshàng shèjiāo yuèláiyuè pǔbiàn, nǐ juéde tā gěi rénjì guānxi dàilái le nǎxiē biànhuà?', en: 'As socialising online becomes more common, how has it changed relationships between people?' },
+    { id: 's7_4', zh: '谈谈一部能引发你深度共鸣的作品，它为什么打动了你？', pinyin: 'Tántan yí bù néng yǐnfā nǐ shēndù gòngmíng de zuòpǐn, tā wèi shénme dǎdòng le nǐ?', en: 'Talk about a work that deeply resonated with you, and why it moved you.' },
+    { id: 's7_5', zh: '面对新兴媒介的冲击，你认为深度阅读还有不可取代的价值吗？', pinyin: 'Miànduì xīnxīng méijiè de chōngjī, nǐ rènwéi shēndù yuèdú hái yǒu bùkě qǔdài de jiàzhí ma?', en: 'With new media everywhere, does deep reading still hold irreplaceable value?' },
+    { id: 's7_6', zh: '人工智能发展这么快，你最关注哪一方面的伦理边界？', pinyin: 'Réngōng zhìnéng fāzhǎn zhème kuài, nǐ zuì guānzhù nǎ yì fāngmiàn de lúnlǐ biānjiè?', en: 'With AI moving so fast, which ethical boundary concerns you most?' },
+    { id: 's7_7', zh: '在跨文化交流中，人们怎样才能跨越分歧、达成共识？', pinyin: 'Zài kuà wénhuà jiāoliú zhōng, rénmen zěnyàng cái néng kuàyuè fēnqí, dáchéng gòngshí?', en: 'In cross-cultural exchange, how can people bridge differences and reach consensus?' }
+  ]
+};
 var HELP_BY_MODE = {
   free: {
-    lastLineEn: '"Sounds great! Two bowls of rice and dumplings must have been delicious. Was the food at that restaurant spicy? Did you have green tea or another drink?"',
+    lastLineEn: '"Hi! How have you been lately? Where did you go over the weekend?"',
     suggestions: [
-      { zh: '有点儿辣，可是很好吃，我们喝了绿茶。', pinyin: 'Yǒudiǎnr là, kěshì hěn hǎochī, wǒmen hē le lǜchá.', en: 'A little spicy, but really tasty — we had green tea.' },
-      { zh: '不太辣，我们只喝了水。', pinyin: 'Bú tài là, wǒmen zhǐ hē le shuǐ.', en: 'Not too spicy — we just drank water.' }
+      { zh: '我最近很好，周末去公园玩了。', pinyin: 'Wǒ zuìjìn hěn hǎo, zhōumò qù gōngyuán wán le.', en: "I've been good lately — I went to the park over the weekend." },
+      { zh: '最近有点儿忙，周末在家休息了。', pinyin: 'Zuìjìn yǒudiǎnr máng, zhōumò zài jiā xiūxi le.', en: 'A bit busy lately, so I rested at home over the weekend.' }
+    ]
+  },
+  starter: {
+    suggestions: [
+      { zh: '我先简单介绍一下。', pinyin: 'Wǒ xiān jiǎndān jièshào yíxià.', en: 'Let me give a quick introduction first.' },
+      { zh: '让我想一下怎么说。', pinyin: 'Ràng wǒ xiǎng yíxià zěnme shuō.', en: 'Let me think for a second how to say it.' }
     ]
   },
   dining: {
@@ -313,12 +394,88 @@ class Component extends DCLogic {
     this.cv = null;
     this.stopOrb = null;
     this.audioTimer = null;
+    this.starterTimer = null;
     this.setCanvas = (el) => { this.cv = el; };
-    this.state = { mode: 'agent', showPinyin: true, helpOpen: false, tipOpen: false, playingId: '' };
+    this.state = {
+      mode: TOPIC_ID ? 'agent' : 'user',
+      showPinyin: SESSION_LEVEL <= 4,
+      helpOpen: false,
+      tipOpen: false,
+      playingId: '',
+      starterIdx: 0,
+      typedLen: -1,
+      reducedMotion: false,
+      pickedStarter: null
+    };
     this.togglePinyin = () => this.setState({ showPinyin: !this.state.showPinyin });
     this.toggleHelp = () => this.setState({ helpOpen: !this.state.helpOpen });
     this.toggleTip = () => this.setState({ tipOpen: !this.state.tipOpen });
-    this.toggleMute = () => this.setState({ mode: this.state.mode === 'muted' ? 'user' : 'muted' });
+    this.toggleMute = () => {
+      var nextMode = this.state.mode === 'muted' ? 'user' : 'muted';
+      this.setState({ mode: nextMode });
+      if (nextMode === 'muted') {
+        this.clearStarterTimer();
+      } else {
+        this.startStarterCycle(this.state.starterIdx, nextMode);
+      }
+    };
+    this.pickStarter = () => {
+      var list = CONVERSATION_STARTERS[levelById(SESSION_LEVEL).level] || [];
+      var picked = list.length ? list[this.state.starterIdx % list.length] : null;
+      if (!picked || this.state.pickedStarter) return;
+      this.clearStarterTimer();
+      this.setState({ pickedStarter: picked });
+    };
+  }
+  clearStarterTimer() {
+    if (this.starterTimer) {
+      clearTimeout(this.starterTimer);
+      this.starterTimer = null;
+    }
+  }
+  startStarterCycle(startIdx, activeMode) {
+    var self = this;
+    var topic = TOPIC_ID ? TOPICS.find(function (x) { return x.id === TOPIC_ID; }) || null : null;
+    var modeNow = activeMode || this.state.mode;
+    if (topic || this.state.pickedStarter || modeNow !== 'user') return;
+    var list = CONVERSATION_STARTERS[levelById(SESSION_LEVEL).level] || [];
+    if (!list.length) return;
+    this.clearStarterTimer();
+    var idx = typeof startIdx === 'number' ? startIdx % list.length : this.state.starterIdx % list.length;
+    var reduced = typeof window !== 'undefined' && window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (reduced) {
+      this.setState({ reducedMotion: true, starterIdx: idx, typedLen: -1 });
+      this.starterTimer = setTimeout(function () {
+        if (self.state.pickedStarter || self.state.mode !== 'user') return;
+        self.startStarterCycle((idx + 1) % list.length);
+      }, STARTER_REDUCED_MS);
+      return;
+    }
+    this.setState({ reducedMotion: false, starterIdx: idx, typedLen: 1 });
+    this.stepStarterType(idx, 1);
+  }
+  stepStarterType(idx, len) {
+    var self = this;
+    var list = CONVERSATION_STARTERS[levelById(SESSION_LEVEL).level] || [];
+    if (!list.length || this.state.pickedStarter || this.state.mode !== 'user') return;
+    var safeIdx = idx % list.length;
+    var current = list[safeIdx];
+    this.clearStarterTimer();
+    if (len >= 0 && len < current.zh.length) {
+      this.starterTimer = setTimeout(function () {
+        if (self.state.pickedStarter || self.state.mode !== 'user') return;
+        var nextLen = len + 1;
+        self.setState({ starterIdx: safeIdx, typedLen: nextLen });
+        self.stepStarterType(safeIdx, nextLen);
+      }, STARTER_TYPE_MS);
+    } else {
+      this.starterTimer = setTimeout(function () {
+        if (self.state.pickedStarter || self.state.mode !== 'user') return;
+        var nextIdx = (safeIdx + 1) % list.length;
+        self.setState({ starterIdx: nextIdx, typedLen: 1 });
+        self.stepStarterType(nextIdx, 1);
+      }, STARTER_HOLD_MS);
+    }
   }
   playClip(clipId, slow) {
     var self = this;
@@ -333,21 +490,38 @@ class Component extends DCLogic {
   componentDidMount() {
     var self = this;
     this.stopOrb = mountNeuralOrb(this.cv, 116, function () { return self.state.mode; });
+    this.startStarterCycle(0);
   }
   componentWillUnmount() {
     if (this.stopOrb) this.stopOrb();
-    if (this.audioTimer) clearTimeout(this.audioTimer);
+    if (this.audioTimer) { clearTimeout(this.audioTimer); this.audioTimer = null; }
+    this.clearStarterTimer();
   }
   renderVals() {
     var self = this, st = this.state, m = st.mode;
-    var meta = VOICE_STATES[m] || VOICE_STATES.agent;
+    var meta = VOICE_STATES[m] || VOICE_STATES.user;
     var isMuted = m === 'muted';
     var slowLabelText = fmtRate(SLOW_RATE);
-    var levelLabel = levelById(SESSION_LEVEL).label;
+    var levelDef = levelById(SESSION_LEVEL);
+    var levelLabel = levelDef.label;
     var topic = TOPIC_ID ? TOPICS.find(function (x) { return x.id === TOPIC_ID; }) || null : null;
     var modeKey = topic ? topic.id : 'free';
-    var rawTurns = TRANSCRIPTS[modeKey] || TRANSCRIPTS.free;
-    var helpData = HELP_BY_MODE[modeKey] || HELP_BY_MODE.free;
+    var baseTurns = TRANSCRIPTS[modeKey] || TRANSCRIPTS.free;
+    var rawTurns = !topic && st.pickedStarter
+      ? baseTurns.concat([{ id: 'starter_' + st.pickedStarter.id, speaker: 'agent', zh: st.pickedStarter.zh, pinyin: st.pickedStarter.pinyin }])
+      : baseTurns;
+    var helpData = !topic && st.pickedStarter
+      ? { lastLineEn: '"' + st.pickedStarter.en + '"', suggestions: HELP_BY_MODE.starter.suggestions }
+      : (HELP_BY_MODE[modeKey] || HELP_BY_MODE.free);
+    var starterList = CONVERSATION_STARTERS[levelDef.level] || [];
+    var currentStarter = starterList.length ? starterList[st.starterIdx % starterList.length] : null;
+    var showStarters = !topic && !st.pickedStarter && m === 'user' && !!currentStarter;
+    var starterComplete = !currentStarter || st.typedLen < 0 || st.typedLen >= currentStarter.zh.length;
+    var starterZh = !currentStarter ? '' : (starterComplete ? currentStarter.zh : currentStarter.zh.slice(0, st.typedLen));
+    var showCaret = showStarters && !st.reducedMotion && st.typedLen >= 0;
+    var starterAria = currentStarter
+      ? 'Talk about: ' + currentStarter.en.replace(/\.$/, '') + ' — ' + currentStarter.zh + (st.showPinyin ? ' (' + currentStarter.pinyin + ')' : '')
+      : '';
     var turns = rawTurns.map(function (t, idx) {
       var isAgent = t.speaker === 'agent';
       var isLatest = idx === rawTurns.length - 1;
@@ -385,6 +559,7 @@ class Component extends DCLogic {
       toggleHelp: this.toggleHelp,
       toggleTip: this.toggleTip,
       toggleMute: this.toggleMute,
+      pickStarter: this.pickStarter,
       hasTopic: !!topic,
       isFreeChat: !topic,
       levelLabel: levelLabel,
@@ -392,6 +567,13 @@ class Component extends DCLogic {
       topicZh: topic ? topic.zh : '',
       headerSub: topic ? topic.pinyin + ' · ' + levelLabel + ' · ' + ELAPSED_TIME : 'Xiǎoyǎ · ' + ELAPSED_TIME,
       turns: turns,
+      showStarters: showStarters,
+      starterAria: starterAria,
+      starterZh: starterZh,
+      showCaret: showCaret,
+      starterPinyin: currentStarter ? currentStarter.pinyin : '',
+      starterEn: currentStarter ? currentStarter.en : '',
+      starterSubOpacity: starterComplete ? 1 : 0,
       showPinyin: st.showPinyin,
       pinyinAria: st.showPinyin ? 'Hide pinyin in transcript' : 'Show pinyin in transcript',
       pinyinBg: st.showPinyin ? '#FFFFFF' : 'rgba(255,255,255,0.65)',

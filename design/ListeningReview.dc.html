@@ -34,12 +34,15 @@ a{color:#178067}a:hover{color:#11614E}
 <span style="font-size: 10px; font-weight: 600; color: #146E58">{{scorePct}}</span>
 </div>
 <div style="display: flex; flex-direction: column; gap: 4px; flex-grow: 1; min-width: 0">
-<h1 style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 20px; font-weight: 600; line-height: 1.15">Good listening!</h1>
+<h1 style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 20px; font-weight: 600; line-height: 1.15">{{resultHeading}}</h1>
 <span style="font-size: 12.5px; color: #6B6680">{{clipSubtitle}}</span>
 <sc-if value="{{hasMissed}}" hint-placeholder-val="{{ true }}">
 <div style="display: flex; flex-wrap: wrap; gap: 6px; margin-top: 2px">
 <span style="font-size: 11px; font-weight: 600; color: #B83B33; background: #FFEAE4; padding: 3px 8px; border-radius: 8px">{{missedBadge}}</span>
 </div>
+</sc-if>
+<sc-if value="{{isPerfect}}" hint-placeholder-val="{{ false }}">
+<span style="font-size: 11.5px; font-weight: 500; color: #146E58; margin-top: 2px">{{scheduleText}}</span>
 </sc-if>
 </div>
 </section>
@@ -50,9 +53,11 @@ a{color:#178067}a:hover{color:#11614E}
 <span style="font-size: 11px; font-weight: 600; color: #146E58">{{replayStatus}}</span>
 </div>
 
-<div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; flex-shrink: 0">
+<div style="display: grid; grid-template-columns: repeat({{toolbarCols}}, minmax(0, 1fr)); gap: 6px; flex-shrink: 0">
+<sc-if value="{{hasMissed}}" hint-placeholder-val="{{ true }}">
 <button type="button" onClick="{{showAll}}" aria-pressed="{{isAll}}" style="height: 44px; border-radius: 12px; border: 1.5px solid {{allBorder}}; background: {{allBg}}; font: 600 12px Inter, sans-serif; color: {{allColor}}; cursor: pointer">{{allLabel}}</button>
 <button type="button" onClick="{{showMissed}}" aria-pressed="{{isMissedOnly}}" style="height: 44px; border-radius: 12px; border: 1.5px solid {{missedBorder}}; background: {{missedBg}}; font: 600 12px Inter, sans-serif; color: {{missedColor}}; cursor: pointer">{{missedLabel}}</button>
+</sc-if>
 <button type="button" onClick="{{toggleEnglish}}" aria-expanded="{{englishOpen}}" aria-controls="review-transcript" style="height: 44px; border-radius: 12px; border: 1.5px solid {{enBorder}}; background: {{enBg}}; font: 600 12px Inter, sans-serif; color: {{enColor}}; display: flex; align-items: center; justify-content: center; gap: 5px; cursor: pointer">
 <span>English</span>
 <svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="transform: {{englishChevron}}; transition: transform .15s ease; flex-shrink: 0"><path d="M6 9l6 6 6-6"></path></svg>
@@ -99,7 +104,7 @@ a{color:#178067}a:hover{color:#11614E}
 </section>
 
 <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-top: auto; flex-shrink: 0">
-<a href="Listening.dc.html" style="height: 54px; border-radius: 18px; background: rgba(255,255,255,.92); border: 1.5px solid #CBEADF; color: #2A2640; text-decoration: none; display: flex; align-items: center; justify-content: center; font: 600 15px Inter, sans-serif">All clips</a>
+<a href="Listening.dc.html" style="height: 54px; border-radius: 18px; background: rgba(255,255,255,.92); border: 1.5px solid #CBEADF; color: #2A2640; text-decoration: none; display: flex; align-items: center; justify-content: center; font: 600 15px Inter, sans-serif">{{secondaryCtaLabel}}</a>
 <a href="ListeningPlayer.dc.html" style="height: 54px; border-radius: 18px; background: #157A62; color: #FFFFFF; text-decoration: none; display: flex; align-items: center; justify-content: center; font: 600 15px Inter, sans-serif; box-shadow: 0 6px 18px rgba(21,122,98,.24)">Listen again</a>
 </div>
 
@@ -257,7 +262,9 @@ class Component extends DCLogic {
     this.timer = null;
     this.state = { missedOnly: false, englishOpen: false, activeLine: null };
     this.showAll = () => this.setState({ missedOnly: false });
-    this.showMissed = () => this.setState({ missedOnly: true });
+    this.showMissed = () => {
+      if (ATTEMPT.missedQuestionIds.length > 0) this.setState({ missedOnly: true });
+    };
     this.toggleEnglish = () => this.setState({ englishOpen: !this.state.englishOpen });
   }
   stopTimer() {
@@ -289,10 +296,14 @@ class Component extends DCLogic {
     });
     var totalQ = CLIP.questions.length;
     var missedCount = ATTEMPT.missedQuestionIds.length;
+    var hasMissed = missedCount > 0;
+    var missedOnly = hasMissed && st.missedOnly;
     var score = totalQ - missedCount;
     var rating = listeningRating(ATTEMPT);
     var nextSrs = srsSchedule(ATTEMPT.priorSrs, rating);
-    var scheduleText = 'Added to missed-clip review · due ' + formatDue(nextSrs.intervalDays);
+    var scheduleText = hasMissed
+      ? ('Added to missed-clip review · due ' + formatDue(nextSrs.intervalDays))
+      : ('Scheduled for review · due ' + formatDue(nextSrs.intervalDays));
 
     var enriched = CLIP.lines.map(function (ln) {
       var missQ = missedByLine[ln.id] || null;
@@ -313,7 +324,7 @@ class Component extends DCLogic {
       };
     });
 
-    var visible = st.missedOnly ? enriched.filter(function (row) { return row.missed; }) : enriched;
+    var visible = missedOnly ? enriched.filter(function (row) { return row.missed; }) : enriched;
     var lines = visible.map(function (row) {
       var ln = row.ln;
       var playing = st.activeLine === ln.id;
@@ -347,27 +358,32 @@ class Component extends DCLogic {
 
     return {
       headerLabel: 'REVIEW · ' + CLIP_LEVEL_LABEL,
+      resultHeading: hasMissed ? 'Good listening!' : 'Perfect listening!',
       scoreText: score + '/' + totalQ,
       scorePct: Math.round((score / totalQ) * 100) + '%',
       clipSubtitle: CLIP.titleEn + ' · ' + CLIP.titleZh + ' (' + CLIP.titlePinyin + ')',
-      hasMissed: missedCount > 0,
+      hasMissed: hasMissed,
+      isPerfect: !hasMissed,
+      scheduleText: scheduleText,
       missedBadge: plural(missedCount, 'phrase') + ' missed',
+      toolbarCols: hasMissed ? 3 : 1,
       allLabel: 'All (' + CLIP.lines.length + ')',
       missedLabel: 'Missed (' + missedCount + ')',
+      secondaryCtaLabel: hasMissed ? 'All clips' : 'Next clip',
       lines: lines,
       showAll: this.showAll,
       showMissed: this.showMissed,
       toggleEnglish: this.toggleEnglish,
-      isAll: !st.missedOnly,
-      isMissedOnly: st.missedOnly,
+      isAll: !missedOnly,
+      isMissedOnly: missedOnly,
       englishOpen: st.englishOpen,
       englishChevron: st.englishOpen ? 'rotate(180deg)' : 'none',
-      allBg: !st.missedOnly ? '#E3F7EF' : '#FFFFFF',
-      allBorder: !st.missedOnly ? '#1F9E80' : '#DCECE5',
-      allColor: !st.missedOnly ? '#146E58' : '#6B6680',
-      missedBg: st.missedOnly ? '#FFEAE4' : '#FFFFFF',
-      missedBorder: st.missedOnly ? '#D14A3E' : '#DCECE5',
-      missedColor: st.missedOnly ? '#B83B33' : '#6B6680',
+      allBg: !missedOnly ? '#E3F7EF' : '#FFFFFF',
+      allBorder: !missedOnly ? '#1F9E80' : '#DCECE5',
+      allColor: !missedOnly ? '#146E58' : '#6B6680',
+      missedBg: missedOnly ? '#FFEAE4' : '#FFFFFF',
+      missedBorder: missedOnly ? '#D14A3E' : '#DCECE5',
+      missedColor: missedOnly ? '#B83B33' : '#6B6680',
       enBg: st.englishOpen ? '#E3F7EF' : '#FFFFFF',
       enBorder: st.englishOpen ? '#1F9E80' : '#DCECE5',
       enColor: st.englishOpen ? '#146E58' : '#6B6680',

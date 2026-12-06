@@ -118,12 +118,13 @@ Vocabulary-specific interaction rules on top of `docs/srs.md`:
   - **Already know:** Enters via `srs.schedule(new, 'easy')` (`reps = 1`, `intervalDays = 4`, `ease = 2.65`) due **in 4 days**—exact match to rating a new item `Easy` in `docs/srs.md`.
 - **Due-date wording (`srs.formatDue`):** Every screen computes intervals from `srsSchedule` (returning full `{ reps, intervalDays, ease, lapses }`) and formats them with one shared helper: `tomorrow` / `in N days` inline, capitalised to `Tomorrow` / `In N days` in pills and buttons.
 - **Entering SRS from Saved words:** Words saved from Talk To Me or Test Me start as new items (`reps = 0`, `intervalDays = 0`, `ease = 2.5`) in the **Saved** list until studied in `VocabularyLearn`.
-- **Word Quiz (`VocabularyQuiz` & `VocabularyQuizResults`) and SRS:**
+- **Word Quiz (`VocabularyQuiz` & `VocabularyQuizResults`) and SRS (shared rule in `docs/srs.md`):**
   - A word quiz is **practice, not a spaced-repetition review**.
-  - **Correct answer:** leaves the word's SRS schedule untouched (`reps`, `intervalDays`, `ease`, `lapses`, and `dueAt` do not change).
-  - **Missed word:** becomes **due today** (`dueAt = now`) unless it is already due (`dueAt <= now`), without recording an `Again` rating or incrementing `lapses`. Tapping **Review these** on `VocabularyQuizResults` opens `VocabularyReview` with those missed words brought to the front so the learner performs true active recall and updates the SRS schedule through the shared rating bar in `docs/srs.md`.
+  - **Eligible words:** an unseen word (`new`) is never quizzed—only words the learner has already met in their review queue are eligible.
+  - **Correct answer:** changes nothing (`reps`, `intervalDays`, `ease`, `lapses`, and `dueAt` stay untouched).
+  - **Missed word:** gets `dueAt = now` (unless already due, `dueAt <= now`), with `reps`, `ease`, and `lapses` (and `intervalDays`) untouched—no `Again` rating is recorded. Tapping **Review these** on `VocabularyQuizResults` opens `VocabularyReview` with those missed words brought to the front so the learner performs true active recall and updates the SRS schedule through the shared rating bar in `docs/srs.md`.
   - Leaving a quiz mid-round discards the unfinished round without changing any due dates.
-  - `VocabularyQuizResults` states this rule in one short line (*"Practice only — correct words stay on schedule; missed words are due today."*).
+  - `VocabularyQuizResults` states only what is true for the round: *"Practice only — correct words stay on schedule; missed words are due today."* when some words were missed (or *"Practice only — missed words are due today."* if none were right), and *"Practice only — your review schedule stays the same."* on a clean sweep.
 - **Status enum & shared tones:** Item status uses the shared lowercase enum `'new' | 'learning' | 'due' | 'mistake' | 'mastered'` (`docs/code-standards.md`, `srs.status`): `mistake` (red, last rated Again/Hard), `due` (amber), `learning` (blue), `mastered` (green, `intervalDays >= 21`), `new` (neutral). Rating pills use the shared 4-colour spectrum (`again` red, `hard` amber, `good` green, `easy` blue) proposed for `theme.ratingTone` across all sections.
 
 ---
@@ -149,7 +150,7 @@ Main.dc.html (Home)
 ### 5.1 `design/Vocabulary.dc.html` — Entry Screen
 - **Header:** 44px round white back button → `Main.dc.html`, section title (`词汇 · cíhuì` / `Vocabulary`), and interactive `HSK 3 ▾` level selector pill powered by the shared `LEVELS` config (`level: 1..7`, cumulative counts `300 / 500 / 1,000 / 2,000 / 3,600 / 5,400 / 11,000`). For the sample HSK 3 learner (`highest_unlocked_level = 3`), **HSK 1–3 are selectable** and **HSK 4–7–9 are locked** (using `lockHint`). Tapping a locked level keeps practice locked and displays a dismissible banner linking to `TestMe.dc.html` (and, for HSK 4, a read-only `Preview HSK 4` link to `ProfilePreview.dc.html`).
 - **Segmented Tabs (`Today` | `Saved` | `Browse`):**
-  - **Today tab (default, fits cleanly on 390 × 844 with no scroll):**
+  - **Today tab (default; fits on 390 × 844 with no scroll, and scrolls cleanly via `overflow-y: auto` when a locked-level notice is open):**
     1. **Review due words** hero card: dynamic due count (`5 DUE`), one merged subtitle combining overdue, due-today and estimated minutes (`1 overdue · 4 due today · ~2 min`, or `All caught up for today` when 0 due), and `Start review` → `VocabularyReview.dc.html`. No exam-part chip or eyebrow.
     2. **Today's new words** card: concise topic-range subtitle (`Daily Life to Nature`), dynamic daily goal pill (`0 / 5`), 5 preview tiles in V2 curriculum order (`过去`, `见面`, `字典`, `决定`, `环境` for HSK 3, matching `VocabularyLearn.dc.html`), and dynamic `Learn 5 new words` CTA → `VocabularyLearn.dc.html`. No `"CURRICULUM ORDER"` eyebrow.
     3. **Word quiz · 15 words** row: one compact clickable card (`Multiple choice · Chinese ↔ English`) linking straight to `VocabularyQuiz.dc.html` — no extra tab and no settings gate before starting.
@@ -191,7 +192,7 @@ Main.dc.html (Home)
 ### 5.5 `design/VocabularyQuiz.dc.html` — 15-Word Multiple-Choice Quiz
 - **Header:** 44px round white back button → `Vocabulary.dc.html`, `WORD QUIZ` label, progress counter (`1 / 15` … `15 / 15`), and blue progress bar.
 - **Controls Row (light, no pre-start settings screen):**
-  - One two-option direction switcher (`中文 → EN` default | `EN → 中文`, `aria-label`s `"Chinese to English"` and `"English to Chinese"`). Switching before answering question 1 applies immediately; switching mid-round takes effect from the next question (confirmed with a one-line status note) while the score carries on.
+  - One two-option direction switcher (`中文 → EN` default | `EN → 中文`, `aria-label`s `"Chinese to English"` and `"English to Chinese"`). Switching before answering question 1 applies immediately; switching mid-round takes effect from the next question (confirmed with a one-line status note) while the score carries on. On the last question, the switch keeps showing the active direction and tapping the other direction shows `"Applies to your next round"` (so the next round via **Play again** starts in it).
   - One compact `Pinyin on` / `Pinyin off` toggle button (`aria-pressed`). When off, pinyin hides on the prompt (`中文 → EN`) and on the Chinese options (`EN → 中文`) until an option is tapped, then reveals automatically in the feedback.
 - **Prompt & 4 Options:**
   - **Chinese → English (`中文 → EN`, default):** Large simplified hanzi (`52px`) + tone-marked pinyin (when enabled) + HSK level badge (`HSK 3`, `HSK 2`, `HSK 1`) and live right count; 4 option buttons (`A–D`, ≥ 56px tall, each with an `aria-label`) showing short, unambiguous English glosses.
@@ -207,7 +208,7 @@ Main.dc.html (Home)
 
 ### 5.6 `design/VocabularyQuizResults.dc.html` — Quiz Results
 - **Header:** Back → `Vocabulary.dc.html`, `WORD QUIZ`, completed bar (`15 / 15`).
-- **Score Card:** Calm completion header with score tile (`11 / 15`, computed from `QUIZ_RESULT.total - QUIZ_RESULT.missed.length`), summary subtitle (`11 right · 4 missed`), and one-line SRS note (*"Practice only — correct words stay on schedule; missed words are due today."*).
+- **Score Card:** Calm completion header with score tile (`11 / 15`, computed from `QUIZ_RESULT.total - QUIZ_RESULT.missed.length`), summary subtitle (`11 right · 4 missed`), and a result-specific one-line SRS note (*"Practice only — correct words stay on schedule; missed words are due today."* when some words were missed, *"Practice only — missed words are due today."* if none were right, or *"Practice only — your review schedule stays the same."* on a clean sweep).
 - **Missed Words List:** Single list (`MISSED WORDS (4)`) consistent with `VocabularyQuiz.dc.html`'s 15-word fixture (`坚持`, `行李`, `习惯`, `照顾`), showing hanzi, tone-marked pinyin, curated English meaning, and a 44px `Listen` button per row. When 0 words are missed (`15 / 15`), shows a calm `"No missed words"` state instead.
 - **Actions:**
   - **Review these** (primary blue button, shown when `missed.length > 0`) → `VocabularyReview.dc.html`, bringing the missed words to the front of spaced review as due today.
@@ -276,7 +277,7 @@ All audio will be produced from the product owner's **ElevenLabs** account. No a
 8. **Leaving mid-session:** In `VocabularyReview` and `VocabularyLearn`, each rating or decision persists immediately; tapping Back returns to `Vocabulary.dc.html` without losing progress. In `VocabularyQuiz`, leaving mid-round discards the unfinished practice round without modifying any word's SRS due date.
 9. **Word quiz with fewer than 15 eligible words:** If a learner has met between `4` and `14` words at `level <= N`, the quiz runs a shorter round with all available eligible words (updating the row subtitle and header total to `N words`). If a brand-new learner has met fewer than `4` words, the `"Word quiz"` row is hidden on the Today tab until they finish their first 5 words in `VocabularyLearn` (so the quiz never tests unseen words or repeats options).
 10. **Word quiz with fewer than 3 valid distractors:** When the same-level, same-POS pool cannot supply 3 non-synonym distractors with distinct English glosses, the selector relaxes **POS matching first** (keeping the same HSK level band), then relaxes the **level band** to adjacent lower unlocked levels (`level - 1`, never above the learner's active level). It **never** relaxes the no-synonym / unambiguous-gloss rule; if a word still cannot form 3 valid distractors, that word is skipped for the round.
-11. **Word quiz clean sweep (`15 / 15`):** `VocabularyQuizResults` hides **Review these**, displays a calm `"No missed words"` confirmation, leaves every SRS schedule unchanged, and promotes **Play again** to the primary button.
+11. **Word quiz clean sweep (`15 / 15`):** `VocabularyQuizResults` hides **Review these**, shows *"Practice only — your review schedule stays the same."* in the score card above a calm `"No missed words"` confirmation (without repeating the schedule note), leaves every SRS schedule unchanged, and promotes **Play again** to the primary button.
 
 ---
 

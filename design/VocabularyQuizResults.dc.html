@@ -80,7 +80,7 @@ a{color:#1E5C99}a:hover{color:#164575}
 <svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#156642" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg>
 </div>
 <span style="font-family: 'Space Grotesk', Inter, sans-serif; font-size: 18px; font-weight: 600; color: #2A2640">No missed words</span>
-<span style="font-size: 13px; color: #55516A; line-height: 1.4">Every word in this round was answered right. Your review schedule stays unchanged.</span>
+<span style="font-size: 13px; color: #55516A; line-height: 1.4">Every word in this round was answered right.</span>
 </section>
 </sc-if>
 
@@ -161,7 +161,11 @@ class Component extends DCLogic {
       resultSubtitle: hasMissed
         ? (correctCount + ' right · ' + missedCount + ' missed')
         : (total + ' of ' + total + ' right'),
-      srsRuleLine: 'Practice only — correct words stay on schedule; missed words are due today.',
+      srsRuleLine: !hasMissed
+        ? 'Practice only — your review schedule stays the same.'
+        : (correctCount > 0
+          ? 'Practice only — correct words stay on schedule; missed words are due today.'
+          : 'Practice only — missed words are due today.'),
       hasMissed: hasMissed,
       isPerfect: !hasMissed,
       missedHeading: 'MISSED WORDS (' + missedCount + ')',

@@ -38,8 +38,8 @@ a{color:#1E5C99}a:hover{color:#164575}
 
 <div style="display: flex; align-items: center; gap: 8px; flex-shrink: 0">
 <div role="group" aria-label="Quiz direction" style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 3px; background: rgba(255,255,255,0.68); border-radius: 14px; padding: 3px; flex-grow: 1">
-<button type="button" onClick="{{pickZhToEn}}" aria-pressed="{{isNextZhToEn}}" aria-label="Chinese to English" style="height: 44px; border: 0; border-radius: 11px; background: {{zhEnBg}}; color: {{zhEnColor}}; font: 600 12.5px Inter, sans-serif; cursor: pointer; box-shadow: {{zhEnShadow}}">中文 → EN</button>
-<button type="button" onClick="{{pickEnToZh}}" aria-pressed="{{isNextEnToZh}}" aria-label="English to Chinese" style="height: 44px; border: 0; border-radius: 11px; background: {{enZhBg}}; color: {{enZhColor}}; font: 600 12.5px Inter, sans-serif; cursor: pointer; box-shadow: {{enZhShadow}}">EN → 中文</button>
+<button type="button" onClick="{{pickZhToEn}}" aria-pressed="{{isShownZhToEn}}" aria-label="Chinese to English" style="height: 44px; border: 0; border-radius: 11px; background: {{zhEnBg}}; color: {{zhEnColor}}; font: 600 12.5px Inter, sans-serif; cursor: pointer; box-shadow: {{zhEnShadow}}">中文 → EN</button>
+<button type="button" onClick="{{pickEnToZh}}" aria-pressed="{{isShownEnToZh}}" aria-label="English to Chinese" style="height: 44px; border: 0; border-radius: 11px; background: {{enZhBg}}; color: {{enZhColor}}; font: 600 12.5px Inter, sans-serif; cursor: pointer; box-shadow: {{enZhShadow}}">EN → 中文</button>
 </div>
 <button type="button" onClick="{{togglePinyin}}" aria-pressed="{{showPinyin}}" aria-label="{{pinyinBtnAria}}" style="height: 50px; padding: 0 13px; flex-shrink: 0; border-radius: 14px; border: 1.5px solid {{pinyinBorder}}; background: {{pinyinBg}}; color: {{pinyinColor}}; font: 600 12.5px Inter, sans-serif; cursor: pointer; display: flex; align-items: center; gap: 5px">{{pinyinBtnLabel}}</button>
 </div>
@@ -306,7 +306,7 @@ class Component extends DCLogic {
   }
   setDirection(dir) {
     var st = this.state;
-    // Before answering question 1, apply immediately; mid-round, apply from the next question.
+    // Before answering question 1, apply immediately; mid-round, queue for the next question (or next round on the last question).
     if (st.idx === 0 && st.picked === null) {
       this.setState({ activeDir: dir, nextDir: dir });
     } else {
@@ -359,8 +359,13 @@ class Component extends DCLogic {
     var isZhPrompt = st.activeDir === 'zh-en';
     var isEnPrompt = !isZhPrompt;
     var isNextZhToEn = st.nextDir === 'zh-en';
-    var isNextEnToZh = !isNextZhToEn;
-    var hasPendingDir = !isLast && st.nextDir !== st.activeDir;
+    // On the last question, keep the switch showing the active direction and note that a tap applies to the next round.
+    var isShownZhToEn = isLast ? isZhPrompt : isNextZhToEn;
+    var isShownEnToZh = !isShownZhToEn;
+    var hasPendingDir = st.nextDir !== st.activeDir;
+    var pendingDirNote = isLast
+      ? 'Applies to your next round'
+      : ('Switches to ' + (isNextZhToEn ? '中文 → EN' : 'EN → 中文') + ' from next question');
     var wordLv = levelById(q.level);
 
     var options = q.options.map(function (opt, i) {
@@ -413,14 +418,14 @@ class Component extends DCLogic {
     return {
       progressText: (st.idx + 1) + ' / ' + total,
       progressPct: Math.round(((st.idx + 1) / total) * 100),
-      isNextZhToEn: isNextZhToEn,
-      isNextEnToZh: isNextEnToZh,
-      zhEnBg: isNextZhToEn ? '#FFFFFF' : 'transparent',
-      enZhBg: isNextEnToZh ? '#FFFFFF' : 'transparent',
-      zhEnColor: isNextZhToEn ? '#1E5C99' : '#55516A',
-      enZhColor: isNextEnToZh ? '#1E5C99' : '#55516A',
-      zhEnShadow: isNextZhToEn ? '0 2px 8px rgba(47,124,196,.12)' : 'none',
-      enZhShadow: isNextEnToZh ? '0 2px 8px rgba(47,124,196,.12)' : 'none',
+      isShownZhToEn: isShownZhToEn,
+      isShownEnToZh: isShownEnToZh,
+      zhEnBg: isShownZhToEn ? '#FFFFFF' : 'transparent',
+      enZhBg: isShownEnToZh ? '#FFFFFF' : 'transparent',
+      zhEnColor: isShownZhToEn ? '#1E5C99' : '#55516A',
+      enZhColor: isShownEnToZh ? '#1E5C99' : '#55516A',
+      zhEnShadow: isShownZhToEn ? '0 2px 8px rgba(47,124,196,.12)' : 'none',
+      enZhShadow: isShownEnToZh ? '0 2px 8px rgba(47,124,196,.12)' : 'none',
       pickZhToEn: this.pickZhToEn,
       pickEnToZh: this.pickEnToZh,
       showPinyin: st.showPinyin,
@@ -431,7 +436,7 @@ class Component extends DCLogic {
       pinyinColor: st.showPinyin ? '#1E5C99' : '#55516A',
       togglePinyin: this.togglePinyin,
       hasPendingDir: hasPendingDir,
-      pendingDirNote: 'Switches to ' + (isNextZhToEn ? '中文 → EN' : 'EN → 中文') + ' from next question',
+      pendingDirNote: pendingDirNote,
       wordLevelLabel: wordLv.label,
       promptMeta: promptMeta,
       isZhPrompt: isZhPrompt,

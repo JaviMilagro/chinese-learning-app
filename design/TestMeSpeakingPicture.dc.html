@@ -227,6 +227,10 @@ a{color:#5B4FD9}a:hover{color:#3F35A8}
 </x-dc>
 <script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
 var SPEAKING_LEVEL = 3; // session fixture: set by TestMe.dc.html
+// HSK 7–9 has no separate speaking test (speaking is inside the HSK 7–9 exam).
+function speakingTitleOf(level) {
+  return level === 7 ? 'HSK 7–9 Speaking' : ('HSK Speaking ' + level);
+}
 var PICTURE_ITEMS = [
   { id: 1, bg: '#EAF4FF', border: '#DCE7F5', aria: 'Two friends jogging along a sunny autumn park path, one wearing headphones listening to music' },
   { id: 2, bg: '#FFF3E4', border: '#EED9BF', aria: 'Family eating dumplings and rice at a restaurant table' },
@@ -386,7 +390,7 @@ class Component extends DCLogic {
     var isDone = st.phase === 'done';
     var isFirst = st.idx === 0;
     var secLeft = remainingSeconds(st.deadline, st.now);
-    var speakingLabel = 'HSK Speaking ' + (SPEAKING_LEVEL === 7 ? '7–9' : SPEAKING_LEVEL);
+    var speakingLabel = speakingTitleOf(SPEAKING_LEVEL);
     return {
       speakingLabel: speakingLabel,
       partsNavAria: speakingLabel + ' parts',

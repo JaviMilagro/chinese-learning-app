@@ -437,6 +437,10 @@ function sumMinutes(secs, transferMin) {
 function examSummary(secs, transferMin) {
   return sumItems(secs) + ' questions · ~' + sumMinutes(secs, transferMin) + ' min';
 }
+// HSK 7–9 has no separate speaking test (speaking is inside the HSK 7–9 exam).
+function speakingTitleOf(level) {
+  return level === 7 ? 'HSK 7–9 Speaking' : ('HSK Speaking ' + level);
+}
 function speakingSummary(sp) {
   if (!sp.hasTest) return '';
   return sp.parts.length + (sp.parts.length === 1 ? ' part' : ' parts') + ' · ~' + sp.minutes + ' min · ' + sp.parts.join(', ');
@@ -486,7 +490,7 @@ class Component extends DCLogic {
     var fullSub = examSummary(bp.sections, bp.transferMin);
     var miniSub = examSummary(bp.miniSections, 0);
     var speakingInMain = bp.sections.some(function (s) { return s.id === 'S'; });
-    var speakingTitle = sp.hasTest ? (speakingInMain ? (lvObj.label + ' Speaking') : ('HSK Speaking ' + lvObj.level)) : '';
+    var speakingTitle = sp.hasTest ? speakingTitleOf(lvObj.level) : '';
     var speakingNote = sp.hasTest
       ? (speakingInMain ? ('Speaking tasks included inside the ' + lvObj.label + ' exam.') : ('Timed speaking practice mirroring the separate ' + speakingTitle + ' test.'))
       : '';

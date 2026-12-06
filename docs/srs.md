@@ -50,5 +50,6 @@ An item is **mastered** once `intervalDays ≥ 21`. A mastered item rated Again 
   - Easy: all correct at normal speed with the transcript hidden, or in Exam conditions.
 - **Vocabulary Learn:** "Already know" rates the new word Easy (4 days, `ease` 2.65). "Add to review" records no rating: the word stays a new item (`reps = 0`, `ease` 2.5) and is first shown in Review tomorrow.
 - **Test Me and Talk To Me:** items sent to review start as new items (`reps = 0`) in the section that receives them (see `docs/fix-round-1.md`).
+- **Vocabulary Word quiz:** practice, not a review, so it records no rating. A missed word is pulled forward to `dueAt = now` (unless it is already due); `reps`, `intervalDays`, `ease` and `lapses` stay as they are, and the next real review rates it as usual. A correct answer changes nothing. The quiz only uses words the learner has already met, so an unseen word is never quizzed and never scheduled by it.
 
 Items rated Again or Hard go into that section's "mistakes" list until they are next rated Good or Easy.

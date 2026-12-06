@@ -150,6 +150,7 @@ function mockSectionById(id) {
 function countHanzi(s) {
   return (s || '').replace(/[^\u4e00-\u9fff]/g, '').length;
 }
+// reachable only when LAST_MOCK has a Writing section: TestMeMockResults guards the link with hasWriting
 var WRITING_SCORE = mockSectionById('W').score;
 var TASKS = {
   sent: {

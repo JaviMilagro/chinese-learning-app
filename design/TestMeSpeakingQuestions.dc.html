@@ -89,6 +89,10 @@ a{color:#5B4FD9}a:hover{color:#3F35A8}
 </x-dc>
 <script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
 var SPEAKING_LEVEL = 3; // session fixture: set by TestMe.dc.html
+// HSK 7–9 has no separate speaking test (speaking is inside the HSK 7–9 exam).
+function speakingTitleOf(level) {
+  return level === 7 ? 'HSK 7–9 Speaking' : ('HSK Speaking ' + level);
+}
 var QUESTIONS = [
   { id: 1, prompt: '你最喜欢哪个季节？为什么？请说一说你在这个季节常做什么。' },
   { id: 2, prompt: '周末你喜欢在家休息，还是和朋友出去运动？为什么？' }
@@ -288,7 +292,7 @@ class Component extends DCLogic {
     var prepUrgent = prepLeft <= RED_SECONDS;
     var nextNum = ((st.idx + 1) % QUESTIONS.length) + 1;
     var switchQLabel = (st.idx < QUESTIONS.length - 1 ? 'Next: Question ' : 'Back to Question ') + nextNum + ' of ' + QUESTIONS.length;
-    var speakingLabel = 'HSK Speaking ' + (SPEAKING_LEVEL === 7 ? '7–9' : SPEAKING_LEVEL);
+    var speakingLabel = speakingTitleOf(SPEAKING_LEVEL);
     return {
       speakingLabel: speakingLabel,
       partsNavAria: speakingLabel + ' parts',
