@@ -142,52 +142,85 @@ var LEVELS = [
 ];
 var TOPIC_ID = null; // session fixture: set by TalkToMe.dc.html (null = free chat)
 var SESSION_LEVEL = 3; // session fixture: set by TalkToMe.dc.html
-var DURATION_LABEL = '3m 40s';
+var ELAPSED_SEC = 220; // session fixture: set by TalkToMeLive.dc.html
 var SLOW_RATE = 0.75;
 var BASE_AUDIO_MS = 1600;
 var TOPICS = [
   { id: 'dining', zh: '点菜和外卖', pinyin: 'diǎncài hé wàimài', title: 'Ordering food & takeout', scene: 'Look over the menu and order lunch at a restaurant.', targetGrammarIds: ['G3-013', 'G3-029', 'G3-082'] }
 ];
-var TAKEAWAYS = {
-  free: 'Nice 4-minute chat — you talked about your weekend meal and handled follow-up questions naturally.',
-  dining: 'Nice 4-minute chat — you ordered food, picked a drink, and handled follow-up questions.'
-};
+function topicById(id) {
+  if (id === null) return null;
+  var hit = TOPICS.find(function (t) { return t.id === id; });
+  if (!hit) throw new Error('Unknown topic: ' + id);
+  return hit;
+}
+var TOPIC = topicById(TOPIC_ID);
+var MODE_KEY = TOPIC ? TOPIC.id : 'free';
 var REASON_LABELS = {
   asr_uncertain: 'Speech recognition unsure',
   used_help: 'Used English help',
   hesitated: 'Paused mid-sentence'
 };
 // grammarIds stay in data only, never rendered to the learner
-var GRAMMAR_USED = [
-  { grammarId: 'G3-082', pattern: '先……，再/然后…… (xiān…, zài/ránhòu…)', note: 'Used smoothly: 我们先看菜单，然后点了饺子 (wǒmen xiān kàn càidān, ránhòu diǎn le jiǎozi).' },
-  { grammarId: 'G3-029', pattern: '或者 (huòzhě)', note: 'Understood and answered the drink choice naturally.' }
-];
-var FIXES_BY_MODE = {
-  free: [
-    { id: 'fix1', wrongZh: '两个米饭', wrongPy: 'liǎng gè mǐfàn', rightZh: '两碗米饭', rightPy: 'liǎng wǎn mǐfàn', note: 'Use 碗 (wǎn, bowl) instead of 个 (gè) for bowls of rice.', grammarId: 'G3-013' },
-    { id: 'fix2', wrongZh: '那家饭馆的菜不很辣', wrongPy: 'nà jiā fànguǎn de cài bù hěn là', rightZh: '那家饭馆的菜不太辣', rightPy: 'nà jiā fànguǎn de cài bú tài là', note: 'In speech, 不太 (bú tài) is the natural way to say "not very"; 不很 sounds stiff.', grammarId: 'G1-015' }
-  ],
-  dining: [
-    { id: 'fix1', wrongZh: '两个米饭', wrongPy: 'liǎng gè mǐfàn', rightZh: '两碗米饭', rightPy: 'liǎng wǎn mǐfàn', note: 'Use 碗 (wǎn, bowl) instead of 个 (gè) for bowls of rice.', grammarId: 'G3-013' },
-    { id: 'fix2', wrongZh: '我不要很辣', wrongPy: 'wǒ búyào hěn là', rightZh: '不要太辣', rightPy: 'búyào tài là', note: 'Use 太 (tài, too) after 不要 (búyào) for "not too spicy".', grammarId: 'G1-015' }
-  ]
+var FEEDBACK_BY_MODE = {
+  free: {
+    takeaway: 'Nice chat — you talked about your weekend meal and handled follow-up questions naturally.',
+    fixes: [
+      { id: 'fix1', wrongZh: '点了两个米饭', wrongPy: 'diǎn le liǎng gè mǐfàn', rightZh: '点了两碗米饭', rightPy: 'diǎn le liǎng wǎn mǐfàn', note: 'Use 碗 (wǎn, bowl) instead of 个 (gè) for bowls of rice.', grammarId: 'G3-013' },
+      { id: 'fix2', wrongZh: '那家饭馆的菜不很辣', wrongPy: 'nà jiā fànguǎn de cài bù hěn là', rightZh: '那家饭馆的菜不太辣', rightPy: 'nà jiā fànguǎn de cài bú tài là', note: 'In speech, 不太 (bú tài) is the natural way to say "not very"; 不很 sounds stiff.', grammarId: 'G1-015' }
+    ],
+    grammarUsed: [
+      { grammarId: 'G3-082', pattern: '先……，再/然后…… (xiān…, zài/ránhòu…)', note: 'Used smoothly: 我们先看菜单，然后点了饺子 (wǒmen xiān kàn càidān, ránhòu diǎn le jiǎozi).' },
+      { grammarId: 'G2-026', pattern: '跟…… (gēn…)', note: 'Used naturally for who you went with: 周末我跟朋友去了一家新饭馆 (zhōumò wǒ gēn péngyou qù le yì jiā xīn fànguǎn).' }
+    ],
+    practicePhrases: [
+      { id: 'pr1', word: '饭馆', pinyin: 'fànguǎn', reasonTag: 'asr_uncertain', note: 'Restaurant — needed a second try to transcribe.' },
+      { id: 'pr2', word: '菜单', pinyin: 'càidān', reasonTag: 'used_help', note: 'Menu — looked up during the chat.' }
+    ],
+    words: [
+      { word: '辣', pinyin: 'là', meanings: ['spicy, hot'], level: 4 },
+      { word: '菜单', pinyin: 'càidān', meanings: ['menu'], level: 3 },
+      { word: '碗', pinyin: 'wǎn', meanings: ['bowl (also measure word)'], level: 3, grammarId: 'G3-013' },
+      { word: '周末', pinyin: 'zhōumò', meanings: ['weekend'], level: 3 }
+    ]
+  },
+  dining: {
+    takeaway: 'Nice chat — you ordered food, picked a drink, and handled follow-up questions.',
+    fixes: [
+      { id: 'dfix1', wrongZh: '两个米饭', wrongPy: 'liǎng gè mǐfàn', rightZh: '两碗米饭', rightPy: 'liǎng wǎn mǐfàn', note: 'Use 碗 (wǎn, bowl) instead of 个 (gè) for bowls of rice.', grammarId: 'G3-013' },
+      { id: 'dfix2', wrongZh: '我不要很辣', wrongPy: 'wǒ búyào hěn là', rightZh: '不要太辣', rightPy: 'búyào tài là', note: 'Use 太 (tài, too) after 不要 (búyào) for "not too spicy".', grammarId: 'G1-015' }
+    ],
+    grammarUsed: [
+      { grammarId: 'G3-082', pattern: '先……，再/然后…… (xiān…, zài/ránhòu…)', note: 'Used smoothly: 我先看菜单，然后要十个饺子 (wǒ xiān kàn càidān, ránhòu yào shí gè jiǎozi).' },
+      { grammarId: 'G3-029', pattern: '或者 (huòzhě)', note: 'Understood and answered the drink choice naturally.' }
+    ],
+    practicePhrases: [
+      { id: 'dpr1', word: '饺子', pinyin: 'jiǎozi', reasonTag: 'asr_uncertain', note: 'Dumplings — needed a second try to transcribe.' },
+      { id: 'dpr2', word: '饮料', pinyin: 'yǐnliào', reasonTag: 'used_help', note: 'Drink — looked up when choosing a beverage.' }
+    ],
+    words: [
+      { word: '辣', pinyin: 'là', meanings: ['spicy, hot'], level: 4 },
+      { word: '菜单', pinyin: 'càidān', meanings: ['menu'], level: 3 },
+      { word: '碗', pinyin: 'wǎn', meanings: ['bowl (also measure word)'], level: 3, grammarId: 'G3-013' },
+      { word: '饮料', pinyin: 'yǐnliào', meanings: ['beverage, drink'], level: 3 }
+    ]
+  }
 };
-var PRACTICE_PHRASES = [
-  { id: 'pr1', word: '饺子', pinyin: 'jiǎozi', reasonTag: 'asr_uncertain', note: 'Dumplings — needed a second try to transcribe.' },
-  { id: 'pr2', word: '菜单', pinyin: 'càidān', reasonTag: 'used_help', note: 'Menu — looked up during the chat.' }
-];
-var FEEDBACK_WORDS = [
-  { word: '辣', pinyin: 'là', meanings: ['spicy, hot'], level: 4 },
-  { word: '菜单', pinyin: 'càidān', meanings: ['menu'], level: 3 },
-  { word: '碗', pinyin: 'wǎn', meanings: ['bowl (also measure word)'], level: 3, grammarId: 'G3-013' },
-  { word: '饮料', pinyin: 'yǐnliào', meanings: ['beverage, drink'], level: 3 }
-];
+var FEEDBACK = FEEDBACK_BY_MODE[MODE_KEY];
+var GRAMMAR_USED = FEEDBACK.grammarUsed;
+var FIXES = FEEDBACK.fixes;
+var PRACTICE_PHRASES = FEEDBACK.practicePhrases;
+var FEEDBACK_WORDS = FEEDBACK.words;
 function levelById(id) {
   var hit = LEVELS.find(function (l) { return l.level === id; });
   if (!hit) throw new Error('Unknown HSK level: ' + id);
   return hit;
 }
 function fmtRate(r) { return r + '×'; }
+function formatDuration(sec) {
+  var m = Math.floor(sec / 60), s = sec % 60;
+  return m + ':' + (s < 10 ? '0' : '') + s;
+}
 function plural(n, singular) { return n + ' ' + (n === 1 ? singular : singular + 's'); }
 
 class Component extends DCLogic {
@@ -224,18 +257,16 @@ class Component extends DCLogic {
   renderVals() {
     var self = this, st = this.state;
     var levelLabel = levelById(SESSION_LEVEL).label;
-    var topic = TOPIC_ID ? TOPICS.find(function (x) { return x.id === TOPIC_ID; }) || null : null;
-    var headerSub = topic
-      ? topic.title + ' · ' + topic.zh + ' (' + topic.pinyin + ') · ' + DURATION_LABEL
-      : '小雅 (Xiǎoyǎ) · ' + levelLabel + ' · ' + DURATION_LABEL;
-    var modeKey = topic ? topic.id : 'free';
-    var takeaway = TAKEAWAYS[modeKey] || TAKEAWAYS.free;
-    var activeFixes = FIXES_BY_MODE[modeKey] || FIXES_BY_MODE.free;
+    var durationLabel = formatDuration(ELAPSED_SEC);
+    var headerSub = TOPIC
+      ? TOPIC.title + ' · ' + TOPIC.zh + ' (' + TOPIC.pinyin + ') · ' + durationLabel
+      : '小雅 (Xiǎoyǎ) · ' + levelLabel + ' · ' + durationLabel;
+    var takeaway = FEEDBACK.takeaway;
     var slowTag = fmtRate(SLOW_RATE);
     var grammarUsed = GRAMMAR_USED.map(function (g) {
       return { pattern: g.pattern, note: g.note };
     });
-    var fixes = activeFixes.map(function (f) {
+    var fixes = FIXES.map(function (f) {
       var on = st.playingId === f.id;
       return {
         wrongZh: f.wrongZh, wrongPy: f.wrongPy, rightZh: f.rightZh, rightPy: f.rightPy,
@@ -286,7 +317,7 @@ class Component extends DCLogic {
       headerSub: headerSub,
       takeaway: takeaway,
       slowTag: slowTag,
-      fixCount: fixes.length,
+      fixCount: FIXES.length,
       fixes: fixes,
       words: words,
       selectedCount: count,

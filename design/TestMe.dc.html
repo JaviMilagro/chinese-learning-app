@@ -412,14 +412,27 @@ var EXAM_BLUEPRINTS = {
 };
 // HSK Speaking per level (docs/test-me-speaking.md §3.1). The spec documents only the total time, so parts carry no minutes.
 var SPEAKING_BLUEPRINTS = {
-  1: { hasTest: false, minutes: null, parts: [] },
-  2: { hasTest: false, minutes: null, parts: [] },
-  3: { hasTest: true, minutes: 15, parts: ['Listen & repeat', 'Pictures', 'Questions'] },
-  4: { hasTest: true, minutes: 20, parts: ['Listen & retell', 'Pictures', 'Questions'] },
-  5: { hasTest: true, minutes: 23, parts: ['Listen & retell', 'Pictures', 'Questions'] },
-  6: { hasTest: true, minutes: 23, parts: ['Listen & retell', 'Pictures', 'Questions'] },
-  7: { hasTest: true, minutes: 20, parts: ['Role task', 'Listen & answer', 'Opinion'] }
+  1: { hasTest: false, minutes: null },
+  2: { hasTest: false, minutes: null },
+  3: { hasTest: true, minutes: 15 },
+  4: { hasTest: true, minutes: 20 },
+  5: { hasTest: true, minutes: 23 },
+  6: { hasTest: true, minutes: 23 },
+  7: { hasTest: true, minutes: 20 }
 };
+// HSK Speaking part names per level (docs/test-me-speaking.md §3.1).
+var SPEAKING_PARTS = {
+  3: ['Listen & repeat', 'Pictures', 'Questions'],
+  4: ['Listen & retell', 'Pictures', 'Questions'],
+  5: ['Listen & retell', 'Pictures', 'Questions'],
+  6: ['Listen & retell', 'Pictures', 'Questions'],
+  7: ['Role task', 'Listen & answer', 'Opinion']
+};
+function speakingPartsOf(level) {
+  var parts = SPEAKING_PARTS[level];
+  if (!parts) throw new Error('No speaking test for HSK level: ' + level);
+  return parts;
+}
 var LAST_MOCK = {
   level: 3,
   sections: [
@@ -441,9 +454,10 @@ function examSummary(secs, transferMin) {
 function speakingTitleOf(level) {
   return level === 7 ? 'HSK 7–9 Speaking' : ('HSK Speaking ' + level);
 }
-function speakingSummary(sp) {
+function speakingSummary(sp, level) {
   if (!sp.hasTest) return '';
-  return sp.parts.length + (sp.parts.length === 1 ? ' part' : ' parts') + ' · ~' + sp.minutes + ' min · ' + sp.parts.join(', ');
+  var parts = speakingPartsOf(level);
+  return parts.length + (parts.length === 1 ? ' part' : ' parts') + ' · ~' + sp.minutes + ' min · ' + parts.join(', ');
 }
 function fmtCount(n) {
   return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
@@ -588,7 +602,7 @@ class Component extends DCLogic {
       hasSpeakingTest: sp.hasTest,
       noSpeakingTest: !sp.hasTest,
       speakingTitle: speakingTitle,
-      speakingSummary: speakingSummary(sp),
+      speakingSummary: speakingSummary(sp, lvObj.level),
       speakingNote: speakingNote
     };
   }

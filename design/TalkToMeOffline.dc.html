@@ -85,10 +85,18 @@ var LEVELS = [
 ];
 var TOPIC_ID = null; // session fixture: set by TalkToMe.dc.html (null = free chat)
 var SESSION_LEVEL = 3; // session fixture: set by TalkToMe.dc.html
-var ELAPSED_TIME = '02:18';
+var ELAPSED_SEC = 138; // session fixture: set by TalkToMeLive.dc.html
 var TOPICS = [
   { id: 'dining', zh: '点菜和外卖', pinyin: 'diǎncài hé wàimài', title: 'Ordering food & takeout', scene: 'Look over the menu and order lunch at a restaurant.', targetGrammarIds: ['G3-013', 'G3-029', 'G3-082'] }
 ];
+function topicById(id) {
+  if (id === null) return null;
+  var hit = TOPICS.find(function (t) { return t.id === id; });
+  if (!hit) throw new Error('Unknown topic: ' + id);
+  return hit;
+}
+var TOPIC = topicById(TOPIC_ID);
+var MODE_KEY = TOPIC ? TOPIC.id : 'free';
 var SAVED_TURNS = { // session fixture: set by TalkToMeLive.dc.html
   free: [
     { speaker: 'agent', zh: '你好！最近怎么样？周末去哪儿玩了？', pinyin: 'Nǐ hǎo! Zuìjìn zěnmeyàng? Zhōumò qù nǎr wán le?' },
@@ -106,6 +114,10 @@ var SAVED_TURNS = { // session fixture: set by TalkToMeLive.dc.html
   ]
 };
 function plural(n, singular) { return n + ' ' + (n === 1 ? singular : singular + 's'); }
+function formatDuration(sec) {
+  var m = Math.floor(sec / 60), s = sec % 60;
+  return m + ':' + (s < 10 ? '0' : '') + s;
+}
 function levelById(id) {
   var hit = LEVELS.find(function (l) { return l.level === id; });
   if (!hit) throw new Error('Unknown HSK level: ' + id);
@@ -197,18 +209,18 @@ class Component extends DCLogic {
   componentWillUnmount() { if (this.stopOrb) this.stopOrb(); }
   renderVals() {
     var levelLabel = levelById(SESSION_LEVEL).label;
-    var topic = TOPIC_ID ? TOPICS.find(function (x) { return x.id === TOPIC_ID; }) || null : null;
-    var turns = SAVED_TURNS[topic ? topic.id : 'free'] || SAVED_TURNS.free;
+    var durationLabel = formatDuration(ELAPSED_SEC);
+    var turns = SAVED_TURNS[MODE_KEY];
     var lastTurn = turns.length ? turns[turns.length - 1] : { zh: '', pinyin: '' };
     var learnerTurns = turns.filter(function (t) { return t.speaker === 'user'; }).length;
     return {
       setCanvas: this.setCanvas,
-      hasTopic: !!topic,
-      isFreeChat: !topic,
+      hasTopic: !!TOPIC,
+      isFreeChat: !TOPIC,
       levelLabel: levelLabel,
-      topicTitle: topic ? topic.title : '',
-      topicZh: topic ? topic.zh : '',
-      headerSub: topic ? topic.pinyin + ' · ' + levelLabel + ' · ' + ELAPSED_TIME : 'Xiǎoyǎ · ' + ELAPSED_TIME,
+      topicTitle: TOPIC ? TOPIC.title : '',
+      topicZh: TOPIC ? TOPIC.zh : '',
+      headerSub: TOPIC ? TOPIC.pinyin + ' · ' + levelLabel + ' · ' + durationLabel : 'Xiǎoyǎ · ' + durationLabel,
       keptTurnsText: plural(turns.length, 'turn').toUpperCase() + ' KEPT',
       lastTurnZh: lastTurn.zh,
       lastTurnPinyin: lastTurn.pinyin,

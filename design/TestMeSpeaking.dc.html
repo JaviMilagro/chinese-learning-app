@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>Test Me · HSK Speaking 3 Part 1</title>
+<title>Test Me · HSK Speaking Part 1</title>
 <script src="./support.js"></script>
 </head>
 <body>
@@ -35,9 +35,9 @@ a{color:#5B4FD9}a:hover{color:#3F35A8}
 </header>
 
 <nav aria-label="{{partsNavAria}}" style="flex-shrink: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px">
-<span aria-current="step" style="height: 44px; border-radius: 12px; background: #5B4FD9; color: #FFFFFF; font-size: 11.5px; font-weight: 600; display: flex; align-items: center; justify-content: center">1 · Repeat</span>
-<a href="TestMeSpeakingPicture.dc.html" style="height: 44px; border-radius: 12px; background: rgba(255,255,255,0.82); border: 1px solid #DFDCF5; color: #57526B; text-decoration: none; font-size: 11.5px; font-weight: 600; display: flex; align-items: center; justify-content: center">2 · Picture</a>
-<a href="TestMeSpeakingQuestions.dc.html" style="height: 44px; border-radius: 12px; background: rgba(255,255,255,0.82); border: 1px solid #DFDCF5; color: #57526B; text-decoration: none; font-size: 11.5px; font-weight: 600; display: flex; align-items: center; justify-content: center">3 · Questions</a>
+<span aria-current="step" style="height: 44px; padding: 0 6px; border-radius: 12px; background: #5B4FD9; color: #FFFFFF; font-size: 11px; font-weight: 600; line-height: 1.2; text-align: center; display: flex; align-items: center; justify-content: center">{{part1Nav}}</span>
+<a href="TestMeSpeakingPicture.dc.html" style="height: 44px; padding: 0 6px; border-radius: 12px; background: rgba(255,255,255,0.82); border: 1px solid #DFDCF5; color: #57526B; text-decoration: none; font-size: 11px; font-weight: 600; line-height: 1.2; text-align: center; display: flex; align-items: center; justify-content: center">{{part2Nav}}</a>
+<a href="TestMeSpeakingQuestions.dc.html" style="height: 44px; padding: 0 6px; border-radius: 12px; background: rgba(255,255,255,0.82); border: 1px solid #DFDCF5; color: #57526B; text-decoration: none; font-size: 11px; font-weight: 600; line-height: 1.2; text-align: center; display: flex; align-items: center; justify-content: center">{{part3Nav}}</a>
 </nav>
 
 <section style="background: #FFFFFF; border-radius: 24px; border: 1.5px solid #CFC8F7; padding: 15px 16px; display: flex; flex-direction: column; gap: 11px; box-shadow: 0 8px 24px rgba(91,79,217,.10)">
@@ -85,7 +85,7 @@ a{color:#5B4FD9}a:hover{color:#3F35A8}
 <button type="button" onClick="{{nextItem}}" style="height: 48px; flex-grow: 1; border-radius: 15px; border: 1.5px solid #CFC8F7; background: #FFFFFF; color: #5B4FD9; font: 600 13.5px Inter, sans-serif; cursor: pointer">{{nextItemLabel}}</button>
 </div>
 
-<a href="TestMeSpeakingPicture.dc.html" style="flex-shrink: 0; height: 50px; border-radius: 16px; background: linear-gradient(135deg, #6A5AE0 0%, #3B74D8 100%); color: #FFFFFF; text-decoration: none; display: flex; align-items: center; justify-content: center; font: 600 14.5px Inter, sans-serif; box-shadow: 0 8px 18px rgba(91,79,217,.22)">Next: Part 2 · Describe a picture →</a>
+<a href="TestMeSpeakingPicture.dc.html" style="flex-shrink: 0; height: 50px; border-radius: 16px; background: linear-gradient(135deg, #6A5AE0 0%, #3B74D8 100%); color: #FFFFFF; text-decoration: none; display: flex; align-items: center; justify-content: center; font: 600 14.5px Inter, sans-serif; box-shadow: 0 8px 18px rgba(91,79,217,.22)">{{nextPartLabel}}</a>
 </div>
 </x-dc>
 <script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
@@ -93,6 +93,19 @@ var SPEAKING_LEVEL = 3; // session fixture: set by TestMe.dc.html
 // HSK 7–9 has no separate speaking test (speaking is inside the HSK 7–9 exam).
 function speakingTitleOf(level) {
   return level === 7 ? 'HSK 7–9 Speaking' : ('HSK Speaking ' + level);
+}
+// HSK Speaking part names per level (docs/test-me-speaking.md §3.1).
+var SPEAKING_PARTS = {
+  3: ['Listen & repeat', 'Pictures', 'Questions'],
+  4: ['Listen & retell', 'Pictures', 'Questions'],
+  5: ['Listen & retell', 'Pictures', 'Questions'],
+  6: ['Listen & retell', 'Pictures', 'Questions'],
+  7: ['Role task', 'Listen & answer', 'Opinion']
+};
+function speakingPartsOf(level) {
+  var parts = SPEAKING_PARTS[level];
+  if (!parts) throw new Error('No speaking test for HSK level: ' + level);
+  return parts;
 }
 var REPEAT_ITEMS = [
   { id: 1, grammarId: 'G3-067' },
@@ -272,9 +285,14 @@ class Component extends DCLogic {
     var isFirst = st.idx === 0;
     var secLeft = remainingSeconds(st.deadline, st.now);
     var speakingLabel = speakingTitleOf(SPEAKING_LEVEL);
+    var parts = speakingPartsOf(SPEAKING_LEVEL);
     return {
       speakingLabel: speakingLabel,
       partsNavAria: speakingLabel + ' parts',
+      part1Nav: '1 · ' + parts[0],
+      part2Nav: '2 · ' + parts[1],
+      part3Nav: '3 · ' + parts[2],
+      nextPartLabel: 'Next: Part 2 · ' + parts[1] + ' →',
       setCanvas: this.setCanvas,
       playPrompt: this.playPrompt,
       toggleRecord: this.toggleRecord,

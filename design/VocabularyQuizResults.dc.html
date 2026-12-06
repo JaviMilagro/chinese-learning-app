@@ -97,6 +97,7 @@ a{color:#1E5C99}a:hover{color:#164575}
 </div>
 </x-dc>
 <script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+var BASE_AUDIO_MS = 1200;
 // session fixture: set by VocabularyQuiz.dc.html (4 missed words from the 15-word quiz fixture)
 var QUIZ_RESULT = {
   total: 15,
@@ -128,7 +129,7 @@ class Component extends DCLogic {
     this.audioTimer = setTimeout(function () {
       self.audioTimer = null;
       self.setState({ playing: '' });
-    }, 1200);
+    }, BASE_AUDIO_MS);
   }
   renderVals() {
     var self = this, st = this.state;
@@ -157,7 +158,9 @@ class Component extends DCLogic {
     return {
       progressText: total + ' / ' + total,
       scoreText: correctCount + ' / ' + total,
-      resultHeading: hasMissed ? 'Nice work!' : 'Clean sweep!',
+      resultHeading: !hasMissed
+        ? 'Clean sweep!'
+        : (correctCount * 5 >= total * 3 ? 'Nice work!' : 'Round complete'),
       resultSubtitle: hasMissed
         ? (correctCount + ' right · ' + missedCount + ' missed')
         : (total + ' of ' + total + ' right'),

@@ -88,11 +88,11 @@ a{color:#5B4FD9}a:hover{color:#3F35A8}
 
 <sc-if value="{{t.hasTip}}" hint-placeholder-val="{{ true }}">
 <div style="width: 100%; box-sizing: border-box; background: rgba(255,255,255,0.94); border: 1px solid #D9D4FA; border-left: 3.5px solid #5B4FD9; border-radius: 14px; overflow: hidden">
-<button type="button" onClick="{{toggleTip}}" aria-expanded="{{tipOpen}}" aria-controls="{{t.tipPanelId}}" style="width: 100%; min-height: 44px; box-sizing: border-box; border: 0; background: transparent; padding: 8px 11px; display: flex; align-items: center; justify-content: space-between; gap: 8px; cursor: pointer; text-align: left">
+<button type="button" onClick="{{t.toggleTip}}" aria-expanded="{{t.tipOpen}}" aria-controls="{{t.tipPanelId}}" style="width: 100%; min-height: 44px; box-sizing: border-box; border: 0; background: transparent; padding: 8px 11px; display: flex; align-items: center; justify-content: space-between; gap: 8px; cursor: pointer; text-align: left">
 <span style="font-size: 12.5px; color: #2A2640; line-height: 1.3; min-width: 0"><strong style="font-weight: 600; color: #5B4FD9">Tip:</strong> <strong style="font-family: 'Noto Sans SC', sans-serif; font-weight: 600; color: #177860">{{t.tipFixZh}}</strong> <span style="color: #5B4FD9">({{t.tipFixPinyin}})</span></span>
-<svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#5B4FD9" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink: 0; transform: {{tipChevron}}; transition: transform .15s"><path d="M6 9l6 6 6-6"></path></svg>
+<svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#5B4FD9" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink: 0; transform: {{t.tipChevron}}; transition: transform .15s"><path d="M6 9l6 6 6-6"></path></svg>
 </button>
-<sc-if value="{{tipOpen}}" hint-placeholder-val="{{ false }}">
+<sc-if value="{{t.tipOpen}}" hint-placeholder-val="{{ false }}">
 <div id="{{t.tipPanelId}}" style="padding: 0 11px 10px; font-size: 12px; color: #6B6680; line-height: 1.4">{{t.tipNote}}</div>
 </sc-if>
 </div>
@@ -173,7 +173,7 @@ var LEVELS = [
 ];
 var TOPIC_ID = null; // session fixture: set by TalkToMe.dc.html (null = free chat)
 var SESSION_LEVEL = 3; // session fixture: set by TalkToMe.dc.html
-var ELAPSED_TIME = TOPIC_ID ? '01:24' : '00:08';
+var ELAPSED_SEC = 8; // demo fixture: elapsed seconds of the live call
 var SLOW_RATE = 0.75;
 var BASE_AUDIO_MS = 1600;
 var STARTER_TYPE_MS = 75;
@@ -185,9 +185,21 @@ function levelById(id) {
   return hit;
 }
 function fmtRate(r) { return r + '×'; }
+function formatDuration(sec) {
+  var m = Math.floor(sec / 60), s = sec % 60;
+  return m + ':' + (s < 10 ? '0' : '') + s;
+}
 var TOPICS = [
   { id: 'dining', zh: '点菜和外卖', pinyin: 'diǎncài hé wàimài', title: 'Ordering food & takeout', scene: 'Look over the menu and order lunch at a restaurant.', targetGrammarIds: ['G3-013', 'G3-029', 'G3-082'] }
 ];
+function topicById(id) {
+  if (id === null) return null;
+  var hit = TOPICS.find(function (t) { return t.id === id; });
+  if (!hit) throw new Error('Unknown topic: ' + id);
+  return hit;
+}
+var TOPIC = topicById(TOPIC_ID);
+var MODE_KEY = TOPIC ? TOPIC.id : 'free';
 var VOICE_STATES = {
   agent:    { label: 'Tutor speaking',   dot: '#5B4FD9', color: '#453AB8', border: '#D4CEFA', shadow: '0 10px 34px rgba(91,79,217,.28)', anim: 'live-dot' },
   user:     { label: 'Listening to you', dot: '#1F9E80', color: '#177860', border: '#BDEBD9', shadow: '0 10px 34px rgba(31,158,128,.26)', anim: 'live-dot' },
@@ -388,6 +400,11 @@ function mountNeuralOrb(cv, size, getMode) {
   return function () { cancelAnimationFrame(raf); };
 }
 
+var STARTERS = CONVERSATION_STARTERS[levelById(SESSION_LEVEL).level];
+function canCycle(st) {
+  return !TOPIC && !st.starterPicked && st.mode === 'user';
+}
+
 class Component extends DCLogic {
   constructor(p) {
     super(p);
@@ -395,37 +412,34 @@ class Component extends DCLogic {
     this.stopOrb = null;
     this.audioTimer = null;
     this.starterTimer = null;
+    this.motionMql = null;
+    this.onMotionChange = null;
+    this.reducedMotion = false;
+    this.unmounted = false;
     this.setCanvas = (el) => { this.cv = el; };
     this.state = {
-      mode: TOPIC_ID ? 'agent' : 'user',
+      mode: TOPIC ? 'agent' : 'user',
       showPinyin: SESSION_LEVEL <= 4,
       helpOpen: false,
-      tipOpen: false,
+      tipOpenId: null,
       playingId: '',
       starterIdx: 0,
-      typedLen: -1,
-      reducedMotion: false,
-      pickedStarter: null
+      typedLen: STARTERS[0].zh.length,
+      starterPicked: false
     };
     this.togglePinyin = () => this.setState({ showPinyin: !this.state.showPinyin });
     this.toggleHelp = () => this.setState({ helpOpen: !this.state.helpOpen });
-    this.toggleTip = () => this.setState({ tipOpen: !this.state.tipOpen });
-    this.toggleMute = () => {
-      var nextMode = this.state.mode === 'muted' ? 'user' : 'muted';
-      this.setState({ mode: nextMode });
-      if (nextMode === 'muted') {
-        this.clearStarterTimer();
-      } else {
-        this.startStarterCycle(this.state.starterIdx, nextMode);
-      }
-    };
-    this.pickStarter = () => {
-      var list = CONVERSATION_STARTERS[levelById(SESSION_LEVEL).level] || [];
-      var picked = list.length ? list[this.state.starterIdx % list.length] : null;
-      if (!picked || this.state.pickedStarter) return;
-      this.clearStarterTimer();
-      this.setState({ pickedStarter: picked });
-    };
+    this.toggleMute = () => this.setState(function (prev) {
+      return { mode: prev.mode === 'muted' ? 'user' : 'muted' };
+    });
+    this.pickStarter = () => this.setState(function (prev) {
+      return prev.starterPicked ? null : { starterPicked: true };
+    });
+  }
+  toggleTip(id) {
+    this.setState(function (prev) {
+      return { tipOpenId: prev.tipOpenId === id ? null : id };
+    });
   }
   clearStarterTimer() {
     if (this.starterTimer) {
@@ -433,49 +447,30 @@ class Component extends DCLogic {
       this.starterTimer = null;
     }
   }
-  startStarterCycle(startIdx, activeMode) {
+  scheduleStarterTick(st) {
     var self = this;
-    var topic = TOPIC_ID ? TOPICS.find(function (x) { return x.id === TOPIC_ID; }) || null : null;
-    var modeNow = activeMode || this.state.mode;
-    if (topic || this.state.pickedStarter || modeNow !== 'user') return;
-    var list = CONVERSATION_STARTERS[levelById(SESSION_LEVEL).level] || [];
-    if (!list.length) return;
     this.clearStarterTimer();
-    var idx = typeof startIdx === 'number' ? startIdx % list.length : this.state.starterIdx % list.length;
-    var reduced = typeof window !== 'undefined' && window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (reduced) {
-      this.setState({ reducedMotion: true, starterIdx: idx, typedLen: -1 });
-      this.starterTimer = setTimeout(function () {
-        if (self.state.pickedStarter || self.state.mode !== 'user') return;
-        self.startStarterCycle((idx + 1) % list.length);
-      }, STARTER_REDUCED_MS);
-      return;
-    }
-    this.setState({ reducedMotion: false, starterIdx: idx, typedLen: 1 });
-    this.stepStarterType(idx, 1);
-  }
-  stepStarterType(idx, len) {
-    var self = this;
-    var list = CONVERSATION_STARTERS[levelById(SESSION_LEVEL).level] || [];
-    if (!list.length || this.state.pickedStarter || this.state.mode !== 'user') return;
-    var safeIdx = idx % list.length;
-    var current = list[safeIdx];
-    this.clearStarterTimer();
-    if (len >= 0 && len < current.zh.length) {
-      this.starterTimer = setTimeout(function () {
-        if (self.state.pickedStarter || self.state.mode !== 'user') return;
-        var nextLen = len + 1;
-        self.setState({ starterIdx: safeIdx, typedLen: nextLen });
-        self.stepStarterType(safeIdx, nextLen);
-      }, STARTER_TYPE_MS);
-    } else {
-      this.starterTimer = setTimeout(function () {
-        if (self.state.pickedStarter || self.state.mode !== 'user') return;
-        var nextIdx = (safeIdx + 1) % list.length;
-        self.setState({ starterIdx: nextIdx, typedLen: 1 });
-        self.stepStarterType(nextIdx, 1);
-      }, STARTER_HOLD_MS);
-    }
+    if (this.unmounted || !canCycle(st)) return;
+    var current = STARTERS[st.starterIdx];
+    var delay = this.reducedMotion
+      ? STARTER_REDUCED_MS
+      : (st.typedLen < current.zh.length ? STARTER_TYPE_MS : STARTER_HOLD_MS);
+    this.starterTimer = setTimeout(function () {
+      self.starterTimer = null;
+      if (self.unmounted || !canCycle(self.state)) return;
+      var cur = STARTERS[self.state.starterIdx];
+      if (!self.reducedMotion && self.state.typedLen < cur.zh.length) {
+        self.setState(function (prev) {
+          return { typedLen: prev.typedLen + 1 };
+        });
+      } else {
+        var nextIdx = (self.state.starterIdx + 1) % STARTERS.length;
+        self.setState({
+          starterIdx: nextIdx,
+          typedLen: self.reducedMotion ? STARTERS[nextIdx].zh.length : 1
+        });
+      }
+    }, delay);
   }
   playClip(clipId, slow) {
     var self = this;
@@ -490,43 +485,83 @@ class Component extends DCLogic {
   componentDidMount() {
     var self = this;
     this.stopOrb = mountNeuralOrb(this.cv, 116, function () { return self.state.mode; });
-    this.startStarterCycle(0);
+    if (typeof window !== 'undefined' && window.matchMedia) {
+      this.motionMql = window.matchMedia('(prefers-reduced-motion: reduce)');
+      this.reducedMotion = !!this.motionMql.matches;
+      if (this.motionMql.addEventListener) {
+        this.onMotionChange = function (e) {
+          self.reducedMotion = !!e.matches;
+          if (!canCycle(self.state)) return;
+          var curLen = STARTERS[self.state.starterIdx].zh.length;
+          if (self.reducedMotion) {
+            if (self.state.typedLen < curLen) self.setState({ typedLen: curLen });
+            else self.scheduleStarterTick(self.state);
+          } else {
+            if (self.state.typedLen !== 1) self.setState({ typedLen: 1 });
+            else self.scheduleStarterTick(self.state);
+          }
+        };
+        this.motionMql.addEventListener('change', this.onMotionChange);
+      }
+    }
+    if (!canCycle(this.state)) return;
+    if (this.reducedMotion) {
+      this.scheduleStarterTick(this.state);
+    } else {
+      this.setState({ starterIdx: 0, typedLen: 1 });
+    }
+  }
+  componentDidUpdate(prevProps, prevState) {
+    if (this.unmounted) return;
+    var cycleChanged = prevState.mode !== this.state.mode
+      || prevState.starterPicked !== this.state.starterPicked
+      || prevState.starterIdx !== this.state.starterIdx
+      || prevState.typedLen !== this.state.typedLen;
+    if (!cycleChanged) return;
+    if (canCycle(this.state)) {
+      this.scheduleStarterTick(this.state);
+    } else {
+      this.clearStarterTimer();
+    }
   }
   componentWillUnmount() {
+    this.unmounted = true;
     if (this.stopOrb) this.stopOrb();
     if (this.audioTimer) { clearTimeout(this.audioTimer); this.audioTimer = null; }
     this.clearStarterTimer();
+    if (this.motionMql && this.onMotionChange && this.motionMql.removeEventListener) {
+      this.motionMql.removeEventListener('change', this.onMotionChange);
+      this.motionMql = null;
+      this.onMotionChange = null;
+    }
   }
   renderVals() {
     var self = this, st = this.state, m = st.mode;
-    var meta = VOICE_STATES[m] || VOICE_STATES.user;
+    var meta = VOICE_STATES[m];
     var isMuted = m === 'muted';
     var slowLabelText = fmtRate(SLOW_RATE);
-    var levelDef = levelById(SESSION_LEVEL);
-    var levelLabel = levelDef.label;
-    var topic = TOPIC_ID ? TOPICS.find(function (x) { return x.id === TOPIC_ID; }) || null : null;
-    var modeKey = topic ? topic.id : 'free';
-    var baseTurns = TRANSCRIPTS[modeKey] || TRANSCRIPTS.free;
-    var rawTurns = !topic && st.pickedStarter
-      ? baseTurns.concat([{ id: 'starter_' + st.pickedStarter.id, speaker: 'agent', zh: st.pickedStarter.zh, pinyin: st.pickedStarter.pinyin }])
+    var levelLabel = levelById(SESSION_LEVEL).label;
+    var durationLabel = formatDuration(ELAPSED_SEC);
+    var currentStarter = STARTERS[st.starterIdx];
+    var pickedStarter = !TOPIC && st.starterPicked ? currentStarter : null;
+    var baseTurns = TRANSCRIPTS[MODE_KEY];
+    var rawTurns = pickedStarter
+      ? baseTurns.concat([{ id: 'starter_' + pickedStarter.id, speaker: 'agent', zh: pickedStarter.zh, pinyin: pickedStarter.pinyin }])
       : baseTurns;
-    var helpData = !topic && st.pickedStarter
-      ? { lastLineEn: '"' + st.pickedStarter.en + '"', suggestions: HELP_BY_MODE.starter.suggestions }
-      : (HELP_BY_MODE[modeKey] || HELP_BY_MODE.free);
-    var starterList = CONVERSATION_STARTERS[levelDef.level] || [];
-    var currentStarter = starterList.length ? starterList[st.starterIdx % starterList.length] : null;
-    var showStarters = !topic && !st.pickedStarter && m === 'user' && !!currentStarter;
-    var starterComplete = !currentStarter || st.typedLen < 0 || st.typedLen >= currentStarter.zh.length;
-    var starterZh = !currentStarter ? '' : (starterComplete ? currentStarter.zh : currentStarter.zh.slice(0, st.typedLen));
-    var showCaret = showStarters && !st.reducedMotion && st.typedLen >= 0;
-    var starterAria = currentStarter
-      ? 'Talk about: ' + currentStarter.en.replace(/\.$/, '') + ' — ' + currentStarter.zh + (st.showPinyin ? ' (' + currentStarter.pinyin + ')' : '')
-      : '';
+    var helpData = pickedStarter
+      ? { lastLineEn: '"' + pickedStarter.en + '"', suggestions: HELP_BY_MODE.starter.suggestions }
+      : HELP_BY_MODE[MODE_KEY];
+    var showStarters = canCycle(st);
+    var starterComplete = st.typedLen >= currentStarter.zh.length;
+    var starterZh = currentStarter.zh.slice(0, st.typedLen);
+    var showCaret = showStarters && !starterComplete;
+    var starterAria = 'Talk about: ' + currentStarter.en.replace(/\.$/, '') + ' — ' + currentStarter.zh + (st.showPinyin ? ' (' + currentStarter.pinyin + ')' : '');
     var turns = rawTurns.map(function (t, idx) {
       var isAgent = t.speaker === 'agent';
       var isLatest = idx === rawTurns.length - 1;
       var normId = t.id + '_1x', slowId = t.id + '_slow';
       var normOn = st.playingId === normId, slowOn = st.playingId === slowId;
+      var tipOpen = st.tipOpenId === t.id;
       return {
         isAgent: isAgent,
         isUser: !isAgent,
@@ -547,6 +582,9 @@ class Component extends DCLogic {
         slowColor: slowOn ? '#FFFFFF' : '#2F68C4',
         playSlow: function () { self.playClip(slowId, true); },
         hasTip: !!t.tip,
+        tipOpen: tipOpen,
+        tipChevron: tipOpen ? 'rotate(180deg)' : 'none',
+        toggleTip: function () { self.toggleTip(t.id); },
         tipPanelId: t.id + '-tip',
         tipFixZh: t.tip ? t.tip.fixZh : '',
         tipFixPinyin: t.tip ? t.tip.fixPinyin : '',
@@ -557,22 +595,21 @@ class Component extends DCLogic {
       setCanvas: this.setCanvas,
       togglePinyin: this.togglePinyin,
       toggleHelp: this.toggleHelp,
-      toggleTip: this.toggleTip,
       toggleMute: this.toggleMute,
       pickStarter: this.pickStarter,
-      hasTopic: !!topic,
-      isFreeChat: !topic,
+      hasTopic: !!TOPIC,
+      isFreeChat: !TOPIC,
       levelLabel: levelLabel,
-      topicTitle: topic ? topic.title : '',
-      topicZh: topic ? topic.zh : '',
-      headerSub: topic ? topic.pinyin + ' · ' + levelLabel + ' · ' + ELAPSED_TIME : 'Xiǎoyǎ · ' + ELAPSED_TIME,
+      topicTitle: TOPIC ? TOPIC.title : '',
+      topicZh: TOPIC ? TOPIC.zh : '',
+      headerSub: TOPIC ? TOPIC.pinyin + ' · ' + levelLabel + ' · ' + durationLabel : 'Xiǎoyǎ · ' + durationLabel,
       turns: turns,
       showStarters: showStarters,
       starterAria: starterAria,
       starterZh: starterZh,
       showCaret: showCaret,
-      starterPinyin: currentStarter ? currentStarter.pinyin : '',
-      starterEn: currentStarter ? currentStarter.en : '',
+      starterPinyin: currentStarter.pinyin,
+      starterEn: currentStarter.en,
       starterSubOpacity: starterComplete ? 1 : 0,
       showPinyin: st.showPinyin,
       pinyinAria: st.showPinyin ? 'Hide pinyin in transcript' : 'Show pinyin in transcript',
@@ -588,8 +625,6 @@ class Component extends DCLogic {
       stateColor: meta.color,
       stateBorder: meta.border,
       dotClass: meta.anim,
-      tipOpen: st.tipOpen,
-      tipChevron: st.tipOpen ? 'rotate(180deg)' : 'none',
       helpOpen: st.helpOpen,
       helpLastLineEn: helpData.lastLineEn,
       helpSuggestions: helpData.suggestions,

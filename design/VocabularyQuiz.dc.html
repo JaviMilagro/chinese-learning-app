@@ -132,6 +132,8 @@ var LEVELS = [
   { level: 7, label: 'HSK 7–9', words: 11000 }
 ];
 var LETTERS = ['A', 'B', 'C', 'D'];
+var BASE_AUDIO_MS = 1200;
+var QUIZ_DIRECTION = 'zh-en'; // session fixture: set by VocabularyQuiz.dc.html (the direction chosen for the next round)
 
 // 15-word quiz fixture for Maya (HSK 3 learner): 11 HSK 3, 2 HSK 2, 2 HSK 1 words already met.
 // Every word, pinyin and level verified against data/hsk/2025/hsk1..3.json.
@@ -286,12 +288,11 @@ class Component extends DCLogic {
     this.audioTimer = null;
     this.state = {
       idx: 0,
-      activeDir: 'zh-en',
-      nextDir: 'zh-en',
+      activeDir: QUIZ_DIRECTION,
+      nextDir: QUIZ_DIRECTION,
       showPinyin: true,
       picked: null,
       score: 0,
-      answeredCount: 0,
       playing: false
     };
 
@@ -305,13 +306,8 @@ class Component extends DCLogic {
     if (this.audioTimer) { clearTimeout(this.audioTimer); this.audioTimer = null; }
   }
   setDirection(dir) {
-    var st = this.state;
-    // Before answering question 1, apply immediately; mid-round, queue for the next question (or next round on the last question).
-    if (st.idx === 0 && st.picked === null) {
-      this.setState({ activeDir: dir, nextDir: dir });
-    } else {
-      this.setState({ nextDir: dir });
-    }
+    // Always queue for the next question (or next round on the last question) so switching never reveals the current prompt's answer.
+    this.setState({ nextDir: dir });
   }
   toggleAudio() {
     if (this.audioTimer) { clearTimeout(this.audioTimer); this.audioTimer = null; }
@@ -324,7 +320,7 @@ class Component extends DCLogic {
     this.audioTimer = setTimeout(function () {
       self.audioTimer = null;
       self.setState({ playing: false });
-    }, 1200);
+    }, BASE_AUDIO_MS);
   }
   chooseOption(optIdx) {
     var st = this.state;
@@ -333,8 +329,7 @@ class Component extends DCLogic {
     var isRight = optIdx === q.answerIdx;
     this.setState({
       picked: optIdx,
-      score: st.score + (isRight ? 1 : 0),
-      answeredCount: st.answeredCount + 1
+      score: st.score + (isRight ? 1 : 0)
     });
   }
   advance() {
@@ -411,8 +406,9 @@ class Component extends DCLogic {
       };
     });
 
-    var promptMeta = st.answeredCount > 0
-      ? (st.score + ' / ' + st.answeredCount + ' right')
+    var answeredCount = st.idx + (isAnswered ? 1 : 0);
+    var promptMeta = answeredCount > 0
+      ? (st.score + ' / ' + answeredCount + ' right')
       : (isZhPrompt ? 'Pick the English meaning' : 'Pick the Chinese word');
 
     return {

@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>Test Me · HSK Speaking 3 Feedback</title>
+<title>Test Me · HSK Speaking Feedback</title>
 <script src="./support.js"></script>
 </head>
 <body>
@@ -36,7 +36,7 @@ a{color:#5B4FD9}a:hover{color:#3F35A8}
 <span style="font-size: 11px; font-weight: 600; color: #156E58; background: #E4F7EF; padding: 3px 9px; border-radius: 8px">Estimated</span>
 <span style="font-size: 12px; font-weight: 600; color: #178067">{{partsSummary}}</span>
 </div>
-<p style="margin: 0; font-size: 13.5px; color: #2A2640; line-height: 1.45">Clear answers in Parts 1 and 3 — add time or weather details in Part 2.</p>
+<p style="margin: 0; font-size: 13.5px; color: #2A2640; line-height: 1.45">{{summaryNote}}</p>
 <button type="button" onClick="{{toggleParts}}" aria-expanded="{{partsOpen}}" aria-controls="parts-panel" style="min-height: 44px; width: 100%; border-radius: 13px; border: 1px solid #D7F1E6; background: #F8FBF9; padding: 0 12px; display: flex; align-items: center; justify-content: space-between; cursor: pointer; font: 600 13px Inter, sans-serif; color: #178067">
 <span>Part-by-part breakdown ({{partCount}})</span>
 <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#178067" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="transform: {{partsChevron}}; transition: transform .15s"><path d="M6 9l6 6 6-6"></path></svg>
@@ -163,6 +163,19 @@ var SPEAKING_LEVEL = 3; // session fixture: set by TestMe.dc.html
 function speakingTitleOf(level) {
   return level === 7 ? 'HSK 7–9 Speaking' : ('HSK Speaking ' + level);
 }
+// HSK Speaking part names per level (docs/test-me-speaking.md §3.1).
+var SPEAKING_PARTS = {
+  3: ['Listen & repeat', 'Pictures', 'Questions'],
+  4: ['Listen & retell', 'Pictures', 'Questions'],
+  5: ['Listen & retell', 'Pictures', 'Questions'],
+  6: ['Listen & retell', 'Pictures', 'Questions'],
+  7: ['Role task', 'Listen & answer', 'Opinion']
+};
+function speakingPartsOf(level) {
+  var parts = SPEAKING_PARTS[level];
+  if (!parts) throw new Error('No speaking test for HSK level: ' + level);
+  return parts;
+}
 var SLOW_RATE = 0.75;
 var BASE_AUDIO_MS = 1600;
 var REASON_LABELS = {
@@ -170,10 +183,11 @@ var REASON_LABELS = {
   used_help: 'Used English help',
   hesitated: 'Paused mid-sentence'
 };
+var SUMMARY_NOTE = 'Clear answers in Parts 1 and 3 — add time or weather details in Part 2.';
 var PART_CHECKS = [
-  { part: 'Part 1 · Listen & repeat', state: 'done', note: 'Repeated 7 of 8 sentences completely within 10 s, including 把 (bǎ) and 如果……就…… (rúguǒ…jiù…).' },
-  { part: 'Part 2 · Describe a picture', state: 'partly', note: 'Named people and actions clearly in 15 s; add time or weather details to fill out descriptions.' },
-  { part: 'Part 3 · Answer 2 questions', state: 'done', note: 'Gave clear reasons and weekend examples across both 1.5-minute answers.' }
+  { part: 1, state: 'done', note: 'Repeated 7 of 8 sentences completely within 10 s, including 把 (bǎ) and 如果……就…… (rúguǒ…jiù…).' },
+  { part: 2, state: 'partly', note: 'Named people and actions clearly in 15 s; add time or weather details to fill out descriptions.' },
+  { part: 3, state: 'done', note: 'Gave clear reasons and weekend examples across both 1.5-minute answers.' }
 ];
 // grammarIds stay in data only, never rendered to the learner
 var GRAMMAR_USED = [
@@ -238,12 +252,15 @@ class Component extends DCLogic {
   renderVals() {
     var self = this, st = this.state;
     var speakingLabel = speakingTitleOf(SPEAKING_LEVEL);
+    var speakingParts = speakingPartsOf(SPEAKING_LEVEL);
     var doneParts = PART_CHECKS.filter(function (pc) { return pc.state === 'done'; }).length;
     var partChecks = PART_CHECKS.map(function (pc) {
+      var partName = speakingParts[pc.part - 1];
+      if (!partName) throw new Error('Unknown speaking part: ' + pc.part);
       var isDone = pc.state === 'done';
       var isPartly = pc.state === 'partly';
       return {
-        part: pc.part, note: pc.note,
+        part: 'Part ' + pc.part + ' · ' + partName, note: pc.note,
         status: isDone ? 'Done ✓' : isPartly ? 'Partly' : 'Not yet',
         badgeBg: isDone ? '#E4F7EF' : isPartly ? '#FFF4E0' : '#FCEBEC',
         badgeColor: isDone ? '#156E58' : isPartly ? '#9A5B0A' : '#A62E3A'
@@ -302,6 +319,7 @@ class Component extends DCLogic {
         : 'Select words to save';
     return {
       speakingLabel: speakingLabel,
+      summaryNote: SUMMARY_NOTE,
       partsSummary: doneParts + ' of ' + PART_CHECKS.length + ' parts done',
       partCount: PART_CHECKS.length,
       partsOpen: st.partsOpen,
