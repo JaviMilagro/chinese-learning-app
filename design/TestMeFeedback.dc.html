@@ -28,7 +28,7 @@ a{color:#A8451B}a:hover{color:#863512}
 </a>
 <div style="flex-grow: 1; display: flex; flex-direction: column; gap: 6px">
 <div style="display: flex; justify-content: space-between; font-size: 12px; font-weight: 600">
-<span style="color: #A8451B; letter-spacing: .04em">GRAMMAR &amp; SENTENCES</span>
+<span style="color: #A8451B; letter-spacing: .04em">Grammar</span>
 <span style="color: #6B6680">4 / 10</span>
 </div>
 <div style="height: 6px; border-radius: 3px; background: rgba(255,255,255,.72); overflow: hidden">
@@ -38,10 +38,6 @@ a{color:#A8451B}a:hover{color:#863512}
 </header>
 
 <section style="background: #FFFFFF; border-radius: 22px; padding: 15px 18px; display: flex; flex-direction: column; gap: 10px; box-shadow: 0 8px 24px rgba(210,105,58,.12)">
-<div style="display: flex; align-items: center; justify-content: space-between; gap: 8px">
-<span style="font-size: 11px; font-weight: 600; color: #A8451B; background: #FFF0E6; padding: 4px 10px; border-radius: 10px; letter-spacing: .04em">HSK 3 · Reading 2</span>
-<span style="font-size: 11px; font-weight: 600; color: #57526B; background: #F6F4FA; padding: 4px 9px; border-radius: 10px">Grammar · G3-029</span>
-</div>
 <p style="margin: 0; font-family: 'Noto Sans SC', sans-serif; font-size: 21px; font-weight: 500; line-height: 1.65; color: #2A2640">
 周末我们打算去爬山，<span style="display: inline-block; padding: 0 10px; margin: 0 2px; border-radius: 8px; background: {{blankBg}}; border: 1.5px solid {{blankBorder}}; color: {{blankColor}}; font-weight: 600">{{blankText}}</span>在家看电影。
 </p>
@@ -87,15 +83,9 @@ a{color:#A8451B}a:hover{color:#863512}
 <button type="button" onClick="{{toggleSave}}" aria-pressed="{{saved}}" style="height: 44px; padding: 0 11px; border-radius: 12px; border: 1px solid {{saveBorder}}; background: {{saveBg}}; font: 600 12px Inter, sans-serif; color: {{saveColor}}; cursor: pointer; flex-shrink: 0">{{saveLabel}}</button>
 </div>
 <p style="margin: 0; font-size: 12.5px; line-height: 1.44; color: #3D3856">{{fbBody}}</p>
-<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px">
-<div style="background: #FDF4F3; border-radius: 11px; padding: 7px 9px; display: flex; flex-direction: column; gap: 2px">
-<span style="font-size: 12px; font-weight: 600; color: #B5333A">还是 · háishi · G2-056</span>
-<span style="font-size: 11px; line-height: 1.35; color: #4A4560">Direct or embedded choice questions (我不知道去爬山还是看电影, wǒ bù zhīdào qù páshān háishi kàn diànyǐng)</span>
-</div>
-<div style="background: #EEF9F3; border-radius: 11px; padding: 7px 9px; display: flex; flex-direction: column; gap: 2px">
-<span style="font-size: 12px; font-weight: 600; color: #1F7A55">或者 · huòzhě · G3-029</span>
-<span style="font-size: 11px; line-height: 1.35; color: #4A4560">Alternatives in ordinary statements</span>
-</div>
+<div style="background: #F8F6FB; border-radius: 12px; padding: 8px 11px; display: flex; flex-direction: column; gap: 4px">
+<span style="font-size: 12px; line-height: 1.35; color: #1F7A55"><strong>或者 (huòzhě)</strong> — alternatives in statements</span>
+<span style="font-size: 12px; line-height: 1.35; color: #B5333A"><strong>还是 (háishi)</strong> — direct or embedded choice questions</span>
 </div>
 </section>
 </sc-if>
@@ -121,17 +111,17 @@ var ROUTE_LABELS = {
   retest: { idle: 'Add to Retest', done: 'Added to Retest ✓' }
 };
 var OPTIONS = [
-  { word: '还是', pinyin: 'háishi', meaning: 'or (choice questions · G2-056)',
+  { word: '还是', pinyin: 'háishi', meaning: 'or (choice questions)', grammarId: 'G2-056',
     fbTitle: 'Ordinary statement',
-    fb: 'G3-029: 或者 (huòzhě) links alternatives in statements. Use 还是 (háishi, G2-056) in choice questions — direct or embedded, like 我不知道去爬山还是看电影 (wǒ bù zhīdào qù páshān háishi kàn diànyǐng).' },
-  { word: '或者', pinyin: 'huòzhě', meaning: 'or (statements · G3-029)',
+    fb: '或者 (huòzhě) links alternatives in statements. Use 还是 (háishi) in choice questions — direct or embedded, like 我不知道去爬山还是看电影 (wǒ bù zhīdào qù páshān háishi kàn diànyǐng).' },
+  { word: '或者', pinyin: 'huòzhě', meaning: 'or (statements)', grammarId: 'G3-029',
     fbTitle: 'Right connector!',
-    fb: 'G3-029: 或者 (huòzhě) links alternatives in ordinary statements. Use 还是 (háishi, G2-056) for direct or embedded choice questions.' },
-  { word: '所以', pinyin: 'suǒyǐ', meaning: 'so, therefore (G2-029)',
+    fb: '或者 (huòzhě) links alternatives in ordinary statements. Use 还是 (háishi) for direct or embedded choice questions.' },
+  { word: '所以', pinyin: 'suǒyǐ', meaning: 'so, therefore', grammarId: 'G2-029',
     fbTitle: 'Choice, not result',
-    fb: '所以 (suǒyǐ) links cause and result. Here the sentence offers two weekend alternatives in a statement, so use 或者 (huòzhě, G3-029).' }
+    fb: '所以 (suǒyǐ) links cause and result. Here the sentence offers two weekend alternatives in a statement, so use 或者 (huòzhě).' }
 ];
-var SKIP_FB = 'G3-029: 或者 (huòzhě) links alternatives in ordinary statements; 还是 (háishi, G2-056) is for direct or embedded choice questions.';
+var SKIP_FB = '或者 (huòzhě) links alternatives in ordinary statements; 还是 (háishi) is for direct or embedded choice questions.';
 class Component extends DCLogic {
   constructor(p) {
     super(p);

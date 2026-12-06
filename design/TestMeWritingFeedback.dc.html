@@ -22,28 +22,35 @@ a{color:#A8451B}a:hover{color:#863512}
 <circle cx="100" cy="100" r="40" fill="rgba(255,255,255,.32)" stroke="#E07A4B" stroke-opacity=".20" stroke-width="10"></circle>
 </svg>
 
-<header style="display: flex; align-items: center; gap: 10px">
+<header style="display: flex; align-items: center; gap: 10px; flex-shrink: 0">
 <a href="TestMeMockResults.dc.html" aria-label="Back to score report" style="width: 44px; height: 44px; border-radius: 22px; background: #FFFFFF; display: flex; align-items: center; justify-content: center; box-shadow: 0 2px 8px rgba(210,105,58,.14); flex-shrink: 0">
 <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#2A2640" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"></path></svg>
 </a>
 <div style="display: flex; flex-direction: column; flex-grow: 1">
-<span style="font-size: 10.5px; font-weight: 600; color: #A8451B; letter-spacing: .06em">{{eyebrow}}</span>
+<span style="font-size: 12px; font-weight: 500; color: #A8451B">{{eyebrow}}</span>
 <h1 style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 20px; font-weight: 600">Writing feedback</h1>
 </div>
-<span style="padding: 5px 9px; border-radius: 10px; background: {{scoreBg}}; color: {{scoreCol}}; font: 600 12px 'Space Grotesk', sans-serif">{{scorePill}}</span>
+<span style="padding: 5px 10px; border-radius: 10px; background: {{scoreBg}}; color: {{scoreCol}}; font: 600 13px 'Space Grotesk', sans-serif; flex-shrink: 0">{{scorePill}}</span>
 </header>
 
-<div role="tablist" aria-label="Writing task review" style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px; background: rgba(255,255,255,.65); border-radius: 13px; padding: 3px">
-<button type="button" role="tab" aria-selected="{{isSent}}" onClick="{{showSent}}" style="height: 44px; border: 0; border-radius: 10px; background: {{sentBg}}; box-shadow: {{sentShadow}}; font: 600 12px Inter, sans-serif; color: {{sentCol}}; cursor: pointer">{{sentTabLabel}}</button>
-<button type="button" role="tab" aria-selected="{{isEssay}}" onClick="{{showEssay}}" style="height: 44px; border: 0; border-radius: 10px; background: {{essayBg}}; box-shadow: {{essayShadow}}; font: 600 12px Inter, sans-serif; color: {{essayCol}}; cursor: pointer">{{essayTabLabel}}</button>
+<div role="tablist" aria-label="Writing task review" style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px; background: rgba(255,255,255,.65); border-radius: 13px; padding: 3px; flex-shrink: 0">
+<button type="button" role="tab" aria-selected="{{isSent}}" onClick="{{showSent}}" style="height: 44px; border: 0; border-radius: 10px; background: {{sentBg}}; box-shadow: {{sentShadow}}; font: 600 12.5px Inter, sans-serif; color: {{sentCol}}; cursor: pointer">{{sentTabLabel}}</button>
+<button type="button" role="tab" aria-selected="{{isEssay}}" onClick="{{showEssay}}" style="height: 44px; border: 0; border-radius: 10px; background: {{essayBg}}; box-shadow: {{essayShadow}}; font: 600 12.5px Inter, sans-serif; color: {{essayCol}}; cursor: pointer">{{essayTabLabel}}</button>
 </div>
 
-<section style="background: #FFFFFF; border-radius: 20px; border: 1.5px solid #F1C4AC; padding: 12px 14px; display: flex; flex-direction: column; gap: 8px; box-shadow: 0 6px 20px rgba(210,105,58,.10)">
-<div style="display: flex; justify-content: space-between; align-items: center; gap: 6px">
-<span style="font-size: 10.5px; font-weight: 600; color: #A8451B; letter-spacing: .05em">{{rubricHeading}}</span>
-<span style="padding: 2px 8px; border-radius: 7px; background: #E3F4EB; color: #1F7A55; font: 600 11px Inter, sans-serif">{{lengthBadge}}</span>
-</div>
+<div style="flex-grow: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 11px">
 
+<section style="background: #FFFFFF; border-radius: 20px; border: 1.5px solid #F1C4AC; padding: 4px 14px; display: flex; flex-direction: column; box-shadow: 0 6px 20px rgba(210,105,58,.10); flex-shrink: 0">
+<button type="button" onClick="{{toggleRubric}}" aria-expanded="{{showRubric}}" style="min-height: 48px; border: 0; background: transparent; padding: 8px 0; display: flex; justify-content: space-between; align-items: center; gap: 8px; cursor: pointer; text-align: left; width: 100%">
+<div style="display: flex; flex-direction: column; gap: 2px">
+<span style="font: 600 13.5px Inter, sans-serif; color: #2A2640">Score breakdown</span>
+<span style="font: 500 11.5px Inter, sans-serif; color: #1F7A55">{{lengthNote}}</span>
+</div>
+<svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#6B6680" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="transform: {{rubricRot}}; flex-shrink: 0"><path d="M6 9l6 6 6-6"></path></svg>
+</button>
+
+<sc-if value="{{showRubric}}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; flex-direction: column; gap: 9px; padding: 8px 0 12px; border-top: 1px solid #F4E6DD">
 <sc-for list="{{criteria}}" as="cr" hint-placeholder-count="4">
 <div style="display: flex; flex-direction: column; gap: 3px">
 <div style="display: flex; justify-content: space-between; align-items: baseline">
@@ -53,30 +60,34 @@ a{color:#A8451B}a:hover{color:#863512}
 <div style="height: 5px; border-radius: 3px; background: #F5ECE7; overflow: hidden">
 <div style="width: {{cr.pct}}; height: 100%; background: {{cr.bar}}; border-radius: 3px"></div>
 </div>
-<span style="font-size: 11px; line-height: 1.35; color: #57526B">{{cr.note}}</span>
+<span style="font-size: 11.5px; line-height: 1.38; color: #57526B">{{cr.note}}</span>
 </div>
 </sc-for>
-</section>
-
-<section style="background: #FFFFFF; border-radius: 18px; border: 1px solid #F2DED2; padding: 11px 14px; display: flex; flex-direction: column; gap: 6px; box-shadow: 0 4px 14px rgba(210,105,58,.08)">
-<span style="font-size: 10.5px; font-weight: 600; color: #6B6680; letter-spacing: .05em">YOUR SUBMISSION</span>
-<p style="margin: 0; font-family: 'Noto Sans SC', sans-serif; font-size: 13.5px; line-height: 1.55; color: #4A4560">{{yourText}}</p>
-</section>
-
-<section style="background: #FFFFFF; border-radius: 18px; border: 1.5px solid #2FA36B; padding: 11px 14px; display: flex; flex-direction: column; gap: 6px; box-shadow: 0 4px 14px rgba(47,163,107,.10)">
-<div style="display: flex; justify-content: space-between; align-items: center">
-<span style="font-size: 10.5px; font-weight: 600; color: #1F7A55; letter-spacing: .05em">POLISHED VERSION</span>
-<span style="font-size: 11px; color: #6B6680">{{grammarBadge}}</span>
 </div>
-<p style="margin: 0; font-family: 'Noto Sans SC', sans-serif; font-size: 13.5px; line-height: 1.58; color: #2A2640">
+</sc-if>
+</section>
+
+<section style="background: #FFFFFF; border-radius: 18px; border: 1px solid #F2DED2; padding: 13px 15px; display: flex; flex-direction: column; gap: 7px; box-shadow: 0 4px 14px rgba(210,105,58,.08); flex-shrink: 0">
+<span style="font-size: 11.5px; font-weight: 600; color: #6B6680">Your submission</span>
+<p style="margin: 0; font-family: 'Noto Sans SC', sans-serif; font-size: 14.5px; line-height: 1.6; color: #4A4560">{{yourText}}</p>
+</section>
+
+<section style="background: #FFFFFF; border-radius: 18px; border: 1.5px solid #2FA36B; padding: 13px 15px; display: flex; flex-direction: column; gap: 8px; box-shadow: 0 4px 14px rgba(47,163,107,.10); flex-shrink: 0">
+<div style="display: flex; justify-content: space-between; align-items: center; gap: 8px">
+<span style="font-size: 11.5px; font-weight: 600; color: #1F7A55">Polished version</span>
+<span style="font-family: 'Noto Sans SC', Inter, sans-serif; font-size: 11.5px; color: #57526B">{{grammarPattern}}</span>
+</div>
+<p style="margin: 0; font-family: 'Noto Sans SC', sans-serif; font-size: 14.5px; line-height: 1.62; color: #2A2640">
 {{corrBefore}}<strong style="background: #E3F4EB; color: #1F7A55; padding: 0 4px; border-radius: 4px; font-weight: 600">{{corrHighlight}}</strong>{{corrAfter}}
 </p>
-<span style="font-size: 11.5px; line-height: 1.4; color: #3D3856; border-top: 1px solid #EEF5F0; padding-top: 6px">{{tipLine}}</span>
+<span style="font-size: 12px; line-height: 1.45; color: #3D3856; border-top: 1px solid #EEF5F0; padding-top: 7px">{{tipLine}}</span>
 </section>
 
-<div style="margin-top: auto; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px">
-<button type="button" onClick="{{toggleVocab}}" aria-pressed="{{savedVocab}}" aria-label="{{vocabAria}}" style="height: 46px; border-radius: 14px; border: 1.5px solid {{vBorder}}; background: {{vBg}}; font: 600 12.5px Inter, sans-serif; color: {{vCol}}; cursor: pointer">{{vLabel}}</button>
-<button type="button" onClick="{{toggleRetest}}" aria-pressed="{{savedRetest}}" aria-label="{{retestAria}}" style="height: 46px; border-radius: 14px; border: 1.5px solid {{rBorder}}; background: {{rBg}}; font: 600 12.5px Inter, sans-serif; color: {{rCol}}; cursor: pointer">{{rLabel}}</button>
+</div>
+
+<div style="flex-shrink: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px">
+<button type="button" onClick="{{toggleVocab}}" aria-pressed="{{savedVocab}}" aria-label="{{vocabAria}}" style="height: 48px; border-radius: 14px; border: 1.5px solid {{vBorder}}; background: {{vBg}}; font: 600 12.5px Inter, sans-serif; color: {{vCol}}; cursor: pointer">{{vLabel}}</button>
+<button type="button" onClick="{{toggleRetest}}" aria-pressed="{{savedRetest}}" aria-label="{{retestAria}}" style="height: 48px; border-radius: 14px; border: 1.5px solid {{rBorder}}; background: {{rBg}}; font: 600 12.5px Inter, sans-serif; color: {{rCol}}; cursor: pointer">{{rLabel}}</button>
 </div>
 
 </div>
@@ -140,14 +151,12 @@ function countHanzi(s) {
   return (s || '').replace(/[^\u4e00-\u9fff]/g, '').length;
 }
 var WRITING_SCORE = mockSectionById('W').score;
-var LAST_LEVEL_LABEL = levelById(LAST_MOCK.level).label;
 var TASKS = {
   sent: {
     level: 3, // sample HSK 3 photo sentence (Q66); its section score comes from LAST_MOCK
-    eyebrowTail: ' WRITING · SECTION ' + WRITING_SCORE + ' / 100',
-    itemTag: 'Q66',
-    rubricHeading: 'W2 Q66 RUBRIC · SECTION AVG ' + WRITING_SCORE + '/100',
-    grammarBadge: LAST_LEVEL_LABEL + ' · W2',
+    eyebrowText: 'Sentence feedback · Estimated',
+    grammarIds: [],
+    grammarPattern: '参加 + 比赛',
     requiredWord: '比赛',
     requiredPinyin: 'bǐsài',
     minChars: null,
@@ -155,7 +164,7 @@ var TASKS = {
       { name: 'Photo & Word Fit', score: 23, max: 25, note: 'Accurately describes the school soccer match using 比赛 (bǐsài).' },
       { name: 'Grammar & Structure', score: 20, max: 25, note: 'Expand the action with 来参加了 (lái cānjiā le) so it matches the active players in the photo.' },
       { name: 'Vocabulary', score: 21, max: 25, note: 'Natural HSK 1–3 words: 下午 (xiàwǔ), 学校 (xuéxiào), 同学们 (tóngxuémen), 高兴 (gāoxìng).' },
-      { name: 'Characters & Punctuation', score: 20, max: 25, note: 'Correct simplified characters and punctuation throughout (W1 chars 2/5 pulled section to ' + WRITING_SCORE + '/100).' }
+      { name: 'Characters & Punctuation', score: 20, max: 25, note: 'Correct simplified characters and punctuation (character gaps pulled Writing to ' + WRITING_SCORE + ' / 100).' }
     ],
     yourText: '今天下午我们学校有足球比赛，同学们都很高兴。',
     corrBefore: '今天下午我们学校有足球比赛，同学们都',
@@ -166,24 +175,23 @@ var TASKS = {
   },
   essay: {
     level: 4, // sample HSK 4 composition (Q70)
-    eyebrowTail: ' WRITING · SAMPLE RUBRIC',
-    itemTag: 'Q70',
-    rubricHeading: 'W2 Q70 RUBRIC · ESTIMATED SCORE',
-    grammarBadge: 'G2-052 · G3-060 · G4-067',
+    eyebrowText: 'Essay feedback · Estimated',
+    grammarIds: ['G2-052', 'G3-060', 'G4-067'],
+    grammarPattern: '得 complement · 既……又……',
     requiredWord: null,
     requiredPinyin: null,
     minChars: HSK4_ESSAY_MIN_CHARS,
     criteria: [
       { name: 'Task & Content', score: 22, max: 25, note: 'Clearly explains both your daily method and why it works.' },
-      { name: 'Grammar & Accuracy', score: 18, max: 25, note: 'Use 坚持下来以后 (jiānchí xiàlái yǐhòu, G3-060) and 提高得很快 (tígāo de hěn kuài, G2-052).' },
-      { name: 'Vocabulary & Naturalness', score: 19, max: 25, note: 'Strong HSK 3–4 words & grammar: 坚持 (jiānchí), 效果 (xiàoguǒ), 既…又… (jì…yòu…, G4-067).' },
+      { name: 'Grammar & Accuracy', score: 18, max: 25, note: 'Use 坚持下来以后 (jiānchí xiàlái yǐhòu) and 提高得很快 (tígāo de hěn kuài).' },
+      { name: 'Vocabulary & Naturalness', score: 19, max: 25, note: 'Strong HSK 3–4 words and patterns: 坚持 (jiānchí), 效果 (xiàoguǒ), 既……又…… (jì…yòu…).' },
       { name: 'Characters & Length', score: 19, max: 25, note: '' }
     ],
     yourText: '我最喜欢每天早上听十分钟中文新闻，然后把不认识的词语记在本子上。晚上我会复习这些词，并用它们写句子。虽然刚开始遇到了困难，但是坚持以后，我的听力和阅读都提高很快。我觉得这种办法既简单又有效果。',
     corrBefore: '……虽然刚开始时遇到了不少困难，但是坚持下来以后，我的听力和阅读都',
     corrHighlight: '提高得很快',
     corrAfter: '。我觉得这种学习方式既简单又有效果。',
-    tipLine: 'Tip (G2-052): After a verb like 提高 (tígāo, improve), add 得 (de) before the degree phrase 很快 (hěn kuài): 提高得很快 (tígāo de hěn kuài).',
+    tipLine: 'Tip: After a verb like 提高 (tígāo, improve), add 得 (de) before 很快 (hěn kuài): 提高得很快 (tígāo de hěn kuài).',
     vocabWord: '效果 (xiàoguǒ)'
   }
 };
@@ -192,11 +200,13 @@ class Component extends DCLogic {
     super(p);
     this.state = {
       tab: 'sent',
+      showRubric: false,
       savedVocab: { sent: false, essay: false },
       savedRetest: { sent: false, essay: false }
     };
-    this.showEssay = () => this.setState({ tab: 'essay' });
-    this.showSent = () => this.setState({ tab: 'sent' });
+    this.showEssay = () => this.setState({ tab: 'essay', showRubric: false });
+    this.showSent = () => this.setState({ tab: 'sent', showRubric: false });
+    this.toggleRubric = () => this.setState({ showRubric: !this.state.showRubric });
     this.toggleVocab = () => {
       var tab = this.state.tab;
       var next = Object.assign({}, this.state.savedVocab);
@@ -229,16 +239,15 @@ class Component extends DCLogic {
     });
     var scorePct = totalMax ? Math.round((totalScore / totalMax) * 100) : 0;
     var headerTone = scoreTone(scorePct, passPct);
-    var lengthBadge = t.minChars
+    var lengthNote = t.minChars
       ? (hanziCount + ' / ' + t.minChars + ' chars ✓')
       : ('Used ' + t.requiredWord + ' (' + t.requiredPinyin + ') ✓');
     var savedVocab = !!st.savedVocab[st.tab];
     var savedRetest = !!st.savedRetest[st.tab];
     return {
-      eyebrow: levelById(t.level).label.toUpperCase() + t.eyebrowTail,
+      eyebrow: t.eyebrowText,
       sentTabLabel: levelById(TASKS.sent.level).label + ' · Photo sentence',
       essayTabLabel: levelById(TASKS.essay.level).label + ' · Composition',
-      rubricHeading: t.rubricHeading,
       isEssay: isEssay, isSent: !isEssay,
       showEssay: this.showEssay, showSent: this.showSent,
       essayBg: isEssay ? '#FFFFFF' : 'transparent',
@@ -247,11 +256,14 @@ class Component extends DCLogic {
       sentBg: isEssay ? 'transparent' : '#FFFFFF',
       sentShadow: isEssay ? 'none' : '0 2px 6px rgba(210,105,58,.15)',
       sentCol: isEssay ? '#57526B' : '#A8451B',
-      scorePill: t.itemTag + ' · ' + totalScore + '/' + totalMax,
+      scorePill: totalScore + ' / ' + totalMax,
       scoreBg: headerTone.bg,
       scoreCol: headerTone.text,
-      lengthBadge: lengthBadge,
-      grammarBadge: t.grammarBadge,
+      showRubric: st.showRubric,
+      toggleRubric: this.toggleRubric,
+      rubricRot: st.showRubric ? 'rotate(180deg)' : 'rotate(0deg)',
+      lengthNote: lengthNote,
+      grammarPattern: t.grammarPattern,
       criteria: criteria,
       yourText: t.yourText,
       corrBefore: t.corrBefore, corrHighlight: t.corrHighlight, corrAfter: t.corrAfter,

@@ -44,19 +44,20 @@ a{color:#178067}a:hover{color:#11614E}
 <span style="font-weight: 600; font-size: 13.5px">{{clipTitle}}</span>
 <span style="font-size: 11.5px; color: {{audioStatusColor}}">{{audioStatus}}</span>
 </div>
-<button type="button" disabled="{{examMode}}" aria-disabled="{{examMode}}" onClick="{{toggleSpeed}}" aria-label="{{speedAria}}" style="height: 44px; min-width: 52px; padding: 0 9px; border-radius: 13px; border: 1.5px solid {{speedBorder}}; background: {{speedBg}}; font: 600 12.5px Inter, sans-serif; color: {{speedColor}}; cursor: {{speedCursor}}; opacity: {{speedOpacity}}; flex-shrink: 0">{{speedLabel}}</button>
-<button type="button" aria-pressed="{{examMode}}" onClick="{{toggleExamMode}}" aria-label="Toggle exam conditions" style="height: 44px; padding: 0 10px; border-radius: 13px; border: 1.5px solid {{examBorder}}; background: {{examBg}}; font: 600 12px Inter, sans-serif; color: {{examColor}}; cursor: pointer; flex-shrink: 0">Exam</button>
+<sc-if value="{{showSpeedBtn}}" hint-placeholder-val="{{ true }}">
+<button type="button" onClick="{{toggleSpeed}}" aria-label="{{speedAria}}" style="height: 44px; min-width: 52px; padding: 0 9px; border-radius: 13px; border: 1.5px solid {{speedBorder}}; background: {{speedBg}}; font: 600 12.5px Inter, sans-serif; color: {{speedColor}}; cursor: pointer; flex-shrink: 0">{{speedLabel}}</button>
+</sc-if>
+<sc-if value="{{isExamMode}}" hint-placeholder-val="{{ false }}">
+<span style="font-size: 11.5px; font-weight: 600; color: #A8451B; background: #FFF2EA; border: 1px solid #F1C4AC; padding: 5px 9px; border-radius: 10px; flex-shrink: 0">{{playsLeftLabel}}</span>
+</sc-if>
 </section>
 
 <section style="background: #FFFFFF; border-radius: 24px; padding: 17px 18px; display: flex; flex-direction: column; gap: 8px; box-shadow: 0 6px 20px rgba(31,158,128,.10); flex-shrink: 0">
-<div style="display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap">
 <span style="font-size: 11px; font-weight: 600; color: #146E58; letter-spacing: .06em">{{qTag}}</span>
-<sc-if value="{{hasExamChip}}" hint-placeholder-val="{{ true }}">
-<span style="font-size: 11px; font-weight: 600; color: #146E58; background: #EFFBF6; border: 1px solid #C2E9DA; padding: 3px 8px; border-radius: 8px">{{examChip}}</span>
-</sc-if>
-</div>
 <h1 style="margin: 0; font-family: {{promptFont}}; font-size: 19px; font-weight: 600; line-height: 1.3">{{qPrompt}}</h1>
+<sc-if value="{{hasHint}}" hint-placeholder-val="{{ false }}">
 <span style="font-size: 12.5px; color: #6B6680">{{qHint}}</span>
+</sc-if>
 </section>
 
 <div role="radiogroup" aria-label="Answer choices" style="display: flex; flex-direction: column; gap: 10px">
@@ -70,10 +71,7 @@ a{color:#178067}a:hover{color:#11614E}
 
 <sc-if value="{{hasAnswered}}" hint-placeholder-val="{{ false }}">
 <div style="background: {{fbBg}}; border: 1.5px solid {{fbBorder}}; border-radius: 18px; padding: 11px 14px; display: flex; flex-direction: column; gap: 3px">
-<div style="display: flex; align-items: center; justify-content: space-between; gap: 8px">
 <span style="font-size: 13px; font-weight: 600; color: {{fbColor}}">{{fbTitle}}</span>
-<span style="font-size: 10.5px; font-weight: 600; color: #146E58; background: rgba(255,255,255,.8); padding: 2px 7px; border-radius: 6px; flex-shrink: 0">{{fbGrammar}}</span>
-</div>
 <span style="font-family: 'Noto Sans SC', sans-serif; font-size: 13.5px; color: #2A2640; line-height: 1.4">{{fbQuote}}</span>
 <span style="font-size: 12px; color: #146E58; line-height: 1.35">{{fbQuotePy}}</span>
 <span style="font-size: 12px; color: #6B6680; line-height: 1.35">{{fbNote}}</span>
@@ -106,13 +104,13 @@ var LEVELS = [
 ];
 var SLOW_RATE = 0.75;
 var EXAM_GAP_SEC = 3;
+// Inherited from ListeningPlayer session state (docs/listening.md §3); set true to preview Exam conditions.
+var EXAM_MODE = false;
 var LETTERS = ['A', 'B', 'C', 'D'];
 
 var CLIP = {
   id: 'hsk3-dialogue-cafe',
   level: 3,
-  typeLabel: '6-TURN DIALOGUE · 2 SPEAKERS',
-  examPart: 'HSK 3 · Listening 2',
   titleEn: 'At the coffee shop',
   titleZh: '在咖啡店',
   titlePinyin: 'zài kāfēidiàn',
@@ -128,51 +126,48 @@ var CLIP = {
     {
       id: 'q1',
       label: 'Q1',
-      examPart: 'HSK 3 · Listening 2',
       isChineseOptions: true,
       tag: 'QUESTION 1 · DETAIL',
       promptPractice: '问：他们最后决定喝什么？',
       promptExam: 'Listen to the spoken question (问 · wèn: …)',
-      hintPractice: 'Spoken in audio · Chinese-only options (no pinyin at HSK 3)',
-      hintExam: 'HSK 3 Listening 2 · question is spoken in audio',
+      hintPractice: '',
+      hintExam: 'Question is spoken in the audio',
       correct: 1,
       options: ['咖啡', '绿茶', '牛奶'],
       evidenceLineIds: [3, 4],
       evidenceRange: null,
       evidenceQuotePy: null,
-      grammarRef: 'G3-074 · A跟B一样 (A gēn B yíyàng)',
-      grammarSummary: '绿茶 (lǜchá) · 我跟你一样，也喝绿茶 (Wǒ gēn nǐ yíyàng, yě hē lǜchá)',
+      grammarIds: ['G3-074'],
+      grammarSummary: 'A跟B一样 (A gēn B yíyàng)',
       explanation: 'both speakers order green tea ("Same as you, I\'ll have green tea too").'
     },
     {
       id: 'q2',
       label: 'Q2',
-      examPart: 'HSK 3 · Listening 2',
       isChineseOptions: true,
       tag: 'QUESTION 2 · REASON',
       promptPractice: '问：女的为什么不喝咖啡？',
       promptExam: 'Listen to the spoken question (问 · wèn: …)',
-      hintPractice: 'Spoken in audio · Chinese-only options (no pinyin at HSK 3)',
-      hintExam: 'HSK 3 Listening 2 · question is spoken in audio',
+      hintPractice: '',
+      hintExam: 'Question is spoken in the audio',
       correct: 1,
       options: ['这里没有咖啡', '下午喝了晚上睡不好', '咖啡太贵了'],
       evidenceLineIds: [3],
       evidenceRange: [8, 23],
       evidenceQuotePy: 'Xiàwǔ hē kāfēi dehuà, wǒ wǎnshang jiù shuì bu hǎo.',
-      grammarRef: 'G3-090 · G3-061',
-      grammarSummary: '……的话，就…… (… dehuà, jiù …, G3-090) · 睡不好 (shuì bu hǎo, G3-061)',
+      grammarIds: ['G3-090', 'G3-061'],
+      grammarSummary: '……的话，就…… (… dehuà, jiù …) · 睡不好 (shuì bu hǎo)',
       explanation: 'if she drinks coffee in the afternoon, she cannot sleep well at night.'
     },
     {
       id: 'q3',
       label: 'Q3',
-      examPart: null,
       isChineseOptions: false,
-      tag: 'QUESTION 3 · TEACHING · NEXT PLAN',
+      tag: 'QUESTION 3 · NEXT PLAN',
       promptPractice: 'What do they plan to do after finishing their tea?',
       promptExam: 'What do they plan to do after finishing their tea?',
       hintPractice: 'Listen for the sequence in the final line (先……，然后…… · xiān …, ránhòu …).',
-      hintExam: 'Teaching synthesis question · listen to the final turn.',
+      hintExam: 'Listen to the final turn.',
       correct: 1,
       options: [
         'Go back to the office',
@@ -183,8 +178,8 @@ var CLIP = {
       evidenceLineIds: [6],
       evidenceRange: null,
       evidenceQuotePy: null,
-      grammarRef: 'G3-082 · 先……，然后…… (xiān …, ránhòu …)',
-      grammarSummary: '先去旁边的书店看看新书，然后一起去吃晚饭 (Xiān qù pángbiān de shūdiàn kànkan xīn shū, ránhòu yìqǐ qù chī wǎnfàn, G3-082)',
+      grammarIds: ['G3-082'],
+      grammarSummary: '先……，然后…… (xiān …, ránhòu …)',
       explanation: 'first visit the bookstore next door, then have dinner together.'
     }
   ]
@@ -214,6 +209,9 @@ function fmtDuration(sec) {
   var m = Math.floor(sec / 60), s = sec % 60;
   return m + ':' + (s < 10 ? '0' : '') + s;
 }
+function plural(n, word) {
+  return n + ' ' + (n === 1 ? word : word + 's');
+}
 function lineById(id) {
   return CLIP.lines.find(function (l) { return l.id === id; });
 }
@@ -242,27 +240,13 @@ class Component extends DCLogic {
       playing: false,
       sec: 0,
       slow: false,
-      examMode: false,
       examPlayNum: 0,
       examGapLeft: 0,
       examDone: false
     };
-    this.toggleExamMode = () => {
-      this.stopTimer();
-      var nextExam = !this.state.examMode;
-      this.setState({
-        examMode: nextExam,
-        playing: false,
-        sec: 0,
-        slow: nextExam ? false : this.state.slow,
-        examPlayNum: 0,
-        examGapLeft: 0,
-        examDone: false
-      });
-    };
     this.toggleAudio = () => {
       var st = this.state;
-      if (st.examMode) {
+      if (EXAM_MODE) {
         if (st.playing || st.examDone) return;
         this.stopTimer();
         this.setState({ playing: true, sec: 0, examPlayNum: 1, examGapLeft: 0 });
@@ -280,7 +264,7 @@ class Component extends DCLogic {
       }
     };
     this.toggleSpeed = () => {
-      if (this.state.examMode) return;
+      if (EXAM_MODE) return;
       var nextSlow = !this.state.slow;
       this.setState({ slow: nextSlow });
       if (this.state.playing) { this.stopTimer(); this.startTimer(nextSlow, false); }
@@ -298,7 +282,7 @@ class Component extends DCLogic {
     var stepMs = (!isExam && isSlow) ? Math.round(1000 / SLOW_RATE) : 1000;
     this.timer = setInterval(function () {
       var st = self.state;
-      if (st.examMode) {
+      if (EXAM_MODE) {
         if (st.examGapLeft > 1) {
           self.setState({ examGapLeft: st.examGapLeft - 1 });
           return;
@@ -364,11 +348,12 @@ class Component extends DCLogic {
         }
       };
     });
-    var clipLen = fmtDuration((!st.examMode && st.slow) ? Math.round(CLIP_DURATION_SEC / SLOW_RATE) : CLIP_DURATION_SEC);
-    var elapsed = fmtDuration((!st.examMode && st.slow) ? Math.round(st.sec / SLOW_RATE) : st.sec);
+    var clipLen = fmtDuration((!EXAM_MODE && st.slow) ? Math.round(CLIP_DURATION_SEC / SLOW_RATE) : CLIP_DURATION_SEC);
+    var elapsed = fmtDuration((!EXAM_MODE && st.slow) ? Math.round(st.sec / SLOW_RATE) : st.sec);
     var playsPhrase = EXAM_MAX_PLAYS === 1 ? 'plays once' : 'plays twice';
+    var playsLeft = EXAM_MODE ? (st.examDone ? 0 : Math.max(0, EXAM_MAX_PLAYS - st.examPlayNum)) : 0;
     var audioStatus;
-    if (st.examMode) {
+    if (EXAM_MODE) {
       if (st.examGapLeft > 0) audioStatus = 'Pause before play ' + (st.examPlayNum + 1) + ' of ' + EXAM_MAX_PLAYS + '…';
       else if (st.playing) audioStatus = 'Playing… ' + st.examPlayNum + ' of ' + EXAM_MAX_PLAYS + ' · ' + elapsed;
       else if (st.examDone) audioStatus = EXAM_MAX_PLAYS + ' of ' + EXAM_MAX_PLAYS + ' played · replay locked';
@@ -378,10 +363,11 @@ class Component extends DCLogic {
         ? ('Playing… ' + elapsed + ' / ' + clipLen + (st.slow ? (' · ' + SLOW_LABEL) : ''))
         : ('Tap to replay clip · ' + clipLen);
     }
-    var playLocked = st.examMode && (st.playing || st.examDone);
-    var audioAria = st.examMode
+    var playLocked = EXAM_MODE && (st.playing || st.examDone);
+    var audioAria = EXAM_MODE
       ? (st.playing ? ('Playing ' + st.examPlayNum + ' of ' + EXAM_MAX_PLAYS + ', pause locked') : (st.examDone ? 'Exam plays finished' : 'Start exam playback'))
       : (st.playing ? 'Pause clip replay' : 'Replay clip');
+    var qHint = EXAM_MODE ? q.hintExam : q.hintPractice;
     return {
       headerLabel: 'QUESTIONS · ' + CLIP_LEVEL_LABEL,
       progressText: (st.qIdx + 1) + ' / ' + CLIP.questions.length,
@@ -390,39 +376,33 @@ class Component extends DCLogic {
       playLocked: playLocked,
       playBtnBg: playLocked ? '#75B4A3' : '#157A62',
       playBtnCursor: playLocked ? 'not-allowed' : 'pointer',
-      showPauseIcon: st.playing && !st.examMode,
-      showPlayingWaves: st.playing && st.examMode,
+      showPauseIcon: st.playing && !EXAM_MODE,
+      showPlayingWaves: st.playing && EXAM_MODE,
       showPlayIcon: !st.playing,
       toggleAudio: this.toggleAudio,
       audioAria: audioAria,
       audioStatus: audioStatus,
-      audioStatusColor: st.examMode ? '#A8451B' : (st.playing ? '#146E58' : '#6B6680'),
+      audioStatusColor: EXAM_MODE ? '#A8451B' : (st.playing ? '#146E58' : '#6B6680'),
+      showSpeedBtn: !EXAM_MODE,
       toggleSpeed: this.toggleSpeed,
       speedLabel: st.slow ? SLOW_LABEL : fmtRate(1),
-      speedAria: st.examMode ? 'Speed locked at ' + fmtRate(1) + ' in exam conditions' : (st.slow ? ('Speed ' + SLOW_LABEL + ', tap for ' + fmtRate(1)) : ('Speed ' + fmtRate(1) + ', tap for ' + SLOW_LABEL)),
+      speedAria: st.slow ? ('Speed ' + SLOW_LABEL + ', tap for ' + fmtRate(1)) : ('Speed ' + fmtRate(1) + ', tap for ' + SLOW_LABEL),
       speedBg: st.slow ? '#E1F6EE' : '#F3FBF8',
       speedBorder: st.slow ? '#157A62' : '#D3ECE3',
       speedColor: st.slow ? '#146E58' : '#2A2640',
-      speedCursor: st.examMode ? 'not-allowed' : 'pointer',
-      speedOpacity: st.examMode ? '0.45' : '1',
-      examMode: st.examMode,
-      toggleExamMode: this.toggleExamMode,
-      examBg: st.examMode ? '#FFF2EA' : '#F6FCF9',
-      examBorder: st.examMode ? '#E07A4B' : '#D3ECE3',
-      examColor: st.examMode ? '#A8451B' : '#146E58',
+      isExamMode: EXAM_MODE,
+      playsLeftLabel: plural(playsLeft, 'play') + ' left',
       qTag: q.tag,
-      hasExamChip: Boolean(q.examPart),
-      examChip: q.examPart || '',
-      promptFont: (q.isChineseOptions && !st.examMode) ? "'Noto Sans SC', sans-serif" : "'Space Grotesk', sans-serif",
-      qPrompt: st.examMode ? q.promptExam : q.promptPractice,
-      qHint: st.examMode ? q.hintExam : q.hintPractice,
+      promptFont: (q.isChineseOptions && !EXAM_MODE) ? "'Noto Sans SC', sans-serif" : "'Space Grotesk', sans-serif",
+      qPrompt: EXAM_MODE ? q.promptExam : q.promptPractice,
+      hasHint: Boolean(qHint),
+      qHint: qHint,
       options: options,
       hasAnswered: hasAnswered,
       fbBg: isCorrect ? '#E7F9F1' : '#FEF1EE',
       fbBorder: isCorrect ? '#9EDDC6' : '#F1BEB5',
       fbColor: isCorrect ? '#146E58' : '#B83B33',
       fbTitle: isCorrect ? 'Correct!' : 'Missed — listen closely to this phrase:',
-      fbGrammar: q.grammarRef,
       fbQuote: ev.quote,
       fbQuotePy: ev.quotePy,
       fbNote: q.grammarSummary + ' — ' + q.explanation,

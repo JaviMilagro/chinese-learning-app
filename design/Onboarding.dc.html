@@ -63,23 +63,7 @@ a{color:#5B4FD9}a:hover{color:#3F35A8}
 <sc-if value="{{showError}}" hint-placeholder-val="{{ false }}">
 <span style="font-size: 12.5px; font-weight: 500; color: #B5333A; margin-top: -6px">Please enter a name so we know how to greet you.</span>
 </sc-if>
-
-<div style="border-top: 1px solid #F0EDF8; padding-top: 14px; display: flex; flex-direction: column; gap: 8px">
-<span style="font-size: 11px; font-weight: 600; color: #6B6680; letter-spacing: .06em">HOME GREETING PREVIEW</span>
-<div style="background: #F6F5FB; border: 1px solid #E7E4F3; border-radius: 18px; padding: 14px 16px; display: flex; align-items: center; justify-content: space-between; gap: 12px">
-<div style="display: flex; flex-direction: column; gap: 3px; min-width: 0">
-<span style="font-size: 13px; color: #5B4FD9; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{greetingPreview}}</span>
-<span style="font-family: 'Space Grotesk', Inter, sans-serif; font-size: 20px; font-weight: 600; color: #2A2640">Learn Chinese</span>
-</div>
-<div aria-hidden="true" style="width: 40px; height: 40px; border-radius: 20px; background: #FFFFFF; border: 1px solid #E3E0EE; display: flex; align-items: center; justify-content: center; font-family: 'Space Grotesk', sans-serif; font-size: 16px; font-weight: 600; color: #5B4FD9; flex-shrink: 0">{{initial}}</div>
-</div>
-</div>
 </section>
-
-<div style="background: rgba(255,255,255,0.82); border-radius: 18px; border: 1px solid #E7E4F3; padding: 13px 15px; display: flex; align-items: flex-start; gap: 11px">
-<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#5B4FD9" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink: 0; margin-top: 2px"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg>
-<span style="font-size: 12.5px; color: #55516A; line-height: 1.45">We store only this display name in your profile. Your Google email stays private in Supabase Auth for sign-in only.</span>
-</div>
 
 <div style="margin-top: auto; display: flex; flex-direction: column; gap: 10px">
 <sc-if value="{{canContinue}}" hint-placeholder-val="{{ true }}">
@@ -112,22 +96,10 @@ class Component extends DCLogic {
     var trimmed = (raw || '').trim();
     return trimmed.length > 0 && trimmed.length <= this.maxNameLength ? trimmed : '';
   }
-  initialOf(name) {
-    var trimmed = (name || '').trim();
-    if (!trimmed) return '?';
-    if (typeof Intl !== 'undefined' && Intl.Segmenter) {
-      var seg = new Intl.Segmenter(undefined, { granularity: 'grapheme' });
-      var first = seg.segment(trimmed)[Symbol.iterator]().next().value;
-      if (first && first.segment) return first.segment.toUpperCase();
-    }
-    return (Array.from(trimmed)[0] || '?').toUpperCase();
-  }
   renderVals() {
     var st = this.state;
     var validName = this.validateDisplayName(st.name);
     var hasName = validName.length > 0;
-    var initial = this.initialOf(validName);
-    var greetingPreview = hasName ? ('你好，' + validName + ' · nǐ hǎo') : '你好 · nǐ hǎo';
     return {
       name: st.name,
       hasName: hasName,
@@ -136,8 +108,6 @@ class Component extends DCLogic {
       showError: st.triedEmpty && !hasName,
       inputBorder: (st.triedEmpty && !hasName) ? '#B5333A' : '#CFC8F7',
       sourceBadge: st.edited ? 'Edited' : 'From Google',
-      greetingPreview: greetingPreview,
-      initial: initial,
       onName: this.onName,
       clearName: this.clearName,
       nudgeEmpty: this.nudgeEmpty

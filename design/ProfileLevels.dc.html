@@ -30,10 +30,6 @@ a{color:#5B4FD9}a:hover{color:#3F35A8}
 <span style="padding: 6px 11px; border-radius: 14px; background: #F1EDFF; border: 1px solid #D9D3F8; font: 600 12.5px Inter, sans-serif; color: #4A3EC4; flex-shrink: 0">{{curLevelLabel}}</span>
 </header>
 
-<div style="background: rgba(255,255,255,0.90); border-radius: 18px; border: 1px solid #E7E4F3; padding: 11px 14px; font-size: 12.5px; color: #55516A; line-height: 1.45; flex-shrink: 0">
-Practise <strong style="color: #2A2640">{{curLevelLabel}} and below</strong>. Switch freely up to {{highestUnlockedLabel}}; unlock higher via mock exam or placement test (retake every {{placementCooldownDays}} days).
-</div>
-
 <div class="lv-scroll" role="list" aria-label="HSK 3.0 levels" style="display: flex; flex-direction: column; gap: 7px; flex-grow: 1; min-height: 0; overflow-y: auto; padding-bottom: 2px">
 <sc-for list="{{rows}}" as="r" hint-placeholder-count="7">
 <button type="button" onClick="{{r.tap}}" aria-pressed="{{r.selected}}" style="width: 100%; min-height: 58px; padding: 10px 13px; border-radius: 18px; border: 1.5px solid {{r.border}}; background: {{r.bg}}; display: flex; align-items: center; gap: 11px; text-align: left; cursor: pointer; box-sizing: border-box; box-shadow: {{r.shadow}}">
@@ -62,16 +58,17 @@ Practise <strong style="color: #2A2640">{{curLevelLabel}} and below</strong>. Sw
 </sc-for>
 </div>
 
-<sc-if value="{{showLockedCard}}" hint-placeholder-val="{{ true }}">
+<sc-if value="{{showLockedCard}}" hint-placeholder-val="{{ false }}">
 <section style="background: #FFFFFF; border-radius: 22px; border: 1.5px solid #D9D3F8; padding: 15px 16px; display: flex; flex-direction: column; gap: 10px; box-shadow: 0 10px 26px rgba(91,79,217,.12); flex-shrink: 0">
-<div style="display: flex; align-items: center; gap: 10px">
-<div style="width: 34px; height: 34px; border-radius: 11px; background: #F1EDFF; display: flex; align-items: center; justify-content: center; flex-shrink: 0">
+<div style="display: flex; align-items: flex-start; gap: 10px">
+<div style="width: 34px; height: 34px; border-radius: 11px; background: #F1EDFF; display: flex; align-items: center; justify-content: center; flex-shrink: 0; margin-top: 2px">
 <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#5B4FD9" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="2.5"></rect><path d="M8 11V7a4 4 0 0 1 8 0v4"></path></svg>
 </div>
-<div style="display: flex; flex-direction: column; gap: 1px; flex-grow: 1">
+<div style="display: flex; flex-direction: column; gap: 2px; flex-grow: 1; min-width: 0">
 <span style="font-family: 'Space Grotesk', sans-serif; font-size: 16px; font-weight: 600; color: #2A2640">{{focusTitle}}</span>
 <span style="font-size: 12px; color: #55516A; line-height: 1.4">{{focusBody}}</span>
 </div>
+<button type="button" onClick="{{cancelFocus}}" aria-label="Close" style="width: 44px; height: 44px; margin: -8px -8px -8px 0; border-radius: 22px; border: 0; background: transparent; color: #6B6680; font: 600 18px Inter, sans-serif; cursor: pointer; display: flex; align-items: center; justify-content: center; flex-shrink: 0">×</button>
 </div>
 <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px">
 <a href="TestMe.dc.html" style="height: 46px; border-radius: 14px; background: #5B4FD9; color: #FFFFFF; text-decoration: none; display: flex; align-items: center; justify-content: center; font: 600 13.5px Inter, sans-serif">{{primaryActionLabel}}</a>
@@ -142,20 +139,17 @@ class Component extends DCLogic {
     ];
     this.levels = LEVELS;
     this.defaultLevel = 3;
-    this.maxLevel = this.levels[this.levels.length - 1].level;
     this.placementCooldownDays = 3;
     this.toastTimer = null;
-    // The next locked level, so its unlock card shows; null at the top level (never a level you could switch to).
-    this.lockedFocus = (highest) => highest < this.maxLevel ? highest + 1 : null;
     this.state = {
       currentLevel: this.defaultLevel,
       highestUnlocked: this.defaultLevel,
-      focusLevel: this.lockedFocus(this.defaultLevel),
+      focusLevel: null,
       toast: ''
     };
     this.cancelFocus = () => {
       this.clearToastTimer();
-      this.setState({ focusLevel: this.lockedFocus(this.state.highestUnlocked), toast: '' });
+      this.setState({ focusLevel: null, toast: '' });
     };
     this.confirmSwitch = () => {
       var target = this.state.focusLevel;
@@ -211,12 +205,10 @@ class Component extends DCLogic {
         sub = 'Practise ' + l.label + ' and below';
         pill = 'Current';
       } else if (isUnlocked) {
-        sub = l.level < cur.level
-          ? 'Unlocked · tap to move down freely'
-          : 'Previously unlocked · tap to switch back freely';
+        sub = 'Unlocked · tap to switch';
         pill = 'Open';
       } else {
-        sub = lockHint(l.level, highest.level, self.levels) + (isNextToUnlock ? '' : ' · or placement test');
+        sub = lockHint(l.level, highest.level, self.levels);
         pill = 'Locked';
       }
       return {
@@ -237,8 +229,11 @@ class Component extends DCLogic {
         pillBg: isCurrent ? '#5B4FD9' : (isUnlocked ? '#E3F4EB' : '#EFEFF6'),
         pillColor: isCurrent ? '#FFFFFF' : (isUnlocked ? '#1F7A55' : '#55516A'),
         tap: function () {
-          if (isCurrent) return;
           self.clearToastTimer();
+          if (isCurrent || selected) {
+            self.setState({ focusLevel: null, toast: '' });
+            return;
+          }
           self.setState({ focusLevel: l.level, toast: '' });
         }
       };
@@ -251,7 +246,7 @@ class Component extends DCLogic {
     if (showLockedCard && focus) {
       focusBody = isFocusNext
         ? (unlockRule(EXAM_PASS[highest.level], highest.label, focus.label) + ', or preview its words first.')
-        : ('Unlock step by step via mocks, or take a placement test for ' + focus.label + ' (retake allowed once every ' + this.placementCooldownDays + ' days).');
+        : ('Pass mocks step by step, or jump ahead with a placement test (1 retake every ' + this.placementCooldownDays + ' days).');
     }
     var movingUpWithinUnlocked = showSwitchCard && focus.level > cur.level;
     var switchTitle = focus ? ((movingUpWithinUnlocked ? 'Switch back to ' : 'Move down to ') + focus.label + '?') : '';
@@ -260,8 +255,6 @@ class Component extends DCLogic {
       : ('Moving down is free and keeps your ' + highest.label + ' unlock, review history and saved words safe.');
     return {
       curLevelLabel: cur.label,
-      highestUnlockedLabel: highest.label,
-      placementCooldownDays: this.placementCooldownDays,
       rows: rows,
       showLockedCard: showLockedCard,
       showSwitchCard: showSwitchCard,

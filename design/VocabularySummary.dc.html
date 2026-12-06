@@ -38,7 +38,7 @@ a{color:#1E5C99}a:hover{color:#164575}
 </div>
 </header>
 
-<section style="background: #FFFFFF; border-radius: 24px; padding: 18px; display: flex; flex-direction: column; gap: 14px; box-shadow: 0 10px 28px rgba(47,124,196,.12)">
+<section style="background: #FFFFFF; border-radius: 24px; padding: 16px 18px; display: flex; flex-direction: column; gap: 10px; box-shadow: 0 10px 28px rgba(47,124,196,.12); flex-shrink: 0">
 <div style="display: flex; align-items: center; gap: 14px">
 <div style="width: 50px; height: 50px; flex-shrink: 0; border-radius: 25px; background: #E6F6EE; display: flex; align-items: center; justify-content: center">
 <svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#156642" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg>
@@ -49,7 +49,13 @@ a{color:#1E5C99}a:hover{color:#164575}
 </div>
 </div>
 
-<div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px">
+<div style="border-top: 1px solid #EEF4FA; padding-top: 2px; display: flex; flex-direction: column; gap: 8px">
+<button type="button" onClick="{{toggleRatings}}" aria-expanded="{{ratingsOpen}}" style="width: 100%; min-height: 44px; padding: 0 2px; border: 0; background: transparent; display: flex; align-items: center; justify-content: space-between; font: 600 12.5px Inter, sans-serif; color: #1E5C99; cursor: pointer">
+<span>Rating breakdown</span>
+<svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#1E5C99" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="{{ratingsArrowPath}}"></path></svg>
+</button>
+<sc-if value="{{ratingsOpen}}" hint-placeholder-val="{{ false }}">
+<div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; padding-bottom: 2px">
 <sc-for list="{{ratingTiles}}" as="rt" hint-placeholder-count="4">
 <div style="border-radius: 14px; background: {{rt.bg}}; padding: 10px 4px; display: flex; flex-direction: column; align-items: center; gap: 2px">
 <span style="font-family: 'Space Grotesk', sans-serif; font-size: 19px; font-weight: 600; color: {{rt.color}}; line-height: 1.1">{{rt.count}}</span>
@@ -57,40 +63,12 @@ a{color:#1E5C99}a:hover{color:#164575}
 </div>
 </sc-for>
 </div>
-</section>
-
-<section style="background: #FFFFFF; border-radius: 20px; border: 1px solid #DFEEFA; padding: 14px 16px; display: flex; flex-direction: column; gap: 10px">
-<div style="display: flex; align-items: center; justify-content: space-between; gap: 7px">
-<div style="display: flex; align-items: center; gap: 7px">
-<svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#1E5C99" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="3"></rect><path d="M3 10h18M8 3v4M16 3v4"></path></svg>
-<span style="font-size: 11px; font-weight: 600; color: #55516A; letter-spacing: .06em">COMING BACK NEXT</span>
-</div>
-<span style="padding: 2px 7px; border-radius: 7px; background: #FFF2EA; font-size: 10.5px; font-weight: 600; color: #A8451B">{{examBadge}}</span>
-</div>
-<div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px">
-<div style="background: #F6FAFF; border-radius: 12px; padding: 9px 8px; display: flex; flex-direction: column; gap: 2px">
-<span style="font-family: 'Space Grotesk', sans-serif; font-size: 16px; font-weight: 600; color: #2A2640">{{tomorrowLabel}}</span>
-<span style="font-size: 11px; color: #55516A">Tomorrow</span>
-</div>
-<div style="background: #F6FAFF; border-radius: 12px; padding: 9px 8px; display: flex; flex-direction: column; gap: 2px">
-<span style="font-family: 'Space Grotesk', sans-serif; font-size: 16px; font-weight: 600; color: #2A2640">{{days2to6Label}}</span>
-<span style="font-size: 11px; color: #55516A">In 2–6 days</span>
-</div>
-<div style="background: #F6FAFF; border-radius: 12px; padding: 9px 8px; display: flex; flex-direction: column; gap: 2px">
-<span style="font-family: 'Space Grotesk', sans-serif; font-size: 16px; font-weight: 600; color: #2A2640">{{weekPlusLabel}}</span>
-<span style="font-size: 11px; color: #55516A">In 1+ week</span>
-</div>
+</sc-if>
 </div>
 </section>
 
 <section style="background: #FFFFFF; border-radius: 22px; border: 1px solid #DFEEFA; padding: 14px 16px; display: flex; flex-direction: column; gap: 10px; flex-grow: 1; min-height: 0">
-<div style="display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-shrink: 0">
-<span style="font-size: 11px; font-weight: 600; color: #55516A; letter-spacing: .06em">WORDS IN THIS SESSION</span>
-<div role="group" aria-label="Filter session words" style="display: flex; gap: 4px; background: #F1F6FC; border-radius: 13px; padding: 3px">
-<button type="button" onClick="{{showAll}}" aria-pressed="{{isAll}}" style="height: 44px; min-width: 56px; padding: 0 10px; border: 0; border-radius: 10px; background: {{allBg}}; font: 600 12px Inter, sans-serif; color: {{allColor}}; cursor: pointer">{{allTabLabel}}</button>
-<button type="button" onClick="{{showSoon}}" aria-pressed="{{isSoon}}" style="height: 44px; min-width: 78px; padding: 0 10px; border: 0; border-radius: 10px; background: {{soonBg}}; font: 600 12px Inter, sans-serif; color: {{soonColor}}; cursor: pointer">{{soonTabLabel}}</button>
-</div>
-</div>
+<span style="font-size: 11px; font-weight: 600; color: #55516A; letter-spacing: .06em; flex-shrink: 0">WORDS IN THIS SESSION</span>
 
 <div class="v-scroll" style="display: flex; flex-direction: column; gap: 8px; overflow-y: auto; flex-grow: 1; min-height: 0">
 <sc-for list="{{rows}}" as="r" hint-placeholder-count="5">
@@ -99,9 +77,6 @@ a{color:#1E5C99}a:hover{color:#164575}
 <div style="display: flex; align-items: baseline; gap: 7px; flex-wrap: wrap">
 <span style="font-family: 'Noto Sans SC', sans-serif; font-size: 18px; font-weight: 600; color: #2A2640">{{r.word}}</span>
 <span style="font-size: 12px; font-weight: 500; color: #1E5C99">{{r.pinyin}}</span>
-<sc-if value="{{r.hasMw}}" hint-placeholder-val="{{ false }}">
-<span style="padding: 1px 6px; border-radius: 6px; background: #FFF5E5; font-size: 10px; font-weight: 600; color: #8A4C08">mw: {{r.mwText}}</span>
-</sc-if>
 </div>
 <span style="font-size: 12px; color: #55516A; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{r.meaning}}</span>
 </div>
@@ -133,9 +108,7 @@ class Component extends DCLogic {
     ];
     this.LEVELS = LEVELS;
     this.activeLevel = 3;
-    this.durationMin = 2;
     this.dailyNewGoal = 5;
-    this.MW_PINYIN = { '把': 'bǎ', '张': 'zhāng', '本': 'běn', '件': 'jiàn' };
 
     // Shared rating tone map (docs/code-standards.md theme.ratingTone)
     this.RATING_TONES = {
@@ -154,9 +127,8 @@ class Component extends DCLogic {
       { word: '简单', pinyin: 'jiǎndān', level: 3, meanings: ['simple, easy'], measureWords: [], srs: { reps: 3, intervalDays: 10, ease: 2.35, lapses: 0 }, rating: 'easy' }
     ];
 
-    this.state = { filter: 'all' };
-    this.showAll = () => this.setState({ filter: 'all' });
-    this.showSoon = () => this.setState({ filter: 'soon' });
+    this.state = { ratingsOpen: false };
+    this.toggleRatings = () => this.setState({ ratingsOpen: !this.state.ratingsOpen });
   }
   // docs/srs.md, Next review: round half up, 180-day cap, ease clamped 1.3..2.8
   srsSchedule(srs, rating) {
@@ -195,58 +167,39 @@ class Component extends DCLogic {
   renderVals() {
     var self = this;
     var counts = { again: 0, hard: 0, good: 0, easy: 0 };
-    var buckets = { tomorrow: 0, days2to6: 0, weekPlus: 0 };
-    var isAll = this.state.filter === 'all';
-    var computed = this.sessionItems.map(function (it) {
+    var tomorrowCount = 0;
+    var rows = this.sessionItems.map(function (it) {
       counts[it.rating]++;
       var days = self.srsSchedule(it.srs, it.rating).intervalDays;
-      if (days <= 1) buckets.tomorrow++;
-      else if (days <= 6) buckets.days2to6++;
-      else buckets.weekPlus++;
-      return { it: it, days: days };
+      if (days <= 1) tomorrowCount++;
+      var tone = self.RATING_TONES[it.rating] || self.RATING_TONES.good;
+      return {
+        word: it.word,
+        pinyin: it.pinyin,
+        meaning: it.meanings.join('; '),
+        next: self.capFirst(self.formatDue(days)),
+        bg: tone.bg,
+        color: tone.color
+      };
     });
-    var rows = computed
-      .filter(function (x) { return isAll || x.days <= 1; })
-      .map(function (x) {
-        var it = x.it;
-        var tone = self.RATING_TONES[it.rating] || self.RATING_TONES.good;
-        var mwCh = it.measureWords && it.measureWords.length ? it.measureWords[0] : '';
-        var mwText = mwCh ? (mwCh + ' (' + (self.MW_PINYIN[mwCh] || '') + ')') : '';
-        return {
-          word: it.word,
-          pinyin: it.pinyin,
-          meaning: it.meanings.join('; '),
-          hasMw: !!mwText,
-          mwText: mwText,
-          next: self.capFirst(self.formatDue(x.days)),
-          bg: tone.bg,
-          color: tone.color
-        };
-      });
 
     var ratingTiles = ['again', 'hard', 'good', 'easy'].map(function (r) {
       var tone = self.RATING_TONES[r];
       return { label: tone.label, count: counts[r], bg: tone.bg, color: tone.color };
     });
 
-    var total = computed.length;
+    var total = rows.length;
     var curLv = this.levelById(this.activeLevel);
     var curLabel = curLv.label;
+    var ratingsOpen = this.state.ratingsOpen;
     return {
       progressText: total + ' / ' + total,
-      summarySubtitle: total + ' ' + curLabel + ' words reviewed · ' + this.durationMin + ' min',
-      examBadge: curLabel + ' · Reading 1–2',
+      summarySubtitle: total + ' ' + curLabel + ' words reviewed · ' + tomorrowCount + ' due tomorrow',
+      ratingsOpen: ratingsOpen,
+      ratingsArrowPath: ratingsOpen ? 'M6 15l6-6 6 6' : 'M6 9l6 6 6-6',
+      toggleRatings: this.toggleRatings,
       ratingTiles: ratingTiles,
-      tomorrowLabel: this.plural(buckets.tomorrow, 'word'),
-      days2to6Label: this.plural(buckets.days2to6, 'word'),
-      weekPlusLabel: this.plural(buckets.weekPlus, 'word'),
-      allTabLabel: 'All (' + total + ')',
-      soonTabLabel: 'Soonest (' + buckets.tomorrow + ')',
       learnNextLabel: 'Learn ' + this.plural(this.dailyNewGoal, 'new word'),
-      isAll: isAll, isSoon: !isAll,
-      allBg: isAll ? '#FFFFFF' : 'transparent', allColor: isAll ? '#2A2640' : '#55516A',
-      soonBg: isAll ? 'transparent' : '#FFFFFF', soonColor: isAll ? '#55516A' : '#2A2640',
-      showAll: this.showAll, showSoon: this.showSoon,
       rows: rows
     };
   }

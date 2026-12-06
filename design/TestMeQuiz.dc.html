@@ -38,10 +38,6 @@ a{color:#A8451B}a:hover{color:#863512}
 </header>
 
 <section style="background: #FFFFFF; border-radius: 24px; padding: 16px 18px; display: flex; flex-direction: column; gap: 10px; box-shadow: 0 8px 24px rgba(210,105,58,.12)">
-<div style="display: flex; align-items: center; justify-content: space-between; gap: 6px; flex-wrap: wrap">
-<span style="font-size: 11px; font-weight: 600; color: #A8451B; background: #FFF0E6; padding: 4px 10px; border-radius: 10px; letter-spacing: .04em">{{examChip}}</span>
-<span style="font-size: 11px; font-weight: 600; color: #57526B; background: #F6F4FA; padding: 4px 9px; border-radius: 10px">{{typeTag}}</span>
-</div>
 
 <sc-if value="{{isMcq}}" hint-placeholder-val="{{ true }}">
 <div style="display: flex; flex-direction: column; gap: 8px; padding: 4px 0">
@@ -123,14 +119,9 @@ a{color:#A8451B}a:hover{color:#863512}
 
 <sc-if value="{{answered}}" hint-placeholder-val="{{ false }}">
 <section style="background: #FFFFFF; border-radius: 20px; border: 1.5px solid {{fbBorder}}; padding: 13px 15px; display: flex; flex-direction: column; gap: 8px; box-shadow: 0 6px 18px rgba(42,38,64,.08)">
-<div style="display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap">
 <div style="display: flex; align-items: center; gap: 7px; flex-wrap: wrap">
 <span style="padding: 3px 9px; border-radius: 8px; background: {{fbBadgeBg}}; color: {{fbBadgeColor}}; font: 600 12px Inter, sans-serif">{{fbStatus}}</span>
 <span style="font: 600 14px 'Space Grotesk', sans-serif; color: #2A2640">{{fbTitle}}</span>
-</div>
-<sc-if value="{{hasGrammarId}}" hint-placeholder-val="{{ false }}">
-<span style="padding: 3px 8px; border-radius: 7px; background: #F4F1FA; color: #57526B; font: 600 11px Inter, sans-serif">{{grammarId}}</span>
-</sc-if>
 </div>
 <p style="margin: 0; font-size: 13px; line-height: 1.46; color: #3D3856">{{fbBody}}</p>
 <button type="button" onClick="{{toggleSave}}" aria-pressed="{{saved}}" style="height: 44px; align-self: flex-start; padding: 0 14px; border-radius: 12px; border: 1px solid {{saveBorder}}; background: {{saveBg}}; font: 600 12px Inter, sans-serif; color: {{saveColor}}; cursor: pointer">{{saveLabel}}</button>
@@ -168,9 +159,7 @@ var ROUTE_LABELS = {
 var QUESTIONS = [
   {
     kind: 'mcq', dest: 'vocab', grammarId: '',
-    skillHeader: 'READING & VOCAB',
-    examChip: 'HSK 3 · Reading 2',
-    typeTag: '3 Chinese options · no pinyin',
+    skillHeader: 'Vocabulary',
     beforeGap: '下个星期我',
     afterGap: '去图书馆准备考试。',
     gapPinyin: '',
@@ -193,9 +182,7 @@ var QUESTIONS = [
   },
   {
     kind: 'mcq', dest: 'writing', grammarId: '',
-    skillHeader: 'CHARS & WRITING',
-    examChip: 'HSK 3 · Writing 1',
-    typeTag: 'Workbook · 形近字 (xíngjìnzì)',
+    skillHeader: 'Characters',
     beforeGap: '今天房间很干',
     afterGap: '，非常舒服。',
     gapPinyin: 'jìng',
@@ -218,19 +205,17 @@ var QUESTIONS = [
   },
   {
     kind: 'order', dest: 'retest', grammarId: 'G3-067',
-    skillHeader: 'GRAMMAR & ORDER',
-    examChip: 'Workbook · 连词成句 (liáncí chéngjù)',
-    typeTag: 'HSK 3 · G3-067',
+    skillHeader: 'Grammar',
     instruction: 'Arrange the words into a 把 (bǎ) sentence',
     revealPinyin: 'Qǐng bǎ shǒujī fàng zài zhuōzi shàng.',
     revealEnglish: 'Please put your phone on the table.',
     pool: ['手机', '把', '桌子上', '请', '放在'],
     correctOrder: ['请', '把', '手机', '放在', '桌子上'],
     rightTitle: 'Clean 把 (bǎ) word order!',
-    rightFb: 'G3-067 (“把”字句1, bǎ-zìjù): Subject + 把 (bǎ) + Object (手机 shǒujī) + Verb + 在/到 (zài/dào) + Place (放在桌子上 fàng zài zhuōzi shàng).',
+    rightFb: '把 (bǎ) sentence: Subject + 把 (bǎ) + Object (手机 shǒujī) + Verb + 在/到 (zài/dào) + Place (放在桌子上 fàng zài zhuōzi shàng).',
     wrongTitle: 'Check 把 (bǎ) + Object + Verb + 在 (zài)',
-    wrongFb: 'G3-067 puts the object right after 把 (bǎ) and the location after 放在 (fàng zài): 请把手机放在桌子上 (Qǐng bǎ shǒujī fàng zài zhuōzi shàng).',
-    skipFb: 'G3-067 (“把”字句1, bǎ-zìjù): 请 (qǐng) + 把 (bǎ) + 手机 (shǒujī) + 放在 (fàng zài) + 桌子上 (zhuōzi shàng).'
+    wrongFb: 'A 把 (bǎ) sentence puts the object right after 把 (bǎ) and the location after 放在 (fàng zài): 请把手机放在桌子上 (Qǐng bǎ shǒujī fàng zài zhuōzi shàng).',
+    skipFb: '把 (bǎ) sentence: 请 (qǐng) + 把 (bǎ) + 手机 (shǒujī) + 放在 (fàng zài) + 桌子上 (zhuōzi shàng).'
   }
 ];
 class Component extends DCLogic {
@@ -333,8 +318,6 @@ class Component extends DCLogic {
       skillHeader: q.skillHeader,
       progressText: qNum + ' / ' + QUIZ_TOTAL,
       progressPct: Math.round((qNum / QUIZ_TOTAL) * 100) + '%',
-      examChip: q.examChip,
-      typeTag: q.typeTag,
       isMcq: isMcq, isOrder: isOrder,
       beforeGap: q.beforeGap || '', afterGap: q.afterGap || '',
       hasGapPinyin: !!q.gapPinyin, gapPinyin: q.gapPinyin || '',
@@ -357,7 +340,6 @@ class Component extends DCLogic {
       revealEnglish: q.revealEnglish,
       options: options,
       answered: answered, notAnswered: !answered,
-      hasGrammarId: !!q.grammarId, grammarId: q.grammarId,
       fbBorder: isCorrect ? '#2FA36B' : '#B5333A',
       fbBadgeBg: isCorrect ? '#E3F4EB' : '#FBE5E3',
       fbBadgeColor: isCorrect ? '#1F7A55' : '#B5333A',

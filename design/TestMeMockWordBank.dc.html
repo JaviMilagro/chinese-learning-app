@@ -55,10 +55,7 @@ a{color:#A8451B}a:hover{color:#863512}
 </div>
 
 <section style="background: #FFFFFF; border-radius: 22px; border: 1.5px solid #F1C4AC; padding: 15px 16px; display: flex; flex-direction: column; gap: 10px; box-shadow: 0 8px 24px rgba(210,105,58,.11)">
-<div style="display: flex; align-items: center; justify-content: space-between">
-<span style="font-family: 'Noto Sans SC', sans-serif; font-size: 13px; font-weight: 600; color: #A8451B">第 41–45 题 · 选词填空 (A–F，1词多余)</span>
-<span style="font-size: 11px; font-weight: 600; color: #6B6680">No pinyin</span>
-</div>
+<span style="font-family: 'Noto Sans SC', sans-serif; font-size: 13px; font-weight: 600; color: #A8451B">第 41–45 题 · 选词填空 (1词多余)</span>
 
 <div role="radiogroup" aria-label="Shared word bank A to F" style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px">
 <sc-for list="{{bank}}" as="w" hint-placeholder-count="6">
@@ -82,14 +79,13 @@ a{color:#A8451B}a:hover{color:#863512}
 {{beforeGap}}<span style="display: inline-block; min-width: 64px; text-align: center; padding: 0 10px; margin: 0 3px; border-radius: 9px; background: {{gapBg}}; border: 1.5px solid {{gapBorder}}; color: {{gapCol}}; font-weight: 600">{{gapWord}}</span>{{afterGap}}
 </p>
 <div style="display: flex; justify-content: space-between; align-items: center; padding-top: 6px; border-top: 1px solid #F4EAE4">
-<span style="font-size: 11.5px; color: #6B6680">Tap a word from A–F above to fill the blank</span>
+<span style="font-size: 11.5px; color: #6B6680">Tap a word above</span>
 <button type="button" disabled="{{expired}}" onClick="{{clearCur}}" style="height: 44px; padding: 0 12px; border-radius: 10px; border: 1px solid #EFE2DA; background: #FFF8F4; font: 600 12px Inter, sans-serif; color: #57526B; cursor: {{answerCursor}}">Clear</button>
 </div>
 </section>
 
 <div style="background: rgba(255,255,255,.84); border-radius: 16px; border: 1px solid #F2DED2; padding: 10px 14px; display: flex; justify-content: space-between; align-items: center">
-<span style="font-size: 12px; color: #4A4560">Answered in this group: <strong>{{answeredCount}} / {{totalItems}}</strong></span>
-<span style="font-size: 11.5px; color: #6B6680">1 spare word remains unused</span>
+<span style="font-size: 12px; color: #4A4560">Answered: <strong>{{answeredCount}} / {{totalItems}}</strong></span>
 </div>
 
 <div style="margin-top: auto; display: flex; gap: 10px">

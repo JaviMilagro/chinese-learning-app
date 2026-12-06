@@ -22,7 +22,7 @@ a{color:#5B4FD9}a:hover{color:#3F35A8}
 <div style="position: relative; isolation: isolate; overflow: hidden; width: 390px; height: 844px; box-sizing: border-box; background: linear-gradient(170deg, #F3F0FF 0%, #EAEFFF 50%, #E1ECFF 100%); font-family: Inter, system-ui, sans-serif; color: #2A2640; display: flex; flex-direction: column; padding: 46px 18px 20px; gap: 10px">
 
 <header style="display: flex; align-items: center; gap: 10px; flex-shrink: 0">
-<a href="TalkToMe.dc.html" aria-label="Back to setup" style="width: 44px; height: 44px; flex-shrink: 0; border-radius: 22px; background: #FFFFFF; border: 1px solid #E3E2F2; display: flex; align-items: center; justify-content: center; box-shadow: 0 2px 8px rgba(91,79,217,.10)">
+<a href="TalkToMe.dc.html" aria-label="Back" style="width: 44px; height: 44px; flex-shrink: 0; border-radius: 22px; background: #FFFFFF; border: 1px solid #E3E2F2; display: flex; align-items: center; justify-content: center; box-shadow: 0 2px 8px rgba(91,79,217,.10)">
 <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#2A2640" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"></path></svg>
 </a>
 <div style="display: flex; flex-direction: column; flex-grow: 1; min-width: 0">
@@ -34,11 +34,6 @@ a{color:#5B4FD9}a:hover{color:#3F35A8}
 <span style="font-size: 11px; padding: 2px 6px; border-radius: 8px; background: {{pinyinTagBg}}; color: {{pinyinTagColor}}">{{pinyinTag}}</span>
 </button>
 </header>
-
-<div style="flex-shrink: 0; background: rgba(255,255,255,0.82); border: 1px solid #DFDCF5; border-radius: 14px; padding: 7px 11px; display: flex; align-items: center; justify-content: space-between; gap: 8px">
-<span style="font-size: 11.5px; color: #4A4560; line-height: 1.3"><strong style="font-weight: 600; color: #5B4FD9">Can-do:</strong> Order dishes, drinks &amp; bowl classifiers</span>
-<span style="font-size: 10.5px; font-weight: 600; color: #5B4FD9; background: #EFEFFF; padding: 2px 7px; border-radius: 7px; flex-shrink: 0">G3-013 · G3-082</span>
-</div>
 
 <section style="display: flex; flex-direction: column; align-items: center; gap: 8px; flex-shrink: 0; padding: 2px 0">
 <div aria-hidden="true" style="position: relative; width: 116px; height: 116px; border-radius: 58px; border: 4px solid #FFFFFF; background: #FFFFFF; overflow: hidden; box-shadow: {{orbShadow}}; transition: box-shadow .3s ease">
@@ -80,14 +75,13 @@ a{color:#5B4FD9}a:hover{color:#3F35A8}
 </div>
 
 <sc-if value="{{t.hasTip}}" hint-placeholder-val="{{ true }}">
-<div style="width: 100%; box-sizing: border-box; background: rgba(255,255,255,0.94); border: 1px solid #D9D4FA; border-left: 3.5px solid #5B4FD9; border-radius: 14px; padding: 9px 11px; display: flex; flex-direction: column; gap: 3px">
-<div style="display: flex; align-items: center; justify-content: space-between; gap: 6px">
-<span style="font-size: 10.5px; font-weight: 600; color: #5B4FD9; letter-spacing: .04em">GENTLE TIP · {{t.tipCategory}}</span>
-<button type="button" onClick="{{toggleTip}}" aria-expanded="{{tipOpen}}" aria-label="{{tipAria}}" style="min-width: 44px; min-height: 44px; margin: -12px -8px -12px 0; border: 0; background: transparent; color: #5B4FD9; font: 600 12px Inter, sans-serif; cursor: pointer; display: flex; align-items: center; justify-content: flex-end; padding: 0 8px">{{tipToggleLabel}}</button>
-</div>
-<span style="font-size: 13px; color: #2A2640; line-height: 1.35">Try <strong style="font-family: 'Noto Sans SC', sans-serif; font-weight: 600; color: #177860">{{t.tipFixZh}}</strong> <span style="color: #5B4FD9">({{t.tipFixPinyin}})</span></span>
-<sc-if value="{{tipOpen}}" hint-placeholder-val="{{ true }}">
-<span style="font-size: 12px; color: #6B6680; line-height: 1.35">{{t.tipNote}}</span>
+<div style="width: 100%; box-sizing: border-box; background: rgba(255,255,255,0.94); border: 1px solid #D9D4FA; border-left: 3.5px solid #5B4FD9; border-radius: 14px; overflow: hidden">
+<button type="button" onClick="{{toggleTip}}" aria-expanded="{{tipOpen}}" aria-label="{{tipAria}}" style="width: 100%; min-height: 44px; box-sizing: border-box; border: 0; background: transparent; padding: 8px 11px; display: flex; align-items: center; justify-content: space-between; gap: 8px; cursor: pointer; text-align: left">
+<span style="font-size: 12.5px; color: #2A2640; line-height: 1.3; min-width: 0"><strong style="font-weight: 600; color: #5B4FD9">Tip:</strong> <strong style="font-family: 'Noto Sans SC', sans-serif; font-weight: 600; color: #177860">{{t.tipFixZh}}</strong> <span style="color: #5B4FD9">({{t.tipFixPinyin}})</span></span>
+<span style="font-size: 11.5px; font-weight: 600; color: #5B4FD9; flex-shrink: 0">{{tipToggleLabel}}</span>
+</button>
+<sc-if value="{{tipOpen}}" hint-placeholder-val="{{ false }}">
+<div style="padding: 0 11px 10px; font-size: 12px; color: #6B6680; line-height: 1.4">{{t.tipNote}}</div>
 </sc-if>
 </div>
 </sc-if>
@@ -162,10 +156,10 @@ var TURNS = [
     zh: '我先看菜单，然后要十个饺子和两个米饭。',
     pinyin: 'Wǒ xiān kàn càidān, ránhòu yào shí gè jiǎozi hé liǎng gè mǐfàn.',
     tip: {
-      category: 'MEASURE WORD · G3-013',
+      grammarId: 'G3-013',
       fixZh: '两碗米饭',
       fixPinyin: 'liǎng wǎn mǐfàn',
-      note: 'Use borrowed classifier 碗 (wǎn, bowl) instead of 个 (gè) for bowls of rice (G3-013).'
+      note: 'Use 碗 (wǎn, bowl) instead of 个 (gè) for bowls of rice.'
     }
   },
   {
@@ -256,7 +250,7 @@ class Component extends DCLogic {
     this.stopOrb = null;
     this.audioTimer = null;
     this.setCanvas = (el) => { this.cv = el; };
-    this.state = { mode: 'agent', showPinyin: true, helpOpen: false, tipOpen: true, playingId: '' };
+    this.state = { mode: 'agent', showPinyin: true, helpOpen: false, tipOpen: false, playingId: '' };
     this.togglePinyin = () => this.setState({ showPinyin: !this.state.showPinyin });
     this.toggleHelp = () => this.setState({ helpOpen: !this.state.helpOpen });
     this.toggleTip = () => this.setState({ tipOpen: !this.state.tipOpen });
@@ -310,7 +304,6 @@ class Component extends DCLogic {
         slowColor: slowOn ? '#FFFFFF' : '#2F68C4',
         playSlow: function () { self.playClip(slowId, true); },
         hasTip: !!t.tip,
-        tipCategory: t.tip ? t.tip.category : '',
         tipFixZh: t.tip ? t.tip.fixZh : '',
         tipFixPinyin: t.tip ? t.tip.fixPinyin : '',
         tipNote: t.tip ? t.tip.note : ''
@@ -344,7 +337,7 @@ class Component extends DCLogic {
       helpBorder: st.helpOpen ? '#3B74D8' : '#CFC8F7',
       helpBg: st.helpOpen ? '#EFF4FF' : '#FFFFFF',
       helpColor: st.helpOpen ? '#2558B0' : '#5B4FD9',
-      helpBtnLabel: st.helpOpen ? 'Hide English help' : "I'm stuck · English",
+      helpBtnLabel: st.helpOpen ? 'Hide help' : "I'm stuck",
       isMuted: isMuted,
       notMuted: !isMuted,
       muteAria: isMuted ? 'Unmute microphone' : 'Mute microphone',

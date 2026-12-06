@@ -54,16 +54,14 @@ a{color:#5B4FD9}a:hover{color:#3F35A8}
 <span style="font-size: 11px; color: #6B6680">Trace hints</span>
 </div>
 </div>
-<div style="font-size: 11.5px; color: #6B6680; display: flex; align-items: center; justify-content: space-between; border-top: 1px solid #F0ECF8; padding-top: 8px">
-<span>Pace: <strong style="color: #2A2640">{{paceLabel}}</strong></span>
-<span>{{paceTargetLabel}}</span>
-</div>
 </section>
 
+<sc-if value="{{showFilterTabs}}" hint-placeholder-val="{{ false }}">
 <div role="tablist" style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px; background: rgba(255,255,255,0.6); border-radius: 14px; padding: 4px; flex-shrink: 0">
 <button type="button" role="tab" aria-selected="{{showAll}}" onClick="{{pickAll}}" style="height: 44px; border: 0; border-radius: 11px; background: {{allBg}}; font: 600 13px Inter, sans-serif; color: #2A2640; cursor: pointer">{{allTabLabel}}</button>
 <button type="button" role="tab" aria-selected="{{showTricky}}" onClick="{{pickTricky}}" style="height: 44px; border: 0; border-radius: 11px; background: {{trickyBg}}; font: 600 13px Inter, sans-serif; color: #2A2640; cursor: pointer">{{trickyTabLabel}}</button>
 </div>
+</sc-if>
 
 <div class="list-scroll" style="flex-grow: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; padding-bottom: 2px">
 <sc-for list="{{rows}}" as="r" hint-placeholder-count="5">
@@ -104,7 +102,7 @@ a{color:#5B4FD9}a:hover{color:#3F35A8}
 <div style="display: flex; flex-direction: column; gap: 8px; flex-shrink: 0">
 <a href="WritingTrace.dc.html" style="height: 50px; border-radius: 16px; background: #6A5AE0; color: #FFFFFF; text-decoration: none; display: flex; align-items: center; justify-content: center; font: 600 15px Inter, sans-serif; box-shadow: 0 8px 20px rgba(106,90,224,.24)">{{trickyCtaLabel}}</a>
 <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px">
-<a href="WritingSentence.dc.html" style="height: 44px; border-radius: 14px; background: rgba(255,255,255,.9); color: #5B4FD9; text-decoration: none; display: flex; align-items: center; justify-content: center; font: 600 13.5px Inter, sans-serif">Try Writing 2</a>
+<a href="WritingSentence.dc.html" style="height: 44px; border-radius: 14px; background: rgba(255,255,255,.9); color: #5B4FD9; text-decoration: none; display: flex; align-items: center; justify-content: center; font: 600 13.5px Inter, sans-serif">Practise sentences</a>
 <a href="Writing.dc.html" style="height: 44px; border-radius: 14px; background: rgba(255,255,255,.9); color: #2A2640; text-decoration: none; display: flex; align-items: center; justify-content: center; font: 600 13.5px Inter, sans-serif">Back to Writing</a>
 </div>
 </div>
@@ -122,7 +120,6 @@ var LEVELS = [
   { level: 7, label: 'HSK 7–9', words: 11000 }
 ];
 var CURRENT_LEVEL = 3;
-var PACE_TARGETS = { 1: 10, 2: 15, 3: 20 };
 // Unified rating tones shared with Vocabulary (code-quality-report C10)
 var RATING_TONES = {
   again: { bg: '#FBE5E3', color: '#9E252C' },
@@ -179,7 +176,6 @@ var SESSION_ITEMS = [
   { char: '答', pinyin: 'dá', meaning: 'answer, reply', traceMistakes: 2, traceAutoHints: 1, traceAnimationUsed: false, recallMistakes: 3, gaveUp: false, srsState: { reps: 0, intervalDays: 0, ease: 2.5, lapses: 0 } },
   { char: '练', pinyin: 'liàn', meaning: 'practice, train', traceMistakes: 2, traceAutoHints: 0, traceAnimationUsed: true, recallMistakes: 0, gaveUp: true, srsState: { reps: 0, intervalDays: 0, ease: 2.5, lapses: 0 } }
 ];
-var SESSION_PACE_CPM = 22;
 
 function buildRecord(it) {
   var rating = writingRating(it);
@@ -225,12 +221,12 @@ class Component extends DCLogic {
   renderVals() {
     var self = this, st = this.state;
     var curLevel = levelById(CURRENT_LEVEL);
-    var paceTarget = PACE_TARGETS[curLevel.level];
     var total = this.records.length;
+    var showFilterTabs = total > 5;
     var cleanCount = this.records.filter(function (r) { return r.cleanRecall; }).length;
     var trickyCount = this.records.filter(function (r) { return r.isTricky; }).length;
     var hintsCount = this.records.reduce(function (sum, r) { return sum + r.hintsCount; }, 0);
-    var filtered = this.records.filter(function (r) { return st.filter === 'all' || r.isTricky; });
+    var filtered = !showFilterTabs ? this.records : this.records.filter(function (r) { return st.filter === 'all' || r.isTricky; });
     var rows = filtered.map(function (it) {
       var open = st.openChar === it.char;
       var ps = RATING_TONES[it.rating];
@@ -250,8 +246,7 @@ class Component extends DCLogic {
       cleanRecallText: cleanCount + ' / ' + total,
       trickyCount: trickyCount,
       hintsUsedCount: hintsCount,
-      paceLabel: SESSION_PACE_CPM + ' chars/min',
-      paceTargetLabel: paceTarget ? (curLevel.label + ' target ≥' + paceTarget + '/min (optional)') : 'Optional pace',
+      showFilterTabs: showFilterTabs,
       allTabLabel: 'All characters (' + total + ')',
       trickyTabLabel: 'Tricky (' + trickyCount + ')',
       trickyCtaLabel: 'Practise ' + plural(trickyCount, 'tricky character', 'tricky characters'),

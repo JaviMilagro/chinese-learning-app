@@ -29,22 +29,15 @@ a{color:#178067}a:hover{color:#11614E}
 </header>
 
 <section style="background: #FFFFFF; border-radius: 24px; padding: 15px 16px; display: flex; flex-direction: column; gap: 12px; box-shadow: 0 8px 24px rgba(31,158,128,.12); flex-shrink: 0">
-<div style="display: flex; align-items: flex-start; justify-content: space-between; gap: 8px">
-<div style="display: flex; flex-direction: column; gap: 2px; min-width: 0">
-<div style="display: flex; align-items: center; gap: 6px; flex-wrap: wrap">
-<span style="font-size: 10.5px; font-weight: 600; color: #146E58; letter-spacing: .05em">{{clipMetaTop}}</span>
-<span style="font-size: 10.5px; font-weight: 600; color: #146E58; background: #EFFBF6; border: 1px solid #C2E9DA; padding: 2px 7px; border-radius: 8px">{{examPart}}</span>
-</div>
+<div style="display: flex; flex-direction: column; gap: 2px">
 <h1 style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 20px; font-weight: 600; line-height: 1.2">{{titleEn}}</h1>
 <span style="font-family: 'Noto Sans SC', sans-serif; font-size: 13px; color: #6B6680">{{titleZh}} · {{titlePinyin}}</span>
-</div>
-<span style="font-size: 11.5px; font-weight: 600; color: #146E58; background: #E3F7EF; padding: 5px 9px; border-radius: 10px; flex-shrink: 0">{{sentenceTag}}</span>
 </div>
 
 <div style="display: flex; align-items: center; justify-content: space-between; gap: 10px; background: {{examRowBg}}; border: 1px solid {{examRowBorder}}; border-radius: 14px; padding: 8px 12px">
 <div style="display: flex; flex-direction: column; gap: 1px; min-width: 0">
 <span style="font-size: 12.5px; font-weight: 600; color: {{examTitleColor}}">Exam conditions</span>
-<span style="font-size: 11px; color: #6B6680">{{examHint}}</span>
+<span style="font-size: 11.5px; color: #6B6680">{{examHint}}</span>
 </div>
 <button type="button" role="switch" aria-checked="{{examMode}}" aria-label="Toggle exam conditions" onClick="{{toggleExamMode}}" style="width: 48px; height: 44px; padding: 8px 0; border: 0; background: transparent; display: flex; align-items: center; cursor: pointer; flex-shrink: 0">
 <span style="width: 48px; height: 28px; border-radius: 14px; background: {{switchTrackBg}}; padding: 3px; box-sizing: border-box; display: flex; align-items: center; justify-content: {{switchJustify}}; transition: background .15s ease">
@@ -93,32 +86,26 @@ a{color:#178067}a:hover{color:#11614E}
 </section>
 
 <section style="background: #FFFFFF; border-radius: 22px; padding: 14px 16px; display: flex; flex-direction: column; gap: 10px; box-shadow: 0 6px 20px rgba(31,158,128,.09); flex-grow: 1; min-height: 0">
-<div style="display: flex; flex-direction: column; gap: 7px; flex-shrink: 0">
-<div style="display: flex; align-items: center; justify-content: space-between">
-<span style="font-size: 11px; font-weight: 600; color: #6B6680; letter-spacing: .06em">TRANSCRIPT</span>
-<span style="font-size: 11px; font-weight: 600; color: #146E58">{{stageBadge}}</span>
-</div>
-<div role="group" aria-label="Transcript reveal level" style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; background: #F1F8F5; padding: 3px; border-radius: 14px; opacity: {{practiceOpacity}}">
-<sc-for list="{{stages}}" as="s" hint-placeholder-count="4">
-<button type="button" disabled="{{examMode}}" aria-disabled="{{examMode}}" onClick="{{s.pick}}" aria-pressed="{{s.on}}" style="height: 44px; border: 0; border-radius: 11px; background: {{s.bg}}; font: 600 12px Inter, sans-serif; color: {{s.color}}; cursor: {{practiceCursor}}; padding: 0 4px">{{s.label}}</button>
-</sc-for>
-</div>
-</div>
-
 <sc-if value="{{isHidden}}" hint-placeholder-val="{{ true }}">
-<div style="flex-grow: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; gap: 8px; padding: 10px 14px; background: #F6FCF9; border: 1.5px dashed #BBE6D6; border-radius: 16px">
+<div style="flex-grow: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; gap: 8px; padding: 14px; background: #F6FCF9; border: 1.5px dashed #BBE6D6; border-radius: 16px">
 <div style="width: 40px; height: 40px; border-radius: 20px; background: #E3F7EF; display: flex; align-items: center; justify-content: center">
 <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#1F9E80" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 14v-2a8 8 0 0 1 16 0v2"></path><rect x="3" y="14" width="4.5" height="6.5" rx="1.6"></rect><rect x="16.5" y="14" width="4.5" height="6.5" rx="1.6"></rect></svg>
 </div>
 <span style="font-family: 'Space Grotesk', sans-serif; font-size: 15px; font-weight: 600; color: #2A2640">{{hiddenTitle}}</span>
 <span style="font-size: 12.5px; color: #6B6680; line-height: 1.4">{{hiddenBody}}</span>
 <sc-if value="{{canReveal}}" hint-placeholder-val="{{ true }}">
-<button type="button" onClick="{{nextStage}}" style="margin-top: 2px; height: 44px; padding: 0 16px; border-radius: 14px; border: 1.5px solid #157A62; background: #FFFFFF; font: 600 13.5px Inter, sans-serif; color: #146E58; cursor: pointer">{{nextStageLabel}}</button>
+<button type="button" onClick="{{nextStage}}" aria-expanded="false" style="margin-top: 2px; height: 44px; padding: 0 18px; border-radius: 14px; border: 1.5px solid #157A62; background: #FFFFFF; font: 600 13.5px Inter, sans-serif; color: #146E58; cursor: pointer">{{nextStageLabel}}</button>
 </sc-if>
 </div>
 </sc-if>
 
 <sc-if value="{{isRevealed}}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; align-items: center; justify-content: space-between; flex-shrink: 0">
+<span style="font-size: 11px; font-weight: 600; color: #6B6680; letter-spacing: .06em">TRANSCRIPT</span>
+<sc-if value="{{canHideEarly}}" hint-placeholder-val="{{ false }}">
+<button type="button" onClick="{{hideTranscript}}" aria-label="Hide transcript" style="height: 44px; margin: -10px -8px -10px 0; padding: 0 10px; border: 0; background: transparent; font: 600 12.5px Inter, sans-serif; color: #146E58; cursor: pointer">Hide</button>
+</sc-if>
+</div>
 <div style="display: flex; flex-direction: column; gap: 8px; flex-grow: 1; min-height: 0; overflow-y: auto; padding-right: 2px">
 <sc-for list="{{lines}}" as="ln" hint-placeholder-count="6">
 <div style="background: {{ln.bg}}; border: 1px solid {{ln.border}}; border-radius: 14px; padding: 9px 11px; display: flex; gap: 9px; align-items: flex-start">
@@ -135,7 +122,7 @@ a{color:#178067}a:hover{color:#11614E}
 </div>
 </sc-for>
 </div>
-<button type="button" onClick="{{nextStage}}" style="height: 44px; border-radius: 14px; border: 1.5px solid #CBEADF; background: #F3FBF8; font: 600 13px Inter, sans-serif; color: #146E58; cursor: pointer; flex-shrink: 0">{{nextStageLabel}}</button>
+<button type="button" onClick="{{nextStage}}" aria-expanded="true" style="height: 44px; border-radius: 14px; border: 1.5px solid #CBEADF; background: #F3FBF8; font: 600 13px Inter, sans-serif; color: #146E58; cursor: pointer; flex-shrink: 0">{{nextStageLabel}}</button>
 </sc-if>
 </section>
 
@@ -159,8 +146,6 @@ var EXAM_GAP_SEC = 3;
 var CLIP = {
   id: 'hsk3-dialogue-cafe',
   level: 3,
-  typeLabel: '6-TURN DIALOGUE · 2 SPEAKERS',
-  examPart: 'HSK 3 · Listening 2',
   titleEn: 'At the coffee shop',
   titleZh: '在咖啡店',
   titlePinyin: 'zài kāfēidiàn',
@@ -176,51 +161,48 @@ var CLIP = {
     {
       id: 'q1',
       label: 'Q1',
-      examPart: 'HSK 3 · Listening 2',
       isChineseOptions: true,
       tag: 'QUESTION 1 · DETAIL',
       promptPractice: '问：他们最后决定喝什么？',
       promptExam: 'Listen to the spoken question (问 · wèn: …)',
-      hintPractice: 'Spoken in audio · Chinese-only options (no pinyin at HSK 3)',
-      hintExam: 'HSK 3 Listening 2 · question is spoken in audio',
+      hintPractice: '',
+      hintExam: 'Question is spoken in the audio',
       correct: 1,
       options: ['咖啡', '绿茶', '牛奶'],
       evidenceLineIds: [3, 4],
       evidenceRange: null,
       evidenceQuotePy: null,
-      grammarRef: 'G3-074 · A跟B一样 (A gēn B yíyàng)',
-      grammarSummary: '绿茶 (lǜchá) · 我跟你一样，也喝绿茶 (Wǒ gēn nǐ yíyàng, yě hē lǜchá)',
+      grammarIds: ['G3-074'],
+      grammarSummary: 'A跟B一样 (A gēn B yíyàng)',
       explanation: 'both speakers order green tea ("Same as you, I\'ll have green tea too").'
     },
     {
       id: 'q2',
       label: 'Q2',
-      examPart: 'HSK 3 · Listening 2',
       isChineseOptions: true,
       tag: 'QUESTION 2 · REASON',
       promptPractice: '问：女的为什么不喝咖啡？',
       promptExam: 'Listen to the spoken question (问 · wèn: …)',
-      hintPractice: 'Spoken in audio · Chinese-only options (no pinyin at HSK 3)',
-      hintExam: 'HSK 3 Listening 2 · question is spoken in audio',
+      hintPractice: '',
+      hintExam: 'Question is spoken in the audio',
       correct: 1,
       options: ['这里没有咖啡', '下午喝了晚上睡不好', '咖啡太贵了'],
       evidenceLineIds: [3],
       evidenceRange: [8, 23],
       evidenceQuotePy: 'Xiàwǔ hē kāfēi dehuà, wǒ wǎnshang jiù shuì bu hǎo.',
-      grammarRef: 'G3-090 · G3-061',
-      grammarSummary: '……的话，就…… (… dehuà, jiù …, G3-090) · 睡不好 (shuì bu hǎo, G3-061)',
+      grammarIds: ['G3-090', 'G3-061'],
+      grammarSummary: '……的话，就…… (… dehuà, jiù …) · 睡不好 (shuì bu hǎo)',
       explanation: 'if she drinks coffee in the afternoon, she cannot sleep well at night.'
     },
     {
       id: 'q3',
       label: 'Q3',
-      examPart: null,
       isChineseOptions: false,
-      tag: 'QUESTION 3 · TEACHING · NEXT PLAN',
+      tag: 'QUESTION 3 · NEXT PLAN',
       promptPractice: 'What do they plan to do after finishing their tea?',
       promptExam: 'What do they plan to do after finishing their tea?',
       hintPractice: 'Listen for the sequence in the final line (先……，然后…… · xiān …, ránhòu …).',
-      hintExam: 'Teaching synthesis question · listen to the final turn.',
+      hintExam: 'Listen to the final turn.',
       correct: 1,
       options: [
         'Go back to the office',
@@ -231,21 +213,14 @@ var CLIP = {
       evidenceLineIds: [6],
       evidenceRange: null,
       evidenceQuotePy: null,
-      grammarRef: 'G3-082 · 先……，然后…… (xiān …, ránhòu …)',
-      grammarSummary: '先去旁边的书店看看新书，然后一起去吃晚饭 (Xiān qù pángbiān de shūdiàn kànkan xīn shū, ránhòu yìqǐ qù chī wǎnfàn, G3-082)',
+      grammarIds: ['G3-082'],
+      grammarSummary: '先……，然后…… (xiān …, ránhòu …)',
       explanation: 'first visit the bookstore next door, then have dinner together.'
     }
   ]
 };
 
-var STAGE_DEFS = [
-  { idx: 0, label: 'Hidden' },
-  { idx: 1, label: 'Hanzi' },
-  { idx: 2, label: 'Pīnyīn' },
-  { idx: 3, label: 'EN' }
-];
-var NEXT_LABELS = ['Reveal hanzi (汉字 · hànzì)', 'Show pinyin (+ pīnyīn)', 'Show English (+ EN)', 'Hide transcript'];
-var BADGE_LABELS = ['Hidden', 'Layer 1 · Hanzi', 'Layer 2 · + Pinyin', 'Layer 3 · Full'];
+var NEXT_LABELS = ['Show Hanzi', 'Add Pinyin', 'Add English', 'Hide transcript'];
 
 function levelById(id) {
   var lv = LEVELS.find(function (l) { return l.level === id; });
@@ -356,7 +331,10 @@ class Component extends DCLogic {
     };
     this.nextStage = () => {
       if (this.state.examMode) return;
-      this.setState({ stage: (this.state.stage + 1) % STAGE_DEFS.length });
+      this.setState({ stage: (this.state.stage + 1) % NEXT_LABELS.length });
+    };
+    this.hideTranscript = () => {
+      this.setState({ stage: 0 });
     };
   }
   startTimer(isSlow, isExam) {
@@ -438,22 +416,10 @@ class Component extends DCLogic {
         badgeColor: isA ? '#146E58' : '#5B4FD9'
       };
     });
-    var stages = STAGE_DEFS.map(function (s) {
-      var on = st.stage === s.idx;
-      return {
-        label: s.label,
-        on: on,
-        bg: on ? '#FFFFFF' : 'transparent',
-        color: on ? '#146E58' : '#6B6680',
-        pick: function () {
-          if (self.state.examMode) return;
-          self.setState({ stage: s.idx });
-        }
-      };
-    });
     var displaySec = (!st.examMode && st.slow) ? Math.round(st.sec / SLOW_RATE) : st.sec;
     var totalSec = (!st.examMode && st.slow) ? Math.round(CLIP_DURATION_SEC / SLOW_RATE) : CLIP_DURATION_SEC;
     var playsPhrase = EXAM_MAX_PLAYS === 1 ? 'plays once' : 'plays twice';
+    var examShortRule = EXAM_MAX_PLAYS === 1 ? 'Plays once · no pause or text' : 'Plays twice · no pause or text';
     var status;
     if (st.examMode) {
       if (st.examGapLeft > 0) status = 'Pause before play ' + (st.examPlayNum + 1) + ' of ' + EXAM_MAX_PLAYS + '…';
@@ -469,19 +435,16 @@ class Component extends DCLogic {
       : (st.playing ? 'Pause clip' : 'Play clip');
     return {
       headerLabel: 'LISTEN · ' + CLIP_LEVEL_LABEL,
-      clipMetaTop: CLIP.typeLabel,
-      examPart: CLIP.examPart,
       titleEn: CLIP.titleEn,
       titleZh: CLIP.titleZh,
       titlePinyin: CLIP.titlePinyin,
-      sentenceTag: 'Line ' + (activeIdx + 1) + ' / ' + CLIP.lines.length,
       segmentCols: CLIP.lines.length,
       examMode: st.examMode,
       toggleExamMode: this.toggleExamMode,
       examRowBg: st.examMode ? '#FFF7F2' : '#F4FBF8',
       examRowBorder: st.examMode ? '#F1C4AC' : '#D5ECE3',
       examTitleColor: st.examMode ? '#A8451B' : '#146E58',
-      examHint: st.examMode ? (CLIP_LEVEL_LABEL + ' rule: ' + playsPhrase + ', no pause, ' + SLOW_LABEL + ' & text off') : ('Practice mode · replay, ' + SLOW_LABEL + ' & hints allowed'),
+      examHint: examShortRule,
       switchTrackBg: st.examMode ? '#E07A4B' : '#CBEADF',
       switchJustify: st.examMode ? 'flex-end' : 'flex-start',
       practiceCursor: st.examMode ? 'not-allowed' : 'pointer',
@@ -506,13 +469,13 @@ class Component extends DCLogic {
       speedBg: st.slow ? '#E1F6EE' : '#F3FBF8',
       speedBorder: st.slow ? '#1F9E80' : '#D3ECE3',
       speedColor: st.slow ? '#146E58' : '#2A2640',
-      stages: stages,
-      stageBadge: st.examMode ? 'Locked · Exam' : BADGE_LABELS[st.stage],
       isHidden: st.stage === 0,
       isRevealed: st.stage > 0,
       canReveal: !st.examMode,
-      hiddenTitle: st.examMode ? 'Transcript locked (Exam conditions)' : 'Transcript hidden',
-      hiddenBody: st.examMode ? (CLIP_LEVEL_LABEL + ' ' + playsPhrase + ' with no text. Switch off Exam conditions to unlock hints.') : 'Listen once without reading first. Reveal hanzi, pinyin, or English one layer at a time if you get stuck.',
+      canHideEarly: st.stage === 1 || st.stage === 2,
+      hideTranscript: this.hideTranscript,
+      hiddenTitle: st.examMode ? 'Transcript locked' : 'Transcript hidden',
+      hiddenBody: st.examMode ? 'Unavailable in exam conditions.' : 'Listen once without reading, or reveal step by step.',
       showPinyin: st.stage >= 2,
       showEnglish: st.stage >= 3,
       lines: lines,

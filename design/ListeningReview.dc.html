@@ -36,23 +36,24 @@ a{color:#178067}a:hover{color:#11614E}
 <div style="display: flex; flex-direction: column; gap: 4px; flex-grow: 1; min-width: 0">
 <h1 style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 20px; font-weight: 600; line-height: 1.15">Good listening!</h1>
 <span style="font-size: 12.5px; color: #6B6680">{{clipSubtitle}}</span>
+<sc-if value="{{hasMissed}}" hint-placeholder-val="{{ true }}">
 <div style="display: flex; flex-wrap: wrap; gap: 6px; margin-top: 2px">
 <span style="font-size: 11px; font-weight: 600; color: #B83B33; background: #FFEAE4; padding: 3px 8px; border-radius: 8px">{{missedBadge}}</span>
-<span style="font-size: 11px; font-weight: 600; color: #146E58; background: #E3F7EF; padding: 3px 8px; border-radius: 8px">{{transcriptBadge}}</span>
 </div>
+</sc-if>
 </div>
 </section>
 
 <section style="background: #FFFFFF; border-radius: 22px; padding: 14px 16px; display: flex; flex-direction: column; gap: 10px; box-shadow: 0 6px 20px rgba(31,158,128,.09); flex-grow: 1; min-height: 0">
 <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-shrink: 0">
-<span style="font-size: 11px; font-weight: 600; color: #6B6680; letter-spacing: .06em">TRANSCRIPT · MISSED HIGHLIGHTED</span>
+<span style="font-size: 11px; font-weight: 600; color: #6B6680; letter-spacing: .06em">TRANSCRIPT</span>
 <span style="font-size: 11px; font-weight: 600; color: #146E58">{{replayStatus}}</span>
 </div>
 
 <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; flex-shrink: 0">
 <button type="button" onClick="{{showAll}}" aria-pressed="{{isAll}}" style="height: 44px; border-radius: 12px; border: 1.5px solid {{allBorder}}; background: {{allBg}}; font: 600 12px Inter, sans-serif; color: {{allColor}}; cursor: pointer">{{allLabel}}</button>
 <button type="button" onClick="{{showMissed}}" aria-pressed="{{isMissedOnly}}" style="height: 44px; border-radius: 12px; border: 1.5px solid {{missedBorder}}; background: {{missedBg}}; font: 600 12px Inter, sans-serif; color: {{missedColor}}; cursor: pointer">{{missedLabel}}</button>
-<button type="button" onClick="{{toggleGuide}}" aria-pressed="{{showGuide}}" style="height: 44px; border-radius: 12px; border: 1.5px solid {{guideBorder}}; background: {{guideBg}}; font: 600 12px Inter, sans-serif; color: {{guideColor}}; cursor: pointer">{{guideLabel}}</button>
+<button type="button" onClick="{{toggleEnglish}}" aria-expanded="{{showEnglish}}" style="height: 44px; border-radius: 12px; border: 1.5px solid {{enBorder}}; background: {{enBg}}; font: 600 12px Inter, sans-serif; color: {{enColor}}; cursor: pointer">{{enLabel}}</button>
 </div>
 
 <div style="display: flex; flex-direction: column; gap: 10px; flex-grow: 1; min-height: 0; overflow-y: auto; padding-right: 2px">
@@ -61,7 +62,9 @@ a{color:#178067}a:hover{color:#11614E}
 <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px">
 <div style="display: flex; align-items: center; gap: 8px">
 <span style="width: 24px; height: 24px; border-radius: 12px; background: {{ln.badgeBg}}; color: {{ln.badgeColor}}; font: 600 11px Inter, sans-serif; display: flex; align-items: center; justify-content: center">{{ln.speaker}}</span>
-<span style="font-size: 11px; font-weight: 600; color: {{ln.tagColor}}; background: {{ln.tagBg}}; padding: 3px 8px; border-radius: 8px">{{ln.tag}}</span>
+<sc-if value="{{ln.missed}}" hint-placeholder-val="{{ false }}">
+<span style="font-size: 11px; font-weight: 600; color: #B83B33; background: #FFE3DC; padding: 3px 8px; border-radius: 8px">{{ln.missTag}}</span>
+</sc-if>
 </div>
 <button type="button" onClick="{{ln.replay}}" aria-label="{{ln.replayAria}}" style="width: 44px; height: 44px; border-radius: 22px; border: 0; background: {{ln.playBg}}; display: flex; align-items: center; justify-content: center; cursor: pointer; flex-shrink: 0">
 <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="{{ln.playStroke}}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9H4z"></path><path d="M16.5 8.5a5 5 0 0 1 0 7"></path></svg>
@@ -75,16 +78,14 @@ a{color:#178067}a:hover{color:#11614E}
 <sc-if value="{{ln.noHighlight}}" hint-placeholder-val="{{ true }}">
 <p style="margin: 0; font-family: 'Noto Sans SC', sans-serif; font-size: 15px; font-weight: 500; line-height: 1.5; color: #2A2640">{{ln.zh}}</p>
 </sc-if>
-
-<sc-if value="{{showGuide}}" hint-placeholder-val="{{ true }}">
 <span style="font-size: 12px; color: {{ln.pyColor}}; line-height: 1.4">{{ln.py}}</span>
+<sc-if value="{{showEnglish}}" hint-placeholder-val="{{ false }}">
 <span style="font-size: 12px; color: #6B6680; line-height: 1.4">{{ln.en}}</span>
 </sc-if>
 </div>
 
 <sc-if value="{{ln.missed}}" hint-placeholder-val="{{ false }}">
 <div style="background: #FFFFFF; border-radius: 12px; border: 1px solid #F3C4BC; padding: 10px 12px; display: flex; flex-direction: column; gap: 4px">
-<span style="font-size: 11px; font-weight: 600; color: #B83B33; letter-spacing: .04em">{{ln.missHeader}}</span>
 <span style="font-size: 12px; color: #2A2640; line-height: 1.4"><strong style="font-weight: 600">{{ln.missPhrase}}</strong>{{ln.missExplanation}}</span>
 <span style="font-size: 11px; color: #6B6680">{{ln.missSchedule}}</span>
 </div>
@@ -115,8 +116,6 @@ var LEVELS = [
 var CLIP = {
   id: 'hsk3-dialogue-cafe',
   level: 3,
-  typeLabel: '6-TURN DIALOGUE · 2 SPEAKERS',
-  examPart: 'HSK 3 · Listening 2',
   titleEn: 'At the coffee shop',
   titleZh: '在咖啡店',
   titlePinyin: 'zài kāfēidiàn',
@@ -132,51 +131,48 @@ var CLIP = {
     {
       id: 'q1',
       label: 'Q1',
-      examPart: 'HSK 3 · Listening 2',
       isChineseOptions: true,
       tag: 'QUESTION 1 · DETAIL',
       promptPractice: '问：他们最后决定喝什么？',
       promptExam: 'Listen to the spoken question (问 · wèn: …)',
-      hintPractice: 'Spoken in audio · Chinese-only options (no pinyin at HSK 3)',
-      hintExam: 'HSK 3 Listening 2 · question is spoken in audio',
+      hintPractice: '',
+      hintExam: 'Question is spoken in the audio',
       correct: 1,
       options: ['咖啡', '绿茶', '牛奶'],
       evidenceLineIds: [3, 4],
       evidenceRange: null,
       evidenceQuotePy: null,
-      grammarRef: 'G3-074 · A跟B一样 (A gēn B yíyàng)',
-      grammarSummary: '绿茶 (lǜchá) · 我跟你一样，也喝绿茶 (Wǒ gēn nǐ yíyàng, yě hē lǜchá)',
+      grammarIds: ['G3-074'],
+      grammarSummary: 'A跟B一样 (A gēn B yíyàng)',
       explanation: 'both speakers order green tea ("Same as you, I\'ll have green tea too").'
     },
     {
       id: 'q2',
       label: 'Q2',
-      examPart: 'HSK 3 · Listening 2',
       isChineseOptions: true,
       tag: 'QUESTION 2 · REASON',
       promptPractice: '问：女的为什么不喝咖啡？',
       promptExam: 'Listen to the spoken question (问 · wèn: …)',
-      hintPractice: 'Spoken in audio · Chinese-only options (no pinyin at HSK 3)',
-      hintExam: 'HSK 3 Listening 2 · question is spoken in audio',
+      hintPractice: '',
+      hintExam: 'Question is spoken in the audio',
       correct: 1,
       options: ['这里没有咖啡', '下午喝了晚上睡不好', '咖啡太贵了'],
       evidenceLineIds: [3],
       evidenceRange: [8, 23],
       evidenceQuotePy: 'Xiàwǔ hē kāfēi dehuà, wǒ wǎnshang jiù shuì bu hǎo.',
-      grammarRef: 'G3-090 · G3-061',
-      grammarSummary: '……的话，就…… (… dehuà, jiù …, G3-090) · 睡不好 (shuì bu hǎo, G3-061)',
+      grammarIds: ['G3-090', 'G3-061'],
+      grammarSummary: '……的话，就…… (… dehuà, jiù …) · 睡不好 (shuì bu hǎo)',
       explanation: 'if she drinks coffee in the afternoon, she cannot sleep well at night.'
     },
     {
       id: 'q3',
       label: 'Q3',
-      examPart: null,
       isChineseOptions: false,
-      tag: 'QUESTION 3 · TEACHING · NEXT PLAN',
+      tag: 'QUESTION 3 · NEXT PLAN',
       promptPractice: 'What do they plan to do after finishing their tea?',
       promptExam: 'What do they plan to do after finishing their tea?',
       hintPractice: 'Listen for the sequence in the final line (先……，然后…… · xiān …, ránhòu …).',
-      hintExam: 'Teaching synthesis question · listen to the final turn.',
+      hintExam: 'Listen to the final turn.',
       correct: 1,
       options: [
         'Go back to the office',
@@ -187,8 +183,8 @@ var CLIP = {
       evidenceLineIds: [6],
       evidenceRange: null,
       evidenceQuotePy: null,
-      grammarRef: 'G3-082 · 先……，然后…… (xiān …, ránhòu …)',
-      grammarSummary: '先去旁边的书店看看新书，然后一起去吃晚饭 (Xiān qù pángbiān de shūdiàn kànkan xīn shū, ránhòu yìqǐ qù chī wǎnfàn, G3-082)',
+      grammarIds: ['G3-082'],
+      grammarSummary: '先……，然后…… (xiān …, ránhòu …)',
       explanation: 'first visit the bookstore next door, then have dinner together.'
     }
   ]
@@ -256,10 +252,10 @@ class Component extends DCLogic {
   constructor(p) {
     super(p);
     this.timer = null;
-    this.state = { missedOnly: false, showGuide: true, activeLine: null };
+    this.state = { missedOnly: false, showEnglish: false, activeLine: null };
     this.showAll = () => this.setState({ missedOnly: false });
     this.showMissed = () => this.setState({ missedOnly: true });
-    this.toggleGuide = () => this.setState({ showGuide: !this.state.showGuide });
+    this.toggleEnglish = () => this.setState({ showEnglish: !this.state.showEnglish });
   }
   stopTimer() {
     if (this.timer) { clearTimeout(this.timer); this.timer = null; }
@@ -282,12 +278,10 @@ class Component extends DCLogic {
   renderVals() {
     var self = this, st = this.state;
     var missedByLine = {};
-    var caughtByLine = {};
     CLIP.questions.forEach(function (q) {
-      var isMissed = ATTEMPT.missedQuestionIds.indexOf(q.id) !== -1;
+      if (ATTEMPT.missedQuestionIds.indexOf(q.id) === -1) return;
       q.evidenceLineIds.forEach(function (lineId) {
-        if (isMissed) missedByLine[lineId] = q;
-        else caughtByLine[lineId] = q;
+        missedByLine[lineId] = q;
       });
     });
     var totalQ = CLIP.questions.length;
@@ -299,16 +293,9 @@ class Component extends DCLogic {
 
     var enriched = CLIP.lines.map(function (ln) {
       var missQ = missedByLine[ln.id] || null;
-      var caughtQ = caughtByLine[ln.id] || null;
       var hasHighlight = Boolean(missQ && missQ.evidenceRange);
       var start = hasHighlight ? missQ.evidenceRange[0] : 0;
       var end = hasHighlight ? missQ.evidenceRange[1] : 0;
-      var tag = missQ
-        ? ('Missed · ' + missQ.label)
-        : (caughtQ ? ('Caught · ' + caughtQ.label) : ('Context · Line ' + ln.id));
-      var missHeader = missQ
-        ? ('MISSED IN ' + missQ.label + (missQ.examPart ? (' · ' + missQ.examPart.toUpperCase()) : ''))
-        : '';
       return {
         ln: ln,
         missed: Boolean(missQ),
@@ -316,8 +303,7 @@ class Component extends DCLogic {
         zhBefore: hasHighlight ? ln.zh.slice(0, start) : '',
         zhMiss: hasHighlight ? ln.zh.slice(start, end) : '',
         zhAfter: hasHighlight ? ln.zh.slice(end) : '',
-        tag: tag,
-        missHeader: missHeader,
+        missTag: missQ ? ('Missed · ' + missQ.label) : '',
         missPhrase: missQ ? missQ.grammarSummary : '',
         missExplanation: missQ ? (' — ' + missQ.explanation) : '',
         missSchedule: missQ ? scheduleText : ''
@@ -331,7 +317,7 @@ class Component extends DCLogic {
       var isA = ln.speaker === 'A';
       return {
         speaker: ln.speaker,
-        tag: row.tag,
+        missTag: row.missTag,
         missed: row.missed,
         hasHighlight: row.hasHighlight,
         noHighlight: !row.hasHighlight,
@@ -341,7 +327,6 @@ class Component extends DCLogic {
         zhAfter: row.zhAfter,
         py: ln.py,
         en: ln.en,
-        missHeader: row.missHeader,
         missPhrase: row.missPhrase,
         missExplanation: row.missExplanation,
         missSchedule: row.missSchedule,
@@ -349,8 +334,6 @@ class Component extends DCLogic {
         border: row.missed ? '#F0B6AD' : (playing ? '#157A62' : '#EAE9F0'),
         badgeBg: isA ? '#E1F6EE' : '#ECEAFF',
         badgeColor: isA ? '#146E58' : '#5B4FD9',
-        tagBg: row.missed ? '#FFE3DC' : '#E3F7EF',
-        tagColor: row.missed ? '#B83B33' : '#146E58',
         pyColor: row.missed ? '#B83B33' : '#146E58',
         playBg: playing ? '#157A62' : (row.missed ? '#FFE3DC' : '#E5F7F0'),
         playStroke: playing ? '#FFFFFF' : (row.missed ? '#B83B33' : '#146E58'),
@@ -364,27 +347,27 @@ class Component extends DCLogic {
       scoreText: score + '/' + totalQ,
       scorePct: Math.round((score / totalQ) * 100) + '%',
       clipSubtitle: CLIP.titleEn + ' · ' + CLIP.titleZh + ' (' + CLIP.titlePinyin + ')',
+      hasMissed: missedCount > 0,
       missedBadge: plural(missedCount, 'phrase') + ' missed',
-      transcriptBadge: ATTEMPT.maxTranscriptStage === 0 ? 'No transcript used' : ('Transcript layer ' + ATTEMPT.maxTranscriptStage),
       allLabel: 'All (' + CLIP.lines.length + ')',
       missedLabel: 'Missed (' + missedCount + ')',
       lines: lines,
       showAll: this.showAll,
       showMissed: this.showMissed,
-      toggleGuide: this.toggleGuide,
+      toggleEnglish: this.toggleEnglish,
       isAll: !st.missedOnly,
       isMissedOnly: st.missedOnly,
-      showGuide: st.showGuide,
+      showEnglish: st.showEnglish,
       allBg: !st.missedOnly ? '#E3F7EF' : '#FFFFFF',
       allBorder: !st.missedOnly ? '#1F9E80' : '#DCECE5',
       allColor: !st.missedOnly ? '#146E58' : '#6B6680',
       missedBg: st.missedOnly ? '#FFEAE4' : '#FFFFFF',
       missedBorder: st.missedOnly ? '#D14A3E' : '#DCECE5',
       missedColor: st.missedOnly ? '#B83B33' : '#6B6680',
-      guideBg: st.showGuide ? '#F3FBF8' : '#FFFFFF',
-      guideBorder: st.showGuide ? '#AEE2CF' : '#DCECE5',
-      guideColor: st.showGuide ? '#146E58' : '#6B6680',
-      guideLabel: st.showGuide ? 'Pīnyīn + EN' : 'Hanzi only',
+      enBg: st.showEnglish ? '#E3F7EF' : '#FFFFFF',
+      enBorder: st.showEnglish ? '#1F9E80' : '#DCECE5',
+      enColor: st.showEnglish ? '#146E58' : '#6B6680',
+      enLabel: st.showEnglish ? 'Hide English' : 'Show English',
       replayStatus: st.activeLine ? ('Playing… · Line ' + st.activeLine) : 'Tap speaker to replay'
     };
   }

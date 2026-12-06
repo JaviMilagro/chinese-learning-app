@@ -1,15 +1,15 @@
 # Test Me (`测试 · cèshì`) — Section Spec
 
-## 1. Purpose, Levels & Two Modes
+## 1. Purpose, Levels & Three Modes
 
-**Test Me** is the app's diagnostic and exam-simulation section (bottom-right orange tile on `Main.dc.html`). With the learner's target **HSK exam (new 3.0 format, 2025 syllabus / first sat worldwide 13 December 2026)** as the main thing in mind, it pairs two distinct modes:
+**Test Me** is the app's diagnostic and exam-simulation section (bottom-right orange tile on `Main.dc.html`). With the learner's target **HSK exam (new 3.0 format, 2025 syllabus / first sat worldwide 13 December 2026)** as the main thing in mind, it pairs three distinct modes:
 
 1. **Quick Quiz (Exam-Aligned Teaching Mode)**
    - Short, configurable drills (`5`, `10`, or `20` questions) with level-adaptive skills:
      - **HSK 1–2:** `Reading & Vocab`, `Pinyin & Tones`, `Sentences`, `Listening`.
      - **HSK 3+:** `Reading & Vocab`, `Grammar & Order`, `Listening`, `Chars & Writing`.
    - Mixes **exam-shaped items** from the learner's level (`docs/hsk-exam-format.md` §12.2) with **workbook exercise types** from the 2025 curriculum (`docs/hsk-curriculum.md` T1) so every drill builds directly toward the real test.
-   - Exam-shaped items follow real exam conventions (§12.3: Chinese-only options from HSK 3+, 3 options A–C at HSK 1–3 and 4 A–D at HSK 4+, pinyin above printed Chinese at HSK 1–2 and hidden from HSK 3+ except above a Writing 1 gap) and display an optional exam-link chip (e.g. `HSK 3 · Reading 2`, `HSK 3 · Writing 1`, `HSK 3 · Listening 3`).
+   - Exam-shaped items follow real exam conventions (§12.3: Chinese-only options from HSK 3+, 3 options A–C at HSK 1–3 and 4 A–D at HSK 4+, pinyin above printed Chinese at HSK 1–2 and hidden from HSK 3+ except above a Writing 1 gap). Practice screens use plain skill labels and never show internal exam codes or grammar IDs.
    - Keeps teaching scaffolds: instant distractor-specific feedback in English with tone-marked pinyin after every item, `"I'm not sure"` / `"I didn't catch it"` escape hatches, learner-controlled audio (play showing `"Playing…"`, pause, unlimited replay, `0.75×` slow speed), and 3-way review routing (§5.4).
 
 2. **HSK Mock (Exam Simulation Mode)**
@@ -17,8 +17,12 @@
    - Offered in two lengths:
      - **Full Mock:** exact official sections, parts, item counts, and section timers (§2.1).
      - **Mini Mock (~¼ length):** includes **every real part and question type** for the chosen level at roughly one-quarter of the items and proportional section times (§2.2).
-   - Strict exam discipline: auto-played locked audio (`×2` at HSK 1–3, `×1` at HSK 4+ and 7–9), no free navigation in Listening, per-section countdown timers with auto-submit at `0:00`, Chinese-only items and options (no English until post-test review), level-accurate pinyin visibility, and deferred grading ending in an official-style score report plus AI writing feedback.
-   - **HSK Speaking 3–6:** separate official test (100 points, pass 60; Level 4 pass mark by analogy — `UNVERIFIED`); handled inside **Talk To Me** (`docs/talk-to-me.md`), not Test Me.
+   - Strict exam discipline: auto-played locked audio (`×2` at HSK 1–3, `×1` at HSK 4+ and 7–9), no free navigation in Listening, per-section countdown timers with auto-submit at `0:00`, Chinese-only items and options (no English until post-test review), level-accurate pinyin visibility, and deferred grading ending in an estimated score report plus AI writing feedback.
+
+3. **HSK Speaking (Timed Speaking Test Practice)**
+   - Separate timed speaking test for **HSK 3–6** (and speaking tasks inside HSK 7–9), entered from the **HSK Speaking** tab on `TestMe.dc.html` (linking to `TestMeSpeaking.dc.html`).
+   - At **HSK 1–2**, the tab clearly states that there is no speaking test at these levels and points back to `HSK Mock`. Locked levels display `lockHint`.
+   - Full screens, timers, prompt bank, and feedback rules live in [`docs/test-me-speaking.md`](test-me-speaking.md).
 
 ### 1.1 Levels, Data & Level Gating
 
@@ -111,47 +115,48 @@ Quick Quiz prepares learners for the exact exam parts of their level using a mix
 
 ## 4. Screens & Navigation Graph
 
-All 19 screens are designed at `390 × 844` using the Test Me orange theme (`#B5481B` primary CTA, `#A8451B` accent text, `#FFF2EA → #FFD9C6` gradient, ≥44px tap targets, `type="button"` on every `<button>`, `aria-label` on icon-only buttons).
+All 23 Test Me screens (19 below plus 4 HSK Speaking screens in [`docs/test-me-speaking.md`](test-me-speaking.md)) are designed at `390 × 844` using the Test Me orange theme (`#B5481B` primary CTA, `#A8451B` accent text, `#FFF2EA → #FFD9C6` gradient, ≥44px tap targets, `type="button"` on every `<button>`, `aria-label` on icon-only buttons).
 
 | Screen | File | Mode / Level | Purpose |
 | :--- | :--- | :--- | :--- |
-| **Entry** | `design/TestMe.dc.html` | Both · HSK 1–3 unlocked, 4–7–9 preview | Shared `LEVELS` dropdown (`highest_unlocked_level = 3`), level-adaptive Quick Quiz setup + HSK Mock Full/Mini blueprints (locked levels preview blueprints read-only) |
-| **Mock Intro & Rules** | `design/TestMeMockIntro.dc.html` | Mock · HSK 1–3 unlocked, 4–7–9 preview | Shared `LEVELS` dropdown + level-adaptive exam briefing (auto-play count, locked listening, section timers, pinyin policy) + Paper vs Computer (iBT) toggle |
-| **Listen: Picture Choice** | `design/TestMeMockListenPic.dc.html` | Mock · HSK 1 L1 | Auto-play ×2 (`Playing 1 of 2` → 3s pause → `Playing 2 of 2` → 15s answer window → locked, no replay loop), locked controls, 3 inline SVG pictures A/B/C, no pinyin |
-| **Listen: Shared Audio** | `design/TestMeMockListenText.dc.html` | Mock · HSK 4 L2 | Auto-play ×1 (`Playing 1 of 1` → spoken Q20 + 15s window → spoken Q21 + 15s window → locked, no replay loop), shared monologue (`stimulusId`) with 2 questions (Q20–Q21), 4 Chinese-only options A–D, no pinyin |
-| **Section Transition** | `design/TestMeMockTransition.dc.html` | Mock · HSK 3 | Listening completed summary, live 5:00 paper-transfer countdown with `"Skip wait"` button, and Reading next-section preview & timer |
+| **Entry** | `design/TestMe.dc.html` | Quick Quiz, HSK Mock, HSK Speaking · HSK 1–3 unlocked, 4–7–9 preview | Shared `LEVELS` dropdown (`highest_unlocked_level = 3`), 3-tab switcher (`Quick Quiz`, `HSK Mock`, `HSK Speaking`). Mock tab keeps Full/Mini choice, one-line summary (`questions · minutes · sections`), pass-rule line, and Last Mock card (`168 / 300 · Estimated`). HSK Speaking tab links to `TestMeSpeaking.dc.html` (shows "No speaking test at HSK 1–2" at HSK 1–2; locked levels use `lockHint`). |
+| **Mock Intro & Rules** | `design/TestMeMockIntro.dc.html` | Mock · single pre-flight | Shows chosen level as text (inherited from `TestMe.dc.html`, no second level picker), exam rules in plain English (auto-play count, locked listening, section timers, pinyin policy), and Paper vs Computer choice (no internal verification jargon). |
+| **Listen: Picture Choice** | `design/TestMeMockListenPic.dc.html` | Mock · HSK 1 L1 | Auto-play ×2 (`Playing 1 of 2` → 3s pause → `Playing 2 of 2` → 15s answer window → locked), concise `"Plays twice · locked"` caption, 3 inline SVG pictures A/B/C, no pinyin |
+| **Listen: Shared Audio** | `design/TestMeMockListenText.dc.html` | Mock · HSK 4 L2 | Auto-play ×1 (`Playing 1 of 1` → spoken Q20 + 15s window → spoken Q21 + 15s window → locked), concise `"Plays once · locked"` caption, shared monologue (`stimulusId`) with 2 questions (Q20–Q21), 4 Chinese-only options A–D, no pinyin |
+| **Section Transition** | `design/TestMeMockTransition.dc.html` | Mock · HSK 3 | Compact 1-line Listening summary (`30 / 30 answered · 22m 48s`) + single Reading card with plain-English summary (`30 questions · 30 min · no pinyin`), live 5:00 paper-transfer countdown with `"Skip wait"`, and `Start Reading now` CTA |
 | **Read: Picture Match A–F** | `design/TestMeMockPicMatch.dc.html` | Mock · HSK 2 R1 | 5 sentences with pinyin above every Chinese word ↔ 6 inline SVG pictures A–F (1 spare), free navigation, section countdown |
 | **Read: Reply Match A–F** | `design/TestMeMockReplyMatch.dc.html` | Mock · HSK 1 R2 | 5 questions with pinyin above every word ↔ 6 Chinese replies A–F with pinyin (1 spare), free navigation, section countdown |
 | **Read: Word-Bank Gap-Fill** | `design/TestMeMockWordBank.dc.html` | Mock · HSK 3 R2 | 5 gapped sentences + shared 6-word bank A–F (1 spare), no pinyin, free navigation, section countdown |
 | **Read: ★ Shared Passage** | `design/TestMeMockReading.dc.html` | Mock · HSK 4 R2 | Shared Chinese passage (`stimulusId`) + 2 switchable ★ questions (Q51–Q52), 4 Chinese options A–D, no pinyin |
 | **Read: Paragraph Order** | `design/TestMeMockOrder.dc.html` | Mock · HSK 5 R2 | 5 shuffled paragraphs A–E with live Q46–Q50 sequence bar and 44px ↑/↓ reorder controls, no pinyin |
-| **Write: Char from Pinyin** | `design/TestMeMockWriteChar.dc.html` | Mock · HSK 3 W1 | Interactive Q61–Q65 strip (`handwriteLevel ≤ 3`), sentence with pinyin **only above the gap**, freehand ink canvas (no hints, outline, or stroke-snapping in Mock; saves neutral `"Written ✓"` badge; graded after submission) + Paper/IME toggle |
+| **Write: Char from Pinyin** | `design/TestMeMockWriteChar.dc.html` | Mock · HSK 3 W1 | Interactive Q61–Q65 strip (`handwriteLevel ≤ 3`), sentence with pinyin **only above the gap**, delivery mode (`paper` or `computer`) inherited from `TestMeMockIntro` (`DELIVERY_MODE` fixture constant in the prototype; no mid-exam switcher). Paper shows freehand ink canvas saving neutral `"Written ✓"`; Computer shows pinyin candidate picker. |
 | **Write: Photo + Word** | `design/TestMeMockWriteSentence.dc.html` | Mock · HSK 3 W2 | Interactive Q66–Q70 strip with 5 distinct inline SVG scenes & HSK 3 given words (`比赛`, `安静`, `地图`, `蛋糕`, `伞`), no pinyin, per-item saved Chinese textarea with hanzi count & timer |
 | **Write: Timed Composition** | `design/TestMeMockEssay.dc.html` | Mock · HSK 4 W2 | Chinese prompt (≥80字), no pinyin, live character counter (`X / 80 字`) + progress bar + `Clear` + auto-submit timer |
-| **Mock Score Report** | `design/TestMeMockResults.dc.html` | Mock · HSK 3 | Official-style score report on top (168/300 Est., Pass ≥ 180, "12 pts to pass"; shows "HSK 4 unlocked" when the total reaches the pass line; same attempt as the Profile's last mock), per-part accuracy, link to AI Writing Feedback, missed items with tone-marked pinyin + 3-way routing (`Save to Vocabulary` / `Add to Writing` / `Add to Retest`) |
-| **AI Writing Feedback** | `design/TestMeWritingFeedback.dc.html` | Mock · HSK 3 W2 & HSK 4 W2 | AI rubric scores (4 criteria), learner submission vs highlighted polished version citing `grammar.json` IDs (`G2-052`, `G3-060`, `G4-067`), pinyin + English explanation, `Save to Vocabulary` / `Add to Retest` |
-| **Quick Quiz (Core Mix)** | `design/TestMeQuiz.dc.html` | Quick Quiz · HSK 3 | Q1 `HSK 3 · Reading 2` 3-option Chinese word-in-context (`决定` → Vocabulary); Q2 `HSK 3 · Writing 1` / `形近字` confusable char (`净`, `handwriteLevel: 3` → Writing); Q3 `Workbook · 连词成句` interactive `把`-sentence reorder (`G3-067` → Retest) |
-| **Quick Quiz (Grammar Gap)** | `design/TestMeFeedback.dc.html` | Quick Quiz · HSK 3 | Q4 `HSK 3 · Reading 2` + `G3-029` 3-option Chinese connector gap-fill (`或者` vs `还是` `G2-056`), wrong-answer teaching state with HSK 1–3 explanation, `Try fresh`, `Add to Retest` |
-| **Quick Quiz (Listening)** | `design/TestMeListen.dc.html` | Quick Quiz · HSK 3 | Q10 `HSK 3 · Listening 3` monologue + spoken question + 3 Chinese options A–C; learner-controlled audio (`"Playing…"`, replay, `0.75×` slow), transcript reveal, `Add to Retest` |
-| **Quick Quiz Results** | `design/TestMeResults.dc.html` | Quick Quiz · HSK 3 | Dynamically derived score ring & 4 skill bars, missed items showing all 3 routing destinations (`Add to Retest` with `G3-029`, `Add to Writing` for `净`, `Save to Vocabulary` for `决定`) |
+| **Mock Score Report** | `design/TestMeMockResults.dc.html` | Mock · HSK 3 | Score report card (`Estimated score` shown once, `168 / 300`, Pass ≥ 180, `"12 pts to pass"` or `"HSK 4 unlocked"`, same `LAST_MOCK` as Profile), collapsed `"Part breakdown"` disclosure (plain-word part names), Writing feedback entry card (guarded by `hasWriting`), and missed items with tone-marked pinyin + 3-way saving (`Save to Vocabulary` / `Add to Writing` / `Add to Retest`; grammar IDs kept in data only) |
+| **AI Writing Feedback** | `design/TestMeWritingFeedback.dc.html` | Mock · HSK 3 W2 & HSK 4 W2 | Plain-English header (`Sentence feedback · Estimated` / `Essay feedback · Estimated`), 4 rubric criteria collapsed behind `"Score breakdown"` disclosure, learner submission vs highlighted polished version showing Chinese grammar patterns (`grammarIds` stored in data only, never rendered), pinyin + English tip, `Save to Vocabulary` / `Add to Retest` |
+| **Quick Quiz (Core Mix)** | `design/TestMeQuiz.dc.html` | Quick Quiz · HSK 3 | Q1 word-in-context (`决定` → Vocabulary); Q2 confusable char (`净`, `handwriteLevel: 3` → Writing); Q3 interactive `把`-sentence reorder (`G3-067` in data → Retest) |
+| **Quick Quiz (Grammar Gap)** | `design/TestMeFeedback.dc.html` | Quick Quiz · HSK 3 | Q4 connector gap-fill (`或者` vs `还是`, `G3-029`/`G2-056` in data only), concise contrast card, `Try fresh`, `Add to Retest` |
+| **Quick Quiz (Listening)** | `design/TestMeListen.dc.html` | Quick Quiz · HSK 3 | Q10 monologue + spoken question + 3 Chinese options A–C; learner-controlled audio (`"Playing…"`, replay, `0.75×` slow), transcript reveal, `Add to Retest` |
+| **Quick Quiz Results** | `design/TestMeResults.dc.html` | Quick Quiz · HSK 3 | Score ring, collapsed skill breakdown, missed items with plain skill labels and explicit save buttons (`Add to Retest`, `Add to Writing`, `Save to Vocabulary`) |
 
 ```text
 Main.dc.html
  └──► TestMe.dc.html
-       ├── [Quick Quiz] TestMeQuiz → TestMeFeedback → TestMeListen → TestMeResults → TestMe
-       └── [HSK Mock]   TestMeMockIntro
-                         └──► TestMeMockListenPic (HSK 1 L1)
-                               └──► TestMeMockListenText (HSK 4 L2)
-                                     └──► TestMeMockTransition (Listening → Reading)
-                                           └──► TestMeMockPicMatch (HSK 2 R1)
-                                                 └──► TestMeMockReplyMatch (HSK 1 R2)
-                                                       └──► TestMeMockWordBank (HSK 3 R2)
-                                                             └──► TestMeMockReading (HSK 4 R2)
-                                                                   └──► TestMeMockOrder (HSK 5 R2)
-                                                                         └──► TestMeMockWriteChar (HSK 3 W1)
-                                                                               └──► TestMeMockWriteSentence (HSK 3 W2)
-                                                                                     └──► TestMeMockEssay (HSK 4 W2)
-                                                                                           └──► TestMeMockResults ◄──► TestMeWritingFeedback
+       ├── [Quick Quiz]   TestMeQuiz → TestMeFeedback → TestMeListen → TestMeResults → TestMe
+       ├── [HSK Speaking] TestMeSpeaking → TestMeSpeakingPicture → TestMeSpeakingQuestions → TestMeSpeakingFeedback → TestMe (see docs/test-me-speaking.md)
+       └── [HSK Mock]     TestMeMockIntro
+                           └──► TestMeMockListenPic (HSK 1 L1)
+                                 └──► TestMeMockListenText (HSK 4 L2)
+                                       └──► TestMeMockTransition (Listening → Reading)
+                                             └──► TestMeMockPicMatch (HSK 2 R1)
+                                                   └──► TestMeMockReplyMatch (HSK 1 R2)
+                                                         └──► TestMeMockWordBank (HSK 3 R2)
+                                                               └──► TestMeMockReading (HSK 4 R2)
+                                                                     └──► TestMeMockOrder (HSK 5 R2)
+                                                                           └──► TestMeMockWriteChar (HSK 3 W1)
+                                                                                 └──► TestMeMockWriteSentence (HSK 3 W2)
+                                                                                       └──► TestMeMockEssay (HSK 4 W2)
+                                                                                             └──► TestMeMockResults ◄──► TestMeWritingFeedback
 ```
 
 ---
@@ -226,7 +231,7 @@ For Reading shared passages (`kind: "reading_passage"`), `passage` holds `{ hanz
     "targetChar": null,
     "grammarId": "G3-029",
     "transcriptPinyin": "Zhōumò wǒmen dǎsuàn qù páshān, huòzhě zài jiā kàn diànyǐng.",
-    "oneLineExplanation": "G3-029: 或者 (huòzhě) links alternatives in statements; 还是 (háishi, G2-056) is for choice questions."
+    "oneLineExplanation": "或者 (huòzhě) links alternatives in statements; 还是 (háishi) is for choice questions."
   }
 }
 ```
@@ -236,7 +241,7 @@ For Reading shared passages (`kind: "reading_passage"`), `passage` holds `{ hanz
 ### 5.3 Grammar-Point Mastery Tracking (T2)
 
 - Every grammar or sentence item (Quick Quiz `连词成句`, connector gap-fill, separable-verb drills, faulty-sentence spotting, and AI writing grammar notes) stores its official `grammarId` from `data/hsk/2025/grammar.json` (593 entries, e.g. `G2-052`, `G2-056`, `G3-004`, `G3-029`, `G3-060`, `G3-067`, `G4-067`).
-- When a learner misses a grammar or sentence item, it is queued into `retest_items` (`Retest missed`) with `{ itemId, level, grammarId, oneLineExplanation }` so Retest sessions can surface the exact grammar ID and a concise, pinyin-annotated rule immediately upon re-attempt.
+- Grammar IDs stay in data and specs and are **never rendered to the learner** (`docs/simplicity-fix-1.md` rule 1). When a learner misses a grammar or sentence item, it is queued into `retest_items` (`Retest missed`) with `{ itemId, level, grammarId, oneLineExplanation }`, and screens display the Chinese pattern (e.g., `把 sentence`, `或者 vs 还是`, `得 complement`) with a plain pinyin-annotated explanation.
 
 ### 5.4 Review Routing Contract (T3)
 
@@ -282,7 +287,7 @@ Before any Quick Quiz or HSK Mock item for level `N` (`1..7`) is accepted into t
 
 ## 7. Scoring Estimate & Results Display
 
-Real CTI report scores use proprietary IRT scaling; Test Me therefore labels every score **"Estimated"** and displays a clear note (*"Official-style estimate — not CTI scaling"*).
+Real exam scores use proprietary IRT scaling; Test Me therefore labels each mock score **"Estimated"** once, right beside the headline score (`"Estimated score"` on `TestMeMockResults.dc.html`, `"168 / 300 · Estimated"` on `TestMe.dc.html`), without repeating internal scaling jargon on screen.
 
 - **Objective sections (Listening, Reading, HSK 2 W1, HSK 2 W2 / HSK 3 W1 character items):**
   $$\text{Section Score} = \operatorname{round}\!\left(100 \times \frac{\text{correct}}{\text{items in section}}\right)$$
@@ -297,9 +302,9 @@ Real CTI report scores use proprietary IRT scaling; Test Me therefore labels eve
   - **HSK 5–6:** `Listening + Reading + Writing` out of **300** · Display **`App benchmark · 180 / 300 (no official pass)`** (UNVERIFIED secondary benchmark). It is never presented as an official pass/fail; the app uses it only as its own unlock rule: reaching it unlocks the next level, worded "Score 180 / 300 on the HSK 5 mock (app benchmark) to unlock HSK 6". Decided by the coordinator on 6 Dec 2026, matching `docs/account.md`. Labels follow the rule type (shared `passRuleWords(bp)`): official levels say "Pass mark", "N pts to pass", "Passed"; HSK 5–6 say "App benchmark", "N pts to benchmark", "Benchmark met"; HSK 7–9 say "Result" and "Band estimate" in neutral colours.
   - **HSK 7–9:** Five `0–100` section bars (`Listening`, `Reading`, `Writing`, `Translation`, `Speaking`) · Display **`Result · Band only`** plus estimated band (`Below HSK 7`, `HSK 7`, `HSK 8`, `HSK 9`) derived from the mean of the five bars (`<60` / `60–74` / `75–87` / `≥88` as a transparent app heuristic, explicitly marked estimated — no pass/fail verdict).
 - **Results Page Hierarchy (`TestMeMockResults.dc.html`):**
-  1. **Top:** Official-style score report card (section scores /100, total /200 or /300 or band, pass line, level-unlock badge when passed).
-  2. **Middle:** Teaching layer — **Per-part accuracy** (`L1 Picture match: 9/10`, `R2 Word-bank gaps: 7/10`, etc.) + **AI Writing Feedback** entry card (`TestMeWritingFeedback.dc.html`).
-  3. **Bottom:** **Missed items** (now revealing tone-marked pinyin, `grammarId` where applicable, and English explanations) with destination-specific buttons (**`Save to Vocabulary`**, **`Add to Writing`**, or **`Add to Retest`**).
+  1. **Top:** Score report card (`Estimated score`, total `/200` or `/300` or `/100 mean`, section scores `/100`, pass/benchmark/band line, level-unlock badge when passed).
+  2. **Middle:** **Part breakdown** collapsed behind a 44 px disclosure button (`aria-expanded`, plain-English part names such as `Listening · pictures`, `Dialogues & talks`, `Reading · word bank`, `Writing`) + **Writing feedback** entry card (`TestMeWritingFeedback.dc.html`, guarded by `hasWriting`).
+  3. **Bottom:** **Missed items** (revealing tone-marked pinyin, plain-English part labels, and English explanations; `grammarId` kept in data only) with destination-specific buttons (**`Save to Vocabulary`**, **`Add to Writing`**, or **`Add to Retest`**).
 
 ---
 
@@ -340,8 +345,8 @@ Applies to **HSK 3 W2**, **HSK 4 W1–W2**, **HSK 5 W1–W2**, **HSK 6 W1–W2**
   "grammarIds": ["G2-052", "G3-060", "G4-067"],
   "criteria": [
     { "id": "content", "label": "Task & Content", "score": 22, "max": 25, "note": "Clearly explains both your daily method and why it works." },
-    { "id": "grammar", "label": "Grammar & Accuracy", "score": 18, "max": 25, "note": "Use 坚持下来以后 (jiānchí xiàlái yǐhòu, G3-060) and 提高得很快 (tígāo de hěn kuài, G2-052)." },
-    { "id": "vocabulary", "label": "Vocabulary & Naturalness", "score": 19, "max": 25, "note": "Strong HSK 3–4 words & grammar: 坚持 (jiānchí), 效果 (xiàoguǒ), 既…又… (jì…yòu…, G4-067)." },
+    { "id": "grammar", "label": "Grammar & Accuracy", "score": 18, "max": 25, "note": "Use 坚持下来以后 (jiānchí xiàlái yǐhòu) and 提高得很快 (tígāo de hěn kuài)." },
+    { "id": "vocabulary", "label": "Vocabulary & Naturalness", "score": 19, "max": 25, "note": "Strong HSK 3–4 words and patterns: 坚持 (jiānchí), 效果 (xiàoguǒ), 既……又…… (jì…yòu…)." },
     { "id": "characters", "label": "Characters & Length", "score": 19, "max": 25, "note": "88 hanzi meets the ≥80-character minimum with clean punctuation." }
   ],
   "correctedText": "……但是坚持下来以后，我的听力和阅读都提高得很快。我觉得这种学习方式既简单又有效果。",
@@ -378,12 +383,12 @@ Audio will come from the product owner's **ElevenLabs** account. No audio is gen
 | Edge Case | Handling |
 | :--- | :--- |
 | **First use (no history)** | Hide the `"Last HSK Mock"` and `"Last Quick Quiz"` shortcut cards on `TestMe.dc.html` until the first session completes. |
-| **Locked level selected** | Choosing a level above `highest_unlocked_level` shows a read-only blueprint preview on `TestMe.dc.html` / `TestMeMockIntro.dc.html` and replaces the Start button with the same text as the picker row: `"Locked · Score 180 / 300 on the HSK N mock to unlock HSK N+1"` (the shared `unlockRule`; HSK 5–6 add "(app benchmark)") on the next locked level, `"Locked · Unlocks after HSK M"` on levels further up; the button grows to fit the text. |
+| **Locked level selected** | Choosing a level above `highest_unlocked_level` shows a read-only preview on `TestMe.dc.html` (across Quick Quiz, HSK Mock, and HSK Speaking) and replaces the Start button with `"Locked · " + lockHint(...)`: `"Locked · Score 180 / 300 on the HSK N mock to unlock HSK N+1"` (HSK 5–6 add "(app benchmark)") on the next locked level, `"Locked · Unlocks after HSK M"` on levels further up; the button grows to fit the text. |
 | **Empty Retest queue (0 items)** | Hide `"Retest missed items"` or show a quiet neutral state `"No missed items waiting"`. |
 | **Offline / audio not cached** | Quick Quiz text skills work offline; Listening shows an inline download notice. **HSK Mock blocks starting** until the full mock's audio pack is downloaded locally (e.g., *"Download HSK 3 Mock audio (12 MB) before starting"*), so mid-exam audio never stalls. |
 | **Audio fails mid-listening** | Pause the listening section timer, show an inline retry banner (*"Audio paused due to connection — Retry clip"*), and never burn a play count on a failed buffer. |
 | **Quitting mid-mock** | Tapping `×` opens a confirmation modal (*"Leave this mock? Your progress won't be scored"*) so candidates never accidentally lose a 70-item sitting. |
-| **Handwriting canvas failure (`W1/W2`)** | If the freehand ink canvas fails to mount, automatically unlock the **Computer (IME)** pinyin picker tab so the candidate can complete the character item without losing points. |
+| **Handwriting canvas failure (`W1/W2`)** | If the freehand ink canvas fails to mount in Paper delivery, automatically fall back to Computer (pinyin candidate picker) so the candidate can complete the character item without losing points. |
 | **Under-length composition (`< minChars`)** | Keep the live counter highlighted in warning orange (`54 / 80 字 · 26 more needed`). Allow submission (or auto-submit at `0:00`) and let AI marking apply the proportional length rubric rather than blocking submission. |
 | **AI writing marking unavailable / slow** | Show objective Listening & Reading scores immediately on `TestMeMockResults.dc.html` with a `"Writing grading in progress…"` skeleton pill, or queue writing for marking once back online. |
 | **Unanswered items at `0:00`** | Auto-submit records blanks as `unanswered` (`0` points) and surfaces them in the post-test missed list with full pinyin + English review. |

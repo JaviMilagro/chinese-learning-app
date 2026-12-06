@@ -11,7 +11,7 @@ The **Writing** section builds active Chinese writing ability directly around th
 Handwriting Chinese fails when learners either copy passively or only recognise characters visually ("character amnesia" / `提笔忘字 · tíbǐ wàngzì`). Writing combines four complementary stages:
 
 1. **Scaffolded motor encoding (`WritingTrace.dc.html`)**:
-   - Shows the English meaning, tone-marked pinyin with a level-appropriate example word from `characters.json` (e.g. `xuǎn · 3rd tone · as in xuǎnzé`), normal (`1×`) and slow (`0.75×`) audio controls, a dynamic step-by-step **stroke-order strip**, and a pink outline inside a green *mǐzìgé* (`米字格`) grid.
+   - Shows the English meaning, tone-marked pinyin with a level-appropriate example word from `characters.json` (e.g. `xuǎn · as in xuǎnzé`, without redundant tone-number text since the tone mark is on the pinyin and spoken by audio), normal (`1×`) and slow (`0.75×`) audio controls, a dynamic step-by-step **stroke-order strip**, and a pink outline inside a green *mǐzìgé* (`米字格`) grid.
    - Every stroke is validated live for order and direction by **Hanzi Writer** against `data/strokes/<char>.json`.
    - After 2 wrong attempts on a stroke, Hanzi Writer flashes a stroke hint (`showHintAfterMisses: 2`) while recording `traceAutoHints` for the SRS rating rule.
 2. **Exam-shaped active retrieval (`WritingRecall.dc.html`)**:
@@ -22,7 +22,7 @@ Handwriting Chinese fails when learners either copy passively or only recognise 
    - Mirrors *New HSK Course* and *HSK Standard Course* workbooks for HSK 1–4 by letting learners pick custom sets by **shared radical/component** (water `氵`, silk `纟`, ice `冫`, roof `宀`, mouth `口` — directly training HSK 2 Writing 1) and by **look-alike pairs (`形近字 · xíngjìnzì`)** (e.g. `心 xīn / 必 bì`, `力 lì / 办 bàn`, `日 rì / 目 mù`, `收 shōu / 受 shòu`, `人 rén / 八 bā`, `几 jǐ / 儿 ér`).
 4. **Exam-shaped sentence & composition writing (`WritingSentence.dc.html`)**:
    - From HSK 3 upward, trains the exam's productive writing tasks (starting with **HSK 3 · Writing 2**: photo + given word → write one sentence, with no pinyin on the prompt).
-   - AI feedback checks target-word usage, scene fit, and grammar (citing verified `grammar.json` IDs and showing full tone-marked pinyin in feedback per `docs/fix-round-1.md` §6), and is always labelled **`Estimated · AI check — Not an official HSK score`**.
+   - AI feedback checks target-word usage, scene fit, and grammar: verified `grammar.json` IDs are stored in the API payload and screen data (`grammarIds[]`), while learner-facing UI displays only plain Chinese patterns with tone-marked pinyin (no raw `G*-*` IDs). Feedback is labelled **`Estimated AI feedback`** once, on the feedback card itself.
 
 ---
 
@@ -34,7 +34,7 @@ Per the 2025 syllabus (`docs/hsk-curriculum.md`) and exam blueprint (`docs/hsk-e
 |---|---|---|---|---|
 | **HSK 1** | **Starter 100** (shared with HSK 2; `handwriteLevel: 2`) | **None** — HSK 1 has Listening & Reading only (`VERIFIED`) | **Trace-first starter**: introduces the 95 shared handwriting characters that appear in HSK 1 words first (Trace-heavy, optional Recall), plus `形近字 · xíngjìnzì` (`人 rén / 八 bā`, `几 jǐ / 儿 ér`, `口 kǒu / 日 rì`) and stroke/radical grouping from HSK 1 workbooks. | Pinyin printed above all Chinese; no sentence-writing exam card. |
 | **HSK 2** | **100** cumulative (`handwriteLevel ≤ 2`) | **W1** (5 items): pick missing component of a character (A–F)<br>**W2** (5 items): sentence gap with pinyin → write character (`VERIFIED`) | **W1** → Component & radical grouping + `形近字` drills in `WritingChoose`.<br>**W2** → `WritingTrace` + `WritingRecall` with gapped HSK 1–2 sentences. | Pinyin printed above all printed Chinese in W1 and W2 prompts (`VERIFIED`). |
-| **HSK 3** | **250** cumulative (**150 new**, `handwriteLevel ≤ 3`) | **W1** (5 items): sentence gap with pinyin above gap → write character<br>**W2** (5 items): photo + given word → write 1 sentence (`VERIFIED`) | **W1** → `WritingTrace` + `WritingRecall` (`HSK 3 · Writing 1` chip).<br>**W2** → `WritingSentence` (`HSK 3 · Writing 2` chip, AI-checked estimate).<br>Workbook support: `形近字` & radical drills in `WritingChoose`. | No pinyin anywhere on exam-shaped prompts **except above the W1 gap** (`VERIFIED`). No pinyin on W2 photo/word prompts. |
+| **HSK 3** | **250** cumulative (**150 new**, `handwriteLevel ≤ 3`) | **W1** (5 items): sentence gap with pinyin above gap → write character<br>**W2** (5 items): photo + given word → write 1 sentence (`VERIFIED`) | **W1** → `WritingTrace` + `WritingRecall` (sentence gap).<br>**W2** → `WritingSentence` (`Sentence` chip, AI-checked estimate).<br>Workbook support: `形近字` & radical drills in `WritingChoose` (via the Filter sheet). | No pinyin anywhere on exam-shaped prompts **except above the W1 gap** (`VERIFIED`). No pinyin on W2 photo/word prompts. |
 | **HSK 4** | **400** cumulative (**150 new**, `handwriteLevel ≤ 4`) | **W1** (5 items): photo + given word → write 1 sentence<br>**W2** (1 item): prompt → short text ≥ 80 chars (`VERIFIED`) | Handwriting maintenance via `WritingTrace`/`WritingRecall` + `形近字` for HSK 4 handwriting list; `WritingSentence` extends to photo sentences (W1) and ≥ 80-char short-paragraph prompts with live character counter (W2, AI estimate). | No pinyin on prompts (`VERIFIED`). |
 | **HSK 5** | **550** cumulative (**150 new**, `handwriteLevel ≤ 5`) | **W1** (1 item): 4-picture story ≥ 100 chars<br>**W2** (1 item): topic/opinion essay ≥ 200 chars (`VERIFIED`) | Handwriting list practice (150 new chars) in Trace/Recall; extended Writing prompt flow adds 4-picture story (≥ 100 chars) and essay (≥ 200 chars) with live counter and AI estimate. | No pinyin on prompts (`VERIFIED`). Note: official HSK 5 pass mark is not stated on CTI's page (`UNVERIFIED` secondary benchmark: 180/300). |
 | **HSK 6** | **700** cumulative (**150 new**, `handwriteLevel ≤ 6`) | **W1** (1 item): practical text ≥ 150 chars<br>**W2** (1 item): argumentative essay ≥ 300 chars (`VERIFIED`) | Handwriting list practice (150 new chars) in Trace/Recall; extended Writing prompt flow adds practical document (≥ 150 chars) and argumentative essay (≥ 300 chars) with live counter and AI estimate. | No pinyin on prompts (`VERIFIED`). Official HSK 6 pass mark is not stated (`UNVERIFIED` secondary: 180/300). |
@@ -50,13 +50,13 @@ The section consists of **7 screens**:
 
 | Screen | File | Role |
 |---|---|---|
-| **Entry (Random)** | `design/Writing.dc.html` | Level picker (`HSK 1–3` selectable, `HSK 4–7` locked at `highest_unlocked_level = 3`), quick handwriting session (5 / 10 / 20 chars) with exam chip & optional pace target (W5), Sentence writing card (`HSK 3 · Writing 2`), Components & look-alikes shortcut (W4), and Review mistakes card |
-| **Choose Characters** | `design/WritingChoose.dc.html` | Pick unlocked HSK level; switch between **All chars** (search by hanzi, tone-marked or toneless pinyin including `ü`/`v`/`u`, or English; SRS status filters; optional **"Include recognition-only"** toggle badging `Recog` per W3), **Components** (radical groups), and **Look-alikes (`形近字 · xíngjìnzì`)** pairs (W4) |
-| **Review Mistakes** | `design/WritingReview.dc.html` | Shows due handwriting mistakes (`Due now`) and upcoming spaced-repetition schedule (`Scheduled`), with next states, intervals, and `Mastered` status (`intervalDays >= 21`) derived via `docs/srs.md` |
-| **Trace** | `design/WritingTrace.dc.html` | Guided stroke-order tracing over pink outline with dynamic stroke-order strip (`strokes.length`), normal (`1×`) and slow (`0.75×`) audio controls, animate & retry controls, and live tracking of `traceMistakes`, `traceAutoHints`, and `traceAnimationUsed` |
-| **Recall** | `design/WritingRecall.dc.html` | Exam-shaped `HSK 3 · Writing 1` sentence-gap prompt (pinyin above gap only) with optional collapsible meaning hint, blank *mǐzìgé* grid, cumulative mistakes across "Start over", "I don't remember" reveal, and live `docs/srs.md` rating & next-review banner |
-| **Sentence Practice** | `design/WritingSentence.dc.html` | Exam-shaped `HSK 3 · Writing 2` practice: illustration + given HSK 3 word (no pinyin on prompt) → write one sentence, live target-word check and a count of Chinese characters only (punctuation is not 字), AI feedback clearly labelled as an estimate with tone-marked pinyin and `grammar.json` IDs. The session has as many prompts as the prompt list (2 in the prototype) and ends with Finish, which shows the screen's own summary: each prompt's word, the learner's sentence and its format result (Format OK / Needs revision / Not written), with Practise again and Back to Writing. It does not go to `WritingSummary`, which is the handwriting session summary. The answer box starts empty; "Model" fills in the model sentence. The prototype only checks format (target word, ≥ 6 字); it shows the sample AI feedback for the model sentence alone and says the real check runs in the app, so it never grades text it did not check |
-| **Session Summary** | `design/WritingSummary.dc.html` | End-of-session score strip (all counts derived from session records), optional non-punitive pace line (W5), expandable Trace vs Recall breakdown, unified rating pills, and next-step links (`Practise tricky`, `Try Writing 2`, `Back to Writing`) |
+| **Entry (Launcher)** | `design/Writing.dc.html` | Clean 3-card launcher with header level picker (`HSK 1–3` selectable, `HSK 4–7` locked using `lockHint` at `highest_unlocked_level = 3`): **Quick handwriting** (5 / 10 / 20 chars), a secondary **"Choose characters, radicals & look-alikes"** link, **Sentences**, and **Review mistakes** (with due count badge). No `Random \| Choose` tab switcher, separate Components card, exam-part chips, or pace caption |
+| **Choose Characters** | `design/WritingChoose.dc.html` | Header Back button and level picker, Search input (hanzi, tone-marked or toneless pinyin including `ü`/`v`/`u`, or English), one **Filter** disclosure button opening a bottom sheet (Browse mode: **All chars / Components / Look-alikes**, Review status: `All / Due / Mistakes / New`, **"Include recognition-only"** toggle badging `Recog` per W3, and the status dot legend), plus one **Pick due** action. Tiles omit stroke counts and state each character's review status in `aria-label` so colour alone never carries meaning |
+| **Review Mistakes** | `design/WritingReview.dc.html` | Focused due-mistakes list (no repeated per-row `Due now` pills) with primary **`Practise N mistakes`** CTA, plus a collapsed-by-default **`Upcoming (N)`** disclosure holding the spaced-repetition schedule (`Mastered` at `intervalDays >= 21`, intervals derived via `docs/srs.md`) and `Practise upcoming early` |
+| **Trace** | `design/WritingTrace.dc.html` | Guided stroke-order tracing over pink outline with dynamic stroke-order strip (`strokes.length`), pinyin + example word (no exam-part chip or redundant tone-number text), normal (`1×`) and slow (`0.75×`) audio controls, animate & retry controls, and live tracking of `traceMistakes`, `traceAutoHints`, and `traceAnimationUsed` |
+| **Recall** | `design/WritingRecall.dc.html` | Sentence-gap prompt (pinyin above gap only at HSK 3, no exam-part chip) with optional collapsible meaning hint (no redundant tone-number text), blank *mǐzìgé* grid, cumulative mistakes across "Start over", "I don't remember" reveal, and live `docs/srs.md` rating & next-review banner |
+| **Sentence Practice** | `design/WritingSentence.dc.html` | Photo + given HSK 3 word (no pinyin on prompt, chip reads **`Sentence`**) → write one sentence, live target-word check and a count of Chinese characters only (punctuation is not 字). AI feedback appears with **`Estimated AI feedback`** stated once on the feedback card, showing tone-marked pinyin and plain Chinese grammar patterns (keeping `grammarIds[]` in data only). The session has as many prompts as the prompt list (2 in the prototype) and ends with Finish, which shows the screen's own summary: each prompt's word, the learner's sentence and its format result (Format OK / Needs revision / Not written), with Practise again and Back to Writing. It does not go to `WritingSummary`, which is the handwriting session summary. The answer box starts empty; "Model" fills in the model sentence. The prototype only checks format (target word, ≥ 6 字); it shows the sample AI feedback for the model sentence alone and says the real check runs in the app, so it never grades text it did not check |
+| **Session Summary** | `design/WritingSummary.dc.html` | End-of-session score strip (all counts derived from session records; no pace line), expandable Trace vs Recall breakdown with unified rating pills (`All / Tricky` filter tabs shown only when a session has more than 5 characters), and next-step links (`Practise tricky`, **`Practise sentences`**, `Back to Writing`) |
 
 ### Navigation Graph
 
@@ -64,27 +64,27 @@ The section consists of **7 screens**:
 Main.dc.html (Home)
    │
    ▼
-Writing.dc.html (Entry · Random 5/10/20)
-   ├── Back ──────────────────────────► Main.dc.html
-   ├── Locked level notice ("Mock") ──► TestMe.dc.html
-   ├── "Choose" tab / Components ─────► WritingChoose.dc.html
-   │                                       ├── Back / "Random" tab ──► Writing.dc.html
-   │                                       └── "Practise N chars" ───► WritingTrace.dc.html
-   ├── "Sentence writing" card ───────► WritingSentence.dc.html
-   │                                       ├── Back / "Back to Writing" ► Writing.dc.html
-   │                                       └── Finish ───────────────► inline summary (Practise again / Back to Writing)
-   ├── "Review mistakes" card ────────► WritingReview.dc.html
-   │                                       ├── Back ─────────────────► Writing.dc.html
-   │                                       └── "Practise N mistakes" ► WritingTrace.dc.html
-   └── "Start writing" ───────────────► WritingTrace.dc.html
-                                           ├── Back ─────────────────► Writing.dc.html
-                                           └── "Now from memory" ────► WritingRecall.dc.html
-                                                                          ├── Back ───────────► WritingTrace.dc.html
-                                                                          ├── "Next character"► WritingTrace.dc.html (chars 1..N-1)
-                                                                          └── "Finish" / last ► WritingSummary.dc.html
-                                                                                                   ├── "Practise tricky" ─► WritingTrace.dc.html
-                                                                                                   ├── "Try Writing 2" ───► WritingSentence.dc.html
-                                                                                                   └── "Back to Writing" ─► Writing.dc.html
+Writing.dc.html (Launcher · 3 cards + Choose link)
+   ├── Back ───────────────────────────────────► Main.dc.html
+   ├── Locked level notice ("Mock") ───────────► TestMe.dc.html
+   ├── "Choose characters, radicals & look-alikes" ► WritingChoose.dc.html
+   │                                                  ├── Back ───────────────► Writing.dc.html
+   │                                                  └── "Practise N chars" ─► WritingTrace.dc.html
+   ├── "Sentences" card ───────────────────────► WritingSentence.dc.html
+   │                                                  ├── Back / "Back to Writing" ► Writing.dc.html
+   │                                                  └── Finish ─────────────► inline summary (Practise again / Back to Writing)
+   ├── "Review mistakes" card ─────────────────► WritingReview.dc.html
+   │                                                  ├── Back ───────────────► Writing.dc.html
+   │                                                  └── "Practise N mistakes" ► WritingTrace.dc.html
+   └── "Start writing" ────────────────────────► WritingTrace.dc.html
+                                                      ├── Back ───────────────► Writing.dc.html
+                                                      └── "Now from memory" ──► WritingRecall.dc.html
+                                                                                 ├── Back ───────────► WritingTrace.dc.html
+                                                                                 ├── "Next character"► WritingTrace.dc.html (chars 1..N-1)
+                                                                                 └── "Finish" / last ► WritingSummary.dc.html
+                                                                                                        ├── "Practise tricky" ───► WritingTrace.dc.html
+                                                                                                        ├── "Practise sentences" ► WritingSentence.dc.html
+                                                                                                        └── "Back to Writing" ───► Writing.dc.html
 ```
 
 **Note on `WritingRecall.dc.html` last character**: On characters `1 .. N-1` the primary bottom CTA reads **"Next character"** (advancing to Trace for the next queued character — or Recall directly if mastered; see §5.3). On the final character (`N / N`), it reads **"Finish session"** and navigates to `WritingSummary.dc.html`. The header **"Finish"** pill lets a learner end early and still see results for completed characters.
@@ -155,10 +155,10 @@ All next-review dates are computed by `srs.schedule(state, rating, now)` from `d
 | `Writing` | `profile.hsk_level` (`1..7`), `profile.highest_unlocked_level` (`1..7`), `selectedSize`, `dueMistakeCount`, `HANDWRITE_META[level]` | `profiles` + `lib/levels` + `review_items` (`kind = 'character'`) |
 | `WritingChoose` | `characters.json` filtered by `handwriteLevel <= level` (plus `handwriteLevel === null && level <= selectedLevel` when W3 toggle is on), per-char `srs.status`, `COMPONENT_GROUPS[level]`, `LOOKALIKE_PAIRS[level]` | `lib/characters` + `lib/srs` + `lib/pinyin` |
 | `WritingReview` | `dueMistakes[]` (`status === 'mistake'`), `scheduled[]` sorted by `due_at`, computed intervals via `lib/srs` | `review_items` (`kind = 'character'`) + `lib/srs` |
-| `WritingTrace` | Queue (`index`, `total`), character record (`char`, `pinyin`, `tone`, `meaning`, level-filtered `example`), `strokes.load(char)`, live `traceMistakes`, `traceAutoHints`, `traceAnimationUsed` | Session store + `lib/strokes` + `lib/characters` |
+| `WritingTrace` | Queue (`index`, `total`), character record (`char`, `pinyin`, `meaning`, level-filtered `example`), `strokes.load(char)`, live `traceMistakes`, `traceAutoHints`, `traceAnimationUsed` | Session store + `lib/strokes` + `lib/characters` |
 | `WritingRecall` | Queue (`index`, `total`), exam-shaped gap sentence (words `1..N`, pinyin on gap only at HSK 3), `strokes.load(char)`, cumulative `recallMistakes`, `recallGaveUp`, `traceNeededHelp`, computed `writingRating` & `srs.schedule` | Session store + `lib/strokes` + `lib/srs` |
-| `WritingSentence` | Photo/scene asset, target level-`N` word, learner input text, FastAPI AI feedback payload (`estimatedVerdict`, `summary`, `pinyin`, `grammarIds[]`, `modelSentence`) | `data/hsk/2025/` + FastAPI `/exercises/writing-check` |
-| `WritingSummary` | Completed session records with raw Trace + Recall signals, computed ratings & intervals via `lib/srs`, optional session pace (`chars/min`) | Completed session payload + `lib/srs` |
+| `WritingSentence` | Photo/scene asset, target level-`N` word, learner input text, FastAPI AI feedback payload (`estimatedVerdict`, `summary`, `pinyin`, `grammarIds[]` in data, plain `grammar` pattern for UI, `modelSentence`) | `data/hsk/2025/` + FastAPI `/exercises/writing-check` |
+| `WritingSummary` | Completed session records with raw Trace + Recall signals, computed ratings & intervals via `lib/srs` | Completed session payload + `lib/srs` |
 
 ---
 
@@ -166,10 +166,11 @@ All next-review dates are computed by `srs.schedule(state, rating, now)` from `d
 
 The learner can practise their current `hsk_level` and any level below it (`1..highest_unlocked_level`, `docs/architecture.md`). In the sample state (`hsk_level = 3`, `highest_unlocked_level = 3`), **HSK 1–3** are selectable and **HSK 4–7** appear locked (*"Pass the HSK 3 mock to unlock"* with a link to `TestMe.dc.html`).
 
-- **HSK 1 (W2)**: Labelled **"Starter 100 (shared with HSK 2)"**, Trace-first, defaults to 5 characters, optional pace target **≥10 chars/min** (W5). No sentence-writing exam task.
-- **HSK 2 (W2, W4)**: Full 100-character handwriting pool (`handwriteLevel: 2`); components & `形近字` explicitly linked to **HSK 2 · Writing 1**; Recall prompts show pinyin above all printed Chinese (mirroring HSK 2 · Writing 2); optional pace target **≥15 chars/min**.
-- **HSK 3**: 250 cumulative handwriting characters (150 new); Recall prompts mirror **HSK 3 · Writing 1** (pinyin above gap only); `WritingSentence` unlocks **HSK 3 · Writing 2** (photo + word → 1 sentence); optional pace target **≥20 chars/min**.
+- **HSK 1 (W2)**: Labelled **"Starter 100 (shared with HSK 2)"**, Trace-first, defaults to 5 characters. No sentence-writing exam task.
+- **HSK 2 (W2, W4)**: Full 100-character handwriting pool (`handwriteLevel: 2`); components & `形近字` in `WritingChoose` (via Filter sheet) train HSK 2 Writing 1; Recall prompts show pinyin above all printed Chinese (mirroring HSK 2 · Writing 2).
+- **HSK 3**: 250 cumulative handwriting characters (150 new); Recall prompts mirror HSK 3 Writing 1 (pinyin above gap only); `WritingSentence` unlocks HSK 3 Writing 2 (photo + word → 1 sentence).
 - **HSK 4–7**: 400 / 550 / 700 / 1,200 cumulative handwriting characters; no pinyin on prompts; `WritingSentence` scales to HSK 4–7 exam writing formats (see §3).
+- **Optional pace benchmarks (W5)**: Syllabus handwriting speed benchmarks (≥10 / ≥15 / ≥20 chars/min for HSK 1–3) are omitted from the default launcher and summary views to reduce visual clutter, and never affect SRS ratings.
 - **Stroke-order strip layout**: `cols = n > 8 ? Math.ceil(n / 2) : n` (1 row for `<= 8` strokes, 2 balanced rows for `9..16` strokes, e.g. `选` 9 strokes = 5+4; capped at 8 columns per row with a 3rd row for `> 16` strokes).
 
 ---

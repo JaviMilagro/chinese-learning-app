@@ -85,41 +85,31 @@ a{color:#1E5C99}a:hover{color:#164575}
 <sc-if value="{{isToday}}" hint-placeholder-val="{{ true }}">
 <div style="display: flex; flex-direction: column; gap: 11px; flex-grow: 1; min-height: 0">
 
-<section style="background: #FFFFFF; border-radius: 22px; border: 1.5px solid #2F7CC4; padding: 15px 16px; display: flex; flex-direction: column; gap: 10px; box-shadow: 0 8px 24px rgba(47,124,196,.14)">
+<section style="background: #FFFFFF; border-radius: 22px; border: 1.5px solid #2F7CC4; padding: 16px; display: flex; flex-direction: column; gap: 12px; box-shadow: 0 8px 24px rgba(47,124,196,.14)">
 <div style="display: flex; gap: 12px; align-items: center">
 <div style="width: 52px; height: 52px; flex-shrink: 0; border-radius: 15px; background: linear-gradient(155deg, #EAF6FF 0%, #D5EAFC 100%); display: flex; flex-direction: column; align-items: center; justify-content: center">
 <span style="font-family: 'Space Grotesk', sans-serif; font-size: 22px; font-weight: 600; line-height: 1; color: #1E5C99">{{dueTotal}}</span>
 <span style="font-size: 10px; font-weight: 600; color: #1E5C99; letter-spacing: .04em">DUE</span>
 </div>
-<div style="display: flex; flex-direction: column; gap: 2px; flex-grow: 1; min-width: 0">
-<div style="display: flex; align-items: center; gap: 6px; flex-wrap: wrap">
-<span style="font-size: 11px; font-weight: 600; color: #1E5C99; letter-spacing: .06em">SPACED REPETITION</span>
-<span style="padding: 2px 7px; border-radius: 7px; background: #FFF2EA; font-size: 10.5px; font-weight: 600; color: #A8451B">{{examPrepChip}}</span>
+<div style="display: flex; flex-direction: column; gap: 3px; flex-grow: 1; min-width: 0">
+<span style="font-family: 'Space Grotesk', sans-serif; font-size: 19px; font-weight: 600; line-height: 1.2">Review due words</span>
+<span style="font-size: 13px; color: #55516A">{{dueSummaryText}}</span>
 </div>
-<span style="font-family: 'Space Grotesk', sans-serif; font-size: 18px; font-weight: 600; line-height: 1.2">Review due words</span>
-<span style="font-size: 12.5px; color: #6B6680">Recall cards + exam word-bank gap-fill</span>
-</div>
-</div>
-<div style="display: flex; gap: 7px; flex-wrap: wrap">
-<span style="padding: 4px 9px; border-radius: 9px; background: #FBE5E3; font-size: 12px; font-weight: 600; color: #9E252C">{{overdueCount}} overdue</span>
-<span style="padding: 4px 9px; border-radius: 9px; background: #FFF3DF; font-size: 12px; font-weight: 600; color: #8A4C08">{{dueTodayCount}} due today</span>
-<span style="padding: 4px 9px; border-radius: 9px; background: #F3F5FA; font-size: 12px; font-weight: 500; color: #55516A">{{dueMinutesText}}</span>
 </div>
 <a href="VocabularyReview.dc.html" style="height: 48px; border-radius: 15px; background: #256DB0; color: #FFFFFF; text-decoration: none; display: flex; align-items: center; justify-content: center; font: 600 15.5px Inter, sans-serif; box-shadow: 0 4px 14px rgba(37,109,176,.26)">Start review</a>
 </section>
 
-<section style="background: #FFFFFF; border-radius: 22px; border: 1px solid #DCEBF9; padding: 15px 16px; display: flex; flex-direction: column; gap: 10px; box-shadow: 0 6px 20px rgba(47,124,196,.08)">
+<section style="background: #FFFFFF; border-radius: 22px; border: 1px solid #DCEBF9; padding: 16px; display: flex; flex-direction: column; gap: 12px; box-shadow: 0 6px 20px rgba(47,124,196,.08)">
 <div style="display: flex; align-items: flex-start; justify-content: space-between; gap: 10px">
-<div style="display: flex; flex-direction: column; gap: 2px">
-<span style="font-size: 11px; font-weight: 600; color: #156642; letter-spacing: .06em">CURRICULUM ORDER</span>
+<div style="display: flex; flex-direction: column; gap: 3px">
 <span style="font-family: 'Space Grotesk', sans-serif; font-size: 18px; font-weight: 600; line-height: 1.2">Today's new words</span>
-<span style="font-size: 12.5px; color: #6B6680">{{newSubtitle}}</span>
+<span style="font-size: 13px; color: #55516A">{{newSubtitle}}</span>
 </div>
 <span style="padding: 4px 9px; border-radius: 11px; background: #E6F6EE; font-size: 12px; font-weight: 600; color: #156642; flex-shrink: 0">{{dailyGoalText}}</span>
 </div>
 <div style="display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px">
 <sc-for list="{{newWords}}" as="w" hint-placeholder-count="5">
-<div style="background: #F4F9FE; border: 1px solid #DFEEFA; border-radius: 12px; padding: 7px 2px; display: flex; flex-direction: column; align-items: center; gap: 2px">
+<div style="background: #F4F9FE; border: 1px solid #DFEEFA; border-radius: 12px; padding: 8px 2px; display: flex; flex-direction: column; align-items: center; gap: 2px">
 <span style="font-family: 'Noto Sans SC', sans-serif; font-size: 15px; font-weight: 500; color: #2A2640; line-height: 1.15">{{w.word}}</span>
 <span style="font-size: 10px; font-weight: 500; color: #1E5C99; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%">{{w.pinyin}}</span>
 </div>
@@ -129,22 +119,6 @@ a{color:#1E5C99}a:hover{color:#164575}
 <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#1E5C99" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"></path></svg>
 </a>
 </section>
-
-<button type="button" onClick="{{showSaved}}" style="width: 100%; min-height: 58px; background: #FFFFFF; border-radius: 20px; border: 1px solid #D5E8FA; padding: 11px 14px; display: flex; align-items: center; gap: 11px; text-align: left; cursor: pointer; box-shadow: 0 4px 14px rgba(47,124,196,.08)">
-<div style="width: 40px; height: 40px; flex-shrink: 0; border-radius: 12px; background: #F1EDFF; display: flex; align-items: center; justify-content: center">
-<svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#5B4FD9" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M6 4h12a1 1 0 0 1 1 1v15l-7-4-7 4V5a1 1 0 0 1 1-1z"></path></svg>
-</div>
-<div style="display: flex; flex-direction: column; gap: 2px; flex-grow: 1; min-width: 0">
-<div style="display: flex; align-items: center; gap: 6px">
-<span style="font-family: 'Space Grotesk', Inter, sans-serif; font-size: 14.5px; font-weight: 600; color: #2A2640">Saved words · {{savedTotal}}</span>
-<sc-if value="{{hasAboveSaved}}" hint-placeholder-val="{{ true }}">
-<span style="padding: 2px 7px; border-radius: 7px; background: #FFF3DF; font-size: 10.5px; font-weight: 600; color: #8A4C08">{{savedHighlightText}}</span>
-</sc-if>
-</div>
-<span style="font-size: 12px; color: #6B6680; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">From Talk To Me &amp; Test Me · start as new items</span>
-</div>
-<svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#1E5C99" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink: 0"><path d="M9 5l7 7-7 7"></path></svg>
-</button>
 
 <section style="background: rgba(255,255,255,0.90); border-radius: 20px; border: 1px solid #DCEBF9; padding: 13px 16px; display: flex; flex-direction: column; gap: 8px; margin-top: auto">
 <div style="display: flex; justify-content: space-between; align-items: baseline">
@@ -192,9 +166,6 @@ a{color:#1E5C99}a:hover{color:#164575}
 <span style="font-size: 12.5px; color: #55516A; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{sw.meaning}}</span>
 <div style="display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin-top: 1px">
 <span style="padding: 2px 7px; border-radius: 7px; background: {{sw.srcBg}}; font-size: 10.5px; font-weight: 600; color: {{sw.srcColor}}">{{sw.sourceLabel}}</span>
-<sc-if value="{{sw.hasMw}}" hint-placeholder-val="{{ false }}">
-<span style="padding: 2px 7px; border-radius: 7px; background: #FFF5E5; font-size: 10.5px; font-weight: 600; color: #8A4C08">mw: {{sw.mwText}}</span>
-</sc-if>
 <span style="padding: 2px 7px; border-radius: 7px; background: #F1F3F8; font-size: 10.5px; font-weight: 600; color: #55516A">New</span>
 </div>
 </a>
@@ -225,7 +196,7 @@ a{color:#1E5C99}a:hover{color:#164575}
 </sc-if>
 </label>
 
-<div class="v-scroll" role="group" aria-label="Filter by 2025 syllabus topic" style="display: flex; gap: 6px; overflow-x: auto; flex-shrink: 0; padding-bottom: 2px">
+<div class="v-scroll" role="group" aria-label="Filter by topic" style="display: flex; gap: 6px; overflow-x: auto; flex-shrink: 0; padding-bottom: 2px">
 <sc-for list="{{topics}}" as="t" hint-placeholder-count="7">
 <button type="button" onClick="{{t.pick}}" aria-pressed="{{t.on}}" style="height: 44px; padding: 0 13px; border-radius: 14px; border: 1.5px solid {{t.border}}; background: {{t.bg}}; font: 600 12.5px Inter, sans-serif; color: {{t.color}}; white-space: nowrap; flex-shrink: 0; cursor: pointer">{{t.label}}</button>
 </sc-for>
@@ -246,19 +217,6 @@ a{color:#1E5C99}a:hover{color:#164575}
 <span style="font-size: 13px; font-weight: 500; color: #1E5C99">{{bw.pinyin}}</span>
 </div>
 <span style="font-size: 12.5px; color: #55516A; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{bw.meaning}}</span>
-<sc-if value="{{bw.hasChips}}" hint-placeholder-val="{{ false }}">
-<div style="display: flex; align-items: center; gap: 5px; flex-wrap: wrap; margin-top: 1px">
-<sc-if value="{{bw.isNewSense}}" hint-placeholder-val="{{ false }}">
-<span style="padding: 2px 7px; border-radius: 7px; background: #F1EDFF; font-size: 10.5px; font-weight: 600; color: #4A3EC4">{{bw.newSenseLabel}}</span>
-</sc-if>
-<sc-if value="{{bw.isSeparable}}" hint-placeholder-val="{{ false }}">
-<span style="padding: 2px 7px; border-radius: 7px; background: #E6F6EE; font-size: 10.5px; font-weight: 600; color: #156642">离合词 (líhécí) · {{bw.grammarId}}</span>
-</sc-if>
-<sc-if value="{{bw.hasMw}}" hint-placeholder-val="{{ false }}">
-<span style="padding: 2px 7px; border-radius: 7px; background: #FFF5E5; font-size: 10.5px; font-weight: 600; color: #8A4C08">mw: {{bw.mwText}}</span>
-</sc-if>
-</div>
-</sc-if>
 </a>
 <span style="padding: 4px 9px; border-radius: 9px; background: {{bw.tagBg}}; font-size: 11px; font-weight: 600; color: {{bw.tagColor}}; flex-shrink: 0">{{bw.statusLabel}}</span>
 <button type="button" onClick="{{bw.play}}" aria-pressed="{{bw.isPlaying}}" aria-label="{{bw.audioAria}}" style="width: 44px; height: 44px; flex-shrink: 0; border-radius: 22px; border: 0; background: {{bw.playBg}}; display: flex; align-items: center; justify-content: center; cursor: pointer">
@@ -343,17 +301,10 @@ class Component extends DCLogic {
       'new': { label: 'New', bg: '#F1F3F8', color: '#55516A' }
     };
 
-    // Classifiers introduced per level in data/hsk/2025/grammar.json (V4)
-    this.MW_PINYIN = {
-      '本': 'běn', '件': 'jiàn', '家': 'jiā', '杯': 'bēi', '次': 'cì',
-      '张': 'zhāng', '把': 'bǎ', '双': 'shuāng', '碗': 'wǎn'
-    };
-
     this.LEVEL_PROGRESS = {
       1: {
         due: 4, overdue: 1, mastered: 180, learning: 48, dailyDone: 0,
-        examPrepChip: 'HSK 1 · Reading 2–3',
-        newSubtitle: '5 next in HSK 1 curriculum order · Daily Life & Study',
+        newSubtitle: 'Daily Life & Study',
         newWords: [
           { word: '谢谢', pinyin: 'xièxie' },
           { word: '朋友', pinyin: 'péngyou' },
@@ -364,8 +315,7 @@ class Component extends DCLogic {
       },
       2: {
         due: 6, overdue: 1, mastered: 260, learning: 64, dailyDone: 0,
-        examPrepChip: 'HSK 2 · Reading 2–3',
-        newSubtitle: '5 next in HSK 2 curriculum order · Daily Life & Work',
+        newSubtitle: 'Daily Life & Work',
         newWords: [
           { word: '站', pinyin: 'zhàn' },
           { word: '花', pinyin: 'huā' },
@@ -376,8 +326,7 @@ class Component extends DCLogic {
       },
       3: {
         due: 5, overdue: 1, mastered: 420, learning: 96, dailyDone: 0,
-        examPrepChip: 'HSK 3 · Reading 1–2',
-        newSubtitle: '5 next in HSK 3 curriculum order · Daily Life → Nature',
+        newSubtitle: 'Daily Life to Nature',
         newWords: [
           { word: '过去', pinyin: 'guòqù' },
           { word: '见面', pinyin: 'jiànmiàn' },
@@ -454,7 +403,7 @@ class Component extends DCLogic {
     this.SAVED_WORDS = [
       { word: '辣', pinyin: 'là', level: 4, meanings: ['spicy, hot'], measureWords: [], source: 'talk', sourceLabel: 'From Talk To Me' },
       { word: '菜单', pinyin: 'càidān', level: 3, meanings: ['menu'], measureWords: ['张'], source: 'talk', sourceLabel: 'From Talk To Me' },
-      { word: '碗', pinyin: 'wǎn', level: 3, meanings: ['bowl (also measure word, G3-013)'], measureWords: [], source: 'talk', sourceLabel: 'From Talk To Me' },
+      { word: '碗', pinyin: 'wǎn', level: 3, meanings: ['bowl (also measure word)'], measureWords: [], grammarId: 'G3-013', source: 'talk', sourceLabel: 'From Talk To Me' },
       { word: '提高', pinyin: 'tígāo', level: 3, meanings: ['to raise, to improve'], measureWords: [], source: 'test', sourceLabel: 'From Test Me' }
     ];
 
@@ -509,12 +458,6 @@ class Component extends DCLogic {
   plural(n, word) {
     return n + ' ' + (n === 1 ? word : word + 's');
   }
-  formatMw(measureWords) {
-    if (!measureWords || !measureWords.length) return '';
-    var ch = measureWords[0];
-    var py = this.MW_PINYIN[ch];
-    return py ? (ch + ' (' + py + ')') : ch;
-  }
   // Map ü (and toned ǖǘǚǜ via NFD u + U+0308) to v BEFORE stripping tone marks; drop spaces, apostrophes and hyphens.
   searchKey(str) {
     return String(str || '')
@@ -547,13 +490,18 @@ class Component extends DCLogic {
     var nextUnlockLabel = nextUnlockLv ? nextUnlockLv.label : '';
     var curProg = this.LEVEL_PROGRESS[st.level] || {
       due: 0, overdue: 0, mastered: 0, learning: 0, dailyDone: 0,
-      examPrepChip: curLabel,
       newSubtitle: 'No words loaded for ' + curLabel,
       newWords: []
     };
     var started = curProg.mastered + curProg.learning;
     var unseen = Math.max(0, curTotalWords - started);
     var dueMins = curProg.due > 0 ? Math.max(1, Math.round(curProg.due / 3)) : 0;
+    var dueToday = Math.max(0, curProg.due - curProg.overdue);
+    var dueSummaryText = curProg.due === 0
+      ? 'All caught up for today'
+      : (curProg.overdue > 0
+        ? (curProg.overdue + ' overdue · ' + dueToday + ' due today · ~' + dueMins + ' min')
+        : (curProg.due + ' due · ~' + dueMins + ' min'));
     var dailyTarget = curProg.newWords.length;
 
     var levels = this.LEVELS.map(function (lv) {
@@ -607,9 +555,6 @@ class Component extends DCLogic {
       var meta = self.STATUS_META[w.status] || self.STATUS_META['new'];
       var key = 'b:' + w.word;
       var isPlaying = st.playing === key;
-      var mwText = self.formatMw(w.measureWords);
-      var isNewSense = w.newSenseAt === st.level;
-      var isSeparable = !!w.separable;
       return {
         word: w.word,
         pinyin: w.pinyin,
@@ -617,13 +562,6 @@ class Component extends DCLogic {
         statusLabel: meta.label,
         tagBg: meta.bg,
         tagColor: meta.color,
-        isNewSense: isNewSense,
-        newSenseLabel: isNewSense ? ('New meaning at ' + curLabel) : '',
-        isSeparable: isSeparable,
-        grammarId: w.grammarId || '',
-        hasMw: !!mwText,
-        mwText: mwText,
-        hasChips: isNewSense || isSeparable || !!mwText,
         isPlaying: isPlaying,
         audioAria: isPlaying ? ('Playing ' + w.word + ' ' + w.pinyin) : ('Play pronunciation for ' + w.word + ' ' + w.pinyin),
         playBg: isPlaying ? '#256DB0' : '#EAF4FD',
@@ -648,20 +586,16 @@ class Component extends DCLogic {
       };
     });
 
-    var aboveSaved = this.SAVED_WORDS.find(function (sw) { return sw.level > st.level; });
     var filteredSaved = this.SAVED_WORDS.filter(function (sw) { return st.savedSrc === 'all' || sw.source === st.savedSrc; });
     var savedRows = filteredSaved.map(function (sw) {
       var above = sw.level > st.level;
       var key = 's:' + sw.word;
       var isPlaying = st.playing === key;
-      var mwText = self.formatMw(sw.measureWords);
       var swLv = self.levelById(sw.level);
       return {
         word: sw.word,
         pinyin: sw.pinyin,
         meaning: sw.meanings.join('; '),
-        hasMw: !!mwText,
-        mwText: mwText,
         hskLabel: swLv.label,
         hskBg: above ? '#FFF3DF' : '#E6F3FF',
         hskColor: above ? '#8A4C08' : '#1E5C99',
@@ -676,7 +610,6 @@ class Component extends DCLogic {
       };
     });
 
-    var aboveSavedLv = aboveSaved ? this.levelById(aboveSaved.level) : null;
     var isToday = st.tab === 'today', isSaved = st.tab === 'saved', isBrowse = st.tab === 'browse';
     var sampleFirst = catalog[0];
     return {
@@ -698,15 +631,12 @@ class Component extends DCLogic {
       previewNextLabel: 'Preview ' + nextUnlockLabel,
       canPreviewLocked: canPreviewLocked,
       dismissLocked: this.dismissLocked,
-      dueTotal: curProg.due, overdueCount: curProg.overdue, dueTodayCount: curProg.due - curProg.overdue,
-      dueMinutesText: '~' + dueMins + ' min',
-      examPrepChip: curProg.examPrepChip,
+      dueTotal: curProg.due,
+      dueSummaryText: dueSummaryText,
       newSubtitle: curProg.newSubtitle,
       dailyGoalText: curProg.dailyDone + ' / ' + dailyTarget,
       learnCtaLabel: 'Learn ' + this.plural(dailyTarget, 'new word'),
       newWords: curProg.newWords,
-      hasAboveSaved: !!aboveSaved,
-      savedHighlightText: aboveSaved ? ('incl. ' + aboveSaved.word + ' (' + aboveSaved.pinyin + ') ' + aboveSavedLv.label) : '',
       startedText: this.fmtNum(started), totalWordsText: this.fmtNum(curTotalWords),
       masteredText: this.fmtNum(curProg.mastered), learningText: this.fmtNum(curProg.learning), unseenText: this.fmtNum(unseen),
       masteredPct: curTotalWords > 0 ? Math.round((curProg.mastered / curTotalWords) * 100) : 0,
@@ -720,7 +650,7 @@ class Component extends DCLogic {
       hasBrowseResults: browseWords.length > 0, isBrowseEmpty: browseWords.length === 0,
       emptyExample: sampleFirst ? sampleFirst.word + ' · ' + sampleFirst.pinyin : '字典 · zìdiǎn',
       browseCountLabel: this.plural(browseWords.length, 'word'),
-      browseHeading: st.topic === 'All' ? curLabel.toUpperCase() + ' CURRICULUM ORDER' : st.topic.toUpperCase()
+      browseHeading: st.topic === 'All' ? curLabel.toUpperCase() + ' WORDS' : st.topic.toUpperCase()
     };
   }
 }

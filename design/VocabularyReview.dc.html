@@ -21,11 +21,11 @@ a{color:#1E5C99}a:hover{color:#164575}
 <span style="font-family: 'Ma Shan Zheng', 'Noto Sans SC', serif; font-size: 132px; line-height: 1; color: #2F7CC4; opacity: .20">词</span>
 </span>
 
-<header style="display: flex; align-items: center; gap: 12px; flex-shrink: 0">
+<header style="display: flex; align-items: center; gap: 10px; flex-shrink: 0">
 <a href="Vocabulary.dc.html" aria-label="Back to Vocabulary" style="width: 44px; height: 44px; flex-shrink: 0; border-radius: 22px; background: #FFFFFF; display: flex; align-items: center; justify-content: center; box-shadow: 0 2px 8px rgba(47,124,196,.12)">
 <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#2A2640" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"></path></svg>
 </a>
-<div style="flex-grow: 1; display: flex; flex-direction: column; gap: 6px">
+<div style="flex-grow: 1; display: flex; flex-direction: column; gap: 6px; min-width: 0">
 <div style="display: flex; justify-content: space-between; font-size: 12px; font-weight: 600">
 <span style="color: #1E5C99; letter-spacing: .04em">SPACED REVIEW</span>
 <span style="color: #55516A">{{progressText}}</span>
@@ -34,14 +34,10 @@ a{color:#1E5C99}a:hover{color:#164575}
 <div style="width: {{progressPct}}%; height: 100%; background: #2F7CC4; border-radius: 3px"></div>
 </div>
 </div>
-</header>
-
 <sc-if value="{{isNotDone}}" hint-placeholder-val="{{ true }}">
-<div role="tablist" aria-label="Review format" style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px; background: rgba(255,255,255,0.65); border-radius: 15px; padding: 3px; flex-shrink: 0">
-<button type="button" role="tab" aria-selected="{{isCardMode}}" onClick="{{setCardMode}}" style="height: 44px; border: 0; border-radius: 12px; background: {{cardTabBg}}; font: 600 13px Inter, sans-serif; color: {{cardTabColor}}; cursor: pointer; box-shadow: {{cardTabShadow}}">Recall cards</button>
-<button type="button" role="tab" aria-selected="{{isExamMode}}" onClick="{{setExamMode}}" style="height: 44px; border: 0; border-radius: 12px; background: {{examTabBg}}; font: 600 13px Inter, sans-serif; color: {{examTabColor}}; cursor: pointer; box-shadow: {{examTabShadow}}">HSK 3 · Reading 2</button>
-</div>
+<button type="button" onClick="{{toggleMode}}" aria-pressed="{{isExamMode}}" aria-label="{{modeBtnAria}}" style="height: 44px; padding: 0 12px; flex-shrink: 0; border-radius: 22px; border: 1.5px solid {{modeBtnBorder}}; background: {{modeBtnBg}}; font: 600 12.5px Inter, sans-serif; color: {{modeBtnColor}}; cursor: pointer; box-shadow: 0 2px 8px rgba(47,124,196,.08)">{{modeBtnLabel}}</button>
 </sc-if>
+</header>
 
 <sc-if value="{{hasToast}}" hint-placeholder-val="{{ false }}">
 <div role="status" style="background: rgba(255,255,255,0.92); border-radius: 14px; padding: 4px 4px 4px 12px; min-height: 44px; box-sizing: border-box; display: flex; align-items: center; gap: 8px; font-size: 12px; color: #2A2640; box-shadow: 0 4px 12px rgba(47,124,196,.08); flex-shrink: 0">
@@ -55,19 +51,15 @@ a{color:#1E5C99}a:hover{color:#164575}
 
 <sc-if value="{{showFront}}" hint-placeholder-val="{{ true }}">
 <div style="display: flex; flex-direction: column; gap: 12px; flex-grow: 1">
-<section style="background: #FFFFFF; border-radius: 26px; padding: 16px 18px; display: flex; flex-direction: column; flex-grow: 1; box-shadow: 0 10px 28px rgba(47,124,196,.14)">
-<div style="display: flex; align-items: center; justify-content: space-between; gap: 8px">
-<div style="display: flex; align-items: center; gap: 6px; flex-wrap: wrap">
-<span style="padding: 4px 9px; border-radius: 9px; background: {{dueBg}}; font-size: 11px; font-weight: 600; color: {{dueColor}}">{{dueTag}}</span>
-<span style="padding: 4px 9px; border-radius: 9px; background: #E6F3FF; font-size: 11px; font-weight: 600; color: #1E5C99">{{levelLabel}}</span>
-<span style="padding: 4px 9px; border-radius: 9px; background: #F3F5FA; font-size: 11px; font-weight: 600; color: #55516A">{{topic}}</span>
+<section style="background: #FFFFFF; border-radius: 26px; padding: 18px; display: flex; flex-direction: column; flex-grow: 1; box-shadow: 0 10px 28px rgba(47,124,196,.14)">
+<sc-if value="{{isRetry}}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; justify-content: flex-start">
+<span style="padding: 4px 9px; border-radius: 9px; background: #FBE5E3; font-size: 11px; font-weight: 600; color: #9E252C">{{retryLabel}}</span>
 </div>
-<button type="button" onClick="{{flipCard}}" aria-label="Show answer" style="height: 44px; padding: 0 12px; border-radius: 14px; border: 1px solid #DFEEFA; background: #F4F9FE; font: 600 12px Inter, sans-serif; color: #1E5C99; cursor: pointer; flex-shrink: 0">Flip</button>
-</div>
+</sc-if>
 
-<div style="flex-grow: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; text-align: center; padding: 10px 0">
-<span style="font-size: 12px; font-weight: 600; color: #55516A; letter-spacing: .06em">DO YOU REMEMBER THIS WORD?</span>
-<span style="font-family: 'Noto Sans SC', sans-serif; font-size: 62px; font-weight: 500; line-height: 1.1; color: #2A2640; letter-spacing: .04em">{{word}}</span>
+<div style="flex-grow: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px; text-align: center; padding: 12px 0">
+<span style="font-family: 'Noto Sans SC', sans-serif; font-size: 64px; font-weight: 500; line-height: 1.1; color: #2A2640; letter-spacing: .04em">{{word}}</span>
 <sc-if value="{{hintOn}}" hint-placeholder-val="{{ false }}">
 <span style="font-size: 20px; font-weight: 600; color: #1E5C99">{{pinyin}}</span>
 </sc-if>
@@ -79,26 +71,25 @@ a{color:#1E5C99}a:hover{color:#164575}
 <button type="button" onClick="{{toggleHint}}" aria-pressed="{{hintOn}}" style="height: 44px; padding: 0 16px; border-radius: 22px; border: 1.5px solid #D5E7F7; background: {{hintBg}}; color: {{hintColor}}; font: 600 13px Inter, sans-serif; cursor: pointer">{{hintLabel}}</button>
 </div>
 </div>
-
-<p style="margin: 0; text-align: center; font-size: 12.5px; color: #55516A">Recall the meaning silently, then reveal to rate yourself</p>
 </section>
 
-<button type="button" onClick="{{flipCard}}" style="height: 52px; border-radius: 18px; border: 0; background: #256DB0; color: #FFFFFF; font: 600 16px Inter, sans-serif; cursor: pointer; flex-shrink: 0; box-shadow: 0 4px 14px rgba(37,109,176,.26)">Show answer</button>
+<button type="button" onClick="{{revealCard}}" style="height: 52px; border-radius: 18px; border: 0; background: #256DB0; color: #FFFFFF; font: 600 16px Inter, sans-serif; cursor: pointer; flex-shrink: 0; box-shadow: 0 4px 14px rgba(37,109,176,.26)">Show answer</button>
 </div>
 </sc-if>
 
 <sc-if value="{{showBack}}" hint-placeholder-val="{{ false }}">
-<section style="background: #FFFFFF; border-radius: 26px; padding: 15px 17px 16px; display: flex; flex-direction: column; gap: 11px; box-shadow: 0 10px 28px rgba(47,124,196,.14)">
+<section style="background: #FFFFFF; border-radius: 26px; padding: 16px 18px; display: flex; flex-direction: column; gap: 12px; box-shadow: 0 10px 28px rgba(47,124,196,.14)">
 
-<div style="display: flex; align-items: center; justify-content: space-between; gap: 8px">
-<div style="display: flex; align-items: center; gap: 6px; flex-wrap: wrap">
-<span style="padding: 4px 9px; border-radius: 9px; background: {{dueBg}}; font-size: 11px; font-weight: 600; color: {{dueColor}}">{{dueTag}}</span>
-<span style="padding: 4px 9px; border-radius: 9px; background: #F3F5FA; font-size: 11px; font-weight: 600; color: #55516A">{{pos}}</span>
+<div style="display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap">
+<span style="font-size: 12px; font-weight: 500; color: #55516A">{{backMeta}}</span>
+<div style="display: flex; align-items: center; gap: 6px">
+<sc-if value="{{isRetry}}" hint-placeholder-val="{{ false }}">
+<span style="padding: 4px 9px; border-radius: 9px; background: #FBE5E3; font-size: 11px; font-weight: 600; color: #9E252C">{{retryLabel}}</span>
+</sc-if>
 <sc-if value="{{hasMw}}" hint-placeholder-val="{{ true }}">
 <span style="padding: 4px 9px; border-radius: 9px; background: #FFF5E5; font-size: 11px; font-weight: 600; color: #8A4C08">mw: {{mwText}}</span>
 </sc-if>
 </div>
-<button type="button" onClick="{{flipCard}}" aria-label="Show front of card" style="height: 44px; padding: 0 12px; border-radius: 14px; border: 1px solid #DFEEFA; background: #F4F9FE; font: 600 12px Inter, sans-serif; color: #1E5C99; flex-shrink: 0; cursor: pointer">Front</button>
 </div>
 
 <div style="display: flex; align-items: center; justify-content: space-between; gap: 12px">
@@ -122,7 +113,7 @@ a{color:#1E5C99}a:hover{color:#164575}
 
 <div style="border-top: 1px solid #EEF4FA; padding-top: 11px; display: flex; flex-direction: column; gap: 4px">
 <div style="display: flex; align-items: center; justify-content: space-between; gap: 10px">
-<span style="font-size: 11px; font-weight: 600; color: #55516A; letter-spacing: .06em">EXAMPLE · {{topic}}</span>
+<span style="font-size: 11px; font-weight: 600; color: #55516A; letter-spacing: .06em">EXAMPLE</span>
 <button type="button" onClick="{{playSent}}" aria-pressed="{{isSentPlaying}}" aria-label="{{sentAria}}" style="height: 44px; padding: 0 12px; flex-shrink: 0; border-radius: 22px; border: 0; background: {{sentBg}}; color: {{sentColor}}; font: 600 12px Inter, sans-serif; display: flex; align-items: center; gap: 5px; cursor: pointer">
 <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="{{sentColor}}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9H4z"></path><path d="M16.5 8.5a5 5 0 0 1 0 7"></path></svg>
 <span>{{sentLabel}}</span>
@@ -137,10 +128,10 @@ a{color:#1E5C99}a:hover{color:#164575}
 </sc-if>
 
 <sc-if value="{{showExam}}" hint-placeholder-val="{{ false }}">
-<section style="background: #FFFFFF; border-radius: 22px; border: 1.5px solid #B7D8F6; padding: 12px 14px; display: flex; flex-direction: column; gap: 8px; box-shadow: 0 8px 22px rgba(47,124,196,.10)">
-<div style="display: flex; align-items: center; justify-content: space-between; gap: 4px 8px; flex-wrap: wrap">
-<span style="padding: 3px 9px; border-radius: 8px; background: #FFF2EA; font-size: 11px; font-weight: 600; color: #A8451B">HSK 3 · Reading 2</span>
-<span style="font-size: 11px; font-weight: 500; color: #55516A">选词填空 (xuǎncí tiánkòng) · 6 words, 1 spare · No pinyin</span>
+<section style="background: #FFFFFF; border-radius: 22px; border: 1.5px solid #B7D8F6; padding: 13px 14px; display: flex; flex-direction: column; gap: 9px; box-shadow: 0 8px 22px rgba(47,124,196,.10)">
+<div style="display: flex; align-items: center; justify-content: space-between; gap: 8px">
+<span style="font-size: 12px; font-weight: 600; color: #1E5C99">Word bank</span>
+<span style="font-size: 12px; font-weight: 500; color: #55516A">Pick a word (1 spare)</span>
 </div>
 <div role="radiogroup" aria-label="Shared 6-word bank A to F" style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 7px">
 <sc-for list="{{examBank}}" as="b" hint-placeholder-count="6">
@@ -156,9 +147,11 @@ a{color:#1E5C99}a:hover{color:#164575}
 </section>
 
 <section style="background: #FFFFFF; border-radius: 22px; border: 1px solid #DFEEFA; padding: 14px 16px; display: flex; flex-direction: column; gap: 9px; box-shadow: 0 8px 22px rgba(47,124,196,.10)">
-<div style="display: flex; align-items: center; justify-content: space-between">
-<span style="padding: 4px 9px; border-radius: 9px; background: {{dueBg}}; font-size: 11px; font-weight: 600; color: {{dueColor}}">{{dueTag}}</span>
+<div style="display: flex; align-items: center; justify-content: space-between; gap: 8px">
 <span style="font-size: 11.5px; font-weight: 600; color: #1E5C99">{{examStatusText}}</span>
+<sc-if value="{{isRetry}}" hint-placeholder-val="{{ false }}">
+<span style="padding: 3px 8px; border-radius: 8px; background: #FBE5E3; font-size: 11px; font-weight: 600; color: #9E252C">{{retryLabel}}</span>
+</sc-if>
 </div>
 <p style="margin: 0; font-family: 'Noto Sans SC', sans-serif; font-size: 20px; font-weight: 500; line-height: 1.65; color: #2A2640">
 {{examBefore}}<span style="display: inline-block; min-width: 58px; text-align: center; padding: 0 8px; margin: 0 2px; border-radius: 9px; background: {{gapBg}}; border: 1.5px solid {{gapBorder}}; color: {{gapColor}}; font-weight: 600">{{gapText}}</span>{{examAfter}}
@@ -173,9 +166,6 @@ a{color:#1E5C99}a:hover{color:#164575}
 <span style="font-size: 12.5px; color: #55516A">{{meaning}} · {{examPinyin}}</span>
 <span style="font-size: 12px; color: #6B6680">{{examEnglish}}</span>
 </div>
-</sc-if>
-<sc-if value="{{examNotChecked}}" hint-placeholder-val="{{ true }}">
-<span style="font-size: 12px; color: #6B6680">Tap a word from A–F above to fill the blank (Chinese only, as on the HSK 3 exam).</span>
 </sc-if>
 </section>
 
@@ -252,7 +242,7 @@ class Component extends DCLogic {
     this.words = [
       {
         word: '地图', pinyin: 'dìtú', level: 3, meanings: ['map'], pos: 'noun', measureWords: ['张'],
-        topic: 'Daily Life', dueTag: 'Due today', overdue: false,
+        topic: 'Daily Life',
         srs: { reps: 0, intervalDays: 0, ease: 2.5, lapses: 0 },
         breakdown: '地 (dì) earth, ground · 图 (tú) picture, chart',
         exBefore: '请帮我拿一下那张', exAfter: '。',
@@ -265,7 +255,7 @@ class Component extends DCLogic {
       },
       {
         word: '伞', pinyin: 'sǎn', level: 3, meanings: ['umbrella'], pos: 'noun', measureWords: ['把'],
-        topic: 'Daily Life', dueTag: 'Overdue · 2d', overdue: true,
+        topic: 'Daily Life',
         srs: { reps: 0, intervalDays: 1, ease: 2.3, lapses: 1 },
         breakdown: '伞 (sǎn) umbrella · single-character noun',
         exBefore: '外面下雨了，记得带一把', exAfter: '。',
@@ -278,7 +268,7 @@ class Component extends DCLogic {
       },
       {
         word: '选择', pinyin: 'xuǎnzé', level: 3, meanings: ['to choose; choice'], pos: 'verb / noun', measureWords: [],
-        topic: 'Education', dueTag: 'Due today', overdue: false,
+        topic: 'Education',
         srs: { reps: 1, intervalDays: 2, ease: 2.5, lapses: 0 },
         breakdown: '选 (xuǎn) select · 择 (zé) pick, choose',
         exBefore: '你可以', exAfter: '自己喜欢的颜色。',
@@ -291,7 +281,7 @@ class Component extends DCLogic {
       },
       {
         word: '解决', pinyin: 'jiějué', level: 3, meanings: ['to solve, resolve'], pos: 'verb', measureWords: [],
-        topic: 'Workplace', dueTag: 'Due today', overdue: false,
+        topic: 'Workplace',
         srs: { reps: 2, intervalDays: 4, ease: 2.5, lapses: 0 },
         breakdown: '解 (jiě) untie, solve · 决 (jué) decide',
         exBefore: '我们一定能', exAfter: '这个问题。',
@@ -304,7 +294,7 @@ class Component extends DCLogic {
       },
       {
         word: '简单', pinyin: 'jiǎndān', level: 3, meanings: ['simple, easy'], pos: 'adjective', measureWords: [],
-        topic: 'Education', dueTag: 'Due today', overdue: false,
+        topic: 'Education',
         srs: { reps: 3, intervalDays: 10, ease: 2.35, lapses: 0 },
         breakdown: '简 (jiǎn) brief, simple · 单 (dān) single',
         exBefore: '这个问题很', exAfter: '，不用担心。',
@@ -341,9 +331,8 @@ class Component extends DCLogic {
       toast: ''
     };
 
-    this.setCardMode = () => this.setState({ mode: 'card', playing: '' });
-    this.setExamMode = () => this.setState({ mode: 'exam', playing: '' });
-    this.flipCard = () => this.setState({ revealed: !this.state.revealed, playing: '' });
+    this.toggleMode = () => this.setState({ mode: this.state.mode === 'card' ? 'exam' : 'card', playing: '' });
+    this.revealCard = () => this.setState({ revealed: true, playing: '' });
     this.toggleHint = () => this.setState({ hintOn: !this.state.hintOn });
     this.playWord = () => this.playClip('word', this.BASE_AUDIO_MS);
     this.playSlow = () => this.playClip('slow', Math.round(this.BASE_AUDIO_MS / this.SLOW_RATE));
@@ -476,8 +465,7 @@ class Component extends DCLogic {
       ? { again: 1, hard: 1, good: 1, easy: 1 }
       : this.previewIntervals(w.srs);
     var isW = st.playing === 'word', isS = st.playing === 'slow', isE = st.playing === 'sent';
-    var activeDueTag = isRetry ? ('Retry · Again (' + retryNum + '/3)') : w.dueTag;
-    var isAlertTag = isRetry || w.overdue;
+    var retryLabel = isRetry ? ('Retry (' + retryNum + '/3)') : '';
     var mwCh = w.measureWords && w.measureWords.length ? w.measureWords[0] : '';
     var mwText = mwCh ? (mwCh + ' (' + (this.MW_PINYIN[mwCh] || '') + ')') : '';
     var isCardMode = st.mode === 'card';
@@ -542,16 +530,13 @@ class Component extends DCLogic {
       progressText: isDone ? (total + ' / ' + total) : (Math.min(doneCount + 1, total) + ' / ' + total + (isRetry ? ' · Retry' : '')),
       progressPct: isDone ? 100 : Math.round((Math.min(doneCount + 1, total) / total) * 100),
       isNotDone: !isDone,
-      isCardMode: isCardMode,
       isExamMode: isExamMode,
-      cardTabBg: isCardMode ? '#FFFFFF' : 'transparent',
-      examTabBg: isExamMode ? '#FFFFFF' : 'transparent',
-      cardTabColor: isCardMode ? '#2A2640' : '#55516A',
-      examTabColor: isExamMode ? '#2A2640' : '#55516A',
-      cardTabShadow: isCardMode ? '0 2px 8px rgba(47,124,196,.12)' : 'none',
-      examTabShadow: isExamMode ? '0 2px 8px rgba(47,124,196,.12)' : 'none',
-      setCardMode: this.setCardMode,
-      setExamMode: this.setExamMode,
+      modeBtnLabel: isExamMode ? 'Cards' : 'Gap-fill',
+      modeBtnAria: isExamMode ? 'Switch to recall cards' : 'Switch to gap-fill review',
+      modeBtnBg: isExamMode ? '#256DB0' : '#FFFFFF',
+      modeBtnBorder: isExamMode ? '#256DB0' : '#B7D8F6',
+      modeBtnColor: isExamMode ? '#FFFFFF' : '#1E5C99',
+      toggleMode: this.toggleMode,
       hasToast: !!st.toast, toastText: st.toast, clearToast: this.clearToast,
       showFront: showFront,
       showBack: showBack,
@@ -561,15 +546,12 @@ class Component extends DCLogic {
       ratingButtons: ratingButtons,
       isDone: isDone,
       doneHeading: 'All ' + total + ' words reviewed!',
-      levelLabel: wordLv.label,
-      topic: w.topic,
-      dueTag: activeDueTag,
-      dueBg: isAlertTag ? '#FBE5E3' : '#FFF3DF',
-      dueColor: isAlertTag ? '#9E252C' : '#8A4C08',
+      isRetry: isRetry,
+      retryLabel: retryLabel,
+      backMeta: wordLv.label + ' · ' + w.pos,
       word: w.word,
       pinyin: w.pinyin,
       meaning: w.meanings.join('; '),
-      pos: w.pos,
       hasMw: !!mwText,
       mwText: mwText,
       breakdown: w.breakdown,
@@ -602,7 +584,7 @@ class Component extends DCLogic {
       examResultBg: examCorrect ? '#E6F6EE' : '#FBE5E3',
       examResultColor: examCorrect ? '#156642' : '#9E252C',
       checkExam: this.checkExam,
-      flipCard: this.flipCard, toggleHint: this.toggleHint,
+      revealCard: this.revealCard, toggleHint: this.toggleHint,
       playWord: this.playWord, playSlow: this.playSlow, playSent: this.playSent
     };
   }

@@ -25,7 +25,7 @@ a{color:#5B4FD9}a:hover{color:#3F35A8}
 </a>
 <div style="display: flex; flex-direction: column; flex-grow: 1">
 <span style="font-family: 'Noto Sans SC', sans-serif; font-size: 13px; color: #6A5AE0; letter-spacing: .08em">写作 · xiězuò</span>
-<h1 style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 25px; font-weight: 600">Writing</h1>
+<h1 style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 22px; font-weight: 600">Choose characters</h1>
 </div>
 <button type="button" onClick="{{toggleLevels}}" aria-expanded="{{levelOpen}}" aria-label="{{levelAria}}" style="height: 44px; padding: 0 14px; border-radius: 22px; border: 1.5px solid #CFC6F7; background: #F1EDFF; font: 600 13px Inter, sans-serif; color: #5B4FD9; display: flex; align-items: center; gap: 6px; cursor: pointer; flex-shrink: 0">{{levelLabel}}
 <svg aria-hidden="true" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#5B4FD9" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"></path></svg>
@@ -57,56 +57,28 @@ a{color:#5B4FD9}a:hover{color:#3F35A8}
 </div>
 </sc-if>
 
-<div role="tablist" style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px; background: rgba(255,255,255,0.55); border-radius: 14px; padding: 4px; flex-shrink: 0">
-<a href="Writing.dc.html" role="tab" aria-selected="false" style="height: 44px; border-radius: 11px; background: transparent; font: 600 14px Inter, sans-serif; color: #2A2640; text-decoration: none; display: flex; align-items: center; justify-content: center">Random</a>
-<span role="tab" aria-selected="true" style="height: 44px; border-radius: 11px; background: #FFFFFF; font: 600 14px Inter, sans-serif; color: #2A2640; display: flex; align-items: center; justify-content: center">Choose</span>
-</div>
-
-<div role="tablist" aria-label="Browse mode" style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; flex-shrink: 0">
-<sc-for list="{{modes}}" as="m" hint-placeholder-count="3">
-<button type="button" role="tab" aria-selected="{{m.on}}" onClick="{{m.pick}}" style="height: 44px; border-radius: 12px; border: 1.5px solid {{m.border}}; background: {{m.bg}}; font: 600 12px Inter, sans-serif; color: {{m.color}}; cursor: pointer; padding: 0 4px">{{m.label}}</button>
-</sc-for>
-</div>
-
+<div style="display: flex; align-items: center; gap: 8px; flex-shrink: 0">
 <sc-if value="{{isListMode}}" hint-placeholder-val="{{ true }}">
-<label style="height: 44px; border-radius: 14px; border: 1.5px solid #DFD9F2; background: #FFFFFF; display: flex; align-items: center; gap: 8px; padding: 0 6px 0 13px; box-shadow: 0 4px 14px rgba(106,90,224,.07); flex-shrink: 0">
-<svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#6B6680" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-4-4"></path></svg>
-<input value="{{query}}" onInput="{{onQuery}}" onChange="{{onQuery}}" placeholder="Search hanzi, pinyin or meaning" aria-label="Search characters by hanzi, pinyin or meaning" style="border: 0; outline: none; flex-grow: 1; min-width: 0; font: 400 13.5px Inter, sans-serif; color: #2A2640; background: transparent">
+<label style="height: 44px; flex-grow: 1; min-width: 0; border-radius: 14px; border: 1.5px solid #DFD9F2; background: #FFFFFF; display: flex; align-items: center; gap: 7px; padding: 0 4px 0 11px; box-shadow: 0 4px 14px rgba(106,90,224,.07)">
+<svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#6B6680" stroke-width="2" stroke-linecap="round" style="flex-shrink: 0"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-4-4"></path></svg>
+<input value="{{query}}" onInput="{{onQuery}}" onChange="{{onQuery}}" placeholder="Search hanzi or pinyin" aria-label="Search characters by hanzi, pinyin or meaning" style="border: 0; outline: none; flex-grow: 1; min-width: 0; font: 400 13px Inter, sans-serif; color: #2A2640; background: transparent">
 <sc-if value="{{hasQuery}}" hint-placeholder-val="{{ false }}">
 <button type="button" onClick="{{clearQuery}}" aria-label="Clear search" style="width: 44px; height: 44px; border: 0; background: transparent; display: flex; align-items: center; justify-content: center; cursor: pointer; padding: 0; flex-shrink: 0">
 <svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#6B6680" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"></path></svg>
 </button>
 </sc-if>
 </label>
-
-<div role="group" aria-label="Filter characters by review status" style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; flex-shrink: 0">
-<sc-for list="{{filters}}" as="f" hint-placeholder-count="4">
-<button type="button" onClick="{{f.pick}}" aria-pressed="{{f.on}}" style="height: 44px; border-radius: 12px; border: 1.5px solid {{f.border}}; background: {{f.bg}}; font: 600 11.5px Inter, sans-serif; color: {{f.color}}; cursor: pointer; padding: 0 4px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px">
-<span>{{f.label}}</span>
-<span style="font-size: 10px; font-weight: 500; opacity: .85">{{f.count}}</span>
-</button>
-</sc-for>
-</div>
-
-<div style="display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-shrink: 0">
-<button type="button" onClick="{{toggleRecog}}" aria-pressed="{{includeRecog}}" style="min-height: 44px; padding: 6px 10px; border-radius: 10px; border: 1.5px solid {{recogBorder}}; background: {{recogBg}}; font: 600 11.5px Inter, sans-serif; color: {{recogColor}}; cursor: pointer; display: inline-flex; align-items: center; gap: 6px">
-<span aria-hidden="true" style="width: 14px; height: 14px; border-radius: 4px; border: 1.5px solid {{recogBoxBorder}}; background: {{recogBoxBg}}; display: inline-flex; align-items: center; justify-content: center">
-<sc-if value="{{includeRecog}}" hint-placeholder-val="{{ false }}">
-<svg width="9" height="9" viewBox="0 0 16 16" fill="none" stroke="#FFFFFF" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8.5l3.2 3.2L13 4.8"></path></svg>
 </sc-if>
-</span>
-<span>Include recognition-only</span>
+<button type="button" onClick="{{openFilter}}" aria-expanded="{{filterOpen}}" aria-label="{{filterAria}}" style="height: 44px; padding: 0 12px; border-radius: 14px; border: 1.5px solid {{filterBtnBorder}}; background: {{filterBtnBg}}; font: 600 12.5px Inter, sans-serif; color: {{filterBtnColor}}; cursor: pointer; display: inline-flex; align-items: center; gap: 5px; flex-shrink: 0">
+<svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M6 12h12M10 18h4"></path></svg>
+<span>{{filterBtnLabel}}</span>
 </button>
-<div style="display: flex; align-items: center; gap: 4px">
-<sc-if value="{{hasSelection}}" hint-placeholder-val="{{ true }}">
-<button type="button" onClick="{{clearPicked}}" style="min-height: 44px; padding: 0 8px; border: 0; background: transparent; font: 600 12px Inter, sans-serif; color: #5B4FD9; cursor: pointer">Clear</button>
-</sc-if>
 <sc-if value="{{canSelectDue}}" hint-placeholder-val="{{ true }}">
-<button type="button" onClick="{{selectDue}}" style="min-height: 44px; padding: 0 8px; border: 0; background: transparent; font: 600 12px Inter, sans-serif; color: #1F7A55; cursor: pointer">Pick due</button>
+<button type="button" onClick="{{selectDue}}" style="height: 44px; padding: 0 11px; border-radius: 14px; border: 1.5px solid #B7E4CE; background: #E9F8F0; font: 600 12.5px Inter, sans-serif; color: #156642; cursor: pointer; flex-shrink: 0">Pick due</button>
 </sc-if>
 </div>
-</div>
 
+<sc-if value="{{isListMode}}" hint-placeholder-val="{{ true }}">
 <sc-if value="{{includeRecog}}" hint-placeholder-val="{{ false }}">
 <div style="background: #FFF8EC; border: 1px solid #F2D7A8; border-radius: 10px; padding: 6px 10px; font-size: 11px; color: #7C4A0A; flex-shrink: 0">
 <strong>Recog</strong> = Recognition only — not on the official handwriting list.
@@ -122,10 +94,9 @@ a{color:#5B4FD9}a:hover{color:#3F35A8}
 <sc-if value="{{hasResults}}" hint-placeholder-val="{{ true }}">
 <div class="grid-scroll" style="flex-grow: 1; min-height: 0; overflow-y: auto; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); align-content: start; gap: 8px; padding-bottom: 4px">
 <sc-for list="{{chars}}" as="c" hint-placeholder-count="12">
-<button type="button" onClick="{{c.toggle}}" aria-pressed="{{c.on}}" aria-label="{{c.ariaLabel}}" style="position: relative; height: 96px; border-radius: 16px; border: 1.5px solid {{c.border}}; background: {{c.bg}}; box-shadow: {{c.shadow}}; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; cursor: pointer; padding: 14px 6px 8px; box-sizing: border-box">
-<span style="position: absolute; left: 7px; top: 6px; font-size: 10px; font-weight: 500; color: #6B6680">{{c.strokes}}</span>
+<button type="button" onClick="{{c.toggle}}" aria-pressed="{{c.on}}" aria-label="{{c.ariaLabel}}" style="position: relative; height: 94px; border-radius: 16px; border: 1.5px solid {{c.border}}; background: {{c.bg}}; box-shadow: {{c.shadow}}; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; cursor: pointer; padding: 12px 6px 8px; box-sizing: border-box">
 <sc-if value="{{c.isRecogOnly}}" hint-placeholder-val="{{ false }}">
-<span style="position: absolute; left: 22px; top: 5px; padding: 1px 4px; border-radius: 4px; background: #FFF3DF; color: #8A4C08; font-size: 8.5px; font-weight: 600">Recog</span>
+<span style="position: absolute; left: 7px; top: 6px; padding: 1px 4px; border-radius: 4px; background: #FFF3DF; color: #8A4C08; font-size: 8.5px; font-weight: 600">Recog</span>
 </sc-if>
 <span aria-hidden="true" style="position: absolute; right: 7px; top: 7px; width: 14px; height: 14px; border-radius: 7px; background: {{c.badgeBg}}; display: flex; align-items: center; justify-content: center">
 <sc-if value="{{c.on}}" hint-placeholder-val="{{ false }}">
@@ -205,18 +176,73 @@ a{color:#5B4FD9}a:hover{color:#3F35A8}
 </div>
 </sc-if>
 
-<div style="display: flex; align-items: center; gap: 10px; flex-shrink: 0; font-size: 11px; color: #6B6680; padding: 0 2px">
-<span style="display: inline-flex; align-items: center; gap: 4px"><span style="width: 7px; height: 7px; border-radius: 4px; background: #9E252C"></span>Mistake</span>
-<span style="display: inline-flex; align-items: center; gap: 4px"><span style="width: 7px; height: 7px; border-radius: 4px; background: #D97706"></span>Due</span>
-<span style="display: inline-flex; align-items: center; gap: 4px"><span style="width: 7px; height: 7px; border-radius: 4px; background: #156642"></span>Mastered</span>
-<span style="margin-left: auto">{{summaryText}}</span>
-</div>
-
 <sc-if value="{{hasSelection}}" hint-placeholder-val="{{ true }}">
-<a href="WritingTrace.dc.html" style="height: 52px; border-radius: 18px; background: #6A5AE0; color: #FFFFFF; text-decoration: none; display: flex; align-items: center; justify-content: center; font: 600 15.5px Inter, sans-serif; flex-shrink: 0; box-shadow: 0 8px 20px rgba(106,90,224,.25)">{{practiseLabel}}</a>
+<div style="display: flex; align-items: center; gap: 8px; flex-shrink: 0">
+<button type="button" onClick="{{clearPicked}}" style="height: 52px; padding: 0 16px; border-radius: 18px; border: 1.5px solid #DFD9F2; background: rgba(255,255,255,.92); font: 600 14px Inter, sans-serif; color: #5B4FD9; cursor: pointer; flex-shrink: 0">Clear</button>
+<a href="WritingTrace.dc.html" style="flex-grow: 1; height: 52px; border-radius: 18px; background: #6A5AE0; color: #FFFFFF; text-decoration: none; display: flex; align-items: center; justify-content: center; font: 600 15.5px Inter, sans-serif; box-shadow: 0 8px 20px rgba(106,90,224,.25)">{{practiseLabel}}</a>
+</div>
 </sc-if>
 <sc-if value="{{noSelection}}" hint-placeholder-val="{{ false }}">
 <span aria-disabled="true" style="height: 52px; border-radius: 18px; background: #D8D2F2; color: #2A2640; display: flex; align-items: center; justify-content: center; font: 600 15.5px Inter, sans-serif; flex-shrink: 0">Select at least 1 character</span>
+</sc-if>
+
+<sc-if value="{{filterOpen}}" hint-placeholder-val="{{ false }}">
+<div role="dialog" aria-modal="true" aria-label="Filter characters" style="position: absolute; inset: 0; z-index: 40; background: rgba(42,38,64,.42); display: flex; flex-direction: column; justify-content: flex-end">
+<button type="button" onClick="{{closeFilter}}" aria-label="Close filter sheet" style="flex-grow: 1; border: 0; background: transparent; cursor: pointer; padding: 0"></button>
+<div style="background: #FFFFFF; border-radius: 24px 24px 0 0; padding: 16px 18px 22px; display: flex; flex-direction: column; gap: 14px; box-shadow: 0 -10px 30px rgba(42,38,64,.18)">
+<div style="display: flex; align-items: center; justify-content: space-between">
+<span style="font-family: 'Space Grotesk', sans-serif; font-size: 18px; font-weight: 600">Filter characters</span>
+<button type="button" onClick="{{closeFilter}}" aria-label="Close filters" style="width: 44px; height: 44px; border: 0; border-radius: 22px; background: #F6F5FB; display: flex; align-items: center; justify-content: center; cursor: pointer">
+<svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#2A2640" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"></path></svg>
+</button>
+</div>
+
+<div style="display: flex; flex-direction: column; gap: 7px">
+<span style="font-size: 12px; font-weight: 600; color: #6B6680">Browse mode</span>
+<div role="group" aria-label="Browse mode" style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px">
+<sc-for list="{{modes}}" as="m" hint-placeholder-count="3">
+<button type="button" aria-pressed="{{m.on}}" onClick="{{m.pick}}" style="height: 44px; border-radius: 12px; border: 1.5px solid {{m.border}}; background: {{m.bg}}; font: 600 12px Inter, sans-serif; color: {{m.color}}; cursor: pointer; padding: 0 4px">{{m.label}}</button>
+</sc-for>
+</div>
+</div>
+
+<div style="display: flex; flex-direction: column; gap: 7px">
+<span style="font-size: 12px; font-weight: 600; color: #6B6680">Review status</span>
+<div role="group" aria-label="Filter characters by review status" style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px">
+<sc-for list="{{filters}}" as="f" hint-placeholder-count="4">
+<button type="button" onClick="{{f.pick}}" aria-pressed="{{f.on}}" style="height: 44px; border-radius: 12px; border: 1.5px solid {{f.border}}; background: {{f.bg}}; font: 600 11.5px Inter, sans-serif; color: {{f.color}}; cursor: pointer; padding: 0 4px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px">
+<span>{{f.label}}</span>
+<span style="font-size: 10px; font-weight: 500; opacity: .85">{{f.count}}</span>
+</button>
+</sc-for>
+</div>
+</div>
+
+<div style="display: flex; flex-direction: column; gap: 6px">
+<button type="button" onClick="{{toggleRecog}}" aria-pressed="{{includeRecog}}" style="min-height: 44px; padding: 8px 12px; border-radius: 12px; border: 1.5px solid {{recogBorder}}; background: {{recogBg}}; font: 600 12.5px Inter, sans-serif; color: {{recogColor}}; cursor: pointer; display: flex; align-items: center; gap: 8px; text-align: left">
+<span aria-hidden="true" style="width: 16px; height: 16px; border-radius: 4px; border: 1.5px solid {{recogBoxBorder}}; background: {{recogBoxBg}}; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0">
+<sc-if value="{{includeRecog}}" hint-placeholder-val="{{ false }}">
+<svg width="10" height="10" viewBox="0 0 16 16" fill="none" stroke="#FFFFFF" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8.5l3.2 3.2L13 4.8"></path></svg>
+</sc-if>
+</span>
+<span>Include recognition-only characters</span>
+</button>
+<span style="font-size: 11px; color: #6B6680; padding: 0 2px">Badged Recog — not on the official handwriting list.</span>
+</div>
+
+<div style="display: flex; align-items: center; gap: 12px; font-size: 11.5px; color: #6B6680; border-top: 1px solid #F0ECF8; padding-top: 10px">
+<span style="font-weight: 600; color: #4A4560">Status dots:</span>
+<span style="display: inline-flex; align-items: center; gap: 4px"><span style="width: 7px; height: 7px; border-radius: 4px; background: #9E252C"></span>Mistake</span>
+<span style="display: inline-flex; align-items: center; gap: 4px"><span style="width: 7px; height: 7px; border-radius: 4px; background: #D97706"></span>Due</span>
+<span style="display: inline-flex; align-items: center; gap: 4px"><span style="width: 7px; height: 7px; border-radius: 4px; background: #156642"></span>Mastered</span>
+</div>
+
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px">
+<button type="button" onClick="{{resetAllFilters}}" style="height: 46px; border-radius: 14px; border: 1.5px solid #DFD9F2; background: #F6F5FB; font: 600 13.5px Inter, sans-serif; color: #4A4560; cursor: pointer">Reset</button>
+<button type="button" onClick="{{closeFilter}}" style="height: 46px; border-radius: 14px; border: 0; background: #6A5AE0; font: 600 13.5px Inter, sans-serif; color: #FFFFFF; cursor: pointer">Done</button>
+</div>
+</div>
+</div>
 </sc-if>
 
 </div>
@@ -262,6 +288,7 @@ var HANDWRITE_LABELS = {
 };
 var HIGHEST_UNLOCKED = 3;
 var STATUS_DOTS = { mistake: '#9E252C', due: '#D97706', mastered: '#156642', learning: 'transparent', new: 'transparent' };
+var STATUS_NAMES = { mistake: 'mistake', due: 'due for review', mastered: 'mastered', learning: 'learning', new: 'new' };
 
 function stripTone(s) {
   return (s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
@@ -396,16 +423,25 @@ class Component extends DCLogic {
   constructor(p) {
     super(p);
     this.state = {
-      level: 3, levelOpen: false, lockedNotice: null,
+      level: 3, levelOpen: false, lockedNotice: null, filterOpen: false,
       mode: 'list', query: '', filter: 'all', includeRecog: false,
       picked: { '选': true, '答': true, '练': true }
     };
     this.toggleLevels = () => this.setState({ levelOpen: !this.state.levelOpen });
     this.dismissLocked = () => this.setState({ lockedNotice: null });
+    this.openFilter = () => this.setState({ filterOpen: true, levelOpen: false });
+    this.closeFilter = () => this.setState({ filterOpen: false });
     this.onQuery = (e) => this.setState({ query: e && e.target ? e.target.value : '' });
     this.clearQuery = () => this.setState({ query: '' });
     this.clearPicked = () => this.setState({ picked: {} });
     this.resetFilters = () => this.setState({ query: '', filter: 'all' });
+    this.resetAllFilters = () => {
+      var picked = {};
+      Object.keys(this.state.picked).forEach(function (ch) {
+        if (!isRecogOnly(CHAR_BY_KEY[ch])) picked[ch] = true;
+      });
+      this.setState({ mode: 'list', filter: 'all', includeRecog: false, picked: picked });
+    };
     this.toggleRecog = () => {
       var include = !this.state.includeRecog;
       var picked = this.state.picked;
@@ -499,7 +535,7 @@ class Component extends DCLogic {
         bg: on ? '#6A5AE0' : 'rgba(255,255,255,0.85)',
         border: on ? '#6A5AE0' : '#E3DEF2',
         color: on ? '#FFFFFF' : '#2A2640',
-        pick: function () { self.setState({ filter: d.id }); }
+        pick: function () { self.setState({ mode: 'list', filter: d.id }); }
       };
     });
 
@@ -516,14 +552,14 @@ class Component extends DCLogic {
       var recogOnly = isRecogOnly(it);
       var hasDot = !on && it.status !== 'new' && it.status !== 'learning';
       return {
-        char: it.char, pinyin: it.pinyin, meaning: it.meaning, strokes: it.strokes,
+        char: it.char, pinyin: it.pinyin, meaning: it.meaning,
         on: on, showDot: hasDot, isRecogOnly: recogOnly,
         bg: on ? '#EFEBFF' : '#FFFFFF',
         border: on ? '#6A5AE0' : (recogOnly ? '#F2D7A8' : '#ECE7F6'),
         shadow: on ? '0 4px 12px rgba(106,90,224,.16)' : '0 2px 8px rgba(106,90,224,.06)',
         badgeBg: on ? '#6A5AE0' : 'transparent',
         dotColor: STATUS_DOTS[it.status],
-        ariaLabel: it.char + ' ' + it.pinyin + ', ' + it.meaning + ', ' + it.strokes + ' strokes' + (recogOnly ? ', recognition only, not on handwriting list' : '') + (on ? ', selected' : ''),
+        ariaLabel: it.char + ' ' + it.pinyin + ', ' + it.meaning + ', ' + STATUS_NAMES[it.status] + (recogOnly ? ', recognition only, not on handwriting list' : '') + (on ? ', selected' : ''),
         toggle: function () { self.toggleChar(it.char); }
       };
     });
@@ -565,6 +601,13 @@ class Component extends DCLogic {
     var count = Object.keys(st.picked).length;
     var dueUnselected = pool.some(function (it) { return isDueOrMistake(it) && !st.picked[it.char]; });
     var sample = pool[0] || { char: '选', pinyin: 'xuǎn', meaning: 'choose' };
+    var activeFilterCount = (st.mode !== 'list' ? 1 : 0) + (st.filter !== 'all' ? 1 : 0) + (st.includeRecog ? 1 : 0);
+    var filterBtnLabel = st.mode === 'components'
+      ? 'Filter · Components'
+      : st.mode === 'lookalikes'
+        ? 'Filter · Look-alikes'
+        : activeFilterCount > 0 ? ('Filter (' + activeFilterCount + ')') : 'Filter';
+    var hasActiveFilter = activeFilterCount > 0;
     return {
       levelLabel: curLevel.label,
       levelAria: 'Change level, current ' + curLevel.label,
@@ -575,6 +618,15 @@ class Component extends DCLogic {
       lockedTitle: st.lockedNotice === null ? '' : (levelById(st.lockedNotice).label + ' is locked'),
       unlockHint: st.lockedNotice === null ? '' : (lockHint(st.lockedNotice, HIGHEST_UNLOCKED, LEVELS) + '.'),
       dismissLocked: this.dismissLocked,
+      filterOpen: st.filterOpen,
+      openFilter: this.openFilter,
+      closeFilter: this.closeFilter,
+      resetAllFilters: this.resetAllFilters,
+      filterBtnLabel: filterBtnLabel,
+      filterAria: hasActiveFilter ? (filterBtnLabel + ', open filter sheet') : 'Filter characters, browse mode and status',
+      filterBtnBg: hasActiveFilter ? '#5B4FD9' : '#FFFFFF',
+      filterBtnBorder: hasActiveFilter ? '#5B4FD9' : '#DFD9F2',
+      filterBtnColor: hasActiveFilter ? '#FFFFFF' : '#2A2640',
       modes: modes,
       isListMode: st.mode === 'list',
       isComponentMode: st.mode === 'components',
@@ -582,7 +634,7 @@ class Component extends DCLogic {
       isHsk1: curLevel.level === 1,
       includeRecog: st.includeRecog,
       toggleRecog: this.toggleRecog,
-      recogBg: st.includeRecog ? '#FFF3DF' : 'rgba(255,255,255,.88)',
+      recogBg: st.includeRecog ? '#FFF3DF' : '#F8F7FC',
       recogBorder: st.includeRecog ? '#D99B38' : '#DFD9F2',
       recogColor: st.includeRecog ? '#7C4A0A' : '#4A4560',
       recogBoxBg: st.includeRecog ? '#D99B38' : '#FFFFFF',
@@ -596,7 +648,6 @@ class Component extends DCLogic {
       sampleHint: sample.char + ' · ' + sample.pinyin,
       samplePinyin: stripTone(sample.pinyin),
       sampleMeaning: sample.meaning.split(',')[0],
-      summaryText: count ? (count + ' selected') : (filtered.length + ' shown'),
       practiseLabel: 'Practise ' + plural(count, 'character', 'characters')
     };
   }

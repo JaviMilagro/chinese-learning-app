@@ -51,9 +51,10 @@ a{color:#A8451B}a:hover{color:#863512}
 </sc-if>
 </header>
 
-<div role="tablist" aria-label="Test mode" style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px; background: rgba(255,255,255,0.65); border-radius: 14px; padding: 4px">
-<button type="button" role="tab" aria-selected="{{isQuick}}" onClick="{{showQuick}}" style="height: 44px; border: 0; border-radius: 11px; background: {{quickBg}}; box-shadow: {{quickShadow}}; font: 600 14px Inter, sans-serif; color: #2A2640; cursor: pointer">Quick Quiz</button>
-<button type="button" role="tab" aria-selected="{{isMock}}" onClick="{{showMock}}" style="height: 44px; border: 0; border-radius: 11px; background: {{mockBg}}; box-shadow: {{mockShadow}}; font: 600 14px Inter, sans-serif; color: #2A2640; cursor: pointer">HSK Mock</button>
+<div role="tablist" aria-label="Test mode" style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; background: rgba(255,255,255,0.65); border-radius: 14px; padding: 4px">
+<button type="button" role="tab" aria-selected="{{isQuick}}" onClick="{{showQuick}}" style="height: 44px; border: 0; border-radius: 11px; background: {{quickBg}}; box-shadow: {{quickShadow}}; font: 600 13px Inter, sans-serif; color: #2A2640; cursor: pointer">Quick Quiz</button>
+<button type="button" role="tab" aria-selected="{{isMock}}" onClick="{{showMock}}" style="height: 44px; border: 0; border-radius: 11px; background: {{mockBg}}; box-shadow: {{mockShadow}}; font: 600 13px Inter, sans-serif; color: #2A2640; cursor: pointer">HSK Mock</button>
+<button type="button" role="tab" aria-selected="{{isSpeaking}}" onClick="{{showSpeaking}}" style="height: 44px; border: 0; border-radius: 11px; background: {{speakBg}}; box-shadow: {{speakShadow}}; font: 600 13px Inter, sans-serif; color: #2A2640; cursor: pointer">HSK Speaking</button>
 </div>
 
 <sc-if value="{{isQuick}}" hint-placeholder-val="{{ false }}">
@@ -69,9 +70,8 @@ a{color:#A8451B}a:hover{color:#863512}
 </svg>
 </div>
 <div style="display: flex; flex-direction: column; gap: 2px">
-<span style="font-size: 11px; font-weight: 600; color: #A8451B; letter-spacing: .06em">TEACHING MODE · EXAM &amp; WORKBOOK</span>
 <span style="font-family: 'Space Grotesk', sans-serif; font-size: 19px; font-weight: 600">Quick Quiz</span>
-<span style="font-size: 12.5px; color: #6B6680">{{levelLabel}} ({{levelWords}} words) · instant feedback</span>
+<span style="font-size: 12.5px; color: #6B6680">{{levelLabel}} · {{levelWords}} words · instant feedback</span>
 </div>
 </div>
 
@@ -86,7 +86,7 @@ a{color:#A8451B}a:hover{color:#863512}
 
 <div style="display: flex; flex-direction: column; gap: 7px">
 <div style="display: flex; justify-content: space-between; align-items: baseline">
-<span style="font-size: 13px; font-weight: 600">Exam &amp; workbook skills</span>
+<span style="font-size: 13px; font-weight: 600">Skills</span>
 <span style="font-size: 12px; color: #6B6680">{{skillCountText}}</span>
 </div>
 <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px">
@@ -135,14 +135,16 @@ a{color:#A8451B}a:hover{color:#863512}
 </sc-if>
 
 <sc-if value="{{isMock}}" hint-placeholder-val="{{ true }}">
-<div style="display: flex; flex-direction: column; gap: 12px; flex-grow: 1">
+<div style="display: flex; flex-direction: column; gap: 13px; flex-grow: 1">
 
-<section style="background: #FFFFFF; border-radius: 24px; border: 1.5px solid #F1C4AC; padding: 16px 17px; display: flex; flex-direction: column; gap: 12px; box-shadow: 0 8px 24px rgba(210,105,58,.12)">
+<section style="background: #FFFFFF; border-radius: 24px; border: 1.5px solid #F1C4AC; padding: 18px 18px; display: flex; flex-direction: column; gap: 15px; box-shadow: 0 8px 24px rgba(210,105,58,.12)">
 <div style="display: flex; align-items: center; justify-content: space-between; gap: 10px">
-<div style="display: flex; flex-direction: column; gap: 2px">
-<span style="font-size: 11px; font-weight: 600; color: #A8451B; letter-spacing: .06em">{{mockEyebrow}}</span>
-<span style="font-family: 'Space Grotesk', sans-serif; font-size: 19px; font-weight: 600">{{levelLabel}} · {{mockModeTitle}}</span>
-<span style="font-size: 12px; color: #6B6680">{{levelWords}} words · {{mockSummaryLine}}</span>
+<div style="display: flex; flex-direction: column; gap: 3px">
+<sc-if value="{{isLocked}}" hint-placeholder-val="{{ false }}">
+<span style="font-size: 11px; font-weight: 600; color: #6B6680; letter-spacing: .05em">PREVIEW · LOCKED</span>
+</sc-if>
+<span style="font-family: 'Space Grotesk', sans-serif; font-size: 20px; font-weight: 600">{{levelLabel}} · {{mockModeTitle}}</span>
+<span style="font-size: 12.5px; color: #57526B; line-height: 1.38">{{mockOneLine}}</span>
 </div>
 <div style="width: 46px; height: 46px; flex-shrink: 0; border-radius: 14px; background: linear-gradient(150deg, #FFF2EA 0%, #FFD9C6 100%); display: flex; align-items: center; justify-content: center">
 <svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#B5481B" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13" r="8"></circle><path d="M12 9v4l2.5 2"></path><path d="M9 2h6"></path></svg>
@@ -150,39 +152,19 @@ a{color:#A8451B}a:hover{color:#863512}
 </div>
 
 <div role="radiogroup" aria-label="Mock length" style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px">
-<button type="button" role="radio" aria-checked="{{isFull}}" onClick="{{pickFull}}" style="min-height: 48px; padding: 6px 10px; border-radius: 13px; border: 1.5px solid {{fullBorder}}; background: {{fullBg}}; display: flex; flex-direction: column; align-items: flex-start; justify-content: center; gap: 1px; cursor: pointer">
-<span style="font: 600 13.5px Inter, sans-serif; color: {{fullColor}}">Full Mock</span>
-<span style="font: 500 11px Inter, sans-serif; color: #6B6680">{{fullSub}}</span>
+<button type="button" role="radio" aria-checked="{{isFull}}" onClick="{{pickFull}}" style="min-height: 52px; padding: 8px 12px; border-radius: 13px; border: 1.5px solid {{fullBorder}}; background: {{fullBg}}; display: flex; flex-direction: column; align-items: flex-start; justify-content: center; gap: 2px; cursor: pointer">
+<span style="font: 600 14px Inter, sans-serif; color: {{fullColor}}">Full Mock</span>
+<span style="font: 500 11.5px Inter, sans-serif; color: #6B6680">{{fullSub}}</span>
 </button>
-<button type="button" role="radio" aria-checked="{{isMini}}" onClick="{{pickMini}}" style="min-height: 48px; padding: 6px 10px; border-radius: 13px; border: 1.5px solid {{miniBorder}}; background: {{miniBg}}; display: flex; flex-direction: column; align-items: flex-start; justify-content: center; gap: 1px; cursor: pointer">
-<span style="font: 600 13.5px Inter, sans-serif; color: {{miniColor}}">Mini Mock (~¼)</span>
-<span style="font: 500 11px Inter, sans-serif; color: #6B6680">{{miniSub}}</span>
+<button type="button" role="radio" aria-checked="{{isMini}}" onClick="{{pickMini}}" style="min-height: 52px; padding: 8px 12px; border-radius: 13px; border: 1.5px solid {{miniBorder}}; background: {{miniBg}}; display: flex; flex-direction: column; align-items: flex-start; justify-content: center; gap: 2px; cursor: pointer">
+<span style="font: 600 14px Inter, sans-serif; color: {{miniColor}}">Mini Mock (~¼)</span>
+<span style="font: 500 11.5px Inter, sans-serif; color: #6B6680">{{miniSub}}</span>
 </button>
 </div>
 
-<div style="display: flex; flex-direction: column; gap: 7px; background: #FFF8F4; border: 1px solid #F6E2D7; border-radius: 16px; padding: 11px 13px">
-<div style="display: flex; justify-content: space-between; align-items: center">
-<span style="font-size: 11px; font-weight: 600; color: #A8451B; letter-spacing: .05em">EXAM BLUEPRINT</span>
-<span style="font-size: 11px; font-weight: 600; color: #6B6680">{{audioBadge}}</span>
-</div>
-
-<sc-for list="{{sections}}" as="sec" hint-placeholder-count="3">
-<div style="display: flex; justify-content: space-between; align-items: baseline; gap: 8px; padding-top: 5px; border-top: 1px solid #F4E0D4; font-size: 12.5px">
-<span style="font-weight: 600; color: #2A2640">{{sec.name}}</span>
-<span style="color: #57526B; text-align: right">{{sec.detail}}</span>
-</div>
-</sc-for>
-
-<div style="display: flex; justify-content: space-between; align-items: baseline; gap: 8px; padding-top: 6px; border-top: 1px solid #F0D5C6; font-size: 12.5px">
-<span style="font-weight: 600; color: #2A2640">{{passLabel}}</span>
+<div style="display: flex; justify-content: space-between; align-items: baseline; gap: 8px; padding-top: 10px; border-top: 1px solid #F4E0D4; font-size: 12.5px">
+<span style="font-weight: 600; color: #57526B">{{passLabel}}</span>
 <span style="font-weight: 600; color: {{passColor}}; text-align: right">{{passText}}</span>
-</div>
-</div>
-
-<div style="display: flex; flex-wrap: wrap; gap: 6px">
-<span style="padding: 4px 9px; border-radius: 8px; background: #F7F5FC; font-size: 11px; font-weight: 600; color: #4A4560">{{pinyinRule}}</span>
-<span style="padding: 4px 9px; border-radius: 8px; background: #F7F5FC; font-size: 11px; font-weight: 600; color: #4A4560">{{optionsRule}}</span>
-<span style="padding: 4px 9px; border-radius: 8px; background: #F7F5FC; font-size: 11px; font-weight: 600; color: #4A4560">Chinese-only items</span>
 </div>
 
 <sc-if value="{{isUnlocked}}" hint-placeholder-val="{{ true }}">
@@ -193,21 +175,53 @@ a{color:#A8451B}a:hover{color:#863512}
 </sc-if>
 </section>
 
-<a href="TestMeMockResults.dc.html" style="text-decoration: none; color: #2A2640; background: #FFFFFF; border-radius: 18px; border: 1px solid #F2DED2; padding: 12px 15px; display: flex; align-items: center; justify-content: space-between; gap: 12px; box-shadow: 0 4px 12px rgba(210,105,58,.07)">
-<div style="display: flex; align-items: center; gap: 11px">
-<span style="padding: 5px 9px; border-radius: 10px; background: {{lastMockPillBg}}; color: {{lastMockPillCol}}; font: 600 13px 'Space Grotesk', sans-serif">{{lastMockBadge}}</span>
-<div style="display: flex; flex-direction: column; gap: 1px">
-<span style="font-size: 13.5px; font-weight: 600">{{lastMockTitle}}</span>
-<span style="font-size: 11.5px; color: #6B6680">{{lastMockSub}}</span>
-</div>
+<a href="TestMeMockResults.dc.html" style="text-decoration: none; color: #2A2640; background: #FFFFFF; border-radius: 18px; border: 1px solid #F2DED2; padding: 14px 16px; display: flex; align-items: center; justify-content: space-between; gap: 12px; box-shadow: 0 4px 12px rgba(210,105,58,.07)">
+<div style="display: flex; flex-direction: column; gap: 2px">
+<span style="font-size: 14px; font-weight: 600">{{lastMockTitle}}</span>
+<span style="font-size: 13px; font-weight: 600; color: {{lastMockCol}}">{{lastMockLine}}</span>
 </div>
 <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#6B6680" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"></path></svg>
 </a>
 
-<div style="background: rgba(255,255,255,0.82); border-radius: 16px; border: 1px solid #F2DED2; padding: 10px 13px; display: flex; align-items: flex-start; gap: 9px">
-<svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#A8451B" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink: 0; margin-top: 2px"><circle cx="12" cy="12" r="9"></circle><path d="M12 8v4M12 16h.01"></path></svg>
-<span style="font-size: 11.5px; line-height: 1.4; color: #4A4560">{{unlockFooterPrefix}} <strong>Talk To Me</strong>.</span>
 </div>
+</sc-if>
+
+<sc-if value="{{isSpeaking}}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; flex-direction: column; gap: 13px; flex-grow: 1">
+
+<sc-if value="{{hasSpeakingTest}}" hint-placeholder-val="{{ true }}">
+<section style="background: #FFFFFF; border-radius: 24px; border: 1.5px solid #F1C4AC; padding: 18px 18px; display: flex; flex-direction: column; gap: 15px; box-shadow: 0 8px 24px rgba(210,105,58,.12)">
+<div style="display: flex; align-items: center; justify-content: space-between; gap: 10px">
+<div style="display: flex; flex-direction: column; gap: 3px">
+<sc-if value="{{isLocked}}" hint-placeholder-val="{{ false }}">
+<span style="font-size: 11px; font-weight: 600; color: #6B6680; letter-spacing: .05em">PREVIEW · LOCKED</span>
+</sc-if>
+<span style="font-family: 'Space Grotesk', sans-serif; font-size: 20px; font-weight: 600">{{speakingTitle}}</span>
+<span style="font-size: 12.5px; color: #57526B; line-height: 1.38">{{speakingSummary}}</span>
+</div>
+<div style="width: 46px; height: 46px; flex-shrink: 0; border-radius: 14px; background: linear-gradient(150deg, #FFF2EA 0%, #FFD9C6 100%); display: flex; align-items: center; justify-content: center">
+<svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#B5481B" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="2" width="6" height="12" rx="3"></rect><path d="M5 10a7 7 0 0 0 14 0"></path><path d="M12 17v4M8 21h8"></path></svg>
+</div>
+</div>
+
+<p style="margin: 0; font-size: 13px; color: #57526B; line-height: 1.45">{{speakingNote}}</p>
+
+<sc-if value="{{isUnlocked}}" hint-placeholder-val="{{ true }}">
+<a href="TestMeSpeaking.dc.html" style="height: 52px; border-radius: 16px; background: #B5481B; color: #FFFFFF; text-decoration: none; display: flex; align-items: center; justify-content: center; font: 600 16px Inter, sans-serif; box-shadow: 0 6px 16px rgba(181,72,27,.24)">Start {{speakingTitle}}</a>
+</sc-if>
+<sc-if value="{{isLocked}}" hint-placeholder-val="{{ false }}">
+<button type="button" onClick="{{backToUnlocked}}" style="min-height: 52px; padding: 8px 14px; line-height: 1.3; border-radius: 16px; border: 1.5px solid #E5D4CA; background: #F7F3F0; color: #57526B; font: 600 13.5px Inter, sans-serif; cursor: pointer">{{lockedBtnText}}</button>
+</sc-if>
+</section>
+</sc-if>
+
+<sc-if value="{{noSpeakingTest}}" hint-placeholder-val="{{ false }}">
+<section style="background: #FFFFFF; border-radius: 24px; border: 1.5px solid #F1C4AC; padding: 20px 18px; display: flex; flex-direction: column; gap: 12px; box-shadow: 0 8px 24px rgba(210,105,58,.12)">
+<span style="font-family: 'Space Grotesk', sans-serif; font-size: 19px; font-weight: 600">No speaking test at {{levelLabel}}</span>
+<p style="margin: 0; font-size: 13.5px; color: #57526B; line-height: 1.48">There is no HSK Speaking test at HSK 1 or HSK 2. Speaking tests start at HSK 3.</p>
+<button type="button" onClick="{{showMock}}" style="height: 48px; border-radius: 15px; border: 0; background: #B5481B; color: #FFFFFF; font: 600 15px Inter, sans-serif; cursor: pointer">Go to {{levelLabel}} Mock</button>
+</section>
+</sc-if>
 
 </div>
 </sc-if>
@@ -239,12 +253,6 @@ function passRuleWords(bp) {
 }
 function hasPassed(bp, total) {
   return !!bp.passScore && total >= bp.passScore;
-}
-function gapText(bp, total) {
-  var w = passRuleWords(bp);
-  if (!bp.passScore || hasPassed(bp, total)) return w.met;
-  var gap = bp.passScore - total;
-  return gap + (gap === 1 ? ' pt' : ' pts') + ' to ' + w.target;
 }
 // Colour of a total against the rule, decided on the exact score (179/300 is below 180 even though it rounds to 60%).
 function resultTone(bp, total) {
@@ -280,7 +288,6 @@ var LEVELS = [
 ];
 var DEFAULT_LEVEL = 3;
 var HIGHEST_UNLOCKED = 3;
-var HSK4_ESSAY_MIN_CHARS = 80;
 var QUIZ_SIZES = [5, 10, 20];
 var SKILLS_LOW = [
   { id: 'reading', label: 'Reading & Vocab' },
@@ -296,126 +303,107 @@ var SKILLS_STD = [
 ];
 var EXAM_BLUEPRINTS = {
   1: {
-    level: 1, listenPlays: 2, transferMin: 3, ibtOnly: false,
-    pinyinRule: 'Pinyin everywhere',
-    pinyinDetail: 'Pinyin appears above all printed Chinese (never on picture-only items).',
-    optionsRule: '3 options (A–C) · A–F match',
-    maxScore: 200, passScore: 120, official: true,
+    transferMin: 3, ibtOnly: false,
     sections: [
-      { id: 'L', name: 'Listening', parts: 4, items: 20, min: 12, approx: true },
-      { id: 'R', name: 'Reading', parts: 4, items: 20, min: 20, approx: false }
+      { id: 'L', name: 'Listening', items: 20, min: 12 },
+      { id: 'R', name: 'Reading', items: 20, min: 20 }
     ],
     miniSections: [
-      { id: 'L', name: 'Listening', parts: 4, items: 6, min: 4, approx: true },
-      { id: 'R', name: 'Reading', parts: 4, items: 6, min: 6, approx: false }
+      { id: 'L', name: 'Listening', items: 6, min: 4 },
+      { id: 'R', name: 'Reading', items: 6, min: 6 }
     ]
   },
   2: {
-    level: 2, listenPlays: 2, transferMin: 3, ibtOnly: false,
-    pinyinRule: 'Pinyin everywhere',
-    pinyinDetail: 'Pinyin appears above all printed Chinese in Listening, Reading, and Writing.',
-    optionsRule: '3 options (A–C) · A–F match',
-    maxScore: 300, passScore: 180, official: true,
+    transferMin: 3, ibtOnly: false,
     sections: [
-      { id: 'L', name: 'Listening', parts: 3, items: 25, min: 17, approx: true },
-      { id: 'R', name: 'Reading', parts: 4, items: 25, min: 25, approx: false },
-      { id: 'W', name: 'Writing', parts: 2, items: 10, min: 10, approx: false }
+      { id: 'L', name: 'Listening', items: 25, min: 17 },
+      { id: 'R', name: 'Reading', items: 25, min: 25 },
+      { id: 'W', name: 'Writing', items: 10, min: 10 }
     ],
     miniSections: [
-      { id: 'L', name: 'Listening', parts: 3, items: 7, min: 5, approx: true },
-      { id: 'R', name: 'Reading', parts: 4, items: 7, min: 7, approx: false },
-      { id: 'W', name: 'Writing', parts: 2, items: 3, min: 3, approx: false }
+      { id: 'L', name: 'Listening', items: 7, min: 5 },
+      { id: 'R', name: 'Reading', items: 7, min: 7 },
+      { id: 'W', name: 'Writing', items: 3, min: 3 }
     ]
   },
   3: {
-    level: 3, listenPlays: 2, transferMin: 5, ibtOnly: false,
-    pinyinRule: 'Pinyin on W1 gap only',
-    pinyinDetail: 'No pinyin in Listening, Reading, or W2 sentences — only above the write-the-character gap.',
-    optionsRule: '3 options (A–C) · A–F match',
-    maxScore: 300, passScore: 180, official: true,
+    transferMin: 5, ibtOnly: false,
     sections: [
-      { id: 'L', name: 'Listening', parts: 3, items: 30, min: 23, approx: true },
-      { id: 'R', name: 'Reading', parts: 3, items: 30, min: 30, approx: false },
-      { id: 'W', name: 'Writing', parts: 2, items: 10, min: 20, approx: false }
+      { id: 'L', name: 'Listening', items: 30, min: 23 },
+      { id: 'R', name: 'Reading', items: 30, min: 30 },
+      { id: 'W', name: 'Writing', items: 10, min: 20 }
     ],
     miniSections: [
-      { id: 'L', name: 'Listening', parts: 3, items: 8, min: 6, approx: true },
-      { id: 'R', name: 'Reading', parts: 3, items: 8, min: 8, approx: false },
-      { id: 'W', name: 'Writing', parts: 2, items: 4, min: 6, approx: false }
+      { id: 'L', name: 'Listening', items: 8, min: 6 },
+      { id: 'R', name: 'Reading', items: 8, min: 8 },
+      { id: 'W', name: 'Writing', items: 4, min: 6 }
     ]
   },
   4: {
-    level: 4, listenPlays: 1, transferMin: 5, ibtOnly: false,
-    pinyinRule: 'No pinyin',
-    pinyinDetail: '4 options (A–D) throughout. Writing includes an ≥' + HSK4_ESSAY_MIN_CHARS + '-character composition.',
-    optionsRule: '4 options (A–D) · 6-word bank',
-    maxScore: 300, passScore: 180, official: true,
+    transferMin: 5, ibtOnly: false,
     sections: [
-      { id: 'L', name: 'Listening', parts: 2, items: 32, min: 20, approx: true },
-      { id: 'R', name: 'Reading', parts: 3, items: 32, min: 30, approx: false },
-      { id: 'W', name: 'Writing', parts: 2, items: 6, min: 25, approx: false, note: '≥' + HSK4_ESSAY_MIN_CHARS + ' chars' }
+      { id: 'L', name: 'Listening', items: 32, min: 20 },
+      { id: 'R', name: 'Reading', items: 32, min: 30 },
+      { id: 'W', name: 'Writing', items: 6, min: 25 }
     ],
     miniSections: [
-      { id: 'L', name: 'Listening', parts: 2, items: 8, min: 5, approx: true },
-      { id: 'R', name: 'Reading', parts: 3, items: 8, min: 8, approx: false },
-      { id: 'W', name: 'Writing', parts: 2, items: 3, min: 8, approx: false, note: '≥' + HSK4_ESSAY_MIN_CHARS + ' chars' }
+      { id: 'L', name: 'Listening', items: 8, min: 5 },
+      { id: 'R', name: 'Reading', items: 8, min: 8 },
+      { id: 'W', name: 'Writing', items: 3, min: 8 }
     ]
   },
   5: {
-    level: 5, listenPlays: 1, transferMin: 5, ibtOnly: false,
-    pinyinRule: 'No pinyin',
-    pinyinDetail: 'Includes A–E paragraph ordering, picture story (≥100 chars), and essay (≥200 chars).',
-    optionsRule: '4 options (A–D) · A–E order',
-    maxScore: 300, passScore: 180, official: false,
+    transferMin: 5, ibtOnly: false,
     sections: [
-      { id: 'L', name: 'Listening', parts: 2, items: 35, min: 25, approx: true },
-      { id: 'R', name: 'Reading', parts: 3, items: 35, min: 35, approx: false },
-      { id: 'W', name: 'Writing', parts: 2, items: 2, min: 40, approx: false, unit: 'tasks', note: '≥100/200 chars' }
+      { id: 'L', name: 'Listening', items: 35, min: 25 },
+      { id: 'R', name: 'Reading', items: 35, min: 35 },
+      { id: 'W', name: 'Writing', items: 2, min: 40 }
     ],
     miniSections: [
-      { id: 'L', name: 'Listening', parts: 2, items: 9, min: 7, approx: true },
-      { id: 'R', name: 'Reading', parts: 3, items: 9, min: 9, approx: false },
-      { id: 'W', name: 'Writing', parts: 2, items: 2, min: 12, approx: false, unit: 'tasks' }
+      { id: 'L', name: 'Listening', items: 9, min: 7 },
+      { id: 'R', name: 'Reading', items: 9, min: 9 },
+      { id: 'W', name: 'Writing', items: 2, min: 12 }
     ]
   },
   6: {
-    level: 6, listenPlays: 1, transferMin: 5, ibtOnly: false,
-    pinyinRule: 'No pinyin',
-    pinyinDetail: 'Includes 6-clause passage gaps, practical writing (≥150 chars), and essay (≥300 chars).',
-    optionsRule: '4 options (A–D) · 6-clause bank',
-    maxScore: 300, passScore: 180, official: false,
+    transferMin: 5, ibtOnly: false,
     sections: [
-      { id: 'L', name: 'Listening', parts: 3, items: 40, min: 30, approx: true },
-      { id: 'R', name: 'Reading', parts: 3, items: 40, min: 40, approx: false },
-      { id: 'W', name: 'Writing', parts: 2, items: 2, min: 45, approx: false, unit: 'tasks', note: '≥150/300 chars' }
+      { id: 'L', name: 'Listening', items: 40, min: 30 },
+      { id: 'R', name: 'Reading', items: 40, min: 40 },
+      { id: 'W', name: 'Writing', items: 2, min: 45 }
     ],
     miniSections: [
-      { id: 'L', name: 'Listening', parts: 3, items: 10, min: 8, approx: true },
-      { id: 'R', name: 'Reading', parts: 3, items: 10, min: 10, approx: false },
-      { id: 'W', name: 'Writing', parts: 2, items: 2, min: 14, approx: false, unit: 'tasks' }
+      { id: 'L', name: 'Listening', items: 10, min: 8 },
+      { id: 'R', name: 'Reading', items: 10, min: 10 },
+      { id: 'W', name: 'Writing', items: 2, min: 14 }
     ]
   },
   7: {
-    level: 7, listenPlays: 1, transferMin: 0, ibtOnly: true,
-    pinyinRule: 'No pinyin · iBT only',
-    pinyinDetail: 'Includes √×〇 items, ≤10-char short answers, chart & ≥600-char essay, and translation.',
-    optionsRule: 'A–D · √×〇 · ≤10 chars · iBT only',
-    maxScore: null, passScore: null, official: false,
+    transferMin: 0, ibtOnly: true,
     sections: [
-      { id: 'L', name: 'Listening', parts: 3, items: 40, min: 33, approx: true },
-      { id: 'R', name: 'Reading', parts: 3, items: 40, min: 50, approx: false },
-      { id: 'W', name: 'Writing', parts: 2, items: 2, min: 55, approx: false, unit: 'tasks', note: '≥200/600 chars' },
-      { id: 'T', name: 'Translation', parts: 2, items: 4, min: 42, approx: true },
-      { id: 'S', name: 'Speaking', parts: 3, items: 5, min: 20, approx: true }
+      { id: 'L', name: 'Listening', items: 40, min: 33 },
+      { id: 'R', name: 'Reading', items: 40, min: 50 },
+      { id: 'W', name: 'Writing', items: 2, min: 55 },
+      { id: 'T', name: 'Translation', items: 4, min: 42 },
+      { id: 'S', name: 'Speaking', items: 5, min: 20 }
     ],
     miniSections: [
-      { id: 'L', name: 'Listening', parts: 3, items: 10, min: 9, approx: true },
-      { id: 'R', name: 'Reading', parts: 3, items: 10, min: 13, approx: false },
-      { id: 'W', name: 'Writing', parts: 1, items: 1, min: 14, approx: false, unit: 'task' },
-      { id: 'T', name: 'Translation', parts: 2, items: 2, min: 9, approx: true },
-      { id: 'S', name: 'Speaking', parts: 1, items: 1, min: 5, approx: true }
+      { id: 'L', name: 'Listening', items: 10, min: 9 },
+      { id: 'R', name: 'Reading', items: 10, min: 13 },
+      { id: 'W', name: 'Writing', items: 1, min: 14 },
+      { id: 'T', name: 'Translation', items: 2, min: 9 },
+      { id: 'S', name: 'Speaking', items: 1, min: 5 }
     ]
   }
+};
+var SPEAKING_BLUEPRINTS = {
+  1: { hasTest: false },
+  2: { hasTest: false },
+  3: { hasTest: true, title: 'HSK Speaking 3', summary: '3 parts · ~15 min · Listen & repeat, Pictures, Questions', note: 'Timed speaking practice mirroring the separate HSK Speaking 3 test.' },
+  4: { hasTest: true, title: 'HSK Speaking 4', summary: '3 parts · ~20 min · Listen & retell, Pictures, Questions', note: 'Timed speaking practice mirroring the separate HSK Speaking 4 test.' },
+  5: { hasTest: true, title: 'HSK Speaking 5', summary: '3 parts · ~23 min · Listen & retell, Pictures, Questions', note: 'Timed speaking practice mirroring the separate HSK Speaking 5 test.' },
+  6: { hasTest: true, title: 'HSK Speaking 6', summary: '3 parts · ~23 min · Listen & retell, Pictures, Questions', note: 'Timed speaking practice mirroring the separate HSK Speaking 6 test.' },
+  7: { hasTest: true, title: 'HSK 7–9 Speaking', summary: '3 parts · ~20 min · Role task, Listen & answer, Opinion', note: 'Speaking tasks included inside the HSK 7–9 exam.' }
 };
 var LAST_MOCK = {
   level: 3,
@@ -430,31 +418,6 @@ function sumItems(secs) {
 }
 function sumMinutes(secs, transferMin) {
   return secs.reduce(function (sum, s) { return sum + s.min; }, 0) + (transferMin || 0);
-}
-function formatBlueprintRows(bp, isFull) {
-  var secs = isFull ? bp.sections : bp.miniSections;
-  if (secs.length <= 3) {
-    return secs.map(function (s) {
-      var unit = s.unit || 'items';
-      var partLabel = (isFull ? '' : 'all ') + s.parts + (s.parts === 1 ? ' part' : ' parts');
-      var timeText = (s.approx ? '≈' : '') + s.min + ' min';
-      if (isFull && s.id === 'L' && bp.transferMin > 0) timeText += ' (+' + bp.transferMin + 'm paper)';
-      var notePart = s.note ? (' (' + s.note + ')') : '';
-      return {
-        name: s.name + ' (' + partLabel + ')',
-        detail: s.items + ' ' + unit + notePart + ' · ' + timeText
-      };
-    });
-  }
-  var byId = {};
-  secs.forEach(function (s) { byId[s.id] = s; });
-  var L = byId.L, R = byId.R, W = byId.W, T = byId.T, S = byId.S;
-  var wUnit = W.unit || 'tasks';
-  return [
-    { name: 'Listening + Reading', detail: 'L ' + L.items + ' (≈' + L.min + 'm) · R ' + R.items + ' (' + R.min + 'm)' },
-    { name: isFull ? 'Writing (chart + essay)' : 'Writing (1 task)', detail: W.items + ' ' + wUnit + (W.note ? ' (' + W.note + ')' : '') + ' · ' + W.min + 'm' },
-    { name: 'Translation + Speaking', detail: 'T ' + T.items + ' (≈' + T.min + 'm) · S ' + S.items + ' (≈' + S.min + 'm)' }
-  ];
 }
 function fmtCount(n) {
   return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
@@ -478,6 +441,7 @@ class Component extends DCLogic {
     };
     this.showQuick = () => this.setState({ tab: 'quick', menuOpen: false });
     this.showMock = () => this.setState({ tab: 'mock', menuOpen: false });
+    this.showSpeaking = () => this.setState({ tab: 'speaking', menuOpen: false });
     this.pickFull = () => this.setState({ mockLength: 'full' });
     this.pickMini = () => this.setState({ mockLength: 'mini' });
     this.toggleMenu = () => this.setState({ menuOpen: !this.state.menuOpen });
@@ -487,35 +451,34 @@ class Component extends DCLogic {
     var self = this, st = this.state;
     var lvObj = levelById(st.level);
     var bp = EXAM_BLUEPRINTS[lvObj.level];
+    var passBp = EXAM_PASS[lvObj.level];
+    var sp = SPEAKING_BLUEPRINTS[lvObj.level];
     var isQuick = st.tab === 'quick';
+    var isMock = st.tab === 'mock';
+    var isSpeaking = st.tab === 'speaking';
     var isFull = st.mockLength === 'full';
     var isLocked = lvObj.level > HIGHEST_UNLOCKED;
+    var activeSecs = isFull ? bp.sections : bp.miniSections;
     var fullItems = sumItems(bp.sections);
     var fullMin = sumMinutes(bp.sections, bp.transferMin);
     var miniItems = sumItems(bp.miniSections);
     var miniMin = sumMinutes(bp.miniSections, 0);
-    var fullTimeText = (bp.ibtOnly ? '~' : '') + fullMin + ' min';
-    var miniTimeText = '~' + miniMin + ' min';
-    var fullSub = fullItems + ' items · ' + fullTimeText;
-    var miniSub = miniItems + ' items · ' + miniTimeText;
-    var lastBp = EXAM_BLUEPRINTS[LAST_MOCK.level];
+    var activeItems = isFull ? fullItems : miniItems;
+    var activeMin = isFull ? fullMin : miniMin;
+    var sectionNames = activeSecs.map(function (s) { return s.name; }).join(', ');
+    var mockOneLine = activeItems + ' questions · ~' + activeMin + ' min · ' + sectionNames;
+    var fullSub = fullItems + ' questions · ' + (bp.ibtOnly ? '~' : '') + fullMin + ' min';
+    var miniSub = miniItems + ' questions · ~' + miniMin + ' min';
+    var lastPassBp = EXAM_PASS[LAST_MOCK.level];
     var lastLv = levelById(LAST_MOCK.level);
     var lastTotal = LAST_MOCK.sections.reduce(function (sum, s) { return sum + s.score; }, 0);
-    var lastTone = resultTone(lastBp, lastTotal);
-    var lastPartsLine = LAST_MOCK.sections.map(function (s) { return s.id + ' ' + s.score; }).join(' · ');
-    var lastGapText = gapText(lastBp, lastTotal);
-    var highestLv = levelById(HIGHEST_UNLOCKED);
-    var highestBp = EXAM_BLUEPRINTS[HIGHEST_UNLOCKED];
-    var maxLevel = LEVELS[LEVELS.length - 1].level;
-    var nextLv = HIGHEST_UNLOCKED < maxLevel ? levelById(HIGHEST_UNLOCKED + 1) : null;
-    var hintText = nextLv ? unlockRule(highestBp, highestLv.label, nextLv.label) : ''; // nothing is locked at the top level
-    var unlockFooterPrefix = nextLv ? (hintText + '. HSK Speaking 3–6 practice is in') : 'HSK Speaking 3–6 practice is in';
+    var lastTone = resultTone(lastPassBp, lastTotal);
     var levelOptions = LEVELS.map(function (lv) {
       var locked = lv.level > HIGHEST_UNLOCKED;
       var selected = lv.level === lvObj.level;
       return {
         label: lv.label,
-        sub: locked ? lockHint(lv.level, HIGHEST_UNLOCKED, LEVELS) : (fmtCount(lv.words) + ' cumulative words'),
+        sub: locked ? lockHint(lv.level, HIGHEST_UNLOCKED, LEVELS) : (fmtCount(lv.words) + ' words'),
         tag: locked ? 'Preview' : (selected ? 'Active' : 'Unlocked'),
         tagBg: locked ? '#F3EFF7' : (selected ? '#B5481B' : '#E3F4EB'),
         tagCol: locked ? '#6B6680' : (selected ? '#FFFFFF' : '#1F7A55'),
@@ -555,6 +518,7 @@ class Component extends DCLogic {
         }
       };
     });
+    var rule = passRuleWords(passBp);
     return {
       levelLabel: lvObj.label,
       levelWords: fmtCount(lvObj.words),
@@ -566,12 +530,14 @@ class Component extends DCLogic {
       isLocked: isLocked,
       lockedBtnText: 'Locked · ' + (isLocked ? lockHint(lvObj.level, HIGHEST_UNLOCKED, LEVELS) : ''),
       backToUnlocked: this.backToUnlocked,
-      isQuick: isQuick, isMock: !isQuick,
+      isQuick: isQuick, isMock: isMock, isSpeaking: isSpeaking,
       quickBg: isQuick ? '#FFFFFF' : 'transparent',
-      mockBg: isQuick ? 'transparent' : '#FFFFFF',
+      mockBg: isMock ? '#FFFFFF' : 'transparent',
+      speakBg: isSpeaking ? '#FFFFFF' : 'transparent',
       quickShadow: isQuick ? '0 2px 8px rgba(210,105,58,.14)' : 'none',
-      mockShadow: isQuick ? 'none' : '0 2px 8px rgba(210,105,58,.14)',
-      showQuick: this.showQuick, showMock: this.showMock,
+      mockShadow: isMock ? '0 2px 8px rgba(210,105,58,.14)' : 'none',
+      speakShadow: isSpeaking ? '0 2px 8px rgba(210,105,58,.14)' : 'none',
+      showQuick: this.showQuick, showMock: this.showMock, showSpeaking: this.showSpeaking,
       sizes: sizes, skills: skills,
       skillCountText: activeCount === skillDefs.length ? ('All ' + skillDefs.length + ' selected') : (activeCount + ' of ' + skillDefs.length + ' selected'),
       startLabel: 'Start ' + st.size + '-question ' + lvObj.label + ' quiz',
@@ -586,22 +552,19 @@ class Component extends DCLogic {
       miniColor: isFull ? '#2A2640' : '#A8451B',
       fullSub: fullSub,
       miniSub: miniSub,
-      mockEyebrow: isLocked ? 'BLUEPRINT PREVIEW · LOCKED' : 'REAL HSK EXAM FORMAT',
       mockModeTitle: isFull ? 'Full Mock' : 'Mini Mock',
-      mockSummaryLine: isFull ? fullSub : miniSub,
-      audioBadge: 'Audio auto-play ×' + bp.listenPlays,
-      sections: formatBlueprintRows(bp, isFull),
-      passLabel: passRuleWords(bp).label,
-      passText: passRuleWords(bp).value,
-      passColor: passRuleWords(bp).tone.text,
-      pinyinRule: bp.pinyinRule,
-      optionsRule: bp.optionsRule,
-      lastMockBadge: scoreOutOf(lastBp, lastTotal),
-      lastMockPillBg: lastTone.bg,
-      lastMockPillCol: lastTone.text,
-      lastMockTitle: 'Last ' + lastLv.label + ' Mock · Estimated',
-      lastMockSub: lastPartsLine + ' · ' + lastGapText + ' · View report',
-      unlockFooterPrefix: unlockFooterPrefix
+      mockOneLine: mockOneLine,
+      passLabel: rule.label,
+      passText: rule.value,
+      passColor: rule.tone.text,
+      lastMockTitle: 'Last ' + lastLv.label + ' mock',
+      lastMockLine: scoreOutOf(lastPassBp, lastTotal) + ' · Estimated',
+      lastMockCol: lastTone.text,
+      hasSpeakingTest: sp.hasTest,
+      noSpeakingTest: !sp.hasTest,
+      speakingTitle: sp.title || '',
+      speakingSummary: sp.summary || '',
+      speakingNote: sp.note || ''
     };
   }
 }

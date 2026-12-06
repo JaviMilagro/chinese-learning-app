@@ -15,10 +15,10 @@ body{margin:0;background:#F6F5FB}
 a{color:#5B4FD9}a:hover{color:#3F35A8}
 </style>
 </helmet>
-<div style="position: relative; isolation: isolate; overflow: hidden; width: 390px; height: 844px; box-sizing: border-box; background: linear-gradient(165deg, #F3F0FF 0%, #EAEFFF 55%, #E0ECFF 100%); font-family: Inter, system-ui, sans-serif; color: #2A2640; display: flex; flex-direction: column; padding: 52px 20px 24px; gap: 16px">
+<div style="position: relative; isolation: isolate; overflow: hidden; width: 390px; height: 844px; box-sizing: border-box; background: linear-gradient(165deg, #F3F0FF 0%, #EAEFFF 55%, #E0ECFF 100%); font-family: Inter, system-ui, sans-serif; color: #2A2640; display: flex; flex-direction: column; padding: 52px 20px 28px; gap: 20px">
 
 <header style="display: flex; align-items: center; gap: 12px; flex-shrink: 0">
-<a href="TalkToMe.dc.html" aria-label="Back to setup" style="width: 44px; height: 44px; flex-shrink: 0; border-radius: 22px; background: #FFFFFF; border: 1px solid #E3E2F2; display: flex; align-items: center; justify-content: center; box-shadow: 0 2px 8px rgba(91,79,217,.10)">
+<a href="TalkToMe.dc.html" aria-label="Back" style="width: 44px; height: 44px; flex-shrink: 0; border-radius: 22px; background: #FFFFFF; border: 1px solid #E3E2F2; display: flex; align-items: center; justify-content: center; box-shadow: 0 2px 8px rgba(91,79,217,.10)">
 <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#2A2640" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"></path></svg>
 </a>
 <div style="display: flex; flex-direction: column; flex-grow: 1">
@@ -27,7 +27,7 @@ a{color:#5B4FD9}a:hover{color:#3F35A8}
 </div>
 </header>
 
-<div style="display: flex; justify-content: center; padding: 8px 0 2px">
+<div style="display: flex; justify-content: center; padding: 24px 0 4px">
 <div style="position: relative; width: 140px; height: 140px">
 <div style="position: relative; width: 140px; height: 140px; border-radius: 70px; overflow: hidden; background: #FFFFFF; border: 4px solid #FFFFFF; box-shadow: 0 10px 30px rgba(42,38,64,.10)">
 <canvas ref="{{setCanvas}}" style="position: absolute; inset: 0; width: 100%; height: 100%; display: block"></canvas>
@@ -38,38 +38,15 @@ a{color:#5B4FD9}a:hover{color:#3F35A8}
 </div>
 </div>
 
-<section style="background: #FFFFFF; border-radius: 26px; padding: 20px; display: flex; flex-direction: column; gap: 14px; box-shadow: 0 8px 26px rgba(91,79,217,.10)">
-<div style="display: flex; flex-direction: column; gap: 6px; text-align: center">
-<span style="align-self: center; font-size: 11px; font-weight: 600; color: #A62E3A; background: #FCEBEC; padding: 4px 10px; border-radius: 10px; letter-spacing: .05em">PERMISSION NEEDED</span>
+<section style="background: #FFFFFF; border-radius: 26px; padding: 22px 20px; display: flex; flex-direction: column; gap: 16px; box-shadow: 0 8px 26px rgba(91,79,217,.10)">
+<div style="display: flex; flex-direction: column; gap: 8px; text-align: center">
 <h2 style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 21px; font-weight: 600; color: #2A2640">Microphone access is off</h2>
-<p style="margin: 0; font-size: 13.5px; color: #6B6680; line-height: 1.45">Talk To Me needs your microphone for live conversations and HSK Speaking practice.</p>
+<p style="margin: 0; font-size: 14px; color: #57526B; line-height: 1.5">Allow microphone access in your browser settings, then tap Try again.</p>
 </div>
 
-<div style="background: #F6F5FB; border-radius: 16px; padding: 12px 14px; display: flex; flex-direction: column; gap: 10px">
-<div style="display: flex; align-items: center; justify-content: space-between; gap: 8px">
-<span style="font-size: 11px; font-weight: 600; color: #6B6680; letter-spacing: .06em">HOW TO TURN IT ON</span>
-<div role="radiogroup" aria-label="Phone platform" style="display: flex; gap: 4px; background: #E9E7F6; border-radius: 10px; padding: 2px">
-<button type="button" role="radio" onClick="{{pickIos}}" aria-checked="{{isIos}}" style="min-width: 48px; height: 44px; padding: 0 10px; border-radius: 8px; border: 0; background: {{iosBg}}; color: {{iosColor}}; font: 600 12px Inter, sans-serif; cursor: pointer">iOS</button>
-<button type="button" role="radio" onClick="{{pickAndroid}}" aria-checked="{{isAndroid}}" style="min-width: 60px; height: 44px; padding: 0 10px; border-radius: 8px; border: 0; background: {{androidBg}}; color: {{androidColor}}; font: 600 12px Inter, sans-serif; cursor: pointer">Android</button>
-</div>
-</div>
-<div style="display: flex; align-items: center; gap: 10px; font-size: 13px; color: #2A2640">
-<span style="width: 24px; height: 24px; flex-shrink: 0; border-radius: 12px; background: #FFFFFF; color: #5B4FD9; font-weight: 600; font-size: 12px; display: flex; align-items: center; justify-content: center; box-shadow: 0 2px 6px rgba(91,79,217,.10)">1</span>
-<span>Open your phone's <strong style="font-weight: 600">Settings</strong></span>
-</div>
-<div style="display: flex; align-items: center; gap: 10px; font-size: 13px; color: #2A2640">
-<span style="width: 24px; height: 24px; flex-shrink: 0; border-radius: 12px; background: #FFFFFF; color: #5B4FD9; font-weight: 600; font-size: 12px; display: flex; align-items: center; justify-content: center; box-shadow: 0 2px 6px rgba(91,79,217,.10)">2</span>
-<span>Tap <strong style="font-weight: 600">{{settingsPath}}</strong></span>
-</div>
-<div style="display: flex; align-items: center; gap: 10px; font-size: 13px; color: #2A2640">
-<span style="width: 24px; height: 24px; flex-shrink: 0; border-radius: 12px; background: #FFFFFF; color: #5B4FD9; font-weight: 600; font-size: 12px; display: flex; align-items: center; justify-content: center; box-shadow: 0 2px 6px rgba(91,79,217,.10)">3</span>
-<span>{{step3Text}}</span>
-</div>
-</div>
-
-<div style="display: flex; align-items: center; gap: 8px; padding: 0 2px">
-<svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#1F9E80" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink: 0"><rect x="4" y="11" width="16" height="10" rx="2"></rect><path d="M8 11V7a4 4 0 0 1 8 0v4"></path></svg>
-<span style="font-size: 12px; color: #6B6680; line-height: 1.35">No microphone audio is stored. Your mic is active only during live practice and can be muted any time.</span>
+<div style="background: #F6FBF9; border: 1px solid #D7F1E6; border-radius: 14px; padding: 11px 13px; display: flex; align-items: flex-start; gap: 9px">
+<svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#1F9E80" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink: 0; margin-top: 2px"><rect x="4" y="11" width="16" height="10" rx="2"></rect><path d="M8 11V7a4 4 0 0 1 8 0v4"></path></svg>
+<span style="font-size: 12.5px; color: #4A4560; line-height: 1.4">No microphone audio is stored. Your mic is active only while talking and can be muted any time.</span>
 </div>
 </section>
 
@@ -83,17 +60,13 @@ a{color:#5B4FD9}a:hover{color:#3F35A8}
 <footer style="margin-top: auto; display: flex; flex-direction: column; gap: 10px">
 <button type="button" onClick="{{openSettings}}" style="height: 54px; border-radius: 18px; border: 0; background: linear-gradient(135deg, #6A5AE0 0%, #3B74D8 100%); color: #FFFFFF; font: 600 16px Inter, sans-serif; cursor: pointer; box-shadow: 0 10px 22px rgba(91,79,217,.25)">Open Settings</button>
 <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px">
-<a href="TalkToMe.dc.html" style="height: 48px; border-radius: 16px; background: rgba(255,255,255,0.92); border: 1px solid #E3E2F2; color: #2A2640; text-decoration: none; display: flex; align-items: center; justify-content: center; font: 600 14.5px Inter, sans-serif">Back to setup</a>
+<a href="TalkToMe.dc.html" style="height: 48px; border-radius: 16px; background: rgba(255,255,255,0.92); border: 1px solid #E3E2F2; color: #2A2640; text-decoration: none; display: flex; align-items: center; justify-content: center; font: 600 14.5px Inter, sans-serif">Back</a>
 <a href="TalkToMeLive.dc.html" style="height: 48px; border-radius: 16px; background: #FFFFFF; border: 1.5px solid #CFC8F7; color: #5B4FD9; text-decoration: none; display: flex; align-items: center; justify-content: center; font: 600 14.5px Inter, sans-serif">Try again</a>
 </div>
 </footer>
 </div>
 </x-dc>
 <script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
-var PLATFORM_STEPS = {
-  ios: { path: 'Learn Chinese → Microphone', step3: 'Allow access, then return and tap Try again' },
-  android: { path: 'Apps → Learn Chinese → Permissions → Microphone', step3: 'Choose Allow while using the app, then tap Try again' }
-};
 function mountNeuralOrb(cv, size, getMode) {
   if (!cv) return function () {};
   var ctx = cv.getContext('2d'), DPR = Math.min(window.devicePixelRatio || 1, 2);
@@ -176,19 +149,17 @@ class Component extends DCLogic {
     this.stopOrb = null;
     this.toastTimer = null;
     this.setCanvas = (el) => { this.cv = el; };
-    this.state = { toast: '', platform: 'ios' };
+    this.state = { toast: '' };
     this.openSettings = () => {
       var self = this;
       if (this.toastTimer) clearTimeout(this.toastTimer);
-      this.setState({ toast: 'Opening device Settings… once allowed, tap Try again below.' });
+      this.setState({ toast: 'Opening settings… once allowed, tap Try again below.' });
       this.toastTimer = setTimeout(function () { self.setState({ toast: '' }); }, 4000);
     };
     this.dismissToast = () => {
       if (this.toastTimer) clearTimeout(this.toastTimer);
       this.setState({ toast: '' });
     };
-    this.pickIos = () => this.setState({ platform: 'ios' });
-    this.pickAndroid = () => this.setState({ platform: 'android' });
   }
   componentDidMount() { this.stopOrb = mountNeuralOrb(this.cv, 132, function () { return 'sleeping'; }); }
   componentWillUnmount() {
@@ -196,24 +167,12 @@ class Component extends DCLogic {
     if (this.toastTimer) clearTimeout(this.toastTimer);
   }
   renderVals() {
-    var isIos = this.state.platform === 'ios';
-    var copy = PLATFORM_STEPS[this.state.platform] || PLATFORM_STEPS.ios;
     return {
       setCanvas: this.setCanvas,
       hasToast: !!this.state.toast,
       toast: this.state.toast,
       openSettings: this.openSettings,
-      dismissToast: this.dismissToast,
-      pickIos: this.pickIos,
-      pickAndroid: this.pickAndroid,
-      isIos: isIos,
-      isAndroid: !isIos,
-      iosBg: isIos ? '#FFFFFF' : 'transparent',
-      iosColor: isIos ? '#453AB8' : '#2A2640',
-      androidBg: !isIos ? '#FFFFFF' : 'transparent',
-      androidColor: !isIos ? '#453AB8' : '#2A2640',
-      settingsPath: copy.path,
-      step3Text: copy.step3
+      dismissToast: this.dismissToast
     };
   }
 }
