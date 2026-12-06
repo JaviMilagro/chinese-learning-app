@@ -1107,3 +1107,147 @@ TalkToMeFeedback keys `TAKEAWAYS` and `FIXES_BY_MODE` by `free` / `dining`. `GRA
 3. **S47 + S48:** `topicById` that throws, one `modeKey`, one starter list, and one feedback payload per mode.
 4. **L18, C29, C30:** elapsed time as a number fixture, drop the derivable state, and decide the queued direction.
 5. **S46 remainder + R15:** one list of part names per level feeding TestMe, the step navigation and `PART_CHECKS`, and the coordinator's sentence in §1.
+
+## Round 9 (session handoff and HSK 1–3 content: commits `86239d9`, `ccf7587`)
+
+Scope: `git diff 1aafc4e..HEAD` (44 screens touched, 7 docs, `scripts/passrule.py`, five new section masters in `scripts/units/`). Checked against `docs/code-standards.md` (all of it, §6 rules 1, 2, 5, 6, 7 and 8 in detail) and the round-8 findings. Findings new in this round are marked **(new, r9)**. Rounds 1–7 findings were not re-audited and are carried over unchanged.
+
+Method (scripts in the scratchpad, not committed):
+- `python3 scripts/passrule.py --check design/*.dc.html` exits 0, and `python3 scripts/dc_check.py design/*.dc.html` reports all 52 screens `ok`, with no missing and no unused render key.
+- Imported `scripts/passrule.py` and ran `synced()` and `used()` on every screen and on hand-made samples: which units each screen gets, which arrive only transitively, and whether any declaration of a unit name is left in a screen after `strip()`.
+- Extracted every top-level `var` / `function` from every screen and from the unit files, hashed each one without comments, and compared copies and variants per name and across sections.
+- Evaluated each screen's script in Node with a stub `DCLogic`, a fake `localStorage` holding chosen handoff values, and fake timers. I read the values the screen actually runs with, rendered `renderVals()` for `testMe.level` 1–4 and for odd `talkToMe.session` values, and drove every TestMe mock screen through mount → section expiry → level change.
+- Ran `vocabSrsSchedule` and `writingSrsSchedule` side by side on 1,960 states × ratings.
+- Listed every `readSession` / `writeSession` / `watchSession` call per screen, and checked that every `watchSession` has its `unwatch` in `componentWillUnmount`. All of them do. Also checked every handoff key against the section specs, and all are listed.
+
+### Round 9 summary
+
+| | Fixed | Partly fixed | Still open | Total |
+|---|---|---|---|---|
+| Findings from rounds 1–7 (carried over) | 81 | 22 | 17 | 120 |
+| Findings from round 8 | 6 | 2 | 0 | 8 |
+| New in round 9 | | | 11 (1 High, 3 Medium, 7 Low) | 11 |
+| **All findings** | **87** | **24** | **28** | **139** |
+
+(The round-8 summary counted 7 findings, but the round lists 8 headings. R15 is counted here.)
+
+Most of this round is sound. The three session units are small and identical everywhere, every watcher is released on unmount, every handoff key is in its spec, the Vocabulary and Writing readers validate both the level and the item against that level's own list, and the audio helpers really are one master now. The serious problem is in how the new section masters landed. Fourteen screens still carry a second, older copy of their section catalogue *after* the synced master. Because both are `var`, the older copy wins at runtime, so the coordinator's Chinese fixes never reach the Listening, Talk To Me or Writing screens, and `--check` cannot see it. The other new findings are a mock clock that freezes for good after a level change, cross-section units (levels, profile fixture, SRS, formatters) split into one master per section, and readers that accept levels they have no content for and then fall back silently to HSK 3.
+
+### Round-8 findings: disposition
+
+| Finding | Verdict | Evidence |
+|---|---|---|
+| C28: starter cycle reads `this.state` after `setState` | **Fixed** (before this round, in `54d0467`; checked by reading only) | One guard, `canCycle(st)` (`TalkToMeLive:600`), is used by mount, the motion listener and the tick. |
+| R14: two triggers for the quiz's schedule change | **Fixed** | `docs/srs.md:53` and `docs/vocabulary.md:125` both say "when the round is completed (the results screen opens)", and **Review these** only navigates. |
+| S47: Talk To Me session looked up four times, silent fallbacks | **Partly fixed** | One resolver, `ttmSessionFrom` (shared unit), and no `\|\| X.free` is left. But it passes an uncatalogued topic straight through (C34), and the per-level content now falls back with `\|\| X[3]` (C33). |
+| S48: feedback half keyed by mode | **Fixed** | `FEEDBACK_BY_LEVEL[n]` and `FEEDBACK_BY_TOPIC[id]` each hold a whole payload (`takeaway`, `fixes`, `grammarUsed`, …) (`TalkToMeFeedback:322`, `:387`). |
+| C29: derivable state in TalkToMeLive | **Fixed** | `starterPicked: false` and `tipOpenId: null` (`:626-630`). `reducedMotion` now follows a `change` listener that is removed on unmount. |
+| C30: VocabularyQuiz derivable state and queued direction | **Fixed** | `answeredCount` is gone. The queued direction is handed over as `vocabulary.quizDir`, read through `quizDirFrom` (`VocabularyQuiz:626-658`). |
+| L18: elapsed time as display strings | **Fixed** | `ELAPSED_SEC` is a number in all three screens, with the §6.2 comment where it is inherited (`TalkToMeOffline:242`, `TalkToMeFeedback:313`), and one `formatDuration` per screen. |
+| R15: specs and standards out of date | **Partly fixed** | The `levels` sentence in §1 now says "part names and the total minutes", and the Vocabulary **Play again** promise is now true. The Speaking navigation labels (`docs/test-me-speaking.md:28`) were not re-audited. |
+
+### New findings (r9)
+
+#### C31 · High · (new, r9) Fourteen screens run an older copy of their section catalogue that overrides the synced master
+Each of these screens declares its catalogue twice: the master that `passrule.py` puts at the top of the script, and an older hand copy further down. The second `var` assignment wins, so the screen runs on the older copy.
+- `LISTENING_CLIPS`: `Listening:177` and `:938`, `ListeningPlayer:189` / `:957`, `ListeningQuiz:159` / `:927`, `ListeningReview:169` / `:934`.
+- `TTM_TOPICS_BY_LEVEL`: `TalkToMe:179` / `:229`, `TalkToMeLive:187` / `:268`, `TalkToMeOffline:99` / `:180`, `TalkToMeFeedback:179` / `:243`.
+- `WRITING_CHARS`: `Writing:186` / `:250`, `WritingChoose:320` / `:384`, `WritingRecall:170` / `:315`, `WritingReview:131` / `:225`, `WritingSummary:158` / `:262`, `WritingTrace:143` / `:254`.
+- **What the screens actually run** (evaluated in Node): `LISTENING_CLIPS['hsk2-trip'].lines[1].zh` is `机票和酒店都已经准备好了，真快乐！`, the café line has `yī bēi`, the HSK 1 classmate opener is `你好！我是新同学，你叫什么？`, the HSK 2 titles opener is `这位是你的老师还是爷爷？`, and 比's example word is `比他长`. These are exactly the lines the `ccf7587` message says the coordinator fixed. The masters and the specs (`docs/listening.md:187`, `:339`) hold the fixed text. The screens never show it.
+- **Why the checks miss it:** `strip()` removes only byte-identical copies of a unit, and `synced()` puts the master in front of whatever is left. A divergent copy therefore survives, the result equals the file, and `--check` exits 0. `dc_check.py` only checks that keys exist. The "310 checks" walk read the unit source, not what the screen evaluates.
+- **Why High:** the fixes to the Chinese do not ship, the repo has two sources for the same catalogue, and the tool meant to prevent exactly this (§6.1: "No local name may shadow a shared unit's name") reports success.
+- **Fix:** delete the 14 lower copies. In `passrule.py`, make both sync and `--check` fail when the stripped script still declares a unit name (`^(var|let|const|function)\s+NAME\b`), naming the file and the unit. Re-run the content walk against the values the screen evaluates (the Node harness above), not against `scripts/units/*.js`.
+
+#### C32 · Medium · (new, r9) A TestMe mock section clock stops for good once it reaches 0, and a later level or length change leaves it frozen
+All 11 timed mock screens (`TestMeMockListenPic`, `ListenText`, `PicMatch`, `ReplyMatch`, `WordBank`, `Reading`, `WriteChar`, `WriteSentence`, `Essay`, `Order`, `Transition`) start one `setInterval` in `componentDidMount` and clear it when `testMeRemainingSec(...) === 0` (for example `TestMeMockListenPic:486-500`). The new `resetFor(lv, len)`, which runs when `testMe.level` or `testMe.mockLength` changes (`:475`, `TestMeMockReading:505`), sets a fresh `deadline` and `now` but does not start the interval again.
+- **Run in Node with fake timers:** mount, move the clock past the deadline (the interval clears), then fire a `testMe.level` change. On every one of the 11 screens no interval is pending, and the screen shows a fixed remaining time (1018 s on ListenPic, 100 s on Essay) that is the same 10 s later. Nothing auto-submits.
+- **Reachable in the canvas:** `ago = min(SECTION_STARTED_SEC_AGO, section.min*60 - 60)` leaves some screens about 60 s, so a section can run out within a few minutes of the canvas being open, and every screen follows the TestMe hub's level through `watchSession`.
+- **Rule:** §6.6, "started only from `componentDidMount`, from its own timer callbacks, or after a state change has been applied … cleared whenever the guard turns false". The restart path is missing, and the same mount/reset shape is typed 11 times.
+- **Fix:** one `startSectionClock()` that clears any running interval and starts a new one, called from `componentDidMount` and from `resetFor`. Better still, one shared unit in `scripts/units/testme.js` for the section clock, so the 11 screens stop carrying the same code (in the app: `useCountdown` with the deadline in the exam session, §1 `countdown`).
+
+#### S49 · Medium · (new, r9) Cross-section units were split into one master per section
+§6.1 puts cross-section units in `scripts/passrule.py` and only section-owned data in `scripts/units/<section>.js`. This round did the opposite for the level list and the profile fixture:
+- **Level table:** four masters with the same 7 rows: `VOCAB_LEVELS` (`vocabulary.js:6`), `TESTME_LEVELS` (`testme.js:4`), `WRITING_LEVELS` (`writing.js:5`), and the hand-copied `LEVELS` in 9 Listening and Talk To Me screens.
+- **Level lookup:** four lookups with the same body under four names: `levelById` (9 copies), `vocabLevelById`, `testMeLevelById`, `writingLevelById`. `vocabFindLevel` is a fifth. `speakingLevelLabel` (`talktome.js:95`) types `'HSK 7–9'` again instead of reading the table.
+- **Profile fixture:** three names for one session fixture: `PROFILE_LEVEL` (15 local copies), `VOCAB_PROFILE_LEVEL`, `TESTME_PROFILE_LEVEL`, plus `HIGHEST_UNLOCKED` in 6 screens.
+- **TestMe level reader:** `speakingLevelFrom` (`talktome.js:89`) reads `testMe.level` from the Talk To Me master with its own validation (it accepts an object `{ level }` too), next to `testMeReadLevel` (`testme.js:324`), which accepts only a number. That is two readers of one key, in two sections.
+- **Why Medium:** the section prefixes exist only to avoid name collisions, and they turn one table into four masters that will drift. This is the round-8 `LEVELS` problem again, now spread across five files.
+- **Fix:** move `LEVELS`, `levelById`, `findLevel`, `PROFILE_LEVEL` and `HIGHEST_UNLOCKED` (session fixtures, §6.2 comment) into `passrule.py`. Delete the section copies and the local copies, and keep one reader per key in the section that owns the key. App: `lib/levels`.
+
+#### S50 · Medium · (new, r9) The SRS rule now has three implementations
+- `vocabSrsSchedule` (`vocabulary.js:1064`) and `writingSrsSchedule` (`writing.js:119`) are written differently but are the same rule. They give identical results on all 1,960 cases tried (reps 0–5, interval 1–170, ease 1.3–2.8, every rating), so merging them is safe.
+- `ListeningReview:1710` keeps a third, local `srsSchedule` with its own `roundHalfUp` and `clampEase`.
+- `vocabFormatDue` and `writingFormatDue` are byte-identical. `VOCAB_RATING_TONES` and `WRITING_RATING_TONES` repeat the same four colours, one of them with `label` and `border` added.
+- **Why Medium:** `srs` is the module §1 exists to keep in one place, and a scheduling rule copied three times is the drift R14 already showed once.
+- **Fix:** one `srsSchedule`, `previewIntervals`, `formatDue` and `RATING_TONES` (with `label` and `border`) in `passrule.py`, called by Vocabulary, Writing and ListeningReview. The test cites `docs/srs.md`, Next review.
+
+#### S51 · Low · (new, r9) Formatting and countdown helpers: one function under several names
+The commit consolidated the audio helpers into one master, but left these:
+- **m:ss:** `fmtDuration` (3 Listening screens), `fmtTime` (3 Speaking screens), `formatDuration` (3 Talk To Me screens) and the new `testMeFmtDuration` are the same function. `testMeFmtElapsed` is a second format ("3m 40s").
+- **Countdown:** `remainingSeconds` (3 Speaking screens) and `testMeRemainingSec` are identical. `timerColor` and `testMeTimerStyle` are two timer palettes.
+- **Text:** `plural` has three signatures across 11 screens (`(n, word)`, `(n, singular)`, `(n, one, many)`), with `vocabPlural` as a fourth. `capitalize` (2 copies) and `vocabCapFirst` are the same function.
+- **Hanzi count:** `testMeCountHanzi` counts only U+4E00–U+9FFF, while §1 `characters.countHanzi` must count a CJK Extension A character.
+- **Fix:** `fmtDuration`, `remainingSeconds`, `plural`, `capitalize` and `countHanzi` once, in `passrule.py`. App: `lib/format`, `lib/countdown`, `lib/characters`.
+
+#### C33 · Low · (new, r9) Readers accept levels their section has no content for, and lookups then fall back silently to another level
+- **TestMe:** `testMeReadLevel` accepts any level with a blueprint (1–7), while the content covers HSK 1–3 (and the mock flows 1–5). Only the TestMe hub clamps to `HIGHEST_UNLOCKED` (`TestMe:699`). With `testMe.level = 4` stored, 7 screens render "HSK 3" (Quiz, Results, Feedback, Listen, ReplyMatch, WordBank, MockResults) and 11 render "HSK 4", some over HSK 2–3 items.
+- **Different fallbacks per screen:** callers pass different fallbacks: `1` (ListenPic), `2` (PicMatch), `4` (Essay), `5` (Order), and `TESTME_PROFILE_LEVEL` elsewhere. §6.2 says "the profile level or the section's default".
+- **`X[level] || X[n]` fallbacks:** these break §6.7: `ITEMS_BY_LEVEL[lv] || ITEMS_BY_LEVEL[1]` (`TestMeMockListenPic:458`), `|| [2]` (`TestMeMockPicMatch:494`), `|| [3]` (`TestMeMockWriteChar:438`, `:622`), `TASKS_BY_LEVEL[...] || [3]` (`TestMeWritingFeedback:536`), and `writingSecFor` falling back to the last section (`TestMeMockEssay:276`). At HSK 3, ListenPic is out of the flow but still computes an HSK 1 item behind its notice.
+- **Talk To Me:** `ttmSessionFrom` accepts levels 1–7 while openers, help and feedback exist for 1–3, and then `HELP_BY_LEVEL[level] || HELP_BY_LEVEL[3]` (`TalkToMeLive:365`), `SAVED_TURNS_BY_LEVEL[...] || [3]` (`TalkToMeOffline:277`) and `FEEDBACK_BY_LEVEL[...] || [3]` (`TalkToMeFeedback:416`) show HSK 3 content under an "HSK 4" header.
+- **Why Low:** levels above 3 cannot be picked today (`HIGHEST_UNLOCKED = 3`), so only stale storage or the next unlock reaches these paths.
+- **Fix:** one `testMeReadLevel()` with no parameter, valid only for levels that are unlocked and have content, falling back to `PROFILE_LEVEL`. Same rule in `ttmSessionFrom`. Lookups throw on an unknown level, and an out-of-flow screen renders its notice without computing another level's item.
+
+#### C34 · Low · (new, r9) `ttmSessionFrom` passes an uncatalogued topic through from storage
+When the stored topic's id is not in `TTM_TOPICS_BY_LEVEL[level]`, the reader returns the stored object itself (`talktome.js:66-70`), checked only for `id`, `zh` and `pinyin`.
+- With `{ level: 2, topic: { id: 'dining', zh: '吃饭', pinyin: 'chī fàn' } }`, TalkToMeFeedback renders the header `undefined · 吃饭 (chī fàn) · 3:40`, because `dining` has sample feedback but the stored object has no `title`.
+- With an unknown id that has a `title`, Live and Offline show that topic while Feedback shows the free chat.
+- §6.2 says the reader validates what it gets, and every topic the hub can hand over comes from that catalogue.
+- **Fix:** resolve the topic only from the catalogue at the stored level. An id that is not there is invalid, so the screen falls back to free chat (the §6.7 exception covers a *catalogued* topic without its own script, not an uncatalogued one). Drop `|| []`.
+
+#### S52 · Low · (new, r9) TalkToMeLive keeps its own copy of `playRecorded`
+`stopAudio` / `playClip` (`TalkToMeLive:694-729`) are the shared `playRecorded`, typed again: `new Audio`, `preservesPitch`, `onended`, a placeholder timeout on a rejected `play()`. The other 11 audio screens call the master. **Fix:** `this.stopClip = playRecorded(src, rate, ms, done)`.
+
+#### C35 · Low · (new, r9) Edge cases in the sync script beyond C31
+Each case below was reproduced with `passrule.synced()` on small samples:
+- **A screen that stops using units keeps its old copies** (`passrule.py:229-230`, `if not include: return script`). A script holding a stale `vocabPlural` copy and no call is returned unchanged, so `--check` passes. Always return the stripped code.
+- **Method calls and local declarations count as calls.** `used()` matches function units on `name\s*\(` (`:215`), so a method call `this.vocabPlural(2)` injects the master into a screen that does not need it. So would a local `function lockHint(`, which then shadows it (C31). Match `(?<![.\w$])name\s*\(` and treat a local declaration as an error.
+- **`//` inside a string hides real calls.** The comment stripper `//[^\n]*` (`:213`) also cuts at `//` inside a string: `var a = 'https://x/'; var b = readSession('k');` does not inject `readSession`, which is a `ReferenceError` at runtime. Today's blob URLs start with a single `/`, so nothing is hit yet. `/* … */` comments are not stripped at all.
+- **The `@unit` header is not validated** (`:192-195`). `// @unit FOO — note` yields the name `FOO — note`, which never matches. The master is then stripped from every screen and never added back. Nothing checks that a unit's body declares its own name, or that UPPER_CASE units are `var` and the others `function`. All 94 units pass both checks today. Validate the name with `[A-Za-z_$][\w$]*` and the declaration kind against the UPPER_CASE rule.
+- **The UPPER_CASE rule over-matches.** A table is matched with a bare `\b` word match, so an object key or a string with the same name also injects the table.
+
+#### R16 · Low · (new, r9) Learner choices still passed as fixtures in Listening
+`86239d9` rewrote §6.2: "A choice the learner makes in the canvas is not a fixture: it is handed over." Two Listening fixtures stand for choices made in the canvas:
+- `EXAM_MODE = false` (`ListeningQuiz:1688`, "set by ListeningPlayer") stands for the Player's exam-conditions switch (`ListeningPlayer:42`, `toggleExamMode`), which writes nothing.
+- `ATTEMPT` (`ListeningReview:1694`) stands for the learner's quiz answers. The review shows `q2` missed whatever was answered.
+
+Vocabulary already hands its equivalents over (`vocabulary.quizResult`, `vocabulary.reviewSession`). **Fix:** add `listening.examMode` and `listening.attempt` with validating readers, and list them in `docs/listening.md` §3.1. The same question applies to TestMeQuiz, which writes nothing while TestMeResults reads `TESTME_LAST_QUIZZES`. The spec should say whether that screen shows "the last quiz" or "this quiz".
+
+#### L19 · Low · (new, r9) Leftovers
+- **Committed build output:** `scripts/__pycache__/passrule.cpython-313.pyc` was committed in `86239d9`, and `.gitignore` has no `__pycache__/`. Remove the file and ignore the folder.
+- **Unread field:** `relatedGrammarId` (`testme.js:307`) is read by no screen and named in no doc (§6.5). `grammarIds` and `targetGrammarIds` are also unread, but the specs list them as data fields, so they stay.
+- **TestMeWritingFeedback at HSK 1:** it computes the whole HSK 3 pack behind `hasWriting = false` (`:535-536`). `hasWriting = st.level >= 2` types the rule that the blueprint already holds (whether the level has a `W` section).
+
+#### Nits (not counted)
+- **Sync output order:** `passrule.py` prints units in `NAMES` order, so a section unit that reads another section unit at top level depends on the order of files and markers. Today every such table is a literal.
+- **TestMeMockOrder:** the HSK 5 paragraphs are typed in the constructor (`this.paragraphs`), and the question range `第 46–50` is typed in the markup. Both predate this round. They show only in the HSK 5 flow.
+- **Silent `catch`:** `readSession` swallows a `JSON.parse` error the same way as a blocked storage. That is right for the canvas, but in the app a corrupt value should be logged.
+
+### Which new duplications are acceptable
+
+| Duplicated thing | Copies | Prototype verdict | Real app |
+|---|---|---|---|
+| Section catalogues as synced units (`LISTENING_CLIPS`, `VOCAB_*`, `WRITING_CHARS`, `TESTME_*`, `TTM_*`) | 1 master each, synced | Acceptable (§6.1), **once the C31 copies are gone** | `data/`, the database |
+| Level table, level lookup, profile fixture | 4 masters + 9 / 15 / 6 local copies | **Fix now (S49)** | `lib/levels` |
+| SRS schedule, `formatDue`, rating tones | 3 / 2 / 2 | **Fix now (S50)** | `lib/srs`, `theme.ratingTone` |
+| m:ss, countdown, `plural`, `capitalize`, `countHanzi` | 4–5 names each | Fix with S49 (cheap) | `lib/format`, `lib/countdown`, `lib/characters` |
+| Mock section clock (mount, interval, `resetFor`) | 11 screens | Fix with C32 | `useCountdown` + exam session |
+| `speakingTitleOf`, `SPEAKING_PARTS`, `speakingPartsOf`, `mountNeuralOrb` | 5 / 5 / 5 / 7, identical | Acceptable until they move to `talktome.js` | `format`, `ui/NeuralOrb` |
+| `playRecorded` in TalkToMeLive | +1 hand copy | **Fix now (S52)** | `useAudio` |
+
+**Fix now, in order:**
+1. **C31:** delete the 14 stale catalogue copies, make `passrule.py` fail on any remaining declaration of a unit name, and re-run the content walk on what the screens evaluate.
+2. **C32:** restart the section clock in `resetFor` (one shared clock unit for the 11 mock screens).
+3. **S49 + S51:** one `LEVELS` / `levelById` / `PROFILE_LEVEL` / `HIGHEST_UNLOCKED` and one set of formatters in `passrule.py`; one reader per handoff key.
+4. **S50:** one SRS master used by Vocabulary, Writing and ListeningReview.
+5. **C33 + C34:** readers valid only for levels and topics that have content; lookups that throw instead of `|| X[3]`.
+6. **C35, S52, R16, L19:** harden the sync script, use `playRecorded` in TalkToMeLive, hand over the Listening exam mode and attempt, and remove the `.pyc`.

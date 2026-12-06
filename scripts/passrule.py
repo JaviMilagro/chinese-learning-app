@@ -232,15 +232,32 @@ def synced(script):
     return '\n' + block + code.lstrip('\n'), include
 
 
+DECL = re.compile(r'^(?:var|let|const)\s+(\w+)\s*=|^function\s+(\w+)\s*\(', re.M)
+
+
+def shadowed(script):
+    """Shared unit names a screen declares more than once: a hand copy left next to the synced one (the later wins)."""
+    counts = {}
+    for m in DECL.finditer(script):
+        n = m.group(1) or m.group(2)
+        if n in NAMES:
+            counts[n] = counts.get(n, 0) + 1
+    return sorted(n for n, c in counts.items() if c > 1)
+
+
 def main(args):
     check = '--check' in args
     drift = []
+    copies = []
     for path in [a for a in args if a != '--check']:
         s = open(path, encoding='utf-8').read()
         m = re.search(r'(<script type="text/x-dc" data-dc-script[^>]*>)(.*?)(</script>)', s, re.S)
         if not m:
             continue
         new_script, include = synced(m.group(2))
+        dup = shadowed(new_script)
+        if dup:
+            copies.append(path.split('/')[-1] + ' ' + ', '.join(dup))
         if new_script == m.group(2):
             continue
         if check:
@@ -248,8 +265,11 @@ def main(args):
         else:
             open(path, 'w', encoding='utf-8').write(s[:m.start(2)] + new_script + s[m.end(2):])
             print(path.split('/')[-1], sorted(include, key=NAMES.index))
+    if copies:
+        print('Shared unit declared again (delete the hand copy):', '; '.join(copies))
     if drift:
         print('Out of sync:', ', '.join(drift))
+    if drift or copies:
         sys.exit(1)
 
 
