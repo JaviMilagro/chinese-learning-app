@@ -53,13 +53,9 @@ In the production React PWA, Talk To Me does **not** keep local copies of shared
 
 | Screen | File | Purpose | Links Out |
 |---|---|---|---|
-| **Setup (Entry)** | `design/TalkToMe.dc.html` | Mode tabs (**Scenarios** vs **HSK Speaking**), `LevelPicker` (`HSK 1–3` selectable; `HSK 4–7–9` locked with `"Pass the HSK 3 mock to unlock"`), full **8 HSK 3 syllabus scenarios** (plus 6 HSK 1 and 6 HSK 2 sets when switching level), English help selector (`None`, `When stuck`, `Guided`), and **HSK Speaking 3** overview (or `"No speaking test at HSK 1–2"` notice when on HSK 1–2). | Back → `Main.dc.html`<br>Start conversation → `TalkToMeLive.dc.html`<br>HSK Speaking 3 → `TalkToMeSpeaking.dc.html` (or Part 2 / Part 3 directly)<br>*(System routes to `TalkToMeMicDenied.dc.html` if mic denied)* |
+| **Setup (Entry)** | `design/TalkToMe.dc.html` | Mode tabs (**Scenarios** vs **HSK Speaking**), `LevelPicker` (`HSK 1–3` selectable; `HSK 4–7–9` locked with `"Pass the HSK 3 mock to unlock"`), full **8 HSK 3 syllabus scenarios** (plus 6 HSK 1 and 6 HSK 2 sets when switching level), English help selector (`None`, `When stuck`, `Guided`), and **HSK Speaking 3** overview (or `"No speaking test at HSK 1–2"` notice when on HSK 1–2). | Back → `Main.dc.html`<br>Start conversation → `TalkToMeLive.dc.html`<br>HSK Speaking 3 → `TestMeSpeaking.dc.html` (or Part 2 / Part 3 directly)<br>*(System routes to `TalkToMeMicDenied.dc.html` if mic denied)* |
 | **Live Conversation** | `design/TalkToMeLive.dc.html` | Real-time voice call for the chosen syllabus scenario (`点菜和外卖 · diǎncài hé wàimài` sample). Shows scenario Can-Do goal & target grammar IDs, live `NeuralOrb` + status pill (real state only, no preview toggle), toggleable tone-marked pinyin, replay buttons (`Replay` `1×` and `0.75×`, showing `"Playing…"` while active), collapsible `Gentle tip` citing `grammar.json` ID (`G3-013`), `I'm stuck · English` drawer, Mute & End. | Back → `TalkToMe.dc.html`<br>End → `TalkToMeFeedback.dc.html`<br>*(System routes to `TalkToMeOffline.dc.html` on network drop)* |
 | **Conversation Feedback** | `design/TalkToMeFeedback.dc.html` | Post-call coaching: **Can-Do Goal** (`Done / Partly / Not yet`), **Target Grammar · HSK 3** (`G3-082`, `G3-029`, `G3-013` Used/Missed), **Mistakes to fix** (`1×` audio + grammar IDs), **Practise saying these** (`0.75×` slow audio, observable ASR/help tags, no tone grading), and **New words for Vocabulary** (`word/pinyin/meanings/level` → **Save to Vocabulary**, pre-selecting `辣`, `菜单`, `碗` to match `Vocabulary.dc.html`). | Back / New topic → `TalkToMe.dc.html`<br>Practise again → `TalkToMeLive.dc.html`<br>Done → `Main.dc.html` |
-| **HSK Speaking 3 · Part 1** | `design/TalkToMeSpeaking.dc.html` | Exam-shaped **Listen & repeat** (`听后重复 · tīnghòu chóngfù`): 8 items, 10 s recording window each, hidden transcript during attempt, `Play prompt` (`"Playing…"`), live deadline-derived 10 s countdown (1000 ms tick; orange ≤ 5 s, red ≤ 3 s) + `NeuralOrb` (`recording`), privacy note (`No audio stored`). | Back → `TalkToMe.dc.html`<br>Stepper / Next → `TalkToMeSpeakingPicture.dc.html` (or Part 3) |
-| **HSK Speaking 3 · Part 2** | `design/TalkToMeSpeakingPicture.dc.html` | Exam-shaped **Describe a picture** (`看图说话 · kàntú shuōhuà`): 5 items, 15 s speaking window each, Chinese-only HSK 1–3 prompt (`请看这张照片，说一说你看到了什么。`) with no pinyin, 5 distinct HSK 3 scene illustrations, live deadline-derived 15 s countdown (1000 ms tick; orange ≤ 5 s, red ≤ 3 s) + `NeuralOrb`, privacy note. | Back → `TalkToMeSpeaking.dc.html`<br>Stepper / Next → `TalkToMeSpeakingQuestions.dc.html` |
-| **HSK Speaking 3 · Part 3** | `design/TalkToMeSpeakingQuestions.dc.html` | Exam-shaped **Answer 2 questions** (`回答问题 · huídá wèntí`): Chinese-only HSK 3 prompts with no pinyin, deadline-derived 3:00 prep timer per question (6 min prep total; 1000 ms tick; orange ≤ 30 s, red ≤ 10 s) with per-question optional non-graded prep notes scratchpad (`notesByIdx`), transitions into 1:30 answer recording (orange ≤ 30 s, red ≤ 10 s) with `NeuralOrb`, privacy note. | Back → `TalkToMeSpeakingPicture.dc.html`<br>Finish & view feedback → `TalkToMeSpeakingFeedback.dc.html` |
-| **HSK Speaking 3 · Feedback** | `design/TalkToMeSpeakingFeedback.dc.html` | Post-practice coaching with explicit `"Practice feedback · Not an official score · No audio stored"` notice: **Can-Do check by part** (`Done / Partly / Not yet`), **Target Grammar · HSK 3** (`G3-067`, `G3-086`, `G3-087`), **Mistakes to fix** (`1×`), **Practise saying these** (`0.75×`, no tone grading), and **Save to Vocabulary**. | Back / Back to setup → `TalkToMe.dc.html`<br>Practise again → `TalkToMeSpeaking.dc.html`<br>Done → `Main.dc.html` |
 | **Mic Permission Denied** *(system-triggered)* | `design/TalkToMeMicDenied.dc.html` | Blocking recovery screen when OS mic permission is denied/revoked (intentionally has no inbound user link). Sleeping `NeuralOrb`, iOS/Android Settings steps, privacy note (`No microphone audio is stored`), `Open Settings` CTA with auto-dismissing toast, and `Try again`. | Back / Back to setup → `TalkToMe.dc.html`<br>Try again → `TalkToMeLive.dc.html` |
 | **Connection Lost** *(system-triggered)* | `design/TalkToMeOffline.dc.html` | Mid-session network interruption screen (intentionally has no inbound user link). Amber `NeuralOrb`, live `role="status"` auto-retry pill (no preview toggle), **Last saved turn** confirmation (`5 turns kept, 2 yours`), `Reconnect now`, and `End & view feedback so far` (shown when ≥ 2 learner turns exist). | Back / Cancel → `TalkToMe.dc.html`<br>Reconnect now → `TalkToMeLive.dc.html`<br>End & view feedback → `TalkToMeFeedback.dc.html` |
 
@@ -81,16 +77,16 @@ TalkToMe.dc.html (Setup: Scenarios | HSK Speaking) ──[system: mic denied]─
    │                                       ▼            ▼
    │                                     TalkToMeFeedback.dc.html ──▶ Setup / Live / Main
    │
-   └──[HSK Speaking 3: Start]──▶ TalkToMeSpeaking.dc.html (Part 1: 8 × 10 s)
+   └──[HSK Speaking 3: Start]──▶ TestMeSpeaking.dc.html (Part 1: 8 × 10 s)
                                    │
                                    ▼
-                                 TalkToMeSpeakingPicture.dc.html (Part 2: 5 × 15 s)
+                                 TestMeSpeakingPicture.dc.html (Part 2: 5 × 15 s)
                                    │
                                    ▼
-                                 TalkToMeSpeakingQuestions.dc.html (Part 3: 2 × 3m prep + 1.5m)
+                                 TestMeSpeakingQuestions.dc.html (Part 3: 2 × 3m prep + 1.5m)
                                    │
                                    ▼
-                                 TalkToMeSpeakingFeedback.dc.html ──▶ Setup / Part 1 / Main
+                                 TestMeSpeakingFeedback.dc.html ──▶ Setup / Part 1 / Main
 ```
 
 ---
@@ -114,7 +110,7 @@ TalkToMe.dc.html (Setup: Scenarios | HSK Speaking) ──[system: mic denied]─
 - **Transcript items (`turns[]`):** `{ turnId, speaker: "agent" | "user", zh, pinyin, englishTranslation?, audioClipRef?, inlineTip?: { category, grammarId, correctedZh, correctedPinyin, explanationEn }, asrLowConfidence: boolean }`.
 - **Audio replay:** Client-side buffered playback at `1×` or `audio.SLOW_RATE` (`0.75×`), formatted via `format.rate(r)`, showing `"Playing…"` while active and releasing playback on unmount.
 
-### 4.3 `TalkToMeFeedback.dc.html` & `TalkToMeSpeakingFeedback.dc.html`
+### 4.3 `TalkToMeFeedback.dc.html` & `TestMeSpeakingFeedback.dc.html`
 - **Conversation / Speaking metadata:** `sessionId`, `mode` (`"scenario" | "hsk_speaking"`), `level` (`1..7`), `durationSeconds`, `turnCount` / `completedItems`.
 - **Can-Do evaluation:**
   - Scenarios: `canDoEvaluation: { goal, status: "done" | "partly" | "not_yet", evidenceEn }`.
@@ -125,15 +121,9 @@ TalkToMe.dc.html (Setup: Scenarios | HSK Speaking) ──[system: mic denied]─
 - **New words (`newWords[]`):** `{ word, pinyin, meanings[], level, alreadyInVocabulary, selectedByDefault }`.
   - Tapping **Save X words to Vocabulary** inserts selected words into `review_items` (`kind = 'word'`, `source = 'saved_from_talk'`) starting as new items per `docs/srs.md` (`reps = 0, intervalDays = 0, ease = 2.5, lapses = 0`), preserving each word's own HSK level badge even when above the learner's active level (e.g., `辣 là`, `level: 4`, saved from an HSK 3 session).
 
-### 4.4 `TalkToMeSpeaking*.dc.html` (HSK Speaking Practice)
-- **Session state:** `sessionId`, `level` (`3..7`), `activePart` (`1 | 2 | 3`), `itemIndex`, `phase` (`"ready" | "playing" | "prep" | "recording" | "done"`), `deadline` (timestamp ms from which remaining seconds are derived via `remainingSeconds(deadline, now)` on a 1000 ms tick; Part 3 also keeps `pausedPrepMs` while on the speaking panel so "Back to prep" resumes paused prep time or resets to full prep if expired), `notesByIdx` (Part 3 per-question scratchpad, ephemeral, not graded).
-- **Item bank (HSK 3):**
-  - Part 1: 8 spoken Mandarin sentences (`1..3` words only, each targeting an HSK 3 `grammarId`), played as audio only (no text during attempt), 10 s capture window.
-  - Part 2: 5 distinct scene illustrations (`imageAsset`, `topic`, `targetGrammarIds[]`), Chinese-only HSK 1–3 prompt with no pinyin, 15 s capture window.
-  - Part 3: 2 Chinese-only HSK 3 prompts with no pinyin, 180 s prep timer each (360 s total prep) and 90 s capture window each.
-- **Privacy invariant:** Live ASR streams transcripts into the in-memory session object; raw microphone PCM/audio buffers are discarded immediately after transcription and never persisted.
+### 4.4 HSK Speaking practice
 
----
+Moved to Test Me: see `docs/test-me-speaking.md`.
 
 ## 5. Adaptation to HSK Level (S1 & S2)
 
@@ -195,35 +185,9 @@ Every scenario word is verified in `data/hsk/2025/hsk1–3.json`, every grammar 
 
 ---
 
-## 6. HSK Speaking Practice Mode (`docs/hsk-exam-format.md` §8.4)
+## 6. HSK Speaking practice
 
-### 6.1 Level Blueprints
-
-| Level | Parts & Official Timings | Pinyin in Prompts | Total Time | Official Exam Reference |
-|---|---|---|---|---|
-| **HSK 1–2** | **None.** Tab shows `"No HSK Speaking test at HSK 1–2"` and links back to syllabus scenarios. | — | — | `VERIFIED` (§8.4) |
-| **HSK 3** *(fully prototyped)* | **Part 1 (`听后重复 · tīnghòu chóngfù`):** 8 items, 10 s each (audio only, hidden text)<br>**Part 2 (`看图说话 · kàntú shuōhuà`):** 5 pictures, 15 s each<br>**Part 3 (`回答问题 · huídá wèntí`):** 2 questions, 3 min prep each (6 min prep total), 1.5 min answer each | **No pinyin** (Chinese-only exam convention, §12.3) | ~15 min incl. 6m prep | `VERIFIED` (§8.4: 100 pts, pass 60 — app shows Can-Do & grammar feedback, not an official score) |
-| **HSK 4** | **Part 1:** Listen & retell (2 items, 40 s each)<br>**Part 2:** Describe a picture (3m prep, 2m speak)<br>**Part 3:** Answer 2 questions (3.5m prep, 2m speak) | No pinyin | ~20 min incl. 10m prep | Structure `VERIFIED`; pass mark 60/100 `UNVERIFIED` (§8.4) |
-| **HSK 5** | **Part 1:** Listen & retell (2 items, 1.5m each)<br>**Part 2:** Describe a picture (3m prep, 2m speak)<br>**Part 3:** Answer 2 questions (3.5m prep, 2.5m speak) | No pinyin | ~23 min incl. 10m prep | `VERIFIED` (§8.4: 100 pts, pass 60) |
-| **HSK 6** | Same 3-part structure as Level 5, harder material | No pinyin | ~23 min incl. 10m prep | `VERIFIED` (§8.4: 100 pts, pass 60) |
-| **HSK 7–9** | Inside main paper (§7): **Speaking 1** (practical doc + role task, ~3m), **Speaking 2** (listen & answer 30s / 30s / 2m), **Speaking 3** (opinion ~3m), plus optional **Translation 2** (oral sight translation, 2 × ~2m) | No pinyin | ~20 min speaking (+ ~4 min oral translation) | `VERIFIED` (§7) |
-
-### 6.2 HSK 3 Prototype Prompt Bank (Verified in `data/hsk/2025/hsk1–3.json`)
-- **Part 1 (Listen & repeat — spoken audio only during attempt):**
-  1. `我刚才把伞放在桌子上了。` (`G3-067`)
-  2. `除了看书以外，我们还可以去图书馆上网。` (`G3-044`)
-  3. `如果明天下雨，我们就坐地铁去公园。` (`G3-089`)
-  4. `这双鞋不但好看，而且穿起来很舒服。` (`G3-087`, `G3-012`)
-  5. `同事已经把邮件发给经理了。` (`G3-068`)
-  6. `坐高铁去旅游，比以前更方便了。` (`G3-073`)
-  7. `他一边听音乐，一边在公园里跑步。` (`G3-086`)
-  8. `虽然今天有点儿冷，可是天气很舒服。` (`G3-088`)
-- **Part 2 (Describe a picture — 5 distinct HSK 3 scene illustrations, 15 s each; HSK 1–3 Chinese-only instruction `请看这张照片，说一说你看到了什么。` *Qǐng kàn zhè zhāng zhàopiàn, shuō yi shuō nǐ kàn dào le shénme.*):** `Daily Life` (friends jogging in an autumn park), `Daily Life` (family eating dumplings & rice), `Contemporary Society` (boarding high-speed rail), `Workplace` (office schedule meeting), `Daily Life` (friends moving boxes into an apartment).
-- **Part 3 (Answer 2 questions — 3 min prep each, 1.5 min speak each, Chinese-only):**
-  1. `你最喜欢哪个季节？为什么？请说一说你在这个季节常做什么。`
-  2. `周末你喜欢在家休息，还是和朋友出去运动？为什么？`
-
----
+Moved to Test Me: see `docs/test-me-speaking.md`.
 
 ## 7. Conversational Agent Design (ElevenLabs)
 
@@ -391,12 +355,12 @@ Generated by the FastAPI backend from the session transcript + telemetry (hesita
    - **What is spoken:** Any previous tutor turn buffered client-side from the live stream (no extra TTS call).
    - **Speed variants:** `1×` natural and **`0.75×`** slow (`audio.SLOW_RATE`), showing `"Playing…"` while active.
    - **Mode:** Client-side buffered playback from the live stream.
-3. **HSK Speaking Practice Prompt Audio (`TalkToMeSpeaking.dc.html` & Part 1–3 instructions):**
+3. **HSK Speaking Practice Prompt Audio (`TestMeSpeaking.dc.html` & Part 1–3 instructions):**
    - **What is spoken:** The 8 Part 1 listen-and-repeat Mandarin sentences at HSK 3 (and listen-and-retell clips at HSK 4–6 / Speaking 2 clips at HSK 7–9), plus brief spoken part instructions (`第一部分，听后重复` *Dì-yī bùfen, tīnghòu chóngfù*) and start/stop tone chimes.
    - **Voice type:** Studio-clean standard Mandarin narrator (neutral female and male alternating across items for realism at HSK 4+).
    - **Speed variants:** Level-appropriate exam speed (`0.95×` / ~175 chars/min at HSK 3; `1×`–`1.05×` at HSK 4–6; `1.05×`+ at HSK 7–9). No slow speed during the exam attempt itself.
    - **Mode:** **Pre-generated** static audio files per prompt set (cached by prompt ID).
-4. **Post-Session Correction & Shadowing Audio (`TalkToMeFeedback.dc.html`, `TalkToMeSpeakingFeedback.dc.html`):**
+4. **Post-Session Correction & Shadowing Audio (`TalkToMeFeedback.dc.html`, `TestMeSpeakingFeedback.dc.html`):**
    - **What is spoken:** Corrected Mandarin phrases under **Mistakes to fix** (`1×` natural speed) and phrases under **Practise saying these** (**`0.75×`** slow speed for shadowing).
    - **Voice type:** Same native Mandarin female tutor voice (`小雅 Xiǎoyǎ`) for continuity.
    - **Mode:** **On-demand TTS** (cached by phrase hash; Vocabulary words can reuse pre-generated Vocabulary audio).

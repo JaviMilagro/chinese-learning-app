@@ -51,11 +51,11 @@ The prototypes already imply these components. Build each one once, before the s
 | `StatusTag` / `StatusDot` | WritingChoose, Vocabulary |
 | `MiZiGrid` (米字格) | Writing, WritingTrace, WritingRecall, WritingReview, WritingSummary |
 | `HanziWriterBox` + `useHanziWriter(char, opts)` | WritingTrace, WritingRecall |
-| `SectionTimer` (uses `useCountdown`) | TestMeMock* screens, TalkToMeSpeaking* screens |
+| `SectionTimer` (uses `useCountdown`) | TestMeMock* screens, TestMeSpeaking* screens |
 | `useExamPlayback(clip, levels.exam(id).listenPlays)` | ListeningPlayer, ListeningQuiz, TestMeMockListenPic, TestMeMockListenText |
 | `RouteButton` (`dest`: vocab, writing or retest; `sent`) | TestMeQuiz, TestMeResults, TestMeMockResults, TestMeFeedback, TestMeListen, TestMeWritingFeedback |
 | `StrokeOrderStrip` | WritingTrace |
-| `NeuralOrb` (`size`, `mode`) | Main, TalkToMe, TalkToMeLive, TalkToMeMicDenied, TalkToMeOffline, TalkToMeSpeaking, TalkToMeSpeakingQuestions, TalkToMeSpeakingPicture |
+| `NeuralOrb` (`size`, `mode`) | Main, TalkToMe, TalkToMeLive, TalkToMeMicDenied, TalkToMeOffline, TestMeSpeaking, TestMeSpeakingQuestions, TestMeSpeakingPicture |
 | `TranscriptLine` (speaker, zh, py, en, highlight range) | ListeningPlayer, ListeningReview, TalkToMeLive |
 | `QuizOption` (A–D, correct and wrong states) | ListeningQuiz, TestMe screens |
 | `Toast` + `useToast()` | VocabularyLearn, VocabularyReview, TalkToMeLive, TalkToMeFeedback, TalkToMeMicDenied, ProfileLevels |
