@@ -112,9 +112,13 @@ var HIGHEST_UNLOCKED = 3;
 function profileLevelFrom(v) {
   return typeof v === 'number' && findLevel(v) ? v : 3;
 }
-// The level every section opens on: the learner's app-wide level (profile.level, see writeProfileLevel), capped at the
-// highest unlocked level.
-var PROFILE_LEVEL = Math.min(profileLevelFrom(readSession('profile.level')), HIGHEST_UNLOCKED);
+// The level the sections open on for a handed-over profile level: the learner's level capped at the highest unlocked
+// level (the prototype has content for HSK 1–3 only, so an onboarding pick of HSK 4+ opens them at HSK 3).
+function profileOpenLevel(v) {
+  return Math.min(profileLevelFrom(v), HIGHEST_UNLOCKED);
+}
+// The level every section opens on: the learner's app-wide level (profile.level, see writeProfileLevel), capped.
+var PROFILE_LEVEL = profileOpenLevel(readSession('profile.level'));
 function levelById(id) {
   var hit = LEVELS.find(function (l) { return l.level === id; });
   if (!hit) throw new Error('Unknown HSK level: ' + id);
@@ -755,7 +759,6 @@ class Component extends DCLogic {
     };
     this.toggleRatings = () => this.setState({ ratingsOpen: !this.state.ratingsOpen });
     this.openLearn = () => {
-      writeSession('vocabulary.level', this.state.level);
       writeSession('vocabulary.word', null);
     };
   }

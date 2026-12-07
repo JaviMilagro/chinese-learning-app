@@ -129,9 +129,13 @@ var HIGHEST_UNLOCKED = 3;
 function profileLevelFrom(v) {
   return typeof v === 'number' && findLevel(v) ? v : 3;
 }
-// The level every section opens on: the learner's app-wide level (profile.level, see writeProfileLevel), capped at the
-// highest unlocked level.
-var PROFILE_LEVEL = Math.min(profileLevelFrom(readSession('profile.level')), HIGHEST_UNLOCKED);
+// The level the sections open on for a handed-over profile level: the learner's level capped at the highest unlocked
+// level (the prototype has content for HSK 1–3 only, so an onboarding pick of HSK 4+ opens them at HSK 3).
+function profileOpenLevel(v) {
+  return Math.min(profileLevelFrom(v), HIGHEST_UNLOCKED);
+}
+// The level every section opens on: the learner's app-wide level (profile.level, see writeProfileLevel), capped.
+var PROFILE_LEVEL = profileOpenLevel(readSession('profile.level'));
 function levelById(id) {
   var hit = LEVELS.find(function (l) { return l.level === id; });
   if (!hit) throw new Error('Unknown HSK level: ' + id);
@@ -1070,19 +1074,24 @@ function listeningClipById(id) {
   }
   return LISTENING_CLIPS[id];
 }
-// The clip handed over in listening.clip, if it belongs to the Listening level; otherwise the level's first clip, so a
-// screen opened at HSK 1 never shows an HSK 3 clip.
-function listeningClipIdFrom(v) {
-  var level = listeningLevelFrom(readSession('listening.level'));
+// The clip handed over in listening.clip, if it belongs to `level` (the Listening level the screen renders); otherwise
+// the level's first clip, so a screen opened at HSK 1 never shows an HSK 3 clip.
+function listeningClipIdFrom(v, level) {
   var ok = typeof v === 'string' && Object.prototype.hasOwnProperty.call(LISTENING_CLIPS, v) && LISTENING_CLIPS[v].level === level;
   return ok ? v : listeningClipsForLevel(level)[0].id;
+}
+// The deepest transcript stage the Player showed for this clip (listening.transcriptStage = { clipId, max }):
+// 1 Hanzi, 2 + pinyin, 3 + English; 0 when none was handed over. Feeds the attempt's rating (docs/listening.md §4.4).
+function listeningTranscriptStageFrom(v, clipId) {
+  return v && v.clipId === clipId && (v.max === 1 || v.max === 2 || v.max === 3) ? v.max : 0;
 }
 function listeningClipsForLevel(level) {
   return Object.keys(LISTENING_CLIPS)
     .map(function (id) { return LISTENING_CLIPS[id]; })
     .filter(function (c) { return c.level === level; });
 }
-// The level picked on the Listening hub (listening.level), valid only if unlocked; else the profile level.
+// The app-wide level as Listening reads it (listening.level, written only by writeProfileLevel), valid only if
+// unlocked; else the profile level.
 function listeningLevelFrom(v) {
   return typeof v === 'number' && v >= 1 && v <= HIGHEST_UNLOCKED && Math.floor(v) === v ? v : PROFILE_LEVEL;
 }
@@ -1095,7 +1104,7 @@ function attemptFor(v, clip) {
   var ok = v && v.clipId === clip.id && Array.isArray(v.missedQuestionIds) &&
     v.missedQuestionIds.every(function (id) { return ids.indexOf(id) !== -1; });
   var a = ok ? v : SAMPLE_ATTEMPT;
-  return { missedQuestionIds: a.missedQuestionIds.slice(), maxTranscriptStage: [1, 2, 3].indexOf(a.maxTranscriptStage) !== -1 ? a.maxTranscriptStage : 0, usedSlowSpeed: !!a.usedSlowSpeed, priorSrs: PRIOR_SRS };
+  return { missedQuestionIds: a.missedQuestionIds.slice(), maxTranscriptStage: listeningTranscriptStageFrom({ clipId: clip.id, max: a.maxTranscriptStage }, clip.id), usedSlowSpeed: !!a.usedSlowSpeed, priorSrs: PRIOR_SRS };
 }
 
 // docs/listening.md §4.4: pick SRS rating from attempt signals
@@ -1109,7 +1118,7 @@ function listeningRating(attempt) {
 class Component extends DCLogic {
   constructor(p) {
     super(p);
-    var clipId = listeningClipIdFrom(readSession('listening.clip'));
+    var clipId = listeningClipIdFrom(readSession('listening.clip'), listeningLevelFrom(readSession('listening.level')));
     this.stopClip = null;
     this.unwatchSession = null;
     this.unwatchAttempt = null;
@@ -1148,11 +1157,11 @@ class Component extends DCLogic {
   componentDidMount() {
     var self = this;
     this.unwatchSession = watchSession('listening.clip', function (v) {
-      self.applyClip(listeningClipIdFrom(v));
+      self.applyClip(listeningClipIdFrom(v, listeningLevelFrom(readSession('listening.level'))));
     });
     // Switching level with no clip picked leaves listening.clip unchanged, so the level is watched too.
     this.unwatchLevel = watchSession('listening.level', function () {
-      self.applyClip(listeningClipIdFrom(readSession('listening.clip')));
+      self.applyClip(listeningClipIdFrom(readSession('listening.clip'), listeningLevelFrom(readSession('listening.level'))));
     });
     this.unwatchAttempt = watchSession('listening.attempt', function (v) {
       self.setState({ attempt: attemptFor(v, listeningClipById(self.state.clipId)), missedOnly: false });

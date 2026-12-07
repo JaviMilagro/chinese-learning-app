@@ -105,28 +105,36 @@ function profileLevelFrom(v) {
   return typeof v === 'number' && findLevel(v) ? v : 3;
 }
 """),
- ('PROFILE_LEVEL', """// The level every section opens on: the learner's app-wide level (profile.level, see writeProfileLevel), capped at the
-// highest unlocked level.
-var PROFILE_LEVEL = Math.min(profileLevelFrom(readSession('profile.level')), HIGHEST_UNLOCKED);
+ ('profileOpenLevel', """// The level the sections open on for a handed-over profile level: the learner's level capped at the highest unlocked
+// level (the prototype has content for HSK 1–3 only, so an onboarding pick of HSK 4+ opens them at HSK 3).
+function profileOpenLevel(v) {
+  return Math.min(profileLevelFrom(v), HIGHEST_UNLOCKED);
+}
+"""),
+ ('PROFILE_LEVEL', """// The level every section opens on: the learner's app-wide level (profile.level, see writeProfileLevel), capped.
+var PROFILE_LEVEL = profileOpenLevel(readSession('profile.level'));
 """),
  ('writeProfileLevel', """// The learner's level is app-wide: every level pick (OnboardingLevel, ProfileLevels and the level menu of each section
-// hub) comes here. It is written to each section's level key (capped like PROFILE_LEVEL), so every open screen follows it
-// and stays on it until the learner picks another. When the level changes, the picks that name one level's content
-// (clip, attempt, transcript stage, character, writing queue, word, quiz result, review, Talk To Me topic) are cleared, so no screen keeps
-// showing the old level's item.
+// hub) comes here, and it is the only writer of the section level keys (passrule.py --check enforces it). Each key gets
+// the capped level, so every open screen follows it and stays on it until the learner picks another. When the level
+// changes, the picks that name one level's content are cleared afterwards (clip, attempt, transcript stage, character,
+// writing queue, word, quiz result, review, quiz skills, Talk To Me topic), so no screen keeps the old level's item.
 function writeProfileLevel(level) {
   var open = Math.min(level, HIGHEST_UNLOCKED);
-  var changed = open !== Math.min(profileLevelFrom(readSession('profile.level')), HIGHEST_UNLOCKED);
+  var changed = open !== profileOpenLevel(readSession('profile.level'));
   var session = readSession('talkToMe.session');
+  writeSession('profile.level', level);
+  SECTION_LEVEL_KEYS.forEach(function (k) { writeSession(k, open); });
   if (changed) {
     ['listening.clip', 'listening.attempt', 'listening.transcriptStage', 'writing.char', 'writing.queue', 'vocabulary.word',
-      'vocabulary.quizResult', 'vocabulary.reviewSession', 'vocabulary.reviewFocus'].forEach(function (k) { writeSession(k, null); });
+      'vocabulary.quizResult', 'vocabulary.reviewSession', 'vocabulary.reviewFocus', 'testMe.skills'].forEach(function (k) { writeSession(k, null); });
   }
-  writeSession('profile.level', level);
-  ['listening.level', 'vocabulary.level', 'writing.level', 'testMe.level'].forEach(function (k) { writeSession(k, open); });
   // The topic is kept when the same level is picked again (a conversation may be open), and dropped on a change.
   if (changed || !session || session.level !== open) writeSession('talkToMe.session', { level: open, topic: null });
 }
+"""),
+ ('SECTION_LEVEL_KEYS', """// The section level keys, all written only by writeProfileLevel.
+var SECTION_LEVEL_KEYS = ['listening.level', 'vocabulary.level', 'writing.level', 'testMe.level'];
 """),
  ('levelById', """function levelById(id) {
   var hit = LEVELS.find(function (l) { return l.level === id; });
@@ -315,8 +323,6 @@ for _path in sorted(glob.glob(os.path.join(UNIT_DIR, '*.js'))):
         _name, _body = _chunk.split('\n', 1)
         UNITS.append((_name.strip(), _body.rstrip('\n') + '\n'))
 NAMES = [n for n, _ in UNITS]
-# How many comment lines each master starts with: strip() removes that many above a stale copy, and no more.
-MASTER_COMMENT_LINES = {n: len(re.match(r'(?:[ \t]*//[^\n]*\n)*', u).group(0).splitlines()) for n, u in UNITS}
 assert len(NAMES) == len(set(NAMES)), 'duplicate shared unit name'
 for _name, _body in UNITS:
     # A unit's name is an identifier; UPPER_CASE units are tables declared with var, the others functions.
@@ -359,12 +365,14 @@ def decl_end(code, start):
         elif code.startswith('/*', i):
             i = code.find('*/', i)
             if i == -1:
+                quote = '/*'
                 break
             i += 2
             continue
         elif ch == '/' and REGEX_BEFORE.search(code[start:i]):
             i = regex_end(code, i)
             if i == -1:
+                quote = '/'
                 break
             continue
         elif ch in '{[(':
@@ -377,13 +385,23 @@ def decl_end(code, start):
         elif ch == ';' and depth == 0 and not is_fn:
             end = code.find('\n', i)
             return end + 1 if end != -1 else len(code)
-        elif ch == '\n' and depth == 0 and not is_fn and NEXT_TOP.match(code, i + 1):
+        elif ch == '\n' and depth == 0 and not is_fn and starts_statement(code, start, i):
             return i + 1  # a var with no ';' ends where the next top-level statement starts
         i += 1
     if quote or depth:
         raise ValueError('Cannot find where the declaration at %r ends (open %s); fix it by hand.'
-                         % (code[start:start + 40], 'string' if quote else 'bracket'))
+                         % (code[start:start + 40], {'/*': 'comment', '/': 'regex'}.get(quote, 'string' if quote else 'bracket')))
     return len(code)
+
+
+def starts_statement(code, start, nl):
+    """Whether the column-0 line after the newline at `nl` starts a new statement, rather than continuing the
+    expression of the `var` that starts at `start` (a line starting or a line ending with an operator continues it)."""
+    nxt = code[nl + 1:nl + 2]
+    if not nxt or nxt in ' \t\n.,+-*/%?:&|=<>)]}':
+        return False
+    prev = code[start:nl].rstrip()
+    return bool(prev) and prev[-1] not in ',+-*/%?:&|=<>([{'
 
 
 # A '/' starts a regex literal (not a division) after an operator, an opening bracket, a comma, or return/typeof.
@@ -411,12 +429,12 @@ def regex_end(code, i):
     return -1
 
 
-NEXT_TOP = re.compile(r'(?:var|let|const|function|class)\b|//')
 
 
 def strip(code):
     """The script without any copy of a shared unit: the current master text, a legacy shape, and any other top-level
-    declaration of a unit's name (an older master or a hand copy) together with the comment lines right above it."""
+    declaration of a unit's name (an older master or a hand copy) together with the comment block right above it (a
+    heading meant for the code below must be separated from a copy by a blank line)."""
     for _, unit in UNITS:
         code = code.replace(unit, '')
     for unit in LEGACY:
@@ -426,11 +444,11 @@ def strip(code):
         hit = next((m for m in DECL.finditer(code) if (m.group(1) or m.group(2)) in names), None)
         if not hit:
             return code
-        start, keep = hit.start(), MASTER_COMMENT_LINES.get(hit.group(1) or hit.group(2), 0)
-        while start > 0 and keep > 0:  # the copy's own comment, as long as the master's; a heading above it stays
+        start = hit.start()
+        while start > 0:  # the copy's own comment: the // lines right above it, up to a blank line or code
             prev = code.rfind('\n', 0, start - 1) + 1
             if code[prev:start].lstrip().startswith('//'):
-                start, keep = prev, keep - 1
+                start = prev
             else:
                 break
         code = code[:start] + code[decl_end(code, hit.start()):]
@@ -526,20 +544,31 @@ def stale_doc_names():
     return hits
 
 
+# The app-wide level has one writer: writeProfileLevel writes the section keys through SECTION_LEVEL_KEYS, so a literal
+# write of one of them anywhere is a second path that skips the clearing.
+LEVEL_WRITE = re.compile(r"writeSession\(\s*['\"](?:listening|vocabulary|writing|testMe)\.level['\"]")
+
+
 def main(args):
     check = '--check' in args
     drift = []
     copies = []
+    writers = []
     for path in [a for a in args if a != '--check']:
         s = open(path, encoding='utf-8').read()
         m = re.search(r'(<script type="text/x-dc" data-dc-script[^>]*>)(.*?)(</script>)', s, re.S)
         if not m:
             continue
+        if LEVEL_WRITE.search(m.group(2)):
+            writers.append(path.split('/')[-1])
         dup = shadowed(m.group(2))
         if dup:
             copies.append(path.split('/')[-1] + ' ' + ', '.join(dup))
             continue  # never sync over a hand copy: it would be stripped or keep shadowing the master
-        new_script, include = synced(m.group(2))
+        try:
+            new_script, include = synced(m.group(2))
+        except ValueError as e:
+            sys.exit('%s: %s' % (path, e))
         if new_script == m.group(2):
             continue
         if check:
@@ -552,9 +581,11 @@ def main(args):
         print('Specs name retired units (use the passrule.py names):', '; '.join(stale))
     if copies:
         print('Shared unit declared again (delete the copy and call the shared unit):', '; '.join(copies))
+    if writers:
+        print('Section level written outside writeProfileLevel (call it instead):', ', '.join(writers))
     if drift:
         print('Out of sync:', ', '.join(drift))
-    if drift or copies or stale:
+    if drift or copies or stale or writers:
         sys.exit(1)
 
 

@@ -207,7 +207,7 @@ a{color:#A8451B}a:hover{color:#863512}
 <p style="margin: 0; font-size: 13px; color: #57526B; line-height: 1.45">{{speakingNote}}</p>
 
 <sc-if value="{{isUnlocked}}" hint-placeholder-val="{{ true }}">
-<a href="TestMeSpeaking.dc.html" onClick="{{startSpeaking}}" style="height: 52px; border-radius: 16px; background: #B5481B; color: #FFFFFF; text-decoration: none; display: flex; align-items: center; justify-content: center; font: 600 16px Inter, sans-serif; box-shadow: 0 6px 16px rgba(181,72,27,.24)">Start {{speakingTitle}}</a>
+<a href="TestMeSpeaking.dc.html" style="height: 52px; border-radius: 16px; background: #B5481B; color: #FFFFFF; text-decoration: none; display: flex; align-items: center; justify-content: center; font: 600 16px Inter, sans-serif; box-shadow: 0 6px 16px rgba(181,72,27,.24)">Start {{speakingTitle}}</a>
 </sc-if>
 <sc-if value="{{isLocked}}" hint-placeholder-val="{{ false }}">
 <button type="button" onClick="{{backToUnlocked}}" style="min-height: 52px; padding: 8px 14px; line-height: 1.3; border-radius: 16px; border: 1.5px solid #E5D4CA; background: #F7F3F0; color: #57526B; font: 600 13.5px Inter, sans-serif; cursor: pointer">{{lockedBtnText}}</button>
@@ -295,27 +295,33 @@ var HIGHEST_UNLOCKED = 3;
 function profileLevelFrom(v) {
   return typeof v === 'number' && findLevel(v) ? v : 3;
 }
-// The level every section opens on: the learner's app-wide level (profile.level, see writeProfileLevel), capped at the
-// highest unlocked level.
-var PROFILE_LEVEL = Math.min(profileLevelFrom(readSession('profile.level')), HIGHEST_UNLOCKED);
+// The level the sections open on for a handed-over profile level: the learner's level capped at the highest unlocked
+// level (the prototype has content for HSK 1–3 only, so an onboarding pick of HSK 4+ opens them at HSK 3).
+function profileOpenLevel(v) {
+  return Math.min(profileLevelFrom(v), HIGHEST_UNLOCKED);
+}
+// The level every section opens on: the learner's app-wide level (profile.level, see writeProfileLevel), capped.
+var PROFILE_LEVEL = profileOpenLevel(readSession('profile.level'));
 // The learner's level is app-wide: every level pick (OnboardingLevel, ProfileLevels and the level menu of each section
-// hub) comes here. It is written to each section's level key (capped like PROFILE_LEVEL), so every open screen follows it
-// and stays on it until the learner picks another. When the level changes, the picks that name one level's content
-// (clip, attempt, transcript stage, character, writing queue, word, quiz result, review, Talk To Me topic) are cleared, so no screen keeps
-// showing the old level's item.
+// hub) comes here, and it is the only writer of the section level keys (passrule.py --check enforces it). Each key gets
+// the capped level, so every open screen follows it and stays on it until the learner picks another. When the level
+// changes, the picks that name one level's content are cleared afterwards (clip, attempt, transcript stage, character,
+// writing queue, word, quiz result, review, quiz skills, Talk To Me topic), so no screen keeps the old level's item.
 function writeProfileLevel(level) {
   var open = Math.min(level, HIGHEST_UNLOCKED);
-  var changed = open !== Math.min(profileLevelFrom(readSession('profile.level')), HIGHEST_UNLOCKED);
+  var changed = open !== profileOpenLevel(readSession('profile.level'));
   var session = readSession('talkToMe.session');
+  writeSession('profile.level', level);
+  SECTION_LEVEL_KEYS.forEach(function (k) { writeSession(k, open); });
   if (changed) {
     ['listening.clip', 'listening.attempt', 'listening.transcriptStage', 'writing.char', 'writing.queue', 'vocabulary.word',
-      'vocabulary.quizResult', 'vocabulary.reviewSession', 'vocabulary.reviewFocus'].forEach(function (k) { writeSession(k, null); });
+      'vocabulary.quizResult', 'vocabulary.reviewSession', 'vocabulary.reviewFocus', 'testMe.skills'].forEach(function (k) { writeSession(k, null); });
   }
-  writeSession('profile.level', level);
-  ['listening.level', 'vocabulary.level', 'writing.level', 'testMe.level'].forEach(function (k) { writeSession(k, open); });
   // The topic is kept when the same level is picked again (a conversation may be open), and dropped on a change.
   if (changed || !session || session.level !== open) writeSession('talkToMe.session', { level: open, topic: null });
 }
+// The section level keys, all written only by writeProfileLevel.
+var SECTION_LEVEL_KEYS = ['listening.level', 'vocabulary.level', 'writing.level', 'testMe.level'];
 function levelById(id) {
   var hit = LEVELS.find(function (l) { return l.level === id; });
   if (!hit) throw new Error('Unknown HSK level: ' + id);
@@ -584,20 +590,22 @@ var TESTME_LAST_MOCKS = {
     initialSent: { tigao: true, zhong: false, r2q44: true }
   }
 };
+// The learner's last Quick Quiz per level, as a 10-question quiz with every skill: how many questions each skill had
+// and what was missed (each miss under the skill it tests). Scores, labels and tags are derived by testMeQuizResult.
 var TESTME_LAST_QUIZZES = {
   1: {
     level: 1,
     elapsedSec: 115,
     skills: [
-      { id: 'listening', name: 'Listening', correct: 2, total: 2 },
-      { id: 'reading', name: 'Reading & Vocab', correct: 3, total: 3 },
-      { id: 'pinyin', name: 'Pinyin & Tones', correct: 2, total: 3 },
-      { id: 'grammar', name: 'Sentences', correct: 1, total: 2 }
+      { id: 'listening', total: 2 },
+      { id: 'reading', total: 3 },
+      { id: 'pinyin', total: 3 },
+      { id: 'grammar', total: 2 }
     ],
     missed: [
-      { id: 'h1_meiyou', skill: 'grammar', word: '没有', pinyin: 'méiyǒu', tag: 'Sentences', grammarId: 'G1-020', dest: 'retest',
+      { id: 'h1_meiyou', skill: 'grammar', word: '没有', pinyin: 'méiyǒu', grammarId: 'G1-020', dest: 'retest',
         note: 'Picked 不 (bù) — use 没有 (méiyǒu) to negate past actions like 昨天没有去 (zuótiān méiyǒu qù).' },
-      { id: 'h1_ban', skill: 'pinyin', word: '半', pinyin: 'bàn', tag: 'Pinyin & Tones', dest: 'vocab',
+      { id: 'h1_ban', skill: 'pinyin', word: '半', pinyin: 'bàn', dest: 'vocab',
         note: 'Picked 百 (bǎi, hundred) — 九点半 (jiǔ diǎn bàn) means half past nine.' }
     ],
     initialSent: { h1_meiyou: true, h1_ban: false }
@@ -606,17 +614,17 @@ var TESTME_LAST_QUIZZES = {
     level: 2,
     elapsedSec: 140,
     skills: [
-      { id: 'listening', name: 'Listening', correct: 2, total: 2 },
-      { id: 'reading', name: 'Reading & Vocab', correct: 2, total: 3 },
-      { id: 'pinyin', name: 'Pinyin & Tones', correct: 2, total: 3 },
-      { id: 'grammar', name: 'Sentences', correct: 1, total: 2 }
+      { id: 'listening', total: 2 },
+      { id: 'reading', total: 3 },
+      { id: 'pinyin', total: 3 },
+      { id: 'grammar', total: 2 }
     ],
     missed: [
-      { id: 'h2_danshi', skill: 'grammar', word: '但是', pinyin: 'dànshì', tag: 'Sentences', grammarId: 'G2-069', dest: 'retest',
+      { id: 'h2_danshi', skill: 'grammar', word: '但是', pinyin: 'dànshì', grammarId: 'G2-069', dest: 'retest',
         note: 'Picked 所以 (suǒyǐ) — 虽然 (suīrán, although) pairs with 但是 (dànshì, but).' },
-      { id: 'h2_guo', skill: 'pinyin', word: '过', pinyin: 'guò', tag: 'Character', dest: 'writing',
+      { id: 'h2_guo', skill: 'pinyin', word: '过', pinyin: 'guò', dest: 'writing',
         note: 'Picked 国 (guó, country) — 过年 (guònián) uses 过 (guò, HSK 2 handwriting).' },
-      { id: 'h2_bi', skill: 'reading', word: '比', pinyin: 'bǐ', tag: 'Word', dest: 'vocab',
+      { id: 'h2_bi', skill: 'reading', word: '比', pinyin: 'bǐ', dest: 'vocab',
         note: 'Picked 从 (cóng, from) — 比 (bǐ) compares two things: 今天比昨天冷 (jīntiān bǐ zuótiān lěng).' }
     ],
     initialSent: { h2_danshi: true, h2_guo: false, h2_bi: false }
@@ -625,17 +633,17 @@ var TESTME_LAST_QUIZZES = {
     level: 3,
     elapsedSec: 160,
     skills: [
-      { id: 'listening', name: 'Listening', correct: 2, total: 2 },
-      { id: 'reading', name: 'Reading & Vocab', correct: 2, total: 3 },
-      { id: 'grammar', name: 'Grammar & Order', correct: 2, total: 3 },
-      { id: 'chars', name: 'Chars & Writing', correct: 1, total: 2 }
+      { id: 'listening', total: 2 },
+      { id: 'reading', total: 3 },
+      { id: 'grammar', total: 3 },
+      { id: 'chars', total: 2 }
     ],
     missed: [
-      { id: 'huozhe', skill: 'grammar', word: '或者', pinyin: 'huòzhě', tag: 'Grammar', grammarId: 'G3-029', dest: 'retest',
+      { id: 'huozhe', skill: 'grammar', word: '或者', pinyin: 'huòzhě', grammarId: 'G3-029', dest: 'retest',
         note: 'Picked 还是 (háishi) — 或者 (huòzhě) links alternatives in statements; 还是 (háishi) is for choice questions.' },
-      { id: 'jing', skill: 'chars', word: '净', pinyin: 'jìng', tag: 'Character', dest: 'writing',
+      { id: 'jing', skill: 'chars', word: '净', pinyin: 'jìng', dest: 'writing',
         note: 'Picked 静 (jìng, quiet) — 干净 (gānjìng, clean) uses 净 (jìng, ice radical 冫 liǎngdiǎnshuǐ).' },
-      { id: 'jueding', skill: 'reading', word: '决定', pinyin: 'juédìng', tag: 'Word', dest: 'vocab',
+      { id: 'jueding', skill: 'reading', word: '决定', pinyin: 'juédìng', dest: 'vocab',
         note: 'Picked 解决 (jiějué, to solve) — 决定 (juédìng) means "to decide" on an action.' }
     ],
     initialSent: { huozhe: true, jing: false, jueding: false }
@@ -901,6 +909,35 @@ function testMeQuizQuestions(level, skills) {
     return !!skills[q.skill];
   });
 }
+// The Quick Quiz just taken, from the last-quiz fixture of its level (TESTME_LAST_QUIZZES) cut to what the hub
+// handed over: `size` questions spread over the ticked skills (at least one each, the rest in the fixture's
+// proportions), the fixture's misses of those skills only, and the time scaled to the size.
+function testMeQuizResult(level, size, skills) {
+  var base = TESTME_LAST_QUIZZES[level];
+  var on = base.skills.filter(function (sk) { return skills[sk.id]; });
+  if (!on.length) throw new Error('Quick Quiz result with no ticked skill at HSK ' + level);
+  if (size < on.length) throw new Error('A ' + size + '-question quiz cannot cover ' + on.length + ' skills');
+  var weight = on.reduce(function (sum, sk) { return sum + sk.total; }, 0);
+  var spare = Math.max(0, size - on.length);
+  var share = on.map(function (sk) { return spare * sk.total / weight; });
+  var totals = share.map(function (x) { return 1 + Math.floor(x); });
+  var left = size - totals.reduce(function (a, b) { return a + b; }, 0);
+  share.map(function (x, i) { return { i: i, r: x - Math.floor(x) }; })
+    .sort(function (a, b) { return b.r - a.r || a.i - b.i; })
+    .slice(0, left).forEach(function (x) { totals[x.i] += 1; });
+  var labels = {};
+  testMeSkillDefs(level).forEach(function (d) { labels[d.id] = d.label; });
+  var missed = base.missed.filter(function (m) { return skills[m.skill]; })
+    .map(function (m) { return Object.assign({ tag: labels[m.skill] }, m); });
+  return {
+    elapsedSec: Math.round(base.elapsedSec * size / 10),
+    skills: on.map(function (sk, i) {
+      var wrong = Math.min(totals[i], missed.filter(function (m) { return m.skill === sk.id; }).length);
+      return { id: sk.id, name: labels[sk.id], correct: totals[i] - wrong, total: totals[i] };
+    }),
+    missed: missed
+  };
+}
 // The Quick Quiz screens in order, keeping only those with a ticked skill: the question set (TestMeQuiz), the
 // sentence/grammar item (TestMeFeedback, skill 'grammar') and the listening item (TestMeListen); then the results.
 function testMeQuizFlow(level, skills) {
@@ -961,8 +998,7 @@ function hubSkillIds(level, skills) {
 class Component extends DCLogic {
   constructor(p) {
     super(p);
-    var initLevel = testMeReadLevel();
-    if (initLevel > HIGHEST_UNLOCKED) initLevel = HIGHEST_UNLOCKED;
+    var initLevel = testMeReadLevel(); // already 1..HIGHEST_UNLOCKED
     this.unwatchLevel = null;
     this.unwatchLength = null;
     this.state = {
@@ -992,41 +1028,34 @@ class Component extends DCLogic {
     };
     this.startQuiz = () => {
       var lv = this.unlockedLevel();
-      writeSession('testMe.level', lv);
       writeSession('testMe.quizSize', this.state.size);
       writeSession('testMe.skills', hubSkillIds(lv, this.state.skills));
     };
     this.openRetest = () => {
-      writeSession('testMe.level', this.unlockedLevel());
       writeSession('testMe.quizSize', this.state.size);
       writeSession('testMe.skills', null); // a retest or the last quiz is not filtered by the toggles
     };
     this.openLastQuiz = () => {
-      writeSession('testMe.level', this.unlockedLevel());
       writeSession('testMe.quizSize', 10);
       writeSession('testMe.skills', null); // a retest or the last quiz is not filtered by the toggles
     };
     this.startMock = () => {
-      writeSession('testMe.level', this.unlockedLevel());
       writeSession('testMe.mockLength', this.state.mockLength);
     };
     this.openLastMock = () => {
-      writeSession('testMe.level', this.unlockedLevel());
       writeSession('testMe.mockLength', this.state.mockLength);
-    };
-    this.startSpeaking = () => {
-      writeSession('testMe.level', this.unlockedLevel());
     };
   }
   // The level the hub's buttons start: the shown level, or the learner's own while a locked level is only previewed.
   unlockedLevel() {
     return this.state.level > HIGHEST_UNLOCKED ? testMeReadLevel() : this.state.level;
   }
-  // A level change keeps the learner's skill ticks: toggles both levels have stay as they were, new ones start on.
+  // Shows `level` (or previews a locked one). When the learner's level changes, the quiz starts with every skill on,
+  // as on a fresh visit: writeProfileLevel has cleared testMe.skills, so open and closed screens agree. Previewing a
+  // locked level, or coming back from it, keeps the ticks.
   applyLevel(level) {
     var open = level > HIGHEST_UNLOCKED ? testMeReadLevel() : level;
-    var skills = hubSkillsFor(open, this.state.skills, false);
-    writeSession('testMe.skills', hubSkillIds(open, skills));
+    var skills = open === this.unlockedLevel() ? this.state.skills : hubSkillsFor(open, {}, false);
     this.setState({ level: level, skills: skills });
   }
   componentDidMount() {
@@ -1067,7 +1096,9 @@ class Component extends DCLogic {
     var lastLv = levelById(lastMock.level);
     var lastTotal = lastMock.sections.reduce(function (sum, s) { return sum + s.score; }, 0);
     var lastTone = resultTone(lastPassBp, lastTotal);
-    var lastQuiz = TESTME_LAST_QUIZZES[unlockedLv];
+    var allSkills = {};
+    testMeSkillDefs(unlockedLv).forEach(function (d) { allSkills[d.id] = true; });
+    var lastQuiz = testMeQuizResult(unlockedLv, 10, allSkills); // the last quiz: 10 questions, every skill
     var lqCorrect = 0, lqTotal = 0;
     lastQuiz.skills.forEach(function (sk) { lqCorrect += sk.correct; lqTotal += sk.total; });
     var lqPct = Math.round((lqCorrect / lqTotal) * 100);
@@ -1181,8 +1212,7 @@ class Component extends DCLogic {
       noSpeakingTest: !sp.hasTest,
       speakingTitle: speakingTitle,
       speakingSummary: speakingSummary(sp, lvObj.level),
-      speakingNote: speakingNote,
-      startSpeaking: this.startSpeaking
+      speakingNote: speakingNote
     };
   }
 }

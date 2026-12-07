@@ -855,10 +855,9 @@ function listeningClipById(id) {
 }
 
 // @unit listeningClipIdFrom
-// The clip handed over in listening.clip, if it belongs to the Listening level; otherwise the level's first clip, so a
-// screen opened at HSK 1 never shows an HSK 3 clip.
-function listeningClipIdFrom(v) {
-  var level = listeningLevelFrom(readSession('listening.level'));
+// The clip handed over in listening.clip, if it belongs to `level` (the Listening level the screen renders); otherwise
+// the level's first clip, so a screen opened at HSK 1 never shows an HSK 3 clip.
+function listeningClipIdFrom(v, level) {
   var ok = typeof v === 'string' && Object.prototype.hasOwnProperty.call(LISTENING_CLIPS, v) && LISTENING_CLIPS[v].level === level;
   return ok ? v : listeningClipsForLevel(level)[0].id;
 }
@@ -883,7 +882,8 @@ function listeningClipsForLevel(level) {
 }
 
 // @unit listeningLevelFrom
-// The level picked on the Listening hub (listening.level), valid only if unlocked; else the profile level.
+// The app-wide level as Listening reads it (listening.level, written only by writeProfileLevel), valid only if
+// unlocked; else the profile level.
 function listeningLevelFrom(v) {
   return typeof v === 'number' && v >= 1 && v <= HIGHEST_UNLOCKED && Math.floor(v) === v ? v : PROFILE_LEVEL;
 }

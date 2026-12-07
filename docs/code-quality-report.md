@@ -1477,3 +1477,170 @@ The product owner's rule for this round: picking HSK 1 anywhere keeps the whole 
 | S54 | `testMeSectionDeadline(minutes, startedAgoSec, now)` in `testme.js` replaces the 22 typed copies of the deadline arithmetic. Each of the 11 timed mock screens has one `stateFor(lv, len[, del], now)` used by both the constructor and `resetFor`, which also fixes Essay, WriteSentence and Order keeping the old level's draft or order after a level change. |
 | C39 | `decl_end()` skips `/* */` comments and regex literals (so `/'/g` no longer swallows the rest of a script) and raises instead of deleting to the end when a string or bracket is left open. `strip()` removes only as many comment lines above a stale copy as the unit's master starts with, so a section heading above it stays. |
 | L20 | The Player hands over the deepest transcript layer shown (`listening.transcriptStage`, read through `listeningTranscriptStageFrom`), the Quiz puts it in the attempt, and Review's rating now reaches **Hard**. `PRIOR_SRS` uses the §6.2 fixture comment, and `docs/code-standards.md` no longer cites `EXAM_MODE`. |
+
+## Round 10 (app-wide level, shared deadline, quiz results: commits `0b627d5`, `d7bfd7f`, `5850537`, `75cc4fa`)
+
+Scope: `git diff c8891e0..75cc4fa`. Audio blob-id swaps in `d7bfd7f` were not reviewed. Checked against `docs/code-standards.md` §6 rules 1, 2, 5, 6 and 7, and against the claims in "Round 10: coordinator fixes" above and in the `75cc4fa` commit message (breaker round 10: M2, M3, M4). Findings new in this round are marked **(new, r10)**. Findings from earlier rounds were not re-audited, except the four that round 10 claims to fix.
+
+Method (scripts in the scratchpad, not committed):
+- **Repo checks:** `python3 scripts/passrule.py --check design/*.dc.html` exits 0, and `python3 scripts/dc_check.py design/*.dc.html` reports all 52 screens `ok`.
+- **Mount sweep:** every screen was evaluated in Node with a stub `DCLogic`, a shared fake `localStorage` with per-screen `storage` events, fake timers and a fake clock. At HSK 1, 2 and 3, all 52 screens mount and render (156 renders) with no `undefined`, `NaN` or `[object Object]`. Each set was then switched one level up from the Writing hub with every screen open, re-rendered with no errors, and unmounted with no listener left.
+- **Level switches with screens closed:** switches were also run with the reading screen not mounted, and then compared with a fresh mount on a clean store at the new level. The canvas check in the coordinator's table does not cover this case.
+- **Timed mock screens:** on all 11 timed mock screens and 4 level pairs (3→1, 1→2, 2→3, 3→2), the state was changed (draft text, picked answer, index), the level was switched, and the result was compared with a fresh mount. State, render and deadline span match, apart from the clock.
+- **Quick Quiz units:** `testMeQuizResult` and `testMeQuizSampleNum` were run for every level, every non-empty skill set, and sizes 5/10/20. Smaller sizes were run as an edge case.
+- **Listening:** the L20 path was walked from Player stage 3, through `listening.transcriptStage` and the Quiz attempt, to Review's `maxTranscriptStage`.
+- **Sync script:** `passrule.strip()` and `main(['--check', …])` were run on hand-made samples: a regex with a quote, a heading above a stale copy, a stale copy with a longer or shorter comment than its master, an unterminated `/*`, a `var` with no `;` before an expression statement, and an open bracket.
+- **Stale comments:** the screens were searched for comment lines that belonged to a `c8891e0` master and appear in no current master.
+
+### Round 10 summary
+
+| | Fixed | Partly fixed | Still open | Total |
+|---|---|---|---|---|
+| Claims in "Round 10: coordinator fixes" (level lock, S54, C39, L20) | 2 (S54, L20) | 2 (level lock, C39) | 0 | 4 |
+| Breaker round-10 fixes in `75cc4fa` (M2, M3, M4) | 3 | 0 | 0 | 3 |
+| New in round 10 | | | 8 (1 Medium, 7 Low) | 8 |
+
+The round holds up well when run. Each of the 8 level menus calls `writeProfileLevel`, and with every screen open a switch lands every screen where a fresh mount would. The 11 timed screens have one `stateFor` each, and `testMeSectionDeadline` gives the same span as before. A Quick Quiz result adds up to the size picked, its misses match its wrong answers, and the last sample reads `N / N` for every skill set. The Hard rating can now be reached.
+
+Two problems stand out:
+- **C41:** `writeProfileLevel` does not clear `testMe.skills`. A Test Me screen that was not open during a level switch therefore drops a skill the learner never turned off. This is C37 again, outside the canvas.
+- **C42:** the new comment-line rule in `strip()` already left the retired `VOCAB_SAVED_WORDS` comment orphaned in two screens. It also still deletes the rest of a script in two cases.
+
+### Round-10 claims: disposition
+
+| Claim | Verdict | Evidence |
+|---|---|---|
+| Level lock: every level menu goes through `writeProfileLevel` | **Partly fixed** | All 8 pickers call it (`Listening:1151`, `Vocabulary:1608`, `Writing:347`, `WritingChoose:635`, `TalkToMe:465`, `TestMe:1087`, `ProfileLevels:227`, `OnboardingLevel:268`). With all screens open, a switch matches a fresh mount. With the Test Me screens closed it does not (C41). 39 other writes of a section level key remain in 16 screens (S59). |
+| S54: one deadline unit, one `stateFor` | **Fixed** | `testMeSectionDeadline` (`testme.js:454`) is used by all 11 screens. After a level change, state equals a fresh mount on every screen and every level pair. Each screen still types its own 4-line `resetFor` (accepted for the prototype). |
+| C39: `decl_end` skips comments and regexes, raises on an open string or bracket, and keeps headings | **Partly fixed** | `/'/g` inside a stale copy no longer swallows the script, and an open bracket raises. Headings are kept only when the copy's comment is exactly as long as the master's. A retired name keeps none of its comment. Two depth-0 cases still delete to the end (C42). |
+| L20: Hard rating reachable, `PRIOR_SRS` comment form | **Fixed** | Three `nextStage()` calls on the Player write `{ clipId: 'hsk1-rest', max: 3 }`. The next Quiz answer writes `maxTranscriptStage: 3`, and the Review's attempt carries 3. `PRIOR_SRS` uses the §6.2 form (`ListeningReview:1066`). |
+| M2 (`75cc4fa`): Quick Quiz results follow size and skills | **Fixed** | Over 3 levels × 15 skill sets × sizes 5/10/20: totals equal the size, `total − correct` equals the misses, sample numbers increase, and the last one is `N / N`. At size 10 with every skill, the derived result equals the old fixture on all 3 levels. |
+| M3: Profile's mock card follows the level | **Fixed** | `Profile:553` reads `TESTME_LAST_MOCKS[cur.level]`, and `cur` is capped at `HIGHEST_UNLOCKED` (`:524`), so the lookup cannot miss. |
+| M4: Saved list per level | **Fixed** | `VOCAB_SAVED_WORDS_BY_LEVEL[st.level]` (`Vocabulary:1663`). `vocabWordPickFrom(val, level)` resolves saved picks only in that level's list. The data duplicates the catalogue (S58). |
+
+### New findings (r10)
+
+#### C41 · Medium · (new, r10) `writeProfileLevel` keeps `testMe.skills`, so a Test Me screen opened after a level switch drops a skill the learner never turned off
+`writeProfileLevel` (`passrule.py:117`, cleared list at `:122-123`) clears every level-bound pick except `testMe.skills`. `testMe.skills` holds toggle ids, and the ids differ by level: HSK 1–2 have `pinyin`, HSK 3 has `chars`. Only the TestMe hub re-derives the ticks on a level change (`applyLevel`), and only while it is mounted.
+- **Run in Node:** on HSK 3, **Start quiz** with every skill writes `["reading","grammar","listening","chars"]`. Close the hub and pick HSK 1 on the Vocabulary hub. A fresh TestMe hub then shows **Pinyin & Tones** off (`TestMe:974`, `absentIsOff`), and a fresh TestMeQuiz reads `{ reading, grammar, listening }` (`TestMeQuiz:642`). The bán question is missing, and Results has no Pinyin row.
+- **The coordinator's check misses it:** a clean store at HSK 1 shows all four on. The canvas check passes only because the open hub rewrites the key.
+- **Rules:** §6.2 says a destination never ignores a pick, and here it applies a pick the learner never made. The rule in `docs/account.md` is that a level change clears "the picks that name one level's content".
+
+**Fix:** add `'testMe.skills'` to the list `writeProfileLevel` clears, so the next screen starts with every skill on. Also add it to the unit comment and to the cleared-keys list in `docs/account.md` (line 135).
+
+#### C42 · Low · (new, r10) The comment rule in `strip()` orphans comments and eats headings, and `decl_end()` can still delete to the end
+`MASTER_COMMENT_LINES` (`passrule.py:319`) counts the comment lines of the **current** master. `strip()` (`:429`) removes that many lines above a stale copy, whatever the copy's own comment is.
+- **Orphaned in the repo now:**
+  - **Where:** `VOCAB_SAVED_WORDS` was retired this round. A retired name is not in `MASTER_COMMENT_LINES`, so its count is 0, and its comment `// Saved words from Talk To Me & Test Me (菜单 uses HSK 3 classifier 张 from G3-012).` stayed behind at `Vocabulary.dc.html:1469` and `VocabularyLearn.dc.html:840`.
+  - **Effect:** it now sits above unrelated code (`STATUS_META`, `BASE_AUDIO_MS`), and `--check` passes.
+- **Sample, a heading eaten:** in `// Formatters\nfunction fmtDuration(s) {…}`, the copy has no comment and the master has one line, so the heading is removed. A 1-line comment above an old `writeProfileLevel` copy takes up to 4 more lines with it, because the master now has 5.
+- **Sample, a comment left behind:** a copy with a 4-line comment whose master has 2 (`listeningClipIdFrom`) leaves 2 stale lines.
+- **Sample, deleted to the end:** `var LEVELS = 1 /* oops` (unterminated comment) returns `len(code)` and deletes the rest of the script. An unterminated regex at depth 0 does the same. The docstring says "Raises … rather than delete the rest".
+- **Sample, an expression statement deleted:** `var LEVELS = [1,2]\nwindow.keepMe = 5;` deletes `window.keepMe = 5;`. `NEXT_TOP` (`:414`) matches only declarations and comments.
+- **Sample, a bare traceback:** the new `ValueError` comes out as a traceback that does not name the file being synced.
+
+**Fix:**
+- Remove the contiguous `//` block directly above a stale copy, stopping at a blank line, for retired names too. Have sync keep a blank line between a section heading and the code under it.
+- In `decl_end()`, raise on every `break` path.
+- End a `var` with no `;` at any column-0 line that does not continue an expression.
+- Catch `ValueError` in `main` and print the file.
+- Then delete the two orphan lines.
+
+#### S56 · Low · (new, r10) Quick Quiz sample numbering lives in three places
+- **Two copies of the flow order:** `testMeQuizSampleNum` (`testme.js:751`) rebuilds the order `TestMeQuiz` → `TestMeFeedback` (grammar) → `TestMeListen` (listening), which `testMeQuizFlow` (`:764`) already defines. A change to one does not reach the other.
+- **Typed in TestMeListen:** it does not call the unit, and types `progressText: st.quizSize + ' / ' + st.quizSize` (`TestMeListen:801`). Opened in the canvas with Listening off, it reads `10 / 10`, while the unit would give `1`.
+- **Redundant guard in TestMeFeedback:** `st.skills.grammar ? testMeQuizSampleNum(…) : 1` (`TestMeFeedback:704`) repeats the unit's own "not in this flow → index + 1" branch.
+
+**Fix:** build the sample list from `testMeQuizFlow(level, skills)`, expanding `TestMeQuiz` to its question count. Call the unit in TestMeListen, and drop the guard.
+
+#### S57 · Low · (new, r10) `TESTME_LAST_QUIZZES` types values the new unit derives, and the hub still reads the typed ones
+- **`correct` is typed but no longer used for Results:** `testMeQuizResult` (`testme.js:724`) computes `correct` as `total − misses of that skill`, and ignores the typed `correct`. The TestMe hub's **Last quiz** card still sums the typed `correct` (`TestMe:1072`). The two agree today: all 3 levels were checked at size 10 with every skill.
+- **Skill names copied by hand:** each skill's `name` is a hand copy of the `TESTME_QUIZ_SKILLS` label for the same `id`. The labels match today.
+- **A third label set:** each miss carries a display `tag` as well as `skill`. `h2_guo` (`:322`) is tagged `Character` but filed under skill `pinyin`, so Results shows a "Character" miss inside the Pinyin & Tones row. This is the display-text keying that S53 removed.
+
+**Rule:** §6.1 (one source) and C5 (derived values are not typed).
+
+**Fix:**
+- Drop `name` and `correct` from the fixture, and take the label from `testMeSkillDefs(level)`.
+- Have the hub card call `testMeQuizResult(lv, 10, allSkills)`.
+- Derive `tag` from `skill` (or document why they differ), and decide whether 过 is a `reading` miss at HSK 2.
+
+#### S58 · Low · (new, r10) The per-level Saved list copies catalogue records, and `vocabWordPickFrom` checks the level only for saved picks
+- **Catalogue copies:** `VOCAB_SAVED_WORDS_BY_LEVEL` (`vocabulary.js:453`) types full word records. Three of the six new ones duplicate `VOCAB_CATALOG_BY_LEVEL` entries field for field (14 shared fields, all equal): 饺子 (`:456` / `:197`), 准备 (`:476` / `:265`) and 介绍 (`:488` / `:209`). A fix to either copy silently diverges.
+- **Inconsistent level check:**
+  - `vocabWordPickFrom(val, level)` (`:1055`) now ties saved picks to `level`, but still accepts a browse pick of any level (`{ word: '谢谢', level: 1, source: 'browse' }` resolves at HSK 3).
+  - `vocabReviewFocusFrom` rejects a pick whose `level` is not the current level.
+  - The browse pick is cleared on a level change, so this is reachable only through stale storage.
+- **Unclear error:** `VOCAB_SAVED_WORDS_BY_LEVEL[level]` is read before `val` is validated, so a level without content fails as `Cannot read properties of undefined (reading 'filter')` rather than a named error.
+
+**Fix:**
+- Store saved entries as `{ word, level, source, sourceLabel }`, resolve them through `vocabLookupCatalogWord`, and keep full data only for words outside the HSK 1–3 catalogue (辣).
+- Reject a browse pick whose `level` is not the current level.
+- Throw a named error when the level has no saved list.
+
+#### S59 · Low · (new, r10) 39 direct writes of section level keys remain next to the one level writer
+`writeProfileLevel` is meant to be the single path for a level, but 16 screens still write `writing.level` (19), `vocabulary.level` (12), `testMe.level` (7) or `listening.level` (1) themselves, on navigation. Examples: `Vocabulary:1505-1514`, `WritingChoose:552-611`, `TestMe:995-1018`, `Listening:1195`, `VocabularyQuiz:708`.
+- **Always redundant today:** each screen's `state.level` follows its key, and the TestMe preview writes `unlockedLevel()`. So every such write stores the value already there, or the value the reader would fall back to anyway.
+- **A second, unguarded path:** these writes bypass the clearing in `writeProfileLevel`. If a screen's `state.level` ever drifts, for example in a future preview mode, the sections split without any picks being cleared.
+- **Rules:** §6.5 (remove what no longer feeds anything) and §6.2 (one writer per handed-over key).
+
+**Fix:** delete them, and let `--check` fail on `writeSession('<section>.level'` outside `writeProfileLevel`. The Listening clip tap needs no level write either, because every listed clip has the current level.
+
+#### R19 · Low · (new, r10) Spec and comments still describe per-hub levels
+- **Listening spec:** `docs/listening.md:52` says `listening.level` is "the level picked on the hub, also written with each clip tap". It is now the app-wide level written by `writeProfileLevel`.
+- **Listening unit:** `listening.js:860` says "The level picked on the Listening hub" above `listeningLevelFrom`.
+- **Account spec:** `docs/account.md:135` lists the cleared keys without `testMe.skills` (C41).
+- **Round-10 claim:** the C39 entry in "Round 10: coordinator fixes" claims that "a section heading above it stays", which does not hold (C42).
+
+**Fix:** reword these lines to the app-wide rule, and correct the cleared-key list once C41 is fixed.
+
+#### L21 · Low · (new, r10) Small leftovers in the new code
+- **One rule, two places:** `attemptFor` re-validates the stage with `[1, 2, 3].indexOf(a.maxTranscriptStage)` (`ListeningReview:1072`), a second copy of the domain that `listeningTranscriptStageFrom` (`listening.js:843`) owns. Call the unit instead: `listeningTranscriptStageFrom({ clipId: clip.id, max: a.maxTranscriptStage }, clip.id)`.
+- **Redundant render key and lookup:** Profile renders `takeMockLabel: cur.label` (`Profile:596`) next to `curLabel`, which is the same value. `mockLv = levelById(lastMock.level)` (`:554`) is always `cur` now that the card follows the level.
+- **Hidden dependency:**
+  - **The reader:** `listeningClipIdFrom(v)` (`listening.js:834`) reads `listening.level` from storage inside itself.
+  - **The pattern:** its siblings take the level as an argument (`vocabReviewFocusFrom(val, level)`, `vocabWordPickFrom(val, level)`).
+  - **Fix:** take `level` as a parameter, so the three Listening screens pass the level they render.
+
+#### Nits (not counted)
+- **Clearing order:** `writeProfileLevel` clears the picks before it writes the level keys. So a mounted ListeningPlayer, Quiz and Review first re-resolve the clip on the **old** level, and a mounted VocabularyLearn resets twice (`resetSession` at HSK 3, then again). Writing the level keys first removes the transient step.
+- **PROFILE_LEVEL formula typed again:** `Math.min(profileLevelFrom(v), HIGHEST_UNLOCKED)` appears again in `writeProfileLevel`, `Profile:524` and `ProfileLevels:242`. A `profileOpenLevel(v)` unit would hold it once.
+- **Unchecked size:**
+  - **Precondition:** `testMeQuizResult` and `testMeQuizSampleNum` assume that `size` is at least the number of ticked skills or samples.
+  - **What breaks:** with size 1–4, the totals exceed the size and sample numbers exceed `N`.
+  - **Why it is a nit:** `QUIZ_SIZES` is `[5, 10, 20]`, so this is unreachable. Throw on a smaller size rather than leave it implicit.
+- **Pessimistic small quiz:** a size-5 quiz keeps all of the fixture's misses. HSK 3 with every skill therefore scores 2/5 (40%), where size 10 scores 7/10. This is a product choice, but worth a line in `docs/test-me.md`.
+- **Stroke reset outside `stateFor`:** WriteChar resets `strokesByIdx` in both the constructor and `resetFor`, outside `stateFor`.
+- **Dead clamp, carried over from r9b:** the TestMe hub constructor still clamps `testMeReadLevel()` to `HIGHEST_UNLOCKED` (`TestMe:965`).
+
+### Which new duplications are acceptable
+
+| Duplicated thing | Copies | Prototype verdict | Real app |
+|---|---|---|---|
+| Section level writes outside `writeProfileLevel` | 39 in 16 screens | **Fix now (S59)**: delete | one `profile.level` store |
+| Saved words that copy catalogue records | 3 records × 14 fields | Fix with S58 | `user_vocab` rows referencing `words` |
+| Quick Quiz flow order (`testMeQuizFlow`, `testMeQuizSampleNum`, TestMeListen) | 3 | Fix with S56 | one quiz session |
+| Typed `name` / `correct` in `TESTME_LAST_QUIZZES` | 3 levels × 4 skills | Fix with S57 | derived from the attempt |
+| `TESTME_LAST_MOCKS` and `VOCAB_LEVEL_PROGRESS` synced into Profile | 1 master each, synced | Acceptable (§6.1) | `data/` + API |
+| `resetFor` body in the 11 timed mock screens | 11 × 4 lines | Acceptable for the prototype | `useCountdown` |
+
+**Fix now, in order:**
+1. **C41:** clear `testMe.skills` in `writeProfileLevel`.
+2. **C42:** make `strip()` remove only the copy's own comment block, and make `decl_end()` raise on every unknown end. Delete the two orphan comment lines.
+3. **S59:** delete the 39 redundant level writes and add the `--check` rule.
+4. **S56, S57, S58:** derive the sample list from the flow and the quiz scores from the misses, and make the saved words catalogue references.
+5. **R19, L21:** update the comments and specs, and tidy the Listening and Profile leftovers.
+
+### Round 10b: coordinator fixes (2026-12-07)
+
+| Finding | Fix |
+|---|---|
+| C41 | `writeProfileLevel` also clears `testMe.skills`. The open TestMe hub no longer carries ticks across a level change either: `applyLevel` starts every skill on when the learner's level changes and keeps the ticks only for a locked preview and the way back from it, so open and closed screens agree. The switch test now leaves stale `testMe.skills` and `listening.transcriptStage` behind at every start level and passes for all six level pairs from all 8 pickers (it fails 40 checks per pair on the previous code). |
+| C42 | `strip()` removes the whole `//` block directly above a stale copy, up to a blank line or code, retired names included; `MASTER_COMMENT_LINES` is gone. `decl_end()` raises on an unterminated comment or regex as well as an open string or bracket, and a `var` with no `;` ends at any column-0 line that starts a new statement (`starts_statement`), so `window.keepMe = 5;` survives. `main` names the file when it raises. The two orphaned `VOCAB_SAVED_WORDS` comments are deleted, and no comment line from an old master is left in any screen (checked against every master since `c8891e0`). This corrects the round-10 claim that a heading directly above a copy stays: a heading must be separated from it by a blank line. |
+| S59 | The 39 section-level writes are deleted, with the handlers that did nothing else (`openQuiz`, `openChoose`, `openSentences`, `openReview`, `syncLevel` ×6, `startSpeaking`) and their render keys and bindings. `writeProfileLevel` writes the keys through `SECTION_LEVEL_KEYS`, and `--check` fails on a literal `writeSession('<section>.level'` anywhere (`LEVEL_WRITE`). |
+| S56 | `testMeQuizSampleNum` builds its sample list from `testMeQuizFlow` and throws when the size cannot hold the samples. TestMeListen calls it (and its progress bar now follows), and TestMeFeedback's guard is gone. |
+| S57 | `TESTME_LAST_QUIZZES` keeps only each skill's question count and the misses. `testMeQuizResult` derives `name` and miss `tag` from `testMeSkillDefs` and `correct` from the misses, and throws on a size smaller than the skill count. The hub's **Last quiz** card reads `testMeQuizResult(level, 10, every skill)` (8, 7 and 7 of 10, as before). 过 stays a Pinyin & Tones miss at HSK 2 (guó vs guò). |
+| S58 | 饺子, 准备 and 介绍 are stored as `{ word, level, source, sourceLabel }` and resolved by the new `vocabSavedWords(level)` through `vocabLookupCatalogWord`. `vocabSavedWords` throws a named error for a level with no list, and `vocabWordPickFrom` rejects a browse pick of another level. |
+| R19 | `docs/listening.md`, `listening.js` (`listeningLevelFrom`) and the writer columns for `vocabulary.level`, `writing.level` and `testMe.level` describe the single writer. `docs/account.md` lists `testMe.skills` and the `--check` rule. |
+| L21 | `attemptFor` validates the stage through `listeningTranscriptStageFrom`. `listeningClipIdFrom(v, level)` takes the level from its caller. Profile drops `takeMockLabel` and `mockLv`. |
+| Nits | `profileOpenLevel(v)` holds the capped-level formula (used by `PROFILE_LEVEL`, `writeProfileLevel`, Profile and ProfileLevels). `writeProfileLevel` writes the level keys before clearing. The TestMe hub's dead clamp is gone. `docs/test-me.md` records that a smaller quiz keeps the fixture's misses. Not changed: WriteChar's `strokesByIdx` reset (instance data, not state). |

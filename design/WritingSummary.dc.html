@@ -20,7 +20,7 @@ a{color:#5B4FD9}a:hover{color:#3F35A8}
 <span aria-hidden="true" style="position: absolute; z-index: -1; right: -70px; bottom: -40px; width: 300px; height: 300px; display: flex; align-items: center; justify-content: center; font-family: 'Ma Shan Zheng', 'Noto Sans SC', serif; font-size: 250px; line-height: 1; color: #6A5AE0; opacity: .22; transform: rotate(-8deg)">写</span>
 
 <header style="display: flex; align-items: center; gap: 12px; flex-shrink: 0">
-<a href="Writing.dc.html" onClick="{{syncLevel}}" aria-label="Back to Writing" style="width: 44px; height: 44px; border-radius: 22px; background: #FFFFFF; display: flex; align-items: center; justify-content: center; box-shadow: 0 2px 8px rgba(106,90,224,.12); flex-shrink: 0">
+<a href="Writing.dc.html" aria-label="Back to Writing" style="width: 44px; height: 44px; border-radius: 22px; background: #FFFFFF; display: flex; align-items: center; justify-content: center; box-shadow: 0 2px 8px rgba(106,90,224,.12); flex-shrink: 0">
 <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#2A2640" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"></path></svg>
 </a>
 <div style="flex-grow: 1; display: flex; flex-direction: column; gap: 6px">
@@ -103,8 +103,8 @@ a{color:#5B4FD9}a:hover{color:#3F35A8}
 <div style="display: flex; flex-direction: column; gap: 8px; flex-shrink: 0">
 <a href="WritingTrace.dc.html" onClick="{{practiseTricky}}" style="height: 50px; border-radius: 16px; background: #6A5AE0; color: #FFFFFF; text-decoration: none; display: flex; align-items: center; justify-content: center; font: 600 15px Inter, sans-serif; box-shadow: 0 8px 20px rgba(106,90,224,.24)">{{trickyCtaLabel}}</a>
 <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px">
-<a href="WritingSentence.dc.html" onClick="{{syncLevel}}" style="height: 44px; border-radius: 14px; background: rgba(255,255,255,.9); color: #5B4FD9; text-decoration: none; display: flex; align-items: center; justify-content: center; font: 600 13.5px Inter, sans-serif">Practise sentences</a>
-<a href="Writing.dc.html" onClick="{{syncLevel}}" style="height: 44px; border-radius: 14px; background: rgba(255,255,255,.9); color: #2A2640; text-decoration: none; display: flex; align-items: center; justify-content: center; font: 600 13.5px Inter, sans-serif">Back to Writing</a>
+<a href="WritingSentence.dc.html" style="height: 44px; border-radius: 14px; background: rgba(255,255,255,.9); color: #5B4FD9; text-decoration: none; display: flex; align-items: center; justify-content: center; font: 600 13.5px Inter, sans-serif">Practise sentences</a>
+<a href="Writing.dc.html" style="height: 44px; border-radius: 14px; background: rgba(255,255,255,.9); color: #2A2640; text-decoration: none; display: flex; align-items: center; justify-content: center; font: 600 13.5px Inter, sans-serif">Back to Writing</a>
 </div>
 </div>
 
@@ -129,9 +129,13 @@ var HIGHEST_UNLOCKED = 3;
 function profileLevelFrom(v) {
   return typeof v === 'number' && findLevel(v) ? v : 3;
 }
-// The level every section opens on: the learner's app-wide level (profile.level, see writeProfileLevel), capped at the
-// highest unlocked level.
-var PROFILE_LEVEL = Math.min(profileLevelFrom(readSession('profile.level')), HIGHEST_UNLOCKED);
+// The level the sections open on for a handed-over profile level: the learner's level capped at the highest unlocked
+// level (the prototype has content for HSK 1–3 only, so an onboarding pick of HSK 4+ opens them at HSK 3).
+function profileOpenLevel(v) {
+  return Math.min(profileLevelFrom(v), HIGHEST_UNLOCKED);
+}
+// The level every section opens on: the learner's app-wide level (profile.level, see writeProfileLevel), capped.
+var PROFILE_LEVEL = profileOpenLevel(readSession('profile.level'));
 function levelById(id) {
   var hit = LEVELS.find(function (l) { return l.level === id; });
   if (!hit) throw new Error('Unknown HSK level: ' + id);
@@ -367,12 +371,10 @@ class Component extends DCLogic {
     this.state = { level: session.level, char: session.char, queue: readSession('writing.queue'), filter: 'all', openChar: null };
     this.pickAll = () => this.setState({ filter: 'all' });
     this.pickTricky = () => this.setState({ filter: 'tricky' });
-    this.syncLevel = () => writeSession('writing.level', this.state.level);
     this.practiseTricky = () => {
       var recs = itemsForSession(this.state.level, writingQueueFrom(this.state.queue, this.state.level, this.state.char)).map(buildRecord);
       var tricky = recs.filter(function (r) { return r.isTricky; });
       var nextChar = tricky.length ? tricky[0].char : this.state.char;
-      writeSession('writing.level', this.state.level);
       writeSession('writing.queue', { level: this.state.level, chars: tricky.length ? tricky.map(function (r) { return r.char; }) : [nextChar] });
       writeSession('writing.char', nextChar);
     };
@@ -429,7 +431,6 @@ class Component extends DCLogic {
       trickyTabLabel: 'Tricky (' + trickyCount + ')',
       trickyCtaLabel: 'Practise ' + plural(trickyCount, 'tricky character', 'tricky characters'),
       practiseTricky: this.practiseTricky,
-      syncLevel: this.syncLevel,
       rows: rows,
       showAll: showAll, showTricky: !showAll,
       allBg: showAll ? '#FFFFFF' : 'transparent',

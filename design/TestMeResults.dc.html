@@ -158,9 +158,13 @@ var HIGHEST_UNLOCKED = 3;
 function profileLevelFrom(v) {
   return typeof v === 'number' && findLevel(v) ? v : 3;
 }
-// The level every section opens on: the learner's app-wide level (profile.level, see writeProfileLevel), capped at the
-// highest unlocked level.
-var PROFILE_LEVEL = Math.min(profileLevelFrom(readSession('profile.level')), HIGHEST_UNLOCKED);
+// The level the sections open on for a handed-over profile level: the learner's level capped at the highest unlocked
+// level (the prototype has content for HSK 1–3 only, so an onboarding pick of HSK 4+ opens them at HSK 3).
+function profileOpenLevel(v) {
+  return Math.min(profileLevelFrom(v), HIGHEST_UNLOCKED);
+}
+// The level every section opens on: the learner's app-wide level (profile.level, see writeProfileLevel), capped.
+var PROFILE_LEVEL = profileOpenLevel(readSession('profile.level'));
 function levelById(id) {
   var hit = LEVELS.find(function (l) { return l.level === id; });
   if (!hit) throw new Error('Unknown HSK level: ' + id);
@@ -304,20 +308,22 @@ var TESTME_ROUTE_LABELS = {
   writing: { idle: 'Add to Writing',     done: 'Added to Writing ✓',    name: 'Writing' },
   retest:  { idle: 'Add to Retest',      done: 'Added to Retest ✓',     name: 'Retest' }
 };
+// The learner's last Quick Quiz per level, as a 10-question quiz with every skill: how many questions each skill had
+// and what was missed (each miss under the skill it tests). Scores, labels and tags are derived by testMeQuizResult.
 var TESTME_LAST_QUIZZES = {
   1: {
     level: 1,
     elapsedSec: 115,
     skills: [
-      { id: 'listening', name: 'Listening', correct: 2, total: 2 },
-      { id: 'reading', name: 'Reading & Vocab', correct: 3, total: 3 },
-      { id: 'pinyin', name: 'Pinyin & Tones', correct: 2, total: 3 },
-      { id: 'grammar', name: 'Sentences', correct: 1, total: 2 }
+      { id: 'listening', total: 2 },
+      { id: 'reading', total: 3 },
+      { id: 'pinyin', total: 3 },
+      { id: 'grammar', total: 2 }
     ],
     missed: [
-      { id: 'h1_meiyou', skill: 'grammar', word: '没有', pinyin: 'méiyǒu', tag: 'Sentences', grammarId: 'G1-020', dest: 'retest',
+      { id: 'h1_meiyou', skill: 'grammar', word: '没有', pinyin: 'méiyǒu', grammarId: 'G1-020', dest: 'retest',
         note: 'Picked 不 (bù) — use 没有 (méiyǒu) to negate past actions like 昨天没有去 (zuótiān méiyǒu qù).' },
-      { id: 'h1_ban', skill: 'pinyin', word: '半', pinyin: 'bàn', tag: 'Pinyin & Tones', dest: 'vocab',
+      { id: 'h1_ban', skill: 'pinyin', word: '半', pinyin: 'bàn', dest: 'vocab',
         note: 'Picked 百 (bǎi, hundred) — 九点半 (jiǔ diǎn bàn) means half past nine.' }
     ],
     initialSent: { h1_meiyou: true, h1_ban: false }
@@ -326,17 +332,17 @@ var TESTME_LAST_QUIZZES = {
     level: 2,
     elapsedSec: 140,
     skills: [
-      { id: 'listening', name: 'Listening', correct: 2, total: 2 },
-      { id: 'reading', name: 'Reading & Vocab', correct: 2, total: 3 },
-      { id: 'pinyin', name: 'Pinyin & Tones', correct: 2, total: 3 },
-      { id: 'grammar', name: 'Sentences', correct: 1, total: 2 }
+      { id: 'listening', total: 2 },
+      { id: 'reading', total: 3 },
+      { id: 'pinyin', total: 3 },
+      { id: 'grammar', total: 2 }
     ],
     missed: [
-      { id: 'h2_danshi', skill: 'grammar', word: '但是', pinyin: 'dànshì', tag: 'Sentences', grammarId: 'G2-069', dest: 'retest',
+      { id: 'h2_danshi', skill: 'grammar', word: '但是', pinyin: 'dànshì', grammarId: 'G2-069', dest: 'retest',
         note: 'Picked 所以 (suǒyǐ) — 虽然 (suīrán, although) pairs with 但是 (dànshì, but).' },
-      { id: 'h2_guo', skill: 'pinyin', word: '过', pinyin: 'guò', tag: 'Character', dest: 'writing',
+      { id: 'h2_guo', skill: 'pinyin', word: '过', pinyin: 'guò', dest: 'writing',
         note: 'Picked 国 (guó, country) — 过年 (guònián) uses 过 (guò, HSK 2 handwriting).' },
-      { id: 'h2_bi', skill: 'reading', word: '比', pinyin: 'bǐ', tag: 'Word', dest: 'vocab',
+      { id: 'h2_bi', skill: 'reading', word: '比', pinyin: 'bǐ', dest: 'vocab',
         note: 'Picked 从 (cóng, from) — 比 (bǐ) compares two things: 今天比昨天冷 (jīntiān bǐ zuótiān lěng).' }
     ],
     initialSent: { h2_danshi: true, h2_guo: false, h2_bi: false }
@@ -345,17 +351,17 @@ var TESTME_LAST_QUIZZES = {
     level: 3,
     elapsedSec: 160,
     skills: [
-      { id: 'listening', name: 'Listening', correct: 2, total: 2 },
-      { id: 'reading', name: 'Reading & Vocab', correct: 2, total: 3 },
-      { id: 'grammar', name: 'Grammar & Order', correct: 2, total: 3 },
-      { id: 'chars', name: 'Chars & Writing', correct: 1, total: 2 }
+      { id: 'listening', total: 2 },
+      { id: 'reading', total: 3 },
+      { id: 'grammar', total: 3 },
+      { id: 'chars', total: 2 }
     ],
     missed: [
-      { id: 'huozhe', skill: 'grammar', word: '或者', pinyin: 'huòzhě', tag: 'Grammar', grammarId: 'G3-029', dest: 'retest',
+      { id: 'huozhe', skill: 'grammar', word: '或者', pinyin: 'huòzhě', grammarId: 'G3-029', dest: 'retest',
         note: 'Picked 还是 (háishi) — 或者 (huòzhě) links alternatives in statements; 还是 (háishi) is for choice questions.' },
-      { id: 'jing', skill: 'chars', word: '净', pinyin: 'jìng', tag: 'Character', dest: 'writing',
+      { id: 'jing', skill: 'chars', word: '净', pinyin: 'jìng', dest: 'writing',
         note: 'Picked 静 (jìng, quiet) — 干净 (gānjìng, clean) uses 净 (jìng, ice radical 冫 liǎngdiǎnshuǐ).' },
-      { id: 'jueding', skill: 'reading', word: '决定', pinyin: 'juédìng', tag: 'Word', dest: 'vocab',
+      { id: 'jueding', skill: 'reading', word: '决定', pinyin: 'juédìng', dest: 'vocab',
         note: 'Picked 解决 (jiějué, to solve) — 决定 (juédìng) means "to decide" on an action.' }
     ],
     initialSent: { huozhe: true, jing: false, jueding: false }
@@ -412,6 +418,7 @@ function testMeQuizResult(level, size, skills) {
   var base = TESTME_LAST_QUIZZES[level];
   var on = base.skills.filter(function (sk) { return skills[sk.id]; });
   if (!on.length) throw new Error('Quick Quiz result with no ticked skill at HSK ' + level);
+  if (size < on.length) throw new Error('A ' + size + '-question quiz cannot cover ' + on.length + ' skills');
   var weight = on.reduce(function (sum, sk) { return sum + sk.total; }, 0);
   var spare = Math.max(0, size - on.length);
   var share = on.map(function (sk) { return spare * sk.total / weight; });
@@ -420,12 +427,15 @@ function testMeQuizResult(level, size, skills) {
   share.map(function (x, i) { return { i: i, r: x - Math.floor(x) }; })
     .sort(function (a, b) { return b.r - a.r || a.i - b.i; })
     .slice(0, left).forEach(function (x) { totals[x.i] += 1; });
-  var missed = base.missed.filter(function (m) { return skills[m.skill]; });
+  var labels = {};
+  testMeSkillDefs(level).forEach(function (d) { labels[d.id] = d.label; });
+  var missed = base.missed.filter(function (m) { return skills[m.skill]; })
+    .map(function (m) { return Object.assign({ tag: labels[m.skill] }, m); });
   return {
     elapsedSec: Math.round(base.elapsedSec * size / 10),
     skills: on.map(function (sk, i) {
       var wrong = Math.min(totals[i], missed.filter(function (m) { return m.skill === sk.id; }).length);
-      return { id: sk.id, name: sk.name, correct: totals[i] - wrong, total: totals[i] };
+      return { id: sk.id, name: labels[sk.id], correct: totals[i] - wrong, total: totals[i] };
     }),
     missed: missed
   };

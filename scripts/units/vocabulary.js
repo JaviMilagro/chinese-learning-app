@@ -450,15 +450,11 @@ var VOCAB_CATALOG_BY_LEVEL = {
 // Words saved from Talk To Me and Test Me while practising each level (the level is app-wide: an HSK 1 learner sees
 // what the HSK 1 sections saved). HSK 1: 饺子 and 苹果 from Talk To Me feedback, 本 from the HSK 1 mock report;
 // HSK 2: 准备 and 运动 from Talk To Me feedback, 介绍 from the HSK 2 mock report; HSK 3 as before (菜单 uses the
-// HSK 3 classifier 张 from G3-012). A word keeps its own level badge.
+// HSK 3 classifier 张 from G3-012). A word keeps its own level badge. An entry with only word, level and source
+// is a word of the catalogue (read through vocabSavedWords); full records are kept only for words outside it.
 var VOCAB_SAVED_WORDS_BY_LEVEL = {
   1: [
-    {
-      word: '饺子', pinyin: 'jiǎozi', level: 1, alsoInLevels: [], meanings: ['dumpling'], pos: 'noun', measureWords: [], topic: 'Culture & Traditions',
-      source: 'talk', sourceLabel: 'From Talk To Me',
-      parts: [{ c: '饺', p: 'jiǎo', g: 'dumpling' }, { c: '子', p: 'zi', g: 'noun suffix' }],
-      exBefore: '我很喜欢吃', exAfter: '。', exPinyin: 'Wǒ hěn xǐhuan chī jiǎozi.', exEnglish: 'I really like eating dumplings.', sentAudio: true
-    },
+    { word: '饺子', level: 1, source: 'talk', sourceLabel: 'From Talk To Me' },
     {
       word: '苹果', pinyin: 'píngguǒ', level: 1, alsoInLevels: [], meanings: ['apple'], pos: 'noun', measureWords: ['个'], topic: 'Daily Life',
       source: 'talk', sourceLabel: 'From Talk To Me',
@@ -473,24 +469,14 @@ var VOCAB_SAVED_WORDS_BY_LEVEL = {
     }
   ],
   2: [
-    {
-      word: '准备', pinyin: 'zhǔnbèi', level: 2, alsoInLevels: [], meanings: ['to prepare; preparation'], pos: 'verb', measureWords: [], topic: 'Workplace',
-      source: 'talk', sourceLabel: 'From Talk To Me',
-      parts: [{ c: '准', p: 'zhǔn', g: 'exact, ready' }, { c: '备', p: 'bèi', g: 'prepare, equip' }],
-      exBefore: '我已经', exAfter: '好考试了。', exPinyin: 'Wǒ yǐjīng zhǔnbèi hǎo kǎoshì le.', exEnglish: 'I am already prepared for the exam.', sentAudio: true
-    },
+    { word: '准备', level: 2, source: 'talk', sourceLabel: 'From Talk To Me' },
     {
       word: '运动', pinyin: 'yùndòng', level: 2, alsoInLevels: [], meanings: ['to exercise; sport'], pos: 'verb / noun', measureWords: [], topic: 'Daily Life',
       source: 'talk', sourceLabel: 'From Talk To Me',
       parts: [{ c: '运', p: 'yùn', g: 'move, carry' }, { c: '动', p: 'dòng', g: 'move' }],
       exBefore: '你最喜欢什么', exAfter: '？', exPinyin: 'Nǐ zuì xǐhuan shénme yùndòng?', exEnglish: 'What sport do you like best?', sentAudio: true
     },
-    {
-      word: '介绍', pinyin: 'jièshào', level: 2, alsoInLevels: [], meanings: ['to introduce'], pos: 'verb', measureWords: [], topic: 'Basic Info',
-      source: 'test', sourceLabel: 'From Test Me',
-      parts: [{ c: '介', p: 'jiè', g: 'between, introduce' }, { c: '绍', p: 'shào', g: 'connect, introduce' }],
-      exBefore: '我来', exAfter: '一下我的朋友。', exPinyin: 'Wǒ lái jièshào yíxià wǒ de péngyou.', exEnglish: 'Let me introduce my friend.', sentAudio: true
-    }
+    { word: '介绍', level: 2, source: 'test', sourceLabel: 'From Test Me' }
   ],
   3: [
     {
@@ -1038,6 +1024,20 @@ var VOCAB_QUIZ_BY_LEVEL = {
 function vocabLevelFrom(val) {
   return (val === 1 || val === 2 || val === 3) ? val : PROFILE_LEVEL;
 }
+// @unit vocabSavedWords
+// The level's Saved list as full word records: catalogue words are looked up in VOCAB_CATALOG_BY_LEVEL (without
+// their study status), the rest are stored whole in VOCAB_SAVED_WORDS_BY_LEVEL.
+function vocabSavedWords(level) {
+  var list = VOCAB_SAVED_WORDS_BY_LEVEL[level];
+  if (!list) throw new Error('No saved-word list for HSK ' + level);
+  return list.map(function (sw) {
+    if (sw.parts) return sw;
+    var rec = Object.assign({}, vocabLookupCatalogWord(sw.level, sw.word), sw);
+    delete rec.status;
+    return rec;
+  });
+}
+
 // @unit vocabLookupCatalogWord
 function vocabLookupCatalogWord(level, word) {
   var list = VOCAB_CATALOG_BY_LEVEL[level];
@@ -1054,7 +1054,7 @@ function vocabLearnWords(level) {
 }
 // @unit vocabWordPickFrom
 function vocabWordPickFrom(val, level) {
-  var saved = VOCAB_SAVED_WORDS_BY_LEVEL[level];
+  var saved = vocabSavedWords(level);
   if (!val || typeof val !== 'object') return null;
   if (val.mode === 'saved') {
     var src = (val.source === 'talk' || val.source === 'test') ? val.source : 'all';
@@ -1065,7 +1065,8 @@ function vocabWordPickFrom(val, level) {
     var swHit = saved.find(function (sw) { return sw.word === val.word; });
     return swHit ? { mode: 'word', source: 'saved', level: swHit.level, words: [swHit] } : null;
   }
-  if (typeof val.word === 'string' && Object.prototype.hasOwnProperty.call(VOCAB_CATALOG_BY_LEVEL, val.level)) {
+  // A browse pick belongs to the level it was made at: a pick of another level is stale (the level is app-wide).
+  if (typeof val.word === 'string' && val.level === level && Object.prototype.hasOwnProperty.call(VOCAB_CATALOG_BY_LEVEL, val.level)) {
     var catHit = VOCAB_CATALOG_BY_LEVEL[val.level].find(function (w) { return w.word === val.word; });
     return catHit ? { mode: 'word', source: 'browse', level: val.level, words: [catHit] } : null;
   }

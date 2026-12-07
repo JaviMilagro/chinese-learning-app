@@ -32,7 +32,7 @@ a{color:#A8451B}a:hover{color:#863512}
 <span style="color: #6B6680">{{progressText}}</span>
 </div>
 <div style="height: 6px; border-radius: 3px; background: rgba(255,255,255,.72); overflow: hidden">
-<div style="width: 100%; height: 100%; background: #E07A4B; border-radius: 3px"></div>
+<div style="width: {{progressPct}}; height: 100%; background: #E07A4B; border-radius: 3px"></div>
 </div>
 </div>
 </header>
@@ -160,9 +160,13 @@ var HIGHEST_UNLOCKED = 3;
 function profileLevelFrom(v) {
   return typeof v === 'number' && findLevel(v) ? v : 3;
 }
-// The level every section opens on: the learner's app-wide level (profile.level, see writeProfileLevel), capped at the
-// highest unlocked level.
-var PROFILE_LEVEL = Math.min(profileLevelFrom(readSession('profile.level')), HIGHEST_UNLOCKED);
+// The level the sections open on for a handed-over profile level: the learner's level capped at the highest unlocked
+// level (the prototype has content for HSK 1–3 only, so an onboarding pick of HSK 4+ opens them at HSK 3).
+function profileOpenLevel(v) {
+  return Math.min(profileLevelFrom(v), HIGHEST_UNLOCKED);
+}
+// The level every section opens on: the learner's app-wide level (profile.level, see writeProfileLevel), capped.
+var PROFILE_LEVEL = profileOpenLevel(readSession('profile.level'));
 function levelById(id) {
   var hit = LEVELS.find(function (l) { return l.level === id; });
   if (!hit) throw new Error('Unknown HSK level: ' + id);
@@ -583,6 +587,21 @@ function testMeQuizQuestions(level, skills) {
     return !!skills[q.skill];
   });
 }
+// The prototype walks a few sample questions of a `size`-question quiz, in the order of testMeQuizFlow (the
+// TestMeQuiz set, then the grammar item, then the listening item, each only with its skill ticked). Sample `index` of
+// `file` gets an evenly spread question number, so the last sample shown is size / size, right before Results.
+function testMeQuizSampleNum(level, skills, size, file, index) {
+  var samples = [];
+  testMeQuizFlow(level, skills).forEach(function (screen) {
+    if (screen === 'TestMeResults.dc.html') return;
+    var count = screen === 'TestMeQuiz.dc.html' ? testMeQuizQuestions(level, skills).length : 1;
+    for (var i = 0; i < count; i++) samples.push(screen + '#' + i);
+  });
+  if (size < samples.length) throw new Error('A ' + size + '-question quiz cannot hold ' + samples.length + ' samples');
+  var at = samples.indexOf(file + '#' + index);
+  if (at === -1) return index + 1; // the screen is open outside this quiz's flow (canvas view): plain numbering
+  return Math.round((at + 1) * size / samples.length);
+}
 // The Quick Quiz screens in order, keeping only those with a ticked skill: the question set (TestMeQuiz), the
 // sentence/grammar item (TestMeFeedback, skill 'grammar') and the listening item (TestMeListen); then the results.
 function testMeQuizFlow(level, skills) {
@@ -795,10 +814,12 @@ class Component extends DCLogic {
     else if (st.sec > 0) { playStatus = 'Paused · tap to resume'; }
     else if (st.plays > 0) { playStatus = 'Tap to replay'; }
     var totalSec = st.slow ? Math.round(item.clipSec / SLOW_RATE) : item.clipSec;
+    var qNum = testMeQuizSampleNum(st.level, st.skills, st.quizSize, 'TestMeListen.dc.html', 0);
     return {
       prevHref: testMeQuizStep(st.level, st.skills, 'TestMeListen.dc.html', -1),
       levelLabel: levelById(st.level).label,
-      progressText: st.quizSize + ' / ' + st.quizSize,
+      progressText: qNum + ' / ' + st.quizSize,
+      progressPct: Math.round((qNum / st.quizSize) * 100) + '%',
       trBefore: item.trBefore,
       trKey: item.trKey,
       trAfter: item.trAfter,

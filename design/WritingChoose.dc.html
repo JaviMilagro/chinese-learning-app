@@ -20,7 +20,7 @@ a{color:#5B4FD9}a:hover{color:#3F35A8}
 <span aria-hidden="true" style="position: absolute; z-index: -1; right: -70px; bottom: -40px; width: 300px; height: 300px; display: flex; align-items: center; justify-content: center; font-family: 'Ma Shan Zheng', 'Noto Sans SC', serif; font-size: 250px; line-height: 1; color: #6A5AE0; opacity: .22; transform: rotate(-8deg)">写</span>
 
 <header style="position: relative; z-index: 10; display: flex; align-items: center; gap: 12px; flex-shrink: 0">
-<a href="Writing.dc.html" onClick="{{syncLevel}}" aria-label="Back to Writing" style="width: 44px; height: 44px; border-radius: 22px; background: #FFFFFF; border: 1px solid #DFD9F2; display: flex; align-items: center; justify-content: center; flex-shrink: 0">
+<a href="Writing.dc.html" aria-label="Back to Writing" style="width: 44px; height: 44px; border-radius: 22px; background: #FFFFFF; border: 1px solid #DFD9F2; display: flex; align-items: center; justify-content: center; flex-shrink: 0">
 <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#2A2640" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"></path></svg>
 </a>
 <div style="display: flex; flex-direction: column; flex-grow: 1">
@@ -291,27 +291,33 @@ var HIGHEST_UNLOCKED = 3;
 function profileLevelFrom(v) {
   return typeof v === 'number' && findLevel(v) ? v : 3;
 }
-// The level every section opens on: the learner's app-wide level (profile.level, see writeProfileLevel), capped at the
-// highest unlocked level.
-var PROFILE_LEVEL = Math.min(profileLevelFrom(readSession('profile.level')), HIGHEST_UNLOCKED);
+// The level the sections open on for a handed-over profile level: the learner's level capped at the highest unlocked
+// level (the prototype has content for HSK 1–3 only, so an onboarding pick of HSK 4+ opens them at HSK 3).
+function profileOpenLevel(v) {
+  return Math.min(profileLevelFrom(v), HIGHEST_UNLOCKED);
+}
+// The level every section opens on: the learner's app-wide level (profile.level, see writeProfileLevel), capped.
+var PROFILE_LEVEL = profileOpenLevel(readSession('profile.level'));
 // The learner's level is app-wide: every level pick (OnboardingLevel, ProfileLevels and the level menu of each section
-// hub) comes here. It is written to each section's level key (capped like PROFILE_LEVEL), so every open screen follows it
-// and stays on it until the learner picks another. When the level changes, the picks that name one level's content
-// (clip, attempt, transcript stage, character, writing queue, word, quiz result, review, Talk To Me topic) are cleared, so no screen keeps
-// showing the old level's item.
+// hub) comes here, and it is the only writer of the section level keys (passrule.py --check enforces it). Each key gets
+// the capped level, so every open screen follows it and stays on it until the learner picks another. When the level
+// changes, the picks that name one level's content are cleared afterwards (clip, attempt, transcript stage, character,
+// writing queue, word, quiz result, review, quiz skills, Talk To Me topic), so no screen keeps the old level's item.
 function writeProfileLevel(level) {
   var open = Math.min(level, HIGHEST_UNLOCKED);
-  var changed = open !== Math.min(profileLevelFrom(readSession('profile.level')), HIGHEST_UNLOCKED);
+  var changed = open !== profileOpenLevel(readSession('profile.level'));
   var session = readSession('talkToMe.session');
+  writeSession('profile.level', level);
+  SECTION_LEVEL_KEYS.forEach(function (k) { writeSession(k, open); });
   if (changed) {
     ['listening.clip', 'listening.attempt', 'listening.transcriptStage', 'writing.char', 'writing.queue', 'vocabulary.word',
-      'vocabulary.quizResult', 'vocabulary.reviewSession', 'vocabulary.reviewFocus'].forEach(function (k) { writeSession(k, null); });
+      'vocabulary.quizResult', 'vocabulary.reviewSession', 'vocabulary.reviewFocus', 'testMe.skills'].forEach(function (k) { writeSession(k, null); });
   }
-  writeSession('profile.level', level);
-  ['listening.level', 'vocabulary.level', 'writing.level', 'testMe.level'].forEach(function (k) { writeSession(k, open); });
   // The topic is kept when the same level is picked again (a conversation may be open), and dropped on a change.
   if (changed || !session || session.level !== open) writeSession('talkToMe.session', { level: open, topic: null });
 }
+// The section level keys, all written only by writeProfileLevel.
+var SECTION_LEVEL_KEYS = ['listening.level', 'vocabulary.level', 'writing.level', 'testMe.level'];
 function levelById(id) {
   var hit = LEVELS.find(function (l) { return l.level === id; });
   if (!hit) throw new Error('Unknown HSK level: ' + id);
@@ -549,17 +555,14 @@ class Component extends DCLogic {
         }
       });
       var nextLast = firstAdded || this.state.lastPicked || Object.keys(next)[0] || null;
-      writeSession('writing.level', this.state.level);
       writeSession('writing.char', nextLast);
       this.setState({ picked: next, lastPicked: nextLast });
     };
-    this.syncLevel = () => writeSession('writing.level', this.state.level);
     this.startPractise = () => {
       var keys = Object.keys(this.state.picked);
       var active = (this.state.lastPicked && this.state.picked[this.state.lastPicked])
         ? this.state.lastPicked
         : (keys[0] || WRITING_DEFAULT_CHAR[this.state.level]);
-      writeSession('writing.level', this.state.level);
       writeSession('writing.queue', { level: this.state.level, chars: keys.length ? keys : [active] });
       writeSession('writing.char', keys.length ? keys[0] : active);
     };
@@ -600,7 +603,6 @@ class Component extends DCLogic {
       next[ch] = true;
       nextLast = ch;
     }
-    writeSession('writing.level', this.state.level);
     writeSession('writing.char', nextLast);
     this.setState({ picked: next, lastPicked: nextLast });
   }
@@ -608,7 +610,6 @@ class Component extends DCLogic {
     var next = Object.assign({}, this.state.picked);
     charList.forEach(function (ch) { next[ch] = true; });
     var nextLast = charList.length ? charList[0] : this.state.lastPicked;
-    writeSession('writing.level', this.state.level);
     writeSession('writing.char', nextLast);
     this.setState({ picked: next, lastPicked: nextLast });
   }
@@ -759,7 +760,6 @@ class Component extends DCLogic {
       lockedTitle: st.lockedNotice === null ? '' : (levelById(st.lockedNotice).label + ' is locked'),
       unlockHint: st.lockedNotice === null ? '' : (lockHint(st.lockedNotice, HIGHEST_UNLOCKED, LEVELS) + '.'),
       dismissLocked: this.dismissLocked,
-      syncLevel: this.syncLevel,
       startPractise: this.startPractise,
       filterOpen: st.filterOpen,
       openFilter: this.openFilter,
