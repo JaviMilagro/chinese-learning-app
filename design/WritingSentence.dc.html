@@ -184,8 +184,8 @@ var HIGHEST_UNLOCKED = 3;
 function profileLevelFrom(v) {
   return typeof v === 'number' && findLevel(v) ? v : 3;
 }
-// The level every section opens on until one of its hubs picks another: the learner's level (profile.level), capped
-// at the highest unlocked level, so an onboarding pick of HSK 4+ opens the sections at HSK 3 in the prototype.
+// The level every section opens on: the learner's app-wide level (profile.level, see writeProfileLevel), capped at the
+// highest unlocked level.
 var PROFILE_LEVEL = Math.min(profileLevelFrom(readSession('profile.level')), HIGHEST_UNLOCKED);
 function levelById(id) {
   var hit = LEVELS.find(function (l) { return l.level === id; });

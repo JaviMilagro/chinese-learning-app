@@ -295,9 +295,24 @@ var HIGHEST_UNLOCKED = 3;
 function profileLevelFrom(v) {
   return typeof v === 'number' && findLevel(v) ? v : 3;
 }
-// The level every section opens on until one of its hubs picks another: the learner's level (profile.level), capped
-// at the highest unlocked level, so an onboarding pick of HSK 4+ opens the sections at HSK 3 in the prototype.
+// The level every section opens on: the learner's app-wide level (profile.level, see writeProfileLevel), capped at the
+// highest unlocked level.
 var PROFILE_LEVEL = Math.min(profileLevelFrom(readSession('profile.level')), HIGHEST_UNLOCKED);
+// The learner's level is app-wide: every level pick (OnboardingLevel, ProfileLevels and the level menu of each section
+// hub) comes here. It is written to each section's level key (capped like PROFILE_LEVEL), so every open screen follows it
+// and stays on it until the learner picks another. When the level changes, the picks that name one level's content
+// (clip, attempt, character, writing queue, word, quiz result, review, Talk To Me topic) are cleared, so no screen keeps
+// showing the old level's item.
+function writeProfileLevel(level) {
+  var open = Math.min(level, HIGHEST_UNLOCKED);
+  if (open !== Math.min(profileLevelFrom(readSession('profile.level')), HIGHEST_UNLOCKED)) {
+    ['listening.clip', 'listening.attempt', 'writing.char', 'writing.queue', 'vocabulary.word', 'vocabulary.quizResult',
+      'vocabulary.reviewSession', 'vocabulary.reviewFocus'].forEach(function (k) { writeSession(k, null); });
+  }
+  writeSession('profile.level', level);
+  ['listening.level', 'vocabulary.level', 'writing.level', 'testMe.level'].forEach(function (k) { writeSession(k, open); });
+  writeSession('talkToMe.session', { level: open, topic: null });
+}
 function levelById(id) {
   var hit = LEVELS.find(function (l) { return l.level === id; });
   if (!hit) throw new Error('Unknown HSK level: ' + id);
@@ -967,9 +982,10 @@ class Component extends DCLogic {
       this.setState({ mockLength: 'mini' });
     };
     this.toggleMenu = () => this.setState({ menuOpen: !this.state.menuOpen });
+    // Leaving a locked preview goes back to the learner's level, which the preview never changed.
     this.backToUnlocked = () => {
-      writeSession('testMe.level', HIGHEST_UNLOCKED);
-      this.setState({ level: HIGHEST_UNLOCKED, menuOpen: false });
+      this.applyLevel(testMeReadLevel());
+      this.setState({ menuOpen: false });
     };
     this.startQuiz = () => {
       var lv = this.unlockedLevel();
@@ -999,22 +1015,20 @@ class Component extends DCLogic {
       writeSession('testMe.level', this.unlockedLevel());
     };
   }
+  // The level the hub's buttons start: the shown level, or the learner's own while a locked level is only previewed.
   unlockedLevel() {
-    return this.state.level > HIGHEST_UNLOCKED ? HIGHEST_UNLOCKED : this.state.level;
+    return this.state.level > HIGHEST_UNLOCKED ? testMeReadLevel() : this.state.level;
   }
   // A level change keeps the learner's skill ticks: toggles both levels have stay as they were, new ones start on.
   applyLevel(level) {
-    var open = level > HIGHEST_UNLOCKED ? HIGHEST_UNLOCKED : level;
+    var open = level > HIGHEST_UNLOCKED ? testMeReadLevel() : level;
     var skills = hubSkillsFor(open, this.state.skills, false);
     writeSession('testMe.skills', hubSkillIds(open, skills));
     this.setState({ level: level, skills: skills });
   }
   componentDidMount() {
     var self = this;
-    this.unwatchLevel = watchSession('testMe.level', function () {
-      var lv = testMeReadLevel();
-      self.applyLevel(lv > HIGHEST_UNLOCKED ? HIGHEST_UNLOCKED : lv);
-    });
+    this.unwatchLevel = watchSession('testMe.level', function () { self.applyLevel(testMeReadLevel()); });
     this.unwatchLength = watchSession('testMe.mockLength', function () {
       self.setState({ mockLength: testMeReadMockLength() });
     });
@@ -1067,7 +1081,7 @@ class Component extends DCLogic {
         bg: selected ? '#FFF4EC' : '#FFFFFF',
         col: locked ? '#6B6680' : '#2A2640',
         pick: function () {
-          if (!locked) writeSession('testMe.level', lv.level);
+          if (!locked) writeProfileLevel(lv.level);
           self.applyLevel(lv.level);
           self.setState({ menuOpen: false });
         }

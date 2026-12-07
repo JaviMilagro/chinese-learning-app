@@ -291,9 +291,24 @@ var HIGHEST_UNLOCKED = 3;
 function profileLevelFrom(v) {
   return typeof v === 'number' && findLevel(v) ? v : 3;
 }
-// The level every section opens on until one of its hubs picks another: the learner's level (profile.level), capped
-// at the highest unlocked level, so an onboarding pick of HSK 4+ opens the sections at HSK 3 in the prototype.
+// The level every section opens on: the learner's app-wide level (profile.level, see writeProfileLevel), capped at the
+// highest unlocked level.
 var PROFILE_LEVEL = Math.min(profileLevelFrom(readSession('profile.level')), HIGHEST_UNLOCKED);
+// The learner's level is app-wide: every level pick (OnboardingLevel, ProfileLevels and the level menu of each section
+// hub) comes here. It is written to each section's level key (capped like PROFILE_LEVEL), so every open screen follows it
+// and stays on it until the learner picks another. When the level changes, the picks that name one level's content
+// (clip, attempt, character, writing queue, word, quiz result, review, Talk To Me topic) are cleared, so no screen keeps
+// showing the old level's item.
+function writeProfileLevel(level) {
+  var open = Math.min(level, HIGHEST_UNLOCKED);
+  if (open !== Math.min(profileLevelFrom(readSession('profile.level')), HIGHEST_UNLOCKED)) {
+    ['listening.clip', 'listening.attempt', 'writing.char', 'writing.queue', 'vocabulary.word', 'vocabulary.quizResult',
+      'vocabulary.reviewSession', 'vocabulary.reviewFocus'].forEach(function (k) { writeSession(k, null); });
+  }
+  writeSession('profile.level', level);
+  ['listening.level', 'vocabulary.level', 'writing.level', 'testMe.level'].forEach(function (k) { writeSession(k, open); });
+  writeSession('talkToMe.session', { level: open, topic: null });
+}
 function levelById(id) {
   var hit = LEVELS.find(function (l) { return l.level === id; });
   if (!hit) throw new Error('Unknown HSK level: ' + id);
@@ -550,14 +565,16 @@ class Component extends DCLogic {
     var self = this;
     this.unwatchLevel = watchSession('writing.level', function (v) {
       var next = resolveWritingSession(v, readSession('writing.char'), PROFILE_LEVEL);
-      if (next.level !== self.state.level) {
-        var init = initialPickedState(next);
-        self.setState({
-          level: next.level, levelOpen: false, lockedNotice: null,
-          query: '', filter: 'all', includeRecog: init.includeRecog,
-          picked: init.picked, lastPicked: init.lastPicked
-        });
-      }
+      if (next.level !== self.state.level) self.openLevel(next.level);
+    });
+  }
+  // Shows a level as a fresh visit would: its default picks, no search or filter.
+  openLevel(level) {
+    var init = initialPickedState(resolveWritingSession(level, readSession('writing.char'), PROFILE_LEVEL));
+    this.setState({
+      level: level, levelOpen: false, lockedNotice: null,
+      query: '', filter: 'all', includeRecog: init.includeRecog,
+      picked: init.picked, lastPicked: init.lastPicked
     });
   }
   componentWillUnmount() {
@@ -612,9 +629,8 @@ class Component extends DCLogic {
           if (locked) {
             self.setState({ levelOpen: false, lockedNotice: l.level });
           } else {
-            writeSession('writing.level', l.level);
-            writeSession('writing.char', null);
-            self.setState({ level: l.level, levelOpen: false, lockedNotice: null, query: '', filter: 'all', picked: {}, lastPicked: null });
+            writeProfileLevel(l.level);
+            self.openLevel(l.level);
           }
         }
       };
