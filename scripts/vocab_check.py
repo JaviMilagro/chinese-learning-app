@@ -9,9 +9,13 @@ Each card is checked against data/hsk/2025/:
   (names in NAMES and the card's own word are allowed; a word listed in the card's `accept` is reported as a warning
   so a reviewer can confirm it);
 - pinyin: exPinyin has one syllable per hanzi (儿 may be an -r), and each syllable matches the dictionary reading of the
-  word it belongs to (or, for a lone character, one of its readings), with 一 and 不 tone changes checked exactly and
-  neutral tones allowed only where the dictionary or the character's readings allow them;
+  word it belongs to (or, for a lone character, one of its readings), with 一 and 不 tone changes checked exactly. A
+  neutral tone is allowed only where the dictionary entry (or the lone character's readings) has it, on one of the
+  SUFFIXES when it is not the first syllable of its word, or on a reduplicated character (看看 kànkan); see
+  neutral_ok() for the narrow extensions real cards need;
 - uniqueness: no sentence is used twice across all files given.
+
+From another script: check_files(paths) -> (cards, errors) runs the same checks without printing.
 """
 import json, re, sys, unicodedata, os
 
@@ -23,14 +27,18 @@ TOPICS = {
     3: ['Daily Life', 'Education', 'Workplace', 'Nature & Environment', 'Contemporary Society', 'Culture & Traditions'],
 }
 NAMES = {'小明', '小红', '小王', '小李', '小张', '王老师', '李老师', '张老师', '王先生', '李先生', '张先生', '王小姐', '李小姐', '大卫', '玛丽', '安娜'}
-POS = {'noun', 'verb', 'adjective', 'adverb', 'pronoun', 'measure word', 'numeral', 'preposition', 'conjunction',
+CARD_POS = {'noun', 'verb', 'adjective', 'adverb', 'pronoun', 'measure word', 'numeral', 'preposition', 'conjunction',
        'particle', 'interjection', 'prefix', 'suffix', 'phrase', 'numeral + measure word', 'time word', 'verb / noun',
        'noun / measure word', 'noun / verb', 'adjective / adverb', 'verb / adjective', 'adverb / conjunction', 'preposition / verb'}
 HAN = re.compile(r'[一-鿿]')
 TONES = {'ā': ('a', 1), 'á': ('a', 2), 'ǎ': ('a', 3), 'à': ('a', 4), 'ē': ('e', 1), 'é': ('e', 2), 'ě': ('e', 3), 'è': ('e', 4),
          'ī': ('i', 1), 'í': ('i', 2), 'ǐ': ('i', 3), 'ì': ('i', 4), 'ō': ('o', 1), 'ó': ('o', 2), 'ǒ': ('o', 3), 'ò': ('o', 4),
          'ū': ('u', 1), 'ú': ('u', 2), 'ǔ': ('u', 3), 'ù': ('u', 4), 'ǖ': ('v', 1), 'ǘ': ('v', 2), 'ǚ': ('v', 3), 'ǜ': ('v', 4),
-         'ü': ('v', 0)}
+         'ü': ('v', 0),
+         # syllabic nasals (嗯 ǹg, 呣 ḿ) and ê; ê̄ ê̌ (ê + combining macron/caron) have no precomposed letter, so syl()
+         # reads their combining mark through COMBINING below
+         'ń': ('n', 2), 'ň': ('n', 3), 'ǹ': ('n', 4), 'ḿ': ('m', 2), 'ế': ('e', 2), 'ề': ('e', 4), 'ê': ('e', 0)}
+COMBINING = {'\u0304': 1, '\u0301': 2, '\u030c': 3, '\u0300': 4}   # tone marks left over after NFC (ê̄ ê̌, m̄ m̀…)
 
 
 def load(name):
@@ -39,9 +47,11 @@ def load(name):
 
 
 WORDS = {}          # word -> list of (level, pinyin)
+POS = {}            # word -> set of the list's part-of-speech tags (名 noun, 动 verb, 代 pronoun…)
 for lv, f in ((1, 'hsk1.json'), (2, 'hsk2.json'), (3, 'hsk3.json'), (4, 'hsk4.json'), (5, 'hsk5.json'), (6, 'hsk6.json'), (7, 'hsk7-9.json')):
     for w in load(f):
         WORDS.setdefault(w['word'], []).append((lv, w['pinyin']))
+        POS.setdefault(w['word'], set()).update(t.strip() for t in w.get('pos') or [])
 CHARS = {}          # char -> (level, set of toned readings)
 for ch in load('characters.json'):
     CHARS[ch['char']] = (ch.get('level', 9), {r['pinyin'].lower() for r in ch.get('readings', [])})
@@ -60,9 +70,6 @@ def _fill_char_readings():
             if len(toks) != len(w):
                 continue
             for ch, s in zip(w, toks):
-                lv, rs = CHARS.get(ch, (9, set()))
-                if not rs or ch not in CHARS:
-                    CHARS[ch] = (lv, set())
                 if syl(s)[1] and not _has_reading(ch):
                     EXTRA.setdefault(ch, set()).add(s.lower())
 
@@ -82,6 +89,8 @@ def syl(s):
             b, t = TONES[c]
             base += b
             tone = t or tone
+        elif c in COMBINING:
+            tone = COMBINING[c]
         else:
             base += c
     return base, tone
@@ -109,7 +118,8 @@ def tokenize(py):
     vowel (standard pinyin writes an apostrophe there), which settles splits like dàngāo = dàn + gāo; an erhua -r is
     its own token."""
     out = []
-    for chunk in re.split(r"[\s'’\-]+", re.sub(r'[^\w\s\'’\-' + ''.join(TONES) + ']', ' ', py)):
+    py = unicodedata.normalize('NFC', py)
+    for chunk in re.split(r"[\s'’\-]+", re.sub(r'[^\w\s\'’\-' + ''.join(TONES) + ''.join(COMBINING) + ']', ' ', py)):
         if not chunk:
             continue
         parts = _parse(chunk, 0)
@@ -165,49 +175,52 @@ def word_level(w):
     return 9
 
 
-def readings_for(w):
-    """Allowed toned syllable lists for a segmented word."""
-    if w in WORDS:
-        opts = []
-        for _, p in WORDS[w]:
+def readings_for(w, errors=None):
+    """Allowed toned syllable lists for a segmented word (None if it is not an HSK word). A dictionary reading this
+    script cannot parse is skipped and, when `errors` is given, reported there instead of aborting the run."""
+    if w not in WORDS:
+        return None
+    opts = []
+    for _, p in WORDS[w]:
+        try:
             toks = [s.lower() for s in tokenize(p)]
-            # some entries list alternative readings of one word in one string ("shéi shuí")
-            opts += [toks[i:i + len(w)] for i in range(0, len(toks), len(w))] if len(toks) % len(w) == 0 and len(toks) > len(w) else [toks]
-        return opts
-    return None
+        except ValueError as e:
+            if errors is not None:
+                errors.append('dictionary reading of %s: %s' % (w, e))
+            continue
+        # some entries list alternative readings of one word in one string ("shéi/shuí")
+        opts += [toks[i:i + len(w)] for i in range(0, len(toks), len(w))] if len(toks) % len(w) == 0 and len(toks) > len(w) else [toks]
+    if w in NEUTRAL_VARIANTS:
+        opts.append(tokenize(NEUTRAL_VARIANTS[w]))
+    return opts
 
 
-SENT_HZ = []   # the hanzi of the sentence being checked (lets match() see a reduplicated character: 看看 kànkan)
+# Words the HSK list writes with full tones but that are standardly read with a neutral last syllable, as the cards do
+# (the Xiandai Hanyu Cidian marks these xué·sheng, cōng·ming, xià·mian). Add a word here only for such a reading.
+NEUTRAL_VARIANTS = {'学生': 'xuésheng', '聪明': 'cōngming', '下面': 'xiàmian'}
 
 
 def check_pinyin(card, errors, warns):
     sent = card['exBefore'] + card['word'] + card['exAfter']
     hz = HAN.findall(sent)
-    sent_hz = hz
-    SENT_HZ[:] = [hz]
     try:
         toks = [t.lower() for t in tokenize(card['exPinyin'])]
     except ValueError as e:
         errors.append(str(e))
         return
-    # 儿 read as -r joins the syllable before it
-    joined = []
-    for t in toks:
-        if t == 'r' and joined:
-            joined.append('r')
-        else:
-            joined.append(t)
-    if len(joined) != len(hz):
-        errors.append('exPinyin has %d syllables for %d hanzi: %s' % (len(joined), len(hz), card['exPinyin']))
+    # an erhua -r is its own token, so it lines up with its 儿
+    if len(toks) != len(hz):
+        errors.append('exPinyin has %d syllables for %d hanzi: %s' % (len(toks), len(hz), card['exPinyin']))
         return
-    pos = 0
+    pos, last = 0, ''
     for w in segment(sent):
         n = len(w)
-        got = joined[pos:pos + n]
+        got = toks[pos:pos + n]
         pos += n
+        prev_seg, last = last, w
         if w in NAMES:
             continue
-        options = readings_for(w)
+        options = readings_for(w, errors)
         if not options:
             options = [[r] for r in CHARS.get(w, (0, set()))[1]] if n == 1 else None
         if not options:
@@ -216,28 +229,55 @@ def check_pinyin(card, errors, warns):
         if w in ('一', '不'):
             g = got[0]
             gb, gt = syl(g)
-            nxt = joined[pos] if pos < len(joined) else None
+            nxt = toks[pos] if pos < len(toks) else None
             nt = syl(nxt)[1] if nxt else None
-            if nt == 0 and pos < len(sent_hz):
-                tones = {syl(r)[1] for r in CHARS.get(sent_hz[pos], (0, set()))[1]} - {0}
+            if nt == 0 and pos < len(hz):
+                tones = {syl(r)[1] for r in CHARS.get(hz[pos], (0, set()))[1]} - {0}
                 if len(tones) == 1:
                     nt = tones.pop()   # 一个 yí ge: the tone change follows 个's own 4th tone
-            prev = sent_hz[pos - 2] if pos >= 2 else ''
+            before = hz[pos - 2] if pos >= 2 else ''
             if w == '不':
                 if gb != 'bu' or gt not in (0, 2 if nt == 4 else 4):
                     errors.append('不 before tone %s must be %s, not %s' % (nt, 'bú' if nt == 4 else 'bù', g))
             elif gb != 'yi' or (gt != 1 and gt != (2 if nt == 4 else 4)):
                 errors.append('一 before tone %s must be %s (or yī as a number), not %s' % (nt, 'yí' if nt == 4 else 'yì', g))
-            elif gt == 1 and nt not in (None, 0) and prev not in '十第星期' and sent_hz[pos:pos + 1] not in (['月'], ['号'], ['日'], ['点']):
+            elif gt == 1 and nt not in (None, 0) and before not in '十第星期' and hz[pos:pos + 1] not in (['月'], ['号'], ['日'], ['点']):
                 warns.append('一 read yī before %s: check it is a number, not "one + measure word" (yí/yì)' % nxt)
             continue
-        if not any(match(got, opt, w, joined, pos - n) for opt in options):
+        if not any(match(got, opt, w, toks, pos - n, hz, prev_seg) for opt in options):
             errors.append('pinyin %s for %s; dictionary: %s' % (' '.join(got), w, ' / '.join(' '.join(o) for o in options)))
 
 
-def match(got, want, w, all_toks, start):
+# Characters read neutral as a suffix, particle, measure word or directional/locative complement. Inside a word they may
+# be neutral when they are not its first syllable (起来 qǐlai, 过去 guòqu); 上课 shangkè or a lone 去 qu is an error.
+SUFFIXES = set('子么们的了着过吗呢吧啊个头上下里来去')
+NUMS = set('一二三四五六七八九十百千万两几半每这那哪某整上下')   # what a measure word 个 follows: 三个, 每个, 下个月
+
+
+def neutral_ok(w, k, hz, i, prev):
+    """Whether character k of segment w (hanzi index i of the sentence hz; prev is the segment before w) may be read
+    neutral although the dictionary entry gives it a tone."""
+    ch = w[k]
+    if k > 0 and ch in SUFFIXES:
+        return True        # 起来 qǐlai, 过去 guòqu
+    if i > 0 and hz[i - 1] == ch:
+        return True        # reduplication: 看看 kànkan, 试试 shìshi
+    # Longest-match segmentation leaves these three enclitics as one-character words, so "not the first syllable of
+    # the word" means here: attached to the word before, in the one grammatical role where it is standardly neutral.
+    if len(w) == 1 and prev:
+        if ch == '个' and prev[-1] in NUMS:
+            return True    # measure word: 一个 yí ge, 三个 sān ge, 下个星期 xià ge
+        if ch in '上里' and '名' in POS.get(prev, ()):
+            return True    # locative after a noun: 桌子上 zhuōzi shang, 家里 jiā li
+        if ch == '过' and '动' in POS.get(prev, ()):
+            return True    # aspect particle after a verb: 去过 qù guo
+    return False
+
+
+def match(got, want, w, all_toks, start, hz, prev=''):
+    """Whether the syllables got (from exPinyin) read the segment w, whose dictionary syllables are want; start is
+    the index of w's first hanzi in the sentence hz (and of its first syllable in all_toks), prev the segment before."""
     if len(got) != len(want):
-        # erhua: 儿 as r
         return False
     for k, (g, e) in enumerate(zip(got, want)):
         if g == 'r' and w[k] == '儿':
@@ -260,9 +300,8 @@ def match(got, want, w, all_toks, start):
             if gt != (2 if nt == 4 else 4) and not (gt == 0):
                 return False
             continue
-        prev_hz = SENT_HZ[0][start + k - 1] if start + k > 0 and SENT_HZ else ''
-        if gt == 0 and (et == 0 or ch in '子么们的了着过吗呢吧啊个头上下里来去' or k > 0 or prev_hz == ch):
-            continue  # neutral tone where the dictionary or a common suffix allows it
+        if gt == 0 and neutral_ok(w, k, hz, start + k, prev):
+            continue
         if et == 0 and gt != 0 and any(gt == syl(r)[1] for r in CHARS.get(ch, (0, set()))[1]):
             continue  # a toned reading of a character the dictionary writes neutral
         return False
@@ -286,80 +325,96 @@ def decomposable(w, lv):
     return ok[len(w)]
 
 
-def check(cards, seen):
-    errors_all = 0
-    for card in cards:
-        errors, warns = [], []
-        w, lv = card.get('word'), card.get('level')
-        for k in ('word', 'level', 'pinyin', 'meanings', 'pos', 'measureWords', 'topic', 'parts', 'exBefore', 'exAfter', 'exPinyin', 'exEnglish'):
-            if k not in card:
-                errors.append('missing ' + k)
-        if errors:
-            print('✗ %s: %s' % (w, '; '.join(errors)))
-            errors_all += 1
+def check_card(card, seen):
+    """Errors and warnings for one card; seen maps each sentence already checked to its word (and gets this one)."""
+    errors, warns = [], []
+    w, lv = card.get('word'), card.get('level')
+    for k in ('word', 'level', 'pinyin', 'meanings', 'pos', 'measureWords', 'topic', 'parts', 'exBefore', 'exAfter', 'exPinyin', 'exEnglish'):
+        if k not in card:
+            errors.append('missing ' + k)
+    if errors:
+        return errors, warns
+    if lv not in TOPICS:
+        return ['level %r is not 1, 2 or 3' % (lv,)], warns
+    if not (isinstance(card['meanings'], list) and 1 <= len(card['meanings']) <= 3 and all(card['meanings'])):
+        errors.append('meanings must be 1–3 short English glosses')
+    if card['pos'] not in CARD_POS:
+        errors.append('pos %r not one of %s' % (card['pos'], sorted(CARD_POS)))
+    if card['topic'] not in TOPICS[lv]:
+        errors.append('topic %r not in %s' % (card['topic'], TOPICS[lv]))
+    if w not in WORDS or not any(l == lv for l, _ in WORDS[w]):
+        errors.append('%s is not an HSK %d word' % (w, lv))
+    sent = card['exBefore'] + w + card['exAfter']
+    if not re.search(r'[。？！]$', sent):
+        errors.append('sentence must end with 。？ or ！')
+    if (card['exBefore'] + card['exAfter']).count(w):
+        warns.append('word appears more than once in the sentence')
+    n = len(HAN.findall(sent))
+    if not (4 <= n <= (14 if lv == 1 else 18 if lv == 2 else 22)):
+        errors.append('sentence length %d hanzi out of range' % n)
+    if sent in seen:
+        errors.append('sentence already used by %s' % seen[sent])
+    seen[sent] = w
+    parts = card['parts']
+    try:
+        wsyl = tokenize(card['pinyin'])
+    except ValueError as e:
+        wsyl = []
+        errors.append(str(e))
+    if [p.get('c') for p in parts] != list(w):
+        errors.append('parts must list the characters of %s in order' % w)
+    elif len(wsyl) == len(w) and not all(_part_ok(p.get('p') or '', s) for p, s in zip(parts, wsyl)):
+        errors.append('parts pinyin %s must be the word syllables %s (citation tone allowed for a neutral one)' % ([p.get('p') for p in parts], wsyl))
+    if any(not p.get('g') or len(p['g']) > 30 for p in parts):
+        errors.append('each part needs a short gloss (≤30 chars)')
+    accept = set(card.get('accept', []))
+    for seg in segment(sent):
+        if seg == w or seg in NAMES:
             continue
-        if not (isinstance(card['meanings'], list) and 1 <= len(card['meanings']) <= 3 and all(card['meanings'])):
-            errors.append('meanings must be 1–3 short English glosses')
-        if card['pos'] not in POS:
-            errors.append('pos %r not one of %s' % (card['pos'], sorted(POS)))
-        if card['topic'] not in TOPICS[lv]:
-            errors.append('topic %r not in %s' % (card['topic'], TOPICS[lv]))
-        if w not in WORDS or not any(l == lv for l, _ in WORDS[w]):
-            errors.append('%s is not an HSK %d word' % (w, lv))
-        sent = card['exBefore'] + w + card['exAfter']
-        if not re.search(r'[。？！]$', sent):
-            errors.append('sentence must end with 。？ or ！')
-        if (card['exBefore'] + card['exAfter']).count(w):
-            warns.append('word appears more than once in the sentence')
-        n = len(HAN.findall(sent))
-        if not (4 <= n <= (14 if lv == 1 else 18 if lv == 2 else 22)):
-            errors.append('sentence length %d hanzi out of range' % n)
-        if sent in seen:
-            errors.append('sentence already used by %s' % seen[sent])
-        seen[sent] = w
-        parts = card['parts']
-        try:
-            wsyl = tokenize(card['pinyin'])
-        except ValueError as e:
-            wsyl = []
-            errors.append(str(e))
-        if [p.get('c') for p in parts] != list(w):
-            errors.append('parts must list the characters of %s in order' % w)
-        elif len(wsyl) == len(w) and not all(_part_ok(p.get('p') or '', s) for p, s in zip(parts, wsyl)):
-            errors.append('parts pinyin %s must be the word syllables %s (citation tone allowed for a neutral one)' % ([p.get('p') for p in parts], wsyl))
-        if any(not p.get('g') or len(p['g']) > 30 for p in parts):
-            errors.append('each part needs a short gloss (≤30 chars)')
-        accept = set(card.get('accept', []))
-        for seg in segment(sent):
-            if seg == w or seg in NAMES:
-                continue
-            sl = word_level(seg)
-            if sl > lv and len(seg) > 1 and decomposable(seg, lv):
-                warns.append('%s (HSK %s) read as smaller HSK ≤ %d words; confirm the sentence does not mean %s' % (seg, sl if sl < 9 else '?', lv, seg))
-            elif sl > lv:
-                (warns if seg in accept else errors).append('%s is HSK %s, above HSK %d' % (seg, sl if sl < 9 else '?', lv))
-        if len(w) == 1 and len(CHARS.get(w, (0, set()))[1]) > 1:
-            if not card.get('wordSay'):
-                errors.append('polyphonic single character: add wordSay (the text to record for the word card)')
-        if card.get('wordSay') and w not in card['wordSay']:
-            errors.append('wordSay must contain the word')
-        check_pinyin(card, errors, warns)
-        if errors:
-            errors_all += 1
-            print('✗ %s (HSK %d): %s' % (w, lv, '; '.join(errors)))
-        for x in warns:
-            print('  ! %s: %s' % (w, x))
-    return errors_all
+        sl = word_level(seg)
+        if sl > lv and len(seg) > 1 and decomposable(seg, lv):
+            warns.append('%s (HSK %s) read as smaller HSK ≤ %d words; confirm the sentence does not mean %s' % (seg, sl if sl < 9 else '?', lv, seg))
+        elif sl > lv:
+            (warns if seg in accept else errors).append('%s is HSK %s, above HSK %d' % (seg, sl if sl < 9 else '?', lv))
+    if len(w) == 1 and len(CHARS.get(w, (0, set()))[1]) > 1:
+        if not card.get('wordSay'):
+            errors.append('polyphonic single character: add wordSay (the text to record for the word card)')
+    if card.get('wordSay') and w not in card['wordSay']:
+        errors.append('wordSay must contain the word')
+    check_pinyin(card, errors, warns)
+    return errors, warns
+
+
+def _label(card):
+    lv = card.get('level')
+    return '%s (HSK %s)' % (card.get('word'), lv) if lv is not None else str(card.get('word'))
+
+
+def check_files(paths, out=None):
+    """Check every card in the given JSON files (sentences must be unique across all of them).
+    Returns (cards, errors): every card loaded, in file order, and one message per card with errors. Nothing is
+    printed unless out (e.g. print) is given; warnings only go to out."""
+    seen, cards, errors = {}, [], []
+    for p in paths:
+        with open(p, encoding='utf-8') as fh:
+            batch = json.load(fh)
+        cards += batch
+        for card in batch:
+            errs, warns = check_card(card, seen)
+            if errs:
+                errors.append('✗ %s: %s' % (_label(card), '; '.join(errs)))
+                if out:
+                    out(errors[-1])
+            if out:
+                for x in warns:
+                    out('  ! %s: %s' % (card.get('word'), x))
+    return cards, errors
 
 
 def main(paths):
-    seen, bad, total = {}, 0, 0
-    for p in paths:
-        cards = json.load(open(p, encoding='utf-8'))
-        total += len(cards)
-        bad += check(cards, seen)
-    print('%d cards, %d with errors' % (total, bad))
-    sys.exit(1 if bad else 0)
+    cards, errors = check_files(paths, out=print)
+    print('%d cards, %d with errors' % (len(cards), len(errors)))
+    sys.exit(1 if errors else 0)
 
 
 if __name__ == '__main__':

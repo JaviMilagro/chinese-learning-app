@@ -356,8 +356,8 @@ The Listening quiz's spoken exam questions (Nostos, the mock exam's announcer; o
 
 ## Round 11 (2026-12-07): the full HSK 1–3 word catalogue
 
-Every word card and example sentence of the full Vocabulary catalogue (`docs/vocabulary.md` §7a), recorded by **Yun** (`eleven_v4`, one take per batch) and kept in `r11/`. With nearly 1,900 clips, this round has no table: `r11/manifest.json` maps each clip id to the exact text it says, and `r11/blobmap.json` maps it to its canvas URL. `python3 scripts/vocab_build.py` wires them into `VOCAB_AUDIO_SRC`, keyed by the text.
+Every word card and example sentence of the full Vocabulary catalogue (`docs/vocabulary.md` §7a), recorded by **Yun** (`eleven_v4`, one take per batch) and kept in `r11/`. With nearly 1,900 clips, this round has no table: `r11/manifest.json` maps each clip id to the exact text it says, and `r11/blobmap.json` maps it to its canvas URL. `python3 scripts/vocab_build.py` wires them into `VOCAB_AUDIO_SRC` and `VOCAB_DECK_AUDIO_SRC`, keyed by the text.
 
-- **Clips:** `vw_*` the words (911), `vsay_*` the 18 phrases recorded for a card's `say` text (polyphonic characters and neutral-tone particles), `vs_*` the example sentences (956).
+- **Clips:** `vw_*` the words (911), `vsay_*` the 18 phrases recorded for a card's `say` text (polyphonic characters and neutral-tone particles), `vs_*` the example sentences (957, including the HSK 2 过去 card added in review).
 - **How they were made:** each batch was one generation of up to 60 words or 30 sentences, one per line. `scripts/audio_cut.py` splits it at real silences, grouping the speech bursts into exactly one clip per line by fitting each clip's length to its character count, and flags any line whose length looks wrong. Flagged lines were recorded again. Every clip is levelled to −20 dB speech RMS with peaks under −1 dBFS, like rounds 1–10.
 - **Accounts:** the first ElevenLabs account ran out at the vs02 batch (10,000-credit quota); the remaining sentence batches were recorded on a second account with the same voice.

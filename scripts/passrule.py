@@ -142,6 +142,11 @@ var SECTION_LEVEL_KEYS = ['listening.level', 'vocabulary.level', 'writing.level'
   return hit;
 }
 """),
+ ('levelRangeLabel', """// The label of HSK a..b as one range ('HSK 1–3'), or one level's label when a === b.
+function levelRangeLabel(a, b) {
+  return a === b ? levelById(b).label : levelById(a).label + '–' + levelById(b).label.replace(/^HSK /, '');
+}
+"""),
  ('findLevel', """// Optional neighbour (the level above or below may not exist): null is a real answer here, not a fallback.
 function findLevel(id) {
   return LEVELS.find(function (l) { return l.level === id; }) || null;

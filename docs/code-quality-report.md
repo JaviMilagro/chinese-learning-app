@@ -1644,3 +1644,223 @@ Two problems stand out:
 | R19 | `docs/listening.md`, `listening.js` (`listeningLevelFrom`) and the writer columns for `vocabulary.level`, `writing.level` and `testMe.level` describe the single writer. `docs/account.md` lists `testMe.skills` and the `--check` rule. |
 | L21 | `attemptFor` validates the stage through `listeningTranscriptStageFrom`. `listeningClipIdFrom(v, level)` takes the level from its caller. Profile drops `takeMockLabel` and `mockLv`. |
 | Nits | `profileOpenLevel(v)` holds the capped-level formula (used by `PROFILE_LEVEL`, `writeProfileLevel`, Profile and ProfileLevels). `writeProfileLevel` writes the level keys before clearing. The TestMe hub's dead clamp is gone. `docs/test-me.md` records that a smaller quiz keeps the fixture's misses. Not changed: WriteChar's `strokesByIdx` reset (instance data, not state). |
+
+## Round 11 (full HSK 1–3 vocabulary and spoken exam questions: commits `bf9f158`, `cc59fd5`)
+
+Scope: `git diff 1fedb1b..cc59fd5`. The bulk data (`assets/audio/r11/*.mp4`, the card text in `data/vocab_gen/out/*.json`) was not reviewed for content, only for its shape and how it is generated. Checked against `docs/code-standards.md` §4 and §6 rules 1, 2, 5, 6 and 7. All findings are new in this round **(new, r11)**. Earlier findings were not re-audited.
+
+Method (scripts in the session scratchpad, not committed):
+- **Repo checks:** `python3 scripts/passrule.py --check design/*.dc.html` exits 0. `python3 scripts/dc_check.py design/*.dc.html` reports all 52 screens `ok`. `python3 scripts/vocab_build.py --check` exits 0 and prints no missing recordings. `python3 scripts/vocab_check.py data/vocab_gen/existing.json data/vocab_gen/out/*.json` reports 994 cards, 0 errors and 22 warnings.
+- **Build, before and after:** the Vocabulary screens at `1fedb1b` and at `cc59fd5` were mounted in Node at HSK 1, 2 and 3. VocabularyLearn was walked through its 5 learn cards at each level, and the callout and grammar note were compared.
+- **Build internals:** `vocab_build.build()` and `apply_audio()` were run directly. In one run `blobmap.json` was patched to simulate a re-recorded clip. The hand-made sources were checked for duplicate `(word, level)` keys and the official lists for repeats.
+- **Validator:** `vocab_check` was run on hand-made edge cases: wrong neutral tones, erhua, 一 and 不 before different tones, uppercase and NFD pinyin, and 嗯 `ǹg`/`Ng`. `readings_for` was run for every HSK 1–7 word. All 994 sources were scanned for neutral tones that pass only through the relaxed rule.
+- **Catalogue units:** catalogue and audio coverage were checked through `vocabSayText`, along with words that appear at more than one level, statuses against the review deck and the hub counts, Saved records against catalogue cards, `VOCAB_MW_PINYIN` against card pinyin, topics per level, and `vocabWordPickFrom` with odd `level` types.
+- **Listening exam mode:** ListeningQuiz was run in exam mode at HSK 1, 2 and 3 with fake intervals and a fake `Audio`, to the end of each item. All 26 `spoken.sec` values were compared with the real clip lengths (`afinfo`).
+- **Size:** each `@unit` block in `vocabulary.js` was measured, along with each screen's copy and what each screen reads.
+
+### Round 11 summary
+
+| | High | Medium | Low | Total |
+|---|---|---|---|---|
+| New in round 11 | 1 (C43) | 2 (C44, C45) | 8 (S60–S63, R20, L22–L24) | 11 |
+
+The spoken exam questions (`bf9f158`) work as specified. Each exam play is the clip, a 1 s pause, then the question. Each item plays twice, and the question audio is stopped on next, clip change, exam toggle and unmount. Every `spoken.sec` covers its clip: the clips run 1.73–3.34 s against 2–4 s. The cumulative Browse is also correct. HSK N lists HSK 1..N, with this level's words first and a badge on lower-level words. The scope chip narrows the list to one level. Every word and sentence of the 993 cards has a recording.
+
+The problems are in the build:
+- **C43:** `vocab_build.py` loses the curated fields and the second-sense cards of the hand-made catalogue, so no card shows a separable-verb or "new meaning" callout any more.
+- **C44:** the generated audio block cannot be regenerated.
+- **C45:** the generated statuses put 73 Due chips into HSK 1–3 Browse while Today says 5 are due.
+
+### New findings (r11)
+
+#### C43 · High · (new, r11) The catalogue build drops the hand-made cards' separable-verb and new-sense data and one of the two 站 cards
+`build()` copies only `FIELDS` (`vocab_build.py:29`) from a source card (`:67`). The 54 hand-made cards in `data/vocab_gen/existing.json` also carry `separable` (6), `grammarId` (6), `grammarNote` (8), `noteTone` (8) and `newSenseAt` (2), and the build drops all of them. VocabularyLearn still reads them (`VocabularyLearn:3539-3559`, `:3616-3620`).
+- **Run in Node:** walking the learn cards at `1fedb1b` against `cc59fd5`:
+  - HSK 1 睡觉 and HSK 2 帮忙 lose "Separable · 离合词" and their split-usage note.
+  - HSK 3 见面 loses the same.
+  - HSK 3 过去 ("New meaning at HSK 3") is gone from the deck: `VOCAB_LEARN_ORDER[3]` now starts with 相信.
+  - No card in the catalogue has any of these fields, so the callouts cannot appear anywhere.
+- **Second senses collapse:**
+  - **站:** `hand` is a dict keyed by `(word, level)` (`:52`), and `existing.json` has two `('站', 2)` cards: "station" (`new`) and "to stand" (`learning`, `newSenseAt: 3`). The later one silently wins. "Station" is gone, so its recorded sentence 前面就是地铁站。 is now orphaned in `VOCAB_AUDIO_SRC`.
+  - **Learn deck:** `VOCAB_LEARN_ORDER[2]` starts with 站, a "new word" whose status is `learning`.
+  - **过去:** its only hand card is the HSK 3 sense ("the past", `newSenseAt: 3`), so the **HSK 2** card now teaches the HSK 3 meaning.
+  - **Card count:** this is why "54 hand-made + 940 generated" gives 993 cards, not 994.
+- **The comment points elsewhere:** the comment at `:62` blames "the official list repeats a few words (站)". In fact `hsk1/2/3.json` have no repeats (300, 197 and 496 unique words), so that `seen` guard never fires.
+- **Rules:** §6.5 (Learn keeps render paths fed by fields no card has). The spec still describes the feature (R20).
+
+**Fix:**
+- Carry the curated fields through the build: add them to `FIELDS`, or copy every key of a hand card.
+- Derive `separable` and `grammarId` for **all** HSK 1–3 separable verbs from `data/hsk/2025/grammar.json` (G1-007, G2-005, G3-005, G3-006). The spec lists 19 such verbs, and today only 6 hand cards were ever flagged.
+- Give a new-sense card its own place, for example a `senses` list on the HSK 2 card that `vocabWordsUpTo`/Learn shows at `newSenseAt`, or an HSK 3 entry with `level: 2, newSenseAt: 3` as before.
+- Make the build raise on a duplicate hand key instead of overwriting.
+- Restore 站 "station" (or decide which sense is HSK 2), and correct the `:62` comment.
+
+#### C44 · Medium · (new, r11) The generated `VOCAB_AUDIO_SRC` block is never recognised again, so re-recorded or removed clips are not picked up
+`apply_audio` (`vocab_build.py:137`) looks for `GEN_START`: the header line followed by `\n` (`:134`). It then writes that header as the first item of a `',\n'.join(...)` (`:152`), so the file gets `…blobmap.json),\n`, with a comma after the comment. `GEN_START in body` is therefore never true again (checked: false verbatim, true with the comma).
+- **Effects:**
+  - On the next run, every earlier generated entry matches the "hand-kept" regex (`:145`) and is kept as hand data.
+  - A clip whose blob changed is skipped because `said not in hand` fails. Patching `blobmap.json` with a new URL for `vs_00_00` leaves the output byte-identical.
+  - A clip dropped from the manifest is never removed.
+  - Each run that adds clips stacks another header: `vocabulary.js` has four, at `:111`, `:137`, `:738` and `:1994`, and every Vocabulary screen copies them.
+- **Why `--check` passes:** the stale state is a fixed point of the build.
+- **Rules:** §3 asks build scripts to be idempotent, with a test that two runs give identical bytes.
+
+**Fix:**
+- Make the build own the whole map. Keep the hand-recorded entries in a committed data file (for example `assets/audio/vocab_hand.json`, from the README tables), and regenerate `var VOCAB_AUDIO_SRC = {…}` from that file plus `r11/manifest.json` and `blobmap.json` on every run.
+- At the least, emit the header without a trailing comma and strip from the header line to the end of the map.
+- Add tests:
+  - two runs give identical bytes;
+  - a changed blob changes the output;
+  - a removed clip disappears.
+- Then delete the three extra headers.
+
+#### C45 · Medium · (new, r11) Generated statuses contradict the review deck and the hub counts
+The build fills the "in progress" quota by cycling `IN_PROGRESS = ['learning', 'due', 'learning', 'mistake', 'due']` (`vocab_build.py:28`). The review deck and the Today card remain typed fixtures: `VOCAB_REVIEW_BY_LEVEL` has 5 words and `VOCAB_LEVEL_PROGRESS.overdue` is 1.
+- **Run in Node:**
+
+  | Level | Browse | Today | Review holds |
+  |---|---|---|---|
+  | HSK 1 | 21 Due and 10 Mistake chips | "1 overdue · 4 due today" | 5 words |
+  | HSK 1–3 | 73 Due and 35 Mistake chips | "1 overdue · 4 due today" | 5 words |
+
+  So 68 words are labelled Due that no review will ever bring back.
+- **Unseen count:** the hub computes `unseen` from `LEVELS.words` (500 and 1,000) but the catalogue has 497 and 993 cards. At HSK 3 the hub shows "450 new out of 1000 cumulative words" while Browse has 443 New chips (`Vocabulary:4172-4173`).
+- **Rules:** §4 rule 4 and C5 (derive, don't store). A status the learner sees must agree with the deck that acts on it.
+
+**Fix:**
+- Have the build give `due`/`mistake` only to the words that `VOCAB_REVIEW_BY_LEVEL[lv]` names, with the rest of the in-progress quota as `learning`. Derive `overdue` from them, or derive the review deck from the statuses.
+- Compute `unseen` from the cards in scope, or state in `docs/vocabulary.md` §7a why the official count (1,000) and the list (993) differ.
+
+#### S60 · Low · (new, r11) The Saved list's full records now duplicate catalogue cards and disagree with them
+`VOCAB_SAVED_WORDS_BY_LEVEL` keeps full records for 苹果, 本 (HSK 1), 运动 (HSK 2) and 菜单, 碗, 提高 (HSK 3) (`vocabulary.js:3028-3080`). With the full catalogue, all six now have catalogue cards, and every one differs from its card:
+- 本: `meanings`, `parts` and the whole example sentence.
+- 运动: `meanings`, `pos` and the sentence.
+- 碗: `meanings`, `measureWords` and the sentence.
+- 苹果, 菜单, 提高: `parts` and the sentence.
+
+So the same word opens a different card from Saved than from Browse. The unit comment says "full records are kept only for words outside it" (`:3027`), which is no longer true. This is S58 again, at a larger scale.
+
+**Rule:** §6.1 (one master).
+
+**Fix:**
+- Store the six as `{ word, level, source, sourceLabel }` references, and keep a full record only for 辣 (HSK 4).
+- If the saved sentence matters (it is the one met in Talk To Me), keep it as an explicit `savedExample` override and document it in `docs/vocabulary.md`.
+- Drop `sentAudio` (L24).
+
+#### S61 · Low · (new, r11) The 427 KB catalogue and the 137 KB audio map are copied into screens that read a few entries
+Each Vocabulary screen grew from about 107 KB to 454–640 KB, about 3.5 MB across the six. `VOCAB_CATALOG_BY_LEVEL` is 427 KB and `VOCAB_AUDIO_SRC` is 137 KB (1,989 entries).
+- **Hub and Learn:** need both, for Browse and for any word pick.
+- **VocabularyQuiz and VocabularyQuizResults:** carry the catalogue only so `vocabSayText` can read `say` for 15 quiz words, and the whole audio map for those same 15.
+- **VocabularySummary and VocabularyReview:** carry the catalogue for about 10 `vocabLookupCatalogWord` calls, plus the focus words. Review also carries the audio map.
+
+About 1.7 MB of catalogue and 0.4 MB of audio map are therefore never reachable. Rule 1 keeps the copies honest, but nothing keeps them small.
+
+**Fix:** have `vocab_build.py` generate two small units, and have only the hub and Learn carry the full catalogue and audio map:
+- `VOCAB_SAY` (about 30 entries) for `vocabSayText`.
+- `VOCAB_DECK_CARDS` / `VOCAB_DECK_AUDIO_SRC`, holding the records and clips of every word that `VOCAB_LEARN_ORDER`, `VOCAB_REVIEW_BY_LEVEL`, `VOCAB_QUIZ_BY_LEVEL` and the Saved list name.
+
+#### S62 · Low · (new, r11) Tables the build could derive are typed, and two copies of the topic list disagree
+- **`VOCAB_MW_PINYIN`:** grew to 26 typed entries (`vocabulary.js:2002`). All 26 equal the pinyin of the measure word's own catalogue card, and the build only checks that each is present (`vocab_build.py:92-96`). **Fix:** generate it from the catalogue for the measure words in use.
+- **`VOCAB_TOPICS_BY_LEVEL[3]`:** now includes `Basic Info`, so the cumulative HSK 1–3 list can be filtered by it. This disagrees with the spec (`docs/vocabulary.md:57`: HSK 3 has 6 macro-topics) and with the validator's own typed `TOPICS[3]` (`vocab_check.py:23`). Under **HSK 3 only**, the chip always gives 0 rows (HSK 3 has 0 Basic Info cards). **Fix:** derive the chips from the topics present in `catalog` for the current scope, and read the per-level topic list from one data source in both the unit and the validator.
+- **`say` rule:** the `子 → 桌子` case is hard-coded in `build()` (`:71-72`), outside `SAY_PARTICLES` and the docstring. **Fix:** put it in the table.
+
+#### S63 · Low · (new, r11) `vocabSayText` looks up only the level it is given and falls back silently, and the say rule is written three times
+`vocabSayText(word, level)` (`vocabulary.js:3612`) searches `VOCAB_CATALOG_BY_LEVEL[level]` and returns the bare word when nothing matches.
+- **Wrong level passed:** VocabularyQuiz (`:3641`) and VocabularyQuizResults (`:3623`) pass `this.state.level`, but the HSK 2 and HSK 3 quizzes include lower-level words. For example, the HSK 3 quiz has 饺子 and 便宜 from HSK 1 and 地铁 and 介绍 from HSK 2.
+- **Latent today:** none of the quiz words has a `say`. Five characters have a different card per level, though (还, 地, 得, 只, 长). A lower-level 还 in the HSK 3 quiz would play 还书 (huán), and 的 would play the bare particle. Nothing would fail.
+- **Duplicate rule:** VocabularyLearn (`:3496`) and VocabularyReview (`:3666`) write `w.say || w.word` again instead of calling the unit.
+- **Rule:** §6.7 (lookups fail loudly).
+
+**Fix:** make it `vocabSayText(card)`, taking the record, or `(word, wordLevel)` through `vocabLookupCatalogWord`, which throws. Use it in all four screens, and give quiz options their `level`.
+
+#### L22 · Low · (new, r11) `vocab_check.py` is looser than its docstring and crashes on some inputs
+- **Neutral tones:** `match()` accepts a neutral tone on **any** non-first syllable of a word, and on 子么们的了着过吗呢吧啊个头上下里来去 even as the first syllable (`:264`). In Node, 中国 `Zhōngguo`, 上课 `shangkè` and a standalone 去 `qu` all pass with no error or warning. The docstring says neutral tones are "allowed only where the dictionary or the character's readings allow them" (`:12-13`).
+  - **No bad data got through:** a scan of the 994 sources found 87 neutral readings that pass only through this rule. Every one checked is legitimate: 上 shang (31), 个 ge (18), 里 li (13), 学生 xuésheng, directional complements and reduplication.
+- **Crash on 嗯:** `readings_for` (`:173`) does not catch `ValueError`. `TONES` lacks ń ň ǹ (and ḿ), so any sentence containing 嗯 (`ǹg` in `hsk4.json`) aborts the whole run with a traceback instead of reporting the card. Verified with `Ng, hǎo de.`
+- **Dead code:**
+  - The erhua "join" loop (`:194-199`) appends the same token in both branches.
+  - `sent_hz` (`:186`) is an alias for `hz`, and the global `SENT_HZ` is used to pass state into `match()`.
+  - `_fill_char_readings` rewrites `CHARS[ch]` with an empty set (`:63-65`).
+- **Unchecked build:** `vocab_build.py` imports the validator but never runs it, and `--check` does not validate either. An edit to `out/*.json` reaches the catalogue unchecked. `docs/vocabulary.md` §7a makes "0 errors" a manual step.
+
+**Fix:**
+- Allow a neutral tone only when the dictionary entry has it, or for the listed suffix characters in non-initial position. Report other cases as a warning.
+- Catch `ValueError` in `readings_for`, and add the syllabic-nasal tone letters.
+- Delete the dead code, and pass the sentence's hanzi as an argument.
+- Run `V.check` over all sources from `vocab_build.py`, in both modes.
+
+#### L23 · Low · (new, r11) Leftovers in `vocab_build.py` and `audio_cut.py`
+- **Unused key:** `card['_hand']` (`vocab_build.py:76`) is set and never read.
+- **`audio_cut.py`:**
+  - It leaves `<tag>.wav` in the output folder (only the per-clip WAVs are removed), and never closes the input `wave`.
+  - It depends on macOS `afconvert`, which the usage line does not mention.
+  - It is all module-level code, so nothing can be tested. The constants 441 and 2205 silently assume the 44.1 kHz it forces.
+- **Unscripted step:** no committed script produces `r11/manifest.json` or `blobmap.json`, and the near-duplicate pass (difflib ≥ 0.8) behind `near_duplicates.json` is not committed either. The pipeline from batch to app is reproducible only up to the cut.
+- **No tests:** none of the three new scripts has tests. §3 lists idempotence and output invariants for `build_hsk.py`, and C44 is exactly such a failure.
+
+**Fix:**
+- Drop `_hand`, and remove the temporary WAV.
+- Wrap `audio_cut.py` in `main()`, and state the macOS requirement.
+- Commit the manifest/blobmap and dedupe steps, or document them in `data/vocab_gen/AUDIO.md`.
+- Add `scripts/tests` for the build, covering C43, C44 and C45, and for the validator, covering the L22 cases.
+
+#### R20 · Low · (new, r11) Spec, comments and screen text that no longer hold
+- **Removed feature still in the spec:** `docs/vocabulary.md:19`, `:83`, `:98`, `:171` and `:191` describe the separable-verb and "New meaning at HSK N" callouts, and an HSK 3 learn deck that starts with 过去. Since C43, none of this holds, and the deck starts with 相信.
+- **Card count:** `docs/vocabulary.md:277` gives "54 hand-made + 940 generated" next to "300, 197 and 496 cards" (993), and does not say that one hand card is dropped.
+- **Saved wording:** `docs/vocabulary.md:10` says the Saved list builds up, then "so an HSK 1 learner never lands on another level's saved words". An HSK 3 learner now sees HSK 1 and 2 saves, so say "never a higher level's".
+- **Generated catalogue, unmarked:** the catalogue comment (`vocabulary.js:2020`, "V2 curriculum order, V4 level-gated measure words") does not say the block is generated by `vocab_build.py` and must not be edited by hand. `VOCAB_LEARN_ORDER`'s "Daily 5 new words" includes a `learning` word (C43). The Saved comment (`:3027`) is wrong (S60).
+- **Recording brief:** `data/vocab_gen/AUDIO.md:16` tells audio agents to run `data/vocab_gen/audio_work/cutdp.py`, which is not committed. The committed cutter is `scripts/audio_cut.py`.
+- **Empty Browse state:** the text says "Nothing in {{levelLabel}} matches…", with the button "Show all {{levelLabel}}" (`Vocabulary:253-254`). With the default scope the search covers HSK 1–N, and the button shows HSK 1–N too. Use the browse heading's range.
+
+**Fix:** reword these lines in place (§4 rule 7). Mark the generated block in the unit with "generated by `scripts/vocab_build.py` — do not edit".
+
+#### L24 · Low · (new, r11) Small leftovers in the Vocabulary units and screens
+- **Loose level check:** `vocabWordPickFrom` accepts a browse pick whose `level` is `'1'` or `[1]`, through `val.level <= level` and `hasOwnProperty`'s string key (`vocabulary.js:3662`). It then hands that non-number level on, where `contextLevel === newSenseAt` and `levelById` expect an integer. The previous check was `===`. **Fix:** require `typeof val.level === 'number'`.
+- **Dead audio entries:**
+  - `'差'`: its card now says 很差.
+  - `'前面就是地铁站。'`: the dropped 站 card (C43).
+- **Flag with no meaning:** `sentAudio: true` on the Saved records, and the `|| w.sentAudio` fallback at `VocabularyLearn:3563`, mean nothing now that every sentence is recorded.
+- **Label built by hand:** the scope chip `'HSK 1–' + st.level` (`Vocabulary:4228`) and `browseHeading` (`:4355`) build a level-range label by hand. §4 rule 11 says labels come from `levels`. **Fix:** add a `levelRangeLabel(1, n)` formatter next to `levelById`.
+
+#### Nits (not counted)
+- **Status text during the pause:** ListeningQuiz shows "Question · play N of M" during the 1 s pause before the question as well (`:1341`, `st.sec >= durationSec`). Use `durationSec + EXAM_QUESTION_LEAD_SEC`.
+- **Typed clip lengths:** the 26 `spoken.sec` values are typed ceilings of the clip lengths. They are correct today (checked with `afinfo`), but a re-recorded question needs a hand edit.
+- **Unread field:** `LISTENING_CLIPS[...].questions[].spoken` is synced into Listening, ListeningPlayer and ListeningReview, which never read it. This is accepted, because the clip table is one unit.
+- **Browse size:** Browse builds up to 993 row objects with closures on every render. That takes about 1 ms in Node, and the DOM cost was not measured. Consider paging if the canvas lags.
+- **Throw order:** `vocabWordPickFrom` throws for a level with no Saved list before it checks `val`. This is unreachable, because `vocabLevelFrom` caps the level at 3.
+- **No NFC step:** `vocab_check.tokenize` does not normalize to NFC, so decomposed (NFD) pinyin is reported as unreadable.
+
+### Which new duplications are acceptable
+
+| Duplicated thing | Copies | Prototype verdict | Real app |
+|---|---|---|---|
+| `VOCAB_CATALOG_BY_LEVEL` (427 KB) synced into 6 screens | 1 master, 6 copies | Acceptable in the hub and Learn. **Trim the other 4 (S61)** | `words` table + API |
+| `VOCAB_AUDIO_SRC` (1,989 entries) in 5 screens | 1 master, 5 copies | Same as above: subset for Quiz, QuizResults and Review | audio URL column on `words` |
+| Saved full records next to their catalogue cards | 6 records | **Fix now (S60)** | `user_vocab` referencing `words` |
+| `VOCAB_MW_PINYIN`, topic lists in the unit and the validator | 26 entries, 2 topic lists | Fix with S62: generate them | `levels` / `words` |
+| `say || word` rule | unit + 2 screens | Fix with S63 | one `audioText(word)` |
+| `STATUS_TARGETS` in the build and in `docs/vocabulary.md` §7a | 2 | Acceptable (doc states the fixture) | real SRS state |
+
+**Fix now, in order:**
+1. **C43:** carry the curated fields through the build, derive separable verbs from `grammar.json`, restore the second senses, and raise on duplicate hand keys.
+2. **C44:** make the build own `VOCAB_AUDIO_SRC` with an idempotence test, and delete the extra headers.
+3. **C45:** derive `due`/`mistake` statuses from the review deck, or the reverse, and the hub's unseen count from the catalogue.
+4. **S60, S63:** make the Saved catalogue words references, and make `vocabSayText` take the card.
+5. **S61, S62:** generate the small units and the derived tables.
+6. **L22, L23, L24, R20:** tighten the validator and run it from the build, add the script tests, tidy the leftovers, and reword the spec and comments.
+
+### Round 11: coordinator fixes (2026-12-07)
+
+| Finding | Fix |
+|---|---|
+| C43 | The build copies every field of a hand-made card. A card with `newSenseAt: N` is listed under HSK N (站 "to stand" and 过去 "the past" at HSK 3, as before), and a second hand-made base card for one word stops the build. 站 "station" is back at HSK 2, and 过去 has a new HSK 2 card for its verb sense ("to go over", sentence recorded). `VOCAB_LEARN_ORDER[3]` starts with 过去 again. All 19 separable verbs in `grammar.json` are flagged; hand notes win, the others get a note saying what can go inside. The `站` comment is gone. |
+| C44 | The build owns `VOCAB_AUDIO_SRC` below a marker line: it keeps the hand entries above it and regenerates the rest from `r11/manifest.json` + `blobmap.json`, only for texts a card or saved word plays. The stacked headers and the dead `差` entry are gone. A second build pass is byte-identical. |
+| C45 | `due` / `mistake` only on the review deck's words (5 per level); every other in-progress card is `learning`. `VOCAB_LEVEL_PROGRESS` gains a generated `total` (300 / 497 / 993), which the hub's `unseen` count and Profile use instead of the syllabus round numbers. |
+| S60 | The Saved list holds references to catalogue cards; only 辣 (HSK 4) keeps a full record. `sentAudio` is gone. |
+| S61 | The build generates `VOCAB_DECK_CARDS` and `VOCAB_DECK_AUDIO_SRC`. `vocabLookupCatalogWord` and `vocabReviewFocusFrom` read the deck cards, and Review, Quiz and Quiz results play from the deck map, so Review / Quiz / QuizResults / Summary went from 454–613 KB to 46–76 KB. |
+| S62 | `VOCAB_MW_PINYIN` is generated from each measure word's own card (or the character's single reading). Topic chips are derived from the topics present in the current scope. `子 → 桌子` is in `SAY_PARTICLES`. |
+| S63 | `vocabSayText(card)` takes the card; every screen calls it (Quiz and Quiz results resolve the answer's card at the question's level). |
+| L22 | (delegated) The validator allows a neutral tone only where the dictionary, a listed suffix in non-initial position, an enclitic after a numeral or noun, or reduplication allows it; handles ń ň ǹ ḿ and NFD input; reports unreadable readings instead of crashing; dead code removed; `check_files()` is called by the build. `scripts/tests/test_vocab_check.py`: 42 checks. |
+| L23 | (delegated) `audio_cut.py` has a `main()`, removes its temporary WAV, closes its input and derives frame sizes from the sample rate. `scripts/vocab_dupes.py` commits the near-duplicate scan. `data/vocab_gen/AUDIO.md` documents how the manifest and blobmap are made. `_hand` is gone. |
+| L24 | `vocabWordPickFrom` requires a numeric level. `levelRangeLabel(a, b)` builds the range labels. |
+| R20 | `docs/vocabulary.md` §7a rewritten (sources, later-sense cards, build outputs, separable verbs, statuses); the Saved wording says "never a higher level's"; the empty Browse state names the searched range; every generated block carries the "generated by scripts/vocab_build.py" mark. |

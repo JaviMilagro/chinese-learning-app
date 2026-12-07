@@ -480,9 +480,9 @@ var TESTME_LAST_MOCKS = {
   }
 };
 var VOCAB_LEVEL_PROGRESS = {
-  1: { overdue: 1, mastered: 220, learning: 50, dailyDone: 0, newSubtitle: 'Daily Life & Study' },
-  2: { overdue: 1, mastered: 310, learning: 100, dailyDone: 0, newSubtitle: 'Daily Life & Work' },
-  3: { overdue: 1, mastered: 370, learning: 180, dailyDone: 0, newSubtitle: 'Daily Life to Nature' }
+  1: { overdue: 1, mastered: 220, learning: 55, total: 300, dailyDone: 0, newSubtitle: 'Daily Life & Study' },
+  2: { overdue: 1, mastered: 310, learning: 110, total: 497, dailyDone: 0, newSubtitle: 'Daily Life & Work' },
+  3: { overdue: 1, mastered: 370, learning: 194, total: 993, dailyDone: 0, newSubtitle: 'Daily Life to Nature' }
 };
 class Component extends DCLogic {
   constructor(p) {
@@ -611,7 +611,7 @@ class Component extends DCLogic {
       passCaption: exam.passScore ? rule.short : (mockSections.length + ' sections · ' + rule.short),
       breakdownOpen: st.breakdownOpen,
       breakdownChevron: st.breakdownOpen ? 'rotate(180deg)' : 'none',
-      vocabSummary: vocabStarted.toLocaleString('en-US') + ' / ' + cur.words.toLocaleString('en-US'),
+      vocabSummary: vocabStarted.toLocaleString('en-US') + ' / ' + vocab.total.toLocaleString('en-US'),
       sectionCols: mockSections.length,
       mockSections: mockSections,
       nextTitle: nextTitle,

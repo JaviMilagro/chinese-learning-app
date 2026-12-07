@@ -820,6 +820,35 @@
  },
  {
   "word": "过去",
+  "level": 2,
+  "pinyin": "guòqù",
+  "alsoInLevels": [],
+  "meanings": [
+   "to go over, to pass by"
+  ],
+  "pos": "verb",
+  "measureWords": [],
+  "topic": "Daily Life",
+  "status": "learning",
+  "parts": [
+   {
+    "c": "过",
+    "p": "guò",
+    "g": "to pass, to cross"
+   },
+   {
+    "c": "去",
+    "p": "qù",
+    "g": "to go"
+   }
+  ],
+  "exBefore": "你在门口等我，我现在就",
+  "exAfter": "。",
+  "exPinyin": "Nǐ zài ménkǒu děng wǒ, wǒ xiànzài jiù guòqù.",
+  "exEnglish": "Wait for me at the door, I'm coming over right now."
+ },
+ {
+  "word": "过去",
   "pinyin": "guòqù",
   "level": 2,
   "alsoInLevels": [
