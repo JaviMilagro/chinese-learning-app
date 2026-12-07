@@ -186,12 +186,12 @@ var PROFILE_LEVEL = Math.min(profileLevelFrom(readSession('profile.level')), HIG
 // The learner's level is app-wide: every level pick (OnboardingLevel, ProfileLevels and the level menu of each section
 // hub) comes here. It is written to each section's level key (capped like PROFILE_LEVEL), so every open screen follows it
 // and stays on it until the learner picks another. When the level changes, the picks that name one level's content
-// (clip, attempt, character, writing queue, word, quiz result, review, Talk To Me topic) are cleared, so no screen keeps
+// (clip, attempt, transcript stage, character, writing queue, word, quiz result, review, Talk To Me topic) are cleared, so no screen keeps
 // showing the old level's item.
 function writeProfileLevel(level) {
   var open = Math.min(level, HIGHEST_UNLOCKED);
   if (open !== Math.min(profileLevelFrom(readSession('profile.level')), HIGHEST_UNLOCKED)) {
-    ['listening.clip', 'listening.attempt', 'writing.char', 'writing.queue', 'vocabulary.word', 'vocabulary.quizResult',
+    ['listening.clip', 'listening.attempt', 'listening.transcriptStage', 'writing.char', 'writing.queue', 'vocabulary.word', 'vocabulary.quizResult',
       'vocabulary.reviewSession', 'vocabulary.reviewFocus'].forEach(function (k) { writeSession(k, null); });
   }
   writeSession('profile.level', level);
@@ -1189,14 +1189,14 @@ class Component extends DCLogic {
         statusColor: c.missed ? '#B83B33' : (c.featured ? '#146E58' : '#6B6680'),
         statusBg: c.missed ? '#FFEAE4' : (c.featured ? '#E1F6EE' : 'transparent'),
         statusPad: hasPill ? '3px 8px' : '0',
-        pick: function () { writeSession('listening.clip', c.id); writeSession('listening.level', c.level); }
+        pick: function () { writeSession('listening.clip', c.id); writeSession('listening.level', c.level); writeSession('listening.transcriptStage', null); }
       };
     });
     var missedSubtitle = missedClips.length === 1
       ? '1 clip · ' + missedClips[0].titleEn + ' (1 missed phrase)'
       : plural(missedClips.length, 'clip') + ' with missed phrases';
     var openMissedReview = function () {
-      if (missedClips.length) writeSession('listening.clip', missedClips[0].id);
+      if (missedClips.length) { writeSession('listening.clip', missedClips[0].id); writeSession('listening.transcriptStage', null); }
     };
     return {
       levelLabel: curLevel.label,

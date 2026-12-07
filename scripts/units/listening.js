@@ -829,10 +829,19 @@ function listeningClipById(id) {
 }
 
 // @unit listeningClipIdFrom
+// The clip handed over in listening.clip, if it belongs to the Listening level; otherwise the level's first clip, so a
+// screen opened at HSK 1 never shows an HSK 3 clip.
 function listeningClipIdFrom(v) {
-  return (typeof v === 'string' && Object.prototype.hasOwnProperty.call(LISTENING_CLIPS, v))
-    ? v
-    : 'hsk3-dialogue-cafe';
+  var level = listeningLevelFrom(readSession('listening.level'));
+  var ok = typeof v === 'string' && Object.prototype.hasOwnProperty.call(LISTENING_CLIPS, v) && LISTENING_CLIPS[v].level === level;
+  return ok ? v : listeningClipsForLevel(level)[0].id;
+}
+
+// @unit listeningTranscriptStageFrom
+// The deepest transcript stage the Player showed for this clip (listening.transcriptStage = { clipId, max }):
+// 1 Hanzi, 2 + pinyin, 3 + English; 0 when none was handed over. Feeds the attempt's rating (docs/listening.md §4.4).
+function listeningTranscriptStageFrom(v, clipId) {
+  return v && v.clipId === clipId && (v.max === 1 || v.max === 2 || v.max === 3) ? v.max : 0;
 }
 
 // @unit listeningClipDurationSec

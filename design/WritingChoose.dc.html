@@ -297,12 +297,12 @@ var PROFILE_LEVEL = Math.min(profileLevelFrom(readSession('profile.level')), HIG
 // The learner's level is app-wide: every level pick (OnboardingLevel, ProfileLevels and the level menu of each section
 // hub) comes here. It is written to each section's level key (capped like PROFILE_LEVEL), so every open screen follows it
 // and stays on it until the learner picks another. When the level changes, the picks that name one level's content
-// (clip, attempt, character, writing queue, word, quiz result, review, Talk To Me topic) are cleared, so no screen keeps
+// (clip, attempt, transcript stage, character, writing queue, word, quiz result, review, Talk To Me topic) are cleared, so no screen keeps
 // showing the old level's item.
 function writeProfileLevel(level) {
   var open = Math.min(level, HIGHEST_UNLOCKED);
   if (open !== Math.min(profileLevelFrom(readSession('profile.level')), HIGHEST_UNLOCKED)) {
-    ['listening.clip', 'listening.attempt', 'writing.char', 'writing.queue', 'vocabulary.word', 'vocabulary.quizResult',
+    ['listening.clip', 'listening.attempt', 'listening.transcriptStage', 'writing.char', 'writing.queue', 'vocabulary.word', 'vocabulary.quizResult',
       'vocabulary.reviewSession', 'vocabulary.reviewFocus'].forEach(function (k) { writeSession(k, null); });
   }
   writeSession('profile.level', level);

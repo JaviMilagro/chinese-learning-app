@@ -448,6 +448,14 @@ function testMeTimerStyle(secLeft) {
   return { bg: '#FFFFFF', border: '#F1C4AC', col: '#2A2640', stroke: '#B5481B' };
 }
 
+// @unit testMeSectionDeadline
+// When a mock section's clock runs out (ms): `minutes` after the section started, which was `startedAgoSec` ago (each
+// screen's demo fixture), capped so that at least a minute is left. The constructor and resetFor both use it.
+function testMeSectionDeadline(minutes, startedAgoSec, now) {
+  var ago = Math.min(startedAgoSec, Math.max(0, minutes * 60 - 60));
+  return now + (minutes * 60 - ago) * 1000;
+}
+
 // @unit testMeStartSectionClock
 // A mock screen's section clock: ticks state.now every second until state.deadline, then stops. Returns stop().
 // Started on mount and again by resetFor (a new level, length or delivery sets a new deadline), so it never stays frozen.

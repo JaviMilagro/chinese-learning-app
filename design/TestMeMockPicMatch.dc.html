@@ -489,6 +489,12 @@ function testMeTimerStyle(secLeft) {
   if (secLeft <= 300) return { bg: '#FFF0E6', border: '#E07A4B', col: '#A8451B', stroke: '#B5481B' };
   return { bg: '#FFFFFF', border: '#F1C4AC', col: '#2A2640', stroke: '#B5481B' };
 }
+// When a mock section's clock runs out (ms): `minutes` after the section started, which was `startedAgoSec` ago (each
+// screen's demo fixture), capped so that at least a minute is left. The constructor and resetFor both use it.
+function testMeSectionDeadline(minutes, startedAgoSec, now) {
+  var ago = Math.min(startedAgoSec, Math.max(0, minutes * 60 - 60));
+  return now + (minutes * 60 - ago) * 1000;
+}
 // A mock screen's section clock: ticks state.now every second until state.deadline, then stops. Returns stop().
 // Started on mount and again by resetFor (a new level, length or delivery sets a new deadline), so it never stays frozen.
 function testMeStartSectionClock(screen) {
@@ -536,18 +542,10 @@ class Component extends DCLogic {
     var lv = testMeReadMockLevel('TestMeMockPicMatch.dc.html');
     var len = testMeReadMockLength();
     var now = Date.now();
-    var section = testMeSectionById(testMeActiveSections(lv, len), SECTION_ID);
     this.stopClock = null;
     this.unwatchLevel = null;
     this.unwatchLength = null;
-    this.state = {
-      level: lv,
-      mockLength: len,
-      idx: 0,
-      answers: { 0: 'D', 1: 'B', 2: null, 3: null, 4: null },
-      deadline: now + (section.min * 60 - SECTION_STARTED_SEC_AGO) * 1000,
-      now: now
-    };
+    this.state = this.stateFor(lv, len, now);
     this.pick = (letter) => {
       if (remainingSeconds(this.state.deadline, Date.now()) === 0) return;
       var items = activeItemsFor(this.state.level, this.state.mockLength);
@@ -570,15 +568,21 @@ class Component extends DCLogic {
     this.pickF = () => this.pick('F');
     this.prevItem = () => this.setState({ idx: Math.max(0, this.state.idx - 1) });
   }
+  // The section's starting state for a level and length: used on mount and by resetFor, so both stay the same.
+  stateFor(lv, len, now) {
+    var section = testMeSectionById(testMeActiveSections(lv, len), SECTION_ID);
+    return {
+      level: lv,
+      mockLength: len,
+      idx: 0,
+      answers: { 0: 'D', 1: 'B', 2: null, 3: null, 4: null },
+      deadline: testMeSectionDeadline(section.min, SECTION_STARTED_SEC_AGO, now),
+      now: now
+    };
+  }
   resetFor(lv, len) {
     var now = Date.now();
-    var section = testMeSectionById(testMeActiveSections(lv, len), SECTION_ID);
-    this.setState({
-      level: lv, mockLength: len, idx: 0,
-      answers: { 0: 'D', 1: 'B', 2: null, 3: null, 4: null },
-      deadline: now + (section.min * 60 - SECTION_STARTED_SEC_AGO) * 1000,
-      now: now
-    });
+    this.setState(this.stateFor(lv, len, now));
     if (this.stopClock) this.stopClock();
     this.stopClock = testMeStartSectionClock(this);
   }

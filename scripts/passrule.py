@@ -112,12 +112,12 @@ var PROFILE_LEVEL = Math.min(profileLevelFrom(readSession('profile.level')), HIG
  ('writeProfileLevel', """// The learner's level is app-wide: every level pick (OnboardingLevel, ProfileLevels and the level menu of each section
 // hub) comes here. It is written to each section's level key (capped like PROFILE_LEVEL), so every open screen follows it
 // and stays on it until the learner picks another. When the level changes, the picks that name one level's content
-// (clip, attempt, character, writing queue, word, quiz result, review, Talk To Me topic) are cleared, so no screen keeps
+// (clip, attempt, transcript stage, character, writing queue, word, quiz result, review, Talk To Me topic) are cleared, so no screen keeps
 // showing the old level's item.
 function writeProfileLevel(level) {
   var open = Math.min(level, HIGHEST_UNLOCKED);
   if (open !== Math.min(profileLevelFrom(readSession('profile.level')), HIGHEST_UNLOCKED)) {
-    ['listening.clip', 'listening.attempt', 'writing.char', 'writing.queue', 'vocabulary.word', 'vocabulary.quizResult',
+    ['listening.clip', 'listening.attempt', 'listening.transcriptStage', 'writing.char', 'writing.queue', 'vocabulary.word', 'vocabulary.quizResult',
       'vocabulary.reviewSession', 'vocabulary.reviewFocus'].forEach(function (k) { writeSession(k, null); });
   }
   writeSession('profile.level', level);
@@ -312,6 +312,8 @@ for _path in sorted(glob.glob(os.path.join(UNIT_DIR, '*.js'))):
         _name, _body = _chunk.split('\n', 1)
         UNITS.append((_name.strip(), _body.rstrip('\n') + '\n'))
 NAMES = [n for n, _ in UNITS]
+# How many comment lines each master starts with: strip() removes that many above a stale copy, and no more.
+MASTER_COMMENT_LINES = {n: len(re.match(r'(?:[ \t]*//[^\n]*\n)*', u).group(0).splitlines()) for n, u in UNITS}
 assert len(NAMES) == len(set(NAMES)), 'duplicate shared unit name'
 for _name, _body in UNITS:
     # A unit's name is an identifier; UPPER_CASE units are tables declared with var, the others functions.
@@ -333,7 +335,8 @@ LEGACY = [
 
 def decl_end(code, start):
     """Index just past the top-level declaration that starts at `start`: a function ends at its closing brace,
-    a var at the first ; outside brackets. Strings and // comments are skipped."""
+    a var at the first ; outside brackets (or, with no ;, where the next top-level statement starts). Strings,
+    comments and regex literals are skipped. Raises if the end cannot be found, rather than delete the rest."""
     i, depth, quote, is_fn = start, 0, None, code.startswith('function', start)
     while i < len(code):
         ch = code[i]
@@ -350,6 +353,17 @@ def decl_end(code, start):
             if i == -1:
                 return len(code)
             continue
+        elif code.startswith('/*', i):
+            i = code.find('*/', i)
+            if i == -1:
+                break
+            i += 2
+            continue
+        elif ch == '/' and REGEX_BEFORE.search(code[start:i]):
+            i = regex_end(code, i)
+            if i == -1:
+                break
+            continue
         elif ch in '{[(':
             depth += 1
         elif ch in '}])':
@@ -363,7 +377,35 @@ def decl_end(code, start):
         elif ch == '\n' and depth == 0 and not is_fn and NEXT_TOP.match(code, i + 1):
             return i + 1  # a var with no ';' ends where the next top-level statement starts
         i += 1
+    if quote or depth:
+        raise ValueError('Cannot find where the declaration at %r ends (open %s); fix it by hand.'
+                         % (code[start:start + 40], 'string' if quote else 'bracket'))
     return len(code)
+
+
+# A '/' starts a regex literal (not a division) after an operator, an opening bracket, a comma, or return/typeof.
+REGEX_BEFORE = re.compile(r'(?:[=(,:\[!&|?{};+\-*%<>~^]|\breturn|\btypeof)\s*$')
+
+
+def regex_end(code, i):
+    """Index just past the regex literal that starts at code[i] == '/' (with its flags), or -1."""
+    j, in_class = i + 1, False
+    while j < len(code) and code[j] != '\n':
+        c = code[j]
+        if c == '\\':
+            j += 2
+            continue
+        if c == '[':
+            in_class = True
+        elif c == ']':
+            in_class = False
+        elif c == '/' and not in_class:
+            j += 1
+            while j < len(code) and code[j].isalpha():
+                j += 1
+            return j
+        j += 1
+    return -1
 
 
 NEXT_TOP = re.compile(r'(?:var|let|const|function|class)\b|//')
@@ -381,11 +423,11 @@ def strip(code):
         hit = next((m for m in DECL.finditer(code) if (m.group(1) or m.group(2)) in names), None)
         if not hit:
             return code
-        start = hit.start()
-        while start > 0:
+        start, keep = hit.start(), MASTER_COMMENT_LINES.get(hit.group(1) or hit.group(2), 0)
+        while start > 0 and keep > 0:  # the copy's own comment, as long as the master's; a heading above it stays
             prev = code.rfind('\n', 0, start - 1) + 1
             if code[prev:start].lstrip().startswith('//'):
-                start = prev
+                start, keep = prev, keep - 1
             else:
                 break
         code = code[:start] + code[decl_end(code, hit.start()):]

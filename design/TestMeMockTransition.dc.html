@@ -363,6 +363,12 @@ function testMeFmtElapsed(sec) {
   var s = sec % 60;
   return m + 'm ' + (s < 10 ? '0' : '') + s + 's';
 }
+// When a mock section's clock runs out (ms): `minutes` after the section started, which was `startedAgoSec` ago (each
+// screen's demo fixture), capped so that at least a minute is left. The constructor and resetFor both use it.
+function testMeSectionDeadline(minutes, startedAgoSec, now) {
+  var ago = Math.min(startedAgoSec, Math.max(0, minutes * 60 - 60));
+  return now + (minutes * 60 - ago) * 1000;
+}
 // A mock screen's section clock: ticks state.now every second until state.deadline, then stops. Returns stop().
 // Started on mount and again by resetFor (a new level, length or delivery sets a new deadline), so it never stays frozen.
 function testMeStartSectionClock(screen) {
@@ -386,32 +392,31 @@ class Component extends DCLogic {
     var len = testMeReadMockLength();
     var del = testMeReadDelivery(lv);
     var now = Date.now();
-    var tMin = transferMinFor(lv, len, del);
     this.stopClock = null;
     this.unwatchLevel = null;
     this.unwatchLength = null;
     this.unwatchDelivery = null;
-    this.state = {
-      level: lv,
-      mockLength: len,
-      delivery: del,
-      deadline: now + Math.max(0, tMin * 60 - SECTION_STARTED_SEC_AGO) * 1000,
-      now: now
-    };
+    this.state = this.stateFor(lv, len, del, now);
     this.skipTransfer = () => {
       if (this.stopClock) { this.stopClock(); this.stopClock = null; }
       var t = Date.now();
       this.setState({ deadline: t, now: t });
     };
   }
+  // The section's starting state for a level and length: used on mount and by resetFor, so both stay the same.
+  stateFor(lv, len, del, now) {
+    var tMin = transferMinFor(lv, len, del);
+    return {
+      level: lv,
+      mockLength: len,
+      delivery: del,
+      deadline: testMeSectionDeadline(tMin, SECTION_STARTED_SEC_AGO, now),
+      now: now
+    };
+  }
   resetFor(lv, len, del) {
     var now = Date.now();
-    var tMin = transferMinFor(lv, len, del);
-    this.setState({
-      level: lv, mockLength: len, delivery: del,
-      deadline: now + Math.max(0, tMin * 60 - SECTION_STARTED_SEC_AGO) * 1000,
-      now: now
-    });
+    this.setState(this.stateFor(lv, len, del, now));
     if (this.stopClock) this.stopClock();
     this.stopClock = testMeStartSectionClock(this);
   }
