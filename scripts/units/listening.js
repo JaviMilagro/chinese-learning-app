@@ -36,6 +36,7 @@ var LISTENING_CLIPS = {
         isChineseOptions: true,
         tag: 'QUESTION 1 · FOOD',
         promptPractice: '问：男的想吃什么？',
+        spoken: { src: '/_blob/28d6d9c4490d5c95b8eee582f9a43a2b', sec: 3 }, // the question as the exam speaks it (exam mode)
         promptPracticePy: 'Wèn: Nán de xiǎng chī shénme?',
         promptExam: 'Listen to the spoken question (问 · wèn: …)',
         hintPractice: null,
@@ -56,6 +57,7 @@ var LISTENING_CLIPS = {
         isChineseOptions: true,
         tag: 'QUESTION 2 · DRINK',
         promptPractice: '问：男的要喝什么？',
+        spoken: { src: '/_blob/2378c80221e5a63839208c71989146ab', sec: 3 }, // the question as the exam speaks it (exam mode)
         promptPracticePy: 'Wèn: Nán de yào hē shénme?',
         promptExam: 'Listen to the spoken question (问 · wèn: …)',
         hintPractice: null,
@@ -76,6 +78,7 @@ var LISTENING_CLIPS = {
         isChineseOptions: true,
         tag: 'QUESTION 3 · PLACE',
         promptPractice: '问：他们在哪儿？',
+        spoken: { src: '/_blob/913905ae1895a02010b14d0fb0095665', sec: 2 }, // the question as the exam speaks it (exam mode)
         promptPracticePy: 'Wèn: Tāmen zài nǎr?',
         promptExam: 'Listen to the spoken question (问 · wèn: …)',
         hintPractice: null,
@@ -123,6 +126,7 @@ var LISTENING_CLIPS = {
         isChineseOptions: true,
         tag: 'QUESTION 1 · MORNING',
         promptPractice: '问：今天上午天气怎么样？',
+        spoken: { src: '/_blob/a26408b86ad6189c8324cf60d43d7c6d', sec: 3 }, // the question as the exam speaks it (exam mode)
         promptPracticePy: 'Wèn: Jīntiān shàngwǔ tiānqì zěnmeyàng?',
         promptExam: 'Listen to the spoken question (问 · wèn: …)',
         hintPractice: null,
@@ -143,6 +147,7 @@ var LISTENING_CLIPS = {
         isChineseOptions: true,
         tag: 'QUESTION 2 · NOON',
         promptPractice: '问：中午天气怎么样？',
+        spoken: { src: '/_blob/4de93da0d7ce76bea41ab8b7689c3d08', sec: 3 }, // the question as the exam speaks it (exam mode)
         promptPracticePy: 'Wèn: Zhōngwǔ tiānqì zěnmeyàng?',
         promptExam: 'Listen to the spoken question (问 · wèn: …)',
         hintPractice: null,
@@ -163,6 +168,7 @@ var LISTENING_CLIPS = {
         isChineseOptions: true,
         tag: 'QUESTION 3 · TOMORROW',
         promptPractice: '问：明天天气怎么样？',
+        spoken: { src: '/_blob/9522da5c3034ba31b893fd4e9c456876', sec: 3 }, // the question as the exam speaks it (exam mode)
         promptPracticePy: 'Wèn: Míngtiān tiānqì zěnmeyàng?',
         promptExam: 'Listen to the spoken question (问 · wèn: …)',
         hintPractice: null,
@@ -212,6 +218,7 @@ var LISTENING_CLIPS = {
         isChineseOptions: true,
         tag: 'QUESTION 1 · PRICE',
         promptPractice: '问：一个苹果多少钱？',
+        spoken: { src: '/_blob/11cfc84f3d6e698a060ff833cf12d0ad', sec: 3 }, // the question as the exam speaks it (exam mode)
         promptPracticePy: 'Wèn: Yí gè píngguǒ duōshao qián?',
         promptExam: 'Listen to the spoken question (问 · wèn: …)',
         hintPractice: null,
@@ -232,6 +239,7 @@ var LISTENING_CLIPS = {
         isChineseOptions: true,
         tag: 'QUESTION 2 · QUANTITY',
         promptPractice: '问：女的要买几个苹果？',
+        spoken: { src: '/_blob/8c15d44d846d2711f1470d8a14f76cb4', sec: 3 }, // the question as the exam speaks it (exam mode)
         promptPracticePy: 'Wèn: Nǚ de yào mǎi jǐ gè píngguǒ?',
         promptExam: 'Listen to the spoken question (问 · wèn: …)',
         hintPractice: null,
@@ -252,6 +260,7 @@ var LISTENING_CLIPS = {
         isChineseOptions: true,
         tag: 'QUESTION 3 · TOTAL',
         promptPractice: '问：五个苹果多少钱？',
+        spoken: { src: '/_blob/c6a443372b7b05d9c8ce1bffb1daab4a', sec: 3 }, // the question as the exam speaks it (exam mode)
         promptPracticePy: 'Wèn: Wǔ gè píngguǒ duōshao qián?',
         promptExam: 'Listen to the spoken question (问 · wèn: …)',
         hintPractice: null,
@@ -301,6 +310,7 @@ var LISTENING_CLIPS = {
         isChineseOptions: true,
         tag: 'QUESTION 1 · DESTINATION',
         promptPractice: '问：他们今天要去哪儿？',
+        spoken: { src: '/_blob/51e6fd42b6462b8aa617ea61b890c0ce', sec: 3 }, // the question as the exam speaks it (exam mode)
         promptPracticePy: 'Wèn: Tāmen jīntiān yào qù nǎr?',
         promptExam: 'Listen to the spoken question (问 · wèn: …)',
         hintPractice: null,
@@ -321,6 +331,7 @@ var LISTENING_CLIPS = {
         isChineseOptions: true,
         tag: 'QUESTION 2 · REASON',
         promptPractice: '问：男的为什么想坐地铁？',
+        spoken: { src: '/_blob/fe79ea7a57d62a8fb1a69a31389d9691', sec: 3 }, // the question as the exam speaks it (exam mode)
         promptPracticePy: 'Wèn: Nán de wèi shénme xiǎng zuò dìtiě?',
         promptExam: 'Listen to the spoken question (问 · wèn: …)',
         hintPractice: null,
@@ -341,6 +352,7 @@ var LISTENING_CLIPS = {
         isChineseOptions: true,
         tag: 'QUESTION 3 · TIME',
         promptPractice: '问：从门口走路到地铁站要几分钟？',
+        spoken: { src: '/_blob/4793dee030f2b1c1ff31e73b1113ffaf', sec: 4 }, // the question as the exam speaks it (exam mode)
         promptPracticePy: 'Wèn: Cóng ménkǒu zǒulù dào dìtiězhàn yào jǐ fēnzhōng?',
         promptExam: 'Listen to the spoken question (问 · wèn: …)',
         hintPractice: null,
@@ -390,6 +402,7 @@ var LISTENING_CLIPS = {
         isChineseOptions: true,
         tag: 'QUESTION 1 · PLACE',
         promptPractice: '问：女的想去哪儿？',
+        spoken: { src: '/_blob/f677a322e5f2e59468daa42a193c3b47', sec: 2 }, // the question as the exam speaks it (exam mode)
         promptPracticePy: 'Wèn: Nǚ de xiǎng qù nǎr?',
         promptExam: 'Listen to the spoken question (问 · wèn: …)',
         hintPractice: null,
@@ -410,6 +423,7 @@ var LISTENING_CLIPS = {
         isChineseOptions: true,
         tag: 'QUESTION 2 · ROUTE',
         promptPractice: '问：男的让她到前面往哪边走？',
+        spoken: { src: '/_blob/149bb3b422b43c7f320bb2893f28fcd9', sec: 3 }, // the question as the exam speaks it (exam mode)
         promptPracticePy: 'Wèn: Nán de ràng tā dào qiánmiàn wǎng nǎ biān zǒu?',
         promptExam: 'Listen to the spoken question (问 · wèn: …)',
         hintPractice: null,
@@ -430,6 +444,7 @@ var LISTENING_CLIPS = {
         isChineseOptions: true,
         tag: 'QUESTION 3 · LOCATION',
         promptPractice: '问：药店在哪儿？',
+        spoken: { src: '/_blob/1b1c07fcebe28eb30fb8f7ddc47e7307', sec: 2 }, // the question as the exam speaks it (exam mode)
         promptPracticePy: 'Wèn: Yàodiàn zài nǎr?',
         promptExam: 'Listen to the spoken question (问 · wèn: …)',
         hintPractice: null,
@@ -479,6 +494,7 @@ var LISTENING_CLIPS = {
         isChineseOptions: true,
         tag: 'QUESTION 1 · COMPANION',
         promptPractice: '问：他下个月要跟谁一起去旅游？',
+        spoken: { src: '/_blob/20b74a6ef641ddfa09d729d38b92f469', sec: 3 }, // the question as the exam speaks it (exam mode)
         promptPracticePy: 'Wèn: Tā xià gè yuè yào gēn shéi yìqǐ qù lǚyóu?',
         promptExam: 'Listen to the spoken question (问 · wèn: …)',
         hintPractice: null,
@@ -499,6 +515,7 @@ var LISTENING_CLIPS = {
         isChineseOptions: true,
         tag: 'QUESTION 2 · REASON',
         promptPractice: '问：他们为什么六点就去机场？',
+        spoken: { src: '/_blob/00ce2aa61ff8d1d71d65ea53e30b2ac6', sec: 3 }, // the question as the exam speaks it (exam mode)
         promptPracticePy: 'Wèn: Tāmen wèi shénme liù diǎn jiù qù jīchǎng?',
         promptExam: 'Listen to the spoken question (问 · wèn: …)',
         hintPractice: null,
@@ -519,6 +536,7 @@ var LISTENING_CLIPS = {
         isChineseOptions: true,
         tag: 'QUESTION 3 · DETAIL',
         promptPractice: '问：什么已经准备好了？',
+        spoken: { src: '/_blob/0bef4954eed59202bbcf1e2eb06e0800', sec: 3 }, // the question as the exam speaks it (exam mode)
         promptPracticePy: 'Wèn: Shénme yǐjīng zhǔnbèi hǎo le?',
         promptExam: 'Listen to the spoken question (问 · wèn: …)',
         hintPractice: null,
@@ -572,6 +590,7 @@ var LISTENING_CLIPS = {
         isChineseOptions: true,
         tag: 'QUESTION 1 · DETAIL',
         promptPractice: '问：他们最后决定喝什么？',
+        spoken: { src: '/_blob/fcf59685e0b54a61b034fd3712aa894b', sec: 3 }, // the question as the exam speaks it (exam mode)
         promptPracticePy: null,
         promptExam: 'Listen to the spoken question (问 · wèn: …)',
         hintPractice: null,
@@ -592,6 +611,7 @@ var LISTENING_CLIPS = {
         isChineseOptions: true,
         tag: 'QUESTION 2 · REASON',
         promptPractice: '问：女的为什么不喝咖啡？',
+        spoken: { src: '/_blob/b599111b94e1cd03fe9b31cb109b73d2', sec: 3 }, // the question as the exam speaks it (exam mode)
         promptPracticePy: null,
         promptExam: 'Listen to the spoken question (问 · wèn: …)',
         hintPractice: null,
@@ -670,6 +690,7 @@ var LISTENING_CLIPS = {
         isChineseOptions: true,
         tag: 'QUESTION 1 · DETAIL',
         promptPractice: '问：女的在找什么？',
+        spoken: { src: '/_blob/2882f41149eb929c92dc52c6cf39b065', sec: 2 }, // the question as the exam speaks it (exam mode)
         promptPracticePy: null,
         promptExam: 'Listen to the spoken question (问 · wèn: …)',
         hintPractice: null,
@@ -690,6 +711,7 @@ var LISTENING_CLIPS = {
         isChineseOptions: true,
         tag: 'QUESTION 2 · LOCATION',
         promptPractice: '问：她把东西忘在哪里了？',
+        spoken: { src: '/_blob/2787037911b4d1960c015f33e24473de', sec: 3 }, // the question as the exam speaks it (exam mode)
         promptPracticePy: null,
         promptExam: 'Listen to the spoken question (问 · wèn: …)',
         hintPractice: null,
@@ -710,6 +732,7 @@ var LISTENING_CLIPS = {
         isChineseOptions: true,
         tag: 'QUESTION 3 · OPINION',
         promptPractice: '问：男的觉得坐高铁怎么样？',
+        spoken: { src: '/_blob/975b8931d9d385d85c8083c77760509c', sec: 3 }, // the question as the exam speaks it (exam mode)
         promptPracticePy: null,
         promptExam: 'Listen to the spoken question (问 · wèn: …)',
         hintPractice: null,
@@ -761,6 +784,7 @@ var LISTENING_CLIPS = {
         isChineseOptions: true,
         tag: 'QUESTION 1 · REASON',
         promptPractice: '问：去上海的火车为什么晚开？',
+        spoken: { src: '/_blob/d78877a3708cde9cc4b25af6f0db40f3', sec: 3 }, // the question as the exam speaks it (exam mode)
         promptPracticePy: null,
         promptExam: 'Listen to the spoken question (问 · wèn: …)',
         hintPractice: null,
@@ -781,6 +805,7 @@ var LISTENING_CLIPS = {
         isChineseOptions: true,
         tag: 'QUESTION 2 · TIME',
         promptPractice: '问：火车现在几点开？',
+        spoken: { src: '/_blob/d993d1f9b658be24123891f5b5522244', sec: 3 }, // the question as the exam speaks it (exam mode)
         promptPracticePy: null,
         promptExam: 'Listen to the spoken question (问 · wèn: …)',
         hintPractice: null,
@@ -801,6 +826,7 @@ var LISTENING_CLIPS = {
         isChineseOptions: true,
         tag: 'QUESTION 3 · PLACE',
         promptPractice: '问：有问题的话，大家应该去哪儿问？',
+        spoken: { src: '/_blob/f24a296d06ec09655a7349eb2e951ba1', sec: 4 }, // the question as the exam speaks it (exam mode)
         promptPracticePy: null,
         promptExam: 'Listen to the spoken question (问 · wèn: …)',
         hintPractice: null,

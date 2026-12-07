@@ -1,6 +1,6 @@
 # Recorded audio
 
-Every Listen, Replay and slow (`0.75×`) button in the design prototypes plays one of these clips. They were generated with ElevenLabs (`eleven_v4`, one take each) on 2026-12-06 and uploaded to the design canvas's asset store; each screen's `AUDIO_SRC` (or `CLIP_AUDIO_SRC`) points at the canvas URL in the last column. Slow buttons replay the same clip at `0.75×` with pitch preserved, so there are no separate slow recordings. Since round 9 every line a screen plays has a clip; the one exception is the spoken questions of the Listening quiz in exam mode, which keep the timed "Playing…" placeholder.
+Every Listen, Replay and slow (`0.75×`) button in the design prototypes plays one of these clips. They were generated with ElevenLabs (`eleven_v4`, one take each) on 2026-12-06 and uploaded to the design canvas's asset store; each screen's `AUDIO_SRC` (or `CLIP_AUDIO_SRC`) points at the canvas URL in the last column. Slow buttons replay the same clip at `0.75×` with pitch preserved, so there are no separate slow recordings. Since round 10 every line a screen plays has a clip, including the spoken questions of the Listening quiz in exam mode.
 
 Voices: **Yun** (female, standard Beijing Mandarin; 小雅 and most lines), **Zen** (male, standard Mandarin; dialogue speaker B and the monologues), **Nostos** (male; the mock exam's question announcer).
 
@@ -319,3 +319,37 @@ Recorded so that every pick plays its own audio at HSK 1, 2 and 3: the eight new
 | `r9/tml_l1.mp4` | Zen + Yun | 今天天气很冷，我想在家喝热茶。 then 问：他今天想做什么？, 9 s | TestMeListen (HSK 1) | `/_blob/3d4548614878147799c8822afc7c56f0` |
 | `r9/tml_l2.mp4` | Zen + Yun | 外边下雨了，别走路了，我们坐公交车去吧。 then 问：他们怎么去？, 8 s | TestMeListen (HSK 2) | `/_blob/922da87cde7221bcb46959c8223aa417` |
 | `r9/txt_l2.mp4` | Yun + Zen | 明天是星期天，我们一起去踢足球吧？ / 好啊，早上九点在学校门口见。, 8 s | TestMeMockListenText (HSK 2) | `/_blob/c0a2f6ac76e1513ee0365298ffa3bd9c` |
+
+## Round 10 (2026-12-07)
+
+The Listening quiz's spoken exam questions (Nostos, the mock exam's announcer; one take, cut at the line breaks) and the HSK 1 saved word 本 (Yun). Levelled like the rest. In exam mode each play of the clip is followed, after a 1 s pause, by its question.
+
+| File | Voice | Text | Played by | Canvas URL |
+|---|---|---|---|---|
+| `r10/lq_hsk1-rest_q1.mp4` | Nostos | 问：男的想吃什么？ | ListeningQuiz exam mode (hsk1-rest q1) | `/_blob/28d6d9c4490d5c95b8eee582f9a43a2b` |
+| `r10/lq_hsk1-rest_q2.mp4` | Nostos | 问：男的要喝什么？ | ListeningQuiz exam mode (hsk1-rest q2) | `/_blob/2378c80221e5a63839208c71989146ab` |
+| `r10/lq_hsk1-rest_q3.mp4` | Nostos | 问：他们在哪儿？ | ListeningQuiz exam mode (hsk1-rest q3) | `/_blob/913905ae1895a02010b14d0fb0095665` |
+| `r10/lq_hsk1-weather_q1.mp4` | Nostos | 问：今天上午天气怎么样？ | ListeningQuiz exam mode (hsk1-weather q1) | `/_blob/a26408b86ad6189c8324cf60d43d7c6d` |
+| `r10/lq_hsk1-weather_q2.mp4` | Nostos | 问：中午天气怎么样？ | ListeningQuiz exam mode (hsk1-weather q2) | `/_blob/4de93da0d7ce76bea41ab8b7689c3d08` |
+| `r10/lq_hsk1-weather_q3.mp4` | Nostos | 问：明天天气怎么样？ | ListeningQuiz exam mode (hsk1-weather q3) | `/_blob/9522da5c3034ba31b893fd4e9c456876` |
+| `r10/lq_hsk1-fruit_q1.mp4` | Nostos | 问：一个苹果多少钱？ | ListeningQuiz exam mode (hsk1-fruit q1) | `/_blob/11cfc84f3d6e698a060ff833cf12d0ad` |
+| `r10/lq_hsk1-fruit_q2.mp4` | Nostos | 问：女的要买几个苹果？ | ListeningQuiz exam mode (hsk1-fruit q2) | `/_blob/8c15d44d846d2711f1470d8a14f76cb4` |
+| `r10/lq_hsk1-fruit_q3.mp4` | Nostos | 问：五个苹果多少钱？ | ListeningQuiz exam mode (hsk1-fruit q3) | `/_blob/c6a443372b7b05d9c8ce1bffb1daab4a` |
+| `r10/lq_hsk2-subway_q1.mp4` | Nostos | 问：他们今天要去哪儿？ | ListeningQuiz exam mode (hsk2-subway q1) | `/_blob/51e6fd42b6462b8aa617ea61b890c0ce` |
+| `r10/lq_hsk2-subway_q2.mp4` | Nostos | 问：男的为什么想坐地铁？ | ListeningQuiz exam mode (hsk2-subway q2) | `/_blob/fe79ea7a57d62a8fb1a69a31389d9691` |
+| `r10/lq_hsk2-subway_q3.mp4` | Nostos | 问：从门口走路到地铁站要几分钟？ | ListeningQuiz exam mode (hsk2-subway q3) | `/_blob/4793dee030f2b1c1ff31e73b1113ffaf` |
+| `r10/lq_hsk2-way_q1.mp4` | Nostos | 问：女的想去哪儿？ | ListeningQuiz exam mode (hsk2-way q1) | `/_blob/f677a322e5f2e59468daa42a193c3b47` |
+| `r10/lq_hsk2-way_q2.mp4` | Nostos | 问：男的让她到前面往哪边走？ | ListeningQuiz exam mode (hsk2-way q2) | `/_blob/149bb3b422b43c7f320bb2893f28fcd9` |
+| `r10/lq_hsk2-way_q3.mp4` | Nostos | 问：药店在哪儿？ | ListeningQuiz exam mode (hsk2-way q3) | `/_blob/1b1c07fcebe28eb30fb8f7ddc47e7307` |
+| `r10/lq_hsk2-trip_q1.mp4` | Nostos | 问：他下个月要跟谁一起去旅游？ | ListeningQuiz exam mode (hsk2-trip q1) | `/_blob/20b74a6ef641ddfa09d729d38b92f469` |
+| `r10/lq_hsk2-trip_q2.mp4` | Nostos | 问：他们为什么六点就去机场？ | ListeningQuiz exam mode (hsk2-trip q2) | `/_blob/00ce2aa61ff8d1d71d65ea53e30b2ac6` |
+| `r10/lq_hsk2-trip_q3.mp4` | Nostos | 问：什么已经准备好了？ | ListeningQuiz exam mode (hsk2-trip q3) | `/_blob/0bef4954eed59202bbcf1e2eb06e0800` |
+| `r10/lq_hsk3-dialogue-cafe_q1.mp4` | Nostos | 问：他们最后决定喝什么？ | ListeningQuiz exam mode (hsk3-dialogue-cafe q1) | `/_blob/fcf59685e0b54a61b034fd3712aa894b` |
+| `r10/lq_hsk3-dialogue-cafe_q2.mp4` | Nostos | 问：女的为什么不喝咖啡？ | ListeningQuiz exam mode (hsk3-dialogue-cafe q2) | `/_blob/b599111b94e1cd03fe9b31cb109b73d2` |
+| `r10/lq_hsk3-dialogue-office_q1.mp4` | Nostos | 问：女的在找什么？ | ListeningQuiz exam mode (hsk3-dialogue-office q1) | `/_blob/2882f41149eb929c92dc52c6cf39b065` |
+| `r10/lq_hsk3-dialogue-office_q2.mp4` | Nostos | 问：她把东西忘在哪里了？ | ListeningQuiz exam mode (hsk3-dialogue-office q2) | `/_blob/2787037911b4d1960c015f33e24473de` |
+| `r10/lq_hsk3-dialogue-office_q3.mp4` | Nostos | 问：男的觉得坐高铁怎么样？ | ListeningQuiz exam mode (hsk3-dialogue-office q3) | `/_blob/975b8931d9d385d85c8083c77760509c` |
+| `r10/lq_hsk3-monologue-train_q1.mp4` | Nostos | 问：去上海的火车为什么晚开？ | ListeningQuiz exam mode (hsk3-monologue-train q1) | `/_blob/d78877a3708cde9cc4b25af6f0db40f3` |
+| `r10/lq_hsk3-monologue-train_q2.mp4` | Nostos | 问：火车现在几点开？ | ListeningQuiz exam mode (hsk3-monologue-train q2) | `/_blob/d993d1f9b658be24123891f5b5522244` |
+| `r10/lq_hsk3-monologue-train_q3.mp4` | Nostos | 问：有问题的话，大家应该去哪儿问？ | ListeningQuiz exam mode (hsk3-monologue-train q3) | `/_blob/f24a296d06ec09655a7349eb2e951ba1` |
+| `r10/w_ben.mp4` | Yun | 本 | VocabularyLearn (HSK 1 saved word) | `/_blob/472d1abe1492a20e09dec0ba0507ab41` |
