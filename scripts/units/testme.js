@@ -294,15 +294,15 @@ var TESTME_LAST_QUIZZES = {
     level: 1,
     elapsedSec: 115,
     skills: [
-      { name: 'Listening', correct: 2, total: 2 },
-      { name: 'Reading & Vocab', correct: 3, total: 3 },
-      { name: 'Pinyin & Tones', correct: 2, total: 3 },
-      { name: 'Sentences', correct: 1, total: 2 }
+      { id: 'listening', name: 'Listening', correct: 2, total: 2 },
+      { id: 'reading', name: 'Reading & Vocab', correct: 3, total: 3 },
+      { id: 'pinyin', name: 'Pinyin & Tones', correct: 2, total: 3 },
+      { id: 'grammar', name: 'Sentences', correct: 1, total: 2 }
     ],
     missed: [
-      { id: 'h1_meiyou', word: '没有', pinyin: 'méiyǒu', tag: 'Sentences', grammarId: 'G1-020', dest: 'retest',
+      { id: 'h1_meiyou', skill: 'grammar', word: '没有', pinyin: 'méiyǒu', tag: 'Sentences', grammarId: 'G1-020', dest: 'retest',
         note: 'Picked 不 (bù) — use 没有 (méiyǒu) to negate past actions like 昨天没有去 (zuótiān méiyǒu qù).' },
-      { id: 'h1_ban', word: '半', pinyin: 'bàn', tag: 'Pinyin & Tones', dest: 'vocab',
+      { id: 'h1_ban', skill: 'pinyin', word: '半', pinyin: 'bàn', tag: 'Pinyin & Tones', dest: 'vocab',
         note: 'Picked 百 (bǎi, hundred) — 九点半 (jiǔ diǎn bàn) means half past nine.' }
     ],
     initialSent: { h1_meiyou: true, h1_ban: false }
@@ -311,17 +311,17 @@ var TESTME_LAST_QUIZZES = {
     level: 2,
     elapsedSec: 140,
     skills: [
-      { name: 'Listening', correct: 2, total: 2 },
-      { name: 'Reading & Vocab', correct: 2, total: 3 },
-      { name: 'Pinyin & Tones', correct: 2, total: 3 },
-      { name: 'Sentences', correct: 1, total: 2 }
+      { id: 'listening', name: 'Listening', correct: 2, total: 2 },
+      { id: 'reading', name: 'Reading & Vocab', correct: 2, total: 3 },
+      { id: 'pinyin', name: 'Pinyin & Tones', correct: 2, total: 3 },
+      { id: 'grammar', name: 'Sentences', correct: 1, total: 2 }
     ],
     missed: [
-      { id: 'h2_danshi', word: '但是', pinyin: 'dànshì', tag: 'Sentences', grammarId: 'G2-069', dest: 'retest',
+      { id: 'h2_danshi', skill: 'grammar', word: '但是', pinyin: 'dànshì', tag: 'Sentences', grammarId: 'G2-069', dest: 'retest',
         note: 'Picked 所以 (suǒyǐ) — 虽然 (suīrán, although) pairs with 但是 (dànshì, but).' },
-      { id: 'h2_guo', word: '过', pinyin: 'guò', tag: 'Character', dest: 'writing',
+      { id: 'h2_guo', skill: 'pinyin', word: '过', pinyin: 'guò', tag: 'Character', dest: 'writing',
         note: 'Picked 国 (guó, country) — 过年 (guònián) uses 过 (guò, HSK 2 handwriting).' },
-      { id: 'h2_bi', word: '比', pinyin: 'bǐ', tag: 'Word', dest: 'vocab',
+      { id: 'h2_bi', skill: 'reading', word: '比', pinyin: 'bǐ', tag: 'Word', dest: 'vocab',
         note: 'Picked 从 (cóng, from) — 比 (bǐ) compares two things: 今天比昨天冷 (jīntiān bǐ zuótiān lěng).' }
     ],
     initialSent: { h2_danshi: true, h2_guo: false, h2_bi: false }
@@ -330,17 +330,17 @@ var TESTME_LAST_QUIZZES = {
     level: 3,
     elapsedSec: 160,
     skills: [
-      { name: 'Listening', correct: 2, total: 2 },
-      { name: 'Reading & Vocab', correct: 2, total: 3 },
-      { name: 'Grammar & Order', correct: 2, total: 3 },
-      { name: 'Chars & Writing', correct: 1, total: 2 }
+      { id: 'listening', name: 'Listening', correct: 2, total: 2 },
+      { id: 'reading', name: 'Reading & Vocab', correct: 2, total: 3 },
+      { id: 'grammar', name: 'Grammar & Order', correct: 2, total: 3 },
+      { id: 'chars', name: 'Chars & Writing', correct: 1, total: 2 }
     ],
     missed: [
-      { id: 'huozhe', word: '或者', pinyin: 'huòzhě', tag: 'Grammar', grammarId: 'G3-029', dest: 'retest',
+      { id: 'huozhe', skill: 'grammar', word: '或者', pinyin: 'huòzhě', tag: 'Grammar', grammarId: 'G3-029', dest: 'retest',
         note: 'Picked 还是 (háishi) — 或者 (huòzhě) links alternatives in statements; 还是 (háishi) is for choice questions.' },
-      { id: 'jing', word: '净', pinyin: 'jìng', tag: 'Character', dest: 'writing',
+      { id: 'jing', skill: 'chars', word: '净', pinyin: 'jìng', tag: 'Character', dest: 'writing',
         note: 'Picked 静 (jìng, quiet) — 干净 (gānjìng, clean) uses 净 (jìng, ice radical 冫 liǎngdiǎnshuǐ).' },
-      { id: 'jueding', word: '决定', pinyin: 'juédìng', tag: 'Word', dest: 'vocab',
+      { id: 'jueding', skill: 'reading', word: '决定', pinyin: 'juédìng', tag: 'Word', dest: 'vocab',
         note: 'Picked 解决 (jiějué, to solve) — 决定 (juédìng) means "to decide" on an action.' }
     ],
     initialSent: { huozhe: true, jing: false, jueding: false }
@@ -715,6 +715,47 @@ function testMeQuizQuestions(level, skills) {
     if (ids.indexOf(q.skill) === -1) throw new Error('Quiz question "' + q.skillHeader + '" has no skill toggle: ' + q.skill);
     return !!skills[q.skill];
   });
+}
+
+// @unit testMeQuizResult
+// The Quick Quiz just taken, from the last-quiz fixture of its level (TESTME_LAST_QUIZZES) cut to what the hub
+// handed over: `size` questions spread over the ticked skills (at least one each, the rest in the fixture's
+// proportions), the fixture's misses of those skills only, and the time scaled to the size.
+function testMeQuizResult(level, size, skills) {
+  var base = TESTME_LAST_QUIZZES[level];
+  var on = base.skills.filter(function (sk) { return skills[sk.id]; });
+  if (!on.length) throw new Error('Quick Quiz result with no ticked skill at HSK ' + level);
+  var weight = on.reduce(function (sum, sk) { return sum + sk.total; }, 0);
+  var spare = Math.max(0, size - on.length);
+  var share = on.map(function (sk) { return spare * sk.total / weight; });
+  var totals = share.map(function (x) { return 1 + Math.floor(x); });
+  var left = size - totals.reduce(function (a, b) { return a + b; }, 0);
+  share.map(function (x, i) { return { i: i, r: x - Math.floor(x) }; })
+    .sort(function (a, b) { return b.r - a.r || a.i - b.i; })
+    .slice(0, left).forEach(function (x) { totals[x.i] += 1; });
+  var missed = base.missed.filter(function (m) { return skills[m.skill]; });
+  return {
+    elapsedSec: Math.round(base.elapsedSec * size / 10),
+    skills: on.map(function (sk, i) {
+      var wrong = Math.min(totals[i], missed.filter(function (m) { return m.skill === sk.id; }).length);
+      return { id: sk.id, name: sk.name, correct: totals[i] - wrong, total: totals[i] };
+    }),
+    missed: missed
+  };
+}
+
+// @unit testMeQuizSampleNum
+// The prototype walks a few sample questions of a `size`-question quiz: the TestMeQuiz set, then the grammar item
+// and the listening item, each only with its skill ticked. Sample `index` of `file` gets an evenly spread question
+// number, so the last sample shown is size / size, right before Results.
+function testMeQuizSampleNum(level, skills, size, file, index) {
+  var samples = [];
+  testMeQuizQuestions(level, skills).forEach(function (q, i) { samples.push('TestMeQuiz.dc.html#' + i); });
+  if (skills.grammar) samples.push('TestMeFeedback.dc.html#0');
+  if (skills.listening) samples.push('TestMeListen.dc.html#0');
+  var at = samples.indexOf(file + '#' + index);
+  if (at === -1) return index + 1; // the screen is open outside this quiz's flow (canvas view): plain numbering
+  return Math.max(at + 1, Math.round((at + 1) * size / samples.length));
 }
 
 // @unit testMeQuizFlow

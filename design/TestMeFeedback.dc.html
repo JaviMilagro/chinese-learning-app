@@ -536,6 +536,18 @@ function testMeQuizQuestions(level, skills) {
     return !!skills[q.skill];
   });
 }
+// The prototype walks a few sample questions of a `size`-question quiz: the TestMeQuiz set, then the grammar item
+// and the listening item, each only with its skill ticked. Sample `index` of `file` gets an evenly spread question
+// number, so the last sample shown is size / size, right before Results.
+function testMeQuizSampleNum(level, skills, size, file, index) {
+  var samples = [];
+  testMeQuizQuestions(level, skills).forEach(function (q, i) { samples.push('TestMeQuiz.dc.html#' + i); });
+  if (skills.grammar) samples.push('TestMeFeedback.dc.html#0');
+  if (skills.listening) samples.push('TestMeListen.dc.html#0');
+  var at = samples.indexOf(file + '#' + index);
+  if (at === -1) return index + 1; // the screen is open outside this quiz's flow (canvas view): plain numbering
+  return Math.max(at + 1, Math.round((at + 1) * size / samples.length));
+}
 // The Quick Quiz screens in order, keeping only those with a ticked skill: the question set (TestMeQuiz), the
 // sentence/grammar item (TestMeFeedback, skill 'grammar') and the listening item (TestMeListen); then the results.
 function testMeQuizFlow(level, skills) {
@@ -689,7 +701,7 @@ class Component extends DCLogic {
       else if (isCorrect) { fbStatus = 'Correct'; fbTitle = item.options[item.correctIdx].fbTitle; fbBody = item.options[item.correctIdx].fb; }
       else { fbStatus = 'Not quite'; fbTitle = item.options[st.picked].fbTitle; fbBody = item.options[st.picked].fb; }
     }
-    var qNum = Math.min(4, st.quizSize);
+    var qNum = st.skills.grammar ? testMeQuizSampleNum(st.level, st.skills, st.quizSize, 'TestMeFeedback.dc.html', 0) : 1;
     return {
       prevHref: testMeQuizStep(st.level, st.skills, 'TestMeFeedback.dc.html', -1),
       nextScreenHref: testMeQuizStep(st.level, st.skills, 'TestMeFeedback.dc.html', 1),

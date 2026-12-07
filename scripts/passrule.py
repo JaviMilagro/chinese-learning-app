@@ -116,13 +116,16 @@ var PROFILE_LEVEL = Math.min(profileLevelFrom(readSession('profile.level')), HIG
 // showing the old level's item.
 function writeProfileLevel(level) {
   var open = Math.min(level, HIGHEST_UNLOCKED);
-  if (open !== Math.min(profileLevelFrom(readSession('profile.level')), HIGHEST_UNLOCKED)) {
-    ['listening.clip', 'listening.attempt', 'listening.transcriptStage', 'writing.char', 'writing.queue', 'vocabulary.word', 'vocabulary.quizResult',
-      'vocabulary.reviewSession', 'vocabulary.reviewFocus'].forEach(function (k) { writeSession(k, null); });
+  var changed = open !== Math.min(profileLevelFrom(readSession('profile.level')), HIGHEST_UNLOCKED);
+  var session = readSession('talkToMe.session');
+  if (changed) {
+    ['listening.clip', 'listening.attempt', 'listening.transcriptStage', 'writing.char', 'writing.queue', 'vocabulary.word',
+      'vocabulary.quizResult', 'vocabulary.reviewSession', 'vocabulary.reviewFocus'].forEach(function (k) { writeSession(k, null); });
   }
   writeSession('profile.level', level);
   ['listening.level', 'vocabulary.level', 'writing.level', 'testMe.level'].forEach(function (k) { writeSession(k, open); });
-  writeSession('talkToMe.session', { level: open, topic: null });
+  // The topic is kept when the same level is picked again (a conversation may be open), and dropped on a change.
+  if (changed || !session || session.level !== open) writeSession('talkToMe.session', { level: open, topic: null });
 }
 """),
  ('levelById', """function levelById(id) {
@@ -321,7 +324,7 @@ for _name, _body in UNITS:
     _decl = (r'^var ' if _name == _name.upper() else r'^function ') + re.escape(_name) + r'\b'
     assert re.search(_decl, _body, re.M), 'unit %s does not declare itself as a %s' % (_name, 'var' if _name == _name.upper() else 'function')
 # Retired unit names (merged into another unit or deleted): any declaration of them is stripped on sync.
-RETIRED = ['speakingLevelFrom', 'vocabPlayRecorded', 'writingPlayRecorded', 'listeningMakeTrack', 'listeningSyncTrack',
+RETIRED = ['VOCAB_SAVED_WORDS', 'speakingLevelFrom', 'vocabPlayRecorded', 'writingPlayRecorded', 'listeningMakeTrack', 'listeningSyncTrack',
            'vocabLevelById', 'testMeLevelById', 'writingLevelById', 'vocabFindLevel', 'VOCAB_LEVELS', 'TESTME_LEVELS',
            'WRITING_LEVELS', 'VOCAB_PROFILE_LEVEL', 'TESTME_PROFILE_LEVEL', 'vocabSrsSchedule', 'writingSrsSchedule',
            'vocabPreviewIntervals', 'vocabFormatDue', 'writingFormatDue', 'VOCAB_RATING_TONES', 'WRITING_RATING_TONES',

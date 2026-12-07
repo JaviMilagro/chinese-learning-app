@@ -125,7 +125,7 @@ a{color:#5B4FD9}a:hover{color:#3F35A8}
 </sc-if>
 
 <a href="TestMe.dc.html" style="height: 46px; border-radius: 15px; background: #5B4FD9; color: #FFFFFF; text-decoration: none; display: flex; align-items: center; justify-content: center; gap: 8px; font: 600 14.5px Inter, sans-serif; box-shadow: 0 6px 16px rgba(91,79,217,.24)">
-<span>Take {{unlockMockLabel}} mock</span>
+<span>Take {{takeMockLabel}} mock</span>
 <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"></path></svg>
 </a>
 </section>
@@ -354,14 +354,131 @@ function watchSession(key, onChange) {
   window.addEventListener('storage', listener);
   return function () { window.removeEventListener('storage', listener); };
 }
-// Maya's last mock (same attempt as Test Me's LAST_MOCK); graded by its own level, not the level she practises now.
-var LAST_MOCK = {
-  level: 3,
-  sections: [
-    { id: 'L', name: 'Listening', score: 63 },
-    { id: 'R', name: 'Reading', score: 57 },
-    { id: 'W', name: 'Writing', score: 48 }
-  ]
+var TESTME_LAST_MOCKS = {
+  1: {
+    level: 1,
+    elapsedFullSec: 1780,
+    elapsedMiniSec: 500,
+    sections: [
+      { id: 'L', name: 'Listening', score: 75 },
+      { id: 'R', name: 'Reading', score: 70 }
+    ],
+    parts: [
+      { label: 'Listening · pictures', correct: 8, total: 10 },
+      { label: 'Listening · Q&A', correct: 7, total: 10 },
+      { label: 'Reading · matching', correct: 8, total: 10 },
+      { label: 'Reading · gaps & ★', correct: 6, total: 10 }
+    ],
+    // The mini mock is scored on its own items (6 + 6), not the full paper's parts.
+    mini: {
+      sections: [
+        { id: 'L', name: 'Listening', score: 67 },
+        { id: 'R', name: 'Reading', score: 83 }
+      ],
+      parts: [
+        { label: 'Listening · pictures', correct: 2, total: 3 },
+        { label: 'Listening · Q&A', correct: 2, total: 3 },
+        { label: 'Reading · matching', correct: 3, total: 3 },
+        { label: 'Reading · gaps & ★', correct: 2, total: 3 }
+      ]
+    },
+    missed: [
+      { id: 'h1_ben', word: '本', pinyin: 'běn', part: 'Reading · word bank', dest: 'vocab', grammarId: 'G1-012',
+        note: 'measure word for books — 一本书 (yì běn shū)' },
+      { id: 'h1_xiayu', word: '下雨', pinyin: 'xiàyǔ', part: 'Listening · Q&A', dest: 'retest', grammarId: null,
+        note: '明天会下雨 (míngtiān huì xiàyǔ, it will rain tomorrow)' },
+      { id: 'h1_shudian', word: '书店', pinyin: 'shūdiàn', part: 'Reading · word bank', dest: 'vocab', grammarId: null,
+        note: 'bookstore — 去书店买书 (qù shūdiàn mǎi shū)' }
+    ],
+    initialSent: { h1_ben: true, h1_xiayu: false, h1_shudian: false }
+  },
+  2: {
+    level: 2,
+    elapsedFullSec: 2895,
+    elapsedMiniSec: 790,
+    sections: [
+      { id: 'L', name: 'Listening', score: 76 },
+      { id: 'R', name: 'Reading', score: 72 },
+      { id: 'W', name: 'Writing', score: 66 }
+    ],
+    parts: [
+      { label: 'Listening · pictures', correct: 12, total: 15 },
+      { label: 'Listening · dialogues', correct: 7, total: 10 },
+      { label: 'Reading · matching & gaps', correct: 14, total: 20 },
+      { label: 'Reading · ★ questions', correct: 4, total: 5 },
+      { label: 'Writing', sectionId: 'W' }
+    ],
+    mini: {
+      sections: [
+        { id: 'L', name: 'Listening', score: 71 },
+        { id: 'R', name: 'Reading', score: 71 },
+        { id: 'W', name: 'Writing', score: 67 }
+      ],
+      parts: [
+        { label: 'Listening · pictures', correct: 3, total: 4 },
+        { label: 'Listening · dialogues', correct: 2, total: 3 },
+        { label: 'Reading · matching & gaps', correct: 4, total: 5 },
+        { label: 'Reading · ★ questions', correct: 1, total: 2 },
+        { label: 'Writing', sectionId: 'W' }
+      ]
+    },
+    missed: [
+      { id: 'h2_jieshao', word: '介绍', pinyin: 'jièshào', part: 'Reading · word bank', dest: 'vocab', grammarId: null,
+        note: 'to introduce — 介绍一下 (jièshào yíxià)' },
+      { id: 'h2_chang', word: '长', pinyin: 'cháng', part: 'Writing · character', dest: 'writing', grammarId: null,
+        note: '这条裤子很长 (zhè tiáo kùzi hěn cháng, these trousers are long)' },
+      { id: 'h2_suiran', word: '但是', pinyin: 'dànshì', part: 'Reading · ★ question', dest: 'retest', grammarId: 'G2-069',
+        note: 'pairs with 虽然 (suīrán, although) — picked 所以 (suǒyǐ, so)' }
+    ],
+    initialSent: { h2_jieshao: true, h2_chang: false, h2_suiran: true }
+  },
+  3: {
+    level: 3,
+    elapsedFullSec: 4275,
+    elapsedMiniSec: 1110,
+    sections: [
+      { id: 'L', name: 'Listening', score: 63 },
+      { id: 'R', name: 'Reading', score: 57 },
+      { id: 'W', name: 'Writing', score: 48 }
+    ],
+    parts: [
+      { label: 'Listening · pictures', correct: 8, total: 10 },
+      { label: 'Dialogues & talks', correct: 11, total: 20 },
+      { label: 'Reading · reply match', correct: 6, total: 10 },
+      { label: 'Reading · word bank', correct: 5, total: 10 },
+      { label: 'Reading · ★ reading', correct: 6, total: 10 },
+      { label: 'Writing', sectionId: 'W' }
+    ],
+    mini: {
+      sections: [
+        { id: 'L', name: 'Listening', score: 63 },
+        { id: 'R', name: 'Reading', score: 63 },
+        { id: 'W', name: 'Writing', score: 50 }
+      ],
+      parts: [
+        { label: 'Listening · pictures', correct: 3, total: 4 },
+        { label: 'Dialogues & talks', correct: 2, total: 4 },
+        { label: 'Reading · reply match', correct: 2, total: 3 },
+        { label: 'Reading · word bank', correct: 1, total: 2 },
+        { label: 'Reading · ★ reading', correct: 2, total: 3 },
+        { label: 'Writing', sectionId: 'W' }
+      ]
+    },
+    missed: [
+      { id: 'tigao', word: '提高', pinyin: 'tígāo', part: 'Reading · word bank', dest: 'vocab', grammarId: null,
+        note: 'to improve / raise' },
+      { id: 'zhong', word: '重', pinyin: 'zhòng', part: 'Writing · character', dest: 'writing', grammarId: null,
+        note: '重要 (zhòngyào, important)' },
+      { id: 'r2q44', word: '应该', pinyin: 'yīnggāi', part: 'Reading · word bank', dest: 'retest', grammarId: 'G3-004',
+        note: '应该 (yīnggāi, should) fits advice — picked 发现 (fāxiàn, discover)' }
+    ],
+    initialSent: { tigao: true, zhong: false, r2q44: true }
+  }
+};
+var VOCAB_LEVEL_PROGRESS = {
+  1: { overdue: 1, mastered: 180, learning: 48, dailyDone: 0, newSubtitle: 'Daily Life & Study' },
+  2: { overdue: 1, mastered: 260, learning: 64, dailyDone: 0, newSubtitle: 'Daily Life & Work' },
+  3: { overdue: 1, mastered: 420, learning: 96, dailyDone: 0, newSubtitle: 'Daily Life to Nature' }
 };
 class Component extends DCLogic {
   constructor(p) {
@@ -370,8 +487,7 @@ class Component extends DCLogic {
     this.maxNameLength = 40;
     this.transcriptRetentionDays = 7;
     this.profile = {
-      highestUnlocked: HIGHEST_UNLOCKED,
-      vocab: { mastered: 420, learning: 96 }
+      highestUnlocked: HIGHEST_UNLOCKED
     };
     this.unwatchProfile = null;
     this.state = {
@@ -432,11 +548,14 @@ class Component extends DCLogic {
     var highest = levelById(pf.highestUnlocked);
     // The next level to unlock follows the highest unlocked level, not the level being practised (moving down keeps unlocks).
     var next = findLevel(highest.level + 1);
-    var mockLv = levelById(LAST_MOCK.level);
+    // The card follows the level being practised: that level's last full mock (Test Me's record), and its button opens
+    // that level's mock. The unlock line below still names the mock that unlocks the next level.
+    var lastMock = TESTME_LAST_MOCKS[cur.level];
+    var mockLv = levelById(lastMock.level);
     var exam = EXAM_PASS[mockLv.level];
     var rule = passRuleWords(exam);
     var passPct = passPctOf(exam.maxScore, exam.passScore);
-    var mockSections = LAST_MOCK.sections.map(function (s) {
+    var mockSections = lastMock.sections.map(function (s) {
       return {
         name: s.name,
         score: s.score,
@@ -445,11 +564,12 @@ class Component extends DCLogic {
     });
     var mockTotal = mockSections.reduce(function (sum, s) { return sum + s.score; }, 0);
     // HSK 7–9 has no total out of a maximum: the bar shows the mean section score (each section is out of 100).
-    var headline = headlineScore(exam, LAST_MOCK.sections);
+    var headline = headlineScore(exam, lastMock.sections);
     var mockPctNum = exam.maxScore ? Math.round((headline / exam.maxScore) * 100) : headline;
     var passLinePct = exam.maxScore && exam.passScore ? (passPct + '%') : '0%';
     var mockTone = resultTone(exam, mockTotal);
-    var vocabStarted = pf.vocab.mastered + pf.vocab.learning;
+    var vocab = VOCAB_LEVEL_PROGRESS[cur.level]; // the same counts as the Vocabulary hub
+    var vocabStarted = vocab.mastered + vocab.learning;
     var validDraftName = this.validateDisplayName(st.draftName);
     var canSaveName = validDraftName.length > 0;
     var showNameError = st.triedInvalidName && !canSaveName;
@@ -473,7 +593,7 @@ class Component extends DCLogic {
       saveBtnBg: canSaveName ? '#5B4FD9' : '#D7D3EC',
       saveBtnColor: canSaveName ? '#FFFFFF' : '#55516A',
       curLabel: cur.label,
-      unlockMockLabel: highest.label, // the mock that unlocks the next level
+      takeMockLabel: cur.label,
       curWords: cur.words.toLocaleString('en-US'),
       mockLabel: mockLv.label,
       mockScoreText: scoreOutOf(exam, mockTotal),

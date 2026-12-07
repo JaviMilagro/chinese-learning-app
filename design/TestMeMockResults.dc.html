@@ -125,7 +125,7 @@ a{color:#A8451B}a:hover{color:#863512}
 </div>
 
 <div style="flex-shrink: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px">
-<a href="TestMeFeedback.dc.html" style="height: 48px; border-radius: 14px; background: rgba(255,255,255,.92); border: 1px solid #EED5C8; color: #2A2640; text-decoration: none; display: flex; align-items: center; justify-content: center; font: 600 14px Inter, sans-serif">Retest missed</a>
+<a href="TestMeFeedback.dc.html" onClick="{{openGrammarPractice}}" style="height: 48px; border-radius: 14px; background: rgba(255,255,255,.92); border: 1px solid #EED5C8; color: #2A2640; text-decoration: none; display: flex; align-items: center; justify-content: center; font: 600 14px Inter, sans-serif">Practise grammar</a>
 <a href="TestMe.dc.html" style="height: 48px; border-radius: 14px; background: #B5481B; color: #FFFFFF; text-decoration: none; display: flex; align-items: center; justify-content: center; font: 600 14px Inter, sans-serif; box-shadow: 0 5px 14px rgba(181,72,27,.22)">New mock</a>
 </div>
 
@@ -221,6 +221,15 @@ function readSession(key) {
     return raw === null ? null : JSON.parse(raw);
   } catch (e) {
     return null;
+  }
+}
+// Hands a pick to the screens that follow; null clears it. Blocked storage just means they open on their default.
+function writeSession(key, value) {
+  try {
+    if (value === null) window.localStorage.removeItem('hskApp.' + key);
+    else window.localStorage.setItem('hskApp.' + key, JSON.stringify(value));
+  } catch (e) {
+    // Storage unavailable: nothing to hand over.
   }
 }
 // Calls onChange(value) when another screen changes the key while this one stays mounted (canvas view). Returns unwatch().
@@ -500,6 +509,12 @@ class Component extends DCLogic {
   constructor(p) {
     super(p);
     var lv = mockResultsLevelOf();
+    // Opens the Quick Quiz grammar item of this level, unfiltered, as the Test Me hub's retest does. (The mock's own
+    // missed items are queued for Test Me's retest list by their Save buttons; there is no mock retest screen yet.)
+    this.openGrammarPractice = () => {
+      writeSession('testMe.quizSize', 10);
+      writeSession('testMe.skills', null);
+    };
     this.unwatchLevel = null;
     this.unwatchLength = null;
     this.state = {
@@ -574,6 +589,7 @@ class Component extends DCLogic {
     var rule = passRuleWords(bp);
     var elapsedSec = st.mockLength === 'mini' ? mock.elapsedMiniSec : mock.elapsedFullSec;
     return {
+      openGrammarPractice: this.openGrammarPractice,
       passRuleLine: curLv.label + ' ' + rule.label.toLowerCase() + ': ' + rule.value + '.',
       verdict: passed && nextLv ? (nextLv.label + ' unlocked') : gapText(bp, totalScore),
       verdictBg: vTone.bg,

@@ -308,13 +308,16 @@ var PROFILE_LEVEL = Math.min(profileLevelFrom(readSession('profile.level')), HIG
 // showing the old level's item.
 function writeProfileLevel(level) {
   var open = Math.min(level, HIGHEST_UNLOCKED);
-  if (open !== Math.min(profileLevelFrom(readSession('profile.level')), HIGHEST_UNLOCKED)) {
-    ['listening.clip', 'listening.attempt', 'listening.transcriptStage', 'writing.char', 'writing.queue', 'vocabulary.word', 'vocabulary.quizResult',
-      'vocabulary.reviewSession', 'vocabulary.reviewFocus'].forEach(function (k) { writeSession(k, null); });
+  var changed = open !== Math.min(profileLevelFrom(readSession('profile.level')), HIGHEST_UNLOCKED);
+  var session = readSession('talkToMe.session');
+  if (changed) {
+    ['listening.clip', 'listening.attempt', 'listening.transcriptStage', 'writing.char', 'writing.queue', 'vocabulary.word',
+      'vocabulary.quizResult', 'vocabulary.reviewSession', 'vocabulary.reviewFocus'].forEach(function (k) { writeSession(k, null); });
   }
   writeSession('profile.level', level);
   ['listening.level', 'vocabulary.level', 'writing.level', 'testMe.level'].forEach(function (k) { writeSession(k, open); });
-  writeSession('talkToMe.session', { level: open, topic: null });
+  // The topic is kept when the same level is picked again (a conversation may be open), and dropped on a change.
+  if (changed || !session || session.level !== open) writeSession('talkToMe.session', { level: open, topic: null });
 }
 function levelById(id) {
   var hit = LEVELS.find(function (l) { return l.level === id; });
@@ -384,6 +387,10 @@ function watchSession(key, onChange) {
 // Recorded clips (ElevenLabs, voice Yun, uploaded to the canvas), keyed by the Chinese text they say.
 // Lines without an entry run on playRecorded's fallback timer until recorded (docs/vocabulary.md §8).
 var VOCAB_AUDIO_SRC = {
+  '苹果': '/_blob/7b5fb81050c382f2de22ea0f7bd37e83',
+  '请问，这个苹果多少钱？': '/_blob/fc0a845ca611cc3b9c3078776a0f48d9',
+  '运动': '/_blob/c911b8e5cf976a277dd4468663d1bbd1',
+  '你最喜欢什么运动？': '/_blob/a5a912ede9cbdd5d3ff9d433ac53ff57',
   '谢谢': '/_blob/27e590c01e3e417da9b61cbe0b6733e5',
   '朋友': '/_blob/f760b7dcf2ef5b45f36dd7d233b96a5a',
   '睡觉': '/_blob/45cc2f1cdbe528de98a31b4a39744a6c',
@@ -816,33 +823,78 @@ var VOCAB_CATALOG_BY_LEVEL = {
     }
   ]
 };
-// Saved words from Talk To Me & Test Me (菜单 uses HSK 3 classifier 张 from G3-012).
-var VOCAB_SAVED_WORDS = [
-  {
-    word: '辣', pinyin: 'là', level: 4, alsoInLevels: [], meanings: ['spicy, hot'], pos: 'adjective', measureWords: [], topic: 'Daily Life',
-    source: 'talk', sourceLabel: 'From Talk To Me',
-    parts: [{ c: '辣', p: 'là', g: 'spicy, hot' }],
-    exBefore: '这个菜有点儿', exAfter: '。', exPinyin: 'Zhège cài yǒudiǎnr là.', exEnglish: 'This dish is a little spicy.', sentAudio: true
-  },
-  {
-    word: '菜单', pinyin: 'càidān', level: 3, alsoInLevels: [], meanings: ['menu'], pos: 'noun', measureWords: ['张'], topic: 'Daily Life',
-    source: 'talk', sourceLabel: 'From Talk To Me',
-    parts: [{ c: '菜', p: 'cài', g: 'dish, food' }, { c: '单', p: 'dān', g: 'list, sheet' }],
-    exBefore: '请问可以看', exAfter: '吗？', exPinyin: 'Qǐngwèn kěyǐ kàn càidān ma?', exEnglish: 'Excuse me, may I see the menu?', sentAudio: true
-  },
-  {
-    word: '碗', pinyin: 'wǎn', level: 3, alsoInLevels: [], meanings: ['bowl (also measure word)'], pos: 'noun / measure word', measureWords: [], topic: 'Daily Life',
-    grammarId: 'G3-013', source: 'talk', sourceLabel: 'From Talk To Me',
-    parts: [{ c: '碗', p: 'wǎn', g: 'bowl' }],
-    exBefore: '我要两', exAfter: '米饭。', exPinyin: 'Wǒ yào liǎng wǎn mǐfàn.', exEnglish: 'I would like two bowls of rice.', sentAudio: true
-  },
-  {
-    word: '提高', pinyin: 'tígāo', level: 3, alsoInLevels: [], meanings: ['to raise, to improve'], pos: 'verb', measureWords: [], topic: 'Education',
-    source: 'test', sourceLabel: 'From Test Me',
-    parts: [{ c: '提', p: 'tí', g: 'lift, raise' }, { c: '高', p: 'gāo', g: 'high' }],
-    exBefore: '我的汉语', exAfter: '了很多。', exPinyin: 'Wǒ de Hànyǔ tígāo le hěn duō.', exEnglish: 'My Chinese has improved a lot.', sentAudio: true
-  }
-];
+// Words saved from Talk To Me and Test Me while practising each level (the level is app-wide: an HSK 1 learner sees
+// what the HSK 1 sections saved). HSK 1: 饺子 and 苹果 from Talk To Me feedback, 本 from the HSK 1 mock report;
+// HSK 2: 准备 and 运动 from Talk To Me feedback, 介绍 from the HSK 2 mock report; HSK 3 as before (菜单 uses the
+// HSK 3 classifier 张 from G3-012). A word keeps its own level badge.
+var VOCAB_SAVED_WORDS_BY_LEVEL = {
+  1: [
+    {
+      word: '饺子', pinyin: 'jiǎozi', level: 1, alsoInLevels: [], meanings: ['dumpling'], pos: 'noun', measureWords: [], topic: 'Culture & Traditions',
+      source: 'talk', sourceLabel: 'From Talk To Me',
+      parts: [{ c: '饺', p: 'jiǎo', g: 'dumpling' }, { c: '子', p: 'zi', g: 'noun suffix' }],
+      exBefore: '我很喜欢吃', exAfter: '。', exPinyin: 'Wǒ hěn xǐhuan chī jiǎozi.', exEnglish: 'I really like eating dumplings.', sentAudio: true
+    },
+    {
+      word: '苹果', pinyin: 'píngguǒ', level: 1, alsoInLevels: [], meanings: ['apple'], pos: 'noun', measureWords: ['个'], topic: 'Daily Life',
+      source: 'talk', sourceLabel: 'From Talk To Me',
+      parts: [{ c: '苹', p: 'píng', g: 'apple (in 苹果)' }, { c: '果', p: 'guǒ', g: 'fruit' }],
+      exBefore: '请问，这个', exAfter: '多少钱？', exPinyin: 'Qǐngwèn, zhège píngguǒ duōshao qián?', exEnglish: 'Excuse me, how much is this apple?', sentAudio: true
+    },
+    {
+      word: '本', pinyin: 'běn', level: 1, alsoInLevels: [], meanings: ['measure word for books'], pos: 'measure word', measureWords: [], topic: 'Education',
+      grammarId: 'G1-012', source: 'test', sourceLabel: 'From Test Me',
+      parts: [{ c: '本', p: 'běn', g: 'root; volume' }],
+      exBefore: '我买了一', exAfter: '中文书。', exPinyin: 'Wǒ mǎi le yì běn Zhōngwén shū.', exEnglish: 'I bought a Chinese book.', sentAudio: true
+    }
+  ],
+  2: [
+    {
+      word: '准备', pinyin: 'zhǔnbèi', level: 2, alsoInLevels: [], meanings: ['to prepare; preparation'], pos: 'verb', measureWords: [], topic: 'Workplace',
+      source: 'talk', sourceLabel: 'From Talk To Me',
+      parts: [{ c: '准', p: 'zhǔn', g: 'exact, ready' }, { c: '备', p: 'bèi', g: 'prepare, equip' }],
+      exBefore: '我已经', exAfter: '好考试了。', exPinyin: 'Wǒ yǐjīng zhǔnbèi hǎo kǎoshì le.', exEnglish: 'I am already prepared for the exam.', sentAudio: true
+    },
+    {
+      word: '运动', pinyin: 'yùndòng', level: 2, alsoInLevels: [], meanings: ['to exercise; sport'], pos: 'verb / noun', measureWords: [], topic: 'Daily Life',
+      source: 'talk', sourceLabel: 'From Talk To Me',
+      parts: [{ c: '运', p: 'yùn', g: 'move, carry' }, { c: '动', p: 'dòng', g: 'move' }],
+      exBefore: '你最喜欢什么', exAfter: '？', exPinyin: 'Nǐ zuì xǐhuan shénme yùndòng?', exEnglish: 'What sport do you like best?', sentAudio: true
+    },
+    {
+      word: '介绍', pinyin: 'jièshào', level: 2, alsoInLevels: [], meanings: ['to introduce'], pos: 'verb', measureWords: [], topic: 'Basic Info',
+      source: 'test', sourceLabel: 'From Test Me',
+      parts: [{ c: '介', p: 'jiè', g: 'between, introduce' }, { c: '绍', p: 'shào', g: 'connect, introduce' }],
+      exBefore: '我来', exAfter: '一下我的朋友。', exPinyin: 'Wǒ lái jièshào yíxià wǒ de péngyou.', exEnglish: 'Let me introduce my friend.', sentAudio: true
+    }
+  ],
+  3: [
+    {
+      word: '辣', pinyin: 'là', level: 4, alsoInLevels: [], meanings: ['spicy, hot'], pos: 'adjective', measureWords: [], topic: 'Daily Life',
+      source: 'talk', sourceLabel: 'From Talk To Me',
+      parts: [{ c: '辣', p: 'là', g: 'spicy, hot' }],
+      exBefore: '这个菜有点儿', exAfter: '。', exPinyin: 'Zhège cài yǒudiǎnr là.', exEnglish: 'This dish is a little spicy.', sentAudio: true
+    },
+    {
+      word: '菜单', pinyin: 'càidān', level: 3, alsoInLevels: [], meanings: ['menu'], pos: 'noun', measureWords: ['张'], topic: 'Daily Life',
+      source: 'talk', sourceLabel: 'From Talk To Me',
+      parts: [{ c: '菜', p: 'cài', g: 'dish, food' }, { c: '单', p: 'dān', g: 'list, sheet' }],
+      exBefore: '请问可以看', exAfter: '吗？', exPinyin: 'Qǐngwèn kěyǐ kàn càidān ma?', exEnglish: 'Excuse me, may I see the menu?', sentAudio: true
+    },
+    {
+      word: '碗', pinyin: 'wǎn', level: 3, alsoInLevels: [], meanings: ['bowl (also measure word)'], pos: 'noun / measure word', measureWords: [], topic: 'Daily Life',
+      grammarId: 'G3-013', source: 'talk', sourceLabel: 'From Talk To Me',
+      parts: [{ c: '碗', p: 'wǎn', g: 'bowl' }],
+      exBefore: '我要两', exAfter: '米饭。', exPinyin: 'Wǒ yào liǎng wǎn mǐfàn.', exEnglish: 'I would like two bowls of rice.', sentAudio: true
+    },
+    {
+      word: '提高', pinyin: 'tígāo', level: 3, alsoInLevels: [], meanings: ['to raise, to improve'], pos: 'verb', measureWords: [], topic: 'Education',
+      source: 'test', sourceLabel: 'From Test Me',
+      parts: [{ c: '提', p: 'tí', g: 'lift, raise' }, { c: '高', p: 'gāo', g: 'high' }],
+      exBefore: '我的汉语', exAfter: '了很多。', exPinyin: 'Wǒ de Hànyǔ tígāo le hěn duō.', exEnglish: 'My Chinese has improved a lot.', sentAudio: true
+    }
+  ]
+};
 // Daily 5 new words per level in V2 curriculum order (resolved from VOCAB_CATALOG_BY_LEVEL).
 var VOCAB_LEARN_ORDER = {
   1: ['谢谢', '朋友', '睡觉', '老师', '工作'],
@@ -864,9 +916,9 @@ var VOCAB_REVIEW_BY_LEVEL = {
       {
         word: '说话', srs: { reps: 0, intervalDays: 0, ease: 2.5, lapses: 0 }, defaultRating: 'hard',
         examLetter: 'A',
-        examBefore: '他在电话里跟妈妈', examAfter: '。',
-        examPinyinBefore: 'Tā zài diànhuà lǐ gēn māma ', examPinyinAfter: '.',
-        examPinyin: 'Tā zài diànhuà lǐ gēn māma shuōhuà.',
+        examBefore: '他在电话里和妈妈', examAfter: '。',
+        examPinyinBefore: 'Tā zài diànhuà lǐ hé māma ', examPinyinAfter: '.',
+        examPinyin: 'Tā zài diànhuà lǐ hé māma shuōhuà.',
         examEnglish: 'He is talking to his mom on the phone.'
       },
       {
@@ -1414,6 +1466,7 @@ function vocabQuizSet(level) {
   if (!qSet) throw new Error('No Vocabulary quiz for HSK ' + level);
   return qSet;
 }
+// Saved words from Talk To Me & Test Me (菜单 uses HSK 3 classifier 张 from G3-012).
 // Shared SRS status enum tones (docs/srs.md, docs/code-standards.md theme.statusTone)
 var STATUS_META = {
   mistake: { label: 'Mistake', bg: '#FBE5E3', color: '#9E252C' },
@@ -1607,10 +1660,11 @@ class Component extends DCLogic {
       };
     });
 
-    var talkCount = VOCAB_SAVED_WORDS.filter(function (x) { return x.source === 'talk'; }).length;
-    var testCount = VOCAB_SAVED_WORDS.filter(function (x) { return x.source === 'test'; }).length;
+    var savedWords = VOCAB_SAVED_WORDS_BY_LEVEL[st.level];
+    var talkCount = savedWords.filter(function (x) { return x.source === 'talk'; }).length;
+    var testCount = savedWords.filter(function (x) { return x.source === 'test'; }).length;
     var savedFilterDefs = [
-      { id: 'all', label: 'All (' + VOCAB_SAVED_WORDS.length + ')' },
+      { id: 'all', label: 'All (' + savedWords.length + ')' },
       { id: 'talk', label: 'Talk To Me (' + talkCount + ')' },
       { id: 'test', label: 'Test Me (' + testCount + ')' }
     ];
@@ -1623,7 +1677,7 @@ class Component extends DCLogic {
       };
     });
 
-    var filteredSaved = VOCAB_SAVED_WORDS.filter(function (sw) { return st.savedSrc === 'all' || sw.source === st.savedSrc; });
+    var filteredSaved = savedWords.filter(function (sw) { return st.savedSrc === 'all' || sw.source === st.savedSrc; });
     var savedRows = filteredSaved.map(function (sw) {
       var above = sw.level > st.level;
       var key = 's:' + sw.word;
@@ -1688,7 +1742,7 @@ class Component extends DCLogic {
       masteredPct: curTotalWords > 0 ? Math.round((curProg.mastered / curTotalWords) * 100) : 0,
       learningPct: curTotalWords > 0 ? Math.round((curProg.learning / curTotalWords) * 100) : 0,
       progressAria: curLabel + ' progress: ' + curProg.mastered + ' mastered, ' + curProg.learning + ' learning, ' + unseen + ' new out of ' + curTotalWords + ' cumulative words',
-      savedTotal: VOCAB_SAVED_WORDS.length, savedFilters: savedFilters, savedRows: savedRows,
+      savedTotal: savedWords.length, savedFilters: savedFilters, savedRows: savedRows,
       hasSavedRows: savedRows.length > 0,
       learnSavedLabel: 'Learn ' + plural(savedRows.length, 'saved word'),
       query: st.query, hasQuery: !!st.query, onQuery: this.onQuery, clearQuery: this.clearQuery, resetBrowse: this.resetBrowse,

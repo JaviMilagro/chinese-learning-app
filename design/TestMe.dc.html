@@ -305,13 +305,16 @@ var PROFILE_LEVEL = Math.min(profileLevelFrom(readSession('profile.level')), HIG
 // showing the old level's item.
 function writeProfileLevel(level) {
   var open = Math.min(level, HIGHEST_UNLOCKED);
-  if (open !== Math.min(profileLevelFrom(readSession('profile.level')), HIGHEST_UNLOCKED)) {
-    ['listening.clip', 'listening.attempt', 'listening.transcriptStage', 'writing.char', 'writing.queue', 'vocabulary.word', 'vocabulary.quizResult',
-      'vocabulary.reviewSession', 'vocabulary.reviewFocus'].forEach(function (k) { writeSession(k, null); });
+  var changed = open !== Math.min(profileLevelFrom(readSession('profile.level')), HIGHEST_UNLOCKED);
+  var session = readSession('talkToMe.session');
+  if (changed) {
+    ['listening.clip', 'listening.attempt', 'listening.transcriptStage', 'writing.char', 'writing.queue', 'vocabulary.word',
+      'vocabulary.quizResult', 'vocabulary.reviewSession', 'vocabulary.reviewFocus'].forEach(function (k) { writeSession(k, null); });
   }
   writeSession('profile.level', level);
   ['listening.level', 'vocabulary.level', 'writing.level', 'testMe.level'].forEach(function (k) { writeSession(k, open); });
-  writeSession('talkToMe.session', { level: open, topic: null });
+  // The topic is kept when the same level is picked again (a conversation may be open), and dropped on a change.
+  if (changed || !session || session.level !== open) writeSession('talkToMe.session', { level: open, topic: null });
 }
 function levelById(id) {
   var hit = LEVELS.find(function (l) { return l.level === id; });
@@ -586,15 +589,15 @@ var TESTME_LAST_QUIZZES = {
     level: 1,
     elapsedSec: 115,
     skills: [
-      { name: 'Listening', correct: 2, total: 2 },
-      { name: 'Reading & Vocab', correct: 3, total: 3 },
-      { name: 'Pinyin & Tones', correct: 2, total: 3 },
-      { name: 'Sentences', correct: 1, total: 2 }
+      { id: 'listening', name: 'Listening', correct: 2, total: 2 },
+      { id: 'reading', name: 'Reading & Vocab', correct: 3, total: 3 },
+      { id: 'pinyin', name: 'Pinyin & Tones', correct: 2, total: 3 },
+      { id: 'grammar', name: 'Sentences', correct: 1, total: 2 }
     ],
     missed: [
-      { id: 'h1_meiyou', word: '没有', pinyin: 'méiyǒu', tag: 'Sentences', grammarId: 'G1-020', dest: 'retest',
+      { id: 'h1_meiyou', skill: 'grammar', word: '没有', pinyin: 'méiyǒu', tag: 'Sentences', grammarId: 'G1-020', dest: 'retest',
         note: 'Picked 不 (bù) — use 没有 (méiyǒu) to negate past actions like 昨天没有去 (zuótiān méiyǒu qù).' },
-      { id: 'h1_ban', word: '半', pinyin: 'bàn', tag: 'Pinyin & Tones', dest: 'vocab',
+      { id: 'h1_ban', skill: 'pinyin', word: '半', pinyin: 'bàn', tag: 'Pinyin & Tones', dest: 'vocab',
         note: 'Picked 百 (bǎi, hundred) — 九点半 (jiǔ diǎn bàn) means half past nine.' }
     ],
     initialSent: { h1_meiyou: true, h1_ban: false }
@@ -603,17 +606,17 @@ var TESTME_LAST_QUIZZES = {
     level: 2,
     elapsedSec: 140,
     skills: [
-      { name: 'Listening', correct: 2, total: 2 },
-      { name: 'Reading & Vocab', correct: 2, total: 3 },
-      { name: 'Pinyin & Tones', correct: 2, total: 3 },
-      { name: 'Sentences', correct: 1, total: 2 }
+      { id: 'listening', name: 'Listening', correct: 2, total: 2 },
+      { id: 'reading', name: 'Reading & Vocab', correct: 2, total: 3 },
+      { id: 'pinyin', name: 'Pinyin & Tones', correct: 2, total: 3 },
+      { id: 'grammar', name: 'Sentences', correct: 1, total: 2 }
     ],
     missed: [
-      { id: 'h2_danshi', word: '但是', pinyin: 'dànshì', tag: 'Sentences', grammarId: 'G2-069', dest: 'retest',
+      { id: 'h2_danshi', skill: 'grammar', word: '但是', pinyin: 'dànshì', tag: 'Sentences', grammarId: 'G2-069', dest: 'retest',
         note: 'Picked 所以 (suǒyǐ) — 虽然 (suīrán, although) pairs with 但是 (dànshì, but).' },
-      { id: 'h2_guo', word: '过', pinyin: 'guò', tag: 'Character', dest: 'writing',
+      { id: 'h2_guo', skill: 'pinyin', word: '过', pinyin: 'guò', tag: 'Character', dest: 'writing',
         note: 'Picked 国 (guó, country) — 过年 (guònián) uses 过 (guò, HSK 2 handwriting).' },
-      { id: 'h2_bi', word: '比', pinyin: 'bǐ', tag: 'Word', dest: 'vocab',
+      { id: 'h2_bi', skill: 'reading', word: '比', pinyin: 'bǐ', tag: 'Word', dest: 'vocab',
         note: 'Picked 从 (cóng, from) — 比 (bǐ) compares two things: 今天比昨天冷 (jīntiān bǐ zuótiān lěng).' }
     ],
     initialSent: { h2_danshi: true, h2_guo: false, h2_bi: false }
@@ -622,17 +625,17 @@ var TESTME_LAST_QUIZZES = {
     level: 3,
     elapsedSec: 160,
     skills: [
-      { name: 'Listening', correct: 2, total: 2 },
-      { name: 'Reading & Vocab', correct: 2, total: 3 },
-      { name: 'Grammar & Order', correct: 2, total: 3 },
-      { name: 'Chars & Writing', correct: 1, total: 2 }
+      { id: 'listening', name: 'Listening', correct: 2, total: 2 },
+      { id: 'reading', name: 'Reading & Vocab', correct: 2, total: 3 },
+      { id: 'grammar', name: 'Grammar & Order', correct: 2, total: 3 },
+      { id: 'chars', name: 'Chars & Writing', correct: 1, total: 2 }
     ],
     missed: [
-      { id: 'huozhe', word: '或者', pinyin: 'huòzhě', tag: 'Grammar', grammarId: 'G3-029', dest: 'retest',
+      { id: 'huozhe', skill: 'grammar', word: '或者', pinyin: 'huòzhě', tag: 'Grammar', grammarId: 'G3-029', dest: 'retest',
         note: 'Picked 还是 (háishi) — 或者 (huòzhě) links alternatives in statements; 还是 (háishi) is for choice questions.' },
-      { id: 'jing', word: '净', pinyin: 'jìng', tag: 'Character', dest: 'writing',
+      { id: 'jing', skill: 'chars', word: '净', pinyin: 'jìng', tag: 'Character', dest: 'writing',
         note: 'Picked 静 (jìng, quiet) — 干净 (gānjìng, clean) uses 净 (jìng, ice radical 冫 liǎngdiǎnshuǐ).' },
-      { id: 'jueding', word: '决定', pinyin: 'juédìng', tag: 'Word', dest: 'vocab',
+      { id: 'jueding', skill: 'reading', word: '决定', pinyin: 'juédìng', tag: 'Word', dest: 'vocab',
         note: 'Picked 解决 (jiějué, to solve) — 决定 (juédìng) means "to decide" on an action.' }
     ],
     initialSent: { huozhe: true, jing: false, jueding: false }

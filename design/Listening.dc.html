@@ -190,13 +190,16 @@ var PROFILE_LEVEL = Math.min(profileLevelFrom(readSession('profile.level')), HIG
 // showing the old level's item.
 function writeProfileLevel(level) {
   var open = Math.min(level, HIGHEST_UNLOCKED);
-  if (open !== Math.min(profileLevelFrom(readSession('profile.level')), HIGHEST_UNLOCKED)) {
-    ['listening.clip', 'listening.attempt', 'listening.transcriptStage', 'writing.char', 'writing.queue', 'vocabulary.word', 'vocabulary.quizResult',
-      'vocabulary.reviewSession', 'vocabulary.reviewFocus'].forEach(function (k) { writeSession(k, null); });
+  var changed = open !== Math.min(profileLevelFrom(readSession('profile.level')), HIGHEST_UNLOCKED);
+  var session = readSession('talkToMe.session');
+  if (changed) {
+    ['listening.clip', 'listening.attempt', 'listening.transcriptStage', 'writing.char', 'writing.queue', 'vocabulary.word',
+      'vocabulary.quizResult', 'vocabulary.reviewSession', 'vocabulary.reviewFocus'].forEach(function (k) { writeSession(k, null); });
   }
   writeSession('profile.level', level);
   ['listening.level', 'vocabulary.level', 'writing.level', 'testMe.level'].forEach(function (k) { writeSession(k, open); });
-  writeSession('talkToMe.session', { level: open, topic: null });
+  // The topic is kept when the same level is picked again (a conversation may be open), and dropped on a change.
+  if (changed || !session || session.level !== open) writeSession('talkToMe.session', { level: open, topic: null });
 }
 function levelById(id) {
   var hit = LEVELS.find(function (l) { return l.level === id; });
@@ -314,7 +317,7 @@ var LISTENING_CLIPS = {
         evidenceRange: [4, 9],
         evidenceQuotePy: 'Wǒ yào yì bēi shuǐ.',
         grammarIds: ['G1-013', 'G1-020'],
-        grammarSummary: '不 + 动词 (bù + verb) · 一杯 (yì bēi)',
+        grammarSummary: '不 + verb (bù + verb) · 一杯 (yì bēi)',
         explanation: 'he says no to tea and asks for a glass of water.'
       },
       {
@@ -334,7 +337,7 @@ var LISTENING_CLIPS = {
         evidenceRange: null,
         evidenceQuotePy: null,
         grammarIds: ['G1-021'],
-        grammarSummary: '在 + 地方 (zài + place)',
+        grammarSummary: '在 + place (zài + place)',
         explanation: 'they are ordering food and drinks at a restaurant.'
       }
     ]
@@ -381,7 +384,7 @@ var LISTENING_CLIPS = {
         evidenceRange: null,
         evidenceQuotePy: null,
         grammarIds: ['G1-020', 'G1-015'],
-        grammarSummary: '很 + 形容词 (hěn + adj.)',
+        grammarSummary: '很 + adjective (hěn + adj.)',
         explanation: 'it is not raining this morning and the weather is very nice.'
       },
       {
@@ -401,7 +404,7 @@ var LISTENING_CLIPS = {
         evidenceRange: [0, 6],
         evidenceQuotePy: 'Zhōngwǔ yǒudiǎnr rè.',
         grammarIds: ['G1-015'],
-        grammarSummary: '有点儿 + 形容词 (yǒudiǎnr + adj.)',
+        grammarSummary: '有点儿 + adjective (yǒudiǎnr + adj.)',
         explanation: 'at noon it is a little hot, which is why she wants cold water.'
       },
       {
@@ -490,7 +493,7 @@ var LISTENING_CLIPS = {
         evidenceRange: [4, 10],
         evidenceQuotePy: 'Wǒ yào wǔ gè píngguǒ.',
         grammarIds: ['G1-011', 'G1-012'],
-        grammarSummary: '数词 + 个 + 名词 (number + gè + noun)',
+        grammarSummary: 'number + 个 + noun (number + gè + noun)',
         explanation: 'she asks to buy five apples.'
       },
       {
@@ -510,7 +513,7 @@ var LISTENING_CLIPS = {
         evidenceRange: null,
         evidenceQuotePy: null,
         grammarIds: ['G1-067'],
-        grammarSummary: '钱数表示法 (expressing prices)',
+        grammarSummary: 'prices: 三块钱 (sān kuài qián)',
         explanation: 'five apples at three yuan each come to fifteen yuan.'
       }
     ]
@@ -579,7 +582,7 @@ var LISTENING_CLIPS = {
         evidenceRange: [5, 14],
         evidenceQuotePy: 'Zuò dìtiě bǐ zuò gōngjiāochē kuài.',
         grammarIds: ['G2-061'],
-        grammarSummary: 'A比B + 形容词 (A bǐ B + adj.)',
+        grammarSummary: 'A比B + adjective (A bǐ B + adj.)',
         explanation: 'he says taking the subway is faster than taking the bus.'
       },
       {
@@ -668,7 +671,7 @@ var LISTENING_CLIPS = {
         evidenceRange: [11, 18],
         evidenceQuotePy: 'Dào qiánmiàn zài wǎng zuǒ zǒu.',
         grammarIds: ['G2-022', 'G2-002'],
-        grammarSummary: '往 + 方向 + 走 (wǎng + direction + zǒu)',
+        grammarSummary: '往 + direction + 走 (wǎng + direction + zǒu)',
         explanation: 'he tells her to walk forward and then turn left.'
       },
       {

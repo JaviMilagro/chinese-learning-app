@@ -309,15 +309,15 @@ var TESTME_LAST_QUIZZES = {
     level: 1,
     elapsedSec: 115,
     skills: [
-      { name: 'Listening', correct: 2, total: 2 },
-      { name: 'Reading & Vocab', correct: 3, total: 3 },
-      { name: 'Pinyin & Tones', correct: 2, total: 3 },
-      { name: 'Sentences', correct: 1, total: 2 }
+      { id: 'listening', name: 'Listening', correct: 2, total: 2 },
+      { id: 'reading', name: 'Reading & Vocab', correct: 3, total: 3 },
+      { id: 'pinyin', name: 'Pinyin & Tones', correct: 2, total: 3 },
+      { id: 'grammar', name: 'Sentences', correct: 1, total: 2 }
     ],
     missed: [
-      { id: 'h1_meiyou', word: '没有', pinyin: 'méiyǒu', tag: 'Sentences', grammarId: 'G1-020', dest: 'retest',
+      { id: 'h1_meiyou', skill: 'grammar', word: '没有', pinyin: 'méiyǒu', tag: 'Sentences', grammarId: 'G1-020', dest: 'retest',
         note: 'Picked 不 (bù) — use 没有 (méiyǒu) to negate past actions like 昨天没有去 (zuótiān méiyǒu qù).' },
-      { id: 'h1_ban', word: '半', pinyin: 'bàn', tag: 'Pinyin & Tones', dest: 'vocab',
+      { id: 'h1_ban', skill: 'pinyin', word: '半', pinyin: 'bàn', tag: 'Pinyin & Tones', dest: 'vocab',
         note: 'Picked 百 (bǎi, hundred) — 九点半 (jiǔ diǎn bàn) means half past nine.' }
     ],
     initialSent: { h1_meiyou: true, h1_ban: false }
@@ -326,17 +326,17 @@ var TESTME_LAST_QUIZZES = {
     level: 2,
     elapsedSec: 140,
     skills: [
-      { name: 'Listening', correct: 2, total: 2 },
-      { name: 'Reading & Vocab', correct: 2, total: 3 },
-      { name: 'Pinyin & Tones', correct: 2, total: 3 },
-      { name: 'Sentences', correct: 1, total: 2 }
+      { id: 'listening', name: 'Listening', correct: 2, total: 2 },
+      { id: 'reading', name: 'Reading & Vocab', correct: 2, total: 3 },
+      { id: 'pinyin', name: 'Pinyin & Tones', correct: 2, total: 3 },
+      { id: 'grammar', name: 'Sentences', correct: 1, total: 2 }
     ],
     missed: [
-      { id: 'h2_danshi', word: '但是', pinyin: 'dànshì', tag: 'Sentences', grammarId: 'G2-069', dest: 'retest',
+      { id: 'h2_danshi', skill: 'grammar', word: '但是', pinyin: 'dànshì', tag: 'Sentences', grammarId: 'G2-069', dest: 'retest',
         note: 'Picked 所以 (suǒyǐ) — 虽然 (suīrán, although) pairs with 但是 (dànshì, but).' },
-      { id: 'h2_guo', word: '过', pinyin: 'guò', tag: 'Character', dest: 'writing',
+      { id: 'h2_guo', skill: 'pinyin', word: '过', pinyin: 'guò', tag: 'Character', dest: 'writing',
         note: 'Picked 国 (guó, country) — 过年 (guònián) uses 过 (guò, HSK 2 handwriting).' },
-      { id: 'h2_bi', word: '比', pinyin: 'bǐ', tag: 'Word', dest: 'vocab',
+      { id: 'h2_bi', skill: 'reading', word: '比', pinyin: 'bǐ', tag: 'Word', dest: 'vocab',
         note: 'Picked 从 (cóng, from) — 比 (bǐ) compares two things: 今天比昨天冷 (jīntiān bǐ zuótiān lěng).' }
     ],
     initialSent: { h2_danshi: true, h2_guo: false, h2_bi: false }
@@ -345,17 +345,17 @@ var TESTME_LAST_QUIZZES = {
     level: 3,
     elapsedSec: 160,
     skills: [
-      { name: 'Listening', correct: 2, total: 2 },
-      { name: 'Reading & Vocab', correct: 2, total: 3 },
-      { name: 'Grammar & Order', correct: 2, total: 3 },
-      { name: 'Chars & Writing', correct: 1, total: 2 }
+      { id: 'listening', name: 'Listening', correct: 2, total: 2 },
+      { id: 'reading', name: 'Reading & Vocab', correct: 2, total: 3 },
+      { id: 'grammar', name: 'Grammar & Order', correct: 2, total: 3 },
+      { id: 'chars', name: 'Chars & Writing', correct: 1, total: 2 }
     ],
     missed: [
-      { id: 'huozhe', word: '或者', pinyin: 'huòzhě', tag: 'Grammar', grammarId: 'G3-029', dest: 'retest',
+      { id: 'huozhe', skill: 'grammar', word: '或者', pinyin: 'huòzhě', tag: 'Grammar', grammarId: 'G3-029', dest: 'retest',
         note: 'Picked 还是 (háishi) — 或者 (huòzhě) links alternatives in statements; 还是 (háishi) is for choice questions.' },
-      { id: 'jing', word: '净', pinyin: 'jìng', tag: 'Character', dest: 'writing',
+      { id: 'jing', skill: 'chars', word: '净', pinyin: 'jìng', tag: 'Character', dest: 'writing',
         note: 'Picked 静 (jìng, quiet) — 干净 (gānjìng, clean) uses 净 (jìng, ice radical 冫 liǎngdiǎnshuǐ).' },
-      { id: 'jueding', word: '决定', pinyin: 'juédìng', tag: 'Word', dest: 'vocab',
+      { id: 'jueding', skill: 'reading', word: '决定', pinyin: 'juédìng', tag: 'Word', dest: 'vocab',
         note: 'Picked 解决 (jiějué, to solve) — 决定 (juédìng) means "to decide" on an action.' }
     ],
     initialSent: { huozhe: true, jing: false, jueding: false }
@@ -367,10 +367,68 @@ function testMeReadLevel() {
   var raw = readSession('testMe.level');
   return (typeof raw === 'number' && raw >= 1 && raw <= HIGHEST_UNLOCKED && TESTME_BLUEPRINTS[raw]) ? raw : PROFILE_LEVEL;
 }
+function testMeReadQuizSize() {
+  var raw = readSession('testMe.quizSize');
+  return (raw === 5 || raw === 10 || raw === 20) ? raw : 10;
+}
 function testMeFmtElapsed(sec) {
   var m = Math.floor(sec / 60);
   var s = sec % 60;
   return m + 'm ' + (s < 10 ? '0' : '') + s + 's';
+}
+// The Quick Quiz skill toggles: HSK 1–2 practise pinyin, HSK 3+ characters (docs/test-me.md, Quick Quiz).
+var TESTME_QUIZ_SKILLS = {
+  low: [
+  { id: 'reading', label: 'Reading & Vocab' },
+  { id: 'pinyin', label: 'Pinyin & Tones' },
+  { id: 'grammar', label: 'Sentences' },
+  { id: 'listening', label: 'Listening' }
+],
+  std: [
+  { id: 'reading', label: 'Reading & Vocab' },
+  { id: 'grammar', label: 'Grammar & Order' },
+  { id: 'listening', label: 'Listening' },
+  { id: 'chars', label: 'Chars & Writing' }
+]
+};
+function testMeSkillDefs(level) {
+  return level <= 2 ? TESTME_QUIZ_SKILLS.low : TESTME_QUIZ_SKILLS.std;
+}
+// The skills ticked on the hub (testMe.skills, a list of ids), as { id: true }. Only ids of this level's toggles
+// count; nothing valid (or nothing ticked) means every skill, as the hub starts.
+function testMeReadSkills(level) {
+  var ids = testMeSkillDefs(level).map(function (d) { return d.id; });
+  var raw = readSession('testMe.skills');
+  var on = Array.isArray(raw) ? raw.filter(function (id) { return ids.indexOf(id) !== -1; }) : [];
+  var picked = on.length ? on : ids;
+  var out = {};
+  picked.forEach(function (id) { out[id] = true; });
+  return out;
+}
+// The Quick Quiz just taken, from the last-quiz fixture of its level (TESTME_LAST_QUIZZES) cut to what the hub
+// handed over: `size` questions spread over the ticked skills (at least one each, the rest in the fixture's
+// proportions), the fixture's misses of those skills only, and the time scaled to the size.
+function testMeQuizResult(level, size, skills) {
+  var base = TESTME_LAST_QUIZZES[level];
+  var on = base.skills.filter(function (sk) { return skills[sk.id]; });
+  if (!on.length) throw new Error('Quick Quiz result with no ticked skill at HSK ' + level);
+  var weight = on.reduce(function (sum, sk) { return sum + sk.total; }, 0);
+  var spare = Math.max(0, size - on.length);
+  var share = on.map(function (sk) { return spare * sk.total / weight; });
+  var totals = share.map(function (x) { return 1 + Math.floor(x); });
+  var left = size - totals.reduce(function (a, b) { return a + b; }, 0);
+  share.map(function (x, i) { return { i: i, r: x - Math.floor(x) }; })
+    .sort(function (a, b) { return b.r - a.r || a.i - b.i; })
+    .slice(0, left).forEach(function (x) { totals[x.i] += 1; });
+  var missed = base.missed.filter(function (m) { return skills[m.skill]; });
+  return {
+    elapsedSec: Math.round(base.elapsedSec * size / 10),
+    skills: on.map(function (sk, i) {
+      var wrong = Math.min(totals[i], missed.filter(function (m) { return m.skill === sk.id; }).length);
+      return { id: sk.id, name: sk.name, correct: totals[i] - wrong, total: totals[i] };
+    }),
+    missed: missed
+  };
 }
 var RING_RADIUS = 31;
 var RING_CIRC = +(2 * Math.PI * RING_RADIUS).toFixed(1);
@@ -385,14 +443,12 @@ class Component extends DCLogic {
     super(p);
     var lv = resultsLevelOf();
     this.unwatchLevel = null;
-    this.state = {
-      level: lv,
-      sent: Object.assign({}, TESTME_LAST_QUIZZES[lv].initialSent),
-      skillsOpen: false
-    };
+    this.unwatchSize = null;
+    this.unwatchSkills = null;
+    this.state = this.stateFor(lv);
     this.toggleSkills = () => this.setState({ skillsOpen: !this.state.skillsOpen });
     this.sendAll = () => {
-      var missed = TESTME_LAST_QUIZZES[this.state.level].missed;
+      var missed = this.state.quiz.missed;
       if (missed.every((m) => !!this.state.sent[m.id])) return;
       var next = {};
       missed.forEach((m) => { next[m.id] = true; });
@@ -401,17 +457,26 @@ class Component extends DCLogic {
   }
   componentDidMount() {
     var self = this;
-    this.unwatchLevel = watchSession('testMe.level', function () {
-      var lv = resultsLevelOf();
-      self.setState({ level: lv, sent: Object.assign({}, TESTME_LAST_QUIZZES[lv].initialSent), skillsOpen: false });
-    });
+    var refresh = function () { self.setState(self.stateFor(resultsLevelOf())); };
+    this.unwatchLevel = watchSession('testMe.level', refresh);
+    this.unwatchSize = watchSession('testMe.quizSize', refresh);
+    this.unwatchSkills = watchSession('testMe.skills', refresh);
   }
   componentWillUnmount() {
     if (this.unwatchLevel) this.unwatchLevel();
+    if (this.unwatchSize) this.unwatchSize();
+    if (this.unwatchSkills) this.unwatchSkills();
+  }
+  // The quiz the hub started: its level, size and ticked skills (all of them for a retest or the last quiz).
+  stateFor(lv) {
+    var quiz = testMeQuizResult(lv, testMeReadQuizSize(), testMeReadSkills(lv));
+    var sent = {};
+    quiz.missed.forEach(function (m) { sent[m.id] = !!TESTME_LAST_QUIZZES[lv].initialSent[m.id]; });
+    return { level: lv, quiz: quiz, sent: sent, skillsOpen: false };
   }
   renderVals() {
     var self = this, st = this.state;
-    var quiz = TESTME_LAST_QUIZZES[st.level];
+    var quiz = st.quiz;
     var quizPass = EXAM_PASS[st.level];
     var passPct = passPctOf(quizPass.maxScore, quizPass.passScore);
     var totalCorrect = 0, totalItems = 0;
