@@ -7,7 +7,7 @@
 Clear boundaries with sibling sections:
 - **Vocabulary vs. Test Me:** Vocabulary is a low-pressure *learning, review, and quick-practice* space. There are no exam pass/fail verdicts, percentages, or timers—spaced review uses calm self-rating so the scheduler knows when to bring a word back, and the optional **Word quiz** gives fast 15-word multiple-choice recognition practice without grading pressure. Vocabulary also includes exam-shaped practice (such as shared 6-word bank gap-fills) to bridge word memory to the real HSK Reading paper, while full timed mocks, formal scoring, and sentence/listening retests live in **Test Me**.
 - **Vocabulary vs. Writing:** Vocabulary focuses on **word recognition (including all 3,088 official recognition characters), pronunciation, level-scoped meanings, level-gated measure words, separable verbs, and contextual reading**. Stroke-by-stroke handwriting of the 1,200 official handwritten characters (`handwriteLevel`) lives in **Writing**.
-- **Cross-section "Save to Vocabulary" contract:** Vocabulary is the receiving end for **words** saved via `"Save to Vocabulary"` from **Talk To Me** session feedback and **Test Me** word (meaning or pinyin) questions. Saved words land in the **Saved** list on `Vocabulary.dc.html`, keep their own HSK badge even if above the learner's active HSK level (e.g., `辣 · là · HSK 4` while studying HSK 3), and start as new items (`reps = 0`). **The Saved list follows the app-wide level** (`docs/account.md`): at HSK N it lists the words saved while practising HSK N (`VOCAB_SAVED_WORDS_BY_LEVEL[N]`: at HSK 1, 饺子 and 苹果 from Talk To Me and 本 from the HSK 1 mock report; at HSK 2, 准备, 运动 and 介绍), so an HSK 1 learner never lands on another level's saved words. A word saved above the level it was saved at (辣 · HSK 4 while practising HSK 3) still shows its own badge. Characters missed in Writing stay in Writing's review list, and sentence/grammar or listening questions from Test Me stay in Test Me's **"Retest missed"** list.
+- **Cross-section "Save to Vocabulary" contract:** Vocabulary is the receiving end for **words** saved via `"Save to Vocabulary"` from **Talk To Me** session feedback and **Test Me** word (meaning or pinyin) questions. Saved words land in the **Saved** list on `Vocabulary.dc.html`, keep their own HSK badge even if above the learner's active HSK level (e.g., `辣 · là · HSK 4` while studying HSK 3), and start as new items (`reps = 0`). **The Saved list follows the app-wide level and builds up** (`docs/account.md`): at HSK N it lists the words saved while practising HSK N and every lower level, never a higher one (`VOCAB_SAVED_WORDS_BY_LEVEL[N]`: at HSK 1, 饺子 and 苹果 from Talk To Me and 本 from the HSK 1 mock report; at HSK 2, 准备, 运动 and 介绍), so an HSK 1 learner never lands on another level's saved words. A word saved above the level it was saved at (辣 · HSK 4 while practising HSK 3) still shows its own badge. Characters missed in Writing stay in Writing's review list, and sentence/grammar or listening questions from Test Me stay in Test Me's **"Retest missed"** list.
 
 ---
 
@@ -149,7 +149,7 @@ Main.dc.html (Home)
 
 ### 5.0 Prototype Session Handoff & Single Shared Catalogue (`scripts/units/vocabulary.js`)
 
-All six Vocabulary screens share one committed master data & helper source in `scripts/units/vocabulary.js` (synced via `scripts/passrule.py`, never duplicated by hand): `VOCAB_CATALOG_BY_LEVEL` (HSK 1–3), `VOCAB_SAVED_WORDS_BY_LEVEL`, `VOCAB_LEARN_ORDER`, `VOCAB_REVIEW_BY_LEVEL`, `VOCAB_QUIZ_BY_LEVEL`, `VOCAB_AUDIO_SRC`, `VOCAB_MW_PINYIN`, `VOCAB_TOPICS_BY_LEVEL`, `VOCAB_LEVEL_PROGRESS`, and the section's lookup helpers. Levels (`LEVELS`, `levelById`), the SRS rule (`srsSchedule`, `previewIntervals`, `formatDue`, `RATING_TONES`), formatters and audio (`playRecorded`) are cross-section units in `scripts/passrule.py`.
+All six Vocabulary screens share one committed master data & helper source in `scripts/units/vocabulary.js` (synced via `scripts/passrule.py`, never duplicated by hand): `VOCAB_CATALOG_BY_LEVEL` (all HSK 1–3 words, generated: §7a; HSK 1–3), `VOCAB_SAVED_WORDS_BY_LEVEL`, `VOCAB_LEARN_ORDER`, `VOCAB_REVIEW_BY_LEVEL`, `VOCAB_QUIZ_BY_LEVEL`, `VOCAB_AUDIO_SRC`, `VOCAB_MW_PINYIN`, `VOCAB_TOPICS_BY_LEVEL`, `VOCAB_LEVEL_PROGRESS`, and the section's lookup helpers. Levels (`LEVELS`, `levelById`), the SRS rule (`srsSchedule`, `previewIntervals`, `formatDue`, `RATING_TONES`), formatters and audio (`playRecorded`) are cross-section units in `scripts/passrule.py`.
 
 Picks travel across screens in browser storage (`hskApp.<key>`) via `writeSession`, `readSession`, and `watchSession` (`docs/code-standards.md` §6 rule 2). Every reader validates its value and falls back to `PROFILE_LEVEL` (the learner's level handed over as `profile.level`; HSK 3 when nothing was) or the level's default deck when opened standalone or when storage is empty/invalid:
 
@@ -268,9 +268,21 @@ All HSK word lists come from **`data/hsk/2025/`** (`hsk1.json` … `hsk6.json`, 
 
 ---
 
+## 7a. The full word catalogue (HSK 1–3)
+
+**Vocabulary builds up.** At HSK N, Browse and search cover every word of HSK 1..N (`vocabWordsUpTo(level)`: this level's words first, earlier levels' with a small level badge), and a chip narrows the list to `HSK N only`. HSK 1 shows only HSK 1. Opening a lower-level word opens its own card (`vocabulary.word` names the word's level, which `vocabWordPickFrom` accepts at or below the learner's level).
+
+`VOCAB_CATALOG_BY_LEVEL` holds **every word of the official HSK 3.0 lists for HSK 1–3** (`data/hsk/2025/`): 300, 197 and 496 cards, one per word, in list order (most frequent first). It is generated, never typed by hand:
+
+- **Sources.** The 54 hand-made cards (`data/vocab_gen/existing.json`) and 940 generated ones (`data/vocab_gen/out/*.json`). The generated cards were written by ten writer agents from `data/vocab_gen/BRIEF.md`, cross-reviewed card by card by five other agents (`data/vocab_gen/REVIEW.md`, notes in `data/vocab_gen/review/`), and de-duplicated (no two example sentences with a difflib ratio of 0.8 or more).
+- **Validator.** `python3 scripts/vocab_check.py data/vocab_gen/existing.json data/vocab_gen/out/*.json` must report 0 errors. It checks each card's shape and topic, segments every example sentence over the official word lists and rejects any word above the card's level, and checks the pinyin syllable by syllable against the dictionary reading of each word, including the 一 and 不 tone changes. It cannot judge naturalness or the reading a polyphonic character takes in context; the reviewers did.
+- **Build.** `python3 scripts/vocab_build.py` writes `VOCAB_CATALOG_BY_LEVEL`, recomputes `VOCAB_LEVEL_PROGRESS`'s `mastered` / `learning` counts (cumulative over the levels up to N, as the hub and Profile show them) from the cards' statuses, and adds the round-11 recordings to `VOCAB_AUDIO_SRC`; `--check` fails when `vocabulary.js` differs from the build. It keeps only measure words at or below the card's level, and fails if one has no entry in `VOCAB_MW_PINYIN`.
+- **Statuses.** The sample learner's study state: hand-made cards keep theirs, the rest are filled in list order (HSK 1: 220 mastered, 50 in progress; HSK 2: 90 / 50; HSK 3: 60 / 80; the rest new).
+- **`say`.** A card whose word would be read wrongly on its own records a short phrase instead, and `VOCAB_AUDIO_SRC` is keyed by it: polyphonic characters (还 huán → 还书, 长 zhǎng → 长大, 地 de → 慢慢地…) and neutral-tone particles (的 → 我的, 吗 → 好吗…). Every word Listen button plays `vocabSayText(word, level)` (or the card's `say`).
+
 ## 8. Audio Needs
 
-**Status (2026-12-06):** every word and every example sentence in the HSK 1–3 catalogue is recorded (`VOCAB_AUDIO_SRC`; `assets/audio/README.md`, round 9).
+**Status (2026-12-07):** with the full catalogue (§7a), every word and every example sentence is recorded by Yun (round 11, `assets/audio/r11/`; `assets/audio/README.md`). The tables below record the earlier prototype rounds.
 
 All audio is produced from the product owner's **ElevenLabs** account. No audio is generated by this spec; UI controls map to this asset plan:
 

@@ -1,0 +1,2776 @@
+[
+ {
+  "word": "的",
+  "level": 1,
+  "pinyin": "de",
+  "posHint": "particle",
+  "meaningsHint": [
+   "of",
+   "~'s (possessive particle)",
+   "(used after an attribute when it modifies a noun)",
+   "(used at the end of a declarative sentence for emphasis)",
+   "(used after a noun, verb or adjective to form a nominal expression, as in 皮革的[pi2 ge2 de5] 'one made of leather' or 跑堂兒的|跑堂儿的[pao3 tang2 r5 de5] 'a waiter (literally, one who runs back and forth in a restaurant)' or 新的[xin1 de5] 'new one')"
+  ],
+  "measureWords": [],
+  "alsoInLevels": [],
+  "partsHint": [
+   {
+    "c": "的",
+    "p": "de",
+    "glossHints": [
+     "of",
+     "~'s (possessive particle)",
+     "(used after an attribute when it modifies a noun)"
+    ]
+   }
+  ],
+  "polyphonic": false
+ },
+ {
+  "word": "了",
+  "level": 1,
+  "pinyin": "le",
+  "posHint": "particle",
+  "meaningsHint": [
+   "(completed action marker)",
+   "(modal particle indicating change of state, situation now)",
+   "(modal particle intensifying preceding clause)"
+  ],
+  "measureWords": [],
+  "alsoInLevels": [],
+  "partsHint": [
+   {
+    "c": "了",
+    "p": "le",
+    "glossHints": [
+     "(completed action marker)",
+     "(modal particle indicating change of state, situation now)",
+     "(modal particle intensifying preceding clause)"
+    ]
+   }
+  ],
+  "polyphonic": false
+ },
+ {
+  "word": "在",
+  "level": 1,
+  "pinyin": "zài",
+  "posHint": "verb / preposition / adverb",
+  "meaningsHint": [
+   "to exist",
+   "to be alive",
+   "(of sb or sth) to be (located) at",
+   "(used before a verb to indicate an action in progress)"
+  ],
+  "measureWords": [],
+  "alsoInLevels": [],
+  "partsHint": [
+   {
+    "c": "在",
+    "p": "zài",
+    "glossHints": [
+     "to exist",
+     "to be alive",
+     "(of sb or sth) to be (located) at"
+    ]
+   }
+  ],
+  "polyphonic": false
+ },
+ {
+  "word": "是",
+  "level": 1,
+  "pinyin": "shì",
+  "posHint": "verb",
+  "meaningsHint": [
+   "to be (followed by substantives only)",
+   "correct",
+   "right",
+   "true",
+   "(respectful acknowledgement of a command) very well",
+   "(adverb for emphatic assertion)"
+  ],
+  "measureWords": [],
+  "alsoInLevels": [],
+  "partsHint": [
+   {
+    "c": "是",
+    "p": "shì",
+    "glossHints": [
+     "to be (followed by substantives only)",
+     "correct",
+     "right"
+    ]
+   }
+  ],
+  "polyphonic": false
+ },
+ {
+  "word": "我",
+  "level": 1,
+  "pinyin": "wǒ",
+  "posHint": "pronoun",
+  "meaningsHint": [
+   "I",
+   "me",
+   "my"
+  ],
+  "measureWords": [],
+  "alsoInLevels": [],
+  "partsHint": [
+   {
+    "c": "我",
+    "p": "wǒ",
+    "glossHints": [
+     "I",
+     "me",
+     "my"
+    ]
+   }
+  ],
+  "polyphonic": false
+ },
+ {
+  "word": "和",
+  "level": 1,
+  "pinyin": "hé",
+  "posHint": "preposition / conjunction / adjective",
+  "meaningsHint": [
+   "(joining two nouns) and",
+   "together with",
+   "with (Taiwan pr. [han4])",
+   "(math.) sum",
+   "to make peace",
+   "(sports) to draw",
+   "to tie",
+   "(bound form) harmonious"
+  ],
+  "measureWords": [],
+  "alsoInLevels": [
+   7
+  ],
+  "partsHint": [
+   {
+    "c": "和",
+    "p": "hé",
+    "glossHints": [
+     "(joining two nouns) and",
+     "together with",
+     "with (Taiwan pr. [han4])"
+    ]
+   }
+  ],
+  "polyphonic": false
+ },
+ {
+  "word": "有",
+  "level": 1,
+  "pinyin": "yǒu",
+  "posHint": "verb",
+  "meaningsHint": [
+   "to have",
+   "there is",
+   "(bound form) having",
+   "with",
+   "-ful",
+   "-ed",
+   "-al (as in 有意[you3 yi4] intentional)"
+  ],
+  "measureWords": [],
+  "alsoInLevels": [],
+  "partsHint": [
+   {
+    "c": "有",
+    "p": "yǒu",
+    "glossHints": [
+     "to have",
+     "there is",
+     "(bound form) having"
+    ]
+   }
+  ],
+  "polyphonic": false
+ },
+ {
+  "word": "你",
+  "level": 1,
+  "pinyin": "nǐ",
+  "posHint": "pronoun",
+  "meaningsHint": [
+   "you (informal, as opposed to courteous 您[nin2])",
+   "you (Note: In Taiwan, 妳 is used to address females, but in mainland China, it is not commonly used. Instead, 你 is used to address both males and females.)"
+  ],
+  "measureWords": [],
+  "alsoInLevels": [],
+  "partsHint": [
+   {
+    "c": "你",
+    "p": "nǐ",
+    "glossHints": [
+     "you (informal, as opposed to courteous 您[nin2])",
+     "you (Note: In Taiwan, 妳 is used to address females, but in mainland China, it is not commonly used. Instead, 你 is used to address both males and females.)"
+    ]
+   }
+  ],
+  "polyphonic": false
+ },
+ {
+  "word": "个",
+  "level": 1,
+  "pinyin": "gè",
+  "posHint": "measure word",
+  "meaningsHint": [
+   "(classifier used before a noun that has no specific classifier)",
+   "(bound form) individual"
+  ],
+  "measureWords": [],
+  "alsoInLevels": [],
+  "partsHint": [
+   {
+    "c": "个",
+    "p": "gè",
+    "glossHints": [
+     "(classifier used before a noun that has no specific classifier)",
+     "(bound form) individual"
+    ]
+   }
+  ],
+  "polyphonic": false
+ },
+ {
+  "word": "也",
+  "level": 1,
+  "pinyin": "yě",
+  "posHint": "adverb",
+  "meaningsHint": [
+   "also",
+   "too",
+   "as well",
+   "(not ...) either",
+   "(used after a verbal or nominal expression X to indicate that X is an extreme or unexpected case) even (X)",
+   "(literary) particle having functions similar to 啊[a5]"
+  ],
+  "measureWords": [],
+  "alsoInLevels": [],
+  "partsHint": [
+   {
+    "c": "也",
+    "p": "yě",
+    "glossHints": [
+     "also",
+     "too",
+     "as well"
+    ]
+   }
+  ],
+  "polyphonic": false
+ },
+ {
+  "word": "这",
+  "level": 1,
+  "pinyin": "zhè",
+  "posHint": "pronoun",
+  "meaningsHint": [
+   "(pronoun) this",
+   "these",
+   "(bound form) this",
+   "the (followed by a noun)",
+   "these (followed by a classifier) (in this sense, commonly pr. [zhei4], esp. in Beijing)"
+  ],
+  "measureWords": [],
+  "alsoInLevels": [],
+  "partsHint": [
+   {
+    "c": "这",
+    "p": "zhè",
+    "glossHints": [
+     "(pronoun) this",
+     "these",
+     "(bound form) this"
+    ]
+   }
+  ],
+  "polyphonic": false
+ },
+ {
+  "word": "不",
+  "level": 1,
+  "pinyin": "bù",
+  "posHint": "adverb",
+  "meaningsHint": [
+   "no",
+   "not so",
+   "(bound form) not",
+   "un-"
+  ],
+  "measureWords": [],
+  "alsoInLevels": [],
+  "partsHint": [
+   {
+    "c": "不",
+    "p": "bù",
+    "glossHints": [
+     "no",
+     "not so",
+     "(bound form) not"
+    ]
+   }
+  ],
+  "polyphonic": false
+ },
+ {
+  "word": "他",
+  "level": 1,
+  "pinyin": "tā",
+  "posHint": "pronoun",
+  "meaningsHint": [
+   "(third-person singular) (since the early 20th century, usu. male) he",
+   "him",
+   "his",
+   "(bound form) other",
+   "another",
+   "some other (as in 他日[ta1 ri4] and 他人[ta1 ren2])"
+  ],
+  "measureWords": [],
+  "alsoInLevels": [],
+  "partsHint": [
+   {
+    "c": "他",
+    "p": "tā",
+    "glossHints": [
+     "(third-person singular) (since the early 20th century, usu. male) he",
+     "him",
+     "his"
+    ]
+   }
+  ],
+  "polyphonic": false
+ },
+ {
+  "word": "上",
+  "level": 1,
+  "pinyin": "shàng",
+  "posHint": "noun / verb",
+  "meaningsHint": [
+   "(bound form) up",
+   "upper",
+   "above",
+   "previous",
+   "first (of multiple parts)",
+   "to climb",
+   "to get onto",
+   "to go up"
+  ],
+  "measureWords": [],
+  "alsoInLevels": [],
+  "partsHint": [
+   {
+    "c": "上",
+    "p": "shàng",
+    "glossHints": [
+     "(bound form) up",
+     "upper",
+     "above"
+    ]
+   }
+  ],
+  "polyphonic": false
+ },
+ {
+  "word": "人",
+  "level": 1,
+  "pinyin": "rén",
+  "posHint": "noun",
+  "meaningsHint": [
+   "person",
+   "people"
+  ],
+  "measureWords": [
+   "個",
+   "位"
+  ],
+  "alsoInLevels": [],
+  "partsHint": [
+   {
+    "c": "人",
+    "p": "rén",
+    "glossHints": [
+     "person",
+     "people"
+    ]
+   }
+  ],
+  "polyphonic": false
+ },
+ {
+  "word": "年",
+  "level": 1,
+  "pinyin": "nián",
+  "posHint": "noun / measure word",
+  "meaningsHint": [
+   "year",
+   "grain",
+   "harvest (old)"
+  ],
+  "measureWords": [
+   "個"
+  ],
+  "alsoInLevels": [],
+  "partsHint": [
+   {
+    "c": "年",
+    "p": "nián",
+    "glossHints": [
+     "year",
+     "grain",
+     "harvest (old)"
+    ]
+   }
+  ],
+  "polyphonic": false
+ },
+ {
+  "word": "对",
+  "level": 1,
+  "pinyin": "duì",
+  "posHint": "adjective / preposition / verb / measure word",
+  "meaningsHint": [
+   "right",
+   "correct",
+   "towards",
+   "at",
+   "for",
+   "concerning",
+   "regarding",
+   "to treat (sb a certain way)"
+  ],
+  "measureWords": [],
+  "alsoInLevels": [
+   4
+  ],
+  "partsHint": [
+   {
+    "c": "对",
+    "p": "duì",
+    "glossHints": [
+     "right",
+     "correct",
+     "towards"
+    ]
+   }
+  ],
+  "polyphonic": false
+ },
+ {
+  "word": "说",
+  "level": 1,
+  "pinyin": "shuō",
+  "posHint": "verb",
+  "meaningsHint": [
+   "to speak",
+   "to talk",
+   "to say",
+   "to explain",
+   "to comment",
+   "to scold",
+   "to tell off",
+   "(bound form) theory"
+  ],
+  "measureWords": [],
+  "alsoInLevels": [],
+  "partsHint": [
+   {
+    "c": "说",
+    "p": "shuō",
+    "glossHints": [
+     "to speak",
+     "to talk",
+     "to say"
+    ]
+   }
+  ],
+  "polyphonic": false
+ },
+ {
+  "word": "都",
+  "level": 1,
+  "pinyin": "dōu",
+  "posHint": "adverb",
+  "meaningsHint": [
+   "all",
+   "both",
+   "entirely",
+   "(used for emphasis) even",
+   "already",
+   "(not) at all"
+  ],
+  "measureWords": [],
+  "alsoInLevels": [],
+  "partsHint": [
+   {
+    "c": "都",
+    "p": "dōu",
+    "glossHints": [
+     "all",
+     "both",
+     "entirely"
+    ]
+   }
+  ],
+  "polyphonic": false
+ },
+ {
+  "word": "要",
+  "level": 1,
+  "pinyin": "yào",
+  "posHint": "verb",
+  "meaningsHint": [
+   "to want",
+   "to need",
+   "to ask for",
+   "will",
+   "shall",
+   "about to",
+   "need to",
+   "should"
+  ],
+  "measureWords": [],
+  "alsoInLevels": [],
+  "partsHint": [
+   {
+    "c": "要",
+    "p": "yào",
+    "glossHints": [
+     "to want",
+     "to need",
+     "to ask for"
+    ]
+   }
+  ],
+  "polyphonic": false
+ },
+ {
+  "word": "到",
+  "level": 1,
+  "pinyin": "dào",
+  "posHint": "verb",
+  "meaningsHint": [
+   "to reach",
+   "to arrive",
+   "to leave for",
+   "to go to",
+   "to (a place)",
+   "until (a time)",
+   "up to (a point)",
+   "(verb complement indicating arriving at a place or reaching a point)"
+  ],
+  "measureWords": [],
+  "alsoInLevels": [],
+  "partsHint": [
+   {
+    "c": "到",
+    "p": "dào",
+    "glossHints": [
+     "to reach",
+     "to arrive",
+     "to leave for"
+    ]
+   }
+  ],
+  "polyphonic": false
+ },
+ {
+  "word": "日",
+  "level": 1,
+  "pinyin": "rì",
+  "posHint": "measure word / noun",
+  "meaningsHint": [
+   "sun",
+   "day",
+   "date, day of the month"
+  ],
+  "measureWords": [],
+  "alsoInLevels": [
+   4
+  ],
+  "partsHint": [
+   {
+    "c": "日",
+    "p": "rì",
+    "glossHints": [
+     "sun",
+     "day",
+     "date, day of the month"
+    ]
+   }
+  ],
+  "polyphonic": false
+ },
+ {
+  "word": "我们",
+  "level": 1,
+  "pinyin": "wǒmen",
+  "posHint": "pronoun",
+  "meaningsHint": [
+   "we",
+   "us",
+   "ourselves",
+   "our"
+  ],
+  "measureWords": [],
+  "alsoInLevels": [],
+  "partsHint": [
+   {
+    "c": "我",
+    "p": "wǒ",
+    "glossHints": [
+     "I",
+     "me",
+     "my"
+    ]
+   },
+   {
+    "c": "们",
+    "p": "men",
+    "glossHints": [
+     "plural marker for pronouns, and nouns referring to individuals"
+    ]
+   }
+  ],
+  "polyphonic": false
+ },
+ {
+  "word": "好",
+  "level": 1,
+  "pinyin": "hǎo",
+  "posHint": "adjective / adverb / verb",
+  "meaningsHint": [
+   "good",
+   "appropriate",
+   "proper",
+   "all right!",
+   "(before a verb) easy to",
+   "(before a verb) good to",
+   "(before an adjective for exclamatory effect) so",
+   "(verb complement indicating completion)"
+  ],
+  "measureWords": [],
+  "alsoInLevels": [
+   2,
+   4
+  ],
+  "partsHint": [
+   {
+    "c": "好",
+    "p": "hǎo",
+    "glossHints": [
+     "good",
+     "appropriate",
+     "proper",
+     "to be fond of"
+    ]
+   }
+  ],
+  "polyphonic": true
+ },
+ {
+  "word": "月",
+  "level": 1,
+  "pinyin": "yuè",
+  "posHint": "noun",
+  "meaningsHint": [
+   "moon",
+   "month",
+   "monthly"
+  ],
+  "measureWords": [
+   "個",
+   "輪"
+  ],
+  "alsoInLevels": [],
+  "partsHint": [
+   {
+    "c": "月",
+    "p": "yuè",
+    "glossHints": [
+     "moon",
+     "month",
+     "monthly"
+    ]
+   }
+  ],
+  "polyphonic": false
+ },
+ {
+  "word": "会",
+  "level": 1,
+  "pinyin": "huì",
+  "posHint": "verb / noun",
+  "meaningsHint": [
+   "can",
+   "to have the skill",
+   "to know how to",
+   "to be likely to",
+   "to be sure to",
+   "to meet",
+   "to get together",
+   "meeting"
+  ],
+  "measureWords": [],
+  "alsoInLevels": [
+   3
+  ],
+  "partsHint": [
+   {
+    "c": "会",
+    "p": "huì",
+    "glossHints": [
+     "can",
+     "to have the skill",
+     "to know how to"
+    ]
+   }
+  ],
+  "polyphonic": false
+ },
+ {
+  "word": "大",
+  "level": 1,
+  "pinyin": "dà",
+  "posHint": "adjective",
+  "meaningsHint": [
+   "big",
+   "large",
+   "great",
+   "older (than another person)",
+   "eldest (as in 大姐[da4 jie3])",
+   "greatly",
+   "freely",
+   "fully"
+  ],
+  "measureWords": [],
+  "alsoInLevels": [],
+  "partsHint": [
+   {
+    "c": "大",
+    "p": "dà",
+    "glossHints": [
+     "big",
+     "large",
+     "great"
+    ]
+   }
+  ],
+  "polyphonic": false
+ },
+ {
+  "word": "来",
+  "level": 1,
+  "pinyin": "lái",
+  "posHint": "verb",
+  "meaningsHint": [
+   "to come",
+   "(used as a substitute for a more specific verb)",
+   "hither (directional complement for motion toward the speaker, as in 回來|回来[hui2 lai5])",
+   "ever since (as in 自古以來|自古以来[zi4 gu3 yi3 lai2])",
+   "for the past (amount of time)",
+   "(prefix) the coming ...",
+   "the next ... (as in 來世|来世[lai2 shi4])",
+   "(between two verbs) in order to"
+  ],
+  "measureWords": [],
+  "alsoInLevels": [],
+  "partsHint": [
+   {
+    "c": "来",
+    "p": "lái",
+    "glossHints": [
+     "to come",
+     "(used as a substitute for a more specific verb)",
+     "hither (directional complement for motion toward the speaker, as in 回來|回来[hui2 lai5])"
+    ]
+   }
+  ],
+  "polyphonic": false
+ },
+ {
+  "word": "还",
+  "level": 1,
+  "pinyin": "hái",
+  "posHint": "adverb",
+  "meaningsHint": [
+   "still",
+   "still in progress",
+   "still more",
+   "yet",
+   "even more",
+   "in addition",
+   "fairly",
+   "passably (good)"
+  ],
+  "measureWords": [],
+  "alsoInLevels": [],
+  "partsHint": [
+   {
+    "c": "还",
+    "p": "hái",
+    "glossHints": [
+     "still",
+     "still in progress",
+     "still more",
+     "to pay back"
+    ]
+   }
+  ],
+  "polyphonic": true
+ },
+ {
+  "word": "后",
+  "level": 1,
+  "pinyin": "hòu",
+  "posHint": "noun",
+  "meaningsHint": [
+   "empress",
+   "queen",
+   "(archaic) monarch",
+   "ruler",
+   "back",
+   "behind",
+   "rear",
+   "afterwards"
+  ],
+  "measureWords": [],
+  "alsoInLevels": [],
+  "partsHint": [
+   {
+    "c": "后",
+    "p": "hòu",
+    "glossHints": [
+     "empress",
+     "queen",
+     "(archaic) monarch"
+    ]
+   }
+  ],
+  "polyphonic": false
+ },
+ {
+  "word": "两",
+  "level": 1,
+  "pinyin": "liǎng",
+  "posHint": "numeral / measure word",
+  "meaningsHint": [
+   "two",
+   "both",
+   "some",
+   "a few",
+   "tael, unit of weight equal to 50 grams (modern) or 1⁄16 of a catty 斤[jin1] (old)"
+  ],
+  "measureWords": [],
+  "alsoInLevels": [
+   4
+  ],
+  "partsHint": [
+   {
+    "c": "两",
+    "p": "liǎng",
+    "glossHints": [
+     "two",
+     "both",
+     "some"
+    ]
+   }
+  ],
+  "polyphonic": false
+ },
+ {
+  "word": "没有",
+  "level": 1,
+  "pinyin": "méiyǒu",
+  "posHint": "verb / adverb",
+  "meaningsHint": [
+   "haven't",
+   "hasn't",
+   "doesn't exist",
+   "to not have",
+   "to not be"
+  ],
+  "measureWords": [],
+  "alsoInLevels": [],
+  "partsHint": [
+   {
+    "c": "没",
+    "p": "méi",
+    "glossHints": []
+   },
+   {
+    "c": "有",
+    "p": "yǒu",
+    "glossHints": [
+     "to have",
+     "there is",
+     "(bound form) having"
+    ]
+   }
+  ],
+  "polyphonic": false
+ },
+ {
+  "word": "去",
+  "level": 1,
+  "pinyin": "qù",
+  "posHint": "verb",
+  "meaningsHint": [
+   "to go",
+   "to go to (a place)",
+   "(of a time etc) last",
+   "just passed",
+   "to send",
+   "to remove",
+   "to get rid of",
+   "to reduce"
+  ],
+  "measureWords": [],
+  "alsoInLevels": [],
+  "partsHint": [
+   {
+    "c": "去",
+    "p": "qù",
+    "glossHints": [
+     "to go",
+     "to go to (a place)",
+     "(of a time etc) last"
+    ]
+   }
+  ],
+  "polyphonic": false
+ },
+ {
+  "word": "很",
+  "level": 1,
+  "pinyin": "hěn",
+  "posHint": "adverb",
+  "meaningsHint": [
+   "very",
+   "quite",
+   "(also, often used before an adjective without intensifying its meaning, i.e. as a meaningless syntactic element)"
+  ],
+  "measureWords": [],
+  "alsoInLevels": [],
+  "partsHint": [
+   {
+    "c": "很",
+    "p": "hěn",
+    "glossHints": [
+     "very",
+     "quite",
+     "(also, often used before an adjective without intensifying its meaning, i.e. as a meaningless syntactic element)"
+    ]
+   }
+  ],
+  "polyphonic": false
+ },
+ {
+  "word": "给",
+  "level": 1,
+  "pinyin": "gěi",
+  "posHint": "verb / preposition",
+  "meaningsHint": [
+   "to",
+   "for",
+   "for the benefit of",
+   "to give",
+   "to allow",
+   "to do sth (for sb)",
+   "(grammatical equivalent of 被)",
+   "(grammatical equivalent of 把)"
+  ],
+  "measureWords": [],
+  "alsoInLevels": [
+   2
+  ],
+  "partsHint": [
+   {
+    "c": "给",
+    "p": "gěi",
+    "glossHints": [
+     "to",
+     "for",
+     "for the benefit of"
+    ]
+   }
+  ],
+  "polyphonic": false
+ },
+ {
+  "word": "中国",
+  "level": 1,
+  "pinyin": "Zhōngguó",
+  "posHint": "noun",
+  "meaningsHint": [
+   "China"
+  ],
+  "measureWords": [],
+  "alsoInLevels": [],
+  "partsHint": [
+   {
+    "c": "中",
+    "p": "Zhōng",
+    "glossHints": [
+     "within",
+     "among",
+     "in",
+     "to hit (a target)"
+    ]
+   },
+   {
+    "c": "国",
+    "p": "guó",
+    "glossHints": [
+     "country",
+     "nation",
+     "state"
+    ]
+   }
+  ],
+  "polyphonic": false
+ },
+ {
+  "word": "元",
+  "level": 1,
+  "pinyin": "yuán",
+  "posHint": "measure word",
+  "meaningsHint": [
+   "currency unit (esp. Chinese yuan)",
+   "(bound form) first",
+   "original",
+   "primary",
+   "(bound form) basic",
+   "fundamental",
+   "(bound form) constituent",
+   "part"
+  ],
+  "measureWords": [],
+  "alsoInLevels": [],
+  "partsHint": [
+   {
+    "c": "元",
+    "p": "yuán",
+    "glossHints": [
+     "currency unit (esp. Chinese yuan)",
+     "(bound form) first",
+     "original"
+    ]
+   }
+  ],
+  "polyphonic": false
+ },
+ {
+  "word": "看",
+  "level": 1,
+  "pinyin": "kàn",
+  "posHint": "verb",
+  "meaningsHint": [
+   "to see",
+   "to look at",
+   "to read",
+   "to watch",
+   "to visit",
+   "to call on",
+   "to consider",
+   "to regard as"
+  ],
+  "measureWords": [],
+  "alsoInLevels": [],
+  "partsHint": [
+   {
+    "c": "看",
+    "p": "kàn",
+    "glossHints": [
+     "to see",
+     "to look at",
+     "to read",
+     "to look after"
+    ]
+   }
+  ],
+  "polyphonic": true
+ },
+ {
+  "word": "下",
+  "level": 1,
+  "pinyin": "xià",
+  "posHint": "noun / verb / measure word",
+  "meaningsHint": [
+   "down",
+   "downwards",
+   "below",
+   "lower",
+   "later",
+   "next (week etc)",
+   "second (of two parts)",
+   "to decline"
+  ],
+  "measureWords": [],
+  "alsoInLevels": [],
+  "partsHint": [
+   {
+    "c": "下",
+    "p": "xià",
+    "glossHints": [
+     "down",
+     "downwards",
+     "below"
+    ]
+   }
+  ],
+  "polyphonic": false
+ },
+ {
+  "word": "她",
+  "level": 1,
+  "pinyin": "tā",
+  "posHint": "pronoun",
+  "meaningsHint": [
+   "she"
+  ],
+  "measureWords": [],
+  "alsoInLevels": [],
+  "partsHint": [
+   {
+    "c": "她",
+    "p": "tā",
+    "glossHints": [
+     "she"
+    ]
+   }
+  ],
+  "polyphonic": false
+ },
+ {
+  "word": "可以",
+  "level": 1,
+  "pinyin": "kěyǐ",
+  "posHint": "verb / adjective",
+  "meaningsHint": [
+   "can",
+   "may",
+   "possible",
+   "able to",
+   "not bad",
+   "pretty good"
+  ],
+  "measureWords": [],
+  "alsoInLevels": [],
+  "partsHint": [
+   {
+    "c": "可",
+    "p": "kě",
+    "glossHints": [
+     "(prefix) can",
+     "may",
+     "able to"
+    ]
+   },
+   {
+    "c": "以",
+    "p": "yǐ",
+    "glossHints": [
+     "to use",
+     "by means of",
+     "according to"
+    ]
+   }
+  ],
+  "polyphonic": false
+ },
+ {
+  "word": "这个",
+  "level": 1,
+  "pinyin": "zhège",
+  "posHint": "pronoun",
+  "meaningsHint": [
+   "(pronoun) this",
+   "(adjective) this"
+  ],
+  "measureWords": [],
+  "alsoInLevels": [],
+  "partsHint": [
+   {
+    "c": "这",
+    "p": "zhè",
+    "glossHints": [
+     "(pronoun) this",
+     "these",
+     "(bound form) this"
+    ]
+   },
+   {
+    "c": "个",
+    "p": "ge",
+    "glossHints": [
+     "(classifier used before a noun that has no specific classifier)",
+     "(bound form) individual"
+    ]
+   }
+  ],
+  "polyphonic": false
+ },
+ {
+  "word": "能",
+  "level": 1,
+  "pinyin": "néng",
+  "posHint": "verb",
+  "meaningsHint": [
+   "can",
+   "to be able to",
+   "might possibly",
+   "ability",
+   "(physics) energy"
+  ],
+  "measureWords": [],
+  "alsoInLevels": [],
+  "partsHint": [
+   {
+    "c": "能",
+    "p": "néng",
+    "glossHints": [
+     "can",
+     "to be able to",
+     "might possibly"
+    ]
+   }
+  ],
+  "polyphonic": false
+ },
+ {
+  "word": "他们",
+  "level": 1,
+  "pinyin": "tāmen",
+  "posHint": "pronoun",
+  "meaningsHint": [
+   "they",
+   "them"
+  ],
+  "measureWords": [],
+  "alsoInLevels": [],
+  "partsHint": [
+   {
+    "c": "他",
+    "p": "tā",
+    "glossHints": [
+     "(third-person singular) (since the early 20th century, usu. male) he",
+     "him",
+     "his"
+    ]
+   },
+   {
+    "c": "们",
+    "p": "men",
+    "glossHints": [
+     "plural marker for pronouns, and nouns referring to individuals"
+    ]
+   }
+  ],
+  "polyphonic": false
+ },
+ {
+  "word": "做",
+  "level": 1,
+  "pinyin": "zuò",
+  "posHint": "verb",
+  "meaningsHint": [
+   "to make",
+   "to produce",
+   "to write",
+   "to compose",
+   "to do",
+   "to engage in",
+   "to hold (a party etc)",
+   "(of a person) to be (an intermediary, a good student etc)"
+  ],
+  "measureWords": [],
+  "alsoInLevels": [],
+  "partsHint": [
+   {
+    "c": "做",
+    "p": "zuò",
+    "glossHints": [
+     "to make",
+     "to produce",
+     "to write"
+    ]
+   }
+  ],
+  "polyphonic": false
+ },
+ {
+  "word": "想",
+  "level": 1,
+  "pinyin": "xiǎng",
+  "posHint": "verb",
+  "meaningsHint": [
+   "to think (about)",
+   "to think of",
+   "to devise",
+   "to think (that)",
+   "to believe (that)",
+   "to desire",
+   "to want (to)",
+   "to miss (feel wistful about the absence of)"
+  ],
+  "measureWords": [],
+  "alsoInLevels": [],
+  "partsHint": [
+   {
+    "c": "想",
+    "p": "xiǎng",
+    "glossHints": [
+     "to think (about)",
+     "to think of",
+     "to devise"
+    ]
+   }
+  ],
+  "polyphonic": false
+ },
+ {
+  "word": "那",
+  "level": 1,
+  "pinyin": "nà",
+  "posHint": "pronoun / conjunction",
+  "meaningsHint": [
+   "(specifier) that",
+   "the",
+   "those (colloquial pr. [nei4])",
+   "(pronoun) that (referring to persons, things or situations)",
+   "then (in that case)"
+  ],
+  "measureWords": [],
+  "alsoInLevels": [
+   2
+  ],
+  "partsHint": [
+   {
+    "c": "那",
+    "p": "nà",
+    "glossHints": [
+     "(specifier) that",
+     "the",
+     "those (colloquial pr. [nei4])"
+    ]
+   }
+  ],
+  "polyphonic": false
+ },
+ {
+  "word": "新",
+  "level": 1,
+  "pinyin": "xīn",
+  "posHint": "adjective",
+  "meaningsHint": [
+   "new",
+   "newly",
+   "meso- (chemistry)"
+  ],
+  "measureWords": [],
+  "alsoInLevels": [],
+  "partsHint": [
+   {
+    "c": "新",
+    "p": "xīn",
+    "glossHints": [
+     "new",
+     "newly",
+     "meso- (chemistry)"
+    ]
+   }
+  ],
+  "polyphonic": false
+ },
+ {
+  "word": "小",
+  "level": 1,
+  "pinyin": "xiǎo",
+  "posHint": "adjective / prefix",
+  "meaningsHint": [
+   "small",
+   "tiny",
+   "few",
+   "young"
+  ],
+  "measureWords": [],
+  "alsoInLevels": [],
+  "partsHint": [
+   {
+    "c": "小",
+    "p": "xiǎo",
+    "glossHints": [
+     "small",
+     "tiny",
+     "few"
+    ]
+   }
+  ],
+  "polyphonic": false
+ },
+ {
+  "word": "天",
+  "level": 1,
+  "pinyin": "tiān",
+  "posHint": "noun / measure word",
+  "meaningsHint": [
+   "day",
+   "sky",
+   "heaven"
+  ],
+  "measureWords": [],
+  "alsoInLevels": [],
+  "partsHint": [
+   {
+    "c": "天",
+    "p": "tiān",
+    "glossHints": [
+     "day",
+     "sky",
+     "heaven"
+    ]
+   }
+  ],
+  "polyphonic": false
+ },
+ {
+  "word": "里",
+  "level": 1,
+  "pinyin": "lǐ",
+  "posHint": "noun",
+  "meaningsHint": [
+   "lining",
+   "interior",
+   "inside",
+   "internal",
+   "also written 裏|里[li3]",
+   "li, ancient measure of length, approx. 500 m",
+   "neighborhood",
+   "ancient administrative unit of 25 families"
+  ],
+  "measureWords": [],
+  "alsoInLevels": [],
+  "partsHint": [
+   {
+    "c": "里",
+    "p": "lǐ",
+    "glossHints": [
+     "lining",
+     "interior",
+     "inside"
+    ]
+   }
+  ],
+  "polyphonic": false
+ },
+ {
+  "word": "前",
+  "level": 1,
+  "pinyin": "qián",
+  "posHint": "noun",
+  "meaningsHint": [
+   "front",
+   "forward",
+   "ahead",
+   "first",
+   "top (followed by a number)",
+   "future",
+   "ago",
+   "before"
+  ],
+  "measureWords": [],
+  "alsoInLevels": [],
+  "partsHint": [
+   {
+    "c": "前",
+    "p": "qián",
+    "glossHints": [
+     "front",
+     "forward",
+     "ahead"
+    ]
+   }
+  ],
+  "polyphonic": false
+ },
+ {
+  "word": "问题",
+  "level": 1,
+  "pinyin": "wèntí",
+  "posHint": "noun",
+  "meaningsHint": [
+   "question",
+   "problem",
+   "issue",
+   "topic"
+  ],
+  "measureWords": [
+   "個"
+  ],
+  "alsoInLevels": [],
+  "partsHint": [
+   {
+    "c": "问",
+    "p": "wèn",
+    "glossHints": [
+     "to ask",
+     "to inquire"
+    ]
+   },
+   {
+    "c": "题",
+    "p": "tí",
+    "glossHints": [
+     "topic",
+     "problem for discussion",
+     "exam question"
+    ]
+   }
+  ],
+  "polyphonic": false
+ },
+ {
+  "word": "家",
+  "level": 1,
+  "pinyin": "jiā",
+  "posHint": "noun / measure word / suffix",
+  "meaningsHint": [
+   "home",
+   "family",
+   "(polite) my (sister, uncle etc)",
+   "classifier for families or businesses",
+   "refers to the philosophical schools of pre-Han China",
+   "noun suffix for a specialist in some activity, such as a musician or revolutionary, corresponding to English -ist, -er, -ary or -ian"
+  ],
+  "measureWords": [
+   "個"
+  ],
+  "alsoInLevels": [
+   3
+  ],
+  "partsHint": [
+   {
+    "c": "家",
+    "p": "jiā",
+    "glossHints": [
+     "home",
+     "family",
+     "(polite) my (sister, uncle etc)"
+    ]
+   }
+  ],
+  "polyphonic": false
+ },
+ {
+  "word": "吧",
+  "level": 1,
+  "pinyin": "ba",
+  "posHint": "particle",
+  "meaningsHint": [
+   "(modal particle indicating suggestion or surmise)",
+   "...right?",
+   "...OK?",
+   "...I presume."
+  ],
+  "measureWords": [],
+  "alsoInLevels": [],
+  "partsHint": [
+   {
+    "c": "吧",
+    "p": "ba",
+    "glossHints": [
+     "(modal particle indicating suggestion or surmise)",
+     "...right?",
+     "...OK?"
+    ]
+   }
+  ],
+  "polyphonic": false
+ },
+ {
+  "word": "什么",
+  "level": 1,
+  "pinyin": "shénme",
+  "posHint": "pronoun",
+  "meaningsHint": [
+   "what?",
+   "something",
+   "anything"
+  ],
+  "measureWords": [],
+  "alsoInLevels": [],
+  "partsHint": [
+   {
+    "c": "什",
+    "p": "shén",
+    "glossHints": []
+   },
+   {
+    "c": "么",
+    "p": "me",
+    "glossHints": []
+   }
+  ],
+  "polyphonic": false
+ },
+ {
+  "word": "现在",
+  "level": 1,
+  "pinyin": "xiànzài",
+  "posHint": "noun",
+  "meaningsHint": [
+   "now",
+   "at present",
+   "currently"
+  ],
+  "measureWords": [],
+  "alsoInLevels": [],
+  "partsHint": [
+   {
+    "c": "现",
+    "p": "xiàn",
+    "glossHints": []
+   },
+   {
+    "c": "在",
+    "p": "zài",
+    "glossHints": [
+     "to exist",
+     "to be alive",
+     "(of sb or sth) to be (located) at"
+    ]
+   }
+  ],
+  "polyphonic": false
+ },
+ {
+  "word": "真",
+  "level": 1,
+  "pinyin": "zhēn",
+  "posHint": "adverb / adjective",
+  "meaningsHint": [
+   "really",
+   "truly",
+   "indeed",
+   "real",
+   "true",
+   "genuine"
+  ],
+  "measureWords": [],
+  "alsoInLevels": [
+   4
+  ],
+  "partsHint": [
+   {
+    "c": "真",
+    "p": "zhēn",
+    "glossHints": [
+     "really",
+     "truly",
+     "indeed"
+    ]
+   }
+  ],
+  "polyphonic": false
+ },
+ {
+  "word": "本",
+  "level": 1,
+  "pinyin": "běn",
+  "posHint": "measure word / adverb / pronoun",
+  "meaningsHint": [
+   "(bound form) root",
+   "stem",
+   "(bound form) origin",
+   "source",
+   "(bound form) one's own",
+   "this",
+   "(bound form) this",
+   "the current (year etc)"
+  ],
+  "measureWords": [],
+  "alsoInLevels": [
+   5
+  ],
+  "partsHint": [
+   {
+    "c": "本",
+    "p": "běn",
+    "glossHints": [
+     "(bound form) root",
+     "stem",
+     "(bound form) origin"
+    ]
+   }
+  ],
+  "polyphonic": false
+ },
+ {
+  "word": "太",
+  "level": 1,
+  "pinyin": "tài",
+  "posHint": "adverb",
+  "meaningsHint": [
+   "highest",
+   "greatest",
+   "too (much)",
+   "very",
+   "extremely"
+  ],
+  "measureWords": [],
+  "alsoInLevels": [],
+  "partsHint": [
+   {
+    "c": "太",
+    "p": "tài",
+    "glossHints": [
+     "highest",
+     "greatest",
+     "too (much)"
+    ]
+   }
+  ],
+  "polyphonic": false
+ },
+ {
+  "word": "再",
+  "level": 1,
+  "pinyin": "zài",
+  "posHint": "adverb",
+  "meaningsHint": [
+   "again",
+   "once more",
+   "re-",
+   "further",
+   "beyond this point of time",
+   "(before an adjective) more",
+   "then (after sth, and not until then)",
+   "no matter how ... (followed by an adjective or verb, and then (usually) 也[ye3] or 都[dou1] for emphasis)"
+  ],
+  "measureWords": [],
+  "alsoInLevels": [],
+  "partsHint": [
+   {
+    "c": "再",
+    "p": "zài",
+    "glossHints": [
+     "again",
+     "once more",
+     "re-"
+    ]
+   }
+  ],
+  "polyphonic": false
+ },
+ {
+  "word": "时间",
+  "level": 1,
+  "pinyin": "shíjiān",
+  "posHint": "noun",
+  "meaningsHint": [
+   "(concept of) time",
+   "(duration of) time",
+   "(point in) time"
+  ],
+  "measureWords": [],
+  "alsoInLevels": [],
+  "partsHint": [
+   {
+    "c": "时",
+    "p": "shí",
+    "glossHints": [
+     "o'clock",
+     "time",
+     "when"
+    ]
+   },
+   {
+    "c": "间",
+    "p": "jiān",
+    "glossHints": [
+     "between",
+     "among",
+     "within a definite time or space"
+    ]
+   }
+  ],
+  "polyphonic": false
+ },
+ {
+  "word": "爱",
+  "level": 1,
+  "pinyin": "ài",
+  "posHint": "verb",
+  "meaningsHint": [
+   "to love",
+   "to be fond of",
+   "to like",
+   "affection",
+   "to be inclined (to do sth)",
+   "to tend to (happen)"
+  ],
+  "measureWords": [],
+  "alsoInLevels": [],
+  "partsHint": [
+   {
+    "c": "爱",
+    "p": "ài",
+    "glossHints": [
+     "to love",
+     "to be fond of",
+     "to like"
+    ]
+   }
+  ],
+  "polyphonic": false
+ },
+ {
+  "word": "吃",
+  "level": 1,
+  "pinyin": "chī",
+  "posHint": "verb",
+  "meaningsHint": [
+   "to eat",
+   "to consume",
+   "to eat at (a cafeteria etc)",
+   "to eradicate",
+   "to destroy",
+   "to absorb",
+   "to suffer (shock, injury, defeat etc)"
+  ],
+  "measureWords": [],
+  "alsoInLevels": [],
+  "partsHint": [
+   {
+    "c": "吃",
+    "p": "chī",
+    "glossHints": [
+     "to eat",
+     "to consume",
+     "to eat at (a cafeteria etc)"
+    ]
+   }
+  ],
+  "polyphonic": false
+ },
+ {
+  "word": "时候",
+  "level": 1,
+  "pinyin": "shíhou",
+  "posHint": "noun",
+  "meaningsHint": [
+   "time",
+   "length of time",
+   "moment",
+   "period"
+  ],
+  "measureWords": [],
+  "alsoInLevels": [],
+  "partsHint": [
+   {
+    "c": "时",
+    "p": "shí",
+    "glossHints": [
+     "o'clock",
+     "time",
+     "when"
+    ]
+   },
+   {
+    "c": "候",
+    "p": "hou",
+    "glossHints": []
+   }
+  ],
+  "polyphonic": false
+ },
+ {
+  "word": "呢",
+  "level": 1,
+  "pinyin": "ne",
+  "posHint": "particle",
+  "meaningsHint": [
+   "particle indicating that a previously asked question is to be applied to the preceding word ('What about ...?', 'And ...?')",
+   "particle for inquiring about location ('Where is ...?')",
+   "particle signaling a pause, to emphasize the preceding words and allow the listener time to take them on board ('ok?', 'are you with me?')",
+   "(at the end of a declarative sentence) particle indicating continuation of a state or action",
+   "particle indicating strong affirmation"
+  ],
+  "measureWords": [],
+  "alsoInLevels": [],
+  "partsHint": [
+   {
+    "c": "呢",
+    "p": "ne",
+    "glossHints": [
+     "particle indicating that a previously asked question is to be applied to the preceding word ('What about ...?', 'And ...?')",
+     "particle for inquiring about location ('Where is ...?')",
+     "particle signaling a pause, to emphasize the preceding words and allow the listener time to take them on board ('ok?', 'are you with me?')"
+    ]
+   }
+  ],
+  "polyphonic": false
+ },
+ {
+  "word": "只",
+  "level": 1,
+  "pinyin": "zhī",
+  "posHint": "measure word",
+  "meaningsHint": [
+   "grain that has begun to ripen",
+   "classifier for birds and certain animals, one of a pair, some utensils, vessels etc"
+  ],
+  "measureWords": [],
+  "alsoInLevels": [],
+  "partsHint": [
+   {
+    "c": "只",
+    "p": "zhī",
+    "glossHints": [
+     "grain that has begun to ripen",
+     "classifier for birds and certain animals, one of a pair, some utensils, vessels etc",
+     "only",
+     "merely"
+    ]
+   }
+  ],
+  "polyphonic": true
+ },
+ {
+  "word": "今天",
+  "level": 1,
+  "pinyin": "jīntiān",
+  "posHint": "noun",
+  "meaningsHint": [
+   "today",
+   "the present time",
+   "now"
+  ],
+  "measureWords": [],
+  "alsoInLevels": [],
+  "partsHint": [
+   {
+    "c": "今",
+    "p": "jīn",
+    "glossHints": []
+   },
+   {
+    "c": "天",
+    "p": "tiān",
+    "glossHints": [
+     "day",
+     "sky",
+     "heaven"
+    ]
+   }
+  ],
+  "polyphonic": false
+ },
+ {
+  "word": "它",
+  "level": 1,
+  "pinyin": "tā",
+  "posHint": "pronoun",
+  "meaningsHint": [
+   "it",
+   "it (pronoun for an animal)"
+  ],
+  "measureWords": [],
+  "alsoInLevels": [],
+  "partsHint": [
+   {
+    "c": "它",
+    "p": "tā",
+    "glossHints": [
+     "it",
+     "it (pronoun for an animal)"
+    ]
+   }
+  ],
+  "polyphonic": false
+ },
+ {
+  "word": "分",
+  "level": 1,
+  "pinyin": "fēn",
+  "posHint": "measure word / verb / noun",
+  "meaningsHint": [
+   "to divide",
+   "to separate",
+   "to distribute",
+   "to allocate",
+   "to distinguish (good and bad)",
+   "(bound form) branch of (an organization)",
+   "sub- (as in 分局[fen1 ju2])",
+   "fraction"
+  ],
+  "measureWords": [],
+  "alsoInLevels": [
+   3
+  ],
+  "partsHint": [
+   {
+    "c": "分",
+    "p": "fēn",
+    "glossHints": [
+     "to divide",
+     "to separate",
+     "to distribute"
+    ]
+   }
+  ],
+  "polyphonic": false
+ },
+ {
+  "word": "一些",
+  "level": 1,
+  "pinyin": "yìxiē",
+  "posHint": "numeral + measure word",
+  "meaningsHint": [
+   "some",
+   "a few",
+   "a little",
+   "(following an adjective) slightly ...er"
+  ],
+  "measureWords": [],
+  "alsoInLevels": [],
+  "partsHint": [
+   {
+    "c": "一",
+    "p": "yì",
+    "glossHints": [
+     "one",
+     "single",
+     "a (article)"
+    ]
+   },
+   {
+    "c": "些",
+    "p": "xiē",
+    "glossHints": [
+     "classifier indicating a small amount or small number greater than 1: some, a few, several"
+    ]
+   }
+  ],
+  "polyphonic": false
+ },
+ {
+  "word": "这些",
+  "level": 1,
+  "pinyin": "zhèxiē",
+  "posHint": "pronoun",
+  "meaningsHint": [
+   "these"
+  ],
+  "measureWords": [],
+  "alsoInLevels": [],
+  "partsHint": [
+   {
+    "c": "这",
+    "p": "zhè",
+    "glossHints": [
+     "(pronoun) this",
+     "these",
+     "(bound form) this"
+    ]
+   },
+   {
+    "c": "些",
+    "p": "xiē",
+    "glossHints": [
+     "classifier indicating a small amount or small number greater than 1: some, a few, several"
+    ]
+   }
+  ],
+  "polyphonic": false
+ },
+ {
+  "word": "大家",
+  "level": 1,
+  "pinyin": "dàjiā",
+  "posHint": "pronoun",
+  "meaningsHint": [
+   "everyone",
+   "influential family",
+   "great expert"
+  ],
+  "measureWords": [],
+  "alsoInLevels": [],
+  "partsHint": [
+   {
+    "c": "大",
+    "p": "dà",
+    "glossHints": [
+     "big",
+     "large",
+     "great"
+    ]
+   },
+   {
+    "c": "家",
+    "p": "jiā",
+    "glossHints": [
+     "home",
+     "family",
+     "(polite) my (sister, uncle etc)"
+    ]
+   }
+  ],
+  "polyphonic": false
+ },
+ {
+  "word": "吗",
+  "level": 1,
+  "pinyin": "ma",
+  "posHint": "particle",
+  "meaningsHint": [
+   "(question particle for 'yes-no' questions)"
+  ],
+  "measureWords": [],
+  "alsoInLevels": [],
+  "partsHint": [
+   {
+    "c": "吗",
+    "p": "ma",
+    "glossHints": [
+     "(question particle for 'yes-no' questions)"
+    ]
+   }
+  ],
+  "polyphonic": false
+ },
+ {
+  "word": "几",
+  "level": 1,
+  "pinyin": "jǐ",
+  "posHint": "pronoun / numeral",
+  "meaningsHint": [
+   "how much",
+   "how many",
+   "several",
+   "a few"
+  ],
+  "measureWords": [],
+  "alsoInLevels": [],
+  "partsHint": [
+   {
+    "c": "几",
+    "p": "jǐ",
+    "glossHints": [
+     "how much",
+     "how many",
+     "several"
+    ]
+   }
+  ],
+  "polyphonic": false
+ },
+ {
+  "word": "事",
+  "level": 1,
+  "pinyin": "shì",
+  "posHint": "noun",
+  "meaningsHint": [
+   "matter",
+   "thing",
+   "item",
+   "work",
+   "affair"
+  ],
+  "measureWords": [
+   "件",
+   "樁",
+   "回"
+  ],
+  "alsoInLevels": [],
+  "partsHint": [
+   {
+    "c": "事",
+    "p": "shì",
+    "glossHints": [
+     "matter",
+     "thing",
+     "item"
+    ]
+   }
+  ],
+  "polyphonic": false
+ },
+ {
+  "word": "今年",
+  "level": 1,
+  "pinyin": "jīnnián",
+  "posHint": "noun",
+  "meaningsHint": [
+   "this year"
+  ],
+  "measureWords": [],
+  "alsoInLevels": [],
+  "partsHint": [
+   {
+    "c": "今",
+    "p": "jīn",
+    "glossHints": []
+   },
+   {
+    "c": "年",
+    "p": "nián",
+    "glossHints": [
+     "year",
+     "grain",
+     "harvest (old)"
+    ]
+   }
+  ],
+  "polyphonic": false
+ },
+ {
+  "word": "喜欢",
+  "level": 1,
+  "pinyin": "xǐhuan",
+  "posHint": "verb",
+  "meaningsHint": [
+   "to like",
+   "to be fond of"
+  ],
+  "measureWords": [],
+  "alsoInLevels": [],
+  "partsHint": [
+   {
+    "c": "喜",
+    "p": "xǐ",
+    "glossHints": []
+   },
+   {
+    "c": "欢",
+    "p": "huan",
+    "glossHints": []
+   }
+  ],
+  "polyphonic": false
+ },
+ {
+  "word": "知道",
+  "level": 1,
+  "pinyin": "zhīdào",
+  "posHint": "verb",
+  "meaningsHint": [
+   "to know",
+   "to become aware of"
+  ],
+  "measureWords": [],
+  "alsoInLevels": [],
+  "partsHint": [
+   {
+    "c": "知",
+    "p": "zhī",
+    "glossHints": []
+   },
+   {
+    "c": "道",
+    "p": "dào",
+    "glossHints": [
+     "road",
+     "path (CL:條|条[tiao2],股[gu3])",
+     "(bound form) way"
+    ]
+   }
+  ],
+  "polyphonic": false
+ },
+ {
+  "word": "车",
+  "level": 1,
+  "pinyin": "chē",
+  "posHint": "noun",
+  "meaningsHint": [
+   "car",
+   "vehicle",
+   "machine",
+   "to shape with a lathe",
+   "Kangxi radical 159"
+  ],
+  "measureWords": [
+   "輛"
+  ],
+  "alsoInLevels": [],
+  "partsHint": [
+   {
+    "c": "车",
+    "p": "chē",
+    "glossHints": [
+     "car",
+     "vehicle",
+     "machine"
+    ]
+   }
+  ],
+  "polyphonic": false
+ },
+ {
+  "word": "怎么",
+  "level": 1,
+  "pinyin": "zěnme",
+  "posHint": "pronoun",
+  "meaningsHint": [
+   "how?",
+   "what?",
+   "why?"
+  ],
+  "measureWords": [],
+  "alsoInLevels": [],
+  "partsHint": [
+   {
+    "c": "怎",
+    "p": "zěn",
+    "glossHints": []
+   },
+   {
+    "c": "么",
+    "p": "me",
+    "glossHints": []
+   }
+  ],
+  "polyphonic": false
+ },
+ {
+  "word": "外",
+  "level": 1,
+  "pinyin": "wài",
+  "posHint": "noun",
+  "meaningsHint": [
+   "outside",
+   "in addition",
+   "foreign",
+   "external"
+  ],
+  "measureWords": [],
+  "alsoInLevels": [],
+  "partsHint": [
+   {
+    "c": "外",
+    "p": "wài",
+    "glossHints": [
+     "outside",
+     "in addition",
+     "foreign"
+    ]
+   }
+  ],
+  "polyphonic": false
+ },
+ {
+  "word": "谁",
+  "level": 1,
+  "pinyin": "shéi/shuí",
+  "posHint": "pronoun",
+  "meaningsHint": [
+   "who"
+  ],
+  "measureWords": [],
+  "alsoInLevels": [],
+  "partsHint": [
+   {
+    "c": "谁",
+    "p": "",
+    "glossHints": [
+     "who"
+    ]
+   }
+  ],
+  "polyphonic": false
+ },
+ {
+  "word": "你们",
+  "level": 1,
+  "pinyin": "nǐmen",
+  "posHint": "pronoun",
+  "meaningsHint": [
+   "you (plural)"
+  ],
+  "measureWords": [],
+  "alsoInLevels": [],
+  "partsHint": [
+   {
+    "c": "你",
+    "p": "nǐ",
+    "glossHints": [
+     "you (informal, as opposed to courteous 您[nin2])",
+     "you (Note: In Taiwan, 妳 is used to address females, but in mainland China, it is not commonly used. Instead, 你 is used to address both males and females.)"
+    ]
+   },
+   {
+    "c": "们",
+    "p": "men",
+    "glossHints": [
+     "plural marker for pronouns, and nouns referring to individuals"
+    ]
+   }
+  ],
+  "polyphonic": false
+ },
+ {
+  "word": "见",
+  "level": 1,
+  "pinyin": "jiàn",
+  "posHint": "verb",
+  "meaningsHint": [
+   "to see",
+   "to meet",
+   "to appear (to be sth)",
+   "to interview",
+   "opinion",
+   "view"
+  ],
+  "measureWords": [],
+  "alsoInLevels": [],
+  "partsHint": [
+   {
+    "c": "见",
+    "p": "jiàn",
+    "glossHints": [
+     "to see",
+     "to meet",
+     "to appear (to be sth)"
+    ]
+   }
+  ],
+  "polyphonic": false
+ },
+ {
+  "word": "找",
+  "level": 1,
+  "pinyin": "zhǎo",
+  "posHint": "verb",
+  "meaningsHint": [
+   "to try to find",
+   "to look for",
+   "to call on sb",
+   "to find",
+   "to seek",
+   "to return",
+   "to give change"
+  ],
+  "measureWords": [],
+  "alsoInLevels": [],
+  "partsHint": [
+   {
+    "c": "找",
+    "p": "zhǎo",
+    "glossHints": [
+     "to try to find",
+     "to look for",
+     "to call on sb"
+    ]
+   }
+  ],
+  "polyphonic": false
+ },
+ {
+  "word": "岁",
+  "level": 1,
+  "pinyin": "suì",
+  "posHint": "measure word",
+  "meaningsHint": [
+   "years old",
+   "classifier for years (of age)",
+   "year",
+   "year (of crop harvests)"
+  ],
+  "measureWords": [],
+  "alsoInLevels": [],
+  "partsHint": [
+   {
+    "c": "岁",
+    "p": "suì",
+    "glossHints": [
+     "years old",
+     "classifier for years (of age)",
+     "year"
+    ]
+   }
+  ],
+  "polyphonic": false
+ },
+ {
+  "word": "水",
+  "level": 1,
+  "pinyin": "shuǐ",
+  "posHint": "noun",
+  "meaningsHint": [
+   "water",
+   "(after a name) ... River",
+   "to swim (used mostly in 會水|会水[hui4 shui3] and 水性[shui3 xing4])",
+   "(coll.) lacking in substance",
+   "shoddy",
+   "(bound form) additional cost",
+   "extra income",
+   "classifier for washings of a garment"
+  ],
+  "measureWords": [],
+  "alsoInLevels": [],
+  "partsHint": [
+   {
+    "c": "水",
+    "p": "shuǐ",
+    "glossHints": [
+     "water",
+     "(after a name) ... River",
+     "to swim (used mostly in 會水|会水[hui4 shui3] and 水性[shui3 xing4])"
+    ]
+   }
+  ],
+  "polyphonic": false
+ },
+ {
+  "word": "非常",
+  "level": 1,
+  "pinyin": "fēicháng",
+  "posHint": "adverb",
+  "meaningsHint": [
+   "very",
+   "really",
+   "unusual",
+   "extraordinary"
+  ],
+  "measureWords": [],
+  "alsoInLevels": [],
+  "partsHint": [
+   {
+    "c": "非",
+    "p": "fēi",
+    "glossHints": [
+     "to not be",
+     "not",
+     "wrong"
+    ]
+   },
+   {
+    "c": "常",
+    "p": "cháng",
+    "glossHints": [
+     "always",
+     "ever",
+     "often"
+    ]
+   }
+  ],
+  "polyphonic": false
+ },
+ {
+  "word": "买",
+  "level": 1,
+  "pinyin": "mǎi",
+  "posHint": "verb",
+  "meaningsHint": [
+   "to buy",
+   "to purchase"
+  ],
+  "measureWords": [],
+  "alsoInLevels": [],
+  "partsHint": [
+   {
+    "c": "买",
+    "p": "mǎi",
+    "glossHints": [
+     "to buy",
+     "to purchase"
+    ]
+   }
+  ],
+  "polyphonic": false
+ },
+ {
+  "word": "开",
+  "level": 1,
+  "pinyin": "kāi",
+  "posHint": "verb",
+  "meaningsHint": [
+   "to open (transitive or intransitive)",
+   "(of ships, vehicles, troops etc) to start",
+   "to turn on",
+   "to put in operation",
+   "to operate",
+   "to run",
+   "to boil",
+   "to write out (a prescription, check, invoice etc)"
+  ],
+  "measureWords": [],
+  "alsoInLevels": [],
+  "partsHint": [
+   {
+    "c": "开",
+    "p": "kāi",
+    "glossHints": [
+     "to open (transitive or intransitive)",
+     "(of ships, vehicles, troops etc) to start",
+     "to turn on"
+    ]
+   }
+  ],
+  "polyphonic": false
+ },
+ {
+  "word": "觉得",
+  "level": 1,
+  "pinyin": "juéde",
+  "posHint": "verb",
+  "meaningsHint": [
+   "to think that ...",
+   "to feel that ...",
+   "to feel (uncomfortable etc)"
+  ],
+  "measureWords": [],
+  "alsoInLevels": [],
+  "partsHint": [
+   {
+    "c": "觉",
+    "p": "jué",
+    "glossHints": []
+   },
+   {
+    "c": "得",
+    "p": "de",
+    "glossHints": [
+     "structural particle: used after a verb (or adjective as main verb), linking it to following phrase indicating effect, degree, possibility etc",
+     "to have to",
+     "must",
+     "ought to"
+    ]
+   }
+  ],
+  "polyphonic": false
+ },
+ {
+  "word": "不要",
+  "level": 1,
+  "pinyin": "búyào",
+  "posHint": "adverb",
+  "meaningsHint": [
+   "don't!",
+   "must not"
+  ],
+  "measureWords": [],
+  "alsoInLevels": [],
+  "partsHint": [
+   {
+    "c": "不",
+    "p": "bú",
+    "glossHints": [
+     "no",
+     "not so",
+     "(bound form) not"
+    ]
+   },
+   {
+    "c": "要",
+    "p": "yào",
+    "glossHints": [
+     "to want",
+     "to need",
+     "to ask for"
+    ]
+   }
+  ],
+  "polyphonic": false
+ },
+ {
+  "word": "号",
+  "level": 1,
+  "pinyin": "hào",
+  "posHint": "noun / measure word",
+  "meaningsHint": [
+   "ordinal number",
+   "day of a month",
+   "mark",
+   "sign",
+   "business establishment",
+   "size",
+   "ship suffix",
+   "horn (wind instrument)"
+  ],
+  "measureWords": [],
+  "alsoInLevels": [],
+  "partsHint": [
+   {
+    "c": "号",
+    "p": "hào",
+    "glossHints": [
+     "ordinal number",
+     "day of a month",
+     "mark"
+    ]
+   }
+  ],
+  "polyphonic": false
+ },
+ {
+  "word": "叫",
+  "level": 1,
+  "pinyin": "jiào",
+  "posHint": "verb / preposition",
+  "meaningsHint": [
+   "to shout",
+   "to call",
+   "to order",
+   "to ask",
+   "to be called",
+   "by (indicates agent in the passive mood)"
+  ],
+  "measureWords": [],
+  "alsoInLevels": [
+   4
+  ],
+  "partsHint": [
+   {
+    "c": "叫",
+    "p": "jiào",
+    "glossHints": [
+     "to shout",
+     "to call",
+     "to order"
+    ]
+   }
+  ],
+  "polyphonic": false
+ },
+ {
+  "word": "学生",
+  "level": 1,
+  "pinyin": "xuéshēng",
+  "posHint": "noun",
+  "meaningsHint": [
+   "student",
+   "schoolchild"
+  ],
+  "measureWords": [],
+  "alsoInLevels": [],
+  "partsHint": [
+   {
+    "c": "学",
+    "p": "xué",
+    "glossHints": [
+     "to learn",
+     "to study",
+     "to imitate"
+    ]
+   },
+   {
+    "c": "生",
+    "p": "shēng",
+    "glossHints": [
+     "to be born",
+     "to give birth",
+     "life"
+    ]
+   }
+  ],
+  "polyphonic": false
+ }
+]

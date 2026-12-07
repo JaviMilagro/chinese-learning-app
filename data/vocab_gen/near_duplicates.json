@@ -1,0 +1,464 @@
+[
+ {
+  "rewrite": {
+   "batch": "L3_1",
+   "word": "一般",
+   "level": 3,
+   "sentence": "我一般晚上十一点睡觉。"
+  },
+  "similarTo": {
+   "word": "睡觉",
+   "level": 1,
+   "sentence": "我晚上十点睡觉。"
+  },
+  "ratio": 0.84
+ },
+ {
+  "rewrite": {
+   "batch": "L3_1",
+   "word": "只",
+   "level": 3,
+   "sentence": "早上我只喝了一杯咖啡。"
+  },
+  "similarTo": {
+   "word": "咖啡",
+   "level": 2,
+   "sentence": "我早上喝一杯咖啡。"
+  },
+  "ratio": 0.8
+ },
+ {
+  "rewrite": {
+   "batch": "L1_2",
+   "word": "同学",
+   "level": 1,
+   "sentence": "他是我的大学同学。"
+  },
+  "similarTo": {
+   "word": "他",
+   "level": 1,
+   "sentence": "他是我的同学。"
+  },
+  "ratio": 0.88
+ },
+ {
+  "rewrite": {
+   "batch": "L1_3",
+   "word": "一点儿",
+   "level": 1,
+   "sentence": "我会说一点儿汉语。"
+  },
+  "similarTo": {
+   "word": "说",
+   "level": 1,
+   "sentence": "他会说一点儿汉语。"
+  },
+  "ratio": 0.89
+ },
+ {
+  "rewrite": {
+   "batch": "L1_3",
+   "word": "商店",
+   "level": 1,
+   "sentence": "我去商店买东西。"
+  },
+  "similarTo": {
+   "word": "我们",
+   "level": 1,
+   "sentence": "我们下午去商店买东西。"
+  },
+  "ratio": 0.84
+ },
+ {
+  "rewrite": {
+   "batch": "L1_3",
+   "word": "点",
+   "level": 1,
+   "sentence": "现在几点了？"
+  },
+  "similarTo": {
+   "word": "现在",
+   "level": 1,
+   "sentence": "现在几点？"
+  },
+  "ratio": 0.91
+ },
+ {
+  "rewrite": {
+   "batch": "L2_1",
+   "word": "回来",
+   "level": 2,
+   "sentence": "你什么时候回来？"
+  },
+  "similarTo": {
+   "word": "时候",
+   "level": 1,
+   "sentence": "你什么时候回家？"
+  },
+  "ratio": 0.88
+ },
+ {
+  "rewrite": {
+   "batch": "L1_3",
+   "word": "水果",
+   "level": 1,
+   "sentence": "你喜欢吃什么水果？"
+  },
+  "similarTo": {
+   "word": "喜欢",
+   "level": 1,
+   "sentence": "你喜欢什么水果？"
+  },
+  "ratio": 0.94
+ },
+ {
+  "rewrite": {
+   "batch": "L2_2",
+   "word": "前面",
+   "level": 2,
+   "sentence": "前面那个人是我哥哥。"
+  },
+  "similarTo": {
+   "word": "那个",
+   "level": 1,
+   "sentence": "那个人是我哥哥。"
+  },
+  "ratio": 0.89
+ },
+ {
+  "rewrite": {
+   "batch": "L2_2",
+   "word": "姓名",
+   "level": 2,
+   "sentence": "请在这里写上你的姓名。"
+  },
+  "similarTo": {
+   "word": "写",
+   "level": 1,
+   "sentence": "请在这里写你的名字。"
+  },
+  "ratio": 0.86
+ },
+ {
+  "rewrite": {
+   "batch": "L1_3",
+   "word": "外边",
+   "level": 1,
+   "sentence": "孩子们在外边玩。"
+  },
+  "similarTo": {
+   "word": "玩",
+   "level": 1,
+   "sentence": "孩子们在外边玩。"
+  },
+  "ratio": 1.0
+ },
+ {
+  "rewrite": {
+   "batch": "L3_1",
+   "word": "比较",
+   "level": 3,
+   "sentence": "今天比较冷，你多穿一点儿。"
+  },
+  "similarTo": {
+   "word": "穿",
+   "level": 1,
+   "sentence": "今天很冷，你多穿一点儿。"
+  },
+  "ratio": 0.88
+ },
+ {
+  "rewrite": {
+   "batch": "L1_3",
+   "word": "对不起",
+   "level": 1,
+   "sentence": "对不起，我来晚了。"
+  },
+  "similarTo": {
+   "word": "晚",
+   "level": 1,
+   "sentence": "对不起，我来晚了。"
+  },
+  "ratio": 1.0
+ },
+ {
+  "rewrite": {
+   "batch": "L1_3",
+   "word": "看病",
+   "level": 1,
+   "sentence": "我下午去医院看病。"
+  },
+  "similarTo": {
+   "word": "上午",
+   "level": 1,
+   "sentence": "我上午去医院看病。"
+  },
+  "ratio": 0.89
+ },
+ {
+  "rewrite": {
+   "batch": "L1_3",
+   "word": "好听",
+   "level": 1,
+   "sentence": "她唱的歌很好听。"
+  },
+  "similarTo": {
+   "word": "歌",
+   "level": 1,
+   "sentence": "她唱的歌很好听。"
+  },
+  "ratio": 1.0
+ },
+ {
+  "rewrite": {
+   "batch": "L1_3",
+   "word": "汉字",
+   "level": 1,
+   "sentence": "这个汉字怎么读？"
+  },
+  "similarTo": {
+   "word": "读",
+   "level": 1,
+   "sentence": "这个字怎么读？"
+  },
+  "ratio": 0.93
+ },
+ {
+  "rewrite": {
+   "batch": "L2_2",
+   "word": "笔",
+   "level": 2,
+   "sentence": "你看见我的笔了吗？"
+  },
+  "similarTo": {
+   "word": "看见",
+   "level": 1,
+   "sentence": "你看见我的手机了吗？"
+  },
+  "ratio": 0.84
+ },
+ {
+  "rewrite": {
+   "batch": "L1_3",
+   "word": "起床",
+   "level": 1,
+   "sentence": "我早上六点起床。"
+  },
+  "similarTo": {
+   "word": "早上",
+   "level": 1,
+   "sentence": "我早上七点起床。"
+  },
+  "ratio": 0.88
+ },
+ {
+  "rewrite": {
+   "batch": "L1_3",
+   "word": "好吃",
+   "level": 1,
+   "sentence": "妈妈做的饺子很好吃。"
+  },
+  "similarTo": {
+   "word": "饭",
+   "level": 1,
+   "sentence": "妈妈做的饭很好吃。"
+  },
+  "ratio": 0.84
+ },
+ {
+  "rewrite": {
+   "batch": "L2_2",
+   "word": "上面",
+   "level": 2,
+   "sentence": "你的手机在桌子上面。"
+  },
+  "similarTo": {
+   "word": "桌子",
+   "level": 1,
+   "sentence": "我的手机在桌子上。"
+  },
+  "ratio": 0.84
+ },
+ {
+  "rewrite": {
+   "batch": "L2_2",
+   "word": "绿茶",
+   "level": 2,
+   "sentence": "你想喝绿茶还是咖啡？"
+  },
+  "similarTo": {
+   "word": "还是",
+   "level": 2,
+   "sentence": "你喝茶还是喝咖啡？"
+  },
+  "ratio": 0.84
+ },
+ {
+  "rewrite": {
+   "batch": "L3_1",
+   "word": "可是",
+   "level": 3,
+   "sentence": "我很想去，可是我没有时间。"
+  },
+  "similarTo": {
+   "word": "但是",
+   "level": 2,
+   "sentence": "我很想去，但是今天没有时间。"
+  },
+  "ratio": 0.81
+ },
+ {
+  "rewrite": {
+   "batch": "L2_2",
+   "word": "疼",
+   "level": 2,
+   "sentence": "我头疼，今天不想去上课。"
+  },
+  "similarTo": {
+   "word": "头",
+   "level": 2,
+   "sentence": "我头疼，今天不去上班了。"
+  },
+  "ratio": 0.83
+ },
+ {
+  "rewrite": {
+   "batch": "L2_2",
+   "word": "上来",
+   "level": 2,
+   "sentence": "我在楼上，你上来吧。"
+  },
+  "similarTo": {
+   "word": "楼",
+   "level": 2,
+   "sentence": "我家在三楼，你上来吧。"
+  },
+  "ratio": 0.86
+ },
+ {
+  "rewrite": {
+   "batch": "L3_2",
+   "word": "西",
+   "level": 3,
+   "sentence": "往西走五分钟就到了。"
+  },
+  "similarTo": {
+   "word": "往",
+   "level": 2,
+   "sentence": "往前走五分钟就到了。"
+  },
+  "ratio": 0.9
+ },
+ {
+  "rewrite": {
+   "batch": "L3_1",
+   "word": "电",
+   "level": 3,
+   "sentence": "我的手机没电了。"
+  },
+  "similarTo": {
+   "word": "坏",
+   "level": 2,
+   "sentence": "我的手机坏了。"
+  },
+  "ratio": 0.8
+ },
+ {
+  "rewrite": {
+   "batch": "L3_5",
+   "word": "的话",
+   "level": 3,
+   "sentence": "明天下雨的话，我们就不去公园了。"
+  },
+  "similarTo": {
+   "word": "如果",
+   "level": 3,
+   "sentence": "如果明天下雨，我们就不去公园了。"
+  },
+  "ratio": 0.88
+ },
+ {
+  "rewrite": {
+   "batch": "L3_2",
+   "word": "只要",
+   "level": 3,
+   "sentence": "只要多练习，你就能说好汉语。"
+  },
+  "similarTo": {
+   "word": "只有",
+   "level": 3,
+   "sentence": "只有多练习，才能说好汉语。"
+  },
+  "ratio": 0.81
+ },
+ {
+  "rewrite": {
+   "batch": "L3_3",
+   "word": "封",
+   "level": 3,
+   "sentence": "我昨天给奶奶写了一封信。"
+  },
+  "similarTo": {
+   "word": "信",
+   "level": 3,
+   "sentence": "我给奶奶写了一封信。"
+  },
+  "ratio": 0.91
+ },
+ {
+  "rewrite": {
+   "batch": "L3_4",
+   "word": "以外",
+   "level": 3,
+   "sentence": "除了小王以外，大家都来了。"
+  },
+  "similarTo": {
+   "word": "除了",
+   "level": 3,
+   "sentence": "除了小王，大家都来开会了。"
+  },
+  "ratio": 0.85
+ },
+ {
+  "rewrite": {
+   "batch": "L3_4",
+   "word": "遇见",
+   "level": 3,
+   "sentence": "昨天我在超市遇见了以前的老师。"
+  },
+  "similarTo": {
+   "word": "遇到",
+   "level": 3,
+   "sentence": "我今天在超市遇到了以前的老师。"
+  },
+  "ratio": 0.8
+ },
+ {
+  "rewrite": {
+   "batch": "L3_5",
+   "word": "词典",
+   "level": 3,
+   "sentence": "这个字我不认识，我去查一下词典。"
+  },
+  "similarTo": {
+   "word": "查",
+   "level": 3,
+   "sentence": "这个字我不认识，得查一下词典。"
+  },
+  "ratio": 0.9
+ },
+ {
+  "rewrite": {
+   "batch": "L3_4",
+   "word": "自行车",
+   "level": 3,
+   "sentence": "我每天骑自行车去上学。"
+  },
+  "similarTo": {
+   "word": "骑",
+   "level": 3,
+   "sentence": "我每天骑自行车去上学。"
+  },
+  "ratio": 1.0
+ }
+]

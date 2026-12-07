@@ -1,0 +1,2538 @@
+[
+ {
+  "word": "接",
+  "level": 3,
+  "pinyin": "jiē",
+  "meanings": [
+   "to pick up (sb)",
+   "to answer (the phone)",
+   "to receive"
+  ],
+  "pos": "verb",
+  "measureWords": [],
+  "topic": "Daily Life",
+  "parts": [
+   {
+    "c": "接",
+    "p": "jiē",
+    "g": "receive, meet"
+   }
+  ],
+  "exBefore": "明天我去机场",
+  "exAfter": "你。",
+  "exPinyin": "Míngtiān wǒ qù jīchǎng jiē nǐ.",
+  "exEnglish": "I'll go to the airport to pick you up tomorrow."
+ },
+ {
+  "word": "银行",
+  "level": 3,
+  "pinyin": "yínháng",
+  "meanings": [
+   "bank"
+  ],
+  "pos": "noun",
+  "measureWords": [
+   "家",
+   "个"
+  ],
+  "topic": "Daily Life",
+  "parts": [
+   {
+    "c": "银",
+    "p": "yín",
+    "g": "silver, money"
+   },
+   {
+    "c": "行",
+    "p": "háng",
+    "g": "firm, business"
+   }
+  ],
+  "exBefore": "学校旁边有一家",
+  "exAfter": "。",
+  "exPinyin": "Xuéxiào pángbiān yǒu yì jiā yínháng.",
+  "exEnglish": "There is a bank next to the school."
+ },
+ {
+  "word": "刚",
+  "level": 3,
+  "pinyin": "gāng",
+  "meanings": [
+   "just (now)",
+   "only just"
+  ],
+  "pos": "adverb",
+  "measureWords": [],
+  "topic": "Daily Life",
+  "parts": [
+   {
+    "c": "刚",
+    "p": "gāng",
+    "g": "just, firm"
+   }
+  ],
+  "exBefore": "我",
+  "exAfter": "到家，你就打电话来了。",
+  "exPinyin": "Wǒ gāng dào jiā, nǐ jiù dǎ diànhuà lái le.",
+  "exEnglish": "I had just got home when you called."
+ },
+ {
+  "word": "只要",
+  "level": 3,
+  "pinyin": "zhǐyào",
+  "meanings": [
+   "as long as",
+   "provided that"
+  ],
+  "pos": "conjunction",
+  "measureWords": [],
+  "topic": "Education",
+  "parts": [
+   {
+    "c": "只",
+    "p": "zhǐ",
+    "g": "only"
+   },
+   {
+    "c": "要",
+    "p": "yào",
+    "g": "need, want"
+   }
+  ],
+  "exBefore": "",
+  "exAfter": "不下雨，我们就去爬山。",
+  "exPinyin": "Zhǐyào bú xià yǔ, wǒmen jiù qù pá shān.",
+  "exEnglish": "As long as it doesn't rain, we'll go hiking."
+ },
+ {
+  "word": "突然",
+  "level": 3,
+  "pinyin": "tūrán",
+  "meanings": [
+   "suddenly",
+   "sudden"
+  ],
+  "pos": "adjective / adverb",
+  "measureWords": [],
+  "topic": "Nature & Environment",
+  "parts": [
+   {
+    "c": "突",
+    "p": "tū",
+    "g": "abrupt, sudden"
+   },
+   {
+    "c": "然",
+    "p": "rán",
+    "g": "(adverb suffix)"
+   }
+  ],
+  "exBefore": "我们正在踢足球，",
+  "exAfter": "下雨了。",
+  "exPinyin": "Wǒmen zhèngzài tī zúqiú, tūrán xiàyǔ le.",
+  "exEnglish": "We were playing football when it suddenly started to rain."
+ },
+ {
+  "word": "汽车",
+  "level": 3,
+  "pinyin": "qìchē",
+  "meanings": [
+   "car",
+   "automobile"
+  ],
+  "pos": "noun",
+  "measureWords": [
+   "辆"
+  ],
+  "topic": "Contemporary Society",
+  "parts": [
+   {
+    "c": "汽",
+    "p": "qì",
+    "g": "steam, gas"
+   },
+   {
+    "c": "车",
+    "p": "chē",
+    "g": "vehicle"
+   }
+  ],
+  "exBefore": "路上的",
+  "exAfter": "越来越多了。",
+  "exPinyin": "Lùshang de qìchē yuè lái yuè duō le.",
+  "exEnglish": "There are more and more cars on the road."
+ },
+ {
+  "word": "来自",
+  "level": 3,
+  "pinyin": "láizì",
+  "meanings": [
+   "to come from"
+  ],
+  "pos": "verb",
+  "measureWords": [],
+  "topic": "Education",
+  "parts": [
+   {
+    "c": "来",
+    "p": "lái",
+    "g": "come"
+   },
+   {
+    "c": "自",
+    "p": "zì",
+    "g": "from"
+   }
+  ],
+  "exBefore": "我的同学",
+  "exAfter": "不同的国家。",
+  "exPinyin": "Wǒ de tóngxué láizì bùtóng de guójiā.",
+  "exEnglish": "My classmates come from different countries."
+ },
+ {
+  "word": "健康",
+  "level": 3,
+  "pinyin": "jiànkāng",
+  "meanings": [
+   "healthy",
+   "health"
+  ],
+  "pos": "adjective",
+  "measureWords": [],
+  "topic": "Daily Life",
+  "parts": [
+   {
+    "c": "健",
+    "p": "jiàn",
+    "g": "strong, healthy"
+   },
+   {
+    "c": "康",
+    "p": "kāng",
+    "g": "well-being"
+   }
+  ],
+  "exBefore": "我奶奶八十岁了，身体还很",
+  "exAfter": "。",
+  "exPinyin": "Wǒ nǎinai bāshí suì le, shēntǐ hái hěn jiànkāng.",
+  "exEnglish": "My grandma is eighty, and she is still very healthy."
+ },
+ {
+  "word": "变化",
+  "level": 3,
+  "pinyin": "biànhuà",
+  "meanings": [
+   "change",
+   "to change"
+  ],
+  "pos": "noun / verb",
+  "measureWords": [],
+  "topic": "Contemporary Society",
+  "parts": [
+   {
+    "c": "变",
+    "p": "biàn",
+    "g": "change"
+   },
+   {
+    "c": "化",
+    "p": "huà",
+    "g": "transform"
+   }
+  ],
+  "exBefore": "这几年我们这个城市的",
+  "exAfter": "很大。",
+  "exPinyin": "Zhè jǐ nián wǒmen zhège chéngshì de biànhuà hěn dà.",
+  "exEnglish": "Our city has changed a lot in the past few years."
+ },
+ {
+  "word": "关于",
+  "level": 3,
+  "pinyin": "guānyú",
+  "meanings": [
+   "about",
+   "concerning"
+  ],
+  "pos": "preposition",
+  "measureWords": [],
+  "topic": "Culture & Traditions",
+  "parts": [
+   {
+    "c": "关",
+    "p": "guān",
+    "g": "relate to"
+   },
+   {
+    "c": "于",
+    "p": "yú",
+    "g": "to, at"
+   }
+  ],
+  "exBefore": "我想借一本",
+  "exAfter": "中国历史的书。",
+  "exPinyin": "Wǒ xiǎng jiè yì běn guānyú Zhōngguó lìshǐ de shū.",
+  "exEnglish": "I'd like to borrow a book about Chinese history."
+ },
+ {
+  "word": "特别",
+  "level": 3,
+  "pinyin": "tèbié",
+  "meanings": [
+   "especially",
+   "very",
+   "special"
+  ],
+  "pos": "adjective / adverb",
+  "measureWords": [],
+  "topic": "Daily Life",
+  "parts": [
+   {
+    "c": "特",
+    "p": "tè",
+    "g": "special"
+   },
+   {
+    "c": "别",
+    "p": "bié",
+    "g": "other, different"
+   }
+  ],
+  "exBefore": "这家饭馆的鱼",
+  "exAfter": "好吃。",
+  "exPinyin": "Zhè jiā fànguǎn de yú tèbié hǎochī.",
+  "exEnglish": "The fish at this restaurant is especially good."
+ },
+ {
+  "word": "海",
+  "level": 3,
+  "pinyin": "hǎi",
+  "meanings": [
+   "sea",
+   "ocean"
+  ],
+  "pos": "noun",
+  "measureWords": [
+   "个",
+   "片"
+  ],
+  "topic": "Nature & Environment",
+  "parts": [
+   {
+    "c": "海",
+    "p": "hǎi",
+    "g": "sea, ocean"
+   }
+  ],
+  "exBefore": "这个城市离",
+  "exAfter": "很近，夏天可以去游泳。",
+  "exPinyin": "Zhège chéngshì lí hǎi hěn jìn, xiàtiān kěyǐ qù yóuyǒng.",
+  "exEnglish": "This city is close to the sea, so you can go swimming in summer."
+ },
+ {
+  "word": "讲",
+  "level": 3,
+  "pinyin": "jiǎng",
+  "meanings": [
+   "to explain",
+   "to tell",
+   "to speak"
+  ],
+  "pos": "verb",
+  "measureWords": [],
+  "topic": "Education",
+  "parts": [
+   {
+    "c": "讲",
+    "p": "jiǎng",
+    "g": "speak, explain"
+   }
+  ],
+  "exBefore": "王老师把这个问题又",
+  "exAfter": "了一遍。",
+  "exPinyin": "Wáng lǎoshī bǎ zhège wèntí yòu jiǎng le yí biàn.",
+  "exEnglish": "Teacher Wang explained this question once more."
+ },
+ {
+  "word": "脸",
+  "level": 3,
+  "pinyin": "liǎn",
+  "meanings": [
+   "face"
+  ],
+  "pos": "noun",
+  "measureWords": [
+   "张",
+   "个"
+  ],
+  "topic": "Daily Life",
+  "parts": [
+   {
+    "c": "脸",
+    "p": "liǎn",
+    "g": "face"
+   }
+  ],
+  "exBefore": "等我一下，我去洗个",
+  "exAfter": "，马上就来。",
+  "exPinyin": "Děng wǒ yíxià, wǒ qù xǐ gè liǎn, mǎshàng jiù lái.",
+  "exEnglish": "Give me a minute, I'll go wash my face and be right back."
+ },
+ {
+  "word": "注意",
+  "level": 3,
+  "pinyin": "zhùyì",
+  "meanings": [
+   "to pay attention to",
+   "to be careful of"
+  ],
+  "pos": "verb",
+  "measureWords": [],
+  "topic": "Daily Life",
+  "parts": [
+   {
+    "c": "注",
+    "p": "zhù",
+    "g": "pour into, focus"
+   },
+   {
+    "c": "意",
+    "p": "yì",
+    "g": "mind, attention"
+   }
+  ],
+  "exBefore": "天冷了，你要",
+  "exAfter": "身体。",
+  "exPinyin": "Tiān lěng le, nǐ yào zhùyì shēntǐ.",
+  "exEnglish": "It's getting cold; look after your health."
+ },
+ {
+  "word": "游戏",
+  "level": 3,
+  "pinyin": "yóuxì",
+  "meanings": [
+   "game"
+  ],
+  "pos": "noun",
+  "measureWords": [
+   "场"
+  ],
+  "topic": "Contemporary Society",
+  "parts": [
+   {
+    "c": "游",
+    "p": "yóu",
+    "g": "play, roam"
+   },
+   {
+    "c": "戏",
+    "p": "xì",
+    "g": "play, game"
+   }
+  ],
+  "exBefore": "弟弟一做完作业就玩儿电脑",
+  "exAfter": "。",
+  "exPinyin": "Dìdi yí zuò wán zuòyè jiù wánr diànnǎo yóuxì.",
+  "exEnglish": "As soon as my little brother finishes his homework, he plays computer games."
+ },
+ {
+  "word": "最近",
+  "level": 3,
+  "pinyin": "zuìjìn",
+  "meanings": [
+   "recently",
+   "lately"
+  ],
+  "pos": "time word",
+  "measureWords": [],
+  "topic": "Daily Life",
+  "parts": [
+   {
+    "c": "最",
+    "p": "zuì",
+    "g": "most"
+   },
+   {
+    "c": "近",
+    "p": "jìn",
+    "g": "near, recent"
+   }
+  ],
+  "exBefore": "你",
+  "exAfter": "在忙什么呢？",
+  "exPinyin": "Nǐ zuìjìn zài máng shénme ne?",
+  "exEnglish": "What have you been busy with lately?"
+ },
+ {
+  "word": "句",
+  "level": 3,
+  "pinyin": "jù",
+  "meanings": [
+   "(measure word for sentences)",
+   "sentence"
+  ],
+  "pos": "measure word",
+  "measureWords": [],
+  "topic": "Education",
+  "parts": [
+   {
+    "c": "句",
+    "p": "jù",
+    "g": "sentence, phrase"
+   }
+  ],
+  "exBefore": "这",
+  "exAfter": "话是什么意思？",
+  "exPinyin": "Zhè jù huà shì shénme yìsi?",
+  "exEnglish": "What does this sentence mean?"
+ },
+ {
+  "word": "帮助",
+  "level": 3,
+  "pinyin": "bāngzhù",
+  "meanings": [
+   "to help",
+   "help, assistance"
+  ],
+  "pos": "verb / noun",
+  "measureWords": [],
+  "topic": "Workplace",
+  "parts": [
+   {
+    "c": "帮",
+    "p": "bāng",
+    "g": "help"
+   },
+   {
+    "c": "助",
+    "p": "zhù",
+    "g": "assist"
+   }
+  ],
+  "exBefore": "小李经常",
+  "exAfter": "新同事解决问题。",
+  "exPinyin": "Xiǎo Lǐ jīngcháng bāngzhù xīn tóngshì jiějué wèntí.",
+  "exEnglish": "Xiao Li often helps new colleagues solve problems."
+ },
+ {
+  "word": "结束",
+  "level": 3,
+  "pinyin": "jiéshù",
+  "meanings": [
+   "to end",
+   "to finish"
+  ],
+  "pos": "verb",
+  "measureWords": [],
+  "topic": "Workplace",
+  "parts": [
+   {
+    "c": "结",
+    "p": "jié",
+    "g": "tie up, conclude"
+   },
+   {
+    "c": "束",
+    "p": "shù",
+    "g": "bind"
+   }
+  ],
+  "exBefore": "会议",
+  "exAfter": "以后，我们一起去吃饭吧。",
+  "exPinyin": "Huìyì jiéshù yǐhòu, wǒmen yìqǐ qù chīfàn ba.",
+  "exEnglish": "After the meeting is over, let's go and eat together."
+ },
+ {
+  "word": "只能",
+  "level": 3,
+  "pinyin": "zhǐ néng",
+  "meanings": [
+   "can only",
+   "have no choice but to"
+  ],
+  "pos": "phrase",
+  "measureWords": [],
+  "topic": "Daily Life",
+  "parts": [
+   {
+    "c": "只",
+    "p": "zhǐ",
+    "g": "only"
+   },
+   {
+    "c": "能",
+    "p": "néng",
+    "g": "can, be able to"
+   }
+  ],
+  "exBefore": "最后一班车已经走了，我们",
+  "exAfter": "坐出租车回家。",
+  "exPinyin": "Zuìhòu yì bān chē yǐjīng zǒu le, wǒmen zhǐ néng zuò chūzūchē huí jiā.",
+  "exEnglish": "The last bus has already gone, so we can only take a taxi home."
+ },
+ {
+  "word": "除了",
+  "level": 3,
+  "pinyin": "chúle",
+  "meanings": [
+   "apart from",
+   "except",
+   "besides"
+  ],
+  "pos": "preposition",
+  "measureWords": [],
+  "topic": "Workplace",
+  "parts": [
+   {
+    "c": "除",
+    "p": "chú",
+    "g": "remove, except"
+   },
+   {
+    "c": "了",
+    "p": "le",
+    "g": "(particle)"
+   }
+  ],
+  "exBefore": "",
+  "exAfter": "小王，大家都来开会了。",
+  "exPinyin": "Chúle Xiǎo Wáng, dàjiā dōu lái kāihuì le.",
+  "exEnglish": "Everyone except Xiao Wang came to the meeting."
+ },
+ {
+  "word": "办法",
+  "level": 3,
+  "pinyin": "bànfǎ",
+  "meanings": [
+   "way, method",
+   "solution"
+  ],
+  "pos": "noun",
+  "measureWords": [
+   "条",
+   "个"
+  ],
+  "topic": "Workplace",
+  "parts": [
+   {
+    "c": "办",
+    "p": "bàn",
+    "g": "handle, deal with"
+   },
+   {
+    "c": "法",
+    "p": "fǎ",
+    "g": "method, way"
+   }
+  ],
+  "exBefore": "别着急，我们一起想",
+  "exAfter": "。",
+  "exPinyin": "Bié zháojí, wǒmen yìqǐ xiǎng bànfǎ.",
+  "exEnglish": "Don't worry, let's think of a way together."
+ },
+ {
+  "word": "检查",
+  "level": 3,
+  "pinyin": "jiǎnchá",
+  "meanings": [
+   "to check",
+   "to examine",
+   "check-up"
+  ],
+  "pos": "verb / noun",
+  "measureWords": [
+   "次"
+  ],
+  "topic": "Education",
+  "parts": [
+   {
+    "c": "检",
+    "p": "jiǎn",
+    "g": "inspect"
+   },
+   {
+    "c": "查",
+    "p": "chá",
+    "g": "check"
+   }
+  ],
+  "exBefore": "考试的时候，写完以后要再",
+  "exAfter": "一遍。",
+  "exPinyin": "Kǎoshì de shíhou, xiě wán yǐhòu yào zài jiǎnchá yí biàn.",
+  "exEnglish": "In an exam, check everything once more after you finish writing."
+ },
+ {
+  "word": "变",
+  "level": 3,
+  "pinyin": "biàn",
+  "meanings": [
+   "to change",
+   "to become different"
+  ],
+  "pos": "verb",
+  "measureWords": [],
+  "topic": "Daily Life",
+  "parts": [
+   {
+    "c": "变",
+    "p": "biàn",
+    "g": "change"
+   }
+  ],
+  "exBefore": "十年没见，你一点儿都没",
+  "exAfter": "。",
+  "exPinyin": "Shí nián méi jiàn, nǐ yìdiǎnr dōu méi biàn.",
+  "exEnglish": "I haven't seen you in ten years, and you haven't changed a bit."
+ },
+ {
+  "word": "选",
+  "level": 3,
+  "pinyin": "xuǎn",
+  "meanings": [
+   "to choose",
+   "to pick",
+   "to elect"
+  ],
+  "pos": "verb",
+  "measureWords": [],
+  "topic": "Daily Life",
+  "parts": [
+   {
+    "c": "选",
+    "p": "xuǎn",
+    "g": "choose, select"
+   }
+  ],
+  "exBefore": "这几本书都不错，你",
+  "exAfter": "一本吧。",
+  "exPinyin": "Zhè jǐ běn shū dōu búcuò, nǐ xuǎn yì běn ba.",
+  "exEnglish": "These books are all good; pick one."
+ },
+ {
+  "word": "当然",
+  "level": 3,
+  "pinyin": "dāngrán",
+  "meanings": [
+   "of course",
+   "certainly"
+  ],
+  "pos": "adverb",
+  "measureWords": [],
+  "topic": "Daily Life",
+  "parts": [
+   {
+    "c": "当",
+    "p": "dāng",
+    "g": "proper, should"
+   },
+   {
+    "c": "然",
+    "p": "rán",
+    "g": "so, like that"
+   }
+  ],
+  "exBefore": "你帮了我这么多，我",
+  "exAfter": "要谢谢你。",
+  "exPinyin": "Nǐ bāng le wǒ zhème duō, wǒ dāngrán yào xièxie nǐ.",
+  "exEnglish": "You've helped me so much; of course I want to thank you."
+ },
+ {
+  "word": "受到",
+  "level": 3,
+  "pinyin": "shòudào",
+  "meanings": [
+   "to receive (praise, welcome etc.)",
+   "to be (welcomed, affected…)"
+  ],
+  "pos": "verb",
+  "measureWords": [],
+  "topic": "Contemporary Society",
+  "parts": [
+   {
+    "c": "受",
+    "p": "shòu",
+    "g": "receive, suffer"
+   },
+   {
+    "c": "到",
+    "p": "dào",
+    "g": "(result complement)"
+   }
+  ],
+  "exBefore": "这本书",
+  "exAfter": "了很多年轻人的欢迎。",
+  "exPinyin": "Zhè běn shū shòudào le hěn duō niánqīngrén de huānyíng.",
+  "exEnglish": "This book has been very popular with young people."
+ },
+ {
+  "word": "相信",
+  "level": 3,
+  "pinyin": "xiāngxìn",
+  "meanings": [
+   "to believe",
+   "to trust"
+  ],
+  "pos": "verb",
+  "measureWords": [],
+  "topic": "Education",
+  "parts": [
+   {
+    "c": "相",
+    "p": "xiāng",
+    "g": "each other"
+   },
+   {
+    "c": "信",
+    "p": "xìn",
+    "g": "trust, believe"
+   }
+  ],
+  "exBefore": "我",
+  "exAfter": "你这次一定能考好。",
+  "exPinyin": "Wǒ xiāngxìn nǐ zhè cì yídìng néng kǎo hǎo.",
+  "exEnglish": "I believe you will definitely do well on the exam this time."
+ },
+ {
+  "word": "容易",
+  "level": 3,
+  "pinyin": "róngyì",
+  "meanings": [
+   "easy",
+   "likely to"
+  ],
+  "pos": "adjective",
+  "measureWords": [],
+  "topic": "Education",
+  "parts": [
+   {
+    "c": "容",
+    "p": "róng",
+    "g": "allow, hold"
+   },
+   {
+    "c": "易",
+    "p": "yì",
+    "g": "easy"
+   }
+  ],
+  "exBefore": "这次考试比上次",
+  "exAfter": "多了。",
+  "exPinyin": "Zhè cì kǎoshì bǐ shàng cì róngyì duō le.",
+  "exEnglish": "This exam was much easier than the last one."
+ },
+ {
+  "word": "新闻",
+  "level": 3,
+  "pinyin": "xīnwén",
+  "meanings": [
+   "news"
+  ],
+  "pos": "noun",
+  "measureWords": [
+   "条",
+   "个"
+  ],
+  "topic": "Contemporary Society",
+  "parts": [
+   {
+    "c": "新",
+    "p": "xīn",
+    "g": "new"
+   },
+   {
+    "c": "闻",
+    "p": "wén",
+    "g": "hear, news"
+   }
+  ],
+  "exBefore": "爸爸每天晚上都看电视",
+  "exAfter": "。",
+  "exPinyin": "Bàba měi tiān wǎnshang dōu kàn diànshì xīnwén.",
+  "exEnglish": "Dad watches the TV news every evening."
+ },
+ {
+  "word": "短",
+  "level": 3,
+  "pinyin": "duǎn",
+  "meanings": [
+   "short",
+   "brief"
+  ],
+  "pos": "adjective",
+  "measureWords": [],
+  "topic": "Nature & Environment",
+  "parts": [
+   {
+    "c": "短",
+    "p": "duǎn",
+    "g": "short"
+   }
+  ],
+  "exBefore": "冬天白天",
+  "exAfter": "，晚上长。",
+  "exPinyin": "Dōngtiān báitiān duǎn, wǎnshang cháng.",
+  "exEnglish": "In winter the days are short and the nights are long."
+ },
+ {
+  "word": "收",
+  "level": 3,
+  "pinyin": "shōu",
+  "meanings": [
+   "to receive",
+   "to accept",
+   "to put away"
+  ],
+  "pos": "verb",
+  "measureWords": [],
+  "topic": "Daily Life",
+  "parts": [
+   {
+    "c": "收",
+    "p": "shōu",
+    "g": "receive, collect"
+   }
+  ],
+  "exBefore": "生日那天我",
+  "exAfter": "了很多礼物。",
+  "exPinyin": "Shēngrì nà tiān wǒ shōu le hěn duō lǐwù.",
+  "exEnglish": "I received lots of presents on my birthday."
+ },
+ {
+  "word": "马",
+  "level": 3,
+  "pinyin": "mǎ",
+  "meanings": [
+   "horse"
+  ],
+  "pos": "noun",
+  "measureWords": [
+   "匹"
+  ],
+  "topic": "Nature & Environment",
+  "parts": [
+   {
+    "c": "马",
+    "p": "mǎ",
+    "g": "horse"
+   }
+  ],
+  "exBefore": "我小时候在爷爷家骑过",
+  "exAfter": "。",
+  "exPinyin": "Wǒ xiǎoshíhou zài yéye jiā qí guo mǎ.",
+  "exEnglish": "When I was little I rode a horse at my grandpa's home."
+ },
+ {
+  "word": "换",
+  "level": 3,
+  "pinyin": "huàn",
+  "meanings": [
+   "to change",
+   "to exchange",
+   "to switch"
+  ],
+  "pos": "verb",
+  "measureWords": [],
+  "topic": "Daily Life",
+  "parts": [
+   {
+    "c": "换",
+    "p": "huàn",
+    "g": "exchange, change"
+   }
+  ],
+  "exBefore": "这件衣服太小了，我想",
+  "exAfter": "一件大的。",
+  "exPinyin": "Zhè jiàn yīfu tài xiǎo le, wǒ xiǎng huàn yí jiàn dà de.",
+  "exEnglish": "This top is too small; I'd like to change it for a bigger one."
+ },
+ {
+  "word": "常",
+  "level": 3,
+  "pinyin": "cháng",
+  "meanings": [
+   "often",
+   "frequently"
+  ],
+  "pos": "adverb",
+  "measureWords": [],
+  "topic": "Daily Life",
+  "parts": [
+   {
+    "c": "常",
+    "p": "cháng",
+    "g": "often, constant"
+   }
+  ],
+  "exBefore": "周末我",
+  "exAfter": "和朋友一起去爬山。",
+  "exPinyin": "Zhōumò wǒ cháng hé péngyou yìqǐ qù pá shān.",
+  "exEnglish": "On weekends I often go hiking with friends."
+ },
+ {
+  "word": "难",
+  "level": 3,
+  "pinyin": "nán",
+  "meanings": [
+   "difficult",
+   "hard"
+  ],
+  "pos": "adjective",
+  "measureWords": [],
+  "topic": "Daily Life",
+  "parts": [
+   {
+    "c": "难",
+    "p": "nán",
+    "g": "difficult"
+   }
+  ],
+  "exBefore": "第一次学开车的时候，我觉得特别",
+  "exAfter": "。",
+  "exPinyin": "Dì yī cì xué kāichē de shíhou, wǒ juéde tèbié nán.",
+  "exEnglish": "When I first learned to drive, I found it really hard."
+ },
+ {
+  "word": "办",
+  "level": 3,
+  "pinyin": "bàn",
+  "meanings": [
+   "to do, to handle",
+   "to deal with",
+   "to hold (an event)"
+  ],
+  "pos": "verb",
+  "measureWords": [],
+  "topic": "Daily Life",
+  "parts": [
+   {
+    "c": "办",
+    "p": "bàn",
+    "g": "handle, manage"
+   }
+  ],
+  "exBefore": "我明天要去银行",
+  "exAfter": "点儿事。",
+  "exPinyin": "Wǒ míngtiān yào qù yínháng bàn diǎnr shì.",
+  "exEnglish": "I need to go to the bank to take care of something tomorrow."
+ },
+ {
+  "word": "以前",
+  "level": 3,
+  "pinyin": "yǐqián",
+  "meanings": [
+   "before",
+   "in the past",
+   "ago"
+  ],
+  "pos": "time word",
+  "measureWords": [],
+  "topic": "Daily Life",
+  "parts": [
+   {
+    "c": "以",
+    "p": "yǐ",
+    "g": "(marks time)"
+   },
+   {
+    "c": "前",
+    "p": "qián",
+    "g": "front, before"
+   }
+  ],
+  "exBefore": "我",
+  "exAfter": "不喜欢吃鱼，现在很喜欢。",
+  "exPinyin": "Wǒ yǐqián bù xǐhuan chī yú, xiànzài hěn xǐhuan.",
+  "exEnglish": "I didn't like fish before, but now I like it a lot."
+ },
+ {
+  "word": "山",
+  "level": 3,
+  "pinyin": "shān",
+  "meanings": [
+   "mountain",
+   "hill"
+  ],
+  "pos": "noun",
+  "measureWords": [
+   "座"
+  ],
+  "topic": "Nature & Environment",
+  "parts": [
+   {
+    "c": "山",
+    "p": "shān",
+    "g": "mountain"
+   }
+  ],
+  "exBefore": "这里的",
+  "exAfter": "很高，路也不好走。",
+  "exPinyin": "Zhèlǐ de shān hěn gāo, lù yě bù hǎo zǒu.",
+  "exEnglish": "The mountains here are high, and the paths are hard going."
+ },
+ {
+  "word": "段",
+  "level": 3,
+  "pinyin": "duàn",
+  "meanings": [
+   "(measure word for periods, passages, stretches)",
+   "section, part"
+  ],
+  "pos": "measure word",
+  "measureWords": [],
+  "topic": "Workplace",
+  "parts": [
+   {
+    "c": "段",
+    "p": "duàn",
+    "g": "section, segment"
+   }
+  ],
+  "exBefore": "这",
+  "exAfter": "时间我工作非常忙。",
+  "exPinyin": "Zhè duàn shíjiān wǒ gōngzuò fēicháng máng.",
+  "exEnglish": "I've been very busy with work lately."
+ },
+ {
+  "word": "开心",
+  "level": 3,
+  "pinyin": "kāixīn",
+  "meanings": [
+   "happy",
+   "joyful"
+  ],
+  "pos": "adjective",
+  "measureWords": [],
+  "topic": "Daily Life",
+  "parts": [
+   {
+    "c": "开",
+    "p": "kāi",
+    "g": "open"
+   },
+   {
+    "c": "心",
+    "p": "xīn",
+    "g": "heart"
+   }
+  ],
+  "exBefore": "看到孩子们玩得这么",
+  "exAfter": "，妈妈也笑了。",
+  "exPinyin": "Kàndào háizimen wán de zhème kāixīn, māma yě xiào le.",
+  "exEnglish": "Seeing the children having so much fun, Mom smiled too."
+ },
+ {
+  "word": "西",
+  "level": 3,
+  "pinyin": "xī",
+  "meanings": [
+   "west"
+  ],
+  "pos": "noun",
+  "measureWords": [],
+  "topic": "Daily Life",
+  "parts": [
+   {
+    "c": "西",
+    "p": "xī",
+    "g": "west"
+   }
+  ],
+  "exBefore": "从这儿一直向",
+  "exAfter": "走，就能看到银行。",
+  "exPinyin": "Cóng zhèr yìzhí xiàng xī zǒu, jiù néng kàn dào yínháng.",
+  "exEnglish": "Go straight west from here and you'll see the bank."
+ },
+ {
+  "word": "风",
+  "level": 3,
+  "pinyin": "fēng",
+  "meanings": [
+   "wind"
+  ],
+  "pos": "noun",
+  "measureWords": [
+   "阵",
+   "丝"
+  ],
+  "topic": "Nature & Environment",
+  "parts": [
+   {
+    "c": "风",
+    "p": "fēng",
+    "g": "wind"
+   }
+  ],
+  "exBefore": "今天",
+  "exAfter": "很大，出门多穿点儿衣服。",
+  "exPinyin": "Jīntiān fēng hěn dà, chūmén duō chuān diǎnr yīfu.",
+  "exEnglish": "It's very windy today; put on more clothes when you go out."
+ },
+ {
+  "word": "音乐",
+  "level": 3,
+  "pinyin": "yīnyuè",
+  "meanings": [
+   "music"
+  ],
+  "pos": "noun",
+  "measureWords": [
+   "张",
+   "曲",
+   "段"
+  ],
+  "topic": "Culture & Traditions",
+  "parts": [
+   {
+    "c": "音",
+    "p": "yīn",
+    "g": "sound, tone"
+   },
+   {
+    "c": "乐",
+    "p": "yuè",
+    "g": "music"
+   }
+  ],
+  "exBefore": "我喜欢在睡觉以前听一会儿",
+  "exAfter": "。",
+  "exPinyin": "Wǒ xǐhuan zài shuìjiào yǐqián tīng yíhuìr yīnyuè.",
+  "exEnglish": "I like to listen to some music before going to bed."
+ },
+ {
+  "word": "层",
+  "level": 3,
+  "pinyin": "céng",
+  "meanings": [
+   "floor (of a building)",
+   "layer",
+   "(measure word for layers)"
+  ],
+  "pos": "measure word",
+  "measureWords": [],
+  "topic": "Workplace",
+  "parts": [
+   {
+    "c": "层",
+    "p": "céng",
+    "g": "layer, storey"
+   }
+  ],
+  "exBefore": "我们公司在这个楼的八",
+  "exAfter": "。",
+  "exPinyin": "Wǒmen gōngsī zài zhège lóu de bā céng.",
+  "exEnglish": "Our company is on the eighth floor of this building."
+ },
+ {
+  "word": "干",
+  "level": 3,
+  "pinyin": "gàn",
+  "meanings": [
+   "to do",
+   "to work"
+  ],
+  "pos": "verb",
+  "measureWords": [],
+  "topic": "Daily Life",
+  "parts": [
+   {
+    "c": "干",
+    "p": "gàn",
+    "g": "do, work"
+   }
+  ],
+  "exBefore": "你周末一般在家",
+  "exAfter": "什么？",
+  "exPinyin": "Nǐ zhōumò yìbān zài jiā gàn shénme?",
+  "exEnglish": "What do you usually do at home on weekends?",
+  "wordSay": "干什么"
+ },
+ {
+  "word": "最好",
+  "level": 3,
+  "pinyin": "zuìhǎo",
+  "meanings": [
+   "had better",
+   "best"
+  ],
+  "pos": "adverb",
+  "measureWords": [],
+  "topic": "Education",
+  "parts": [
+   {
+    "c": "最",
+    "p": "zuì",
+    "g": "most"
+   },
+   {
+    "c": "好",
+    "p": "hǎo",
+    "g": "good"
+   }
+  ],
+  "exBefore": "明天考试，你今天晚上",
+  "exAfter": "早点儿睡。",
+  "exPinyin": "Míngtiān kǎoshì, nǐ jīntiān wǎnshang zuìhǎo zǎo diǎnr shuì.",
+  "exEnglish": "You have an exam tomorrow, so you'd better go to bed early tonight."
+ },
+ {
+  "word": "辆",
+  "level": 3,
+  "pinyin": "liàng",
+  "meanings": [
+   "(measure word for vehicles)"
+  ],
+  "pos": "measure word",
+  "measureWords": [],
+  "topic": "Daily Life",
+  "parts": [
+   {
+    "c": "辆",
+    "p": "liàng",
+    "g": "(for vehicles)"
+   }
+  ],
+  "exBefore": "我爸爸上个月买了一",
+  "exAfter": "新车。",
+  "exPinyin": "Wǒ bàba shàng gè yuè mǎi le yí liàng xīn chē.",
+  "exEnglish": "My dad bought a new car last month."
+ },
+ {
+  "word": "总是",
+  "level": 3,
+  "pinyin": "zǒngshì",
+  "meanings": [
+   "always"
+  ],
+  "pos": "adverb",
+  "measureWords": [],
+  "topic": "Workplace",
+  "parts": [
+   {
+    "c": "总",
+    "p": "zǒng",
+    "g": "overall, always"
+   },
+   {
+    "c": "是",
+    "p": "shì",
+    "g": "to be"
+   }
+  ],
+  "exBefore": "他",
+  "exAfter": "第一个到办公室。",
+  "exPinyin": "Tā zǒngshì dì yī gè dào bàngōngshì.",
+  "exEnglish": "He is always the first to arrive at the office."
+ },
+ {
+  "word": "牛",
+  "level": 3,
+  "pinyin": "niú",
+  "meanings": [
+   "cow, ox",
+   "(slang) awesome"
+  ],
+  "pos": "noun",
+  "measureWords": [
+   "条",
+   "头"
+  ],
+  "topic": "Nature & Environment",
+  "parts": [
+   {
+    "c": "牛",
+    "p": "niú",
+    "g": "ox, cow"
+   }
+  ],
+  "exBefore": "山下有很多",
+  "exAfter": "在吃草。",
+  "exPinyin": "Shān xià yǒu hěn duō niú zài chī cǎo.",
+  "exEnglish": "There are a lot of cows eating grass at the foot of the mountain."
+ },
+ {
+  "word": "以为",
+  "level": 3,
+  "pinyin": "yǐwéi",
+  "meanings": [
+   "to think (wrongly)",
+   "to assume"
+  ],
+  "pos": "verb",
+  "measureWords": [],
+  "topic": "Daily Life",
+  "parts": [
+   {
+    "c": "以",
+    "p": "yǐ",
+    "g": "(marks reason)"
+   },
+   {
+    "c": "为",
+    "p": "wéi",
+    "g": "as, to be"
+   }
+  ],
+  "exBefore": "我还",
+  "exAfter": "你不来了呢！",
+  "exPinyin": "Wǒ hái yǐwéi nǐ bù lái le ne!",
+  "exEnglish": "I thought you weren't coming!"
+ },
+ {
+  "word": "心里",
+  "level": 3,
+  "pinyin": "xīnlǐ",
+  "meanings": [
+   "in one's heart",
+   "in one's mind"
+  ],
+  "pos": "noun",
+  "measureWords": [],
+  "topic": "Daily Life",
+  "parts": [
+   {
+    "c": "心",
+    "p": "xīn",
+    "g": "heart, mind"
+   },
+   {
+    "c": "里",
+    "p": "lǐ",
+    "g": "inside"
+   }
+  ],
+  "exBefore": "他虽然没说什么，但是",
+  "exAfter": "很高兴。",
+  "exPinyin": "Tā suīrán méi shuō shénme, dànshì xīnlǐ hěn gāoxìng.",
+  "exEnglish": "Although he didn't say anything, he was very happy inside."
+ },
+ {
+  "word": "离开",
+  "level": 3,
+  "pinyin": "líkāi",
+  "meanings": [
+   "to leave",
+   "to depart"
+  ],
+  "pos": "verb",
+  "measureWords": [],
+  "topic": "Daily Life",
+  "parts": [
+   {
+    "c": "离",
+    "p": "lí",
+    "g": "leave, part from"
+   },
+   {
+    "c": "开",
+    "p": "kāi",
+    "g": "away, open"
+   }
+  ],
+  "exBefore": "",
+  "exAfter": "房间的时候，请把灯关上。",
+  "exPinyin": "Líkāi fángjiān de shíhou, qǐng bǎ dēng guānshang.",
+  "exEnglish": "Please turn off the light when you leave the room."
+ },
+ {
+  "word": "刚刚",
+  "level": 3,
+  "pinyin": "gānggāng",
+  "meanings": [
+   "just now",
+   "only just"
+  ],
+  "pos": "adverb",
+  "measureWords": [],
+  "topic": "Daily Life",
+  "parts": [
+   {
+    "c": "刚",
+    "p": "gāng",
+    "g": "just"
+   },
+   {
+    "c": "刚",
+    "p": "gāng",
+    "g": "just"
+   }
+  ],
+  "exBefore": "电影",
+  "exAfter": "开始，快进来吧。",
+  "exPinyin": "Diànyǐng gānggāng kāishǐ, kuài jìnlái ba.",
+  "exEnglish": "The film has only just started; come on in."
+ },
+ {
+  "word": "以下",
+  "level": 3,
+  "pinyin": "yǐxià",
+  "meanings": [
+   "below, under",
+   "the following"
+  ],
+  "pos": "noun",
+  "measureWords": [],
+  "topic": "Contemporary Society",
+  "parts": [
+   {
+    "c": "以",
+    "p": "yǐ",
+    "g": "(marks position)"
+   },
+   {
+    "c": "下",
+    "p": "xià",
+    "g": "below"
+   }
+  ],
+  "exBefore": "六岁",
+  "exAfter": "的孩子坐车不要钱。",
+  "exPinyin": "Liù suì yǐxià de háizi zuò chē bú yào qián.",
+  "exEnglish": "Children under six ride for free."
+ },
+ {
+  "word": "差",
+  "level": 3,
+  "pinyin": "chà",
+  "meanings": [
+   "poor, bad",
+   "to be short of"
+  ],
+  "pos": "verb / adjective",
+  "measureWords": [],
+  "topic": "Education",
+  "parts": [
+   {
+    "c": "差",
+    "p": "chà",
+    "g": "poor, lacking"
+   }
+  ],
+  "exBefore": "我的数学成绩一直很",
+  "exAfter": "。",
+  "exPinyin": "Wǒ de shùxué chéngjì yìzhí hěn chà.",
+  "exEnglish": "My math grades have always been poor.",
+  "wordSay": "很差"
+ },
+ {
+  "word": "几乎",
+  "level": 3,
+  "pinyin": "jīhū",
+  "meanings": [
+   "almost",
+   "nearly"
+  ],
+  "pos": "adverb",
+  "measureWords": [],
+  "topic": "Daily Life",
+  "parts": [
+   {
+    "c": "几",
+    "p": "jī",
+    "g": "almost, nearly"
+   },
+   {
+    "c": "乎",
+    "p": "hū",
+    "g": "(literary particle)"
+   }
+  ],
+  "exBefore": "他",
+  "exAfter": "每天都在学校吃午饭。",
+  "exPinyin": "Tā jīhū měi tiān dōu zài xuéxiào chī wǔfàn.",
+  "exEnglish": "He has lunch at school almost every day."
+ },
+ {
+  "word": "极",
+  "level": 3,
+  "pinyin": "jí",
+  "meanings": [
+   "extremely"
+  ],
+  "pos": "adverb",
+  "measureWords": [],
+  "topic": "Daily Life",
+  "parts": [
+   {
+    "c": "极",
+    "p": "jí",
+    "g": "utmost, extreme"
+   }
+  ],
+  "exBefore": "这个菜好吃",
+  "exAfter": "了！",
+  "exPinyin": "Zhège cài hǎochī jí le!",
+  "exEnglish": "This dish is absolutely delicious!"
+ },
+ {
+  "word": "成绩",
+  "level": 3,
+  "pinyin": "chéngjì",
+  "meanings": [
+   "grades, results",
+   "achievement"
+  ],
+  "pos": "noun",
+  "measureWords": [
+   "项",
+   "个"
+  ],
+  "topic": "Education",
+  "parts": [
+   {
+    "c": "成",
+    "p": "chéng",
+    "g": "achieve, complete"
+   },
+   {
+    "c": "绩",
+    "p": "jì",
+    "g": "merit, result"
+   }
+  ],
+  "exBefore": "他这个学期的",
+  "exAfter": "比以前好多了。",
+  "exPinyin": "Tā zhège xuéqī de chéngjì bǐ yǐqián hǎo duō le.",
+  "exEnglish": "His grades this term are much better than before."
+ },
+ {
+  "word": "哭",
+  "level": 3,
+  "pinyin": "kū",
+  "meanings": [
+   "to cry",
+   "to weep"
+  ],
+  "pos": "verb",
+  "measureWords": [],
+  "topic": "Daily Life",
+  "parts": [
+   {
+    "c": "哭",
+    "p": "kū",
+    "g": "cry, weep"
+   }
+  ],
+  "exBefore": "小妹妹找不到妈妈，",
+  "exAfter": "了起来。",
+  "exPinyin": "Xiǎo mèimei zhǎo bu dào māma, kū le qǐlái.",
+  "exEnglish": "The little girl couldn't find her mom and started to cry."
+ },
+ {
+  "word": "节",
+  "level": 3,
+  "pinyin": "jié",
+  "meanings": [
+   "(measure word for class periods)",
+   "festival",
+   "section"
+  ],
+  "pos": "noun / measure word",
+  "measureWords": [],
+  "topic": "Education",
+  "parts": [
+   {
+    "c": "节",
+    "p": "jié",
+    "g": "section, festival"
+   }
+  ],
+  "exBefore": "我今天上午有四",
+  "exAfter": "课。",
+  "exPinyin": "Wǒ jīntiān shàngwǔ yǒu sì jié kè.",
+  "exEnglish": "I have four classes this morning."
+ },
+ {
+  "word": "可爱",
+  "level": 3,
+  "pinyin": "kě'ài",
+  "meanings": [
+   "cute",
+   "lovely"
+  ],
+  "pos": "adjective",
+  "measureWords": [],
+  "topic": "Daily Life",
+  "parts": [
+   {
+    "c": "可",
+    "p": "kě",
+    "g": "can, worth"
+   },
+   {
+    "c": "爱",
+    "p": "ài",
+    "g": "love"
+   }
+  ],
+  "exBefore": "小王的女儿长得非常",
+  "exAfter": "。",
+  "exPinyin": "Xiǎo Wáng de nǚ'ér zhǎng de fēicháng kě'ài.",
+  "exEnglish": "Xiao Wang's daughter is really cute."
+ },
+ {
+  "word": "后来",
+  "level": 3,
+  "pinyin": "hòulái",
+  "meanings": [
+   "afterwards",
+   "later"
+  ],
+  "pos": "time word",
+  "measureWords": [],
+  "topic": "Daily Life",
+  "parts": [
+   {
+    "c": "后",
+    "p": "hòu",
+    "g": "after, behind"
+   },
+   {
+    "c": "来",
+    "p": "lái",
+    "g": "come"
+   }
+  ],
+  "exBefore": "他小时候住在南方，",
+  "exAfter": "搬到了北方。",
+  "exPinyin": "Tā xiǎoshíhou zhù zài nánfāng, hòulái bān dào le běifāng.",
+  "exEnglish": "He lived in the south as a child and later moved to the north."
+ },
+ {
+  "word": "感到",
+  "level": 3,
+  "pinyin": "gǎndào",
+  "meanings": [
+   "to feel"
+  ],
+  "pos": "verb",
+  "measureWords": [],
+  "topic": "Daily Life",
+  "parts": [
+   {
+    "c": "感",
+    "p": "gǎn",
+    "g": "feel"
+   },
+   {
+    "c": "到",
+    "p": "dào",
+    "g": "(result complement)"
+   }
+  ],
+  "exBefore": "考得这么好，我",
+  "exAfter": "很满意。",
+  "exPinyin": "Kǎo de zhème hǎo, wǒ gǎndào hěn mǎnyì.",
+  "exEnglish": "I feel very satisfied to have done so well on the exam."
+ },
+ {
+  "word": "挺",
+  "level": 3,
+  "pinyin": "tǐng",
+  "meanings": [
+   "quite",
+   "rather"
+  ],
+  "pos": "adverb",
+  "measureWords": [],
+  "topic": "Daily Life",
+  "parts": [
+   {
+    "c": "挺",
+    "p": "tǐng",
+    "g": "quite, very"
+   }
+  ],
+  "exBefore": "这家店的东西",
+  "exAfter": "便宜的。",
+  "exPinyin": "Zhè jiā diàn de dōngxi tǐng piányi de.",
+  "exEnglish": "The things in this shop are quite cheap."
+ },
+ {
+  "word": "故事",
+  "level": 3,
+  "pinyin": "gùshi",
+  "meanings": [
+   "story"
+  ],
+  "pos": "noun",
+  "measureWords": [
+   "个"
+  ],
+  "topic": "Culture & Traditions",
+  "parts": [
+   {
+    "c": "故",
+    "p": "gù",
+    "g": "old, past event"
+   },
+   {
+    "c": "事",
+    "p": "shì",
+    "g": "matter, event"
+   }
+  ],
+  "exBefore": "我小时候最喜欢听爷爷讲",
+  "exAfter": "。",
+  "exPinyin": "Wǒ xiǎoshíhou zuì xǐhuan tīng yéye jiǎng gùshi.",
+  "exEnglish": "When I was little, I loved listening to Grandpa tell stories."
+ },
+ {
+  "word": "方向",
+  "level": 3,
+  "pinyin": "fāngxiàng",
+  "meanings": [
+   "direction"
+  ],
+  "pos": "noun",
+  "measureWords": [
+   "个"
+  ],
+  "topic": "Daily Life",
+  "parts": [
+   {
+    "c": "方",
+    "p": "fāng",
+    "g": "side, square"
+   },
+   {
+    "c": "向",
+    "p": "xiàng",
+    "g": "towards, face"
+   }
+  ],
+  "exBefore": "对不起，我们走错",
+  "exAfter": "了。",
+  "exPinyin": "Duìbuqǐ, wǒmen zǒu cuò fāngxiàng le.",
+  "exEnglish": "Sorry, we've gone the wrong way."
+ },
+ {
+  "word": "酒",
+  "level": 3,
+  "pinyin": "jiǔ",
+  "meanings": [
+   "alcohol, liquor",
+   "wine"
+  ],
+  "pos": "noun",
+  "measureWords": [
+   "杯",
+   "瓶",
+   "罐",
+   "桶",
+   "缸"
+  ],
+  "topic": "Contemporary Society",
+  "parts": [
+   {
+    "c": "酒",
+    "p": "jiǔ",
+    "g": "alcohol, wine"
+   }
+  ],
+  "exBefore": "开车的时候不能喝",
+  "exAfter": "。",
+  "exPinyin": "Kāichē de shíhou bù néng hē jiǔ.",
+  "exEnglish": "You must not drink alcohol while driving."
+ },
+ {
+  "word": "认真",
+  "level": 3,
+  "pinyin": "rènzhēn",
+  "meanings": [
+   "serious, conscientious",
+   "earnest"
+  ],
+  "pos": "adjective",
+  "measureWords": [],
+  "topic": "Workplace",
+  "parts": [
+   {
+    "c": "认",
+    "p": "rèn",
+    "g": "recognize, admit"
+   },
+   {
+    "c": "真",
+    "p": "zhēn",
+    "g": "true, real"
+   }
+  ],
+  "exBefore": "他工作非常",
+  "exAfter": "，大家都很喜欢他。",
+  "exPinyin": "Tā gōngzuò fēicháng rènzhēn, dàjiā dōu hěn xǐhuan tā.",
+  "exEnglish": "He is very conscientious at work, and everyone likes him."
+ },
+ {
+  "word": "怕",
+  "level": 3,
+  "pinyin": "pà",
+  "meanings": [
+   "to be afraid of",
+   "to fear"
+  ],
+  "pos": "verb",
+  "measureWords": [],
+  "topic": "Daily Life",
+  "parts": [
+   {
+    "c": "怕",
+    "p": "pà",
+    "g": "fear"
+   }
+  ],
+  "exBefore": "我妹妹从小就",
+  "exAfter": "狗。",
+  "exPinyin": "Wǒ mèimei cóngxiǎo jiù pà gǒu.",
+  "exEnglish": "My younger sister has been afraid of dogs since she was little."
+ },
+ {
+  "word": "声音",
+  "level": 3,
+  "pinyin": "shēngyīn",
+  "meanings": [
+   "voice",
+   "sound"
+  ],
+  "pos": "noun",
+  "measureWords": [
+   "个"
+  ],
+  "topic": "Education",
+  "parts": [
+   {
+    "c": "声",
+    "p": "shēng",
+    "g": "sound, voice"
+   },
+   {
+    "c": "音",
+    "p": "yīn",
+    "g": "sound, tone"
+   }
+  ],
+  "exBefore": "你的",
+  "exAfter": "太小了，后面的同学听不见。",
+  "exPinyin": "Nǐ de shēngyīn tài xiǎo le, hòumiàn de tóngxué tīng bu jiàn.",
+  "exEnglish": "Your voice is too quiet; the classmates at the back can't hear you."
+ },
+ {
+  "word": "东",
+  "level": 3,
+  "pinyin": "dōng",
+  "meanings": [
+   "east"
+  ],
+  "pos": "noun",
+  "measureWords": [],
+  "topic": "Daily Life",
+  "parts": [
+   {
+    "c": "东",
+    "p": "dōng",
+    "g": "east"
+   }
+  ],
+  "exBefore": "出了地铁站，向",
+  "exAfter": "走一百米就到银行了。",
+  "exPinyin": "Chū le dìtiě zhàn, xiàng dōng zǒu yì bǎi mǐ jiù dào yínháng le.",
+  "exEnglish": "When you come out of the subway station, walk 100 meters east and you will reach the bank."
+ },
+ {
+  "word": "看来",
+  "level": 3,
+  "pinyin": "kànlái",
+  "meanings": [
+   "it seems",
+   "apparently"
+  ],
+  "pos": "phrase",
+  "measureWords": [],
+  "topic": "Daily Life",
+  "parts": [
+   {
+    "c": "看",
+    "p": "kàn",
+    "g": "look, see"
+   },
+   {
+    "c": "来",
+    "p": "lái",
+    "g": "come"
+   }
+  ],
+  "exBefore": "已经十点了，",
+  "exAfter": "他今天不会来了。",
+  "exPinyin": "Yǐjīng shí diǎn le, kànlái tā jīntiān bú huì lái le.",
+  "exEnglish": "It's already ten o'clock; it looks like he isn't coming today."
+ },
+ {
+  "word": "附近",
+  "level": 3,
+  "pinyin": "fùjìn",
+  "meanings": [
+   "nearby",
+   "vicinity"
+  ],
+  "pos": "noun",
+  "measureWords": [],
+  "topic": "Daily Life",
+  "parts": [
+   {
+    "c": "附",
+    "p": "fù",
+    "g": "attach, close to"
+   },
+   {
+    "c": "近",
+    "p": "jìn",
+    "g": "near"
+   }
+  ],
+  "exBefore": "请问，这",
+  "exAfter": "有超市吗？",
+  "exPinyin": "Qǐngwèn, zhè fùjìn yǒu chāoshì ma?",
+  "exEnglish": "Excuse me, is there a supermarket near here?"
+ },
+ {
+  "word": "愿意",
+  "level": 3,
+  "pinyin": "yuànyì",
+  "meanings": [
+   "to be willing to",
+   "to want to"
+  ],
+  "pos": "verb",
+  "measureWords": [],
+  "topic": "Daily Life",
+  "parts": [
+   {
+    "c": "愿",
+    "p": "yuàn",
+    "g": "wish, hope"
+   },
+   {
+    "c": "意",
+    "p": "yì",
+    "g": "wish, intention"
+   }
+  ],
+  "exBefore": "你",
+  "exAfter": "和我们一起去旅游吗？",
+  "exPinyin": "Nǐ yuànyì hé wǒmen yìqǐ qù lǚyóu ma?",
+  "exEnglish": "Would you like to travel with us?"
+ },
+ {
+  "word": "身边",
+  "level": 3,
+  "pinyin": "shēnbiān",
+  "meanings": [
+   "by one's side",
+   "(have) on one"
+  ],
+  "pos": "noun",
+  "measureWords": [],
+  "topic": "Daily Life",
+  "parts": [
+   {
+    "c": "身",
+    "p": "shēn",
+    "g": "body, oneself"
+   },
+   {
+    "c": "边",
+    "p": "biān",
+    "g": "side"
+   }
+  ],
+  "exBefore": "我生病的时候，妈妈一直在我",
+  "exAfter": "。",
+  "exPinyin": "Wǒ shēngbìng de shíhou, māma yìzhí zài wǒ shēnbiān.",
+  "exEnglish": "When I was sick, Mom stayed by my side the whole time."
+ },
+ {
+  "word": "网站",
+  "level": 3,
+  "pinyin": "wǎngzhàn",
+  "meanings": [
+   "website"
+  ],
+  "pos": "noun",
+  "measureWords": [
+   "个"
+  ],
+  "topic": "Contemporary Society",
+  "parts": [
+   {
+    "c": "网",
+    "p": "wǎng",
+    "g": "net, network"
+   },
+   {
+    "c": "站",
+    "p": "zhàn",
+    "g": "station, site"
+   }
+  ],
+  "exBefore": "你可以在学校的",
+  "exAfter": "上找到考试时间。",
+  "exPinyin": "Nǐ kěyǐ zài xuéxiào de wǎngzhàn shang zhǎodào kǎoshì shíjiān.",
+  "exEnglish": "You can find the exam times on the school website."
+ },
+ {
+  "word": "比如",
+  "level": 3,
+  "pinyin": "bǐrú",
+  "meanings": [
+   "for example",
+   "such as"
+  ],
+  "pos": "verb",
+  "measureWords": [],
+  "topic": "Daily Life",
+  "parts": [
+   {
+    "c": "比",
+    "p": "bǐ",
+    "g": "compare"
+   },
+   {
+    "c": "如",
+    "p": "rú",
+    "g": "like, as"
+   }
+  ],
+  "exBefore": "我喜欢运动，",
+  "exAfter": "游泳和打篮球。",
+  "exPinyin": "Wǒ xǐhuan yùndòng, bǐrú yóuyǒng hé dǎ lánqiú.",
+  "exEnglish": "I like sports, for example swimming and playing basketball."
+ },
+ {
+  "word": "照片",
+  "level": 3,
+  "pinyin": "zhàopiàn",
+  "meanings": [
+   "photo",
+   "picture"
+  ],
+  "pos": "noun",
+  "measureWords": [
+   "张",
+   "套",
+   "幅"
+  ],
+  "topic": "Daily Life",
+  "parts": [
+   {
+    "c": "照",
+    "p": "zhào",
+    "g": "shine, photograph"
+   },
+   {
+    "c": "片",
+    "p": "piàn",
+    "g": "thin piece"
+   }
+  ],
+  "exBefore": "这张",
+  "exAfter": "是去年在中国照的。",
+  "exPinyin": "Zhè zhāng zhàopiàn shì qùnián zài Zhōngguó zhào de.",
+  "exEnglish": "This photo was taken in China last year."
+ },
+ {
+  "word": "变成",
+  "level": 3,
+  "pinyin": "biànchéng",
+  "meanings": [
+   "to turn into",
+   "to become"
+  ],
+  "pos": "verb",
+  "measureWords": [],
+  "topic": "Nature & Environment",
+  "parts": [
+   {
+    "c": "变",
+    "p": "biàn",
+    "g": "change"
+   },
+   {
+    "c": "成",
+    "p": "chéng",
+    "g": "become"
+   }
+  ],
+  "exBefore": "天气冷了，雨",
+  "exAfter": "了雪。",
+  "exPinyin": "Tiānqì lěng le, yǔ biànchéng le xuě.",
+  "exEnglish": "It got colder and the rain turned into snow."
+ },
+ {
+  "word": "好像",
+  "level": 3,
+  "pinyin": "hǎoxiàng",
+  "meanings": [
+   "to seem",
+   "as if"
+  ],
+  "pos": "adverb",
+  "measureWords": [],
+  "topic": "Daily Life",
+  "parts": [
+   {
+    "c": "好",
+    "p": "hǎo",
+    "g": "good"
+   },
+   {
+    "c": "像",
+    "p": "xiàng",
+    "g": "resemble, be like"
+   }
+  ],
+  "exBefore": "外面",
+  "exAfter": "下雨了，你听！",
+  "exPinyin": "Wàimiàn hǎoxiàng xiàyǔ le, nǐ tīng!",
+  "exEnglish": "It seems to be raining outside—listen!"
+ },
+ {
+  "word": "清楚",
+  "level": 3,
+  "pinyin": "qīngchu",
+  "meanings": [
+   "clear",
+   "to understand clearly"
+  ],
+  "pos": "adjective",
+  "measureWords": [],
+  "topic": "Education",
+  "parts": [
+   {
+    "c": "清",
+    "p": "qīng",
+    "g": "clear"
+   },
+   {
+    "c": "楚",
+    "p": "chǔ",
+    "g": "clear, neat"
+   }
+  ],
+  "exBefore": "王老师讲得很",
+  "exAfter": "，大家都听懂了。",
+  "exPinyin": "Wáng lǎoshī jiǎng de hěn qīngchu, dàjiā dōu tīng dǒng le.",
+  "exEnglish": "Teacher Wang explained it very clearly, and everyone understood."
+ },
+ {
+  "word": "南",
+  "level": 3,
+  "pinyin": "nán",
+  "meanings": [
+   "south"
+  ],
+  "pos": "noun",
+  "measureWords": [],
+  "topic": "Nature & Environment",
+  "parts": [
+   {
+    "c": "南",
+    "p": "nán",
+    "g": "south"
+   }
+  ],
+  "exBefore": "从这里一直往",
+  "exAfter": "开，就能看到海了。",
+  "exPinyin": "Cóng zhèlǐ yìzhí wǎng nán kāi, jiù néng kàndào hǎi le.",
+  "exEnglish": "Drive straight south from here and you'll see the sea."
+ },
+ {
+  "word": "明白",
+  "level": 3,
+  "pinyin": "míngbai",
+  "meanings": [
+   "to understand",
+   "clear"
+  ],
+  "pos": "verb / adjective",
+  "measureWords": [],
+  "topic": "Workplace",
+  "parts": [
+   {
+    "c": "明",
+    "p": "míng",
+    "g": "bright, clear"
+   },
+   {
+    "c": "白",
+    "p": "bái",
+    "g": "white, plain"
+   }
+  ],
+  "exBefore": "你说的意思我",
+  "exAfter": "了。",
+  "exPinyin": "Nǐ shuō de yìsi wǒ míngbai le.",
+  "exEnglish": "I understand what you mean."
+ },
+ {
+  "word": "欢迎",
+  "level": 3,
+  "pinyin": "huānyíng",
+  "meanings": [
+   "to welcome",
+   "welcome"
+  ],
+  "pos": "verb",
+  "measureWords": [],
+  "topic": "Workplace",
+  "parts": [
+   {
+    "c": "欢",
+    "p": "huān",
+    "g": "joyful"
+   },
+   {
+    "c": "迎",
+    "p": "yíng",
+    "g": "welcome, meet"
+   }
+  ],
+  "exBefore": "",
+  "exAfter": "大家来参加今天的晚会。",
+  "exPinyin": "Huānyíng dàjiā lái cānjiā jīntiān de wǎnhuì.",
+  "exEnglish": "Welcome, everyone, to tonight's party."
+ },
+ {
+  "word": "不用",
+  "level": 3,
+  "pinyin": "búyòng",
+  "meanings": [
+   "need not",
+   "no need to"
+  ],
+  "pos": "adverb",
+  "measureWords": [],
+  "topic": "Daily Life",
+  "parts": [
+   {
+    "c": "不",
+    "p": "bú",
+    "g": "not"
+   },
+   {
+    "c": "用",
+    "p": "yòng",
+    "g": "use, need"
+   }
+  ],
+  "exBefore": "明天放假，你",
+  "exAfter": "早起了。",
+  "exPinyin": "Míngtiān fàngjià, nǐ búyòng zǎo qǐ le.",
+  "exEnglish": "Tomorrow is a holiday, so you don't need to get up early."
+ },
+ {
+  "word": "脚",
+  "level": 3,
+  "pinyin": "jiǎo",
+  "meanings": [
+   "foot"
+  ],
+  "pos": "noun",
+  "measureWords": [
+   "双",
+   "只"
+  ],
+  "topic": "Daily Life",
+  "parts": [
+   {
+    "c": "脚",
+    "p": "jiǎo",
+    "g": "foot"
+   }
+  ],
+  "exBefore": "走了一天的路，我的",
+  "exAfter": "很疼。",
+  "exPinyin": "Zǒu le yì tiān de lù, wǒ de jiǎo hěn téng.",
+  "exEnglish": "After walking all day, my feet really hurt."
+ },
+ {
+  "word": "遇到",
+  "level": 3,
+  "pinyin": "yùdào",
+  "meanings": [
+   "to run into",
+   "to come across",
+   "to meet"
+  ],
+  "pos": "verb",
+  "measureWords": [],
+  "topic": "Daily Life",
+  "parts": [
+   {
+    "c": "遇",
+    "p": "yù",
+    "g": "meet, encounter"
+   },
+   {
+    "c": "到",
+    "p": "dào",
+    "g": "(result complement)"
+   }
+  ],
+  "exBefore": "我今天在超市",
+  "exAfter": "了以前的老师。",
+  "exPinyin": "Wǒ jīntiān zài chāoshì yùdào le yǐqián de lǎoshī.",
+  "exEnglish": "Today I ran into my former teacher at the supermarket."
+ },
+ {
+  "word": "鞋",
+  "level": 3,
+  "pinyin": "xié",
+  "meanings": [
+   "shoe"
+  ],
+  "pos": "noun",
+  "measureWords": [
+   "双",
+   "只"
+  ],
+  "topic": "Daily Life",
+  "parts": [
+   {
+    "c": "鞋",
+    "p": "xié",
+    "g": "shoe"
+   }
+  ],
+  "exBefore": "这双",
+  "exAfter": "有点儿小，能换大一号的吗？",
+  "exPinyin": "Zhè shuāng xié yǒudiǎnr xiǎo, néng huàn dà yí hào de ma?",
+  "exEnglish": "These shoes are a bit small; can I change them for a size bigger?"
+ },
+ {
+  "word": "毛",
+  "level": 3,
+  "pinyin": "máo",
+  "meanings": [
+   "(unit of money) 0.1 yuan, ten cents",
+   "hair, fur"
+  ],
+  "pos": "noun / measure word",
+  "measureWords": [],
+  "topic": "Daily Life",
+  "parts": [
+   {
+    "c": "毛",
+    "p": "máo",
+    "g": "hair; 1/10 yuan"
+   }
+  ],
+  "exBefore": "一个苹果三块五",
+  "exAfter": "钱。",
+  "exPinyin": "Yí gè píngguǒ sān kuài wǔ máo qián.",
+  "exEnglish": "One apple costs three yuan fifty."
+ },
+ {
+  "word": "北",
+  "level": 3,
+  "pinyin": "běi",
+  "meanings": [
+   "north"
+  ],
+  "pos": "noun",
+  "measureWords": [],
+  "topic": "Nature & Environment",
+  "parts": [
+   {
+    "c": "北",
+    "p": "běi",
+    "g": "north"
+   }
+  ],
+  "exBefore": "每年秋天，这些鸟从",
+  "exAfter": "往南飞。",
+  "exPinyin": "Měi nián qiūtiān, zhèxiē niǎo cóng běi wǎng nán fēi.",
+  "exEnglish": "Every autumn these birds fly from the north to the south."
+ },
+ {
+  "word": "怎样",
+  "level": 3,
+  "pinyin": "zěnyàng",
+  "meanings": [
+   "how",
+   "what kind of"
+  ],
+  "pos": "pronoun",
+  "measureWords": [],
+  "topic": "Education",
+  "parts": [
+   {
+    "c": "怎",
+    "p": "zěn",
+    "g": "how, why"
+   },
+   {
+    "c": "样",
+    "p": "yàng",
+    "g": "manner, way"
+   }
+  ],
+  "exBefore": "我们应该",
+  "exAfter": "学好汉语？",
+  "exPinyin": "Wǒmen yīnggāi zěnyàng xué hǎo Hànyǔ?",
+  "exEnglish": "How should we go about learning Chinese well?"
+ },
+ {
+  "word": "体育",
+  "level": 3,
+  "pinyin": "tǐyù",
+  "meanings": [
+   "sports",
+   "physical education (PE)"
+  ],
+  "pos": "noun",
+  "measureWords": [],
+  "topic": "Education",
+  "parts": [
+   {
+    "c": "体",
+    "p": "tǐ",
+    "g": "body"
+   },
+   {
+    "c": "育",
+    "p": "yù",
+    "g": "educate, raise"
+   }
+  ],
+  "exBefore": "他最喜欢看",
+  "exAfter": "新闻。",
+  "exPinyin": "Tā zuì xǐhuan kàn tǐyù xīnwén.",
+  "exEnglish": "His favorite thing to watch is sports news."
+ },
+ {
+  "word": "一边",
+  "level": 3,
+  "pinyin": "yìbiān",
+  "meanings": [
+   "(do one thing) while (doing another)",
+   "one side"
+  ],
+  "pos": "adverb",
+  "measureWords": [],
+  "topic": "Daily Life",
+  "parts": [
+   {
+    "c": "一",
+    "p": "yì",
+    "g": "one"
+   },
+   {
+    "c": "边",
+    "p": "biān",
+    "g": "side"
+   }
+  ],
+  "exBefore": "我们",
+  "exAfter": "喝茶一边聊天。",
+  "exPinyin": "Wǒmen yìbiān hē chá yìbiān liáotiān.",
+  "exEnglish": "We chatted while drinking tea."
+ }
+]
