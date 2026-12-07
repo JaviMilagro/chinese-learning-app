@@ -26,7 +26,8 @@ TOPICS = {
     2: ['Basic Info', 'Daily Life', 'Education', 'Workplace', 'Culture & Traditions'],
     3: ['Daily Life', 'Education', 'Workplace', 'Nature & Environment', 'Contemporary Society', 'Culture & Traditions'],
 }
-NAMES = {'小明', '小红', '小王', '小李', '小张', '王老师', '李老师', '张老师', '王先生', '李先生', '张先生', '王小姐', '李小姐', '大卫', '玛丽', '安娜'}
+NAMES = {'小明', '小红', '小王', '小李', '小张', '王老师', '李老师', '张老师', '王先生', '李先生', '张先生', '王小姐', '李小姐', '大卫', '玛丽', '安娜',
+         '上海'}   # 上海 (Shànghǎi): the one place name outside the lists, used by three HSK 3 sentences
 CARD_POS = {'noun', 'verb', 'adjective', 'adverb', 'pronoun', 'measure word', 'numeral', 'preposition', 'conjunction',
        'particle', 'interjection', 'prefix', 'suffix', 'phrase', 'numeral + measure word', 'time word', 'verb / noun',
        'noun / measure word', 'noun / verb', 'adjective / adverb', 'verb / adjective', 'adverb / conjunction', 'preposition / verb'}
@@ -165,6 +166,12 @@ def segment(text):
     return out
 
 
+def segment_card(before, w, after):
+    """The sentence exBefore + w + exAfter segmented with the card's word kept as one token, so its pinyin is checked
+    against its own reading (longest match alone can glue it to a neighbour: 把手|机关|机 for 关机)."""
+    return segment(before) + list(HAN.findall(w) and [w]) + segment(after)
+
+
 def word_level(w):
     if w in NAMES:
         return 0
@@ -213,7 +220,7 @@ def check_pinyin(card, errors, warns):
         errors.append('exPinyin has %d syllables for %d hanzi: %s' % (len(toks), len(hz), card['exPinyin']))
         return
     pos, last = 0, ''
-    for w in segment(sent):
+    for w in segment_card(card['exBefore'], card['word'], card['exAfter']):
         n = len(w)
         got = toks[pos:pos + n]
         pos += n
@@ -368,9 +375,11 @@ def check_card(card, seen):
     if any(not p.get('g') or len(p['g']) > 30 for p in parts):
         errors.append('each part needs a short gloss (≤30 chars)')
     accept = set(card.get('accept', []))
-    for seg in segment(sent):
+    for seg in segment_card(card['exBefore'], w, card['exAfter']):
         if seg == w or seg in NAMES:
             continue
+        if seg not in WORDS and seg not in accept:
+            warns.append('%s is not a word of the lists (a bound character or an unlisted name?): check it' % seg)
         sl = word_level(seg)
         if sl > lv and len(seg) > 1 and decomposable(seg, lv):
             warns.append('%s (HSK %s) read as smaller HSK ≤ %d words; confirm the sentence does not mean %s' % (seg, sl if sl < 9 else '?', lv, seg))
@@ -381,8 +390,19 @@ def check_card(card, seen):
             errors.append('polyphonic single character: add wordSay (the text to record for the word card)')
     if card.get('wordSay') and w not in card['wordSay']:
         errors.append('wordSay must contain the word')
+    errors += say_errors(card.get('wordSay') or '', w, lv)
     check_pinyin(card, errors, warns)
     return errors, warns
+
+
+def say_errors(say, w, lv):
+    """Level errors for a word card's recorded text (wordSay, or the build's particle phrase): every other word in it
+    must be at or below the card's level."""
+    i = say.find(w)
+    if not say or i < 0:
+        return []
+    return ['say text %s: %s is HSK %s, above HSK %d' % (say, seg, word_level(seg) if word_level(seg) < 9 else '?', lv)
+            for seg in segment_card(say[:i], w, say[i + len(w):]) if seg != w and word_level(seg) > lv]
 
 
 def _label(card):

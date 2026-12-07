@@ -118,6 +118,14 @@ rejects('一点儿 yídiǎnr rejected', '我会说', '一点儿', '汉语。', '
 # input in decomposed form (a + combining grave) reads like the composed letter
 accepts('NFD input normalised', '我', '看', '看。', unicodedata.normalize('NFD', 'Wǒ kànkan.'))
 
+# the card's word is one segment (longest match alone reads 把手|机关|机 for 关机)
+expect('segment_card keeps the word', V.segment_card('请把手机', '关机', '。') == ['请', '把手', '机', '关机'],
+       repr(V.segment_card('请把手机', '关机', '。')))
+
+# say texts: every other word must be at or below the card's level (走 is HSK 2)
+expect('say 好吧 at HSK 1', V.say_errors('好吧', '吧', 1) == [], repr(V.say_errors('好吧', '吧', 1)))
+expect('say 走吧 above HSK 1', len(V.say_errors('走吧', '吧', 1)) == 1, repr(V.say_errors('走吧', '吧', 1)))
+
 # check_files: returns (cards, errors), checks uniqueness across files, prints nothing by default
 with tempfile.TemporaryDirectory() as d:
     a, b = os.path.join(d, 'a.json'), os.path.join(d, 'b.json')
