@@ -52,7 +52,8 @@ CLIP: dict[str, Any] = {
     "questions": [{"id": "hsk1-tea/q1", "examPart": "L2", "format": "spoken_mcq",
                    "options": [{"text": "茶"}, {"text": "水"}], "correct": 0,
                    "evidenceLineIds": [1], "evidenceRange": None, "evidenceQuotePy": None,
-                   "grammarIds": [], "grammarSummary": "喝 + noun", "explanation": "Tea."}],
+                   "grammarIds": [], "grammarSummary": "喝 + noun (hē + noun)",
+                   "explanation": "Tea."}],
 }  # fmt: skip
 
 
@@ -455,6 +456,28 @@ def test_a_clip_that_does_not_match_itself(tmp_path: Path, change: Change, messa
     """docs/listening.md §4.2: measured times, one right answer. The fixture's recording is 2 s."""
     docs = copy.deepcopy(GOOD)
     change(docs)
+    assert any(message in e for e in run(tmp_path, docs))
+
+
+@pytest.mark.parametrize(
+    ("level", "fields", "message"),
+    [
+        (1, {"promptZh": "喝茶"}, "promptPinyin is for HSK 1-2"),
+        (3, {"promptZh": "喝茶", "promptPinyin": "hē chá"}, "promptPinyin is for HSK 1-2"),
+        (1, {"promptPinyin": "hē chá"}, "promptPinyin is for HSK 1-2"),
+        (1, {"promptZh": "喝茶", "promptPinyin": "hē chā"}, "喝茶: pinyin"),
+        (1, {"grammarSummary": "喝 + noun"}, "grammarSummary without pinyin"),
+        (1, {"grammarSummary": "喝 + noun (hè + noun)"}, "喝: pinyin"),
+    ],
+)
+def test_the_pinyin_of_a_question(
+    tmp_path: Path, level: int, fields: dict[str, str], message: str
+) -> None:
+    """docs/listening.md §4.2."""
+    docs = copy.deepcopy(GOOD)
+    clip = docs["listening/clips.json"][0]
+    clip["level"] = level
+    clip["questions"][0].update(fields)
     assert any(message in e for e in run(tmp_path, docs))
 
 

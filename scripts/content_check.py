@@ -56,6 +56,8 @@ for _char, _reading in CITATION_READINGS.items():
 # content.md rule 3: numbers are written in characters. Words the lists write with letters stay.
 NOT_CHINESE = re.compile(r"[0-9A-Za-z０-９Ａ-Ｚａ-ｚ]")
 LETTER_WORDS = sorted((w for w in V.WORDS if NOT_CHINESE.search(w)), key=len, reverse=True)
+# the English words a grammar pattern leaves open
+PLACEHOLDERS = {"A", "B", "B+", "adj.", "adjective", "verb", "noun", "number", "place", "direction"}
 # docs/test-me.md §5.5: a note explains grammar, so it may name these at any level
 NOTE_MARKERS = {"了", "着", "过"}
 
@@ -432,8 +434,8 @@ class Checker:
                 distinct = len(set(said_options)) == len(said_options)
                 self.need(distinct, f"{q['id']}: two options are the same")
                 self.need(set(q["evidenceLineIds"]) <= lines, f"{q['id']}: no such line")
-                if "promptZh" in q:
-                    self.chinese(q["promptZh"])
+                self.prompt(q, lv)
+                self.grammar_summary(q["grammarSummary"])
                 for o in q["options"]:
                     if "pinyin" not in o and V.HAN.search(o["text"]):  # not an English option
                         self.chinese(o["text"])
@@ -452,6 +454,27 @@ class Checker:
                         marked = [zh[i][start:end] for i in evidence if letters(quote) in said[i]]
                         self.pinyin(marked[0], quote)
                 self.grammar_ids(lv, q["grammarIds"])
+
+    # listening.md 4.2: HSK 1-2 practice shows the pinyin of the spoken question, HSK 3 does not
+    def prompt(self, q: Any, level: int) -> None:
+        zh, said = q.get("promptZh"), q.get("promptPinyin")
+        shown = zh is not None and level <= 2
+        self.need(bool(said) == shown, f"{q['id']}: promptPinyin is for HSK 1-2 spoken questions")
+        if zh and said:
+            self.pinyin(zh, said)
+        elif zh:
+            self.chinese(zh)
+
+    # listening.md 4.2: "pattern (pinyin)", several joined by " · "
+    def grammar_summary(self, summary: str) -> None:
+        for part in summary.split(" · "):
+            found = re.fullmatch(r"(.+) \((.+)\)", part)
+            if not found:
+                self.need(not V.HAN.search(part), f"grammarSummary without pinyin: {part}")
+                continue
+            pattern, said = found.groups()
+            words = [w for w in said.split() if w.strip(",") not in PLACEHOLDERS]
+            self.pinyin("".join(V.HAN.findall(pattern)), " ".join(words))
 
     def talk(self, doc: Any, level: str) -> None:
         lv = int(level)

@@ -378,7 +378,7 @@ Returned by `POST /talk/sessions/{id}/finish` (`docs/contracts/api.md`). Generat
 
 ### 9.1 Recorded Prototype Lines (237 Chinese characters)
 
-Every line below **is recorded** (`assets/audio/README.md`, round 9) in voice **Yun** (female, standard Beijing Mandarin — 小雅). HSK 1 and HSK 2 conversation starters (already present in text in `CONVERSATION_STARTERS`) are omitted from this batch so the total stays within the 250-character budget.
+Every line below **is recorded** (`assets/audio/README.md`, round 9) in voice **Yun** (female, standard Beijing Mandarin — 小雅). HSK 1 and HSK 2 conversation starters are not in this batch; they are recorded too (`data/content/talk/` gives every line's recording).
 
 | # | Screen | Context | Exact Text | Voice | Hanzi |
 |---|---|---|---|---|---:|
