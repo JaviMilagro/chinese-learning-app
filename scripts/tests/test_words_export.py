@@ -47,8 +47,15 @@ def test_tier_zero_comes_before_every_topic() -> None:
     assert order_of(1, "工作", "吗", "谢谢", "能")[-1] == "工作"
 
 
+def test_the_words_a_sentence_needs_come_early() -> None:
+    ranks = {c["id"]: c["rank"] for c in BUILT[1]}
+    assert ranks["是|shì"] <= 15 and ranks["不|bù"] <= 15
+    assert max(ranks[i] for i in ("年|nián", "星期|xīngqī", "点|diǎn", "分钟|fēnzhōng")) < 130
+
+
 def is_core(level: int, card: dict[str, Any]) -> bool:
-    return card["pos"] in W.CORE_POS or card["word"] in W.core_words(level)
+    names = {card["word"], f"{card['word']}|{card['pinyin']}"}
+    return card["pos"] in W.CORE_POS or bool(names & W.core_words(level))
 
 
 def test_tier_zero_then_topics_in_the_syllabus_order() -> None:
