@@ -12,6 +12,7 @@ import sys
 import tempfile
 import time
 from pathlib import Path
+from typing import Any
 
 import psycopg
 from psycopg.conninfo import conninfo_to_dict
@@ -36,9 +37,6 @@ else:
     db.execute((here / "stand_in.sql").read_text(encoding="utf-8"))
     db.execute("set role migrator")
 
-# Say what the database under test really is: the image moves on, and the stand-in must keep up with it.
-print(db.execute("select version()").fetchone()[0])
-print(db.execute("select prosrc from pg_proc where oid='auth.uid()'::regprocedure").fetchone()[0].strip())
 has_cron = bool(db.execute("select 1 from pg_available_extensions where name='pg_cron'").fetchone())
 if url and not has_cron:
     sys.exit("the Supabase image must offer pg_cron")
@@ -53,7 +51,19 @@ db.execute("insert into auth.users (id) values (%s),(%s)", (A, B))
 fails = 0
 
 
-def run(role, uid, sql, args=()):
+def one(sql: str, args: tuple[Any, ...] = ()) -> Any:
+    """The first column of the first row, as the owner of the tables."""
+    row = db.execute(sql, args).fetchone()
+    assert row
+    return row[0]
+
+
+# Say what the database under test really is: the image moves on, and the stand-in must keep up with it.
+print(one("select version()"))
+print(one("select prosrc from pg_proc where oid='auth.uid()'::regprocedure").strip())
+
+
+def run(role: str, uid: str | None, sql: str, args: tuple[Any, ...] = ()) -> Any:
     with db.transaction():
         db.execute(f"set local role {role}")
         # What the Data API sets from a verified token. The image's older auth.uid() reads claim.sub only.
@@ -65,14 +75,14 @@ def run(role, uid, sql, args=()):
         return cur.fetchall() if cur.description else cur.rowcount
 
 
-def check(name, got, want):
+def check(name: str, got: object, want: object) -> None:
     global fails
     ok = got == want
     fails += not ok
     print("ok  " if ok else "FAIL", name, "" if ok else f"got {got!r} want {want!r}")
 
 
-def denied(name, role, uid, sql, args=(), why=None):
+def denied(name: str, role: str, uid: str | None, sql: str, args: tuple[Any, ...] = (), why: str | None = None) -> None:
     try:
         r = run(role, uid, sql, args)
     except psycopg.Error as e:
@@ -81,16 +91,16 @@ def denied(name, role, uid, sql, args=(), why=None):
     check(name, f"allowed: {r}", "denied")
 
 
-def u(sql, args=(), uid=A):
+def u(sql: str, args: tuple[Any, ...] = (), uid: str = A) -> Any:
     return run("authenticated", uid, sql, args)
 
 
-def s(sql, args=()):
+def s(sql: str, args: tuple[Any, ...] = ()) -> Any:
     return run("service_role", None, sql, args)
 
 
-def item(key, level=1, kind="word", **k):
-    d = dict(
+def item(key: str, level: int | str = 1, kind: str = "word", **k: object) -> dict[str, object]:
+    d: dict[str, object] = dict(
         kind=kind,
         item_key=key,
         level=level,
@@ -107,7 +117,7 @@ def item(key, level=1, kind="word", **k):
     return d
 
 
-def put(*i, uid=A):
+def put(*i: dict[str, object], uid: str = A) -> Any:
     return u("select put_reviews(%s)", (json.dumps(i),), uid)[0][0]
 
 
@@ -121,7 +131,13 @@ denied(
     "update profiles set highest_unlocked_level=7",
     why="permission denied",
 )
-denied("level RPC before onboarding", "authenticated", A, "select set_level(1::smallint)", why="level_locked")
+denied(
+    "level RPC before onboarding",
+    "authenticated",
+    A,
+    "select set_level(1::smallint)",
+    why="level_locked",
+)
 denied(
     "review before onboarding",
     "authenticated",
@@ -131,7 +147,11 @@ denied(
     "not_onboarded",
 )
 denied(
-    "onboard above content", "authenticated", A, "select complete_onboarding(4::smallint)", why="level_not_available"
+    "onboard above content",
+    "authenticated",
+    A,
+    "select complete_onboarding(4::smallint)",
+    why="level_not_available",
 )
 u("select complete_onboarding(2::smallint)")
 u("select complete_onboarding(3::smallint)", (), B)
@@ -159,7 +179,11 @@ check(
     ),
     1,
 )
-check("stale replay skipped", put(item("朋友|péngyou", last_rating="again", last_reviewed_at="2026-01-04T00:00Z")), 0)
+check(
+    "stale replay skipped",
+    put(item("朋友|péngyou", last_rating="again", last_reviewed_at="2026-01-04T00:00Z")),
+    0,
+)
 check("unrated replay skipped", put(item("朋友|péngyou")), 0)
 check(
     "quiz pull-forward (same review time)",
@@ -183,19 +207,48 @@ denied(
     (json.dumps([item("决定|juédìng", 3)]),),
     "level_locked",
 )
-put(item("书|shū", last_rating="easy", reps=1, interval_days=4, ease=2.65, last_reviewed_at="2099-01-01T00:00Z"))
-check("future clock capped", u("select last_reviewed_at<=now() from review_items where item_key='书|shū'"), [(True,)])
-denied("direct write to review_items", "authenticated", A, "update review_items set reps=9", why="permission denied")
-denied("ease out of range", "authenticated", A, "select put_reviews(%s)", (json.dumps([item("a", ease=3)]),), "check")
+put(
+    item(
+        "书|shū",
+        last_rating="easy",
+        reps=1,
+        interval_days=4,
+        ease=2.65,
+        last_reviewed_at="2099-01-01T00:00Z",
+    )
+)
+check(
+    "future clock capped",
+    u("select last_reviewed_at<=now() from review_items where item_key='书|shū'"),
+    [(True,)],
+)
+denied(
+    "direct write to review_items",
+    "authenticated",
+    A,
+    "update review_items set reps=9",
+    why="permission denied",
+)
+denied(
+    "ease out of range",
+    "authenticated",
+    A,
+    "select put_reviews(%s)",
+    (json.dumps([item("a", ease=3)]),),
+    "check",
+)
 
 
-def sv(*i, src="saved_from_talk", kind="word"):
+def sv(*i: dict[str, object], src: str = "saved_from_talk", kind: str = "word") -> Any:
     return u("select save_items(%s,%s,%s)", (kind, src, json.dumps(i)))[0][0]
 
 
 check(
     "save above level, with duplicate",
-    sv({"item_key": "辣|là", "level": 4, "snapshot": {"word": "辣"}}, {"item_key": "辣|là", "level": 4}),
+    sv(
+        {"item_key": "辣|là", "level": 4, "snapshot": {"word": "辣"}},
+        {"item_key": "辣|là", "level": 4},
+    ),
     1,
 )
 check(
@@ -211,30 +264,46 @@ check(
     [(1, 2, "good", "saved_from_talk")],
 )
 check("study a saved word above level", put(item("辣|là", 4)), 1)
-check("add character to Writing", sv({"item_key": "长", "level": 2}, src="saved_from_test", kind="character"), 1)
+check(
+    "add character to Writing",
+    sv({"item_key": "长", "level": 2}, src="saved_from_test", kind="character"),
+    1,
+)
 check("B sees none of A items", u("select count(*) from review_items", (), B), [(0,)])
 # results
 Q = "11111111-1111-1111-1111-111111111111"
 M = "22222222-2222-2222-2222-222222222222"
 N = "33333333-3333-3333-3333-333333333333"
 u(
-    "insert into test_results(id,mode,level,status,total_items,correct_items,skills) values(%s,'quiz',2,'final',10,7,'{reading}')",
+    "insert into test_results(id,mode,level,status,total_items,correct_items,skills)"
+    " values(%s,'quiz',2,'final',10,7,'{reading}')",
     (Q,),
 )
 check("quiz stored", u("select mode, correct_items from test_results"), [("quiz", 7)])
-mock = "insert into test_results(id,user_id,mode,level,status,total_items,correct_items,length,delivery,form_id,sections,parts,total,passed) values(%s,%s,'mock',%s,%s,60,40,%s,'paper','f1','[]','[]',%s,%s)"
-denied("client writes a mock", "authenticated", A, mock, (M, A, 2, "final", "full", 200, True), "row-level security")
+mock = (
+    "insert into test_results(id,user_id,mode,level,status,total_items,correct_items,length,delivery,form_id,"
+    "sections,parts,total,passed) values(%s,%s,'mock',%s,%s,60,40,%s,'paper','f1','[]','[]',%s,%s)"
+)
+denied(
+    "client writes a mock",
+    "authenticated",
+    A,
+    mock,
+    (M, A, 2, "final", "full", 200, True),
+    "row-level security",
+)
 denied(
     "quiz for someone else",
     "authenticated",
     A,
-    "insert into test_results(id,user_id,mode,level,status,total_items,correct_items,skills) values(gen_random_uuid(),%s,'quiz',2,'final',10,7,'{}')",
+    "insert into test_results(id,user_id,mode,level,status,total_items,correct_items,skills)"
+    " values(gen_random_uuid(),%s,'quiz',2,'final',10,7,'{}')",
     (B,),
     "row-level security",
 )
 
 
-def un():
+def un() -> Any:
     return u("select highest_unlocked_level from profiles")[0][0]
 
 
@@ -251,8 +320,18 @@ check("passed full mock unlocks", un(), 3)
 s(mock, ("44444444-4444-4444-4444-444444444444", B, 3, "final", "full", 179, False))
 check("failed mock", u("select highest_unlocked_level from profiles", (), B), [(3,)])
 s(mock, ("55555555-5555-5555-5555-555555555555", B, 3, "final", "full", 200, True))
-check("pass at top content level is kept", u("select highest_unlocked_level from profiles", (), B), [(4,)])
-denied("...but HSK 4 stays closed", "authenticated", B, "select set_level(4::smallint)", why="level_not_available")
+check(
+    "pass at top content level is kept",
+    u("select highest_unlocked_level from profiles", (), B),
+    [(4,)],
+)
+denied(
+    "...but HSK 4 stays closed",
+    "authenticated",
+    B,
+    "select set_level(4::smallint)",
+    why="level_not_available",
+)
 s(mock, ("66666666-6666-6666-6666-666666666666", B, 1, "final", "full", 130, True))
 check("lower-level pass never lowers", u("select highest_unlocked_level from profiles", (), B), [(4,)])
 check("own submission readable", len(u("select * from writing_submissions")), 1)
@@ -261,8 +340,11 @@ u("insert into retest_items(item_id,level) values('q1',2) on conflict do nothing
 u("insert into retest_items(item_id,level) values('q1',2) on conflict do nothing")
 check("retest add twice, then clear", u("delete from retest_items where item_id='q1'"), 1)
 # talk, usage
-s("insert into talk_sessions(user_id,level,started_at) values(%s,2,now()-interval '8 days'),(%s,2,now())", (A, A))
-check("purge after 7 days", db.execute("select purge_expired_talks()").fetchone()[0], 1)
+s(
+    "insert into talk_sessions(user_id,level,started_at) values(%s,2,now()-interval '8 days'),(%s,2,now())",
+    (A, A),
+)
+check("purge after 7 days", one("select purge_expired_talks()"), 1)
 denied("client runs purge", "authenticated", A, "select purge_expired_talks()", why="permission denied")
 denied(
     "client inserts talk",
@@ -273,9 +355,18 @@ denied(
     "permission denied",
 )
 check(
-    "cap", [s("select use_ai(%s,'writing_check',%s,3)", (A, n))[0][0] for n in (2, 1, 1, 4)], [True, True, False, False]
+    "cap",
+    [s("select use_ai(%s,'writing_check',%s,3)", (A, n))[0][0] for n in (2, 1, 1, 4)],
+    [True, True, False, False],
 )
-denied("client reserves usage", "authenticated", A, "select use_ai(%s,'writing_check',1,99)", (A,), "permission denied")
+denied(
+    "client reserves usage",
+    "authenticated",
+    A,
+    "select use_ai(%s,'writing_check',1,99)",
+    (A,),
+    "permission denied",
+)
 denied("client reads usage", "authenticated", A, "select * from ai_usage", why="permission denied")
 for t in (
     "profiles",
@@ -290,7 +381,7 @@ for t in (
 
 
 # rights: exactly these, whatever the project grants by default
-def rights(role):
+def rights(role: str) -> list[str]:
     tables = db.execute(
         "select t, p from (select tablename t from pg_tables where schemaname='public') x,"
         " unnest(array['SELECT','INSERT','UPDATE','DELETE','TRUNCATE','REFERENCES','TRIGGER']) p"
@@ -342,16 +433,19 @@ if has_cron:
     job = "select schedule, command, active from cron.job where jobname='purge-expired-talks'"
     command = "select public.purge_expired_talks()"
     check("hourly clean-up scheduled", db.execute(job).fetchall(), [("0 * * * *", command, True)])
-    s("insert into talk_sessions(user_id,level,started_at) values(%s,2,now()-interval '8 days')", (A,))
+    s(
+        "insert into talk_sessions(user_id,level,started_at) values(%s,2,now()-interval '8 days')",
+        (A,),
+    )
     old = "select count(*) from talk_sessions where started_at < now() - interval '7 days'"
     reschedule = "select cron.schedule('purge-expired-talks', %s, %s)"
     db.execute(reschedule, ("1 seconds", command))
     for _ in range(60):
-        if db.execute(old).fetchone()[0] == 0:
+        if one(old) == 0:
             break
         time.sleep(0.5)
     db.execute(reschedule, ("0 * * * *", command))
-    check("the job deletes an old talk", db.execute(old).fetchone()[0], 0)
+    check("the job deletes an old talk", one(old), 0)
     check(
         "no cron for learners",
         db.execute(
@@ -361,10 +455,8 @@ if has_cron:
     )
 # deletion
 db.execute("delete from auth.users where id=%s", (A,))
-left = {
-    t: db.execute(f"select count(*) from {t} where {'id' if t == 'profiles' else 'user_id'}=%s", (A,)).fetchone()[0]
-    for (t,) in db.execute("select tablename from pg_tables where schemaname='public'").fetchall()
-}
+tables = [t for (t,) in db.execute("select tablename from pg_tables where schemaname='public'").fetchall()]
+left = {t: one(f"select count(*) from {t} where {'id' if t == 'profiles' else 'user_id'}=%s", (A,)) for t in tables}
 check("deleting the user clears every table", sum(left.values()), 0)
 print("tables", sorted(left))
 check(

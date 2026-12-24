@@ -1,0 +1,89 @@
+"""The one error shape of docs/contracts/api.md: {"error": {"code", "message"}}.
+
+Messages are fixed text, and a log line holds only where something failed: neither ever repeats a request, a token or
+an exception's message.
+"""
+
+import logging
+import traceback
+from collections.abc import Awaitable, Callable
+from datetime import datetime
+from enum import StrEnum
+
+from fastapi import FastAPI, Request, Response
+from fastapi.exceptions import RequestValidationError
+from fastapi.responses import JSONResponse
+from starlette.exceptions import HTTPException
+
+log = logging.getLogger("app")
+
+
+class Code(StrEnum):
+    NOT_SIGNED_IN = "not_signed_in"
+    LEVEL_LOCKED = "level_locked"
+    NOT_FOUND = "not_found"
+    CONFLICT = "conflict"
+    INVALID = "invalid"
+    CAP_REACHED = "cap_reached"
+    PROVIDER_UNAVAILABLE = "provider_unavailable"
+    INTERNAL = "internal"
+
+
+ERRORS: dict[Code, tuple[int, str]] = {
+    Code.NOT_SIGNED_IN: (401, "Sign in again."),
+    Code.LEVEL_LOCKED: (403, "This level is not open yet."),
+    Code.NOT_FOUND: (404, "Not found."),
+    Code.CONFLICT: (409, "This id was already used for something else."),
+    Code.INVALID: (422, "The request is not valid."),
+    Code.CAP_REACHED: (429, "Today's limit is used up."),
+    Code.PROVIDER_UNAVAILABLE: (503, "The service is not available. Try again."),
+    Code.INTERNAL: (500, "Something went wrong. Try again."),
+}
+
+
+class ApiError(Exception):
+    def __init__(self, code: Code, resets_at: datetime | None = None) -> None:
+        super().__init__(code)
+        self.code = code
+        self.resets_at = resets_at
+
+
+def error_response(code: Code, resets_at: datetime | None = None) -> JSONResponse:
+    status, message = ERRORS[code]
+    error = {"code": code.value, "message": message}
+    if resets_at:
+        error["resetsAt"] = resets_at.isoformat().replace("+00:00", "Z")
+    headers = {"WWW-Authenticate": "Bearer"} if status == 401 else None
+    return JSONResponse({"error": error}, status_code=status, headers=headers)
+
+
+def install(app: FastAPI) -> None:
+    @app.exception_handler(ApiError)
+    async def api_error(request: Request, exc: ApiError) -> JSONResponse:
+        return error_response(exc.code, exc.resets_at)
+
+    @app.exception_handler(RequestValidationError)
+    async def invalid(request: Request, exc: RequestValidationError) -> JSONResponse:
+        return error_response(Code.INVALID)
+
+    # Raised by the framework itself: an unknown route or method, or a body it cannot read.
+    @app.exception_handler(HTTPException)
+    async def http_error(request: Request, exc: HTTPException) -> JSONResponse:
+        return error_response(Code.NOT_FOUND if exc.status_code in (404, 405) else Code.INVALID)
+
+    # A middleware, not an exception handler: after a handler for Exception, Starlette raises again and the server
+    # logs the traceback with the exception's message, which can quote the learner.
+    @app.middleware("http")
+    async def crash(request: Request, call_next: Callable[[Request], Awaitable[Response]]) -> Response:
+        try:
+            return await call_next(request)
+        except Exception as exc:
+            frames = traceback.extract_tb(exc.__traceback__)[-5:]
+            log.error(
+                "crash %s %s %s at %s",
+                request.method,
+                getattr(request.scope.get("route"), "path", "?"),
+                type(exc).__name__,
+                " < ".join(f"{f.filename}:{f.lineno}" for f in reversed(frames)),
+            )
+            return error_response(Code.INTERNAL)
