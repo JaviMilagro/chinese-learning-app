@@ -102,9 +102,9 @@ jobs:
           version: "0.14.0"
           enable-cache: false
       - run: uv sync --locked
-      # supabase/tests is checked here too; the database job runs it.
-      - run: uv run ruff check --config pyproject.toml . ../supabase/tests
-      - run: uv run ruff format --check --config pyproject.toml . ../supabase/tests
+      # supabase/ is checked here too; the database job runs its tests.
+      - run: uv run ruff check --config pyproject.toml . ../supabase
+      - run: uv run ruff format --check --config pyproject.toml . ../supabase
       - run: uv run mypy
       - run: uv run pytest
 

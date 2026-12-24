@@ -462,6 +462,10 @@ if has_cron:
     db.execute(reschedule, ("0 * * * *", command))
     check("the job deletes an old talk", one(old), 0)
     check("the job keeps the younger talks", one(young), 2)
+    # what supabase/check_project.py asks; only the server may
+    status = "select schedule, command, active, last_status from public.purge_job()"
+    check("the server reads the job", run("service_role", None, status), [("0 * * * *", command, True, "succeeded")])
+    denied("a learner reads the job", "authenticated", A, "select * from public.purge_job()", why="permission denied")
     check(
         "no cron for learners",
         db.execute(
