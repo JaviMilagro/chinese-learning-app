@@ -49,7 +49,10 @@ class ApiError(Exception):
 
 
 class ProviderError(ApiError):
-    """ElevenLabs or the AI model failed. A service raises it, and a reservation in progress is given back."""
+    """The provider did not do the work: no connection, 429 or 5xx. A reservation in progress is given back.
+
+    A refusal or a reply that breaks the schema was paid for, so a service raises something else for it.
+    """
 
     def __init__(self) -> None:
         super().__init__(Code.PROVIDER_UNAVAILABLE)
@@ -60,8 +63,7 @@ def error_response(code: Code, resets_at: datetime | None = None) -> JSONRespons
     error = {"code": code.value, "message": message}
     if resets_at:
         error["resetsAt"] = resets_at.isoformat().replace("+00:00", "Z")
-    headers = {"WWW-Authenticate": "Bearer"} if status == 401 else None
-    return JSONResponse({"error": error}, status_code=status, headers=headers)
+    return JSONResponse({"error": error}, status_code=status)
 
 
 def install(app: FastAPI) -> None:

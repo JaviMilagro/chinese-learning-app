@@ -3,6 +3,7 @@
 import re
 from datetime import UTC, datetime
 from pathlib import Path
+from typing import Any
 
 import pytest
 from fastapi import FastAPI
@@ -31,13 +32,14 @@ def routes(app: FastAPI) -> None:
     def body(body: Body) -> None:
         raise RuntimeError(f"secret learner text: {body.text}")
 
+    app.state.public |= {fail, body}
+
 
 def test_every_code_of_the_contract_has_its_status() -> None:
     rows = re.findall(r"^\s*\| (\d{3}) \| `(\w+)` \|", CONTRACT.read_text("utf-8"), re.MULTILINE)
     table = {code: int(status) for status, code in rows}
     ours = {code.value: status for code, (status, _) in ERRORS.items()}
-    # "internal" is the answer to a crash, which the table does not name.
-    assert ours == table | {"internal": 500}
+    assert ours == table
 
 
 @pytest.mark.parametrize("code", Code)
@@ -76,13 +78,39 @@ def test_a_crash_says_and_logs_nothing_private(client: TestClient, caplog: pytes
         assert private not in caplog.text + response.text
 
 
+def test_the_log_names_the_route_not_what_was_asked(
+    app: FastAPI, client: TestClient, caplog: pytest.LogCaptureFixture
+) -> None:
+    @app.get("/crash/{word}")
+    def crash(word: str) -> None:
+        raise RuntimeError(word)
+
+    app.state.public.add(crash)
+    assert client.get("/crash/privateword").status_code == 500
+    assert "crash GET /crash/{word} RuntimeError at " in caplog.text
+    # The test client logs the address it asked for under its own name.
+    ours = [record.getMessage() for record in caplog.records if record.name == "app"]
+    assert not any("privateword" in line for line in ours)
+
+
 def test_health_says_nothing_else(client: TestClient) -> None:
     assert client.get("/health").json() == {"status": "ok"}
     assert client.get("/openapi.json").status_code == 404
     assert client.get("/docs").status_code == 404
 
 
-@pytest.mark.parametrize("url", ["", "http://project.supabase.co", "https://a.supabase.co/rest/v1", "a.supabase.co"])
+@pytest.mark.parametrize(
+    "url",
+    [
+        "",
+        "http://project.supabase.co",
+        "http://localhost:54321",
+        "https://a.supabase.co/rest/v1",
+        "https://a.supabase.co?x=1",
+        "https://a.supabase.co#x",
+        "a.supabase.co",
+    ],
+)
 def test_a_wrong_project_url_stops_the_start(url: str) -> None:
     with pytest.raises(ValidationError):
         Settings(_env_file=None, supabase_url=url, supabase_secret_key=KEY)
@@ -98,3 +126,24 @@ def test_only_a_secret_key_starts_and_is_not_repeated(key: str) -> None:
 def test_a_trailing_slash_is_dropped() -> None:
     settings = Settings(_env_file=None, supabase_url="https://a.supabase.co/", supabase_secret_key=KEY)
     assert settings.supabase_url == "https://a.supabase.co"
+
+
+SECRET = "sb_secret_PROBEVALUE123456"
+
+
+@pytest.mark.parametrize("url", [None, "http://a.supabase.co", f"https://{SECRET}\uff03.co"])
+def test_a_refused_start_repeats_no_part_of_a_key(url: str | None) -> None:
+    values: dict[str, Any] = {"supabase_secret_key": SECRET} | ({} if url is None else {"supabase_url": url})
+    with pytest.raises(ValidationError) as error:
+        Settings(_env_file=None, **values)
+    assert "PROBEVALUE" not in str(error.value)
+
+
+def test_settings_are_read_from_the_env_file(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    assert Settings.model_config["env_file"] == Path(__file__).parents[1] / ".env"
+    env = tmp_path / ".env"
+    env.write_text(f"SUPABASE_URL=https://fromfile.supabase.co\nSOMETHING_ELSE=1\nSUPABASE_SECRET_KEY={KEY}\n", "utf-8")
+    monkeypatch.setitem(Settings.model_config, "env_file", env)
+    # An empty variable does not hide the file's value.
+    monkeypatch.setenv("SUPABASE_URL", "")
+    assert Settings().supabase_url == "https://fromfile.supabase.co"

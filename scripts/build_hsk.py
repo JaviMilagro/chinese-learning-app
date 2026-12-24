@@ -6,7 +6,8 @@ Run from the repo root:  python3 scripts/build_hsk.py
 Output, in data/hsk/2025/ (the 2025 revised syllabus):
   hsk1.json … hsk6.json, hsk7-9.json   one entry per word and reading, filed under the
                                         lowest level that introduces it (HSK 7–9 is level 7)
-  levels.json                           per-level counts, the only place counts come from
+  levels.json                           per-level counts, the only place counts come from: words,
+                                        and characters written by hand
 """
 
 import csv
@@ -132,7 +133,12 @@ def official_counts():
     return counts
 
 
-def write(version, entries, official=None):
+def handwriting_counts(characters):
+    """Characters written by hand at each level. HSK 1 has no list of its own: it shares the one of HSK 1–2."""
+    return {level: sum(c["handwriteLevel"] == max(level, 2) for c in characters) for level in FILES.values()}
+
+
+def write(version, entries, official=None, handwriting=None):
     folder = OUT / version
     folder.mkdir(parents=True, exist_ok=True)
     levels, cumulative = [], 0
@@ -143,6 +149,8 @@ def write(version, entries, official=None):
         info = {"level": level, "label": LABELS[level], "file": f"hsk{suffix}.json", "entries": len(rows), "cumulativeEntries": cumulative}
         if official:
             info["officialCumulativeWords"] = official[level]
+        if handwriting:
+            info["handwritingCharacters"] = handwriting[level]
         levels.append(info)
     (folder / "levels.json").write_text(json.dumps(levels, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
     return levels
@@ -203,11 +211,12 @@ def build_grammar():
 
 def main():
     words_2025 = merge((level, e) for suffix, level in FILES.items() for e in read_2025(suffix))
-    levels = write("2025", words_2025, official_counts())
+    characters = build_characters(words_2025)
+    levels = write("2025", words_2025, official_counts(), handwriting_counts(characters))
     empty = sum(1 for e in words_2025 if not e["meanings"])
     print("2025", [(l["label"], l["entries"]) for l in levels], "no meaning:", empty)
 
-    for name, rows in (("characters.json", build_characters(words_2025)), ("grammar.json", build_grammar())):
+    for name, rows in (("characters.json", characters), ("grammar.json", build_grammar())):
         (OUT / "2025" / name).write_text(json.dumps(rows, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
         print(name, len(rows))
 

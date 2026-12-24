@@ -3,6 +3,7 @@
 The database counts, so parallel requests cannot pass a cap together.
 """
 
+import logging
 from collections.abc import Iterator
 from contextlib import contextmanager
 from dataclasses import dataclass
@@ -14,6 +15,8 @@ from app.errors import ApiError, Code, ProviderError
 from app.services.supabase import Supabase
 from app.settings import Settings
 
+log = logging.getLogger("app")
+
 
 class Feature(StrEnum):
     TALK_SECONDS = "talk_seconds"
@@ -23,13 +26,14 @@ class Feature(StrEnum):
     TTS_CHARACTERS = "tts_characters"
 
 
-@dataclass(frozen=True)
+@dataclass
 class Reservation:
     user: UUID
     feature: Feature
     units: int
     # The UTC day the units were booked to. A call that finishes later must give back to this day.
     day: date
+    returned: int = 0
 
 
 def reserve(db: Supabase, settings: Settings, user: UUID, feature: Feature, units: int) -> Reservation:
@@ -42,9 +46,11 @@ def reserve(db: Supabase, settings: Settings, user: UUID, feature: Feature, unit
 
 
 def give_back(db: Supabase, reservation: Reservation, units: int) -> None:
-    """Call once per reservation: the database cannot tell a repeat from a second return."""
-    units = min(units, reservation.units)
+    """Returns unused units. Never more in all than were reserved, however often it is called."""
+    units = min(units, reservation.units - reservation.returned)
     if units > 0:
+        # Counted first: if the answer is lost, the units may be back already and must not come back again.
+        reservation.returned += units
         db.rpc(
             "return_ai",
             p_user=str(reservation.user),
@@ -56,10 +62,17 @@ def give_back(db: Supabase, reservation: Reservation, units: int) -> None:
 
 @contextmanager
 def reserved(db: Supabase, settings: Settings, user: UUID, feature: Feature, units: int) -> Iterator[Reservation]:
-    """Around one paid call: if the provider fails, all the units come back."""
+    """Around one paid call: if the provider did not do the work (ProviderError), all the units come back.
+
+    Any other failure, such as a refusal or a reply that breaks the schema, was paid for and keeps them.
+    """
     reservation = reserve(db, settings, user, feature, units)
     try:
         yield reservation
     except ProviderError:
-        give_back(db, reservation, reservation.units)
+        try:
+            give_back(db, reservation, reservation.units)
+        except Exception as exc:
+            # The learner is still told to try again; the units stay used.
+            log.error("units not returned %s %s %s", feature, units, type(exc).__name__)
         raise

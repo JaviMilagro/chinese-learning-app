@@ -1,10 +1,15 @@
 """Settings, read from the environment or server/.env (see .env.example)."""
 
 from pathlib import Path
+from typing import Annotated
 from urllib.parse import urlsplit
 
-from pydantic import SecretStr, field_validator
+from fastapi import Depends, Request
+from pydantic import Field, SecretStr, field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
+
+# What the database column holds.
+Cap = Annotated[int, Field(ge=0, le=2**31 - 1)]
 
 
 class Settings(BaseSettings):
@@ -21,11 +26,11 @@ class Settings(BaseSettings):
     supabase_secret_key: SecretStr
 
     # Per learner and day (docs/contracts/api.md, Caps). Named cap_<the feature in ai_usage>.
-    cap_talk_seconds: int = 600
-    cap_writing_check: int = 20
-    cap_mock_marking: int = 2
-    cap_speaking_feedback: int = 3
-    cap_tts_characters: int = 1000
+    cap_talk_seconds: Cap = 600
+    cap_writing_check: Cap = 20
+    cap_mock_marking: Cap = 2
+    cap_speaking_feedback: Cap = 3
+    cap_tts_characters: Cap = 1000
 
     @field_validator("supabase_secret_key")
     @classmethod
@@ -39,10 +44,22 @@ class Settings(BaseSettings):
     @classmethod
     def origin_only(cls, value: str) -> str:
         # The token issuer and the key address are built from it, so a trailing slash or path would break both.
-        url = urlsplit(value.rstrip("/"))
-        local = url.hostname in ("localhost", "127.0.0.1")
-        if url.scheme != "https" and not (local and url.scheme == "http"):
+        try:
+            url = urlsplit(value.rstrip("/"))
+            host = url.hostname
+        except ValueError:
+            # Its message quotes the address, which may hold a key pasted by mistake.
+            raise ValueError("cannot be read as an address") from None
+        if url.scheme != "https":
             raise ValueError("must start with https://")
-        if not url.hostname or url.path or url.query or url.fragment:
+        if not host or url.path or url.query or url.fragment:
             raise ValueError("must be the project URL, such as https://<ref>.supabase.co")
         return url.geturl()
+
+
+def get_settings(request: Request) -> Settings:
+    settings: Settings = request.app.state.settings
+    return settings
+
+
+AppSettings = Annotated[Settings, Depends(get_settings)]

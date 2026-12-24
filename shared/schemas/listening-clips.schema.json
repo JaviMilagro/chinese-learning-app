@@ -52,6 +52,7 @@
         "examPart": { "$ref": "#/$defs/examPart" },
         "format": { "enum": ["picture_choice", "picture_match", "spoken_mcq", "tf_not_mentioned", "short_answer", "teaching_mcq"] },
         "promptZh": { "$ref": "defs.schema.json#/$defs/text" },
+        "promptPinyin": { "description": "Of promptZh; HSK 1-2 only", "$ref": "defs.schema.json#/$defs/text" },
         "spoken": {
           "type": "object", "additionalProperties": false, "required": ["src", "sec"],
           "properties": { "src": { "$ref": "defs.schema.json#/$defs/audioPath" }, "sec": { "type": "number", "exclusiveMinimum": 0 } }
