@@ -100,8 +100,9 @@ docs/
 
 Imports point one way:
 - `features/*` may import from `ui/`, `lib/` and `data/`.
-- `ui/` may import from `lib/`, but never from `features/`.
-- `lib/` imports nothing from the app.
+- `ui/` imports only from `lib/`.
+- `app/src/data/` imports only from `lib/` and content or generated types.
+- `lib/` imports nothing else from the app; it may read the JSON in the repository's `data/`.
 - One feature never imports from another feature. When two features need the same thing, it moves to `ui/` or `lib/`.
 
 ## 3. Tooling (CI runs all of it on every PR)
@@ -109,7 +110,7 @@ Imports point one way:
 ### Frontend
 
 - **TypeScript:** `"strict": true` plus `noUncheckedIndexedAccess`, `noImplicitOverride` and `noFallthroughCasesInSwitch`. No `any` unless a comment explains why. No `@ts-ignore`; `@ts-expect-error` is allowed only with a reason.
-- **ESLint:** `typescript-eslint` strict-type-checked, `react-hooks` (exhaustive-deps as an error), `jsx-a11y`, `react/button-has-type`, `import/no-cycle`, and `no-restricted-imports` to enforce the import directions in §2.
+- **ESLint:** `typescript-eslint` strict-type-checked, `react-hooks` (exhaustive-deps as an error), `jsx-a11y`, `react/button-has-type`, `import/no-cycle`, and `import/no-restricted-paths` to enforce the import directions in §2.
 - **Prettier:** default config, checked in CI.
 - **Tests:** Vitest with React Testing Library. Every `lib/` module has 100% branch coverage.
 - **`knip`:** fails on unused files, exports and dependencies. Reason for adding it: dead code is the most common problem in the prototypes.
@@ -135,7 +136,7 @@ Imports point one way:
 
 | Job | Steps |
 |---|---|
-| `web` | `npm ci` → `tsc --noEmit` → `eslint .` → `prettier --check .` → `vitest run --coverage` → `knip` → `jscpd` |
+| `web` | `npm ci` → `tsc --noEmit` → `eslint .` → `prettier --check .` → `vitest run --coverage` → `knip` → `jscpd` → `vite build` |
 | `server` | `ruff check` → `ruff format --check` → `mypy` → `pytest` |
 | `data` | `pytest scripts/tests` → `python scripts/build_hsk.py` → content export and validators → `git diff --exit-code data` |
 | `database` | Apply the migrations to an empty Postgres → run the schema test (RLS, unlocks, caps, deletion) |

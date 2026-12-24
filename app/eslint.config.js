@@ -20,15 +20,32 @@ const features = [
   "writing",
 ];
 
-const forbid = (files, folders, message) => ({
-  files,
-  rules: {
-    "no-restricted-imports": [
-      "error",
-      { patterns: [{ regex: `(^|/)(${folders.join("|")})(/|$)`, message }] },
-    ],
-  },
+// Each folder lists what it may import; the rest of src/ is forbidden. Paths are
+// matched after resolving, so dynamic import() and any relative spelling count.
+const only = (folder, allowed, message) => ({
+  target: `./src/${folder}`,
+  from: "./src",
+  except: [folder, ...allowed].map((name) => `./${name}`),
+  message,
 });
+
+const zones = [
+  only("lib", [], "lib/ imports nothing else from the app."),
+  only("ui", ["lib"], "ui/ imports only from lib/."),
+  {
+    target: "./src/ui",
+    from: "../data",
+    message: "ui/ imports only from lib/.",
+  },
+  only("data", ["lib"], "data/ imports only from lib/."),
+  ...features.map((name) =>
+    only(
+      `features/${name}`,
+      ["ui", "lib", "data"],
+      "A feature imports only itself, ui/, lib/ and data/.",
+    ),
+  ),
+];
 
 export default defineConfig(
   globalIgnores(["coverage", "dist"]),
@@ -48,34 +65,19 @@ export default defineConfig(
     },
     plugins: { import: importX, react },
     settings: {
+      // Without these, import-x does not parse .ts files and finds no cycles.
+      ...importX.flatConfigs.typescript.settings,
       "import-x/resolver-next": [createTypeScriptImportResolver()],
     },
     rules: {
       "import/no-cycle": "error",
+      "import/no-restricted-paths": [
+        "error",
+        { basePath: import.meta.dirname, zones },
+      ],
       "react/button-has-type": "error",
       "react-hooks/exhaustive-deps": "error",
-      "@typescript-eslint/ban-ts-comment": [
-        "error",
-        { "ts-ignore": true, "ts-expect-error": "allow-with-description" },
-      ],
     },
   },
   { files: ["**/*.js"], languageOptions: { globals: globals.node } },
-  forbid(
-    ["src/lib/**"],
-    ["data", "features", "ui", "routes", "App", "main"],
-    "lib/ imports nothing from the app.",
-  ),
-  forbid(
-    ["src/ui/**", "src/data/**"],
-    ["features"],
-    "Only routes.tsx imports from features/.",
-  ),
-  features.map((name) =>
-    forbid(
-      [`src/features/${name}/**`],
-      features.filter((other) => other !== name),
-      "One feature never imports from another. Move shared code to ui/ or lib/.",
-    ),
-  ),
 );

@@ -8,6 +8,11 @@ on:
 permissions:
   contents: read
 
+# "bash" adds -o pipefail, so a command that crashes before a pipe fails its step.
+defaults:
+  run:
+    shell: bash
+
 # Job names are required checks on main: do not rename them.
 jobs:
   web:
@@ -32,6 +37,7 @@ jobs:
       - run: npm test
       - run: npm run knip
       - run: npm run jscpd
+      - run: npm run build
 
   data:
     runs-on: ubuntu-24.04
