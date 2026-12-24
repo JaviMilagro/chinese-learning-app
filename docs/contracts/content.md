@@ -41,7 +41,7 @@ data/content/
 | Clip | existing slug | `hsk3-dialogue-cafe` |
 | Clip question | `<clipId>/<question>` | `hsk3-dialogue-cafe/q2` |
 | Topic | existing slug | `l1_food` |
-| Talk line | `f1…` for an opener, `s<level>_<n>` for a starter, `<topicId>_open` for a first message | `f1_l1`, `s1_1`, `l1_food_open` |
+| Talk line | `f1` or `f1_l<level>` for an opener, `s<level>_<n>` for a starter, `<topicId>_open` for a first message | `f1_l1`, `s1_1`, `l1_food_open` |
 | Quiz item | `hskN-qq-<slug>` | `hsk3-qq-g3029-01` |
 | Mock form | `hskN-<full\|mini>-<n>` | `hsk2-full-1` |
 | Mock item, stimulus | `<formId>/<part>/<n>`, `<formId>/<part>/s<n>` | `hsk2-full-1/W1/3` |

@@ -55,6 +55,7 @@
   "listening-clips: *.lines.*.zh": ["junk", "twice"],
   "listening-clips: *.questions": ["first only", "first repeated", "one more"],
   "listening-clips: *.questions.*.correct": ["huge", "zero"],
+  "listening-clips: *.questions.*.promptPinyin": ["dropped", "junk", "twice"],
   "listening-clips: *.questions.*.evidenceLineIds": ["empty", "first only", "first repeated", "one more"],
   "listening-clips: *.questions.*.evidenceLineIds.*": ["huge"],
   "listening-clips: *.questions.*.evidenceQuotePy": ["junk", "null", "twice"],
