@@ -1,7 +1,5 @@
--- Database contract for the app (docs/architecture.md, Data).
---
--- Phase 2: the Platform agent MOVES this file to supabase/migrations/0001_init.sql (it is not copied: one source).
--- After that, a schema change is a new migration, written only by Platform.
+-- Database contract for the app (docs/architecture.md, Data), written only by Platform. No database has it until the
+-- owner's project exists, so until then it is fixed here. From that project on, a change is a new migration.
 --
 -- What the server enforces: each learner sees and changes only their own rows; levels unlock only through a passed
 -- full mock; a mock result can only be written by the backend. Words, characters, clips and exam items are static
@@ -94,7 +92,7 @@ create table public.review_items (
   saved_at timestamptz,
   saved_at_level smallint check (saved_at_level between 1 and 7),
   -- { word, pinyin, meanings } of a saved word, so one with no card in the app can still be shown.
-  snapshot jsonb,
+  snapshot jsonb check (octet_length(snapshot::text) <= 8000),
 
   -- Null = saved but not studied yet. Set when the learner adds the item to review or first rates it.
   started_at timestamptz,
@@ -127,6 +125,8 @@ grant select on public.review_items to authenticated;
 -- New items must be within the unlocked levels; items the learner already has (saved ones too) are always accepted.
 -- Offline writes are replayed later: a row based on an older review than the stored one is skipped, so a phone that
 -- was offline never overwrites a newer review from another device. Returns how many rows were stored.
+-- Accepted limits, only when a phone clock is wrong by a lot: a review made before the clock is corrected back can
+-- hide the next one, and a late upload from a phone running ahead can overwrite a newer review.
 create function public.put_reviews(p_items jsonb) returns integer
 language plpgsql security definer set search_path = ''
 as $$
@@ -137,6 +137,10 @@ begin
   select highest_unlocked_level into v_highest from public.profiles where id = auth.uid() and onboarded;
   if v_highest is null then
     raise exception 'not_onboarded' using errcode = 'P0001';
+  end if;
+  -- The app sends up to about 1,100 items at once.
+  if jsonb_array_length(p_items) > 2000 then
+    raise exception 'too_many_items' using errcode = 'P0001';
   end if;
   if exists (
     select 1 from jsonb_to_recordset(p_items) as i (kind text, item_key text, level smallint)
@@ -178,6 +182,9 @@ begin
   if v_level is null then
     raise exception 'not_onboarded' using errcode = 'P0001';
   end if;
+  if jsonb_array_length(p_items) > 2000 then
+    raise exception 'too_many_items' using errcode = 'P0001';
+  end if;
   insert into public.review_items as r (user_id, kind, item_key, level, source, saved_at, saved_at_level, snapshot)
   select distinct on (i.item_key) auth.uid(), p_kind, i.item_key, i.level, p_source, now(), v_level, i.snapshot
     from jsonb_to_recordset(p_items) as i (item_key text, level smallint, snapshot jsonb)
@@ -205,10 +212,10 @@ create table public.test_results (
   -- Both modes. missed: [{ itemId, answer }], answer null when left blank.
   total_items smallint not null check (total_items > 0),
   correct_items smallint not null check (correct_items between 0 and total_items),
-  missed jsonb not null default '[]',
+  missed jsonb not null default '[]' check (octet_length(missed::text) <= 100000),
 
   -- Quiz only.
-  skills text[],
+  skills text[] check (octet_length(skills::text) <= 500),
 
   -- Mock only. sections: [{ id, score }] with score 0..100; parts: [{ id, correct, items }].
   length text check (length in ('full', 'mini')),
@@ -225,6 +232,7 @@ create table public.test_results (
   check ((mode = 'mock') = (length is not null and delivery is not null and form_id is not null
                             and sections is not null and parts is not null)),
   check (mode = 'mock' or (status = 'final' and total is null and passed is null and band is null)),
+  check (mode = 'mock' or (length is null and delivery is null and form_id is null and sections is null and parts is null)),
   check (status = 'final' or (total is null and passed is null and band is null)),
   check (mode = 'quiz' or status = 'marking' or (case when level = 7 then band is not null and passed is null
                                                       else total is not null and passed is not null end))
@@ -321,7 +329,7 @@ create policy "own talks: read" on public.talk_sessions for select to authentica
 revoke all on public.talk_sessions from anon, authenticated;
 grant select on public.talk_sessions to authenticated;
 
--- Run daily by pg_cron (Platform schedules it in the migration that enables the extension).
+-- Scheduled in 0002_purge_talks_hourly.sql.
 -- The feedback quotes the learner, so the whole row goes. 7 = transcriptRetentionDays in app/src/lib/config.ts.
 create function public.purge_expired_talks() returns integer
 language plpgsql security definer set search_path = ''
@@ -348,19 +356,30 @@ create table public.ai_usage (
 alter table public.ai_usage enable row level security;
 revoke all on public.ai_usage from anon, authenticated;
 
--- Reserves p_units if the day's cap allows it. One statement, so parallel requests cannot pass the cap together.
-create function public.use_ai(p_user uuid, p_feature text, p_units integer, p_cap integer) returns boolean
+-- Reserves p_units if the day's cap allows it, and answers the UTC day they were booked to, or null when refused.
+-- One statement adds, so parallel requests cannot pass the cap together.
+create function public.reserve_ai(p_user uuid, p_feature text, p_units integer, p_cap integer) returns date
 language plpgsql set search_path = ''
 as $$
+declare v_day date := (now() at time zone 'utc')::date;
 begin
-  if p_units <= 0 or p_units > p_cap then
-    return false;
+  if p_units is null or p_cap is null or p_units <= 0 or p_units > p_cap then
+    return null;
   end if;
-  insert into public.ai_usage as u (user_id, feature, units) values (p_user, p_feature, p_units)
+  insert into public.ai_usage as u (user_id, feature, used_on, units) values (p_user, p_feature, v_day, p_units)
   on conflict (user_id, feature, used_on) do update set units = u.units + excluded.units
    where u.units + excluded.units <= p_cap;
-  return found;
+  return case when found then v_day end;
 end $$;
+
+-- Gives back what a reservation did not use, to the day it was booked on: a call can end after midnight.
+-- Not safe to send twice.
+create function public.return_ai(p_user uuid, p_feature text, p_units integer, p_day date) returns void
+language sql set search_path = ''
+as $$
+  update public.ai_usage set units = greatest(units - p_units, 0)
+   where user_id = p_user and feature = p_feature and used_on = p_day and p_units > 0
+$$;
 
 -- ---------------------------------------------------------------------------------------------------------------
 -- Who may call what. Postgres lets everyone execute new functions, so take that away first.
@@ -375,4 +394,7 @@ grant execute on function public.save_items(text, text, jsonb) to authenticated;
 
 -- The backend uses the service role, which bypasses row-level security but still needs table rights.
 grant select, insert, update, delete on all tables in schema public to service_role;
-grant execute on function public.use_ai(uuid, text, integer, integer) to service_role;
+grant execute on function public.reserve_ai(uuid, text, integer, integer) to service_role;
+grant execute on function public.return_ai(uuid, text, integer, date) to service_role;
+-- The backend checks a level against the content too; a new project may not grant this by default.
+grant execute on function public.content_max_level() to service_role;

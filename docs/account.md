@@ -74,7 +74,7 @@ All reads and writes go through Supabase Auth and Supabase Postgres with Row-Lev
 - **Reads:**
   - Shared `levels` config (`app/src/lib/levels.ts`, reading counts from `data/hsk/2025/levels.json`) and 3 curated representative sample words per level (`word`, `pinyin`, `meanings`, `level` from `data/hsk/2025/hsk1.json` … `hsk7-9.json`; see Section 6). The 21 onboarding sample words are static app data.
 - **Writes (manual choice):**
-  - Calls `complete_onboarding(level)` (`docs/contracts/schema.sql`), which sets `hsk_level` and `highest_unlocked_level` to the picked level and `onboarded` to true, once. The server accepts HSK 1–3 in v1 (`content_max_level()`); `7` represents **HSK 7–9**.
+  - Calls `complete_onboarding(level)` (`supabase/migrations/`), which sets `hsk_level` and `highest_unlocked_level` to the picked level and `onboarded` to true, once. The server accepts HSK 1–3 in v1 (`content_max_level()`); `7` represents **HSK 7–9**.
 ### 3.4 `Profile.dc.html`
 - **Reads:**
   - `profiles`: `display_name`, `hsk_level` (`1..7`), `highest_unlocked_level` (`1..7`), `created_at`.
