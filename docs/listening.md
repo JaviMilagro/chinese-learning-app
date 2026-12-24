@@ -76,6 +76,7 @@ What the schema cannot say:
 - `examPart` is metadata, never shown on practice screens; `null` for teaching items. `grammarIds` are never shown.
 - `promptZh` is the spoken question ("问：…", audio only in exam conditions) and `spoken` its recording; `promptPinyin` is its pinyin, stored at HSK 1–2 only; `promptEn` is a teaching question's text.
 - `grammarSummary` is the plain Chinese pattern with tone-marked pinyin, without grammar ids, shown as written. Each pattern is `pattern (pinyin)`, and several are joined by ` · `: `很 + adj. (hěn + adj.) · 多少钱 (duōshao qián)`. The pinyin reads the Chinese characters of the pattern. The open slots are written in English in both halves (`A`, `B`, `adj.`, `verb`, `noun`, `number`, `place`, `direction`). A part with no Chinese needs no pinyin.
+- A question is a `spoken_mcq` or a `teaching_mcq`; the other formats of the schema are refused until their rules are written here.
 - A `spoken_mcq` has `promptZh` and `spoken`, and its `examPart` is a part of its level whose items are a spoken question with printed options (HSK 1 L2 or L4, HSK 2 L3, HSK 3 L2 or L3). A `teaching_mcq` has `promptEn` and no `examPart`. A clip's `examPart` is one of the same parts, or `null`.
 - Every Chinese option has `pinyin` at HSK 1–2 and none has it from HSK 3. The options of a question differ (by picture where they have one).
 - The first line starts at 0 and each line starts where the one before ends. A line's recording is at most 0.1 s longer than its slot. The full recording ends within 0.5 s of the last `endSec`. `spoken.sec` is not less than the recording's length and less than 1.5 s above it.
@@ -126,9 +127,9 @@ Every clip is built for the learner's target **HSK 3.0 (2025 syllabus)** level a
 
 ---
 
-## 6. Prototype Clips (HSK 1–3 — 2025 Syllabus)
+## 6. Clips (HSK 1–3 — 2025 Syllabus)
 
-All nine prototype clips across HSK 1, HSK 2, and HSK 3 live in `scripts/units/listening.js` (`LISTENING_CLIPS`) and are selectable from `Listening.dc.html`. Every word and reading in each level `N` clip and its quiz options is verified against `data/hsk/2025/hsk1.json` … `hskN.json`, with zero higher-level vocabulary. Pinyin uses tone marks with real tone changes (`yí`/`yì`, `bú`, neutral tones).
+The nine clips, with their lines, times, questions, evidence, topics and grammar, are in `data/content/listening/clips.json`, which is the reviewed copy.
 
 **Verified non-standalone tokens (HSK 1–3):**
 - **HSK 1 (`hsk1-rest`):** `杯` (HSK 1 borrowed classifier `G1-013`, from `杯子` HSK 1).
@@ -136,109 +137,6 @@ All nine prototype clips across HSK 1, HSK 2, and HSK 3 live in `scripts/units/l
 - **HSK 3 (`hsk3-dialogue-cafe`):** `咖啡店` (`咖啡` HSK 2 + `店` HSK 1), `杯` (`G1-013`), `看看` (reduplication of `看` HSK 1).
 - **HSK 3 (`hsk3-dialogue-office`):** `雨伞` (`雨` HSK 1 + `伞` HSK 3), `会议室` (`会议` HSK 3 + `室` HSK 3), `刮风` (`刮` HSK 3 + `风` HSK 3), `下大雨` (`下雨` HSK 1 + `大` HSK 1), `高铁票` (`高铁` HSK 3 + `票` HSK 2), proper city name `上海` (`上` HSK 1 + `海` HSK 3).
 - **HSK 3 (`hsk3-monologue-train`):** `下大雨` (`下雨` HSK 1 + `大` HSK 1), `二十` (`二` HSK 1 + `十` HSK 1), proper city name `上海`.
-
-### HSK 1 Clips (3 clips · short, slow ~3 chars/s, 3 Chinese options A–C with pinyin)
-
-1. **`hsk1-rest` — *At the restaurant* (`在饭店 · zài fàndiàn`)** · Dialogue · 4 turns · 31 hanzi · Est. `0:13`
-   - Lines: `[A]` `你好！你想吃什么？` (0–3s) · `[B]` `我要饺子和米饭。` (3–6s) · `[A]` `好的。你想喝茶吗？` (6–9s) · `[B]` `不喝茶，我要一杯水。谢谢！` (9–13s)
-   - Questions (pinyin shown above options): Q1 `问：男的想吃什么？` → **B `饺子和米饭`**; Q2 `问：男的要喝什么？` → **C `水`** (`evidenceRange [4, 9]` on line 4); Q3 `问：他们在哪儿？` → **A `饭店`**.
-2. **`hsk1-weather` — *Weather today* (`今天的天气 · jīntiān de tiānqì`)** · Phrases · 3 lines · 33 hanzi · Est. `0:12`
-   - Lines: `[A]` `今天上午不下雨，天气很好。` (0–4s) · `[A]` `中午有点儿热，我想喝冷水。` (4–8s) · `[A]` `明天会下雨，也会有点儿冷。` (8–12s)
-   - Questions (pinyin shown above options): Q1 `问：今天上午天气怎么样？` → **B `很好`**; Q2 `问：中午天气怎么样？` → **A `有点儿热`** (`evidenceRange [0, 6]` on line 2); Q3 `问：明天天气怎么样？` → **C `会下雨，有点儿冷`**.
-3. **`hsk1-fruit` — *Buying fruit* (`买水果 · mǎi shuǐguǒ`)** · Spoken Q&A · 4 lines · 39 hanzi · Est. `0:16`
-   - Lines: `[A]` `请问，这个苹果多少钱？` (0–4s) · `[B]` `不贵，三块钱一个，非常好吃。` (4–8s) · `[A]` `太好了！我要五个苹果。` (8–12s) · `[B]` `五个十五块钱。给您水果！` (12–16s)
-   - Questions (pinyin shown above options): Q1 `问：一个苹果多少钱？` → **A `三块钱`**; Q2 `问：女的要买几个苹果？` → **B `五个`** (`evidenceRange [4, 10]` on line 3); Q3 `问：五个苹果多少钱？` → **C `十五块钱`**.
-
-### HSK 2 Clips (3 clips · ~4 chars/s, 3 Chinese options A–C with pinyin)
-
-1. **`hsk2-subway` — *Taking the subway* (`坐地铁 · zuò dìtiě`)** · Dialogue · 4 turns · 67 hanzi · Est. `0:20`
-   - Lines: `[A]` `我们今天怎么去商场？坐公交车还是坐地铁？` (0–5s) · `[B]` `坐地铁吧。坐地铁比坐公交车快，也不远。` (5–10s) · `[A]` `地铁站离这里近吗？要走几分钟？` (10–14s) · `[B]` `很近，从门口走路五分钟就到了。我们现在出门吧！` (14–20s)
-   - Questions (pinyin shown above options): Q1 `问：他们今天要去哪儿？` → **B `商场`**; Q2 `问：男的为什么想坐地铁？` → **A `比公交车快`** (`evidenceRange [5, 14]` on line 2); Q3 `问：从门口走路到地铁站要几分钟？` → **A `五分钟`**.
-2. **`hsk2-way` — *Asking for directions* (`问路 · wèn lù`)** · Dialogue · 4 turns · 53 hanzi · Est. `0:18`
-   - Lines: `[A]` `不好意思，请问这儿旁边有药店吗？` (0–4s) · `[B]` `有。你从这条路往前走，到前面再往左走。` (4–9s) · `[A]` `药店在左边还是右边？` (9–13s) · `[B]` `在右边，就在一个饭馆后面，很好找。` (13–18s)
-   - Questions (pinyin shown above options): Q1 `问：女的想去哪儿？` → **B `药店`**; Q2 `问：男的让她到前面往哪边走？` → **A `往左走`** (`evidenceRange [11, 18]` on line 2); Q3 `问：药店在哪儿？` → **B `饭馆后面`**.
-3. **`hsk2-trip` — *A trip by plane* (`坐飞机去旅游 · zuò fēijī qù lǚyóu`)** · Monologue · 4 lines · 68 hanzi · Est. `0:24`
-   - Lines: `[N]` `我下个月要跟朋友一起坐飞机出国旅游。` (0–6s) · `[N]` `机票和酒店都已经准备好了，我真高兴！` (6–12s) · `[N]` `因为飞机早上八点飞，所以我们六点就去机场。` (12–18s) · `[N]` `希望那几天天气不错，我们都玩得很高兴。` (18–24s)
-   - Questions (pinyin shown above options): Q1 `问：他下个月要跟谁一起去旅游？` → **B `朋友`**; Q2 `问：他们为什么六点就去机场？` → **B `飞机早上八点飞`** (`evidenceRange [0, 9]` on line 3); Q3 `问：什么已经准备好了？` → **C `机票和酒店`**.
-
-### HSK 3 Clips (3 clips · ~5 chars/s, 3 Chinese-only options A–C without pinyin)
-
----
-
-### Sample Clip 1 — 6-Turn Dialogue: *At the coffee shop* (`在咖啡店` · `zài kāfēidiàn`)
-- **Clip ID:** `hsk3-dialogue-cafe` · **Level:** `3` (HSK 3) · **Type:** 6-turn dialogue · **Exam prep:** `HSK 3 · Listening 2`
-- **Topic (2025 HSK 3):** Daily Life — Dining & Leisure · **Length:** 119 chars · **Est. duration (1×):** `0:42` (`0:56` at `0.75×`)
-- **Speakers:** 2 (`A`: Female, `B`: Male)
-- **Target HSK 3 Grammar (`grammar.json`):** `G3-087` (`不但……，而且……`), `G3-016` (`特别`), `G3-018` (`先`), `G3-031` / `G3-090` (`……的话，就……`), `G3-061` (`睡不好`), `G3-074` (`A跟B一样`), `G3-050` (`……以后`), `G3-011` (`别的`), `G3-082` (`先……，然后……`)
-- **HSK 3 target words (17 incl. quiz):** `不但`, `安静`, `而且`, `环境`, `特别`, `干净`, `先`, `菜单`, `的话`, `一样`, `蛋糕`, `以后`, `别的`, `打算`, `然后`, `最后`, `决定`
-
-| Line | Speaker | Simplified Chinese | Pinyin | English | Est. Timing (1×) |
-|---|---|---|---|---|---|
-| 1 | A (Female) | 这里不但很安静，而且环境特别干净，我们坐在这儿吧。 | Zhèlǐ búdàn hěn ānjìng, érqiě huánjìng tèbié gānjìng, wǒmen zuò zài zhèr ba. | Not only is it very quiet here, the atmosphere is really clean too—let's sit here. | 0:00 – 0:07 |
-| 2 | B (Male) | 好啊。你先看看菜单，想喝咖啡还是喝茶？ | Hǎo a. Nǐ xiān kànkan càidān, xiǎng hē kāfēi háishi hē chá? | Sure. Take a look at the menu first—do you want coffee or tea? | 0:07 – 0:14 |
-| 3 | A (Female) | 我点一杯绿茶吧。下午喝咖啡的话，我晚上就睡不好。 | Wǒ diǎn yī bēi lǜchá ba. Xiàwǔ hē kāfēi dehuà, wǒ wǎnshang jiù shuì bu hǎo. | I'll order a cup of green tea. If I drink coffee in the afternoon, I can't sleep well at night. | 0:14 – 0:21 |
-| 4 | B (Male) | 我跟你一样，也喝绿茶。再来两块蛋糕，怎么样？ | Wǒ gēn nǐ yíyàng, yě hē lǜchá. Zài lái liǎng kuài dàngāo, zěnmeyàng? | Same as you, I'll have green tea too. Let's also get two pieces of cake—how does that sound? | 0:21 – 0:28 |
-| 5 | A (Female) | 太好了！喝完茶以后，你今天下午还有别的打算吗？ | Tài hǎo le! Hē wán chá yǐhòu, nǐ jīntiān xiàwǔ hái yǒu biéde dǎsuàn ma? | Great! After we finish our tea, do you have any other plans this afternoon? | 0:28 – 0:35 |
-| 6 | B (Male) | 我们先去旁边的书店看看新书，然后一起去吃晚饭吧。 | Wǒmen xiān qù pángbiān de shūdiàn kànkan xīn shū, ránhòu yìqǐ qù chī wǎnfàn ba. | Let's first go to the bookstore next door to look at new books, and then go get dinner together. | 0:35 – 0:42 |
-
-**Comprehension questions (identical to `ListeningQuiz.dc.html` & `ListeningReview.dc.html`):**
-1. **`HSK 3 · Listening 2` (Exam-shaped — spoken Q + 3 Chinese-only options, no pinyin):**
-   - Spoken prompt: `问：他们最后决定喝什么？`
-   - Options: A `咖啡` · **B `绿茶`** *(correct)* · C `牛奶`
-   - Evidence: Lines 3–4 (`我点一杯绿茶吧。` / `我跟你一样，也喝绿茶。`, `G3-074`)
-2. **`HSK 3 · Listening 2` (Exam-shaped — spoken Q + 3 Chinese-only options, no pinyin; shown as missed in `ListeningReview.dc.html`):**
-   - Spoken prompt: `问：女的为什么不喝咖啡？`
-   - Options: A `这里没有咖啡` · **B `下午喝了晚上睡不好`** *(correct)* · C `咖啡太贵了`
-   - Evidence: Line 3 `[8, 23]` (`下午喝咖啡的话，我晚上就睡不好` · `Xiàwǔ hē kāfēi dehuà, wǒ wǎnshang jiù shuì bu hǎo`, `G3-090` & `G3-061`)
-3. **Teaching comprehension question (Next plan — English):**
-   - Prompt: *What do they plan to do after finishing their tea?*
-   - Options: A Go back to the office · **B Visit the bookstore next door, then have dinner together** *(correct)* · C Take the subway home · D Go for a walk in the park
-   - Evidence: Line 6 (`我们先去旁边的书店看看新书，然后一起去吃晚饭吧。`, `G3-082`)
-
----
-
-### Sample Clip 2 — 6-Turn Dialogue: *At the office* (`在办公室` · `zài bàngōngshì`)
-- **Clip ID:** `hsk3-dialogue-office` · **Level:** `3` (HSK 3) · **Type:** 6-turn dialogue · **Exam prep:** `HSK 3 · Listening 2`
-- **Topic (2025 HSK 3):** Daily Life (Everyday errands — lost items), Workplace (Office routines), Contemporary Society (High-speed rail & mobile phones)
-- **Length:** 133 chars · **Est. duration (1×):** `0:44` (`0:59` at `0.75×`) · **Speakers:** 2 (`A`: Female, `B`: Male)
-- **Target HSK 3 Grammar (`grammar.json`):** `G3-017` (`到处`), `G3-061` (`找不到`), `G3-067` (`把……放在……`), `G3-088` (`虽然……，可是……`), `G3-073` (`比……更……`)
-- **HSK 3 target words (17 incl. title & quiz):** `办公室`, `刚才`, `伞`, `到处`, `会议`, `室`, `开会`, `带`, `把`, `放`, `忘记`, `刮`, `风`, `高铁`, `可是`, `更`, `方便`
-
-| Line | Speaker | Simplified Chinese | Pinyin | English | Est. Timing (1×) |
-|---|---|---|---|---|---|
-| 1 | A (Female) | 你刚才看见我的雨伞了吗？我到处找都找不到。 | Nǐ gāngcái kànjiàn wǒ de yǔsǎn le ma? Wǒ dàochù zhǎo dōu zhǎo bu dào. | Did you see my umbrella just now? I've looked everywhere and can't find it. | 0:00 – 0:07 |
-| 2 | B (Male) | 是不是忘在会议室里了？上午开会的时候，你带着伞进去的。 | Shì bu shì wàng zài huìyìshì lǐ le? Shàngwǔ kāihuì de shíhou, nǐ dài zhe sǎn jìnqù de. | Could you have left it in the meeting room? You carried it in during the morning meeting. | 0:07 – 0:15 |
-| 3 | A (Female) | 对！我把伞放在桌子旁边了，开完会就忘记拿了。 | Duì! Wǒ bǎ sǎn fàng zài zhuōzi pángbiān le, kāi wán huì jiù wàngjì ná le. | Right! I put the umbrella next to the table and forgot to grab it after the meeting. | 0:15 – 0:22 |
-| 4 | B (Male) | 外面已经开始刮风了，下午可能会下大雨，你快去拿吧。 | Wàimiàn yǐjīng kāishǐ guā fēng le, xiàwǔ kěnéng huì xià dàyǔ, nǐ kuài qù ná ba. | It's already starting to get windy outside and it might rain heavily this afternoon—go grab it quickly. | 0:22 – 0:29 |
-| 5 | A (Female) | 谢谢你告诉我！明天去上海的高铁票你买好了吗？ | Xièxie nǐ gàosu wǒ! Míngtiān qù Shànghǎi de gāotiě piào nǐ mǎi hǎo le ma? | Thanks for telling me! Have you bought the high-speed rail tickets to Shanghai for tomorrow? | 0:29 – 0:36 |
-| 6 | B (Male) | 早就买好了，手机上就能看。坐高铁虽然比坐飞机慢一点儿，可是更方便。 | Zǎo jiù mǎi hǎo le, shǒujī shàng jiù néng kàn. Zuò gāotiě suīrán bǐ zuò fēijī màn yìdiǎnr, kěshì gèng fāngbiàn. | Bought them ages ago—you can view them right on your phone. High-speed rail is a bit slower than flying, yet it's more convenient. | 0:36 – 0:44 |
-
-**Comprehension questions (`HSK 3 · Listening 2` exam-shaped, 3 Chinese-only options, no pinyin):**
-1. `问：女的在找什么？` → A `手机` · **B `雨伞`** *(correct)* · C `高铁票` (Line 1, `G3-061`)
-2. `问：她把东西忘在哪里了？` → **A `会议室里`** *(correct)* · B `桌子上面` · C `车站旁边` (Lines 2–3, `G3-067`)
-3. `问：男的觉得坐高铁怎么样？` → A `比坐飞机快` · **B `更方便`** *(correct)* · C `票很难买` (Line 6, `G3-088` & `G3-073`)
-
----
-
-### Sample Clip 3 — Short Daily-Life Monologue / PA: *The train to Shanghai* (`去上海的火车` · `qù Shànghǎi de huǒchē`)
-- **Clip ID:** `hsk3-monologue-train` · **Level:** `3` (HSK 3) · **Type:** Short monologue (station announcement) · **Exam prep:** `HSK 3 · Listening 3`
-- **Topic (2025 HSK 3):** Daily Life — Transport & Travel / Nature — Weather
-- **Length:** 115 chars · **Est. duration (1×):** `0:38` (`0:51` at `0.75×`) · **Speakers:** 1 (`Male PA announcer`)
-- **Target HSK 3 Grammar (`grammar.json`):** `G3-012` (`班`), `G3-004` (`应该`), `G3-018` (`才` "not until", `先`, `一会儿`), `G3-023` (`不用`), `G3-089` (`如果……，就……`), `G3-011` (`其他`)
-- **HSK 3 target words (13 incl. quiz):** `注意`, `应该`, `才`, `带`, `行李`, `先`, `不用`, `着急`, `如果`, `渴`, `饮料`, `其他`, `的话`
-
-| Line | Speaker | Simplified Chinese | Pinyin | English | Est. Timing (1×) |
-|---|---|---|---|---|---|
-| 1 | Male PA | 大家好，请注意：今天因为下大雨，去上海的火车要晚二十分钟开。 | Dàjiā hǎo, qǐng zhùyì: jīntiān yīnwèi xià dàyǔ, qù Shànghǎi de huǒchē yào wǎn èrshí fēnzhōng kāi. | Hello everyone, please pay attention: because of heavy rain today, the train to Shanghai will depart twenty minutes late. | 0:00 – 0:09 |
-| 2 | Male PA | 这班火车应该十点十分开，现在十点半才开。 | Zhè bān huǒchē yīnggāi shí diǎn shí fēn kāi, xiànzài shí diǎn bàn cái kāi. | This train was scheduled to depart at 10:10, and will now leave at 10:30. | 0:09 – 0:16 |
-| 3 | Male PA | 请大家带好自己的行李，先在三号门旁边休息一会儿，不用着急。 | Qǐng dàjiā dài hǎo zìjǐ de xíngli, xiān zài sān hào mén pángbiān xiūxi yíhuìr, búyòng zháojí. | Please keep your luggage with you, rest for a moment next to Gate 3 first, and don't worry. | 0:16 – 0:24 |
-| 4 | Male PA | 如果大家渴了，三号门旁边就有商店，可以买水和饮料。 | Rúguǒ dàjiā kě le, sān hào mén pángbiān jiù yǒu shāngdiàn, kěyǐ mǎi shuǐ hé yǐnliào. | If anyone is thirsty, there is a shop right next to Gate 3 where you can buy water and drinks. | 0:24 – 0:31 |
-| 5 | Male PA | 如果还有其他问题，可以去三号门前面问我们。谢谢大家！ | Rúguǒ hái yǒu qítā wèntí, kěyǐ qù sān hào mén qiánmiàn wèn wǒmen. Xièxie dàjiā! | If you have any other questions, you can come to the front of Gate 3 and ask us. Thank you everyone! | 0:31 – 0:38 |
-
-**Comprehension questions (`HSK 3 · Listening 3` exam-shaped, 3 Chinese-only options, no pinyin):**
-1. `问：去上海的火车为什么晚开？` → **A `今天下大雨`** *(correct)* · B `行李太多了` · C `车票卖完了` (Line 1)
-2. `问：火车现在几点开？` → A `十点十分` · B `十点二十分` · **C `十点半`** *(correct)* (Line 2, `G3-004` & `G3-018`)
-3. `问：有问题的话，大家应该去哪儿问？` → A `商店里面` · **B `三号门前面`** *(correct)* · C `车站外面` (Line 5, `G3-089` & `G3-011`)
 
 ### Planned Locked-Level Catalog Titles (HSK 4–7–9)
 - **HSK 4–7–9 (locked until unlocked by mock exam; planned library titles):**

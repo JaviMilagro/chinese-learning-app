@@ -495,6 +495,7 @@ def test_a_clip_that_does_not_match_itself(tmp_path: Path, change: Change, messa
         (2, {"examPart": "L4"}, "examPart L4 is no spoken question"),
         (1, {"examPart": None}, "a spoken question has an examPart"),
         (1, {"format": "teaching_mcq"}, "a teaching question has no examPart"),
+        (1, {"format": "picture_choice"}, "no rules yet for a picture_choice question"),
         (1, {"spoken": {"src": "w.mp4", "sec": 1}}, "spoken.sec is 1"),
         (2, {}, "no word of HSK 2"),
         (

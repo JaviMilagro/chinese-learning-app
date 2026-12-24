@@ -515,6 +515,8 @@ class Checker:
         kind, part = q["format"], q["examPart"]
         for field in ASKS.get(kind, ()):
             self.need(field in q, f"{q['id']}: a {kind} question needs {field}")
+        # a format is refused until its rules are written
+        self.need(kind in ASKS, f"{q['id']}: no rules yet for a {kind} question")
         if kind == "teaching_mcq":
             self.need(part is None, f"{q['id']}: a teaching question has no examPart")
         elif kind == "spoken_mcq":
