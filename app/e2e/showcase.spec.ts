@@ -221,3 +221,46 @@ test("forced colours keep a picked and a playing button apart", async ({
   await answer.click();
   expect(await border()).not.toBe(before);
 });
+
+for (const larger of [false, true]) {
+  test(`the open level list stays on a 320 px screen${larger ? ", doubled" : ""}`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 320, height: 720 });
+    await open(page, "?parts");
+    await page.getByRole("button", { name: /^HSK level/ }).press("Enter");
+    if (larger) await doubleText(page);
+    const rows = page.getByRole("listitem").getByRole("button");
+    await expect(rows).toHaveCount(7);
+    for (const row of await rows.all()) {
+      await expect(row).toHaveAccessibleName(/^HSK/);
+      // Rows further down are reached by scrolling the list.
+      await row.scrollIntoViewIfNeeded();
+      const box = await row.boundingBox();
+      expect(box?.height).toBeGreaterThanOrEqual(44);
+      expect(box?.x).toBeGreaterThanOrEqual(0);
+      expect((box?.x ?? 0) + (box?.width ?? 0)).toBeLessThanOrEqual(320);
+      await expect(row).toBeInViewport({ ratio: 0.9 });
+    }
+    expect(await spilling(page)).toEqual([]);
+  });
+}
+
+test("a locked level is reported, and Escape closes the list", async ({
+  page,
+}) => {
+  await open(page, "?parts");
+  const opener = page.getByRole("button", { name: /^HSK level/ });
+  await opener.press("Space");
+  await page.keyboard.press("Escape");
+  await expect(opener).toHaveAttribute("aria-expanded", "false");
+  await expect(opener).toBeFocused();
+  await opener.click();
+  await page.getByRole("button", { name: /^HSK 3/ }).click();
+  await expect(page.getByRole("status")).toContainText("to unlock HSK 3");
+  await expect(opener).toBeFocused();
+  await opener.click();
+  // A tap on the page itself.
+  await page.mouse.click(5, 700);
+  await expect(opener).toHaveAttribute("aria-expanded", "false");
+});

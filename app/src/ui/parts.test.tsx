@@ -3,6 +3,7 @@
 import { act, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, expect, test, vi } from "vitest";
 import { SLOW_RATE } from "../lib/audio";
+import { lockHint } from "../lib/format";
 import { AudioButton } from "./AudioButton";
 import { LevelBadge } from "./LevelBadge";
 import { LevelPicker } from "./LevelPicker";
@@ -18,16 +19,80 @@ afterEach(() => {
 
 const button = (name: string | RegExp) => screen.getByRole("button", { name });
 
-// docs/code-standards.md §1: LevelPicker offers levels.selectable(profile).
-test("a level picker offers the levels the learner can pick", () => {
-  const picked = vi.fn();
-  render(<LevelPicker highestUnlockedLevel={2} value={1} onChange={picked} />);
-  const list = screen.getByRole("combobox", { name: "HSK level" });
-  expect(
-    screen.getAllByRole("option").map((option) => option.textContent),
-  ).toEqual(["HSK 1", "HSK 2"]);
-  fireEvent.change(list, { target: { value: "2" } });
-  expect(picked).toHaveBeenCalledWith(2);
+// docs/contracts/app.md, Levels, and docs/code-standards.md §1: LevelPicker.
+const picker = () => {
+  const changed = vi.fn();
+  const locked = vi.fn();
+  render(
+    <>
+      <LevelPicker
+        highestUnlockedLevel={2}
+        value={1}
+        onChange={changed}
+        onLocked={locked}
+      />
+      <button type="button">Elsewhere</button>
+    </>,
+  );
+  const opener = button("HSK level: HSK 1");
+  const open = () => {
+    fireEvent.click(opener);
+  };
+  const row = (name: RegExp) => button(name);
+  const isOpen = () => opener.getAttribute("aria-expanded") === "true";
+  return { changed, locked, opener, open, row, isOpen };
+};
+
+test("a level picker lists all seven levels and marks the current one", () => {
+  const { open, row } = picker();
+  open();
+  expect(screen.getAllByRole("listitem")).toHaveLength(7);
+  expect(row(/^HSK 1/).getAttribute("aria-current")).toBe("true");
+  expect(row(/^HSK 3/).textContent).toContain(lockHint(3, 2));
+  expect(row(/^HSK 4/).textContent).toContain("Coming later");
+});
+
+test("only a selectable level is picked, and a locked one is reported", () => {
+  const { changed, locked, opener, open, row, isOpen } = picker();
+  open();
+  fireEvent.click(row(/^HSK 2/));
+  expect(changed.mock.calls).toEqual([[2]]);
+  expect(isOpen()).toBe(false);
+  expect(document.activeElement).toBe(opener);
+  open();
+  fireEvent.click(row(/^HSK 3/));
+  expect(locked.mock.calls).toEqual([[3]]);
+  expect(isOpen()).toBe(false);
+  open();
+  expect(row(/^HSK 4/).getAttribute("aria-disabled")).toBe("true");
+  fireEvent.click(row(/^HSK 4/));
+  expect(isOpen()).toBe(true);
+  expect(changed).toHaveBeenCalledOnce();
+  expect(locked).toHaveBeenCalledOnce();
+  // The current level again only closes.
+  fireEvent.click(row(/^HSK 1/));
+  expect(changed).toHaveBeenCalledOnce();
+});
+
+test("Escape, a tap outside and tabbing away close the level list", () => {
+  const { opener, open, row, isOpen } = picker();
+  open();
+  row(/^HSK 2/).focus();
+  fireEvent.keyDown(document, { key: "a" });
+  expect(isOpen()).toBe(true);
+  fireEvent.keyDown(row(/^HSK 2/), { key: "Escape" });
+  expect(isOpen()).toBe(false);
+  expect(document.activeElement).toBe(opener);
+  open();
+  opener.blur();
+  fireEvent.click(document.body);
+  expect(isOpen()).toBe(false);
+  expect(document.activeElement).toBe(opener);
+  open();
+  act(() => {
+    button("Elsewhere").focus();
+  });
+  expect(isOpen()).toBe(false);
 });
 
 // docs/contracts/app.md, Levels: labels come from lib/levels.

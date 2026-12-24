@@ -4,6 +4,7 @@
 import { StrictMode, useState, type ReactNode } from "react";
 import { createRoot } from "react-dom/client";
 import { writeTheme } from "../lib/theme";
+import { lockHint } from "../lib/format";
 import "../ui/base";
 import { AudioButton } from "../ui/AudioButton";
 import { LevelBadge } from "../ui/LevelBadge";
@@ -138,6 +139,7 @@ const ANSWERS = [
 function Parts({ long = false }) {
   const [level, setLevel] = useState(2);
   const [picked, setPicked] = useState<string>();
+  const [locked, setLocked] = useState<number>();
   const word = long ? "不好意思不好意思不好意思" : "学习";
   const meaning = long ? `${WORD}; to study` : "to study; to learn";
   return (
@@ -148,12 +150,14 @@ function Parts({ long = false }) {
         onBack={nothing}
         trailing={
           <LevelPicker
-            highestUnlockedLevel={3}
+            highestUnlockedLevel={2}
             value={level}
             onChange={setLevel}
+            onLocked={setLocked}
           />
         }
       />
+      {locked && <p role="status">{lockHint(locked, 2)}</p>}
       <WordRow
         word={word}
         pinyin="xuéxí"

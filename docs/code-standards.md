@@ -39,7 +39,7 @@ The prototypes already imply these components. Build each one once, before the s
 |---|---|
 | `ScreenHeader` (back button, section label, title, trailing slot) | All screens |
 | `ProgressHeader` (step label, n / total, bar) | WritingTrace, WritingRecall, WritingSummary, VocabularyLearn, VocabularyReview, ListeningQuiz, TestMe screens |
-| `LevelPicker` (fed by `levels.selectable(profile)`, the levels up to `min(highestUnlockedLevel, CONTENT_MAX_LEVEL)`) | Writing, WritingChoose, Vocabulary, Listening, TestMe, TalkToMe (settings sheet), OnboardingLevel, ProfileLevels |
+| `LevelPicker` (lists all seven levels, each with its `levelState`. Only `levels.selectable(profile)`, up to `min(highestUnlockedLevel, CONTENT_MAX_LEVEL)`, can be picked; a locked row shows `lockHint` and reports `onLocked(level)`; a coming-later row says so and does nothing) | Writing, WritingChoose, Vocabulary, Listening, TestMe, TalkToMe (settings sheet), OnboardingLevel, ProfileLevels |
 | `LevelBadge` | Vocabulary (saved), VocabularyLearn, VocabularyReview, WritingReview, TalkToMeFeedback, ProfilePreview |
 | `SegmentedTabs` | Listening, Vocabulary, WritingSummary, TestMe, TestMeWritingFeedback, TalkToMe (English help, settings sheet) |
 | `SearchField` | WritingChoose, Vocabulary, ProfilePreview |
