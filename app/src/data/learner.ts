@@ -1,0 +1,99 @@
+// The signed-in learner: their outbox, their saved rows and what a screen shows.
+
+import { openOutbox } from "./outbox";
+import { readAll, sender } from "./remote";
+import { EMPTY_VIEW, viewOf, type View } from "./rows";
+import { storedUserId, type Client } from "./supabase";
+
+type Snapshot = Parameters<typeof viewOf>[0] & {
+  unsent: Parameters<typeof viewOf>[1];
+};
+
+let userId: string | null = null;
+let learner: ReturnType<typeof start> | null = null;
+let view = EMPTY_VIEW;
+const listeners = new Set<() => void>();
+
+function show(next: View) {
+  view = next;
+  for (const listener of listeners) listener();
+}
+
+async function start(client: Client, id: string) {
+  const outbox = await openOutbox(id, sender(client));
+  const reload = async () => {
+    const { unsent, ...saved } = (await outbox.snapshot()) as Snapshot;
+    if (userId === id) show(viewOf(saved, unsent));
+  };
+  // Closing the outbox makes a reload that is under way fail; nothing is lost.
+  const quietly = (work: Promise<void>) => void work.catch(() => undefined);
+  const refresh = () => {
+    quietly(outbox.replace((signal) => readAll(client, id, signal)));
+    void outbox.flush();
+  };
+  outbox.subscribe(() => {
+    // Another tab wiped this user's data.
+    if (!outbox.closed) quietly(reload());
+    else if (userId === id) show(EMPTY_VIEW);
+  });
+  // Aborting releases the listener, however late the close comes.
+  const listening = new AbortController();
+  addEventListener("online", refresh, { signal: listening.signal });
+  await reload();
+  refresh();
+  return {
+    outbox,
+    refresh,
+    close() {
+      listening.abort();
+      outbox.close();
+    },
+  };
+}
+
+// Opens and closes the learner as people sign in and out, also in another tab.
+export function followSession(client: Client): () => void {
+  const follow = (next: string | null) => {
+    if (next === userId) {
+      // A renewed token or a tab coming back: a good moment to catch up.
+      void learner?.then((l) => {
+        l.refresh();
+      });
+      return;
+    }
+    void learner?.then((l) => {
+      l.close();
+    });
+    userId = next;
+    learner = next === null ? null : start(client, next);
+    show(EMPTY_VIEW);
+  };
+  // At once, so that the app opens offline without waiting for the session.
+  follow(storedUserId());
+  // The callback must not await Supabase, which would deadlock; `follow` does
+  // not. No session is not always signed out: one that could not be renewed,
+  // offline perhaps, is still kept, so the learner carries on and their writes
+  // wait for a token. Signing out removes it.
+  const { data } = client.auth.onAuthStateChange((_event, session) => {
+    follow(session?.user.id ?? storedUserId());
+  });
+  return () => {
+    data.subscription.unsubscribe();
+    follow(null);
+  };
+}
+
+// The learner signed in at the moment of the call, so a write made on their
+// screen is theirs even if the session changes before it is stored.
+export function currentLearner() {
+  if (!learner) throw new Error("nobody is signed in");
+  return learner;
+}
+
+export const currentView = () => view;
+export const currentUserId = () => userId;
+
+export function subscribeView(listener: () => void): () => void {
+  listeners.add(listener);
+  return () => listeners.delete(listener);
+}
