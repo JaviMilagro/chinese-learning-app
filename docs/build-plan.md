@@ -73,7 +73,7 @@ One owner per flow that crosses sections. The owner writes its end-to-end test.
 
 ## Phase 2 briefs
 
-- **Platform:** move `docs/contracts/schema.sql` to `supabase/migrations/0001_init.sql`, and `schema_test.py` beside it into CI. Test it on a real Supabase project; so far it has only run on plain Postgres 16 with a stand-in for Supabase's users and roles. Then the `server/` base: token check, error shape, caps.
+- **Platform:** the schema is `supabase/migrations/` (first file `0001_init.sql`), tested in CI by `supabase/tests/schema_test.py`. Test it on a real Supabase project; so far it has only run on plain Postgres 16 with a stand-in for Supabase's users and roles. Then the `server/` base: token check, error shape, caps.
 - **App core:** `app/` with the tooling in `docs/code-standards.md` §3, `lib/` with its tests, the components `docs/contracts/app.md` lists for the pilot, the outbox, and sign-in (Google and email link) with a bare screen that Account replaces.
 - **Content:** schemas first, then the word export, because the pilot waits for it. Then characters (48 need a reading), clips, topics and exam formats.
 
