@@ -11,13 +11,13 @@ import os
 import sys
 import tempfile
 import time
-from pathlib import Path
 from typing import Any
 
 import psycopg
 from psycopg.conninfo import conninfo_to_dict
 
-here = Path(__file__).parent
+from migrate import local_database, migrate
+
 url = os.environ.get("SUPABASE_TEST_DB_URL")
 if url:
     # This test creates and deletes users: never point it at a real project.
@@ -27,25 +27,14 @@ if url:
     if db.execute("select 1 from pg_tables where schemaname='public'").fetchone():
         sys.exit("SUPABASE_TEST_DB_URL must be an empty database")
 else:
-    import pgserver
-
     tmp = tempfile.TemporaryDirectory(ignore_cleanup_errors=True)
-    srv = pgserver.get_server(tmp.name)
-    with psycopg.connect(srv.get_uri(), autocommit=True) as c:
-        c.execute("create database t encoding 'UTF8' template template0")
-    db = psycopg.connect(srv.get_uri(), dbname="t", autocommit=True, client_encoding="utf8")
-    db.execute((here / "stand_in.sql").read_text(encoding="utf-8"))
+    srv, address = local_database(tmp.name)
+    db = psycopg.connect(address, autocommit=True)
     db.execute("set role migrator")
 
-has_cron = bool(db.execute("select 1 from pg_available_extensions where name='pg_cron'").fetchone())
+has_cron = migrate(db)
 if url and not has_cron:
     sys.exit("the Supabase image must offer pg_cron")
-for migration in sorted((here.parent / "migrations").glob("*.sql")):
-    sql = migration.read_text(encoding="utf-8")
-    if "pg_cron" in sql and "create extension" in sql and not has_cron:
-        print("SKIP", migration.name, "(no pg_cron on this server; CI tests it on Supabase's image)")
-        continue
-    db.execute(sql)
 A, B = "00000000-0000-0000-0000-00000000000a", "00000000-0000-0000-0000-00000000000b"
 db.execute("insert into auth.users (id) values (%s),(%s)", (A, B))
 fails = 0
@@ -359,6 +348,16 @@ check(
     [s("select use_ai(%s,'writing_check',%s,3)", (A, n))[0][0] for n in (2, 1, 1, 4)],
     [True, True, False, False],
 )
+# giving back (0003)
+day = s("select reserve_ai(%s,'tts_characters',300,500)", (A,))[0][0]
+check("reserve answers the day", day, one("select (now() at time zone 'utc')::date"))
+check("reserve over the cap", s("select reserve_ai(%s,'tts_characters',201,500)", (A,)), [(None,)])
+used = "select units from ai_usage where user_id=%s and feature='tts_characters'"
+for units, days_earlier, left_over in ((100, 0, 200), (-50, 0, 200), (100, 1, 200), (999, 0, 0)):
+    s("select return_ai(%s,'tts_characters',%s,%s::date - %s::int)", (A, units, day, days_earlier))
+    check(f"give back {units}, {days_earlier} days earlier", one(used, (A,)), left_over)
+for call in ("reserve_ai(%s,'tts_characters',1,500)", "return_ai(%s,'tts_characters',1,current_date)"):
+    denied("client calls " + call.split("(")[0], "authenticated", A, "select " + call, (A,), "permission denied")
 denied(
     "client reserves usage",
     "authenticated",

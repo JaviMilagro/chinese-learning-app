@@ -11,6 +11,7 @@ from pydantic import BaseModel, ValidationError
 
 from app.errors import ERRORS, ApiError, Code
 from app.settings import Settings
+from tests.conftest import KEY, URL
 
 CONTRACT = Path(__file__).parents[2] / "docs" / "contracts" / "api.md"
 
@@ -84,9 +85,16 @@ def test_health_says_nothing_else(client: TestClient) -> None:
 @pytest.mark.parametrize("url", ["", "http://project.supabase.co", "https://a.supabase.co/rest/v1", "a.supabase.co"])
 def test_a_wrong_project_url_stops_the_start(url: str) -> None:
     with pytest.raises(ValidationError):
-        Settings(_env_file=None, supabase_url=url)
+        Settings(_env_file=None, supabase_url=url, supabase_secret_key=KEY)
+
+
+@pytest.mark.parametrize("key", ["", "sb_publishable_abc", "eyJhbGciOiJIUzI1NiJ9.e30.x"])
+def test_only_a_secret_key_starts_and_is_not_repeated(key: str) -> None:
+    with pytest.raises(ValidationError) as error:
+        Settings(_env_file=None, supabase_url=URL, supabase_secret_key=key)
+    assert not key or key not in str(error.value)
 
 
 def test_a_trailing_slash_is_dropped() -> None:
-    settings = Settings(_env_file=None, supabase_url="https://a.supabase.co/")
+    settings = Settings(_env_file=None, supabase_url="https://a.supabase.co/", supabase_secret_key=KEY)
     assert settings.supabase_url == "https://a.supabase.co"

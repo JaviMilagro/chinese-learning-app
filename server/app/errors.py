@@ -48,6 +48,13 @@ class ApiError(Exception):
         self.resets_at = resets_at
 
 
+class ProviderError(ApiError):
+    """ElevenLabs or the AI model failed. A service raises it, and a reservation in progress is given back."""
+
+    def __init__(self) -> None:
+        super().__init__(Code.PROVIDER_UNAVAILABLE)
+
+
 def error_response(code: Code, resets_at: datetime | None = None) -> JSONResponse:
     status, message = ERRORS[code]
     error = {"code": code.value, "message": message}

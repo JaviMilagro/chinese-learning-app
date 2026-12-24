@@ -3,7 +3,7 @@
 from pathlib import Path
 from urllib.parse import urlsplit
 
-from pydantic import field_validator
+from pydantic import SecretStr, field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -17,6 +17,23 @@ class Settings(BaseSettings):
     )
 
     supabase_url: str
+    # Bypasses row-level security: it stays on the server.
+    supabase_secret_key: SecretStr
+
+    # Per learner and day (docs/contracts/api.md, Caps). Named cap_<the feature in ai_usage>.
+    cap_talk_seconds: int = 600
+    cap_writing_check: int = 20
+    cap_mock_marking: int = 2
+    cap_speaking_feedback: int = 3
+    cap_tts_characters: int = 1000
+
+    @field_validator("supabase_secret_key")
+    @classmethod
+    def secret_key(cls, value: SecretStr) -> SecretStr:
+        # The publishable key sits next to it in the dashboard, and would only fail at the first request.
+        if not value.get_secret_value().startswith("sb_secret_"):
+            raise ValueError("must be a secret key, which starts with sb_secret_")
+        return value
 
     @field_validator("supabase_url")
     @classmethod
