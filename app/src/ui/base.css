@@ -1,0 +1,48 @@
+/* The brush font only draws the large characters behind a screen, so only the
+   file that holds them (写 and 词) is taken. */
+@font-face {
+  font-family: "Ma Shan Zheng";
+  font-display: swap;
+  src: url("@fontsource/ma-shan-zheng/files/ma-shan-zheng-115-400-normal.woff2")
+    format("woff2");
+}
+
+:root {
+  --font-body: "Inter Variable", "Noto Sans SC Variable", system-ui, sans-serif;
+  --font-title: "Space Grotesk Variable", var(--font-body);
+  --font-chinese: "Noto Sans SC Variable", sans-serif;
+  --font-brush: "Ma Shan Zheng", "Noto Sans SC Variable", serif;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--page);
+  color: var(--text);
+  font-family: var(--font-body);
+}
+
+button,
+input {
+  font: inherit;
+  color: inherit;
+}
+
+:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}
