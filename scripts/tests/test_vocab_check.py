@@ -5,40 +5,48 @@ usage: python3 scripts/tests/test_vocab_check.py   (exit 1 on any failure)
 The cards here are written for the tests; only the HSK lists in data/hsk/2025/ are read.
 """
 
-import json, os, sys, tempfile, unicodedata
+import json
+import os
+import sys
+import tempfile
+import unicodedata
+from typing import Any
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 import vocab_check as V  # noqa: E402
 
-FAILS = []
+sys.stdout.reconfigure(encoding="utf-8")  # type: ignore[union-attr]
+FAILS: list[str] = []
 
 
-def expect(name, cond, detail=""):
+def expect(name: str, cond: object, detail: str = "") -> None:
     if not cond:
-        FAILS.append("%s %s" % (name, detail))
-    print("%s %s" % ("ok  " if cond else "FAIL", name))
+        FAILS.append(f"{name} {detail}")
+    print(f"{'ok  ' if cond else 'FAIL'} {name}")
 
 
-def pinyin_errors(before, word, after, py):
-    """Errors and warnings of the pinyin check alone for the sentence before + word + after read as py."""
-    errors, warns = [], []
+def pinyin_errors(before: str, word: str, after: str, py: str) -> tuple[list[str], list[str]]:
+    """Errors and warnings of the pinyin check alone for the sentence before + word + after read as
+    py."""
+    errors: list[str] = []
+    warns: list[str] = []
     V.check_pinyin(
         {"word": word, "exBefore": before, "exAfter": after, "exPinyin": py}, errors, warns
     )
     return errors, warns
 
 
-def accepts(name, before, word, after, py):
+def accepts(name: str, before: str, word: str, after: str, py: str) -> None:
     errors, _ = pinyin_errors(before, word, after, py)
     expect(name, not errors, repr(errors))
 
 
-def rejects(name, before, word, after, py, needle=""):
+def rejects(name: str, before: str, word: str, after: str, py: str, needle: str = "") -> None:
     errors, _ = pinyin_errors(before, word, after, py)
     expect(name, any(needle in e for e in errors), repr(errors))
 
 
-def card(**kw):
+def card(**kw: Any) -> dict[str, Any]:
     """A valid HSK 1 card for 喝; keyword arguments replace fields."""
     c = {
         "word": "喝",
@@ -126,15 +134,16 @@ except Exception as e:  # noqa: BLE001
 saved = V.WORDS.get("嗯")
 V.WORDS["嗯"] = [(4, "q!x")]
 try:
-    errs = []
+    errs: list[str] = []
     opts = V.readings_for("嗯", errs)
     expect("unreadable dictionary reading is reported", opts == [] and errs, repr((opts, errs)))
 except Exception as e:  # noqa: BLE001
     expect("unreadable dictionary reading does not crash", False, repr(e))
 finally:
+    assert saved is not None
     V.WORDS["嗯"] = saved
 for t, py in (("ń", "ńg"), ("ň", "ňg"), ("ǹ", "ǹg"), ("ḿ", "ḿ")):
-    expect("tone letter %s read" % t, V.syl(py)[1] in (2, 3, 4), repr(V.syl(py)))
+    expect(f"tone letter {t} read", V.syl(py)[1] in (2, 3, 4), repr(V.syl(py)))
 
 # 谁 has two readings in one dictionary entry
 accepts("谁 shéi", "你是", "谁", "？", "Nǐ shì shéi?")
@@ -170,12 +179,10 @@ expect(
 # check_files: returns (cards, errors), checks uniqueness across files, prints nothing by default
 with tempfile.TemporaryDirectory() as d:
     a, b = os.path.join(d, "a.json"), os.path.join(d, "b.json")
-    json.dump([card()], open(a, "w", encoding="utf-8"), ensure_ascii=False)
-    json.dump(
-        [card(), card(exPinyin="Wǒ xiǎng hè chá.", exAfter="茶吗？")],
-        open(b, "w", encoding="utf-8"),
-        ensure_ascii=False,
-    )
+    bad = card(exPinyin="Wǒ xiǎng hè chá.", exAfter="茶吗？")
+    for path, batch in ((a, [card()]), (b, [card(), bad])):
+        with open(path, "w", encoding="utf-8") as fh:
+            json.dump(batch, fh, ensure_ascii=False)
     cards, errors = V.check_files([a])
     expect("check_files: one valid file", len(cards) == 1 and errors == [], repr(errors))
     cards, errors = V.check_files([a, b])
@@ -190,5 +197,5 @@ with tempfile.TemporaryDirectory() as d:
         repr(errors),
     )
 
-print("%d failed" % len(FAILS) if FAILS else "all passed")
+print(f"{len(FAILS)} failed" if FAILS else "all passed")
 sys.exit(1 if FAILS else 0)

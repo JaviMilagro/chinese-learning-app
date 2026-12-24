@@ -1,3 +1,4 @@
+# ruff: noqa: E501 - the units are JavaScript source, kept line by line as the screens carry it
 """Shared units for the design prototypes (docs/code-standards.md §6): the pass-rule and score-tone block,
 and the session handoff (readSession / writeSession / watchSession) that carries a pick from one screen to the next.
 
@@ -13,7 +14,10 @@ variable with the same name is not a call), plus the units those units call. The
 of the script, because tables like EXAM_PASS can be read by top-level code before the component.
 """
 
-import glob, os, re, sys
+import glob
+import os
+import re
+import sys
 
 UNITS = [
     (
@@ -439,19 +443,19 @@ function watchSession(key, onChange) {
 # live in scripts/units/<section>.js, one master per unit, each starting with a line `// @unit NAME`.
 UNIT_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "units")
 for _path in sorted(glob.glob(os.path.join(UNIT_DIR, "*.js"))):
-    for _chunk in re.split(r"^// @unit ", open(_path, encoding="utf-8").read(), flags=re.M)[1:]:
+    with open(_path, encoding="utf-8") as _file:
+        _text = _file.read()
+    for _chunk in re.split(r"^// @unit ", _text, flags=re.M)[1:]:
         _name, _body = _chunk.split("\n", 1)
         UNITS.append((_name.strip(), _body.rstrip("\n") + "\n"))
 NAMES = [n for n, _ in UNITS]
 assert len(NAMES) == len(set(NAMES)), "duplicate shared unit name"
 for _name, _body in UNITS:
     # A unit's name is an identifier; UPPER_CASE units are tables declared with var, the others functions.
-    assert re.fullmatch(r"[A-Za-z_$][\w$]*", _name), "bad @unit name: %r" % _name
+    assert re.fullmatch(r"[A-Za-z_$][\w$]*", _name), f"bad @unit name: {_name!r}"
     _decl = (r"^var " if _name == _name.upper() else r"^function ") + re.escape(_name) + r"\b"
-    assert re.search(_decl, _body, re.M), "unit %s does not declare itself as a %s" % (
-        _name,
-        "var" if _name == _name.upper() else "function",
-    )
+    _kind = "var" if _name == _name.upper() else "function"
+    assert re.search(_decl, _body, re.M), f"unit {_name} does not declare itself as a {_kind}"
 # Retired unit names (merged into another unit or deleted): any declaration of them is stripped on sync.
 RETIRED = [
     "VOCAB_SAVED_WORDS",
@@ -490,7 +494,7 @@ LEGACY = [
 ]
 
 
-def decl_end(code, start):
+def decl_end(code: str, start: int) -> int:
     """Index just past the top-level declaration that starts at `start`: a function ends at its closing brace,
     a var at the first ; outside brackets (or, with no ;, where the next top-level statement starts). Strings,
     comments and regex literals are skipped. Raises if the end cannot be found, rather than delete the rest."""
@@ -537,17 +541,15 @@ def decl_end(code, start):
             return i + 1  # a var with no ';' ends where the next top-level statement starts
         i += 1
     if quote or depth:
+        still = {"/*": "comment", "/": "regex"}.get(quote or "", "string" if quote else "bracket")
         raise ValueError(
-            "Cannot find where the declaration at %r ends (open %s); fix it by hand."
-            % (
-                code[start : start + 40],
-                {"/*": "comment", "/": "regex"}.get(quote, "string" if quote else "bracket"),
-            )
+            f"Cannot find where the declaration at {code[start : start + 40]!r} ends "
+            f"(open {still}); fix it by hand."
         )
     return len(code)
 
 
-def starts_statement(code, start, nl):
+def starts_statement(code: str, start: int, nl: int) -> bool:
     """Whether the column-0 line after the newline at `nl` starts a new statement, rather than continuing the
     expression of the `var` that starts at `start` (a line starting or a line ending with an operator continues it)."""
     nxt = code[nl + 1 : nl + 2]
@@ -561,7 +563,7 @@ def starts_statement(code, start, nl):
 REGEX_BEFORE = re.compile(r"(?:[=(,:\[!&|?{};+\-*%<>~^]|\breturn|\btypeof)\s*$")
 
 
-def regex_end(code, i):
+def regex_end(code: str, i: int) -> int:
     """Index just past the regex literal that starts at code[i] == '/' (with its flags), or -1."""
     j, in_class = i + 1, False
     while j < len(code) and code[j] != "\n":
@@ -582,7 +584,7 @@ def regex_end(code, i):
     return -1
 
 
-def strip(code):
+def strip(code: str) -> str:
     """The script without any copy of a shared unit: the current master text, a legacy shape, and any other top-level
     declaration of a unit's name (an older master or a hand copy) together with the comment block right above it (a
     heading meant for the code below must be separated from a copy by a blank line)."""
@@ -611,7 +613,7 @@ TEMPLATE_EXPR = re.compile(r"\$\{([^}]*)\}")
 STRINGS = re.compile(r"'(?:\\.|[^'\\\n])*'|\"(?:\\.|[^\"\\\n])*\"|`(?:\\.|[^`\\])*`")
 
 
-def code_only(code):
+def code_only(code: str) -> str:
     """The script without strings and comments: a name inside either is not a use, and '//' in a string is not a comment."""
     code = STRINGS.sub(
         lambda m: (
@@ -623,7 +625,7 @@ def code_only(code):
     return re.sub(r"//[^\n]*", "", code)
 
 
-def used(code, name):
+def used(code: str, name: str) -> bool:
     """UPPER_CASE units are tables, read as values; the others are functions, called. A property (a.NAME, a.name()),
     an object key ({ NAME: … }) or a declaration (function name) is not a use."""
     code = code_only(code)
@@ -645,9 +647,10 @@ def used(code, name):
     return False
 
 
-def synced(script):
+def synced(script: str) -> tuple[str, set[str]]:
     code = strip(script)
-    include, changed = set(), True
+    include: set[str] = set()
+    changed = True
     while changed:
         changed = False
         body = code + "".join(u for n, u in UNITS if n in include)
@@ -670,7 +673,7 @@ ANY_DECL = re.compile(
 )
 
 
-def shadowed(script):
+def shadowed(script: str) -> list[str]:
     """Shared unit names a screen declares besides its synced master: a copy inside a function or class (a local
     var, a method), an indented one, or a second top-level one. One column-0 declaration that is not the current
     master is an older master and is replaced on sync, so it is not reported."""
@@ -678,7 +681,8 @@ def shadowed(script):
     for _, unit in UNITS:
         code = code.replace(unit, "")
     code = code_only(code)
-    top, hits = {}, set()
+    top: dict[str, int] = {}
+    hits: set[str] = set()
     for m in ANY_DECL.finditer(code):
         n = m.group(1) or m.group(2) or m.group(3)
         if n not in NAMES and n not in RETIRED:
@@ -694,7 +698,7 @@ def shadowed(script):
     return sorted(hits)
 
 
-def stale_doc_names():
+def stale_doc_names() -> list[str]:
     """Retired unit names still written in the specs (docs/*.md; review and breaker reports keep history)."""
     docs = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "docs")
     hits = []
@@ -702,7 +706,8 @@ def stale_doc_names():
         base = os.path.basename(f)
         if re.search(r"report|fix-round", base):
             continue
-        text = open(f, encoding="utf-8").read()
+        with open(f, encoding="utf-8") as doc:
+            text = doc.read()
         for n in RETIRED:
             if re.search(r"(?<![\w$])" + re.escape(n) + r"(?![\w$])", text):
                 hits.append(base + " " + n)
@@ -716,13 +721,14 @@ LEVEL_WRITE = re.compile(
 )
 
 
-def main(args):
+def main(args: list[str]) -> None:
     check = "--check" in args
-    drift = []
-    copies = []
-    writers = []
+    drift: list[str] = []
+    copies: list[str] = []
+    writers: list[str] = []
     for path in [a for a in args if a != "--check"]:
-        s = open(path, encoding="utf-8").read()
+        with open(path, encoding="utf-8") as screen:
+            s = screen.read()
         m = re.search(r'(<script type="text/x-dc" data-dc-script[^>]*>)(.*?)(</script>)', s, re.S)
         if not m:
             continue
@@ -735,13 +741,14 @@ def main(args):
         try:
             new_script, include = synced(m.group(2))
         except ValueError as e:
-            sys.exit("%s: %s" % (path, e))
+            sys.exit(f"{path}: {e}")
         if new_script == m.group(2):
             continue
         if check:
             drift.append(path)
         else:
-            open(path, "w", encoding="utf-8").write(s[: m.start(2)] + new_script + s[m.end(2) :])
+            with open(path, "w", encoding="utf-8", newline="\n") as screen:
+                screen.write(s[: m.start(2)] + new_script + s[m.end(2) :])
             print(path.split("/")[-1], sorted(include, key=NAMES.index))
     stale = stale_doc_names() if check else []
     if stale:
@@ -762,4 +769,5 @@ def main(args):
 
 
 if __name__ == "__main__":
+    sys.stdout.reconfigure(encoding="utf-8")  # type: ignore[union-attr]
     main(sys.argv[1:])

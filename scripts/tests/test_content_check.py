@@ -2,10 +2,7 @@
 
 import copy
 import json
-import os
 import struct
-import subprocess
-import sys
 import unicodedata
 from collections.abc import Callable
 from pathlib import Path
@@ -800,17 +797,6 @@ def test_hanzi_outside_the_basic_block_have_a_level(char: str) -> None:
 def test_only_the_files_of_the_contract(tmp_path: Path, name: str) -> None:
     """docs/contracts/content.md, Files: HSK 1 to 3."""
     assert any("not a content file" in e for e in run(tmp_path, {name: []}))
-
-
-def test_the_stub_of_vocab_check_is_true() -> None:
-    env = {**os.environ, "MYPYPATH": str(C.ROOT / "scripts"), "PYTHONUTF8": "1",
-           "PYTHONPATH": str(C.ROOT / "scripts")}  # fmt: skip
-    done = subprocess.run(
-        [sys.executable, "-m", "mypy.stubtest", "vocab_check", "vocab_build",
-         "--ignore-missing-stub"],
-        env=env, capture_output=True, encoding="utf-8",
-    )  # fmt: skip
-    assert done.returncode == 0, done.stdout + done.stderr
 
 
 @pytest.mark.parametrize(

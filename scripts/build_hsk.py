@@ -14,7 +14,10 @@ import csv
 import html
 import json
 import re
+import sys
+from collections.abc import Iterable, Iterator
 from pathlib import Path
+from typing import Any
 
 ROOT = Path(__file__).resolve().parent.parent
 RAW = ROOT / "data" / "hsk" / "raw"
@@ -32,21 +35,25 @@ NOISE = re.compile(
 )
 
 
-def clean(text):
+# a word, character or grammar entry as written to the JSON files
+Entry = dict[str, Any]
+
+
+def clean(text: str) -> str:
     return html.unescape(TAG.sub("", text)).strip()
 
 
-def norm(pinyin):
+def norm(pinyin: str) -> str:
     """Compare readings ignoring spaces, hyphens, apostrophes and stray tone digits."""
     return re.sub(r"[\s\d'’-]", "", pinyin)
 
 
-def to_level(text):
+def to_level(text: str) -> int:
     text = text.strip()
     return 7 if text.startswith("7") else int(text)
 
 
-def parse_level(cell):
+def parse_level(cell: str) -> tuple[int, list[int]]:
     """'2（6）' -> (2, [6]); '1（2）（4）' -> (1, [2, 4]); '7-9' -> (7, [])."""
     m = re.match(r"\s*(\d+(?:-\d+)?)", cell)
     if not m:
@@ -60,9 +67,10 @@ def parse_level(cell):
     return to_level(m.group(1)), extra
 
 
-def split_items(items):
+def split_items(items: list[str]) -> tuple[list[str], list[str]]:
     """Separate CC-CEDICT 'CL:' entries (measure words) from real meanings."""
-    meanings, measure = [], []
+    meanings: list[str] = []
+    measure: list[str] = []
     for it in items:
         if it.startswith("CL:"):
             measure += [w for w in CL.findall(it) if w not in measure]
@@ -71,23 +79,23 @@ def split_items(items):
     return meanings, measure
 
 
-def read_2025(suffix):
+def read_2025(suffix: str) -> Iterator[Entry]:
     path = RAW / "2025" / f"hsk{suffix}.tsv"
-    for n, row in enumerate(
-        csv.reader(open(path, encoding="utf-8"), delimiter="\t", quoting=csv.QUOTE_NONE), 1
-    ):
+    with open(path, encoding="utf-8") as tsv:
+        rows = list(csv.reader(tsv, delimiter="\t", quoting=csv.QUOTE_NONE))
+    for n, row in enumerate(rows, 1):
         if len(row) < 8 or row[0].startswith("#"):
             continue
         word, _trad, pinyin, _zhuyin, lvl, pos, freq, body = row[:8]
         # body = several CC-CEDICT entries, each: pinyin span + <ul>…</ul>
         senses = re.findall(r'class="pinYinWrapper">(.*?)<ul>(.*?)</ul>', body, re.S)
-        wanted, fallback = [], []
+        wanted: list[str] = []
+        fallback: list[str] = []
         for py, ul in senses:
             items = [clean(x) for x in LI.findall(ul)]
             fallback += items
-            if norm(clean(py)) == norm(
-                pinyin
-            ):  # same reading; case kept so surnames (Huā) are skipped
+            # same reading; case kept so surnames (Huā) are skipped
+            if norm(clean(py)) == norm(pinyin):
                 wanted += items
         meanings, measure = split_items(wanted)
         if not meanings:  # e.g. 血 xiě only says "see 血[xue4]": use every reading
@@ -110,13 +118,13 @@ def read_2025(suffix):
         }
 
 
-def merge(entries_by_file):
+def merge(entries_by_file: Iterable[tuple[int, Entry]]) -> list[Entry]:
     """One entry per (word, reading), filed under the lowest level that introduces it.
 
     The source lists a word again in every level that adds a sense (好 hǎo is in HSK 1, 2
     and 4); different readings stay separate entries (还 hái HSK 1, 还 huán HSK 3).
     """
-    merged = {}
+    merged: dict[tuple[str, str], tuple[Entry, set[int]]] = {}
     for file_level, entry in entries_by_file:
         key = (entry["word"], norm(entry["pinyin"]))
         levels = {file_level, entry["level"], *entry["alsoInLevels"]}
@@ -135,35 +143,41 @@ def merge(entries_by_file):
     return result
 
 
-def official_counts():
-    """Cumulative size of the official 2025 word list (homographs numbered separately, e.g. 花1, 花2)."""
-    total, counts = 0, {}
+def official_counts() -> dict[int, int]:
+    """Cumulative size of the official 2025 word list (homographs numbered separately,
+    e.g. 花1, 花2)."""
+    total = 0
+    counts: dict[int, int] = {}
     for suffix, level in FILES.items():
-        total += sum(
-            1
-            for line in open(RAW / "2025-words" / f"hsk{suffix}.txt", encoding="utf-8")
-            if line.strip()
-        )
+        words = (RAW / "2025-words" / f"hsk{suffix}.txt").read_text(encoding="utf-8")
+        total += sum(1 for line in words.split("\n") if line.strip())
         counts[level] = total
     return counts
 
 
-def handwriting_counts(characters):
-    """Characters written by hand at each level. HSK 1 has no list of its own: it shares the one of HSK 1–2."""
+def handwriting_counts(characters: list[Entry]) -> dict[int, int]:
+    """Characters written by hand at each level. HSK 1 has no list of its own: it shares the one of
+    HSK 1–2."""
     return {
         level: sum(c["handwriteLevel"] == max(level, 2) for c in characters)
         for level in FILES.values()
     }
 
 
-def write(version, entries, official=None, handwriting=None):
+def write(
+    version: str,
+    entries: list[Entry],
+    official: dict[int, int] | None = None,
+    handwriting: dict[int, int] | None = None,
+) -> list[Entry]:
     folder = OUT / version
     folder.mkdir(parents=True, exist_ok=True)
-    levels, cumulative = [], 0
+    levels: list[Entry] = []
+    cumulative = 0
     for suffix, level in FILES.items():
         rows = [e for e in entries if e["level"] == level]
         (folder / f"hsk{suffix}.json").write_text(
-            json.dumps(rows, ensure_ascii=False, indent=1) + "\n", encoding="utf-8"
+            json.dumps(rows, ensure_ascii=False, indent=1) + "\n", encoding="utf-8", newline="\n"
         )
         cumulative += len(rows)
         info = {
@@ -179,31 +193,30 @@ def write(version, entries, official=None, handwriting=None):
             info["handwritingCharacters"] = handwriting[level]
         levels.append(info)
     (folder / "levels.json").write_text(
-        json.dumps(levels, ensure_ascii=False, indent=1) + "\n", encoding="utf-8"
+        json.dumps(levels, ensure_ascii=False, indent=1) + "\n", encoding="utf-8", newline="\n"
     )
     return levels
 
 
-def hanzi_list(name):
-    return [
-        c for c in open(RAW / "2025-hanzi" / name, encoding="utf-8").read() if "㐀" <= c <= "鿿"
-    ]
+def hanzi_list(name: str) -> list[str]:
+    text = (RAW / "2025-hanzi" / name).read_text(encoding="utf-8")
+    return [c for c in text if "㐀" <= c <= "鿿"]
 
 
-def build_characters(words):
+def build_characters(words: list[Entry]) -> list[Entry]:
     """Characters of the 2025 syllabus: when each is to be recognised and when handwritten.
 
     The syllabus lists handwriting for HSK 1–2 together, so those characters get
     handwriteLevel 2. Readings come from the character's own entries in the word list
     (most common first); characters that are never a word on their own have none yet.
     """
-    single = {}
+    single: dict[str, list[Entry]] = {}
     for e in sorted(words, key=lambda e: (e["level"], -(e.get("frequency") or 0))):
         if len(e["word"]) == 1:
             single.setdefault(e["word"], []).append(
                 {"pinyin": e["pinyin"], "level": e["level"], "meanings": e["meanings"][:5]}
             )
-    chars = {}
+    chars: dict[str, Entry] = {}
     for suffix, level in FILES.items():
         for c in hanzi_list(f"recognition{suffix}.txt"):
             chars.setdefault(c, {"char": c, "level": level, "handwriteLevel": None})
@@ -212,7 +225,7 @@ def build_characters(words):
             if c not in chars:
                 raise ValueError(f"handwritten character {c} is missing from the recognition lists")
             chars[c]["handwriteLevel"] = chars[c]["handwriteLevel"] or level
-    examples = {}
+    examples: dict[str, list[Entry]] = {}
     for e in sorted(words, key=lambda e: (e["level"], -(e.get("frequency") or 0))):
         for c in set(e["word"]):
             if c in chars and len(examples.setdefault(c, [])) < 3 and len(e["word"]) > 1:
@@ -236,7 +249,7 @@ def build_characters(words):
     return list(chars.values())
 
 
-def build_grammar():
+def build_grammar() -> list[Entry]:
     """Grammar points of the 2025 syllabus, with a stable id per level and position."""
     points = []
     for suffix, level in FILES.items():
@@ -256,19 +269,20 @@ def build_grammar():
     return points
 
 
-def main():
+def main() -> None:
     words_2025 = merge((level, e) for suffix, level in FILES.items() for e in read_2025(suffix))
     characters = build_characters(words_2025)
     levels = write("2025", words_2025, official_counts(), handwriting_counts(characters))
     empty = sum(1 for e in words_2025 if not e["meanings"])
-    print("2025", [(l["label"], l["entries"]) for l in levels], "no meaning:", empty)
+    print("2025", [(row["label"], row["entries"]) for row in levels], "no meaning:", empty)
 
     for name, rows in (("characters.json", characters), ("grammar.json", build_grammar())):
         (OUT / "2025" / name).write_text(
-            json.dumps(rows, ensure_ascii=False, indent=1) + "\n", encoding="utf-8"
+            json.dumps(rows, ensure_ascii=False, indent=1) + "\n", encoding="utf-8", newline="\n"
         )
         print(name, len(rows))
 
 
 if __name__ == "__main__":
+    sys.stdout.reconfigure(encoding="utf-8")  # type: ignore[union-attr]
     main()

@@ -19,6 +19,11 @@ python_version = "3.12"
 mypy_path = "scripts"
 files = ["scripts"]
 
+# audio_cut.py runs on a Mac with numpy installed, which CI does not need
+[[tool.mypy.overrides]]
+module = "numpy"
+ignore_missing_imports = true
+
 [tool.pytest.ini_options]
 pythonpath = ["."]
 testpaths = ["tests"]
