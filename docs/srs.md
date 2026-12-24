@@ -12,8 +12,10 @@ One rule for every item the app schedules: characters in Writing, words in Vocab
 | `lapses` | 0 | Times rated Again after being learned (an item is *learned* when `reps ≥ 1` before the rating) |
 | `startedAt` | none | When the learner added the item to review or first rated it. None = saved, not studied yet |
 | `lastRating` | none | The last rating. Again or Hard keeps the item in the mistakes list |
-| `lastReviewedAt` | none | When it was last rated |
-| `dueAt` | none | When it is due: the start of the learner's local day, `intervalDays` days after the day of the review. "Tomorrow" is therefore due from midnight, not 24 hours later |
+| `lastReviewedAt` | none | When it was last rated. It never goes back: a phone whose clock is behind the stored time keeps that time |
+| `dueAt` | none | When it is due: the start of the learner's local day, `intervalDays` days after the day of the review. "Tomorrow" is therefore due from midnight, not 24 hours later. It is a fixed moment: after travelling, an item is still due at the moment it was scheduled for |
+
+`docs/vocabulary.md` (Due-date wording) says how a due date is worded.
 
 ### Status
 
@@ -54,7 +56,7 @@ An item is **mastered** once `intervalDays ≥ 21`. A mastered item rated Again 
 
 ## How each section picks the rating
 
-- **Vocabulary:** the learner rates themselves. A card rated Again is also shown again later in the same session (after 3 more cards); that does not change its schedule.
+- **Vocabulary:** the learner rates themselves. A card rated Again is also shown again later in the same session (after 3 more cards, or last when fewer are left); that does not change its schedule: a repeated card is not rescheduled, and every button on it keeps “Tomorrow”.
 - **Writing:** the app rates from what happened, so mistakes in Recall can't be undone by tapping Start over (they add up).
   - Again: tapped "I don't remember", or 5 or more Recall mistakes.
   - Hard: 3–4 Recall mistakes, or 1–2 Recall mistakes when Trace needed help.
@@ -65,9 +67,9 @@ An item is **mastered** once `intervalDays ≥ 21`. A mastered item rated Again 
   - Again: 1 or more missed questions.
   - Hard: all correct, but the English transcript was revealed before answering.
   - Good: all correct with at most hanzi or pinyin hints, or at the slow speed.
-  - Easy: all correct at normal speed with the transcript hidden, or in Exam conditions.
+  - Easy: all correct at normal speed with the transcript hidden. Exam conditions need no rule of their own: they lock the speed at normal and the transcript until the plays finish, and a hint revealed afterwards counts like any other.
 - **Vocabulary Learn:** "Already know" rates the new word Easy (4 days, `ease` 2.65). "Add to review" records no rating: the word stays unrated (`reps = 0`, `intervalDays = 0`, `ease` 2.5), gets its `startedAt`, and is first shown in Review tomorrow (`dueAt`).
 - **Saved from Test Me or Talk To Me:** words go to Vocabulary's Saved list and characters to Writing's mistakes list, with no `startedAt` and no due date until the learner studies them there. Saving an item the learner already has marks it as saved and keeps its schedule. Missed grammar, sentence, reading and listening questions are not scheduled: they go to Test Me's Retest list (`docs/test-me.md` §5.4).
 - **Vocabulary Word quiz:** practice, not a review, so it records no rating. When a round is completed (the results screen opens), each missed word is pulled forward to `dueAt = now` (unless it is already due); leaving mid-round writes nothing; `reps`, `intervalDays`, `ease` and `lapses` stay as they are, and the next real review rates it as usual. A correct answer changes nothing. The quiz only uses words the learner has already met, so an unseen word is never quizzed and never scheduled by it.
 
-Items rated Again or Hard go into that section's "mistakes" list until they are next rated Good or Easy. In Writing, a character saved from Test Me is in the list from the start, until its first rating.
+Items rated Again or Hard go into that section's "mistakes" list until they are next rated Good or Easy. In Writing, a character saved from Test Me is in the list from the start, until its first rating; the Writing screen adds those, because the schedule does not record where an item came from.

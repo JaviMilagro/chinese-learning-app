@@ -91,7 +91,7 @@ All three playback screens (`ListeningPlayer`, `ListeningQuiz`, `ListeningReview
   - **Again** (also added to `Review missed clips`): 1 or more missed questions.
   - **Hard**: all questions correct, but English transcript (`Layer 3`) was revealed before answering.
   - **Good**: all questions correct with at most Hanzi/Pinyin hints (`Layer 1–2`) or `0.75×` speed.
-  - **Easy**: all questions correct at `1×` speed with transcript hidden (`Layer 0`) or in Exam conditions.
+  - **Easy**: all questions correct at `1×` speed with transcript hidden (`Layer 0`). Exam conditions lock both until the plays finish and need no rule of their own; a hint revealed afterwards counts like any other.
 
 ---
 
