@@ -24,7 +24,7 @@ dev = [
 [tool.uv]
 package = false
 
-# Also covers supabase/tests, which the server job checks.
+# Also covers supabase/, which the server job checks.
 [tool.ruff]
 line-length = 120
 target-version = "py312"
@@ -33,17 +33,17 @@ target-version = "py312"
 select = ["E", "F", "I", "B", "UP", "SIM"]
 
 [tool.ruff.lint.isort]
-known-first-party = ["app", "migrate"]
+known-first-party = ["app", "migrate", "check_project"]
 
 [tool.mypy]
 strict = true
 python_version = "3.12"
 plugins = ["pydantic.mypy"]
-files = ["app", "tests", "../supabase/tests"]
-mypy_path = "../supabase/tests"
+files = ["app", "tests", "../supabase/tests", "../supabase/check_project.py"]
+mypy_path = "../supabase/tests:../supabase"
 
 [tool.pytest.ini_options]
-pythonpath = [".", "../supabase/tests"]
+pythonpath = [".", "../supabase/tests", "../supabase"]
 testpaths = ["tests"]
 
 [[tool.mypy.overrides]]

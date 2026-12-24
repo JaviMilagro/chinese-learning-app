@@ -451,12 +451,27 @@ check(
         ]
     ),
 )
+# supabase/check_project.py compares a real project with this file. After a change to the schema, write it again with
+# WRITE_ACCESS_RULES=1; Supabase's own image proves it in CI.
+report = [line for (line,) in run("service_role", None, "select * from public.access_report()")]
+rules_file = Path(__file__).parents[1] / "access_rules.txt"
+if os.environ.get("WRITE_ACCESS_RULES"):
+    rules_file.write_text("".join(f"{line}\n" for line in report), encoding="utf-8", newline="\n")
+listed = rules_file.read_text(encoding="utf-8").splitlines()
+check("access rules not in access_rules.txt", sorted(set(report) - set(listed)), [])
+check("access_rules.txt lines not in the database", sorted(set(listed) - set(report)), [])
+denied("a learner reads the rules", "authenticated", A, "select * from public.access_report()", why="permission denied")
+
 # docs/architecture.md, Privacy
-# hourly clean-up (0002): the job exists, and pg_cron really runs it
+job = "select schedule, command, active from cron.job where jobname='purge-expired-talks'"
+command = "select public.purge_expired_talks()"
+check("hourly clean-up scheduled", db.execute(job).fetchall(), [("0 * * * *", command, True)])
+# what supabase/check_project.py asks; only the server may
+status = "select schedule, command, active, hours_scheduled < 1 from public.purge_job()"
+check("the server reads the job", run("service_role", None, status), [("0 * * * *", command, True, True)])
+denied("a learner reads the job", "authenticated", A, "select * from public.purge_job()", why="permission denied")
+# hourly clean-up (0002): pg_cron really runs it
 if has_cron:
-    job = "select schedule, command, active from cron.job where jobname='purge-expired-talks'"
-    command = "select public.purge_expired_talks()"
-    check("hourly clean-up scheduled", db.execute(job).fetchall(), [("0 * * * *", command, True)])
     s(add_talk.format(f"{cutoff} - interval '1 hour'"), (A,))
     reschedule = "select cron.schedule('purge-expired-talks', %s, %s)"
     db.execute(reschedule, ("1 seconds", command))
@@ -467,6 +482,8 @@ if has_cron:
     db.execute(reschedule, ("0 * * * *", command))
     check("the job deletes an old talk", one(old), 0)
     check("the job keeps the younger talks", one(young), 2)
+    last = "select last_status, hours_since_success < 1 from public.purge_job()"
+    check("the server reads the last run", run("service_role", None, last), [("succeeded", True)])
     check(
         "no cron for learners",
         db.execute(
