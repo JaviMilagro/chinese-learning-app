@@ -111,6 +111,7 @@ def test_every_core_word_comes_before_the_first_topic_word() -> None:
 def test_the_words_a_sentence_needs_come_early() -> None:
     ranks = {c["id"]: c["rank"] for c in BUILT[1]}
     assert ranks["是|shì"] <= 15 and ranks["不|bù"] <= 15
+    assert ranks["有|yǒu"] < 130 and ranks["很|hěn"] < 130
     assert max(ranks[i] for i in ("年|nián", "星期|xīngqī", "点|diǎn", "分钟|fēnzhōng")) < 130
 
 
@@ -231,6 +232,8 @@ def test_a_pair_with_the_same_gloss_needs_a_group() -> None:
     cards = [{"id": i, "word": i, "gloss": "small"} for i in ("a", "b")]
     assert len(W.gloss_errors(cards, [])) == 1
     assert W.gloss_errors(cards, [["a", "b"]]) == []
+    apart = [{**card, "level": level} for level, card in enumerate(cards, 1)]
+    assert len(W.gloss_errors(apart, [])) == 1
 
 
 @pytest.mark.parametrize(
