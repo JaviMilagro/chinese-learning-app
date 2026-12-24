@@ -17,6 +17,7 @@ import {
   type Kind,
   type ReviewUpdate,
   type SavedKind,
+  type QueuedFn,
   type SaveItem,
 } from "./rows";
 
@@ -36,7 +37,7 @@ const lastOfEach = <T>(items: T[], keyOf: (item: T) => string) => [
   ...new Map(items.map((item) => [keyOf(item), item])).values(),
 ];
 
-async function queue(write: Write): Promise<void> {
+async function queue(write: Write & { fn: QueuedFn }): Promise<void> {
   const { outbox } = await currentLearner();
   await outbox.add({ ...write, at: new Date().toISOString() });
 }

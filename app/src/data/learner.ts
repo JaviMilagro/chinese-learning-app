@@ -1,18 +1,32 @@
 // The signed-in learner: their outbox, their saved rows and what a screen shows.
 
-import { openOutbox } from "./outbox";
+import { deleteOutbox, openOutbox } from "./outbox";
 import { readAll, sender } from "./remote";
 import { EMPTY_VIEW, viewOf, type View } from "./rows";
-import { storedUserId, type Client } from "./supabase";
+import { SESSION_KEY, storedUserId, type Client } from "./supabase";
 
 type Snapshot = Parameters<typeof viewOf>[0] & {
   unsent: Parameters<typeof viewOf>[1];
 };
 
+let client: Client | null = null;
 let userId: string | null = null;
 let learner: ReturnType<typeof start> | null = null;
 let view = EMPTY_VIEW;
 const listeners = new Set<() => void>();
+
+// Whose data is still to be removed from the device. It is written down first,
+// so that a sign-out cut short by closing the app is finished at the next start.
+const WIPE_KEY = "chinese-learning-app.wipe";
+const toWipe = () =>
+  JSON.parse(localStorage.getItem(WIPE_KEY) ?? "[]") as string[];
+
+// Each learner's on its own: one that cannot finish holds up nobody else.
+async function wipe(id: string) {
+  await deleteOutbox(id);
+  const left = toWipe().filter((other) => other !== id);
+  localStorage.setItem(WIPE_KEY, JSON.stringify(left));
+}
 
 function show(next: View) {
   view = next;
@@ -20,15 +34,19 @@ function show(next: View) {
 }
 
 async function start(client: Client, id: string) {
+  // Before this learner's data is opened again.
+  if (toWipe().includes(id)) await wipe(id);
   const outbox = await openOutbox(id, sender(client));
   const reload = async () => {
     const { unsent, ...saved } = (await outbox.snapshot()) as Snapshot;
-    if (userId === id) show(viewOf(saved, unsent));
+    const refused = await outbox.refused();
+    if (userId === id) show({ ...viewOf(saved, unsent), refused });
   };
   // Closing the outbox makes a reload that is under way fail; nothing is lost.
   const quietly = (work: Promise<void>) => void work.catch(() => undefined);
+  const reread = () => outbox.replace((signal) => readAll(client, id, signal));
   const refresh = () => {
-    quietly(outbox.replace((signal) => readAll(client, id, signal)));
+    quietly(reread());
     void outbox.flush();
   };
   outbox.subscribe(() => {
@@ -43,6 +61,7 @@ async function start(client: Client, id: string) {
   refresh();
   return {
     outbox,
+    reread,
     refresh,
     close() {
       listening.abort();
@@ -51,36 +70,71 @@ async function start(client: Client, id: string) {
   };
 }
 
-// Opens and closes the learner as people sign in and out, also in another tab.
-export function followSession(client: Client): () => void {
-  const follow = (next: string | null) => {
-    if (next === userId) {
-      // A renewed token or a tab coming back: a good moment to catch up.
-      void learner?.then((l) => {
-        l.refresh();
-      });
-      return;
-    }
+// Closes the learner there was and opens the one there is now.
+function follow(next: string | null) {
+  if (next === userId) {
+    // A renewed token or a tab coming back: a good moment to catch up.
     void learner?.then((l) => {
-      l.close();
+      l.refresh();
     });
-    userId = next;
-    learner = next === null ? null : start(client, next);
-    show(EMPTY_VIEW);
+    return;
+  }
+  void learner?.then((l) => {
+    l.close();
+  });
+  userId = next;
+  learner = next === null ? null : start(currentClient(), next);
+  show(EMPTY_VIEW);
+}
+
+// Opens and closes the learner as people sign in and out, also in another tab.
+export function followSession(followed: Client): () => void {
+  client = followed;
+  // One that fails stays written down, for the next start.
+  for (const id of toWipe()) void wipe(id).catch(() => undefined);
+  // What is kept on the device says who is signed in. No session from the
+  // library is not always signed out: one that could not be renewed, offline
+  // perhaps, is still kept, so the learner carries on and their writes wait for
+  // a token. Signing out removes it.
+  const look = () => {
+    follow(storedUserId());
   };
   // At once, so that the app opens offline without waiting for the session.
-  follow(storedUserId());
-  // The callback must not await Supabase, which would deadlock; `follow` does
-  // not. No session is not always signed out: one that could not be renewed,
-  // offline perhaps, is still kept, so the learner carries on and their writes
-  // wait for a token. Signing out removes it.
-  const { data } = client.auth.onAuthStateChange((_event, session) => {
-    follow(session?.user.id ?? storedUserId());
-  });
+  look();
+  // The callback must not await Supabase, which would deadlock.
+  const { data } = followed.auth.onAuthStateChange(look);
+  // Another tab signed out, or in.
+  const listening = new AbortController();
+  addEventListener(
+    "storage",
+    (event) => {
+      if (event.key === null || event.key === SESSION_KEY) look();
+    },
+    { signal: listening.signal },
+  );
   return () => {
     data.subscription.unsubscribe();
+    listening.abort();
     follow(null);
   };
+}
+
+// Ends the session on this device and removes what it kept, waiting for nothing
+// but the device itself.
+export async function forgetLearner(): Promise<void> {
+  const id = userId;
+  if (id === null) return;
+  localStorage.setItem(WIPE_KEY, JSON.stringify([...toWipe(), id]));
+  localStorage.removeItem(SESSION_KEY);
+  follow(null);
+  // The learner is signed out either way: a wipe that fails is tried again.
+  await wipe(id).catch(() => undefined);
+}
+
+// The client of the session being followed: there is one for the whole app.
+export function currentClient() {
+  if (!client) throw new Error("no session is followed");
+  return client;
 }
 
 // The learner signed in at the moment of the call, so a write made on their

@@ -1,0 +1,31 @@
+/* The bare screens, until each gets its own. */
+.screen {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  max-width: 390px;
+  margin: 0 auto;
+  padding: 16px;
+  /* A long address or name wraps. */
+  overflow-wrap: anywhere;
+}
+
+.screen form,
+.screen label {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+/* The whole row picks a level. */
+.screen label.choice {
+  flex-direction: row;
+  align-items: center;
+  min-height: 44px;
+}
+
+.screen button,
+.screen input:not([type="radio"]) {
+  min-height: 44px;
+  font: inherit;
+}

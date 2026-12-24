@@ -1,11 +1,17 @@
 import { act } from "@testing-library/react";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
+import { colors } from "./lib/theme";
 
 const followSession = vi.hoisted(() => vi.fn());
 vi.mock("./data/learner", async (original) => ({
   ...(await original<object>()),
   followSession,
 }));
+const base = vi.hoisted(() => ({ loaded: false }));
+vi.mock("./ui/base", () => {
+  base.loaded = true;
+  return {};
+});
 
 const start = (settings: string) => {
   vi.stubEnv("VITE_SUPABASE_URL", settings && "https://supabase.test");
@@ -30,4 +36,14 @@ test("the app follows who is signed in", async () => {
 test("without settings there is no one to follow", async () => {
   await start("");
   expect(followSession).not.toHaveBeenCalled();
+});
+
+// docs/code-standards.md §1, theme: written on the root element at start-up.
+test("the app starts with the theme and the global styles", async () => {
+  await start("");
+  expect(document.documentElement.style.getPropertyValue("--text")).toBe(
+    colors.text,
+  );
+  expect(base.loaded).toBe(true);
+  expect(document.body.textContent).toContain("VITE_SUPABASE_URL");
 });
