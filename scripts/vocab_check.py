@@ -420,7 +420,7 @@ def read_words(
             if w == "不":
                 if gb != "bu" or gt not in (0, 2 if nt == 4 else 4):
                     errors.append(f"不 {where} must be {'bú' if nt == 4 else 'bù'}, not {g}")
-            elif gt == 0 and gb == "yi" and pos < len(hz) and before == hz[pos]:
+            elif gt == 0 and gb == "yi" and pos < len(hz) and _doubled(hz, pos - 1):
                 pass  # 看一看 kàn yi kàn: neutral inside a doubled verb
             elif gb != "yi" or (gt != 1 and gt != (2 if nt == 4 else 4)):
                 want = "yí" if nt == 4 else "yì"
@@ -469,13 +469,20 @@ NUMS = set(
 )  # what a measure word 个 follows: 三个, 每个, 下个月
 
 
+def _doubled(hz: Sequence[str], i: int) -> bool:
+    """Whether hanzi i is the 一 of a doubled verb (看一看), not one of 一个一个."""
+    if not 0 < i < len(hz) - 1 or hz[i] != "一" or hz[i - 1] != hz[i + 1]:
+        return False
+    return i < 2 or hz[i - 2] != "一"
+
+
 def neutral_ok(w: str, k: int, hz: Sequence[str], i: int, prev: str) -> bool:
     """Whether character k of segment w (hanzi index i of the sentence hz; prev is the segment
     before w) may be read neutral although the dictionary entry gives it a tone."""
     ch = w[k]
     if k > 0 and ch in SUFFIXES:
         return True  # 起来 qǐlai, 过去 guòqu
-    if (i > 0 and hz[i - 1] == ch) or (i > 1 and hz[i - 1] == "一" and hz[i - 2] == ch):
+    if (i > 0 and hz[i - 1] == ch) or (i > 1 and hz[i - 2] == ch and _doubled(hz, i - 1)):
         return True  # reduplication: 看看 kànkan, 试试 shìshi, 看一看 kàn yi kan
     # Longest-match segmentation leaves these three enclitics as one-character words, so "not the
     # first syllable of the word" means here: attached to the word before, in the one grammatical

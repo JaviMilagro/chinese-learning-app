@@ -248,6 +248,7 @@ For Reading shared passages (`kind: "reading_passage"`), `passage` holds `{ hanz
 - **Gap:** a sentence with a gap (`write_char_pinyin`, `read_word_bank`, `read_connector_gap`) has exactly one, written `____` (four underscores). The answer is printed nowhere else in the sentence.
 - **`showPinyin` enum:** `"all"` (HSK 1–2 text items), `"gap_only"` (HSK 3 W1), `"none"` (all picture-only items, HSK 3 L/R/W2, HSK 4–9).
 - **`audio` (optional):** an item's own recording, shaped like a stimulus's `audio`: its dialogue in listening picture matching (`listen_pic_match`, over the shared picture bank), or its spoken question after the stimulus (`listen_text_choice`, §9.3). A `listen_text_choice` item has none when the stimulus recording holds the question (`问：…`). No other type has it.
+- **`review.transcriptPinyin`:** when the question shares the recording with the dialogue, it may leave out the question after `问：`.
 - **`answer.strokeDataRef`:** the target character itself in `write_char_pinyin`, naming its strokes; `null` otherwise.
 - **`type`:** the keys of §3.2 and `read_connector_gap`. The types of the other workbook drills (§3.1) come with their rules.
 

@@ -867,3 +867,121 @@ def test_the_answer_is_searched_inside_a_clause(
     found = {"prompt": {"hanzi": sentence}, "answer": {"correctKey": None}, "options": []}
     I._gap(check, found, [], answer)
     assert any("prints the answer" in e for e in check.errors) == printed_too
+
+
+# a token over both sides of the gap is cut there
+@pytest.mark.parametrize(
+    "sentence,words,answer,message",
+    [
+        ("对____起。", "对起:duìqǐ", "不:bu", None),
+        ("对____起。", "对起:duīqī", "不:bu", "pinyin duī"),
+        ("对____起。", "对起:duìqǐ", "不:hǎo", "不 before tone 3"),
+        ("对____起。", "对____起:duìqǐ", "不:hǎo", "不 before tone 3"),
+        ("我打____话。", "我:wǒ 打话:dǎhuà", "电:hǎo", "pinyin hǎo for 电"),
+        ("等一____儿。", "等:děng 一儿:yíhuìr", "会:huì", "has 3 syllables for 2 hanzi"),
+        ("对____起。", "对起:duì", "不:bu", "has 1 syllables for 2 hanzi"),
+        ("对____起。", "对起:qqq", "不:bu", "cannot read pinyin"),
+    ],
+)
+def test_a_gap_inside_a_written_word(
+    sentence: str, words: str, answer: str, message: str | None
+) -> None:
+    errors = printed(sentence, words, answer).errors
+    assert errors == [] if message is None else any(message in e for e in errors), errors
+
+
+def test_a_word_with_erhua_is_cut_at_a_gap() -> None:
+    assert printed("一点____儿。", "一点儿:yìdiǎnr", "钟:zhōng").errors == []
+
+
+@pytest.mark.parametrize(
+    "text,tokens_,message",
+    [
+        ("我好", [("我", "wǒ")], "cannot be lined up"),
+        ("我好", [("好", "hǎo"), ("我", "wǒ")], "cannot be lined up"),
+        ("我好", [("我好", "wǒ")], "has 1 syllables for 2 hanzi"),
+        ("我", [("我", "wǒ9q")], "cannot read pinyin"),
+    ],
+)
+def test_nothing_is_passed_unchecked(
+    text: str, tokens_: list[tuple[str, str]], message: str
+) -> None:
+    errors = I._read(text, tokens_)[0]
+    assert any(message in e for e in errors), errors
+
+
+def test_a_gap_is_checked_when_only_the_punctuation_has_pinyin(tmp_path: Path) -> None:
+    files = docs()
+    change = change_item(
+        QUIZ,
+        "R2",
+        lambda i: i.update(
+            type="write_char_pinyin",
+            prompt={
+                "hanzi": "我很____。",
+                "gapPinyin": "hē",
+                "tokensWithPinyin": [
+                    {"hanzi": "我很", "pinyin": None},
+                    {"hanzi": "。", "pinyin": "x"},
+                ],
+                "givenWord": None,
+                "image": None,
+                "minChars": None,
+            },
+        ),
+    )
+    change(files)
+    item = next(i for i in files[QUIZ]["items"] if i["type"] == "write_char_pinyin")
+    item["answer"]["targetChar"] = "好"
+    assert any("gapPinyin hē is not read so" in e for e in run(tmp_path, files))
+
+
+@pytest.mark.parametrize(
+    "text,said,warned",
+    [
+        ("去银行", "qù yín xíng", True),
+        ("他说你好。", "Tā shuō nǐ hào.", True),
+        ("你为什么去？", "Nǐ wéi shénme qù?", True),
+        ("去银行", "qù yínháng", False),
+        ("不，是老师。", "Bù, shì lǎoshī.", False),
+    ],
+)
+def test_a_plain_string_is_also_read_whole(text: str, said: str, warned: bool) -> None:
+    errors, warns = I._plain(text, said)
+    assert errors == []
+    assert bool(warns) == warned, warns
+
+
+DIALOGUE = "男：你想喝什么？女：我想喝茶。"
+TOLD = "Nǐ xiǎng hē shénme? Wǒ xiǎng hē chá."
+
+
+@pytest.mark.parametrize(
+    "said,found",
+    [
+        (TOLD, True),
+        (TOLD + " Nǚde xiǎng hē shénme?", True),
+        ("Nǐ xiǎng hē shénme?", False),
+        (TOLD + " Nǚde", False),
+    ],
+)
+def test_a_transcript_may_leave_out_the_question(said: str, found: bool) -> None:
+    asked = item("", 1, "L3", "listen_text_choice")
+    heard = {"audio": {"script": DIALOGUE + "问：女的想喝什么？"}}
+    check: Any = Heard()
+    I._transcript(check, said, I._texts(asked, heard))
+    assert (check.errors == []) == found, check.errors
+
+
+@pytest.mark.parametrize(
+    "sentence,words,accepted",
+    [
+        ("看一看。", "看:kàn 一:yi 看:kan", True),
+        ("他看一看。", "他:tā 看:kàn 一:yi 看:kàn", True),
+        ("一个一个。", "一:yí 个:ge 一:yi 个:ge", False),
+        ("一个一个。", "一:yí 个:gè 一:yí 个:gè", True),
+        ("一天一天。", "一:yì 天:tiān 一:yì 天:tian", False),
+    ],
+)
+def test_the_neutral_yi_is_for_a_doubled_verb(sentence: str, words: str, accepted: bool) -> None:
+    assert (printed(sentence, words).errors == []) == accepted

@@ -177,8 +177,9 @@ def _audio(check: Checker, audio: Any, lv: int, length: str) -> None:
 
 def _syllables(word: str, pinyin: str) -> list[str]:
     """The syllables of one token; an erhua token may be its r alone (ValueError if unreadable)."""
-    if word == "儿" and pinyin.strip() == "r":
-        return ["r"]
+    head = pinyin.split()
+    if word.endswith("儿") and head[-1:] == ["r"]:
+        return [*_syllables("", " ".join(head[:-1])), "r"]
     return [s.lower() for s in V.tokenize(pinyin)]
 
 
@@ -220,8 +221,8 @@ def _read(text: str, tokens: list[Token]) -> tuple[list[str], list[str]]:
             count = f"{len(syllables)} syllables for {len(chars)} hanzi"
             return [f"pinyin {pinyin} has {count}: {word}"], []
         said += [(n, s) for s in syllables]
-    if len(said) != len(hz):
-        return [], []  # the tokens do not spell the text: reported where that is checked
+    if "".join(w for word, _ in tokens for w in V.HAN.findall(word)) != "".join(hz):
+        return ["the pinyin cannot be lined up with the characters, so it is not checked"], []
     errors: list[str] = []
     warns: list[str] = []
     pos = 0
@@ -238,10 +239,42 @@ def _read(text: str, tokens: list[Token]) -> tuple[list[str], list[str]]:
     return errors, warns
 
 
-def _heard(check: Checker, text: str, tokens: list[Token]) -> None:
+def _plain(text: str, pinyin: str) -> tuple[list[str], list[str]]:
+    """_read for a plain string, with a warning where the card rule, which takes each clause as
+    one string, reads it otherwise (the writer spaced a word apart: yín xíng for 银行)."""
+    errors, warns = _read(text, _written(text, pinyin))
+    if not errors:
+        whole = _read(text, [(hanzi(text), pinyin)])[0]
+        warns += [f"read as one string: {e}" for e in whole[:1]]
+    return errors, warns
+
+
+def _heard(check: Checker, text: str, said: list[Token] | str) -> None:
+    """Check the pinyin of `text`: the writer's tokens, or a plain string."""
     check.chinese(text)
     if not check.lettered(text):
-        check.report(text, *_read(text, tokens))
+        check.report(text, *(_plain(text, said) if isinstance(said, str) else _read(text, said)))
+
+
+def _split(tokens: list[Token], at: int) -> list[Token]:
+    """The tokens, with one that runs over hanzi number `at` cut there. One whose pinyin does not
+    fit its characters stays whole, and _read reports it."""
+    seen = 0
+    for n, (word, pinyin) in enumerate(tokens):
+        chars = V.HAN.findall(word)
+        k = at - seen
+        seen += len(chars)
+        if 0 < k < len(chars):
+            try:
+                syllables = _syllables(word, pinyin)
+            except ValueError:
+                break
+            if len(syllables) != len(chars):
+                break
+            head = ("".join(chars[:k]), " ".join(syllables[:k]))
+            tail = ("".join(chars[k:]), " ".join(syllables[k:]))
+            return [*tokens[:n], head, tail, *tokens[n + 1 :]]
+    return tokens
 
 
 def _fill(text: str, tokens: list[Token], answer: list[Token]) -> list[Token]:
@@ -249,7 +282,7 @@ def _fill(text: str, tokens: list[Token], answer: list[Token]) -> list[Token]:
     before = len(V.HAN.findall(text.split(GAP)[0]))
     filled: list[Token] = []
     seen = 0
-    for word, pinyin in tokens:
+    for word, pinyin in _split(tokens, before):
         chars = V.HAN.findall(word)
         if chars and seen == before:
             filled += answer
@@ -286,8 +319,10 @@ def _tokens(
 
 def _dictionary(word: str) -> list[Token]:
     """A word's first dictionary reading, one token per character."""
-    options = V.readings_for(word) or [[r] for r in V.CHARS.get(word, (0, set()))[1]]
-    return list(zip(word, options[0], strict=False)) if options else []
+    options = V.readings_for(word)
+    if options:
+        return list(zip(word, options[0], strict=False))
+    return [(c, r) for c in word for r in sorted(V.CHARS.get(c, (0, set()))[1])[:1]]
 
 
 def _answer_tokens(item: Any, stimulus: Any) -> list[Token]:
@@ -356,7 +391,7 @@ def _transcript(check: Checker, said: str, texts: list[str]) -> None:
     if not found:
         check.need(False, f"review.transcriptPinyin spells no text of the item: {said}")
         return
-    read = [(text, _read(text, _written(text, said))) for text in found]
+    read = [(text, _plain(text, said)) for text in found]
     text, result = next((r for r in read if not r[1][0]), read[0])
     check.report(text, *result)
 
@@ -534,7 +569,8 @@ def _item(check: Checker, item: Any, stimuli: Any, lv: int, length: str, prefix:
         level_target = hand == lv
         sentence = prompt["hanzi"] or ""
         # pinyin printed over the other words was read with the gap filled (_tokens)
-        read = any(t["pinyin"] for t in prompt["tokensWithPinyin"] or [])
+        words = prompt["tokensWithPinyin"] or []
+        read = any(t["pinyin"] and V.HAN.search(t["hanzi"]) for t in words)
         if prompt["gapPinyin"] and GAP in sentence and not read:
             at = len(V.HAN.findall(sentence.split(GAP)[0]))
             filled_in = sentence.replace(GAP, target)
@@ -574,7 +610,9 @@ def _texts(item: Any, stimulus: Any) -> list[str]:
     passage = (stimulus.get("passage") or {}).get("hanzi") or ""
     both = f"{heard}。{asked}" if heard and asked else ""
     replied = f"{filled}。{reply}" if filled and reply else ""
-    return [t for t in (filled, replied, heard, asked, both, passage, reply) if t]
+    # a transcript may leave out the question its recording asks after the dialogue
+    told = [script.split("问：")[0] for script in (heard, asked) if "问：" in script]
+    return [t for t in (filled, replied, heard, asked, both, passage, reply, *told) if t]
 
 
 def _gap(check: Checker, item: Any, bank: list[Any], target: str | None) -> None:
@@ -635,7 +673,7 @@ def _answer(check: Checker, item: Any, kind: Kind, stimulus: Any, lv: int) -> No
                 check.need(
                     bool(V.HAN.search(o["word"])), f"option {o['key']} must be a Chinese word"
                 )
-                _heard(check, o["word"], _written(o["word"], o["pinyin"]))
+                _heard(check, o["word"], o["pinyin"])
     check.need(len(said) == len(set(said)), "two options are the same")
 
 
@@ -644,6 +682,6 @@ def _explanation(check: Checker, text: str) -> None:
     for run in RUN.finditer(text):
         said = SAID.match(text, run.end())
         if said:
-            _heard(check, run[0], _written(run[0], said[1].replace("…", " ")))
+            _heard(check, run[0], said[1].replace("…", " "))
         else:
             check.need(False, f"{run[0]} has no pinyin after it")
