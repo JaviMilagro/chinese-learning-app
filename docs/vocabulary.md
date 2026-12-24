@@ -63,6 +63,8 @@ Within each HSK level, new words enter `VocabularyLearn` and default Browse in *
 1. **Tier 0 — Survival & Function Core:** Pronouns, numerals, dates/times, core politeness, high-utility particles/conjunctions/modals introduced at level `N`, sorted by SUBTLEX-CH `frequency` descending.
 2. **Tier 1..K — Official Topic Clusters (Concrete → Abstract):** Ordered by each level's official macro-topic sequence (`Basic Info` → `Daily Life` → `Education` → `Workplace` → `Nature & Environment` → `Science & Technology` → `Contemporary Society` → `Culture & Traditions`; and for HSK 7–9: `Individual & Society` → `Culture & Traditions` → `Nature & Environment` → `Science & Technology` → `State & Society`), sorted by SUBTLEX-CH `frequency` descending within each cluster (ties broken deterministically by entry order).
 
+Tier 0 is every card whose `pos` is pronoun, numeral (with or without a measure word), time word, particle, conjunction or interjection, plus the level's modal verbs (`grammar.json` 能愿动词) and the politeness words of `scripts/words/politeness.txt`. In Tier 0 and in each cluster a word with frequency 0 goes after the others, numbers among them by value, and every other tie follows the order of the level's word list, later senses first.
+
 ### 3.3 Offline AI-Tagging & Ordering Pipeline (All 10,940 Entries)
 
 **v1 covers HSK 1–3**, whose cards already have a topic, short meanings and split senses (§7a). What is still missing for them is the order of introduction (`rank`), one unambiguous quiz `gloss` per word, and the synonym groups (`docs/contracts/content.md`). The job below is for HSK 4 and above.
@@ -86,10 +88,10 @@ When a word appears in `data/hsk/2025/` with a non-empty `alsoInLevels` array (e
 - When the learner studies a higher level `M` listed in `alsoInLevels`, the word surfaces in level `M`'s deck badged **`New meaning at HSK M`** with the new `pos`/sense and a one-line reminder of the earlier sense (e.g., at HSK 3, `过去` shows `New meaning at HSK 3`, `noun · the past`, and *"Earlier at HSK 2: verb 'to go over, pass by'"*).
 
 ### 3.5 V4 — Level-Gated Measure Words
-A word's `measureWords` array from `data/hsk/2025/` is converted to Simplified Chinese and **filtered strictly** to classifiers introduced at or below the learner's active level `N` in `data/hsk/2025/grammar.json`:
+A card's `measureWords` are converted to Simplified Chinese and **filtered strictly** to the card's level `N`: a classifier is shown when it is a word of the `data/hsk/2025/` lists of levels `1..N`, or is named below (from `data/hsk/2025/grammar.json`) at level `N` or lower. A card that is not a noun or a measure word shows none.
 - **HSK 1 (`G1-012`, `G1-013`):** `本、个、家、口、块、件、只、元、杯` (plus time `G1-014`: `日、号、岁、点、分、年、天`).
 - **HSK 2 (`G2-011`–`G2-013`):** adds `条、位、间、名、包、次`.
-- **HSK 3 (`G3-012`–`G3-014`):** adds `把、双、张、种、层、封、页、辆、节、所、班、段、头、句、公斤、斤、角、毛、刻、米、碗、盘、口、回、遍、声`.
+- **HSK 3 (`G3-012`–`G3-014`):** adds `把、双、张、种、层、封、页、辆、节、所、班、段、头、句、公斤、斤、角、毛、刻、米、碗、盘、口、回、遍、声`, and `瓶` (the measure use of 瓶子, which `grammar.json` does not list).
 - **HSK 4 (`G4-003`–`G4-005`):** adds `打、袋、棵、台、幅、脸、手、盒、屋子、桌子、场、顿、趟`.
 - **HSK 5 (`G5-003`–`G5-004`):** adds `册、朵、届、颗、匹、行、架、群、支、根、批、束、副、集、周、眼`.
 - **HSK 6 (`G6-004`–`G6-005`):** adds `串、滴、枝、扇、卷、番`.

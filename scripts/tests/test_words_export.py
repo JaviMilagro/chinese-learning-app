@@ -105,6 +105,23 @@ def test_no_measure_word_is_above_its_card() -> None:
     assert "HSK 3 复习 次: the card is not a noun" in dropped
 
 
+def test_measure_words_follow_the_rule_of_the_document() -> None:
+    """docs/vocabulary.md 3.5: a word of the lists, or named there, at or below the card's level."""
+    section = (W.ROOT / "docs" / "vocabulary.md").read_text(encoding="utf-8")
+    section = section.split("### 3.5")[1].split("Only concrete")[0]
+    named: dict[str, int] = {}
+    for line in section.splitlines():
+        if found := re.match(r"- \*\*HSK (\d)", line):
+            for group in re.findall(r"`([^`]*)`", line):
+                for word in group.split("、"):
+                    named.setdefault(word, int(found[1]))
+    for card in CARDS:
+        for measure in card["measureWords"]:
+            word = measure["word"]
+            listed = min((level for level, _ in V.WORDS.get(word, [])), default=9)
+            assert min(listed, named.get(word, 9)) <= card["level"], (card["id"], word)
+
+
 def test_the_files_hold_no_learner_state_or_prototype_names() -> None:
     cards: list[dict[str, Any]] = json.loads((CONTENT / "hsk1.json").read_text(encoding="utf-8"))
     assert not {"status", "noteTone", "exBefore", "alsoInLevels"} & set().union(*cards)
