@@ -200,7 +200,7 @@ test("a busy one stays, whatever is pressed, and opens again", () => {
       onConfirm={onCancel}
       onCancel={onCancel}
     >
-      <p>Your progress stays.</p>
+      <p role="status">Your progress stays.</p>
     </ConfirmDialog>,
     { wrapper: StrictMode },
   );
@@ -217,8 +217,8 @@ test("a busy one stays, whatever is pressed, and opens again", () => {
   expect(onCancel).not.toHaveBeenCalled();
   expect(button("Cancel")).toBeDisabled();
   expect(button("Sign out")).toBeDisabled();
-  expect(screen.getByRole("status")).toHaveTextContent("Working…");
-  expect(document.activeElement).toBe(screen.getByRole("status"));
+  // Its own line, not the first status in it.
+  expect(document.activeElement).toBe(screen.getByText("Working…"));
 });
 
 test("a screen that keeps a closed dialog has it opened again", () => {
@@ -458,4 +458,34 @@ test("a disclosure's label can mark its Chinese", () => {
   );
   button("Tip: 两碗米饭");
   expect(screen.getByText("两碗米饭")).toHaveAttribute("lang", "zh-CN");
+});
+
+test("a sheet stays while a confirm inside it is busy", () => {
+  const closed = vi.fn();
+  render(
+    <Sheet title="Topics" onClose={closed}>
+      <ConfirmDialog
+        title="Sure?"
+        confirmLabel="Yes"
+        busy
+        onConfirm={closed}
+        onCancel={closed}
+      >
+        <p>Really.</p>
+      </ConfirmDialog>
+    </Sheet>,
+  );
+  const sheet = screen.getByRole<HTMLDialogElement>("dialog", {
+    name: "Topics",
+  });
+  read();
+  tap(sheet);
+  fireEvent(sheet, cancel());
+  act(() => {
+    sheet.open = false;
+    fireEvent(sheet, new Event("close"));
+  });
+  expect(closed).not.toHaveBeenCalled();
+  expect(sheet.open).toBe(true);
+  expect(document.activeElement).toBe(screen.getByText("Working…"));
 });

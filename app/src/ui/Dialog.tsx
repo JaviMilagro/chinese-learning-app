@@ -59,17 +59,26 @@ export function Dialog({
   useEffect(() => {
     const element = dialog.current;
     if (!element) return;
-    // A browser closed it while the screen still shows it.
-    if (!element.open) element.showModal();
+    // A browser closed it while the screen still shows it. It comes back on
+    // top, so what was open inside it is raised above it again.
+    if (!element.open) {
+      element.showModal();
+      for (const inner of element.querySelectorAll("dialog")) {
+        inner.close();
+        inner.showModal();
+      }
+    }
     const scrolls = body.current;
     if (scrolls && scrolls.scrollHeight > scrolls.clientHeight)
       scrolls.tabIndex = 0;
-    // The first control: a browser may pick the panel. While busy there is none,
-    // and the word that says so takes the focus.
-    element
+    // The first control of the dialog on top: a browser may pick the panel.
+    // While busy there is none, and the line that says so takes the focus.
+    const top =
+      Array.from(element.querySelectorAll("dialog")).at(-1) ?? element;
+    top
       .querySelector<HTMLElement>(
-        busy
-          ? "[role=status]"
+        "busy" in top.dataset
+          ? "[data-working]"
           : "button:enabled, input:enabled, select:enabled, a",
       )
       ?.focus();
@@ -77,6 +86,9 @@ export function Dialog({
 
   // A dialog inside this one answers for itself.
   const own = (event: SyntheticEvent) => event.target === event.currentTarget;
+  // Also while one inside runs: closing this one would take it along.
+  const held = () =>
+    busy || Boolean(dialog.current?.querySelector("dialog[data-busy]"));
 
   return (
     // eslint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/no-noninteractive-element-interactions -- the tap on the scrim; Escape and the close button are the keyboard's way
@@ -85,6 +97,7 @@ export function Dialog({
       className={styles.scrim}
       aria-modal="true"
       aria-labelledby={labelledBy}
+      data-busy={busy || undefined}
       onPointerDown={(event: PointerEvent) => {
         scrim.current = { down: own(event), up: false };
         if (own(event)) settled.press();
@@ -96,24 +109,24 @@ export function Dialog({
         const { down, up } = scrim.current;
         if (!own(event) || !down || !up || !settled.counts(event.detail))
           return;
-        if (dismissible && !busy) onClose();
+        if (dismissible && !held()) onClose();
       }}
       onCancel={(event) => {
         if (!own(event)) return;
         event.preventDefault();
         // One that cannot be prevented closes it, and is heard there.
-        if (event.cancelable && !busy) onClose();
+        if (event.cancelable && !held()) onClose();
       }}
       // A browser may close it without asking, after a second Escape.
       onClose={(event) => {
         if (!own(event) || dialog.current?.open) return;
-        if (!busy) onClose();
+        if (!held()) onClose();
         setReopened((times) => times + 1);
       }}
     >
       <div className={styles[look]}>
         {head}
-        <div ref={body} className={styles.body}>
+        <div ref={body} className={styles.body} data-scroller>
           {children}
         </div>
         {foot}

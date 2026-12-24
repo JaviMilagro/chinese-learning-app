@@ -58,8 +58,7 @@ export function LevelPicker({
     if (!open || !element || !opener) return;
     const { top, bottom, height, left, width } = opener.getBoundingClientRect();
     // In a dialog the list scrolls with what is around it, under its button.
-    const dialog = opener.closest("dialog");
-    const around = dialog && picker.current?.parentElement;
+    const around = opener.closest("[data-scroller]");
     if (around) {
       const bounds = around.getBoundingClientRect();
       element.style.maxHeight = `min(60dvh, ${String(bounds.height - height - 12)}px)`;

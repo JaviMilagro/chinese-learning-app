@@ -46,7 +46,12 @@ export function ConfirmDialog({
       foot={
         <>
           {/* Always there, so that what is put in it is heard. */}
-          <p role="status" tabIndex={-1} className={styles.working}>
+          <p
+            role="status"
+            tabIndex={-1}
+            className={styles.working}
+            data-working
+          >
             {busy ? "Working…" : ""}
           </p>
           <div className={styles.answers}>

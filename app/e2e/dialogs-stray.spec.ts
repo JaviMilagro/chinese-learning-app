@@ -16,8 +16,8 @@ for (const width of [320, 390]) {
         hasTouch: touch,
       });
 
-      // Across the opener, wherever the answers come up under it.
-      for (const across of [0.2, 0.5, 0.8]) {
+      // Where the danger button comes up under the second tap.
+      for (const across of [0.6, 0.75, 0.9]) {
         test(`a double tap at ${String(across)} signs nobody out`, async ({
           page,
         }) => {
@@ -30,6 +30,12 @@ for (const width of [320, 390]) {
           const press = () =>
             touch ? page.touchscreen.tap(x, y) : page.mouse.click(x, y);
           await press();
+          const under = await page.evaluate(
+            ([atX = 0, atY = 0]) =>
+              document.elementFromPoint(atX, atY)?.textContent,
+            [x, y],
+          );
+          expect(under).toBe("Sign out");
           await page.waitForTimeout(150);
           await press();
           await expect(page.getByText("Working…")).toHaveCount(0);
@@ -117,6 +123,7 @@ for (const [width, height] of [
   });
 }
 
+// The picker is inside a group of its own there.
 test("a sheet makes room for the list it holds", async ({ page }) => {
   await page.goto("/showcase.html?short");
   await page.getByRole("button", { name: "Settings" }).click();
@@ -176,4 +183,22 @@ test("a toast that has nothing to say takes no room", async ({ page }) => {
     second.y - (first.y + first.height),
     0,
   );
+});
+
+test("a sheet and the busy confirm in it outlast Escape", async ({ page }) => {
+  await page.goto("/showcase.html?short");
+  await page.getByRole("button", { name: "Settings" }).click();
+  await page.getByRole("button", { name: "Reset", exact: true }).click();
+  await page.getByRole("button", { name: "Yes, reset" }).click();
+  const working = page.getByText("Working…");
+  await expect(working).toBeFocused();
+  for (let i = 0; i < 8; i++) await page.keyboard.press("Escape");
+  await expect(page.getByRole("dialog", { name: "Settings" })).toBeVisible();
+  await expect(working).toBeFocused();
+  // On top, not behind the sheet it is in.
+  const onTop = await working.evaluate((element) => {
+    const { x, y, width, height } = element.getBoundingClientRect();
+    return document.elementFromPoint(x + width / 2, y + height / 2) === element;
+  });
+  expect(onTop).toBe(true);
 });

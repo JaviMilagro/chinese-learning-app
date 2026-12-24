@@ -313,7 +313,17 @@ function Leave() {
   return (
     <SectionBackground section="vocabulary">
       <ScreenHeader title="Profile" backLabel="Back" onBack={nothing} />
-      <div style={{ position: "fixed", right: 20, bottom: 36, left: 20 }}>
+      <div
+        style={{
+          position: "fixed",
+          right: 20,
+          bottom: 36,
+          left: 20,
+          // The button takes the whole width.
+          display: "flex",
+          flexDirection: "column",
+        }}
+      >
         <Button
           variant="secondary"
           onClick={() => {
@@ -343,9 +353,12 @@ function Leave() {
   );
 }
 
-// A sheet with nothing in it but the picker.
+// A sheet with nothing in it but the picker, in a labelled group, and a
+// confirm whose action never ends.
 function Short() {
   const [open, setOpen] = useState(false);
+  const [asked, setAsked] = useState(false);
+  const [busy, setBusy] = useState(false);
   return (
     <SectionBackground section="vocabulary">
       <Button
@@ -362,12 +375,38 @@ function Short() {
             setOpen(false);
           }}
         >
-          <LevelPicker
-            highestUnlockedLevel={2}
-            value={2}
-            onChange={nothing}
-            onLocked={nothing}
-          />
+          <section>
+            <h3>Level</h3>
+            <LevelPicker
+              highestUnlockedLevel={2}
+              value={2}
+              onChange={nothing}
+              onLocked={nothing}
+            />
+          </section>
+          <Button
+            variant="secondary"
+            onClick={() => {
+              setAsked(true);
+            }}
+          >
+            Reset
+          </Button>
+          {asked && (
+            <ConfirmDialog
+              title="Reset?"
+              confirmLabel="Yes, reset"
+              busy={busy}
+              onConfirm={() => {
+                setBusy(true);
+              }}
+              onCancel={() => {
+                setAsked(false);
+              }}
+            >
+              <p>Your settings go.</p>
+            </ConfirmDialog>
+          )}
         </Sheet>
       )}
     </SectionBackground>
