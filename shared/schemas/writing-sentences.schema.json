@@ -1,0 +1,17 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "WritingSentenceFile",
+  "type": "array",
+  "items": {
+    "title": "WritingSentenceTask", "type": "object", "additionalProperties": false,
+    "required": ["id", "level", "word", "image", "minHanzi", "modelSentence"],
+    "properties": {
+      "id": { "type": "string", "pattern": "^[a-z0-9_-]+$" },
+      "level": { "$ref": "defs.schema.json#/$defs/level" },
+      "word": { "$ref": "defs.schema.json#/$defs/text" },
+      "image": { "$ref": "defs.schema.json#/$defs/imagePath" },
+      "minHanzi": { "type": "integer", "minimum": 1 },
+      "modelSentence": { "$ref": "defs.schema.json#/$defs/sentence" }
+    }
+  }
+}

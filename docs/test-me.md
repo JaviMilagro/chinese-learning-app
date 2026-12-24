@@ -16,7 +16,7 @@
    - Imitates the real HSK 3.0 exam structure, rules, timing, and score report from [`docs/hsk-exam-format.md`](hsk-exam-format.md).
    - Offered in two lengths:
      - **Full Mock:** exact official sections, parts, item counts, and section timers (§2.1).
-     - **Mini Mock (~¼ length):** includes **every real part and question type** for the chosen level at roughly one-quarter of the items and proportional section times (§2.2).
+     - **Mini Mock (~¼ length):** at HSK 1–6 (HSK 7–9 has none), includes **every real part and question type** for the chosen level at roughly one-quarter of the items and proportional section times (§2.2).
    - Strict exam discipline: auto-played locked audio (`×2` at HSK 1–3, `×1` at HSK 4+ and 7–9), no free navigation in Listening, per-section countdown timers with auto-submit at `0:00`, Chinese-only items and options (no English until post-test review), level-accurate pinyin visibility, and deferred grading ending in an estimated score report plus AI writing feedback.
 
 3. **HSK Speaking (Timed Speaking Test Practice)**
@@ -58,6 +58,8 @@ Every screen uses the shared integer level model (`level` `1`–`6`, and `7` for
 | **HSK 6** | **L** 40 (L1:8, L2:20, L3:12) · **R** 40 (R1:10, R2:10, R3:20) · **W** 2 (W1:1 ≥150字, W2:1 ≥300字) · Total **82** | L ≈30m · R 40m · W 45m (120m official) | +5m after L | Auto-play **×1** | A–D; 6-sentence bank (1 spare) | **Off** | L · R · W /100 · Total **/300** (Est.) · **No official pass mark** (180 common benchmark — UNVERIFIED) |
 | **HSK 7–9** | **L** 40 (L1:10, L2:12, L3:18) · **R** 40 (R1:21, R2:5, R3:14) · **W** 2 (≥200 / ≥600字) · **T** 4 (2 written, 2 oral) · **S** 5 · Total **91** | L ≈33m · R 50m · W 55m · T ≈42m · S ≈20m (~200m total) | iBT only (none) | Auto-play **×1** | A–D, √×〇, ≤10字 typed, A–E order | **Off** | Five 0–100 scores + **Estimated band** (`<7` / `7` / `8` / `9`), no pass/fail |
 
+HSK 7–9 has no exam total (`maxScore` is `null`, like `passScore`): the mean in its headline (§7) is a display rule of `format.scoreOutOf`.
+
 ### 2.2 Mini Mock Blueprint (~¼ Length, Every Real Part Included)
 
 Mini Mock never substitutes teaching-mode skill buckets. Selecting **Mini Mock (~¼)** on `TestMe.dc.html` passes `MOCK_LENGTH = 'mini'` alongside `MOCK_LEVEL` into `TestMeMockIntro.dc.html`, which switches its header to `HSK N Mini mock`, reads `miniSections` from the shared exam blueprint (with no paper answer-sheet transfer pause), and formats totals with the shared `examSummary(secs, transferMin)`. A mini mock gives an estimate only: it never unlocks a level. It samples every official part of the level proportionally (matching banks scale to 3 prompts with a 4-item bank A–D, 1 spare, when a full 5-item group would exceed the target length; essay tasks keep their official minimum character count):
@@ -70,7 +72,7 @@ Mini Mock never substitutes teaching-mode skill buckets. Selecting **Mini Mock (
 | **HSK 4** | 19 | L 8 (L1:4, L2:4) · R 8 (R1:3, R2:3, R3:2) · W 3 (W1:2, W2:1 ≥80字) | L ≈5m · R 8m · W 8m (~21m) |
 | **HSK 5** | 20 | L 9 (L1:5, L2:4) · R 9 (R1:3, R2:3, R3:3) · W 2 (W1:1, W2:1) | L ≈7m · R 9m · W 12m (~28m) |
 | **HSK 6** | 22 | L 10 (L1:2, L2:5, L3:3) · R 10 (R1:3, R2:3, R3:4) · W 2 (W1:1, W2:1) | L ≈8m · R 10m · W 14m (~32m) |
-| **HSK 7–9** | 24 | L 10 · R 10 · W 1 · T 2 · S 1 | ~50m total |
+| **HSK 7–9** | – | No mini mock is defined: the sources give no per-part counts or section timers (`miniSections` is `null`) | – |
 
 ---
 
@@ -120,7 +122,7 @@ All 23 Test Me screens (19 below plus 4 HSK Speaking screens in [`docs/test-me-s
 | Screen | File | Mode / Level | Purpose |
 | :--- | :--- | :--- | :--- |
 | **Entry** | `design/TestMe.dc.html` | Quick Quiz, HSK Mock, HSK Speaking · HSK 1–3 unlocked, 4–7–9 preview | Shared `LEVELS` dropdown (`highest_unlocked_level = 3`), 3-tab switcher (`Quick Quiz`, `HSK Mock`, `HSK Speaking` — labelled `Speaking (3+)` in muted styling at HSK 1–2 with no Speaking link). Writes `testMe.level`, `testMe.mockLength`, and `testMe.quizSize` via `writeSession` on pick and before every link out (including `TestMeSpeaking.dc.html` at HSK 3+). Last Quick Quiz and Last Mock cards read `TESTME_LAST_QUIZZES` / `TESTME_LAST_MOCKS` for the picked unlocked level. |
-| **Mock Intro & Rules** | `design/TestMeMockIntro.dc.html` | Mock · HSK 1–7 (Full / Mini) | Reads `testMe.level`, `testMe.mockLength`, and `testMe.delivery` (and follows `watchSession`); writes `testMe.delivery` (`'paper'` \| `'computer'`). Totals come from `testMeExamSummary` over `TESTME_BLUEPRINTS`, and `Begin Section 1 · Listening` routes to the level's first mock screen via `testMeMockNav` (`TestMeMockListenPic` at HSK 1–2; `TestMeMockListenText` at HSK 3+). |
+| **Mock Intro & Rules** | `design/TestMeMockIntro.dc.html` | Mock · HSK 1–7 (Full; Mini at HSK 1–6) | Reads `testMe.level`, `testMe.mockLength`, and `testMe.delivery` (and follows `watchSession`); writes `testMe.delivery` (`'paper'` \| `'computer'`). Totals come from `testMeExamSummary` over `TESTME_BLUEPRINTS`, and `Begin Section 1 · Listening` routes to the level's first mock screen via `testMeMockNav` (`TestMeMockListenPic` at HSK 1–2; `TestMeMockListenText` at HSK 3+). |
 | **Listen: Picture Choice** | `design/TestMeMockListenPic.dc.html` | Mock · HSK 1 L1 & HSK 2 L1 | Auto-play ×2, locked controls, 3 inline SVG pictures A/B/C, no pinyin. HSK 1 keeps the recorded clip (`他在喝茶。`); HSK 2 plays its HSK 2 sentence (`每天晚上睡觉前，他都喜欢看书。`, silent timer until recorded). Skipped in the HSK 3 flow (shows a skip notice back into the HSK 3 mock if opened directly while `testMe.level === 3`). |
 | **Listen: Text Choice** | `design/TestMeMockListenText.dc.html` | Mock · HSK 1 L4, HSK 2 L3, HSK 3 L3 (HSK 4 L2 kept for level 4) | Adapts to `testMe.level` & `testMe.mockLength`: HSK 1 L4 (Q16, ×2 plays, 3 options A–C with pinyin), HSK 2 L3 (Q16, ×2 plays, 3 options A–C with pinyin), HSK 3 L3 (Q21, ×2 plays, 3 Chinese-only options A–C, no pinyin, reusing the existing HSK 1–3 monologue and Q21 recordings). |
 | **Section Transition** | `design/TestMeMockTransition.dc.html` | Mock · HSK 1–3 (Full / Mini, Paper / Computer) | Reads `testMe.level`, `testMe.mockLength`, and `testMe.delivery`. Renders a 2-step stepper at HSK 1 (no Writing) and 3-step stepper at HSK 2–3; shows the level's real Listening & Reading counts/timers, Reading pinyin rule, and paper-transfer countdown only when Full + Paper (`3:00` at HSK 1–2, `5:00` at HSK 3). Links to `TestMeMockPicMatch` at HSK 1–2 and skips straight to `TestMeMockReplyMatch` at HSK 3. |
@@ -265,6 +267,8 @@ Per [`docs/fix-round-1.md`](fix-round-1.md) §3 and [`docs/srs.md`](srs.md), eve
 Before any Quick Quiz or HSK Mock item for level `N` (`1..7`) is accepted into the item bank or served by the backend generator, it must pass an automated validator against `data/hsk/2025/`:
 
 1. **Vocabulary ceiling (`1..N`):** Segment all Chinese text in the prompt, options, audio script, and Chinese examples inside explanations using greedy longest-match against `hsk1.json`…`hskN.json` (where `entry.level <= N`), plus a small closed allowlist for punctuation, numerals, and proper nouns. Reject if any content word resolves only to a level `> N` (for example, an HSK 3 explanation must not introduce HSK 4 connectors like `不管`/`无论`).
+   - **Single characters** (character cards, `groups.json`, character items): a character or component standing alone is what is being taught, not vocabulary, so the ceiling does not apply to it. This covers a card's own character in its own recall sentence; every other word in that sentence stays within the level. A character's level comes from `handwriteLevel`.
+   - **A word card's `note` and `parts`:** any piece of the card's own word is what is being taught (班 for 上班, 卫生 for 卫生间). A `note` explains grammar, so it may also name the markers 了, 着 and 过 at any level. Everything else keeps the ceiling.
 2. **Target-level floor (at least one level-`N` target):** Require at least one word in the item to have `entry.level === N`, **or** `item.grammarId` to exist in `grammar.json` with `grammar.level === N`.
 3. **Handwriting gate (character items):** For any `write_char_pinyin`, `看拼音写汉字`, or character-writing item at level `N`, look up the target character in `characters.json` and require `handwriteLevel !== null && handwriteLevel <= N` (e.g. `重` and `净` both have `handwriteLevel: 3`).
 4. **Grammar ID integrity:** If `grammarId` is non-null, verify it exists in `grammar.json` and has `grammar.level <= N`.
@@ -440,4 +444,4 @@ Every line below **is recorded**, without the question number (`第十六题，`
 
 1. **HSK 2 W1 (missing component) & HSK 2–3 computer-based handwriting:** Official documentation does not specify how HSK 2 W1 or HSK 2 W2 / HSK 3 W1 behave on iBT computer exams (marked `UNVERIFIED` in `docs/hsk-exam-format.md`). Our design offers a Paper (canvas) vs. Computer (IME) toggle — should we keep both options or make canvas handwriting the default for HSK 2–3 mocks so learners actually test character production? Built with both and Paper as the default, as in the prototype, until you say otherwise.
 
-Decided on 24 Dec 2026 (`docs/build-plan.md`, Decisions): two full mocks and one mini mock per level, flat illustrations made with Antigravity for the exam pictures, and Claude Opus 5.6 for marking, within the daily caps.
+Decided on 24 Dec 2026 (`docs/build-plan.md`, Decisions): two full mocks per level and one mini mock at HSK 1–6 (HSK 7–9 has none), flat illustrations made with Antigravity for the exam pictures, and Claude Opus 5.6 for marking, within the daily caps.
