@@ -1,5 +1,6 @@
 .pill,
-.round {
+.round,
+.row {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -20,7 +21,8 @@
   overflow-wrap: anywhere;
 }
 
-.round {
+.round,
+.row {
   flex-shrink: 0;
   width: var(--tap);
   height: var(--tap);
@@ -29,7 +31,8 @@
 }
 
 .pill svg,
-.round svg {
+.round svg,
+.row svg {
   flex-shrink: 0;
   fill: none;
   stroke: currentcolor;
@@ -38,8 +41,21 @@
   stroke-linejoin: round;
 }
 
+/* Round, and wider when its speed needs it. */
+.round {
+  width: max-content;
+  padding: 0 6px;
+  border-radius: var(--radius-card);
+}
+
+/* The button of a list row has no outline of its own. */
+.row {
+  border-color: transparent;
+}
+
 .pill[aria-pressed="true"],
-.round[aria-pressed="true"] {
+.round[aria-pressed="true"],
+.row[aria-pressed="true"] {
   border-color: var(--action);
   background: var(--action);
   color: var(--card);
@@ -47,7 +63,8 @@
 
 @media (forced-colors: active) {
   .pill[aria-pressed="true"],
-  .round[aria-pressed="true"] {
+  .round[aria-pressed="true"],
+  .row[aria-pressed="true"] {
     forced-color-adjust: none;
     background: Highlight;
     color: HighlightText;

@@ -101,10 +101,12 @@ test("badges and tags say in words what their colour says", () => {
     <>
       <LevelBadge level={7} />
       <StatusTag status="due" />
-      <RatingPill rating="easy" />
+      <RatingPill rating="easy" days={15} />
+      <RatingPill rating="again" days={1} />
     </>,
   );
-  for (const text of ["HSK 7–9", "Due", "Easy"])
+  // docs/vocabulary.md: the pill says when the word returns.
+  for (const text of ["HSK 7–9", "Due", "In 15 days", "Tomorrow"])
     expect(screen.getByText(text)).toBeTruthy();
 });
 
@@ -120,6 +122,24 @@ test("a rating bar says when each answer brings the word back", () => {
   fireEvent.click(button("Again tomorrow"));
   fireEvent.click(button("Easy in 15 days"));
   expect(rated.mock.calls).toEqual([["again"], ["easy"]]);
+});
+
+test("one gesture rates one card, also when the bar stays", () => {
+  const rated = vi.fn();
+  render(
+    <RatingBar
+      days={{ again: 1, hard: 2, good: 6, easy: 15 }}
+      onRate={rated}
+    />,
+  );
+  const good = button("Good in 6 days");
+  // A held key: the repeats are refused before they become clicks.
+  expect(fireEvent.keyDown(good, { key: "Enter" })).toBe(true);
+  expect(fireEvent.keyDown(good, { key: "Enter", repeat: true })).toBe(false);
+  // The second click of a double tap.
+  fireEvent.click(good, { detail: 1 });
+  fireEvent.click(good, { detail: 2 });
+  expect(rated).toHaveBeenCalledOnce();
 });
 
 // docs/vocabulary.md, Browse: a row with its own open and audio buttons.
@@ -163,6 +183,82 @@ test("a quiz option is picked once and says how it was marked", () => {
   const answered = button(/Wrong$/);
   expect(answered.getAttribute("aria-pressed")).toBe("true");
   expect(answered.getAttribute("aria-disabled")).toBe("true");
+});
+
+// docs/contracts/app.md, Shared UI: the result is heard once.
+test("a marked question is announced by its right answer", () => {
+  const options = (picked?: string) => (
+    <>
+      {[
+        ["A", "学"],
+        ["B", "写"],
+      ].map(([letter = "", text = ""]) => (
+        <QuizOption
+          key={letter}
+          letter={letter}
+          text={text}
+          chosen={picked === letter}
+          mark={
+            picked && (letter === "A" || letter === picked)
+              ? letter === "A"
+                ? "correct"
+                : "wrong"
+              : undefined
+          }
+        />
+      ))}
+    </>
+  );
+  const heard = () =>
+    screen.getAllByRole("status").map((region) => region.textContent);
+  const { rerender } = render(options());
+  // The regions are there before anything is put in them.
+  expect(heard()).toEqual(["", ""]);
+  rerender(options("A"));
+  expect(heard()).toEqual(["Correct", ""]);
+  rerender(options("B"));
+  expect(heard()).toEqual(["Not right. The answer is A, 学.", ""]);
+});
+
+test("another clip in the same button starts clean and stops the old", async () => {
+  let paused = true;
+  const media = HTMLMediaElement.prototype;
+  vi.spyOn(media, "paused", "get").mockImplementation(() => paused);
+  const play = vi
+    .spyOn(media, "play")
+    .mockRejectedValueOnce(new DOMException("no", "NotSupportedError"))
+    .mockImplementation(function (this: HTMLMediaElement) {
+      paused = false;
+      this.dispatchEvent(new Event("play"));
+      return Promise.resolve();
+    });
+  const pause = vi.spyOn(media, "pause").mockImplementation(function (
+    this: HTMLMediaElement,
+  ) {
+    paused = true;
+    this.dispatchEvent(new Event("pause"));
+  });
+  const tap = () =>
+    act(async () => {
+      fireEvent.click(screen.getByRole("button"));
+      await Promise.resolve();
+    });
+  const { rerender } = render(<AudioButton src="gone.mp3" label="一" />);
+  await tap();
+  expect(button("Listen: 一 (could not play)")).toBeTruthy();
+  rerender(<AudioButton src="two.mp3" label="二" />);
+  expect(button("Listen: 二")).toBeTruthy();
+  await tap();
+  expect(play).toHaveBeenCalledTimes(2);
+  pause.mockClear();
+  rerender(<AudioButton src="three.mp3" label="三" />);
+  expect(pause).toHaveBeenCalled();
+  expect(button("Listen: 三")).toBeTruthy();
+});
+
+test("the small slow button says its speed", () => {
+  render(<AudioButton slow compact src="a.mp3" label="学" />);
+  expect(button("Play slowly 学")).toHaveTextContent(`${String(SLOW_RATE)}×`);
 });
 
 // docs/code-standards.md §1: AudioButton, normal and slow, using useAudio.

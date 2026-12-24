@@ -1,12 +1,13 @@
-import type { Rating } from "../lib/srs";
+import { capitalize } from "../lib/format";
+import { formatDays, type Rating } from "../lib/srs";
 import { ratingTone, toneVariables } from "../lib/theme";
-import { RATINGS } from "./ratings";
 import styles from "./Tag.module.css";
 
-export function RatingPill({ rating }: { rating: Rating }) {
+// When an item comes back, in the colour of the answer it was given.
+export function RatingPill({ rating, days }: { rating: Rating; days: number }) {
   return (
     <span className={styles.tone} style={toneVariables(ratingTone[rating])}>
-      {RATINGS[rating]}
+      {capitalize(formatDays(days))}
     </span>
   );
 }
