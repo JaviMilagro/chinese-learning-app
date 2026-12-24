@@ -1,4 +1,5 @@
 import { useId, type ReactNode } from "react";
+import { CloseButton } from "./CloseButton";
 import { Dialog } from "./Dialog";
 import styles from "./Dialog.module.css";
 
@@ -23,22 +24,11 @@ export function Sheet({
           <h2 id={heading} className={styles.title}>
             {title}
           </h2>
-          <button
-            type="button"
+          <CloseButton
+            label="Close"
             className={styles.close}
-            aria-label="Close"
             onClick={onClose}
-          >
-            <svg
-              aria-hidden="true"
-              width="16"
-              height="16"
-              viewBox="0 0 24 24"
-              className={styles.cross}
-            >
-              <path d="M6 6l12 12M18 6L6 18" />
-            </svg>
-          </button>
+          />
         </div>
       }
     >

@@ -124,3 +124,56 @@ test("a sheet makes room for the list it holds", async ({ page }) => {
   const box = await page.getByRole("list").boundingBox();
   expect(box?.height).toBeGreaterThan(200);
 });
+
+// docs/code-standards.md §1, Disclosure: closed until asked. Only a browser
+// loads the styles that could show it anyway.
+test("a disclosure's panel is not seen until it is opened", async ({
+  page,
+}) => {
+  await page.goto("/showcase.html?dialogs");
+  const panel = page.getByText("Listening 72 of 100");
+  const toggle = page.getByRole("button", { name: /^View breakdown/ });
+  await expect(panel).toBeHidden();
+  await toggle.click();
+  await expect(panel).toBeVisible();
+  await toggle.click();
+  await expect(panel).toBeHidden();
+});
+
+test("the wheel reaches the end of a sheet, under its title", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 320, height: 560 });
+  await page.goto("/showcase.html?dialogs");
+  await page.getByRole("button", { name: "Choose a topic" }).click();
+  const last = page.getByRole("button", { name: "Topic 12" });
+  await expect(last).not.toBeInViewport();
+  await page.mouse.move(160, 400);
+  await page.mouse.wheel(0, 2000);
+  await inView(last);
+  await inView(page.getByRole("button", { name: "Close" }));
+});
+
+test("a dangerous answer is red", async ({ page }) => {
+  await page.goto("/showcase.html?leave");
+  await page.getByRole("button", { name: "Leave" }).click();
+  // docs/code-standards.md §1, ConfirmDialog; the theme's danger colour.
+  await expect(signOut(page)).toHaveCSS("background-color", "rgb(181, 51, 58)");
+});
+
+test("a toast that has nothing to say takes no room", async ({ page }) => {
+  await page.goto("/showcase.html?dialogs");
+  const box = async (name: string | RegExp) =>
+    (await page.getByRole("button", { name }).boundingBox()) ?? {
+      y: NaN,
+      height: NaN,
+    };
+  const back = await box("Back");
+  const first = await box("Choose a topic");
+  const second = await box("Delete account");
+  // The same space over the first button as between the two.
+  expect(first.y - (back.y + back.height)).toBeCloseTo(
+    second.y - (first.y + first.height),
+    0,
+  );
+});

@@ -18,11 +18,11 @@
 }
 
 .dismiss {
-  composes: iconButton from "./shared.module.css";
   color: var(--accent-text);
 }
 
-.cross {
-  composes: lineIcon from "./shared.module.css";
-  stroke-width: 2.2;
+/* Takes no room while there is nothing to say, and is still there to say the
+   next one. */
+.region:empty {
+  position: absolute;
 }

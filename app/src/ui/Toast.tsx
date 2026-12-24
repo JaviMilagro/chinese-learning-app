@@ -5,6 +5,7 @@ import {
   useState,
   type ReactNode,
 } from "react";
+import { CloseButton } from "./CloseButton";
 import styles from "./Toast.module.css";
 
 export const TOAST_MS = 6000;
@@ -52,6 +53,7 @@ export function useToast() {
   const toast: ReactNode = (
     <div
       role="status"
+      className={styles.region}
       onFocus={(event) => {
         setHeld(true);
         cameFrom.current =
@@ -77,22 +79,11 @@ export function useToast() {
           <span key={said.times} className={styles.text}>
             {said.text}
           </span>
-          <button
-            type="button"
+          <CloseButton
+            label="Dismiss notice"
             className={styles.dismiss}
-            aria-label="Dismiss notice"
             onClick={dismiss}
-          >
-            <svg
-              aria-hidden="true"
-              width="14"
-              height="14"
-              viewBox="0 0 24 24"
-              className={styles.cross}
-            >
-              <path d="M6 6l12 12M18 6L6 18" />
-            </svg>
-          </button>
+          />
         </div>
       )}
     </div>

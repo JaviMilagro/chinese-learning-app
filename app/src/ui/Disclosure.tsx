@@ -7,8 +7,8 @@ export function Disclosure({
   count,
   children,
 }: {
-  // The same open and closed.
-  label: string;
+  // The same open and closed. Chinese in it is marked as such.
+  label: ReactNode;
   count?: number;
   children: ReactNode;
 }) {

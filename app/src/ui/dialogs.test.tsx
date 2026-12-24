@@ -207,7 +207,8 @@ test("a busy one stays, whatever is pressed, and opens again", () => {
   const dialog = screen.getByRole<HTMLDialogElement>("dialog");
   read();
   tap(dialog);
-  for (let i = 0; i < 3; i++) asked();
+  // Each Escape is held off, not only ignored.
+  for (let i = 0; i < 3; i++) expect(fireEvent(dialog, cancel())).toBe(false);
   act(() => {
     dialog.open = false;
     fireEvent(dialog, new Event("close"));
@@ -441,4 +442,20 @@ test("a disclosure is closed until asked, under one label", () => {
   expect(toggle).toHaveAttribute("aria-expanded", "true");
   expect(toggle).toHaveAccessibleName("View breakdown 3");
   expect(panel).toBeVisible();
+});
+
+test("a disclosure's label can mark its Chinese", () => {
+  render(
+    <Disclosure
+      label={
+        <>
+          Tip: <span lang="zh-CN">两碗米饭</span>
+        </>
+      }
+    >
+      <p>Two bowls of rice</p>
+    </Disclosure>,
+  );
+  button("Tip: 两碗米饭");
+  expect(screen.getByText("两碗米饭")).toHaveAttribute("lang", "zh-CN");
 });

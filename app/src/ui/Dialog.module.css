@@ -115,25 +115,12 @@
   font-weight: 600;
 }
 
-.close {
-  display: flex;
-  flex-shrink: 0;
-  align-items: center;
-  justify-content: center;
-  width: var(--tap);
-  height: var(--tap);
+/* Over the shared icon button, in whichever order the two load. */
+button.close {
   margin: -6px -8px -6px 0;
-  padding: 0;
-  border: 0;
   border-radius: var(--radius-card);
   background: var(--page);
   color: var(--text);
-  cursor: pointer;
-}
-
-.cross {
-  composes: lineIcon from "./shared.module.css";
-  stroke-width: 2.2;
 }
 
 /* Side by side, or one under the other when they do not fit. */
@@ -154,7 +141,7 @@
 @media (forced-colors: active) {
   .sheet,
   .card,
-  .close {
+  button.close {
     border: 1px solid CanvasText;
   }
 }
