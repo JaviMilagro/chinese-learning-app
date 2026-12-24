@@ -26,6 +26,14 @@ const subject = (request: Request) => {
   return (JSON.parse(json || "{}") as { sub?: string }).sub ?? "";
 };
 
+const session = (userId: string) => ({
+  access_token: tokenOf(userId),
+  refresh_token: `refresh:${userId}`,
+  expires_in: 3600,
+  token_type: "bearer",
+  user: { id: userId, aud: "authenticated" },
+});
+
 // What the device keeps once the access token has run out.
 export function expireSession(userId: string) {
   localStorage.setItem(
@@ -61,8 +69,10 @@ export function fakeSupabase() {
   const profiles = new Map<string, ProfileRow>();
   const items = new Map<string, Map<string, ReviewRow>>();
   const calls: Call[] = [];
-  // Where sign-in links were asked for.
-  const emails: string[] = [];
+  // Sign-in links asked for, with the address each brings the learner back to.
+  const emails: { email: string; returnTo: string | null }[] = [];
+  // Tokens whose session the server was told to end.
+  const ended: string[] = [];
   // `down`: the database cannot be reached. `portal`: a Wi-Fi login page
   // answers in its place. `offline`: nothing answers, sign-in included.
   // `revoked`: the refresh token is no longer accepted.
@@ -71,6 +81,11 @@ export function fakeSupabase() {
     portal: false,
     offline: false,
     revoked: false,
+    // Why a sign-in link is refused: a status and an error code.
+    noLink: null as { status: number; code: string } | null,
+    // The server holds its answer to a sign-out, or to a link, until this ends.
+    logoutHeld: null as Promise<void> | null,
+    linkHeld: null as Promise<void> | null,
   };
 
   const itemsOf = (userId: string) => {
@@ -187,13 +202,27 @@ export function fakeSupabase() {
     return new Response(null, { status: 204 });
   };
 
-  // The client may write the name only.
+  // The client may write the name only, of its own row.
   const writeName = (
     userId: string,
     method: string,
+    url: URL,
     body: Record<string, unknown>,
   ) => {
     const old = profiles.get(userId);
+    const own =
+      method === "PATCH"
+        ? url.searchParams.get("id") === `eq.${userId}`
+        : method === "POST" && body.id === userId;
+    if (!own) return failure("42501", "row-level security", 403);
+    const name = body.display_name;
+    if (
+      typeof name !== "string" ||
+      name !== name.trim() ||
+      Array.from(name).length < 1 ||
+      Array.from(name).length > 40
+    )
+      return failure("23514", "violates check constraint");
     if (method === "PATCH" && !old) return Response.json([]);
     if (method === "POST" && old)
       return failure("23505", "duplicate key value", 409);
@@ -202,7 +231,7 @@ export function fakeSupabase() {
       highest_unlocked_level: null,
       onboarded: false,
       ...old,
-      display_name: body.display_name as string,
+      display_name: name,
     });
     return Response.json([{ id: userId }], {
       status: method === "POST" ? 201 : 200,
@@ -256,27 +285,40 @@ export function fakeSupabase() {
         headers: { "Content-Type": "text/html" },
       });
     const userId = subject(request);
+    // The second step of PKCE. The stand-in's codes name their user.
+    if (url.searchParams.get("grant_type") === "pkce") {
+      const sent = (await request.json()) as {
+        auth_code: string;
+        code_verifier: string;
+      };
+      const user = sent.auth_code.replace(/^code-/, "");
+      return sent.code_verifier
+        ? Response.json(session(user))
+        : failure("validation_failed", "no code verifier");
+    }
     if (url.pathname === "/auth/v1/token") {
       if (state.revoked)
         return failure("refresh_token_not_found", "Invalid Refresh Token");
       const { refresh_token } = (await request.json()) as {
         refresh_token: string;
       };
-      const user = refresh_token.replace(/^refresh:/, "");
-      return Response.json({
-        access_token: tokenOf(user),
-        refresh_token,
-        expires_in: 3600,
-        token_type: "bearer",
-        user: { id: user, aud: "authenticated" },
-      });
+      return Response.json(session(refresh_token.replace(/^refresh:/, "")));
     }
     if (url.pathname === "/auth/v1/otp") {
-      emails.push(((await request.json()) as { email: string }).email);
+      await state.linkHeld;
+      if (state.noLink) {
+        const { status, code } = state.noLink;
+        return Response.json({ code, error_code: code, msg: code }, { status });
+      }
+      const { email } = (await request.json()) as { email: string };
+      emails.push({ email, returnTo: url.searchParams.get("redirect_to") });
       return Response.json({});
     }
-    if (url.pathname === "/auth/v1/logout")
+    if (url.pathname === "/auth/v1/logout") {
+      await state.logoutHeld;
+      ended.push(userId);
       return new Response(null, { status: 204 });
+    }
     if (url.pathname === "/auth/v1/user")
       return Response.json({ id: userId, aud: "authenticated" });
     const text = await request.text();
@@ -289,8 +331,11 @@ export function fakeSupabase() {
     });
     const fn = url.pathname.split("/rpc/")[1];
     if (fn) return rpc(userId, fn, body);
+    // A table the client may not write, answered as if it could.
+    if (request.method !== "GET" && !url.pathname.endsWith("/profiles"))
+      return Response.json([]);
     if (request.method !== "GET")
-      return writeName(userId, request.method, body);
+      return writeName(userId, request.method, url, body);
     return Response.json(select(userId, url));
   };
 
@@ -304,5 +349,5 @@ export function fakeSupabase() {
     answer(new Request(input, init)),
   );
 
-  return { profiles, items: itemsOf, calls, emails, state };
+  return { profiles, items: itemsOf, calls, emails, ended, state };
 }

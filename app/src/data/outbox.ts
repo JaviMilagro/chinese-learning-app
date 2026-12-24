@@ -96,6 +96,11 @@ const aborted = (signal: AbortSignal) =>
 
 // Opens the outbox of `userId`. Another tab can close it, by wiping the user's
 // data: listeners are then told, `closed` is true and every call rejects.
+// Removes everything kept for this user. Open connections close themselves.
+export async function deleteOutbox(userId: string): Promise<void> {
+  await result(indexedDB.deleteDatabase(databaseName(userId)));
+}
+
 export async function openOutbox(userId: string, send: Send) {
   const name = databaseName(userId);
   const database = await open(name);

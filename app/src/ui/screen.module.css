@@ -1,3 +1,4 @@
+/* The bare screens, until each gets its own. */
 .screen {
   display: flex;
   flex-direction: column;
@@ -5,6 +6,8 @@
   max-width: 390px;
   margin: 0 auto;
   padding: 16px;
+  /* A long address or name wraps. */
+  overflow-wrap: anywhere;
 }
 
 .screen form,

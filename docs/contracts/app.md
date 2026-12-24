@@ -31,9 +31,9 @@ The only code that talks to Supabase or the backend. App core writes them; a fea
 |---|---|---|
 | `useProfile()` | Name, `hskLevel`, `highestUnlockedLevel`, `onboarded` | all |
 | `setLevel(level)` | Changes the app-wide level | every level picker |
-| `signInWithGoogle()`, `sendSignInLink(email)`, `signInProblem(address)` | Sign-in (`data/account.ts`) | Account |
+| `signInWithGoogle()`, `sendSignInLink(email)`, `signInProblem(address)`, `codeWasRefused(address)` | Sign-in (`data/account.ts`) | Account |
 | `completeOnboarding(name, level)` | Name and first level. Needs a connection; not queued | Account |
-| `countUnsent()`, `signOut()` | Signs this device out and removes what it kept; ask for the count first | Account |
+| `countUnsaved()`, `signOut()` | Signs this device out and removes what it kept; ask for the count first | Account |
 | `useRefused()`, `dismissRefused(id)` | Changes the server refused | Account |
 | `useReviewItems(kind)` | The learner's items of one kind | Vocabulary, Writing, Listening, Account |
 | `putReviews(items)` | Stores states computed by `lib/srs` | Vocabulary, Writing, Listening |
@@ -46,6 +46,8 @@ The only code that talks to Supabase or the backend. App core writes them; a fea
 **One learner per tree.** `App.tsx` keys the app tree by the signed-in user's id, so it remounts when the user changes: no screen keeps one learner's state for the next. A session that cannot be renewed, offline for example, is still signed in: only signing out, or a refresh token the server refuses, ends it.
 
 **Guard.** Every path but `/sign-in` needs a signed-in user. A user without onboarding goes to `/onboarding`, since the database refuses their reviews.
+
+**Screens.** Each screen sets `document.title` and moves the focus to its heading; a new message takes the focus too (`ui/focus`). If a part of the app can no longer be fetched, as after a new version, the app says so and offers a reload. A wait of 10 seconds for the first data offers a reload as well.
 
 **Offline.** `setLevel`, `putReviews`, `saveWords`, `saveCharacters`, the retest functions, `saveQuizResult` and submitting a mock go through one outbox in IndexedDB: the change shows at once, is kept if the app closes, and is sent in order when the connection returns. A write the server refuses for good is dropped and reported, so it never blocks the ones behind it. Refused for good means a 422, a database code of class `21` (one statement named the same row twice), or a 400, 403 or 409 whose database code says the write itself is wrong: `P0001` (what our functions raise, such as `not_onboarded`, `level_locked` or `bad_kind_or_source`), `42501` (not allowed), or class `22` or `23` (a bad value or a broken rule). A write counts as sent only on the answer its database function really gives: 204 for one that returns nothing, 200 with the number of rows for the others, so a login portal's page, or an empty 404 or 200 from a proxy, is retried. A read is a list, and the one table write, the name at onboarding, answers 200 or 201 with its row. Everything else is kept and retried: no connection, 401, 404, 429, any other 409 or 5xx, and a 400 or 403 without such a code (the server is behind the app, or a proxy answered). While a retry is waiting, a new write does not start another request; the connection coming back sends at once. Two open tabs never send at the same time. A write can arrive twice, if the app closes before the answer, so every write must be safe to repeat: every queued insert ignores duplicates on the key that makes the row unique, and no write names the same row twice. A write is only ever sent with the session of the learner who made it; while someone else is signed in, or nobody, it waits. After a write is sent, the rows it touched are read back and replace the ones on the device, so the device holds what the server stored and not what it sent: otherwise a phone whose clock once ran ahead could overwrite a newer review from another device. Signing out with unsent changes warns first. The outbox belongs to one user and is wiped with their local data.
 

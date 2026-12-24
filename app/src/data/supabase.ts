@@ -81,28 +81,42 @@ export function settingProblems(): string[] {
 
 export type Client = ReturnType<typeof createSupabase>;
 
+// An address that carries tokens is not a way in: whoever wrote the link would
+// choose the account. They are taken out before anything reads them, so that
+// they do not stay in the history either.
+function dropTokens() {
+  const url = new URL(location.href);
+  if (/(access|refresh|provider)_token=/.test(url.search + url.hash))
+    history.replaceState(history.state, "", url.pathname);
+}
+
 export function createSupabase() {
   const problems = settingProblems();
   if (problems.length > 0)
     throw new Error(`In app/.env: ${problems.join(", ")}`);
   const { url, key } = settings();
+  dropTokens();
   return createClient(String(url), String(key), {
-    auth: { storageKey: SESSION_KEY },
+    // With PKCE a sign-in link works only in the browser that asked for it.
+    auth: { storageKey: SESSION_KEY, flowType: "pkce" },
     global: { fetch: checkedFetch },
   });
 }
 
-// Whose session is kept on the device, whether or not it can be renewed now.
-export function storedUserId(): string | null {
+// The session kept on the device, whether or not it can be renewed now.
+export function storedSession() {
   try {
-    const session = JSON.parse(localStorage.getItem(SESSION_KEY) ?? "null") as {
+    return JSON.parse(localStorage.getItem(SESSION_KEY) ?? "null") as {
+      access_token?: string;
       user?: { id?: string };
     } | null;
-    return session?.user?.id ?? null;
   } catch {
     return null;
   }
 }
+
+export const storedUserId = (): string | null =>
+  storedSession()?.user?.id ?? null;
 
 // The token to send as `userId`, or null when that is not who is signed in now.
 // A request must carry this token itself: the client would otherwise use the

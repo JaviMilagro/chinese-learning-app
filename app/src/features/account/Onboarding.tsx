@@ -6,8 +6,9 @@ import { completeOnboarding } from "../../data/account";
 import { useProfile } from "../../data/functions";
 import { CONTENT_MAX_LEVEL } from "../../lib/config";
 import { selectable } from "../../lib/levels";
-import { validateDisplayName } from "../../lib/profile";
-import styles from "./SignIn.module.css";
+import { MAX_NAME_LENGTH, validateDisplayName } from "../../lib/profile";
+import { useMessage, useScreenHeading } from "../../ui/focus";
+import styles from "../../ui/screen.module.css";
 import { useOnline } from "./useOnline";
 
 const LEVELS = selectable({ highestUnlockedLevel: CONTENT_MAX_LEVEL });
@@ -15,19 +16,22 @@ const LEVELS = selectable({ highestUnlockedLevel: CONTENT_MAX_LEVEL });
 export function Onboarding() {
   const profile = useProfile();
   const online = useOnline();
-  const [name, setName] = useState("");
+  const [typed, setName] = useState<string>();
   const [level, setLevel] = useState(1);
   const [sending, setSending] = useState(false);
-  const [message, setMessage] = useState<string | null>(null);
+  const [message, say] = useMessage();
+  const heading = useScreenHeading("Welcome");
+  // A learner who stopped half way sees the name they gave.
+  const name = typed ?? profile?.name ?? "";
   if (profile?.onboarded) return <Navigate to="/" replace />;
 
   async function save(displayName: string) {
-    setMessage(null);
+    say(null);
     setSending(true);
     try {
       await completeOnboarding(displayName, level);
     } catch {
-      setMessage("Your profile was not saved. Try again.");
+      say("Your profile was not saved. Try again.");
     }
     setSending(false);
   }
@@ -35,15 +39,18 @@ export function Onboarding() {
   function submit(event: SubmitEvent) {
     event.preventDefault();
     const displayName = validateDisplayName(name);
-    if (displayName === null) setMessage("Enter a name of 1 to 40 characters.");
+    if (displayName === null)
+      say(`Enter a name of 1 to ${String(MAX_NAME_LENGTH)} characters.`);
     else void save(displayName);
   }
 
   return (
     <div className={styles.screen}>
-      <h1>Welcome</h1>
+      <h1 ref={heading} tabIndex={-1}>
+        Welcome
+      </h1>
       {!online && <p role="status">Connect to save your profile and start.</p>}
-      {message && <p role="alert">{message}</p>}
+      {message}
       <form onSubmit={submit}>
         <label>
           Your name

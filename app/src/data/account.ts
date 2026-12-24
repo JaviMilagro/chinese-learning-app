@@ -1,19 +1,21 @@
 // Signing in and out, and what the server refused. Features call these and
 // never Supabase itself.
 
-import { useSyncExternalStore } from "react";
+import { useMemo, useSyncExternalStore } from "react";
 import {
   currentClient,
   currentLearner,
   currentUserId,
   currentView,
+  forgetLearner,
   subscribeView,
 } from "./learner";
 import { bearer } from "./remote";
-import { tokenFor } from "./supabase";
+import { storedSession, storedUserId, tokenFor } from "./supabase";
 
-// Onboarding is not queued, so a request that hangs is given up.
-const TIMEOUT_MS = 15_000;
+// Onboarding and sign-in links are not queued, so a request that hangs is given
+// up.
+export const TIMEOUT_MS = 15_000;
 
 // Where Google and the email link bring the learner back. The Supabase project
 // must list this address as a redirect URL.
@@ -27,12 +29,33 @@ export async function signInWithGoogle(): Promise<void> {
   if (error) throw error;
 }
 
-export async function sendSignInLink(email: string): Promise<void> {
-  const { error } = await currentClient().auth.signInWithOtp({
-    email,
-    options: { emailRedirectTo: returnTo() },
+// What became of a request for a link, for the screen to word.
+export async function sendSignInLink(
+  email: string,
+): Promise<"sent" | "too-many" | "bad-address" | "failed"> {
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const tooLong = new Promise<never>((_, reject) => {
+    timer = setTimeout(reject, TIMEOUT_MS, new Error("no answer"));
   });
-  if (error) throw error;
+  try {
+    const { error } = await Promise.race([
+      currentClient().auth.signInWithOtp({
+        email,
+        options: { emailRedirectTo: returnTo() },
+      }),
+      tooLong,
+    ]);
+    if (!error) return "sent";
+    if (error.status === 429) return "too-many";
+    return error.code === "email_address_invalid" ||
+      error.code === "validation_failed"
+      ? "bad-address"
+      : "failed";
+  } catch {
+    return "failed";
+  } finally {
+    clearTimeout(timer);
+  }
 }
 
 // Stores the name and the first level (docs/contracts/schema.sql). It needs a
@@ -50,6 +73,21 @@ export async function completeOnboarding(
   const as = bearer(token);
   const limit = () => AbortSignal.timeout(TIMEOUT_MS);
   const profiles = () => client.from("profiles");
+
+  // A screen left open may not know that it was done on another device. The
+  // name stored then is not to be overwritten.
+  const stored = await profiles()
+    .select("onboarded")
+    .eq("id", userId)
+    .setHeader(...as)
+    .abortSignal(limit())
+    // The learner is waiting: say at once that it failed.
+    .retry(false)
+    .throwOnError();
+  if (stored.data[0]?.onboarded === true) {
+    await learner.reread();
+    return;
+  }
 
   const renamed = await profiles()
     .update({ display_name: name })
@@ -88,22 +126,49 @@ export function signInProblem(
   return params.get("error") === "access_denied" ? "cancelled" : "failed";
 }
 
-// How many changes are still only on this device.
-export async function countUnsent(): Promise<number> {
+// Whether the address has a sign-in code that this browser could not use: the
+// link was asked for somewhere else, or the code is spent.
+export async function codeWasRefused(address: string): Promise<boolean> {
+  if (!new URL(address).searchParams.has("code")) return false;
+  await currentClient().auth.initialize();
+  return storedUserId() === null;
+}
+
+// How many changes signing out would lose: those not sent yet, and those the
+// server refused that the learner has not dismissed.
+export async function countUnsaved(): Promise<number> {
   const { outbox } = await currentLearner();
-  return (await outbox.unsent()).length;
+  const lists = await Promise.all([outbox.unsent(), outbox.refused()]);
+  return lists[0].length + lists[1].length;
 }
 
 // Signs this device out, also with no connection, and removes what it kept for
-// the learner. Ask `countUnsent` first: those changes are lost.
+// the learner. Ask `countUnsaved` first: those changes are lost.
 export async function signOut(): Promise<void> {
-  const { outbox } = await currentLearner();
-  await currentClient().auth.signOut({ scope: "local" });
-  await outbox.wipe();
+  const client = currentClient();
+  const token = storedSession()?.access_token;
+  await forgetLearner();
+  // Last, and allowed to fail or never answer: the server forgets the session.
+  if (token)
+    void client.auth.admin.signOut(token, "local").catch(() => undefined);
 }
 
+const CHANGES = {
+  set_level: "level",
+  put_reviews: "practice",
+  save_items: "saved",
+} as const;
+
 export function useRefused() {
-  return useSyncExternalStore(subscribeView, currentView).refused;
+  const { refused } = useSyncExternalStore(subscribeView, currentView);
+  return useMemo(
+    () =>
+      refused.map(({ id, fn }) => ({
+        id,
+        change: CHANGES[fn as keyof typeof CHANGES],
+      })),
+    [refused],
+  );
 }
 
 export async function dismissRefused(id: number): Promise<void> {

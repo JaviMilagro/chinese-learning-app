@@ -1,0 +1,44 @@
+// Where the focus goes when what is on screen changes, so that a screen reader
+// says so (docs/contracts/app.md, Screens).
+
+import {
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+  type ReactNode,
+} from "react";
+
+// For a screen's level-one heading, with tabIndex={-1}: names the page and
+// takes the focus.
+export function useScreenHeading(title: string) {
+  const heading = useRef<HTMLHeadingElement>(null);
+  useEffect(() => {
+    document.title = `${title} · Learn Chinese`;
+    heading.current?.focus();
+  }, [title]);
+  return heading;
+}
+
+function Notice({ children }: { children: ReactNode }) {
+  const notice = useRef<HTMLParagraphElement>(null);
+  useEffect(() => {
+    notice.current?.focus();
+  }, []);
+  return (
+    <p role="alert" tabIndex={-1} ref={notice}>
+      {children}
+    </p>
+  );
+}
+
+// One message at a time. Each call shows it anew, so the same words said twice
+// are read twice.
+export function useMessage(initial: string | null = null) {
+  const [said, setSaid] = useState({ text: initial, times: 0 });
+  const say = useCallback((text: string | null) => {
+    setSaid(({ times }) => ({ text, times: times + 1 }));
+  }, []);
+  const message = said.text && <Notice key={said.times}>{said.text}</Notice>;
+  return [message, say] as const;
+}

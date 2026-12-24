@@ -111,5 +111,30 @@ export default defineConfig(
       "react-hooks/exhaustive-deps": "error",
     },
   },
+  // docs/contracts/app.md: only data/ talks to Supabase.
+  {
+    files: ["src/**/*.{ts,tsx}"],
+    ignores: ["src/data/**", "src/**/*.test.{ts,tsx}"],
+    rules: {
+      "no-restricted-imports": [
+        "error",
+        {
+          paths: [
+            {
+              name: "@supabase/supabase-js",
+              message: "Only data/ talks to Supabase.",
+            },
+          ],
+          patterns: [
+            {
+              group: ["**/data/learner"],
+              importNames: ["currentClient"],
+              message: "Only data/ talks to Supabase.",
+            },
+          ],
+        },
+      ],
+    },
+  },
   { files: ["**/*.{js,mjs}"], languageOptions: { globals: globals.node } },
 );
