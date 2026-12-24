@@ -1,0 +1,48 @@
+# Core words put in Tier 0 whatever their part of speech (docs/vocabulary.md 3.2), HSK 1-3 only.
+# One per line, as word or word|pinyin where only one reading belongs. Only words with a card count.
+
+# Politeness
+你好
+您好
+谢谢
+请
+请问
+对不起
+没关系
+不客气
+不好意思
+没事
+再见
+
+# Dates and the clock
+年
+月
+日
+号
+天
+星期
+星期天
+星期日
+周
+周末
+点
+刻
+分
+分钟
+小时
+时间
+时候
+
+# Words a beginner cannot make a sentence without
+是
+有
+没有
+在
+不
+没
+很
+好
+太
+都
+也
+还|hái

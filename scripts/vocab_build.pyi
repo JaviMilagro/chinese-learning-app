@@ -1,0 +1,23 @@
+# Types of the parts of vocab_build.py that typed scripts reuse. A test runs stubtest on this file.
+from typing import Any
+
+SAY_PARTICLES: dict[str, str]
+NAMED_MEASURE_WORDS: dict[int, str]
+
+def measure_word_level(word: str) -> int: ...
+def measure_word_drop(word: str, src: dict[str, Any]) -> str | None: ...
+def measure_word_pinyin(word: str, catalog: dict[int, list[dict[str, Any]]]) -> str: ...
+def load_sources() -> tuple[
+    dict[tuple[str, int], dict[str, Any]],
+    dict[tuple[str, int], dict[str, Any]],
+    dict[int, list[dict[str, Any]]],
+]: ...
+def recorded_clips(known: dict[str, str] | None = None) -> dict[str, str]: ...
+def separable_verbs() -> dict[str, tuple[str, str]]: ...
+def card_from(
+    src: dict[str, Any],
+    lv: int,
+    sep: dict[str, tuple[str, str]],
+    review: set[tuple[str, int]],
+    hand: bool,
+) -> dict[str, Any]: ...
