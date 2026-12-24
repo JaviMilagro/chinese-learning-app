@@ -41,6 +41,12 @@ function startOfDay(now: Date, days: number): string {
   ).toISOString();
 }
 
+// docs/srs.md, State per item: a phone whose clock is behind keeps the stored
+// time, or put_reviews would drop the review. ">=" keeps its microseconds too.
+function reviewedAt(last: string | null, now: Date): string {
+  return last !== null && new Date(last) >= now ? last : now.toISOString();
+}
+
 // docs/srs.md, Next review. Ease is worked in hundredths so that a half is an
 // exact half: 25 × 2.3 is 57.4999… in floating point and would round down.
 export function schedule(state: SrsState, rating: Rating, now: Date): SrsState {
@@ -69,7 +75,7 @@ export function schedule(state: SrsState, rating: Rating, now: Date): SrsState {
     lapses: rating === "again" && learned ? lapses + 1 : lapses,
     startedAt: state.startedAt ?? now.toISOString(),
     lastRating: rating,
-    lastReviewedAt: now.toISOString(),
+    lastReviewedAt: reviewedAt(state.lastReviewedAt, now),
     dueAt: startOfDay(now, next.days),
   };
 }
@@ -148,11 +154,9 @@ export function listeningRating(attempt: {
   missedQuestions: number;
   transcriptStage: 0 | 1 | 2 | 3;
   slowSpeed: boolean;
-  examConditions: boolean;
 }): Rating {
   if (attempt.missedQuestions > 0) return "again";
   if (attempt.transcriptStage === 3) return "hard";
-  if (attempt.examConditions) return "easy";
   return attempt.transcriptStage > 0 || attempt.slowSpeed ? "good" : "easy";
 }
 
@@ -167,12 +171,15 @@ export function requeue<T>(queue: readonly T[], index: number): readonly T[] {
   return queue.toSpliced(index + 1 + REQUEUE_GAP, 0, card);
 }
 
-// docs/vocabulary.md, Due-date wording. Counted in calendar days, so a
-// 23-hour day at a clock change is still one day.
+// docs/vocabulary.md, Due-date wording, for a due date and for a rating button.
+export function formatDays(days: number): string {
+  if (days <= 0) return "today";
+  return days === 1 ? "tomorrow" : `in ${String(days)} days`;
+}
+
+// Counted in calendar days, so a 23-hour day at a clock change is still one day.
 export function formatDue(dueAt: string, now: Date): string {
   const day = (d: Date) =>
     Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 86_400_000;
-  const days = day(new Date(dueAt)) - day(now);
-  if (days <= 0) return "today";
-  return days === 1 ? "tomorrow" : `in ${String(days)} days`;
+  return formatDays(day(new Date(dueAt)) - day(now));
 }

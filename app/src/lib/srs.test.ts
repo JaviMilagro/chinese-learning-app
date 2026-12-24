@@ -1,6 +1,7 @@
 import { describe, expect, test } from "vitest";
 import {
   addToReview,
+  formatDays,
   formatDue,
   isMastered,
   listeningRating,
@@ -71,6 +72,29 @@ describe("docs/srs.md, Next review", () => {
     expect(schedule(learned(4, 2.7), "easy", now).ease).toBe(2.8);
   });
 
+  test("Hard lowers the ease by 0.15 and Good leaves it", () => {
+    expect(schedule(learned(4), "hard", now).ease).toBe(2.35);
+    expect(schedule(learned(4), "good", now).ease).toBe(2.5);
+  });
+
+  // docs/srs.md, State per item: lastReviewedAt never goes back.
+  test.each([
+    "2026-03-20T10:00:00.000Z",
+    // The same millisecond as `now`, with the server's microseconds.
+    now.toISOString().replace("Z", "456Z"),
+  ])("a clock behind %s keeps it", (last) => {
+    const state = { ...learned(4), lastReviewedAt: last };
+    expect(schedule(state, "good", now).lastReviewedAt).toBe(last);
+  });
+
+  test("a later review moves lastReviewedAt on", () => {
+    const state = {
+      ...learned(4),
+      lastReviewedAt: "2026-03-01T10:00:00.000Z",
+    };
+    expect(schedule(state, "good", now).lastReviewedAt).toBe(now.toISOString());
+  });
+
   test("a lapse is counted only for a learned item", () => {
     const lapsed = schedule(learned(10), "again", now);
     expect(lapsed).toMatchObject({ reps: 0, lapses: 1, ease: 2.3 });
@@ -102,11 +126,20 @@ describe("docs/srs.md, Status", () => {
     ["mistake", item({ lastRating: "again", dueAt: midnight(1) })],
     ["mistake", item({ lastRating: "hard", intervalDays: 30 })],
     ["due", item({ lastRating: "good", dueAt: midnight(10) })],
+    ["due", item({ lastRating: "good", intervalDays: 30, dueAt: midnight(1) })],
     ["mastered", item({ lastRating: "good", intervalDays: 21, dueAt: later })],
     ["learning", item({ lastRating: "good", intervalDays: 20, dueAt: later })],
     ["learning", item({})],
   ])("%s", (expected, state) => {
     expect(status(state, now)).toBe(expected);
+  });
+
+  test("an item is due from its moment of midnight", () => {
+    const state = item({ lastRating: "good", dueAt: midnight(11) });
+    expect(status(state, new Date(2026, 2, 11))).toBe("due");
+    expect(status(state, new Date(2026, 2, 10, 23, 59, 59, 999))).toBe(
+      "learning",
+    );
   });
 
   test("progress counts mastered from 21 days, whatever the status", () => {
@@ -186,23 +219,18 @@ describe("docs/srs.md, Writing", () => {
 
 describe("docs/srs.md, Listening", () => {
   test.each([
-    [1, 0, false, false, "again"],
-    [0, 3, false, false, "hard"],
-    [0, 1, false, false, "good"],
-    [0, 2, false, false, "good"],
-    [0, 0, true, false, "good"],
-    [0, 0, false, false, "easy"],
-    [0, 0, false, true, "easy"],
+    [1, 0, false, "again"],
+    [0, 3, false, "hard"],
+    [0, 3, true, "hard"],
+    [0, 1, false, "good"],
+    [0, 2, false, "good"],
+    [0, 0, true, "good"],
+    [0, 0, false, "easy"],
   ] as const)(
-    "%i missed, stage %i, slow %s, exam %s: %s",
-    (missedQuestions, transcriptStage, slowSpeed, examConditions, rating) => {
+    "%i missed, stage %i, slow %s: %s",
+    (missedQuestions, transcriptStage, slowSpeed, rating) => {
       expect(
-        listeningRating({
-          missedQuestions,
-          transcriptStage,
-          slowSpeed,
-          examConditions,
-        }),
+        listeningRating({ missedQuestions, transcriptStage, slowSpeed }),
       ).toBe(rating);
     },
   );
@@ -243,10 +271,18 @@ describe("docs/vocabulary.md, Due-date wording", () => {
     expect(formatDue(dueAt, now)).toBe(words);
   });
 
+  test("a rating button words its days the same way", () => {
+    const days = previewIntervals(NEW_STATE);
+    expect(formatDays(days.again)).toBe("tomorrow");
+    expect(formatDays(days.easy)).toBe("in 4 days");
+    expect(formatDays(0)).toBe("today");
+  });
+
   test("counts calendar days across a clock change", () => {
-    const before = new Date(2026, 2, 28, 23, 0);
-    expect(formatDue(new Date(2026, 2, 30).toISOString(), before)).toBe(
-      "in 2 days",
-    );
+    // vite.config.ts sets a zone whose clocks change on 29 March 2026.
+    const before = new Date(2026, 2, 28);
+    const after = new Date(2026, 2, 30);
+    expect(before.getTimezoneOffset()).not.toBe(after.getTimezoneOffset());
+    expect(formatDue(after.toISOString(), before)).toBe("in 2 days");
   });
 });
