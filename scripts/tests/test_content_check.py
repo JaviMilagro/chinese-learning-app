@@ -621,3 +621,15 @@ def test_the_stub_of_vocab_check_is_true() -> None:
         env=env, capture_output=True, encoding="utf-8",
     )  # fmt: skip
     assert done.returncode == 0, done.stdout + done.stderr
+
+
+@pytest.mark.parametrize(
+    ("char", "right", "wrong"),
+    [("处", "chù", "chú"), ("假", "jià", "jiá"), ("应", "yīng", "yǐng")],
+)
+def test_reviewed_readings_the_dictionary_lacks(char: str, right: str, wrong: str) -> None:
+    checker = C.Checker(C.ROOT / "assets", LISTS)
+    checker.pinyin("", right, char)
+    assert checker.errors == []
+    checker.pinyin("", wrong, char)
+    assert checker.errors

@@ -1,0 +1,217 @@
+# One card per line: char | pinyin | meaning | example word | sentence with _ for the character
+# A sentence that is not a word card's example also has: | pinyin of the whole sentence | english
+# The example word is the word of our lists that shows the reading. Written and reviewed by hand;
+# scripts/characters_export.py only reads it. The other 37 cards are in scripts/units/writing.js.
+爸 | bà | dad | 爸爸 | _爸每天早上喝一杯茶。 | Bàba měi tiān zǎoshang hē yì bēi chá. | Dad drinks a cup of tea every morning.
+百 | bǎi | hundred | 百 | 这件衣服三_块。
+半 | bàn | half | 半 | 现在是八点_。
+边 | biān | side | 那边 | 请到那_坐一下。
+不 | bù | not, no | 不 | 天太热了，我_想出门。 | Tiān tài rè le, wǒ bù xiǎng chū mén. | It is too hot; I don't want to go out.
+茶 | chá | tea | 茶 | 请喝一杯热_。
+打 | dǎ | hit; make (a call) | 打电话 | 晚上我给妈妈_电话。
+大 | dà | big | 大 | 你家的狗真_！
+的 | de | possessive particle | 的 | 这是我妈妈_手机。
+点 | diǎn | dot; o'clock | 点 | 现在几_？
+对 | duì | correct; to | 对 | 跑步_身体很好。 | Pǎobù duì shēntǐ hěn hǎo. | Running is very good for your health.
+多 | duō | many, much | 多 | 你们学校有_少学生？
+二 | èr | two | 二 | 我们班有十_个学生。 | Wǒmen bān yǒu shí'èr gè xuésheng. | There are twelve students in our class.
+分 | fēn | minute; divide | 分钟 | 火车五_钟后开。
+哥 | gē | older brother | 哥哥 | 我_哥是大学生。 | Wǒ gēge shì dàxuéshēng. | My older brother is a university student.
+个 | gè | general measure word | 个 | 桌子上有三_苹果。 | Zhuōzi shang yǒu sān gè píngguǒ. | There are three apples on the table.
+工 | gōng | work | 工作 | 我爸爸在医院_作。
+国 | guó | country | 国 | 中_的饺子很好吃。
+还 | hái | still; or | 还 | 他_在睡觉。
+汉 | hàn | Chinese (language) | 汉语 | 你学了几年_语？
+和 | hé | and | 和 | 我_妹妹都喜欢猫。
+很 | hěn | very | 很 | 今天外边_冷。
+后 | hòu | behind, after | 后面 | 超市就在我们学校_面。
+会 | huì | can; will | 会 | 我妹妹_做饭。
+间 | jiān | room; between | 房间 | 你的房_真漂亮！
+姐 | jiě | older sister | 姐姐 | 我_姐在医院工作。 | Wǒ jiějie zài yīyuàn gōngzuò. | My older sister works in a hospital.
+今 | jīn | today, this (year) | 今天 | _天是星期五。
+九 | jiǔ | nine | 九 | 我早上_点上班。
+来 | lái | come | 来 | 小王今天不_上班。 | Xiǎo Wáng jīntiān bù lái shàngbān. | Xiao Wang is not coming to work today.
+了 | le | particle: done or changed | 了 | 这边人太多_。
+两 | liǎng | two (of something) | 两 | 我家有_只狗。
+六 | liù | six | 六 | 我晚上_点回家。
+妈 | mā | mom | 妈妈 | 我_妈做的菜很好吃。 | Wǒ māma zuò de cài hěn hǎochī. | The food my mom makes is delicious.
+吗 | ma | question particle | 吗 | 你明天能来_？
+么 | me | used in "what", "how" | 什么 | 你晚饭想吃什_？
+没 | méi | not (have) | 没有 | 家里_有牛奶了。
+们 | men | plural ending | 我们 | 你_几点下课？
+名 | míng | name | 名字 | 你的_字真好听！
+那 | nà | that | 那个 | _个人是我哥哥。 | Nàge rén shì wǒ gēge. | That person is my older brother.
+男 | nán | male | 男朋友 | 这个大学的_学生很多。
+你 | nǐ | you | 你 | _住在哪儿？
+年 | nián | year | 今年 | 我在中国住了两_。
+七 | qī | seven | 七 | 我早上_点起床。
+去 | qù | go | 去 | 星期六我们_看电影。
+三 | sān | three | 三 | 他们家有_个孩子。
+上 | shàng | go to; on | 上学 | 你几点去_学？ | Nǐ jǐ diǎn qù shàngxué? | What time do you go to school?
+少 | shǎo | few | 少 | 今天商店里人很_。
+什 | shén | used in "what" | 什么 | 你晚饭想吃_么？
+生 | shēng | be born; student | 学生 | 他们都是大学_。
+十 | shí | ten | 十 | 我们坐了_个小时的飞机。
+时 | shí | time | 时间 | 你什么_候回家？
+是 | shì | to be | 是 | 我爸爸_医生。
+书 | shū | book | 书 | 我买了一本中文_。
+四 | sì | four | 四 | 我家有_口人。
+岁 | suì | years old | 岁 | 你女儿几_了？
+他 | tā | he, him | 他 | 我哥哥说_今天很忙。 | Wǒ gēge shuō tā jīntiān hěn máng. | My older brother says he is very busy today.
+她 | tā | she, her | 她 | 我姐姐说_很喜欢唱歌。 | Wǒ jiějie shuō tā hěn xǐhuan chàng gē. | My older sister says she likes singing very much.
+天 | tiān | day; sky | 今天 | 今_是星期五。
+同 | tóng | same, together | 同学 | 他是我的_学。
+文 | wén | language, writing | 中文 | 我想学习中_。
+我 | wǒ | I, me | 我 | _想学做饭。
+五 | wǔ | five | 五 | 今天是星期_。
+午 | wǔ | noon | 中午 | 中_我不回家。
+习 | xí | to practise | 学习 | 我在学校学_汉语。
+下 | xià | down; next | 下午 | _个星期我很忙。 | Xià gè xīngqī wǒ hěn máng. | I am very busy next week.
+现 | xiàn | now | 现在 | _在是八点半。
+小 | xiǎo | small | 小 | 这个房间太_了。
+要 | yào | want; need | 要 | 我_两个包子。
+也 | yě | also | 也 | 我妈妈_喜欢喝茶。
+一 | yī | one | 一 | 今天是星期_。 | Jīntiān shì xīngqīyī. | Today is Monday.
+以 | yǐ | used in "can", "so" | 可以 | 我可_坐这里吗？
+有 | yǒu | have | 有 | 我_一个哥哥。
+语 | yǔ | language | 汉语 | 你学了几年汉_？
+月 | yuè | month; moon | 月 | 我下个_去中国。
+在 | zài | at, in | 在 | 小王_学校吗？
+这 | zhè | this | 这 | _是什么菜？
+中 | zhōng | middle; China | 中午 | _午我不回家。
+子 | zi | noun ending | 儿子 | 他儿_今年五岁。
+作 | zuò | work; do | 工作 | 我爸爸在医院工_。
+把 | bǎ | marker before the object | 把 | 外面很冷，请_门关上。
+般 | bān | kind, sort | 一般 | 周末我一_在家看书，不太出去。
+板 | bǎn | board | 黑板 | 老师在黑_上写了一个问题。
+饱 | bǎo | full (after eating) | 饱 | 我已经吃_了，不能再吃了。
+报 | bào | newspaper; report | 报纸 | 爷爷每天早上都看_纸。
+北 | běi | north | 北方 | 我是_方人，很喜欢吃饺子。
+被 | bèi | passive marker | 被 | 我的自行车_小王骑走了。
+冰 | bīng | ice | 冰箱 | 我的饮料里不要放_，谢谢。
+才 | cái | only then | 才 | 他昨天晚上十一点_回家。
+参 | cān | to take part | 参加 | 下个月我要_加学校的汉语比赛。
+草 | cǎo | grass | 草 | 孩子们在_地上踢足球。
+层 | céng | floor, layer | 层 | 我们公司在这个楼的八_。
+查 | chá | check, look up | 查 | 这个字我不认识，得_一下词典。
+差 | chà | poor, lacking | 差 | 我的数学成绩一直很_。
+成 | chéng | become; accomplish | 成绩 | 天气冷了，雨变_了雪。
+城 | chéng | city | 城市 | 我最喜欢这个_市的秋天。
+除 | chú | except | 除了 | _了小王，大家都来开会了。
+处 | chù | place | 到处 | 我到_找你，你去哪里了？
+春 | chūn | spring | 春天 | _天来了，公园里的花都开了。
+带 | dài | bring; belt | 带 | 出国别忘了_护照。
+单 | dān | list; single | 菜单 | 请把菜_给我看一下。
+当 | dāng | ought; when | 当然 | 你帮了我这么多，我_然要谢谢你。
+灯 | dēng | lamp, light | 灯 | 看书的时候把_打开吧，对眼睛好。
+典 | diǎn | reference book | 词典 | 我在书店买了一本新词_。
+调 | tiáo | adjust | 空调 | 太热了，把空_打开吧。
+丢 | diū | lose | 丢 | 我昨天在出租车上_了一把伞。
+冬 | dōng | winter | 冬天 | 东北的_天特别冷。
+段 | duàn | section | 段 | 这_时间我工作非常忙。
+而 | ér | and yet | 而且 | 这个手机不但很便宜，_且很好看。
+耳 | ěr | ear | 耳朵 | 你说话大声一点，爷爷的_朵不太好。
+发 | fā | send out | 发现 | 昨天这里_生了什么事？
+方 | fāng | direction; square | 方便 | 坐地铁上班很_便。
+放 | fàng | put; let go | 放 | 你把书_在桌子上吧。
+风 | fēng | wind | 风 | 今天_很大，出门多穿点儿衣服。
+复 | fù | again; repeat | 复习 | 明天就要考试了，我今天晚上得认真_习。
+该 | gāi | should | 该 | 十二点了，_吃午饭了。
+干 | gàn | do | 干 | 你周末一般在家_什么？
+刚 | gāng | just now | 刚 | 我_到家，你就打电话来了。
+更 | gèng | even more | 更 | 这件衣服比那件_好看。
+共 | gòng | together | 一共 | 这些东西一_多少钱？
+故 | gù | story; old | 故事 | 我小时候最喜欢听爷爷讲_事。
+瓜 | guā | melon | 西瓜 | 夏天天气热，大家都喜欢吃西_。
+合 | hé | fit; join | 合适 | 这件衣服你穿很_适。
+护 | hù | protect | 护照 | 出国别忘了带_照。
+换 | huàn | change, swap | 换 | 这件衣服太小了，我想_一件大的。
+活 | huó | to live | 生活 | 我很喜欢现在的生_。
+或 | huò | or | 或者 | 周末我常在家看书_听音乐。
+级 | jí | grade, level | 年级 | 我妹妹今年上小学三年_。
+急 | jí | hurried, anxious | 着急 | 别着_，我们还有时间。
+加 | jiā | add | 参加 | 你的咖啡要_糖吗？
+假 | jià | holiday, leave | 假期 | _期里我每天都睡到十点。
+讲 | jiǎng | speak, tell | 讲 | 我小时候最喜欢听爷爷_故事。
+角 | jiǎo | ten cents; corner | 角 | 这瓶水两元五_。
+饺 | jiǎo | dumpling | 饺子 | 我是北方人，很喜欢吃_子。
+节 | jié | festival; section | 节日 | 过年是中国重要的_日。
+结 | jié | tie, finish | 结婚 | 我姐姐明年五月要_婚了。
+借 | jiè | borrow, lend | 借 | 我去图书馆_了两本书。
+斤 | jīn | half a kilo | 斤 | 苹果多少钱一_？
+净 | jìng | clean | 干净 | 吃饭以前要把手洗干_。
+久 | jiǔ | long (time) | 久 | 对不起，让你等了这么_。
+句 | jù | sentence | 句 | 这_话是什么意思？
+卡 | kǎ | card | 卡 | 这张_里还有多少钱？
+渴 | kě | thirsty | 渴 | 我_了，能给我一杯水吗？
+刻 | kè | quarter hour | 刻 | 现在是八点一_，我们快迟到了。
+空 | kōng | air; empty | 空调 | 太热了，把_调打开吧。
+哭 | kū | cry | 哭 | 小妹妹找不到妈妈，_了起来。
+礼 | lǐ | gift; courtesy | 礼物 | 这是我送给你的生日_物，希望你喜欢。
+李 | lǐ | plum; surname Li | 行李 | 小_会说两门外语。 | Xiǎo Lǐ huì shuō liǎng mén wàiyǔ. | Xiao Li speaks two foreign languages.
+凉 | liáng | cool | 凉快 | 下雨以后，天气_快多了。
+马 | mǎ | horse | 马 | _是一种很聪明的动物。
+毛 | máo | hair; ten cents | 毛 | 一个苹果三块五_钱。
+南 | nán | south | 南方 | _方夏天常常下雨。
+难 | nán | difficult | 难 | 遇到_题的时候，可以问老师。
+努 | nǔ | to exert | 努力 | 他学习非常_力。
+怕 | pà | fear | 怕 | 我妹妹从小就_狗。
+胖 | pàng | fat | 胖 | 过年吃得太多，我_了三斤。
+片 | piàn | slice; photo | 照片 | 这张照_是去年在中国照的。
+平 | píng | level, ordinary | 水平 | 他的汉语水_很高。
+瓶 | píng | bottle | 瓶子 | 我去商店买两_矿泉水。
+其 | qí | that; its | 其他 | _他同学都已经回家了。
+汽 | qì | steam; vapour | 汽车 | 路上的_车越来越多了。
+且 | qiě | moreover | 而且 | 这个手机不但很便宜，而_很好看。
+轻 | qīng | light; young | 年轻 | 这本书受到了很多年_人的欢迎。
+秋 | qiū | autumn | 秋天 | 我们这儿的_天不冷也不热，非常舒服。
+求 | qiú | request | 要求 | 老师要_我们九点以前到教室。
+区 | qū | area | 小区 | 我们小_里有一个很大的超市。
+全 | quán | whole, complete | 安全 | 晚上一个人回家不太安_。
+如 | rú | like; if | 比如 | 我喜欢运动，比_游泳和打篮球。
+伞 | sǎn | umbrella | 伞 | 外面下雨了，记得带一把_。
+山 | shān | mountain | 山 | 周末我常和朋友一起去爬_。
+勺 | sháo | spoon | 勺子 | 这个_子太大了，给孩子换个小的吧。
+声 | shēng | sound | 声音 | 你的_音太小了，后面的同学听不见。
+实 | shí | real | 其实 | 他看起来很年轻，其_已经五十岁了。
+适 | shì | suitable | 合适 | 这件衣服你穿很合_。
+收 | shōu | receive | 收到 | 你发给我的邮件，我已经_到了。
+受 | shòu | receive, bear | 受到 | 这本书_到了很多年轻人的欢迎。
+树 | shù | tree | 树 | 我们的校园里有很多_，非常漂亮。
+特 | tè | special | 特别 | 这家饭馆的鱼_别好吃。
+挺 | tǐng | quite | 挺 | 这家店的东西_便宜的。
+图 | tú | picture, map | 图书馆 | 我去_书馆借了两本书。
+闻 | wén | news; hear | 新闻 | 爸爸每天晚上都看电视新_。
+务 | wù | duty, service | 服务 | 这家饭馆的服_很好。
+物 | wù | thing | 动物 | 马是一种很聪明的动_。
+夏 | xià | summer | 夏天 | _天到了，我们去海边游泳吧。
+相 | xiàng | photo, appearance | 相机 | 我去旅游的时候总是带着_机。
+香 | xiāng | fragrant | 香蕉 | 小红早上喜欢吃_蕉，喝牛奶。
+响 | xiǎng | sound, echo | 影响 | 大雨影_了今天的比赛。
+向 | xiàng | towards | 向 | 他看到我，_我笑了笑。
+信 | xìn | letter; believe | 信 | 我给奶奶写了一封_。
+行 | xíng | all right; go | 行 | 明天下午三点见面，_吗？
+须 | xū | must | 必须 | 明天八点以前你必_到公司。
+牙 | yá | tooth | 牙 | 我_疼，明天要去看医生。
+言 | yán | speech | 语言 | 学习一门新的语_需要很多时间。
+羊 | yáng | sheep | 羊 | 那只小_一直跟在妈妈后面。
+阳 | yáng | sun | 太阳 | 太_下山以后，外面就凉快了。
+养 | yǎng | raise, keep | 养 | 我们家_了一只猫，已经三岁了。
+业 | yè | work, study task | 作业 | 今天的作_有点儿多，我得写到很晚。
+页 | yè | page | 页 | 请大家把书打开，看第二十五_。
+音 | yīn | sound | 音乐 | 我喜欢在睡觉以前听一会儿_乐。
+饮 | yǐn | drink | 饮料 | 我的_料里不要放冰，谢谢。
+应 | yīng | should | 应该 | 你感冒了，_该多休息。
+用 | yòng | use | 用 | 我可以_一下你的电脑吗？
+又 | yòu | again | 又 | 他今天_迟到了。
+于 | yú | at, about | 关于 | 我想借一本关_中国历史的书。
+育 | yù | educate | 体育 | 他最喜欢看体_新闻。
+咱 | zán | we (inclusive) | 咱们 | 时间不早了，_们走吧。
+张 | zhāng | flat things; surname Zhang | 张 | 请给我两_电影票。
+者 | zhě | one who; used in "or" | 或者 | 我们星期六或_星期天去看电影吧。
+直 | zhí | straight | 一直 | 我一_在这儿等你。
+种 | zhǒng | kind | 种 | 我不太喜欢这_颜色。
+重 | zhòng | heavy; important | 重要 | 对我来说，健康比钱更_要。
+主 | zhǔ | main | 主要 | 这次会议的_要问题是什么？
+助 | zhù | help | 帮助 | 小李经常帮_新同事解决问题。
+总 | zǒng | always; general | 总是 | 他_是第一个到办公室。

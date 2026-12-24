@@ -270,7 +270,7 @@ def gloss_errors(cards: list[Card], groups: list[list[str]]) -> list[str]:
     ]
 
 
-def released_errors(ids: Iterable[str], released: list[str]) -> list[str]:
+def released_errors(ids: Iterable[str], released: list[str], folder: str = "words") -> list[str]:
     """A released id never disappears, and every exported id is in the list of released ids."""
     now = set(ids)
     errors = [
@@ -278,7 +278,7 @@ def released_errors(ids: Iterable[str], released: list[str]) -> list[str]:
         for i in sorted(set(released) - now)
     ]
     errors += [
-        f"{i}: new id; add it to scripts/words/released_ids.txt"
+        f"{i}: new id; add it to scripts/{folder}/released_ids.txt"
         for i in sorted(now - set(released))
     ]
     return errors

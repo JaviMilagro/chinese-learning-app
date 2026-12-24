@@ -1,0 +1,38 @@
+{
+"components": [
+{"component": "亻", "name": "person", "pinyin": "rén", "chars": ["你", "他", "们", "什", "作"]},
+{"component": "口", "name": "mouth", "pinyin": "kǒu", "chars": ["口", "吗", "和", "名", "句", "哭", "咱", "可"]},
+{"component": "女", "name": "woman", "pinyin": "nǚ", "chars": ["女", "她", "好", "妈", "姐", "要", "如"]},
+{"component": "宀", "name": "roof", "pinyin": "mián", "chars": ["家", "字", "安", "定", "实"]},
+{"component": "氵", "name": "water", "pinyin": "shuǐ", "chars": ["汉", "没", "海", "河", "法", "活", "渴", "汽"]},
+{"component": "讠", "name": "speech", "pinyin": "yán", "chars": ["语", "该", "讲", "调"]},
+{"component": "辶", "name": "walking", "pinyin": "chuò", "chars": ["这", "过", "还", "适", "边"]},
+{"component": "扌", "name": "hand", "pinyin": "shǒu", "chars": ["打", "把", "报", "换", "护", "挺"]},
+{"component": "木", "name": "wood", "pinyin": "mù", "chars": ["李", "查", "板", "树"]},
+{"component": "日", "name": "sun", "pinyin": "rì", "chars": ["日", "是", "时", "春", "阳", "香"]},
+{"component": "心", "name": "heart", "pinyin": "xīn", "chars": ["心", "急", "怕", "总"]},
+{"component": "土", "name": "earth", "pinyin": "tǔ", "chars": ["地", "在", "城"]},
+{"component": "力", "name": "strength", "pinyin": "lì", "chars": ["力", "办", "加", "努", "助"]},
+{"component": "纟", "name": "silk", "pinyin": "sī", "chars": ["练", "纸", "级", "结"]},
+{"component": "饣", "name": "food", "pinyin": "shí", "chars": ["饱", "饮", "饺"]},
+{"component": "冫", "name": "ice", "pinyin": "bīng", "chars": ["冬", "冰", "凉", "净"]},
+{"component": "门", "name": "door", "pinyin": "mén", "chars": ["们", "间", "闻"]},
+{"component": "马", "name": "horse", "pinyin": "mǎ", "chars": ["马", "妈", "吗"]},
+{"component": "彳", "name": "step", "pinyin": "chì", "chars": ["很", "行"]},
+{"component": "攵", "name": "tap", "pinyin": "pū", "chars": ["放", "收", "故"]},
+{"component": "刂", "name": "knife", "pinyin": "dāo", "chars": ["刚", "刻"]}
+],
+"lookalikes": [
+["人", "八"],
+["几", "儿"],
+["几", "九"],
+["大", "天"],
+["日", "目"],
+["口", "日"],
+["他", "她"],
+["心", "必"],
+["力", "办"],
+["收", "受"],
+["干", "于"]
+]
+}

@@ -61,6 +61,7 @@ jobs:
       - run: mypy --config-file scripts/pyproject.toml
       - run: pytest scripts/tests
       - run: python scripts/words_export.py
+      - run: python scripts/characters_export.py
       - run: python scripts/content_check.py
       - run: python scripts/build_hsk.py
       - run: python scripts/vocab_build.py --check
