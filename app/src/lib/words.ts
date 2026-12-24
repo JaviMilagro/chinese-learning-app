@@ -4,40 +4,44 @@
 import { CONTENT_MAX_LEVEL } from "./config";
 import type { WordCard } from "./content-types";
 
-// The syllabus list of a level, as the next-level preview shows it.
-export type PreviewWord = Pick<WordCard, "word" | "pinyin" | "meanings"> & {
-  level: number;
-};
+// Every caller shares the same objects, so none may change them.
+type Frozen<T> = T extends object
+  ? { readonly [K in keyof T]: Frozen<T[K]> }
+  : T;
 
-const CARDS = import.meta.glob<WordCard[]>(
+export type Card = Frozen<WordCard>;
+
+// The syllabus list of a level, as the next-level preview shows it.
+export type PreviewWord = Frozen<
+  Pick<WordCard, "word" | "pinyin" | "meanings"> & { level: number }
+>;
+
+const CARDS = import.meta.glob<readonly Card[]>(
   "../../../data/content/words/hsk*.json",
   { import: "default" },
 );
-const SYLLABUS = import.meta.glob<PreviewWord[]>(
+const SYLLABUS = import.meta.glob<readonly PreviewWord[]>(
   "../../../data/hsk/2025/hsk*.json",
   { import: "default" },
 );
 
-// The top level is the one file for HSK 7 to 9.
-const fileOf = (level: number) => `hsk${level === 7 ? "7-9" : String(level)}`;
+const noWords = (level: number) =>
+  Promise.reject(new Error(`No words for HSK level ${String(level)}`));
 
 function load<T>(
   files: Record<string, () => Promise<T>>,
-  folder: string,
   level: number,
 ): Promise<T> {
-  const file = files[`../../../data/${folder}/${fileOf(level)}.json`];
-  if (!file)
-    return Promise.reject(
-      new Error(`No words for HSK level ${String(level)} in ${folder}`),
-    );
-  return file();
+  // The top level is the one file for HSK 7 to 9.
+  const name = `/hsk${level === 7 ? "7-9" : String(level)}.json`;
+  const file = Object.entries(files).find(([path]) => path.endsWith(name));
+  return file ? file[1]() : noWords(level);
 }
 
 // The cards of one level, in no promised order: `rank` gives the order of
 // introduction. A level without content is an error.
-export const wordsOfLevel = (level: number): Promise<readonly WordCard[]> =>
-  load(CARDS, "content/words", level);
+export const wordsOfLevel = (level: number): Promise<readonly Card[]> =>
+  level > CONTENT_MAX_LEVEL ? noWords(level) : load(CARDS, level);
 
 // The card with this id in the list of `level`, which is the level a saved row
 // or a later sense (站|zhàn@3) carries. Null for a saved word that has no card:
@@ -45,11 +49,11 @@ export const wordsOfLevel = (level: number): Promise<readonly WordCard[]> =>
 export async function findWord(
   id: string,
   level: number,
-): Promise<WordCard | null> {
+): Promise<Card | null> {
   if (level > CONTENT_MAX_LEVEL) return null;
   const cards = await wordsOfLevel(level);
   return cards.find((card) => card.id === id) ?? null;
 }
 
 export const previewWords = (level: number): Promise<readonly PreviewWord[]> =>
-  load(SYLLABUS, "hsk/2025", level);
+  load(SYLLABUS, level);

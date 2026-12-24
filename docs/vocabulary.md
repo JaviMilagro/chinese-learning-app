@@ -45,7 +45,7 @@ Vocabulary trains the lexical core of every level's Reading paper (and listening
 
 *Prototype decision (HSK 1–3):* `VocabularyReview.dc.html` implements the shared **6-word bank gap-fill** across HSK 1 (`HSK 1 · Reading 3`, with pinyin), HSK 2 (`HSK 2 · Reading 2`, with pinyin), and HSK 3 (`HSK 3 · Reading 2`, Chinese-only) because it directly tests contextual selection of all 5 due words from a shared 6-word bank (1 spare), matching the 5-card due session 1-to-1. Reply-matching (`HSK 1 R2` / `HSK 2 R3` / `HSK 3 R1`) is specified above for conversational expressions and will be offered as an additional review mode in the app, but was left out of the prototype screen to avoid crowding a 390×844 layout with a third tab.
 
-*Unverified exam facts:* Per `docs/hsk-exam-format.md`, official pass marks for HSK 5–6 and the list of source languages for HSK 7–9 Translation are **UNVERIFIED**; Vocabulary makes no pass-mark claims and links locked levels only to Test Me's mock flow.
+*Unverified exam facts:* Per `docs/hsk-exam-format.md`, official pass marks for HSK 5–6 and the list of source languages for HSK 7–9 Translation are **UNVERIFIED**; Vocabulary makes no pass-mark claims and links only a locked level, never one that is coming later, to Test Me's mock flow (`docs/contracts/app.md`, Levels).
 
 ---
 
@@ -149,7 +149,7 @@ Main.dc.html (Home)
            │                                                                                                     └── "Done" ─────────▶ Vocabulary.dc.html
            ├── Saved word / CTA tap ────▶ VocabularyLearn.dc.html
            ├── Browse word row tap ─────▶ VocabularyLearn.dc.html
-           └── Locked HSK 4 preview ────▶ ProfilePreview.dc.html / TestMe.dc.html
+           └── HSK 4, coming later ────▶ ProfilePreview.dc.html
 ```
 
 ### 5.0 Prototype Session Handoff & Single Shared Catalogue (`scripts/units/vocabulary.js`)
@@ -176,7 +176,7 @@ Picks travel across screens in browser storage (`hskApp.<key>`) via `writeSessio
 | **HSK 3** | `过去` (`New meaning at HSK 3`), `见面` (`G3-005`), `字典` (`本`), `决定`, `环境` | `地图` (`张`), `伞` (`把`), `选择`, `解决`, `简单` · spare `方便` (Gap-fill is Chinese-only, zero pinyin per §12.3) | 15 questions (11 HSK 3 + 2 HSK 2 + 2 HSK 1); default missed `[1, 4, 10, 11]` (`坚持`, `行李`, `习惯`, `照顾`) → `11 / 15` |
 
 ### 5.1 `design/Vocabulary.dc.html` — Entry Screen
-- **Header:** 44px round white back button → `Main.dc.html`, section title (`词汇 · cíhuì` / `Vocabulary`), and interactive `HSK N ▾` level selector pill powered by the shared `LEVELS` config (`level: 1..7`, cumulative counts `300 / 500 / 1,000 / 2,000 / 3,600 / 5,400 / 11,000`). Which levels can be picked, are locked or are coming later is in `docs/contracts/app.md` (Levels): the sample HSK 3 learner picks HSK 1–3 (writing `vocabulary.level` immediately), and HSK 4 and above read **Coming later**, with no mock button (and, for HSK 4, a read-only `Preview HSK 4` link to `ProfilePreview.dc.html`).
+- **Header:** 44px round white back button → `Main.dc.html`, section title (`词汇 · cíhuì` / `Vocabulary`), and interactive `HSK N ▾` level selector pill powered by the shared `LEVELS` config (`level: 1..7`, cumulative counts `300 / 500 / 1,000 / 2,000 / 3,600 / 5,400 / 11,000`). Which levels can be picked, are locked or are coming later is in `docs/contracts/app.md` (Levels): the sample HSK 3 learner picks HSK 1–3 (writing `vocabulary.level` immediately), and HSK 4 and above read **Coming later**, with no mock button (and, for HSK 4, a read-only `Preview HSK 4` link to `ProfilePreview.dc.html`). The prototype still shows the locked notice, with a link to the mock.
 - **Segmented Tabs (`Today` | `Saved` | `Browse`):**
   - **Today tab (default; fits on 390 × 844 with no scroll, and scrolls cleanly via `overflow-y: auto` when a locked-level notice is open):**
     1. **Review due words** hero card: dynamic due count derived from `vocabReviewSet(level).words.length` (`5 DUE` across HSK 1–3), one merged subtitle combining overdue, due-today and estimated minutes (`1 overdue · 4 due today · ~2 min`, or `All caught up for today` when 0 due), and `Start review` → `VocabularyReview.dc.html`. No exam-part chip or eyebrow.
