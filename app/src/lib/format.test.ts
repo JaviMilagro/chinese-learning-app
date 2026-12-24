@@ -97,8 +97,13 @@ test.each([
   [1, "Score 120 / 200 on the HSK 1 mock to unlock HSK 2"],
   [3, "Score 180 / 300 on the HSK 3 mock to unlock HSK 4"],
   [5, "Score 180 / 300 on the HSK 5 mock (app benchmark) to unlock HSK 6"],
+  [6, "Score 180 / 300 on the HSK 6 mock (app benchmark) to unlock HSK 7–9"],
 ])("the unlock sentence after HSK %i", (id, words) => {
   expect(unlockRule(byId(id).exam, byId(id + 1))).toBe(words);
+});
+
+test("a level without a pass line unlocks nothing", () => {
+  expect(() => unlockRule(byId(7).exam, byId(7))).toThrow("no pass line");
 });
 
 // docs/contracts/app.md, Levels.

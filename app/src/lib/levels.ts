@@ -172,7 +172,7 @@ export const next = (id: number) => find(byId(id).id + 1);
 export type LevelState = "selectable" | "locked" | "coming_later";
 
 // docs/contracts/app.md, Levels: above the content there is nothing to pick,
-// unlocked or not.
+// unlocked or not. For learners who have finished onboarding.
 export function levelState(id: number, highestUnlocked: number): LevelState {
   if (byId(id).id > CONTENT_MAX_LEVEL) return "coming_later";
   return id <= highestUnlocked ? "selectable" : "locked";

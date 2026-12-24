@@ -93,12 +93,14 @@ export function examSummary(
 // What opens the level `next`, given the exam of the level below it. Only
 // HSK 7–9 has no pass line, and nothing comes after it.
 export function unlockRule(exam: Exam, next: HskLevel): string {
+  if (exam.passScore === null)
+    throw new Error(`Level ${String(exam.level)} has no pass line`);
   const benchmark = exam.official ? "" : " (app benchmark)";
   return `Score ${String(exam.passScore)} / ${String(exam.maxScore)} on the ${byId(exam.level).label} mock${benchmark} to unlock ${next.label}`;
 }
 
 // docs/contracts/app.md, Levels: the one hint for a level that cannot be
-// picked.
+// picked. For learners who have finished onboarding.
 export function lockHint(level: number, highest: number): string {
   const state = levelState(level, highest);
   if (state === "selectable")
