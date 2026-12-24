@@ -1,6 +1,6 @@
 // The shared components in a real browser, on /showcase.html. The rules are
 // docs/agent-brief.md (tap targets, names, contrast) and docs/code-standards.md
-// §5 rule 12.
+// §4 rule 12.
 
 import { expect, test, type Page } from "@playwright/test";
 
