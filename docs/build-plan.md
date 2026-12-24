@@ -7,7 +7,7 @@ How agents build the real app (`app/`, `server/`, `supabase/`) from the specs an
 | Phase | State | Evidence |
 |---|---|---|
 | 1. Contracts | Done, 24 Dec 2026 | Schema test: 55 checks pass on plain Postgres 16. `passrule.py --check`, `dc_check.py`, `vocab_build.py --check` and the vocabulary validator's tests pass |
-| 2. Foundation | Not started | |
+| 2. Foundation | In progress | CI runs on every pull request (#3) |
 
 ## Agents
 

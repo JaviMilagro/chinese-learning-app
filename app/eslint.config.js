@@ -10,7 +10,6 @@ import { defineConfig, globalIgnores } from "eslint/config";
 import globals from "globals";
 import tseslint from "typescript-eslint";
 
-// docs/code-standards.md §2: imports point one way.
 const [, labelOptions] =
   jsxA11y.flatConfigs.recommended.rules[
     "jsx-a11y/control-has-associated-label"
@@ -19,6 +18,7 @@ const [, labelOptions] =
 const featuresDir = `${import.meta.dirname}/src/features`;
 const features = existsSync(featuresDir) ? readdirSync(featuresDir) : [];
 
+// docs/code-standards.md §2: imports point one way.
 // Each folder lists what it may import; the rest of src/ is forbidden. Paths are
 // matched after resolving, so dynamic import() and any relative spelling count.
 const only = (folder, allowed, message) => ({

@@ -115,11 +115,11 @@ Vocabulary uses the app's single shared spaced-repetition rule defined in **`doc
 
 Vocabulary-specific interaction rules on top of `docs/srs.md`:
 - **How Vocabulary picks the rating:** The learner self-rates (`again`, `hard`, `good`, `easy`) on the back of each Recall card or after checking an exam-shaped Reading 2 item in `VocabularyReview`.
-- **In-session re-queuing for `Again`:** Rating a card `Again` schedules its next review for **tomorrow** (`intervalDays = 1`) AND re-inserts the card 3 cards later in the active queue (up to 3 retries per word per session). Re-queuing does not change its tomorrow (`1`-day) schedule: all four buttons on a retry card keep `Tomorrow`.
+- **In-session re-queuing for `Again`:** Rating a card `Again` schedules its next review for **tomorrow** (`intervalDays = 1`) AND re-inserts the card 3 cards later in the active queue, or last when fewer are left (up to 3 retries per word per session). Re-queuing does not change its tomorrow (`1`-day) schedule: a retry card is not rescheduled or previewed through `srs`, and all four buttons on it keep `Tomorrow`.
 - **Entering SRS from Discovery (`VocabularyLearn`):**
   - **Add to review:** Unrated entry (`reps = 0`, `intervalDays = 0`, `ease = 2.5`, `startedAt` now) due **tomorrow** (no review rating is recorded until the learner first tests recall in `VocabularyReview`).
   - **Already know:** Enters via `srs.schedule(new, 'easy')` (`reps = 1`, `intervalDays = 4`, `ease = 2.65`) due **in 4 days**—exact match to rating a new item `Easy` in `docs/srs.md`.
-- **Due-date wording (`srs.formatDue`):** Every screen computes intervals from `srsSchedule` (returning full `{ reps, intervalDays, ease, lapses }`) and formats them with one shared helper: `tomorrow` / `in N days` inline, capitalised to `Tomorrow` / `In N days` in pills and buttons.
+- **Due-date wording (`srs.formatDue`, and `srs.formatDays` for a number of days such as a rating button's):** Every screen computes intervals from `srsSchedule` (returning full `{ reps, intervalDays, ease, lapses }`) and formats them with one shared helper: `today` (due today or overdue) / `tomorrow` / `in N days` inline, capitalised to `Today` / `Tomorrow` / `In N days` in pills and buttons.
 - **Entering SRS from Saved words:** Words saved from Talk To Me or Test Me start as new items (`reps = 0`, `intervalDays = 0`, `ease = 2.5`, no `startedAt`) in the **Saved** list until studied in `VocabularyLearn`.
 - **Word Quiz (`VocabularyQuiz` & `VocabularyQuizResults`) and SRS (shared rule in `docs/srs.md`):**
   - A word quiz is **practice, not a spaced-repetition review**.
