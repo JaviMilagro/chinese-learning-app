@@ -215,6 +215,7 @@ def test_a_group_holds_every_card_that_visibly_has_the_component() -> None:
     lines = W.lines(C.REVIEWED / "groups.txt")
     whole = {line.split()[1] for line in lines if line.startswith("! ")}
     known["复"] = "日夂"  # the extract reads the strokes on top as 亻
+    known["丢"] = "丿去"  # and this one as 王 over 厶
     for component, has in members.items():
         forms = {"心", "忄"} if component == "心" else {component}
         # a card whose own decomposition names the component is in the group
@@ -241,4 +242,4 @@ def test_shapes_that_only_the_extract_sees_are_in_no_group() -> None:
     members = {g["component"]: set(g["chars"]) for g in C.groups()["components"]}
     for component, absent in {"亻": "汽复难", "口": "练典", "木": "练", "土": "选重"}.items():
         assert not set(absent) & members[component], component
-    assert "复" in members["日"]
+    assert "复" in members["日"] and "丢" in members["土"]
