@@ -173,7 +173,10 @@ export function useRefused() {
   );
 }
 
-export async function dismissRefused(id: number): Promise<void> {
+// Only those named, so that one which has just arrived is kept until it has been
+// seen. Answers how many are left.
+export async function dismissRefused(ids: readonly number[]): Promise<number> {
   const { outbox } = await currentLearner();
-  await outbox.dismiss(id);
+  for (const id of ids) await outbox.dismiss(id);
+  return (await outbox.refused()).length;
 }

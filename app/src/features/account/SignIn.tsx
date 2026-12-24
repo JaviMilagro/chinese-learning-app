@@ -20,6 +20,12 @@ const PROBLEMS = {
     "Google sign-in was cancelled. Try again or use an email sign-in link.",
   failed: "Sign-in did not work. Try again.",
 };
+// The same, for a learner who is signed in already: there is nothing to retry.
+const SIGNED_IN_PROBLEMS: typeof PROBLEMS = {
+  expired: "That sign-in link has expired. You are already signed in.",
+  cancelled: "Google sign-in was cancelled. You are already signed in.",
+  failed: "That sign-in did not work. You are already signed in.",
+};
 const CODE_FAILED =
   "That link did not work here. Open it in the browser you asked from, or enter your email for a fresh one.";
 const NOT_SENT = {
@@ -143,14 +149,12 @@ function BadLink({ problem }: { problem: string }) {
 export function SignIn() {
   const userId = useUserId();
   const [sentTo, setSentTo] = useState<string | null>(null);
-  const [problem] = useState(() => {
-    const found = signInProblem(location.href);
-    return found && PROBLEMS[found];
-  });
+  const [found] = useState(() => signInProblem(location.href));
+  const problem = found && PROBLEMS[found];
 
   if (userId !== null)
-    return problem ? (
-      <BadLink problem={problem} />
+    return found ? (
+      <BadLink problem={SIGNED_IN_PROBLEMS[found]} />
     ) : (
       <Navigate to="/" replace />
     );

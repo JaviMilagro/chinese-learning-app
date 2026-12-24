@@ -99,13 +99,16 @@ export function unlockRule(exam: Exam, next: HskLevel): string {
   return `Score ${String(exam.passScore)} / ${String(exam.maxScore)} on the ${byId(exam.level).label} mock${benchmark} to unlock ${next.label}`;
 }
 
+// Said of a level that has no content yet.
+export const COMING_LATER = "Coming later";
+
 // docs/contracts/app.md, Levels: the one hint for a level that cannot be
 // picked. For learners who have finished onboarding.
 export function lockHint(level: number, highest: number): string {
   const state = levelState(level, highest);
   if (state === "selectable")
     throw new Error(`Level ${String(level)} is not locked`);
-  if (state === "coming_later") return "Coming later";
+  if (state === "coming_later") return COMING_LATER;
   return level === highest + 1
     ? unlockRule(byId(highest).exam, byId(level))
     : `Unlocks after ${byId(level - 1).label}`;

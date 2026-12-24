@@ -12,9 +12,7 @@ function Screens() {
     // docs/contracts/app.md: a new tree for each user, so that no screen keeps
     // one learner's state for the next.
     <main key={useUserId()}>
-      {stale && (
-        <Reload>A part of the app could not be loaded. Reload the page.</Reload>
-      )}
+      {stale && <Reload>A part of the app could not be loaded.</Reload>}
       {problems.length > 0 ? (
         <p role="alert">
           {problems.join(". ")}. Set this in app/.env, as app/.env.example

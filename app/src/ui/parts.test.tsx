@@ -3,7 +3,7 @@
 import { act, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, expect, test, vi } from "vitest";
 import { SLOW_RATE } from "../lib/audio";
-import { lockHint, rate } from "../lib/format";
+import { rate } from "../lib/format";
 import { answerTone, ratingTone, statusTone, type Tone } from "../lib/theme";
 import { AudioButton } from "./AudioButton";
 import { LevelBadge } from "./LevelBadge";
@@ -50,16 +50,20 @@ const picker = () => {
   return { changed, locked, opener, open, row, isOpen };
 };
 
-test("a level picker lists all seven levels and marks the current one", () => {
+// docs/code-standards.md §1, LevelPicker.
+test("a level picker lists the levels with content, then one line", () => {
   const { open, row } = picker();
   open();
-  expect(screen.getAllByRole("listitem")).toHaveLength(7);
+  const lines = screen.getAllByRole("listitem");
+  expect(lines.map((line) => line.textContent)).toEqual([
+    "HSK 1 ✓",
+    "HSK 2",
+    "HSK 3 · Locked",
+    "HSK 4 and above · Coming later",
+  ]);
+  // The last one is words, not a control.
+  expect(lines.at(-1)?.querySelector("button")).toBeNull();
   expect(row(/^HSK 1/).getAttribute("aria-current")).toBe("true");
-  // docs/code-standards.md §4 rule 12: not by colour alone.
-  expect(row(/^HSK 1/).textContent).toContain("✓");
-  expect(row(/^HSK 2/).textContent).not.toContain("✓");
-  expect(row(/^HSK 3/).textContent).toContain(lockHint(3, 2));
-  expect(row(/^HSK 4/).textContent).toContain("Coming later");
 });
 
 test("only a selectable level is picked, and a locked one is reported", () => {
@@ -73,13 +77,8 @@ test("only a selectable level is picked, and a locked one is reported", () => {
   fireEvent.click(row(/^HSK 3/));
   expect(locked.mock.calls).toEqual([[3]]);
   expect(isOpen()).toBe(false);
-  open();
-  expect(row(/^HSK 4/).getAttribute("aria-disabled")).toBe("true");
-  fireEvent.click(row(/^HSK 4/));
-  expect(isOpen()).toBe(true);
-  expect(changed).toHaveBeenCalledOnce();
-  expect(locked).toHaveBeenCalledOnce();
   // The current level again only closes.
+  open();
   fireEvent.click(row(/^HSK 1/));
   expect(changed).toHaveBeenCalledOnce();
 });

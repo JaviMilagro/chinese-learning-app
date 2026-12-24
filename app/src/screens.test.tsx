@@ -107,13 +107,21 @@ test("a message that comes with the screen keeps the focus", () => {
   expect(document.activeElement).toBe(screen.getByRole("alert"));
 });
 
-test("an expired link is explained to a signed-in learner too", async () => {
+test.each([
+  ["error_code=otp_expired&error=x", "That sign-in link has expired."],
+  ["error=access_denied", "Google sign-in was cancelled."],
+  ["error=server_error", "That sign-in did not work."],
+])("a bad link is explained to a signed-in learner: %s", async (hash, said) => {
   shell.server.profiles.set(shell.me, onboarded());
   await signIn(shell.client, shell.me);
-  history.replaceState(null, "", "/sign-in#error_code=otp_expired&error=x");
+  history.replaceState(null, "", `/sign-in#${hash}`);
   render(<App />);
   expect(document.activeElement).toBe(screen.getByRole("alert"));
   expect(document.title).toBe("Sign-in link · Learn Chinese");
+  // Nothing on this screen can ask for another link.
+  expect(screen.getByRole("alert")).toHaveTextContent(
+    `${said} You are already signed in.`,
+  );
   screen.getByRole("heading", { level: 1 });
   fireEvent.click(screen.getByRole("link", { name: "Continue to the app" }));
   await screen.findByRole("button", { name: "Sign out" });

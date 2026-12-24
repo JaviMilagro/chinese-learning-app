@@ -38,11 +38,6 @@
 }
 
 .level {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 2px 8px;
   width: 100%;
   min-height: var(--tap);
   padding: 6px 12px;
@@ -60,13 +55,8 @@
   color: var(--accent-text);
 }
 
-.level[data-state="locked"],
-.level[data-state="coming_later"] {
+.level[data-state="locked"] {
   color: var(--secondary-text);
-}
-
-.level[data-state="coming_later"] {
-  cursor: default;
 }
 
 .lock {
@@ -75,7 +65,9 @@
   stroke-width: 2.2;
 }
 
-.hint {
+/* For the levels that come later: said once, and not a control. */
+.later {
+  padding: 6px 12px;
   font-size: 11px;
   font-weight: 500;
   color: var(--secondary-text);
