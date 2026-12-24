@@ -126,21 +126,6 @@ def test_pass_lines_of_account(n: int) -> None:
     assert fmt["official"] == ("No official" not in cell and line is not None)
 
 
-@pytest.mark.parametrize(
-    ("level", "part", "items"),
-    [
-        (7, "L", [10, 12, 18]),
-        (7, "R", [21, 5, 14]),
-        (7, "W", [1, 1]),
-    ],
-)
-def test_part_counts_of_hsk_7_9_in_the_test_me_table(
-    level: int, part: str, items: list[int]
-) -> None:
-    got = counts(LEVELS[level - 1]["sections"])[part]
-    assert list(got.values()) == items
-
-
 def test_parts_of_hsk_7_9() -> None:
     """docs/hsk-exam-format.md §7: the items of each row, objective and typed."""
     table: dict[str, int] = {}

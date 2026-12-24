@@ -9,7 +9,6 @@ Never edit the output.
 """
 
 import argparse
-import glob
 import json
 import re
 import sys
@@ -62,48 +61,21 @@ def lines(path: Path) -> list[str]:
 
 def sources() -> dict[int, list[Card]]:
     """The source cards by the level whose list shows them: later senses first, then list order."""
-    gen = ROOT / "data" / "vocab_gen"
-    made: dict[tuple[str, int], Card] = {}
-    for name in sorted(glob.glob(str(gen / "out" / "*.json"))):
-        for card in load(Path(name)):
-            made.setdefault((card["word"], card["level"]), card)
-    hand: dict[tuple[str, int], Card] = {}
-    found: dict[int, list[Card]] = {level: [] for level in LEVELS}
-    for card in load(gen / "existing.json"):
-        if card.get("newSenseAt"):
-            found[card["newSenseAt"]].append(card)
-        else:
-            hand[card["word"], card["level"]] = card
+    made, hand, senses = B.load_sources()
+    found = {}
     for level in LEVELS:
-        for entry in V.LISTS[level]:
-            key = (entry["word"], level)
-            found[level].append(hand.get(key) or made[key])
+        listed = [(entry["word"], level) for entry in V.LISTS[level]]
+        found[level] = senses[level] + [hand.get(key) or made[key] for key in listed]
     return found
 
 
 def clips() -> dict[str, str]:
     """Recorded text -> path under assets/audio/: round 11, then the older clips of the README."""
-    audio = ROOT / "assets" / "audio"
-    paths: dict[str, str] = {}
-    manifest = load(audio / "r11" / "manifest.json")
-    for clip in sorted(manifest):
-        paths.setdefault(manifest[clip], f"r11/{clip}.mp4")
-    readme = (audio / "README.md").read_text(encoding="utf-8")
+    paths = {text: f"r11/{clip}.mp4" for text, clip in B.recorded_clips().items()}
+    readme = (ROOT / "assets" / "audio" / "README.md").read_text(encoding="utf-8")
     for name, text in re.findall(r"^\| `([\w/-]+\.mp4)` \| Yun \| (.*?) \|", readme, re.M):
         paths.setdefault(text, name)
     return paths
-
-
-def measure_word_pinyin(word: str, found: dict[int, list[Card]]) -> str:
-    """The pinyin of the word's own card, or the one reading of a character without a card (杯)."""
-    for level in LEVELS:
-        for card in found[level]:
-            if card["word"] == word and not card.get("newSenseAt"):
-                return str(card["pinyin"])
-    readings = sorted(V.CHARS.get(word, (0, set()))[1])
-    if len(readings) != 1:
-        raise SystemExit(f"measure word {word} has no card and no single reading")
-    return readings[0]
 
 
 def rank_key(level: int, card: Card, order: int, core: set[str]) -> tuple[int, int, int, int, int]:
@@ -156,7 +128,7 @@ def export_card(
         "meanings": card["meanings"],
         "gloss": card["meanings"][0],
         "measureWords": [
-            {"word": m, "pinyin": measure_word_pinyin(m, found)} for m in card["measureWords"]
+            {"word": m, "pinyin": B.measure_word_pinyin(m, found)} for m in card["measureWords"]
         ],
         "parts": [{"char": p["c"], "pinyin": p["p"], "meaning": p["g"]} for p in card["parts"]],
         "example": {
@@ -210,15 +182,11 @@ def released_errors(ids: Iterable[str], released: list[str]) -> list[str]:
 
 def dropped_measure_words() -> list[str]:
     """The measure words of the sources that no exported card shows, with the reason."""
-    separable = B.separable_verbs()
     found = []
     for level, cards in sources().items():
         for src in cards:
-            kept = B.card_from(src, level, separable, set(), False)["measureWords"]
             for word in src.get("measureWords", []):
-                if word not in kept:
-                    above = V.word_level(word) > src["level"]
-                    reason = "above the card's level" if above else "the card is not a noun"
+                if reason := B.measure_word_drop(word, src):
                     found.append(f"HSK {level} {src['word']} {word}: {reason}")
     return found
 
