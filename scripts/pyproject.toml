@@ -6,12 +6,6 @@
 [tool.ruff]
 line-length = 100
 target-version = "py312"
-# Scripts written before this file do not pass yet. They leave these two lists when cleaned up.
-extend-exclude = [
-  "./audio_cut.py", "./build_hsk.py", "./dc_check.py", "./passrule.py", "./vocab_build.py",
-  "./vocab_check.py", "./vocab_dupes.py", "./tests/test_vocab_check.py",
-]
-force-exclude = true
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "B", "UP", "SIM"]
@@ -24,8 +18,11 @@ strict = true
 python_version = "3.12"
 mypy_path = "scripts"
 files = ["scripts"]
-# the old scripts, by their whole path: a new file of the same name elsewhere is still checked
-exclude = '^scripts/((audio_cut|build_hsk|dc_check|passrule|vocab_build|vocab_check|vocab_dupes)|tests/test_vocab_check)\.py$'
+
+# audio_cut.py runs on a Mac with numpy installed, which CI does not need
+[[tool.mypy.overrides]]
+module = "numpy"
+ignore_missing_imports = true
 
 [tool.pytest.ini_options]
 pythonpath = ["."]
