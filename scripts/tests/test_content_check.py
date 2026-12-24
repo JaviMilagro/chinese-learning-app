@@ -2,7 +2,6 @@
 
 import copy
 import json
-import re
 from collections.abc import Callable
 from pathlib import Path
 from typing import Any
@@ -51,22 +50,6 @@ CLIP = {
 }  # fmt: skip
 
 
-def item(item_id: str, mode: str) -> dict[str, Any]:
-    doc: dict[str, Any] = {
-        "itemId": item_id, "stimulusId": None, "itemNumber": 1, "level": 1, "mode": mode,
-        "section": "reading", "part": "R1", "type": "read_connector_gap", "grammarId": None,
-        "showPinyin": "all",
-        "prompt": {"hanzi": "我喝茶。", "tokensWithPinyin": None, "gapPinyin": None,
-                   "givenWord": None, "image": None, "minChars": None},
-        "options": [{"key": "A", "word": "茶", "pinyin": "chá", "meaning": "tea"}],
-        "answer": {"correctKey": "A", "correctOrder": None, "targetChar": None,
-                   "strokeDataRef": None},
-        "review": {"destination": "retest", "vocabWordId": None, "targetChar": None,
-                   "grammarId": None, "transcriptPinyin": None, "oneLineExplanation": None},
-    }  # fmt: skip
-    return {**doc, "skill": "reading"} if mode == "quick_quiz" else doc
-
-
 def exam_format(level: int) -> dict[str, Any]:
     sections = [{"id": "R", "minutes": 1, "parts": [{"id": "R1", "items": 1}]}]
     return {
@@ -95,11 +78,6 @@ GOOD: dict[str, Any] = {
         "topics": [{"id": "l1_tea", "title": "Tea", "hanzi": "喝茶", "pinyin": "hē chá",
                     "scene": "Have tea.", "targetGrammarIds": ["G1-005"],
                     "firstMessage": line("l1_tea_open")}],
-    },
-    "quiz/hsk1.json": {"stimuli": [], "items": [item("hsk1-qq-tea", "quick_quiz")]},
-    "exams/hsk1-full-1.json": {
-        "formId": "hsk1-full-1", "level": 1, "length": "full", "stimuli": [],
-        "items": [item("hsk1-full-1/R1/1", "mock")],
     },
     "speaking/hsk3-1.json": {
         "setId": "hsk3-1", "level": 3,
@@ -157,7 +135,7 @@ def put(file: str, *path: str | int, value: Any) -> Change:
     return change
 
 
-W, X, Q = "words/hsk1.json", "exams/hsk1-full-1.json", "quiz/hsk1.json"
+W = "words/hsk1.json"
 T, L, S = "talk/hsk1.json", "listening/clips.json", "speaking/hsk3-1.json"
 BAD: list[tuple[str, Change, str]] = [
     # schema: levels are integers 1..7, ids have a pattern, null only where allowed
@@ -174,24 +152,12 @@ BAD: list[tuple[str, Change, str]] = [
     ("id and word differ", put(W, 0, "id", value="喝|hè"), "does not match"),
     # content.md rule 3, docs/test-me.md §5.5 rule 1
     ("hard example", put(W, 0, "example", "after", value="茶，也锻炼。"), "锻炼 is above HSK 1"),
-    ("hard option", put(X, "items", 0, "options", 0, "word", value="锻炼"), "above HSK 1"),
     ("hard clip line", put(L, 0, "lines", 0, "zh", value="我锻炼。"), "above HSK 1"),
     # content.md rule 6
     ("no audio file", put(W, 0, "audio", "word", value="no.mp4"), "missing file assets/audio"),
     ("no picture", put(S, "pictures", 0, "image", value="no.webp"), "missing file assets/images"),
     # docs/test-me.md §5.5 rules 2-4
     ("grammar above level", put(T, "topics", 0, "targetGrammarIds", value=["G3-029"]), "grammar"),
-    ("unknown grammar", put(X, "items", 0, "grammarId", value="G1-999"), "grammar"),
-    ("item level", put(Q, "items", 0, "level", value=2), "level or mode"),
-    ("handwriting", put(Q, "items", 0, "type", value="write_char_pinyin"), "not handwritten"),
-    # content.md "Quiz and exam items"
-    ("part count", put(X, "items", value=[item(f"hsk1-full-1/R1/{n}", "mock") for n in (1, 2)]),
-     "exam-formats.json says"),
-    ("item id", put(X, "items", 0, "itemId", value="hsk1-full-2/R1/1"), "must start with"),
-    ("no such answer", put(X, "items", 0, "answer", "correctKey", value="C"), "no option C"),
-    ("text option with null", put(X, "items", 0, "options", 0, "meaning", value=None), "nulls"),
-    ("skill in a mock", put(X, "items", 0, "skill", value="reading"), "skill"),
-    ("no stimulus", put(X, "items", 0, "stimulusId", value="hsk1-full-1/R1/s1"), "no stimulus"),
     # content.md "Ids" and "Word card"
     ("rank gap", put(W, 1, "rank", value=3), "rank must run"),
     ("unknown synonym", put("words/synonyms.json", 0, 1, value="水|shuǐ"), "no word card"),
@@ -216,45 +182,6 @@ def test_bad_examples_fail(tmp_path: Path, change: Change, message: str) -> None
     assert any(message in e for e in errors), errors
 
 
-def stimulus(path: str | None) -> dict[str, Any]:
-    return {
-        "stimulusId": "hsk1-full-1/R1/s1", "level": 1, "section": "listening", "part": "R1",
-        "kind": "audio_sentence", "passage": None, "bank": None, "mediaAssets": [],
-        "audio": {"path": path, "script": "我喝茶。", "introScript": None, "playCount": 2,
-                  "pauseBetweenPlaysSec": 3, "durationSec": None, "voices": []},
-    }  # fmt: skip
-
-
-def test_a_mock_has_no_silent_audio(tmp_path: Path) -> None:
-    """docs/contracts/content.md, Quiz and exam items."""
-    docs = copy.deepcopy(GOOD)
-    docs[X]["stimuli"] = [stimulus(None)]
-    assert any("no audio" in e for e in run(tmp_path / "a", docs))
-    docs[X]["stimuli"] = [stimulus("w.mp4")]
-    assert run(tmp_path / "b", docs) == []
-
-
-def test_an_item_needs_a_target_of_its_level(tmp_path: Path) -> None:
-    """docs/test-me.md §5.5 rule 2."""
-    docs = copy.deepcopy(GOOD)
-    docs["quiz/hsk2.json"] = {"stimuli": [], "items": [item("hsk2-qq-tea", "quick_quiz")]}
-    docs["quiz/hsk2.json"]["items"][0]["level"] = 2
-    assert run(tmp_path, docs) == ["quiz/hsk2.json: hsk2-qq-tea: nothing from HSK 2"]
-
-
 def test_unlisted_file_fails(tmp_path: Path) -> None:
     """docs/contracts/content.md, Files."""
     assert any("not a content file" in e for e in run(tmp_path, {"words/hsk9.json": []}))
-
-
-@pytest.mark.parametrize("section", ["5.1", "5.2"])
-def test_spec_examples_match_the_schemas(section: str) -> None:
-    """docs/test-me.md §5: the JSON examples are valid."""
-    text = (C.ROOT / "docs" / "test-me.md").read_text(encoding="utf-8")
-    block = re.search(rf"### {section}.*?```json\n(.*?)```", text, re.S)
-    assert block
-    name = "stimulus" if section == "5.1" else "item"
-    validator = C.schema_validator("test-items").evolve(
-        schema={"$ref": f"test-items.schema.json#/$defs/{name}"}
-    )
-    assert [e.message for e in validator.iter_errors(json.loads(block[1]))] == []

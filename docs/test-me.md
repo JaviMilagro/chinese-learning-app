@@ -174,13 +174,13 @@ To support shared audio/reading passages (2–4 questions per stimulus) and shar
 
 ```json
 {
-  "stimulusId": "hsk4-full-1/L2/s7",
+  "stimulusId": "hsk4-l2-s07",
   "level": 4,
   "section": "listening",
   "part": "L2",
   "kind": "audio_monologue",
   "audio": {
-    "path": null,
+    "assetId": "mock-hsk4-l2-s07-normal",
     "script": "今年春天，我们公司搬到了一个新的地方。虽然离我家比以前远了一点儿，但是附近有地铁站，上班其实很方便。楼下还有一家安静的书店和几家不错的饭馆，中午休息的时候，我经常和同事去那里看书或者吃饭。",
     "introScript": "第二部分，一共18个题，每题听一次。",
     "playCount": 1,
@@ -194,7 +194,7 @@ To support shared audio/reading passages (2–4 questions per stimulus) and shar
 }
 ```
 
-Audio stimuli have `kind` `"audio_sentence" | "audio_dialogue" | "audio_monologue"`, and `audio.path` is `null` until recorded. For Reading shared passages (`kind: "reading_passage"`), `passage` holds `{ hanzi, tokensWithPinyin }`, where `tokensWithPinyin` is `[{ hanzi, pinyin }]` (`pinyin` `null` for punctuation). For A–F matching groups (`kind: "bank_pictures" | "bank_replies" | "bank_words" | "bank_clauses"`), `bank` holds 6 entries `{ letter: "A".."F", word?, tokensWithPinyin?, image?, isSpare: boolean }` shared by all 5 items referencing that `stimulusId` (4 entries in a mini mock bank). `mediaAssets` lists the image paths of pictures outside a bank or prompt, such as the 4-picture essay.
+For Reading shared passages (`kind: "reading_passage"`), `passage` holds `{ hanzi, tokensWithPinyin }`. For A–F matching groups (`kind: "bank_pictures" | "bank_replies" | "bank_words" | "bank_clauses"`), `bank` holds 6 entries `{ letter: "A".."F", word?, tokensWithPinyin?, imageAssetId?, isSpare: boolean }` shared by all 5 items referencing that `stimulusId`.
 
 ### 5.2 Exam & Quiz Item (`TestItem`)
 
@@ -207,6 +207,7 @@ Audio stimuli have `kind` `"audio_sentence" | "audio_dialogue" | "audio_monologu
   "mode": "quick_quiz",
   "section": "reading",
   "part": "R2",
+  "examChip": "HSK 3 · Reading 2",
   "type": "read_connector_gap",
   "grammarId": "G3-029",
   "showPinyin": "none",
@@ -215,7 +216,7 @@ Audio stimuli have `kind` `"audio_sentence" | "audio_dialogue" | "audio_monologu
     "tokensWithPinyin": null,
     "gapPinyin": null,
     "givenWord": null,
-    "image": null,
+    "imageAssetId": null,
     "minChars": null
   },
   "options": [
@@ -240,8 +241,6 @@ Audio stimuli have `kind` `"audio_sentence" | "audio_dialogue" | "audio_monologu
 }
 ```
 
-- **Picture options** carry `image`; on an option that is only a picture, `word`, `pinyin` and `meaning` may be `null`.
-- **`review.destination` enum:** `"vocabulary" | "writing" | "retest"`.
 - **`showPinyin` enum:** `"all"` (HSK 1–2 text items), `"gap_only"` (HSK 3 W1), `"none"` (all picture-only items, HSK 3 L/R/W2, HSK 4–9).
 
 ### 5.3 Grammar-Point Mastery Tracking (T2)

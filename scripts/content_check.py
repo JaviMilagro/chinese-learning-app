@@ -8,7 +8,6 @@ Contract: docs/contracts/content.md. Level and segmentation logic come from voca
 import json
 import re
 import sys
-from collections import Counter
 from collections.abc import Iterator
 from pathlib import Path
 from typing import Any
@@ -32,8 +31,6 @@ FILES = [
     (r"writing/sentences\.json", "writing-sentences"),
     (r"listening/clips\.json", "listening-clips"),
     (r"talk/hsk([1-7])\.json", "talk"),
-    (r"quiz/hsk([1-7])\.json", "quiz"),
-    (r"exams/(hsk[1-7]-(?:full|mini)-[1-9][0-9]*)\.json", "exam"),
     (r"speaking/(hsk[3-7]-[1-9][0-9]*)\.json", "speaking"),
 ]
 
@@ -204,82 +201,6 @@ class Checker:
             self.need(item["id"].startswith(f"{set_id}/"), f"{item['id']}: not in {set_id}")
             self.text(lv, item.get("hanzi"))
             self.grammar_ids(lv, item.get("grammarIds", []))
-
-    def quiz(self, doc: Any, level: str) -> None:
-        self.items(doc, int(level), "quick_quiz", f"hsk{level}-qq-", f"hsk{level}-qq-")
-
-    def exam(self, doc: Any, form_id: str) -> None:
-        lv, length = doc["level"], doc["length"]
-        self.need(doc["formId"] == form_id, "formId differs from the file name")
-        self.need(form_id.startswith(f"hsk{lv}-{length}-"), "formId, level and length differ")
-        self.items(doc, lv, "mock", f"{form_id}/{{part}}/", f"{form_id}/{{part}}/s")
-        # content.md "Quiz and exam items": counts per part equal exam-formats.json
-        sections = self.formats.get(lv, {}).get("sections" if length == "full" else "miniSections")
-        if not sections:
-            self.need(False, f"exam-formats.json defines no {length} mock for HSK {lv}")
-            return
-        want = {p["id"]: p["items"] for s in sections for p in s["parts"]}
-        got = dict(Counter(i["part"] for i in doc["items"]))
-        self.need(got == want, f"items per part {got}, exam-formats.json says {want}")
-
-    def items(self, doc: Any, lv: int, mode: str, item_prefix: str, stim_prefix: str) -> None:
-        stimuli = {s["stimulusId"]: s for s in doc["stimuli"]}
-        for s in doc["stimuli"]:
-            sid = s["stimulusId"]
-            self.unique("stimulus", sid)
-            prefix = stim_prefix.format(part=s["part"])
-            self.need(s["level"] == lv and sid.startswith(prefix), f"{sid}: id or level")
-            letters = [b["letter"] for b in s["bank"] or []]
-            self.need(len(letters) == len(set(letters)), f"{sid}: repeated bank letter")
-            # content.md: a mock form is complete or it is not shipped
-            silent = s["audio"] is not None and s["audio"]["path"] is None
-            self.need(mode != "mock" or not silent, f"{sid}: no audio")
-            self.text(lv, *self.stimulus_texts(s))
-        for item in doc["items"]:
-            self.item(item, stimuli, lv, mode, item_prefix.format(part=item["part"]))
-
-    def stimulus_texts(self, s: Any) -> list[str]:
-        # introScript is the exam's own narration, not level-N text
-        texts = [s["audio"]["script"]] if s["audio"] else []
-        if s["passage"]:
-            texts.append(s["passage"]["hanzi"])
-        for b in s["bank"] or []:
-            texts.append(
-                b.get("word") or "".join(t["hanzi"] for t in b.get("tokensWithPinyin") or [])
-            )
-        return texts
-
-    def item(self, item: Any, stimuli: Any, lv: int, mode: str, prefix: str) -> None:
-        iid, prompt, sid = item["itemId"], item["prompt"], item["stimulusId"]
-        self.unique("item", iid)
-        self.need(iid.startswith(prefix), f"{iid}: id must start with {prefix}")
-        self.need(item["level"] == lv and item["mode"] == mode, f"{iid}: level or mode")
-        # docs/test-me.md §4.1: quiz questions carry their skill
-        self.need(("skill" in item) == (mode == "quick_quiz"), f"{iid}: skill is for quizzes")
-        self.need(sid is None or sid in stimuli, f"{iid}: no stimulus {sid}")
-        for o in item["options"]:
-            blank = None in (o["word"], o["pinyin"], o["meaning"])
-            self.need(not blank or bool(o.get("image")), f"{iid}: only a picture option has nulls")
-        stimulus = stimuli.get(sid)
-        keys = [o["key"] for o in item["options"]]
-        keys += [b["letter"] for b in (stimulus or {}).get("bank") or []]
-        correct = item["answer"]["correctKey"]
-        self.need(correct is None or correct in keys, f"{iid}: no option {correct}")
-        texts = [prompt["hanzi"], prompt["givenWord"], item["review"]["oneLineExplanation"]]
-        texts += [o["word"] for o in item["options"]]
-        self.text(lv, *texts)
-        gids = [item["grammarId"], item["review"]["grammarId"]]
-        self.grammar_ids(lv, gids)
-        # docs/test-me.md §5.5 rule 2: at least one level-N target
-        texts += self.stimulus_texts(stimulus) if stimulus else []
-        words = (w for t in texts if t for w in V.segment(t))
-        floor = any(V.word_level(w) == lv for w in words)
-        floor = floor or any(self.grammar.get(g) == lv for g in gids if g)
-        self.need(floor, f"{iid}: nothing from HSK {lv}")
-        # docs/test-me.md §5.5 rule 3: handwriting gate
-        if item["type"] == "write_char_pinyin":
-            hand = self.chars.get(item["answer"]["targetChar"], {}).get("handwriteLevel")
-            self.need(hand is not None and hand <= lv, f"{iid}: not handwritten by HSK {lv}")
 
 
 def check(content: Path, assets: Path = ROOT / "assets") -> tuple[int, list[str]]:

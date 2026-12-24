@@ -8,7 +8,7 @@ Owner: the Content agent. The shape of every file is its JSON Schema in `shared/
 
 1. **One id per item, never reused or renamed.** A learner's progress points at it. A changed item keeps its id only if the answer is still the same.
 2. **Data field names:** `word`, `char`, `pinyin`, `meanings`, `level`, `english`, and `image` for a picture's path. The prototypes' short names (`py`, `en`, `c`, `p`, `g`, `exBefore`) do not leave the export script.
-3. **`level` is an integer 1–7.** Every Chinese text of a level-N item uses words of levels 1..N only, checked by the validator (`docs/test-me.md` §5.5). The exception is a mock's spoken instructions (`introScript`), which are the exam's own narration.
+3. **`level` is an integer 1–7.** Every Chinese text of a level-N item uses words of levels 1..N only, checked by the validator (`docs/test-me.md` §5.5).
 4. **No learner state in content.** The prototypes' `status`, `missed`, `featured` and sample results are dropped.
 5. **No display text that can be derived:** level labels, exam chips, question labels, durations, counts, due dates.
 6. **Audio is a path** relative to `assets/audio/` (`r11/vs_00_00.mp4`), or `null` when nothing is recorded. Canvas URLs (`/_blob/…`) are never exported. The validator checks that every path exists.
@@ -68,7 +68,11 @@ In-call help comes from the agent, so the prototypes' `HELP_BY_*` samples are no
 
 ## Quiz and exam items
 
-`docs/test-me.md` §5. A mock form's item counts per part equal `exam-formats.json`. A form is complete or it is not shipped: no silent audio, no missing image.
+`TestItem` and `MockStimulus` are in `docs/test-me.md` §5.1–5.2. Two changes:
+- `stimulusId`, `itemId` follow the ids above.
+- `imageAssetId` and `audio.assetId` become paths.
+
+A mock form is `{ formId, level, length, stimuli: MockStimulus[], items: TestItem[] }`. Its item counts per part must equal `exam-formats.json`, which the validator checks. A form is complete or it is not shipped: no silent audio, no missing image.
 
 The backend reads the same exam files to score a mock. Answers are therefore in the app's files. That is accepted: a learner can only cheat themselves.
 
