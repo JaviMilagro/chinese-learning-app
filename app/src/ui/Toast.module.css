@@ -18,18 +18,8 @@
 }
 
 .dismiss {
-  display: flex;
-  flex-shrink: 0;
-  align-items: center;
-  justify-content: center;
-  width: var(--tap);
-  height: var(--tap);
-  padding: 0;
-  border: 0;
-  border-radius: var(--radius-control);
-  background: transparent;
+  composes: iconButton from "./shared.module.css";
   color: var(--accent-text);
-  cursor: pointer;
 }
 
 .dismiss svg {

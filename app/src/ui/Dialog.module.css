@@ -113,18 +113,18 @@
   gap: 10px;
 }
 
-/* Windows contrast themes drop backgrounds and shadows. */
+/* A field a screen puts in is no wider than the panel. */
+.sheet input,
+.card input {
+  max-width: 100%;
+  min-height: var(--tap);
+}
+
+/* In a Windows contrast theme only a border shows where a panel ends. */
 @media (forced-colors: active) {
   .sheet,
   .card,
   .close {
     border: 1px solid CanvasText;
   }
-}
-
-/* A field a screen puts in is no wider than the panel. */
-.sheet input,
-.card input {
-  max-width: 100%;
-  min-height: var(--tap);
 }
