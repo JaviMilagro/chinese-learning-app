@@ -1,56 +1,69 @@
-import { useCallback, useEffect, useId, useSyncExternalStore } from "react";
+import {
+  useCallback,
+  useId,
+  useLayoutEffect,
+  useRef,
+  useSyncExternalStore,
+} from "react";
 
 // The owner's choice. Every label such as "0.75×" is formatted from it.
 export const SLOW_RATE = 0.75;
 
-// One element for the whole app, so only one clip ever plays. `owner` is the
-// useAudio() that started the current clip.
-let element: HTMLAudioElement | undefined;
-let owner: string | null = null;
-const listeners = new Set<() => void>();
-const notify = () => {
-  for (const listener of listeners) listener();
+// "blocked": the browser refused to start sound without a tap. "failed": the file
+// is missing or cannot be played, for example when it is not cached offline.
+// "cancelled": stop, another clip or leaving the screen got there first.
+export type PlayResult = "played" | "blocked" | "failed" | "cancelled";
+
+const REFUSALS: Partial<Record<string, PlayResult>> = {
+  NotAllowedError: "blocked",
+  AbortError: "cancelled",
 };
 
+// One element for the whole app, so only one clip ever plays. `owner` is the
+// useAudio() that started the current clip, and "claim" says that it changed.
+let element: HTMLAudioElement | undefined;
+let owner: string | null = null;
+const EVENTS = ["play", "pause", "ended", "error", "claim"];
+
 function player(): HTMLAudioElement {
-  if (!element) {
-    element = new Audio();
-    for (const event of ["play", "pause", "ended", "error"])
-      element.addEventListener(event, notify);
-  }
+  element ??= new Audio();
   return element;
 }
 
 function subscribe(listener: () => void): () => void {
-  listeners.add(listener);
-  return () => listeners.delete(listener);
+  const audio = player();
+  for (const event of EVENTS) audio.addEventListener(event, listener);
+  return () => {
+    for (const event of EVENTS) audio.removeEventListener(event, listener);
+  };
 }
 
-// `playing` is true while this hook's own clip plays. `play` resolves to false
-// when the clip cannot be played, for example when it is not cached offline.
+// `playing` is true while this hook's own clip plays.
 export function useAudio() {
   const id = useId();
   const playing = useSyncExternalStore(subscribe, () => {
     const audio = player();
     return owner === id && !audio.paused && !audio.ended && !audio.error;
   });
+  const mounted = useRef(true);
 
   const play = useCallback(
-    async (src: string, { rate = 1 } = {}): Promise<boolean> => {
+    async (src: string, { rate = 1 } = {}): Promise<PlayResult> => {
+      if (!mounted.current) return "cancelled";
       const audio = player();
       owner = id;
       audio.src = src;
       audio.defaultPlaybackRate = rate;
       audio.playbackRate = rate;
       audio.preservesPitch = true;
-      notify();
+      audio.dispatchEvent(new Event("claim"));
       try {
         await audio.play();
-        return true;
+        return "played";
       } catch (error) {
-        notify();
-        // Another clip took over before this one started.
-        return error instanceof DOMException && error.name === "AbortError";
+        audio.dispatchEvent(new Event("claim"));
+        // play() rejects with a DOMException only.
+        return REFUSALS[(error as DOMException).name] ?? "failed";
       }
     },
     [id],
@@ -60,7 +73,14 @@ export function useAudio() {
     if (owner === id) player().pause();
   }, [id]);
 
-  useEffect(() => stop, [stop]);
+  // A layout effect, so that it is in place before a child's effect calls play.
+  useLayoutEffect(() => {
+    mounted.current = true;
+    return () => {
+      mounted.current = false;
+      stop();
+    };
+  }, [stop]);
 
   return { playing, play, stop };
 }

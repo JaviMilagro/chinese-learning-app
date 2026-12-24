@@ -1,4 +1,5 @@
 import { act, renderHook } from "@testing-library/react";
+import { useEffect } from "react";
 import { beforeEach, expect, test, vi } from "vitest";
 import { SLOW_RATE, useAudio } from "./audio";
 
@@ -68,12 +69,66 @@ test("its clip stops when the screen goes away", async () => {
   expect(paused).toBe(true);
 });
 
+test.each(["pause", "error"])(
+  "playing stops when the element reports %s from outside",
+  async (event) => {
+    const { result } = renderHook(useAudio);
+    await act(() => result.current.play("a.mp3"));
+    act(() => {
+      paused = true;
+      emit(event);
+    });
+    expect(result.current.playing).toBe(false);
+  },
+);
+
+test("an unmounted hook leaves no listener on the element", () => {
+  const added = vi.spyOn(HTMLMediaElement.prototype, "addEventListener");
+  const removed = vi.spyOn(HTMLMediaElement.prototype, "removeEventListener");
+  renderHook(useAudio).unmount();
+  expect(added).toHaveBeenCalled();
+  expect(removed.mock.calls).toEqual(added.mock.calls);
+  added.mockRestore();
+  removed.mockRestore();
+});
+
 test.each([
-  ["NotSupportedError", false],
-  ["AbortError", true],
-])("a %s resolves play to %s", async (name, played) => {
+  ["NotAllowedError", "blocked"],
+  ["NotSupportedError", "failed"],
+  ["AbortError", "cancelled"],
+])("a %s resolves play to %s", async (name, outcome) => {
   play.mockRejectedValue(new DOMException("", name));
   const { result } = renderHook(useAudio);
-  await expect(result.current.play("a.mp3")).resolves.toBe(played);
+  await expect(result.current.play("a.mp3")).resolves.toBe(outcome);
   expect(result.current.playing).toBe(false);
+});
+
+test("a clip that starts resolves play to played", async () => {
+  const { result } = renderHook(useAudio);
+  await act(async () => {
+    await expect(result.current.play("a.mp3")).resolves.toBe("played");
+  });
+});
+
+test("play does nothing once the screen has gone", async () => {
+  const { result, unmount } = renderHook(useAudio);
+  unmount();
+  await expect(result.current.play("a.mp3")).resolves.toBe("cancelled");
+  expect(play).not.toHaveBeenCalled();
+});
+
+test("a screen may play as it mounts in Strict Mode", async () => {
+  const outcomes: Promise<string>[] = [];
+  renderHook(
+    () => {
+      const { play: start } = useAudio();
+      useEffect(() => {
+        outcomes.push(start("a.mp3"));
+      }, [start]);
+    },
+    { reactStrictMode: true },
+  );
+  await act(() => Promise.all(outcomes));
+  await expect(outcomes.at(-1)).resolves.toBe("played");
+  expect(paused).toBe(false);
 });
