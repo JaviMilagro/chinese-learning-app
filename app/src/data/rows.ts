@@ -5,9 +5,12 @@ import { NEW_STATE, type Rating, type SrsState } from "../lib/srs";
 import type { Write } from "./outbox";
 
 export type Kind = "word" | "character" | "clip";
-type Source = "level" | "saved_from_talk" | "saved_from_test";
+// Where a learner saved an item from.
+export type From = "talk" | "test";
+type Source = "level" | `saved_from_${From}`;
+export type SavedKind = Exclude<Kind, "clip">;
 
-interface Profile {
+export interface Profile {
   name: string;
   hskLevel: number | null;
   highestUnlockedLevel: number | null;
@@ -35,7 +38,7 @@ export interface SaveItem {
   snapshot?: object;
 }
 
-interface ReviewItem extends ReviewUpdate {
+export interface ReviewItem extends ReviewUpdate {
   source: Source;
   savedAt: string | null;
   savedAtLevel: number | null;
@@ -79,6 +82,12 @@ export const toUpdateRow = (item: ReviewUpdate): UpdateRow => ({
   due_at: item.dueAt,
 });
 
+export const toSaveRow = ({ itemKey, level, snapshot }: SaveItem) => ({
+  item_key: itemKey,
+  level,
+  snapshot,
+});
+
 const toItem = (row: ReviewRow): ReviewItem => ({
   kind: row.kind,
   itemKey: row.item_key,
@@ -104,12 +113,26 @@ const toProfile = (row: ProfileRow): Profile => ({
   onboarded: row.onboarded,
 });
 
-const unstudied = toUpdateRow({
-  ...NEW_STATE,
-  kind: "word",
-  itemKey: "",
-  level: 1,
-});
+// A row nothing is known about yet. It also names the columns to read.
+const BLANK: ReviewRow = {
+  ...toUpdateRow({ ...NEW_STATE, kind: "word", itemKey: "", level: 1 }),
+  source: "level",
+  saved_at: null,
+  saved_at_level: null,
+  snapshot: null,
+};
+export const ITEM_COLUMNS = Object.keys(BLANK).join(",");
+export const PROFILE_COLUMNS = Object.keys({
+  display_name: 0,
+  hsk_level: 0,
+  highest_unlocked_level: 0,
+  onboarded: 0,
+} satisfies Record<keyof ProfileRow, 0>).join(",");
+
+// put_reviews skips a row based on an older review than the stored one.
+const isOlder = (update: UpdateRow, stored: string) =>
+  !update.last_reviewed_at ||
+  Date.parse(update.last_reviewed_at) < Date.parse(stored);
 
 export interface View {
   // Undefined until known; null when the user has no profile.
@@ -136,25 +159,24 @@ export function viewOf(
       for (const update of args.p_items as UpdateRow[]) {
         const key = `${update.kind} ${update.item_key}`;
         const old = rows.get(key);
+        if (old?.last_reviewed_at && isOlder(update, old.last_reviewed_at))
+          continue;
         rows.set(key, {
-          source: "level",
-          saved_at: null,
-          saved_at_level: null,
-          snapshot: null,
+          ...BLANK,
           ...old,
           ...update,
           started_at: old?.started_at ?? update.started_at,
         });
       }
     if (fn === "save_items")
-      for (const item of args.p_items as SaveItem[] & UpdateRow[]) {
+      for (const item of args.p_items as ReturnType<typeof toSaveRow>[]) {
         const kind = args.p_kind as Kind;
         const key = `${kind} ${item.item_key}`;
         const old = rows.get(key);
         if (old && old.source !== "level") continue;
         rows.set(key, {
           ...(old ?? {
-            ...unstudied,
+            ...BLANK,
             kind,
             item_key: item.item_key,
             level: item.level,

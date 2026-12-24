@@ -113,6 +113,7 @@ Imports point one way:
 - **TypeScript:** `"strict": true` plus `noUncheckedIndexedAccess`, `noImplicitOverride` and `noFallthroughCasesInSwitch`. No `any` unless a comment explains why. No `@ts-ignore`; `@ts-expect-error` is allowed only with a reason.
 - **ESLint:** `typescript-eslint` strict-type-checked, `react-hooks` (exhaustive-deps as an error), `jsx-a11y` (with `control-has-associated-label`; lint does not check inputs, text areas, selects, or buttons and links whose content is a component or an expression, so component tests find each of these by its accessible name), `react/button-has-type`, `import/no-cycle`, and `import/no-restricted-paths` to enforce the import directions in §2.
 - **Prettier:** default config, checked in CI.
+- **Browsers:** the app supports the browsers in Vite's default build target (with Vite 8.4: Chrome and Edge 111, Firefox 114, Safari and iOS 16.4). Vite adds no polyfills, so code uses only what these have.
 - **Tests:** Vitest with React Testing Library. Every `lib/` module has 100% line, function, statement and branch coverage, so a module without a test fails.
 - **`knip`:** fails on unused files, exports and dependencies. Reason for adding it: dead code is the most common problem in the prototypes.
 - **`jscpd`:** fails on duplicated blocks over a small threshold. Reason for adding it: "no copy in a second place" has to be checkable.

@@ -19,7 +19,6 @@ test("the app renders its title", () => {
   expect(screen.queryByRole("alert")).not.toBeInTheDocument();
 });
 
-// docs/contracts/app.md: a missing setting is said plainly.
 test("missing settings are named", () => {
   set("");
   render(<App />);

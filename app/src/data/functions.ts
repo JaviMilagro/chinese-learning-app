@@ -5,11 +5,30 @@ import { useMemo, useSyncExternalStore } from "react";
 import { currentLearner, currentView, subscribeView } from "./learner";
 import type { Write } from "./outbox";
 import {
+  toSaveRow,
   toUpdateRow,
+  type From,
   type Kind,
   type ReviewUpdate,
+  type SavedKind,
   type SaveItem,
 } from "./rows";
+
+// The types a feature needs, so it imports from this file only.
+export type {
+  From,
+  Kind,
+  Profile,
+  ReviewItem,
+  ReviewUpdate,
+  SaveItem,
+} from "./rows";
+
+// One entry for each key, the last one given: a write must not name the same
+// row twice.
+const lastOfEach = <T>(items: T[], keyOf: (item: T) => string) => [
+  ...new Map(items.map((item) => [keyOf(item), item])).values(),
+];
 
 async function queue(write: Write): Promise<void> {
   const { outbox } = await currentLearner();
@@ -40,14 +59,18 @@ export async function putReviews(items: ReviewUpdate[]): Promise<void> {
   if (items.length === 0) return;
   await queue({
     fn: "put_reviews",
-    args: { p_items: items.map(toUpdateRow) },
+    args: {
+      p_items: lastOfEach(items, (i) => `${i.kind} ${i.itemKey}`).map(
+        toUpdateRow,
+      ),
+    },
   });
 }
 
 async function save(
-  kind: "word" | "character",
+  kind: SavedKind,
   items: SaveItem[],
-  from: "talk" | "test",
+  from: From,
 ): Promise<void> {
   if (items.length === 0) return;
   await queue({
@@ -55,17 +78,13 @@ async function save(
     args: {
       p_kind: kind,
       p_source: `saved_from_${from}`,
-      p_items: items.map(({ itemKey, level, snapshot }) => ({
-        item_key: itemKey,
-        level,
-        snapshot,
-      })),
+      p_items: lastOfEach(items, (i) => i.itemKey).map(toSaveRow),
     },
   });
 }
 
-export const saveWords = (words: SaveItem[], from: "talk" | "test") =>
+export const saveWords = (words: SaveItem[], from: From) =>
   save("word", words, from);
 
-export const saveCharacters = (chars: SaveItem[], from: "talk" | "test") =>
+export const saveCharacters = (chars: SaveItem[], from: From) =>
   save("character", chars, from);

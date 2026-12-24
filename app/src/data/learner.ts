@@ -32,7 +32,9 @@ async function start(client: Client, id: string) {
     void outbox.flush();
   };
   outbox.subscribe(() => {
-    quietly(reload());
+    // Another tab wiped this user's data.
+    if (!outbox.closed) quietly(reload());
+    else if (userId === id) show(EMPTY_VIEW);
   });
   // Aborting releases the listener, however late the close comes.
   const listening = new AbortController();
@@ -66,11 +68,9 @@ export function followSession(client: Client): () => void {
     learner = next === null ? null : start(client, next);
     show(EMPTY_VIEW);
   };
+  // The callback must not await Supabase, which would deadlock; `use` does not.
   const { data } = client.auth.onAuthStateChange((_event, session) => {
-    // Outside the callback: a Supabase call inside it would deadlock.
-    setTimeout(() => {
-      use(session?.user.id ?? null);
-    });
+    use(session?.user.id ?? null);
   });
   return () => {
     data.subscription.unsubscribe();

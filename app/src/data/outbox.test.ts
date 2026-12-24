@@ -4,6 +4,7 @@ import "fake-indexeddb/auto";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import {
   FIRST_RETRY_MS,
+  LAST_RETRY_MS,
   SEND_TIMEOUT_MS,
   openOutbox,
   type Answer,
@@ -44,10 +45,20 @@ beforeEach(() => {
 afterEach(() => {
   for (const box of opened.splice(0)) box.close();
   vi.useRealTimers();
+  vi.restoreAllMocks();
   vi.unstubAllGlobals();
 });
 
 // docs/contracts/app.md, Offline.
+/** An outbox with one write out to a server that never answers. */
+async function stuck() {
+  const slow = vi.fn<Send>(never);
+  const box = await outbox(slow);
+  await box.add(write("a"));
+  await until(() => slow.mock.calls.length === 1);
+  return { slow, box };
+}
+
 test("a write is visible at once and sent in order", async () => {
   answers = { a: "retry" };
   const box = await outbox();
@@ -102,26 +113,6 @@ test("a refused write is dropped, reported and does not block", async () => {
   expect(await later.refused()).toEqual([]);
 });
 
-test("a write that has to wait is retried, later each time", async () => {
-  vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
-  answers = { a: "retry" };
-  const box = await outbox();
-  await box.add(write("a"));
-  await box.flush();
-  const tries = () => send.mock.calls.length;
-
-  let before = tries();
-  await vi.advanceTimersToNextTimerAsync();
-  await box.flush();
-  expect(tries()).toBeGreaterThan(before);
-
-  // The next wait is longer than the first.
-  answers = { a: "retry" };
-  before = tries();
-  await vi.advanceTimersByTimeAsync(FIRST_RETRY_MS);
-  expect(tries()).toBe(before);
-});
-
 test("the connection coming back sends at once", async () => {
   answers = { a: "retry" };
   const box = await outbox();
@@ -140,22 +131,6 @@ test("a send that throws is retried", async () => {
   await box.flush();
   expect(names(await box.unsent())).toEqual(["a"]);
   expect(await box.refused()).toEqual([]);
-});
-
-test("a send that never answers is given up and retried", async () => {
-  const timeout = vi.spyOn(AbortSignal, "timeout").mockImplementation(() => {
-    const controller = new AbortController();
-    setTimeout(() => {
-      controller.abort();
-    }, 5);
-    return controller.signal;
-  });
-  const box = await outbox(() => new Promise<Answer>(() => undefined));
-  await box.add(write("a"));
-  await box.flush();
-  expect(names(await box.unsent())).toEqual(["a"]);
-  expect(timeout).toHaveBeenCalledWith(SEND_TIMEOUT_MS);
-  timeout.mockRestore();
 });
 
 test("two tabs never send the same write together", async () => {
@@ -210,4 +185,370 @@ test("a subscription can be released", async () => {
   box.subscribe(seen)();
   await box.add(write("a"));
   expect(seen).not.toHaveBeenCalled();
+});
+
+// Turns of the event loop, which fake timers leave alone.
+const turn = () => new Promise((resolve) => setImmediate(resolve));
+const idle = async () => {
+  for (let i = 0; i < 50; i++) await turn();
+};
+const until = async (done: () => boolean) => {
+  for (let i = 0; i < 2000 && !done(); i++) await turn();
+  expect(done()).toBe(true);
+};
+const fakeTimers = () =>
+  vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
+// Waits for `ms` of timer time and whatever it sets off.
+const pass = async (ms: number) => {
+  await vi.advanceTimersByTimeAsync(ms);
+  await idle();
+};
+const sends = () => send.mock.calls.length;
+const emptied = (box: Awaited<ReturnType<typeof outbox>>) =>
+  vi.waitFor(async () => {
+    expect(await box.unsent()).toEqual([]);
+  });
+const never: Send = () => new Promise<Answer>(() => undefined);
+
+// None of these calls flush: the outbox has to send by itself.
+test("a write is sent as soon as it is added", async () => {
+  const box = await outbox();
+  await box.add(write("a"));
+  await emptied(box);
+  expect(log).toEqual(["a"]);
+});
+
+test("writes kept from last time are sent on opening", async () => {
+  answers = { a: "retry" };
+  const first = await outbox();
+  await first.add(write("a"));
+  first.close();
+  answers = {};
+  await emptied(await outbox());
+});
+
+test("a retry comes by itself, later each time, up to a cap", async () => {
+  fakeTimers();
+  answers = { a: "retry" };
+  const box = await outbox();
+  await box.add(write("a"));
+  await idle();
+  let wait = FIRST_RETRY_MS;
+  for (let attempt = 0; attempt < 11; attempt++) {
+    const before = sends();
+    await pass(wait - 1);
+    expect(sends()).toBe(before);
+    await pass(1);
+    expect(sends()).toBe(before + 1);
+    wait = Math.min(wait * 2, LAST_RETRY_MS);
+  }
+  expect(wait).toBe(LAST_RETRY_MS);
+
+  // Once something is sent, the next wait is short again.
+  answers = {};
+  await pass(wait);
+  expect(await box.unsent()).toEqual([]);
+  expect(vi.getTimerCount()).toBe(0);
+  answers = { a: "retry" };
+  await box.add(write("a"));
+  await idle();
+  const before = sends();
+  await pass(FIRST_RETRY_MS);
+  expect(sends()).toBe(before + 1);
+});
+
+// Lets a waiting write be retried until the wait has grown well past the first.
+const growWait = async () => {
+  for (const wait of [1, 2, 4]) await pass(wait * FIRST_RETRY_MS);
+};
+const expectShortWait = async () => {
+  await idle();
+  const before = sends();
+  await pass(FIRST_RETRY_MS);
+  expect(sends()).toBe(before + 1);
+};
+
+test("a write that gets through makes the next wait short", async () => {
+  fakeTimers();
+  answers = { a: "retry", b: "retry" };
+  const box = await outbox();
+  await box.add(write("a"));
+  await box.add(write("b"));
+  await idle();
+  await growWait();
+  answers = { b: "retry" };
+  await pass(8 * FIRST_RETRY_MS);
+  await expectShortWait();
+});
+
+test("a queue another tab has emptied makes the next wait short", async () => {
+  fakeTimers();
+  answers = { a: "retry" };
+  const box = await outbox();
+  await box.add(write("a"));
+  await idle();
+  await growWait();
+  const other = await outbox(() => Promise.resolve({ outcome: "sent" }));
+  await idle();
+  other.close();
+  await pass(8 * FIRST_RETRY_MS);
+  expect(await box.unsent()).toEqual([]);
+  await box.add(write("a"));
+  await expectShortWait();
+});
+
+test("another tab takes over when the adding one closes", async () => {
+  fakeTimers();
+  // The adding tab's server never answers; the other tab's does.
+  const stuck = vi.fn<Send>(never);
+  const first = await outbox(stuck);
+  const second = await outbox();
+  await idle();
+  await first.add(write("a"));
+  await until(() => stuck.mock.calls.length === 1);
+  await idle();
+  first.close();
+  await until(() => sends() === 1);
+  await idle();
+  expect(await second.unsent()).toEqual([]);
+});
+
+test("a tab that only heard of a failed write retries it", async () => {
+  fakeTimers();
+  answers = { a: "retry" };
+  const first = await outbox();
+  const second = await outbox();
+  await idle();
+  await first.add(write("a"));
+  await idle();
+  first.close();
+  answers = {};
+  await pass(FIRST_RETRY_MS);
+  expect(await second.unsent()).toEqual([]);
+});
+
+test("nothing is added to the requests while a retry waits", async () => {
+  fakeTimers();
+  answers = { a: "retry" };
+  const box = await outbox();
+  await idle();
+  await box.add(write("a"));
+  await idle();
+  for (let i = 0; i < 5; i++) await box.add(write("b"));
+  await idle();
+  expect(sends()).toBe(1);
+});
+
+test("adds made while a send is out start no other request", async () => {
+  fakeTimers();
+  const { slow, box } = await stuck();
+  for (let i = 0; i < 5; i++) await box.add(write("b"));
+  await pass(SEND_TIMEOUT_MS);
+  expect(slow).toHaveBeenCalledOnce();
+});
+
+test("the connection coming back makes the wait short again", async () => {
+  fakeTimers();
+  answers = { a: "retry" };
+  const box = await outbox();
+  await box.add(write("a"));
+  await idle();
+  await growWait();
+  network.dispatchEvent(new Event("online"));
+  await expectShortWait();
+});
+
+test("only the first write is read for each send", async () => {
+  const reading = vi.spyOn(IDBObjectStore.prototype, "getAll");
+  const box = await outbox();
+  await box.add(write("a"));
+  await vi.waitFor(() => {
+    expect(sends()).toBe(1);
+  });
+  expect(reading.mock.calls.length).toBeGreaterThan(0);
+  for (const call of reading.mock.calls) expect(call).toEqual([null, 1]);
+});
+
+test("add then close stores the write and sends nothing", async () => {
+  const box = await outbox();
+  await idle();
+  const adding = box.add(write("a"));
+  box.close();
+  await expect(adding).resolves.toBeUndefined();
+  await idle();
+  expect(send).not.toHaveBeenCalled();
+});
+
+test("a failure of the device's storage is retried", async () => {
+  fakeTimers();
+  answers = { a: "retry" };
+  const box = await outbox();
+  await box.add(write("a"));
+  await idle();
+  answers = {};
+  vi.spyOn(IDBDatabase.prototype, "transaction").mockImplementationOnce(() => {
+    throw new Error("disk");
+  });
+  await pass(FIRST_RETRY_MS);
+  expect(await box.unsent()).toHaveLength(1);
+  await pass(2 * FIRST_RETRY_MS);
+  expect(await box.unsent()).toEqual([]);
+});
+
+test("a send that never answers is given up and retried", async () => {
+  fakeTimers();
+  const { slow } = await stuck();
+  await pass(SEND_TIMEOUT_MS);
+  expect(slow.mock.lastCall?.[1].signal.aborted).toBe(true);
+  await pass(FIRST_RETRY_MS);
+  expect(slow).toHaveBeenCalledTimes(2);
+});
+
+test("an answer leaves no timer behind", async () => {
+  fakeTimers();
+  const box = await outbox();
+  await box.add(write("a"));
+  await idle();
+  expect(await box.unsent()).toEqual([]);
+  expect(vi.getTimerCount()).toBe(0);
+});
+
+test("closing releases the timer, the listener and the channel", async () => {
+  fakeTimers();
+  answers = { a: "retry" };
+  const closing = vi.spyOn(BroadcastChannel.prototype, "close");
+  const box = await outbox();
+  await box.add(write("a"));
+  await idle();
+  expect(vi.getTimerCount()).toBe(1);
+  box.close();
+  expect(vi.getTimerCount()).toBe(0);
+  expect(closing).toHaveBeenCalled();
+  const locking = vi.spyOn(navigator.locks, "request");
+  network.dispatchEvent(new Event("online"));
+  expect(locking).not.toHaveBeenCalled();
+});
+
+test("closing as it opens sends nothing and keeps no lock", async () => {
+  answers = { a: "retry" };
+  const first = await outbox();
+  await first.add(write("a"));
+  first.close();
+
+  const slow = vi.fn<Send>(never);
+  (await outbox(slow)).close();
+  answers = {};
+  await emptied(await outbox());
+  expect(slow).not.toHaveBeenCalled();
+});
+
+test("a stored write does not reject, whatever happens next", async () => {
+  const box = await outbox();
+  const failing = vi
+    .spyOn(console, "error")
+    .mockImplementation(() => undefined);
+  box.subscribe(() => {
+    throw new Error("listener");
+  });
+  await box.add(write("a"));
+  const adding = box.add(write("b"));
+  box.close();
+  await expect(adding).resolves.toBeUndefined();
+  expect(failing).toHaveBeenCalled();
+});
+
+test("add waits for the device to have the write, and asks it to", async () => {
+  const box = await outbox();
+  const started = vi.spyOn(IDBDatabase.prototype, "transaction");
+  const add = vi.spyOn(IDBObjectStore.prototype, "add");
+  await box.add(write("a"));
+  expect(started).toHaveBeenCalledWith("queue", "readwrite", {
+    durability: "strict",
+  });
+  // A transaction that fails after the request was made.
+  add.mockImplementationOnce(function (this: IDBObjectStore, value) {
+    add.mockRestore();
+    const request = this.add(value);
+    this.transaction.abort();
+    return request;
+  });
+  await expect(box.add(write("b"))).rejects.toThrow();
+});
+
+test("lists are announced after a send and after a report", async () => {
+  answers = { a: "refused" };
+  const box = await outbox();
+  const other = await outbox();
+  const here = vi.fn();
+  const there = vi.fn();
+  box.subscribe(here);
+  other.subscribe(there);
+  await box.add(write("a"));
+  await vi.waitFor(async () => {
+    expect(await box.refused()).toHaveLength(1);
+  });
+  // Once for the add and once for the answer.
+  await vi.waitFor(() => {
+    expect(here).toHaveBeenCalledTimes(2);
+    expect(there).toHaveBeenCalledTimes(2);
+  });
+  const [report] = await box.refused();
+  await box.dismiss(report?.id ?? 0);
+  expect(here).toHaveBeenCalledTimes(3);
+});
+
+test("a tab is told when another closes its outbox", async () => {
+  const first = await outbox(never);
+  const second = await outbox(never);
+  const seen = vi.fn();
+  first.subscribe(seen);
+  expect(first.closed).toBe(false);
+  await second.wipe();
+  expect(first.closed).toBe(true);
+  expect(seen).toHaveBeenCalled();
+});
+
+// The oldest browsers in Vite's default target have no AbortSignal.any.
+test("a write is sent where AbortSignal.any is missing", async () => {
+  const signals = AbortSignal as { any?: unknown };
+  const any = signals.any;
+  signals.any = undefined;
+  try {
+    const box = await outbox();
+    await box.add(write("a"));
+    await emptied(box);
+  } finally {
+    signals.any = any;
+  }
+});
+
+// docs/contracts/app.md, Offline: a fresh read of the server's rows.
+const nothing = { profile: null, rows: [] };
+
+test("a read replaces the rows, and no write is sent while it is out", async () => {
+  const box = await outbox();
+  let finish: () => void = () => undefined;
+  const reading = box.replace(
+    () =>
+      new Promise((resolve) => {
+        finish = () => {
+          resolve(nothing);
+        };
+      }),
+  );
+  await box.add(write("a"));
+  await idle();
+  expect(sends()).toBe(0);
+  finish();
+  await reading;
+  await emptied(box);
+});
+
+test("a read is not started once the outbox is closed", async () => {
+  const box = await outbox();
+  const read = vi.fn(() => Promise.resolve(nothing));
+  const reading = box.replace(read);
+  box.close();
+  await expect(reading).resolves.toBeUndefined();
+  expect(read).not.toHaveBeenCalled();
 });

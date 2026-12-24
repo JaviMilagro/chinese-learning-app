@@ -9,9 +9,13 @@ import {
   setLevel,
   useProfile,
   useReviewItems,
+  type Profile,
+  type ReviewItem,
 } from "./functions";
 import { currentLearner, followSession } from "./learner";
-import type { ReviewRow, ReviewUpdate } from "./rows";
+import { openOutbox } from "./outbox";
+import type { ReviewUpdate } from "./functions";
+import type { ReviewRow } from "./rows";
 import { createSupabase, missingSettings } from "./supabase";
 
 let server: ReturnType<typeof fakeSupabase>;
@@ -72,6 +76,15 @@ afterEach(() => {
   vi.unstubAllGlobals();
   vi.unstubAllEnvs();
 });
+
+const anotherSignsIn = async (result: ReturnType<typeof app>) => {
+  const other = `${me}-other`;
+  server.profiles.set(other, profileOf("Bea"));
+  await act(() => signIn(client, other));
+  await waitFor(() => {
+    expect(result.current.profile?.name).toBe("Bea");
+  });
+};
 
 // docs/contracts/app.md, Data functions.
 test("the profile and the items are read, under the app's names", async () => {
@@ -197,6 +210,13 @@ test("saved words and characters show at once and are stored", async () => {
     expect(await unsent()).toEqual([]);
   });
   expect(server.items(me).size).toBe(3);
+  // The server kept the schedule of the word in review, and the snapshot.
+  expect(result.current.words?.[0]).toMatchObject({
+    source: "saved_from_talk",
+    reps: 1,
+    startedAt: "2026-03-01T10:00:00.123456+00:00",
+  });
+  expect(result.current.words?.[1]).toMatchObject({ snapshot: { word: "辣" } });
   expect(result.current.characters?.[0]).toMatchObject({
     source: "saved_from_test",
     savedAt: "2026-03-01T00:00:00+00:00",
@@ -215,7 +235,8 @@ test("a level change shows at once; a refused one goes back", async () => {
   expect(result.current.profile?.hskLevel).toBe(2);
   expect(server.profiles.get(me)?.hsk_level).toBe(2);
 
-  server.state.refuse = "level_locked";
+  // The server has locked the level since the profile was read.
+  server.profiles.set(me, { ...profileOf("Ana"), highest_unlocked_level: 2 });
   await act(() => setLevel(3));
   await waitFor(async () => {
     expect(await (await currentLearner()).outbox.refused()).toMatchObject([
@@ -240,12 +261,7 @@ test("another learner sees only their own, and yours is kept", async () => {
   await waitFor(() => {
     expect(result.current.words).toHaveLength(1);
   });
-  const other = `${me}-other`;
-  server.profiles.set(other, profileOf("Bea"));
-  await act(() => signIn(client, other));
-  await waitFor(() => {
-    expect(result.current.profile?.name).toBe("Bea");
-  });
+  await anotherSignsIn(result);
   expect(result.current.words).toEqual([]);
 
   // Back again, with no connection: the saved rows are there.
@@ -288,4 +304,222 @@ test("a missing setting is named", () => {
   vi.stubEnv("VITE_SUPABASE_PUBLISHABLE_KEY", "");
   expect(missingSettings()).toEqual(["VITE_SUPABASE_PUBLISHABLE_KEY"]);
   expect(createSupabase).toThrow("VITE_SUPABASE_PUBLISHABLE_KEY");
+});
+
+const loaded = async () => {
+  const result = app();
+  await waitFor(() => {
+    expect(result.current.words?.length).toBeGreaterThan(0);
+  });
+  return result;
+};
+const sentAll = () =>
+  waitFor(async () => {
+    expect(await unsent()).toEqual([]);
+  });
+const firstWord = (words: ReviewItem[] | undefined) => {
+  const [word] = words ?? [];
+  if (!word) throw new Error("no word");
+  return word;
+};
+const itemsSent = (fn: string) =>
+  (
+    server.calls.find((c) => c.path.endsWith(fn))?.body as {
+      p_items: Record<string, unknown>[];
+    }
+  ).p_items;
+
+// The server refuses to name a row twice, and would be asked again for ever.
+test("an item rated twice in one call is sent once, as last rated", async () => {
+  const result = await loaded();
+  const word = firstWord(result.current.words);
+  await act(() =>
+    putReviews([
+      { ...word, reps: 2 },
+      { ...word, reps: 3 },
+    ]),
+  );
+  await sentAll();
+  expect(itemsSent("put_reviews")).toMatchObject([{ reps: 3 }]);
+  expect(server.items(me).get("word 爱|ài")?.reps).toBe(3);
+});
+
+test("an item saved twice in one call is sent once", async () => {
+  const item = { itemKey: "辣|là", level: 4 };
+  await act(() => saveWords([item, item], "talk"));
+  await sentAll();
+  expect(itemsSent("save_items")).toHaveLength(1);
+});
+
+// A time cut to milliseconds would be older than the stored one, and skipped.
+test("the server's microseconds are sent back as they came", async () => {
+  const result = await loaded();
+  const word = firstWord(result.current.words);
+  await act(() => putReviews([word]));
+  await sentAll();
+  expect(itemsSent("put_reviews")).toMatchObject([
+    { last_reviewed_at: "2026-03-01T10:00:00.123456+00:00" },
+  ]);
+});
+
+test("a level change shows before it is sent", async () => {
+  const result = await loaded();
+  server.state.down = true;
+  await act(() => setLevel(2));
+  await waitFor(() => {
+    expect(result.current.profile?.hskLevel).toBe(2);
+  });
+  expect(await unsent()).toHaveLength(1);
+});
+
+test("an unsent change keeps what the server would keep", async () => {
+  seed(me, [
+    row("早|zǎo", {
+      source: "saved_from_test",
+      saved_at: "2026-02-01T00:00:00+00:00",
+      saved_at_level: 1,
+    }),
+  ]);
+  const result = await loaded();
+  // In the device's order, which is by key.
+  const [early, love] = result.current.words ?? [];
+  if (!love || !early) throw new Error("two words expected");
+  server.state.down = true;
+  await act(async () => {
+    // A later review, one older than the stored one, and saves of both kinds.
+    await putReviews([
+      {
+        ...love,
+        reps: 2,
+        startedAt: "2026-04-01T00:00:00+00:00",
+        lastReviewedAt: "2026-04-01T00:00:00+00:00",
+      },
+      { ...early, ...NEW_STATE },
+    ]);
+    await saveWords([{ itemKey: early.itemKey, level: 1 }], "talk");
+    await saveWords([{ itemKey: "辣|là", level: 4 }], "talk");
+  });
+  await waitFor(() => {
+    expect(result.current.words).toHaveLength(3);
+  });
+  const [second, first, third] = result.current.words ?? [];
+  expect(first).toMatchObject({ reps: 2, startedAt: love.startedAt });
+  expect(second).toMatchObject({
+    reps: 1,
+    source: "saved_from_test",
+    savedAt: early.savedAt,
+  });
+  expect(Date.parse(third?.savedAt ?? "")).not.toBeNaN();
+});
+
+test("until the rows are first read, there are no items", async () => {
+  act(() => {
+    stop();
+  });
+  me = `${me}-new`;
+  server.state.down = true;
+  stop = followSession(client);
+  await act(() => signIn(client, me));
+  const result = app();
+  await act(async () => {
+    await (await currentLearner()).outbox.unsent();
+  });
+  expect(result.current.words).toBeUndefined();
+  expect(result.current.profile).toBeUndefined();
+});
+
+// What was changed on another device arrives.
+test.each([
+  ["the connection returns", () => dispatchEvent(new Event("online"))],
+  ["the session is renewed", () => signIn(client, me)],
+])("the rows are read again when %s", async (_, happen) => {
+  seed(me, [row("早|zǎo")]);
+  const result = await loaded();
+  server.items(me).delete("word 早|zǎo");
+  server.profiles.set(me, profileOf("Ana B"));
+  await act(async () => {
+    await happen();
+  });
+  await waitFor(() => {
+    expect(result.current.profile?.name).toBe("Ana B");
+  });
+  // A row deleted on the server leaves the device.
+  expect(result.current.words).toHaveLength(1);
+});
+
+test("a learner who leaves is released", async () => {
+  await loaded();
+  const { outbox } = await currentLearner();
+  await act(() => signIn(client, `${me}-other`));
+  await waitFor(() => {
+    expect(outbox.closed).toBe(true);
+  });
+  act(() => {
+    stop();
+  });
+  await new Promise((resolve) => setTimeout(resolve, 20));
+  const locking = vi.spyOn(navigator.locks, "request");
+  dispatchEvent(new Event("online"));
+  expect(locking).not.toHaveBeenCalled();
+  locking.mockRestore();
+});
+
+test("a late answer for a learner who has left is not shown", async () => {
+  const result = await loaded();
+  const { outbox } = await currentLearner();
+  const saved = await outbox.snapshot();
+  let answer: () => void = () => undefined;
+  const reading = vi.spyOn(outbox, "snapshot").mockReturnValue(
+    new Promise((resolve) => {
+      answer = () => {
+        resolve(saved);
+      };
+    }),
+  );
+  await act(() => setLevel(2));
+  expect(reading).toHaveBeenCalled();
+
+  await anotherSignsIn(result);
+  await act(async () => {
+    answer();
+    await Promise.resolve();
+  });
+  expect(result.current.profile?.name).toBe("Bea");
+});
+
+test("data wiped in another tab leaves the screen", async () => {
+  const result = await loaded();
+  const elsewhere = await openOutbox(me, () =>
+    Promise.resolve({ outcome: "retry" }),
+  );
+  await act(() => elsewhere.wipe());
+  await waitFor(() => {
+    expect(result.current.words).toBeUndefined();
+  });
+  const shown: Profile | null | undefined = result.current.profile;
+  expect(shown).toBeUndefined();
+});
+
+test("a write stored as the app stops does not reject", async () => {
+  await loaded();
+  const writing = setLevel(2);
+  act(() => {
+    stop();
+  });
+  await expect(writing).resolves.toBeUndefined();
+});
+
+test("nothing opens after the app stops", async () => {
+  act(() => {
+    stop();
+  });
+  stop = followSession(client);
+  // Stops while the news of a sign-in is still going round.
+  const { data } = client.auth.onAuthStateChange((event) => {
+    if (event === "SIGNED_IN") stop();
+  });
+  await signIn(client, `${me}-late`);
+  await new Promise((resolve) => setTimeout(resolve, 20));
+  data.subscription.unsubscribe();
+  expect(currentLearner).toThrow("nobody is signed in");
 });

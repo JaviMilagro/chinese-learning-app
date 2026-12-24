@@ -46,62 +46,111 @@ export function fakeSupabase() {
   const profiles = new Map<string, ProfileRow>();
   const items = new Map<string, Map<string, ReviewRow>>();
   const calls: Call[] = [];
-  const state: { down: boolean; refuse: string | null } = {
-    down: false,
-    refuse: null,
-  };
+  // `down`: the database cannot be reached. `portal`: a Wi-Fi login page
+  // answers in its place.
+  const state = { down: false, portal: false };
 
   const itemsOf = (userId: string) => {
     const found = items.get(userId) ?? new Map<string, ReviewRow>();
     items.set(userId, found);
     return found;
   };
-  const blank = {
+  const blank: ReviewRow = {
+    kind: "word",
+    item_key: "",
+    level: 1,
     source: "level",
     saved_at: null,
     saved_at_level: null,
     snapshot: null,
-  } as const;
+    started_at: null,
+    reps: 0,
+    interval_days: 0,
+    ease: 2.5,
+    lapses: 0,
+    last_rating: null,
+    last_reviewed_at: null,
+    due_at: null,
+  };
+  const failure = (code: string, message: string, status = 400) =>
+    Response.json({ code, message }, { status });
+  const keyOf = (kind: string, key: string) => `${kind} ${key}`;
 
-  const rpc = (userId: string, fn: string, args: Record<string, unknown>) => {
+  // The functions of docs/contracts/schema.sql, as far as the app can tell.
+  const setLevel = (userId: string, level: number) => {
+    const profile = profiles.get(userId);
+    if (level < 1 || level > 3) return failure("P0001", "level_not_available");
+    if (!profile?.onboarded || level > (profile.highest_unlocked_level ?? 0))
+      return failure("P0001", "level_locked");
+    profile.hsk_level = level;
+    return new Response(null, { status: 204 });
+  };
+
+  const putReviews = (userId: string, updates: UpdateRow[]) => {
     const rows = itemsOf(userId);
     const profile = profiles.get(userId);
-    if (fn === "set_level" && profile) profile.hsk_level = Number(args.p_level);
-    if (fn === "put_reviews")
-      for (const update of args.p_items as UpdateRow[]) {
-        const key = `${update.kind} ${update.item_key}`;
-        const old = rows.get(key);
-        // As put_reviews does, a review time is capped at the server's now.
-        const now = new Date().toISOString();
-        const last = update.last_reviewed_at;
-        rows.set(key, {
+    if (!profile?.onboarded) return failure("P0001", "not_onboarded");
+    const highest = profile.highest_unlocked_level ?? 0;
+    const keys = updates.map((u) => keyOf(u.kind, u.item_key));
+    if (updates.some((u, i) => u.level > highest && !rows.has(keys[i] ?? "")))
+      return failure("P0001", "level_locked");
+    if (new Set(keys).size < keys.length)
+      return failure("21000", "cannot affect row a second time", 500);
+    let stored = 0;
+    for (const update of updates) {
+      const key = keyOf(update.kind, update.item_key);
+      const old = rows.get(key);
+      const now = new Date().toISOString();
+      const last = update.last_reviewed_at;
+      const capped = last && last > now ? now : last;
+      const before = old?.last_reviewed_at;
+      if (before && !(capped && Date.parse(capped) >= Date.parse(before)))
+        continue;
+      rows.set(key, {
+        ...blank,
+        ...old,
+        ...update,
+        started_at: old?.started_at ?? update.started_at,
+        last_reviewed_at: capped,
+      });
+      stored++;
+    }
+    return Response.json(stored);
+  };
+
+  const saveItems = (userId: string, args: Record<string, unknown>) => {
+    const rows = itemsOf(userId);
+    const level = profiles.get(userId)?.hsk_level;
+    if (!level) return failure("P0001", "not_onboarded");
+    const kind = args.p_kind as ReviewRow["kind"];
+    let saved = 0;
+    for (const item of args.p_items as ReviewRow[]) {
+      const key = keyOf(kind, item.item_key);
+      const old = rows.get(key);
+      // An item already saved keeps its first save.
+      if (old && old.source !== "level") continue;
+      rows.set(key, {
+        ...(old ?? {
           ...blank,
-          ...old,
-          ...update,
-          last_reviewed_at: last && last > now ? now : last,
-        });
-      }
-    if (fn === "save_items")
-      for (const item of args.p_items as UpdateRow[]) {
-        const kind = args.p_kind as ReviewRow["kind"];
-        rows.set(`${kind} ${item.item_key}`, {
           kind,
           item_key: item.item_key,
           level: item.level,
-          source: args.p_source as ReviewRow["source"],
-          saved_at: "2026-03-01T00:00:00+00:00",
-          saved_at_level: profile?.hsk_level ?? null,
-          snapshot: null,
-          started_at: null,
-          reps: 0,
-          interval_days: 0,
-          ease: 2.5,
-          lapses: 0,
-          last_rating: null,
-          last_reviewed_at: null,
-          due_at: null,
-        });
-      }
+        }),
+        source: args.p_source as ReviewRow["source"],
+        saved_at: "2026-03-01T00:00:00+00:00",
+        saved_at_level: level,
+        snapshot: item.snapshot ?? null,
+      });
+      saved++;
+    }
+    return Response.json(saved);
+  };
+
+  const rpc = (userId: string, fn: string, args: Record<string, unknown>) => {
+    if (fn === "set_level") return setLevel(userId, Number(args.p_level));
+    if (fn === "put_reviews")
+      return putReviews(userId, args.p_items as UpdateRow[]);
+    return saveItems(userId, args);
   };
 
   const select = (userId: string, url: URL) => {
@@ -135,6 +184,11 @@ export function fakeSupabase() {
     // "down" is the database only, so that a test can still sign people in.
     if (state.down && url.pathname.startsWith("/rest/"))
       throw new TypeError("Failed to fetch");
+    if (request.signal.aborted) throw new DOMException("aborted", "AbortError");
+    if (state.portal && url.pathname.startsWith("/rest/"))
+      return new Response("<html>Sign in to the Wi-Fi</html>", {
+        headers: { "Content-Type": "text/html" },
+      });
     const userId = subject(request);
     if (url.pathname === "/auth/v1/user")
       return Response.json({ id: userId, aud: "authenticated" });
@@ -147,14 +201,7 @@ export function fakeSupabase() {
       body,
     });
     const fn = url.pathname.split("/rpc/")[1];
-    if (!fn) return Response.json(select(userId, url));
-    if (state.refuse)
-      return Response.json(
-        { code: "P0001", message: state.refuse },
-        { status: 400 },
-      );
-    rpc(userId, fn, body);
-    return new Response(null, { status: 204 });
+    return fn ? rpc(userId, fn, body) : Response.json(select(userId, url));
   };
 
   Object.defineProperty(navigator, "locks", {

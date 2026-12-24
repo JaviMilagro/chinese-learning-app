@@ -2,17 +2,20 @@
 
 import type { Answer, Send, Stored, Write } from "./outbox";
 import { outcomeOf } from "./outcome";
-import type { Kind, ProfileRow, ReviewRow, UpdateRow } from "./rows";
+import {
+  ITEM_COLUMNS,
+  PROFILE_COLUMNS,
+  type Kind,
+  type ProfileRow,
+  type ReviewRow,
+  type UpdateRow,
+} from "./rows";
 import { tokenFor, type Client } from "./supabase";
 
 // PostgREST returns at most 1,000 rows at once.
 const PAGE = 1000;
 // Item keys go in the URL, so they are asked for in groups.
 const KEYS = 50;
-
-const ITEM_COLUMNS =
-  "kind,item_key,level,source,saved_at,saved_at_level,snapshot,started_at," +
-  "reps,interval_days,ease,lapses,last_rating,last_reviewed_at,due_at";
 
 interface As {
   client: Client;
@@ -26,7 +29,7 @@ const bearer = (token: string) => ["Authorization", `Bearer ${token}`] as const;
 async function readProfile({ client, userId, token, signal }: As) {
   const { data, error } = await client
     .from("profiles")
-    .select("display_name,hsk_level,highest_unlocked_level,onboarded")
+    .select(PROFILE_COLUMNS)
     .eq("id", userId)
     .setHeader(...bearer(token))
     .abortSignal(signal)
@@ -91,13 +94,12 @@ export const sender =
       .rpc(write.fn, write.args)
       .setHeader(...bearer(token))
       .abortSignal(signal);
-    if (error) {
-      const outcome = outcomeOf({ status, code: error.code });
-      if (outcome === "retry") return { outcome };
-      if (outcome === "refused") return { outcome, reason: error.message };
-    }
+    const outcome = outcomeOf({ status, error });
+    if (outcome === "refused")
+      return { outcome, reason: error?.message ?? String(status) };
+    if (outcome === "retry") return { outcome };
     const as = { client, userId, token, signal };
-    return { outcome: "sent", ...(await storedBy(write, as)) };
+    return { outcome, ...(await storedBy(write, as)) };
   };
 
 // Everything the user has on the server.
