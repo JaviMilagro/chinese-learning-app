@@ -120,6 +120,12 @@ export async function openOutbox(userId: string, send: Send) {
   const changed = () => {
     notify();
     if (!closed()) channel.postMessage(null);
+    else {
+      // Closed while the write was being stored: the other tabs still hear it.
+      const last = new BroadcastChannel(name);
+      last.postMessage(null);
+      last.close();
+    }
   };
 
   const all = <T>(store: "queue" | "refused", count?: number) =>
@@ -217,20 +223,21 @@ export async function openOutbox(userId: string, send: Send) {
     }
   };
 
-  async function pump(): Promise<void> {
+  // `now` sends without waiting for a retry's time. The retry is forgotten
+  // under the lock, after any send that is out has had its say.
+  async function pump(now = false): Promise<void> {
     try {
-      await navigator.locks.request(name, drain);
+      await navigator.locks.request(name, () => {
+        if (now) forgetRetry();
+        return drain();
+      });
     } catch {
       // IndexedDB failed. Once closed there is nothing left to do.
       retryLater();
     }
   }
 
-  // Sends now, without waiting for a retry's time.
-  const flush = () => {
-    forgetRetry();
-    return pump();
-  };
+  const flush = () => pump(true);
 
   const online = () => {
     delay = FIRST_RETRY_MS;

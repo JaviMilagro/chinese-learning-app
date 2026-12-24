@@ -2,10 +2,13 @@ import { act } from "@testing-library/react";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 
 const followSession = vi.hoisted(() => vi.fn());
-vi.mock("./data/learner", () => ({ followSession }));
+vi.mock("./data/learner", async (original) => ({
+  ...(await original<object>()),
+  followSession,
+}));
 
 const start = (settings: string) => {
-  vi.stubEnv("VITE_SUPABASE_URL", settings && "http://supabase.test");
+  vi.stubEnv("VITE_SUPABASE_URL", settings && "https://supabase.test");
   vi.stubEnv("VITE_SUPABASE_PUBLISHABLE_KEY", settings);
   return act(() => import("./main"));
 };

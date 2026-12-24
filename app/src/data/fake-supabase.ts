@@ -6,7 +6,7 @@ import "fake-indexeddb/auto";
 import { locks } from "node:worker_threads";
 import { vi } from "vitest";
 import type { ProfileRow, ReviewRow, UpdateRow } from "./rows";
-import type { Client } from "./supabase";
+import { SESSION_KEY, type Client } from "./supabase";
 
 const encode = (value: object) =>
   Buffer.from(JSON.stringify(value)).toString("base64url");
@@ -25,6 +25,21 @@ const subject = (request: Request) => {
   const json = Buffer.from(payload, "base64url").toString();
   return (JSON.parse(json || "{}") as { sub?: string }).sub ?? "";
 };
+
+// What the device keeps once the access token has run out.
+export function expireSession(userId: string) {
+  localStorage.setItem(
+    SESSION_KEY,
+    JSON.stringify({
+      access_token: tokenOf(userId),
+      refresh_token: `refresh:${userId}`,
+      expires_at: Math.floor(Date.now() / 1000) - 60,
+      expires_in: 3600,
+      token_type: "bearer",
+      user: { id: userId, aud: "authenticated" },
+    }),
+  );
+}
 
 export async function signIn(client: Client, userId: string) {
   const { error } = await client.auth.setSession({
@@ -47,8 +62,14 @@ export function fakeSupabase() {
   const items = new Map<string, Map<string, ReviewRow>>();
   const calls: Call[] = [];
   // `down`: the database cannot be reached. `portal`: a Wi-Fi login page
-  // answers in its place.
-  const state = { down: false, portal: false };
+  // answers in its place. `offline`: nothing answers, sign-in included.
+  // `revoked`: the refresh token is no longer accepted.
+  const state = {
+    down: false,
+    portal: false,
+    offline: false,
+    revoked: false,
+  };
 
   const itemsOf = (userId: string) => {
     const found = items.get(userId) ?? new Map<string, ReviewRow>();
@@ -96,6 +117,10 @@ export function fakeSupabase() {
       return failure("P0001", "level_locked");
     if (new Set(keys).size < keys.length)
       return failure("21000", "cannot affect row a second time", 500);
+    // The row proposed has source "level", which needs a start even when the
+    // item is already there (review_items_check4).
+    if (updates.some((u) => !u.started_at))
+      return failure("23514", "violates check constraint");
     let stored = 0;
     for (const update of updates) {
       const key = keyOf(update.kind, update.item_key);
@@ -110,6 +135,7 @@ export function fakeSupabase() {
         ...blank,
         ...old,
         ...update,
+        level: old?.level ?? update.level,
         started_at: old?.started_at ?? update.started_at,
         last_reviewed_at: capped,
       });
@@ -181,6 +207,7 @@ export function fakeSupabase() {
 
   const answer = async (request: Request): Promise<Response> => {
     const url = new URL(request.url);
+    if (state.offline) throw new TypeError("Failed to fetch");
     // "down" is the database only, so that a test can still sign people in.
     if (state.down && url.pathname.startsWith("/rest/"))
       throw new TypeError("Failed to fetch");
@@ -190,6 +217,23 @@ export function fakeSupabase() {
         headers: { "Content-Type": "text/html" },
       });
     const userId = subject(request);
+    if (url.pathname === "/auth/v1/token") {
+      if (state.revoked)
+        return failure("refresh_token_not_found", "Invalid Refresh Token");
+      const { refresh_token } = (await request.json()) as {
+        refresh_token: string;
+      };
+      const user = refresh_token.replace(/^refresh:/, "");
+      return Response.json({
+        access_token: tokenOf(user),
+        refresh_token,
+        expires_in: 3600,
+        token_type: "bearer",
+        user: { id: user, aud: "authenticated" },
+      });
+    }
+    if (url.pathname === "/auth/v1/logout")
+      return new Response(null, { status: 204 });
     if (url.pathname === "/auth/v1/user")
       return Response.json({ id: userId, aud: "authenticated" });
     const text = await request.text();
@@ -208,7 +252,7 @@ export function fakeSupabase() {
     value: locks,
     configurable: true,
   });
-  vi.stubEnv("VITE_SUPABASE_URL", "http://supabase.test");
+  vi.stubEnv("VITE_SUPABASE_URL", "https://supabase.test");
   vi.stubEnv("VITE_SUPABASE_PUBLISHABLE_KEY", "sb_publishable_test");
   vi.stubGlobal("fetch", (input: RequestInfo, init?: RequestInit) =>
     answer(new Request(input, init)),

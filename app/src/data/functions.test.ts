@@ -1,7 +1,7 @@
 import { act, renderHook, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import { NEW_STATE, schedule } from "../lib/srs";
-import { fakeSupabase, signIn } from "./fake-supabase";
+import { expireSession, fakeSupabase, signIn } from "./fake-supabase";
 import {
   putReviews,
   saveCharacters,
@@ -16,7 +16,7 @@ import { currentLearner, followSession } from "./learner";
 import { openOutbox } from "./outbox";
 import type { ReviewUpdate } from "./functions";
 import type { ReviewRow } from "./rows";
-import { createSupabase, missingSettings } from "./supabase";
+import { createSupabase, settingProblems } from "./supabase";
 
 let server: ReturnType<typeof fakeSupabase>;
 let client: ReturnType<typeof createSupabase>;
@@ -299,11 +299,25 @@ test("without a learner there is nothing to write to", async () => {
   await expect(setLevel(2)).rejects.toThrow("nobody is signed in");
 });
 
-test("a missing setting is named", () => {
-  expect(missingSettings()).toEqual([]);
+test("a setting that is missing or wrong is named", () => {
+  expect(settingProblems()).toEqual([]);
   vi.stubEnv("VITE_SUPABASE_PUBLISHABLE_KEY", "");
-  expect(missingSettings()).toEqual(["VITE_SUPABASE_PUBLISHABLE_KEY"]);
+  expect(settingProblems()).toEqual([
+    "VITE_SUPABASE_PUBLISHABLE_KEY is missing",
+  ]);
   expect(createSupabase).toThrow("VITE_SUPABASE_PUBLISHABLE_KEY");
+});
+
+test.each([
+  ["https://abcd.supabase.co", []],
+  ["http://localhost:54321", []],
+  ["http://127.0.0.1:54321", []],
+  ["abcd.supabase.co", ["VITE_SUPABASE_URL is not an https address"]],
+  ["http://abcd.supabase.co", ["VITE_SUPABASE_URL is not an https address"]],
+  ["", ["VITE_SUPABASE_URL is missing"]],
+])("the server address %j", (url, problems) => {
+  vi.stubEnv("VITE_SUPABASE_URL", url);
+  expect(settingProblems()).toEqual(problems);
 });
 
 const loaded = async () => {
@@ -392,9 +406,11 @@ test("an unsent change keeps what the server would keep", async () => {
         ...love,
         reps: 2,
         startedAt: "2026-04-01T00:00:00+00:00",
+        level: 2,
         lastReviewedAt: "2026-04-01T00:00:00+00:00",
       },
-      { ...early, ...NEW_STATE },
+      // Never rated, and another level than the stored one.
+      { ...early, ...NEW_STATE, startedAt: early.startedAt, level: 2 },
     ]);
     await saveWords([{ itemKey: early.itemKey, level: 1 }], "talk");
     await saveWords([{ itemKey: "辣|là", level: 4 }], "talk");
@@ -403,9 +419,15 @@ test("an unsent change keeps what the server would keep", async () => {
     expect(result.current.words).toHaveLength(3);
   });
   const [second, first, third] = result.current.words ?? [];
-  expect(first).toMatchObject({ reps: 2, startedAt: love.startedAt });
+  // The server keeps the level and the start of an item it has.
+  expect(first).toMatchObject({
+    reps: 2,
+    level: 1,
+    startedAt: love.startedAt,
+  });
   expect(second).toMatchObject({
     reps: 1,
+    level: 1,
     source: "saved_from_test",
     savedAt: early.savedAt,
   });
@@ -523,3 +545,95 @@ test("nothing opens after the app stops", async () => {
   data.subscription.unsubscribe();
   expect(currentLearner).toThrow("nobody is signed in");
 });
+
+// A new start of the app, with the access token run out and no connection.
+const reopenedOffline = async () => {
+  await loaded();
+  act(() => {
+    stop();
+  });
+  server.state.offline = true;
+  expireSession(me);
+  client = createSupabase();
+  stop = followSession(client);
+};
+
+// docs/contracts/app.md: a session that cannot be renewed is still signed in.
+test("opened offline with an expired token, the learner studies on", async () => {
+  await reopenedOffline();
+  const result = await loaded();
+  // The client gives up renewing, and reports no session.
+  vi.useFakeTimers({ toFake: ["Date"], now: Date.now() + 60_000 });
+  try {
+    await new Promise<void>((resolve) => {
+      client.auth.onAuthStateChange((event, session) => {
+        if (event === "INITIAL_SESSION" && !session) resolve();
+      });
+    });
+  } finally {
+    vi.useRealTimers();
+  }
+  expect(result.current.profile?.name).toBe("Ana");
+  await act(() => setLevel(2));
+  await waitFor(() => {
+    expect(result.current.profile?.hskLevel).toBe(2);
+  });
+  expect(await unsent()).toHaveLength(1);
+}, 30_000);
+
+test("the session is renewed and the queue sent without a reload", async () => {
+  await reopenedOffline();
+  await loaded();
+  await act(() => setLevel(2));
+  server.state.offline = false;
+  // Past the client's pause after a failed renewal.
+  vi.useFakeTimers({ toFake: ["Date"], now: Date.now() + 120_000 });
+  try {
+    await waitFor(
+      async () => {
+        dispatchEvent(new Event("online"));
+        expect(await unsent()).toEqual([]);
+      },
+      { timeout: 20_000, interval: 500 },
+    );
+  } finally {
+    vi.useRealTimers();
+  }
+  expect(server.profiles.get(me)?.hsk_level).toBe(2);
+}, 30_000);
+
+test("a refresh token the server refuses ends the session", async () => {
+  await loaded();
+  act(() => {
+    stop();
+  });
+  server.state.revoked = true;
+  expireSession(me);
+  client = createSupabase();
+  stop = followSession(client);
+  await waitFor(() => {
+    expect(currentLearner).toThrow("nobody is signed in");
+  });
+});
+
+test("signing out ends the session", async () => {
+  await loaded();
+  await act(() => client.auth.signOut());
+  expect(currentLearner).toThrow("nobody is signed in");
+});
+
+// docs/contracts/app.md, Levels.
+test.each([0, 1.5, 3, 4])(
+  "a level that cannot be picked: %d",
+  async (level) => {
+    server.profiles.set(me, { ...profileOf("Ana"), highest_unlocked_level: 2 });
+    const result = app();
+    await waitFor(() => {
+      expect(result.current.profile?.highestUnlockedLevel).toBe(2);
+    });
+    server.state.down = true;
+    await expect(setLevel(level)).rejects.toThrow("cannot be picked");
+    expect(await unsent()).toEqual([]);
+    expect(result.current.profile?.hskLevel).toBe(1);
+  },
+);

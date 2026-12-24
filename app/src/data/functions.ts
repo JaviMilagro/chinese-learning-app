@@ -2,7 +2,13 @@
 // Supabase itself.
 
 import { useMemo, useSyncExternalStore } from "react";
-import { currentLearner, currentView, subscribeView } from "./learner";
+import { CONTENT_MAX_LEVEL } from "../lib/config";
+import {
+  currentLearner,
+  currentUserId,
+  currentView,
+  subscribeView,
+} from "./learner";
 import type { Write } from "./outbox";
 import {
   toSaveRow,
@@ -30,12 +36,17 @@ const lastOfEach = <T>(items: T[], keyOf: (item: T) => string) => [
   ...new Map(items.map((item) => [keyOf(item), item])).values(),
 ];
 
-async function queue(write: Write): Promise<void> {
-  const { outbox } = await currentLearner();
+async function queue(write: Write, learner = currentLearner()): Promise<void> {
+  const { outbox } = await learner;
   await outbox.add({ ...write, at: new Date().toISOString() });
 }
 
 const useView = () => useSyncExternalStore(subscribeView, currentView);
+
+// Who is signed in, or null. The app tree is keyed by it (App.tsx).
+export function useUserId() {
+  return useSyncExternalStore(subscribeView, currentUserId);
+}
 
 // Undefined while unknown, null when the user has no profile yet.
 export function useProfile() {
@@ -51,8 +62,17 @@ export function useReviewItems(kind: Kind) {
   );
 }
 
-export function setLevel(level: number): Promise<void> {
-  return queue({ fn: "set_level", args: { p_level: level } });
+// docs/contracts/app.md, Levels: a level that cannot be picked is refused here,
+// or it would show as current until the server refused it.
+export async function setLevel(level: number): Promise<void> {
+  const learner = currentLearner();
+  const highest = Math.min(
+    currentView().profile?.highestUnlockedLevel ?? 0,
+    CONTENT_MAX_LEVEL,
+  );
+  if (!Number.isInteger(level) || level < 1 || level > highest)
+    throw new Error(`HSK level ${String(level)} cannot be picked`);
+  await queue({ fn: "set_level", args: { p_level: level } }, learner);
 }
 
 export async function putReviews(items: ReviewUpdate[]): Promise<void> {

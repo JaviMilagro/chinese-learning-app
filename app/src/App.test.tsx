@@ -1,6 +1,9 @@
-import { render, screen } from "@testing-library/react";
+import { act, render, screen } from "@testing-library/react";
 import { afterEach, expect, test, vi } from "vitest";
 import { App } from "./App";
+import { fakeSupabase, signIn } from "./data/fake-supabase";
+import { followSession } from "./data/learner";
+import { createSupabase } from "./data/supabase";
 
 const settings = ["VITE_SUPABASE_URL", "VITE_SUPABASE_PUBLISHABLE_KEY"];
 const set = (value: string) => {
@@ -11,12 +14,32 @@ afterEach(() => {
 });
 
 test("the app renders its title", () => {
-  set("set");
+  set("https://supabase.test");
   render(<App />);
   expect(
     screen.getByRole("heading", { name: "Chinese Learning App" }),
   ).toBeInTheDocument();
   expect(screen.queryByRole("alert")).not.toBeInTheDocument();
+});
+
+// docs/contracts/app.md: a new tree for each user.
+test("another user gets a new tree", async () => {
+  fakeSupabase();
+  const client = createSupabase();
+  const stop = followSession(client);
+  render(<App />);
+  const tree = () => screen.getByRole("main");
+  await act(() => signIn(client, "one"));
+  const first = tree();
+  await act(() => signIn(client, "one"));
+  expect(tree()).toBe(first);
+  await act(() => signIn(client, "two"));
+  expect(tree()).not.toBe(first);
+  act(() => {
+    stop();
+  });
+  localStorage.clear();
+  vi.unstubAllGlobals();
 });
 
 test("missing settings are named", () => {

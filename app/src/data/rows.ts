@@ -165,6 +165,8 @@ export function viewOf(
           ...BLANK,
           ...old,
           ...update,
+          // The server keeps the level and the start of an item it has.
+          level: old?.level ?? update.level,
           started_at: old?.started_at ?? update.started_at,
         });
       }

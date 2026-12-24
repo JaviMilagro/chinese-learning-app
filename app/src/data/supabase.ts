@@ -2,26 +2,95 @@
 
 import { createClient } from "@supabase/supabase-js";
 
-const SETTINGS = [
-  "VITE_SUPABASE_URL",
-  "VITE_SUPABASE_PUBLISHABLE_KEY",
-] as const;
+// Where the client keeps the session.
+export const SESSION_KEY = "chinese-learning-app.auth";
 
-// The names of the settings app/.env does not give.
-export function missingSettings(): string[] {
-  return SETTINGS.filter((name) => !import.meta.env[name]);
+// Our database functions that return nothing. The others that write return how
+// many rows they stored.
+const VOID = ["set_level", "complete_onboarding"];
+
+// Whether this is an answer the database really gives to this request.
+function isOurAnswer(
+  path: string,
+  method: string,
+  status: number,
+  body: string,
+) {
+  const fn = path.split("/rest/v1/rpc/")[1];
+  if (fn === undefined) return method === "GET" && body.startsWith("[");
+  return VOID.includes(fn)
+    ? status === 204
+    : status === 200 && /^\d+$/.test(body);
+}
+
+// docs/contracts/app.md, Offline. postgrest-js reads an empty 404, or one with
+// the body "[]", as a success, and a proxy or a wrong address answers like
+// that. So the real answer is looked at first, and anything else is an error.
+async function checkedFetch(
+  input: RequestInfo | URL,
+  init?: RequestInit,
+): Promise<Response> {
+  const response = await fetch(input, init);
+  const { pathname } = new URL(input instanceof Request ? input.url : input);
+  if (!pathname.startsWith("/rest/v1/")) return response;
+  const body = await response.clone().text();
+  const unexpected = response.ok
+    ? !isOurAnswer(pathname, init?.method ?? "GET", response.status, body)
+    : response.status === 404 && (body === "" || body.startsWith("["));
+  return unexpected
+    ? Response.json({ message: "not the database's answer" }, { status: 502 })
+    : response;
+}
+
+// Read by their full names: the build then holds these two and no other.
+const settings = () => ({
+  url: import.meta.env.VITE_SUPABASE_URL as string | undefined,
+  key: import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY as string | undefined,
+});
+
+const isServerAddress = (url: string) => {
+  const parsed = URL.canParse(url) ? new URL(url) : null;
+  return (
+    parsed?.protocol === "https:" ||
+    (parsed?.protocol === "http:" &&
+      ["localhost", "127.0.0.1", "[::1]"].includes(parsed.hostname))
+  );
+};
+
+// What is wrong with app/.env, one line for each setting.
+export function settingProblems(): string[] {
+  const { url, key } = settings();
+  const problems: string[] = [];
+  if (!url) problems.push("VITE_SUPABASE_URL is missing");
+  else if (!isServerAddress(url))
+    problems.push("VITE_SUPABASE_URL is not an https address");
+  if (!key) problems.push("VITE_SUPABASE_PUBLISHABLE_KEY is missing");
+  return problems;
 }
 
 export type Client = ReturnType<typeof createSupabase>;
 
 export function createSupabase() {
-  const missing = missingSettings();
-  if (missing.length > 0)
-    throw new Error(`Missing in app/.env: ${missing.join(", ")}`);
-  return createClient(
-    String(import.meta.env.VITE_SUPABASE_URL),
-    String(import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY),
-  );
+  const problems = settingProblems();
+  if (problems.length > 0)
+    throw new Error(`In app/.env: ${problems.join(", ")}`);
+  const { url, key } = settings();
+  return createClient(String(url), String(key), {
+    auth: { storageKey: SESSION_KEY },
+    global: { fetch: checkedFetch },
+  });
+}
+
+// Whose session is kept on the device, whether or not it can be renewed now.
+export function storedUserId(): string | null {
+  try {
+    const session = JSON.parse(localStorage.getItem(SESSION_KEY) ?? "null") as {
+      user?: { id?: string };
+    } | null;
+    return session?.user?.id ?? null;
+  } catch {
+    return null;
+  }
 }
 
 // The token to send as `userId`, or null when that is not who is signed in now.

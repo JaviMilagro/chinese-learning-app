@@ -552,3 +552,37 @@ test("a read is not started once the outbox is closed", async () => {
   await expect(reading).resolves.toBeUndefined();
   expect(read).not.toHaveBeenCalled();
 });
+
+test("another tab is told of a write stored as this one closes", async () => {
+  const sender = await outbox(() => Promise.resolve({ outcome: "retry" }));
+  const other = await outbox(() => Promise.resolve({ outcome: "retry" }));
+  const told = vi.fn();
+  other.subscribe(told);
+  await idle();
+  const adding = sender.add(write("a"));
+  sender.close();
+  await adding;
+  await vi.waitFor(() => {
+    expect(told).toHaveBeenCalled();
+  });
+});
+
+test("the connection coming back during a send retries it at once", async () => {
+  fakeTimers();
+  let fail: () => void = () => undefined;
+  const slow = vi.fn<Send>(
+    () =>
+      new Promise((resolve) => {
+        fail = () => {
+          resolve({ outcome: "retry" });
+        };
+      }),
+  );
+  const box = await outbox(slow);
+  await box.add(write("a"));
+  await until(() => slow.mock.calls.length === 1);
+  network.dispatchEvent(new Event("online"));
+  await idle();
+  fail();
+  await until(() => slow.mock.calls.length === 2);
+});

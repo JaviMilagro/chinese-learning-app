@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import { fakeSupabase, signIn } from "./fake-supabase";
 import { openOutbox, type Write } from "./outbox";
-import { sender } from "./remote";
+import { readAll, sender } from "./remote";
 import { createSupabase } from "./supabase";
 
 let server: ReturnType<typeof fakeSupabase>;
@@ -155,4 +155,61 @@ test("nothing is sent when nobody is signed in", async () => {
   await client.auth.signOut();
   localStorage.clear();
   await expectWaiting(box);
+});
+
+// docs/contracts/app.md, Offline: what a proxy or a wrong address answers.
+// postgrest-js reads the first two as successes.
+test.each([
+  [write, 404, ""],
+  [write, 404, "[]"],
+  [write, 200, ""],
+  [write, 200, "[]"],
+  [write, 201, ""],
+  [write, 204, ""],
+  [levelWrite, 404, ""],
+  [levelWrite, 200, ""],
+])("$1 $2 is not the answer to $0.fn", async (sent, status, body) => {
+  const { box } = await queued(sent);
+  const answered = vi.fn(() =>
+    Promise.resolve(new Response(status === 204 ? null : body, { status })),
+  );
+  const real = fetch;
+  vi.stubGlobal("fetch", (input: RequestInfo, init?: RequestInit) =>
+    new Request(input, init).url.includes("/rest/")
+      ? answered()
+      : real(input, init),
+  );
+  await box.flush();
+  expect(answered).toHaveBeenCalled();
+  expect(await box.unsent()).toHaveLength(1);
+  expect(await box.refused()).toEqual([]);
+});
+
+// A read answered like that must not empty the rows kept on the device.
+test.each([
+  [404, ""],
+  [404, "[]"],
+  [200, ""],
+])("a %i %j to a read is not an empty list", async (status, body) => {
+  const client = createSupabase();
+  await signIn(client, alice);
+  vi.stubGlobal("fetch", () => Promise.resolve(new Response(body, { status })));
+  await expect(
+    readAll(client, alice, new AbortController().signal),
+  ).rejects.toThrow();
+});
+
+// Read as no profile, it would send the learner back to onboarding.
+test("an empty 200 is not a missing profile", async () => {
+  const client = createSupabase();
+  await signIn(client, alice);
+  const real = fetch;
+  vi.stubGlobal("fetch", (input: RequestInfo, init?: RequestInit) =>
+    new Request(input, init).url.includes("/profiles")
+      ? Promise.resolve(new Response("", { status: 200 }))
+      : real(input, init),
+  );
+  await expect(
+    readAll(client, alice, new AbortController().signal),
+  ).rejects.toThrow();
 });

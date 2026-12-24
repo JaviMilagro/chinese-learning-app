@@ -1,15 +1,18 @@
-import { missingSettings } from "./data/supabase";
+import { useUserId } from "./data/functions";
+import { settingProblems } from "./data/supabase";
 
 export function App() {
-  const missing = missingSettings();
+  const problems = settingProblems();
   return (
-    <main>
+    // docs/contracts/app.md: a new tree for each user, so that no screen keeps
+    // one learner's state for the next.
+    <main key={useUserId()}>
       <h1>Chinese Learning App</h1>
       <p>The app is being built.</p>
-      {missing.length > 0 && (
+      {problems.length > 0 && (
         <p role="alert">
-          Missing settings: {missing.join(", ")}. Add them to app/.env, as
-          app/.env.example shows.
+          {problems.join(". ")}. Set this in app/.env, as app/.env.example
+          shows.
         </p>
       )}
     </main>

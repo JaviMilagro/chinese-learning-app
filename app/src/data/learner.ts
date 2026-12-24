@@ -3,7 +3,7 @@
 import { openOutbox } from "./outbox";
 import { readAll, sender } from "./remote";
 import { EMPTY_VIEW, viewOf, type View } from "./rows";
-import type { Client } from "./supabase";
+import { storedUserId, type Client } from "./supabase";
 
 type Snapshot = Parameters<typeof viewOf>[0] & {
   unsent: Parameters<typeof viewOf>[1];
@@ -53,7 +53,7 @@ async function start(client: Client, id: string) {
 
 // Opens and closes the learner as people sign in and out, also in another tab.
 export function followSession(client: Client): () => void {
-  const use = (next: string | null) => {
+  const follow = (next: string | null) => {
     if (next === userId) {
       // A renewed token or a tab coming back: a good moment to catch up.
       void learner?.then((l) => {
@@ -68,13 +68,18 @@ export function followSession(client: Client): () => void {
     learner = next === null ? null : start(client, next);
     show(EMPTY_VIEW);
   };
-  // The callback must not await Supabase, which would deadlock; `use` does not.
+  // At once, so that the app opens offline without waiting for the session.
+  follow(storedUserId());
+  // The callback must not await Supabase, which would deadlock; `follow` does
+  // not. No session is not always signed out: one that could not be renewed,
+  // offline perhaps, is still kept, so the learner carries on and their writes
+  // wait for a token. Signing out removes it.
   const { data } = client.auth.onAuthStateChange((_event, session) => {
-    use(session?.user.id ?? null);
+    follow(session?.user.id ?? storedUserId());
   });
   return () => {
     data.subscription.unsubscribe();
-    use(null);
+    follow(null);
   };
 }
 
@@ -86,6 +91,7 @@ export function currentLearner() {
 }
 
 export const currentView = () => view;
+export const currentUserId = () => userId;
 
 export function subscribeView(listener: () => void): () => void {
   listeners.add(listener);
