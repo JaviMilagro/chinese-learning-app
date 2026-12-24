@@ -1,0 +1,65 @@
+# App contract
+
+How the parts of `app/` meet. `docs/code-standards.md` says what each shared module does; this page says what one section may expect from another. Owner: App core.
+
+## Routes
+
+Each feature exports its routes from `features/<name>/routes.tsx`; App core's `routes.tsx` only joins them, so features never edit it. State that names an item is in the URL, which replaces the prototypes' `readSession` keys.
+
+These are the only paths another feature may link to. Everything below them is private to its feature.
+
+| Path | Owner | Linked from |
+|---|---|---|
+| `/` | App core | all |
+| `/sign-in`, `/onboarding` | Account | App core's sign-in guard |
+| `/profile`, `/profile/levels`, `/profile/preview` | Account | Home; locked-level notices |
+| `/vocabulary`, `/vocabulary?tab=saved` | Vocabulary | Home; "Saved" confirmations |
+| `/writing`, `/writing/review` | Writing | Home; "Added to Writing" confirmations |
+| `/listening` | Listening | Home |
+| `/test?tab=quiz\|mock\|speaking` | Quizzes | Home; locked-level notices |
+| `/test/mock/:length` | Mock exam | Test Me hub |
+| `/test/speaking` | HSK Speaking | Test Me hub |
+| `/talk` | Talk To Me | Home; HSK Speaking |
+
+The Test Me hub belongs to Quizzes. Its Mock and Speaking tabs render a component exported by those features and passed in by `routes.tsx`, because features may not import each other.
+
+## Data functions (`app/src/data/`)
+
+The only code that talks to Supabase or the backend. App core writes them; a feature asks for a new one instead of calling Supabase.
+
+| Function | Does | Used by |
+|---|---|---|
+| `useProfile()` | Name, `hskLevel`, `highestUnlockedLevel`, `onboarded` | all |
+| `setLevel(level)` | Changes the app-wide level | every level picker |
+| `useReviewItems(kind)` | The learner's items of one kind | Vocabulary, Writing, Listening, Account |
+| `putReviews(items)` | Stores states computed by `lib/srs` | Vocabulary, Writing, Listening |
+| `saveWords(words, from)` | "Save to Vocabulary" | Talk To Me, Quizzes, Mock exam, HSK Speaking |
+| `saveCharacters(chars, from)` | "Add to Writing" | Quizzes, Mock exam |
+| `addToRetest(itemIds)`, `clearRetest(itemId)`, `useRetest()` | The retest list | Quizzes, Mock exam |
+| `saveQuizResult(result)`, `useLatestResult(mode, level)` | Results | Quizzes, Mock exam, Account |
+| `api.*` | Backend calls, generated from OpenAPI | feature that owns the router |
+
+**Offline.** `setLevel`, `putReviews`, `saveWords`, `saveCharacters`, the retest functions, `saveQuizResult` and submitting a mock go through one outbox in IndexedDB: the change shows at once, is kept if the app closes, and is sent in order when the connection returns. A write the server refuses for good (403, 422) is dropped and reported, so it never blocks the ones behind it. Signing out with unsent changes warns first. The outbox belongs to one user and is wiped with their local data.
+
+## Levels
+
+- One app-wide level: `profiles.hsk_level`. No section keeps its own.
+- Selectable levels are `1 .. min(highestUnlockedLevel, CONTENT_MAX_LEVEL)`. `CONTENT_MAX_LEVEL = 3` in v1.
+- Above that, a level is either **locked** (the shared `lockHint`) or **coming later** (above `CONTENT_MAX_LEVEL`, whether or not it is unlocked). "Coming later" has no mock button.
+- Changing level leaves item screens: their URL names an item of the old level, so the picker returns to the section's hub.
+
+## Shared UI
+
+App core builds a component when two features need it. Before the pilot: `ScreenHeader`, `ProgressHeader`, `LevelPicker`, `LevelBadge`, `SegmentedTabs`, `SearchField`, `EmptyState`, `AudioButton`, `WordRow`, `RatingBar`, `RatingPill`, `StatusTag`, `QuizOption`, `Toast`, `Sheet`, `ConfirmDialog`, `Disclosure`, `SectionBackground`, `Button`.
+
+Built later by the first feature that needs it, inside `ui/` through an App core review:
+
+| Component | Builder | Next user |
+|---|---|---|
+| `HanziWriterBox`, `MiZiGrid` | Writing | Mock exam |
+| `AudioPlayer`, `TranscriptLine`, `useExamPlayback` | Listening | Mock exam, Talk To Me |
+| `RouteButton` | Quizzes | Mock exam |
+| `SectionTimer` | Mock exam | HSK Speaking |
+| `NeuralOrb`, `ConversationFeedback`, `MicDenied` | Talk To Me | HSK Speaking |
+
+`NeuralOrb` is needed earlier by Home, which uses a still image until Talk To Me delivers it.

@@ -1,0 +1,98 @@
+# Build plan
+
+How agents build the real app (`app/`, `server/`, `supabase/`) from the specs and prototypes. `docs/pipeline.md` describes the earlier design work.
+
+**Status (24 Dec 2026):** phase 1 (contracts) is written and waits for the product owner's review. No app code exists.
+
+## Agents
+
+| # | Agent | Owns | Starts after |
+|---|---|---|---|
+| 0 | Coordinator | Specs, `docs/contracts/`, merges | – |
+| 1 | Platform | `supabase/`, the base of `server/`, access rules, level unlocking | Phase 1 |
+| 2 | App core | `app/` setup, CI, `lib/`, `ui/`, `data/`, `routes.tsx`, Home | Phase 1 |
+| 3 | Content | `data/content/`, `shared/schemas/`, export scripts, validators, new content | Phase 1 |
+| 4 | Vocabulary (pilot) | `features/vocabulary` | 1, 2 and the word export of 3 |
+| 5 | Writing | `features/writing`, stroke canvas, sentence checking | Pilot |
+| 6 | Listening | `features/listening` | Pilot |
+| 7 | Account | `features/account`, account deletion | Pilot |
+| 8 | Quizzes | `features/testme`: hub, Quick Quiz, retest | Pilot |
+| 9 | Mock exam | `features/mock`: exam session, its screens, scoring and AI marking | 5, 6 and 8 |
+| 10 | Talk To Me | `features/talk`: live voice, feedback, transcript deletion | Pilot |
+| 11 | HSK Speaking | `features/speaking` | 8 and 10 |
+| R1 | Breaker | Uses the app as a learner would (`docs/pipeline.md`, step 3). Reports only | Each merge |
+| R2 | Code quality | Checks every change against `docs/code-standards.md` §5. Reports only | Each merge |
+
+The simplicity reviewer (`docs/simplicity.md`) runs once per phase.
+
+## Phases
+
+| Phase | Agents | Done when |
+|---|---|---|
+| 1. Contracts | 0 | The specs agree with each other and with `docs/contracts/`, and the schema passes its test |
+| 2. Foundation | 1, 2, 3 | CI is green; a test user can sign in and load the HSK 1 words |
+| 3. Pilot | 4 | Vocabulary works end to end, online and offline. The contracts are corrected with what it taught us |
+| 4. First wave | 5, 6, 7, 8; Content writes the quiz and exam items | Each section passes its gate |
+| 5. Second wave | 9, 10, then 11 | Each section passes its gate |
+| 6. Hardening | 0, R1, R2, owners fix | Flows across sections, offline use, privacy and running costs are checked |
+
+**Needed from the product owner**
+
+| Before | What |
+|---|---|
+| Phase 2 | Node installed; a Supabase project |
+| Phase 4 content | How many mock forms per level, and one illustration style for the exam pictures |
+| Phase 5 | Daily caps (`docs/contracts/api.md`), the AI model for marking, ElevenLabs plan |
+| Agent 11 | The speech-recognition service |
+
+## Rules
+
+1. **At most four builders at once.** Each checkout is about 500 MB.
+2. **One worktree per builder**, and it edits only the folders it owns. A change to `lib/`, `ui/`, `data/`, the schema or a contract goes through its owner.
+3. **Prototypes are reference only.** Nothing is pasted from `design/`.
+4. **A merge needs** green CI, a browser test of the flow, and both reviews. The agent that fixes a finding does not sign it off.
+5. **No agent generates audio or images, or uses a paid service,** without the product owner's approval.
+6. **A spec that is wrong or silent is fixed first.** The builder asks the coordinator, who edits the spec in place; it never decides quietly in code.
+
+## Handoffs
+
+One owner per flow that crosses sections. The owner writes its end-to-end test.
+
+| Flow | Owner |
+|---|---|
+| A level change updates every section | App core |
+| A saved word reaches Vocabulary | Vocabulary |
+| A missed character reaches Writing | Writing |
+| A passed full mock unlocks the next level | Mock exam, with Platform's database trigger |
+| Deleting the account clears every table and the device | Account |
+
+## Phase 2 briefs
+
+- **Platform:** move `docs/contracts/schema.sql` to `supabase/migrations/0001_init.sql`, and `schema_test.py` beside it into CI. Test it on a real Supabase project; so far it has only run on plain Postgres 16 with a stand-in for Supabase's users and roles. Then the `server/` base: token check, error shape, caps.
+- **App core:** `app/` with the tooling in `docs/code-standards.md` §3, `lib/` with its tests, the components `docs/contracts/app.md` lists for the pilot, the outbox, and sign-in (Google and email link) with a bare screen that Account replaces.
+- **Content:** schemas first, then the word export, because the pilot waits for it. Then characters (48 need a reading), clips, topics and exam formats.
+
+Content still to be made, in the order the sections need it: word `rank`, `gloss` and `synonyms.json`; 206 of the 250 character cards; quiz items; complete mock forms with pictures, audio and the spoken part instructions, none of which are recorded.
+
+## Decisions
+
+**Product owner, 24 Dec 2026**
+
+1. v1 covers HSK 1–3. HSK 4 and above show "Coming later".
+2. The placement test comes after v1.
+3. Word lists ship with the app; progress and unlocks are enforced on the server.
+4. Only a full mock unlocks the next level.
+
+**Coordinator, open to change.** Each is stated in the spec it belongs to.
+
+| Decision | Where |
+|---|---|
+| Any level up to the highest unlocked can be practised, and one level applies to the whole app | `architecture.md` |
+| A full mock passed at HSK 3 is remembered, and opens HSK 4 when its content ships | `account.md` §4 |
+| Retest is a plain list: a right answer removes the item | `test-me.md` §5.4 |
+| Words from lower levels stay in the daily review | `vocabulary.md` §10 |
+| Progress counts word cards (300 / 497 / 993), not the rounded syllabus numbers | `vocabulary.md` §5.1 |
+| A handwritten mock character is right with at most 2 wrong strokes and no hints, which is stricter than the real exam | `test-me.md` §3.2 |
+| A mock that ends offline is kept on the phone and scored later | `test-me.md` §10 |
+| Slow audio is the normal clip at 0.75× | `listening.md` §7.5 |
+| 6 seconds between the two plays in exam conditions | `listening.md` §9 |

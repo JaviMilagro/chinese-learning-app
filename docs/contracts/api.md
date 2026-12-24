@@ -1,0 +1,70 @@
+# Backend contract (FastAPI)
+
+The app reads and writes its own learner data directly in Supabase (`schema.sql`). The backend does only what needs a secret key or must not be trusted to the client: AI feedback, voice, mock scoring, account deletion.
+
+Owner: Platform writes the base (auth, errors, caps, deletion). Each feature agent writes its own router. In phase 2 the Pydantic models become the source and the client's types are generated from OpenAPI, so this page then keeps only the rules.
+
+## Rules
+
+1. **Every request** carries the Supabase access token. The user id comes from the token, never from the body.
+2. **Errors** are always `{ "error": { "code", "message" } }`:
+
+   | Status | Code | Meaning |
+   |---|---|---|
+   | 401 | `not_signed_in` | Missing or expired token |
+   | 403 | `level_locked` | Level above `highest_unlocked_level` or above the content |
+   | 404 | `not_found` | Unknown id, or someone else's |
+   | 409 | `conflict` | The id was used for a different request |
+   | 422 | `invalid` | Bad input |
+   | 429 | `cap_reached` | Daily cap used; adds `resetsAt` |
+   | 503 | `provider_unavailable` | ElevenLabs or the AI model failed; safe to retry |
+
+3. **Safe to repeat:** ids are made on the device. Sending the same id again returns the stored result and is never charged twice.
+4. **Caps:** a paid call first reserves its cost with `use_ai`. If the provider fails, the reservation is returned.
+5. **Learner text is data.** It goes to the model as quoted input, never as instructions, and the reply must match its schema or it is an error.
+6. **Privacy:** no audio is ever stored. Logs hold ids, durations and codes, never what the learner said or wrote. No name or email goes to an AI provider, except the display name in the Talk To Me prompt.
+7. **AI feedback in Chinese** is checked before it is returned: grammar ids exist, pinyin has tone marks, and suggested words get their level from `data/hsk/2025/`, not from the model.
+
+## Endpoints
+
+| Endpoint | Router owner | Body → result |
+|---|---|---|
+| `DELETE /account` | Account | → `204`. Deletes the auth user; the database clears every table |
+| `POST /writing/check` | Writing | `{ taskId, text }` → `{ usesWord, verdict, summary, pattern, grammarIds, modelSentence }`. Nothing is stored |
+| `POST /mock/results` | Mock exam | see below |
+| `POST /talk/sessions` | Talk To Me | `{ level, topicId, englishHelp }` → `{ sessionId, connection, maxSeconds }` |
+| `POST /talk/sessions/{id}/finish` | Talk To Me | `{ conversationId, turns, signals }` → `ConversationFeedback` |
+| `POST /tts` | Talk To Me | `{ text }` (at most 60 characters) → audio, cacheable on the device for 7 days. Feedback phrases only |
+| `POST /speaking/transcribe` | HSK Speaking | audio → `{ text, uncertain[] }`. Audio is dropped after the reply |
+| `POST /speaking/feedback` | HSK Speaking | `{ level, setId, answers }` → `ConversationFeedback` + `partChecks`. Nothing is stored |
+
+`ConversationFeedback` is `docs/talk-to-me.md` §7.3, one shape for both sections.
+
+### Mock results
+
+`{ id, level, length, delivery, formId, answers: [{ itemId, answer }] }` → the `test_results` row.
+
+1. The level must be unlocked and `formId` must match `level` and `length`.
+2. The server scores the objective items from the form file (`docs/test-me.md` §7). This is the only implementation of mock scoring.
+3. If the form has AI-marked items with an answer, the row is stored as `marking` with the Listening and Reading scores, and each answer goes to `writing_submissions`. Blank answers score 0 without a model call. Otherwise it is `final` at once.
+4. When every submission has feedback, the row becomes `final`. The database then unlocks the next level if it is a passed full mock.
+5. If marking fails, the row stays `marking`. Sending the same id again resumes only what is missing.
+
+### Talk To Me
+
+1. Starting reserves `min(session limit, seconds left today)` and returns it as `maxSeconds`. The agent is configured to end the call at that point.
+2. On finish the server looks up the conversation at ElevenLabs, checks that its `session_id` variable matches, uses that duration and returns the unused seconds.
+3. With fewer than 2 learner turns there is no model call: `{ "feedback": null, "reason": "too_short" }`.
+4. The ElevenLabs agent must have audio saving off and the shortest conversation retention the plan allows. The Talk To Me agent verifies this against the current ElevenLabs settings and a real test call before release.
+
+## Caps (provisional)
+
+Server settings, not code. The product owner confirms them before phase 5.
+
+| Feature | Per learner and day | Unit |
+|---|---|---|
+| Talk To Me | 600, at most 300 per call | seconds |
+| Writing sentence check | 20 | checks |
+| Mock marking | 2 | mocks |
+| HSK Speaking feedback | 3 | sessions |
+| Feedback phrase audio | 1,000 | characters |

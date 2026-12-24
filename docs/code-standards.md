@@ -10,16 +10,16 @@ Each rule and each piece of data lives in exactly one place, and everything else
 
 | Module | Owns | Must have tests for |
 |---|---|---|
-| `levels` | The level list: `id` 1–7 (7 = HSK 7–9), `label` ("HSK 7–9"), cumulative words (`officialCumulativeWords` from the generated `data/hsk/2025/levels.json`; any rounding for display is done by `format`, never stored), handwriting characters per level (counted from `characters.json`), `exam` per level (sections and mini-mock sections, items, minutes, `transferMin`, `listenPlays`, `computerOnly`, pinyin rule, writing minimums, `maxScore`, `passScore`, `official`, `passRatio` derived from them or `null` when there is no pass line, and `speaking`: the HSK Speaking part names and the total minutes, or `null` at HSK 1–2 (the sources give only the total time, so parts carry no minutes); all read from one exam-format data file built from `docs/test-me.md` §2, `docs/test-me-speaking.md` §3.1 and `docs/account.md` §6), `recommendedHelp` for Talk To Me, and sample words. Functions: `byId` (throws on an unknown id; no silent fallback to another level), `find(id)` (returns `null`; used only for an optional neighbour, such as the level above the top or below the bottom), `prev`, `next`, `selectable(profile)`, `canSwitchTo(target, { hskLevel, highestUnlocked })`. The unlock sentence is `format.unlockRule`. "No level selected" is `null`, never `0` or another sentinel id, and a caller checks for `null` before calling `byId` | Level rules 1, 3 and 5 in `docs/architecture.md`; PO decision 1 in `docs/account.md`; that each sample word exists at its level in `data/hsk/2025/`; that each exam's item and minute totals equal the sum of its sections; `byId` throws on 0 and 8; `next(7)` and `prev(1)` are `null`; `passRatio` is `null` for HSK 7–9; `speaking` is `null` at HSK 1–2 |
+| `levels` | The level list: `id` 1–7 (7 = HSK 7–9), `label` ("HSK 7–9"), cumulative words (`officialCumulativeWords` from the generated `data/hsk/2025/levels.json`; any rounding for display is done by `format`, never stored), handwriting characters per level (counted from `characters.json`), `exam` per level (sections and mini-mock sections, items, minutes, `transferMin`, `listenPlays`, `computerOnly`, pinyin rule, writing minimums, `maxScore`, `passScore`, `official`, `passRatio` derived from them or `null` when there is no pass line, and `speaking`: the HSK Speaking part names and the total minutes, or `null` at HSK 1–2 (the sources give only the total time, so parts carry no minutes); all read from `data/content/exam-formats.json`, built from `docs/test-me.md` §2, `docs/test-me-speaking.md` §3.1 and `docs/account.md` §6), `recommendedHelp` for Talk To Me, and sample words. Functions: `byId` (throws on an unknown id; no silent fallback to another level), `find(id)` (returns `null`; used only for an optional neighbour, such as the level above the top or below the bottom), `prev`, `next`, `selectable(profile)`, `canSwitchTo(target, { hskLevel, highestUnlocked })`. The unlock sentence is `format.unlockRule`. "No level selected" is `null`, never `0` or another sentinel id, and a caller checks for `null` before calling `byId` | Level rules 1, 3 and 5 in `docs/architecture.md`; PO decision 1 in `docs/account.md`; that each sample word exists at its level in `data/hsk/2025/`; that each exam's item and minute totals equal the sum of its sections; `byId` throws on 0 and 8; `next(7)` and `prev(1)` are `null`; `passRatio` is `null` for HSK 7–9; `speaking` is `null` at HSK 1–2 |
 | `srs` | `docs/srs.md`, all of it: `schedule(state, rating, now)`, `previewIntervals(state)`, `status(state, now)` (new / learning / due / mistake / mastered), `writingRating({ recallMistakes, gaveUp, traceNeededHelp })`, `formatDue(dueAt, now)` | Every cell of the worked-examples table; round half up; the 180-day cap; ease clamped to 1.3–2.8; lapses counted only after an item was learned; mastered at 21 days; every row of the Writing rating rule; Vocabulary's in-session re-queue (after 3 cards, at most 3 retries, per `docs/vocabulary.md`) |
-| `words` | Loading words by level (RLS-filtered, cached) and by id, plus the `Word` type, which uses the data's field names: `word`, `pinyin`, `meanings`, `measureWords`, `level`, `alsoInLevels` | Mapping and filtering, with a mocked Supabase client |
+| `words` | Loading word cards by level and by id from the static files (`docs/contracts/content.md`), and the raw list for the next-level preview. The types are generated from `shared/schemas/` | Lookup by id, including a later sense (`站\|zhàn@3`) and a saved word with no card |
 | `characters` | The Writing character list from the generated `characters.json`: `char`, `level`, `strokeCount`; `countHanzi(text)`, the one definition of "a hanzi" for every length rule, using the same range as `scripts/build_hsk.py` | Lookup by level; `strokeCount` matches the stroke file; `countHanzi` ignores punctuation, Latin and spaces and counts a CJK Extension A character |
 | `strokes` | `load(char)`, which fetches `/strokes/${encodeURIComponent(char)}.json` and keeps a memory cache. It is used as Hanzi Writer's `charDataLoader` | That the URL is encoded; that the cache returns the same object |
 | `pinyin` | `toneless`, `searchKey(word)` (ü → both `v` and `u`), `matches(query, word)` for hanzi, pinyin with or without tones, and English | 旅游 matches "lvyou", "luyou", "lüyou" and "lǚyóu"; 女 matches "nv"; 选择 matches "xuan ze"; 一路平安 matches "yilupingan" and "yi lu"; uppercase input. Note that NFD strips the diaeresis, so ü must be mapped before stripping marks (`docs/code-quality-report.md` C13) |
 | `audio` | One active `HTMLAudioElement`; `play(src, { rate })`; `SLOW_RATE = 0.75` (the owner's choice; every label such as "0.75×" is formatted from it, never typed); `playing` derived from `play`, `pause` and `ended` events; stop on unmount. Exposed through `useAudio()` | That only one clip plays at a time; that the state follows the element's events |
 | `format` | `duration(sec)` as m:ss, `count(n)`, `plural(n, word)`, `capitalize(s)`, `rate(r)` for every speed label (`0.75` → "0.75×", `1` → "1×"), `passRule(exam)`, the one set of words for a level's rule (`docs/test-me.md` §7): `label` and `value`, always shown together ("Pass mark" · "180 / 300", "App benchmark" · "180 / 300 (no official pass)", "Result" · "Band only"), `short` ("Pass ≥ 180", "Benchmark ≥ 180", "Band only"), and the gap and met text ("N pts to pass" / "Passed", "N pts to benchmark" / "Benchmark met", "Band estimate"); `scoreOutOf(exam, total)`, including the HSK 7–9 headline (mean section score), which never carries its own "est." (the screen adds "Estimated" once, `docs/simplicity-fix-1.md` rule 3); `examSummary(sections, transferMin)`, the one "N questions · ~M min" line; `unlockRule(exam, next)`, the one unlock sentence for the next locked level; `lockHint(level, highest)`, the one hint for any locked level (the unlock sentence for the next one, one shared sentence for the levels above it). No screen branches on `official`, `passScore` or `maxScore` to pick its own words | 75 s → "1:15"; 0 s and 1 s; thousands separators; `rate` for 0.75, 0.8 and 1; `passRule`, `scoreOutOf`, `unlockRule` and `lockHint` for HSK 1, 3, 5 and 7–9, including 179 and 180 / 300 |
 | `profile` | `validateDisplayName` (trim, 1–40 characters), `initialOf(name)` (first grapheme, using `Intl.Segmenter`) | Emoji, CJK names, names that are only spaces |
-| `config` | Product constants that are not about levels, such as `transcriptRetentionDays = 7` | none (constants only) |
+| `config` | Product constants that are not about levels, such as `transcriptRetentionDays = 7` and `CONTENT_MAX_LEVEL = 3`, which must equal `content_max_level()` in the database | none (constants only) |
 | `theme` | Colour, radius and shadow tokens; section colours from `docs/agent-brief.md`; `ratingTone` and `statusTone`, which give each rating and status the same colours in every section; `scoreTone(pct, exam)`, the one rule that colours a score or section bar, with the threshold taken from `exam.passRatio` (never a typed 60) and a neutral tone when `passRatio` is `null`; `verdictTone(passed)` for a pass verdict, which follows the exact score rather than the rounded percentage; `resultTone(exam, total)`, the colour of a result badge (the verdict tone, or neutral when the level has no pass line) | `scoreTone` at, just below and just above the pass ratio, and with no pass line; `verdictTone` for 179 and 180 / 300; `resultTone` neutral at HSK 7–9 |
 | `countdown` | `useCountdown(deadline)`: stores the deadline and derives the remaining seconds with `remainingSeconds(deadline, now)` (`max(0, ceil((deadline − now) / 1000))`) on a 1 s tick, and stops ticking at 0; `onExpire` from `docs/test-me.md`. `SectionTimer` takes the warning thresholds as props, with one palette: 5:00 and 1:00 for exam sections (`docs/test-me.md`), and the per-item thresholds in `docs/test-me-speaking.md` for HSK Speaking. An exam section's deadline is set once when the section starts and kept in the exam session, so every screen of that section reads the same deadline; a screen never creates its own | Remaining time is right after the tab sleeps; the remaining time is the same after moving to the next screen of a section; `onExpire` fires exactly once; the timer is cleared on unmount |
 
@@ -39,7 +39,7 @@ The prototypes already imply these components. Build each one once, before the s
 |---|---|
 | `ScreenHeader` (back button, section label, title, trailing slot) | All screens |
 | `ProgressHeader` (step label, n / total, bar) | WritingTrace, WritingRecall, WritingSummary, VocabularyLearn, VocabularyReview, ListeningQuiz, TestMe screens |
-| `LevelPicker` (fed by `levels.selectable(profile)`) | Writing, WritingChoose, Vocabulary, Listening, TestMe, TalkToMe (settings sheet), OnboardingLevel, ProfileLevels |
+| `LevelPicker` (fed by `levels.selectable(profile)`, the levels up to `min(highestUnlockedLevel, CONTENT_MAX_LEVEL)`) | Writing, WritingChoose, Vocabulary, Listening, TestMe, TalkToMe (settings sheet), OnboardingLevel, ProfileLevels |
 | `LevelBadge` | Vocabulary (saved), VocabularyLearn, VocabularyReview, WritingReview, TalkToMeFeedback, ProfilePreview |
 | `SegmentedTabs` | Listening, Vocabulary, WritingSummary, TestMe, TestMeWritingFeedback, TalkToMe (English help, settings sheet) |
 | `SearchField` | WritingChoose, Vocabulary, ProfilePreview |
@@ -66,6 +66,8 @@ The prototypes already imply these components. Build each one once, before the s
 | `SectionBackground` | All Writing and Vocabulary screens |
 | `Button` (primary, secondary, ghost, danger) | All screens |
 
+Who builds each component, and which must exist before the pilot, is in `docs/contracts/app.md`.
+
 ## 2. Project structure
 
 ```
@@ -74,22 +76,24 @@ app/                         React PWA (Vite, TypeScript)
     lib/                     shared logic from §1, each module with a *.test.ts next to it
     ui/                      shared components from §1
     features/
-      writing/  vocabulary/  listening/  talk/  testme/  account/
-                             screens and hooks used by one section only
-    data/                    Supabase client and queries (the only place that calls Supabase)
-    routes.tsx
+      writing/  vocabulary/  listening/  talk/  testme/  mock/  speaking/  account/
+                             screens, hooks and routes.tsx of one section only
+    data/                    Supabase and backend calls, offline outbox (docs/contracts/app.md)
+    routes.tsx               joins the routes each feature exports
   public/strokes/            copied from data/strokes at build time (git-ignored)
 server/                      FastAPI
   app/
     main.py  settings.py     settings read from env; keys never reach the client
-    routers/                 account.py, talk.py, exercises.py
+    routers/                 account.py, writing.py, mock.py, talk.py, speaking.py
     services/                ElevenLabs, LLM and agent calls
     schemas/                 Pydantic models
   tests/
-supabase/migrations/         SQL, including RLS policies
+supabase/migrations/         SQL, including RLS policies; starts as docs/contracts/schema.sql
 scripts/                     build_hsk.py and its tests in scripts/tests/
+shared/schemas/              JSON Schema of every content file; the TypeScript types come from it
 shared/test-vectors/         JSON cases for any rule tested in both languages
 data/                        built data (see data/hsk/README.md)
+  content/                   what the app ships (docs/contracts/content.md)
 design/                      prototypes: reference only, never imported
 docs/
 ```
@@ -133,7 +137,8 @@ Imports point one way:
 |---|---|
 | `web` | `npm ci` → `tsc --noEmit` → `eslint .` → `prettier --check .` → `vitest run --coverage` → `knip` → `jscpd` |
 | `server` | `ruff check` → `ruff format --check` → `mypy` → `pytest` |
-| `data` | `pytest scripts/tests` → `python scripts/build_hsk.py` → `git diff --exit-code data/hsk` |
+| `data` | `pytest scripts/tests` → `python scripts/build_hsk.py` → content export and validators → `git diff --exit-code data` |
+| `database` | Apply the migrations to an empty Postgres → run the schema test (RLS, unlocks, caps, deletion) |
 
 ## 4. Rules
 

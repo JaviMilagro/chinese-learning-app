@@ -1,6 +1,6 @@
 # Spaced repetition (shared by every section)
 
-One rule for every item the app schedules: characters in Writing, words in Vocabulary, and anything sent to review from Test Me or Talk To Me. Sections differ only in how they pick the rating.
+One rule for every item the app schedules: characters in Writing, words in Vocabulary, clips in Listening, and the words and characters saved from Test Me or Talk To Me. Sections differ only in how they pick the rating.
 
 ## State per item
 
@@ -10,6 +10,24 @@ One rule for every item the app schedules: characters in Writing, words in Vocab
 | `intervalDays` | 0 | Days until the next review |
 | `ease` | 2.5 | Growth factor, kept between 1.3 and 2.8 |
 | `lapses` | 0 | Times rated Again after being learned (an item is *learned* when `reps ≥ 1` before the rating) |
+| `startedAt` | none | When the learner added the item to review or first rated it. None = saved, not studied yet |
+| `lastRating` | none | The last rating. Again or Hard keeps the item in the mistakes list |
+| `lastReviewedAt` | none | When it was last rated |
+| `dueAt` | none | When it is due: the start of the learner's local day, `intervalDays` days after the day of the review. "Tomorrow" is therefore due from midnight, not 24 hours later |
+
+### Status
+
+The first line that fits:
+
+| Status | When |
+|---|---|
+| `new` | `startedAt` is none |
+| `mistake` | `lastRating` is Again or Hard |
+| `due` | `dueAt` has passed |
+| `mastered` | `intervalDays ≥ 21` |
+| `learning` | anything else |
+
+Progress bars count *mastered* as `intervalDays ≥ 21`, whatever the status, and *learning* as every other started item.
 
 ## Next review
 
@@ -48,8 +66,8 @@ An item is **mastered** once `intervalDays ≥ 21`. A mastered item rated Again 
   - Hard: all correct, but the English transcript was revealed before answering.
   - Good: all correct with at most hanzi or pinyin hints, or at the slow speed.
   - Easy: all correct at normal speed with the transcript hidden, or in Exam conditions.
-- **Vocabulary Learn:** "Already know" rates the new word Easy (4 days, `ease` 2.65). "Add to review" records no rating: the word stays a new item (`reps = 0`, `ease` 2.5) and is first shown in Review tomorrow.
-- **Test Me and Talk To Me:** items sent to review start as new items (`reps = 0`) in the section that receives them (see `docs/fix-round-1.md`).
+- **Vocabulary Learn:** "Already know" rates the new word Easy (4 days, `ease` 2.65). "Add to review" records no rating: the word stays unrated (`reps = 0`, `intervalDays = 0`, `ease` 2.5), gets its `startedAt`, and is first shown in Review tomorrow (`dueAt`).
+- **Saved from Test Me or Talk To Me:** words go to Vocabulary's Saved list and characters to Writing's mistakes list, with no `startedAt` and no due date until the learner studies them there. Saving an item the learner already has marks it as saved and keeps its schedule. Missed grammar, sentence, reading and listening questions are not scheduled: they go to Test Me's Retest list (`docs/test-me.md` §5.4).
 - **Vocabulary Word quiz:** practice, not a review, so it records no rating. When a round is completed (the results screen opens), each missed word is pulled forward to `dueAt = now` (unless it is already due); leaving mid-round writes nothing; `reps`, `intervalDays`, `ease` and `lapses` stay as they are, and the next real review rates it as usual. A correct answer changes nothing. The quiz only uses words the learner has already met, so an unseen word is never quizzed and never scheduled by it.
 
-Items rated Again or Hard go into that section's "mistakes" list until they are next rated Good or Easy.
+Items rated Again or Hard go into that section's "mistakes" list until they are next rated Good or Easy. In Writing, a character saved from Test Me is in the list from the start, until its first rating.
