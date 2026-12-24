@@ -2,6 +2,7 @@
 
 import copy
 import json
+import unicodedata
 from collections.abc import Callable
 from pathlib import Path
 from typing import Any
@@ -81,15 +82,20 @@ GOOD: dict[str, Any] = {
     },
     "speaking/hsk3-1.json": {
         "setId": "hsk3-1", "level": 3,
-        "repeat": [{"id": "hsk3-1/S1/1", "hanzi": "我喝茶。", "pinyin": "Wǒ hē chá.",
-                    "grammarIds": [], "audio": None}],
-        "pictures": [{"id": "hsk3-1/S2/1", "image": "tea.webp", "alt": "A cup of tea."}],
-        "questions": [{"id": "hsk3-1/S3/1", "hanzi": "你喜欢喝茶吗？"}],
+        "repeat": [{"id": f"hsk3-1/S1/{n}", "hanzi": "我喝茶。", "pinyin": "Wǒ hē chá.",
+                    "grammarIds": [], "audio": None} for n in range(1, 9)],
+        "pictures": [{"id": f"hsk3-1/S2/{n}", "image": "tea.webp", "alt": "A cup of tea."}
+                     for n in range(1, 6)],
+        "questions": [{"id": f"hsk3-1/S3/{n}", "hanzi": "你喜欢喝茶吗？"} for n in (1, 2)],
     },
 }  # fmt: skip
 
 
-def run(tmp_path: Path, docs: dict[str, Any]) -> list[str]:
+# the word lists the fixtures are checked against: two HSK 1 words, nothing else
+LISTS: C.Lists = {n: {} for n in range(1, 8)} | {1: {("喝", "hē"): [], ("茶", "chá"): []}}
+
+
+def build(tmp_path: Path, docs: dict[str, Any]) -> Path:
     for name in ("audio/w.mp4", "images/tea.webp"):
         path = tmp_path / "assets" / name
         path.parent.mkdir(parents=True, exist_ok=True)
@@ -98,7 +104,22 @@ def run(tmp_path: Path, docs: dict[str, Any]) -> list[str]:
         path = tmp_path / "content" / name
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text(json.dumps(doc, ensure_ascii=False), encoding="utf-8")
-    return C.check(tmp_path / "content", tmp_path / "assets")[1]
+    return tmp_path / "content"
+
+
+def result(
+    tmp_path: Path,
+    docs: dict[str, Any],
+    expected: dict[str, int] | None = None,
+    lists: C.Lists = LISTS,
+) -> C.Result:
+    content = build(tmp_path, docs)
+    expected = {n: C.size(d) for n, d in docs.items()} if expected is None else expected
+    return C.check(content, tmp_path / "assets", expected, lists)
+
+
+def run(tmp_path: Path, docs: dict[str, Any]) -> list[str]:
+    return result(tmp_path, docs).errors
 
 
 def test_good_examples_pass(tmp_path: Path) -> None:
@@ -185,3 +206,226 @@ def test_bad_examples_fail(tmp_path: Path, change: Change, message: str) -> None
 def test_unlisted_file_fails(tmp_path: Path) -> None:
     """docs/contracts/content.md, Files."""
     assert any("not a content file" in e for e in run(tmp_path, {"words/hsk9.json": []}))
+
+
+# The breaker's inputs on pull request 4, each as it slipped through or was wrongly refused.
+
+
+@pytest.mark.parametrize("text", ["二十分钟", "十分钟", "晚二十分钟开"])
+def test_any_split_within_the_level_passes(text: str) -> None:
+    checker = C.Checker(C.ROOT / "assets", LISTS)
+    checker.text(1 if text != "晚二十分钟开" else 3, text)
+    assert checker.errors == []
+
+
+def test_no_split_within_the_level_fails() -> None:
+    checker = C.Checker(C.ROOT / "assets", LISTS)
+    checker.text(1, "钟")
+    assert checker.errors == [": 钟 is above HSK 1"]
+
+
+@pytest.mark.parametrize("word", ["教育", "信息", "爱情"])
+def test_easy_characters_pass_with_a_warning(tmp_path: Path, word: str) -> None:
+    docs = {"talk/hsk3.json": copy.deepcopy(GOOD["talk/hsk1.json"])}
+    docs["talk/hsk3.json"]["opener"].update(hanzi=word, pinyin=PINYIN[word])
+    checked = result(tmp_path, docs)
+    assert checked.errors == []
+    assert checked.easy == [f"talk/hsk3.json: {word} is above HSK 3"]
+
+
+PINYIN = {"教育": "jiàoyù", "信息": "xìnxī", "爱情": "àiqíng"}
+
+
+def character(char: str, pinyin: str, word: str, before: str, pinyin_before: str) -> dict[str, Any]:
+    return {
+        "char": char, "pinyin": pinyin, "meaning": "x", "level": 3, "firstLevel": 3,
+        "exampleWord": {"word": char, "pinyin": pinyin},
+        "recall": {"before": before, "after": "。", "pinyinBefore": pinyin_before,
+                   "pinyinAfter": "", "english": "x"},
+        "audio": {"char": None, "sentence": None},
+    }  # fmt: skip
+
+
+@pytest.mark.parametrize(("char", "pinyin"), [("净", "jìng"), ("重", "zhòng")])
+def test_a_character_standing_alone_has_no_ceiling(tmp_path: Path, char: str, pinyin: str) -> None:
+    """docs/test-me.md §5.5: 净 is an HSK 6 word and 重 an HSK 4 word, both written at HSK 3."""
+    docs = {"characters/hsk3.json": [character(char, pinyin, char, "很", "Hěn")]}
+    assert run(tmp_path / "a", docs) == []
+    docs["characters/hsk3.json"][0]["recall"].update(before="教育很", pinyinBefore="Jiàoyù hěn")
+    assert any("教育" in w for w in result(tmp_path / "b", docs).easy)
+    docs["characters/hsk3.json"][0]["recall"].update(before="钟很", pinyinBefore="Zhōng hěn")
+    assert any("钟 is above HSK 3" in e for e in run(tmp_path / "c", docs))
+
+
+def test_a_component_standing_alone_has_no_ceiling(tmp_path: Path) -> None:
+    docs = {"characters/groups.json": {
+        "components": [{"component": "冫", "name": "ice", "pinyin": "bīng", "chars": ["净"]}],
+        "lookalikes": [["净", "静"]],
+    }}  # fmt: skip
+    assert run(tmp_path, docs) == []
+
+
+@pytest.mark.parametrize(
+    ("word", "pinyin"), [("尽管", "jǐnguǎn"), ("钟", "zhōng"), ("猫狗", "māo gǒu")]
+)
+def test_a_word_card_must_be_in_the_list_of_its_level(
+    tmp_path: Path, word: str, pinyin: str
+) -> None:
+    card = {**WORD, "id": f"{word}|{pinyin}", "word": word, "pinyin": pinyin, "rank": 3,
+            "parts": [{"char": c, "pinyin": p, "meaning": "x"}
+                      for c, p in zip(word, pinyin.split(), strict=False)],
+            "example": {"before": "", "after": "。", "pinyin": pinyin, "english": "x"}}  # fmt: skip
+    errors = run(tmp_path, {"words/hsk1.json": [WORD, TEA, card]})
+    assert any("not in the word list of HSK 1" in e for e in errors), errors
+
+
+def test_a_later_sense_is_listed_through_also_in_levels(tmp_path: Path) -> None:
+    lists = {**LISTS, 1: {("喝", "hē"): [3], ("茶", "chá"): []}}
+    sense = {**WORD, "id": "喝|hē@3", "level": 3, "sense": 3, "rank": 1}
+    docs = {"words/hsk3.json": [sense]}
+    assert result(tmp_path / "a", docs, lists=lists).errors == []
+    assert any("not in the word list" in e for e in run(tmp_path / "b", docs))
+
+
+def test_a_word_note_is_checked(tmp_path: Path) -> None:
+    docs = copy.deepcopy(GOOD)
+    docs[W][0]["note"] = "尽管"
+    assert any("尽 is above" in e or "尽管 is above" in e for e in run(tmp_path, docs))
+
+
+@pytest.mark.parametrize(
+    ("file", "path"),
+    [
+        (W, (0, "pinyin")),
+        (W, (0, "example", "pinyin")),
+        (L, (0, "lines", 0, "pinyin")),
+        (L, (0, "titlePinyin")),
+        (T, ("opener", "pinyin")),
+        (S, ("repeat", 0, "pinyin")),
+        ("characters/hsk2.json", (0, "recall", "pinyinBefore")),
+        ("writing/sentences.json", (0, "modelSentence", "pinyin")),
+    ],
+)
+def test_pinyin_without_tone_marks_fails(
+    tmp_path: Path, file: str, path: tuple[str | int, ...]
+) -> None:
+    docs = copy.deepcopy(GOOD)
+    node: Any = docs[file]
+    for key in path[:-1]:
+        node = node[key]
+    node[path[-1]] = "".join(
+        c for c in unicodedata.normalize("NFD", node[path[-1]]) if not unicodedata.combining(c)
+    )
+    errors = run(tmp_path, docs)
+    assert any("dictionary" in e for e in errors), errors
+
+
+def test_option_pinyin_is_checked(tmp_path: Path) -> None:
+    docs = copy.deepcopy(GOOD)
+    docs[L][0]["questions"][0]["options"][0]["pinyin"] = "cha"
+    assert any("dictionary" in e for e in run(tmp_path, docs))
+
+
+def test_a_neutral_tone_is_correct_where_the_word_has_one() -> None:
+    checker = C.Checker(C.ROOT / "assets", LISTS)
+    checker.pinyin("他是我的朋友。", "Tā shì wǒ de péngyou.")
+    assert checker.errors == []
+
+
+def test_a_speaking_set_has_the_blueprint_counts(tmp_path: Path) -> None:
+    docs = copy.deepcopy(GOOD)
+    for part in ("repeat", "pictures", "questions"):
+        del docs[S][part][1:]
+    assert any("(1, 1, 1)" in e and "(8, 5, 2)" in e for e in run(tmp_path, docs))
+
+
+def test_a_missing_folder_fails(tmp_path: Path) -> None:
+    assert C.main([str(tmp_path / "contnet")]) == 1
+    assert "folder is missing" in C.check(tmp_path / "contnet").errors[0]
+
+
+def test_an_exported_file_cannot_disappear_or_shrink(tmp_path: Path) -> None:
+    expected = {n: C.size(d) for n, d in GOOD.items()}
+    docs = copy.deepcopy(GOOD)
+    del docs["listening/clips.json"]
+    docs["words/synonyms.json"] = []
+    errors = result(tmp_path, docs, expected).errors
+    assert "listening/clips.json: expected file is missing" in errors
+    assert "words/synonyms.json: has 0 entries, EXPECTED says 1" in errors
+
+
+def test_a_new_file_must_be_listed(tmp_path: Path) -> None:
+    errors = result(tmp_path, {"words/synonyms.json": []}, {}).errors
+    assert errors == ["words/synonyms.json: add it to EXPECTED in content_check.py"]
+
+
+def test_a_word_list_cannot_be_cut(tmp_path: Path) -> None:
+    errors = result(tmp_path, {"words/hsk1.json": [WORD]}, lists=C.word_lists()).errors
+    assert sum("no card for" in e for e in errors) == 299
+
+
+@pytest.mark.parametrize("name", ["W.mp4", "R11/w.mp4"])
+def test_the_case_of_a_path_counts_on_every_system(tmp_path: Path, name: str) -> None:
+    (tmp_path / "assets" / "audio" / "r11").mkdir(parents=True)
+    (tmp_path / "assets" / "audio" / "r11" / "w.mp4").touch()
+    docs = copy.deepcopy(GOOD)
+    docs[W][0]["audio"]["word"] = name
+    assert any("missing file" in e for e in run(tmp_path, docs))
+
+
+@pytest.mark.parametrize(
+    "raw",
+    [b"[", b"\xef\xbb\xbf[]", b"\xff", b'[{"a": 1, "a": 2}]', b"[NaN]"],
+    ids=["broken", "bom", "not-utf8", "duplicate-key", "nan"],
+)
+def test_an_unreadable_file_is_reported_by_name(tmp_path: Path, raw: bytes) -> None:
+    content = build(tmp_path, {"talk/hsk1.json": {}})
+    (content / "words").mkdir()
+    (content / "words" / "synonyms.json").write_bytes(raw)
+    errors = C.check(content, tmp_path / "assets", {}, LISTS).errors
+    assert any(e.startswith("words/synonyms.json: cannot read") for e in errors), errors
+    assert any(e.startswith("talk/hsk1.json") for e in errors), errors
+
+
+@pytest.mark.parametrize(
+    ("field", "value"),
+    [
+        ("pinyin", unicodedata.normalize("NFD", "hē")),
+        ("id", "喝|hē "),
+        ("gloss", "   "),
+    ],
+)
+def test_text_is_normalised_and_trimmed(tmp_path: Path, field: str, value: str) -> None:
+    docs = copy.deepcopy(GOOD)
+    docs[W][0][field] = value
+    assert any("not NFC" in e for e in run(tmp_path, docs))
+
+
+@pytest.mark.parametrize(
+    ("path", "value", "message"),
+    [
+        (("lines", 0, "endSec"), 0.5, "ends before it starts"),
+        (("questions", 0, "evidenceRange"), [50, 99], "outside its line"),
+        (("questions", 0, "evidenceQuotePy"), "hē shuǐ", "not in its evidence line"),
+    ],
+)
+def test_clip_times_and_evidence(
+    tmp_path: Path, path: tuple[str | int, ...], value: Any, message: str
+) -> None:
+    docs = copy.deepcopy(GOOD)
+    docs[L][0]["lines"][0].update(startSec=1, endSec=2)
+    put(L, 0, *path, value=value)(docs)
+    assert any(message in e for e in run(tmp_path, docs))
+
+
+@pytest.mark.parametrize(
+    ("word", "pinyin", "parts"),
+    [
+        ("清楚", "qīngchu", ["qīng", "chǔ"]),
+        ("哪儿", "nǎr", ["nǎ", "r"]),
+        ("谁", "shéi/shuí", ["shéi"]),
+    ],
+)
+def test_parts_read_the_word(word: str, pinyin: str, parts: list[str]) -> None:
+    assert all(C.parts_read(parts, reading) for reading in pinyin.split("/")[:1])
+    assert not C.parts_read(["a"] * len(word), pinyin.split("/")[0])
