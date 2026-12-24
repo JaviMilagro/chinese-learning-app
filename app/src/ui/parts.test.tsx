@@ -3,7 +3,8 @@
 import { act, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, expect, test, vi } from "vitest";
 import { SLOW_RATE } from "../lib/audio";
-import { lockHint } from "../lib/format";
+import { lockHint, rate } from "../lib/format";
+import { answerTone, ratingTone, statusTone, type Tone } from "../lib/theme";
 import { AudioButton } from "./AudioButton";
 import { LevelBadge } from "./LevelBadge";
 import { LevelPicker } from "./LevelPicker";
@@ -18,6 +19,12 @@ afterEach(() => {
 });
 
 const button = (name: string | RegExp) => screen.getByRole("button", { name });
+// The colours an element hands its stylesheet.
+const toneOf = (element: HTMLElement) => ({
+  background: element.style.getPropertyValue("--tone-background"),
+  border: element.style.getPropertyValue("--tone-border"),
+  text: element.style.getPropertyValue("--tone-text"),
+});
 
 // docs/contracts/app.md, Levels, and docs/code-standards.md §1: LevelPicker.
 const picker = () => {
@@ -48,6 +55,9 @@ test("a level picker lists all seven levels and marks the current one", () => {
   open();
   expect(screen.getAllByRole("listitem")).toHaveLength(7);
   expect(row(/^HSK 1/).getAttribute("aria-current")).toBe("true");
+  // docs/code-standards.md §4 rule 12: not by colour alone.
+  expect(row(/^HSK 1/).textContent).toContain("✓");
+  expect(row(/^HSK 2/).textContent).not.toContain("✓");
   expect(row(/^HSK 3/).textContent).toContain(lockHint(3, 2));
   expect(row(/^HSK 4/).textContent).toContain("Coming later");
 });
@@ -95,23 +105,69 @@ test("Escape, a tap outside and tabbing away close the level list", () => {
   expect(isOpen()).toBe(false);
 });
 
-// docs/contracts/app.md, Levels: labels come from lib/levels.
-test("badges and tags say in words what their colour says", () => {
-  render(
-    <>
-      <LevelBadge level={7} />
-      <StatusTag status="due" />
-      <RatingPill rating="easy" days={15} />
-      <RatingPill rating="again" days={1} />
-    </>,
-  );
-  // docs/vocabulary.md: the pill says when the word returns.
-  for (const text of ["HSK 7–9", "Due", "In 15 days", "Tomorrow"])
-    expect(screen.getByText(text)).toBeTruthy();
+// docs/code-standards.md §5: what is listened to is released.
+test("the level list listens only while it is open", () => {
+  const added = vi.spyOn(document, "addEventListener");
+  const removed = vi.spyOn(document, "removeEventListener");
+  const { open, opener } = picker();
+  open();
+  fireEvent.click(opener);
+  const ours = (spy: typeof added) =>
+    spy.mock.calls
+      .filter(([type]) => type === "click" || type === "keydown")
+      .map(([type, listener]) => [type, listener]);
+  expect(ours(added)).toHaveLength(2);
+  expect(ours(removed)).toEqual(ours(added));
 });
 
-// docs/srs.md and docs/vocabulary.md: the four ratings with their intervals.
-test("a rating bar says when each answer brings the word back", () => {
+test("Escape is the list's alone, and a tap on a control keeps the focus", () => {
+  const around = vi.fn();
+  const { open, row, isOpen } = picker();
+  window.addEventListener("keydown", around);
+  open();
+  // A sheet around the picker stays open.
+  fireEvent.keyDown(row(/^HSK 2/), { key: "Escape" });
+  expect(around).not.toHaveBeenCalled();
+  window.removeEventListener("keydown", around);
+  open();
+  act(() => {
+    button("Elsewhere").focus();
+  });
+  fireEvent.click(button("Elsewhere"));
+  expect(isOpen()).toBe(false);
+  expect(document.activeElement).toBe(button("Elsewhere"));
+});
+
+// docs/contracts/app.md, Levels: labels come from lib/levels.
+test("a level badge says its level", () => {
+  render(<LevelBadge level={7} />);
+  screen.getByText("HSK 7–9");
+});
+
+// docs/vocabulary.md, Status enum & shared tones: a word and its colour.
+test.each([
+  ["new", "New"],
+  ["learning", "Learning"],
+  ["due", "Due"],
+  ["mistake", "Mistake"],
+  ["mastered", "Mastered"],
+] as const)("the status %s reads %s in its tone", (status, word) => {
+  render(<StatusTag status={status} />);
+  expect(toneOf(screen.getByText(word))).toEqual(statusTone[status]);
+});
+
+// docs/vocabulary.md, Due-date wording and rating tones.
+test.each([
+  ["again", 0, "Today"],
+  ["hard", 1, "Tomorrow"],
+  ["good", 6, "In 6 days"],
+  ["easy", 15, "In 15 days"],
+] as const)("after %s the pill says when it returns", (rating, days, words) => {
+  render(<RatingPill rating={rating} days={days} />);
+  expect(toneOf(screen.getByText(words))).toEqual(ratingTone[rating]);
+});
+
+test("the rating bar shows the four answers in order, with their days", () => {
   const rated = vi.fn();
   render(
     <RatingBar
@@ -119,9 +175,21 @@ test("a rating bar says when each answer brings the word back", () => {
       onRate={rated}
     />,
   );
-  fireEvent.click(button("Again tomorrow"));
-  fireEvent.click(button("Easy in 15 days"));
-  expect(rated.mock.calls).toEqual([["again"], ["easy"]]);
+  screen.getByRole("group", { name: "Rate your answer" });
+  const answers = screen.getAllByRole("button");
+  expect(answers.map((answer) => answer.textContent)).toEqual([
+    "Again Tomorrow",
+    "Hard In 2 days",
+    "Good In 6 days",
+    "Easy In 15 days",
+  ]);
+  expect(answers.map(toneOf)).toEqual(
+    (["again", "hard", "good", "easy"] as const).map(
+      (r): Tone => ratingTone[r],
+    ),
+  );
+  for (const answer of answers) fireEvent.click(answer);
+  expect(rated.mock.calls).toEqual([["again"], ["hard"], ["good"], ["easy"]]);
 });
 
 test("one gesture rates one card, also when the bar stays", () => {
@@ -132,7 +200,7 @@ test("one gesture rates one card, also when the bar stays", () => {
       onRate={rated}
     />,
   );
-  const good = button("Good in 6 days");
+  const good = button("Good In 6 days");
   // A held key: the repeats are refused before they become clicks.
   expect(fireEvent.keyDown(good, { key: "Enter" })).toBe(true);
   expect(fireEvent.keyDown(good, { key: "Enter", repeat: true })).toBe(false);
@@ -147,19 +215,26 @@ test("a word row opens its word only when it can", () => {
   const opened = vi.fn();
   render(
     <>
-      <WordRow word="学" pinyin="xué" meaning="to study" onOpen={opened} />
+      <WordRow
+        word="学"
+        pinyin="xué"
+        meanings={["to study", "to learn"]}
+        onOpen={opened}
+      />
       <WordRow
         word="写"
         pinyin="xiě"
-        meaning="to write"
+        meanings={["to write"]}
+        badge={<LevelBadge level={4} />}
         trailing={<StatusTag status="new" />}
       />
     </>,
   );
-  fireEvent.click(button("学 xué to study"));
+  fireEvent.click(button("学 xué to study; to learn"));
   expect(opened).toHaveBeenCalledOnce();
   expect(screen.getAllByRole("button")).toHaveLength(1);
   expect(screen.getByText("写").getAttribute("lang")).toBe("zh-CN");
+  screen.getByText("HSK 4");
 });
 
 // docs/code-standards.md §1: QuizOption, correct and wrong states.
@@ -183,6 +258,30 @@ test("a quiz option is picked once and says how it was marked", () => {
   const answered = button(/Wrong$/);
   expect(answered.getAttribute("aria-pressed")).toBe("true");
   expect(answered.getAttribute("aria-disabled")).toBe("true");
+});
+
+// docs/code-standards.md §1 and §4 rule 12: a sign, a word and a colour.
+test.each([
+  ["correct", "✓ Correct"],
+  ["wrong", "✗ Wrong"],
+] as const)("an answer marked %s says %s in its tone", (mark, words) => {
+  render(
+    <QuizOption
+      letter="A"
+      text="学"
+      chinese
+      pinyin="xué"
+      meta="to study"
+      chosen
+      mark={mark}
+    />,
+  );
+  const answer = button(/学/);
+  expect(toneOf(answer)).toEqual(answerTone[mark]);
+  expect(answer.textContent).toContain(words);
+  expect(answer.textContent).toContain("xué");
+  expect(answer.textContent).toContain("to study");
+  expect(screen.getByText("学").getAttribute("lang")).toBe("zh-CN");
 });
 
 // docs/contracts/app.md, Shared UI: the result is heard once.
@@ -258,7 +357,7 @@ test("another clip in the same button starts clean and stops the old", async () 
 
 test("the small slow button says its speed", () => {
   render(<AudioButton slow compact src="a.mp3" label="学" />);
-  expect(button("Play slowly 学")).toHaveTextContent(`${String(SLOW_RATE)}×`);
+  expect(button("Play slowly 学")).toHaveTextContent(rate(SLOW_RATE));
 });
 
 // docs/code-standards.md §1: AudioButton, normal and slow, using useAudio.
@@ -286,7 +385,7 @@ test("an audio button plays at its speed, stops, and reports failure", async () 
     </>,
   );
   await act(async () => {
-    fireEvent.click(button(`${String(SLOW_RATE)}× Slow: 学`));
+    fireEvent.click(button(`${rate(SLOW_RATE)} Slow: 学`));
     await Promise.resolve();
   });
   const playing = button("Playing…: 学");
@@ -302,4 +401,33 @@ test("an audio button plays at its speed, stops, and reports failure", async () 
     await Promise.resolve();
   });
   expect(button("Play 写 (could not play)")).toBeTruthy();
+});
+
+// lib/audio: a refused start is a failure, a cancelled one is not.
+test.each([
+  ["NotAllowedError", "Play 学 (could not play)"],
+  ["NotSupportedError", "Play 学 (could not play)"],
+  ["AbortError", "Play 学"],
+])("after %s the button is named %s", async (error, name) => {
+  const media = HTMLMediaElement.prototype;
+  const play = vi
+    .spyOn(media, "play")
+    .mockRejectedValue(new DOMException("no", error));
+  vi.spyOn(media, "pause").mockImplementation(() => undefined);
+  const { container } = render(<AudioButton compact src="a.mp3" label="学" />);
+  const icon = () => container.querySelector("path")?.getAttribute("d");
+  const speaker = icon();
+  const tap = () =>
+    act(async () => {
+      fireEvent.click(screen.getByRole("button"));
+      await Promise.resolve();
+    });
+  await tap();
+  expect(screen.getByRole("button")).toHaveAccessibleName(name);
+  // The icon says it too.
+  expect(icon() === speaker).toBe(name === "Play 学");
+  // Another try starts clean.
+  play.mockResolvedValue(undefined);
+  await tap();
+  expect(screen.getByRole("button")).toHaveAccessibleName("Play 学");
 });

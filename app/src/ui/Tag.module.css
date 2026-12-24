@@ -11,20 +11,14 @@
 }
 
 .tone {
+  align-self: flex-start;
   background: var(--tone-background);
   color: var(--tone-text);
 }
 
 .level {
+  /* On the line of the text it stands beside. */
+  align-self: baseline;
   background: color-mix(in srgb, var(--accent) 8%, var(--card));
   color: var(--accent-text);
-}
-
-.tone {
-  align-self: flex-start;
-}
-
-/* On the line of the text it stands beside. */
-.level {
-  align-self: baseline;
 }

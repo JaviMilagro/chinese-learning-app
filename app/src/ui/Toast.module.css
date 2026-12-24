@@ -22,9 +22,7 @@
   color: var(--accent-text);
 }
 
-.dismiss svg {
-  fill: none;
-  stroke: currentcolor;
+.cross {
+  composes: lineIcon from "./shared.module.css";
   stroke-width: 2.2;
-  stroke-linecap: round;
 }

@@ -146,8 +146,8 @@ export const statusTone: Record<Status, Tone> = {
 // A quiz answer once it is marked. The border colour also fills the letter,
 // under white.
 export const answerTone: Record<"correct" | "wrong", Tone> = {
-  correct: { background: "#E3F7EF", border: "#157A62", text: "#156642" },
-  wrong: { background: "#FDECE8", border: "#C43E3E", text: "#9E252C" },
+  correct: { background: "#E3F7EF", border: "#157A62", text: green.text },
+  wrong: { background: "#FDECE8", border: "#C43E3E", text: red.text },
 };
 
 // A tone as custom properties, for one element and what is inside it.

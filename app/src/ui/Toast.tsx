@@ -62,7 +62,13 @@ export function useToast() {
             aria-label="Dismiss notice"
             onClick={dismiss}
           >
-            <svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24">
+            <svg
+              aria-hidden="true"
+              width="14"
+              height="14"
+              viewBox="0 0 24 24"
+              className={styles.cross}
+            >
               <path d="M6 6l12 12M18 6L6 18" />
             </svg>
           </button>

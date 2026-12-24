@@ -29,7 +29,13 @@ export function Disclosure({
           {label}{" "}
           {count !== undefined && <span className={styles.count}>{count}</span>}
         </span>
-        <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24">
+        <svg
+          aria-hidden="true"
+          width="16"
+          height="16"
+          viewBox="0 0 24 24"
+          className={styles.chevron}
+        >
           <path d="M6 9l6 6 6-6" />
         </svg>
       </button>

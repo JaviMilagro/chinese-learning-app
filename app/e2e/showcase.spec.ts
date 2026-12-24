@@ -438,3 +438,15 @@ test("every level is reached from inside a sheet", async ({ page }) => {
     await expect(row).toBeInViewport({ ratio: 0.9 });
   }
 });
+
+// The shared pill and each button's own rules come from two stylesheets.
+test("a list row's audio button has no outline, the compact slow one has", async ({
+  page,
+}) => {
+  await page.goto("/showcase.html?parts");
+  const clear = "rgba(0, 0, 0, 0)";
+  const row = page.getByRole("button", { name: "Play 学习" });
+  await expect(row).toHaveCSS("border-top-color", clear);
+  const slow = page.getByRole("button", { name: "Play slowly 学习" });
+  await expect(slow).not.toHaveCSS("border-top-color", clear);
+});

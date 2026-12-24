@@ -7,18 +7,24 @@
   gap: 6px;
   min-width: var(--tap);
   min-height: var(--tap);
-  border: 1.5px solid color-mix(in srgb, var(--accent) 35%, var(--card));
-  background: color-mix(in srgb, var(--accent) 8%, var(--card));
-  color: var(--accent-text);
   font-size: 14px;
   font-weight: 600;
   cursor: pointer;
 }
 
 .pill {
+  composes: accentPill from "./shared.module.css";
   padding: 4px 16px;
   border-radius: var(--radius-card);
   overflow-wrap: anywhere;
+}
+
+.round {
+  composes: accentPill from "./shared.module.css";
+}
+
+.row {
+  composes: accentPill from "./shared.module.css";
 }
 
 .round,
@@ -30,15 +36,10 @@
   border-radius: 50%;
 }
 
-.pill svg,
-.round svg,
-.row svg {
+.icon {
+  composes: lineIcon from "./shared.module.css";
   flex-shrink: 0;
-  fill: none;
-  stroke: currentcolor;
   stroke-width: 2;
-  stroke-linecap: round;
-  stroke-linejoin: round;
 }
 
 /* Round, and wider when its speed needs it. */
@@ -48,8 +49,9 @@
   border-radius: var(--radius-card);
 }
 
-/* The button of a list row has no outline of its own. */
-.row {
+/* The button of a list row has no outline of its own, in whichever order the
+   shared pill loads. */
+button.row {
   border-color: transparent;
 }
 

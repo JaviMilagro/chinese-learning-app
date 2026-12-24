@@ -3,6 +3,9 @@ import { lockHint } from "../lib/format";
 import { byId, levelState, levels } from "../lib/levels";
 import styles from "./LevelPicker.module.css";
 
+const outside = (container: Node | null, target: EventTarget | null) =>
+  target instanceof Node && !container?.contains(target);
+
 // Every level, with what the learner can do with each (docs/code-standards.md
 // §1). A button that opens a list of buttons; a browser's own list cannot
 // answer a tap on a locked level. For learners who have finished onboarding.
@@ -23,13 +26,10 @@ export function LevelPicker({
   const button = useRef<HTMLButtonElement>(null);
   const list = useId();
   const rows = useRef<HTMLUListElement>(null);
-  const outside = (target: EventTarget | null) =>
-    target instanceof Node && !picker.current?.contains(target);
-
   useEffect(() => {
     if (!open) return;
     const tapped = (event: MouseEvent) => {
-      if (picker.current?.contains(event.target as Node)) return;
+      if (!outside(picker.current, event.target)) return;
       setOpen(false);
       // Back to the button, unless the tap went to another control.
       if (document.activeElement === document.body) button.current?.focus();
@@ -80,7 +80,7 @@ export function LevelPicker({
       ref={picker}
       onBlur={(event) => {
         // Tabbed away.
-        if (outside(event.relatedTarget)) setOpen(false);
+        if (outside(picker.current, event.relatedTarget)) setOpen(false);
       }}
     >
       <button

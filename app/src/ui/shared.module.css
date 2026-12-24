@@ -28,3 +28,18 @@
   background: transparent;
   cursor: pointer;
 }
+
+/* An outlined pill in the section's colour. */
+.accentPill {
+  border: 1.5px solid color-mix(in srgb, var(--accent) 35%, var(--card));
+  background: color-mix(in srgb, var(--accent) 8%, var(--card));
+  color: var(--accent-text);
+}
+
+/* An icon drawn as a line with round ends; each sets its width. */
+.lineIcon {
+  fill: none;
+  stroke: currentcolor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
