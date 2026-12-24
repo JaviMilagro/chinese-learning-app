@@ -62,8 +62,6 @@ PLACEHOLDERS = {"A", "B", "adj.", "verb", "noun", "number", "place", "direction"
 # docs/listening.md 5.1: the listening parts whose items are a spoken question with printed options
 SPOKEN_PARTS = {1: {"L2", "L4"}, 2: {"L3"}, 3: {"L2", "L3"}, 4: {"L1", "L2"}, 5: {"L1", "L2"},
                 6: {"L2", "L3"}, 7: {"L2", "L3"}}  # fmt: skip
-# the word lists say "Basic Info" where the syllabus and the clips say "Basic Information"
-TOPIC_NAMES = {"Basic Information": "Basic Info"}
 # docs/listening.md 4.2: the question a format asks
 ASKS = {"spoken_mcq": ("promptZh", "spoken"), "teaching_mcq": ("promptEn",)}
 # docs/test-me.md §5.5: a note explains grammar, so it may name these at any level
@@ -437,7 +435,7 @@ class Checker:
             # listening.md 5.2: the level's own topics
             for topic in clip["topics"]:
                 macro = topic.split(":")[0]
-                known = TOPIC_NAMES.get(macro, macro) in self.topics.get(lv, set())
+                known = macro in self.topics.get(lv, set())
                 self.need(known, f"{cid}: {macro} is no topic of HSK {lv}")
             for n in clip["lines"]:
                 audio = clip["audio"]["lines"].get(str(n["id"]))

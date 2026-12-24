@@ -79,7 +79,7 @@ What the schema cannot say:
 - A `spoken_mcq` has `promptZh` and `spoken`, and its `examPart` is a part of its level whose items are a spoken question with printed options (HSK 1 L2 or L4, HSK 2 L3, HSK 3 L2 or L3). A `teaching_mcq` has `promptEn` and no `examPart`. A clip's `examPart` is one of the same parts, or `null`.
 - Every Chinese option has `pinyin` at HSK 1–2 and none has it from HSK 3. The options of a question differ (by picture where they have one).
 - The first line starts at 0 and each line starts where the one before ends. A line's recording is at most 0.1 s longer than its slot. The full recording ends within 0.5 s of the last `endSec`. `spoken.sec` is not less than the recording's length and less than 1.5 s above it.
-- Each clip has at least one word of its own level, and the first part of each topic is a topic of that level's word list (§5.2; the lists write `Basic Information` as `Basic Info`).
+- Each clip has at least one word of its own level, and the first part of each topic is a topic of that level's word list (§5.2).
 - A spoken question at HSK 1–3 has 3 options. A question has at least one evidence line; with several, the marked slice is in the line whose pinyin holds `evidenceQuotePy`.
 - Every recording is the one of its text in `assets/audio/README.md` or `r11/manifest.json`.
 

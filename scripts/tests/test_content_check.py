@@ -844,6 +844,7 @@ def test_a_character_is_in_the_file_of_its_handwriting_level(
         (put(L, 0, "id", value="hsk1-water"), "not the full recording"),
         (put(L, 0, "lines", 0, "startSec", value=0.5), "does not start where"),
         (put(L, 0, "topics", value=["Nonsense"]), "Nonsense is no topic of HSK 1"),
+        (put(L, 0, "topics", value=["Basic Information: Environment"]), "is no topic of HSK 1"),
         (put(L, 0, "topics", value=["Nature & Environment: Weather"]), "is no topic of HSK 1"),
     ],
 )  # fmt: skip
@@ -853,11 +854,3 @@ def test_recordings_times_and_topics(tmp_path: Path, change: Change, message: st
     change(docs)
     errors = run(tmp_path, docs)
     assert errors == [] if message is None else any(message in e for e in errors), errors
-
-
-def test_the_syllabus_name_of_a_topic_is_read(tmp_path: Path) -> None:
-    """docs/listening.md §5.2."""
-    docs = copy.deepcopy(GOOD)
-    docs["words/hsk1.json"][0]["topic"] = "Basic Info"
-    docs[L][0]["topics"] = ["Basic Information: Environment", "Daily Life"]
-    assert run(tmp_path, docs) == []
