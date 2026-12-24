@@ -82,6 +82,18 @@ test.each(["pause", "error"])(
   },
 );
 
+// The first hook hears of it before the element reports anything.
+test("playing moves on as soon as another clip is asked for", async () => {
+  const first = renderHook(useAudio);
+  const second = renderHook(useAudio);
+  await act(() => first.result.current.play("a.mp3"));
+  play.mockReturnValue(new Promise(() => undefined));
+  act(() => {
+    void second.result.current.play("b.mp3");
+  });
+  expect(first.result.current.playing).toBe(false);
+});
+
 test("an unmounted hook leaves no listener on the element", () => {
   const added = vi.spyOn(HTMLMediaElement.prototype, "addEventListener");
   const removed = vi.spyOn(HTMLMediaElement.prototype, "removeEventListener");

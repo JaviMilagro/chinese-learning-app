@@ -32,14 +32,23 @@ const fold = (text: string) =>
 const NOTES = /\[[^\]]*\]/g;
 const BETWEEN_HANZI = /(?<=\p{Script=Han})\s+(?=\p{Script=Han})/gu;
 
-// A query with no letter and no hanzi counts as empty, and an empty query
+// Each word is folded once, not on every key press.
+const searchable = new WeakMap<SearchableWord, ReturnType<typeof index>>();
+const index = (word: SearchableWord) => ({
+  hanzi: fold(word.word),
+  meanings: word.meanings.map((m) => fold(m.replace(NOTES, ""))),
+  keys: searchKey(word),
+});
+
+// A query with no letter, digit or hanzi counts as empty, and an empty query
 // matches every word. Tones in the query are ignored.
 export function matches(query: string, word: SearchableWord): boolean {
   const text = fold(query).trim().replace(BETWEEN_HANZI, "");
-  if (!/\p{L}/u.test(text)) return true;
-  if (fold(word.word).includes(text)) return true;
-  if (word.meanings.some((m) => fold(m.replace(NOTES, "")).includes(text)))
-    return true;
+  if (!/[\p{L}\p{N}]/u.test(text)) return true;
+  let found = searchable.get(word);
+  if (!found) searchable.set(word, (found = index(word)));
+  if (found.hanzi.includes(text)) return true;
+  if (found.meanings.some((m) => m.includes(text))) return true;
   const typed = compact(text).replaceAll("ü", "v");
-  return typed !== "" && searchKey(word).some((key) => key.includes(typed));
+  return typed !== "" && found.keys.some((key) => key.includes(typed));
 }
