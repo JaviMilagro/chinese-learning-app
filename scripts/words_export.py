@@ -9,7 +9,6 @@ Never edit the output.
 """
 
 import argparse
-import glob
 import itertools
 import json
 import re
@@ -51,6 +50,8 @@ NUMERALS = "零一二三四五六七八九十百千万"
 FILLER = {"a", "an", "the", "sth", "sb"}
 # Two glosses are nearly the same when this share of their words is common.
 NEAR = 0.75
+# A bracket says which sense is meant; it is not part of the answer.
+BRACKETS = re.compile(r"\(.*?\)")
 
 Card = dict[str, Any]
 
@@ -67,48 +68,28 @@ def lines(path: Path) -> list[str]:
 
 def sources() -> dict[int, list[Card]]:
     """The source cards by the level whose list shows them: later senses first, then list order."""
-    gen = ROOT / "data" / "vocab_gen"
-    made: dict[tuple[str, int], Card] = {}
-    for name in sorted(glob.glob(str(gen / "out" / "*.json"))):
-        for card in load(Path(name)):
-            made.setdefault((card["word"], card["level"]), card)
-    hand: dict[tuple[str, int], Card] = {}
-    found: dict[int, list[Card]] = {level: [] for level in LEVELS}
-    for card in load(gen / "existing.json"):
-        if card.get("newSenseAt"):
-            found[card["newSenseAt"]].append(card)
-        else:
-            hand[card["word"], card["level"]] = card
+    made, hand, senses = B.load_sources()
+    found = {}
     for level in LEVELS:
-        for entry in V.LISTS[level]:
-            key = (entry["word"], level)
-            found[level].append(hand.get(key) or made[key])
+        listed = [(entry["word"], level) for entry in V.LISTS[level]]
+        found[level] = senses[level] + [hand.get(key) or made[key] for key in listed]
     return found
 
 
 def clips() -> dict[str, str]:
     """Recorded text -> path under assets/audio/: round 11, then the older clips of the README."""
-    audio = ROOT / "assets" / "audio"
-    paths: dict[str, str] = {}
-    manifest = load(audio / "r11" / "manifest.json")
-    for clip in sorted(manifest):
-        paths.setdefault(manifest[clip], f"r11/{clip}.mp4")
-    readme = (audio / "README.md").read_text(encoding="utf-8")
-    for name, text in re.findall(r"^\| `([\w/-]+\.mp4)` \| Yun \| (.*?) \|", readme, re.M):
-        paths.setdefault(text, name)
+    paths = {text: f"r11/{clip}.mp4" for text, clip in B.recorded_clips().items()}
+    for name, voice, text, _ in readme_rows():
+        if voice == "Yun":
+            paths.setdefault(text, name)
     return paths
 
 
-def measure_word_pinyin(word: str, found: dict[int, list[Card]]) -> str:
-    """The pinyin of the word's own card, or the one reading of a character without a card (杯)."""
-    for level in LEVELS:
-        for card in found[level]:
-            if card["word"] == word and not card.get("newSenseAt"):
-                return str(card["pinyin"])
-    readings = sorted(V.CHARS.get(word, (0, set()))[1])
-    if len(readings) != 1:
-        raise SystemExit(f"measure word {word} has no card and no single reading")
-    return readings[0]
+def readme_rows() -> list[tuple[str, str, str, str]]:
+    """(file, voice, text, screens) of every clip in a table of assets/audio/README.md."""
+    readme = (ROOT / "assets" / "audio" / "README.md").read_text(encoding="utf-8")
+    cell = r" (.*?) \|"
+    return re.findall(rf"^\| `([\w/-]+\.mp4)` \|{cell}{cell}{cell}", readme, re.M)
 
 
 def rank_key(level: int, card: Card, order: int, core: set[str]) -> tuple[int, int, int, int, int]:
@@ -120,7 +101,9 @@ def rank_key(level: int, card: Card, order: int, core: set[str]) -> tuple[int, i
         for e in V.LISTS[lv]
         if (e["word"], e["pinyin"]) == (card["word"], card["pinyin"])
     )
-    is_core = card["pos"] in CORE_POS or card["word"] in core
+    is_core = card["pos"] in CORE_POS or bool(
+        core & {card["word"], f"{card['word']}|{card['pinyin']}"}
+    )
     group = 0 if is_core else 1 + TOPICS.index(card["topic"])
     frequency = entry["frequency"]
     number = (
@@ -132,8 +115,8 @@ def rank_key(level: int, card: Card, order: int, core: set[str]) -> tuple[int, i
 
 
 def core_words(level: int) -> set[str]:
-    """Tier 0 whatever the part of speech: modal verbs (grammar.json 能愿动词) and politeness."""
-    words = set(lines(REVIEWED / "politeness.txt"))
+    """Tier 0 whatever the part of speech: modals (grammar.json 能愿动词) and core words."""
+    words = set(lines(REVIEWED / "core_words.txt"))
     for item in load(ROOT / "data" / "hsk" / "2025" / "grammar.json"):
         if item.get("detail") == "能愿动词" and item["level"] == level:
             words.update(item["content"].split("、"))
@@ -159,7 +142,7 @@ def export_card(
         "meanings": card["meanings"],
         "gloss": "",
         "measureWords": [
-            {"word": m, "pinyin": measure_word_pinyin(m, found)} for m in card["measureWords"]
+            {"word": m, "pinyin": B.measure_word_pinyin(m, found)} for m in card["measureWords"]
         ],
         "parts": [{"char": p["c"], "pinyin": p["p"], "meaning": p["g"]} for p in card["parts"]],
         "example": {
@@ -242,7 +225,7 @@ def reviewed_synonyms(cards: list[Card]) -> list[list[str]]:
 
 
 def gloss_words(text: str) -> frozenset[str]:
-    plain = re.sub(r"\(.*?\)", " ", text.lower())
+    plain = BRACKETS.sub(" ", text.lower())
     return frozenset(re.findall(r"[a-z0-9']+", plain)) - FILLER
 
 
@@ -250,9 +233,7 @@ def nearly_same(a: str, b: str) -> bool:
     """One of the meanings (split at ; , / and "or") is the same, or most words are. Brackets
     do not count: "two (of something)" and "two (the number)" are the same answer."""
     split = r"[;,/]|\bor\b"
-    meanings = [
-        {gloss_words(p) for p in re.split(split, re.sub(r"\(.*?\)", " ", t))} for t in (a, b)
-    ]
+    meanings = [{gloss_words(p) for p in re.split(split, BRACKETS.sub(" ", t))} for t in (a, b)]
     x, y = gloss_words(a), gloss_words(b)
     share = len(x & y) / len(x | y) if x | y else 0.0
     return (
@@ -286,15 +267,11 @@ def released_errors(ids: Iterable[str], released: list[str], folder: str = "word
 
 def dropped_measure_words() -> list[str]:
     """The measure words of the sources that no exported card shows, with the reason."""
-    separable = B.separable_verbs()
     found = []
     for level, cards in sources().items():
         for src in cards:
-            kept = B.card_from(src, level, separable, set(), False)["measureWords"]
             for word in src.get("measureWords", []):
-                if word not in kept:
-                    above = V.word_level(word) > src["level"]
-                    reason = "above the card's level" if above else "the card is not a noun"
+                if reason := B.measure_word_drop(word, src):
                     found.append(f"HSK {level} {src['word']} {word}: {reason}")
     return found
 

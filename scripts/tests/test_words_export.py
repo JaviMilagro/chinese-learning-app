@@ -7,6 +7,7 @@ from typing import Any
 
 import pytest
 
+import vocab_build as B
 import vocab_check as V
 import words_export as W
 
@@ -43,19 +44,60 @@ def order_of(level: int, *words: str) -> list[str]:
     return [c["word"] for c in BUILT[level] if c["word"] in words]
 
 
-def test_tier_zero_comes_before_every_topic() -> None:
-    # 谢谢 (politeness), 能 (modal) and 吗 (particle) before 工作, a more frequent word than 谢谢
-    assert order_of(1, "工作", "吗", "谢谢", "能")[-1] == "工作"
+# The expected words below are typed from docs/vocabulary.md 3.2, not taken from the code.
+@pytest.mark.parametrize(
+    ("level", "word"),
+    [
+        (1, "那儿"),  # pronoun
+        (1, "一"),  # numeral
+        (1, "一下"),  # numeral with a measure word
+        (1, "中午"),  # time word
+        (1, "吗"),  # particle
+        (2, "虽然"),  # conjunction
+        (2, "还是"),  # adverb and conjunction
+        (1, "喂"),  # interjection
+        (1, "谢谢"),  # core word
+        (1, "能"),  # modal verb
+        (2, "可能"),  # modal verb of HSK 2
+    ],
+)
+def test_each_kind_of_tier_zero_comes_before_the_topics(level: int, word: str) -> None:
+    """vocabulary.md 3.2 "Tier 0 is every card whose pos is ...". 个 and 就 open the topics."""
+    first_of_the_topics = {1: "个", 2: "就"}[level]
+    assert order_of(level, word, first_of_the_topics) == [word, first_of_the_topics]
 
 
-def is_core(level: int, card: dict[str, Any]) -> bool:
-    return card["pos"] in W.CORE_POS or card["word"] in W.core_words(level)
+def test_topics_come_in_the_order_of_the_syllabus() -> None:
+    """vocabulary.md 3.2, Tier 1..K."""
+    # Basic Info, Daily Life, Education, Workplace
+    assert order_of(1, "工作", "对", "上", "个") == ["个", "上", "对", "工作"]
+    # Daily Life, Education, Workplace, Nature, Contemporary Society, Culture
+    wanted = ["中", "要求", "主要", "环境", "发展", "文化"]
+    assert order_of(3, *reversed(wanted)) == wanted
 
 
-def test_tier_zero_then_topics_in_the_syllabus_order() -> None:
-    for level in W.LEVELS:
-        groups = [0 if is_core(level, c) else 1 + W.TOPICS.index(c["topic"]) for c in BUILT[level]]
-        assert groups == sorted(groups)
+def test_a_higher_frequency_comes_first(monkeypatch: pytest.MonkeyPatch) -> None:
+    """vocabulary.md 3.2: by frequency, descending. The real lists are already in that order, so
+    two made-up entries are listed the other way round."""
+    entries = [
+        {"word": "甲", "pinyin": "jiǎ", "frequency": 5},
+        {"word": "乙", "pinyin": "yǐ", "frequency": 50},
+    ]
+    monkeypatch.setattr(V, "LISTS", {1: entries, 2: [], 3: []})
+    cards = [{**entry, "pos": "verb", "topic": "Daily Life"} for entry in entries]
+    keys = {c["word"]: W.rank_key(1, c, order, set()) for order, c in enumerate(cards)}
+    assert keys["乙"] < keys["甲"]
+
+
+def test_words_without_a_frequency_come_last_in_list_order() -> None:
+    """vocabulary.md 3.2: frequency 0 goes after the others; other ties follow the word list."""
+    assert order_of(1, "手机", "超市", "水", "面条儿") == ["水", "超市", "面条儿", "手机"]
+
+
+def test_the_words_a_sentence_needs_come_early() -> None:
+    ranks = {c["id"]: c["rank"] for c in BUILT[1]}
+    assert ranks["是|shì"] <= 15 and ranks["不|bù"] <= 15
+    assert max(ranks[i] for i in ("年|nián", "星期|xīngqī", "点|diǎn", "分钟|fēnzhōng")) < 130
 
 
 def test_numbers_without_a_frequency_go_by_value() -> None:
@@ -95,11 +137,7 @@ def test_released_ids(ids: list[str], released: list[str], wanted: list[str]) ->
     assert all(error.startswith(start) for error, start in zip(errors, wanted, strict=True))
 
 
-def test_no_measure_word_is_above_its_card() -> None:
-    for card in CARDS:
-        assert all(V.word_level(m["word"]) <= card["level"] for m in card["measureWords"]), card[
-            "id"
-        ]
+def test_measure_words_left_out_say_why() -> None:
     dropped = W.dropped_measure_words()
     assert "HSK 1 人 位: above the card's level" in dropped
     assert "HSK 3 复习 次: the card is not a noun" in dropped
@@ -110,11 +148,18 @@ def test_measure_words_follow_the_rule_of_the_document() -> None:
     section = (W.ROOT / "docs" / "vocabulary.md").read_text(encoding="utf-8")
     section = section.split("### 3.5")[1].split("Only concrete")[0]
     named: dict[str, int] = {}
+    stated: dict[int, list[str]] = {}
     for line in section.splitlines():
         if found := re.match(r"- \*\*HSK (\d)", line):
-            for group in re.findall(r"`([^`]*)`", line):
-                for word in group.split("、"):
-                    named.setdefault(word, int(found[1]))
+            level = int(found[1])
+            # the backticked runs that are words, not grammar ids or pinyin
+            runs = [r for r in re.findall(r"`([^`]*)`", line) if V.HAN.match(r)]
+            words = [word for run in runs for word in run.split("、")]
+            if level in B.NAMED_MEASURE_WORDS:
+                stated[level] = words
+            for word in words:
+                named.setdefault(word, level)
+    assert {lv: words.split() for lv, words in B.NAMED_MEASURE_WORDS.items()} == stated
     for card in CARDS:
         for measure in card["measureWords"]:
             word = measure["word"]
@@ -152,11 +197,19 @@ def test_no_two_cards_share_a_gloss_outside_a_group() -> None:
         ("here (northern)", "here", True),
         ("sorry, excuse me", "excuse me or pardon", True),
         ("the big red bus", "big red bus", True),
+        # only the filler words make these two the same
+        ("a teacher", "the teacher", True),
+        # only the brackets
+        ("two (of something)", "two (the number)", True),
+        # only the share of common words: four of five, and three of five
+        ("to pick up the phone", "to pick up the phone quickly", True),
+        ("to pick up", "to pick up the phone quickly", False),
         ("to go", "to go out", False),
         ("to come", "to go", False),
     ],
 )
 def test_nearly_the_same_gloss(a: str, b: str, same: bool) -> None:
+    """content.md "Word card"."""
     assert W.nearly_same(a, b) is same
 
 
@@ -189,3 +242,48 @@ def test_a_mistake_in_a_reviewed_file_stops_the_build(
     read = W.reviewed_glosses if name == "glosses.txt" else W.reviewed_synonyms
     with pytest.raises(SystemExit):
         read(cards)
+
+
+def test_a_character_level_alone_does_not_show_a_measure_word() -> None:
+    """vocabulary.md 3.5: 瓶 is named at HSK 3, though no word list has it."""
+    assert B.measure_word_level("瓶") == 3
+    assert V.word_level("啤") <= 3  # the character has a level, but is no word and is not named
+    assert B.measure_word_level("啤") == 9
+
+
+def test_say_separable_grammar_and_note_reach_the_export() -> None:
+    """content.md "Word card"."""
+    cards = {c["id"]: c for c in CARDS}
+    assert cards["长|cháng"]["say"] == "很长"
+    assert (cards["见面|jiànmiàn"]["separable"], cards["见面|jiànmiàn"]["grammarId"]) == (
+        True,
+        "G3-005",
+    )
+    assert cards["过去|guòqù@3"]["note"].startswith("Earlier at HSK 2:")
+
+
+def test_the_export_stops_on_a_released_id_that_changed(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """content.md rule 1."""
+    released = W.lines(W.REVIEWED / "released_ids.txt")
+    real = W.lines
+    changed = ["gone|gone", *released[1:]]
+    monkeypatch.setattr(W, "lines", lambda p: changed if p.name == "released_ids.txt" else real(p))
+    monkeypatch.setattr(W, "OUT", tmp_path)
+    monkeypatch.setattr("sys.argv", ["words_export.py"])
+    assert W.main() == 1
+    assert "gone|gone: released id is gone" in capsys.readouterr().err
+    assert not list(tmp_path.iterdir())
+
+
+def test_the_export_stops_on_two_cards_with_one_gloss(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """content.md "Word card". Without the groups, the grouped glosses collide."""
+    monkeypatch.setattr(W, "reviewed_synonyms", lambda cards: [])
+    monkeypatch.setattr(W, "OUT", tmp_path)
+    monkeypatch.setattr("sys.argv", ["words_export.py"])
+    assert W.main() == 1
+    assert "reword or group them" in capsys.readouterr().err
+    assert not list(tmp_path.iterdir())

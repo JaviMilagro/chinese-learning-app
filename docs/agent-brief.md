@@ -31,11 +31,12 @@ Study `design/Main.dc.html`, `design/Writing.dc.html`, `design/WritingTrace.dc.h
 - Fonts: Space Grotesk (titles), Inter (body), Noto Sans SC (Chinese UI), Ma Shan Zheng (decorative large characters).
 - Text `#2A2640`, secondary `#6B6680`, page background `#F6F5FB`, white cards with large radii (22-28px) and soft coloured shadows.
 - Each section keeps the colour of its Home tile:
-  - Writing: purple `#6A5AE0`, gradient `#F4F0FF -> #E4DCFF`
-  - Vocabulary: blue `#2F7CC4`, gradient `#EAF6FF -> #CFE6FA`
-  - Listening: green `#1F9E80` (text `#178067`), gradient `#EFFBF6 -> #CFF3E6`
-  - Test Me: orange `#E07A4B` (text `#C25A2C`), gradient `#FFF2EA -> #FFD9C6`
+  - Writing: purple `#6A5AE0` (text `#5B4FD9`), gradient `#F4F0FF -> #E4DCFF`
+  - Vocabulary: blue `#2F7CC4` (text `#1E5C99`), gradient `#EAF6FF -> #CFE6FA`
+  - Listening: green `#1F9E80` (text `#146E58`), gradient `#EFFBF6 -> #CFF3E6`
+  - Test Me: orange `#E07A4B` (text `#A8451B`), gradient `#FFF2EA -> #FFD9C6`
   - Talk To Me: purple/blue neural-orb style of the centre button in `Main.dc.html`
+- Secondary text sits on white, on the page colour or on the light end of a gradient, never on its dark end.
 - Header pattern: 44px round white back button on the left, section label and progress bar (see `WritingTrace.dc.html`).
 - Tap targets at least 44px. Every icon-only button has an `aria-label`. Contrast must stay readable.
 

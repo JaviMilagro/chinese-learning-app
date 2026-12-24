@@ -1,11 +1,10 @@
 """Build data/content/characters/ from the sources. The output is byte-identical on every system.
 
-Sources: the handwriting list of data/hsk/2025/characters.json, the cards of the prototypes
-(scripts/units/writing.js), the word cards of words_export.py for example words, sentences and
-recordings, and the reviewed files of scripts/characters/. Never edit the output.
+Sources: the handwriting list of data/hsk/2025/characters.json, the word cards of words_export.py
+for example words, sentences and recordings, and the reviewed files of scripts/characters/.
+Never edit the output.
 """
 
-import json
 import re
 import sys
 import unicodedata
@@ -23,20 +22,7 @@ Card = dict[str, Any]
 
 def listed() -> dict[str, Card]:
     """The handwriting characters of HSK 1-3, in the order of characters.json."""
-    return {c["char"]: c for c in V.CHARACTERS if c.get("handwriteLevel") in (1, *LEVELS)}
-
-
-def prototype_cards() -> dict[str, Card]:
-    """character -> the card the prototypes already have, in the fields of written_card()."""
-    unit = (W.ROOT / "scripts" / "units" / "writing.js").read_text(encoding="utf-8")
-    table = unit.split("// @unit WRITING_CHARS\n")[1].split("\n];")[0]
-    cards = {}
-    for line in table.splitlines():
-        if not line.strip().startswith("{"):
-            continue
-        c = json.loads(line.strip().rstrip(","))
-        cards[c["char"]] = c
-    return cards
+    return {c["char"]: c for c in V.CHARACTERS if c.get("handwriteLevel") in LEVELS}
 
 
 def split_pinyin(sentence: str, pinyin: str, position: int) -> tuple[str, str, str]:
@@ -68,9 +54,11 @@ def toneless(pinyin: str) -> str:
 
 def traced_clips() -> dict[str, str]:
     """character -> the clip the Trace screen plays (assets/audio/README.md)."""
-    readme = (W.ROOT / "assets" / "audio" / "README.md").read_text(encoding="utf-8")
-    rows = r"^\| `([\w/-]+\.mp4)` \| Yun \| (.) \| [^|]*WritingTrace"
-    return {char: name for name, char in re.findall(rows, readme, re.M)}
+    return {
+        text: name
+        for name, voice, text, screens in W.readme_rows()
+        if voice == "Yun" and len(text) == 1 and "WritingTrace" in screens
+    }
 
 
 class Words:
@@ -117,21 +105,27 @@ def written_card(line: str, words: Words) -> Card:
     if gapped.count("_") != 1 or char in rest:
         raise SystemExit(f"{char}: the sentence needs one gap and must not show the character")
     sentence = gapped.replace("_", char)
-    if len(fields) == 7:
-        said, english = fields[5:]
-    elif sentence in words.sentences:
+    if sentence in words.sentences:
+        if len(fields) == 7:
+            raise SystemExit(f"{char}: '{sentence}' is a word card's example; do not type it again")
         said, english = words.sentences[sentence]["pinyin"], words.sentences[sentence]["english"]
+    elif len(fields) == 7:
+        said, english = fields[5:]
     else:
         raise SystemExit(f"{char}: '{sentence}' is no word card's example; add pinyin and english")
     before_py, at, after_py = split_pinyin(sentence, said, gapped.index("_"))
     if at.lower() != pinyin:
         raise SystemExit(f"{char}: the sentence reads it {at}, the card {pinyin}")
     before, after = gapped.split("_")
+    example, _, phrase_pinyin = example.partition("=")
+    if phrase_pinyin and any(c["word"] == example for c in words.cards):
+        raise SystemExit(f"{char}: {example} is a word card; do not type its pinyin")
     return {
         "char": char,
         "pinyin": pinyin,
         "meaning": meaning,
         "exampleWord": example,
+        "examplePinyin": phrase_pinyin,
         "sentenceBefore": before,
         "sentenceAfter": after,
         "sentenceBeforePinyin": before_py,
@@ -143,9 +137,13 @@ def written_card(line: str, words: Words) -> Card:
 def export_card(card: Card, info: Card, words: Words) -> Card:
     """One card of shared/schemas/characters.schema.json."""
     char, pinyin = card["char"], card["pinyin"]
-    level = max(2, info["handwriteLevel"])
+    level = info["handwriteLevel"]
     example = card["exampleWord"]
-    said = card.get("examplePinyin") or words.pinyin_of(example, level, char, pinyin)
+    said = card["examplePinyin"]
+    if not said:
+        said = words.pinyin_of(example, level, char, pinyin)
+    elif syllable_in(example, said, char) not in (pinyin, toneless(pinyin)):
+        raise SystemExit(f"{char}: {example} {said} does not read it {pinyin}")
     sentence = card["sentenceBefore"] + char + card["sentenceAfter"]
     return {
         "char": char,
@@ -172,8 +170,7 @@ def build() -> dict[int, list[Card]]:
     """Every card by level."""
     words = Words()
     chars = listed()
-    prototypes = prototype_cards()
-    cards = {char: card for char, card in prototypes.items() if char in chars}
+    cards: dict[str, Card] = {}
     for line in W.lines(REVIEWED / "cards.txt"):
         new = written_card(line, words)
         if new["char"] in cards or new["char"] not in chars:
@@ -184,34 +181,63 @@ def build() -> dict[int, list[Card]]:
         raise SystemExit(f"cards.txt: no card for {missing}")
     built: dict[int, list[Card]] = {level: [] for level in LEVELS}
     for char, info in chars.items():
-        built[max(2, info["handwriteLevel"])].append(export_card(cards[char], info, words))
+        built[info["handwriteLevel"]].append(export_card(cards[char], info, words))
     return built
 
 
+def decompositions() -> dict[str, str]:
+    """character -> its ideographic description, from the extract of Make Me a Hanzi."""
+    rows = W.lines(REVIEWED / "mmah" / "decompositions.txt")
+    return dict(row.split("\t") for row in rows)
+
+
+def components(char: str, known: dict[str, str], whole: set[str]) -> set[str]:
+    """The character and every component visible in it. A `whole` character is not taken apart."""
+    found = {char}
+    if char not in whole:
+        for part in known.get(char, ""):
+            # not the layout marks (U+2FF0-U+2FFF) or the mark for an unknown part
+            if part != char and part != "？" and not "\u2ff0" <= part <= "\u2fff":
+                found |= components(part, known, whole)
+    return found
+
+
 def groups() -> dict[str, list[Any]]:
-    """groups.txt: component groups and look-alike pairs."""
+    """The component groups and look-alike pairs of groups.txt. The members of a component group
+    are every card that visibly has the component (docs/contracts/content.md)."""
     chars = listed()
+    known = decompositions()
+    missing = "".join(c for c in chars if c not in known)
+    if missing:
+        raise SystemExit(f"decompositions.txt: nothing for {missing}")
+    rows = [line.split() for line in W.lines(REVIEWED / "groups.txt")]
+    whole = {c for row in rows if row[0] == "!" for c in row[1:]}
+    parts = {c: components(c, known, whole) for c in chars}
     found: dict[str, list[Any]] = {"components": [], "lookalikes": []}
-    for line in W.lines(REVIEWED / "groups.txt"):
-        fields = line.split()
+    for fields in rows:
+        line = " ".join(fields)
+        if fields[0] == "!":
+            continue
         if fields[0] == "=" and len(fields) == 3:
-            found["lookalikes"].append(fields[1:])
-            members = fields[1:]
-        elif len(fields) >= 4:
-            component, pinyin, name, *members = fields
-            found["components"].append(
-                {
-                    "component": component,
-                    "name": name.replace("_", " "),
-                    "pinyin": pinyin,
-                    "chars": members,
-                }
-            )
-        else:
+            pair = fields[1:]
+            if set(pair) - set(chars) or pair[0] == pair[1]:
+                raise SystemExit(f"groups.txt: '{line}': two different characters of the cards")
+            found["lookalikes"].append(pair)
+            continue
+        if len(fields) != 3 or fields[0] == "=":
             raise SystemExit(f"groups.txt: cannot read '{line}'")
-        unknown = [c for c in members if c not in chars]
-        if unknown or len(set(members)) != len(members):
-            raise SystemExit(f"groups.txt: '{line}': {unknown or 'a character twice'}")
+        forms, pinyin, name = fields
+        members = [c for c in chars if parts[c] & set(forms.split("|"))]
+        if not members:
+            raise SystemExit(f"groups.txt: '{line}': no card has it")
+        found["components"].append(
+            {
+                "component": forms.split("|")[0],
+                "name": name.replace("_", " "),
+                "pinyin": pinyin,
+                "chars": members,
+            }
+        )
     return found
 
 
@@ -219,8 +245,7 @@ def render_groups(found: dict[str, list[Any]]) -> str:
     """One group or pair per line."""
     parts = []
     for key, items in found.items():
-        body = ",\n".join(json.dumps(item, ensure_ascii=False) for item in items)
-        parts.append(f'"{key}": [\n{body}\n]')
+        parts.append(f'"{key}": ' + W.render(items).rstrip("\n"))
     return "{\n" + ",\n".join(parts) + "\n}\n"
 
 
