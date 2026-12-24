@@ -376,14 +376,18 @@ test("the server's microseconds are sent back as they came", async () => {
   ]);
 });
 
-test("a level change shows before it is sent", async () => {
-  const result = await loaded();
-  server.state.down = true;
+const changesLevel = async (result: ReturnType<typeof app>) => {
   await act(() => setLevel(2));
   await waitFor(() => {
     expect(result.current.profile?.hskLevel).toBe(2);
   });
   expect(await unsent()).toHaveLength(1);
+};
+
+test("a level change shows before it is sent", async () => {
+  const result = await loaded();
+  server.state.down = true;
+  await changesLevel(result);
 });
 
 test("an unsent change keeps what the server would keep", async () => {
@@ -574,11 +578,7 @@ test("opened offline with an expired token, the learner studies on", async () =>
     vi.useRealTimers();
   }
   expect(result.current.profile?.name).toBe("Ana");
-  await act(() => setLevel(2));
-  await waitFor(() => {
-    expect(result.current.profile?.hskLevel).toBe(2);
-  });
-  expect(await unsent()).toHaveLength(1);
+  await changesLevel(result);
 }, 30_000);
 
 test("the session is renewed and the queue sent without a reload", async () => {
