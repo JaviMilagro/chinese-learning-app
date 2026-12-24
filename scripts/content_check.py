@@ -31,7 +31,7 @@ EXPECTED: dict[str, int] = {
     "words/hsk1.json": 300,
     "words/hsk2.json": 197,
     "words/hsk3.json": 498,
-    "words/synonyms.json": 270,
+    "words/synonyms.json": 271,
 }
 
 # A character's dictionary reading where the word lists carry only its neutral one (子 as a
