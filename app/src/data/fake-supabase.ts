@@ -3,6 +3,7 @@
 // touches that user's rows. Used by tests only.
 
 import "fake-indexeddb/auto";
+import { createHash } from "node:crypto";
 import { locks } from "node:worker_threads";
 import { vi } from "vitest";
 import type { ProfileRow, ReviewRow, UpdateRow } from "./rows";
@@ -70,7 +71,11 @@ export function fakeSupabase() {
   const items = new Map<string, Map<string, ReviewRow>>();
   const calls: Call[] = [];
   // Sign-in links asked for, with the address each brings the learner back to.
-  const emails: { email: string; returnTo: string | null }[] = [];
+  const emails: {
+    email: string;
+    returnTo: string | null;
+    challenge: string;
+  }[] = [];
   // Tokens whose session the server was told to end.
   const ended: string[] = [];
   // `down`: the database cannot be reached. `portal`: a Wi-Fi login page
@@ -83,6 +88,8 @@ export function fakeSupabase() {
     revoked: false,
     // Why a sign-in link is refused: a status and an error code.
     noLink: null as { status: number; code: string } | null,
+    // The status with which the exchange of a code fails.
+    noExchange: 0,
     // The server holds its answer to a sign-out, or to a link, until this ends.
     logoutHeld: null as Promise<void> | null,
     linkHeld: null as Promise<void> | null,
@@ -285,16 +292,24 @@ export function fakeSupabase() {
         headers: { "Content-Type": "text/html" },
       });
     const userId = subject(request);
-    // The second step of PKCE. The stand-in's codes name their user.
+    // The second step of PKCE. The stand-in's codes name their user and, after a
+    // dot, the challenge their verifier has to match.
     if (url.searchParams.get("grant_type") === "pkce") {
       const sent = (await request.json()) as {
         auth_code: string;
         code_verifier: string;
       };
-      const user = sent.auth_code.replace(/^code-/, "");
-      return sent.code_verifier
+      if (state.noExchange)
+        return failure("unexpected_failure", "no", state.noExchange);
+      const [user = "", challenge] = sent.auth_code
+        .replace(/^code-/, "")
+        .split(".");
+      const hashed = createHash("sha256")
+        .update(sent.code_verifier)
+        .digest("base64url");
+      return !challenge || challenge === hashed
         ? Response.json(session(user))
-        : failure("validation_failed", "no code verifier");
+        : failure("bad_code_verifier", "wrong code verifier");
     }
     if (url.pathname === "/auth/v1/token") {
       if (state.revoked)
@@ -310,8 +325,15 @@ export function fakeSupabase() {
         const { status, code } = state.noLink;
         return Response.json({ code, error_code: code, msg: code }, { status });
       }
-      const { email } = (await request.json()) as { email: string };
-      emails.push({ email, returnTo: url.searchParams.get("redirect_to") });
+      const sent = (await request.json()) as {
+        email: string;
+        code_challenge: string;
+      };
+      emails.push({
+        email: sent.email,
+        returnTo: url.searchParams.get("redirect_to"),
+        challenge: sent.code_challenge,
+      });
       return Response.json({});
     }
     if (url.pathname === "/auth/v1/logout") {

@@ -3,7 +3,7 @@
 import { useEffect, useState, type SubmitEvent } from "react";
 import { Link, Navigate } from "react-router";
 import {
-  codeWasRefused,
+  codeProblem,
   sendSignInLink,
   signInProblem,
   signInWithGoogle,
@@ -20,8 +20,12 @@ const PROBLEMS = {
     "Google sign-in was cancelled. Try again or use an email sign-in link.",
   failed: "Sign-in did not work. Try again.",
 };
-const ELSEWHERE =
-  "Open the link in the same browser you asked from, or enter your email for a fresh one.";
+const CODE_PROBLEMS = {
+  elsewhere:
+    "Open the link in the same browser you asked from, or enter your email for a fresh one.",
+  unavailable:
+    "Sign-in could not be completed. Check your connection and enter your email for a fresh link.",
+};
 const NOT_SENT = {
   "too-many": "Too many links have been asked for. Wait a while and try again.",
   "bad-address": "That email address was not accepted. Check it and try again.",
@@ -60,8 +64,8 @@ function Form({
   const heading = useScreenHeading("Sign in");
 
   useEffect(() => {
-    void codeWasRefused(location.href).then((refused) => {
-      if (refused) say(ELSEWHERE);
+    void codeProblem(location.href).then((found) => {
+      if (found) say(CODE_PROBLEMS[found]);
     });
   }, [say]);
 
@@ -125,6 +129,21 @@ function Form({
   );
 }
 
+// A bad link opened while signed in is still explained.
+function BadLink({ problem }: { problem: string }) {
+  const [message] = useMessage(problem);
+  const heading = useScreenHeading("Sign-in link");
+  return (
+    <div className={styles.screen}>
+      <h1 ref={heading} tabIndex={-1}>
+        Sign-in link
+      </h1>
+      {message}
+      <Link to="/">Continue to the app</Link>
+    </div>
+  );
+}
+
 export function SignIn() {
   const userId = useUserId();
   const [sentTo, setSentTo] = useState<string | null>(null);
@@ -133,17 +152,12 @@ export function SignIn() {
     return found && PROBLEMS[found];
   });
 
-  if (userId !== null) {
-    // A bad link opened while signed in is still explained.
+  if (userId !== null)
     return problem ? (
-      <div className={styles.screen}>
-        <p role="alert">{problem}</p>
-        <Link to="/">Continue to the app</Link>
-      </div>
+      <BadLink problem={problem} />
     ) : (
       <Navigate to="/" replace />
     );
-  }
   if (sentTo !== null)
     return (
       <Sent

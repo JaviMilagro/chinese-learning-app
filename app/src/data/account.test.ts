@@ -5,7 +5,7 @@ import { act } from "@testing-library/react";
 import { expect, test, vi } from "vitest";
 import { onboarded, stored, setUpShell } from "./test-shell";
 import {
-  codeWasRefused,
+  codeProblem,
   completeOnboarding,
   countUnsaved,
   sendSignInLink,
@@ -17,7 +17,7 @@ import {
 import { signIn } from "./fake-supabase";
 import { setLevel } from "./functions";
 import { currentLearner, currentView } from "./learner";
-import { storedUserId } from "./supabase";
+import { SESSION_KEY, storedUserId } from "./supabase";
 
 const shell = setUpShell("account");
 
@@ -73,6 +73,31 @@ test("onboarding gives up on a request that hangs", async () => {
   const limit = vi.spyOn(AbortSignal, "timeout").mockReturnValue(given.signal);
   await expect(completeOnboarding("Ana", 1)).rejects.toThrow();
   expect(limit).toHaveBeenCalledWith(TIMEOUT_MS);
+});
+
+// docs/contracts/app.md, Offline: signing out wipes the learner's data.
+const leftToWipe = (id: string) => {
+  localStorage.setItem("chinese-learning-app.wipe", JSON.stringify([id]));
+};
+
+test("old data is wiped before its learner is opened again", async () => {
+  await signedIn();
+  shell.server.state.down = true;
+  await act(() => setLevel(3));
+  localStorage.removeItem(SESSION_KEY);
+  act(() => {
+    dispatchEvent(new StorageEvent("storage", { key: SESSION_KEY }));
+  });
+  leftToWipe(shell.me);
+  await act(() => signIn(shell.client, shell.me));
+  expect(await countUnsaved()).toBe(0);
+});
+
+test("a wipe that cannot finish holds up no other learner", async () => {
+  leftToWipe("someone-else");
+  vi.spyOn(indexedDB, "deleteDatabase").mockReturnValue({} as IDBOpenDBRequest);
+  shell.restart();
+  await signedIn();
 });
 
 // docs/contracts/app.md, Offline: the name is the one table write.
@@ -174,24 +199,88 @@ test.each(["signed in", "signed out"])(
   },
 );
 
-test("an email link comes back to the sign-in screen and signs in", async () => {
-  expect(await sendSignInLink("test@example.com")).toBe("sent");
-  expect(shell.server.emails).toEqual([
-    { email: "test@example.com", returnTo: `${location.origin}/sign-in` },
-  ]);
-  history.replaceState(null, "", `/sign-in?code=code-${shell.me}`);
+// Asks for a link, and gives the address that opening it leads to.
+const linkFor = async (email: string) => {
+  expect(await sendSignInLink(email)).toBe("sent");
+  const { returnTo, challenge } = shell.server.emails.at(-1) ?? {};
+  return `${String(returnTo)}&code=code-${shell.me}.${String(challenge)}`;
+};
+const openLink = async (address: string) => {
+  history.replaceState(null, "", address);
   shell.restart();
-  expect(await codeWasRefused(location.href)).toBe(false);
+  return codeProblem(location.href);
+};
+
+test("an email link comes back to the sign-in screen and signs in", async () => {
+  const link = await linkFor("test@example.com");
+  expect(link).toContain(`${location.origin}/sign-in?sb_flow_id=`);
+  expect(await openLink(link)).toBeNull();
+  expect(storedUserId()).toBe(shell.me);
+});
+
+// docs/account.md, edge cases: asking again must not spoil the first link.
+test.each([
+  [
+    "a second request refused",
+    async () => {
+      shell.server.state.noLink = { status: 429, code: "over_limit" };
+      expect(await sendSignInLink("test@example.com")).toBe("too-many");
+    },
+  ],
+  [
+    "a second request dropped",
+    async () => {
+      shell.server.state.offline = true;
+      expect(await sendSignInLink("test@example.com")).toBe("failed");
+    },
+  ],
+  [
+    "Google cancelled",
+    async () => {
+      await shell.client.auth.signInWithOAuth({
+        provider: "google",
+        options: { skipBrowserRedirect: true },
+      });
+    },
+  ],
+  [
+    "a stranger's code",
+    async () => {
+      expect(await openLink("/sign-in?code=code-stranger.x")).toBe("elsewhere");
+    },
+  ],
+  [
+    "a stranger's code and flow",
+    async () => {
+      const flow = "0".repeat(32);
+      expect(
+        await openLink(`/sign-in?sb_flow_id=${flow}&code=code-stranger.x`),
+      ).toBe("elsewhere");
+    },
+  ],
+])("the first link still works after %s", async (_, meanwhile) => {
+  const link = await linkFor("test@example.com");
+  await meanwhile();
+  Object.assign(shell.server.state, { noLink: null, offline: false });
+  expect(await openLink(link)).toBeNull();
   expect(storedUserId()).toBe(shell.me);
 });
 
 test("a link opened in another browser does not sign in", async () => {
-  history.replaceState(null, "", `/sign-in?code=code-${shell.me}`);
-  shell.restart();
-  expect(await codeWasRefused(location.href)).toBe(true);
+  const address = `${location.origin}/sign-in?code=code-${shell.me}`;
+  expect(await openLink(address)).toBe("elsewhere");
   expect(storedUserId()).toBeNull();
-  expect(await codeWasRefused(`${location.origin}/sign-in`)).toBe(false);
+  expect(await codeProblem(`${location.origin}/sign-in`)).toBeNull();
 });
+
+test.each([500, 503])(
+  "a code that could not be exchanged (%i) is not blamed on the browser",
+  async (status) => {
+    const link = await linkFor("test@example.com");
+    shell.server.state.noExchange = status;
+    expect(await openLink(link)).toBe("unavailable");
+  },
+);
 
 test.each([
   [429, "over_email_send_rate_limit", "too-many"],

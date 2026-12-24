@@ -70,9 +70,13 @@ test("signing out with unsent changes warns first", async () => {
   await act(() => setLevel(3));
   click("Sign out");
   await says(/1 change has not been saved/);
-  expect(document.activeElement).toHaveTextContent("Stay signed in");
+  await vi.waitFor(() => {
+    expect(document.activeElement).toHaveTextContent("Stay signed in");
+  });
   click("Stay signed in");
-  expect(document.activeElement).toHaveTextContent("Sign out");
+  expect(document.activeElement).toBe(
+    screen.getByRole("button", { name: "Sign out" }),
+  );
 
   await act(() => setLevel(1));
   click("Sign out");
@@ -98,13 +102,30 @@ test("a refused change is listed, in words, until dismissed", async () => {
   await list();
   const { outbox } = await currentLearner();
   await act(() => outbox.add({ fn: "set_level", args: { p_level: 4 } }));
-  expect(await screen.findByRole("listitem", { name: "" })).toBeTruthy();
   await says(/Change of level/);
   expect(document.body).not.toHaveTextContent("level_not_available");
-  click("Dismiss");
+  await act(() => outbox.add({ fn: "set_level", args: { p_level: 5 } }));
   await vi.waitFor(() => {
-    expect(screen.queryByRole("button", { name: "Dismiss" })).toBeNull();
+    expect(screen.getAllByRole("button", { name: "Dismiss" })).toHaveLength(2);
   });
+  const dismiss = async (left: number) => {
+    const [first] = screen.getAllByRole("button", { name: "Dismiss" });
+    fireEvent.click(first as HTMLElement);
+    await vi.waitFor(() => {
+      expect(screen.queryAllByRole("button", { name: "Dismiss" })).toHaveLength(
+        left,
+      );
+    });
+  };
+  // docs/contracts/app.md, Screens: the focus is never left on nothing.
+  await dismiss(1);
+  expect(document.activeElement).toHaveTextContent(
+    "Changes the server refused",
+  );
+  await dismiss(0);
+  expect(document.activeElement).toBe(
+    screen.getByRole("heading", { level: 1 }),
+  );
 });
 
 test("a long wait offers a way out", async () => {

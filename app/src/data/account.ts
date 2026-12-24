@@ -126,12 +126,19 @@ export function signInProblem(
   return params.get("error") === "access_denied" ? "cancelled" : "failed";
 }
 
-// Whether the address has a sign-in code that this browser could not use: the
-// link was asked for somewhere else, or the code is spent.
-export async function codeWasRefused(address: string): Promise<boolean> {
-  if (!new URL(address).searchParams.has("code")) return false;
-  await currentClient().auth.initialize();
-  return storedUserId() === null;
+// Why the sign-in code in the address did not sign in, if it did not.
+// "elsewhere": it was asked for in another browser, or it is spent.
+// "unavailable": the server could not be reached to exchange it.
+export async function codeProblem(
+  address: string,
+): Promise<"elsewhere" | "unavailable" | null> {
+  if (!new URL(address).searchParams.has("code")) return null;
+  const { error } = await currentClient().auth.initialize();
+  if (storedUserId() !== null) return null;
+  return error &&
+    (error.name === "AuthRetryableFetchError" || Number(error.status) >= 500)
+    ? "unavailable"
+    : "elsewhere";
 }
 
 // How many changes signing out would lose: those not sent yet, and those the

@@ -4,7 +4,7 @@ How the parts of `app/` meet. `docs/code-standards.md` says what each shared mod
 
 ## Routes
 
-Each feature exports its routes from `features/<name>/routes.tsx`; App core's `routes.tsx` only joins them, so features never edit it. State that names an item is in the URL, which replaces the prototypes' `readSession` keys.
+Each feature exports its routes from `features/<name>/routes.tsx`; App core's `routes.tsx` only joins them, so features never edit it. State that names an item is in the URL, which replaces the prototypes' `readSession` keys. What else another part of the app may use from a feature, it exports from `features/<name>/index.ts`.
 
 These are the only paths another feature may link to. Everything below them is private to its feature.
 
@@ -31,7 +31,7 @@ The only code that talks to Supabase or the backend. App core writes them; a fea
 |---|---|---|
 | `useProfile()` | Name, `hskLevel`, `highestUnlockedLevel`, `onboarded` | all |
 | `setLevel(level)` | Changes the app-wide level | every level picker |
-| `signInWithGoogle()`, `sendSignInLink(email)`, `signInProblem(address)`, `codeWasRefused(address)` | Sign-in (`data/account.ts`) | Account |
+| `signInWithGoogle()`, `sendSignInLink(email)`, `signInProblem(address)`, `codeProblem(address)` | Sign-in (`data/account.ts`) | Account |
 | `completeOnboarding(name, level)` | Name and first level. Needs a connection; not queued | Account |
 | `countUnsaved()`, `signOut()` | Signs this device out and removes what it kept; ask for the count first | Account |
 | `useRefused()`, `dismissRefused(id)` | Changes the server refused | Account |

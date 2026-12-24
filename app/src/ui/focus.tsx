@@ -15,7 +15,9 @@ export function useScreenHeading(title: string) {
   const heading = useRef<HTMLHeadingElement>(null);
   useEffect(() => {
     document.title = `${title} · Learn Chinese`;
-    heading.current?.focus();
+    // A message that came with the screen keeps the focus, so that it is read.
+    if (!document.activeElement?.matches('[role="alert"]'))
+      heading.current?.focus();
   }, [title]);
   return heading;
 }

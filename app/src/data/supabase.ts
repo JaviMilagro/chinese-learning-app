@@ -98,7 +98,14 @@ export function createSupabase() {
   dropTokens();
   return createClient(String(url), String(key), {
     // With PKCE a sign-in link works only in the browser that asked for it.
-    auth: { storageKey: SESSION_KEY, flowType: "pkce" },
+    auth: {
+      storageKey: SESSION_KEY,
+      flowType: "pkce",
+      // Each link and each try at Google keeps its own code verifier, named in
+      // the address it comes back to. With a single one, asking again and being
+      // refused, or cancelling Google, threw away the first link's.
+      experimental: { appendPkceFlowIdToRedirects: true },
+    },
     global: { fetch: checkedFetch },
   });
 }

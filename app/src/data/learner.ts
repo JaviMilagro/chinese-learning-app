@@ -21,12 +21,11 @@ const WIPE_KEY = "chinese-learning-app.wipe";
 const toWipe = () =>
   JSON.parse(localStorage.getItem(WIPE_KEY) ?? "[]") as string[];
 
-async function finishWipes() {
-  for (const id of toWipe()) {
-    await deleteOutbox(id);
-    const left = toWipe().filter((other) => other !== id);
-    localStorage.setItem(WIPE_KEY, JSON.stringify(left));
-  }
+// Each learner's on its own: one that cannot finish holds up nobody else.
+async function wipe(id: string) {
+  await deleteOutbox(id);
+  const left = toWipe().filter((other) => other !== id);
+  localStorage.setItem(WIPE_KEY, JSON.stringify(left));
 }
 
 function show(next: View) {
@@ -36,7 +35,7 @@ function show(next: View) {
 
 async function start(client: Client, id: string) {
   // Before this learner's data is opened again.
-  await finishWipes();
+  if (toWipe().includes(id)) await wipe(id);
   const outbox = await openOutbox(id, sender(client));
   const reload = async () => {
     const { unsent, ...saved } = (await outbox.snapshot()) as Snapshot;
@@ -91,7 +90,7 @@ function follow(next: string | null) {
 // Opens and closes the learner as people sign in and out, also in another tab.
 export function followSession(followed: Client): () => void {
   client = followed;
-  void finishWipes();
+  for (const id of toWipe()) void wipe(id);
   // What is kept on the device says who is signed in. No session from the
   // library is not always signed out: one that could not be renewed, offline
   // perhaps, is still kept, so the learner carries on and their writes wait for
@@ -122,11 +121,12 @@ export function followSession(followed: Client): () => void {
 // Ends the session on this device and removes what it kept, waiting for nothing
 // but the device itself.
 export async function forgetLearner(): Promise<void> {
-  if (userId === null) return;
-  localStorage.setItem(WIPE_KEY, JSON.stringify([...toWipe(), userId]));
+  const id = userId;
+  if (id === null) return;
+  localStorage.setItem(WIPE_KEY, JSON.stringify([...toWipe(), id]));
   localStorage.removeItem(SESSION_KEY);
   follow(null);
-  await finishWipes();
+  await wipe(id);
 }
 
 // The client of the session being followed: there is one for the whole app.
