@@ -1,7 +1,7 @@
 # One card per line: char | pinyin | meaning | example word | sentence with _ for the character
 # A sentence that is not a word card's example also has: | pinyin of the whole sentence | english
-# The example word is the word of our lists that shows the reading. Written and reviewed by hand;
-# scripts/characters_export.py only reads it. The other 37 cards are in scripts/units/writing.js.
+# The example word is the word of our lists that shows the reading. A phrase that is no word card
+# is written phrase=pinyin. Written and reviewed by hand; scripts/characters_export.py only reads it.
 爸 | bà | dad | 爸爸 | _爸每天早上喝一杯茶。 | Bàba měi tiān zǎoshang hē yì bēi chá. | Dad drinks a cup of tea every morning.
 百 | bǎi | hundred | 百 | 这件衣服三_块。
 半 | bàn | half | 半 | 现在是八点_。
@@ -12,15 +12,15 @@
 大 | dà | big | 大 | 你家的狗真_！
 的 | de | possessive particle | 的 | 这是我妈妈_手机。
 点 | diǎn | dot; o'clock | 点 | 现在几_？
-对 | duì | correct; to | 对 | 跑步_身体很好。 | Pǎobù duì shēntǐ hěn hǎo. | Running is very good for your health.
+对 | duì | correct; to | 对 | 跑步_身体很好。
 多 | duō | many, much | 多 | 你们学校有_少学生？
-二 | èr | two | 二 | 我们班有十_个学生。 | Wǒmen bān yǒu shí'èr gè xuésheng. | There are twelve students in our class.
+二 | èr | two | 二 | 我们班有十_个学生。 | Wǒmen bān yǒu shí'èr gè xuéshēng. | There are twelve students in our class.
 分 | fēn | minute; divide | 分钟 | 火车五_钟后开。
 哥 | gē | older brother | 哥哥 | 我_哥是大学生。 | Wǒ gēge shì dàxuéshēng. | My older brother is a university student.
-个 | gè | general measure word | 个 | 桌子上有三_苹果。 | Zhuōzi shang yǒu sān gè píngguǒ. | There are three apples on the table.
+个 | gè | general measure word | 个 | 桌子上有三_苹果。
 工 | gōng | work | 工作 | 我爸爸在医院_作。
 国 | guó | country | 国 | 中_的饺子很好吃。
-还 | hái | still; or | 还 | 他_在睡觉。
+还 | hái | still; also | 还 | 他_在睡觉。
 汉 | hàn | Chinese (language) | 汉语 | 你学了几年_语？
 和 | hé | and | 和 | 我_妹妹都喜欢猫。
 很 | hěn | very | 很 | 今天外边_冷。
@@ -30,7 +30,7 @@
 姐 | jiě | older sister | 姐姐 | 我_姐在医院工作。 | Wǒ jiějie zài yīyuàn gōngzuò. | My older sister works in a hospital.
 今 | jīn | today, this (year) | 今天 | _天是星期五。
 九 | jiǔ | nine | 九 | 我早上_点上班。
-来 | lái | come | 来 | 小王今天不_上班。 | Xiǎo Wáng jīntiān bù lái shàngbān. | Xiao Wang is not coming to work today.
+来 | lái | come | 来 | 小王今天不_上班。
 了 | le | particle: done or changed | 了 | 这边人太多_。
 两 | liǎng | two (of something) | 两 | 我家有_只狗。
 六 | liù | six | 六 | 我晚上_点回家。
@@ -40,14 +40,14 @@
 没 | méi | not (have) | 没有 | 家里_有牛奶了。
 们 | men | plural ending | 我们 | 你_几点下课？
 名 | míng | name | 名字 | 你的_字真好听！
-那 | nà | that | 那个 | _个人是我哥哥。 | Nàge rén shì wǒ gēge. | That person is my older brother.
+那 | nà | that | 那个 | _个人是我哥哥。
 男 | nán | male | 男朋友 | 这个大学的_学生很多。
 你 | nǐ | you | 你 | _住在哪儿？
 年 | nián | year | 今年 | 我在中国住了两_。
 七 | qī | seven | 七 | 我早上_点起床。
 去 | qù | go | 去 | 星期六我们_看电影。
 三 | sān | three | 三 | 他们家有_个孩子。
-上 | shàng | go to; on | 上学 | 你几点去_学？ | Nǐ jǐ diǎn qù shàngxué? | What time do you go to school?
+上 | shàng | up; on; to go to | 上学 | 你几点去_学？
 少 | shǎo | few | 少 | 今天商店里人很_。
 什 | shén | used in "what" | 什么 | 你晚饭想吃_么？
 生 | shēng | be born; student | 学生 | 他们都是大学_。
@@ -148,7 +148,7 @@
 空 | kōng | air; empty | 空调 | 太热了，把_调打开吧。
 哭 | kū | cry | 哭 | 小妹妹找不到妈妈，_了起来。
 礼 | lǐ | gift; courtesy | 礼物 | 这是我送给你的生日_物，希望你喜欢。
-李 | lǐ | plum; surname Li | 行李 | 小_会说两门外语。 | Xiǎo Lǐ huì shuō liǎng mén wàiyǔ. | Xiao Li speaks two foreign languages.
+李 | lǐ | plum; surname Li | 行李 | 小_会说两门外语。
 凉 | liáng | cool | 凉快 | 下雨以后，天气_快多了。
 马 | mǎ | horse | 马 | _是一种很聪明的动物。
 毛 | máo | hair; ten cents | 毛 | 一个苹果三块五_钱。
@@ -215,3 +215,40 @@
 主 | zhǔ | main | 主要 | 这次会议的_要问题是什么？
 助 | zhù | help | 帮助 | 小李经常帮_新同事解决问题。
 总 | zǒng | always; general | 总是 | 他_是第一个到办公室。
+学 | xué | study, learn | 学习 | 我_写汉字。 | Wǒ xué xiě Hànzì. | I am learning to write Chinese characters.
+写 | xiě | write | 写汉字=xiě Hànzì | 我学_汉字。 | Wǒ xué xiě Hànzì. | I am learning to write Chinese characters.
+说 | shuō | speak, say | 说话 | 他_汉语。 | Tā shuō Hànyǔ. | He speaks Chinese.
+好 | hǎo | good, well | 你好 | 今天天气很_。 | Jīntiān tiānqì hěn hǎo. | The weather is very good today.
+人 | rén | person | 家人 | 我家有八口_。 | Wǒ jiā yǒu bā kǒu rén. | There are eight people in my family.
+八 | bā | eight | 八口人=bā kǒu rén | 我家有_口人。 | Wǒ jiā yǒu bā kǒu rén. | There are eight people in my family.
+几 | jǐ | how many | 几岁=jǐ suì | 女儿_岁了？ | Nǚ'ér jǐ suì le? | How old is your daughter?
+儿 | ér | child | 女儿 | 女_几岁了？ | Nǚ'ér jǐ suì le? | How old is your daughter?
+日 | rì | sun, day | 星期日 | 星期_我看书。 | Xīngqīrì wǒ kàn shū. | On Sunday I read books.
+口 | kǒu | mouth, measure word | 八口人=bā kǒu rén | 我家有八_人。 | Wǒ jiā yǒu bā kǒu rén. | There are eight people in my family.
+叫 | jiào | call, be called | 叫什么=jiào shénme | 你_什么名字？
+可 | kě | may, can | 可以 | 我_以叫他吗？ | Wǒ kěyǐ jiào tā ma? | May I call him?
+女 | nǚ | female, woman | 女儿 | _儿几岁了？ | Nǚ'ér jǐ suì le? | How old is your daughter?
+家 | jiā | home, family | 家人 | 我_有八口人。 | Wǒ jiā yǒu bā kǒu rén. | There are eight people in my family.
+字 | zì | character | 汉字 | 我学写汉_。 | Wǒ xué xiě Hànzì. | I am learning to write Chinese characters.
+比 | bǐ | compare | 比他高=bǐ tā gāo | 这个_那个长。 | Zhège bǐ nàge cháng. | This is longer than that one.
+地 | de | -ly (adverb ending) | 高兴地=gāoxìng de | 他高兴_走过去。 | Tā gāoxìng de zǒu guòqù. | He walked over happily.
+过 | guò | pass, cross | 过去 | 他高兴地走_去。 | Tā gāoxìng de zǒu guòqù. | He walked over happily.
+为 | wèi | for, because | 因为 | 因_下雨，我没去。 | Yīnwèi xià yǔ, wǒ méi qù. | Because it was raining, I didn't go.
+长 | cháng | long | 很长=hěn cháng | 这个比那个_。 | Zhège bǐ nàge cháng. | This is longer than that one.
+爱 | ài | love, like | 爱好 | 我_我的家。 | Wǒ ài wǒ de jiā. | I love my home.
+选 | xuǎn | choose, pick | 选择 | 请_择一个地方。 | Qǐng xuǎnzé yí gè dìfang. | Please choose a place.
+答 | dá | answer, reply | 回答 | 请练习回_。 | Qǐng liànxí huídá. | Please practise answering.
+练 | liàn | practice, train | 练习 | 请_习回答。 | Qǐng liànxí huídá. | Please practise answering.
+安 | ān | safe, calm | 安静 | 这里很_静。 | Zhèlǐ hěn ānjìng. | It is very quiet here.
+定 | dìng | fix, decide | 决定 | 我决_明天去。 | Wǒ juédìng míngtiān qù. | I have decided to go tomorrow.
+变 | biàn | change | 变化 | 这里_化很大。 | Zhèlǐ biànhuà hěn dà. | Things have changed a lot here.
+化 | huà | transform | 变化 | 这里变_很大。 | Zhèlǐ biànhuà hěn dà. | Things have changed a lot here.
+心 | xīn | heart, mind | 小心 | 你必须小_。 | Nǐ bìxū xiǎoxīn. | You must be careful.
+必 | bì | must, surely | 必须 | 你_须小心。 | Nǐ bìxū xiǎoxīn. | You must be careful.
+力 | lì | power, force | 努力 | 努_想办法。 | Nǔlì xiǎng bànfǎ. | Work hard to find a way.
+办 | bàn | handle, do | 办法 | 努力想_法。 | Nǔlì xiǎng bànfǎ. | Work hard to find a way.
+目 | mù | eye, item | 节目 | 这个节_很好。 | Zhège jiémù hěn hǎo. | This programme is very good.
+海 | hǎi | sea, ocean | 看海=kàn hǎi | _比河大。 | Hǎi bǐ hé dà. | The sea is bigger than a river.
+河 | hé | river | 一条河=yì tiáo hé | 海比_大。 | Hǎi bǐ hé dà. | The sea is bigger than a river.
+法 | fǎ | method, law | 办法 | 努力想办_。 | Nǔlì xiǎng bànfǎ. | Work hard to find a way.
+纸 | zhǐ | paper | 报纸 | 请给我一张_。 | Qǐng gěi wǒ yì zhāng zhǐ. | Please give me a sheet of paper.

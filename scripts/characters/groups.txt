@@ -1,27 +1,30 @@
-# Component groups: component, pinyin, name (_ for a space), then the characters of the 250 with it.
-# Look-alike pairs: = a b. Written and reviewed by hand. The pinyin is the reading of the component's
-# radical name in the Kangxi list (亻 as 人, 氵 as 水, 艹 as 草, 讠 as 言, 辶 as 走之).
-亻 rén person 你 他 们 什 作
-口 kǒu mouth 口 吗 和 名 句 哭 咱 可
-女 nǚ woman 女 她 好 妈 姐 要 如
-宀 mián roof 家 字 安 定 实
-氵 shuǐ water 汉 没 海 河 法 活 渴 汽
-讠 yán speech 语 该 讲 调
-辶 chuò walking 这 过 还 适 边
-扌 shǒu hand 打 把 报 换 护 挺
-木 mù wood 李 查 板 树
-日 rì sun 日 是 时 春 阳 香
-心 xīn heart 心 急 怕 总
-土 tǔ earth 地 在 城
-力 lì strength 力 办 加 努 助
-纟 sī silk 练 纸 级 结
-饣 shí food 饱 饮 饺
-冫 bīng ice 冬 冰 凉 净
-门 mén door 们 间 闻
-马 mǎ horse 马 妈 吗
-彳 chì step 很 行
-攵 pū tap 放 收 故
-刂 dāo knife 刚 刻
+# Component groups: component (other written forms after |), pinyin, name (_ for a space). The
+# members are computed from mmah/decompositions.txt. The pinyin is the reading of the character the
+# component stands for (亻 人, 氵 水, 讠 言, 扌 手, 饣 食, 纟 丝, 刂 刀), or else of the component.
+# A line starting with ! names characters that are not taken apart: written as one unit, the parts
+# inside them are not visible components. Look-alike pairs: = a b. Written and reviewed by hand.
+! 日 目 田 白 自 中 王 生 米 来 禾 东 我 才 为 更 习
+亻 rén person
+口 kǒu mouth
+女 nǚ woman
+宀 mián roof
+氵 shuǐ water
+讠 yán speech
+辶 chuò walking
+扌 shǒu hand
+木 mù wood
+日 rì sun
+心|忄 xīn heart
+土 tǔ earth
+力 lì strength
+纟 sī silk
+饣 shí food
+冫 bīng ice
+门 mén door
+马 mǎ horse
+彳 chì step
+攵 pū tap
+刂 dāo knife
 = 人 八
 = 几 儿
 = 几 九
