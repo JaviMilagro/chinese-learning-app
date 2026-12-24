@@ -1,5 +1,7 @@
 import { expect, test } from "vitest";
 import {
+  answerTone,
+  toneVariables,
   colors,
   ratingTone,
   resultTone,
@@ -228,6 +230,7 @@ test.each([
   ...[
     ...Object.values(ratingTone),
     ...Object.values(statusTone),
+    ...Object.values(answerTone),
     pass,
     fail,
     neutral,
@@ -235,4 +238,21 @@ test.each([
 ])("%s is readable on %j", (text, backgrounds) => {
   for (const background of backgrounds)
     expect(contrast(text, background), background).toBeGreaterThanOrEqual(4.5);
+});
+
+// docs/code-standards.md §1, QuizOption: the letter is white on the border
+// colour; §4 rule 12.
+test.each(Object.values(answerTone))(
+  "white is readable on $border",
+  ({ border }) => {
+    expect(contrast(colors.card, border)).toBeGreaterThanOrEqual(4.5);
+  },
+);
+
+test("a tone is handed to a stylesheet as custom properties", () => {
+  expect(toneVariables(answerTone.wrong)).toEqual({
+    "--tone-background": "#FDECE8",
+    "--tone-border": "#C43E3E",
+    "--tone-text": "#9E252C",
+  });
 });

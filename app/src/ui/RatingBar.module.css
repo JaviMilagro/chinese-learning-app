@@ -1,0 +1,30 @@
+/* Four in a row; those that do not fit go to the next one. */
+.bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.rating {
+  display: flex;
+  flex: 1 1 4.5em;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  min-height: 64px;
+  padding: 4px;
+  border: 1.5px solid var(--tone-border);
+  border-radius: var(--radius-medium);
+  background: var(--tone-background);
+  color: var(--tone-text);
+  font-size: 11px;
+  font-weight: 500;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+}
+
+.name {
+  font-size: 13.5px;
+  font-weight: 600;
+}

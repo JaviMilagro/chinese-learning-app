@@ -1,0 +1,24 @@
+/* Small labels: a status, a rating, a level. The border is what forced colours
+   keep. */
+.tone,
+.level {
+  display: inline-block;
+  padding: 3px 8px;
+  border: 1px solid transparent;
+  border-radius: var(--radius-small);
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.tone {
+  align-self: flex-start;
+  background: var(--tone-background);
+  color: var(--tone-text);
+}
+
+.level {
+  /* On the line of the text it stands beside. */
+  align-self: baseline;
+  background: color-mix(in srgb, var(--accent) 8%, var(--card));
+  color: var(--accent-text);
+}
