@@ -1,0 +1,75 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+# Job names are required checks on main: do not rename them.
+jobs:
+  web:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: app
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: app/.nvmrc
+          cache: npm
+          cache-dependency-path: app/package-lock.json
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm run lint
+      - run: npm run format:check
+      - run: npm test
+      - run: npm run knip
+      - run: npm run jscpd
+
+  data:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      # vocab_build.py and dc_check.py run JavaScript with node.
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: app/.nvmrc
+      # A plain script, not a pytest module: pytest collects no tests from it.
+      - run: python scripts/tests/test_vocab_check.py
+      - run: python scripts/build_hsk.py
+      - run: python scripts/vocab_build.py --check
+      - run: python scripts/passrule.py --check design/*.dc.html
+      # dc_check.py exits 0 even when a screen fails, so any line that is not "ok" fails the step.
+      - run: |
+          python scripts/dc_check.py design/*.dc.html | tee "$RUNNER_TEMP/dc_check.log"
+          if grep -v ' ok *$' "$RUNNER_TEMP/dc_check.log"; then exit 1; fi
+      - run: git diff --exit-code data
+
+  database:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          enable-cache: false
+      # pgserver has no wheels past Python 3.12. --exclude-newer freezes the indirect packages.
+      - run: >-
+          uv run --no-project --python 3.12 --exclude-newer 2026-12-24T00:00:00Z
+          --with pgserver==0.1.4 --with "psycopg[binary]==3.3.11"
+          docs/contracts/schema_test.py
