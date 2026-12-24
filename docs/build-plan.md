@@ -1,8 +1,13 @@
 # Build plan
 
-How agents build the real app (`app/`, `server/`, `supabase/`) from the specs and prototypes. `docs/pipeline.md` describes the earlier design work.
+How agents build the real app (`app/`, `server/`, `supabase/`) from the specs and prototypes. `docs/pipeline.md` describes the earlier design work, and `docs/coordinator.md` holds the rules for whoever runs this plan.
 
-**Status (24 Dec 2026):** phase 1 (contracts) is written and waits for the product owner's review. No app code exists.
+## Progress
+
+| Phase | State | Evidence |
+|---|---|---|
+| 1. Contracts | Done, 24 Dec 2026 | Schema test: 55 checks pass on plain Postgres 16. `passrule.py --check`, `dc_check.py`, `vocab_build.py --check` and the vocabulary validator's tests pass |
+| 2. Foundation | Not started | |
 
 ## Agents
 
@@ -40,14 +45,14 @@ The simplicity reviewer (`docs/simplicity.md`) runs once per phase.
 
 | Before | What |
 |---|---|
-| Phase 2 | Node installed; a Supabase project |
-| Phase 4 content | How many mock forms per level, and one illustration style for the exam pictures |
-| Phase 5 | Daily caps (`docs/contracts/api.md`), the AI model for marking, ElevenLabs plan |
-| Agent 11 | The speech-recognition service |
+| The end of phase 2 | A Supabase project, with its keys in the `.env` files Platform prepares. Work that needs no project comes first |
+| Phase 4 content | A budget for recording the mock audio |
+| Phase 5 | An Anthropic API key and an ElevenLabs plan, with a budget for both |
+| Release | A Google sign-in client. Until then the app is tested with email links |
 
 ## Rules
 
-1. **At most four builders at once.** Each checkout is about 500 MB.
+1. **At most four builders at once**, and two in phase 2. Each checkout is about 500 MB.
 2. **One worktree per builder**, and it edits only the folders it owns. A change to `lib/`, `ui/`, `data/`, the schema or a contract goes through its owner.
 3. **Prototypes are reference only.** Nothing is pasted from `design/`.
 4. **A merge needs** green CI, a browser test of the flow, and both reviews. The agent that fixes a finding does not sign it off.
@@ -82,6 +87,11 @@ Content still to be made, in the order the sections need it: word `rank`, `gloss
 2. The placement test comes after v1.
 3. Word lists ship with the app; progress and unlocks are enforced on the server.
 4. Only a full mock unlocks the next level.
+5. Each level gets **two full mocks and one mini mock**. Two, so that a retake is not the same paper.
+6. Exam pictures are **flat illustrations drawn as SVG**, in the style of the prototypes: one style, no text inside, and only one possible answer per picture.
+7. **Claude Opus 5.6** (`claude-opus-5-6`, medium effort) marks writing and writes conversation feedback.
+8. **ElevenLabs Scribe v3** transcribes HSK Speaking answers, after a trial with real learner recordings.
+9. The daily caps in `docs/contracts/api.md` apply. The spending limit is €0 until the owner sets a budget in `docs/coordinator.md`.
 
 **Coordinator, open to change.** Each is stated in the spec it belongs to.
 

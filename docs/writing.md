@@ -312,4 +312,4 @@ Voice: **Yun** (female, standard Beijing Mandarin) at `1×` (slow `0.75×` is pl
 2. **Simplified-only vs Traditional option**: `data/strokes/` contains both simplified and traditional characters (9,574 files), while the HSK 2025 syllabus is Simplified-only (`VERIFIED`). **Decided for v1:** Simplified only.
 3. **Hanzi Writer stroke `leniency` by level**: Should HSK 1–2 use a slightly higher Hanzi Writer `leniency` (e.g. `1.2`) on small phone screens and tighten toward `1.0` at HSK 3+?
 4. **Audio scope on Trace/Recall**: Should the normal speaker button play just the single character (`xuǎn`), or the character followed by its example compound (`xuǎn · xuǎnzé`)?
-5. **AI sentence-check cadence (`WritingSentence`)**: Should learners get unlimited free AI checks on `WritingSentence`, or a daily cap per account to bound LLM API costs? Built with a provisional cap (`docs/contracts/api.md`, Caps).
+5. **AI sentence-check cadence (`WritingSentence`)**: Should learners get unlimited free AI checks on `WritingSentence`, or a daily cap per account to bound LLM API costs? **Decided:** a daily cap (`docs/contracts/api.md`, Caps).

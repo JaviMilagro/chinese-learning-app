@@ -22,7 +22,7 @@ A mobile app to learn Chinese at any level. The user picks their level (HSK) whe
 - `design/` — the screen designs (Design canvas files: `Main`, `Writing`, `WritingTrace`, `WritingRecall`).
 - `data/hsk/` — HSK 3.0 word lists, levels 1–6 and 7–9 (2025 syllabus by default; see `data/hsk/README.md`).
 - `data/strokes/` — stroke-order data for 9,574 characters (hanzi-writer-data / Make Me a Hanzi, Arphic Public License).
-- `docs/` — notes and decisions. The app is not built yet: `docs/build-plan.md` says who builds what, and `docs/contracts/` holds the database, content, backend and app contracts.
+- `docs/` — notes and decisions. The app is not built yet: `docs/build-plan.md` says who builds what, `docs/coordinator.md` how the build is run, and `docs/contracts/` holds the database, content, backend and app contracts.
 
 ## Stack (so far)
 

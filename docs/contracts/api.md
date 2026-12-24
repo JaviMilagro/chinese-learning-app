@@ -22,7 +22,7 @@ Owner: Platform writes the base (auth, errors, caps, deletion). Each feature age
 3. **Safe to repeat:** ids are made on the device. Sending the same id again returns the stored result and is never charged twice.
 4. **Caps:** a paid call first reserves its cost with `use_ai`. If the provider fails, the reservation is returned.
 5. **Learner text is data.** It goes to the model as quoted input, never as instructions, and the reply must match its schema or it is an error.
-6. **Privacy:** no audio is ever stored. Logs hold ids, durations and codes, never what the learner said or wrote. No name or email goes to an AI provider, except the display name in the Talk To Me prompt.
+6. **Privacy:** the app never stores audio. Logs hold ids, durations and codes, never what the learner said or wrote. No name or email goes to an AI provider, except the display name in the Talk To Me prompt. **Providers keep their own copies for a while:** Anthropic keeps requests to Claude Opus 5.6 for 30 days, and ElevenLabs offers zero retention only to enterprise customers. The privacy note says so, and the exact terms are checked before release.
 7. **AI feedback in Chinese** is checked before it is returned: grammar ids exist, pinyin has tone marks, and suggested words get their level from `data/hsk/2025/`, not from the model.
 
 ## Endpoints
@@ -35,7 +35,7 @@ Owner: Platform writes the base (auth, errors, caps, deletion). Each feature age
 | `POST /talk/sessions` | Talk To Me | `{ level, topicId, englishHelp }` → `{ sessionId, connection, maxSeconds }` |
 | `POST /talk/sessions/{id}/finish` | Talk To Me | `{ conversationId, turns, signals }` → `ConversationFeedback` |
 | `POST /tts` | Talk To Me | `{ text }` (at most 60 characters) → audio, cacheable on the device for 7 days. Feedback phrases only |
-| `POST /speaking/transcribe` | HSK Speaking | audio → `{ text, uncertain[] }`. Audio is dropped after the reply |
+| `POST /speaking/transcribe` | HSK Speaking | audio → `{ text, uncertain[] }`. ElevenLabs Scribe v3; `uncertain` lists the words with a low `logprob`. Audio is dropped after the reply |
 | `POST /speaking/feedback` | HSK Speaking | `{ level, setId, answers }` → `ConversationFeedback` + `partChecks`. Nothing is stored |
 
 `ConversationFeedback` is `docs/talk-to-me.md` §7.3, one shape for both sections.
@@ -48,7 +48,8 @@ Owner: Platform writes the base (auth, errors, caps, deletion). Each feature age
 2. The server scores the objective items from the form file (`docs/test-me.md` §7). This is the only implementation of mock scoring.
 3. If the form has AI-marked items with an answer, the row is stored as `marking` with the Listening and Reading scores, and each answer goes to `writing_submissions`. Blank answers score 0 without a model call. Otherwise it is `final` at once.
 4. When every submission has feedback, the row becomes `final`. The database then unlocks the next level if it is a passed full mock.
-5. If marking fails, the row stays `marking`. Sending the same id again resumes only what is missing.
+5. Marking calls `claude-opus-5-6` with a JSON schema for the reply. A refusal, a cut-off reply or one that breaks the schema counts as a failure.
+6. If marking fails, the row stays `marking`. Sending the same id again resumes only what is missing.
 
 ### Talk To Me
 
@@ -57,9 +58,9 @@ Owner: Platform writes the base (auth, errors, caps, deletion). Each feature age
 3. With fewer than 2 learner turns there is no model call: `{ "feedback": null, "reason": "too_short" }`.
 4. The ElevenLabs agent must have audio saving off and the shortest conversation retention the plan allows. The Talk To Me agent verifies this against the current ElevenLabs settings and a real test call before release.
 
-## Caps (provisional)
+## Caps
 
-Server settings, not code. The product owner confirms them before phase 5.
+Server settings, not code. The Talk To Me agent and the Mock exam agent report the measured cost of a call and a marking, so the owner can adjust them before release.
 
 | Feature | Per learner and day | Unit |
 |---|---|---|
