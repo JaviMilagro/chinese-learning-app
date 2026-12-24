@@ -4,16 +4,16 @@ import base64
 import json
 import time
 from typing import Any
-from urllib.error import URLError
 
 import jwt
 import pytest
 from cryptography.hazmat.primitives import serialization
 from cryptography.hazmat.primitives.asymmetric import ec, rsa
-from fastapi import FastAPI
+from fastapi import APIRouter, FastAPI
 from fastapi.testclient import TestClient
 
 from app.auth import TokenVerifier, UserId
+from app.keys import KeySet, KeysUnavailable
 from tests.conftest import URL
 
 USER = "00000000-0000-0000-0000-00000000000a"
@@ -28,16 +28,16 @@ def jwk(kid: str, key: Any) -> dict[str, Any]:
     return public | {"kid": kid, "use": "sig"}
 
 
-class Keys(jwt.PyJWKClient):
+class Keys(KeySet):
     fail = False
 
     def __init__(self) -> None:
-        super().__init__(f"{URL}/auth/v1/.well-known/jwks.json")
+        def fetch(url: str) -> bytes:
+            if self.fail:
+                raise KeysUnavailable
+            return json.dumps({"keys": [jwk("ec", EC), jwk("rsa", RSA)]}).encode()
 
-    def fetch_data(self) -> Any:
-        if self.fail:
-            raise jwt.PyJWKClientConnectionError(str(URLError("down")))
-        return {"keys": [jwk("ec", EC), jwk("rsa", RSA)]}
+        super().__init__(f"{URL}/auth/v1/.well-known/jwks.json", fetch)
 
 
 def claims(**changes: Any) -> dict[str, Any]:
@@ -99,7 +99,8 @@ def test_a_good_token_gives_its_user(keys: Keys, client: TestClient, key: Any, a
 
 
 BAD = {
-    "expired": token(exp=int(time.time()) - 1),
+    "expired": token(exp=int(time.time()) - 31),
+    "issued in the future": token(iat=int(time.time()) + 60),
     "no expiry": token(exp=None),
     "wrong issuer": token(iss="https://other.supabase.co/auth/v1"),
     "wrong audience": token(aud="anon"),
@@ -141,4 +142,30 @@ def test_unreachable_keys_do_not_sign_the_learner_out(keys: Keys, client: TestCl
 
 def test_the_keys_come_from_the_project(app: FastAPI) -> None:
     verifier: TokenVerifier = app.state.verifier
-    assert verifier.keys.uri == f"{URL}/auth/v1/.well-known/jwks.json"
+    assert verifier.keys.url == f"{URL}/auth/v1/.well-known/jwks.json"
+
+
+@pytest.mark.parametrize("changes", [{"iat": 20}, {"nbf": 20}, {"exp": -20}], ids=["iat", "nbf", "exp"])
+def test_a_clock_a_little_off_is_accepted(keys: Keys, client: TestClient, changes: dict[str, int]) -> None:
+    moved: dict[str, Any] = {claim: int(time.time()) + seconds for claim, seconds in changes.items()}
+    assert get(client, token(**moved)).status_code == 200
+
+
+def test_every_route_but_health_needs_a_token(app: FastAPI, client: TestClient) -> None:
+    router = APIRouter(prefix="/feature")
+
+    # Neither takes `user: UserId`: a feature that forgets it is still closed.
+    @router.get("/forgot")
+    def forgot() -> None:
+        raise AssertionError("ran without a learner")
+
+    @router.get("/health")
+    def lookalike() -> None:
+        raise AssertionError("ran without a learner")
+
+    app.include_router(router)
+    paths = app.openapi()["paths"]
+    assert {"/health", "/feature/forgot", "/feature/health"} <= set(paths)
+    for path, methods in paths.items():
+        for method in methods:
+            assert client.request(method, path).status_code == (200 if path == "/health" else 401), path

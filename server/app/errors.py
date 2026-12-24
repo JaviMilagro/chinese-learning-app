@@ -53,8 +53,7 @@ def error_response(code: Code, resets_at: datetime | None = None) -> JSONRespons
     error = {"code": code.value, "message": message}
     if resets_at:
         error["resetsAt"] = resets_at.isoformat().replace("+00:00", "Z")
-    headers = {"WWW-Authenticate": "Bearer"} if status == 401 else None
-    return JSONResponse({"error": error}, status_code=status, headers=headers)
+    return JSONResponse({"error": error}, status_code=status)
 
 
 def install(app: FastAPI) -> None:

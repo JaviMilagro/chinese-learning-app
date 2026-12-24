@@ -5,6 +5,7 @@ version = "0.0.0"
 requires-python = "==3.12.*"
 dependencies = [
   "fastapi==0.168.4",
+  "httpx2==2.18.2",
   "pydantic==2.14.4",
   "pydantic-settings==2.16.4",
   "pyjwt[crypto]==2.15.1",
@@ -13,7 +14,6 @@ dependencies = [
 
 [dependency-groups]
 dev = [
-  "httpx2==2.18.2",
   "pgserver==0.1.4",
   "psycopg[binary]==3.3.11",
   "mypy==2.5.0",

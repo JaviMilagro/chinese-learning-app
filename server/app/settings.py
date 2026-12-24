@@ -22,10 +22,14 @@ class Settings(BaseSettings):
     @classmethod
     def origin_only(cls, value: str) -> str:
         # The token issuer and the key address are built from it, so a trailing slash or path would break both.
-        url = urlsplit(value.rstrip("/"))
-        local = url.hostname in ("localhost", "127.0.0.1")
-        if url.scheme != "https" and not (local and url.scheme == "http"):
+        try:
+            url = urlsplit(value.rstrip("/"))
+            host = url.hostname
+        except ValueError:
+            # Its message quotes the address, which may hold a key pasted by mistake.
+            raise ValueError("cannot be read as an address") from None
+        if url.scheme != "https":
             raise ValueError("must start with https://")
-        if not url.hostname or url.path or url.query or url.fragment:
+        if not host or url.path or url.query or url.fragment:
             raise ValueError("must be the project URL, such as https://<ref>.supabase.co")
         return url.geturl()
