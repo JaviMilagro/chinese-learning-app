@@ -67,7 +67,8 @@ def exam_format(level: int) -> dict[str, Any]:
     sections = [{"id": "R", "minutes": 1, "parts": [{"id": "R1", "items": 1}]}]
     return {
         "level": level, "listenPlays": 2, "transferMin": 0, "computerOnly": False, "pinyin": "all",
-        "maxScore": 200, "passScore": 120, "official": True, "writingMinChars": [],
+        "maxScore": None if level == 7 else 200, "passScore": None if level == 7 else 120,
+        "official": level < 5, "writingMinChars": [],
         "sections": sections, "miniSections": None if level == 7 else sections,
         "speaking": None if level <= 2 else speaking_format(level),
     }  # fmt: skip
@@ -523,6 +524,8 @@ RULES: list[tuple[str, Change, str]] = [
     # docs/test-me.md §2 and §2.2, docs/test-me-speaking.md §3.1
     ("levels out of order", fmt(1, "level", value=2), "levels must be 1..7"),
     ("pass above max", fmt(1, "passScore", value=201), "passScore above maxScore"),
+    ("total at HSK 7", fmt(7, "maxScore", value=300), "maxScore at HSK 7"),
+    ("no total at HSK 1", fmt(1, "maxScore", value=None), "maxScore at HSK 1"),
     ("mini mock at HSK 7", fmt(7, "miniSections", value=exam_format(1)["sections"]),
      "miniSections at HSK 7"),
     ("no mini mock at HSK 1", fmt(1, "miniSections", value=None), "miniSections at HSK 1"),

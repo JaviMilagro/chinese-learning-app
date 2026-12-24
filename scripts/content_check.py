@@ -26,7 +26,9 @@ SCHEMAS = ROOT / "shared" / "schemas"
 # The content files that have been exported, each with its number of entries (see size()). Add a
 # file here in the pull request that exports it: after that it cannot disappear or change size
 # without a change to this list.
-EXPECTED: dict[str, int] = {}
+EXPECTED: dict[str, int] = {
+    "exam-formats.json": 7,
+}
 
 # A character's dictionary reading where the word lists carry only its neutral one (子 as a
 # suffix). Reviewed by hand: a new entry needs a source.
@@ -247,7 +249,10 @@ class Checker:
         for fmt in doc["levels"]:
             self.formats[fmt["level"]] = fmt
             lv = fmt["level"]
-            self.need((fmt["passScore"] or 0) <= fmt["maxScore"], "passScore above maxScore")
+            most, line = fmt["maxScore"], fmt["passScore"]
+            # HSK 7-9 has five scores and a band, so no total (docs/account.md §6)
+            self.need((most is None) == (lv == 7), f"maxScore at HSK {lv}")
+            self.need(line is None or line <= (most or 0), "passScore above maxScore")
             # docs/test-me.md §2.2 and docs/test-me-speaking.md §3.1
             self.need((fmt["miniSections"] is None) == (lv == 7), f"miniSections at HSK {lv}")
             self.need((fmt["speaking"] is None) == (lv <= 2), f"speaking at HSK {lv}")
