@@ -16,81 +16,72 @@ const fail = verdictTone(false);
 const neutral = scoreTone(100, bandOnly);
 
 // docs/agent-brief.md, Design.
-test("text, page and section colours are those of the brief", () => {
-  expect(colors).toEqual({
-    text: "#2A2640",
-    secondaryText: "#6B6680",
-    page: "#F6F5FB",
-  });
-  expect(sections).toEqual({
-    writing: {
-      accent: "#6A5AE0",
-      text: "#5B4FD9",
-      gradient: ["#F4F0FF", "#E4DCFF"],
-    },
-    vocabulary: {
-      accent: "#2F7CC4",
-      text: "#1E5C99",
-      gradient: ["#EAF6FF", "#CFE6FA"],
-    },
-    listening: {
-      accent: "#1F9E80",
-      text: "#146E58",
-      gradient: ["#EFFBF6", "#CFF3E6"],
-    },
-    testme: {
-      accent: "#E07A4B",
-      text: "#A8451B",
-      gradient: ["#FFF2EA", "#FFD9C6"],
-    },
-  });
+test("text and page colours are those of the brief", () => {
+  expect(Object.values(colors)).toEqual(["#2A2640", "#6B6680", "#F6F5FB"]);
 });
 
-// docs/srs.md and scripts/passrule.py, RATING_TONES.
-const red = { background: "#FBE5E3", border: "#F0B9B5", text: "#9E252C" };
-const amber = { background: "#FFF3DF", border: "#F0CE91", text: "#8A4C08" };
-const green = { background: "#E6F6EE", border: "#9FD8BC", text: "#156642" };
-const blue = { background: "#E6F3FF", border: "#A5CEF5", text: "#185087" };
+test.each`
+  section         | accent       | text         | light        | dark
+  ${"writing"}    | ${"#6A5AE0"} | ${"#5B4FD9"} | ${"#F4F0FF"} | ${"#E4DCFF"}
+  ${"vocabulary"} | ${"#2F7CC4"} | ${"#1E5C99"} | ${"#EAF6FF"} | ${"#CFE6FA"}
+  ${"listening"}  | ${"#1F9E80"} | ${"#146E58"} | ${"#EFFBF6"} | ${"#CFF3E6"}
+  ${"testme"}     | ${"#E07A4B"} | ${"#A8451B"} | ${"#FFF2EA"} | ${"#FFD9C6"}
+`(
+  "$section has its colours",
+  ({ section, accent, text, light, dark }: Record<string, string>) => {
+    const found = sections[section as keyof typeof sections];
+    expect([found.accent, found.text, ...found.gradient]).toEqual([
+      accent,
+      text,
+      light,
+      dark,
+    ]);
+  },
+);
 
-test("each rating has its colour", () => {
-  expect(ratingTone).toEqual({
-    again: red,
-    hard: amber,
-    good: green,
-    easy: blue,
-  });
+const toneOf = ({ background, border, text }: (typeof ratingTone)["again"]) => [
+  background,
+  border,
+  text,
+];
+const red = ["#FBE5E3", "#F0B9B5", "#9E252C"];
+const amber = ["#FFF3DF", "#F0CE91", "#8A4C08"];
+const green = ["#E6F6EE", "#9FD8BC", "#156642"];
+const blue = ["#E6F3FF", "#A5CEF5", "#185087"];
+
+// docs/srs.md and scripts/passrule.py, RATING_TONES.
+test.each([
+  ["again", red],
+  ["hard", amber],
+  ["good", green],
+  ["easy", blue],
+] as const)("the rating %s has its colour", (rating, tone) => {
+  expect(toneOf(ratingTone[rating])).toEqual(tone);
 });
 
 // docs/vocabulary.md, Status enum & shared tones. A status reuses the colour of
 // its rating on purpose, and new is neutral.
-test("each status has its colour", () => {
-  expect(statusTone).toEqual({
-    new: { background: "#F3EFF7", border: "#8E88A8", text: "#57526B" },
-    learning: blue,
-    due: amber,
-    mistake: red,
-    mastered: green,
-  });
+test.each([
+  ["new", ["#F3EFF7", "#8E88A8", "#57526B"]],
+  ["learning", blue],
+  ["due", amber],
+  ["mistake", red],
+  ["mastered", green],
+] as const)("the status %s has its colour", (status, tone) => {
+  expect(toneOf(statusTone[status])).toEqual(tone);
 });
 
 // docs/account.md (text colours) and scripts/passrule.py, TONE_PASS,
 // TONE_BELOW and TONE_NEUTRAL.
-test("the score tones", () => {
-  expect(pass).toEqual({
-    bar: "#2FA36B",
-    background: "#E3F4EB",
-    text: "#1F7A55",
-  });
-  expect(fail).toEqual({
-    bar: "#E07A4B",
-    background: "#FFF0E6",
-    text: "#A8451B",
-  });
-  expect(neutral).toEqual({
-    bar: "#8E88A8",
-    background: "#F3EFF7",
-    text: "#57526B",
-  });
+test.each([
+  ["passed", pass, ["#2FA36B", "#E3F4EB", "#1F7A55"]],
+  ["below", fail, ["#E07A4B", "#FFF0E6", "#A8451B"]],
+  ["neutral", neutral, ["#8E88A8", "#F3EFF7", "#57526B"]],
+])("the %s score tone", (_, tone, expected) => {
+  expect([tone.bar, tone.background, tone.text]).toEqual(expected);
+});
+
+test("passed and below look different", () => {
   expect(pass).not.toEqual(fail);
 });
 
