@@ -1,22 +1,24 @@
+/* Tabs that do not fit beside each other go to the next row. */
 .list {
-  display: grid;
-  grid-auto-flow: column;
-  grid-auto-columns: minmax(0, 1fr);
+  display: flex;
+  flex-wrap: wrap;
   gap: 4px;
   padding: 4px;
-  border-radius: 14px;
+  border-radius: var(--radius-medium);
   background: color-mix(in srgb, var(--card) 65%, transparent);
 }
 
 .tab {
   display: flex;
+  flex: 1 1 auto;
   align-items: center;
   justify-content: center;
   gap: 5px;
-  min-height: 44px;
-  padding: 0 6px;
+  min-height: var(--tap);
+  padding: 4px 8px;
+  overflow-wrap: anywhere;
   border: 0;
-  border-radius: 11px;
+  border-radius: var(--radius-control);
   background: transparent;
   font-size: 13px;
   font-weight: 600;
@@ -28,12 +30,12 @@
 .tab[aria-selected="true"] {
   background: var(--card);
   color: var(--accent-text);
-  box-shadow: 0 2px 8px color-mix(in srgb, var(--accent) 14%, transparent);
+  box-shadow: var(--shadow-control);
 }
 
 .count {
   padding: 1px 6px;
-  border-radius: 8px;
+  border-radius: var(--radius-small);
   background: color-mix(in srgb, var(--accent) 14%, var(--card));
   color: var(--accent-text);
   font-size: 11px;
@@ -43,4 +45,18 @@
   display: flex;
   flex-direction: column;
   gap: 12px;
+}
+
+/* Windows contrast themes drop backgrounds and shadows. */
+@media (forced-colors: active) {
+  .tab[aria-selected="true"] {
+    forced-color-adjust: none;
+    background: Highlight;
+    color: HighlightText;
+  }
+
+  .tab[aria-selected="true"] .count {
+    background: HighlightText;
+    color: Highlight;
+  }
 }

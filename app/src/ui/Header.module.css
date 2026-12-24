@@ -1,5 +1,7 @@
+/* What does not fit beside the title goes under it. */
 .header {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 12px;
 }
@@ -9,13 +11,14 @@
   flex-shrink: 0;
   align-items: center;
   justify-content: center;
-  width: 44px;
-  height: 44px;
+  width: var(--tap);
+  height: var(--tap);
   padding: 0;
-  border: 0;
+  /* Seen only in forced colours. */
+  border: 1px solid transparent;
   border-radius: 50%;
   background: var(--card);
-  box-shadow: 0 2px 8px color-mix(in srgb, var(--accent) 12%, transparent);
+  box-shadow: var(--shadow-control);
   cursor: pointer;
 }
 
@@ -27,9 +30,11 @@
   stroke-linejoin: round;
 }
 
+/* At least its longest word wide, and never wider than the header. */
 .middle {
-  flex: 1;
-  min-width: 0;
+  flex: 1 1 0;
+  max-width: 100%;
+  overflow-wrap: break-word;
 }
 
 .label {
@@ -50,8 +55,9 @@
 
 .step {
   display: flex;
+  flex-wrap: wrap;
   justify-content: space-between;
-  gap: 8px;
+  gap: 0 8px;
   margin-bottom: 6px;
   font-size: 12px;
   font-weight: 600;
@@ -59,6 +65,7 @@
 }
 
 .count {
+  white-space: nowrap;
   color: var(--secondary-text);
 }
 
@@ -67,7 +74,7 @@
   width: 100%;
   height: 6px;
   border: 0;
-  border-radius: 3px;
+  border-radius: var(--radius-small);
   overflow: hidden;
   appearance: none;
   background: var(--card);
@@ -79,10 +86,30 @@
 
 .bar::-webkit-progress-value {
   background: var(--accent);
-  border-radius: 3px;
+  border-radius: var(--radius-small);
 }
 
 .bar::-moz-progress-bar {
   background: var(--accent);
-  border-radius: 3px;
+  border-radius: var(--radius-small);
+}
+
+@media (forced-colors: active) {
+  .bar {
+    forced-color-adjust: none;
+    border: 1px solid CanvasText;
+    background: Canvas;
+  }
+
+  .bar::-webkit-progress-bar {
+    background: Canvas;
+  }
+
+  .bar::-webkit-progress-value {
+    background: Highlight;
+  }
+
+  .bar::-moz-progress-bar {
+    background: Highlight;
+  }
 }

@@ -1,6 +1,10 @@
 .page {
   min-height: 100dvh;
-  background: linear-gradient(200deg, var(--gradient-from), var(--gradient-to));
+  background: linear-gradient(
+    var(--gradient-angle),
+    var(--gradient-from),
+    var(--gradient-to)
+  );
 }
 
 .column {
@@ -25,29 +29,66 @@
   justify-content: center;
   font-family: var(--font-brush);
   line-height: 1;
-  color: var(--accent);
   user-select: none;
 }
 
-.writing {
+.writing,
+.grid {
+  position: absolute;
+  z-index: -1;
   right: -70px;
   bottom: -40px;
   width: 300px;
   height: 300px;
+  transform: rotate(-8deg);
+}
+
+.writing {
   font-size: 250px;
+  color: var(--accent);
   opacity: 0.22;
 }
 
+.grid rect {
+  fill: color-mix(in srgb, var(--card) 45%, transparent);
+  stroke: var(--grid);
+  stroke-opacity: 0.35;
+}
+
+.grid path {
+  stroke: var(--grid);
+  stroke-width: 0.6;
+  stroke-dasharray: 3 3;
+  stroke-opacity: 0.28;
+}
+
+.grid path:last-child {
+  stroke-opacity: 0.18;
+}
+
 /* Vocabulary writes its character on a card. */
+.vocabulary,
+.behind {
+  position: absolute;
+  z-index: -1;
+  width: 196px;
+  height: 236px;
+  border-radius: var(--radius-card);
+}
+
 .vocabulary {
   right: 2px;
   bottom: -20px;
-  width: 196px;
-  height: 236px;
-  border-radius: 26px;
-  background: var(--card);
+  background: color-mix(in srgb, var(--card) 58%, transparent);
+  box-shadow: var(--shadow-float);
   font-size: 132px;
-  color: color-mix(in srgb, var(--accent) 35%, var(--card));
+  color: color-mix(in srgb, var(--accent) 20%, transparent);
   transform: rotate(-6deg);
-  opacity: 0.6;
+}
+
+.behind {
+  right: -26px;
+  bottom: -28px;
+  background: color-mix(in srgb, var(--card) 42%, transparent);
+  transform: rotate(12deg);
 }

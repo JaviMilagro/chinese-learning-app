@@ -11,6 +11,7 @@ import { SegmentedTabs } from "./SegmentedTabs";
 
 const button = (name: string) => screen.getByRole("button", { name });
 
+// docs/code-standards.md §1, shared components: Button.
 test("a button does not submit a form unless it says so", () => {
   const clicked = vi.fn();
   render(
@@ -27,8 +28,11 @@ test("a button does not submit a form unless it says so", () => {
   expect(clicked).toHaveBeenCalledTimes(1);
   expect(button("Start").getAttribute("type")).toBe("button");
   expect(button("Send").getAttribute("type")).toBe("submit");
+  // Each variant has its own look (design/ prototypes).
+  expect(button("Start").className).toContain("primary");
 });
 
+// docs/code-standards.md §1: ScreenHeader. §4 rule 12: icon buttons are named.
 test("a screen header names its back button and its screen", () => {
   const back = vi.fn();
   render(
@@ -40,6 +44,9 @@ test("a screen header names its back button and its screen", () => {
       trailing={<span>HSK 2</span>}
     />,
   );
+  expect(
+    button("Back to Home").querySelector("svg")?.getAttribute("aria-hidden"),
+  ).toBe("true");
   fireEvent.click(button("Back to Home"));
   expect(back).toHaveBeenCalledOnce();
   expect(screen.getByRole("heading", { level: 1 }).textContent).toBe(
@@ -49,6 +56,7 @@ test("a screen header names its back button and its screen", () => {
   expect(screen.getByText("HSK 2")).toBeTruthy();
 });
 
+// docs/code-standards.md §1: ProgressHeader.
 test("a progress header says how far along the learner is", () => {
   const back = vi.fn();
   render(
@@ -69,6 +77,24 @@ test("a progress header says how far along the learner is", () => {
   expect([bar.value, bar.max]).toEqual([3, 10]);
 });
 
+// docs/code-standards.md §1: ProgressHeader; docs/vocabulary.md §5.3.
+test("a progress header takes its own count and a control on the right", () => {
+  render(
+    <ProgressHeader
+      label="Reading"
+      current={11}
+      total={60}
+      count="11-15 / 60"
+      backLabel="Back"
+      onBack={vi.fn()}
+      trailing={<Button>Cards</Button>}
+    />,
+  );
+  expect(screen.getByText("11-15 / 60")).toBeTruthy();
+  expect(button("Cards")).toBeTruthy();
+});
+
+// docs/code-standards.md §1: SectionBackground.
 test("a section page carries its colours, and its character is decoration", () => {
   render(
     <SectionBackground section="vocabulary">
@@ -80,6 +106,19 @@ test("a section page carries its colours, and its character is decoration", () =
   expect(page?.style.getPropertyValue("--action")).toBe("#256DB0");
 });
 
+test("Writing has its own character and grid", () => {
+  const { container } = render(
+    <SectionBackground section="writing">
+      <p>Trace</p>
+    </SectionBackground>,
+  );
+  expect(screen.getByText("写").getAttribute("aria-hidden")).toBe("true");
+  expect(container.querySelector("svg")?.getAttribute("aria-hidden")).toBe(
+    "true",
+  );
+});
+
+// docs/code-standards.md §1: EmptyState.
 test("an empty state says what is missing and offers the way out", () => {
   render(
     <EmptyState title="No characters found" action={<Button>Show all</Button>}>
@@ -91,6 +130,7 @@ test("an empty state says what is missing and offers the way out", () => {
   expect(button("Show all")).toBeTruthy();
 });
 
+// docs/code-standards.md §1: SegmentedTabs; §4 rule 12: keyboard and names.
 const TABS = [
   { id: "today", label: "Today" },
   { id: "saved", label: "Saved", count: 4 },
@@ -114,6 +154,11 @@ function Tabs() {
 test("tabs work with the keyboard alone", () => {
   render(<Tabs />);
   const tab = (name: string) => screen.getByRole("tab", { name });
+  expect(screen.getByRole("tablist", { name: "Vocabulary" })).toBeTruthy();
+  const panel = screen.getByRole("tabpanel");
+  expect(tab("Today").getAttribute("aria-controls")).toBe(panel.id);
+  // Tab reaches a panel with nothing to focus in it.
+  expect(panel.tabIndex).toBe(0);
   // Only the selected tab is in the Tab order.
   expect(screen.getAllByRole("tab").map((t) => t.tabIndex)).toEqual([
     0, -1, -1,
@@ -125,11 +170,16 @@ test("tabs work with the keyboard alone", () => {
     ["ArrowLeft", "Today", "Browse"],
     ["Home", "Browse", "Today"],
   ] as const) {
-    fireEvent.keyDown(tab(from), { key });
+    // The page does not scroll as well.
+    expect(fireEvent.keyDown(tab(from), { key })).toBe(false);
     expect(document.activeElement).toBe(tab(to));
     expect(tab(to).getAttribute("aria-selected")).toBe("true");
   }
-  // Other keys are left alone.
+  // Other keys, and the browser's shortcuts, are left alone.
+  for (const modifier of ["altKey", "ctrlKey", "metaKey"])
+    expect(
+      fireEvent.keyDown(tab("Today"), { key: "ArrowLeft", [modifier]: true }),
+    ).toBe(true);
   expect(fireEvent.keyDown(tab("Today"), { key: "a" })).toBe(true);
   fireEvent.click(tab("Saved 4"));
   expect(screen.getByRole("tabpanel", { name: "Saved 4" }).textContent).toBe(
@@ -149,6 +199,7 @@ function Search() {
   );
 }
 
+// docs/code-standards.md §1: SearchField.
 test("a search can be cleared, and keeps the focus", () => {
   render(<Search />);
   const input = screen.getByRole<HTMLInputElement>("searchbox", {
@@ -160,4 +211,27 @@ test("a search can be cleared, and keeps the focus", () => {
   fireEvent.click(button("Clear search"));
   expect(input.value).toBe("");
   expect(document.activeElement).toBe(input);
+});
+
+// docs/vocabulary.md, search: hanzi is typed with an input method.
+test("a search waits for the input method to finish a word", () => {
+  const changed = vi.fn();
+  render(
+    <SearchField
+      label="Search words"
+      placeholder="Hanzi"
+      value=""
+      onChange={changed}
+    />,
+  );
+  const input = screen.getByRole<HTMLInputElement>("searchbox");
+  fireEvent.compositionStart(input);
+  for (const value of ["n", "ni", "ni hao"])
+    fireEvent.change(input, { target: { value } });
+  expect(input.value).toBe("ni hao");
+  expect(changed).not.toHaveBeenCalled();
+  expect(screen.queryByRole("button")).toBeNull();
+  fireEvent.change(input, { target: { value: "你好" } });
+  fireEvent.compositionEnd(input);
+  expect(changed.mock.calls).toEqual([["你好"]]);
 });

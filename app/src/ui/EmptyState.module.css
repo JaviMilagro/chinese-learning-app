@@ -4,10 +4,11 @@
   align-items: center;
   gap: 8px;
   padding: 24px 20px;
-  border-radius: 22px;
+  border-radius: var(--radius-card);
   background: var(--card);
-  box-shadow: 0 6px 20px color-mix(in srgb, var(--accent) 8%, transparent);
+  box-shadow: var(--shadow-card);
   text-align: center;
+  overflow-wrap: anywhere;
 }
 
 .title {

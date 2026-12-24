@@ -1,5 +1,6 @@
 import react from "@vitejs/plugin-react";
-import { loadEnv } from "vite";
+import { readFileSync } from "node:fs";
+import { loadEnv, type Plugin } from "vite";
 import { defineConfig } from "vitest/config";
 
 // The publishable key is shipped to the browser, so a secret one must stop the
@@ -24,11 +25,33 @@ function refuseSecretKey(key: string) {
     );
 }
 
+// The fonts' licence (OFL 1.1) asks for its text with every copy of the fonts.
+const FONTS = [
+  "@fontsource-variable/inter",
+  "@fontsource-variable/noto-sans-sc",
+  "@fontsource-variable/space-grotesk",
+  "@fontsource/ma-shan-zheng",
+];
+const fontLicences = (): Plugin => ({
+  name: "font-licences",
+  generateBundle() {
+    for (const font of FONTS)
+      this.emitFile({
+        type: "asset",
+        fileName: `licenses/${font.replace("/", "-")}.txt`,
+        source: readFileSync(
+          new URL(`./node_modules/${font}/LICENSE`, import.meta.url),
+          "utf8",
+        ),
+      });
+  },
+});
+
 export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, import.meta.dirname, "VITE_");
   refuseSecretKey(env.VITE_SUPABASE_PUBLISHABLE_KEY ?? "");
   return {
-    plugins: [react()],
+    plugins: [react(), fontLicences()],
     test: {
       environment: "jsdom",
       // A zone with clock changes, so that date arithmetic is tested across one.

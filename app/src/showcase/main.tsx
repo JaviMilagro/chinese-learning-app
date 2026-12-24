@@ -1,7 +1,7 @@
 // The shared components in their states, at /showcase.html on the development
-// server.
+// server: Vocabulary, ?writing, and ?long for the longest texts.
 
-import { StrictMode, useState } from "react";
+import { StrictMode, useState, type ReactNode } from "react";
 import { createRoot } from "react-dom/client";
 import { writeTheme } from "../lib/theme";
 import "../ui/base";
@@ -64,6 +64,7 @@ function Writing() {
         backLabel="Back"
         onBack={nothing}
       />
+      <h1>Trace</h1>
       <EmptyState
         title="No characters found"
         action={<Button variant="secondary">Show all HSK 2</Button>}
@@ -76,13 +77,61 @@ function Writing() {
   );
 }
 
+const MANY = [
+  { id: "today", label: "Today", count: 0 },
+  { id: "saved", label: "Saved", count: 9999 },
+  { id: "browse", label: "Browse" },
+  { id: "mistakes", label: "Mistakes", count: 9999 },
+  { id: "mastered", label: "Mastered", count: 9999 },
+] as const;
+
+const WORD = "Pneumonoultramicroscopicsilicovolcanoconiosis";
+
+function Long() {
+  const [tab, setTab] = useState<(typeof MANY)[number]["id"]>("today");
+  return (
+    <SectionBackground section="vocabulary">
+      <ScreenHeader
+        label="词汇 · cíhuì"
+        title="Vocabulary"
+        backLabel="Back to Home"
+        onBack={nothing}
+        trailing={<Button variant="secondary">HSK 7–9</Button>}
+      />
+      <ScreenHeader title={WORD} backLabel="Back" onBack={nothing} />
+      <ProgressHeader
+        label="Reading and understanding"
+        current={9999}
+        total={9999}
+        backLabel="Back"
+        onBack={nothing}
+        trailing={<Button variant="secondary">Cards</Button>}
+      />
+      <SegmentedTabs label="Many" tabs={MANY} value={tab} onChange={setTab}>
+        <Button>{WORD}</Button>
+        <EmptyState title={WORD}>{WORD}</EmptyState>
+      </SegmentedTabs>
+    </SectionBackground>
+  );
+}
+
+const PAGES: Record<string, () => ReactNode> = {
+  "": Vocabulary,
+  "?writing": Writing,
+  "?long": Long,
+};
+
 writeTheme(document.documentElement);
 
 const root = document.getElementById("root");
 if (!root) throw new Error("showcase.html has no #root element");
 
+const Page = PAGES[location.search] ?? Vocabulary;
+
 createRoot(root).render(
   <StrictMode>
-    <main>{location.search === "?writing" ? <Writing /> : <Vocabulary />}</main>
+    <main>
+      <Page />
+    </main>
   </StrictMode>,
 );

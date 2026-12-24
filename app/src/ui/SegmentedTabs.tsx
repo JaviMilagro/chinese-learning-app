@@ -21,6 +21,8 @@ export function SegmentedTabs<Id extends string>({
   const selected = tabs.findIndex((tab) => tab.id === value);
 
   function move(event: KeyboardEvent<HTMLButtonElement>) {
+    // Alt+Left and its like belong to the browser.
+    if (event.altKey || event.ctrlKey || event.metaKey) return;
     const to = {
       ArrowLeft: selected - 1,
       ArrowRight: selected + 1,
@@ -65,6 +67,8 @@ export function SegmentedTabs<Id extends string>({
         id={panel}
         role="tabpanel"
         aria-labelledby={`${panel}-${value}`}
+        // So that Tab reaches a panel with nothing to focus in it.
+        tabIndex={0}
         className={styles.panel}
       >
         {children}

@@ -2,16 +2,17 @@
   min-height: 52px;
   padding: 8px 20px;
   border: 1.5px solid transparent;
-  border-radius: 16px;
+  border-radius: var(--radius-medium);
   font-size: 16px;
   font-weight: 600;
   cursor: pointer;
+  overflow-wrap: anywhere;
 }
 
 .primary {
   background: var(--action);
   color: var(--card);
-  box-shadow: 0 6px 16px color-mix(in srgb, var(--action) 24%, transparent);
+  box-shadow: var(--shadow-action);
 }
 
 .secondary {
@@ -20,6 +21,8 @@
   color: var(--accent-text);
 }
 
+/* No background: it belongs on white or the light end of a gradient, not over
+   the large character. */
 .ghost {
   background: transparent;
   color: var(--accent-text);

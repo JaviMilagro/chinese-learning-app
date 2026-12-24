@@ -51,14 +51,39 @@ test("white is readable on every filled button", () => {
     ).toBeGreaterThanOrEqual(4.5);
 });
 
-const read = (name: string) =>
-  document.documentElement.style.getPropertyValue(name);
-
+// docs/code-standards.md §1, theme: every value, as custom properties.
 test("the theme is written as custom properties", () => {
   writeTheme(document.documentElement);
-  expect(read("--text")).toBe(colors.text);
-  expect(read("--card")).toBe(colors.card);
-  expect(read("--action")).toBe(colors.brand);
+  const style = document.documentElement.style;
+  expect(
+    Object.fromEntries(
+      Array.from(style, (name) => [name, style.getPropertyValue(name)]),
+    ),
+  ).toEqual({
+    "--text": colors.text,
+    "--secondary-text": colors.secondaryText,
+    "--page": colors.page,
+    "--card": colors.card,
+    "--line": colors.line,
+    "--danger": colors.danger,
+    "--grid": colors.grid,
+    "--radius-small": "8px",
+    "--radius-control": "12px",
+    "--radius-medium": "16px",
+    "--radius-card": "22px",
+    "--tap": "44px",
+    "--accent": "#5B4FD9",
+    "--accent-text": "#5B4FD9",
+    "--action": "#5B4FD9",
+    "--focus-ring": "3px solid #5B4FD9",
+    "--shadow-control":
+      "0 2px 8px color-mix(in srgb, #5B4FD9 12%, transparent)",
+    "--shadow-card": "0 6px 20px color-mix(in srgb, #5B4FD9 8%, transparent)",
+    "--shadow-action":
+      "0 6px 16px color-mix(in srgb, #5B4FD9 24%, transparent)",
+    "--shadow-float":
+      "0 12px 32px color-mix(in srgb, #5B4FD9 12%, transparent)",
+  });
 });
 
 test("a section has its own accent, action and gradient", () => {
@@ -66,6 +91,15 @@ test("a section has its own accent, action and gradient", () => {
     "--accent": "#2F7CC4",
     "--accent-text": "#1E5C99",
     "--action": "#256DB0",
+    "--focus-ring": "3px solid #1E5C99",
+    "--shadow-control":
+      "0 2px 8px color-mix(in srgb, #2F7CC4 12%, transparent)",
+    "--shadow-card": "0 6px 20px color-mix(in srgb, #2F7CC4 8%, transparent)",
+    "--shadow-action":
+      "0 6px 16px color-mix(in srgb, #256DB0 24%, transparent)",
+    "--shadow-float":
+      "0 12px 32px color-mix(in srgb, #2F7CC4 12%, transparent)",
+    "--gradient-angle": "200deg",
     "--gradient-from": "#EAF6FF",
     "--gradient-to": "#CFE6FA",
   });

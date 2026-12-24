@@ -12,6 +12,8 @@ export const colors = {
   danger: "#B5333A",
   // Outside a section: the purple of Home and the account screens.
   brand: "#5B4FD9",
+  // The practice grid behind Writing's character.
+  grid: "#C9653F",
 } as const;
 
 // docs/agent-brief.md: each section keeps the colour of its Home tile, with a
@@ -25,36 +27,68 @@ export const sections = {
     action: "#6A5AE0",
     text: "#5B4FD9",
     gradient: ["#F4F0FF", "#E4DCFF"],
+    angle: "160deg",
   },
   vocabulary: {
     accent: "#2F7CC4",
     action: "#256DB0",
     text: "#1E5C99",
     gradient: ["#EAF6FF", "#CFE6FA"],
+    angle: "200deg",
   },
   listening: {
     accent: "#1F9E80",
     action: "#157A62",
     text: "#146E58",
     gradient: ["#EFFBF6", "#CFF3E6"],
+    angle: "160deg",
   },
   testme: {
     accent: "#E07A4B",
     action: "#B5481B",
     text: "#A8451B",
     gradient: ["#FFF2EA", "#FFD9C6"],
+    angle: "160deg",
   },
 } as const;
 
 export type Section = keyof typeof sections;
 
-// The custom properties of one section, over the ones `writeTheme` sets.
-export function sectionVariables(section: Section): Record<string, string> {
-  const { accent, action, text, gradient } = sections[section];
+// Few steps: an element takes the nearest one.
+const radius = {
+  small: "8px",
+  control: "12px",
+  medium: "16px",
+  card: "22px",
+} as const;
+
+// The smallest target a finger gets (docs/code-standards.md §4 rule 12).
+const TAP = "44px";
+
+const shade = (color: string, percent: number) =>
+  `color-mix(in srgb, ${color} ${String(percent)}%, transparent)`;
+
+// Everything that takes a section's colours. Shadows and the focus ring are
+// here too: a custom property keeps the colour it was written with.
+function accentVariables(accent: string, text: string, action: string) {
   return {
     "--accent": accent,
     "--accent-text": text,
     "--action": action,
+    "--focus-ring": `3px solid ${text}`,
+    "--shadow-control": `0 2px 8px ${shade(accent, 12)}`,
+    "--shadow-card": `0 6px 20px ${shade(accent, 8)}`,
+    "--shadow-action": `0 6px 16px ${shade(action, 24)}`,
+    "--shadow-float": `0 12px 32px ${shade(accent, 12)}`,
+  };
+}
+
+// The custom properties of one section, over the ones `writeTheme` sets.
+export function sectionVariables(section: Section): Record<string, string> {
+  const { accent, action, text, gradient, angle } = sections[section];
+  return {
+    ...accentVariables(accent, text, action),
+    "--gradient-angle": angle,
     "--gradient-from": gradient[0],
     "--gradient-to": gradient[1],
   };
@@ -69,9 +103,13 @@ export function writeTheme(root: HTMLElement): void {
     "--card": colors.card,
     "--line": colors.line,
     "--danger": colors.danger,
-    "--accent": colors.brand,
-    "--accent-text": colors.brand,
-    "--action": colors.brand,
+    "--grid": colors.grid,
+    "--radius-small": radius.small,
+    "--radius-control": radius.control,
+    "--radius-medium": radius.medium,
+    "--radius-card": radius.card,
+    "--tap": TAP,
+    ...accentVariables(colors.brand, colors.brand, colors.brand),
   };
   for (const [name, value] of Object.entries(variables))
     root.style.setProperty(name, value);
