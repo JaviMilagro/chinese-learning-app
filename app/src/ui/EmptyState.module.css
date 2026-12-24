@@ -1,0 +1,25 @@
+.card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 24px 20px;
+  border-radius: 22px;
+  background: var(--card);
+  box-shadow: 0 6px 20px color-mix(in srgb, var(--accent) 8%, transparent);
+  text-align: center;
+}
+
+.title {
+  margin: 0;
+  font-family: var(--font-title);
+  font-size: 17px;
+  font-weight: 600;
+}
+
+.text {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.45;
+  color: var(--secondary-text);
+}

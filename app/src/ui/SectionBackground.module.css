@@ -1,0 +1,53 @@
+.page {
+  min-height: 100dvh;
+  background: linear-gradient(200deg, var(--gradient-from), var(--gradient-to));
+}
+
+.column {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  max-width: 430px;
+  min-height: 100dvh;
+  margin: 0 auto;
+  padding: 48px 20px 20px;
+}
+
+.writing,
+.vocabulary {
+  position: absolute;
+  z-index: -1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-brush);
+  line-height: 1;
+  color: var(--accent);
+  user-select: none;
+}
+
+.writing {
+  right: -70px;
+  bottom: -40px;
+  width: 300px;
+  height: 300px;
+  font-size: 250px;
+  opacity: 0.22;
+}
+
+/* Vocabulary writes its character on a card. */
+.vocabulary {
+  right: 2px;
+  bottom: -20px;
+  width: 196px;
+  height: 236px;
+  border-radius: 26px;
+  background: var(--card);
+  font-size: 132px;
+  color: color-mix(in srgb, var(--accent) 35%, var(--card));
+  transform: rotate(-6deg);
+  opacity: 0.6;
+}

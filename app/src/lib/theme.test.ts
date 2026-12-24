@@ -5,8 +5,10 @@ import {
   resultTone,
   scoreTone,
   sections,
+  sectionVariables,
   statusTone,
   verdictTone,
+  writeTheme,
 } from "./theme";
 
 const hsk3 = { passRatio: 180 / 300, passScore: 180 };
@@ -17,7 +19,56 @@ const neutral = scoreTone(100, bandOnly);
 
 // docs/agent-brief.md, Design.
 test("text and page colours are those of the brief", () => {
-  expect(Object.values(colors)).toEqual(["#2A2640", "#6B6680", "#F6F5FB"]);
+  expect([colors.text, colors.secondaryText, colors.page]).toEqual([
+    "#2A2640",
+    "#6B6680",
+    "#F6F5FB",
+  ]);
+});
+
+// The values most prototype screens use.
+test("cards, lines, danger and the colour outside a section", () => {
+  expect([colors.card, colors.line, colors.danger, colors.brand]).toEqual([
+    "#FFFFFF",
+    "#E3E0EE",
+    "#B5333A",
+    "#5B4FD9",
+  ]);
+  expect(Object.values(sections).map((s) => s.action)).toEqual([
+    "#6A5AE0",
+    "#256DB0",
+    "#157A62",
+    "#B5481B",
+  ]);
+});
+
+test("white is readable on every filled button", () => {
+  const filled = Object.values(sections).map((s) => s.action);
+  for (const background of [...filled, colors.brand, colors.danger])
+    expect(
+      contrast(colors.card, background),
+      background,
+    ).toBeGreaterThanOrEqual(4.5);
+});
+
+const read = (name: string) =>
+  document.documentElement.style.getPropertyValue(name);
+
+test("the theme is written as custom properties", () => {
+  writeTheme(document.documentElement);
+  expect(read("--text")).toBe(colors.text);
+  expect(read("--card")).toBe(colors.card);
+  expect(read("--action")).toBe(colors.brand);
+});
+
+test("a section has its own accent, action and gradient", () => {
+  expect(sectionVariables("vocabulary")).toEqual({
+    "--accent": "#2F7CC4",
+    "--accent-text": "#1E5C99",
+    "--action": "#256DB0",
+    "--gradient-from": "#EAF6FF",
+    "--gradient-to": "#CFE6FA",
+  });
 });
 
 test.each`

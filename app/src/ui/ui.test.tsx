@@ -1,0 +1,163 @@
+import { fireEvent, render, screen } from "@testing-library/react";
+import { useState } from "react";
+import { expect, test, vi } from "vitest";
+import { Button } from "./Button";
+import { EmptyState } from "./EmptyState";
+import { ProgressHeader } from "./ProgressHeader";
+import { ScreenHeader } from "./ScreenHeader";
+import { SearchField } from "./SearchField";
+import { SectionBackground } from "./SectionBackground";
+import { SegmentedTabs } from "./SegmentedTabs";
+
+const button = (name: string) => screen.getByRole("button", { name });
+
+test("a button does not submit a form unless it says so", () => {
+  const clicked = vi.fn();
+  render(
+    <>
+      <Button onClick={clicked}>Start</Button>
+      <Button type="submit">Send</Button>
+      <Button disabled onClick={clicked}>
+        Save
+      </Button>
+    </>,
+  );
+  fireEvent.click(button("Start"));
+  fireEvent.click(button("Save"));
+  expect(clicked).toHaveBeenCalledTimes(1);
+  expect(button("Start").getAttribute("type")).toBe("button");
+  expect(button("Send").getAttribute("type")).toBe("submit");
+});
+
+test("a screen header names its back button and its screen", () => {
+  const back = vi.fn();
+  render(
+    <ScreenHeader
+      label="词汇 · cíhuì"
+      title="Vocabulary"
+      backLabel="Back to Home"
+      onBack={back}
+      trailing={<span>HSK 2</span>}
+    />,
+  );
+  fireEvent.click(button("Back to Home"));
+  expect(back).toHaveBeenCalledOnce();
+  expect(screen.getByRole("heading", { level: 1 }).textContent).toBe(
+    "Vocabulary",
+  );
+  expect(screen.getByText("词汇 · cíhuì").getAttribute("lang")).toBe("zh-CN");
+  expect(screen.getByText("HSK 2")).toBeTruthy();
+});
+
+test("a progress header says how far along the learner is", () => {
+  const back = vi.fn();
+  render(
+    <ProgressHeader
+      label="TRACE · HSK 2"
+      current={3}
+      total={10}
+      backLabel="Back"
+      onBack={back}
+    />,
+  );
+  fireEvent.click(button("Back"));
+  expect(back).toHaveBeenCalledOnce();
+  expect(screen.getByText("3 / 10")).toBeTruthy();
+  const bar = screen.getByRole<HTMLProgressElement>("progressbar", {
+    name: "TRACE · HSK 2",
+  });
+  expect([bar.value, bar.max]).toEqual([3, 10]);
+});
+
+test("a section page carries its colours, and its character is decoration", () => {
+  render(
+    <SectionBackground section="vocabulary">
+      <p>Words</p>
+    </SectionBackground>,
+  );
+  expect(screen.getByText("词").getAttribute("aria-hidden")).toBe("true");
+  const page = screen.getByText("Words").closest<HTMLElement>("[style]");
+  expect(page?.style.getPropertyValue("--action")).toBe("#256DB0");
+});
+
+test("an empty state says what is missing and offers the way out", () => {
+  render(
+    <EmptyState title="No characters found" action={<Button>Show all</Button>}>
+      Nothing matches that search.
+    </EmptyState>,
+  );
+  expect(screen.getByRole("heading").textContent).toBe("No characters found");
+  expect(screen.getByText("Nothing matches that search.")).toBeTruthy();
+  expect(button("Show all")).toBeTruthy();
+});
+
+const TABS = [
+  { id: "today", label: "Today" },
+  { id: "saved", label: "Saved", count: 4 },
+  { id: "browse", label: "Browse" },
+] as const;
+
+function Tabs() {
+  const [value, setValue] = useState<(typeof TABS)[number]["id"]>("today");
+  return (
+    <SegmentedTabs
+      label="Vocabulary"
+      tabs={TABS}
+      value={value}
+      onChange={setValue}
+    >
+      <p>{value} panel</p>
+    </SegmentedTabs>
+  );
+}
+
+test("tabs work with the keyboard alone", () => {
+  render(<Tabs />);
+  const tab = (name: string) => screen.getByRole("tab", { name });
+  // Only the selected tab is in the Tab order.
+  expect(screen.getAllByRole("tab").map((t) => t.tabIndex)).toEqual([
+    0, -1, -1,
+  ]);
+  for (const [key, from, to] of [
+    ["ArrowRight", "Today", "Saved 4"],
+    ["End", "Saved 4", "Browse"],
+    ["ArrowRight", "Browse", "Today"],
+    ["ArrowLeft", "Today", "Browse"],
+    ["Home", "Browse", "Today"],
+  ] as const) {
+    fireEvent.keyDown(tab(from), { key });
+    expect(document.activeElement).toBe(tab(to));
+    expect(tab(to).getAttribute("aria-selected")).toBe("true");
+  }
+  // Other keys are left alone.
+  expect(fireEvent.keyDown(tab("Today"), { key: "a" })).toBe(true);
+  fireEvent.click(tab("Saved 4"));
+  expect(screen.getByRole("tabpanel", { name: "Saved 4" }).textContent).toBe(
+    "saved panel",
+  );
+});
+
+function Search() {
+  const [value, setValue] = useState("");
+  return (
+    <SearchField
+      label="Search words"
+      placeholder="Hanzi, pinyin or English"
+      value={value}
+      onChange={setValue}
+    />
+  );
+}
+
+test("a search can be cleared, and keeps the focus", () => {
+  render(<Search />);
+  const input = screen.getByRole<HTMLInputElement>("searchbox", {
+    name: "Search words",
+  });
+  expect(screen.queryByRole("button")).toBeNull();
+  fireEvent.change(input, { target: { value: "ni" } });
+  expect(input.value).toBe("ni");
+  fireEvent.click(button("Clear search"));
+  expect(input.value).toBe("");
+  expect(document.activeElement).toBe(input);
+});

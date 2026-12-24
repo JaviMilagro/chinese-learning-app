@@ -1,0 +1,39 @@
+.button {
+  min-height: 52px;
+  padding: 8px 20px;
+  border: 1.5px solid transparent;
+  border-radius: 16px;
+  font-size: 16px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.primary {
+  background: var(--action);
+  color: var(--card);
+  box-shadow: 0 6px 16px color-mix(in srgb, var(--action) 24%, transparent);
+}
+
+.secondary {
+  background: var(--card);
+  border-color: color-mix(in srgb, var(--accent) 35%, var(--card));
+  color: var(--accent-text);
+}
+
+.ghost {
+  background: transparent;
+  color: var(--accent-text);
+}
+
+.danger {
+  background: var(--danger);
+  color: var(--card);
+}
+
+.button:disabled {
+  background: var(--page);
+  border-color: var(--line);
+  color: var(--secondary-text);
+  box-shadow: none;
+  cursor: default;
+}
