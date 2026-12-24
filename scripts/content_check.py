@@ -10,7 +10,7 @@ import os
 import re
 import sys
 import unicodedata
-from collections.abc import Iterator
+from collections.abc import Collection, Iterator
 from pathlib import Path
 from typing import Any, NamedTuple
 
@@ -28,9 +28,17 @@ SCHEMAS = ROOT / "shared" / "schemas"
 # without a change to this list.
 EXPECTED: dict[str, int] = {}
 
-# docs/test-me-speaking.md §3.1: repeat (or retell) items, pictures, questions. There is no
-# speaking test at HSK 1-2, and HSK 7-9 has no set of this shape.
-SPEAKING_COUNTS = {3: (8, 5, 2), 4: (2, 1, 2), 5: (2, 1, 2), 6: (2, 1, 2)}
+# A character's dictionary reading where the word lists carry only its neutral one (子 as a
+# suffix). Reviewed by hand: a new entry needs a source.
+CITATION_READINGS = {"子": "zǐ"}
+for _char, _reading in CITATION_READINGS.items():
+    V.WORDS[_char].append((V.word_level(_char), _reading))
+
+# content.md rule 3: numbers are written in characters. Words the lists write with letters stay.
+NOT_CHINESE = re.compile(r"[0-9A-Za-z０-９Ａ-Ｚａ-ｚ]")
+LETTER_WORDS = sorted((w for w in V.WORDS if NOT_CHINESE.search(w)), key=len, reverse=True)
+# docs/test-me.md §5.5: a note explains grammar, so it may name these at any level
+NOTE_MARKERS = {"了", "着", "过"}
 
 # (word, pinyin) -> alsoInLevels, per list level
 Lists = dict[int, dict[tuple[str, str], list[int]]]
@@ -38,14 +46,14 @@ Lists = dict[int, dict[tuple[str, str], list[int]]]
 # Order matters: a file is read after the files its rules refer to.
 FILES = [
     (r"exam-formats\.json", "exam-formats"),
-    (r"words/hsk([1-7])\.json", "words"),
+    (r"words/hsk([1-3])\.json", "words"),
     (r"words/synonyms\.json", "synonyms"),
     (r"characters/hsk([23])\.json", "characters"),
     (r"characters/groups\.json", "groups"),
     (r"writing/sentences\.json", "writing-sentences"),
     (r"listening/clips\.json", "listening-clips"),
-    (r"talk/hsk([1-7])\.json", "talk"),
-    (r"speaking/(hsk[3-7]-[1-9][0-9]*)\.json", "speaking"),
+    (r"talk/hsk([1-3])\.json", "talk"),
+    (r"speaking/([^/]+)\.json", "speaking"),
 ]
 
 
@@ -66,10 +74,9 @@ def read(path: Path) -> Any:
 
 
 def word_lists() -> Lists:
-    names = {level: f"hsk{level}.json" for level in range(1, 7)} | {7: "hsk7-9.json"}
     return {
-        level: {(w["word"], w["pinyin"]): w["alsoInLevels"] for w in read(HSK / name)}
-        for level, name in names.items()
+        level: {(w["word"], w["pinyin"]): w["alsoInLevels"] for w in words}
+        for level, words in V.LISTS.items()
     }
 
 
@@ -101,15 +108,29 @@ def letters(pinyin: str) -> str:
 
 
 def parts_read(parts: list[str], reading: str) -> bool:
-    """vocab_check.py's rule: one part per syllable, with its citation tone where the word's is
-    neutral."""
+    """Whether the parts' pinyin reads a word of this reading."""
     try:
         syllables = V.tokenize(reading)
     except ValueError:
         return False
     if len(syllables) != len(parts):  # 谁 and the like: nothing to line up
         return len(parts) == 1
-    return all(V._part_ok(p, s) for p, s in zip(parts, syllables, strict=True))
+    return V.parts_ok(parts, syllables)
+
+
+def splits(text: str, level: int, free: Collection[str]) -> bool:
+    """vocab_check.decomposable, where the `free` pieces are allowed at any level."""
+    ok = [True] + [False] * len(text)
+    for i in range(len(text)):
+        if ok[i]:
+            for j in range(i + 1, len(text) + 1):
+                if text[i:j] in free or V.word_level(text[i:j]) <= level:
+                    ok[j] = True
+    return ok[len(text)]
+
+
+def pieces_of(word: str) -> set[str]:
+    return {word[i:j] for i in range(len(word)) for j in range(i + 1, len(word) + 1)}
 
 
 def strings(node: Any) -> Iterator[str]:
@@ -125,14 +146,14 @@ class Checker:
         self.assets = assets
         self.errors: list[str] = []
         self.lists = lists
-        self.easy: list[str] = []
+        self.resplit: list[str] = []
         self.warnings: list[str] = []
         self.where = ""
         self.ids: set[tuple[str, str]] = set()
         self.words: set[str] = set()
         self.formats: dict[int, Any] = {}
         self.grammar = {g["id"]: g["level"] for g in read(HSK / "grammar.json")}
-        self.chars = {c["char"]: c for c in read(HSK / "characters.json")}
+        self.chars = {c["char"]: c for c in V.CHARACTERS}
 
     def need(self, ok: bool, message: str) -> None:
         if not ok:
@@ -143,36 +164,62 @@ class Checker:
         self.need((kind, item_id) not in self.ids, f"duplicate {kind} id {item_id}")
         self.ids.add((kind, item_id))
 
+    # content.md rule 3: no digits or Latin letters in Chinese text
+    def chinese(self, text: str) -> None:
+        rest = text
+        for word in LETTER_WORDS:
+            rest = rest.replace(word, "")
+        found = NOT_CHINESE.findall(rest)
+        self.need(not found, f"{text!r}: write numbers in characters and use no Latin letters")
+
     # content.md rule 3 and docs/test-me.md §5.5 rule 1: a level-N text uses words of levels 1..N
-    def text(self, level: int, *texts: str | None, alone: str = "") -> None:
-        """`alone` is a character card's own character: standing alone it is what is taught."""
+    def text(
+        self,
+        level: int,
+        *texts: str | None,
+        alone: str = "",
+        pieces: Collection[str] = (),
+    ) -> None:
+        """`alone` is a character card's own character: standing alone it is what is taught.
+        `pieces` are what a word card's note and parts teach: they may be any part of a run."""
         for text in texts:
-            for run in re.findall(f"{V.HAN.pattern}+", text or ""):
+            rest = text or ""
+            for word in (w for w in LETTER_WORDS if w in rest):
+                self.need(V.word_level(word) <= level, f"{word} is above HSK {level}")
+                rest = rest.replace(word, " ")
+            for run in re.findall(f"{V.HAN.pattern}+", rest):
                 piece: list[str] = []
                 for seg in [*V.segment(run), None]:
                     if seg is None or seg == alone:
-                        self.piece(level, piece)
+                        self.piece(level, piece, pieces)
                         piece = []
                     else:
                         piece.append(seg)
 
-    def piece(self, level: int, segs: list[str]) -> None:
-        hard = [s for s in segs if V.word_level(s) > level]
-        easy = [s for s in hard if len(s) > 1 and V.decomposable(s, level)]
-        # longest match is one reading of the run: any split within the level will do
-        if hard and not V.decomposable("".join(segs), level):
-            for seg in (s for s in hard if s not in easy):
+    def piece(self, level: int, segs: list[str], free: Collection[str]) -> None:
+        hard = [s for s in segs if s not in free and V.word_level(s) > level]
+        if not hard:
+            return
+        # longest match is one reading of the run: any split within the level will do, but
+        # every hard word it hides is reported for a reviewer
+        if splits("".join(segs), level, free):
+            self.resplit += [f"{self.where}: {s} is above HSK {level}" for s in hard]
+            return
+        for seg in hard:
+            if not (len(seg) > 1 and splits(seg, level, free)):
                 self.need(False, f"{seg} is above HSK {level}")
-        else:
-            self.easy += [f"{self.where}: {s} is above HSK {level}" for s in easy]
 
     def pinyin(self, hanzi: str, pinyin: str, word: str = "", after: str = "") -> None:
         """Syllables and tones of `hanzi + word + after`, by the rules of vocab_check.py."""
         card = {"exBefore": hanzi, "word": word, "exAfter": after, "exPinyin": pinyin}
         errors: list[str] = []
         warnings: list[str] = []
-        V.check_pinyin(card, errors, warnings)
         text = hanzi + word + after
+        self.chinese(text)
+        if any(w in text for w in LETTER_WORDS):
+            self.warnings.append(f"{self.where}: {text}: pinyin of a lettered word not checked")
+            return
+        V.check_pinyin(card, errors, warnings)
         self.errors += [f"{self.where}: {text}: {e}" for e in errors]
         self.warnings += [f"{self.where}: {text}: {w}" for w in warnings]
 
@@ -199,7 +246,11 @@ class Checker:
         self.need([f["level"] for f in doc["levels"]] == list(range(1, 8)), "levels must be 1..7")
         for fmt in doc["levels"]:
             self.formats[fmt["level"]] = fmt
+            lv = fmt["level"]
             self.need((fmt["passScore"] or 0) <= fmt["maxScore"], "passScore above maxScore")
+            # docs/test-me.md §2.2 and docs/test-me-speaking.md §3.1
+            self.need((fmt["miniSections"] is None) == (lv == 7), f"miniSections at HSK {lv}")
+            self.need((fmt["speaking"] is None) == (lv <= 2), f"speaking at HSK {lv}")
             for sections in (fmt["sections"], fmt["miniSections"] or []):
                 parts = [p["id"] for s in sections for p in s["parts"]]
                 self.need(len(parts) == len(set(parts)), f"repeated part at HSK {fmt['level']}")
@@ -229,9 +280,12 @@ class Checker:
             self.need("".join(p["char"] for p in c["parts"]) == word, f"{c['id']}: wrong parts")
             ex = c["example"]
             # every Chinese field; word, id and parts.char are the card's own word
-            rest = {k: v for k, v in c.items() if k not in ("id", "word", "parts", "example")}
+            skip = ("id", "word", "parts", "example", "note")
+            rest = {k: v for k, v in c.items() if k not in skip}
             self.text(lv, ex["before"] + word + ex["after"], ex["english"], *strings(rest))
-            self.text(lv, *(p["meaning"] for p in c["parts"]))
+            # docs/test-me.md §5.5: in the note and parts, pieces of the word are what is taught
+            self.text(lv, c["note"], pieces=pieces_of(word) | NOTE_MARKERS)
+            self.text(lv, *(p["meaning"] for p in c["parts"]), pieces=pieces_of(word))
             readings = c["pinyin"].split("/")  # the list writes 谁 as shéi/shuí
             for reading in readings:
                 self.pinyin("", reading, word)
@@ -243,6 +297,7 @@ class Checker:
             self.pinyin(ex["before"], ex["pinyin"], word, ex["after"])
             if c["say"]:
                 self.need(word in c["say"], f"{c['id']}: say must contain the word")
+                self.chinese(c["say"])
             self.grammar_ids(lv, [c["grammarId"]])
 
     def synonyms(self, doc: Any, _: str) -> None:
@@ -278,6 +333,7 @@ class Checker:
             self.unique("writing task", t["id"])
             model = t["modelSentence"]["hanzi"]
             self.text(t["level"], *strings(t))
+            self.chinese(t["word"])
             self.pinyin(model, t["modelSentence"]["pinyin"])
             # docs/writing.md, Sentence Practice: the model passes the learner's own checks
             self.need(t["word"] in model, f"{t['id']}: model sentence lacks the word")
@@ -307,7 +363,11 @@ class Checker:
                 self.need(q["id"].startswith(f"{cid}/"), f"{q['id']}: not in clip {cid}")
                 self.need(q["correct"] < len(q["options"]), f"{q['id']}: no such option")
                 self.need(set(q["evidenceLineIds"]) <= lines, f"{q['id']}: no such line")
+                if "promptZh" in q:
+                    self.chinese(q["promptZh"])
                 for o in q["options"]:
+                    if "pinyin" not in o and V.HAN.search(o["text"]):  # not an English option
+                        self.chinese(o["text"])
                     if "pinyin" in o:
                         self.pinyin(o["text"], o["pinyin"])
                 evidence = [i for i in q["evidenceLineIds"] if i in lines]
@@ -337,9 +397,13 @@ class Checker:
     def speaking(self, doc: Any, set_id: str) -> None:
         lv = doc["level"]
         self.need(doc["setId"] == set_id and set_id.startswith(f"hsk{lv}-"), "setId, level, name")
-        counts = tuple(len(doc[part]) for part in ("repeat", "pictures", "questions"))
-        wanted = SPEAKING_COUNTS.get(lv)
-        self.need(counts == wanted, f"items per part {counts}, test-me-speaking.md says {wanted}")
+        counts = [len(doc[part]) for part in ("repeat", "pictures", "questions")]
+        # one source for the counts: exam-formats.json, built from test-me-speaking.md §3.1
+        speaking = self.formats.get(lv, {}).get("speaking")
+        wanted = [p["items"] for p in speaking["parts"]] if speaking else None
+        self.need(counts == wanted, f"items per part {counts}, exam-formats.json says {wanted}")
+        for question in doc["questions"]:
+            self.chinese(question["hanzi"])
         self.text(lv, *strings(doc))
         for item in doc["repeat"]:
             self.pinyin(item["hanzi"], item["pinyin"])
@@ -352,7 +416,7 @@ class Checker:
 class Result(NamedTuple):
     files: int
     errors: list[str]
-    easy: list[str]  # words above the level that pass because their characters are easy
+    resplit: list[str]  # words above the level accepted through another split of their run
     warnings: list[str]
 
 
@@ -398,7 +462,7 @@ def check(
                 rules(doc, match[1] if match.groups() else "")
                 checker.paths(doc)
     checker.errors += [f"{name}: not a content file of docs/contracts/content.md" for name in left]
-    return Result(count, checker.errors, checker.easy, checker.warnings)
+    return Result(count, checker.errors, checker.resplit, checker.warnings)
 
 
 def main(args: list[str]) -> int:
@@ -408,11 +472,11 @@ def main(args: list[str]) -> int:
         print(e)
     for w in result.warnings:
         print(f"warning: {w}")
-    for w in result.easy:
-        print(f"warning: {w}, its characters are not")
+    for w in result.resplit:
+        print(f"warning: {w}, another split is within the level")
     print(
         f"{result.files} content files, {len(result.errors)} errors, "
-        f"{len(result.easy)} above-level words with easy characters, "
+        f"{len(result.resplit)} above-level words passed by another split, "
         f"{len(result.warnings)} other warnings"
     )
     return 1 if result.errors else 0

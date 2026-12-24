@@ -4,7 +4,7 @@
   "type": "array", "items": { "$ref": "#/$defs/clip" },
   "$defs": {
     "clipId": { "type": "string", "pattern": "^hsk[1-7](-[a-z0-9]+)+$" },
-    "examPart": { "description": "Part code only", "type": ["string", "null"], "pattern": "^[LRWTS][1-9]$" },
+    "examPart": { "description": "Part code only", "anyOf": [{ "$ref": "defs.schema.json#/$defs/part" }, { "type": "null" }] },
     "clip": {
       "title": "ClipDocument", "type": "object", "additionalProperties": false,
       "required": ["id", "level", "type", "examPart", "topics", "grammarIds", "titleEn", "titleZh", "titlePinyin", "speakerSummary", "audio", "lines", "questions"],
@@ -48,7 +48,7 @@
       "title": "ClipQuestion", "type": "object", "additionalProperties": false,
       "required": ["id", "examPart", "format", "options", "correct", "evidenceLineIds", "evidenceRange", "evidenceQuotePy", "grammarIds", "grammarSummary", "explanation"],
       "properties": {
-        "id": { "type": "string", "pattern": "^hsk[1-7](-[a-z0-9]+)+/q[0-9]+$" },
+        "id": { "type": "string", "pattern": "^[^/]+/q[0-9]+$" },
         "examPart": { "$ref": "#/$defs/examPart" },
         "format": { "enum": ["picture_choice", "picture_match", "spoken_mcq", "tf_not_mentioned", "short_answer", "teaching_mcq"] },
         "promptZh": { "$ref": "defs.schema.json#/$defs/text" },

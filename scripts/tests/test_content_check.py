@@ -51,12 +51,21 @@ CLIP = {
 }  # fmt: skip
 
 
+def speaking_format(level: int) -> dict[str, Any]:
+    counts = (8, 5, 2) if level == 3 else (2, 1, 2)
+    return {
+        "parts": [{"name": f"S{n}", "items": c} for n, c in enumerate(counts, 1)],
+        "minutes": 15,
+    }
+
+
 def exam_format(level: int) -> dict[str, Any]:
     sections = [{"id": "R", "minutes": 1, "parts": [{"id": "R1", "items": 1}]}]
     return {
         "level": level, "listenPlays": 2, "transferMin": 0, "computerOnly": False, "pinyin": "all",
         "maxScore": 200, "passScore": 120, "official": True, "writingMinChars": [],
-        "sections": sections, "miniSections": None if level == 7 else sections, "speaking": None,
+        "sections": sections, "miniSections": None if level == 7 else sections,
+        "speaking": None if level <= 2 else speaking_format(level),
     }  # fmt: skip
 
 
@@ -166,7 +175,7 @@ BAD: list[tuple[str, Change, str]] = [
     ("null gloss", put(W, 0, "gloss", value=None), "not of type"),
     ("synonym group of one", put("words/synonyms.json", 0, value=["喝|hē"]), "too short"),
     ("canvas url", put(W, 0, "audio", "word", value="/_blob/ab"), "not valid"),
-    ("examPart label", put(L, 0, "questions", 0, "examPart", value="HSK 3 · Listening 2"), "match"),
+    ("examPart label", put(L, 0, "questions", 0, "examPart", value="HSK 3 · Listening 2"), "examPart"),
     # content.md rule 1
     ("duplicate word", put(W, 1, value={**WORD, "rank": 2}), "duplicate word id"),
     ("duplicate line", put(T, "starters", 0, value=line("f1")), "duplicate talk line id"),
@@ -230,7 +239,7 @@ def test_easy_characters_pass_with_a_warning(tmp_path: Path, word: str) -> None:
     docs["talk/hsk3.json"]["opener"].update(hanzi=word, pinyin=PINYIN[word])
     checked = result(tmp_path, docs)
     assert checked.errors == []
-    assert checked.easy == [f"talk/hsk3.json: {word} is above HSK 3"]
+    assert checked.resplit == [f"talk/hsk3.json: {word} is above HSK 3"]
 
 
 PINYIN = {"教育": "jiàoyù", "信息": "xìnxī", "爱情": "àiqíng"}
@@ -252,7 +261,7 @@ def test_a_character_standing_alone_has_no_ceiling(tmp_path: Path, char: str, pi
     docs = {"characters/hsk3.json": [character(char, pinyin, char, "很", "Hěn")]}
     assert run(tmp_path / "a", docs) == []
     docs["characters/hsk3.json"][0]["recall"].update(before="教育很", pinyinBefore="Jiàoyù hěn")
-    assert any("教育" in w for w in result(tmp_path / "b", docs).easy)
+    assert any("教育" in w for w in result(tmp_path / "b", docs).resplit)
     docs["characters/hsk3.json"][0]["recall"].update(before="钟很", pinyinBefore="Zhōng hěn")
     assert any("钟 is above HSK 3" in e for e in run(tmp_path / "c", docs))
 
@@ -336,7 +345,7 @@ def test_a_speaking_set_has_the_blueprint_counts(tmp_path: Path) -> None:
     docs = copy.deepcopy(GOOD)
     for part in ("repeat", "pictures", "questions"):
         del docs[S][part][1:]
-    assert any("(1, 1, 1)" in e and "(8, 5, 2)" in e for e in run(tmp_path, docs))
+    assert any("[1, 1, 1]" in e and "[8, 5, 2]" in e for e in run(tmp_path, docs))
 
 
 def test_a_missing_folder_fails(tmp_path: Path) -> None:

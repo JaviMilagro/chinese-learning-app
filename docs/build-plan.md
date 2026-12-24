@@ -106,4 +106,4 @@ Content still to be made, in the order the sections need it: word `rank`, `gloss
 | A mock that ends offline is kept on the phone and scored later | `test-me.md` §10 |
 | Slow audio is the normal clip at 0.75× | `listening.md` §7.5 |
 | 6 seconds between the two plays in exam conditions | `listening.md` §9 |
-| Content data stores no derivable display text, names every picture `image` and every recording path without "id"; HSK 7–9 has no mini mock | `content.md`, `test-me.md` §2.2 and §5 |
+| Content data stores no derivable display text, names every picture `image` and every recording path without "id"; HSK 7–9 has no mini mock | `content.md`, `test-me.md` §2.2 |

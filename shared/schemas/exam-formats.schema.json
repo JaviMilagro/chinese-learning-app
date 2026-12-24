@@ -42,7 +42,13 @@
         "speaking": {
           "type": ["object", "null"], "additionalProperties": false, "required": ["parts", "minutes"],
           "properties": {
-            "parts": { "type": "array", "items": { "$ref": "defs.schema.json#/$defs/text" }, "minItems": 1 },
+            "parts": {
+              "type": "array", "minItems": 3,
+              "items": {
+                "type": "object", "additionalProperties": false, "required": ["name", "items"],
+                "properties": { "name": { "$ref": "defs.schema.json#/$defs/text" }, "items": { "type": "integer", "minimum": 1 } }
+              }
+            },
             "minutes": { "type": "integer", "minimum": 1 }
           }
         }

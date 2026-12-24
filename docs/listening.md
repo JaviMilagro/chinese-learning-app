@@ -66,49 +66,16 @@ ListeningReview.dc.html ──► ListeningPlayer.dc.html ("Listen again")
 - **Access rule (`docs/architecture.md`, `docs/account.md` §4):** A learner may practise levels `1 .. highest_unlocked_level`. For the sample learner (`hsk_level = 3`, `highest_unlocked_level = 3`), levels `1–3` are selectable in `LevelPicker` and levels `4–7` appear locked with an unlock hint derived from `highest_unlocked_level`. Tapping a locked level never dead-ends: it opens a calm notice linking to `TestMe.dc.html` (take the HSK N mock) and, for `highest_unlocked_level + 1`, `ProfilePreview.dc.html` (read-only preview).
 
 ### 4.2 Canonical Clip Document (Single Source of Truth)
-In the prototype, all four Listening screens share one master catalogue `LISTENING_CLIPS` in `scripts/units/listening.js` (synced by `scripts/passrule.py`), with helper units `listeningClipById`, `listeningClipIdFrom`, `listeningClipDurationSec`, `listeningClipsForLevel`, `makeTrack`, and `syncTrack`. Entry, Player, Questions, and Review all read the same canonical `ClipDocument` (eliminating per-screen clip copies, drifted fields, and pre-sliced highlight strings). Derived values — level label (`levels.byId(clip.level).label`), exam play count (`levels.exam(clip.level).listenPlays`: 2 for HSK 1–3, 1 for HSK 4–7–9), total duration (`lines[lines.length - 1].endSec`), and question count (`questions.length`) — are computed rather than stored on the clip. Each clip carries `audio`: `{ full, lines: { [lineId]: path } }`; all nine clips are recorded. In `app/` a clip without audio is not shipped. The app's file is `data/content/listening/clips.json`, with the shape below (`shared/schemas/listening-clips.schema.json`). It writes the catalogue's `py` / `en` as `pinyin` / `english` and drops what can be derived (question labels, the speaker count):
+In the prototype, all four Listening screens share one master catalogue `LISTENING_CLIPS` in `scripts/units/listening.js` (synced by `scripts/passrule.py`), with helper units `listeningClipById`, `listeningClipIdFrom`, `listeningClipDurationSec`, `listeningClipsForLevel`, `makeTrack`, and `syncTrack`. Entry, Player, Questions, and Review all read the same canonical `ClipDocument` (eliminating per-screen clip copies, drifted fields, and pre-sliced highlight strings). Derived values — level label (`levels.byId(clip.level).label`), exam play count (`levels.exam(clip.level).listenPlays`: 2 for HSK 1–3, 1 for HSK 4–7–9), total duration (`lines[lines.length - 1].endSec`), and question count (`questions.length`) — are computed rather than stored on the clip. Each clip carries `audio`: `{ full, lines: { [lineId]: path } }`; all nine clips are recorded. In `app/` a clip without audio is not shipped. The app's file is `data/content/listening/clips.json`, with the shape in `shared/schemas/listening-clips.schema.json`. It writes the catalogue's `py` / `en` as `pinyin` / `english` and drops what can be derived (question labels, the speaker count):
 
-```ts
-interface ClipDocument {
-  id: string;                     // e.g. "hsk3-dialogue-cafe"
-  level: 1 | 2 | 3 | 4 | 5 | 6 | 7;
-  type: 'phrases' | 'dialogue' | 'monologue' | 'interview' | 'lecture' | 'debate';
-  examPart: string | null;        // part code only, e.g. "L2" (metadata only; never rendered as a chip on practice screens)
-  topics: string[];               // 2025 Topic Syllabus labels
-  grammarIds: string[];           // IDs from data/hsk/2025/grammar.json (data only; never rendered to learners)
-  titleEn: string;
-  titleZh: string;
-  titlePinyin: string;
-  speakerSummary: string;         // e.g. "2 speakers · Female & Male"
-  audio: { full: string; lines: Record<number, string> };   // paths; slow speed is playback rate (Section 7.5)
-  lines: Array<{
-    id: number;
-    speaker: 'A' | 'B' | 'narrator';
-    startSec: number;
-    endSec: number;
-    bars: number[];               // normalized waveform heights for this line
-    zh: string;                   // Simplified Chinese
-    pinyin: string;               // tone-marked pinyin (matching data/hsk/2025/)
-    english: string;              // natural English translation
-  }>;
-  questions: Array<{
-    id: string;                   // "<clipId>/q<n>"
-    examPart: string | null;      // part code, e.g. "L2", or null for teaching items
-    format: 'picture_choice' | 'picture_match' | 'spoken_mcq' | 'tf_not_mentioned' | 'short_answer' | 'teaching_mcq';
-    promptZh?: string;            // spoken question "问：…" (audio-only in Exam conditions)
-    spoken?: { src: string; sec: number };  // its recording
-    promptEn?: string;            // teaching question text
-    options: Array<{ text: string; pinyin?: string; image?: string }>;
-    correct: number;
-    evidenceLineIds: number[];
-    evidenceRange: [number, number] | null; // [charStart, charEnd] into line.zh for <mark>
-    evidenceQuotePy: string | null;         // slice-matched tone-marked pinyin when evidenceRange slices line.zh
-    grammarIds: string[];         // data/hsk/2025/grammar.json IDs (data only; never rendered)
-    grammarSummary: string;       // plain Chinese pattern + tone-marked pinyin (no G-IDs)
-    explanation: string;          // concise English explanation
-  }>;
-}
-```
+What the schema cannot say:
+- `id` starts with `hsk<level>-`; a question id is `<clipId>/q<n>`; line ids are unique in the clip.
+- `audio.lines` is keyed by line id, one entry per line. Slow speed is a playback rate (§7.5), not a file.
+- `endSec` is after `startSec`. `bars` are the normalised waveform heights of the line.
+- `evidenceRange` is `[charStart, charEnd]` into the `zh` of an evidence line, for the `<mark>`; `evidenceQuotePy` is the tone-marked pinyin of that slice, copied from the line's `pinyin`.
+- `examPart` is metadata, never shown on practice screens; `null` for teaching items. `grammarIds` are never shown.
+- `promptZh` is the spoken question ("问：…", audio only in exam conditions) and `spoken` its recording; `promptEn` is a teaching question's text.
+- `grammarSummary` is the plain Chinese pattern with tone-marked pinyin, without grammar ids.
 
 ### 4.3 Audio Playback & Timer Contract
 All three playback screens (`ListeningPlayer`, `ListeningQuiz`, `ListeningReview`) share one audio behaviour (`useAudio()`, `docs/code-standards.md` §1):

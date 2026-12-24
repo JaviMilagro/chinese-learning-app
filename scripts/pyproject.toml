@@ -8,8 +8,8 @@ line-length = 100
 target-version = "py312"
 # Scripts written before this file do not pass yet. They leave these two lists when cleaned up.
 extend-exclude = [
-  "audio_cut.py", "build_hsk.py", "dc_check.py", "passrule.py", "vocab_build.py",
-  "vocab_check.py", "vocab_dupes.py", "test_vocab_check.py",
+  "./audio_cut.py", "./build_hsk.py", "./dc_check.py", "./passrule.py", "./vocab_build.py",
+  "./vocab_check.py", "./vocab_dupes.py", "./tests/test_vocab_check.py",
 ]
 force-exclude = true
 
@@ -23,10 +23,9 @@ known-first-party = ["content_check", "vocab_check"]
 strict = true
 python_version = "3.12"
 mypy_path = "scripts"
-files = [
-  "scripts/content_check.py", "scripts/tests/conftest.py",
-  "scripts/tests/test_content_check.py", "scripts/tests/test_vocab_check_script.py",
-]
+files = ["scripts"]
+# the old scripts, by their whole path: a new file of the same name elsewhere is still checked
+exclude = '^scripts/((audio_cut|build_hsk|dc_check|passrule|vocab_build|vocab_check|vocab_dupes)|tests/test_vocab_check)\.py$'
 
 [tool.pytest.ini_options]
 pythonpath = ["."]

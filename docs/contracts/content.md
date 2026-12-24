@@ -2,13 +2,13 @@
 
 Everything the learner studies is a static file shipped with the app: words, characters, clips, topics, quiz and exam items, audio. The database holds only what a learner did (`schema.sql`).
 
-Owner: the Content agent. The shape of every file is its JSON Schema in `shared/schemas/`, which is the source: the TypeScript types are generated from it and `scripts/content_check.py` validates against it. This page keeps only the rules.
+Owner: the Content agent. The shape of every file is its JSON Schema in `shared/schemas/` (quiz and exam files get theirs with the Test items work), which is the source: the TypeScript types are generated from it and `scripts/content_check.py` validates against it. This page keeps only the rules.
 
 ## Rules
 
 1. **One id per item, never reused or renamed.** A learner's progress points at it. A changed item keeps its id only if the answer is still the same.
 2. **Data field names:** `word`, `char`, `pinyin`, `meanings`, `level`, `english`, and `image` for a picture's path. The prototypes' short names (`py`, `en`, `c`, `p`, `g`, `exBefore`) do not leave the export script.
-3. **`level` is an integer 1–7.** Every Chinese text of a level-N item uses words of levels 1..N only, checked by the validator (`docs/test-me.md` §5.5).
+3. **`level` is an integer 1–7.** Every Chinese text of a level-N item uses words of levels 1..N only, checked by the validator (`docs/test-me.md` §5.5). Chinese text writes numbers in characters and has no Latin letters, except in words the word lists write that way.
 4. **No learner state in content.** The prototypes' `status`, `missed`, `featured` and sample results are dropped.
 5. **No display text that can be derived:** level labels, exam chips, question labels, durations, counts, due dates.
 6. **Audio is a path** relative to `assets/audio/` (`r11/vs_00_00.mp4`), or `null` when nothing is recorded. Canvas URLs (`/_blob/…`) are never exported. The validator checks that every path exists.
@@ -73,6 +73,8 @@ In-call help comes from the agent, so the prototypes' `HELP_BY_*` samples are no
 - `imageAssetId` and `audio.assetId` become paths.
 
 A mock form is `{ formId, level, length, stimuli: MockStimulus[], items: TestItem[] }`. Its item counts per part must equal `exam-formats.json`, which the validator checks. A form is complete or it is not shipped: no silent audio, no missing image.
+
+The schemas and checks for quiz and exam files are not written yet: they come with the Test items work, and until then the validator refuses these files.
 
 The backend reads the same exam files to score a mock. Answers are therefore in the app's files. That is accepted: a learner can only cheat themselves.
 
