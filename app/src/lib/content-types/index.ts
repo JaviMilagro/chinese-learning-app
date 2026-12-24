@@ -2,6 +2,15 @@
 
 export type Level = 1 | 2 | 3 | 4 | 5 | 6 | 7;
 export type CharacterFile = CharacterCard[];
+/**
+ * @minItems 1
+ */
+export type Tokens =
+  | {
+      hanzi: string;
+      pinyin: string | null;
+    }[]
+  | null;
 export type GrammarIds = string[];
 export type ClipFile = ClipDocument[];
 /**
@@ -14,8 +23,10 @@ export type WritingSentenceFile = WritingSentenceTask[];
 export interface ContentFiles {
   "characters.schema.json": CharacterFile;
   "exam-formats.schema.json": ExamFormats;
+  "exam.schema.json": MockForm;
   "groups.schema.json": CharacterGroups;
   "listening-clips.schema.json": ClipFile;
+  "quiz.schema.json": QuizFile;
   "speaking.schema.json": SpeakingSet;
   "synonyms.schema.json": SynonymGroups;
   "talk.schema.json": TalkFile;
@@ -128,6 +139,138 @@ export interface ExamSection {
     items: number;
   }[];
 }
+export interface MockForm {
+  formId: string;
+  level: Level;
+  length: "full" | "mini";
+  stimuli: MockStimulus[];
+  /**
+   * @minItems 1
+   */
+  items: TestItem[];
+}
+export interface MockStimulus {
+  stimulusId: string;
+  level: Level;
+  section: "listening" | "reading" | "writing";
+  /**
+   * Exam part code
+   */
+  part: string;
+  kind:
+    | "audio_sentence"
+    | "audio_dialogue"
+    | "audio_monologue"
+    | "reading_passage"
+    | "bank_pictures"
+    | "bank_replies"
+    | "bank_words";
+  audio: ExamAudio | null;
+  passage: {
+    hanzi: string;
+    tokensWithPinyin: Tokens;
+  } | null;
+  /**
+   * @minItems 4
+   * @maxItems 6
+   */
+  bank:
+    | {
+        letter: "A" | "B" | "C" | "D" | "E" | "F";
+        word?: string;
+        tokensWithPinyin?: Tokens;
+        /**
+         * Relative to assets/images/
+         */
+        image?: string;
+        isSpare: boolean;
+      }[]
+    | null;
+  mediaAssets: string[];
+}
+export interface ExamAudio {
+  /**
+   * null when nothing is recorded
+   */
+  path: string | null;
+  script: string;
+  introScript: string | null;
+  playCount: 1 | 2;
+  pauseBetweenPlaysSec: number;
+  durationSec: number | null;
+  voices: string[];
+}
+export interface TestItem {
+  itemId: string;
+  stimulusId: string | null;
+  itemNumber: number;
+  level: Level;
+  mode: "quick_quiz" | "mock";
+  /**
+   * Quick Quiz only (docs/test-me.md 4.1)
+   */
+  skill?: "reading" | "pinyin" | "grammar" | "listening" | "chars";
+  section: "listening" | "reading" | "writing";
+  /**
+   * Exam part code
+   */
+  part: string;
+  /**
+   * Quick Quiz only: the exam part an exam-shaped question practises
+   */
+  examChip?: string;
+  /**
+   * docs/test-me.md 3.2; a type is added with its rules
+   */
+  type:
+    | "listen_pic_choice"
+    | "listen_pic_match"
+    | "listen_q_reply"
+    | "listen_text_choice"
+    | "read_pic_match"
+    | "read_reply_match"
+    | "read_word_bank"
+    | "read_star_mcq"
+    | "read_connector_gap"
+    | "write_component"
+    | "write_char_pinyin"
+    | "write_photo_sentence";
+  grammarId: string | null;
+  showPinyin: "all" | "gap_only" | "none";
+  audio?: ExamAudio;
+  prompt: {
+    hanzi: string | null;
+    tokensWithPinyin: Tokens;
+    gapPinyin: string | null;
+    givenWord: string | null;
+    image: string | null;
+    minChars: number | null;
+  };
+  options: {
+    key: "A" | "B" | "C" | "D";
+    word: string | null;
+    pinyin: string | null;
+    meaning: string | null;
+    /**
+     * Relative to assets/images/
+     */
+    image?: string;
+  }[];
+  answer: {
+    correctKey: "A" | "B" | "C" | "D" | "E" | "F" | null;
+    correctOrder: string[] | null;
+    targetChar: string | null;
+    strokeDataRef: string | null;
+  };
+  review: {
+    destination: "vocabulary" | "writing" | "retest";
+    vocabWordId: string | null;
+    targetChar: string | null;
+    grammarId: string | null;
+    transcriptPinyin: string | null;
+    oneLineExplanation: string | null;
+  };
+}
 export interface CharacterGroups {
   components: ComponentGroup[];
   lookalikes: string[][];
@@ -238,6 +381,13 @@ export interface ClipQuestion {
   grammarIds: GrammarIds;
   grammarSummary: string;
   explanation: string;
+}
+export interface QuizFile {
+  stimuli: MockStimulus[];
+  /**
+   * @minItems 1
+   */
+  items: TestItem[];
 }
 export interface SpeakingSet {
   setId: string;

@@ -198,7 +198,7 @@ BAD: list[tuple[str, Change, str]] = [
     ("word id", put(W, 0, "id", value="喝"), "does not match"),
     ("null gloss", put(W, 0, "gloss", value=None), "not of type"),
     ("synonym group of one", put("words/synonyms.json", 0, value=["喝|hē"]), "too short"),
-    ("canvas url", put(W, 0, "audio", "word", value="/_blob/ab"), "not valid"),
+    ("canvas url", put(W, 0, "audio", "word", value="/_blob/ab"), "does not match"),
     ("examPart label", put(L, 0, "questions", 0, "examPart", value="Listening 2"), "examPart"),
     # content.md rule 1
     ("duplicate word", put(W, 1, value={**WORD, "rank": 2}), "duplicate word id"),
@@ -875,3 +875,26 @@ def test_a_manifest_names_a_full_recording_by_id_or_title(
     """content.md rule 6: the README says which clip a full recording is, in either way."""
     monkeypatch.setattr(sys.modules[__name__], "SAID", (*SAID[:-1], f"all of {name}"))
     assert run(tmp_path, GOOD) == []
+
+
+@pytest.mark.parametrize("pinyin", ["shǔi", "haǒ", "hāǒ", "lìu", "gǔi"])
+def test_a_tone_mark_has_one_place(pinyin: str) -> None:
+    """docs/code-standards.md: tone-marked pinyin, one mark on its vowel."""
+    with pytest.raises(ValueError, match="tone mark"):
+        V.tokenize(pinyin)
+    assert not V.parts_ok([pinyin], [pinyin])
+
+
+@pytest.mark.parametrize("pinyin", ["shuǐ", "hǎo", "liú", "guì", "nǚ", "lüè", "dōu", "xióng"])
+def test_a_tone_mark_in_its_place_is_read(pinyin: str) -> None:
+    assert V.tokenize(pinyin) == [pinyin]
+
+
+@pytest.mark.parametrize(
+    ("text", "refused"), [("安安静静", False), ("清清楚楚", False), ("尽尽管管", True)]
+)
+def test_a_doubled_adjective_is_at_its_words_level(text: str, refused: bool) -> None:
+    """content.md rule 3."""
+    checker = C.Checker(C.ROOT / "assets", LISTS)
+    checker.text(3, text)
+    assert bool(checker.errors) == refused

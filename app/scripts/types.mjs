@@ -9,11 +9,11 @@ import { compile } from "json-schema-to-typescript";
 const schemas = new URL("../../shared/schemas/", import.meta.url);
 const target = new URL("../src/lib/content-types/index.ts", import.meta.url);
 
+// These hold only what the others refer to: they describe no content file.
+const shared = ["defs.schema.json", "test-items.schema.json"];
+
 const names = readdirSync(schemas)
-  // defs.schema.json holds only what the others refer to.
-  .filter(
-    (name) => name.endsWith(".schema.json") && name !== "defs.schema.json",
-  )
+  .filter((name) => name.endsWith(".schema.json") && !shared.includes(name))
   .sort();
 
 // One root that refers to every schema, so that a shared definition is one type.

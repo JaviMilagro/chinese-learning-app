@@ -15,9 +15,10 @@ from collections.abc import Collection, Iterator
 from pathlib import Path
 from typing import Any, NamedTuple
 
-from jsonschema import Draft202012Validator
+from jsonschema import Draft202012Validator, ValidationError
 from referencing import Registry, Resource
 
+import items_check as I
 import vocab_check as V
 import words_export as W
 from console import utf8_output
@@ -47,6 +48,9 @@ EXPECTED: dict[str, int] = {
 # content.md rule 3: numbers are written in characters. Words the lists write with letters stay.
 NOT_CHINESE = re.compile(r"[0-9A-Za-z０-９Ａ-Ｚａ-ｚ]")
 LETTER_WORDS = sorted((w for w in V.WORDS if NOT_CHINESE.search(w)), key=len, reverse=True)
+DOUBLED = re.compile(r"(.)\1(.)\2")  # AABB
+# a Chinese character the level rules would not see: they read HAN alone
+UNREAD = ("CJK UNIFIED", "CJK COMPATIBILITY IDEOGRAPH", "CJK RADICAL", "KANGXI RADICAL")
 # the English words a grammar pattern leaves open
 PLACEHOLDERS = {"A", "B", "adj.", "verb", "noun", "number", "place", "direction"}
 # docs/listening.md 4.2: the listening parts whose items are a spoken question with printed options.
@@ -71,6 +75,8 @@ FILES = [
     (r"listening/clips\.json", "listening-clips"),
     (r"talk/hsk([1-3])\.json", "talk"),
     (r"speaking/([^/]+)\.json", "speaking"),
+    (r"quiz/hsk([1-3])\.json", "quiz"),
+    (r"exams/([^/]+)\.json", "exam"),
 ]
 
 
@@ -123,6 +129,21 @@ def size(doc: Any) -> int:
     if isinstance(doc, list):
         return len(doc)
     return sum(len(v) for v in doc.values() if isinstance(v, list))
+
+
+def causes(error: ValidationError) -> Iterator[ValidationError]:
+    """What is wrong under "not valid under any of the given schemas": the errors of the shapes
+    that have the value's type, or the error itself when none has."""
+    inner = [
+        e
+        for e in error.context or []
+        if error.validator in ("anyOf", "oneOf")
+        and not (e.validator == "type" and e.json_path == error.json_path)
+    ]
+    if not inner:
+        yield error
+    for e in inner:
+        yield from causes(e)
 
 
 def schema_validator(name: str) -> Draft202012Validator:
@@ -187,7 +208,7 @@ class Checker:
         self.chars = {c["char"]: c for c in V.CHARACTERS}
 
     def need(self, ok: bool, message: str) -> None:
-        if not ok:
+        if not ok and f"{self.where}: {message}" not in self.errors:
             self.errors.append(f"{self.where}: {message}")
 
     # content.md rule 1: one id per item
@@ -202,6 +223,9 @@ class Checker:
             rest = rest.replace(word, "")
         found = NOT_CHINESE.findall(rest)
         self.need(not found, f"{text!r}: write numbers in characters and use no Latin letters")
+        for c in text:
+            if unicodedata.name(c, "").startswith(UNREAD) and not V.HAN.match(c):
+                self.need(False, f"{text!r}: {c} is a character no word list or level rule reads")
 
     # content.md rule 3 and docs/test-me.md §5.5 rule 1: a level-N text uses words of levels 1..N
     def text(
@@ -229,6 +253,11 @@ class Checker:
 
     def piece(self, level: int, segs: list[str], free: Collection[str]) -> None:
         hard = [s for s in segs if s not in free and V.word_level(s) > level]
+        # a doubled adjective (安安静静) is its word, so it is at that word's level
+        run = "".join(segs)
+        for found in DOUBLED.finditer(run):
+            if V.word_level(found[1] + found[2]) <= level:
+                hard = [s for s in hard if s not in found[0]]
         if not hard:
             return
         # longest match is one reading of the run: any split within the level will do, but
@@ -247,10 +276,19 @@ class Checker:
         warnings: list[str] = []
         text = hanzi + word + after
         self.chinese(text)
-        if any(w in text for w in LETTER_WORDS):
-            self.warnings.append(f"{self.where}: {text}: pinyin of a lettered word not checked")
+        if self.lettered(text):
             return
         V.check_pinyin(card, errors, warnings)
+        self.report(text, errors, warnings)
+
+    def lettered(self, text: str) -> bool:
+        """Whether text holds a word with Latin letters, whose pinyin is not checked."""
+        found = any(w in text for w in LETTER_WORDS)
+        if found:
+            self.warnings.append(f"{self.where}: {text}: pinyin of a lettered word not checked")
+        return found
+
+    def report(self, text: str, errors: list[str], warnings: list[str]) -> None:
         self.errors += [f"{self.where}: {text}: {e}" for e in errors]
         self.warnings += [f"{self.where}: {text}: {w}" for w in warnings]
 
@@ -557,6 +595,12 @@ class Checker:
     def line_id(self, line: Any, form: str) -> None:
         self.need(bool(re.fullmatch(form, line["id"])), f"{line['id']}: not the id of this line")
 
+    def quiz(self, doc: Any, level: str) -> None:
+        I.quiz(self, doc, level)
+
+    def exam(self, doc: Any, form_id: str) -> None:
+        I.exam(self, doc, form_id)
+
     def speaking(self, doc: Any, set_id: str) -> None:
         lv = doc["level"]
         self.need(doc["setId"] == set_id and set_id.startswith(f"hsk{lv}-"), "setId, level, name")
@@ -613,7 +657,7 @@ def check(
             checker.need(name in expected, "add it to EXPECTED in content_check.py")
             checker.clean(doc)
             problems = list(validator.iter_errors(doc))
-            for e in problems:
+            for e in (cause for problem in problems for cause in causes(problem)):
                 checker.need(False, f"{e.json_path}: {e.message[:200]}")
             if not problems:  # the rules assume the shape
                 if name in expected:

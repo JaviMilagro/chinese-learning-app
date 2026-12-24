@@ -62,7 +62,7 @@ HSK 7–9 has no exam total (`maxScore` is `null`, like `passScore`): the mean i
 
 ### 2.2 Mini Mock Blueprint (~¼ Length, Every Real Part Included)
 
-Mini Mock never substitutes teaching-mode skill buckets. Selecting **Mini Mock (~¼)** on `TestMe.dc.html` passes `MOCK_LENGTH = 'mini'` alongside `MOCK_LEVEL` into `TestMeMockIntro.dc.html`, which switches its header to `HSK N Mini mock`, reads `miniSections` from the shared exam blueprint (with no paper answer-sheet transfer pause), and formats totals with the shared `examSummary(secs, transferMin)`. A mini mock gives an estimate only: it never unlocks a level. It samples every official part of the level proportionally (matching banks scale to 3 prompts with a 4-item bank A–D, 1 spare, when a full 5-item group would exceed the target length; essay tasks keep their official minimum character count):
+Mini Mock never substitutes teaching-mode skill buckets. Selecting **Mini Mock (~¼)** on `TestMe.dc.html` passes `MOCK_LENGTH = 'mini'` alongside `MOCK_LEVEL` into `TestMeMockIntro.dc.html`, which switches its header to `HSK N Mini mock`, reads `miniSections` from the shared exam blueprint (with no paper answer-sheet transfer pause), and formats totals with the shared `examSummary(secs, transferMin)`. A mini mock gives an estimate only: it never unlocks a level. It samples every official part of the level proportionally (a matching bank always has 4 entries A–D: a part with 3, 2 or 1 prompts marks the 1, 2 or 3 entries it does not use as spare; essay tasks keep their official minimum character count):
 
 | Level | Mini Items | Section Breakdown (All Real Parts Sampled) | Proportional Timers |
 | :--- | :--- | :--- | :--- |
@@ -184,7 +184,7 @@ To support shared audio/reading passages (2–4 questions per stimulus) and shar
   "audio": {
     "assetId": "mock-hsk4-l2-s07-normal",
     "script": "今年春天，我们公司搬到了一个新的地方。虽然离我家比以前远了一点儿，但是附近有地铁站，上班其实很方便。楼下还有一家安静的书店和几家不错的饭馆，中午休息的时候，我经常和同事去那里看书或者吃饭。",
-    "introScript": "第二部分，一共18个题，每题听一次。",
+    "introScript": "第二部分，一共十八个题，每题听一次。",
     "playCount": 1,
     "pauseBetweenPlaysSec": 0,
     "durationSec": 18,
@@ -196,7 +196,7 @@ To support shared audio/reading passages (2–4 questions per stimulus) and shar
 }
 ```
 
-For Reading shared passages (`kind: "reading_passage"`), `passage` holds `{ hanzi, tokensWithPinyin }`. For A–F matching groups (`kind: "bank_pictures" | "bank_replies" | "bank_words" | "bank_clauses"`), `bank` holds 6 entries `{ letter: "A".."F", word?, tokensWithPinyin?, imageAssetId?, isSpare: boolean }` shared by all 5 items referencing that `stimulusId`.
+For Reading shared passages (`kind: "reading_passage"`), `passage` holds `{ hanzi, tokensWithPinyin }`. For A–F matching groups (`kind: "bank_pictures" | "bank_replies" | "bank_words" | "bank_clauses"`), `bank` holds entries `{ letter: "A".."F", word?, tokensWithPinyin?, imageAssetId?, isSpare: boolean }` shared by the items referencing that `stimulusId`: 6 entries for 5 items with 1 spare, or 4 entries in a mini mock (§2.2).
 
 ### 5.2 Exam & Quiz Item (`TestItem`)
 
@@ -210,6 +210,7 @@ For Reading shared passages (`kind: "reading_passage"`), `passage` holds `{ hanz
   "section": "reading",
   "part": "R2",
   "examChip": "HSK 3 · Reading 2",
+  "skill": "grammar",
   "type": "read_connector_gap",
   "grammarId": "G3-029",
   "showPinyin": "none",
@@ -243,7 +244,13 @@ For Reading shared passages (`kind: "reading_passage"`), `passage` holds `{ hanz
 }
 ```
 
+- **`skill` (quiz items only):** the Quick Quiz skill the question practises (§4.1): `reading`, `pinyin`, `grammar` or `listening` at HSK 1–2; `reading`, `grammar`, `listening` or `chars` at HSK 3.
+- **Gap:** a sentence with a gap (`write_char_pinyin`, `read_word_bank`, `read_connector_gap`) has exactly one, written `____` (four underscores). The answer is printed nowhere else in the sentence.
 - **`showPinyin` enum:** `"all"` (HSK 1–2 text items), `"gap_only"` (HSK 3 W1), `"none"` (all picture-only items, HSK 3 L/R/W2, HSK 4–9).
+- **`audio` (optional):** an item's own recording, shaped like a stimulus's `audio`: its dialogue in listening picture matching (`listen_pic_match`, over the shared picture bank), or its spoken question after the stimulus (`listen_text_choice`, §9.3). A `listen_text_choice` item has none when the stimulus recording holds the question (`问：…`). No other type has it.
+- **`review.transcriptPinyin`:** when the question shares the recording with the dialogue, it may leave out the question after `问：`.
+- **`answer.strokeDataRef`:** the target character itself in `write_char_pinyin`, naming its strokes; `null` otherwise.
+- **`type`:** the keys of §3.2 and `read_connector_gap`. The types of the other workbook drills (§3.1) come with their rules.
 
 ### 5.3 Grammar-Point Mastery Tracking (T2)
 

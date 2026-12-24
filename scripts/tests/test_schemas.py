@@ -15,6 +15,7 @@ from typing import Any
 
 import pytest
 from test_content_check import GOOD
+from test_items_check import audio, mock, quiz, tokens
 
 import content_check as C
 
@@ -46,7 +47,39 @@ def full_examples() -> dict[str, Any]:
     formats = docs["exam-formats.json"]["levels"]
     for fmt in formats:
         fmt["writingMinChars"] = [{"part": "W1", "minChars": 80}]
+    docs["quiz/hsk3.json"], docs["exams/hsk2-full-1.json"] = full_items()
     return docs
+
+
+def full_items() -> tuple[dict[str, Any], dict[str, Any]]:
+    """A quiz and a mock with one stimulus and item that have every field."""
+    spoken = {**audio(), "introScript": "x", "durationSec": 1}
+    words = {"hanzi": "茶", "tokensWithPinyin": tokens("茶:chá")}
+    entry = {"letter": "A", "isSpare": False, "word": "茶", "image": "p1.webp",
+             "tokensWithPinyin": tokens("茶:chá")}  # fmt: skip
+    stimulus = {
+        "stimulusId": "hsk2-full-1/R2/s1", "level": 2, "section": "reading", "part": "R2",
+        "kind": "bank_words", "audio": spoken, "passage": words, "bank": [entry] * 4,
+        "mediaAssets": ["p1.webp"],
+    }  # fmt: skip
+    form = mock("hsk2-full-1")
+    item = next(i for i in form["items"] if i["part"] == "L1")
+    item.update(audio=spoken, stimulusId=stimulus["stimulusId"], grammarId="G2-001")
+    item["prompt"] = {
+        "hanzi": "茶", "tokensWithPinyin": tokens("茶:chá"), "gapPinyin": "chá",
+        "givenWord": "茶", "image": "p1.webp", "minChars": 1,
+    }  # fmt: skip
+    item["answer"] = {
+        "correctKey": "A", "correctOrder": ["茶"], "targetChar": "茶", "strokeDataRef": "茶",
+    }  # fmt: skip
+    item["review"] = {
+        "destination": "retest", "vocabWordId": "x", "targetChar": "茶", "grammarId": "G2-001",
+        "transcriptPinyin": "x", "oneLineExplanation": "x",
+    }  # fmt: skip
+    taught = quiz()
+    taught["stimuli"] = [stimulus]
+    form["stimuli"], form["items"] = [stimulus], [item]
+    return taught, form
 
 
 def schema_of(name: str) -> str:
