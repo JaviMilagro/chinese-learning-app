@@ -97,5 +97,5 @@ export default defineConfig(
       "react-hooks/exhaustive-deps": "error",
     },
   },
-  { files: ["**/*.js"], languageOptions: { globals: globals.node } },
+  { files: ["**/*.{js,mjs}"], languageOptions: { globals: globals.node } },
 );
