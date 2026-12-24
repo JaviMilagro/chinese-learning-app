@@ -1,7 +1,8 @@
 // The words for numbers and durations, the same on every screen.
 
+// A negative or unknown length, such as a clip's before it loads, is 0:00.
 export function duration(seconds: number): string {
-  const total = Math.round(seconds);
+  const total = Number.isFinite(seconds) ? Math.max(0, Math.round(seconds)) : 0;
   const rest = String(total % 60).padStart(2, "0");
   return `${String(Math.floor(total / 60))}:${rest}`;
 }

@@ -8,14 +8,17 @@ export interface WritingCharacter {
 }
 
 // The characters to write by hand: those with a handwriting level.
-export const characters: readonly WritingCharacter[] = data.flatMap((c) =>
-  c.handwriteLevel === null
-    ? []
-    : [{ char: c.char, level: c.handwriteLevel, strokeCount: c.strokes }],
-);
+// Marked pure, so that importing only countHanzi does not ship the data.
+export const characters: readonly WritingCharacter[] =
+  /* @__PURE__ */ data.flatMap((c) =>
+    c.handwriteLevel === null
+      ? []
+      : [{ char: c.char, level: c.handwriteLevel, strokeCount: c.strokes }],
+  );
 
+// docs/writing.md: HSK 1 practises the 100 characters it shares with HSK 2.
 export function charactersByLevel(level: number): WritingCharacter[] {
-  return characters.filter((c) => c.level === level);
+  return characters.filter((c) => c.level === Math.max(level, 2));
 }
 
 // The one definition of "a hanzi" for every length rule: the range that

@@ -8,6 +8,10 @@ test.each([
   [1, "0:01"],
   [59.6, "1:00"],
   [3600, "60:00"],
+  [-1, "0:00"],
+  [-61, "0:00"],
+  [Number.NaN, "0:00"],
+  [Number.POSITIVE_INFINITY, "0:00"],
 ])("duration(%d) is %s", (seconds, text) => {
   expect(duration(seconds)).toBe(text);
 });

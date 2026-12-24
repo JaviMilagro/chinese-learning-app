@@ -11,7 +11,7 @@ const strokesOf = (char: string) => {
 // docs/writing.md: the handwriting list is 100 characters shared by HSK 1–2,
 // 150 more at each of HSK 3–6 and 500 at HSK 7–9.
 test.each([
-  [1, 0],
+  [1, 100],
   [2, 100],
   [3, 150],
   [4, 150],
@@ -20,6 +20,10 @@ test.each([
   [7, 500],
 ])("level %i has %i characters", (level, size) => {
   expect(charactersByLevel(level)).toHaveLength(size);
+});
+
+test("HSK 1 and 2 share their list", () => {
+  expect(charactersByLevel(1)).toEqual(charactersByLevel(2));
 });
 
 test("every stroke count matches the stroke file", () => {
