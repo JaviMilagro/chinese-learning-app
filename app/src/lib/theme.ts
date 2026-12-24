@@ -8,11 +8,13 @@ export const colors = {
   page: "#F6F5FB",
 } as const;
 
-// docs/agent-brief.md: each section keeps the colour of its Home tile.
+// docs/agent-brief.md: each section keeps the colour of its Home tile, with a
+// darker one for text. A hex that also appears in a score tone below is a
+// separate decision: changing one does not change the other.
 export const sections = {
   writing: {
     accent: "#6A5AE0",
-    text: "#6A5AE0",
+    text: "#5B4FD9",
     gradient: ["#F4F0FF", "#E4DCFF"],
   },
   vocabulary: {
@@ -22,12 +24,12 @@ export const sections = {
   },
   listening: {
     accent: "#1F9E80",
-    text: "#178067",
+    text: "#146E58",
     gradient: ["#EFFBF6", "#CFF3E6"],
   },
   testme: {
     accent: "#E07A4B",
-    text: "#C25A2C",
+    text: "#A8451B",
     gradient: ["#FFF2EA", "#FFD9C6"],
   },
 } as const;
@@ -60,25 +62,31 @@ export const statusTone: Record<Status, Tone> = {
   mastered: green,
 };
 
-export interface ScoreTone extends Tone {
+export interface ScoreTone {
   bar: string;
+  background: string;
+  text: string;
 }
 
 const passed: ScoreTone = {
   bar: "#2FA36B",
   background: "#E3F4EB",
-  border: green.border,
   text: "#1F7A55",
 };
 const below: ScoreTone = {
   bar: "#E07A4B",
   background: "#FFF0E6",
-  border: "#F0C4A8",
   text: "#A8451B",
 };
-const unmarked: ScoreTone = { ...neutral, bar: neutral.border };
+const unmarked: ScoreTone = {
+  bar: neutral.border,
+  background: neutral.background,
+  text: neutral.text,
+};
 
-// A score or section bar, against the level's pass line as a ratio (0.6).
+// For section scores and their bars only, with the rounded percentage, against
+// the level's pass line as a ratio (0.6). An exam total uses resultTone: 179 of
+// 300 rounds to 60% and still fails.
 export function scoreTone(
   percent: number,
   exam: { passRatio: number | null },
