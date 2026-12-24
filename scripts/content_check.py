@@ -21,6 +21,7 @@ from referencing import Registry, Resource
 import items_check as I
 import vocab_check as V
 import words_export as W
+from console import utf8_output
 
 ROOT = Path(__file__).resolve().parent.parent
 HSK = ROOT / "data" / "hsk" / "2025"
@@ -44,25 +45,14 @@ EXPECTED: dict[str, int] = {
     "words/synonyms.json": 271,
 }
 
-# A character's standard reading where the word lists and characters.json lack it. Reviewed by
-# hand: a new entry needs a source, here the listed word that reads it so.
-CITATION_READINGS = {
-    "子": "zǐ",  # the lists carry only the neutral suffix
-    "处": "chù",  # 到处 dàochù
-    "假": "jià",  # 假期 jiàqī
-    "应": "yīng",  # 应该 yīnggāi
-}
-for _char, _reading in CITATION_READINGS.items():
-    V.WORDS.setdefault(_char, []).append((V.word_level(_char), _reading))
-
 # content.md rule 3: numbers are written in characters. Words the lists write with letters stay.
 NOT_CHINESE = re.compile(r"[0-9A-Za-z０-９Ａ-Ｚａ-ｚ]")
 LETTER_WORDS = sorted((w for w in V.WORDS if NOT_CHINESE.search(w)), key=len, reverse=True)
 # the English words a grammar pattern leaves open
 PLACEHOLDERS = {"A", "B", "adj.", "verb", "noun", "number", "place", "direction"}
-# docs/listening.md 5.1: the listening parts whose items are a spoken question with printed options
-SPOKEN_PARTS = {1: {"L2", "L4"}, 2: {"L3"}, 3: {"L2", "L3"}, 4: {"L1", "L2"}, 5: {"L1", "L2"},
-                6: {"L2", "L3"}, 7: {"L2", "L3"}}  # fmt: skip
+# docs/listening.md 4.2: the listening parts whose items are a spoken question with printed options.
+# v1 covers HSK 1-3, so no part is accepted above it (docs/test-me.md 3.2 has the higher levels).
+SPOKEN_PARTS = {1: {"L2", "L4"}, 2: {"L3"}, 3: {"L2", "L3"}}
 # docs/listening.md 4.2: the question a format asks
 ASKS = {"spoken_mcq": ("promptZh", "spoken"), "teaching_mcq": ("promptEn",)}
 # docs/test-me.md §5.5: a note explains grammar, so it may name these at any level
@@ -507,7 +497,7 @@ class Checker:
     def spoken_parts(self, level: int) -> set[str]:
         sections = self.formats.get(level, {}).get("sections", [])
         listening = {p["id"] for s in sections if s["id"] == "L" for p in s["parts"]}
-        return SPOKEN_PARTS[level] & listening
+        return SPOKEN_PARTS.get(level, set()) & listening
 
     def exam_part(self, item: str, part: str | None, level: int, parts: set[str]) -> None:
         ok = part is None or part in parts
@@ -665,5 +655,5 @@ def main(args: list[str]) -> int:
 
 
 if __name__ == "__main__":
-    sys.stdout.reconfigure(encoding="utf-8")  # type: ignore[union-attr]
+    utf8_output()
     sys.exit(main(sys.argv[1:]))
