@@ -1,9 +1,13 @@
 // The browser tests: what only a browser can say about the screens. CI uses
-// Playwright's Chromium; a developer's machine may use the installed Edge.
+// Playwright's Chromium, when CI is set. Without it they need the installed
+// Microsoft Edge.
 
 import { defineConfig } from "@playwright/test";
 
-const address = "http://localhost:5199";
+// Its own server, never one already there: that could be another checkout's.
+// E2E_PORT picks another port when this one is taken.
+const port = process.env.E2E_PORT ?? "5199";
+const address = `http://localhost:${port}`;
 
 export default defineConfig({
   testDir: "e2e",
@@ -14,8 +18,8 @@ export default defineConfig({
     viewport: { width: 390, height: 844 },
   },
   webServer: {
-    command: "npm run dev -- --port 5199 --strictPort",
+    command: `npm run dev -- --port ${port} --strictPort`,
     url: `${address}/showcase.html`,
-    reuseExistingServer: !process.env.CI,
+    reuseExistingServer: false,
   },
 });
