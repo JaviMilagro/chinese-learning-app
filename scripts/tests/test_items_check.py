@@ -389,6 +389,21 @@ def test_a_broken_file_fails(tmp_path: Path, change: Change, message: str) -> No
     assert any(message in e for e in errors), errors
 
 
+@pytest.mark.parametrize("prompts", [1, 2])
+def test_a_small_mini_part_keeps_four_entries(tmp_path: Path, prompts: int) -> None:
+    """docs/test-me.md §2.2: the entries a part does not use are spare."""
+    files = docs()
+    form = files[MINI]
+    drop = [i for i in form["items"] if i["part"] == "R1"][prompts:]
+    form["items"] = [i for i in form["items"] if i not in drop]
+    bank = next(s for s in form["stimuli"] if s["part"] == "R1")["bank"]
+    for n, entry in enumerate(bank):
+        entry["isSpare"] = n >= prompts
+    next(p for p in files["exam-formats.json"]["levels"][1]["miniSections"][1]["parts"]
+         if p["id"] == "R1")["items"] = prompts  # fmt: skip
+    assert run(tmp_path, files) == []
+
+
 def test_a_level_without_rules_is_refused(tmp_path: Path) -> None:
     """docs/test-me.md §3.2: HSK 4 and above use types whose rules are not written."""
     files = docs()

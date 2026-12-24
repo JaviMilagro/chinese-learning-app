@@ -2,7 +2,7 @@
 
 Everything the learner studies is a static file shipped with the app: words, characters, clips, topics, quiz and exam items, audio. The database holds only what a learner did (`supabase/migrations/`).
 
-Owner: the Content agent. The shape of every file is its JSON Schema in `shared/schemas/` (quiz and exam files get theirs with the Test items work), which is the source: the TypeScript types are generated from it and `scripts/content_check.py` validates against it. A pull request that changes a schema also runs `npm run types` in `app/` and commits the generated `app/src/lib/content-types/index.ts`, which CI checks. This page keeps only the rules.
+Owner: the Content agent. The shape of every file is its JSON Schema in `shared/schemas/`, which is the source: the TypeScript types are generated from it and `scripts/content_check.py` validates against it. A pull request that changes a schema also runs `npm run types` in `app/` and commits the generated `app/src/lib/content-types/index.ts`, which CI checks. This page keeps only the rules.
 
 ## Rules
 
@@ -79,7 +79,7 @@ The files of `talk/` are reviewed by hand, converted once from the prototypes. I
 
 A mock form is `{ formId, level, length, stimuli: MockStimulus[], items: TestItem[] }`. Its item counts per part must equal `exam-formats.json`, which the validator checks. A form is complete or it is not shipped: no silent audio, no missing image.
 
-The schemas and checks for quiz and exam files are not written yet: they come with the Test items work, and until then the validator refuses these files.
+The schemas are in `shared/schemas/` and the checks in `scripts/items_check.py`. They cover the question types of HSK 1 to 3: any other type or level is refused until its rules are written.
 
 The backend reads the same exam files to score a mock. Answers are therefore in the app's files. That is accepted: a learner can only cheat themselves.
 

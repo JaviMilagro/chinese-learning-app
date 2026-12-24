@@ -62,7 +62,7 @@ HSK 7–9 has no exam total (`maxScore` is `null`, like `passScore`): the mean i
 
 ### 2.2 Mini Mock Blueprint (~¼ Length, Every Real Part Included)
 
-Mini Mock never substitutes teaching-mode skill buckets. Selecting **Mini Mock (~¼)** on `TestMe.dc.html` passes `MOCK_LENGTH = 'mini'` alongside `MOCK_LEVEL` into `TestMeMockIntro.dc.html`, which switches its header to `HSK N Mini mock`, reads `miniSections` from the shared exam blueprint (with no paper answer-sheet transfer pause), and formats totals with the shared `examSummary(secs, transferMin)`. A mini mock gives an estimate only: it never unlocks a level. It samples every official part of the level proportionally (matching banks scale to 3 prompts with a 4-item bank A–D, 1 spare, when a full 5-item group would exceed the target length; essay tasks keep their official minimum character count):
+Mini Mock never substitutes teaching-mode skill buckets. Selecting **Mini Mock (~¼)** on `TestMe.dc.html` passes `MOCK_LENGTH = 'mini'` alongside `MOCK_LEVEL` into `TestMeMockIntro.dc.html`, which switches its header to `HSK N Mini mock`, reads `miniSections` from the shared exam blueprint (with no paper answer-sheet transfer pause), and formats totals with the shared `examSummary(secs, transferMin)`. A mini mock gives an estimate only: it never unlocks a level. It samples every official part of the level proportionally (a matching bank always has 4 entries A–D: a part with 3, 2 or 1 prompts marks the 1, 2 or 3 entries it does not use as spare; essay tasks keep their official minimum character count):
 
 | Level | Mini Items | Section Breakdown (All Real Parts Sampled) | Proportional Timers |
 | :--- | :--- | :--- | :--- |
@@ -196,7 +196,7 @@ To support shared audio/reading passages (2–4 questions per stimulus) and shar
 }
 ```
 
-For Reading shared passages (`kind: "reading_passage"`), `passage` holds `{ hanzi, tokensWithPinyin }`. For A–F matching groups (`kind: "bank_pictures" | "bank_replies" | "bank_words" | "bank_clauses"`), `bank` holds 6 entries `{ letter: "A".."F", word?, tokensWithPinyin?, imageAssetId?, isSpare: boolean }` shared by all 5 items referencing that `stimulusId`.
+For Reading shared passages (`kind: "reading_passage"`), `passage` holds `{ hanzi, tokensWithPinyin }`. For A–F matching groups (`kind: "bank_pictures" | "bank_replies" | "bank_words" | "bank_clauses"`), `bank` holds entries `{ letter: "A".."F", word?, tokensWithPinyin?, imageAssetId?, isSpare: boolean }` shared by the items referencing that `stimulusId`: 6 entries for 5 items with 1 spare, or 4 entries in a mini mock (§2.2).
 
 ### 5.2 Exam & Quiz Item (`TestItem`)
 
@@ -244,6 +244,9 @@ For Reading shared passages (`kind: "reading_passage"`), `passage` holds `{ hanz
 ```
 
 - **`showPinyin` enum:** `"all"` (HSK 1–2 text items), `"gap_only"` (HSK 3 W1), `"none"` (all picture-only items, HSK 3 L/R/W2, HSK 4–9).
+- **`audio` (optional):** an item's own recording, shaped like a stimulus's `audio`: its dialogue in listening picture matching (`listen_pic_match`, over the shared picture bank), or its spoken question after the stimulus (`listen_text_choice`, §9.3). No other type has it.
+- **`answer.strokeDataRef`:** the target character itself in `write_char_pinyin`, naming its strokes; `null` otherwise.
+- **`type`:** the keys of §3.2 and `read_connector_gap`. The types of the other workbook drills (§3.1) come with their rules.
 
 ### 5.3 Grammar-Point Mastery Tracking (T2)
 
