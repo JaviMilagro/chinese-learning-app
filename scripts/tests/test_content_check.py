@@ -851,7 +851,7 @@ def test_recordings_times_and_topics(tmp_path: Path, change: Change, message: st
 def test_the_spoken_parts_of_each_level(
     level: int, spoken: set[str], part: str, tmp_path: Path
 ) -> None:
-    """docs/listening.md §4.2 names the parts of HSK 1-3; no doc names any above."""
+    """docs/listening.md §4.2 names the parts of HSK 1-3, the levels v1 covers."""
     docs = copy.deepcopy(GOOD)
     docs[L][0]["level"] = level
     docs[L][0]["examPart"] = part

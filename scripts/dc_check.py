@@ -10,8 +10,9 @@ import subprocess
 import sys
 import tempfile
 
-# a UTF-8 console also where the system default is not
-sys.stdout.reconfigure(encoding="utf-8")  # type: ignore[union-attr]
+from console import utf8_output
+
+utf8_output()
 
 for f in sys.argv[1:]:
     with open(f, encoding="utf-8") as screen:

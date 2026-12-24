@@ -20,6 +20,7 @@ from referencing import Registry, Resource
 
 import vocab_check as V
 import words_export as W
+from console import utf8_output
 
 ROOT = Path(__file__).resolve().parent.parent
 HSK = ROOT / "data" / "hsk" / "2025"
@@ -49,7 +50,7 @@ LETTER_WORDS = sorted((w for w in V.WORDS if NOT_CHINESE.search(w)), key=len, re
 # the English words a grammar pattern leaves open
 PLACEHOLDERS = {"A", "B", "adj.", "verb", "noun", "number", "place", "direction"}
 # docs/listening.md 4.2: the listening parts whose items are a spoken question with printed options.
-# No doc states them above HSK 3, so no part is accepted there.
+# v1 covers HSK 1-3, so no part is accepted above it (docs/test-me.md 3.2 has the higher levels).
 SPOKEN_PARTS = {1: {"L2", "L4"}, 2: {"L3"}, 3: {"L2", "L3"}}
 # docs/listening.md 4.2: the question a format asks
 ASKS = {"spoken_mcq": ("promptZh", "spoken"), "teaching_mcq": ("promptEn",)}
@@ -645,5 +646,5 @@ def main(args: list[str]) -> int:
 
 
 if __name__ == "__main__":
-    sys.stdout.reconfigure(encoding="utf-8")  # type: ignore[union-attr]
+    utf8_output()
     sys.exit(main(sys.argv[1:]))

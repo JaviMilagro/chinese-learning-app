@@ -13,9 +13,10 @@ import unicodedata
 from typing import Any
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-import vocab_check as V  # noqa: E402
+import vocab_check as V
+from console import utf8_output
 
-sys.stdout.reconfigure(encoding="utf-8")  # type: ignore[union-attr]
+utf8_output()
 FAILS: list[str] = []
 
 
@@ -129,7 +130,7 @@ rejects("个 read ge after a non-numeral rejected", "", "个", "人很好。", "
 try:
     errors, _ = pinyin_errors("", "嗯", "，好的。", "Ǹg, hǎo de.")
     expect("嗯 ǹg read and accepted", not errors, repr(errors))
-except Exception as e:  # noqa: BLE001
+except Exception as e:
     expect("嗯 ǹg does not crash", False, repr(e))
 saved = V.WORDS.get("嗯")
 V.WORDS["嗯"] = [(4, "q!x")]
@@ -137,7 +138,7 @@ try:
     errs: list[str] = []
     opts = V.readings_for("嗯", errs)
     expect("unreadable dictionary reading is reported", opts == [] and errs, repr((opts, errs)))
-except Exception as e:  # noqa: BLE001
+except Exception as e:
     expect("unreadable dictionary reading does not crash", False, repr(e))
 finally:
     assert saved is not None

@@ -1,17 +1,17 @@
-# ruff: noqa: E501 - the units are JavaScript source, kept line by line as the screens carry it
-"""Shared units for the design prototypes (docs/code-standards.md §6): the pass-rule and score-tone block,
-and the session handoff (readSession / writeSession / watchSession) that carries a pick from one screen to the next.
+"""Shared units for the design prototypes (docs/code-standards.md §6): the pass-rule and score-tone
+block, and the session handoff (readSession / writeSession / watchSession) that carries a pick from
+one screen to the next.
 
-Design Canvas files have no imports, so each screen carries a byte-identical copy of the units it calls.
-This file is the master copy of the cross-section units; scripts/units/<section>.js holds each section's own
-shared data (see below). After editing a unit, run:
+Design Canvas files have no imports, so each screen carries a byte-identical copy of the units it
+calls. This file is the master copy of the cross-section units; scripts/units/<section>.js holds
+each section's own shared data (see below). After editing a unit, run:
 
     python3 scripts/passrule.py design/*.dc.html          # re-sync every screen
     python3 scripts/passrule.py --check design/*.dc.html  # fail if any copy has drifted
 
 A screen gets only the units it calls (function units are matched as calls, name(...), so a local
-variable with the same name is not a call), plus the units those units call. The block goes at the top
-of the script, because tables like EXAM_PASS can be read by top-level code before the component.
+variable with the same name is not a call), plus the units those units call. The block goes at the
+top of the script, because tables like EXAM_PASS can be read by top-level code before the component.
 """
 
 import glob
@@ -19,10 +19,12 @@ import os
 import re
 import sys
 
+from console import utf8_output
+
 UNITS = [
     (
         "EXAM_PASS",
-        "// Pass rule per level (docs/test-me.md §7): official pass at HSK 1–4, app benchmark at HSK 5–6, band only at HSK 7–9.\nvar EXAM_PASS = {\n  1: { maxScore: 200, passScore: 120, official: true },\n  2: { maxScore: 300, passScore: 180, official: true },\n  3: { maxScore: 300, passScore: 180, official: true },\n  4: { maxScore: 300, passScore: 180, official: true },\n  5: { maxScore: 300, passScore: 180, official: false },\n  6: { maxScore: 300, passScore: 180, official: false },\n  7: { maxScore: null, passScore: null, official: false }\n};\n",
+        "// Pass rule per level (docs/test-me.md §7): official pass at HSK 1–4, app benchmark at HSK 5–6, band only at HSK 7–9.\nvar EXAM_PASS = {\n  1: { maxScore: 200, passScore: 120, official: true },\n  2: { maxScore: 300, passScore: 180, official: true },\n  3: { maxScore: 300, passScore: 180, official: true },\n  4: { maxScore: 300, passScore: 180, official: true },\n  5: { maxScore: 300, passScore: 180, official: false },\n  6: { maxScore: 300, passScore: 180, official: false },\n  7: { maxScore: null, passScore: null, official: false }\n};\n",  # noqa: E501 - JavaScript
     ),
     ("TONE_PASS", "var TONE_PASS = { bar: '#2FA36B', text: '#1F7A55', bg: '#E3F4EB' };\n"),
     ("TONE_BELOW", "var TONE_BELOW = { bar: '#E07A4B', text: '#A8451B', bg: '#FFF0E6' };\n"),
@@ -33,7 +35,7 @@ UNITS = [
 function passPctOf(maxScore, passScore) {
   return maxScore && passScore ? Math.round((passScore / maxScore) * 100) : null;
 }
-""",
+""",  # noqa: E501 - JavaScript
     ),
     (
         "scoreTone",
@@ -55,7 +57,7 @@ function passRuleWords(bp) {
     ? { label: 'Pass mark', value: line, short: 'Pass ≥ ' + bp.passScore, target: 'pass', met: 'Passed', tone: TONE_PASS }
     : { label: 'App benchmark', value: line + ' (no official pass)', short: 'Benchmark ≥ ' + bp.passScore, target: 'benchmark', met: 'Benchmark met', tone: TONE_PASS };
 }
-""",
+""",  # noqa: E501 - JavaScript
     ),
     (
         "hasPassed",
@@ -81,7 +83,7 @@ function resultTone(bp, total) {
   if (!bp.passScore) return TONE_NEUTRAL;
   return hasPassed(bp, total) ? TONE_PASS : TONE_BELOW;
 }
-""",
+""",  # noqa: E501 - JavaScript
     ),
     (
         "scoreOutOf",
@@ -97,7 +99,7 @@ function unlockRule(bp, label, nextLabel) {
   if (!bp.passScore) return 'Take the ' + label + ' mock to unlock ' + nextLabel;
   return 'Score ' + bp.passScore + ' / ' + bp.maxScore + ' on the ' + label + ' mock' + (bp.official ? '' : ' (app benchmark)') + ' to unlock ' + nextLabel;
 }
-""",
+""",  # noqa: E501 - JavaScript
     ),
     (
         "lockHint",
@@ -111,7 +113,7 @@ function lockHint(level, highest, levels) {
   if (level !== highest + 1) return 'Unlocks after ' + labelOf(level - 1);
   return unlockRule(EXAM_PASS[highest], labelOf(highest), labelOf(level));
 }
-""",
+""",  # noqa: E501 - JavaScript
     ),
     (
         "headlineScore",
@@ -120,7 +122,7 @@ function headlineScore(bp, sections) {
   var total = sections.reduce(function (sum, s) { return sum + s.score; }, 0);
   return bp.maxScore ? total : Math.round(total / sections.length);
 }
-""",
+""",  # noqa: E501 - JavaScript
     ),
     (
         "LEVELS",
@@ -134,14 +136,14 @@ var LEVELS = [
   { level: 6, label: 'HSK 6', words: 5400 },
   { level: 7, label: 'HSK 7–9', words: 11000 }
 ];
-""",
+""",  # noqa: E501 - JavaScript
     ),
     (
         "HIGHEST_UNLOCKED",
         """// The highest level a passed mock has unlocked. Session fixture: no screen of the prototype passes a mock, and the
 // prototype has content for HSK 1–3 only.
 var HIGHEST_UNLOCKED = 3;
-""",
+""",  # noqa: E501 - JavaScript
     ),
     (
         "profileLevelFrom",
@@ -150,7 +152,7 @@ var HIGHEST_UNLOCKED = 3;
 function profileLevelFrom(v) {
   return typeof v === 'number' && findLevel(v) ? v : 3;
 }
-""",
+""",  # noqa: E501 - JavaScript
     ),
     (
         "profileOpenLevel",
@@ -159,13 +161,13 @@ function profileLevelFrom(v) {
 function profileOpenLevel(v) {
   return Math.min(profileLevelFrom(v), HIGHEST_UNLOCKED);
 }
-""",
+""",  # noqa: E501 - JavaScript
     ),
     (
         "PROFILE_LEVEL",
         """// The level every section opens on: the learner's app-wide level (profile.level, see writeProfileLevel), capped.
 var PROFILE_LEVEL = profileOpenLevel(readSession('profile.level'));
-""",
+""",  # noqa: E501 - JavaScript
     ),
     (
         "writeProfileLevel",
@@ -187,7 +189,7 @@ function writeProfileLevel(level) {
   // The topic is kept when the same level is picked again (a conversation may be open), and dropped on a change.
   if (changed || !session || session.level !== open) writeSession('talkToMe.session', { level: open, topic: null });
 }
-""",
+""",  # noqa: E501 - JavaScript
     ),
     (
         "SECTION_LEVEL_KEYS",
@@ -210,7 +212,7 @@ var SECTION_LEVEL_KEYS = ['listening.level', 'vocabulary.level', 'writing.level'
 function levelRangeLabel(a, b) {
   return a === b ? levelById(b).label : levelById(a).label + '–' + levelById(b).label.replace(/^HSK /, '');
 }
-""",
+""",  # noqa: E501 - JavaScript
     ),
     (
         "findLevel",
@@ -218,7 +220,7 @@ function levelRangeLabel(a, b) {
 function findLevel(id) {
   return LEVELS.find(function (l) { return l.level === id; }) || null;
 }
-""",
+""",  # noqa: E501 - JavaScript
     ),
     (
         "fmtDuration",
@@ -261,7 +263,7 @@ function plural(n, one, many) {
 function countHanzi(s) {
   return (s || '').replace(/[^\\u3400-\\u4dbf\\u4e00-\\u9fff]/g, '').length;
 }
-""",
+""",  # noqa: E501 - JavaScript
     ),
     (
         "srsSchedule",
@@ -285,7 +287,7 @@ function srsSchedule(srs, rating) {
   var easyDays = r === 0 ? 4 : cap(Math.max(goodDays + 1, round(iv * e * 1.3)));
   return { reps: r + 1, intervalDays: easyDays, ease: clampEase(e + 0.15), lapses: l };
 }
-""",
+""",  # noqa: E501 - JavaScript
     ),
     (
         "previewIntervals",
@@ -341,7 +343,7 @@ function playRecorded(src, rate, fallbackMs, done) {
   }
   return function cancel() { over = true; stop(); };
 }
-""",
+""",  # noqa: E501 - JavaScript
     ),
     (
         "makeTrack",
@@ -354,7 +356,7 @@ function makeTrack(src) {
   track.preload = 'auto';
   return track;
 }
-""",
+""",  # noqa: E501 - JavaScript
     ),
     (
         "syncTrack",
@@ -372,7 +374,7 @@ function syncTrack(track, playing, sec, rate) {
     if (started && started.catch) started.catch(function () {});
   }
 }
-""",
+""",  # noqa: E501 - JavaScript
     ),
     (
         "scheduleCues",
@@ -395,7 +397,7 @@ function scheduleCues(cues, startMs) {
     els.forEach(function (el) { el.pause(); });
   };
 }
-""",
+""",  # noqa: E501 - JavaScript
     ),
     (
         "readSession",
@@ -410,7 +412,7 @@ function readSession(key) {
     return null;
   }
 }
-""",
+""",  # noqa: E501 - JavaScript
     ),
     (
         "writeSession",
@@ -423,7 +425,7 @@ function writeSession(key, value) {
     // Storage unavailable: nothing to hand over.
   }
 }
-""",
+""",  # noqa: E501 - JavaScript
     ),
     (
         "watchSession",
@@ -436,11 +438,13 @@ function watchSession(key, onChange) {
   window.addEventListener('storage', listener);
   return function () { window.removeEventListener('storage', listener); };
 }
-""",
+""",  # noqa: E501 - JavaScript
     ),
 ]
-# Section-owned shared units (data tables a section's screens all read, such as its clip or word catalogue)
-# live in scripts/units/<section>.js, one master per unit, each starting with a line `// @unit NAME`.
+# Section-owned shared units (data tables a section's screens all read, such as its clip or word
+# catalogue)
+# live in scripts/units/<section>.js, one master per unit, each starting with a line
+# `// @unit NAME`.
 UNIT_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "units")
 for _path in sorted(glob.glob(os.path.join(UNIT_DIR, "*.js"))):
     with open(_path, encoding="utf-8") as _file:
@@ -451,12 +455,14 @@ for _path in sorted(glob.glob(os.path.join(UNIT_DIR, "*.js"))):
 NAMES = [n for n, _ in UNITS]
 assert len(NAMES) == len(set(NAMES)), "duplicate shared unit name"
 for _name, _body in UNITS:
-    # A unit's name is an identifier; UPPER_CASE units are tables declared with var, the others functions.
+    # A unit's name is an identifier; UPPER_CASE units are tables declared with var, the others
+    # functions.
     assert re.fullmatch(r"[A-Za-z_$][\w$]*", _name), f"bad @unit name: {_name!r}"
     _decl = (r"^var " if _name == _name.upper() else r"^function ") + re.escape(_name) + r"\b"
     _kind = "var" if _name == _name.upper() else "function"
     assert re.search(_decl, _body, re.M), f"unit {_name} does not declare itself as a {_kind}"
-# Retired unit names (merged into another unit or deleted): any declaration of them is stripped on sync.
+# Retired unit names (merged into another unit or deleted): any declaration of them is
+# stripped on sync.
 RETIRED = [
     "VOCAB_SAVED_WORDS",
     "speakingLevelFrom",
@@ -490,14 +496,15 @@ RETIRED = [
 ]
 # Earlier shapes of units, stripped on sync so a screen never keeps an old copy.
 LEGACY = [
-    "function scoreOutOf(bp, total) {\n  return bp.maxScore ? (total + ' / ' + bp.maxScore) : 'Band est.';\n}\n",
+    "function scoreOutOf(bp, total) {\n  return bp.maxScore ? (total + ' / ' + bp.maxScore) : 'Band est.';\n}\n",  # noqa: E501 - JavaScript
 ]
 
 
 def decl_end(code: str, start: int) -> int:
-    """Index just past the top-level declaration that starts at `start`: a function ends at its closing brace,
-    a var at the first ; outside brackets (or, with no ;, where the next top-level statement starts). Strings,
-    comments and regex literals are skipped. Raises if the end cannot be found, rather than delete the rest."""
+    """Index just past the top-level declaration that starts at `start`: a function ends at its
+    closing brace, a var at the first ; outside brackets (or, with no ;, where the next top-level
+    statement starts). Strings, comments and regex literals are skipped. Raises if the end cannot be
+    found, rather than delete the rest."""
     i, depth, quote, is_fn = start, 0, None, code.startswith("function", start)
     while i < len(code):
         ch = code[i]
@@ -550,8 +557,9 @@ def decl_end(code: str, start: int) -> int:
 
 
 def starts_statement(code: str, start: int, nl: int) -> bool:
-    """Whether the column-0 line after the newline at `nl` starts a new statement, rather than continuing the
-    expression of the `var` that starts at `start` (a line starting or a line ending with an operator continues it)."""
+    """Whether the column-0 line after the newline at `nl` starts a new statement, rather than
+    continuing the expression of the `var` that starts at `start` (a line starting or a line ending
+    with an operator continues it)."""
     nxt = code[nl + 1 : nl + 2]
     if not nxt or nxt in " \t\n.,+-*/%?:&|=<>)]}":
         return False
@@ -559,7 +567,8 @@ def starts_statement(code: str, start: int, nl: int) -> bool:
     return bool(prev) and prev[-1] not in ",+-*/%?:&|=<>([{"
 
 
-# A '/' starts a regex literal (not a division) after an operator, an opening bracket, a comma, or return/typeof.
+# A '/' starts a regex literal (not a division) after an operator, an opening bracket, a comma,
+# or return/typeof.
 REGEX_BEFORE = re.compile(r"(?:[=(,:\[!&|?{};+\-*%<>~^]|\breturn|\btypeof)\s*$")
 
 
@@ -585,9 +594,10 @@ def regex_end(code: str, i: int) -> int:
 
 
 def strip(code: str) -> str:
-    """The script without any copy of a shared unit: the current master text, a legacy shape, and any other top-level
-    declaration of a unit's name (an older master or a hand copy) together with the comment block right above it (a
-    heading meant for the code below must be separated from a copy by a blank line)."""
+    """The script without any copy of a shared unit: the current master text, a legacy shape, and
+    any other top-level declaration of a unit's name (an older master or a hand copy) together with
+    the comment block right above it (a heading meant for the code below must be separated from a
+    copy by a blank line)."""
     for _, unit in UNITS:
         code = code.replace(unit, "")
     for unit in LEGACY:
@@ -614,7 +624,8 @@ STRINGS = re.compile(r"'(?:\\.|[^'\\\n])*'|\"(?:\\.|[^\"\\\n])*\"|`(?:\\.|[^`\\]
 
 
 def code_only(code: str) -> str:
-    """The script without strings and comments: a name inside either is not a use, and '//' in a string is not a comment."""
+    """The script without strings and comments: a name inside either is not a use, and '//' in a
+    string is not a comment."""
     code = STRINGS.sub(
         lambda m: (
             "''" + (" ".join(TEMPLATE_EXPR.findall(m.group(0))) if m.group(0)[0] == "`" else "")
@@ -626,8 +637,9 @@ def code_only(code: str) -> str:
 
 
 def used(code: str, name: str) -> bool:
-    """UPPER_CASE units are tables, read as values; the others are functions, called. A property (a.NAME, a.name()),
-    an object key ({ NAME: … }) or a declaration (function name) is not a use."""
+    """UPPER_CASE units are tables, read as values; the others are functions, called. A property
+    (a.NAME, a.name()), an object key ({ NAME: … }) or a declaration (function name) is not a
+    use."""
     code = code_only(code)
     is_table = name == name.upper()
     for m in re.finditer(r"(?<![.\w$])" + re.escape(name) + r"(?![\w$])", code):
@@ -674,9 +686,10 @@ ANY_DECL = re.compile(
 
 
 def shadowed(script: str) -> list[str]:
-    """Shared unit names a screen declares besides its synced master: a copy inside a function or class (a local
-    var, a method), an indented one, or a second top-level one. One column-0 declaration that is not the current
-    master is an older master and is replaced on sync, so it is not reported."""
+    """Shared unit names a screen declares besides its synced master: a copy inside a function or
+    class (a local var, a method), an indented one, or a second top-level one. One column-0
+    declaration that is not the current master is an older master and is replaced on sync, so it is
+    not reported."""
     code = script
     for _, unit in UNITS:
         code = code.replace(unit, "")
@@ -699,7 +712,8 @@ def shadowed(script: str) -> list[str]:
 
 
 def stale_doc_names() -> list[str]:
-    """Retired unit names still written in the specs (docs/*.md; review and breaker reports keep history)."""
+    """Retired unit names still written in the specs (docs/*.md; review and breaker reports keep
+    history)."""
     docs = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "docs")
     hits = []
     for f in sorted(glob.glob(os.path.join(docs, "*.md"))):
@@ -714,7 +728,8 @@ def stale_doc_names() -> list[str]:
     return hits
 
 
-# The app-wide level has one writer: writeProfileLevel writes the section keys through SECTION_LEVEL_KEYS, so a literal
+# The app-wide level has one writer: writeProfileLevel writes the section keys through
+# SECTION_LEVEL_KEYS, so a literal
 # write of one of them anywhere is a second path that skips the clearing.
 LEVEL_WRITE = re.compile(
     r"writeSession\(\s*['\"](?:listening|vocabulary|writing|testMe)\.level['\"]"
@@ -737,7 +752,8 @@ def main(args: list[str]) -> None:
         dup = shadowed(m.group(2))
         if dup:
             copies.append(path.split("/")[-1] + " " + ", ".join(dup))
-            continue  # never sync over a hand copy: it would be stripped or keep shadowing the master
+            # never sync over a hand copy: it would be stripped or keep shadowing the master
+            continue
         try:
             new_script, include = synced(m.group(2))
         except ValueError as e:
@@ -769,5 +785,5 @@ def main(args: list[str]) -> None:
 
 
 if __name__ == "__main__":
-    sys.stdout.reconfigure(encoding="utf-8")  # type: ignore[union-attr]
+    utf8_output()
     main(sys.argv[1:])

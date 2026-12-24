@@ -14,10 +14,11 @@ import csv
 import html
 import json
 import re
-import sys
 from collections.abc import Iterable, Iterator
 from pathlib import Path
 from typing import Any
+
+from console import utf8_output
 
 ROOT = Path(__file__).resolve().parent.parent
 RAW = ROOT / "data" / "hsk" / "raw"
@@ -284,5 +285,5 @@ def main() -> None:
 
 
 if __name__ == "__main__":
-    sys.stdout.reconfigure(encoding="utf-8")  # type: ignore[union-attr]
+    utf8_output()
     main()

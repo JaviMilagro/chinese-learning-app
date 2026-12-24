@@ -28,6 +28,8 @@ import unicodedata
 from collections.abc import Callable, Sequence
 from typing import Any
 
+from console import utf8_output
+
 # a generated word card, a list entry or a character record, as read from JSON
 Card = dict[str, Any]
 
@@ -167,7 +169,8 @@ CITATION_READINGS = {
     "应": "yīng",  # 应该 yīnggāi
 }
 for char, reading in CITATION_READINGS.items():
-    WORDS[char].append((min(level for level, _ in WORDS[char]), reading))
+    level = min((level for level, _ in WORDS.get(char, [])), default=9)  # 9: not in the lists
+    WORDS.setdefault(char, []).append((level, reading))
 CHARS: dict[str, tuple[int | None, set[str]]] = {}  # char -> (level, set of toned readings)
 CHARACTERS = load("characters.json")
 for ch in CHARACTERS:
@@ -637,5 +640,5 @@ def main(paths: list[str]) -> None:
 
 
 if __name__ == "__main__":
-    sys.stdout.reconfigure(encoding="utf-8")  # type: ignore[union-attr]
+    utf8_output()
     main(sys.argv[1:])

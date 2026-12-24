@@ -16,6 +16,8 @@ import os
 import sys
 from typing import Any
 
+from console import utf8_output
+
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 THRESHOLD = 0.8
 
@@ -81,5 +83,5 @@ def main(argv: list[str]) -> int:
 
 
 if __name__ == "__main__":
-    sys.stdout.reconfigure(encoding="utf-8")  # type: ignore[union-attr]
+    utf8_output()
     sys.exit(main(sys.argv[1:]))

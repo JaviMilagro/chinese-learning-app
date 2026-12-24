@@ -23,6 +23,8 @@ from typing import Any
 
 import numpy as np
 
+from console import utf8_output
+
 FRAME_SEC = 0.01  # loudness frames for burst detection
 LEVEL_FRAME_SEC = 0.05  # loudness frames for clip levelling
 RATE = 44100  # the decoded WAV's sample rate (afconvert is asked for it)
@@ -200,5 +202,5 @@ def main(argv: list[str]) -> int:
 
 
 if __name__ == "__main__":
-    sys.stdout.reconfigure(encoding="utf-8")  # type: ignore[union-attr]
+    utf8_output()
     sys.exit(main(sys.argv[1:]))

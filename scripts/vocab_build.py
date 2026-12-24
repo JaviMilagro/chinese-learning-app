@@ -53,9 +53,10 @@ import subprocess
 import sys
 from typing import Any
 
+import vocab_check as V
+from console import utf8_output
+
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-sys.path.insert(0, os.path.join(ROOT, "scripts"))
-import vocab_check as V  # noqa: E402
 
 Card = dict[str, Any]
 # the cards of each level, in the order they are shown
@@ -528,5 +529,5 @@ def main(args: list[str]) -> None:
 
 
 if __name__ == "__main__":
-    sys.stdout.reconfigure(encoding="utf-8")  # type: ignore[union-attr]
+    utf8_output()
     main(sys.argv[1:])
