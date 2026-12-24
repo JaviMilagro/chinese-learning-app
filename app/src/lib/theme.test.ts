@@ -1,0 +1,153 @@
+import { expect, test } from "vitest";
+import {
+  colors,
+  ratingTone,
+  resultTone,
+  scoreTone,
+  sections,
+  statusTone,
+  verdictTone,
+} from "./theme";
+
+const hsk3 = { passRatio: 180 / 300, passScore: 180 };
+const bandOnly = { passRatio: null, passScore: null };
+const pass = verdictTone(true);
+const fail = verdictTone(false);
+const neutral = scoreTone(100, bandOnly);
+
+// docs/agent-brief.md, Design.
+test("text and page colours are those of the brief", () => {
+  expect(Object.values(colors)).toEqual(["#2A2640", "#6B6680", "#F6F5FB"]);
+});
+
+test.each`
+  section         | accent       | text         | light        | dark
+  ${"writing"}    | ${"#6A5AE0"} | ${"#5B4FD9"} | ${"#F4F0FF"} | ${"#E4DCFF"}
+  ${"vocabulary"} | ${"#2F7CC4"} | ${"#1E5C99"} | ${"#EAF6FF"} | ${"#CFE6FA"}
+  ${"listening"}  | ${"#1F9E80"} | ${"#146E58"} | ${"#EFFBF6"} | ${"#CFF3E6"}
+  ${"testme"}     | ${"#E07A4B"} | ${"#A8451B"} | ${"#FFF2EA"} | ${"#FFD9C6"}
+`(
+  "$section has its colours",
+  ({ section, accent, text, light, dark }: Record<string, string>) => {
+    const found = sections[section as keyof typeof sections];
+    expect([found.accent, found.text, ...found.gradient]).toEqual([
+      accent,
+      text,
+      light,
+      dark,
+    ]);
+  },
+);
+
+const toneOf = ({ background, border, text }: (typeof ratingTone)["again"]) => [
+  background,
+  border,
+  text,
+];
+const red = ["#FBE5E3", "#F0B9B5", "#9E252C"];
+const amber = ["#FFF3DF", "#F0CE91", "#8A4C08"];
+const green = ["#E6F6EE", "#9FD8BC", "#156642"];
+const blue = ["#E6F3FF", "#A5CEF5", "#185087"];
+
+// docs/srs.md and scripts/passrule.py, RATING_TONES.
+test.each([
+  ["again", red],
+  ["hard", amber],
+  ["good", green],
+  ["easy", blue],
+] as const)("the rating %s has its colour", (rating, tone) => {
+  expect(toneOf(ratingTone[rating])).toEqual(tone);
+});
+
+// docs/vocabulary.md, Status enum & shared tones. A status reuses the colour of
+// its rating on purpose, and new is neutral.
+test.each([
+  ["new", ["#F3EFF7", "#8E88A8", "#57526B"]],
+  ["learning", blue],
+  ["due", amber],
+  ["mistake", red],
+  ["mastered", green],
+] as const)("the status %s has its colour", (status, tone) => {
+  expect(toneOf(statusTone[status])).toEqual(tone);
+});
+
+// docs/account.md (text colours) and scripts/passrule.py, TONE_PASS,
+// TONE_BELOW and TONE_NEUTRAL.
+test.each([
+  ["passed", pass, ["#2FA36B", "#E3F4EB", "#1F7A55"]],
+  ["below", fail, ["#E07A4B", "#FFF0E6", "#A8451B"]],
+  ["neutral", neutral, ["#8E88A8", "#F3EFF7", "#57526B"]],
+])("the %s score tone", (_, tone, expected) => {
+  expect([tone.bar, tone.background, tone.text]).toEqual(expected);
+});
+
+test("passed and below look different", () => {
+  expect(pass).not.toEqual(fail);
+});
+
+// docs/code-standards.md §1, theme. The pass line comes from the exam.
+test.each([
+  [0.6, 59, fail],
+  [0.6, 60, pass],
+  [0.6, 61, pass],
+  [0.7, 69, fail],
+  [0.7, 70, pass],
+  // 0.55 × 100 is 55.000000000000007 in floating point.
+  [0.55, 55, pass],
+])("pass line %d: a score of %i%%", (passRatio, percent, tone) => {
+  expect(scoreTone(percent, { passRatio })).toEqual(tone);
+});
+
+test("with no pass line a score is neutral", () => {
+  expect(scoreTone(0, bandOnly)).toEqual(neutral);
+});
+
+test.each([
+  [180, 179, fail],
+  [180, 180, pass],
+  [120, 119, fail],
+  [120, 120, pass],
+])("pass score %i: a total of %i", (passScore, total, tone) => {
+  expect(resultTone({ passScore }, total)).toEqual(tone);
+});
+
+test("with no pass line a result is neutral", () => {
+  expect(resultTone(bandOnly, 180)).toEqual(neutral);
+  expect(resultTone(hsk3, 180)).toEqual(pass);
+});
+
+// WCAG 2 contrast ratio.
+const luminance = (hex: string) => {
+  const [r = 0, g = 0, b = 0] = [1, 3, 5].map((i) => {
+    const c = parseInt(hex.slice(i, i + 2), 16) / 255;
+    return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+  });
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+};
+const contrast = (a: string, b: string) => {
+  const [low = 0, high = 0] = [luminance(a), luminance(b)].sort();
+  return (high + 0.05) / (low + 0.05);
+};
+
+// docs/agent-brief.md: text is readable on white, on the page colour and on the
+// light end of a gradient.
+const surfaces = ["#FFFFFF", colors.page];
+const lightEnds = Object.values(sections).map((s) => s.gradient[0]);
+test.each([
+  ...[colors.text, colors.secondaryText].map(
+    (text) => [text, [...surfaces, ...lightEnds]] as const,
+  ),
+  ...Object.values(sections).map(
+    (s) => [s.text, [...surfaces, s.gradient[0]]] as const,
+  ),
+  ...[
+    ...Object.values(ratingTone),
+    ...Object.values(statusTone),
+    pass,
+    fail,
+    neutral,
+  ].map((tone) => [tone.text, [tone.background]] as const),
+])("%s is readable on %j", (text, backgrounds) => {
+  for (const background of backgrounds)
+    expect(contrast(text, background), background).toBeGreaterThanOrEqual(4.5);
+});
