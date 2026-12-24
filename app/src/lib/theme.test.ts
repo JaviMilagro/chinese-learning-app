@@ -5,8 +5,10 @@ import {
   resultTone,
   scoreTone,
   sections,
+  sectionVariables,
   statusTone,
   verdictTone,
+  writeTheme,
 } from "./theme";
 
 const hsk3 = { passRatio: 180 / 300, passScore: 180 };
@@ -17,7 +19,90 @@ const neutral = scoreTone(100, bandOnly);
 
 // docs/agent-brief.md, Design.
 test("text and page colours are those of the brief", () => {
-  expect(Object.values(colors)).toEqual(["#2A2640", "#6B6680", "#F6F5FB"]);
+  expect([colors.text, colors.secondaryText, colors.page]).toEqual([
+    "#2A2640",
+    "#6B6680",
+    "#F6F5FB",
+  ]);
+});
+
+// The values most prototype screens use.
+test("cards, lines, danger and the colour outside a section", () => {
+  expect([colors.card, colors.line, colors.danger, colors.brand]).toEqual([
+    "#FFFFFF",
+    "#E3E0EE",
+    "#B5333A",
+    "#5B4FD9",
+  ]);
+  expect(Object.values(sections).map((s) => s.action)).toEqual([
+    "#6A5AE0",
+    "#256DB0",
+    "#157A62",
+    "#B5481B",
+  ]);
+});
+
+test("white is readable on every filled button", () => {
+  const filled = Object.values(sections).map((s) => s.action);
+  for (const background of [...filled, colors.brand, colors.danger])
+    expect(
+      contrast(colors.card, background),
+      background,
+    ).toBeGreaterThanOrEqual(4.5);
+});
+
+// docs/code-standards.md §1, theme: every value, as custom properties.
+test("the theme is written as custom properties", () => {
+  writeTheme(document.documentElement);
+  const style = document.documentElement.style;
+  expect(
+    Object.fromEntries(
+      Array.from(style, (name) => [name, style.getPropertyValue(name)]),
+    ),
+  ).toEqual({
+    "--text": colors.text,
+    "--secondary-text": colors.secondaryText,
+    "--page": colors.page,
+    "--card": colors.card,
+    "--line": colors.line,
+    "--danger": colors.danger,
+    "--grid": colors.grid,
+    "--radius-small": "8px",
+    "--radius-control": "12px",
+    "--radius-medium": "16px",
+    "--radius-card": "22px",
+    "--tap": "44px",
+    "--accent": "#5B4FD9",
+    "--accent-text": "#5B4FD9",
+    "--action": "#5B4FD9",
+    "--focus-ring": "3px solid #5B4FD9",
+    "--shadow-control":
+      "0 2px 8px color-mix(in srgb, #5B4FD9 12%, transparent)",
+    "--shadow-card": "0 6px 20px color-mix(in srgb, #5B4FD9 8%, transparent)",
+    "--shadow-action":
+      "0 6px 16px color-mix(in srgb, #5B4FD9 24%, transparent)",
+    "--shadow-float":
+      "0 12px 32px color-mix(in srgb, #5B4FD9 12%, transparent)",
+  });
+});
+
+test("a section has its own accent, action and gradient", () => {
+  expect(sectionVariables("vocabulary")).toEqual({
+    "--accent": "#2F7CC4",
+    "--accent-text": "#1E5C99",
+    "--action": "#256DB0",
+    "--focus-ring": "3px solid #1E5C99",
+    "--shadow-control":
+      "0 2px 8px color-mix(in srgb, #2F7CC4 12%, transparent)",
+    "--shadow-card": "0 6px 20px color-mix(in srgb, #2F7CC4 8%, transparent)",
+    "--shadow-action":
+      "0 6px 16px color-mix(in srgb, #256DB0 24%, transparent)",
+    "--shadow-float":
+      "0 12px 32px color-mix(in srgb, #2F7CC4 12%, transparent)",
+    "--gradient-angle": "200deg",
+    "--gradient-from": "#EAF6FF",
+    "--gradient-to": "#CFE6FA",
+  });
 });
 
 test.each`

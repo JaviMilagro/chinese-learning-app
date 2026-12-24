@@ -18,8 +18,8 @@ import { storedSession, storedUserId, tokenFor } from "./supabase";
 // up.
 export const TIMEOUT_MS = 15_000;
 
-// Where Google and the email link bring the learner back. The Supabase project
-// must list this address as a redirect URL.
+// Where Google and the email link bring the learner back. They add a query, so
+// the Supabase project's redirect list needs the entry <app address>/sign-in**.
 const returnTo = () => `${location.origin}/sign-in`;
 
 export async function signInWithGoogle(): Promise<void> {
