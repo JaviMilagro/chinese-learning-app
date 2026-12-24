@@ -1,0 +1,26 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "SharedDefinitions",
+  "$defs": {
+    "level": { "title": "Level", "type": "integer", "enum": [1, 2, 3, 4, 5, 6, 7] },
+    "text": { "type": "string", "minLength": 1 },
+    "audioPath": { "description": "Relative to assets/audio/", "type": "string", "pattern": "^[A-Za-z0-9_-]+(/[A-Za-z0-9_-]+)*\\.mp4$" },
+    "audio": { "description": "null when nothing is recorded", "anyOf": [{ "$ref": "#/$defs/audioPath" }, { "type": "null" }] },
+    "imagePath": { "description": "Relative to assets/images/", "type": "string", "pattern": "^[A-Za-z0-9_-]+(/[A-Za-z0-9_-]+)*\\.webp$" },
+    "grammarId": { "type": "string", "pattern": "^G[1-7]-[0-9]{3}$" },
+    "grammarIds": { "type": "array", "items": { "$ref": "#/$defs/grammarId" }, "uniqueItems": true },
+    "part": { "description": "Exam part code", "type": "string", "pattern": "^[LRWTS][1-9]$" },
+    "sentence": {
+      "title": "Sentence", "type": "object", "additionalProperties": false, "required": ["hanzi", "pinyin", "english"],
+      "properties": { "hanzi": { "$ref": "#/$defs/text" }, "pinyin": { "$ref": "#/$defs/text" }, "english": { "$ref": "#/$defs/text" } }
+    },
+    "line": {
+      "title": "Line", "type": "object", "additionalProperties": false, "required": ["id", "hanzi", "pinyin", "english", "audio"],
+      "properties": {
+        "id": { "type": "string", "pattern": "^[a-z0-9_-]+$" },
+        "hanzi": { "$ref": "#/$defs/text" }, "pinyin": { "$ref": "#/$defs/text" }, "english": { "$ref": "#/$defs/text" },
+        "audio": { "$ref": "#/$defs/audio" }
+      }
+    }
+  }
+}

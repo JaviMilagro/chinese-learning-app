@@ -1,0 +1,77 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "ClipFile",
+  "type": "array", "items": { "$ref": "#/$defs/clip" },
+  "$defs": {
+    "clipId": { "type": "string", "pattern": "^hsk[1-7](-[a-z0-9]+)+$" },
+    "examPart": { "description": "Part code only", "anyOf": [{ "$ref": "defs.schema.json#/$defs/part" }, { "type": "null" }] },
+    "clip": {
+      "title": "ClipDocument", "type": "object", "additionalProperties": false,
+      "required": ["id", "level", "type", "examPart", "topics", "grammarIds", "titleEn", "titleZh", "titlePinyin", "speakerSummary", "audio", "lines", "questions"],
+      "properties": {
+        "id": { "$ref": "#/$defs/clipId" },
+        "level": { "$ref": "defs.schema.json#/$defs/level" },
+        "type": { "enum": ["phrases", "dialogue", "monologue", "interview", "lecture", "debate"] },
+        "examPart": { "$ref": "#/$defs/examPart" },
+        "topics": { "type": "array", "items": { "$ref": "defs.schema.json#/$defs/text" } },
+        "grammarIds": { "$ref": "defs.schema.json#/$defs/grammarIds" },
+        "titleEn": { "$ref": "defs.schema.json#/$defs/text" },
+        "titleZh": { "$ref": "defs.schema.json#/$defs/text" },
+        "titlePinyin": { "$ref": "defs.schema.json#/$defs/text" },
+        "speakerSummary": { "$ref": "defs.schema.json#/$defs/text" },
+        "audio": {
+          "type": "object", "additionalProperties": false, "required": ["full", "lines"],
+          "properties": {
+            "full": { "$ref": "defs.schema.json#/$defs/audioPath" },
+            "lines": { "description": "Keyed by line id", "type": "object", "additionalProperties": { "$ref": "defs.schema.json#/$defs/audioPath" } }
+          }
+        },
+        "lines": { "type": "array", "items": { "$ref": "#/$defs/clipLine" }, "minItems": 1 },
+        "questions": { "type": "array", "items": { "$ref": "#/$defs/clipQuestion" }, "minItems": 1 }
+      }
+    },
+    "clipLine": {
+      "title": "ClipLine", "type": "object", "additionalProperties": false,
+      "required": ["id", "speaker", "startSec", "endSec", "bars", "zh", "pinyin", "english"],
+      "properties": {
+        "id": { "type": "integer", "minimum": 1 },
+        "speaker": { "enum": ["A", "B", "narrator"] },
+        "startSec": { "type": "number", "minimum": 0 },
+        "endSec": { "type": "number", "exclusiveMinimum": 0 },
+        "bars": { "type": "array", "items": { "type": "number", "minimum": 0 } },
+        "zh": { "$ref": "defs.schema.json#/$defs/text" },
+        "pinyin": { "$ref": "defs.schema.json#/$defs/text" },
+        "english": { "$ref": "defs.schema.json#/$defs/text" }
+      }
+    },
+    "clipQuestion": {
+      "title": "ClipQuestion", "type": "object", "additionalProperties": false,
+      "required": ["id", "examPart", "format", "options", "correct", "evidenceLineIds", "evidenceRange", "evidenceQuotePy", "grammarIds", "grammarSummary", "explanation"],
+      "properties": {
+        "id": { "type": "string", "pattern": "^[^/]+/q[0-9]+$" },
+        "examPart": { "$ref": "#/$defs/examPart" },
+        "format": { "enum": ["picture_choice", "picture_match", "spoken_mcq", "tf_not_mentioned", "short_answer", "teaching_mcq"] },
+        "promptZh": { "$ref": "defs.schema.json#/$defs/text" },
+        "spoken": {
+          "type": "object", "additionalProperties": false, "required": ["src", "sec"],
+          "properties": { "src": { "$ref": "defs.schema.json#/$defs/audioPath" }, "sec": { "type": "number", "exclusiveMinimum": 0 } }
+        },
+        "promptEn": { "$ref": "defs.schema.json#/$defs/text" },
+        "options": {
+          "type": "array", "minItems": 2,
+          "items": {
+            "type": "object", "additionalProperties": false, "required": ["text"],
+            "properties": { "text": { "$ref": "defs.schema.json#/$defs/text" }, "pinyin": { "$ref": "defs.schema.json#/$defs/text" }, "image": { "$ref": "defs.schema.json#/$defs/imagePath" } }
+          }
+        },
+        "correct": { "type": "integer", "minimum": 0 },
+        "evidenceLineIds": { "type": "array", "items": { "type": "integer", "minimum": 1 } },
+        "evidenceRange": { "type": ["array", "null"], "items": { "type": "integer", "minimum": 0 }, "minItems": 2, "maxItems": 2 },
+        "evidenceQuotePy": { "type": ["string", "null"], "minLength": 1 },
+        "grammarIds": { "$ref": "defs.schema.json#/$defs/grammarIds" },
+        "grammarSummary": { "$ref": "defs.schema.json#/$defs/text" },
+        "explanation": { "$ref": "defs.schema.json#/$defs/text" }
+      }
+    }
+  }
+}

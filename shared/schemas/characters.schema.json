@@ -1,0 +1,35 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "CharacterFile",
+  "type": "array", "items": { "$ref": "#/$defs/characterCard" },
+  "$defs": {
+    "char": { "type": "string", "minLength": 1, "maxLength": 1 },
+    "characterCard": {
+      "title": "CharacterCard", "type": "object", "additionalProperties": false,
+      "required": ["char", "pinyin", "meaning", "level", "firstLevel", "exampleWord", "recall", "audio"],
+      "properties": {
+        "char": { "$ref": "#/$defs/char" },
+        "pinyin": { "$ref": "defs.schema.json#/$defs/text" },
+        "meaning": { "$ref": "defs.schema.json#/$defs/text" },
+        "level": { "description": "handwriteLevel; HSK 1 and 2 share 2", "enum": [2, 3] },
+        "firstLevel": { "$ref": "defs.schema.json#/$defs/level" },
+        "exampleWord": {
+          "type": "object", "additionalProperties": false, "required": ["word", "pinyin"],
+          "properties": { "word": { "$ref": "defs.schema.json#/$defs/text" }, "pinyin": { "$ref": "defs.schema.json#/$defs/text" } }
+        },
+        "recall": {
+          "type": "object", "additionalProperties": false, "required": ["before", "after", "pinyinBefore", "pinyinAfter", "english"],
+          "properties": {
+            "before": { "type": "string" }, "after": { "type": "string" },
+            "pinyinBefore": { "type": "string" }, "pinyinAfter": { "type": "string" },
+            "english": { "$ref": "defs.schema.json#/$defs/text" }
+          }
+        },
+        "audio": {
+          "type": "object", "additionalProperties": false, "required": ["char", "sentence"],
+          "properties": { "char": { "$ref": "defs.schema.json#/$defs/audio" }, "sentence": { "$ref": "defs.schema.json#/$defs/audio" } }
+        }
+      }
+    }
+  }
+}
