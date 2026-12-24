@@ -184,7 +184,7 @@ To support shared audio/reading passages (2–4 questions per stimulus) and shar
   "audio": {
     "assetId": "mock-hsk4-l2-s07-normal",
     "script": "今年春天，我们公司搬到了一个新的地方。虽然离我家比以前远了一点儿，但是附近有地铁站，上班其实很方便。楼下还有一家安静的书店和几家不错的饭馆，中午休息的时候，我经常和同事去那里看书或者吃饭。",
-    "introScript": "第二部分，一共18个题，每题听一次。",
+    "introScript": "第二部分，一共十八个题，每题听一次。",
     "playCount": 1,
     "pauseBetweenPlaysSec": 0,
     "durationSec": 18,
@@ -210,6 +210,7 @@ For Reading shared passages (`kind: "reading_passage"`), `passage` holds `{ hanz
   "section": "reading",
   "part": "R2",
   "examChip": "HSK 3 · Reading 2",
+  "skill": "grammar",
   "type": "read_connector_gap",
   "grammarId": "G3-029",
   "showPinyin": "none",
@@ -243,8 +244,10 @@ For Reading shared passages (`kind: "reading_passage"`), `passage` holds `{ hanz
 }
 ```
 
+- **`skill` (quiz items only):** the Quick Quiz skill the question practises (§4.1): `reading`, `pinyin`, `grammar` or `listening` at HSK 1–2; `reading`, `grammar`, `listening` or `chars` at HSK 3.
+- **Gap:** a sentence with a gap (`write_char_pinyin`, `read_word_bank`, `read_connector_gap`) has exactly one, written `____` (four underscores). The answer is printed nowhere else in the sentence.
 - **`showPinyin` enum:** `"all"` (HSK 1–2 text items), `"gap_only"` (HSK 3 W1), `"none"` (all picture-only items, HSK 3 L/R/W2, HSK 4–9).
-- **`audio` (optional):** an item's own recording, shaped like a stimulus's `audio`: its dialogue in listening picture matching (`listen_pic_match`, over the shared picture bank), or its spoken question after the stimulus (`listen_text_choice`, §9.3). No other type has it.
+- **`audio` (optional):** an item's own recording, shaped like a stimulus's `audio`: its dialogue in listening picture matching (`listen_pic_match`, over the shared picture bank), or its spoken question after the stimulus (`listen_text_choice`, §9.3). A `listen_text_choice` item has none when the stimulus recording holds the question (`问：…`). No other type has it.
 - **`answer.strokeDataRef`:** the target character itself in `write_char_pinyin`, naming its strokes; `null` otherwise.
 - **`type`:** the keys of §3.2 and `read_connector_gap`. The types of the other workbook drills (§3.1) come with their rules.
 

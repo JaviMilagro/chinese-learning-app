@@ -79,7 +79,7 @@ The files of `talk/` are reviewed by hand, converted once from the prototypes. I
 
 A mock form is `{ formId, level, length, stimuli: MockStimulus[], items: TestItem[] }`. Its item counts per part must equal `exam-formats.json`, which the validator checks. A form is complete or it is not shipped: no silent audio, no missing image.
 
-The schemas are in `shared/schemas/` and the checks in `scripts/items_check.py`. They cover the question types of HSK 1 to 3: any other type or level is refused until its rules are written.
+The schemas are in `shared/schemas/` and the checks in `scripts/items_check.py`. They cover the question types of HSK 1 to 3: any other type or level is refused until its rules are written. The generated `TestItem` is one shape for every type, not a union: the app narrows by `type` (and `kind` for a stimulus) by hand.
 
 The backend reads the same exam files to score a mock. Answers are therefore in the app's files. That is accepted: a learner can only cheat themselves.
 

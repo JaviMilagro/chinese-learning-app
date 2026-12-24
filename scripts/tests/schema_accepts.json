@@ -165,7 +165,6 @@
  ],
  "exam: items.*.audio.durationSec": [
   "half",
-  "huge",
   "null"
  ],
  "exam: items.*.audio.introScript": [
@@ -178,7 +177,6 @@
  ],
  "exam: items.*.audio.pauseBetweenPlaysSec": [
   "half",
-  "huge",
   "zero"
  ],
  "exam: items.*.audio.script": [
@@ -198,9 +196,6 @@
  ],
  "exam: items.*.grammarId": [
   "null"
- ],
- "exam: items.*.itemNumber": [
-  "huge"
  ],
  "exam: items.*.options": [
   "empty",
@@ -294,7 +289,6 @@
  ],
  "exam: stimuli.*.audio.durationSec": [
   "half",
-  "huge",
   "null"
  ],
  "exam: stimuli.*.audio.introScript": [
@@ -307,7 +301,6 @@
  ],
  "exam: stimuli.*.audio.pauseBetweenPlaysSec": [
   "half",
-  "huge",
   "zero"
  ],
  "exam: stimuli.*.audio.script": [
@@ -611,9 +604,6 @@
  "quiz: items.*.itemId": [
   "twice"
  ],
- "quiz: items.*.itemNumber": [
-  "huge"
- ],
  "quiz: items.*.options": [
   "empty",
   "first only",
@@ -691,7 +681,6 @@
  ],
  "quiz: stimuli.*.audio.durationSec": [
   "half",
-  "huge",
   "null"
  ],
  "quiz: stimuli.*.audio.introScript": [
@@ -704,7 +693,6 @@
  ],
  "quiz: stimuli.*.audio.pauseBetweenPlaysSec": [
   "half",
-  "huge",
   "zero"
  ],
  "quiz: stimuli.*.audio.script": [

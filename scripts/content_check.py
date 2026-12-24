@@ -48,6 +48,9 @@ EXPECTED: dict[str, int] = {
 # content.md rule 3: numbers are written in characters. Words the lists write with letters stay.
 NOT_CHINESE = re.compile(r"[0-9A-Za-z０-９Ａ-Ｚａ-ｚ]")
 LETTER_WORDS = sorted((w for w in V.WORDS if NOT_CHINESE.search(w)), key=len, reverse=True)
+DOUBLED = re.compile(r"(.)\1(.)\2")  # AABB
+# a Chinese character the level rules would not see: they read HAN alone
+UNREAD = ("CJK UNIFIED", "CJK COMPATIBILITY IDEOGRAPH", "CJK RADICAL", "KANGXI RADICAL")
 # the English words a grammar pattern leaves open
 PLACEHOLDERS = {"A", "B", "adj.", "verb", "noun", "number", "place", "direction"}
 # docs/listening.md 4.2: the listening parts whose items are a spoken question with printed options.
@@ -190,7 +193,7 @@ class Checker:
         self.chars = {c["char"]: c for c in V.CHARACTERS}
 
     def need(self, ok: bool, message: str) -> None:
-        if not ok:
+        if not ok and f"{self.where}: {message}" not in self.errors:
             self.errors.append(f"{self.where}: {message}")
 
     # content.md rule 1: one id per item
@@ -205,6 +208,9 @@ class Checker:
             rest = rest.replace(word, "")
         found = NOT_CHINESE.findall(rest)
         self.need(not found, f"{text!r}: write numbers in characters and use no Latin letters")
+        for c in text:
+            if unicodedata.name(c, "").startswith(UNREAD) and not V.HAN.match(c):
+                self.need(False, f"{text!r}: {c} is a character no word list or level rule reads")
 
     # content.md rule 3 and docs/test-me.md §5.5 rule 1: a level-N text uses words of levels 1..N
     def text(
@@ -232,6 +238,11 @@ class Checker:
 
     def piece(self, level: int, segs: list[str], free: Collection[str]) -> None:
         hard = [s for s in segs if s not in free and V.word_level(s) > level]
+        # a doubled adjective (安安静静) is its word, so it is at that word's level
+        run = "".join(segs)
+        for found in DOUBLED.finditer(run):
+            if V.word_level(found[1] + found[2]) <= level:
+                hard = [s for s in hard if s not in found[0]]
         if not hard:
             return
         # longest match is one reading of the run: any split within the level will do, but

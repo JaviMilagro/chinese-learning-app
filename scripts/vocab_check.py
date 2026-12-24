@@ -235,6 +235,28 @@ zhuan zhuang zhui zhun zhuo zi zong zou zu zuan zui zun zuo m n ng hm""".split()
 )
 
 
+def marked_right(syllable: str) -> bool:
+    """One tone mark at most, on the vowel pinyin puts it: a or e, else the o of ou, else the
+    last vowel; on n or m in a syllable without one."""
+    letters: list[str] = []
+    marks: list[int] = []
+    for c in unicodedata.normalize("NFD", syllable.lower()):
+        if c in COMBINING:
+            marks.append(len(letters) - 1)
+        elif not unicodedata.combining(c):
+            letters.append(c)
+    if len(marks) != 1:
+        return not marks
+    base = "".join(letters)
+    vowels = [i for i, c in enumerate(base) if c in "aeiouv"]
+    if not vowels:
+        return base[marks[0]] in "nm"
+    for first in ("a", "e", "ou"):
+        if first in base:
+            return marks[0] == base.index(first)
+    return marks[0] == vowels[-1]
+
+
 def tokenize(py: str) -> list[str]:
     """Split a pinyin string into toned syllables. Inside a written word, a syllable after another
     never starts with a vowel (standard pinyin writes an apostrophe there), which settles splits
@@ -248,6 +270,9 @@ def tokenize(py: str) -> list[str]:
         parts = _parse(chunk, 0)
         if parts is None:
             raise ValueError(f"cannot read pinyin {chunk!r} in {py!r}")
+        for part in parts:
+            if not marked_right(part):
+                raise ValueError(f"tone mark out of place in {part!r} of {py!r}")
         out += parts
     return out
 
@@ -337,7 +362,10 @@ def readings_for(w: str, errors: list[str] | None = None) -> list[list[str]] | N
 NEUTRAL_VARIANTS = {"学生": "xuésheng", "聪明": "cōngming", "下面": "xiàmian"}
 
 
-def check_pinyin(card: dict[str, str], errors: list[str], warns: list[str]) -> None:
+def check_pinyin(
+    card: dict[str, str], errors: list[str], warns: list[str], only: int | None = None
+) -> None:
+    """`only`: report on the word that holds this hanzi alone, the rest being its context."""
     sent = card["exBefore"] + card["word"] + card["exAfter"]
     hz = HAN.findall(sent)
     try:
@@ -355,7 +383,7 @@ def check_pinyin(card: dict[str, str], errors: list[str], warns: list[str]) -> N
         got = toks[pos : pos + n]
         pos += n
         prev_seg, last = last, w
-        if w in NAMES:
+        if w in NAMES or (only is not None and not pos - n <= only < pos):
             continue
         options = readings_for(w, errors)
         if not options:
@@ -473,7 +501,7 @@ def match(
 def _part_ok(part: str, word_syl: str) -> bool:
     pb, pt = syl(part)
     wb, wt = syl(word_syl)
-    return pb == wb and (pt == wt or wt == 0)
+    return marked_right(part) and pb == wb and (pt == wt or wt == 0)
 
 
 def parts_ok(parts: list[str], syllables: list[str]) -> bool:

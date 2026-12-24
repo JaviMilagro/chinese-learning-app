@@ -79,14 +79,16 @@
         },
         "pauseBetweenPlaysSec": {
           "type": "number",
-          "minimum": 0
+          "minimum": 0,
+          "maximum": 60
         },
         "durationSec": {
           "type": [
             "number",
             "null"
           ],
-          "exclusiveMinimum": 0
+          "exclusiveMinimum": 0,
+          "maximum": 600
         },
         "voices": {
           "type": "array",
@@ -252,7 +254,8 @@
         },
         "itemNumber": {
           "type": "integer",
-          "minimum": 1
+          "minimum": 1,
+          "maximum": 200
         },
         "level": {
           "$ref": "defs.schema.json#/$defs/level"
@@ -319,7 +322,6 @@
           ]
         },
         "audio": {
-          "description": "The item's own recording: its dialogue (picture matching) or its spoken question",
           "$ref": "#/$defs/audio"
         },
         "prompt": {
@@ -361,7 +363,8 @@
                 "integer",
                 "null"
               ],
-              "minimum": 1
+              "minimum": 1,
+              "maximum": 1000
             }
           }
         },

@@ -14,10 +14,29 @@ import pytest
 from test_content_check import GOOD, build
 
 import content_check as C
+import items_check as I
 
 PICTURES = [f"p{n}.webp" for n in range(1, 7)]
 MOCK, MINI, QUIZ = "exams/hsk2-full-1.json", "exams/hsk2-mini-1.json", "quiz/hsk3.json"
+# other recordings the broken examples play: an HSK 2 word, and a question in the recording
+HEARD = ("我比你好。", "我喝茶。问：他喝什么？")
 # the parts of the small HSK 2 forms: a bank part has five items, three in the mini mock
+# one for each item of a part, so that no question is asked twice
+SCRIPTS = ("喝茶", "喝水", "茶", "水", "米饭")
+PROMPTS = (
+    ("你好！", ("你好:nǐhǎo",)),
+    ("我很好。", ("我:wǒ", "很:hěn", "好:hǎo")),
+    ("你好吗？", ("你好:nǐhǎo", "吗:ma")),
+    ("他很好。", ("他:tā", "很:hěn", "好:hǎo")),
+    ("我们好。", ("我们:wǒmen", "好:hǎo")),
+)
+GAPS = (
+    ("我爱____。", ("我:wǒ", "爱:ài")),
+    ("你喝____。", ("你:nǐ", "喝:hē")),
+    ("他买____。", ("他:tā", "买:mǎi")),
+    ("我想____。", ("我:wǒ", "想:xiǎng")),
+    ("我们看____。", ("我们:wǒmen", "看:kàn")),
+)
 PARTS = {"L1": "listen_pic_choice", "L2": "listen_pic_match", "L3": "listen_text_choice",
          "R1": "read_pic_match", "R2": "read_word_bank", "R3": "read_reply_match",
          "R4": "read_star_mcq", "W1": "write_component", "W2": "write_char_pinyin"}  # fmt: skip
@@ -113,18 +132,24 @@ def part_of(form: str, part: str, first: int, count: int) -> tuple[list[Any], li
         over: dict[str, Any] = {"stimulusId": sid if stimuli else None}
         if part in ("L1", "L3", "R4"):
             over["options"] = copy.deepcopy(PICTURE_OPTIONS if part == "L1" else DRINKS)
-            over["answer"] = {"correctKey": "A"}
-        if part in BANKS:
-            over["answer"] = {"correctKey": "ABCDEF"[n]}
+            over["answer"] = {"correctKey": {"L1": "A", "L3": "B", "R4": "C"}[part]}
+        if part in BANKS:  # not in the order of the letters
+            over["answer"] = {"correctKey": "ABCDEF"[count - 1 - n]}
         if part in ("L1", "L2"):
             over["showPinyin"] = "none"
         if part in ("L2", "L3"):
-            over["audio"] = audio("喝茶")
+            over["audio"] = audio(SCRIPTS[n])
         if part in ("R1", "R2", "R3", "R4"):
-            over["prompt"] = {"hanzi": "你好！", "tokensWithPinyin": tokens("你好:nǐhǎo")}
+            said, words = (GAPS if part == "R2" else PROMPTS)[n]
+            over["prompt"] = {"hanzi": said, "tokensWithPinyin": tokens(*words)}
         if part == "W1":
-            over["prompt"] = {"image": PICTURES[0], "gapPinyin": "ài"}
+            over["prompt"] = {"image": PICTURES[n], "gapPinyin": "ài"}
             over["answer"]["targetChar"] = "爱"
+        if part in ("W1", "W2"):
+            over["review"] = item("", 0, "W1", kind)["review"] | {
+                "destination": "writing",
+                "targetChar": "爱",
+            }
         if part == "W2":
             over["prompt"] = {"hanzi": "我____喝茶。", "gapPinyin": "ài",
                               "tokensWithPinyin": tokens("我:wǒ", "喝茶:hēchá")}  # fmt: skip
@@ -172,7 +197,7 @@ def spec_example(section: str) -> Any:
 
 def quiz() -> dict[str, Any]:
     """The item of docs/test-me.md §5.2 and a photo task, as a quiz file."""
-    example = {**spec_example("5.2"), "skill": "grammar"}
+    example = spec_example("5.2")
     photo = item(
         "hsk3-qq-photo", 5, "W2", "write_photo_sentence", level=3, mode="quick_quiz",
         skill="chars", showPinyin="none", grammarId="G3-029",
@@ -194,6 +219,10 @@ def docs() -> dict[str, Any]:
 
 def run(tmp_path: Path, files: dict[str, Any]) -> list[str]:
     content = build(tmp_path, files)
+    with (tmp_path / "assets" / "audio" / "README.md").open("a", encoding="utf-8") as manifest:
+        manifest.writelines(
+            f"| `w.mp4` | Yun | {said} | test |\n" for said in (*SCRIPTS[1:], *HEARD)
+        )
     for name in PICTURES:
         (tmp_path / "assets" / "images" / name).write_bytes(b"")
     lists: C.Lists = {n: {} for n in range(1, 8)} | {1: {("喝", "hē"): [], ("茶", "chá"): []}}
@@ -280,11 +309,11 @@ BAD: list[tuple[str, Change, str]] = [
     ("stimulus twice", extra(MOCK, "stimuli", ORPHAN | {"stimulusId": "hsk2-full-1/L3/s1"}),
      "duplicate stimulus id"),
     ("orphan", extra(MOCK, "stimuli", ORPHAN), "no item uses"),
-    ("skill in a mock", mock_item("R1", "skill", value="reading"), "skill is for quizzes"),
+    ("skill in a mock", mock_item("R1", "skill", value="reading"), "a mock item has no skill"),
     # shapes: docs/test-me.md §3.2
     ("unknown type", mock_item("R1", "type", value="foo_bar"), "is not one of"),
     ("type of part", mock_item("R4", "type", value="read_word_bank"), "has no read_word_bank"),
-    ("section", mock_item("R4", "section", value="writing"), "is not writing"),
+    ("section", mock_item("R4", "section", value="writing"), "section of R4 is reading"),
     ("quiz type in a mock", mock_item("R4", "type", value="read_connector_gap"), "not an exam"),
     ("no stimulus", mock_item("L1", "stimulusId", value=None), "needs a stimulus"),
     ("wrong stimulus kind", mock_stim("L1", "kind", value="audio_dialogue"), "needs a stimulus"),
@@ -295,7 +324,7 @@ BAD: list[tuple[str, Change, str]] = [
     ("audio and bank", mock_stim("R1", "audio", value=audio()), "holds bank only"),
     ("no passage", mock_stim("R4", "passage", value=None), "holds passage only"),
     ("own audio missing", mock_item("L2", "audio", value=None), "is not of type"),
-    ("no own audio", both(mock_item("L1", "audio", value=audio())), "own audio is for"),
+    ("no own audio", mock_item("L1", "audio", value=audio()), "has no audio of its own"),
     # audio: content.md and docs/test-me.md §6
     ("silent stimulus", mock_stim("L1", "audio", "path", value=None), "no audio"),
     ("silent item", mock_item("L2", "audio", "path", value=None), "no audio"),
@@ -399,6 +428,8 @@ def test_a_small_mini_part_keeps_four_entries(tmp_path: Path, prompts: int) -> N
     bank = next(s for s in form["stimuli"] if s["part"] == "R1")["bank"]
     for n, entry in enumerate(bank):
         entry["isSpare"] = n >= prompts
+    for n, asked in enumerate(i for i in form["items"] if i["part"] == "R1"):
+        asked["answer"]["correctKey"] = "ABCD"[prompts - 1 - n]
     next(p for p in files["exam-formats.json"]["levels"][1]["miniSections"][1]["parts"]
          if p["id"] == "R1")["items"] = prompts  # fmt: skip
     assert run(tmp_path, files) == []
@@ -418,3 +449,246 @@ def test_an_explanation_with_pinyin_passes(tmp_path: Path) -> None:
     said = "虽然……也…… (suīrán…yě…) is a pattern; 喝茶 （hē chá） is to drink tea."
     mock_item("R4", "review", "oneLineExplanation", value=said)(files)
     assert run(tmp_path, files) == []
+
+
+def change_item(file: str, part: str, change: Callable[[Any], None], n: int = 1) -> Change:
+    def apply(files: dict[str, Any]) -> None:
+        change([i for i in files[file]["items"] if i["part"] == part][n - 1])
+
+    return apply
+
+
+def explained(part: str, text: str) -> Change:
+    return mock_item(part, "review", "oneLineExplanation", value=text)
+
+
+def review(part: str, **fields: Any) -> Change:
+    return change_item(MOCK, part, lambda i: i["review"].update(fields))
+
+
+def prompt(part: str, hanzi: str, *words: str, **fields: Any) -> Change:
+    shown = tokens(*words) if words else None
+    return change_item(
+        MOCK,
+        part,
+        lambda i: i["prompt"].update(fields, hanzi=hanzi, tokensWithPinyin=shown),
+    )
+
+
+def gap(sentence: str, char: str, pinyin: str, *words: str) -> Change:
+    """The W2 item with another sentence and character."""
+
+    def change(found: Any) -> None:
+        shown = tokens(*words) if words else None
+        found["prompt"].update(hanzi=sentence, gapPinyin=pinyin, tokensWithPinyin=shown)
+        found["answer"].update(targetChar=char, strokeDataRef=char)
+        found["review"]["targetChar"] = char
+
+    return change_item(MOCK, "W2", change)
+
+
+def bank_word(part: str, n: int, word: str, *words: str) -> Change:
+    said = {"tokensWithPinyin": tokens(*words)} if words else {}
+
+    def change(files: dict[str, Any]) -> None:
+        bank = next(s for s in files[MOCK]["stimuli"] if s["part"] == part)["bank"]
+        bank[n] = {"letter": "ABCDEF"[n], "isSpare": bank[n]["isSpare"], "word": word, **said}
+
+    return change
+
+
+def option_word(n: int, word: str, pinyin: str) -> Change:
+    return change_item(MOCK, "R4", lambda i: i["options"][n].update(word=word, pinyin=pinyin))
+
+
+def again(change: Callable[[Any], None]) -> Change:
+    """The quiz question a second time, under another id."""
+
+    def apply(files: dict[str, Any]) -> None:
+        copied = copy.deepcopy(files[QUIZ]["items"][0]) | {"itemId": "hsk3-qq-again"}
+        change(copied)
+        files[QUIZ]["items"].append(copied)
+
+    return apply
+
+
+def renamed(files: dict[str, Any]) -> None:
+    for node in [*files[MOCK]["stimuli"], *files[MOCK]["items"]]:
+        if node["stimulusId"] == "hsk2-full-1/R1/s1":
+            node["stimulusId"] = "hsk2-full-1/R2/s9"
+
+
+def no_image(files: dict[str, Any]) -> None:
+    del next(i for i in files[MOCK]["items"] if i["part"] == "L1")["options"][0]["image"]
+
+
+NO_GRAMMAR = {"grammarId": None}
+RULES: list[tuple[str, Change, str]] = [
+    # docs/test-me.md §5.5 rule 1: every Chinese field
+    ("hard item audio", mock_item("L2", "audio", value=audio("锻炼")), "锻炼 is above"),
+    ("hard explanation", explained("R4", "经济 (jīngjì)"), "经济 is above"),
+    ("hard option", option_word(1, "经济", "jīngjì"), "经济 is above"),
+    ("hard given word", edit(QUIZ, "items", 1, "prompt", "givenWord", value="经济"),
+     "经济 is above HSK 3"),
+    ("latin instruction", mock_stim("L1", "audio", "introScript", value="Part two"),
+     "is in Chinese"),
+    ("digits in an instruction", mock_stim("L1", "audio", "introScript", value="第2部分"),
+     "numbers"),
+    ("review grammar", review("R4", grammarId="G3-029"), "not grammar of"),
+    # docs/test-me.md §5.4
+    ("character not to writing", review("W2", destination="retest"), "reviewed in writing"),
+    ("component not to writing", review("W1", destination="retest"), "reviewed in writing"),
+    ("another character", review("W2", targetChar="好"), "reviewed in writing"),
+    ("writing what", review("R4", destination="writing", targetChar="xx"), "character to write"),
+    ("character unasked", review("R4", targetChar="爱"), "for the writing destination"),
+    ("nothing to save", review("R4", destination="vocabulary"), "needs review.vocabWordId"),
+    ("unknown word", review("R4", vocabWordId="nonsense"), "is no word card"),
+    # other files and fields
+    ("mini silent", mock_stim("L1", "audio", "path", value=None, file=MINI), "no audio"),
+    ("mini plays", mock_stim("L1", "audio", "playCount", value=1, file=MINI), "playCount is 2"),
+    ("stimulus prefix", renamed, "the id starts with hsk2-full-1/R1/s"),
+    ("empty entry", mock_stim("R2", "bank", 0, value={"letter": "A", "isSpare": False}),
+     "is its word"),
+    ("two characters", mock_item("W1", "answer", "targetChar", value="爱好"), "targetChar is"),
+    ("character options", mock_item("W2", "options", value=DRINKS), "no options and no"),
+    ("picture without one", no_image, "a picture only"),
+    ("word with picture", mock_item("R4", "options", 0, "image", value="p1.webp"), "needs word"),
+    # one tone change for the sentence, as in the word cards
+    ("bu before a fourth tone", prompt("R1", "不是。", "不:bù", "是:shì"), "must be bú"),
+    ("gap bu", gap("我____是。", "不", "bù"), "must be bú"),
+    # one question once, one reading of each choice
+    ("prompt twice", change_item(MOCK, "R1", lambda i: i["prompt"].update(
+        hanzi="你好！", tokensWithPinyin=tokens("你好:nǐhǎo")), n=2), "the same question as"),
+    ("question twice", again(lambda i: i["answer"].update(correctKey="A")), "the same question"),
+    ("unseen mark", option_word(1, "茶\u200b", "chá"), TWICE),
+    ("full stop", option_word(1, "茶。", "chá"), TWICE),
+    ("only a mark", option_word(1, "。", "chá"), "is a Chinese word"),
+    ("not Chinese", option_word(1, "の", "chá"), "is a Chinese word"),
+    ("reply twice", mock_stim("R3", "bank", 1, "tokensWithPinyin",
+                              value=[*tokens("茶:chá"), {"hanzi": "。", "pinyin": None}]),
+     "two entries"),
+    # the gap
+    ("no gap", prompt("W2", "我喝茶。", "我:wǒ", "喝:hē", "茶:chá"), "one gap, written"),
+    ("two gaps", gap("我____喝____。", "爱", "ài"), "one gap, written"),
+    ("short gap", gap("我__喝茶。", "爱", "ài"), "one gap, written"),
+    ("character beside", gap("我爱喝____。", "爱", "ài"), "prints the answer 爱"),
+    ("word beside", prompt("R2", "跑步____。", "跑步:pǎobù"), "prints the answer 跑步"),
+    ("connector beside", edit(QUIZ, "items", 0, "prompt", "hanzi", value="或者____。"),
+     "prints the answer 或者"),
+    # shown text is Chinese
+    ("latin given word", edit(QUIZ, "items", 1, "prompt", "givenWord", value="exercise 123"),
+     "is Chinese"),
+    ("mark as given word", edit(QUIZ, "items", 1, "prompt", "givenWord", value="。"),
+     "is Chinese"),
+    ("extra token", prompt("R1", "你好！", "你好:nǐhǎo", "(B) 2:x"), "do not spell"),
+    ("unread character", prompt("R1", "你好𪚥！", "你好:nǐhǎo", "𪚥:x"), "no word list or level"),
+    ("script not printed", mock_item("L1", "prompt", "tokensWithPinyin", value=tokens("茶:chá")),
+     "where no sentence is printed"),
+    ("entry not Chinese", bank_word("R2", 0, "の"), "its word is Chinese"),
+    ("latin beside a given word", edit(QUIZ, "items", 1, "prompt", "givenWord", value="锻炼abc"),
+     "Latin letters"),
+    ("unknown stimulus", mock_item("L1", "stimulusId", value="hsk2-full-1/L1/s9"),
+     "is not among the stimuli"),
+    ("component reads another", mock_item("W1", "prompt", "gapPinyin", value="hē"), "pinyin hē"),
+    # the recording asks, the skill is offered, the right answers move
+    ("nobody asks", change_item(MOCK, "L3", lambda i: i.pop("audio")), "needs its own audio"),
+    ("no matching audio", change_item(MOCK, "L2", lambda i: i.pop("audio")), "needs its own"),
+    ("skill of no level", edit(QUIZ, "items", 0, "skill", value="pinyin"), "quiz item has one of"),
+    ("one place", both(mock_item("L3", "answer", "correctKey", value="A"),
+                       mock_item("R4", "answer", "correctKey", value="A")), "vary them"),
+    ("plain order", both(*[mock_item("R1", "answer", "correctKey", value="ABCDE"[n], n=n + 1)
+                           for n in range(5)]), "shuffle them"),
+]  # fmt: skip
+
+
+@pytest.mark.parametrize("change,message", [r[1:] for r in RULES], ids=[r[0] for r in RULES])
+def test_a_rule_of_the_content_fails(tmp_path: Path, change: Change, message: str) -> None:
+    files = docs()
+    change(files)
+    errors = run(tmp_path, files)
+    assert any(message in e for e in errors), errors
+
+
+GOOD_CHANGES: list[tuple[str, Change]] = [
+    ("sandhi over two words", prompt("R1", "不是。", "不:bú", "是:shì")),
+    ("yi before ge", prompt("R1", "一个。", "一:yí", "个:ge")),
+    ("gap bu", gap("我____是。", "不", "bú", "我:wǒ", "是:shì")),
+    ("neutral gap", gap("我晚____喝茶。", "上", "shang", "我:wǒ", "晚:wǎn", "喝茶:hēchá")),
+    ("an instruction above the level", mock_stim("L1", "audio", "introScript", value="锻炼")),
+    ("a word to save", review("R4", destination="vocabulary", vocabWordId="喝|hē")),
+    ("a confusable character", review("R4", destination="writing", targetChar="爱")),
+    # docs/test-me.md §5.5: what a character item teaches has no ceiling
+    ("the character alone", both(gap("我____以喝茶。", "可", "kě", "我:wǒ", "以:yǐ", "喝茶:hēchá"),
+                                 explained("W2", "可 (kě)"))),
+    ("a component", both(bank_word("W1", 5, "被"), explained("W1", "被 (bèi)"))),
+    ("the recording asks", both(mock_stim("L3", "audio", "script", value=HEARD[1]),
+                                change_item(MOCK, "L3", lambda i: i.pop("audio")))),
+]  # fmt: skip
+
+
+@pytest.mark.parametrize("change", [g[1] for g in GOOD_CHANGES], ids=[g[0] for g in GOOD_CHANGES])
+def test_what_the_rules_allow(tmp_path: Path, change: Change) -> None:
+    files = docs()
+    change(files)
+    assert run(tmp_path, files) == []
+
+
+# docs/test-me.md §5.5 rule 2: each source of an item can hold its level-2 word
+SOURCES: list[tuple[str, str, Change]] = [
+    ("prompt", "R1", prompt("R1", "我比你好。", "我:wǒ", "比:bǐ", "你:nǐ", "好:hǎo")),
+    ("answer entry", "R2", lambda files: None),
+    ("stimulus script", "L1", mock_stim("L1", "audio", "script", value=HEARD[0])),
+    ("passage", "R4", mock_stim("R4", "passage", value={
+        "hanzi": HEARD[0], "tokensWithPinyin": tokens("我:wǒ", "比:bǐ", "你:nǐ", "好:hǎo")})),
+    ("item audio", "L2", mock_item("L2", "audio", "script", value=HEARD[0])),
+]  # fmt: skip
+
+
+@pytest.mark.parametrize("part,change", [s[1:] for s in SOURCES], ids=[s[0] for s in SOURCES])
+def test_a_word_of_the_level_counts(tmp_path: Path, part: str, change: Change) -> None:
+    files = docs()
+    both(mock_item(part, "grammarId", value=NO_GRAMMAR["grammarId"]), change)(files)
+    assert not any("nothing from HSK" in e for e in run(tmp_path, files))
+
+
+@pytest.mark.parametrize("part", ["R1", "R4", "L1"])
+def test_without_one_there_is_nothing_of_the_level(tmp_path: Path, part: str) -> None:
+    files = docs()
+    mock_item(part, "grammarId", value=None)(files)
+    assert any("nothing from HSK 2" in e for e in run(tmp_path, files))
+
+
+def test_a_message_says_which_item(tmp_path: Path) -> None:
+    """A form has up to 70 items."""
+    files = docs()
+    option_word(1, "经济", "jīngjī")(files)
+    errors = run(tmp_path, files)
+    assert errors
+    assert all(e.startswith(f"{MOCK}: hsk2-full-1/R4/1: ") for e in errors), errors
+
+
+def test_the_lists_of_types_agree() -> None:
+    """docs/test-me.md §3.2: the schema, the table of the checker and the listening rules."""
+    schema = json.loads((C.SCHEMAS / "test-items.schema.json").read_text(encoding="utf-8"))
+    item_types = schema["$defs"]["item"]["properties"]["type"]["enum"]
+    stimulus_kinds = schema["$defs"]["stimulus"]["properties"]["kind"]["enum"]
+    assert sorted(item_types) == sorted(I.TYPES)
+    assert {k for kind in I.TYPES.values() for k in kind.stimuli} <= set(stimulus_kinds)
+    for level, parts in C.SPOKEN_PARTS.items():
+        spoken = [I.TYPES[t].parts.get(level, ()) for t in ("listen_q_reply", "listen_text_choice")]
+        assert parts == {p for group in spoken for p in group}
+
+
+@pytest.mark.parametrize(
+    "change",
+    [
+        mock_item("L2", "audio", "pauseBetweenPlaysSec", value=10**12),
+        mock_item("L2", "audio", "durationSec", value=10**12),
+        mock_item("R1", "itemNumber", value=10**12),
+        mock_item("R1", "prompt", "minChars", value=10**12),
+    ],
+)
+def test_a_number_has_an_upper_limit(tmp_path: Path, change: Change) -> None:
+    files = docs()
+    change(files)
+    assert any("maximum" in e for e in run(tmp_path, files))

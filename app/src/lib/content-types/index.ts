@@ -4,17 +4,10 @@ export type Level = 1 | 2 | 3 | 4 | 5 | 6 | 7;
 export type CharacterFile = CharacterCard[];
 /**
  * @minItems 1
- *
- * This interface was referenced by `TestItemDefinitions`'s JSON-Schema
- * via the `definition` "tokens".
  */
 export type Tokens =
   | {
       hanzi: string;
-      /**
-       * This interface was referenced by `TestItemDefinitions`'s JSON-Schema
-       * via the `definition` "nullableText".
-       */
       pinyin: string | null;
     }[]
   | null;
@@ -37,7 +30,6 @@ export interface ContentFiles {
   "speaking.schema.json": SpeakingSet;
   "synonyms.schema.json": SynonymGroups;
   "talk.schema.json": TalkFile;
-  "test-items.schema.json": TestItemDefinitions;
   "words.schema.json": WordFile;
   "writing-sentences.schema.json": WritingSentenceFile;
 }
@@ -157,21 +149,9 @@ export interface MockForm {
    */
   items: TestItem[];
 }
-/**
- * This interface was referenced by `TestItemDefinitions`'s JSON-Schema
- * via the `definition` "stimulus".
- */
 export interface MockStimulus {
-  /**
-   * This interface was referenced by `TestItemDefinitions`'s JSON-Schema
-   * via the `definition` "stimulusId".
-   */
   stimulusId: string;
   level: Level;
-  /**
-   * This interface was referenced by `TestItemDefinitions`'s JSON-Schema
-   * via the `definition` "section".
-   */
   section: "listening" | "reading" | "writing";
   /**
    * Exam part code
@@ -208,35 +188,19 @@ export interface MockStimulus {
     | null;
   mediaAssets: string[];
 }
-/**
- * This interface was referenced by `TestItemDefinitions`'s JSON-Schema
- * via the `definition` "audio".
- */
 export interface ExamAudio {
   /**
    * null when nothing is recorded
    */
   path: string | null;
   script: string;
-  /**
-   * This interface was referenced by `TestItemDefinitions`'s JSON-Schema
-   * via the `definition` "nullableText".
-   */
   introScript: string | null;
   playCount: 1 | 2;
   pauseBetweenPlaysSec: number;
   durationSec: number | null;
   voices: string[];
 }
-/**
- * This interface was referenced by `TestItemDefinitions`'s JSON-Schema
- * via the `definition` "item".
- */
 export interface TestItem {
-  /**
-   * This interface was referenced by `TestItemDefinitions`'s JSON-Schema
-   * via the `definition` "itemId".
-   */
   itemId: string;
   stimulusId: string | null;
   itemNumber: number;
@@ -246,10 +210,6 @@ export interface TestItem {
    * Quick Quiz only (docs/test-me.md 4.1)
    */
   skill?: "reading" | "pinyin" | "grammar" | "listening" | "chars";
-  /**
-   * This interface was referenced by `TestItemDefinitions`'s JSON-Schema
-   * via the `definition` "section".
-   */
   section: "listening" | "reading" | "writing";
   /**
    * Exam part code
@@ -277,43 +237,19 @@ export interface TestItem {
     | "write_photo_sentence";
   grammarId: string | null;
   showPinyin: "all" | "gap_only" | "none";
-  audio?: ExamAudio1;
+  audio?: ExamAudio;
   prompt: {
-    /**
-     * This interface was referenced by `TestItemDefinitions`'s JSON-Schema
-     * via the `definition` "nullableText".
-     */
     hanzi: string | null;
     tokensWithPinyin: Tokens;
-    /**
-     * This interface was referenced by `TestItemDefinitions`'s JSON-Schema
-     * via the `definition` "nullableText".
-     */
     gapPinyin: string | null;
-    /**
-     * This interface was referenced by `TestItemDefinitions`'s JSON-Schema
-     * via the `definition` "nullableText".
-     */
     givenWord: string | null;
     image: string | null;
     minChars: number | null;
   };
   options: {
     key: "A" | "B" | "C" | "D";
-    /**
-     * This interface was referenced by `TestItemDefinitions`'s JSON-Schema
-     * via the `definition` "nullableText".
-     */
     word: string | null;
-    /**
-     * This interface was referenced by `TestItemDefinitions`'s JSON-Schema
-     * via the `definition` "nullableText".
-     */
     pinyin: string | null;
-    /**
-     * This interface was referenced by `TestItemDefinitions`'s JSON-Schema
-     * via the `definition` "nullableText".
-     */
     meaning: string | null;
     /**
      * Relative to assets/images/
@@ -323,60 +259,17 @@ export interface TestItem {
   answer: {
     correctKey: "A" | "B" | "C" | "D" | "E" | "F" | null;
     correctOrder: string[] | null;
-    /**
-     * This interface was referenced by `TestItemDefinitions`'s JSON-Schema
-     * via the `definition` "nullableText".
-     */
     targetChar: string | null;
-    /**
-     * This interface was referenced by `TestItemDefinitions`'s JSON-Schema
-     * via the `definition` "nullableText".
-     */
     strokeDataRef: string | null;
   };
   review: {
     destination: "vocabulary" | "writing" | "retest";
-    /**
-     * This interface was referenced by `TestItemDefinitions`'s JSON-Schema
-     * via the `definition` "nullableText".
-     */
     vocabWordId: string | null;
-    /**
-     * This interface was referenced by `TestItemDefinitions`'s JSON-Schema
-     * via the `definition` "nullableText".
-     */
     targetChar: string | null;
     grammarId: string | null;
-    /**
-     * This interface was referenced by `TestItemDefinitions`'s JSON-Schema
-     * via the `definition` "nullableText".
-     */
     transcriptPinyin: string | null;
-    /**
-     * This interface was referenced by `TestItemDefinitions`'s JSON-Schema
-     * via the `definition` "nullableText".
-     */
     oneLineExplanation: string | null;
   };
-}
-/**
- * The item's own recording: its dialogue (picture matching) or its spoken question
- */
-export interface ExamAudio1 {
-  /**
-   * null when nothing is recorded
-   */
-  path: string | null;
-  script: string;
-  /**
-   * This interface was referenced by `TestItemDefinitions`'s JSON-Schema
-   * via the `definition` "nullableText".
-   */
-  introScript: string | null;
-  playCount: 1 | 2;
-  pauseBetweenPlaysSec: number;
-  durationSec: number | null;
-  voices: string[];
 }
 export interface CharacterGroups {
   components: ComponentGroup[];
@@ -575,9 +468,6 @@ export interface Topic {
   scene: string;
   targetGrammarIds: GrammarIds;
   firstMessage: Line;
-}
-export interface TestItemDefinitions {
-  [k: string]: unknown;
 }
 export interface WordCard {
   id: string;
