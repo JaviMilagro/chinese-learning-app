@@ -103,9 +103,8 @@ for (const [width, height] of [
     const gap = async () => {
       const button = await opener.boundingBox();
       const box = await list.boundingBox();
-      // Below it, and overlapping it from side to side.
-      expect(box?.x ?? 0).toBeLessThan((button?.x ?? 0) + (button?.width ?? 0));
-      expect((box?.x ?? 0) + (box?.width ?? 0)).toBeGreaterThan(button?.x ?? 0);
+      // Below it, edge to edge on the left.
+      expect(Math.abs((box?.x ?? 0) - (button?.x ?? 0))).toBeLessThan(2);
       return (box?.y ?? 0) - (button?.y ?? 0) - (button?.height ?? 0);
     };
     expect(Math.abs((await gap()) - 6)).toBeLessThan(2);
@@ -117,3 +116,11 @@ for (const [width, height] of [
     await inView(page.getByRole("heading", { name: "Pick a topic" }));
   });
 }
+
+test("a sheet makes room for the list it holds", async ({ page }) => {
+  await page.goto("/showcase.html?short");
+  await page.getByRole("button", { name: "Settings" }).click();
+  await page.getByRole("button", { name: /^HSK level/ }).click();
+  const box = await page.getByRole("list").boundingBox();
+  expect(box?.height).toBeGreaterThan(200);
+});

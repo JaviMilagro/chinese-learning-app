@@ -291,9 +291,8 @@ function Dialogs() {
           onCancel={close}
         >
           <p>This removes your progress and saved words. {WORD}</p>
-          <label>
+          <label style={{ display: "flex", flexDirection: "column", gap: 8 }}>
             Type DELETE to confirm
-            <br />
             <input
               value={typed}
               onChange={(event) => {
@@ -344,7 +343,39 @@ function Leave() {
   );
 }
 
+// A sheet with nothing in it but the picker.
+function Short() {
+  const [open, setOpen] = useState(false);
+  return (
+    <SectionBackground section="vocabulary">
+      <Button
+        onClick={() => {
+          setOpen(true);
+        }}
+      >
+        Settings
+      </Button>
+      {open && (
+        <Sheet
+          title="Settings"
+          onClose={() => {
+            setOpen(false);
+          }}
+        >
+          <LevelPicker
+            highestUnlockedLevel={2}
+            value={2}
+            onChange={nothing}
+            onLocked={nothing}
+          />
+        </Sheet>
+      )}
+    </SectionBackground>
+  );
+}
+
 const PAGES: Record<string, () => ReactNode> = {
+  "?short": Short,
   "?leave": Leave,
   "": Vocabulary,
   "?writing": Writing,
