@@ -158,6 +158,16 @@ for lv, f in (
     for w in LISTS[lv]:
         WORDS.setdefault(w["word"], []).append((lv, w["pinyin"]))
         POS.setdefault(w["word"], set()).update(t.strip() for t in w.get("pos") or [])
+# A character's standard reading where the word lists and characters.json lack it. Reviewed by
+# hand: a new entry needs a source, here the listed word that reads it so.
+CITATION_READINGS = {
+    "子": "zǐ",  # the lists carry only the neutral suffix
+    "处": "chù",  # 到处 dàochù
+    "假": "jià",  # 假期 jiàqī
+    "应": "yīng",  # 应该 yīnggāi
+}
+for char, reading in CITATION_READINGS.items():
+    WORDS[char].append((min(level for level, _ in WORDS[char]), reading))
 CHARS: dict[str, tuple[int | None, set[str]]] = {}  # char -> (level, set of toned readings)
 CHARACTERS = load("characters.json")
 for ch in CHARACTERS:

@@ -43,17 +43,6 @@ EXPECTED: dict[str, int] = {
     "words/synonyms.json": 271,
 }
 
-# A character's standard reading where the word lists and characters.json lack it. Reviewed by
-# hand: a new entry needs a source, here the listed word that reads it so.
-CITATION_READINGS = {
-    "子": "zǐ",  # the lists carry only the neutral suffix
-    "处": "chù",  # 到处 dàochù
-    "假": "jià",  # 假期 jiàqī
-    "应": "yīng",  # 应该 yīnggāi
-}
-for _char, _reading in CITATION_READINGS.items():
-    V.WORDS.setdefault(_char, []).append((V.word_level(_char), _reading))
-
 # content.md rule 3: numbers are written in characters. Words the lists write with letters stay.
 NOT_CHINESE = re.compile(r"[0-9A-Za-z０-９Ａ-Ｚａ-ｚ]")
 LETTER_WORDS = sorted((w for w in V.WORDS if NOT_CHINESE.search(w)), key=len, reverse=True)
