@@ -11,6 +11,11 @@ import globals from "globals";
 import tseslint from "typescript-eslint";
 
 // docs/code-standards.md §2: imports point one way.
+const [, labelOptions] =
+  jsxA11y.flatConfigs.recommended.rules[
+    "jsx-a11y/control-has-associated-label"
+  ];
+
 const featuresDir = `${import.meta.dirname}/src/features`;
 const features = existsSync(featuresDir) ? readdirSync(featuresDir) : [];
 
@@ -82,8 +87,12 @@ export default defineConfig(
         "error",
         { basePath: import.meta.dirname, zones },
       ],
-      // Keeps the preset's options: inputs are checked by component tests.
-      "jsx-a11y/control-has-associated-label": "error",
+      // The preset's ignore lists stay: component tests check those controls.
+      // depth finds a label nested inside a button.
+      "jsx-a11y/control-has-associated-label": [
+        "error",
+        { ...labelOptions, depth: 5 },
+      ],
       "react/button-has-type": "error",
       "react-hooks/exhaustive-deps": "error",
     },
