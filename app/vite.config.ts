@@ -8,8 +8,15 @@ export default defineConfig({
     setupFiles: "./src/test-setup.ts",
     coverage: {
       include: ["src/**/*.{ts,tsx}"],
-      // docs/code-standards.md §3: every lib/ module has 100% branch coverage.
-      thresholds: { "src/lib/**": { branches: 100 } },
+      // docs/code-standards.md §3: every lib/ module is fully covered.
+      thresholds: {
+        "src/lib/**": {
+          lines: 100,
+          functions: 100,
+          statements: 100,
+          branches: 100,
+        },
+      },
     },
   },
 });

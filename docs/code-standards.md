@@ -110,9 +110,9 @@ Imports point one way:
 ### Frontend
 
 - **TypeScript:** `"strict": true` plus `noUncheckedIndexedAccess`, `noImplicitOverride` and `noFallthroughCasesInSwitch`. No `any` unless a comment explains why. No `@ts-ignore`; `@ts-expect-error` is allowed only with a reason.
-- **ESLint:** `typescript-eslint` strict-type-checked, `react-hooks` (exhaustive-deps as an error), `jsx-a11y`, `react/button-has-type`, `import/no-cycle`, and `import/no-restricted-paths` to enforce the import directions in §2.
+- **ESLint:** `typescript-eslint` strict-type-checked, `react-hooks` (exhaustive-deps as an error), `jsx-a11y` (with `control-has-associated-label`; lint does not check the labels of `input` and `textarea`, so component tests prove them by finding each field by its label), `react/button-has-type`, `import/no-cycle`, and `import/no-restricted-paths` to enforce the import directions in §2.
 - **Prettier:** default config, checked in CI.
-- **Tests:** Vitest with React Testing Library. Every `lib/` module has 100% branch coverage.
+- **Tests:** Vitest with React Testing Library. Every `lib/` module has 100% line, function, statement and branch coverage, so a module without a test fails.
 - **`knip`:** fails on unused files, exports and dependencies. Reason for adding it: dead code is the most common problem in the prototypes.
 - **`jscpd`:** fails on duplicated blocks over a small threshold. Reason for adding it: "no copy in a second place" has to be checkable.
 
@@ -138,7 +138,7 @@ Imports point one way:
 |---|---|
 | `web` | `npm ci` → `tsc --noEmit` → `eslint .` → `prettier --check .` → `vitest run --coverage` → `knip` → `jscpd` → `vite build` |
 | `server` | `ruff check` → `ruff format --check` → `mypy` → `pytest` |
-| `data` | `pytest scripts/tests` → `python scripts/build_hsk.py` → content export and validators → `git diff --exit-code data` |
+| `data` | `pytest scripts/tests` → `python scripts/build_hsk.py` → content export and validators → `git status --porcelain data` is empty |
 | `database` | Apply the migrations to an empty Postgres → run the schema test (RLS, unlocks, caps, deletion) |
 
 ## 4. Rules

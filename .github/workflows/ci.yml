@@ -55,16 +55,27 @@ jobs:
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version-file: app/.nvmrc
-      # A plain script, not a pytest module: pytest collects no tests from it.
-      - run: python scripts/tests/test_vocab_check.py
+      - run: pip install --require-hashes -r .github/requirements-data.txt
+      - run: pytest scripts/tests
       - run: python scripts/build_hsk.py
       - run: python scripts/vocab_build.py --check
       - run: python scripts/passrule.py --check design/*.dc.html
-      # dc_check.py exits 0 even when a screen fails, so any line that is not "ok" fails the step.
+      # dc_check.py exits 0 even when a screen fails: every screen must report "ok".
       - run: |
           python scripts/dc_check.py design/*.dc.html | tee "$RUNNER_TEMP/dc_check.log"
-          if grep -v ' ok *$' "$RUNNER_TEMP/dc_check.log"; then exit 1; fi
-      - run: git diff --exit-code data
+          screens=(design/*.dc.html)
+          ok=$(grep -c ' ok *$' "$RUNNER_TEMP/dc_check.log" || true)
+          echo "$ok of ${#screens[@]} screens ok"
+          test "$ok" -eq "${#screens[@]}"
+      # git status also lists new files, which git diff alone does not.
+      - run: |
+          changes=$(git status --porcelain -- data)
+          if [ -n "$changes" ]; then
+            echo "$changes"
+            git add --intent-to-add data
+            git diff -- data
+            exit 1
+          fi
 
   database:
     runs-on: ubuntu-24.04

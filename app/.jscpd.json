@@ -1,1 +1,7 @@
-{ "path": ["src"], "threshold": 0, "minTokens": 50, "reporters": ["console"] }
+{
+  "path": ["src"],
+  "threshold": 0,
+  "minTokens": 50,
+  "formatsExts": { "typescript": ["ts", "tsx"] },
+  "reporters": ["console"]
+}

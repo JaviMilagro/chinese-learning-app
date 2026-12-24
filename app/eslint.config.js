@@ -1,24 +1,18 @@
+import comments from "@eslint-community/eslint-plugin-eslint-comments/configs";
 import js from "@eslint/js";
 import { createTypeScriptImportResolver } from "eslint-import-resolver-typescript";
 import { importX } from "eslint-plugin-import-x";
 import jsxA11y from "eslint-plugin-jsx-a11y";
 import react from "eslint-plugin-react";
 import reactHooks from "eslint-plugin-react-hooks";
+import { existsSync, readdirSync } from "node:fs";
 import { defineConfig, globalIgnores } from "eslint/config";
 import globals from "globals";
 import tseslint from "typescript-eslint";
 
 // docs/code-standards.md §2: imports point one way.
-const features = [
-  "account",
-  "listening",
-  "mock",
-  "speaking",
-  "talk",
-  "testme",
-  "vocabulary",
-  "writing",
-];
+const featuresDir = `${import.meta.dirname}/src/features`;
+const features = existsSync(featuresDir) ? readdirSync(featuresDir) : [];
 
 // Each folder lists what it may import; the rest of src/ is forbidden. Paths are
 // matched after resolving, so dynamic import() and any relative spelling count.
@@ -50,6 +44,19 @@ const zones = [
 export default defineConfig(
   globalIgnores(["coverage", "dist"]),
   js.configs.recommended,
+  comments.recommended,
+  {
+    rules: { "@eslint-community/eslint-comments/require-description": "error" },
+  },
+  {
+    files: ["src/**/*.{js,jsx,mjs,cjs,mts,cts}"],
+    rules: {
+      "no-restricted-syntax": [
+        "error",
+        { selector: "Program", message: "Only .ts and .tsx belong in src/." },
+      ],
+    },
+  },
   {
     files: ["**/*.{ts,tsx}"],
     extends: [
@@ -75,6 +82,8 @@ export default defineConfig(
         "error",
         { basePath: import.meta.dirname, zones },
       ],
+      // Keeps the preset's options: inputs are checked by component tests.
+      "jsx-a11y/control-has-associated-label": "error",
       "react/button-has-type": "error",
       "react-hooks/exhaustive-deps": "error",
     },
