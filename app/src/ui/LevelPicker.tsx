@@ -35,7 +35,8 @@ export function LevelPicker({
     };
     const pressed = (event: KeyboardEvent) => {
       if (event.key !== "Escape") return;
-      // A sheet around the picker stays open.
+      // A sheet around the picker stays open: Escape is spent here.
+      event.preventDefault();
       event.stopPropagation();
       setOpen(false);
       button.current?.focus();

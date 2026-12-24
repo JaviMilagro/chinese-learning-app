@@ -1,5 +1,5 @@
 // The shared components in their states, at /showcase.html on the development
-// server: Vocabulary, ?writing, ?parts, and ?long and ?parts-long for the longest texts.
+// server: Vocabulary, ?writing, ?parts, ?dialogs, and ?long and ?parts-long for the longest texts.
 
 import { StrictMode, useState, type ReactNode } from "react";
 import { createRoot } from "react-dom/client";
@@ -15,6 +15,10 @@ import { RatingPill } from "../ui/RatingPill";
 import { StatusTag } from "../ui/StatusTag";
 import { WordRow } from "../ui/WordRow";
 import { Button } from "../ui/Button";
+import { ConfirmDialog } from "../ui/ConfirmDialog";
+import { Disclosure } from "../ui/Disclosure";
+import { Sheet } from "../ui/Sheet";
+import { useToast } from "../ui/Toast";
 import { EmptyState } from "../ui/EmptyState";
 import { ProgressHeader } from "../ui/ProgressHeader";
 import { ScreenHeader } from "../ui/ScreenHeader";
@@ -222,12 +226,92 @@ function Parts({ long = false }) {
   );
 }
 
+function Dialogs() {
+  const [shown, setShown] = useState<"sheet" | "delete">();
+  const [level, setLevel] = useState(2);
+  const [typed, setTyped] = useState("");
+  const [toast, say] = useToast();
+  const close = () => {
+    setShown(undefined);
+  };
+  return (
+    <SectionBackground section="vocabulary">
+      <ScreenHeader title="Profile" backLabel="Back" onBack={nothing} />
+      {toast}
+      <Button
+        onClick={() => {
+          setShown("sheet");
+        }}
+      >
+        Choose a topic
+      </Button>
+      <Button
+        variant="secondary"
+        onClick={() => {
+          setShown("delete");
+        }}
+      >
+        Delete account
+      </Button>
+      <Button
+        variant="secondary"
+        onClick={() => {
+          say("Added to review · due tomorrow");
+        }}
+      >
+        Add to review
+      </Button>
+      <Disclosure label="View breakdown" count={3}>
+        <p>Listening 72 of 100</p>
+        <p>Reading 64 of 100</p>
+      </Disclosure>
+      {shown === "sheet" && (
+        <Sheet title="Pick a topic" onClose={close}>
+          <LevelPicker
+            highestUnlockedLevel={2}
+            value={level}
+            onChange={setLevel}
+            onLocked={nothing}
+          />
+          {Array.from({ length: 12 }, (_, i) => (
+            <Button key={i} variant="secondary" onClick={close}>
+              {`Topic ${String(i + 1)}`}
+            </Button>
+          ))}
+        </Sheet>
+      )}
+      {shown === "delete" && (
+        <ConfirmDialog
+          title="Delete your account?"
+          confirmLabel="Delete forever"
+          danger
+          confirmDisabled={typed !== "DELETE"}
+          onConfirm={close}
+          onCancel={close}
+        >
+          <p>This removes your progress and saved words. {WORD}</p>
+          <label>
+            Type DELETE to confirm
+            <input
+              value={typed}
+              onChange={(event) => {
+                setTyped(event.target.value);
+              }}
+            />
+          </label>
+        </ConfirmDialog>
+      )}
+    </SectionBackground>
+  );
+}
+
 const PAGES: Record<string, () => ReactNode> = {
   "": Vocabulary,
   "?writing": Writing,
   "?long": Long,
   "?parts": () => <Parts />,
   "?parts-long": () => <Parts long />,
+  "?dialogs": Dialogs,
 };
 
 writeTheme(document.documentElement);

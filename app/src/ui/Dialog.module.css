@@ -1,0 +1,122 @@
+/* The dialog is the whole screen and draws the scrim itself: older browsers do
+   not hand the theme's colours to ::backdrop. */
+.scrim {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  max-width: 100%;
+  height: 100%;
+  max-height: 100%;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  border: 0;
+  background: color-mix(in srgb, var(--text) 42%, transparent);
+  color: var(--text);
+}
+
+.scrim[open] {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+}
+
+.scrim::backdrop {
+  background: transparent;
+}
+
+/* The page behind does not scroll. */
+:global(html):has(.scrim[open]) {
+  overflow: hidden;
+}
+
+/* What does not fit scrolls inside, also above a phone's keyboard. */
+.sheet,
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  background: var(--card);
+  box-shadow: var(--shadow-float);
+}
+
+/* Children keep their height, and the panel scrolls. */
+.sheet > *,
+.card > * {
+  flex-shrink: 0;
+}
+
+.sheet {
+  width: 100%;
+  max-width: 430px;
+  max-height: 82dvh;
+  padding: 16px 18px 26px;
+  border-radius: var(--radius-card) var(--radius-card) 0 0;
+}
+
+.card {
+  width: calc(100% - 32px);
+  max-width: 398px;
+  max-height: calc(100dvh - 32px);
+  margin-bottom: 16px;
+  padding: 20px;
+  border-radius: var(--radius-card);
+}
+
+.head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.title {
+  min-width: 0;
+  margin: 0;
+  overflow-wrap: anywhere;
+  font-family: var(--font-title);
+  font-size: 19px;
+  font-weight: 600;
+}
+
+.close {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: var(--tap);
+  height: var(--tap);
+  margin: -6px -8px -6px 0;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-card);
+  background: var(--page);
+  color: var(--text);
+  cursor: pointer;
+}
+
+.close svg {
+  fill: none;
+  stroke: currentcolor;
+  stroke-width: 2.2;
+  stroke-linecap: round;
+}
+
+/* Side by side, or one under the other when they do not fit. */
+.answers {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(140px, 100%), 1fr));
+  gap: 10px;
+}
+
+/* Windows contrast themes drop backgrounds and shadows. */
+@media (forced-colors: active) {
+  .sheet,
+  .card,
+  .close {
+    border: 1px solid CanvasText;
+  }
+}

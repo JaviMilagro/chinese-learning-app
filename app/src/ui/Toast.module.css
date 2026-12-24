@@ -1,0 +1,40 @@
+.toast {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 2px 4px 2px 12px;
+  border: 1px solid color-mix(in srgb, var(--accent) 25%, var(--card));
+  border-radius: var(--radius-medium);
+  background: var(--card);
+  box-shadow: var(--shadow-control);
+  font-size: 12.5px;
+  line-height: 1.35;
+}
+
+.text {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.dismiss {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: var(--tap);
+  height: var(--tap);
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-control);
+  background: transparent;
+  color: var(--accent-text);
+  cursor: pointer;
+}
+
+.dismiss svg {
+  fill: none;
+  stroke: currentcolor;
+  stroke-width: 2.2;
+  stroke-linecap: round;
+}

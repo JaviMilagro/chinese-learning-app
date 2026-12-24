@@ -10,6 +10,7 @@ const PAGES = [
   { query: "?long", role: "heading", name: /^Pneumono/, stops: 10 },
   { query: "?parts", role: "button", name: /^Listen: 学习/, stops: 13 },
   { query: "?parts-long", role: "button", name: /不好意思/, stops: 13 },
+  { query: "?dialogs", role: "button", name: "Choose a topic", stops: 0 },
 ] as const;
 const CONTROLS = "a[href], button, input, select, textarea, [role=tab]";
 
@@ -296,4 +297,109 @@ test("a locked level is reported, and Escape closes the list", async ({
   // A tap on the page itself.
   await page.mouse.click(5, 700);
   await expect(opener).toHaveAttribute("aria-expanded", "false");
+});
+
+// docs/code-standards.md §1, Sheet and ConfirmDialog.
+const dialog = (page: Page) => page.getByRole("dialog");
+const behind = (page: Page) =>
+  page.evaluate(
+    () =>
+      document.activeElement === document.body ||
+      Boolean(document.activeElement?.closest("dialog")),
+  );
+
+test("a sheet keeps the focus and the scroll, and gives them back", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 320, height: 560 });
+  await open(page, PAGES[5]);
+  const opener = page.getByRole("button", { name: "Choose a topic" });
+  await opener.press("Enter");
+  await expect(dialog(page)).toHaveAccessibleName("Pick a topic");
+  await expect(page.getByRole("button", { name: "Close" })).toBeFocused();
+  // Nothing behind it is reached, also going all the way round.
+  for (let i = 0; i < 20; i += 1) {
+    await page.keyboard.press("Tab");
+    expect(await behind(page)).toBe(true);
+  }
+  await expect(page.locator("html")).toHaveCSS("overflow", "hidden");
+  const inside = await dialog(page).evaluate((element) => {
+    const panel = element.firstElementChild as HTMLElement;
+    const box = panel.getBoundingClientRect();
+    return [
+      panel.scrollHeight > panel.clientHeight,
+      box.top >= 0,
+      box.bottom <= innerHeight,
+      panel.scrollWidth <= panel.clientWidth,
+    ];
+  });
+  expect(inside).toEqual([true, true, true, true]);
+  await page.keyboard.press("Escape");
+  await expect(dialog(page)).toHaveCount(0);
+  await expect(opener).toBeFocused();
+  await expect(page.locator("html")).not.toHaveCSS("overflow", "hidden");
+});
+
+test("Escape in a list inside a sheet leaves the sheet", async ({ page }) => {
+  await open(page, PAGES[5]);
+  await page.getByRole("button", { name: "Choose a topic" }).click();
+  await page.getByRole("button", { name: /^HSK level/ }).press("Enter");
+  await page.keyboard.press("Escape");
+  await expect(page.getByRole("listitem")).toHaveCount(0);
+  await expect(dialog(page)).toBeVisible();
+  await page.mouse.click(5, 5);
+  await expect(dialog(page)).toHaveCount(0);
+});
+
+test("a dangerous confirm ignores a tap beside it", async ({ page }) => {
+  await open(page, PAGES[5]);
+  await page.getByRole("button", { name: "Delete account" }).click();
+  await page.mouse.click(5, 5);
+  await expect(dialog(page)).toBeVisible();
+  const confirm = page.getByRole("button", { name: "Delete forever" });
+  await expect(confirm).toBeDisabled();
+  await page.getByRole("textbox").fill("DELETE");
+  await expect(confirm).toBeEnabled();
+  await page.keyboard.press("Escape");
+  await expect(dialog(page)).toHaveCount(0);
+});
+
+// Every control of an open dialog is a target, and its text stays on screen.
+for (const name of ["Choose a topic", "Delete account"]) {
+  test(`${name}: readable at 320 px with doubled text`, async ({ page }) => {
+    await page.setViewportSize({ width: 320, height: 720 });
+    await open(page, PAGES[5]);
+    await page.getByRole("button", { name }).click();
+    for (const control of await dialog(page).locator(CONTROLS).all()) {
+      await expect(control).toHaveAccessibleName(/\S/);
+    }
+    for (const control of await dialog(page).getByRole("button").all()) {
+      const box = await control.boundingBox();
+      expect
+        .soft(Math.min(box?.width ?? 0, box?.height ?? 0))
+        .toBeGreaterThanOrEqual(44);
+    }
+    await doubleText(page);
+    const sideways = await dialog(page).evaluate(
+      (element) =>
+        (element.firstElementChild?.scrollWidth ?? 0) -
+        (element.firstElementChild?.clientWidth ?? 0),
+    );
+    expect(sideways).toBeLessThanOrEqual(0);
+  });
+}
+
+test("a toast and an opened section are readable and reachable", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 320, height: 720 });
+  await open(page, PAGES[5]);
+  await page.getByRole("button", { name: "Add to review" }).click();
+  await page.getByRole("button", { name: /^View breakdown/ }).press("Enter");
+  await expect(page.getByText("Reading 64 of 100")).toBeVisible();
+  await doubleText(page);
+  expect(await spilling(page)).toEqual([]);
+  expect(await overlapping(page)).toEqual([]);
+  await page.getByRole("button", { name: "Dismiss notice" }).press("Enter");
+  await expect(page.getByRole("status")).toBeEmpty();
 });
