@@ -120,7 +120,9 @@ def rank_key(level: int, card: Card, order: int, core: set[str]) -> tuple[int, i
         for e in V.LISTS[lv]
         if (e["word"], e["pinyin"]) == (card["word"], card["pinyin"])
     )
-    is_core = card["pos"] in CORE_POS or card["word"] in core
+    is_core = card["pos"] in CORE_POS or bool(
+        core & {card["word"], f"{card['word']}|{card['pinyin']}"}
+    )
     group = 0 if is_core else 1 + TOPICS.index(card["topic"])
     frequency = entry["frequency"]
     number = (
@@ -132,8 +134,8 @@ def rank_key(level: int, card: Card, order: int, core: set[str]) -> tuple[int, i
 
 
 def core_words(level: int) -> set[str]:
-    """Tier 0 whatever the part of speech: modal verbs (grammar.json 能愿动词) and politeness."""
-    words = set(lines(REVIEWED / "politeness.txt"))
+    """Tier 0 whatever the part of speech: modals (grammar.json 能愿动词) and core words."""
+    words = set(lines(REVIEWED / "core_words.txt"))
     for item in load(ROOT / "data" / "hsk" / "2025" / "grammar.json"):
         if item.get("detail") == "能愿动词" and item["level"] == level:
             words.update(item["content"].split("、"))
