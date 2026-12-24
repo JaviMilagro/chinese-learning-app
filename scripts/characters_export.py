@@ -211,12 +211,20 @@ def groups() -> dict[str, list[Any]]:
     if missing:
         raise SystemExit(f"decompositions.txt: nothing for {missing}")
     rows = [line.split() for line in W.lines(REVIEWED / "groups.txt")]
-    whole = {c for row in rows if row[0] == "!" for c in row[1:]}
+    for row in rows:
+        if row[0] not in ("!", "%"):
+            continue
+        fewest = 3 if row[0] == "!" else 4
+        misread = row[0] == "%" and row[1] not in known
+        if len(row) < fewest or len(row[1]) != 1 or misread:
+            raise SystemExit(f"groups.txt: '{' '.join(row)}': one shape and its reason")
+    whole = {row[1] for row in rows if row[0] == "!"}
+    known.update({row[1]: row[2] for row in rows if row[0] == "%"})
     parts = {c: components(c, known, whole) for c in chars}
     found: dict[str, list[Any]] = {"components": [], "lookalikes": []}
     for fields in rows:
         line = " ".join(fields)
-        if fields[0] == "!":
+        if fields[0] in ("!", "%"):
             continue
         if fields[0] == "=" and len(fields) == 3:
             pair = fields[1:]

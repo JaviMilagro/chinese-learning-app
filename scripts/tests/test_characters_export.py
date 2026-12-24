@@ -162,6 +162,10 @@ def test_an_example_word_must_read_the_character() -> None:
         ("= 人 件", "two different characters"),
         ("亻 rén", "cannot read"),
         ("= 人", "cannot read"),
+        ("! 气", "one shape and its reason"),
+        ("! 气曲 two shapes", "one shape and its reason"),
+        ("% 复 日夂", "one shape and its reason"),
+        ("% 龠 日 not in the extract", "one shape and its reason"),
     ],
 )
 def test_a_mistake_in_a_group_stops_the_build(
@@ -183,7 +187,8 @@ def test_a_group_holds_every_card_that_visibly_has_the_component() -> None:
     found = C.groups()
     members = {g["component"]: set(g["chars"]) for g in found["components"]}
     # written as one unit (content.md), so what they decompose into does not count
-    whole = set("日目田白自中王生米来禾东我才为更习")
+    whole = set("日目田白自中王生米来禾东我才为更习气曲柬隹先里")
+    known["复"] = "日夂"  # the extract reads the strokes on top as 亻
     for component, has in members.items():
         forms = {"心", "忄"} if component == "心" else {component}
         # a card whose own decomposition names the component is in the group
@@ -203,3 +208,11 @@ def test_a_group_holds_every_card_that_visibly_has_the_component() -> None:
     assert not set("时是百") & members["口"]  # 日 and 白 are not taken apart
     assert all(set(pair) <= chars for pair in found["lookalikes"])
     assert not re.search("_", "".join(g["name"] for g in found["components"]))
+
+
+def test_shapes_that_only_the_extract_sees_are_in_no_group() -> None:
+    """The reader of a group must see the component in every member."""
+    members = {g["component"]: set(g["chars"]) for g in C.groups()["components"]}
+    for component, absent in {"亻": "汽复难", "口": "练典", "木": "练", "土": "选重"}.items():
+        assert not set(absent) & members[component], component
+    assert "复" in members["日"]

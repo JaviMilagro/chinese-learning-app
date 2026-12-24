@@ -58,7 +58,7 @@ A `gloss` has no Chinese, which would give the answer away. No two cards of one 
 
 `level` is `handwriteLevel` (HSK 1 and 2 share level 2); `firstLevel` is the recognition level, so HSK 1 starts with its own 95. Stroke counts come from `data/strokes/`, never typed. All 250 cards exist, in `data/content/characters/`. They are built from the handwriting list, the word cards and `scripts/characters/cards.txt`, which holds each card's pinyin, meaning, example word and sentence; no script reads a prototype for them. A sentence that is a word card's example takes its pinyin and English from that card. 48 of the 250 have no reading in `characters.json`.
 
-A component group of `characters/groups.json` holds every one of the 250 cards that visibly has the component, taken from the decompositions of `scripts/characters/mmah/` (its source and licence are beside it). A character written as one unit (日, 目, 田 and the others on the `!` line of `scripts/characters/groups.txt`) is not taken apart. Which components get a group, and their names, are reviewed by hand.
+A component group of `characters/groups.json` holds every one of the 250 cards that visibly has the component, taken from the decompositions of `scripts/characters/mmah/` (its source and licence are beside it). A shape read as one unit (日, 气, 曲 and the others on the `!` lines of `scripts/characters/groups.txt`, each with its reason) is not taken apart. A component found in very many characters may be left out as a group. Which components get a group, and their names, are reviewed by hand.
 
 Pictures are WebP under `assets/images/`, at most 1024 px wide, made as `docs/coordinator.md` describes. The incomplete characters of HSK 2 Writing 1 are drawn from `data/strokes/`, never generated.
 
