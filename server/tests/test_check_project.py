@@ -2,6 +2,7 @@
 Supabase Auth and the Data API do. Only a real project proves that the stand-in is right about them.
 """
 
+import re
 import time
 from collections.abc import Iterator
 from pathlib import Path
@@ -22,6 +23,7 @@ from tests.data_api import answer
 PUBLIC = "sb_publishable_test"
 SIGNING = ec.generate_private_key(ec.SECP256R1())
 TOKEN_START = "eyJ"
+TYPED = "typed-into-a-rule"  # what the check must not repeat
 
 
 class Project:
@@ -29,7 +31,7 @@ class Project:
         self.address = address
         self.users: dict[str, str] = {}
         self.site = check_project.SITE_URL
-        self.allowed: tuple[str, ...] = ()  # the Redirect URLs list, as prefixes
+        self.allowed: tuple[str, ...] = ()  # the Redirect URLs list, as patterns
         self.external = {"email": True, "google": False, "phone": False, "anonymous_users": False}
         self.settings = {"disable_signup": False, "mailer_autoconfirm": False, "saml_enabled": False}
         self.signing = SIGNING
@@ -48,7 +50,7 @@ class Project:
         same = (site.scheme, site.hostname) == (url.scheme, url.hostname)
         if same and (site.port == url.port or url.hostname == "localhost"):
             return wanted
-        return wanted if wanted.startswith(self.allowed or ("nothing",)) else self.site
+        return wanted if any(re.fullmatch(entry, wanted) for entry in self.allowed) else self.site
 
     def auth(self, request: httpx2.Request, path: str, body: Any) -> httpx2.Response:
         secret = request.headers.get("apikey") == KEY
@@ -101,7 +103,7 @@ class Project:
 def run(project: Project, directory: Path, public: str = PUBLIC, app_url: str = URL, encoding: str = "utf-8") -> int:
     app_env, server_env = directory / "app.env", directory / "server.env"
     app_env.write_text(f"VITE_SUPABASE_URL={app_url}\nVITE_SUPABASE_PUBLISHABLE_KEY={public}\n", encoding)
-    server_env.write_text(f"SUPABASE_URL={URL}\nSUPABASE_SECRET_KEY={KEY}\n", "utf-8-sig")
+    server_env.write_text(f"SUPABASE_URL={URL}\nSUPABASE_SECRET_KEY={KEY}\n", "utf-8")
     return check_project.main(app_env, server_env, httpx2.MockTransport(project.handle))
 
 
@@ -115,7 +117,16 @@ def project(address: str) -> Iterator[Project]:
 def output(capsys: pytest.CaptureFixture[str], project: Project) -> str:
     """What was printed, which never holds an address, a key, a token or an email."""
     out = capsys.readouterr().out
-    for private in (URL, "project.supabase.co", KEY, PUBLIC, "@example.com", TOKEN_START, *project.users.values()):
+    for private in (
+        URL,
+        "project.supabase.co",
+        KEY,
+        PUBLIC,
+        "@example.com",
+        TOKEN_START,
+        TYPED,
+        *project.users.values(),
+    ):
         assert private not in out
     return out
 
@@ -185,9 +196,17 @@ BROKEN = {
     ),
     "job gone": ("update cron.job set jobname = 'x'", "update cron.job set jobname = 'purge-expired-talks'", "step 2"),
     "job failed": (JOB_RUN.format("failed", "1 minute", "now()"), NO_RUNS, "the last clean-up failed"),
-    "job stale": (JOB_RUN.format("succeeded", "3 hours", "now()") + "; " + OLD_JOB, NO_RUNS, "over 2 hours"),
+    "job stale": (
+        JOB_RUN.format("succeeded", "3 hours", "now()") + "; " + OLD_JOB,
+        NO_RUNS + "; " + NEW_JOB,
+        "over 2 hours",
+    ),
     "job never ran": (OLD_JOB, NEW_JOB, "over 2 hours"),
-    "job hangs": (JOB_RUN.format("running", "30 days", "null") + "; " + OLD_JOB, NO_RUNS, "over 2 hours"),
+    "job hangs": (
+        JOB_RUN.format("running", "30 days", "null") + "; " + OLD_JOB,
+        NO_RUNS + "; " + NEW_JOB,
+        "over 2 hours",
+    ),
     "visitors read": (*grant("select on public.profiles", "anon"), "someone not signed in can ask for profiles"),
     "learners read others": (*policy("retest_items", "select", "using (true)"), "a learner can read another's"),
     "own rows hidden": (
@@ -210,6 +229,43 @@ BROKEN = {
         " alter function public.return_ai_kept rename to return_ai",
         "usage was not counted and given back",
     ),
+    "a delete that stops short": (
+        "alter table public.talk_sessions drop constraint talk_sessions_user_id_fkey, add constraint"
+        " talk_sessions_user_id_fkey foreign key (user_id) references auth.users (id)",
+        "alter table public.talk_sessions drop constraint talk_sessions_user_id_fkey, add constraint"
+        " talk_sessions_user_id_fkey foreign key (user_id) references auth.users (id) on delete cascade",
+        'not expected: constraint on talk_sessions "talk_sessions_user_id_fkey"',
+    ),
+    "a check dropped": (
+        "alter table public.profiles drop constraint profiles_display_name_check",
+        "alter table public.profiles add constraint profiles_display_name_check"
+        " check (display_name = btrim(display_name) and char_length(display_name) between 1 and 40)",
+        'not there: constraint on profiles "profiles_display_name_check"',
+    ),
+    "a trigger off": (
+        "alter table public.test_results disable trigger unlock_next_level",
+        "alter table public.test_results enable trigger unlock_next_level",
+        'not expected: trigger on test_results "unlock_next_level"',
+    ),
+    "a trigger for every result": (
+        "create or replace trigger unlock_next_level after insert or update on public.test_results"
+        " for each row execute function public.unlock_next_level()",
+        "create or replace trigger unlock_next_level after insert or update on public.test_results for each row"
+        " when (new.mode = 'mock' and new.length = 'full' and new.status = 'final' and new.passed)"
+        " execute function public.unlock_next_level()",
+        'not there: trigger on test_results "unlock_next_level"',
+    ),
+    "an extension in public": (
+        "reset role; create extension vector schema public",
+        "reset role; drop extension vector",
+        "not expected: extension vector has objects in public",
+    ),
+    "visitors create": (
+        "reset role; grant create on schema public to anon",
+        "reset role; revoke create on schema public from anon",
+        "not expected: anon may create in schema public",
+    ),
+    "typed words": (*policy("profiles", "select", f"using ('{TYPED}' = '')"), 'not expected: policy on profiles "o"'),
     "rows outlive their user": (
         "alter table public.retest_items drop constraint retest_items_user_id_fkey",
         "delete from public.retest_items; alter table public.retest_items add constraint retest_items_user_id_fkey"
@@ -241,7 +297,9 @@ SETTINGS: dict[str, tuple[str, dict[str, Any], str]] = {
         "switch these sign-ins off: anonymous_users, google, phone",
     ),
     "saml": ("settings", {"saml_enabled": True}, "switch these sign-ins off: saml"),
-    "any address": ("allowed", {"": ""}, "let any address through"),
+    "any https address": ("allowed", {"": r"https://.*"}, "a stranger's address is let through"),
+    "any http address": ("allowed", {"": r"http://.*"}, "a stranger's address is let through"),
+    "any .com address": ("allowed", {"": r"https://[^./]+\.com/.*"}, "a stranger's address is let through"),
     "another site": ("site", {"": "http://localhost:3000"}, "set the Site URL to"),
     "old signing": ("signing", {"": ec.generate_private_key(ec.SECP256R1())}, "must not be HS256"),
     "another's token": ("subject", {"": str(uuid4())}, "FAIL the server accepts their sign-in"),
@@ -253,7 +311,7 @@ def test_a_wrong_setting_fails(
     project: Project, tmp_path: Path, capsys: pytest.CaptureFixture[str], what: str, change: Any, line: str
 ) -> None:
     if what == "allowed":
-        project.allowed = ("https://",)
+        project.allowed = (change[""],)
     elif what in ("site", "signing", "subject"):
         setattr(project, what, change[""])
     else:
@@ -268,6 +326,7 @@ FAULTS: dict[str, tuple[str, int | BaseException, str]] = {
     "paused": ("/settings", 540, "the project is paused"),
     "wrong key": ("/rpc/access_report", 401, "refused a key"),
     "step 2 skipped": ("/rpc/access_report", 404, "FAIL the tables are set up: the project answered 404"),
+    "no clean-up answer": ("/rpc/purge_job", 500, "FAIL the hourly clean-up of old talks"),
     "users refused": ("/admin/users", 500, "FAIL make two test users: the project answered 500"),
     "no sign-in": ("/verify", 500, "FAIL the test users sign in"),
     "onboarding": ("/rest/v1/profiles", 500, "FAIL onboarding"),
@@ -298,7 +357,87 @@ def test_a_missing_function_means_step_2(project: Project, tmp_path: Path, capsy
 
     project.handle = handle  # type: ignore[method-assign]
     assert run(project, tmp_path) == 1
-    assert "run both files of step 2" in output(capsys, project)
+    out = output(capsys, project)
+    assert "run both files of step 2" in out and "make two test users" not in out
+
+
+def test_only_the_second_file_missing(project: Project, tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
+    project.admin("alter function public.purge_job() rename to kept; alter function public.kept() set schema cron")
+    try:
+        assert run(project, tmp_path) == 1
+    finally:
+        project.admin("alter function cron.kept() set schema public; alter function public.kept() rename to purge_job")
+    out = output(capsys, project)
+    assert "run only the second file of step 2" in out
+    assert "run both files" not in out and "FAILED: 1" in out
+
+
+def test_a_refusal_by_the_database_is_not_a_wrong_key(
+    project: Project, tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    def handle(request: httpx2.Request) -> httpx2.Response:
+        if request.url.path.endswith("access_report"):
+            return httpx2.Response(403, json={"code": "42501"})
+        return Project.handle(project, request)
+
+    project.handle = handle  # type: ignore[method-assign]
+    assert run(project, tmp_path) == 1
+    assert "the project answered 403 42501" in output(capsys, project)
+
+
+def test_a_server_that_sees_no_level_fails(
+    project: Project, tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    def handle(request: httpx2.Request) -> httpx2.Response:
+        server = request.headers.get("apikey") == KEY
+        if server and request.method == "GET" and request.url.path == "/rest/v1/profiles":
+            return httpx2.Response(200, json=[])
+        return Project.handle(project, request)
+
+    project.handle = handle  # type: ignore[method-assign]
+    assert run(project, tmp_path) == 1
+    assert "the server cannot see the learner's level" in output(capsys, project)
+
+
+def test_a_trailing_slash_is_no_fault(project: Project, tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
+    project.site += "/"
+    assert run(project, tmp_path, app_url=URL + "/") == 0, capsys.readouterr().out
+
+
+@pytest.mark.parametrize("name", ["app.env", "server.env"])
+@pytest.mark.parametrize(
+    ("content", "line"),
+    [(None, "is not there"), (b"\xef\xbb\xbfA=1\n", "starts with a hidden mark")],
+    ids=["no file", "byte order mark"],
+)
+def test_a_file_that_cannot_be_used(
+    project: Project,
+    tmp_path: Path,
+    capsys: pytest.CaptureFixture[str],
+    name: str,
+    content: bytes | None,
+    line: str,
+) -> None:
+    files = {"app.env": tmp_path / "app.env", "server.env": tmp_path / "server.env"}
+    for path in files.values():
+        path.write_text("", "utf-8")
+    files[name].unlink()
+    if content:
+        files[name].write_bytes(content)
+    assert check_project.main(files["app.env"], files["server.env"], httpx2.MockTransport(project.handle)) == 1
+    out = output(capsys, project)
+    assert f"FAIL {name.replace('.', '/.')} {line}" in out and "something unexpected" not in out
+
+
+def test_everything_missing_is_listed_at_once(
+    project: Project, tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    (tmp_path / "empty.env").write_text("", "utf-8")
+    empty = tmp_path / "empty.env"
+    assert check_project.main(empty, empty, httpx2.MockTransport(project.handle)) == 1
+    out = output(capsys, project)
+    for name in ("VITE_SUPABASE_URL", "VITE_SUPABASE_PUBLISHABLE_KEY", "SUPABASE_URL ", "SUPABASE_SECRET_KEY"):
+        assert f"fill in {name}" in out
 
 
 def test_users_that_cannot_be_deleted_are_named_for_the_owner(
@@ -314,7 +453,7 @@ ENV_FILES: dict[str, tuple[dict[str, str], str]] = {
     "the secret key in the app": ({"public": "sb_secret_pasted"}, "needs the publishable key"),
     "two addresses": ({"app_url": "https://other.supabase.co"}, "name different projects"),
     "no app address": ({"app_url": ""}, "FAIL app/.env: fill in VITE_SUPABASE_URL"),
-    "not UTF-8": ({"encoding": "utf-16"}, "save app/.env and server/.env as UTF-8"),
+    "not UTF-8": ({"encoding": "utf-16"}, "FAIL app/.env: save it as UTF-8 text"),
     "a masked key": ({"public": "sb_publishable_\u2022\u2022\u2022"}, "a key has a strange character"),
 }
 

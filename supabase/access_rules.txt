@@ -15,7 +15,65 @@ authenticated may run content_max_level()
 authenticated may run put_reviews(p_items jsonb)
 authenticated may run save_items(p_kind text, p_source text, p_items jsonb)
 authenticated may run set_level(p_level smallint)
-function access_report() | definer, search_path="", body 204b0b2aca01f38e341039c36cbc13c6
+constraint on ai_usage "ai_usage_feature_check" | CHECK ((feature = ANY (ARRAY['talk_seconds'::text, 'writing_check'::text, 'mock_marking'::text, 'speaking_feedback'::text, 'tts_characters'::text])))
+constraint on ai_usage "ai_usage_pkey" | PRIMARY KEY (user_id, feature, used_on)
+constraint on ai_usage "ai_usage_units_check" | CHECK ((units >= 0))
+constraint on ai_usage "ai_usage_user_id_fkey" | FOREIGN KEY (user_id) REFERENCES auth.users(id) ON DELETE CASCADE
+constraint on profiles "profiles_check" | CHECK ((hsk_level <= highest_unlocked_level))
+constraint on profiles "profiles_check1" | CHECK (((NOT onboarded) OR ((hsk_level IS NOT NULL) AND (highest_unlocked_level IS NOT NULL))))
+constraint on profiles "profiles_display_name_check" | CHECK (((display_name = btrim(display_name)) AND ((char_length(display_name) >= 1) AND (char_length(display_name) <= 40))))
+constraint on profiles "profiles_highest_unlocked_level_check" | CHECK (((highest_unlocked_level >= 1) AND (highest_unlocked_level <= 7)))
+constraint on profiles "profiles_hsk_level_check" | CHECK (((hsk_level >= 1) AND (hsk_level <= 7)))
+constraint on profiles "profiles_id_fkey" | FOREIGN KEY (id) REFERENCES auth.users(id) ON DELETE CASCADE
+constraint on profiles "profiles_pkey" | PRIMARY KEY (id)
+constraint on retest_items "retest_items_item_id_check" | CHECK (((char_length(item_id) >= 1) AND (char_length(item_id) <= 100)))
+constraint on retest_items "retest_items_level_check" | CHECK (((level >= 1) AND (level <= 7)))
+constraint on retest_items "retest_items_pkey" | PRIMARY KEY (user_id, item_id)
+constraint on retest_items "retest_items_user_id_fkey" | FOREIGN KEY (user_id) REFERENCES auth.users(id) ON DELETE CASCADE
+constraint on review_items "review_items_check" | CHECK (((source = 'level'::text) = (saved_at IS NULL)))
+constraint on review_items "review_items_check1" | CHECK (((saved_at IS NULL) = (saved_at_level IS NULL)))
+constraint on review_items "review_items_check2" | CHECK (((last_rating IS NULL) = (last_reviewed_at IS NULL)))
+constraint on review_items "review_items_check3" | CHECK (((started_at IS NOT NULL) OR ((last_rating IS NULL) AND (due_at IS NULL))))
+constraint on review_items "review_items_check4" | CHECK (((source <> 'level'::text) OR (started_at IS NOT NULL)))
+constraint on review_items "review_items_ease_check" | CHECK (((ease >= 1.30) AND (ease <= 2.80)))
+constraint on review_items "review_items_interval_days_check" | CHECK (((interval_days >= 0) AND (interval_days <= 180)))
+constraint on review_items "review_items_item_key_check" | CHECK (((char_length(item_key) >= 1) AND (char_length(item_key) <= 100)))
+constraint on review_items "review_items_kind_check" | CHECK ((kind = ANY (ARRAY['word'::text, 'character'::text, 'clip'::text])))
+constraint on review_items "review_items_lapses_check" | CHECK ((lapses >= 0))
+constraint on review_items "review_items_last_rating_check" | CHECK ((last_rating = ANY (ARRAY['again'::text, 'hard'::text, 'good'::text, 'easy'::text])))
+constraint on review_items "review_items_level_check" | CHECK (((level >= 1) AND (level <= 7)))
+constraint on review_items "review_items_pkey" | PRIMARY KEY (user_id, kind, item_key)
+constraint on review_items "review_items_reps_check" | CHECK ((reps >= 0))
+constraint on review_items "review_items_saved_at_level_check" | CHECK (((saved_at_level >= 1) AND (saved_at_level <= 7)))
+constraint on review_items "review_items_snapshot_check" | CHECK ((octet_length((snapshot)::text) <= 8000))
+constraint on review_items "review_items_source_check" | CHECK ((source = ANY (ARRAY['level'::text, 'saved_from_talk'::text, 'saved_from_test'::text])))
+constraint on review_items "review_items_user_id_fkey" | FOREIGN KEY (user_id) REFERENCES auth.users(id) ON DELETE CASCADE
+constraint on talk_sessions "talk_sessions_duration_seconds_check" | CHECK ((duration_seconds >= 0))
+constraint on talk_sessions "talk_sessions_level_check" | CHECK (((level >= 1) AND (level <= 7)))
+constraint on talk_sessions "talk_sessions_pkey" | PRIMARY KEY (id)
+constraint on talk_sessions "talk_sessions_user_id_fkey" | FOREIGN KEY (user_id) REFERENCES auth.users(id) ON DELETE CASCADE
+constraint on test_results "test_results_check" | CHECK (((correct_items >= 0) AND (correct_items <= total_items)))
+constraint on test_results "test_results_check1" | CHECK (((mode = 'quiz'::text) = (skills IS NOT NULL)))
+constraint on test_results "test_results_check2" | CHECK (((mode = 'mock'::text) = ((length IS NOT NULL) AND (delivery IS NOT NULL) AND (form_id IS NOT NULL) AND (sections IS NOT NULL) AND (parts IS NOT NULL))))
+constraint on test_results "test_results_check3" | CHECK (((mode = 'mock'::text) OR ((status = 'final'::text) AND (total IS NULL) AND (passed IS NULL) AND (band IS NULL))))
+constraint on test_results "test_results_check4" | CHECK (((mode = 'mock'::text) OR ((length IS NULL) AND (delivery IS NULL) AND (form_id IS NULL) AND (sections IS NULL) AND (parts IS NULL))))
+constraint on test_results "test_results_check5" | CHECK (((status = 'final'::text) OR ((total IS NULL) AND (passed IS NULL) AND (band IS NULL))))
+constraint on test_results "test_results_check6" | CHECK (((mode = 'quiz'::text) OR (status = 'marking'::text) OR CASE WHEN (level = 7) THEN ((band IS NOT NULL) AND (passed IS NULL)) ELSE ((total IS NOT NULL) AND (passed IS NOT NULL)) END))
+constraint on test_results "test_results_delivery_check" | CHECK ((delivery = ANY (ARRAY['paper'::text, 'computer'::text])))
+constraint on test_results "test_results_length_check" | CHECK ((length = ANY (ARRAY['full'::text, 'mini'::text])))
+constraint on test_results "test_results_level_check" | CHECK (((level >= 1) AND (level <= 7)))
+constraint on test_results "test_results_missed_check" | CHECK ((octet_length((missed)::text) <= 100000))
+constraint on test_results "test_results_mode_check" | CHECK ((mode = ANY (ARRAY['quiz'::text, 'mock'::text])))
+constraint on test_results "test_results_pkey" | PRIMARY KEY (id)
+constraint on test_results "test_results_skills_check" | CHECK ((octet_length((skills)::text) <= 500))
+constraint on test_results "test_results_status_check" | CHECK ((status = ANY (ARRAY['marking'::text, 'final'::text])))
+constraint on test_results "test_results_total_check" | CHECK (((total >= 0) AND (total <= 300)))
+constraint on test_results "test_results_total_items_check" | CHECK ((total_items > 0))
+constraint on test_results "test_results_user_id_fkey" | FOREIGN KEY (user_id) REFERENCES auth.users(id) ON DELETE CASCADE
+constraint on writing_submissions "writing_submissions_pkey" | PRIMARY KEY (test_result_id, item_id)
+constraint on writing_submissions "writing_submissions_test_result_id_fkey" | FOREIGN KEY (test_result_id) REFERENCES public.test_results(id) ON DELETE CASCADE
+constraint on writing_submissions "writing_submissions_user_id_fkey" | FOREIGN KEY (user_id) REFERENCES auth.users(id) ON DELETE CASCADE
+function access_report() | definer, search_path="", body d30f3ded9c777c3d4c76297fb78054b5
 function complete_onboarding(p_level smallint) | definer, search_path="", body 643c0d1e6e3631ad8ea9f99e60a7593d
 function content_max_level() | invoker, search_path="", body 85c236dc79192fa338473cd75efc0e62
 function purge_expired_talks() | definer, search_path="", body 0382263df227241be344ee9f70aa1b07
@@ -42,3 +100,4 @@ table review_items | row security on, rows of a user by user_id
 table talk_sessions | row security on, rows of a user by user_id
 table test_results | row security on, rows of a user by user_id
 table writing_submissions | row security on, rows of a user by user_id
+trigger on test_results "unlock_next_level" | enabled O, CREATE TRIGGER unlock_next_level AFTER INSERT OR UPDATE ON public.test_results FOR EACH ROW WHEN (((new.mode = 'mock'::text) AND (new.length = 'full'::text) AND (new.status = 'final'::text) AND new.passed)) EXECUTE FUNCTION public.unlock_next_level()

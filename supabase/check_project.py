@@ -6,6 +6,7 @@ It compares what the project allows with access_rules.txt, then makes two test u
 project's own API, with the server's token, level and cap code, and deletes them again. No email is sent.
 """
 
+import codecs
 import re
 import sys
 from collections.abc import Callable
@@ -128,7 +129,11 @@ class Check:
         expect(not others, f"switch these sign-ins off: {', '.join(others)}")
 
     def access_rules(self, found: set[str]) -> None:
-        lines = [f"not there: {line}" for line in sorted(set(RULES) - found)]
+        missing = set(RULES) - found
+        second_only = missing and all(line.startswith("function purge_job()") for line in missing)
+        if second_only and not found - set(RULES):
+            raise Failed("run only the second file of step 2, supabase/migrations/0002_purge_talks_hourly.sql")
+        lines = [f"not there: {line}" for line in sorted(missing)]
         lines += [f"not expected: {line}" for line in sorted(found - set(RULES))]
         # Only the name of each thing: what is said about it can quote whatever someone typed into a rule.
         names = "".join(f"\n       {line.split(' | ')[0]}" for line in lines)
@@ -166,10 +171,12 @@ class Check:
 
     def redirects(self, email: str) -> None:
         """An address nobody listed must be answered with the Site URL, or a stranger can take sign-in links."""
-        stranger = "https://not-allowed.invalid/sign-in"
-        answer = self.link(email, stranger)["redirect_to"]
-        expect(answer != stranger, "the Redirect URLs let any address through: remove the entries with stars as a host")
-        expect(answer.rstrip("/") == SITE_URL, f"set the Site URL to {SITE_URL}")
+        # One of each shape that a wide entry would let through. No probe finds a single listed address.
+        hosts = ("https://not-allowed.invalid", "http://not-allowed.invalid", f"https://{uuid4().hex}.com")
+        for stranger in (f"{host}/sign-in" for host in hosts):
+            answer = self.link(email, stranger)["redirect_to"]
+            expect(answer != stranger, "a stranger's address is let through: keep only the two Redirect URLs of step 3")
+            expect(answer.rstrip("/") == SITE_URL, f"set the Site URL to {SITE_URL}")
 
     def sign_in(self, email: str) -> str:
         body = {"type": "email", "token_hash": self.link(email, SITE_URL)["hashed_token"]}
@@ -207,7 +214,10 @@ class Check:
             expect(not self.rows(table, a, token_b), f"a learner can read another's {table}")
 
     def server_calls(self, a: str) -> None:
-        require_level(self.db, UUID(a), 1)
+        try:
+            require_level(self.db, UUID(a), 1)
+        except ApiError:
+            raise Failed("the server cannot see the learner's level: report this line") from None
         try:
             require_level(self.db, UUID(a), 2)
         except ApiError:
@@ -255,7 +265,9 @@ class Check:
             self.step("sign-in settings", lambda: self.sign_in_settings(settings))
             if self.step("the tables are set up", lambda: found.update(self.db.rpc("access_report"))):
                 self.step("the access rules are the expected ones", lambda: self.access_rules(found))
-                self.step("the hourly clean-up of old talks", self.clean_up)
+                # Without the second file there is nothing to ask, and the line above already says what to run.
+                if any(line.startswith("function purge_job()") for line in found):
+                    self.step("the hourly clean-up of old talks", self.clean_up)
                 try:
                     self.learners()
                 finally:
@@ -265,25 +277,40 @@ class Check:
         return 1 if self.failed else 0
 
 
+def read_env[Env: BaseSettings](kind: type[Env], path: Path, name: str) -> Env | None:
+    """The file's values, or None after saying what is wrong with it."""
+    if not path.is_file():
+        print(f"FAIL {name} is not there: make it as step 4 says (Notepad may have saved it as .env.txt)")
+        return None
+    # The check could read past it, but the app cannot.
+    if path.read_bytes().startswith(codecs.BOM_UTF8):
+        print(f"FAIL {name} starts with a hidden mark: in Notepad use Save as, with Encoding set to UTF-8, not BOM")
+        return None
+    try:
+        return kind(_env_file=path, _env_file_encoding="utf-8")
+    except ValidationError as errors:
+        for error in errors.errors():
+            print(f"FAIL {name}: fill in {str(error['loc'][0]).upper()} correctly ({error['msg']})")
+    except UnicodeDecodeError:
+        print(f"FAIL {name}: save it as UTF-8 text")
+    return None
+
+
 def main(
     app_env: Path = ROOT / "app/.env",
     server_env: Path = ROOT / "server/.env",
     transport: httpx2.BaseTransport | None = None,
 ) -> int:
     try:
-        app = AppEnv(_env_file=app_env, _env_file_encoding="utf-8-sig")
-        server = Settings(_env_file=server_env, _env_file_encoding="utf-8-sig")
+        # Both are read before stopping, so that everything missing is listed at once.
+        app = read_env(AppEnv, app_env, "app/.env")
+        server = read_env(Settings, server_env, "server/.env")
+        if app is None or server is None:
+            return 1
         public, secret = app.vite_supabase_publishable_key, server.supabase_secret_key.get_secret_value()
         expect(app.vite_supabase_url.rstrip("/") == server.supabase_url, "the two .env files name different projects")
         expect(public.startswith("sb_publishable_"), "app/.env needs the publishable key, sb_publishable_...")
         return Check(server.supabase_url, public, secret, transport).run()
-    except ValidationError as errors:
-        for error in errors.errors():
-            name = str(error["loc"][0]).upper()
-            where = "app/.env" if name.startswith("VITE_") else "server/.env"
-            print(f"FAIL {where}: fill in {name} correctly ({error['msg']})")
-    except UnicodeDecodeError:
-        print("FAIL the .env files: save app/.env and server/.env as UTF-8 text")
     except KeyboardInterrupt:
         print(f"Stopped. If test users were left, {LEFT_USERS}.")
     except Exception as error:

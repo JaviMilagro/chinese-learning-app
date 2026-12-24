@@ -34,7 +34,7 @@ Each should end with "Success". If you see an error, stop and report its text. R
    - **Phone** and every other provider: off. Google is added before release.
 2. **Authentication > URL Configuration**:
    - **Site URL**: `http://localhost:5173`
-   - **Redirect URLs**, add both, with the two stars: `http://localhost:5173/sign-in**` and `http://localhost:4173/sign-in**`. Add nothing else. The check in step 5 does not test these two entries.
+   - **Redirect URLs**, add both, with the two stars: `http://localhost:5173/sign-in**` and `http://localhost:4173/sign-in**`. Add nothing else. The check in step 5 cannot see every entry, so look yourself: the list holds these two lines and no others.
 3. **Authentication > Emails**: change nothing in the templates. The app is built for the default ones.
 
 When the app is put online, **Site URL** becomes its address. That is a later step.
@@ -47,12 +47,21 @@ Where to find the values:
 - **Secret key** (starts `sb_secret_`): **Settings > API Keys**. If there is none, create one there.
 - Do not use the old `anon` and `service_role` keys, the long ones starting `eyJ`.
 
-In the project folder:
+Open a terminal in the project folder: in File Explorer, open the folder that holds `app`, `server` and `supabase`, right-click an empty space and choose **Open in Terminal**. Paste these lines to make the two files. Do it only once: running them again empties what you filled in.
 
-1. Copy `app/.env.example` to a new file `app/.env` and fill in:
+```
+copy app\.env.example app\.env
+copy server\.env.example server\.env
+notepad app\.env
+notepad server\.env
+```
+
+Type each value right after the `=`, with no spaces or quotes, and save (Ctrl+S). Leave Notepad's encoding as **UTF-8**, not "UTF-8 with BOM".
+
+1. In `app/.env`:
    - `VITE_SUPABASE_URL`: the Project URL
    - `VITE_SUPABASE_PUBLISHABLE_KEY`: the publishable key
-2. Copy `server/.env.example` to a new file `server/.env` and fill in:
+2. In `server/.env`:
    - `SUPABASE_URL`: the same Project URL
    - `SUPABASE_SECRET_KEY`: the secret key. It opens every learner's data. It goes in this file only, never in `app/.env`.
 
@@ -60,7 +69,7 @@ Leave the `CAP_` lines empty.
 
 ## 5. Check it
 
-Open a terminal in the project folder: in File Explorer, open the folder that holds `app`, `server` and `supabase`, right-click an empty space and choose **Open in Terminal**. The command needs a tool called `uv`, which is already installed on your computer. Paste this and press Enter:
+Use a terminal in the project folder (step 4 says how to open one). The command needs a tool called `uv`, which is already installed on your computer. Paste this and press Enter:
 
 ```
 uv run --project server --locked --no-dev python supabase/check_project.py
@@ -75,6 +84,8 @@ The last line should be `ALL PASSED`. A line starting `FAIL` says what is wrong 
 - If it says it could not delete the test users, or you stop it halfway, delete the users whose email starts with `check-` in **Authentication > Users**.
 
 ## 6. Start the app and sign in
+
+The app needs **Node** version 26 or newer, which is already installed on your computer. To see it, type `node -v` in a terminal: it should answer `v26` or higher. If it does not, get it from [nodejs.org](https://nodejs.org).
 
 In a terminal in the project folder, run these one at a time:
 

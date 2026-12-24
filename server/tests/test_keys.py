@@ -208,7 +208,7 @@ def test_the_download(address: Any) -> None:
         module.download(address(200, b" " * (module.MAX_BYTES + 1)))
 
 
-@pytest.mark.parametrize(("body", "pause"), [(GOOD, 0.05), (b"x", 2)], ids=["a slow drip", "silence"])
+@pytest.mark.parametrize(("body", "pause"), [(GOOD, 0.05), (b"x", 10)], ids=["a slow drip", "silence"])
 def test_the_download_has_a_time_limit(
     address: Any, monkeypatch: pytest.MonkeyPatch, body: bytes, pause: float
 ) -> None:

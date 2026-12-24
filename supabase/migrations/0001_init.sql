@@ -382,7 +382,7 @@ as $$
 $$;
 
 -- For supabase/check_project.py, which compares a real project with supabase/access_rules.txt: what anon and
--- authenticated may do with everything in public. service_role is the server, and its default rights differ between
+-- authenticated may do with everything in public, and the constraints and triggers that keep it right. service_role is the server, and its default rights differ between
 -- projects, so it is left out, as are sequences and whatever an extension or the project's own event triggers add.
 -- "|" ends the name of a thing, and what follows is what is said about it.
 create function public.access_report() returns setof text
@@ -416,6 +416,22 @@ as $$
                   array_to_string(roles, ', '), regexp_replace(coalesce(qual, '-'), '\s+', ' ', 'g'),
                   regexp_replace(coalesce(with_check, '-'), '\s+', ' ', 'g'))
       from pg_catalog.pg_policies where schemaname = 'public'
+    union all
+    -- Keys, checks and what a delete takes with it. NOT NULL is left out: only newer Postgres lists it here.
+    select format('constraint on %s "%s" | %s', relname, k.conname,
+                  regexp_replace(pg_catalog.pg_get_constraintdef(k.oid), '\s+', ' ', 'g'))
+      from rel join pg_catalog.pg_constraint k on k.conrelid = rel.oid where k.contype <> 'n'
+    union all
+    select format('trigger on %s "%s" | enabled %s, %s', relname, t.tgname, t.tgenabled,
+                  regexp_replace(pg_catalog.pg_get_triggerdef(t.oid), '\s+', ' ', 'g'))
+      from rel join pg_catalog.pg_trigger t on t.tgrelid = rel.oid where not t.tgisinternal
+    union all
+    select distinct format('extension %s has objects in public', e.extname)
+      from pg_catalog.pg_depend d join pg_catalog.pg_extension e on e.oid = d.refobjid
+     where d.refclassid = 'pg_catalog.pg_extension'::regclass and d.deptype = 'e'
+       and (pg_catalog.pg_identify_object(d.classid, d.objid, 0)).schema = 'public'
+    union all
+    select format('%s may create in schema public', role) from api where has_schema_privilege(role, 'public', 'CREATE')
     union all
     select format('%s may %s %s', role, p, relname)
       from rel, api, unnest(array['SELECT', 'INSERT', 'UPDATE', 'DELETE', 'TRUNCATE', 'REFERENCES', 'TRIGGER']) p
