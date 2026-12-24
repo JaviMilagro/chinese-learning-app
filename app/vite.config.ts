@@ -54,6 +54,8 @@ export default defineConfig(({ mode }) => {
     plugins: [react(), fontLicences()],
     test: {
       environment: "jsdom",
+      // e2e/ is Playwright's.
+      include: ["src/**/*.test.{ts,tsx}"],
       // A zone with clock changes, so that date arithmetic is tested across one.
       env: { TZ: "Europe/Madrid" },
       setupFiles: "./src/test-setup.ts",
