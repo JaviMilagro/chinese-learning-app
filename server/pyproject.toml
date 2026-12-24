@@ -1,0 +1,50 @@
+# The backend (docs/contracts/api.md). Run from server/: uv run uvicorn app.main:create_app --factory
+[project]
+name = "server"
+version = "0.0.0"
+requires-python = "==3.12.*"
+dependencies = [
+  "fastapi==0.168.4",
+  "httpx2==2.18.2",
+  "pydantic==2.14.4",
+  "pydantic-settings==2.16.4",
+  "pyjwt[crypto]==2.15.1",
+  "uvicorn==0.58.0",
+]
+
+[dependency-groups]
+dev = [
+  "pgserver==0.1.4",
+  "psycopg[binary]==3.3.11",
+  "mypy==2.5.0",
+  "pytest==9.2.0",
+  "ruff==0.17.8",
+]
+
+[tool.uv]
+package = false
+
+# Also covers supabase/tests, which the server job checks.
+[tool.ruff]
+line-length = 120
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "SIM"]
+
+[tool.ruff.lint.isort]
+known-first-party = ["app"]
+
+[tool.mypy]
+strict = true
+python_version = "3.12"
+plugins = ["pydantic.mypy"]
+files = ["app", "tests", "../supabase/tests"]
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]
+
+[[tool.mypy.overrides]]
+module = ["pgserver"]
+implicit_reexport = true

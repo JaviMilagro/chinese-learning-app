@@ -6,7 +6,7 @@ Owner: Platform writes the base (auth, errors, caps, deletion). Each feature age
 
 ## Rules
 
-1. **Every request** carries the Supabase access token. The user id comes from the token, never from the body.
+1. **Every request** but `/health` carries the Supabase access token, and the server checks it on every route. The user id comes from the token, never from the body.
 2. **Errors** are always `{ "error": { "code", "message" } }`:
 
    | Status | Code | Meaning |
@@ -18,12 +18,14 @@ Owner: Platform writes the base (auth, errors, caps, deletion). Each feature age
    | 422 | `invalid` | Bad input |
    | 429 | `cap_reached` | Daily cap used; adds `resetsAt` |
    | 503 | `provider_unavailable` | ElevenLabs or the AI model failed; safe to retry |
+   | 500 | `internal` | Something went wrong on our side; safe to try again |
 
 3. **Safe to repeat:** ids are made on the device. Sending the same id again returns the stored result and is never charged twice.
 4. **Caps:** a paid call first reserves its cost with `reserve_ai`, which answers the day it booked. If the provider fails, or the call uses less, `return_ai` gives the units back to that day. The backend gives back at most once per reservation, in the request that reserved them (for a talk, the one that finishes it), and never from a retry: the database cannot tell a repeat from a second return. A talk needs its reserved units and booked day stored; the Talk To Me owner adds those columns.
 5. **Learner text is data.** It goes to the model as quoted input, never as instructions, and the reply must match its schema or it is an error.
 6. **Privacy:** the app never stores audio. Logs hold ids, durations and codes, never what the learner said or wrote. No name or email goes to an AI provider, except the display name in the Talk To Me prompt. **Providers keep their own copies for a while:** Anthropic keeps requests to Claude Opus 5.6 for 30 days, and ElevenLabs offers zero retention only to enterprise customers. The privacy note says so, and the exact terms are checked before release.
 7. **AI feedback in Chinese** is checked before it is returned: grammar ids exist, pinyin has tone marks, and suggested words get their level from `data/hsk/2025/`, not from the model.
+8. **CORS** comes with the first endpoint the app calls; until then a browser on another origin cannot read an answer.
 
 ## Endpoints
 
