@@ -264,7 +264,7 @@ All HSK word lists come from **`data/hsk/2025/`** (`hsk1.json` … `hsk6.json`, 
 
 ## 7. Adaptation to HSK Level (HSK 3.0, 2025 Syllabus)
 
-- **Level representation & access:** Uses integer `level` `1..7` (`7` = `HSK 7–9`) and cumulative syllabus display counts (`300 / 500 / 1,000 / 2,000 / 3,600 / 5,400 / 11,000`). Learners freely practise `1..highest_unlocked_level` (`docs/architecture.md`, rule 1 & 5). Levels above `highest_unlocked_level` are locked in the picker with the shared `lockHint` wording (e.g. `"Score 180 / 300 on the HSK 3 mock to unlock HSK 4"`, `"Unlocks after HSK 4"`), with the next level offering a read-only preview (`ProfilePreview.dc.html`). Saved words from Talk To Me / Test Me remain practisable above the active level.
+- **Level representation & access:** Uses integer `level` `1..7` (`7` = `HSK 7–9`) and cumulative syllabus display counts (`300 / 500 / 1,000 / 2,000 / 3,600 / 5,400 / 11,000`). Learners freely practise `1..highest_unlocked_level` (`docs/architecture.md`, rule 1 & 5). Levels above `highest_unlocked_level` are locked in the picker with the shared `lockHint` wording (in v1, HSK 4 and above read `"Coming later"`), with the next level offering a read-only preview (`ProfilePreview.dc.html`). Saved words from Talk To Me / Test Me remain practisable above the active level.
 - **Example sentence & exam-item ceiling:** Every example sentence and Reading-format gap-fill item for HSK `N` uses exclusively words from `data/hsk/2025/` levels `1..N` (verified automatically against the JSON word lists), with at least one level-`N` word per item.
 - **Pinyin scaffolding:**
   - **Teaching cards (`VocabularyLearn`, `Recall cards` back, all feedback & Browse/Saved lists):** Always display tone-marked pinyin.
