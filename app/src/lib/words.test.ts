@@ -96,3 +96,4 @@ export function cannotChange(card: Card, word: PreviewWord) {
   // @ts-expect-error -- readonly all the way down
   word.meanings.push("");
 }
+/* eslint-enable @typescript-eslint/no-unsafe-call -- only for the lines above */
