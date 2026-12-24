@@ -9,6 +9,7 @@
     "imagePath": { "description": "Relative to assets/images/", "type": "string", "pattern": "^[A-Za-z0-9_-]+(/[A-Za-z0-9_-]+)*\\.webp$" },
     "grammarId": { "type": "string", "pattern": "^G[1-7]-[0-9]{3}$" },
     "grammarIds": { "type": "array", "items": { "$ref": "#/$defs/grammarId" }, "uniqueItems": true },
+    "part": { "description": "Exam part code", "type": "string", "pattern": "^[LRWTS][1-9]$" },
     "sentence": {
       "title": "Sentence", "type": "object", "additionalProperties": false, "required": ["hanzi", "pinyin", "english"],
       "properties": { "hanzi": { "$ref": "#/$defs/text" }, "pinyin": { "$ref": "#/$defs/text" }, "english": { "$ref": "#/$defs/text" } }

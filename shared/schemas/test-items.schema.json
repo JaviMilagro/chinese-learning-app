@@ -5,7 +5,6 @@
     "nullableText": { "type": ["string", "null"], "minLength": 1 },
     "nullableImage": { "anyOf": [{ "$ref": "defs.schema.json#/$defs/imagePath" }, { "type": "null" }] },
     "section": { "enum": ["listening", "reading", "writing", "translation", "speaking"] },
-    "part": { "type": "string", "pattern": "^[LRWTS][1-9]$" },
     "tokens": {
       "type": ["array", "null"],
       "items": {
@@ -22,7 +21,7 @@
         "stimulusId": { "$ref": "#/$defs/stimulusId" },
         "level": { "$ref": "defs.schema.json#/$defs/level" },
         "section": { "$ref": "#/$defs/section" },
-        "part": { "$ref": "#/$defs/part" },
+        "part": { "$ref": "defs.schema.json#/$defs/part" },
         "kind": { "enum": ["audio_sentence", "audio_dialogue", "audio_monologue", "reading_passage", "bank_pictures", "bank_replies", "bank_words", "bank_clauses"] },
         "audio": {
           "type": ["object", "null"], "additionalProperties": false,
@@ -68,7 +67,7 @@
         "mode": { "enum": ["quick_quiz", "mock"] },
         "skill": { "description": "Quick Quiz only (docs/test-me.md 4.1)", "enum": ["reading", "pinyin", "grammar", "listening", "chars"] },
         "section": { "$ref": "#/$defs/section" },
-        "part": { "$ref": "#/$defs/part" },
+        "part": { "$ref": "defs.schema.json#/$defs/part" },
         "type": { "type": "string", "pattern": "^[a-z]+(_[a-z]+)+$" },
         "grammarId": { "anyOf": [{ "$ref": "defs.schema.json#/$defs/grammarId" }, { "type": "null" }] },
         "showPinyin": { "enum": ["all", "gap_only", "none"] },
