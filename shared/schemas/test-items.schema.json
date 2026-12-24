@@ -1,0 +1,487 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "TestItemDefinitions",
+  "$defs": {
+    "nullableText": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "minLength": 1
+    },
+    "section": {
+      "enum": [
+        "listening",
+        "reading",
+        "writing"
+      ]
+    },
+    "tokens": {
+      "type": [
+        "array",
+        "null"
+      ],
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "hanzi",
+          "pinyin"
+        ],
+        "properties": {
+          "hanzi": {
+            "$ref": "defs.schema.json#/$defs/text"
+          },
+          "pinyin": {
+            "$ref": "#/$defs/nullableText"
+          }
+        }
+      }
+    },
+    "itemId": {
+      "type": "string",
+      "pattern": "^(hsk[1-7]-qq-[a-z0-9-]+|hsk[1-7]-(full|mini)-[1-9][0-9]*/[LRW][1-9]/[1-9][0-9]*)$"
+    },
+    "stimulusId": {
+      "type": "string",
+      "pattern": "^(hsk[1-7]-qq-[a-z0-9-]+|hsk[1-7]-(full|mini)-[1-9][0-9]*/[LRW][1-9]/s[1-9][0-9]*)$"
+    },
+    "audio": {
+      "title": "ExamAudio",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "path",
+        "script",
+        "introScript",
+        "playCount",
+        "pauseBetweenPlaysSec",
+        "durationSec",
+        "voices"
+      ],
+      "properties": {
+        "path": {
+          "$ref": "defs.schema.json#/$defs/audio"
+        },
+        "script": {
+          "$ref": "defs.schema.json#/$defs/text"
+        },
+        "introScript": {
+          "$ref": "#/$defs/nullableText"
+        },
+        "playCount": {
+          "type": "integer",
+          "enum": [
+            1,
+            2
+          ]
+        },
+        "pauseBetweenPlaysSec": {
+          "type": "number",
+          "minimum": 0
+        },
+        "durationSec": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "exclusiveMinimum": 0
+        },
+        "voices": {
+          "type": "array",
+          "items": {
+            "$ref": "defs.schema.json#/$defs/text"
+          }
+        }
+      }
+    },
+    "stimulus": {
+      "title": "MockStimulus",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "stimulusId",
+        "level",
+        "section",
+        "part",
+        "kind",
+        "audio",
+        "passage",
+        "bank",
+        "mediaAssets"
+      ],
+      "properties": {
+        "stimulusId": {
+          "$ref": "#/$defs/stimulusId"
+        },
+        "level": {
+          "$ref": "defs.schema.json#/$defs/level"
+        },
+        "section": {
+          "$ref": "#/$defs/section"
+        },
+        "part": {
+          "$ref": "defs.schema.json#/$defs/part"
+        },
+        "kind": {
+          "enum": [
+            "audio_sentence",
+            "audio_dialogue",
+            "audio_monologue",
+            "reading_passage",
+            "bank_pictures",
+            "bank_replies",
+            "bank_words"
+          ]
+        },
+        "audio": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/audio"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "passage": {
+          "anyOf": [
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "hanzi",
+                "tokensWithPinyin"
+              ],
+              "properties": {
+                "hanzi": {
+                  "$ref": "defs.schema.json#/$defs/text"
+                },
+                "tokensWithPinyin": {
+                  "$ref": "#/$defs/tokens"
+                }
+              }
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "bank": {
+          "type": [
+            "array",
+            "null"
+          ],
+          "minItems": 4,
+          "maxItems": 6,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "letter",
+              "isSpare"
+            ],
+            "properties": {
+              "letter": {
+                "enum": [
+                  "A",
+                  "B",
+                  "C",
+                  "D",
+                  "E",
+                  "F"
+                ]
+              },
+              "word": {
+                "$ref": "defs.schema.json#/$defs/text"
+              },
+              "tokensWithPinyin": {
+                "$ref": "#/$defs/tokens"
+              },
+              "image": {
+                "$ref": "defs.schema.json#/$defs/imagePath"
+              },
+              "isSpare": {
+                "type": "boolean"
+              }
+            }
+          }
+        },
+        "mediaAssets": {
+          "type": "array",
+          "items": {
+            "$ref": "defs.schema.json#/$defs/imagePath"
+          }
+        }
+      }
+    },
+    "item": {
+      "title": "TestItem",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "itemId",
+        "stimulusId",
+        "itemNumber",
+        "level",
+        "mode",
+        "section",
+        "part",
+        "type",
+        "grammarId",
+        "showPinyin",
+        "prompt",
+        "options",
+        "answer",
+        "review"
+      ],
+      "properties": {
+        "itemId": {
+          "$ref": "#/$defs/itemId"
+        },
+        "stimulusId": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/stimulusId"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "itemNumber": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "level": {
+          "$ref": "defs.schema.json#/$defs/level"
+        },
+        "mode": {
+          "enum": [
+            "quick_quiz",
+            "mock"
+          ]
+        },
+        "skill": {
+          "description": "Quick Quiz only (docs/test-me.md 4.1)",
+          "enum": [
+            "reading",
+            "pinyin",
+            "grammar",
+            "listening",
+            "chars"
+          ]
+        },
+        "section": {
+          "$ref": "#/$defs/section"
+        },
+        "part": {
+          "$ref": "defs.schema.json#/$defs/part"
+        },
+        "examChip": {
+          "description": "Quick Quiz only: the exam part an exam-shaped question practises",
+          "type": "string",
+          "pattern": "^HSK [1-7] · (Listening|Reading|Writing) [1-9]$"
+        },
+        "type": {
+          "description": "docs/test-me.md 3.2; a type is added with its rules",
+          "enum": [
+            "listen_pic_choice",
+            "listen_pic_match",
+            "listen_q_reply",
+            "listen_text_choice",
+            "read_pic_match",
+            "read_reply_match",
+            "read_word_bank",
+            "read_star_mcq",
+            "read_connector_gap",
+            "write_component",
+            "write_char_pinyin",
+            "write_photo_sentence"
+          ]
+        },
+        "grammarId": {
+          "anyOf": [
+            {
+              "$ref": "defs.schema.json#/$defs/grammarId"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "showPinyin": {
+          "enum": [
+            "all",
+            "gap_only",
+            "none"
+          ]
+        },
+        "audio": {
+          "description": "The item's own recording: its dialogue (picture matching) or its spoken question",
+          "$ref": "#/$defs/audio"
+        },
+        "prompt": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "hanzi",
+            "tokensWithPinyin",
+            "gapPinyin",
+            "givenWord",
+            "image",
+            "minChars"
+          ],
+          "properties": {
+            "hanzi": {
+              "$ref": "#/$defs/nullableText"
+            },
+            "tokensWithPinyin": {
+              "$ref": "#/$defs/tokens"
+            },
+            "gapPinyin": {
+              "$ref": "#/$defs/nullableText"
+            },
+            "givenWord": {
+              "$ref": "#/$defs/nullableText"
+            },
+            "image": {
+              "anyOf": [
+                {
+                  "$ref": "defs.schema.json#/$defs/imagePath"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "minChars": {
+              "type": [
+                "integer",
+                "null"
+              ],
+              "minimum": 1
+            }
+          }
+        },
+        "options": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "key",
+              "word",
+              "pinyin",
+              "meaning"
+            ],
+            "properties": {
+              "key": {
+                "enum": [
+                  "A",
+                  "B",
+                  "C",
+                  "D"
+                ]
+              },
+              "word": {
+                "$ref": "#/$defs/nullableText"
+              },
+              "pinyin": {
+                "$ref": "#/$defs/nullableText"
+              },
+              "meaning": {
+                "$ref": "#/$defs/nullableText"
+              },
+              "image": {
+                "$ref": "defs.schema.json#/$defs/imagePath"
+              }
+            }
+          }
+        },
+        "answer": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "correctKey",
+            "correctOrder",
+            "targetChar",
+            "strokeDataRef"
+          ],
+          "properties": {
+            "correctKey": {
+              "enum": [
+                "A",
+                "B",
+                "C",
+                "D",
+                "E",
+                "F",
+                null
+              ]
+            },
+            "correctOrder": {
+              "type": [
+                "array",
+                "null"
+              ],
+              "items": {
+                "$ref": "defs.schema.json#/$defs/text"
+              }
+            },
+            "targetChar": {
+              "$ref": "#/$defs/nullableText"
+            },
+            "strokeDataRef": {
+              "$ref": "#/$defs/nullableText"
+            }
+          }
+        },
+        "review": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "destination",
+            "vocabWordId",
+            "targetChar",
+            "grammarId",
+            "transcriptPinyin",
+            "oneLineExplanation"
+          ],
+          "properties": {
+            "destination": {
+              "enum": [
+                "vocabulary",
+                "writing",
+                "retest"
+              ]
+            },
+            "vocabWordId": {
+              "$ref": "#/$defs/nullableText"
+            },
+            "targetChar": {
+              "$ref": "#/$defs/nullableText"
+            },
+            "grammarId": {
+              "anyOf": [
+                {
+                  "$ref": "defs.schema.json#/$defs/grammarId"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "transcriptPinyin": {
+              "$ref": "#/$defs/nullableText"
+            },
+            "oneLineExplanation": {
+              "$ref": "#/$defs/nullableText"
+            }
+          }
+        }
+      }
+    }
+  }
+}

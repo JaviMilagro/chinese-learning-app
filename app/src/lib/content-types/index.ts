@@ -2,6 +2,22 @@
 
 export type Level = 1 | 2 | 3 | 4 | 5 | 6 | 7;
 export type CharacterFile = CharacterCard[];
+/**
+ * @minItems 1
+ *
+ * This interface was referenced by `TestItemDefinitions`'s JSON-Schema
+ * via the `definition` "tokens".
+ */
+export type Tokens =
+  | {
+      hanzi: string;
+      /**
+       * This interface was referenced by `TestItemDefinitions`'s JSON-Schema
+       * via the `definition` "nullableText".
+       */
+      pinyin: string | null;
+    }[]
+  | null;
 export type GrammarIds = string[];
 export type ClipFile = ClipDocument[];
 /**
@@ -14,11 +30,14 @@ export type WritingSentenceFile = WritingSentenceTask[];
 export interface ContentFiles {
   "characters.schema.json": CharacterFile;
   "exam-formats.schema.json": ExamFormats;
+  "exam.schema.json": MockForm;
   "groups.schema.json": CharacterGroups;
   "listening-clips.schema.json": ClipFile;
+  "quiz.schema.json": QuizFile;
   "speaking.schema.json": SpeakingSet;
   "synonyms.schema.json": SynonymGroups;
   "talk.schema.json": TalkFile;
+  "test-items.schema.json": TestItemDefinitions;
   "words.schema.json": WordFile;
   "writing-sentences.schema.json": WritingSentenceFile;
 }
@@ -127,6 +146,237 @@ export interface ExamSection {
     id: string;
     items: number;
   }[];
+}
+export interface MockForm {
+  formId: string;
+  level: Level;
+  length: "full" | "mini";
+  stimuli: MockStimulus[];
+  /**
+   * @minItems 1
+   */
+  items: TestItem[];
+}
+/**
+ * This interface was referenced by `TestItemDefinitions`'s JSON-Schema
+ * via the `definition` "stimulus".
+ */
+export interface MockStimulus {
+  /**
+   * This interface was referenced by `TestItemDefinitions`'s JSON-Schema
+   * via the `definition` "stimulusId".
+   */
+  stimulusId: string;
+  level: Level;
+  /**
+   * This interface was referenced by `TestItemDefinitions`'s JSON-Schema
+   * via the `definition` "section".
+   */
+  section: "listening" | "reading" | "writing";
+  /**
+   * Exam part code
+   */
+  part: string;
+  kind:
+    | "audio_sentence"
+    | "audio_dialogue"
+    | "audio_monologue"
+    | "reading_passage"
+    | "bank_pictures"
+    | "bank_replies"
+    | "bank_words";
+  audio: ExamAudio | null;
+  passage: {
+    hanzi: string;
+    tokensWithPinyin: Tokens;
+  } | null;
+  /**
+   * @minItems 4
+   * @maxItems 6
+   */
+  bank:
+    | {
+        letter: "A" | "B" | "C" | "D" | "E" | "F";
+        word?: string;
+        tokensWithPinyin?: Tokens;
+        /**
+         * Relative to assets/images/
+         */
+        image?: string;
+        isSpare: boolean;
+      }[]
+    | null;
+  mediaAssets: string[];
+}
+/**
+ * This interface was referenced by `TestItemDefinitions`'s JSON-Schema
+ * via the `definition` "audio".
+ */
+export interface ExamAudio {
+  /**
+   * null when nothing is recorded
+   */
+  path: string | null;
+  script: string;
+  /**
+   * This interface was referenced by `TestItemDefinitions`'s JSON-Schema
+   * via the `definition` "nullableText".
+   */
+  introScript: string | null;
+  playCount: 1 | 2;
+  pauseBetweenPlaysSec: number;
+  durationSec: number | null;
+  voices: string[];
+}
+/**
+ * This interface was referenced by `TestItemDefinitions`'s JSON-Schema
+ * via the `definition` "item".
+ */
+export interface TestItem {
+  /**
+   * This interface was referenced by `TestItemDefinitions`'s JSON-Schema
+   * via the `definition` "itemId".
+   */
+  itemId: string;
+  stimulusId: string | null;
+  itemNumber: number;
+  level: Level;
+  mode: "quick_quiz" | "mock";
+  /**
+   * Quick Quiz only (docs/test-me.md 4.1)
+   */
+  skill?: "reading" | "pinyin" | "grammar" | "listening" | "chars";
+  /**
+   * This interface was referenced by `TestItemDefinitions`'s JSON-Schema
+   * via the `definition` "section".
+   */
+  section: "listening" | "reading" | "writing";
+  /**
+   * Exam part code
+   */
+  part: string;
+  /**
+   * Quick Quiz only: the exam part an exam-shaped question practises
+   */
+  examChip?: string;
+  /**
+   * docs/test-me.md 3.2; a type is added with its rules
+   */
+  type:
+    | "listen_pic_choice"
+    | "listen_pic_match"
+    | "listen_q_reply"
+    | "listen_text_choice"
+    | "read_pic_match"
+    | "read_reply_match"
+    | "read_word_bank"
+    | "read_star_mcq"
+    | "read_connector_gap"
+    | "write_component"
+    | "write_char_pinyin"
+    | "write_photo_sentence";
+  grammarId: string | null;
+  showPinyin: "all" | "gap_only" | "none";
+  audio?: ExamAudio1;
+  prompt: {
+    /**
+     * This interface was referenced by `TestItemDefinitions`'s JSON-Schema
+     * via the `definition` "nullableText".
+     */
+    hanzi: string | null;
+    tokensWithPinyin: Tokens;
+    /**
+     * This interface was referenced by `TestItemDefinitions`'s JSON-Schema
+     * via the `definition` "nullableText".
+     */
+    gapPinyin: string | null;
+    /**
+     * This interface was referenced by `TestItemDefinitions`'s JSON-Schema
+     * via the `definition` "nullableText".
+     */
+    givenWord: string | null;
+    image: string | null;
+    minChars: number | null;
+  };
+  options: {
+    key: "A" | "B" | "C" | "D";
+    /**
+     * This interface was referenced by `TestItemDefinitions`'s JSON-Schema
+     * via the `definition` "nullableText".
+     */
+    word: string | null;
+    /**
+     * This interface was referenced by `TestItemDefinitions`'s JSON-Schema
+     * via the `definition` "nullableText".
+     */
+    pinyin: string | null;
+    /**
+     * This interface was referenced by `TestItemDefinitions`'s JSON-Schema
+     * via the `definition` "nullableText".
+     */
+    meaning: string | null;
+    /**
+     * Relative to assets/images/
+     */
+    image?: string;
+  }[];
+  answer: {
+    correctKey: "A" | "B" | "C" | "D" | "E" | "F" | null;
+    correctOrder: string[] | null;
+    /**
+     * This interface was referenced by `TestItemDefinitions`'s JSON-Schema
+     * via the `definition` "nullableText".
+     */
+    targetChar: string | null;
+    /**
+     * This interface was referenced by `TestItemDefinitions`'s JSON-Schema
+     * via the `definition` "nullableText".
+     */
+    strokeDataRef: string | null;
+  };
+  review: {
+    destination: "vocabulary" | "writing" | "retest";
+    /**
+     * This interface was referenced by `TestItemDefinitions`'s JSON-Schema
+     * via the `definition` "nullableText".
+     */
+    vocabWordId: string | null;
+    /**
+     * This interface was referenced by `TestItemDefinitions`'s JSON-Schema
+     * via the `definition` "nullableText".
+     */
+    targetChar: string | null;
+    grammarId: string | null;
+    /**
+     * This interface was referenced by `TestItemDefinitions`'s JSON-Schema
+     * via the `definition` "nullableText".
+     */
+    transcriptPinyin: string | null;
+    /**
+     * This interface was referenced by `TestItemDefinitions`'s JSON-Schema
+     * via the `definition` "nullableText".
+     */
+    oneLineExplanation: string | null;
+  };
+}
+/**
+ * The item's own recording: its dialogue (picture matching) or its spoken question
+ */
+export interface ExamAudio1 {
+  /**
+   * null when nothing is recorded
+   */
+  path: string | null;
+  script: string;
+  /**
+   * This interface was referenced by `TestItemDefinitions`'s JSON-Schema
+   * via the `definition` "nullableText".
+   */
+  introScript: string | null;
+  playCount: 1 | 2;
+  pauseBetweenPlaysSec: number;
+  durationSec: number | null;
+  voices: string[];
 }
 export interface CharacterGroups {
   components: ComponentGroup[];
@@ -239,6 +489,13 @@ export interface ClipQuestion {
   grammarSummary: string;
   explanation: string;
 }
+export interface QuizFile {
+  stimuli: MockStimulus[];
+  /**
+   * @minItems 1
+   */
+  items: TestItem[];
+}
 export interface SpeakingSet {
   setId: string;
   level: Level;
@@ -318,6 +575,9 @@ export interface Topic {
   scene: string;
   targetGrammarIds: GrammarIds;
   firstMessage: Line;
+}
+export interface TestItemDefinitions {
+  [k: string]: unknown;
 }
 export interface WordCard {
   id: string;

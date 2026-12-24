@@ -18,6 +18,7 @@ from typing import Any, NamedTuple
 from jsonschema import Draft202012Validator
 from referencing import Registry, Resource
 
+import items_check as I
 import vocab_check as V
 import words_export as W
 
@@ -81,6 +82,8 @@ FILES = [
     (r"listening/clips\.json", "listening-clips"),
     (r"talk/hsk([1-3])\.json", "talk"),
     (r"speaking/([^/]+)\.json", "speaking"),
+    (r"quiz/hsk([1-3])\.json", "quiz"),
+    (r"exams/([^/]+)\.json", "exam"),
 ]
 
 
@@ -566,6 +569,12 @@ class Checker:
 
     def line_id(self, line: Any, form: str) -> None:
         self.need(bool(re.fullmatch(form, line["id"])), f"{line['id']}: not the id of this line")
+
+    def quiz(self, doc: Any, level: str) -> None:
+        I.quiz(self, doc, level)
+
+    def exam(self, doc: Any, form_id: str) -> None:
+        I.exam(self, doc, form_id)
 
     def speaking(self, doc: Any, set_id: str) -> None:
         lv = doc["level"]
