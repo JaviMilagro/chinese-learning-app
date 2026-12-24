@@ -713,3 +713,13 @@ def test_reviewed_readings_the_dictionary_lacks(char: str, right: str, wrong: st
     assert checker.errors == []
     checker.pinyin("", wrong, char)
     assert checker.errors
+
+
+@pytest.mark.parametrize("hand", [1, 3])
+def test_a_character_is_in_the_file_of_its_handwriting_level(
+    hand: int, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """content.md "Character card": `level` is `handwriteLevel`."""
+    listed = [c | {"handwriteLevel": hand} if c["char"] == "爱" else c for c in C.V.CHARACTERS]
+    monkeypatch.setattr(C.V, "CHARACTERS", listed)
+    assert any("爱: level" in e for e in run(tmp_path, GOOD))

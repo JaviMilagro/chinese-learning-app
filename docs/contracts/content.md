@@ -89,4 +89,4 @@ The backend reads the same exam files to score a mock. Answers are therefore in 
 - Strokes: copied to `/strokes/` at build, cached on first use.
 - Audio and images: copied to `/audio/` and `/images/` at build and served by the app's own host. They are cached on first use, never all at once (2,214 clips, 57 MB). A mock downloads its form's audio before it starts.
 - Next-level preview (HSK 4): `data/hsk/2025/hsk4.json`, loaded only by that screen.
-- Credits: the word lists and meanings are CC BY-SA 4.0 the stroke data is under the Arphic Public License, and the component groups come from [Make Me a Hanzi](https://github.com/skishore/makemeahanzi) (LGPL v3 or later). Account shows all three credits in Profile.
+- Credits: the word lists and meanings are CC BY-SA 4.0, the stroke data is under the Arphic Public License, and the component groups come from [Make Me a Hanzi](https://github.com/skishore/makemeahanzi) (LGPL v3 or later). Account shows all three credits in Profile.
