@@ -1,0 +1,101 @@
+import comments from "@eslint-community/eslint-plugin-eslint-comments/configs";
+import js from "@eslint/js";
+import { createTypeScriptImportResolver } from "eslint-import-resolver-typescript";
+import { importX } from "eslint-plugin-import-x";
+import jsxA11y from "eslint-plugin-jsx-a11y";
+import react from "eslint-plugin-react";
+import reactHooks from "eslint-plugin-react-hooks";
+import { existsSync, readdirSync } from "node:fs";
+import { defineConfig, globalIgnores } from "eslint/config";
+import globals from "globals";
+import tseslint from "typescript-eslint";
+
+// docs/code-standards.md §2: imports point one way.
+const [, labelOptions] =
+  jsxA11y.flatConfigs.recommended.rules[
+    "jsx-a11y/control-has-associated-label"
+  ];
+
+const featuresDir = `${import.meta.dirname}/src/features`;
+const features = existsSync(featuresDir) ? readdirSync(featuresDir) : [];
+
+// Each folder lists what it may import; the rest of src/ is forbidden. Paths are
+// matched after resolving, so dynamic import() and any relative spelling count.
+const only = (folder, allowed, message) => ({
+  target: `./src/${folder}`,
+  from: "./src",
+  except: [folder, ...allowed].map((name) => `./${name}`),
+  message,
+});
+
+const zones = [
+  only("lib", [], "lib/ imports nothing else from the app."),
+  only("ui", ["lib"], "ui/ imports only from lib/."),
+  {
+    target: "./src/ui",
+    from: "../data",
+    message: "ui/ imports only from lib/.",
+  },
+  only("data", ["lib"], "data/ imports only from lib/."),
+  ...features.map((name) =>
+    only(
+      `features/${name}`,
+      ["ui", "lib", "data"],
+      "A feature imports only itself, ui/, lib/ and data/.",
+    ),
+  ),
+];
+
+export default defineConfig(
+  globalIgnores(["coverage", "dist"]),
+  js.configs.recommended,
+  comments.recommended,
+  {
+    rules: { "@eslint-community/eslint-comments/require-description": "error" },
+  },
+  {
+    files: ["src/**/*.{js,jsx,mjs,cjs,mts,cts}"],
+    rules: {
+      "no-restricted-syntax": [
+        "error",
+        { selector: "Program", message: "Only .ts and .tsx belong in src/." },
+      ],
+    },
+  },
+  {
+    files: ["**/*.{ts,tsx}"],
+    extends: [
+      tseslint.configs.strictTypeChecked,
+      reactHooks.configs.flat.recommended,
+      jsxA11y.flatConfigs.recommended,
+    ],
+    languageOptions: {
+      parserOptions: {
+        projectService: true,
+        tsconfigRootDir: import.meta.dirname,
+      },
+    },
+    plugins: { import: importX, react },
+    settings: {
+      // Without these, import-x does not parse .ts files and finds no cycles.
+      ...importX.flatConfigs.typescript.settings,
+      "import-x/resolver-next": [createTypeScriptImportResolver()],
+    },
+    rules: {
+      "import/no-cycle": "error",
+      "import/no-restricted-paths": [
+        "error",
+        { basePath: import.meta.dirname, zones },
+      ],
+      // The preset's ignore lists stay: component tests check those controls.
+      // depth finds a label nested inside a button.
+      "jsx-a11y/control-has-associated-label": [
+        "error",
+        { ...labelOptions, depth: 5 },
+      ],
+      "react/button-has-type": "error",
+      "react-hooks/exhaustive-deps": "error",
+    },
+  },
+  { files: ["**/*.js"], languageOptions: { globals: globals.node } },
+);
