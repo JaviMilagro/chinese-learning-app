@@ -54,7 +54,7 @@ Exported from `data/vocab_gen/` and `assets/audio/r11/manifest.json`. New work: 
 
 ## Character card and writing
 
-`level` is `handwriteLevel` (HSK 1 and 2 share level 2); `firstLevel` is the recognition level, so HSK 1 starts with its own 95. Stroke counts come from `data/strokes/`, never typed. 44 of the 250 cards exist; 48 of the 250 have no reading in `characters.json` and need a pinyin and meaning written by hand.
+`level` is `handwriteLevel` (HSK 1 and 2 share level 2); `firstLevel` is the recognition level, so HSK 1 starts with its own 95. Stroke counts come from `data/strokes/`, never typed. All 250 cards exist, in `data/content/characters/`. The prototype had 44 cards, 37 of them on the HSK 1–3 handwriting list. 48 of the 250 have no reading in `characters.json`; their pinyin and meaning are written by hand.
 
 Pictures are WebP under `assets/images/`, at most 1024 px wide, made as `docs/coordinator.md` describes. The incomplete characters of HSK 2 Writing 1 are drawn from `data/strokes/`, never generated.
 

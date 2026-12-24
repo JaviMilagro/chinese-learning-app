@@ -57,8 +57,8 @@
 书 | shū | book | 书 | 我买了一本中文_。
 四 | sì | four | 四 | 我家有_口人。
 岁 | suì | years old | 岁 | 你女儿几_了？
-他 | tā | he, him | 他 | 我哥哥说_今天很忙。 | Wǒ gēge shuō tā jīntiān hěn máng. | My older brother says he is very busy today.
-她 | tā | she, her | 她 | 我姐姐说_很喜欢唱歌。 | Wǒ jiějie shuō tā hěn xǐhuan chàng gē. | My older sister says she likes singing very much.
+他 | tā | he, him | 他 | 这是我爸爸，_是老师。 | Zhè shì wǒ bàba, tā shì lǎoshī. | This is my dad; he is a teacher.
+她 | tā | she, her | 她 | 这是我妈妈，_是医生。 | Zhè shì wǒ māma, tā shì yīshēng. | This is my mom; she is a doctor.
 天 | tiān | day; sky | 今天 | 今_是星期五。
 同 | tóng | same, together | 同学 | 他是我的_学。
 文 | wén | language, writing | 中文 | 我想学习中_。
