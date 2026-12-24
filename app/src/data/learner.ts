@@ -9,6 +9,7 @@ type Snapshot = Parameters<typeof viewOf>[0] & {
   unsent: Parameters<typeof viewOf>[1];
 };
 
+let client: Client | null = null;
 let userId: string | null = null;
 let learner: ReturnType<typeof start> | null = null;
 let view = EMPTY_VIEW;
@@ -23,12 +24,14 @@ async function start(client: Client, id: string) {
   const outbox = await openOutbox(id, sender(client));
   const reload = async () => {
     const { unsent, ...saved } = (await outbox.snapshot()) as Snapshot;
-    if (userId === id) show(viewOf(saved, unsent));
+    const refused = await outbox.refused();
+    if (userId === id) show({ ...viewOf(saved, unsent), refused });
   };
   // Closing the outbox makes a reload that is under way fail; nothing is lost.
   const quietly = (work: Promise<void>) => void work.catch(() => undefined);
+  const reread = () => outbox.replace((signal) => readAll(client, id, signal));
   const refresh = () => {
-    quietly(outbox.replace((signal) => readAll(client, id, signal)));
+    quietly(reread());
     void outbox.flush();
   };
   outbox.subscribe(() => {
@@ -43,6 +46,7 @@ async function start(client: Client, id: string) {
   refresh();
   return {
     outbox,
+    reread,
     refresh,
     close() {
       listening.abort();
@@ -52,7 +56,8 @@ async function start(client: Client, id: string) {
 }
 
 // Opens and closes the learner as people sign in and out, also in another tab.
-export function followSession(client: Client): () => void {
+export function followSession(followed: Client): () => void {
+  client = followed;
   const follow = (next: string | null) => {
     if (next === userId) {
       // A renewed token or a tab coming back: a good moment to catch up.
@@ -65,7 +70,7 @@ export function followSession(client: Client): () => void {
       l.close();
     });
     userId = next;
-    learner = next === null ? null : start(client, next);
+    learner = next === null ? null : start(followed, next);
     show(EMPTY_VIEW);
   };
   // At once, so that the app opens offline without waiting for the session.
@@ -74,13 +79,19 @@ export function followSession(client: Client): () => void {
   // not. No session is not always signed out: one that could not be renewed,
   // offline perhaps, is still kept, so the learner carries on and their writes
   // wait for a token. Signing out removes it.
-  const { data } = client.auth.onAuthStateChange((_event, session) => {
+  const { data } = followed.auth.onAuthStateChange((_event, session) => {
     follow(session?.user.id ?? storedUserId());
   });
   return () => {
     data.subscription.unsubscribe();
     follow(null);
   };
+}
+
+// The client of the session being followed: there is one for the whole app.
+export function currentClient() {
+  if (!client) throw new Error("no session is followed");
+  return client;
 }
 
 // The learner signed in at the moment of the call, so a write made on their

@@ -61,6 +61,8 @@ export function fakeSupabase() {
   const profiles = new Map<string, ProfileRow>();
   const items = new Map<string, Map<string, ReviewRow>>();
   const calls: Call[] = [];
+  // Where sign-in links were asked for.
+  const emails: string[] = [];
   // `down`: the database cannot be reached. `portal`: a Wi-Fi login page
   // answers in its place. `offline`: nothing answers, sign-in included.
   // `revoked`: the refresh token is no longer accepted.
@@ -172,7 +174,44 @@ export function fakeSupabase() {
     return Response.json(saved);
   };
 
+  const completeOnboarding = (userId: string, level: number) => {
+    const profile = profiles.get(userId);
+    if (level < 1 || level > 3) return failure("P0001", "level_not_available");
+    if (!profile || profile.onboarded)
+      return failure("P0001", "already_onboarded_or_no_profile");
+    Object.assign(profile, {
+      hsk_level: level,
+      highest_unlocked_level: level,
+      onboarded: true,
+    });
+    return new Response(null, { status: 204 });
+  };
+
+  // The client may write the name only.
+  const writeName = (
+    userId: string,
+    method: string,
+    body: Record<string, unknown>,
+  ) => {
+    const old = profiles.get(userId);
+    if (method === "PATCH" && !old) return Response.json([]);
+    if (method === "POST" && old)
+      return failure("23505", "duplicate key value", 409);
+    profiles.set(userId, {
+      hsk_level: null,
+      highest_unlocked_level: null,
+      onboarded: false,
+      ...old,
+      display_name: body.display_name as string,
+    });
+    return Response.json([{ id: userId }], {
+      status: method === "POST" ? 201 : 200,
+    });
+  };
+
   const rpc = (userId: string, fn: string, args: Record<string, unknown>) => {
+    if (fn === "complete_onboarding")
+      return completeOnboarding(userId, Number(args.p_level));
     if (fn === "set_level") return setLevel(userId, Number(args.p_level));
     if (fn === "put_reviews")
       return putReviews(userId, args.p_items as UpdateRow[]);
@@ -232,6 +271,10 @@ export function fakeSupabase() {
         user: { id: user, aud: "authenticated" },
       });
     }
+    if (url.pathname === "/auth/v1/otp") {
+      emails.push(((await request.json()) as { email: string }).email);
+      return Response.json({});
+    }
     if (url.pathname === "/auth/v1/logout")
       return new Response(null, { status: 204 });
     if (url.pathname === "/auth/v1/user")
@@ -245,7 +288,10 @@ export function fakeSupabase() {
       body,
     });
     const fn = url.pathname.split("/rpc/")[1];
-    return fn ? rpc(userId, fn, body) : Response.json(select(userId, url));
+    if (fn) return rpc(userId, fn, body);
+    if (request.method !== "GET")
+      return writeName(userId, request.method, body);
+    return Response.json(select(userId, url));
   };
 
   Object.defineProperty(navigator, "locks", {
@@ -258,5 +304,5 @@ export function fakeSupabase() {
     answer(new Request(input, init)),
   );
 
-  return { profiles, items: itemsOf, calls, state };
+  return { profiles, items: itemsOf, calls, emails, state };
 }

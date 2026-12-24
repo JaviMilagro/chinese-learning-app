@@ -7,7 +7,7 @@ export const SESSION_KEY = "chinese-learning-app.auth";
 
 // Our database functions that return nothing. The others that write return how
 // many rows they stored.
-const VOID = ["set_level"];
+const VOID = ["set_level", "complete_onboarding"];
 
 // Whether this is an answer the database really gives to this request.
 function isOurAnswer(
@@ -17,7 +17,15 @@ function isOurAnswer(
   body: string,
 ) {
   const fn = path.split("/rest/v1/rpc/")[1];
-  if (fn === undefined) return method === "GET" && body.startsWith("[");
+  if (fn === undefined) {
+    // A list of rows. The name is the one table write, and it asks for its row.
+    const given =
+      method === "GET" ||
+      (path === "/rest/v1/profiles" &&
+        ((method === "PATCH" && status === 200) ||
+          (method === "POST" && status === 201)));
+    return given && body.startsWith("[");
+  }
   return VOID.includes(fn)
     ? status === 204
     : status === 200 && /^\d+$/.test(body);
@@ -26,8 +34,8 @@ function isOurAnswer(
 // docs/contracts/app.md, Offline. postgrest-js reads an empty 404, or one with
 // the body "[]", as a success, and a proxy or a wrong address answers like
 // that. So the real answer is looked at first, and anything else is an error.
-// Nothing writes to a table yet: such a write is refused here, so it waits and
-// is never lost, and it needs its own rule when it comes.
+// A table write with no rule of its own is refused here, so it waits and is
+// never lost.
 async function checkedFetch(
   input: RequestInfo | URL,
   init?: RequestInit,

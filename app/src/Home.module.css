@@ -1,0 +1,10 @@
+.screen {
+  max-width: 390px;
+  margin: 0 auto;
+  padding: 16px;
+}
+
+.screen button {
+  min-height: 44px;
+  font: inherit;
+}
