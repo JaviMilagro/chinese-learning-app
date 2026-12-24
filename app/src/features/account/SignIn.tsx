@@ -3,7 +3,7 @@
 import { useEffect, useState, type SubmitEvent } from "react";
 import { Link, Navigate } from "react-router";
 import {
-  codeProblem,
+  codeFailed,
   sendSignInLink,
   signInProblem,
   signInWithGoogle,
@@ -20,12 +20,8 @@ const PROBLEMS = {
     "Google sign-in was cancelled. Try again or use an email sign-in link.",
   failed: "Sign-in did not work. Try again.",
 };
-const CODE_PROBLEMS = {
-  elsewhere:
-    "Open the link in the same browser you asked from, or enter your email for a fresh one.",
-  unavailable:
-    "Sign-in could not be completed. Check your connection and enter your email for a fresh link.",
-};
+const CODE_FAILED =
+  "That link did not work here. Open it in the browser you asked from, or enter your email for a fresh one.";
 const NOT_SENT = {
   "too-many": "Too many links have been asked for. Wait a while and try again.",
   "bad-address": "That email address was not accepted. Check it and try again.",
@@ -64,8 +60,8 @@ function Form({
   const heading = useScreenHeading("Sign in");
 
   useEffect(() => {
-    void codeProblem(location.href).then((found) => {
-      if (found) say(CODE_PROBLEMS[found]);
+    void codeFailed(location.href).then((failed) => {
+      if (failed) say(CODE_FAILED);
     });
   }, [say]);
 

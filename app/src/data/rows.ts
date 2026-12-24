@@ -9,6 +9,8 @@ export type Kind = "word" | "character" | "clip";
 export type From = "talk" | "test";
 type Source = "level" | `saved_from_${From}`;
 export type SavedKind = Exclude<Kind, "clip">;
+// The database functions a learner's writes are queued for.
+export type QueuedFn = "set_level" | "put_reviews" | "save_items";
 
 export interface Profile {
   name: string;

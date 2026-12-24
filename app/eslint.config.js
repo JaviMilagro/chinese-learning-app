@@ -114,7 +114,8 @@ export default defineConfig(
   // docs/contracts/app.md: only data/ talks to Supabase.
   {
     files: ["src/**/*.{ts,tsx}"],
-    ignores: ["src/data/**", "src/**/*.test.{ts,tsx}"],
+    // main.tsx makes the app's one client and hands it to data/.
+    ignores: ["src/data/**", "src/main.tsx", "src/**/*.test.{ts,tsx}"],
     rules: {
       "no-restricted-imports": [
         "error",
@@ -129,6 +130,11 @@ export default defineConfig(
             {
               group: ["**/data/learner"],
               importNames: ["currentClient"],
+              message: "Only data/ talks to Supabase.",
+            },
+            {
+              group: ["**/data/supabase"],
+              importNames: ["createSupabase"],
               message: "Only data/ talks to Supabase.",
             },
           ],

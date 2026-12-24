@@ -78,6 +78,8 @@ export function fakeSupabase() {
   }[] = [];
   // Tokens whose session the server was told to end.
   const ended: string[] = [];
+  // Which sessions each sign-out asked the server to end.
+  const scopes: (string | null)[] = [];
   // `down`: the database cannot be reached. `portal`: a Wi-Fi login page
   // answers in its place. `offline`: nothing answers, sign-in included.
   // `revoked`: the refresh token is no longer accepted.
@@ -339,6 +341,7 @@ export function fakeSupabase() {
     if (url.pathname === "/auth/v1/logout") {
       await state.logoutHeld;
       ended.push(userId);
+      scopes.push(url.searchParams.get("scope"));
       return new Response(null, { status: 204 });
     }
     if (url.pathname === "/auth/v1/user")
@@ -371,5 +374,5 @@ export function fakeSupabase() {
     answer(new Request(input, init)),
   );
 
-  return { profiles, items: itemsOf, calls, emails, ended, state };
+  return { profiles, items: itemsOf, calls, emails, ended, scopes, state };
 }

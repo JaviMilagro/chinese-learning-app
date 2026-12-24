@@ -82,14 +82,16 @@ test("Google that does not start says so", async () => {
   await says(/Google sign-in did not start/);
 });
 
-test("offline, neither way in is offered", () => {
+test("offline, neither way in is offered", async () => {
   render(<App />);
   connection(false);
-  expect(screen.getByRole("status")).toHaveTextContent("You're offline");
+  expect(await screen.findByRole("status")).toHaveTextContent("You're offline");
   expect(button("Continue with Google")).toBeDisabled();
   expect(button("Email me a sign-in link")).toBeDisabled();
   connection(true);
-  expect(button("Continue with Google")).toBeEnabled();
+  await vi.waitFor(() => {
+    expect(button("Continue with Google")).toBeEnabled();
+  });
 });
 
 test("an expired link is explained", () => {
@@ -121,7 +123,7 @@ test("a link from another browser is explained", async () => {
   history.replaceState(null, "", "/sign-in?code=code-someone");
   shell.restart();
   render(<App />);
-  await says(/Open the link in the same browser/);
+  await says(/did not work here. Open it in the browser you asked from/);
 });
 
 // docs/account.md, PO decision 2: HSK 1 to 3 at onboarding.
@@ -195,8 +197,12 @@ test.each([
 test("onboarding needs a connection and says so", async () => {
   await welcome();
   connection(false);
-  expect(screen.getByRole("status")).toHaveTextContent("Connect to save");
+  expect(await screen.findByRole("status")).toHaveTextContent(
+    "Connect to save",
+  );
   expect(button("Start learning")).toBeDisabled();
   connection(true);
-  expect(button("Start learning")).toBeEnabled();
+  await vi.waitFor(() => {
+    expect(button("Start learning")).toBeEnabled();
+  });
 });

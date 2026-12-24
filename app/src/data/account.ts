@@ -11,6 +11,7 @@ import {
   subscribeView,
 } from "./learner";
 import { bearer } from "./remote";
+import type { QueuedFn } from "./rows";
 import { storedSession, storedUserId, tokenFor } from "./supabase";
 
 // Onboarding and sign-in links are not queued, so a request that hangs is given
@@ -126,19 +127,13 @@ export function signInProblem(
   return params.get("error") === "access_denied" ? "cancelled" : "failed";
 }
 
-// Why the sign-in code in the address did not sign in, if it did not.
-// "elsewhere": it was asked for in another browser, or it is spent.
-// "unavailable": the server could not be reached to exchange it.
-export async function codeProblem(
-  address: string,
-): Promise<"elsewhere" | "unavailable" | null> {
-  if (!new URL(address).searchParams.has("code")) return null;
-  const { error } = await currentClient().auth.initialize();
-  if (storedUserId() !== null) return null;
-  return error &&
-    (error.name === "AuthRetryableFetchError" || Number(error.status) >= 500)
-    ? "unavailable"
-    : "elsewhere";
+// Whether the address carries a sign-in code that did not sign in: asked for in
+// another browser, spent, or not exchanged because the server could not be
+// reached.
+export async function codeFailed(address: string): Promise<boolean> {
+  if (!new URL(address).searchParams.has("code")) return false;
+  await currentClient().auth.initialize();
+  return storedUserId() === null;
 }
 
 // How many changes signing out would lose: those not sent yet, and those the
@@ -164,7 +159,7 @@ const CHANGES = {
   set_level: "level",
   put_reviews: "practice",
   save_items: "saved",
-} as const;
+} as const satisfies Record<QueuedFn, string>;
 
 export function useRefused() {
   const { refused } = useSyncExternalStore(subscribeView, currentView);
@@ -172,7 +167,7 @@ export function useRefused() {
     () =>
       refused.map(({ id, fn }) => ({
         id,
-        change: CHANGES[fn as keyof typeof CHANGES],
+        change: CHANGES[fn as QueuedFn],
       })),
     [refused],
   );

@@ -90,7 +90,8 @@ function follow(next: string | null) {
 // Opens and closes the learner as people sign in and out, also in another tab.
 export function followSession(followed: Client): () => void {
   client = followed;
-  for (const id of toWipe()) void wipe(id);
+  // One that fails stays written down, for the next start.
+  for (const id of toWipe()) void wipe(id).catch(() => undefined);
   // What is kept on the device says who is signed in. No session from the
   // library is not always signed out: one that could not be renewed, offline
   // perhaps, is still kept, so the learner carries on and their writes wait for
@@ -126,7 +127,8 @@ export async function forgetLearner(): Promise<void> {
   localStorage.setItem(WIPE_KEY, JSON.stringify([...toWipe(), id]));
   localStorage.removeItem(SESSION_KEY);
   follow(null);
-  await wipe(id);
+  // The learner is signed out either way: a wipe that fails is tried again.
+  await wipe(id).catch(() => undefined);
 }
 
 // The client of the session being followed: there is one for the whole app.

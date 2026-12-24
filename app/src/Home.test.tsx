@@ -40,10 +40,12 @@ test("Home lists the words of the current level by rank", async () => {
     "first  · ",
     "second  · ",
   ]);
+  await vi.waitFor(() => {
+    expect(document.activeElement).toBe(
+      screen.getByRole("heading", { level: 1 }),
+    );
+  });
   expect(document.title).toBe("Home · Learn Chinese");
-  expect(document.activeElement).toBe(
-    screen.getByRole("heading", { level: 1 }),
-  );
 });
 
 test("words that cannot be loaded are said, once", async () => {
@@ -85,7 +87,7 @@ test("signing out with unsent changes warns first", async () => {
   await screen.findByLabelText("Email address");
 });
 
-test("a sign-out that fails says so", async () => {
+test("a wipe that fails still signs out, here and on the server", async () => {
   await home();
   await list();
   vi.spyOn(indexedDB, "deleteDatabase").mockImplementationOnce(() => {
@@ -95,6 +97,40 @@ test("a sign-out that fails says so", async () => {
   await vi.waitFor(() => {
     expect(screen.queryByRole("button", { name: "Sign out" })).toBeNull();
   });
+  await vi.waitFor(() => {
+    expect(shell.server.ended).toContain(shell.me);
+  });
+});
+
+test("a sign-out that cannot begin says so", async () => {
+  await home();
+  await list();
+  const { outbox } = await currentLearner();
+  vi.spyOn(outbox, "unsent").mockRejectedValueOnce(new Error("broken"));
+  click("Sign out");
+  await says(/That did not work/);
+});
+
+test("each kind of refused change has its words", async () => {
+  await home();
+  await list();
+  const { outbox } = await currentLearner();
+  const refused = ["set_level", "put_reviews", "save_items"].map((fn, i) => ({
+    id: i + 1,
+    fn,
+    args: {},
+    reason: "no",
+  }));
+  vi.spyOn(outbox, "refused").mockResolvedValue(refused);
+  vi.spyOn(outbox, "dismiss").mockRejectedValue(new Error("broken"));
+  await act(() => outbox.add({ fn: "set_level", args: { p_level: 1 } }));
+  await says(/Change of level/);
+  await says(/Practice results/);
+  await says(/Saved items/);
+  const [first] = screen.getAllByRole("button", { name: "Dismiss" });
+  fireEvent.click(first as HTMLElement);
+  // docs/contracts/app.md, Screens: a failure is said.
+  await says(/That did not work/);
 });
 
 test("a refused change is listed, in words, until dismissed", async () => {
@@ -119,13 +155,17 @@ test("a refused change is listed, in words, until dismissed", async () => {
   };
   // docs/contracts/app.md, Screens: the focus is never left on nothing.
   await dismiss(1);
-  expect(document.activeElement).toHaveTextContent(
-    "Changes the server refused",
-  );
+  await vi.waitFor(() => {
+    expect(document.activeElement).toHaveTextContent(
+      "Changes the server refused",
+    );
+  });
   await dismiss(0);
-  expect(document.activeElement).toBe(
-    screen.getByRole("heading", { level: 1 }),
-  );
+  await vi.waitFor(() => {
+    expect(document.activeElement).toBe(
+      screen.getByRole("heading", { level: 1 }),
+    );
+  });
 });
 
 test("a long wait offers a way out", async () => {

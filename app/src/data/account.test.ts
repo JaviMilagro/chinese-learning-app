@@ -5,7 +5,7 @@ import { act } from "@testing-library/react";
 import { expect, test, vi } from "vitest";
 import { onboarded, stored, setUpShell } from "./test-shell";
 import {
-  codeProblem,
+  codeFailed,
   completeOnboarding,
   countUnsaved,
   sendSignInLink,
@@ -49,6 +49,25 @@ test("onboarding stores the name and level, as the learner", async () => {
   // docs/contracts/app.md: a write is only sent with its learner's session.
   const writes = shell.server.calls.filter((call) => call.method !== "GET");
   expect(writes.map((call) => call.as)).toEqual([shell.me, shell.me, shell.me]);
+});
+
+// docs/contracts/app.md: also when somebody else signs in half way.
+test("every onboarding write carries the session it began with", async () => {
+  await act(() => signIn(shell.client, shell.me));
+  const real = fetch;
+  vi.stubGlobal("fetch", async (input: RequestInfo, init?: RequestInit) => {
+    const renaming = new Request(input, init).method === "PATCH";
+    const answer = await real(input, init);
+    if (renaming) await signIn(shell.client, "somebody-else");
+    return answer;
+  });
+  // It may give up once the other session is followed.
+  await act(async () => {
+    await completeOnboarding("Ana", 1).catch(() => undefined);
+  });
+  const writes = shell.server.calls.filter((call) => call.method !== "GET");
+  expect(writes.length).toBeGreaterThan(1);
+  expect(new Set(writes.map((call) => call.as))).toEqual(new Set([shell.me]));
 });
 
 test("a name given before is changed, not made again", async () => {
@@ -121,6 +140,8 @@ test.each(["online", "offline"])("signing out %s ends it here", async (at) => {
   await vi.waitFor(() => {
     expect(shell.server.ended).toEqual(at === "online" ? [shell.me] : []);
   });
+  // Other devices stay signed in.
+  expect(shell.server.scopes).toEqual(at === "online" ? ["local"] : []);
 });
 
 test("signing out does not wait for a server that never answers", async () => {
@@ -208,13 +229,13 @@ const linkFor = async (email: string) => {
 const openLink = async (address: string) => {
   history.replaceState(null, "", address);
   shell.restart();
-  return codeProblem(location.href);
+  return codeFailed(location.href);
 };
 
 test("an email link comes back to the sign-in screen and signs in", async () => {
   const link = await linkFor("test@example.com");
   expect(link).toContain(`${location.origin}/sign-in?sb_flow_id=`);
-  expect(await openLink(link)).toBeNull();
+  expect(await openLink(link)).toBe(false);
   expect(storedUserId()).toBe(shell.me);
 });
 
@@ -246,7 +267,7 @@ test.each([
   [
     "a stranger's code",
     async () => {
-      expect(await openLink("/sign-in?code=code-stranger.x")).toBe("elsewhere");
+      expect(await openLink("/sign-in?code=code-stranger.x")).toBe(true);
     },
   ],
   [
@@ -255,30 +276,30 @@ test.each([
       const flow = "0".repeat(32);
       expect(
         await openLink(`/sign-in?sb_flow_id=${flow}&code=code-stranger.x`),
-      ).toBe("elsewhere");
+      ).toBe(true);
     },
   ],
 ])("the first link still works after %s", async (_, meanwhile) => {
   const link = await linkFor("test@example.com");
   await meanwhile();
   Object.assign(shell.server.state, { noLink: null, offline: false });
-  expect(await openLink(link)).toBeNull();
+  expect(await openLink(link)).toBe(false);
   expect(storedUserId()).toBe(shell.me);
 });
 
 test("a link opened in another browser does not sign in", async () => {
   const address = `${location.origin}/sign-in?code=code-${shell.me}`;
-  expect(await openLink(address)).toBe("elsewhere");
+  expect(await openLink(address)).toBe(true);
   expect(storedUserId()).toBeNull();
-  expect(await codeProblem(`${location.origin}/sign-in`)).toBeNull();
+  expect(await codeFailed(`${location.origin}/sign-in`)).toBe(false);
 });
 
 test.each([500, 503])(
-  "a code that could not be exchanged (%i) is not blamed on the browser",
+  "a code that could not be exchanged (%i) is said to have failed",
   async (status) => {
     const link = await linkFor("test@example.com");
     shell.server.state.noExchange = status;
-    expect(await openLink(link)).toBe("unavailable");
+    expect(await openLink(link)).toBe(true);
   },
 );
 

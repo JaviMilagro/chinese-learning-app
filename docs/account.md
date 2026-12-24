@@ -83,7 +83,7 @@ All reads and writes go through Supabase Auth and Supabase Postgres with Row-Lev
   - `review_items` aggregate: count of words started (`kind = 'word'`, `level <= profiles.hsk_level`, `started_at` set), the same `mastered + learning` count as Vocabulary's progress bar, out of the number of word cards up to `hsk_level` (300 / 497 / 993), shown inside **View breakdown**.
 - **Writes:**
   - Inline name edit → validated via `profile.validateDisplayName()` (trimmed, 1–40 chars); an empty or whitespace-only name shows muted save styling (`aria-disabled`) and an inline validation message (`Enter 1–40 characters for your display name.`) rather than failing silently → `update profiles set display_name = $1 where id = auth.uid()`.
-  - Sign out → `supabase.auth.signOut()` + clear local offline cache for this user.
+  - Sign out → ends this device's session and clears the local offline cache for this user, also with no connection (the server is told when it can be, `scope: local`, and is not waited for). Unsent or refused changes are warned about first. Other devices stay signed in.
   - Delete account → authenticated call to FastAPI (`DELETE /account`), which deletes the auth user with the Supabase service role. Every user table references `auth.users` with `on delete cascade`, so the database clears all learning data and Talk To Me transcripts in the same step. The app then signs out and wipes local PWA storage.
 
 ### 3.5 `ProfileLevels.dc.html`

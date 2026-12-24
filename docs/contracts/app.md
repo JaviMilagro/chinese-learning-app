@@ -31,7 +31,7 @@ The only code that talks to Supabase or the backend. App core writes them; a fea
 |---|---|---|
 | `useProfile()` | Name, `hskLevel`, `highestUnlockedLevel`, `onboarded` | all |
 | `setLevel(level)` | Changes the app-wide level | every level picker |
-| `signInWithGoogle()`, `sendSignInLink(email)`, `signInProblem(address)`, `codeProblem(address)` | Sign-in (`data/account.ts`) | Account |
+| `signInWithGoogle()`, `sendSignInLink(email)`, `signInProblem(address)`, `codeFailed(address)` | Sign-in (`data/account.ts`) | Account |
 | `completeOnboarding(name, level)` | Name and first level. Needs a connection; not queued | Account |
 | `countUnsaved()`, `signOut()` | Signs this device out and removes what it kept; ask for the count first | Account |
 | `useRefused()`, `dismissRefused(id)` | Changes the server refused | Account |
@@ -44,6 +44,8 @@ The only code that talks to Supabase or the backend. App core writes them; a fea
 | `api.*` | Backend calls, generated from OpenAPI | feature that owns the router |
 
 **One learner per tree.** `App.tsx` keys the app tree by the signed-in user's id, so it remounts when the user changes: no screen keeps one learner's state for the next. A session that cannot be renewed, offline for example, is still signed in: only signing out, or a refresh token the server refuses, ends it.
+
+**Sign-in and sign-out.** The email link signs in only the browser that asked for it (PKCE), and asking again or cancelling Google leaves an earlier link working. Tokens written into an address are ignored and removed from it. Signing out works offline: it ends this device's session, wipes what the device kept for the learner, and tells the server without waiting for it. A wipe cut short, or one that fails, is finished later.
 
 **Guard.** Every path but `/sign-in` needs a signed-in user. A user without onboarding goes to `/onboarding`, since the database refuses their reviews.
 
