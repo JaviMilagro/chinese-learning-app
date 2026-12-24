@@ -121,7 +121,7 @@ export function fakeSupabase() {
     Response.json({ code, message }, { status });
   const keyOf = (kind: string, key: string) => `${kind} ${key}`;
 
-  // The functions of docs/contracts/schema.sql, as far as the app can tell.
+  // The functions of supabase/migrations/0001_init.sql, as far as the app can tell.
   const setLevel = (userId: string, level: number) => {
     const profile = profiles.get(userId);
     if (level < 1 || level > 3) return failure("P0001", "level_not_available");

@@ -149,7 +149,7 @@ export const EMPTY_VIEW: View = {
   refused: [],
 };
 
-// The writes as the server will apply them (docs/contracts/schema.sql), so the
+// The writes as the server will apply them (supabase/migrations/0001_init.sql), so the
 // change shows at once.
 export function viewOf(
   saved: { profile?: ProfileRow | null; rows: ReviewRow[] },

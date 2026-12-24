@@ -1,12 +1,12 @@
 import { expect, test } from "vitest";
 import { CONTENT_MAX_LEVEL, transcriptRetentionDays } from "./config";
 
-// The schema, wherever it lives: in docs/contracts/ until it becomes the first
-// migration. Later files win, as a later migration would.
-const sql = import.meta.glob<string>(
-  ["../../../docs/contracts/schema.sql", "../../../supabase/migrations/*.sql"],
-  { query: "?raw", import: "default", eager: true },
-);
+// The schema. Later files win, as a later migration would.
+const sql = import.meta.glob<string>("../../../supabase/migrations/*.sql", {
+  query: "?raw",
+  import: "default",
+  eager: true,
+});
 
 // docs/architecture.md, Level rules 1: v1 has content for HSK 1–3.
 test("CONTENT_MAX_LEVEL equals content_max_level() in the database", () => {

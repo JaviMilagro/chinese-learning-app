@@ -58,7 +58,7 @@ export async function sendSignInLink(
   }
 }
 
-// Stores the name and the first level (docs/contracts/schema.sql). It needs a
+// Stores the name and the first level (supabase/migrations/0001_init.sql). It needs a
 // connection and is not queued: nothing else can be written before it. Safe to
 // try again after a failure at any step.
 export async function completeOnboarding(
