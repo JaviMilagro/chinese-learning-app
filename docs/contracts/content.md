@@ -2,7 +2,7 @@
 
 Everything the learner studies is a static file shipped with the app: words, characters, clips, topics, quiz and exam items, audio. The database holds only what a learner did (`supabase/migrations/`).
 
-Owner: the Content agent. The shape of every file is its JSON Schema in `shared/schemas/` (quiz and exam files get theirs with the Test items work), which is the source: the TypeScript types are generated from it and `scripts/content_check.py` validates against it. This page keeps only the rules.
+Owner: the Content agent. The shape of every file is its JSON Schema in `shared/schemas/` (quiz and exam files get theirs with the Test items work), which is the source: the TypeScript types are generated from it and `scripts/content_check.py` validates against it. A pull request that changes a schema also runs `npm run types` in `app/` and commits the generated `app/src/lib/content-types/index.ts`, which CI checks. This page keeps only the rules.
 
 ## Rules
 
@@ -41,6 +41,7 @@ data/content/
 | Clip | existing slug | `hsk3-dialogue-cafe` |
 | Clip question | `<clipId>/<question>` | `hsk3-dialogue-cafe/q2` |
 | Topic | existing slug | `l1_food` |
+| Talk line | `f1` or `f1_l<level>` for an opener, `s<level>_<n>` for a starter, `<topicId>_open` for a first message | `f1_l1`, `s1_1`, `l1_food_open` |
 | Quiz item | `hskN-qq-<slug>` | `hsk3-qq-g3029-01` |
 | Mock form | `hskN-<full\|mini>-<n>` | `hsk2-full-1` |
 | Mock item, stimulus | `<formId>/<part>/<n>`, `<formId>/<part>/s<n>` | `hsk2-full-1/W1/3` |
@@ -64,11 +65,11 @@ Pictures are WebP under `assets/images/`, at most 1024 px wide, made as `docs/co
 
 ## Listening clip
 
-`docs/listening.md` §4.2. Only recorded clips are shipped; nine exist.
+`docs/listening.md` §4.2. Only recorded clips are shipped; nine exist. `listening/clips.json` is reviewed by hand: it was converted once from the prototype catalogue, and no script reads a prototype for it. Line times are measured from the recordings, and the validator compares them with the recordings' lengths.
 
 ## Talk To Me
 
-In-call help comes from the agent, so the prototypes' `HELP_BY_*` samples are not exported.
+The files of `talk/` are reviewed by hand, converted once from the prototypes. In-call help comes from the agent, so the prototypes' `HELP_BY_*` samples are not exported.
 
 ## Quiz and exam items
 
@@ -88,4 +89,4 @@ The backend reads the same exam files to score a mock. Answers are therefore in 
 - Strokes: copied to `/strokes/` at build, cached on first use.
 - Audio and images: copied to `/audio/` and `/images/` at build and served by the app's own host. They are cached on first use, never all at once (2,214 clips, 57 MB). A mock downloads its form's audio before it starts.
 - Next-level preview (HSK 4): `data/hsk/2025/hsk4.json`, loaded only by that screen.
-- Credits: the word lists and meanings are CC BY-SA 4.0 the stroke data is under the Arphic Public License, and the component groups come from [Make Me a Hanzi](https://github.com/skishore/makemeahanzi) (LGPL v3 or later). Account shows all three credits in Profile.
+- Credits: the word lists and meanings are CC BY-SA 4.0, the stroke data is under the Arphic Public License, and the component groups come from [Make Me a Hanzi](https://github.com/skishore/makemeahanzi) (LGPL v3 or later). Account shows all three credits in Profile.

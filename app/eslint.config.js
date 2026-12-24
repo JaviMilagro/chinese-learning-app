@@ -82,6 +82,20 @@ export default defineConfig(
       "import-x/resolver-next": [createTypeScriptImportResolver()],
     },
     rules: {
+      // Vite builds in every VITE_ variable when env is read any other way.
+      "no-restricted-syntax": [
+        "error",
+        {
+          selector:
+            "MemberExpression[property.name='env'][object.type='MetaProperty']:not(MemberExpression[computed=false] > MemberExpression)",
+          message: "Read import.meta.env by a variable's full name.",
+        },
+        {
+          selector:
+            "MemberExpression[computed=true] > MemberExpression[property.name='env'][object.type='MetaProperty']",
+          message: "Read import.meta.env by a variable's full name.",
+        },
+      ],
       "import/no-cycle": "error",
       "import/no-restricted-paths": [
         "error",
@@ -97,5 +111,5 @@ export default defineConfig(
       "react-hooks/exhaustive-deps": "error",
     },
   },
-  { files: ["**/*.js"], languageOptions: { globals: globals.node } },
+  { files: ["**/*.{js,mjs}"], languageOptions: { globals: globals.node } },
 );

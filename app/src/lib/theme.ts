@@ -1,5 +1,6 @@
 // Colour tokens and the rules that colour a rating, a status or a score.
 
+import { passes } from "./levels";
 import type { Rating, Status } from "./srs";
 
 export const colors = {
@@ -105,7 +106,6 @@ export function resultTone(
   exam: { passScore: number | null },
   total: number,
 ): ScoreTone {
-  return exam.passScore === null
-    ? unmarked
-    : verdictTone(total >= exam.passScore);
+  const passed = passes(exam, total);
+  return passed === null ? unmarked : verdictTone(passed);
 }

@@ -161,34 +161,10 @@ Speech rates track the GF0025-2021 listening/speaking benchmarks (`docs/hsk-curr
 
 These topics appear inside **Give me a topic** and also inform 小雅's gentle conversational steering during an open chat. Every word is verified in `data/hsk/2025/`, and every `targetGrammarIds` entry is verified in `data/hsk/2025/grammar.json` (kept in data/prompts only, never shown in the topic sheet).
 
-#### HSK 3 — Prototype Topic Sheet (8 Topics on `TalkToMe.dc.html`)
+#### HSK 1–3
+The openers, conversation starters and topics (title, scene, target grammar and first message) are in `data/content/talk/hsk1.json` to `hsk3.json`, which are the reviewed copies.
 
-| ID | Title (EN / CN / Pinyin) | One-Line Scene (Shown in Sheet) | Target Grammar IDs (Data / Prompt Only) |
-|---|---|---|---|
-| `dining` | Ordering food & takeout (`点菜和外卖 · diǎncài hé wàimài`) | Look over the menu and order lunch at a restaurant. | `G3-013`, `G3-029`, `G3-082` |
-| `errands` | Leave & lost items (`请假和找东西 · qǐngjià hé zhǎo dōngxi`) | Ask for a day off or track down a lost umbrella. | `G3-067`, `G3-070`, `G3-057` |
-| `bank` | Opening a bank card (`办银行卡 · bàn yínhángkǎ`) | Set up a new bank card at the counter. | `G3-004`, `G3-082`, `G3-050` |
-| `shopping` | Shopping & bargaining (`买鞋和衣服 · mǎi xié hé yīfu`) | Try on shoes and ask politely about the price. | `G3-012`, `G3-073`, `G3-089` |
-| `housing` | Apartment & moving (`搬家和新房子 · bānjiā hé xīn fángzi`) | Tell a friend about your new flat and neighbourhood. | `G3-087`, `G3-044`, `G3-074` |
-| `office` | Office scheduling (`办公室开会 · bàngōngshì kāihuì`) | Line up a meeting time with a colleague. | `G3-018`, `G3-023`, `G3-092` |
-| `modern` | High-speed rail & cycling (`坐高铁和骑自行车 · zuò gāotiě hé qí zìxíngchē`) | Compare getting around by train and by bike. | `G3-039`, `G3-087`, `G3-016` |
-| `seasons` | Seasons & holidays (`季节和节日 · jìjié hé jiérì`) | Swap stories about favourite seasons and holidays. | `G3-049`, `G3-088`, `G3-063` |
-
-#### Other Levels' Optional Topic Sets (S1 Coverage)
-- **HSK 1 (6 topics — active in `TalkToMe.dc.html` when HSK 1 is selected in Conversation settings):**
-  1. Meet a new classmate (`认识新同学 · rènshi xīn tóngxué` — `G1-047`, `G1-053`)
-  2. Order dumplings & tea (`吃饺子喝茶 · chī jiǎozi hē chá` — `G1-005`, `G1-012`)
-  3. Ask prices at a shop (`在超市买东西 · zài chāoshì mǎi dōngxi` — `G1-012`, `G1-015`)
-  4. Ask movie time & date (`什么时候看电影 · shénme shíhou kàn diànyǐng` — `G1-047`, `G1-056`)
-  5. Tell a friend you are sick (`生病了去医院 · shēngbìng le qù yīyuàn` — `G1-020`, `G1-026`)
-  6. Sunday plans (`星期天做什么 · xīngqītiān zuò shénme` — `G1-005`, `G1-057`)
-- **HSK 2 (6 topics — active in `TalkToMe.dc.html` when HSK 2 is selected in Conversation settings):**
-  1. Ask & give directions (`问路坐地铁 · wèn lù zuò dìtiě` — `G2-050`, `G2-070`)
-  2. Compare clothes shopping (`买什么颜色的衣服 · mǎi shénme yánsè de yīfu` — `G2-061`, `G2-056`)
-  3. Family routines & chores (`在家帮忙做饭 · zài jiā bāngmáng zuò fàn` — `G2-069`, `G2-016`)
-  4. Doctor & medicine doses (`看病和吃药 · kànbìng hé chī yào` — `G2-070`, `G2-013`)
-  5. Spring Festival visit (`过年去朋友家 · guònián qù péngyou jiā` — `G2-074`, `G2-042`)
-  6. Using polite titles (`怎么叫老师和爷爷 · zěnme jiào lǎoshī hé yéye` — `G2-056`, `G2-068`)
+#### Planned topic sets (HSK 4–7–9)
 - **HSK 4 (8 topics — unlocked after passing HSK 3 mock):**
   Negotiating an apartment lease (`G4-085`, `G4-086`); job interview & career goals (`G4-073`, `G4-069`); resolving a courier/delivery issue (`G4-055`, `G4-077`); online shopping & live-stream promotions (`G4-064`, `G4-079`); debating healthy lifestyles (`G4-066`, `G4-082`); recommending a Chinese landmark or film (`G4-073`, `G4-053`); talking about friendships & ideals (`G4-077`, `G4-090`); explaining QR payments or new tech (`G4-070`, `G4-085`).
 - **HSK 5 (8 topics — unlocked after passing HSK 4 mock):**
@@ -357,7 +333,7 @@ Returned by `POST /talk/sessions/{id}/finish` (`docs/contracts/api.md`). Generat
 | Edge Case | Expected App Behaviour |
 |---|---|
 | **First use** | Request OS/browser microphone permission only when tapping **Start talking** or picking a topic (never on launch). Default `level` comes from onboarding; `English help` defaults to §5.1. |
-| **Locked level (> `highest_unlocked_level`)** | Shown as locked inside the Conversation settings sheet with a short `"Locked"` badge on the level row and `lockHint` wrapped on a second full-width line (e.g., `"Score 180 / 300 on the HSK 3 mock to unlock HSK 4"`). Tapping displays a dismissible notice inside the sheet and never switches to an above-level session. |
+| **Locked level (> `highest_unlocked_level`)** | Shown as locked inside the Conversation settings sheet with a short `"Locked"` badge on the level row and `lockHint` wrapped on a second full-width line (e.g., `"Score 180 / 300 on the HSK 2 mock to unlock HSK 3"`; HSK 4 and above read `"Coming later"` in v1). Tapping displays a dismissible notice inside the sheet and never switches to an above-level session. |
 | **Microphone permission denied / revoked** | Route to `TalkToMeMicDenied.dc.html` with `MIC_ORIGIN` (`'talk'` or `'speaking'`), sleeping `NeuralOrb`, 1-line browser settings instruction, the single `"No microphone audio is stored"` privacy note, `Open Settings`, `Back to Talk To Me` / `Back to Test Me`, and `Try again`. |
 | **No network before starting** | Intercept start on `TalkToMe.dc.html` with a brief notice (*"Voice chat needs an internet connection."*). |
 | **Connection lost mid-session** | Route to `TalkToMeOffline.dc.html`. Preserve transcript turns locally (never audio), auto-retry 3 times with backoff, and show `End & view feedback` only when ≥ 2 learner turns exist. |
@@ -378,7 +354,7 @@ Returned by `POST /talk/sessions/{id}/finish` (`docs/contracts/api.md`). Generat
 
 ### 9.1 Recorded Prototype Lines (237 Chinese characters)
 
-Every line below **is recorded** (`assets/audio/README.md`, round 9) in voice **Yun** (female, standard Beijing Mandarin — 小雅). HSK 1 and HSK 2 conversation starters (already present in text in `CONVERSATION_STARTERS`) are omitted from this batch so the total stays within the 250-character budget.
+Every line below **is recorded** (`assets/audio/README.md`, round 9) in voice **Yun** (female, standard Beijing Mandarin — 小雅). HSK 1 and HSK 2 conversation starters are not in this batch; they are recorded too (`data/content/talk/` gives every line's recording).
 
 | # | Screen | Context | Exact Text | Voice | Hanzi |
 |---|---|---|---|---|---:|

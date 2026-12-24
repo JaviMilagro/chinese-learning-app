@@ -85,11 +85,24 @@ def clips() -> dict[str, str]:
     return paths
 
 
-def readme_rows() -> list[tuple[str, str, str, str]]:
-    """(file, voice, text, screens) of every clip in a table of assets/audio/README.md."""
-    readme = (ROOT / "assets" / "audio" / "README.md").read_text(encoding="utf-8")
+def readme_rows(folder: Path = ROOT / "assets" / "audio") -> list[tuple[str, str, str, str]]:
+    """(file, voice, text, screens) of every clip in a table of the audio folder's README.md."""
+    path = folder / "README.md"
+    readme = path.read_text(encoding="utf-8") if path.is_file() else ""
     cell = r" (.*?) \|"
     return re.findall(rf"^\| `([\w/-]+\.mp4)` \|{cell}{cell}{cell}", readme, re.M)
+
+
+def recordings(folder: Path) -> dict[str, set[str]]:
+    """Path under the audio folder -> what its manifests say it records."""
+    said: dict[str, set[str]] = {}
+    for name, _, text, _ in readme_rows(folder):
+        said.setdefault(name, set()).add(text)
+    manifest = folder / "r11" / "manifest.json"
+    if manifest.is_file():
+        for clip, text in json.loads(manifest.read_text(encoding="utf-8")).items():
+            said.setdefault(f"r11/{clip}.mp4", set()).add(text)
+    return said
 
 
 def rank_key(level: int, card: Card, order: int, core: set[str]) -> tuple[int, int, int, int]:
