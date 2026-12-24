@@ -271,6 +271,11 @@ describe("docs/vocabulary.md, Due-date wording", () => {
     expect(formatDue(dueAt, now)).toBe(words);
   });
 
+  test("tomorrow is the next calendar day, however late", () => {
+    const dueAt = new Date(2026, 2, 11, 20).toISOString();
+    expect(formatDue(dueAt, now)).toBe("tomorrow");
+  });
+
   test("a rating button words its days the same way", () => {
     const days = previewIntervals(NEW_STATE);
     expect(formatDays(days.again)).toBe("tomorrow");
