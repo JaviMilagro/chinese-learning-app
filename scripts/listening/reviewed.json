@@ -1,0 +1,11 @@
+{
+ "hsk1-rest": {"examPart": "L4", "topics": [], "speakerSummary": "A woman and a man"},
+ "hsk1-weather": {"examPart": "L4", "topics": [], "speakerSummary": "A woman"},
+ "hsk1-fruit": {"examPart": "L4", "topics": [], "speakerSummary": "A woman and a man"},
+ "hsk2-subway": {"examPart": "L3", "topics": [], "speakerSummary": "A woman and a man"},
+ "hsk2-way": {"examPart": "L3", "topics": [], "speakerSummary": "A woman and a man"},
+ "hsk2-trip": {"examPart": "L3", "topics": [], "speakerSummary": "A man"},
+ "hsk3-dialogue-cafe": {"examPart": "L2", "topics": ["Daily Life: Dining", "Daily Life: Leisure"], "speakerSummary": "A woman and a man", "grammarIds": ["G3-087", "G3-016", "G3-018", "G3-031", "G3-090", "G3-061", "G3-074", "G3-050", "G3-011", "G3-082"]},
+ "hsk3-dialogue-office": {"examPart": "L2", "topics": ["Daily Life: Everyday errands", "Workplace: Office routines", "Contemporary Society: High-speed rail and mobile phones"], "speakerSummary": "A woman and a man", "grammarIds": ["G3-017", "G3-061", "G3-067", "G3-088", "G3-073"]},
+ "hsk3-monologue-train": {"examPart": "L3", "topics": ["Daily Life: Transport and travel", "Nature: Weather"], "speakerSummary": "A male announcer", "grammarIds": ["G3-012", "G3-004", "G3-018", "G3-023", "G3-089", "G3-011"]}
+}

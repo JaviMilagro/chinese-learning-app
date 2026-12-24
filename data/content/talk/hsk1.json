@@ -1,0 +1,20 @@
+{
+"opener": {"id": "f1_l1", "hanzi": "你好！你今天忙吗？", "pinyin": "Nǐ hǎo! Nǐ jīntiān máng ma?", "english": "Hi! Are you busy today?", "audio": "r9/r9_133.mp4"},
+"starters": [
+{"id": "s1_1", "hanzi": "说说你的家人。", "pinyin": "Shuōshuo nǐ de jiārén.", "english": "Tell me about your family.", "audio": "r9/r9_155.mp4"},
+{"id": "s1_2", "hanzi": "你喜欢吃什么？", "pinyin": "Nǐ xǐhuan chī shénme?", "english": "What do you like to eat?", "audio": "r9/r9_156.mp4"},
+{"id": "s1_3", "hanzi": "你住在哪儿？", "pinyin": "Nǐ zhù zài nǎr?", "english": "Where do you live?", "audio": "r11/vs_00_23.mp4"},
+{"id": "s1_4", "hanzi": "说说你的房间。", "pinyin": "Shuōshuo nǐ de fángjiān.", "english": "Describe your room.", "audio": "r9/r9_158.mp4"},
+{"id": "s1_5", "hanzi": "星期天你做什么？", "pinyin": "Xīngqītiān nǐ zuò shénme?", "english": "What do you do on Sundays?", "audio": "r9/r9_159.mp4"},
+{"id": "s1_6", "hanzi": "你喜欢看什么电影？", "pinyin": "Nǐ xǐhuan kàn shénme diànyǐng?", "english": "What films do you like to watch?", "audio": "r9/r9_160.mp4"},
+{"id": "s1_7", "hanzi": "你早上几点起床？", "pinyin": "Nǐ zǎoshang jǐ diǎn qǐchuáng?", "english": "What time do you get up in the morning?", "audio": "r9/r9_161.mp4"}
+],
+"topics": [
+{"id": "l1_classmate", "title": "Meet a new classmate", "hanzi": "认识新同学", "pinyin": "rènshi xīn tóngxué", "scene": "Say hello to someone new in your class.", "targetGrammarIds": ["G1-047", "G1-053"], "firstMessage": {"id": "l1_classmate_open", "hanzi": "你好！我是新同学，你叫什么名字？", "pinyin": "Nǐ hǎo! Wǒ shì xīn tóngxué, nǐ jiào shénme míngzi?", "english": "Hi! I'm a new classmate — what's your name?", "audio": "r9/r9_135.mp4"}},
+{"id": "l1_food", "title": "Order dumplings & tea", "hanzi": "吃饺子喝茶", "pinyin": "chī jiǎozi hē chá", "scene": "Pick a simple meal and drink at a small café.", "targetGrammarIds": ["G1-005", "G1-012"], "firstMessage": {"id": "l1_food_open", "hanzi": "你好！今天想吃饺子吗？", "pinyin": "Nǐ hǎo! Jīntiān xiǎng chī jiǎozi ma?", "english": "Hi! Would you like to eat dumplings today?", "audio": "r9/r9_136.mp4"}},
+{"id": "l1_shop", "title": "Ask prices at a shop", "hanzi": "在超市买东西", "pinyin": "zài chāoshì mǎi dōngxi", "scene": "Browse snacks at a shop and ask what things cost.", "targetGrammarIds": ["G1-012", "G1-015"], "firstMessage": {"id": "l1_shop_open", "hanzi": "你好！今天想买什么东西？", "pinyin": "Nǐ hǎo! Jīntiān xiǎng mǎi shénme dōngxi?", "english": "Hi! What would you like to buy today?", "audio": "r9/r9_137.mp4"}},
+{"id": "l1_movie", "title": "Ask movie time & date", "hanzi": "什么时候看电影", "pinyin": "shénme shíhou kàn diànyǐng", "scene": "Plan a movie outing with a friend.", "targetGrammarIds": ["G1-047", "G1-056"], "firstMessage": {"id": "l1_movie_open", "hanzi": "我们什么时候去看电影？", "pinyin": "Wǒmen shénme shíhou qù kàn diànyǐng?", "english": "When shall we go watch a movie?", "audio": "r9/r9_138.mp4"}},
+{"id": "l1_sick", "title": "Tell a friend you are sick", "hanzi": "生病了去医院", "pinyin": "shēngbìng le qù yīyuàn", "scene": "Let a friend know you are under the weather.", "targetGrammarIds": ["G1-020", "G1-026"], "firstMessage": {"id": "l1_sick_open", "hanzi": "你怎么了？生病了吗？", "pinyin": "Nǐ zěnme le? Shēngbìng le ma?", "english": "What's wrong? Are you sick?", "audio": "r9/r9_139.mp4"}},
+{"id": "l1_sunday", "title": "Sunday plans", "hanzi": "星期天做什么", "pinyin": "xīngqītiān zuò shénme", "scene": "Chat about how you like to spend Sunday.", "targetGrammarIds": ["G1-005", "G1-057"], "firstMessage": {"id": "l1_sunday_open", "hanzi": "星期天你想做什么？", "pinyin": "Xīngqītiān nǐ xiǎng zuò shénme?", "english": "What do you want to do on Sunday?", "audio": "r11/vs_09_06.mp4"}}
+]
+}
