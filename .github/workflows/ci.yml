@@ -1,0 +1,94 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+# "bash" adds -o pipefail, so a command that crashes before a pipe fails its step.
+defaults:
+  run:
+    shell: bash
+
+# Job names are required checks on main: do not rename them.
+jobs:
+  web:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    defaults:
+      run:
+        # A job's defaults replace the workflow's, so the shell is repeated.
+        shell: bash
+        working-directory: app
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: app/.nvmrc
+          cache: npm
+          cache-dependency-path: app/package-lock.json
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm run lint
+      - run: npm run format:check
+      - run: npm test
+      - run: npm run knip
+      - run: npm run jscpd
+      - run: npm run build
+
+  data:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      # vocab_build.py and dc_check.py run JavaScript with node.
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: app/.nvmrc
+      - run: pip install --require-hashes -r .github/requirements-data.txt
+      - run: pytest scripts/tests
+      - run: python scripts/build_hsk.py
+      - run: python scripts/vocab_build.py --check
+      - run: python scripts/passrule.py --check design/*.dc.html
+      # dc_check.py exits 0 even when a screen fails: every screen must report "ok".
+      - run: |
+          python scripts/dc_check.py design/*.dc.html | tee "$RUNNER_TEMP/dc_check.log"
+          screens=(design/*.dc.html)
+          ok=$(grep -c ' ok *$' "$RUNNER_TEMP/dc_check.log" || true)
+          echo "$ok of ${#screens[@]} screens ok"
+          test "$ok" -eq "${#screens[@]}"
+      # git status also lists new files, which git diff alone does not.
+      - run: |
+          changes=$(git status --porcelain -- data)
+          if [ -n "$changes" ]; then
+            echo "$changes"
+            git add --intent-to-add data
+            git diff -- data
+            exit 1
+          fi
+
+  database:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          enable-cache: false
+      # pgserver has no wheels past Python 3.12. --exclude-newer freezes the indirect packages.
+      - run: >-
+          uv run --no-project --python 3.12 --exclude-newer 2026-12-24T00:00:00Z
+          --with pgserver==0.1.4 --with "psycopg[binary]==3.3.11"
+          docs/contracts/schema_test.py
