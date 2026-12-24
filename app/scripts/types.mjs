@@ -10,7 +10,10 @@ const schemas = new URL("../../shared/schemas/", import.meta.url);
 const target = new URL("../src/lib/content-types/index.ts", import.meta.url);
 
 const names = readdirSync(schemas)
-  .filter((name) => name.endsWith(".schema.json"))
+  // defs.schema.json holds only what the others refer to.
+  .filter(
+    (name) => name.endsWith(".schema.json") && name !== "defs.schema.json",
+  )
   .sort();
 
 // One root that refers to every schema, so that a shared definition is one type.

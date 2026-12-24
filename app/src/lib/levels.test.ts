@@ -1,16 +1,29 @@
-import { expect, test } from "vitest";
+import { expect, test, vi } from "vitest";
+import { charactersByLevel } from "./characters";
 import {
   byId,
   canSwitchTo,
   find,
   levels,
+  levelState,
+  passes,
   next,
   prev,
   selectable,
 } from "./levels";
 
+const account =
+  Object.values(
+    import.meta.glob<string>("../../../docs/account.md", {
+      query: "?raw",
+      import: "default",
+      eager: true,
+    }),
+  )[0] ?? "";
 const ids = [1, 2, 3, 4, 5, 6, 7];
+const label = (id: number) => (id === 7 ? "7–9" : String(id));
 
+// docs/code-standards.md §1, `levels`.
 test("there are seven levels, with the data's labels and word counts", () => {
   expect(levels.map((l) => [l.id, l.label, l.cumulativeWords])).toEqual([
     [1, "HSK 1", 300],
@@ -23,11 +36,14 @@ test("there are seven levels, with the data's labels and word counts", () => {
   ]);
 });
 
-// docs/writing.md: HSK 1 and 2 share one list of 100.
-test("handwriting characters are counted from the data", () => {
+// docs/writing.md: HSK 1 and 2 share one list of 100. The count comes from
+// levels.json and must match the list the app practises.
+test("handwriting characters are those of the level's list", () => {
   expect(levels.map((l) => l.handwritingCharacters)).toEqual([
     100, 100, 150, 150, 150, 150, 500,
   ]);
+  for (const { id, handwritingCharacters } of levels)
+    expect(charactersByLevel(id)).toHaveLength(handwritingCharacters);
 });
 
 // docs/test-me.md §2.1 and §2.2: the totals of the blueprint tables.
@@ -57,10 +73,12 @@ test("each exam's items and minutes are those of the blueprint", () => {
   ]);
 });
 
+// docs/code-standards.md §1, `levels`.
 test("a section's items are those of its parts", () => {
   expect(byId(1).exam.sections[0]).toMatchObject({ id: "L", items: 20 });
 });
 
+// docs/code-standards.md §1, `levels`.
 test("the pass ratio is derived, and null without a pass line", () => {
   expect(levels.map((l) => l.exam.passRatio)).toEqual([
     0.6,
@@ -93,27 +111,47 @@ test("the recommended English help follows the level", () => {
   ]);
 });
 
-// docs/account.md §6: verified against the word lists.
+// docs/account.md §6: the words and their short meanings are the table's, and
+// each word is in the list of its level with that pinyin.
 const lists = import.meta.glob<{ word: string; pinyin: string }[]>(
   "../../../data/hsk/2025/hsk*.json",
   { eager: true, import: "default" },
 );
-test.each(ids)("each sample word of level %i is in its word list", (id) => {
+test.each(ids)("the sample words of level %i", (id) => {
+  const row =
+    account.split("\n").find((l) => l.startsWith(`| **HSK ${label(id)}**`)) ??
+    "";
+  const table = [...row.matchAll(/`([^`]+)` \(`([^`]+)`, ([^)]+)\)/g)].map(
+    ([, word, pinyin, meaning]) => ({ word, pinyin, meanings: [meaning] }),
+  );
+  expect(table).toHaveLength(3);
+  expect(byId(id).sampleWords).toEqual(table);
+
   const name = id === 7 ? "7-9" : String(id);
   const list = lists[`../../../data/hsk/2025/hsk${name}.json`] ?? [];
   const known = new Set(list.map((w) => `${w.word} ${w.pinyin}`));
-  const { sampleWords } = byId(id);
-  expect(sampleWords).toHaveLength(3);
-  for (const { word, pinyin } of sampleWords)
-    expect(known).toContain(`${word} ${pinyin}`);
+  for (const { word, pinyin } of table)
+    expect(known).toContain(`${String(word)} ${String(pinyin)}`);
 });
 
+// docs/code-standards.md §1, `levels`: a level missing a list is an error.
+test("a level without an exam format stops the app", async () => {
+  vi.resetModules();
+  vi.doMock("../../../data/content/exam-formats.json", () => ({
+    default: { levels: [] },
+  }));
+  await expect(import("./levels")).rejects.toThrow("Nothing for HSK level 1");
+  vi.doUnmock("../../../data/content/exam-formats.json");
+});
+
+// docs/code-standards.md §1, `levels`: no fallback to another level.
 test("an unknown level is an error, or nothing when optional", () => {
   expect(() => byId(0)).toThrow("Unknown HSK level: 0");
   expect(() => byId(8)).toThrow("Unknown HSK level: 8");
   expect(find(8)).toBeNull();
 });
 
+// docs/code-standards.md §1, `levels`.
 test("neighbours stop at both ends", () => {
   expect(prev(1)).toBeNull();
   expect(next(7)).toBeNull();
@@ -150,4 +188,28 @@ test.each([
 
 test("nothing can be picked before a level is unlocked", () => {
   expect(canSwitchTo(1, { hskLevel: null, highestUnlocked: null })).toBe(false);
+});
+
+// docs/contracts/app.md, Levels: above the content, coming later whether or not
+// it is unlocked.
+test.each([
+  [1, 1, "selectable"],
+  [2, 1, "locked"],
+  [3, 3, "selectable"],
+  [4, 3, "coming_later"],
+  [4, 4, "coming_later"],
+  [7, 1, "coming_later"],
+])("level %i with %i unlocked is %s", (id, highest, state) => {
+  expect(levelState(id, highest)).toBe(state);
+});
+
+// docs/test-me.md §7.
+test.each([
+  [1, 119, false],
+  [1, 120, true],
+  [3, 179, false],
+  [3, 180, true],
+  [7, 500, null],
+])("HSK %i with %i points passes: %s", (id, total, result) => {
+  expect(passes(byId(id).exam, total)).toBe(result);
 });

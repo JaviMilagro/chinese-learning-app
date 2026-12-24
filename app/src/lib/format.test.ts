@@ -74,6 +74,7 @@ test.each([
   expect(passRule(byId(id).exam).gap(total)).toBe(words);
 });
 
+// docs/test-me.md §2 and §7: the HSK 7–9 headline is the mean section score.
 test.each([
   [1, 120, "120 / 200"],
   [3, 179, "179 / 300"],
@@ -100,21 +101,19 @@ test.each([
   expect(unlockRule(byId(id).exam, byId(id + 1))).toBe(words);
 });
 
-test("without a pass line, taking the mock is what unlocks", () => {
-  expect(unlockRule(byId(7).exam, byId(7))).toBe(
-    "Take the HSK 7–9 mock to unlock HSK 7–9",
-  );
-});
-
+// docs/contracts/app.md, Levels.
 test.each([
   [2, 1, "Score 120 / 200 on the HSK 1 mock to unlock HSK 2"],
-  [4, 3, "Score 180 / 300 on the HSK 3 mock to unlock HSK 4"],
-  [6, 3, "Unlocks after HSK 5"],
-  [7, 6, "Score 180 / 300 on the HSK 6 mock (app benchmark) to unlock HSK 7–9"],
+  [3, 2, "Score 180 / 300 on the HSK 2 mock to unlock HSK 3"],
+  [3, 1, "Unlocks after HSK 2"],
+  [4, 3, "Coming later"],
+  [4, 4, "Coming later"],
+  [5, 4, "Coming later"],
+  [7, 1, "Coming later"],
 ])("the hint for level %i with %i unlocked", (level, highest, words) => {
   expect(lockHint(level, highest)).toBe(words);
 });
 
-test("an unlocked level has no lock hint", () => {
+test("a level that can be picked has no hint", () => {
   expect(() => lockHint(3, 3)).toThrow("not locked");
 });

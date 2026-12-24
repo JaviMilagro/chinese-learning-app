@@ -1,15 +1,7 @@
 // Generated from shared/schemas/ by `npm run types`. Do not edit.
 
-/**
- * This interface was referenced by `SharedDefinitions`'s JSON-Schema
- * via the `definition` "level".
- */
 export type Level = 1 | 2 | 3 | 4 | 5 | 6 | 7;
 export type CharacterFile = CharacterCard[];
-/**
- * This interface was referenced by `SharedDefinitions`'s JSON-Schema
- * via the `definition` "grammarIds".
- */
 export type GrammarIds = string[];
 export type ClipFile = ClipDocument[];
 /**
@@ -21,7 +13,6 @@ export type WritingSentenceFile = WritingSentenceTask[];
 
 export interface ContentFiles {
   "characters.schema.json": CharacterFile;
-  "defs.schema.json": SharedDefinitions;
   "exam-formats.schema.json": ExamFormats;
   "groups.schema.json": CharacterGroups;
   "listening-clips.schema.json": ClipFile;
@@ -33,15 +24,7 @@ export interface ContentFiles {
 }
 export interface CharacterCard {
   char: string;
-  /**
-   * This interface was referenced by `SharedDefinitions`'s JSON-Schema
-   * via the `definition` "text".
-   */
   pinyin: string;
-  /**
-   * This interface was referenced by `SharedDefinitions`'s JSON-Schema
-   * via the `definition` "text".
-   */
   meaning: string;
   /**
    * handwriteLevel; HSK 1 and 2 share 2
@@ -49,15 +32,7 @@ export interface CharacterCard {
   level: 2 | 3;
   firstLevel: Level;
   exampleWord: {
-    /**
-     * This interface was referenced by `SharedDefinitions`'s JSON-Schema
-     * via the `definition` "text".
-     */
     word: string;
-    /**
-     * This interface was referenced by `SharedDefinitions`'s JSON-Schema
-     * via the `definition` "text".
-     */
     pinyin: string;
   };
   recall: {
@@ -65,81 +40,18 @@ export interface CharacterCard {
     after: string;
     pinyinBefore: string;
     pinyinAfter: string;
-    /**
-     * This interface was referenced by `SharedDefinitions`'s JSON-Schema
-     * via the `definition` "text".
-     */
     english: string;
   };
   audio: {
     /**
      * null when nothing is recorded
-     *
-     * This interface was referenced by `SharedDefinitions`'s JSON-Schema
-     * via the `definition` "audio".
      */
     char: string | null;
     /**
      * null when nothing is recorded
-     *
-     * This interface was referenced by `SharedDefinitions`'s JSON-Schema
-     * via the `definition` "audio".
      */
     sentence: string | null;
   };
-}
-export interface SharedDefinitions {
-  [k: string]: unknown;
-}
-/**
- * This interface was referenced by `SharedDefinitions`'s JSON-Schema
- * via the `definition` "sentence".
- */
-export interface Sentence {
-  /**
-   * This interface was referenced by `SharedDefinitions`'s JSON-Schema
-   * via the `definition` "text".
-   */
-  hanzi: string;
-  /**
-   * This interface was referenced by `SharedDefinitions`'s JSON-Schema
-   * via the `definition` "text".
-   */
-  pinyin: string;
-  /**
-   * This interface was referenced by `SharedDefinitions`'s JSON-Schema
-   * via the `definition` "text".
-   */
-  english: string;
-}
-/**
- * This interface was referenced by `SharedDefinitions`'s JSON-Schema
- * via the `definition` "line".
- */
-export interface Line {
-  id: string;
-  /**
-   * This interface was referenced by `SharedDefinitions`'s JSON-Schema
-   * via the `definition` "text".
-   */
-  hanzi: string;
-  /**
-   * This interface was referenced by `SharedDefinitions`'s JSON-Schema
-   * via the `definition` "text".
-   */
-  pinyin: string;
-  /**
-   * This interface was referenced by `SharedDefinitions`'s JSON-Schema
-   * via the `definition` "text".
-   */
-  english: string;
-  /**
-   * null when nothing is recorded
-   *
-   * This interface was referenced by `SharedDefinitions`'s JSON-Schema
-   * via the `definition` "audio".
-   */
-  audio: string | null;
 }
 export interface ExamFormats {
   /**
@@ -173,9 +85,6 @@ export interface ExamFormat {
   writingMinChars: {
     /**
      * Exam part code
-     *
-     * This interface was referenced by `SharedDefinitions`'s JSON-Schema
-     * via the `definition` "part".
      */
     part: string;
     minChars: number;
@@ -195,10 +104,6 @@ export interface ExamFormat {
      * @minItems 3
      */
     parts: {
-      /**
-       * This interface was referenced by `SharedDefinitions`'s JSON-Schema
-       * via the `definition` "text".
-       */
       name: string;
       items: number;
     }[];
@@ -218,9 +123,6 @@ export interface ExamSection {
   parts: {
     /**
      * Exam part code
-     *
-     * This interface was referenced by `SharedDefinitions`'s JSON-Schema
-     * via the `definition` "part".
      */
     id: string;
     items: number;
@@ -232,15 +134,7 @@ export interface CharacterGroups {
 }
 export interface ComponentGroup {
   component: string;
-  /**
-   * This interface was referenced by `SharedDefinitions`'s JSON-Schema
-   * via the `definition` "text".
-   */
   name: string;
-  /**
-   * This interface was referenced by `SharedDefinitions`'s JSON-Schema
-   * via the `definition` "text".
-   */
   pinyin: string;
   /**
    * @minItems 1
@@ -258,32 +152,13 @@ export interface ClipDocument {
   examPart: string | null;
   topics: string[];
   grammarIds: GrammarIds;
-  /**
-   * This interface was referenced by `SharedDefinitions`'s JSON-Schema
-   * via the `definition` "text".
-   */
   titleEn: string;
-  /**
-   * This interface was referenced by `SharedDefinitions`'s JSON-Schema
-   * via the `definition` "text".
-   */
   titleZh: string;
-  /**
-   * This interface was referenced by `SharedDefinitions`'s JSON-Schema
-   * via the `definition` "text".
-   */
   titlePinyin: string;
-  /**
-   * This interface was referenced by `SharedDefinitions`'s JSON-Schema
-   * via the `definition` "text".
-   */
   speakerSummary: string;
   audio: {
     /**
      * Relative to assets/audio/
-     *
-     * This interface was referenced by `SharedDefinitions`'s JSON-Schema
-     * via the `definition` "audioPath".
      */
     full: string;
     /**
@@ -292,9 +167,6 @@ export interface ClipDocument {
     lines: {
       /**
        * Relative to assets/audio/
-       *
-       * This interface was referenced by `SharedDefinitions`'s JSON-Schema
-       * via the `definition` "audioPath".
        */
       [k: string]: string;
     };
@@ -314,20 +186,8 @@ export interface ClipLine {
   startSec: number;
   endSec: number;
   bars: number[];
-  /**
-   * This interface was referenced by `SharedDefinitions`'s JSON-Schema
-   * via the `definition` "text".
-   */
   zh: string;
-  /**
-   * This interface was referenced by `SharedDefinitions`'s JSON-Schema
-   * via the `definition` "text".
-   */
   pinyin: string;
-  /**
-   * This interface was referenced by `SharedDefinitions`'s JSON-Schema
-   * via the `definition` "text".
-   */
   english: string;
 }
 export interface ClipQuestion {
@@ -343,45 +203,23 @@ export interface ClipQuestion {
     | "tf_not_mentioned"
     | "short_answer"
     | "teaching_mcq";
-  /**
-   * This interface was referenced by `SharedDefinitions`'s JSON-Schema
-   * via the `definition` "text".
-   */
   promptZh?: string;
   spoken?: {
     /**
      * Relative to assets/audio/
-     *
-     * This interface was referenced by `SharedDefinitions`'s JSON-Schema
-     * via the `definition` "audioPath".
      */
     src: string;
     sec: number;
   };
-  /**
-   * This interface was referenced by `SharedDefinitions`'s JSON-Schema
-   * via the `definition` "text".
-   */
   promptEn?: string;
   /**
    * @minItems 2
    */
   options: {
-    /**
-     * This interface was referenced by `SharedDefinitions`'s JSON-Schema
-     * via the `definition` "text".
-     */
     text: string;
-    /**
-     * This interface was referenced by `SharedDefinitions`'s JSON-Schema
-     * via the `definition` "text".
-     */
     pinyin?: string;
     /**
      * Relative to assets/images/
-     *
-     * This interface was referenced by `SharedDefinitions`'s JSON-Schema
-     * via the `definition` "imagePath".
      */
     image?: string;
   }[];
@@ -394,15 +232,7 @@ export interface ClipQuestion {
   evidenceRange: number[] | null;
   evidenceQuotePy: string | null;
   grammarIds: GrammarIds;
-  /**
-   * This interface was referenced by `SharedDefinitions`'s JSON-Schema
-   * via the `definition` "text".
-   */
   grammarSummary: string;
-  /**
-   * This interface was referenced by `SharedDefinitions`'s JSON-Schema
-   * via the `definition` "text".
-   */
   explanation: string;
 }
 export interface SpeakingSet {
@@ -417,22 +247,11 @@ export interface SpeakingSet {
      * via the `definition` "repeatId".
      */
     id: string;
-    /**
-     * This interface was referenced by `SharedDefinitions`'s JSON-Schema
-     * via the `definition` "text".
-     */
     hanzi: string;
-    /**
-     * This interface was referenced by `SharedDefinitions`'s JSON-Schema
-     * via the `definition` "text".
-     */
     pinyin: string;
     grammarIds: GrammarIds;
     /**
      * null when nothing is recorded
-     *
-     * This interface was referenced by `SharedDefinitions`'s JSON-Schema
-     * via the `definition` "audio".
      */
     audio: string | null;
   }[];
@@ -447,9 +266,6 @@ export interface SpeakingSet {
     id: string;
     /**
      * Relative to assets/images/
-     *
-     * This interface was referenced by `SharedDefinitions`'s JSON-Schema
-     * via the `definition` "imagePath".
      */
     image: string;
     /**
@@ -466,10 +282,6 @@ export interface SpeakingSet {
      * via the `definition` "questionId".
      */
     id: string;
-    /**
-     * This interface was referenced by `SharedDefinitions`'s JSON-Schema
-     * via the `definition` "text".
-     */
     hanzi: string;
   }[];
 }
@@ -484,42 +296,28 @@ export interface TalkFile {
    */
   topics: Topic[];
 }
+export interface Line {
+  id: string;
+  hanzi: string;
+  pinyin: string;
+  english: string;
+  /**
+   * null when nothing is recorded
+   */
+  audio: string | null;
+}
 export interface Topic {
   id: string;
-  /**
-   * This interface was referenced by `SharedDefinitions`'s JSON-Schema
-   * via the `definition` "text".
-   */
   title: string;
-  /**
-   * This interface was referenced by `SharedDefinitions`'s JSON-Schema
-   * via the `definition` "text".
-   */
   hanzi: string;
-  /**
-   * This interface was referenced by `SharedDefinitions`'s JSON-Schema
-   * via the `definition` "text".
-   */
   pinyin: string;
-  /**
-   * This interface was referenced by `SharedDefinitions`'s JSON-Schema
-   * via the `definition` "text".
-   */
   scene: string;
   targetGrammarIds: GrammarIds;
   firstMessage: Line;
 }
 export interface WordCard {
   id: string;
-  /**
-   * This interface was referenced by `SharedDefinitions`'s JSON-Schema
-   * via the `definition` "text".
-   */
   word: string;
-  /**
-   * This interface was referenced by `SharedDefinitions`'s JSON-Schema
-   * via the `definition` "text".
-   */
   pinyin: string;
   level: Level;
   /**
@@ -530,10 +328,6 @@ export interface WordCard {
    * Order of introduction inside the level (docs/vocabulary.md 3.2)
    */
   rank: number;
-  /**
-   * This interface was referenced by `SharedDefinitions`'s JSON-Schema
-   * via the `definition` "text".
-   */
   pos: string;
   topic:
     | "Basic Info"
@@ -552,49 +346,21 @@ export interface WordCard {
    */
   gloss: string;
   measureWords: {
-    /**
-     * This interface was referenced by `SharedDefinitions`'s JSON-Schema
-     * via the `definition` "text".
-     */
     word: string;
-    /**
-     * This interface was referenced by `SharedDefinitions`'s JSON-Schema
-     * via the `definition` "text".
-     */
     pinyin: string;
   }[];
   /**
    * @minItems 1
    */
   parts: {
-    /**
-     * This interface was referenced by `SharedDefinitions`'s JSON-Schema
-     * via the `definition` "text".
-     */
     char: string;
-    /**
-     * This interface was referenced by `SharedDefinitions`'s JSON-Schema
-     * via the `definition` "text".
-     */
     pinyin: string;
-    /**
-     * This interface was referenced by `SharedDefinitions`'s JSON-Schema
-     * via the `definition` "text".
-     */
     meaning: string;
   }[];
   example: {
     before: string;
     after: string;
-    /**
-     * This interface was referenced by `SharedDefinitions`'s JSON-Schema
-     * via the `definition` "text".
-     */
     pinyin: string;
-    /**
-     * This interface was referenced by `SharedDefinitions`'s JSON-Schema
-     * via the `definition` "text".
-     */
     english: string;
   };
   /**
@@ -607,16 +373,10 @@ export interface WordCard {
   audio: {
     /**
      * null when nothing is recorded
-     *
-     * This interface was referenced by `SharedDefinitions`'s JSON-Schema
-     * via the `definition` "audio".
      */
     word: string | null;
     /**
      * null when nothing is recorded
-     *
-     * This interface was referenced by `SharedDefinitions`'s JSON-Schema
-     * via the `definition` "audio".
      */
     example: string | null;
   };
@@ -624,18 +384,16 @@ export interface WordCard {
 export interface WritingSentenceTask {
   id: string;
   level: Level;
-  /**
-   * This interface was referenced by `SharedDefinitions`'s JSON-Schema
-   * via the `definition` "text".
-   */
   word: string;
   /**
    * Relative to assets/images/
-   *
-   * This interface was referenced by `SharedDefinitions`'s JSON-Schema
-   * via the `definition` "imagePath".
    */
   image: string;
   minHanzi: number;
   modelSentence: Sentence;
+}
+export interface Sentence {
+  hanzi: string;
+  pinyin: string;
+  english: string;
 }

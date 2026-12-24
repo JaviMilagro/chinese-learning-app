@@ -1,6 +1,13 @@
 // The words for numbers, durations and exam rules, the same on every screen.
 
-import { byId, type Exam, type HskLevel, type Section } from "./levels";
+import {
+  byId,
+  levelState,
+  passes,
+  type Exam,
+  type HskLevel,
+  type Section,
+} from "./levels";
 
 // A negative or unknown length, such as a clip's before it loads, is 0:00.
 export function duration(seconds: number): string {
@@ -28,7 +35,8 @@ export function rate(speed: number): string {
 
 // docs/test-me.md §7: official pass marks, the app's own benchmark at HSK 5–6,
 // and a band only at HSK 7–9.
-export function passRule({ maxScore, passScore, official }: Exam) {
+export function passRule(exam: Exam) {
+  const { maxScore, passScore, official } = exam;
   if (maxScore === null || passScore === null)
     return {
       label: "Result",
@@ -59,7 +67,7 @@ export function passRule({ maxScore, passScore, official }: Exam) {
     short,
     // What a total is short of the line, or that it has reached it.
     gap: (total: number) =>
-      total >= passScore
+      passes(exam, total)
         ? met
         : `${plural(passScore - total, "pt")} to ${target}`,
   };
@@ -82,18 +90,20 @@ export function examSummary(
   return `${plural(items, "question")} · ~${String(minutes)} min`;
 }
 
-// What opens the level `next`, given the exam of the level below it.
+// What opens the level `next`, given the exam of the level below it. Only
+// HSK 7–9 has no pass line, and nothing comes after it.
 export function unlockRule(exam: Exam, next: HskLevel): string {
-  const mock = `the ${byId(exam.level).label} mock`;
-  if (exam.maxScore === null || exam.passScore === null)
-    return `Take ${mock} to unlock ${next.label}`;
   const benchmark = exam.official ? "" : " (app benchmark)";
-  return `Score ${String(exam.passScore)} / ${String(exam.maxScore)} on ${mock}${benchmark} to unlock ${next.label}`;
+  return `Score ${String(exam.passScore)} / ${String(exam.maxScore)} on the ${byId(exam.level).label} mock${benchmark} to unlock ${next.label}`;
 }
 
-// The one hint for a locked level, given the highest unlocked one.
+// docs/contracts/app.md, Levels: the one hint for a level that cannot be
+// picked.
 export function lockHint(level: number, highest: number): string {
-  if (level <= highest) throw new Error(`Level ${String(level)} is not locked`);
+  const state = levelState(level, highest);
+  if (state === "selectable")
+    throw new Error(`Level ${String(level)} is not locked`);
+  if (state === "coming_later") return "Coming later";
   return level === highest + 1
     ? unlockRule(byId(highest).exam, byId(level))
     : `Unlocks after ${byId(level - 1).label}`;

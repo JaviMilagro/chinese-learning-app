@@ -3,7 +3,6 @@
 
 import examFormats from "../../../data/content/exam-formats.json";
 import levelData from "../../../data/hsk/2025/levels.json";
-import { charactersByLevel } from "./characters";
 import { CONTENT_MAX_LEVEL } from "./config";
 import type { ExamFormat, ExamFormats, ExamSection } from "./content-types";
 
@@ -60,7 +59,7 @@ const PER_LEVEL: {
     level: 2,
     help: "guided",
     words: [
-      sample("旅游", "lǚyóu", "trip, travel"),
+      sample("旅游", "lǚyóu", "trip/travel"),
       sample("准备", "zhǔnbèi", "to prepare"),
       sample("希望", "xīwàng", "to hope"),
     ],
@@ -106,7 +105,7 @@ const PER_LEVEL: {
     help: "none",
     words: [
       sample("战略", "zhànlüè", "strategy"),
-      sample("缘分", "yuánfèn", "fate, affinity"),
+      sample("缘分", "yuánfèn", "fate/affinity"),
       sample("循序渐进", "xúnxù-jiànjìn", "step by step"),
     ],
   },
@@ -132,24 +131,27 @@ function examOf(format: ExamFormat): Exam {
 // The content validator holds the file to its schema.
 const formats = (examFormats as ExamFormats).levels;
 
-// A level is one that the word counts, the exam formats and the table above all
-// have. Marked pure, so that a module using only a type or a function of
-// another one does not ship the data.
-export const levels: readonly HskLevel[] = /* @__PURE__ */ levelData.flatMap(
-  (data) =>
-    PER_LEVEL.filter((own) => own.level === data.level).flatMap((own) =>
-      formats
-        .filter((format) => format.level === data.level)
-        .map((format) => ({
-          id: data.level,
-          label: data.label,
-          cumulativeWords: data.officialCumulativeWords,
-          handwritingCharacters: charactersByLevel(data.level).length,
-          exam: examOf(format),
-          recommendedHelp: own.help,
-          sampleWords: own.words,
-        })),
-    ),
+function ofLevel<T extends { level: number }>(list: T[], level: number): T {
+  const found = list.find((entry) => entry.level === level);
+  if (!found) throw new Error(`Nothing for HSK level ${String(level)}`);
+  return found;
+}
+
+// Marked pure, so that a module using only a type or a function of another one
+// does not ship the data.
+export const levels: readonly HskLevel[] = /* @__PURE__ */ levelData.map(
+  (data) => {
+    const own = ofLevel(PER_LEVEL, data.level);
+    return {
+      id: data.level,
+      label: data.label,
+      cumulativeWords: data.officialCumulativeWords,
+      handwritingCharacters: data.handwritingCharacters,
+      exam: examOf(ofLevel(formats, data.level)),
+      recommendedHelp: own.help,
+      sampleWords: own.words,
+    };
+  },
 );
 
 // An optional neighbour, such as the level above the top one.
@@ -167,15 +169,31 @@ export function byId(id: number): HskLevel {
 export const prev = (id: number) => find(byId(id).id - 1);
 export const next = (id: number) => find(byId(id).id + 1);
 
-// docs/contracts/app.md, Levels: up to the highest unlocked level with content.
+export type LevelState = "selectable" | "locked" | "coming_later";
+
+// docs/contracts/app.md, Levels: above the content there is nothing to pick,
+// unlocked or not.
+export function levelState(id: number, highestUnlocked: number): LevelState {
+  if (byId(id).id > CONTENT_MAX_LEVEL) return "coming_later";
+  return id <= highestUnlocked ? "selectable" : "locked";
+}
+
 export function selectable(profile: {
   highestUnlockedLevel: number | null;
 }): HskLevel[] {
-  const highest = Math.min(
-    profile.highestUnlockedLevel ?? 0,
-    CONTENT_MAX_LEVEL,
+  const highest = profile.highestUnlockedLevel ?? 0;
+  return levels.filter(
+    (level) => levelState(level.id, highest) === "selectable",
   );
-  return levels.filter((level) => level.id <= highest);
+}
+
+// docs/test-me.md §7: whether a total reaches the pass line, or null when the
+// level has none. It follows the exact score, not a rounded percentage.
+export function passes(
+  { passScore }: { passScore: number | null },
+  total: number,
+): boolean | null {
+  return passScore === null ? null : total >= passScore;
 }
 
 // docs/account.md §4: any selectable level other than the current one, down or
