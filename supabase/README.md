@@ -1,0 +1,80 @@
+# The database project: setting it up
+
+These steps are for the owner. They take about 20 minutes and cost nothing. Do them in order.
+
+**Never send a key, a password or an email address to anyone, not in a chat either.** Keys go only into the two files of step 5, which are never uploaded to GitHub.
+
+Menu names are Supabase's as of December 2026. If a screen looks different, stop and ask rather than guess.
+
+## 1. Create the project
+
+1. Sign up or sign in at [supabase.com](https://supabase.com).
+2. Create an organization on the **Free** plan. Do not add a payment card. If anything asks you to pay, stop.
+3. **New project**:
+   - Region: a specific one inside the European Union, for example **Central EU (Frankfurt)**. Do not pick the general "Europe" group, which also includes London and Zurich. The region cannot be changed later.
+   - Database password: let it generate one and keep it in your password manager. Nothing here needs it.
+   - If it offers **Automatically expose new tables**, leave it off.
+
+## 2. Set up the tables
+
+This runs our two database files on the project. It needs no password or token.
+
+1. In the project, open **SQL Editor** and start a new query.
+2. Open `supabase/migrations/0001_init.sql` in a text editor, select all, copy, paste into the query, and press **Run**. If it warns that the query changes or deletes things, confirm: the project is still empty.
+3. Do the same in a new query with `supabase/migrations/0002_purge_talks_hourly.sql`.
+
+Each should end with "Success". If you see an error, stop and report its text. Run each file once: from now on a change arrives as a new file, and you run only that one.
+
+## 3. Sign-in
+
+1. **Authentication > Sign In / Providers**:
+   - **Allow new users to sign up**: on.
+   - **Email**: on, with **Confirm email** on.
+   - **Anonymous sign-ins**: off.
+   - **Phone** and every other provider: off. Google is added before release.
+2. **Authentication > URL Configuration**:
+   - **Site URL**: `http://localhost:5173`
+   - **Redirect URLs**, add both: `http://localhost:5173/sign-in` and `http://localhost:4173/sign-in`
+3. **Authentication > Email Templates**: change nothing. The app is built for the default templates.
+
+## 4. What the free plan limits
+
+- **Sign-in emails:** Supabase's built-in sender sends **2 emails an hour**, and only to the addresses of members of your Supabase organization (its **Team** page). So try the app with the address of your Supabase account. Other people cannot sign in until we connect our own email sender, which is a decision before release.
+- **A sign-in link works only in the browser that asked for it.** Open the email on the same computer and in the same browser. A link lasts one hour and works once, and you can ask for a new one after a minute.
+- **Pausing:** a project that is hardly used for a week is paused. Supabase emails you first. You can resume it from the dashboard for up to a year. While paused, the app cannot sign in or save, and old talk transcripts are not cleared until it runs again.
+- **Size:** 500 MB of database, 5 GB of traffic a month, and two free projects.
+
+## 5. Put the keys in two files
+
+Where to find the values:
+
+- **Project URL** and **publishable key** (starts `sb_publishable_`): the **Connect** button at the top of the project, or **Settings > API Keys**.
+- **Secret key** (starts `sb_secret_`): **Settings > API Keys**. If there is none, create one there.
+- Do not use the old `anon` and `service_role` keys, the long ones starting `eyJ`.
+
+In the project folder:
+
+1. Copy `app/.env.example` to a new file `app/.env` and fill in:
+   - `VITE_SUPABASE_URL`: the Project URL
+   - `VITE_SUPABASE_PUBLISHABLE_KEY`: the publishable key
+2. Copy `server/.env.example` to a new file `server/.env` and fill in:
+   - `SUPABASE_URL`: the same Project URL
+   - `SUPABASE_SECRET_KEY`: the secret key. It opens every learner's data. It goes in this file only, never in `app/.env`.
+
+Leave the `CAP_` lines empty.
+
+## 6. Check it
+
+In a terminal in the project folder (it needs [uv](https://docs.astral.sh/uv/)):
+
+```
+uv run --project server --locked python supabase/check_project.py
+```
+
+It makes two test users, tries what they may and may not do, and deletes them. It sends no email and prints no key or address, so you can share its output.
+
+The last line should be `ALL PASSED`. A line starting `FAIL` says what is wrong. Right after step 2 it may say the clean-up has not run yet: that is fine, run the check again after the next full hour.
+
+If it says it could not delete the test users, delete the users whose email starts with `check-` in **Authentication > Users**.
+
+The check cannot prove that the email really arrives and its link opens the app. Try that once by signing in to the app.
