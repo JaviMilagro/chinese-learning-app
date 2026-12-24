@@ -616,7 +616,8 @@ def test_the_stub_of_vocab_check_is_true() -> None:
     env = {**os.environ, "MYPYPATH": str(C.ROOT / "scripts"), "PYTHONUTF8": "1",
            "PYTHONPATH": str(C.ROOT / "scripts")}  # fmt: skip
     done = subprocess.run(
-        [sys.executable, "-m", "mypy.stubtest", "vocab_check", "--ignore-missing-stub"],
+        [sys.executable, "-m", "mypy.stubtest", "vocab_check", "vocab_build",
+         "--ignore-missing-stub"],
         env=env, capture_output=True, encoding="utf-8",
     )  # fmt: skip
     assert done.returncode == 0, done.stdout + done.stderr
