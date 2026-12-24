@@ -66,7 +66,7 @@ ListeningReview.dc.html ──► ListeningPlayer.dc.html ("Listen again")
 - **Access rule (`docs/architecture.md`, `docs/account.md` §4):** A learner may practise levels `1 .. highest_unlocked_level`. For the sample learner (`hsk_level = 3`, `highest_unlocked_level = 3`), levels `1–3` are selectable in `LevelPicker` and levels `4–7` appear locked with an unlock hint derived from `highest_unlocked_level`. Tapping a locked level never dead-ends: it opens a calm notice linking to `TestMe.dc.html` (take the HSK N mock) and, for `highest_unlocked_level + 1`, `ProfilePreview.dc.html` (read-only preview).
 
 ### 4.2 Canonical Clip Document (Single Source of Truth)
-In the prototype, all four Listening screens share one master catalogue `LISTENING_CLIPS` in `scripts/units/listening.js` (synced by `scripts/passrule.py`), with helper units `listeningClipById`, `listeningClipIdFrom`, `listeningClipDurationSec`, `listeningClipsForLevel`, `makeTrack`, and `syncTrack`. Entry, Player, Questions, and Review all read the same canonical `ClipDocument` (eliminating per-screen clip copies, drifted fields, and pre-sliced highlight strings). Derived values — level label (`levels.byId(clip.level).label`), exam play count (`levels.exam(clip.level).listenPlays`: 2 for HSK 1–3, 1 for HSK 4–7–9), total duration (`lines[lines.length - 1].endSec`), and question count (`questions.length`) — are computed rather than stored on the clip. Each clip carries `audio`: `{ full, lines: { [lineId]: url } }` when recorded (currently `hsk3-dialogue-cafe`), or `null` when not yet recorded (in which case Player, Questions and Review run silently on their timers without errors):
+In the prototype, all four Listening screens share one master catalogue `LISTENING_CLIPS` in `scripts/units/listening.js` (synced by `scripts/passrule.py`), with helper units `listeningClipById`, `listeningClipIdFrom`, `listeningClipDurationSec`, `listeningClipsForLevel`, `makeTrack`, and `syncTrack`. Entry, Player, Questions, and Review all read the same canonical `ClipDocument` (eliminating per-screen clip copies, drifted fields, and pre-sliced highlight strings). Derived values — level label (`levels.byId(clip.level).label`), exam play count (`levels.exam(clip.level).listenPlays`: 2 for HSK 1–3, 1 for HSK 4–7–9), total duration (`lines[lines.length - 1].endSec`), and question count (`questions.length`) — are computed rather than stored on the clip. Each clip carries `audio`: `{ full, lines: { [lineId]: path } }`; all nine clips are recorded. In `app/` a clip without audio is not shipped. The app's file is `data/content/listening/clips.json` (`docs/contracts/content.md`), which writes `py` / `en` as `pinyin` / `english`:
 
 ```ts
 interface ClipDocument {
@@ -81,8 +81,7 @@ interface ClipDocument {
   titlePinyin: string;
   speakerCount: number;
   speakerSummary: string;         // e.g. "2 speakers · Female & Male"
-  audioUrlNormal: string;         // 1× asset
-  audioUrlSlow?: string;          // optional dedicated 0.75× render (Section 7.5)
+  audio: { full: string; lines: Record<number, string> };   // paths; slow speed is playback rate (Section 7.5)
   lines: Array<{
     id: number;
     speaker: 'A' | 'B' | 'narrator';
@@ -99,6 +98,7 @@ interface ClipDocument {
     examPart: string | null;      // e.g. "HSK 3 · Listening 2", or null for teaching items
     format: 'picture_choice' | 'picture_match' | 'spoken_mcq' | 'tf_not_mentioned' | 'short_answer' | 'teaching_mcq';
     promptZh?: string;            // spoken question "问：…" (audio-only in Exam conditions)
+    spoken?: { src: string; sec: number };  // its recording
     promptEn?: string;            // teaching question text
     options: Array<{ text: string; pinyin?: string; imageUrl?: string }>;
     correct: number;
@@ -120,6 +120,7 @@ All three playback screens (`ListeningPlayer`, `ListeningQuiz`, `ListeningReview
 - All playback timers and audio elements stop and clean up on `componentWillUnmount` / effect cleanup.
 
 ### 4.4 Attempt State & Spaced Repetition (`docs/srs.md`)
+- The clip is a `review_items` row (`kind = 'clip'`); a clip with a row has been completed, one without is unplayed. The attempt itself stays on the device and is not stored.
 - Session tracking records `answers[]`, `missedQuestionIds[]`, `maxTranscriptStageUsed` (`0..3`), `usedSlowSpeed`, and `usedExamConditions`.
 - All scheduling math, next-review intervals, ease updates, and due-date formatting come from the single shared `srs` module (`docs/srs.md`, Next review); Listening only picks the rating:
   - **Again** (also added to `Review missed clips`): 1 or more missed questions.
@@ -308,9 +309,9 @@ Calibrated to GF0025-2021 listening benchmarks (`docs/hsk-curriculum.md` L2) usi
 | **HSK 4** | Natural everyday Putonghua with conversational hesitations, light pauses, and subtle environmental cue where fitting | `stability: 0.55–0.65`, `similarity_boost: 0.75`, `style: 0.20–0.30` | Natural fillers/pauses (`嗯`, brief thinking beats); optional very subtle station/café EQ in post-processing |
 | **HSK 5–9** | Varied speaker ages and registers (interviewer, broadcast anchor, lecturer, panelist); mild regional Mandarin cadence and realistic speech dynamics | `stability: 0.45–0.55`, `similarity_boost: 0.75`, `style: 0.30–0.45` | Authentic discourse markers, occasional self-corrections, implied stance/irony, and mild northern/southern Mandarin cadence (intelligibility kept high) |
 
-### 7.4 Voice Casting & New Lines to Record (Prototype Audio Needs)
+### 7.4 Voice Casting & Recorded Lines
 
-`hsk3-dialogue-cafe` (`在咖啡店`) is **already recorded** (full track + 6 per-line blobs wired in `LISTENING_CLIPS['hsk3-dialogue-cafe'].audio`) and needs **0 new characters**.
+Every line below **is recorded** (`assets/audio/README.md`). The tables stay as the record of what was asked for.
 
 Voice mapping for all new recordings:
 - **Yun** — female, standard Beijing Mandarin (Speaker `A` in dialogues and single-speaker phrases)
@@ -363,7 +364,7 @@ Every new line below is played as a stitched full clip in `ListeningPlayer.dc.ht
 
 ### 7.5 Speed Variants (`1×` and `0.75×`)
 - **Normal (`1×`):** Generated at the level's Table 7.2 `speed` setting.
-- **Slow (`0.75×` — `audio.SLOW_RATE`):** Available in Practice mode on `ListeningPlayer` and `ListeningQuiz` (locked off in Exam conditions). Recommend evaluating a dedicated slower ElevenLabs render (`0.75×` of the level's normal speed) vs. client pitch-preserving `HTMLAudioElement.playbackRate = 0.75` (`preservesPitch = true`). Because lines are stitched with known `startSec`/`endSec` boundaries, **Line** replay and Review per-line replay seek directly within the main file.
+- **Slow (`0.75×` — `audio.SLOW_RATE`):** Available in Practice mode on `ListeningPlayer` and `ListeningQuiz` (locked off in Exam conditions). Played from the `1×` file with pitch-preserving `HTMLAudioElement.playbackRate = 0.75` (`preservesPitch = true`), as in every other section; no slow files are made. Because lines are stitched with known `startSec`/`endSec` boundaries, **Line** replay and Review per-line replay seek directly within the main file.
 
 ---
 
@@ -385,8 +386,6 @@ Every new line below is played as a stitched full clip in `ListeningPlayer.dc.ht
 
 ## 9. Open Questions for the Product Owner
 
-1. **How should `0.75×` slow audio be produced?** Pre-generate a dedicated slower ElevenLabs render for cleaner Mandarin tone prosody (2× one-time generation cost), or use a single `1×` file with client-side pitch-preserving `playbackRate = 0.75`?
-2. **Pinyin tone-sandhi convention:** Transcripts currently follow `data/hsk/2025/` spellings (`búdàn`, `yíyàng`, `yìqǐ`, `búyòng`, `yíhuìr`, `yìdiǎnr`) with neutral tone on grammatical complements (`shuì bu hǎo`, `kànkan`) and lexical tones elsewhere (`yī bēi`). Confirm whether to keep this hybrid convention or apply full spoken tone sandhi (`yì bēi`) throughout.
-3. **Regional Mandarin variety at HSK 5–9 (L3):** Confirm which specific ElevenLabs voice profiles / regional accents (e.g., Beijing erhua, southern Mandarin) should be included in the HSK 5–9 voice pool.
-4. **Impact of transcript hints on SRS rating:** Section 4.4 maps a `3/3` score with English revealed (`Layer 3`) to `Hard` (`1 day` on a new clip, `docs/srs.md`) so the clip returns sooner for a no-transcript listen. Confirm whether `Hard` or `Good` (`2 days`) is preferred when hints were used.
-5. **Exam-conditions gap duration:** Official HSK 1–3 recordings pause roughly 3–8 s between the two plays (`UNVERIFIED` as a fixed rule in `docs/hsk-exam-format.md` §9). Confirm whether 6 s (with a countdown indicator) is the preferred default gap in Exam conditions.
+1. **Pinyin tone-sandhi convention:** Transcripts currently follow `data/hsk/2025/` spellings (`búdàn`, `yíyàng`, `yìqǐ`, `búyòng`, `yíhuìr`, `yìdiǎnr`) with neutral tone on grammatical complements (`shuì bu hǎo`, `kànkan`) and lexical tones elsewhere (`yī bēi`). Confirm whether to keep this hybrid convention or apply full spoken tone sandhi (`yì bēi`) throughout.
+2. **Regional Mandarin variety at HSK 5–9 (L3):** Confirm which specific ElevenLabs voice profiles / regional accents (e.g., Beijing erhua, southern Mandarin) should be included in the HSK 5–9 voice pool.
+3. **Exam-conditions gap duration:** Official HSK 1–3 recordings pause roughly 3–8 s between the two plays (`UNVERIFIED` as a fixed rule in `docs/hsk-exam-format.md` §9). Built as one constant, 6 s with a countdown indicator, until you say otherwise.

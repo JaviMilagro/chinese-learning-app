@@ -38,6 +38,8 @@ Entry lives in `design/TestMe.dc.html` alongside Quick Quiz and HSK Mock, handin
   - `grammarUsed[]`: `{ grammarId, pattern, note }` (only patterns used cleanly, never duplicating `fixes`; behind §6 disclosure `grammarOpen` / `toggleGrammar` / `grammarChevron` / `aria-controls="grammar-panel"`).
   - `practicePhrases[]`: `{ id, word, pinyin, reasonTag, note }` where `reasonTag` maps via shared `REASON_LABELS` (`asr_uncertain: "Speech recognition unsure"`, `used_help: "Used English help"`, `hesitated: "Paused mid-sentence"`; behind §6 disclosure `practiceOpen` / `togglePractice` / `practiceChevron` / `aria-controls="practice-panel"`).
   - `words[]` (`FEEDBACK_WORDS`): `{ word, pinyin, meanings[], level }` (saved words enter Vocabulary SRS as new items, `reps = 0`, keeping their HSK level badge).
+- **Nothing is stored in v1:** no attempt, transcript or score is saved; only the words the learner chooses to save (`source = saved_from_test`). HSK 3 is the only level with content, so it is the only one that opens.
+- **Backend (`docs/contracts/api.md`):** each answer goes to `POST /speaking/transcribe` and the whole attempt to `POST /speaking/feedback`. ElevenLabs Scribe v3 transcribes. Before the section is built, it is tried on real learner recordings: it must report mistakes as they were said, not correct them.
 - **Privacy invariant:** Live ASR streams transcripts into the in-memory session object; raw microphone PCM/audio buffers are discarded immediately after transcription and never persisted.
 
 ---

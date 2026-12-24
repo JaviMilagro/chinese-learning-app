@@ -351,7 +351,7 @@ Also offer a **"Mini mock"** that keeps every part and its question type but tak
 8. **Results layout**: the top section mirrors the real score report (Listening / Reading / Writing / Total, pass line). The app's teaching layer goes below it: per-part accuracy, i.e. "Listening part 2: 6/10", which maps directly to question types, then missed items and Send to Review.
 9. **Timing presets**: full mock = official section times (§12.1). Mini mock = proportional. Paper mode can add the 3/5-minute answer-transfer pause after listening; internet mode skips it.
 10. **Delivery mode toggle (optional)**: "Paper" = handwrite characters on canvas; "Computer" = type with pinyin IME. Both are realistic for 2026 candidates.
-11. **Speaking**: HSK Speaking 3–6 is a separate test. Leave it out of Test Me for now, or hand it to Talk To Me with the §8.4 timings (listen & repeat/retell, picture description, two questions, prep timers, 60/100 pass).
+11. **Speaking**: HSK Speaking 3–6 is a separate test. It is its own mode in Test Me (`docs/test-me-speaking.md`), with the §8.4 timings (listen & repeat/retell, picture description, two questions, prep timers, 60/100 pass).
 12. **Levels**: add HSK 7–9 as a level once content exists. The word data already has it.
 
 ### 12.4 Gap list: what `design/TestMe*.dc.html` does today vs the real exam

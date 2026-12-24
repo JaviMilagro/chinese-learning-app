@@ -121,6 +121,7 @@ All next-review dates are computed by `srs.schedule(state, rating, now)` from `d
 ### 5.3 Skip-Trace Graduation & Session Selection Priority
 
 - **Skip-Trace for mastered characters**: Once mastered (`intervalDays >= 21`), scheduled reviews may go straight to **Recall** (`WritingRecall`). Rating `Again` or `Hard` returns the character to the full **Trace → Recall** pair.
+- **Characters added from Test Me** (`Add to Writing`, `docs/test-me.md` §5.4): a `review_items` row with `source = saved_from_test` and no rating yet. It appears first in **Review mistakes** until its first rating, even when the character is above the learner's level.
 - **Random session selection priority** (5 / 10 / 20 characters from `handwriteLevel <= selectedLevel`):
   1. Overdue handwriting characters at the selected level (most overdue first, up to 60% of the session).
   2. Unseen (`new`) handwriting characters at the selected level (at HSK 1, prioritizing the 95 characters appearing in HSK 1 words before the 5 from HSK 2 words).
@@ -144,7 +145,7 @@ All next-review dates are computed by `srs.schedule(state, rating, now)` from `d
    - **Production Hanzi Writer integration**: install `hanzi-writer` from npm at a pinned version (no `/_blob/` script tag, no boot polling); `strokes.load(char)` fetches `/strokes/${encodeURIComponent(char)}.json`, caches it in a `Map`, and serves it via `charDataLoader`. The PWA service worker caches `/strokes/*` cache-first for full offline writing. Stroke counts are always `data.strokes.length`.
 4. **Grammar & sentences (`data/hsk/2025/grammar.json`, `hsk1.json`…`hsk7-9.json`)**:
    - Recall gap sentences and `WritingSentence` prompts use only words from levels `1..N`, with at least one level-`N` word.
-   - AI feedback on `WritingSentence` runs through FastAPI (`POST /exercises/writing-check`), never calling an LLM directly from the client, and cites verified `grammar.json` IDs.
+   - AI feedback on `WritingSentence` runs through FastAPI (`POST /writing/check`, `docs/contracts/api.md`; the sentence is not stored), never calling an LLM directly from the client, and cites verified `grammar.json` IDs.
 5. **Component & look-alike tables (W4)**:
    - Curated radical/component groups (derived from `radStrokes` / Kangxi radicals) and `形近字` contrast pairs restricted to `handwriteLevel <= level` for HSK 1–4.
 
@@ -157,7 +158,7 @@ All next-review dates are computed by `srs.schedule(state, rating, now)` from `d
 | `WritingReview` | `dueMistakes[]` (`status === 'mistake'`), `scheduled[]` sorted by `due_at`, computed intervals via `lib/srs` | `review_items` (`kind = 'character'`) + `lib/srs` |
 | `WritingTrace` | Queue (`index`, `total`), character record (`char`, `pinyin`, `meaning`, level-filtered `example`), `strokes.load(char)`, live `traceMistakes`, `traceAutoHints`, `traceAnimationUsed` | Session store + `lib/strokes` + `lib/characters` |
 | `WritingRecall` | Queue (`index`, `total`), exam-shaped gap sentence (words `1..N`, pinyin on gap only at HSK 3), `strokes.load(char)`, cumulative `recallMistakes`, `recallGaveUp`, `traceNeededHelp`, computed `writingRating` & `srs.schedule` | Session store + `lib/strokes` + `lib/srs` |
-| `WritingSentence` | Photo/scene asset, target level-`N` word, learner input text, FastAPI AI feedback payload (`estimatedVerdict`, `summary`, `pinyin`, `grammarIds[]` in data, plain `grammar` pattern for UI, `modelSentence`) | `data/hsk/2025/` + FastAPI `/exercises/writing-check` |
+| `WritingSentence` | Photo/scene asset, target level-`N` word, learner input text, FastAPI AI feedback payload (`estimatedVerdict`, `summary`, `pinyin`, `grammarIds[]` in data, plain `grammar` pattern for UI, `modelSentence`) | `data/content/writing/sentences.json` + FastAPI `/writing/check` |
 | `WritingSummary` | Completed session records with raw Trace + Recall signals, computed ratings & intervals via `lib/srs` | Completed session payload + `lib/srs` |
 
 ### 6.3 Prototype Session Handoff & Shared Units (`scripts/units/writing.js`)
@@ -176,7 +177,7 @@ All shared Writing tables and helpers live once in **`scripts/units/writing.js`*
 
 ## 7. Adaptation to HSK Level & Level Rules
 
-The learner can practise their current `hsk_level` and any level below it (`1..highest_unlocked_level`, `docs/architecture.md`). In the sample state (`hsk_level = 3`, `highest_unlocked_level = 3`), **HSK 1–3** are selectable and **HSK 4–7** appear locked (*"Pass the HSK 3 mock to unlock"* with a link to `TestMe.dc.html`).
+The learner can practise every level up to `highest_unlocked_level` that has content (`docs/architecture.md`, Level rules). In the sample state (`hsk_level = 3`, `highest_unlocked_level = 3`), **HSK 1–3** are selectable and **HSK 4–7** appear locked (*"Pass the HSK 3 mock to unlock"* with a link to `TestMe.dc.html`).
 
 - **HSK 1 (W2)**: Labelled **"Starter 100 (shared with HSK 2)"**, Trace-first, defaults to 5 characters (`学` preview/default; 15 handwriting + 2 recognition-only prototype characters in `WritingChoose`; HSK 1 due mistakes `写`, `说`; optional HSK 1 sentence practice with pinyin on prompts: `喜欢`, `天气`).
 - **HSK 2 (W2, W4)**: Full 100-character handwriting pool (`handwriteLevel: 2`; `比` preview/default; 16 handwriting + 2 recognition-only prototype characters in `WritingChoose`, sharing 10 characters with HSK 1; components & `形近字` train HSK 2 Writing 1; Recall prompts show pinyin above all printed Chinese mirroring HSK 2 · Writing 2; HSK 2 due mistakes `地`, `过`; optional HSK 2 sentence practice with pinyin on prompts: `一起`, `因为`).
@@ -200,7 +201,9 @@ All audio is pre-generated via the product owner's **ElevenLabs** account (no TT
 | `选` | Yun | `WritingTrace` |
 | `请选择一个地方。` | Yun | `WritingRecall` (used by `选` and `择`) |
 
-### 8.2 New Prototype Lines to Record (HSK 1–3)
+### 8.2 Recorded Lines (HSK 1–3)
+
+Every line below **is recorded** (`assets/audio/README.md`, round 9). The tables stay as the record of what was asked for.
 
 Voice: **Yun** (female, standard Beijing Mandarin) at `1×` (slow `0.75×` is played client-side via `playbackRate` with `preservesPitch = true`).
 
@@ -278,7 +281,7 @@ Voice: **Yun** (female, standard Beijing Mandarin) at `1×` (slow `0.75×` is pl
 | `请给我一张纸。` | 纸 | Yun | `WritingRecall` | 6 |
 | `这里环境很好。` | 环, 境 | Yun | `WritingRecall` | 6 |
 
-**Total new audio to record:** **64 lines** — **156 Chinese characters** (177 characters including sentence-ending `。`/`？`), within the 180-character budget.
+**Total:** **64 lines** — **156 Chinese characters** (177 characters including sentence-ending `。`/`？`), within the 180-character budget.
 
 - **No real-time TTS required** for Writing — the character list is finite and deterministic, enabling instant offline playback.
 - **Polyphonic characters (`多音字 · duōyīnzì`)**: Pre-generation must pass pinyin/context hints and verify polyphonic characters manually (e.g. `地` *de* vs *dì*; `长` *cháng* in `长` [HSK 2] vs *zhǎng* in `长大 · zhǎngdà` [HSK 3]; `好` *hǎo* vs *hào*; `为` *wèi* vs *wéi*; `看` *kàn* vs *kān*).
@@ -305,8 +308,8 @@ Voice: **Yun** (female, standard Beijing Mandarin) at `1×` (slow `0.75×` is pl
 
 ## 10. Open Questions for the Product Owner
 
-1. **Curated short meanings for bound handwriting characters (`D5` / `H1`)**: 389 of the 1,200 handwriting characters in `data/hsk/2025/characters.json` have empty `readings` because they are not standalone HSK words (e.g. `目 · mù`, `爸 · bà`, `儿 · ér`), and CC-CEDICT glosses for others are long. Should we generate a curated `shortMeaning` + primary `pinyin` table for all 1,200 handwriting characters in `data/hsk/2025/` before building Writing?
-2. **Simplified-only vs Traditional option**: `data/strokes/` contains both simplified and traditional characters (9,574 files), while the HSK 2025 syllabus is Simplified-only (`VERIFIED`). Keep Writing Simplified-only for v1?
+1. **Curated short meanings for bound handwriting characters (`D5` / `H1`)**: 389 of the 1,200 handwriting characters in `data/hsk/2025/characters.json` have empty `readings` because they are not standalone HSK words (e.g. `目 · mù`, `爸 · bà`, `儿 · ér`), and CC-CEDICT glosses for others are long. **Decided for v1:** the Content agent writes one card for each of the 250 HSK 1–3 handwriting characters (`docs/contracts/content.md`; 48 of them have no reading). HSK 4 and above wait for their content.
+2. **Simplified-only vs Traditional option**: `data/strokes/` contains both simplified and traditional characters (9,574 files), while the HSK 2025 syllabus is Simplified-only (`VERIFIED`). **Decided for v1:** Simplified only.
 3. **Hanzi Writer stroke `leniency` by level**: Should HSK 1–2 use a slightly higher Hanzi Writer `leniency` (e.g. `1.2`) on small phone screens and tighten toward `1.0` at HSK 3+?
 4. **Audio scope on Trace/Recall**: Should the normal speaker button play just the single character (`xuǎn`), or the character followed by its example compound (`xuǎn · xuǎnzé`)?
-5. **AI sentence-check cadence (`WritingSentence`)**: Should learners get unlimited free AI checks on `WritingSentence`, or a daily cap per account to bound LLM API costs?
+5. **AI sentence-check cadence (`WritingSentence`)**: Should learners get unlimited free AI checks on `WritingSentence`, or a daily cap per account to bound LLM API costs? **Decided:** a daily cap (`docs/contracts/api.md`, Caps).
