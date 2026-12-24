@@ -226,7 +226,7 @@
 日 | rì | sun, day | 星期日 | 星期_我看书。 | Xīngqīrì wǒ kàn shū. | On Sunday I read books.
 口 | kǒu | mouth, measure word | 八口人=bā kǒu rén | 我家有八_人。 | Wǒ jiā yǒu bā kǒu rén. | There are eight people in my family.
 叫 | jiào | call, be called | 叫什么=jiào shénme | 你_什么名字？
-可 | kě | may, can | 可以 | 我_以叫他吗？ | Wǒ kěyǐ jiào tā ma? | May I call him?
+可 | kě | may, can | 可以 | 我_以叫他吗？ | Wǒ kěyǐ jiào tā ma? | May I address him like that?
 女 | nǚ | female, woman | 女儿 | _儿几岁了？ | Nǚ'ér jǐ suì le? | How old is your daughter?
 家 | jiā | home, family | 家人 | 我_有八口人。 | Wǒ jiā yǒu bā kǒu rén. | There are eight people in my family.
 字 | zì | character | 汉字 | 我学写汉_。 | Wǒ xué xiě Hànzì. | I am learning to write Chinese characters.
