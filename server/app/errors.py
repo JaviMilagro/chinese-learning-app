@@ -48,6 +48,16 @@ class ApiError(Exception):
         self.resets_at = resets_at
 
 
+class ProviderError(ApiError):
+    """The provider did not do the work: no connection, 429 or 5xx. A reservation in progress is given back.
+
+    A refusal or a reply that breaks the schema was paid for, so a service raises something else for it.
+    """
+
+    def __init__(self) -> None:
+        super().__init__(Code.PROVIDER_UNAVAILABLE)
+
+
 def error_response(code: Code, resets_at: datetime | None = None) -> JSONResponse:
     status, message = ERRORS[code]
     error = {"code": code.value, "message": message}

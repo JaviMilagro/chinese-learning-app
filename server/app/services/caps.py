@@ -1,0 +1,78 @@
+"""The daily caps of docs/contracts/api.md, rule 4: reserve before a paid call, give back what was not used.
+
+The database counts, so parallel requests cannot pass a cap together.
+"""
+
+import logging
+from collections.abc import Iterator
+from contextlib import contextmanager
+from dataclasses import dataclass
+from datetime import UTC, date, datetime, time, timedelta
+from enum import StrEnum
+from uuid import UUID
+
+from app.errors import ApiError, Code, ProviderError
+from app.services.supabase import Supabase
+from app.settings import Settings
+
+log = logging.getLogger("app")
+
+
+class Feature(StrEnum):
+    TALK_SECONDS = "talk_seconds"
+    WRITING_CHECK = "writing_check"
+    MOCK_MARKING = "mock_marking"
+    SPEAKING_FEEDBACK = "speaking_feedback"
+    TTS_CHARACTERS = "tts_characters"
+
+
+@dataclass
+class Reservation:
+    user: UUID
+    feature: Feature
+    units: int
+    # The UTC day the units were booked to. A call that finishes later must give back to this day.
+    day: date
+    returned: int = 0
+
+
+def reserve(db: Supabase, settings: Settings, user: UUID, feature: Feature, units: int) -> Reservation:
+    cap: int = getattr(settings, f"cap_{feature}")
+    day = db.rpc("reserve_ai", p_user=str(user), p_feature=feature, p_units=units, p_cap=cap)
+    if day is None:
+        tomorrow = datetime.now(UTC).date() + timedelta(days=1)
+        raise ApiError(Code.CAP_REACHED, resets_at=datetime.combine(tomorrow, time(), UTC))
+    return Reservation(user, feature, units, date.fromisoformat(day))
+
+
+def give_back(db: Supabase, reservation: Reservation, units: int) -> None:
+    """Returns unused units. Never more in all than were reserved, however often it is called."""
+    units = min(units, reservation.units - reservation.returned)
+    if units > 0:
+        # Counted first: if the answer is lost, the units may be back already and must not come back again.
+        reservation.returned += units
+        db.rpc(
+            "return_ai",
+            p_user=str(reservation.user),
+            p_feature=reservation.feature,
+            p_units=units,
+            p_day=reservation.day.isoformat(),
+        )
+
+
+@contextmanager
+def reserved(db: Supabase, settings: Settings, user: UUID, feature: Feature, units: int) -> Iterator[Reservation]:
+    """Around one paid call: if the provider did not do the work (ProviderError), all the units come back.
+
+    Any other failure, such as a refusal or a reply that breaks the schema, was paid for and keeps them.
+    """
+    reservation = reserve(db, settings, user, feature, units)
+    try:
+        yield reservation
+    except ProviderError:
+        try:
+            give_back(db, reservation, reservation.units)
+        except Exception as exc:
+            # The learner is still told to try again; the units stay used.
+            log.error("units not returned %s %s %s", feature, units, type(exc).__name__)
+        raise
