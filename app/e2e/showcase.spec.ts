@@ -8,6 +8,8 @@ const PAGES = [
   { query: "", role: "button", name: "Start review", stops: 8 },
   { query: "?writing", role: "heading", name: "Trace", stops: 3 },
   { query: "?long", role: "heading", name: /^Pneumono/, stops: 10 },
+  { query: "?parts", role: "button", name: /^Listen: 学习/, stops: 14 },
+  { query: "?parts-long", role: "button", name: /不好意思/, stops: 14 },
 ] as const;
 const CONTROLS = "a[href], button, input, select, textarea, [role=tab]";
 
@@ -33,12 +35,16 @@ const doubleText = (page: Page) =>
 const spilling = (page: Page) =>
   page.evaluate(() =>
     Array.from(
-      document.querySelectorAll<HTMLElement>("button, h1, h2, [role=tab] span"),
+      document.querySelectorAll<HTMLElement>(
+        "button, select, h1, h2, [role=tab] span, span[class]:not([aria-hidden], [role=status])",
+      ),
     )
       .filter((element) => {
         const { left, right } = element.getBoundingClientRect();
+        // An inline box has no width of its own to spill from.
+        const inline = getComputedStyle(element).display === "inline";
         return (
-          element.scrollWidth > element.clientWidth + 1 ||
+          (!inline && element.scrollWidth > element.clientWidth + 1) ||
           left < 0 ||
           right > document.documentElement.clientWidth
         );
@@ -49,7 +55,7 @@ const spilling = (page: Page) =>
 // Controls and titles that lie over one another.
 const overlapping = (page: Page) =>
   page.evaluate(() => {
-    const all = Array.from(document.querySelectorAll("button, h1, h2"));
+    const all = Array.from(document.querySelectorAll("button, select, h1, h2"));
     return all.flatMap((a, i) =>
       all.slice(i + 1).flatMap((b) => {
         const one = a.getBoundingClientRect();
@@ -203,4 +209,127 @@ test("forced colours keep the selected tab and the progress bar", async ({
     ];
   });
   expect(track).toEqual(["solid", false]);
+});
+
+test("a quiz is answered with the keyboard, and stays marked", async ({
+  page,
+}) => {
+  await open(page, PAGES[3]);
+  const wrong = page.getByRole("button", { name: /^B / });
+  await wrong.focus();
+  // Arrows and shortcuts pick nothing.
+  for (const key of ["ArrowDown", "ArrowUp", "Control+b", "Alt+b"])
+    await page.keyboard.press(key);
+  await expect(wrong).toHaveAttribute("aria-pressed", "false");
+  await page.keyboard.press("Enter");
+  await expect(wrong).toHaveAccessibleName(/Wrong$/);
+  await expect(wrong).toBeFocused();
+  await expect(page.getByRole("button", { name: /^A / })).toHaveAccessibleName(
+    /Correct$/,
+  );
+});
+
+test("an audio button plays, or says that it could not", async ({ page }) => {
+  await open(page, PAGES[3]);
+  const listen = page.getByRole("button", { name: /^Listen:/ });
+  await listen.press("Space");
+  await expect(
+    page.getByRole("button", { name: /^Playing…:/ }),
+  ).toHaveAttribute("aria-pressed", "true");
+  await page.getByRole("button", { name: /Slow:/ }).press("Enter");
+  await expect(
+    page.getByRole("button", { name: /could not play/ }),
+  ).toBeVisible();
+});
+
+test("forced colours keep a picked and a playing button apart", async ({
+  page,
+}) => {
+  await page.emulateMedia({ forcedColors: "active" });
+  await open(page, PAGES[3]);
+  const answer = page.getByRole("button", { name: /^B / });
+  const border = () =>
+    answer.evaluate((e) => getComputedStyle(e).borderTopWidth);
+  const before = await border();
+  await answer.click();
+  expect(await border()).not.toBe(before);
+});
+
+for (const larger of [false, true]) {
+  test(`the open level list stays on a 320 px screen${larger ? ", doubled" : ""}`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 320, height: 720 });
+    await open(page, PAGES[3]);
+    await page.getByRole("button", { name: /^HSK level/ }).press("Enter");
+    if (larger) await doubleText(page);
+    const rows = page.getByRole("listitem").getByRole("button");
+    await expect(rows).toHaveCount(7);
+    for (const row of await rows.all()) {
+      await expect(row).toHaveAccessibleName(/^HSK/);
+      // Rows further down are reached by scrolling the list.
+      await row.scrollIntoViewIfNeeded();
+      const box = await row.boundingBox();
+      expect(box?.height).toBeGreaterThanOrEqual(44);
+      expect(box?.x).toBeGreaterThanOrEqual(0);
+      expect((box?.x ?? 0) + (box?.width ?? 0)).toBeLessThanOrEqual(320);
+      await expect(row).toBeInViewport({ ratio: 0.9 });
+    }
+    expect(await spilling(page)).toEqual([]);
+  });
+}
+
+test("a locked level is reported, and Escape closes the list", async ({
+  page,
+}) => {
+  await open(page, PAGES[3]);
+  const opener = page.getByRole("button", { name: /^HSK level/ });
+  await opener.press("Space");
+  await page.keyboard.press("Escape");
+  await expect(opener).toHaveAttribute("aria-expanded", "false");
+  await expect(opener).toBeFocused();
+  await opener.click();
+  await page.getByRole("button", { name: /^HSK 3/ }).click();
+  await expect(
+    page.getByRole("status").filter({ hasText: "to unlock HSK 3" }),
+  ).toBeVisible();
+  await expect(opener).toBeFocused();
+  await opener.click();
+  // A tap on the page itself.
+  await page.mouse.click(5, 700);
+  await expect(opener).toHaveAttribute("aria-expanded", "false");
+});
+
+// From near the bottom of a small screen the list opens where its rows fit.
+for (const down of [0, 420]) {
+  test(`every level is reached from ${String(down)} px down`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 320, height: 568 });
+    await open(page, PAGES[3]);
+    const opener = page.getByRole("button", { name: /^HSK level/ });
+    await opener.evaluate((button, margin) => {
+      button.style.marginTop = `${String(margin)}px`;
+    }, down);
+    await opener.press("Enter");
+    const list = await page.getByRole("list").boundingBox();
+    expect(list?.y).toBeGreaterThanOrEqual(0);
+    expect((list?.y ?? 0) + (list?.height ?? 0)).toBeLessThanOrEqual(568);
+    for (const row of await page.getByRole("listitem").all()) {
+      await row.scrollIntoViewIfNeeded();
+      await expect(row).toBeInViewport({ ratio: 0.9 });
+    }
+  });
+}
+
+// The shared pill and each button's own rules come from two stylesheets.
+test("a list row's audio button has no outline, the compact slow one has", async ({
+  page,
+}) => {
+  await page.goto("/showcase.html?parts");
+  const clear = "rgba(0, 0, 0, 0)";
+  const row = page.getByRole("button", { name: "Play 学习" });
+  await expect(row).toHaveCSS("border-top-color", clear);
+  const slow = page.getByRole("button", { name: "Play slowly 学习" });
+  await expect(slow).not.toHaveCSS("border-top-color", clear);
 });

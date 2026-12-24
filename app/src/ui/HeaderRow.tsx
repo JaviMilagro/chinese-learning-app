@@ -24,7 +24,13 @@ export function HeaderRow({
         aria-label={backLabel}
         onClick={onBack}
       >
-        <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24">
+        <svg
+          aria-hidden="true"
+          width="20"
+          height="20"
+          viewBox="0 0 24 24"
+          className={styles.chevron}
+        >
           <path d="M15 5l-7 7 7 7" />
         </svg>
       </button>
