@@ -64,6 +64,75 @@ def js(v):
     raise TypeError(v)
 
 
+# docs/vocabulary.md 3.5: the measure words named there, by the level that adds them. A test compares
+# this with the document. Levels above 3 have no cards, so their lists are not needed here.
+NAMED_MEASURE_WORDS = {
+    1: '本 个 家 口 块 件 只 元 杯 日 号 岁 点 分 年 天',
+    2: '条 位 间 名 包 次',
+    3: '把 双 张 种 层 封 页 辆 节 所 班 段 头 句 公斤 斤 角 毛 刻 米 碗 盘 口 回 遍 声 瓶',
+}
+
+
+def measure_word_level(word):
+    """The level from which a measure word may show: its level in the word lists, or the level of 3.5
+    that names it, whichever is lower. The level of its character alone does not count."""
+    listed = [level for level, _ in V.WORDS.get(word, [])]
+    named = [level for level, words in NAMED_MEASURE_WORDS.items() if word in words.split()]
+    return min(listed + named, default=9)
+
+
+def measure_word_drop(word, src):
+    """Why the source card's measure word is not shown, or None when it is."""
+    if measure_word_level(word) > src['level']:
+        return "above the card's level"
+    if 'noun' not in src.get('pos', '') and 'measure' not in src.get('pos', ''):
+        return 'the card is not a noun'  # 次 after a verb is a verbal measure
+    return None
+
+
+def measure_word_pinyin(word, catalog):
+    """The pinyin of the word's own card (the lowest level that has it), or the one reading of a
+    character that has no card (杯)."""
+    for lv in (1, 2, 3):
+        for c in catalog[lv]:
+            if c['word'] == word and not c.get('newSenseAt'):
+                return c['pinyin']
+    readings = sorted(V.CHARS.get(word, (0, set()))[1])
+    if len(readings) != 1:
+        raise SystemExit('measure word %s has no card and no single reading to take its pinyin from' % word)
+    return readings[0]
+
+
+def load_sources():
+    """The source cards of data/vocab_gen/: the generated and the hand-made base cards by
+    (word, level), and the later-sense cards by the level that teaches them."""
+    existing = json.load(open(os.path.join(GEN, 'existing.json'), encoding='utf-8'))
+    made = {}
+    for f in sorted(glob.glob(os.path.join(GEN, 'out', '*.json'))):
+        for c in json.load(open(f, encoding='utf-8')):
+            made.setdefault((c['word'], c['level']), c)
+    hand, senses = {}, {1: [], 2: [], 3: []}
+    for c in existing:
+        if c.get('newSenseAt'):
+            senses[c['newSenseAt']].append(c)
+            continue
+        key = (c['word'], c['level'])
+        if key in hand:
+            raise SystemExit('two hand-made base cards for %s (HSK %d): give one a newSenseAt' % key)
+        hand[key] = c
+    return made, hand, senses
+
+
+def recorded_clips(known=None):
+    """Recorded text -> clip id of round 11 (the first by id), of the ids in `known` if given."""
+    manifest = json.load(open(os.path.join(R11, 'manifest.json'), encoding='utf-8'))
+    clips = {}
+    for cid in sorted(manifest):
+        if known is None or cid in known:
+            clips.setdefault(manifest[cid], cid)
+    return clips
+
+
 def sentence(c):
     return c['exBefore'] + c['word'] + c['exAfter']
 
@@ -107,20 +176,7 @@ def separable_verbs():
 
 
 def build(text):
-    existing = json.load(open(os.path.join(GEN, 'existing.json'), encoding='utf-8'))
-    made = {}
-    for f in sorted(glob.glob(os.path.join(GEN, 'out', '*.json'))):
-        for c in json.load(open(f, encoding='utf-8')):
-            made.setdefault((c['word'], c['level']), c)
-    hand, senses = {}, {1: [], 2: [], 3: []}
-    for c in existing:
-        if c.get('newSenseAt'):
-            senses[c['newSenseAt']].append(c)
-            continue
-        key = (c['word'], c['level'])
-        if key in hand:
-            raise SystemExit('two hand-made base cards for %s (HSK %d): give one a newSenseAt' % key)
-        hand[key] = c
+    made, hand, senses = load_sources()
     sep = separable_verbs()
     refs = deck_refs(text)
     review = {tuple(r) for r in refs['review']}
@@ -158,15 +214,13 @@ def build(text):
 
 def card_from(src, lv, sep, review, hand):
     card = {k: src[k] for k in FIELDS if k in src}
-    card['measureWords'] = [m for m in src.get('measureWords', []) if V.word_level(m) <= src['level']]
+    card['measureWords'] = [m for m in src.get('measureWords', []) if not measure_word_drop(m, src)]
     say = src.get('wordSay') or SAY_PARTICLES.get(src['word'])
     if say and say != src['word']:
         bad = V.say_errors(say, src['word'], src['level'])
         if bad:
             raise SystemExit('%s (HSK %d): %s' % (src['word'], src['level'], '; '.join(bad)))
         card['say'] = say
-    if 'noun' not in src.get('pos', '') and 'measure' not in src.get('pos', ''):
-        card['measureWords'] = []  # 次 after a verb is a verbal measure, not the noun's classifier
     if src['word'] in sep and src['level'] == lv and not src.get('newSenseAt'):
         gid, kind = sep[src['word']]
         a, b = src['word']
@@ -218,12 +272,8 @@ def audio_maps(text, catalog, refs):
     body = text[text.index(head) + len(head):text.index('\n// @unit ', text.index(head))]
     hand_part = body.split('// ---- ')[0]
     hand = dict(re.findall(r"^  '((?:[^'\\]|\\.)*)': '(/_blob/[0-9a-f]{32})'", hand_part, re.M))
-    manifest = json.load(open(os.path.join(R11, 'manifest.json'), encoding='utf-8'))
     blobs = json.load(open(os.path.join(R11, 'blobmap.json'), encoding='utf-8'))
-    clip = {}
-    for cid in sorted(manifest):
-        if cid in blobs:
-            clip.setdefault(manifest[cid], blobs[cid])
+    clip = {t: blobs[cid] for t, cid in recorded_clips(blobs).items()}
     needed = []
     for lv in (1, 2, 3):
         for c in catalog[lv]:
@@ -263,16 +313,7 @@ def apply(text, catalog, refs):
         'VOCAB_DECK_CARDS', 'The cards the learn, review, quiz and Saved decks name, for the screens that show only those (%s).' % MARK, deck))
     # measure-word pinyin from each measure word's own card (the lowest level that has it)
     mws = sorted({m for lv in catalog for c in catalog[lv] for m in c['measureWords']})
-    pin = {}
-    for m in mws:
-        own = next((c for lv in (1, 2, 3) for c in catalog[lv] if c['word'] == m and not c.get('newSenseAt')), None)
-        readings = sorted(V.CHARS.get(m, (0, set()))[1])
-        if own:
-            pin[m] = own['pinyin']
-        elif len(readings) == 1:
-            pin[m] = readings[0]  # not an HSK 1-3 word on its own (杯): the character's only reading
-        else:
-            raise SystemExit('measure word %s has no card and no single reading to take its pinyin from' % m)
+    pin = {m: measure_word_pinyin(m, catalog) for m in mws}
     text = replace_unit(text, 'VOCAB_MW_PINYIN', render_map('VOCAB_MW_PINYIN', 'Pinyin of every measure word in use (%s).' % MARK, sorted(pin.items())))
     # progress counts, cumulative over HSK 1..N; total counts each word once (not its later-sense cards)
     m = l = t = 0

@@ -5,6 +5,7 @@ from typing import Any
 HAN: re.Pattern[str]
 WORDS: dict[str, list[tuple[int, str]]]
 LISTS: dict[int, list[dict[str, Any]]]
+CHARS: dict[str, tuple[int | None, set[str]]]
 CHARACTERS: list[dict[str, Any]]
 
 def segment(text: str) -> list[str]: ...
