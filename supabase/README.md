@@ -34,8 +34,10 @@ Each should end with "Success". If you see an error, stop and report its text. R
    - **Phone** and every other provider: off. Google is added before release.
 2. **Authentication > URL Configuration**:
    - **Site URL**: `http://localhost:5173`
-   - **Redirect URLs**, add both: `http://localhost:5173/sign-in` and `http://localhost:4173/sign-in`
+   - **Redirect URLs**, add both, with the two stars: `http://localhost:5173/sign-in**` and `http://localhost:4173/sign-in**`. The stars let through what the app adds after the address (`?sb_flow_id=...`).
 3. **Authentication > Email Templates**: change nothing. The app is built for the default templates.
+
+When the app is put online, **Site URL** becomes its address. That is a later step.
 
 ## 4. What the free plan limits
 

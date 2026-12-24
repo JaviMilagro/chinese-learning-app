@@ -84,7 +84,7 @@ class Project:
         if path == "admin/generate_link":
             assert secret
             wanted = request.url.params["redirect_to"]
-            allowed = wanted if wanted in self.redirects else "https://site.example"
+            allowed = wanted if wanted.split("?")[0] in self.redirects else "https://site.example"
             return httpx2.Response(200, json={"hashed_token": body["email"], "redirect_to": allowed})
         assert path == "verify"
         claims = {"iss": f"{URL}/auth/v1", "aud": "authenticated", "exp": int(time.time()) + 600}

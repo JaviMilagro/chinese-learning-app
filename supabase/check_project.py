@@ -147,7 +147,9 @@ class Check:
 
     def redirects(self, email: str) -> None:
         for address in REDIRECTS:
-            expect(self.link(email, address)["redirect_to"] == address, f"add {address} to the Redirect URLs")
+            # supabase-js adds a query like this one when the app asks for a link.
+            asked = f"{address}?sb_flow_id=check"
+            expect(self.link(email, asked)["redirect_to"] == asked, f"add {address}** to the Redirect URLs")
 
     def sign_in(self, email: str) -> str:
         body = {"type": "email", "token_hash": self.link(email, REDIRECTS[0])["hashed_token"]}
