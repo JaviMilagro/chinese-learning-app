@@ -21,6 +21,21 @@ Standing instructions for the agent or bot that runs the build in `docs/build-pl
 
 **Waking up.** Workers wake you when they report. For each open pull request use `orca automations watch-pr`. While a phase is running, keep one check every 4 hours for stalled work, and remove it when you stop. Never poll.
 
+## Images and visual design
+
+**Antigravity makes them, not Claude.** It has Nano Banana, an image model; Claude has none, and its hand-drawn SVG is worse. This covers exam and practice pictures, illustrations, backgrounds and decorative art, and the look of any screen or component that has no prototype. Claude builders write the code and place the finished files.
+
+**These stay in code:** simple interface icons, the voice orb's animation, and anything that must be exactly right: characters, strokes, components and pinyin, which come from `data/strokes/` and the content files. No generated picture contains text.
+
+How to run it (tried on 24 Dec 2026, `agy` 1.6.3):
+
+1. Run `agy -p "<brief>" --mode accept-edits --output-format json`. Ask for the `image-generator` subagent by name: it is the only one with Nano Banana.
+2. The command returns **before** the picture exists, with exit code 0. That is not success. Take `conversation_id` from the reply and wait for the new `.jpg` in `~/.gemini/antigravity-cli/brain/<conversation_id>/`.
+3. Copy the file into `assets/images/` yourself. Antigravity's own copy step needs a permission it cannot ask for; do not turn its permission checks off.
+4. Open every picture and look at it before using it: right subject, nothing cut off, no stray marks or text, same style as the approved set, and only one possible answer.
+
+Approve the style once: show the owner a set of six before making the rest. Images use the owner's Antigravity allowance (`agy usage`). When it runs out, wait for it to reset. Never buy more, and never fall back to Claude drawings.
+
 ## Merge gate
 
 The owner asks you to merge every pull request that meets all of these, without asking each time:
@@ -43,7 +58,7 @@ Everything the specs already answer, and anything small that is cheap to undo. F
 
 Ask once, with a recommendation, and carry on with work that does not depend on the answer.
 
-- **Money. The spending limit is €0**: no paid service, plan, credit or generated audio or image until the owner sets a budget here.
+- **Money. The spending limit is €0**: no paid service, plan, credit or generated audio until the owner sets a budget here. Images within the existing Antigravity allowance are fine.
 - Accounts, sign-ins and keys that only the owner can create.
 - Deleting data, a database, a branch with unmerged work, or anything outside this repository.
 - Deploying the app, or making it public in any way.

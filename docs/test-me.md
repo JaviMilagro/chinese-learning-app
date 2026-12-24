@@ -440,4 +440,4 @@ Every line below **is recorded**, without the question number (`第十六题，`
 
 1. **HSK 2 W1 (missing component) & HSK 2–3 computer-based handwriting:** Official documentation does not specify how HSK 2 W1 or HSK 2 W2 / HSK 3 W1 behave on iBT computer exams (marked `UNVERIFIED` in `docs/hsk-exam-format.md`). Our design offers a Paper (canvas) vs. Computer (IME) toggle — should we keep both options or make canvas handwriting the default for HSK 2–3 mocks so learners actually test character production? Built with both and Paper as the default, as in the prototype, until you say otherwise.
 
-Decided on 24 Dec 2026 (`docs/build-plan.md`, Decisions): two full mocks and one mini mock per level, flat SVG illustrations for the exam pictures, and Claude Opus 5.6 for marking, within the daily caps.
+Decided on 24 Dec 2026 (`docs/build-plan.md`, Decisions): two full mocks and one mini mock per level, flat illustrations made with Antigravity for the exam pictures, and Claude Opus 5.6 for marking, within the daily caps.
