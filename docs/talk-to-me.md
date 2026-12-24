@@ -94,7 +94,7 @@ TalkToMe.dc.html (Launcher: Start talking | Give me a topic sheet | Settings she
 ### 4.1 `TalkToMe.dc.html` (Launcher)
 - **User profile (`useProfile()`):** `hsk_level` (`1..7`, default `3`), `highest_unlocked_level` (`1..7`, sample `3`), plus two settings kept on the device: `lastEnglishHelpMode` (`"none" | "stuck" | "guided"`) and the pinyin choice (default `true` for levels 1–4, `false` for 5–7).
 - **Level gating (`docs/architecture.md`):** Inside the Conversation settings sheet (`id="settings-sheet"`, opened via `aria-controls="settings-sheet"`), levels `<= highest_unlocked_level` are selectable; levels above it render locked with a short `Locked` badge on the level row and `lockHint(level, highestUnlocked, LEVELS)` wrapped on a second, full-width line.
-- **Optional topic catalogue (`TTM_TOPICS_BY_LEVEL`, shared in `scripts/units/talktome.js`):** `{ id, level, title, zh, pinyin, scene, targetGrammarIds[], agentContextPrompt?, firstMessage }`, with `firstMessage` as `{ zh, pinyin, en }` for every topic at HSK 1 (6), HSK 2 (6) and HSK 3 (8) — verified against `data/hsk/2025/` and listed in §7.2. `targetGrammarIds` is passed to the agent session config and never displayed in the topic sheet.
+- **Optional topic catalogue (`TTM_TOPICS_BY_LEVEL`, shared in `scripts/units/talktome.js`):** `{ id, level, title, zh, pinyin, scene, targetGrammarIds[], agentContextPrompt?, firstMessage }`, with `firstMessage` as `{ zh, pinyin, en }` for every topic at HSK 1 (6), HSK 2 (6) and HSK 3 (8) — verified against `data/hsk/2025/`; the reviewed copies are in `data/content/talk/` (§7.2). `targetGrammarIds` is passed to the agent session config and never displayed in the topic sheet.
 - **Session launch mode:** `topicId: string | null` (`null` when tapping **Start talking** for free chat; topic `id` when picking a topic from **Give me a topic**).
 - **Launcher level:** `TalkToMe.dc.html` opens on `ttmSessionFrom(readSession('talkToMe.session')).level`, sets the app-wide level through `writeProfileLevel` (which writes `{ level, topic: null }`, `docs/account.md`) when a level is picked in settings, and follows the key while mounted, so returning from a call keeps the level.
 - **Session handoff (prototype):** every canvas screen keeps its own state, so the launcher hands over `{ level, topic }` under the session key `talkToMe.session` (`writeSession`, code standards §6 rule 2): **Start talking** sends the level picked in settings with `topic: null`, a topic row sends the level and the topic by id, `{ id }` (everything else is looked up in the catalogue). `TalkToMeLive`, `TalkToMeOffline` and `TalkToMeFeedback` read it on load (`readSession`), validate it via shared `ttmSessionFrom(v)` in `scripts/units/talktome.js` (only an unlocked level, `1..HIGHEST_UNLOCKED`; the topic is resolved by id in that level's `TTM_TOPICS_BY_LEVEL`, and an id that is not there means free chat), and follow changes while mounted (`watchSession`); the handed-over level drives the header, pinyin default, free-chat opener (`TTM_FREE_OPENERS`), conversation starters, `"I'm stuck"` help, offline saved turns, and post-call feedback sample. Nothing valid handed over means a free chat at the profile level (`PROFILE_LEVEL` (the learner's level handed over as `profile.level`; HSK 3 when nothing was)). In `app/` this becomes the session's `topicId` and `level`.
@@ -226,35 +226,9 @@ You are 小雅 (Xiǎoyǎ), a warm, friendly native Mandarin Chinese conversation
 On `user_requested_help`, call `emit_help_suggestions` with the English translation of your last Mandarin turn and 2 level-appropriate replies (`zh`, `pinyin`, `english`), then encourage the learner warmly in Mandarin.
 ```
 
-### 7.2 First Message Templates (Verified Against `data/hsk/2025/`)
+### 7.2 First Message Templates
 
-All HSK 1, HSK 2 and HSK 3 free-chat openers (`TTM_FREE_OPENERS`) and topic `firstMessage` entries (`TTM_TOPICS_BY_LEVEL`) live once in `scripts/units/talktome.js` and are synced into the Talk To Me screens.
-
-| Level & Mode / Topic | First Message (`first_message`) |
-|---|---|
-| **HSK 1 · Open conversation** | `你好！你今天忙吗？`<br>*Nǐ hǎo! Nǐ jīntiān máng ma?* |
-| **HSK 1 · Meet a new classmate (`认识新同学`)** | `你好！我是新同学，你叫什么名字？`<br>*Nǐ hǎo! Wǒ shì xīn tóngxué, nǐ jiào shénme míngzi?* |
-| **HSK 1 · Order dumplings & tea (`吃饺子喝茶`)** | `你好！今天想吃饺子吗？`<br>*Nǐ hǎo! Jīntiān xiǎng chī jiǎozi ma?* |
-| **HSK 1 · Ask prices at a shop (`在超市买东西`)** | `你好！今天想买什么东西？`<br>*Nǐ hǎo! Jīntiān xiǎng mǎi shénme dōngxi?* |
-| **HSK 1 · Ask movie time & date (`什么时候看电影`)** | `我们什么时候去看电影？`<br>*Wǒmen shénme shíhou qù kàn diànyǐng?* |
-| **HSK 1 · Tell a friend you are sick (`生病了去医院`)** | `你怎么了？生病了吗？`<br>*Nǐ zěnme le? Shēngbìng le ma?* |
-| **HSK 1 · Sunday plans (`星期天做什么`)** | `星期天你想做什么？`<br>*Xīngqītiān nǐ xiǎng zuò shénme?* |
-| **HSK 2 · Open conversation** | `你好！今天天气不错，你准备做什么？`<br>*Nǐ hǎo! Jīntiān tiānqì búcuò, nǐ zhǔnbèi zuò shénme?* |
-| **HSK 2 · Ask & give directions (`问路坐地铁`)** | `你好！你要去地铁站吗？我帮你。`<br>*Nǐ hǎo! Nǐ yào qù dìtiě zhàn ma? Wǒ bāng nǐ.* |
-| **HSK 2 · Compare clothes shopping (`买什么颜色的衣服`)** | `你喜欢红色还是白色的衣服？`<br>*Nǐ xǐhuan hóngsè háishi báisè de yīfu?* |
-| **HSK 2 · Family routines & chores (`在家帮忙做饭`)** | `在家谁经常做饭？你也帮忙吗？`<br>*Zài jiā shéi jīngcháng zuò fàn? Nǐ yě bāngmáng ma?* |
-| **HSK 2 · Doctor & medicine doses (`看病和吃药`)** | `你好！你哪儿不舒服？头疼吗？`<br>*Nǐ hǎo! Nǐ nǎr bù shūfu? Tóu téng ma?* |
-| **HSK 2 · Spring Festival visit (`过年去朋友家`)** | `过年好！快进来坐，想喝茶吗？`<br>*Guònián hǎo! Kuài jìnlái zuò, xiǎng hē chá ma?* |
-| **HSK 2 · Using polite titles (`怎么叫老师和爷爷`)** | `你好！那是你的老师吗？你叫他什么？`<br>*Nǐ hǎo! Nà shì nǐ de lǎoshī ma? Nǐ jiào tā shénme?* |
-| **HSK 3 · Open conversation** *(recorded)* | `你好！最近怎么样？周末去哪儿玩了？`<br>*Nǐ hǎo! Zuìjìn zěnmeyàng? Zhōumò qù nǎr wán le?* |
-| **HSK 3 · Ordering food & takeout (`点菜和外卖`)** | `你好！欢迎！请问今天想先看菜单，还是马上点菜？`<br>*Nǐ hǎo! Huānyíng! Qǐngwèn jīntiān xiǎng xiān kàn càidān, háishi mǎshàng diǎncài?* |
-| **HSK 3 · Leave & lost items (`请假和找东西`)** | `你好！你看起来有点儿着急，是东西丢了，还是想请假？`<br>*Nǐ hǎo! Nǐ kàn qǐlái yǒudiǎnr zháojí, shì dōngxi diū le, háishi xiǎng qǐngjià?* |
-| **HSK 3 · Opening a bank card (`办银行卡`)** | `您好！欢迎来到银行。请问您今天要办银行卡吗？带护照了吗？`<br>*Nín hǎo! Huānyíng láidào yínháng. Qǐngwèn nín jīntiān yào bàn yínhángkǎ ma? Dài hùzhào le ma?* |
-| **HSK 3 · Shopping & bargaining (`买鞋和衣服`)** | `你好！欢迎！你想看鞋还是看衣服？这双鞋很舒服，要试一下吗？`<br>*Nǐ hǎo! Huānyíng! Nǐ xiǎng kàn xié háishi kàn yīfu? Zhè shuāng xié hěn shūfu, yào shì yíxià ma?* |
-| **HSK 3 · Apartment & moving (`搬家和新房子`)** | `你搬家了吗？新房子附近方便吗？`<br>*Nǐ bānjiā le ma? Xīn fángzi fùjìn fāngbiàn ma?* |
-| **HSK 3 · Office scheduling (`办公室开会`)** | `明天办公室开会，你上午还是下午方便？`<br>*Míngtiān bàngōngshì kāihuì, nǐ shàngwǔ háishi xiàwǔ fāngbiàn?* |
-| **HSK 3 · High-speed rail & cycling (`坐高铁和骑自行车`)** | `你更喜欢坐高铁还是骑自行车？`<br>*Nǐ gèng xǐhuan zuò gāotiě háishi qí zìxíngchē?* |
-| **HSK 3 · Seasons & holidays (`季节和节日`)** | `你最喜欢哪个季节？喜欢什么节日？`<br>*Nǐ zuì xǐhuan nǎge jìjié? Xǐhuan shénme jiérì?* |
+The free-chat opener of HSK 1–3 and the `firstMessage` of every topic are in `data/content/talk/hsk1.json` to `hsk3.json` (`opener` and `topics[].firstMessage`), which are the reviewed copies.
 
 ### 7.3 Post-Session Evaluation Payload (S3)
 

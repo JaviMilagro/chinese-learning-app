@@ -3,6 +3,7 @@
 import copy
 import json
 import struct
+import sys
 import unicodedata
 from collections.abc import Callable
 from pathlib import Path
@@ -841,3 +842,36 @@ def test_recordings_times_and_topics(tmp_path: Path, change: Change, message: st
     change(docs)
     errors = run(tmp_path, docs)
     assert errors == [] if message is None else any(message in e for e in errors), errors
+
+
+@pytest.mark.parametrize("part", ["L1", "L2", "L3", "L4"])
+@pytest.mark.parametrize(
+    ("level", "spoken"), [(1, {"L2", "L4"}), (2, {"L3"}), (3, {"L2", "L3"}), (4, set())]
+)
+def test_the_spoken_parts_of_each_level(
+    level: int, spoken: set[str], part: str, tmp_path: Path
+) -> None:
+    """docs/listening.md §4.2 names the parts of HSK 1-3; no doc names any above."""
+    docs = copy.deepcopy(GOOD)
+    docs[L][0]["level"] = level
+    docs[L][0]["examPart"] = part
+    refused = any("hsk1-tea: examPart" in e for e in run(tmp_path, docs))
+    assert refused == (part not in spoken)
+
+
+@pytest.mark.parametrize("level", [1, 2, 3])
+def test_a_spoken_question_has_three_options(level: int, tmp_path: Path) -> None:
+    """docs/listening.md §4.2."""
+    docs = copy.deepcopy(GOOD)
+    docs[L][0]["level"] = level
+    docs[L][0]["questions"][0]["options"].pop()
+    assert any("has 3 options" in e for e in run(tmp_path, docs))
+
+
+@pytest.mark.parametrize("name", ["`hsk1-tea`", "喝茶 lines"])
+def test_a_manifest_names_a_full_recording_by_id_or_title(
+    name: str, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """content.md rule 6: the README says which clip a full recording is, in either way."""
+    monkeypatch.setattr(sys.modules[__name__], "SAID", (*SAID[:-1], f"all of {name}"))
+    assert run(tmp_path, GOOD) == []
