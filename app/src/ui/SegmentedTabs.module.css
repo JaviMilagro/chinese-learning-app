@@ -1,0 +1,64 @@
+/* Tabs that do not fit beside each other go to the next row. */
+.list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  padding: 4px;
+  border-radius: var(--radius-medium);
+  background: color-mix(in srgb, var(--card) 65%, transparent);
+}
+
+.tab {
+  display: flex;
+  /* Equal columns; one whose text does not fit its share takes more. */
+  flex: 1 1 0;
+  min-width: fit-content;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  min-height: var(--tap);
+  padding: 4px 8px;
+  overflow-wrap: anywhere;
+  border: 0;
+  border-radius: var(--radius-control);
+  background: transparent;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text);
+  cursor: pointer;
+}
+
+/* A raised white pill: the shadow says it as well as the colour. */
+.tab[aria-selected="true"] {
+  background: var(--card);
+  color: var(--accent-text);
+  box-shadow: var(--shadow-control);
+}
+
+.count {
+  padding: 1px 6px;
+  border-radius: var(--radius-small);
+  background: color-mix(in srgb, var(--accent) 14%, var(--card));
+  color: var(--accent-text);
+  font-size: 11px;
+}
+
+.panel {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+/* Windows contrast themes drop backgrounds and shadows. */
+@media (forced-colors: active) {
+  .tab[aria-selected="true"] {
+    forced-color-adjust: none;
+    background: Highlight;
+    color: HighlightText;
+  }
+
+  .tab[aria-selected="true"] .count {
+    background: HighlightText;
+    color: Highlight;
+  }
+}

@@ -18,7 +18,8 @@ from typing import Any
 import psycopg
 from psycopg.conninfo import conninfo_to_dict
 
-here = Path(__file__).parent
+from migrate import local_database, migrate
+
 url = os.environ.get("SUPABASE_TEST_DB_URL")
 if url:
     # This test creates and deletes users: never point it at a real project.
@@ -28,25 +29,14 @@ if url:
     if db.execute("select 1 from pg_tables where schemaname='public'").fetchone():
         sys.exit("SUPABASE_TEST_DB_URL must be an empty database")
 else:
-    import pgserver
-
     tmp = tempfile.TemporaryDirectory(ignore_cleanup_errors=True)
-    srv = pgserver.get_server(tmp.name)
-    with psycopg.connect(srv.get_uri(), autocommit=True) as c:
-        c.execute("create database t encoding 'UTF8' template template0")
-    db = psycopg.connect(srv.get_uri(), dbname="t", autocommit=True, client_encoding="utf8")
-    db.execute((here / "stand_in.sql").read_text(encoding="utf-8"))
+    srv, address = local_database(tmp.name)
+    db = psycopg.connect(address, autocommit=True)
     db.execute("set role migrator")
 
-has_cron = bool(db.execute("select 1 from pg_available_extensions where name='pg_cron'").fetchone())
+has_cron = migrate(db)
 if url and not has_cron:
     sys.exit("the Supabase image must offer pg_cron")
-for migration in sorted((here.parent / "migrations").glob("*.sql")):
-    sql = migration.read_text(encoding="utf-8")
-    if "pg_cron" in sql and "create extension" in sql and not has_cron:
-        print("SKIP", migration.name, "(no pg_cron on this server; CI tests it on Supabase's image)")
-        continue
-    db.execute(sql)
 A, B = "00000000-0000-0000-0000-00000000000a", "00000000-0000-0000-0000-00000000000b"
 db.execute("insert into auth.users (id) values (%s),(%s)", (A, B))
 fails = 0

@@ -42,6 +42,9 @@ jobs:
       - run: npm run knip
       - run: npm run jscpd
       - run: npm run build
+      # The browser tests, in a real Chromium.
+      - run: npx playwright install --with-deps chromium
+      - run: npm run e2e
 
   data:
     runs-on: ubuntu-24.04
@@ -85,6 +88,29 @@ jobs:
             exit 1
           fi
 
+  server:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    defaults:
+      run:
+        shell: bash
+        working-directory: server
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - &setup_uv
+        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          version: "0.14.0"
+          enable-cache: false
+      - run: uv sync --locked
+      # supabase/tests is checked here too; the database job runs it.
+      - run: uv run ruff check --config pyproject.toml . ../supabase/tests
+      - run: uv run ruff format --check --config pyproject.toml . ../supabase/tests
+      - run: uv run mypy
+      - run: uv run pytest
+
   database:
     runs-on: ubuntu-24.04
     timeout-minutes: 10
@@ -102,15 +128,10 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
-        with:
-          enable-cache: false
-      # pgserver has no wheels past Python 3.12. --exclude-newer freezes the indirect packages.
+      - *setup_uv
+      # Versions and hashes come from server/uv.lock, the ones the server job type-checks supabase/tests with.
       # Once on Supabase's image, then on plain Postgres with stand_in.sql, the way it runs on a machine without Docker.
-      - run: &database_test >-
-          uv run --no-project --python 3.12 --exclude-newer 2026-12-24T00:00:00Z
-          --with pgserver==0.1.4 --with "psycopg[binary]==3.3.11"
-          supabase/tests/schema_test.py
+      - run: &database_test uv run --project server --locked python supabase/tests/schema_test.py
         env:
           SUPABASE_TEST_DB_URL: postgresql://postgres:postgres@localhost:5432/postgres
       - run: *database_test

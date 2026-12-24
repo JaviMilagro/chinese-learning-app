@@ -13,11 +13,11 @@ afterEach(() => {
   vi.unstubAllEnvs();
 });
 
-test("the app renders its title", () => {
+test("with no one signed in the app asks them to", () => {
   set("https://supabase.test");
   render(<App />);
   expect(
-    screen.getByRole("heading", { name: "Chinese Learning App" }),
+    screen.getByRole("heading", { name: "Learn Chinese" }),
   ).toBeInTheDocument();
   expect(screen.queryByRole("alert")).not.toBeInTheDocument();
 });
