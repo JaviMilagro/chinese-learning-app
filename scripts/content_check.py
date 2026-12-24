@@ -28,6 +28,10 @@ SCHEMAS = ROOT / "shared" / "schemas"
 # without a change to this list.
 EXPECTED: dict[str, int] = {
     "exam-formats.json": 7,
+    "words/hsk1.json": 300,
+    "words/hsk2.json": 197,
+    "words/hsk3.json": 498,
+    "words/synonyms.json": 271,
 }
 
 # A character's dictionary reading where the word lists carry only its neutral one (子 as a
