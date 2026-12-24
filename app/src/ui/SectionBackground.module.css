@@ -92,3 +92,13 @@
   background: color-mix(in srgb, var(--card) 42%, transparent);
   transform: rotate(12deg);
 }
+
+/* Forced colours paint the character solid: decoration has no place there. */
+@media (forced-colors: active) {
+  .writing,
+  .grid,
+  .vocabulary,
+  .behind {
+    display: none;
+  }
+}

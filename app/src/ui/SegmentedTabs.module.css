@@ -10,7 +10,9 @@
 
 .tab {
   display: flex;
-  flex: 1 1 auto;
+  /* Equal columns; one whose text does not fit its share takes more. */
+  flex: 1 1 0;
+  min-width: fit-content;
   align-items: center;
   justify-content: center;
   gap: 5px;

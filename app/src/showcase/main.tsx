@@ -98,6 +98,7 @@ const WORD = "Pneumonoultramicroscopicsilicovolcanoconiosis";
 
 function Long() {
   const [tab, setTab] = useState<(typeof MANY)[number]["id"]>("today");
+  const [query, setQuery] = useState(WORD);
   return (
     <SectionBackground section="vocabulary">
       <ScreenHeader
@@ -117,6 +118,12 @@ function Long() {
         trailing={<Button variant="secondary">Cards</Button>}
       />
       <SegmentedTabs label="Many" tabs={MANY} value={tab} onChange={setTab}>
+        <SearchField
+          label="Search words"
+          placeholder="Hanzi, pinyin or English"
+          value={query}
+          onChange={setQuery}
+        />
         <Button>{WORD}</Button>
         <EmptyState title={WORD}>{WORD}</EmptyState>
       </SegmentedTabs>

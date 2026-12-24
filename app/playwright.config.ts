@@ -1,5 +1,6 @@
 // The browser tests: what only a browser can say about the screens. CI uses
-// Playwright's Chromium; a developer's machine may use the installed Edge.
+// Playwright's Chromium, when CI is set. Without it they need the installed
+// Microsoft Edge.
 
 import { defineConfig } from "@playwright/test";
 

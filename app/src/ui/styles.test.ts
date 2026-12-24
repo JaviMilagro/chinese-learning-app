@@ -55,6 +55,12 @@ test.each(Object.entries(FILES))("%s types no colour", (_, css) => {
   ).toBeNull();
 });
 
+// docs/code-standards.md §1: so are radii and shadows.
+test.each(Object.entries(FILES))("%s types no radius or shadow", (_, css) => {
+  expect(css.match(/border-radius:(?!\s*(var\(|50%|0))[^;]*/g)).toBeNull();
+  expect(css.match(/box-shadow:(?!\s*(var\(|none))[^;]*/g)).toBeNull();
+});
+
 test("every section writes the same properties", () => {
   const names = Object.keys(sectionVariables("writing"));
   for (const section of Object.keys(sections))
