@@ -1,4 +1,4 @@
-import { describe, expect, test } from "vitest";
+import { describe, expect, test, vi } from "vitest";
 import words1 from "../../../data/hsk/2025/hsk1.json";
 import words2 from "../../../data/hsk/2025/hsk2.json";
 import words3 from "../../../data/hsk/2025/hsk3.json";
@@ -42,7 +42,7 @@ describe("matches, on the words of data/hsk/2025", () => {
     expect(matches(query, word("旅游"))).toBe(false);
   });
 
-  test.each(["  ", ".", ",", "(", "?", "-", "'", "’", "1", "。", "[2]"])(
+  test.each(["  ", ".", ",", "(", "?", "-", "'", "’", "。", "[]"])(
     "%j counts as empty and finds every word",
     (query) => {
       expect(matches(query, word("女"))).toBe(true);
@@ -61,6 +61,25 @@ describe("matches, on the words of data/hsk/2025", () => {
   test.each(["one's", "one’s"])("%j reads either apostrophe", (query) => {
     for (const meaning of ["on one's own", "on one’s own"])
       expect(matches(query, { ...yilu, meanings: [meaning] })).toBe(true);
+  });
+
+  test("digits search the English meanings", () => {
+    const dated = { ...yilu, meanings: ["the 1950s"] };
+    expect(matches("1950", dated)).toBe(true);
+    expect(matches("１９５０", dated)).toBe(true);
+    expect(matches("2", dated)).toBe(false);
+  });
+
+  test("a word is folded once, however often it is searched", () => {
+    const fresh = { ...yilu };
+    matches("journey", fresh);
+    const folded = vi.spyOn(String.prototype, "normalize");
+    matches("zzz", fresh);
+    const forTheQuery = folded.mock.calls.length;
+    folded.mockClear();
+    matches("zzz", { ...yilu });
+    expect(folded.mock.calls.length).toBeGreaterThan(forTheQuery);
+    folded.mockRestore();
   });
 
   test("notes in square brackets are not searched", () => {
