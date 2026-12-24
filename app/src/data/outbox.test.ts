@@ -36,10 +36,6 @@ const names = (writes: Write[]) => writes.map((w) => w.fn);
 
 beforeEach(() => {
   vi.stubGlobal("addEventListener", network.addEventListener.bind(network));
-  vi.stubGlobal(
-    "removeEventListener",
-    network.removeEventListener.bind(network),
-  );
   userId = `user-${String(++user)}`;
   log.length = 0;
   answers = {};

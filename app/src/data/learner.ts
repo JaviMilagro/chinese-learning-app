@@ -34,14 +34,16 @@ async function start(client: Client, id: string) {
   outbox.subscribe(() => {
     quietly(reload());
   });
-  addEventListener("online", refresh);
+  // Aborting releases the listener, however late the close comes.
+  const listening = new AbortController();
+  addEventListener("online", refresh, { signal: listening.signal });
   await reload();
   refresh();
   return {
     outbox,
     refresh,
     close() {
-      removeEventListener("online", refresh);
+      listening.abort();
       outbox.close();
     },
   };

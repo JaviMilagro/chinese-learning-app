@@ -198,12 +198,11 @@ export async function openOutbox(userId: string, send: Send) {
   const close = () => {
     stopper.abort();
     clearTimeout(timer);
-    removeEventListener("online", online);
     channel.close();
     database.close();
   };
 
-  addEventListener("online", online);
+  addEventListener("online", online, { signal: stopper.signal });
   channel.onmessage = notify;
   // Another tab is wiping this user's data.
   database.onversionchange = close;
