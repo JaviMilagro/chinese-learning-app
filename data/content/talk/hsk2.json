@@ -1,0 +1,20 @@
+{
+"opener": {"id": "f1_l2", "hanzi": "你好！今天天气不错，你准备做什么？", "pinyin": "Nǐ hǎo! Jīntiān tiānqì búcuò, nǐ zhǔnbèi zuò shénme?", "english": "Hi! The weather is nice today — what are you planning to do?", "audio": "r9/r9_134.mp4"},
+"starters": [
+{"id": "s2_1", "hanzi": "介绍一下你的好朋友。", "pinyin": "Jièshào yíxià nǐ de hǎo péngyou.", "english": "Tell me about a good friend.", "audio": "r9/r9_162.mp4"},
+{"id": "s2_2", "hanzi": "你经常跟朋友一起做什么？", "pinyin": "Nǐ jīngcháng gēn péngyou yìqǐ zuò shénme?", "english": "What do you often do with friends?", "audio": "r9/r9_163.mp4"},
+{"id": "s2_3", "hanzi": "你有什么爱好？", "pinyin": "Nǐ yǒu shénme àihào?", "english": "What hobbies do you have?", "audio": "r9/r9_164.mp4"},
+{"id": "s2_4", "hanzi": "你最喜欢什么运动？", "pinyin": "Nǐ zuì xǐhuan shénme yùndòng?", "english": "What sport do you like best?", "audio": "r9/r9_165.mp4"},
+{"id": "s2_5", "hanzi": "你晚上经常做什么？", "pinyin": "Nǐ wǎnshang jīngcháng zuò shénme?", "english": "What do you usually do in the evenings?", "audio": "r9/r9_166.mp4"},
+{"id": "s2_6", "hanzi": "你为什么学习中文？", "pinyin": "Nǐ wèi shénme xuéxí Zhōngwén?", "english": "Why are you learning Chinese?", "audio": "r9/r9_167.mp4"},
+{"id": "s2_7", "hanzi": "你最想去哪儿旅游？", "pinyin": "Nǐ zuì xiǎng qù nǎr lǚyóu?", "english": "Where would you most like to travel?", "audio": "r9/r9_168.mp4"}
+],
+"topics": [
+{"id": "l2_route", "title": "Ask & give directions", "hanzi": "问路坐地铁", "pinyin": "wèn lù zuò dìtiě", "scene": "Find your way to the nearest subway station.", "targetGrammarIds": ["G2-022"], "firstMessage": {"id": "l2_route_open", "hanzi": "你好！你要去地铁站吗？我帮你。", "pinyin": "Nǐ hǎo! Nǐ yào qù dìtiě zhàn ma? Wǒ bāng nǐ.", "english": "Hi! Are you heading to the subway station? I'll help you.", "audio": "r9/r9_141.mp4"}},
+{"id": "l2_compare", "title": "Choosing clothes by colour", "hanzi": "买什么颜色的衣服", "pinyin": "mǎi shénme yánsè de yīfu", "scene": "Try on a couple of colours at a clothing store.", "targetGrammarIds": ["G2-061", "G2-056"], "firstMessage": {"id": "l2_compare_open", "hanzi": "你喜欢红色还是白色的衣服？", "pinyin": "Nǐ xǐhuan hóngsè háishi báisè de yīfu?", "english": "Do you prefer red or white clothes?", "audio": "r9/r9_142.mp4"}},
+{"id": "l2_family", "title": "Family routines & chores", "hanzi": "在家帮忙做饭", "pinyin": "zài jiā bāngmáng zuò fàn", "scene": "Talk about who cooks and helps out at home.", "targetGrammarIds": ["G2-069", "G2-016"], "firstMessage": {"id": "l2_family_open", "hanzi": "在家谁经常做饭？你也帮忙吗？", "pinyin": "Zài jiā shéi jīngcháng zuò fàn? Nǐ yě bāngmáng ma?", "english": "Who usually cooks at home? Do you help out too?", "audio": "r9/r9_143.mp4"}},
+{"id": "l2_doctor", "title": "Doctor & medicine doses", "hanzi": "看病和吃药", "pinyin": "kànbìng hé chī yào", "scene": "Visit a clinic and check how to take your medicine.", "targetGrammarIds": ["G2-070", "G2-013"], "firstMessage": {"id": "l2_doctor_open", "hanzi": "你好！你哪儿不舒服？头疼吗？", "pinyin": "Nǐ hǎo! Nǐ nǎr bù shūfu? Tóu téng ma?", "english": "Hello! What's the trouble? Do you have a headache?", "audio": "r9/r9_144.mp4"}},
+{"id": "l2_newyear", "title": "Spring Festival visit", "hanzi": "过年去朋友家", "pinyin": "guònián qù péngyou jiā", "scene": "Drop by a friend's place for Spring Festival.", "targetGrammarIds": ["G2-042"], "firstMessage": {"id": "l2_newyear_open", "hanzi": "过年好！快进来坐，想喝茶吗？", "pinyin": "Guònián hǎo! Kuài jìnlái zuò, xiǎng hē chá ma?", "english": "Happy New Year! Come on in and sit down — would you like some tea?", "audio": "r9/r9_145.mp4"}},
+{"id": "l2_titles", "title": "Using polite titles", "hanzi": "怎么叫老师和爷爷", "pinyin": "zěnme jiào lǎoshī hé yéye", "scene": "Greet teachers and elders politely at a gathering.", "targetGrammarIds": ["G2-056", "G2-068"], "firstMessage": {"id": "l2_titles_open", "hanzi": "你好！那是你的老师吗？你叫他什么？", "pinyin": "Nǐ hǎo! Nà shì nǐ de lǎoshī ma? Nǐ jiào tā shénme?", "english": "Hi! Is that your teacher? What do you call him?", "audio": "r9/r9_146.mp4"}}
+]
+}

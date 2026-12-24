@@ -3,6 +3,7 @@
 import copy
 import json
 import os
+import struct
 import subprocess
 import sys
 import unicodedata
@@ -42,16 +43,21 @@ CHAR = {
                "english": "I love you."},
     "audio": {"char": None, "sentence": None},
 }  # fmt: skip
-CLIP = {
+CLIP: dict[str, Any] = {
     "id": "hsk1-tea", "level": 1, "type": "phrases", "examPart": None, "topics": ["Daily Life"],
     "grammarIds": [], "titleEn": "Tea", "titleZh": "喝茶", "titlePinyin": "hē chá",
     "speakerSummary": "1 speaker", "audio": {"full": "w.mp4", "lines": {"1": "w.mp4"}},
     "lines": [{"id": 1, "speaker": "A", "startSec": 0, "endSec": 2, "bars": [1], "zh": "我喝茶。",
                "pinyin": "Wǒ hē chá.", "english": "I drink tea."}],
     "questions": [{"id": "hsk1-tea/q1", "examPart": "L2", "format": "spoken_mcq",
-                   "options": [{"text": "茶"}, {"text": "水"}], "correct": 0,
+                   "promptZh": "喝茶", "promptPinyin": "hē chá",
+                   "spoken": {"src": "w.mp4", "sec": 2},
+                   "options": [{"text": "茶", "pinyin": "chá"}, {"text": "水", "pinyin": "shuǐ"},
+                               {"text": "我", "pinyin": "wǒ"}],
+                   "correct": 0,
                    "evidenceLineIds": [1], "evidenceRange": None, "evidenceQuotePy": None,
-                   "grammarIds": [], "grammarSummary": "喝 + noun", "explanation": "Tea."}],
+                   "grammarIds": [], "grammarSummary": "喝 + noun (hē + noun)",
+                   "explanation": "Tea."}],
 }  # fmt: skip
 
 
@@ -64,7 +70,11 @@ def speaking_format(level: int) -> dict[str, Any]:
 
 
 def exam_format(level: int) -> dict[str, Any]:
-    sections = [{"id": "R", "minutes": 1, "parts": [{"id": "R1", "items": 1}]}]
+    listening = [{"id": f"L{n}", "items": 1} for n in range(1, 5)]
+    sections = [
+        {"id": "R", "minutes": 1, "parts": [{"id": "R1", "items": 1}]},
+        {"id": "L", "minutes": 1, "parts": listening},
+    ]
     return {
         "level": level, "listenPlays": 2, "transferMin": 0, "computerOnly": False, "pinyin": "all",
         "maxScore": None if level == 7 else 200, "passScore": None if level == 7 else 120,
@@ -89,7 +99,7 @@ GOOD: dict[str, Any] = {
     ],
     "listening/clips.json": [CLIP],
     "talk/hsk1.json": {
-        "opener": line("f1"), "starters": [line("s1")],
+        "opener": line("f1"), "starters": [line("s1_1")],
         "topics": [{"id": "l1_tea", "title": "Tea", "hanzi": "喝茶", "pinyin": "hē chá",
                     "scene": "Have tea.", "targetGrammarIds": ["G1-005"],
                     "firstMessage": line("l1_tea_open")}],
@@ -109,11 +119,22 @@ GOOD: dict[str, Any] = {
 LISTS: C.Lists = {n: {} for n in range(1, 8)} | {1: {("喝", "hē"): [], ("茶", "chá"): []}}
 
 
+def mp4(length: float) -> bytes:
+    """The movie header of a recording that lasts `length` seconds."""
+    return b"mvhd" + bytes(12) + struct.pack(">II", 1000, int(length * 1000))  # version 0
+
+
+# what the fixtures' one recording says
+SAID = ("我喝茶。", "喝茶", "你好！", "the line of `hsk1-tea`")
+
+
 def build(tmp_path: Path, docs: dict[str, Any]) -> Path:
     for name in ("audio/w.mp4", "images/tea.webp"):
         path = tmp_path / "assets" / name
         path.parent.mkdir(parents=True, exist_ok=True)
-        path.touch()
+        path.write_bytes(mp4(2) if name.endswith(".mp4") else b"")
+    rows = "".join(f"| `w.mp4` | Yun | {text} | test |\n" for text in SAID)
+    (tmp_path / "assets" / "audio" / "README.md").write_text(rows, encoding="utf-8")
     for name, doc in docs.items():
         path = tmp_path / "content" / name
         path.parent.mkdir(parents=True, exist_ok=True)
@@ -203,7 +224,7 @@ BAD: list[tuple[str, Change, str]] = [
     ("short model", put("writing/sentences.json", 0, "minHanzi", value=20), "too short"),
     # docs/listening.md §4.2
     ("line audio", put(L, 0, "audio", "lines", value={}), "line audio"),
-    ("clip answer", put(L, 0, "questions", 0, "correct", value=2), "no such option"),
+    ("clip answer", put(L, 0, "questions", 0, "correct", value=3), "no such option"),
     # docs/test-me-speaking.md §2
     ("speaking id", put(S, "questions", 0, "id", value="hsk3-2/S3/1"), "not in hsk3-1"),
 ]  # fmt: skip
@@ -242,6 +263,7 @@ def test_no_split_within_the_level_fails() -> None:
 def test_easy_characters_pass_with_a_warning(tmp_path: Path, word: str) -> None:
     docs = {"talk/hsk3.json": copy.deepcopy(GOOD["talk/hsk1.json"])}
     docs["talk/hsk3.json"]["opener"].update(hanzi=word, pinyin=PINYIN[word])
+    docs["talk/hsk3.json"]["starters"][0]["id"] = "s3_1"
     checked = result(tmp_path, docs)
     assert checked.errors == []
     assert checked.resplit == [f"talk/hsk3.json: {word} is above HSK 3"]
@@ -428,8 +450,176 @@ def test_clip_times_and_evidence(
 ) -> None:
     docs = copy.deepcopy(GOOD)
     docs[L][0]["lines"][0].update(startSec=1, endSec=2)
+    docs[L][0]["questions"][0]["evidenceQuotePy"] = "hē"  # a range needs its quote
     put(L, 0, *path, value=value)(docs)
     assert any(message in e for e in run(tmp_path, docs))
+
+
+SECOND_LINE = CLIP["lines"][0] | {"id": 2, "startSec": 1, "endSec": 4}
+SPOKEN = CLIP["questions"][0] | {"promptZh": "喝茶", "spoken": {"src": "w.mp4", "sec": 4}}
+
+
+@pytest.mark.parametrize(
+    ("change", "message"),
+    [
+        (put(L, 0, "lines", 0, "endSec", value=1), "line 1 does not fit"),
+        (put(L, 0, "lines", 0, "endSec", value=3), "the lines end at 3 s"),
+        (put(L, 0, "questions", 0, "spoken", value=SPOKEN["spoken"]), "spoken.sec is 4"),
+        (put(L, 0, "questions", 0, "options", value=[{"text": "茶"}] * 2), "two options"),
+    ],
+)
+def test_a_clip_that_does_not_match_itself(tmp_path: Path, change: Change, message: str) -> None:
+    """docs/listening.md §4.2: measured times, one right answer. The fixture's recording is 2 s."""
+    docs = copy.deepcopy(GOOD)
+    change(docs)
+    assert any(message in e for e in run(tmp_path, docs))
+
+
+@pytest.mark.parametrize(
+    ("level", "fields", "message"),
+    [
+        (1, {"promptPinyin": None}, "promptPinyin is for HSK 1-2"),
+        (3, {}, "promptPinyin is for HSK 1-2"),
+        (1, {"promptZh": None}, "promptPinyin is for HSK 1-2"),
+        (1, {"promptPinyin": "hē chā"}, "喝茶: pinyin"),
+        (1, {"grammarSummary": "喝 + noun"}, "grammarSummary without pinyin"),
+        (1, {"grammarSummary": "喝 + noun (hè + noun)"}, "喝: pinyin"),
+        (1, {"promptZh": None}, "needs promptZh"),
+        (1, {"spoken": None}, "needs spoken"),
+        (1, {"format": "teaching_mcq", "examPart": None}, "needs promptEn"),
+        (1, {"options": [{"text": "茶"}, {"text": "水"}]}, "option pinyin"),
+        (3, {}, "option pinyin"),
+        (1, {"examPart": "L9"}, "examPart L9 is no spoken question of HSK 1"),
+        (1, {"examPart": "L1"}, "examPart L1 is no spoken question"),
+        (1, {"examPart": "R1"}, "examPart R1 is no spoken question"),
+        (2, {"examPart": "L4"}, "examPart L4 is no spoken question"),
+        (1, {"examPart": None}, "a spoken question has an examPart"),
+        (1, {"format": "teaching_mcq"}, "a teaching question has no examPart"),
+        (1, {"format": "picture_choice"}, "no rules yet for a picture_choice question"),
+        (1, {"spoken": {"src": "w.mp4", "sec": 1}}, "spoken.sec is 1"),
+        (2, {}, "no word of HSK 2"),
+        (
+            1,
+            {"options": [{"text": "茶", "pinyin": "chá"}, {"text": "水", "pinyin": "shuǐ"}]},
+            "has 3 options",
+        ),
+        (1, {"evidenceLineIds": []}, "no evidence line"),
+        (1, {"evidenceRange": [0, 2]}, "evidenceRange without evidenceQuotePy"),
+        (1, {"evidenceRange": [0, 9], "evidenceQuotePy": "Wǒ hē chá."}, "outside its line"),
+        (1, {"promptZh": "我喝", "promptPinyin": "wǒ hē"}, "w.mp4 does not say 我喝"),
+    ],
+)
+def test_the_shape_of_a_question(
+    tmp_path: Path, level: int, fields: dict[str, Any], message: str
+) -> None:
+    """docs/listening.md §4.2, §5.1 and §5.2. A None field is left out."""
+    docs = copy.deepcopy(GOOD)
+    clip = docs[L][0]
+    clip["level"] = level
+    question = clip["questions"][0] | fields
+    drop = {k for k, v in fields.items() if v is None and k != "examPart"}
+    clip["questions"][0] = {k: v for k, v in question.items() if k not in drop}
+    assert any(message in e for e in run(tmp_path, docs))
+
+
+def test_a_clip_exam_part_is_of_its_level(tmp_path: Path) -> None:
+    """docs/listening.md §4.2."""
+    docs = copy.deepcopy(GOOD)
+    docs[L][0]["examPart"] = "L3"
+    assert any("hsk1-tea: examPart L3" in e for e in run(tmp_path, docs))
+
+
+@pytest.mark.parametrize(
+    ("change", "message"),
+    [
+        (put("talk/hsk1.json", "opener", "id", value="banana"), "banana: not the id"),
+        (put("talk/hsk1.json", "opener", "id", value="f1_l2"), "f1_l2: not the id"),
+        (put("talk/hsk1.json", "starters", 0, "id", value="s3_99"), "s3_99: not the id"),
+        (put("talk/hsk1.json", "topics", 0, "firstMessage", "id", value="zzz"), "zzz: not the id"),
+    ],
+)
+def test_a_talk_line_id_has_its_form(tmp_path: Path, change: Change, message: str) -> None:
+    """docs/contracts/content.md "Ids"."""
+    docs = copy.deepcopy(GOOD)
+    change(docs)
+    assert any(message in e for e in run(tmp_path, docs))
+
+
+def test_lines_that_end_before_the_recording_does(tmp_path: Path) -> None:
+    """docs/listening.md §4.2. The fixture's recording is 2 s."""
+    docs = copy.deepcopy(GOOD)
+    docs[L][0]["lines"][0]["endSec"] = 1
+    assert any("the lines end at 1 s" in e for e in run(tmp_path, docs))
+
+
+def test_a_recording_with_no_readable_length(tmp_path: Path) -> None:
+    """docs/listening.md §4.2: the times are compared with the recordings."""
+    content = build(tmp_path, GOOD)
+    (tmp_path / "assets" / "audio" / "w.mp4").write_bytes(b"not a movie")
+    expected = {n: C.size(d) for n, d in GOOD.items()}
+    errors = C.check(content, tmp_path / "assets", expected, LISTS).errors
+    assert any("cannot read the length" in e for e in errors)
+
+
+def test_options_are_told_apart_by_their_picture(tmp_path: Path) -> None:
+    """docs/listening.md §4.2."""
+    docs = copy.deepcopy(GOOD)
+    options = docs[L][0]["questions"][0]["options"]
+    for option in options:
+        option["image"] = "tea.webp"
+    assert any("two options" in e for e in run(tmp_path, docs))
+
+
+def test_several_grammar_patterns_are_read_one_by_one(tmp_path: Path) -> None:
+    """docs/listening.md §4.2."""
+    docs = copy.deepcopy(GOOD)
+    docs[L][0]["questions"][0]["grammarSummary"] = "喝 (hē) · 茶 (chá)"
+    assert run(tmp_path, docs) == []
+
+
+def test_lines_are_in_time_order(tmp_path: Path) -> None:
+    """docs/listening.md §4.2."""
+    docs = copy.deepcopy(GOOD)
+    docs[L][0]["lines"].append(SECOND_LINE)
+    docs[L][0]["audio"]["lines"]["2"] = "w.mp4"
+    assert any("does not start where the one before ends" in e for e in run(tmp_path, docs))
+
+
+def test_the_evidence_pinyin_reads_the_marked_slice(tmp_path: Path) -> None:
+    """docs/listening.md §4.2: evidenceQuotePy is the pinyin of the slice."""
+    docs = copy.deepcopy(GOOD)
+    docs[L][0]["questions"][0].update(evidenceRange=[0, 2], evidenceQuotePy="hē chá.")
+    assert any("我喝" in e for e in run(tmp_path, docs))
+
+
+@pytest.mark.parametrize(("version", "length"), [(0, 2.5), (1, 7.25)])
+def test_the_length_of_a_recording(tmp_path: Path, version: int, length: float) -> None:
+    """docs/listening.md §4.2: the lengths of both header versions."""
+    head = bytes([version, 0, 0, 0])
+    times = bytes(16) if version else bytes(8)
+    form = ">IQ" if version else ">II"
+    clip = tmp_path / "a.mp4"
+    clip.write_bytes(b"mvhd" + head + times + struct.pack(form, 1000, int(length * 1000)))
+    assert C.seconds(clip) == length
+
+
+def test_a_file_without_a_movie_header_has_no_length(tmp_path: Path) -> None:
+    """docs/listening.md §4.2: no header, no length."""
+    clip = tmp_path / "a.mp4"
+    clip.write_bytes(b"not a movie")
+    assert C.seconds(clip) is None
+
+
+@pytest.mark.parametrize(
+    "data",
+    [b"x" * 64, b"mvhd" + bytes(12) + struct.pack(">II", 0, 2000)],
+    ids=["long file with no header", "no time scale"],
+)
+def test_a_header_that_cannot_be_read(tmp_path: Path, data: bytes) -> None:
+    """docs/listening.md §4.2: a length is measured, never guessed."""
+    clip = tmp_path / "a.mp4"
+    clip.write_bytes(data)
+    assert C.seconds(clip) is None
 
 
 @pytest.mark.parametrize(
@@ -633,3 +823,35 @@ def test_reviewed_readings_the_dictionary_lacks(char: str, right: str, wrong: st
     assert checker.errors == []
     checker.pinyin("", wrong, char)
     assert checker.errors
+
+
+@pytest.mark.parametrize("hand", [1, 3])
+def test_a_character_is_in_the_file_of_its_handwriting_level(
+    hand: int, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """content.md "Character card": `level` is `handwriteLevel`."""
+    listed = [c | {"handwriteLevel": hand} if c["char"] == "爱" else c for c in V.CHARACTERS]
+    monkeypatch.setattr(V, "CHARACTERS", listed)
+    assert any("爱: level" in e for e in run(tmp_path, GOOD))
+
+
+@pytest.mark.parametrize(
+    ("change", "message"),
+    [
+        (put(L, 0, "lines", 0, "zh", value="我喝。"), "line 1: w.mp4 does not say 我喝。"),
+        (put("talk/hsk1.json", "opener", "audio", value="w.mp4"), None),
+        (put("talk/hsk1.json", "starters", 0, value=line("s1_1") | {"hanzi": "喝水。",
+             "pinyin": "Hē shuǐ.", "audio": "w.mp4"}), "s1_1: w.mp4 does not say 喝水。"),
+        (put(L, 0, "id", value="hsk1-water"), "not the full recording"),
+        (put(L, 0, "lines", 0, "startSec", value=0.5), "does not start where"),
+        (put(L, 0, "topics", value=["Nonsense"]), "Nonsense is no topic of HSK 1"),
+        (put(L, 0, "topics", value=["Basic Information: Environment"]), "is no topic of HSK 1"),
+        (put(L, 0, "topics", value=["Nature & Environment: Weather"]), "is no topic of HSK 1"),
+    ],
+)  # fmt: skip
+def test_recordings_times_and_topics(tmp_path: Path, change: Change, message: str | None) -> None:
+    """docs/listening.md §4.2 and §5.2, content.md rule 6."""
+    docs = copy.deepcopy(GOOD)
+    change(docs)
+    errors = run(tmp_path, docs)
+    assert errors == [] if message is None else any(message in e for e in errors), errors
