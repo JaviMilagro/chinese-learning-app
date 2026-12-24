@@ -1,0 +1,23 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "CharacterGroups",
+  "type": "object", "additionalProperties": false, "required": ["components", "lookalikes"],
+  "properties": {
+    "components": {
+      "type": "array",
+      "items": {
+        "title": "ComponentGroup", "type": "object", "additionalProperties": false, "required": ["component", "name", "pinyin", "chars"],
+        "properties": {
+          "component": { "$ref": "characters.schema.json#/$defs/char" },
+          "name": { "$ref": "defs.schema.json#/$defs/text" },
+          "pinyin": { "$ref": "defs.schema.json#/$defs/text" },
+          "chars": { "type": "array", "items": { "$ref": "characters.schema.json#/$defs/char" }, "minItems": 1, "uniqueItems": true }
+        }
+      }
+    },
+    "lookalikes": {
+      "type": "array",
+      "items": { "type": "array", "items": { "$ref": "characters.schema.json#/$defs/char" }, "minItems": 2, "maxItems": 2, "uniqueItems": true }
+    }
+  }
+}

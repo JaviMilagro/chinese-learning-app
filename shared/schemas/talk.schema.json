@@ -1,0 +1,25 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "TalkFile",
+  "type": "object", "additionalProperties": false, "required": ["opener", "starters", "topics"],
+  "properties": {
+    "opener": { "$ref": "defs.schema.json#/$defs/line" },
+    "starters": { "type": "array", "items": { "$ref": "defs.schema.json#/$defs/line" }, "minItems": 1 },
+    "topics": {
+      "type": "array", "minItems": 1,
+      "items": {
+        "title": "Topic", "type": "object", "additionalProperties": false,
+        "required": ["id", "title", "hanzi", "pinyin", "scene", "targetGrammarIds", "firstMessage"],
+        "properties": {
+          "id": { "type": "string", "pattern": "^[a-z0-9_]+$" },
+          "title": { "$ref": "defs.schema.json#/$defs/text" },
+          "hanzi": { "$ref": "defs.schema.json#/$defs/text" },
+          "pinyin": { "$ref": "defs.schema.json#/$defs/text" },
+          "scene": { "$ref": "defs.schema.json#/$defs/text" },
+          "targetGrammarIds": { "$ref": "defs.schema.json#/$defs/grammarIds" },
+          "firstMessage": { "$ref": "defs.schema.json#/$defs/line" }
+        }
+      }
+    }
+  }
+}

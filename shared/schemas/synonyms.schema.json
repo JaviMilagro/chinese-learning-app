@@ -1,0 +1,7 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "SynonymGroups",
+  "description": "Word ids never offered as each other's wrong option",
+  "type": "array",
+  "items": { "type": "array", "items": { "$ref": "words.schema.json#/$defs/wordCard/properties/id" }, "minItems": 2, "uniqueItems": true }
+}
