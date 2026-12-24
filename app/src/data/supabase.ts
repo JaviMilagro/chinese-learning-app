@@ -7,7 +7,7 @@ export const SESSION_KEY = "chinese-learning-app.auth";
 
 // Our database functions that return nothing. The others that write return how
 // many rows they stored.
-const VOID = ["set_level"];
+const VOID = ["set_level", "complete_onboarding"];
 
 // Whether this is an answer the database really gives to this request.
 function isOurAnswer(
@@ -17,7 +17,15 @@ function isOurAnswer(
   body: string,
 ) {
   const fn = path.split("/rest/v1/rpc/")[1];
-  if (fn === undefined) return method === "GET" && body.startsWith("[");
+  if (fn === undefined) {
+    // A list of rows. The name is the one table write, and it asks for its row.
+    const given =
+      method === "GET" ||
+      (path === "/rest/v1/profiles" &&
+        ((method === "PATCH" && status === 200) ||
+          (method === "POST" && status === 201)));
+    return given && body.startsWith("[");
+  }
   return VOID.includes(fn)
     ? status === 204
     : status === 200 && /^\d+$/.test(body);
@@ -26,8 +34,8 @@ function isOurAnswer(
 // docs/contracts/app.md, Offline. postgrest-js reads an empty 404, or one with
 // the body "[]", as a success, and a proxy or a wrong address answers like
 // that. So the real answer is looked at first, and anything else is an error.
-// Nothing writes to a table yet: such a write is refused here, so it waits and
-// is never lost, and it needs its own rule when it comes.
+// A table write with no rule of its own is refused here, so it waits and is
+// never lost.
 async function checkedFetch(
   input: RequestInfo | URL,
   init?: RequestInit,
@@ -73,28 +81,49 @@ export function settingProblems(): string[] {
 
 export type Client = ReturnType<typeof createSupabase>;
 
+// An address that carries tokens is not a way in: whoever wrote the link would
+// choose the account. They are taken out before anything reads them, so that
+// they do not stay in the history either.
+function dropTokens() {
+  const url = new URL(location.href);
+  if (/(access|refresh|provider)_token=/.test(url.search + url.hash))
+    history.replaceState(history.state, "", url.pathname);
+}
+
 export function createSupabase() {
   const problems = settingProblems();
   if (problems.length > 0)
     throw new Error(`In app/.env: ${problems.join(", ")}`);
   const { url, key } = settings();
+  dropTokens();
   return createClient(String(url), String(key), {
-    auth: { storageKey: SESSION_KEY },
+    // With PKCE a sign-in link works only in the browser that asked for it.
+    auth: {
+      storageKey: SESSION_KEY,
+      flowType: "pkce",
+      // Each link and each try at Google keeps its own code verifier, named in
+      // the address it comes back to. With a single one, asking again and being
+      // refused, or cancelling Google, threw away the first link's.
+      experimental: { appendPkceFlowIdToRedirects: true },
+    },
     global: { fetch: checkedFetch },
   });
 }
 
-// Whose session is kept on the device, whether or not it can be renewed now.
-export function storedUserId(): string | null {
+// The session kept on the device, whether or not it can be renewed now.
+export function storedSession() {
   try {
-    const session = JSON.parse(localStorage.getItem(SESSION_KEY) ?? "null") as {
+    return JSON.parse(localStorage.getItem(SESSION_KEY) ?? "null") as {
+      access_token?: string;
       user?: { id?: string };
     } | null;
-    return session?.user?.id ?? null;
   } catch {
     return null;
   }
 }
+
+export const storedUserId = (): string | null =>
+  storedSession()?.user?.id ?? null;
 
 // The token to send as `userId`, or null when that is not who is signed in now.
 // A request must carry this token itself: the client would otherwise use the

@@ -215,6 +215,12 @@ test("saved words and characters show at once and are stored", async () => {
     expect(await unsent()).toEqual([]);
   });
   expect(server.items(me).size).toBe(3);
+  // The screen reads the server's rows a moment after the queue is empty.
+  await waitFor(() => {
+    expect(result.current.characters?.[0]?.savedAt).toBe(
+      "2026-03-01T00:00:00+00:00",
+    );
+  });
   // The server kept the schedule of the word in review, and the snapshot.
   expect(result.current.words?.[0]).toMatchObject({
     source: "saved_from_talk",
