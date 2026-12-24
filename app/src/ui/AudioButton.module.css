@@ -1,0 +1,55 @@
+.pill,
+.round {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-width: var(--tap);
+  min-height: var(--tap);
+  border: 1.5px solid color-mix(in srgb, var(--accent) 35%, var(--card));
+  background: color-mix(in srgb, var(--accent) 8%, var(--card));
+  color: var(--accent-text);
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.pill {
+  padding: 4px 16px;
+  border-radius: var(--radius-card);
+  overflow-wrap: anywhere;
+}
+
+.round {
+  flex-shrink: 0;
+  width: var(--tap);
+  height: var(--tap);
+  padding: 0;
+  border-radius: 50%;
+}
+
+.pill svg,
+.round svg {
+  flex-shrink: 0;
+  fill: none;
+  stroke: currentcolor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.pill[aria-pressed="true"],
+.round[aria-pressed="true"] {
+  border-color: var(--action);
+  background: var(--action);
+  color: var(--card);
+}
+
+@media (forced-colors: active) {
+  .pill[aria-pressed="true"],
+  .round[aria-pressed="true"] {
+    forced-color-adjust: none;
+    background: Highlight;
+    color: HighlightText;
+  }
+}

@@ -4,7 +4,7 @@
 
 import { expect, test, type Page } from "@playwright/test";
 
-const PAGES = ["", "?writing", "?long"];
+const PAGES = ["", "?writing", "?long", "?parts", "?parts-long"];
 const CONTROLS = "a[href], button, input, select, textarea, [role=tab]";
 
 async function open(page: Page, query: string) {
@@ -29,12 +29,16 @@ const doubleText = (page: Page) =>
 const spilling = (page: Page) =>
   page.evaluate(() =>
     Array.from(
-      document.querySelectorAll<HTMLElement>("button, h1, h2, [role=tab] span"),
+      document.querySelectorAll<HTMLElement>(
+        "button, select, h1, h2, [role=tab] span, span[class]:not([aria-hidden])",
+      ),
     )
       .filter((element) => {
         const { left, right } = element.getBoundingClientRect();
+        // An inline box has no width of its own to spill from.
+        const inline = getComputedStyle(element).display === "inline";
         return (
-          element.scrollWidth > element.clientWidth + 1 ||
+          (!inline && element.scrollWidth > element.clientWidth + 1) ||
           left < 0 ||
           right > document.documentElement.clientWidth
         );
@@ -45,7 +49,7 @@ const spilling = (page: Page) =>
 // Controls and titles that lie over one another.
 const overlapping = (page: Page) =>
   page.evaluate(() => {
-    const all = Array.from(document.querySelectorAll("button, h1, h2"));
+    const all = Array.from(document.querySelectorAll("button, select, h1, h2"));
     return all.flatMap((a, i) =>
       all.slice(i + 1).flatMap((b) => {
         const one = a.getBoundingClientRect();
@@ -172,4 +176,48 @@ test("forced colours keep the selected tab and the progress bar", async ({
     ];
   });
   expect(track).toEqual(["solid", false]);
+});
+
+test("a quiz is answered with the keyboard, and stays marked", async ({
+  page,
+}) => {
+  await open(page, "?parts");
+  const wrong = page.getByRole("button", { name: /^B / });
+  await wrong.focus();
+  // Arrows and shortcuts pick nothing.
+  for (const key of ["ArrowDown", "ArrowUp", "Control+b", "Alt+b"])
+    await page.keyboard.press(key);
+  await expect(wrong).toHaveAttribute("aria-pressed", "false");
+  await page.keyboard.press("Enter");
+  await expect(wrong).toHaveAccessibleName(/Wrong$/);
+  await expect(wrong).toBeFocused();
+  await expect(page.getByRole("button", { name: /^A / })).toHaveAccessibleName(
+    /Correct$/,
+  );
+});
+
+test("an audio button plays, or says that it could not", async ({ page }) => {
+  await open(page, "?parts");
+  const listen = page.getByRole("button", { name: /^Listen:/ });
+  await listen.press("Space");
+  await expect(
+    page.getByRole("button", { name: /^Playing…:/ }),
+  ).toHaveAttribute("aria-pressed", "true");
+  await page.getByRole("button", { name: /Slow:/ }).press("Enter");
+  await expect(
+    page.getByRole("button", { name: /could not play/ }),
+  ).toBeVisible();
+});
+
+test("forced colours keep a picked and a playing button apart", async ({
+  page,
+}) => {
+  await page.emulateMedia({ forcedColors: "active" });
+  await open(page, "?parts");
+  const answer = page.getByRole("button", { name: /^B / });
+  const border = () =>
+    answer.evaluate((e) => getComputedStyle(e).borderTopWidth);
+  const before = await border();
+  await answer.click();
+  expect(await border()).not.toBe(before);
 });

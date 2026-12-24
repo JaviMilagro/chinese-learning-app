@@ -2,7 +2,13 @@
 
 import { readdirSync, readFileSync } from "node:fs";
 import { expect, test } from "vitest";
-import { sectionVariables, sections, writeTheme } from "../lib/theme";
+import {
+  answerTone,
+  sectionVariables,
+  sections,
+  toneVariables,
+  writeTheme,
+} from "../lib/theme";
 
 // Read from disk: Vitest hands a test an empty string for a stylesheet.
 const FILES = Object.fromEntries(
@@ -17,6 +23,7 @@ const written = () => {
   return new Set([
     ...Array.from(root.style),
     ...Object.keys(sectionVariables("writing")),
+    ...Object.keys(toneVariables(answerTone.correct)),
   ]);
 };
 

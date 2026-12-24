@@ -1,5 +1,7 @@
 import { expect, test } from "vitest";
 import {
+  answerTone,
+  toneVariables,
   colors,
   ratingTone,
   resultTone,
@@ -235,4 +237,13 @@ test.each([
 ])("%s is readable on %j", (text, backgrounds) => {
   for (const background of backgrounds)
     expect(contrast(text, background), background).toBeGreaterThanOrEqual(4.5);
+});
+
+// docs/code-standards.md §1, QuizOption; §4 rule 12: text at least 4.5:1.
+test("a marked answer is readable", () => {
+  expect(toneVariables(answerTone.wrong)).toEqual({
+    "--tone-background": "#FDECE8",
+    "--tone-border": "#C43E3E",
+    "--tone-text": "#9E252C",
+  });
 });
