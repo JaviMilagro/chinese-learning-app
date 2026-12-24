@@ -327,7 +327,7 @@ class Checker:
             self.unique("character", char)
             listed = self.chars.get(char, {})
             hand = listed.get("handwriteLevel")
-            self.need(lv == int(level) and hand in ((1, 2) if lv == 2 else (3,)), f"{char}: level")
+            self.need(lv == int(level) and hand == lv, f"{char}: level")
             self.need(c["firstLevel"] == listed.get("level"), f"{char}: wrong firstLevel")
             # content.md "Character card": stroke counts come from data/strokes/
             self.need((ROOT / "data" / "strokes" / f"{char}.json").is_file(), f"{char}: no strokes")

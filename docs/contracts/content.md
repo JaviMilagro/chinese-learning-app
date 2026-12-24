@@ -52,7 +52,7 @@ A saved word that has no card (辣, HSK 4) uses the same `word|pinyin` form and 
 
 Exported from `data/vocab_gen/` and `assets/audio/r11/manifest.json`. New work: `rank` (order of introduction, `docs/vocabulary.md` §3.2), `gloss` and `synonyms.json`; the other fields exist for all 995 cards. `level` is the list that shows the card (3 for `站|zhàn@3`). `measureWords` are at or below the card's level. `say` is the text recorded when the word alone would be read wrongly (长 → 长大).
 
-A `gloss` has no Chinese, which would give the answer away. No two cards of one level have nearly the same gloss unless they share a synonym group.
+A `gloss` has no Chinese, which would give the answer away. No two cards have nearly the same gloss unless they share a synonym group.
 
 ## Character card and writing
 
@@ -88,4 +88,4 @@ The backend reads the same exam files to score a mock. Answers are therefore in 
 - Strokes: copied to `/strokes/` at build, cached on first use.
 - Audio and images: copied to `/audio/` and `/images/` at build and served by the app's own host. They are cached on first use, never all at once (2,214 clips, 57 MB). A mock downloads its form's audio before it starts.
 - Next-level preview (HSK 4): `data/hsk/2025/hsk4.json`, loaded only by that screen.
-- Credits: the word lists and meanings are CC BY-SA 4.0 and the stroke data is under the Arphic Public License. Account shows both credits in Profile.
+- Credits: the word lists and meanings are CC BY-SA 4.0 the stroke data is under the Arphic Public License, and the component groups come from [Make Me a Hanzi](https://github.com/skishore/makemeahanzi) (LGPL v3 or later). Account shows all three credits in Profile.
