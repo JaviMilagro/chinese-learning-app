@@ -267,7 +267,7 @@ for (const larger of [false, true]) {
     await page.getByRole("button", { name: /^HSK level/ }).press("Enter");
     if (larger) await doubleText(page);
     const rows = page.getByRole("listitem").getByRole("button");
-    await expect(rows).toHaveCount(7);
+    await expect(rows).toHaveCount(3);
     for (const row of await rows.all()) {
       await expect(row).toHaveAccessibleName(/^HSK/);
       // Rows further down are reached by scrolling the list.

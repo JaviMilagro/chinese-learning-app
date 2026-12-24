@@ -1,13 +1,13 @@
 import { useEffect, useId, useLayoutEffect, useRef, useState } from "react";
-import { lockHint } from "../lib/format";
-import { byId, levelState, levels } from "../lib/levels";
+import { CONTENT_MAX_LEVEL } from "../lib/config";
+import { byId, find, levelState, levels } from "../lib/levels";
 import styles from "./LevelPicker.module.css";
 
 const outside = (container: Node | null, target: EventTarget | null) =>
   target instanceof Node && !container?.contains(target);
 
-// Every level, with what the learner can do with each (docs/code-standards.md
-// §1). A button that opens a list of buttons; a browser's own list cannot
+// The levels that have content, each open or locked, and one line for those that
+// come later (docs/code-standards.md §1). A button that opens a list of buttons; a browser's own list cannot
 // answer a tap on a locked level. For learners who have finished onboarding.
 export function LevelPicker({
   highestUnlockedLevel,
@@ -18,7 +18,7 @@ export function LevelPicker({
   highestUnlockedLevel: number;
   value: number;
   onChange: (level: number) => void;
-  // The screen says how to unlock it.
+  // The screen says how to unlock it, with `lockHint`.
   onLocked: (level: number) => void;
 }) {
   const [open, setOpen] = useState(false);
@@ -76,9 +76,10 @@ export function LevelPicker({
       : "";
   }, [open]);
 
+  const later = find(CONTENT_MAX_LEVEL + 1);
+
   function pick(level: number) {
     const state = levelState(level, highestUnlockedLevel);
-    if (state === "coming_later") return;
     setOpen(false);
     button.current?.focus();
     if (state === "locked") onLocked(level);
@@ -108,7 +109,7 @@ export function LevelPicker({
       </button>
       {open && (
         <ul ref={rows} id={list} className={styles.list} data-popup>
-          {levels.map(({ id, label }) => {
+          {levels.slice(0, CONTENT_MAX_LEVEL).map(({ id, label }) => {
             const state = levelState(id, highestUnlockedLevel);
             return (
               <li key={id}>
@@ -117,36 +118,34 @@ export function LevelPicker({
                   className={styles.level}
                   data-state={state}
                   aria-current={id === value}
-                  aria-disabled={state === "coming_later"}
                   onClick={() => {
                     pick(id);
                   }}
                 >
-                  <span>
-                    {state === "locked" && (
-                      <svg
-                        aria-hidden="true"
-                        width="12"
-                        height="12"
-                        viewBox="0 0 24 24"
-                        className={styles.lock}
-                      >
-                        <rect x="5" y="11" width="14" height="10" rx="2" />
-                        <path d="M8 11V7a4 4 0 0 1 8 0v4" />
-                      </svg>
-                    )}
-                    {label}
-                    {id === value && <span aria-hidden="true"> ✓</span>}
-                  </span>{" "}
-                  {state !== "selectable" && (
-                    <span className={styles.hint}>
-                      {lockHint(id, highestUnlockedLevel)}
-                    </span>
+                  {state === "locked" && (
+                    <svg
+                      aria-hidden="true"
+                      width="12"
+                      height="12"
+                      viewBox="0 0 24 24"
+                      className={styles.lock}
+                    >
+                      <rect x="5" y="11" width="14" height="10" rx="2" />
+                      <path d="M8 11V7a4 4 0 0 1 8 0v4" />
+                    </svg>
                   )}
+                  {label}
+                  {state === "locked" && " · Locked"}
+                  {id === value && <span aria-hidden="true"> ✓</span>}
                 </button>
               </li>
             );
           })}
+          {later && (
+            <li className={styles.later}>
+              {later.label} and above · Coming later
+            </li>
+          )}
         </ul>
       )}
     </div>

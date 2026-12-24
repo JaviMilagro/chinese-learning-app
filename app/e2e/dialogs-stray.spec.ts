@@ -5,6 +5,12 @@ import { expect, test, type Locator, type Page } from "@playwright/test";
 const inView = async (locator: Locator) => {
   await expect(locator).toBeInViewport({ ratio: 1 });
 };
+// The page's clock stands still, and moves only when a test says.
+const open = async (page: Page) => {
+  await page.clock.install({ time: 0 });
+  await page.goto("/showcase.html?leave");
+  await page.clock.pauseAt(60_000);
+};
 const signOut = (page: Page) =>
   page.getByRole("button", { name: "Sign out", exact: true });
 
@@ -21,7 +27,7 @@ for (const width of [320, 390]) {
         test(`a double tap at ${String(across)} signs nobody out`, async ({
           page,
         }) => {
-          await page.goto("/showcase.html?leave");
+          await open(page);
           const box = await page
             .getByRole("button", { name: "Leave" })
             .boundingBox();
@@ -36,16 +42,16 @@ for (const width of [320, 390]) {
             [x, y],
           );
           expect(under).toBe("Sign out");
-          await page.waitForTimeout(150);
+          await page.clock.runFor(150);
           await press();
           await expect(page.getByText("Working…")).toHaveCount(0);
         });
       }
 
       test("a tap once it has been read signs out", async ({ page }) => {
-        await page.goto("/showcase.html?leave");
+        await open(page);
         await page.getByRole("button", { name: "Leave" }).click();
-        await page.waitForTimeout(600);
+        await page.clock.runFor(600);
         if (touch) await signOut(page).tap();
         else await signOut(page).click();
         await expect(page.getByText("Working…")).toBeVisible();
@@ -128,8 +134,8 @@ test("a sheet makes room for the list it holds", async ({ page }) => {
   await page.goto("/showcase.html?short");
   await page.getByRole("button", { name: "Settings" }).click();
   await page.getByRole("button", { name: /^HSK level/ }).click();
-  const box = await page.getByRole("list").boundingBox();
-  expect(box?.height).toBeGreaterThan(200);
+  // All of it: three levels and the line under them.
+  for (const line of await page.getByRole("listitem").all()) await inView(line);
 });
 
 // docs/code-standards.md §1, Disclosure: closed until asked. Only a browser

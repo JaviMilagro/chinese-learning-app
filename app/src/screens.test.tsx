@@ -114,6 +114,10 @@ test("an expired link is explained to a signed-in learner too", async () => {
   render(<App />);
   expect(document.activeElement).toBe(screen.getByRole("alert"));
   expect(document.title).toBe("Sign-in link · Learn Chinese");
+  // Nothing on this screen can ask for another link.
+  expect(screen.getByRole("alert")).toHaveTextContent(
+    "That sign-in link has expired. You are already signed in.",
+  );
   screen.getByRole("heading", { level: 1 });
   fireEvent.click(screen.getByRole("link", { name: "Continue to the app" }));
   await screen.findByRole("button", { name: "Sign out" });

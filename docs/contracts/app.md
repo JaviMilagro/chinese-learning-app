@@ -34,7 +34,7 @@ The only code that talks to Supabase or the backend. App core writes them; a fea
 | `signInWithGoogle()`, `sendSignInLink(email)`, `signInProblem(address)`, `codeFailed(address)` | Sign-in (`data/account.ts`) | Account |
 | `completeOnboarding(name, level)` | Name and first level. Needs a connection; not queued | Account |
 | `countUnsaved()`, `signOut()` | Signs this device out and removes what it kept; ask for the count first | Account |
-| `useRefused()`, `dismissRefused(id)` | Changes the server refused | Account |
+| `useRefused()`, `dismissRefused(ids)` | Changes the server refused. The list names each kind once, with one Dismiss for those shown; one that arrives meanwhile is kept | Account |
 | `useReviewItems(kind)` | The learner's items of one kind | Vocabulary, Writing, Listening, Account |
 | `putReviews(items)` | Stores states computed by `lib/srs` | Vocabulary, Writing, Listening |
 | `saveWords(words, from)` | "Save to Vocabulary" | Talk To Me, Quizzes, Mock exam, HSK Speaking |
@@ -58,6 +58,7 @@ The only code that talks to Supabase or the backend. App core writes them; a fea
 - One app-wide level: `profiles.hsk_level`. No section keeps its own.
 - Selectable levels are `1 .. min(highestUnlockedLevel, CONTENT_MAX_LEVEL)`. `CONTENT_MAX_LEVEL = 3` in v1.
 - Above that, a level is either **locked** (the shared `lockHint`) or **coming later** (above `CONTENT_MAX_LEVEL`, whether or not it is unlocked). "Coming later" has no mock button.
+- `LevelPicker` shows a locked row as "Locked", with `lockHint` in the screen's notice after the tap, and the levels that come later as one line.
 - Changing level leaves item screens: their URL names an item of the old level, so the picker returns to the section's hub.
 
 ## Shared UI

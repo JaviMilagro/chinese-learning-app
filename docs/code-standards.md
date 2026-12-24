@@ -39,7 +39,7 @@ The prototypes already imply these components. Build each one once, before the s
 |---|---|
 | `ScreenHeader` (back button, section label, title, trailing slot) | All screens |
 | `ProgressHeader` (step label, n / total, bar) | WritingTrace, WritingRecall, WritingSummary, VocabularyLearn, VocabularyReview, ListeningQuiz, TestMe screens |
-| `LevelPicker` (lists all seven levels, each with its `levelState`. Only `levels.selectable(profile)`, up to `min(highestUnlockedLevel, CONTENT_MAX_LEVEL)`, can be picked; a locked row shows `lockHint` and reports `onLocked(level)`; a coming-later row says so and does nothing) | Writing, WritingChoose, Vocabulary, Listening, TestMe, TalkToMe (settings sheet). OnboardingLevel and ProfileLevels show their own lists from the same `levelState` |
+| `LevelPicker` (lists the levels up to `CONTENT_MAX_LEVEL`. Only `levels.selectable(profile)`, up to `min(highestUnlockedLevel, CONTENT_MAX_LEVEL)`, can be picked; a locked row reads "HSK 3 · Locked" with a padlock and reports `onLocked(level)`, and the screen's notice then shows `lockHint`. The levels that come later are one line at the end, not a button: "HSK 4 and above · Coming later") | Writing, WritingChoose, Vocabulary, Listening, TestMe, TalkToMe (settings sheet). OnboardingLevel and ProfileLevels show their own lists from the same `levelState` |
 | `LevelBadge` | Vocabulary (saved), VocabularyLearn, VocabularyReview, WritingReview, TalkToMeFeedback, ProfilePreview |
 | `SegmentedTabs` | Listening, Vocabulary, WritingSummary, TestMe, TestMeWritingFeedback, TalkToMe (English help, settings sheet) |
 | `SearchField` | WritingChoose, Vocabulary, ProfilePreview |

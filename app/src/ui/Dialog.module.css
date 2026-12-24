@@ -68,7 +68,7 @@
 
 /* Room for a list that opens inside. */
 .sheet > .body:has([data-popup]) {
-  min-height: min(320px, 45dvh);
+  min-height: min(250px, 45dvh);
 }
 
 .working {

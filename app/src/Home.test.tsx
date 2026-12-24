@@ -55,7 +55,7 @@ test("words that cannot be loaded are said, once", async () => {
   // After a new version, the app's own message is enough.
   preloadError();
   expect(screen.getAllByRole("button", { name: "Reload" })).toHaveLength(1);
-  expect(screen.getByRole("alert")).toHaveTextContent("Reload the page");
+  expect(screen.getByRole("alert")).toHaveTextContent("could not be loaded");
 });
 
 test("signing out leads to the sign-in screen", async () => {
@@ -127,45 +127,68 @@ test("each kind of refused change has its words", async () => {
   await says(/Change of level/);
   await says(/Practice results/);
   await says(/Saved items/);
-  const [first] = screen.getAllByRole("button", { name: "Dismiss" });
-  fireEvent.click(first as HTMLElement);
+  click("Dismiss");
   // docs/contracts/app.md, Screens: a failure is said.
   await says(/That did not work/);
 });
 
-test("a refused change is listed, in words, until dismissed", async () => {
+// Home, with one change of level that the server refused.
+async function refusedOnce() {
   await home();
   await list();
   const { outbox } = await currentLearner();
   await act(() => outbox.add({ fn: "set_level", args: { p_level: 4 } }));
   await says(/Change of level/);
+  return outbox;
+}
+
+test("refused changes name each kind once, and are dismissed together", async () => {
+  const outbox = await refusedOnce();
   expect(document.body).not.toHaveTextContent("level_not_available");
   await act(() => outbox.add({ fn: "set_level", args: { p_level: 5 } }));
-  await vi.waitFor(() => {
-    expect(screen.getAllByRole("button", { name: "Dismiss" })).toHaveLength(2);
-  });
-  const dismiss = async (left: number) => {
-    const [first] = screen.getAllByRole("button", { name: "Dismiss" });
-    fireEvent.click(first as HTMLElement);
-    await vi.waitFor(() => {
-      expect(screen.queryAllByRole("button", { name: "Dismiss" })).toHaveLength(
-        left,
-      );
-    });
+  // Refused after the two changes of level: once it shows, they both do.
+  const item = {
+    kind: "word",
+    item_key: "x",
+    level: 4,
+    started_at: "2026-01-01",
   };
+  await act(() => outbox.add({ fn: "put_reviews", args: { p_items: [item] } }));
+  await says(/Practice results/);
+  screen.getByRole("heading", { name: "Changes that could not be saved" });
+  expect(screen.getAllByText("Change of level")).toHaveLength(1);
+  click("Dismiss");
   // docs/contracts/app.md, Screens: the focus is never left on nothing.
-  await dismiss(1);
-  await vi.waitFor(() => {
-    expect(document.activeElement).toHaveTextContent(
-      "Changes the server refused",
-    );
-  });
-  await dismiss(0);
   await vi.waitFor(() => {
     expect(document.activeElement).toBe(
       screen.getByRole("heading", { level: 1 }),
     );
   });
+  await vi.waitFor(() => {
+    expect(screen.queryByText("Change of level")).toBeNull();
+  });
+  expect(await outbox.refused()).toEqual([]);
+});
+
+test("a change refused while the list is dismissed stays listed", async () => {
+  const outbox = await refusedOnce();
+  const dismiss = outbox.dismiss.bind(outbox);
+  // Another is refused between the press and the removal.
+  vi.spyOn(outbox, "dismiss").mockImplementationOnce(async (id) => {
+    await outbox.add({ fn: "set_level", args: { p_level: 5 } });
+    await vi.waitFor(async () => {
+      expect(await outbox.refused()).toHaveLength(2);
+    });
+    await dismiss(id);
+  });
+  click("Dismiss");
+  await vi.waitFor(() => {
+    expect(document.activeElement).toHaveTextContent(
+      "Changes that could not be saved",
+    );
+  });
+  screen.getByText("Change of level");
+  expect(await outbox.refused()).toHaveLength(1);
 });
 
 test("a long wait offers a way out", async () => {
@@ -187,5 +210,5 @@ test("a part that cannot be fetched asks for a reload", async () => {
   await home();
   await list();
   preloadError();
-  expect(screen.getByRole("alert")).toHaveTextContent("Reload the page");
+  expect(screen.getByRole("alert")).toHaveTextContent("could not be loaded");
 });
