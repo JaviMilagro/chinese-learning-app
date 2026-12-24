@@ -31,7 +31,7 @@ NAMES = {'小明', '小红', '小王', '小李', '小张', '王老师', '李老�
 CARD_POS = {'noun', 'verb', 'adjective', 'adverb', 'pronoun', 'measure word', 'numeral', 'preposition', 'conjunction',
        'particle', 'interjection', 'prefix', 'suffix', 'phrase', 'numeral + measure word', 'time word', 'verb / noun',
        'noun / measure word', 'noun / verb', 'adjective / adverb', 'verb / adjective', 'adverb / conjunction', 'preposition / verb'}
-HAN = re.compile(r'[一-鿿]')
+HAN = re.compile(r'[㐀-鿿]')   # the range build_hsk.py uses (docs/code-standards.md §1)
 TONES = {'ā': ('a', 1), 'á': ('a', 2), 'ǎ': ('a', 3), 'à': ('a', 4), 'ē': ('e', 1), 'é': ('e', 2), 'ě': ('e', 3), 'è': ('e', 4),
          'ī': ('i', 1), 'í': ('i', 2), 'ǐ': ('i', 3), 'ì': ('i', 4), 'ō': ('o', 1), 'ó': ('o', 2), 'ǒ': ('o', 3), 'ò': ('o', 4),
          'ū': ('u', 1), 'ú': ('u', 2), 'ǔ': ('u', 3), 'ù': ('u', 4), 'ǖ': ('v', 1), 'ǘ': ('v', 2), 'ǚ': ('v', 3), 'ǜ': ('v', 4),
@@ -48,13 +48,16 @@ def load(name):
 
 
 WORDS = {}          # word -> list of (level, pinyin)
+LISTS = {}          # level -> its list, as in the file
 POS = {}            # word -> set of the list's part-of-speech tags (名 noun, 动 verb, 代 pronoun…)
 for lv, f in ((1, 'hsk1.json'), (2, 'hsk2.json'), (3, 'hsk3.json'), (4, 'hsk4.json'), (5, 'hsk5.json'), (6, 'hsk6.json'), (7, 'hsk7-9.json')):
-    for w in load(f):
+    LISTS[lv] = load(f)
+    for w in LISTS[lv]:
         WORDS.setdefault(w['word'], []).append((lv, w['pinyin']))
         POS.setdefault(w['word'], set()).update(t.strip() for t in w.get('pos') or [])
 CHARS = {}          # char -> (level, set of toned readings)
-for ch in load('characters.json'):
+CHARACTERS = load('characters.json')
+for ch in CHARACTERS:
     CHARS[ch['char']] = (ch.get('level', 9), {r['pinyin'].lower() for r in ch.get('readings', [])})
 MAXLEN = max(len(w) for w in WORDS)
 
@@ -321,6 +324,11 @@ def _part_ok(part, word_syl):
     return pb == wb and (pt == wt or wt == 0)
 
 
+def parts_ok(parts, syllables):
+    """One part per syllable of the word, with its citation tone allowed where the word's is neutral."""
+    return len(parts) == len(syllables) and all(_part_ok(p, s) for p, s in zip(parts, syllables))
+
+
 def decomposable(w, lv):
     """Whether w splits into words at or below lv (longest match can glue 就 + 是 into the HSK 4 word 就是)."""
     ok = [True] + [False] * len(w)
@@ -370,7 +378,7 @@ def check_card(card, seen):
         errors.append(str(e))
     if [p.get('c') for p in parts] != list(w):
         errors.append('parts must list the characters of %s in order' % w)
-    elif len(wsyl) == len(w) and not all(_part_ok(p.get('p') or '', s) for p, s in zip(parts, wsyl)):
+    elif len(wsyl) == len(w) and not parts_ok([p.get('p') or '' for p in parts], wsyl):
         errors.append('parts pinyin %s must be the word syllables %s (citation tone allowed for a neutral one)' % ([p.get('p') for p in parts], wsyl))
     if any(not p.get('g') or len(p['g']) > 30 for p in parts):
         errors.append('each part needs a short gloss (≤30 chars)')

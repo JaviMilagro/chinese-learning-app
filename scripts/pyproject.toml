@@ -1,0 +1,32 @@
+# Tooling for scripts/ (docs/code-standards.md §3). From the repository root:
+#   pip install --require-hashes -r scripts/requirements.txt
+#   ruff check scripts && ruff format --check scripts
+#   mypy --config-file scripts/pyproject.toml
+#   pytest scripts/tests
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+# Scripts written before this file do not pass yet. They leave these two lists when cleaned up.
+extend-exclude = [
+  "./audio_cut.py", "./build_hsk.py", "./dc_check.py", "./passrule.py", "./vocab_build.py",
+  "./vocab_check.py", "./vocab_dupes.py", "./tests/test_vocab_check.py",
+]
+force-exclude = true
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "SIM"]
+
+[tool.ruff.lint.isort]
+known-first-party = ["content_check", "vocab_check"]
+
+[tool.mypy]
+strict = true
+python_version = "3.12"
+mypy_path = "scripts"
+files = ["scripts"]
+# the old scripts, by their whole path: a new file of the same name elsewhere is still checked
+exclude = '^scripts/((audio_cut|build_hsk|dc_check|passrule|vocab_build|vocab_check|vocab_dupes)|tests/test_vocab_check)\.py$'
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]
