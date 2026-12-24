@@ -20,7 +20,20 @@ describe("docs/account.md, display name", () => {
   );
 
   test.each([
-    ["maya", "m"],
+    "\u200b",
+    "\u2060\u202e",
+    "\u3164",
+    "a\u0000b",
+    "Ana\nMaria",
+    "a\u007f",
+  ])("rejects the invisible name or control character in %j", (input) => {
+    expect(validateDisplayName(input)).toBeNull();
+  });
+
+  test.each([
+    ["maya", "M"],
+    ["émile", "É"],
+    ["\u200bana", "A"],
     [" 小明", "小"],
     ["👩‍👩‍👧 family", "👩‍👩‍👧"],
     ["🇪🇸 Ana", "🇪🇸"],

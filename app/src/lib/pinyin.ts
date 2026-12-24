@@ -23,12 +23,23 @@ export function searchKey(word: Pick<SearchableWord, "pinyin">): string[] {
   return [...new Set([key.replaceAll("ü", "v"), key.replaceAll("ü", "u")])];
 }
 
-// An empty query matches every word. Tones in the query are ignored.
+// What a phone keyboard types is read as the data writes it: full-width letters
+// and curly apostrophes.
+const fold = (text: string) =>
+  text.normalize("NFKC").replace(/[‘’]/g, "'").toLowerCase();
+
+// Dictionary notes such as "[pi2 ge2]" are not searched.
+const NOTES = /\[[^\]]*\]/g;
+const BETWEEN_HANZI = /(?<=\p{Script=Han})\s+(?=\p{Script=Han})/gu;
+
+// A query with no letter and no hanzi counts as empty, and an empty query
+// matches every word. Tones in the query are ignored.
 export function matches(query: string, word: SearchableWord): boolean {
-  const text = query.trim().toLowerCase();
-  if (text === "") return true;
-  if (word.word.toLowerCase().includes(text)) return true;
-  if (word.meanings.some((m) => m.toLowerCase().includes(text))) return true;
+  const text = fold(query).trim().replace(BETWEEN_HANZI, "");
+  if (!/\p{L}/u.test(text)) return true;
+  if (fold(word.word).includes(text)) return true;
+  if (word.meanings.some((m) => fold(m.replace(NOTES, "")).includes(text)))
+    return true;
   const typed = compact(text).replaceAll("ü", "v");
   return typed !== "" && searchKey(word).some((key) => key.includes(typed));
 }

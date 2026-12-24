@@ -38,12 +38,35 @@ describe("matches, on the words of data/hsk/2025", () => {
     expect(matches("lǚyóu".normalize("NFD"), word("旅游"))).toBe(true);
   });
 
-  test.each(["lvyu", "汉", "xyz", "-"])("%j does not find 旅游", (query) => {
+  test.each(["lvyu", "汉", "xyz"])("%j does not find 旅游", (query) => {
     expect(matches(query, word("旅游"))).toBe(false);
   });
 
-  test("an empty query finds every word", () => {
-    expect(matches("  ", word("女"))).toBe(true);
+  test.each(["  ", ".", ",", "(", "?", "-", "'", "’", "1", "。", "[2]"])(
+    "%j counts as empty and finds every word",
+    (query) => {
+      expect(matches(query, word("女"))).toBe(true);
+    },
+  );
+
+  // The data writes these pinyin and meanings with their own apostrophes.
+  test.each([
+    ["然而", ["raner", "ran er", "ran’er", "ran'er"]],
+    ["旅游", ["ｌｖｙｏｕ", "旅 游", "旅\u3000游"]],
+  ])("%s is found by what a phone keyboard types: %j", (hanzi, queries) => {
+    for (const query of queries)
+      expect(matches(query, word(hanzi)), query).toBe(true);
+  });
+
+  test.each(["one's", "one’s"])("%j reads either apostrophe", (query) => {
+    for (const meaning of ["on one's own", "on one’s own"])
+      expect(matches(query, { ...yilu, meanings: [meaning] })).toBe(true);
+  });
+
+  test("notes in square brackets are not searched", () => {
+    const noted = { ...yilu, meanings: ["skin [pi2] of fruit"] };
+    expect(matches("pi2", noted)).toBe(false);
+    expect(matches("of fruit", noted)).toBe(true);
   });
 });
 
