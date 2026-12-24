@@ -7,7 +7,7 @@
 你 = you (one person)
 这 = this
 他 = he, him
-要 = to want; will need to
+要 = to want; to be going to
 我们 = we, us
 会 = to know how to (learned skill)
 两 = two (of something)
@@ -52,7 +52,7 @@
 哪 = which
 谢谢 = thank you
 它们 = they, them (animals, things)
-哪里 = where (neutral or written style)
+哪里 = where (also used to turn down praise)
 她们 = they, them (women)
 那里 = there
 早上 = early morning
@@ -65,7 +65,7 @@
 对不起 = sorry
 没事 = it's nothing, never mind
 你好 = hello
-哪些 = which ones (plural)
+哪些 = which (ones), more than one
 那边 = over there
 再见 = goodbye
 哪儿 = where (northern, spoken)
@@ -159,11 +159,11 @@
 真 = really, truly
 太 = too (much)
 再 = again (later), one more
-时间 = time (hours, duration)
+时间 = time (how long, or when)
 吃 = to eat
 时候 = moment when something happens
 只|zhī = measure word for animals
-分 = minute of the clock; point, cent
+分 = minute of the clock; a hundredth of a yuan
 事 = matter, affair
 喜欢 = to like
 车 = vehicle, car
@@ -179,8 +179,8 @@
 回 = to go back (home)
 东西 = thing, object
 正在 = in the middle of doing
-件 = measure word for tops and matters
-少 = few, little
+件 = measure word for clothes and matters
+少 = not many, not much
 小时 = hour
 电话 = telephone, phone call
 睡 = to sleep
@@ -201,7 +201,7 @@
 热 = hot
 电视 = television
 狗 = dog
-些 = some (after "this", "that")
+些 = some, a little more
 先生 = Mr., sir
 睡觉 = to go to bed, sleep
 说话 = to talk, speak
@@ -277,9 +277,9 @@
 读书 = to read books; to attend school
 中学 = secondary school
 上课 = to attend or give a class
-中文 = Chinese (language, especially written)
+中文 = the Chinese language
 上学 = to go to school
-汉语 = Chinese (spoken language)
+汉语 = Chinese, the language of China
 小学生 = primary school pupil
 中学生 = secondary school student
 下课 = to finish class
@@ -375,7 +375,7 @@
 头 = head
 别 = don't!
 正 = just then; straight
-面 = surface; face; noodles
+面 = side (front, back); face; noodles
 过去|guòqù = to go over, go past
 拿 = to hold in the hand; take
 站|zhàn = station, stop
@@ -458,7 +458,7 @@
 门口 = doorway, entrance
 网上 = on the internet
 时 = when...; hour (written)
-让 = to let, allow
+让 = to let; to get sb to do sth
 位 = polite measure word for people
 希望 = to hope; a hope
 起来 = to get up, stand up
@@ -470,7 +470,7 @@
 考试 = exam
 班 = group of students; work shift
 考 = to sit an exam
-离 = (far) from
+离 = from (saying how far or how long until)
 教 = to teach
 笔 = pen
 打开 = to open up; to switch on
@@ -483,7 +483,7 @@
 开学 = school term starts
 书包 = schoolbag
 本子 = notebook
-名 = place in a ranking; a name
+名 = measure word for people by job; rank
 周 = week (formal)
 事情 = a matter, something that happened
 准备 = to prepare
@@ -542,7 +542,7 @@
 向 = towards (face or move)
 种 = kind, type
 更 = even more
-只|zhǐ = only, just
+只|zhǐ = only
 起 = to rise, get up
 才 = only then, not until
 生活 = life; daily living
@@ -575,7 +575,7 @@
 行 = OK, will do; capable
 信 = letter; to believe
 以后 = after, later on, in future
-声 = sound, voice
+声 = measure word for calls; a sound
 过去|guòqù@3 = the past
 站|zhàn@3 = to stand
 卡 = card
@@ -585,7 +585,7 @@
 女人 = woman
 终于 = at last
 男人 = man
-接 = to pick up (sb); to catch
+接 = to pick up (a person, the phone)
 银行 = bank
 刚 = only just, a short time ago
 健康 = healthy; health
@@ -717,7 +717,7 @@
 刻 = quarter of an hour
 常见 = commonly seen
 客人 = guest; customer
-身高 = height in centimetres
+身高 = a person's height
 甜 = sweet
 球场 = sports field, court
 住院 = to stay in hospital
@@ -746,7 +746,7 @@
 假期 = holiday period
 网球 = tennis
 有用 = useful
-着急 = worried, anxious
+着急 = anxious, in a hurry
 阿姨 = auntie
 叔叔 = uncle
 香蕉 = banana
@@ -775,7 +775,7 @@
 洗衣机 = washing machine
 矿泉水 = mineral water
 搬家 = to move house
-照相 = to have a photo taken
+照相 = to take a photo
 动物园 = zoo
 渴 = thirsty
 认得 = to recognise by sight
@@ -789,7 +789,7 @@
 勺子 = spoon
 雨衣 = raincoat
 聊天儿 = to have a chat
-担心 = to worry
+担心 = to worry about
 发烧 = to have a fever
 检票 = to check tickets
 面前 = in front of (sb)
@@ -802,7 +802,7 @@
 得到 = to get, obtain
 选择 = a choice; to make a choice
 根据 = according to
-受 = to suffer; be subjected to
+受 = to be on the receiving end of (praise, harm)
 完成 = to complete
 方法 = method
 水平 = level of ability, standard
@@ -820,7 +820,7 @@
 节 = class period; festival
 声音 = a sound; voice
 清楚 = clear
-体育 = physical education
+体育 = sports; PE
 回答 = to answer
 记 = to note down, memorise
 查 = to look up
@@ -829,7 +829,7 @@
 借 = to borrow or lend
 女生 = female student, girl
 练 = to drill (a skill)
-懂得 = to know how (life lessons)
+懂得 = to understand; to know how to
 作业 = homework
 页 = page
 名单 = list of names
@@ -952,7 +952,7 @@
 汽车 = car
 变化 = a change
 游戏 = game
-受到 = to receive (praise, etc.)
+受到 = to be given (praise, attention)
 新闻 = news
 以下 = below, under (a number)
 酒 = alcoholic drink

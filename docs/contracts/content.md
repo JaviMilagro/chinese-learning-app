@@ -52,6 +52,8 @@ A saved word that has no card (辣, HSK 4) uses the same `word|pinyin` form and 
 
 Exported from `data/vocab_gen/` and `assets/audio/r11/manifest.json`. New work: `rank` (order of introduction, `docs/vocabulary.md` §3.2), `gloss` and `synonyms.json`; the other fields exist for all 995 cards. `level` is the list that shows the card (3 for `站|zhàn@3`). `measureWords` are at or below the card's level. `say` is the text recorded when the word alone would be read wrongly (长 → 长大).
 
+A `gloss` has no Chinese, which would give the answer away. No two cards of one level have nearly the same gloss unless they share a synonym group.
+
 ## Character card and writing
 
 `level` is `handwriteLevel` (HSK 1 and 2 share level 2); `firstLevel` is the recognition level, so HSK 1 starts with its own 95. Stroke counts come from `data/strokes/`, never typed. All 250 cards exist, in `data/content/characters/`. The prototype had 44 cards, 37 of them on the HSK 1–3 handwriting list. 48 of the 250 have no reading in `characters.json`; their pinyin and meaning are written by hand.
