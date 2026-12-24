@@ -645,13 +645,23 @@ test("signing out ends the session", async () => {
 });
 
 // docs/contracts/app.md, Levels.
-test.each([0, 1.5, 3, 4])(
-  "a level that cannot be picked: %d",
-  async (level) => {
-    server.profiles.set(me, { ...profileOf("Ana"), highest_unlocked_level: 2 });
+// Level 4 has no content yet, however far a learner has unlocked.
+test.each([
+  [2, 0],
+  [2, 1.5],
+  [2, 3],
+  [2, 4],
+  [7, 4],
+])(
+  "with %i unlocked, a level that cannot be picked: %d",
+  async (highest, level) => {
+    server.profiles.set(me, {
+      ...profileOf("Ana"),
+      highest_unlocked_level: highest,
+    });
     const result = app();
     await waitFor(() => {
-      expect(result.current.profile?.highestUnlockedLevel).toBe(2);
+      expect(result.current.profile?.highestUnlockedLevel).toBe(highest);
     });
     server.state.down = true;
     await expect(setLevel(level)).rejects.toThrow("cannot be picked");

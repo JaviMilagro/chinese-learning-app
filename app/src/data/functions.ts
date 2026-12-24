@@ -2,7 +2,7 @@
 // Supabase itself.
 
 import { useMemo, useSyncExternalStore } from "react";
-import { CONTENT_MAX_LEVEL } from "../lib/config";
+import { selectable } from "../lib/levels";
 import {
   currentLearner,
   currentUserId,
@@ -67,11 +67,10 @@ export function useReviewItems(kind: Kind) {
 export async function setLevel(level: number): Promise<void> {
   // Refuses first when nobody is signed in.
   void currentLearner();
-  const highest = Math.min(
-    currentView().profile?.highestUnlockedLevel ?? 0,
-    CONTENT_MAX_LEVEL,
+  const open = selectable(
+    currentView().profile ?? { highestUnlockedLevel: null },
   );
-  if (!Number.isInteger(level) || level < 1 || level > highest)
+  if (!open.some(({ id }) => id === level))
     throw new Error(`HSK level ${String(level)} cannot be picked`);
   await queue({ fn: "set_level", args: { p_level: level } });
 }
