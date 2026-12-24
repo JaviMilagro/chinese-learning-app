@@ -28,7 +28,7 @@ export type Send = (
 
 export const SEND_TIMEOUT_MS = 30_000;
 export const FIRST_RETRY_MS = 2_000;
-export const LAST_RETRY_MS = 5 * 60_000;
+const LAST_RETRY_MS = 5 * 60_000;
 
 // Everything kept on the device for one user lives in this one database.
 const databaseName = (userId: string) => `learner:${userId}`;
