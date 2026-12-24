@@ -111,6 +111,7 @@ Imports point one way:
 ### Frontend
 
 - **TypeScript:** `"strict": true` plus `noUncheckedIndexedAccess`, `noImplicitOverride` and `noFallthroughCasesInSwitch`. No `any` unless a comment explains why. No `@ts-ignore`; `@ts-expect-error` is allowed only with a reason.
+- **Browsers:** the app supports the browsers in Vite's default build target (with Vite 8.4: Chrome and Edge 111, Safari and iOS 16.4), with Firefox from 125 (the target says 114, which lacks `Intl.Segmenter`). Vite adds no polyfills, so code uses only what these have.
 - **ESLint:** `typescript-eslint` strict-type-checked, `react-hooks` (exhaustive-deps as an error), `jsx-a11y` (with `control-has-associated-label`; lint does not check inputs, text areas, selects, or buttons and links whose content is a component or an expression, so component tests find each of these by its accessible name), `react/button-has-type`, `import/no-cycle`, and `import/no-restricted-paths` to enforce the import directions in §2.
 - **Prettier:** default config, checked in CI.
 - **Tests:** Vitest with React Testing Library. Every `lib/` module has 100% line, function, statement and branch coverage, so a module without a test fails.

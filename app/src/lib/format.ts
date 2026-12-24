@@ -1,4 +1,6 @@
-// The words for numbers and durations, the same on every screen.
+// The words for numbers, durations and exam rules, the same on every screen.
+
+import { byId, type Exam, type HskLevel, type Section } from "./levels";
 
 // A negative or unknown length, such as a clip's before it loads, is 0:00.
 export function duration(seconds: number): string {
@@ -22,4 +24,77 @@ export function capitalize(text: string): string {
 // Every speed label.
 export function rate(speed: number): string {
   return `${String(speed)}×`;
+}
+
+// docs/test-me.md §7: official pass marks, the app's own benchmark at HSK 5–6,
+// and a band only at HSK 7–9.
+export function passRule({ maxScore, passScore, official }: Exam) {
+  if (maxScore === null || passScore === null)
+    return {
+      label: "Result",
+      value: "Band only",
+      short: "Band only",
+      gap: () => "Band estimate",
+    };
+  const line = `${String(passScore)} / ${String(maxScore)}`;
+  const words = official
+    ? {
+        label: "Pass mark",
+        value: line,
+        short: `Pass ≥ ${String(passScore)}`,
+        target: "pass",
+        met: "Passed",
+      }
+    : {
+        label: "App benchmark",
+        value: `${line} (no official pass)`,
+        short: `Benchmark ≥ ${String(passScore)}`,
+        target: "benchmark",
+        met: "Benchmark met",
+      };
+  const { label, value, short, target, met } = words;
+  return {
+    label,
+    value,
+    short,
+    // What a total is short of the line, or that it has reached it.
+    gap: (total: number) =>
+      total >= passScore
+        ? met
+        : `${plural(passScore - total, "pt")} to ${target}`,
+  };
+}
+
+// `total` is the sum of the section scores. HSK 7–9 has no total out of a
+// maximum, so its headline is their mean.
+export function scoreOutOf({ maxScore, sections }: Exam, total: number) {
+  return maxScore === null
+    ? `${String(Math.round(total / sections.length))} / 100 mean`
+    : `${String(total)} / ${String(maxScore)}`;
+}
+
+export function examSummary(
+  sections: readonly Section[],
+  transferMin: number,
+): string {
+  const items = sections.reduce((sum, s) => sum + s.items, 0);
+  const minutes = sections.reduce((sum, s) => sum + s.minutes, transferMin);
+  return `${plural(items, "question")} · ~${String(minutes)} min`;
+}
+
+// What opens the level `next`, given the exam of the level below it.
+export function unlockRule(exam: Exam, next: HskLevel): string {
+  const mock = `the ${byId(exam.level).label} mock`;
+  if (exam.maxScore === null || exam.passScore === null)
+    return `Take ${mock} to unlock ${next.label}`;
+  const benchmark = exam.official ? "" : " (app benchmark)";
+  return `Score ${String(exam.passScore)} / ${String(exam.maxScore)} on ${mock}${benchmark} to unlock ${next.label}`;
+}
+
+// The one hint for a locked level, given the highest unlocked one.
+export function lockHint(level: number, highest: number): string {
+  if (level <= highest) throw new Error(`Level ${String(level)} is not locked`);
+  return level === highest + 1
+    ? unlockRule(byId(highest).exam, byId(level))
+    : `Unlocks after ${byId(level - 1).label}`;
 }

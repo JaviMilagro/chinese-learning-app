@@ -1,5 +1,17 @@
 import { expect, test } from "vitest";
-import { capitalize, count, duration, plural, rate } from "./format";
+import {
+  capitalize,
+  count,
+  duration,
+  plural,
+  rate,
+  examSummary,
+  lockHint,
+  passRule,
+  scoreOutOf,
+  unlockRule,
+} from "./format";
+import { byId } from "./levels";
 
 // docs/code-standards.md §1, format.
 test.each([
@@ -38,4 +50,71 @@ test.each([
   [1, "1×"],
 ])("rate(%d) is %s", (speed, label) => {
   expect(rate(speed)).toBe(label);
+});
+
+// docs/test-me.md §7: label and value are shown together.
+test.each([
+  [1, "Pass mark", "120 / 200", "Pass ≥ 120"],
+  [3, "Pass mark", "180 / 300", "Pass ≥ 180"],
+  [5, "App benchmark", "180 / 300 (no official pass)", "Benchmark ≥ 180"],
+  [7, "Result", "Band only", "Band only"],
+])("the rule of HSK %i", (id, label, value, short) => {
+  expect(passRule(byId(id).exam)).toMatchObject({ label, value, short });
+});
+
+test.each([
+  [1, 100, "20 pts to pass"],
+  [1, 120, "Passed"],
+  [3, 179, "1 pt to pass"],
+  [3, 180, "Passed"],
+  [5, 179, "1 pt to benchmark"],
+  [5, 180, "Benchmark met"],
+  [7, 400, "Band estimate"],
+])("HSK %i with %i points: %s", (id, total, words) => {
+  expect(passRule(byId(id).exam).gap(total)).toBe(words);
+});
+
+test.each([
+  [1, 120, "120 / 200"],
+  [3, 179, "179 / 300"],
+  [5, 180, "180 / 300"],
+  // Five sections out of 100: their mean, rounded half up.
+  [7, 353, "71 / 100 mean"],
+])("the score of HSK %i for %i", (id, total, words) => {
+  expect(scoreOutOf(byId(id).exam, total)).toBe(words);
+});
+
+// docs/test-me.md §2: the paper transfer counts in a full mock only.
+test("an exam in one line", () => {
+  const { sections, miniSections, transferMin } = byId(3).exam;
+  expect(examSummary(sections, transferMin)).toBe("70 questions · ~78 min");
+  expect(examSummary(miniSections ?? [], 0)).toBe("20 questions · ~20 min");
+});
+
+// docs/test-me.md §1, level gating.
+test.each([
+  [1, "Score 120 / 200 on the HSK 1 mock to unlock HSK 2"],
+  [3, "Score 180 / 300 on the HSK 3 mock to unlock HSK 4"],
+  [5, "Score 180 / 300 on the HSK 5 mock (app benchmark) to unlock HSK 6"],
+])("the unlock sentence after HSK %i", (id, words) => {
+  expect(unlockRule(byId(id).exam, byId(id + 1))).toBe(words);
+});
+
+test("without a pass line, taking the mock is what unlocks", () => {
+  expect(unlockRule(byId(7).exam, byId(7))).toBe(
+    "Take the HSK 7–9 mock to unlock HSK 7–9",
+  );
+});
+
+test.each([
+  [2, 1, "Score 120 / 200 on the HSK 1 mock to unlock HSK 2"],
+  [4, 3, "Score 180 / 300 on the HSK 3 mock to unlock HSK 4"],
+  [6, 3, "Unlocks after HSK 5"],
+  [7, 6, "Score 180 / 300 on the HSK 6 mock (app benchmark) to unlock HSK 7–9"],
+])("the hint for level %i with %i unlocked", (level, highest, words) => {
+  expect(lockHint(level, highest)).toBe(words);
+});
+
+test("an unlocked level has no lock hint", () => {
+  expect(() => lockHint(3, 3)).toThrow("not locked");
 });
