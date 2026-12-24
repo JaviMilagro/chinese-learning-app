@@ -204,6 +204,10 @@ export interface ClipQuestion {
     | "short_answer"
     | "teaching_mcq";
   promptZh?: string;
+  /**
+   * Of promptZh; HSK 1-2 only
+   */
+  promptPinyin?: string;
   spoken?: {
     /**
      * Relative to assets/audio/

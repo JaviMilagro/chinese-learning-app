@@ -8,6 +8,7 @@ Contract: docs/contracts/content.md. Level and segmentation logic come from voca
 import json
 import os
 import re
+import struct
 import sys
 import unicodedata
 from collections.abc import Collection, Iterator
@@ -18,6 +19,7 @@ from jsonschema import Draft202012Validator
 from referencing import Registry, Resource
 
 import vocab_check as V
+import words_export as W
 
 ROOT = Path(__file__).resolve().parent.parent
 HSK = ROOT / "data" / "hsk" / "2025"
@@ -31,6 +33,10 @@ EXPECTED: dict[str, int] = {
     "characters/hsk2.json": 100,
     "characters/hsk3.json": 150,
     "exam-formats.json": 7,
+    "listening/clips.json": 9,
+    "talk/hsk1.json": 13,
+    "talk/hsk2.json": 13,
+    "talk/hsk3.json": 15,
     "words/hsk1.json": 300,
     "words/hsk2.json": 197,
     "words/hsk3.json": 498,
@@ -51,6 +57,13 @@ for _char, _reading in CITATION_READINGS.items():
 # content.md rule 3: numbers are written in characters. Words the lists write with letters stay.
 NOT_CHINESE = re.compile(r"[0-9A-Za-z０-９Ａ-Ｚａ-ｚ]")
 LETTER_WORDS = sorted((w for w in V.WORDS if NOT_CHINESE.search(w)), key=len, reverse=True)
+# the English words a grammar pattern leaves open
+PLACEHOLDERS = {"A", "B", "adj.", "verb", "noun", "number", "place", "direction"}
+# docs/listening.md 5.1: the listening parts whose items are a spoken question with printed options
+SPOKEN_PARTS = {1: {"L2", "L4"}, 2: {"L3"}, 3: {"L2", "L3"}, 4: {"L1", "L2"}, 5: {"L1", "L2"},
+                6: {"L2", "L3"}, 7: {"L2", "L3"}}  # fmt: skip
+# docs/listening.md 4.2: the question a format asks
+ASKS = {"spoken_mcq": ("promptZh", "spoken"), "teaching_mcq": ("promptEn",)}
 # docs/test-me.md §5.5: a note explains grammar, so it may name these at any level
 NOTE_MARKERS = {"了", "着", "过"}
 
@@ -101,6 +114,18 @@ def exact_file(root: Path, relative: str) -> bool:
             return False
         root = root / part
     return root.is_file()
+
+
+def seconds(path: Path) -> float | None:
+    """How long an MP4 recording is, from its movie header."""
+    data = path.read_bytes()
+    at = data.find(b"mvhd")
+    wide = data[at + 4 : at + 5] == b"\x01"  # version 1 has 64-bit times
+    start, form = (at + 24, ">IQ") if wide else (at + 16, ">II")
+    if at < 0 or len(data) < start + struct.calcsize(form):
+        return None
+    scale, length = struct.unpack_from(form, data, start)
+    return length / scale if scale else None
 
 
 def size(doc: Any) -> int:
@@ -166,6 +191,8 @@ class Checker:
         self.ids: set[tuple[str, str]] = set()
         self.words: set[str] = set()
         self.formats: dict[int, Any] = {}
+        self.topics: dict[int, set[str]] = {}
+        self.recorded = W.recordings(assets / "audio")
         self.grammar = {g["id"]: g["level"] for g in read(HSK / "grammar.json")}
         self.chars = {c["char"]: c for c in V.CHARACTERS}
 
@@ -276,6 +303,7 @@ class Checker:
                     self.need(ok, f"part outside section {s['id']} at HSK {fmt['level']}")
 
     def words_file(self, doc: Any, level: str) -> None:
+        self.topics[int(level)] = {c["topic"] for c in doc}
         ranks = sorted(c["rank"] for c in doc)
         self.need(ranks == list(range(1, len(doc) + 1)), "rank must run 1..number of cards")
         plain = {(c["word"], c["pinyin"]) for c in doc if not c["sense"]}
@@ -317,6 +345,12 @@ class Checker:
                 self.chinese(c["say"])
             self.grammar_ids(lv, [c["grammarId"]])
 
+    # content.md rule 6: a recording belongs to the line that plays it
+    def says(self, item: str, audio: str | None, text: str) -> None:
+        if audio:
+            ok = text in self.recorded.get(audio, set())
+            self.need(ok, f"{item}: {audio} does not say {text}")
+
     def synonyms(self, doc: Any, _: str) -> None:
         for word_id in (i for group in doc for i in group):
             self.need(word_id in self.words, f"no word card {word_id}")
@@ -357,6 +391,36 @@ class Checker:
             self.need(len(V.HAN.findall(model)) >= t["minHanzi"], f"{t['id']}: model too short")
 
     # docs/listening.md §4.2
+    def length(self, audio: str) -> float | None:
+        """The length of a recording; None when the file is missing, which paths() reports."""
+        if not exact_file(self.assets / "audio", audio):
+            return None
+        found = seconds(self.assets / "audio" / audio)
+        self.need(found is not None, f"cannot read the length of assets/audio/{audio}")
+        return found
+
+    # docs/listening.md §4.2: the times are measured from the recordings
+    def clip_times(self, clip: Any) -> None:
+        cid, lines, end = clip["id"], clip["lines"], 0
+        for n in lines:
+            joined = n["startSec"] == end
+            self.need(joined, f"{cid}: line {n['id']} does not start where the one before ends")
+            end = n["endSec"]
+            slot = n["endSec"] - n["startSec"]
+            own = self.length(clip["audio"]["lines"].get(str(n["id"]), ""))
+            self.need(own is None or own <= slot + 0.1, f"{cid}: line {n['id']} does not fit")
+        full = self.length(clip["audio"]["full"])
+        self.need(
+            full is None or abs(full - end) <= 0.5,
+            f"{cid}: the lines end at {end} s, the recording lasts {full} s",
+        )
+        for q in clip["questions"]:
+            if spoken := q.get("spoken"):
+                real = self.length(spoken["src"])
+                # the player's seconds, rounded up from the recording
+                ok = real is None or real <= spoken["sec"] < real + 1.5
+                self.need(ok, f"{q['id']}: spoken.sec is {spoken['sec']}, the recording {real} s")
+
     def listening_clips(self, doc: Any, _: str) -> None:
         for clip in doc:
             cid, lv = clip["id"], clip["level"]
@@ -367,6 +431,24 @@ class Checker:
             self.need(set(clip["audio"]["lines"]) == set(map(str, lines)), f"{cid}: line audio")
             self.text(lv, *strings(clip))
             self.pinyin(clip["titleZh"], clip["titlePinyin"])
+            self.clip_times(clip)
+            # listening.md 5.2: the level's own topics
+            for topic in clip["topics"]:
+                macro = topic.split(":")[0]
+                known = macro in self.topics.get(lv, set())
+                self.need(known, f"{cid}: {macro} is no topic of HSK {lv}")
+            for n in clip["lines"]:
+                audio = clip["audio"]["lines"].get(str(n["id"]))
+                self.says(f"{cid} line {n['id']}", audio, n["zh"])
+            full = clip["audio"]["full"]
+            names = (f"`{cid}`", f"{clip['titleZh']} lines")
+            named = any(n in t for t in self.recorded.get(full, set()) for n in names)
+            self.need(named, f"{cid}: {full} is not the full recording of this clip")
+            # listening.md 5.2
+            words = (s for n in clip["lines"] for s in V.segment(n["zh"]))
+            self.need(any(V.word_level(s) == lv for s in words), f"{cid}: no word of HSK {lv}")
+            parts = self.spoken_parts(lv)
+            self.exam_part(cid, clip["examPart"], lv, parts)
             zh = {n["id"]: n["zh"] for n in clip["lines"]}
             said = {n["id"]: letters(n["pinyin"]) for n in clip["lines"]}
             for n in clip["lines"]:
@@ -379,28 +461,98 @@ class Checker:
                 self.unique("clip question", q["id"])
                 self.need(q["id"].startswith(f"{cid}/"), f"{q['id']}: not in clip {cid}")
                 self.need(q["correct"] < len(q["options"]), f"{q['id']}: no such option")
+                if q["format"] == "spoken_mcq" and lv <= 3:  # listening.md 5.1
+                    self.need(len(q["options"]) == 3, f"{q['id']}: a spoken question has 3 options")
+                if spoken := q.get("spoken"):
+                    self.says(q["id"], spoken["src"], q.get("promptZh", ""))
+                said_options = [o.get("image") or o["text"] for o in q["options"]]
+                distinct = len(set(said_options)) == len(said_options)
+                self.need(distinct, f"{q['id']}: two options are the same")
                 self.need(set(q["evidenceLineIds"]) <= lines, f"{q['id']}: no such line")
-                if "promptZh" in q:
-                    self.chinese(q["promptZh"])
+                self.question_shape(q, lv, parts)
+                self.prompt(q, lv)
+                self.grammar_summary(q["grammarSummary"])
                 for o in q["options"]:
+                    # listening.md 5.1: pinyin on every Chinese option at HSK 1-2, none above
+                    wanted = lv <= 2 and bool(V.HAN.search(o["text"]))
+                    said_right = ("pinyin" in o) == wanted
+                    self.need(said_right, f"{q['id']}: option pinyin is for Chinese at HSK 1-2")
                     if "pinyin" not in o and V.HAN.search(o["text"]):  # not an English option
                         self.chinese(o["text"])
                     if "pinyin" in o:
                         self.pinyin(o["text"], o["pinyin"])
-                evidence = [i for i in q["evidenceLineIds"] if i in lines]
-                if q["evidenceRange"]:  # [charStart, charEnd] into an evidence line
-                    start, end = q["evidenceRange"]
-                    longest = max((len(zh[i]) for i in evidence), default=0)
-                    self.need(start < end <= longest, f"{q['id']}: evidenceRange outside its line")
-                if quote := q["evidenceQuotePy"]:
-                    found = any(letters(quote) in said[i] for i in evidence)
-                    self.need(found, f"{q['id']}: evidenceQuotePy is not in its evidence line")
+                self.evidence(q, zh, said)
                 self.grammar_ids(lv, q["grammarIds"])
+
+    # listening.md 4.2: the lines that prove the answer, and the marked slice of one of them
+    def evidence(self, q: Any, zh: dict[int, str], said: dict[int, str]) -> None:
+        item, marked, quote = q["id"], q["evidenceRange"], q["evidenceQuotePy"]
+        self.need(bool(q["evidenceLineIds"]), f"{item}: no evidence line")
+        self.need(not marked or bool(quote), f"{item}: evidenceRange without evidenceQuotePy")
+        if not quote:
+            return
+        holding = [i for i in q["evidenceLineIds"] if i in zh and letters(quote) in said[i]]
+        self.need(bool(holding), f"{item}: evidenceQuotePy is not in its evidence line")
+        if holding and marked:  # the quote is the pinyin of the slice of the line that holds it
+            start, end = marked
+            line = zh[holding[0]]
+            inside = start < end <= len(line)
+            self.need(inside, f"{item}: evidenceRange outside its line")
+            if inside:
+                self.pinyin(line[start:end], quote)
+
+    def spoken_parts(self, level: int) -> set[str]:
+        sections = self.formats.get(level, {}).get("sections", [])
+        listening = {p["id"] for s in sections if s["id"] == "L" for p in s["parts"]}
+        return SPOKEN_PARTS[level] & listening
+
+    def exam_part(self, item: str, part: str | None, level: int, parts: set[str]) -> None:
+        ok = part is None or part in parts
+        self.need(ok, f"{item}: examPart {part} is no spoken question of HSK {level}")
+
+    # listening.md 4.2: what each format asks, and which exam part it practises
+    def question_shape(self, q: Any, level: int, parts: set[str]) -> None:
+        kind, part = q["format"], q["examPart"]
+        for field in ASKS.get(kind, ()):
+            self.need(field in q, f"{q['id']}: a {kind} question needs {field}")
+        # a format is refused until its rules are written
+        self.need(kind in ASKS, f"{q['id']}: no rules yet for a {kind} question")
+        if kind == "teaching_mcq":
+            self.need(part is None, f"{q['id']}: a teaching question has no examPart")
+        elif kind == "spoken_mcq":
+            self.need(part is not None, f"{q['id']}: a spoken question has an examPart")
+            self.exam_part(q["id"], part, level, parts)
+
+    # listening.md 4.2: HSK 1-2 practice shows the pinyin of the spoken question, HSK 3 does not
+    def prompt(self, q: Any, level: int) -> None:
+        zh, said = q.get("promptZh"), q.get("promptPinyin")
+        shown = zh is not None and level <= 2
+        self.need(bool(said) == shown, f"{q['id']}: promptPinyin is for HSK 1-2 spoken questions")
+        if zh and said:
+            self.pinyin(zh, said)
+        elif zh:
+            self.chinese(zh)
+
+    # listening.md 4.2: "pattern (pinyin)", several joined by " · "
+    def grammar_summary(self, summary: str) -> None:
+        for part in summary.split(" · "):
+            found = re.fullmatch(r"(.+) \((.+)\)", part)
+            if not found:
+                self.need(not V.HAN.search(part), f"grammarSummary without pinyin: {part}")
+                continue
+            pattern, said = found.groups()
+            words = [w for w in said.split() if w.strip(",") not in PLACEHOLDERS]
+            self.pinyin("".join(V.HAN.findall(pattern)), " ".join(words))
 
     def talk(self, doc: Any, level: str) -> None:
         lv = int(level)
         lines = [doc["opener"], *doc["starters"]]
+        # content.md "Ids": the three forms of a talk line id
+        self.line_id(doc["opener"], rf"f1(_l{lv})?")
+        for starter in doc["starters"]:
+            self.line_id(starter, rf"s{lv}_[1-9][0-9]*")
         for topic in doc["topics"]:
+            self.line_id(topic["firstMessage"], re.escape(f"{topic['id']}_open"))
             self.unique("topic", topic["id"])
             lines.append(topic["firstMessage"])
             self.text(lv, *strings({k: v for k, v in topic.items() if k != "firstMessage"}))
@@ -410,6 +562,10 @@ class Checker:
             self.unique("talk line", line["id"])
             self.text(lv, *strings(line))
             self.pinyin(line["hanzi"], line["pinyin"])
+            self.says(line["id"], line["audio"], line["hanzi"])
+
+    def line_id(self, line: Any, form: str) -> None:
+        self.need(bool(re.fullmatch(form, line["id"])), f"{line['id']}: not the id of this line")
 
     def speaking(self, doc: Any, set_id: str) -> None:
         lv = doc["level"]
