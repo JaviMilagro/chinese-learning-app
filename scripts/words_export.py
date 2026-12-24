@@ -129,7 +129,7 @@ def rank_key(level: int, card: Card, order: int, core: set[str]) -> tuple[int, i
 
 
 def core_words(level: int) -> set[str]:
-    """Tier 0 whatever the part of speech: modal verbs (grammar.json 能愿动词) and the core words."""
+    """Tier 0 whatever the part of speech: modals (grammar.json 能愿动词) and core words."""
     words = set(lines(REVIEWED / "core_words.txt"))
     for item in load(ROOT / "data" / "hsk" / "2025" / "grammar.json"):
         if item.get("detail") == "能愿动词" and item["level"] == level:
