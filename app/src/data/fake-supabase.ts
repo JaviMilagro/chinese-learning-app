@@ -34,7 +34,7 @@ export async function signIn(client: Client, userId: string) {
   if (error) throw new Error(error.message);
 }
 
-export interface Call {
+interface Call {
   // The user whose token the request carried.
   as: string;
   method: string;

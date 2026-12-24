@@ -5,9 +5,9 @@ import { NEW_STATE, type Rating, type SrsState } from "../lib/srs";
 import type { Write } from "./outbox";
 
 export type Kind = "word" | "character" | "clip";
-export type Source = "level" | "saved_from_talk" | "saved_from_test";
+type Source = "level" | "saved_from_talk" | "saved_from_test";
 
-export interface Profile {
+interface Profile {
   name: string;
   hskLevel: number | null;
   highestUnlockedLevel: number | null;
@@ -35,7 +35,7 @@ export interface SaveItem {
   snapshot?: object;
 }
 
-export interface ReviewItem extends ReviewUpdate {
+interface ReviewItem extends ReviewUpdate {
   source: Source;
   savedAt: string | null;
   savedAtLevel: number | null;
@@ -79,7 +79,7 @@ export const toUpdateRow = (item: ReviewUpdate): UpdateRow => ({
   due_at: item.dueAt,
 });
 
-export const toItem = (row: ReviewRow): ReviewItem => ({
+const toItem = (row: ReviewRow): ReviewItem => ({
   kind: row.kind,
   itemKey: row.item_key,
   level: row.level,
@@ -97,7 +97,7 @@ export const toItem = (row: ReviewRow): ReviewItem => ({
   snapshot: row.snapshot,
 });
 
-export const toProfile = (row: ProfileRow): Profile => ({
+const toProfile = (row: ProfileRow): Profile => ({
   name: row.display_name,
   hskLevel: row.hsk_level,
   highestUnlockedLevel: row.highest_unlocked_level,
