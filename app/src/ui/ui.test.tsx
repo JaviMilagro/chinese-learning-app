@@ -214,24 +214,14 @@ test("a search can be cleared, and keeps the focus", () => {
 });
 
 // docs/vocabulary.md, search: hanzi is typed with an input method.
-test("a search waits for the input method to finish a word", () => {
-  const changed = vi.fn();
-  render(
-    <SearchField
-      label="Search words"
-      placeholder="Hanzi"
-      value=""
-      onChange={changed}
-    />,
-  );
+test("the text of a composition is never lost or doubled", () => {
+  render(<Search />);
   const input = screen.getByRole<HTMLInputElement>("searchbox");
   fireEvent.compositionStart(input);
-  for (const value of ["n", "ni", "ni hao"])
+  for (const value of ["n", "ni", "ni hao", "你好"]) {
     fireEvent.change(input, { target: { value } });
-  expect(input.value).toBe("ni hao");
-  expect(changed).not.toHaveBeenCalled();
-  expect(screen.queryByRole("button")).toBeNull();
-  fireEvent.change(input, { target: { value: "你好" } });
+    expect(input.value).toBe(value);
+  }
   fireEvent.compositionEnd(input);
-  expect(changed.mock.calls).toEqual([["你好"]]);
+  expect(input.value).toBe("你好");
 });

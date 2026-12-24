@@ -1,4 +1,4 @@
-import { useRef, useState } from "react";
+import { useRef } from "react";
 import styles from "./SearchField.module.css";
 
 export function SearchField({
@@ -13,9 +13,6 @@ export function SearchField({
   onChange: (value: string) => void;
 }) {
   const input = useRef<HTMLInputElement>(null);
-  // The text while an input method is composing it. Half a word is shown but
-  // not searched.
-  const [composed, setComposed] = useState<string>();
   return (
     <div className={styles.field}>
       <svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24">
@@ -28,17 +25,11 @@ export function SearchField({
         className={styles.input}
         aria-label={label}
         placeholder={placeholder}
-        value={composed ?? value}
+        // Also while an input method composes: Android keyboards compose Latin
+        // words too, and the list filters as the learner types.
+        value={value}
         onChange={(event) => {
-          if (composed === undefined) onChange(event.target.value);
-          else setComposed(event.target.value);
-        }}
-        onCompositionStart={() => {
-          setComposed(value);
-        }}
-        onCompositionEnd={(event) => {
-          setComposed(undefined);
-          onChange(event.currentTarget.value);
+          onChange(event.target.value);
         }}
       />
       {value && (
