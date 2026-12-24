@@ -10,6 +10,7 @@ Never edit the output.
 
 import argparse
 import glob
+import itertools
 import json
 import re
 import sys
@@ -46,6 +47,10 @@ CORE_POS = {
     "interjection",
 }
 NUMERALS = "零一二三四五六七八九十百千万"
+# Words that do not tell two glosses apart.
+FILLER = {"a", "an", "the", "sth", "sb"}
+# Two glosses are nearly the same when this share of their words is common.
+NEAR = 0.75
 
 Card = dict[str, Any]
 
@@ -138,7 +143,7 @@ def core_words(level: int) -> set[str]:
 def export_card(
     card: Card, level: int, found: dict[int, list[Card]], audio: dict[str, str]
 ) -> Card:
-    """One card of shared/schemas/words.schema.json. build() sets the rank."""
+    """One card of shared/schemas/words.schema.json. build() sets the rank and the gloss."""
     sense = card.get("newSenseAt")
     sentence = card["exBefore"] + card["word"] + card["exAfter"]
     say = card.get("say")
@@ -152,7 +157,7 @@ def export_card(
         "pos": card["pos"],
         "topic": card["topic"],
         "meanings": card["meanings"],
-        "gloss": card["meanings"][0],
+        "gloss": "",
         "measureWords": [
             {"word": m, "pinyin": measure_word_pinyin(m, found)} for m in card["measureWords"]
         ],
@@ -189,7 +194,80 @@ def build() -> dict[int, list[Card]]:
         built[level] = [export_card(card, level, found, audio) for _, card in ordered]
         for rank, card in enumerate(built[level], 1):
             card["rank"] = rank
+    cards = [card for level in LEVELS for card in built[level]]
+    glosses = reviewed_glosses(cards)
+    for card in cards:
+        card["gloss"] = glosses[card["id"]]
     return built
+
+
+def resolve(token: str, cards: list[Card]) -> str:
+    """The id a reviewed file means: an id, or a word that has one card."""
+    ids = [c["id"] for c in cards if c["id"] == token]
+    ids = ids or [c["id"] for c in cards if c["word"] == token]
+    if len(ids) != 1:
+        raise SystemExit(f"{token}: {len(ids)} cards; write the id of one")
+    return str(ids[0])
+
+
+def reviewed_glosses(cards: list[Card]) -> dict[str, str]:
+    """id -> gloss from glosses.txt: one line for every card."""
+    glosses: dict[str, str] = {}
+    for line in lines(REVIEWED / "glosses.txt"):
+        token, _, gloss = line.partition(" = ")
+        card = resolve(token, cards)
+        if card in glosses or not gloss.strip():
+            raise SystemExit(f"glosses.txt: {token} is empty or written twice")
+        if V.HAN.search(gloss):
+            raise SystemExit(f"glosses.txt: {token} has Chinese, which gives the answer away")
+        glosses[card] = gloss.strip()
+    missing = [c["id"] for c in cards if c["id"] not in glosses]
+    if missing:
+        raise SystemExit(f"glosses.txt: no gloss for {', '.join(missing)}")
+    return glosses
+
+
+def reviewed_synonyms(cards: list[Card]) -> list[list[str]]:
+    """The groups of synonyms.txt as ids, in the order of the cards."""
+    order = {c["id"]: n for n, c in enumerate(cards)}
+    groups = []
+    for line in lines(REVIEWED / "synonyms.txt"):
+        group = sorted({resolve(token, cards) for token in line.split()}, key=order.__getitem__)
+        if len(group) < 2 or len(group) != len(line.split()):
+            raise SystemExit(f"synonyms.txt: '{line}' needs two or more different cards")
+        groups.append(group)
+    if len({tuple(g) for g in groups}) != len(groups):
+        raise SystemExit("synonyms.txt: a group is written twice")
+    return sorted(groups, key=lambda group: [order[i] for i in group])
+
+
+def gloss_words(text: str) -> frozenset[str]:
+    plain = re.sub(r"\(.*?\)", " ", text.lower())
+    return frozenset(re.findall(r"[a-z0-9']+", plain)) - FILLER
+
+
+def nearly_same(a: str, b: str) -> bool:
+    """One of the meanings (split at ; , / and "or") is the same, or most words are. Brackets
+    do not count: "two (of something)" and "two (the number)" are the same answer."""
+    split = r"[;,/]|\bor\b"
+    meanings = [
+        {gloss_words(p) for p in re.split(split, re.sub(r"\(.*?\)", " ", t))} for t in (a, b)
+    ]
+    x, y = gloss_words(a), gloss_words(b)
+    share = len(x & y) / len(x | y) if x | y else 0.0
+    return (
+        a.lower() == b.lower() or bool((meanings[0] & meanings[1]) - {frozenset()}) or share >= NEAR
+    )
+
+
+def gloss_errors(cards: list[Card], groups: list[list[str]]) -> list[str]:
+    """Every pair of cards with nearly the same gloss must share a synonym group."""
+    together = {(a, b) for group in groups for a in group for b in group}
+    return [
+        f'{a["id"]} "{a["gloss"]}" and {b["id"]} "{b["gloss"]}": reword or group them'
+        for a, b in itertools.combinations(cards, 2)
+        if (a["id"], b["id"]) not in together and nearly_same(a["gloss"], b["gloss"])
+    ]
 
 
 def released_errors(ids: Iterable[str], released: list[str]) -> list[str]:
@@ -232,16 +310,19 @@ def main() -> int:
     parser.add_argument("--report", action="store_true", help="list the measure words left out")
     args = parser.parse_args()
     built = build()
-    ids = [card["id"] for level in LEVELS for card in built[level]]
+    cards = [card for level in LEVELS for card in built[level]]
+    groups = reviewed_synonyms(cards)
+    ids = [card["id"] for card in cards]
     errors = released_errors(ids, lines(REVIEWED / "released_ids.txt"))
+    errors += gloss_errors(cards, groups)
     if errors:
         print("\n".join(errors), file=sys.stderr)
         return 1
     OUT.mkdir(parents=True, exist_ok=True)
     for level in LEVELS:
         (OUT / f"hsk{level}.json").write_bytes(render(built[level]).encode("utf-8"))
-    (OUT / "synonyms.json").write_bytes(render([]).encode("utf-8"))
-    print(f"{len(ids)} cards written")
+    (OUT / "synonyms.json").write_bytes(render(groups).encode("utf-8"))
+    print(f"{len(ids)} cards and {len(groups)} synonym groups written")
     if args.report:
         print("\n".join(dropped_measure_words()))
     return 0
