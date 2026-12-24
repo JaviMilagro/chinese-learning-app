@@ -94,6 +94,20 @@ def test_words_without_a_frequency_come_last_in_list_order() -> None:
     assert order_of(1, "手机", "超市", "水", "面条儿") == ["水", "超市", "面条儿", "手机"]
 
 
+def test_every_core_word_comes_before_the_first_topic_word() -> None:
+    """vocabulary.md 3.2: the core words are Tier 0. 个, 就 and 中 open the topics."""
+    listed = set(W.lines(W.REVIEWED / "core_words.txt"))
+    firsts = {1: "个", 2: "就", 3: "中"}
+    found: set[str] = set()
+    for level, first in firsts.items():
+        opening = next(c["rank"] for c in BUILT[level] if c["word"] == first)
+        for card in BUILT[level]:
+            if names := {card["word"], f"{card['word']}|{card['pinyin']}"} & listed:
+                assert card["rank"] < opening, card["id"]
+                found |= names
+    assert listed - found == {"您好", "没"}  # no card of HSK 1-3
+
+
 def test_the_words_a_sentence_needs_come_early() -> None:
     ranks = {c["id"]: c["rank"] for c in BUILT[1]}
     assert ranks["是|shì"] <= 15 and ranks["不|bù"] <= 15
@@ -249,6 +263,12 @@ def test_a_character_level_alone_does_not_show_a_measure_word() -> None:
     assert B.measure_word_level("瓶") == 3
     assert V.word_level("啤") <= 3  # the character has a level, but is no word and is not named
     assert B.measure_word_level("啤") == 9
+
+
+def test_a_word_of_the_lists_takes_its_level_from_them() -> None:
+    """vocabulary.md 3.5: 门 is in the HSK 2 list and is not one of the named measure words."""
+    assert "门" not in " ".join(B.NAMED_MEASURE_WORDS.values()).split()
+    assert B.measure_word_level("门") == min(level for level, _ in V.WORDS["门"])
 
 
 def test_say_separable_grammar_and_note_reach_the_export() -> None:
