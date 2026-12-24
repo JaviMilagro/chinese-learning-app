@@ -1,5 +1,6 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { SLOW_RATE, useAudio } from "../lib/audio";
+import { rate } from "../lib/format";
 import styles from "./AudioButton.module.css";
 
 const ICONS = {
@@ -24,8 +25,17 @@ export function AudioButton({
   compact?: boolean;
 }) {
   const { playing, play, stop } = useAudio();
-  const [failed, setFailed] = useState(false);
-  const rest = slow ? `${String(SLOW_RATE)}× Slow` : "Listen";
+  // The clip that could not be played. Another one starts clean.
+  const [failure, setFailure] = useState<string>();
+  const [clip, setClip] = useState(src);
+  if (clip !== src) {
+    setClip(src);
+    setFailure(undefined);
+  }
+  const failed = failure === src;
+  // The old clip does not sound on under the new one's name.
+  useEffect(() => stop, [src, stop]);
+  const rest = slow ? `${rate(SLOW_RATE)} Slow` : "Listen";
   const words = playing ? "Playing…" : rest;
   const name = compact
     ? `Play ${slow ? "slowly " : ""}${label}`
@@ -36,22 +46,27 @@ export function AudioButton({
       stop();
       return;
     }
-    setFailed(false);
+    setFailure(undefined);
     const result = await play(src, { rate: slow ? SLOW_RATE : 1 });
-    setFailed(result === "failed" || result === "blocked");
+    if (result === "failed" || result === "blocked") setFailure(src);
   }
 
   return (
     <button
       type="button"
-      className={compact ? styles.round : styles.pill}
+      className={compact ? (slow ? styles.round : styles.row) : styles.pill}
       aria-label={failed ? `${name} (could not play)` : name}
       aria-pressed={playing}
       onClick={() => void toggle()}
     >
-      <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24">
-        <path d={ICONS[failed ? "failed" : slow ? "slow" : "speaker"]} />
-      </svg>
+      {/* The small slow button says its speed instead of drawing it. */}
+      {compact && slow && !failed ? (
+        rate(SLOW_RATE)
+      ) : (
+        <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24">
+          <path d={ICONS[failed ? "failed" : slow ? "slow" : "speaker"]} />
+        </svg>
+      )}
       {!compact && words}
     </button>
   );

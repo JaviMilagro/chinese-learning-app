@@ -20,7 +20,11 @@
   color: var(--accent-text);
 }
 
-.level,
 .tone {
   align-self: flex-start;
+}
+
+/* On the line of the text it stands beside. */
+.level {
+  align-self: baseline;
 }

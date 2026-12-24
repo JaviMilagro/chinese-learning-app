@@ -8,8 +8,8 @@ const PAGES = [
   { query: "", role: "button", name: "Start review", stops: 8 },
   { query: "?writing", role: "heading", name: "Trace", stops: 3 },
   { query: "?long", role: "heading", name: /^Pneumono/, stops: 10 },
-  { query: "?parts", role: "button", name: /^Listen: 学习/, stops: 13 },
-  { query: "?parts-long", role: "button", name: /不好意思/, stops: 13 },
+  { query: "?parts", role: "button", name: /^Listen: 学习/, stops: 14 },
+  { query: "?parts-long", role: "button", name: /不好意思/, stops: 14 },
   { query: "?dialogs", role: "button", name: "Choose a topic", stops: 5 },
 ] as const;
 const CONTROLS = "a[href], button, input, select, textarea, [role=tab]";
@@ -37,7 +37,7 @@ const spilling = (page: Page) =>
   page.evaluate(() =>
     Array.from(
       document.querySelectorAll<HTMLElement>(
-        "button, select, h1, h2, [role=tab] span, span[class]:not([aria-hidden])",
+        "button, select, h1, h2, [role=tab] span, span[class]:not([aria-hidden], [role=status])",
       ),
     )
       .filter((element) => {
@@ -291,7 +291,9 @@ test("a locked level is reported, and Escape closes the list", async ({
   await expect(opener).toBeFocused();
   await opener.click();
   await page.getByRole("button", { name: /^HSK 3/ }).click();
-  await expect(page.getByRole("status")).toContainText("to unlock HSK 3");
+  await expect(
+    page.getByRole("status").filter({ hasText: "to unlock HSK 3" }),
+  ).toBeVisible();
   await expect(opener).toBeFocused();
   await opener.click();
   // A tap on the page itself.
@@ -402,4 +404,37 @@ test("a toast and an opened section are readable and reachable", async ({
   expect(await overlapping(page)).toEqual([]);
   await page.getByRole("button", { name: "Dismiss notice" }).press("Enter");
   await expect(page.getByRole("status")).toBeEmpty();
+});
+
+// From near the bottom of a small screen the list opens where its rows fit.
+for (const down of [0, 420]) {
+  test(`every level is reached from ${String(down)} px down`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 320, height: 568 });
+    await open(page, PAGES[3]);
+    const opener = page.getByRole("button", { name: /^HSK level/ });
+    await opener.evaluate((button, margin) => {
+      button.style.marginTop = `${String(margin)}px`;
+    }, down);
+    await opener.press("Enter");
+    const list = await page.getByRole("list").boundingBox();
+    expect(list?.y).toBeGreaterThanOrEqual(0);
+    expect((list?.y ?? 0) + (list?.height ?? 0)).toBeLessThanOrEqual(568);
+    for (const row of await page.getByRole("listitem").all()) {
+      await row.scrollIntoViewIfNeeded();
+      await expect(row).toBeInViewport({ ratio: 0.9 });
+    }
+  });
+}
+
+test("every level is reached from inside a sheet", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 568 });
+  await open(page, PAGES[5]);
+  await page.getByRole("button", { name: "Choose a topic" }).click();
+  await page.getByRole("button", { name: /^HSK level/ }).press("Enter");
+  for (const row of await page.getByRole("listitem").all()) {
+    await row.scrollIntoViewIfNeeded();
+    await expect(row).toBeInViewport({ ratio: 0.9 });
+  }
 });

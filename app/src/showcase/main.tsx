@@ -186,10 +186,11 @@ function Parts({ long = false }) {
         word={word}
         pinyin="xuéxí"
         meaning={meaning}
-        trailing={<RatingPill rating="hard" />}
+        trailing={<RatingPill rating="hard" days={long ? 999 : 1} />}
       />
       <AudioButton src={SOUND} label={word} />
       <AudioButton slow src="/missing.mp3" label={word} />
+      <AudioButton slow compact src={SOUND} label={word} />
       {(["new", "learning", "due", "mastered"] as const).map((status) => (
         <StatusTag key={status} status={status} />
       ))}

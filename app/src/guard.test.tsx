@@ -1,0 +1,44 @@
+// docs/contracts/app.md, Routes and Guard.
+
+import { act, render, screen } from "@testing-library/react";
+import { expect, test, vi } from "vitest";
+import { App } from "./App";
+import { signIn } from "./data/fake-supabase";
+import { onboarded, setUpShell } from "./data/test-shell";
+
+const shell = setUpShell("guard");
+const heading = (name: string) => screen.findByRole("heading", { name });
+
+test("a signed-out visitor is sent to sign in", async () => {
+  history.replaceState(null, "", "/onboarding");
+  render(<App />);
+  await heading("Learn Chinese");
+  expect(location.pathname).toBe("/sign-in");
+});
+
+test("a learner without a profile is onboarded first", async () => {
+  await signIn(shell.client, shell.me);
+  render(<App />);
+  await heading("Welcome");
+  expect(location.pathname).toBe("/onboarding");
+});
+
+test("an onboarded learner is not asked again", async () => {
+  shell.server.profiles.set(shell.me, onboarded());
+  await signIn(shell.client, shell.me);
+  history.replaceState(null, "", "/onboarding");
+  render(<App />);
+  await vi.waitFor(() => {
+    expect(location.pathname).toBe("/");
+  });
+});
+
+// docs/account.md, edge cases: a returning user.
+test("signing in on the sign-in screen leads home", async () => {
+  shell.server.profiles.set(shell.me, onboarded());
+  render(<App />);
+  await heading("Learn Chinese");
+  await act(() => signIn(shell.client, shell.me));
+  await screen.findByRole("button", { name: "Sign out" });
+  expect(location.pathname).toBe("/");
+});

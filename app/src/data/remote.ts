@@ -24,7 +24,8 @@ interface As {
   signal: AbortSignal;
 }
 
-const bearer = (token: string) => ["Authorization", `Bearer ${token}`] as const;
+export const bearer = (token: string) =>
+  ["Authorization", `Bearer ${token}`] as const;
 
 async function readProfile({ client, userId, token, signal }: As) {
   const { data, error } = await client

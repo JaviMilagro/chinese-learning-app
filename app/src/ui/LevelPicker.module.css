@@ -57,9 +57,22 @@
   color: var(--accent-text);
 }
 
+.level[data-state="locked"],
 .level[data-state="coming_later"] {
   color: var(--secondary-text);
+}
+
+.level[data-state="coming_later"] {
   cursor: default;
+}
+
+.lock {
+  margin-right: 5px;
+  fill: none;
+  stroke: currentcolor;
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
 }
 
 .hint {

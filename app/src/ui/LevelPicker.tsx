@@ -1,4 +1,4 @@
-import { useEffect, useId, useRef, useState } from "react";
+import { useEffect, useId, useLayoutEffect, useRef, useState } from "react";
 import { lockHint } from "../lib/format";
 import { byId, levelState, levels } from "../lib/levels";
 import styles from "./LevelPicker.module.css";
@@ -22,6 +22,7 @@ export function LevelPicker({
   const picker = useRef<HTMLDivElement>(null);
   const button = useRef<HTMLButtonElement>(null);
   const list = useId();
+  const rows = useRef<HTMLUListElement>(null);
   const outside = (target: EventTarget | null) =>
     target instanceof Node && !picker.current?.contains(target);
 
@@ -47,6 +48,22 @@ export function LevelPicker({
       document.removeEventListener("click", tapped);
       document.removeEventListener("keydown", pressed, true);
     };
+  }, [open]);
+
+  // The list keeps to the screen: below the button, or above it when there is
+  // more room there, and scrolls what does not fit.
+  useLayoutEffect(() => {
+    const element = rows.current;
+    const opener = button.current;
+    if (!open || !element || !opener) return;
+    const { top, bottom, height } = opener.getBoundingClientRect();
+    const below = innerHeight - bottom - 12;
+    const above = top - 12;
+    const up = element.scrollHeight > below && above > below;
+    element.style.maxHeight = `min(60dvh, ${String(up ? above : below)}px)`;
+    element.style.transform = up
+      ? `translateY(calc(-100% - ${String(height + 12)}px))`
+      : "";
   }, [open]);
 
   function pick(level: number) {
@@ -80,7 +97,7 @@ export function LevelPicker({
         {byId(value).label} <span aria-hidden="true">▾</span>
       </button>
       {open && (
-        <ul id={list} className={styles.list}>
+        <ul ref={rows} id={list} className={styles.list}>
           {levels.map(({ id, label }) => {
             const state = levelState(id, highestUnlockedLevel);
             return (
@@ -96,6 +113,18 @@ export function LevelPicker({
                   }}
                 >
                   <span>
+                    {state === "locked" && (
+                      <svg
+                        aria-hidden="true"
+                        width="12"
+                        height="12"
+                        viewBox="0 0 24 24"
+                        className={styles.lock}
+                      >
+                        <rect x="5" y="11" width="14" height="10" rx="2" />
+                        <path d="M8 11V7a4 4 0 0 1 8 0v4" />
+                      </svg>
+                    )}
                     {label}
                     {id === value && <span aria-hidden="true"> ✓</span>}
                   </span>{" "}

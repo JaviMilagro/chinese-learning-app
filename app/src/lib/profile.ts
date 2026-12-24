@@ -1,4 +1,4 @@
-const MAX_NAME_LENGTH = 40;
+export const MAX_NAME_LENGTH = 40;
 
 // Not a space, a control or a character that draws nothing, such as U+200B.
 const VISIBLE =

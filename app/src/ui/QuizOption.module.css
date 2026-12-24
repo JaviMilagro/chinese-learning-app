@@ -9,6 +9,7 @@
   border: 1.5px solid var(--line);
   border-radius: var(--radius-medium);
   background: var(--card);
+  box-shadow: var(--shadow-control);
   text-align: left;
   overflow-wrap: anywhere;
   cursor: pointer;
@@ -63,8 +64,8 @@
 
 .chinese {
   font-family: var(--font-chinese);
-  font-size: 18px;
-  font-weight: 500;
+  font-size: 20px;
+  font-weight: 600;
 }
 
 .text {
@@ -82,4 +83,14 @@
   font-size: 12px;
   font-weight: 600;
   color: var(--tone-text);
+}
+
+/* Heard, not seen. */
+.said {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }

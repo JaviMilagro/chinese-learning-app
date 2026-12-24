@@ -3,6 +3,7 @@
 // touches that user's rows. Used by tests only.
 
 import "fake-indexeddb/auto";
+import { createHash } from "node:crypto";
 import { locks } from "node:worker_threads";
 import { vi } from "vitest";
 import type { ProfileRow, ReviewRow, UpdateRow } from "./rows";
@@ -25,6 +26,14 @@ const subject = (request: Request) => {
   const json = Buffer.from(payload, "base64url").toString();
   return (JSON.parse(json || "{}") as { sub?: string }).sub ?? "";
 };
+
+const session = (userId: string) => ({
+  access_token: tokenOf(userId),
+  refresh_token: `refresh:${userId}`,
+  expires_in: 3600,
+  token_type: "bearer",
+  user: { id: userId, aud: "authenticated" },
+});
 
 // What the device keeps once the access token has run out.
 export function expireSession(userId: string) {
@@ -61,6 +70,16 @@ export function fakeSupabase() {
   const profiles = new Map<string, ProfileRow>();
   const items = new Map<string, Map<string, ReviewRow>>();
   const calls: Call[] = [];
+  // Sign-in links asked for, with the address each brings the learner back to.
+  const emails: {
+    email: string;
+    returnTo: string | null;
+    challenge: string;
+  }[] = [];
+  // Tokens whose session the server was told to end.
+  const ended: string[] = [];
+  // Which sessions each sign-out asked the server to end.
+  const scopes: (string | null)[] = [];
   // `down`: the database cannot be reached. `portal`: a Wi-Fi login page
   // answers in its place. `offline`: nothing answers, sign-in included.
   // `revoked`: the refresh token is no longer accepted.
@@ -69,6 +88,13 @@ export function fakeSupabase() {
     portal: false,
     offline: false,
     revoked: false,
+    // Why a sign-in link is refused: a status and an error code.
+    noLink: null as { status: number; code: string } | null,
+    // The status with which the exchange of a code fails.
+    noExchange: 0,
+    // The server holds its answer to a sign-out, or to a link, until this ends.
+    logoutHeld: null as Promise<void> | null,
+    linkHeld: null as Promise<void> | null,
   };
 
   const itemsOf = (userId: string) => {
@@ -97,7 +123,7 @@ export function fakeSupabase() {
     Response.json({ code, message }, { status });
   const keyOf = (kind: string, key: string) => `${kind} ${key}`;
 
-  // The functions of docs/contracts/schema.sql, as far as the app can tell.
+  // The functions of supabase/migrations/0001_init.sql, as far as the app can tell.
   const setLevel = (userId: string, level: number) => {
     const profile = profiles.get(userId);
     if (level < 1 || level > 3) return failure("P0001", "level_not_available");
@@ -172,7 +198,58 @@ export function fakeSupabase() {
     return Response.json(saved);
   };
 
+  const completeOnboarding = (userId: string, level: number) => {
+    const profile = profiles.get(userId);
+    if (level < 1 || level > 3) return failure("P0001", "level_not_available");
+    if (!profile || profile.onboarded)
+      return failure("P0001", "already_onboarded_or_no_profile");
+    Object.assign(profile, {
+      hsk_level: level,
+      highest_unlocked_level: level,
+      onboarded: true,
+    });
+    return new Response(null, { status: 204 });
+  };
+
+  // The client may write the name only, of its own row.
+  const writeName = (
+    userId: string,
+    method: string,
+    url: URL,
+    body: Record<string, unknown>,
+  ) => {
+    const old = profiles.get(userId);
+    const own =
+      method === "PATCH"
+        ? url.searchParams.get("id") === `eq.${userId}`
+        : method === "POST" && body.id === userId;
+    if (!own) return failure("42501", "row-level security", 403);
+    const name = body.display_name;
+    if (
+      typeof name !== "string" ||
+      name !== name.trim() ||
+      Array.from(name).length < 1 ||
+      Array.from(name).length > 40
+    )
+      return failure("23514", "violates check constraint");
+    if (method === "PATCH" && !old) return Response.json([]);
+    if (method === "POST" && old)
+      return failure("23505", "duplicate key value", 409);
+    profiles.set(userId, {
+      hsk_level: null,
+      highest_unlocked_level: null,
+      onboarded: false,
+      ...old,
+      display_name: name,
+    });
+    return Response.json([{ id: userId }], {
+      status: method === "POST" ? 201 : 200,
+    });
+  };
+
   const rpc = (userId: string, fn: string, args: Record<string, unknown>) => {
+    if (fn === "complete_onboarding")
+      return completeOnboarding(userId, Number(args.p_level));
     if (fn === "set_level") return setLevel(userId, Number(args.p_level));
     if (fn === "put_reviews")
       return putReviews(userId, args.p_items as UpdateRow[]);
@@ -217,23 +294,56 @@ export function fakeSupabase() {
         headers: { "Content-Type": "text/html" },
       });
     const userId = subject(request);
+    // The second step of PKCE. The stand-in's codes name their user and, after a
+    // dot, the challenge their verifier has to match.
+    if (url.searchParams.get("grant_type") === "pkce") {
+      const sent = (await request.json()) as {
+        auth_code: string;
+        code_verifier: string;
+      };
+      if (state.noExchange)
+        return failure("unexpected_failure", "no", state.noExchange);
+      const [user = "", challenge] = sent.auth_code
+        .replace(/^code-/, "")
+        .split(".");
+      const hashed = createHash("sha256")
+        .update(sent.code_verifier)
+        .digest("base64url");
+      return !challenge || challenge === hashed
+        ? Response.json(session(user))
+        : failure("bad_code_verifier", "wrong code verifier");
+    }
     if (url.pathname === "/auth/v1/token") {
       if (state.revoked)
         return failure("refresh_token_not_found", "Invalid Refresh Token");
       const { refresh_token } = (await request.json()) as {
         refresh_token: string;
       };
-      const user = refresh_token.replace(/^refresh:/, "");
-      return Response.json({
-        access_token: tokenOf(user),
-        refresh_token,
-        expires_in: 3600,
-        token_type: "bearer",
-        user: { id: user, aud: "authenticated" },
-      });
+      return Response.json(session(refresh_token.replace(/^refresh:/, "")));
     }
-    if (url.pathname === "/auth/v1/logout")
+    if (url.pathname === "/auth/v1/otp") {
+      await state.linkHeld;
+      if (state.noLink) {
+        const { status, code } = state.noLink;
+        return Response.json({ code, error_code: code, msg: code }, { status });
+      }
+      const sent = (await request.json()) as {
+        email: string;
+        code_challenge: string;
+      };
+      emails.push({
+        email: sent.email,
+        returnTo: url.searchParams.get("redirect_to"),
+        challenge: sent.code_challenge,
+      });
+      return Response.json({});
+    }
+    if (url.pathname === "/auth/v1/logout") {
+      await state.logoutHeld;
+      ended.push(userId);
+      scopes.push(url.searchParams.get("scope"));
       return new Response(null, { status: 204 });
+    }
     if (url.pathname === "/auth/v1/user")
       return Response.json({ id: userId, aud: "authenticated" });
     const text = await request.text();
@@ -245,7 +355,13 @@ export function fakeSupabase() {
       body,
     });
     const fn = url.pathname.split("/rpc/")[1];
-    return fn ? rpc(userId, fn, body) : Response.json(select(userId, url));
+    if (fn) return rpc(userId, fn, body);
+    // A table the client may not write, answered as if it could.
+    if (request.method !== "GET" && !url.pathname.endsWith("/profiles"))
+      return Response.json([]);
+    if (request.method !== "GET")
+      return writeName(userId, request.method, url, body);
+    return Response.json(select(userId, url));
   };
 
   Object.defineProperty(navigator, "locks", {
@@ -258,5 +374,5 @@ export function fakeSupabase() {
     answer(new Request(input, init)),
   );
 
-  return { profiles, items: itemsOf, calls, state };
+  return { profiles, items: itemsOf, calls, emails, ended, scopes, state };
 }
