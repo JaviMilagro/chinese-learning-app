@@ -198,7 +198,7 @@ BAD: list[tuple[str, Change, str]] = [
     ("word id", put(W, 0, "id", value="喝"), "does not match"),
     ("null gloss", put(W, 0, "gloss", value=None), "not of type"),
     ("synonym group of one", put("words/synonyms.json", 0, value=["喝|hē"]), "too short"),
-    ("canvas url", put(W, 0, "audio", "word", value="/_blob/ab"), "not valid"),
+    ("canvas url", put(W, 0, "audio", "word", value="/_blob/ab"), "does not match"),
     ("examPart label", put(L, 0, "questions", 0, "examPart", value="Listening 2"), "examPart"),
     # content.md rule 1
     ("duplicate word", put(W, 1, value={**WORD, "rank": 2}), "duplicate word id"),

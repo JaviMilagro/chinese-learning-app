@@ -15,7 +15,7 @@ from collections.abc import Collection, Iterator
 from pathlib import Path
 from typing import Any, NamedTuple
 
-from jsonschema import Draft202012Validator
+from jsonschema import Draft202012Validator, ValidationError
 from referencing import Registry, Resource
 
 import items_check as I
@@ -129,6 +129,21 @@ def size(doc: Any) -> int:
     if isinstance(doc, list):
         return len(doc)
     return sum(len(v) for v in doc.values() if isinstance(v, list))
+
+
+def causes(error: ValidationError) -> Iterator[ValidationError]:
+    """What is wrong under "not valid under any of the given schemas": the errors of the shapes
+    that have the value's type, or the error itself when none has."""
+    inner = [
+        e
+        for e in error.context or []
+        if error.validator in ("anyOf", "oneOf")
+        and not (e.validator == "type" and e.json_path == error.json_path)
+    ]
+    if not inner:
+        yield error
+    for e in inner:
+        yield from causes(e)
 
 
 def schema_validator(name: str) -> Draft202012Validator:
@@ -261,10 +276,19 @@ class Checker:
         warnings: list[str] = []
         text = hanzi + word + after
         self.chinese(text)
-        if any(w in text for w in LETTER_WORDS):
-            self.warnings.append(f"{self.where}: {text}: pinyin of a lettered word not checked")
+        if self.lettered(text):
             return
         V.check_pinyin(card, errors, warnings)
+        self.report(text, errors, warnings)
+
+    def lettered(self, text: str) -> bool:
+        """Whether text holds a word with Latin letters, whose pinyin is not checked."""
+        found = any(w in text for w in LETTER_WORDS)
+        if found:
+            self.warnings.append(f"{self.where}: {text}: pinyin of a lettered word not checked")
+        return found
+
+    def report(self, text: str, errors: list[str], warnings: list[str]) -> None:
         self.errors += [f"{self.where}: {text}: {e}" for e in errors]
         self.warnings += [f"{self.where}: {text}: {w}" for w in warnings]
 
@@ -633,7 +657,7 @@ def check(
             checker.need(name in expected, "add it to EXPECTED in content_check.py")
             checker.clean(doc)
             problems = list(validator.iter_errors(doc))
-            for e in problems:
+            for e in (cause for problem in problems for cause in causes(problem)):
                 checker.need(False, f"{e.json_path}: {e.message[:200]}")
             if not problems:  # the rules assume the shape
                 if name in expected:

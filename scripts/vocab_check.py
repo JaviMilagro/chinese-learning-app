@@ -362,10 +362,7 @@ def readings_for(w: str, errors: list[str] | None = None) -> list[list[str]] | N
 NEUTRAL_VARIANTS = {"学生": "xuésheng", "聪明": "cōngming", "下面": "xiàmian"}
 
 
-def check_pinyin(
-    card: dict[str, str], errors: list[str], warns: list[str], only: int | None = None
-) -> None:
-    """`only`: report on the word that holds this hanzi alone, the rest being its context."""
+def check_pinyin(card: dict[str, str], errors: list[str], warns: list[str]) -> None:
     sent = card["exBefore"] + card["word"] + card["exAfter"]
     hz = HAN.findall(sent)
     try:
@@ -377,8 +374,26 @@ def check_pinyin(
     if len(toks) != len(hz):
         errors.append(f"exPinyin has {len(toks)} syllables for {len(hz)} hanzi: {card['exPinyin']}")
         return
+    words = segment_card(card["exBefore"], card["word"], card["exAfter"])
+    read_words(words, hz, toks, errors, warns)
+
+
+def read_words(
+    words: Sequence[str],
+    hz: Sequence[str],
+    toks: list[str],
+    errors: list[str],
+    warns: list[str],
+    only: int | None = None,
+    split: bool = False,
+) -> None:
+    """The pinyin rule over one run of words: hz are its hanzi, toks one syllable for each. The
+    dictionary is asked about each word; its neighbours in the run settle only the tone change of
+    一 and 不 and the neutral tones. `only`: report on the word that holds this hanzi alone.
+    `split`: the words are an item writer's, who may cut a dictionary word in two (学 生), so a
+    neutral syllable may come from the word around it."""
     pos, last = 0, ""
-    for w in segment_card(card["exBefore"], card["word"], card["exAfter"]):
+    for w in words:
         n = len(w)
         got = toks[pos : pos + n]
         pos += n
@@ -401,14 +416,15 @@ def check_pinyin(
                 if len(tones) == 1:
                     nt = tones.pop()  # 一个 yí ge: the tone change follows 个's own 4th tone
             before = hz[pos - 2] if pos >= 2 else ""
+            where = "at the end of a clause" if nt is None else f"before tone {nt}"
             if w == "不":
                 if gb != "bu" or gt not in (0, 2 if nt == 4 else 4):
-                    errors.append(
-                        f"不 before tone {nt} must be {'bú' if nt == 4 else 'bù'}, not {g}"
-                    )
+                    errors.append(f"不 {where} must be {'bú' if nt == 4 else 'bù'}, not {g}")
+            elif gt == 0 and gb == "yi" and pos < len(hz) and before == hz[pos]:
+                pass  # 看一看 kàn yi kàn: neutral inside a doubled verb
             elif gb != "yi" or (gt != 1 and gt != (2 if nt == 4 else 4)):
                 want = "yí" if nt == 4 else "yì"
-                errors.append(f"一 before tone {nt} must be {want} (or yī as a number), not {g}")
+                errors.append(f"一 {where} must be {want} (or yī as a number), not {g}")
             elif (
                 gt == 1
                 and nt not in (None, 0)
@@ -420,9 +436,28 @@ def check_pinyin(
                     'not "one + measure word" (yí/yì)'
                 )
             continue
+        if split:
+            start = pos - n
+            options += [
+                [g if syl(g)[1] == 0 and _beside(hz, start + k, g) else e
+                 for k, (g, e) in enumerate(zip(got, opt, strict=True))]
+                for opt in options
+                if len(opt) == n
+            ]  # fmt: skip
         if not any(match(got, opt, w, toks, pos - n, hz, prev_seg) for opt in options):
             known = " / ".join(" ".join(o) for o in options)
             errors.append(f"pinyin {' '.join(got)} for {w}; dictionary: {known}")
+
+
+def _beside(hz: Sequence[str], i: int, neutral: str) -> bool:
+    """Whether a dictionary word of the run that holds hanzi i reads it `neutral`."""
+    run = "".join(hz)
+    for a in range(max(0, i - MAXLEN + 1), i + 1):
+        for b in range(max(i + 1, a + 2), min(len(run), a + MAXLEN) + 1):
+            options = readings_for(run[a:b]) or []
+            if any(len(o) == b - a and o[i - a] == neutral for o in options):
+                return True
+    return False
 
 
 # Characters read neutral as a suffix, particle, measure word or directional/locative complement.
@@ -440,8 +475,8 @@ def neutral_ok(w: str, k: int, hz: Sequence[str], i: int, prev: str) -> bool:
     ch = w[k]
     if k > 0 and ch in SUFFIXES:
         return True  # 起来 qǐlai, 过去 guòqu
-    if i > 0 and hz[i - 1] == ch:
-        return True  # reduplication: 看看 kànkan, 试试 shìshi
+    if (i > 0 and hz[i - 1] == ch) or (i > 1 and hz[i - 1] == "一" and hz[i - 2] == ch):
+        return True  # reduplication: 看看 kànkan, 试试 shìshi, 看一看 kàn yi kan
     # Longest-match segmentation leaves these three enclitics as one-character words, so "not the
     # first syllable of the word" means here: attached to the word before, in the one grammatical
     # role where it is standardly neutral.
@@ -479,6 +514,9 @@ def match(
         if gt == et:
             continue
         ch = w[k]
+        i = start + k
+        if gt == 1 and i > 0 and hz[i - 1] == ch and list(hz[i + 1 : i + 2]) == ["儿"]:
+            continue  # 好好儿 hǎohāor: the second syllable of a doubled word before 儿
         nxt = all_toks[start + k + 1] if start + k + 1 < len(all_toks) else None
         nt = syl(nxt)[1] if nxt else None
         if ch == "一" and eb == "yi":

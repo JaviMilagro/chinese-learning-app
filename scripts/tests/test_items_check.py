@@ -522,6 +522,16 @@ def no_image(files: dict[str, Any]) -> None:
     del next(i for i in files[MOCK]["items"] if i["part"] == "L1")["options"][0]["image"]
 
 
+def two_askers(files: dict[str, Any]) -> None:
+    mock_stim("L3", "audio", "script", value=HEARD[1])(files)
+    first = next(i for i in files[MOCK]["items"] if i["part"] == "L3")
+    del first["audio"]
+    second = copy.deepcopy(first) | {"itemId": first["itemId"] + "0", "itemNumber": 99}
+    second["options"][0] = option("A", "米饭", "mǐfàn")
+    second["options"][2] = option("C", "茶", "chá")
+    files[MOCK]["items"].append(second)
+
+
 NO_GRAMMAR = {"grammarId": None}
 RULES: list[tuple[str, Change, str]] = [
     # docs/test-me.md §5.5 rule 1: every Chinese field
@@ -562,8 +572,8 @@ RULES: list[tuple[str, Change, str]] = [
     ("question twice", again(lambda i: i["answer"].update(correctKey="A")), "the same question"),
     ("unseen mark", option_word(1, "茶\u200b", "chá"), TWICE),
     ("full stop", option_word(1, "茶。", "chá"), TWICE),
-    ("only a mark", option_word(1, "。", "chá"), "is a Chinese word"),
-    ("not Chinese", option_word(1, "の", "chá"), "is a Chinese word"),
+    ("only a mark", option_word(1, "。", "chá"), "must be a Chinese word"),
+    ("not Chinese", option_word(1, "の", "chá"), "must be a Chinese word"),
     ("reply twice", mock_stim("R3", "bank", 1, "tokensWithPinyin",
                               value=[*tokens("茶:chá"), {"hanzi": "。", "pinyin": None}]),
      "two entries"),
@@ -596,6 +606,22 @@ RULES: list[tuple[str, Change, str]] = [
     ("skill of no level", edit(QUIZ, "items", 0, "skill", value="pinyin"), "quiz item has one of"),
     ("one place", both(mock_item("L3", "answer", "correctKey", value="A"),
                        mock_item("R4", "answer", "correctKey", value="A")), "vary them"),
+    ("plain order in a mini mock", both(*[
+        mock_item("R1", "answer", "correctKey", value="ABC"[n], n=n + 1, file=MINI)
+        for n in range(3)]), "shuffle them"),
+    # one question in a shared recording serves one item
+    # text printed with no pinyin is still Chinese
+    ("digits in a passage", mock_stim("R4", "passage", value={"hanzi": "我喝茶2。",
+                                      "tokensWithPinyin": None}), "numbers"),
+    ("digits in an entry", bank_word("R2", 0, "茶2"), "numbers"),
+    ("digits in a sentence", edit(QUIZ, "items", 0, "prompt", "hanzi", value="我2____。"),
+     "numbers"),
+    ("long pause", mock_item("L2", "audio", "pauseBetweenPlaysSec", value=10**12),
+     "greater than the maximum"),
+    ("one question for two", two_askers, "the script asks 1"),
+    ("transcript of nothing", review("R4", transcriptPinyin="zzz qqq"), "transcriptPinyin"),
+    ("transcript too short", review("R4", transcriptPinyin="wǒ"), "spells no text"),
+    ("transcript misread", review("R4", transcriptPinyin="Wǒ hē chā."), "pinyin chā for 茶"),
     ("plain order", both(*[mock_item("R1", "answer", "correctKey", value="ABCDE"[n], n=n + 1)
                            for n in range(5)]), "shuffle them"),
 ]  # fmt: skip
@@ -621,6 +647,14 @@ GOOD_CHANGES: list[tuple[str, Change]] = [
     ("the character alone", both(gap("我____以喝茶。", "可", "kě", "我:wǒ", "以:yǐ", "喝茶:hēchá"),
                                  explained("W2", "可 (kě)"))),
     ("a component", both(bank_word("W1", 5, "被"), explained("W1", "被 (bèi)"))),
+    ("a transcript of the passage", review("R4", transcriptPinyin="Wǒ hē chá.")),
+    ("a transcript of the sentence filled", review("W2", transcriptPinyin="Wǒ ài hē chá.")),
+    ("a transcript of the recording", review("L1", transcriptPinyin="Wǒ hē chá.")),
+    # the only HSK 2 thing in the item is the character written
+    ("a character of the level", both(
+        gap("____很好。", "我", "wǒ", "很:hěn", "好:hǎo"),
+        mock_item("W2", "grammarId", value=None),
+        explained("W2", "好 (hǎo)"))),
     ("the recording asks", both(mock_stim("L3", "audio", "script", value=HEARD[1]),
                                 change_item(MOCK, "L3", lambda i: i.pop("audio")))),
 ]  # fmt: skip
@@ -692,3 +726,144 @@ def test_a_number_has_an_upper_limit(tmp_path: Path, change: Change) -> None:
     files = docs()
     change(files)
     assert any("maximum" in e for e in run(tmp_path, files))
+
+
+class Heard:
+    """What the pinyin checks of items_check.py ask of a Checker."""
+
+    def __init__(self) -> None:
+        self.errors: list[str] = []
+        self.warnings: list[str] = []
+
+    def need(self, ok: object, message: str) -> None:
+        if not ok:
+            self.errors.append(message)
+
+    def chinese(self, text: str) -> None:
+        pass
+
+    def lettered(self, text: str) -> bool:
+        return False
+
+    def report(self, text: str, errors: list[str], warnings: list[str]) -> None:
+        self.errors += errors
+        self.warnings += warnings
+
+
+def printed(sentence: str, words: str, answer: str = "") -> Heard:
+    """Printed pinyin, `words` as the writer split them; `answer` fills the gap."""
+    check: Any = Heard()
+    filled = [(t["hanzi"], t["pinyin"]) for t in tokens(*answer.split())]
+    I._tokens(check, sentence, tokens(*words.split()), True, filled)
+    return check  # type: ignore[no-any-return]
+
+
+# right pinyin: sentence, the writer's words, the answer in the gap
+SAID_SO = [
+    ("不，是老师。", "不:bù ，: 是:shì 老师:lǎoshī", ""),
+    ("不，这是我的。", "不:bù 这:zhè 是:shì 我:wǒ 的:de", ""),
+    ("不！再见。", "不:bù 再见:zàijiàn", ""),
+    ("不，谢谢。", "不:bù 谢谢:xièxie", ""),
+    ("我们都会说。", "我们:wǒmen 都:dōu 会:huì 说:shuō", ""),
+    ("一个人。", "一:yí 个:ge 人:rén", ""),
+    ("两个人。", "两:liǎng 个:ge 人:rén", ""),
+    ("看一看。", "看一看:kànyikàn", ""),
+    ("看一看。", "看:kàn 一:yi 看:kan", ""),
+    ("想一想。", "想:xiǎng 一:yi 想:xiang", ""),
+    ("好好儿看。", "好好儿:hǎohāor 看:kàn", ""),
+    ("好好儿看。", "好好儿:hǎohǎor 看:kàn", ""),
+    ("我们去哪儿。", "我们:wǒmen 去:qù 哪儿:nǎr", ""),
+    ("这儿很好。", "这:zhè 儿:r 很:hěn 好:hǎo", ""),
+]
+# the same with a gap; with no printed words the gap's own pinyin is read too
+GAP_SAID_SO = [
+    ("我不____。", "我:wǒ 不:bú", "看:kàn"),
+    ("我有一____书。", "我:wǒ 有:yǒu 一:yí 书:shū", "个:ge"),
+    ("他有一____。", "他:tā 有:yǒu 一:yí", "个:gè"),
+    ("我是____生。", "我:wǒ 是:shì 生:sheng", "学:xué"),
+    ("我是学____。", "我:wǒ 是:shì 学:xué", "生:sheng"),
+    ("我有一____中国朋友。", "我:wǒ 有:yǒu 一:yí 中国:Zhōngguó 朋友:péngyou", "个:gè"),
+    ("一____学生。", "一:yí 学生:xuésheng", "个:ge"),
+    ("他不____看。", "他:tā 不:bù 看:kàn", "能:néng"),
+    ("我不____中国菜。", "我:wǒ 不:bú 中国:Zhōngguó 菜:cài", "爱:ài"),
+    ("我们去哪儿____饭？", "我们:wǒmen 去:qù 哪儿:nǎr 饭:fàn", "吃:chī"),
+    ("这儿有很多____。", "这儿:zhèr 有:yǒu 很:hěn 多:duō", "人:rén"),
+    ("我想喝一点儿____。", "我:wǒ 想:xiǎng 喝:hē 一点儿:yìdiǎnr", "水:shuǐ"),
+    ("他在那儿看____。", "他:tā 在:zài 那儿:nàr 看:kàn", "书:shū"),
+    ("你____哪儿？", "你:nǐ 哪儿:nǎr", "在:zài"),
+    ("这儿的水很____。", "这儿:zhèr 的:de 水:shuǐ 很:hěn", "好:hǎo"),
+    ("我____一点儿。", "我:wǒ 一点儿:yìdiǎnr", "有:yǒu"),
+    ("你在哪____？", "你:nǐ 在:zài 哪:nǎ", "儿:r"),
+    ("____是老师。", "是:shì 老师:lǎoshī", "他:tā"),
+    ("____个人。", "个:ge 人:rén", "一:yí"),
+    ("____，谢谢。", "谢谢:xièxie", "不:bù"),
+    ("我____是。", "我:wǒ 是:shì", "不:bú"),
+    ("我喝茶，不____。", "我:wǒ 喝:hē 茶:chá 不:bù", "好:hǎo"),
+]
+
+
+@pytest.mark.parametrize("sentence,words,answer", SAID_SO + GAP_SAID_SO)
+def test_right_pinyin_is_accepted(sentence: str, words: str, answer: str) -> None:
+    assert printed(sentence, words, answer).errors == []
+
+
+@pytest.mark.parametrize("sentence,words,answer", GAP_SAID_SO)
+def test_right_gap_pinyin_is_accepted(sentence: str, words: str, answer: str) -> None:
+    char, said = answer.split(":")
+    check: Any = Heard()
+    at = len(I.hanzi(sentence.split("____")[0]))
+    I._gap_pinyin(check, sentence.replace("____", char), at, said, char)
+    assert check.errors == []
+
+
+@pytest.mark.parametrize(
+    "sentence,words,answer,message",
+    [
+        ("不，是老师。", "不:bú 是:shì 老师:lǎoshī", "", "不 at the end of a clause must be bù"),
+        ("一个人。", "一:yì 个:ge 人:rén", "", "一 before tone 4"),
+        ("他不____看。", "他:tā 不:bú 看:kàn", "能:néng", "不 before tone 2 must be bù"),
+        ("我有一____书。", "我:wǒ 有:yǒu 一:yì 书:shū", "个:ge", "一 before tone 4 must be yí"),
+        ("我喝____。", "我:wǒ 喝:hē", "茶:hē", "pinyin hē for 茶"),
+        ("我爱你。", "我:wǒ 爱:ài 你:ni", "", "pinyin ni for 你"),
+        ("我爱你。", "我:wǒ 爱:àide 你:nǐ", "", "has 2 syllables for 1 hanzi"),
+        ("看一看。", "看:kàn 一:yi 看:kān", "", None),  # 看 has the reading kān
+        ("看一看。", "看:kàn 一:yi 看:kǎn", "", "pinyin kǎn for 看"),
+        ("好好看。", "好好:hǎohāo 看:kàn", "", "for 好"),
+        ("他很好。", "他:tā 很:hen 好:hǎo", "", "pinyin hen for 很"),
+    ],
+)
+def test_wrong_pinyin_is_refused(
+    sentence: str, words: str, answer: str, message: str | None
+) -> None:
+    errors = printed(sentence, words, answer).errors
+    assert errors == [] if message is None else any(message in e for e in errors), errors
+
+
+def test_the_gap_alone_is_judged_where_nothing_else_is_printed() -> None:
+    check: Any = Heard()
+    I._gap_pinyin(check, "我不去看书。", 4, "shū", "书")  # the dictionary's bù before qù is left
+    assert check.errors == []
+    I._gap_pinyin(check, "我喝一杯。", 2, "yī", "一")
+    assert any("一 read yī" in w for w in check.warnings)
+    I._gap_pinyin(check, "我喝茶。", 2, "hē", "茶")
+    I._gap_pinyin(check, "我喝茶。", 2, "chá chá", "茶")
+    I._gap_pinyin(check, "我喝茶。", 2, "cha9á", "茶")
+    assert len(check.errors) == 3
+
+
+@pytest.mark.parametrize(
+    "sentence,answer,printed_too",
+    [
+        ("明天很聪明。白色的____很好。", "明白", False),
+        ("明天很聪明，白色的____很好。", "明白", False),
+        ("他很明白。____很好。", "明白", True),
+        ("爸____好。", "爸", True),
+    ],
+)
+def test_the_answer_is_searched_inside_a_clause(
+    sentence: str, answer: str, printed_too: bool
+) -> None:
+    check: Any = Heard()
+    found = {"prompt": {"hanzi": sentence}, "answer": {"correctKey": None}, "options": []}
+    I._gap(check, found, [], answer)
+    assert any("prints the answer" in e for e in check.errors) == printed_too

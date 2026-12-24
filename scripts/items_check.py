@@ -63,6 +63,10 @@ SECTIONS = {"L": "listening", "R": "reading", "W": "writing"}
 # a run of Chinese with its punctuation, and the pinyin in brackets that must follow it
 RUN = re.compile(f"{V.HAN.pattern}(?:{V.HAN.pattern}|[，。！？、…：；“”])*")
 SAID = re.compile(r"\s*[(（]([^()（）]*)[)）]")
+# where a clause ends: no tone change and no word reaches across
+CLAUSE = re.compile(r"[，。！？；：、…,.!?;:—\n]+")
+SPEAKER = re.compile(r"[男女问]：")
+Token = tuple[str, str]  # a word as the writer split it, and its pinyin
 
 
 def hanzi(text: str) -> str:
@@ -171,44 +175,190 @@ def _audio(check: Checker, audio: Any, lv: int, length: str) -> None:
         check.chinese(intro)
 
 
-def _tokens(check: Checker, text: str, tokens: Any, shown: bool) -> None:
+def _syllables(word: str, pinyin: str) -> list[str]:
+    """The syllables of one token; an erhua token may be its r alone (ValueError if unreadable)."""
+    if word == "儿" and pinyin.strip() == "r":
+        return ["r"]
+    return [s.lower() for s in V.tokenize(pinyin)]
+
+
+def _written(text: str, pinyin: str) -> list[Token]:
+    """The words of a plain pinyin string: one when the text is a dictionary word, else as the
+    writer spaced it, each over as many hanzi as it has syllables."""
+    rest = hanzi(text)
+    whole = [(rest, pinyin)]
+    if rest in V.WORDS:
+        return whole
+    tokens: list[Token] = []
+    for chunk in pinyin.split():
+        try:
+            n = len(_syllables("儿" if chunk == "r" else "", chunk))
+        except ValueError:
+            return whole  # _read says what is wrong with it
+        if n > len(rest):
+            return whole
+        if n:
+            tokens.append((rest[:n], chunk))
+            rest = rest[n:]
+    return whole if rest else tokens
+
+
+def _read(text: str, tokens: list[Token]) -> tuple[list[str], list[str]]:
+    """Errors and warnings for the pinyin of `text`, the one way items feed the rule: clause by
+    clause, and the dictionary asked about each token and never across two."""
+    hz = V.HAN.findall(text)
+    said: list[tuple[int, str]] = []  # per hanzi: its token and syllable
+    for n, (word, pinyin) in enumerate(tokens):
+        chars = V.HAN.findall(word)
+        if not chars:
+            continue
+        try:
+            syllables = _syllables(word, pinyin)
+        except ValueError as e:
+            return [str(e)], []
+        if len(syllables) != len(chars):
+            count = f"{len(syllables)} syllables for {len(chars)} hanzi"
+            return [f"pinyin {pinyin} has {count}: {word}"], []
+        said += [(n, s) for s in syllables]
+    if len(said) != len(hz):
+        return [], []  # the tokens do not spell the text: reported where that is checked
+    errors: list[str] = []
+    warns: list[str] = []
+    pos = 0
+    for clause in CLAUSE.split(text):
+        chars = V.HAN.findall(clause)
+        here = range(pos, pos + len(chars))
+        pos = here.stop
+        words: list[str] = []
+        for _, group in itertools.groupby(here, key=lambda i: said[i][0]):
+            word = "".join(hz[i] for i in group)
+            known = len(word) == 1 or word in V.WORDS or word in V.NAMES
+            words += [word] if known else V.segment(word)
+        V.read_words(words, chars, [said[i][1] for i in here], errors, warns, split=True)
+    return errors, warns
+
+
+def _heard(check: Checker, text: str, tokens: list[Token]) -> None:
+    check.chinese(text)
+    if not check.lettered(text):
+        check.report(text, *_read(text, tokens))
+
+
+def _fill(text: str, tokens: list[Token], answer: list[Token]) -> list[Token]:
+    """The tokens of a gapped sentence with the answer's where the gap is."""
+    before = len(V.HAN.findall(text.split(GAP)[0]))
+    filled: list[Token] = []
+    seen = 0
+    for word, pinyin in tokens:
+        chars = V.HAN.findall(word)
+        if chars and seen == before:
+            filled += answer
+        if chars:
+            filled.append((word, pinyin))
+            seen += len(chars)
+    return filled + answer if seen == before else filled
+
+
+def _tokens(
+    check: Checker, text: str, tokens: Any, shown: bool, answer: list[Token] | None = None
+) -> None:
     """The words of `text` with their pinyin, which printed text needs where pinyin is shown.
-    The pinyin is read as one sentence, so that a tone change follows the next word."""
+    A gap is filled with the `answer` before the pinyin is read."""
     if tokens is None:
         check.need(not shown, "tokensWithPinyin is needed where pinyin is shown")
         return
     spelt = "".join(t["hanzi"] for t in tokens)
     check.need(bare(spelt) == bare(text), f"tokensWithPinyin do not spell the text: {text}")
     chinese = [t for t in tokens if V.HAN.search(t["hanzi"])]
-    said = [t["pinyin"] for t in chinese if t["pinyin"]]
+    said = [(t["hanzi"], t["pinyin"]) for t in chinese if t["pinyin"]]
     missing = [t["hanzi"] for t in chinese if not t["pinyin"]]
     if shown or said:
         for word in missing:
             check.need(False, f"no pinyin over {word}")
     if said and not missing:
-        check.pinyin("".join(t["hanzi"] for t in chinese), " ".join(said))
+        if answer:
+            said = _fill(text, said, answer)
+            text = text.replace(GAP, "".join(word for word, _ in answer))
+        else:
+            text = text.replace(GAP, "，")  # nothing known to fill it: judge each side alone
+        _heard(check, text, said)
 
 
-def _gap_pinyin(check: Checker, sentence: str, at: int, said: str) -> None:
-    """The pinyin over a gap, by the rule for a whole sentence: the other characters take their
-    dictionary readings, and only the word that holds hanzi number `at` is reported."""
-    words = V.segment(sentence)
+def _dictionary(word: str) -> list[Token]:
+    """A word's first dictionary reading, one token per character."""
+    options = V.readings_for(word) or [[r] for r in V.CHARS.get(word, (0, set()))[1]]
+    return list(zip(word, options[0], strict=False)) if options else []
+
+
+def _answer_tokens(item: Any, stimulus: Any) -> list[Token]:
+    """What goes in the gap, with its pinyin."""
+    correct, target = item["answer"]["correctKey"], item["answer"]["targetChar"]
+    if target:
+        said = item["prompt"]["gapPinyin"]
+        return [(target, said)] if said else []
+    for o in item["options"]:
+        if o["key"] == correct and o.get("word"):
+            return [(o["word"], o["pinyin"])] if o.get("pinyin") else _dictionary(o["word"])
+    for b in (stimulus or {}).get("bank") or []:
+        if b["letter"] == correct and b.get("word"):
+            tokens = b.get("tokensWithPinyin") or []
+            if tokens and all(t["pinyin"] for t in tokens):
+                return [(t["hanzi"], t["pinyin"]) for t in tokens]
+            return _dictionary(b["word"])
+    return []
+
+
+def _gap_pinyin(check: Checker, sentence: str, at: int, said: str, target: str) -> None:
+    """The pinyin over a gap where no other word has any: the dictionary's words and readings
+    around it, and only the word that holds hanzi number `at` is reported."""
+    for clause in CLAUSE.split(sentence):
+        chars = V.HAN.findall(clause)
+        if at < len(chars):
+            break
+        at -= len(chars)
+    words = V.segment(clause)
     readings = [
         V.readings_for(w) or [[r] for r in V.CHARS.get(w, (0, set()))[1]] or [["a"] * len(w)]
         for w in words
     ]
     ends = itertools.accumulate(map(len, words))
     n = next(i for i, end in enumerate(ends) if at < end)
+    try:
+        syllables = _syllables(target, said)
+    except ValueError as e:
+        check.need(False, f"prompt.gapPinyin: {e}")
+        return
+    if len(syllables) != 1:
+        check.need(False, f"prompt.gapPinyin {said} is one syllable, for {target}")
+        return
     errors: list[str] = []
+    warns: list[str] = []
     for option in readings[n]:
         heard = [s for m, r in enumerate(readings) for s in (option if m == n else r[0])]
-        heard[at] = said
-        card = {"exBefore": sentence, "word": "", "exAfter": "", "exPinyin": " ".join(heard)}
-        errors = []
-        V.check_pinyin(card, errors, [], only=at)
+        heard[at] = syllables[0]
+        errors, warns = [], []
+        V.read_words(words, chars, heard, errors, warns, only=at)
         if not errors:
+            check.report(sentence, [], warns)
             return
     check.need(False, f"prompt.gapPinyin {said} is not read so in {sentence}: {errors[0]}")
+
+
+def _transcript(check: Checker, said: str, texts: list[str]) -> None:
+    """review.transcriptPinyin spells the sentence, a recording or the passage of its item."""
+    try:
+        count = len(V.tokenize(said))
+    except ValueError as e:
+        check.need(False, f"review.transcriptPinyin: {e}")
+        return
+    texts = [t for text in texts for t in (text, SPEAKER.sub("", text))]
+    found = [t for t in dict.fromkeys(texts) if len(V.HAN.findall(t)) == count]
+    if not found:
+        check.need(False, f"review.transcriptPinyin spells no text of the item: {said}")
+        return
+    read = [(text, _read(text, _written(text, said))) for text in found]
+    text, result = next((r for r in read if not r[1][0]), read[0])
+    check.report(text, *result)
 
 
 def _stimulus(check: Checker, s: Any, users: list[Any], lv: int, length: str) -> None:
@@ -222,6 +372,13 @@ def _stimulus(check: Checker, s: Any, users: list[Any], lv: int, length: str) ->
         check.need(right, f"a {kind} stimulus holds {holds} only")
     if s["audio"]:
         _audio(check, s["audio"], lv, length)
+        # a question asked in the shared recording serves one item
+        asks = s["audio"]["script"].count("问：")
+        waiting = [u for u in users if u["type"] == "listen_text_choice" and not u.get("audio")]
+        ok = not asks or len(waiting) <= asks
+        check.need(
+            ok, f"{len(waiting)} items without their own audio, the script asks {asks}: 问："
+        )
     if passage := s["passage"]:
         check.chinese(passage["hanzi"])
         check.text(lv, passage["hanzi"])
@@ -333,7 +490,8 @@ def _item(check: Checker, item: Any, stimuli: Any, lv: int, length: str, prefix:
             check.need(prompt[field] is None, f"prompt.{field} is null for {name}")
     if prompt["hanzi"]:
         check.chinese(prompt["hanzi"])
-        _tokens(check, prompt["hanzi"], prompt["tokensWithPinyin"], shown == "all")
+        answered = _answer_tokens(item, stimulus) if GAP in prompt["hanzi"] else None
+        _tokens(check, prompt["hanzi"], prompt["tokensWithPinyin"], shown == "all", answered)
     else:
         unprinted = prompt["tokensWithPinyin"] is None
         check.need(unprinted, "prompt.tokensWithPinyin is null where no sentence is printed")
@@ -375,11 +533,16 @@ def _item(check: Checker, item: Any, stimuli: Any, lv: int, length: str, prefix:
         check.need(hand is not None and hand <= lv, f"{target} is not written by HSK {lv}")
         level_target = hand == lv
         sentence = prompt["hanzi"] or ""
-        if prompt["gapPinyin"] and GAP in sentence:
+        # pinyin printed over the other words was read with the gap filled (_tokens)
+        read = any(t["pinyin"] for t in prompt["tokensWithPinyin"] or [])
+        if prompt["gapPinyin"] and GAP in sentence and not read:
             at = len(V.HAN.findall(sentence.split(GAP)[0]))
-            _gap_pinyin(check, sentence.replace(GAP, target), at, prompt["gapPinyin"])
-        elif prompt["gapPinyin"]:
-            check.pinyin(target, prompt["gapPinyin"])
+            filled_in = sentence.replace(GAP, target)
+            _gap_pinyin(check, filled_in, at, prompt["gapPinyin"], target)
+        elif prompt["gapPinyin"] and GAP not in sentence:
+            _heard(check, target, [(target, prompt["gapPinyin"])])
+    if said := item["review"]["transcriptPinyin"]:
+        _transcript(check, said, _texts(item, stimulus))
     # docs/test-me.md §5.5 rule 2: at least one level-N target
     if stimulus:
         texts += [(stimulus["audio"] or {}).get("script"), (stimulus["passage"] or {}).get("hanzi")]
@@ -394,6 +557,26 @@ def _item(check: Checker, item: Any, stimuli: Any, lv: int, length: str, prefix:
     check.need(level_target, f"nothing from HSK {lv}: no word, character or grammar of the level")
 
 
+def _texts(item: Any, stimulus: Any) -> list[str]:
+    """What a transcript may spell: the sentence with its gap filled, with or without the right
+    reply, the recordings and the passage."""
+    stimulus = stimulus or {}
+    correct = item["answer"]["correctKey"]
+    reply = "".join(o.get("word") or "" for o in item["options"] if o["key"] == correct)
+    for b in stimulus.get("bank") or []:
+        if b["letter"] == correct:
+            tokens = b.get("tokensWithPinyin") or []
+            reply += b.get("word") or "".join(t["hanzi"] for t in tokens)
+    sentence = item["prompt"]["hanzi"] or ""
+    filled = sentence.replace(GAP, item["answer"]["targetChar"] or reply)
+    heard = (stimulus.get("audio") or {}).get("script") or ""
+    asked = (item.get("audio") or {}).get("script") or ""
+    passage = (stimulus.get("passage") or {}).get("hanzi") or ""
+    both = f"{heard}。{asked}" if heard and asked else ""
+    replied = f"{filled}。{reply}" if filled and reply else ""
+    return [t for t in (filled, replied, heard, asked, both, passage, reply) if t]
+
+
 def _gap(check: Checker, item: Any, bank: list[Any], target: str | None) -> None:
     """One gap, and the answer printed nowhere beside it."""
     sentence, correct = item["prompt"]["hanzi"], item["answer"]["correctKey"]
@@ -401,8 +584,10 @@ def _gap(check: Checker, item: Any, bank: list[Any], target: str | None) -> None
     check.need(marked, f"prompt.hanzi has one gap, written {GAP}")
     words = [b.get("word") for b in bank if b["letter"] == correct]
     words += [o["word"] for o in item["options"] if o["key"] == correct]
+    printed = [bare(p) for p in CLAUSE.split(sentence.replace(GAP, "，"))]
     for answer in filter(None, [target, *words]):
-        check.need(bare(answer) not in bare(sentence), f"prompt.hanzi prints the answer {answer}")
+        hidden = not any(bare(answer) in p for p in printed)
+        check.need(hidden, f"prompt.hanzi prints the answer {answer}")
 
 
 def _review(check: Checker, review: Any, name: str, written: str | None) -> None:
@@ -447,8 +632,10 @@ def _answer(check: Checker, item: Any, kind: Kind, stimulus: Any, lv: int) -> No
             check.need(whole, f"option {o['key']} needs word, pinyin and meaning")
             said.append(bare(o["word"] or ""))
             if o["word"] and o["pinyin"]:
-                check.need(bool(V.HAN.search(o["word"])), f"option {o['key']} is a Chinese word")
-                check.pinyin(o["word"], o["pinyin"])
+                check.need(
+                    bool(V.HAN.search(o["word"])), f"option {o['key']} must be a Chinese word"
+                )
+                _heard(check, o["word"], _written(o["word"], o["pinyin"]))
     check.need(len(said) == len(set(said)), "two options are the same")
 
 
@@ -457,6 +644,6 @@ def _explanation(check: Checker, text: str) -> None:
     for run in RUN.finditer(text):
         said = SAID.match(text, run.end())
         if said:
-            check.pinyin(hanzi(run[0]), said[1].replace("…", " "))
+            _heard(check, run[0], _written(run[0], said[1].replace("…", " ")))
         else:
             check.need(False, f"{run[0]} has no pinyin after it")
