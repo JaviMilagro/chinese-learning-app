@@ -1,0 +1,12 @@
+# Core politeness words put in Tier 0 (docs/vocabulary.md 3.2). One word per line; only words with a card count.
+你好
+您好
+谢谢
+请
+请问
+对不起
+没关系
+不客气
+不好意思
+没事
+再见
