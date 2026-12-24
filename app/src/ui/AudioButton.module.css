@@ -1,0 +1,74 @@
+.pill,
+.round,
+.row {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-width: var(--tap);
+  min-height: var(--tap);
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.pill {
+  composes: accentPill from "./shared.module.css";
+  padding: 4px 16px;
+  border-radius: var(--radius-card);
+  overflow-wrap: anywhere;
+}
+
+.round {
+  composes: accentPill from "./shared.module.css";
+}
+
+.row {
+  composes: accentPill from "./shared.module.css";
+}
+
+.round,
+.row {
+  flex-shrink: 0;
+  width: var(--tap);
+  height: var(--tap);
+  padding: 0;
+  border-radius: 50%;
+}
+
+.icon {
+  composes: lineIcon from "./shared.module.css";
+  flex-shrink: 0;
+  stroke-width: 2;
+}
+
+/* Round, and wider when its speed needs it. */
+.round {
+  width: max-content;
+  padding: 0 6px;
+  border-radius: var(--radius-card);
+}
+
+/* The button of a list row has no outline of its own, in whichever order the
+   shared pill loads. */
+button.row {
+  border-color: transparent;
+}
+
+.pill[aria-pressed="true"],
+.round[aria-pressed="true"],
+.row[aria-pressed="true"] {
+  border-color: var(--action);
+  background: var(--action);
+  color: var(--card);
+}
+
+@media (forced-colors: active) {
+  .pill[aria-pressed="true"],
+  .round[aria-pressed="true"],
+  .row[aria-pressed="true"] {
+    forced-color-adjust: none;
+    background: Highlight;
+    color: HighlightText;
+  }
+}

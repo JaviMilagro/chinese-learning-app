@@ -1,0 +1,62 @@
+/* What does not fit beside the word goes under it. */
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 10px 10px 14px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-medium);
+  background: var(--card);
+  box-shadow: var(--shadow-control);
+}
+
+.main {
+  display: flex;
+  flex: 1 1 8em;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+  min-height: var(--tap);
+  padding: 0;
+  border: 0;
+  background: transparent;
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+
+button.main {
+  cursor: pointer;
+}
+
+.head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px 7px;
+}
+
+.word {
+  font-family: var(--font-chinese);
+  font-size: 20px;
+  font-weight: 600;
+}
+
+.pinyin {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--accent-text);
+}
+
+.meaning {
+  font-size: 12.5px;
+  color: var(--secondary-text);
+}
+
+.trailing {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-left: auto;
+}
