@@ -5,14 +5,14 @@ import styles from "./WordRow.module.css";
 export function WordRow({
   word,
   pinyin,
-  meaning,
+  meanings,
   badge,
   onOpen,
   trailing,
 }: {
   word: string;
   pinyin: string;
-  meaning: string;
+  meanings: readonly string[];
   // Beside the pinyin, such as a LevelBadge.
   badge?: ReactNode;
   // Opens the word; without it the row is only read.
@@ -28,7 +28,7 @@ export function WordRow({
         </span>{" "}
         <span className={styles.pinyin}>{pinyin}</span> {badge}
       </span>{" "}
-      <span className={styles.meaning}>{meaning}</span>
+      <span className={styles.meaning}>{meanings.join("; ")}</span>
     </>
   );
   return (

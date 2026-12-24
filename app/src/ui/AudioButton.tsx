@@ -63,7 +63,13 @@ export function AudioButton({
       {compact && slow && !failed ? (
         rate(SLOW_RATE)
       ) : (
-        <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24">
+        <svg
+          aria-hidden="true"
+          width="18"
+          height="18"
+          viewBox="0 0 24 24"
+          className={styles.icon}
+        >
           <path d={ICONS[failed ? "failed" : slow ? "slow" : "speaker"]} />
         </svg>
       )}

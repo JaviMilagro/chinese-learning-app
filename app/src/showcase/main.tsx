@@ -168,7 +168,7 @@ function Parts({ long = false }) {
       <WordRow
         word={word}
         pinyin="xuéxí"
-        meaning={meaning}
+        meanings={meaning.split("; ")}
         badge={<LevelBadge level={7} />}
         onOpen={nothing}
         trailing={
@@ -181,7 +181,7 @@ function Parts({ long = false }) {
       <WordRow
         word={word}
         pinyin="xuéxí"
-        meaning={meaning}
+        meanings={meaning.split("; ")}
         trailing={<RatingPill rating="hard" days={long ? 999 : 1} />}
       />
       <AudioButton src={SOUND} label={word} />

@@ -1,13 +1,10 @@
+import { capitalize } from "../lib/format";
 import { formatDays, type Rating } from "../lib/srs";
 import { ratingTone, toneVariables } from "../lib/theme";
 import styles from "./RatingBar.module.css";
 
-const RATINGS: Record<Rating, string> = {
-  again: "Again",
-  hard: "Hard",
-  good: "Good",
-  easy: "Easy",
-};
+// In the order they are shown.
+const RATINGS: readonly Rating[] = ["again", "hard", "good", "easy"];
 
 // How well the learner knew it, and when each answer brings the item back.
 export function RatingBar({
@@ -19,7 +16,7 @@ export function RatingBar({
 }) {
   return (
     <div className={styles.bar} role="group" aria-label="Rate your answer">
-      {(Object.keys(RATINGS) as Rating[]).map((rating) => (
+      {RATINGS.map((rating) => (
         <button
           key={rating}
           type="button"
@@ -34,8 +31,8 @@ export function RatingBar({
             if (event.detail < 2) onRate(rating);
           }}
         >
-          <span className={styles.name}>{RATINGS[rating]}</span>{" "}
-          <span className={styles.when}>{formatDays(days[rating])}</span>
+          <span className={styles.name}>{capitalize(rating)}</span>{" "}
+          <span>{capitalize(formatDays(days[rating]))}</span>
         </button>
       ))}
     </div>
