@@ -15,6 +15,8 @@ One rule for every item the app schedules: characters in Writing, words in Vocab
 | `lastReviewedAt` | none | When it was last rated |
 | `dueAt` | none | When it is due: the start of the learner's local day, `intervalDays` days after the day of the review. "Tomorrow" is therefore due from midnight, not 24 hours later |
 
+A due date is worded “today” when it is today or overdue, then “tomorrow”, then “in N days”, counted in calendar days.
+
 ### Status
 
 The first line that fits:
@@ -54,7 +56,7 @@ An item is **mastered** once `intervalDays ≥ 21`. A mastered item rated Again 
 
 ## How each section picks the rating
 
-- **Vocabulary:** the learner rates themselves. A card rated Again is also shown again later in the same session (after 3 more cards); that does not change its schedule.
+- **Vocabulary:** the learner rates themselves. A card rated Again is also shown again later in the same session (after 3 more cards, or last when fewer are left); that does not change its schedule: a repeated card is not rescheduled, and every button on it keeps “Tomorrow”.
 - **Writing:** the app rates from what happened, so mistakes in Recall can't be undone by tapping Start over (they add up).
   - Again: tapped "I don't remember", or 5 or more Recall mistakes.
   - Hard: 3–4 Recall mistakes, or 1–2 Recall mistakes when Trace needed help.
