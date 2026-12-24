@@ -5,6 +5,8 @@ export default defineConfig({
   plugins: [react()],
   test: {
     environment: "jsdom",
+    // A zone with clock changes, so that date arithmetic is tested across one.
+    env: { TZ: "Europe/Madrid" },
     setupFiles: "./src/test-setup.ts",
     coverage: {
       include: ["src/**/*.{ts,tsx}"],
