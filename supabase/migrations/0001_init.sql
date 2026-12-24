@@ -321,7 +321,7 @@ create policy "own talks: read" on public.talk_sessions for select to authentica
 revoke all on public.talk_sessions from anon, authenticated;
 grant select on public.talk_sessions to authenticated;
 
--- Run daily by pg_cron (Platform schedules it in the migration that enables the extension).
+-- Run hourly by pg_cron (Platform schedules it in the migration that enables the extension).
 -- The feedback quotes the learner, so the whole row goes. 7 = transcriptRetentionDays in app/src/lib/config.ts.
 create function public.purge_expired_talks() returns integer
 language plpgsql security definer set search_path = ''

@@ -1,9 +1,9 @@
-"""Applies supabase/migrations to a throwaway database and checks levels, access rules and the daily clean-up.
+"""Applies supabase/migrations to a throwaway database and checks levels, access rules and the hourly clean-up.
 
 uv run --no-project --python 3.12 --with pgserver==0.1.4 --with "psycopg[binary]==3.3.11" supabase/tests/schema_test.py
 
 It starts its own Postgres and adds stand_in.sql, unless SUPABASE_TEST_DB_URL names an empty, local database from
-Supabase's Postgres image, as CI does. Only that image has pg_cron, so only there the daily job is tested.
+Supabase's Postgres image, as CI does. Only that image has pg_cron, so only there the hourly job is tested.
 """
 
 import json
@@ -337,11 +337,11 @@ check(
         ]
     ),
 )
-# daily clean-up (0002): the job exists, and pg_cron really runs it
+# hourly clean-up (0002): the job exists, and pg_cron really runs it
 if has_cron:
     job = "select schedule, command, active from cron.job where jobname='purge-expired-talks'"
     command = "select public.purge_expired_talks()"
-    check("daily clean-up scheduled", db.execute(job).fetchall(), [("0 3 * * *", command, True)])
+    check("hourly clean-up scheduled", db.execute(job).fetchall(), [("0 * * * *", command, True)])
     s("insert into talk_sessions(user_id,level,started_at) values(%s,2,now()-interval '8 days')", (A,))
     old = "select count(*) from talk_sessions where started_at < now() - interval '7 days'"
     reschedule = "select cron.schedule('purge-expired-talks', %s, %s)"
@@ -350,7 +350,7 @@ if has_cron:
         if db.execute(old).fetchone()[0] == 0:
             break
         time.sleep(0.5)
-    db.execute(reschedule, ("0 3 * * *", command))
+    db.execute(reschedule, ("0 * * * *", command))
     check("the job deletes an old talk", db.execute(old).fetchone()[0], 0)
     check(
         "no cron for learners",
