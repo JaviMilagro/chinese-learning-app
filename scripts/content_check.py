@@ -386,7 +386,9 @@ class Checker:
     def clip_times(self, clip: Any) -> None:
         cid, lines, end = clip["id"], clip["lines"], 0
         for n in lines:
-            self.need(n["startSec"] >= end, f"{cid}: line {n['id']} starts before the one before it")
+            self.need(
+                n["startSec"] >= end, f"{cid}: line {n['id']} starts before the one before it"
+            )
             end = n["endSec"]
             slot = n["endSec"] - n["startSec"]
             own = self.length(clip["audio"]["lines"].get(str(n["id"]), ""))

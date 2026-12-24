@@ -64,11 +64,11 @@ Pictures are WebP under `assets/images/`, at most 1024 px wide, made as `docs/co
 
 ## Listening clip
 
-`docs/listening.md` §4.2. Only recorded clips are shipped; nine exist.
+`docs/listening.md` §4.2. Only recorded clips are shipped; nine exist. `listening/clips.json` is reviewed by hand: it was converted once from the prototype catalogue, and no script reads a prototype for it. Line times are measured from the recordings, and the validator compares them with the recordings' lengths.
 
 ## Talk To Me
 
-In-call help comes from the agent, so the prototypes' `HELP_BY_*` samples are not exported.
+The files of `talk/` are reviewed by hand, converted once from the prototypes. In-call help comes from the agent, so the prototypes' `HELP_BY_*` samples are not exported.
 
 ## Quiz and exam items
 

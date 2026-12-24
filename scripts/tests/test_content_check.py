@@ -2,8 +2,8 @@
 
 import copy
 import json
-import struct
 import os
+import struct
 import subprocess
 import sys
 import unicodedata
@@ -43,7 +43,7 @@ CHAR = {
                "english": "I love you."},
     "audio": {"char": None, "sentence": None},
 }  # fmt: skip
-CLIP = {
+CLIP: dict[str, Any] = {
     "id": "hsk1-tea", "level": 1, "type": "phrases", "examPart": None, "topics": ["Daily Life"],
     "grammarIds": [], "titleEn": "Tea", "titleZh": "喝茶", "titlePinyin": "hē chá",
     "speakerSummary": "1 speaker", "audio": {"full": "w.mp4", "lines": {"1": "w.mp4"}},
@@ -112,7 +112,7 @@ LISTS: C.Lists = {n: {} for n in range(1, 8)} | {1: {("喝", "hē"): [], ("茶",
 
 def mp4(length: float) -> bytes:
     """The movie header of a recording that lasts `length` seconds."""
-    return b"mvhd" + bytes(12) + struct.pack(">II", 1000, int(length * 1000))
+    return b"mvhd" + bytes(12) + struct.pack(">II", 1000, int(length * 1000))  # version 0
 
 
 def build(tmp_path: Path, docs: dict[str, Any]) -> Path:
@@ -436,6 +436,57 @@ def test_clip_times_and_evidence(
     docs[L][0]["lines"][0].update(startSec=1, endSec=2)
     put(L, 0, *path, value=value)(docs)
     assert any(message in e for e in run(tmp_path, docs))
+
+
+SECOND_LINE = CLIP["lines"][0] | {"id": 2, "startSec": 1, "endSec": 4}
+SPOKEN = CLIP["questions"][0] | {"promptZh": "喝茶", "spoken": {"src": "w.mp4", "sec": 4}}
+
+
+@pytest.mark.parametrize(
+    ("change", "message"),
+    [
+        (put(L, 0, "lines", 0, "endSec", value=1), "line 1 does not fit"),
+        (put(L, 0, "lines", 0, "endSec", value=3), "the lines end at 3 s"),
+        (put(L, 0, "questions", 0, "spoken", value=SPOKEN["spoken"]), "spoken.sec is 4"),
+        (put(L, 0, "questions", 0, "options", value=[{"text": "茶"}] * 2), "two options"),
+    ],
+)
+def test_a_clip_that_does_not_match_itself(tmp_path: Path, change: Change, message: str) -> None:
+    """docs/listening.md §4.2: measured times, one right answer. The fixture's recording is 2 s."""
+    docs = copy.deepcopy(GOOD)
+    change(docs)
+    assert any(message in e for e in run(tmp_path, docs))
+
+
+def test_lines_are_in_time_order(tmp_path: Path) -> None:
+    """docs/listening.md §4.2."""
+    docs = copy.deepcopy(GOOD)
+    docs[L][0]["lines"].append(SECOND_LINE)
+    docs[L][0]["audio"]["lines"]["2"] = "w.mp4"
+    assert any("starts before the one before it" in e for e in run(tmp_path, docs))
+
+
+def test_the_evidence_pinyin_reads_the_marked_slice(tmp_path: Path) -> None:
+    """docs/listening.md §4.2: evidenceQuotePy is the pinyin of the slice."""
+    docs = copy.deepcopy(GOOD)
+    docs[L][0]["questions"][0].update(evidenceRange=[0, 2], evidenceQuotePy="hē chá.")
+    assert any("我喝" in e for e in run(tmp_path, docs))
+
+
+@pytest.mark.parametrize(("version", "length"), [(0, 2.5), (1, 7.25)])
+def test_the_length_of_a_recording(tmp_path: Path, version: int, length: float) -> None:
+    head = bytes([version, 0, 0, 0])
+    times = bytes(16) if version else bytes(8)
+    form = ">IQ" if version else ">II"
+    clip = tmp_path / "a.mp4"
+    clip.write_bytes(b"mvhd" + head + times + struct.pack(form, 1000, int(length * 1000)))
+    assert C.seconds(clip) == length
+
+
+def test_a_file_without_a_movie_header_has_no_length(tmp_path: Path) -> None:
+    clip = tmp_path / "a.mp4"
+    clip.write_bytes(b"not a movie")
+    assert C.seconds(clip) is None
 
 
 @pytest.mark.parametrize(

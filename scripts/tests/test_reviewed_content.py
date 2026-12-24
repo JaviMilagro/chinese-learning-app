@@ -1,4 +1,4 @@
-"""The hand-reviewed files of data/content/listening/ and talk/: what content_check.py cannot see."""
+"""The hand-reviewed files of data/content/listening/ and talk/: what the validator cannot see."""
 
 import json
 from typing import Any
