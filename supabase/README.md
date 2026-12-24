@@ -74,17 +74,25 @@ The last line should be `ALL PASSED`. A line starting `FAIL` says what is wrong 
 - "the project is paused": open it in the Supabase dashboard, press **Resume project**, wait until it is running, and run the check again.
 - If it says it could not delete the test users, or you stop it halfway, delete the users whose email starts with `check-` in **Authentication > Users**.
 
-## 6. Try signing in
+## 6. Start the app and sign in
 
-The check cannot prove that the email arrives and its link opens the app. In a terminal in the project folder:
+In a terminal in the project folder, run these one at a time:
 
 ```
 cd app
-npm ci
-npm run dev
+npm.cmd ci
+npm.cmd run dev
 ```
 
-Open `http://localhost:5173`, enter the email address of your Supabase account and press **Email me a sign-in link**. Open the link from the email in the same browser. The **Continue with Google** button does not work until Google is added before release.
+`npm.cmd` is Windows' name for `npm` (`npm ci`, `npm run dev`); typing it this way works even where PowerShell blocks scripts. The first command takes a few minutes. The second keeps running: leave the window open, and press Ctrl+C in it to stop the app.
+
+1. Open `http://localhost:5173` in your browser. You see **Learn Chinese**, a Google button and a box for your email address.
+2. Enter the email address of your Supabase account and press **Email me a sign-in link**. You see **Check your inbox**.
+3. Open the link in the email on the same computer, in the same browser. The **Welcome** screen appears.
+4. Type your name, leave **HSK 1** chosen and press **Start learning**.
+5. You see **Learn Chinese**, then **HSK 1 · 300 words** and the list: each word with its pinyin and meaning.
+
+The **Continue with Google** button does not work until Google is added before release. If the screen after the link says it did not work, ask for a new link and open it in the same browser.
 
 ## What the free plan limits
 
