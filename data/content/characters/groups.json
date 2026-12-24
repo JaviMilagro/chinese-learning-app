@@ -11,7 +11,7 @@
 {"component": "木", "name": "wood", "pinyin": "mù", "chars": ["茶", "板", "查", "李", "树", "相"]},
 {"component": "日", "name": "sun", "pinyin": "rì", "chars": ["间", "日", "时", "是", "草", "查", "春", "复", "借", "渴", "香", "阳", "音", "者"]},
 {"component": "心", "name": "heart", "pinyin": "xīn", "chars": ["必", "急", "怕", "心", "总"]},
-{"component": "土", "name": "earth", "pinyin": "tǔ", "chars": ["去", "在", "地", "城", "调", "法", "特", "者"]},
+{"component": "土", "name": "earth", "pinyin": "tǔ", "chars": ["去", "在", "地", "城", "调", "丢", "法", "特", "者"]},
 {"component": "力", "name": "strength", "pinyin": "lì", "chars": ["边", "男", "办", "加", "力", "努", "务", "助"]},
 {"component": "纟", "name": "silk", "pinyin": "sī", "chars": ["级", "结", "练", "纸"]},
 {"component": "饣", "name": "food", "pinyin": "shí", "chars": ["饱", "饺", "饮"]},

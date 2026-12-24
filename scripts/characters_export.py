@@ -171,11 +171,17 @@ def build() -> dict[int, list[Card]]:
     words = Words()
     chars = listed()
     cards: dict[str, Card] = {}
+    typed: dict[str, list[str]] = {}
     for line in W.lines(REVIEWED / "cards.txt"):
         new = written_card(line, words)
         if new["char"] in cards or new["char"] not in chars:
             raise SystemExit(f"cards.txt: {new['char']} is written twice or not on the list")
         cards[new["char"]] = new
+        fields = [f.strip() for f in line.split("|")]
+        if len(fields) == 7:  # a typed sentence: the same on every line that uses it
+            sentence = fields[4].replace("_", fields[0])
+            if typed.setdefault(sentence, fields[5:]) != fields[5:]:
+                raise SystemExit(f"cards.txt: '{sentence}' is written in two different ways")
     missing = "".join(c for c in chars if c not in cards)
     if missing:
         raise SystemExit(f"cards.txt: no card for {missing}")
@@ -232,7 +238,7 @@ def groups() -> dict[str, list[Any]]:
                 raise SystemExit(f"groups.txt: '{line}': two different characters of the cards")
             found["lookalikes"].append(pair)
             continue
-        if len(fields) != 3 or fields[0] == "=":
+        if len(fields) != 3:
             raise SystemExit(f"groups.txt: cannot read '{line}'")
         forms, pinyin, name = fields
         members = [c for c in chars if parts[c] & set(forms.split("|"))]

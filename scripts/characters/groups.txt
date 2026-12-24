@@ -28,6 +28,7 @@
 ! 先 its top is not 土
 ! 里 one radical: 重 does not show 土
 % 复 日夂 the strokes on top are not 亻
+% 丢 丿去 it is a stroke over 去, not 王 over 厶
 亻 rén person
 口 kǒu mouth
 女 nǚ woman

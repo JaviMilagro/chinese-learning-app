@@ -125,6 +125,31 @@ def test_a_typed_phrase_must_read_the_character(monkeypatch: pytest.MonkeyPatch)
         C.build()
 
 
+@pytest.mark.parametrize(
+    ("old", "new"),
+    [("There are eight people", "We have eight people"), ("bā kǒu rén.", "bā kǒu rén!")],
+)
+def test_a_sentence_is_typed_one_way(old: str, new: str, monkeypatch: pytest.MonkeyPatch) -> None:
+    """One sentence has one pinyin and one English, however many cards use it."""
+
+    def change(rows: list[str]) -> list[str]:
+        first = next(i for i, row in enumerate(rows) if "Wǒ jiā yǒu bā kǒu rén." in row)
+        return [r.replace(old, new) if i == first else r for i, r in enumerate(rows)]
+
+    with_cards(monkeypatch, change)
+    with pytest.raises(SystemExit, match="two different ways"):
+        C.build()
+
+
+def test_a_card_without_a_decomposition_stops_the_build(monkeypatch: pytest.MonkeyPatch) -> None:
+    """content.md "Character card": groups come from the decompositions."""
+    known = C.decompositions()
+    del known["爱"]
+    monkeypatch.setattr(C, "decompositions", lambda: known)
+    with pytest.raises(SystemExit, match="nothing for 爱"):
+        C.groups()
+
+
 def test_a_word_card_recording_must_read_the_character_the_same() -> None:
     """content.md rule 6: 还 huán is not read by the recording of 还 hái."""
     words = C.Words()
@@ -187,8 +212,10 @@ def test_a_group_holds_every_card_that_visibly_has_the_component() -> None:
     found = C.groups()
     members = {g["component"]: set(g["chars"]) for g in found["components"]}
     # written as one unit (content.md), so what they decompose into does not count
-    whole = set("日目田白自中王生米来禾东我才为更习气曲柬隹先里")
+    lines = W.lines(C.REVIEWED / "groups.txt")
+    whole = {line.split()[1] for line in lines if line.startswith("! ")}
     known["复"] = "日夂"  # the extract reads the strokes on top as 亻
+    known["丢"] = "丿去"  # and this one as 王 over 厶
     for component, has in members.items():
         forms = {"心", "忄"} if component == "心" else {component}
         # a card whose own decomposition names the component is in the group
@@ -215,4 +242,4 @@ def test_shapes_that_only_the_extract_sees_are_in_no_group() -> None:
     members = {g["component"]: set(g["chars"]) for g in C.groups()["components"]}
     for component, absent in {"亻": "汽复难", "口": "练典", "木": "练", "土": "选重"}.items():
         assert not set(absent) & members[component], component
-    assert "复" in members["日"]
+    assert "复" in members["日"] and "丢" in members["土"]
