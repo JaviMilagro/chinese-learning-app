@@ -7,6 +7,7 @@ data/vocab_gen/existing.json and data/vocab_gen/out/*.json by default, and print
 difflib.SequenceMatcher ratio is >= 0.8: two sentences that differ by a word or two (我早上喝一杯咖啡。 /
 早上我只喝了一杯咖啡。). This is the pass behind data/vocab_gen/near_duplicates.json, whose pairs were rewritten.
 """
+
 import difflib, glob, json, os, sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -14,19 +15,27 @@ THRESHOLD = 0.8
 
 
 def default_paths():
-    gen = os.path.join(ROOT, 'data', 'vocab_gen')
-    return [os.path.join(gen, 'existing.json')] + sorted(glob.glob(os.path.join(gen, 'out', '*.json')))
+    gen = os.path.join(ROOT, "data", "vocab_gen")
+    return [os.path.join(gen, "existing.json")] + sorted(
+        glob.glob(os.path.join(gen, "out", "*.json"))
+    )
 
 
 def sentences(paths):
     """(file tag, word, level, sentence) for every card that has an example sentence."""
     out = []
     for p in paths:
-        with open(p, encoding='utf-8') as fh:
+        with open(p, encoding="utf-8") as fh:
             for c in json.load(fh):
-                if 'exBefore' in c and 'exAfter' in c:
-                    out.append((os.path.splitext(os.path.basename(p))[0], c['word'], c.get('level'),
-                                c['exBefore'] + c['word'] + c['exAfter']))
+                if "exBefore" in c and "exAfter" in c:
+                    out.append(
+                        (
+                            os.path.splitext(os.path.basename(p))[0],
+                            c["word"],
+                            c.get("level"),
+                            c["exBefore"] + c["word"] + c["exAfter"],
+                        )
+                    )
     return out
 
 
@@ -39,7 +48,11 @@ def near_duplicates(items, threshold=THRESHOLD):
         sm.set_seq2(items[i][3])
         for j in range(i + 1, len(items)):
             sm.set_seq1(items[j][3])
-            if sm.real_quick_ratio() >= threshold and sm.quick_ratio() >= threshold and sm.ratio() >= threshold:
+            if (
+                sm.real_quick_ratio() >= threshold
+                and sm.quick_ratio() >= threshold
+                and sm.ratio() >= threshold
+            ):
                 pairs.append((sm.ratio(), i, j))
     return sorted(pairs, key=lambda p: -p[0])
 
@@ -49,10 +62,16 @@ def main(argv):
     pairs = near_duplicates(items)
     for r, i, j in pairs:
         a, b = items[i], items[j]
-        print('%.2f  %s %s (HSK %s): %s  ~  %s %s (HSK %s): %s' % (r, a[0], a[1], a[2], a[3], b[0], b[1], b[2], b[3]))
-    print('%d sentences, %d near-duplicate pairs (ratio >= %.1f)' % (len(items), len(pairs), THRESHOLD))
+        print(
+            "%.2f  %s %s (HSK %s): %s  ~  %s %s (HSK %s): %s"
+            % (r, a[0], a[1], a[2], a[3], b[0], b[1], b[2], b[3])
+        )
+    print(
+        "%d sentences, %d near-duplicate pairs (ratio >= %.1f)"
+        % (len(items), len(pairs), THRESHOLD)
+    )
     return 1 if pairs else 0
 
 
-if __name__ == '__main__':
+if __name__ == "__main__":
     sys.exit(main(sys.argv[1:]))
