@@ -70,7 +70,7 @@ Mini Mock never substitutes teaching-mode skill buckets. Selecting **Mini Mock (
 | **HSK 4** | 19 | L 8 (L1:4, L2:4) · R 8 (R1:3, R2:3, R3:2) · W 3 (W1:2, W2:1 ≥80字) | L ≈5m · R 8m · W 8m (~21m) |
 | **HSK 5** | 20 | L 9 (L1:5, L2:4) · R 9 (R1:3, R2:3, R3:3) · W 2 (W1:1, W2:1) | L ≈7m · R 9m · W 12m (~28m) |
 | **HSK 6** | 22 | L 10 (L1:2, L2:5, L3:3) · R 10 (R1:3, R2:3, R3:4) · W 2 (W1:1, W2:1) | L ≈8m · R 10m · W 14m (~32m) |
-| **HSK 7–9** | 24 | L 10 · R 10 · W 1 · T 2 · S 1 | ~50m total |
+| **HSK 7–9** | – | No mini mock is defined: the sources give no per-part counts or section timers (`miniSections` is `null`) | – |
 
 ---
 
@@ -174,13 +174,13 @@ To support shared audio/reading passages (2–4 questions per stimulus) and shar
 
 ```json
 {
-  "stimulusId": "hsk4-l2-s07",
+  "stimulusId": "hsk4-full-1/L2/s7",
   "level": 4,
   "section": "listening",
   "part": "L2",
   "kind": "audio_monologue",
   "audio": {
-    "assetId": "mock-hsk4-l2-s07-normal",
+    "path": null,
     "script": "今年春天，我们公司搬到了一个新的地方。虽然离我家比以前远了一点儿，但是附近有地铁站，上班其实很方便。楼下还有一家安静的书店和几家不错的饭馆，中午休息的时候，我经常和同事去那里看书或者吃饭。",
     "introScript": "第二部分，一共18个题，每题听一次。",
     "playCount": 1,
@@ -194,7 +194,7 @@ To support shared audio/reading passages (2–4 questions per stimulus) and shar
 }
 ```
 
-For Reading shared passages (`kind: "reading_passage"`), `passage` holds `{ hanzi, tokensWithPinyin }`. For A–F matching groups (`kind: "bank_pictures" | "bank_replies" | "bank_words" | "bank_clauses"`), `bank` holds 6 entries `{ letter: "A".."F", word?, tokensWithPinyin?, imageAssetId?, isSpare: boolean }` shared by all 5 items referencing that `stimulusId`.
+Audio stimuli have `kind` `"audio_sentence" | "audio_dialogue" | "audio_monologue"`, and `audio.path` is `null` until recorded. For Reading shared passages (`kind: "reading_passage"`), `passage` holds `{ hanzi, tokensWithPinyin }`, where `tokensWithPinyin` is `[{ hanzi, pinyin }]` (`pinyin` `null` for punctuation). For A–F matching groups (`kind: "bank_pictures" | "bank_replies" | "bank_words" | "bank_clauses"`), `bank` holds 6 entries `{ letter: "A".."F", word?, tokensWithPinyin?, image?, isSpare: boolean }` shared by all 5 items referencing that `stimulusId` (4 entries in a mini mock bank). `mediaAssets` lists the image paths of pictures outside a bank or prompt, such as the 4-picture essay.
 
 ### 5.2 Exam & Quiz Item (`TestItem`)
 
@@ -207,7 +207,6 @@ For Reading shared passages (`kind: "reading_passage"`), `passage` holds `{ hanz
   "mode": "quick_quiz",
   "section": "reading",
   "part": "R2",
-  "examChip": "HSK 3 · Reading 2",
   "type": "read_connector_gap",
   "grammarId": "G3-029",
   "showPinyin": "none",
@@ -216,7 +215,7 @@ For Reading shared passages (`kind: "reading_passage"`), `passage` holds `{ hanz
     "tokensWithPinyin": null,
     "gapPinyin": null,
     "givenWord": null,
-    "imageAssetId": null,
+    "image": null,
     "minChars": null
   },
   "options": [
@@ -241,6 +240,8 @@ For Reading shared passages (`kind: "reading_passage"`), `passage` holds `{ hanz
 }
 ```
 
+- **Picture options** carry `image`; on an option that is only a picture, `word`, `pinyin` and `meaning` may be `null`.
+- **`review.destination` enum:** `"vocabulary" | "writing" | "retest"`.
 - **`showPinyin` enum:** `"all"` (HSK 1–2 text items), `"gap_only"` (HSK 3 W1), `"none"` (all picture-only items, HSK 3 L/R/W2, HSK 4–9).
 
 ### 5.3 Grammar-Point Mastery Tracking (T2)

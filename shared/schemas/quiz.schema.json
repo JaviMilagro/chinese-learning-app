@@ -1,0 +1,9 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "QuizFile",
+  "type": "object", "additionalProperties": false, "required": ["stimuli", "items"],
+  "properties": {
+    "stimuli": { "type": "array", "items": { "$ref": "test-items.schema.json#/$defs/stimulus" } },
+    "items": { "type": "array", "items": { "$ref": "test-items.schema.json#/$defs/item" }, "minItems": 1 }
+  }
+}

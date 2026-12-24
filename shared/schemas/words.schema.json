@@ -1,0 +1,49 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "WordFile",
+  "type": "array", "items": { "$ref": "#/$defs/wordCard" },
+  "$defs": {
+    "wordCard": {
+      "title": "WordCard", "type": "object", "additionalProperties": false,
+      "required": ["id", "word", "pinyin", "level", "sense", "rank", "pos", "topic", "meanings", "gloss", "measureWords", "parts", "example", "say", "separable", "grammarId", "note", "audio"],
+      "properties": {
+        "id": { "type": "string", "pattern": "^[^|@]+\\|[^|@]+(@[1-7])?$" },
+        "word": { "$ref": "defs.schema.json#/$defs/text" },
+        "pinyin": { "$ref": "defs.schema.json#/$defs/text" },
+        "level": { "$ref": "defs.schema.json#/$defs/level" },
+        "sense": { "description": "N of @N, shown as New meaning at HSK N", "anyOf": [{ "$ref": "defs.schema.json#/$defs/level" }, { "type": "null" }] },
+        "rank": { "description": "Order of introduction inside the level (docs/vocabulary.md 3.2)", "type": "integer", "minimum": 1 },
+        "pos": { "$ref": "defs.schema.json#/$defs/text" },
+        "topic": { "enum": ["Basic Info", "Daily Life", "Education", "Workplace", "Nature & Environment", "Contemporary Society", "Culture & Traditions"] },
+        "meanings": { "type": "array", "items": { "$ref": "defs.schema.json#/$defs/text" }, "minItems": 1 },
+        "gloss": { "description": "One short, unambiguous meaning for the word quiz", "type": "string", "minLength": 1 },
+        "measureWords": {
+          "type": "array",
+          "items": {
+            "type": "object", "additionalProperties": false, "required": ["word", "pinyin"],
+            "properties": { "word": { "$ref": "defs.schema.json#/$defs/text" }, "pinyin": { "$ref": "defs.schema.json#/$defs/text" } }
+          }
+        },
+        "parts": {
+          "type": "array", "minItems": 1,
+          "items": {
+            "type": "object", "additionalProperties": false, "required": ["char", "pinyin", "meaning"],
+            "properties": { "char": { "$ref": "defs.schema.json#/$defs/text" }, "pinyin": { "$ref": "defs.schema.json#/$defs/text" }, "meaning": { "$ref": "defs.schema.json#/$defs/text" } }
+          }
+        },
+        "example": {
+          "type": "object", "additionalProperties": false, "required": ["before", "after", "pinyin", "english"],
+          "properties": { "before": { "type": "string" }, "after": { "type": "string" }, "pinyin": { "$ref": "defs.schema.json#/$defs/text" }, "english": { "$ref": "defs.schema.json#/$defs/text" } }
+        },
+        "say": { "description": "Text recorded when the word alone would be read wrongly", "type": ["string", "null"], "minLength": 1 },
+        "separable": { "type": "boolean" },
+        "grammarId": { "anyOf": [{ "$ref": "defs.schema.json#/$defs/grammarId" }, { "type": "null" }] },
+        "note": { "type": ["string", "null"], "minLength": 1 },
+        "audio": {
+          "type": "object", "additionalProperties": false, "required": ["word", "example"],
+          "properties": { "word": { "$ref": "defs.schema.json#/$defs/audio" }, "example": { "$ref": "defs.schema.json#/$defs/audio" } }
+        }
+      }
+    }
+  }
+}
