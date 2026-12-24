@@ -11,6 +11,7 @@ const strokesOf = (char: string) => {
 // docs/writing.md: the handwriting list is 100 characters shared by HSK 1–2,
 // 150 more at each of HSK 3–6 and 500 at HSK 7–9.
 test.each([
+  [0, 0],
   [1, 100],
   [2, 100],
   [3, 150],

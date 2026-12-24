@@ -18,7 +18,8 @@ export const characters: readonly WritingCharacter[] =
 
 // docs/writing.md: HSK 1 practises the 100 characters it shares with HSK 2.
 export function charactersByLevel(level: number): WritingCharacter[] {
-  return characters.filter((c) => c.level === Math.max(level, 2));
+  const list = level === 1 ? 2 : level;
+  return characters.filter((c) => c.level === list);
 }
 
 // The one definition of "a hanzi" for every length rule: the range that
