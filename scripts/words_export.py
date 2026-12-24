@@ -92,7 +92,7 @@ def readme_rows() -> list[tuple[str, str, str, str]]:
     return re.findall(rf"^\| `([\w/-]+\.mp4)` \|{cell}{cell}{cell}", readme, re.M)
 
 
-def rank_key(level: int, card: Card, order: int, core: set[str]) -> tuple[int, int, int, int, int]:
+def rank_key(level: int, card: Card, order: int, core: set[str]) -> tuple[int, int, int, int]:
     """Tier 0 or topic, then frequency (descending). A word the list gives no frequency goes after
     the others of its group, numbers among them by value. Every other tie goes by list order."""
     entry = next(
@@ -111,7 +111,7 @@ def rank_key(level: int, card: Card, order: int, core: set[str]) -> tuple[int, i
         if not frequency and card["word"] in NUMERALS
         else len(NUMERALS)
     )
-    return group, 0 if frequency else 1, -frequency, number, order
+    return group, -frequency, number, order
 
 
 def core_words(level: int) -> set[str]:
