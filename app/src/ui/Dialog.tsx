@@ -25,6 +25,8 @@ export function Dialog({
     const element = dialog.current;
     const opener = document.activeElement;
     element?.showModal();
+    // The first control: a browser may pick the panel, when it scrolls.
+    element?.querySelector<HTMLElement>("button, input, select, a")?.focus();
     return () => {
       element?.close();
       if (opener instanceof HTMLElement) opener.focus();

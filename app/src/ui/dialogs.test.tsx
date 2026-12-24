@@ -65,8 +65,18 @@ const open = () => {
 };
 
 test.each([
-  ["its close button", () => tap(button("Close"))],
-  ["a tap on the scrim", () => tap(screen.getByRole("dialog"))],
+  [
+    "its close button",
+    () => {
+      tap(button("Close"));
+    },
+  ],
+  [
+    "a tap on the scrim",
+    () => {
+      tap(screen.getByRole("dialog"));
+    },
+  ],
   ["Escape", asked],
   [
     "a browser that closes it",
@@ -79,6 +89,7 @@ test.each([
 ])("%s closes a sheet and gives the focus back", (_, close) => {
   render(<Opener />, { wrapper: StrictMode });
   expect(open()).toHaveAttribute("aria-modal", "true");
+  expect(document.activeElement).toBe(button("Close"));
   act(() => {
     close();
   });

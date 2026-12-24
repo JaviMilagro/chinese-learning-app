@@ -34,6 +34,7 @@
 /* What does not fit scrolls inside, also above a phone's keyboard. */
 .sheet,
 .card {
+  overflow-wrap: anywhere;
   display: flex;
   flex-direction: column;
   gap: 12px;
@@ -119,4 +120,11 @@
   .close {
     border: 1px solid CanvasText;
   }
+}
+
+/* A field a screen puts in is no wider than the panel. */
+.sheet input,
+.card input {
+  max-width: 100%;
+  min-height: var(--tap);
 }

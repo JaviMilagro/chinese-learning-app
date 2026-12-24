@@ -10,7 +10,7 @@ const PAGES = [
   { query: "?long", role: "heading", name: /^Pneumono/, stops: 10 },
   { query: "?parts", role: "button", name: /^Listen: 学习/, stops: 13 },
   { query: "?parts-long", role: "button", name: /不好意思/, stops: 13 },
-  { query: "?dialogs", role: "button", name: "Choose a topic", stops: 0 },
+  { query: "?dialogs", role: "button", name: "Choose a topic", stops: 5 },
 ] as const;
 const CONTROLS = "a[href], button, input, select, textarea, [role=tab]";
 
