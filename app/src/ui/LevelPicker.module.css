@@ -32,6 +32,11 @@
   overflow-wrap: anywhere;
 }
 
+:global(dialog) .list {
+  right: 6px;
+  left: 6px;
+}
+
 .level {
   display: flex;
   flex-wrap: wrap;

@@ -1,0 +1,68 @@
+.disclosure {
+  padding: 8px 14px;
+  border-radius: var(--radius-card);
+  background: var(--card);
+  box-shadow: var(--shadow-card);
+}
+
+.toggle {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  width: 100%;
+  min-height: var(--tap);
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-small);
+  background: transparent;
+  font-size: 13px;
+  font-weight: 600;
+  text-align: left;
+  color: var(--text);
+  cursor: pointer;
+}
+
+.label {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.count {
+  composes: count from "./shared.module.css";
+}
+
+.chevron {
+  composes: lineIcon from "./shared.module.css";
+  flex-shrink: 0;
+  /* Halfway through its turn a square reaches further out. */
+  margin-right: 4px;
+  color: var(--secondary-text);
+  stroke-width: 2.2;
+  transition: transform 0.15s;
+}
+
+.toggle[aria-expanded="true"] .chevron {
+  transform: rotate(180deg);
+}
+
+.panel {
+  composes: column from "./shared.module.css";
+  gap: 8px;
+  padding-bottom: 4px;
+}
+
+.panel[hidden] {
+  display: none;
+}
+
+/* In a Windows contrast theme only a border shows where a card ends. */
+@media (forced-colors: active) {
+  .disclosure {
+    border: 1px solid CanvasText;
+  }
+
+  .chevron {
+    color: ButtonText;
+  }
+}

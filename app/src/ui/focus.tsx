@@ -22,6 +22,14 @@ export function useScreenHeading(title: string) {
   return heading;
 }
 
+// For a component whose own place for the focus has gone.
+export function focusScreenHeading() {
+  const heading = document.querySelector("h1");
+  if (!heading) return;
+  heading.tabIndex = -1;
+  heading.focus();
+}
+
 function Notice({ children }: { children: ReactNode }) {
   const notice = useRef<HTMLParagraphElement>(null);
   useEffect(() => {

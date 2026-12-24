@@ -16,6 +16,7 @@ export function QuizOption({
   pinyin,
   meta,
   chosen,
+  skipped = false,
   mark,
   onPick,
 }: {
@@ -26,16 +27,22 @@ export function QuizOption({
   // A second line, such as the meaning once it is answered.
   meta?: string;
   chosen: boolean;
+  // The learner gave no answer, so none was wrong.
+  skipped?: boolean;
   mark?: "correct" | "wrong";
   // Left out once the question is answered.
   onPick?: () => void;
 }) {
+  const lang = chinese ? "zh-CN" : undefined;
   const said =
-    mark !== "correct"
-      ? ""
-      : chosen
-        ? "Correct"
-        : `Not right. The answer is ${letter}, ${text}.`;
+    mark !== "correct" ? null : chosen ? (
+      "Correct"
+    ) : (
+      <>
+        {!skipped && "Not right. "}
+        The answer is {letter}, <span lang={lang}>{text}</span>.
+      </>
+    );
   return (
     <>
       <button
@@ -51,10 +58,7 @@ export function QuizOption({
         <span className={styles.letter}>{letter}</span>{" "}
         <span className={styles.body}>
           {pinyin && <span className={styles.pinyin}>{pinyin}</span>}{" "}
-          <span
-            lang={chinese ? "zh-CN" : undefined}
-            className={chinese ? styles.chinese : styles.text}
-          >
+          <span lang={lang} className={chinese ? styles.chinese : styles.text}>
             {text}
           </span>{" "}
           {meta && <span className={styles.meta}>{meta}</span>}

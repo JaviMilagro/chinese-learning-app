@@ -11,7 +11,9 @@
 }
 
 .tone {
-  align-self: flex-start;
+  /* Its own size wherever it is put: the parent says where. */
+  width: fit-content;
+  height: fit-content;
   background: var(--tone-background);
   color: var(--tone-text);
 }
@@ -21,4 +23,8 @@
   align-self: baseline;
   background: color-mix(in srgb, var(--accent) 8%, var(--card));
   color: var(--accent-text);
+}
+
+.rating {
+  composes: unseen from "./shared.module.css";
 }
