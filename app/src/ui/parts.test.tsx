@@ -163,8 +163,13 @@ test.each([
   ["good", 6, "In 6 days"],
   ["easy", 15, "In 15 days"],
 ] as const)("after %s the pill says when it returns", (rating, days, words) => {
-  render(<RatingPill rating={rating} days={days} />);
-  expect(toneOf(screen.getByText(words))).toEqual(ratingTone[rating]);
+  const { container } = render(<RatingPill rating={rating} days={days} />);
+  const pill = screen.getByText(words, { exact: false });
+  expect(toneOf(pill)).toEqual(ratingTone[rating]);
+  // docs/code-standards.md §4 rule 12: the rating is not colour alone.
+  expect(container.textContent.toLowerCase()).toBe(
+    `${rating}: ${words.toLowerCase()}`,
+  );
 });
 
 test("the rating bar shows the four answers in order, with their days", () => {
@@ -317,6 +322,26 @@ test("a marked question is announced by its right answer", () => {
   expect(heard()).toEqual(["Correct", ""]);
   rerender(options("B"));
   expect(heard()).toEqual(["Not right. The answer is A, 学.", ""]);
+});
+
+test.each([
+  [false, "Not right. The answer is A, 学."],
+  [true, "The answer is A, 学."],
+])("with no answer given: %s, the right one is said", (skipped, words) => {
+  render(
+    <QuizOption
+      letter="A"
+      text="学"
+      chinese
+      chosen={false}
+      skipped={skipped}
+      mark="correct"
+    />,
+  );
+  const said = screen.getByRole("status");
+  expect(said.textContent).toBe(words);
+  // Read with a Chinese voice, as on the button.
+  expect(said.querySelector("[lang='zh-CN']")?.textContent).toBe("学");
 });
 
 test("another clip in the same button starts clean and stops the old", async () => {

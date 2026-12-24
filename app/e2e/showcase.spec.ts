@@ -1,7 +1,7 @@
 // The shared components in a real browser, on /showcase.html. Contrast is
 // measured on the theme's colours, in lib/theme.test.ts.
 
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test, type Locator, type Page } from "@playwright/test";
 
 // Each page, with a heading or button only it has and its number of Tab stops.
 const PAGES = [
@@ -44,6 +44,8 @@ const spilling = (page: Page) =>
         const { left, right } = element.getBoundingClientRect();
         // An inline box has no width of its own to spill from.
         const inline = getComputedStyle(element).display === "inline";
+        // What is only heard is clipped on purpose.
+        if (getComputedStyle(element).clipPath === "inset(50%)") return false;
         return (
           (!inline && element.scrollWidth > element.clientWidth + 1) ||
           left < 0 ||
@@ -449,4 +451,16 @@ test("a list row's audio button has no outline, the compact slow one has", async
   await expect(row).toHaveCSS("border-top-color", clear);
   const slow = page.getByRole("button", { name: "Play slowly 学习" });
   await expect(slow).not.toHaveCSS("border-top-color", clear);
+});
+
+// As the Vocabulary prototype has them.
+test("a word row's tag is centred with its audio button", async ({ page }) => {
+  await page.goto("/showcase.html?parts");
+  const middle = async (locator: Locator) => {
+    const box = await locator.boundingBox();
+    return box ? box.y + box.height / 2 : NaN;
+  };
+  const tag = await middle(page.getByText("Mistake", { exact: true }));
+  const audio = await middle(page.getByRole("button", { name: "Play 学习" }));
+  expect(Math.abs(tag - audio)).toBeLessThan(1);
 });

@@ -293,6 +293,7 @@ function Dialogs() {
           <p>This removes your progress and saved words. {WORD}</p>
           <label>
             Type DELETE to confirm
+            <br />
             <input
               value={typed}
               onChange={(event) => {
