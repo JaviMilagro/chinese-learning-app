@@ -160,7 +160,7 @@ Imports point one way:
     - A level is always an integer id; the label comes from `levels`.
     - Ratings are `again | hard | good | easy`.
     - Statuses are the `srs.status` enum.
-12. **Accessibility from the brief:** tap targets at least 44 px, an `aria-label` on every icon-only button, and `type` on every `<button>`. Colour is never the only sign of a result, a rating or a status: a word, a number or a marker goes with it.
+12. **Accessibility from the brief:** tap targets at least 44 px, an `aria-label` on every icon-only button, and `type` on every `<button>`. Colour is never the only sign of a result, a rating or a status: a word, a number or a marker goes with it. Every control has a visible focus ring, decorative movement stops with `prefers-reduced-motion` (an animation the learner starts, such as stroke order, still plays; `ui/base.css` stops every one, so the first such animation brings its own opt-out there), and text is at least 4.5:1.
 13. **Secrets** live only in server env vars. The client never receives an ElevenLabs or LLM key.
 
 ## 5. Review checklist (applied to every PR)

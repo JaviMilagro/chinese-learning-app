@@ -47,7 +47,7 @@ const zones = [
 ];
 
 export default defineConfig(
-  globalIgnores(["coverage", "dist"]),
+  globalIgnores(["coverage", "dist", "test-results"]),
   js.configs.recommended,
   comments.recommended,
   {
