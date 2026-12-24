@@ -26,12 +26,14 @@ function refuseSecretKey(key: string) {
 }
 
 // The fonts' licence (OFL 1.1) asks for its text with every copy of the fonts.
-const FONTS = [
-  "@fontsource-variable/inter",
-  "@fontsource-variable/noto-sans-sc",
-  "@fontsource-variable/space-grotesk",
-  "@fontsource/ma-shan-zheng",
-];
+// Every font package the app depends on.
+const FONTS = Object.keys(
+  (
+    JSON.parse(
+      readFileSync(new URL("./package.json", import.meta.url), "utf8"),
+    ) as { dependencies: Record<string, string> }
+  ).dependencies,
+).filter((name) => name.startsWith("@fontsource"));
 const fontLicences = (): Plugin => ({
   name: "font-licences",
   generateBundle() {
