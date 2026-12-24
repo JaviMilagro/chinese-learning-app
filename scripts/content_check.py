@@ -8,6 +8,7 @@ Contract: docs/contracts/content.md. Level and segmentation logic come from voca
 import json
 import os
 import re
+import struct
 import sys
 import unicodedata
 from collections.abc import Collection, Iterator
@@ -31,6 +32,10 @@ EXPECTED: dict[str, int] = {
     "characters/hsk2.json": 100,
     "characters/hsk3.json": 150,
     "exam-formats.json": 7,
+    "listening/clips.json": 9,
+    "talk/hsk1.json": 13,
+    "talk/hsk2.json": 13,
+    "talk/hsk3.json": 15,
     "words/hsk1.json": 300,
     "words/hsk2.json": 197,
     "words/hsk3.json": 498,
@@ -101,6 +106,18 @@ def exact_file(root: Path, relative: str) -> bool:
             return False
         root = root / part
     return root.is_file()
+
+
+def seconds(path: Path) -> float | None:
+    """How long an MP4 recording is, from its movie header."""
+    data = path.read_bytes()
+    at = data.find(b"mvhd")
+    wide = data[at + 4 : at + 5] == b"\x01"  # version 1 has 64-bit times
+    start, form = (at + 24, ">IQ") if wide else (at + 16, ">II")
+    if at < 0 or len(data) < start + struct.calcsize(form):
+        return None
+    scale, length = struct.unpack_from(form, data, start)
+    return length / scale if scale else None
 
 
 def size(doc: Any) -> int:
@@ -357,6 +374,35 @@ class Checker:
             self.need(len(V.HAN.findall(model)) >= t["minHanzi"], f"{t['id']}: model too short")
 
     # docs/listening.md §4.2
+    def length(self, audio: str) -> float | None:
+        """The length of a recording; None when the file is missing, which paths() reports."""
+        if not exact_file(self.assets / "audio", audio):
+            return None
+        found = seconds(self.assets / "audio" / audio)
+        self.need(found is not None, f"cannot read the length of assets/audio/{audio}")
+        return found
+
+    # docs/listening.md §4.2: the times are measured from the recordings
+    def clip_times(self, clip: Any) -> None:
+        cid, lines, end = clip["id"], clip["lines"], 0
+        for n in lines:
+            self.need(n["startSec"] >= end, f"{cid}: line {n['id']} starts before the one before it")
+            end = n["endSec"]
+            slot = n["endSec"] - n["startSec"]
+            own = self.length(clip["audio"]["lines"].get(str(n["id"]), ""))
+            self.need(own is None or own <= slot + 0.1, f"{cid}: line {n['id']} does not fit")
+        full = self.length(clip["audio"]["full"])
+        self.need(
+            full is None or abs(full - end) <= 0.5,
+            f"{cid}: the lines end at {end} s, the recording lasts {full} s",
+        )
+        for q in clip["questions"]:
+            if spoken := q.get("spoken"):
+                real = self.length(spoken["src"])
+                # the player's seconds, rounded up from the recording
+                ok = real is None or real <= spoken["sec"] < real + 1.5
+                self.need(ok, f"{q['id']}: spoken.sec is {spoken['sec']}, the recording {real} s")
+
     def listening_clips(self, doc: Any, _: str) -> None:
         for clip in doc:
             cid, lv = clip["id"], clip["level"]
@@ -367,6 +413,7 @@ class Checker:
             self.need(set(clip["audio"]["lines"]) == set(map(str, lines)), f"{cid}: line audio")
             self.text(lv, *strings(clip))
             self.pinyin(clip["titleZh"], clip["titlePinyin"])
+            self.clip_times(clip)
             zh = {n["id"]: n["zh"] for n in clip["lines"]}
             said = {n["id"]: letters(n["pinyin"]) for n in clip["lines"]}
             for n in clip["lines"]:
@@ -379,6 +426,9 @@ class Checker:
                 self.unique("clip question", q["id"])
                 self.need(q["id"].startswith(f"{cid}/"), f"{q['id']}: not in clip {cid}")
                 self.need(q["correct"] < len(q["options"]), f"{q['id']}: no such option")
+                said_options = [o.get("image") or o["text"] for o in q["options"]]
+                distinct = len(set(said_options)) == len(said_options)
+                self.need(distinct, f"{q['id']}: two options are the same")
                 self.need(set(q["evidenceLineIds"]) <= lines, f"{q['id']}: no such line")
                 if "promptZh" in q:
                     self.chinese(q["promptZh"])
@@ -395,6 +445,10 @@ class Checker:
                 if quote := q["evidenceQuotePy"]:
                     found = any(letters(quote) in said[i] for i in evidence)
                     self.need(found, f"{q['id']}: evidenceQuotePy is not in its evidence line")
+                    if found and q["evidenceRange"]:  # the quote is the pinyin of the slice
+                        start, end = q["evidenceRange"]
+                        marked = [zh[i][start:end] for i in evidence if letters(quote) in said[i]]
+                        self.pinyin(marked[0], quote)
                 self.grammar_ids(lv, q["grammarIds"])
 
     def talk(self, doc: Any, level: str) -> None:

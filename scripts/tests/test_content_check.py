@@ -2,6 +2,7 @@
 
 import copy
 import json
+import struct
 import os
 import subprocess
 import sys
@@ -109,11 +110,16 @@ GOOD: dict[str, Any] = {
 LISTS: C.Lists = {n: {} for n in range(1, 8)} | {1: {("喝", "hē"): [], ("茶", "chá"): []}}
 
 
+def mp4(length: float) -> bytes:
+    """The movie header of a recording that lasts `length` seconds."""
+    return b"mvhd" + bytes(12) + struct.pack(">II", 1000, int(length * 1000))
+
+
 def build(tmp_path: Path, docs: dict[str, Any]) -> Path:
     for name in ("audio/w.mp4", "images/tea.webp"):
         path = tmp_path / "assets" / name
         path.parent.mkdir(parents=True, exist_ok=True)
-        path.touch()
+        path.write_bytes(mp4(2) if name.endswith(".mp4") else b"")
     for name, doc in docs.items():
         path = tmp_path / "content" / name
         path.parent.mkdir(parents=True, exist_ok=True)
