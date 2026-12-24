@@ -58,6 +58,8 @@ Every screen uses the shared integer level model (`level` `1`–`6`, and `7` for
 | **HSK 6** | **L** 40 (L1:8, L2:20, L3:12) · **R** 40 (R1:10, R2:10, R3:20) · **W** 2 (W1:1 ≥150字, W2:1 ≥300字) · Total **82** | L ≈30m · R 40m · W 45m (120m official) | +5m after L | Auto-play **×1** | A–D; 6-sentence bank (1 spare) | **Off** | L · R · W /100 · Total **/300** (Est.) · **No official pass mark** (180 common benchmark — UNVERIFIED) |
 | **HSK 7–9** | **L** 40 (L1:10, L2:12, L3:18) · **R** 40 (R1:21, R2:5, R3:14) · **W** 2 (≥200 / ≥600字) · **T** 4 (2 written, 2 oral) · **S** 5 · Total **91** | L ≈33m · R 50m · W 55m · T ≈42m · S ≈20m (~200m total) | iBT only (none) | Auto-play **×1** | A–D, √×〇, ≤10字 typed, A–E order | **Off** | Five 0–100 scores + **Estimated band** (`<7` / `7` / `8` / `9`), no pass/fail |
 
+HSK 7–9 has no exam total (`maxScore` is `null`, like `passScore`): the mean in its headline (§7) is a display rule of `format.scoreOutOf`.
+
 ### 2.2 Mini Mock Blueprint (~¼ Length, Every Real Part Included)
 
 Mini Mock never substitutes teaching-mode skill buckets. Selecting **Mini Mock (~¼)** on `TestMe.dc.html` passes `MOCK_LENGTH = 'mini'` alongside `MOCK_LEVEL` into `TestMeMockIntro.dc.html`, which switches its header to `HSK N Mini mock`, reads `miniSections` from the shared exam blueprint (with no paper answer-sheet transfer pause), and formats totals with the shared `examSummary(secs, transferMin)`. A mini mock gives an estimate only: it never unlocks a level. It samples every official part of the level proportionally (matching banks scale to 3 prompts with a 4-item bank A–D, 1 spare, when a full 5-item group would exceed the target length; essay tasks keep their official minimum character count):

@@ -27,7 +27,7 @@
         "transferMin": { "description": "Paper answer-sheet transfer; 0 when computer only", "type": "integer", "minimum": 0 },
         "computerOnly": { "type": "boolean" },
         "pinyin": { "enum": ["all", "gap_only", "none"] },
-        "maxScore": { "type": "integer", "minimum": 1 },
+        "maxScore": { "description": "null at HSK 7-9: five scores and a band, no total", "type": ["integer", "null"], "minimum": 1 },
         "passScore": { "description": "null when there is no pass line", "type": ["integer", "null"], "minimum": 1 },
         "official": { "type": "boolean" },
         "writingMinChars": {
