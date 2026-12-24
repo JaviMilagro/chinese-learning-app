@@ -36,7 +36,8 @@ export function LevelPicker({
     };
     const pressed = (event: KeyboardEvent) => {
       if (event.key !== "Escape") return;
-      // A sheet around the picker stays open.
+      // A sheet around the picker stays open: Escape is spent here.
+      event.preventDefault();
       event.stopPropagation();
       setOpen(false);
       button.current?.focus();
@@ -55,7 +56,17 @@ export function LevelPicker({
     const element = rows.current;
     const opener = button.current;
     if (!open || !element || !opener) return;
-    const { top, bottom, height } = opener.getBoundingClientRect();
+    const { top, bottom, height, left, width } = opener.getBoundingClientRect();
+    // In a dialog the list scrolls with what is around it, under its button.
+    const around = opener.closest("[data-scroller]");
+    if (around) {
+      const bounds = around.getBoundingClientRect();
+      element.style.maxHeight = `min(60dvh, ${String(bounds.height - height - 12)}px)`;
+      if (left + width / 2 < bounds.left + bounds.width / 2)
+        element.style.margin = "6px auto 0 0";
+      element.scrollIntoView({ block: "nearest" });
+      return;
+    }
     const below = innerHeight - bottom - 12;
     const above = top - 12;
     const up = element.scrollHeight > below && above > below;
@@ -96,7 +107,7 @@ export function LevelPicker({
         {byId(value).label} <span aria-hidden="true">▾</span>
       </button>
       {open && (
-        <ul ref={rows} id={list} className={styles.list}>
+        <ul ref={rows} id={list} className={styles.list} data-popup>
           {levels.map(({ id, label }) => {
             const state = levelState(id, highestUnlockedLevel);
             return (

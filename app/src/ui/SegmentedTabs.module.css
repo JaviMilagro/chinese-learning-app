@@ -36,16 +36,11 @@
 }
 
 .count {
-  padding: 1px 6px;
-  border-radius: var(--radius-small);
-  background: color-mix(in srgb, var(--accent) 14%, var(--card));
-  color: var(--accent-text);
-  font-size: 11px;
+  composes: count from "./shared.module.css";
 }
 
 .panel {
-  display: flex;
-  flex-direction: column;
+  composes: column from "./shared.module.css";
   gap: 12px;
 }
 

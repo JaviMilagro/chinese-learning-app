@@ -27,18 +27,13 @@ export function AudioButton({
   const { playing, play, stop } = useAudio();
   // The clip that could not be played. Another one starts clean.
   const [failure, setFailure] = useState<string>();
-  const [clip, setClip] = useState(src);
-  if (clip !== src) {
-    setClip(src);
-    setFailure(undefined);
-  }
   const failed = failure === src;
   // The old clip does not sound on under the new one's name.
   useEffect(() => stop, [src, stop]);
   const rest = slow ? `${rate(SLOW_RATE)} Slow` : "Listen";
   const words = playing ? "Playing…" : rest;
   const name = compact
-    ? `Play ${slow ? "slowly " : ""}${label}`
+    ? `Play ${slow ? `at ${rate(SLOW_RATE)} ` : ""}${label}`
     : `${words}: ${label}`;
 
   async function toggle() {

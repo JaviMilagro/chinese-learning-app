@@ -1,5 +1,34 @@
 /* What more than one component looks like. They take it with `composes`. */
 
+/* How many there are, beside a label. */
+.count {
+  padding: 1px 6px;
+  border-radius: var(--radius-small);
+  background: color-mix(in srgb, var(--accent) 14%, var(--card));
+  color: var(--accent-text);
+  font-size: 11px;
+}
+
+.column {
+  display: flex;
+  flex-direction: column;
+}
+
+/* A target around an icon alone. */
+.iconButton {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: var(--tap);
+  height: var(--tap);
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-control);
+  background: transparent;
+  cursor: pointer;
+}
+
 /* An outlined pill in the section's colour. */
 .accentPill {
   border: 1.5px solid color-mix(in srgb, var(--accent) 35%, var(--card));
@@ -13,4 +42,14 @@
   stroke: currentcolor;
   stroke-linecap: round;
   stroke-linejoin: round;
+}
+
+/* Heard, not seen. */
+.unseen {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }
