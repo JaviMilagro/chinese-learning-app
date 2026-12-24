@@ -8,10 +8,12 @@ Supabase's Postgres image, as CI does. Only that image has pg_cron, so only ther
 
 import json
 import os
+import re
 import sys
 import tempfile
 import time
 from pathlib import Path
+from typing import Any
 
 import psycopg
 from psycopg.conninfo import conninfo_to_dict
@@ -36,9 +38,6 @@ else:
     db.execute((here / "stand_in.sql").read_text(encoding="utf-8"))
     db.execute("set role migrator")
 
-# Say what the database under test really is: the image moves on, and the stand-in must keep up with it.
-print(db.execute("select version()").fetchone()[0])
-print(db.execute("select prosrc from pg_proc where oid='auth.uid()'::regprocedure").fetchone()[0].strip())
 has_cron = bool(db.execute("select 1 from pg_available_extensions where name='pg_cron'").fetchone())
 if url and not has_cron:
     sys.exit("the Supabase image must offer pg_cron")
@@ -53,7 +52,19 @@ db.execute("insert into auth.users (id) values (%s),(%s)", (A, B))
 fails = 0
 
 
-def run(role, uid, sql, args=()):
+def one(sql: str, args: tuple[Any, ...] = ()) -> Any:
+    """The first column of the first row, as the owner of the tables."""
+    row = db.execute(sql, args).fetchone()
+    assert row
+    return row[0]
+
+
+# Say what the database under test really is: the image moves on, and the stand-in must keep up with it.
+print(one("select version()"))
+print(one("select prosrc from pg_proc where oid='auth.uid()'::regprocedure").strip())
+
+
+def run(role: str, uid: str | None, sql: str, args: tuple[Any, ...] = ()) -> Any:
     with db.transaction():
         db.execute(f"set local role {role}")
         # What the Data API sets from a verified token. The image's older auth.uid() reads claim.sub only.
@@ -65,14 +76,14 @@ def run(role, uid, sql, args=()):
         return cur.fetchall() if cur.description else cur.rowcount
 
 
-def check(name, got, want):
+def check(name: str, got: object, want: object) -> None:
     global fails
     ok = got == want
     fails += not ok
     print("ok  " if ok else "FAIL", name, "" if ok else f"got {got!r} want {want!r}")
 
 
-def denied(name, role, uid, sql, args=(), why=None):
+def denied(name: str, role: str, uid: str | None, sql: str, args: tuple[Any, ...] = (), why: str | None = None) -> None:
     try:
         r = run(role, uid, sql, args)
     except psycopg.Error as e:
@@ -81,16 +92,16 @@ def denied(name, role, uid, sql, args=(), why=None):
     check(name, f"allowed: {r}", "denied")
 
 
-def u(sql, args=(), uid=A):
+def u(sql: str, args: tuple[Any, ...] = (), uid: str = A) -> Any:
     return run("authenticated", uid, sql, args)
 
 
-def s(sql, args=()):
+def s(sql: str, args: tuple[Any, ...] = ()) -> Any:
     return run("service_role", None, sql, args)
 
 
-def item(key, level=1, kind="word", **k):
-    d = dict(
+def item(key: str, level: int | str = 1, kind: str = "word", **k: object) -> dict[str, object]:
+    d: dict[str, object] = dict(
         kind=kind,
         item_key=key,
         level=level,
@@ -107,11 +118,11 @@ def item(key, level=1, kind="word", **k):
     return d
 
 
-def put(*i, uid=A):
+def put(*i: dict[str, object], uid: str = A) -> Any:
     return u("select put_reviews(%s)", (json.dumps(i),), uid)[0][0]
 
 
-# profile and levels
+# docs/architecture.md, Level rules 1-4; docs/account.md §3.2 and §3.3: names and levels
 u("insert into profiles(id,display_name) values (%s,%s)", (A, "Maya"))
 u("insert into profiles(id,display_name) values (%s,%s)", (B, "李"), B)
 denied(
@@ -121,7 +132,13 @@ denied(
     "update profiles set highest_unlocked_level=7",
     why="permission denied",
 )
-denied("level RPC before onboarding", "authenticated", A, "select set_level(1::smallint)", why="level_locked")
+denied(
+    "level RPC before onboarding",
+    "authenticated",
+    A,
+    "select set_level(1::smallint)",
+    why="level_locked",
+)
 denied(
     "review before onboarding",
     "authenticated",
@@ -131,7 +148,11 @@ denied(
     "not_onboarded",
 )
 denied(
-    "onboard above content", "authenticated", A, "select complete_onboarding(4::smallint)", why="level_not_available"
+    "onboard above content",
+    "authenticated",
+    A,
+    "select complete_onboarding(4::smallint)",
+    why="level_not_available",
 )
 u("select complete_onboarding(2::smallint)")
 u("select complete_onboarding(3::smallint)", (), B)
@@ -143,7 +164,7 @@ denied("locked level", "authenticated", A, "select set_level(3::smallint)", why=
 check("sees only own profile", len(u("select * from profiles")), 1)
 denied("blank name", "authenticated", A, "update profiles set display_name=' '", why="check")
 check("rename", u("update profiles set display_name='小美'"), 1)
-# reviews
+# docs/srs.md, State per item and Next review; docs/architecture.md, Level rules 1: replays and locked levels
 check("add to review + rate", put(item("朋友|péngyou"), item("学", "2", kind="character")), 2)
 check(
     "rate",
@@ -159,7 +180,11 @@ check(
     ),
     1,
 )
-check("stale replay skipped", put(item("朋友|péngyou", last_rating="again", last_reviewed_at="2026-01-04T00:00Z")), 0)
+check(
+    "stale replay skipped",
+    put(item("朋友|péngyou", last_rating="again", last_reviewed_at="2026-01-04T00:00Z")),
+    0,
+)
 check("unrated replay skipped", put(item("朋友|péngyou")), 0)
 check(
     "quiz pull-forward (same review time)",
@@ -183,19 +208,49 @@ denied(
     (json.dumps([item("决定|juédìng", 3)]),),
     "level_locked",
 )
-put(item("书|shū", last_rating="easy", reps=1, interval_days=4, ease=2.65, last_reviewed_at="2099-01-01T00:00Z"))
-check("future clock capped", u("select last_reviewed_at<=now() from review_items where item_key='书|shū'"), [(True,)])
-denied("direct write to review_items", "authenticated", A, "update review_items set reps=9", why="permission denied")
-denied("ease out of range", "authenticated", A, "select put_reviews(%s)", (json.dumps([item("a", ease=3)]),), "check")
+put(
+    item(
+        "书|shū",
+        last_rating="easy",
+        reps=1,
+        interval_days=4,
+        ease=2.65,
+        last_reviewed_at="2099-01-01T00:00Z",
+    )
+)
+check(
+    "future clock capped",
+    u("select last_reviewed_at<=now() from review_items where item_key='书|shū'"),
+    [(True,)],
+)
+denied(
+    "direct write to review_items",
+    "authenticated",
+    A,
+    "update review_items set reps=9",
+    why="permission denied",
+)
+denied(
+    "ease out of range",
+    "authenticated",
+    A,
+    "select put_reviews(%s)",
+    (json.dumps([item("a", ease=3)]),),
+    "check",
+)
 
 
-def sv(*i, src="saved_from_talk", kind="word"):
+# docs/srs.md, How each section picks the rating, and docs/vocabulary.md §1: saved words and characters
+def sv(*i: dict[str, object], src: str = "saved_from_talk", kind: str = "word") -> Any:
     return u("select save_items(%s,%s,%s)", (kind, src, json.dumps(i)))[0][0]
 
 
 check(
     "save above level, with duplicate",
-    sv({"item_key": "辣|là", "level": 4, "snapshot": {"word": "辣"}}, {"item_key": "辣|là", "level": 4}),
+    sv(
+        {"item_key": "辣|là", "level": 4, "snapshot": {"word": "辣"}},
+        {"item_key": "辣|là", "level": 4},
+    ),
     1,
 )
 check(
@@ -211,30 +266,46 @@ check(
     [(1, 2, "good", "saved_from_talk")],
 )
 check("study a saved word above level", put(item("辣|là", 4)), 1)
-check("add character to Writing", sv({"item_key": "长", "level": 2}, src="saved_from_test", kind="character"), 1)
+check(
+    "add character to Writing",
+    sv({"item_key": "长", "level": 2}, src="saved_from_test", kind="character"),
+    1,
+)
 check("B sees none of A items", u("select count(*) from review_items", (), B), [(0,)])
-# results
+# docs/architecture.md, Level rules 5; docs/test-me.md §7: only a passed full mock unlocks
 Q = "11111111-1111-1111-1111-111111111111"
 M = "22222222-2222-2222-2222-222222222222"
 N = "33333333-3333-3333-3333-333333333333"
 u(
-    "insert into test_results(id,mode,level,status,total_items,correct_items,skills) values(%s,'quiz',2,'final',10,7,'{reading}')",
+    "insert into test_results(id,mode,level,status,total_items,correct_items,skills)"
+    " values(%s,'quiz',2,'final',10,7,'{reading}')",
     (Q,),
 )
 check("quiz stored", u("select mode, correct_items from test_results"), [("quiz", 7)])
-mock = "insert into test_results(id,user_id,mode,level,status,total_items,correct_items,length,delivery,form_id,sections,parts,total,passed) values(%s,%s,'mock',%s,%s,60,40,%s,'paper','f1','[]','[]',%s,%s)"
-denied("client writes a mock", "authenticated", A, mock, (M, A, 2, "final", "full", 200, True), "row-level security")
+mock = (
+    "insert into test_results(id,user_id,mode,level,status,total_items,correct_items,length,delivery,form_id,"
+    "sections,parts,total,passed) values(%s,%s,'mock',%s,%s,60,40,%s,'paper','f1','[]','[]',%s,%s)"
+)
+denied(
+    "client writes a mock",
+    "authenticated",
+    A,
+    mock,
+    (M, A, 2, "final", "full", 200, True),
+    "row-level security",
+)
 denied(
     "quiz for someone else",
     "authenticated",
     A,
-    "insert into test_results(id,user_id,mode,level,status,total_items,correct_items,skills) values(gen_random_uuid(),%s,'quiz',2,'final',10,7,'{}')",
+    "insert into test_results(id,user_id,mode,level,status,total_items,correct_items,skills)"
+    " values(gen_random_uuid(),%s,'quiz',2,'final',10,7,'{}')",
     (B,),
     "row-level security",
 )
 
 
-def un():
+def un() -> Any:
     return u("select highest_unlocked_level from profiles")[0][0]
 
 
@@ -251,18 +322,40 @@ check("passed full mock unlocks", un(), 3)
 s(mock, ("44444444-4444-4444-4444-444444444444", B, 3, "final", "full", 179, False))
 check("failed mock", u("select highest_unlocked_level from profiles", (), B), [(3,)])
 s(mock, ("55555555-5555-5555-5555-555555555555", B, 3, "final", "full", 200, True))
-check("pass at top content level is kept", u("select highest_unlocked_level from profiles", (), B), [(4,)])
-denied("...but HSK 4 stays closed", "authenticated", B, "select set_level(4::smallint)", why="level_not_available")
+check(
+    "pass at top content level is kept",
+    u("select highest_unlocked_level from profiles", (), B),
+    [(4,)],
+)
+denied(
+    "...but HSK 4 stays closed",
+    "authenticated",
+    B,
+    "select set_level(4::smallint)",
+    why="level_not_available",
+)
 s(mock, ("66666666-6666-6666-6666-666666666666", B, 1, "final", "full", 130, True))
 check("lower-level pass never lowers", u("select highest_unlocked_level from profiles", (), B), [(4,)])
 check("own submission readable", len(u("select * from writing_submissions")), 1)
 check("not by B", len(u("select * from writing_submissions", (), B)), 0)
+# docs/test-me.md §5.4: the retest list
 u("insert into retest_items(item_id,level) values('q1',2) on conflict do nothing")
 u("insert into retest_items(item_id,level) values('q1',2) on conflict do nothing")
 check("retest add twice, then clear", u("delete from retest_items where item_id='q1'"), 1)
-# talk, usage
-s("insert into talk_sessions(user_id,level,started_at) values(%s,2,now()-interval '8 days'),(%s,2,now())", (A, A))
-check("purge after 7 days", db.execute("select purge_expired_talks()").fetchone()[0], 1)
+# docs/architecture.md, Privacy: talks are deleted after 7 days. The number is the app's transcriptRetentionDays.
+config = (Path(__file__).parents[2] / "app/src/lib/config.ts").read_text(encoding="utf-8")
+found = re.search(r"transcriptRetentionDays = (\d+)", config)
+assert found
+days = int(found[1])
+cutoff = f"now() - interval '{days} days'"
+add_talk = "insert into talk_sessions(user_id,level,started_at) values(%s,2,{})"
+s(add_talk.format(f"{cutoff} - interval '1 hour'"), (A,))
+s(add_talk.format(f"{cutoff} + interval '1 hour'"), (A,))
+s(add_talk.format("now()"), (A,))
+old = f"select count(*) from talk_sessions where started_at < {cutoff}"
+young = f"select count(*) from talk_sessions where started_at >= {cutoff}"
+check("a talk just over its days goes", one("select purge_expired_talks()"), 1)
+check("one just under its days, and a new one, stay", one(young), 2)
 denied("client runs purge", "authenticated", A, "select purge_expired_talks()", why="permission denied")
 denied(
     "client inserts talk",
@@ -272,10 +365,25 @@ denied(
     (A,),
     "permission denied",
 )
-check(
-    "cap", [s("select use_ai(%s,'writing_check',%s,3)", (A, n))[0][0] for n in (2, 1, 1, 4)], [True, True, False, False]
-)
-denied("client reserves usage", "authenticated", A, "select use_ai(%s,'writing_check',1,99)", (A,), "permission denied")
+# docs/contracts/api.md, rule 4 and Caps: reserve and give back
+today = one("select (now() at time zone 'utc')::date")
+reserve = "select reserve_ai(%s,'writing_check',%s,3)"
+check("cap", [s(reserve, (A, n))[0][0] for n in (2, 1, 1, 4)], [today, today, None, None])
+# mock_marking has no row yet: these would be the day's first
+for units, cap in ((4, 3), (999999, None), (None, 3), (0, 3), (-1, 3)):
+    got = s("select reserve_ai(%s,'mock_marking',%s,%s)", (A, units, cap))
+    check(f"reserves nothing for {units} units, cap {cap}", got, [(None,)])
+tts = "select reserve_ai(%s,'tts_characters',%s,500)"
+check("reserve over what is left", [s(tts, (A, n))[0][0] for n in (300, 201)], [today, None])
+used = "select units from ai_usage where user_id=%s and feature='tts_characters'"
+for units, days_earlier, left_over in ((100, 0, 200), (-50, 0, 200), (100, 1, 200), (999, 0, 0)):
+    s("select return_ai(%s,'tts_characters',%s,%s::date - %s::int)", (A, units, today, days_earlier))
+    check(f"give back {units}, {days_earlier} days earlier", one(used, (A,)), left_over)
+for name, call in (
+    ("client reserves usage", "select reserve_ai(%s,'writing_check',1,99)"),
+    ("client gives usage back", "select return_ai(%s,'writing_check',1,current_date)"),
+):
+    denied(name, "authenticated", A, call, (A,), "permission denied")
 denied("client reads usage", "authenticated", A, "select * from ai_usage", why="permission denied")
 for t in (
     "profiles",
@@ -289,19 +397,22 @@ for t in (
     denied("anon " + t, "anon", None, f"select * from {t}", why="permission denied")
 
 
-# rights: exactly these, whatever the project grants by default
-def rights(role):
+# docs/architecture.md, Data: row-level security decides. Exactly these rights, whatever the project grants
+relations = "relnamespace='public'::regnamespace and relkind in ('r','p','v','m','f')"
+
+
+def rights(role: str) -> list[str]:
+    """What the role may do in public: on a whole table or view, else on single columns of it, and on functions."""
     tables = db.execute(
-        "select t, p from (select tablename t from pg_tables where schemaname='public') x,"
-        " unnest(array['SELECT','INSERT','UPDATE','DELETE','TRUNCATE','REFERENCES','TRIGGER']) p"
-        " where has_table_privilege(%s, 'public.'||t, p)",
+        f"select relname, p from pg_class c, unnest(array['SELECT','INSERT','UPDATE','DELETE','TRUNCATE',"
+        f"'REFERENCES','TRIGGER']) p where {relations} and has_table_privilege(%s, c.oid, p)",
         (role,),
     ).fetchall()
     columns = db.execute(
-        "select c.table_name||'.'||c.column_name, p from information_schema.columns c,"
-        " unnest(array['INSERT','UPDATE']) p where c.table_schema='public' and c.table_name='profiles'"
-        " and has_column_privilege(%s, 'public.profiles', c.column_name, p)",
-        (role,),
+        f"select relname||'.'||attname, p from pg_class c join pg_attribute a on a.attrelid=c.oid and a.attnum>0"
+        f" and not a.attisdropped, unnest(array['SELECT','INSERT','UPDATE','REFERENCES']) p where {relations}"
+        " and has_column_privilege(%s, c.oid, a.attnum, p) and not has_table_privilege(%s, c.oid, p)",
+        (role, role),
     ).fetchall()
     functions = db.execute(
         "select proname, 'EXECUTE' from pg_proc where pronamespace='public'::regnamespace"
@@ -337,21 +448,22 @@ check(
         ]
     ),
 )
+# docs/architecture.md, Privacy
 # hourly clean-up (0002): the job exists, and pg_cron really runs it
 if has_cron:
     job = "select schedule, command, active from cron.job where jobname='purge-expired-talks'"
     command = "select public.purge_expired_talks()"
     check("hourly clean-up scheduled", db.execute(job).fetchall(), [("0 * * * *", command, True)])
-    s("insert into talk_sessions(user_id,level,started_at) values(%s,2,now()-interval '8 days')", (A,))
-    old = "select count(*) from talk_sessions where started_at < now() - interval '7 days'"
+    s(add_talk.format(f"{cutoff} - interval '1 hour'"), (A,))
     reschedule = "select cron.schedule('purge-expired-talks', %s, %s)"
     db.execute(reschedule, ("1 seconds", command))
     for _ in range(60):
-        if db.execute(old).fetchone()[0] == 0:
+        if one(old) == 0:
             break
         time.sleep(0.5)
     db.execute(reschedule, ("0 * * * *", command))
-    check("the job deletes an old talk", db.execute(old).fetchone()[0], 0)
+    check("the job deletes an old talk", one(old), 0)
+    check("the job keeps the younger talks", one(young), 2)
     check(
         "no cron for learners",
         db.execute(
@@ -359,18 +471,247 @@ if has_cron:
         ).fetchone(),
         (False, False),
     )
-# deletion
+# docs/architecture.md, Stack: each user reads and changes only their own rows, two learners, a row in every table
+s(
+    "insert into talk_sessions(user_id,level,turns) values(%s,2,'[]'),(%s,2,'[]')",
+    (A, B),
+)
+for learner, result in ((A, M), (B, "55555555-5555-5555-5555-555555555555")):
+    s(
+        "insert into writing_submissions(test_result_id,user_id,item_id,answer_text) values(%s,%s,'own','x')",
+        (result, learner),
+    )
+    u("insert into retest_items(item_id,level) values('own',2)", (), learner)
+    s("select reserve_ai(%s,'talk_seconds',1,600)", (learner,))
+u(
+    "insert into test_results(id,mode,level,status,total_items,correct_items,skills)"
+    " values(gen_random_uuid(),'quiz',2,'final',10,7,'{}')",
+    (),
+    B,
+)
+s(
+    "insert into review_items(user_id,kind,item_key,level,started_at) values(%s,'word','only A',5,now()),"
+    "(%s,'word','only B',1,now())",
+    (A, B),
+)
+
+tables = [t for (t,) in db.execute("select tablename from pg_tables where schemaname='public'").fetchall()]
+
+
+def owned(table: str, user: str) -> Any:
+    """The user's rows, read as the owner of the tables."""
+    column = "id" if table == "profiles" else "user_id"
+    return db.execute(f"select * from {table} t where {column}=%s order by t::text", (user,)).fetchall()
+
+
+for table in tables:
+    check(f"A and B have rows in {table}", [bool(owned(table, A)), bool(owned(table, B))], [True, True])
+before = {table: owned(table, A) for table in tables}
+for table in tables:
+    mine = "id" if table == "profiles" else "user_id"
+    try:
+        seen = u(f"select count(*) from {table} where {mine}=%s", (A,), B)
+    except psycopg.errors.InsufficientPrivilege:
+        seen = [(0,)]
+    check(f"B reads nothing of A in {table}", seen, [(0,)])
+    columns = db.execute(
+        "select column_name from information_schema.columns where table_schema='public' and table_name=%s", (table,)
+    ).fetchall()
+    changes = [f"delete from {table} where {mine}=%s"]
+    changes += [f'update {table} set "{c}"="{c}" where {mine}=%s' for (c,) in columns]
+    changed = []
+    for change in changes:
+        try:
+            if u(change, (A,), B):
+                changed.append(change)
+        except psycopg.errors.InsufficientPrivilege:
+            pass
+    check(f"B changes and deletes nothing of A in {table}", changed, [])
+check("A's rows are as they were", {table: owned(table, A) for table in tables}, before)
+
+# A inserts nothing for another user. C has no profile yet, so only the policy stands in the way.
+C = "00000000-0000-0000-0000-00000000000c"
+db.execute("insert into auth.users (id) values (%s)", (C,))
+quiz = (
+    "insert into test_results(id,user_id,mode,level,status,total_items,correct_items,skills)"
+    " values(gen_random_uuid(),%s,'quiz',2,'final',10,7,'{}')"
+)
+for table, insert in (
+    ("profiles", "insert into profiles(id,display_name) values(%s,'x')"),
+    ("review_items", "insert into review_items(user_id,kind,item_key,level,started_at) values(%s,'word','y',1,now())"),
+    ("test_results", quiz),
+    (
+        "writing_submissions",
+        f"insert into writing_submissions(test_result_id,user_id,item_id,answer_text) values('{M}',%s,'y','y')",
+    ),
+    ("retest_items", "insert into retest_items(user_id,item_id,level) values(%s,'y',1)"),
+    ("talk_sessions", "insert into talk_sessions(user_id,level) values(%s,1)"),
+    ("ai_usage", "insert into ai_usage(user_id,feature) values(%s,'talk_seconds')"),
+):
+    try:
+        u(insert, (C,))
+        refused = "stored"
+    except psycopg.errors.InsufficientPrivilege:
+        refused = "refused"
+    check(f"A inserts nothing for another in {table}", refused, "refused")
+
+# a level is one learner's own
+denied(
+    "another's item does not open a level",
+    "authenticated",
+    B,
+    "select put_reviews(%s)",
+    (json.dumps([item("only A", 5)]),),
+    "level_locked",
+)
+highest = "select highest_unlocked_level from profiles"
+theirs = u(highest, (), B)
+s(mock, ("77777777-7777-7777-7777-777777777777", A, 5, "final", "full", 200, True))
+check("A's pass opens A's next level", u(highest), [(6,)])
+check("...and leaves B's alone", u(highest, (), B), theirs)
+
+
+# docs/contracts/app.md, Data functions: what the database takes. At the limit it goes in, above it does not
+def words(n: int) -> list[dict[str, object]]:
+    return [{"item_key": f"w{i}", "level": 1} for i in range(n)]
+
+
+def reviews(n: int) -> list[dict[str, object]]:
+    return [item(f"r{i}") for i in range(n)]
+
+
+check("2000 reviews in one call", put(*reviews(2000)), 2000)
+check("2000 saves in one call", sv(*words(2000)), 2000)
+for name, call, args in (
+    ("put_reviews", "select put_reviews(%s)", (json.dumps(reviews(2001)),)),
+    ("save_items", "select save_items('word','saved_from_talk',%s)", (json.dumps(words(2001)),)),
+):
+    denied(f"2001 items in {name}", "authenticated", A, call, args, "too_many_items")
+
+
+def saved(size: int) -> str:
+    # {"a": "..."} is 9 bytes around the text
+    return json.dumps([{"item_key": f"s{size}", "level": 1, "snapshot": {"a": "x" * (size - 9)}}])
+
+
+def quiz_sized(missed: int, skills: int) -> tuple[str, tuple[str, str]]:
+    sql = (
+        "insert into test_results(id,mode,level,status,total_items,correct_items,missed,skills)"
+        " values(gen_random_uuid(),'quiz',2,'final',10,7,%s,array[%s])"
+    )
+    return sql, (json.dumps("x" * (missed - 2)), "x" * (skills - 2))
+
+
+save = "select save_items('word','saved_from_talk',%s)"
+check("a snapshot of 8000 bytes", u(save, (saved(8000),)), [(1,)])
+denied("a snapshot of 8001 bytes", "authenticated", A, save, (saved(8001),), "check")
+check("missed and skills at their limits", u(*quiz_sized(100000, 500)), 1)
+denied("missed above its limit", "authenticated", A, *quiz_sized(100001, 500), why="check")
+denied("skills above their limit", "authenticated", A, *quiz_sized(100000, 501), why="check")
+for field, value in (
+    ("length", "full"),
+    ("delivery", "paper"),
+    ("form_id", "f1"),
+    ("sections", "[]"),
+    ("parts", "[]"),
+):
+    denied(
+        f"a quiz with {field}",
+        "authenticated",
+        A,
+        f"insert into test_results(id,mode,level,status,total_items,correct_items,skills,{field})"
+        " values(gen_random_uuid(),'quiz',2,'final',10,7,'{}',%s)",
+        (value,),
+        "check",
+    )
+
+
+# docs/srs.md, State per item; docs/account.md §3.2: rows a learner can send, and none of them is stored
+def review(**k: Any) -> tuple[str, tuple[str]]:
+    return "select put_reviews(%s)", (json.dumps([item(str(k.pop("key", "bad")), **k)]),)
+
+
+def save_row(
+    kind: str = "word", source: str = "saved_from_talk", key: str = "bad", level: int = 1
+) -> tuple[str, tuple[str, ...]]:
+    return "select save_items(%s,%s,%s)", (kind, source, json.dumps([{"item_key": key, "level": level}]))
+
+
+def quiz_row(**k: object) -> tuple[str, tuple[object, ...]]:
+    row = dict(mode="quiz", level=2, status="final", total_items=10, correct_items=7, skills="{}") | k
+    columns, marks = ",".join(row), ",".join(["%s"] * len(row))
+    return f"insert into test_results(id,{columns}) values(gen_random_uuid(),{marks})", tuple(row.values())
+
+
+def retest(key: str, level: int) -> tuple[str, tuple[str, int]]:
+    return "insert into retest_items(item_id,level) values(%s,%s)", (key, level)
+
+
+rated = dict(last_rating="good", last_reviewed_at="2026-01-05T00:00Z")
+rename = "update profiles set display_name=%s"
+check("a name of 40 characters", u(rename, ("x" * 40,)), 1)
+bad_rows: list[tuple[str, tuple[str, tuple[Any, ...]], str]] = [
+    ("empty name", (rename, ("",)), "check"),
+    ("name of 41", (rename, ("x" * 41,)), "check"),
+    ("name with a space around", (rename, (" x",)), "check"),
+    ("review of no kind", review(kind="song"), "check"),
+    ("review with no key", review(key=""), "check"),
+    ("review with a key of 101", review(key="x" * 101), "check"),
+    ("review at level 0", review(level=0), "check"),
+    ("review at level 8", review(level=8), "level_locked"),
+    ("negative reps", review(reps=-1), "check"),
+    ("interval over 180", review(interval_days=181), "check"),
+    ("ease under 1.3", review(ease=1.2), "check"),
+    ("negative lapses", review(lapses=-1), "check"),
+    ("unknown rating", review(**(rated | {"last_rating": "fine"})), "check"),
+    ("rating without its time", review(last_rating="good"), "check"),
+    ("time without a rating", review(last_reviewed_at="2026-01-05T00:00Z"), "check"),
+    ("due but never started", review(started_at=None), "check"),
+    ("level item never started", review(started_at=None, due_at=None), "check"),
+    ("save of a clip", save_row(kind="clip"), "bad_kind_or_source"),
+    ("save from nowhere", save_row(source="level"), "bad_kind_or_source"),
+    ("save with no key", save_row(key=""), "check"),
+    ("save at level 8", save_row(level=8), "check"),
+    ("quiz still marking", quiz_row(status="marking"), "check"),
+    ("quiz of no items", quiz_row(total_items=0, correct_items=0), "check"),
+    ("more right than asked", quiz_row(correct_items=11), "check"),
+    ("quiz at level 0", quiz_row(level=0), "check"),
+    ("quiz at level 8", quiz_row(level=8), "check"),
+    ("quiz without skills", quiz_row(skills=None), "check"),
+    ("quiz with a total", quiz_row(total=100), "check"),
+    ("quiz that passed", quiz_row(passed=True), "check"),
+    ("quiz with a band", quiz_row(band="x"), "check"),
+    ("retest with no id", retest("", 2), "check"),
+    ("retest with an id of 101", retest("x" * 101, 2), "check"),
+    ("retest at level 0", retest("bad", 0), "check"),
+    ("retest at level 8", retest("bad", 8), "check"),
+]
+for name, (sql, args), why in bad_rows:
+    denied(name, "authenticated", A, sql, args, why)
+denied("save before onboarding", "authenticated", C, *save_row(), why="not_onboarded")
+first = "select started_at from review_items where item_key='朋友|péngyou'"
+started = u(first)
+put(item("朋友|péngyou", started_at="2026-03-01T00:00Z", **(rated | {"last_reviewed_at": "2026-03-01T00:00Z"})))
+check("the first started_at is kept", u(first), started)
+# docs/architecture.md, Privacy: "Delete my account" removes everything
+check("A has a row in every table before", [table for table in tables if not owned(table, A)], [])
 db.execute("delete from auth.users where id=%s", (A,))
-left = {
-    t: db.execute(f"select count(*) from {t} where {'id' if t == 'profiles' else 'user_id'}=%s", (A,)).fetchone()[0]
-    for (t,) in db.execute("select tablename from pg_tables where schemaname='public'").fetchall()
-}
+left = {t: one(f"select count(*) from {t} where {'id' if t == 'profiles' else 'user_id'}=%s", (A,)) for t in tables}
 check("deleting the user clears every table", sum(left.values()), 0)
 print("tables", sorted(left))
 check(
-    "every table has RLS",
+    "every table has RLS, and every view obeys the caller's",
     db.execute(
-        "select relname from pg_class where relnamespace='public'::regnamespace and relkind='r' and not relrowsecurity"
+        f"select relname from pg_class where {relations} and not case when relkind in ('r','p','f') then relrowsecurity"
+        " when relkind='v' then coalesce('security_invoker=true' = any(reloptions), false) else false end"
+    ).fetchall(),
+    [],
+)
+check(
+    "every security definer function sets an empty search path",
+    db.execute(
+        "select proname from pg_proc where pronamespace='public'::regnamespace and prosecdef"
+        """ and not coalesce('search_path=""' = any(proconfig), false)"""
     ).fetchall(),
     [],
 )
