@@ -369,6 +369,11 @@ used = "select units from ai_usage where user_id=%s and feature='tts_characters'
 for units, days_earlier, left_over in ((100, 0, 200), (-50, 0, 200), (100, 1, 200), (999, 0, 0)):
     s("select return_ai(%s,'tts_characters',%s,%s::date - %s::int)", (A, units, today, days_earlier))
     check(f"give back {units}, {days_earlier} days earlier", one(used, (A,)), left_over)
+# the booked day is the UTC day; one of these two zones is on another date at any hour
+for zone, feature in (("Etc/GMT-14", "writing_check"), ("Etc/GMT+12", "mock_marking")):
+    db.execute("select set_config('timezone', %s, false)", (zone,))
+    check(f"books the UTC day in {zone}", s("select reserve_ai(%s,%s,1,3)", (B, feature)), [(today,)])
+db.execute("reset timezone")
 # a return touches one learner's one feature
 other = "select reserve_ai(%s,%s,7,500)"
 for learner_id, feature in ((B, "tts_characters"), (A, "speaking_feedback"), (A, "tts_characters")):
