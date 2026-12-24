@@ -52,11 +52,13 @@ A saved word that has no card (辣, HSK 4) uses the same `word|pinyin` form and 
 
 Exported from `data/vocab_gen/` and `assets/audio/r11/manifest.json`. New work: `rank` (order of introduction, `docs/vocabulary.md` §3.2), `gloss` and `synonyms.json`; the other fields exist for all 995 cards. `level` is the list that shows the card (3 for `站|zhàn@3`). `measureWords` are at or below the card's level. `say` is the text recorded when the word alone would be read wrongly (长 → 长大).
 
-A `gloss` has no Chinese, which would give the answer away. No two cards of one level have nearly the same gloss unless they share a synonym group.
+A `gloss` has no Chinese, which would give the answer away. No two cards have nearly the same gloss unless they share a synonym group.
 
 ## Character card and writing
 
-`level` is `handwriteLevel` (HSK 1 and 2 share level 2); `firstLevel` is the recognition level, so HSK 1 starts with its own 95. Stroke counts come from `data/strokes/`, never typed. 44 of the 250 cards exist; 48 of the 250 have no reading in `characters.json` and need a pinyin and meaning written by hand.
+`level` is `handwriteLevel` (HSK 1 and 2 share level 2); `firstLevel` is the recognition level, so HSK 1 starts with its own 95. Stroke counts come from `data/strokes/`, never typed. All 250 cards exist, in `data/content/characters/`. They are built from the handwriting list, the word cards and `scripts/characters/cards.txt`, which holds each card's pinyin, meaning, example word and sentence; no script reads a prototype for them. A sentence that is a word card's example takes its pinyin and English from that card. 48 of the 250 have no reading in `characters.json`.
+
+A component group of `characters/groups.json` holds every one of the 250 cards that visibly has the component, taken from the decompositions of `scripts/characters/mmah/` (its source and licence are beside it). A shape read as one unit (日, 气, 曲 and the others on the `!` lines of `scripts/characters/groups.txt`, each with its reason) is not taken apart. A component found in very many characters may be left out as a group. Which components get a group, and their names, are reviewed by hand.
 
 Pictures are WebP under `assets/images/`, at most 1024 px wide, made as `docs/coordinator.md` describes. The incomplete characters of HSK 2 Writing 1 are drawn from `data/strokes/`, never generated.
 
@@ -86,4 +88,4 @@ The backend reads the same exam files to score a mock. Answers are therefore in 
 - Strokes: copied to `/strokes/` at build, cached on first use.
 - Audio and images: copied to `/audio/` and `/images/` at build and served by the app's own host. They are cached on first use, never all at once (2,214 clips, 57 MB). A mock downloads its form's audio before it starts.
 - Next-level preview (HSK 4): `data/hsk/2025/hsk4.json`, loaded only by that screen.
-- Credits: the word lists and meanings are CC BY-SA 4.0 and the stroke data is under the Arphic Public License. Account shows both credits in Profile.
+- Credits: the word lists and meanings are CC BY-SA 4.0 the stroke data is under the Arphic Public License, and the component groups come from [Make Me a Hanzi](https://github.com/skishore/makemeahanzi) (LGPL v3 or later). Account shows all three credits in Profile.

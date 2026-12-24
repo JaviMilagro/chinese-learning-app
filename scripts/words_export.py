@@ -79,10 +79,17 @@ def sources() -> dict[int, list[Card]]:
 def clips() -> dict[str, str]:
     """Recorded text -> path under assets/audio/: round 11, then the older clips of the README."""
     paths = {text: f"r11/{clip}.mp4" for text, clip in B.recorded_clips().items()}
-    readme = (ROOT / "assets" / "audio" / "README.md").read_text(encoding="utf-8")
-    for name, text in re.findall(r"^\| `([\w/-]+\.mp4)` \| Yun \| (.*?) \|", readme, re.M):
-        paths.setdefault(text, name)
+    for name, voice, text, _ in readme_rows():
+        if voice == "Yun":
+            paths.setdefault(text, name)
     return paths
+
+
+def readme_rows() -> list[tuple[str, str, str, str]]:
+    """(file, voice, text, screens) of every clip in a table of assets/audio/README.md."""
+    readme = (ROOT / "assets" / "audio" / "README.md").read_text(encoding="utf-8")
+    cell = r" (.*?) \|"
+    return re.findall(rf"^\| `([\w/-]+\.mp4)` \|{cell}{cell}{cell}", readme, re.M)
 
 
 def rank_key(level: int, card: Card, order: int, core: set[str]) -> tuple[int, int, int, int]:
@@ -244,7 +251,7 @@ def gloss_errors(cards: list[Card], groups: list[list[str]]) -> list[str]:
     ]
 
 
-def released_errors(ids: Iterable[str], released: list[str]) -> list[str]:
+def released_errors(ids: Iterable[str], released: list[str], folder: str = "words") -> list[str]:
     """A released id never disappears, and every exported id is in the list of released ids."""
     now = set(ids)
     errors = [
@@ -252,7 +259,7 @@ def released_errors(ids: Iterable[str], released: list[str]) -> list[str]:
         for i in sorted(set(released) - now)
     ]
     errors += [
-        f"{i}: new id; add it to scripts/words/released_ids.txt"
+        f"{i}: new id; add it to scripts/{folder}/released_ids.txt"
         for i in sorted(now - set(released))
     ]
     return errors

@@ -27,6 +27,9 @@ SCHEMAS = ROOT / "shared" / "schemas"
 # file here in the pull request that exports it: after that it cannot disappear or change size
 # without a change to this list.
 EXPECTED: dict[str, int] = {
+    "characters/groups.json": 32,
+    "characters/hsk2.json": 100,
+    "characters/hsk3.json": 150,
     "exam-formats.json": 7,
     "words/hsk1.json": 300,
     "words/hsk2.json": 197,
@@ -34,11 +37,16 @@ EXPECTED: dict[str, int] = {
     "words/synonyms.json": 271,
 }
 
-# A character's dictionary reading where the word lists carry only its neutral one (子 as a
-# suffix). Reviewed by hand: a new entry needs a source.
-CITATION_READINGS = {"子": "zǐ"}
+# A character's standard reading where the word lists and characters.json lack it. Reviewed by
+# hand: a new entry needs a source, here the listed word that reads it so.
+CITATION_READINGS = {
+    "子": "zǐ",  # the lists carry only the neutral suffix
+    "处": "chù",  # 到处 dàochù
+    "假": "jià",  # 假期 jiàqī
+    "应": "yīng",  # 应该 yīnggāi
+}
 for _char, _reading in CITATION_READINGS.items():
-    V.WORDS[_char].append((V.word_level(_char), _reading))
+    V.WORDS.setdefault(_char, []).append((V.word_level(_char), _reading))
 
 # content.md rule 3: numbers are written in characters. Words the lists write with letters stay.
 NOT_CHINESE = re.compile(r"[0-9A-Za-z０-９Ａ-Ｚａ-ｚ]")
@@ -319,7 +327,7 @@ class Checker:
             self.unique("character", char)
             listed = self.chars.get(char, {})
             hand = listed.get("handwriteLevel")
-            self.need(lv == int(level) and hand in ((1, 2) if lv == 2 else (3,)), f"{char}: level")
+            self.need(lv == int(level) and hand == lv, f"{char}: level")
             self.need(c["firstLevel"] == listed.get("level"), f"{char}: wrong firstLevel")
             # content.md "Character card": stroke counts come from data/strokes/
             self.need((ROOT / "data" / "strokes" / f"{char}.json").is_file(), f"{char}: no strokes")
