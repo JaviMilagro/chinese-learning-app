@@ -49,8 +49,9 @@
   border-radius: var(--radius-card);
 }
 
-/* The button of a list row has no outline of its own. */
-.row {
+/* The button of a list row has no outline of its own, in whichever order the
+   shared pill loads. */
+button.row {
   border-color: transparent;
 }
 
