@@ -1,5 +1,6 @@
 import { useEffect, useId, useLayoutEffect, useRef, useState } from "react";
 import { CONTENT_MAX_LEVEL } from "../lib/config";
+import { COMING_LATER } from "../lib/format";
 import { byId, find, levelState, levels } from "../lib/levels";
 import styles from "./LevelPicker.module.css";
 
@@ -7,8 +8,9 @@ const outside = (container: Node | null, target: EventTarget | null) =>
   target instanceof Node && !container?.contains(target);
 
 // The levels that have content, each open or locked, and one line for those that
-// come later (docs/code-standards.md §1). A button that opens a list of buttons; a browser's own list cannot
-// answer a tap on a locked level. For learners who have finished onboarding.
+// come later (docs/code-standards.md §1). A button that opens a list of buttons;
+// a browser's own list cannot answer a tap on a locked level. For learners who
+// have finished onboarding.
 export function LevelPicker({
   highestUnlockedLevel,
   value,
@@ -108,7 +110,15 @@ export function LevelPicker({
         {byId(value).label} <span aria-hidden="true">▾</span>
       </button>
       {open && (
-        <ul ref={rows} id={list} className={styles.list} data-popup>
+        <ul
+          ref={rows}
+          id={list}
+          className={styles.list}
+          data-popup
+          // A tap between the rows or on the quiet line keeps the focus here,
+          // so the list stays open and Escape still closes only the list.
+          tabIndex={-1}
+        >
           {levels.slice(0, CONTENT_MAX_LEVEL).map(({ id, label }) => {
             const state = levelState(id, highestUnlockedLevel);
             return (
@@ -143,7 +153,7 @@ export function LevelPicker({
           })}
           {later && (
             <li className={styles.later}>
-              {later.label} and above · Coming later
+              {later.label} and above · {COMING_LATER}
             </li>
           )}
         </ul>

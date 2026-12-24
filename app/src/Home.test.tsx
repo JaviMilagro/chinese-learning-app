@@ -55,7 +55,9 @@ test("words that cannot be loaded are said, once", async () => {
   // After a new version, the app's own message is enough.
   preloadError();
   expect(screen.getAllByRole("button", { name: "Reload" })).toHaveLength(1);
-  expect(screen.getByRole("alert")).toHaveTextContent("could not be loaded");
+  expect(screen.getByRole("alert")).toHaveTextContent(
+    "A part of the app could not be loaded",
+  );
 });
 
 test("signing out leads to the sign-in screen", async () => {
@@ -210,5 +212,7 @@ test("a part that cannot be fetched asks for a reload", async () => {
   await home();
   await list();
   preloadError();
-  expect(screen.getByRole("alert")).toHaveTextContent("could not be loaded");
+  expect(screen.getByRole("alert")).toHaveTextContent(
+    "A part of the app could not be loaded",
+  );
 });

@@ -446,6 +446,26 @@ test("every level is reached from inside a sheet", async ({ page }) => {
   }
 });
 
+test("a tap on the Coming later line changes nothing, in a sheet", async ({
+  page,
+}) => {
+  await open(page, PAGES[5]);
+  await page.getByRole("button", { name: "Choose a topic" }).click();
+  const opener = page.getByRole("button", { name: /^HSK level/ });
+  await opener.press("Enter");
+  await page.getByText("Coming later").click();
+  await expect(page.getByRole("list")).toBeVisible();
+  expect(
+    await page
+      .getByRole("list")
+      .evaluate((list) => list.parentElement?.contains(document.activeElement)),
+  ).toBe(true);
+  // Escape is still the list's, so the sheet stays.
+  await page.keyboard.press("Escape");
+  await expect(opener).toBeFocused();
+  await expect(dialog(page)).toBeVisible();
+});
+
 // The shared pill and each button's own rules come from two stylesheets.
 test("a list row's audio button has no outline, the compact slow one has", async ({
   page,
