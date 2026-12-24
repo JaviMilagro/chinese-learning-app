@@ -6,6 +6,21 @@ export interface Write {
   // A database function and its arguments.
   fn: string;
   args: Record<string, unknown>;
+  // When the learner did it, for what the screen shows until the server answers.
+  at?: string;
+}
+
+// The server's rows as last read, kept for use offline.
+export interface Saved {
+  // Null when the user has no profile yet; absent before the first read.
+  profile?: object | null;
+  rows: object[];
+}
+
+// What the server has stored, to put over the saved rows.
+export interface Stored {
+  profile?: object | null;
+  rows?: object[];
 }
 
 export interface Queued extends Write {
@@ -17,7 +32,9 @@ export interface Refused extends Queued {
 }
 
 export type Answer =
-  { outcome: "sent" | "retry" } | { outcome: "refused"; reason: string };
+  | ({ outcome: "sent" } & Stored)
+  | { outcome: "retry" }
+  | { outcome: "refused"; reason: string };
 
 // Sends one write as `userId`, and must not send it as anyone else. A write can
 // arrive twice (the app closed before the answer), so it must be safe to repeat.
@@ -61,6 +78,10 @@ function open(name: string): Promise<IDBDatabase> {
         keyPath: "id",
         autoIncrement: true,
       });
+    request.result.createObjectStore("rows", {
+      keyPath: ["kind", "item_key"],
+    });
+    request.result.createObjectStore("profile");
   };
   return result(request);
 }
@@ -100,9 +121,20 @@ export async function openOutbox(userId: string, send: Send) {
       >,
     );
 
+  const put = (transaction: IDBTransaction, { profile, rows }: Stored) => {
+    if (profile !== undefined)
+      transaction.objectStore("profile").put(profile, "me");
+    for (const row of rows ?? []) transaction.objectStore("rows").put(row);
+  };
+
+  // One transaction, so the screen never sees the write gone and the old row.
   const settle = async (write: Queued, answer: Answer) => {
-    const transaction = database.transaction(["queue", "refused"], "readwrite");
+    const transaction = database.transaction(
+      ["queue", "refused", "rows", "profile"],
+      "readwrite",
+    );
     transaction.objectStore("queue").delete(write.id);
+    if (answer.outcome === "sent") put(transaction, answer);
     if (answer.outcome === "refused")
       transaction
         .objectStore("refused")
@@ -110,11 +142,12 @@ export async function openOutbox(userId: string, send: Send) {
     await committed(transaction);
   };
 
+  // Aborts when the outbox closes or the server takes too long.
+  const deadline = () =>
+    AbortSignal.any([stopper.signal, AbortSignal.timeout(SEND_TIMEOUT_MS)]);
+
   const attempt = async (write: Queued): Promise<Answer> => {
-    const signal = AbortSignal.any([
-      stopper.signal,
-      AbortSignal.timeout(SEND_TIMEOUT_MS),
-    ]);
+    const signal = deadline();
     const { fn, args } = write;
     try {
       return await Promise.race([
@@ -188,6 +221,43 @@ export async function openOutbox(userId: string, send: Send) {
       void flush();
     },
     unsent: () => all<Queued>("queue"),
+    // The saved rows and the writes not yet in them, read at the same moment.
+    async snapshot(): Promise<Saved & { unsent: Queued[] }> {
+      const transaction = database.transaction(["queue", "rows", "profile"]);
+      const [unsent, rows, profile] = await Promise.all([
+        result(
+          transaction.objectStore("queue").getAll() as IDBRequest<Queued[]>,
+        ),
+        result(
+          transaction.objectStore("rows").getAll() as IDBRequest<object[]>,
+        ),
+        result(
+          transaction.objectStore("profile").get("me") as IDBRequest<
+            object | null | undefined
+          >,
+        ),
+      ]);
+      return { unsent, rows, profile };
+    },
+    // Replaces the saved rows with a fresh read. It holds the sending lock, so
+    // an older read never lands on top of what a write has just stored.
+    async replace(
+      read: (signal: AbortSignal) => Promise<Required<Stored>>,
+    ): Promise<void> {
+      await navigator.locks.request(name, async () => {
+        const signal = deadline();
+        const fresh = await Promise.race([read(signal), aborted(signal)]);
+        if (closed()) return;
+        const transaction = database.transaction(
+          ["rows", "profile"],
+          "readwrite",
+        );
+        transaction.objectStore("rows").clear();
+        put(transaction, fresh);
+        await committed(transaction);
+        changed();
+      });
+    },
     refused: () => all<Refused>("refused"),
     // The learner has seen the report.
     async dismiss(id: number): Promise<void> {
