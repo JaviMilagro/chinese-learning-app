@@ -1,0 +1,44 @@
+authenticated may DELETE retest_items
+authenticated may INSERT profiles.display_name
+authenticated may INSERT profiles.id
+authenticated may INSERT retest_items
+authenticated may INSERT test_results
+authenticated may SELECT profiles
+authenticated may SELECT retest_items
+authenticated may SELECT review_items
+authenticated may SELECT talk_sessions
+authenticated may SELECT test_results
+authenticated may SELECT writing_submissions
+authenticated may UPDATE profiles.display_name
+authenticated may run complete_onboarding(p_level smallint)
+authenticated may run content_max_level()
+authenticated may run put_reviews(p_items jsonb)
+authenticated may run save_items(p_kind text, p_source text, p_items jsonb)
+authenticated may run set_level(p_level smallint)
+function access_report() | definer, search_path="", body 204b0b2aca01f38e341039c36cbc13c6
+function complete_onboarding(p_level smallint) | definer, search_path="", body 643c0d1e6e3631ad8ea9f99e60a7593d
+function content_max_level() | invoker, search_path="", body 85c236dc79192fa338473cd75efc0e62
+function purge_expired_talks() | definer, search_path="", body 0382263df227241be344ee9f70aa1b07
+function purge_job() | definer, search_path="", body 5bfc6870ebfa4738112bfbc18734647e
+function put_reviews(p_items jsonb) | definer, search_path="", body f8a0580570f6ab41d25cb6ad5826f201
+function reserve_ai(p_user uuid, p_feature text, p_units integer, p_cap integer) | invoker, search_path="", body 37f061de99b9c1aa707eeb536f61d1b2
+function return_ai(p_user uuid, p_feature text, p_units integer, p_day date) | invoker, search_path="", body f5a169fe6a67dc099e014230e6914627
+function save_items(p_kind text, p_source text, p_items jsonb) | definer, search_path="", body f15b405393dcc8c9f87f7e5d0e07a499
+function set_level(p_level smallint) | definer, search_path="", body f933d02ae45cbc26d108e6bdef590c7a
+function unlock_next_level() | definer, search_path="", body 3c202a30f9437b5a8fdfad94b58a4c39
+policy on profiles "own profile: create" | PERMISSIVE INSERT to authenticated using - check (id = ( SELECT auth.uid() AS uid))
+policy on profiles "own profile: read" | PERMISSIVE SELECT to authenticated using (id = ( SELECT auth.uid() AS uid)) check -
+policy on profiles "own profile: rename" | PERMISSIVE UPDATE to authenticated using (id = ( SELECT auth.uid() AS uid)) check (id = ( SELECT auth.uid() AS uid))
+policy on retest_items "own retests" | PERMISSIVE ALL to authenticated using (user_id = ( SELECT auth.uid() AS uid)) check (user_id = ( SELECT auth.uid() AS uid))
+policy on review_items "own items: read" | PERMISSIVE SELECT to authenticated using (user_id = ( SELECT auth.uid() AS uid)) check -
+policy on talk_sessions "own talks: read" | PERMISSIVE SELECT to authenticated using (user_id = ( SELECT auth.uid() AS uid)) check -
+policy on test_results "own quiz results: create" | PERMISSIVE INSERT to authenticated using - check ((user_id = ( SELECT auth.uid() AS uid)) AND (mode = 'quiz'::text))
+policy on test_results "own results: read" | PERMISSIVE SELECT to authenticated using (user_id = ( SELECT auth.uid() AS uid)) check -
+policy on writing_submissions "own submissions: read" | PERMISSIVE SELECT to authenticated using (user_id = ( SELECT auth.uid() AS uid)) check -
+table ai_usage | row security on, rows of a user by user_id
+table profiles | row security on, rows of a user by id
+table retest_items | row security on, rows of a user by user_id
+table review_items | row security on, rows of a user by user_id
+table talk_sessions | row security on, rows of a user by user_id
+table test_results | row security on, rows of a user by user_id
+table writing_submissions | row security on, rows of a user by user_id

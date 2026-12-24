@@ -15,7 +15,7 @@ from app import keys as module
 from app.auth import TokenVerifier
 from app.keys import KeySet, KeysUnavailable
 from tests.conftest import URL
-from tests.test_auth import EC, get, jwk, token
+from tests.test_auth import EC, RSA, get, jwk, token
 
 GOOD = json.dumps({"keys": [jwk("ec", EC)]}).encode()
 
@@ -60,6 +60,7 @@ BROKEN = {
     "keys that are not keys": b'{"keys": [1]}',
     "cut off": ConnectionResetError(),
     "no answer": OSError(),
+    "only keys without an id": json.dumps({"keys": [{k: v for k, v in jwk("ec", EC).items() if k != "kid"}]}).encode(),
 }
 
 
@@ -120,6 +121,41 @@ def test_an_old_key_is_refreshed_and_one_too_old_is_dropped(source: Source) -> N
         keys.get("ec")
 
 
+def test_a_key_is_fetched_again_after_five_minutes(source: Source) -> None:
+    keys = source.keys()
+    assert keys.get("ec")
+    source.now += module.FRESH - 1
+    assert keys.get("ec")
+    assert source.calls == 1
+    source.now += 1
+    assert keys.get("ec")
+    settle(keys)
+    assert source.calls == 2
+
+
+def test_an_older_slow_fetch_does_not_replace_a_newer_set(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(module, "TIME_LIMIT", 0.05)
+    release, now, calls = threading.Event(), [1000.0], [0]
+
+    def fetch(url: str) -> bytes:
+        calls[0] += 1
+        if calls[0] > 1:
+            return json.dumps({"keys": [jwk("rsa", RSA)]}).encode()
+        release.wait(10)
+        return GOOD
+
+    keys = KeySet("https://unused", fetch, lambda: now[0])
+    with pytest.raises(KeysUnavailable):
+        keys.get("ec")
+    older = keys._done
+    now[0] += module.COOLDOWN
+    assert keys.get("rsa")
+    release.set()
+    assert older.wait(5)
+    assert keys.get("rsa")
+    assert keys.get("ec") is None
+
+
 def test_no_request_waits_for_a_fetch_past_the_time_limit(source: Source, monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setattr(module, "TIME_LIMIT", 0.2)
     source.open.clear()
@@ -135,7 +171,6 @@ def test_no_request_waits_for_a_fetch_past_the_time_limit(source: Source, monkey
 @pytest.fixture
 def address(monkeypatch: pytest.MonkeyPatch) -> Iterator[Any]:
     """A real server on this machine, so the download's own limits are tried."""
-    monkeypatch.setattr(module, "TIME_LIMIT", 0.5)
     servers = []
 
     def serve(status: int, body: bytes, pause: float = 0) -> str:
@@ -174,8 +209,12 @@ def test_the_download(address: Any) -> None:
 
 
 @pytest.mark.parametrize(("body", "pause"), [(GOOD, 0.05), (b"x", 2)], ids=["a slow drip", "silence"])
-def test_the_download_has_a_time_limit(address: Any, body: bytes, pause: float) -> None:
+def test_the_download_has_a_time_limit(
+    address: Any, monkeypatch: pytest.MonkeyPatch, body: bytes, pause: float
+) -> None:
+    # Short only here: the first client of a process can take a second to build.
+    monkeypatch.setattr(module, "TIME_LIMIT", 0.5)
     started = time.monotonic()
     with pytest.raises(Exception):  # noqa: B017 - our own error for the drip, the client's timeout for silence
         module.download(address(200, body, pause))
-    assert time.monotonic() - started < 1.5
+    assert time.monotonic() - started < 3

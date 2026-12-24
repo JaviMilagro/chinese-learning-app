@@ -2,7 +2,7 @@
 
 These steps are for the owner. They take about 20 minutes and cost nothing. Do them in order.
 
-**Never send a key, a password or an email address to anyone, not in a chat either.** Keys go only into the two files of step 5, which are never uploaded to GitHub.
+**Never send a key, a password or an email address to anyone, not in a chat either.** Keys go only into the two files of step 4, which are never uploaded to GitHub.
 
 Menu names are Supabase's as of December 2026. If a screen looks different, stop and ask rather than guess.
 
@@ -34,19 +34,12 @@ Each should end with "Success". If you see an error, stop and report its text. R
    - **Phone** and every other provider: off. Google is added before release.
 2. **Authentication > URL Configuration**:
    - **Site URL**: `http://localhost:5173`
-   - **Redirect URLs**, add both, with the two stars: `http://localhost:5173/sign-in**` and `http://localhost:4173/sign-in**`. The stars let through what the app adds after the address (`?sb_flow_id=...`).
-3. **Authentication > Email Templates**: change nothing. The app is built for the default templates.
+   - **Redirect URLs**, add both, with the two stars: `http://localhost:5173/sign-in**` and `http://localhost:4173/sign-in**`. Add nothing else. The check in step 5 does not test these two entries.
+3. **Authentication > Emails**: change nothing in the templates. The app is built for the default ones.
 
 When the app is put online, **Site URL** becomes its address. That is a later step.
 
-## 4. What the free plan limits
-
-- **Sign-in emails:** Supabase's built-in sender sends **2 emails an hour**, and only to the addresses of members of your Supabase organization (its **Team** page). So try the app with the address of your Supabase account. Other people cannot sign in until we connect our own email sender, which is a decision before release.
-- **A sign-in link works only in the browser that asked for it.** Open the email on the same computer and in the same browser. A link lasts one hour and works once, and you can ask for a new one after a minute.
-- **Pausing:** a project that is hardly used for a week is paused. Supabase emails you first. You can resume it from the dashboard for up to a year. While paused, the app cannot sign in or save, and old talk transcripts are not cleared until it runs again.
-- **Size:** 500 MB of database, 5 GB of traffic a month, and two free projects.
-
-## 5. Put the keys in two files
+## 4. Put the keys in two files
 
 Where to find the values:
 
@@ -65,18 +58,37 @@ In the project folder:
 
 Leave the `CAP_` lines empty.
 
-## 6. Check it
+## 5. Check it
 
-In a terminal in the project folder (it needs [uv](https://docs.astral.sh/uv/)):
+Open a terminal in the project folder: in File Explorer, open the folder that holds `app`, `server` and `supabase`, right-click an empty space and choose **Open in Terminal**. The command needs a tool called `uv`, which is already installed on your computer. Paste this and press Enter:
 
 ```
-uv run --project server --locked python supabase/check_project.py
+uv run --project server --locked --no-dev python supabase/check_project.py
 ```
 
-It makes two test users, tries what they may and may not do, and deletes them. It sends no email and prints no key or address, so you can share its output.
+It compares what the project allows with `supabase/access_rules.txt`, makes two test users, tries what they may and may not do, and deletes them. It sends no email and prints no key or address, so you can share its output.
 
-The last line should be `ALL PASSED`. A line starting `FAIL` says what is wrong. Right after step 2 it may say the clean-up has not run yet: that is fine, run the check again after the next full hour.
+The last line should be `ALL PASSED`. A line starting `FAIL` says what is wrong and what to do. Right after step 2 the clean-up line says `ok` and "it has not run yet": that is fine.
 
-If it says it could not delete the test users, delete the users whose email starts with `check-` in **Authentication > Users**.
+- "no connection": your internet is down, the Project URL in the two files is wrong, or the project is paused.
+- "the project is paused": open it in the Supabase dashboard, press **Resume project**, wait until it is running, and run the check again.
+- If it says it could not delete the test users, or you stop it halfway, delete the users whose email starts with `check-` in **Authentication > Users**.
 
-The check cannot prove that the email really arrives and its link opens the app. Try that once by signing in to the app.
+## 6. Try signing in
+
+The check cannot prove that the email arrives and its link opens the app. In a terminal in the project folder:
+
+```
+cd app
+npm ci
+npm run dev
+```
+
+Open `http://localhost:5173`, enter the email address of your Supabase account and press **Email me a sign-in link**. Open the link from the email in the same browser. The **Continue with Google** button does not work until Google is added before release.
+
+## What the free plan limits
+
+- **Sign-in emails:** Supabase's built-in sender sends **2 emails an hour**, and only to the addresses of members of your Supabase organization (its **Team** page). So try the app with the address of your Supabase account. Other people cannot sign in until we connect our own email sender, which is a decision before release.
+- **A sign-in link works only in the browser that asked for it.** Open the email on the same computer and in the same browser. A link lasts one hour and works once, and you can ask for a new one after a minute.
+- **Pausing:** a project that is hardly used for a week is paused. Supabase emails you first. You can resume it from the dashboard for up to a year. While paused, the app cannot sign in or save, and old talk transcripts are not cleared until it runs again.
+- **Projects:** two free ones.

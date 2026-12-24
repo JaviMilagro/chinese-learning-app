@@ -24,7 +24,7 @@ dev = [
 [tool.uv]
 package = false
 
-# Also covers supabase/tests, which the server job checks.
+# Also covers supabase/, which the server job checks.
 [tool.ruff]
 line-length = 120
 target-version = "py312"

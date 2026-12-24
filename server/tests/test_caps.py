@@ -4,11 +4,8 @@ The Data API is replaced by a transport that does what it does with a secret key
 service_role. That Supabase really does this is checked on the real project.
 """
 
-import json
 import re
-import tempfile
 import threading
-from collections.abc import Iterator
 from concurrent.futures import ThreadPoolExecutor
 from datetime import UTC, date, datetime, timedelta
 from pathlib import Path
@@ -19,7 +16,6 @@ import psycopg
 import pytest
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
-from psycopg import sql
 from pydantic import ValidationError
 
 from app.errors import ApiError, Code, ProviderError
@@ -27,46 +23,17 @@ from app.services.caps import Feature, Reservation, give_back, reserve, reserved
 from app.services.levels import require_level
 from app.services.supabase import Database, Supabase
 from app.settings import AppSettings, Settings
-from migrate import local_database, migrate
 from tests.conftest import KEY, URL
+from tests.data_api import answer
 
 SETTINGS = Settings(_env_file=None, supabase_url=URL, supabase_secret_key=KEY, cap_writing_check=5)
-
-
-@pytest.fixture(scope="module")
-def address() -> Iterator[str]:
-    with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as directory:
-        server, address = local_database(directory)
-        with psycopg.connect(address, autocommit=True) as db:
-            db.execute("set role migrator")
-            migrate(db)
-        yield address
-        server.cleanup()
 
 
 def data_api(address: str) -> httpx2.MockTransport:
     def handle(request: httpx2.Request) -> httpx2.Response:
         assert request.headers["apikey"] == KEY
         assert "authorization" not in request.headers
-        name = request.url.path.removeprefix("/rest/v1/")
-        with psycopg.connect(address, autocommit=True) as db:
-            db.execute("set role service_role")
-            if name == "profiles":
-                assert request.url.params["select"] == "highest_unlocked_level"
-                user = request.url.params["id"].removeprefix("eq.")
-                rows = db.execute("select highest_unlocked_level from public.profiles where id=%s", (user,))
-                return httpx2.Response(200, json=[{"highest_unlocked_level": level} for (level,) in rows])
-            args = json.loads(request.content)
-            call = sql.SQL("select public.{}({})").format(
-                sql.Identifier(name.removeprefix("rpc/")),
-                sql.SQL(",").join(sql.SQL("{} => %s").format(sql.Identifier(arg)) for arg in args),
-            )
-            row = db.execute(call, list(args.values())).fetchone()
-            assert row
-        value = row[0]
-        if value == "":  # a function that returns nothing
-            return httpx2.Response(204)
-        return httpx2.Response(200, json=value.isoformat() if isinstance(value, date) else value)
+        return answer(address, request, "service_role", {})
 
     return httpx2.MockTransport(handle)
 
