@@ -166,7 +166,10 @@ test("forced colours keep the selected tab and the progress bar", async ({
   expect(await fill(true)).not.toBe(await fill(false));
   const track = await page.getByRole("progressbar").evaluate((bar) => {
     const style = getComputedStyle(bar);
-    return [style.borderTopStyle, style.borderTopColor === style.backgroundColor];
+    return [
+      style.borderTopStyle,
+      style.borderTopColor === style.backgroundColor,
+    ];
   });
   expect(track).toEqual(["solid", false]);
 });
