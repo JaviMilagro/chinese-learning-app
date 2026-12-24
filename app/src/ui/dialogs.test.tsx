@@ -6,11 +6,13 @@ import { StrictMode, useState } from "react";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import { ConfirmDialog } from "./ConfirmDialog";
 import { Disclosure } from "./Disclosure";
+import { SETTLE_MS } from "./press";
 import { Sheet } from "./Sheet";
 import { TOAST_MS, useToast } from "./Toast";
 
 // jsdom has no modal dialogs.
 beforeEach(() => {
+  vi.useFakeTimers();
   Object.assign(HTMLDialogElement.prototype, {
     showModal(this: HTMLDialogElement) {
       this.open = true;
@@ -27,9 +29,17 @@ afterEach(() => {
 const button = (name: string) => screen.getByRole("button", { name });
 const tap = (element: Element) => {
   fireEvent.pointerDown(element);
+  fireEvent.pointerUp(element);
   fireEvent.click(element);
 };
-const asked = () => fireEvent(screen.getByRole("dialog"), new Event("cancel"));
+const cancel = () => new Event("cancel", { cancelable: true });
+const asked = () => fireEvent(screen.getByRole("dialog"), cancel());
+// Long enough for a dialog to have been read.
+const read = () => {
+  act(() => {
+    vi.advanceTimersByTime(SETTLE_MS);
+  });
+};
 
 function Opener({ onClosed = () => undefined }) {
   const [open, setOpen] = useState(false);
@@ -90,6 +100,7 @@ test.each([
   render(<Opener />, { wrapper: StrictMode });
   expect(open()).toHaveAttribute("aria-modal", "true");
   expect(document.activeElement).toBe(button("Close"));
+  read();
   act(() => {
     close();
   });
@@ -101,8 +112,14 @@ test("neither a tap inside nor a drag to the scrim closes a sheet", () => {
   const closed = vi.fn();
   render(<Opener onClosed={closed} />);
   const dialog = open();
+  read();
   tap(screen.getByText("Pick one"));
   fireEvent.pointerDown(screen.getByText("Pick one"));
+  fireEvent.pointerUp(dialog);
+  fireEvent.click(dialog);
+  // And the other way: down on the scrim, up inside.
+  fireEvent.pointerDown(dialog);
+  fireEvent.pointerUp(screen.getByText("Pick one"));
   fireEvent.click(dialog);
   // A late notice of a close that was undone.
   fireEvent(dialog, new Event("close"));
@@ -131,6 +148,7 @@ const confirm = (
 test("a confirm dialog answers yes or no", () => {
   const { onConfirm, onCancel } = confirm();
   screen.getByRole("dialog", { name: "Sign out?" });
+  read();
   fireEvent.click(button("Sign out"));
   expect(onConfirm).toHaveBeenCalledOnce();
   fireEvent.click(button("Cancel"));
@@ -154,6 +172,136 @@ test("a dangerous one ignores the scrim, and Escape cancels", () => {
   expect(onConfirm).not.toHaveBeenCalled();
 });
 
+test("a dangerous answer takes no press that came too soon", () => {
+  const { onConfirm } = confirm({ danger: true });
+  const answer = button("Sign out");
+  fireEvent.click(answer);
+  // Began too soon, however late it ends.
+  fireEvent.pointerDown(answer);
+  read();
+  fireEvent.click(answer);
+  fireEvent.keyDown(answer, { key: "Tab" });
+  // The second click of a double tap.
+  fireEvent.click(answer, { detail: 2 });
+  expect(onConfirm).not.toHaveBeenCalled();
+  fireEvent.keyDown(answer, { key: "Enter" });
+  fireEvent.click(answer);
+  expect(onConfirm).toHaveBeenCalledOnce();
+  expect(fireEvent.keyDown(answer, { key: "Enter", repeat: true })).toBe(false);
+});
+
+test("a busy one stays, whatever is pressed, and opens again", () => {
+  const onCancel = vi.fn();
+  render(
+    <ConfirmDialog
+      title="Sign out?"
+      confirmLabel="Sign out"
+      busy
+      onConfirm={onCancel}
+      onCancel={onCancel}
+    >
+      <p>Your progress stays.</p>
+    </ConfirmDialog>,
+    { wrapper: StrictMode },
+  );
+  const dialog = screen.getByRole<HTMLDialogElement>("dialog");
+  read();
+  tap(dialog);
+  for (let i = 0; i < 3; i++) asked();
+  act(() => {
+    dialog.open = false;
+    fireEvent(dialog, new Event("close"));
+  });
+  expect(dialog.open).toBe(true);
+  expect(onCancel).not.toHaveBeenCalled();
+  expect(button("Cancel")).toBeDisabled();
+  expect(button("Sign out")).toBeDisabled();
+  expect(screen.getByRole("status")).toHaveTextContent("Working…");
+  expect(document.activeElement).toBe(screen.getByRole("status"));
+});
+
+test("a screen that keeps a closed dialog has it opened again", () => {
+  const { onCancel } = confirm();
+  const dialog = screen.getByRole<HTMLDialogElement>("dialog");
+  act(() => {
+    // A cancel that cannot be prevented, then the close it brings.
+    fireEvent(dialog, new Event("cancel"));
+    dialog.open = false;
+    fireEvent(dialog, new Event("close"));
+  });
+  expect(onCancel).toHaveBeenCalledOnce();
+  expect(dialog.open).toBe(true);
+});
+
+test("Escape on a confirm inside a sheet leaves the sheet", () => {
+  const closed = vi.fn();
+  const cancelled = vi.fn();
+  render(
+    <Sheet title="Topics" onClose={closed}>
+      <ConfirmDialog
+        title="Sure?"
+        confirmLabel="Yes"
+        onConfirm={cancelled}
+        onCancel={cancelled}
+      >
+        <p>Really.</p>
+      </ConfirmDialog>
+    </Sheet>,
+  );
+  const inner = screen.getByRole("dialog", { name: "Sure?" });
+  fireEvent(inner, cancel());
+  act(() => {
+    fireEvent(inner, new Event("close"));
+  });
+  expect(cancelled).toHaveBeenCalledOnce();
+  expect(closed).not.toHaveBeenCalled();
+});
+
+test("when the opener has gone, the screen's heading takes the focus", async () => {
+  function Rows() {
+    const [there, setThere] = useState(true);
+    const [asking, setAsking] = useState(false);
+    return (
+      <>
+        <h1>Saved</h1>
+        {there && (
+          <button
+            type="button"
+            onClick={() => {
+              setAsking(true);
+            }}
+          >
+            Remove
+          </button>
+        )}
+        {asking && (
+          <ConfirmDialog
+            title="Remove it?"
+            confirmLabel="Yes"
+            onConfirm={() => {
+              setThere(false);
+              setAsking(false);
+            }}
+            onCancel={() => {
+              setAsking(false);
+            }}
+          >
+            <p>It goes.</p>
+          </ConfirmDialog>
+        )}
+      </>
+    );
+  }
+  render(<Rows />);
+  button("Remove").focus();
+  fireEvent.click(button("Remove"));
+  await act(async () => {
+    fireEvent.click(button("Yes"));
+    await Promise.resolve();
+  });
+  expect(document.activeElement).toBe(screen.getByRole("heading"));
+});
+
 function Notices() {
   const [toast, show] = useToast();
   return (
@@ -165,6 +313,22 @@ function Notices() {
         }}
       >
         Add
+      </button>
+      <button
+        type="button"
+        onClick={() => {
+          show("a".repeat(200));
+        }}
+      >
+        Long
+      </button>
+      <button
+        type="button"
+        onClick={() => {
+          show(null);
+        }}
+      >
+        Clear
       </button>
       {toast}
     </>
@@ -225,6 +389,41 @@ test("leaving a toast lets its time run again", () => {
   });
   passes(TOAST_MS);
   expect(notice()).toBeEmptyDOMElement();
+});
+
+test("a long toast has longer, and waits under the pointer", () => {
+  render(<Notices />);
+  fireEvent.click(button("Long"));
+  passes(TOAST_MS);
+  expect(notice()).not.toBeEmptyDOMElement();
+  const long = screen.getByText("a".repeat(200));
+  fireEvent.pointerEnter(long.parentElement as Element);
+  passes(60_000);
+  expect(notice()).not.toBeEmptyDOMElement();
+  fireEvent.pointerLeave(long.parentElement as Element);
+  passes(200 * 80);
+  expect(notice()).toBeEmptyDOMElement();
+});
+
+test("what held one toast does not hold the next", () => {
+  render(<Notices />);
+  button("Add").focus();
+  fireEvent.click(button("Add"));
+  act(() => {
+    button("Dismiss notice").focus();
+  });
+  fireEvent.click(button("Clear"));
+  fireEvent.click(button("Add"));
+  passes(TOAST_MS);
+  expect(notice()).toBeEmptyDOMElement();
+  // Nor does it send the focus back to where that one was entered from.
+  fireEvent.click(button("Add"));
+  act(() => {
+    (document.activeElement as HTMLElement).blur();
+    button("Dismiss notice").focus();
+  });
+  fireEvent.click(button("Dismiss notice"));
+  expect(document.activeElement).not.toBe(button("Add"));
 });
 
 test("a disclosure is closed until asked, under one label", () => {

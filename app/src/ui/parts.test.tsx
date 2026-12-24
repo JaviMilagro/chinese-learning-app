@@ -123,16 +123,18 @@ test("the level list listens only while it is open", () => {
 test("Escape is the list's alone, and a tap on a control keeps the focus", () => {
   const around = vi.fn();
   const { open, row, isOpen } = picker();
-  window.addEventListener("keydown", around);
+  // Between the picker and the page, as a sheet is.
+  document.body.addEventListener("keydown", around);
   open();
   // A sheet around the picker stays open.
   fireEvent.keyDown(row(/^HSK 2/), { key: "Escape" });
   expect(around).not.toHaveBeenCalled();
-  window.removeEventListener("keydown", around);
-  open();
+  document.body.removeEventListener("keydown", around);
+  // The focus is elsewhere while the list is open, and nothing has blurred.
   act(() => {
     button("Elsewhere").focus();
   });
+  open();
   fireEvent.click(button("Elsewhere"));
   expect(isOpen()).toBe(false);
   expect(document.activeElement).toBe(button("Elsewhere"));
@@ -382,7 +384,7 @@ test("another clip in the same button starts clean and stops the old", async () 
 
 test("the small slow button says its speed", () => {
   render(<AudioButton slow compact src="a.mp3" label="学" />);
-  expect(button("Play slowly 学")).toHaveTextContent(rate(SLOW_RATE));
+  expect(button("Play at 0.75× 学")).toHaveTextContent(rate(SLOW_RATE));
 });
 
 // docs/code-standards.md §1: AudioButton, normal and slow, using useAudio.

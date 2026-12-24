@@ -307,7 +307,45 @@ function Dialogs() {
   );
 }
 
+// A sign-out where a phone has it, near the bottom, whose action never ends.
+function Leave() {
+  const [asked, setAsked] = useState(false);
+  const [busy, setBusy] = useState(false);
+  return (
+    <SectionBackground section="vocabulary">
+      <ScreenHeader title="Profile" backLabel="Back" onBack={nothing} />
+      <div style={{ position: "fixed", right: 20, bottom: 36, left: 20 }}>
+        <Button
+          variant="secondary"
+          onClick={() => {
+            setAsked(true);
+          }}
+        >
+          Leave
+        </Button>
+      </div>
+      {asked && (
+        <ConfirmDialog
+          title="Sign out?"
+          confirmLabel="Sign out"
+          danger
+          busy={busy}
+          onConfirm={() => {
+            setBusy(true);
+          }}
+          onCancel={() => {
+            setAsked(false);
+          }}
+        >
+          <p>Your progress stays.</p>
+        </ConfirmDialog>
+      )}
+    </SectionBackground>
+  );
+}
+
 const PAGES: Record<string, () => ReactNode> = {
+  "?leave": Leave,
   "": Vocabulary,
   "?writing": Writing,
   "?long": Long,

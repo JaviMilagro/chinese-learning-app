@@ -55,3 +55,14 @@
 .panel[hidden] {
   display: none;
 }
+
+/* In a Windows contrast theme only a border shows where a card ends. */
+@media (forced-colors: active) {
+  .disclosure {
+    border: 1px solid CanvasText;
+  }
+
+  .chevron {
+    color: ButtonText;
+  }
+}

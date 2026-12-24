@@ -66,6 +66,8 @@ App core builds a component when two features need it. Before the pilot: `Screen
 
 `QuizOption` says the result of a marked question to a screen reader, once, so no screen does; the screen marks the right option and the one picked.
 
+A screen shows no toast while a `Sheet` or `ConfirmDialog` is open, as it would be neither seen nor heard. A `ConfirmDialog` whose action takes time is shown as `busy` until it ends.
+
 Built later by the first feature that needs it, inside `ui/` through an App core review:
 
 | Component | Builder | Next user |

@@ -330,8 +330,10 @@ test("a sheet keeps the focus and the scroll, and gives them back", async ({
   const inside = await dialog(page).evaluate((element) => {
     const panel = element.firstElementChild as HTMLElement;
     const box = panel.getBoundingClientRect();
+    // The head stays, and what is under it scrolls.
+    const body = panel.children[1] as HTMLElement;
     return [
-      panel.scrollHeight > panel.clientHeight,
+      body.scrollHeight > body.clientHeight,
       box.top >= 0,
       box.bottom <= innerHeight,
       panel.scrollWidth <= panel.clientWidth,
@@ -351,6 +353,8 @@ test("Escape in a list inside a sheet leaves the sheet", async ({ page }) => {
   await page.keyboard.press("Escape");
   await expect(page.getByRole("listitem")).toHaveCount(0);
   await expect(dialog(page)).toBeVisible();
+  // A scrim takes no tap until the dialog has been read.
+  await page.waitForTimeout(600);
   await page.mouse.click(5, 5);
   await expect(dialog(page)).toHaveCount(0);
 });
@@ -358,6 +362,7 @@ test("Escape in a list inside a sheet leaves the sheet", async ({ page }) => {
 test("a dangerous confirm ignores a tap beside it", async ({ page }) => {
   await open(page, PAGES[5]);
   await page.getByRole("button", { name: "Delete account" }).click();
+  await page.waitForTimeout(600);
   await page.mouse.click(5, 5);
   await expect(dialog(page)).toBeVisible();
   const confirm = page.getByRole("button", { name: "Delete forever" });
@@ -449,7 +454,7 @@ test("a list row's audio button has no outline, the compact slow one has", async
   const clear = "rgba(0, 0, 0, 0)";
   const row = page.getByRole("button", { name: "Play 学习" });
   await expect(row).toHaveCSS("border-top-color", clear);
-  const slow = page.getByRole("button", { name: "Play slowly 学习" });
+  const slow = page.getByRole("button", { name: "Play at 0.75× 学习" });
   await expect(slow).not.toHaveCSS("border-top-color", clear);
 });
 

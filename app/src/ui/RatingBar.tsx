@@ -25,7 +25,8 @@ export function RatingBar({
           // One gesture rates one card, also when the bar stays for the next:
           // neither a held key nor the second click of a double tap counts.
           onKeyDown={(event) => {
-            if (event.repeat) event.preventDefault();
+            const activates = event.key === "Enter" || event.key === " ";
+            if (event.repeat && activates) event.preventDefault();
           }}
           onClick={(event) => {
             if (event.detail < 2) onRate(rating);

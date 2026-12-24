@@ -31,7 +31,8 @@
   overflow: hidden;
 }
 
-/* What does not fit scrolls inside, also above a phone's keyboard. */
+/* The head and the foot stay; the body scrolls, also above a phone's keyboard.
+   On a very short screen the whole panel does. */
 .sheet,
 .card {
   overflow-wrap: anywhere;
@@ -44,10 +45,41 @@
   box-shadow: var(--shadow-float);
 }
 
-/* Children keep their height, and the panel scrolls. */
 .sheet > *,
-.card > * {
+.card > *,
+.body > * {
   flex-shrink: 0;
+}
+
+/* The margin leaves room for a focus ring. */
+.sheet > .body,
+.card > .body {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  flex-shrink: 1;
+  gap: 12px;
+  min-height: var(--tap);
+  margin: -4px -6px;
+  padding: 4px 6px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+/* Room for a list that opens inside. */
+.sheet > .body:has([data-popup]) {
+  min-height: min(320px, 45dvh);
+}
+
+.working {
+  margin: 0;
+  font-size: 13px;
+  text-align: center;
+}
+
+/* Takes no room until there is something to say. */
+.working:empty {
+  position: absolute;
 }
 
 .sheet {
