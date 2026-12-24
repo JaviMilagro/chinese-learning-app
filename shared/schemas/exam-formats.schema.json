@@ -23,7 +23,7 @@
       "required": ["level", "listenPlays", "transferMin", "computerOnly", "pinyin", "maxScore", "passScore", "official", "writingMinChars", "sections", "miniSections", "speaking"],
       "properties": {
         "level": { "$ref": "defs.schema.json#/$defs/level" },
-        "listenPlays": { "type": "integer", "enum": [1, 2] },
+        "listenPlays": { "enum": [1, 2] },
         "transferMin": { "description": "Paper answer-sheet transfer; 0 when computer only", "type": "integer", "minimum": 0 },
         "computerOnly": { "type": "boolean" },
         "pinyin": { "enum": ["all", "gap_only", "none"] },

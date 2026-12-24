@@ -2,6 +2,9 @@
 
 import copy
 import json
+import os
+import subprocess
+import sys
 import unicodedata
 from collections.abc import Callable
 from pathlib import Path
@@ -10,6 +13,7 @@ from typing import Any
 import pytest
 
 import content_check as C
+import vocab_check as V
 
 SENTENCE = {"hanzi": "我想喝一杯茶。", "pinyin": "Wǒ xiǎng hē yì bēi chá.", "english": "Some tea."}
 
@@ -175,7 +179,7 @@ BAD: list[tuple[str, Change, str]] = [
     ("null gloss", put(W, 0, "gloss", value=None), "not of type"),
     ("synonym group of one", put("words/synonyms.json", 0, value=["喝|hē"]), "too short"),
     ("canvas url", put(W, 0, "audio", "word", value="/_blob/ab"), "not valid"),
-    ("examPart label", put(L, 0, "questions", 0, "examPart", value="HSK 3 · Listening 2"), "examPart"),
+    ("examPart label", put(L, 0, "questions", 0, "examPart", value="Listening 2"), "examPart"),
     # content.md rule 1
     ("duplicate word", put(W, 1, value={**WORD, "rank": 2}), "duplicate word id"),
     ("duplicate line", put(T, "starters", 0, value=line("f1")), "duplicate talk line id"),
@@ -438,3 +442,178 @@ def test_clip_times_and_evidence(
 def test_parts_read_the_word(word: str, pinyin: str, parts: list[str]) -> None:
     assert all(C.parts_read(parts, reading) for reading in pinyin.split("/")[:1])
     assert not C.parts_read(["a"] * len(word), pinyin.split("/")[0])
+
+
+def add_copy(file: str, *path: str | int) -> Change:
+    """Append a second copy of the first entry of the list at `path`."""
+
+    def change(docs: Any) -> None:
+        node = docs[file]
+        for key in path:
+            node = node[key]
+        node.append(copy.deepcopy(node[0]))
+
+    return change
+
+
+def fmt(level: int, *path: str | int, value: Any) -> Change:
+    return put(F, "levels", level - 1, *path, value=value)
+
+
+F, K, G = "exam-formats.json", "characters/hsk2.json", "characters/groups.json"
+P = "writing/sentences.json"
+TWICE = [{"id": "R1", "items": 1}, {"id": "R1", "items": 1}]
+MAN = {"component": "人", "name": "person", "pinyin": "ren", "chars": ["你"]}
+
+# one bad example per check, under the document that sets the rule
+RULES: list[tuple[str, Change, str]] = [
+    # docs/contracts/content.md, rule 1 (ids) and "Ids"
+    ("two characters", add_copy(K), "duplicate character id"),
+    ("two components", add_copy(G, "components"), "duplicate component id"),
+    ("two writing tasks", add_copy(P), "duplicate writing task id"),
+    ("two clips", add_copy("listening/clips.json"), "duplicate clip id"),
+    ("two questions", add_copy(L, 0, "questions"), "duplicate clip question id"),
+    ("two topics", add_copy(T, "topics"), "duplicate topic id"),
+    ("two speaking items", add_copy(S, "questions"), "duplicate speaking item id"),
+    ("two line ids", add_copy(L, 0, "lines"), "repeated line id"),
+    ("question of another clip", put(L, 0, "questions", 0, "id", value="hsk1-x/q1"),
+     "not in clip"),
+    ("set id and file name", put(S, "setId", value="hsk3-2"), "setId, level, name"),
+    # docs/contracts/content.md, rule 3
+    ("digit with pinyin", put(T, "opener", "hanzi", value="我3。"), "write numbers"),
+    ("digit in say", put(W, 0, "say", value="喝3"), "'喝3': write numbers"),
+    ("digit in a task word", put(P, 0, "word", value="3"), "'3': write numbers"),
+    ("digit in a prompt", put(L, 0, "questions", 0, "promptZh", value="茶3"),
+     "'茶3': write numbers"),
+    ("letter in an option", put(L, 0, "questions", 0, "options", 0, "text", value="茶A"),
+     "'茶A': write numbers"),
+    ("digit in a question", put(S, "questions", 0, "hanzi", value="茶3"), "'茶3': write numbers"),
+    ("hard speaking question", put(S, "questions", 0, "hanzi", value="尽管"), "尽管 is above"),
+    ("hard part meaning", put(W, 0, "parts", 0, "meaning", value="尽管"), "尽管 is above"),
+    ("hard writing model", put(P, 0, "modelSentence", "english", value="尽管"), "尽管 is above"),
+    ("hard topic scene", put(T, "topics", 0, "scene", value="尽管"), "尽管 is above"),
+    ("hard first message", put(T, "topics", 0, "firstMessage", "hanzi", value="尽管"),
+     "尽管 is above"),
+    # docs/contracts/content.md, "Word card" and "Character card and writing"
+    ("level of another file", put(W, 0, "level", value=2), "wrong level"),
+    ("parts spell another word", put(W, 0, "parts", 0, "char", value="茶"), "wrong parts"),
+    ("parts pinyin", put(W, 0, "parts", 0, "pinyin", value="he"), "does not read the word"),
+    ("measure word pinyin",
+     put(W, 0, "measureWords", value=[{"word": "杯", "pinyin": "bei"}]), "杯: pinyin"),
+    ("say without the word", put(W, 0, "say", value="茶"), "say must contain"),
+    ("card above handwriting", put(K, 0, "level", value=3), "爱: level"),
+    ("no stroke file", put(K, 0, "char", value="龘"), "龘: no strokes"),
+    ("example word", put(K, 0, "exampleWord", "word", value="茶"), "not in its example word"),
+    ("character pinyin", put(K, 0, "pinyin", value="ai"), "爱: pinyin ai"),
+    ("example word pinyin", put(K, 0, "exampleWord", "pinyin", value="aihao"), "爱好: "),
+    ("component pinyin", put(G, "components", 0, value={**MAN}), "人: pinyin ren"),
+    # docs/writing.md, Sentence Practice
+    ("model without its word", put(P, 0, "word", value="水"), "lacks the word"),
+    # docs/listening.md §4.2
+    ("clip id and level", put(L, 0, "id", value="hsk2-tea"), "id and level differ"),
+    ("evidence line", put(L, 0, "questions", 0, "evidenceLineIds", value=[9]), "no such line"),
+    # docs/test-me.md §5.5 rule 4
+    ("word grammar", put(W, 0, "grammarId", value="G3-029"), "G3-029 is not grammar"),
+    ("clip grammar", put(L, 0, "grammarIds", value=["G3-029"]), "G3-029 is not grammar"),
+    ("question grammar", put(L, 0, "questions", 0, "grammarIds", value=["G3-029"]),
+     "G3-029 is not grammar"),
+    ("speaking grammar", put(S, "repeat", 0, "grammarIds", value=["G7-001"]),
+     "G7-001 is not grammar"),
+    ("topic pinyin", put(T, "topics", 0, "pinyin", value="he cha"), "喝茶: pinyin"),
+    # docs/test-me.md §2 and §2.2, docs/test-me-speaking.md §3.1
+    ("levels out of order", fmt(1, "level", value=2), "levels must be 1..7"),
+    ("pass above max", fmt(1, "passScore", value=201), "passScore above maxScore"),
+    ("mini mock at HSK 7", fmt(7, "miniSections", value=exam_format(1)["sections"]),
+     "miniSections at HSK 7"),
+    ("no mini mock at HSK 1", fmt(1, "miniSections", value=None), "miniSections at HSK 1"),
+    ("speaking at HSK 1", fmt(1, "speaking", value=speaking_format(3)), "speaking at HSK 1"),
+    ("no speaking at HSK 3", fmt(3, "speaking", value=None), "speaking at HSK 3"),
+    ("repeated part", fmt(1, "sections", 0, "parts", value=TWICE), "repeated part"),
+    ("part outside section", fmt(1, "sections", 0, "parts", 0, "id", value="L1"),
+     "part outside section R"),
+]  # fmt: skip
+
+
+@pytest.mark.parametrize(("change", "message"), [b[1:] for b in RULES], ids=[b[0] for b in RULES])
+def test_every_rule_has_a_bad_example(tmp_path: Path, change: Change, message: str) -> None:
+    docs = copy.deepcopy(GOOD)
+    change(docs)
+    errors = run(tmp_path, docs)
+    assert any(message in e for e in errors), errors
+
+
+def test_a_reading_the_script_cannot_verify_is_a_warning(tmp_path: Path) -> None:
+    """vocab_check.py warns where it has no reading data; 冫 has none."""
+    group = {"component": "冫", "name": "ice", "pinyin": "bīng", "chars": ["净"]}
+    docs = {"characters/groups.json": {"components": [group], "lookalikes": []}}
+    assert any("no reading data for 冫" in w for w in result(tmp_path, docs).warnings)
+
+
+def test_words_the_lists_write_with_letters(monkeypatch: pytest.MonkeyPatch) -> None:
+    """docs/contracts/content.md, rule 3. No list of today has one, so this adds it."""
+    monkeypatch.setitem(V.WORDS, "T恤", [(4, "T xù")])
+    monkeypatch.setattr(C, "LETTER_WORDS", ["T恤"])
+    checker = C.Checker(C.ROOT / "assets", LISTS)
+    checker.text(4, "我的T恤")
+    checker.pinyin("我的T恤", "Wǒ de T xù.")
+    assert checker.errors == []
+    assert any("not checked" in w for w in checker.warnings)
+    checker.text(3, "T恤")
+    assert checker.errors == [": T恤 is above HSK 3"]
+
+
+def test_zi_has_its_dictionary_reading() -> None:
+    """The breaker's N-m1: the lists carry only the suffix zi."""
+    checker = C.Checker(C.ROOT / "assets", LISTS)
+    checker.pinyin("", "zǐ", "子")
+    checker.pinyin("", "zi", "子")
+    assert checker.errors == []
+    checker.pinyin("", "zì", "子")
+    assert checker.errors
+
+
+@pytest.mark.parametrize(("word", "pinyin"), [("上班", "shàngbān"), ("卫生间", "wèishēngjiān")])
+def test_a_note_and_parts_name_pieces_of_the_word(word: str, pinyin: str) -> None:
+    """docs/test-me.md §5.5: the notes of vocab_build.py for these two cards."""
+    notes = {
+        "上班": "Separable verb: 了, 过 or a measure word can go between 上 and 班.",
+        "卫生间": "卫生 (hygiene) + 间 (room)",
+    }
+    level = 1 if word == "上班" else 3
+    checker = C.Checker(C.ROOT / "assets", LISTS)
+    checker.text(level, notes[word], pieces=C.pieces_of(word) | C.NOTE_MARKERS)
+    assert checker.errors == []
+    checker.text(level, notes[word] + " 尽管", pieces=C.pieces_of(word) | C.NOTE_MARKERS)
+    assert checker.errors == [f": 尽管 is above HSK {level}"]
+
+
+@pytest.mark.parametrize(("level", "text", "word"), [(1, "不同学", "不同"), (3, "相同学", "相同")])
+def test_every_word_hidden_by_another_split_is_reported(level: int, text: str, word: str) -> None:
+    checker = C.Checker(C.ROOT / "assets", LISTS)
+    checker.text(level, text)
+    assert checker.errors == []
+    assert f": {word} is above HSK {level}" in checker.resplit
+
+
+@pytest.mark.parametrize("char", ["㐀", "䶮"])
+def test_hanzi_outside_the_basic_block_have_a_level(char: str) -> None:
+    """docs/code-standards.md §1, `characters`: the range of build_hsk.py."""
+    checker = C.Checker(C.ROOT / "assets", LISTS)
+    checker.text(3, char)
+    assert checker.errors == [f": {char} is above HSK 3"]
+
+
+@pytest.mark.parametrize("name", ["words/hsk4.json", "words/hsk7.json", "talk/hsk4.json"])
+def test_only_the_files_of_the_contract(tmp_path: Path, name: str) -> None:
+    """docs/contracts/content.md, Files: HSK 1 to 3."""
+    assert any("not a content file" in e for e in run(tmp_path, {name: []}))
+
+
+def test_the_stub_of_vocab_check_is_true() -> None:
+    env = {**os.environ, "MYPYPATH": str(C.ROOT / "scripts"), "PYTHONUTF8": "1",
+           "PYTHONPATH": str(C.ROOT / "scripts")}  # fmt: skip
+    done = subprocess.run(
+        [sys.executable, "-m", "mypy.stubtest", "vocab_check", "--ignore-missing-stub"],
+        env=env, capture_output=True, encoding="utf-8",
+    )  # fmt: skip
+    assert done.returncode == 0, done.stdout + done.stderr

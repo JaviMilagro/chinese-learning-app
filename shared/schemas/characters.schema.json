@@ -11,7 +11,7 @@
         "char": { "$ref": "#/$defs/char" },
         "pinyin": { "$ref": "defs.schema.json#/$defs/text" },
         "meaning": { "$ref": "defs.schema.json#/$defs/text" },
-        "level": { "description": "handwriteLevel; HSK 1 and 2 share 2", "type": "integer", "enum": [2, 3] },
+        "level": { "description": "handwriteLevel; HSK 1 and 2 share 2", "enum": [2, 3] },
         "firstLevel": { "$ref": "defs.schema.json#/$defs/level" },
         "exampleWord": {
           "type": "object", "additionalProperties": false, "required": ["word", "pinyin"],

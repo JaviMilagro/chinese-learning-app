@@ -55,7 +55,10 @@ jobs:
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version-file: app/.nvmrc
-      - run: pip install --require-hashes -r .github/requirements-data.txt
+      - run: pip install --require-hashes -r scripts/requirements.txt
+      - run: ruff check scripts
+      - run: ruff format --check scripts
+      - run: mypy --config-file scripts/pyproject.toml
       - run: pytest scripts/tests
       - run: python scripts/build_hsk.py
       - run: python scripts/vocab_build.py --check
