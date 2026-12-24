@@ -56,7 +56,7 @@ The simplicity reviewer (`docs/simplicity.md`) runs once per phase.
 2. **One worktree per builder**, and it edits only the folders it owns. A change to `lib/`, `ui/`, `data/`, the schema or a contract goes through its owner.
 3. **Prototypes are reference only.** Nothing is pasted from `design/`.
 4. **A merge needs** green CI, a browser test of the flow, and both reviews. The agent that fixes a finding does not sign it off.
-5. **No agent generates audio or images, or uses a paid service,** without the product owner's approval.
+5. **No agent generates audio or uses a paid service** without the product owner's approval. **Images and new visual design come from Antigravity**, never from Claude (`docs/coordinator.md`, Images and visual design).
 6. **A spec that is wrong or silent is fixed first.** The builder asks the coordinator, who edits the spec in place; it never decides quietly in code.
 
 ## Handoffs
@@ -88,7 +88,7 @@ Content still to be made, in the order the sections need it: word `rank`, `gloss
 3. Word lists ship with the app; progress and unlocks are enforced on the server.
 4. Only a full mock unlocks the next level.
 5. Each level gets **two full mocks and one mini mock**. Two, so that a retake is not the same paper.
-6. Exam pictures are **flat illustrations drawn as SVG**, in the style of the prototypes: one style, no text inside, and only one possible answer per picture.
+6. Pictures are **flat illustrations made with Antigravity (Nano Banana)**, in the palette of the prototypes: one style, no text inside, and only one possible answer per picture. The prototypes' SVG pictures are placeholders.
 7. **Claude Opus 5.6** (`claude-opus-5-6`, medium effort) marks writing and writes conversation feedback.
 8. **ElevenLabs Scribe v3** transcribes HSK Speaking answers, after a trial with real learner recordings.
 9. The daily caps in `docs/contracts/api.md` apply. The spending limit is €0 until the owner sets a budget in `docs/coordinator.md`.

@@ -86,7 +86,7 @@ Stroke count comes from `data/strokes/`, never typed. 44 of the 250 exist; 48 of
 
 `groups.json`: `{ components: [{ component, name, pinyin, chars[] }], lookalikes: [[char, char], …] }`.
 
-`writing/sentences.json`: `{ id, level, word, image, minHanzi, modelSentence: { hanzi, pinyin, english } }`. `image` is a file path under `assets/images/`.
+`writing/sentences.json`: `{ id, level, word, image, minHanzi, modelSentence: { hanzi, pinyin, english } }`. `image` is a file path under `assets/images/`. Pictures are WebP, at most 1024 px wide, made as `docs/coordinator.md` describes. The incomplete characters of HSK 2 Writing 1 are drawn from `data/strokes/`, never generated.
 
 ## Listening clip
 
