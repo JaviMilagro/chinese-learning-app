@@ -16,7 +16,12 @@ import { currentLearner, followSession } from "./learner";
 import { openOutbox } from "./outbox";
 import type { ReviewUpdate } from "./functions";
 import type { ReviewRow } from "./rows";
-import { createSupabase, settingProblems } from "./supabase";
+import {
+  createSupabase,
+  SESSION_KEY,
+  settingProblems,
+  storedUserId,
+} from "./supabase";
 
 let server: ReturnType<typeof fakeSupabase>;
 let client: ReturnType<typeof createSupabase>;
@@ -312,12 +317,29 @@ test.each([
   ["https://abcd.supabase.co", []],
   ["http://localhost:54321", []],
   ["http://127.0.0.1:54321", []],
-  ["abcd.supabase.co", ["VITE_SUPABASE_URL is not an https address"]],
-  ["http://abcd.supabase.co", ["VITE_SUPABASE_URL is not an https address"]],
+  ["http://[::1]:54321", []],
+  ["https://abcd.supabase.co/", []],
+  [
+    "https://abcd.supabase.co/rest/v1",
+    ["VITE_SUPABASE_URL is not an https address without a path"],
+  ],
+  [
+    "abcd.supabase.co",
+    ["VITE_SUPABASE_URL is not an https address without a path"],
+  ],
+  [
+    "http://abcd.supabase.co",
+    ["VITE_SUPABASE_URL is not an https address without a path"],
+  ],
   ["", ["VITE_SUPABASE_URL is missing"]],
 ])("the server address %j", (url, problems) => {
   vi.stubEnv("VITE_SUPABASE_URL", url);
   expect(settingProblems()).toEqual(problems);
+});
+
+test("a stored session that cannot be read is nobody", () => {
+  localStorage.setItem(SESSION_KEY, "{cut off");
+  expect(storedUserId()).toBeNull();
 });
 
 const loaded = async () => {

@@ -7,7 +7,7 @@ export const SESSION_KEY = "chinese-learning-app.auth";
 
 // Our database functions that return nothing. The others that write return how
 // many rows they stored.
-const VOID = ["set_level", "complete_onboarding"];
+const VOID = ["set_level"];
 
 // Whether this is an answer the database really gives to this request.
 function isOurAnswer(
@@ -26,6 +26,8 @@ function isOurAnswer(
 // docs/contracts/app.md, Offline. postgrest-js reads an empty 404, or one with
 // the body "[]", as a success, and a proxy or a wrong address answers like
 // that. So the real answer is looked at first, and anything else is an error.
+// Nothing writes to a table yet: such a write is refused here, so it waits and
+// is never lost, and it needs its own rule when it comes.
 async function checkedFetch(
   input: RequestInfo | URL,
   init?: RequestInit,
@@ -51,9 +53,10 @@ const settings = () => ({
 const isServerAddress = (url: string) => {
   const parsed = URL.canParse(url) ? new URL(url) : null;
   return (
-    parsed?.protocol === "https:" ||
-    (parsed?.protocol === "http:" &&
-      ["localhost", "127.0.0.1", "[::1]"].includes(parsed.hostname))
+    parsed?.pathname === "/" &&
+    (parsed.protocol === "https:" ||
+      (parsed.protocol === "http:" &&
+        ["localhost", "127.0.0.1", "[::1]"].includes(parsed.hostname)))
   );
 };
 
@@ -63,7 +66,7 @@ export function settingProblems(): string[] {
   const problems: string[] = [];
   if (!url) problems.push("VITE_SUPABASE_URL is missing");
   else if (!isServerAddress(url))
-    problems.push("VITE_SUPABASE_URL is not an https address");
+    problems.push("VITE_SUPABASE_URL is not an https address without a path");
   if (!key) problems.push("VITE_SUPABASE_PUBLISHABLE_KEY is missing");
   return problems;
 }

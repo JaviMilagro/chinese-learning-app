@@ -36,8 +36,8 @@ const lastOfEach = <T>(items: T[], keyOf: (item: T) => string) => [
   ...new Map(items.map((item) => [keyOf(item), item])).values(),
 ];
 
-async function queue(write: Write, learner = currentLearner()): Promise<void> {
-  const { outbox } = await learner;
+async function queue(write: Write): Promise<void> {
+  const { outbox } = await currentLearner();
   await outbox.add({ ...write, at: new Date().toISOString() });
 }
 
@@ -65,14 +65,15 @@ export function useReviewItems(kind: Kind) {
 // docs/contracts/app.md, Levels: a level that cannot be picked is refused here,
 // or it would show as current until the server refused it.
 export async function setLevel(level: number): Promise<void> {
-  const learner = currentLearner();
+  // Refuses first when nobody is signed in.
+  void currentLearner();
   const highest = Math.min(
     currentView().profile?.highestUnlockedLevel ?? 0,
     CONTENT_MAX_LEVEL,
   );
   if (!Number.isInteger(level) || level < 1 || level > highest)
     throw new Error(`HSK level ${String(level)} cannot be picked`);
-  await queue({ fn: "set_level", args: { p_level: level } }, learner);
+  await queue({ fn: "set_level", args: { p_level: level } });
 }
 
 export async function putReviews(items: ReviewUpdate[]): Promise<void> {

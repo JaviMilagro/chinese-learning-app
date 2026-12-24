@@ -165,6 +165,7 @@ test.each([
   [write, 200, ""],
   [write, 200, "[]"],
   [write, 201, ""],
+  [write, 201, "1"],
   [write, 204, ""],
   [levelWrite, 404, ""],
   [levelWrite, 200, ""],
@@ -175,7 +176,7 @@ test.each([
   );
   const real = fetch;
   vi.stubGlobal("fetch", (input: RequestInfo, init?: RequestInit) =>
-    new Request(input, init).url.includes("/rest/")
+    new Request(input, init).url.includes("/rest/v1/rpc/")
       ? answered()
       : real(input, init),
   );
