@@ -1,43 +1,66 @@
-"""Runs schema.sql on a throwaway Postgres with a stand-in for Supabase's auth schema and roles.
+"""Applies supabase/migrations to a throwaway database and checks levels, access rules and the daily clean-up.
 
-uv run --with pgserver --with "psycopg[binary]" docs/contracts/schema_test.py
+uv run --no-project --python 3.12 --with pgserver==0.1.4 --with "psycopg[binary]==3.3.11" supabase/tests/schema_test.py
 
-Moves to supabase/ together with schema.sql in phase 2 (docs/build-plan.md).
+It starts its own Postgres and adds stand_in.sql, unless SUPABASE_TEST_DB_URL names an empty, local database from
+Supabase's Postgres image, as CI does. Only that image has pg_cron, so only there the daily job is tested.
 """
 
 import json
+import os
 import sys
 import tempfile
+import time
 from pathlib import Path
 
-import pgserver
 import psycopg
+from psycopg.conninfo import conninfo_to_dict
 
-schema = (Path(__file__).parent / "schema.sql").read_text(encoding="utf-8")
-tmp = tempfile.TemporaryDirectory(ignore_cleanup_errors=True)
-srv = pgserver.get_server(tmp.name)
-base = srv.get_uri()
-with psycopg.connect(base, autocommit=True) as c:
-    c.execute("create database t encoding 'UTF8' template template0")
-    for r in ("anon", "authenticated", "service_role"):
-        if not c.execute("select 1 from pg_roles where rolname=%s", (r,)).fetchone():
-            c.execute(f"create role {r}" + (" bypassrls" if r == "service_role" else ""))
-db = psycopg.connect(base, dbname="t", autocommit=True, client_encoding="utf8")
-db.execute("""create schema auth; create table auth.users(id uuid primary key);
-create function auth.uid() returns uuid language sql stable as $$ select nullif(current_setting('request.jwt.sub',true),'')::uuid $$;
-grant usage on schema auth, public to anon, authenticated, service_role; grant execute on function auth.uid() to anon, authenticated, service_role;
-alter default privileges in schema public grant all on tables to anon, authenticated, service_role;
-alter default privileges in schema public grant all on functions to anon, authenticated, service_role;""")
-db.execute(schema)
+here = Path(__file__).parent
+url = os.environ.get("SUPABASE_TEST_DB_URL")
+if url:
+    # This test creates and deletes users: never point it at a real project.
+    if conninfo_to_dict(url).get("host") not in ("localhost", "127.0.0.1"):
+        sys.exit("SUPABASE_TEST_DB_URL must be on localhost")
+    db = psycopg.connect(url, autocommit=True)
+    if db.execute("select 1 from pg_tables where schemaname='public'").fetchone():
+        sys.exit("SUPABASE_TEST_DB_URL must be an empty database")
+else:
+    import pgserver
+
+    tmp = tempfile.TemporaryDirectory(ignore_cleanup_errors=True)
+    srv = pgserver.get_server(tmp.name)
+    with psycopg.connect(srv.get_uri(), autocommit=True) as c:
+        c.execute("create database t encoding 'UTF8' template template0")
+    db = psycopg.connect(srv.get_uri(), dbname="t", autocommit=True, client_encoding="utf8")
+    db.execute((here / "stand_in.sql").read_text(encoding="utf-8"))
+    db.execute("set role migrator")
+
+# Say what the database under test really is: the image moves on, and the stand-in must keep up with it.
+print(db.execute("select version()").fetchone()[0])
+print(db.execute("select prosrc from pg_proc where oid='auth.uid()'::regprocedure").fetchone()[0].strip())
+has_cron = bool(db.execute("select 1 from pg_available_extensions where name='pg_cron'").fetchone())
+if url and not has_cron:
+    sys.exit("the Supabase image must offer pg_cron")
+for migration in sorted((here.parent / "migrations").glob("*.sql")):
+    sql = migration.read_text(encoding="utf-8")
+    if "pg_cron" in sql and "create extension" in sql and not has_cron:
+        print("SKIP", migration.name, "(no pg_cron on this server; CI tests it on Supabase's image)")
+        continue
+    db.execute(sql)
 A, B = "00000000-0000-0000-0000-00000000000a", "00000000-0000-0000-0000-00000000000b"
-db.execute("insert into auth.users values (%s),(%s)", (A, B))
+db.execute("insert into auth.users (id) values (%s),(%s)", (A, B))
 fails = 0
 
 
 def run(role, uid, sql, args=()):
     with db.transaction():
         db.execute(f"set local role {role}")
-        db.execute("select set_config('request.jwt.sub',%s,true)", (uid or "",))
+        # What the Data API sets from a verified token. The image's older auth.uid() reads claim.sub only.
+        claims = {"role": role} | ({"sub": uid} if uid else {})
+        db.execute("select set_config('request.jwt.claims',%s,true)", (json.dumps(claims),))
+        if url:
+            db.execute("select set_config('request.jwt.claim.sub',%s,true)", (uid or "",))
         cur = db.execute(sql, args)
         return cur.fetchall() if cur.description else cur.rowcount
 
@@ -264,6 +287,78 @@ for t in (
     "ai_usage",
 ):
     denied("anon " + t, "anon", None, f"select * from {t}", why="permission denied")
+
+
+# rights: exactly these, whatever the project grants by default
+def rights(role):
+    tables = db.execute(
+        "select t, p from (select tablename t from pg_tables where schemaname='public') x,"
+        " unnest(array['SELECT','INSERT','UPDATE','DELETE','TRUNCATE','REFERENCES','TRIGGER']) p"
+        " where has_table_privilege(%s, 'public.'||t, p)",
+        (role,),
+    ).fetchall()
+    columns = db.execute(
+        "select c.table_name||'.'||c.column_name, p from information_schema.columns c,"
+        " unnest(array['INSERT','UPDATE']) p where c.table_schema='public' and c.table_name='profiles'"
+        " and has_column_privilege(%s, 'public.profiles', c.column_name, p)",
+        (role,),
+    ).fetchall()
+    functions = db.execute(
+        "select proname, 'EXECUTE' from pg_proc where pronamespace='public'::regnamespace"
+        " and has_function_privilege(%s, oid, 'EXECUTE')",
+        (role,),
+    ).fetchall()
+    return sorted(f"{name} {p}" for name, p in tables + columns + functions)
+
+
+check("anon rights", rights("anon"), [])
+check(
+    "authenticated rights",
+    rights("authenticated"),
+    sorted(
+        [
+            "profiles SELECT",
+            "profiles.id INSERT",
+            "profiles.display_name INSERT",
+            "profiles.display_name UPDATE",
+            "review_items SELECT",
+            "test_results SELECT",
+            "test_results INSERT",
+            "writing_submissions SELECT",
+            "retest_items SELECT",
+            "retest_items INSERT",
+            "retest_items DELETE",
+            "talk_sessions SELECT",
+            "content_max_level EXECUTE",
+            "complete_onboarding EXECUTE",
+            "set_level EXECUTE",
+            "put_reviews EXECUTE",
+            "save_items EXECUTE",
+        ]
+    ),
+)
+# daily clean-up (0002): the job exists, and pg_cron really runs it
+if has_cron:
+    job = "select schedule, command, active from cron.job where jobname='purge-expired-talks'"
+    command = "select public.purge_expired_talks()"
+    check("daily clean-up scheduled", db.execute(job).fetchall(), [("0 3 * * *", command, True)])
+    s("insert into talk_sessions(user_id,level,started_at) values(%s,2,now()-interval '8 days')", (A,))
+    old = "select count(*) from talk_sessions where started_at < now() - interval '7 days'"
+    reschedule = "select cron.schedule('purge-expired-talks', %s, %s)"
+    db.execute(reschedule, ("1 seconds", command))
+    for _ in range(60):
+        if db.execute(old).fetchone()[0] == 0:
+            break
+        time.sleep(0.5)
+    db.execute(reschedule, ("0 3 * * *", command))
+    check("the job deletes an old talk", db.execute(old).fetchone()[0], 0)
+    check(
+        "no cron for learners",
+        db.execute(
+            "select has_schema_privilege('anon','cron','usage'), has_schema_privilege('authenticated','cron','usage')"
+        ).fetchone(),
+        (False, False),
+    )
 # deletion
 db.execute("delete from auth.users where id=%s", (A,))
 left = {
@@ -280,7 +375,8 @@ check(
     [],
 )
 db.close()
-srv.cleanup()
-tmp.cleanup()
+if not url:
+    srv.cleanup()
+    tmp.cleanup()
 print("FAILED" if fails else "ALL PASSED", fails)
 sys.exit(bool(fails))

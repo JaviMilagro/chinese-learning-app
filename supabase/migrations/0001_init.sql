@@ -1,7 +1,5 @@
--- Database contract for the app (docs/architecture.md, Data).
---
--- Phase 2: the Platform agent MOVES this file to supabase/migrations/0001_init.sql (it is not copied: one source).
--- After that, a schema change is a new migration, written only by Platform.
+-- Database contract for the app (docs/architecture.md, Data). A schema change is a new migration, written only by
+-- Platform.
 --
 -- What the server enforces: each learner sees and changes only their own rows; levels unlock only through a passed
 -- full mock; a mock result can only be written by the backend. Words, characters, clips and exam items are static
@@ -127,6 +125,8 @@ grant select on public.review_items to authenticated;
 -- New items must be within the unlocked levels; items the learner already has (saved ones too) are always accepted.
 -- Offline writes are replayed later: a row based on an older review than the stored one is skipped, so a phone that
 -- was offline never overwrites a newer review from another device. Returns how many rows were stored.
+-- Accepted limits, only when a phone clock is wrong by a lot: a review made before the clock is corrected back can
+-- hide the next one, and a late upload from a phone running ahead can overwrite a newer review.
 create function public.put_reviews(p_items jsonb) returns integer
 language plpgsql security definer set search_path = ''
 as $$

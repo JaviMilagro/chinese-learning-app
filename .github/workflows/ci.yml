@@ -86,6 +86,16 @@ jobs:
   database:
     runs-on: ubuntu-24.04
     timeout-minutes: 10
+    services:
+      # Supabase's own Postgres, with its roles, auth schema and pg_cron. Throwaway: the password is not a secret.
+      supabase:
+        image: supabase/postgres:17.12.0.012@sha256:407e2a430da86b95e9bd135dc2fab113265a6074d9c64b20e4f098829c98f626
+        env:
+          POSTGRES_PASSWORD: postgres
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -h localhost -U postgres" --health-interval 5s --health-retries 30
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -94,7 +104,11 @@ jobs:
         with:
           enable-cache: false
       # pgserver has no wheels past Python 3.12. --exclude-newer freezes the indirect packages.
-      - run: >-
+      # Once on Supabase's image, then on plain Postgres with stand_in.sql, the way it runs on a machine without Docker.
+      - run: &database_test >-
           uv run --no-project --python 3.12 --exclude-newer 2026-12-24T00:00:00Z
           --with pgserver==0.1.4 --with "psycopg[binary]==3.3.11"
-          docs/contracts/schema_test.py
+          supabase/tests/schema_test.py
+        env:
+          SUPABASE_TEST_DB_URL: postgresql://postgres:postgres@localhost:5432/postgres
+      - run: *database_test

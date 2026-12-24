@@ -1,6 +1,6 @@
 # Content contract
 
-Everything the learner studies is a static file shipped with the app: words, characters, clips, topics, quiz and exam items, audio. The database holds only what a learner did (`schema.sql`).
+Everything the learner studies is a static file shipped with the app: words, characters, clips, topics, quiz and exam items, audio. The database holds only what a learner did (`supabase/migrations/`).
 
 Owner: the Content agent. The shape of every file is its JSON Schema in `shared/schemas/` (quiz and exam files get theirs with the Test items work), which is the source: the TypeScript types are generated from it and `scripts/content_check.py` validates against it. This page keeps only the rules.
 

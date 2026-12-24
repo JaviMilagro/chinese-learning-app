@@ -16,7 +16,7 @@ Nothing here is built yet. This is the plan the designs and the first code shoul
 
 **Content is static files; the database holds only what a learner did.** Words, characters, clips, topics, quiz and exam items and audio ship with the app (`docs/contracts/content.md`), so practice works offline.
 
-The database (`docs/contracts/schema.sql`) has one row set per learner:
+The database (`supabase/migrations/`) has one row set per learner:
 
 - `profiles`: display name, current level, highest unlocked level. From Google we store the name only; the email stays in Supabase Auth for login.
 - `review_items`: one row per word, character or clip, with the state from `docs/srs.md` and where it came from (`level`, `saved_from_talk`, `saved_from_test`).
