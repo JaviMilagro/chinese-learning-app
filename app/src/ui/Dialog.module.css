@@ -1,0 +1,147 @@
+/* The dialog is the whole screen and draws the scrim itself: older browsers do
+   not hand the theme's colours to ::backdrop. */
+.scrim {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  max-width: 100%;
+  height: 100%;
+  max-height: 100%;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  border: 0;
+  background: color-mix(in srgb, var(--text) 42%, transparent);
+  color: var(--text);
+}
+
+.scrim[open] {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+}
+
+.scrim::backdrop {
+  background: transparent;
+}
+
+/* The page behind does not scroll. */
+:global(html):has(.scrim[open]) {
+  overflow: hidden;
+}
+
+/* The head and the foot stay; the body scrolls, also above a phone's keyboard.
+   On a very short screen the whole panel does. */
+.sheet,
+.card {
+  overflow-wrap: anywhere;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  background: var(--card);
+  box-shadow: var(--shadow-float);
+}
+
+.sheet > *,
+.card > *,
+.body > * {
+  flex-shrink: 0;
+}
+
+/* The margin leaves room for a focus ring. */
+.sheet > .body,
+.card > .body {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  flex-shrink: 1;
+  gap: 12px;
+  min-height: var(--tap);
+  margin: -4px -6px;
+  padding: 4px 6px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+/* Room for a list that opens inside. */
+.sheet > .body:has([data-popup]) {
+  min-height: min(320px, 45dvh);
+}
+
+.working {
+  margin: 0;
+  font-size: 13px;
+  text-align: center;
+}
+
+/* Takes no room until there is something to say. */
+.working:empty {
+  position: absolute;
+}
+
+.sheet {
+  width: 100%;
+  max-width: 430px;
+  max-height: 82dvh;
+  padding: 16px 18px 26px;
+  border-radius: var(--radius-card) var(--radius-card) 0 0;
+}
+
+.card {
+  width: calc(100% - 32px);
+  max-width: 398px;
+  max-height: calc(100dvh - 32px);
+  margin-bottom: 16px;
+  padding: 20px;
+  border-radius: var(--radius-card);
+}
+
+.head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.title {
+  min-width: 0;
+  margin: 0;
+  overflow-wrap: anywhere;
+  font-family: var(--font-title);
+  font-size: 19px;
+  font-weight: 600;
+}
+
+/* Over the shared icon button, in whichever order the two load. */
+button.close {
+  margin: -6px -8px -6px 0;
+  border-radius: var(--radius-card);
+  background: var(--page);
+  color: var(--text);
+}
+
+/* Side by side, or one under the other when they do not fit. */
+.answers {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(140px, 100%), 1fr));
+  gap: 10px;
+}
+
+/* A field a screen puts in is no wider than the panel. */
+.sheet input,
+.card input {
+  max-width: 100%;
+  min-height: var(--tap);
+}
+
+/* In a Windows contrast theme only a border shows where a panel ends. */
+@media (forced-colors: active) {
+  .sheet,
+  .card,
+  button.close {
+    border: 1px solid CanvasText;
+  }
+}

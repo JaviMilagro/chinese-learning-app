@@ -22,12 +22,12 @@ def local_database(directory: str) -> tuple[Any, str]:
 
 
 def migrate(db: psycopg.Connection) -> bool:
-    """Applies the migrations in order. Returns whether the server has pg_cron, without which its job is left out."""
+    """Applies the migrations in order. Returns whether the server has pg_cron. Without it, stand_in.sql's tables
+    take its place and no job ever runs."""
     has_cron = bool(db.execute("select 1 from pg_available_extensions where name='pg_cron'").fetchone())
     for migration in sorted((here.parent / "migrations").glob("*.sql")):
         sql = migration.read_text(encoding="utf-8")
-        if "create extension if not exists pg_cron" in sql and not has_cron:
-            print("SKIP", migration.name, "(no pg_cron on this server; CI tests it on Supabase's image)")
-            continue
+        if not has_cron:
+            sql = sql.replace("create extension if not exists pg_cron with schema pg_catalog;", "")
         db.execute(sql)
     return has_cron

@@ -381,6 +381,77 @@ as $$
    where user_id = p_user and feature = p_feature and used_on = p_day and p_units > 0
 $$;
 
+-- For supabase/check_project.py, which compares a real project with supabase/access_rules.txt: what anon and
+-- authenticated may do with everything in public, and the constraints and triggers that keep it right. service_role is the server, and its default rights differ between
+-- projects, so it is left out, as are sequences and whatever an extension or the project's own event triggers add.
+-- "|" ends the name of a thing, and what follows is what is said about it.
+create function public.access_report() returns setof text
+language sql stable security definer set search_path = ''
+as $$
+  with rel as (
+    select c.oid, c.relname, c.relkind, c.relrowsecurity, c.reloptions from pg_catalog.pg_class c
+     where c.relnamespace = 'public'::regnamespace and c.relkind in ('r', 'p', 'v', 'm', 'f')
+       and not exists (select 1 from pg_catalog.pg_depend d where d.objid = c.oid and d.deptype = 'e')
+  ), fn as (
+    select p.oid, p.proname || '(' || pg_catalog.pg_get_function_identity_arguments(p.oid) || ')' as name,
+           p.prosecdef, p.proconfig, p.prosrc
+      from pg_catalog.pg_proc p
+     where p.pronamespace = 'public'::regnamespace and p.prorettype <> 'pg_catalog.event_trigger'::regtype
+       and not exists (select 1 from pg_catalog.pg_depend d where d.objid = p.oid and d.deptype = 'e')
+  ), api(role) as (values ('anon'), ('authenticated'))
+  select line from (
+    -- A table's line also says which column holds the user, taken from its reference to auth.users.
+    select format('table %s | row security %s, rows of a user by %s', relname,
+                  case when relrowsecurity then 'on' else 'off' end,
+                  coalesce((select a.attname from pg_catalog.pg_constraint k
+                              join pg_catalog.pg_attribute a on a.attrelid = k.conrelid and a.attnum = k.conkey[1]
+                             where k.conrelid = rel.oid and k.contype = 'f' and k.confrelid = 'auth.users'::regclass
+                             limit 1), 'nothing'))
+      from rel where relkind in ('r', 'p')
+    union all
+    select format('view %s | %s', relname, coalesce(array_to_string(reloptions, ', '), 'no options'))
+      from rel where relkind not in ('r', 'p')
+    union all
+    select format('policy on %s "%s" | %s %s to %s using %s check %s', tablename, policyname, permissive, cmd,
+                  array_to_string(roles, ', '), regexp_replace(coalesce(qual, '-'), '\s+', ' ', 'g'),
+                  regexp_replace(coalesce(with_check, '-'), '\s+', ' ', 'g'))
+      from pg_catalog.pg_policies where schemaname = 'public'
+    union all
+    -- Keys, checks and what a delete takes with it. NOT NULL is left out: only newer Postgres lists it here.
+    select format('constraint on %s "%s" | %s', relname, k.conname,
+                  regexp_replace(pg_catalog.pg_get_constraintdef(k.oid), '\s+', ' ', 'g'))
+      from rel join pg_catalog.pg_constraint k on k.conrelid = rel.oid where k.contype <> 'n'
+    union all
+    select format('trigger on %s "%s" | enabled %s, %s', relname, t.tgname, t.tgenabled,
+                  regexp_replace(pg_catalog.pg_get_triggerdef(t.oid), '\s+', ' ', 'g'))
+      from rel join pg_catalog.pg_trigger t on t.tgrelid = rel.oid where not t.tgisinternal
+    union all
+    select distinct format('extension %s has objects in public', e.extname)
+      from pg_catalog.pg_depend d join pg_catalog.pg_extension e on e.oid = d.refobjid
+     where d.refclassid = 'pg_catalog.pg_extension'::regclass and d.deptype = 'e'
+       and (pg_catalog.pg_identify_object(d.classid, d.objid, 0)).schema = 'public'
+    union all
+    select format('%s may create in schema public', role) from api where has_schema_privilege(role, 'public', 'CREATE')
+    union all
+    select format('%s may %s %s', role, p, relname)
+      from rel, api, unnest(array['SELECT', 'INSERT', 'UPDATE', 'DELETE', 'TRUNCATE', 'REFERENCES', 'TRIGGER']) p
+     where has_table_privilege(role, rel.oid, p)
+    union all
+    select format('%s may %s %s.%s', role, p, relname, a.attname)
+      from rel
+      join pg_catalog.pg_attribute a on a.attrelid = rel.oid and a.attnum > 0 and not a.attisdropped,
+           api, unnest(array['SELECT', 'INSERT', 'UPDATE', 'REFERENCES']) p
+     where has_column_privilege(role, rel.oid, a.attnum, p) and not has_table_privilege(role, rel.oid, p)
+    union all
+    select format('function %s | %s, %s, body %s', name, case when prosecdef then 'definer' else 'invoker' end,
+                  coalesce(array_to_string(proconfig, ', '), 'no settings'), md5(replace(prosrc, chr(13), '')))
+      from fn
+    union all
+    select format('%s may run %s', role, name) from fn, api where has_function_privilege(role, fn.oid, 'EXECUTE')
+  ) report(line)
+  order by line collate "C"
+$$;
+
 -- ---------------------------------------------------------------------------------------------------------------
 -- Who may call what. Postgres lets everyone execute new functions, so take that away first.
 -- ---------------------------------------------------------------------------------------------------------------
@@ -398,3 +469,4 @@ grant execute on function public.reserve_ai(uuid, text, integer, integer) to ser
 grant execute on function public.return_ai(uuid, text, integer, date) to service_role;
 -- The backend checks a level against the content too; a new project may not grant this by default.
 grant execute on function public.content_max_level() to service_role;
+grant execute on function public.access_report() to service_role;

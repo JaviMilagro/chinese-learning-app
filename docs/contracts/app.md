@@ -64,6 +64,10 @@ The only code that talks to Supabase or the backend. App core writes them; a fea
 
 App core builds a component when two features need it. Before the pilot: `ScreenHeader`, `ProgressHeader`, `LevelPicker`, `LevelBadge`, `SegmentedTabs`, `SearchField`, `EmptyState`, `AudioButton`, `WordRow`, `RatingBar`, `RatingPill`, `StatusTag`, `QuizOption`, `Toast`, `Sheet`, `ConfirmDialog`, `Disclosure`, `SectionBackground`, `Button`.
 
+`QuizOption` says the result of a marked question to a screen reader, once, so no screen does; the screen marks the right option and the one picked.
+
+A screen shows no toast while a `Sheet` or `ConfirmDialog` is open, as it would be neither seen nor heard. A `ConfirmDialog` whose action takes time is shown as `busy` until it ends.
+
 Built later by the first feature that needs it, inside `ui/` through an App core review:
 
 | Component | Builder | Next user |

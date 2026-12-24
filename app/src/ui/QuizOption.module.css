@@ -1,0 +1,90 @@
+.option {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  width: 100%;
+  min-height: 54px;
+  padding: 10px 14px;
+  border: 1.5px solid var(--line);
+  border-radius: var(--radius-medium);
+  background: var(--card);
+  box-shadow: var(--shadow-control);
+  text-align: left;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+}
+
+.option[aria-disabled="true"] {
+  cursor: default;
+}
+
+.option[aria-pressed="true"] {
+  border-width: 3px;
+  border-color: var(--action);
+}
+
+.option[data-mark] {
+  border-color: var(--tone-border);
+  background: var(--tone-background);
+}
+
+.letter {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  min-width: 2.2em;
+  min-height: 2.2em;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--accent) 10%, var(--card));
+  color: var(--accent-text);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.option[data-mark] .letter {
+  background: var(--tone-border);
+  color: var(--card);
+}
+
+.body {
+  display: flex;
+  flex: 1 1 6em;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+}
+
+.pinyin {
+  font-size: 11.5px;
+  font-weight: 500;
+  color: var(--accent-text);
+}
+
+.chinese {
+  font-family: var(--font-chinese);
+  font-size: 20px;
+  font-weight: 600;
+}
+
+.text {
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.meta {
+  font-size: 12px;
+  color: var(--secondary-text);
+}
+
+/* A sign and a word, so that colour is not the only one. */
+.mark {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--tone-text);
+}
+
+.said {
+  composes: unseen from "./shared.module.css";
+}

@@ -1,11 +1,24 @@
 // The shared components in their states, at /showcase.html on the development
-// server: Vocabulary, ?writing, and ?long for the longest texts.
+// server: Vocabulary, ?writing, ?parts, ?dialogs, and ?long and ?parts-long for the longest texts.
 
 import { StrictMode, useState, type ReactNode } from "react";
 import { createRoot } from "react-dom/client";
 import { writeTheme } from "../lib/theme";
+import { lockHint } from "../lib/format";
 import "../ui/base";
+import { AudioButton } from "../ui/AudioButton";
+import { LevelBadge } from "../ui/LevelBadge";
+import { LevelPicker } from "../ui/LevelPicker";
+import { QuizOption } from "../ui/QuizOption";
+import { RatingBar } from "../ui/RatingBar";
+import { RatingPill } from "../ui/RatingPill";
+import { StatusTag } from "../ui/StatusTag";
+import { WordRow } from "../ui/WordRow";
 import { Button } from "../ui/Button";
+import { ConfirmDialog } from "../ui/ConfirmDialog";
+import { Disclosure } from "../ui/Disclosure";
+import { Sheet } from "../ui/Sheet";
+import { useToast } from "../ui/Toast";
 import { EmptyState } from "../ui/EmptyState";
 import { ProgressHeader } from "../ui/ProgressHeader";
 import { ScreenHeader } from "../ui/ScreenHeader";
@@ -122,10 +135,293 @@ function Long() {
   );
 }
 
+// A second of silence, so that the audio buttons have something to play.
+const SOUND = `data:audio/wav;base64,${btoa(
+  "RIFF$\x1f\x00\x00WAVEfmt \x10\x00\x00\x00\x01\x00\x01\x00@\x1f\x00\x00@\x1f\x00\x00\x01\x00\x08\x00data\x00\x1f\x00\x00" +
+    "\x80".repeat(7936),
+)}`;
+
+const ANSWERS = [
+  { letter: "A", text: "学习", pinyin: "xuéxí", meta: "to study" },
+  { letter: "B", text: "休息", pinyin: "xiūxi", meta: "to rest" },
+  { letter: "C", text: "喜欢", pinyin: "xǐhuan", meta: "to like" },
+];
+
+function Parts({ long = false }) {
+  const [level, setLevel] = useState(2);
+  const [picked, setPicked] = useState<string>();
+  const [locked, setLocked] = useState<number>();
+  const word = long ? "不好意思不好意思不好意思" : "学习";
+  const meaning = long ? `${WORD}; to study` : "to study; to learn";
+  return (
+    <SectionBackground section="vocabulary">
+      <ScreenHeader
+        title="Words"
+        backLabel="Back"
+        onBack={nothing}
+        trailing={
+          <LevelPicker
+            highestUnlockedLevel={2}
+            value={level}
+            onChange={setLevel}
+            onLocked={setLocked}
+          />
+        }
+      />
+      {locked && <p role="status">{lockHint(locked, 2)}</p>}
+      <WordRow
+        word={word}
+        pinyin="xuéxí"
+        meanings={meaning.split("; ")}
+        badge={<LevelBadge level={7} />}
+        onOpen={nothing}
+        trailing={
+          <>
+            <StatusTag status="mistake" />
+            <AudioButton compact src={SOUND} label={word} />
+          </>
+        }
+      />
+      <WordRow
+        word={word}
+        pinyin="xuéxí"
+        meanings={meaning.split("; ")}
+        trailing={<RatingPill rating="hard" days={long ? 999 : 1} />}
+      />
+      <AudioButton src={SOUND} label={word} />
+      <AudioButton slow src="/missing.mp3" label={word} />
+      <AudioButton slow compact src={SOUND} label={word} />
+      {(["new", "learning", "due", "mastered"] as const).map((status) => (
+        <StatusTag key={status} status={status} />
+      ))}
+      {ANSWERS.map(({ letter, text, pinyin, meta }) => (
+        <QuizOption
+          key={letter}
+          letter={letter}
+          text={long ? word : text}
+          chinese
+          pinyin={pinyin}
+          meta={picked && (long ? meaning : meta)}
+          chosen={picked === letter}
+          mark={
+            picked && (letter === "A" || letter === picked)
+              ? letter === "A"
+                ? "correct"
+                : "wrong"
+              : undefined
+          }
+          onPick={
+            picked
+              ? undefined
+              : () => {
+                  setPicked(letter);
+                }
+          }
+        />
+      ))}
+      <RatingBar
+        days={{ again: 1, hard: 2, good: 6, easy: long ? 999 : 15 }}
+        onRate={nothing}
+      />
+    </SectionBackground>
+  );
+}
+
+function Dialogs() {
+  const [shown, setShown] = useState<"sheet" | "delete">();
+  const [level, setLevel] = useState(2);
+  const [typed, setTyped] = useState("");
+  const [toast, say] = useToast();
+  const close = () => {
+    setShown(undefined);
+  };
+  return (
+    <SectionBackground section="vocabulary">
+      <ScreenHeader title="Profile" backLabel="Back" onBack={nothing} />
+      {toast}
+      <Button
+        onClick={() => {
+          setShown("sheet");
+        }}
+      >
+        Choose a topic
+      </Button>
+      <Button
+        variant="secondary"
+        onClick={() => {
+          setShown("delete");
+        }}
+      >
+        Delete account
+      </Button>
+      <Button
+        variant="secondary"
+        onClick={() => {
+          say("Added to review · due tomorrow");
+        }}
+      >
+        Add to review
+      </Button>
+      <Disclosure label="View breakdown" count={3}>
+        <p>Listening 72 of 100</p>
+        <p>Reading 64 of 100</p>
+      </Disclosure>
+      {shown === "sheet" && (
+        <Sheet title="Pick a topic" onClose={close}>
+          <LevelPicker
+            highestUnlockedLevel={2}
+            value={level}
+            onChange={setLevel}
+            onLocked={nothing}
+          />
+          {Array.from({ length: 12 }, (_, i) => (
+            <Button key={i} variant="secondary" onClick={close}>
+              {`Topic ${String(i + 1)}`}
+            </Button>
+          ))}
+        </Sheet>
+      )}
+      {shown === "delete" && (
+        <ConfirmDialog
+          title="Delete your account?"
+          confirmLabel="Delete forever"
+          danger
+          confirmDisabled={typed !== "DELETE"}
+          onConfirm={close}
+          onCancel={close}
+        >
+          <p>This removes your progress and saved words. {WORD}</p>
+          <label style={{ display: "flex", flexDirection: "column", gap: 8 }}>
+            Type DELETE to confirm
+            <input
+              value={typed}
+              onChange={(event) => {
+                setTyped(event.target.value);
+              }}
+            />
+          </label>
+        </ConfirmDialog>
+      )}
+    </SectionBackground>
+  );
+}
+
+// A sign-out where a phone has it, near the bottom, whose action never ends.
+function Leave() {
+  const [asked, setAsked] = useState(false);
+  const [busy, setBusy] = useState(false);
+  return (
+    <SectionBackground section="vocabulary">
+      <ScreenHeader title="Profile" backLabel="Back" onBack={nothing} />
+      <div
+        style={{
+          position: "fixed",
+          right: 20,
+          bottom: 36,
+          left: 20,
+          // The button takes the whole width.
+          display: "flex",
+          flexDirection: "column",
+        }}
+      >
+        <Button
+          variant="secondary"
+          onClick={() => {
+            setAsked(true);
+          }}
+        >
+          Leave
+        </Button>
+      </div>
+      {asked && (
+        <ConfirmDialog
+          title="Sign out?"
+          confirmLabel="Sign out"
+          danger
+          busy={busy}
+          onConfirm={() => {
+            setBusy(true);
+          }}
+          onCancel={() => {
+            setAsked(false);
+          }}
+        >
+          <p>Your progress stays.</p>
+        </ConfirmDialog>
+      )}
+    </SectionBackground>
+  );
+}
+
+// A sheet with nothing in it but the picker, in a labelled group, and a
+// confirm whose action never ends.
+function Short() {
+  const [open, setOpen] = useState(false);
+  const [asked, setAsked] = useState(false);
+  const [busy, setBusy] = useState(false);
+  return (
+    <SectionBackground section="vocabulary">
+      <Button
+        onClick={() => {
+          setOpen(true);
+        }}
+      >
+        Settings
+      </Button>
+      {open && (
+        <Sheet
+          title="Settings"
+          onClose={() => {
+            setOpen(false);
+          }}
+        >
+          <section>
+            <h3>Level</h3>
+            <LevelPicker
+              highestUnlockedLevel={2}
+              value={2}
+              onChange={nothing}
+              onLocked={nothing}
+            />
+          </section>
+          <Button
+            variant="secondary"
+            onClick={() => {
+              setAsked(true);
+            }}
+          >
+            Reset
+          </Button>
+          {asked && (
+            <ConfirmDialog
+              title="Reset?"
+              confirmLabel="Yes, reset"
+              busy={busy}
+              onConfirm={() => {
+                setBusy(true);
+              }}
+              onCancel={() => {
+                setAsked(false);
+              }}
+            >
+              <p>Your settings go.</p>
+            </ConfirmDialog>
+          )}
+        </Sheet>
+      )}
+    </SectionBackground>
+  );
+}
+
 const PAGES: Record<string, () => ReactNode> = {
+  "?short": Short,
+  "?leave": Leave,
   "": Vocabulary,
   "?writing": Writing,
   "?long": Long,
+  "?parts": () => <Parts />,
+  "?parts-long": () => <Parts long />,
+  "?dialogs": Dialogs,
 };
 
 writeTheme(document.documentElement);

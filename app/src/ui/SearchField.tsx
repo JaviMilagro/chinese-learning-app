@@ -1,4 +1,5 @@
 import { useRef } from "react";
+import { CloseButton } from "./CloseButton";
 import styles from "./SearchField.module.css";
 
 export function SearchField({
@@ -33,19 +34,13 @@ export function SearchField({
         }}
       />
       {value && (
-        <button
-          type="button"
-          className={styles.clear}
-          aria-label="Clear search"
+        <CloseButton
+          label="Clear search"
           onClick={() => {
             onChange("");
             input.current?.focus();
           }}
-        >
-          <svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24">
-            <path d="M6 6l12 12M18 6L6 18" />
-          </svg>
-        </button>
+        />
       )}
     </div>
   );

@@ -1,0 +1,28 @@
+.toast {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 2px 4px 2px 12px;
+  border: 1px solid color-mix(in srgb, var(--accent) 25%, var(--card));
+  border-radius: var(--radius-medium);
+  background: var(--card);
+  box-shadow: var(--shadow-control);
+  font-size: 12.5px;
+  line-height: 1.35;
+}
+
+.text {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.dismiss {
+  color: var(--accent-text);
+}
+
+/* Takes no room while there is nothing to say, and is still there to say the
+   next one. */
+.region:empty {
+  position: absolute;
+}

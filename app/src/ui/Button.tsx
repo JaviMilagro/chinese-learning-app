@@ -5,13 +5,17 @@ export function Button({
   variant = "primary",
   type = "button",
   disabled = false,
+  onPress,
   onClick,
   children,
 }: {
   variant?: "primary" | "secondary" | "ghost" | "danger";
   type?: "button" | "submit";
   disabled?: boolean;
-  onClick?: () => void;
+  // A pointer, Enter or Space went down on it.
+  onPress?: () => void;
+  // Given how many clicks in a row this is.
+  onClick?: (clicks: number) => void;
   children: ReactNode;
 }) {
   return (
@@ -20,7 +24,16 @@ export function Button({
       type={type}
       className={`${String(styles.button)} ${String(styles[variant])}`}
       disabled={disabled}
-      onClick={onClick}
+      onPointerDown={onPress}
+      onKeyDown={(event) => {
+        if (event.key !== "Enter" && event.key !== " ") return;
+        // A held key is one press.
+        if (event.repeat) event.preventDefault();
+        else onPress?.();
+      }}
+      onClick={(event) => {
+        onClick?.(event.detail);
+      }}
     >
       {children}
     </button>

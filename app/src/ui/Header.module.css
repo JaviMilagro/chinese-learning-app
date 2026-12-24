@@ -22,12 +22,9 @@
   cursor: pointer;
 }
 
-.back path {
-  fill: none;
-  stroke: currentcolor;
+.chevron {
+  composes: lineIcon from "./shared.module.css";
   stroke-width: 2.2;
-  stroke-linecap: round;
-  stroke-linejoin: round;
 }
 
 /* At least its longest word wide, and never wider than the header. */
