@@ -5,7 +5,8 @@
   "file": "hsk1.json",
   "entries": 300,
   "cumulativeEntries": 300,
-  "officialCumulativeWords": 300
+  "officialCumulativeWords": 300,
+  "handwritingCharacters": 100
  },
  {
   "level": 2,
@@ -13,7 +14,8 @@
   "file": "hsk2.json",
   "entries": 197,
   "cumulativeEntries": 497,
-  "officialCumulativeWords": 504
+  "officialCumulativeWords": 504,
+  "handwritingCharacters": 100
  },
  {
   "level": 3,
@@ -21,7 +23,8 @@
   "file": "hsk3.json",
   "entries": 496,
   "cumulativeEntries": 993,
-  "officialCumulativeWords": 1011
+  "officialCumulativeWords": 1011,
+  "handwritingCharacters": 150
  },
  {
   "level": 4,
@@ -29,7 +32,8 @@
   "file": "hsk4.json",
   "entries": 996,
   "cumulativeEntries": 1989,
-  "officialCumulativeWords": 2030
+  "officialCumulativeWords": 2030,
+  "handwritingCharacters": 150
  },
  {
   "level": 5,
@@ -37,7 +41,8 @@
   "file": "hsk5.json",
   "entries": 1588,
   "cumulativeEntries": 3577,
-  "officialCumulativeWords": 3668
+  "officialCumulativeWords": 3668,
+  "handwritingCharacters": 150
  },
  {
   "level": 6,
@@ -45,7 +50,8 @@
   "file": "hsk6.json",
   "entries": 1788,
   "cumulativeEntries": 5365,
-  "officialCumulativeWords": 5483
+  "officialCumulativeWords": 5483,
+  "handwritingCharacters": 150
  },
  {
   "level": 7,
@@ -53,6 +59,7 @@
   "file": "hsk7-9.json",
   "entries": 5575,
   "cumulativeEntries": 10940,
-  "officialCumulativeWords": 11105
+  "officialCumulativeWords": 11105,
+  "handwritingCharacters": 500
  }
 ]

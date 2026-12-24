@@ -38,7 +38,7 @@ var LEVELS = [
 ];
 ```
 
-The sample learner is at **HSK 3 with `highest_unlocked_level` 3** (`docs/architecture.md`, `docs/account.md`). Pickers show HSK 1–3 as selectable, and HSK 4 and above as locked ("Pass the HSK 3 mock to unlock"); a locked level may offer a read-only preview where the section has one. Never write the level as the text `'7-9'`.
+The sample learner is at **HSK 3 with `highest_unlocked_level` 3** (`docs/architecture.md`, `docs/account.md`). Pickers show HSK 1–3 as selectable, and HSK 4 and above as coming later (`docs/contracts/app.md`, Levels); a level may offer a read-only preview where the section has one. Never write the level as the text `'7-9'`.
 
 The prototype has no shared imports, so copies of this list are allowed for now, but they must be **identical** to the block above. The real app will have one `levels` module (`docs/code-standards.md`).
 

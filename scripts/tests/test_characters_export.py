@@ -214,8 +214,8 @@ def test_a_group_holds_every_card_that_visibly_has_the_component() -> None:
     # written as one unit (content.md), so what they decompose into does not count
     lines = W.lines(C.REVIEWED / "groups.txt")
     whole = {line.split()[1] for line in lines if line.startswith("! ")}
-    known["复"] = "日夂"  # the extract reads the strokes on top as 亻
-    known["丢"] = "丿去"  # and this one as 王 over 厶
+    # where the extract misreads a character
+    known.update({f[1]: f[2] for f in (line.split() for line in lines) if f[0] == "%"})
     for component, has in members.items():
         forms = {"心", "忄"} if component == "心" else {component}
         # a card whose own decomposition names the component is in the group
