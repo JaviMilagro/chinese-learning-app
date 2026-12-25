@@ -39,6 +39,7 @@ function worker(
     {
       URL,
       Response,
+      AbortSignal,
       crypto: { randomUUID: () => "new" },
       fetch: (path: string, options?: { cache: string }) => {
         asked.push(`${path} ${options?.cache ?? ""}`);

@@ -653,6 +653,40 @@ test("a clip fetched ahead plays without a connection, in parts too", async () =
   }
 });
 
+test("a clip that never answers is given up, and the button says so", async () => {
+  let asked = 0;
+  let dropped = 0;
+  instead = (request, response) => {
+    if (!request.url?.startsWith("/audio/")) return false;
+    asked += 1;
+    response.on("close", () => {
+      dropped += 1;
+    });
+    return true;
+  };
+  const context = await open(profile());
+  const page = await context.newPage();
+  await page.goto("/");
+  await home(page);
+  await stored(page);
+  await expect
+    .poll(() => page.evaluate(() => !!navigator.serviceWorker.controller))
+    .toBe(true);
+  await page.getByRole("link", { name: /Vocabulary/ }).click();
+  await vocabulary(page);
+  const button = page.getByRole("button", { name: /^Play / }).first();
+  await button.click();
+  await expect.poll(() => asked).toBeGreaterThan(0);
+  // The worker's 30 seconds, and nothing before them.
+  await expect(button).toHaveAttribute("aria-pressed", "true");
+  await expect(button).toHaveAccessibleName(/could not play/, {
+    timeout: 40_000,
+  });
+  await expect(button).toHaveAttribute("aria-pressed", "false");
+  await expect.poll(() => dropped).toBe(asked);
+  await context.close();
+});
+
 test("with no room to keep a clip, it still plays", async () => {
   const context = await open(profile());
   const page = await context.newPage();

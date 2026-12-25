@@ -36,7 +36,9 @@
   color: var(--secondary-text);
 }
 
+/* The space before the dot is a margin, so that a line never starts with it. */
 .name {
+  margin-right: 0.3em;
   flex: 1 1 4em;
   min-width: 0;
   max-width: max-content;

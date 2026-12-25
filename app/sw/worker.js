@@ -162,6 +162,10 @@ function part(body, type, range) {
     : new Response(body.slice(start, end + 1), { status: 206, headers });
 }
 
+// As long as the page waits for a clip it fetches ahead (lib/audio). Without
+// it, one that never answers keeps its connection, and says it is playing.
+const CLIP_LIMIT_MS = 30_000;
+
 // A recorded clip is kept from its first use (docs/contracts/app.md, Recorded
 // audio): the whole of it, whichever part was asked for.
 /** @param {Request} request */
@@ -170,7 +174,10 @@ async function clip(request) {
   const cache = await caches.open(CLIPS_CACHE);
   let response = await cache.match(pathname, { ignoreVary: true });
   const stored = response !== undefined;
-  response ??= await fetch(pathname, { cache: "no-cache" });
+  response ??= await fetch(pathname, {
+    cache: "no-cache",
+    signal: AbortSignal.timeout(CLIP_LIMIT_MS),
+  });
   const type = response.headers.get("content-type") ?? "";
   // The app's page, sent for a clip the server lacks, is never kept as one.
   if (

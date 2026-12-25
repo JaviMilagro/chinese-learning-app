@@ -63,7 +63,6 @@ export function Home() {
                 </span>
                 <bdi className={styles.name}>{name}</bdi>
                 <span>
-                  {" "}
                   · <span lang="zh-Latn">nǐ hǎo</span>
                 </span>
               </>

@@ -66,8 +66,58 @@ const sideways = (page: Page) =>
       document.documentElement.clientWidth,
   );
 
-// The widths and text sizes at which a tile's name broke in two have their own
-// rows: 334, 394 and 430 px sit on a step of the stacking limit.
+// The tiles stack by whether the names fit side by side. Every width of a
+// phone against every text size up to where they always stack: nothing wrong
+// with a word, and no stacking where "Vocabulary" had room.
+test("the tiles stack when a name does not fit, and only then", async ({
+  page,
+}) => {
+  test.setTimeout(300_000);
+  await open(page, 390);
+  const wrong: string[] = [];
+  for (let width = 280; width <= 430; width += 3) {
+    await page.setViewportSize({ width, height: 844 });
+    for (let percent = 100; percent <= 130; percent += 2) {
+      // The sizes follow the width, so each start is from the style sheet's.
+      await page.evaluate(() => {
+        for (const element of document.querySelectorAll<HTMLElement>("body *"))
+          element.style.fontSize = "";
+      });
+      await scaleText(page, percent / 100);
+      const at = `${String(width)} px, ${String(percent)}%`;
+      for (const fault of await faults(page)) wrong.push(`${at}: ${fault}`);
+      const spare = await page.locator("nav ul").evaluate((list) => {
+        const name = Array.from(list.querySelectorAll("span")).find(
+          (span) => span.textContent === "Vocabulary",
+        );
+        if (!name) return null;
+        const range = document.createRange();
+        range.selectNodeContents(name);
+        const stacked =
+          getComputedStyle(list).gridTemplateColumns.split(" ").length === 1;
+        // Side by side, a name has half the list less the gap and the tile's
+        // own 30px.
+        const room = (list.clientWidth - 12) / 2 - 30;
+        return stacked ? room - range.getBoundingClientRect().width : -1;
+      });
+      if (spare === null || spare > 3) wrong.push(`${at}: stacked, with room`);
+    }
+  }
+  expect(wrong).toEqual([]);
+});
+
+test("at 390 px and text 1.1 times the tiles keep their drawings", async ({
+  page,
+}) => {
+  await open(page, 390);
+  await scaleText(page, 1.1);
+  const columns = await page
+    .locator("nav ul")
+    .evaluate((list) => getComputedStyle(list).gridTemplateColumns);
+  expect(columns.split(" ")).toHaveLength(2);
+  await expect(page.locator("nav li svg").first()).toBeVisible();
+});
+
 for (const width of [280, 320, 334, 350, 390, 394, 430])
   for (const times of [1, 1.05, 1.1, 1.3, 2])
     test(`every word of Home is in view at ${String(width)} px, text ${String(times)} times`, async ({
@@ -147,6 +197,28 @@ for (const [width, times] of [
     await expect(name).toBeInViewport({ ratio: 1 });
     expect(await name.evaluate((e) => e.scrollWidth - e.clientWidth)).toBe(0);
   });
+
+test("the dot has a space before it, and never starts a line with one", async ({
+  page,
+}) => {
+  await open(page, 320, "Maya");
+  const gap = () =>
+    page.locator("header p").evaluate((line) => {
+      const [, name, tail] = Array.from(line.children, (part) =>
+        part.getBoundingClientRect(),
+      );
+      if (!name || !tail) return null;
+      return tail.top < name.bottom - 2
+        ? tail.left - name.right
+        : tail.left - line.getBoundingClientRect().left;
+    });
+  expect(await gap()).toBeGreaterThan(2);
+  await doubleText(page);
+  expect(await gap()).toBeCloseTo(0, 0);
+  expect(await page.locator("header p > span").last().textContent()).toBe(
+    "· nǐ hǎo",
+  );
+});
 
 test("the greeting's words stand on one baseline", async ({ page }) => {
   await open(page, 390);
