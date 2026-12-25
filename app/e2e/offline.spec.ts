@@ -278,7 +278,7 @@ test("sign-in links and the server's answers are left alone", async () => {
   }
   const app = await page.goto("/vocabulary?tab=saved");
   expect(app?.fromServiceWorker()).toBe(true);
-  await words(page);
+  await expect(page.getByRole("heading", { name: "Vocabulary" })).toBeVisible();
   await page.evaluate(() => fetch("/rest/v1/profiles"));
   // The words come from the device, maybe before the server has answered.
   await expect
