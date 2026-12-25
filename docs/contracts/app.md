@@ -8,18 +8,18 @@ Each feature exports its routes from `features/<name>/routes.tsx`; App core's `r
 
 These are the only paths another feature may link to. Everything below them is private to its feature.
 
-| Path | Owner | Linked from |
-|---|---|---|
-| `/` | App core | all |
-| `/sign-in`, `/onboarding` | Account | App core's sign-in guard |
-| `/profile`, `/profile/levels`, `/profile/preview` | Account | Home; locked-level notices |
-| `/vocabulary`, `/vocabulary?tab=saved` | Vocabulary | Home; "Saved" confirmations |
-| `/writing`, `/writing/review` | Writing | Home; "Added to Writing" confirmations |
-| `/listening` | Listening | Home |
-| `/test?tab=quiz\|mock\|speaking` | Quizzes | Home; locked-level notices |
-| `/test/mock/:length` | Mock exam | Test Me hub |
-| `/test/speaking` | HSK Speaking | Test Me hub |
-| `/talk` | Talk To Me | Home; HSK Speaking |
+| Path                                              | Owner        | Linked from                            |
+| ------------------------------------------------- | ------------ | -------------------------------------- |
+| `/`                                               | App core     | all                                    |
+| `/sign-in`, `/onboarding`                         | Account      | App core's sign-in guard               |
+| `/profile`, `/profile/levels`, `/profile/preview` | Account      | Home; locked-level notices             |
+| `/vocabulary`, `/vocabulary?tab=saved`            | Vocabulary   | Home; "Saved" confirmations            |
+| `/writing`, `/writing/review`                     | Writing      | Home; "Added to Writing" confirmations |
+| `/listening`                                      | Listening    | Home                                   |
+| `/test?tab=quiz\|mock\|speaking`                  | Quizzes      | Home; locked-level notices             |
+| `/test/mock/:length`                              | Mock exam    | Test Me hub                            |
+| `/test/speaking`                                  | HSK Speaking | Test Me hub                            |
+| `/talk`                                           | Talk To Me   | Home; HSK Speaking                     |
 
 The Test Me hub belongs to Quizzes. Its Mock and Speaking tabs render a component exported by those features and passed in by `routes.tsx`, because features may not import each other.
 
@@ -27,21 +27,21 @@ The Test Me hub belongs to Quizzes. Its Mock and Speaking tabs render a componen
 
 The only code that talks to Supabase or the backend. App core writes them; a feature asks for a new one instead of calling Supabase.
 
-| Function | Does | Used by |
-|---|---|---|
-| `useProfile()` | Name, `hskLevel`, `highestUnlockedLevel`, `onboarded` | all |
-| `setLevel(level)` | Changes the app-wide level | every level picker |
-| `signInWithGoogle()`, `sendSignInLink(email)`, `signInProblem(address)`, `codeFailed(address)` | Sign-in (`data/account.ts`) | Account |
-| `completeOnboarding(name, level)` | Name and first level. Needs a connection; not queued | Account |
-| `countUnsaved()`, `signOut()` | Signs this device out and removes what it kept; ask for the count first | Account |
-| `useRefused()`, `dismissRefused(ids)` | Changes the server refused. The list names each kind once, with one Dismiss for those shown; one that arrives meanwhile is kept | Account |
-| `useReviewItems(kind)` | The learner's items of one kind | Vocabulary, Writing, Listening, Account |
-| `putReviews(items)` | Stores states computed by `lib/srs` | Vocabulary, Writing, Listening |
-| `saveWords(words, from)` | "Save to Vocabulary" | Talk To Me, Quizzes, Mock exam, HSK Speaking |
-| `saveCharacters(chars, from)` | "Add to Writing" | Quizzes, Mock exam |
-| `addToRetest(itemIds)`, `clearRetest(itemId)`, `useRetest()` | The retest list | Quizzes, Mock exam |
-| `saveQuizResult(result)`, `useLatestResult(mode, level)` | Results | Quizzes, Mock exam, Account |
-| `api.*` | Backend calls, generated from OpenAPI | feature that owns the router |
+| Function                                                                                       | Does                                                                                                                            | Used by                                      |
+| ---------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------- |
+| `useProfile()`                                                                                 | Name, `hskLevel`, `highestUnlockedLevel`, `onboarded`                                                                           | all                                          |
+| `setLevel(level)`                                                                              | Changes the app-wide level                                                                                                      | every level picker                           |
+| `signInWithGoogle()`, `sendSignInLink(email)`, `signInProblem(address)`, `codeFailed(address)` | Sign-in (`data/account.ts`)                                                                                                     | Account                                      |
+| `completeOnboarding(name, level)`                                                              | Name and first level. Needs a connection; not queued                                                                            | Account                                      |
+| `countUnsaved()`, `signOut()`                                                                  | Signs this device out and removes what it kept; ask for the count first                                                         | Account                                      |
+| `useRefused()`, `dismissRefused(ids)`                                                          | Changes the server refused. The list names each kind once, with one Dismiss for those shown; one that arrives meanwhile is kept | Account                                      |
+| `useReviewItems(kind)`                                                                         | The learner's items of one kind                                                                                                 | Vocabulary, Writing, Listening, Account      |
+| `putReviews(items)`                                                                            | Stores states computed by `lib/srs`                                                                                             | Vocabulary, Writing, Listening               |
+| `saveWords(words, from)`                                                                       | "Save to Vocabulary"                                                                                                            | Talk To Me, Quizzes, Mock exam, HSK Speaking |
+| `saveCharacters(chars, from)`                                                                  | "Add to Writing"                                                                                                                | Quizzes, Mock exam                           |
+| `addToRetest(itemIds)`, `clearRetest(itemId)`, `useRetest()`                                   | The retest list                                                                                                                 | Quizzes, Mock exam                           |
+| `saveQuizResult(result)`, `useLatestResult(mode, level)`                                       | Results                                                                                                                         | Quizzes, Mock exam, Account                  |
+| `api.*`                                                                                        | Backend calls, generated from OpenAPI                                                                                           | feature that owns the router                 |
 
 **One learner per tree.** `App.tsx` keys the app tree by the signed-in user's id, so it remounts when the user changes: no screen keeps one learner's state for the next. A session that cannot be renewed, offline for example, is still signed in: only signing out, or a refresh token the server refuses, ends it.
 
@@ -57,13 +57,19 @@ The only code that talks to Supabase or the backend. App core writes them; a fea
 
 The build writes a service worker (`app/sw/`); the development server has none. It is registered once a page has loaded, and on that first visit it stores the whole build: the page, the screens, the fonts and the words of HSK 1 to 3 (about 6 MB, all three levels because changing level works offline). It does so all or nothing, so an app that has been stored once opens without a connection; a browser that cannot store it, for lack of room for instance, works online as before.
 
-Never stored or answered by it: recorded clips, stroke data, the word lists above level 3, anything on another host, Supabase included, and a sign-in link or a provider's answer (`/sign-in?...`, or any address with `code` or `error`). It holds nothing of the learner's, so signing out leaves it.
+Never stored or answered by it (clips are kept by a rule of their own, under Recorded audio): stroke data, the word lists above level 3, anything on another host, Supabase included, and a sign-in link or a provider's answer (`/sign-in?...`, or any address with `code` or `error`). It holds nothing of the learner's, so signing out leaves it.
 
 A new version is downloaded in the background while the old one goes on serving, and takes over only once every tab of the app is closed. No page is reloaded and nobody is asked, so an open screen keeps all its files, and the outbox is not touched. A reload of the only tab does not count as closing it. No code may call `skipWaiting`.
 
 ## Recorded audio
 
 A clip's address is `audioUrl(path)` from `lib/audio`, where `path` is what the content file holds. `useAudio()` and `AudioButton` take that address.
+
+A clip is stored on the device from its first use and then plays without a connection. A screen that starts a session calls `prefetchClips(paths)` from `lib/audio` with the session's paths (a `null` is passed over): it fetches them ahead, and does nothing when the browser asks to save data. It never fails; a clip that could not be fetched is fetched when it is played. The stored clips stay across new versions until a clip changes. On the very first visit, a clip used before the app has been stored is not kept, and the development server keeps none.
+
+When a clip cannot be played and the device reports no connection, the app shows "Audio unavailable offline" itself, and the button keeps its failed icon: no section does either. The notice is not seen behind an open sheet or dialog.
+
+`synonymGroups()` from `lib/words` gives the groups of word ids that are never offered as each other's wrong option.
 
 ## Levels
 
@@ -83,12 +89,12 @@ A screen shows no toast while a `Sheet` or `ConfirmDialog` is open, as it would 
 
 Built later by the first feature that needs it, inside `ui/` through an App core review:
 
-| Component | Builder | Next user |
-|---|---|---|
-| `HanziWriterBox` | Writing | Mock exam |
-| `AudioPlayer`, `TranscriptLine`, `useExamPlayback` | Listening | Mock exam, Talk To Me |
-| `RouteButton` | Quizzes | Mock exam |
-| `SectionTimer` | Mock exam | HSK Speaking |
-| `NeuralOrb`, `ConversationFeedback`, `MicDenied` | Talk To Me | HSK Speaking |
+| Component                                          | Builder    | Next user             |
+| -------------------------------------------------- | ---------- | --------------------- |
+| `HanziWriterBox`                                   | Writing    | Mock exam             |
+| `AudioPlayer`, `TranscriptLine`, `useExamPlayback` | Listening  | Mock exam, Talk To Me |
+| `RouteButton`                                      | Quizzes    | Mock exam             |
+| `SectionTimer`                                     | Mock exam  | HSK Speaking          |
+| `NeuralOrb`, `ConversationFeedback`, `MicDenied`   | Talk To Me | HSK Speaking          |
 
 `NeuralOrb` is needed earlier by Home, which uses a still image until Talk To Me delivers it.

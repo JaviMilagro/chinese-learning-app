@@ -1,10 +1,12 @@
 // The service worker: the app opens without a connection
-// (docs/contracts/app.md, Offline start). The build puts VERSION and FILES above
-// this code (sw/build.ts). It never stores or answers anything of the learner's:
-// only the build's own files.
+// (docs/contracts/app.md, Offline start). The build puts VERSION, CLIPS and FILES
+// above this code (sw/build.ts). It never stores or answers anything of the
+// learner's: only the build's own files.
 
 const CACHE = `app-${VERSION}`;
 const PAGE = "/";
+// Changes only when a clip does, so a new version keeps the clips already heard.
+const CLIPS_CACHE = `clips-${CLIPS}`;
 const known = new Set(FILES);
 
 // A server answers a file it does not have with the app's page, and 200. That
@@ -42,7 +44,8 @@ async function install() {
 // waiting until then, since nothing here asks it to hurry.
 async function activate() {
   for (const name of await caches.keys())
-    if (name.startsWith("app-") && name !== CACHE) await caches.delete(name);
+    if (/^(app|clips)-/.test(name) && name !== CACHE && name !== CLIPS_CACHE)
+      await caches.delete(name);
   // The page of the very first visit: its later files come from here too.
   await self.clients.claim();
 }
@@ -70,6 +73,57 @@ async function answer(request, path) {
   return stored ?? fetch(request);
 }
 
+const isClip = (request) => {
+  const url = new URL(request.url);
+  return (
+    request.method === "GET" &&
+    request.mode !== "navigate" &&
+    url.origin === self.location.origin &&
+    url.pathname.startsWith("/audio/") &&
+    !url.search
+  );
+};
+
+// A player asks for a part of a clip, and Safari insists on getting just that.
+function part(body, type, range) {
+  const size = body.byteLength;
+  const headers = { "content-type": type, "accept-ranges": "bytes" };
+  const [, from, to] = /^bytes=(\d*)-(\d*)$/.exec(range ?? "") ?? [];
+  if (!from && !to) return new Response(body, { headers });
+  // "bytes=-500" is the last 500.
+  const start = from ? Number(from) : Math.max(0, size - Number(to));
+  const end = from && to ? Math.min(Number(to), size - 1) : size - 1;
+  headers["content-range"] =
+    start > end ? `bytes */${size}` : `bytes ${start}-${end}/${size}`;
+  return start > end
+    ? new Response(null, { status: 416, headers })
+    : new Response(body.slice(start, end + 1), { status: 206, headers });
+}
+
+// A recorded clip is kept from its first use (docs/contracts/app.md, Recorded
+// audio): the whole of it, whichever part was asked for.
+async function clip(request) {
+  const { pathname } = new URL(request.url);
+  const cache = await caches.open(CLIPS_CACHE);
+  let response = await cache.match(pathname, { ignoreVary: true });
+  const stored = response !== undefined;
+  response ??= await fetch(pathname, { cache: "no-cache" });
+  const type = response.headers.get("content-type") ?? "";
+  // The app's page, sent for a clip the server lacks, is never kept as one.
+  if (
+    response.status !== 200 ||
+    !/^(audio|video|application\/octet)/.test(type)
+  )
+    return response;
+  const body = await response.arrayBuffer();
+  // With no room left the clip still plays.
+  if (!stored)
+    await cache
+      .put(pathname, new Response(body, { headers: { "content-type": type } }))
+      .catch(() => undefined);
+  return part(body, type, request.headers.get("range"));
+}
+
 self.addEventListener("install", (event) => {
   event.waitUntil(install());
 });
@@ -77,6 +131,10 @@ self.addEventListener("activate", (event) => {
   event.waitUntil(activate());
 });
 self.addEventListener("fetch", (event) => {
+  if (isClip(event.request)) {
+    event.respondWith(clip(event.request));
+    return;
+  }
   const path = storedPath(event.request);
   if (path !== null) event.respondWith(answer(event.request, path));
 });

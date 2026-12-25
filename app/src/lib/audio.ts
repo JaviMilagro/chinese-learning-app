@@ -13,6 +13,29 @@ export const SLOW_RATE = 0.75;
 // (docs/contracts/content.md, rule 6).
 export const audioUrl = (path: string) => `/audio/${path}`;
 
+// Fetches a session's clips ahead, so that they play without a connection: the
+// service worker keeps each one. Takes the paths of the content files, and does
+// nothing for a learner who asked the browser to save data. Never rejects.
+export async function prefetchClips(
+  paths: readonly (string | null)[],
+): Promise<void> {
+  const { connection } = navigator as { connection?: { saveData?: boolean } };
+  if (connection?.saveData) return;
+  const wanted = new Set(paths.filter((path) => path !== null));
+  await Promise.allSettled(
+    [...wanted].map(async (path) => (await fetch(audioUrl(path))).blob()),
+  );
+}
+
+// Told when a clip cannot be played and the device says it has no connection.
+const unavailable = new Set<() => void>();
+export function onClipUnavailableOffline(listener: () => void): () => void {
+  unavailable.add(listener);
+  return () => {
+    unavailable.delete(listener);
+  };
+}
+
 // "blocked": the browser refused to start sound without a tap. "failed": the file
 // is missing or cannot be played, for example when it is not cached offline.
 // "cancelled": stop, another clip or leaving the screen got there first.
@@ -67,7 +90,10 @@ export function useAudio() {
       } catch (error) {
         audio.dispatchEvent(new Event("claim"));
         // play() rejects with a DOMException only.
-        return REFUSALS[(error as DOMException).name] ?? "failed";
+        const result = REFUSALS[(error as DOMException).name] ?? "failed";
+        if (result === "failed" && !navigator.onLine)
+          for (const listener of unavailable) listener();
+        return result;
       }
     },
     [id],
