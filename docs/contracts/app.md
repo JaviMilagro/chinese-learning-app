@@ -75,6 +75,8 @@ A clip's first sound waits for the whole file, 9 s for 390 kB on a slow line: Li
 
 When a clip cannot be played and the device reports no connection, the app shows "Audio unavailable offline" itself, and the button keeps its failed icon: no section does either. The notice is not seen behind an open sheet or dialog.
 
+`synonymGroups()` from `lib/words` gives the groups of word ids that are never offered as each other's wrong option.
+
 ## Levels
 
 - One app-wide level: `profiles.hsk_level`. No section keeps its own.

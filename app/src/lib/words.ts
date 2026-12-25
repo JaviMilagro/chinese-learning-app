@@ -55,5 +55,12 @@ export async function findWord(
   return cards.find((card) => card.id === id) ?? null;
 }
 
+// Ids of words that are never offered as each other's wrong option
+// (docs/contracts/content.md).
+export const synonymGroups = (): Promise<readonly (readonly string[])[]> =>
+  import("../../../data/content/words/synonyms.json").then(
+    (file) => file.default,
+  );
+
 export const previewWords = (level: number): Promise<readonly PreviewWord[]> =>
   load(SYLLABUS, level);

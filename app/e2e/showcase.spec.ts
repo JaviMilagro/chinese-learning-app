@@ -497,3 +497,12 @@ test("a clip that cannot play without a connection says so", async ({
   await button.click();
   await expect(page.getByText("Audio unavailable offline")).toBeInViewport();
 });
+
+test("the search field draws one ring, round all of it", async ({ page }) => {
+  await open(page, PAGES[0]);
+  const input = page.getByRole("searchbox").first();
+  await input.focus();
+  await page.keyboard.press("a");
+  await expect(input).toHaveCSS("outline-style", "none");
+  await expect(input.locator("..")).toHaveCSS("outline-style", "solid");
+});
