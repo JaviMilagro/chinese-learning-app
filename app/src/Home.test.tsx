@@ -6,9 +6,7 @@ import { App } from "./App";
 import { signIn } from "./data/fake-supabase";
 import { setLevel } from "./data/functions";
 import { currentLearner } from "./data/learner";
-import * as words from "./lib/words";
 import { onboarded, setUpShell } from "./data/test-shell";
-import { SLOW_MS } from "./ui/Loading";
 import { standInForDialog } from "./ui/test-dialog";
 
 const shell = setUpShell("home");
@@ -22,7 +20,8 @@ const signOutButton = () => {
   click("Sign out");
 };
 const says = (text: RegExp) => screen.findByText(text);
-const list = () => screen.findByRole("heading", { name: /^HSK \d · / });
+// The greeting comes once the learner's profile is read.
+const shown = () => screen.findByText("Ana");
 const home = async () => {
   shell.server.profiles.set(shell.me, onboarded());
   await signIn(shell.client, shell.me);
@@ -34,20 +33,8 @@ const preloadError = () => {
   });
 };
 
-test("Home lists the words of the current level by rank", async () => {
-  const card = (id: string, rank: number) =>
-    ({ id, rank, word: id, pinyin: "", meanings: [] }) as unknown as words.Card;
-  vi.spyOn(words, "wordsOfLevel").mockResolvedValue([
-    card("second", 2),
-    card("first", 1),
-  ]);
+test("Home is named, and its heading has the focus", async () => {
   await home();
-  expect(await list()).toHaveTextContent("HSK 2 · 2 words");
-  const rows = within(screen.getByRole("list", { name: /^HSK 2/ }));
-  expect(rows.getAllByRole("listitem").map((i) => i.textContent)).toEqual([
-    "first  · ",
-    "second  · ",
-  ]);
   await vi.waitFor(() => {
     expect(document.activeElement).toBe(
       screen.getByRole("heading", { level: 1 }),
@@ -56,28 +43,16 @@ test("Home lists the words of the current level by rank", async () => {
   expect(document.title).toBe("Home · Learn Chinese");
 });
 
-test("words that cannot be loaded are said, once", async () => {
-  vi.spyOn(words, "wordsOfLevel").mockRejectedValue(new Error("gone"));
-  await home();
-  await says(/words could not be loaded/);
-  // After a new version, the app's own message is enough.
-  preloadError();
-  expect(screen.getAllByRole("button", { name: "Reload" })).toHaveLength(1);
-  expect(screen.getByRole("alert")).toHaveTextContent(
-    "A part of the app could not be loaded",
-  );
-});
-
 test("signing out leads to the sign-in screen", async () => {
   await home();
-  await list();
+  await shown();
   signOutButton();
   await screen.findByLabelText("Email address");
 });
 
 test("signing out with unsent changes warns first", async () => {
   await home();
-  await list();
+  await shown();
   shell.server.state.down = true;
   await act(() => setLevel(3));
   signOutButton();
@@ -99,7 +74,7 @@ test("signing out with unsent changes warns first", async () => {
 
 test("a wipe that fails still signs out, here and on the server", async () => {
   await home();
-  await list();
+  await shown();
   vi.spyOn(indexedDB, "deleteDatabase").mockImplementationOnce(() => {
     throw new Error("broken");
   });
@@ -114,7 +89,7 @@ test("a wipe that fails still signs out, here and on the server", async () => {
 
 test("a sign-out that cannot begin says so", async () => {
   await home();
-  await list();
+  await shown();
   const { outbox } = await currentLearner();
   vi.spyOn(outbox, "unsent").mockRejectedValueOnce(new Error("broken"));
   signOutButton();
@@ -123,7 +98,7 @@ test("a sign-out that cannot begin says so", async () => {
 
 test("each kind of refused change has its words", async () => {
   await home();
-  await list();
+  await shown();
   const { outbox } = await currentLearner();
   const refused = ["set_level", "put_reviews", "save_items"].map((fn, i) => ({
     id: i + 1,
@@ -145,7 +120,7 @@ test("each kind of refused change has its words", async () => {
 // Home, with one change of level that the server refused.
 async function refusedOnce() {
   await home();
-  await list();
+  await shown();
   const { outbox } = await currentLearner();
   await act(() => outbox.add({ fn: "set_level", args: { p_level: 4 } }));
   await says(/Change of level/);
@@ -201,35 +176,19 @@ test("a change refused while the list is dismissed stays listed", async () => {
   expect(await outbox.refused()).toHaveLength(1);
 });
 
-test("a long wait offers a way out", async () => {
-  vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
-  shell.server.state.down = true;
-  await home();
-  expect(screen.getByRole("status")).toHaveTextContent("Loading");
-  act(() => {
-    vi.advanceTimersByTime(SLOW_MS);
-  });
-  const reload = vi.fn();
-  const { href, origin, pathname, search, hash } = location;
-  vi.stubGlobal("location", { href, origin, pathname, search, hash, reload });
-  click("Reload");
-  expect(reload).toHaveBeenCalledOnce();
-});
-
 test("a part that cannot be fetched asks for a reload", async () => {
   await home();
-  await list();
+  await shown();
   preloadError();
   expect(screen.getByRole("alert")).toHaveTextContent(
     "A part of the app could not be loaded",
   );
 });
 
-// Its sections have no screens yet, so no tile leads anywhere.
-test("Home greets the learner and shows the sections to come", async () => {
+test("Home greets the learner and shows the sections", async () => {
   await home();
-  await list();
-  expect(screen.getByText("你好").parentElement).toHaveTextContent(
+  await shown();
+  expect(screen.getByText("你好").closest("p")).toHaveTextContent(
     "你好，Ana · nǐ hǎo",
   );
   const sections = within(
@@ -237,17 +196,33 @@ test("Home greets the learner and shows the sections to come", async () => {
   ).getAllByRole("listitem");
   expect(sections.map((item) => item.textContent)).toEqual([
     "写作 · xiězuòWritingComing soon写",
-    "词汇 · cíhuìVocabularyComing soon词汇cíhuì",
+    "词汇 · cíhuìVocabulary词汇cíhuì",
     "听力 · tīnglìListeningComing soon",
     "测试 · cèshìTest MeComing soon",
     "Talk To MeComing soon",
   ]);
-  expect(screen.queryByRole("link")).toBeNull();
+  expect(
+    screen.getAllByRole("link").map((link) => link.getAttribute("href")),
+  ).toEqual(["/vocabulary"]);
+});
+
+test("the Vocabulary tile opens the section", async () => {
+  await home();
+  await shown();
+  fireEvent.click(screen.getByRole("link", { name: /Vocabulary/ }));
+  await screen.findByRole("heading", { name: "Vocabulary" });
+});
+
+test("an address a section does not have leads Home", async () => {
+  history.replaceState(null, "", "/vocabulary/nothing");
+  await home();
+  await shown();
+  expect(location.pathname).toBe("/");
 });
 
 test("the profile sheet closes back to its button", async () => {
   await home();
-  await list();
+  await shown();
   const profile = screen.getByRole("button", { name: "Profile" });
   profile.focus();
   click("Profile");

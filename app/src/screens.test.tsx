@@ -152,7 +152,8 @@ test("onboarding asks for a name and one of three levels", async () => {
   type("Your name", "  Ana ");
   fireEvent.click(screen.getByRole("radio", { name: "HSK 2" }));
   click("Start learning");
-  await screen.findByRole("heading", { name: /^HSK 2 · / });
+  await screen.findByRole("button", { name: "Profile" });
+  expect(shell.server.profiles.get(shell.me)?.hsk_level).toBe(2);
   expect(shell.server.profiles.get(shell.me)?.display_name).toBe("Ana");
 });
 
@@ -174,7 +175,8 @@ test("a failed save says so, sends once, and can be tried again", async () => {
   await says(/was not saved/);
   shell.server.state.down = false;
   click("Start learning");
-  await screen.findByRole("heading", { name: /^HSK 1 · / });
+  await screen.findByRole("button", { name: "Profile" });
+  expect(shell.server.profiles.get(shell.me)?.hsk_level).toBe(1);
 });
 
 // docs/contracts/app.md, Offline: a proxy's answer is not the database's.

@@ -5,6 +5,7 @@ import {
   useRef,
   useSyncExternalStore,
 } from "react";
+import { CLIP_LIMIT_MS } from "./config";
 
 // The owner's choice. Every label such as "0.75×" is formatted from it.
 export const SLOW_RATE = 0.75;
@@ -25,7 +26,9 @@ async function fetchAhead(path: string) {
   if (busy < AHEAD_AT_ONCE) busy++;
   else await new Promise<void>((go) => turns.push(go));
   try {
-    await (await fetch(audioUrl(path))).blob();
+    // A clip that never answers gives up its turn, or four would stop all others.
+    const signal = AbortSignal.timeout(CLIP_LIMIT_MS);
+    await (await fetch(audioUrl(path), { signal })).blob();
   } catch {
     // It is fetched when it is played.
   } finally {
