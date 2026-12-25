@@ -49,23 +49,6 @@
   opacity: 0.22;
 }
 
-.grid rect {
-  fill: color-mix(in srgb, var(--card) 45%, transparent);
-  stroke: var(--grid);
-  stroke-opacity: 0.35;
-}
-
-.grid path {
-  stroke: var(--grid);
-  stroke-width: 0.6;
-  stroke-dasharray: 3 3;
-  stroke-opacity: 0.28;
-}
-
-.grid path:last-child {
-  stroke-opacity: 0.18;
-}
-
 /* Vocabulary writes its character on a card. */
 .vocabulary,
 .behind {

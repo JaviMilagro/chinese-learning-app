@@ -1,0 +1,263 @@
+.sections {
+  --orb: min(236px, 58vw);
+
+  container-type: inline-size;
+}
+
+/* Two by two over what the screen has left, with the orb on the crossing. */
+.tiles {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  /* Both rows as tall as the words of either need. */
+  grid-template-rows: repeat(2, 1fr);
+  gap: 12px;
+  min-height: clamp(460px, calc(100dvh - 180px), 670px);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.writing,
+.vocabulary,
+.listening,
+.testme {
+  display: flex;
+  min-width: 0;
+}
+
+.tile {
+  --tile-angle: var(--gradient-angle);
+  --from: var(--gradient-from);
+  --to: var(--gradient-to);
+
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+  overflow: hidden;
+  padding: clamp(14px, 5vw, 20px);
+  /* Seen only in forced colours. */
+  border: 1px solid transparent;
+  border-radius: var(--radius-card);
+  background: linear-gradient(var(--tile-angle), var(--from), var(--to));
+  color: var(--text);
+  text-decoration: none;
+  overflow-wrap: anywhere;
+  transition: transform 0.15s ease;
+}
+
+a.tile:hover {
+  transform: scale(1.015);
+}
+
+/* A section that cannot be opened yet is paler; its words stay as dark. */
+.tile.closed {
+  --from: color-mix(in srgb, var(--gradient-from) 70%, var(--card));
+  --to: color-mix(in srgb, var(--gradient-to) 70%, var(--card));
+}
+
+.closed .art {
+  opacity: 0.65;
+}
+
+/* The words sit in the screen's outer corners, the drawing towards the orb. */
+.vocabulary .tile,
+.testme .tile {
+  align-items: flex-end;
+  text-align: right;
+}
+
+.listening .tile,
+.testme .tile {
+  flex-direction: column-reverse;
+}
+
+.testme .tile {
+  --tile-angle: 200deg;
+}
+
+.words {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.chinese {
+  font-family: var(--font-chinese);
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  color: var(--accent-text);
+}
+
+.name {
+  font-family: var(--font-title);
+  font-size: clamp(17px, 5.6vw, 22px);
+  font-weight: 600;
+}
+
+.soon {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--secondary-text);
+}
+
+/* The drawing's room is what the orb needs, so words never go under it. */
+.art {
+  flex: 1 1 0;
+  align-self: stretch;
+  min-height: calc(var(--orb) / 2);
+  overflow: visible;
+  pointer-events: none;
+}
+
+.centre {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: var(--orb);
+  aspect-ratio: 1;
+  transform: translate(-50%, -50%);
+}
+
+.orb {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  width: 100%;
+  height: 100%;
+  border: 12px solid var(--page);
+  border-radius: 50%;
+  background: radial-gradient(
+    circle,
+    color-mix(in srgb, var(--accent) 34%, var(--card)) 0%,
+    color-mix(in srgb, var(--accent) 10%, var(--card)) 55%,
+    var(--card) 75%
+  );
+  box-shadow: var(--shadow-float);
+  color: var(--text);
+  text-align: center;
+  text-decoration: none;
+}
+
+.talk {
+  font-family: var(--font-title);
+  font-size: clamp(18px, 5.6vw, 22px);
+  font-weight: 600;
+}
+
+.brush,
+.word,
+.reading {
+  text-anchor: middle;
+}
+
+.brush {
+  font-family: var(--font-brush);
+  font-size: 104px;
+  fill: var(--accent);
+  opacity: 0.78;
+}
+
+.behind {
+  fill: color-mix(in srgb, var(--card) 55%, transparent);
+}
+
+.card,
+.badge {
+  fill: var(--card);
+  filter: drop-shadow(
+    0 6px 10px color-mix(in srgb, var(--accent) 22%, transparent)
+  );
+}
+
+.word {
+  font-family: var(--font-brush);
+  font-size: 44px;
+  fill: var(--text);
+}
+
+.reading {
+  font-size: 12px;
+  font-weight: 500;
+  fill: var(--accent);
+}
+
+.ripple,
+.target,
+.icon,
+.tick {
+  fill: none;
+  stroke: var(--accent);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.ripple {
+  stroke-width: 2;
+  stroke-opacity: 0.14;
+}
+
+.icon {
+  stroke-width: 1.6;
+}
+
+.wave {
+  fill: var(--accent);
+  fill-opacity: 0.6;
+}
+
+.target {
+  stroke-width: 10;
+  stroke-opacity: 0.22;
+}
+
+.bull {
+  fill: var(--accent);
+  fill-opacity: 0.7;
+}
+
+.tick {
+  stroke-width: 2.8;
+}
+
+/* Text too large for two tiles side by side: one under another, with the orb
+   in its own place after them and no drawings. */
+@container (max-width: 14em) {
+  .tiles {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: none;
+    min-height: 0;
+  }
+
+  .art {
+    display: none;
+  }
+
+  .centre {
+    position: static;
+    width: min(236px, 100%);
+    margin: 0 auto;
+    transform: none;
+  }
+}
+
+@media (forced-colors: active) {
+  .orb {
+    background: Canvas;
+    border-color: CanvasText;
+    border-width: 2px;
+  }
+
+  .tile {
+    border-color: CanvasText;
+  }
+
+  .art {
+    display: none;
+  }
+}

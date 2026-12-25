@@ -2,6 +2,7 @@
 // measured on the theme's colours, in lib/theme.test.ts.
 
 import { expect, test, type Locator, type Page } from "@playwright/test";
+import { doubleText } from "./text";
 
 // Each page, with a heading or button only it has and its number of Tab stops.
 const PAGES = [
@@ -19,18 +20,6 @@ async function open(page: Page, { query, role, name }: (typeof PAGES)[number]) {
   await page.getByRole(role, { name }).first().waitFor();
   await page.evaluate(() => document.fonts.ready);
 }
-
-// The browser's own "larger text": every size twice what it is.
-const doubleText = (page: Page) =>
-  page.evaluate(() => {
-    const sizes = Array.from(
-      document.querySelectorAll<HTMLElement>("body *"),
-      (element) =>
-        [element, parseFloat(getComputedStyle(element).fontSize)] as const,
-    );
-    for (const [element, size] of sizes)
-      element.style.fontSize = `${String(size * 2)}px`;
-  });
 
 // Text that leaves its own box, or a box that leaves the screen.
 const spilling = (page: Page) =>
