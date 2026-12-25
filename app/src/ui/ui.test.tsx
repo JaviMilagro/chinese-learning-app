@@ -261,6 +261,8 @@ test("loading offers a reload after ten seconds", () => {
   expect(screen.getByRole("alert").textContent).toContain("a long time");
   expect(button("Reload")).toBeTruthy();
   unmount();
+  // A screen whose data came in time leaves no timer behind.
+  render(<Loading />).unmount();
   expect(vi.getTimerCount()).toBe(0);
   vi.useRealTimers();
 });
@@ -299,4 +301,21 @@ test("a message beside an item keyed by a number goes when it should", () => {
   fireEvent.click(button("Clear"));
   expect(screen.queryByRole("alert")).toBeNull();
   errors.mockRestore();
+});
+
+// docs/contracts/app.md, Screens: the focus moves only on arrival.
+test("a title that changes renames the page and leaves the focus", () => {
+  const header = (title: string) => (
+    <ScreenHeader
+      title={title}
+      backLabel="Back"
+      onBack={vi.fn()}
+      trailing={<Button>Level</Button>}
+    />
+  );
+  const { rerender } = render(header("HSK 1 words"));
+  button("Level").focus();
+  rerender(header("HSK 2 words"));
+  expect(document.title).toBe("HSK 2 words · Learn Chinese");
+  expect(document.activeElement).toBe(button("Level"));
 });

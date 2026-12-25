@@ -1,7 +1,7 @@
 // @vitest-environment node
 import { mkdtempSync, readdirSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { join, relative } from "node:path";
 import { afterEach, expect, test, vi } from "vitest";
 import config from "../vite.config";
 
@@ -51,6 +51,13 @@ test.each(["", "sb_publishable_FAKE", jwt("anon")])("%j is allowed", (key) => {
   expect(build(key)).not.toThrow();
 });
 
+// The files of a folder and its folders, by their paths inside it.
+const filesIn = (folder: string) =>
+  readdirSync(folder, { recursive: true, withFileTypes: true })
+    .filter((entry) => entry.isFile())
+    .map((entry) => relative(folder, join(entry.parentPath, entry.name)))
+    .sort();
+
 // docs/contracts/content.md, Serving: every recorded clip goes with the build.
 test("the build copies the clips, and nothing else, to audio/", () => {
   const { plugins } = build("")() as {
@@ -65,11 +72,10 @@ test("the build copies the clips, and nothing else, to audio/", () => {
   try {
     found?.configResolved?.({ root: outDir, build: { outDir: "dist" } });
     found?.writeBundle?.();
-    const copied = readdirSync(join(outDir, "dist/audio"), { recursive: true })
-      .map(String)
-      .map((file) => file.replaceAll("\\", "/"));
-    expect(copied).toEqual(expect.arrayContaining(["w01.mp4", "r11"]));
-    for (const file of copied) expect(file).toMatch(/(\.mp4|^r\d+)$/);
+    // Every clip there is, in every folder.
+    const all = filesIn("../assets/audio").filter((f) => f.endsWith(".mp4"));
+    expect(all.length).toBeGreaterThan(2000);
+    expect(filesIn(join(outDir, "dist/audio"))).toEqual(all);
   } finally {
     rmSync(outDir, { recursive: true });
   }
