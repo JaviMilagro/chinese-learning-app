@@ -1,9 +1,10 @@
 // The daily new words: docs/vocabulary.md 5.1, 5.2 and 9.1.
 
-import { fireEvent, screen } from "@testing-library/react";
+import { act, fireEvent, screen } from "@testing-library/react";
 import { expect, test, vi } from "vitest";
-import type { ReviewItem } from "../../data/functions";
-import type { Card } from "../../lib/words";
+import { putReviews, type ReviewItem } from "../../data/functions";
+import { NEW_STATE } from "../../lib/srs";
+import { wordsOfLevel, type Card } from "../../lib/words";
 import { dailyWords, progress } from "./daily";
 import { blank, open, shell } from "./testing";
 
@@ -96,4 +97,32 @@ test("the goal shows what was done today", async () => {
   ).toBeInTheDocument();
   expect(screen.getByText("1 / 300")).toBeInTheDocument();
   expect(screen.getByText("299 new")).toBeInTheDocument();
+});
+
+// docs/vocabulary.md 5.2: a word started elsewhere meanwhile is passed by.
+test("a started word does not end the session, and each card starts closed", async () => {
+  await open(1, "/vocabulary/learn");
+  await screen.findByText("HSK 1 NEW WORDS");
+  const first = heading();
+  click("Character meanings");
+  click(/Add to review/);
+  expect(
+    screen.getByRole("button", { name: "Character meanings" }),
+  ).toHaveAttribute("aria-expanded", "false");
+  const second = heading();
+  const [card] = (await wordsOfLevel(1)).filter((c) => c.word === second);
+  await act(() =>
+    putReviews([
+      {
+        ...NEW_STATE,
+        startedAt: new Date().toISOString(),
+        kind: "word",
+        itemKey: String(card?.id),
+        level: 1,
+      },
+    ]),
+  );
+  fireEvent.click(await screen.findByRole("button", { name: "Done" }));
+  expect(screen.getByText("3 / 5")).toBeInTheDocument();
+  expect(heading()).not.toBe(first);
 });

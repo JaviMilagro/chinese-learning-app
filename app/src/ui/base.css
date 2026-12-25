@@ -7,6 +7,15 @@
     format("woff2");
 }
 
+/* 汇, for Home's Vocabulary tile. */
+@font-face {
+  font-family: "Ma Shan Zheng";
+  font-display: swap;
+  src: url("@fontsource/ma-shan-zheng/files/ma-shan-zheng-114-400-normal.woff2")
+    format("woff2");
+  unicode-range: U+6C47;
+}
+
 :root {
   --font-body: "Inter Variable", "Noto Sans SC Variable", system-ui, sans-serif;
   --font-title: "Space Grotesk Variable", var(--font-body);
@@ -36,6 +45,12 @@ input {
 :focus-visible {
   outline: var(--focus-ring);
   outline-offset: 2px;
+}
+
+/* A screen's heading takes the focus so that it is read out. It is no control,
+   so it draws no ring. */
+h1[tabindex="-1"]:focus-visible {
+  outline: none;
 }
 
 @media (prefers-reduced-motion: reduce) {

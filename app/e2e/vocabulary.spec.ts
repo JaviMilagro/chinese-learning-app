@@ -207,3 +207,117 @@ test("a chosen topic is in view, and shows in forced colours", async ({
       .evaluate((chip) => getComputedStyle(chip).backgroundColor);
   expect(await fill("Culture & Traditions")).not.toBe(await fill("All topics"));
 });
+
+for (const width of [320, 390]) {
+  test(`back from a card at ${String(width)} px: the same place`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width, height: 844 });
+    await signedIn(page, 3);
+    await page.goto("/vocabulary?tab=browse");
+    await expect(page.getByText("995 words")).toBeVisible();
+    const row = page.getByRole("listitem").nth(200);
+    const top = async () => Math.round((await row.boundingBox())?.y ?? -9999);
+    // By the wheel, so that the rows on the way are drawn, not guessed.
+    for (let turn = 0; turn < 80 && (await top()) > 500; turn++) {
+      await page.mouse.wheel(0, 600);
+      await page.waitForTimeout(60);
+    }
+    await page.waitForTimeout(300);
+    const left = await top();
+    await row.getByRole("button").first().click();
+    await expect(page.getByText("WORD CARD")).toBeVisible();
+    await page.goBack();
+    await expect
+      .poll(async () => Math.abs((await top()) - left))
+      .toBeLessThan(2);
+  });
+}
+
+test("the second tap of a double tap leaves the summary up", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 844, height: 390 });
+  await signedIn(page, 3);
+  await page.goto("/vocabulary/learn?word=%E8%8C%B6%7Cch%C3%A1");
+  await page.getByRole("button", { name: /Add & finish/ }).click();
+  const heading = page.getByRole("heading", { level: 1 });
+  await expect(heading).toHaveText("Well done!");
+  // The click that comes second lands on whatever took the first one's place.
+  await page
+    .getByRole("button", { name: "Back to Vocabulary" })
+    .last()
+    .dispatchEvent("click", { detail: 2 });
+  await page.waitForTimeout(300);
+  await expect(heading).toHaveText("Well done!");
+});
+
+test("the card at 320 px with doubled text: the buttons stack", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 320, height: 720 });
+  await signedIn(page, 3);
+  await page.goto("/vocabulary/learn?word=%E8%8C%B6%7Cch%C3%A1");
+  const known = page.getByRole("button", { name: /Already know/ });
+  const add = page.getByRole("button", { name: /Add & finish/ });
+  await expect(add).toBeVisible();
+  await page.evaluate(() => {
+    const sizes = Array.from(
+      document.querySelectorAll<HTMLElement>("body *"),
+      (element) =>
+        [element, parseFloat(getComputedStyle(element).fontSize)] as const,
+    );
+    for (const [element, size] of sizes)
+      element.style.fontSize = `${String(size * 2)}px`;
+  });
+  const [first, second] = [await known.boundingBox(), await add.boundingBox()];
+  expect(second?.y).toBeGreaterThan((first?.y ?? 0) + (first?.height ?? 0));
+  expect(await fits(page)).toBe(true);
+});
+
+// docs/code-standards.md: a finger needs 44 px.
+test("the chips are tall enough to touch", async ({ page }) => {
+  await signedIn(page, 2);
+  await page.goto("/vocabulary?tab=browse");
+  const chip = page.getByRole("button", { name: "All topics" });
+  expect((await chip.boundingBox())?.height).toBeGreaterThanOrEqual(44);
+});
+
+// docs/vocabulary.md 9.6.
+for (const [word, size] of [
+  ["朋友|péngyou", "48px"],
+  ["为什么|wèi shénme", "42px"],
+  ["不好意思|bù hǎoyìsi", "34px"],
+] as const) {
+  test(`${word} is shown at ${size}`, async ({ page }) => {
+    await signedIn(page, 3);
+    await page.goto(`/vocabulary/learn?word=${encodeURIComponent(word)}`);
+    await expect(page.getByRole("heading", { level: 1 })).toHaveCSS(
+      "font-size",
+      size,
+    );
+  });
+}
+
+// A card opened from far down the list shows its header.
+test("a card opens at its top", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 568 });
+  await signedIn(page, 3);
+  await page.goto("/vocabulary?tab=browse");
+  const row = page.getByRole("button", { name: /^茶/ });
+  await row.scrollIntoViewIfNeeded();
+  await row.click();
+  await expect(page.getByText("WORD CARD")).toBeInViewport({ ratio: 1 });
+});
+
+test("back from a card opened by its address is not undone", async ({
+  page,
+}) => {
+  await signedIn(page, 1);
+  await page.goto("/");
+  await page.goto("/vocabulary/learn?word=%E8%8C%B6%7Cch%C3%A1");
+  await page.getByRole("button", { name: "Back to Vocabulary" }).click();
+  await expect(page.getByRole("tablist")).toBeVisible();
+  await page.goBack();
+  await expect(page).not.toHaveURL(/learn/);
+});

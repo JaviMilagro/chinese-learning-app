@@ -1,6 +1,6 @@
-// The first Home: docs/contracts/app.md, Offline and Screens.
+// Home: design/Main.dc.html and docs/contracts/app.md, Offline and Screens.
 
-import { act, fireEvent, render, screen } from "@testing-library/react";
+import { act, fireEvent, render, screen, within } from "@testing-library/react";
 import { expect, test, vi } from "vitest";
 import { App } from "./App";
 import { signIn } from "./data/fake-supabase";
@@ -9,10 +9,17 @@ import { currentLearner } from "./data/learner";
 import * as words from "./lib/words";
 import { onboarded, setUpShell } from "./data/test-shell";
 import { SLOW_MS } from "./ui/Loading";
+import { standInForDialog } from "./ui/test-dialog";
 
 const shell = setUpShell("home");
+standInForDialog();
 const click = (name: string) => {
   fireEvent.click(screen.getByRole("button", { name }));
+};
+// Signing out is behind Home's Profile button.
+const signOutButton = () => {
+  click("Profile");
+  click("Sign out");
 };
 const says = (text: RegExp) => screen.findByText(text);
 const list = () => screen.findByRole("heading", { name: /^HSK \d · / });
@@ -36,7 +43,8 @@ test("Home lists the words of the current level by rank", async () => {
   ]);
   await home();
   expect(await list()).toHaveTextContent("HSK 2 · 2 words");
-  expect(screen.getAllByRole("listitem").map((i) => i.textContent)).toEqual([
+  const rows = within(screen.getByRole("list", { name: /^HSK 2/ }));
+  expect(rows.getAllByRole("listitem").map((i) => i.textContent)).toEqual([
     "first  · ",
     "second  · ",
   ]);
@@ -63,7 +71,7 @@ test("words that cannot be loaded are said, once", async () => {
 test("signing out leads to the sign-in screen", async () => {
   await home();
   await list();
-  click("Sign out");
+  signOutButton();
   await screen.findByLabelText("Email address");
 });
 
@@ -72,7 +80,7 @@ test("signing out with unsent changes warns first", async () => {
   await list();
   shell.server.state.down = true;
   await act(() => setLevel(3));
-  click("Sign out");
+  signOutButton();
   await says(/1 change has not been saved/);
   await vi.waitFor(() => {
     expect(document.activeElement).toHaveTextContent("Stay signed in");
@@ -95,7 +103,7 @@ test("a wipe that fails still signs out, here and on the server", async () => {
   vi.spyOn(indexedDB, "deleteDatabase").mockImplementationOnce(() => {
     throw new Error("broken");
   });
-  click("Sign out");
+  signOutButton();
   await vi.waitFor(() => {
     expect(screen.queryByRole("button", { name: "Sign out" })).toBeNull();
   });
@@ -109,7 +117,7 @@ test("a sign-out that cannot begin says so", async () => {
   await list();
   const { outbox } = await currentLearner();
   vi.spyOn(outbox, "unsent").mockRejectedValueOnce(new Error("broken"));
-  click("Sign out");
+  signOutButton();
   await says(/That did not work/);
 });
 
@@ -215,4 +223,36 @@ test("a part that cannot be fetched asks for a reload", async () => {
   expect(screen.getByRole("alert")).toHaveTextContent(
     "A part of the app could not be loaded",
   );
+});
+
+// Its sections have no screens yet, so no tile leads anywhere.
+test("Home greets the learner and shows the sections to come", async () => {
+  await home();
+  await list();
+  expect(screen.getByText("你好").parentElement).toHaveTextContent(
+    "你好，Ana · nǐ hǎo",
+  );
+  const sections = within(
+    screen.getByRole("navigation", { name: "Sections" }),
+  ).getAllByRole("listitem");
+  expect(sections.map((item) => item.textContent)).toEqual([
+    "写作 · xiězuòWritingComing soon写",
+    "词汇 · cíhuìVocabularyComing soon词汇cíhuì",
+    "听力 · tīnglìListeningComing soon",
+    "测试 · cèshìTest MeComing soon",
+    "Talk To MeComing soon",
+  ]);
+  expect(screen.queryByRole("link")).toBeNull();
+});
+
+test("the profile sheet closes back to its button", async () => {
+  await home();
+  await list();
+  const profile = screen.getByRole("button", { name: "Profile" });
+  profile.focus();
+  click("Profile");
+  screen.getByRole("dialog", { name: "Profile" });
+  click("Close");
+  expect(screen.queryByRole("dialog")).toBeNull();
+  expect(document.activeElement).toBe(profile);
 });
