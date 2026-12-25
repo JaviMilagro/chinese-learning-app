@@ -21,8 +21,18 @@ function shuffled<T>(list: readonly T[], random: () => number): T[] {
     .map(({ value }) => value);
 }
 
+// The words that can stand in each other's place (scripts/words/swaps.txt).
+export const swapGroups = (): Promise<readonly (readonly string[])[]> =>
+  import("../../../../data/content/words/swaps.json").then((m) => m.default);
+
+// A sentence that has its word a second time would print the answer.
+const printed = ({ word, example }: Card) =>
+  (example.before + example.after).includes(word);
+
 // Banks for the words to be asked, in their order. No bank holds two words that
-// could fill the same gap: a word and its synonym, or two senses of one word.
+// could fill the same gap: two of one group, or two senses of one word. A word
+// alone in its group, or printed in its own sentence, is in no bank and is
+// asked as a card; so is one that finds no full bank.
 // Spares are of the learner's level, those studied most recently first, and are
 // only ever in the bank. `cards` are all of the learner's level at least.
 export function makeBanks(
@@ -38,9 +48,11 @@ export function makeBanks(
     groups.some((group) => group.includes(a.id) && group.includes(b.id));
   const fits = (card: Card, bank: readonly Card[]) =>
     !bank.some((other) => clash(card, other));
+  const alone = new Set(groups.flatMap((g) => (g.length === 1 ? g : [])));
 
   const sets: Card[][] = [];
-  for (const word of new Set(words)) {
+  for (const word of words) {
+    if (alone.has(word.id) || printed(word)) continue;
     const set = sets.find((s) => s.length < GAPS && fits(word, s));
     if (set) set.push(word);
     else sets.push([word]);
@@ -53,18 +65,20 @@ export function makeBanks(
     }),
   );
   const own = shuffled(
-    cards.filter((card) => card.level === level),
+    cards.filter((card) => card.level === level && !alone.has(card.id)),
     random,
   ).toSorted((a, b) =>
     (studied.get(b.id) ?? "").localeCompare(studied.get(a.id) ?? ""),
   );
-  return sets.map((set) => {
+  return sets.flatMap((set) => {
     const options = [...set];
     for (const card of own) {
       if (options.length === BANK) break;
       if (fits(card, options)) options.push(card);
     }
-    return { words: set, options: shuffled(options, random) };
+    return options.length < BANK
+      ? []
+      : [{ words: set, options: shuffled(options, random) }];
   });
 }
 

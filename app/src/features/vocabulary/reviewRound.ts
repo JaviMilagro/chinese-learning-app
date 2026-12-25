@@ -3,6 +3,7 @@
 
 import type { ReviewItem, ReviewUpdate } from "../../data/functions";
 import {
+  isDue,
   previewIntervals,
   requeue,
   schedule,
@@ -21,9 +22,6 @@ export type ReviewWord = ReturnType<typeof shownWord>;
 const within = (item: ReviewItem, level: number) =>
   item.level <= level ||
   (item.savedAtLevel !== null && item.savedAtLevel <= level);
-
-const isDue = (item: ReviewItem, now: Date) =>
-  item.dueAt !== null && new Date(item.dueAt) <= now;
 
 // Saved and never studied.
 const isNew = (item: ReviewItem) =>
@@ -45,7 +43,7 @@ export function reviewWords(
     return at === -1 ? first.length : at;
   };
   return items
-    .filter((item) => within(item, level) && (isNew(item) || isDue(item, now)))
+    .filter((item) => within(item, level) && (isNew(item) || isDue(item.dueAt, now)))
     .toSorted(
       (a, b) =>
         place(a) - place(b) ||
