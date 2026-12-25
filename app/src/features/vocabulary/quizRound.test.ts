@@ -140,6 +140,8 @@ test("only met words are asked, mostly the learner's level", () => {
   const unstarted = item(at(3)[40] as Card, { startedAt: null });
   const items = [...met.map((c) => item(c)), unstarted];
   expect(metWords(cards, 3, items)).toHaveLength(90);
+  // Nothing above the level asked about, whatever cards are given.
+  expect(metWords(cards, 1, items)).toHaveLength(30);
   const { questions } = makeRound(cards, 3, items, groups, seeded(5));
   const asked = questions.map((q) => q.word.level);
   expect(asked).toHaveLength(ROUND);
@@ -160,19 +162,77 @@ test("lower levels make up a round the learner's own cannot", () => {
   const two = cards.filter((c) => c.level === 2).slice(0, 1);
   const one = cards.filter((c) => c.level === 1).slice(0, 8);
   const items = [...two, ...one].map((c) => item(c));
-  expect(makeRound(cards, 2, items, groups).questions).toHaveLength(9);
+  expect(makeRound(cards, 2, items, groups, seeded(2)).questions).toHaveLength(
+    9,
+  );
 });
 
 test("a word without three wrong options is skipped and counted", () => {
   const few = cards.slice(0, 3);
-  const round = makeRound(
-    few,
-    3,
-    few.map((c) => item(c)),
-    [],
-  );
+  const items = few.map((c) => item(c));
+  const round = makeRound(few, 3, items, [], seeded(2));
   expect(round.questions).toEqual([]);
   expect(round.skipped).toHaveLength(3);
+});
+
+// docs/vocabulary.md 5.5: the lower levels make up what the learner's cannot.
+test("with nothing met at the level, the lower ones are taken in turn", () => {
+  const at = (level: number) => cards.filter((c) => c.level === level);
+  const items = [...at(1), ...at(2)].map((c) => item(c));
+  const { questions } = makeRound(cards, 3, items, groups, seeded(4));
+  const asked = (level: number) =>
+    questions.filter((q) => q.word.level === level).length;
+  expect([asked(1), asked(2)].sort((a, b) => a - b)).toEqual([7, 8]);
+});
+
+// docs/vocabulary.md 5.5: the right answer is in no fixed place.
+test("the right answer moves among the four places", () => {
+  const items = cards.slice(0, 15).map((c) => item(c));
+  const round = makeRound(cards, 1, items, groups, seeded(9));
+  const places = round.questions.map((q) => q.options.indexOf(q.word));
+  expect(new Set(places).size).toBe(4);
+});
+
+// docs/vocabulary.md 9.9 to 9.11, on pools made by hand: each card is its own
+// word and meaning unless said otherwise.
+const made = (id: string, more: Partial<Card> = {}): Card => ({
+  ...(cards[0] as Card),
+  id,
+  word: id,
+  gloss: id,
+  meanings: [id],
+  level: 3,
+  pos: "noun",
+  ...more,
+});
+
+test.each<[string, Card[]]>([
+  [
+    "two options of one gloss",
+    [made("a"), made("b"), made("c", { gloss: "b" })],
+  ],
+  [
+    "a gloss that differs in case and space only",
+    [made("a"), made("b"), made("c", { gloss: " B " })],
+  ],
+  [
+    "two options of the same characters",
+    [made("a"), made("b"), made("c", { word: "b" })],
+  ],
+  [
+    "the characters of the answer",
+    [made("a"), made("b"), made("c", { word: "answer" })],
+  ],
+])("never offered: %s", (_, pool) => {
+  expect(wrongOptions(made("answer"), pool, [], seeded(1))).toBeNull();
+});
+
+test("the nearest lower level comes first", () => {
+  const at = (level: Card["level"], ids: string[]) =>
+    ids.map((id) => made(id, { level }));
+  const pool = [...at(1, ["a", "b", "c"]), ...at(2, ["d", "e", "f"])];
+  const picked = wrongOptions(made("answer"), pool, [], seeded(1));
+  expect(picked?.map((c) => c.id).sort()).toEqual(["d", "e", "f"]);
 });
 
 test("a missed word is due now, and its history stays", () => {
