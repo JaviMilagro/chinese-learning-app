@@ -1,0 +1,175 @@
+// Browse: every word up to the learner's level, with search and topics
+// (docs/vocabulary.md 5.1 and 7a). The filters are in the address, so that
+// coming back keeps them.
+
+import { useDeferredValue, useMemo, useState } from "react";
+import { useSearchParams } from "react-router";
+import { useReviewItems } from "../../data/functions";
+import { byId } from "../../lib/levels";
+import { plural } from "../../lib/format";
+import { status } from "../../lib/srs";
+import type { Card } from "../../lib/words";
+import { Button } from "../../ui/Button";
+import { EmptyState } from "../../ui/EmptyState";
+import { LevelBadge } from "../../ui/LevelBadge";
+import { SearchField } from "../../ui/SearchField";
+import { StatusTag } from "../../ui/StatusTag";
+import { WordRow } from "../../ui/WordRow";
+import { filterCards, topicsOf } from "./catalog";
+import styles from "./vocabulary.module.css";
+
+function Chips({
+  label,
+  options,
+  value,
+  onPick,
+}: {
+  label: string;
+  options: readonly (readonly [value: string | null, text: string])[];
+  value: string | null;
+  onPick: (value: string | null) => void;
+}) {
+  return (
+    <div role="group" aria-label={label} className={styles.chips}>
+      {options.map(([option, text]) => (
+        <button
+          key={text}
+          type="button"
+          className={styles.chip}
+          aria-pressed={option === value}
+          onClick={() => {
+            onPick(option);
+          }}
+        >
+          {text}
+        </button>
+      ))}
+    </div>
+  );
+}
+
+export function Browse({
+  level,
+  cards,
+}: {
+  level: number;
+  cards: readonly Card[];
+}) {
+  const [params, setParams] = useSearchParams();
+  const items = useReviewItems("word");
+  const [now] = useState(() => new Date());
+  // The box holds its own text: the router updates the address a moment later,
+  // and a box bound to it drops letters as they are typed.
+  const [query, setQuery] = useState(() => params.get("q") ?? "");
+  const states = useMemo(
+    () => new Map(items?.map((item) => [item.itemKey, item])),
+    [items],
+  );
+
+  const statusOf = (id: string) => {
+    const item = states.get(id);
+    return item ? status(item, now) : "new";
+  };
+
+  const set = (name: string, value: string | null) => {
+    setParams(
+      (old) => {
+        const next = new URLSearchParams(old);
+        if (value) next.set(name, value);
+        else next.delete(name);
+        return next;
+      },
+      { replace: true },
+    );
+  };
+
+  const all = level > 1 ? `HSK 1–${String(level)}` : byId(level).label;
+  const only = level > 1 && params.get("only") === "level";
+  const scope = only ? cards.filter((card) => card.level === level) : cards;
+  const topics = topicsOf(scope);
+  const topic = topics.find((t) => t === params.get("topic")) ?? null;
+  // Typing stays quick while a long list catches up.
+  const deferred = useDeferredValue(query);
+  const found = filterCards(scope, { topic, query: deferred });
+  const range = only ? byId(level).label : all;
+  const example = byId(level).sampleWords[0];
+
+  return (
+    <>
+      <SearchField
+        label="Search words"
+        placeholder="Search hanzi, pinyin or meaning"
+        value={query}
+        onChange={(value) => {
+          setQuery(value);
+          set("q", value);
+        }}
+      />
+      <div className={styles.filters}>
+        {level > 1 && (
+          <Chips
+            label="Filter by level"
+            options={[
+              [null, all],
+              ["level", `${byId(level).label} only`],
+            ]}
+            value={only ? "level" : null}
+            onPick={(value) => {
+              set("only", value);
+            }}
+          />
+        )}
+        <Chips
+          label="Filter by topic"
+          options={[
+            [null, "All topics"],
+            ...topics.map((t) => [t, t] as const),
+          ]}
+          value={topic}
+          onPick={(value) => {
+            set("topic", value);
+          }}
+        />
+      </div>
+      <div className={styles.listHead}>
+        <h2>
+          {range} · {topic ?? "All topics"}
+        </h2>
+        <span role="status">{plural(found.length, "word")}</span>
+      </div>
+      {found.length === 0 ? (
+        <EmptyState
+          title="No words found"
+          action={
+            <Button
+              variant="secondary"
+              onClick={() => {
+                setQuery("");
+                setParams({}, { replace: true });
+              }}
+            >
+              Show all {all}
+            </Button>
+          }
+        >
+          Try hanzi (<span lang="zh-CN">{example?.word}</span> {example?.pinyin}
+          ), pinyin or an English meaning.
+        </EmptyState>
+      ) : (
+        <ul className={styles.list}>
+          {found.map((card) => (
+            <li key={card.id}>
+              <WordRow
+                word={card.word}
+                pinyin={card.pinyin}
+                meanings={card.meanings}
+                badge={card.level < level && <LevelBadge level={card.level} />}
+                trailing={items && <StatusTag status={statusOf(card.id)} />}
+              />
+            </li>
+          ))}
+        </ul>
+      )}
+    </>
+  );
+}
