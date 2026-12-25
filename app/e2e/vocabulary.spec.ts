@@ -170,15 +170,25 @@ test("a word is met from the list and added by keyboard", async ({ page }) => {
 });
 
 for (const width of [320, 390, 1280]) {
-  test(`today at ${String(width)} px: the five new words`, async ({ page }) => {
+  test(`today at ${String(width)} px: five new words`, async ({ page }) => {
     await page.setViewportSize({ width, height: 844 });
-    await signedIn(page, 2);
+    const database = await signedIn(page, 2);
     await page.goto("/vocabulary");
-    await expect(page.getByText("0 / 5")).toBeVisible();
-    await expect(page.getByText("497 new")).toBeInViewport();
+    const start = page.getByRole("button", {
+      name: "Start your first 5 words",
+    });
+    await expect(start).toBeInViewport();
     expect(await fits(page)).toBe(true);
-    await page.getByRole("tab", { name: "Today" }).focus();
-    await page.keyboard.press("ArrowRight");
-    await expect(page.getByText("497 words")).toBeVisible();
+    await start.click();
+    for (let i = 0; i < 5; i++) {
+      await page
+        .getByRole("button", { name: /Add (to review|& finish)/ })
+        .click();
+      expect(await fits(page)).toBe(true);
+    }
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText(
+      "Well done!",
+    );
+    await expect.poll(() => database.words.length).toBe(5);
   });
 }

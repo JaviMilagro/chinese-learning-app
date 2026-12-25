@@ -1,7 +1,7 @@
-// The daily new words: docs/vocabulary.md 5.1 and 9.1.
+// The daily new words: docs/vocabulary.md 5.1, 5.2 and 9.1.
 
-import { screen } from "@testing-library/react";
-import { expect, test } from "vitest";
+import { fireEvent, screen } from "@testing-library/react";
+import { expect, test, vi } from "vitest";
 import type { ReviewItem } from "../../data/functions";
 import type { Card } from "../../lib/words";
 import { dailyWords, progress } from "./daily";
@@ -54,11 +54,34 @@ test("progress counts each word once", () => {
   ).toEqual({ total: 2, mastered: 1, learning: 0 });
 });
 
-test("a new learner sees the five words ahead", async () => {
+const click = (name: string | RegExp) => {
+  fireEvent.click(screen.getByRole("button", { name }));
+};
+const heading = () => screen.getByRole("heading", { level: 1 }).textContent;
+
+test("a new learner learns five words and sees them", async () => {
   await open(1);
-  expect(await screen.findByText("0 / 5")).toBeInTheDocument();
-  expect(screen.getByText("300 new")).toBeInTheDocument();
-  expect(screen.getAllByRole("listitem")).toHaveLength(5 + 3);
+  fireEvent.click(
+    await screen.findByRole("button", { name: "Start your first 5 words" }),
+  );
+  await screen.findByText("HSK 1 NEW WORDS");
+  const seen: string[] = [];
+  for (let i = 1; i <= 5; i++) {
+    expect(screen.getByText(`${String(i)} / 5`)).toBeInTheDocument();
+    seen.push(heading());
+    click(i === 2 ? /Already know/ : /Add (to review|& finish)/);
+    if (i === 2)
+      expect(
+        screen.getByText(/marked known · checks back in 4 days/),
+      ).toBeInTheDocument();
+  }
+  expect(new Set(seen).size).toBe(5);
+  expect(
+    screen.getByText("5 words added to your schedule"),
+  ).toBeInTheDocument();
+  await vi.waitFor(() => {
+    expect(shell.server.items(shell.me).size).toBe(5);
+  });
 });
 
 test("the goal shows what was done today", async () => {
@@ -68,6 +91,9 @@ test("the goal shows what was done today", async () => {
   });
   await open(1);
   expect(await screen.findByText("1 / 5")).toBeInTheDocument();
+  expect(
+    screen.getByRole("button", { name: "Learn 4 new words" }),
+  ).toBeInTheDocument();
   expect(screen.getByText("1 / 300")).toBeInTheDocument();
   expect(screen.getByText("299 new")).toBeInTheDocument();
 });

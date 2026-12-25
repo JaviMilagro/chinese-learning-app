@@ -1,7 +1,7 @@
 // Meeting words: the cards of a deck, then what was decided about each
 // (docs/vocabulary.md 5.2). The address names the word.
 
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import {
   Navigate,
   useLocation,
@@ -20,11 +20,13 @@ import {
   type SrsState,
 } from "../../lib/srs";
 import type { Card } from "../../lib/words";
+import { useToast } from "../../ui/Toast";
 import { Button } from "../../ui/Button";
 import { Loading } from "../../ui/Loading";
 import { ProgressHeader } from "../../ui/ProgressHeader";
 import { SectionBackground } from "../../ui/SectionBackground";
 import { StatusTag } from "../../ui/StatusTag";
+import { dailyWords } from "./daily";
 import { LearnSummary, type Learned } from "./LearnSummary";
 import styles from "./learn.module.css";
 import { WithCards } from "./WithCards";
@@ -92,6 +94,7 @@ function Deck({
 }) {
   const items = useReviewItems("word");
   const [learned, setLearned] = useState<readonly Learned[]>([]);
+  const [toast, say] = useToast();
   if (items === undefined) return <Loading />;
   const card = cards[learned.length];
   const total = cards.length;
@@ -119,7 +122,14 @@ function Deck({
     void putReviews([
       { ...next, kind: "word", itemKey: card.id, level: card.level },
     ]);
-    setLearned([...learned, { card, known, when: comesBack(next, now) }]);
+    const when = comesBack(next, now);
+    setLearned([...learned, { card, known, when }]);
+    // The last one is answered by the summary.
+    if (learned.length < total - 1)
+      say(
+        `${card.word} (${card.pinyin}) ${known ? "marked known · checks back" : "added to review · returns"} ${when.toLowerCase()}`,
+      );
+    else say(null);
     scrollTo(0, 0);
   };
   return (
@@ -127,6 +137,7 @@ function Deck({
       {header}
       {/* A new card starts closed and silent. */}
       <WordCard key={card.id} card={card} />
+      {toast}
       <Footer
         key={`footer ${card.id}`}
         state={state}
@@ -138,6 +149,36 @@ function Deck({
   );
 }
 
+// The words of today, chosen once: learning them does not change the deck.
+function Daily({
+  level,
+  cards,
+  onDone,
+}: {
+  level: number;
+  cards: readonly Card[];
+  onDone: () => void;
+}) {
+  const items = useReviewItems("word");
+  const [deck, setDeck] = useState<readonly Card[]>();
+  if (items === undefined) return <Loading />;
+  if (deck === undefined) {
+    setDeck(dailyWords(cards, level, items, new Date()).words);
+    return null;
+  }
+  // Every word of the level is started.
+  if (deck.length === 0) return <Navigate to="/vocabulary" replace />;
+  const name = byId(level).label;
+  return (
+    <Deck
+      cards={deck}
+      label={`${name} NEW WORDS`}
+      summary={`${name} SUMMARY`}
+      onDone={onDone}
+    />
+  );
+}
+
 export function Learn() {
   const level = useProfile()?.hskLevel;
   const [params] = useSearchParams();
@@ -146,28 +187,37 @@ export function Learn() {
   // Back to where the learner was, unless the app was opened here.
   const leave = () =>
     void (key === "default" ? navigate("/vocabulary") : navigate(-1));
+  // Without a word, the daily new words.
   const id = params.get("word");
+
+  const deck = (level: number, cards: readonly Card[]): ReactNode => {
+    if (id === null)
+      return (
+        <Daily
+          key={`daily ${String(level)}`}
+          level={level}
+          cards={cards}
+          onDone={leave}
+        />
+      );
+    const card = cards.find((c) => c.id === id);
+    // A word of a level above, or an address that names none.
+    if (!card) return <Navigate to="/vocabulary" replace />;
+    return (
+      <Deck
+        key={card.id}
+        cards={[card]}
+        label={`${byId(card.level).label} WORD CARD`}
+        summary={`${byId(level).label} SUMMARY`}
+        onDone={leave}
+      />
+    );
+  };
 
   return (
     <SectionBackground section="vocabulary">
       {level ? (
-        <WithCards level={level}>
-          {(cards) => {
-            const card = cards.find((c) => c.id === id);
-            // A word of a level above, or an address that names none.
-            return card ? (
-              <Deck
-                key={card.id}
-                cards={[card]}
-                label={`${byId(card.level).label} WORD CARD`}
-                summary={`${byId(level).label} SUMMARY`}
-                onDone={leave}
-              />
-            ) : (
-              <Navigate to="/vocabulary" replace />
-            );
-          }}
-        </WithCards>
+        <WithCards level={level}>{(cards) => deck(level, cards)}</WithCards>
       ) : (
         <Loading />
       )}
