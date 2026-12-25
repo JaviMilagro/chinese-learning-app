@@ -151,7 +151,8 @@ export async function openOutbox(userId: string, send: Send) {
   };
 
   // The states the server did not take are kept beside the profile, so that a
-  // write built on one is left out whenever it is made, in any tab.
+  // write built on one is left out whenever it is made, in any tab. One is added
+  // for each refused answer and none is removed until signing out.
   const lostIn = async (transaction: IDBTransaction) =>
     new Set(
       (await result(transaction.objectStore("profile").get("lost"))) as
@@ -256,13 +257,14 @@ export async function openOutbox(userId: string, send: Send) {
         delay = FIRST_RETRY_MS;
         return;
       }
-      // A retry is waiting: nothing is sent before its time.
-      if (timer !== undefined) return;
-      // A screen can still have been rating a state that was refused since.
+      // A screen can still have been rating a state that was refused since. It
+      // goes even while a retry waits, or it would show until then.
       if (await pruneQueued()) {
         changed();
         continue;
       }
+      // A retry is waiting: nothing is sent before its time.
+      if (timer !== undefined) return;
       const answer = await attempt(next);
       if (answer.outcome === "retry") {
         retryLater();
