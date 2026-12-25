@@ -3,6 +3,7 @@ import { cpSync, readFileSync, statSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { loadEnv, normalizePath, type Plugin } from "vite";
 import { defineConfig } from "vitest/config";
+import { writeServiceWorker } from "./sw/build.ts";
 
 // The publishable key is shipped to the browser, so a secret one must stop the
 // build and the development server. The message never holds the key.
@@ -79,11 +80,26 @@ const audioFiles = (): Plugin => {
   };
 };
 
+// docs/contracts/app.md, Offline start. After every other file is written.
+const serviceWorker = (): Plugin => {
+  let outDir = "";
+  return {
+    name: "service-worker",
+    apply: "build",
+    configResolved(config) {
+      outDir = resolve(config.root, config.build.outDir);
+    },
+    closeBundle() {
+      writeServiceWorker(outDir);
+    },
+  };
+};
+
 export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, import.meta.dirname, "VITE_");
   refuseSecretKey(env.VITE_SUPABASE_PUBLISHABLE_KEY ?? "");
   return {
-    plugins: [react(), fontLicences(), audioFiles()],
+    plugins: [react(), fontLicences(), audioFiles(), serviceWorker()],
     // The clips are outside app/.
     server: {
       fs: {

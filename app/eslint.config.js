@@ -143,4 +143,15 @@ export default defineConfig(
     },
   },
   { files: ["**/*.{js,mjs}"], languageOptions: { globals: globals.node } },
+  // The build puts VERSION and FILES above the worker's code (sw/build.ts).
+  {
+    files: ["sw/worker.js"],
+    languageOptions: {
+      globals: {
+        ...globals.serviceworker,
+        VERSION: "readonly",
+        FILES: "readonly",
+      },
+    },
+  },
 );
