@@ -35,7 +35,6 @@ const scheduleOf = (row: Partial<UpdateRow>) =>
     row.lapses,
     row.last_rating,
     at(row.started_at ?? ""),
-    at(row.due_at ?? ""),
   ]);
 
 // A learner, their devices, and every change their rows went through.
@@ -56,10 +55,15 @@ async function learner(server: Server) {
   const stateOf = (word: string, time: string) => `${word} ${String(at(time))}`;
   // Writes that were stored over a state they were not rated from.
   const overwrites: object[] = [];
+  // Writes the database has stored, and those of them a device then took for
+  // refused.
+  const storedOnce = new Set<string>();
+  const misread: object[] = [];
   const row = (word: string) => server.items(me).get(`word ${word}`);
 
   // A second tab of a device shares its storage: give it the same name.
-  async function device(name = `${me}-${String(outboxes.length)}`) {
+  // `fast`: how far the device's clock is ahead of the server's.
+  async function device(name = `${me}-${String(outboxes.length)}`, fast = 0) {
     const link = { offline: false, loseAnswers: 0 };
     const send: Send = async (write, { signal }) => {
       if (link.offline) return { outcome: "retry" };
@@ -80,6 +84,22 @@ async function learner(server: Server) {
           basis !== scheduleOf(before[i] ?? {})
         )
           overwrites.push({ was, item });
+        const after = row(item.item_key);
+        const sent = JSON.stringify(item);
+        if (
+          after &&
+          scheduleOf(after) === scheduleOf(item) &&
+          at(after.due_at ?? "") === at(item.due_at ?? "")
+        )
+          storedOnce.add(sent);
+        if (
+          answer.outcome === "sent" &&
+          answer.lost?.some((state) =>
+            state.startsWith(`word ${item.item_key} `),
+          ) &&
+          storedOnce.has(sent)
+        )
+          misread.push({ item, after });
       });
       // Stored, but the device never hears of it.
       if (link.loseAnswers-- > 0) return { outcome: "retry" };
@@ -96,9 +116,10 @@ async function learner(server: Server) {
       return items?.find((i: ReviewItem) => i.itemKey === word) ?? NEW_STATE;
     };
     const put = async (word: string, from: SrsState, next: SrsState) => {
+      // As a screen writes it: lib/srs says what it was computed from.
+      if (next === from) return;
       const update = {
         ...next,
-        basedOn: from.lastReviewedAt,
         kind: "word" as const,
         itemKey: word,
         level: 1,
@@ -117,7 +138,7 @@ async function learner(server: Server) {
       put,
       async review(word: string, rating: Rating, from?: SrsState) {
         const old = from ?? (await state(word));
-        const next = schedule(old, rating, new Date());
+        const next = schedule(old, rating, new Date(Date.now() + fast));
         await put(word, old, next);
         return next;
       },
@@ -135,6 +156,7 @@ async function learner(server: Server) {
   return {
     row,
     overwrites,
+    misread,
     device,
     close: () => {
       for (const each of outboxes) each.close();
@@ -249,78 +271,135 @@ const random = (seed: number) => () => {
   return seed / 2147483647;
 };
 
-test("random sequences of two devices lose no rating", async () => {
+// The server holds the capped time, and another device's quiz moves the due date
+// before the first write is sent again.
+test("a stored write sent again is not taken for refused", async () => {
   vi.useFakeTimers({ toFake: ["Date"] });
   const server = fakeSupabase();
-  const seeds = Number(process.env.SEQUENCES ?? 60);
-  for (let seed = 1; seed <= seeds; seed++) {
-    const next = random(seed);
-    const pick = <T>(of: readonly T[]) =>
-      of[Math.floor(next() * of.length)] as T;
-    const { row, device, overwrites, close } = await learner(server);
-    let clock = Date.UTC(2026, 1, 1);
-    vi.setSystemTime(clock);
-    const devices = [await device(), await device()];
-    // A state a screen still holds from earlier.
-    const held = new Map<string, SrsState>();
-    const log: string[] = [];
-    for (let step = 0; step < 25; step++) {
-      // Minutes or days, and never the same moment twice.
-      clock += next() < 0.5 ? 60_000 : 86_400_000 * pick([1, 3, 40]);
-      await moveTo(clock);
-      const i = pick([0, 1]);
-      const own = devices[i] ?? (await device());
-      const word = pick(WORDS);
-      const what = pick([
-        "review",
-        "review",
-        "quiz",
-        "forward",
-        "held",
-        "offline",
-        "sync",
-        "lose",
-      ] as const);
-      log.push(`${String(step)} ${String(i)} ${what} ${word}`);
-      const said = `seed ${String(seed)}\n${log.join("\n")}`;
-      const rating = pick(["again", "hard", "good", "easy"] as const);
-      const from = await own.state(word);
-      if (what === "offline") own.link.offline = true;
-      if (what === "lose") own.link.loseAnswers = 1;
-      if (what === "sync") await own.sync();
-      if (what === "quiz") await own.review(word, "again");
-      if (what === "forward")
-        await own.put(word, from, pullForward(from, new Date()));
-      if (what === "held") {
-        const old = held.get(`${String(i)} ${word}`);
-        if (old?.startedAt) await own.review(word, rating, old);
-      }
-      if (what === "review") {
-        // Up to date and connected: this one must be stored.
-        const fresh = !own.link.offline && next() < 0.5;
-        if (fresh) await own.sync();
-        const made = await own.review(word, rating);
-        held.set(`${String(i)} ${word}`, made);
-        if (fresh) {
-          await own.sync();
-          expect(row(word)?.last_reviewed_at, said).toBe(made.lastReviewedAt);
-          expect(row(word)?.reps, said).toBe(made.reps);
-        }
-      }
-      expect(overwrites, said).toEqual([]);
-    }
-    // Twice: the first device reads again what the second sent.
-    for (const each of [...devices, ...devices]) await each.sync();
-    expect(overwrites, `seed ${String(seed)}`).toEqual([]);
-    // Both devices end up with the server's rows.
-    for (const word of WORDS) {
-      const stored = row(word);
-      for (const each of devices)
-        expect((await each.state(word)).lastReviewedAt).toBe(
-          stored?.last_reviewed_at ?? null,
-        );
-    }
-    close();
-  }
+  const { row, device, close } = await learner(server);
+  await day(1);
+  const a = await device(undefined, 10_000);
+  const b = await device();
+  a.link.loseAnswers = 1;
+  await a.review("爱|ài", "good");
+  await b.sync();
+  const state = await b.state("爱|ài");
+  await b.put("爱|ài", state, pullForward(state, new Date()));
+  await a.review("爱|ài", "good");
+  await a.sync();
+  expect(row("爱|ài")?.reps).toBe(2);
+  close();
   vi.useRealTimers();
-}, 120_000);
+});
+
+// docs/vocabulary.md, Word quiz. With the state it was computed from, or as a
+// caller that drops it: it keeps the review time of a state not taken.
+test.each(["as lib/srs gives it", "without basedOn"])(
+  "a quiz's pull-forward of a refused state is not stored, %s",
+  async (how) => {
+    const { row, a, kept, stale, close } = await refusedAnswer();
+    await a.sync();
+    const pulled = pullForward(stale, new Date());
+    if (how === "without basedOn") delete pulled.basedOn;
+    await day(3, 10);
+    await a.put("爱|ài", stale, pulled);
+    await a.sync();
+    expect(row("爱|ài")).toEqual(kept);
+    close();
+    vi.useRealTimers();
+  },
+);
+
+// The second device's clock: right, or ahead by so much. A clock ahead can put
+// two devices' reviews in the wrong order (docs/srs.md), so only with the right
+// one is every overwrite a fault.
+test.each([
+  ["right", 0],
+  ["10 s fast", 10_000],
+  // Not a whole number of the steps below, or two different moments would
+  // carry one time to the millisecond.
+  ["2 days fast", 2 * 86_400_000 + 1_234],
+])(
+  "random sequences of two devices lose no rating, one clock %s",
+  async (_, fast) => {
+    vi.useFakeTimers({ toFake: ["Date"] });
+    const server = fakeSupabase();
+    const seeds = Number(process.env.SEQUENCES ?? 60);
+    for (let seed = 1; seed <= seeds; seed++) {
+      const next = random(seed);
+      const pick = <T>(of: readonly T[]) =>
+        of[Math.floor(next() * of.length)] as T;
+      const { row, device, overwrites, misread, close } = await learner(server);
+      let clock = Date.UTC(2026, 1, 1);
+      vi.setSystemTime(clock);
+      const devices = [await device(), await device(undefined, fast)];
+      // A state a screen still holds from earlier.
+      const held = new Map<string, SrsState>();
+      const log: string[] = [];
+      for (let step = 0; step < 25; step++) {
+        // Minutes or days, and never the same moment twice.
+        clock += next() < 0.5 ? 60_000 : 86_400_000 * pick([1, 3, 40]);
+        await moveTo(clock);
+        const i = pick([0, 1]);
+        const own = devices[i] ?? (await device());
+        const word = pick(WORDS);
+        const what = pick([
+          "review",
+          "review",
+          "quiz",
+          "forward",
+          "held",
+          "offline",
+          "sync",
+          "lose",
+        ] as const);
+        log.push(`${String(step)} ${String(i)} ${what} ${word}`);
+        const said = `seed ${String(seed)}\n${log.join("\n")}`;
+        const rating = pick(["again", "hard", "good", "easy"] as const);
+        const from = await own.state(word);
+        if (what === "offline") own.link.offline = true;
+        if (what === "lose") own.link.loseAnswers = 1;
+        if (what === "sync") await own.sync();
+        if (what === "quiz") await own.review(word, "again");
+        if (what === "forward")
+          await own.put(word, from, pullForward(from, new Date()));
+        if (what === "held") {
+          const old = held.get(`${String(i)} ${word}`);
+          if (old?.startedAt) await own.review(word, rating, old);
+        }
+        if (what === "review") {
+          // Up to date and connected: this one must be stored.
+          const fresh = !own.link.offline && next() < 0.5;
+          if (fresh) await own.sync();
+          const made = await own.review(word, rating);
+          held.set(`${String(i)} ${word}`, made);
+          if (fresh) {
+            await own.sync();
+            if (!fast)
+              expect(row(word)?.last_reviewed_at, said).toBe(
+                made.lastReviewedAt,
+              );
+            expect(row(word)?.reps, said).toBe(made.reps);
+          }
+        }
+        if (!fast) expect(overwrites, said).toEqual([]);
+        expect(misread, said).toEqual([]);
+      }
+      // Twice: the first device reads again what the second sent.
+      for (const each of [...devices, ...devices]) await each.sync();
+      if (!fast) expect(overwrites, `seed ${String(seed)}`).toEqual([]);
+      expect(misread, `seed ${String(seed)}`).toEqual([]);
+      // Both devices end up with the server's rows.
+      for (const word of WORDS) {
+        const stored = row(word);
+        for (const each of devices)
+          expect((await each.state(word)).lastReviewedAt).toBe(
+            stored?.last_reviewed_at ?? null,
+          );
+      }
+      close();
+    }
+    vi.useRealTimers();
+  },
+  120_000,
+);
