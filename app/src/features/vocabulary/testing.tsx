@@ -1,0 +1,42 @@
+// What the tests of the Vocabulary screens share. Used by tests only.
+
+import { render } from "@testing-library/react";
+import { BrowserRouter, useRoutes } from "react-router";
+import { signIn } from "../../data/fake-supabase";
+import { onboarded, setUpShell } from "../../data/test-shell";
+import { vocabularyRoutes } from "./routes";
+
+export const shell = setUpShell("vocabulary");
+
+export const Screens = () => useRoutes(vocabularyRoutes);
+
+// A learner at `level` who opens `path`.
+export async function open(level = 1, path = "/vocabulary") {
+  shell.server.profiles.set(shell.me, { ...onboarded(), hsk_level: level });
+  await signIn(shell.client, shell.me);
+  history.replaceState(null, "", path);
+  render(
+    <BrowserRouter>
+      <Screens />
+    </BrowserRouter>,
+  );
+}
+
+// A stored row nothing has happened to yet.
+export const blank = (item_key: string) => ({
+  kind: "word" as const,
+  item_key,
+  level: 1,
+  source: "level" as const,
+  saved_at: null,
+  saved_at_level: null,
+  snapshot: null,
+  started_at: null,
+  reps: 0,
+  interval_days: 0,
+  ease: 2.5,
+  lapses: 0,
+  last_rating: null,
+  last_reviewed_at: null,
+  due_at: null,
+});

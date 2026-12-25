@@ -4,13 +4,21 @@
 
 import {
   memo,
+  useCallback,
   useDeferredValue,
   useEffect,
   useMemo,
   useRef,
   useState,
+  type Ref,
 } from "react";
-import { useSearchParams } from "react-router";
+import {
+  NavigationType,
+  useLocation,
+  useNavigate,
+  useNavigationType,
+  useSearchParams,
+} from "react-router";
 import { useReviewItems, type ReviewItem } from "../../data/functions";
 import { audioUrl } from "../../lib/audio";
 import { byId, rangeLabel } from "../../lib/levels";
@@ -28,7 +36,19 @@ import { filterCards, topicsOf } from "./catalog";
 import { useNow } from "./useNow";
 import styles from "./vocabulary.module.css";
 
+// docs/vocabulary.md 9.3: a word forgotten this often is pointed out.
+const TRICKY_LAPSES = 6;
+
+// The row each visit of the list was left from, and how far down the screen it
+// was. A distance down the page would miss: rows not drawn yet have a guessed
+// height.
+const leftAt = new Map<string, { id: string; top: number }>();
 const ALL_TOPICS = "All topics";
+
+const rowOf = (list: HTMLUListElement | null, id: string) =>
+  Array.from(list?.children ?? []).find(
+    (row) => row.getAttribute("data-word") === id,
+  );
 
 function Chips({
   label,
@@ -68,6 +88,8 @@ const Rows = memo(function Rows({
   states,
   now,
   read,
+  onOpen,
+  ref,
 }: {
   cards: readonly Card[];
   level: number;
@@ -75,22 +97,30 @@ const Rows = memo(function Rows({
   now: Date;
   // Until the rows are read, no word can be called new.
   read: boolean;
+  onOpen: (id: string) => void;
+  ref: Ref<HTMLUListElement>;
 }) {
   const statusOf = (id: string) => {
     const item = states.get(id);
     return item ? status(item, now) : "new";
   };
   return (
-    <ul className={styles.list}>
+    <ul ref={ref} className={`${String(styles.list)} ${String(styles.words)}`}>
       {cards.map((card) => (
-        <li key={card.id}>
+        <li key={card.id} data-word={card.id}>
           <WordRow
             word={card.word}
             pinyin={card.pinyin}
             meanings={card.meanings}
             badge={card.level < level && <LevelBadge level={card.level} />}
+            onOpen={() => {
+              onOpen(card.id);
+            }}
             trailing={
               <>
+                {(states.get(card.id)?.lapses ?? 0) >= TRICKY_LAPSES && (
+                  <span className={styles.tricky}>Tricky word</span>
+                )}
                 {read && <StatusTag status={statusOf(card.id)} />}
                 {card.audio.word && (
                   <AudioButton
@@ -127,6 +157,40 @@ export function Browse({
     [items],
   );
 
+  const navigate = useNavigate();
+  const { key } = useLocation();
+  const action = useNavigationType();
+  const list = useRef<HTMLUListElement>(null);
+  // After the header's focus, which scrolls to the top.
+  useEffect(() => {
+    const left = leftAt.get(key);
+    if (action !== NavigationType.Pop || !left) return;
+    const row = rowOf(list.current, left.id);
+    if (!row) return;
+    // The rows that come near are drawn a frame later and move this one.
+    let frames = 10;
+    let next = 0;
+    const settle = () => {
+      scrollBy(0, row.getBoundingClientRect().top - left.top);
+      if (--frames > 0) next = requestAnimationFrame(settle);
+    };
+    settle();
+    return () => {
+      cancelAnimationFrame(next);
+    };
+  }, [action, key]);
+  // Read when a row is tapped: the rows are not redrawn for a new address.
+  const here = useRef({ key, navigate });
+  useEffect(() => {
+    here.current = { key, navigate };
+  }, [key, navigate]);
+  const open = useCallback((id: string) => {
+    const top = rowOf(list.current, id)?.getBoundingClientRect().top ?? 0;
+    leftAt.set(here.current.key, { id, top });
+    void here.current.navigate(
+      `/vocabulary/learn?word=${encodeURIComponent(id)}`,
+    );
+  }, []);
   const set = (name: string, value: string | null) => {
     setParams(
       (old) => {
@@ -234,11 +298,13 @@ export function Browse({
         </EmptyState>
       ) : (
         <Rows
+          ref={list}
           cards={found}
           level={level}
           states={states}
           now={now}
           read={items !== undefined}
+          onOpen={open}
         />
       )}
     </>

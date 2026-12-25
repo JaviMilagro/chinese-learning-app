@@ -1,0 +1,264 @@
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 16px;
+  border-radius: var(--radius-card);
+  background: var(--card);
+  box-shadow: var(--shadow-card);
+  overflow-wrap: anywhere;
+}
+
+.card p,
+.title {
+  margin: 0;
+}
+
+.meta {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--secondary-text);
+}
+
+.badge {
+  composes: level from "../../ui/Tag.module.css";
+}
+
+/* The badge and the note take the colour of what they point out. */
+span.badge {
+  background: var(--tone-background);
+  color: var(--tone-text);
+}
+
+.head {
+  text-align: center;
+}
+
+.title {
+  font-family: var(--font-title);
+  font-size: 22px;
+  text-align: center;
+}
+
+.word {
+  margin: 0;
+  font-family: var(--font-chinese);
+  font-size: 48px;
+  font-weight: 500;
+  line-height: 1.2;
+}
+
+/* docs/vocabulary.md 9.6: a long word is smaller. */
+.word[data-length="3"] {
+  font-size: 42px;
+}
+
+.word[data-length="4"] {
+  font-size: 34px;
+}
+
+.card .pinyin {
+  font-size: 19px;
+  font-weight: 600;
+  color: var(--accent-text);
+}
+
+.meaning {
+  font-family: var(--font-title);
+  font-size: 20px;
+  font-weight: 600;
+}
+
+.card .note {
+  padding: 8px 11px;
+  border: 1px solid var(--tone-border, var(--line));
+  border-radius: var(--radius-control);
+  color: var(--tone-text, var(--text));
+  font-size: 12px;
+  line-height: 1.4;
+}
+
+.listen {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+}
+
+.parts {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 12px;
+}
+
+.parts li {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+
+.parts li > span:first-child {
+  font-family: var(--font-chinese);
+  font-size: 23px;
+}
+
+.parts strong {
+  display: block;
+  color: var(--accent-text);
+}
+
+.example {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding-top: 8px;
+  border-top: 1px solid var(--line);
+}
+
+.exampleHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.exampleHead h2 {
+  margin: 0;
+  font-size: 11px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--secondary-text);
+}
+
+.sentence {
+  font-family: var(--font-chinese);
+  font-size: 16.5px;
+}
+
+.sentence strong {
+  color: var(--accent-text);
+}
+
+.sentencePinyin {
+  font-size: 12.5px;
+  font-weight: 500;
+  color: var(--accent-text);
+}
+
+.english {
+  font-size: 12.5px;
+  color: var(--secondary-text);
+  text-align: center;
+}
+
+.example .english {
+  text-align: left;
+}
+
+.rows {
+  composes: list from "./vocabulary.module.css";
+}
+
+.footer {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: auto;
+}
+
+/* In ems, so that larger text stacks them and does not break their words. */
+.footer > button {
+  flex: 1 1 8em;
+}
+
+.schedule {
+  flex-basis: 100%;
+  margin: 0;
+  font-size: 13px;
+  font-weight: 600;
+  text-align: center;
+}
+
+.when {
+  display: block;
+  font-size: 11px;
+  font-weight: 500;
+}
+
+/* The bar of a finished deck. */
+.complete {
+  --accent: var(--tone-text);
+}
+
+.done {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 14px;
+}
+
+.tick {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 50px;
+  height: 50px;
+  border-radius: 50%;
+  background: var(--tone-background);
+  color: var(--tone-text);
+}
+
+.tickIcon {
+  composes: lineIcon from "../../ui/shared.module.css";
+  width: 24px;
+  height: 24px;
+  stroke-width: 2.5;
+}
+
+.counts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.card .count {
+  display: flex;
+  flex: 1 1 10em;
+  flex-direction: column;
+  align-items: center;
+  padding: 11px 10px;
+  border-radius: var(--radius-medium);
+  background: var(--tone-background);
+  color: var(--tone-text);
+  font-size: 11.5px;
+  font-weight: 600;
+  text-align: center;
+}
+
+.count strong {
+  font-family: var(--font-title);
+  font-size: 20px;
+}
+
+.learnedTitle {
+  margin: 0;
+  font-size: 11px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--secondary-text);
+}
+
+.done h1,
+.done .english {
+  text-align: left;
+}

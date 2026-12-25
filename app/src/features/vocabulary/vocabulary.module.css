@@ -71,9 +71,15 @@
 /* A thousand rows: the browser draws the ones near the screen. It also clips
    what spills out of a row, so each keeps room for its shadow and gives the
    room back. */
-.list li {
+.words li {
   margin: -6px -16px -20px;
   padding: 6px 16px 20px;
   content-visibility: auto;
   contain-intrinsic-size: auto 66px;
+}
+
+.tricky {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--danger);
 }
