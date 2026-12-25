@@ -168,3 +168,18 @@ test("a word is met from the list and added by keyboard", async ({ page }) => {
   );
   await expect.poll(() => database.words).toEqual(["茶|chá"]);
 });
+
+test("a chosen topic is in view, and shows in forced colours", async ({
+  page,
+}) => {
+  await page.emulateMedia({ forcedColors: "active" });
+  await signedIn(page, 3);
+  await page.goto("/vocabulary?topic=Culture+%26+Traditions");
+  const chosen = page.getByRole("button", { name: "Culture & Traditions" });
+  await expect(chosen).toBeInViewport({ ratio: 1 });
+  const fill = (name: string) =>
+    page
+      .getByRole("button", { name })
+      .evaluate((chip) => getComputedStyle(chip).backgroundColor);
+  expect(await fill("Culture & Traditions")).not.toBe(await fill("All topics"));
+});
