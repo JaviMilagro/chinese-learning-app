@@ -3,16 +3,17 @@
 
 import { createHash } from "node:crypto";
 import { readdirSync, readFileSync, writeFileSync } from "node:fs";
-import { join, relative } from "node:path";
+import { join, relative, resolve } from "node:path";
+import type { Plugin } from "vite";
 import { CONTENT_MAX_LEVEL } from "../src/lib/config.ts";
 
 // The clips are too many to store unasked (the worker keeps each from its first
 // use), and the words above level 3 are only
 // for the next-level preview, as are the strokes that Writing will add
-// (docs/contracts/app.md, Offline start). The last list, 7, is named 7-9.
-const LATER = [1, 2, 3, 4, 5, 6, 7]
-  .filter((level) => level > CONTENT_MAX_LEVEL)
-  .map((level) => (level === 7 ? "7-9" : String(level)));
+// (docs/contracts/app.md, Offline start).
+const LATER = [1, 2, 3, 4, 5, 6, 7].filter(
+  (level) => level > CONTENT_MAX_LEVEL,
+);
 const NOT_STORED = new RegExp(
   `^(sw\\.js$|audio/|strokes/|assets/hsk(${LATER.join("|")})-)`,
 );
@@ -23,6 +24,26 @@ const versionOf = (outDir: string, paths: string[], seed = "") => {
     hash.update(path).update(readFileSync(join(outDir, path)));
   return hash.digest("hex").slice(0, 16);
 };
+
+// The Vite plugin. It writes after every other file is written, and not after a
+// build that failed: its missing files would hide why.
+export function serviceWorker(): Plugin {
+  let outDir = "";
+  let written = false;
+  return {
+    name: "service-worker",
+    apply: "build",
+    configResolved(config) {
+      outDir = resolve(config.root, config.build.outDir);
+    },
+    writeBundle() {
+      written = true;
+    },
+    closeBundle() {
+      if (written) writeServiceWorker(outDir);
+    },
+  };
+}
 
 export function writeServiceWorker(outDir: string): void {
   const all = readdirSync(outDir, { recursive: true, withFileTypes: true })

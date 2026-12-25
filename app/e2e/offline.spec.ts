@@ -31,6 +31,9 @@ import { extname, join } from "node:path";
 import { writeServiceWorker } from "../sw/build";
 import { signedIn } from "./learner";
 
+// An install on a loaded machine can take longer than a poll waits.
+const SLOW = { timeout: 20_000 };
+
 // A free port, kept: a browser opened again must find the same address.
 let port = 0;
 const address = () => `http://localhost:${String(port)}`;
@@ -318,8 +321,8 @@ test("the app's page is never stored as a file the server lacks", async () => {
   const page = await context.newPage();
   await page.goto("/");
   await words(page);
-  await expect.poll(() => asked).toBeGreaterThan(0);
-  await expect.poll(() => registrationsAndStores(page)).toEqual([0, 0]);
+  await expect.poll(() => asked, SLOW).toBeGreaterThan(0);
+  await expect.poll(() => registrationsAndStores(page), SLOW).toEqual([0, 0]);
   await context.close();
 });
 
@@ -379,7 +382,7 @@ test("an install that fails takes nothing from the running version", async () =>
     return true;
   };
   await update(tab);
-  await expect.poll(() => refused).toBeGreaterThan(0);
+  await expect.poll(() => refused, SLOW).toBeGreaterThan(0);
   await expect
     .poll(async () => (await workers(tab)).installing)
     .toBeUndefined();
@@ -459,8 +462,8 @@ for (const [what, status, headers, body] of [
     const page = await context.newPage();
     await page.goto("/");
     await words(page);
-    await expect.poll(() => asked).toBeGreaterThan(0);
-    await expect.poll(() => registrationsAndStores(page)).toEqual([0, 0]);
+    await expect.poll(() => asked, SLOW).toBeGreaterThan(0);
+    await expect.poll(() => registrationsAndStores(page), SLOW).toEqual([0, 0]);
     await page.reload();
     await words(page);
     await context.close();

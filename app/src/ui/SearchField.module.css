@@ -29,14 +29,9 @@
   min-width: 0;
   height: 100%;
   border: 0;
+  outline: none;
   background: transparent;
   font-size: 16px;
-}
-
-/* The field draws the ring. Named with the pseudo-class, so that the global
-   ring does not come back over it. */
-.input:focus-visible {
-  outline: none;
 }
 
 .input::placeholder {

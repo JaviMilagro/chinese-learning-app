@@ -175,3 +175,33 @@ test("taking over deletes the app's older stores, and nothing else", async () =>
     "app-v2-c",
   ]);
 });
+
+test("a version taking over goes by its full store, not a later part one", async () => {
+  const names = ["app-v0-a", "app-v1-full", "app-v2-b", "app-v1-part"];
+  const { send, stores, open } = worker({ names });
+  const full = await open("app-v1-full");
+  for (const file of FILES) await full.put(file);
+  await (await open("app-v1-part")).put(ENTRY);
+  await send("activate");
+  expect([...stores.keys()]).toEqual(names.slice(1));
+});
+
+test("a file is looked for in every store of the version, then asked for", async () => {
+  const asked: string[] = [];
+  const matched: unknown[] = [];
+  const { send, open } = worker(
+    { names: ["app-v1-part", "app-v1-full"] },
+    { asked, matched },
+  );
+  await (await open("app-v1-full")).put(ENTRY);
+  const request = (path: string) => ({
+    method: "GET",
+    mode: "cors",
+    url: ORIGIN + path,
+  });
+  await send("fetch", { request: request(ENTRY) });
+  expect(matched).toHaveLength(2);
+  expect(asked).toEqual([]);
+  await send("fetch", { request: request("/licenses/font.txt") });
+  expect(asked).toHaveLength(1);
+});

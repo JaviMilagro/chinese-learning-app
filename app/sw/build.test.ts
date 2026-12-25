@@ -6,7 +6,7 @@ import { writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { expect, test } from "vitest";
-import { writeServiceWorker } from "./build";
+import { serviceWorker, writeServiceWorker } from "./build";
 
 test("the list holds the app, without clips, strokes and later levels", () => {
   const out = mkdtempSync(join(tmpdir(), "sw-"));
@@ -36,4 +36,21 @@ test("the list holds the app, without clips, strokes and later levels", () => {
     "/assets/index-a.js",
     "/",
   ]);
+});
+
+test("nothing is written after a build that failed", () => {
+  const plugin = serviceWorker() as unknown as {
+    configResolved: (config: object) => void;
+    writeBundle: () => void;
+    closeBundle: () => void;
+  };
+  plugin.configResolved({ root: tmpdir(), build: { outDir: "no-such-build" } });
+  expect(() => {
+    plugin.closeBundle();
+  }).not.toThrow();
+  // After one that wrote its files it does its work, and misses them here.
+  plugin.writeBundle();
+  expect(() => {
+    plugin.closeBundle();
+  }).toThrow("no-such-build");
 });
