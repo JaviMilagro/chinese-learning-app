@@ -33,6 +33,9 @@ import { signedIn } from "./learner";
 
 // An install on a loaded machine can take longer than a poll waits.
 const SLOW = { timeout: 20_000 };
+// Each test stores the whole app, some more than once, beside the other files'
+// tests: more than 30 s on a loaded machine.
+test.describe.configure({ timeout: 60_000 });
 
 // A free port, kept: a browser opened again must find the same address.
 let port = 0;
@@ -94,10 +97,10 @@ const assetNamed = (folder: string, start: string) => {
   return found;
 };
 
-// A newer version: two of its files have new names, and the old ones are gone.
+// A newer version: some of its files have new names, and the old ones are gone.
 function buildNewer(folder: string, ending: string) {
   cpSync(V1, folder, { recursive: true });
-  const renamed = ["index-", "hsk3-"].map((start) => [
+  const renamed = ["index-", "hsk3-", "routes-"].map((start) => [
     assetNamed(V1, start),
     `${start}${ending}.js`,
   ]);
@@ -153,8 +156,13 @@ async function open(folder: string): Promise<BrowserContext> {
 }
 
 const profile = () => mkdtempSync(join(work, "browser-"));
-const words = (page: Page) =>
-  expect(page.getByRole("heading", { name: /^HSK 2 · / })).toBeVisible();
+// Home with the learner's own name: the app has started.
+const home = (page: Page) => expect(page.getByText("nǐ hǎo")).toBeVisible();
+// Vocabulary with its words, which only its own files can show.
+const vocabulary = async (page: Page) => {
+  await page.getByRole("tab", { name: "Browse" }).click();
+  await expect(page.getByText("497 words")).toBeVisible();
+};
 const stored = (page: Page) =>
   page.evaluate(async () => {
     await navigator.serviceWorker.ready;
@@ -167,7 +175,7 @@ test("an app opened once starts with no connection", async () => {
   const first = await open(folder);
   const online = await first.newPage();
   await online.goto("/");
-  await words(online);
+  await home(online);
   await stored(online);
   await first.close();
 
@@ -177,8 +185,11 @@ test("an app opened once starts with no connection", async () => {
     await again.setOffline(true);
     const page = await again.newPage();
     await page.goto("/");
-    await words(page);
+    await home(page);
     await expect(page.getByRole("button", { name: "Profile" })).toBeVisible();
+    // A section never opened before: its screens were stored too.
+    await page.getByRole("link", { name: /Vocabulary/ }).click();
+    await vocabulary(page);
     // The Chinese font too.
     await expect
       .poll(() =>
@@ -201,7 +212,7 @@ test("a newer version waits, and an open tab keeps all its files", async () => {
   const context = await open(profile());
   const tab = await context.newPage();
   await tab.goto("/");
-  await words(tab);
+  await home(tab);
   await stored(tab);
   const old = await scriptOf(tab);
   const files = [
@@ -214,11 +225,13 @@ test("a newer version waits, and an open tab keeps all its files", async () => {
     await registration?.update();
   });
   await expect
-    .poll(() =>
-      tab.evaluate(async () => {
-        const registration = await navigator.serviceWorker.getRegistration();
-        return registration?.waiting?.state;
-      }),
+    .poll(
+      () =>
+        tab.evaluate(async () => {
+          const registration = await navigator.serviceWorker.getRegistration();
+          return registration?.waiting?.state;
+        }),
+      SLOW,
     )
     .toBe("installed");
 
@@ -233,6 +246,9 @@ test("a newer version waits, and an open tab keeps all its files", async () => {
   }, files);
   expect(files.length).toBeGreaterThan(100);
   expect(broken).toEqual([]);
+  // The open tab can still open a section it had not yet asked for.
+  await tab.getByRole("link", { name: /Vocabulary/ }).click();
+  await vocabulary(tab);
   // Nor does a second tab, or a reload, jump ahead of the first.
   const second = await context.newPage();
   await second.goto("/");
@@ -249,7 +265,10 @@ test("a newer version waits, and an open tab keeps all its files", async () => {
     try {
       await next.goto("/");
       expect(await scriptOf(next)).toBe("/assets/index-newer.js");
-      await words(next);
+      await home(next);
+      // The newer version's own section files, not only the ones it starts on.
+      await next.getByRole("link", { name: /Vocabulary/ }).click();
+      await vocabulary(next);
       expect(await next.evaluate(() => caches.keys())).toHaveLength(1);
     } finally {
       await next.close();
@@ -263,7 +282,7 @@ test("sign-in links and the server's answers are left alone", async () => {
   const context = await open(profile());
   const page = await context.newPage();
   await page.goto("/");
-  await words(page);
+  await home(page);
   await stored(page);
   const fromWorker: string[] = [];
   const seen: string[] = [];
@@ -320,9 +339,32 @@ test("the app's page is never stored as a file the server lacks", async () => {
   const context = await open(profile());
   const page = await context.newPage();
   await page.goto("/");
-  await words(page);
+  await home(page);
   await expect.poll(() => asked, SLOW).toBeGreaterThan(0);
   await expect.poll(() => registrationsAndStores(page), SLOW).toEqual([0, 0]);
+  await context.close();
+});
+
+test("a section that cannot be fetched offers a reload", async () => {
+  let refused = 0;
+  instead = (request, response) => {
+    if (!/\/assets\/routes-.*\.js$/.test(request.url ?? "")) return false;
+    refused += 1;
+    response.writeHead(503).end();
+    return true;
+  };
+  const context = await open(profile());
+  const page = await context.newPage();
+  await page.goto("/");
+  await home(page);
+  await page.getByRole("link", { name: /Vocabulary/ }).click();
+  await expect(page.getByRole("alert")).toContainText(
+    "A part of the app could not be loaded",
+  );
+  expect(refused).toBeGreaterThan(0);
+  instead = undefined;
+  await page.getByRole("button", { name: "Reload" }).click();
+  await vocabulary(page);
   await context.close();
 });
 
@@ -361,12 +403,14 @@ async function withNewerWaiting() {
   const context = await open(profile());
   const tab = await context.newPage();
   await tab.goto("/");
-  await words(tab);
+  await home(tab);
   await stored(tab);
   const first = await stores(tab);
   root = V2;
   await update(tab);
-  await expect.poll(async () => (await workers(tab)).waiting).toBe("installed");
+  await expect
+    .poll(async () => (await workers(tab)).waiting, SLOW)
+    .toBe("installed");
   return { context, tab, first };
 }
 
@@ -432,7 +476,7 @@ test("a version taking over leaves a newer one's half-filled store", async () =>
     const next = await context.newPage();
     await next.goto("/");
     expect(await scriptOf(next)).toBe("/assets/index-newest.js");
-    await words(next);
+    await home(next);
   } finally {
     await context.close();
     await start();
@@ -461,11 +505,11 @@ for (const [what, status, headers, body] of [
     const context = await open(profile());
     const page = await context.newPage();
     await page.goto("/");
-    await words(page);
+    await home(page);
     await expect.poll(() => asked, SLOW).toBeGreaterThan(0);
     await expect.poll(() => registrationsAndStores(page), SLOW).toEqual([0, 0]);
     await page.reload();
-    await words(page);
+    await home(page);
     await context.close();
   });
 }
@@ -474,7 +518,7 @@ test("the switch-off worker deletes what was stored and leaves the learner's", a
   const context = await open(profile());
   const tab = await context.newPage();
   await tab.goto("/");
-  await words(tab);
+  await home(tab);
   await stored(tab);
   // A clip heard, so that there is a store of clips to delete too.
   await expect
@@ -496,7 +540,9 @@ test("the switch-off worker deletes what was stored and leaves the learner's", a
   });
   root = OFF;
   await update(tab);
-  await expect.poll(async () => (await workers(tab)).waiting).toBe("installed");
+  await expect
+    .poll(async () => (await workers(tab)).waiting, SLOW)
+    .toBe("installed");
   const found = context.serviceWorkers();
   const kinds = await Promise.all(
     found.map((worker) => worker.evaluate("typeof ENTRY")),
@@ -514,7 +560,7 @@ test("the switch-off worker deletes what was stored and leaves the learner's", a
   await expect.poll(() => registrationsAndStores(next)).toEqual([0, 0]);
   const answer = await next.reload();
   expect(answer?.fromServiceWorker()).toBe(false);
-  await words(next);
+  await home(next);
   expect(
     await next.evaluate(async () => [
       localStorage.getItem("kept"),
@@ -529,7 +575,7 @@ test("a clip fetched ahead plays without a connection, in parts too", async () =
   const context = await open(profile());
   const page = await context.newPage();
   await page.goto("/");
-  await words(page);
+  await home(page);
   await stored(page);
   await expect
     .poll(() => page.evaluate(() => !!navigator.serviceWorker.controller))
@@ -610,11 +656,45 @@ test("a clip fetched ahead plays without a connection, in parts too", async () =
   }
 });
 
+test("a clip that never answers is given up, and the button says so", async () => {
+  let asked = 0;
+  let dropped = 0;
+  instead = (request, response) => {
+    if (!request.url?.startsWith("/audio/")) return false;
+    asked += 1;
+    response.on("close", () => {
+      dropped += 1;
+    });
+    return true;
+  };
+  const context = await open(profile());
+  const page = await context.newPage();
+  await page.goto("/");
+  await home(page);
+  await stored(page);
+  await expect
+    .poll(() => page.evaluate(() => !!navigator.serviceWorker.controller))
+    .toBe(true);
+  await page.getByRole("link", { name: /Vocabulary/ }).click();
+  await vocabulary(page);
+  const button = page.getByRole("button", { name: /^Play / }).first();
+  await button.click();
+  await expect.poll(() => asked).toBeGreaterThan(0);
+  // The worker's 30 seconds, and nothing before them.
+  await expect(button).toHaveAttribute("aria-pressed", "true");
+  await expect(button).toHaveAccessibleName(/could not play/, {
+    timeout: 40_000,
+  });
+  await expect(button).toHaveAttribute("aria-pressed", "false");
+  await expect.poll(() => dropped).toBe(asked);
+  await context.close();
+});
+
 test("with no room to keep a clip, it still plays", async () => {
   const context = await open(profile());
   const page = await context.newPage();
   await page.goto("/");
-  await words(page);
+  await home(page);
   await stored(page);
   await expect
     .poll(() => page.evaluate(() => !!navigator.serviceWorker.controller))
@@ -648,7 +728,7 @@ test("an install cut short leaves nothing behind for long", async () => {
   const first = await open(folder);
   const page = await first.newPage();
   await page.goto("/");
-  await words(page);
+  await home(page);
   await expect.poll(() => held).toBeGreaterThan(0);
   await expect
     .poll(async () => Object.keys(await stores(page)))
@@ -703,7 +783,7 @@ for (const [path, reveal] of [
       route.fulfill({ json: DUE_ROWS }),
     );
     await page.goto("/");
-    await words(page);
+    await home(page);
     await stored(page);
     await expect
       .poll(() => page.evaluate(() => !!navigator.serviceWorker.controller))

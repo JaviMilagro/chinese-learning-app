@@ -8,6 +8,7 @@ import {
   SLOW_RATE,
   useAudio,
 } from "./audio";
+import { CLIP_LIMIT_MS } from "./config";
 
 // jsdom has no media playback: these stand in for the element's own behaviour.
 let element: HTMLMediaElement;
@@ -187,7 +188,10 @@ test("a session's clips are fetched ahead, each once", async () => {
   );
   vi.stubGlobal("fetch", fetched);
   await prefetchClips(["a.mp4", null, "b.mp4", "a.mp4"]);
-  expect(fetched.mock.calls).toEqual([["/audio/a.mp4"], ["/audio/b.mp4"]]);
+  expect(fetched.mock.calls.map(([url]) => url)).toEqual([
+    "/audio/a.mp4",
+    "/audio/b.mp4",
+  ]);
   vi.unstubAllGlobals();
 });
 
@@ -220,6 +224,37 @@ test("clips are fetched ahead four at a time, none twice on its way", async () =
   });
   answer.at(-1)?.();
   await again;
+  vi.unstubAllGlobals();
+});
+
+test("a clip that never answers gives up its turn", async () => {
+  const limits: AbortController[] = [];
+  const limit = vi.spyOn(AbortSignal, "timeout").mockImplementation(() => {
+    const controller = new AbortController();
+    limits.push(controller);
+    return controller.signal;
+  });
+  const asked: string[] = [];
+  vi.stubGlobal("fetch", (url: string, { signal }: { signal: AbortSignal }) => {
+    asked.push(url);
+    return new Promise<Response>((_, fail) => {
+      signal.addEventListener("abort", () => {
+        fail(new DOMException("too long", "TimeoutError"));
+      });
+    });
+  });
+  const done = prefetchClips(["a", "b", "c", "d", "e"]);
+  await vi.waitFor(() => {
+    expect(asked).toHaveLength(4);
+  });
+  expect(limit).toHaveBeenCalledWith(CLIP_LIMIT_MS);
+  limits[0]?.abort();
+  await vi.waitFor(() => {
+    expect(asked).toHaveLength(5);
+  });
+  for (const each of limits) each.abort();
+  await done;
+  limit.mockRestore();
   vi.unstubAllGlobals();
 });
 

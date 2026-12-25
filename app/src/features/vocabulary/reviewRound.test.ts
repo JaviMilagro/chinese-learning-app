@@ -87,6 +87,11 @@ test("a saved word that was studied waits by its date, not as new", () => {
   expect(reviewWords(items, 1, cards, now)).toEqual([]);
 });
 
+test("a word neither studied nor saved does not wait", () => {
+  const untouched = item(0, { startedAt: null, savedAt: null, dueAt: null });
+  expect(reviewWords([untouched], 1, cards, now)).toEqual([]);
+});
+
 test("the words asked for lead, in their order", () => {
   const items = [item(0), item(1), item(2, { intervalDays: 9 })];
   const first = [items[2], items[1]].map((i) => (i as ReviewItem).itemKey);

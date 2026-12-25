@@ -4,7 +4,8 @@
 
 import { readFileSync } from "node:fs";
 import { runInNewContext } from "node:vm";
-import { expect, test } from "vitest";
+import { expect, test, vi } from "vitest";
+import { CLIP_LIMIT_MS } from "../src/lib/config";
 
 const SOURCE = readFileSync(new URL("./worker.js", import.meta.url), "utf8");
 const ORIGIN = "https://app.test";
@@ -35,10 +36,12 @@ function worker(
   const listeners: Record<string, (event: object) => void> = {};
   runInNewContext(
     `const VERSION = "v1"; const CLIPS = "c1"; const ENTRY = "${ENTRY}";
-     const FILES = ${JSON.stringify(FILES)};\n${SOURCE}`,
+     const FILES = ${JSON.stringify(FILES)};
+     const CLIP_LIMIT_MS = ${String(CLIP_LIMIT_MS)};\n${SOURCE}`,
     {
       URL,
       Response,
+      AbortSignal,
       crypto: { randomUUID: () => "new" },
       fetch: (path: string, options?: { cache: string }) => {
         asked.push(`${path} ${options?.cache ?? ""}`);
@@ -229,10 +232,14 @@ test("a clip is asked anew, and a long range ends with the file", async () => {
   const asked: string[] = [];
   const server = () => served("audio/mp4", "0123456789");
   const { send, answer } = worker({ server }, { asked });
+  const limit = vi.spyOn(AbortSignal, "timeout");
   const request = clip(`${ORIGIN}/audio/r11/a.mp4`, "bytes=4-999");
   await send("fetch", { request });
   const response = await answer();
   expect(asked).toEqual(["/audio/r11/a.mp4 no-cache"]);
+  // The build's limit, not one of the worker's own.
+  expect(limit).toHaveBeenCalledExactlyOnceWith(CLIP_LIMIT_MS);
+  limit.mockRestore();
   expect(response.status).toBe(206);
   expect(response.headers.get("content-range")).toBe("bytes 4-9/10");
   expect(await response.text()).toBe("456789");

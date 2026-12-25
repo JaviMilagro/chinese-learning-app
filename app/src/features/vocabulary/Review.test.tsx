@@ -137,6 +137,33 @@ test("the gap-fill shows pinyin at HSK 1 and takes a wrong pick", async () => {
   ).toBeInTheDocument();
 });
 
+// 看 and 看病 are synonyms that no swap line names; 我 is asked as a card only,
+// which only the swap list says. Both lists are read.
+test("the bank keeps synonyms apart and leaves the card-only words out", async () => {
+  const cards = await wordsOfLevel(1);
+  const words = ["看|kàn", "看病|kànbìng", "我|wǒ"].map(
+    (id) => cards.find((c) => c.id === id) as Card,
+  );
+  waiting(words);
+  await open(1, "/vocabulary/review");
+  await started();
+  click("Gap-fill");
+  const bank = within(screen.getByRole("group", { name: "Word bank" }));
+  expect(bank.getByText("看")).toBeInTheDocument();
+  expect(bank.queryByText("看病")).toBeNull();
+  expect(bank.queryByText("我")).toBeNull();
+});
+
+test("with no word to ask in a gap there is no gap-fill to choose", async () => {
+  const cards = await wordsOfLevel(1);
+  waiting(
+    ["我|wǒ", "了|le"].map((id) => cards.find((c) => c.id === id) as Card),
+  );
+  await open(1, "/vocabulary/review");
+  await started();
+  expect(screen.queryByRole("button", { name: "Gap-fill" })).toBeNull();
+});
+
 test("at HSK 3 nothing says the pinyin or the English", async () => {
   const [first] = (await gapped(1, 3)) as [Card];
   await open(3, "/vocabulary/review");

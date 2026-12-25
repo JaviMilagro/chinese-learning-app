@@ -536,7 +536,7 @@ test("quiz: a double tap on Next answers nothing", async ({ page }) => {
   const options = page.getByRole("group", { name: "Answer choices" });
   for (let i = 1; i < 5; i++) {
     await options.getByRole("button").first().click();
-    await page.getByRole("button", { name: "Next" }).dblclick();
+    await page.getByRole("button", { name: "Next", exact: true }).dblclick();
     await expect(page.getByText(`${String(i + 1)} / 5`)).toBeVisible();
     await expect(options.getByRole("button", { pressed: true })).toHaveCount(0);
   }
