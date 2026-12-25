@@ -27,6 +27,7 @@ import { SectionBackground } from "../../ui/SectionBackground";
 import { StatusTag } from "../../ui/StatusTag";
 import { LearnSummary, type Learned } from "./LearnSummary";
 import styles from "./learn.module.css";
+import { useNow } from "./useNow";
 import { WithCards } from "./WithCards";
 import { WordCard } from "./WordCard";
 
@@ -49,7 +50,7 @@ function Footer({
   onDecide: (known: boolean) => void;
   onDone: () => void;
 }) {
-  const [now] = useState(() => new Date());
+  const now = useNow(state);
   // A word already started keeps its schedule: there is nothing to decide.
   if (state.startedAt !== null)
     return (
