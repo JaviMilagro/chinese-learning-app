@@ -1036,5 +1036,15 @@
  "writing-sentences: *.word": [
   "junk",
   "twice"
- ]
+ ],
+  "swaps: ": [
+    "empty",
+    "first only",
+    "first repeated",
+    "one more"
+  ],
+  "swaps: *": [
+    "first only",
+    "first repeated"
+  ]
 }

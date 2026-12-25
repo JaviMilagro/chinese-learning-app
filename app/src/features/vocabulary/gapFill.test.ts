@@ -3,10 +3,11 @@ import type { ReviewItem } from "../../data/functions";
 import { toneless } from "../../lib/pinyin";
 import { NEW_STATE } from "../../lib/srs";
 import { synonymGroups, wordsOfLevel, type Card } from "../../lib/words";
-import { gapPinyin, makeBanks } from "./gapFill";
+import { gapPinyin, makeBanks, swapGroups } from "./gapFill";
 
 const cards = (await Promise.all([1, 2, 3].map(wordsOfLevel))).flat();
 const groups = await synonymGroups();
+const swaps = await swapGroups();
 const card = (id: string) => {
   const found = cards.find((c) => c.id === id);
   if (!found) throw new Error(id);
@@ -52,11 +53,21 @@ test("erhua is one syllable for two hanzi, and er is one for one", () => {
   expect(gapPinyin(made("Nǐ qù nǎr wánr?", "你去哪儿", "玩儿")).before).toBe(
     "Nǐ qù nǎr",
   );
-  expect(gapPinyin(made("Wǒ de érzi.", "我的", "儿子")).before).toBe("Wǒ de");
+  // èr keeps to 二: the 儿 after it has its own syllable.
+  expect(gapPinyin(made("Wǒ de èr érzi.", "我的二", "儿子")).before).toBe(
+    "Wǒ de èr",
+  );
+});
+
+test("pinyin typed with separate tone marks still finds the gap", () => {
+  const split = "Wǒ de shū.".normalize("NFD");
+  expect(gapPinyin(made(split, "我的", "书")).before).toBe("Wǒ de");
 });
 
 test("pinyin that does not fit its sentence is refused", () => {
   expect(() => gapPinyin(made("Wǒ.", "我的", "书"))).toThrow("书");
+  // One syllable too many, though the word's own place exists.
+  expect(() => gapPinyin(made("Wǒ de shū a.", "我的", "书"))).toThrow("书");
 });
 
 const level1 = cards.filter((c) => c.level === 1);
@@ -113,7 +124,91 @@ test("no bank holds a word and its synonym, or a word twice", () => {
   }
 });
 
-test("a word asked twice is in one bank once", () => {
+test("a word asked twice is never twice in a bank", () => {
   const word = level1[0] as Card;
-  expect(makeBanks([word, word], 1, cards, [], [])[0]?.words).toEqual([word]);
+  const banks = makeBanks([word, word], 1, cards, [], []);
+  expect(banks.map((bank) => bank.words)).toEqual([[word], [word]]);
+});
+
+test("the letters do not follow the order of the words asked", () => {
+  const words = level1.slice(0, 5);
+  let state = 7;
+  const random = () => (state = (state * 48271) % 2147483647) / 2147483647;
+  const [bank] = makeBanks(words, 1, cards, [], [], random);
+  expect(bank?.options.slice(0, 5)).not.toEqual(words);
+});
+
+test("a spare's last answer counts, not only when it was started", () => {
+  const [word, answered, ...rest] = level1;
+  const items = [
+    {
+      ...studied(answered as Card, "2026-03-01T00:00:00Z"),
+      lastReviewedAt: "2026-03-20T00:00:00Z",
+    },
+    ...rest.slice(0, 6).map((c) => studied(c, "2026-03-05T00:00:00Z")),
+  ];
+  const [bank] = makeBanks([word as Card], 1, cards, items, []);
+  expect(bank?.options).toContain(answered);
+});
+
+// Pairs that both fit one of the two words' sentences.
+const SWAPPABLE = [
+  "我 你",
+  "他 她",
+  "这 那",
+  "这个 那个",
+  "这里 那里",
+  "三 四",
+  "两 几",
+  "爸爸 妈妈",
+  "哥哥 姐姐",
+  "男 女",
+  "今天 明天",
+  "下午 晚上",
+  "大 小",
+  "多 少",
+  "冷 热",
+  "贵 便宜",
+  "左 右",
+  "上 下",
+  "来 去",
+  "不 也",
+  "也 很",
+  "饺子 米饭",
+  "米饭 苹果",
+  "南 北",
+  "东 西",
+  "夏天 冬天",
+  "男生 女生",
+  "叔叔 阿姨",
+  "和 的",
+  "我 朋友",
+];
+
+test.each(SWAPPABLE)("%s never stand in one bank", (pair) => {
+  const both = pair.split(" ").map((word) => {
+    const found = cards.find((c) => c.word === word);
+    if (!found) throw new Error(word);
+    return found;
+  });
+  const words = [...both, ...cards.slice(0, 40)];
+  for (const bank of makeBanks(words, 3, cards, [], [...groups, ...swaps]))
+    expect(both.every((c) => bank.options.includes(c))).toBe(false);
+});
+
+test("a word alone in its group is in no bank, asked or spare", () => {
+  const [first, ...rest] = level1.slice(0, 20);
+  const word = first as Card;
+  const banks = makeBanks([word, ...rest], 1, cards, [], [[word.id]]);
+  expect(banks.flatMap((bank) => bank.options)).not.toContain(word);
+});
+
+test("a word printed again in its sentence is asked as a card", () => {
+  const twice = card("越|yuè");
+  expect(makeBanks([twice], 3, cards, [], [])).toEqual([]);
+});
+
+test("a word that finds no full bank is asked as a card", () => {
+  const words = level1.slice(0, 5);
+  expect(makeBanks(words, 1, words, [], [])).toEqual([]);
 });

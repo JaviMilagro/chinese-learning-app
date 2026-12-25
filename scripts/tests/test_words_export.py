@@ -199,6 +199,11 @@ def test_the_committed_synonyms_are_the_reviewed_groups() -> None:
         assert any({a, b} <= set(group) for group in groups), (a, b)
 
 
+def test_the_committed_swaps_are_the_reviewed_lines() -> None:
+    groups = W.reviewed_swaps(CARDS)
+    assert (CONTENT / "swaps.json").read_bytes() == W.render(groups).encode("utf-8")
+
+
 def test_no_two_cards_share_a_gloss_outside_a_group() -> None:
     assert W.gloss_errors(CARDS, W.reviewed_synonyms(CARDS)) == []
     assert all(card["gloss"] for card in CARDS)
@@ -248,6 +253,10 @@ def test_a_pair_with_the_same_gloss_needs_a_group() -> None:
         ("synonyms.txt", "a a\n"),
         ("synonyms.txt", "a x\n"),
         ("synonyms.txt", "a b\nb a\n"),
+        ("swaps.txt", "a b a\n"),
+        ("swaps.txt", "a b x\n"),
+        # b is on no line, so nobody read it
+        ("swaps.txt", "a\n"),
     ],
 )
 def test_a_mistake_in_a_reviewed_file_stops_the_build(
@@ -256,7 +265,11 @@ def test_a_mistake_in_a_reviewed_file_stops_the_build(
     cards = [{"id": f"{w}|{w}", "word": w} for w in ("a", "b")]
     (tmp_path / name).write_text(text, encoding="utf-8")
     monkeypatch.setattr(W, "REVIEWED", tmp_path)
-    read = W.reviewed_glosses if name == "glosses.txt" else W.reviewed_synonyms
+    read = {
+        "glosses.txt": W.reviewed_glosses,
+        "synonyms.txt": W.reviewed_synonyms,
+        "swaps.txt": W.reviewed_swaps,
+    }[name]
     with pytest.raises(SystemExit):
         read(cards)
 

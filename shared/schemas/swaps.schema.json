@@ -1,0 +1,7 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "SwapGroups",
+  "description": "Word ids that can stand in each other's place: the gap-fill never puts two of a group in one bank. A word alone in its group is never in a bank.",
+  "type": "array",
+  "items": { "type": "array", "items": { "$ref": "words.schema.json#/$defs/wordCard/properties/id" }, "minItems": 1, "uniqueItems": true }
+}

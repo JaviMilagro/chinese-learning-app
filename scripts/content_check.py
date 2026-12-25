@@ -43,6 +43,7 @@ EXPECTED: dict[str, int] = {
     "words/hsk2.json": 197,
     "words/hsk3.json": 498,
     "words/synonyms.json": 285,
+    "words/swaps.json": 104,
 }
 
 # content.md rule 3: numbers are written in characters. Words the lists write with letters stay.
@@ -69,6 +70,7 @@ FILES = [
     (r"exam-formats\.json", "exam-formats"),
     (r"words/hsk([1-3])\.json", "words"),
     (r"words/synonyms\.json", "synonyms"),
+    (r"words/swaps\.json", "swaps"),
     (r"characters/hsk([23])\.json", "characters"),
     (r"characters/groups\.json", "groups"),
     (r"writing/sentences\.json", "writing-sentences"),
@@ -382,6 +384,9 @@ class Checker:
     def synonyms(self, doc: Any, _: str) -> None:
         for word_id in (i for group in doc for i in group):
             self.need(word_id in self.words, f"no word card {word_id}")
+
+    def swaps(self, doc: Any, level: str) -> None:
+        self.synonyms(doc, level)
 
     def characters(self, doc: Any, level: str) -> None:
         for c in doc:
