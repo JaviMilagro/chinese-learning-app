@@ -57,6 +57,8 @@ The only code that talks to Supabase or the backend. App core writes them; a fea
 
 A clip's address is `audioUrl(path)` from `lib/audio`, where `path` is what the content file holds. `useAudio()` and `AudioButton` take that address.
 
+`synonymGroups()` from `lib/words` gives the groups of word ids that are never offered as each other's wrong option.
+
 ## Levels
 
 - One app-wide level: `profiles.hsk_level`. No section keeps its own.

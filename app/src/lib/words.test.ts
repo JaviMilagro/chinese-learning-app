@@ -4,6 +4,7 @@ import { CONTENT_MAX_LEVEL } from "./config";
 import {
   findWord,
   previewWords,
+  synonymGroups,
   wordsOfLevel,
   type Card,
   type PreviewWord,
@@ -51,6 +52,15 @@ test.each(levels)(
 
 test("there is no preview list above the top level", async () => {
   await expect(previewWords(8)).rejects.toThrow("HSK level 8");
+});
+
+// docs/contracts/content.md: synonyms.json holds word ids.
+test("every synonym is a word with a card", async () => {
+  const lists = await Promise.all([1, 2, 3].map(wordsOfLevel));
+  const ids = new Set(lists.flat().map((card) => card.id));
+  const groups = await synonymGroups();
+  expect(groups.length).toBeGreaterThan(0);
+  expect(groups.flat().filter((id) => !ids.has(id))).toEqual([]);
 });
 
 // A module read afresh, with what it imports replaced.
