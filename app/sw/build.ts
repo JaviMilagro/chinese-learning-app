@@ -4,10 +4,17 @@
 import { createHash } from "node:crypto";
 import { readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join, relative } from "node:path";
+import { CONTENT_MAX_LEVEL } from "../src/lib/config.ts";
 
 // The clips are too many to store unasked, and the words above level 3 are only
-// for the next-level preview (docs/contracts/app.md, Offline start).
-const NOT_STORED = /^(sw\.js$|audio\/|assets\/hsk(4|5|6|7-9)-)/;
+// for the next-level preview, as are the strokes that Writing will add
+// (docs/contracts/app.md, Offline start). The last list, 7, is named 7-9.
+const LATER = [1, 2, 3, 4, 5, 6, 7]
+  .filter((level) => level > CONTENT_MAX_LEVEL)
+  .map((level) => (level === 7 ? "7-9" : String(level)));
+const NOT_STORED = new RegExp(
+  `^(sw\\.js$|audio/|strokes/|assets/hsk(${LATER.join("|")})-)`,
+);
 
 export function writeServiceWorker(outDir: string): void {
   const files = readdirSync(outDir, { recursive: true, withFileTypes: true })
@@ -20,6 +27,9 @@ export function writeServiceWorker(outDir: string): void {
   const hash = createHash("sha256").update(worker);
   for (const path of files)
     hash.update(path).update(readFileSync(join(outDir, path)));
+  const page = readFileSync(join(outDir, "index.html"), "utf8");
+  const entry = /<script type="module"[^>]* src="([^"]+)"/.exec(page)?.[1];
+  if (!entry) throw new Error("index.html names no entry script");
   // The page is stored under the app's address: some hosts redirect index.html.
   const urls = files.map((path) =>
     path === "index.html" ? "/" : `/${encodeURI(path)}`,
@@ -27,6 +37,7 @@ export function writeServiceWorker(outDir: string): void {
   writeFileSync(
     join(outDir, "sw.js"),
     `const VERSION = "${hash.digest("hex").slice(0, 16)}";\n` +
+      `const ENTRY = ${JSON.stringify(entry)};\n` +
       `const FILES = ${JSON.stringify(urls)};\n${worker}`,
   );
 }
