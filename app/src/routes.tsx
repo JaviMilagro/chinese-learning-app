@@ -43,7 +43,7 @@ function section(
   };
 }
 
-// One line for each section.
+// One entry for each section. App core adds it: features never edit this file.
 const sections = [
   section("/vocabulary", async () => {
     const feature = await import("./features/vocabulary/routes");

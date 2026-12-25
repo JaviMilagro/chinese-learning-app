@@ -118,7 +118,7 @@ test("at 390 px and text 1.1 times the tiles keep their drawings", async ({
   await expect(page.locator("nav li svg").first()).toBeVisible();
 });
 
-for (const width of [280, 320, 334, 350, 390, 394, 430])
+for (const width of [280, 320, 334, 350, 354, 375, 385, 390, 394, 430])
   for (const times of [1, 1.05, 1.1, 1.3, 2])
     test(`every word of Home is in view at ${String(width)} px, text ${String(times)} times`, async ({
       page,
@@ -218,6 +218,18 @@ test("the dot has a space before it, and never starts a line with one", async ({
   expect(await page.locator("header p > span").last().textContent()).toBe(
     "· nǐ hǎo",
   );
+});
+
+test("a short name's box is no wider than the name", async ({ page }) => {
+  await open(page, 390, "Maya");
+  const spare = await page.locator("header bdi").evaluate((name) => {
+    const text = document.createRange();
+    text.selectNodeContents(name);
+    return (
+      name.getBoundingClientRect().width - text.getBoundingClientRect().width
+    );
+  });
+  expect(spare).toBeLessThan(1);
 });
 
 test("the greeting's words stand on one baseline", async ({ page }) => {

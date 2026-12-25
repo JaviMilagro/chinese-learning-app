@@ -266,6 +266,9 @@ test("a newer version waits, and an open tab keeps all its files", async () => {
       await next.goto("/");
       expect(await scriptOf(next)).toBe("/assets/index-newer.js");
       await home(next);
+      // The newer version's own section files, not only the ones it starts on.
+      await next.getByRole("link", { name: /Vocabulary/ }).click();
+      await vocabulary(next);
       expect(await next.evaluate(() => caches.keys())).toHaveLength(1);
     } finally {
       await next.close();

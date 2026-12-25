@@ -4,7 +4,7 @@ How the parts of `app/` meet. `docs/code-standards.md` says what each shared mod
 
 ## Routes
 
-Each feature exports its routes from `features/<name>/routes.tsx`; App core's `routes.tsx` only joins them, so features never edit it. A section's screens are fetched when one is first opened, so the first download does not grow with each section: `routes.tsx` names each section once, with the path that all of its paths start with. An address under that path with no screen leads Home, and if the screens cannot be fetched the app offers a reload. The build stores them with the rest, so they open offline. State that names an item is in the URL, which replaces the prototypes' `readSession` keys. What else another part of the app may use from a feature, it exports from `features/<name>/index.ts`.
+Each feature exports its routes from `features/<name>/routes.tsx`; App core's `routes.tsx` only joins them, so features never edit it: App core adds a section's entry. A section's list of routes is flat, with no nesting, and each path is written in full, starting with the section's one base. A section's screens are fetched when one is first opened, so the first download does not grow with each section: `routes.tsx` names each section once, with that base. An address under that path with no screen leads Home, and if the screens cannot be fetched the app offers a reload. The build stores them with the rest, so they open offline. State that names an item is in the URL, which replaces the prototypes' `readSession` keys. What else another part of the app may use from a feature, it exports from `features/<name>/index.ts`.
 
 These are the only paths another feature may link to. Everything below them is private to its feature.
 

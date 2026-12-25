@@ -26,7 +26,6 @@
 .greeting {
   display: flex;
   flex-wrap: wrap;
-  align-items: baseline;
   min-height: 1.5em;
   line-height: 1.5;
   margin: 0;
