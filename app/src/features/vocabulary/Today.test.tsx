@@ -247,6 +247,8 @@ test("the goal starts again when the day turns", async () => {
   started("的|de");
   await open(1);
   await screen.findByText("1 / 5");
+  // The screen listens from an effect, which runs after the words show.
+  await act(() => Promise.resolve());
   vi.setSystemTime(Date.now() + 86_400_000);
   act(() => {
     document.dispatchEvent(new Event("visibilitychange"));
