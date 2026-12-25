@@ -191,6 +191,38 @@ test("a session's clips are fetched ahead, each once", async () => {
   vi.unstubAllGlobals();
 });
 
+test("clips are fetched ahead four at a time, none twice on its way", async () => {
+  const answer: (() => void)[] = [];
+  const asked: string[] = [];
+  vi.stubGlobal("fetch", (url: string) => {
+    asked.push(url);
+    return new Promise<Response>((done) => {
+      answer.push(() => {
+        done(new Response("clip"));
+      });
+    });
+  });
+  const paths = Array.from({ length: 9 }, (_, i) => `${String(i)}.mp4`);
+  const done = Promise.all([prefetchClips(paths), prefetchClips(paths)]);
+  for (let answered = 0; answered < paths.length; answered++) {
+    await vi.waitFor(() => {
+      expect(asked).toHaveLength(Math.min(answered + 4, paths.length));
+    });
+    answer[answered]?.();
+  }
+  await done;
+  expect(asked).toEqual(paths.map((path) => `/audio/${path}`));
+  // Once it has arrived it may be asked for again: the store answers.
+  const again = prefetchClips(["0.mp4"]);
+  answer.at(-1)?.();
+  await vi.waitFor(() => {
+    expect(asked).toHaveLength(paths.length + 1);
+  });
+  answer.at(-1)?.();
+  await again;
+  vi.unstubAllGlobals();
+});
+
 test("nothing is fetched ahead for a learner who saves data", async () => {
   const fetched = vi.fn();
   vi.stubGlobal("fetch", fetched);

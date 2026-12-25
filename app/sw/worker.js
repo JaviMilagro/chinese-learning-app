@@ -179,8 +179,9 @@ async function clip(request) {
   )
     return response;
   const body = await response.arrayBuffer();
-  // With no room left the clip still plays.
-  if (!stored)
+  // With no room left the clip still plays. An empty answer is no clip: kept, it
+  // would never be asked for again.
+  if (!stored && body.byteLength > 0)
     await cache
       .put(pathname, new Response(body, { headers: { "content-type": type } }))
       .catch(() => undefined);

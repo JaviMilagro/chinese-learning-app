@@ -38,6 +38,31 @@ test("the list holds the app, without clips, strokes and later levels", () => {
   ]);
 });
 
+test("the clip store's name follows the clips, not the app", () => {
+  const out = mkdtempSync(join(tmpdir(), "sw-"));
+  const write = (path: string, text: string) => {
+    mkdirSync(dirname(join(out, path)), { recursive: true });
+    writeFileSync(join(out, path), text);
+  };
+  const names = () => {
+    writeServiceWorker(out);
+    const written = readFileSync(join(out, "sw.js"), "utf8");
+    return ["VERSION", "CLIPS"].map(
+      (name) => new RegExp(`const ${name} = "(\\w+)"`).exec(written)?.[1],
+    );
+  };
+  write("index.html", '<script type="module" src="/assets/index-a.js">');
+  write("assets/index-a.js", "one");
+  write("audio/r11/a.mp4", "sound");
+  const [version, clips] = names();
+  write("assets/index-a.js", "two");
+  const [newer, kept] = names();
+  expect([newer === version, kept]).toEqual([false, clips]);
+  write("audio/r11/a.mp4", "other sound");
+  expect(names()[1]).not.toBe(clips);
+  rmSync(out, { recursive: true });
+});
+
 test("nothing is written after a build that failed", () => {
   const plugin = serviceWorker() as unknown as {
     configResolved: (config: object) => void;

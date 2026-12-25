@@ -13,6 +13,29 @@ export const SLOW_RATE = 0.75;
 // (docs/contracts/content.md, rule 6).
 export const audioUrl = (path: string) => `/audio/${path}`;
 
+// Clips fetched ahead at once: the browser keeps only a few connections to one
+// host, and a clip the learner taps must not wait behind a whole session.
+const AHEAD_AT_ONCE = 4;
+// The clips being fetched ahead, or waiting their turn.
+const coming = new Map<string, Promise<void>>();
+const turns: (() => void)[] = [];
+let busy = 0;
+
+async function fetchAhead(path: string) {
+  if (busy < AHEAD_AT_ONCE) busy++;
+  else await new Promise<void>((go) => turns.push(go));
+  try {
+    await (await fetch(audioUrl(path))).blob();
+  } catch {
+    // It is fetched when it is played.
+  } finally {
+    coming.delete(path);
+    const next = turns.shift();
+    if (next) next();
+    else busy--;
+  }
+}
+
 // Fetches a session's clips ahead, so that they play without a connection: the
 // service worker keeps each one. Takes the paths of the content files, and does
 // nothing for a learner who asked the browser to save data. Never rejects.
@@ -22,8 +45,12 @@ export async function prefetchClips(
   const { connection } = navigator as { connection?: { saveData?: boolean } };
   if (connection?.saveData) return;
   const wanted = new Set(paths.filter((path) => path !== null));
-  await Promise.allSettled(
-    [...wanted].map(async (path) => (await fetch(audioUrl(path))).blob()),
+  await Promise.all(
+    [...wanted].map((path) => {
+      const ahead = coming.get(path) ?? fetchAhead(path);
+      coming.set(path, ahead);
+      return ahead;
+    }),
   );
 }
 

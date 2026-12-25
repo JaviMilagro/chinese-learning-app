@@ -28,6 +28,7 @@ function worker(
     stores.set(name, held);
     return Promise.resolve({
       put: (path: string) => Promise.resolve(void held.add(path)),
+      match: () => Promise.resolve(undefined),
       keys: () => Promise.resolve([...held]),
     });
   };
@@ -37,6 +38,7 @@ function worker(
      const FILES = ${JSON.stringify(FILES)};\n${SOURCE}`,
     {
       URL,
+      Response,
       crypto: { randomUUID: () => "new" },
       fetch: (path: string, options?: { cache: string }) => {
         asked.push(`${path} ${options?.cache ?? ""}`);
@@ -62,17 +64,20 @@ function worker(
     },
   );
   // Sends the event, and waits for what the worker asked to be waited for.
+  const last: { waited?: Promise<unknown> } = {};
   const send = async (type: string, event: object = {}) => {
-    let waited: Promise<unknown> | undefined;
+    delete last.waited;
     const hold = (promise: Promise<unknown>) => {
-      waited = promise;
+      last.waited = promise;
     };
     listeners[type]?.({ ...event, waitUntil: hold, respondWith: hold });
-    const answered = waited !== undefined;
-    await waited;
+    const answered = last.waited !== undefined;
+    await last.waited;
     return answered;
   };
-  return { send, stores, open };
+  // The answer to the last event.
+  const answer = () => last.waited as Promise<Response>;
+  return { send, answer, stores, open };
 }
 
 test.each([
@@ -204,4 +209,42 @@ test("a file is looked for in every store of the version, then asked for", async
   expect(asked).toEqual([]);
   await send("fetch", { request: request("/licenses/font.txt") });
   expect(asked).toHaveLength(1);
+});
+
+const clip = (url: string, range: string | null = null) => ({
+  method: "GET",
+  mode: "cors",
+  url,
+  headers: new Headers(range ? { range } : {}),
+});
+
+test("another host's audio is left alone", async () => {
+  const { send } = worker();
+  const url = "https://other.test/audio/r11/a.mp4";
+  expect(await send("fetch", { request: clip(url) })).toBe(false);
+});
+
+// The range that reaches past the end stops at the last byte.
+test("a clip is asked anew, and a long range ends with the file", async () => {
+  const asked: string[] = [];
+  const server = () => served("audio/mp4", "0123456789");
+  const { send, answer } = worker({ server }, { asked });
+  const request = clip(`${ORIGIN}/audio/r11/a.mp4`, "bytes=4-999");
+  await send("fetch", { request });
+  const response = await answer();
+  expect(asked).toEqual(["/audio/r11/a.mp4 no-cache"]);
+  expect(response.status).toBe(206);
+  expect(response.headers.get("content-range")).toBe("bytes 4-9/10");
+  expect(await response.text()).toBe("456789");
+});
+
+test.each([
+  ["", []],
+  ["clip", ["/audio/r11/a.mp4"]],
+])("an answer of %j leaves the store holding %j", async (body, held) => {
+  const { send, stores } = worker({
+    server: () => served("audio/mp4", body),
+  });
+  await send("fetch", { request: clip(`${ORIGIN}/audio/r11/a.mp4`) });
+  expect([...(stores.get("clips-c1") ?? [])]).toEqual(held);
 });

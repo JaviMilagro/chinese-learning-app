@@ -476,6 +476,18 @@ test("the switch-off worker deletes what was stored and leaves the learner's", a
   await tab.goto("/");
   await words(tab);
   await stored(tab);
+  // A clip heard, so that there is a store of clips to delete too.
+  await expect
+    .poll(() => tab.evaluate(() => !!navigator.serviceWorker.controller))
+    .toBe(true);
+  await tab.evaluate(async () => {
+    await (await fetch("/audio/r11/vsay_10.mp4")).blob();
+  });
+  expect(
+    await tab.evaluate(async () =>
+      (await caches.keys()).filter((name) => name.startsWith("clips-")),
+    ),
+  ).toHaveLength(1);
   await tab.evaluate(async () => {
     localStorage.setItem("kept", "yes");
     await new Promise((done) => {
