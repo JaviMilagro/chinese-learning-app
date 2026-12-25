@@ -372,6 +372,20 @@ def test_only_the_second_file_missing(project: Project, tmp_path: Path, capsys: 
     assert "run both files" not in out and "FAILED: 1" in out
 
 
+def test_only_the_third_file_missing(project: Project, tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
+    first = (check_project.HERE / "migrations/0001_init.sql").read_text(encoding="utf-8")
+    before = first[first.index("create function public.put_reviews(") :]
+    before = before[: before.index("end $$;") + 7].replace("create function", "create or replace function")
+    third = (check_project.HERE / "migrations/0003_review_overwrite.sql").read_text(encoding="utf-8")
+    project.admin(before)
+    try:
+        assert run(project, tmp_path) == 1
+    finally:
+        project.admin(third)
+    out = output(capsys, project)
+    assert "run only the third file of step 2" in out and "FAILED: 1" in out
+
+
 def test_a_refusal_by_the_database_is_not_a_wrong_key(
     project: Project, tmp_path: Path, capsys: pytest.CaptureFixture[str]
 ) -> None:

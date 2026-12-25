@@ -39,7 +39,7 @@ JOB = re.search(
     r"cron\.schedule\('[^']+', '([^']+)', '([^']+)'\)",
     (HERE / "migrations/0002_purge_talks_hourly.sql").read_text(encoding="utf-8"),
 )
-RUN_AGAIN = "run the two files of step 2 again in a new project, or report this"
+RUN_AGAIN = "run the three files of step 2 again in a new project, or report this"
 LEFT_USERS = "delete the users whose email starts with check- in Authentication > Users"
 
 
@@ -133,6 +133,10 @@ class Check:
         second_only = missing and all(line.startswith("function purge_job()") for line in missing)
         if second_only and not found - set(RULES):
             raise Failed("run only the second file of step 2, supabase/migrations/0002_purge_talks_hourly.sql")
+        # The third file replaces one function, so before it only that line differs.
+        changed = missing | (found - set(RULES))
+        if missing and all(line.startswith("function put_reviews(") for line in changed):
+            raise Failed("run only the third file of step 2, supabase/migrations/0003_review_overwrite.sql")
         lines = [f"not there: {line}" for line in sorted(missing)]
         lines += [f"not expected: {line}" for line in sorted(found - set(RULES))]
         # Only the name of each thing: what is said about it can quote whatever someone typed into a rule.

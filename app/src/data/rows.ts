@@ -28,6 +28,10 @@ export interface ProfileRow {
 
 // What putReviews stores: a state from lib/srs for one item.
 export interface ReviewUpdate extends SrsState {
+  // The lastReviewedAt of the state that was rated, null if it had none: the
+  // store is refused if a later review is there (docs/srs.md, State per item).
+  // Taken from the state the screen rated, not from the newest one.
+  basedOn?: string | null;
   kind: Kind;
   itemKey: string;
   level: number;
@@ -59,6 +63,8 @@ export interface UpdateRow {
   last_rating: Rating | null;
   last_reviewed_at: string | null;
   due_at: string | null;
+  // Only in what is sent: it is no column.
+  based_on?: string | null;
 }
 
 export interface ReviewRow extends UpdateRow {
@@ -82,6 +88,7 @@ export const toUpdateRow = (item: ReviewUpdate): UpdateRow => ({
   last_rating: item.lastRating,
   last_reviewed_at: item.lastReviewedAt,
   due_at: item.dueAt,
+  ...(item.basedOn !== undefined && { based_on: item.basedOn }),
 });
 
 export const toSaveRow = ({ itemKey, level, snapshot }: SaveItem) => ({
@@ -131,10 +138,20 @@ export const PROFILE_COLUMNS = Object.keys({
   onboarded: 0,
 } satisfies Record<keyof ProfileRow, 0>).join(",");
 
-// put_reviews skips a row based on an older review than the stored one.
-const isOlder = (update: UpdateRow, stored: string) =>
-  !update.last_reviewed_at ||
-  Date.parse(update.last_reviewed_at) < Date.parse(stored);
+// put_reviews skips a write made by a copy that was behind (docs/srs.md, State
+// per item; supabase/migrations/0003_review_overwrite.sql).
+export function isBehind(update: UpdateRow, stored: UpdateRow): boolean {
+  const { started_at: started, last_reviewed_at: reviewed } = stored;
+  const before = (time: string | null | undefined, other: string) =>
+    !time || Date.parse(time) < Date.parse(other);
+  if (started) {
+    const own = update.started_at;
+    if (!own || Date.parse(own) !== Date.parse(started)) return true;
+  }
+  if (!reviewed) return false;
+  if (before(update.last_reviewed_at, reviewed)) return true;
+  return update.based_on !== undefined && before(update.based_on, reviewed);
+}
 
 export interface View {
   // Undefined until known; null when the user has no profile.
@@ -151,8 +168,8 @@ export const EMPTY_VIEW: View = {
   refused: [],
 };
 
-// The writes as the server will apply them (supabase/migrations/0001_init.sql), so the
-// change shows at once.
+// The writes as the server will apply them (supabase/migrations/), so the change
+// shows at once.
 export function viewOf(
   saved: { profile?: ProfileRow | null; rows: ReviewRow[] },
   unsent: readonly Write[],
@@ -167,8 +184,7 @@ export function viewOf(
       for (const update of args.p_items as UpdateRow[]) {
         const key = `${update.kind} ${update.item_key}`;
         const old = rows.get(key);
-        if (old?.last_reviewed_at && isOlder(update, old.last_reviewed_at))
-          continue;
+        if (old && isBehind(update, old)) continue;
         rows.set(key, {
           ...BLANK,
           ...old,

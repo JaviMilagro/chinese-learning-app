@@ -1,6 +1,7 @@
 import { act, renderHook, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import { NEW_STATE, schedule } from "../lib/srs";
+import { useRefused } from "./account";
 import { expireSession, fakeSupabase, signIn } from "./fake-supabase";
 import {
   putReviews,
@@ -15,7 +16,7 @@ import {
 import { currentLearner, followSession } from "./learner";
 import { openOutbox } from "./outbox";
 import type { ReviewUpdate } from "./functions";
-import type { ReviewRow } from "./rows";
+import { viewOf, type ReviewRow } from "./rows";
 import {
   createSupabase,
   SESSION_KEY,
@@ -437,7 +438,6 @@ test("an unsent change keeps what the server would keep", async () => {
       {
         ...love,
         reps: 2,
-        startedAt: "2026-04-01T00:00:00+00:00",
         level: 2,
         lastReviewedAt: "2026-04-01T00:00:00+00:00",
       },
@@ -464,6 +464,59 @@ test("an unsent change keeps what the server would keep", async () => {
     savedAt: early.savedAt,
   });
   expect(Date.parse(third?.savedAt ?? "")).not.toBeNaN();
+});
+
+// docs/srs.md, State per item: a copy that is behind.
+test("a refused answer gives way to the server's row, without a report", async () => {
+  const result = app();
+  const refused = renderHook(useRefused).result;
+  await waitFor(() => {
+    expect(result.current.words).toHaveLength(1);
+  });
+  // Reviewed on another device, after this one read its rows.
+  seed(me, [row("老|lǎo", { reps: 6, interval_days: 90 })]);
+  const answer = schedule(NEW_STATE, "easy", new Date());
+  await act(() =>
+    putReviews([
+      { ...answer, basedOn: null, kind: "word", itemKey: "老|lǎo", level: 1 },
+    ]),
+  );
+  await waitFor(async () => {
+    expect(await unsent()).toEqual([]);
+  });
+  await waitFor(() => {
+    expect(result.current.words).toContainEqual(
+      expect.objectContaining({ itemKey: "老|lǎo", reps: 6 }),
+    );
+  });
+  expect(refused.current).toEqual([]);
+});
+
+// The same rules on the unsent writes, so the screen does not show what the
+// server will refuse.
+const T = (day: number) => `2026-05-0${String(day)}T00:00:00+00:00`;
+test.each([
+  ["another start", { started_at: T(2) }, false],
+  ["no start", { started_at: null }, false],
+  ["an older review", { last_reviewed_at: T(2), based_on: undefined }, false],
+  ["rated from an older review", { based_on: T(2) }, false],
+  ["rated as never reviewed", { based_on: null }, false],
+  ["rated from the stored review", { based_on: T(3) }, true],
+  ["rated from a later time than stored", { based_on: T(4) }, true],
+  ["from an app that does not say", { based_on: undefined }, true],
+])("an unsent review with %s is shown: %j", (_, change, shown) => {
+  const stored = row("爱|ài", { started_at: T(1), last_reviewed_at: T(3) });
+  const update = {
+    ...stored,
+    reps: 9,
+    last_reviewed_at: T(5),
+    based_on: T(3),
+    ...change,
+  };
+  const { items } = viewOf({ profile: null, rows: [stored] }, [
+    { fn: "put_reviews", args: { p_items: [update] } },
+  ]);
+  expect(items?.[0]?.reps).toBe(shown ? 9 : 1);
 });
 
 test("until the rows are first read, there are no items", async () => {
