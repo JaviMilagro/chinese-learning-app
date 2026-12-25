@@ -8,6 +8,7 @@ import {
   SLOW_RATE,
   useAudio,
 } from "./audio";
+import { CLIP_LIMIT_MS } from "./config";
 
 // jsdom has no media playback: these stand in for the element's own behaviour.
 let element: HTMLMediaElement;
@@ -246,7 +247,7 @@ test("a clip that never answers gives up its turn", async () => {
   await vi.waitFor(() => {
     expect(asked).toHaveLength(4);
   });
-  expect(limit).toHaveBeenCalledWith(30_000);
+  expect(limit).toHaveBeenCalledWith(CLIP_LIMIT_MS);
   limits[0]?.abort();
   await vi.waitFor(() => {
     expect(asked).toHaveLength(5);

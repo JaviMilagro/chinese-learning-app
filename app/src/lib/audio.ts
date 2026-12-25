@@ -5,6 +5,7 @@ import {
   useRef,
   useSyncExternalStore,
 } from "react";
+import { CLIP_LIMIT_MS } from "./config";
 
 // The owner's choice. Every label such as "0.75×" is formatted from it.
 export const SLOW_RATE = 0.75;
@@ -16,8 +17,6 @@ export const audioUrl = (path: string) => `/audio/${path}`;
 // Clips fetched ahead at once: the browser keeps only a few connections to one
 // host, and a clip the learner taps must not wait behind a whole session.
 const AHEAD_AT_ONCE = 4;
-// A clip that never answers gives up its turn, or four would stop all others.
-const AHEAD_LIMIT_MS = 30_000;
 // The clips being fetched ahead, or waiting their turn.
 const coming = new Map<string, Promise<void>>();
 const turns: (() => void)[] = [];
@@ -27,7 +26,8 @@ async function fetchAhead(path: string) {
   if (busy < AHEAD_AT_ONCE) busy++;
   else await new Promise<void>((go) => turns.push(go));
   try {
-    const signal = AbortSignal.timeout(AHEAD_LIMIT_MS);
+    // A clip that never answers gives up its turn, or four would stop all others.
+    const signal = AbortSignal.timeout(CLIP_LIMIT_MS);
     await (await fetch(audioUrl(path), { signal })).blob();
   } catch {
     // It is fetched when it is played.

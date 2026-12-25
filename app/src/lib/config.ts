@@ -7,3 +7,8 @@ export const CONTENT_MAX_LEVEL = 3;
 
 // The daily goal of new words (docs/vocabulary.md 5.1).
 export const DAILY_WORDS = 5;
+
+// How long a recorded clip may take to arrive before it is given up, in ms
+// (docs/contracts/app.md, Recorded audio). The page and the service worker,
+// which the build tells (sw/build.ts), both keep to it.
+export const CLIP_LIMIT_MS = 30_000;

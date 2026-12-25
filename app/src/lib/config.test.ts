@@ -1,5 +1,6 @@
 import { expect, test } from "vitest";
 import {
+  CLIP_LIMIT_MS,
   CONTENT_MAX_LEVEL,
   DAILY_WORDS,
   transcriptRetentionDays,
@@ -33,4 +34,9 @@ test("transcripts are kept 7 days", () => {
 // docs/vocabulary.md 5.1: a goal of five new words a day.
 test("the daily goal is 5 words", () => {
   expect(DAILY_WORDS).toBe(5);
+});
+
+// docs/contracts/app.md, Recorded audio.
+test("a clip is given up after 30 seconds", () => {
+  expect(CLIP_LIMIT_MS).toBe(30_000);
 });

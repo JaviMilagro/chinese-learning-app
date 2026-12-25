@@ -6,6 +6,7 @@ import { writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { expect, test } from "vitest";
+import { CLIP_LIMIT_MS } from "../src/lib/config";
 import { serviceWorker, writeServiceWorker } from "./build";
 
 test("the list holds the app, without clips, strokes and later levels", () => {
@@ -30,6 +31,7 @@ test("the list holds the app, without clips, strokes and later levels", () => {
   rmSync(out, { recursive: true });
   expect(written).toMatch(/const CLIPS = "[0-9a-f]{16}";/);
   expect(written).toContain('const ENTRY = "/assets/index-a.js";');
+  expect(written).toContain(`const CLIP_LIMIT_MS = ${String(CLIP_LIMIT_MS)};`);
   expect(JSON.parse(/const FILES = (.*);/.exec(written)?.[1] ?? "")).toEqual([
     "/assets/hsk1-a.js",
     "/assets/hsk3-a.js",

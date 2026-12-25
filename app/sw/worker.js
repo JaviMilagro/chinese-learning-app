@@ -1,6 +1,6 @@
 // The service worker: the app opens without a connection
-// (docs/contracts/app.md, Offline start). The build puts VERSION, CLIPS, ENTRY
-// and FILES above this code (sw/build.ts). It never stores or answers anything
+// (docs/contracts/app.md, Offline start). The build puts VERSION, CLIPS, ENTRY,
+// FILES and CLIP_LIMIT_MS above this code (sw/build.ts). It never stores or answers anything
 // of the learner's: only the build's own files.
 
 // Each install fills a store of its own, named after its version, so that one
@@ -162,10 +162,6 @@ function part(body, type, range) {
     : new Response(body.slice(start, end + 1), { status: 206, headers });
 }
 
-// As long as the page waits for a clip it fetches ahead (lib/audio). Without
-// it, one that never answers keeps its connection, and says it is playing.
-const CLIP_LIMIT_MS = 30_000;
-
 // A recorded clip is kept from its first use (docs/contracts/app.md, Recorded
 // audio): the whole of it, whichever part was asked for.
 /** @param {Request} request */
@@ -174,6 +170,8 @@ async function clip(request) {
   const cache = await caches.open(CLIPS_CACHE);
   let response = await cache.match(pathname, { ignoreVary: true });
   const stored = response !== undefined;
+  // The page's own limit does not reach this fetch. Without one, a clip that
+  // never answers keeps its connection, and says it is playing.
   response ??= await fetch(pathname, {
     cache: "no-cache",
     signal: AbortSignal.timeout(CLIP_LIMIT_MS),
