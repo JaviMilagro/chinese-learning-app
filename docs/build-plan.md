@@ -8,6 +8,7 @@ How agents build the real app (`app/`, `server/`, `supabase/`) from the specs an
 |---|---|---|
 | 1. Contracts | Done, 24 Dec 2026 | Schema test: 55 checks pass on plain Postgres 16. `passrule.py --check`, `dc_check.py`, `vocab_build.py --check` and the vocabulary validator's tests pass |
 | 2. Foundation | Done, 25 Dec 2026 | CI is green on `main` (`web`, `data`, `database`, `server`) and required for every merge. On the real Supabase project (Frankfurt, free plan) `supabase/check_project.py` ends with `ALL PASSED`, and the owner signed in with a real email link and loaded the HSK 1 words |
+| 3. Pilot | In progress | – |
 
 ## Agents
 
@@ -36,7 +37,7 @@ The simplicity reviewer (`docs/simplicity.md`) runs once per phase.
 |---|---|---|
 | 1. Contracts | 0 | The specs agree with each other and with `docs/contracts/`, and the schema passes its test |
 | 2. Foundation | 1, 2, 3 | CI is green; a test user can sign in and load the HSK 1 words |
-| 3. Pilot | 4 | Vocabulary works end to end, online and offline. The contracts are corrected with what it taught us |
+| 3. Pilot | 4; App core adds offline use of the app and the designed Home | Vocabulary works end to end, online and offline. The contracts are corrected with what it taught us |
 | 4. First wave | 5, 6, 7, 8; Content writes the quiz and exam items | Each section passes its gate |
 | 5. Second wave | 9, 10, then 11 | Each section passes its gate |
 | 6. Hardening | 0, R1, R2, owners fix | Flows across sections, offline use, privacy and running costs are checked |
