@@ -14,23 +14,28 @@ import { Loading } from "./ui/Loading";
 import { Reload, useStale } from "./ui/Reload";
 import { Sheet } from "./ui/Sheet";
 
-function Words({ level }: { level: number }) {
-  const [words, setWords] = useState<readonly Card[] | "failed">();
-  // The app already asks for a reload when a part of it is gone: once is enough.
-  const stale = useStale();
+type Loaded = readonly Card[] | "failed";
+
+// The words of the level, by rank: undefined while they are on their way.
+function useWords(level: number | null | undefined): Loaded | undefined {
+  const [loaded, setLoaded] = useState<{ level: number; words: Loaded }>();
   useEffect(() => {
+    if (!level) return;
     wordsOfLevel(level).then(
       (cards) => {
-        setWords([...cards].sort((a, b) => a.rank - b.rank));
+        const words = [...cards].sort((a, b) => a.rank - b.rank);
+        setLoaded({ level, words });
       },
       () => {
-        setWords("failed");
+        setLoaded({ level, words: "failed" });
       },
     );
   }, [level]);
-  if (words === undefined) return <Loading />;
-  if (words === "failed")
-    return stale ? null : <Reload>The words could not be loaded.</Reload>;
+  // Those of the level before are not shown under this one's name.
+  return loaded && loaded.level === level ? loaded.words : undefined;
+}
+
+function Words({ level, words }: { level: number; words: readonly Card[] }) {
   return (
     <>
       <h2 id="words">
@@ -89,16 +94,20 @@ function ProfileButton() {
 export function Home() {
   const profile = useProfile();
   const level = profile?.hskLevel;
+  const words = useWords(level);
+  // The app already asks for a reload when a part of it is gone: once is enough.
+  const stale = useStale();
   const heading = useScreenHeading("Home");
   return (
     <div className={styles.screen}>
       <header className={styles.header}>
-        <div>
+        <div className={styles.titles}>
           {profile?.name && (
-            <span className={styles.greeting}>
-              <span lang="zh-CN">你好</span>，{profile.name} ·{" "}
+            <p className={styles.greeting}>
+              <span lang="zh-CN">你好</span>，
+              <bdi className={styles.name}>{profile.name}</bdi> ·{" "}
               <span lang="zh-Latn">nǐ hǎo</span>
-            </span>
+            </p>
           )}
           <h1 ref={heading} tabIndex={-1} className={styles.title}>
             Learn Chinese
@@ -109,9 +118,14 @@ export function Home() {
       <div className={styles.actions}>
         <Refused />
       </div>
+      {/* What is being waited for is said above the tiles, on the first screen.
+          The guard sends away anyone without a level. */}
+      {words === undefined && <Loading />}
+      {words === "failed" && !stale && (
+        <Reload>The words could not be loaded.</Reload>
+      )}
       <HomeTiles built={BUILT} />
-      {/* The guard sends away anyone without a level. */}
-      {level ? <Words key={level} level={level} /> : <Loading />}
+      {level && Array.isArray(words) && <Words level={level} words={words} />}
     </div>
   );
 }

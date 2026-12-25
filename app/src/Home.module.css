@@ -17,10 +17,23 @@
   padding: 0 4px;
 }
 
+.titles {
+  min-width: 0;
+}
+
+/* One line: a long name is cut, and what is said around it stays. */
 .greeting {
+  display: flex;
+  margin: 0;
+  white-space: pre;
   font-size: 13px;
   letter-spacing: 0.02em;
   color: var(--secondary-text);
+}
+
+.name {
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .title {

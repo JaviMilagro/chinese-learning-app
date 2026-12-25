@@ -237,7 +237,7 @@ test("Home greets the learner and shows the sections to come", async () => {
   ).getAllByRole("listitem");
   expect(sections.map((item) => item.textContent)).toEqual([
     "写作 · xiězuòWritingComing soon写",
-    "词汇 · cíhuìVocabularyComing soon词汇cíhuì学字",
+    "词汇 · cíhuìVocabularyComing soon词汇cíhuì",
     "听力 · tīnglìListeningComing soon",
     "测试 · cèshìTest MeComing soon",
     "Talk To MeComing soon",

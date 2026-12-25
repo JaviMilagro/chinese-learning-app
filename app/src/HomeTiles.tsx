@@ -5,6 +5,7 @@ import type { ReactNode } from "react";
 import { Link } from "react-router";
 import { sectionVariables, type Section } from "./lib/theme";
 import styles from "./HomeTiles.module.css";
+import { MiZiGrid } from "./ui/MiZiGrid";
 
 // The paths of the sections that can be opened.
 export type Built = Partial<Record<Section | "talk", string>>;
@@ -12,16 +13,15 @@ export type Built = Partial<Record<Section | "talk", string>>;
 // Writing's character on its practice grid.
 const writing = (
   <g transform="rotate(-6 62 62)">
-    <rect x="2" y="2" width="120" height="120" rx="6" className={styles.page} />
-    <path d="M62 2V122M2 62H122" className={styles.gridCross} />
-    <path d="M2 2L122 122M122 2L2 122" className={styles.gridDiagonal} />
-    <text x="62" y="98" className={styles.brush}>
-      写
-    </text>
+    <MiZiGrid>
+      <text x="62" y="98" className={styles.brush}>
+        写
+      </text>
+    </MiZiGrid>
   </g>
 );
 
-// Vocabulary's two word cards, and two loose characters.
+// Vocabulary's two word cards.
 const vocabulary = (
   <>
     <rect
@@ -49,12 +49,6 @@ const vocabulary = (
         cíhuì
       </text>
     </g>
-    <text x="32" y="164" className={styles.loose}>
-      学
-    </text>
-    <text x="84" y="174" className={styles.looser}>
-      字
-    </text>
   </>
 );
 
@@ -102,28 +96,38 @@ const testme = (
 const TILES: {
   section: Section;
   chinese: string;
+  pinyin: string;
   name: string;
   art: ReactNode;
 }[] = [
   {
     section: "writing",
-    chinese: "写作 · xiězuò",
+    chinese: "写作",
+    pinyin: "xiězuò",
     name: "Writing",
     art: writing,
   },
   {
     section: "vocabulary",
-    chinese: "词汇 · cíhuì",
+    chinese: "词汇",
+    pinyin: "cíhuì",
     name: "Vocabulary",
     art: vocabulary,
   },
   {
     section: "listening",
-    chinese: "听力 · tīnglì",
+    chinese: "听力",
+    pinyin: "tīnglì",
     name: "Listening",
     art: listening,
   },
-  { section: "testme", chinese: "测试 · cèshì", name: "Test Me", art: testme },
+  {
+    section: "testme",
+    chinese: "测试",
+    pinyin: "cèshì",
+    name: "Test Me",
+    art: testme,
+  },
 ];
 
 // A link where the section can be opened, and plain text where it cannot.
@@ -165,7 +169,7 @@ export function HomeTiles({ built }: { built: Built }) {
   return (
     <nav aria-label="Sections" className={styles.sections}>
       <ul className={styles.tiles}>
-        {TILES.map(({ section, chinese, name, art }) => (
+        {TILES.map(({ section, chinese, pinyin, name, art }) => (
           <li key={section} className={styles[section]}>
             <Door
               to={built[section]}
@@ -173,8 +177,9 @@ export function HomeTiles({ built }: { built: Built }) {
               style={sectionVariables(section)}
               words={
                 <>
-                  <span lang="zh-CN" className={styles.chinese}>
-                    {chinese}
+                  <span className={styles.chinese}>
+                    <span lang="zh-CN">{chinese}</span> ·{" "}
+                    <span lang="zh-Latn">{pinyin}</span>
                   </span>
                   <span className={styles.name}>{name}</span>
                 </>
