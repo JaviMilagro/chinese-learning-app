@@ -64,19 +64,19 @@ function worker(
     },
   );
   // Sends the event, and waits for what the worker asked to be waited for.
-  const last: { waited?: Promise<unknown> } = {};
+  const held: Promise<unknown>[] = [];
   const send = async (type: string, event: object = {}) => {
-    delete last.waited;
+    held.length = 0;
     const hold = (promise: Promise<unknown>) => {
-      last.waited = promise;
+      held.push(promise);
     };
     listeners[type]?.({ ...event, waitUntil: hold, respondWith: hold });
-    const answered = last.waited !== undefined;
-    await last.waited;
+    const answered = held.length > 0;
+    await held[0];
     return answered;
   };
   // The answer to the last event.
-  const answer = () => last.waited as Promise<Response>;
+  const answer = () => held[0] as Promise<Response>;
   return { send, answer, stores, open };
 }
 
