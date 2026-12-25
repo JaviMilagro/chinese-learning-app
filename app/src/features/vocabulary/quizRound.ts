@@ -121,12 +121,11 @@ export function makeRound(
   );
   const share = lower.flatMap((words) => words.slice(0, LOWER));
   const own = active.slice(0, ROUND - share.length);
-  const order = new Set([
-    ...own,
-    ...share,
-    ...active,
-    ...lower.flatMap((words) => words),
-  ]);
+  // What the learner's level cannot fill, the lower ones do in turn.
+  const inTurn = Array.from({ length: met.length }, (_, turn) =>
+    lower.flatMap((words) => words.slice(turn, turn + 1)),
+  ).flat();
+  const order = new Set([...own, ...share, ...active, ...inTurn]);
   const questions: Question[] = [];
   const skipped: Card[] = [];
   for (const word of order) {
