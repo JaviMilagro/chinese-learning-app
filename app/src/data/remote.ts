@@ -4,6 +4,7 @@ import type { Answer, Send, Stored, Write } from "./outbox";
 import { outcomeOf } from "./outcome";
 import {
   ITEM_COLUMNS,
+  lostStates,
   PROFILE_COLUMNS,
   type Kind,
   type ProfileRow,
@@ -100,7 +101,15 @@ export const sender =
       return { outcome, reason: error?.message ?? String(status) };
     if (outcome === "retry") return { outcome };
     const as = { client, userId, token, signal };
-    return { outcome, ...(await storedBy(write, as)) };
+    const stored = await storedBy(write, as);
+    const lost =
+      write.fn === "put_reviews"
+        ? lostStates(
+            write.args.p_items as UpdateRow[],
+            stored.rows as UpdateRow[],
+          )
+        : [];
+    return { outcome, ...stored, lost };
   };
 
 // Everything the user has on the server.
