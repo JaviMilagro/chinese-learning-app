@@ -9,18 +9,12 @@ import { Disclosure } from "./Disclosure";
 import { SETTLE_MS } from "./press";
 import { Sheet } from "./Sheet";
 import { TOAST_MS, useToast } from "./Toast";
+import { standInForDialog } from "./test-dialog";
 
 // jsdom has no modal dialogs.
 beforeEach(() => {
   vi.useFakeTimers();
-  Object.assign(HTMLDialogElement.prototype, {
-    showModal(this: HTMLDialogElement) {
-      this.open = true;
-    },
-    close(this: HTMLDialogElement) {
-      this.open = false;
-    },
-  });
+  standInForDialog();
 });
 afterEach(() => {
   vi.useRealTimers();

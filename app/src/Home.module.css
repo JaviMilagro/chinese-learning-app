@@ -1,0 +1,80 @@
+.screen {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  max-width: 430px;
+  margin: 0 auto;
+  padding: 40px 20px 32px;
+  /* A long name wraps. */
+  overflow-wrap: anywhere;
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 0 4px;
+}
+
+.greeting {
+  font-size: 13px;
+  letter-spacing: 0.02em;
+  color: var(--secondary-text);
+}
+
+.title {
+  margin: 4px 0 0;
+  font-family: var(--font-title);
+  font-size: clamp(24px, 7.5vw, 28px);
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+.profile {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: var(--tap);
+  height: var(--tap);
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  background: var(--card);
+  cursor: pointer;
+}
+
+.profile svg {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 1.8;
+  stroke-linecap: round;
+}
+
+/* Account's bare parts, until it gives them their own look. */
+.actions:empty {
+  display: none;
+}
+
+.actions button {
+  min-height: var(--tap);
+  margin-right: 8px;
+  padding: 0 16px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-control);
+  background: var(--card);
+  cursor: pointer;
+}
+
+.actions section {
+  padding: 16px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-medium);
+  background: var(--card);
+}
+
+.actions h2 {
+  margin: 0;
+  font-size: 16px;
+}
