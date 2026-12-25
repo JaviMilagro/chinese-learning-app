@@ -168,7 +168,6 @@ export function fakeSupabase() {
         ...old,
         ...values,
         level: old?.level ?? update.level,
-        started_at: old?.started_at ?? update.started_at,
         last_reviewed_at: capped,
       });
       stored++;

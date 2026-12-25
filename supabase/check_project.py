@@ -133,9 +133,17 @@ class Check:
         second_only = missing and all(line.startswith("function purge_job()") for line in missing)
         if second_only and not found - set(RULES):
             raise Failed("run only the second file of step 2, supabase/migrations/0002_purge_talks_hourly.sql")
-        # The third file replaces one function, so before it only that line differs.
         changed = missing | (found - set(RULES))
-        if missing and all(line.startswith("function put_reviews(") for line in changed):
+        third = {line for line in changed if line.startswith("function put_reviews(")}
+        # A project with only the first file lacks the second and third.
+        second = changed - third
+        if third and second and second <= missing and all(line.startswith("function purge_job()") for line in second):
+            raise Failed(
+                "run the second and third files of step 2, supabase/migrations/0002_purge_talks_hourly.sql and "
+                "supabase/migrations/0003_review_overwrite.sql"
+            )
+        # The third file replaces one function, so before it only that line differs.
+        if missing and third == changed:
             raise Failed("run only the third file of step 2, supabase/migrations/0003_review_overwrite.sql")
         lines = [f"not there: {line}" for line in sorted(missing)]
         lines += [f"not expected: {line}" for line in sorted(found - set(RULES))]

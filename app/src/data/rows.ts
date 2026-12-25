@@ -153,6 +153,56 @@ export function isBehind(update: UpdateRow, stored: UpdateRow): boolean {
   return update.based_on !== undefined && before(update.based_on, reviewed);
 }
 
+// A state the server did not take, named by its item and review time.
+const stateOf = (item: UpdateRow, reviewed: string) =>
+  `${item.kind} ${item.item_key} ${String(Date.parse(reviewed))}`;
+
+const sameTime = (a: string | null, b: string | null) =>
+  a === b || (!!a && !!b && Date.parse(a) === Date.parse(b));
+
+// What a sent put_reviews left out, told from the rows read back after it. The
+// schedule says so, not the review time, which the server caps: a write that
+// was stored and sent again reads as stored.
+export function lostStates(sent: UpdateRow[], stored: UpdateRow[]): string[] {
+  const rows = new Map(stored.map((r) => [`${r.kind} ${r.item_key}`, r]));
+  return sent.flatMap((item) => {
+    const row = rows.get(`${item.kind} ${item.item_key}`);
+    const reviewed = item.last_reviewed_at;
+    // A time the server has too does not tell the two states apart.
+    if (!row || !reviewed || sameTime(row.last_reviewed_at, reviewed))
+      return [];
+    const taken =
+      row.reps === item.reps &&
+      row.interval_days === item.interval_days &&
+      row.ease === item.ease &&
+      row.lapses === item.lapses &&
+      row.last_rating === item.last_rating &&
+      sameTime(row.started_at, item.started_at) &&
+      sameTime(row.due_at, item.due_at);
+    return taken ? [] : [stateOf(item, reviewed)];
+  });
+}
+
+// A write without what was computed from a state the server did not take: it
+// would carry that state past the newer one the server kept. Null when nothing
+// is left. What is left out here is added to `lost`, for what was built on it.
+export function withoutLost<W extends Write>(
+  write: W,
+  lost: Set<string>,
+): W | null {
+  if (write.fn !== "put_reviews") return write;
+  const items = write.args.p_items as UpdateRow[];
+  const kept = items.filter((item) => {
+    if (!item.based_on || !lost.has(stateOf(item, item.based_on))) return true;
+    if (item.last_reviewed_at) lost.add(stateOf(item, item.last_reviewed_at));
+    return false;
+  });
+  if (kept.length === items.length) return write;
+  return kept.length
+    ? { ...write, args: { ...write.args, p_items: kept } }
+    : null;
+}
+
 export interface View {
   // Undefined until known; null when the user has no profile.
   profile: Profile | null | undefined;
@@ -189,9 +239,8 @@ export function viewOf(
           ...BLANK,
           ...old,
           ...update,
-          // The server keeps the level and the start of an item it has.
+          // The server keeps the level of an item it has.
           level: old?.level ?? update.level,
-          started_at: old?.started_at ?? update.started_at,
         });
       }
     if (fn === "save_items")

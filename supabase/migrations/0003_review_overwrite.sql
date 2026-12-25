@@ -28,7 +28,7 @@ begin
   -- column: it is looked up below, by item.
   select coalesce(jsonb_object_agg(e ->> 'kind' || ' ' || (e ->> 'item_key'), e -> 'based_on'), '{}') into v_based_on
     from jsonb_array_elements(p_items) e
-   where e ? 'based_on' and e ->> 'kind' is not null and e ->> 'item_key' is not null;
+   where e ? 'based_on';
   insert into public.review_items as r (user_id, kind, item_key, level, started_at, reps, interval_days, ease, lapses,
                                         last_rating, last_reviewed_at, due_at)
   -- A phone whose clock runs ahead must not block later reviews, so review times are capped at the server's now.
@@ -37,7 +37,7 @@ begin
     from jsonb_to_recordset(p_items) as i (kind text, item_key text, level smallint, started_at timestamptz, reps integer,
          interval_days smallint, ease numeric, lapses integer, last_rating text, last_reviewed_at timestamptz, due_at timestamptz)
   on conflict (user_id, kind, item_key) do update
-     set started_at = coalesce(r.started_at, excluded.started_at), reps = excluded.reps,
+     set started_at = excluded.started_at, reps = excluded.reps,
          interval_days = excluded.interval_days, ease = excluded.ease, lapses = excluded.lapses,
          last_rating = excluded.last_rating, last_reviewed_at = excluded.last_reviewed_at, due_at = excluded.due_at
    where
@@ -47,7 +47,7 @@ begin
      -- Nor one computed from an older review than the stored one. "Later than", not "other than": review times are
      -- capped at now above, so what a device sent can be later than what was stored.
      and not (v_based_on ? (r.kind || ' ' || r.item_key) and r.last_reviewed_at is not null
-              and r.last_reviewed_at > coalesce((v_based_on ->> (r.kind || ' ' || r.item_key))::timestamptz, '-infinity'));
+              and r.last_reviewed_at > (v_based_on ->> (r.kind || ' ' || r.item_key))::timestamptz);
   get diagnostics v_count = row_count;
   return v_count;
 end $$;
