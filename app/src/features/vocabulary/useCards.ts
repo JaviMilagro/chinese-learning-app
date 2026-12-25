@@ -1,21 +1,28 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { wordsOfLevel, type Card } from "../../lib/words";
 import { inBrowseOrder } from "./catalog";
 
-// The cards of HSK 1 to `level`. Undefined while loading. The caller is keyed
-// by the level, so that a level never shows another one's words.
-export function useCards(level: number) {
-  const [cards, setCards] = useState<readonly Card[] | "failed">();
+export type Loaded<T> = T | "failed" | undefined;
+
+// What `load` reads, once. Undefined while loading; `load` keeps its identity
+// until there is something else to read.
+export function useLoaded<T>(load: () => Promise<T>): Loaded<T> {
+  const [value, setValue] = useState<Loaded<T>>();
   useEffect(() => {
+    load().then(setValue, () => {
+      setValue("failed");
+    });
+  }, [load]);
+  return value;
+}
+
+// The cards of HSK 1 to `level`. The caller is keyed by the level, so that a
+// level never shows another one's words.
+export function useCards(level: number) {
+  const load = useCallback(async () => {
     const levels = Array.from({ length: level }, (_, i) => i + 1);
-    Promise.all(levels.map(wordsOfLevel)).then(
-      (lists) => {
-        setCards(inBrowseOrder(lists.flat()));
-      },
-      () => {
-        setCards("failed");
-      },
-    );
+    const lists = await Promise.all(levels.map(wordsOfLevel));
+    return inBrowseOrder(lists.flat());
   }, [level]);
-  return cards;
+  return useLoaded<readonly Card[]>(load);
 }

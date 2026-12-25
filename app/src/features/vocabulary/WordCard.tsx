@@ -13,6 +13,7 @@ import { AudioButton } from "../../ui/AudioButton";
 import { Disclosure } from "../../ui/Disclosure";
 import { useScreenHeading } from "../../ui/focus";
 import styles from "./learn.module.css";
+import { wordLength } from "./wordLength";
 
 const newMeaning: Tone = {
   background: sections.writing.gradient[0],
@@ -62,7 +63,7 @@ export function WordCard({ card }: { card: Card }) {
           tabIndex={-1}
           lang="zh-CN"
           className={styles.word}
-          data-length={Math.min(card.word.length, 4)}
+          data-length={wordLength(card.word)}
         >
           {card.word}
         </h1>
