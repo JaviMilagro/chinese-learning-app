@@ -409,8 +409,27 @@ test("saved: the deck's button stays in view over a long list", async ({
     });
   }
   expect(covered).toBe(0);
-  await rows.last().scrollIntoViewIfNeeded();
-  await expect(learn).toBeInViewport({ ratio: 1 });
+  // At the end of the list the last row ends above it, also when larger text
+  // has made it taller.
+  const overlap = async () => {
+    await page.evaluate(() => {
+      scrollTo(0, document.documentElement.scrollHeight);
+    });
+    await expect(rows.last()).toBeInViewport({ ratio: 1 });
+    const row = await rows.last().boundingBox();
+    const button = await learn.boundingBox();
+    return (row?.y ?? 0) + (row?.height ?? 0) - (button?.y ?? 0);
+  };
+  await expect.poll(overlap).toBeLessThanOrEqual(0);
+  // Every text twice its size, as a phone's larger text does it.
+  await page.evaluate(() => {
+    const all = [...document.querySelectorAll<HTMLElement>("body *")];
+    const sizes = all.map((e) => parseFloat(getComputedStyle(e).fontSize));
+    all.forEach((e, i) => {
+      e.style.fontSize = `${String((sizes[i] ?? 16) * 2)}px`;
+    });
+  });
+  await expect.poll(overlap).toBeLessThanOrEqual(0);
 });
 
 test("saved: a row used to come back is forgotten", async ({ page }) => {
@@ -479,3 +498,22 @@ for (const width of [320, 390, 1280]) {
     expect(await fits(page)).toBe(true);
   });
 }
+
+test("back, forward and back again return to the row left from", async ({
+  page,
+}) => {
+  await signedIn(page, 3);
+  await page.goto("/vocabulary?tab=browse");
+  await listed(page);
+  const row = page.getByRole("listitem").nth(60);
+  await row.scrollIntoViewIfNeeded();
+  await row.getByRole("button").first().click();
+  await page.goBack();
+  await expect(row).toBeInViewport();
+  // Past the frames it settles in.
+  await page.waitForTimeout(500);
+  await page.goForward();
+  await expect(page.getByText("WORD CARD")).toBeVisible();
+  await page.goBack();
+  await expect(row).toBeInViewport();
+});

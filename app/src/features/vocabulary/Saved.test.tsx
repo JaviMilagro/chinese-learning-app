@@ -206,3 +206,19 @@ test("a saved card waits for the rows before it gives up", async () => {
   });
   expect(location.pathname).toBe("/vocabulary/learn");
 });
+
+test("a snapshot of the wrong shape names its word by the id", async () => {
+  save("数|shù", 4, { snapshot: { word: 5, pinyin: 3, meanings: "odd" } });
+  await openSaved();
+  expect(screen.getByText("数")).toBeInTheDocument();
+  expect(screen.getByText("shù")).toBeInTheDocument();
+  expect(screen.queryByText("odd")).toBeNull();
+});
+
+test("a row with a clip plays its word", async () => {
+  save("地图|dìtú", 3);
+  await openSaved();
+  expect(
+    screen.getByRole("button", { name: "Play 地图 dìtú" }),
+  ).toBeInTheDocument();
+});
