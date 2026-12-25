@@ -24,6 +24,7 @@ import type { AddressInfo } from "node:net";
 import { tmpdir } from "node:os";
 import { extname, join } from "node:path";
 import { writeServiceWorker } from "../sw/build";
+import { signedIn } from "./learner";
 
 // A free port, kept: a browser opened again must find the same address.
 let port = 0;
@@ -121,17 +122,6 @@ test.beforeEach(() => {
   root = V1;
 });
 
-const USER = "00000000-0000-4000-8000-000000000001";
-const encode = (value: object) =>
-  Buffer.from(JSON.stringify(value)).toString("base64url");
-const SESSION = JSON.stringify({
-  access_token: `${encode({ alg: "HS256" })}.${encode({ sub: USER, exp: 4102444800 })}.c2ln`,
-  refresh_token: "r",
-  expires_at: 4102444800,
-  token_type: "bearer",
-  user: { id: USER },
-});
-
 // A browser with its storage on disk, so that it can be closed and opened
 // again, with a signed-in learner at HSK 2.
 async function open(folder: string): Promise<BrowserContext> {
@@ -139,24 +129,7 @@ async function open(folder: string): Promise<BrowserContext> {
     channel: process.env.CI ? "chromium" : "msedge",
     baseURL: address(),
   });
-  await context.addInitScript((session) => {
-    localStorage.setItem("chinese-learning-app.auth", session);
-  }, SESSION);
-  await context.route("https://supabase.test/**", (route) =>
-    route.fulfill({
-      json: route.request().url().includes("/profiles")
-        ? [
-            {
-              user_id: USER,
-              display_name: "Ana",
-              hsk_level: 2,
-              highest_unlocked_level: 3,
-              onboarded: true,
-            },
-          ]
-        : [],
-    }),
-  );
+  await signedIn(context);
   return context;
 }
 
