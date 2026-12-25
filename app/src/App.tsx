@@ -2,6 +2,7 @@ import { BrowserRouter, useRoutes } from "react-router";
 import { useUserId } from "./data/functions";
 import { settingProblems } from "./data/supabase";
 import { routes } from "./routes";
+import { AudioNotice } from "./ui/AudioNotice";
 import { Reload, useStale } from "./ui/Reload";
 
 function Screens() {
@@ -21,6 +22,7 @@ function Screens() {
       ) : (
         screen
       )}
+      <AudioNotice />
     </main>
   );
 }

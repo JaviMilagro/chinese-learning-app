@@ -3,7 +3,8 @@ import { cpSync, readFileSync, statSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { loadEnv, normalizePath, type Plugin } from "vite";
 import { defineConfig } from "vitest/config";
-import { writeServiceWorker } from "./sw/build.ts";
+// docs/contracts/app.md, Offline start.
+import { serviceWorker } from "./sw/build.ts";
 
 // The publishable key is shipped to the browser, so a secret one must stop the
 // build and the development server. The message never holds the key.
@@ -76,26 +77,6 @@ const audioFiles = (): Plugin => {
         recursive: true,
         filter: (file) => file.endsWith(".mp4") || statSync(file).isDirectory(),
       });
-    },
-  };
-};
-
-// docs/contracts/app.md, Offline start. After every other file is written.
-const serviceWorker = (): Plugin => {
-  let outDir = "";
-  // Not after a build that failed: its missing files would hide why.
-  let written = false;
-  return {
-    name: "service-worker",
-    apply: "build",
-    configResolved(config) {
-      outDir = resolve(config.root, config.build.outDir);
-    },
-    writeBundle() {
-      written = true;
-    },
-    closeBundle() {
-      if (written) writeServiceWorker(outDir);
     },
   };
 };

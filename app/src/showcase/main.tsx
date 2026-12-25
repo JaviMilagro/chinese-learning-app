@@ -6,6 +6,7 @@ import { createRoot } from "react-dom/client";
 import { writeTheme } from "../lib/theme";
 import { lockHint } from "../lib/format";
 import { AudioButton } from "../ui/AudioButton";
+import { AudioNotice } from "../ui/AudioNotice";
 import { LevelBadge } from "../ui/LevelBadge";
 import { LevelPicker } from "../ui/LevelPicker";
 import { QuizOption } from "../ui/QuizOption";
@@ -437,6 +438,7 @@ createRoot(root).render(
   <StrictMode>
     <main>
       <Page />
+      <AudioNotice />
     </main>
   </StrictMode>,
 );
