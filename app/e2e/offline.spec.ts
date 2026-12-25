@@ -783,7 +783,7 @@ for (const [path, reveal] of [
       route.fulfill({ json: DUE_ROWS }),
     );
     await page.goto("/");
-    await words(page);
+    await home(page);
     await stored(page);
     await expect
       .poll(() => page.evaluate(() => !!navigator.serviceWorker.controller))
