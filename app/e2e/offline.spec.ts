@@ -152,8 +152,10 @@ const profile = () => mkdtempSync(join(work, "browser-"));
 // Home with the learner's own name: the app has started.
 const home = (page: Page) => expect(page.getByText("nǐ hǎo")).toBeVisible();
 // Vocabulary with its words, which only its own files can show.
-const vocabulary = (page: Page) =>
-  expect(page.getByText("497 words")).toBeVisible();
+const vocabulary = async (page: Page) => {
+  await page.getByRole("tab", { name: "Browse" }).click();
+  await expect(page.getByText("497 words")).toBeVisible();
+};
 const stored = (page: Page) =>
   page.evaluate(async () => {
     await navigator.serviceWorker.ready;
