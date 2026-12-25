@@ -1,0 +1,440 @@
+// Vocabulary in a real browser. The database is answered here, at the address
+// playwright.config.ts gives the app: no real project is touched.
+
+import { expect, test as base, type Page } from "@playwright/test";
+import { readFileSync } from "node:fs";
+
+const DATABASE = "https://supabase.test";
+
+// A request to any other outside address fails the test.
+const test = base.extend<{ outside: string[] }>({
+  outside: [
+    async ({ page }, use) => {
+      const outside: string[] = [];
+      await page.route(
+        (url) => url.hostname !== "localhost",
+        async (route) => {
+          outside.push(route.request().url());
+          await route.abort();
+        },
+      );
+      await use(outside);
+      expect(outside).toEqual([]);
+    },
+    { auto: true },
+  ],
+});
+
+const encode = (value: object) =>
+  Buffer.from(JSON.stringify(value)).toString("base64url");
+
+// A learner signed in and onboarded at `level`, with nothing studied yet.
+async function signedIn(page: Page, level: number, rows: object[] = []) {
+  const profile = {
+    display_name: "Ana",
+    hsk_level: level,
+    highest_unlocked_level: 3,
+    onboarded: true,
+  };
+  const user = "00000000-0000-4000-8000-000000000001";
+  const expires = Math.floor(Date.now() / 1000) + 3600;
+  const session = {
+    access_token: `${encode({ alg: "HS256" })}.${encode({ sub: user, exp: expires })}.c2ln`,
+    refresh_token: "refresh",
+    expires_at: expires,
+    expires_in: 3600,
+    token_type: "bearer",
+    user: { id: user, aud: "authenticated" },
+  };
+  await page.addInitScript((kept) => {
+    localStorage.setItem("chinese-learning-app.auth", kept);
+  }, JSON.stringify(session));
+  // What the database was told. Playwright answers a routed request even
+  // when the page is offline, so the stand-in refuses those itself.
+  const database = {
+    offline: false,
+    levels: [] as number[],
+    words: [] as string[],
+  };
+  await page.route(`${DATABASE}/**`, async (route) => {
+    if (database.offline) {
+      await route.abort("internetdisconnected");
+      return;
+    }
+    const request = route.request();
+    const { pathname } = new URL(request.url());
+    if (pathname.endsWith("/rpc/set_level")) {
+      profile.hsk_level = (
+        request.postDataJSON() as { p_level: number }
+      ).p_level;
+      database.levels.push(profile.hsk_level);
+      await route.fulfill({ status: 204 });
+    } else if (pathname.endsWith("/rpc/put_reviews")) {
+      const sent = request.postDataJSON() as {
+        p_items: { item_key: string }[];
+      };
+      database.words.push(...sent.p_items.map((item) => item.item_key));
+      await route.fulfill({ json: sent.p_items.length });
+    } else
+      await route.fulfill({
+        json: pathname.endsWith("/profiles")
+          ? [profile]
+          : pathname.endsWith("/review_items")
+            ? rows
+            : [],
+      });
+  });
+  return database;
+}
+
+const fits = (page: Page) =>
+  page.evaluate(
+    () =>
+      document.documentElement.scrollWidth <=
+      document.documentElement.clientWidth,
+  );
+
+// The first list of 995 words can pass 5 s on a busy machine.
+const listed = (page: Page) =>
+  expect(page.getByText("995 words")).toBeVisible({ timeout: 15_000 });
+
+for (const width of [320, 390, 1280]) {
+  test(`browse fits ${String(width)} px and finds a word`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 844 });
+    await signedIn(page, 3);
+    await page.goto("/vocabulary?tab=browse");
+    await listed(page);
+    expect(await fits(page)).toBe(true);
+    // Key by key: the box must keep every letter.
+    await page.getByRole("searchbox").pressSequentially("lvyou");
+    await expect(page.getByRole("searchbox")).toHaveValue("lvyou");
+    await expect(page.getByText("旅游", { exact: true })).toBeVisible();
+    expect(await fits(page)).toBe(true);
+  });
+}
+
+test("a word's clip is fetched and played", async ({ page }) => {
+  await signedIn(page, 1);
+  await page.goto("/vocabulary?tab=browse&q=pengyou");
+  const clip = page.waitForResponse(/\/audio\//);
+  const button = page.getByRole("button", { name: "Play 朋友 péngyou" });
+  await button.click();
+  expect((await clip).ok()).toBe(true);
+  await expect(button).toHaveAttribute("aria-pressed", "false");
+  await expect(button).not.toHaveAccessibleName(/could not play/);
+});
+
+test("the level and the filters work by keyboard", async ({ page }) => {
+  await signedIn(page, 1);
+  await page.goto("/vocabulary?tab=browse");
+  await page.getByRole("button", { name: "Workplace" }).focus();
+  await page.keyboard.press("Enter");
+  await expect(page.getByText("9 words")).toBeVisible();
+  await page.getByRole("button", { name: "HSK level: HSK 1" }).focus();
+  await page.keyboard.press("Enter");
+  await page.keyboard.press("Tab");
+  await page.keyboard.press("Tab");
+  await page.keyboard.press("Enter");
+  await expect(page.getByText("497 words")).toBeVisible();
+});
+
+test("the list still works without a connection", async ({ page, context }) => {
+  const database = await signedIn(page, 2);
+  await page.goto("/vocabulary?tab=browse");
+  await expect(page.getByText("497 words")).toBeVisible();
+  database.offline = true;
+  await context.setOffline(true);
+  await page.getByRole("searchbox").fill("pengyou");
+  await expect(page.getByText("朋友", { exact: true })).toBeVisible();
+  // A level picked offline shows at once and is sent later.
+  await page.getByRole("searchbox").fill("");
+  await page.getByRole("button", { name: "HSK level: HSK 2" }).click();
+  await page.getByRole("button", { name: "HSK 1", exact: true }).click();
+  await expect(page.getByText("300 words")).toBeVisible();
+  expect(database.levels).toEqual([]);
+  database.offline = false;
+  await context.setOffline(false);
+  await expect.poll(() => database.levels).toEqual([1]);
+});
+
+test("a word is met from the list and added by keyboard", async ({ page }) => {
+  const database = await signedIn(page, 3);
+  await page.goto("/vocabulary?tab=browse");
+  await listed(page);
+  const row = page.getByRole("button", { name: /^茶/ });
+  await row.scrollIntoViewIfNeeded();
+  await row.click();
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("茶");
+  expect(await fits(page)).toBe(true);
+  await page.goBack();
+  // Back where the list was left.
+  await expect(row).toBeInViewport();
+  await row.click();
+  await page.getByRole("button", { name: /Add & finish/ }).focus();
+  await page.keyboard.press("Enter");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText(
+    "Well done!",
+  );
+  await expect.poll(() => database.words).toEqual(["茶|chá"]);
+});
+
+for (const width of [320, 390, 1280]) {
+  test(`today at ${String(width)} px: five new words`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 844 });
+    const database = await signedIn(page, 2);
+    await page.goto("/vocabulary");
+    const start = page.getByRole("button", {
+      name: "Start your first 5 words",
+    });
+    await expect(start).toBeInViewport();
+    expect(await fits(page)).toBe(true);
+    await start.click();
+    for (let i = 0; i < 5; i++) {
+      await page
+        .getByRole("button", { name: /Add (to review|& finish)/ })
+        .click();
+      expect(await fits(page)).toBe(true);
+    }
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText(
+      "Well done!",
+    );
+    await expect.poll(() => database.words.length).toBe(5);
+  });
+}
+
+test("a chosen topic is in view, and shows in forced colours", async ({
+  page,
+}) => {
+  await page.emulateMedia({ forcedColors: "active" });
+  await signedIn(page, 3);
+  await page.goto("/vocabulary?tab=browse&topic=Culture+%26+Traditions");
+  const chosen = page.getByRole("button", { name: "Culture & Traditions" });
+  await expect(chosen).toBeInViewport({ ratio: 1 });
+  const fill = (name: string) =>
+    page
+      .getByRole("button", { name })
+      .evaluate((chip) => getComputedStyle(chip).backgroundColor);
+  expect(await fill("Culture & Traditions")).not.toBe(await fill("All topics"));
+});
+
+for (const width of [320, 390]) {
+  test(`back from a card at ${String(width)} px: the same place`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width, height: 844 });
+    await signedIn(page, 3);
+    await page.goto("/vocabulary?tab=browse");
+    await listed(page);
+    const row = page.getByRole("listitem").nth(200);
+    const top = async () => Math.round((await row.boundingBox())?.y ?? -9999);
+    // By the wheel, so that the rows on the way are drawn, not guessed.
+    for (let turn = 0; turn < 80 && (await top()) > 500; turn++) {
+      await page.mouse.wheel(0, 600);
+      await page.waitForTimeout(60);
+    }
+    await page.waitForTimeout(300);
+    const left = await top();
+    await row.getByRole("button").first().click();
+    await expect(page.getByText("WORD CARD")).toBeVisible();
+    await page.goBack();
+    await expect
+      .poll(async () => Math.abs((await top()) - left))
+      .toBeLessThan(2);
+  });
+}
+
+test("the second tap of a double tap leaves the summary up", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 844, height: 390 });
+  await signedIn(page, 3);
+  await page.goto("/vocabulary/learn?word=%E8%8C%B6%7Cch%C3%A1");
+  await page.getByRole("button", { name: /Add & finish/ }).click();
+  const heading = page.getByRole("heading", { level: 1 });
+  await expect(heading).toHaveText("Well done!");
+  // The click that comes second lands on whatever took the first one's place.
+  await page
+    .getByRole("button", { name: "Back to Vocabulary" })
+    .last()
+    .dispatchEvent("click", { detail: 2 });
+  await page.waitForTimeout(300);
+  await expect(heading).toHaveText("Well done!");
+});
+
+test("the card at 320 px with doubled text: the buttons stack", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 320, height: 720 });
+  await signedIn(page, 3);
+  await page.goto("/vocabulary/learn?word=%E8%8C%B6%7Cch%C3%A1");
+  const known = page.getByRole("button", { name: /Already know/ });
+  const add = page.getByRole("button", { name: /Add & finish/ });
+  await expect(add).toBeVisible();
+  await page.evaluate(() => {
+    const sizes = Array.from(
+      document.querySelectorAll<HTMLElement>("body *"),
+      (element) =>
+        [element, parseFloat(getComputedStyle(element).fontSize)] as const,
+    );
+    for (const [element, size] of sizes)
+      element.style.fontSize = `${String(size * 2)}px`;
+  });
+  const [first, second] = [await known.boundingBox(), await add.boundingBox()];
+  expect(second?.y).toBeGreaterThan((first?.y ?? 0) + (first?.height ?? 0));
+  expect(await fits(page)).toBe(true);
+});
+
+// docs/code-standards.md: a finger needs 44 px.
+test("the chips are tall enough to touch", async ({ page }) => {
+  await signedIn(page, 2);
+  await page.goto("/vocabulary?tab=browse");
+  const chip = page.getByRole("button", { name: "All topics" });
+  expect((await chip.boundingBox())?.height).toBeGreaterThanOrEqual(44);
+});
+
+// docs/vocabulary.md 9.6.
+for (const [word, size] of [
+  ["朋友|péngyou", "48px"],
+  ["为什么|wèi shénme", "42px"],
+  ["不好意思|bù hǎoyìsi", "34px"],
+] as const) {
+  test(`${word} is shown at ${size}`, async ({ page }) => {
+    await signedIn(page, 3);
+    await page.goto(`/vocabulary/learn?word=${encodeURIComponent(word)}`);
+    await expect(page.getByRole("heading", { level: 1 })).toHaveCSS(
+      "font-size",
+      size,
+    );
+  });
+}
+
+// A card opened from far down the list shows its header.
+test("a card opens at its top", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 568 });
+  await signedIn(page, 3);
+  await page.goto("/vocabulary?tab=browse");
+  const row = page.getByRole("button", { name: /^茶/ });
+  await row.scrollIntoViewIfNeeded();
+  await row.click();
+  await expect(page.getByText("WORD CARD")).toBeInViewport({ ratio: 1 });
+});
+
+test("back from a card opened by its address is not undone", async ({
+  page,
+}) => {
+  await signedIn(page, 1);
+  await page.goto("/");
+  await page.goto("/vocabulary/learn?word=%E8%8C%B6%7Cch%C3%A1");
+  await page.getByRole("button", { name: "Back to Vocabulary" }).click();
+  await expect(page.getByRole("tablist")).toBeVisible();
+  await page.goBack();
+  await expect(page).not.toHaveURL(/learn/);
+});
+
+const savedRow = (
+  item_key: string,
+  level: number,
+  snapshot: object | null = null,
+) => ({
+  kind: "word",
+  item_key,
+  level,
+  source: "saved_from_talk",
+  saved_at: "2026-03-01T00:00:00+00:00",
+  saved_at_level: 1,
+  snapshot,
+  started_at: null,
+  reps: 0,
+  interval_days: 0,
+  ease: 2.5,
+  lapses: 0,
+  last_rating: null,
+  last_reviewed_at: null,
+  due_at: null,
+});
+
+// docs/vocabulary.md 5.1.
+for (const width of [320, 390, 1280]) {
+  test(`saved at ${String(width)} px: the list and its deck`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width, height: 844 });
+    const database = await signedIn(page, 1, [
+      savedRow("地图|dìtú", 3),
+      savedRow("辣|là", 4, { word: "辣", pinyin: "là", meanings: ["spicy"] }),
+    ]);
+    await page.goto("/vocabulary");
+    await page.getByRole("tab", { name: "Today" }).focus();
+    await page.keyboard.press("ArrowRight");
+    await expect(page.getByText("spicy")).toBeVisible();
+    expect(await fits(page)).toBe(true);
+    await page.getByRole("button", { name: "Learn 1 saved word" }).click();
+    await page.getByRole("button", { name: /Add & finish/ }).click();
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText(
+      "Well done!",
+    );
+    await expect.poll(() => database.words).toEqual(["地图|dìtú"]);
+  });
+}
+
+test("saved: the deck's button stays in view over a long list", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  const words = JSON.parse(
+    readFileSync("../data/content/words/hsk1.json", "utf8"),
+  ) as { id: string }[];
+  await signedIn(
+    page,
+    1,
+    words.slice(0, 20).map((word) => savedRow(word.id, 1)),
+  );
+  await page.goto("/vocabulary?tab=saved");
+  const learn = page.getByRole("button", { name: "Learn 20 saved words" });
+  await expect(learn).toBeInViewport({ ratio: 1 });
+  // No row reached by keyboard is under it.
+  await page.getByRole("button", { name: /^All/ }).focus();
+  const rows = page.getByRole("tabpanel").getByRole("listitem");
+  let covered = 0;
+  for (let tabs = 0; tabs < 45; tabs++) {
+    await page.keyboard.press("Tab");
+    covered += await page.evaluate(() => {
+      const focused = document.activeElement;
+      if (!focused?.closest("li")) return 0;
+      const button = [...document.querySelectorAll("button")].find((b) =>
+        b.textContent.startsWith("Learn "),
+      );
+      const top = button?.getBoundingClientRect().top ?? 0;
+      return focused.getBoundingClientRect().bottom > top ? 1 : 0;
+    });
+  }
+  expect(covered).toBe(0);
+  await rows.last().scrollIntoViewIfNeeded();
+  await expect(learn).toBeInViewport({ ratio: 1 });
+});
+
+test("saved: a row used to come back is forgotten", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 568 });
+  const words = JSON.parse(
+    readFileSync("../data/content/words/hsk1.json", "utf8"),
+  ) as { id: string }[];
+  await signedIn(
+    page,
+    1,
+    words.slice(0, 20).map((word) => savedRow(word.id, 1)),
+  );
+  await page.goto("/vocabulary?tab=saved");
+  const row = page.getByRole("tabpanel").getByRole("listitem").nth(12);
+  await row.scrollIntoViewIfNeeded();
+  await row.getByRole("button").first().click();
+  await page.getByRole("button", { name: "Back to Vocabulary" }).click();
+  await expect(row).toBeInViewport();
+  // Past the frames it settles in.
+  await page.waitForTimeout(500);
+  await page.evaluate(() => {
+    scrollTo(0, 0);
+  });
+  await page.getByRole("button", { name: /^Learn 20 saved/ }).click();
+  await page.getByRole("button", { name: "Back to Vocabulary" }).click();
+  await expect(page.getByRole("tab", { name: "Saved 20" })).toBeInViewport();
+});

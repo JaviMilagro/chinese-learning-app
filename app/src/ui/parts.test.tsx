@@ -145,6 +145,19 @@ test("a level badge says its level", () => {
   screen.getByText("HSK 7–9");
 });
 
+test("a level above the learner's is in its own colour", () => {
+  render(
+    <>
+      <LevelBadge level={1} />
+      <LevelBadge level={4} above />
+    </>,
+  );
+  expect(screen.getByText("HSK 1").getAttribute("style")).toBeNull();
+  expect(screen.getByText("HSK 4").style.getPropertyValue("--tone-text")).toBe(
+    "#8A4C08",
+  );
+});
+
 // docs/vocabulary.md, Status enum & shared tones: a word and its colour.
 test.each([
   ["new", "New"],

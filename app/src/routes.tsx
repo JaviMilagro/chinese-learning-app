@@ -3,6 +3,7 @@
 import { Navigate, Outlet, type RouteObject } from "react-router";
 import { useProfile, useUserId } from "./data/functions";
 import { onboardingRoutes, signInRoutes } from "./features/account/routes";
+import { vocabularyRoutes } from "./features/vocabulary/routes";
 import { Home } from "./Home";
 
 // Everything but sign-in needs a learner.
@@ -27,7 +28,10 @@ export const routes: RouteObject[] = [
     element: <SignedIn />,
     children: [
       ...onboardingRoutes,
-      { element: <Onboarded />, children: [{ path: "/", element: <Home /> }] },
+      {
+        element: <Onboarded />,
+        children: [{ path: "/", element: <Home /> }, ...vocabularyRoutes],
+      },
     ],
   },
   { path: "*", element: <Navigate to="/" replace /> },

@@ -150,15 +150,28 @@ export const answerTone: Record<"correct" | "wrong", Tone> = {
   wrong: { background: "#FDECE8", border: "#C43E3E", text: red.text },
 };
 
+// The level of a word above the learner's.
+export const aboveLevelTone: Tone = amber;
+
+// Where a word was saved from, in the colours of that section: Talk To Me's are
+// the brand's purple.
+export const sourceTone = {
+  talk: {
+    background: sections.writing.gradient[0],
+    text: sections.writing.text,
+  },
+  test: { background: sections.testme.gradient[0], text: sections.testme.text },
+} as const;
+
 // A tone as custom properties, for one element and what is inside it.
 export function toneVariables({
   background,
   border,
   text,
-}: Tone): Record<string, string> {
+}: Omit<Tone, "border"> & { border?: string }): Record<string, string> {
   return {
     "--tone-background": background,
-    "--tone-border": border,
+    ...(border && { "--tone-border": border }),
     "--tone-text": text,
   };
 }
