@@ -6,7 +6,12 @@ import "fake-indexeddb/auto";
 import { createHash } from "node:crypto";
 import { locks } from "node:worker_threads";
 import { vi } from "vitest";
-import type { ProfileRow, ReviewRow, UpdateRow } from "./rows";
+import {
+  isBehind,
+  type ProfileRow,
+  type ReviewRow,
+  type UpdateRow,
+} from "./rows";
 import { SESSION_KEY, type Client } from "./supabase";
 
 const encode = (value: object) =>
@@ -123,7 +128,7 @@ export function fakeSupabase() {
     Response.json({ code, message }, { status });
   const keyOf = (kind: string, key: string) => `${kind} ${key}`;
 
-  // The functions of supabase/migrations/0001_init.sql, as far as the app can tell.
+  // The functions of supabase/migrations/, as far as the app can tell.
   const setLevel = (userId: string, level: number) => {
     const profile = profiles.get(userId);
     if (level < 1 || level > 3) return failure("P0001", "level_not_available");
@@ -132,6 +137,10 @@ export function fakeSupabase() {
     profile.hsk_level = level;
     return new Response(null, { status: 204 });
   };
+
+  // A time as the database writes it back.
+  const written = (time: string | null) =>
+    time && time.replace(/(\.000)?Z$/, "+00:00");
 
   const putReviews = (userId: string, updates: UpdateRow[]) => {
     const rows = itemsOf(userId);
@@ -154,16 +163,18 @@ export function fakeSupabase() {
       const now = new Date().toISOString();
       const last = update.last_reviewed_at;
       const capped = last && last > now ? now : last;
-      const before = old?.last_reviewed_at;
-      if (before && !(capped && Date.parse(capped) >= Date.parse(before)))
+      if (old && isBehind({ ...update, last_reviewed_at: capped }, old))
         continue;
+      const values = { ...update };
+      delete values.based_on;
       rows.set(key, {
         ...blank,
         ...old,
-        ...update,
+        ...values,
         level: old?.level ?? update.level,
-        started_at: old?.started_at ?? update.started_at,
-        last_reviewed_at: capped,
+        started_at: written(update.started_at),
+        last_reviewed_at: written(capped),
+        due_at: written(update.due_at),
       });
       stored++;
     }

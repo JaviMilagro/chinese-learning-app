@@ -2,6 +2,8 @@
 // (docs/contracts/app.md, Offline). A screen shows them on top of the server's
 // rows, so a change is visible at once.
 
+import { withoutLost } from "./rows";
+
 export interface Write {
   // A database function and its arguments.
   fn: string;
@@ -32,7 +34,8 @@ export interface Refused extends Queued {
 }
 
 export type Answer =
-  | ({ outcome: "sent" } & Stored)
+  // `lost`: the states of this write the server did not take (rows.ts).
+  | ({ outcome: "sent"; lost?: string[] } & Stored)
   | { outcome: "retry" }
   | { outcome: "refused"; reason: string };
 
@@ -147,6 +150,43 @@ export async function openOutbox(userId: string, send: Send) {
     for (const row of rows ?? []) transaction.objectStore("rows").put(row);
   };
 
+  // The states the server did not take are kept beside the profile, so that a
+  // write built on one is left out whenever it is made, in any tab. One is added
+  // for each refused answer and none is removed until signing out.
+  const lostIn = async (transaction: IDBTransaction) =>
+    new Set(
+      (await result(transaction.objectStore("profile").get("lost"))) as
+        string[] | undefined,
+    );
+  const keepLost = (transaction: IDBTransaction, lost: Set<string>) => {
+    if (lost.size) transaction.objectStore("profile").put([...lost], "lost");
+  };
+
+  // Takes out of the queue what was built on a state the server did not take,
+  // and says whether anything was.
+  const prune = async (transaction: IDBTransaction, states: string[]) => {
+    const queue = transaction.objectStore("queue");
+    const lost = await lostIn(transaction);
+    for (const state of states) lost.add(state);
+    let pruned = false;
+    if (lost.size)
+      for (const write of (await result(queue.getAll())) as Queued[]) {
+        const left = withoutLost(write, lost);
+        if (left === write) continue;
+        pruned = true;
+        if (left) queue.put(left);
+        else queue.delete(write.id);
+      }
+    keepLost(transaction, lost);
+    return pruned;
+  };
+  const pruneQueued = async () => {
+    const transaction = database.transaction(["queue", "profile"], "readwrite");
+    const pruned = await prune(transaction, []);
+    await committed(transaction);
+    return pruned;
+  };
+
   // One transaction, so the screen never sees the write gone and the old row.
   const settle = async (write: Queued, answer: Answer) => {
     const transaction = database.transaction(
@@ -154,7 +194,10 @@ export async function openOutbox(userId: string, send: Send) {
       "readwrite",
     );
     transaction.objectStore("queue").delete(write.id);
-    if (answer.outcome === "sent") put(transaction, answer);
+    if (answer.outcome === "sent") {
+      put(transaction, answer);
+      if (answer.lost?.length) await prune(transaction, answer.lost);
+    }
     if (answer.outcome === "refused")
       transaction
         .objectStore("refused")
@@ -213,6 +256,12 @@ export async function openOutbox(userId: string, send: Send) {
         forgetRetry();
         delay = FIRST_RETRY_MS;
         return;
+      }
+      // A screen can still have been rating a state that was refused since. It
+      // goes even while a retry waits, or it would show until then.
+      if (await pruneQueued()) {
+        changed();
+        continue;
       }
       // A retry is waiting: nothing is sent before its time.
       if (timer !== undefined) return;
