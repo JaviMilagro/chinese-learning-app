@@ -33,6 +33,15 @@
   color: var(--card);
 }
 
+/* Windows contrast themes drop backgrounds. */
+@media (forced-colors: active) {
+  .chip[aria-pressed="true"] {
+    forced-color-adjust: none;
+    background: Highlight;
+    color: HighlightText;
+  }
+}
+
 .listHead {
   display: flex;
   flex-wrap: wrap;

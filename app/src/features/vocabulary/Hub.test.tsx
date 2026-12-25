@@ -74,6 +74,7 @@ test("search and topics narrow the list and stay in the address", async () => {
   await counts("0 words");
   click("Show all HSK 1");
   await counts("300 words");
+  expect(screen.getByRole("button", { name: "All topics" })).toHaveFocus();
   expect(location.search).toBe("");
 });
 
@@ -190,4 +191,20 @@ test("the order and the topics of a list", () => {
   ]);
   expect(topicsOf(cards)).toEqual(["Basic Info", "Workplace"]);
   expect(filterCards(cards, { topic: "Workplace", query: "" })).toHaveLength(2);
+});
+
+test.each([
+  ["he", ["他", "喝"]],
+  ["ten", ["十"]],
+  ["学生", ["学生"]],
+  ["I", ["我"]],
+])("a search for %s puts the best matches first", async (query, first) => {
+  const lists = await Promise.all([1, 2, 3].map(words.wordsOfLevel));
+  const found = filterCards(inBrowseOrder(lists.flat()), {
+    topic: null,
+    query,
+  });
+  const top = found.slice(0, 6).map((card) => card.word);
+  expect(top[0]).toBe(first[0]);
+  for (const word of first) expect(top).toContain(word);
 });
