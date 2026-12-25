@@ -1,14 +1,22 @@
 // The daily new words and the progress through the list (docs/vocabulary.md
 // 5.1). No study history is kept: both come from the rows as they are.
 
+import { DAILY_WORDS } from "../../lib/config";
 import { isMastered } from "../../lib/srs";
 import type { ReviewItem } from "../../data/functions";
 import type { Card } from "../../lib/words";
 
-export const DAILY_WORDS = 5;
+// "Daily Life", "Daily Life & Education" or "Daily Life to Workplace".
+export function topicRange(words: readonly Card[]) {
+  const topics = [...new Set(words.map((word) => word.topic))];
+  return topics.length > 2
+    ? `${String(topics[0])} to ${String(topics.at(-1))}`
+    : topics.join(" & ");
+}
 
-// `done` counts the level's own words started today, saved ones aside. `words`
-// are the next ones by rank: what is left of the five, or five extra.
+// The goal is about the day: `done` counts every word started today, of any
+// level and from any source. `words` are the level's next ones by rank: what is
+// left of the five, or five extra.
 export function dailyWords(
   cards: readonly Card[],
   level: number,
@@ -21,7 +29,6 @@ export function dailyWords(
   );
   const done = items.filter(
     (item) =>
-      item.source === "level" &&
       item.startedAt !== null &&
       new Date(item.startedAt).toDateString() === today,
   ).length;
@@ -32,18 +39,22 @@ export function dailyWords(
   return { done, words };
 }
 
-// Each word counts once: a later sense is not a second word.
+// Each word counts once: a later sense is not a second word, and learning
+// either of them starts it.
 export function progress(cards: readonly Card[], items: readonly ReviewItem[]) {
   const states = new Map(items.map((item) => [item.itemKey, item]));
-  const words = cards.filter((card) => card.sense === null);
-  const started = words.flatMap((card) => {
-    const item = states.get(card.id);
-    return item && item.startedAt !== null ? [item] : [];
-  });
-  const mastered = started.filter(isMastered).length;
+  // Whether each started word is mastered, by the id of its first card.
+  const started = new Map<string, boolean>();
+  for (const { id } of cards) {
+    const item = states.get(id);
+    if (!item || item.startedAt === null) continue;
+    const word = id.replace(/@.*/, "");
+    started.set(word, started.get(word) === true || isMastered(item));
+  }
+  const mastered = [...started.values()].filter(Boolean).length;
   return {
-    total: words.length,
+    total: cards.filter((card) => card.sense === null).length,
     mastered,
-    learning: started.length - mastered,
+    learning: started.size - mastered,
   };
 }
