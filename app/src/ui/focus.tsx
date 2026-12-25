@@ -9,16 +9,19 @@ import {
   type ReactNode,
 } from "react";
 
-// For a screen's level-one heading, with tabIndex={-1}: names the page and
-// takes the focus.
+// For a screen's level-one heading, with tabIndex={-1}: names the page, and
+// takes the focus on arrival. A title that changes while the learner stays
+// renames the page and leaves the focus where they are.
 export function useScreenHeading(title: string) {
   const heading = useRef<HTMLHeadingElement>(null);
   useEffect(() => {
     document.title = `${title} · Learn Chinese`;
+  }, [title]);
+  useEffect(() => {
     // A message that came with the screen keeps the focus, so that it is read.
     if (!document.activeElement?.matches('[role="alert"]'))
       heading.current?.focus();
-  }, [title]);
+  }, []);
   return heading;
 }
 
