@@ -438,3 +438,44 @@ test("saved: a row used to come back is forgotten", async ({ page }) => {
   await page.getByRole("button", { name: "Back to Vocabulary" }).click();
   await expect(page.getByRole("tab", { name: "Saved 20" })).toBeInViewport();
 });
+
+// docs/vocabulary.md 5.5 and 5.6, with no connection once it has started.
+for (const width of [320, 390, 1280]) {
+  test(`quiz at ${String(width)} px: a round by keyboard, offline`, async ({
+    page,
+    context,
+  }) => {
+    await page.setViewportSize({ width, height: 844 });
+    const words = JSON.parse(
+      readFileSync("../data/content/words/hsk1.json", "utf8"),
+    ) as { id: string }[];
+    const database = await signedIn(
+      page,
+      1,
+      words.slice(0, 5).map((word) => ({
+        ...savedRow(word.id, 1),
+        started_at: "2026-03-02T00:00:00+00:00",
+      })),
+    );
+    await page.goto("/vocabulary");
+    await page.getByRole("link", { name: /Word quiz · 5 words/ }).focus();
+    await page.keyboard.press("Enter");
+    await expect(page.getByText("HSK 1 WORD QUIZ")).toBeVisible();
+    database.offline = true;
+    await context.setOffline(true);
+    const options = page.getByRole("group", { name: "Answer choices" });
+    for (let i = 1; i <= 5; i++) {
+      await expect(page.getByText(`${String(i)} / 5`)).toBeVisible();
+      await options.getByRole("button").first().focus();
+      await page.keyboard.press("Enter");
+      expect(await fits(page)).toBe(true);
+      await page
+        .getByRole("button", { name: /^(Next|See results)/ })
+        .press("Enter");
+    }
+    await expect(
+      page.getByRole("button", { name: "Play again" }),
+    ).toBeVisible();
+    expect(await fits(page)).toBe(true);
+  });
+}

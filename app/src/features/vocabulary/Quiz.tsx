@@ -1,0 +1,324 @@
+// The word quiz: a round of up to 15 met words, four options each
+// (docs/vocabulary.md 5.5). Nothing is stored until the round is finished.
+
+import { useState } from "react";
+import { Navigate, useLocation, useNavigate } from "react-router";
+import {
+  putReviews,
+  useProfile,
+  useReviewItems,
+  type ReviewItem,
+} from "../../data/functions";
+import { audioUrl } from "../../lib/audio";
+import { byId } from "../../lib/levels";
+import { synonymGroups, type Card } from "../../lib/words";
+import { AudioButton } from "../../ui/AudioButton";
+import { Button } from "../../ui/Button";
+import { useScreenHeading } from "../../ui/focus";
+import { Loading } from "../../ui/Loading";
+import { ProgressHeader } from "../../ui/ProgressHeader";
+import { QuizOption } from "../../ui/QuizOption";
+import { SectionBackground } from "../../ui/SectionBackground";
+import { FEWEST, makeRound, pulledForward, type Question } from "./quizRound";
+import styles from "./quiz.module.css";
+import { QuizResults } from "./QuizResults";
+import { useLoaded } from "./useCards";
+import { WhenRead, WithCards } from "./WithCards";
+
+type Direction = "zh-en" | "en-zh";
+
+const DIRECTIONS = [
+  { id: "zh-en", label: "中文 → EN", name: "Chinese to English" },
+  { id: "en-zh", label: "EN → 中文", name: "English to Chinese" },
+] as const;
+
+const LETTERS = ["A", "B", "C", "D"];
+
+function Prompt({
+  word,
+  direction,
+  pinyin,
+  score,
+}: {
+  word: Card;
+  direction: Direction;
+  pinyin: boolean;
+  // "3 / 4 right", once something is answered.
+  score: string | null;
+}) {
+  const heading = useScreenHeading("Word quiz");
+  const chinese = direction === "zh-en";
+  return (
+    <section className={styles.prompt}>
+      <div className={styles.meta}>
+        <span className={styles.level}>{byId(word.level).label}</span>
+        <span>
+          {score ??
+            (chinese ? "Pick the English meaning" : "Pick the Chinese word")}
+        </span>
+      </div>
+      <h1
+        ref={heading}
+        tabIndex={-1}
+        lang={chinese ? "zh-CN" : undefined}
+        className={chinese ? styles.word : styles.gloss}
+        data-length={Math.min(word.word.length, 4)}
+      >
+        {chinese ? word.word : word.gloss}
+      </h1>
+      {chinese && pinyin && <p className={styles.pinyin}>{word.pinyin}</p>}
+    </section>
+  );
+}
+
+function Round({
+  level,
+  questions,
+  start,
+  onLeave,
+  onAgain,
+}: {
+  level: number;
+  questions: readonly Question[];
+  start: Direction;
+  onLeave: () => void;
+  onAgain: (direction: Direction) => void;
+}) {
+  const items = useReviewItems("word") ?? [];
+  // The option picked for each question so far.
+  const [picks, setPicks] = useState<readonly Card[]>([]);
+  const [index, setIndex] = useState(0);
+  const [direction, setDirection] = useState(start);
+  // Takes over at the next question.
+  const [next, setNext] = useState(start);
+  const [pinyin, setPinyin] = useState(true);
+  const [done, setDone] = useState(false);
+
+  const total = questions.length;
+  const label = `${byId(level).label} WORD QUIZ`;
+  const header = (
+    <ProgressHeader
+      backLabel="Back to Vocabulary"
+      onBack={onLeave}
+      label={label}
+      current={done ? total : index + 1}
+      total={total}
+    />
+  );
+  const asked = questions.map((q) => q.word);
+  const missed = asked.filter((word, i) => picks[i] && picks[i] !== word);
+  const question = questions[index];
+  if (done || !question)
+    return (
+      <>
+        {header}
+        <QuizResults
+          total={total}
+          missed={missed}
+          onAgain={() => {
+            onAgain(next);
+          }}
+          onDone={onLeave}
+        />
+      </>
+    );
+
+  const { word, options } = question;
+  const picked = picks[index];
+  const last = index === total - 1;
+  const score = picks.length - missed.length;
+  const shownPinyin = pinyin || picked !== undefined;
+  // On the last question a change is for the next round, so it is not shown
+  // as chosen.
+  const chosen = last ? direction : next;
+  const nextLabel = DIRECTIONS.find((d) => d.id === next)?.label;
+  const forward = (clicks: number) => {
+    // The second click of a double tap would skip what comes next.
+    if (clicks > 1) return;
+    if (last) {
+      // The one time the round writes: each missed word becomes due.
+      void putReviews(pulledForward(missed, items, new Date()));
+      setDone(true);
+    } else {
+      setDirection(next);
+      setIndex(index + 1);
+    }
+    scrollTo(0, 0);
+  };
+
+  return (
+    <>
+      {header}
+      <div className={styles.controls}>
+        <div role="group" aria-label="Quiz direction" className={styles.switch}>
+          {DIRECTIONS.map(({ id, label, name }) => (
+            <button
+              key={id}
+              type="button"
+              aria-label={name}
+              aria-pressed={chosen === id}
+              onClick={() => {
+                setNext(id);
+              }}
+            >
+              {label}
+            </button>
+          ))}
+        </div>
+        <button
+          type="button"
+          className={styles.toggle}
+          aria-pressed={pinyin}
+          onClick={() => {
+            setPinyin(!pinyin);
+          }}
+        >
+          Pinyin {pinyin ? "on" : "off"}
+        </button>
+      </div>
+      <p role="status" className={styles.note}>
+        {next !== direction &&
+          (last
+            ? `${String(nextLabel)} applies to your next round`
+            : `Switches to ${String(nextLabel)} from next question`)}
+      </p>
+      <Prompt
+        key={index}
+        word={word}
+        direction={direction}
+        pinyin={shownPinyin}
+        score={
+          picks.length > 0
+            ? `${String(score)} / ${String(picks.length)} right`
+            : null
+        }
+      />
+      <div role="group" aria-label="Answer choices" className={styles.options}>
+        {options.map((option, i) => (
+          <QuizOption
+            key={`${String(index)} ${option.id}`}
+            letter={String(LETTERS[i])}
+            {...(direction === "zh-en"
+              ? { text: option.gloss }
+              : {
+                  text: option.word,
+                  chinese: true,
+                  pinyin: shownPinyin ? option.pinyin : undefined,
+                })}
+            chosen={picked === option}
+            mark={
+              picked === undefined
+                ? undefined
+                : option === word
+                  ? "correct"
+                  : option === picked
+                    ? "wrong"
+                    : undefined
+            }
+            onPick={
+              picked
+                ? undefined
+                : () => {
+                    setPicks([...picks, option]);
+                  }
+            }
+          />
+        ))}
+      </div>
+      {picked && (
+        <>
+          <div className={styles.answer}>
+            <p>
+              <span lang="zh-CN">{word.word}</span>{" "}
+              <strong>{word.pinyin}</strong> — {word.gloss}
+            </p>
+            {word.audio.word && (
+              <AudioButton
+                key={word.id}
+                src={audioUrl(word.audio.word)}
+                label={`${word.word} ${word.pinyin}`}
+              />
+            )}
+          </div>
+          <Button onClick={forward}>
+            {last
+              ? `See results (${String(score)} / ${String(total)})`
+              : "Next"}
+          </Button>
+        </>
+      )}
+    </>
+  );
+}
+
+// The round is made once, when the rows are read: what it stores does not
+// change it.
+function Chosen({
+  level,
+  cards,
+  groups,
+  items,
+  ...round
+}: {
+  level: number;
+  cards: readonly Card[];
+  groups: readonly (readonly string[])[];
+  items: readonly ReviewItem[];
+  start: Direction;
+  onLeave: () => void;
+  onAgain: (direction: Direction) => void;
+}) {
+  const [{ questions }] = useState(() =>
+    makeRound(cards, level, items, groups),
+  );
+  // Too few met words for a quiz: the hub does not offer one either.
+  if (questions.length < FEWEST) return <Navigate to="/vocabulary" replace />;
+  return <Round {...round} level={level} questions={questions} />;
+}
+
+export function Quiz() {
+  const level = useProfile()?.hskLevel;
+  const items = useReviewItems("word");
+  const groups = useLoaded(synonymGroups);
+  const navigate = useNavigate();
+  const { key } = useLocation();
+  const [round, setRound] = useState<{ n: number; start: Direction }>({
+    n: 0,
+    start: "zh-en",
+  });
+  // Back to where the learner was, unless the app was opened here.
+  const leave = () =>
+    void (key === "default"
+      ? navigate("/vocabulary", { replace: true })
+      : navigate(-1));
+
+  return (
+    <SectionBackground section="vocabulary">
+      {level && items ? (
+        <WithCards key={level} level={level}>
+          {(cards) => (
+            <WhenRead value={groups}>
+              {(groups) => (
+                <Chosen
+                  key={round.n}
+                  level={level}
+                  cards={cards}
+                  groups={groups}
+                  items={items}
+                  start={round.start}
+                  onLeave={leave}
+                  onAgain={(start) => {
+                    setRound({ n: round.n + 1, start });
+                    scrollTo(0, 0);
+                  }}
+                />
+              )}
+            </WhenRead>
+          )}
+        </WithCards>
+      ) : (
+        <Loading />
+      )}
+    </SectionBackground>
+  );
+}

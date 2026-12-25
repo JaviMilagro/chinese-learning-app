@@ -1,0 +1,153 @@
+// The word quiz: docs/vocabulary.md 5.5, 5.6 and 9.9, docs/srs.md.
+
+import { fireEvent, screen, within } from "@testing-library/react";
+import { expect, test, vi } from "vitest";
+import { wordsOfLevel, type Card } from "../../lib/words";
+import { blank, open, shell } from "./testing";
+
+const DUE = "2030-01-01T00:00:00+00:00";
+
+// The first `count` words of HSK 1, met and not due for years.
+async function meet(count: number) {
+  const words = (await wordsOfLevel(1)).slice(0, count);
+  for (const word of words)
+    shell.server.items(shell.me).set(`word ${word.id}`, {
+      ...blank(word.id),
+      started_at: "2026-03-01T00:00:00+00:00",
+      reps: 2,
+      interval_days: 9,
+      due_at: DUE,
+    });
+  return words;
+}
+
+const click = (name: string | RegExp) => {
+  fireEvent.click(screen.getByRole("button", { name }));
+};
+const prompt = () => screen.getByRole("heading", { level: 1 }).textContent;
+const stored = (word: Card) =>
+  shell.server.items(shell.me).get(`word ${word.id}`);
+const answers = () =>
+  within(screen.getByRole("group", { name: "Answer choices" })).getAllByRole(
+    "button",
+  );
+
+// Picks the right option, or another.
+function answer(words: readonly Card[], right: boolean) {
+  const word = words.find((w) => w.word === prompt() || w.gloss === prompt());
+  if (!word) throw new Error(`no word asked: ${prompt()}`);
+  const texts = [word.gloss, word.word];
+  const option = answers().find(
+    (button) =>
+      texts.some((text) => within(button).queryByText(text) !== null) === right,
+  );
+  fireEvent.click(option as HTMLElement);
+  return word;
+}
+
+test("the hub offers no quiz under four met words", async () => {
+  await meet(3);
+  await open(1);
+  await screen.findByText("3 / 300");
+  expect(screen.queryByRole("link", { name: /Word quiz/ })).toBeNull();
+});
+
+test("an address with too few met words goes to the hub", async () => {
+  await meet(3);
+  await open(1, "/vocabulary/quiz");
+  await screen.findByRole("tablist");
+  expect(location.pathname).toBe("/vocabulary");
+});
+
+test("a clean round stores nothing and can be played again", async () => {
+  const words = await meet(4);
+  await open(1);
+  fireEvent.click(
+    await screen.findByRole("link", { name: /Word quiz · 4 words/ }),
+  );
+  expect(await screen.findByText("HSK 1 WORD QUIZ")).toBeInTheDocument();
+  for (let i = 1; i <= 4; i++) {
+    expect(screen.getByText(`${String(i)} / 4`)).toBeInTheDocument();
+    expect(answers()).toHaveLength(4);
+    answer(words, true);
+    click(i < 4 ? "Next" : "See results (4 / 4)");
+  }
+  expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent(
+    "Clean sweep!",
+  );
+  expect(
+    screen.getByText("Practice only — your review schedule stays the same."),
+  ).toBeInTheDocument();
+  expect(screen.getByText("No missed words")).toBeInTheDocument();
+  expect(shell.server.calls.filter((c) => c.method === "POST")).toEqual([]);
+  click("Play again");
+  expect(screen.getByText("1 / 4")).toBeInTheDocument();
+});
+
+test("missed words are due once the round is finished, not before", async () => {
+  const words = await meet(5);
+  await open(1, "/vocabulary/quiz");
+  await screen.findByText("HSK 1 WORD QUIZ");
+  const missed = answer(words, false);
+  expect(screen.getByText("✗")).toBeInTheDocument();
+  click("Next");
+  for (let i = 2; i <= 4; i++) {
+    answer(words, true);
+    click("Next");
+  }
+  answer(words, true);
+  expect(stored(missed)?.due_at).toBe(DUE);
+  click("See results (4 / 5)");
+  expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent(
+    "Nice work!",
+  );
+  expect(screen.getByText("4 right · 1 missed")).toBeInTheDocument();
+  expect(screen.getByRole("listitem")).toHaveTextContent(missed.word);
+  await vi.waitFor(() => {
+    expect(stored(missed)?.due_at).not.toBe(DUE);
+  });
+  expect(stored(missed)).toMatchObject({ reps: 2, interval_days: 9 });
+  click("Done");
+  await screen.findByRole("tablist");
+});
+
+test("the direction changes at the next question, and pinyin can hide", async () => {
+  const words = await meet(5);
+  await open(1, "/vocabulary/quiz");
+  await screen.findByText("HSK 1 WORD QUIZ");
+  const first = prompt();
+  const pinyin = String(words.find((w) => w.word === first)?.pinyin);
+  expect(screen.getByText(pinyin)).toBeInTheDocument();
+  click("Pinyin on");
+  expect(screen.queryByText(pinyin)).toBeNull();
+  click("English to Chinese");
+  // Not this question: that would give it away.
+  expect(prompt()).toBe(first);
+  expect(
+    screen.getByText("Switches to EN → 中文 from next question"),
+  ).toBeInTheDocument();
+  answer(words, true);
+  // Answered, the pinyin shows.
+  expect(screen.getAllByText(pinyin).length).toBeGreaterThan(0);
+  click("Next");
+  expect(words.map((w) => w.gloss)).toContain(prompt());
+  for (let i = 2; i <= 4; i++) {
+    answer(words, false);
+    click("Next");
+  }
+  click("Chinese to English");
+  expect(
+    screen.getByText("中文 → EN applies to your next round"),
+  ).toBeInTheDocument();
+  expect(
+    screen.getByRole("button", { name: "English to Chinese" }),
+  ).toHaveAttribute("aria-pressed", "true");
+  answer(words, false);
+  click(/See results/);
+  expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent(
+    "Round complete",
+  );
+  click("Play again");
+  // The next round starts the new way.
+  expect(words.map((w) => w.word)).toContain(prompt());
+});

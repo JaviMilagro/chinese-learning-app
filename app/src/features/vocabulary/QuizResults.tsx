@@ -1,0 +1,97 @@
+// How a round went, and the words it missed (docs/vocabulary.md 5.6).
+
+import { audioUrl } from "../../lib/audio";
+import type { Card } from "../../lib/words";
+import { AudioButton } from "../../ui/AudioButton";
+import { Button } from "../../ui/Button";
+import { EmptyState } from "../../ui/EmptyState";
+import { useScreenHeading } from "../../ui/focus";
+import { WordRow } from "../../ui/WordRow";
+import styles from "./quiz.module.css";
+
+function note(missed: number, total: number) {
+  if (missed === 0)
+    return "Practice only — your review schedule stays the same.";
+  return missed === total
+    ? "Practice only — missed words are due today."
+    : "Practice only — correct words stay on schedule; missed words are due today.";
+}
+
+export function QuizResults({
+  total,
+  missed,
+  onAgain,
+  onDone,
+}: {
+  total: number;
+  missed: readonly Card[];
+  onAgain: () => void;
+  onDone: () => void;
+}) {
+  const heading = useScreenHeading("Quiz results");
+  const right = total - missed.length;
+  const clean = missed.length === 0;
+  // The second click of a double tap on "See results" lands here.
+  const once = (act: () => void) => (clicks: number) => {
+    if (clicks < 2) act();
+  };
+  return (
+    <>
+      <section className={styles.prompt}>
+        <div className={styles.result}>
+          <span className={styles.score}>
+            {right} / {total}
+          </span>
+          <div>
+            <h1 ref={heading} tabIndex={-1} className={styles.title}>
+              {clean
+                ? "Clean sweep!"
+                : right / total >= 0.6
+                  ? "Nice work!"
+                  : "Round complete"}
+            </h1>
+            <p>
+              {right} right · {missed.length} missed
+            </p>
+          </div>
+        </div>
+        <p className={styles.srs}>{note(missed.length, total)}</p>
+      </section>
+      {clean ? (
+        <EmptyState title="No missed words">
+          Every word in this round was answered right.
+        </EmptyState>
+      ) : (
+        <>
+          <h2 className={styles.listTitle}>Missed words ({missed.length})</h2>
+          <ul className={styles.missed}>
+            {missed.map((card) => (
+              <li key={card.id}>
+                <WordRow
+                  word={card.word}
+                  pinyin={card.pinyin}
+                  meanings={[card.gloss]}
+                  trailing={
+                    card.audio.word && (
+                      <AudioButton
+                        compact
+                        src={audioUrl(card.audio.word)}
+                        label={`${card.word} ${card.pinyin}`}
+                      />
+                    )
+                  }
+                />
+              </li>
+            ))}
+          </ul>
+        </>
+      )}
+      <Button variant={clean ? "primary" : "secondary"} onClick={once(onAgain)}>
+        Play again
+      </Button>
+      <Button variant="secondary" onClick={once(onDone)}>
+        Done
+      </Button>
+    </>
+  );
+}
