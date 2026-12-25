@@ -50,7 +50,7 @@ The simplicity reviewer (`docs/simplicity.md`) runs once per phase.
 | Phase 4 content | A budget for recording the mock audio |
 | Phase 5 | An Anthropic API key and an ElevenLabs plan, with a budget for both |
 | Release | A Google sign-in client. Until then the app is tested with email links |
-| Release | An email sender of our own. Supabase's built-in one writes only to members of its organization, and its email cannot be changed. Some mail filters open the link first and use it up; solving that, for example with a code to type, needs our own email too (`docs/account.md`, edge cases) |
+| Release | An email sender of our own. Supabase's built-in one writes only to members of its organization, and its email cannot be changed. The mail filter case in `docs/account.md` needs one too |
 
 ## Rules
 
@@ -109,3 +109,4 @@ Content still to be made, in the order the sections need it: quiz items; complet
 | Slow audio is the normal clip at 0.75× | `listening.md` §7.5 |
 | 6 seconds between the two plays in exam conditions | `listening.md` §9 |
 | Content data stores no derivable display text, names every picture `image` and every recording path without "id"; HSK 7–9 has no mini mock | `content.md`, `test-me.md` §2.2 |
+| App core takes part in the pilot: the app opens offline, and Home gets its design. Signing out and the refused changes stay on Home until Account exists | Phases, above |

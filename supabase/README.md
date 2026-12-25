@@ -109,5 +109,6 @@ The **Continue with Google** button does not work until Google is added before r
 
 - **Sign-in emails:** Supabase's built-in sender sends **2 emails an hour**, and only to the addresses of members of your Supabase organization (its **Team** page). So try the app with the address of your Supabase account. Other people cannot sign in until we connect our own email sender, which is a decision before release.
 - **A sign-in link works only in the browser that asked for it.** Open the email on the same computer and in the same browser. A link lasts one hour and works once, and you can ask for a new one after a minute.
+- **Some school and company addresses do not work yet.** If the app says "expired" for a link you have just received, the mail filter of that address opened it first. Asking again does not help. Use another address that is a member of your organization.
 - **Pausing:** a project that is hardly used for a week is paused. Supabase emails you first. You can resume it from the dashboard for up to a year. While paused, the app cannot sign in or save, and old talk transcripts are not cleared until it runs again.
 - **Projects:** two free ones.
