@@ -6,9 +6,9 @@ import { App } from "./App";
 import { signIn } from "./data/fake-supabase";
 import { setLevel } from "./data/functions";
 import { currentLearner } from "./data/learner";
-import { SLOW_MS } from "./Home";
 import * as words from "./lib/words";
 import { onboarded, setUpShell } from "./data/test-shell";
+import { SLOW_MS } from "./ui/Loading";
 
 const shell = setUpShell("home");
 const click = (name: string) => {

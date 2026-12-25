@@ -93,6 +93,12 @@ for (const shown of PAGES) {
       page,
     }) => {
       await open(page, shown);
+      // A screen's header takes the focus on arrival: count from the top.
+      await page.evaluate(() => {
+        document.body.tabIndex = -1;
+        document.body.focus();
+        document.body.removeAttribute("tabindex");
+      });
       let stops = 0;
       for (;;) {
         await page.keyboard.press("Tab");

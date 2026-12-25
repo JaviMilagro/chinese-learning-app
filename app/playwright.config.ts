@@ -21,5 +21,11 @@ export default defineConfig({
     command: `npm run dev -- --port ${port} --strictPort`,
     url: `${address}/showcase.html`,
     reuseExistingServer: false,
+    // A stand-in project, which the tests answer with page.route. These win
+    // over an app/.env, so no test reaches a real one. Neither is a secret.
+    env: {
+      VITE_SUPABASE_URL: "https://supabase.test",
+      VITE_SUPABASE_PUBLISHABLE_KEY: "sb_publishable_test",
+    },
   },
 });

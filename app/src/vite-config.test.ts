@@ -1,4 +1,7 @@
 // @vitest-environment node
+import { mkdtempSync, readdirSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import { afterEach, expect, test, vi } from "vitest";
 import config from "../vite.config";
 
@@ -46,4 +49,28 @@ test.each([
 
 test.each(["", "sb_publishable_FAKE", jwt("anon")])("%j is allowed", (key) => {
   expect(build(key)).not.toThrow();
+});
+
+// docs/contracts/content.md, Serving: every recorded clip goes with the build.
+test("the build copies the clips, and nothing else, to audio/", () => {
+  const { plugins } = build("")() as {
+    plugins: {
+      name?: string;
+      configResolved?: (config: object) => void;
+      writeBundle?: () => void;
+    }[];
+  };
+  const found = plugins.find((plugin) => plugin.name === "audio-files");
+  const outDir = mkdtempSync(join(tmpdir(), "build-"));
+  try {
+    found?.configResolved?.({ root: outDir, build: { outDir: "dist" } });
+    found?.writeBundle?.();
+    const copied = readdirSync(join(outDir, "dist/audio"), { recursive: true })
+      .map(String)
+      .map((file) => file.replaceAll("\\", "/"));
+    expect(copied).toEqual(expect.arrayContaining(["w01.mp4", "r11"]));
+    for (const file of copied) expect(file).toMatch(/(\.mp4|^r\d+)$/);
+  } finally {
+    rmSync(outDir, { recursive: true });
+  }
 });

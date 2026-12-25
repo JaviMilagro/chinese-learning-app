@@ -1,6 +1,7 @@
 import react from "@vitejs/plugin-react";
-import { readFileSync } from "node:fs";
-import { loadEnv, type Plugin } from "vite";
+import { cpSync, readFileSync, statSync } from "node:fs";
+import { join, resolve } from "node:path";
+import { loadEnv, normalizePath, type Plugin } from "vite";
 import { defineConfig } from "vitest/config";
 
 // The publishable key is shipped to the browser, so a secret one must stop the
@@ -49,11 +50,50 @@ const fontLicences = (): Plugin => ({
   },
 });
 
+// docs/contracts/content.md, Serving: the clips of assets/audio/ are served by
+// the app's own host under /audio/, where lib/audio's audioUrl points. The
+// build copies them; the development server reads them where they are.
+const AUDIO = resolve(import.meta.dirname, "../assets/audio");
+const audioFiles = (): Plugin => {
+  let outDir = "";
+  return {
+    name: "audio-files",
+    configResolved(config) {
+      outDir = resolve(config.root, config.build.outDir);
+    },
+    configureServer(server) {
+      // Vite's own file serving answers Range requests, which Safari needs.
+      const files = `/@fs/${encodeURI(normalizePath(AUDIO).replace(/^\//, ""))}/`;
+      server.middlewares.use((request, _response, next) => {
+        request.url = request.url?.replace(/^\/audio\//, files);
+        next();
+      });
+    },
+    // Not emitFile: the build's report would list every one of the clips.
+    writeBundle() {
+      cpSync(AUDIO, join(outDir, "audio"), {
+        recursive: true,
+        filter: (file) => file.endsWith(".mp4") || statSync(file).isDirectory(),
+      });
+    },
+  };
+};
+
 export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, import.meta.dirname, "VITE_");
   refuseSecretKey(env.VITE_SUPABASE_PUBLISHABLE_KEY ?? "");
   return {
-    plugins: [react(), fontLicences()],
+    plugins: [react(), fontLicences(), audioFiles()],
+    // The clips are outside app/.
+    server: {
+      fs: {
+        allow: [
+          import.meta.dirname,
+          resolve(import.meta.dirname, "../data"),
+          AUDIO,
+        ],
+      },
+    },
     test: {
       environment: "jsdom",
       // e2e/ is Playwright's.
