@@ -7,7 +7,7 @@ How agents build the real app (`app/`, `server/`, `supabase/`) from the specs an
 | Phase | State | Evidence |
 |---|---|---|
 | 1. Contracts | Done, 24 Dec 2026 | Schema test: 55 checks pass on plain Postgres 16. `passrule.py --check`, `dc_check.py`, `vocab_build.py --check` and the vocabulary validator's tests pass |
-| 2. Foundation | In progress | CI runs on every pull request (#3) |
+| 2. Foundation | Done, 25 Dec 2026 | CI is green on `main` (`web`, `data`, `database`, `server`) and required for every merge. On the real Supabase project (Frankfurt, free plan) `supabase/check_project.py` ends with `ALL PASSED`, and the owner signed in with a real email link and loaded the HSK 1 words |
 
 ## Agents
 
@@ -49,6 +49,7 @@ The simplicity reviewer (`docs/simplicity.md`) runs once per phase.
 | Phase 4 content | A budget for recording the mock audio |
 | Phase 5 | An Anthropic API key and an ElevenLabs plan, with a budget for both |
 | Release | A Google sign-in client. Until then the app is tested with email links |
+| Release | An email sender of our own. Supabase's built-in one writes only to members of its organization, and its email cannot be changed. Some mail filters open the link first and use it up; solving that, for example with a code to type, needs our own email too (`docs/account.md`, edge cases) |
 
 ## Rules
 
