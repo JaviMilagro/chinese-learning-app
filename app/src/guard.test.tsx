@@ -39,6 +39,6 @@ test("signing in on the sign-in screen leads home", async () => {
   render(<App />);
   await heading("Learn Chinese");
   await act(() => signIn(shell.client, shell.me));
-  await screen.findByRole("button", { name: "Sign out" });
+  await screen.findByRole("button", { name: "Profile" });
   expect(location.pathname).toBe("/");
 });
