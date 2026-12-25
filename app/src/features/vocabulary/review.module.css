@@ -57,10 +57,8 @@
   color: var(--accent-text);
 }
 
-.card .pinyin {
-  font-size: 19px;
-  font-weight: 600;
-  color: var(--accent-text);
+.pinyin {
+  composes: pinyin from "./learn.module.css";
 }
 
 .meaning {
@@ -84,9 +82,7 @@
 }
 
 .line {
-  font-size: 12.5px;
-  font-weight: 500;
-  color: var(--accent-text);
+  composes: sentencePinyin from "./learn.module.css";
 }
 
 .badge {
@@ -96,7 +92,7 @@
 .mode,
 .hint,
 .end {
-  min-height: 44px;
+  min-height: var(--tap);
   border: 1.5px solid var(--line);
   border-radius: 22px;
   background: var(--card);

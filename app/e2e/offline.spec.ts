@@ -663,3 +663,68 @@ test("an install cut short leaves nothing behind for long", async () => {
   expect(Object.keys(await stores(next))).toHaveLength(1);
   await again.close();
 });
+
+// Five words of HSK 1, due long ago and met, so that all three sessions open.
+const DUE_ROWS = (
+  JSON.parse(readFileSync("../data/content/words/hsk1.json", "utf8")) as {
+    id: string;
+  }[]
+)
+  .slice(0, 5)
+  .map((word) => ({
+    kind: "word",
+    item_key: word.id,
+    level: 1,
+    source: "level",
+    saved_at: null,
+    saved_at_level: null,
+    snapshot: null,
+    started_at: "2026-03-02T00:00:00+00:00",
+    reps: 1,
+    interval_days: 3,
+    ease: 2.5,
+    lapses: 0,
+    last_rating: null,
+    last_reviewed_at: null,
+    due_at: "2026-03-05T00:00:00+00:00",
+  }));
+
+// docs/contracts/app.md, Recorded audio: a session fetches its clips as it
+// starts, so one never played before plays with no connection.
+for (const [path, reveal] of [
+  ["/vocabulary/review", "Show answer"],
+  ["/vocabulary/learn", "Character meanings"],
+  ["/vocabulary/quiz", /^A/],
+] as const) {
+  test(`${path}: a clip plays with no connection once it has started`, async () => {
+    const context = await open(profile());
+    const page = await context.newPage();
+    await page.route("https://supabase.test/**/review_items*", (route) =>
+      route.fulfill({ json: DUE_ROWS }),
+    );
+    await page.goto("/");
+    await words(page);
+    await stored(page);
+    await expect
+      .poll(() => page.evaluate(() => !!navigator.serviceWorker.controller))
+      .toBe(true);
+    await page.goto(path);
+    const first = page.getByRole("button", { name: reveal }).first();
+    await expect(first).toBeVisible();
+    await page.waitForLoadState("networkidle");
+    await stop();
+    try {
+      await context.setOffline(true);
+      await first.click();
+      const play = page.getByRole("button", { name: /^Listen: / }).first();
+      await play.click();
+      await expect(play).toHaveAttribute("aria-pressed", "false");
+      // Past the time a failed fetch takes to say so.
+      await page.waitForTimeout(1000);
+      await expect(play).not.toHaveAccessibleName(/could not play/);
+    } finally {
+      await context.close();
+      await start();
+    }
+  });
+}

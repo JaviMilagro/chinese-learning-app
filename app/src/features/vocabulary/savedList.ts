@@ -3,6 +3,7 @@
 import type { ReviewItem } from "../../data/functions";
 import { sourceTone } from "../../lib/theme";
 import type { Card } from "../../lib/words";
+import { shownWord } from "./shownWord";
 
 export const SOURCES = [
   {
@@ -39,24 +40,6 @@ export const savedItems = (items: readonly ReviewItem[], level: number) =>
         b.savedAtLevel - a.savedAtLevel ||
         String(b.savedAt).localeCompare(String(a.savedAt)),
     );
-
-// An empty string is as good as none.
-const text = (value: unknown) =>
-  typeof value === "string" && value !== "" ? value : undefined;
-
-// A word with no card is shown from what was kept when it was saved.
-export function shownWord(item: ReviewItem, card: Card | undefined) {
-  const [word = "", pinyin = ""] = item.itemKey.split(/[|@]/);
-  const kept: Partial<Record<string, unknown>> = { ...item.snapshot };
-  const meanings: unknown[] = Array.isArray(kept.meanings) ? kept.meanings : [];
-  return {
-    item,
-    card,
-    word: card?.word ?? text(kept.word) ?? word,
-    pinyin: card?.pinyin ?? text(kept.pinyin) ?? pinyin,
-    meanings: card?.meanings ?? meanings.flatMap((m) => text(m) ?? []),
-  };
-}
 
 export function savedWords(
   items: readonly ReviewItem[],

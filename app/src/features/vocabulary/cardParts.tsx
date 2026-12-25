@@ -5,6 +5,10 @@ import type { Card } from "../../lib/words";
 import { AudioButton } from "../../ui/AudioButton";
 import styles from "./learn.module.css";
 
+// 个 goes with nearly any noun, so it is not pointed out (vocabulary 3.5).
+export const pointedMeasure = (card: Card) =>
+  card.measureWords.find(({ word }) => word !== "个");
+
 // The word, at its own speed and slowly.
 export function WordClips({ clip, name }: { clip: string; name: string }) {
   return (

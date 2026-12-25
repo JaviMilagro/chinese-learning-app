@@ -10,7 +10,6 @@ import { useScreenHeading } from "../../ui/focus";
 import { gapPinyin, type Bank } from "./gapFill";
 import styles from "./review.module.css";
 import { Retry } from "./ReviewCard";
-import type { Session } from "./reviewRound";
 
 const LETTERS = "ABCDEF";
 
@@ -41,7 +40,7 @@ export function ReviewGap({
   card,
   bank,
   level,
-  rated,
+  done,
   retry,
   checked,
   onCheck,
@@ -49,7 +48,8 @@ export function ReviewGap({
   card: Card;
   bank: Bank;
   level: number;
-  rated: Session["rated"];
+  // The words not coming back in this session.
+  done: ReadonlySet<string>;
   retry: number;
   checked: boolean;
   onCheck: () => void;
@@ -61,8 +61,7 @@ export function ReviewGap({
   // The words of this bank that are done, by their number in it.
   const used = (option: Card) => {
     const number = bank.words.indexOf(option) + 1;
-    const done = rated.some((r) => r.itemKey === option.id);
-    return number > 0 && done ? number : null;
+    return number > 0 && done.has(option.id) ? number : null;
   };
   const shown = checked ? card : picked;
   const spares = bank.options.length - bank.words.length;
