@@ -90,10 +90,10 @@ const assetNamed = (folder: string, start: string) => {
   return found;
 };
 
-// A newer version: two of its files have new names, and the old ones are gone.
+// A newer version: some of its files have new names, and the old ones are gone.
 function buildNewer(folder: string, ending: string) {
   cpSync(V1, folder, { recursive: true });
-  const renamed = ["index-", "hsk3-"].map((start) => [
+  const renamed = ["index-", "hsk3-", "routes-"].map((start) => [
     assetNamed(V1, start),
     `${start}${ending}.js`,
   ]);
@@ -149,8 +149,11 @@ async function open(folder: string): Promise<BrowserContext> {
 }
 
 const profile = () => mkdtempSync(join(work, "browser-"));
-const words = (page: Page) =>
-  expect(page.getByRole("heading", { name: /^HSK 2 · / })).toBeVisible();
+// Home with the learner's own name: the app has started.
+const home = (page: Page) => expect(page.getByText("nǐ hǎo")).toBeVisible();
+// Vocabulary with its words, which only its own files can show.
+const vocabulary = (page: Page) =>
+  expect(page.getByText("497 words")).toBeVisible();
 const stored = (page: Page) =>
   page.evaluate(async () => {
     await navigator.serviceWorker.ready;
@@ -163,7 +166,7 @@ test("an app opened once starts with no connection", async () => {
   const first = await open(folder);
   const online = await first.newPage();
   await online.goto("/");
-  await words(online);
+  await home(online);
   await stored(online);
   await first.close();
 
@@ -173,8 +176,11 @@ test("an app opened once starts with no connection", async () => {
     await again.setOffline(true);
     const page = await again.newPage();
     await page.goto("/");
-    await words(page);
+    await home(page);
     await expect(page.getByRole("button", { name: "Profile" })).toBeVisible();
+    // A section never opened before: its screens were stored too.
+    await page.getByRole("link", { name: /Vocabulary/ }).click();
+    await vocabulary(page);
     // The Chinese font too.
     await expect
       .poll(() =>
@@ -197,7 +203,7 @@ test("a newer version waits, and an open tab keeps all its files", async () => {
   const context = await open(profile());
   const tab = await context.newPage();
   await tab.goto("/");
-  await words(tab);
+  await home(tab);
   await stored(tab);
   const old = await scriptOf(tab);
   const files = [
@@ -229,6 +235,9 @@ test("a newer version waits, and an open tab keeps all its files", async () => {
   }, files);
   expect(files.length).toBeGreaterThan(100);
   expect(broken).toEqual([]);
+  // The open tab can still open a section it had not yet asked for.
+  await tab.getByRole("link", { name: /Vocabulary/ }).click();
+  await vocabulary(tab);
   // Nor does a second tab, or a reload, jump ahead of the first.
   const second = await context.newPage();
   await second.goto("/");
@@ -245,7 +254,7 @@ test("a newer version waits, and an open tab keeps all its files", async () => {
     try {
       await next.goto("/");
       expect(await scriptOf(next)).toBe("/assets/index-newer.js");
-      await words(next);
+      await home(next);
       expect(await next.evaluate(() => caches.keys())).toHaveLength(1);
     } finally {
       await next.close();
@@ -259,7 +268,7 @@ test("sign-in links and the server's answers are left alone", async () => {
   const context = await open(profile());
   const page = await context.newPage();
   await page.goto("/");
-  await words(page);
+  await home(page);
   await stored(page);
   const fromWorker: string[] = [];
   const seen: string[] = [];
@@ -316,9 +325,32 @@ test("the app's page is never stored as a file the server lacks", async () => {
   const context = await open(profile());
   const page = await context.newPage();
   await page.goto("/");
-  await words(page);
+  await home(page);
   await expect.poll(() => asked).toBeGreaterThan(0);
   await expect.poll(() => registrationsAndStores(page)).toEqual([0, 0]);
+  await context.close();
+});
+
+test("a section that cannot be fetched offers a reload", async () => {
+  let refused = 0;
+  instead = (request, response) => {
+    if (!/\/assets\/routes-.*\.js$/.test(request.url ?? "")) return false;
+    refused += 1;
+    response.writeHead(503).end();
+    return true;
+  };
+  const context = await open(profile());
+  const page = await context.newPage();
+  await page.goto("/");
+  await home(page);
+  await page.getByRole("link", { name: /Vocabulary/ }).click();
+  await expect(page.getByRole("alert")).toContainText(
+    "A part of the app could not be loaded",
+  );
+  expect(refused).toBeGreaterThan(0);
+  instead = undefined;
+  await page.getByRole("button", { name: "Reload" }).click();
+  await vocabulary(page);
   await context.close();
 });
 
@@ -357,7 +389,7 @@ async function withNewerWaiting() {
   const context = await open(profile());
   const tab = await context.newPage();
   await tab.goto("/");
-  await words(tab);
+  await home(tab);
   await stored(tab);
   const first = await stores(tab);
   root = V2;
@@ -428,7 +460,7 @@ test("a version taking over leaves a newer one's half-filled store", async () =>
     const next = await context.newPage();
     await next.goto("/");
     expect(await scriptOf(next)).toBe("/assets/index-newest.js");
-    await words(next);
+    await home(next);
   } finally {
     await context.close();
     await start();
@@ -457,11 +489,11 @@ for (const [what, status, headers, body] of [
     const context = await open(profile());
     const page = await context.newPage();
     await page.goto("/");
-    await words(page);
+    await home(page);
     await expect.poll(() => asked).toBeGreaterThan(0);
     await expect.poll(() => registrationsAndStores(page)).toEqual([0, 0]);
     await page.reload();
-    await words(page);
+    await home(page);
     await context.close();
   });
 }
@@ -470,7 +502,7 @@ test("the switch-off worker deletes what was stored and leaves the learner's", a
   const context = await open(profile());
   const tab = await context.newPage();
   await tab.goto("/");
-  await words(tab);
+  await home(tab);
   await stored(tab);
   await tab.evaluate(async () => {
     localStorage.setItem("kept", "yes");
@@ -498,7 +530,7 @@ test("the switch-off worker deletes what was stored and leaves the learner's", a
   await expect.poll(() => registrationsAndStores(next)).toEqual([0, 0]);
   const answer = await next.reload();
   expect(answer?.fromServiceWorker()).toBe(false);
-  await words(next);
+  await home(next);
   expect(
     await next.evaluate(async () => [
       localStorage.getItem("kept"),

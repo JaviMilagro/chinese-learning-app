@@ -27,7 +27,8 @@
   display: flex;
   flex-wrap: wrap;
   align-items: baseline;
-  min-height: 1lh;
+  min-height: 1.5em;
+  line-height: 1.5;
   margin: 0;
   white-space: pre;
   font-size: 13px;

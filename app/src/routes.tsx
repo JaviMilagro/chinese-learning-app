@@ -1,11 +1,15 @@
 // Joins the routes each feature exports (docs/contracts/app.md, Routes).
 
-import { lazy, Suspense } from "react";
+import { lazy, Suspense, type ComponentType } from "react";
 import { Navigate, Outlet, useRoutes, type RouteObject } from "react-router";
 import { useProfile, useUserId } from "./data/functions";
 import { onboardingRoutes, signInRoutes } from "./features/account/routes";
 import { Home } from "./Home";
 import { Loading } from "./ui/Loading";
+
+function Inside({ routes }: { routes: RouteObject[] }) {
+  return useRoutes(routes);
+}
 
 // A section's screens are fetched when one is first opened, so the first
 // download does not grow with each section. Its paths all start with `base`.
@@ -13,7 +17,7 @@ function section(
   base: string,
   load: () => Promise<RouteObject[]>,
 ): RouteObject {
-  const Screens = lazy(() =>
+  const Screens = lazy<ComponentType>(() =>
     load().then(
       (routes) => {
         const inside: RouteObject[] = [
@@ -23,7 +27,7 @@ function section(
           })),
           { path: "*", element: <Navigate to="/" replace /> },
         ];
-        return { default: () => useRoutes(inside) };
+        return { default: () => <Inside routes={inside} /> };
       },
       // Nothing to show: the app, told by the build, offers a reload.
       () => ({ default: () => null }),

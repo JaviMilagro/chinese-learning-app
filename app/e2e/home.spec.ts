@@ -2,7 +2,7 @@
 
 import { expect, test, type Page } from "@playwright/test";
 import { signedIn } from "./learner";
-import { doubleText } from "./text";
+import { doubleText, scaleText } from "./text";
 
 const LONG = "Maximiliano de la Santísima Trinidad Ruiz";
 
@@ -10,7 +10,7 @@ async function open(page: Page, width: number, name?: string) {
   await page.setViewportSize({ width, height: 844 });
   await signedIn(page.context(), name);
   await page.goto("/");
-  await page.getByRole("heading", { name: /^HSK 2 · / }).waitFor();
+  await page.getByText("nǐ hǎo").waitFor();
   await page.evaluate(() => document.fonts.ready);
 }
 
@@ -66,13 +66,15 @@ const sideways = (page: Page) =>
       document.documentElement.clientWidth,
   );
 
-for (const width of [320, 390])
-  for (const larger of [false, true])
-    test(`every word of Home is in view at ${String(width)} px${larger ? " with doubled text" : ""}`, async ({
+// The widths and text sizes at which a tile's name broke in two have their own
+// rows: 334, 394 and 430 px sit on a step of the stacking limit.
+for (const width of [280, 320, 334, 350, 390, 394, 430])
+  for (const times of [1, 1.05, 1.1, 1.3, 2])
+    test(`every word of Home is in view at ${String(width)} px, text ${String(times)} times`, async ({
       page,
     }) => {
       await open(page, width);
-      if (larger) await doubleText(page);
+      await scaleText(page, times);
       expect(await faults(page)).toEqual([]);
       expect(await sideways(page)).toBe(0);
       const orb = await page.locator("nav li:last-child > *").boundingBox();
@@ -80,28 +82,109 @@ for (const width of [320, 390])
       expect((orb?.x ?? 0) + (orb?.width ?? width)).toBeLessThanOrEqual(width);
     });
 
-// docs/account.md §8: a long name is cut, and the greeting keeps its line.
-for (const larger of [false, true])
-  test(`a long name is cut with an ellipsis${larger ? ", text doubled" : ""}`, async ({
+// The design: two tiles side by side at the usual text size.
+for (const width of [320, 360, 390, 430])
+  test(`the tiles are two by two at ${String(width)} px`, async ({ page }) => {
+    await open(page, width);
+    const columns = await page
+      .locator("nav ul")
+      .evaluate((list) => getComputedStyle(list).gridTemplateColumns);
+    expect(columns.split(" ")).toHaveLength(2);
+  });
+
+// docs/account.md §8: a long name is cut, and the greeting stays whole.
+const cut = (element: Element) => [
+  getComputedStyle(element).textOverflow,
+  element.scrollWidth > element.clientWidth,
+];
+
+test("a long name is cut with an ellipsis, on the greeting's line", async ({
+  page,
+}) => {
+  await open(page, 320, LONG);
+  const name = page.locator("header bdi");
+  expect(await name.evaluate(cut)).toEqual(["ellipsis", true]);
+  const hello = page.getByText("nǐ hǎo");
+  await expect(hello).toBeInViewport({ ratio: 1 });
+  expect((await hello.boundingBox())?.y).toBeCloseTo(
+    (await name.boundingBox())?.y ?? 0,
+    -1,
+  );
+  expect(await sideways(page)).toBe(0);
+});
+
+// Where one line would leave the name under four letters' room, the rest of
+// the greeting goes below.
+test("with doubled text the name keeps its room and the rest goes below", async ({
+  page,
+}) => {
+  await open(page, 320, LONG);
+  await doubleText(page);
+  const name = page.locator("header bdi");
+  expect(await name.evaluate(cut)).toEqual(["ellipsis", true]);
+  const box = await name.boundingBox();
+  const size = await name.evaluate((e) =>
+    parseFloat(getComputedStyle(e).fontSize),
+  );
+  expect(box?.width).toBeGreaterThanOrEqual(4 * size);
+  const hello = page.getByText("nǐ hǎo");
+  await expect(hello).toBeInViewport({ ratio: 1 });
+  expect((await hello.boundingBox())?.y).toBeGreaterThan(box?.y ?? 0);
+  expect(await sideways(page)).toBe(0);
+});
+
+// 195 px is a 390 px phone zoomed to 200%.
+for (const [width, times] of [
+  [195, 1],
+  [320, 2],
+] as const)
+  test(`a short name is whole at ${String(width)} px, text ${String(times)} times`, async ({
     page,
   }) => {
-    await open(page, 320, LONG);
-    if (larger) await doubleText(page);
+    await open(page, width, "Maya");
+    await scaleText(page, times);
     const name = page.locator("header bdi");
-    expect(
-      await name.evaluate((element) => [
-        getComputedStyle(element).textOverflow,
-        element.scrollWidth > element.clientWidth,
-      ]),
-    ).toEqual(["ellipsis", true]);
-    const hello = page.getByText("nǐ hǎo");
-    await expect(hello).toBeInViewport({ ratio: 1 });
-    expect((await hello.boundingBox())?.y).toBeCloseTo(
-      (await name.boundingBox())?.y ?? 0,
-      -1,
-    );
-    expect(await sideways(page)).toBe(0);
+    await expect(name).toBeInViewport({ ratio: 1 });
+    expect(await name.evaluate((e) => e.scrollWidth - e.clientWidth)).toBe(0);
   });
+
+test("the greeting's words stand on one baseline", async ({ page }) => {
+  await open(page, 390);
+  // An empty box of no height stands on the baseline of the text before it.
+  const baselines = await page.locator("header p").evaluate((line) =>
+    Array.from(line.children, (part) => {
+      const mark = document.createElement("i");
+      mark.style.cssText = "display:inline-block;height:0";
+      part.append(mark);
+      return Math.round(mark.getBoundingClientRect().top);
+    }),
+  );
+  expect(baselines).toHaveLength(3);
+  expect(new Set(baselines).size).toBe(1);
+});
+
+test("the tiles do not move as the learner's name arrives", async ({
+  page,
+}) => {
+  await signedIn(page.context());
+  let answer: () => void = () => undefined;
+  const held = new Promise<void>((release) => {
+    answer = release;
+  });
+  await page.route("https://supabase.test/**/profiles*", async (route) => {
+    await held;
+    await route.fallback();
+  });
+  await page.goto("/");
+  const tiles = page.getByRole("navigation", { name: "Sections" });
+  await tiles.waitFor();
+  await page.evaluate(() => document.fonts.ready);
+  const before = (await tiles.boundingBox())?.y;
+  await expect(page.getByText("nǐ hǎo")).toHaveCount(0);
+  answer();
+  await page.getByText("nǐ hǎo").waitFor();
+  expect((await tiles.boundingBox())?.y).toBe(before);
+});
 
 test("the heading has no ring, and the tiles' brush font is there", async ({
   page,
