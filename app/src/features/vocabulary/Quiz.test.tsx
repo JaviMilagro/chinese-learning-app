@@ -25,6 +25,9 @@ const click = (name: string | RegExp) => {
   fireEvent.click(screen.getByRole("button", { name }));
 };
 const prompt = () => screen.getByRole("heading", { level: 1 }).textContent;
+// Time enough for a write to have been sent.
+const settled = () => new Promise((resolve) => setTimeout(resolve, 100));
+const posts = () => shell.server.calls.filter((c) => c.method === "POST");
 const stored = (word: Card) =>
   shell.server.items(shell.me).get(`word ${word.id}`);
 const answers = () =>
@@ -79,7 +82,18 @@ test("a clean round stores nothing and can be played again", async () => {
     screen.getByText("Practice only — your review schedule stays the same."),
   ).toBeInTheDocument();
   expect(screen.getByText("No missed words")).toBeInTheDocument();
-  expect(shell.server.calls.filter((c) => c.method === "POST")).toEqual([]);
+  await settled();
+  expect(posts()).toEqual([]);
+  const again = screen.getByRole("button", { name: "Play again" });
+  const done = screen.getByRole("button", { name: "Done" });
+  // After a clean sweep, another round is the main thing to do.
+  expect(again.className).not.toBe(done.className);
+  // The second click of a double tap on "See results" lands here.
+  fireEvent.click(again, { detail: 2 });
+  fireEvent.click(done, { detail: 2 });
+  expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent(
+    "Clean sweep!",
+  );
   click("Play again");
   expect(screen.getByText("1 / 4")).toBeInTheDocument();
 });
@@ -96,7 +110,8 @@ test("missed words are due once the round is finished, not before", async () => 
     click("Next");
   }
   answer(words, true);
-  expect(stored(missed)?.due_at).toBe(DUE);
+  await settled();
+  expect(posts()).toEqual([]);
   click("See results (4 / 5)");
   expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent(
     "Nice work!",
@@ -128,7 +143,12 @@ test("the direction changes at the next question, and pinyin can hide", async ()
   ).toBeInTheDocument();
   answer(words, true);
   // Answered, the pinyin shows.
-  expect(screen.getAllByText(pinyin).length).toBeGreaterThan(0);
+  expect(screen.getByText(pinyin, { selector: "p" })).toBeInTheDocument();
+  // And the pick stands.
+  for (const option of answers()) fireEvent.click(option);
+  expect(screen.getByText("1 / 1 right")).toBeInTheDocument();
+  fireEvent.click(screen.getByRole("button", { name: "Next" }), { detail: 2 });
+  expect(prompt()).toBe(first);
   click("Next");
   expect(words.map((w) => w.gloss)).toContain(prompt());
   for (let i = 2; i <= 4; i++) {
@@ -150,4 +170,40 @@ test("the direction changes at the next question, and pinyin can hide", async ()
   click("Play again");
   // The next round starts the new way.
   expect(words.map((w) => w.word)).toContain(prompt());
+  click("English to Chinese");
+  for (let i = 1; i <= 5; i++) {
+    answer(words, false);
+    click(i < 5 ? "Next" : /See results/);
+  }
+  expect(
+    screen.getByText("Practice only — missed words are due today."),
+  ).toBeInTheDocument();
+  click("Play again");
+  expect(words.map((w) => w.gloss)).toContain(prompt());
+});
+
+test.each([
+  [3, "Nice work!"],
+  [2, "Round complete"],
+])("%i right of 5 reads %s", async (right, title) => {
+  const words = await meet(5);
+  await open(1, "/vocabulary/quiz");
+  await screen.findByText("HSK 1 WORD QUIZ");
+  for (let i = 1; i <= 5; i++) {
+    answer(words, i <= right);
+    click(i < 5 ? "Next" : /See results/);
+  }
+  expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent(title);
+});
+
+test("leaving in the middle of a round stores nothing", async () => {
+  const words = await meet(5);
+  await open(1);
+  fireEvent.click(await screen.findByRole("link", { name: /Word quiz/ }));
+  await screen.findByText("HSK 1 WORD QUIZ");
+  answer(words, false);
+  click("Back to Vocabulary");
+  await screen.findByRole("tablist");
+  await settled();
+  expect(posts()).toEqual([]);
 });

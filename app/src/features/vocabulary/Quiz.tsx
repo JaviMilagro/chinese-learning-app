@@ -2,7 +2,7 @@
 // (docs/vocabulary.md 5.5). Nothing is stored until the round is finished.
 
 import { useState } from "react";
-import { Navigate, useLocation, useNavigate } from "react-router";
+import { Navigate } from "react-router";
 import {
   putReviews,
   useProfile,
@@ -16,6 +16,7 @@ import { synonymGroups, type Card } from "../../lib/words";
 import { AudioButton } from "../../ui/AudioButton";
 import { Button } from "../../ui/Button";
 import { useScreenHeading } from "../../ui/focus";
+import { LevelBadge } from "../../ui/LevelBadge";
 import { Loading } from "../../ui/Loading";
 import { ProgressHeader } from "../../ui/ProgressHeader";
 import { QuizOption } from "../../ui/QuizOption";
@@ -23,7 +24,9 @@ import { SectionBackground } from "../../ui/SectionBackground";
 import { FEWEST, makeRound, pulledForward, type Question } from "./quizRound";
 import styles from "./quiz.module.css";
 import { QuizResults } from "./QuizResults";
+import { useLeave } from "./useLeave";
 import { useLoaded } from "./useCards";
+import { wordLength } from "./wordLength";
 import { WhenRead, WithCards } from "./WithCards";
 
 type Direction = "zh-en" | "en-zh";
@@ -52,7 +55,7 @@ function Prompt({
   return (
     <section className={styles.prompt}>
       <div className={styles.meta}>
-        <span className={styles.level}>{byId(word.level).label}</span>
+        <LevelBadge level={word.level} />
         <span>
           {score ??
             (chinese ? "Pick the English meaning" : "Pick the Chinese word")}
@@ -63,7 +66,7 @@ function Prompt({
         tabIndex={-1}
         lang={chinese ? "zh-CN" : undefined}
         className={chinese ? styles.word : styles.gloss}
-        data-length={Math.min(word.word.length, 4)}
+        data-length={wordLength(word.word)}
       >
         {chinese ? word.word : word.gloss}
       </h1>
@@ -75,17 +78,18 @@ function Prompt({
 function Round({
   level,
   questions,
+  items,
   start,
   onLeave,
   onAgain,
 }: {
   level: number;
   questions: readonly Question[];
+  items: readonly ReviewItem[];
   start: Direction;
   onLeave: () => void;
   onAgain: (direction: Direction) => void;
 }) {
-  const items = useReviewItems("word") ?? [];
   // The option picked for each question so far.
   const [picks, setPicks] = useState<readonly Card[]>([]);
   const [index, setIndex] = useState(0);
@@ -93,7 +97,6 @@ function Round({
   // Takes over at the next question.
   const [next, setNext] = useState(start);
   const [pinyin, setPinyin] = useState(true);
-  const [done, setDone] = useState(false);
 
   const total = questions.length;
   const label = `${byId(level).label} WORD QUIZ`;
@@ -102,14 +105,14 @@ function Round({
       backLabel="Back to Vocabulary"
       onBack={onLeave}
       label={label}
-      current={done ? total : index + 1}
+      current={Math.min(index + 1, total)}
       total={total}
     />
   );
   const asked = questions.map((q) => q.word);
   const missed = asked.filter((word, i) => picks[i] && picks[i] !== word);
   const question = questions[index];
-  if (done || !question)
+  if (!question)
     return (
       <>
         {header}
@@ -139,11 +142,8 @@ function Round({
     if (last) {
       // The one time the round writes: each missed word becomes due.
       void putReviews(pulledForward(missed, items, new Date()));
-      setDone(true);
-    } else {
-      setDirection(next);
-      setIndex(index + 1);
-    }
+    } else setDirection(next);
+    setIndex(index + 1);
     scrollTo(0, 0);
   };
 
@@ -282,24 +282,18 @@ function Chosen({
   );
   // Too few met words for a quiz: the hub does not offer one either.
   if (questions.length < FEWEST) return <Navigate to="/vocabulary" replace />;
-  return <Round {...round} level={level} questions={questions} />;
+  return <Round {...round} level={level} questions={questions} items={items} />;
 }
 
 export function Quiz() {
   const level = useProfile()?.hskLevel;
   const items = useReviewItems("word");
   const groups = useLoaded(synonymGroups);
-  const navigate = useNavigate();
-  const { key } = useLocation();
+  const leave = useLeave();
   const [round, setRound] = useState<{ n: number; start: Direction }>({
     n: 0,
     start: "zh-en",
   });
-  // Back to where the learner was, unless the app was opened here.
-  const leave = () =>
-    void (key === "default"
-      ? navigate("/vocabulary", { replace: true })
-      : navigate(-1));
 
   return (
     <SectionBackground section="vocabulary">

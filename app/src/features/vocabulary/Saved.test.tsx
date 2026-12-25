@@ -55,6 +55,29 @@ const openSaved = async (level = 1, query = "") => {
   await screen.findByRole("button", { name: /^All/ });
 };
 
+test("leaving for Home forgets the row the list was left from", async () => {
+  const scroll = vi.fn();
+  vi.stubGlobal("scrollBy", scroll);
+  fill();
+  await openSaved();
+  fireEvent.click(screen.getByRole("button", { name: /^朋友/ }));
+  await screen.findByText("SAVED WORD");
+  act(() => {
+    history.back();
+  });
+  await vi.waitFor(() => {
+    expect(scroll).toHaveBeenCalled();
+  });
+  click("Back to Home");
+  scroll.mockClear();
+  act(() => {
+    history.back();
+  });
+  await screen.findByRole("button", { name: /^朋友/ });
+  expect(scroll).not.toHaveBeenCalled();
+  vi.unstubAllGlobals();
+});
+
 test("an empty list says how to save words", async () => {
   await open(1, "/vocabulary?tab=saved");
   expect(await screen.findByText("No saved words yet")).toBeInTheDocument();
