@@ -1,6 +1,7 @@
 .sections {
-  display: flex;
-  flex-direction: column;
+  --orb: min(236px, 58vw);
+
+  container-type: inline-size;
 }
 
 /* Two by two over what the screen has left, with the orb on the crossing. */
@@ -8,9 +9,10 @@
   position: relative;
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  grid-template-rows: repeat(2, minmax(0, 1fr));
+  /* Both rows as tall as the words of either need. */
+  grid-template-rows: repeat(2, 1fr);
   gap: 12px;
-  height: clamp(460px, calc(100dvh - 180px), 670px);
+  min-height: clamp(460px, calc(100dvh - 180px), 670px);
   margin: 0;
   padding: 0;
   list-style: none;
@@ -102,10 +104,11 @@ a.tile:hover {
   color: var(--secondary-text);
 }
 
+/* The drawing's room is what the orb needs, so words never go under it. */
 .art {
   flex: 1 1 0;
   align-self: stretch;
-  min-height: 0;
+  min-height: calc(var(--orb) / 2);
   overflow: visible;
   pointer-events: none;
 }
@@ -114,7 +117,7 @@ a.tile:hover {
   position: absolute;
   top: 50%;
   left: 50%;
-  width: min(236px, 58vw);
+  width: var(--orb);
   aspect-ratio: 1;
   transform: translate(-50%, -50%);
 }
@@ -147,30 +150,9 @@ a.tile:hover {
   font-weight: 600;
 }
 
-.page {
-  fill: color-mix(in srgb, var(--card) 55%, transparent);
-  stroke: var(--grid);
-  stroke-opacity: 0.65;
-  stroke-width: 2;
-}
-
-.gridCross,
-.gridDiagonal {
-  stroke: var(--grid);
-  stroke-width: 1.2;
-  stroke-dasharray: 5 5;
-  stroke-opacity: 0.35;
-}
-
-.gridDiagonal {
-  stroke-opacity: 0.22;
-}
-
 .brush,
 .word,
-.reading,
-.loose,
-.looser {
+.reading {
   text-anchor: middle;
 }
 
@@ -203,19 +185,6 @@ a.tile:hover {
   font-size: 12px;
   font-weight: 500;
   fill: var(--accent);
-}
-
-.loose,
-.looser {
-  font-family: var(--font-chinese);
-  font-size: 22px;
-  fill: var(--accent);
-  opacity: 0.35;
-}
-
-.looser {
-  font-size: 16px;
-  opacity: 0.3;
 }
 
 .ripple,
@@ -254,6 +223,27 @@ a.tile:hover {
 
 .tick {
   stroke-width: 2.8;
+}
+
+/* Text too large for two tiles side by side: one under another, with the orb
+   in its own place after them and no drawings. */
+@container (max-width: 14em) {
+  .tiles {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: none;
+    min-height: 0;
+  }
+
+  .art {
+    display: none;
+  }
+
+  .centre {
+    position: static;
+    width: min(236px, 100%);
+    margin: 0 auto;
+    transform: none;
+  }
 }
 
 @media (forced-colors: active) {
