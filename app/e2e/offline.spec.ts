@@ -20,12 +20,14 @@ import {
   writeFileSync,
 } from "node:fs";
 import { createServer, type Server } from "node:http";
+import type { AddressInfo } from "node:net";
 import { tmpdir } from "node:os";
 import { extname, join } from "node:path";
 import { writeServiceWorker } from "../sw/build";
 
-const PORT = Number(process.env.E2E_OFFLINE_PORT ?? "5198");
-const ADDRESS = `http://localhost:${String(PORT)}`;
+// A free port, kept: a browser opened again must find the same address.
+let port = 0;
+const address = () => `http://localhost:${String(port)}`;
 const TYPES: Record<string, string> = {
   ".js": "text/javascript",
   ".css": "text/css",
@@ -43,7 +45,7 @@ let server: Server;
 const start = () =>
   new Promise<void>((listening) => {
     server = createServer((request, response) => {
-      const { pathname } = new URL(request.url ?? "/", ADDRESS);
+      const { pathname } = new URL(request.url ?? "/", address());
       let file = join(root, decodeURI(pathname));
       let type = TYPES[extname(pathname)];
       let body: Buffer;
@@ -57,7 +59,10 @@ const start = () =>
       }
       response.writeHead(200, { "content-type": type }).end(body);
     });
-    server.listen(PORT, listening);
+    server.listen(port, () => {
+      port = (server.address() as AddressInfo).port;
+      listening();
+    });
   });
 const stop = () =>
   new Promise((stopped) => {
@@ -109,7 +114,8 @@ test.beforeAll(async () => {
 });
 test.afterAll(async () => {
   await stop();
-  rmSync(work, { recursive: true, force: true });
+  // A browser may still be letting go of its files.
+  rmSync(work, { recursive: true, force: true, maxRetries: 10 });
 });
 test.beforeEach(() => {
   root = V1;
@@ -131,7 +137,7 @@ const SESSION = JSON.stringify({
 async function open(folder: string): Promise<BrowserContext> {
   const context = await chromium.launchPersistentContext(folder, {
     channel: process.env.CI ? "chromium" : "msedge",
-    baseURL: ADDRESS,
+    baseURL: address(),
   });
   await context.addInitScript((session) => {
     localStorage.setItem("chinese-learning-app.auth", session);
@@ -286,9 +292,10 @@ test("sign-in links and the server's answers are left alone", async () => {
   expect(app?.fromServiceWorker()).toBe(true);
   await words(page);
   await page.evaluate(() => fetch("/rest/v1/profiles"));
-  expect(seen.some((url) => url.startsWith("https://supabase.test/"))).toBe(
-    true,
-  );
+  // The words come from the device, maybe before the server has answered.
+  await expect
+    .poll(() => seen.some((url) => url.startsWith("https://supabase.test/")))
+    .toBe(true);
   expect(
     fromWorker.filter((url) => /supabase|rest|code=|error=/.test(url)),
   ).toEqual([]);
@@ -302,7 +309,7 @@ test("sign-in links and the server's answers are left alone", async () => {
   });
   expect(
     kept.filter(
-      (url) => !url.startsWith(ADDRESS) || /\?|sign-in|rest|audio/.test(url),
+      (url) => !url.startsWith(address()) || /\?|sign-in|rest|audio/.test(url),
     ),
   ).toEqual([]);
   await context.close();
