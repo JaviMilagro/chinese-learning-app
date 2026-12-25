@@ -2,6 +2,7 @@
 // playwright.config.ts gives the app: no real project is touched.
 
 import { expect, test as base, type Page } from "@playwright/test";
+import { readFileSync } from "node:fs";
 
 const DATABASE = "https://supabase.test";
 
@@ -28,7 +29,7 @@ const encode = (value: object) =>
   Buffer.from(JSON.stringify(value)).toString("base64url");
 
 // A learner signed in and onboarded at `level`, with nothing studied yet.
-async function signedIn(page: Page, level: number) {
+async function signedIn(page: Page, level: number, rows: object[] = []) {
   const profile = {
     display_name: "Ana",
     hsk_level: level,
@@ -76,7 +77,11 @@ async function signedIn(page: Page, level: number) {
       await route.fulfill({ json: sent.p_items.length });
     } else
       await route.fulfill({
-        json: pathname.endsWith("/profiles") ? [profile] : [],
+        json: pathname.endsWith("/profiles")
+          ? [profile]
+          : pathname.endsWith("/review_items")
+            ? rows
+            : [],
       });
   });
   return database;
@@ -324,4 +329,112 @@ test("back from a card opened by its address is not undone", async ({
   await expect(page.getByRole("tablist")).toBeVisible();
   await page.goBack();
   await expect(page).not.toHaveURL(/learn/);
+});
+
+const savedRow = (
+  item_key: string,
+  level: number,
+  snapshot: object | null = null,
+) => ({
+  kind: "word",
+  item_key,
+  level,
+  source: "saved_from_talk",
+  saved_at: "2026-03-01T00:00:00+00:00",
+  saved_at_level: 1,
+  snapshot,
+  started_at: null,
+  reps: 0,
+  interval_days: 0,
+  ease: 2.5,
+  lapses: 0,
+  last_rating: null,
+  last_reviewed_at: null,
+  due_at: null,
+});
+
+// docs/vocabulary.md 5.1.
+for (const width of [320, 390, 1280]) {
+  test(`saved at ${String(width)} px: the list and its deck`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width, height: 844 });
+    const database = await signedIn(page, 1, [
+      savedRow("地图|dìtú", 3),
+      savedRow("辣|là", 4, { word: "辣", pinyin: "là", meanings: ["spicy"] }),
+    ]);
+    await page.goto("/vocabulary");
+    await page.getByRole("tab", { name: "Today" }).focus();
+    await page.keyboard.press("ArrowRight");
+    await expect(page.getByText("spicy")).toBeVisible();
+    expect(await fits(page)).toBe(true);
+    await page.getByRole("button", { name: "Learn 1 saved word" }).click();
+    await page.getByRole("button", { name: /Add & finish/ }).click();
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText(
+      "Well done!",
+    );
+    await expect.poll(() => database.words).toEqual(["地图|dìtú"]);
+  });
+}
+
+test("saved: the deck's button stays in view over a long list", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  const words = JSON.parse(
+    readFileSync("../data/content/words/hsk1.json", "utf8"),
+  ) as { id: string }[];
+  await signedIn(
+    page,
+    1,
+    words.slice(0, 20).map((word) => savedRow(word.id, 1)),
+  );
+  await page.goto("/vocabulary?tab=saved");
+  const learn = page.getByRole("button", { name: "Learn 20 saved words" });
+  await expect(learn).toBeInViewport({ ratio: 1 });
+  // No row reached by keyboard is under it.
+  await page.getByRole("button", { name: /^All/ }).focus();
+  const rows = page.getByRole("tabpanel").getByRole("listitem");
+  let covered = 0;
+  for (let tabs = 0; tabs < 45; tabs++) {
+    await page.keyboard.press("Tab");
+    covered += await page.evaluate(() => {
+      const focused = document.activeElement;
+      if (!focused?.closest("li")) return 0;
+      const button = [...document.querySelectorAll("button")].find((b) =>
+        b.textContent.startsWith("Learn "),
+      );
+      const top = button?.getBoundingClientRect().top ?? 0;
+      return focused.getBoundingClientRect().bottom > top ? 1 : 0;
+    });
+  }
+  expect(covered).toBe(0);
+  await rows.last().scrollIntoViewIfNeeded();
+  await expect(learn).toBeInViewport({ ratio: 1 });
+});
+
+test("saved: a row used to come back is forgotten", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 568 });
+  const words = JSON.parse(
+    readFileSync("../data/content/words/hsk1.json", "utf8"),
+  ) as { id: string }[];
+  await signedIn(
+    page,
+    1,
+    words.slice(0, 20).map((word) => savedRow(word.id, 1)),
+  );
+  await page.goto("/vocabulary?tab=saved");
+  const row = page.getByRole("tabpanel").getByRole("listitem").nth(12);
+  await row.scrollIntoViewIfNeeded();
+  await row.getByRole("button").first().click();
+  await page.getByRole("button", { name: "Back to Vocabulary" }).click();
+  await expect(row).toBeInViewport();
+  // Past the frames it settles in.
+  await page.waitForTimeout(500);
+  await page.evaluate(() => {
+    scrollTo(0, 0);
+  });
+  await page.getByRole("button", { name: /^Learn 20 saved/ }).click();
+  await page.getByRole("button", { name: "Back to Vocabulary" }).click();
+  await expect(page.getByRole("tab", { name: "Saved 20" })).toBeInViewport();
 });
