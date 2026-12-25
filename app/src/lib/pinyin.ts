@@ -34,36 +34,89 @@ const fold = (text: string) =>
 const NOTES = /\[[^\]]*\]/g;
 const BETWEEN_HANZI = /(?<=\p{Script=Han})\s+(?=\p{Script=Han})/gu;
 // Punctuation and spaces around what was typed, as in "朋友。" or "hello!". An
-// apostrophe or hyphen in front stays: it is what "'s" and "-ing" ask for. The
-// look behind tries a run of punctuation at the end once, not from each of its
+// apostrophe or hyphen in front is left for ENDING to judge. The look behind tries a run of punctuation at the end once, not from each of its
 // characters.
 const EDGES =
   /^(?:(?!['-])[^\p{L}\p{M}\p{N}])+|(?<![^\p{L}\p{M}\p{N}])[^\p{L}\p{M}\p{N}]+$/gu;
+// An ending as the meanings write one, as in "'s" or "-ing": its mark is part
+// of what is asked for. Any other mark in front is not, as in "- péngyou" or
+// "‘朋友’".
+const ENDING =
+  /^(?:'(?:d|ll|m|re|s|t|ve)|-(?:able|al|ary|ation|ed|er|est|fold|ful|gate|ian|ing|ism|ist|ity|ization|ize|less|ly|ness|ology|oriented|th|tion|vis))$/;
+const MARKS_IN_FRONT = /^[^\p{L}\p{M}\p{N}]+/u;
 // The 3 of "ni3": a tone written as a number, 0 or 5 for the neutral one.
 const TONE_NUMBERS = /(?<=[a-zü])[0-5]/g;
 
 // Each word is folded once, not on every key press.
 const searchable = new WeakMap<SearchableWord, ReturnType<typeof index>>();
-const index = (word: SearchableWord) => ({
-  hanzi: fold(word.word),
-  english: [...word.meanings, word.gloss ?? ""].map((m) =>
+const index = (word: SearchableWord) => {
+  const english = [...word.meanings, word.gloss ?? ""].map((m) =>
     fold(m.replace(NOTES, "")),
-  ),
-  keys: searchKey(word),
-});
+  );
+  return {
+    hanzi: fold(word.word),
+    english,
+    senses: english.flatMap(senses),
+    keys: searchKey(word),
+  };
+};
+
+// "he, him" is the senses "he" and "him"; "to go" is also "go". Notes such as
+// "(measure word)" are not part of a sense.
+const senses = (meaning: string) =>
+  meaning
+    .replace(/\([^)]*\)/g, "")
+    .split(/[,;/]/)
+    .map((part) => bare(part.trim()));
+const bare = (sense: string) => sense.replace(/^to /, "");
+
+function indexed(word: SearchableWord) {
+  let found = searchable.get(word);
+  if (!found) searchable.set(word, (found = index(word)));
+  return found;
+}
+
+// What was typed, as the search and its ranking both read it. `pinyin` is
+// empty when the query cannot be pinyin.
+function readQuery(query: string) {
+  const edged = fold(query).replace(EDGES, "");
+  const text = (
+    ENDING.test(edged) ? edged : edged.replace(MARKS_IN_FRONT, "")
+  ).replace(BETWEEN_HANZI, "");
+  // No pinyin begins with a mark.
+  const pinyin = /^['-]/.test(text)
+    ? ""
+    : compact(text).replace(TONE_NUMBERS, "").replaceAll("ü", "v");
+  // A mark that is no letter, as in "❤️", is nothing to look for.
+  return { text, pinyin, empty: !/[\p{L}\p{N}]/u.test(text) };
+}
 
 // A query with no letter, digit or hanzi counts as empty, and an empty query
 // matches every word. Tones in the query are ignored, as marks or as numbers.
 export function matches(query: string, word: SearchableWord): boolean {
-  const text = fold(query).replace(EDGES, "").replace(BETWEEN_HANZI, "");
-  // A mark that is no letter, as in "❤️", is nothing to look for.
-  if (!/[\p{L}\p{N}]/u.test(text)) return true;
-  let found = searchable.get(word);
-  if (!found) searchable.set(word, (found = index(word)));
-  if (found.hanzi.includes(text)) return true;
-  if (found.english.some((m) => m.includes(text))) return true;
-  // No pinyin begins with a mark.
-  if (/^['-]/.test(text)) return false;
-  const typed = compact(text).replace(TONE_NUMBERS, "").replaceAll("ü", "v");
-  return typed !== "" && found.keys.some((key) => key.includes(typed));
+  const { text, pinyin, empty } = readQuery(query);
+  if (empty) return true;
+  const { hanzi, english, keys } = indexed(word);
+  if (hanzi.includes(text)) return true;
+  if (english.some((m) => m.includes(text))) return true;
+  return pinyin !== "" && keys.some((key) => key.includes(pinyin));
+}
+
+// How well a word that matches the query does so, the best lowest: 0 the hanzi
+// or a whole sense; 1 the whole pinyin; 2 the start of either, or a whole word
+// of a meaning; 3 anywhere inside. An empty query ranks every word alike.
+export function ranking(query: string): (word: SearchableWord) => number {
+  const { text, pinyin, empty } = readQuery(query);
+  if (empty) return () => 0;
+  const escaped = text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  const whole = new RegExp(`(^|[^a-z])${escaped}($|[^a-z])`);
+  return (word) => {
+    const { hanzi, english, senses, keys } = indexed(word);
+    if (hanzi === text || senses.includes(bare(text))) return 0;
+    if (keys.includes(pinyin)) return 1;
+    const begins =
+      hanzi.startsWith(text) ||
+      (pinyin !== "" && keys.some((key) => key.startsWith(pinyin)));
+    return begins || english.some((m) => whole.test(m)) ? 2 : 3;
+  };
 }
