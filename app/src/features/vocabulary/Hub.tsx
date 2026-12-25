@@ -7,14 +7,26 @@ import { useMessage } from "../../ui/focus";
 import { LevelPicker } from "../../ui/LevelPicker";
 import { Loading } from "../../ui/Loading";
 import { ScreenHeader } from "../../ui/ScreenHeader";
+import { SegmentedTabs } from "../../ui/SegmentedTabs";
 import { SectionBackground } from "../../ui/SectionBackground";
 import { Browse } from "./Browse";
+import { Today } from "./Today";
 import { WithCards } from "./WithCards";
+
+const TABS = [
+  { id: "today", label: "Today" },
+  { id: "browse", label: "Browse" },
+] as const;
 
 export function Hub() {
   const profile = useProfile();
   const navigate = useNavigate();
-  const [, setParams] = useSearchParams();
+  const [params, setParams] = useSearchParams();
+  const tab = params.get("tab") === "browse" ? "browse" : "today";
+  // Each tab starts without the other's filters.
+  const show = (next: string) => {
+    setParams(next === "today" ? {} : { tab: next }, { replace: true });
+  };
   const [notice, say] = useMessage();
   const level = profile?.hskLevel;
   const highest = profile?.highestUnlockedLevel;
@@ -35,7 +47,7 @@ export function Hub() {
               onChange={(next) => {
                 say(null);
                 // The filters named the old level's words and topics.
-                setParams({}, { replace: true });
+                show(tab);
                 void setLevel(next);
               }}
               onLocked={(locked) => {
@@ -49,9 +61,22 @@ export function Hub() {
       {/* The guard sends away anyone without a level. */}
       {level ? (
         // Not the bare number: useMessage keys its notice by one.
-        <WithCards key={`HSK ${String(level)}`} level={level}>
-          {(cards) => <Browse level={level} cards={cards} />}
-        </WithCards>
+        <SegmentedTabs
+          label="Vocabulary"
+          tabs={TABS}
+          value={tab}
+          onChange={show}
+        >
+          <WithCards key={`HSK ${String(level)}`} level={level}>
+            {(cards) =>
+              tab === "today" ? (
+                <Today level={level} cards={cards} />
+              ) : (
+                <Browse level={level} cards={cards} />
+              )
+            }
+          </WithCards>
+        </SegmentedTabs>
       ) : (
         <Loading />
       )}

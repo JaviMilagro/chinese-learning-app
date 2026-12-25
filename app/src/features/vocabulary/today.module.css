@@ -1,0 +1,132 @@
+.card {
+  composes: card from "./learn.module.css";
+}
+
+.head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 4px 10px;
+}
+
+.head h2,
+.head p {
+  margin: 0;
+}
+
+.head h2 {
+  font-family: var(--font-title);
+  font-size: 18px;
+  font-weight: 600;
+}
+
+.head p {
+  font-size: 13px;
+  color: var(--secondary-text);
+}
+
+.goal {
+  padding: 4px 9px;
+  border-radius: var(--radius-control);
+  background: color-mix(in srgb, var(--accent) 10%, var(--card));
+  color: var(--accent-text);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.tiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(44px, 1fr));
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.tiles li {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 8px 2px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-control);
+  text-align: center;
+}
+
+.tiles span:first-child {
+  font-family: var(--font-chinese);
+  font-size: 15px;
+  font-weight: 500;
+}
+
+.tiles span:last-child {
+  font-size: 10px;
+  font-weight: 500;
+  color: var(--accent-text);
+}
+
+.progress {
+  gap: 8px;
+  margin-top: auto;
+}
+
+.progress h2 {
+  font-size: 13px;
+}
+
+.progress .head span {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--accent-text);
+}
+
+.bar {
+  display: flex;
+  gap: 2px;
+  height: 9px;
+  overflow: hidden;
+  border-radius: var(--radius-small);
+  background: var(--page);
+}
+
+.bar .mastered {
+  background: var(--tone-text);
+}
+
+.bar .learning {
+  background: var(--accent);
+}
+
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 4px 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 11.5px;
+  color: var(--secondary-text);
+}
+
+.legend li::before {
+  content: "";
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  margin-right: 5px;
+  border: 1px solid var(--secondary-text);
+  border-radius: 50%;
+}
+
+.legend li.mastered::before {
+  border-color: var(--tone-text);
+  background: var(--tone-text);
+}
+
+.legend li.learning::before {
+  border-color: var(--accent);
+  background: var(--accent);
+}

@@ -170,7 +170,7 @@ export function Browse({
               variant="secondary"
               onClick={() => {
                 setQuery("");
-                setParams({}, { replace: true });
+                setParams({ tab: "browse" }, { replace: true });
               }}
             >
               Show all {all}

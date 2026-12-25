@@ -24,7 +24,7 @@ const counts = (text: string) =>
 const row = (word: string) =>
   screen.getByText(word, { selector: "span" }).closest("li");
 
-async function openBrowse(level = 1, path = "/vocabulary") {
+async function openBrowse(level = 1, path = "/vocabulary?tab=browse") {
   await open(level, path);
   await screen.findByRole("searchbox");
 }
@@ -43,7 +43,7 @@ test("a level above the first can be narrowed to its own words", async () => {
   expect(screen.getAllByText("HSK 1").length).toBeGreaterThan(0);
   click("HSK 2 only");
   await counts("197 words");
-  expect(location.search).toBe("?only=level");
+  expect(location.search).toBe("?tab=browse&only=level");
   click("HSK 1–2");
   await counts("497 words");
 });
@@ -60,16 +60,16 @@ test("search and topics narrow the list and stay in the address", async () => {
   search("pengyou");
   await counts("4 words");
   expect(row("朋友")).toBeInTheDocument();
-  expect(location.search).toBe("?q=pengyou");
+  expect(location.search).toBe("?tab=browse&q=pengyou");
   click("Workplace");
   await counts("0 words");
   click("Show all HSK 1");
   await counts("300 words");
-  expect(location.search).toBe("");
+  expect(location.search).toBe("?tab=browse");
 });
 
 test("an address brings its filters", async () => {
-  await openBrowse(1, "/vocabulary?topic=Workplace");
+  await openBrowse(1, "/vocabulary?tab=browse&topic=Workplace");
   await counts("9 words");
 });
 
@@ -106,7 +106,7 @@ test("picking a level changes the list; a locked one says why", async () => {
   click("HSK level: HSK 1");
   click("HSK 2");
   await counts("497 words");
-  expect(location.search).toBe("");
+  expect(location.search).toBe("?tab=browse");
   expect(screen.queryByRole("alert")).not.toBeInTheDocument();
 });
 
@@ -114,7 +114,7 @@ test("words that cannot be loaded are said", async () => {
   vi.spyOn(words, "wordsOfLevel").mockRejectedValue(new Error("gone"));
   shell.server.profiles.set(shell.me, onboarded());
   await signIn(shell.client, shell.me);
-  history.replaceState(null, "", "/vocabulary");
+  history.replaceState(null, "", "/vocabulary?tab=browse");
   render(
     <BrowserRouter>
       <Screens />
