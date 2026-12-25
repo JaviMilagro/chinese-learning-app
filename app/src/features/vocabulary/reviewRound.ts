@@ -102,15 +102,9 @@ export function answer(
   const next = { ...session, queue, at: session.at + 1 };
   if (retryOf(session) > 0) return { session: next, update: null };
   const state = schedule(item, rating, now);
-  const { itemKey, level, lastReviewedAt } = item;
+  const { itemKey, level } = item;
   return {
     session: { ...next, rated: [...next.rated, { itemKey, rating, state }] },
-    update: {
-      ...state,
-      kind: "word",
-      itemKey,
-      level,
-      basedOn: lastReviewedAt,
-    },
+    update: { ...state, kind: "word", itemKey, level },
   };
 }

@@ -168,15 +168,8 @@ function Deck({
   const add = (known: boolean) => {
     const now = new Date();
     const next = decide(state, known, now);
-    const { id: itemKey, level } = card;
     void putReviews([
-      {
-        ...next,
-        kind: "word",
-        itemKey,
-        level,
-        basedOn: state.lastReviewedAt,
-      },
+      { ...next, kind: "word", itemKey: card.id, level: card.level },
     ]);
     setAnswers([...answers, { known, next }]);
     // The last one is answered by the summary.
