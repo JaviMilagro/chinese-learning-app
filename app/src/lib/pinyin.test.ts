@@ -43,12 +43,23 @@ describe("matches, on the words of data/hsk/2025", () => {
     expect(matches(query, word("旅游"))).toBe(false);
   });
 
-  test.each(["  ", ".", ",", "(", "?", "-", "'", "’", "。", "[]"])(
-    "%j counts as empty and finds every word",
-    (query) => {
-      expect(matches(query, word("女"))).toBe(true);
-    },
-  );
+  test.each([
+    "  ",
+    ".",
+    ",",
+    "(",
+    "?",
+    "-",
+    "'",
+    "’",
+    "。",
+    "[]",
+    "❤️",
+    "☺️",
+    "\u0301",
+  ])("%j counts as empty and finds every word", (query) => {
+    expect(matches(query, word("女"))).toBe(true);
+  });
 
   // The data writes these pinyin and meanings with their own apostrophes.
   test.each([
@@ -106,6 +117,27 @@ describe("matches, on the words of data/hsk/2025", () => {
       expect(matches(query, word("朋友"))).toBe(false);
     },
   );
+
+  test("an apostrophe or hyphen in front is part of the query", () => {
+    for (const query of ["'s", "’s", "-ing", " -er"]) {
+      const written = query.trim().replace("’", "'");
+      const suffix = { ...word("女"), meanings: [`ends in ${written}`] };
+      expect(matches(query, suffix), query).toBe(true);
+      // 是 shì would be found by the bare letters.
+      expect(matches(query, word("是")), query).toBe(false);
+    }
+  });
+
+  test("a tone number after a space is read too", () => {
+    expect(matches("peng 2", word("朋友"))).toBe(true);
+  });
+
+  test("a long run of punctuation inside a query is quick", () => {
+    const query = `a${"!".repeat(3000)}a`;
+    const before = performance.now();
+    for (const each of words1) matches(query, each);
+    expect(performance.now() - before).toBeLessThan(2000);
+  });
 
   test("notes in square brackets are not searched", () => {
     const noted = { ...word("女"), meanings: ["skin [pi2] of fruit"] };

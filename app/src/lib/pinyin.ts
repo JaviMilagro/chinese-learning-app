@@ -33,8 +33,12 @@ const fold = (text: string) =>
 // Dictionary notes such as "[pi2 ge2]" are not searched.
 const NOTES = /\[[^\]]*\]/g;
 const BETWEEN_HANZI = /(?<=\p{Script=Han})\s+(?=\p{Script=Han})/gu;
-// Punctuation and spaces around what was typed, as in "朋友。" or "hello!".
-const EDGES = /^[^\p{L}\p{M}\p{N}]+|[^\p{L}\p{M}\p{N}]+$/gu;
+// Punctuation and spaces around what was typed, as in "朋友。" or "hello!". An
+// apostrophe or hyphen in front stays: it is what "'s" and "-ing" ask for. The
+// look behind tries a run of punctuation at the end once, not from each of its
+// characters.
+const EDGES =
+  /^(?:(?!['-])[^\p{L}\p{M}\p{N}])+|(?<![^\p{L}\p{M}\p{N}])[^\p{L}\p{M}\p{N}]+$/gu;
 // The 3 of "ni3": a tone written as a number, 0 or 5 for the neutral one.
 const TONE_NUMBERS = /(?<=[a-zü])[0-5]/g;
 
@@ -52,12 +56,14 @@ const index = (word: SearchableWord) => ({
 // matches every word. Tones in the query are ignored, as marks or as numbers.
 export function matches(query: string, word: SearchableWord): boolean {
   const text = fold(query).replace(EDGES, "").replace(BETWEEN_HANZI, "");
-  if (!text) return true;
+  // A mark that is no letter, as in "❤️", is nothing to look for.
+  if (!/[\p{L}\p{N}]/u.test(text)) return true;
   let found = searchable.get(word);
   if (!found) searchable.set(word, (found = index(word)));
   if (found.hanzi.includes(text)) return true;
   if (found.english.some((m) => m.includes(text))) return true;
-  const unnumbered = toneless(text).replace(TONE_NUMBERS, "");
-  const typed = compact(unnumbered).replaceAll("ü", "v");
+  // No pinyin begins with a mark.
+  if (/^['-]/.test(text)) return false;
+  const typed = compact(text).replace(TONE_NUMBERS, "").replaceAll("ü", "v");
   return typed !== "" && found.keys.some((key) => key.includes(typed));
 }
