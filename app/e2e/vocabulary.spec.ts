@@ -577,7 +577,7 @@ for (const width of [320, 390, 1280]) {
     const bank = page.getByRole("group", { name: "Word bank" });
     await bank.getByRole("button").first().press("Enter");
     await page.getByRole("button", { name: "Check answer" }).press("Enter");
-    await expect(page.getByText(/^(Correct|Not quite)$/)).toBeVisible();
+    await expect(page.getByText(/^(Correct|Answer: [A-F])$/)).toBeVisible();
     expect(await fits(page)).toBe(true);
     await page.getByRole("button", { name: /^Easy / }).press("Enter");
     await page

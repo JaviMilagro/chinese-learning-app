@@ -15,23 +15,32 @@ import type { Session } from "./reviewRound";
 const LETTERS = "ABCDEF";
 
 // What checking tells. It takes the focus: the button that was pressed is gone.
-function Result({ card, picked }: { card: Card; picked: Card }) {
+function Result({
+  card,
+  right,
+  answer,
+}: {
+  card: Card;
+  right: boolean;
+  // The letter of the word that fits.
+  answer: string;
+}) {
   const result = useRef<HTMLDivElement>(null);
   useEffect(() => {
     result.current?.focus();
   }, []);
-  const right = picked === card;
   const tone = right ? statusTone.mastered : statusTone.mistake;
   return (
     <div ref={result} tabIndex={-1} className={styles.result}>
       <p>
         <span className={styles.badge} style={toneVariables(tone)}>
-          {right ? "Correct" : "Not quite"}
+          {right ? "Correct" : `Answer: ${answer}`}
         </span>{" "}
         <span lang="zh-CN">{card.word}</span> <strong>{card.pinyin}</strong>
       </p>
-      <p>{card.meanings.join("; ")}</p>
-      <p className={styles.line}>{card.example.pinyin}</p>
+      <p>
+        {card.meanings.join("; ")} · {card.example.pinyin}
+      </p>
       <p className={styles.english}>{card.example.english}</p>
     </div>
   );
@@ -116,17 +125,25 @@ export function ReviewGap({
           <span className={styles.blank}>{shown?.word ?? "？"}</span>
           {card.example.after}
         </p>
-        {checked && picked && <Result card={card} picked={picked} />}
+        {checked && picked && (
+          <Result
+            card={card}
+            right={picked === card}
+            answer={String(LETTERS[bank.options.indexOf(card)])}
+          />
+        )}
       </section>
       {!checked && (
-        <Button
-          disabled={!picked}
-          onClick={(clicks) => {
-            if (clicks < 2) onCheck();
-          }}
-        >
-          Check answer
-        </Button>
+        <div className={styles.foot}>
+          <Button
+            disabled={!picked}
+            onClick={(clicks) => {
+              if (clicks < 2) onCheck();
+            }}
+          >
+            Check answer
+          </Button>
+        </div>
       )}
     </>
   );

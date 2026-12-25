@@ -25,6 +25,8 @@ const row = (word: string) =>
 async function openBrowse(level = 1, path = "/vocabulary?tab=browse") {
   await open(level, path);
   await screen.findByRole("searchbox");
+  // The first rows are drawn first; this waits for the rest.
+  await act(() => Promise.resolve());
 }
 
 test.each([
@@ -34,6 +36,25 @@ test.each([
 ])("HSK %i lists every word up to it", async (level, total) => {
   await openBrowse(level);
   await counts(total);
+});
+
+test("the first rows are drawn first, and the rest follow", async () => {
+  await open(1);
+  await screen.findByRole("tablist");
+  // Rows put into a list already on screen came after its first ones.
+  let followed = 0;
+  const watch = new MutationObserver((records) => {
+    for (const record of records)
+      if (record.target.nodeName === "UL") followed += record.addedNodes.length;
+  });
+  watch.observe(document.body, { childList: true, subtree: true });
+  fireEvent.click(screen.getByRole("tab", { name: "Browse" }));
+  await counts("300 words");
+  await vi.waitFor(() => {
+    expect(document.querySelectorAll("li[data-word]")).toHaveLength(300);
+  });
+  expect(followed).toBe(270);
+  watch.disconnect();
 });
 
 test("a level above the first can be narrowed to its own words", async () => {

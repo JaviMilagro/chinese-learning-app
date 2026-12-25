@@ -4,6 +4,7 @@ import type { Card } from "../../lib/words";
 import { Button } from "../../ui/Button";
 import { useScreenHeading } from "../../ui/focus";
 import { WordRow } from "../../ui/WordRow";
+import { Done } from "./Done";
 import styles from "./learn.module.css";
 
 interface Learned {
@@ -16,9 +17,12 @@ interface Learned {
 export function LearnSummary({
   learned,
   onDone,
+  onReview,
 }: {
   learned: readonly Learned[];
   onDone: () => void;
+  // Given while words wait for review.
+  onReview?: (() => void) | undefined;
 }) {
   const heading = useScreenHeading("Words learned");
   const counted = (known: boolean, label: string, tone: Tone) => {
@@ -36,28 +40,9 @@ export function LearnSummary({
   return (
     <>
       <section className={styles.card}>
-        <div className={styles.done}>
-          <span
-            className={styles.tick}
-            style={toneVariables(statusTone.mastered)}
-          >
-            <svg
-              aria-hidden="true"
-              viewBox="0 0 24 24"
-              className={styles.tickIcon}
-            >
-              <path d="M5 12.5l4.5 4.5L19 7.5" />
-            </svg>
-          </span>
-          <div>
-            <h1 ref={heading} tabIndex={-1} className={styles.title}>
-              Well done!
-            </h1>
-            <p className={styles.english}>
-              {plural(learned.length, "word")} added to your schedule
-            </p>
-          </div>
-        </div>
+        <Done heading={heading}>
+          {plural(learned.length, "word")} added to your schedule
+        </Done>
         <div className={styles.counts}>
           {counted(false, "Added to review", statusTone.learning)}
           {counted(true, "Already know", statusTone.mastered)}
@@ -93,6 +78,16 @@ export function LearnSummary({
       >
         Back to Vocabulary
       </Button>
+      {onReview && (
+        <Button
+          variant="secondary"
+          onClick={(clicks) => {
+            if (clicks < 2) onReview();
+          }}
+        >
+          Review due words
+        </Button>
+      )}
     </>
   );
 }

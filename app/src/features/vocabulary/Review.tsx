@@ -144,22 +144,37 @@ function Round({
           }}
         />
       )}
-      {answered && <RatingBar days={buttonDays(session)} onRate={rate} />}
-      <button
-        type="button"
-        className={styles.end}
-        onClick={(event) => {
-          // Not the second click of a double tap on the last rating.
-          if (event.detail > 1) return;
-          say(null);
-          // With nothing rated there is nothing to sum up.
-          if (rated.length === 0) onLeave();
-          else setEnded(true);
-          scrollTo(0, 0);
-        }}
-      >
-        End session &amp; view summary
-      </button>
+      {/* On a phone at the foot of the screen, after a card however long. */}
+      <div className={styles.foot}>
+        {answered && (
+          <>
+            <p className={styles.asks}>
+              <strong>
+                {gapFill && current.card && bank
+                  ? `Rate ${current.word} (${current.pinyin})`
+                  : "How well did you remember?"}
+              </strong>
+              <span>Sets next review</span>
+            </p>
+            <RatingBar days={buttonDays(session)} onRate={rate} />
+          </>
+        )}
+        <button
+          type="button"
+          className={styles.end}
+          onClick={(event) => {
+            // Not the second click of a double tap on the last rating.
+            if (event.detail > 1) return;
+            say(null);
+            // With nothing rated there is nothing to sum up.
+            if (rated.length === 0) onLeave();
+            else setEnded(true);
+            scrollTo(0, 0);
+          }}
+        >
+          End session &amp; view summary
+        </button>
+      </div>
     </>
   );
 }

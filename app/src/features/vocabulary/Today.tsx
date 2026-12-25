@@ -9,6 +9,7 @@ import type { Card } from "../../lib/words";
 import { Button } from "../../ui/Button";
 import { Loading } from "../../ui/Loading";
 import { dailyWords, learnLabel, progress, topicRange } from "./daily";
+import { Chevron, QuizIcon } from "./icons";
 import { FEWEST, metWords, ROUND } from "./quizRound";
 import { nextDue, reviewWords, waitingLine } from "./reviewRound";
 import styles from "./today.module.css";
@@ -32,15 +33,19 @@ function ReviewCard({
     ? `All caught up for today · Next review ${formatDue(next, now)}`
     : "Your review queue starts tomorrow once you learn your first words.";
   return (
-    <section className={styles.card}>
-      <div className={styles.head}>
-        <div>
-          <h2>Review due words</h2>
-          <p>{waiting.length > 0 ? waitingLine(waiting, now) : none}</p>
+    <section
+      className={`${String(styles.card)} ${waiting.length > 0 ? String(styles.waiting) : ""}`}
+    >
+      <div className={styles.review}>
+        <p className={styles.due}>
+          <strong>{waiting.length}</strong> due
+        </p>
+        <div className={styles.head}>
+          <div>
+            <h2>Review due words</h2>
+            <p>{waiting.length > 0 ? waitingLine(waiting, now) : none}</p>
+          </div>
         </div>
-        {waiting.length > 0 && (
-          <span className={styles.due}>{waiting.length} due</span>
-        )}
       </div>
       {waiting.length > 0 && (
         <Button
@@ -115,6 +120,7 @@ export function Today({
               }}
             >
               {learnLabel(done, first, words.length)}
+              <Chevron />
             </Button>
           </>
         )}
@@ -122,8 +128,14 @@ export function Today({
       {!reviewFirst && review}
       {quiz >= FEWEST && (
         <Link to="/vocabulary/quiz" className={styles.quiz}>
-          <strong>Word quiz · {quiz} words</strong>{" "}
-          <span>Multiple choice · Chinese ↔ English</span>
+          <span className={styles.quizIcon}>
+            <QuizIcon />
+          </span>
+          <span className={styles.quizText}>
+            <strong>Word quiz · {quiz} words</strong>{" "}
+            <span>Multiple choice · Chinese ↔ English</span>
+          </span>
+          <Chevron />
         </Link>
       )}
       <section

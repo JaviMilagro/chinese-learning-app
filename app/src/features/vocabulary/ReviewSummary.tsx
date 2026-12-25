@@ -14,6 +14,7 @@ import { ProgressHeader } from "../../ui/ProgressHeader";
 import { RatingPill } from "../../ui/RatingPill";
 import { WordRow } from "../../ui/WordRow";
 import { dailyWords, learnLabel } from "./daily";
+import { Done } from "./Done";
 import styles from "./review.module.css";
 import type { Session } from "./reviewRound";
 
@@ -51,13 +52,10 @@ export function ReviewSummary({
         />
       </div>
       <section className={styles.card}>
-        <h1 ref={heading} tabIndex={-1} className={styles.title}>
-          Well done!
-        </h1>
-        <p className={styles.english}>
+        <Done heading={heading}>
           {plural(rated.length, `${label} word`)} reviewed · {tomorrow} due
           tomorrow
-        </p>
+        </Done>
         <Disclosure label="Rating breakdown">
           <ul className={styles.tiles}>
             {RATINGS.map((rating) => (

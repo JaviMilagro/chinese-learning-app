@@ -127,6 +127,8 @@ test("a new learner learns five words and sees them", async () => {
       ).toBeInTheDocument();
   }
   expect(new Set(seen).size).toBe(5);
+  // Nothing is due, so the summary does not offer a review.
+  expect(screen.queryByRole("button", { name: "Review due words" })).toBeNull();
   expect(
     screen.getByText("5 words added to your schedule"),
   ).toBeInTheDocument();

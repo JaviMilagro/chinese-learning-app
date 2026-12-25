@@ -37,7 +37,9 @@ test("Today offers the review, and a rated card is stored", async () => {
   const [first, second] = (await due(2)) as [Card, Card];
   await open(1);
   expect(await screen.findByText("2 overdue")).toBeInTheDocument();
-  expect(screen.getByText("2 due")).toBeInTheDocument();
+  expect(
+    screen.getByText("2", { selector: "strong" }).parentElement,
+  ).toHaveTextContent("2 due");
   click("Start review");
   await started();
   expect(heading()).toBe(first.word);
@@ -47,6 +49,7 @@ test("Today offers the review, and a rated card is stored", async () => {
   expect(screen.queryByRole("group", { name: "Rate your answer" })).toBeNull();
   click("Show answer");
   expect(screen.getByText(first.meanings.join("; "))).toBeInTheDocument();
+  expect(screen.getByText("How well did you remember?")).toBeInTheDocument();
   fireEvent.click(rating("Good"));
   expect(heading()).toBe(second.word);
   expect(screen.getByText("2 / 2")).toBeInTheDocument();
@@ -97,7 +100,10 @@ test("the gap-fill shows pinyin at HSK 1 and takes a wrong pick", async () => {
   fireEvent.click(bank.getByText(other.word));
   expect(screen.getByText(/^Picked [A-F]$/)).toBeInTheDocument();
   click("Check answer");
-  expect(screen.getByText("Not quite")).toBeInTheDocument();
+  expect(screen.getByText(/^Answer: [A-F]$/)).toBeInTheDocument();
+  expect(
+    screen.getByText(`Rate ${first.word} (${first.pinyin})`),
+  ).toBeInTheDocument();
   expect(screen.getByText(first.example.english)).toBeInTheDocument();
   fireEvent.click(rating("Hard"));
   // Its place in the bank says it is done.
@@ -118,7 +124,9 @@ test("at HSK 3 nothing says the pinyin or the English", async () => {
   fireEvent.click(screen.getByText(first.word));
   click("Check answer");
   expect(screen.getByText("Correct")).toBeInTheDocument();
-  expect(screen.getByText(first.example.pinyin)).toBeInTheDocument();
+  expect(
+    screen.getByText(first.example.pinyin, { exact: false }),
+  ).toBeInTheDocument();
 });
 
 test("a saved word with no card is a plain flashcard", async () => {
@@ -189,4 +197,20 @@ test("all caught up says when the next one is", async () => {
   expect(
     await screen.findByText(/^All caught up for today · Next review in \d+/),
   ).toBeInTheDocument();
+});
+
+// docs/vocabulary.md 5.2: the Learn summary leads to what is due.
+test("the Learn summary offers the due words; Back then leaves", async () => {
+  // Away from the new words the session teaches.
+  const word = (await wordsOfLevel(1)).at(-1) as Card;
+  shell.server.items(shell.me).set(`word ${word.id}`, row(word));
+  await open(1, "/vocabulary/learn");
+  await screen.findByText("HSK 1 NEW WORDS");
+  for (let i = 1; i <= 5; i++) click(/Add (to review|& finish)/);
+  click("Review due words");
+  await started();
+  expect(heading()).toBe(word.word);
+  // The app was opened in the session this one took the place of.
+  click("Back to Vocabulary");
+  await screen.findByRole("tablist");
 });
