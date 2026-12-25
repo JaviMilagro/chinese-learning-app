@@ -2,11 +2,18 @@
 // (docs/vocabulary.md 5.1 and 7a). The filters are in the address, so that
 // coming back keeps them.
 
-import { useDeferredValue, useEffect, useMemo, useRef, useState } from "react";
+import {
+  memo,
+  useDeferredValue,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
 import { useSearchParams } from "react-router";
-import { useReviewItems } from "../../data/functions";
+import { useReviewItems, type ReviewItem } from "../../data/functions";
 import { audioUrl } from "../../lib/audio";
-import { byId } from "../../lib/levels";
+import { byId, rangeLabel } from "../../lib/levels";
 import { plural } from "../../lib/format";
 import { status } from "../../lib/srs";
 import type { Card } from "../../lib/words";
@@ -20,6 +27,8 @@ import { WordRow } from "../../ui/WordRow";
 import { filterCards, topicsOf } from "./catalog";
 import { useNow } from "./useNow";
 import styles from "./vocabulary.module.css";
+
+const ALL_TOPICS = "All topics";
 
 function Chips({
   label,
@@ -51,6 +60,54 @@ function Chips({
   );
 }
 
+// Drawn again only when what it shows changes: a key press leaves a thousand
+// rows alone until the search has caught up.
+const Rows = memo(function Rows({
+  cards,
+  level,
+  states,
+  now,
+  read,
+}: {
+  cards: readonly Card[];
+  level: number;
+  states: ReadonlyMap<string, ReviewItem>;
+  now: Date;
+  // Until the rows are read, no word can be called new.
+  read: boolean;
+}) {
+  const statusOf = (id: string) => {
+    const item = states.get(id);
+    return item ? status(item, now) : "new";
+  };
+  return (
+    <ul className={styles.list}>
+      {cards.map((card) => (
+        <li key={card.id}>
+          <WordRow
+            word={card.word}
+            pinyin={card.pinyin}
+            meanings={card.meanings}
+            badge={card.level < level && <LevelBadge level={card.level} />}
+            trailing={
+              <>
+                {read && <StatusTag status={statusOf(card.id)} />}
+                {card.audio.word && (
+                  <AudioButton
+                    compact
+                    src={audioUrl(card.audio.word)}
+                    label={`${card.word} ${card.pinyin}`}
+                  />
+                )}
+              </>
+            }
+          />
+        </li>
+      ))}
+    </ul>
+  );
+});
+
 export function Browse({
   level,
   cards,
@@ -70,11 +127,6 @@ export function Browse({
     [items],
   );
 
-  const statusOf = (id: string) => {
-    const item = states.get(id);
-    return item ? status(item, now) : "new";
-  };
-
   const set = (name: string, value: string | null) => {
     setParams(
       (old) => {
@@ -87,10 +139,13 @@ export function Browse({
     );
   };
 
-  const all = level > 1 ? `HSK 1–${String(level)}` : byId(level).label;
+  const all = rangeLabel(level);
   const only = level > 1 && params.get("only") === "level";
-  const scope = only ? cards.filter((card) => card.level === level) : cards;
-  const topics = topicsOf(scope);
+  const scope = useMemo(
+    () => (only ? cards.filter((card) => card.level === level) : cards),
+    [cards, level, only],
+  );
+  const topics = useMemo(() => topicsOf(scope), [scope]);
   const topic = topics.find((t) => t === params.get("topic")) ?? null;
   // A chosen topic may be beyond the edge of its row.
   useEffect(() => {
@@ -106,7 +161,10 @@ export function Browse({
   }, [topic]);
   // Typing stays quick while a long list catches up.
   const deferred = useDeferredValue(query);
-  const found = filterCards(scope, { topic, query: deferred });
+  const found = useMemo(
+    () => filterCards(scope, { topic, query: deferred }),
+    [scope, topic, deferred],
+  );
   const range = only ? byId(level).label : all;
   const example = byId(level).sampleWords[0];
 
@@ -137,10 +195,7 @@ export function Browse({
         )}
         <Chips
           label="Filter by topic"
-          options={[
-            [null, "All topics"],
-            ...topics.map((t) => [t, t] as const),
-          ]}
+          options={[[null, ALL_TOPICS], ...topics.map((t) => [t, t] as const)]}
           value={topic}
           onPick={(value) => {
             set("topic", value);
@@ -149,7 +204,7 @@ export function Browse({
       </div>
       <div className={styles.listHead}>
         <h2>
-          {range} · {topic ?? "All topics"}
+          {range} · {topic ?? ALL_TOPICS}
         </h2>
         <span role="status">{plural(found.length, "word")}</span>
       </div>
@@ -178,30 +233,13 @@ export function Browse({
           ), pinyin or an English meaning.
         </EmptyState>
       ) : (
-        <ul className={styles.list}>
-          {found.map((card) => (
-            <li key={card.id}>
-              <WordRow
-                word={card.word}
-                pinyin={card.pinyin}
-                meanings={card.meanings}
-                badge={card.level < level && <LevelBadge level={card.level} />}
-                trailing={
-                  <>
-                    {items && <StatusTag status={statusOf(card.id)} />}
-                    {card.audio.word && (
-                      <AudioButton
-                        compact
-                        src={audioUrl(card.audio.word)}
-                        label={`${card.word} ${card.pinyin}`}
-                      />
-                    )}
-                  </>
-                }
-              />
-            </li>
-          ))}
-        </ul>
+        <Rows
+          cards={found}
+          level={level}
+          states={states}
+          now={now}
+          read={items !== undefined}
+        />
       )}
     </>
   );

@@ -3,16 +3,18 @@
 import { matches, searchKey } from "../../lib/pinyin";
 import type { Card } from "../../lib/words";
 
-// docs/vocabulary.md 3.2: the order of the official topics.
-const TOPICS: readonly Card["topic"][] = [
-  "Basic Info",
-  "Daily Life",
-  "Education",
-  "Workplace",
-  "Nature & Environment",
-  "Contemporary Society",
-  "Culture & Traditions",
-];
+// docs/vocabulary.md 3.1 and 3.2: the official topics, in their order. A topic
+// of the content that is missing here does not compile.
+const TOPIC_ORDER: Record<Card["topic"], true> = {
+  "Basic Info": true,
+  "Daily Life": true,
+  Education: true,
+  Workplace: true,
+  "Nature & Environment": true,
+  "Contemporary Society": true,
+  "Culture & Traditions": true,
+};
+const TOPICS = Object.keys(TOPIC_ORDER) as Card["topic"][];
 
 // docs/vocabulary.md 7a: vocabulary builds up. The level's own words come
 // first, then each level below it, all in the order of introduction.
@@ -37,7 +39,12 @@ const alternatives = (meaning: string) =>
 // prototype: the hanzi or a whole meaning; the whole pinyin; the start of
 // either, or a whole word of a meaning; anywhere inside.
 function ranker(query: string) {
-  const text = query.normalize("NFKC").trim().toLowerCase();
+  // As matches() reads it: a space between two hanzi is not part of a word.
+  const text = query
+    .normalize("NFKC")
+    .trim()
+    .toLowerCase()
+    .replace(/(?<=\p{Script=Han})\s+(?=\p{Script=Han})/gu, "");
   const bare = text.replace(/^to /, "");
   const [typed = ""] = searchKey({ pinyin: text });
   const escaped = text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");

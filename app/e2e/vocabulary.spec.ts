@@ -152,3 +152,11 @@ test("a chosen topic is in view, and shows in forced colours", async ({
       .evaluate((chip) => getComputedStyle(chip).backgroundColor);
   expect(await fill("Culture & Traditions")).not.toBe(await fill("All topics"));
 });
+
+// docs/code-standards.md: a finger needs 44 px.
+test("the chips are tall enough to touch", async ({ page }) => {
+  await signedIn(page, 2);
+  await page.goto("/vocabulary");
+  const chip = page.getByRole("button", { name: "All topics" });
+  expect((await chip.boundingBox())?.height).toBeGreaterThanOrEqual(44);
+});
