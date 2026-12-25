@@ -7,7 +7,8 @@ How agents build the real app (`app/`, `server/`, `supabase/`) from the specs an
 | Phase | State | Evidence |
 |---|---|---|
 | 1. Contracts | Done, 24 Dec 2026 | Schema test: 55 checks pass on plain Postgres 16. `passrule.py --check`, `dc_check.py`, `vocab_build.py --check` and the vocabulary validator's tests pass |
-| 2. Foundation | In progress | CI runs on every pull request (#3) |
+| 2. Foundation | Done, 25 Dec 2026 | CI is green on `main` (`web`, `data`, `database`, `server`) and required for every merge. On the real Supabase project (Frankfurt, free plan) `supabase/check_project.py` ends with `ALL PASSED`, and the owner signed in with a real email link and loaded the HSK 1 words |
+| 3. Pilot | In progress | – |
 
 ## Agents
 
@@ -36,7 +37,7 @@ The simplicity reviewer (`docs/simplicity.md`) runs once per phase.
 |---|---|---|
 | 1. Contracts | 0 | The specs agree with each other and with `docs/contracts/`, and the schema passes its test |
 | 2. Foundation | 1, 2, 3 | CI is green; a test user can sign in and load the HSK 1 words |
-| 3. Pilot | 4 | Vocabulary works end to end, online and offline. The contracts are corrected with what it taught us |
+| 3. Pilot | 4; App core adds offline use of the app and the designed Home | Vocabulary works end to end, online and offline. The contracts are corrected with what it taught us |
 | 4. First wave | 5, 6, 7, 8; Content writes the quiz and exam items | Each section passes its gate |
 | 5. Second wave | 9, 10, then 11 | Each section passes its gate |
 | 6. Hardening | 0, R1, R2, owners fix | Flows across sections, offline use, privacy and running costs are checked |
@@ -49,6 +50,7 @@ The simplicity reviewer (`docs/simplicity.md`) runs once per phase.
 | Phase 4 content | A budget for recording the mock audio |
 | Phase 5 | An Anthropic API key and an ElevenLabs plan, with a budget for both |
 | Release | A Google sign-in client. Until then the app is tested with email links |
+| Release | An email sender of our own. Supabase's built-in one writes only to members of its organization, and its email cannot be changed. The mail filter case in `docs/account.md` needs one too |
 
 ## Rules
 
@@ -107,3 +109,4 @@ Content still to be made, in the order the sections need it: quiz items; complet
 | Slow audio is the normal clip at 0.75× | `listening.md` §7.5 |
 | 6 seconds between the two plays in exam conditions | `listening.md` §9 |
 | Content data stores no derivable display text, names every picture `image` and every recording path without "id"; HSK 7–9 has no mini mock | `content.md`, `test-me.md` §2.2 |
+| App core takes part in the pilot: the app opens offline, and Home gets its design. Signing out and the refused changes stay on Home until Account exists | Phases, above |

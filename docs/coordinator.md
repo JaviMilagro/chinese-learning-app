@@ -2,8 +2,6 @@
 
 Standing instructions for the agent or bot that runs the build in `docs/build-plan.md`. The product owner (below: the owner) wrote or approved them, so following them needs no further "go".
 
-**Stop point: the end of phase 2.** Report there and wait for the owner's ok before phase 3. When the owner lifts it, delete this paragraph.
-
 ## Role
 
 - Read this file and `docs/build-plan.md` at the start of every run. The Progress table there is the only record of where the build is; do not rely on memory.
