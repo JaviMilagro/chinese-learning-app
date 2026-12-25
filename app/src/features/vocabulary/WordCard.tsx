@@ -1,6 +1,5 @@
 // The card a word is met on (docs/vocabulary.md 5.2).
 
-import { useEffect } from "react";
 import { audioUrl } from "../../lib/audio";
 import { byId } from "../../lib/levels";
 import {
@@ -41,11 +40,6 @@ function callouts(card: Card) {
 
 export function WordCard({ card }: { card: Card }) {
   const heading = useScreenHeading(`${card.word} ${card.pinyin}`);
-  // A card opens at its top, however far down the list was: after the
-  // heading's focus, which may have scrolled to the word.
-  useEffect(() => {
-    scrollTo(0, 0);
-  }, []);
   const { badge, notes } = callouts(card);
   const { before, after, pinyin, english } = card.example;
   const name = `${card.word} ${card.pinyin}`;

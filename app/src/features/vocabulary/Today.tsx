@@ -61,7 +61,12 @@ export function Today({
                 </li>
               ))}
             </ul>
-            <Button onClick={() => void navigate("/vocabulary/learn")}>
+            <Button
+              onClick={(clicks) => {
+                // A second click would open the session twice.
+                if (clicks < 2) void navigate("/vocabulary/learn");
+              }}
+            >
               {label}
             </Button>
           </>

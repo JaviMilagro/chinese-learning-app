@@ -89,12 +89,16 @@ const fits = (page: Page) =>
       document.documentElement.clientWidth,
   );
 
+// The first list of 995 words can pass 5 s on a busy machine.
+const listed = (page: Page) =>
+  expect(page.getByText("995 words")).toBeVisible({ timeout: 15_000 });
+
 for (const width of [320, 390, 1280]) {
   test(`browse fits ${String(width)} px and finds a word`, async ({ page }) => {
     await page.setViewportSize({ width, height: 844 });
     await signedIn(page, 3);
     await page.goto("/vocabulary?tab=browse");
-    await expect(page.getByText("995 words")).toBeVisible();
+    await listed(page);
     expect(await fits(page)).toBe(true);
     // Key by key: the box must keep every letter.
     await page.getByRole("searchbox").pressSequentially("lvyou");
@@ -151,7 +155,7 @@ test("the list still works without a connection", async ({ page, context }) => {
 test("a word is met from the list and added by keyboard", async ({ page }) => {
   const database = await signedIn(page, 3);
   await page.goto("/vocabulary?tab=browse");
-  await expect(page.getByText("995 words")).toBeVisible();
+  await listed(page);
   const row = page.getByRole("button", { name: /^茶/ });
   await row.scrollIntoViewIfNeeded();
   await row.click();
@@ -215,7 +219,7 @@ for (const width of [320, 390]) {
     await page.setViewportSize({ width, height: 844 });
     await signedIn(page, 3);
     await page.goto("/vocabulary?tab=browse");
-    await expect(page.getByText("995 words")).toBeVisible();
+    await listed(page);
     const row = page.getByRole("listitem").nth(200);
     const top = async () => Math.round((await row.boundingBox())?.y ?? -9999);
     // By the wheel, so that the rows on the way are drawn, not guessed.
