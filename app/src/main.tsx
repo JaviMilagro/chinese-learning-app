@@ -13,6 +13,14 @@ if (!root) throw new Error("index.html has no #root element");
 if (settingProblems().length === 0) followSession(createSupabase());
 writeTheme(document.documentElement);
 
+// docs/contracts/app.md, Offline start: only the build has a service worker.
+// After the page has loaded, so that storing the app does not slow the start.
+// A browser that refuses it, as some private windows do, works online as ever.
+if (import.meta.env.PROD && "serviceWorker" in navigator)
+  addEventListener("load", () => {
+    void navigator.serviceWorker.register("/sw.js").catch(() => undefined);
+  });
+
 createRoot(root).render(
   <StrictMode>
     <App />
