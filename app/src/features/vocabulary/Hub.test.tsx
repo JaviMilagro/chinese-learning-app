@@ -1,16 +1,14 @@
 // The Vocabulary hub: docs/vocabulary.md 5.1 and 7a, docs/contracts/app.md.
 
 import { act, fireEvent, render, screen } from "@testing-library/react";
-import { BrowserRouter, useRoutes } from "react-router";
+import { BrowserRouter } from "react-router";
 import { expect, test, vi } from "vitest";
 import { signIn } from "../../data/fake-supabase";
-import { onboarded, setUpShell } from "../../data/test-shell";
+import { onboarded } from "../../data/test-shell";
 import * as words from "../../lib/words";
 import { filterCards, inBrowseOrder, topicsOf } from "./catalog";
-import { vocabularyRoutes } from "./routes";
+import { blank, open, Screens, shell } from "./testing";
 
-const shell = setUpShell("vocabulary");
-const Screens = () => useRoutes(vocabularyRoutes);
 const click = (name: string | RegExp) => {
   fireEvent.click(screen.getByRole("button", { name }));
 };
@@ -26,15 +24,8 @@ const counts = (text: string) =>
 const row = (word: string) =>
   screen.getByText(word, { selector: "span" }).closest("li");
 
-async function open(level = 1, path = "/vocabulary") {
-  shell.server.profiles.set(shell.me, { ...onboarded(), hsk_level: level });
-  await signIn(shell.client, shell.me);
-  history.replaceState(null, "", path);
-  render(
-    <BrowserRouter>
-      <Screens />
-    </BrowserRouter>,
-  );
+async function openBrowse(level = 1, path = "/vocabulary") {
+  await open(level, path);
   await screen.findByRole("searchbox");
 }
 
@@ -43,12 +34,12 @@ test.each([
   [2, "497 words"],
   [3, "995 words"],
 ])("HSK %i lists every word up to it", async (level, total) => {
-  await open(level);
+  await openBrowse(level);
   await counts(total);
 });
 
 test("a level above the first can be narrowed to its own words", async () => {
-  await open(2);
+  await openBrowse(2);
   expect(screen.getAllByText("HSK 1").length).toBeGreaterThan(0);
   click("HSK 2 only");
   await counts("197 words");
@@ -58,14 +49,14 @@ test("a level above the first can be narrowed to its own words", async () => {
 });
 
 test("HSK 1 has no level filter", async () => {
-  await open(1);
+  await openBrowse(1);
   expect(
     screen.queryByRole("group", { name: "Filter by level" }),
   ).not.toBeInTheDocument();
 });
 
 test("search and topics narrow the list and stay in the address", async () => {
-  await open(1);
+  await openBrowse(1);
   search("pengyou");
   await counts("4 words");
   expect(row("朋友")).toBeInTheDocument();
@@ -78,7 +69,7 @@ test("search and topics narrow the list and stay in the address", async () => {
 });
 
 test("an address brings its filters", async () => {
-  await open(1, "/vocabulary?topic=Workplace");
+  await openBrowse(1, "/vocabulary?topic=Workplace");
   await counts("9 words");
 });
 
@@ -90,33 +81,15 @@ test("each word shows its status", async () => {
     interval_days: 30,
     due_at: "2126-01-01T00:00:00+00:00",
   });
-  await open(1);
+  await openBrowse(1);
   await vi.waitFor(() => {
     expect(row("的")).toHaveTextContent("Mastered");
   });
   expect(row("了")).toHaveTextContent("New");
 });
 
-const blank = (item_key: string) => ({
-  kind: "word" as const,
-  item_key,
-  level: 1,
-  source: "level" as const,
-  saved_at: null,
-  saved_at_level: null,
-  snapshot: null,
-  started_at: null,
-  reps: 0,
-  interval_days: 0,
-  ease: 2.5,
-  lapses: 0,
-  last_rating: null,
-  last_reviewed_at: null,
-  due_at: null,
-});
-
 test("picking a level changes the list; a locked one says why", async () => {
-  await open(1);
+  await openBrowse(1);
   Object.assign(shell.server.profiles.get(shell.me) ?? {}, {
     highest_unlocked_level: 2,
   });
@@ -151,7 +124,7 @@ test("words that cannot be loaded are said", async () => {
 });
 
 test("the page is named and each word can be played", async () => {
-  await open(1);
+  await openBrowse(1);
   expect(document.title).toBe("Vocabulary · Learn Chinese");
   expect(document.activeElement).toBe(
     screen.getByRole("heading", { level: 1 }),
@@ -162,7 +135,7 @@ test("the page is named and each word can be played", async () => {
 });
 
 test("back leads Home", async () => {
-  await open();
+  await openBrowse();
   click("Back to Home");
   expect(location.pathname).toBe("/");
 });

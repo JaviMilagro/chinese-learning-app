@@ -48,9 +48,13 @@ async function signedIn(page: Page, level: number) {
   await page.addInitScript((kept) => {
     localStorage.setItem("chinese-learning-app.auth", kept);
   }, JSON.stringify(session));
-  // Levels the database was told of. Playwright answers a routed request even
+  // What the database was told. Playwright answers a routed request even
   // when the page is offline, so the stand-in refuses those itself.
-  const database = { offline: false, levels: [] as number[] };
+  const database = {
+    offline: false,
+    levels: [] as number[],
+    words: [] as string[],
+  };
   await page.route(`${DATABASE}/**`, async (route) => {
     if (database.offline) {
       await route.abort("internetdisconnected");
@@ -64,6 +68,12 @@ async function signedIn(page: Page, level: number) {
       ).p_level;
       database.levels.push(profile.hsk_level);
       await route.fulfill({ status: 204 });
+    } else if (pathname.endsWith("/rpc/put_reviews")) {
+      const sent = request.postDataJSON() as {
+        p_items: { item_key: string }[];
+      };
+      database.words.push(...sent.p_items.map((item) => item.item_key));
+      await route.fulfill({ json: sent.p_items.length });
     } else
       await route.fulfill({
         json: pathname.endsWith("/profiles") ? [profile] : [],
@@ -136,4 +146,25 @@ test("the list still works without a connection", async ({ page, context }) => {
   database.offline = false;
   await context.setOffline(false);
   await expect.poll(() => database.levels).toEqual([1]);
+});
+
+test("a word is met from the list and added by keyboard", async ({ page }) => {
+  const database = await signedIn(page, 3);
+  await page.goto("/vocabulary");
+  await expect(page.getByText("995 words")).toBeVisible();
+  const row = page.getByRole("button", { name: /^茶/ });
+  await row.scrollIntoViewIfNeeded();
+  await row.click();
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("茶");
+  expect(await fits(page)).toBe(true);
+  await page.goBack();
+  // Back where the list was left.
+  await expect(row).toBeInViewport();
+  await row.click();
+  await page.getByRole("button", { name: /Add & finish/ }).focus();
+  await page.keyboard.press("Enter");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText(
+    "Well done!",
+  );
+  await expect.poll(() => database.words).toEqual(["茶|chá"]);
 });

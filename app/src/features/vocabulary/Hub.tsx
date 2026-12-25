@@ -6,21 +6,10 @@ import { lockHint } from "../../lib/format";
 import { useMessage } from "../../ui/focus";
 import { LevelPicker } from "../../ui/LevelPicker";
 import { Loading } from "../../ui/Loading";
-import { Reload, useStale } from "../../ui/Reload";
 import { ScreenHeader } from "../../ui/ScreenHeader";
 import { SectionBackground } from "../../ui/SectionBackground";
 import { Browse } from "./Browse";
-import { useCards } from "./useCards";
-
-function Words({ level }: { level: number }) {
-  const cards = useCards(level);
-  // The app already asks for a reload when a part of it is gone: once is enough.
-  const stale = useStale();
-  if (cards === undefined) return <Loading />;
-  if (cards === "failed")
-    return stale ? null : <Reload>The words could not be loaded.</Reload>;
-  return <Browse level={level} cards={cards} />;
-}
+import { WithCards } from "./WithCards";
 
 export function Hub() {
   const profile = useProfile();
@@ -60,7 +49,9 @@ export function Hub() {
       {/* The guard sends away anyone without a level. */}
       {level ? (
         // Not the bare number: useMessage keys its notice by one.
-        <Words key={`HSK ${String(level)}`} level={level} />
+        <WithCards key={`HSK ${String(level)}`} level={level}>
+          {(cards) => <Browse level={level} cards={cards} />}
+        </WithCards>
       ) : (
         <Loading />
       )}

@@ -2,8 +2,14 @@
 // (docs/vocabulary.md 5.1 and 7a). The filters are in the address, so that
 // coming back keeps them.
 
-import { useDeferredValue, useMemo, useState } from "react";
-import { useSearchParams } from "react-router";
+import { useDeferredValue, useEffect, useMemo, useState } from "react";
+import {
+  NavigationType,
+  useLocation,
+  useNavigate,
+  useNavigationType,
+  useSearchParams,
+} from "react-router";
 import { useReviewItems } from "../../data/functions";
 import { audioUrl } from "../../lib/audio";
 import { byId } from "../../lib/levels";
@@ -19,6 +25,12 @@ import { StatusTag } from "../../ui/StatusTag";
 import { WordRow } from "../../ui/WordRow";
 import { filterCards, topicsOf } from "./catalog";
 import styles from "./vocabulary.module.css";
+
+// docs/vocabulary.md 9.3: a word forgotten this often is pointed out.
+const TRICKY_LAPSES = 6;
+
+// How far down each visit of the list was left, to go back there.
+const leftAt = new Map<string, number>();
 
 function Chips({
   label,
@@ -68,6 +80,17 @@ export function Browse({
     [items],
   );
 
+  const navigate = useNavigate();
+  const { key } = useLocation();
+  const action = useNavigationType();
+  // After the header's focus, which scrolls to the top.
+  useEffect(() => {
+    if (action === NavigationType.Pop) scrollTo(0, leftAt.get(key) ?? 0);
+  }, [action, key]);
+  const open = (id: string) => {
+    leftAt.set(key, scrollY);
+    void navigate(`/vocabulary/learn?word=${encodeURIComponent(id)}`);
+  };
   const statusOf = (id: string) => {
     const item = states.get(id);
     return item ? status(item, now) : "new";
@@ -166,8 +189,14 @@ export function Browse({
                 pinyin={card.pinyin}
                 meanings={card.meanings}
                 badge={card.level < level && <LevelBadge level={card.level} />}
+                onOpen={() => {
+                  open(card.id);
+                }}
                 trailing={
                   <>
+                    {(states.get(card.id)?.lapses ?? 0) >= TRICKY_LAPSES && (
+                      <span className={styles.tricky}>Tricky word</span>
+                    )}
                     {items && <StatusTag status={statusOf(card.id)} />}
                     {card.audio.word && (
                       <AudioButton

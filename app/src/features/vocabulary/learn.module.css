@@ -1,0 +1,199 @@
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 16px;
+  border-radius: var(--radius-card);
+  background: var(--card);
+  box-shadow: var(--shadow-card);
+  overflow-wrap: anywhere;
+}
+
+.card p,
+.title {
+  margin: 0;
+}
+
+.meta {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--secondary-text);
+}
+
+.badge {
+  padding: 4px 9px;
+  border-radius: var(--radius-small);
+  background: color-mix(in srgb, var(--accent) 8%, var(--card));
+  color: var(--accent-text);
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.head {
+  text-align: center;
+}
+
+.title {
+  font-family: var(--font-title);
+  font-size: 22px;
+  text-align: center;
+}
+
+.word {
+  margin: 0;
+  font-family: var(--font-chinese);
+  font-size: 48px;
+  font-weight: 500;
+  line-height: 1.2;
+}
+
+/* The headings take the focus so that they are read; they are not controls. */
+.word:focus-visible,
+.title:focus-visible {
+  outline: none;
+}
+
+/* docs/vocabulary.md 9.6: a long word is smaller. */
+.word[data-long="true"] {
+  font-size: 36px;
+}
+
+.card .pinyin {
+  font-size: 19px;
+  font-weight: 600;
+  color: var(--accent-text);
+}
+
+.meaning {
+  font-family: var(--font-title);
+  font-size: 20px;
+  font-weight: 600;
+}
+
+.card .note {
+  padding: 8px 11px;
+  border-radius: var(--radius-control);
+  background: color-mix(in srgb, var(--accent) 8%, var(--card));
+  font-size: 12px;
+  line-height: 1.4;
+}
+
+.listen {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+}
+
+.parts {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 12px;
+}
+
+.parts li {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+
+.parts li > span:first-child {
+  font-family: var(--font-chinese);
+  font-size: 23px;
+}
+
+.parts strong {
+  display: block;
+  color: var(--accent-text);
+}
+
+.example {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding-top: 8px;
+  border-top: 1px solid var(--line);
+}
+
+.exampleHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.exampleHead h2 {
+  margin: 0;
+  font-size: 11px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--secondary-text);
+}
+
+.sentence {
+  font-family: var(--font-chinese);
+  font-size: 16.5px;
+}
+
+.sentence strong {
+  color: var(--accent-text);
+}
+
+.sentencePinyin {
+  font-size: 12.5px;
+  font-weight: 500;
+  color: var(--accent-text);
+}
+
+.english {
+  font-size: 12.5px;
+  color: var(--secondary-text);
+  text-align: center;
+}
+
+.example .english {
+  text-align: left;
+}
+
+.rows {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.footer {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: auto;
+}
+
+.footer > button {
+  flex: 1 1 130px;
+}
+
+.schedule {
+  flex-basis: 100%;
+  margin: 0;
+  font-size: 13px;
+  font-weight: 600;
+  text-align: center;
+}
+
+.when {
+  display: block;
+  font-size: 11px;
+  font-weight: 500;
+}
