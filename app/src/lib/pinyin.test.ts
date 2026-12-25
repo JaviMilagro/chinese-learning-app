@@ -7,6 +7,8 @@ import words5 from "../../../data/hsk/2025/hsk5.json";
 import words6 from "../../../data/hsk/2025/hsk6.json";
 import words7 from "../../../data/hsk/2025/hsk7-9.json";
 import cards1 from "../../../data/content/words/hsk1.json";
+import cards2 from "../../../data/content/words/hsk2.json";
+import cards3 from "../../../data/content/words/hsk3.json";
 import { matches, ranking, searchKey, toneless } from "./pinyin";
 
 const all = [words1, words2, words3, words4, words5, words6, words7].flat();
@@ -141,10 +143,28 @@ describe("matches, on the words of data/hsk/2025", () => {
     expect(matches(query, word("朋友"))).toBe(true);
   });
 
+  test.each([
+    ["'-ing'", "-ing"],
+    ["‘’s’", "'s"],
+    ["- -er", "-er"],
+  ])("an ending keeps its mark inside other marks: %j", (query, ending) => {
+    const suffix = { ...word("女"), meanings: [`ends in ${ending}`] };
+    expect(matches(query, suffix)).toBe(true);
+    expect(matches(query, word("是"))).toBe(false);
+  });
+
+  test("a word that only begins as an ending does is read as a word", () => {
+    const she = { ...yilu, meanings: ["she"] };
+    expect(matches("'she'", she)).toBe(true);
+  });
+
+  // The hyphen endings only: "'s" is the one apostrophe ending.
   test("every ending the meanings write keeps its mark", () => {
-    const written = [...all, ...cards1].flatMap(
-      (w) => w.meanings.join(" ").match(/(?<![\p{L}\p{N}])-[a-z]+/gu) ?? [],
-    );
+    const cards = [...cards1, ...cards2, ...cards3];
+    const written = [
+      ...all.flatMap((w) => w.meanings),
+      ...cards.flatMap((card) => [...card.meanings, card.gloss]),
+    ].flatMap((m) => m.match(/(?<![\p{L}\p{N}])-[a-z]+/gu) ?? []);
     expect(written).toContain("-ing");
     // With the mark taken off, "-er" would find 二 èr, and so on.
     for (const ending of new Set(written)) {
@@ -171,6 +191,7 @@ describe("matches, on the words of data/hsk/2025", () => {
   });
 });
 
+// docs/vocabulary.md 5.1: how results are ordered.
 describe("ranking", () => {
   const of = (hanzi: string, pinyin: string, ...meanings: string[]) => ({
     word: hanzi,
@@ -201,6 +222,17 @@ describe("ranking", () => {
     expect(ranking("pen")(friend)).toBe(2);
     expect(ranking("you")(friend)).toBe(3);
   });
+
+  test("a slash separates senses", () => {
+    expect(ranking("she")(of("甲", "jiǎ", "he/she"))).toBe(0);
+  });
+
+  test.each(["a(b", "sb (formal", "a[b", "a+*b"])(
+    "the signs of %j are only text",
+    (query) => {
+      expect(ranking(query)(go)).toBe(3);
+    },
+  );
 
   test("a whole word of a meaning beats a part of one", () => {
     const phrase = of("甲", "jiǎ", "the first one");
