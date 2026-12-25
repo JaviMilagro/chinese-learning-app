@@ -43,7 +43,9 @@ export function reviewWords(
     return at === -1 ? first.length : at;
   };
   return items
-    .filter((item) => within(item, level) && (isNew(item) || isDue(item.dueAt, now)))
+    .filter(
+      (item) => within(item, level) && (isNew(item) || isDue(item.dueAt, now)),
+    )
     .toSorted(
       (a, b) =>
         place(a) - place(b) ||
