@@ -1,6 +1,11 @@
 {
   // showcase.html is a development page, so the build does not name its script.
-  "entry": ["src/main.tsx", "src/showcase/main.tsx"],
+  "entry": [
+    "src/main.tsx",
+    "src/showcase/main.tsx",
+    "sw/worker.js",
+    "sw/off.js",
+  ],
   // Imported by url() in src/ui/base.css, which knip does not read.
   "ignoreDependencies": ["@fontsource/ma-shan-zheng"],
 }
