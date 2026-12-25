@@ -84,7 +84,8 @@ function indexed(word: SearchableWord) {
 // What was typed, as the search and its ranking both read it. `pinyin` is
 // empty when the query cannot be pinyin.
 function readQuery(query: string) {
-  const typed = fold(query.slice(0, QUERY_LENGTH)).trim().replace(QUOTED, "$1");
+  const start = query.trim().slice(0, QUERY_LENGTH);
+  const typed = fold(start).trim().replace(QUOTED, "$1");
   const text = trimmed(typed).replace(BETWEEN_HANZI, "");
   // No pinyin begins with a mark.
   const pinyin = /^['-]/.test(text)
