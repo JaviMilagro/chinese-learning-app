@@ -134,7 +134,7 @@ test("a word forgotten five times is not yet pointed out", async () => {
     started_at: "2026-01-01T00:00:00+00:00",
     lapses: 5,
   });
-  await open(1, "/vocabulary?q=pengyou");
+  await open(1, "/vocabulary?tab=browse&q=pengyou");
   await screen.findByText("Learning");
   expect(screen.queryByText("Tricky word")).not.toBeInTheDocument();
 });

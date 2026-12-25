@@ -194,7 +194,7 @@ const chips = () =>
 
 // docs/vocabulary.md 3.1, 3.2 and 7a.
 test("the topics are the official ones, in order, of the words shown", async () => {
-  await open(3);
+  await open(3, "/vocabulary?tab=browse");
   await counts("995 words");
   expect(chips()).toEqual([
     "All topics",
@@ -214,7 +214,7 @@ test("the topics are the official ones, in order, of the words shown", async () 
 
 // docs/vocabulary.md 7a: a badge says that a word is of a lower level.
 test("only words of a lower level carry one, and the chips say which is on", async () => {
-  await open(2);
+  await open(2, "/vocabulary?tab=browse");
   await counts("497 words");
   expect(screen.queryByText("HSK 2", { selector: "li *" })).toBeNull();
   const on = screen.getByRole("button", { name: "HSK 1–2" });
@@ -225,7 +225,7 @@ test("only words of a lower level carry one, and the chips say which is on", asy
 
 // docs/vocabulary.md 9.2, and the address that holds the search.
 test("a search in the address is shown, and an empty result says what to try", async () => {
-  await open(1, "/vocabulary?q=zzz");
+  await open(1, "/vocabulary?tab=browse&q=zzz");
   expect(await screen.findByRole("searchbox")).toHaveValue("zzz");
   expect(screen.getByText("No words found")).toBeInTheDocument();
   expect(screen.getByText("你好")).toHaveAttribute("lang", "zh-CN");
@@ -238,7 +238,7 @@ test("a search in the address is shown, and an empty result says what to try", a
 
 test("no word is called new before the rows are read", async () => {
   vi.spyOn(data, "useReviewItems").mockReturnValue(undefined);
-  await open(1);
+  await open(1, "/vocabulary?tab=browse");
   await counts("300 words");
   expect(screen.queryByText("New")).not.toBeInTheDocument();
 });

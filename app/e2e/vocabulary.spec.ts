@@ -204,7 +204,7 @@ for (const width of [320, 390]) {
   }) => {
     await page.setViewportSize({ width, height: 844 });
     await signedIn(page, 3);
-    await page.goto("/vocabulary");
+    await page.goto("/vocabulary?tab=browse");
     await expect(page.getByText("995 words")).toBeVisible();
     const row = page.getByRole("listitem").nth(200);
     const top = async () => Math.round((await row.boundingBox())?.y ?? -9999);
@@ -268,7 +268,7 @@ test("the card at 320 px with doubled text: the buttons stack", async ({
 // docs/code-standards.md: a finger needs 44 px.
 test("the chips are tall enough to touch", async ({ page }) => {
   await signedIn(page, 2);
-  await page.goto("/vocabulary");
+  await page.goto("/vocabulary?tab=browse");
   const chip = page.getByRole("button", { name: "All topics" });
   expect((await chip.boundingBox())?.height).toBeGreaterThanOrEqual(44);
 });
@@ -293,7 +293,7 @@ for (const [word, size] of [
 test("a card opens at its top", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 568 });
   await signedIn(page, 3);
-  await page.goto("/vocabulary");
+  await page.goto("/vocabulary?tab=browse");
   const row = page.getByRole("button", { name: /^茶/ });
   await row.scrollIntoViewIfNeeded();
   await row.click();
@@ -307,7 +307,7 @@ test("back from a card opened by its address is not undone", async ({
   await page.goto("/");
   await page.goto("/vocabulary/learn?word=%E8%8C%B6%7Cch%C3%A1");
   await page.getByRole("button", { name: "Back to Vocabulary" }).click();
-  await expect(page.getByRole("searchbox")).toBeVisible();
+  await expect(page.getByRole("tablist")).toBeVisible();
   await page.goBack();
   await expect(page).not.toHaveURL(/learn/);
 });
