@@ -225,9 +225,15 @@ a.tile:hover {
   stroke-width: 2.8;
 }
 
-/* Text too large for two tiles side by side: one under another, with the orb
-   in its own place after them and no drawings. */
-@container (max-width: 14em) {
+/* Where two tiles side by side would break a name in two: one under another,
+   with the orb in its own place after them and no drawings. The names grow
+   with the screen, so the wider it is the more room they need: each step is a
+   width of this box and the size of its text below which a name breaks. */
+@container (max-width: 17.4em) or
+  ((min-width: 292px) and (max-width: 18em)) or
+  ((min-width: 298px) and (max-width: 18.6em)) or
+  ((min-width: 320px) and (max-width: 19.9em)) or
+  ((min-width: 350px) and (max-width: 20.6em)) {
   .tiles {
     grid-template-columns: minmax(0, 1fr);
     grid-template-rows: none;

@@ -21,9 +21,13 @@
   min-width: 0;
 }
 
-/* One line: a long name is cut, and what is said around it stays. */
+/* One line, and a long name is cut. Where that would leave the name less than
+   a few letters, what follows it goes under. */
 .greeting {
   display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  min-height: 1lh;
   margin: 0;
   white-space: pre;
   font-size: 13px;
@@ -32,6 +36,9 @@
 }
 
 .name {
+  flex: 1 1 4em;
+  min-width: 0;
+  max-width: max-content;
   overflow: hidden;
   text-overflow: ellipsis;
 }
