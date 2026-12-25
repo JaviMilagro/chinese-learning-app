@@ -7,7 +7,9 @@ import words5 from "../../../data/hsk/2025/hsk5.json";
 import words6 from "../../../data/hsk/2025/hsk6.json";
 import words7 from "../../../data/hsk/2025/hsk7-9.json";
 import cards1 from "../../../data/content/words/hsk1.json";
-import { matches, searchKey, toneless } from "./pinyin";
+import cards2 from "../../../data/content/words/hsk2.json";
+import cards3 from "../../../data/content/words/hsk3.json";
+import { matches, ranking, searchKey, toneless } from "./pinyin";
 
 const all = [words1, words2, words3, words4, words5, words6, words7].flat();
 // The doc's example, which is not in the 2025 lists.
@@ -128,21 +130,146 @@ describe("matches, on the words of data/hsk/2025", () => {
     }
   });
 
+  test.each([
+    "'pengyou'",
+    "‘朋友’",
+    "“‘pengyou’”。",
+    "- péngyou",
+    "-pengyou",
+    "’pengyou",
+    "-friend",
+    "- “friend”",
+  ])("a mark in front that means nothing is taken off: %j", (query) => {
+    expect(matches(query, word("朋友"))).toBe(true);
+  });
+
+  test.each([
+    ["'-ing'", "-ing"],
+    ["‘’s’", "'s"],
+    ["- -er", "-er"],
+  ])("an ending keeps its mark inside other marks: %j", (query, ending) => {
+    const suffix = { ...word("女"), meanings: [`ends in ${ending}`] };
+    expect(matches(query, suffix)).toBe(true);
+    expect(matches(query, word("是"))).toBe(false);
+  });
+
+  test("a word that only begins as an ending does is read as a word", () => {
+    const she = { ...yilu, meanings: ["she"] };
+    expect(matches("'she'", she)).toBe(true);
+  });
+
+  // The hyphen endings only: "'s" is the one apostrophe ending.
+  test("every ending the meanings write keeps its mark", () => {
+    const cards = [...cards1, ...cards2, ...cards3];
+    const written = [
+      ...all.flatMap((w) => w.meanings),
+      ...cards.flatMap((card) => [...card.meanings, card.gloss]),
+    ].flatMap((m) => m.match(/(?<![\p{L}\p{N}])-[a-z]+/gu) ?? []);
+    expect(written).toContain("-ing");
+    // With the mark taken off, "-er" would find 二 èr, and so on.
+    for (const ending of new Set(written)) {
+      const spelled = { ...yilu, pinyin: ending.slice(1), meanings: [] };
+      expect(matches(ending, spelled), ending).toBe(false);
+    }
+  });
+
   test("a tone number after a space is read too", () => {
     expect(matches("peng 2", word("朋友"))).toBe(true);
   });
 
-  test("a long run of punctuation inside a query is quick", () => {
-    const query = `a${"!".repeat(3000)}a`;
+  test("only the start of a very long query is read", () => {
+    const pasted = `朋友${" ".repeat(200)}zzz`;
+    expect(matches(pasted, word("朋友"))).toBe(true);
+    const query = `a${"!".repeat(20_000)}a`;
     const before = performance.now();
     for (const each of words1) matches(query, each);
     expect(performance.now() - before).toBeLessThan(2000);
+  });
+
+  test.each(["'s'", "‘re’"])("%j is read as what it quotes", (query) => {
+    const spelled = { ...yilu, pinyin: "shíre", meanings: [] };
+    expect(matches(query, spelled)).toBe(true);
   });
 
   test("notes in square brackets are not searched", () => {
     const noted = { ...word("女"), meanings: ["skin [pi2] of fruit"] };
     expect(matches("pi2", noted)).toBe(false);
     expect(matches("of fruit", noted)).toBe(true);
+  });
+});
+
+// docs/vocabulary.md 5.1: how results are ordered.
+describe("ranking", () => {
+  const of = (hanzi: string, pinyin: string, ...meanings: string[]) => ({
+    word: hanzi,
+    pinyin,
+    meanings,
+  });
+  const go = of("去", "qù", "to go", "(a note) leave; depart");
+
+  test.each([
+    ["去", 0],
+    ["go", 0],
+    ["to go", 0],
+    ["Depart!", 0],
+    ["leave", 0],
+    ["qu", 1],
+    ["qu4", 1],
+    ["q", 2],
+    ["note", 2],
+    ["epar", 3],
+  ])("%j ranks %i", (query, rank) => {
+    expect(ranking(query)(go)).toBe(rank);
+  });
+
+  test("the start of the hanzi or of the pinyin beats the middle", () => {
+    const friend = of("朋友", "péngyou", "friend");
+    expect(ranking("朋")(friend)).toBe(2);
+    expect(ranking("友")(friend)).toBe(3);
+    expect(ranking("pen")(friend)).toBe(2);
+    expect(ranking("you")(friend)).toBe(3);
+  });
+
+  test.each([
+    ["etc.", "etc."],
+    ["etc", "etc."],
+    ["how is it?", "how is it?"],
+    ["Mr.", "Mr.; sir"],
+    ["hello", '"hello!"'],
+  ])("%j is the whole of the sense %j", (query, meaning) => {
+    expect(ranking(query)(of("甲", "jiǎ", meaning))).toBe(0);
+  });
+
+  test("a slash separates senses", () => {
+    expect(ranking("she")(of("甲", "jiǎ", "he/she"))).toBe(0);
+  });
+
+  test.each(["a(b", "sb (formal", "a[b", "a+*b"])(
+    "the signs of %j are only text",
+    (query) => {
+      expect(ranking(query)(go)).toBe(3);
+    },
+  );
+
+  test("a whole word of a meaning beats a part of one", () => {
+    const phrase = of("甲", "jiǎ", "the first one");
+    expect(ranking("first")(phrase)).toBe(2);
+    expect(ranking("firs")(phrase)).toBe(3);
+  });
+
+  test("the short English of a card counts as a meaning", () => {
+    const card = { ...of("甲", "jiǎ", "a long explanation"), gloss: "hi" };
+    expect(ranking("hi")(card)).toBe(0);
+  });
+
+  test("an ending is not read as pinyin, and its signs are only text", () => {
+    expect(ranking("-er")(of("二", "èr", "two"))).toBe(3);
+    expect(ranking("a+b")(of("甲", "jiǎ", "a+b"))).toBe(0);
+  });
+
+  test("a query with nothing to look for ranks every word alike", () => {
+    expect(ranking(" ? ")(go)).toBe(0);
+    expect(ranking("")(go)).toBe(0);
   });
 });
 
