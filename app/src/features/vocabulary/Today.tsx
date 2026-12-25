@@ -1,9 +1,11 @@
+import { useNavigate } from "react-router";
 import { useReviewItems } from "../../data/functions";
 import { DAILY_WORDS } from "../../lib/config";
 import { byId } from "../../lib/levels";
-import { count } from "../../lib/format";
+import { count, plural } from "../../lib/format";
 import { statusTone, toneVariables } from "../../lib/theme";
 import type { Card } from "../../lib/words";
+import { Button } from "../../ui/Button";
 import { Loading } from "../../ui/Loading";
 import { dailyWords, progress, topicRange } from "./daily";
 import styles from "./today.module.css";
@@ -17,10 +19,18 @@ export function Today({
   cards: readonly Card[];
 }) {
   const items = useReviewItems("word");
+  const navigate = useNavigate();
   const now = useNow(items);
   if (items === undefined) return <Loading />;
   const { done, words } = dailyWords(cards, level, items, now);
   const { total, mastered, learning } = progress(cards, items);
+  const first = !items.some((item) => item.startedAt !== null);
+  const label =
+    done >= DAILY_WORDS
+      ? `Learn ${plural(words.length, "extra word")}`
+      : first
+        ? `Start your first ${plural(words.length, "word")}`
+        : `Learn ${plural(words.length, "new word")}`;
   const share = (n: number) => `${String((n / total) * 100)}%`;
   return (
     <>
@@ -42,14 +52,24 @@ export function Today({
           </span>
         </div>
         {words.length > 0 && (
-          <ul className={styles.tiles}>
-            {words.map((word) => (
-              <li key={word.id}>
-                <span lang="zh-CN">{word.word}</span>
-                <span>{word.pinyin}</span>
-              </li>
-            ))}
-          </ul>
+          <>
+            <ul className={styles.tiles}>
+              {words.map((word) => (
+                <li key={word.id}>
+                  <span lang="zh-CN">{word.word}</span>
+                  <span>{word.pinyin}</span>
+                </li>
+              ))}
+            </ul>
+            <Button
+              onClick={(clicks) => {
+                // A second click would open the session twice.
+                if (clicks < 2) void navigate("/vocabulary/learn");
+              }}
+            >
+              {label}
+            </Button>
+          </>
         )}
       </section>
       <section

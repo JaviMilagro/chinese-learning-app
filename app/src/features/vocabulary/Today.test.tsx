@@ -1,8 +1,9 @@
-// The daily new words: docs/vocabulary.md 5.1 and 9.1.
+// The daily new words: docs/vocabulary.md 5.1, 5.2 and 9.1.
 
-import { act, screen } from "@testing-library/react";
+import { act, fireEvent, screen } from "@testing-library/react";
 import { afterEach, expect, test, vi } from "vitest";
-import type { ReviewItem } from "../../data/functions";
+import { putReviews, setLevel, type ReviewItem } from "../../data/functions";
+import { NEW_STATE } from "../../lib/srs";
 import { wordsOfLevel, type Card } from "../../lib/words";
 import { dailyWords, progress, topicRange } from "./daily";
 import { blank, open, shell } from "./testing";
@@ -109,11 +110,40 @@ test("progress counts each word once", () => {
   ).toEqual({ total: 2, mastered: 1, learning: 0 });
 });
 
-test("a new learner sees the five words ahead", async () => {
+const click = (name: string | RegExp) => {
+  fireEvent.click(screen.getByRole("button", { name }));
+};
+const heading = () => screen.getByRole("heading", { level: 1 }).textContent;
+
+test("a new learner learns five words and sees them", async () => {
   await open(1);
-  expect(await screen.findByText("0 / 5")).toBeInTheDocument();
-  expect(screen.getByText("300 new")).toBeInTheDocument();
-  expect(screen.getAllByRole("listitem")).toHaveLength(5 + 3);
+  fireEvent.click(
+    await screen.findByRole("button", { name: "Start your first 5 words" }),
+  );
+  await screen.findByText("HSK 1 NEW WORDS");
+  const seen: string[] = [];
+  for (let i = 1; i <= 5; i++) {
+    expect(screen.getByText(`${String(i)} / 5`)).toBeInTheDocument();
+    seen.push(heading());
+    click(i === 2 ? /Already know/ : /Add (to review|& finish)/);
+    if (i === 2)
+      expect(
+        screen.getByText(/marked known · checks back in 4 days/),
+      ).toBeInTheDocument();
+  }
+  expect(new Set(seen).size).toBe(5);
+  expect(
+    screen.getByText("5 words added to your schedule"),
+  ).toBeInTheDocument();
+  const counted = (label: string) =>
+    screen.getByText(label, { selector: "p" }).textContent;
+  expect(counted("Added to review · Tomorrow")).toBe(
+    "4Added to review · Tomorrow",
+  );
+  expect(counted("Already know · In 4 days")).toBe("1Already know · In 4 days");
+  await vi.waitFor(() => {
+    expect(shell.server.items(shell.me).size).toBe(5);
+  });
 });
 
 test("the goal shows what was done today", async () => {
@@ -123,8 +153,49 @@ test("the goal shows what was done today", async () => {
   });
   await open(1);
   expect(await screen.findByText("1 / 5")).toBeInTheDocument();
+  expect(
+    screen.getByRole("button", { name: "Learn 4 new words" }),
+  ).toBeInTheDocument();
   expect(screen.getByText("1 / 300")).toBeInTheDocument();
   expect(screen.getByText("299 new")).toBeInTheDocument();
+});
+
+// docs/vocabulary.md 5.2: a word started elsewhere meanwhile is passed by.
+test("a started word does not end the session, and each card starts closed", async () => {
+  await open(1, "/vocabulary/learn");
+  await screen.findByText("HSK 1 NEW WORDS");
+  const first = heading();
+  click("Character meanings");
+  click(/Add to review/);
+  expect(
+    screen.getByRole("button", { name: "Character meanings" }),
+  ).toHaveAttribute("aria-expanded", "false");
+  const second = heading();
+  const [card] = (await wordsOfLevel(1)).filter((c) => c.word === second);
+  await act(() =>
+    putReviews([
+      {
+        ...NEW_STATE,
+        startedAt: new Date().toISOString(),
+        kind: "word",
+        itemKey: String(card?.id),
+        level: 1,
+      },
+    ]),
+  );
+  const done = await screen.findByRole("button", { name: "Done" });
+  // The second click of a double click passes nothing.
+  fireEvent.click(done, { detail: 2 });
+  expect(screen.getByText("2 / 5")).toBeInTheDocument();
+  fireEvent.click(done);
+  expect(screen.getByText("3 / 5")).toBeInTheDocument();
+  expect(heading()).not.toBe(first);
+  for (let i = 3; i <= 5; i++) click(/Add (to review|& finish)/);
+  // The word passed with Done was not learned here.
+  expect(
+    screen.getByText("4 words added to your schedule"),
+  ).toBeInTheDocument();
+  expect(screen.queryByText(second)).not.toBeInTheDocument();
 });
 
 const started = (id: string, at = new Date(), interval = 1) => {
@@ -189,4 +260,60 @@ test("a learner who has started every word is told so", async () => {
   expect(
     await screen.findByText("You have started every HSK 1 word."),
   ).toBeInTheDocument();
+  // Nothing is left to learn.
+  expect(screen.queryByRole("button", { name: /^Learn/ })).toBeNull();
+});
+
+test("only someone with nothing started is asked to start", async () => {
+  await open(1);
+  const button = await screen.findByRole("button", {
+    name: "Start your first 5 words",
+  });
+  // The second click of a double click opens nothing more.
+  fireEvent.click(button, { detail: 2 });
+  expect(location.pathname).toBe("/vocabulary");
+  await act(() =>
+    putReviews([
+      {
+        ...NEW_STATE,
+        startedAt: "2026-03-01T00:00:00+00:00",
+        kind: "word",
+        itemKey: "的|de",
+        level: 1,
+      },
+    ]),
+  );
+  expect(
+    await screen.findByRole("button", { name: "Learn 5 new words" }),
+  ).toBeInTheDocument();
+});
+
+test("after five, the button offers extra words", async () => {
+  for (const c of (await wordsOfLevel(1)).slice(0, 5)) started(c.id);
+  await open(1);
+  expect(
+    await screen.findByRole("button", { name: "Learn 5 extra words" }),
+  ).toBeInTheDocument();
+});
+
+test("a summary seen after midnight counts its dates from the new day", async () => {
+  vi.setSystemTime(new Date("2026-03-10T23:59:00"));
+  await open(1, "/vocabulary/learn?word=%E8%8C%B6%7Cch%C3%A1");
+  fireEvent.click(await screen.findByRole("button", { name: /Add & finish/ }));
+  expect(screen.getByText("In review · Tomorrow")).toBeInTheDocument();
+  vi.setSystemTime(new Date("2026-03-11T00:01:00"));
+  act(() => {
+    document.dispatchEvent(new Event("visibilitychange"));
+  });
+  expect(screen.getByText("In review · Today")).toBeInTheDocument();
+});
+
+test("a level changed elsewhere starts the session again", async () => {
+  await open(1, "/vocabulary/learn");
+  await screen.findByText("HSK 1 NEW WORDS");
+  click(/Add to review/);
+  await act(() => setLevel(2));
+  expect(await screen.findByText("HSK 2 NEW WORDS")).toBeInTheDocument();
+  // The word just added counts towards today's five.
+  expect(screen.getByText("1 / 4")).toBeInTheDocument();
 });
