@@ -30,8 +30,10 @@ import styles from "./vocabulary.module.css";
 // docs/vocabulary.md 9.3: a word forgotten this often is pointed out.
 const TRICKY_LAPSES = 6;
 
-// How far down each visit of the list was left, to go back there.
-const leftAt = new Map<string, number>();
+// The row each visit of the list was left from, and how far down the screen it
+// was. A distance down the page would miss: rows not drawn yet have a guessed
+// height.
+const leftAt = new Map<string, { id: string; top: number }>();
 
 function Chips({
   label,
@@ -85,12 +87,32 @@ export function Browse({
   const navigate = useNavigate();
   const { key } = useLocation();
   const action = useNavigationType();
+  const list = useRef<HTMLUListElement>(null);
+  const rowOf = (id: string) =>
+    Array.from(list.current?.children ?? []).find(
+      (row) => row.getAttribute("data-word") === id,
+    );
   // After the header's focus, which scrolls to the top.
   useEffect(() => {
-    if (action === NavigationType.Pop) scrollTo(0, leftAt.get(key) ?? 0);
+    const left = leftAt.get(key);
+    if (action !== NavigationType.Pop || !left) return;
+    const row = rowOf(left.id);
+    if (!row) return;
+    // The rows that come near are drawn a frame later and move this one.
+    let frames = 10;
+    let next = 0;
+    const settle = () => {
+      scrollBy(0, row.getBoundingClientRect().top - left.top);
+      if (--frames > 0) next = requestAnimationFrame(settle);
+    };
+    settle();
+    return () => {
+      cancelAnimationFrame(next);
+    };
   }, [action, key]);
   const open = (id: string) => {
-    leftAt.set(key, scrollY);
+    const top = rowOf(id)?.getBoundingClientRect().top ?? 0;
+    leftAt.set(key, { id, top });
     void navigate(`/vocabulary/learn?word=${encodeURIComponent(id)}`);
   };
   const statusOf = (id: string) => {
@@ -201,9 +223,9 @@ export function Browse({
           ), pinyin or an English meaning.
         </EmptyState>
       ) : (
-        <ul className={styles.list}>
+        <ul ref={list} className={styles.list}>
           {found.map((card) => (
-            <li key={card.id}>
+            <li key={card.id} data-word={card.id}>
               <WordRow
                 word={card.word}
                 pinyin={card.pinyin}

@@ -19,6 +19,7 @@ import {
   status,
   type SrsState,
 } from "../../lib/srs";
+import { statusTone, toneVariables } from "../../lib/theme";
 import type { Card } from "../../lib/words";
 import { Button } from "../../ui/Button";
 import { Loading } from "../../ui/Loading";
@@ -108,7 +109,12 @@ function Deck({
   if (!card)
     return (
       <>
-        {header}
+        <div
+          className={styles.complete}
+          style={toneVariables(statusTone.mastered)}
+        >
+          {header}
+        </div>
         <LearnSummary learned={learned} onDone={onDone} />
       </>
     );

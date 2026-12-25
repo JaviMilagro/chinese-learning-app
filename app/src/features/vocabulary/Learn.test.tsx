@@ -42,7 +42,8 @@ test("a word already known is rated Easy", async () => {
   await heading("朋友");
   click(/Already know In 4 days/);
   await heading("Well done!");
-  expect(screen.getByText("Already know · In 4 days")).toBeInTheDocument();
+  // On the count and on the word's row.
+  expect(screen.getAllByText("Already know · In 4 days")).toHaveLength(2);
   await vi.waitFor(() => {
     expect(stored("朋友|péngyou")).toMatchObject({
       reps: 1,
@@ -92,7 +93,7 @@ test("the characters are behind a tap; the word plays slow too", async () => {
   for (const name of [
     "Listen: 朋友 péngyou",
     "0.75× Slow: 朋友 péngyou",
-    "Play the example sentence",
+    "Listen: the example sentence",
   ])
     expect(screen.getByRole("button", { name })).toBeInTheDocument();
 });
