@@ -484,3 +484,12 @@ test("a word row's tag is centred with its audio button", async ({ page }) => {
   const audio = await middle(page.getByRole("button", { name: "Play 学习" }));
   expect(Math.abs(tag - audio)).toBeLessThan(1);
 });
+
+test("the search field draws one ring, round all of it", async ({ page }) => {
+  await open(page, PAGES[0]);
+  const input = page.getByRole("searchbox").first();
+  await input.focus();
+  await page.keyboard.press("a");
+  await expect(input).toHaveCSS("outline-style", "none");
+  await expect(input.locator("..")).toHaveCSS("outline-style", "solid");
+});

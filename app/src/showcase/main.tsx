@@ -5,7 +5,6 @@ import { StrictMode, useState, type ReactNode } from "react";
 import { createRoot } from "react-dom/client";
 import { writeTheme } from "../lib/theme";
 import { lockHint } from "../lib/format";
-import "../ui/base";
 import { AudioButton } from "../ui/AudioButton";
 import { LevelBadge } from "../ui/LevelBadge";
 import { LevelPicker } from "../ui/LevelPicker";
@@ -25,6 +24,9 @@ import { ScreenHeader } from "../ui/ScreenHeader";
 import { SearchField } from "../ui/SearchField";
 import { SectionBackground } from "../ui/SectionBackground";
 import { SegmentedTabs } from "../ui/SegmentedTabs";
+// Last, as main.tsx has it: the global rules then come after the components',
+// which is the order that decides between two rules of one weight.
+import "../ui/base";
 
 const nothing = () => undefined;
 
