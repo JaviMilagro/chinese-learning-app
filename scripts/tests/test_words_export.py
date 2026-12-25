@@ -255,6 +255,9 @@ def test_a_pair_with_the_same_gloss_needs_a_group() -> None:
         ("synonyms.txt", "a b\nb a\n"),
         ("swaps.txt", "a b a\n"),
         ("swaps.txt", "a b x\n"),
+        ("swaps.txt", "a b\nb a\n"),
+        # asked as a card, yet in a bank with b
+        ("swaps.txt", "a\nb\na b\n"),
         # b is on no line, so nobody read it
         ("swaps.txt", "a\n"),
     ],
