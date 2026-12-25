@@ -8,7 +8,7 @@ import {
   pulledForward,
   ROUND,
   wrongOptions,
-} from "./quiz";
+} from "./quizRound";
 
 const cards = (await Promise.all([1, 2, 3].map(wordsOfLevel))).flat();
 const groups = await synonymGroups();
