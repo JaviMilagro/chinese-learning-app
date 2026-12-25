@@ -260,7 +260,7 @@ test("a clock ahead does not make a stored write look refused", async () => {
   await day(5);
   await a.sync();
   expect(row("爱|ài")?.reps).toBe(2);
-  expect(row("爱|ài")?.last_reviewed_at).toBe("2026-02-05T10:00:00.000Z");
+  expect(row("爱|ài")?.last_reviewed_at).toBe("2026-02-05T10:00:00+00:00");
   close();
   vi.useRealTimers();
 });
@@ -376,8 +376,8 @@ test.each([
           if (fresh) {
             await own.sync();
             if (!fast)
-              expect(row(word)?.last_reviewed_at, said).toBe(
-                made.lastReviewedAt,
+              expect(at(row(word)?.last_reviewed_at ?? ""), said).toBe(
+                at(made.lastReviewedAt ?? ""),
               );
             expect(row(word)?.reps, said).toBe(made.reps);
           }

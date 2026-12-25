@@ -138,6 +138,10 @@ export function fakeSupabase() {
     return new Response(null, { status: 204 });
   };
 
+  // A time as the database writes it back.
+  const written = (time: string | null) =>
+    time && time.replace(/(\.000)?Z$/, "+00:00");
+
   const putReviews = (userId: string, updates: UpdateRow[]) => {
     const rows = itemsOf(userId);
     const profile = profiles.get(userId);
@@ -168,7 +172,9 @@ export function fakeSupabase() {
         ...old,
         ...values,
         level: old?.level ?? update.level,
-        last_reviewed_at: capped,
+        started_at: written(update.started_at),
+        last_reviewed_at: written(capped),
+        due_at: written(update.due_at),
       });
       stored++;
     }
