@@ -33,6 +33,9 @@ import { signedIn } from "./learner";
 
 // An install on a loaded machine can take longer than a poll waits.
 const SLOW = { timeout: 20_000 };
+// Each test stores the whole app, some more than once, beside the other files'
+// tests: more than 30 s on a loaded machine.
+test.describe.configure({ timeout: 60_000 });
 
 // A free port, kept: a browser opened again must find the same address.
 let port = 0;
