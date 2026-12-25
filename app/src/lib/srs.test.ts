@@ -112,6 +112,7 @@ describe("docs/srs.md, Next review", () => {
       lastRating: "easy",
       lastReviewedAt: now.toISOString(),
       dueAt: midnight(14),
+      basedOn: null,
     });
     expect(schedule(learned(2), "good", now).startedAt).toBe(
       "2026-01-01T00:00:00.000Z",
@@ -156,6 +157,7 @@ describe("docs/srs.md, Vocabulary Learn and Word quiz", () => {
       ...NEW_STATE,
       startedAt: now.toISOString(),
       dueAt: midnight(11),
+      basedOn: null,
     });
     const started = learned(10);
     expect(addToReview(started, now)).toBe(started);
@@ -171,6 +173,8 @@ describe("docs/srs.md, Vocabulary Learn and Word quiz", () => {
     expect(pullForward(state, now)).toEqual({
       ...state,
       dueAt: now.toISOString(),
+      // The state it was computed from (docs/srs.md, State per item).
+      basedOn: "2026-03-01T10:00:00.123456+00:00",
     });
   });
 
