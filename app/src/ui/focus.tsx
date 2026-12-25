@@ -4,6 +4,7 @@
 import {
   useCallback,
   useEffect,
+  useId,
   useRef,
   useState,
   type ReactNode,
@@ -49,6 +50,10 @@ export function useMessage(initial: string | null = null) {
   const say = useCallback((text: string | null) => {
     setSaid(({ times }) => ({ text, times: times + 1 }));
   }, []);
-  const message = said.text && <Notice key={said.times}>{said.text}</Notice>;
+  // A key no sibling of the message can have.
+  const id = useId();
+  const message = said.text && (
+    <Notice key={`${id}${String(said.times)}`}>{said.text}</Notice>
+  );
   return [message, say] as const;
 }

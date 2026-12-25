@@ -3,6 +3,7 @@ import { useState } from "react";
 import { expect, test, vi } from "vitest";
 import { Button } from "./Button";
 import { EmptyState } from "./EmptyState";
+import { useMessage } from "./focus";
 import { Loading, SLOW_MS } from "./Loading";
 import { ProgressHeader } from "./ProgressHeader";
 import { ScreenHeader } from "./ScreenHeader";
@@ -262,4 +263,40 @@ test("loading offers a reload after ten seconds", () => {
   unmount();
   expect(vi.getTimerCount()).toBe(0);
   vi.useRealTimers();
+});
+
+// docs/contracts/app.md, Screens: a message is shown once, then gone. Its key
+// must not be one that a sibling has, such as a level's number.
+test("a message beside an item keyed by a number goes when it should", () => {
+  const errors = vi.spyOn(console, "error");
+  function Screen() {
+    const [message, say] = useMessage();
+    return (
+      <>
+        {message}
+        <p key={1}>Level 1</p>
+        <Button
+          onClick={() => {
+            say("Saved.");
+          }}
+        >
+          Say
+        </Button>
+        <Button
+          onClick={() => {
+            say(null);
+          }}
+        >
+          Clear
+        </Button>
+      </>
+    );
+  }
+  render(<Screen />);
+  fireEvent.click(button("Say"));
+  expect(screen.getByRole("alert").textContent).toBe("Saved.");
+  expect(errors).not.toHaveBeenCalled();
+  fireEvent.click(button("Clear"));
+  expect(screen.queryByRole("alert")).toBeNull();
+  errors.mockRestore();
 });

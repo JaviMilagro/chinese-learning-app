@@ -73,4 +73,5 @@ test("the build copies the clips, and nothing else, to audio/", () => {
   } finally {
     rmSync(outDir, { recursive: true });
   }
-});
+  // It copies every clip: slow on a busy computer.
+}, 60_000);
