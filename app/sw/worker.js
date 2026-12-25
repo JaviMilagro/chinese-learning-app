@@ -1,7 +1,7 @@
 // The service worker: the app opens without a connection
-// (docs/contracts/app.md, Offline start). The build puts VERSION, ENTRY and FILES
-// above this code (sw/build.ts). It never stores or answers anything of the learner's:
-// only the build's own files.
+// (docs/contracts/app.md, Offline start). The build puts VERSION, CLIPS, ENTRY
+// and FILES above this code (sw/build.ts). It never stores or answers anything
+// of the learner's: only the build's own files.
 
 // Each install fills a store of its own, named after its version, so that one
 // that fails takes nothing from another of the same version.
@@ -11,6 +11,8 @@ const sw = /** @type {ServiceWorkerGlobalScope} */ (
   /** @type {unknown} */ (self)
 );
 const PAGE = "/";
+// Changes only when a clip does, so a new version keeps the clips already heard.
+const CLIPS_CACHE = `clips-${CLIPS}`;
 const known = new Set(FILES);
 
 // A server answers a file it does not have with the app's page, and 200. That
@@ -43,11 +45,25 @@ async function download(cache, path) {
   await cache.put(path, response);
 }
 
+// Only a full store holds the page, which is stored last. One without it was left
+// by an install that was cut short: the browser runs one install at a time, so
+// nothing is filling it now.
+async function deleteUnfinished() {
+  for (const name of await caches.keys()) {
+    const page = { cacheName: name, ignoreVary: true };
+    if (name.startsWith("app-") && !(await caches.match(PAGE, page)))
+      await caches.delete(name);
+  }
+}
+
 async function install() {
+  await deleteUnfinished();
   const name = STORE + crypto.randomUUID();
   const cache = await caches.open(name);
   try {
-    await Promise.all(FILES.map((path) => download(cache, path)));
+    const files = FILES.filter((path) => path !== PAGE);
+    await Promise.all(files.map((path) => download(cache, path)));
+    await download(cache, PAGE);
   } catch (error) {
     // All of it or none: the browser tries again at a later visit.
     await caches.delete(name);
@@ -68,6 +84,10 @@ async function activate() {
       if (files.length === FILES.length) own = i;
     }
   for (const name of names.slice(0, own)) await caches.delete(name);
+  // Only the worker in charge fills a store of clips, so another is an old one.
+  for (const name of await caches.keys())
+    if (name.startsWith("clips-") && name !== CLIPS_CACHE)
+      await caches.delete(name);
   // The page of the very first visit: its later files come from here too.
   await sw.clients.claim();
 }
@@ -108,6 +128,66 @@ async function answer(request, path) {
   return fetch(request);
 }
 
+/** @param {Request} request */
+const isClip = (request) => {
+  const url = new URL(request.url);
+  return (
+    request.method === "GET" &&
+    request.mode !== "navigate" &&
+    url.origin === sw.location.origin &&
+    url.pathname.startsWith("/audio/") &&
+    !url.search
+  );
+};
+
+// A player asks for a part of a clip, and Safari insists on getting just that.
+/**
+ * @param {ArrayBuffer} body
+ * @param {string} type
+ * @param {string | null} range
+ */
+function part(body, type, range) {
+  const size = body.byteLength;
+  /** @type {Record<string, string>} */
+  const headers = { "content-type": type, "accept-ranges": "bytes" };
+  const [, from, to] = /^bytes=(\d*)-(\d*)$/.exec(range ?? "") ?? [];
+  if (!from && !to) return new Response(body, { headers });
+  // "bytes=-500" is the last 500.
+  const start = from ? Number(from) : Math.max(0, size - Number(to));
+  const end = from && to ? Math.min(Number(to), size - 1) : size - 1;
+  headers["content-range"] =
+    start > end ? `bytes */${size}` : `bytes ${start}-${end}/${size}`;
+  return start > end
+    ? new Response(null, { status: 416, headers })
+    : new Response(body.slice(start, end + 1), { status: 206, headers });
+}
+
+// A recorded clip is kept from its first use (docs/contracts/app.md, Recorded
+// audio): the whole of it, whichever part was asked for.
+/** @param {Request} request */
+async function clip(request) {
+  const { pathname } = new URL(request.url);
+  const cache = await caches.open(CLIPS_CACHE);
+  let response = await cache.match(pathname, { ignoreVary: true });
+  const stored = response !== undefined;
+  response ??= await fetch(pathname, { cache: "no-cache" });
+  const type = response.headers.get("content-type") ?? "";
+  // The app's page, sent for a clip the server lacks, is never kept as one.
+  if (
+    response.status !== 200 ||
+    !/^(audio|video|application\/octet)/.test(type)
+  )
+    return response;
+  const body = await response.arrayBuffer();
+  // With no room left the clip still plays. An empty answer is no clip: kept, it
+  // would never be asked for again.
+  if (!stored && body.byteLength > 0)
+    await cache
+      .put(pathname, new Response(body, { headers: { "content-type": type } }))
+      .catch(() => undefined);
+  return part(body, type, request.headers.get("range"));
+}
+
 sw.addEventListener("install", (event) => {
   event.waitUntil(install());
 });
@@ -115,6 +195,10 @@ sw.addEventListener("activate", (event) => {
   event.waitUntil(activate());
 });
 sw.addEventListener("fetch", (event) => {
+  if (isClip(event.request)) {
+    event.respondWith(clip(event.request));
+    return;
+  }
   const path = storedPath(event.request);
   if (path !== null) event.respondWith(answer(event.request, path));
 });
