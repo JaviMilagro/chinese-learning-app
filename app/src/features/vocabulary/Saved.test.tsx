@@ -55,6 +55,29 @@ const openSaved = async (level = 1, query = "") => {
   await screen.findByRole("button", { name: /^All/ });
 };
 
+test("leaving for Home forgets the row the list was left from", async () => {
+  const scroll = vi.fn();
+  vi.stubGlobal("scrollBy", scroll);
+  fill();
+  await openSaved();
+  fireEvent.click(screen.getByRole("button", { name: /^朋友/ }));
+  await screen.findByText("SAVED WORD");
+  act(() => {
+    history.back();
+  });
+  await vi.waitFor(() => {
+    expect(scroll).toHaveBeenCalled();
+  });
+  click("Back to Home");
+  scroll.mockClear();
+  act(() => {
+    history.back();
+  });
+  await screen.findByRole("button", { name: /^朋友/ });
+  expect(scroll).not.toHaveBeenCalled();
+  vi.unstubAllGlobals();
+});
+
 test("an empty list says how to save words", async () => {
   await open(1, "/vocabulary?tab=saved");
   expect(await screen.findByText("No saved words yet")).toBeInTheDocument();
@@ -205,4 +228,20 @@ test("a saved card waits for the rows before it gives up", async () => {
     await new Promise((resolve) => setTimeout(resolve, 100));
   });
   expect(location.pathname).toBe("/vocabulary/learn");
+});
+
+test("a snapshot of the wrong shape names its word by the id", async () => {
+  save("数|shù", 4, { snapshot: { word: 5, pinyin: 3, meanings: "odd" } });
+  await openSaved();
+  expect(screen.getByText("数")).toBeInTheDocument();
+  expect(screen.getByText("shù")).toBeInTheDocument();
+  expect(screen.queryByText("odd")).toBeNull();
+});
+
+test("a row with a clip plays its word", async () => {
+  save("地图|dìtú", 3);
+  await openSaved();
+  expect(
+    screen.getByRole("button", { name: "Play 地图 dìtú" }),
+  ).toBeInTheDocument();
 });

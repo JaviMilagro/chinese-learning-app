@@ -1,4 +1,4 @@
-import { useNavigate } from "react-router";
+import { Link, useNavigate } from "react-router";
 import { useReviewItems } from "../../data/functions";
 import { DAILY_WORDS } from "../../lib/config";
 import { byId } from "../../lib/levels";
@@ -8,6 +8,7 @@ import type { Card } from "../../lib/words";
 import { Button } from "../../ui/Button";
 import { Loading } from "../../ui/Loading";
 import { dailyWords, progress, topicRange } from "./daily";
+import { FEWEST, metWords, ROUND } from "./quizRound";
 import styles from "./today.module.css";
 import { useNow } from "./useNow";
 
@@ -25,6 +26,7 @@ export function Today({
   const { done, words } = dailyWords(cards, level, items, now);
   const { total, mastered, learning } = progress(cards, items);
   const first = !items.some((item) => item.startedAt !== null);
+  const quiz = Math.min(ROUND, metWords(cards, level, items).length);
   const label =
     done >= DAILY_WORDS
       ? `Learn ${plural(words.length, "extra word")}`
@@ -72,6 +74,12 @@ export function Today({
           </>
         )}
       </section>
+      {quiz >= FEWEST && (
+        <Link to="/vocabulary/quiz" className={styles.quiz}>
+          <strong>Word quiz · {quiz} words</strong>{" "}
+          <span>Multiple choice · Chinese ↔ English</span>
+        </Link>
+      )}
       <section
         className={`${String(styles.card)} ${String(styles.progress)}`}
         style={toneVariables(statusTone.mastered)}

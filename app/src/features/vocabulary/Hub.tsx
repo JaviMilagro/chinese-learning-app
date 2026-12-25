@@ -1,7 +1,7 @@
 // The Vocabulary hub (docs/vocabulary.md 5.1).
 
 import { useRef } from "react";
-import { useNavigate, useSearchParams } from "react-router";
+import { useLocation, useNavigate, useSearchParams } from "react-router";
 import { setLevel, useProfile, useReviewItems } from "../../data/functions";
 import { CONTENT_MAX_LEVEL } from "../../lib/config";
 import { lockHint } from "../../lib/format";
@@ -15,11 +15,13 @@ import { Browse } from "./Browse";
 import { savedItems } from "./savedList";
 import { Saved } from "./Saved";
 import { Today } from "./Today";
+import { forgetRow } from "./useWordList";
 import { WithCards } from "./WithCards";
 
 export function Hub() {
   const profile = useProfile();
   const navigate = useNavigate();
+  const { key } = useLocation();
   const [params, setParams] = useSearchParams();
   const asked = params.get("tab");
   const tab = asked === "saved" || asked === "browse" ? asked : "today";
@@ -55,7 +57,10 @@ export function Hub() {
     <SectionBackground section="vocabulary">
       <ScreenHeader
         backLabel="Back to Home"
-        onBack={() => void navigate("/")}
+        onBack={() => {
+          forgetRow(key);
+          void navigate("/");
+        }}
         label="词汇 · cíhuì"
         title="Vocabulary"
         trailing={

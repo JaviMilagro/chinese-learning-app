@@ -1,0 +1,185 @@
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.switch {
+  display: grid;
+  flex: 1 1 12em;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 3px;
+  padding: 3px;
+  border-radius: var(--radius-control);
+  background: color-mix(in srgb, var(--card) 70%, transparent);
+}
+
+.switch button,
+.toggle {
+  min-height: var(--tap);
+  padding: 4px 12px;
+  border: 1.5px solid transparent;
+  border-radius: var(--radius-control);
+  background: none;
+  color: var(--secondary-text);
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.switch button[aria-pressed="true"] {
+  background: var(--card);
+  box-shadow: var(--shadow-control);
+  color: var(--accent-text);
+}
+
+.toggle {
+  border-color: var(--line);
+  background: var(--card);
+}
+
+.toggle[aria-pressed="true"] {
+  border-color: var(--accent);
+  color: var(--accent-text);
+}
+
+/* Always there, so that what is put in it is heard. */
+.note {
+  margin: 0;
+  font-size: 12px;
+  font-weight: 500;
+  text-align: center;
+  color: var(--accent-text);
+}
+
+.note:empty {
+  position: absolute;
+}
+
+.prompt {
+  composes: card from "./learn.module.css";
+}
+
+.meta {
+  composes: meta from "./learn.module.css";
+}
+
+.word {
+  composes: word from "./learn.module.css";
+  text-align: center;
+}
+
+.gloss {
+  composes: title from "./learn.module.css";
+  padding: 20px 0;
+}
+
+.prompt .pinyin {
+  font-size: 18px;
+  font-weight: 600;
+  text-align: center;
+  color: var(--accent-text);
+}
+
+.options {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+
+.answer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 10px 14px;
+  border: 1.5px solid var(--tone-border);
+  border-radius: var(--radius-medium);
+  background: var(--tone-background);
+  overflow-wrap: anywhere;
+}
+
+.verdict {
+  display: block;
+  color: var(--tone-text);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.pair {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.pair > button {
+  flex: 1 1 8em;
+}
+
+.answer p {
+  flex: 1 1 10em;
+  margin: 0;
+  font-size: 13px;
+}
+
+.answer span[lang] {
+  font-family: var(--font-chinese);
+  font-size: 18px;
+  font-weight: 600;
+}
+
+.answer strong {
+  color: var(--accent-text);
+}
+
+.result {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 14px;
+}
+
+.score {
+  padding: 14px 16px;
+  border-radius: var(--radius-medium);
+  background: var(--gradient-from);
+  font-family: var(--font-title);
+  font-size: 22px;
+  font-weight: 600;
+  color: var(--accent-text);
+}
+
+.title {
+  composes: title from "./learn.module.css";
+  text-align: left;
+}
+
+.result p {
+  font-size: 13px;
+  color: var(--secondary-text);
+}
+
+.prompt .srs {
+  padding-top: 10px;
+  border-top: 1px solid var(--line);
+  font-size: 12px;
+  color: var(--secondary-text);
+}
+
+.listTitle {
+  composes: learnedTitle from "./learn.module.css";
+}
+
+.missed {
+  composes: rows from "./learn.module.css";
+}
+
+@media (forced-colors: active) {
+  .switch button[aria-pressed="true"],
+  .toggle[aria-pressed="true"] {
+    forced-color-adjust: none;
+    background: Highlight;
+    color: HighlightText;
+  }
+}

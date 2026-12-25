@@ -1,7 +1,7 @@
 // Saved: the words kept from Talk To Me and Test Me, by source
 // (docs/vocabulary.md 5.1, 9.2 and 9.7).
 
-import { useNavigate, useSearchParams } from "react-router";
+import { useLocation, useNavigate, useSearchParams } from "react-router";
 import { useReviewItems } from "../../data/functions";
 import { audioUrl } from "../../lib/audio";
 import { plural } from "../../lib/format";
@@ -20,7 +20,7 @@ import { Chips } from "./Chips";
 import { savedWords, SOURCES, sourceOf, toStudy } from "./savedList";
 import styles from "./saved.module.css";
 import { useNow } from "./useNow";
-import { useWordList } from "./useWordList";
+import { forgetRow, useWordList } from "./useWordList";
 import shared from "./vocabulary.module.css";
 
 // Where it was saved from, in that section's colours.
@@ -45,6 +45,7 @@ export function Saved({
   const items = useReviewItems("word");
   const [params, setParams] = useSearchParams();
   const navigate = useNavigate();
+  const { key } = useLocation();
   const now = useNow(items);
   const { list, open } = useWordList();
   if (items === undefined) return <Loading />;
@@ -140,6 +141,7 @@ export function Saved({
                   from: "saved",
                   ...(source && { source: source.id }),
                 });
+                forgetRow(key);
                 void navigate(`/vocabulary/learn?${String(query)}`);
               }}
             >
