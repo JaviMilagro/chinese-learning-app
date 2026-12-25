@@ -9,6 +9,10 @@ import {
 // The owner's choice. Every label such as "0.75×" is formatted from it.
 export const SLOW_RATE = 0.75;
 
+// The address of a recorded clip, from its path in the content files
+// (docs/contracts/content.md, rule 6).
+export const audioUrl = (path: string) => `/audio/${path}`;
+
 // "blocked": the browser refused to start sound without a tap. "failed": the file
 // is missing or cannot be played, for example when it is not cached offline.
 // "cancelled": stop, another clip or leaving the screen got there first.

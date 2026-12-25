@@ -8,28 +8,9 @@ import { Refused, SignOut } from "./features/account";
 import { byId } from "./lib/levels";
 import { wordsOfLevel, type Card } from "./lib/words";
 import { useScreenHeading } from "./ui/focus";
+import { Loading } from "./ui/Loading";
 import { Reload, useStale } from "./ui/Reload";
 import styles from "./ui/screen.module.css";
-
-// A request that hangs never ends, so a long wait offers a way out.
-export const SLOW_MS = 10_000;
-
-function Loading() {
-  const [slow, setSlow] = useState(false);
-  useEffect(() => {
-    const timer = setTimeout(() => {
-      setSlow(true);
-    }, SLOW_MS);
-    return () => {
-      clearTimeout(timer);
-    };
-  }, []);
-  return slow ? (
-    <Reload>This is taking a long time.</Reload>
-  ) : (
-    <p role="status">Loading…</p>
-  );
-}
 
 function Words({ level }: { level: number }) {
   const [words, setWords] = useState<readonly Card[] | "failed">();

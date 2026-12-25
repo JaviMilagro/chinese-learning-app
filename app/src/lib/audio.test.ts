@@ -1,7 +1,7 @@
 import { act, renderHook } from "@testing-library/react";
 import { useEffect } from "react";
 import { beforeEach, expect, test, vi } from "vitest";
-import { SLOW_RATE, useAudio } from "./audio";
+import { audioUrl, SLOW_RATE, useAudio } from "./audio";
 
 // jsdom has no media playback: these stand in for the element's own behaviour.
 let element: HTMLMediaElement;
@@ -25,6 +25,11 @@ beforeEach(() => {
     paused = true;
     emit("pause");
   });
+});
+
+// docs/contracts/content.md, rule 6 and Serving.
+test("a clip is served under /audio/", () => {
+  expect(audioUrl("r11/vw_1.mp4")).toBe("/audio/r11/vw_1.mp4");
 });
 
 // docs/code-standards.md §1, audio.

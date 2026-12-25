@@ -1,8 +1,9 @@
-import { fireEvent, render, screen } from "@testing-library/react";
+import { act, fireEvent, render, screen } from "@testing-library/react";
 import { useState } from "react";
 import { expect, test, vi } from "vitest";
 import { Button } from "./Button";
 import { EmptyState } from "./EmptyState";
+import { Loading, SLOW_MS } from "./Loading";
 import { ProgressHeader } from "./ProgressHeader";
 import { ScreenHeader } from "./ScreenHeader";
 import { SearchField } from "./SearchField";
@@ -224,4 +225,60 @@ test("the text of a composition is never lost or doubled", () => {
   }
   fireEvent.compositionEnd(input);
   expect(input.value).toBe("你好");
+});
+
+// docs/contracts/app.md, Screens: the page is named and the heading focused.
+test.each([
+  [undefined, "Vocabulary · Learn Chinese"],
+  ["Saved words", "Saved words · Learn Chinese"],
+])("a screen header names the page (%j)", (documentTitle, expected) => {
+  render(
+    <ScreenHeader
+      title="Vocabulary"
+      {...(documentTitle && { documentTitle })}
+      backLabel="Back"
+      onBack={vi.fn()}
+    />,
+  );
+  expect(document.title).toBe(expected);
+  expect(document.activeElement).toBe(
+    screen.getByRole("heading", { level: 1 }),
+  );
+});
+
+// docs/contracts/app.md, Screens: a long wait offers a way out.
+test("loading offers a reload after ten seconds", () => {
+  vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
+  const { unmount } = render(<Loading />);
+  act(() => {
+    vi.advanceTimersByTime(SLOW_MS - 1);
+  });
+  expect(screen.getByRole("status").textContent).toBe("Loading…");
+  act(() => {
+    vi.advanceTimersByTime(1);
+  });
+  expect(screen.getByRole("alert").textContent).toContain("a long time");
+  expect(button("Reload")).toBeTruthy();
+  unmount();
+  // A screen whose data came in time leaves no timer behind.
+  render(<Loading />).unmount();
+  expect(vi.getTimerCount()).toBe(0);
+  vi.useRealTimers();
+});
+
+// docs/contracts/app.md, Screens: the focus moves only on arrival.
+test("a title that changes renames the page and leaves the focus", () => {
+  const header = (title: string) => (
+    <ScreenHeader
+      title={title}
+      backLabel="Back"
+      onBack={vi.fn()}
+      trailing={<Button>Level</Button>}
+    />
+  );
+  const { rerender } = render(header("HSK 1 words"));
+  button("Level").focus();
+  rerender(header("HSK 2 words"));
+  expect(document.title).toBe("HSK 2 words · Learn Chinese");
+  expect(document.activeElement).toBe(button("Level"));
 });
