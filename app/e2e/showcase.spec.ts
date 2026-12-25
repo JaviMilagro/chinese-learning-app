@@ -485,6 +485,19 @@ test("a word row's tag is centred with its audio button", async ({ page }) => {
   expect(Math.abs(tag - audio)).toBeLessThan(1);
 });
 
+// docs/vocabulary.md 9.5.
+test("a clip that cannot play without a connection says so", async ({
+  page,
+  context,
+}) => {
+  await open(page, PAGES[3]);
+  const button = page.locator("button", { hasText: "Slow" }).first();
+  await expect(button).toBeVisible();
+  await context.setOffline(true);
+  await button.click();
+  await expect(page.getByText("Audio unavailable offline")).toBeInViewport();
+});
+
 test("the search field draws one ring, round all of it", async ({ page }) => {
   await open(page, PAGES[0]);
   const input = page.getByRole("searchbox").first();
