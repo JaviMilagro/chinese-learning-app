@@ -1,0 +1,162 @@
+// Vocabulary in a real browser. The database is answered here, at the address
+// playwright.config.ts gives the app: no real project is touched.
+
+import { expect, test as base, type Page } from "@playwright/test";
+
+const DATABASE = "https://supabase.test";
+
+// A request to any other outside address fails the test.
+const test = base.extend<{ outside: string[] }>({
+  outside: [
+    async ({ page }, use) => {
+      const outside: string[] = [];
+      await page.route(
+        (url) => url.hostname !== "localhost",
+        async (route) => {
+          outside.push(route.request().url());
+          await route.abort();
+        },
+      );
+      await use(outside);
+      expect(outside).toEqual([]);
+    },
+    { auto: true },
+  ],
+});
+
+const encode = (value: object) =>
+  Buffer.from(JSON.stringify(value)).toString("base64url");
+
+// A learner signed in and onboarded at `level`, with nothing studied yet.
+async function signedIn(page: Page, level: number) {
+  const profile = {
+    display_name: "Ana",
+    hsk_level: level,
+    highest_unlocked_level: 3,
+    onboarded: true,
+  };
+  const user = "00000000-0000-4000-8000-000000000001";
+  const expires = Math.floor(Date.now() / 1000) + 3600;
+  const session = {
+    access_token: `${encode({ alg: "HS256" })}.${encode({ sub: user, exp: expires })}.c2ln`,
+    refresh_token: "refresh",
+    expires_at: expires,
+    expires_in: 3600,
+    token_type: "bearer",
+    user: { id: user, aud: "authenticated" },
+  };
+  await page.addInitScript((kept) => {
+    localStorage.setItem("chinese-learning-app.auth", kept);
+  }, JSON.stringify(session));
+  // Levels the database was told of. Playwright answers a routed request even
+  // when the page is offline, so the stand-in refuses those itself.
+  const database = { offline: false, levels: [] as number[] };
+  await page.route(`${DATABASE}/**`, async (route) => {
+    if (database.offline) {
+      await route.abort("internetdisconnected");
+      return;
+    }
+    const request = route.request();
+    const { pathname } = new URL(request.url());
+    if (pathname.endsWith("/rpc/set_level")) {
+      profile.hsk_level = (
+        request.postDataJSON() as { p_level: number }
+      ).p_level;
+      database.levels.push(profile.hsk_level);
+      await route.fulfill({ status: 204 });
+    } else
+      await route.fulfill({
+        json: pathname.endsWith("/profiles") ? [profile] : [],
+      });
+  });
+  return database;
+}
+
+const fits = (page: Page) =>
+  page.evaluate(
+    () =>
+      document.documentElement.scrollWidth <=
+      document.documentElement.clientWidth,
+  );
+
+for (const width of [320, 390, 1280]) {
+  test(`browse fits ${String(width)} px and finds a word`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 844 });
+    await signedIn(page, 3);
+    await page.goto("/vocabulary");
+    await expect(page.getByText("995 words")).toBeVisible();
+    expect(await fits(page)).toBe(true);
+    // Key by key: the box must keep every letter.
+    await page.getByRole("searchbox").pressSequentially("lvyou");
+    await expect(page.getByRole("searchbox")).toHaveValue("lvyou");
+    await expect(page.getByText("旅游", { exact: true })).toBeVisible();
+    expect(await fits(page)).toBe(true);
+  });
+}
+
+test("a word's clip is fetched and played", async ({ page }) => {
+  await signedIn(page, 1);
+  await page.goto("/vocabulary?q=pengyou");
+  const clip = page.waitForResponse(/\/audio\//);
+  const button = page.getByRole("button", { name: "Play 朋友 péngyou" });
+  await button.click();
+  expect((await clip).ok()).toBe(true);
+  await expect(button).toHaveAttribute("aria-pressed", "false");
+  await expect(button).not.toHaveAccessibleName(/could not play/);
+});
+
+test("the level and the filters work by keyboard", async ({ page }) => {
+  await signedIn(page, 1);
+  await page.goto("/vocabulary");
+  await page.getByRole("button", { name: "Workplace" }).focus();
+  await page.keyboard.press("Enter");
+  await expect(page.getByText("9 words")).toBeVisible();
+  await page.getByRole("button", { name: "HSK level: HSK 1" }).focus();
+  await page.keyboard.press("Enter");
+  await page.keyboard.press("Tab");
+  await page.keyboard.press("Tab");
+  await page.keyboard.press("Enter");
+  await expect(page.getByText("497 words")).toBeVisible();
+});
+
+test("the list still works without a connection", async ({ page, context }) => {
+  const database = await signedIn(page, 2);
+  await page.goto("/vocabulary");
+  await expect(page.getByText("497 words")).toBeVisible();
+  database.offline = true;
+  await context.setOffline(true);
+  await page.getByRole("searchbox").fill("pengyou");
+  await expect(page.getByText("朋友", { exact: true })).toBeVisible();
+  // A level picked offline shows at once and is sent later.
+  await page.getByRole("searchbox").fill("");
+  await page.getByRole("button", { name: "HSK level: HSK 2" }).click();
+  await page.getByRole("button", { name: "HSK 1", exact: true }).click();
+  await expect(page.getByText("300 words")).toBeVisible();
+  expect(database.levels).toEqual([]);
+  database.offline = false;
+  await context.setOffline(false);
+  await expect.poll(() => database.levels).toEqual([1]);
+});
+
+test("a chosen topic is in view, and shows in forced colours", async ({
+  page,
+}) => {
+  await page.emulateMedia({ forcedColors: "active" });
+  await signedIn(page, 3);
+  await page.goto("/vocabulary?topic=Culture+%26+Traditions");
+  const chosen = page.getByRole("button", { name: "Culture & Traditions" });
+  await expect(chosen).toBeInViewport({ ratio: 1 });
+  const fill = (name: string) =>
+    page
+      .getByRole("button", { name })
+      .evaluate((chip) => getComputedStyle(chip).backgroundColor);
+  expect(await fill("Culture & Traditions")).not.toBe(await fill("All topics"));
+});
+
+// docs/code-standards.md: a finger needs 44 px.
+test("the chips are tall enough to touch", async ({ page }) => {
+  await signedIn(page, 2);
+  await page.goto("/vocabulary");
+  const chip = page.getByRole("button", { name: "All topics" });
+  expect((await chip.boundingBox())?.height).toBeGreaterThanOrEqual(44);
+});
