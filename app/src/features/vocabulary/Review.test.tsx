@@ -151,7 +151,7 @@ test("the bank keeps synonyms apart and leaves the card-only words out", async (
 test("with no word to ask in a gap there is no gap-fill to choose", async () => {
   const cards = await wordsOfLevel(1);
   waiting(
-    ["我|wǒ", "的|de"].map((id) => cards.find((c) => c.id === id) as Card),
+    ["我|wǒ", "了|le"].map((id) => cards.find((c) => c.id === id) as Card),
   );
   await open(1, "/vocabulary/review");
   await started();
