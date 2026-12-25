@@ -1,7 +1,13 @@
 import { act, renderHook } from "@testing-library/react";
 import { useEffect } from "react";
 import { beforeEach, expect, test, vi } from "vitest";
-import { audioUrl, SLOW_RATE, useAudio } from "./audio";
+import {
+  audioUrl,
+  onClipUnavailableOffline,
+  prefetchClips,
+  SLOW_RATE,
+  useAudio,
+} from "./audio";
 
 // jsdom has no media playback: these stand in for the element's own behaviour.
 let element: HTMLMediaElement;
@@ -148,4 +154,80 @@ test("a screen may play as it mounts in Strict Mode", async () => {
   await act(() => Promise.all(outcomes));
   await expect(outcomes.at(-1)).resolves.toBe("played");
   expect(paused).toBe(false);
+});
+
+// docs/vocabulary.md 9.5.
+test("a clip that fails without a connection is told, and only then", async () => {
+  const told = vi.fn();
+  const forget = onClipUnavailableOffline(told);
+  const onLine = vi.spyOn(navigator, "onLine", "get").mockReturnValue(true);
+  const { result } = renderHook(useAudio);
+  const failing = async (name: string) => {
+    play.mockRejectedValueOnce(new DOMException("", name));
+    await act(() => result.current.play("a.mp3"));
+  };
+  await failing("NotSupportedError");
+  onLine.mockReturnValue(false);
+  await failing("NotAllowedError");
+  await failing("AbortError");
+  expect(told).not.toHaveBeenCalled();
+  await failing("NotSupportedError");
+  expect(told).toHaveBeenCalledTimes(1);
+  forget();
+  await failing("NotSupportedError");
+  expect(told).toHaveBeenCalledTimes(1);
+  onLine.mockRestore();
+});
+
+test("a session's clips are fetched ahead, each once", async () => {
+  const fetched = vi.fn((url: string) =>
+    url.endsWith("b.mp4")
+      ? Promise.reject(new TypeError("offline"))
+      : Promise.resolve(new Response("clip")),
+  );
+  vi.stubGlobal("fetch", fetched);
+  await prefetchClips(["a.mp4", null, "b.mp4", "a.mp4"]);
+  expect(fetched.mock.calls).toEqual([["/audio/a.mp4"], ["/audio/b.mp4"]]);
+  vi.unstubAllGlobals();
+});
+
+test("clips are fetched ahead four at a time, none twice on its way", async () => {
+  const answer: (() => void)[] = [];
+  const asked: string[] = [];
+  vi.stubGlobal("fetch", (url: string) => {
+    asked.push(url);
+    return new Promise<Response>((done) => {
+      answer.push(() => {
+        done(new Response("clip"));
+      });
+    });
+  });
+  const paths = Array.from({ length: 9 }, (_, i) => `${String(i)}.mp4`);
+  const done = Promise.all([prefetchClips(paths), prefetchClips(paths)]);
+  for (let answered = 0; answered < paths.length; answered++) {
+    await vi.waitFor(() => {
+      expect(asked).toHaveLength(Math.min(answered + 4, paths.length));
+    });
+    answer[answered]?.();
+  }
+  await done;
+  expect(asked).toEqual(paths.map((path) => `/audio/${path}`));
+  // Once it has arrived it may be asked for again: the store answers.
+  const again = prefetchClips(["0.mp4"]);
+  answer.at(-1)?.();
+  await vi.waitFor(() => {
+    expect(asked).toHaveLength(paths.length + 1);
+  });
+  answer.at(-1)?.();
+  await again;
+  vi.unstubAllGlobals();
+});
+
+test("nothing is fetched ahead for a learner who saves data", async () => {
+  const fetched = vi.fn();
+  vi.stubGlobal("fetch", fetched);
+  vi.stubGlobal("navigator", { connection: { saveData: true } });
+  await prefetchClips(["a.mp4"]);
+  expect(fetched).not.toHaveBeenCalled();
+  vi.unstubAllGlobals();
 });
