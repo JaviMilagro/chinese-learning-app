@@ -51,7 +51,10 @@ export function Today({
                 : `You have started every ${byId(level).label} word.`}
             </p>
           </div>
-          <span className={styles.goal}>
+          <span
+            className={styles.goal}
+            style={toneVariables(statusTone.mastered)}
+          >
             {Math.min(done, DAILY_WORDS)} / {DAILY_WORDS}
           </span>
         </div>

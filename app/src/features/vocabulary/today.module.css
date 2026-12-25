@@ -29,8 +29,8 @@
 .goal {
   padding: 4px 9px;
   border-radius: var(--radius-control);
-  background: color-mix(in srgb, var(--accent) 10%, var(--card));
-  color: var(--accent-text);
+  background: var(--tone-background);
+  color: var(--tone-text);
   font-size: 12px;
   font-weight: 600;
 }
@@ -52,6 +52,7 @@
   padding: 8px 2px;
   border: 1px solid var(--line);
   border-radius: var(--radius-control);
+  background: var(--gradient-from);
   text-align: center;
 }
 
