@@ -55,7 +55,7 @@ The only code that talks to Supabase or the backend. App core writes them; a fea
 
 ## Offline start
 
-The build writes a service worker (`app/sw/`); the development server has none. It is registered once a page has loaded, and on that first visit it stores the whole build: the page, the screens, the fonts and the words of HSK 1 to 3 (about 6 MB, all three levels because changing level works offline). It does so all or nothing, and stores the page only as this build's own, not redirected, so an app that has been stored once opens without a connection; a browser that cannot store it, for lack of room for instance, works online as before.
+The build writes a service worker (`app/sw/`); the development server has none. It is registered once a page has loaded, and on that first visit it stores the whole build: the page, the screens, the fonts and the words of HSK 1 to 3 (about 6 MB, all three levels because changing level works offline). It does so all or nothing (what an install cut short left behind is deleted by the next), and stores the page only as this build's own, not redirected, so an app that has been stored once opens without a connection; a browser that cannot store it, for lack of room for instance, works online as before.
 
 Never stored or answered by it (clips are kept by a rule of their own, under Recorded audio): stroke data, the word lists above level 3, anything on another host, Supabase included, and a sign-in link or a provider's answer (`/sign-in?...`, or any address with `code` or `error`). It holds nothing of the learner's, so signing out leaves it.
 
@@ -63,7 +63,7 @@ A new version is downloaded in the background while the old one goes on serving,
 
 **What the host must send.** `sw.js` at the root, as JavaScript, with `Cache-Control: no-cache`, or a new version is noticed late. `/` answers 200 itself, not a redirect, or the app is never stored. A missing file under `/assets/` is a 404 that nobody caches for long; the app's page with 200 is refused too, but a cache could go on serving it under that name.
 
-**Turning it off.** `sw.js` must never just be removed from the host: the browser would keep the last version for good. To publish a release without offline start, copy `app/sw/off.js` over `dist/sw.js` after the build. Once every tab of the app is closed, it deletes what was stored and removes itself; the learner's own data (IndexedDB, `localStorage`) is not touched. Keep it published until a release with a worker takes its place, since a learner may come back at any time.
+**Turning it off.** `sw.js` must never just be removed from the host: the browser would keep the last version for good. To publish a release without offline start, copy `app/sw/off.js` over `dist/sw.js` after the build. Once every tab of the app is closed, it deletes what was stored, clips too, and removes itself; the learner's own data (IndexedDB, `localStorage`) is not touched. Keep it published until a release with a worker takes its place, since a learner may come back at any time.
 
 ## Recorded audio
 

@@ -45,11 +45,25 @@ async function download(cache, path) {
   await cache.put(path, response);
 }
 
+// Only a full store holds the page, which is stored last. One without it was left
+// by an install that was cut short: the browser runs one install at a time, so
+// nothing is filling it now.
+async function deleteUnfinished() {
+  for (const name of await caches.keys()) {
+    const page = { cacheName: name, ignoreVary: true };
+    if (name.startsWith("app-") && !(await caches.match(PAGE, page)))
+      await caches.delete(name);
+  }
+}
+
 async function install() {
+  await deleteUnfinished();
   const name = STORE + crypto.randomUUID();
   const cache = await caches.open(name);
   try {
-    await Promise.all(FILES.map((path) => download(cache, path)));
+    const files = FILES.filter((path) => path !== PAGE);
+    await Promise.all(files.map((path) => download(cache, path)));
+    await download(cache, PAGE);
   } catch (error) {
     // All of it or none: the browser tries again at a later visit.
     await caches.delete(name);

@@ -46,9 +46,10 @@ function worker(
         open,
         keys: () => Promise.resolve([...stores.keys()]),
         delete: (name: string) => Promise.resolve(stores.delete(name)),
-        match: (path: string, options: object) => {
+        match: (path: string, options: { cacheName: string }) => {
           matched.push(options);
-          return Promise.resolve(served("text/javascript", path));
+          const held = stores.get(options.cacheName)?.has(path);
+          return Promise.resolve(held ? good(path) : undefined);
         },
       },
       self: {
@@ -106,10 +107,11 @@ test("an install stores every file, unhashed ones asked anew", async () => {
   expect([...(stores.get("app-v1-new") ?? [])].sort()).toEqual(
     [...FILES].sort(),
   );
+  // The page last: a store that has it is full.
   expect(asked).toEqual([
-    "/ reload",
     `${ENTRY} default`,
     "/licenses/font.txt reload",
+    "/ reload",
   ]);
 });
 
@@ -128,12 +130,28 @@ test.each([
     () => served("text/html", `${PAGE}<link href="/assets/new.css">`),
   ],
 ])("nothing is stored when a file %s", async (_, path, wrong) => {
-  const { send, stores } = worker({
+  const { send, stores, open } = worker({
     server: (asked) => (asked === path ? wrong() : good(asked)),
     names: ["app-v1-running"],
   });
+  await (await open("app-v1-running")).put("/");
   await expect(send("install")).rejects.toThrow();
   expect([...stores.keys()]).toEqual(["app-v1-running"]);
+});
+
+test("an install first deletes what one cut short left behind", async () => {
+  const { send, stores, open } = worker({
+    names: ["app-v0-full", "app-v0-part", "clips-c1", "other"],
+  });
+  await (await open("app-v0-full")).put("/");
+  await (await open("app-v0-part")).put(ENTRY);
+  await send("install");
+  expect([...stores.keys()]).toEqual([
+    "app-v0-full",
+    "clips-c1",
+    "other",
+    "app-v1-new",
+  ]);
 });
 
 test("taking over deletes the app's older stores, and nothing else", async () => {

@@ -620,3 +620,31 @@ test("with no room to keep a clip, it still plays", async () => {
   ).toEqual([206, 100]);
   await context.close();
 });
+
+test("an install cut short leaves nothing behind for long", async () => {
+  // A file that never arrives, until the browser is closed.
+  let held = 0;
+  instead = (request) => {
+    if (!request.url?.includes("/assets/hsk1-")) return false;
+    held += 1;
+    return true;
+  };
+  const folder = profile();
+  const first = await open(folder);
+  const page = await first.newPage();
+  await page.goto("/");
+  await words(page);
+  await expect.poll(() => held).toBeGreaterThan(0);
+  await expect
+    .poll(async () => Object.keys(await stores(page)))
+    .toHaveLength(1);
+  await first.close();
+
+  instead = undefined;
+  const again = await open(folder);
+  const next = await again.newPage();
+  await next.goto("/");
+  await stored(next);
+  expect(Object.keys(await stores(next))).toHaveLength(1);
+  await again.close();
+});
