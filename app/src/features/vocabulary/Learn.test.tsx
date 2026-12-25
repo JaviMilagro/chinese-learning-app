@@ -39,7 +39,7 @@ test("a word not started can be added to review", async () => {
     name: "Back to Vocabulary",
   });
   fireEvent.click(done as HTMLElement);
-  await screen.findByRole("searchbox");
+  await screen.findByRole("tablist");
 });
 
 test("a word already known is rated Easy", async () => {
@@ -74,7 +74,7 @@ test("a word already started keeps its schedule", async () => {
     screen.queryByRole("button", { name: /Already know/ }),
   ).not.toBeInTheDocument();
   click("Done");
-  await screen.findByRole("searchbox");
+  await screen.findByRole("tablist");
 });
 
 // docs/vocabulary.md 3.4 to 3.6: one badge, and the rest in the note.
@@ -105,12 +105,12 @@ test("the characters are behind a tap; the word plays slow too", async () => {
 
 test("a word above the level is not shown", async () => {
   await open(1, word("过去|guòqù@3"));
-  await screen.findByRole("searchbox");
+  await screen.findByRole("tablist");
   expect(location.pathname).toBe("/vocabulary");
 });
 
 test("a row of the list opens its card, and back returns", async () => {
-  await open(1, "/vocabulary?q=pengyou");
+  await open(1, "/vocabulary?tab=browse&q=pengyou");
   fireEvent.click(await screen.findByRole("button", { name: /^朋友/ }));
   await heading("朋友");
   click("Back to Vocabulary");
@@ -123,7 +123,7 @@ test("a word often forgotten is pointed out", async () => {
     started_at: "2026-01-01T00:00:00+00:00",
     lapses: 6,
   });
-  await open(1, "/vocabulary?q=pengyou");
+  await open(1, "/vocabulary?tab=browse&q=pengyou");
   expect(await screen.findByText("Tricky word")).toBeInTheDocument();
 });
 
@@ -134,7 +134,7 @@ test("a word forgotten five times is not yet pointed out", async () => {
     started_at: "2026-01-01T00:00:00+00:00",
     lapses: 5,
   });
-  await open(1, "/vocabulary?q=pengyou");
+  await open(1, "/vocabulary?tab=browse&q=pengyou");
   await screen.findByText("Learning");
   expect(screen.queryByText("Tricky word")).not.toBeInTheDocument();
 });
