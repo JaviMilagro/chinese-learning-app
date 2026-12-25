@@ -98,7 +98,7 @@ export function Browse({
     <>
       <SearchField
         label="Search words"
-        placeholder="Search hanzi, pinyin or meaning"
+        placeholder="Hanzi, pinyin or meaning"
         value={query}
         onChange={(value) => {
           setQuery(value);
