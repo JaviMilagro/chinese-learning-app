@@ -4,7 +4,6 @@
 
 import {
   memo,
-  useCallback,
   useDeferredValue,
   useEffect,
   useMemo,
@@ -12,13 +11,7 @@ import {
   useState,
   type Ref,
 } from "react";
-import {
-  NavigationType,
-  useLocation,
-  useNavigate,
-  useNavigationType,
-  useSearchParams,
-} from "react-router";
+import { useSearchParams } from "react-router";
 import { useReviewItems, type ReviewItem } from "../../data/functions";
 import { audioUrl } from "../../lib/audio";
 import { byId, rangeLabel } from "../../lib/levels";
@@ -33,52 +26,15 @@ import { SearchField } from "../../ui/SearchField";
 import { StatusTag } from "../../ui/StatusTag";
 import { WordRow } from "../../ui/WordRow";
 import { filterCards, topicsOf } from "./catalog";
+import { Chips } from "./Chips";
 import { useNow } from "./useNow";
+import { useWordList } from "./useWordList";
 import styles from "./vocabulary.module.css";
 
 // docs/vocabulary.md 9.3: a word forgotten this often is pointed out.
 const TRICKY_LAPSES = 6;
 
-// The row each visit of the list was left from, and how far down the screen it
-// was. A distance down the page would miss: rows not drawn yet have a guessed
-// height.
-const leftAt = new Map<string, { id: string; top: number }>();
 const ALL_TOPICS = "All topics";
-
-const rowOf = (list: HTMLUListElement | null, id: string) =>
-  Array.from(list?.children ?? []).find(
-    (row) => row.getAttribute("data-word") === id,
-  );
-
-function Chips({
-  label,
-  options,
-  value,
-  onPick,
-}: {
-  label: string;
-  options: readonly (readonly [value: string | null, text: string])[];
-  value: string | null;
-  onPick: (value: string | null) => void;
-}) {
-  return (
-    <div role="group" aria-label={label} className={styles.chips}>
-      {options.map(([option, text]) => (
-        <button
-          key={text}
-          type="button"
-          className={styles.chip}
-          aria-pressed={option === value}
-          onClick={() => {
-            onPick(option);
-          }}
-        >
-          {text}
-        </button>
-      ))}
-    </div>
-  );
-}
 
 // Drawn again only when what it shows changes: a key press leaves a thousand
 // rows alone until the search has caught up.
@@ -157,40 +113,8 @@ export function Browse({
     [items],
   );
 
-  const navigate = useNavigate();
-  const { key } = useLocation();
-  const action = useNavigationType();
-  const list = useRef<HTMLUListElement>(null);
-  // After the header's focus, which scrolls to the top.
-  useEffect(() => {
-    const left = leftAt.get(key);
-    if (action !== NavigationType.Pop || !left) return;
-    const row = rowOf(list.current, left.id);
-    if (!row) return;
-    // The rows that come near are drawn a frame later and move this one.
-    let frames = 10;
-    let next = 0;
-    const settle = () => {
-      scrollBy(0, row.getBoundingClientRect().top - left.top);
-      if (--frames > 0) next = requestAnimationFrame(settle);
-    };
-    settle();
-    return () => {
-      cancelAnimationFrame(next);
-    };
-  }, [action, key]);
-  // Read when a row is tapped: the rows are not redrawn for a new address.
-  const here = useRef({ key, navigate });
-  useEffect(() => {
-    here.current = { key, navigate };
-  }, [key, navigate]);
-  const open = useCallback((id: string) => {
-    const top = rowOf(list.current, id)?.getBoundingClientRect().top ?? 0;
-    leftAt.set(here.current.key, { id, top });
-    void here.current.navigate(
-      `/vocabulary/learn?word=${encodeURIComponent(id)}`,
-    );
-  }, []);
+  const { list, open } = useWordList();
+
   const set = (name: string, value: string | null) => {
     setParams(
       (old) => {
@@ -280,7 +204,7 @@ export function Browse({
               variant="secondary"
               onClick={() => {
                 setQuery("");
-                setParams({}, { replace: true });
+                setParams({ tab: "browse" }, { replace: true });
                 // This button goes: the focus moves to what it chose.
                 filters.current
                   ?.querySelector<HTMLElement>(
