@@ -154,7 +154,7 @@ export default defineConfig(
     ignores: ["sw/**"],
     languageOptions: { globals: globals.node },
   },
-  // The build puts VERSION, ENTRY and FILES above the worker's code (sw/build.ts).
+  // The build puts VERSION, ENTRY, FILES and more above the worker's code (sw/build.ts).
   {
     files: ["sw/*.js"],
     languageOptions: {
@@ -164,6 +164,7 @@ export default defineConfig(
         CLIPS: "readonly",
         ENTRY: "readonly",
         FILES: "readonly",
+        CLIP_LIMIT_MS: "readonly",
       },
     },
   },

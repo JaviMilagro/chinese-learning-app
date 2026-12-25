@@ -3,3 +3,4 @@ declare const VERSION: string;
 declare const CLIPS: string;
 declare const ENTRY: string;
 declare const FILES: string[];
+declare const CLIP_LIMIT_MS: number;

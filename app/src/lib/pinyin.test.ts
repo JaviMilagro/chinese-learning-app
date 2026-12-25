@@ -155,7 +155,7 @@ describe("matches, on the words of data/hsk/2025", () => {
 
   test("a word that only begins as an ending does is read as a word", () => {
     const she = { ...yilu, meanings: ["she"] };
-    expect(matches("'she'", she)).toBe(true);
+    expect(matches("'she", she)).toBe(true);
   });
 
   // The hyphen endings only: "'s" is the one apostrophe ending.
@@ -184,6 +184,12 @@ describe("matches, on the words of data/hsk/2025", () => {
     const before = performance.now();
     for (const each of words1) matches(query, each);
     expect(performance.now() - before).toBeLessThan(2000);
+  });
+
+  test("spaces in front do not count towards what is read", () => {
+    const spaced = `${" ".repeat(200)}朋友`;
+    expect(matches(spaced, word("朋友"))).toBe(true);
+    expect(matches(spaced, word("女"))).toBe(false);
   });
 
   test.each(["'s'", "‘re’"])("%j is read as what it quotes", (query) => {

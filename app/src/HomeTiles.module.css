@@ -1,7 +1,10 @@
 .sections {
   --orb: min(236px, 58vw);
+  --name-size: clamp(17px, 5.6vw, 22px);
 
   container-type: inline-size;
+  /* For the stacking limit below. */
+  font-size: var(--name-size);
 }
 
 /* Two by two over what the screen has left, with the orb on the crossing. */
@@ -37,7 +40,8 @@
   gap: 6px;
   min-width: 0;
   overflow: hidden;
-  padding: clamp(14px, 5vw, 20px);
+  /* Narrow at the sides: the names need the room. */
+  padding: clamp(14px, 5vw, 20px) 14px;
   /* Seen only in forced colours. */
   border: 1px solid transparent;
   border-radius: var(--radius-card);
@@ -94,7 +98,7 @@ a.tile:hover {
 
 .name {
   font-family: var(--font-title);
-  font-size: clamp(17px, 5.6vw, 22px);
+  font-size: var(--name-size);
   font-weight: 600;
 }
 
@@ -225,9 +229,11 @@ a.tile:hover {
   stroke-width: 2.8;
 }
 
-/* Text too large for two tiles side by side: one under another, with the orb
-   in its own place after them and no drawings. */
-@container (max-width: 14em) {
+/* Where two tiles side by side would break a name in two: one under another,
+   with the orb in its own place after them and no drawings. An em here is the
+   size of a name's text, and "Vocabulary", the widest, takes 5.5 of them; each
+   tile adds 30px of padding and border, and the gap between them is 12px. */
+@container (max-width: calc(11em + 72px)) {
   .tiles {
     grid-template-columns: minmax(0, 1fr);
     grid-template-rows: none;
