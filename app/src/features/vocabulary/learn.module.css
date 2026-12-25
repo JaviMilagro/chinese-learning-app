@@ -52,12 +52,6 @@
   line-height: 1.2;
 }
 
-/* The headings take the focus so that they are read; they are not controls. */
-.word:focus-visible,
-.title:focus-visible {
-  outline: none;
-}
-
 /* docs/vocabulary.md 9.6: a long word is smaller. */
 .word[data-long="true"] {
   font-size: 36px;
