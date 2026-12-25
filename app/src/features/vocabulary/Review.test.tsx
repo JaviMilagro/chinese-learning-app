@@ -2,7 +2,8 @@
 
 import { fireEvent, screen, within } from "@testing-library/react";
 import { expect, test, vi } from "vitest";
-import { wordsOfLevel, type Card } from "../../lib/words";
+import { synonymGroups, wordsOfLevel, type Card } from "../../lib/words";
+import { makeBanks, swapGroups } from "./gapFill";
 import { blank, click, heading, open, shell } from "./testing";
 
 const PAST = "2026-03-01T00:00:00+00:00";
@@ -17,15 +18,34 @@ const row = (card: Card, more = {}) => ({
   ...more,
 });
 
-// The first `count` words of `level`, due, the first with the shortest interval.
-async function due(count: number, level = 1) {
-  const words = (await wordsOfLevel(level)).slice(0, count);
+// Stored as due, the first with the shortest interval.
+function waiting(words: Card[]) {
   words.forEach((word, i) => {
     shell.server
       .items(shell.me)
       .set(`word ${word.id}`, row(word, { interval_days: i + 1 }));
   });
   return words;
+}
+
+// The first `count` words of `level`, due.
+async function due(count: number, level = 1) {
+  const words = (await wordsOfLevel(level)).slice(0, count);
+  return waiting(words);
+}
+
+// The first words of `level` that share one bank: many, as 的 or 了, are never
+// in one and are asked as cards only.
+async function gapped(count: number, level = 1) {
+  const all = await wordsOfLevel(level);
+  const groups = [...(await synonymGroups()), ...(await swapGroups())];
+  const words: Card[] = [];
+  for (const word of all) {
+    const banks = makeBanks([...words, word], level, all, [], groups);
+    if (words.length < count && banks[0]?.words.length === words.length + 1)
+      words.push(word);
+  }
+  return waiting(words);
 }
 
 const stored = (id: string) => shell.server.items(shell.me).get(`word ${id}`);
@@ -65,7 +85,8 @@ test("Again brings the card back, and the summary counts it once", async () => {
   click("Show answer");
   fireEvent.click(rating("Again"));
   expect(screen.getByText("Retry (1/3)")).toBeInTheDocument();
-  expect(screen.getByText("2 / 2 · Retry")).toBeInTheDocument();
+  // The same word again is not one more word.
+  expect(screen.getByText("1 / 1 · Retry")).toBeInTheDocument();
   click("Show answer");
   expect(rating("Easy")).toHaveTextContent("Tomorrow");
   fireEvent.click(rating("Easy"));
@@ -85,7 +106,7 @@ test("Again brings the card back, and the summary counts it once", async () => {
 });
 
 test("the gap-fill shows pinyin at HSK 1 and takes a wrong pick", async () => {
-  const words = await due(5);
+  const words = await gapped(5);
   await open(1, "/vocabulary/review");
   await started();
   click("Gap-fill");
@@ -106,8 +127,10 @@ test("the gap-fill shows pinyin at HSK 1 and takes a wrong pick", async () => {
   ).toBeInTheDocument();
   expect(screen.getByText(first.example.english)).toBeInTheDocument();
   fireEvent.click(rating("Hard"));
-  // Its place in the bank says it is done.
-  expect(screen.getByText("#1")).toBeInTheDocument();
+  // Its place in the bank says it is done, and no other one's does.
+  expect(screen.getAllByText(/^#\d$/)).toEqual([screen.getByText("#1")]);
+  // Nothing picked is carried to the next gap.
+  expect(screen.getByText("Pick A–F")).toBeInTheDocument();
   click("Cards");
   expect(
     screen.getByRole("button", { name: "Show answer" }),
@@ -115,7 +138,7 @@ test("the gap-fill shows pinyin at HSK 1 and takes a wrong pick", async () => {
 });
 
 test("at HSK 3 nothing says the pinyin or the English", async () => {
-  const [first] = (await due(1, 3)) as [Card];
+  const [first] = (await gapped(1, 3)) as [Card];
   await open(3, "/vocabulary/review");
   await started();
   click("Gap-fill");
@@ -213,4 +236,135 @@ test("the Learn summary offers the due words; Back then leaves", async () => {
   // The app was opened in the session this one took the place of.
   click("Back to Vocabulary");
   await screen.findByRole("tablist");
+});
+
+test("the words the quiz missed lead the review", async () => {
+  const [sooner, missed] = (await due(2)) as [Card, Card];
+  await open(1, "/vocabulary/review", { first: [missed.id] });
+  await started();
+  expect(heading()).toBe(missed.word);
+  expect(heading()).not.toBe(sooner.word);
+});
+
+test("a saved word above the level keeps its card, with no gap", async () => {
+  const [card] = (await wordsOfLevel(2)) as [Card];
+  shell.server.items(shell.me).set(`word ${card.id}`, {
+    ...blank(card.id),
+    level: 2,
+    source: "saved_from_test",
+    saved_at: PAST,
+    saved_at_level: 1,
+  });
+  await open(1, "/vocabulary/review");
+  await started();
+  expect(screen.queryByRole("button", { name: "Gap-fill" })).toBeNull();
+  click("Show answer");
+  expect(screen.getByText(`HSK 2 · ${card.pos}`)).toBeInTheDocument();
+  expect(screen.getByRole("button", { name: /0\.75×/ })).toBeInTheDocument();
+});
+
+test("HSK 2 has pinyin in the gap-fill too", async () => {
+  const [first] = (await gapped(1, 2)) as [Card];
+  await open(2, "/vocabulary/review");
+  await started();
+  click("Gap-fill");
+  const bank = within(screen.getByRole("group", { name: "Word bank" }));
+  expect(bank.getByText(first.pinyin)).toBeInTheDocument();
+});
+
+test("the next card starts with its hint closed, and a toast says when", async () => {
+  const [first] = (await due(3)) as [Card];
+  await open(1, "/vocabulary/review");
+  await started();
+  click("Pinyin hint");
+  click("Show answer");
+  fireEvent.click(rating("Again"));
+  expect(screen.getByRole("button", { name: "Pinyin hint" })).toHaveAttribute(
+    "aria-pressed",
+    "false",
+  );
+  // Without the word: it may be the answer to what comes next.
+  const toast = screen.getByText("Back in this session");
+  expect(toast.textContent).not.toContain(first.word);
+  click("Show answer");
+  fireEvent.click(rating("Hard"));
+  expect(screen.getByText(/^Back (tomorrow|in \d+ days)$/)).toBeInTheDocument();
+});
+
+test("a word still to come back has no number in the bank", async () => {
+  await gapped(3);
+  await open(1, "/vocabulary/review");
+  await started();
+  click("Gap-fill");
+  const pick = () => {
+    const bank = within(screen.getByRole("group", { name: "Word bank" }));
+    fireEvent.click(bank.getAllByRole("button")[0] as HTMLElement);
+    click("Check answer");
+  };
+  pick();
+  fireEvent.click(rating("Again"));
+  expect(screen.queryByText(/^#\d$/)).toBeNull();
+  pick();
+  fireEvent.click(rating("Good"));
+  expect(screen.getAllByText(/^#\d$/)).toEqual([screen.getByText("#2")]);
+});
+
+test("only words due tomorrow are counted so, of whichever levels", async () => {
+  await due(1);
+  const [other] = (await wordsOfLevel(2)) as [Card];
+  shell.server.items(shell.me).set(`word ${other.id}`, {
+    ...row(other, { interval_days: 9 }),
+    source: "saved_from_test",
+    saved_at: PAST,
+    saved_at_level: 1,
+  });
+  await open(1, "/vocabulary/review");
+  await started();
+  for (let i = 0; i < 2; i++) {
+    click("Show answer");
+    fireEvent.click(rating("Easy"));
+  }
+  expect(
+    screen.getByText("2 words reviewed · 0 due tomorrow"),
+  ).toBeInTheDocument();
+});
+
+// The second click of a double tap lands on what the first one brought up.
+test("in the gap-fill and the summary a second click does nothing", async () => {
+  await gapped(1);
+  await open(1, "/vocabulary/review");
+  await started();
+  click("Gap-fill");
+  const bank = within(screen.getByRole("group", { name: "Word bank" }));
+  const [option] = bank.getAllByRole("button") as [HTMLElement];
+  fireEvent.click(option, { detail: 2 });
+  expect(screen.getByText("Pick A–F")).toBeInTheDocument();
+  fireEvent.click(option);
+  const check = screen.getByRole("button", { name: "Check answer" });
+  fireEvent.click(check, { detail: 2 });
+  expect(screen.queryByRole("group", { name: "Rate your answer" })).toBeNull();
+  fireEvent.click(check);
+  fireEvent.click(rating("Good"));
+  const [, under] = screen.getAllByRole("button", {
+    name: "Back to Vocabulary",
+  }) as [HTMLElement, HTMLElement];
+  fireEvent.click(under, { detail: 2 });
+  fireEvent.click(screen.getByRole("button", { name: /^Learn/ }), {
+    detail: 2,
+  });
+  expect(heading()).toBe("Well done!");
+});
+
+test("Back after learning from a review opened by address stays in the app", async () => {
+  await due(1);
+  await open(1, "/vocabulary/review");
+  await started();
+  click("Show answer");
+  fireEvent.click(rating("Good"));
+  const place = () => (history.state as { idx: number }).idx;
+  const before = place();
+  click(/^Learn/);
+  await screen.findByText("HSK 1 NEW WORDS");
+  // Added, not replaced: there is a screen of the app to go back to.
+  expect(place()).toBe(before + 1);
 });

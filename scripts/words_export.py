@@ -237,6 +237,22 @@ def reviewed_synonyms(cards: list[Card]) -> list[list[str]]:
     return sorted(groups, key=lambda group: [order[i] for i in group])
 
 
+def reviewed_swaps(cards: list[Card]) -> list[list[str]]:
+    """The lines of swaps.txt as ids, in the order of the file. A card on no line has not been
+    read for the gap-fill."""
+    groups = []
+    for line in lines(REVIEWED / "swaps.txt"):
+        group = [resolve(token, cards) for token in line.split()]
+        if len(set(group)) != len(group):
+            raise SystemExit(f"swaps.txt: '{line[:20]}' has a card twice")
+        groups.append(group)
+    listed = {i for group in groups for i in group}
+    missing = [c["id"] for c in cards if c["id"] not in listed]
+    if missing:
+        raise SystemExit(f"swaps.txt: no line for {', '.join(missing)}")
+    return groups
+
+
 def gloss_words(text: str) -> frozenset[str]:
     plain = BRACKETS.sub(" ", text.lower())
     return frozenset(re.findall(r"[a-z0-9']+", plain)) - FILLER
@@ -302,6 +318,7 @@ def main() -> int:
     built = build()
     cards = [card for level in LEVELS for card in built[level]]
     groups = reviewed_synonyms(cards)
+    swaps = reviewed_swaps(cards)
     ids = [card["id"] for card in cards]
     errors = released_errors(ids, lines(REVIEWED / "released_ids.txt"))
     errors += gloss_errors(cards, groups)
@@ -312,6 +329,7 @@ def main() -> int:
     for level in LEVELS:
         (OUT / f"hsk{level}.json").write_bytes(render(built[level]).encode("utf-8"))
     (OUT / "synonyms.json").write_bytes(render(groups).encode("utf-8"))
+    (OUT / "swaps.json").write_bytes(render(swaps).encode("utf-8"))
     print(f"{len(ids)} cards and {len(groups)} synonym groups written")
     if args.report:
         print("\n".join(dropped_measure_words()))

@@ -20,13 +20,14 @@ import { ProgressHeader } from "../../ui/ProgressHeader";
 import { RatingBar } from "../../ui/RatingBar";
 import { SectionBackground } from "../../ui/SectionBackground";
 import { useToast } from "../../ui/Toast";
-import { makeBanks, type Bank } from "./gapFill";
+import { makeBanks, swapGroups, type Bank } from "./gapFill";
 import styles from "./review.module.css";
 import { Back, Front } from "./ReviewCard";
 import { ReviewGap } from "./ReviewGap";
 import {
   answer,
   buttonDays,
+  finished,
   retryOf,
   reviewWords,
   startSession,
@@ -36,6 +37,10 @@ import { ReviewSummary } from "./ReviewSummary";
 import { useLeave } from "./useLeave";
 import { useLoaded } from "./useCards";
 import { WhenRead, WithCards } from "./WithCards";
+
+// What the gap-fill keeps out of one bank: synonyms and words that would fit.
+const gapGroups = async () =>
+  (await Promise.all([synonymGroups(), swapGroups()])).flat();
 
 function Round({
   level,
@@ -70,6 +75,10 @@ function Round({
     );
 
   const retry = retryOf(session);
+  // The bar counts words, not cards: a word that comes back is not one more.
+  const done = finished(session);
+  const total = new Set(queue).size;
+  const place = `${String(done.size + 1)} / ${String(total)}`;
   const bank = banks.find(
     (b) => current.card && b.words.includes(current.card),
   );
@@ -80,12 +89,12 @@ function Round({
     setAnswered(false);
     const comes =
       rating === "again" && next.session.queue.length > queue.length
-        ? "comes back in this session"
-        : next.update &&
-          `returns ${formatDays(next.update.intervalDays).toLowerCase()}`;
+        ? "in this session"
+        : next.update && formatDays(next.update.intervalDays).toLowerCase();
+    // Not the word: it may be the answer to what comes next.
     say(
       comes && next.session.at < next.session.queue.length
-        ? `${current.word} (${current.pinyin}) ${comes}`
+        ? `Back ${comes}`
         : null,
     );
     scrollTo(0, 0);
@@ -99,9 +108,9 @@ function Round({
         backLabel="Back to Vocabulary"
         onBack={onLeave}
         label={`${byId(level).label} REVIEW`}
-        current={at + 1}
-        total={queue.length}
-        count={`${String(at + 1)} / ${String(queue.length)}${retry > 0 ? " · Retry" : ""}`}
+        current={done.size + 1}
+        total={total}
+        count={retry > 0 ? `${place} · Retry` : place}
         trailing={
           banks.length > 0 && (
             <button
@@ -125,7 +134,7 @@ function Round({
           card={current.card}
           bank={bank}
           level={level}
-          rated={rated}
+          done={done}
           retry={retry}
           checked={answered}
           onCheck={() => {
@@ -228,7 +237,7 @@ function Chosen({
 export function Review() {
   const level = useProfile()?.hskLevel;
   const items = useReviewItems("word");
-  const groups = useLoaded(synonymGroups);
+  const groups = useLoaded(gapGroups);
   const location = useLocation();
   const state = location.state as { first?: readonly string[] } | null;
   const first = state?.first;

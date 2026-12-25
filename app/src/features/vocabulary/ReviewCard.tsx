@@ -8,7 +8,7 @@ import { AudioButton } from "../../ui/AudioButton";
 import { Button } from "../../ui/Button";
 import { useScreenHeading } from "../../ui/focus";
 import { useState } from "react";
-import { Example, WordClips } from "./cardParts";
+import { Example, pointedMeasure, WordClips } from "./cardParts";
 import styles from "./review.module.css";
 import type { ReviewWord } from "./reviewRound";
 import { wordLength } from "./wordLength";
@@ -94,8 +94,7 @@ const breakdown = ({ parts, pos }: Card) => {
 export function Back({ word, retry }: { word: ReviewWord; retry: number }) {
   const { card, item } = word;
   const name = `${word.word} ${word.pinyin}`;
-  // 个 goes with nearly any noun, so it is not pointed out (vocabulary 3.5).
-  const measure = card?.measureWords.find((m) => m.word !== "个");
+  const measure = card && pointedMeasure(card);
   return (
     <section className={`${String(styles.card)} ${String(styles.back)}`}>
       <div className={styles.meta}>

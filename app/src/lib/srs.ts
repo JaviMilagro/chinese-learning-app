@@ -109,7 +109,7 @@ export function addToReview(state: SrsState, now: Date): SrsState {
   };
 }
 
-const isDue = (dueAt: string | null, now: Date) =>
+export const isDue = (dueAt: string | null, now: Date) =>
   dueAt !== null && new Date(dueAt) <= now;
 
 // docs/srs.md, Vocabulary Word quiz: a missed word becomes due now.

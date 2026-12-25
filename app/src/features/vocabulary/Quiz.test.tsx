@@ -210,3 +210,15 @@ test("leaving in the middle of a round stores nothing", async () => {
   await settled();
   expect(posts()).toEqual([]);
 });
+
+test("Done on the results goes back to the hub", async () => {
+  const words = await meet(4);
+  await open(1, "/vocabulary/quiz");
+  await screen.findByText("HSK 1 WORD QUIZ");
+  for (let i = 1; i <= 4; i++) {
+    answer(words, true);
+    click(i < 4 ? "Next" : "See results (4 / 4)");
+  }
+  click("Done");
+  expect(await screen.findByRole("tablist")).toBeInTheDocument();
+});

@@ -5,9 +5,11 @@ import { wordsOfLevel, type Card } from "../../lib/words";
 import {
   answer,
   buttonDays,
+  nextDue,
   retryOf,
   reviewWords,
   startSession,
+  waitingLine,
   type Session,
 } from "./reviewRound";
 
@@ -71,6 +73,18 @@ test("neither a word not yet due nor one of a higher level waits", () => {
   ];
   expect(reviewWords(items, 1, cards, now)).toEqual([]);
   expect(reviewWords(items, 2, cards, now)).toHaveLength(2);
+});
+
+test("a word is waiting from the moment it falls due", () => {
+  const items = [item(0, { dueAt: now.toISOString() })];
+  expect(reviewWords(items, 1, cards, now)).toHaveLength(1);
+});
+
+test("a saved word that was studied waits by its date, not as new", () => {
+  const items = [
+    item(0, { savedAt: "2026-03-01", dueAt: "2026-03-11T00:00:00+00:00" }),
+  ];
+  expect(reviewWords(items, 1, cards, now)).toEqual([]);
 });
 
 test("the words asked for lead, in their order", () => {
@@ -154,4 +168,29 @@ test("a retry rated anything else is not shown again, nor stored", () => {
   expect(update).toBeNull();
   expect(done.at).toBe(done.queue.length);
   expect(() => answer(done, "good", now)).toThrow(RangeError);
+});
+
+test("the waiting line parts overdue, due today and saved by the learner's day", () => {
+  const noon = new Date("2026-03-10T12:00:00");
+  const at = (i: number, dueAt: Date) =>
+    item(i, { dueAt: dueAt.toISOString() });
+  const items = [
+    at(0, new Date("2026-03-09T23:00:00")),
+    // Due earlier the same day is not overdue yet.
+    at(1, new Date("2026-03-10T01:00:00")),
+    at(2, new Date("2026-03-10T11:00:00")),
+    saved("2026-03-01"),
+  ];
+  expect(waitingLine(reviewWords(items, 1, cards, noon), noon)).toBe(
+    "1 overdue · 2 due today · 1 saved",
+  );
+});
+
+test("the next review is the soonest of the learner's words", () => {
+  const due = (i: number, day: number) =>
+    item(i, { dueAt: `2026-03-${String(day)}T00:00:00+00:00` });
+  const higher = cards.findIndex((c) => c.level === 2);
+  const items = [due(0, 20), due(1, 15), due(higher, 12)];
+  expect(nextDue(items, 1)).toBe("2026-03-15T00:00:00+00:00");
+  expect(nextDue([], 1)).toBeNull();
 });

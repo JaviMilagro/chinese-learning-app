@@ -11,12 +11,7 @@ import {
   useState,
   type Ref,
 } from "react";
-import {
-  NavigationType,
-  useLocation,
-  useNavigationType,
-  useSearchParams,
-} from "react-router";
+import { useSearchParams } from "react-router";
 import { useReviewItems, type ReviewItem } from "../../data/functions";
 import { audioUrl } from "../../lib/audio";
 import { byId, rangeLabel } from "../../lib/levels";
@@ -111,7 +106,6 @@ export function Browse({
   cards: readonly Card[];
 }) {
   const [params, setParams] = useSearchParams();
-  const location = useLocation();
   const items = useReviewItems("word");
   const now = useNow(items);
   const filters = useRef<HTMLDivElement>(null);
@@ -123,11 +117,9 @@ export function Browse({
     [items],
   );
 
-  const { list, open } = useWordList();
+  const { list, open, returning } = useWordList();
   // Coming back, every row is needed at once, to return to the one left from.
-  const cameBack =
-    useNavigationType() === NavigationType.Pop && location.key !== "default";
-  const whole = useDeferredValue(true, cameBack);
+  const whole = useDeferredValue(true, returning);
 
   const set = (name: string, value: string | null) => {
     setParams(

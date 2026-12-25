@@ -10,11 +10,11 @@ export const shell = setUpShell("vocabulary");
 
 export const Screens = () => useRoutes(vocabularyRoutes);
 
-// A learner at `level` who opens `path`.
-export async function open(level = 1, path = "/vocabulary") {
+// A learner at `level` who opens `path`, with what a screen before handed on.
+export async function open(level = 1, path = "/vocabulary", state?: object) {
   shell.server.profiles.set(shell.me, { ...onboarded(), hsk_level: level });
   await signIn(shell.client, shell.me);
-  history.replaceState(null, "", path);
+  history.replaceState(state && { usr: state, key: "before" }, "", path);
   render(
     <BrowserRouter>
       <Screens />

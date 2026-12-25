@@ -3,6 +3,7 @@
 
 import type { ReviewItem, ReviewUpdate } from "../../data/functions";
 import {
+  isDue,
   previewIntervals,
   requeue,
   schedule,
@@ -10,7 +11,7 @@ import {
   type SrsState,
 } from "../../lib/srs";
 import type { Card } from "../../lib/words";
-import { shownWord } from "./savedList";
+import { shownWord } from "./shownWord";
 
 const CAP = 20;
 
@@ -21,9 +22,6 @@ export type ReviewWord = ReturnType<typeof shownWord>;
 const within = (item: ReviewItem, level: number) =>
   item.level <= level ||
   (item.savedAtLevel !== null && item.savedAtLevel <= level);
-
-const isDue = (item: ReviewItem, now: Date) =>
-  item.dueAt !== null && new Date(item.dueAt) <= now;
 
 // Saved and never studied.
 const isNew = (item: ReviewItem) =>
@@ -45,7 +43,9 @@ export function reviewWords(
     return at === -1 ? first.length : at;
   };
   return items
-    .filter((item) => within(item, level) && (isNew(item) || isDue(item, now)))
+    .filter(
+      (item) => within(item, level) && (isNew(item) || isDue(item.dueAt, now)),
+    )
     .toSorted(
       (a, b) =>
         place(a) - place(b) ||
@@ -101,6 +101,17 @@ export const startSession = (words: readonly ReviewWord[]): Session => ({
 // How many times the card on screen has been shown before: 0 the first time.
 export function retryOf({ queue, at }: Session) {
   return queue.slice(0, at).filter((word) => word === queue[at]).length;
+}
+
+// The words that are done: shown, and not coming back.
+export function finished({ queue, at }: Session): ReadonlySet<string> {
+  const ahead = new Set(queue.slice(at));
+  return new Set(
+    queue
+      .slice(0, at)
+      .filter((word) => !ahead.has(word))
+      .map((word) => word.item.itemKey),
+  );
 }
 
 function current({ queue, at }: Session): ReviewWord {

@@ -10,7 +10,7 @@ import {
 import type { Card } from "../../lib/words";
 import { Disclosure } from "../../ui/Disclosure";
 import { useScreenHeading } from "../../ui/focus";
-import { Example, WordClips } from "./cardParts";
+import { Example, pointedMeasure, WordClips } from "./cardParts";
 import styles from "./learn.module.css";
 import { wordLength } from "./wordLength";
 
@@ -21,10 +21,9 @@ const newMeaning: Tone = {
 };
 
 // One badge at most: a new meaning first, then a separable verb, then the
-// measure word, which otherwise joins the note. 个 goes with nearly any noun,
-// so it is not pointed out (docs/vocabulary.md 3.5).
+// measure word, which otherwise joins the note.
 function callouts(card: Card) {
-  const measure = card.measureWords.find(({ word }) => word !== "个");
+  const measure = pointedMeasure(card);
   const measureText =
     measure && `Measure word: ${measure.word} (${measure.pinyin})`;
   const main = card.sense

@@ -316,3 +316,26 @@ test("a level changed elsewhere starts the session again", async () => {
   // The word just added counts towards today's five.
   expect(screen.getByText("1 / 4")).toBeInTheDocument();
 });
+
+const headings = () =>
+  screen.getAllByRole("heading", { level: 2 }).map((h) => h.textContent);
+
+test("with words waiting the review comes first and is the main thing", async () => {
+  started("的|de", new Date("2026-03-01T00:00:00Z"));
+  const row = shell.server.items(shell.me).get("word 的|de");
+  Object.assign(row ?? {}, { due_at: "2026-03-02T00:00:00Z" });
+  await open(1);
+  const start = await screen.findByRole("button", { name: "Start review" });
+  expect(headings()[0]).toBe("Review due words");
+  const learn = screen.getByRole("button", { name: /^Learn/ });
+  expect(learn.className).not.toBe(start.className);
+  // The second click of a double click opens nothing.
+  fireEvent.click(start, { detail: 2 });
+  expect(location.pathname).toBe("/vocabulary");
+});
+
+test("a learner with nothing studied sees the new words first", async () => {
+  await open(1);
+  await screen.findByRole("button", { name: "Start your first 5 words" });
+  expect(headings()[0]).toBe("Today’s new words");
+});

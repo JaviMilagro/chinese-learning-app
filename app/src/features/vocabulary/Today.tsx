@@ -11,23 +11,27 @@ import { Loading } from "../../ui/Loading";
 import { dailyWords, learnLabel, progress, topicRange } from "./daily";
 import { Chevron, QuizIcon } from "./icons";
 import { FEWEST, metWords, ROUND } from "./quizRound";
-import { nextDue, reviewWords, waitingLine } from "./reviewRound";
+import {
+  nextDue,
+  reviewWords,
+  waitingLine,
+  type ReviewWord,
+} from "./reviewRound";
 import styles from "./today.module.css";
 import { useNow } from "./useNow";
 
 function ReviewCard({
   items,
   level,
-  cards,
+  waiting,
   now,
 }: {
   items: readonly ReviewItem[];
   level: number;
-  cards: readonly Card[];
+  waiting: readonly ReviewWord[];
   now: Date;
 }) {
   const navigate = useNavigate();
-  const waiting = reviewWords(items, level, cards, now);
   const next = nextDue(items, level);
   const none = next
     ? `All caught up for today · Next review ${formatDue(next, now)}`
@@ -75,9 +79,10 @@ export function Today({
   const { total, mastered, learning } = progress(cards, items);
   const first = !items.some((item) => item.startedAt !== null);
   const quiz = Math.min(ROUND, metWords(cards, level, items).length);
-  const waiting = reviewWords(items, level, cards, now).length > 0;
+  const queue = reviewWords(items, level, cards, now);
+  const waiting = queue.length > 0;
   const review = (
-    <ReviewCard items={items} level={level} cards={cards} now={now} />
+    <ReviewCard items={items} level={level} waiting={queue} now={now} />
   );
   // A learner with nothing to review starts with the new words.
   const reviewFirst = waiting || !first;

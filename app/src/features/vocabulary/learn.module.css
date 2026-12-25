@@ -62,7 +62,7 @@ span.badge {
   font-size: 34px;
 }
 
-.card .pinyin {
+.pinyin {
   font-size: 19px;
   font-weight: 600;
   color: var(--accent-text);

@@ -542,13 +542,17 @@ test("quiz: a double tap on Next answers nothing", async ({ page }) => {
   }
 });
 
-// The first words of HSK 1, due long ago.
-function dueRows(count: number) {
+// Words of HSK 1, due long ago: the first ones, or those named.
+function dueRows(named: number | string[]) {
   const words = JSON.parse(
     readFileSync("../data/content/words/hsk1.json", "utf8"),
   ) as { id: string }[];
-  return words.slice(0, count).map((word) => ({
-    ...savedRow(word.id, 1),
+  const chosen =
+    typeof named === "number"
+      ? words.slice(0, named).map((word) => word.id)
+      : named;
+  return chosen.map((id) => ({
+    ...savedRow(id, 1),
     started_at: "2026-03-02T00:00:00+00:00",
     reps: 1,
     interval_days: 3,
@@ -563,7 +567,9 @@ for (const width of [320, 390, 1280]) {
     context,
   }) => {
     await page.setViewportSize({ width, height: 844 });
-    const database = await signedIn(page, 1, dueRows(3));
+    // Three that each have a gap: many of the first words are cards only.
+    const rows = dueRows(["也|yě", "年|nián", "吧|ba"]);
+    const database = await signedIn(page, 1, rows);
     await page.goto("/vocabulary");
     await page.getByRole("button", { name: "Start review" }).press("Enter");
     await expect(page.getByText("1 / 3")).toBeVisible();
