@@ -1,0 +1,230 @@
+.card {
+  composes: card from "./learn.module.css";
+}
+
+.front {
+  flex: 1;
+}
+
+.centre {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  padding: 24px 0;
+  text-align: center;
+}
+
+.row {
+  composes: listen from "./learn.module.css";
+}
+
+.meta {
+  composes: meta from "./learn.module.css";
+}
+
+.head {
+  composes: head from "./learn.module.css";
+}
+
+.word {
+  composes: word from "./learn.module.css";
+}
+
+.front .word {
+  font-size: 64px;
+}
+
+.front .word[data-length="3"] {
+  font-size: 52px;
+}
+
+.front .word[data-length="4"] {
+  font-size: 40px;
+}
+
+.title {
+  margin: 0;
+  font-family: var(--font-title);
+  font-size: 22px;
+}
+
+/* The bank's heading is a small one, as drawn. */
+.meta .title {
+  font-size: 15px;
+  color: var(--accent-text);
+}
+
+.card .pinyin {
+  font-size: 19px;
+  font-weight: 600;
+  color: var(--accent-text);
+}
+
+.meaning {
+  composes: meaning from "./learn.module.css";
+}
+
+.breakdown,
+.english {
+  font-size: 12.5px;
+  color: var(--secondary-text);
+}
+
+.sentence {
+  font-family: var(--font-chinese);
+  font-size: 18px;
+  line-height: 1.7;
+}
+
+.sentence strong {
+  color: var(--accent-text);
+}
+
+.line {
+  font-size: 12.5px;
+  font-weight: 500;
+  color: var(--accent-text);
+}
+
+.badge {
+  composes: tone from "../../ui/Tag.module.css";
+}
+
+.mode,
+.hint,
+.end {
+  min-height: 44px;
+  border: 1.5px solid var(--line);
+  border-radius: 22px;
+  background: var(--card);
+  color: var(--accent-text);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.mode,
+.hint {
+  flex-shrink: 0;
+  padding: 0 14px;
+}
+
+/* Thicker too: colour is not the only sign, and forced colours drop it. */
+.mode[aria-pressed="true"],
+.hint[aria-pressed="true"],
+.bank button[aria-pressed="true"] {
+  border-width: 3px;
+  border-color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 12%, var(--card));
+}
+
+.end {
+  border-color: transparent;
+  background: transparent;
+  font-weight: 500;
+}
+
+/* Three to a row, fewer when larger text needs the room. */
+.bank {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(5.5em, 1fr));
+  gap: 7px;
+}
+
+.bank button {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  min-height: 48px;
+  padding: 5px 8px 8px;
+  border: 1.5px solid var(--line);
+  border-radius: var(--radius-medium);
+  background: var(--card);
+  color: var(--text);
+  font: inherit;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+}
+
+.bank button:disabled {
+  cursor: default;
+}
+
+.bank [lang] {
+  font-family: var(--font-chinese);
+  font-size: 17px;
+  font-weight: 600;
+}
+
+.letter {
+  display: flex;
+  justify-content: space-between;
+  align-self: stretch;
+  font-size: 10.5px;
+  font-weight: 600;
+  color: var(--secondary-text);
+}
+
+.blank {
+  display: inline-block;
+  min-width: 3em;
+  margin: 0 2px;
+  padding: 0 8px;
+  border: 1.5px solid var(--accent);
+  border-radius: var(--radius-small);
+  color: var(--accent-text);
+  font-weight: 600;
+  text-align: center;
+}
+
+.result {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding-top: 9px;
+  border-top: 1px solid var(--line);
+  font-size: 13px;
+}
+
+.complete {
+  composes: complete from "./learn.module.css";
+}
+
+.tiles {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.tiles li {
+  display: flex;
+  flex: 1 0 4.5em;
+  flex-direction: column;
+  align-items: center;
+  padding: 10px 4px;
+  border-radius: var(--radius-medium);
+  background: var(--tone-background);
+  color: var(--tone-text);
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.tiles strong {
+  font-size: 19px;
+}
+
+.listTitle {
+  composes: learnedTitle from "./learn.module.css";
+}
+
+.rows {
+  composes: list from "./vocabulary.module.css";
+}

@@ -3,13 +3,10 @@
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { expect, test, vi } from "vitest";
 import { wordsOfLevel, type Card } from "../../lib/words";
-import { blank, open, shell } from "./testing";
+import { blank, click, open, shell } from "./testing";
 import { WordCard } from "./WordCard";
 
 const word = (id: string) => `/vocabulary/learn?word=${encodeURIComponent(id)}`;
-const click = (name: string | RegExp) => {
-  fireEvent.click(screen.getByRole("button", { name }));
-};
 const heading = (name: string) => screen.findByRole("heading", { name });
 const stored = (id: string) => shell.server.items(shell.me).get(`word ${id}`);
 

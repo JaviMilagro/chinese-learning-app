@@ -57,6 +57,33 @@ export function reviewWords(
     .map((item) => shownWord(item, byId.get(item.itemKey)));
 }
 
+// What Today says of the words waiting.
+export function waitingLine(words: readonly ReviewWord[], now: Date) {
+  const today = new Date(now).setHours(0, 0, 0, 0);
+  const saved = words.filter(({ item }) => isNew(item)).length;
+  const overdue = words.filter(
+    ({ item }) => !isNew(item) && Date.parse(String(item.dueAt)) < today,
+  ).length;
+  const due = words.length - saved - overdue;
+  return [
+    overdue > 0 && `${String(overdue)} overdue`,
+    due > 0 && `${String(due)} due today`,
+    saved > 0 && `${String(saved)} saved`,
+  ]
+    .filter(Boolean)
+    .join(" · ");
+}
+
+// When the next word falls due, if one is scheduled.
+export function nextDue(items: readonly ReviewItem[], level: number) {
+  return (
+    items
+      .filter((item) => within(item, level))
+      .flatMap((item) => item.dueAt ?? [])
+      .toSorted((a, b) => Date.parse(a) - Date.parse(b))[0] ?? null
+  );
+}
+
 export interface Session {
   queue: readonly ReviewWord[];
   // The card on screen; the session is over once it passes the end.

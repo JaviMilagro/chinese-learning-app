@@ -1,6 +1,5 @@
 // The card a word is met on (docs/vocabulary.md 5.2).
 
-import { audioUrl } from "../../lib/audio";
 import { byId } from "../../lib/levels";
 import {
   sections,
@@ -9,9 +8,9 @@ import {
   type Tone,
 } from "../../lib/theme";
 import type { Card } from "../../lib/words";
-import { AudioButton } from "../../ui/AudioButton";
 import { Disclosure } from "../../ui/Disclosure";
 import { useScreenHeading } from "../../ui/focus";
+import { Example, WordClips } from "./cardParts";
 import styles from "./learn.module.css";
 import { wordLength } from "./wordLength";
 
@@ -42,7 +41,6 @@ function callouts(card: Card) {
 export function WordCard({ card }: { card: Card }) {
   const heading = useScreenHeading(`${card.word} ${card.pinyin}`);
   const { badge, notes } = callouts(card);
-  const { before, after, pinyin, english } = card.example;
   const name = `${card.word} ${card.pinyin}`;
   const tone = badge ? toneVariables(badge.tone) : undefined;
   return (
@@ -75,12 +73,7 @@ export function WordCard({ card }: { card: Card }) {
           {note}
         </p>
       ))}
-      {card.audio.word && (
-        <div className={styles.listen}>
-          <AudioButton src={audioUrl(card.audio.word)} label={name} />
-          <AudioButton src={audioUrl(card.audio.word)} label={name} slow />
-        </div>
-      )}
+      {card.audio.word && <WordClips clip={card.audio.word} name={name} />}
       <Disclosure label="Character meanings">
         <ul className={styles.parts}>
           {card.parts.map((part, index) => (
@@ -94,24 +87,7 @@ export function WordCard({ card }: { card: Card }) {
           ))}
         </ul>
       </Disclosure>
-      <div className={styles.example}>
-        <div className={styles.exampleHead}>
-          <h2>Example sentence</h2>
-          {card.audio.example && (
-            <AudioButton
-              src={audioUrl(card.audio.example)}
-              label="the example sentence"
-            />
-          )}
-        </div>
-        <p lang="zh-CN" className={styles.sentence}>
-          {before}
-          <strong>{card.word}</strong>
-          {after}
-        </p>
-        <p className={styles.sentencePinyin}>{pinyin}</p>
-        <p className={styles.english}>{english}</p>
-      </div>
+      <Example card={card} />
     </section>
   );
 }

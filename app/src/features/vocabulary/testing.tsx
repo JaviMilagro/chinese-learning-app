@@ -1,6 +1,6 @@
 // What the tests of the Vocabulary screens share. Used by tests only.
 
-import { render } from "@testing-library/react";
+import { fireEvent, render, screen } from "@testing-library/react";
 import { BrowserRouter, useRoutes } from "react-router";
 import { signIn } from "../../data/fake-supabase";
 import { onboarded, setUpShell } from "../../data/test-shell";
@@ -21,6 +21,12 @@ export async function open(level = 1, path = "/vocabulary") {
     </BrowserRouter>,
   );
 }
+
+export const click = (name: string | RegExp) => {
+  fireEvent.click(screen.getByRole("button", { name }));
+};
+export const heading = () =>
+  screen.getByRole("heading", { level: 1 }).textContent;
 
 // A stored row nothing has happened to yet.
 export const blank = (item_key: string) => ({

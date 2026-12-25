@@ -3,7 +3,7 @@
 import { fireEvent, screen, within } from "@testing-library/react";
 import { expect, test, vi } from "vitest";
 import { wordsOfLevel, type Card } from "../../lib/words";
-import { blank, open, shell } from "./testing";
+import { blank, click, open, shell } from "./testing";
 
 const DUE = "2030-01-01T00:00:00+00:00";
 
@@ -21,9 +21,6 @@ async function meet(count: number) {
   return words;
 }
 
-const click = (name: string | RegExp) => {
-  fireEvent.click(screen.getByRole("button", { name }));
-};
 const prompt = () => screen.getByRole("heading", { level: 1 }).textContent;
 // Time enough for a write to have been sent.
 const settled = () => new Promise((resolve) => setTimeout(resolve, 100));
@@ -100,7 +97,8 @@ test("a clean round stores nothing and can be played again", async () => {
 
 test("missed words are due once the round is finished, not before", async () => {
   const words = await meet(5);
-  await open(1, "/vocabulary/quiz");
+  await open(1);
+  fireEvent.click(await screen.findByRole("link", { name: /Word quiz/ }));
   await screen.findByText("HSK 1 WORD QUIZ");
   const missed = answer(words, false);
   expect(screen.getByText("✗")).toBeInTheDocument();
@@ -122,7 +120,12 @@ test("missed words are due once the round is finished, not before", async () => 
     expect(stored(missed)?.due_at).not.toBe(DUE);
   });
   expect(stored(missed)).toMatchObject({ reps: 2, interval_days: 9 });
-  click("Done");
+  click("Review these");
+  expect(await screen.findByText("HSK 1 REVIEW")).toBeInTheDocument();
+  expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent(
+    missed.word,
+  );
+  click("Back to Vocabulary");
   await screen.findByRole("tablist");
 });
 

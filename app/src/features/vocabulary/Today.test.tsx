@@ -6,7 +6,7 @@ import { putReviews, setLevel, type ReviewItem } from "../../data/functions";
 import { NEW_STATE } from "../../lib/srs";
 import { wordsOfLevel, type Card } from "../../lib/words";
 import { dailyWords, progress, topicRange } from "./daily";
-import { blank, open, shell } from "./testing";
+import { blank, click, heading, open, shell } from "./testing";
 
 const now = new Date("2026-03-10T12:00:00");
 const card = (
@@ -109,11 +109,6 @@ test("progress counts each word once", () => {
     progress(cards, [item("a", { intervalDays: 21 }), item("a@3")]),
   ).toEqual({ total: 2, mastered: 1, learning: 0 });
 });
-
-const click = (name: string | RegExp) => {
-  fireEvent.click(screen.getByRole("button", { name }));
-};
-const heading = () => screen.getByRole("heading", { level: 1 }).textContent;
 
 test("a new learner learns five words and sees them", async () => {
   await open(1);

@@ -1,0 +1,192 @@
+// Review and its summary: docs/vocabulary.md 5.3, 5.4 and 9.
+
+import { fireEvent, screen, within } from "@testing-library/react";
+import { expect, test, vi } from "vitest";
+import { wordsOfLevel, type Card } from "../../lib/words";
+import { blank, click, heading, open, shell } from "./testing";
+
+const PAST = "2026-03-01T00:00:00+00:00";
+
+const row = (card: Card, more = {}) => ({
+  ...blank(card.id),
+  level: card.level,
+  started_at: PAST,
+  reps: 1,
+  interval_days: 4,
+  due_at: PAST,
+  ...more,
+});
+
+// The first `count` words of `level`, due, the first with the shortest interval.
+async function due(count: number, level = 1) {
+  const words = (await wordsOfLevel(level)).slice(0, count);
+  words.forEach((word, i) => {
+    shell.server
+      .items(shell.me)
+      .set(`word ${word.id}`, row(word, { interval_days: i + 1 }));
+  });
+  return words;
+}
+
+const stored = (id: string) => shell.server.items(shell.me).get(`word ${id}`);
+const rating = (name: string) =>
+  screen.getByRole("button", { name: new RegExp(`^${name} `) });
+const started = () => screen.findByText(/HSK \d REVIEW/);
+
+test("Today offers the review, and a rated card is stored", async () => {
+  const [first, second] = (await due(2)) as [Card, Card];
+  await open(1);
+  expect(await screen.findByText("2 overdue")).toBeInTheDocument();
+  expect(screen.getByText("2 due")).toBeInTheDocument();
+  click("Start review");
+  await started();
+  expect(heading()).toBe(first.word);
+  expect(screen.queryByText(first.pinyin)).toBeNull();
+  click("Pinyin hint");
+  expect(screen.getByText(first.pinyin)).toBeInTheDocument();
+  expect(screen.queryByRole("group", { name: "Rate your answer" })).toBeNull();
+  click("Show answer");
+  expect(screen.getByText(first.meanings.join("; "))).toBeInTheDocument();
+  fireEvent.click(rating("Good"));
+  expect(heading()).toBe(second.word);
+  expect(screen.getByText("2 / 2")).toBeInTheDocument();
+  await vi.waitFor(() => {
+    expect(stored(first.id)).toMatchObject({ last_rating: "good", reps: 2 });
+  });
+});
+
+test("Again brings the card back, and the summary counts it once", async () => {
+  const [only] = (await due(1)) as [Card];
+  await open(1, "/vocabulary/review");
+  await started();
+  click("Show answer");
+  fireEvent.click(rating("Again"));
+  expect(screen.getByText("Retry (1/3)")).toBeInTheDocument();
+  expect(screen.getByText("2 / 2 · Retry")).toBeInTheDocument();
+  click("Show answer");
+  expect(rating("Easy")).toHaveTextContent("Tomorrow");
+  fireEvent.click(rating("Easy"));
+  expect(heading()).toBe("Well done!");
+  expect(
+    screen.getByText("1 HSK 1 word reviewed · 1 due tomorrow"),
+  ).toBeInTheDocument();
+  click("Rating breakdown");
+  expect(screen.getByText("Again", { selector: "li" }).textContent).toBe(
+    "1 Again",
+  );
+  await vi.waitFor(() => {
+    expect(stored(only.id)).toMatchObject({ last_rating: "again" });
+  });
+  click(/^Learn 5 new words/);
+  expect(await screen.findByText("HSK 1 NEW WORDS")).toBeInTheDocument();
+});
+
+test("the gap-fill shows pinyin at HSK 1 and takes a wrong pick", async () => {
+  const words = await due(5);
+  await open(1, "/vocabulary/review");
+  await started();
+  click("Gap-fill");
+  expect(screen.getByText("Pick a word (1 spare)")).toBeInTheDocument();
+  const bank = within(screen.getByRole("group", { name: "Word bank" }));
+  expect(bank.getAllByRole("button")).toHaveLength(6);
+  const [first] = words as [Card];
+  expect(bank.getByText(first.pinyin)).toBeInTheDocument();
+  expect(screen.queryByText(first.example.english)).toBeNull();
+  expect(screen.getByRole("button", { name: "Check answer" })).toBeDisabled();
+  const other = words[1] as Card;
+  fireEvent.click(bank.getByText(other.word));
+  expect(screen.getByText(/^Picked [A-F]$/)).toBeInTheDocument();
+  click("Check answer");
+  expect(screen.getByText("Not quite")).toBeInTheDocument();
+  expect(screen.getByText(first.example.english)).toBeInTheDocument();
+  fireEvent.click(rating("Hard"));
+  // Its place in the bank says it is done.
+  expect(screen.getByText("#1")).toBeInTheDocument();
+  click("Cards");
+  expect(
+    screen.getByRole("button", { name: "Show answer" }),
+  ).toBeInTheDocument();
+});
+
+test("at HSK 3 nothing says the pinyin or the English", async () => {
+  const [first] = (await due(1, 3)) as [Card];
+  await open(3, "/vocabulary/review");
+  await started();
+  click("Gap-fill");
+  expect(screen.queryByText(first.pinyin)).toBeNull();
+  expect(screen.queryByText(first.example.english)).toBeNull();
+  fireEvent.click(screen.getByText(first.word));
+  click("Check answer");
+  expect(screen.getByText("Correct")).toBeInTheDocument();
+  expect(screen.getByText(first.example.pinyin)).toBeInTheDocument();
+});
+
+test("a saved word with no card is a plain flashcard", async () => {
+  shell.server.items(shell.me).set("word 辣|là", {
+    ...blank("辣|là"),
+    level: 4,
+    source: "saved_from_test",
+    saved_at: PAST,
+    saved_at_level: 1,
+    snapshot: { word: "辣", pinyin: "là", meanings: ["spicy"] },
+  });
+  await open(1);
+  expect(await screen.findByText("1 saved")).toBeInTheDocument();
+  click("Start review");
+  await started();
+  // No gap can be made of it.
+  expect(screen.queryByRole("button", { name: "Gap-fill" })).toBeNull();
+  click("Show answer");
+  expect(screen.getByText("spicy")).toBeInTheDocument();
+  expect(screen.getByText("HSK 4")).toBeInTheDocument();
+  expect(screen.queryByRole("button", { name: /Listen/ })).toBeNull();
+  fireEvent.click(rating("Good"));
+  await vi.waitFor(() => {
+    expect(stored("辣|là")).toMatchObject({ level: 4, reps: 1 });
+  });
+});
+
+test("ending early sums up what was rated, or just leaves", async () => {
+  await due(2);
+  await open(1);
+  fireEvent.click(await screen.findByRole("button", { name: "Start review" }));
+  await started();
+  click("End session & view summary");
+  expect(await screen.findByRole("tablist")).toBeInTheDocument();
+  fireEvent.click(await screen.findByRole("button", { name: "Start review" }));
+  await started();
+  click("Show answer");
+  fireEvent.click(rating("Easy"));
+  click("End session & view summary");
+  expect(heading()).toBe("Well done!");
+  expect(screen.getByRole("listitem")).toHaveTextContent("Easy: In 4 days");
+  // The header's arrow has the same name as the button under the words.
+  fireEvent.click(
+    screen
+      .getAllByRole("button", { name: "Back to Vocabulary" })
+      .at(-1) as HTMLElement,
+  );
+  expect(await screen.findByRole("tablist")).toBeInTheDocument();
+});
+
+test("with nothing waiting the address goes to Today", async () => {
+  await open(1, "/vocabulary/review");
+  expect(
+    await screen.findByText(
+      "Your review queue starts tomorrow once you learn your first words.",
+    ),
+  ).toBeInTheDocument();
+  expect(location.pathname).toBe("/vocabulary");
+  expect(screen.queryByRole("button", { name: "Start review" })).toBeNull();
+});
+
+test("all caught up says when the next one is", async () => {
+  const [word] = (await wordsOfLevel(1)) as [Card];
+  shell.server
+    .items(shell.me)
+    .set(`word ${word.id}`, row(word, { due_at: "2030-01-01T00:00:00Z" }));
+  await open(1);
+  expect(
+    await screen.findByText(/^All caught up for today · Next review in \d+/),
+  ).toBeInTheDocument();
+});
