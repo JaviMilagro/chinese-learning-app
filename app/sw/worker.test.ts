@@ -1,0 +1,147 @@
+// @vitest-environment node
+// docs/contracts/app.md, Offline start: the worker's rules, run with stand-ins
+// for the browser. What needs a real one is in e2e/offline.spec.ts.
+
+import { readFileSync } from "node:fs";
+import { runInNewContext } from "node:vm";
+import { expect, test } from "vitest";
+
+const SOURCE = readFileSync(new URL("./worker.js", import.meta.url), "utf8");
+const ORIGIN = "https://app.test";
+const ENTRY = "/assets/index-a.js";
+const FILES = ["/", ENTRY, "/licenses/font.txt"];
+const PAGE = `<script type="module" src="${ENTRY}"></script>`;
+
+const served = (type: string, body = "", status = 200) =>
+  new Response(body, { status, headers: { "content-type": type } });
+const good = (path: string) =>
+  path === "/" ? served("text/html", PAGE) : served("text/javascript");
+
+// The worker, with the stores named at the start and what the server says.
+function worker(
+  { server = good, names = [] as string[] } = {},
+  { asked = [] as string[], matched = [] as unknown[] } = {},
+) {
+  const stores = new Map(names.map((name) => [name, new Set<string>()]));
+  const open = (name: string) => {
+    const held = stores.get(name) ?? new Set<string>();
+    stores.set(name, held);
+    return Promise.resolve({
+      put: (path: string) => Promise.resolve(void held.add(path)),
+      keys: () => Promise.resolve([...held]),
+    });
+  };
+  const listeners: Record<string, (event: object) => void> = {};
+  runInNewContext(
+    `const VERSION = "v1"; const ENTRY = "${ENTRY}";
+     const FILES = ${JSON.stringify(FILES)};\n${SOURCE}`,
+    {
+      URL,
+      crypto: { randomUUID: () => "new" },
+      fetch: (path: string, options?: { cache: string }) => {
+        asked.push(`${path} ${options?.cache ?? ""}`);
+        return Promise.resolve(server(path));
+      },
+      caches: {
+        open,
+        keys: () => Promise.resolve([...stores.keys()]),
+        delete: (name: string) => Promise.resolve(stores.delete(name)),
+        match: (path: string, options: object) => {
+          matched.push(options);
+          return Promise.resolve(served("text/javascript", path));
+        },
+      },
+      self: {
+        location: { origin: ORIGIN },
+        clients: { claim: () => Promise.resolve() },
+        addEventListener: (type: string, listener: (e: object) => void) => {
+          listeners[type] = listener;
+        },
+      },
+    },
+  );
+  // Sends the event, and waits for what the worker asked to be waited for.
+  const send = async (type: string, event: object = {}) => {
+    let waited: Promise<unknown> | undefined;
+    const hold = (promise: Promise<unknown>) => {
+      waited = promise;
+    };
+    listeners[type]?.({ ...event, waitUntil: hold, respondWith: hold });
+    const answered = waited !== undefined;
+    await waited;
+    return answered;
+  };
+  return { send, stores, open };
+}
+
+test.each([
+  ["GET", "cors", ENTRY, true],
+  ["GET", "cors", `${ENTRY}?v=2`, false],
+  ["POST", "cors", ENTRY, false],
+  ["GET", "cors", `https://other.test${ENTRY}`, false],
+  ["GET", "cors", "/rest/v1/profiles", false],
+  ["GET", "navigate", "/vocabulary?tab=saved", true],
+  ["GET", "navigate", "/sign-in", true],
+  ["GET", "navigate", "/sign-in?token_hash=abc", false],
+  ["GET", "navigate", "/?code=abc", false],
+  ["GET", "navigate", "/?error=access_denied", false],
+  ["GET", "navigate", "/audio/r11/a.mp4", false],
+  ["GET", "navigate", "https://other.test/", false],
+])("%s %s %s is answered from the store: %j", async (...given) => {
+  const [method, mode, address, answered] = given;
+  const matched: unknown[] = [];
+  const { send } = worker({ names: ["app-v1-a"] }, { matched });
+  const url = new URL(address, ORIGIN).href;
+  expect(await send("fetch", { request: { method, mode, url } })).toBe(
+    answered,
+  );
+  if (answered)
+    expect(matched).toEqual([{ cacheName: "app-v1-a", ignoreVary: true }]);
+});
+
+test("an install stores every file, unhashed ones asked anew", async () => {
+  const asked: string[] = [];
+  const { send, stores } = worker({}, { asked });
+  await send("install");
+  expect([...(stores.get("app-v1-new") ?? [])].sort()).toEqual(
+    [...FILES].sort(),
+  );
+  expect(asked).toEqual([
+    "/ reload",
+    `${ENTRY} default`,
+    "/licenses/font.txt reload",
+  ]);
+});
+
+const redirected = () =>
+  Object.defineProperty(served("text/html", PAGE), "redirected", {
+    value: true,
+  });
+test.each([
+  ["is not there", ENTRY, () => served("text/javascript", "", 404)],
+  ["is the app's page instead", ENTRY, () => served("text/html", PAGE)],
+  ["is a page of something else", "/", () => served("text/html", "<p>Down")],
+  ["was redirected", "/", redirected],
+  [
+    "is a newer version's page",
+    "/",
+    () => served("text/html", `${PAGE}<link href="/assets/new.css">`),
+  ],
+])("nothing is stored when a file %s", async (_, path, wrong) => {
+  const { send, stores } = worker({
+    server: (asked) => (asked === path ? wrong() : good(asked)),
+    names: ["app-v1-running"],
+  });
+  await expect(send("install")).rejects.toThrow();
+  expect([...stores.keys()]).toEqual(["app-v1-running"]);
+});
+
+test("taking over deletes the app's older stores, and nothing else", async () => {
+  const { send, stores, open } = worker({
+    names: ["app-v0-a", "other", "app-v1-b", "app-v2-c"],
+  });
+  const mine = await open("app-v1-b");
+  for (const file of FILES) await mine.put(file);
+  await send("activate");
+  expect([...stores.keys()]).toEqual(["other", "app-v1-b", "app-v2-c"]);
+});

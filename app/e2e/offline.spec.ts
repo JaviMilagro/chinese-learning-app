@@ -1,0 +1,510 @@
+// docs/contracts/app.md, Offline start. The production build in a real browser,
+// served by a server of this file's own, which can be stopped or given a newer
+// version.
+
+import {
+  chromium,
+  expect,
+  test,
+  type BrowserContext,
+  type Page,
+} from "@playwright/test";
+import { execSync } from "node:child_process";
+import {
+  cpSync,
+  mkdtempSync,
+  readdirSync,
+  readFileSync,
+  renameSync,
+  rmSync,
+  writeFileSync,
+} from "node:fs";
+import {
+  createServer,
+  type IncomingMessage,
+  type Server,
+  type ServerResponse,
+} from "node:http";
+import type { AddressInfo } from "node:net";
+import { tmpdir } from "node:os";
+import { extname, join } from "node:path";
+import { writeServiceWorker } from "../sw/build";
+import { signedIn } from "./learner";
+
+// A free port, kept: a browser opened again must find the same address.
+let port = 0;
+const address = () => `http://localhost:${String(port)}`;
+const TYPES: Record<string, string> = {
+  ".js": "text/javascript",
+  ".css": "text/css",
+  ".woff2": "font/woff2",
+  ".txt": "text/plain",
+};
+
+const work = mkdtempSync(join(tmpdir(), "offline-"));
+const V1 = join(work, "v1");
+const V2 = join(work, "v2");
+const V3 = join(work, "v3");
+const OFF = join(work, "off");
+// A test's own answer to some requests; false leaves one to the folder.
+let instead:
+  ((request: IncomingMessage, response: ServerResponse) => boolean) | undefined;
+let root = V1;
+let server: Server;
+
+// Like a host of a single-page app: what it does not have gets the page, 200.
+const start = () =>
+  new Promise<void>((listening) => {
+    server = createServer((request, response) => {
+      if (instead?.(request, response)) return;
+      const { pathname } = new URL(request.url ?? "/", address());
+      let file = join(root, decodeURI(pathname));
+      let type = TYPES[extname(pathname)];
+      let body: Buffer;
+      try {
+        if (!type) throw new Error("not a file");
+        body = readFileSync(file);
+      } catch {
+        file = join(root, "index.html");
+        type = "text/html";
+        body = readFileSync(file);
+      }
+      response.writeHead(200, { "content-type": type }).end(body);
+    });
+    server.listen(port, () => {
+      port = (server.address() as AddressInfo).port;
+      listening();
+    });
+  });
+const stop = () =>
+  new Promise((stopped) => {
+    server.close(stopped);
+    server.closeAllConnections();
+  });
+
+const assetNamed = (folder: string, start: string) => {
+  const found = readdirSync(join(folder, "assets")).find(
+    (name) => name.startsWith(start) && name.endsWith(".js"),
+  );
+  if (!found) throw new Error(`no ${start} in the build`);
+  return found;
+};
+
+// A newer version: two of its files have new names, and the old ones are gone.
+function buildNewer(folder: string, ending: string) {
+  cpSync(V1, folder, { recursive: true });
+  const renamed = ["index-", "hsk3-"].map((start) => [
+    assetNamed(V1, start),
+    `${start}${ending}.js`,
+  ]);
+  for (const [from = "", to = ""] of renamed)
+    renameSync(join(folder, "assets", from), join(folder, "assets", to));
+  const texts = readdirSync(join(folder, "assets"))
+    .filter((name) => name.endsWith(".js"))
+    .map((name) => join(folder, "assets", name));
+  for (const file of [...texts, join(folder, "index.html")]) {
+    let text = readFileSync(file, "utf8");
+    for (const [from = "", to = ""] of renamed)
+      text = text.replaceAll(from, to);
+    writeFileSync(file, text);
+  }
+  writeServiceWorker(folder);
+}
+
+test.beforeAll(async () => {
+  test.setTimeout(120_000);
+  execSync(`npx vite build --outDir "${V1}" --emptyOutDir`, {
+    env: {
+      ...process.env,
+      VITE_SUPABASE_URL: "https://supabase.test",
+      VITE_SUPABASE_PUBLISHABLE_KEY: "sb_publishable_test",
+    },
+    stdio: "pipe",
+  });
+  buildNewer(V2, "newer");
+  buildNewer(V3, "newest");
+  cpSync(V1, OFF, { recursive: true });
+  cpSync("sw/off.js", join(OFF, "sw.js"));
+  await start();
+});
+test.afterAll(async () => {
+  await stop();
+  // A browser may still be letting go of its files.
+  rmSync(work, { recursive: true, force: true, maxRetries: 10 });
+});
+test.beforeEach(() => {
+  root = V1;
+  instead = undefined;
+});
+
+// A browser with its storage on disk, so that it can be closed and opened
+// again, with a signed-in learner at HSK 2.
+async function open(folder: string): Promise<BrowserContext> {
+  const context = await chromium.launchPersistentContext(folder, {
+    channel: process.env.CI ? "chromium" : "msedge",
+    baseURL: address(),
+  });
+  await signedIn(context);
+  return context;
+}
+
+const profile = () => mkdtempSync(join(work, "browser-"));
+const words = (page: Page) =>
+  expect(page.getByRole("heading", { name: /^HSK 2 · / })).toBeVisible();
+const stored = (page: Page) =>
+  page.evaluate(async () => {
+    await navigator.serviceWorker.ready;
+  });
+const scriptOf = (page: Page) =>
+  page.locator("script[type=module]").getAttribute("src");
+
+test("an app opened once starts with no connection", async () => {
+  const folder = profile();
+  const first = await open(folder);
+  const online = await first.newPage();
+  await online.goto("/");
+  await words(online);
+  await stored(online);
+  await first.close();
+
+  await stop();
+  const again = await open(folder);
+  try {
+    await again.setOffline(true);
+    const page = await again.newPage();
+    await page.goto("/");
+    await words(page);
+    await expect(page.getByRole("button", { name: "Profile" })).toBeVisible();
+    // The Chinese font too.
+    await expect
+      .poll(() =>
+        page.evaluate(async () => {
+          const faces = await document.fonts.load(
+            '16px "Noto Sans SC Variable"',
+            "汉",
+          );
+          return faces.length;
+        }),
+      )
+      .toBeGreaterThan(0);
+  } finally {
+    await again.close();
+    await start();
+  }
+});
+
+test("a newer version waits, and an open tab keeps all its files", async () => {
+  const context = await open(profile());
+  const tab = await context.newPage();
+  await tab.goto("/");
+  await words(tab);
+  await stored(tab);
+  const old = await scriptOf(tab);
+  const files = [
+    ...readFileSync(join(V1, "sw.js"), "utf8").matchAll(/"(\/assets\/[^"]+)"/g),
+  ].map(([, file = ""]) => file);
+
+  root = V2;
+  await tab.evaluate(async () => {
+    const registration = await navigator.serviceWorker.getRegistration();
+    await registration?.update();
+  });
+  await expect
+    .poll(() =>
+      tab.evaluate(async () => {
+        const registration = await navigator.serviceWorker.getRegistration();
+        return registration?.waiting?.state;
+      }),
+    )
+    .toBe("installed");
+
+  // Every file of the open tab's version is still itself, the gone ones too.
+  const broken = await tab.evaluate(async (paths) => {
+    const answers = await Promise.all(paths.map((path) => fetch(path)));
+    return paths.filter(
+      (_, i) =>
+        !answers[i]?.ok ||
+        answers[i].headers.get("content-type")?.includes("text/html"),
+    );
+  }, files);
+  expect(files.length).toBeGreaterThan(100);
+  expect(broken).toEqual([]);
+  // Nor does a second tab, or a reload, jump ahead of the first.
+  const second = await context.newPage();
+  await second.goto("/");
+  expect(await scriptOf(second)).toBe(old);
+  await second.reload();
+  expect(await scriptOf(second)).toBe(old);
+
+  // Once every tab is closed, the next one is the new version's.
+  const blank = await context.newPage();
+  await tab.close();
+  await second.close();
+  await expect(async () => {
+    const next = await context.newPage();
+    try {
+      await next.goto("/");
+      expect(await scriptOf(next)).toBe("/assets/index-newer.js");
+      await words(next);
+      expect(await next.evaluate(() => caches.keys())).toHaveLength(1);
+    } finally {
+      await next.close();
+    }
+  }).toPass();
+  await blank.close();
+  await context.close();
+});
+
+test("sign-in links and the server's answers are left alone", async () => {
+  const context = await open(profile());
+  const page = await context.newPage();
+  await page.goto("/");
+  await words(page);
+  await stored(page);
+  const fromWorker: string[] = [];
+  const seen: string[] = [];
+  page.on("response", (response) => {
+    seen.push(response.url());
+    if (response.fromServiceWorker()) fromWorker.push(response.url());
+  });
+
+  for (const address of [
+    "/sign-in?code=abc",
+    "/sign-in?error=access_denied",
+    "/?code=abc",
+  ]) {
+    const answer = await page.goto(address);
+    expect(answer?.fromServiceWorker(), address).toBe(false);
+  }
+  const app = await page.goto("/vocabulary?tab=saved");
+  expect(app?.fromServiceWorker()).toBe(true);
+  await words(page);
+  await page.evaluate(() => fetch("/rest/v1/profiles"));
+  // The words come from the device, maybe before the server has answered.
+  await expect
+    .poll(() => seen.some((url) => url.startsWith("https://supabase.test/")))
+    .toBe(true);
+  expect(
+    fromWorker.filter((url) => /supabase|rest|code=|error=/.test(url)),
+  ).toEqual([]);
+
+  const kept = await page.evaluate(async () => {
+    const all: string[] = [];
+    for (const name of await caches.keys())
+      for (const request of await (await caches.open(name)).keys())
+        all.push(request.url);
+    return all;
+  });
+  expect(
+    kept.filter(
+      (url) => !url.startsWith(address()) || /\?|sign-in|rest|audio/.test(url),
+    ),
+  ).toEqual([]);
+  await context.close();
+});
+
+test("the app's page is never stored as a file the server lacks", async () => {
+  root = join(work, "incomplete");
+  cpSync(V1, root, { recursive: true });
+  rmSync(join(root, "assets", assetNamed(V1, "hsk1-")));
+  // Only the install asks for this file here: the learner is at HSK 2.
+  let asked = 0;
+  instead = (request) => {
+    if (request.url?.includes("/assets/hsk1-")) asked += 1;
+    return false;
+  };
+  const context = await open(profile());
+  const page = await context.newPage();
+  await page.goto("/");
+  await words(page);
+  await expect.poll(() => asked).toBeGreaterThan(0);
+  await expect.poll(() => registrationsAndStores(page)).toEqual([0, 0]);
+  await context.close();
+});
+
+const update = (page: Page) =>
+  page.evaluate(async () => {
+    await (await navigator.serviceWorker.getRegistration())?.update();
+  });
+const workers = (page: Page) =>
+  page.evaluate(async () => {
+    const found = await navigator.serviceWorker.getRegistration();
+    return {
+      installing: found?.installing?.state,
+      waiting: found?.waiting?.state,
+    };
+  });
+// Each store and how many files it holds.
+const stores = (page: Page) =>
+  page.evaluate(async () =>
+    Object.fromEntries(
+      await Promise.all(
+        (await caches.keys()).map(
+          async (name) =>
+            [name, (await (await caches.open(name)).keys()).length] as const,
+        ),
+      ),
+    ),
+  );
+const registrationsAndStores = (page: Page) =>
+  page.evaluate(async () => [
+    (await navigator.serviceWorker.getRegistrations()).length,
+    (await caches.keys()).length,
+  ]);
+
+// An open tab of V1 with V2 downloaded and waiting behind it.
+async function withNewerWaiting() {
+  const context = await open(profile());
+  const tab = await context.newPage();
+  await tab.goto("/");
+  await words(tab);
+  await stored(tab);
+  const first = await stores(tab);
+  root = V2;
+  await update(tab);
+  await expect.poll(async () => (await workers(tab)).waiting).toBe("installed");
+  return { context, tab, first };
+}
+
+test("an install that fails takes nothing from the running version", async () => {
+  const { context, tab, first } = await withNewerWaiting();
+  // Rolled back to the running version, on a host that fails for one file.
+  root = V1;
+  let refused = 0;
+  instead = (request, response) => {
+    if (!request.url?.startsWith("/licenses/")) return false;
+    refused += 1;
+    response.writeHead(503).end();
+    return true;
+  };
+  await update(tab);
+  await expect.poll(() => refused).toBeGreaterThan(0);
+  await expect
+    .poll(async () => (await workers(tab)).installing)
+    .toBeUndefined();
+  await expect.poll(() => stores(tab)).toMatchObject(first);
+  await context.close();
+});
+
+test("a version taking over leaves a newer one's half-filled store", async () => {
+  const { context, tab } = await withNewerWaiting();
+  const versionOf = (folder: string) =>
+    /VERSION = "(\w+)"/.exec(readFileSync(join(folder, "sw.js"), "utf8"))?.[1];
+  const worker = async (folder: string) => {
+    for (const found of context.serviceWorkers())
+      if ((await found.evaluate("VERSION")) === versionOf(folder)) return found;
+    throw new Error(`no worker of ${folder}`);
+  };
+  const second = await worker(V2);
+  // A third version on a slow line: one of its files does not arrive yet.
+  root = V3;
+  let release: (() => void) | undefined;
+  instead = (request, response) => {
+    if (!request.url?.endsWith("index-newest.js")) return false;
+    release = () => {
+      response
+        .writeHead(200, { "content-type": "text/javascript" })
+        .end(readFileSync(join(V3, request.url ?? "")));
+    };
+    return true;
+  };
+  await update(tab);
+  await expect.poll(() => release !== undefined).toBe(true);
+  // With the last tab closed the second takes over, while the third installs.
+  await context.newPage();
+  await tab.close();
+  await expect
+    .poll(() => second.evaluate("self.serviceWorker.state"))
+    .toBe("activated");
+  release?.();
+  const third = await worker(V3);
+  await expect
+    .poll(() => third.evaluate("self.serviceWorker.state"))
+    .toBe("activated");
+
+  await stop();
+  try {
+    await context.setOffline(true);
+    const next = await context.newPage();
+    await next.goto("/");
+    expect(await scriptOf(next)).toBe("/assets/index-newest.js");
+    await words(next);
+  } finally {
+    await context.close();
+    await start();
+  }
+});
+
+for (const [what, status, headers, body] of [
+  [
+    "a notice of maintenance",
+    200,
+    { "content-type": "text/html" },
+    "<!doctype html><p>Down for maintenance</p>",
+  ],
+  ["sent on to another address", 302, { location: "/moved" }, ""],
+] as const) {
+  test(`the app's page is not stored when it is ${what}`, async () => {
+    let asked = 0;
+    // What the worker asks for, not the learner's own visit.
+    instead = (request, response) => {
+      const visit = request.headers["sec-fetch-mode"] === "navigate";
+      if (request.url !== "/" || visit) return false;
+      asked += 1;
+      response.writeHead(status, headers).end(body);
+      return true;
+    };
+    const context = await open(profile());
+    const page = await context.newPage();
+    await page.goto("/");
+    await words(page);
+    await expect.poll(() => asked).toBeGreaterThan(0);
+    await expect.poll(() => registrationsAndStores(page)).toEqual([0, 0]);
+    await page.reload();
+    await words(page);
+    await context.close();
+  });
+}
+
+test("the switch-off worker deletes what was stored and leaves the learner's", async () => {
+  const context = await open(profile());
+  const tab = await context.newPage();
+  await tab.goto("/");
+  await words(tab);
+  await stored(tab);
+  await tab.evaluate(async () => {
+    localStorage.setItem("kept", "yes");
+    await new Promise((done) => {
+      indexedDB.open("kept").onsuccess = done;
+    });
+  });
+  root = OFF;
+  await update(tab);
+  await expect.poll(async () => (await workers(tab)).waiting).toBe("installed");
+  const found = context.serviceWorkers();
+  const kinds = await Promise.all(
+    found.map((worker) => worker.evaluate("typeof ENTRY")),
+  );
+  const off = found[kinds.indexOf("undefined")];
+  if (!off) throw new Error("no switch-off worker");
+  const blank = await context.newPage();
+  await tab.close();
+  // A visit before it has taken over would keep the old one in charge.
+  await expect
+    .poll(() => off.evaluate("self.serviceWorker.state"))
+    .not.toMatch(/^(installed|activating)$/);
+  const next = await context.newPage();
+  await next.goto("/");
+  await expect.poll(() => registrationsAndStores(next)).toEqual([0, 0]);
+  const answer = await next.reload();
+  expect(answer?.fromServiceWorker()).toBe(false);
+  await words(next);
+  expect(
+    await next.evaluate(async () => [
+      localStorage.getItem("kept"),
+      (await indexedDB.databases()).some(({ name }) => name === "kept"),
+    ]),
+  ).toEqual(["yes", true]);
+  await blank.close();
+  await context.close();
+});
