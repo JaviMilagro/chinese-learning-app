@@ -18,5 +18,7 @@
     "noEmit": true,
     "allowImportingTsExtensions": true
   },
-  "include": ["src", "e2e", "sw", "vite.config.ts", "playwright.config.ts"]
+  "include": ["src", "e2e", "sw", "vite.config.ts", "playwright.config.ts"],
+  // The worker's own names, which the app must not use (tsconfig.sw.json).
+  "exclude": ["sw/globals.d.ts"]
 }

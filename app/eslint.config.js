@@ -142,6 +142,13 @@ export default defineConfig(
       ],
     },
   },
+  // Not in tsconfig.json, or the app could use its names.
+  {
+    files: ["sw/globals.d.ts"],
+    languageOptions: {
+      parserOptions: { projectService: false, project: "./tsconfig.sw.json" },
+    },
+  },
   {
     files: ["**/*.{js,mjs}"],
     ignores: ["sw/**"],
@@ -154,6 +161,7 @@ export default defineConfig(
       globals: {
         ...globals.serviceworker,
         VERSION: "readonly",
+        CLIPS: "readonly",
         ENTRY: "readonly",
         FILES: "readonly",
       },

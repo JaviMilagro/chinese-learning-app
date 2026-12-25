@@ -28,15 +28,17 @@ function worker(
     stores.set(name, held);
     return Promise.resolve({
       put: (path: string) => Promise.resolve(void held.add(path)),
+      match: () => Promise.resolve(undefined),
       keys: () => Promise.resolve([...held]),
     });
   };
   const listeners: Record<string, (event: object) => void> = {};
   runInNewContext(
-    `const VERSION = "v1"; const ENTRY = "${ENTRY}";
+    `const VERSION = "v1"; const CLIPS = "c1"; const ENTRY = "${ENTRY}";
      const FILES = ${JSON.stringify(FILES)};\n${SOURCE}`,
     {
       URL,
+      Response,
       crypto: { randomUUID: () => "new" },
       fetch: (path: string, options?: { cache: string }) => {
         asked.push(`${path} ${options?.cache ?? ""}`);
@@ -46,9 +48,10 @@ function worker(
         open,
         keys: () => Promise.resolve([...stores.keys()]),
         delete: (name: string) => Promise.resolve(stores.delete(name)),
-        match: (path: string, options: object) => {
+        match: (path: string, options: { cacheName: string }) => {
           matched.push(options);
-          return Promise.resolve(served("text/javascript", path));
+          const held = stores.get(options.cacheName)?.has(path);
+          return Promise.resolve(held ? good(path) : undefined);
         },
       },
       self: {
@@ -61,17 +64,20 @@ function worker(
     },
   );
   // Sends the event, and waits for what the worker asked to be waited for.
+  const held: Promise<unknown>[] = [];
   const send = async (type: string, event: object = {}) => {
-    let waited: Promise<unknown> | undefined;
+    held.length = 0;
     const hold = (promise: Promise<unknown>) => {
-      waited = promise;
+      held.push(promise);
     };
     listeners[type]?.({ ...event, waitUntil: hold, respondWith: hold });
-    const answered = waited !== undefined;
-    await waited;
+    const answered = held.length > 0;
+    await held[0];
     return answered;
   };
-  return { send, stores, open };
+  // The answer to the last event.
+  const answer = () => held[0] as Promise<Response>;
+  return { send, answer, stores, open };
 }
 
 test.each([
@@ -106,10 +112,11 @@ test("an install stores every file, unhashed ones asked anew", async () => {
   expect([...(stores.get("app-v1-new") ?? [])].sort()).toEqual(
     [...FILES].sort(),
   );
+  // The page last: a store that has it is full.
   expect(asked).toEqual([
-    "/ reload",
     `${ENTRY} default`,
     "/licenses/font.txt reload",
+    "/ reload",
   ]);
 });
 
@@ -128,20 +135,116 @@ test.each([
     () => served("text/html", `${PAGE}<link href="/assets/new.css">`),
   ],
 ])("nothing is stored when a file %s", async (_, path, wrong) => {
-  const { send, stores } = worker({
+  const { send, stores, open } = worker({
     server: (asked) => (asked === path ? wrong() : good(asked)),
     names: ["app-v1-running"],
   });
+  await (await open("app-v1-running")).put("/");
   await expect(send("install")).rejects.toThrow();
   expect([...stores.keys()]).toEqual(["app-v1-running"]);
 });
 
+test("an install first deletes what one cut short left behind", async () => {
+  const { send, stores, open } = worker({
+    names: ["app-v0-full", "app-v0-part", "clips-c1", "other"],
+  });
+  await (await open("app-v0-full")).put("/");
+  await (await open("app-v0-part")).put(ENTRY);
+  await send("install");
+  expect([...stores.keys()]).toEqual([
+    "app-v0-full",
+    "clips-c1",
+    "other",
+    "app-v1-new",
+  ]);
+});
+
 test("taking over deletes the app's older stores, and nothing else", async () => {
   const { send, stores, open } = worker({
-    names: ["app-v0-a", "other", "app-v1-b", "app-v2-c"],
+    names: [
+      "app-v0-a",
+      "clips-c0",
+      "clips-c1",
+      "other",
+      "app-v1-b",
+      "app-v2-c",
+    ],
   });
   const mine = await open("app-v1-b");
   for (const file of FILES) await mine.put(file);
   await send("activate");
-  expect([...stores.keys()]).toEqual(["other", "app-v1-b", "app-v2-c"]);
+  expect([...stores.keys()]).toEqual([
+    "clips-c1",
+    "other",
+    "app-v1-b",
+    "app-v2-c",
+  ]);
+});
+
+test("a version taking over goes by its full store, not a later part one", async () => {
+  const names = ["app-v0-a", "app-v1-full", "app-v2-b", "app-v1-part"];
+  const { send, stores, open } = worker({ names });
+  const full = await open("app-v1-full");
+  for (const file of FILES) await full.put(file);
+  await (await open("app-v1-part")).put(ENTRY);
+  await send("activate");
+  expect([...stores.keys()]).toEqual(names.slice(1));
+});
+
+test("a file is looked for in every store of the version, then asked for", async () => {
+  const asked: string[] = [];
+  const matched: unknown[] = [];
+  const { send, open } = worker(
+    { names: ["app-v1-part", "app-v1-full"] },
+    { asked, matched },
+  );
+  await (await open("app-v1-full")).put(ENTRY);
+  const request = (path: string) => ({
+    method: "GET",
+    mode: "cors",
+    url: ORIGIN + path,
+  });
+  await send("fetch", { request: request(ENTRY) });
+  expect(matched).toHaveLength(2);
+  expect(asked).toEqual([]);
+  await send("fetch", { request: request("/licenses/font.txt") });
+  expect(asked).toHaveLength(1);
+});
+
+const clip = (url: string, range: string | null = null) => ({
+  method: "GET",
+  mode: "cors",
+  url,
+  headers: new Headers(range ? { range } : {}),
+});
+
+test("another host's audio is left alone", async () => {
+  const { send } = worker();
+  const url = "https://other.test/audio/r11/a.mp4";
+  expect(await send("fetch", { request: clip(url) })).toBe(false);
+});
+
+// The range that reaches past the end stops at the last byte.
+test("a clip is asked anew, and a long range ends with the file", async () => {
+  const asked: string[] = [];
+  const server = () => served("audio/mp4", "0123456789");
+  const { send, answer } = worker({ server }, { asked });
+  const request = clip(`${ORIGIN}/audio/r11/a.mp4`, "bytes=4-999");
+  await send("fetch", { request });
+  const response = await answer();
+  expect(asked).toEqual(["/audio/r11/a.mp4 no-cache"]);
+  expect(response.status).toBe(206);
+  expect(response.headers.get("content-range")).toBe("bytes 4-9/10");
+  expect(await response.text()).toBe("456789");
+});
+
+test.each([
+  ["", []],
+  ["clip", ["/audio/r11/a.mp4"]],
+])("an answer of %j leaves the store holding %j", async (body, held) => {
+  const { send, stores } = worker({
+    server: () => served("audio/mp4", body),
+  });
+  await send("fetch", { request: clip(`${ORIGIN}/audio/r11/a.mp4`) });
+  expect([...(stores.get("clips-c1") ?? [])]).toEqual(held);
 });

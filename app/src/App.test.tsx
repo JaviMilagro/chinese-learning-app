@@ -1,9 +1,10 @@
-import { act, render, screen } from "@testing-library/react";
+import { act, render, renderHook, screen } from "@testing-library/react";
 import { afterEach, expect, test, vi } from "vitest";
 import { App } from "./App";
 import { fakeSupabase, signIn } from "./data/fake-supabase";
 import { followSession } from "./data/learner";
 import { createSupabase } from "./data/supabase";
+import { useAudio } from "./lib/audio";
 
 const settings = ["VITE_SUPABASE_URL", "VITE_SUPABASE_PUBLISHABLE_KEY"];
 const set = (value: string) => {
@@ -40,6 +41,20 @@ test("another user gets a new tree", async () => {
   });
   localStorage.clear();
   vi.unstubAllGlobals();
+});
+
+// docs/contracts/app.md, Recorded audio: the app says it, not the section.
+test("a clip that cannot be played offline is said by the app", async () => {
+  set("https://supabase.test");
+  render(<App />);
+  vi.spyOn(navigator, "onLine", "get").mockReturnValue(false);
+  vi.spyOn(HTMLMediaElement.prototype, "play").mockRejectedValue(
+    new DOMException("no source", "NotSupportedError"),
+  );
+  const { result } = renderHook(useAudio);
+  await act(() => result.current.play("/audio/r11/a.mp4"));
+  expect(screen.getByText("Audio unavailable offline")).toBeInTheDocument();
+  vi.restoreAllMocks();
 });
 
 test("missing settings are named", () => {
