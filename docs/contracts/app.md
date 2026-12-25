@@ -4,7 +4,7 @@ How the parts of `app/` meet. `docs/code-standards.md` says what each shared mod
 
 ## Routes
 
-Each feature exports its routes from `features/<name>/routes.tsx`; App core's `routes.tsx` only joins them, so features never edit it. State that names an item is in the URL, which replaces the prototypes' `readSession` keys. What else another part of the app may use from a feature, it exports from `features/<name>/index.ts`.
+Each feature exports its routes from `features/<name>/routes.tsx`; App core's `routes.tsx` only joins them, so features never edit it: App core adds a section's entry. A section's list of routes is flat, with no nesting, and each path is written in full, starting with the section's one base. A section's screens are fetched when one is first opened, so the first download does not grow with each section: `routes.tsx` names each section once, with that base. An address under that path with no screen leads Home, and if the screens cannot be fetched the app offers a reload. The build stores them with the rest, so they open offline. State that names an item is in the URL, which replaces the prototypes' `readSession` keys. What else another part of the app may use from a feature, it exports from `features/<name>/index.ts`.
 
 These are the only paths another feature may link to. Everything below them is private to its feature.
 
@@ -69,7 +69,7 @@ A new version is downloaded in the background while the old one goes on serving,
 
 A clip's address is `audioUrl(path)` from `lib/audio`, where `path` is what the content file holds. `useAudio()` and `AudioButton` take that address.
 
-A clip is stored on the device from its first use and then plays without a connection. A screen that starts a session calls `prefetchClips(paths)` from `lib/audio` with the session's paths (a `null` is passed over): it fetches them ahead, and does nothing when the browser asks to save data. It never fails; a clip that could not be fetched is fetched when it is played. The stored clips stay across new versions until a clip changes; a release that adds or removes a clip empties the store too. On the very first visit, a clip used before the app has been stored is not kept, and the development server keeps none.
+A clip is stored on the device from its first use and then plays without a connection; one that has not arrived in 30 seconds is given up. A screen that starts a session calls `prefetchClips(paths)` from `lib/audio` with the session's paths (a `null` is passed over): it fetches them ahead, and does nothing when the browser asks to save data. It never fails; a clip that could not be fetched is fetched when it is played. The stored clips stay across new versions until a clip changes; a release that adds or removes a clip empties the store too. On the very first visit, a clip used before the app has been stored is not kept, and the development server keeps none.
 
 A clip's first sound waits for the whole file, 9 s for 390 kB on a slow line: Listening's phase settles that by answering while it stores.
 

@@ -1,10 +1,55 @@
 // Joins the routes each feature exports (docs/contracts/app.md, Routes).
 
-import { Navigate, Outlet, type RouteObject } from "react-router";
+import { lazy, Suspense, type ComponentType } from "react";
+import { Navigate, Outlet, useRoutes, type RouteObject } from "react-router";
 import { useProfile, useUserId } from "./data/functions";
 import { onboardingRoutes, signInRoutes } from "./features/account/routes";
-import { vocabularyRoutes } from "./features/vocabulary/routes";
 import { Home } from "./Home";
+import { Loading } from "./ui/Loading";
+
+function Inside({ routes }: { routes: RouteObject[] }) {
+  return useRoutes(routes);
+}
+
+// A section's screens are fetched when one is first opened, so the first
+// download does not grow with each section. Its paths all start with `base`.
+function section(
+  base: string,
+  load: () => Promise<RouteObject[]>,
+): RouteObject {
+  const Screens = lazy<ComponentType>(() =>
+    load().then(
+      (routes) => {
+        const inside: RouteObject[] = [
+          ...routes.map((route) => ({
+            ...route,
+            path: route.path?.slice(base.length) || "/",
+          })),
+          { path: "*", element: <Navigate to="/" replace /> },
+        ];
+        return { default: () => <Inside routes={inside} /> };
+      },
+      // Nothing to show: the app, told by the build, offers a reload.
+      () => ({ default: () => null }),
+    ),
+  );
+  return {
+    path: `${base}/*`,
+    element: (
+      <Suspense key={base} fallback={<Loading />}>
+        <Screens />
+      </Suspense>
+    ),
+  };
+}
+
+// One entry for each section. App core adds it: features never edit this file.
+const sections = [
+  section("/vocabulary", async () => {
+    const feature = await import("./features/vocabulary/routes");
+    return feature.vocabularyRoutes;
+  }),
+];
 
 // Everything but sign-in needs a learner.
 function SignedIn() {
@@ -30,7 +75,7 @@ export const routes: RouteObject[] = [
       ...onboardingRoutes,
       {
         element: <Onboarded />,
-        children: [{ path: "/", element: <Home /> }, ...vocabularyRoutes],
+        children: [{ path: "/", element: <Home /> }, ...sections],
       },
     ],
   },

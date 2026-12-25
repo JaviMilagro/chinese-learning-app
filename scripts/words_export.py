@@ -246,6 +246,11 @@ def reviewed_swaps(cards: list[Card]) -> list[list[str]]:
         if len(set(group)) != len(group):
             raise SystemExit(f"swaps.txt: '{line[:20]}' has a card twice")
         groups.append(group)
+    if len({frozenset(group) for group in groups}) != len(groups):
+        raise SystemExit("swaps.txt: a line is written twice")
+    alone = {group[0] for group in groups if len(group) == 1}
+    if both := sorted(alone & {i for group in groups if len(group) > 1 for i in group}):
+        raise SystemExit(f"swaps.txt: alone on a line and in a group: {', '.join(both)}")
     listed = {i for group in groups for i in group}
     missing = [c["id"] for c in cards if c["id"] not in listed]
     if missing:
@@ -330,7 +335,7 @@ def main() -> int:
         (OUT / f"hsk{level}.json").write_bytes(render(built[level]).encode("utf-8"))
     (OUT / "synonyms.json").write_bytes(render(groups).encode("utf-8"))
     (OUT / "swaps.json").write_bytes(render(swaps).encode("utf-8"))
-    print(f"{len(ids)} cards and {len(groups)} synonym groups written")
+    print(f"{len(ids)} cards and {len(groups)} synonym groups and {len(swaps)} swap lines written")
     if args.report:
         print("\n".join(dropped_measure_words()))
     return 0

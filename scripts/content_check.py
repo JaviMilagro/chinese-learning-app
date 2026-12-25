@@ -43,7 +43,7 @@ EXPECTED: dict[str, int] = {
     "words/hsk2.json": 197,
     "words/hsk3.json": 498,
     "words/synonyms.json": 285,
-    "words/swaps.json": 104,
+    "words/swaps.json": 697,
 }
 
 # content.md rule 3: numbers are written in characters. Words the lists write with letters stay.

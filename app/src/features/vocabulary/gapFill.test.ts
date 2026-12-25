@@ -183,6 +183,30 @@ const SWAPPABLE = [
   "叔叔 阿姨",
   "和 的",
   "我 朋友",
+  "房间 衣服",
+  "房间 书",
+  "房间 车",
+  "电影 菜",
+  "电影 茶",
+  "车 书",
+  "车 衣服",
+  "足球 咖啡",
+  "足球 鱼",
+  "护照 衬衫",
+  "行李 衣服",
+  "碗 衣服",
+  "文化 菜",
+  "服务 菜",
+  "生活 工作",
+  "汽车 人",
+  "蛋糕 礼物",
+  "会 喜欢",
+  "会 爱",
+  "去 喜欢",
+  "上网 喜欢",
+  "同意 让",
+  "注意 锻炼",
+  "一起 出去",
 ];
 
 test.each(SWAPPABLE)("%s never stand in one bank", (pair) => {
@@ -201,6 +225,15 @@ test("a word alone in its group is in no bank, asked or spare", () => {
   const word = first as Card;
   const banks = makeBanks([word, ...rest], 1, cards, [], [[word.id]]);
   expect(banks.flatMap((bank) => bank.options)).not.toContain(word);
+});
+
+test("a word asked as a card is no spare, however lately studied", () => {
+  const [word, spare] = level1;
+  const items = [studied(spare as Card, "2026-03-20T00:00:00Z")];
+  const alone = [[(spare as Card).id]];
+  const [bank] = makeBanks([word as Card], 1, cards, items, alone);
+  expect(bank?.options).toHaveLength(6);
+  expect(bank?.options).not.toContain(spare);
 });
 
 test("a word printed again in its sentence is asked as a card", () => {
