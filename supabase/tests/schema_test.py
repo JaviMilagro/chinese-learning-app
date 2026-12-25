@@ -230,6 +230,80 @@ denied(
 )
 
 
+# docs/srs.md, State per item: a copy that is behind does not overwrite newer progress (0003)
+STARTED, LATER = "2026-01-01T00:00Z", "2026-02-01T00:00Z"
+STATE = "select started_at, reps, interval_days, last_reviewed_at, due_at from review_items where item_key=%s"
+
+
+def state(key: str) -> Any:
+    return u(STATE, (key,))[0]
+
+
+def reviewed(key: str, at: str, reps: int = 1, **k: Any) -> dict[str, object]:
+    d: dict[str, Any] = dict(reps=reps, interval_days=4, last_rating="good", last_reviewed_at=at, due_at=LATER)
+    return item(key, **(d | k))
+
+
+# An old tab, where a word long reviewed is still new.
+put(reviewed("老|lǎo", "2026-01-20T00:00Z", reps=6, interval_days=90))
+mature = state("老|lǎo")
+new_copy: dict[str, Any] = dict(started_at=LATER, based_on=None)
+check("old tab: already know", put(reviewed("老|lǎo", "2026-03-01T00:00Z", **new_copy)), 0)
+check("old tab: add to review", put(item("老|lǎo", **new_copy)), 0)
+check("...and the word is as it was", state("老|lǎo"), mature)
+# The same tab on a card it still shows as due, reviewed elsewhere since.
+old_card = reviewed("老|lǎo", "2026-03-01T00:00Z", reps=2, based_on="2026-01-10T00:00Z")
+check("old tab: a rating of an old state", put(old_card), 0)
+# Added and never reviewed: an overdue date stays.
+put(item("久|jiǔ", due_at="2026-01-02T00:00Z"))
+overdue = state("久|jiǔ")
+check("old tab: add to review again", put(item("久|jiǔ", due_at=LATER, **new_copy)), 0)
+check("...keeps the overdue date", state("久|jiǔ"), overdue)
+# Another device has reviewed it: a first review from the copy that had not.
+put(reviewed("久|jiǔ", "2026-01-05T00:00Z", based_on=None))
+check("a first review of a reviewed item", put(reviewed("久|jiǔ", "2026-03-01T00:00Z", based_on=None)), 0)
+
+# Two devices offline learn the same new word; the one that sends first wins, later answers of the other are dropped.
+check("first device", put(reviewed("新|xīn", "2026-01-05T00:00Z", based_on=None)), 1)
+check("second device", put(reviewed("新|xīn", "2026-01-06T00:00Z", **new_copy)), 0)
+next_day: dict[str, Any] = dict(started_at=LATER, based_on="2026-01-06T00:00Z")
+check("...and its next review", put(reviewed("新|xīn", "2026-01-07T00:00Z", reps=2, **next_day)), 0)
+
+# A write sent twice.
+check("add to review", put(item("两|liǎng", based_on=None)), 1)
+check("...twice", put(item("两|liǎng", based_on=None)), 1)
+review_once = reviewed("两|liǎng", "2026-01-05T00:00Z", based_on=None)
+check("a review", put(review_once), 1)
+once = state("两|liǎng")
+check("...twice is refused", put(review_once), 0)
+check("...and changes nothing", state("两|liǎng"), once)
+# A quiz that only moves a due date: the review time is the stored one.
+moved = reviewed("两|liǎng", "2026-01-05T00:00Z", based_on="2026-01-05T00:00Z", due_at="2026-01-06T00:00Z")
+check("quiz moves a due date", put(moved), 1)
+check("...twice", put(moved), 1)
+put(reviewed("两|liǎng", "2026-01-08T00:00Z", reps=2, based_on="2026-01-05T00:00Z"))
+check("a quiz from before a later review", put(moved), 0)
+
+# A fast clock: its times are capped, so what it sent is later than what was stored, and its next review still counts.
+put(reviewed("快|kuài", "2099-01-01T00:00Z", based_on=None))
+follow = reviewed("快|kuài", "2099-01-02T00:00Z", reps=2, based_on="2099-01-01T00:00Z")
+check("fast clock: its next review", put(follow), 1)
+check("fast clock: stored", state("快|kuài")[1], 2)
+# A slow clock keeps the stored time (lib/srs), with all its microseconds.
+put(reviewed("慢|màn", "2026-01-05T00:00:00.123456Z", based_on=None))
+slow = reviewed("慢|màn", "2026-01-05T00:00:00.123456Z", reps=2, based_on="2026-01-05T00:00:00.123456Z")
+check("slow clock: its review", put(slow), 1)
+
+# A saved word takes its first answer.
+u("select save_items('word','saved_from_talk',%s)", (json.dumps([{"item_key": "存|cún", "level": 1}]),))
+check("a saved word's first answer", put(reviewed("存|cún", "2026-01-05T00:00Z", based_on=None)), 1)
+
+# An app from before sends no based_on: it is taken as it was, but a new copy still cannot restart an item.
+put(reviewed("旧|jiù", "2026-01-05T00:00Z"))
+check("old app: a review", put(reviewed("旧|jiù", "2026-01-08T00:00Z", reps=2)), 1)
+check("old app: a new copy", put(reviewed("旧|jiù", "2026-03-01T00:00Z", started_at=LATER)), 0)
+
+
 # docs/srs.md, How each section picks the rating, and docs/vocabulary.md §1: saved words and characters
 def sv(*i: dict[str, object], src: str = "saved_from_talk", kind: str = "word") -> Any:
     return u("select save_items(%s,%s,%s)", (kind, src, json.dumps(i)))[0][0]
