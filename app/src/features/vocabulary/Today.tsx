@@ -1,4 +1,3 @@
-import { useState } from "react";
 import { useReviewItems } from "../../data/functions";
 import { byId } from "../../lib/levels";
 import { count } from "../../lib/format";
@@ -7,6 +6,7 @@ import type { Card } from "../../lib/words";
 import { Loading } from "../../ui/Loading";
 import { DAILY_WORDS, dailyWords, progress } from "./daily";
 import styles from "./today.module.css";
+import { useNow } from "./useNow";
 
 // "Daily Life", "Daily Life & Education" or "Daily Life to Workplace".
 function topicRange(words: readonly Card[]) {
@@ -24,7 +24,7 @@ export function Today({
   cards: readonly Card[];
 }) {
   const items = useReviewItems("word");
-  const [now] = useState(() => new Date());
+  const now = useNow(items);
   if (items === undefined) return <Loading />;
   const { done, words } = dailyWords(cards, level, items, now);
   const { total, mastered, learning } = progress(cards, items);

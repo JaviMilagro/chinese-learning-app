@@ -2,7 +2,7 @@
 // (docs/vocabulary.md 5.1 and 7a). The filters are in the address, so that
 // coming back keeps them.
 
-import { useDeferredValue, useEffect, useMemo, useState } from "react";
+import { useDeferredValue, useEffect, useMemo, useRef, useState } from "react";
 import {
   NavigationType,
   useLocation,
@@ -24,6 +24,7 @@ import { SearchField } from "../../ui/SearchField";
 import { StatusTag } from "../../ui/StatusTag";
 import { WordRow } from "../../ui/WordRow";
 import { filterCards, topicsOf } from "./catalog";
+import { useNow } from "./useNow";
 import styles from "./vocabulary.module.css";
 
 // docs/vocabulary.md 9.3: a word forgotten this often is pointed out.
@@ -71,7 +72,8 @@ export function Browse({
 }) {
   const [params, setParams] = useSearchParams();
   const items = useReviewItems("word");
-  const [now] = useState(() => new Date());
+  const now = useNow(items);
+  const filters = useRef<HTMLDivElement>(null);
   // The box holds its own text: the router updates the address a moment later,
   // and a box bound to it drops letters as they are typed.
   const [query, setQuery] = useState(() => params.get("q") ?? "");
@@ -113,6 +115,18 @@ export function Browse({
   const scope = only ? cards.filter((card) => card.level === level) : cards;
   const topics = topicsOf(scope);
   const topic = topics.find((t) => t === params.get("topic")) ?? null;
+  // A chosen topic may be beyond the edge of its row.
+  useEffect(() => {
+    const row = filters.current;
+    const chip = row?.querySelector(
+      '[aria-label="Filter by topic"] [aria-pressed="true"]',
+    );
+    if (!row || !chip || topic === null) return;
+    const over =
+      chip.getBoundingClientRect().right - row.getBoundingClientRect().right;
+    // The row's padding keeps the focus ring whole.
+    if (over > 0) row.scrollLeft += over + 5;
+  }, [topic]);
   // Typing stays quick while a long list catches up.
   const deferred = useDeferredValue(query);
   const found = filterCards(scope, { topic, query: deferred });
@@ -130,7 +144,7 @@ export function Browse({
           set("q", value);
         }}
       />
-      <div className={styles.filters}>
+      <div ref={filters} className={styles.filters}>
         {level > 1 && (
           <Chips
             label="Filter by level"
@@ -171,6 +185,12 @@ export function Browse({
               onClick={() => {
                 setQuery("");
                 setParams({ tab: "browse" }, { replace: true });
+                // This button goes: the focus moves to what it chose.
+                filters.current
+                  ?.querySelector<HTMLElement>(
+                    '[aria-label="Filter by topic"] button',
+                  )
+                  ?.focus();
               }}
             >
               Show all {all}
