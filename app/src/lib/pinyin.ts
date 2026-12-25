@@ -34,11 +34,12 @@ const fold = (text: string) =>
 const NOTES = /\[[^\]]*\]/g;
 const BETWEEN_HANZI = /(?<=\p{Script=Han})\s+(?=\p{Script=Han})/gu;
 // Punctuation and spaces around what was typed, as in "朋友。" or "hello!". An
-// apostrophe or hyphen in front is left for MARKS_IN_FRONT to judge. The look
-// behind tries a run of punctuation at the end once, not from each of its
-// characters.
-const EDGES =
-  /^(?:(?!['-])[^\p{L}\p{M}\p{N}])+|(?<![^\p{L}\p{M}\p{N}])[^\p{L}\p{M}\p{N}]+$/gu;
+// apostrophe or hyphen in front is left for MARKS_IN_FRONT to judge.
+const EDGES = /^(?:(?!['-])[^\p{L}\p{M}\p{N}])+|[^\p{L}\p{M}\p{N}]+$/gu;
+// A query in single quotes is what stands between them.
+const QUOTED = /^'(.*)'$/;
+// Only so much of a query is read: a pasted page would freeze the screen.
+const QUERY_LENGTH = 100;
 // The marks in front that mean nothing, as in "- péngyou" or "‘朋友’". Those of
 // an ending as the meanings write one, "'s" or "-ing", are part of what is
 // asked for. `'s` is the only apostrophe ending: that list is closed.
@@ -67,7 +68,11 @@ const senses = (meaning: string) =>
   meaning
     .replace(/\([^)]*\)/g, "")
     .split(/[,;/]/)
-    .map((part) => bare(part.trim()));
+    .map((part) => bare(trimmed(part)));
+// A query and a sense lose the same signs around them, so that "etc." is the
+// whole of "etc.".
+const trimmed = (text: string) =>
+  text.replace(EDGES, "").replace(MARKS_IN_FRONT, "");
 const bare = (sense: string) => sense.replace(/^to /, "");
 
 function indexed(word: SearchableWord) {
@@ -79,10 +84,8 @@ function indexed(word: SearchableWord) {
 // What was typed, as the search and its ranking both read it. `pinyin` is
 // empty when the query cannot be pinyin.
 function readQuery(query: string) {
-  const text = fold(query)
-    .replace(EDGES, "")
-    .replace(MARKS_IN_FRONT, "")
-    .replace(BETWEEN_HANZI, "");
+  const typed = fold(query.slice(0, QUERY_LENGTH)).trim().replace(QUOTED, "$1");
+  const text = trimmed(typed).replace(BETWEEN_HANZI, "");
   // No pinyin begins with a mark.
   const pinyin = /^['-]/.test(text)
     ? ""
@@ -104,7 +107,8 @@ export function matches(query: string, word: SearchableWord): boolean {
 
 // How well a word that matches the query does so, the best lowest: 0 the hanzi
 // or a whole sense; 1 the whole pinyin; 2 the start of the hanzi or of the
-// pinyin, or a whole word of a meaning; 3 anywhere inside. An empty query ranks every word alike.
+// pinyin, or a whole word of a meaning; 3 anywhere inside. An empty query ranks
+// every word alike.
 export function ranking(query: string): (word: SearchableWord) => number {
   const { text, pinyin, empty } = readQuery(query);
   if (empty) return () => 0;

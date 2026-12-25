@@ -177,11 +177,18 @@ describe("matches, on the words of data/hsk/2025", () => {
     expect(matches("peng 2", word("朋友"))).toBe(true);
   });
 
-  test("a long run of punctuation inside a query is quick", () => {
-    const query = `a${"!".repeat(6000)}a`;
+  test("only the start of a very long query is read", () => {
+    const pasted = `朋友${" ".repeat(200)}zzz`;
+    expect(matches(pasted, word("朋友"))).toBe(true);
+    const query = `a${"!".repeat(20_000)}a`;
     const before = performance.now();
     for (const each of words1) matches(query, each);
     expect(performance.now() - before).toBeLessThan(2000);
+  });
+
+  test.each(["'s'", "‘re’"])("%j is read as what it quotes", (query) => {
+    const spelled = { ...yilu, pinyin: "shíre", meanings: [] };
+    expect(matches(query, spelled)).toBe(true);
   });
 
   test("notes in square brackets are not searched", () => {
@@ -221,6 +228,16 @@ describe("ranking", () => {
     expect(ranking("友")(friend)).toBe(3);
     expect(ranking("pen")(friend)).toBe(2);
     expect(ranking("you")(friend)).toBe(3);
+  });
+
+  test.each([
+    ["etc.", "etc."],
+    ["etc", "etc."],
+    ["how is it?", "how is it?"],
+    ["Mr.", "Mr.; sir"],
+    ["hello", '"hello!"'],
+  ])("%j is the whole of the sense %j", (query, meaning) => {
+    expect(ranking(query)(of("甲", "jiǎ", meaning))).toBe(0);
   });
 
   test("a slash separates senses", () => {
