@@ -62,6 +62,7 @@ export function Home() {
                   <span lang="zh-CN">你好</span>，
                 </span>
                 <bdi className={styles.name}>{name}</bdi>
+                {/* Read and copied, but not drawn between flex items. */}{" "}
                 <span>
                   · <span lang="zh-Latn">nǐ hǎo</span>
                 </span>
