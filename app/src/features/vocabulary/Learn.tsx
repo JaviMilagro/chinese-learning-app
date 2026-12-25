@@ -2,12 +2,7 @@
 // (docs/vocabulary.md 5.2). The address names the word.
 
 import { useState, type ReactNode } from "react";
-import {
-  Navigate,
-  useLocation,
-  useNavigate,
-  useSearchParams,
-} from "react-router";
+import { Navigate, useSearchParams } from "react-router";
 import {
   putReviews,
   useProfile,
@@ -37,6 +32,7 @@ import { dailyWords } from "./daily";
 import { LearnSummary } from "./LearnSummary";
 import styles from "./learn.module.css";
 import { savedItems, savedWords, toStudy } from "./savedList";
+import { useLeave } from "./useLeave";
 import { useNow } from "./useNow";
 import { WithCards } from "./WithCards";
 import { WordCard } from "./WordCard";
@@ -224,14 +220,7 @@ function Chosen({
 export function Learn() {
   const level = useProfile()?.hskLevel;
   const [params] = useSearchParams();
-  const navigate = useNavigate();
-  const { key } = useLocation();
-  // Back to where the learner was, unless the app was opened here.
-  // In its place, or the browser's Back would show the card again.
-  const leave = () =>
-    void (key === "default"
-      ? navigate("/vocabulary", { replace: true })
-      : navigate(-1));
+  const leave = useLeave();
   // Without a word, the daily new words, or the saved deck.
   const id = params.get("word");
   const source = params.get("source");

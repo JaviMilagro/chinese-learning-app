@@ -416,6 +416,7 @@ test("saved: the deck's button stays in view over a long list", async ({
       scrollTo(0, document.documentElement.scrollHeight);
     });
     await expect(rows.last()).toBeInViewport({ ratio: 1 });
+    await expect(learn).toBeInViewport({ ratio: 1 });
     const row = await rows.last().boundingBox();
     const button = await learn.boundingBox();
     return (row?.y ?? 0) + (row?.height ?? 0) - (button?.y ?? 0);

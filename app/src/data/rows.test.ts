@@ -47,7 +47,10 @@ test.each([
 test.each([
   ["the time capped", { last_reviewed_at: T(2) }],
   ["another due date", { last_reviewed_at: T(4), due_at: T(9) }],
-  ["its times written another way", { started_at: "2026-05-01T00:00:00Z" }],
+  [
+    "its times written another way",
+    { last_reviewed_at: T(4), started_at: "2026-05-01T00:00:00Z" },
+  ],
   ["the same review time", { reps: 3 }],
 ])("a row with %s was taken, or cannot be told apart", (_, change) => {
   expect(lostStates([item()], [item(change)])).toEqual([]);

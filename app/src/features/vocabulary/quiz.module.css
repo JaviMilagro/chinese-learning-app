@@ -64,10 +64,6 @@
   composes: meta from "./learn.module.css";
 }
 
-.level {
-  composes: level from "../../ui/Tag.module.css";
-}
-
 .word {
   composes: word from "./learn.module.css";
   text-align: center;
@@ -155,8 +151,8 @@
 }
 
 .title {
-  font-family: var(--font-title);
-  font-size: 22px;
+  composes: title from "./learn.module.css";
+  text-align: left;
 }
 
 .result p {
