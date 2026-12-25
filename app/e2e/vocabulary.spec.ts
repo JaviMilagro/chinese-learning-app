@@ -94,6 +94,17 @@ for (const width of [320, 390, 1280]) {
   });
 }
 
+test("a word's clip is fetched and played", async ({ page }) => {
+  await signedIn(page, 1);
+  await page.goto("/vocabulary?q=pengyou");
+  const clip = page.waitForResponse(/\/audio\//);
+  const button = page.getByRole("button", { name: "Play 朋友 péngyou" });
+  await button.click();
+  expect((await clip).ok()).toBe(true);
+  await expect(button).toHaveAttribute("aria-pressed", "false");
+  await expect(button).not.toHaveAccessibleName(/could not play/);
+});
+
 test("the level and the filters work by keyboard", async ({ page }) => {
   await signedIn(page, 1);
   await page.goto("/vocabulary");

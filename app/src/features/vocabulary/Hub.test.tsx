@@ -150,6 +150,17 @@ test("words that cannot be loaded are said", async () => {
   await screen.findByText(/words could not be loaded/);
 });
 
+test("the page is named and each word can be played", async () => {
+  await open(1);
+  expect(document.title).toBe("Vocabulary · Learn Chinese");
+  expect(document.activeElement).toBe(
+    screen.getByRole("heading", { level: 1 }),
+  );
+  expect(
+    screen.getByRole("button", { name: "Play 朋友 péngyou" }),
+  ).toBeInTheDocument();
+});
+
 test("back leads Home", async () => {
   await open();
   click("Back to Home");

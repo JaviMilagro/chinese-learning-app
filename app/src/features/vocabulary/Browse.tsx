@@ -5,10 +5,12 @@
 import { useDeferredValue, useMemo, useState } from "react";
 import { useSearchParams } from "react-router";
 import { useReviewItems } from "../../data/functions";
+import { audioUrl } from "../../lib/audio";
 import { byId } from "../../lib/levels";
 import { plural } from "../../lib/format";
 import { status } from "../../lib/srs";
 import type { Card } from "../../lib/words";
+import { AudioButton } from "../../ui/AudioButton";
 import { Button } from "../../ui/Button";
 import { EmptyState } from "../../ui/EmptyState";
 import { LevelBadge } from "../../ui/LevelBadge";
@@ -164,7 +166,18 @@ export function Browse({
                 pinyin={card.pinyin}
                 meanings={card.meanings}
                 badge={card.level < level && <LevelBadge level={card.level} />}
-                trailing={items && <StatusTag status={statusOf(card.id)} />}
+                trailing={
+                  <>
+                    {items && <StatusTag status={statusOf(card.id)} />}
+                    {card.audio.word && (
+                      <AudioButton
+                        compact
+                        src={audioUrl(card.audio.word)}
+                        label={`${card.word} ${card.pinyin}`}
+                      />
+                    )}
+                  </>
+                }
               />
             </li>
           ))}
