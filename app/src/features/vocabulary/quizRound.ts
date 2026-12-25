@@ -7,11 +7,13 @@ import { pullForward } from "../../lib/srs";
 import type { Card } from "../../lib/words";
 
 export const ROUND = 15;
+// Fewer met words than this and there is no quiz.
+export const FEWEST = 4;
 const WRONG = 3;
 // Questions from each level under the learner's, when it has them.
 const LOWER = 2;
 
-interface Question {
+export interface Question {
   word: Card;
   // Four, the word among them.
   options: readonly Card[];

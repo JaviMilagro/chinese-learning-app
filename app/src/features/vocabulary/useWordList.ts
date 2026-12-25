@@ -14,6 +14,12 @@ import {
 // height.
 const leftAt = new Map<string, { id: string; top: number }>();
 
+// For a list left by something other than a row: coming back to that visit,
+// it stays where the learner is.
+export const forgetRow = (key: string) => {
+  leftAt.delete(key);
+};
+
 const rowOf = (list: HTMLUListElement | null, id: string) =>
   Array.from(list?.children ?? []).find(
     (row) => row.getAttribute("data-word") === id,
@@ -37,8 +43,6 @@ export function useWordList() {
     const settle = () => {
       scrollBy(0, row.getBoundingClientRect().top - left.top);
       if (--frames > 0) next = requestAnimationFrame(settle);
-      // Used: a later return to this visit, from elsewhere, stays where it is.
-      else leftAt.delete(key);
     };
     settle();
     return () => {

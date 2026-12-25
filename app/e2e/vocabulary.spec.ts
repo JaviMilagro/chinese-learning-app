@@ -409,8 +409,28 @@ test("saved: the deck's button stays in view over a long list", async ({
     });
   }
   expect(covered).toBe(0);
-  await rows.last().scrollIntoViewIfNeeded();
-  await expect(learn).toBeInViewport({ ratio: 1 });
+  // At the end of the list the last row ends above it, also when larger text
+  // has made it taller.
+  const overlap = async () => {
+    await page.evaluate(() => {
+      scrollTo(0, document.documentElement.scrollHeight);
+    });
+    await expect(rows.last()).toBeInViewport({ ratio: 1 });
+    await expect(learn).toBeInViewport({ ratio: 1 });
+    const row = await rows.last().boundingBox();
+    const button = await learn.boundingBox();
+    return (row?.y ?? 0) + (row?.height ?? 0) - (button?.y ?? 0);
+  };
+  await expect.poll(overlap).toBeLessThanOrEqual(0);
+  // Every text twice its size, as a phone's larger text does it.
+  await page.evaluate(() => {
+    const all = [...document.querySelectorAll<HTMLElement>("body *")];
+    const sizes = all.map((e) => parseFloat(getComputedStyle(e).fontSize));
+    all.forEach((e, i) => {
+      e.style.fontSize = `${String((sizes[i] ?? 16) * 2)}px`;
+    });
+  });
+  await expect.poll(overlap).toBeLessThanOrEqual(0);
 });
 
 test("saved: a row used to come back is forgotten", async ({ page }) => {
@@ -437,4 +457,87 @@ test("saved: a row used to come back is forgotten", async ({ page }) => {
   await page.getByRole("button", { name: /^Learn 20 saved/ }).click();
   await page.getByRole("button", { name: "Back to Vocabulary" }).click();
   await expect(page.getByRole("tab", { name: "Saved 20" })).toBeInViewport();
+});
+
+// docs/vocabulary.md 5.5 and 5.6, with no connection once it has started.
+for (const width of [320, 390, 1280]) {
+  test(`quiz at ${String(width)} px: a round by keyboard, offline`, async ({
+    page,
+    context,
+  }) => {
+    await page.setViewportSize({ width, height: 844 });
+    const words = JSON.parse(
+      readFileSync("../data/content/words/hsk1.json", "utf8"),
+    ) as { id: string }[];
+    const database = await signedIn(
+      page,
+      1,
+      words.slice(0, 5).map((word) => ({
+        ...savedRow(word.id, 1),
+        started_at: "2026-03-02T00:00:00+00:00",
+      })),
+    );
+    await page.goto("/vocabulary");
+    await page.getByRole("link", { name: /Word quiz · 5 words/ }).focus();
+    await page.keyboard.press("Enter");
+    await expect(page.getByText("HSK 1 WORD QUIZ")).toBeVisible();
+    database.offline = true;
+    await context.setOffline(true);
+    const options = page.getByRole("group", { name: "Answer choices" });
+    for (let i = 1; i <= 5; i++) {
+      await expect(page.getByText(`${String(i)} / 5`)).toBeVisible();
+      await options.getByRole("button").first().focus();
+      await page.keyboard.press("Enter");
+      expect(await fits(page)).toBe(true);
+      await page
+        .getByRole("button", { name: /^(Next|See results)/ })
+        .press("Enter");
+    }
+    await expect(
+      page.getByRole("button", { name: "Play again" }),
+    ).toBeVisible();
+    expect(await fits(page)).toBe(true);
+  });
+}
+
+test("back, forward and back again return to the row left from", async ({
+  page,
+}) => {
+  await signedIn(page, 3);
+  await page.goto("/vocabulary?tab=browse");
+  await listed(page);
+  const row = page.getByRole("listitem").nth(60);
+  await row.scrollIntoViewIfNeeded();
+  await row.getByRole("button").first().click();
+  await page.goBack();
+  await expect(row).toBeInViewport();
+  // Past the frames it settles in.
+  await page.waitForTimeout(500);
+  await page.goForward();
+  await expect(page.getByText("WORD CARD")).toBeVisible();
+  await page.goBack();
+  await expect(row).toBeInViewport();
+});
+
+test("quiz: a double tap on Next answers nothing", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 640 });
+  const words = JSON.parse(
+    readFileSync("../data/content/words/hsk1.json", "utf8"),
+  ) as { id: string }[];
+  await signedIn(
+    page,
+    1,
+    words.slice(0, 5).map((word) => ({
+      ...savedRow(word.id, 1),
+      started_at: "2026-03-02T00:00:00+00:00",
+    })),
+  );
+  await page.goto("/vocabulary/quiz");
+  const options = page.getByRole("group", { name: "Answer choices" });
+  for (let i = 1; i < 5; i++) {
+    await options.getByRole("button").first().click();
+    await page.getByRole("button", { name: "Next" }).dblclick();
+    await expect(page.getByText(`${String(i + 1)} / 5`)).toBeVisible();
+    await expect(options.getByRole("button", { pressed: true })).toHaveCount(0);
+  }
 });
