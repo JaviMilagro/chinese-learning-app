@@ -53,7 +53,11 @@ export function QuizOption({
         aria-pressed={chosen}
         // Not `disabled`, which would drop the focus.
         aria-disabled={!onPick}
-        onClick={onPick}
+        // The second click of a double tap on what was here before, such as
+        // "Next", does not answer a question not yet read.
+        onClick={(event) => {
+          if (event.detail < 2) onPick?.();
+        }}
       >
         <span className={styles.letter}>{letter}</span>{" "}
         <span className={styles.body}>

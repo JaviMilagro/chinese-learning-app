@@ -43,10 +43,33 @@ export function metWords(
 const parts = (card: Card) => card.pos.split(" / ");
 const gloss = (card: Card) => card.gloss.trim().toLowerCase();
 
+const singular = (word: string) =>
+  word
+    .replace(/ies$/, "y")
+    .replace(/(ch|sh|ss|x)es$/, "$1")
+    .replace(/([^s])s$/, "$1");
+
+// What a card can be answered with: its gloss and each of its meanings, split
+// at commas and semicolons, without what is in brackets, "to", "a" or "the",
+// and singular and plural alike.
+const senses = (card: Card) =>
+  [card.gloss, ...card.meanings]
+    .join(";")
+    .toLowerCase()
+    .replace(/\([^)]*\)/g, " ")
+    .split(/[;,]/)
+    .map((sense) =>
+      (sense.match(/[a-z0-9']+/g) ?? [])
+        .filter((word) => !["to", "a", "an", "the"].includes(word))
+        .map(singular)
+        .join(" "),
+    )
+    .filter(Boolean);
+
 // Three wrong options: of the word's level and part of speech, then of its
 // level, then of the levels under it, nearest first. Never a synonym from any
-// group the word is in, and no two options that read the same. Null when there
-// are not three.
+// group the word is in, never one that shares a meaning with it, and no two
+// options that read the same. Null when there are not three.
 export function wrongOptions(
   word: Card,
   cards: readonly Card[],
@@ -55,6 +78,7 @@ export function wrongOptions(
 ): readonly Card[] | null {
   const synonyms = new Set(groups.filter((g) => g.includes(word.id)).flat());
   const pos = parts(word);
+  const own = new Set(senses(word));
   const tiers = [
     cards.filter(
       (c) => c.level === word.level && parts(c).some((p) => pos.includes(p)),
@@ -71,6 +95,8 @@ export function wrongOptions(
         (c) => c.word === card.word || gloss(c) === gloss(card),
       );
       if (taken || synonyms.has(card.id)) continue;
+      // It would be a second right answer.
+      if (senses(card).some((sense) => own.has(sense))) continue;
       chosen.push(card);
       if (chosen.length === WRONG) return chosen;
     }

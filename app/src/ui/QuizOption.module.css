@@ -29,6 +29,13 @@
   background: var(--tone-background);
 }
 
+/* Once answered, the options that are neither right nor picked step back. */
+.option[aria-disabled="true"]:not([data-mark], [aria-pressed="true"]) {
+  box-shadow: none;
+  background: color-mix(in srgb, var(--card) 65%, transparent);
+  color: var(--secondary-text);
+}
+
 .letter {
   display: flex;
   flex-shrink: 0;

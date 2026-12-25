@@ -517,3 +517,26 @@ test("back, forward and back again return to the row left from", async ({
   await page.goBack();
   await expect(row).toBeInViewport();
 });
+
+test("quiz: a double tap on Next answers nothing", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 640 });
+  const words = JSON.parse(
+    readFileSync("../data/content/words/hsk1.json", "utf8"),
+  ) as { id: string }[];
+  await signedIn(
+    page,
+    1,
+    words.slice(0, 5).map((word) => ({
+      ...savedRow(word.id, 1),
+      started_at: "2026-03-02T00:00:00+00:00",
+    })),
+  );
+  await page.goto("/vocabulary/quiz");
+  const options = page.getByRole("group", { name: "Answer choices" });
+  for (let i = 1; i < 5; i++) {
+    await options.getByRole("button").first().click();
+    await page.getByRole("button", { name: "Next" }).dblclick();
+    await expect(page.getByText(`${String(i + 1)} / 5`)).toBeVisible();
+    await expect(options.getByRole("button", { pressed: true })).toHaveCount(0);
+  }
+});

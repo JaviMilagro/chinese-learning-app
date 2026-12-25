@@ -11,6 +11,7 @@ import {
 } from "../../data/functions";
 import { audioUrl } from "../../lib/audio";
 import { byId } from "../../lib/levels";
+import { answerTone, toneVariables } from "../../lib/theme";
 import { synonymGroups, type Card } from "../../lib/words";
 import { AudioButton } from "../../ui/AudioButton";
 import { Button } from "../../ui/Button";
@@ -227,8 +228,16 @@ function Round({
       </div>
       {picked && (
         <>
-          <div className={styles.answer}>
+          <div
+            className={styles.answer}
+            style={toneVariables(
+              answerTone[picked === word ? "correct" : "wrong"],
+            )}
+          >
             <p>
+              <span className={styles.verdict}>
+                {picked === word ? "Correct" : "Correct answer"}
+              </span>
               <span lang="zh-CN">{word.word}</span>{" "}
               <strong>{word.pinyin}</strong> — {word.gloss}
             </p>

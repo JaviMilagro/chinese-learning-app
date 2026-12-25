@@ -79,12 +79,39 @@ test("the synonyms of every group a word is in are left out", () => {
   );
 });
 
+// Pairs that no rule of synonyms had: the card of one also says the other.
+test.each([
+  ["这|zhè", "这些|zhèxiē"],
+  ["那|nà", "那些|nàxiē"],
+  ["认为|rènwéi", "相信|xiāngxìn"],
+  ["接|jiē", "回答|huídá"],
+  ["养|yǎng", "提高|tígāo"],
+  ["上|shàng", "去|qù"],
+  ["事|shì", "东西|dōngxi"],
+  ["衬衫|chènshān", "上衣|shàngyī"],
+  ["也|yě", "太|tài"],
+])("%s and %s are never offered for each other", (a, b) => {
+  const card = (id: string) => cards.find((c) => c.id === id) as Card;
+  for (const [word, other] of [
+    [card(a), card(b)],
+    [card(b), card(a)],
+  ] as const) {
+    // With two others there, only the pair could make a third.
+    const two = cards
+      .filter((c) => c.level === 1 && c.pos === "noun")
+      .slice(20, 22);
+    const pool = [...two, other].map((c) => ({ ...c, level: word.level }));
+    expect(wrongOptions(word, pool, groups, seeded(1))).toBeNull();
+  }
+});
+
 test("the part of speech gives way before the level does", () => {
   const card = (id: string, level: number, pos: string): Card => ({
     ...(cards[0] as Card),
     id,
     word: id,
     gloss: id,
+    meanings: [id],
     level: level as Card["level"],
     pos,
   });

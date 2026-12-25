@@ -86,12 +86,17 @@ export function QuizResults({
           </ul>
         </>
       )}
-      <Button variant={clean ? "primary" : "secondary"} onClick={once(onAgain)}>
-        Play again
-      </Button>
-      <Button variant="secondary" onClick={once(onDone)}>
-        Done
-      </Button>
+      <div className={styles.pair}>
+        <Button
+          variant={clean ? "primary" : "secondary"}
+          onClick={once(onAgain)}
+        >
+          Play again
+        </Button>
+        <Button variant="secondary" onClick={once(onDone)}>
+          Done
+        </Button>
+      </div>
     </>
   );
 }
