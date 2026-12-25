@@ -1,7 +1,8 @@
 // The Vocabulary hub (docs/vocabulary.md 5.1).
 
 import { useNavigate, useSearchParams } from "react-router";
-import { setLevel, useProfile } from "../../data/functions";
+import { setLevel, useProfile, useReviewItems } from "../../data/functions";
+import { CONTENT_MAX_LEVEL } from "../../lib/config";
 import { lockHint } from "../../lib/format";
 import { useMessage } from "../../ui/focus";
 import { LevelPicker } from "../../ui/LevelPicker";
@@ -10,19 +11,18 @@ import { ScreenHeader } from "../../ui/ScreenHeader";
 import { SegmentedTabs } from "../../ui/SegmentedTabs";
 import { SectionBackground } from "../../ui/SectionBackground";
 import { Browse } from "./Browse";
+import { savedItems } from "./savedList";
+import { Saved } from "./Saved";
 import { Today } from "./Today";
 import { WithCards } from "./WithCards";
-
-const TABS = [
-  { id: "today", label: "Today" },
-  { id: "browse", label: "Browse" },
-] as const;
 
 export function Hub() {
   const profile = useProfile();
   const navigate = useNavigate();
   const [params, setParams] = useSearchParams();
-  const tab = params.get("tab") === "browse" ? "browse" : "today";
+  const asked = params.get("tab");
+  const tab = asked === "saved" || asked === "browse" ? asked : "today";
+  const items = useReviewItems("word");
   // Each tab starts without the other's filters.
   const show = (next: string) => {
     setParams(next === "today" ? {} : { tab: next }, { replace: true });
@@ -30,6 +30,15 @@ export function Hub() {
   const [notice, say] = useMessage();
   const level = profile?.hskLevel;
   const highest = profile?.highestUnlockedLevel;
+  const tabs = [
+    { id: "today", label: "Today" },
+    {
+      id: "saved",
+      label: "Saved",
+      count: items && level ? savedItems(items, level).length : undefined,
+    },
+    { id: "browse", label: "Browse" },
+  ] as const;
 
   return (
     <SectionBackground section="vocabulary">
@@ -63,19 +72,26 @@ export function Hub() {
         // Not the bare number: useMessage keys its notice by one.
         <SegmentedTabs
           label="Vocabulary"
-          tabs={TABS}
+          tabs={tabs}
           value={tab}
           onChange={show}
         >
-          <WithCards key={`HSK ${String(level)}`} level={level}>
-            {(cards) =>
-              tab === "today" ? (
-                <Today level={level} cards={cards} />
-              ) : (
-                <Browse level={level} cards={cards} />
-              )
-            }
-          </WithCards>
+          {tab === "saved" ? (
+            // A saved word may be above the learner's level.
+            <WithCards key="saved" level={CONTENT_MAX_LEVEL}>
+              {(cards) => <Saved level={level} cards={cards} />}
+            </WithCards>
+          ) : (
+            <WithCards key={`HSK ${String(level)}`} level={level}>
+              {(cards) =>
+                tab === "today" ? (
+                  <Today level={level} cards={cards} />
+                ) : (
+                  <Browse level={level} cards={cards} />
+                )
+              }
+            </WithCards>
+          )}
         </SegmentedTabs>
       ) : (
         <Loading />

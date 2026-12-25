@@ -28,7 +28,7 @@ const encode = (value: object) =>
   Buffer.from(JSON.stringify(value)).toString("base64url");
 
 // A learner signed in and onboarded at `level`, with nothing studied yet.
-async function signedIn(page: Page, level: number) {
+async function signedIn(page: Page, level: number, rows: object[] = []) {
   const profile = {
     display_name: "Ana",
     hsk_level: level,
@@ -76,7 +76,11 @@ async function signedIn(page: Page, level: number) {
       await route.fulfill({ json: sent.p_items.length });
     } else
       await route.fulfill({
-        json: pathname.endsWith("/profiles") ? [profile] : [],
+        json: pathname.endsWith("/profiles")
+          ? [profile]
+          : pathname.endsWith("/review_items")
+            ? rows
+            : [],
       });
   });
   return database;
@@ -321,3 +325,49 @@ test("back from a card opened by its address is not undone", async ({
   await page.goBack();
   await expect(page).not.toHaveURL(/learn/);
 });
+
+const savedRow = (
+  item_key: string,
+  level: number,
+  snapshot: object | null = null,
+) => ({
+  kind: "word",
+  item_key,
+  level,
+  source: "saved_from_talk",
+  saved_at: "2026-03-01T00:00:00+00:00",
+  saved_at_level: 1,
+  snapshot,
+  started_at: null,
+  reps: 0,
+  interval_days: 0,
+  ease: 2.5,
+  lapses: 0,
+  last_rating: null,
+  last_reviewed_at: null,
+  due_at: null,
+});
+
+// docs/vocabulary.md 5.1.
+for (const width of [320, 390, 1280]) {
+  test(`saved at ${String(width)} px: the list and its deck`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width, height: 844 });
+    const database = await signedIn(page, 1, [
+      savedRow("地图|dìtú", 3),
+      savedRow("辣|là", 4, { word: "辣", pinyin: "là", meanings: ["spicy"] }),
+    ]);
+    await page.goto("/vocabulary");
+    await page.getByRole("tab", { name: "Today" }).focus();
+    await page.keyboard.press("ArrowRight");
+    await expect(page.getByText("spicy")).toBeVisible();
+    expect(await fits(page)).toBe(true);
+    await page.getByRole("button", { name: "Learn 1 saved word" }).click();
+    await page.getByRole("button", { name: /Add & finish/ }).click();
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText(
+      "Well done!",
+    );
+    await expect.poll(() => database.words).toEqual(["地图|dìtú"]);
+  });
+}

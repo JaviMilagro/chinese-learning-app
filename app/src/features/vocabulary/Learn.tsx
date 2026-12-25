@@ -8,7 +8,13 @@ import {
   useNavigate,
   useSearchParams,
 } from "react-router";
-import { putReviews, useProfile, useReviewItems } from "../../data/functions";
+import {
+  putReviews,
+  useProfile,
+  useReviewItems,
+  type ReviewItem,
+} from "../../data/functions";
+import { CONTENT_MAX_LEVEL } from "../../lib/config";
 import { byId } from "../../lib/levels";
 import { capitalize } from "../../lib/format";
 import {
@@ -30,6 +36,7 @@ import { StatusTag } from "../../ui/StatusTag";
 import { dailyWords } from "./daily";
 import { LearnSummary } from "./LearnSummary";
 import styles from "./learn.module.css";
+import { savedItems, savedWords, toStudy } from "./savedList";
 import { useNow } from "./useNow";
 import { WithCards } from "./WithCards";
 import { WordCard } from "./WordCard";
@@ -175,34 +182,28 @@ function Deck({
   );
 }
 
-// The words of today, chosen once: learning them does not change the deck.
-function Daily({
-  level,
-  cards,
-  onDone,
+// Words chosen once, when the rows are read: learning them does not change the
+// deck. With none to choose, the screen they were chosen on.
+function Chosen({
+  choose,
+  empty,
+  ...deck
 }: {
-  level: number;
-  cards: readonly Card[];
+  choose: (items: readonly ReviewItem[]) => readonly Card[];
+  empty: string;
+  label: (words: number) => string;
+  summary: string;
   onDone: () => void;
 }) {
   const items = useReviewItems("word");
-  const [deck, setDeck] = useState<readonly Card[]>();
+  const [cards, setCards] = useState<readonly Card[]>();
   if (items === undefined) return <Loading />;
-  if (deck === undefined) {
-    setDeck(dailyWords(cards, level, items, new Date()).words);
+  if (cards === undefined) {
+    setCards(choose(items));
     return null;
   }
-  // Every word of the level is started.
-  if (deck.length === 0) return <Navigate to="/vocabulary" replace />;
-  const name = byId(level).label;
-  return (
-    <Deck
-      cards={deck}
-      label={`${name} NEW WORDS`}
-      summary={`${name} SUMMARY`}
-      onDone={onDone}
-    />
-  );
+  if (cards.length === 0) return <Navigate to={empty} replace />;
+  return <Deck {...deck} cards={cards} label={deck.label(cards.length)} />;
 }
 
 export function Learn() {
@@ -216,28 +217,52 @@ export function Learn() {
     void (key === "default"
       ? navigate("/vocabulary", { replace: true })
       : navigate(-1));
-  // Without a word, the daily new words.
+  // Without a word, the daily new words, or the saved deck.
   const id = params.get("word");
+  const source = params.get("source");
+  const saved =
+    params.get("deck") === "saved" || params.get("from") === "saved";
+  const items = useReviewItems("word");
 
   const deck = (level: number, cards: readonly Card[]): ReactNode => {
+    const name = byId(level).label;
+    const summary = `${name} SUMMARY`;
     if (id === null)
-      return (
-        <Daily
+      return saved ? (
+        <Chosen
+          key={`saved ${String(level)} ${String(source)}`}
+          choose={(rows) => toStudy(savedWords(rows, level, cards, source))}
+          empty="/vocabulary?tab=saved"
+          label={(words) => (words > 1 ? "SAVED WORDS" : "SAVED WORD")}
+          summary={summary}
+          onDone={leave}
+        />
+      ) : (
+        <Chosen
           key={`daily ${String(level)}`}
-          level={level}
-          cards={cards}
+          choose={(rows) => dailyWords(cards, level, rows, new Date()).words}
+          // Every word of the level is started.
+          empty="/vocabulary"
+          label={() => `${name} NEW WORDS`}
+          summary={summary}
           onDone={leave}
         />
       );
-    const card = cards.find((c) => c.id === id);
-    // A word of a level above, or an address that names none.
+    if (saved && items === undefined) return <Loading />;
+    // A saved word may be above the learner's level; no other may.
+    const card = cards.find(
+      (c) =>
+        c.id === id &&
+        (c.level <= level ||
+          savedItems(items ?? [], level).some((i) => i.itemKey === id)),
+    );
     if (!card) return <Navigate to="/vocabulary" replace />;
     return (
       <Deck
         key={card.id}
         cards={[card]}
-        label={`${byId(card.level).label} WORD CARD`}
-        summary={`${byId(level).label} SUMMARY`}
+        label={saved ? "SAVED WORD" : `${byId(card.level).label} WORD CARD`}
+        summary={summary}
         onDone={leave}
       />
     );
@@ -246,7 +271,9 @@ export function Learn() {
   return (
     <SectionBackground section="vocabulary">
       {level ? (
-        <WithCards level={level}>{(cards) => deck(level, cards)}</WithCards>
+        <WithCards level={saved ? CONTENT_MAX_LEVEL : level}>
+          {(cards) => deck(level, cards)}
+        </WithCards>
       ) : (
         <Loading />
       )}
