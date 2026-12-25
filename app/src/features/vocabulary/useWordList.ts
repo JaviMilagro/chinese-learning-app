@@ -37,6 +37,8 @@ export function useWordList() {
     const settle = () => {
       scrollBy(0, row.getBoundingClientRect().top - left.top);
       if (--frames > 0) next = requestAnimationFrame(settle);
+      // Used: a later return to this visit, from elsewhere, stays where it is.
+      else leftAt.delete(key);
     };
     settle();
     return () => {

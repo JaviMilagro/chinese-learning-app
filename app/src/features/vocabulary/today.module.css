@@ -35,9 +35,10 @@
   font-weight: 600;
 }
 
+/* As many to a row as hold their words whole. */
 .tiles {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(44px, 1fr));
+  display: flex;
+  flex-wrap: wrap;
   gap: 6px;
   margin: 0;
   padding: 0;
@@ -45,6 +46,7 @@
 }
 
 .tiles li {
+  flex: 1 0 3.6em;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -54,9 +56,11 @@
   border-radius: var(--radius-control);
   background: var(--gradient-from);
   text-align: center;
+  overflow-wrap: normal;
 }
 
 .tiles span:first-child {
+  white-space: nowrap;
   font-family: var(--font-chinese);
   font-size: 15px;
   font-weight: 500;
@@ -70,7 +74,6 @@
 
 .progress {
   gap: 8px;
-  margin-top: auto;
 }
 
 .progress h2 {
@@ -130,4 +133,32 @@
 .legend li.learning::before {
   border-color: var(--accent);
   background: var(--accent);
+}
+
+/* The bar and the dots are all colour: told apart by the system's own. */
+@media (forced-colors: active) {
+  .bar {
+    border: 1px solid CanvasText;
+  }
+
+  .bar span,
+  .legend li::before {
+    forced-color-adjust: none;
+  }
+
+  .bar .mastered,
+  .legend li.mastered::before {
+    border-color: CanvasText;
+    background: CanvasText;
+  }
+
+  .bar .learning,
+  .legend li.learning::before {
+    border-color: Highlight;
+    background: Highlight;
+  }
+
+  .legend li::before {
+    border-color: CanvasText;
+  }
 }

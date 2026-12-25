@@ -1,7 +1,9 @@
 // The Saved tab and its deck: docs/vocabulary.md 5.1, 9.2 and 9.7.
 
-import { fireEvent, screen } from "@testing-library/react";
+import { act, fireEvent, screen, within } from "@testing-library/react";
 import { expect, test, vi } from "vitest";
+import * as data from "../../data/functions";
+import { wordsOfLevel } from "../../lib/words";
 import { blank, open, shell } from "./testing";
 
 function save(
@@ -34,6 +36,11 @@ function fill() {
     snapshot: { word: "辣", pinyin: "là", meanings: ["spicy"] },
   });
   save("准备|zhǔnbèi", 2, { saved_at_level: 2 });
+  // Studied, never saved: not a saved word.
+  shell.server.items(shell.me).set("word 的|de", {
+    ...blank("的|de"),
+    started_at: "2026-03-02T00:00:00+00:00",
+  });
 }
 
 const click = (name: string | RegExp) => {
@@ -132,6 +139,70 @@ test("the deck holds the words not started, and learning them ends it", async ()
 });
 
 test("a deck with nothing in it goes back to the list", async () => {
-  await open(1, "/vocabulary/learn?deck=saved");
+  await open(1, "/vocabulary/learn?from=saved");
   expect(await screen.findByText("No saved words yet")).toBeInTheDocument();
+});
+
+const card = (id: string) =>
+  `/vocabulary/learn?word=${encodeURIComponent(id)}&from=saved`;
+
+test("each row says where it is from, and a level above stands out", async () => {
+  fill();
+  await openSaved();
+  const [first, second, third] = screen.getAllByRole("listitem");
+  const badge = (row: HTMLElement | undefined, label: string) =>
+    within(row as HTMLElement).getByText(label);
+  badge(first, "Talk To Me");
+  badge(third, "Test Me");
+  expect(badge(first, "HSK 3").getAttribute("style")).toContain("--tone");
+  expect(badge(second, "HSK 1").getAttribute("style")).toBeNull();
+});
+
+test("the Test Me deck holds no Talk To Me words", async () => {
+  save("地图|dìtú", 3);
+  save("茶|chá", 1, { source: "saved_from_test" });
+  await openSaved(1, "&source=test");
+  click("Learn 1 saved word");
+  expect(await screen.findByText("SAVED WORD")).toBeInTheDocument();
+  expect(screen.getByText("1 / 1")).toBeInTheDocument();
+  expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("茶");
+});
+
+test("only a saved word above the level opens as one", async () => {
+  await open(1, card("地图|dìtú"));
+  await screen.findByRole("tablist");
+  expect(location.pathname).toBe("/vocabulary");
+});
+
+test("a saved card above the level survives a reload", async () => {
+  save("地图|dìtú", 3);
+  await open(1, card("地图|dìtú"));
+  expect(
+    await screen.findByRole("heading", { name: "地图" }),
+  ).toBeInTheDocument();
+});
+
+test("a word with no card is shown as it was kept", async () => {
+  save("怪|guài", 4, {
+    snapshot: { word: "怪词", pinyin: "guàicí", meanings: ["odd", ""] },
+  });
+  save("空|kōng", 4, { snapshot: { word: "", pinyin: "", meanings: [""] } });
+  await openSaved();
+  expect(screen.getByText("怪词")).toBeInTheDocument();
+  expect(screen.getByText("guàicí")).toBeInTheDocument();
+  expect(screen.getByText("odd")).toBeInTheDocument();
+  // Empty strings are no word: the id names it.
+  expect(screen.getByText("空")).toBeInTheDocument();
+  expect(screen.getByText("kōng")).toBeInTheDocument();
+});
+
+// As after a reload: the words are read before the rows are.
+test("a saved card waits for the rows before it gives up", async () => {
+  vi.spyOn(data, "useReviewItems").mockReturnValue(undefined);
+  await open(1, card("地图|dìtú"));
+  await act(async () => {
+    await Promise.all([1, 2, 3].map(wordsOfLevel));
+    await new Promise((resolve) => setTimeout(resolve, 100));
+  });
+  expect(location.pathname).toBe("/vocabulary/learn");
 });

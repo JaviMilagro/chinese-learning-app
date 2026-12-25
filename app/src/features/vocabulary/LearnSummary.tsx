@@ -26,8 +26,10 @@ export function LearnSummary({
     return (
       <p className={styles.count} style={toneVariables(tone)}>
         <strong>{words.length}</strong>
-        {/* Words decided the same way come back on the same day. */}
-        {words[0] ? `${label} · ${words[0].when}` : label}
+        {/* One day for all of them, unless midnight came between. */}
+        {words[0] && words.every((word) => word.when === words[0]?.when)
+          ? `${label} · ${words[0].when}`
+          : label}
       </p>
     );
   };

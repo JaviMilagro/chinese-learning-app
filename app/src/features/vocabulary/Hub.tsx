@@ -1,5 +1,6 @@
 // The Vocabulary hub (docs/vocabulary.md 5.1).
 
+import { useRef } from "react";
 import { useNavigate, useSearchParams } from "react-router";
 import { setLevel, useProfile, useReviewItems } from "../../data/functions";
 import { CONTENT_MAX_LEVEL } from "../../lib/config";
@@ -26,6 +27,16 @@ export function Hub() {
   // Each tab starts without the other's filters.
   const show = (next: string) => {
     setParams(next === "today" ? {} : { tab: next }, { replace: true });
+  };
+  // Browse's search and topic, kept while another tab is open.
+  const browsed = useRef("");
+  const pick = (next: string) => {
+    // The open tab keeps its filters.
+    if (next === tab) return;
+    if (tab === "browse") browsed.current = params.toString();
+    if (next === "browse" && browsed.current)
+      setParams(browsed.current, { replace: true });
+    else show(next);
   };
   const [notice, say] = useMessage();
   const level = profile?.hskLevel;
@@ -56,6 +67,7 @@ export function Hub() {
               onChange={(next) => {
                 say(null);
                 // The filters named the old level's words and topics.
+                browsed.current = "";
                 show(tab);
                 void setLevel(next);
               }}
@@ -74,7 +86,7 @@ export function Hub() {
           label="Vocabulary"
           tabs={tabs}
           value={tab}
-          onChange={show}
+          onChange={pick}
         >
           {tab === "saved" ? (
             // A saved word may be above the learner's level.

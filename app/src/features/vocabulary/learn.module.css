@@ -78,6 +78,7 @@ span.badge {
   padding: 8px 11px;
   border: 1px solid var(--tone-border, var(--line));
   border-radius: var(--radius-control);
+  background: var(--tone-background, var(--page));
   color: var(--tone-text, var(--text));
   font-size: 12px;
   line-height: 1.4;
@@ -126,6 +127,7 @@ span.badge {
 
 .exampleHead {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: 10px;
