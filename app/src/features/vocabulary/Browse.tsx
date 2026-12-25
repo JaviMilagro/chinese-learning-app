@@ -280,7 +280,7 @@ export function Browse({
               variant="secondary"
               onClick={() => {
                 setQuery("");
-                setParams({}, { replace: true });
+                setParams({ tab: "browse" }, { replace: true });
                 // This button goes: the focus moves to what it chose.
                 filters.current
                   ?.querySelector<HTMLElement>(

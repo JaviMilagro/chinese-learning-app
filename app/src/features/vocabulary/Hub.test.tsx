@@ -25,7 +25,7 @@ const counts = (text: string) =>
 const row = (word: string) =>
   screen.getByText(word, { selector: "span" }).closest("li");
 
-async function openBrowse(level = 1, path = "/vocabulary") {
+async function openBrowse(level = 1, path = "/vocabulary?tab=browse") {
   await open(level, path);
   await screen.findByRole("searchbox");
 }
@@ -44,7 +44,7 @@ test("a level above the first can be narrowed to its own words", async () => {
   expect(screen.getAllByText("HSK 1").length).toBeGreaterThan(0);
   click("HSK 2 only");
   await counts("197 words");
-  expect(location.search).toBe("?only=level");
+  expect(location.search).toBe("?tab=browse&only=level");
   click("HSK 1–2");
   await counts("497 words");
 });
@@ -61,17 +61,17 @@ test("search and topics narrow the list and stay in the address", async () => {
   search("pengyou");
   await counts("4 words");
   expect(row("朋友")).toBeInTheDocument();
-  expect(location.search).toBe("?q=pengyou");
+  expect(location.search).toBe("?tab=browse&q=pengyou");
   click("Workplace");
   await counts("0 words");
   click("Show all HSK 1");
   await counts("300 words");
   expect(screen.getByRole("button", { name: "All topics" })).toHaveFocus();
-  expect(location.search).toBe("");
+  expect(location.search).toBe("?tab=browse");
 });
 
 test("an address brings its filters", async () => {
-  await openBrowse(1, "/vocabulary?topic=Workplace");
+  await openBrowse(1, "/vocabulary?tab=browse&topic=Workplace");
   await counts("9 words");
 });
 
@@ -108,7 +108,7 @@ test("picking a level changes the list; a locked one says why", async () => {
   click("HSK level: HSK 1");
   click("HSK 2");
   await counts("497 words");
-  expect(location.search).toBe("");
+  expect(location.search).toBe("?tab=browse");
   expect(screen.queryByRole("alert")).not.toBeInTheDocument();
 });
 
@@ -116,7 +116,7 @@ test("words that cannot be loaded are said", async () => {
   vi.spyOn(words, "wordsOfLevel").mockRejectedValue(new Error("gone"));
   shell.server.profiles.set(shell.me, onboarded());
   await signIn(shell.client, shell.me);
-  history.replaceState(null, "", "/vocabulary");
+  history.replaceState(null, "", "/vocabulary?tab=browse");
   render(
     <BrowserRouter>
       <Screens />
@@ -194,7 +194,7 @@ const chips = () =>
 
 // docs/vocabulary.md 3.1, 3.2 and 7a.
 test("the topics are the official ones, in order, of the words shown", async () => {
-  await open(3);
+  await open(3, "/vocabulary?tab=browse");
   await counts("995 words");
   expect(chips()).toEqual([
     "All topics",
@@ -214,7 +214,7 @@ test("the topics are the official ones, in order, of the words shown", async () 
 
 // docs/vocabulary.md 7a: a badge says that a word is of a lower level.
 test("only words of a lower level carry one, and the chips say which is on", async () => {
-  await open(2);
+  await open(2, "/vocabulary?tab=browse");
   await counts("497 words");
   expect(screen.queryByText("HSK 2", { selector: "li *" })).toBeNull();
   const on = screen.getByRole("button", { name: "HSK 1–2" });
@@ -225,7 +225,7 @@ test("only words of a lower level carry one, and the chips say which is on", asy
 
 // docs/vocabulary.md 9.2, and the address that holds the search.
 test("a search in the address is shown, and an empty result says what to try", async () => {
-  await open(1, "/vocabulary?q=zzz");
+  await open(1, "/vocabulary?tab=browse&q=zzz");
   expect(await screen.findByRole("searchbox")).toHaveValue("zzz");
   expect(screen.getByText("No words found")).toBeInTheDocument();
   expect(screen.getByText("你好")).toHaveAttribute("lang", "zh-CN");
@@ -238,7 +238,25 @@ test("a search in the address is shown, and an empty result says what to try", a
 
 test("no word is called new before the rows are read", async () => {
   vi.spyOn(data, "useReviewItems").mockReturnValue(undefined);
-  await open(1);
+  await open(1, "/vocabulary?tab=browse");
   await counts("300 words");
   expect(screen.queryByText("New")).not.toBeInTheDocument();
+});
+
+test("search and topic last a visit to another tab", async () => {
+  await openBrowse(1);
+  search("pengyou");
+  click("Daily Life");
+  await vi.waitFor(() => {
+    expect(location.search).toContain("topic=");
+  });
+  const asked = location.search;
+  // Choosing the open tab changes nothing.
+  fireEvent.click(screen.getByRole("tab", { name: "Browse" }));
+  expect(location.search).toBe(asked);
+  fireEvent.click(screen.getByRole("tab", { name: "Today" }));
+  await screen.findByText("0 / 5");
+  fireEvent.click(screen.getByRole("tab", { name: "Browse" }));
+  expect(await screen.findByRole("searchbox")).toHaveValue("pengyou");
+  expect(location.search).toBe(asked);
 });
