@@ -1,0 +1,15 @@
+/* At the top, clear of the buttons a screen keeps at the bottom. */
+.notice {
+  position: fixed;
+  z-index: 1;
+  top: max(8px, env(safe-area-inset-top));
+  right: 16px;
+  left: 16px;
+  max-width: 320px;
+  margin-inline: auto;
+  pointer-events: none;
+}
+
+.notice > * > * {
+  pointer-events: auto;
+}

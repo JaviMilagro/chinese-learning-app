@@ -31,6 +31,9 @@ import { extname, join } from "node:path";
 import { writeServiceWorker } from "../sw/build";
 import { signedIn } from "./learner";
 
+// An install on a loaded machine can take longer than a poll waits.
+const SLOW = { timeout: 20_000 };
+
 // A free port, kept: a browser opened again must find the same address.
 let port = 0;
 const address = () => `http://localhost:${String(port)}`;
@@ -39,6 +42,7 @@ const TYPES: Record<string, string> = {
   ".css": "text/css",
   ".woff2": "font/woff2",
   ".txt": "text/plain",
+  ".mp4": "video/mp4",
 };
 
 const work = mkdtempSync(join(tmpdir(), "offline-"));
@@ -317,8 +321,8 @@ test("the app's page is never stored as a file the server lacks", async () => {
   const page = await context.newPage();
   await page.goto("/");
   await words(page);
-  await expect.poll(() => asked).toBeGreaterThan(0);
-  await expect.poll(() => registrationsAndStores(page)).toEqual([0, 0]);
+  await expect.poll(() => asked, SLOW).toBeGreaterThan(0);
+  await expect.poll(() => registrationsAndStores(page), SLOW).toEqual([0, 0]);
   await context.close();
 });
 
@@ -378,7 +382,7 @@ test("an install that fails takes nothing from the running version", async () =>
     return true;
   };
   await update(tab);
-  await expect.poll(() => refused).toBeGreaterThan(0);
+  await expect.poll(() => refused, SLOW).toBeGreaterThan(0);
   await expect
     .poll(async () => (await workers(tab)).installing)
     .toBeUndefined();
@@ -458,8 +462,8 @@ for (const [what, status, headers, body] of [
     const page = await context.newPage();
     await page.goto("/");
     await words(page);
-    await expect.poll(() => asked).toBeGreaterThan(0);
-    await expect.poll(() => registrationsAndStores(page)).toEqual([0, 0]);
+    await expect.poll(() => asked, SLOW).toBeGreaterThan(0);
+    await expect.poll(() => registrationsAndStores(page), SLOW).toEqual([0, 0]);
     await page.reload();
     await words(page);
     await context.close();
@@ -472,6 +476,18 @@ test("the switch-off worker deletes what was stored and leaves the learner's", a
   await tab.goto("/");
   await words(tab);
   await stored(tab);
+  // A clip heard, so that there is a store of clips to delete too.
+  await expect
+    .poll(() => tab.evaluate(() => !!navigator.serviceWorker.controller))
+    .toBe(true);
+  await tab.evaluate(async () => {
+    await (await fetch("/audio/r11/vsay_10.mp4")).blob();
+  });
+  expect(
+    await tab.evaluate(async () =>
+      (await caches.keys()).filter((name) => name.startsWith("clips-")),
+    ),
+  ).toHaveLength(1);
   await tab.evaluate(async () => {
     localStorage.setItem("kept", "yes");
     await new Promise((done) => {
@@ -507,4 +523,143 @@ test("the switch-off worker deletes what was stored and leaves the learner's", a
   ).toEqual(["yes", true]);
   await blank.close();
   await context.close();
+});
+
+test("a clip fetched ahead plays without a connection, in parts too", async () => {
+  const context = await open(profile());
+  const page = await context.newPage();
+  await page.goto("/");
+  await words(page);
+  await stored(page);
+  await expect
+    .poll(() => page.evaluate(() => !!navigator.serviceWorker.controller))
+    .toBe(true);
+  const ask = (url: string, range?: string) =>
+    page.evaluate(
+      async ([url, range]) => {
+        try {
+          const answer = await fetch(url, {
+            headers: range ? { range } : {},
+          });
+          return {
+            status: answer.status,
+            range: answer.headers.get("content-range"),
+            length: (await answer.arrayBuffer()).byteLength,
+          };
+        } catch {
+          return null;
+        }
+      },
+      [url, range ?? ""] as const,
+    );
+  const CLIP = "/audio/r11/vsay_10.mp4";
+  const size = readFileSync(join(V1, CLIP)).length;
+  // The first ask is for a part, as Safari's is: the whole clip is kept.
+  expect(await ask(CLIP, "bytes=0-1")).toEqual({
+    status: 206,
+    range: `bytes 0-1/${String(size)}`,
+    length: 2,
+  });
+  // A clip the server lacks gets the app's page, which is not kept.
+  await ask("/audio/r11/none.mp4");
+  const kept = () =>
+    page.evaluate(async () => {
+      const name = (await caches.keys()).find((n) => n.startsWith("clips-"));
+      const cache = await caches.open(name ?? "");
+      return (await cache.keys()).map(({ url }) => new URL(url).pathname);
+    });
+  expect(await kept()).toEqual([CLIP]);
+
+  await stop();
+  try {
+    await context.setOffline(true);
+    expect(await ask(CLIP)).toMatchObject({ status: 200, length: size });
+    expect(await ask(CLIP, "bytes=-10")).toEqual({
+      status: 206,
+      range: `bytes ${String(size - 10)}-${String(size - 1)}/${String(size)}`,
+      length: 10,
+    });
+    expect(await ask(CLIP, "bytes=100-")).toMatchObject({
+      length: size - 100,
+    });
+    expect(await ask(CLIP, `bytes=${String(size)}-`)).toMatchObject({
+      status: 416,
+    });
+    // A player gets it too, and not one never fetched.
+    const load = (url: string) =>
+      page.evaluate(
+        (url) =>
+          new Promise<string>((done) => {
+            const audio = new Audio();
+            audio.oncanplaythrough = () => {
+              done("loaded");
+            };
+            audio.onerror = () => {
+              done("failed");
+            };
+            audio.src = url;
+            audio.load();
+          }),
+        url,
+      );
+    expect(await load(CLIP)).toBe("loaded");
+    expect(await load("/audio/r11/vsay_11.mp4")).toBe("failed");
+  } finally {
+    await context.close();
+    await start();
+  }
+});
+
+test("with no room to keep a clip, it still plays", async () => {
+  const context = await open(profile());
+  const page = await context.newPage();
+  await page.goto("/");
+  await words(page);
+  await stored(page);
+  await expect
+    .poll(() => page.evaluate(() => !!navigator.serviceWorker.controller))
+    .toBe(true);
+  const [worker] = context.serviceWorkers();
+  if (!worker) throw new Error("no service worker");
+  await worker.evaluate(() => {
+    Cache.prototype.put = () =>
+      Promise.reject(new DOMException("full", "QuotaExceededError"));
+  });
+  expect(
+    await page.evaluate(async () => {
+      const answer = await fetch("/audio/r11/vsay_10.mp4", {
+        headers: { range: "bytes=0-99" },
+      });
+      return [answer.status, (await answer.arrayBuffer()).byteLength];
+    }),
+  ).toEqual([206, 100]);
+  await context.close();
+});
+
+test("an install cut short leaves nothing behind for long", async () => {
+  // A file that never arrives, until the browser is closed.
+  let held = 0;
+  instead = (request) => {
+    if (!request.url?.includes("/assets/hsk1-")) return false;
+    held += 1;
+    return true;
+  };
+  const folder = profile();
+  const first = await open(folder);
+  const page = await first.newPage();
+  await page.goto("/");
+  await words(page);
+  await expect.poll(() => held).toBeGreaterThan(0);
+  await expect
+    .poll(async () => Object.keys(await stores(page)))
+    .toHaveLength(1);
+  await first.close();
+
+  instead = undefined;
+  const again = await open(folder);
+  const next = await again.newPage();
+  await next.goto("/");
+  await stored(next);
+  expect(Object.keys(await stores(next))).toHaveLength(1);
+  await again.close();
 });

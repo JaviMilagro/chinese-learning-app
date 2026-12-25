@@ -16,7 +16,8 @@ const MS_PER_CHARACTER = 80;
 // and call the second with the words. It stays while the focus is in it or the
 // pointer on it. Behind a dialog it is neither seen nor heard: a screen that
 // shows one while a sheet is open is wrong.
-export function useToast() {
+// The app's own notice is a "log", so that a screen's status stays the only one.
+export function useToast(role: "status" | "log" = "status") {
   const [said, setSaid] = useState<{ text: string | null; times: number }>({
     text: null,
     times: 0,
@@ -52,7 +53,7 @@ export function useToast() {
   // Always there, so that a screen reader hears what is put in it.
   const toast: ReactNode = (
     <div
-      role="status"
+      role={role}
       className={styles.region}
       onFocus={(event) => {
         setHeld(true);

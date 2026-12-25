@@ -55,19 +55,27 @@ The only code that talks to Supabase or the backend. App core writes them; a fea
 
 ## Offline start
 
-The build writes a service worker (`app/sw/`); the development server has none. It is registered once a page has loaded, and on that first visit it stores the whole build: the page, the screens, the fonts and the words of HSK 1 to 3 (about 6 MB, all three levels because changing level works offline). It does so all or nothing, and stores the page only as this build's own, not redirected, so an app that has been stored once opens without a connection; a browser that cannot store it, for lack of room for instance, works online as before.
+The build writes a service worker (`app/sw/`); the development server has none. It is registered once a page has loaded, and on that first visit it stores the whole build: the page, the screens, the fonts and the words of HSK 1 to 3 (about 6 MB, all three levels because changing level works offline). It does so all or nothing (what an install cut short left behind is deleted by the next), and stores the page only as this build's own, not redirected, so an app that has been stored once opens without a connection; a browser that cannot store it, for lack of room for instance, works online as before.
 
-Never stored or answered by it: recorded clips, stroke data, the word lists above level 3, anything on another host, Supabase included, and a sign-in link or a provider's answer (`/sign-in?...`, or any address with `code` or `error`). It holds nothing of the learner's, so signing out leaves it.
+Never stored or answered by it (clips are kept by a rule of their own, under Recorded audio): stroke data, the word lists above level 3, anything on another host, Supabase included, and a sign-in link or a provider's answer (`/sign-in?...`, or any address with `code` or `error`). It holds nothing of the learner's, so signing out leaves it.
 
 A new version is downloaded in the background while the old one goes on serving, and takes over only once every tab of the app is closed. No page is reloaded and nobody is asked, so an open screen keeps all its stored files, and the outbox is not touched. A reload of the only tab does not count as closing it. No code may call `skipWaiting`.
 
 **What the host must send.** `sw.js` at the root, as JavaScript, with `Cache-Control: no-cache`, or a new version is noticed late. `/` answers 200 itself, not a redirect, or the app is never stored. A missing file under `/assets/` is a 404 that nobody caches for long; the app's page with 200 is refused too, but a cache could go on serving it under that name.
 
-**Turning it off.** `sw.js` must never just be removed from the host: the browser would keep the last version for good. To publish a release without offline start, copy `app/sw/off.js` over `dist/sw.js` after the build. Once every tab of the app is closed, it deletes what was stored and removes itself; the learner's own data (IndexedDB, `localStorage`) is not touched. Keep it published until a release with a worker takes its place, since a learner may come back at any time.
+**Turning it off.** `sw.js` must never just be removed from the host: the browser would keep the last version for good. To publish a release without offline start, copy `app/sw/off.js` over `dist/sw.js` after the build. Once every tab of the app is closed, it deletes what was stored, clips too, and removes itself; the learner's own data (IndexedDB, `localStorage`) is not touched. Keep it published until a release with a worker takes its place, since a learner may come back at any time.
 
 ## Recorded audio
 
 A clip's address is `audioUrl(path)` from `lib/audio`, where `path` is what the content file holds. `useAudio()` and `AudioButton` take that address.
+
+A clip is stored on the device from its first use and then plays without a connection. A screen that starts a session calls `prefetchClips(paths)` from `lib/audio` with the session's paths (a `null` is passed over): it fetches them ahead, and does nothing when the browser asks to save data. It never fails; a clip that could not be fetched is fetched when it is played. The stored clips stay across new versions until a clip changes; a release that adds or removes a clip empties the store too. On the very first visit, a clip used before the app has been stored is not kept, and the development server keeps none.
+
+A clip's first sound waits for the whole file, 9 s for 390 kB on a slow line: Listening's phase settles that by answering while it stores.
+
+When a clip cannot be played and the device reports no connection, the app shows "Audio unavailable offline" itself, and the button keeps its failed icon: no section does either. The notice is not seen behind an open sheet or dialog.
+
+`synonymGroups()` from `lib/words` gives the groups of word ids that are never offered as each other's wrong option.
 
 ## Levels
 
