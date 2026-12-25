@@ -142,15 +142,20 @@ export default defineConfig(
       ],
     },
   },
-  { files: ["**/*.{js,mjs}"], languageOptions: { globals: globals.node } },
-  // The build puts VERSION, CLIPS and FILES above the worker's code (sw/build.ts).
   {
-    files: ["sw/worker.js"],
+    files: ["**/*.{js,mjs}"],
+    ignores: ["sw/**"],
+    languageOptions: { globals: globals.node },
+  },
+  // The build puts VERSION, ENTRY and FILES above the worker's code (sw/build.ts).
+  {
+    files: ["sw/*.js"],
     languageOptions: {
       globals: {
         ...globals.serviceworker,
         VERSION: "readonly",
         CLIPS: "readonly",
+        ENTRY: "readonly",
         FILES: "readonly",
       },
     },

@@ -83,14 +83,19 @@ const audioFiles = (): Plugin => {
 // docs/contracts/app.md, Offline start. After every other file is written.
 const serviceWorker = (): Plugin => {
   let outDir = "";
+  // Not after a build that failed: its missing files would hide why.
+  let written = false;
   return {
     name: "service-worker",
     apply: "build",
     configResolved(config) {
       outDir = resolve(config.root, config.build.outDir);
     },
+    writeBundle() {
+      written = true;
+    },
     closeBundle() {
-      writeServiceWorker(outDir);
+      if (written) writeServiceWorker(outDir);
     },
   };
 };
@@ -113,7 +118,7 @@ export default defineConfig(({ mode }) => {
     test: {
       environment: "jsdom",
       // e2e/ is Playwright's.
-      include: ["src/**/*.test.{ts,tsx}"],
+      include: ["src/**/*.test.{ts,tsx}", "sw/**/*.test.ts"],
       // A zone with clock changes, so that date arithmetic is tested across one.
       env: { TZ: "Europe/Madrid" },
       setupFiles: "./src/test-setup.ts",
