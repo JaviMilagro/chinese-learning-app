@@ -16,7 +16,10 @@ const stored = (id: string) => shell.server.items(shell.me).get(`word ${id}`);
 test("a word not started can be added to review", async () => {
   await open(1, word("朋友|péngyou"));
   await heading("朋友");
-  expect(document.title).toBe("朋友 péngyou · Learn Chinese");
+  // The name follows the heading by a moment.
+  await vi.waitFor(() => {
+    expect(document.title).toBe("朋友 péngyou · Learn Chinese");
+  });
   click(/Add & finish Tomorrow/);
   await heading("Well done!");
   expect(screen.getByText("In review · Tomorrow")).toBeInTheDocument();
