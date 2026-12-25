@@ -6,7 +6,7 @@ import { useScreenHeading } from "../../ui/focus";
 import { WordRow } from "../../ui/WordRow";
 import styles from "./learn.module.css";
 
-export interface Learned {
+interface Learned {
   card: Card;
   known: boolean;
   // Its first review, such as "Tomorrow".

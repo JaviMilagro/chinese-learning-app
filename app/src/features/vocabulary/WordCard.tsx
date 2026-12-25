@@ -1,5 +1,6 @@
 // The card a word is met on (docs/vocabulary.md 5.2).
 
+import { useEffect } from "react";
 import { audioUrl } from "../../lib/audio";
 import { byId } from "../../lib/levels";
 import {
@@ -25,26 +26,26 @@ const newMeaning: Tone = {
 // so it is not pointed out (docs/vocabulary.md 3.5).
 function callouts(card: Card) {
   const measure = card.measureWords.find(({ word }) => word !== "个");
-  const measureText = measure && `${measure.word} (${measure.pinyin})`;
+  const measureText =
+    measure && `Measure word: ${measure.word} (${measure.pinyin})`;
   const main = card.sense
     ? { text: `New meaning at ${byId(card.sense).label}`, tone: newMeaning }
     : card.separable
       ? { text: "Separable · 离合词 (líhécí)", tone: statusTone.mastered }
       : null;
   const badge =
-    main ??
-    (measureText
-      ? { text: `Measure word: ${measureText}`, tone: statusTone.due }
-      : null);
-  const notes = [
-    card.note,
-    main && measureText && `Measure word: ${measureText}`,
-  ].filter(Boolean);
+    main ?? (measureText ? { text: measureText, tone: statusTone.due } : null);
+  const notes = [card.note, main && measureText].filter(Boolean);
   return { badge, notes };
 }
 
 export function WordCard({ card }: { card: Card }) {
   const heading = useScreenHeading(`${card.word} ${card.pinyin}`);
+  // A card opens at its top, however far down the list was: after the
+  // heading's focus, which may have scrolled to the word.
+  useEffect(() => {
+    scrollTo(0, 0);
+  }, []);
   const { badge, notes } = callouts(card);
   const { before, after, pinyin, english } = card.example;
   const name = `${card.word} ${card.pinyin}`;

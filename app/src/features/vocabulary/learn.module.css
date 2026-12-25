@@ -26,20 +26,13 @@
 }
 
 .badge {
-  padding: 4px 9px;
-  border-radius: var(--radius-small);
-  color: var(--tone-text, var(--accent-text));
-  font-size: 11px;
-  font-weight: 600;
+  composes: level from "../../ui/Tag.module.css";
 }
 
 /* The badge and the note take the colour of what they point out. */
-.badge,
-.card .note {
-  background: var(
-    --tone-background,
-    color-mix(in srgb, var(--accent) 8%, var(--card))
-  );
+span.badge {
+  background: var(--tone-background);
+  color: var(--tone-text);
 }
 
 .head {
@@ -172,12 +165,7 @@
 }
 
 .rows {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
+  composes: list from "./vocabulary.module.css";
 }
 
 .footer {

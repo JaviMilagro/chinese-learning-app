@@ -124,7 +124,7 @@ test.each([
   );
   screen.getByRole("heading", { level: 1 });
   fireEvent.click(screen.getByRole("link", { name: "Continue to the app" }));
-  await screen.findByRole("button", { name: "Sign out" });
+  await screen.findByRole("button", { name: "Profile" });
 });
 
 test("a link from another browser is explained", async () => {

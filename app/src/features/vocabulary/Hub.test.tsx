@@ -4,6 +4,7 @@ import { act, fireEvent, render, screen } from "@testing-library/react";
 import { BrowserRouter } from "react-router";
 import { expect, test, vi } from "vitest";
 import { signIn } from "../../data/fake-supabase";
+import * as data from "../../data/functions";
 import { onboarded } from "../../data/test-shell";
 import * as words from "../../lib/words";
 import { filterCards, inBrowseOrder, topicsOf } from "./catalog";
@@ -122,6 +123,8 @@ test("words that cannot be loaded are said", async () => {
     </BrowserRouter>,
   );
   await screen.findByText(/words could not be loaded/);
+  // docs/contracts/app.md: the way out of it.
+  expect(screen.getByRole("button", { name: "Reload" })).toBeInTheDocument();
 });
 
 test("the page is named and each word can be played", async () => {
@@ -170,6 +173,7 @@ test.each([
   ["he", ["他", "喝"]],
   ["ten", ["十"]],
   ["学生", ["学生"]],
+  ["学 生", ["学生"]],
   ["I", ["我"]],
 ])("a search for %s puts the best matches first", async (query, first) => {
   const lists = await Promise.all([1, 2, 3].map(words.wordsOfLevel));
@@ -180,4 +184,61 @@ test.each([
   const top = found.slice(0, 6).map((card) => card.word);
   expect(top[0]).toBe(first[0]);
   for (const word of first) expect(top).toContain(word);
+});
+
+const chips = () =>
+  Array.from(
+    screen.getByRole("group", { name: "Filter by topic" }).children,
+    (chip) => chip.textContent,
+  );
+
+// docs/vocabulary.md 3.1, 3.2 and 7a.
+test("the topics are the official ones, in order, of the words shown", async () => {
+  await open(3);
+  await counts("995 words");
+  expect(chips()).toEqual([
+    "All topics",
+    "Basic Info",
+    "Daily Life",
+    "Education",
+    "Workplace",
+    "Nature & Environment",
+    "Contemporary Society",
+    "Culture & Traditions",
+  ]);
+  click("HSK 3 only");
+  await counts("498 words");
+  // No word of HSK 3 itself is Basic Info.
+  expect(chips()).not.toContain("Basic Info");
+});
+
+// docs/vocabulary.md 7a: a badge says that a word is of a lower level.
+test("only words of a lower level carry one, and the chips say which is on", async () => {
+  await open(2);
+  await counts("497 words");
+  expect(screen.queryByText("HSK 2", { selector: "li *" })).toBeNull();
+  const on = screen.getByRole("button", { name: "HSK 1–2" });
+  const off = screen.getByRole("button", { name: "HSK 2 only" });
+  expect(on).toHaveAttribute("aria-pressed", "true");
+  expect(off).toHaveAttribute("aria-pressed", "false");
+});
+
+// docs/vocabulary.md 9.2, and the address that holds the search.
+test("a search in the address is shown, and an empty result says what to try", async () => {
+  await open(1, "/vocabulary?q=zzz");
+  expect(await screen.findByRole("searchbox")).toHaveValue("zzz");
+  expect(screen.getByText("No words found")).toBeInTheDocument();
+  expect(screen.getByText("你好")).toHaveAttribute("lang", "zh-CN");
+  const entries = history.length;
+  search("pengyou");
+  await counts("4 words");
+  // Filtering is not a step to go back over.
+  expect(history.length).toBe(entries);
+});
+
+test("no word is called new before the rows are read", async () => {
+  vi.spyOn(data, "useReviewItems").mockReturnValue(undefined);
+  await open(1);
+  await counts("300 words");
+  expect(screen.queryByText("New")).not.toBeInTheDocument();
 });

@@ -250,3 +250,50 @@ test("the card at 320 px with doubled text: the buttons stack", async ({
   expect(second?.y).toBeGreaterThan((first?.y ?? 0) + (first?.height ?? 0));
   expect(await fits(page)).toBe(true);
 });
+
+// docs/code-standards.md: a finger needs 44 px.
+test("the chips are tall enough to touch", async ({ page }) => {
+  await signedIn(page, 2);
+  await page.goto("/vocabulary");
+  const chip = page.getByRole("button", { name: "All topics" });
+  expect((await chip.boundingBox())?.height).toBeGreaterThanOrEqual(44);
+});
+
+// docs/vocabulary.md 9.6.
+for (const [word, size] of [
+  ["朋友|péngyou", "48px"],
+  ["为什么|wèi shénme", "42px"],
+  ["不好意思|bù hǎoyìsi", "34px"],
+] as const) {
+  test(`${word} is shown at ${size}`, async ({ page }) => {
+    await signedIn(page, 3);
+    await page.goto(`/vocabulary/learn?word=${encodeURIComponent(word)}`);
+    await expect(page.getByRole("heading", { level: 1 })).toHaveCSS(
+      "font-size",
+      size,
+    );
+  });
+}
+
+// A card opened from far down the list shows its header.
+test("a card opens at its top", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 568 });
+  await signedIn(page, 3);
+  await page.goto("/vocabulary");
+  const row = page.getByRole("button", { name: /^茶/ });
+  await row.scrollIntoViewIfNeeded();
+  await row.click();
+  await expect(page.getByText("WORD CARD")).toBeInViewport({ ratio: 1 });
+});
+
+test("back from a card opened by its address is not undone", async ({
+  page,
+}) => {
+  await signedIn(page, 1);
+  await page.goto("/");
+  await page.goto("/vocabulary/learn?word=%E8%8C%B6%7Cch%C3%A1");
+  await page.getByRole("button", { name: "Back to Vocabulary" }).click();
+  await expect(page.getByRole("searchbox")).toBeVisible();
+  await page.goBack();
+  await expect(page).not.toHaveURL(/learn/);
+});
