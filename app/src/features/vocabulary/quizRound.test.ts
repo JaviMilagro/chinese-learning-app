@@ -165,6 +165,7 @@ test("a missed word is due now, and its history stays", () => {
       kind: "word",
       itemKey: late.id,
       dueAt: now.toISOString(),
+      basedOn: reviewed.lastReviewedAt,
     }),
   ]);
 });

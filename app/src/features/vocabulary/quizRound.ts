@@ -114,7 +114,8 @@ export function makeRound(
 }
 
 // What a finished round stores: each missed word due now, unless it already is.
-// Its history stays as it was.
+// Its history stays as it was. `basedOn` names the state it was worked out
+// from, so a copy that is behind overwrites nothing (docs/contracts/app.md).
 export function pulledForward(
   missed: readonly Card[],
   items: readonly ReviewItem[],
@@ -126,7 +127,13 @@ export function pulledForward(
     const next = pullForward(item, now);
     if (next === item) return [];
     return [
-      { ...next, kind: "word", itemKey: item.itemKey, level: item.level },
+      {
+        ...next,
+        kind: "word",
+        itemKey: item.itemKey,
+        level: item.level,
+        basedOn: item.lastReviewedAt,
+      },
     ];
   });
 }
