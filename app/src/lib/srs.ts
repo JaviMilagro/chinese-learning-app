@@ -14,6 +14,10 @@ export interface SrsState {
   lastRating: Rating | null;
   lastReviewedAt: string | null;
   dueAt: string | null;
+  // The lastReviewedAt of the state this one was computed from, null if it had
+  // none. The functions here set it; the store is refused if a later review is
+  // there (docs/srs.md, State per item).
+  basedOn?: string | null;
 }
 
 export const NEW_STATE: Readonly<SrsState> = {
@@ -77,6 +81,7 @@ export function schedule(state: SrsState, rating: Rating, now: Date): SrsState {
     lastRating: rating,
     lastReviewedAt: reviewedAt(state.lastReviewedAt, now),
     dueAt: startOfDay(now, next.days),
+    basedOn: state.lastReviewedAt,
   };
 }
 
@@ -96,7 +101,12 @@ export function previewIntervals(state: SrsState): Record<Rating, number> {
 // tomorrow. An item already started keeps its schedule.
 export function addToReview(state: SrsState, now: Date): SrsState {
   if (state.startedAt !== null) return state;
-  return { ...state, startedAt: now.toISOString(), dueAt: startOfDay(now, 1) };
+  return {
+    ...state,
+    startedAt: now.toISOString(),
+    dueAt: startOfDay(now, 1),
+    basedOn: state.lastReviewedAt,
+  };
 }
 
 const isDue = (dueAt: string | null, now: Date) =>
@@ -105,7 +115,11 @@ const isDue = (dueAt: string | null, now: Date) =>
 // docs/srs.md, Vocabulary Word quiz: a missed word becomes due now.
 export function pullForward(state: SrsState, now: Date): SrsState {
   if (state.startedAt === null || isDue(state.dueAt, now)) return state;
-  return { ...state, dueAt: now.toISOString() };
+  return {
+    ...state,
+    dueAt: now.toISOString(),
+    basedOn: state.lastReviewedAt,
+  };
 }
 
 // Progress bars count this, whatever the status.
