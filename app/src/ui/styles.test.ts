@@ -12,9 +12,11 @@ import {
 
 // Read from disk: Vitest hands a test an empty string for a stylesheet.
 const FILES = Object.fromEntries(
-  readdirSync("src/ui")
-    .filter((name) => name.endsWith(".css"))
-    .map((name) => [name, readFileSync(`src/ui/${name}`, "utf8")]),
+  ["src/ui", "src"].flatMap((folder) =>
+    readdirSync(folder)
+      .filter((name) => name.endsWith(".css"))
+      .map((name) => [name, readFileSync(`${folder}/${name}`, "utf8")]),
+  ),
 );
 
 const written = () => {

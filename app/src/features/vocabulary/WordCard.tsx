@@ -1,43 +1,66 @@
 // The card a word is met on (docs/vocabulary.md 5.2).
 
+import { useEffect } from "react";
 import { audioUrl } from "../../lib/audio";
 import { byId } from "../../lib/levels";
+import {
+  sections,
+  statusTone,
+  toneVariables,
+  type Tone,
+} from "../../lib/theme";
 import type { Card } from "../../lib/words";
 import { AudioButton } from "../../ui/AudioButton";
 import { Disclosure } from "../../ui/Disclosure";
 import { useScreenHeading } from "../../ui/focus";
 import styles from "./learn.module.css";
 
+const newMeaning: Tone = {
+  background: sections.writing.gradient[0],
+  border: sections.writing.gradient[1],
+  text: sections.writing.text,
+};
+
 // One badge at most: a new meaning first, then a separable verb, then the
-// measure word, which otherwise joins the note.
+// measure word, which otherwise joins the note. 个 goes with nearly any noun,
+// so it is not pointed out (docs/vocabulary.md 3.5).
 function callouts(card: Card) {
-  const measure = card.measureWords[0];
-  const measureText = measure && `${measure.word} (${measure.pinyin})`;
+  const measure = card.measureWords.find(({ word }) => word !== "个");
+  const measureText =
+    measure && `Measure word: ${measure.word} (${measure.pinyin})`;
   const main = card.sense
-    ? `New meaning at ${byId(card.sense).label}`
+    ? { text: `New meaning at ${byId(card.sense).label}`, tone: newMeaning }
     : card.separable
-      ? "Separable · 离合词 (líhécí)"
+      ? { text: "Separable · 离合词 (líhécí)", tone: statusTone.mastered }
       : null;
-  const badge = main ?? (measureText && `Measure word: ${measureText}`);
-  const notes = [
-    card.note,
-    main && measureText && `Measure word: ${measureText}`,
-  ].filter(Boolean);
+  const badge =
+    main ?? (measureText ? { text: measureText, tone: statusTone.due } : null);
+  const notes = [card.note, main && measureText].filter(Boolean);
   return { badge, notes };
 }
 
 export function WordCard({ card }: { card: Card }) {
   const heading = useScreenHeading(`${card.word} ${card.pinyin}`);
+  // A card opens at its top, however far down the list was: after the
+  // heading's focus, which may have scrolled to the word.
+  useEffect(() => {
+    scrollTo(0, 0);
+  }, []);
   const { badge, notes } = callouts(card);
   const { before, after, pinyin, english } = card.example;
   const name = `${card.word} ${card.pinyin}`;
+  const tone = badge ? toneVariables(badge.tone) : undefined;
   return (
     <section className={styles.card}>
       <div className={styles.meta}>
         <span>
           {byId(card.level).label} · {card.pos} · {card.topic}
         </span>
-        {badge && <span className={styles.badge}>{badge}</span>}
+        {badge && (
+          <span className={styles.badge} style={tone}>
+            {badge.text}
+          </span>
+        )}
       </div>
       <div className={styles.head}>
         <h1
@@ -45,7 +68,7 @@ export function WordCard({ card }: { card: Card }) {
           tabIndex={-1}
           lang="zh-CN"
           className={styles.word}
-          data-long={card.word.length > 2}
+          data-length={Math.min(card.word.length, 4)}
         >
           {card.word}
         </h1>
@@ -53,7 +76,7 @@ export function WordCard({ card }: { card: Card }) {
         <p className={styles.meaning}>{card.meanings.join("; ")}</p>
       </div>
       {notes.map((note) => (
-        <p key={note} className={styles.note}>
+        <p key={note} className={styles.note} style={tone}>
           {note}
         </p>
       ))}
@@ -81,7 +104,6 @@ export function WordCard({ card }: { card: Card }) {
           <h2>Example sentence</h2>
           {card.audio.example && (
             <AudioButton
-              compact
               src={audioUrl(card.audio.example)}
               label="the example sentence"
             />

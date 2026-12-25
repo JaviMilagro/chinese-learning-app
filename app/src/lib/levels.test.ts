@@ -9,6 +9,7 @@ import {
   passes,
   next,
   prev,
+  rangeLabel,
   selectable,
 } from "./levels";
 
@@ -212,4 +213,8 @@ test.each([
   [7, 500, null],
 ])("HSK %i with %i points passes: %s", (id, total, result) => {
   expect(passes(byId(id).exam, total)).toBe(result);
+});
+
+test("a range is named from the first level", () => {
+  expect([1, 3, 7].map(rangeLabel)).toEqual(["HSK 1", "HSK 1–3", "HSK 1–9"]);
 });

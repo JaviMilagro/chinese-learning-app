@@ -154,6 +154,12 @@ export const levels: readonly HskLevel[] = /* @__PURE__ */ levelData.map(
   },
 );
 
+// The levels from the first up to this one, such as "HSK 1–3".
+export function rangeLabel(id: number): string {
+  const { label } = byId(id);
+  return id === 1 ? label : `HSK 1–${String(label.split(/[ –]/).at(-1))}`;
+}
+
 // An optional neighbour, such as the level above the top one.
 export function find(id: number): HskLevel | null {
   return levels.find((level) => level.id === id) ?? null;

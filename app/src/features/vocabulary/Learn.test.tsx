@@ -1,8 +1,10 @@
 // The word card: docs/vocabulary.md 5.2, docs/srs.md (Vocabulary Learn).
 
-import { fireEvent, screen } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { expect, test, vi } from "vitest";
+import { wordsOfLevel, type Card } from "../../lib/words";
 import { blank, open, shell } from "./testing";
+import { WordCard } from "./WordCard";
 
 const word = (id: string) => `/vocabulary/learn?word=${encodeURIComponent(id)}`;
 const click = (name: string | RegExp) => {
@@ -14,7 +16,10 @@ const stored = (id: string) => shell.server.items(shell.me).get(`word ${id}`);
 test("a word not started can be added to review", async () => {
   await open(1, word("朋友|péngyou"));
   await heading("朋友");
-  expect(document.title).toBe("朋友 péngyou · Learn Chinese");
+  // The name follows the heading by a moment.
+  await vi.waitFor(() => {
+    expect(document.title).toBe("朋友 péngyou · Learn Chinese");
+  });
   click(/Add & finish Tomorrow/);
   await heading("Well done!");
   expect(screen.getByText("In review · Tomorrow")).toBeInTheDocument();
@@ -42,7 +47,8 @@ test("a word already known is rated Easy", async () => {
   await heading("朋友");
   click(/Already know In 4 days/);
   await heading("Well done!");
-  expect(screen.getByText("Already know · In 4 days")).toBeInTheDocument();
+  // On the count and on the word's row.
+  expect(screen.getAllByText("Already know · In 4 days")).toHaveLength(2);
   await vi.waitFor(() => {
     expect(stored("朋友|péngyou")).toMatchObject({
       reps: 1,
@@ -92,7 +98,7 @@ test("the characters are behind a tap; the word plays slow too", async () => {
   for (const name of [
     "Listen: 朋友 péngyou",
     "0.75× Slow: 朋友 péngyou",
-    "Play the example sentence",
+    "Listen: the example sentence",
   ])
     expect(screen.getByRole("button", { name })).toBeInTheDocument();
 });
@@ -119,4 +125,75 @@ test("a word often forgotten is pointed out", async () => {
   });
   await open(1, "/vocabulary?tab=browse&q=pengyou");
   expect(await screen.findByText("Tricky word")).toBeInTheDocument();
+});
+
+// docs/vocabulary.md 9.3: six lapses, not five.
+test("a word forgotten five times is not yet pointed out", async () => {
+  shell.server.items(shell.me).set("word 朋友|péngyou", {
+    ...blank("朋友|péngyou"),
+    started_at: "2026-01-01T00:00:00+00:00",
+    lapses: 5,
+  });
+  await open(1, "/vocabulary?q=pengyou");
+  await screen.findByText("Learning");
+  expect(screen.queryByText("Tricky word")).not.toBeInTheDocument();
+});
+
+// docs/vocabulary.md 5.2: a started word shows where it stands.
+test("the footer of a started word gives its status", async () => {
+  shell.server.items(shell.me).set("word 朋友|péngyou", {
+    ...blank("朋友|péngyou"),
+    started_at: "2026-01-01T00:00:00+00:00",
+  });
+  await open(1, word("朋友|péngyou"));
+  await heading("朋友");
+  expect(await screen.findByText("Learning")).toBeInTheDocument();
+});
+
+test("a word of a lower level is stored at its own level", async () => {
+  await open(3, word("地图|dìtú"));
+  await heading("地图");
+  click(/Add & finish/);
+  await vi.waitFor(() => {
+    expect(stored("地图|dìtú")).toMatchObject({ level: 3 });
+  });
+  cleanup();
+  await open(3, word("朋友|péngyou"));
+  await heading("朋友");
+  click(/Add & finish/);
+  await vi.waitFor(() => {
+    expect(stored("朋友|péngyou")).toMatchObject({ level: 1 });
+  });
+});
+
+// No card of HSK 1 to 3 has two callouts yet, so one is made up.
+test("one badge: a new meaning first, the measure word in the note", async () => {
+  const [card] = await wordsOfLevel(1);
+  render(
+    <WordCard
+      card={{
+        ...(card as Card),
+        sense: 3,
+        separable: true,
+        note: null,
+        measureWords: [
+          { word: "个", pinyin: "gè" },
+          { word: "张", pinyin: "zhāng" },
+        ],
+      }}
+    />,
+  );
+  expect(screen.getByText("New meaning at HSK 3")).toBeInTheDocument();
+  expect(screen.queryByText(/Separable/)).not.toBeInTheDocument();
+  expect(screen.getByText("Measure word: 张 (zhāng)")).toBeInTheDocument();
+});
+
+// The second tap of a double tap would decide the next word unseen.
+test("a second click in a row decides nothing", async () => {
+  await open(1, word("朋友|péngyou"));
+  await heading("朋友");
+  fireEvent.click(screen.getByRole("button", { name: /Add & finish/ }), {
+    detail: 2,
+  });
+  expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("朋友");
 });

@@ -19,13 +19,14 @@ import {
   status,
   type SrsState,
 } from "../../lib/srs";
+import { statusTone, toneVariables } from "../../lib/theme";
 import type { Card } from "../../lib/words";
 import { Button } from "../../ui/Button";
 import { Loading } from "../../ui/Loading";
 import { ProgressHeader } from "../../ui/ProgressHeader";
 import { SectionBackground } from "../../ui/SectionBackground";
 import { StatusTag } from "../../ui/StatusTag";
-import { LearnSummary, type Learned } from "./LearnSummary";
+import { LearnSummary } from "./LearnSummary";
 import styles from "./learn.module.css";
 import { useNow } from "./useNow";
 import { WithCards } from "./WithCards";
@@ -92,24 +93,38 @@ function Deck({
   onDone: () => void;
 }) {
   const items = useReviewItems("word");
-  const [learned, setLearned] = useState<readonly Learned[]>([]);
+  // What was decided about each card so far.
+  const [answers, setAnswers] = useState<readonly boolean[]>([]);
+  const now = useNow(answers);
   if (items === undefined) return <Loading />;
-  const card = cards[learned.length];
+  const card = cards[answers.length];
   const total = cards.length;
   const header = (
     <ProgressHeader
       backLabel="Back to Vocabulary"
       onBack={onDone}
       label={card ? label : summary}
-      current={card ? learned.length + 1 : total}
+      current={card ? answers.length + 1 : total}
       total={total}
     />
   );
   if (!card)
     return (
       <>
-        {header}
-        <LearnSummary learned={learned} onDone={onDone} />
+        <div
+          className={styles.complete}
+          style={toneVariables(statusTone.mastered)}
+        >
+          {header}
+        </div>
+        <LearnSummary
+          learned={cards.slice(0, answers.length).map((card, i) => {
+            const known = answers[i] === true;
+            const next = decide(NEW_STATE, known, now);
+            return { card, known, when: comesBack(next, now) };
+          })}
+          onDone={onDone}
+        />
       </>
     );
   const item = items.find((i) => i.itemKey === card.id);
@@ -120,7 +135,7 @@ function Deck({
     void putReviews([
       { ...next, kind: "word", itemKey: card.id, level: card.level },
     ]);
-    setLearned([...learned, { card, known, when: comesBack(next, now) }]);
+    setAnswers([...answers, known]);
     scrollTo(0, 0);
   };
   return (
@@ -131,7 +146,7 @@ function Deck({
       <Footer
         key={`footer ${card.id}`}
         state={state}
-        last={learned.length === total - 1}
+        last={answers.length === total - 1}
         onDecide={add}
         onDone={onDone}
       />
@@ -145,8 +160,11 @@ export function Learn() {
   const navigate = useNavigate();
   const { key } = useLocation();
   // Back to where the learner was, unless the app was opened here.
+  // In its place, or the browser's Back would show the card again.
   const leave = () =>
-    void (key === "default" ? navigate("/vocabulary") : navigate(-1));
+    void (key === "default"
+      ? navigate("/vocabulary", { replace: true })
+      : navigate(-1));
   const id = params.get("word");
 
   return (
