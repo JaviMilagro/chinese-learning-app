@@ -1,3 +1,5 @@
+// The word quiz's rules: docs/vocabulary.md 5.5 and 9.9 to 9.11, docs/srs.md.
+
 import { expect, test } from "vitest";
 import type { ReviewItem } from "../../data/functions";
 import { NEW_STATE } from "../../lib/srs";
@@ -36,6 +38,7 @@ const item = (card: Card, more: Partial<ReviewItem> = {}): ReviewItem => ({
 const synonymsOf = (id: string) =>
   new Set(groups.filter((group) => group.includes(id)).flat());
 
+// docs/vocabulary.md 5.5 and 9.10: distractors.
 test("every word of HSK 1 to 3 gets four options, one right, no synonym", () => {
   const skipped: string[] = [];
   const wrong: string[] = [];
@@ -62,6 +65,7 @@ test("every word of HSK 1 to 3 gets four options, one right, no synonym", () => 
   expect(skipped).toEqual([]);
 });
 
+// docs/vocabulary.md 9.10: the no-synonym rule is never relaxed.
 test("the synonyms of every group a word is in are left out", () => {
   const word = cards.find(
     (c) => groups.filter((g) => g.includes(c.id)).length > 1,
@@ -79,6 +83,7 @@ test("the synonyms of every group a word is in are left out", () => {
   );
 });
 
+// docs/vocabulary.md 5.5: never a near-synonym.
 // Pairs that no rule of synonyms had: the card of one also says the other.
 test.each([
   ["这|zhè", "这些|zhèxiē"],
@@ -105,6 +110,7 @@ test.each([
   }
 });
 
+// docs/vocabulary.md 9.10: what is relaxed first.
 test("the part of speech gives way before the level does", () => {
   const card = (id: string, level: number, pos: string): Card => ({
     ...(cards[0] as Card),
@@ -134,6 +140,7 @@ test("the part of speech gives way before the level does", () => {
   expect(pick([...under.slice(1), above])).toBeUndefined();
 });
 
+// docs/vocabulary.md 5.5: the word pool.
 test("only met words are asked, mostly the learner's level", () => {
   const at = (level: number) => cards.filter((c) => c.level === level);
   const met = [1, 2, 3].flatMap((level) => at(level).slice(0, 30));
@@ -158,6 +165,7 @@ test("only met words are asked, mostly the learner's level", () => {
   ).toBe(true);
 });
 
+// docs/vocabulary.md 5.5 and 9.9: a short round.
 test("lower levels make up a round the learner's own cannot", () => {
   const two = cards.filter((c) => c.level === 2).slice(0, 1);
   const one = cards.filter((c) => c.level === 1).slice(0, 8);
@@ -167,6 +175,7 @@ test("lower levels make up a round the learner's own cannot", () => {
   );
 });
 
+// docs/vocabulary.md 9.10: such a word is skipped.
 test("a word without three wrong options is skipped and counted", () => {
   const few = cards.slice(0, 3);
   const items = few.map((c) => item(c));
@@ -183,6 +192,16 @@ test("with nothing met at the level, the lower ones are taken in turn", () => {
   const asked = (level: number) =>
     questions.filter((q) => q.word.level === level).length;
   expect([asked(1), asked(2)].sort((a, b) => a - b)).toEqual([7, 8]);
+});
+
+// docs/vocabulary.md 5.5: a round draws from all the met words.
+test("another round asks other words", () => {
+  const items = cards.slice(0, 40).map((c) => item(c));
+  const asked = (seed: number) =>
+    makeRound(cards, 1, items, groups, seeded(seed))
+      .questions.map((q) => q.word.id)
+      .sort();
+  expect(asked(1)).not.toEqual(asked(2));
 });
 
 // docs/vocabulary.md 5.5: the right answer is in no fixed place.
@@ -235,6 +254,7 @@ test("the nearest lower level comes first", () => {
   expect(picked?.map((c) => c.id).sort()).toEqual(["d", "e", "f"]);
 });
 
+// docs/srs.md, Word quiz: missed words are pulled forward.
 test("a missed word is due now, and its history stays", () => {
   const [late, due, unmet, right] = cards as [Card, Card, Card, Card];
   const now = new Date("2026-03-10T00:00:00Z");
