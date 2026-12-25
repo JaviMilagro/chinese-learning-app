@@ -7,11 +7,12 @@ import { audioUrl } from "../../lib/audio";
 import { plural } from "../../lib/format";
 import { byId } from "../../lib/levels";
 import { status } from "../../lib/srs";
-import { statusTone, toneVariables } from "../../lib/theme";
+import { toneVariables } from "../../lib/theme";
 import type { Card } from "../../lib/words";
 import { AudioButton } from "../../ui/AudioButton";
 import { Button } from "../../ui/Button";
 import { EmptyState } from "../../ui/EmptyState";
+import { LevelBadge } from "../../ui/LevelBadge";
 import { Loading } from "../../ui/Loading";
 import { StatusTag } from "../../ui/StatusTag";
 import { WordRow } from "../../ui/WordRow";
@@ -22,20 +23,12 @@ import { useNow } from "./useNow";
 import { useWordList } from "./useWordList";
 import shared from "./vocabulary.module.css";
 
-// In the colours of the section it was saved from, as the prototype.
+// Where it was saved from, in that section's colours.
 function Source({ of }: { of: string }) {
   const from = SOURCES.find((s) => s.source === of);
   if (!from) return null;
-  const { gradient, text } = from.section;
   return (
-    <span
-      className={styles.tag}
-      style={toneVariables({
-        background: gradient[0],
-        border: gradient[1],
-        text,
-      })}
-    >
+    <span className={styles.tag} style={toneVariables(from.tone)}>
       {from.label}
     </span>
   );
@@ -99,7 +92,10 @@ export function Saved({
           Words you save there wait here to be learned.
         </EmptyState>
       )}
-      <ul ref={list} className={shared.list}>
+      <ul
+        ref={list}
+        className={`${String(shared.list)} ${String(styles.rows)}`}
+      >
         {shown.map(({ item, card, word, pinyin, meanings }) => (
           <li key={item.itemKey} data-word={item.itemKey}>
             <WordRow
@@ -114,16 +110,7 @@ export function Saved({
               }
               badge={
                 <>
-                  <span
-                    className={styles.tag}
-                    style={
-                      item.level > level
-                        ? toneVariables(statusTone.due)
-                        : undefined
-                    }
-                  >
-                    {byId(item.level).label}
-                  </span>{" "}
+                  <LevelBadge level={item.level} above={item.level > level} />{" "}
                   <Source of={item.source} />
                 </>
               }
@@ -144,17 +131,22 @@ export function Saved({
         ))}
       </ul>
       {deck.length > 0 && (
-        <Button
-          onClick={() => {
-            const query = new URLSearchParams({
-              deck: "saved",
-              ...(source && { source: source.id }),
-            });
-            void navigate(`/vocabulary/learn?${String(query)}`);
-          }}
-        >
-          Learn {plural(deck.length, "saved word")}
-        </Button>
+        <>
+          <div className={styles.room} />
+          <div className={styles.learn}>
+            <Button
+              onClick={() => {
+                const query = new URLSearchParams({
+                  from: "saved",
+                  ...(source && { source: source.id }),
+                });
+                void navigate(`/vocabulary/learn?${String(query)}`);
+              }}
+            >
+              Learn {plural(deck.length, "saved word")}
+            </Button>
+          </div>
+        </>
       )}
     </>
   );

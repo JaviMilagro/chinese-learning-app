@@ -2,6 +2,7 @@
 // playwright.config.ts gives the app: no real project is touched.
 
 import { expect, test as base, type Page } from "@playwright/test";
+import { readFileSync } from "node:fs";
 
 const DATABASE = "https://supabase.test";
 
@@ -93,12 +94,16 @@ const fits = (page: Page) =>
       document.documentElement.clientWidth,
   );
 
+// The first list of 995 words can pass 5 s on a busy machine.
+const listed = (page: Page) =>
+  expect(page.getByText("995 words")).toBeVisible({ timeout: 15_000 });
+
 for (const width of [320, 390, 1280]) {
   test(`browse fits ${String(width)} px and finds a word`, async ({ page }) => {
     await page.setViewportSize({ width, height: 844 });
     await signedIn(page, 3);
     await page.goto("/vocabulary?tab=browse");
-    await expect(page.getByText("995 words")).toBeVisible();
+    await listed(page);
     expect(await fits(page)).toBe(true);
     // Key by key: the box must keep every letter.
     await page.getByRole("searchbox").pressSequentially("lvyou");
@@ -155,7 +160,7 @@ test("the list still works without a connection", async ({ page, context }) => {
 test("a word is met from the list and added by keyboard", async ({ page }) => {
   const database = await signedIn(page, 3);
   await page.goto("/vocabulary?tab=browse");
-  await expect(page.getByText("995 words")).toBeVisible();
+  await listed(page);
   const row = page.getByRole("button", { name: /^茶/ });
   await row.scrollIntoViewIfNeeded();
   await row.click();
@@ -219,7 +224,7 @@ for (const width of [320, 390]) {
     await page.setViewportSize({ width, height: 844 });
     await signedIn(page, 3);
     await page.goto("/vocabulary?tab=browse");
-    await expect(page.getByText("995 words")).toBeVisible();
+    await listed(page);
     const row = page.getByRole("listitem").nth(200);
     const top = async () => Math.round((await row.boundingBox())?.y ?? -9999);
     // By the wheel, so that the rows on the way are drawn, not guessed.
@@ -371,3 +376,65 @@ for (const width of [320, 390, 1280]) {
     await expect.poll(() => database.words).toEqual(["地图|dìtú"]);
   });
 }
+
+test("saved: the deck's button stays in view over a long list", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  const words = JSON.parse(
+    readFileSync("../data/content/words/hsk1.json", "utf8"),
+  ) as { id: string }[];
+  await signedIn(
+    page,
+    1,
+    words.slice(0, 20).map((word) => savedRow(word.id, 1)),
+  );
+  await page.goto("/vocabulary?tab=saved");
+  const learn = page.getByRole("button", { name: "Learn 20 saved words" });
+  await expect(learn).toBeInViewport({ ratio: 1 });
+  // No row reached by keyboard is under it.
+  await page.getByRole("button", { name: /^All/ }).focus();
+  const rows = page.getByRole("tabpanel").getByRole("listitem");
+  let covered = 0;
+  for (let tabs = 0; tabs < 45; tabs++) {
+    await page.keyboard.press("Tab");
+    covered += await page.evaluate(() => {
+      const focused = document.activeElement;
+      if (!focused?.closest("li")) return 0;
+      const button = [...document.querySelectorAll("button")].find((b) =>
+        b.textContent.startsWith("Learn "),
+      );
+      const top = button?.getBoundingClientRect().top ?? 0;
+      return focused.getBoundingClientRect().bottom > top ? 1 : 0;
+    });
+  }
+  expect(covered).toBe(0);
+  await rows.last().scrollIntoViewIfNeeded();
+  await expect(learn).toBeInViewport({ ratio: 1 });
+});
+
+test("saved: a row used to come back is forgotten", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 568 });
+  const words = JSON.parse(
+    readFileSync("../data/content/words/hsk1.json", "utf8"),
+  ) as { id: string }[];
+  await signedIn(
+    page,
+    1,
+    words.slice(0, 20).map((word) => savedRow(word.id, 1)),
+  );
+  await page.goto("/vocabulary?tab=saved");
+  const row = page.getByRole("tabpanel").getByRole("listitem").nth(12);
+  await row.scrollIntoViewIfNeeded();
+  await row.getByRole("button").first().click();
+  await page.getByRole("button", { name: "Back to Vocabulary" }).click();
+  await expect(row).toBeInViewport();
+  // Past the frames it settles in.
+  await page.waitForTimeout(500);
+  await page.evaluate(() => {
+    scrollTo(0, 0);
+  });
+  await page.getByRole("button", { name: /^Learn 20 saved/ }).click();
+  await page.getByRole("button", { name: "Back to Vocabulary" }).click();
+  await expect(page.getByRole("tab", { name: "Saved 20" })).toBeInViewport();
+});

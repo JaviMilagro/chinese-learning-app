@@ -41,13 +41,21 @@ import { useNow } from "./useNow";
 import { WithCards } from "./WithCards";
 import { WordCard } from "./WordCard";
 
+const SAVED_WORD = "SAVED WORD";
+
 // docs/srs.md, Vocabulary Learn: what each button stores.
 const decide = (state: SrsState, known: boolean, now: Date) =>
   known ? schedule(state, "easy", now) : addToReview(state, now);
 
-// When a word decided now comes back. Both buttons give it a due date.
+// When a word comes back, told from `now`. Both buttons give it a due date.
 const comesBack = (next: SrsState, now: Date) =>
   capitalize(formatDue(String(next.dueAt), now));
+
+interface Answer {
+  known: boolean;
+  // What was stored.
+  next: SrsState;
+}
 
 function Footer({
   state,
@@ -69,7 +77,14 @@ function Footer({
           <StatusTag status={status(state, now)} />
           {state.dueAt && ` Next review: ${formatDue(state.dueAt, now)}`}
         </p>
-        <Button onClick={onDone}>Done</Button>
+        <Button
+          onClick={(clicks) => {
+            // A second click would pass the next word unseen.
+            if (clicks < 2) onDone();
+          }}
+        >
+          Done
+        </Button>
       </div>
     );
   const when = (known: boolean) => comesBack(decide(state, known, now), now);
@@ -103,7 +118,7 @@ function Deck({
 }) {
   const items = useReviewItems("word");
   // What was decided about each card so far; null for one passed by.
-  const [answers, setAnswers] = useState<readonly (boolean | null)[]>([]);
+  const [answers, setAnswers] = useState<readonly (Answer | null)[]>([]);
   const now = useNow(answers);
   const [toast, say] = useToast();
   if (items === undefined) return <Loading />;
@@ -139,10 +154,10 @@ function Deck({
         </div>
         <LearnSummary
           learned={cards.slice(0, answers.length).flatMap((card, i) => {
-            const known = answers[i];
-            if (known === undefined || known === null) return [];
-            const next = decide(NEW_STATE, known, now);
-            return [{ card, known, when: comesBack(next, now) }];
+            const answer = answers[i];
+            if (!answer) return [];
+            const when = comesBack(answer.next, now);
+            return [{ card, known: answer.known, when }];
           })}
           onDone={onDone}
         />
@@ -156,7 +171,7 @@ function Deck({
     void putReviews([
       { ...next, kind: "word", itemKey: card.id, level: card.level },
     ]);
-    setAnswers([...answers, known]);
+    setAnswers([...answers, { known, next }]);
     // The last one is answered by the summary.
     if (answers.length < total - 1)
       say(
@@ -220,8 +235,7 @@ export function Learn() {
   // Without a word, the daily new words, or the saved deck.
   const id = params.get("word");
   const source = params.get("source");
-  const saved =
-    params.get("deck") === "saved" || params.get("from") === "saved";
+  const saved = params.get("from") === "saved";
   const items = useReviewItems("word");
 
   const deck = (level: number, cards: readonly Card[]): ReactNode => {
@@ -233,7 +247,7 @@ export function Learn() {
           key={`saved ${String(level)} ${String(source)}`}
           choose={(rows) => toStudy(savedWords(rows, level, cards, source))}
           empty="/vocabulary?tab=saved"
-          label={(words) => (words > 1 ? "SAVED WORDS" : "SAVED WORD")}
+          label={(words) => (words > 1 ? `${SAVED_WORD}S` : SAVED_WORD)}
           summary={summary}
           onDone={leave}
         />
@@ -261,7 +275,7 @@ export function Learn() {
       <Deck
         key={card.id}
         cards={[card]}
-        label={saved ? "SAVED WORD" : `${byId(card.level).label} WORD CARD`}
+        label={saved ? SAVED_WORD : `${byId(card.level).label} WORD CARD`}
         summary={summary}
         onDone={leave}
       />
@@ -271,7 +285,8 @@ export function Learn() {
   return (
     <SectionBackground section="vocabulary">
       {level ? (
-        <WithCards level={saved ? CONTENT_MAX_LEVEL : level}>
+        // A level changed elsewhere starts the session again, with its words.
+        <WithCards key={level} level={saved ? CONTENT_MAX_LEVEL : level}>
           {(cards) => deck(level, cards)}
         </WithCards>
       ) : (

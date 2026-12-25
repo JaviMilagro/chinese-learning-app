@@ -1,5 +1,6 @@
 import { expect, test } from "vitest";
 import {
+  aboveLevelTone,
   answerTone,
   toneVariables,
   colors,
@@ -8,6 +9,7 @@ import {
   scoreTone,
   sections,
   sectionVariables,
+  sourceTone,
   statusTone,
   verdictTone,
   writeTheme,
@@ -254,5 +256,18 @@ test("a tone is handed to a stylesheet as custom properties", () => {
     "--tone-background": "#FDECE8",
     "--tone-border": "#C43E3E",
     "--tone-text": "#9E252C",
+  });
+});
+
+// docs/vocabulary.md 5.1: the source of a saved word, and a level above.
+test("a saved word's source and a level above have their colours", () => {
+  expect(sourceTone).toEqual({
+    talk: { background: "#F4F0FF", text: "#5B4FD9" },
+    test: { background: "#FFF2EA", text: "#A8451B" },
+  });
+  expect(toneOf(aboveLevelTone)).toEqual(amber);
+  expect(toneVariables(sourceTone.talk)).toEqual({
+    "--tone-background": "#F4F0FF",
+    "--tone-text": "#5B4FD9",
   });
 });

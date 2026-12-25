@@ -1,7 +1,7 @@
 // The words saved from Talk To Me and Test Me (docs/vocabulary.md 5.1 and 7a).
 
 import type { ReviewItem } from "../../data/functions";
-import { sections } from "../../lib/theme";
+import { sourceTone } from "../../lib/theme";
 import type { Card } from "../../lib/words";
 
 export const SOURCES = [
@@ -9,13 +9,13 @@ export const SOURCES = [
     id: "talk",
     source: "saved_from_talk",
     label: "Talk To Me",
-    section: sections.writing,
+    tone: sourceTone.talk,
   },
   {
     id: "test",
     source: "saved_from_test",
     label: "Test Me",
-    section: sections.testme,
+    tone: sourceTone.test,
   },
 ] as const;
 
@@ -23,21 +23,26 @@ export const SOURCES = [
 export const sourceOf = (id: string | null) =>
   SOURCES.find((s) => s.id === id) ?? null;
 
-const savedAtLevel = (item: ReviewItem) => item.savedAtLevel ?? item.level;
+// Only a saved word has a level it was saved at: the database holds to it.
+type Saved = ReviewItem & { savedAtLevel: number };
 
 // What was saved while practising this level or below: this level's first, then
 // each level under it, the newest first within one.
 export const savedItems = (items: readonly ReviewItem[], level: number) =>
   items
-    .filter((item) => item.source !== "level" && savedAtLevel(item) <= level)
+    .filter(
+      (item): item is Saved =>
+        item.savedAtLevel !== null && item.savedAtLevel <= level,
+    )
     .toSorted(
       (a, b) =>
-        savedAtLevel(b) - savedAtLevel(a) ||
+        b.savedAtLevel - a.savedAtLevel ||
         String(b.savedAt).localeCompare(String(a.savedAt)),
     );
 
+// An empty string is as good as none.
 const text = (value: unknown) =>
-  typeof value === "string" ? value : undefined;
+  typeof value === "string" && value !== "" ? value : undefined;
 
 // A word with no card is shown from what was kept when it was saved.
 export function savedWords(

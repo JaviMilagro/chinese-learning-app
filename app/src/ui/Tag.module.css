@@ -25,6 +25,12 @@
   color: var(--accent-text);
 }
 
+/* A badge that points something out takes that colour. */
+.level[style] {
+  background: var(--tone-background);
+  color: var(--tone-text);
+}
+
 .rating {
   composes: unseen from "./shared.module.css";
 }

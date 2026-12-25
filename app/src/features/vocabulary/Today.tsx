@@ -1,22 +1,15 @@
 import { useNavigate } from "react-router";
 import { useReviewItems } from "../../data/functions";
+import { DAILY_WORDS } from "../../lib/config";
 import { byId } from "../../lib/levels";
 import { count, plural } from "../../lib/format";
 import { statusTone, toneVariables } from "../../lib/theme";
 import type { Card } from "../../lib/words";
 import { Button } from "../../ui/Button";
 import { Loading } from "../../ui/Loading";
-import { DAILY_WORDS, dailyWords, progress } from "./daily";
+import { dailyWords, progress, topicRange } from "./daily";
 import styles from "./today.module.css";
 import { useNow } from "./useNow";
-
-// "Daily Life", "Daily Life & Education" or "Daily Life to Workplace".
-function topicRange(words: readonly Card[]) {
-  const topics = [...new Set(words.map((word) => word.topic))];
-  return topics.length > 2
-    ? `${String(topics[0])} to ${String(topics.at(-1))}`
-    : topics.join(" & ");
-}
 
 export function Today({
   level,
@@ -68,7 +61,12 @@ export function Today({
                 </li>
               ))}
             </ul>
-            <Button onClick={() => void navigate("/vocabulary/learn")}>
+            <Button
+              onClick={(clicks) => {
+                // A second click would open the session twice.
+                if (clicks < 2) void navigate("/vocabulary/learn");
+              }}
+            >
               {label}
             </Button>
           </>

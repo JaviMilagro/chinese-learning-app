@@ -1,5 +1,9 @@
 import { expect, test } from "vitest";
-import { CONTENT_MAX_LEVEL, transcriptRetentionDays } from "./config";
+import {
+  CONTENT_MAX_LEVEL,
+  DAILY_WORDS,
+  transcriptRetentionDays,
+} from "./config";
 
 // The schema. Later files win, as a later migration would.
 const sql = import.meta.glob<string>("../../../supabase/migrations/*.sql", {
@@ -24,4 +28,9 @@ test("CONTENT_MAX_LEVEL equals content_max_level() in the database", () => {
 // docs/architecture.md, Privacy: transcripts are deleted after 7 days.
 test("transcripts are kept 7 days", () => {
   expect(transcriptRetentionDays).toBe(7);
+});
+
+// docs/vocabulary.md 5.1: a goal of five new words a day.
+test("the daily goal is 5 words", () => {
+  expect(DAILY_WORDS).toBe(5);
 });

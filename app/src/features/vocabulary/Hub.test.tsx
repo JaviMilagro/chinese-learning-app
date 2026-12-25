@@ -242,3 +242,21 @@ test("no word is called new before the rows are read", async () => {
   await counts("300 words");
   expect(screen.queryByText("New")).not.toBeInTheDocument();
 });
+
+test("search and topic last a visit to another tab", async () => {
+  await openBrowse(1);
+  search("pengyou");
+  click("Daily Life");
+  await vi.waitFor(() => {
+    expect(location.search).toContain("topic=");
+  });
+  const asked = location.search;
+  // Choosing the open tab changes nothing.
+  fireEvent.click(screen.getByRole("tab", { name: "Browse" }));
+  expect(location.search).toBe(asked);
+  fireEvent.click(screen.getByRole("tab", { name: "Today" }));
+  await screen.findByText("0 / 5");
+  fireEvent.click(screen.getByRole("tab", { name: "Browse" }));
+  expect(await screen.findByRole("searchbox")).toHaveValue("pengyou");
+  expect(location.search).toBe(asked);
+});
