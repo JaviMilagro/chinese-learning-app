@@ -6,6 +6,7 @@ import words4 from "../../../data/hsk/2025/hsk4.json";
 import words5 from "../../../data/hsk/2025/hsk5.json";
 import words6 from "../../../data/hsk/2025/hsk6.json";
 import words7 from "../../../data/hsk/2025/hsk7-9.json";
+import cards1 from "../../../data/content/words/hsk1.json";
 import { matches, searchKey, toneless } from "./pinyin";
 
 const all = [words1, words2, words3, words4, words5, words6, words7].flat();
@@ -82,8 +83,32 @@ describe("matches, on the words of data/hsk/2025", () => {
     folded.mockRestore();
   });
 
+  test("the short English of a card is searched too", () => {
+    const thanks = cards1.find((card) => card.word === "谢谢");
+    if (!thanks) throw new Error("谢谢 has no card");
+    expect(matches("thank you", thanks)).toBe(true);
+    expect(matches("thank you", { ...thanks, gloss: undefined })).toBe(false);
+  });
+
+  test.each([
+    ["朋友", ["朋友。", "“朋友”？", "朋 友！", "friend!", "(friend)"]],
+    ["旅游", ["lv3you2", "lu3you", "LV3 YOU2", "ｌｖ３ｙｏｕ２", "trip."]],
+    ["女", ["nv3", "nü3", "nǚ!"]],
+    ["朋友", ["peng2you", "peng2you5", "peng2you0", "peng2 you3."]],
+  ])("%s is found with punctuation or tone numbers: %j", (hanzi, queries) => {
+    for (const query of queries)
+      expect(matches(query, word(hanzi)), query).toBe(true);
+  });
+
+  test.each(["peng6you", "peng23you", "2peng"])(
+    "%j is not read as tone numbers",
+    (query) => {
+      expect(matches(query, word("朋友"))).toBe(false);
+    },
+  );
+
   test("notes in square brackets are not searched", () => {
-    const noted = { ...yilu, meanings: ["skin [pi2] of fruit"] };
+    const noted = { ...word("女"), meanings: ["skin [pi2] of fruit"] };
     expect(matches("pi2", noted)).toBe(false);
     expect(matches("of fruit", noted)).toBe(true);
   });
