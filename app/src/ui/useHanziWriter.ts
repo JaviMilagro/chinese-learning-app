@@ -5,6 +5,7 @@ import HanziWriter from "hanzi-writer";
 import { useEffect, useRef, useState } from "react";
 import { load, type StrokeData } from "../lib/strokes";
 import { colors } from "../lib/theme";
+import { followOneFinger } from "./oneFinger";
 
 // Misses on one stroke before it flashes, when tracing (docs/writing.md §2).
 const HINT_AFTER_MISSES = 2;
@@ -30,38 +31,49 @@ const dimensions = (element: HTMLElement) => {
   return { width: size, height: size, padding: size * PADDING };
 };
 
-// Hanzi Writer listens on `document` for the end of a stroke and has no way to
-// stop, so what it adds is noted here and removed with the box.
+// Hanzi Writer listens on `document` for the end of a stroke, with no way to
+// stop. It is not let: what it would have called there is called from here,
+// for as long as the box is, and only for the pointer that draws.
 function createWriter(
   element: HTMLElement,
   char: string,
   options: Parameters<typeof HanziWriter.create>[2],
 ) {
-  const added: [string, EventListenerOrEventListenerObject][] = [];
-  const add = document.addEventListener.bind(document);
+  let end: () => void = () => undefined;
   document.addEventListener = (
     type: string,
     listener: EventListenerOrEventListenerObject,
   ) => {
-    added.push([type, listener]);
-    add(type, listener);
+    // The same is asked for "touchend", which oneFinger sees to.
+    if (type === "mouseup") end = listener as () => void;
   };
+  let writer: HanziWriter;
   try {
-    const writer = HanziWriter.create(element, char, options);
-    // Nothing can reach a quiz once these listeners and the drawing are gone.
-    const destroy = () => {
-      // Hiding the character cancels an animation, which would go on asking
-      // for frames. A pause would not.
-      void writer.hideCharacter({ duration: 0 });
-      for (const [type, listener] of added)
-        document.removeEventListener(type, listener);
-      element.replaceChildren();
-    };
-    return { writer, destroy };
+    writer = HanziWriter.create(element, char, options);
   } finally {
     // The own property goes, and the browser's method is there again.
     delete (document as { addEventListener?: unknown }).addEventListener;
   }
+  const drawing = element.querySelector("svg");
+  if (!drawing) throw new Error("Hanzi Writer drew nothing");
+  document.addEventListener("mouseup", end);
+  const unfollow = followOneFinger(element, drawing, {
+    end,
+    drop: () => {
+      // A stroke of one point is taken away and not checked, as a tap is.
+      writer._quiz?._userStroke?.points.splice(1);
+      end();
+    },
+  });
+  const destroy = () => {
+    // Hiding the character cancels an animation, which would go on asking
+    // for frames. A pause would not.
+    void writer.hideCharacter({ duration: 0 });
+    document.removeEventListener("mouseup", end);
+    unfollow();
+    element.replaceChildren();
+  };
+  return { writer, destroy };
 }
 
 export function useHanziWriter(
@@ -130,7 +142,6 @@ export function useHanziWriter(
     };
     commands.current = {
       animate: () => {
-        writer.cancelQuiz();
         void writer.animateCharacter({
           // Cancelled: a restart or a reveal got there first.
           onComplete: ({ canceled }) => {

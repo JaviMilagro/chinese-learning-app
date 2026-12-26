@@ -18,6 +18,7 @@ const SIZE = 288;
 const at = HanziWriter.getScalingTransform(SIZE, SIZE, SIZE * 0.075);
 let resize: () => void = () => undefined;
 const disconnect = vi.fn();
+const observe = vi.fn();
 
 beforeEach(() => {
   vi.stubGlobal(
@@ -26,7 +27,7 @@ beforeEach(() => {
       constructor(callback: () => void) {
         resize = callback;
       }
-      observe = vi.fn();
+      observe = observe;
       disconnect = disconnect;
     },
   );
@@ -218,13 +219,13 @@ test("leaving removes what was added to the document", async () => {
   const added = vi.spyOn(EventTarget.prototype, "addEventListener");
   const removed = vi.spyOn(EventTarget.prototype, "removeEventListener");
   const { unmount } = await open("trace");
-  const listeners = added.mock.calls.filter(
-    (_, i) => added.mock.contexts[i] === document,
+  const ends = added.mock.calls.filter(
+    ([type], i) =>
+      added.mock.contexts[i] === document &&
+      ["mouseup", "touchend"].includes(type),
   );
-  const ends = listeners.filter(([type]) =>
-    ["mouseup", "touchend"].includes(type),
-  );
-  expect(ends).toHaveLength(2);
+  // Only the mouse's: the library's own were not let in.
+  expect(ends.map(([type]) => type)).toEqual(["mouseup"]);
   disconnect.mockClear();
   unmount();
   expect(disconnect).toHaveBeenCalledOnce();
@@ -319,5 +320,196 @@ test("a reveal during the stroke order leaves the character shown", async () => 
   await shows({ outline: 2, character: 2 });
   await draw(median(data, 0));
   expect(onCorrect).not.toHaveBeenCalled();
+  expect(onMistake).not.toHaveBeenCalled();
+});
+
+// A finger on the glass, by its number, at a point of the character.
+function finger(
+  type: "touchStart" | "touchMove" | "touchEnd" | "touchCancel",
+  identifier: number,
+  [clientX = 0, clientY = 0]: number[],
+) {
+  const target = drawing();
+  if (!target) throw new Error("no drawing");
+  const touch = { identifier, target, clientX, clientY };
+  fireEvent[type](target, { changedTouches: [touch] });
+}
+const points = (data: StrokeData, stroke: number) =>
+  median(data, stroke).map(([x = 0, y = 0]) => [
+    x * at.scale + at.x,
+    SIZE - at.y - y * at.scale,
+  ]);
+// A finger on the glass outside the box.
+function elsewhere(type: "touchStart" | "touchEnd", identifier: number) {
+  const touch = { identifier, target: document.body };
+  fireEvent[type](document.body, { changedTouches: [touch] });
+}
+// One finger down, along the points and up.
+function along([first = [], ...rest]: number[][]) {
+  finger("touchStart", 1, first);
+  for (const point of rest) finger("touchMove", 1, point);
+  finger("touchEnd", 1, rest.at(-1) ?? first);
+}
+const OUTSIDE = [20, 600];
+
+async function touched(mode: WriterMode = "trace") {
+  const opened = await open(mode, "十");
+  await settle();
+  return opened;
+}
+
+// It reads whichever finger is first on the glass, so it hears none of them.
+test("Hanzi Writer is kept from the touch events", async () => {
+  await touched();
+  const heard = vi.fn();
+  const types = ["touchstart", "touchmove", "touchend", "touchcancel"];
+  for (const type of types) drawing()?.addEventListener(type, heard);
+  finger("touchStart", 1, [10, 10]);
+  finger("touchMove", 1, [20, 20]);
+  finger("touchEnd", 1, [20, 20]);
+  finger("touchCancel", 1, [20, 20]);
+  expect(heard).not.toHaveBeenCalled();
+});
+
+test.each([
+  ["alone", false],
+  // A thumb that holds the phone.
+  ["while another is already down outside", true],
+])("one finger draws a stroke: %s", async (_, thumb) => {
+  const { data, onCorrect, onMistake } = await touched();
+  if (thumb) elsewhere("touchStart", 7);
+  along(points(data, 0));
+  await settle();
+  expect(onCorrect.mock.calls).toEqual([[0]]);
+  expect(onMistake).not.toHaveBeenCalled();
+});
+
+test.each([
+  ["outside", OUTSIDE],
+  ["in the box", [10, 10]],
+])("a second finger %s mid-stroke is not heeded", async (_, where) => {
+  const { data, onCorrect, onMistake } = await touched();
+  const [first = [], ...rest] = points(data, 0);
+  finger("touchStart", 1, first);
+  const half = Math.ceil(rest.length / 2);
+  for (const point of rest.slice(0, half)) finger("touchMove", 1, point);
+  if (where === OUTSIDE) {
+    elsewhere("touchStart", 2);
+    elsewhere("touchEnd", 2);
+  } else {
+    finger("touchStart", 2, where);
+    finger("touchMove", 2, [200, 200]);
+    finger("touchEnd", 2, where);
+  }
+  await settle();
+  // The stroke is still open: nothing has been judged.
+  expect(onCorrect).not.toHaveBeenCalled();
+  expect(onMistake).not.toHaveBeenCalled();
+  for (const point of rest.slice(half)) finger("touchMove", 1, point);
+  finger("touchEnd", 1, rest.at(-1) ?? first);
+  await settle();
+  expect(onCorrect.mock.calls).toEqual([[0]]);
+  expect(onMistake).not.toHaveBeenCalled();
+});
+
+test("a touch taken away is not counted and loses no progress", async () => {
+  const { data, onCorrect, onMistake, onComplete } = await touched();
+  along(points(data, 0));
+  await settle();
+  const [first = [], second = []] = points(data, 1);
+  finger("touchStart", 1, first);
+  finger("touchMove", 1, second);
+  finger("touchCancel", 1, second);
+  await settle();
+  along(points(data, 1));
+  await settle();
+  expect(onMistake).not.toHaveBeenCalled();
+  expect(onCorrect.mock.calls).toEqual([[0], [1]]);
+  expect(onComplete).toHaveBeenCalledOnce();
+});
+
+// The page is not scrolled, nor given mouse events of the browser's own.
+test("a touch in the box is kept from the page", async () => {
+  await touched();
+  const target = drawing();
+  if (!target) throw new Error("no drawing");
+  const touch = { identifier: 1, target, clientX: 50, clientY: 50 };
+  expect(fireEvent.touchStart(target, { changedTouches: [touch] })).toBe(false);
+  expect(fireEvent.touchMove(target, { changedTouches: [touch] })).toBe(false);
+});
+
+// The counts a screen keeps set the rating.
+test("the latest of the screen's callbacks are the ones told", async () => {
+  const { data, rerender, onCorrect } = await open("trace");
+  const next = vi.fn();
+  rerender(<Box char="人" mode="trace" onCorrect={next} />);
+  await draw(median(data, 0));
+  expect(next).toHaveBeenCalledOnce();
+  expect(onCorrect).not.toHaveBeenCalled();
+});
+
+test("another character is loading until its own strokes are here", async () => {
+  const { rerender } = await open("trace");
+  rerender(<Box char="大" mode="trace" />);
+  expect(writer.state).toBe("loading");
+  expect(writer.strokes).toBeUndefined();
+});
+
+test("the box's own width is watched", async () => {
+  await open("trace");
+  expect(observe).toHaveBeenLastCalledWith(screen.getByRole("img"));
+});
+
+test("a keyboard's user is told how to leave, a screen reader only once", async () => {
+  await open("trace");
+  expect(screen.getByText(/Press Tab to move on/)).toHaveAttribute(
+    "aria-hidden",
+    "true",
+  );
+});
+
+// docs/writing.md §4: the pink outline; red strokes, the learner's ink dark and
+// the flash green.
+test("each layer has its colour", async () => {
+  const { data } = await open("trace", "十");
+  await settle();
+  const strokes = (selector: string) =>
+    new Set(
+      Array.from(drawing()?.querySelectorAll(selector) ?? [], (path) =>
+        path.getAttribute("stroke"),
+      ),
+    );
+  expect(strokes(":scope > g > g:nth-of-type(1) > path")).toEqual(
+    new Set(["rgba(244,195,192,1)"]),
+  );
+  expect(strokes(":scope > g > g:nth-of-type(2) > path")).toEqual(
+    new Set(["rgba(181,51,58,1)"]),
+  );
+  expect(strokes(":scope > g > g:nth-of-type(3) > path")).toEqual(
+    new Set(["rgba(47,163,107,1)"]),
+  );
+  const [first = [], second = []] = points(data, 0);
+  finger("touchStart", 1, first);
+  finger("touchMove", 1, second);
+  await settle();
+  expect(strokes(":scope > g > path")).toEqual(new Set(["rgba(42,38,64,1)"]));
+});
+
+// The box that stays when its character changes follows fingers once only.
+test("after another character, a finger draws that one alone", async () => {
+  const { rerender } = await touched();
+  const onCorrect = vi.fn();
+  const onMistake = vi.fn();
+  rerender(
+    <Box char="人" mode="trace" onCorrect={onCorrect} onMistake={onMistake} />,
+  );
+  const next = await load("人");
+  await vi.waitFor(() => {
+    expect(writer.strokes).toEqual(next.strokes);
+  });
+  await settle();
+  along(points(next, 0));
+  await settle();
+  expect(onCorrect.mock.calls).toEqual([[0]]);
   expect(onMistake).not.toHaveBeenCalled();
 });

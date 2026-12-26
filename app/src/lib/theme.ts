@@ -20,6 +20,8 @@ export const colors = {
   // the pink outline that is traced.
   guide: "#2FA36B",
   outline: "#F4C3C0",
+  // The outline for a learner who asks for more contrast: 3:1 on white.
+  outlineStrong: "#D9706C",
 } as const;
 
 // docs/agent-brief.md: each section keeps the colour of its Home tile, with a
@@ -133,6 +135,7 @@ export function writeTheme(root: HTMLElement): void {
     "--danger-pale-text": red.text,
     "--grid": colors.grid,
     "--guide": colors.guide,
+    "--outline-strong": colors.outlineStrong,
     "--radius-small": radius.small,
     "--radius-control": radius.control,
     "--radius-medium": radius.medium,

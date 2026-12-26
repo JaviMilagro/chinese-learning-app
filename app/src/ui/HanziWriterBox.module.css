@@ -37,6 +37,25 @@
   cursor: crosshair;
 }
 
+/* The drawing's first layer is the outline to trace; the rest is ink: the
+   character, a flashed stroke and the line being drawn. */
+@media (prefers-contrast: more) {
+  .target svg > g > g:first-of-type path {
+    stroke: var(--outline-strong);
+  }
+}
+
+/* A contrast theme repaints the box's background and not a drawing. */
+@media (forced-colors: active) {
+  .target svg path {
+    stroke: CanvasText;
+  }
+
+  .target svg > g > g:first-of-type path {
+    stroke: GrayText;
+  }
+}
+
 /* Kept in its place so that nothing moves when it shows. */
 .keys {
   margin: 0;
