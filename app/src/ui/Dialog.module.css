@@ -11,6 +11,7 @@
   padding: 0;
   overflow: hidden;
   border: 0;
+  container-type: size;
   background: color-mix(in srgb, var(--text) 42%, transparent);
   color: var(--text);
 }
@@ -66,10 +67,11 @@
   overscroll-behavior: contain;
 }
 
-/* A card with something to type, on a screen so low that between a fixed head
-   and foot a line or so would be left: they scroll with the text. */
-@media (max-height: 30em) {
-  .card > .body:has(input) {
+/* A screen only a few lines of text high (large text on a phone on its side):
+   between a fixed head and foot a line or so would be left, so they scroll with
+   the text. The lines are those of the scrim, the query's container. */
+@container (max-height: 16em) {
+  .card > .body {
     flex-shrink: 0;
     overflow-y: visible;
   }

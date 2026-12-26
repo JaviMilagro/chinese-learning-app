@@ -66,6 +66,8 @@ test("on a low screen the whole dialog scrolls", async ({ page }) => {
   await page.getByRole("button", { name: "Delete account" }).click();
   const dialog = page.getByRole("dialog", { name: "Delete your account?" });
   await scaleText(page, 2);
+  // Text enlarged in place is not measured again until the window changes.
+  await page.setViewportSize({ width: 667, height: 374 });
   await fits(page);
   expect(
     await dialog
