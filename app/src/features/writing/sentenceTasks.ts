@@ -23,10 +23,11 @@ export const isOptional = (level: number) => level < 3;
 // What ends a phrase: a word cannot reach across it.
 const BREAK = /[\p{P}\n]/u;
 
-// Words are often split in use (搬了家, 拍了一张照), so the word's characters
-// need only stand in order, with at most four hanzi and no break between one
-// and the next.
-export function usesWord(text: string, word: string) {
+// A word stands together, unless it may be split: a verb often is in use
+// (搬了家, 拍了一张照), and then its characters need only stand in order, with at
+// most four hanzi and no break between one and the next.
+export function usesWord(text: string, word: string, split: boolean) {
+  if (!split) return text.includes(word);
   const chars = Array.from(text);
   const near = (from: number, to: number) => {
     const between = chars.slice(from + 1, to).join("");
