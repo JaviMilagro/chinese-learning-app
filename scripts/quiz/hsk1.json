@@ -350,7 +350,7 @@
       "prompt": "桌子:zhuōzi 上:shang ____ 三:sān 个:gè 苹果:píngguǒ 。",
       "options": [
         ["有", "yǒu", "there is, there are"],
-        ["在", "zài", "at", "在 (zài) takes a place after it, and with it the sentence would have no verb."],
+        ["在", "zài", "at", "在 (zài) takes a place after it, and three apples are not a place."],
         ["和", "hé", "and", "和 (hé) joins two things, and with it the sentence would have no verb."]
       ],
       "explanation": "A place plus 有 (yǒu) says what is there."
@@ -422,7 +422,7 @@
       "english": "Please give me a little water.",
       "tiles": "请给我:qǐng_gěi_wǒ 一点儿:yìdiǎnr 水:shuǐ",
       "also": ["水 请给我 一点儿"],
-      "explanation": "给 (gěi) takes the person first, then the thing."
+      "explanation": "给 (gěi) takes the person first, then the thing; the thing can also be named at the start."
     },
     {
       "id": "order-clothes", "type": "order_words", "grammarId": "G1-005",
@@ -436,7 +436,7 @@
       "english": "My younger sister can cook.",
       "tiles": "我妹妹:wǒ_mèimei 会:huì 做饭:zuò_fàn",
       "also": ["做饭 我妹妹 会"],
-      "explanation": "会 (huì) comes before the verb."
+      "explanation": "会 (huì) goes before 做饭 (zuò fàn); what someone can do can also be named first."
     },
     {
       "id": "order-taxi", "type": "order_words", "grammarId": "G1-057",
@@ -497,7 +497,7 @@
       "options": [
         ["两个。", "Liǎng gè.", "Two."],
         ["七岁。", "Qī suì.", "Seven years old.", "This does not answer the question: it gives an age, not a number of children."],
-        ["很好。", "Hěn hǎo.", "Very well.", "This does not answer the question: it says how someone is."]
+        ["一个星期。", "Yí gè xīngqī.", "One week.", "This says how long, not how many children."]
       ],
       "explanation": "几个 (jǐ gè) asks how many."
     },
@@ -546,7 +546,7 @@
       "audio": "请问:qǐngwèn ， 医院:yīyuàn 在:zài 哪里:nǎlǐ ？",
       "options": [
         ["在学校后边。", "Zài xuéxiào hòubiān.", "Behind the school."],
-        ["八点半。", "Bā diǎn bàn.", "Half past eight.", "This does not answer the question: it gives a time, not a place."],
+        ["我在看书。", "Wǒ zài kàn shū.", "I am reading.", "This says what someone is doing, not where the hospital is."],
         ["五块钱。", "Wǔ kuài qián.", "Five yuan.", "This does not answer the question: it gives a price, not a place."]
       ],
       "explanation": "在哪里 (zài nǎlǐ) asks where."

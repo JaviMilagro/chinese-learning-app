@@ -22,7 +22,7 @@ from console import utf8_output
 
 REVIEWED = W.ROOT / "scripts" / "quiz"
 OUT = W.ROOT / "data" / "content" / "quiz"
-LEVELS = (1,)
+LEVELS = (1, 2)
 # where the right option goes, question after question
 KEYS = "BCACABABCCBA"
 NTH = ("neutral", "first", "second", "third", "fourth")
@@ -221,14 +221,14 @@ class Level:
                 "pauseBetweenPlaysSec": 0, "durationSec": None, "voices": ["yun"]}  # fmt: skip
 
     def item(self, slug: str, kind: str, skill: str) -> Item:
-        part = I.TYPES[kind].parts[self.level][0]
+        part = I.QUIZ_PARTS.get((kind, self.level)) or I.TYPES[kind].parts[self.level][0]
         section = I.SECTIONS[part[0]]
         item: Item = {
             "itemId": f"hsk{self.level}-qq-{slug}", "stimulusId": None,
             "itemNumber": len(self.items) + 1, "level": self.level, "mode": "quick_quiz",
             "skill": skill, "section": section, "part": part,
         }  # fmt: skip
-        if kind in CHIPS:
+        if kind in CHIPS and self.level in I.TYPES[kind].parts:  # an exam type of the level
             item["examChip"] = f"HSK {self.level} · {CHIPS[kind]} {part[1]}"
         item |= {
             "type": kind, "grammarId": None,
@@ -312,9 +312,15 @@ class Level:
         return found[0]
 
     def listed(self, word: str, pinyin: str, meaning: str) -> Item:
-        """A hand-written option; a word of the lists is shown with its card's meaning."""
+        """A hand-written option; a word of the lists is shown with its card's meaning.
+
+        "x" in place of the meaning of such a word says that the card's gloss fills it. A phrase
+        that has no card needs its meaning written out.
+        """
         if word in self.words:
             meaning = self.card(word, pinyin)["gloss"]
+        elif meaning == "x":
+            raise ValueError(f'{word} has no card: write its meaning, not "x"')
         return option("", word, pinyin, meaning)
 
     def written(self, source: Item) -> None:
