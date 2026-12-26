@@ -154,6 +154,33 @@ for (const width of [320, 390]) {
   });
 }
 
+// A row of three lines or more: the box around it grows, and the text does not
+// touch its edges.
+for (const width of [320, 390]) {
+  test(`the summary of a missed character at ${String(width)} px`, async ({
+    context,
+    page,
+  }) => {
+    await signedIn(context);
+    await page.setViewportSize({ width, height: 844 });
+    await practise(page, "八");
+    await write(page, "八");
+    await page.getByRole("button", { name: "Now from memory" }).click();
+    await page.getByRole("button", { name: "I don’t remember" }).click();
+    await page.getByRole("button", { name: "Finish session" }).click();
+    const row = page.getByRole("button", { name: /In Review mistakes/ });
+    const room = await row.evaluate((button) => {
+      const box = button.getBoundingClientRect();
+      const text = button.querySelector("span > span > span:nth-child(2)");
+      if (!text) throw new Error("no words");
+      const words = text.getBoundingClientRect();
+      return [words.top - box.top, box.bottom - words.bottom];
+    });
+    for (const side of room) expect(side).toBeGreaterThanOrEqual(10);
+    expect(await fits(page)).toBe(true);
+  });
+}
+
 // The redraw takes away the path a finger came down on, and its lift with it.
 test("a box resized under a finger still takes the next one", async ({
   context,
