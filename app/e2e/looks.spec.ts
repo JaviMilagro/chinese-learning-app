@@ -15,32 +15,45 @@ const looks = (page: Page) => open(page, "?looks=vocabulary");
 // Every text that stands on the page, against the pixels it stands on: the
 // glyphs are hidden, the page is pictured, and each text's colour is compared
 // with what is where it was. Gradients, tints and the large characters behind
-// are all in the picture.
+// are all in the picture. A text that is shown and cannot be measured fails
+// too. Not measured at all: what ::before, ::after and list markers write, SVG
+// text (painted by `fill`), a select's choice, text inside pictures, and what
+// filters other than opacity, blend modes or a shadow do to a colour.
 async function unreadable(page: Page) {
-  const texts = await page.evaluate(() => {
+  const { texts, unmeasured } = await page.evaluate(() => {
     (document.activeElement as HTMLElement | null)?.blur();
     const found: { text: string; color: string; rects: DOMRect[] }[] = [];
+    const unmeasured: string[] = [];
     const add = (
       element: Element,
       text: string,
       color: string,
       rects: DOMRect[],
     ) => {
-      // The large characters behind are decoration.
-      if (parseFloat(getComputedStyle(element).fontSize) > 100) return;
       const style = getComputedStyle(element);
-      if (style.visibility === "hidden" || style.clipPath === "inset(50%)")
-        return;
-      if (element.closest("[hidden]") || rects.length === 0) return;
-      element.setAttribute("data-probe", "");
-      // The rectangles are of the window: the picture is of the whole page.
-      found.push({
-        text,
-        color,
-        rects: rects.map(
-          (r) => new DOMRect(r.x + scrollX, r.y + scrollY, r.width, r.height),
-        ),
-      });
+      // Not there to be seen: not drawn, only heard, or the large characters
+      // behind, which are decoration.
+      if (!element.checkVisibility({ visibilityProperty: true })) return;
+      if (style.clipPath === "inset(50%)") return;
+      if (parseFloat(style.fontSize) > 100) return;
+      let faded = false;
+      for (let at: Element | null = element; at; at = at.parentElement) {
+        const { opacity, filter } = getComputedStyle(at);
+        faded ||= Number(opacity) < 1 || /opacity\((?!1\))/.test(filter);
+      }
+      if (faded) unmeasured.push(`${text}: faded by opacity`);
+      else if (rects.length === 0) unmeasured.push(`${text}: has no box`);
+      else {
+        element.setAttribute("data-probe", "");
+        // The rectangles are of the window: the picture is of the whole page.
+        found.push({
+          text,
+          color,
+          rects: rects.map(
+            (r) => new DOMRect(r.x + scrollX, r.y + scrollY, r.width, r.height),
+          ),
+        });
+      }
     };
     const walker = document.createTreeWalker(
       document.body,
@@ -49,7 +62,8 @@ async function unreadable(page: Page) {
     for (let node = walker.nextNode(); node; node = walker.nextNode()) {
       const element = node.parentElement;
       const text = node.textContent?.trim();
-      if (!element || !text) continue;
+      // A textarea is measured below, with the inputs.
+      if (!element || !text || element.closest("textarea")) continue;
       const range = document.createRange();
       range.selectNodeContents(node);
       // A line cut with an ellipsis is seen only as far as its box.
@@ -60,28 +74,33 @@ async function unreadable(page: Page) {
           ? new DOMRect(r.x, r.y, Math.min(r.width, box.right - r.x), r.height)
           : r,
       ).filter((r) => r.width > 2 && r.height > 2);
-      add(element, text, getComputedStyle(element).color, rects);
+      add(element, text, getComputedStyle(element).webkitTextFillColor, rects);
     }
-    for (const input of document.querySelectorAll("input")) {
+    for (const input of document.querySelectorAll<
+      HTMLInputElement | HTMLTextAreaElement
+    >("input, textarea")) {
       const shown = input.value ? undefined : "::placeholder";
       const box = input.getBoundingClientRect();
       // Not to its very end: the field's round corner is there, and no text.
       add(
         input,
         input.value || input.placeholder,
-        getComputedStyle(input, shown).color,
+        getComputedStyle(input, shown).webkitTextFillColor,
         [new DOMRect(box.x, box.y, box.width - 16, box.height)],
       );
     }
-    return found.map((t) => ({
-      ...t,
-      rects: t.rects.map(({ x, y, width, height }) => ({
-        x,
-        y,
-        width,
-        height,
+    return {
+      unmeasured,
+      texts: found.map((t) => ({
+        ...t,
+        rects: t.rects.map(({ x, y, width, height }) => ({
+          x,
+          y,
+          width,
+          height,
+        })),
       })),
-    }));
+    };
   });
   const hidden = await page.addStyleTag({
     content: `[data-probe], [data-probe]::placeholder {
@@ -93,7 +112,7 @@ async function unreadable(page: Page) {
   await hidden.evaluate((style) => {
     (style as Element).remove();
   });
-  return page.evaluate(
+  const measured = await page.evaluate(
     async ({ texts, source }) => {
       const image = new Image();
       image.src = source;
@@ -119,6 +138,14 @@ async function unreadable(page: Page) {
         dot.fillStyle = color;
         dot.fillRect(0, 0, 1, 1);
         const [r = 0, g = 0, b = 0, a = 0] = dot.getImageData(0, 0, 1, 1).data;
+        const outside = rects.some(
+          (rect) =>
+            rect.x < 0 ||
+            rect.y < 0 ||
+            rect.x + rect.width > image.width + 1 ||
+            rect.y + rect.height > image.height + 1,
+        );
+        if (outside) return [`${text}: outside the picture`];
         let worst = 21;
         for (const rect of rects) {
           const { data } = context.getImageData(
@@ -144,7 +171,36 @@ async function unreadable(page: Page) {
     },
     { texts, source: `data:image/png;base64,${picture.toString("base64")}` },
   );
+  return [...unmeasured, ...measured];
 }
+
+test("a text that cannot be measured is not passed over", async ({ page }) => {
+  await looks(page);
+  await page.evaluate(() => {
+    const add = (text: string, style: string) => {
+      const element = document.createElement("p");
+      element.textContent = text;
+      element.style.cssText = style;
+      document.body.append(element);
+    };
+    add("faded", "opacity: 0.5");
+    add("flat", "font-size: 0");
+    add("away", "position: absolute; left: -500px; top: 0");
+    add("filtered", "filter: opacity(0.5)");
+    add("filled", "-webkit-text-fill-color: white; background: white");
+    const area = document.body.appendChild(document.createElement("textarea"));
+    area.value = "typed";
+    area.style.cssText = "color: white; background: white";
+  });
+  expect((await unreadable(page)).sort()).toEqual([
+    "away: outside the picture",
+    "faded: faded by opacity",
+    "filled: 1.00",
+    "filtered: faded by opacity",
+    "flat: has no box",
+    "typed: 1.00",
+  ]);
+});
 
 const PAGES = [
   "",
@@ -235,7 +291,26 @@ test("a tinted row is a pale fill without a shadow", async ({ page }) => {
   await looks(page);
   const row = page.getByText("喜欢").locator("../../..");
   await expect(row).toHaveCSS("box-shadow", "none");
-  await expect(row).not.toHaveCSS("background-color", "rgb(255, 255, 255)");
+  // The section's light end at 40% over the card, its dark end at 50%.
+  await expect(row).toHaveCSS(
+    "background-color",
+    /^color\(srgb 0\.96705\d* 0\.98588\d* 1\)$/,
+  );
+  await expect(row).toHaveCSS(
+    "border-top-color",
+    /^color\(srgb 0\.90588\d* 0\.95098\d* 0\.99019\d*\)$/,
+  );
+});
+
+test("in forced colours the picked chip is marked", async ({ page }) => {
+  await page.emulateMedia({ forcedColors: "active" });
+  await looks(page);
+  const chip = (name: string) =>
+    page.getByRole("button", { name, exact: true });
+  const fill = (name: string) =>
+    chip(name).evaluate((e) => getComputedStyle(e).backgroundColor);
+  await expect(chip("All")).toHaveCSS("forced-color-adjust", "none");
+  expect(await fill("All")).not.toBe(await fill("HSK 1"));
 });
 
 test("a plain disclosure has no box, only a line on top", async ({ page }) => {

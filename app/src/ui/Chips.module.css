@@ -1,0 +1,24 @@
+.chips {
+  display: flex;
+  flex-shrink: 0;
+  gap: 6px;
+}
+
+.chip {
+  composes: pressable from "./shared.module.css";
+  flex-shrink: 0;
+  min-height: var(--tap);
+  min-width: var(--tap);
+  padding: 0 13px;
+  border: 1.5px solid var(--accent-line);
+  border-radius: var(--radius-control);
+  background: var(--card);
+  font-size: 12.5px;
+  font-weight: 600;
+}
+
+.chip[aria-pressed="true"] {
+  border-color: var(--action);
+  background: var(--action);
+  color: var(--card);
+}

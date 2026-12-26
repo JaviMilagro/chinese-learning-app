@@ -14,7 +14,7 @@ const PAGES = [
   { query: "?parts-long", role: "button", name: /不好意思/, stops: 14 },
   { query: "?dialogs", role: "button", name: "Choose a topic", stops: 5 },
   { query: "?fill", role: "button", name: "Start", stops: 4 },
-  { query: "?looks=vocabulary", role: "button", name: "Save", stops: 26 },
+  { query: "?looks=vocabulary", role: "button", name: "Save", stops: 32 },
 ] as const;
 const CONTROLS = "a[href], button, input, select, textarea, [role=tab]";
 

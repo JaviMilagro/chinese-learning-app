@@ -34,7 +34,7 @@
 }
 
 .toggle {
-  composes: pressable from "./vocabulary.module.css";
+  composes: pressable from "../../ui/shared.module.css";
   border-color: var(--line);
   background: var(--card);
 }

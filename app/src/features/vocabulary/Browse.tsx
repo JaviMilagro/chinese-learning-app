@@ -26,8 +26,8 @@ import { SearchField } from "../../ui/SearchField";
 import { StatusTag } from "../../ui/StatusTag";
 import { WordRow } from "../../ui/WordRow";
 import { filterCards, topicsOf } from "./catalog";
-import { Chips } from "./Chips";
-import { useNow } from "./useNow";
+import { Chips } from "../../ui/Chips";
+import { useNow } from "../../ui/useNow";
 import { useWordList } from "./useWordList";
 import styles from "./vocabulary.module.css";
 

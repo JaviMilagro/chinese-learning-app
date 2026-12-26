@@ -34,8 +34,8 @@ import { LearnSummary } from "./LearnSummary";
 import styles from "./learn.module.css";
 import { reviewWords } from "./reviewRound";
 import { savedItems, savedWords, toStudy } from "./savedList";
-import { useLeave } from "./useLeave";
-import { useNow } from "./useNow";
+import { useLeave } from "../../ui/useLeave";
+import { useNow } from "../../ui/useNow";
 import { WithCards } from "./WithCards";
 import { WordCard } from "./WordCard";
 
@@ -233,7 +233,7 @@ function Chosen({
 export function Learn() {
   const level = useProfile()?.hskLevel;
   const [params] = useSearchParams();
-  const leave = useLeave();
+  const leave = useLeave("/vocabulary");
   // Without a word, the daily new words, or the saved deck.
   const id = params.get("word");
   const source = params.get("source");

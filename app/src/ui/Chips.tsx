@@ -1,6 +1,7 @@
-import styles from "./vocabulary.module.css";
+import styles from "./Chips.module.css";
 
-// One choice of a row of filters. The row scrolls sideways (.filters).
+// One choice of a row of filters. The screen says what the row does when it is
+// too long, such as scroll sideways.
 export function Chips({
   label,
   options,
