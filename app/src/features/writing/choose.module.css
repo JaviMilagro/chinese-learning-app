@@ -1,0 +1,242 @@
+/* The launcher's way here: a quiet link between its cards. */
+.link {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: var(--tap);
+  color: var(--accent-text);
+  font-size: 13px;
+  font-weight: 600;
+  text-align: center;
+}
+
+/* The search takes the row, and the buttons go below it when they do not fit. */
+.tools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+/* Large text wraps a long label rather than pushing it off the screen. */
+.tools > button {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.search {
+  flex: 999 1 12em;
+  min-width: 0;
+}
+
+.note,
+.intro {
+  margin: 0;
+  color: var(--secondary-text);
+  font-size: 12.5px;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(5.5em, 100%), 1fr));
+  gap: 8px;
+}
+
+.tile {
+  composes: pressable from "../../ui/shared.module.css";
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  min-width: 0;
+  min-height: 94px;
+  padding: 12px 6px 8px;
+  border: 1.5px solid var(--accent-line);
+  border-radius: var(--radius-medium);
+  background: var(--card);
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+
+.tile[aria-pressed="true"] {
+  border: 2.5px solid var(--action);
+  background: var(--accent-pale);
+}
+
+.char {
+  font-family: var(--font-chinese);
+  font-size: 27px;
+  line-height: 1.1;
+}
+
+.pinyin {
+  color: var(--accent-text);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.meaning {
+  color: var(--secondary-text);
+  font-size: 10.5px;
+}
+
+/* A filled dot for a mistake, a ring for due, a small diamond for mastered. */
+.dot {
+  box-sizing: border-box;
+  width: 9px;
+  height: 9px;
+  border: 2px solid var(--tone-text);
+  border-radius: 50%;
+  background: var(--tone-text);
+}
+
+.dot[data-status="due"] {
+  background: transparent;
+}
+
+.dot[data-status="mastered"] {
+  width: 7px;
+  height: 7px;
+  border-radius: 0;
+  transform: rotate(45deg);
+}
+
+.tile .dot,
+.check {
+  position: absolute;
+  top: 7px;
+  right: 7px;
+}
+
+.group {
+  composes: card from "../../ui/shared.module.css";
+}
+
+section.group {
+  padding: 12px;
+  gap: 9px;
+}
+
+.head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.head h2 {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.hint {
+  color: var(--secondary-text);
+  font-weight: 400;
+}
+
+.all {
+  composes: pressable from "../../ui/shared.module.css";
+  min-height: var(--tap);
+  padding: 0 12px;
+  border: 1.5px solid var(--accent-line);
+  border-radius: var(--radius-control);
+  background: var(--accent-pale);
+  color: var(--accent-text);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.check {
+  fill: none;
+  stroke: var(--action);
+  stroke-width: 2.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* Contrast themes drop backgrounds and keep our other colours: a mark is drawn
+   in theirs, and a picked tile's words take the tile's. */
+@media (forced-colors: active) {
+  .dot {
+    forced-color-adjust: none;
+    border-color: CanvasText;
+    background: CanvasText;
+  }
+
+  .dot[data-status="due"] {
+    background: Canvas;
+  }
+
+  .tile[aria-pressed="true"] span {
+    color: inherit;
+  }
+
+  .check {
+    stroke: HighlightText;
+  }
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.actions > button {
+  flex: 1 1 5em;
+}
+
+.actions > button:last-child {
+  flex: 4 1 12em;
+}
+
+/* A tile reached by keyboard comes to rest above the dock. */
+@media (min-height: 37.5em) {
+  .tile {
+    scroll-margin-bottom: 13rem;
+  }
+}
+
+.option {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  color: var(--secondary-text);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.option > div {
+  flex-wrap: wrap;
+}
+
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  color: var(--secondary-text);
+  font-size: 12px;
+}
+
+.legend li {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.done {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.done > button {
+  flex: 1 1 6em;
+}

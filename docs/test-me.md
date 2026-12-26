@@ -175,7 +175,7 @@ Picks travel across Design Canvas screens via the shared `writeSession` / `readS
 
 ### 4.2 Quick Quiz Results
 
-The screen after the last question, and the hub's **Last quiz**: the level above the title, the score in a ring, how many questions were right, whether that reaches the level's pass line (nothing is said of a level with none), the score of each skill behind **By skill**, and each missed question with its skill and one-line explanation. A missed question is named by its word or character; a word-order question by the sentence in the right order, with its pinyin; any other by its right option. The time taken is not stored, so it is not shown. A missed question that is no longer in the content still counts, and one line says how many are no longer available; the score by skill is then left out.
+The screen after the last question, and the hub's **Last quiz**: the level above the title, the score in a ring, how many questions were right under **Nice work!** (at or above the pass line) or **Round complete**, whether that reaches the level's pass line (nothing is said of a level with none), the score of each skill behind **By skill**, and each missed question with its skill and one-line explanation. A missed question is named by its word or character; a word-order question by the sentence in the right order, with its pinyin; any other by its right option. The time taken is not stored, so it is not shown. A missed question that is no longer in the content still counts, and one line says how many are no longer available; the score by skill is then left out. A retest’s results are headed **Retest results**, and their way on is **Done**.
 
 ---
 
@@ -267,11 +267,11 @@ For Reading shared passages (`kind: "reading_passage"`), `passage` holds `{ hanz
 ### 5.3 Grammar-Point Mastery Tracking (T2)
 
 - Every grammar or sentence item (Quick Quiz `连词成句`, connector gap-fill, separable-verb drills, faulty-sentence spotting, and AI writing grammar notes) stores its official `grammarId` from `data/hsk/2025/grammar.json` (593 entries, e.g. `G2-052`, `G2-056`, `G3-004`, `G3-029`, `G3-060`, `G3-067`, `G4-067`).
-- Grammar IDs stay in data and specs and are **never rendered to the learner** (`docs/simplicity-fix-1.md` rule 1). When a learner misses a grammar or sentence item, its id is queued into `retest_items` (`Retest missed`); the grammar point and explanation come from the item itself. Screens display the Chinese pattern (e.g., `把 sentence`, `或者 vs 还是`, `得 complement`) with a plain pinyin-annotated explanation.
+- Grammar IDs stay in data and specs and are **never rendered to the learner** (`docs/simplicity-fix-1.md` rule 1). A missed grammar or sentence item can be added to `retest_items` (`Retest missed`) with a tap (§5.4); the grammar point and explanation come from the item itself. Screens display the Chinese pattern (e.g., `把 sentence`, `或者 vs 还是`, `得 complement`) with a plain pinyin-annotated explanation.
 
 ### 5.4 Review Routing Contract (T3)
 
-Per [`docs/fix-round-1.md`](fix-round-1.md) §3 and [`docs/srs.md`](srs.md), every missed item routes to one explicit destination — never a vague `"Send to Review"`. Words and characters start as new spaced-repetition items in their section; Retest items are a plain list with no schedule:
+Per [`docs/fix-round-1.md`](fix-round-1.md) §3 and [`docs/srs.md`](srs.md), every missed item has one explicit destination — never a vague `"Send to Review"`. Nothing is sent by itself: the learner taps the item's button, after the answer or on the results, or `Save all missed items` on the results, which sends each to its own destination. Words and characters start as new spaced-repetition items in their section; Retest items are a plain list with no schedule:
 
 | Missed Item Kind | Button Label | Destination |
 | :--- | :--- | :--- |
