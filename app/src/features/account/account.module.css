@@ -182,11 +182,23 @@
   cursor: pointer;
 }
 
-.links {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 4px 14px;
+/* Two small links in one row. The second keeps its place when the words of
+   the first change. */
+.actions {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-self: stretch;
+}
+
+.link[aria-disabled="true"] {
+  color: var(--secondary-text);
+  cursor: default;
+}
+
+.quiet {
+  composes: link;
+  font-weight: 500;
+  color: var(--secondary-text);
 }
 
 .sent {
@@ -257,4 +269,13 @@
   stroke-width: 2;
   stroke-linecap: round;
   stroke-linejoin: round;
+}
+
+/* What is said on that card, no larger than the text over it. */
+.said {
+  font-size: 14px;
+}
+
+.said p {
+  margin: 0;
 }

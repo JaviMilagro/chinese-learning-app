@@ -1,7 +1,6 @@
 // docs/account.md §9, decision 8, and docs/architecture.md, Privacy: what the app
 // says it stores. It must stay true of what the app does.
 
-import { useState } from "react";
 import { transcriptRetentionDays } from "../../lib/config";
 import { Button } from "../../ui/Button";
 import { Sheet } from "../../ui/Sheet";
@@ -55,8 +54,17 @@ export function PrivacySheet({
   );
 }
 
-export function Privacy() {
-  const [open, setOpen] = useState(false);
+// Whether its sheet is open is kept by the screen: the card over it may be
+// replaced while it is being read.
+export function Privacy({
+  open,
+  onOpen,
+  onClose,
+}: {
+  open: boolean;
+  onOpen: () => void;
+  onClose: () => void;
+}) {
   return (
     <>
       {/* The sheet stands beside the small print, not in it. */}
@@ -66,21 +74,13 @@ export function Privacy() {
           type="button"
           className={styles.link}
           aria-haspopup="dialog"
-          onClick={() => {
-            setOpen(true);
-          }}
+          onClick={onOpen}
         >
           Privacy details
         </button>
       </div>
       {open && (
-        <PrivacySheet
-          title="What we store"
-          done="Got it"
-          onClose={() => {
-            setOpen(false);
-          }}
-        />
+        <PrivacySheet title="What we store" done="Got it" onClose={onClose} />
       )}
     </>
   );
