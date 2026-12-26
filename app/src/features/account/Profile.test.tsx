@@ -299,6 +299,10 @@ test("the three credits, each with its licence", async () => {
       "target",
       "_blank",
     );
+  // The packages' notices, a file the build makes.
+  expect(
+    within(sheet).getByRole("link", { name: "Software licences" }),
+  ).toHaveAttribute("href", "/licenses/packages.txt");
   click("Close");
   expect(screen.queryByRole("dialog")).toBeNull();
 });

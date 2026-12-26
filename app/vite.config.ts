@@ -34,22 +34,6 @@ function refuseSecretKey(key: string) {
     );
 }
 
-// The fonts' licence (OFL 1.1) and Hanzi Writer's (MIT) ask for their text with
-// every copy.
-const licencesOf = (plugin: string, packages: string[]): Plugin => ({
-  name: plugin,
-  generateBundle() {
-    for (const name of packages)
-      this.emitFile({
-        type: "asset",
-        fileName: `licenses/${name.replace("/", "-")}.txt`,
-        source: readFileSync(
-          new URL(`./node_modules/${name}/LICENSE`, import.meta.url),
-          "utf8",
-        ),
-      });
-  },
-});
 // Every font package the app depends on.
 const FONTS = Object.keys(
   (
@@ -58,6 +42,54 @@ const FONTS = Object.keys(
     ) as { dependencies: Record<string, string> }
   ).dependencies,
 ).filter((name) => name.startsWith("@fontsource"));
+
+// Shipped without being a module of the code: a font with only its files
+// linked, and the build tools' own helpers.
+const ALSO_SHIPPED = [...FONTS, "vite", "rolldown"];
+
+const noticeOf = (folder: string) => {
+  const { name, version, license } = JSON.parse(
+    readFileSync(join(folder, "package.json"), "utf8"),
+  ) as { name: string; version: string; license: string };
+  const texts = readdirSync(folder)
+    .filter((file) => /^(licen[cs]e|copying|notice)/i.test(file))
+    .sort()
+    .map((file) => {
+      const text = readFileSync(join(folder, file), "utf8");
+      // Vite's goes on with what its own tool is made of, which is not shipped.
+      return text.split("\n# Licenses of bundled dependencies")[0]?.trim();
+    });
+  if (!texts.length) throw new Error(`${name} has no licence file.`);
+  return [`${name} ${version} (${license})`, ...texts].join("\n\n");
+};
+
+// The licences of the bundled packages ask for their notices with every copy.
+// Which packages those are is read from the build itself.
+const licenceNotices = (): Plugin => ({
+  name: "licence-notices",
+  generateBundle(_options, bundle) {
+    const folders = new Map(
+      ALSO_SHIPPED.map((name) => [
+        name,
+        resolve(import.meta.dirname, "node_modules", name),
+      ]),
+    );
+    for (const file of Object.values(bundle))
+      for (const id of file.type === "chunk" ? file.moduleIds : []) {
+        const [, folder, name] =
+          /^(.*\/node_modules\/((?:@[^/]+\/)?[^/]+))\//.exec(id) ?? [];
+        if (folder && name) folders.set(name, folder);
+      }
+    this.emitFile({
+      type: "asset",
+      fileName: "licenses/packages.txt",
+      source: [...folders.keys()]
+        .sort()
+        .map((name) => noticeOf(folders.get(name) ?? ""))
+        .join(`\n\n${"-".repeat(72)}\n\n`),
+    });
+  },
+});
 
 // docs/contracts/content.md, Serving: the clips of assets/audio/ and the
 // pictures of assets/images/ are served by the app's own host, under /audio/ and
@@ -167,8 +199,7 @@ export default defineConfig(({ mode }) => {
   return {
     plugins: [
       react(),
-      licencesOf("font-licences", FONTS),
-      licencesOf("library-licences", ["hanzi-writer"]),
+      licenceNotices(),
       servedFiles("audio", ".mp4"),
       servedFiles("images", ".webp"),
       strokeData(),

@@ -624,16 +624,16 @@ test("quiz: a double tap on Next answers nothing", async ({ page }) => {
   }
 });
 
-// The first words of HSK 1, due long ago.
-const firstWords = () =>
+const hsk1Words = () =>
   JSON.parse(readFileSync("../data/content/words/hsk1.json", "utf8")) as {
     id: string;
     word: string;
     gloss: string;
   }[];
 
+// The first words of HSK 1, due long ago.
 function dueRows(count: number) {
-  return firstWords()
+  return hsk1Words()
     .slice(0, count)
     .map(({ id }) => ({
       ...savedRow(id, 1),
@@ -1087,7 +1087,7 @@ for (const text of ["usual", "doubled"]) {
     const next = page.getByRole("button", { name: /^(Next|See results)/ });
     await expect(options.first()).toBeVisible();
     // Every answer wrong on purpose, so the list is as long as the round.
-    const gloss = new Map(firstWords().map((w) => [w.word, w.gloss]));
+    const gloss = new Map(hsk1Words().map((w) => [w.word, w.gloss]));
     while (await options.first().isVisible()) {
       const word = await page.getByRole("heading", { level: 1 }).innerText();
       const right = page.getByText(String(gloss.get(word)), { exact: true });

@@ -64,7 +64,7 @@ The build writes a service worker (`app/sw/`); the development server has none. 
 
 Never stored or answered by it (clips and images are kept by rules of their own): the word lists above level 3, anything on another host, Supabase included, and a sign-in link or a provider's answer (`/sign-in?...`, or any address with `code` or `error`). It holds nothing of the learner's, so signing out leaves it.
 
-**Strokes** (`lib/strokes`). The build puts the strokes of the characters in `data/content/characters/` into one script of its own, taken from `data/strokes/`, so they are stored with the app and nothing is copied into the repository twice. It ships their licence as `/licenses/strokes-ARPHICPL.txt`. Only those characters can be drawn: for any other, `lib/strokes` rejects. There is no `/strokes/` address.
+**Strokes** (`lib/strokes`). The build puts the strokes of the characters in `data/content/characters/` into one script of its own, taken from `data/strokes/`, so they are stored with the app and nothing is copied into the repository twice. It ships their licence as `/licenses/strokes-ARPHICPL.txt`. The notices of the bundled packages are `/licenses/packages.txt`, which the build makes from the modules of its own code and Credits links to; a package with no licence file stops the build. Only those characters can be drawn: for any other, `lib/strokes` rejects. There is no `/strokes/` address.
 
 **Images.** A file under `assets/images/` is copied to `/images/` (`.webp` only) and is not part of the first download: the worker keeps each one from its first use, and a new version of the app starts over with them only when an image was added, removed or changed.
 

@@ -254,6 +254,18 @@ test("the build carries the strokes' licence, and says what was changed", () => 
   expect(notice).toMatch(/Changed on \d{4}-\d{2}-\d{2}: /);
 });
 
+test("the build carries the notices of the packages in its code", () => {
+  const notices = readFileSync(join(V1, "licenses/packages.txt"), "utf8");
+  for (const name of [
+    "react",
+    "react-dom",
+    "@supabase/supabase-js",
+    "hanzi-writer",
+    "tslib",
+  ])
+    expect(notices).toMatch(new RegExp(`^${name} \\d`, "m"));
+});
+
 test("a newer version waits, and an open tab keeps all its files", async () => {
   // Or an old section file would pass for the newer version's.
   expect(sectionsOf(V1).length).toBeGreaterThan(0);

@@ -30,33 +30,60 @@ const build = (key: string) => {
     });
 };
 
-const licences = (name: string) => {
+// The notices of a build whose code holds these modules.
+const notices = (...moduleIds: string[]) => {
   const { plugins } = build("")() as {
     plugins: { name?: string; generateBundle?: unknown }[];
   };
-  const found = plugins.find((plugin) => plugin.name === name);
+  const found = plugins.find((plugin) => plugin.name === "licence-notices");
   const emitted: { fileName: string; source: string }[] = [];
-  (found?.generateBundle as (this: unknown) => void).call({
-    emitFile: (file: (typeof emitted)[number]) => emitted.push(file),
-  });
-  return emitted;
+  (
+    found?.generateBundle as (
+      this: unknown,
+      options: object,
+      bundle: object,
+    ) => void
+  ).call(
+    { emitFile: (file: (typeof emitted)[number]) => emitted.push(file) },
+    {},
+    { "index.js": { type: "chunk", moduleIds } },
+  );
+  expect(emitted.map((file) => file.fileName)).toEqual([
+    "licenses/packages.txt",
+  ]);
+  return (emitted[0]?.source ?? "").split(`\n\n${"-".repeat(72)}\n\n`);
 };
+const moduleOf = (path: string) =>
+  `${resolve("node_modules").replaceAll("\\", "/")}/${path}`;
 
 // The fonts are under OFL 1.1: its text goes with them (docs/code-standards.md
 // §4 rule 8 names each dependency's licence).
 test("the build carries the licence of every font it serves", () => {
-  const emitted = licences("font-licences");
-  expect(emitted).toHaveLength(4);
-  for (const { source } of emitted)
-    expect(source).toContain("SIL OPEN FONT LICENSE Version 1.1");
+  const fonts = notices().filter((n) => n.startsWith("@fontsource"));
+  expect(fonts).toHaveLength(4);
+  for (const notice of fonts)
+    expect(notice).toContain("SIL OPEN FONT LICENSE Version 1.1");
 });
 
-// MIT: the notice goes with every copy.
-test("the build carries Hanzi Writer's licence", () => {
-  const [emitted] = licences("library-licences");
-  expect(emitted?.fileName).toBe("licenses/hanzi-writer.txt");
-  expect(emitted?.source).toContain("Permission is hereby granted");
-  expect(emitted?.source).toContain("David Chanin");
+// MIT and the like: the notice goes with every copy.
+test("the build carries the licence of every package in its code", () => {
+  const all = notices(
+    moduleOf("hanzi-writer/dist/index.esm.js"),
+    moduleOf("react/cjs/react.production.js"),
+    moduleOf("@supabase/auth-js/dist/index.js"),
+    "\0virtual:strokes",
+    resolve("src/main.tsx").replaceAll("\\", "/"),
+  );
+  const of = (name: string) => all.find((n) => n.startsWith(`${name} `));
+  for (const name of ["hanzi-writer", "react", "@supabase/auth-js"])
+    expect(of(name)).toContain("Permission is hereby granted");
+  expect(of("hanzi-writer")).toContain("David Chanin");
+  // The build tools' own helpers, without what the tools are made of.
+  expect(of("vite")).toContain("VoidZero");
+  expect(of("vite")).not.toContain("Licenses of bundled dependencies");
+  expect(of("rolldown")).toContain("VoidZero");
+  // Four fonts, three packages in the code and the two tools.
+  expect(all).toHaveLength(9);
 });
 
 // docs/architecture.md: no secret is ever in the app.

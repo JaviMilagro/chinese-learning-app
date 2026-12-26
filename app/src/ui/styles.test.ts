@@ -178,7 +178,9 @@ const rules = (css: string) =>
   Array.from(
     css.replace(/\/\*[\s\S]*?\*\//g, "").matchAll(/([^{}]+)\{([^{}]*)\}/g),
     ([, selectors = "", body = ""]) => ({
-      selectors: selectors.split(",").map((selector) => selector.trim()),
+      selectors: selectors
+        .split(",")
+        .map((selector) => selector.trim().replace(/\s+/g, " ")),
       set: declarations(`{${body}}`),
     }),
   );
@@ -196,23 +198,29 @@ const composes = (css: string) =>
     ([, classes = "", from = ""]) => ({ classes: classes.split(/\s+/), from }),
   );
 
-// Every property a class sets, with those of what it composes.
+// Every property a class sets, with those of what it composes. With `rest`,
+// what its rules for `.name h2` and the like set.
 function propertiesOf(
   files: Record<string, string>,
   file: string,
   name: string,
+  rest: string,
 ): string[] {
   const css = files[file] ?? "";
-  return rules(css)
-    .filter(({ selectors }) => selectors.includes(`.${name}`))
-    .flatMap(({ set }) => [
-      ...set.map((d) => d.name).filter((n) => n !== "composes"),
-      ...composed(set).flatMap(({ of }) =>
-        from(css, of).flatMap((path) =>
-          propertiesOf(files, path === "" ? file : join(file, path), of),
-        ),
+  const of = (selector: string) =>
+    rules(css)
+      .filter(({ selectors }) => selectors.includes(selector))
+      .flatMap(({ set }) => set);
+  return [
+    ...of(`.${name}${rest}`)
+      .map((d) => d.name)
+      .filter((n) => n !== "composes"),
+    ...composed(of(`.${name}`)).flatMap(({ of: next }) =>
+      from(css, next).flatMap((path) =>
+        propertiesOf(files, path === "" ? file : join(file, path), next, rest),
       ),
-    ]);
+    ),
+  ];
 }
 // Where a composed class is: another file, or "" for the same one.
 const from = (css: string, name: string) => {
@@ -230,12 +238,15 @@ const sets = (one: string, other: string) =>
     other.startsWith(`${one}-`) &&
     !other.endsWith("radius"));
 
+// `.a` itself, or what starts from it: `.a h2`, `.a > p`, `.a:hover`.
+const startsFrom = (selector: string, taker: string) =>
+  selector === taker ||
+  (selector.startsWith(taker) &&
+    /^[ >+~:[]/.test(selector.slice(taker.length)));
+
 function losingOverrides(files: Record<string, string>) {
   return Object.entries(files).flatMap(([file, css]) =>
     composes(css).flatMap(({ classes, from: path }) => {
-      const theirs = classes.flatMap((name) =>
-        propertiesOf(files, join(file, path), name),
-      );
       // The classes of this file that take them.
       const takers = rules(css)
         .filter(({ set }) =>
@@ -243,17 +254,26 @@ function losingOverrides(files: Record<string, string>) {
         )
         .flatMap(({ selectors }) => selectors);
       return rules(css).flatMap(({ selectors, set }) =>
-        selectors
-          .filter((selector) => takers.includes(selector))
-          .flatMap((selector) =>
-            set
-              .filter(
-                ({ name }) =>
-                  name !== "composes" &&
-                  theirs.some((t) => sets(name, t) || sets(t, name)),
-              )
-              .map(({ name }) => `${file} ${selector} ${name}`),
-          ),
+        selectors.flatMap((selector) => {
+          const taker = takers.find((t) => startsFrom(selector, t));
+          if (taker === undefined) return [];
+          // Their rule of the same shape is as strong as this one.
+          const theirs = classes.flatMap((name) =>
+            propertiesOf(
+              files,
+              join(file, path),
+              name,
+              selector.slice(taker.length),
+            ),
+          );
+          return set
+            .filter(
+              ({ name }) =>
+                name !== "composes" &&
+                theirs.some((t) => sets(name, t) || sets(t, name)),
+            )
+            .map(({ name }) => `${file} ${selector} ${name}`);
+        }),
       );
     }),
   );
@@ -275,6 +295,28 @@ test("such an override is found, and a stronger one passes", () => {
     }`,
   };
   expect(losingOverrides(files)).toEqual(["features/a.css .a padding-top"]);
+});
+
+test("so is one in a rule for what is inside", () => {
+  const files = {
+    "ui/shared.css": ".card {\n  gap: 0;\n}\n.card h2 {\n  margin: 0;\n}",
+    "features/a.css": `.a {
+      composes: card from "../ui/shared.css";
+    }
+    .a   h2 {
+      margin-top: 4px;
+    }
+    div.a h2 {
+      margin: 0;
+    }
+    .a p {
+      margin: 0;
+    }
+    .ab h2 {
+      margin: 0;
+    }`,
+  };
+  expect(losingOverrides(files)).toEqual(["features/a.css .a h2 margin-top"]);
 });
 
 test("every section writes the same properties", () => {
