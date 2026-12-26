@@ -3,7 +3,13 @@
 
 import { expect, test, type Page } from "@playwright/test";
 
-const SECTIONS = ["writing", "vocabulary", "listening", "testme"] as const;
+const SECTIONS = [
+  "writing",
+  "vocabulary",
+  "listening",
+  "testme",
+  "account",
+] as const;
 
 async function open(page: Page, query: string) {
   await page.goto(`/showcase.html${query}`);
