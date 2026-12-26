@@ -40,7 +40,7 @@ export const newAttempt = (row: ReviewItem | null, now: Date): Attempt => ({
 });
 
 // A skipped question is a missed one.
-const missedOf = (clip: Clip, picks: Attempt["picks"]) =>
+export const missedOf = (clip: Clip, picks: Attempt["picks"]) =>
   clip.questions.filter(
     (question, i) => picks[i] !== undefined && picks[i] !== question.correct,
   );

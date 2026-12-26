@@ -1,0 +1,127 @@
+/* As in questions.module.css, an element in a selector wins over what is
+   composed. */
+
+.card {
+  composes: card from "../../ui/EmptyState.module.css";
+}
+
+section.card {
+  gap: 6px;
+  padding: 16px;
+}
+
+.card p {
+  margin: 0;
+}
+
+.score {
+  font-size: 13px;
+  color: var(--secondary-text);
+}
+
+.score strong {
+  font-family: var(--font-title);
+  font-size: 28px;
+  color: var(--accent-text);
+}
+
+.title {
+  margin: 0;
+  font-family: var(--font-title);
+  font-size: 20px;
+  font-weight: 600;
+}
+
+.quiet {
+  margin: 0;
+  font-size: 12.5px;
+  color: var(--secondary-text);
+}
+
+.badge {
+  composes: tone from "../../ui/Tag.module.css";
+}
+
+p.badge {
+  font-size: 12px;
+}
+
+.due {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--accent-text);
+}
+
+.tools,
+.filter {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.tools {
+  justify-content: space-between;
+}
+
+.chip {
+  composes: pressable from "../../ui/shared.module.css";
+  min-width: var(--tap);
+  min-height: var(--tap);
+  padding: 0 14px;
+  border: 1.5px solid var(--accent-line);
+  border-radius: var(--radius-control);
+  background: var(--card);
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--secondary-text);
+}
+
+.chip[aria-pressed="true"],
+.chip[aria-expanded="true"] {
+  border-color: var(--accent);
+  background: var(--accent-tint);
+  color: var(--accent-text);
+}
+
+.lines {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.lines > li:not([data-marked], [aria-current="true"]) {
+  background: var(--card);
+}
+
+.replay {
+  composes: iconButton from "../../ui/shared.module.css";
+  composes: pressable from "../../ui/shared.module.css";
+}
+
+button.replay {
+  border-radius: 50%;
+  background: var(--accent-tint);
+}
+
+.replay svg {
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: var(--accent-text);
+  stroke-width: 2;
+  stroke-linejoin: round;
+}
+
+.why {
+  margin-top: 4px;
+  font-size: 12px;
+  line-height: 1.4;
+  color: var(--secondary-text);
+}
+
+.why strong {
+  color: var(--accent-text);
+}

@@ -3,7 +3,7 @@
 import { act, fireEvent, screen, within } from "@testing-library/react";
 import { beforeEach, expect, test, vi } from "vitest";
 import * as audio from "../../lib/audio";
-import { fakeMedia } from "../../lib/test-media";
+import { button, fakeMedia, tap } from "../../lib/test-media";
 import { clipById, recordingsOf } from "./clips";
 import { completed, open } from "./testing";
 
@@ -18,13 +18,6 @@ beforeEach(() => {
   });
 });
 
-const button = (name: string) => screen.getByRole("button", { name });
-const tap = async (name: string) => {
-  await act(async () => {
-    fireEvent.click(button(name));
-    await Promise.resolve();
-  });
-};
 const lines = () => screen.queryAllByRole("listitem");
 const clip = async (id: string, level = 1) => {
   await open(level, `/listening/clip?clip=${id}`);

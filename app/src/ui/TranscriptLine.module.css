@@ -13,6 +13,17 @@
   background: var(--accent-pale);
 }
 
+.line[data-marked] {
+  border-color: var(--accent-edge);
+  background: var(--accent-wash);
+}
+
+.mark {
+  border-bottom: 2px solid currentcolor;
+  background: var(--accent-tint);
+  color: inherit;
+}
+
 .speaker {
   display: flex;
   flex-shrink: 0;
@@ -40,6 +51,7 @@
 
 .text {
   display: flex;
+  flex: 1;
   flex-direction: column;
   gap: 3px;
   min-width: 0;
