@@ -14,24 +14,38 @@ const SESSION = JSON.stringify({
   user: { id: USER },
 });
 
-// Signs the context in as `name`, at HSK 2.
-export async function signedIn(context: BrowserContext, name = "Ana") {
+// The rows the learner has, by table, as the database names their columns.
+export type Rows = Partial<
+  Record<"review_items" | "retest_items" | "test_results", object[]>
+>;
+
+// Signs the context in as `name`, at HSK 2. A write to a table is answered as
+// stored; it does not change what is read afterwards.
+export async function signedIn(
+  context: BrowserContext,
+  name = "Ana",
+  rows: Rows = {},
+) {
   await context.addInitScript((session) => {
     localStorage.setItem("chinese-learning-app.auth", session);
   }, SESSION);
-  await context.route("https://supabase.test/**", (route) =>
-    route.fulfill({
-      json: route.request().url().includes("/profiles")
-        ? [
-            {
-              user_id: USER,
-              display_name: name,
-              hsk_level: 2,
-              highest_unlocked_level: 3,
-              onboarded: true,
-            },
-          ]
-        : [],
-    }),
-  );
+  const profile = {
+    user_id: USER,
+    display_name: name,
+    hsk_level: 2,
+    highest_unlocked_level: 3,
+    onboarded: true,
+  };
+  await context.route("https://supabase.test/**", (route) => {
+    const { pathname, searchParams } = new URL(route.request().url());
+    const table = pathname.split("/rest/v1/")[1] ?? "";
+    if (table === "profiles") return route.fulfill({ json: [profile] });
+    if (route.request().method() !== "GET") return route.fulfill({ json: [] });
+    const all = (rows[table as keyof Rows] ?? []) as { mode?: string }[];
+    // The results are asked for one mode at a time.
+    const mode = searchParams.get("mode")?.replace("eq.", "");
+    return route.fulfill({
+      json: mode ? all.filter((row) => row.mode === mode) : all,
+    });
+  });
 }

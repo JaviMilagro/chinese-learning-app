@@ -12,6 +12,7 @@ import {
   type ReviewRow,
   type UpdateRow,
 } from "./rows";
+import type { ResultRow, RetestRow } from "./results";
 import { SESSION_KEY, type Client } from "./supabase";
 
 const encode = (value: object) =>
@@ -94,6 +95,8 @@ interface Call {
 export function fakeSupabase() {
   const profiles = new Map<string, ProfileRow>();
   const items = new Map<string, Map<string, ReviewRow>>();
+  const retests = new Map<string, Map<string, RetestRow>>();
+  const results = new Map<string, Map<string, ResultRow>>();
   methods.clear();
   metadata.clear();
   const calls: Call[] = [];
@@ -124,11 +127,18 @@ export function fakeSupabase() {
     linkHeld: null as Promise<void> | null,
   };
 
-  const itemsOf = (userId: string) => {
-    const found = items.get(userId) ?? new Map<string, ReviewRow>();
-    items.set(userId, found);
+  const ownIn = <T>(table: Map<string, Map<string, T>>, userId: string) => {
+    const found = table.get(userId) ?? new Map<string, T>();
+    table.set(userId, found);
     return found;
   };
+  const itemsOf = (userId: string) => ownIn(items, userId);
+  const retestsOf = (userId: string) => ownIn(retests, userId);
+  const resultsOf = (userId: string) => ownIn(results, userId);
+  // When the database stores a row, one a minute, so that order is told.
+  let minute = 0;
+  const now = () =>
+    `2026-03-01T00:${String(minute++).padStart(2, "0")}:00+00:00`;
   const blank: ReviewRow = {
     kind: "word",
     item_key: "",
@@ -290,6 +300,75 @@ export function fakeSupabase() {
     return saveItems(userId, args);
   };
 
+  // retest_items and test_results. An insert of a row that is there stops,
+  // unless it asks to leave that row alone.
+  const insert = <T>(
+    table: Map<string, T>,
+    rows: T[],
+    keyIn: (row: T) => string,
+    ignore: boolean,
+  ) => {
+    const added: T[] = [];
+    for (const row of rows) {
+      const key = keyIn(row);
+      if (table.has(key)) {
+        if (ignore) continue;
+        return failure("23505", "duplicate key value", 409);
+      }
+      table.set(key, row);
+      added.push(row);
+    }
+    return Response.json(added, { status: 201 });
+  };
+
+  const writeRows = (
+    userId: string,
+    request: Request,
+    url: URL,
+    body: unknown,
+  ) => {
+    const table = url.pathname.split("/").pop();
+    const ignore = !!request.headers
+      .get("prefer")
+      ?.includes("resolution=ignore-duplicates");
+    // A delete has no body.
+    const rows = (body === null ? [] : [body].flat()) as Record<
+      string,
+      unknown
+    >[];
+    if (rows.some((row) => "user_id" in row && row.user_id !== userId))
+      return failure("42501", "row-level security", 403);
+    if (table === "retest_items" && request.method === "DELETE") {
+      const id = url.searchParams.get("item_id")?.replace(/^eq\./, "") ?? "";
+      const own = url.searchParams.get("user_id") === `eq.${userId}`;
+      const had = own && retestsOf(userId).delete(id);
+      return Response.json(had ? [{ item_id: id }] : []);
+    }
+    if (request.method !== "POST") return failure("42501", "not allowed", 403);
+    if (table === "retest_items")
+      return insert(
+        retestsOf(userId),
+        (rows as unknown as RetestRow[]).map((row) => ({
+          ...row,
+          added_at: now(),
+        })),
+        (row) => row.item_id,
+        ignore,
+      );
+    // The client writes quiz results only.
+    if (rows.some((row) => row.mode !== "quiz"))
+      return failure("42501", "row-level security", 403);
+    const made = rows as unknown as ResultRow[];
+    if (made.some((r) => r.total_items < 1 || r.correct_items > r.total_items))
+      return failure("23514", "violates check constraint");
+    return insert(
+      resultsOf(userId),
+      made.map((row) => ({ ...row, created_at: now() })),
+      (row) => row.id,
+      ignore,
+    );
+  };
+
   const select = (userId: string, url: URL) => {
     const wanted = (column: string) =>
       url.searchParams
@@ -303,6 +382,17 @@ export function fakeSupabase() {
       return wanted("id")?.includes(userId) && profile ? [profile] : [];
     }
     if (!wanted("user_id")?.includes(userId)) return [];
+    const from = Number(url.searchParams.get("offset") ?? 0);
+    const size = Number(url.searchParams.get("limit") ?? 1000);
+    const page = <T>(all: T[]) => all.slice(from, from + Math.min(size, 1000));
+    if (url.pathname.endsWith("/retest_items"))
+      return page([...retestsOf(userId).values()]);
+    if (url.pathname.endsWith("/test_results"))
+      return page(
+        [...resultsOf(userId).values()]
+          .filter((r) => wanted("mode")?.includes(r.mode))
+          .sort((a, b) => b.created_at.localeCompare(a.created_at)),
+      );
     const kinds = wanted("kind");
     const keys = wanted("item_key");
     const found = [...itemsOf(userId).values()]
@@ -311,9 +401,7 @@ export function fakeSupabase() {
       .sort((a, b) =>
         `${a.kind} ${a.item_key}`.localeCompare(`${b.kind} ${b.item_key}`),
       );
-    const from = Number(url.searchParams.get("offset") ?? 0);
-    const size = Number(url.searchParams.get("limit") ?? 1000);
-    return found.slice(from, from + Math.min(size, 1000));
+    return page(found);
   };
 
   const answer = async (request: Request): Promise<Response> => {
@@ -389,6 +477,11 @@ export function fakeSupabase() {
     });
     const fn = url.pathname.split("/rpc/")[1];
     if (fn) return rpc(userId, fn, body);
+    if (
+      request.method !== "GET" &&
+      /\/(retest_items|test_results)$/.test(url.pathname)
+    )
+      return writeRows(userId, request, url, body);
     // A table the client may not write, answered as if it could.
     if (request.method !== "GET" && !url.pathname.endsWith("/profiles"))
       return Response.json([]);
@@ -410,6 +503,8 @@ export function fakeSupabase() {
   return {
     profiles,
     items: itemsOf,
+    retests: retestsOf,
+    results: resultsOf,
     metadata,
     calls,
     emails,
