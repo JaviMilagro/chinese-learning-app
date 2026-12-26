@@ -18,6 +18,16 @@ const option = (name: RegExp) =>
 const heading = () => screen.findByRole("heading", { level: 1 });
 const main = () => document.body.textContent;
 
+// The screen takes the focus once it is up. A tap before that, which only a
+// test is quick enough for, would have the focus taken back from it.
+const arrived = async () => {
+  const title = await heading();
+  await vi.waitFor(() => {
+    expect(title).toHaveFocus();
+  });
+  return title;
+};
+
 test("a listening question has both speeds, and its words come after", async () => {
   const ahead = vi.spyOn(audio, "prefetchClips");
   await open(1, quiz(GAP, HEARD));
@@ -97,7 +107,7 @@ test("a reload goes on where it was", async () => {
 test("the next question is read out, from the top of the screen", async () => {
   const top = vi.spyOn(window, "scrollTo").mockImplementation(() => undefined);
   await open(1, quiz(GAP, TEXT));
-  expect(await heading()).toHaveFocus();
+  await arrived();
   fireEvent.click(option(/本/));
   await click("Next question");
   await vi.waitFor(() => {
@@ -207,6 +217,7 @@ const inPool = (word: string) =>
 
 test("the focus stays with the words as they move, and then goes on", async () => {
   await open(1, quiz(ORDER));
+  await arrived();
   const pool = await screen.findByRole("group", { name: "Words" });
   const tiles = within(pool).getAllByRole("button");
   const sentence = screen.getByRole("group", { name: "Your sentence" });
@@ -241,6 +252,7 @@ test("the focus stays with the words as they move, and then goes on", async () =
 
 test("the next word after one in the middle is the one after it", async () => {
   await open(1, quiz(ORDER));
+  await arrived();
   const pool = await screen.findByRole("group", { name: "Words" });
   const tiles = within(pool).getAllByRole("button");
   fireEvent.click(tiles[1] ?? pool);
@@ -292,10 +304,7 @@ test("a skipped order was not wrong, and is read as Chinese", async () => {
 
 test("answering an option leaves the focus where it was", async () => {
   await open(1, quiz(GAP));
-  const title = await heading();
-  await vi.waitFor(() => {
-    expect(title).toHaveFocus();
-  });
+  const title = await arrived();
   // As Safari leaves it after a tap: on nothing.
   title.blur();
   fireEvent.click(option(/本/));
