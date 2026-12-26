@@ -1,9 +1,19 @@
 // @vitest-environment node
-import { mkdtempSync, readdirSync, rmSync } from "node:fs";
+import { cpSync, existsSync, mkdtempSync, readdirSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { join, relative } from "node:path";
+import { join, relative, resolve } from "node:path";
 import { afterEach, expect, test, vi } from "vitest";
 import config from "../vite.config";
+
+// As they are, unless a test says otherwise.
+vi.mock("node:fs", async (original) => {
+  const fs = await original<typeof import("node:fs")>();
+  return {
+    ...fs,
+    cpSync: vi.fn(fs.cpSync),
+    existsSync: vi.fn(fs.existsSync),
+  };
+});
 
 afterEach(() => {
   vi.unstubAllEnvs();
@@ -81,3 +91,68 @@ test("the build copies the clips, and nothing else, to audio/", () => {
   }
   // It copies every clip: slow on a busy computer.
 }, 60_000);
+
+type Served = {
+  name?: string;
+  configResolved?: (config: object) => void;
+  writeBundle?: () => void;
+  configureServer?: (server: object) => void;
+};
+const served = (folder: string) =>
+  (build("")() as { plugins: Served[] }).plugins.find(
+    (plugin) => plugin.name === `${folder}-files`,
+  );
+
+// No picture is made yet, so the copy is watched and not made.
+test("the build copies the pictures, and only .webp, to images/", () => {
+  const found = served("images");
+  found?.configResolved?.({ root: "root", build: { outDir: "dist" } });
+  vi.mocked(existsSync).mockReturnValueOnce(true);
+  vi.mocked(cpSync).mockImplementationOnce(() => undefined);
+  found?.writeBundle?.();
+  const [from, to, options] = vi.mocked(cpSync).mock.lastCall ?? [];
+  expect(from).toBe(resolve("../assets/images"));
+  expect(to).toBe(resolve("root/dist/images"));
+  const taken = (file: string) => options?.filter?.(file, "");
+  // A folder is gone into; any other file is left.
+  expect(["a.webp", "package.json", "src"].map(taken)).toEqual([
+    true,
+    false,
+    true,
+  ]);
+});
+
+test.each(["audio", "images"])(
+  "the development server reads only /%s/ from assets",
+  (folder) => {
+    let rewrite: (request: { url: string }) => void = (request) => {
+      expect.fail(request.url);
+    };
+    served(folder)?.configureServer?.({
+      middlewares: {
+        use: (
+          handler: (r: { url: string }, s: null, next: () => void) => void,
+        ) => {
+          rewrite = (request) => {
+            handler(request, null, () => undefined);
+          };
+        },
+      },
+    });
+    const asked = (url: string) => {
+      const request = { url };
+      rewrite(request);
+      return request.url;
+    };
+    expect(asked(`/${folder}/a/b`)).toMatch(
+      new RegExp(`^/@fs/.*/assets/${folder}/a/b$`),
+    );
+    // A source file in a folder of that name, and a picture or clip that a
+    // screen imports from assets/.
+    for (const other of [
+      `/src/zz/${folder}/a.ts`,
+      `/@fs/C:/repo/assets/${folder}/a.webp`,
+    ])
+      expect(asked(other)).toBe(other);
+  },
+);
