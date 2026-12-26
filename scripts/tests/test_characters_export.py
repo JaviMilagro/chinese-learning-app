@@ -158,6 +158,14 @@ def test_a_word_card_recording_must_read_the_character_the_same() -> None:
     assert words.audio_of_char("还", "hài") is None
 
 
+def test_a_word_card_without_a_recording_gives_the_character_none() -> None:
+    words = C.Words()
+    card = next(card for card in words.cards if card["word"] == "还" and card["pinyin"] == "hái")
+    card["audio"] = {**card["audio"], "word": None}
+    words.traced.pop("还", None)
+    assert words.audio_of_char("还", "hái") is None
+
+
 def test_the_export_stops_on_a_released_id_that_is_gone(
     monkeypatch: pytest.MonkeyPatch, tmp_path: Path, capsys: pytest.CaptureFixture[str]
 ) -> None:

@@ -297,7 +297,7 @@ All audio is produced from the product owner's **ElevenLabs** account. No audio 
 
 Every line below **is recorded** (`assets/audio/README.md`, round 9). In `app/` the audio comes from the full catalogue instead (§7a).
 
-All 57 spoken isolated words (including every HSK 1, HSK 2, HSK 3 Learn, Review, Browse, Saved, and Quiz answer word) and all 10 HSK 3 Learn/Review example sentences already have recorded clips wired in `VOCAB_AUDIO_SRC` (`scripts/units/vocabulary.js`). The 15 extra HSK 3 Browse-only words display their example sentence without a sentence `Listen` button in the prototype (keeping their recorded word `Listen` and `0.75× Slow` audio) to stay within the 300-character prototype recording budget. The 30 lines, verbatim:
+All 57 spoken isolated words (including every HSK 1, HSK 2, HSK 3 Learn, Review, Browse, Saved, and Quiz answer word) and all 10 HSK 3 Learn/Review example sentences already have recorded clips wired in `VOCAB_AUDIO_SRC` (`scripts/units/vocabulary.js`), except 做, 哪, 中, 书 and 花: their clips said another word or tone, and they have none until recorded again. The 15 extra HSK 3 Browse-only words display their example sentence without a sentence `Listen` button in the prototype (keeping their recorded word `Listen` and `0.75× Slow` audio) to stay within the 300-character prototype recording budget. The 30 lines, verbatim:
 
 | Exact Text to Record | Voice | Screen(s) That Play It | Chinese Characters |
 |---|---|---|---:|
