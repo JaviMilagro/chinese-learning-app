@@ -1,26 +1,29 @@
-// Removing the account (docs/account.md §3.4 and §8), and telling the sign-in
-// screen that it happened.
+// Removing the account (docs/account.md §3.4 and §8).
 
-import { api } from "../../data/api";
+import { api, ApiError } from "../../data/api";
 import { signOut } from "../../data/account";
-import { currentUserId } from "../../data/learner";
-
-// Kept for this tab only, and holds nothing of the learner's.
-const DELETED = "chinese-learning-app.account-deleted";
+import {
+  currentUserId,
+  noteDeletionAsked,
+  noteDeletionUnanswered,
+  sayFarewell,
+  wipeLearner,
+} from "../../data/learner";
 
 export async function deleteAccount(): Promise<void> {
   const asked = currentUserId();
-  await api.deleteAccount();
-  // Only the account that was asked about: another may have signed in meanwhile.
+  if (asked === null) throw new ApiError("not_signed_in");
+  noteDeletionAsked(asked);
+  try {
+    await api.deleteAccount();
+  } catch (error) {
+    noteDeletionUnanswered(asked);
+    throw error;
+  }
+  // Another may have signed in meanwhile: they stay, and are told nothing.
   const now = currentUserId();
-  if (now !== null && now !== asked) return;
-  sessionStorage.setItem(DELETED, "1");
-  // Removes what the device kept.
-  await signOut();
+  if (now === null || now === asked) sayFarewell("deleted");
+  // Removes what the device kept of the account asked about, and nothing else.
+  if (now === asked) await signOut();
+  else await wipeLearner(asked);
 }
-
-export const wasDeleted = () => sessionStorage.getItem(DELETED) !== null;
-
-export const forgetDeletion = () => {
-  sessionStorage.removeItem(DELETED);
-};

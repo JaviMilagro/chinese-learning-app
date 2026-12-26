@@ -6,6 +6,7 @@ import { ApiError } from "../../data/api";
 import { ConfirmDialog } from "../../ui/ConfirmDialog";
 import { useMessage } from "../../ui/focus";
 import { deleteAccount } from "./deletion";
+import { useHeldBack } from "./useHeldBack";
 import styles from "./profile.module.css";
 import { useOnline } from "./useOnline";
 
@@ -23,6 +24,8 @@ export function DeleteDialog({ onClose }: { onClose: () => void }) {
   const [busy, setBusy] = useState(false);
   const [tried, setTried] = useState(false);
   const [message, say] = useMessage();
+  // Back does what Cancel does (docs/account.md §8), which is off meanwhile.
+  useHeldBack(busy);
 
   async function remove() {
     setBusy(true);
@@ -39,11 +42,23 @@ export function DeleteDialog({ onClose }: { onClose: () => void }) {
 
   return (
     <ConfirmDialog
-      title="Delete your account?"
+      title={
+        <span className={styles.asking}>
+          <span aria-hidden="true" className={styles.triangle}>
+            <svg viewBox="0 0 24 24">
+              <path d="M12 9v4M12 17h.01" />
+              <path d="M10.3 3.6L1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.6a2 2 0 0 0-3.4 0z" />
+            </svg>
+          </span>
+          Delete your account?
+        </span>
+      }
       confirmLabel={tried ? "Retry" : "Delete forever"}
       danger
       busy={busy}
-      confirmDisabled={typed.trim().toUpperCase() !== WORD || !online}
+      confirmDisabled={
+        typed.normalize("NFKC").trim().toUpperCase() !== WORD || !online
+      }
       onConfirm={() => void remove()}
       onCancel={onClose}
     >
@@ -62,7 +77,7 @@ export function DeleteDialog({ onClose }: { onClose: () => void }) {
         {message}
         <label className={styles.field}>
           <span>
-            Type <strong className={styles.warning}>{WORD}</strong> to confirm
+            Type <strong className={styles.word}>{WORD}</strong> to confirm
           </span>
           <input
             className={styles.input}

@@ -56,3 +56,20 @@ test("a deleted account leaves nothing on the device, and sign-in says so", asyn
     ),
   ).toEqual([]);
 });
+
+// A phone on its side with large text: between a fixed title and fixed buttons
+// a line or so would be left.
+test("on a low screen the whole dialog scrolls", async ({ page }) => {
+  await page.setViewportSize({ width: 667, height: 375 });
+  await signedIn(page.context(), "Maya");
+  await page.goto("/profile");
+  await page.getByRole("button", { name: "Delete account" }).click();
+  const dialog = page.getByRole("dialog", { name: "Delete your account?" });
+  await scaleText(page, 2);
+  await fits(page);
+  expect(
+    await dialog
+      .locator("[data-scroller]")
+      .evaluate((element) => element.scrollHeight - element.clientHeight),
+  ).toBeLessThanOrEqual(0);
+});

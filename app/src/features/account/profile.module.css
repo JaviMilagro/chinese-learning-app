@@ -282,3 +282,37 @@
   font-weight: 600;
   color: var(--danger);
 }
+
+/* The dialog's title, with its triangle beside it (design/Profile). */
+.asking {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.triangle {
+  display: grid;
+  flex: none;
+  width: 44px;
+  height: 44px;
+  place-items: center;
+  border-radius: var(--radius-card);
+  background: color-mix(in srgb, var(--danger) 12%, var(--card));
+  color: var(--danger);
+}
+
+.triangle svg {
+  width: 22px;
+  height: 22px;
+  fill: none;
+  stroke: currentcolor;
+  stroke-width: 2.1;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* The word to be typed, letter for letter. */
+.word {
+  font-family: ui-monospace, monospace;
+  color: var(--danger);
+}

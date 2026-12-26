@@ -28,6 +28,38 @@ async function wipe(id: string) {
   localStorage.setItem(WIPE_KEY, JSON.stringify(left));
 }
 
+// Whose account was asked to be deleted, with no word back yet: "asking" while
+// the request is on its way, "lost" once its answer was not had. A session that
+// ends then has most likely lost its account, so the device's copy goes.
+const ASKED_KEY = "chinese-learning-app.deletion-asked";
+const asked = () =>
+  JSON.parse(localStorage.getItem(ASKED_KEY) ?? "{}") as Partial<
+    Record<string, "asking" | "lost">
+  >;
+function note(id: string, state: "asking" | "lost" | null) {
+  const others = Object.entries(asked()).filter(([other]) => other !== id);
+  const all = Object.fromEntries(state ? [...others, [id, state]] : others);
+  if (Object.keys(all).length === 0) localStorage.removeItem(ASKED_KEY);
+  else localStorage.setItem(ASKED_KEY, JSON.stringify(all));
+}
+
+// What became of an account, for the sign-in screen to say once. It is this
+// tab's alone, and holds nothing of the learner's.
+export type Farewell = "deleted" | "unconfirmed";
+const FAREWELL_KEY = "chinese-learning-app.farewell";
+const hearing = new Set<() => void>();
+export function sayFarewell(farewell: Farewell | null) {
+  if (farewell) sessionStorage.setItem(FAREWELL_KEY, farewell);
+  else sessionStorage.removeItem(FAREWELL_KEY);
+  for (const listener of hearing) listener();
+}
+export const currentFarewell = () =>
+  sessionStorage.getItem(FAREWELL_KEY) as Farewell | null;
+export function subscribeFarewell(listener: () => void): () => void {
+  hearing.add(listener);
+  return () => hearing.delete(listener);
+}
+
 function show(next: View) {
   view = next;
   for (const listener of listeners) listener();
@@ -44,7 +76,15 @@ async function start(client: Client, id: string) {
   };
   // Closing the outbox makes a reload that is under way fail; nothing is lost.
   const quietly = (work: Promise<void>) => void work.catch(() => undefined);
-  const reread = () => outbox.replace((signal) => readAll(client, id, signal));
+  const reread = () =>
+    outbox.replace(async (signal) => {
+      // Only a read begun after the answer was lost says anything of it.
+      const unanswered = asked()[id] === "lost";
+      const saved = await readAll(client, id, signal);
+      // The account is still there.
+      if (unanswered && saved.profile) note(id, null);
+      return saved;
+    });
   const refresh = () => {
     quietly(reread());
     void outbox.flush();
@@ -57,7 +97,12 @@ async function start(client: Client, id: string) {
   // Aborting releases the listener, however late the close comes.
   const listening = new AbortController();
   addEventListener("online", refresh, { signal: listening.signal });
-  await reload();
+  try {
+    await reload();
+  } catch (error) {
+    // Closed or wiped while it was still opening.
+    if (!outbox.closed) throw error;
+  }
   refresh();
   return {
     outbox,
@@ -94,6 +139,8 @@ function follow(next: string | null) {
   void learner?.then((l) => {
     l.close();
   });
+  // Whoever signs in is not told what became of somebody else's account.
+  if (next !== null) sayFarewell(null);
   userId = next;
   learner = next === null ? null : start(currentClient(), next);
   show(EMPTY_VIEW);
@@ -109,8 +156,19 @@ export function followSession(followed: Client): () => void {
   // perhaps, is still kept, so the learner carries on and their writes wait for
   // a token. Signing out removes it.
   const look = () => {
-    follow(storedUserId());
+    const stored = storedUserId();
+    follow(stored);
+    // A session that ended with a deletion unanswered: signing out takes the
+    // note away first, so this one was refused.
+    if (stored !== null) return;
+    for (const id of Object.keys(asked())) {
+      sayFarewell("unconfirmed");
+      void wipeLearner(id);
+    }
   };
+  // One left "asking" by an app that was closed will not be answered.
+  for (const [id, state] of Object.entries(asked()))
+    if (state === "asking") note(id, "lost");
   // At once, so that the app opens offline without waiting for the session.
   look();
   // The callback must not await Supabase, which would deadlock.
@@ -134,13 +192,27 @@ export function followSession(followed: Client): () => void {
 // Ends the session on this device and removes what it kept, waiting for nothing
 // but the device itself.
 export async function forgetLearner(): Promise<void> {
-  const id = userId;
-  if (id === null) return;
+  if (userId !== null) await wipeLearner(userId);
+}
+
+// The same for one learner, signed in or not: nobody else is signed out.
+export async function wipeLearner(id: string): Promise<void> {
   localStorage.setItem(WIPE_KEY, JSON.stringify([...toWipe(), id]));
-  localStorage.removeItem(SESSION_KEY);
-  follow(null);
-  // The learner is signed out either way: a wipe that fails is tried again.
+  note(id, null);
+  if (storedUserId() === id) localStorage.removeItem(SESSION_KEY);
+  if (userId === id) follow(null);
+  // Signed out either way: a wipe that fails is tried again.
   await wipe(id).catch(() => undefined);
+}
+
+// Noted before the server is asked to delete, so that it outlives the app.
+export function noteDeletionAsked(id: string) {
+  note(id, "asking");
+}
+
+export function noteDeletionUnanswered(id: string) {
+  // Not for one already wiped.
+  if (userId === id || asked()[id]) note(id, "lost");
 }
 
 // The client of the session being followed: there is one for the whole app.

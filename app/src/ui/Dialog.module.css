@@ -66,6 +66,15 @@
   overscroll-behavior: contain;
 }
 
+/* A card with something to type, on a screen so low that between a fixed head
+   and foot a line or so would be left: they scroll with the text. */
+@media (max-height: 30em) {
+  .card > .body:has(input) {
+    flex-shrink: 0;
+    overflow-y: visible;
+  }
+}
+
 /* Room for a list that opens inside. */
 .sheet > .body:has([data-popup]) {
   min-height: min(250px, 45dvh);

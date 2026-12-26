@@ -6,6 +6,7 @@ import {
   type ReactNode,
   type Ref,
   type SubmitEvent,
+  useSyncExternalStore,
 } from "react";
 import { Link, Navigate, useNavigate } from "react-router";
 import {
@@ -15,13 +16,18 @@ import {
   signInWithGoogle,
 } from "../../data/account";
 import { useUserId } from "../../data/functions";
+import {
+  currentFarewell,
+  sayFarewell,
+  subscribeFarewell,
+  type Farewell,
+} from "../../data/learner";
 import { useCountdown } from "../../lib/countdown";
 import { statusTone, toneVariables } from "../../lib/theme";
 import { Button } from "../../ui/Button";
 import { useMessage, useScreenHeading } from "../../ui/focus";
 import { SectionBackground } from "../../ui/SectionBackground";
 import styles from "./account.module.css";
-import { forgetDeletion, wasDeleted } from "./deletion";
 import { Privacy } from "./Privacy";
 import { Settled } from "./Settled";
 import { useOnline } from "./useOnline";
@@ -50,6 +56,25 @@ const NOT_SENT = {
 
 // How soon another link may be asked for.
 const RESEND_AFTER_MS = 60_000;
+
+// What is said here of an account that was asked to be deleted.
+const FAREWELLS: Record<Farewell, string> = {
+  deleted: "Your account and learning data have been deleted.",
+  unconfirmed:
+    "We could not confirm that your account was deleted. Sign in again to check.",
+};
+
+// Also what turns up while the screen is open. Said once: the next visit does
+// not say it again.
+function useFarewell() {
+  const stored = useSyncExternalStore(subscribeFarewell, currentFarewell);
+  const [shown, setShown] = useState(stored);
+  if (stored !== null && stored !== shown) setShown(stored);
+  useEffect(() => {
+    if (stored !== null) sayFarewell(null);
+  }, [stored]);
+  return shown;
+}
 
 // The page of the sign-in screens, with what is drawn behind it.
 function Page({ children }: { children: ReactNode }) {
@@ -220,7 +245,7 @@ function GoogleMark() {
 
 function Form({
   problem,
-  deleted,
+  farewell,
   email,
   setEmail,
   asked,
@@ -230,8 +255,7 @@ function Form({
   onSent,
 }: {
   problem: string | null;
-  // The account was just removed.
-  deleted: boolean;
+  farewell: Farewell | null;
   email: string;
   setEmail: (email: string) => void;
   asked: Asked | null;
@@ -282,9 +306,7 @@ function Form({
 
   return (
     <Entry titleRef={heading} swapped={asked !== null} sheet={sheet}>
-      {deleted && (
-        <p role="status">Your account and learning data have been deleted.</p>
-      )}
+      {farewell && <p role="status">{FAREWELLS[farewell]}</p>}
       {!online && <Offline />}
       {message}
       {earlier && sending && <p role="status">Still sending the last link…</p>}
@@ -349,11 +371,7 @@ export function SignIn() {
   // Kept here: a link may still be on its way once its card has been left.
   const [sending, setSending] = useState(false);
   const [reading, setReading] = useState(false);
-  // Read once: the next visit does not say it again.
-  const [deleted] = useState(wasDeleted);
-  useEffect(() => {
-    forgetDeletion();
-  }, []);
+  const farewell = useFarewell();
   const sheet = {
     open: reading,
     onOpen: () => {
@@ -401,7 +419,7 @@ export function SignIn() {
   return (
     <Form
       problem={found && PROBLEMS[found]}
-      deleted={deleted}
+      farewell={farewell}
       email={email}
       setEmail={setEmail}
       asked={asked}

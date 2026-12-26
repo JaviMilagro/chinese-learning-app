@@ -1,13 +1,24 @@
 // Deleting the account: docs/account.md §3.4 and §8.
 
-import { fireEvent, render, screen } from "@testing-library/react";
+import {
+  act,
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+} from "@testing-library/react";
 import { BrowserRouter, Navigate, useLocation, useRoutes } from "react-router";
 import { beforeEach, expect, test, vi, type MockInstance } from "vitest";
 import { api, ApiError } from "../../data/api";
-import { signIn } from "../../data/fake-supabase";
+import { signOut } from "../../data/account";
+import { expireSession, signIn } from "../../data/fake-supabase";
 import { useUserId } from "../../data/functions";
-import { currentUserId } from "../../data/learner";
-import { onboarded, setUpShell } from "../../data/test-shell";
+import {
+  currentFarewell,
+  currentUserId,
+  sayFarewell,
+} from "../../data/learner";
+import { onboarded, setUpShell, stored } from "../../data/test-shell";
 import { standInForDialog } from "../../ui/test-dialog";
 import { profileRoutes } from "./profileRoutes";
 import { signInRoutes } from "./routes";
@@ -70,10 +81,30 @@ const done = () => Promise.resolve();
 const lost = () => Promise.reject(new ApiError("provider_unavailable"));
 const refused = () => Promise.reject(new ApiError("not_signed_in"));
 
-async function dialog() {
+// Its database is off the device.
+const gone = (id: string) =>
+  vi.waitFor(async () => {
+    expect(await stored()).not.toContain(`learner:${id}`);
+  });
+// The token has run out, and the server renews it no more.
+async function refuse() {
+  shell.server.state.revoked = true;
+  expireSession(shell.me);
+  await act(async () => {
+    await shell.client.auth.getSession();
+  });
+}
+
+async function dialog(...before: string[]) {
   shell.server.profiles.set(shell.me, onboarded());
   await signIn(shell.client, shell.me);
-  show("/profile");
+  const [first = "/profile", ...then] = before;
+  show(first);
+  for (const path of then)
+    act(() => {
+      history.pushState({ idx: 1 }, "", path);
+      dispatchEvent(new PopStateEvent("popstate"));
+    });
   fireEvent.click(
     await screen.findByRole("button", { name: "Delete account" }),
   );
@@ -171,13 +202,148 @@ test("somebody who signed in meanwhile stays signed in", async () => {
     expect(asked).toHaveBeenCalled();
   });
   await signIn(shell.client, "somebody-else");
+  await vi.waitFor(async () => {
+    expect(await stored()).toContain("learner:somebody-else");
+  });
   answer();
-  await new Promise((resolve) => setTimeout(resolve, 50));
+  await gone(shell.me);
   expect(currentUserId()).toBe("somebody-else");
+  expect(await stored()).toContain("learner:somebody-else");
   expect(sessionStorage).toHaveLength(0);
+});
+
+test("a session refused while it is asked leaves nothing behind", async () => {
+  const answer = held();
+  await dialog();
+  type("DELETE");
+  await confirm();
+  await refuse();
+  await gone(shell.me);
+  answer();
+  await screen.findByText(/have been deleted/);
+});
+
+test("signed out meanwhile still counts as deleted", async () => {
+  const answer = held();
+  await dialog();
+  type("DELETE");
+  await confirm();
+  await act(() => signOut());
+  await screen.findByLabelText("Email address");
+  answer();
+  expect(await screen.findByText(/have been deleted/)).toBeInTheDocument();
+});
+
+test("the next to sign in is not told", async () => {
+  server(done);
+  await dialog();
+  type("DELETE");
+  await confirm();
+  await screen.findByText(/have been deleted/);
+  await signIn(shell.client, "somebody-else");
+  await act(() => signOut());
+  await screen.findByLabelText("Email address");
+  expect(screen.queryByText(/have been deleted/)).toBeNull();
+});
+
+// Deleted on the server, perhaps, and then the session cannot be renewed.
+test("a lost answer and then a refused session say so, and wipe", async () => {
+  server(lost);
+  await dialog();
+  type("DELETE");
+  await confirm();
+  await screen.findByRole("alert");
+  await refuse();
+  expect(
+    await screen.findByText(/could not confirm that your account was deleted/),
+  ).toHaveTextContent("Sign in again to check.");
+  await gone(shell.me);
+});
+
+test("the same when the app was closed before the answer came", async () => {
+  held();
+  await dialog();
+  type("DELETE");
+  await confirm();
+  cleanup();
+  shell.server.state.revoked = true;
+  expireSession(shell.me);
+  shell.restart();
+  show("/profile");
+  expect(
+    await screen.findByText(/could not confirm that your account was deleted/),
+  ).toBeInTheDocument();
+  await gone(shell.me);
+});
+
+test("an account seen to be there afterwards is not wiped for it", async () => {
+  server(lost);
+  await dialog();
+  type("DELETE");
+  await confirm();
+  await screen.findByRole("alert");
+  // Its profile is read again, as when the connection returns.
+  connection(true);
+  await vi.waitFor(() => {
+    expect(
+      localStorage.getItem("chinese-learning-app.deletion-asked"),
+    ).toBeNull();
+  });
+  await refuse();
+  await screen.findByLabelText("Email address");
+  expect(screen.queryByText(/could not confirm/)).toBeNull();
+  expect(await stored()).toContain(`learner:${shell.me}`);
+});
+
+test("Back is held while the request is on its way", async () => {
+  const answer = held();
+  await dialog("/", "/profile");
+  type("DELETE");
+  await confirm();
+  const putBack = vi.spyOn(history, "go");
+  act(() => {
+    history.back();
+  });
+  await vi.waitFor(() => {
+    expect(putBack).toHaveBeenCalledWith(1);
+  });
+  await vi.waitFor(() => {
+    expect(location.pathname).toBe("/profile");
+  });
+  expect(screen.getByRole("dialog")).toBeInTheDocument();
+  answer();
+  await screen.findByText(/have been deleted/);
+});
+
+test("the word is taken in full-width letters too", async () => {
+  server(done);
+  await dialog();
+  type("ＤＥＬＥＴＥ");
+  expect(button("Delete forever")).toBeEnabled();
 });
 
 test("sign-in says nothing about deleting by itself", () => {
   show("/sign-in");
   expect(screen.queryByText(/deleted/)).toBeNull();
+});
+
+// Should it still be unsaid when somebody signs in.
+test("signing in forgets what was to be said", async () => {
+  sayFarewell("deleted");
+  await signIn(shell.client, shell.me);
+  expect(currentFarewell()).toBeNull();
+});
+
+test("an account still there at the next start loses the note", async () => {
+  held();
+  await dialog();
+  type("DELETE");
+  await confirm();
+  cleanup();
+  shell.restart();
+  await vi.waitFor(() => {
+    expect(
+      localStorage.getItem("chinese-learning-app.deletion-asked"),
+    ).toBeNull();
+  });
 });

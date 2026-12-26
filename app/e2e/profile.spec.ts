@@ -60,7 +60,9 @@ test.describe("a small touch screen", () => {
     );
     expect(under).toBe("Sign out");
     await page.clock.runFor(120);
-    await page.touchscreen.tap(x, y);
+    // Not counted as the second of a double tap, which something else would
+    // swallow: only the sheet's own wait holds this one back.
+    await page.mouse.click(x, y);
 
     // Read by now: the sheet is still there to be answered.
     await page.clock.runFor(1000);
