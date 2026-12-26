@@ -48,7 +48,7 @@ export function Credits({ onClose }: { onClose: () => void }) {
         </li>
       </ul>
       <p className={styles.credits}>
-        <Source to="/licenses/packages.txt">Software licences</Source>
+        <Source to="/licenses/packages.html">Software licences</Source>
       </p>
     </Sheet>
   );

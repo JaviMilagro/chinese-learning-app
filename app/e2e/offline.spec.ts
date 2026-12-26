@@ -255,7 +255,7 @@ test("the build carries the strokes' licence, and says what was changed", () => 
 });
 
 test("the build carries the notices of the packages in its code", () => {
-  const notices = readFileSync(join(V1, "licenses/packages.txt"), "utf8");
+  const notices = readFileSync(join(V1, "licenses/packages.html"), "utf8");
   for (const name of [
     "react",
     "react-dom",
@@ -263,7 +263,7 @@ test("the build carries the notices of the packages in its code", () => {
     "hanzi-writer",
     "tslib",
   ])
-    expect(notices).toMatch(new RegExp(`^${name} \\d`, "m"));
+    expect(notices).toMatch(new RegExp(`<h2>${name} \\d`));
 });
 
 test("a newer version waits, and an open tab keeps all its files", async () => {

@@ -239,6 +239,7 @@ const sets = (one: string, other: string) =>
     !other.endsWith("radius"));
 
 // `.a` itself, or what starts from it: `.a h2`, `.a > p`, `.a:hover`.
+// Not compared: a child rule with a descendant rule (`.a > h2`, `.card h2`).
 const startsFrom = (selector: string, taker: string) =>
   selector === taker ||
   (selector.startsWith(taker) &&

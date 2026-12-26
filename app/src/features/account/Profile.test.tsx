@@ -302,7 +302,7 @@ test("the three credits, each with its licence", async () => {
   // The packages' notices, a file the build makes.
   expect(
     within(sheet).getByRole("link", { name: "Software licences" }),
-  ).toHaveAttribute("href", "/licenses/packages.txt");
+  ).toHaveAttribute("href", "/licenses/packages.html");
   click("Close");
   expect(screen.queryByRole("dialog")).toBeNull();
 });
