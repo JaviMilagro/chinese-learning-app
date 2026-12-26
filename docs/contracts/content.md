@@ -88,8 +88,7 @@ The backend reads the same exam files to score a mock. Answers are therefore in 
 ## Serving
 
 - Text files: bundled by level and cached by the service worker, so practice works offline.
-- Built so far: text and audio. App core adds strokes and images when a section asks.
-- Strokes: copied to `/strokes/` at build, cached on first use.
+- Strokes: those of the 250 handwriting characters are one script of the build, read through `lib/strokes`. Images: copied to `/images/`, kept from first use (`docs/contracts/app.md`, Offline start).
 - Audio and images: copied to `/audio/` and `/images/` at build and served by the app's own host. They are cached on first use, never all at once (2,214 clips, 57 MB). A mock downloads its form's audio before it starts.
 - Next-level preview (HSK 4): `data/hsk/2025/hsk4.json`, loaded only by that screen.
 - Credits: the word lists and meanings are CC BY-SA 4.0, the stroke data is under the Arphic Public License, and the component groups come from [Make Me a Hanzi](https://github.com/skishore/makemeahanzi) (LGPL v3 or later). Account shows all three credits in Profile.

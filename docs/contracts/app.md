@@ -64,7 +64,7 @@ Never stored or answered by it (clips and images are kept by rules of their own)
 
 **Strokes** (`lib/strokes`). The build puts the strokes of the characters in `data/content/characters/` into one script of its own, taken from `data/strokes/`, so they are stored with the app and nothing is copied into the repository twice. It ships their licence as `/licenses/strokes-ARPHICPL.txt`. Only those characters can be drawn: for any other, `lib/strokes` rejects. There is no `/strokes/` address.
 
-**Images.** A file under `assets/images/` is copied to `/images/` (`.webp` only) and is not part of the first download: the worker keeps each one from its first use, and a new version of the app starts over with them only when an image changed.
+**Images.** A file under `assets/images/` is copied to `/images/` (`.webp` only) and is not part of the first download: the worker keeps each one from its first use, and a new version of the app starts over with them only when an image was added, removed or changed.
 
 A new version is downloaded in the background (a file under `/assets/` that did not change is taken from what is stored) while the old one goes on serving, and takes over only once every tab of the app is closed. No page is reloaded and nobody is asked, so an open screen keeps all its stored files, and the outbox is not touched. A reload of the only tab does not count as closing it. No code may call `skipWaiting`.
 

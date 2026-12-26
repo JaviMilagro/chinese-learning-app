@@ -76,7 +76,9 @@ const servedFiles = (folder: string, extension: string): Plugin => {
       // Vite's own file serving answers Range requests, which Safari needs.
       const files = `/@fs/${encodeURI(normalizePath(source).replace(/^\//, ""))}/`;
       server.middlewares.use((request, _response, next) => {
-        request.url = request.url?.replace(`/${folder}/`, files);
+        const { url } = request;
+        if (url?.startsWith(`/${folder}/`))
+          request.url = files + url.slice(folder.length + 2);
         next();
       });
     },
@@ -98,6 +100,13 @@ const servedFiles = (folder: string, extension: string): Plugin => {
 // stored with the app. No other character's are shipped.
 const DATA = resolve(import.meta.dirname, "../data");
 const STROKES = "virtual:strokes";
+// The licence asks that a changed file says how and when it was changed
+// (ARPHICPL.TXT, 2a). `/*!` keeps the comment in the built file.
+const NOTICE = `/*! Stroke data from hanzi-writer-data 2.0.1, derived from the Arphic PL
+fonts, under the Arphic Public License: /licenses/strokes-ARPHICPL.txt
+Changed on 2026-12-26: the files of single characters were put into this one
+script, and the characters outside HSK 1 to 3 handwriting left out. */
+`;
 const strokeData = (): Plugin => {
   let building = false;
   return {
@@ -105,6 +114,11 @@ const strokeData = (): Plugin => {
     configResolved(config) {
       building = config.command === "build";
     },
+    // Added after the code is made small, which drops comments.
+    outputOptions: (options) => ({
+      ...options,
+      postBanner: (chunk) => (chunk.name === "strokes" ? NOTICE : ""),
+    }),
     buildStart() {
       // In the build even before a screen imports it.
       if (building)

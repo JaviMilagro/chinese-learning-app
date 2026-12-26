@@ -229,6 +229,18 @@ test("an app opened once starts with no connection", async () => {
   }
 });
 
+// The stroke data's licence (ARPHICPL.txt, 1 and 2a).
+test("the build carries the strokes' licence, and says what was changed", () => {
+  expect(readFileSync(join(V1, "licenses/strokes-ARPHICPL.txt"))).toEqual(
+    readFileSync("../data/strokes/ARPHICPL.TXT"),
+  );
+  const script = readFileSync(join(V1, "assets", assetNamed(V1, "strokes-")));
+  const notice = script.toString().split("*/")[0];
+  expect(notice).toContain("hanzi-writer-data 2.0.1");
+  expect(notice).toContain("/licenses/strokes-ARPHICPL.txt");
+  expect(notice).toMatch(/Changed on \d{4}-\d{2}-\d{2}: /);
+});
+
 test("a newer version waits, and an open tab keeps all its files", async () => {
   // Or an old section file would pass for the newer version's.
   expect(sectionsOf(V1).length).toBeGreaterThan(0);

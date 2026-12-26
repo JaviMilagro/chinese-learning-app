@@ -63,10 +63,13 @@ test("the stores of clips and pictures are named after them, not the app", () =>
   write("assets/index-a.js", "two");
   const [newer, ...kept] = names();
   expect([newer === version, ...kept]).toEqual([false, clips, images]);
-  write("audio/r11/a.mp4", "other sound");
+  // Each store goes by its own files alone.
   write("images/a.webp", "other picture");
-  const changed = names();
-  expect([changed[1] === clips, changed[2] === images]).toEqual([false, false]);
+  const [, sameClips, newImages] = names();
+  expect([sameClips === clips, newImages === images]).toEqual([true, false]);
+  write("audio/r11/a.mp4", "other sound");
+  const [, newClips, sameImages] = names();
+  expect([newClips === clips, sameImages === newImages]).toEqual([false, true]);
   rmSync(out, { recursive: true });
 });
 

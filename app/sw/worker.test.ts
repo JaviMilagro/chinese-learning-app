@@ -98,6 +98,7 @@ test.each([
   ["GET", "navigate", "/?code=abc", false],
   ["GET", "navigate", "/?error=access_denied", false],
   ["GET", "navigate", "/audio/r11/a.mp4", false],
+  ["GET", "navigate", "/images/a.webp", false],
   ["GET", "navigate", "https://other.test/", false],
 ])("%s %s %s is answered from the store: %j", async (...given) => {
   const [method, mode, address, answered] = given;
@@ -275,3 +276,17 @@ test.each([
   await send("fetch", { request: clip(`${ORIGIN}/audio/r11/a.mp4`) });
   expect([...(stores.get("clips-c1") ?? [])]).toEqual(held);
 });
+
+// docs/contracts/app.md, Offline start: a picture is kept from its first use,
+// and the app's page is never kept as one.
+test.each([
+  ["image/webp", ["/images/a.webp"]],
+  ["text/html", []],
+])(
+  "a picture answered as %s leaves the store holding %j",
+  async (type, held) => {
+    const { send, stores } = worker({ server: () => served(type, "body") });
+    await send("fetch", { request: clip(`${ORIGIN}/images/a.webp`) });
+    expect([...(stores.get("images-i1") ?? [])]).toEqual(held);
+  },
+);
