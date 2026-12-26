@@ -1,6 +1,6 @@
 // One question, then its explanation (docs/test-me.md §5.2, §5.6).
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { MockStimulus, TestItem } from "../../lib/content-types";
 import { audioUrl } from "../../lib/audio";
 import { answerTone, toneVariables } from "../../lib/theme";
@@ -137,6 +137,12 @@ export function Question({
     typeof answer === "object" && answer ? answer : [],
   );
   const answered = answer !== undefined;
+  // "Check word order" goes once pressed, and takes the focus with it.
+  const onward = useRef<HTMLButtonElement>(null);
+  useEffect(() => {
+    if (answered && document.activeElement === document.body)
+      onward.current?.focus();
+  }, [answered]);
   const audio = stimulus?.audio;
   const clip = audio?.path ? audioUrl(audio.path) : null;
   const passage = stimulus?.passage;
@@ -209,6 +215,7 @@ export function Question({
         )}
         {answered ? (
           <Button
+            ref={onward}
             onClick={(clicks) => {
               // The second click of a double tap would skip what comes next.
               if (clicks < 2) onNext();

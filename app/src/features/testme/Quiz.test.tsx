@@ -34,6 +34,14 @@ test("a listening question has both speeds, and its words come after", async () 
   expect(main()).toContain("xiànzài jǐ diǎn");
 });
 
+// The words in the sentence, without their pinyin.
+const words = () =>
+  [
+    ...screen
+      .getByRole("group", { name: "Your sentence" })
+      .querySelectorAll("[lang='zh-CN']"),
+  ].map((word) => word.textContent);
+
 const tap = async (word: string) => {
   const pool = await screen.findByRole("group", { name: "Words" });
   fireEvent.click(within(pool).getByRole("button", { name: new RegExp(word) }));
@@ -108,9 +116,7 @@ test("a checked order is still there after a reload", async () => {
   cleanup();
   await open(1, path, state);
   await heading();
-  expect(
-    screen.getAllByRole("button", { name: /^Remove/ }).map((b) => b.ariaLabel),
-  ).toEqual(["Remove 想", "Remove 我妈妈", "Remove 去医院"]);
+  expect(words()).toEqual(["想", "我妈妈", "去医院"]);
   expect(main()).toContain("Correct order: 我妈妈想去医院");
 });
 
@@ -189,4 +195,95 @@ test("a question with no screen yet leads to the hub", async () => {
   });
   await open(1, quiz(GAP));
   expect(await screen.findByRole("tablist")).toBeInTheDocument();
+});
+
+const focused = () => document.activeElement;
+const inPool = (word: string) =>
+  within(screen.getByRole("group", { name: "Words" })).getByRole("button", {
+    name: new RegExp(word),
+  });
+
+test("the focus stays with the words as they move, and then goes on", async () => {
+  await open(1, quiz(ORDER));
+  const pool = await screen.findByRole("group", { name: "Words" });
+  const tiles = within(pool).getAllByRole("button");
+  const sentence = screen.getByRole("group", { name: "Your sentence" });
+  // The last tile first: the next free one is then the first.
+  fireEvent.click(tiles.at(-1) ?? pool);
+  await vi.waitFor(() => {
+    expect(focused()).toBe(tiles[0]);
+  });
+  const name = sentence.querySelector("[lang='zh-CN']")?.textContent ?? "";
+  await click(`Remove ${name}`);
+  await vi.waitFor(() => {
+    expect(focused()).toBe(tiles.at(-1));
+  });
+  await tap("想");
+  await click("Clear");
+  await vi.waitFor(() => {
+    expect(focused()).toBe(tiles[0]);
+  });
+  await tap("想");
+  await tap("我妈妈");
+  await tap("去医院");
+  await vi.waitFor(() => {
+    expect(focused()).toBe(sentence);
+  });
+  const check = await button("Check word order");
+  check.focus();
+  fireEvent.click(check);
+  await vi.waitFor(async () => {
+    expect(focused()).toBe(await button("Finish"));
+  });
+});
+
+test("the next word after one in the middle is the one after it", async () => {
+  await open(1, quiz(ORDER));
+  const pool = await screen.findByRole("group", { name: "Words" });
+  const tiles = within(pool).getAllByRole("button");
+  fireEvent.click(tiles[1] ?? pool);
+  await vi.waitFor(() => {
+    expect(focused()).toBe(tiles[2]);
+  });
+});
+
+test("a placed word is out of the words, and a checked order stays", async () => {
+  await open(1, quiz(ORDER));
+  await tap("想");
+  expect(inPool("想")).toHaveAttribute("aria-disabled", "true");
+  expect(inPool("去医院")).toHaveAttribute("aria-disabled", "false");
+  await tap("我妈妈");
+  await tap("去医院");
+  await click("Check word order");
+  const sentence = screen.getByRole("group", { name: "Your sentence" });
+  expect(within(sentence).queryAllByRole("button")).toEqual([]);
+  fireEvent.click(within(sentence).getByText("想"));
+  expect(words()).toEqual(["想", "我妈妈", "去医院"]);
+});
+
+test.each([
+  ["a right order", ["我妈妈", "想", "去医院"], "#157A62", "Correct"],
+  [
+    "a wrong one",
+    ["想", "我妈妈", "去医院"],
+    "#C43E3E",
+    "Not right. The answer is 我妈妈想去医院",
+  ],
+])("the box is marked after %s", async (_, order, edge, said) => {
+  await open(1, quiz(ORDER));
+  for (const word of order) await tap(word);
+  const sentence = screen.getByRole("group", { name: "Your sentence" });
+  expect(sentence).not.toHaveAttribute("data-marked");
+  await click("Check word order");
+  expect(sentence).toHaveAttribute("data-marked");
+  expect(sentence.style.getPropertyValue("--tone-border")).toBe(edge);
+  expect(screen.getByRole("status")).toHaveTextContent(said);
+});
+
+test("a skipped order was not wrong, and is read as Chinese", async () => {
+  await open(1, quiz(ORDER));
+  await click("I’m not sure — show explanation");
+  const said = screen.getByRole("status");
+  expect(said).toHaveTextContent(/^The answer is 我妈妈想去医院$/);
+  expect(said.querySelector("span")).toHaveAttribute("lang", "zh-CN");
 });

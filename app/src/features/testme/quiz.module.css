@@ -133,6 +133,7 @@
   cursor: pointer;
 }
 
+span.tile,
 .tile[aria-disabled="true"] {
   cursor: default;
 }

@@ -6,12 +6,17 @@ import type { Skill } from "./picks";
 import { canAsk, chooseQuestions, isRight } from "./quizRound";
 import { quizOfLevel } from "./quizFile";
 
-const item = (itemId: string, skill: Skill) =>
+const item = (
+  itemId: string,
+  skill: Skill,
+  vocabWordId: string | null = null,
+) =>
   ({
     itemId,
     skill,
     options: [{ key: "A" }],
     prompt: {},
+    review: { vocabWordId },
   }) as unknown as TestItem;
 
 const many = (skill: Skill, n: number) =>
@@ -95,6 +100,42 @@ describe("chooseQuestions", () => {
     expect(run(1)).not.toEqual(run(2));
     // Not a fixed turn of the four skills.
     expect(run(1).slice(0, 4)).not.toEqual(run(1).slice(4, 8));
+  });
+
+  // Real chance again: the same five of 48 in 20 goes will not happen.
+  test("asks different questions from one quiz to the next", () => {
+    const seen = new Set(
+      Array.from({ length: 20 }, () =>
+        chooseQuestions(many("reading", 48), ["reading"], 5, new Set()),
+      ).flatMap((chosen) => chosen.map((c) => c.itemId)),
+    );
+    expect(seen.size).toBeGreaterThan(5);
+  });
+
+  test("asks a word once, while there is another to ask", () => {
+    const twice = [
+      item("r", "reading", "w"),
+      item("p", "pinyin", "w"),
+      item("q", "pinyin", "x"),
+      item("s", "reading", "y"),
+    ];
+    for (let seed = 1; seed < 30; seed++) {
+      const chosen = chooseQuestions(
+        twice,
+        ["reading", "pinyin"],
+        2,
+        new Set(),
+        dice(seed),
+      );
+      expect(
+        new Set(chosen.map((c) => c.review.vocabWordId)).size,
+        String(seed),
+      ).toBe(2);
+    }
+    // With nothing else left it is asked twice, not left out.
+    expect(
+      chooseQuestions(twice, ["reading", "pinyin"], 20, new Set()),
+    ).toHaveLength(4);
   });
 
   test("passes over a type that has no screen", () => {
