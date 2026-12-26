@@ -44,8 +44,9 @@ export function pickSession(
 const waiting = (item: ReviewItem) =>
   item.source === "saved_from_test" && item.lastRating === null;
 
-// Those saved from Test Me first, then the one due longest. A saved one shows at
-// any level until its first rating; a character without a card cannot be written.
+// Those saved from Test Me and not rated yet first, then the one due longest.
+// What a test saved shows at any level until it is rated Good or Easy; a
+// character without a card cannot be written.
 export function mistakes(
   level: number,
   items: readonly ReviewItem[],
@@ -54,12 +55,32 @@ export function mistakes(
   const all = new Set(cards.map((card) => card.char));
   const ofLevel = new Set(cardsOf(level).map((card) => card.char));
   const saved = items.filter((item) => waiting(item) && all.has(item.itemKey));
+  const listable = (item: ReviewItem) =>
+    ofLevel.has(item.itemKey) ||
+    (item.source === "saved_from_test" && all.has(item.itemKey));
   const missed = items
-    .filter(
-      (item) => status(item, now) === "mistake" && ofLevel.has(item.itemKey),
-    )
+    .filter((item) => status(item, now) === "mistake" && listable(item))
     .toSorted(earlier);
   return [...saved, ...missed].map((item) => item.itemKey);
+}
+
+// The studied characters of the level that are not in the list, soonest first.
+export function upcoming(
+  level: number,
+  items: readonly ReviewItem[],
+  now: Date,
+): string[] {
+  const listed = new Set(mistakes(level, items, now));
+  const ofLevel = new Set(cardsOf(level).map((card) => card.char));
+  return items
+    .filter(
+      (item) =>
+        item.startedAt !== null &&
+        ofLevel.has(item.itemKey) &&
+        !listed.has(item.itemKey),
+    )
+    .toSorted(earlier)
+    .map((item) => item.itemKey);
 }
 
 // A session is its characters in order, in the address.

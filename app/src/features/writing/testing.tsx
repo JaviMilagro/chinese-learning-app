@@ -37,7 +37,7 @@ export function store(
   char: string,
   due: string,
   more: {
-    rating?: "again" | "hard" | "good" | null;
+    rating?: "again" | "hard" | "good" | "easy" | null;
     source?: "level" | "saved_from_test";
     started?: boolean;
     level?: number;

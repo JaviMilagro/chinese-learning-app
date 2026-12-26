@@ -96,10 +96,11 @@ test("the list and a result show offline, and are sent once later", async () => 
   await act(() => addToRetest(["hsk1-qq-old"]));
   await sent();
   const listed = () => result.current.retests?.[0]?.addedAt;
+  // Until the view is read again after the send, it shows this device's time.
+  const addedAt = shell.server.retests(shell.me).get("hsk1-qq-old")?.added_at;
   await waitFor(() => {
-    expect(listed()).toBeDefined();
+    expect(listed()).toBe(addedAt);
   });
-  const addedAt = listed();
   shell.server.state.down = true;
   // Added again while waiting: it keeps its place and its time. The other one
   // shows that the list has been made again.
