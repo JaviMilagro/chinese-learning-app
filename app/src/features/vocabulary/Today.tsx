@@ -1,4 +1,4 @@
-import { Link, useNavigate } from "react-router";
+import { useNavigate } from "react-router";
 import { useReviewItems, type ReviewItem } from "../../data/functions";
 import { DAILY_WORDS } from "../../lib/config";
 import { byId } from "../../lib/levels";
@@ -6,10 +6,12 @@ import { count } from "../../lib/format";
 import { formatDue } from "../../lib/srs";
 import { statusTone, toneVariables } from "../../lib/theme";
 import type { Card } from "../../lib/words";
+import { Arrow } from "../../ui/Arrow";
 import { Button } from "../../ui/Button";
+import { CardLink } from "../../ui/CardLink";
 import { Loading } from "../../ui/Loading";
 import { dailyWords, learnLabel, progress, topicRange } from "./daily";
-import { Chevron, QuizIcon } from "./icons";
+import { QuizIcon } from "./icons";
 import { FEWEST, metWords, ROUND } from "./quizRound";
 import {
   nextDue,
@@ -70,7 +72,7 @@ function Led({ label }: { label: string }) {
       {label.slice(0, cut)}
       <span className={styles.last}>
         {label.slice(cut)}
-        <Chevron />
+        <Arrow className={styles.arrow} />
       </span>
     </span>
   );
@@ -145,16 +147,12 @@ export function Today({
       </section>
       {!reviewFirst && review}
       {quiz >= FEWEST && (
-        <Link to="/vocabulary/quiz" className={styles.quiz}>
-          <span className={styles.quizIcon}>
-            <QuizIcon />
-          </span>
-          <span className={styles.quizText}>
-            <strong>Word quiz · {quiz} words</strong>{" "}
-            <span>Multiple choice · Chinese ↔ English</span>
-          </span>
-          <Chevron />
-        </Link>
+        <CardLink
+          to="/vocabulary/quiz"
+          icon={<QuizIcon />}
+          title={`Word quiz · ${String(quiz)} words`}
+          text="Multiple choice · Chinese ↔ English"
+        />
       )}
       <section
         className={`${String(styles.card)} ${String(styles.progress)}`}

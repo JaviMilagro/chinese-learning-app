@@ -1,0 +1,54 @@
+.quick {
+  composes: card from "../../ui/shared.module.css";
+  gap: 14px;
+}
+
+.head {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.words {
+  composes: cardHead from "../../ui/shared.module.css";
+  flex-direction: column;
+  min-width: 0;
+}
+
+.preview {
+  flex-shrink: 0;
+  width: 66px;
+  height: 66px;
+}
+
+.preview text {
+  fill: var(--danger);
+  font-family: var(--font-chinese);
+  font-size: 60px;
+  font-weight: 500;
+  text-anchor: middle;
+  dominant-baseline: central;
+}
+
+.sizes {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+/* Three of one width. */
+.sizes button {
+  flex: 1;
+}
+
+.badge {
+  padding: 4px 9px;
+  border-radius: var(--radius-control);
+  background: var(--danger-pale);
+  color: var(--danger-pale-text);
+  font-size: 12px;
+  font-weight: 600;
+  text-align: center;
+}
