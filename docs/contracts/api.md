@@ -31,7 +31,7 @@ Owner: Platform writes the base (auth, errors, caps, deletion). Each feature age
 
 | Endpoint | Router owner | Body → result |
 |---|---|---|
-| `DELETE /account` | Account | → `204`. Deletes the auth user; the database clears every table |
+| `DELETE /account` | Account | → `204`. Deletes the auth user; the database clears every learning table and the user. The sign-in provider keeps its own log of the deletion, with the email: that is a setting of the project, open until release |
 | `POST /writing/check` | Writing | `{ taskId, text }` → `{ usesWord, verdict, summary, pattern, grammarIds, modelSentence }`. Nothing is stored |
 | `POST /mock/results` | Mock exam | see below |
 | `POST /talk/sessions` | Talk To Me | `{ level, topicId, englishHelp }` → `{ sessionId, connection, maxSeconds }` |

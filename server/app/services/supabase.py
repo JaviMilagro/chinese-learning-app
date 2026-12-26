@@ -34,8 +34,9 @@ class Supabase:
     def delete_user(self, user: UUID) -> None:
         """Deletes the auth user for good, and the database every row of theirs with it (on delete cascade).
 
-        A user who is already gone counts as deleted, so a request whose answer was lost can be sent again. No
-        connection, 429 or 5xx is a ProviderError.
+        Only Auth's own answers count: 200 with a JSON object that carries no error, or its "user_not_found". So a
+        user who is already gone counts as deleted, and a request whose answer was lost can be sent again while the
+        token is valid. No connection, 429 or 5xx is a ProviderError; any other answer raises.
         """
         try:
             response = self.client.delete(f"{self.auth}/admin/users/{user}")
@@ -43,18 +44,23 @@ class Supabase:
             raise ProviderError from None
         if response.status_code == 429 or response.status_code >= 500:
             raise ProviderError
-        # Auth's own words for it: any other 404, such as a wrong address, has deleted nothing.
-        if response.status_code == 404 and _error_code(response) == "user_not_found":
-            return
+        # Anything else has deleted nothing that we know of: a login page or another 404 says nothing of the user.
+        body = _json_object(response)
+        if body is not None:
+            if response.status_code == 200 and not body.keys() & {"error", "error_code"}:
+                return
+            if response.status_code == 404 and body.get("error_code") == "user_not_found":
+                return
         response.raise_for_status()
+        raise RuntimeError("Auth did not confirm the deletion")
 
 
-def _error_code(response: httpx2.Response) -> object:
+def _json_object(response: httpx2.Response) -> dict[str, Any] | None:
     try:
         body = response.json()
     except ValueError:
         return None
-    return body.get("error_code") if isinstance(body, dict) else None
+    return body if isinstance(body, dict) else None
 
 
 def get_supabase(request: Request) -> Supabase:

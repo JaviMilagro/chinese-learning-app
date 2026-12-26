@@ -110,6 +110,15 @@ REFUSED = {
     "bad key": lambda request: httpx2.Response(401, json={"msg": "Invalid API key"}),
     "forbidden": lambda request: httpx2.Response(403),
     "redirect": lambda request: httpx2.Response(302, headers={"location": "https://elsewhere.example"}),
+    # A success that is not Auth's: only 200 with an object and no error in it says the user is gone.
+    "login page": lambda request: httpx2.Response(200, text="<html>Sign in</html>"),
+    "empty": lambda request: httpx2.Response(200),
+    "not a JSON object": lambda request: httpx2.Response(200, json=[]),
+    "error in a 200": lambda request: httpx2.Response(200, json={"error": "server_error"}),
+    "error code in a 200": lambda request: httpx2.Response(200, json={"error_code": "unexpected_failure"}),
+    "created": lambda request: httpx2.Response(201, json={}),
+    "accepted": lambda request: httpx2.Response(202, json={}),
+    "no content": lambda request: httpx2.Response(204),
 }
 
 
