@@ -136,7 +136,7 @@ for (const width of [320, 390]) {
     await fits(page);
     await answer(page);
     await expect
-      .poll(() => rows.get(`listening ${subway.id}`))
+      .poll(() => rows.get(`clip ${subway.id}`))
       .toMatchObject({ last_rating: "again" });
     await replay(page);
     await button(page, "All clips").click();
@@ -208,7 +208,7 @@ test.describe("with no connection", () => {
     state.offline = false;
     await context.setOffline(false);
     await expect
-      .poll(() => state.rows.get(`listening ${subway.id}`), { timeout: 30_000 })
+      .poll(() => state.rows.get(`clip ${subway.id}`), { timeout: 30_000 })
       .toMatchObject({ last_rating: "again" });
   });
 });

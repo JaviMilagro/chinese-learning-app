@@ -231,7 +231,7 @@ test("a character missed in a quiz is found in Review mistakes", async ({
   // By the app's own buttons: what was saved is not yet on any server.
   await button(page, "New quiz").click();
   await button(page, "Back to Home").click();
-  await page.getByRole("link", { name: /^Writing/ }).click();
+  await page.getByRole("link", { name: /Writing$/ }).click();
   await page.getByRole("link", { name: /Review mistakes/ }).click();
   await expect(button(page, /^安 /)).toContainText("Saved from a test");
 });
