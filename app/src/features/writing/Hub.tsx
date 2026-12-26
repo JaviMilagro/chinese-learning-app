@@ -3,18 +3,15 @@
 import { useState } from "react";
 import { Link, useNavigate } from "react-router";
 import { setLevel, useProfile, useReviewItems } from "../../data/functions";
-import { lockHint } from "../../lib/format";
 import { byId } from "../../lib/levels";
 import { statusTone, toneVariables } from "../../lib/theme";
 import { CardLink } from "../../ui/CardLink";
 import { Button } from "../../ui/Button";
 import { Chips } from "../../ui/Chips";
-import { useMessage } from "../../ui/focus";
-import { LevelPicker } from "../../ui/LevelPicker";
+import { HubHeader } from "../../ui/HubHeader";
 import { Loading } from "../../ui/Loading";
 import { MiZiGrid } from "../../ui/MiZiGrid";
 import { Replay } from "../../ui/Replay";
-import { ScreenHeader } from "../../ui/ScreenHeader";
 import { SectionBackground } from "../../ui/SectionBackground";
 import tag from "../../ui/Tag.module.css";
 import { useNow } from "../../ui/useNow";
@@ -109,37 +106,22 @@ function Cards({ level }: { level: number }) {
 export function Hub() {
   const profile = useProfile();
   const navigate = useNavigate();
-  const [notice, say] = useMessage();
   const level = profile?.hskLevel;
-  const highest = profile?.highestUnlockedLevel;
 
   return (
     <SectionBackground section="writing">
-      <ScreenHeader
-        backLabel="Back to Home"
+      <HubHeader
+        label="写作 · xiězuò"
+        title="Writing"
+        level={level}
+        highestUnlockedLevel={profile?.highestUnlockedLevel}
         onBack={() => {
           void navigate("/");
         }}
-        label="写作 · xiězuò"
-        title="Writing"
-        trailing={
-          level &&
-          highest && (
-            <LevelPicker
-              highestUnlockedLevel={highest}
-              value={level}
-              onChange={(next) => {
-                say(null);
-                void setLevel(next);
-              }}
-              onLocked={(locked) => {
-                say(lockHint(locked, highest));
-              }}
-            />
-          )
-        }
+        onLevel={(next) => {
+          void setLevel(next);
+        }}
       />
-      {notice}
       {/* The guard sends away anyone without a level. */}
       {level ? <Cards level={level} /> : <Loading />}
     </SectionBackground>

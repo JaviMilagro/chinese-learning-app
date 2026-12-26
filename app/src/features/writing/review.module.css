@@ -1,6 +1,5 @@
 .rows {
-  composes: list from "../../ui/shared.module.css";
-  gap: 8px;
+  composes: list from "../../ui/Dock.module.css";
 }
 
 .intro,

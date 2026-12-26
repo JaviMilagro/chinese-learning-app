@@ -1,6 +1,6 @@
 // Review mistakes: docs/writing.md §4 and §9.
 
-import { fireEvent, screen } from "@testing-library/react";
+import { act, fireEvent, screen } from "@testing-library/react";
 import { expect, test } from "vitest";
 import { cards } from "./cards";
 import { open, store } from "./testing";
@@ -56,11 +56,41 @@ test("Upcoming is closed, soonest first, and holds no mistake", async () => {
 });
 
 test("no more than twenty are practised early", async () => {
-  for (const card of cards.slice(0, 25)) store(card.char, LATER);
+  // The later in the file, the sooner due.
+  cards.slice(0, 25).forEach((card, i) => {
+    store(card.char, `2999-01-${String(28 - i).padStart(2, "0")}T12:00:00Z`);
+  });
   await at();
   click(/Upcoming 25/);
   click("Practise 20 early");
-  expect(Array.from(chars() ?? "")).toHaveLength(20);
+  expect(chars()).toBe("和好汉还国工个哥分二儿多对点的大打茶不边");
+});
+
+test("a row says its status and when it comes back", async () => {
+  const soon = new Date();
+  soon.setDate(soon.getDate() + 3);
+  store("爱", PAST, { rating: "again" });
+  store("八", soon.toISOString(), { rating: "good" });
+  await at();
+  click(/Upcoming 1/);
+  const [missed, later] = screen.getAllByRole("listitem");
+  expect(missed).toHaveTextContent("Mistake");
+  expect(missed).toHaveTextContent("Again: Today");
+  expect(later).toHaveTextContent("Learning");
+  expect(later).toHaveTextContent("Good: In 3 days");
+});
+
+test("a double click on a row opens one session", async () => {
+  store("爱", PAST, { rating: "again" });
+  await at();
+  const entries = history.length;
+  const row = screen.getByRole("button", { name: /爱/ });
+  // Both before the screen has changed, as on a slow phone.
+  act(() => {
+    row.click();
+    row.click();
+  });
+  expect(history.length).toBe(entries + 1);
 });
 
 test("with no mistakes it says why and offers five characters", async () => {
@@ -75,11 +105,15 @@ test("with no mistakes it says why and offers five characters", async () => {
 
 test("a second click of a double click does not practise twice", async () => {
   await at();
-  fireEvent.click(
-    await screen.findByRole("button", { name: "Practise 5 characters" }),
-    { detail: 2 },
-  );
-  expect(window.location.pathname).toBe("/writing/review");
+  const start = await screen.findByRole("button", {
+    name: "Practise 5 characters",
+  });
+  const entries = history.length;
+  act(() => {
+    start.click();
+    start.click();
+  });
+  expect(history.length).toBe(entries + 1);
 });
 
 test("another level's characters are not listed", async () => {

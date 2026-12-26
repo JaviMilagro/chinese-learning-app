@@ -1,9 +1,41 @@
-// Sign-in in a real browser: docs/account.md.
+// Sign-in and onboarding in a real browser: docs/account.md.
 
-import { expect, test } from "@playwright/test";
+import { expect, test, type Page } from "@playwright/test";
 import { fits } from "./fits";
+import { signedIn } from "./learner";
 import { settle } from "./settle";
 import { scaleText } from "./text";
+
+// A learner who has signed in and has no profile yet, then makes one.
+async function newLearner(page: Page) {
+  await signedIn(page.context());
+  let row: Record<string, unknown> | null = null;
+  await page.route("https://supabase.test/**", async (route) => {
+    const request = route.request();
+    const url = request.url();
+    const body = (request.postDataJSON() ?? {}) as Record<string, unknown>;
+    if (url.includes("/rpc/complete_onboarding")) {
+      row = {
+        ...row,
+        hsk_level: body.p_level,
+        highest_unlocked_level: body.p_level,
+        onboarded: true,
+      };
+      return route.fulfill({ status: 204 });
+    }
+    if (!url.includes("/profiles")) return route.fulfill({ json: [] });
+    if (request.method() === "GET")
+      return route.fulfill({ json: row ? [row] : [] });
+    if (request.method() === "PATCH" && !row)
+      return route.fulfill({ json: [] });
+    row = { hsk_level: null, onboarded: false, ...row, ...body };
+    return route.fulfill({
+      status: request.method() === "POST" ? 201 : 200,
+      // The stored row comes back, as from the database.
+      json: [row],
+    });
+  });
+}
 
 // A double tap on Resend, on a slow connection, with an outcome already said.
 for (const width of [320, 390]) {
@@ -113,4 +145,77 @@ for (const width of [320, 390]) {
     await sheet.getByRole("button", { name: "Got it" }).click();
     await expect(sheet).toBeHidden();
   });
+
+  test(`onboarding fits ${String(width)} px and leads Home`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width, height: 844 });
+    await newLearner(page);
+    await page.goto("/onboarding");
+    await page.getByLabel("Display name").fill("Ana".padEnd(40, "a"));
+    await fits(page);
+    await page.getByRole("button", { name: "Continue" }).click();
+    await expect(page).toHaveURL(/step=level/);
+    await fits(page);
+    // A step takes no press until it could be read.
+    await settle(page);
+    // A radio is picked by its tile.
+    await page.getByText("HSK 3", { exact: true }).click();
+    await expect(page.getByRole("radio", { name: "HSK 3" })).toBeChecked();
+    // Back and forward between the two steps keeps the name.
+    await page.goBack();
+    await expect(page.getByLabel("Display name")).toHaveValue(/^Ana/);
+    await page.goForward();
+    await expect(page.getByRole("radio", { name: "HSK 3" })).toBeChecked();
+    // A reload keeps it too.
+    await page.reload();
+    await expect(page.getByRole("radio", { name: "HSK 3" })).toBeChecked();
+    await settle(page);
+    // The tiles stay in one row.
+    const tops = await page
+      .getByRole("radio")
+      .evaluateAll((all) =>
+        all.map((radio) => radio.parentElement?.getBoundingClientRect().top),
+      );
+    expect(new Set(tops).size).toBe(1);
+    await scaleText(page, 2);
+    await fits(page);
+    await page.getByRole("button", { name: /Start learning at/ }).click();
+    await expect(page.getByRole("link", { name: "Profile" })).toBeVisible();
+  });
 }
+
+test("a double tap on Continue does not finish onboarding", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.clock.install();
+  await newLearner(page);
+  let finishes = 0;
+  page.on("request", (request) => {
+    if (request.url().includes("/rpc/complete_onboarding")) finishes += 1;
+  });
+  await page.goto("/onboarding");
+  await page.getByLabel("Display name").fill("Ana");
+  // From here the page's clock moves only when told.
+  await page.clock.pauseAt(Date.now() + 60_000);
+  const on = page.getByRole("button", { name: "Continue" });
+  const box = await on.boundingBox();
+  const x = (box?.x ?? 0) + (box?.width ?? 0) / 2;
+  const y = (box?.y ?? 0) + 6;
+  await page.mouse.click(x, y);
+  const start = page.getByRole("button", { name: /Start learning at/ });
+  await expect(start).toBeVisible();
+  // The next step's button has come up in the same place.
+  const under = await page.evaluate(
+    ([atX = 0, atY = 0]) =>
+      document.elementFromPoint(atX, atY)?.closest("button")?.textContent,
+    [x, y],
+  );
+  expect(under).toBe("Start learning at HSK 1");
+  await page.mouse.click(x, y);
+  // Real time, for a request that would have been sent.
+  await page.waitForTimeout(500);
+  expect(finishes).toBe(0);
+  await expect(page).toHaveURL(/step=level/);
+});

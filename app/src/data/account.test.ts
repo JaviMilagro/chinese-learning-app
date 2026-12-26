@@ -78,6 +78,30 @@ test("every onboarding write carries the session it began with", async () => {
   expect(new Set(writes.map((call) => call.as))).toEqual(new Set([shell.me]));
 });
 
+// The first answer was lost, or another device finished, with another level.
+test("a level that is not unlocked is not set, and the kept one is told", async () => {
+  await act(() => signIn(shell.client, shell.me));
+  await act(() => completeOnboarding("Ana", 1));
+  let kept: number | null = null;
+  await act(async () => {
+    kept = await completeOnboarding("Ana", 3);
+  });
+  expect(kept).toBe(1);
+  expect(shell.server.profiles.get(shell.me)?.hsk_level).toBe(1);
+});
+
+test("an unlocked level picked after it was done is set", async () => {
+  await act(() => signIn(shell.client, shell.me));
+  await act(() => completeOnboarding("Ana", 3));
+  let kept: number | null = 0;
+  await act(async () => {
+    kept = await completeOnboarding("Ana", 2);
+  });
+  expect(kept).toBeNull();
+  expect(shell.server.profiles.get(shell.me)?.hsk_level).toBe(2);
+  expect(currentView().profile?.hskLevel).toBe(2);
+});
+
 test("a name given before is changed, not made again", async () => {
   shell.server.profiles.set(shell.me, { ...onboarded(), onboarded: false });
   await act(() => signIn(shell.client, shell.me));
@@ -89,7 +113,11 @@ test("a screen left open does not rename an onboarded learner", async () => {
   await act(() => signIn(shell.client, shell.me));
   shell.server.profiles.set(shell.me, onboarded());
   await act(() => completeOnboarding("Typed", 1));
-  expect(shell.server.profiles.get(shell.me)).toEqual(onboarded());
+  // The level picked, which is unlocked, is set; nothing else changes.
+  expect(shell.server.profiles.get(shell.me)).toEqual({
+    ...onboarded(),
+    hsk_level: 1,
+  });
   expect(currentView().profile?.name).toBe("Ana");
 });
 

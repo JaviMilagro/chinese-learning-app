@@ -1,6 +1,7 @@
 // Review mistakes (docs/writing.md §4): what is in the list, and under Upcoming
 // the rest of the level's schedule.
 
+import { useRef } from "react";
 import { useNavigate } from "react-router";
 import {
   useProfile,
@@ -12,6 +13,7 @@ import { byId } from "../../lib/levels";
 import { daysUntil, status } from "../../lib/srs";
 import { Button } from "../../ui/Button";
 import { Disclosure } from "../../ui/Disclosure";
+import { Dock } from "../../ui/Dock";
 import { EmptyState } from "../../ui/EmptyState";
 import { Loading } from "../../ui/Loading";
 import { RatingPill } from "../../ui/RatingPill";
@@ -66,7 +68,7 @@ function Rows({
                 dueAt && (
                   <RatingPill
                     rating={lastRating}
-                    days={Math.max(0, daysUntil(dueAt, now))}
+                    days={daysUntil(dueAt, now)}
                   />
                 )
               }
@@ -85,17 +87,17 @@ function Lists({ level }: { level: number }) {
   const items = useReviewItems("character");
   const navigate = useNavigate();
   const now = useNow(items);
+  // Until the session shows, a second click must not open it again.
+  const left = useRef(false);
   if (items === undefined) return <Loading />;
   const missed = mistakes(level, items, now);
   const later = upcoming(level, items, now);
   // As many as a session of quick handwriting at most.
   const early = later.slice(0, SIZES.at(-1));
   const practise = (chars: readonly string[]) => {
+    if (left.current) return;
+    left.current = true;
     void navigate(practiseAddress(chars));
-  };
-  // A second click would open the session twice.
-  const once = (chars: () => readonly string[]) => (clicks: number) => {
-    if (clicks < 2) practise(chars());
   };
   const onChoose = () => {
     void navigate("/writing/choose");
@@ -118,9 +120,9 @@ function Lists({ level }: { level: number }) {
           action={
             <>
               <Button
-                onClick={once(() =>
-                  pickSession(level, SIZES[0], items, new Date()),
-                )}
+                onClick={() => {
+                  practise(pickSession(level, SIZES[0], items, new Date()));
+                }}
               >
                 Practise {SIZES[0]} characters
               </Button>
@@ -140,18 +142,32 @@ function Lists({ level }: { level: number }) {
             cleanly.
           </p>
           {rows(missed)}
-          <Button onClick={once(() => missed)}>
-            Practise {plural(missed.length, "mistake")}
-          </Button>
         </>
       )}
       {later.length > 0 && (
         <Disclosure label="Upcoming" count={later.length}>
           {rows(later)}
-          <Button variant="secondary" onClick={once(() => early)}>
+          <Button
+            variant="secondary"
+            onClick={() => {
+              practise(early);
+            }}
+          >
             Practise {early.length} early
           </Button>
         </Disclosure>
+      )}
+      {/* Last, so that it stays in view over both lists. */}
+      {missed.length > 0 && (
+        <Dock>
+          <Button
+            onClick={() => {
+              practise(missed);
+            }}
+          >
+            Practise {plural(missed.length, "mistake")}
+          </Button>
+        </Dock>
       )}
     </>
   );

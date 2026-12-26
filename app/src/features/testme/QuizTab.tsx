@@ -3,7 +3,11 @@
 
 import { useCallback } from "react";
 import { useNavigate, useSearchParams } from "react-router";
-import { useLatestResult, useRetest } from "../../data/functions";
+import {
+  useAskedItems,
+  useLatestResult,
+  useRetest,
+} from "../../data/functions";
 import { count, plural } from "../../lib/format";
 import type { QuizFile } from "../../lib/content-types";
 import { byId } from "../../lib/levels";
@@ -14,8 +18,10 @@ import { Replay } from "../../ui/Replay";
 import { useLoaded, WhenRead } from "../../ui/WhenRead";
 import { Target } from "./icons";
 import styles from "./hub.module.css";
+import { quizAddress, resultsAddress } from "./addresses";
 import { pickedSize, pickedSkills, SIZES, skillLabel, skillsIn } from "./picks";
-import { quizOfLevel } from "./quizFile";
+import { QUIZ_FAILED, quizOfLevel } from "./quizFile";
+import { canAsk, chooseQuestions } from "./quizRound";
 import { waiting } from "./retest";
 import { percent } from "./score";
 
@@ -37,11 +43,12 @@ function Setup({
 }) {
   const navigate = useNavigate();
   const [params] = useSearchParams();
-  const offered = skillsIn(quiz.items);
+  const asked = useAskedItems(level);
+  const offered = skillsIn(quiz.items.filter(canAsk));
   const skills = pickedSkills(params.get("skills"), offered);
   const size = pickedSize(params.get("n"));
   const pool = quiz.items.filter(
-    (item) => item.skill && skills.includes(item.skill),
+    (item) => canAsk(item) && item.skill && skills.includes(item.skill),
   ).length;
   const length = Math.min(size, pool);
   return (
@@ -115,12 +122,18 @@ function Setup({
           if (clicks > 1) return;
           // As picked by now, though the screen may not show it yet.
           const picked = new URLSearchParams(window.location.search);
+          const questions = chooseQuestions(
+            quiz.items,
+            pickedSkills(picked.get("skills"), offered),
+            pickedSize(picked.get("n")),
+            // Those had before come last.
+            new Set(asked),
+          );
           void navigate(
-            `/test/quiz?${new URLSearchParams({
-              level: String(level),
-              n: String(pickedSize(picked.get("n"))),
-              skills: pickedSkills(picked.get("skills"), offered).join(","),
-            }).toString()}`,
+            quizAddress(
+              level,
+              questions.map((item) => item.itemId),
+            ),
           );
         }}
       >
@@ -152,7 +165,7 @@ function Earlier({ level, quiz }: { level: number; quiz: QuizFile }) {
       )}
       {last && (
         <CardLink
-          to={`/test/quiz/results?level=${String(level)}`}
+          to={resultsAddress(level)}
           icon={<span className={styles.score}>{score}%</span>}
           tone={{
             ...scoreTone(Number(score), byId(level).exam),
@@ -172,7 +185,7 @@ export function QuizTab({ level, change }: { level: number; change: Change }) {
   const file = useLoaded(load);
   const { label, cumulativeWords } = byId(level);
   return (
-    <WhenRead value={file} failure="The questions could not be loaded.">
+    <WhenRead value={file} failure={QUIZ_FAILED}>
       {(quiz) => (
         <>
           <section className={styles.card}>

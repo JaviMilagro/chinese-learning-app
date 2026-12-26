@@ -285,3 +285,93 @@ for (const width of [320, 390]) {
     await expect(start).toBeVisible();
   });
 }
+
+test("review mistakes: the way on stays in view over a long list", async ({
+  context,
+  page,
+}) => {
+  await signedIn(context);
+  await context.route("https://supabase.test/**/review_items*", (route) =>
+    route.fulfill({
+      json: Array.from("爱八爸百半边不茶打大的点", (item_key) => ({
+        ...MISSED,
+        item_key,
+      })),
+    }),
+  );
+  await page.setViewportSize({ width: 390, height: 700 });
+  await page.goto("/writing/review");
+  const start = page.getByRole("button", { name: "Practise 12 mistakes" });
+  await expect(start).toBeInViewport({ ratio: 1 });
+});
+
+// A contrast theme drops the fills and keeps the colours that are not its own.
+test("choose characters in forced colours: the marks and a picked tile", async ({
+  context,
+  page,
+}) => {
+  await signedIn(context);
+  await context.route("https://supabase.test/**/review_items*", (route) =>
+    route.fulfill({ json: [MISSED] }),
+  );
+  await page.emulateMedia({ forcedColors: "active" });
+  await page.goto("/writing/choose");
+  const tile = page.getByRole("button", { name: /, mistake$/ });
+  const dot = tile.locator("[data-status]");
+  const background = await tile.evaluate(
+    (e) => getComputedStyle(e).backgroundColor,
+  );
+  await expect(dot).not.toHaveCSS("background-color", background);
+  await tile.click();
+  const color = await tile.evaluate((e) => getComputedStyle(e).color);
+  await expect(tile.locator("span")).toHaveCount(3);
+  for (const words of await tile.locator("span").all())
+    await expect(words).toHaveCSS("color", color);
+});
+
+test("choose characters: the three marks differ in shape", async ({
+  context,
+  page,
+}) => {
+  await signedIn(context);
+  const good = { ...MISSED, last_rating: "good", lapses: 0 };
+  await context.route("https://supabase.test/**/review_items*", (route) =>
+    route.fulfill({
+      json: [
+        MISSED,
+        { ...good, item_key: "八" },
+        {
+          ...good,
+          item_key: "爱",
+          interval_days: 30,
+          due_at: "2999-03-02T00:00:00+00:00",
+        },
+      ],
+    }),
+  );
+  await page.goto("/writing/choose");
+  const shape = async (status: string) =>
+    page
+      .getByRole("button", { name: new RegExp(`, ${status}$`) })
+      .locator("[data-status]")
+      .evaluate((mark) => {
+        const { backgroundColor, borderRadius, transform } =
+          getComputedStyle(mark);
+        const filled = backgroundColor !== "rgba(0, 0, 0, 0)";
+        return { filled, round: borderRadius !== "0px", transform };
+      });
+  const none = "none";
+  expect(await shape("mistake")).toEqual({
+    filled: true,
+    round: true,
+    transform: none,
+  });
+  expect(await shape("due for review")).toEqual({
+    filled: false,
+    round: true,
+    transform: none,
+  });
+  const mastered = await shape("mastered");
+  expect(mastered).toMatchObject({ filled: true, round: false });
+  expect(mastered.transform).not.toBe(none);
+});

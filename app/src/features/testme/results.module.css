@@ -1,0 +1,160 @@
+.summary {
+  composes: card from "./hub.module.css";
+}
+
+/* Over the shared card's column, whichever stylesheet comes last. */
+section.summary {
+  flex-direction: row;
+  flex-wrap: wrap;
+  align-items: center;
+}
+
+.summary p {
+  margin: 0;
+  font-size: 13px;
+  color: var(--secondary-text);
+}
+
+.summary .badge {
+  display: inline-block;
+  margin-top: 4px;
+  padding: 3px 9px;
+  border-radius: var(--radius-small);
+  background: var(--tone-background);
+  color: var(--tone-text);
+  font-size: 11.5px;
+  font-weight: 600;
+}
+
+.ring {
+  position: relative;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 3.8em;
+  aspect-ratio: 1;
+  font-size: 18px;
+}
+
+.ring svg {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  transform: rotate(-90deg);
+}
+
+.ring circle {
+  fill: none;
+  stroke-width: 7;
+}
+
+.track {
+  stroke: var(--line);
+}
+
+.arc {
+  stroke: var(--tone-bar);
+  stroke-linecap: round;
+}
+
+@media (forced-colors: active) {
+  .ring .track {
+    stroke: GrayText;
+  }
+
+  .ring .arc {
+    stroke: CanvasText;
+  }
+}
+
+.score {
+  position: relative;
+  font-family: var(--font-title);
+  font-weight: 600;
+}
+
+.words {
+  flex: 1 1 11em;
+}
+
+.summary .headline {
+  font-family: var(--font-title);
+  font-size: 18px;
+  font-weight: 600;
+  color: var(--text);
+}
+
+.skills,
+.list {
+  composes: list from "../../ui/shared.module.css";
+  gap: 8px;
+}
+
+.skills li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 10px;
+  font-size: 12.5px;
+  font-weight: 500;
+}
+
+.skills li > span:first-child {
+  flex: 1 1 8em;
+}
+
+.bar {
+  flex: 2 1 6em;
+  height: 7px;
+  accent-color: var(--tone-text);
+}
+
+.part {
+  color: var(--tone-text);
+  font-weight: 600;
+}
+
+.listHead {
+  composes: listHead from "../../ui/shared.module.css";
+}
+
+.listHead h2 {
+  font-size: 11.5px;
+  letter-spacing: 0.06em;
+}
+
+.item {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 10px 12px;
+  border: 1px solid var(--accent-line);
+  border-radius: var(--radius-medium);
+  background: var(--card);
+  box-shadow: var(--shadow-card);
+  overflow-wrap: anywhere;
+}
+
+.item p {
+  margin: 0;
+  font-size: 12.5px;
+}
+
+.item strong {
+  font-family: var(--font-chinese);
+  font-size: 18px;
+}
+
+.pinyin {
+  font-weight: 500;
+  color: var(--accent-text);
+}
+
+.tag {
+  font-size: 11.5px;
+  color: var(--secondary-text);
+}
+
+.foot {
+  composes: foot from "./quiz.module.css";
+}
