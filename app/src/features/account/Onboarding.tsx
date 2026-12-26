@@ -231,7 +231,14 @@ function LevelStep({
     if (sending) return;
     setSending(true);
     try {
-      await completeOnboarding(name, picked);
+      const kept = await completeOnboarding(name, picked);
+      if (kept === null) return;
+      // Started before with another level, and this one is not unlocked.
+      onPick(kept);
+      say(
+        `Your profile already starts at ${byId(kept).label}, so that level is kept.`,
+      );
+      setSending(false);
     } catch {
       say("Your profile was not saved. Try again.");
       setSending(false);

@@ -38,9 +38,9 @@ test("a saved word with no card is null, not an error", async () => {
   expect(await findWord("辣|là", 1)).toBeNull();
 });
 
-// docs/contracts/content.md, Serving: the preview reads the syllabus list,
-// which has its own number of entries.
-test.each(levels)(
+// docs/contracts/content.md, Serving: a level without content is previewed from
+// the syllabus list, which has its own number of entries.
+test.each(levels.filter(({ level }) => level > 3))(
   "the preview list of HSK $level",
   async ({ level, entries }) => {
     const words = await previewWords(level);
@@ -49,6 +49,15 @@ test.each(levels)(
     expect(words[0]?.meanings.length).toBeGreaterThan(0);
   },
 );
+
+// A level with content needs no second list: it is previewed from its cards.
+test.each([1, 2, 3])("the preview of HSK %i is its cards", async (level) => {
+  const [preview, cards] = await Promise.all([
+    previewWords(level),
+    wordsOfLevel(level),
+  ]);
+  expect(preview).toEqual(cards.toSorted((a, b) => a.rank - b.rank));
+});
 
 test("there is no preview list above the top level", async () => {
   await expect(previewWords(8)).rejects.toThrow("HSK level 8");

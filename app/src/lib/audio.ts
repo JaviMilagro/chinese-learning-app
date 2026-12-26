@@ -116,11 +116,23 @@ function player(): HTMLAudioElement {
   return element;
 }
 
-function subscribe(listener: () => void): () => void {
+// The element has one listener for all of them. A listener is compared with all
+// those added before it, so one for each button of a long list takes seconds.
+const readers = new Set<() => void>();
+const tell = () => {
+  for (const read of readers) read();
+};
+
+// Exported for its test: a hook reads through it.
+export function subscribe(listener: () => void): () => void {
   const audio = player();
-  for (const event of EVENTS) audio.addEventListener(event, listener);
+  if (readers.size === 0)
+    for (const event of EVENTS) audio.addEventListener(event, tell);
+  readers.add(listener);
   return () => {
-    for (const event of EVENTS) audio.removeEventListener(event, listener);
+    readers.delete(listener);
+    if (readers.size === 0)
+      for (const event of EVENTS) audio.removeEventListener(event, tell);
   };
 }
 

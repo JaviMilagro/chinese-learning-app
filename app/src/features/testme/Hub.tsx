@@ -3,11 +3,8 @@
 import type { ComponentType } from "react";
 import { useNavigate, useSearchParams } from "react-router";
 import { setLevel, useProfile } from "../../data/functions";
-import { lockHint } from "../../lib/format";
-import { useMessage } from "../../ui/focus";
-import { LevelPicker } from "../../ui/LevelPicker";
+import { HubHeader } from "../../ui/HubHeader";
 import { Loading } from "../../ui/Loading";
-import { ScreenHeader } from "../../ui/ScreenHeader";
 import { SectionBackground } from "../../ui/SectionBackground";
 import { SegmentedTabs } from "../../ui/SegmentedTabs";
 import { QuizTab } from "./QuizTab";
@@ -27,10 +24,8 @@ export function Hub({ tabs: { Mock, Speaking } }: { tabs: Tabs }) {
   const profile = useProfile();
   const navigate = useNavigate();
   const [params, setParams] = useSearchParams();
-  const [notice, say] = useMessage();
   const tab = TABS.find(({ id }) => id === params.get("tab"))?.id ?? "quiz";
   const level = profile?.hskLevel;
-  const highest = profile?.highestUnlockedLevel;
   // In place, so that Back leaves the hub.
   const change = (
     name: string,
@@ -45,33 +40,20 @@ export function Hub({ tabs: { Mock, Speaking } }: { tabs: Tabs }) {
   };
   return (
     <SectionBackground section="testme" hub>
-      <ScreenHeader
-        backLabel="Back to Home"
+      <HubHeader
+        label="测试 · cèshì"
+        title="Test Me"
+        level={level}
+        highestUnlockedLevel={profile?.highestUnlockedLevel}
         onBack={() => {
           void navigate("/");
         }}
-        label="测试 · cèshì"
-        title="Test Me"
-        trailing={
-          level &&
-          highest && (
-            <LevelPicker
-              highestUnlockedLevel={highest}
-              value={level}
-              onChange={(next) => {
-                say(null);
-                // Another level starts with every skill (docs/test-me.md §4.1).
-                change("skills", () => null);
-                void setLevel(next);
-              }}
-              onLocked={(locked) => {
-                say(lockHint(locked, highest));
-              }}
-            />
-          )
-        }
+        onLevel={(next) => {
+          // Another level starts with every skill (docs/test-me.md §4.1).
+          change("skills", () => null);
+          void setLevel(next);
+        }}
       />
-      {notice}
       {/* The guard sends away anyone without a level. */}
       {level ? (
         <SegmentedTabs

@@ -174,9 +174,7 @@ a.tile:hover {
 .card,
 .badge {
   fill: var(--card);
-  filter: drop-shadow(
-    0 6px 10px color-mix(in srgb, var(--accent) 22%, transparent)
-  );
+  filter: drop-shadow(var(--shadow-picture));
 }
 
 .word {
