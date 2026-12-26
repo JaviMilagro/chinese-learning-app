@@ -9,6 +9,7 @@ How agents build the real app (`app/`, `server/`, `supabase/`) from the specs an
 | 1. Contracts | Done, 24 Dec 2026 | Schema test: 55 checks pass on plain Postgres 16. `passrule.py --check`, `dc_check.py`, `vocab_build.py --check` and the vocabulary validator's tests pass |
 | 2. Foundation | Done, 25 Dec 2026 | CI is green on `main` (`web`, `data`, `database`, `server`) and required for every merge. On the real Supabase project (Frankfurt, free plan) `supabase/check_project.py` ends with `ALL PASSED`, and the owner signed in with a real email link and loaded the HSK 1 words |
 | 3. Pilot | Done, 26 Dec 2026 | A learner can learn, review, quiz, save, search and hear the words of HSK 1 to 3, with and without a connection, in the design of the prototypes. Every pull request passed CI and two independent reviews with no Blocker or Major open. The app opens offline, and Home has its design. The contracts hold what the pilot taught (`docs/contracts/app.md`, Building a section). Left out: the gap-fill of word review. Not tried: Safari, Firefox, a real phone, a screen reader |
+| 4. First wave | In progress since 26 Dec 2026 | Started: the shared pieces of App core, the quiz questions and writing tasks of Content, Listening, Account. Next: Writing once strokes work offline, Quizzes once the HSK 1 questions and the retest functions exist |
 
 ## Agents
 
