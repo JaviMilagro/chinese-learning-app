@@ -138,7 +138,9 @@ Imports point one way:
 
 | Job | Steps |
 |---|---|
-| `web` | `npm ci` → `types:check` → `typecheck` → `lint` → `format:check` → `test` → `knip` → `jscpd` → `build` → `e2e` |
+| `checks` | `npm ci` → `types:check` → `typecheck` → `lint` → `format:check` → `test` → `knip` → `jscpd` → `build` |
+| `browser` | In three parts side by side: `npm ci` → the cached Chromium → one third of `e2e` |
+| `web` | The required check for the two above: green only when `checks` and every part of `browser` succeeded |
 | `server` | `ruff check` → `ruff format --check` → `mypy` → `pytest` |
 | `data` | `pytest scripts/tests` → `python scripts/build_hsk.py` → content export and validators → `git status --porcelain data` is empty |
 | `database` | Apply the migrations to an empty Postgres → run the schema test (RLS, unlocks, caps, deletion) |

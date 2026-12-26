@@ -73,13 +73,20 @@ test("another level starts with every skill, and keeps the number", async () => 
   expect(await pressed("Skills")).toHaveLength(4);
 });
 
-test("a level with no questions yet has no Start button", async () => {
-  await open(2);
-  expect(
-    await screen.findByText("Questions for HSK 2 are coming later."),
-  ).toBeInTheDocument();
-  expect(screen.queryByRole("button", { name: /^Start/ })).toBeNull();
-});
+// Every level with content has questions, so the file is taken away here.
+test.each([1, 2, 3])(
+  "HSK %i with no questions has no Start button",
+  async (level) => {
+    vi.spyOn(files, "quizOfLevel").mockResolvedValue(null);
+    await open(level);
+    expect(
+      await screen.findByText(
+        `Questions for HSK ${String(level)} are coming later.`,
+      ),
+    ).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /^Start/ })).toBeNull();
+  },
+);
 
 test("a locked level says how to unlock it", async () => {
   await open(1);
