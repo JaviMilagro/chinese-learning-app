@@ -11,6 +11,7 @@ import {
 } from "./learner";
 import type { Write } from "./outbox";
 import {
+  askedOf,
   levelOfItem,
   toResultRow,
   type QuizResult,
@@ -146,6 +147,14 @@ export async function saveQuizResult(result: QuizResult): Promise<void> {
     fn: "save_quiz_result",
     args: { p_result: toResultRow(result) },
   });
+}
+
+// The ids of the questions asked in the quizzes of a level, over those the
+// device holds and those waiting to be sent, each once. Undefined until the
+// results have been read once.
+export function useAskedItems(level: number): string[] | undefined {
+  const { results } = useView();
+  return useMemo(() => results && askedOf(results, level), [results, level]);
 }
 
 // The newest result of that mode, at that level or at any. Undefined until the

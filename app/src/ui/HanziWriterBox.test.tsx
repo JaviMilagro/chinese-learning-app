@@ -271,7 +271,10 @@ test("a character with no strokes says that the box could not load", async () =>
   expect(await screen.findByRole("alert")).toHaveTextContent(
     "The writing box could not load",
   );
-  expect(writer.state).toBe("failed");
+  // The box draws it before the effect that hands the test the writer has run.
+  await vi.waitFor(() => {
+    expect(writer.state).toBe("failed");
+  });
   expect(writer.strokes).toBeUndefined();
   // There is nothing to command.
   writer.animate();

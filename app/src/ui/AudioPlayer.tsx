@@ -4,7 +4,6 @@
 import { SLOW_RATE } from "../lib/audio";
 import { duration as time, rate } from "../lib/format";
 import styles from "./AudioPlayer.module.css";
-import { Loading } from "./Loading";
 import type { ClipPlayer } from "./useClipPlayer";
 
 const ICONS = {
@@ -15,6 +14,8 @@ const ICONS = {
 function words(player: ClipPlayer): string {
   const { exam, state, slow, line } = player;
   const { phase, play, plays, quiet } = exam;
+  // In the status line's own place, so that nothing moves.
+  if (player.waiting) return "Loading…";
   if (player.locked) {
     const of = `${String(play)} of ${String(plays)}`;
     if (phase === "playing") return `Playing… ${of}`;
@@ -81,15 +82,9 @@ export function AudioPlayer({ player }: { player: ClipPlayer }) {
       </div>
       <div className={styles.times}>
         <span>{shown(player.position)}</span>
-        {player.waiting ? (
-          <div className={styles.status}>
-            <Loading />
-          </div>
-        ) : (
-          <span role="status" className={styles.status}>
-            {words(player)}
-          </span>
-        )}
+        <span role="status" className={styles.status}>
+          {words(player)}
+        </span>
         <span>{shown(player.duration)}</span>
       </div>
       <div className={styles.controls}>
@@ -106,7 +101,8 @@ export function AudioPlayer({ player }: { player: ClipPlayer }) {
         <button
           type="button"
           className={styles.play}
-          disabled={busy}
+          // Not disabled, which would drop the focus to the page.
+          aria-disabled={busy || undefined}
           aria-label={playName(player)}
           onClick={(event) => {
             // The second tap of a double tap would pause it again.

@@ -2,7 +2,7 @@
 // and Exam conditions, which lock them until the plays finish
 // (docs/listening.md §2, §7.5).
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { audioUrl, SLOW_RATE, useAudio, type AudioState } from "../lib/audio";
 import { useExamPlayback } from "./useExamPlayback";
 
@@ -20,27 +20,44 @@ export function useClipPlayer({
   clip,
   lines,
   plays,
+  question,
+  examFirst = false,
 }: {
   // The path of the full recording, as the content file holds it.
   clip: string;
   lines: readonly TrackLine[];
   // How often the exam plays it (levels.byId(level).exam.listenPlays).
   plays: number;
+  // The path of the spoken question the exam adds to each play.
+  question?: string | undefined;
+  // Exam conditions from the start, as the Quiz of a clip inherits them.
+  examFirst?: boolean;
 }) {
   const audio = useAudio();
-  const exam = useExamPlayback({ clip, plays });
-  const [examOn, setExamOn] = useState(false);
+  const exam = useExamPlayback({ clip, question, plays });
+  const [examOn, setExamOn] = useState(examFirst);
   const [slow, setSlow] = useState(false);
   // Where the next play starts, when a line was picked while nothing played.
   const [from, setFrom] = useState<number | null>(null);
   const [failed, setFailed] = useState(false);
+  // The second practice has reached, where it goes on from once the element no
+  // longer says. Null until something is practised: the exam has not been left.
+  const [kept, setKept] = useState<number | null>(null);
 
   const duration = lines.at(-1)?.endSec ?? 0;
   const locked = examOn && exam.phase !== "done";
   const rate = slow ? SLOW_RATE : 1;
   // The exam has played it, and nothing was done with it since.
-  const untouched =
-    examOn && !locked && from === null && audio.state === "idle";
+  const untouched = examOn && !locked && from === null && kept === null;
+  const reached =
+    audio.state === "ended"
+      ? 0
+      : audio.state === "idle"
+        ? null
+        : audio.position;
+  if (!locked && reached !== null && reached !== kept) setKept(reached);
+  // A picked line is done with once the element plays, whoever started it.
+  if (from !== null && audio.state === "playing") setFrom(null);
   const state: AudioState = locked ? "idle" : audio.state;
   const position = Math.min(
     duration,
@@ -48,15 +65,39 @@ export function useClipPlayer({
       ? (exam.heard ?? duration)
       : untouched
         ? duration
-        : (from ?? (audio.state === "ended" ? duration : audio.position)),
+        : (from ??
+          (audio.state === "ended"
+            ? duration
+            : audio.state === "idle"
+              ? (kept ?? 0)
+              : audio.position)),
   );
   const line = Math.max(
     0,
     lines.findLastIndex(({ startSec }) => startSec <= position),
   );
 
+  // While locked, the exam's own sound and no other: a headset or lock-screen
+  // key can start the practice clip again.
+  const { state: practice, stop } = audio;
+  useEffect(() => {
+    if (locked && practice === "playing") stop();
+  }, [locked, practice, stop]);
+
+  // In the background practice pauses, and keeps its place
+  // (docs/listening.md §8).
+  useEffect(() => {
+    const pause = () => {
+      if (document.visibilityState === "hidden") stop();
+    };
+    document.addEventListener("visibilitychange", pause);
+    return () => {
+      document.removeEventListener("visibilitychange", pause);
+    };
+  }, [stop]);
+
   const playFrom = async (second: number) => {
-    setFrom(null);
+    setKept(second);
     setFailed(false);
     const result = await audio.play(audioUrl(clip), { rate, from: second });
     setFailed(result === "failed" || result === "blocked");
@@ -80,10 +121,10 @@ export function useClipPlayer({
     // A line picked and not yet played.
     picked: !locked && from !== null,
     setExam: (on: boolean) => {
-      audio.stop();
       exam.reset();
       setExamOn(on);
       setFrom(null);
+      setKept(null);
       setFailed(false);
       if (on) setSlow(false);
     },
@@ -92,7 +133,7 @@ export function useClipPlayer({
       else if (audio.state === "playing") audio.stop();
       else if (from === null && audio.state === "paused" && !failed)
         void audio.resume();
-      else void playFrom(from ?? 0);
+      else void playFrom(from ?? kept ?? 0);
     },
     toggleSpeed: () => {
       if (locked) return;

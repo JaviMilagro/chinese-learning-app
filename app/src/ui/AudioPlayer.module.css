@@ -112,7 +112,7 @@
 }
 
 .side:disabled,
-.play:disabled {
+.play[aria-disabled="true"] {
   opacity: 0.45;
   cursor: default;
 }
@@ -126,6 +126,10 @@
 
   .bar[data-heard] {
     background: CanvasText;
+  }
+
+  .line[aria-current="true"] {
+    border: 3px solid Highlight;
   }
 
   .play {
