@@ -44,7 +44,7 @@
 }
 
 .locked {
-  background: var(--page);
+  background: transparent;
 }
 
 .about {
@@ -101,7 +101,7 @@
   border: 1px solid var(--line);
   border-radius: var(--radius-medium);
   font-weight: 600;
-  color: var(--accent);
+  color: var(--accent-text);
   text-align: center;
   text-decoration: none;
 }
@@ -112,5 +112,5 @@
   min-height: var(--tap);
   font-size: 12px;
   font-weight: 600;
-  color: var(--accent);
+  color: var(--accent-text);
 }

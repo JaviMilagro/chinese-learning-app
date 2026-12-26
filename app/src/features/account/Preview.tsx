@@ -10,6 +10,7 @@ import { matches } from "../../lib/pinyin";
 import { previewWords, type PreviewWord } from "../../lib/words";
 import { Loading } from "../../ui/Loading";
 import { ScreenHeader } from "../../ui/ScreenHeader";
+import { SectionBackground } from "../../ui/SectionBackground";
 import { SearchField } from "../../ui/SearchField";
 import { useLeave } from "../../ui/useLeave";
 import { useLoaded, WhenRead } from "../../ui/WhenRead";
@@ -118,22 +119,24 @@ export function Preview() {
   const level = profile ? next(highest) : null;
   const title = level ? `Preview ${level.label}` : "Preview";
   return (
-    <div className={styles.page}>
-      <ScreenHeader
-        label="预览 · yùlǎn"
-        title={title}
-        backLabel="Back"
-        onBack={back}
-      />
-      {!profile ? (
-        <Loading />
-      ) : level ? (
-        <Level key={level.id} level={level} highest={highest} />
-      ) : (
-        <p className={styles.said}>
-          Every level is unlocked. There is nothing above to preview.
-        </p>
-      )}
-    </div>
+    <SectionBackground section="account">
+      <div className={styles.page}>
+        <ScreenHeader
+          label="预览 · yùlǎn"
+          title={title}
+          backLabel="Back"
+          onBack={back}
+        />
+        {!profile ? (
+          <Loading />
+        ) : level ? (
+          <Level key={level.id} level={level} highest={highest} />
+        ) : (
+          <p className={styles.said}>
+            Every level is unlocked. There is nothing above to preview.
+          </p>
+        )}
+      </div>
+    </SectionBackground>
   );
 }

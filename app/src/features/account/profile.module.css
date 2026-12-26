@@ -122,10 +122,16 @@
   color: var(--danger);
 }
 
+/* Side by side while both words fit, then one over the other: a word is never
+   broken into letters. */
 .pair {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(130px, 100%), 1fr));
+  display: flex;
+  flex-wrap: wrap;
   gap: 8px;
+}
+.pair > * {
+  flex: 1 1 130px;
+  overflow-wrap: normal;
 }
 
 .status:empty {

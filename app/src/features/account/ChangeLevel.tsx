@@ -12,6 +12,7 @@ import { Button } from "../../ui/Button";
 import { useMessage } from "../../ui/focus";
 import { Loading } from "../../ui/Loading";
 import { ScreenHeader } from "../../ui/ScreenHeader";
+import { SectionBackground } from "../../ui/SectionBackground";
 import { Sheet } from "../../ui/Sheet";
 import { useToast } from "../../ui/Toast";
 import { useLeave } from "../../ui/useLeave";
@@ -197,19 +198,21 @@ export function ChangeLevel() {
   const back = useLeave("/profile");
   const learner = profile && learnerOf(profile);
   return (
-    <div className={styles.page}>
-      <ScreenHeader
-        label="级别 · jíbié"
-        title="Your HSK level"
-        backLabel="Back"
-        onBack={back}
-        trailing={
-          learner && (
-            <span className={styles.badge}>{find(learner.level)?.label}</span>
-          )
-        }
-      />
-      {learner ? <Levels learner={learner} /> : <Loading />}
-    </div>
+    <SectionBackground section="account">
+      <div className={styles.page}>
+        <ScreenHeader
+          label="级别 · jíbié"
+          title="Your HSK level"
+          backLabel="Back"
+          onBack={back}
+          trailing={
+            learner && (
+              <span className={styles.badge}>{find(learner.level)?.label}</span>
+            )
+          }
+        />
+        {learner ? <Levels learner={learner} /> : <Loading />}
+      </div>
+    </SectionBackground>
   );
 }
