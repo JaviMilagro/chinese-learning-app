@@ -568,7 +568,7 @@ for (const width of [320, 390, 1280]) {
   }) => {
     await page.setViewportSize({ width, height: 844 });
     // Three that each have a gap: many of the first words are cards only.
-    const rows = dueRows(["也|yě", "年|nián", "吧|ba"]);
+    const rows = dueRows(["看|kàn", "书|shū", "本|běn"]);
     const database = await signedIn(page, 1, rows);
     await page.goto("/vocabulary");
     await page.getByRole("button", { name: "Start review" }).press("Enter");
