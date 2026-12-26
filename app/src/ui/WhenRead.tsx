@@ -5,15 +5,27 @@ import { Reload, useStale } from "./Reload";
 export type Loaded<T> = T | "failed" | undefined;
 
 // What `load` reads, once. Undefined while loading; `load` keeps its identity
-// until there is something else to read.
+// until there is something else to read. An answer to an earlier `load` that
+// comes late is dropped.
 export function useLoaded<T>(load: () => Promise<T>): Loaded<T> {
-  const [value, setValue] = useState<Loaded<T>>();
+  const [read, setRead] = useState<{
+    of: () => Promise<T>;
+    value: Loaded<T>;
+  }>();
   useEffect(() => {
-    load().then(setValue, () => {
-      setValue("failed");
+    let late = false;
+    const keep = (value: Loaded<T>) => {
+      if (!late) setRead({ of: load, value });
+    };
+    load().then(keep, () => {
+      keep("failed");
     });
+    return () => {
+      late = true;
+    };
   }, [load]);
-  return value;
+  // What another `load` read is not this one's.
+  return read?.of === load ? read.value : undefined;
 }
 
 // What needs something read from a file, once it is there.

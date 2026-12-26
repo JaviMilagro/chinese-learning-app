@@ -46,3 +46,17 @@
   clip-path: inset(50%);
   white-space: nowrap;
 }
+
+/* A button that stays pressed. Windows contrast themes drop backgrounds. */
+.pressable {
+  cursor: pointer;
+}
+
+@media (forced-colors: active) {
+  /* So that it wins over any pressed look of ours. */
+  :root button.pressable[aria-pressed="true"] {
+    forced-color-adjust: none;
+    background: Highlight;
+    color: HighlightText;
+  }
+}

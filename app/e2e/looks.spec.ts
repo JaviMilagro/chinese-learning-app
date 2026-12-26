@@ -16,7 +16,9 @@ const looks = (page: Page) => open(page, "?looks=vocabulary");
 // glyphs are hidden, the page is pictured, and each text's colour is compared
 // with what is where it was. Gradients, tints and the large characters behind
 // are all in the picture. A text that is shown and cannot be measured fails
-// too.
+// too. Not measured at all: what ::before, ::after and list markers write, SVG
+// text (painted by `fill`), a select's choice, text inside pictures, and what
+// filters other than opacity, blend modes or a shadow do to a colour.
 async function unreadable(page: Page) {
   const { texts, unmeasured } = await page.evaluate(() => {
     (document.activeElement as HTMLElement | null)?.blur();
@@ -34,10 +36,12 @@ async function unreadable(page: Page) {
       if (!element.checkVisibility({ visibilityProperty: true })) return;
       if (style.clipPath === "inset(50%)") return;
       if (parseFloat(style.fontSize) > 100) return;
-      let opacity = 1;
-      for (let at: Element | null = element; at; at = at.parentElement)
-        opacity *= Number(getComputedStyle(at).opacity);
-      if (opacity < 1) unmeasured.push(`${text}: faded by opacity`);
+      let faded = false;
+      for (let at: Element | null = element; at; at = at.parentElement) {
+        const { opacity, filter } = getComputedStyle(at);
+        faded ||= Number(opacity) < 1 || /opacity\((?!1\))/.test(filter);
+      }
+      if (faded) unmeasured.push(`${text}: faded by opacity`);
       else if (rects.length === 0) unmeasured.push(`${text}: has no box`);
       else {
         element.setAttribute("data-probe", "");
@@ -58,7 +62,8 @@ async function unreadable(page: Page) {
     for (let node = walker.nextNode(); node; node = walker.nextNode()) {
       const element = node.parentElement;
       const text = node.textContent?.trim();
-      if (!element || !text) continue;
+      // A textarea is measured below, with the inputs.
+      if (!element || !text || element.closest("textarea")) continue;
       const range = document.createRange();
       range.selectNodeContents(node);
       // A line cut with an ellipsis is seen only as far as its box.
@@ -69,16 +74,18 @@ async function unreadable(page: Page) {
           ? new DOMRect(r.x, r.y, Math.min(r.width, box.right - r.x), r.height)
           : r,
       ).filter((r) => r.width > 2 && r.height > 2);
-      add(element, text, getComputedStyle(element).color, rects);
+      add(element, text, getComputedStyle(element).webkitTextFillColor, rects);
     }
-    for (const input of document.querySelectorAll("input")) {
+    for (const input of document.querySelectorAll<
+      HTMLInputElement | HTMLTextAreaElement
+    >("input, textarea")) {
       const shown = input.value ? undefined : "::placeholder";
       const box = input.getBoundingClientRect();
       // Not to its very end: the field's round corner is there, and no text.
       add(
         input,
         input.value || input.placeholder,
-        getComputedStyle(input, shown).color,
+        getComputedStyle(input, shown).webkitTextFillColor,
         [new DOMRect(box.x, box.y, box.width - 16, box.height)],
       );
     }
@@ -179,11 +186,19 @@ test("a text that cannot be measured is not passed over", async ({ page }) => {
     add("faded", "opacity: 0.5");
     add("flat", "font-size: 0");
     add("away", "position: absolute; left: -500px; top: 0");
+    add("filtered", "filter: opacity(0.5)");
+    add("filled", "-webkit-text-fill-color: white; background: white");
+    const area = document.body.appendChild(document.createElement("textarea"));
+    area.value = "typed";
+    area.style.cssText = "color: white; background: white";
   });
   expect((await unreadable(page)).sort()).toEqual([
     "away: outside the picture",
     "faded: faded by opacity",
+    "filled: 1.00",
+    "filtered: faded by opacity",
     "flat: has no box",
+    "typed: 1.00",
   ]);
 });
 
@@ -285,6 +300,17 @@ test("a tinted row is a pale fill without a shadow", async ({ page }) => {
     "border-top-color",
     /^color\(srgb 0\.90588\d* 0\.95098\d* 0\.99019\d*\)$/,
   );
+});
+
+test("in forced colours the picked chip is marked", async ({ page }) => {
+  await page.emulateMedia({ forcedColors: "active" });
+  await looks(page);
+  const chip = (name: string) =>
+    page.getByRole("button", { name, exact: true });
+  const fill = (name: string) =>
+    chip(name).evaluate((e) => getComputedStyle(e).backgroundColor);
+  await expect(chip("All")).toHaveCSS("forced-color-adjust", "none");
+  expect(await fill("All")).not.toBe(await fill("HSK 1"));
 });
 
 test("a plain disclosure has no box, only a line on top", async ({ page }) => {

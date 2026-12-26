@@ -9,18 +9,9 @@
   overflow-x: auto;
 }
 
-/* A button that stays pressed. Windows contrast themes drop backgrounds. */
-@media (forced-colors: active) {
-  /* With the element, so that it wins over any pressed look of ours. */
-  button.pressable[aria-pressed="true"] {
-    forced-color-adjust: none;
-    background: Highlight;
-    color: HighlightText;
-  }
-}
-
+/* ui/ has the rule: this name is for those that take it from here. */
 .pressable {
-  cursor: pointer;
+  composes: pressable from "../../ui/shared.module.css";
 }
 
 .listHead {

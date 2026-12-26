@@ -221,6 +221,7 @@ test("an app opened once starts with no connection", async () => {
 
 test("a newer version waits, and an open tab keeps all its files", async () => {
   // Or an old section file would pass for the newer version's.
+  expect(sectionsOf(V1).length).toBeGreaterThan(0);
   expect(sectionsOf(V2)).toHaveLength(sectionsOf(V1).length);
   expect(sectionsOf(V2).filter((n) => sectionsOf(V1).includes(n))).toEqual([]);
   const context = await open(profile());
@@ -259,6 +260,14 @@ test("a newer version waits, and an open tab keeps all its files", async () => {
     );
   }, files);
   expect(files.length).toBeGreaterThan(100);
+  // Every section's files are stored, so that it opens with no connection.
+  expect(files).toEqual(
+    expect.arrayContaining(
+      readdirSync(join(V1, "assets"))
+        .filter((name) => name.startsWith("routes-"))
+        .map((name) => `/assets/${name}`),
+    ),
+  );
   expect(broken).toEqual([]);
   // The open tab can still open a section it had not yet asked for.
   await tab.getByRole("link", { name: /Vocabulary/ }).click();

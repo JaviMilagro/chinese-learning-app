@@ -5,7 +5,7 @@
 }
 
 .chip {
-  cursor: pointer;
+  composes: pressable from "./shared.module.css";
   flex-shrink: 0;
   min-height: var(--tap);
   min-width: var(--tap);
@@ -21,14 +21,4 @@
   border-color: var(--action);
   background: var(--action);
   color: var(--card);
-}
-
-/* Windows contrast themes drop backgrounds. With the element, so that it wins
-   over the pressed look. */
-@media (forced-colors: active) {
-  button.chip[aria-pressed="true"] {
-    forced-color-adjust: none;
-    background: Highlight;
-    color: HighlightText;
-  }
 }
