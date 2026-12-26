@@ -27,22 +27,18 @@ section.card {
   color: var(--action);
 }
 
-/* Fills the card's icon tile. */
+/* In the card's icon tile. */
 .score {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  /* On one line: with larger text it grows past its tile, evenly. */
-  min-width: 100%;
-  width: max-content;
-  height: 100%;
-  padding: 0 3px;
-  white-space: nowrap;
-  border-radius: inherit;
-  background: var(--tone-background);
-  color: var(--tone-text);
+  padding: 0 5px;
   font-size: 13px;
   font-weight: 600;
+  white-space: nowrap;
+}
+
+/* The tile widens with larger text, so that the score stays on one line. */
+span:has(> .score) {
+  width: auto;
+  min-width: var(--tap);
 }
 
 .titles {
@@ -127,7 +123,7 @@ section.card {
 
 /* Contrast themes drop the backgrounds: the score keeps an edge. */
 @media (forced-colors: active) {
-  .score {
+  span:has(> .score) {
     border: 2px solid CanvasText;
   }
 }

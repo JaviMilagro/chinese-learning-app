@@ -7,7 +7,7 @@ import { useLatestResult, useRetest } from "../../data/functions";
 import { count, plural } from "../../lib/format";
 import type { QuizFile } from "../../lib/content-types";
 import { byId } from "../../lib/levels";
-import { scoreTone, toneVariables } from "../../lib/theme";
+import { scoreTone } from "../../lib/theme";
 import { Button } from "../../ui/Button";
 import { CardLink } from "../../ui/CardLink";
 import { Replay } from "../../ui/Replay";
@@ -153,14 +153,12 @@ function Earlier({ level, quiz }: { level: number; quiz: QuizFile }) {
       {last && (
         <CardLink
           to={`/test/quiz/results?level=${String(level)}`}
-          icon={
-            <span
-              className={styles.score}
-              style={toneVariables(scoreTone(Number(score), byId(level).exam))}
-            >
-              {score}%
-            </span>
-          }
+          icon={<span className={styles.score}>{score}%</span>}
+          tone={{
+            ...scoreTone(Number(score), byId(level).exam),
+            // The tile has no border to colour.
+            border: "transparent",
+          }}
           title={`Last ${label} quiz`}
           text={`${String(last.correctItems)} of ${String(last.totalItems)} right`}
         />

@@ -286,7 +286,9 @@ test.each([
   shell.server.results(shell.me).set("a", result("a", right, 3));
   await open(1);
   const score = await screen.findByText(/%$/);
-  expect(score.style.getPropertyValue("--tone-background")).toBe(colour);
+  expect(score.parentElement?.style.getPropertyValue("--tone-background")).toBe(
+    colour,
+  );
 });
 
 test("the retest card opens the level's retest", async () => {
