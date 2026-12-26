@@ -324,7 +324,7 @@ hsk3-qq-text-shop
 hsk3-qq-measure-jian
 hsk3-qq-measure-zhang
 hsk3-qq-measure-tiao
-hsk3-qq-measure-ba
+hsk3-qq-measure-kuai
 hsk3-qq-measure-liang
 hsk3-qq-measure-shuang
 hsk3-qq-measure-jie
