@@ -80,7 +80,7 @@ const REFUSALS: Partial<Record<string, PlayResult>> = {
 // useAudio() that started the current clip, and "claim" says that it changed.
 let element: HTMLAudioElement | undefined;
 let owner: string | null = null;
-const EVENTS = ["play", "pause", "ended", "error", "claim"];
+const EVENTS = ["play", "pause", "ended", "error", "claim", "timeupdate"];
 
 function player(): HTMLAudioElement {
   element ??= new Audio();
@@ -95,43 +95,81 @@ function subscribe(listener: () => void): () => void {
   };
 }
 
-// `playing` is true while this hook's own clip plays.
+function setSpeed(audio: HTMLAudioElement, rate: number) {
+  // The default too: loading a clip puts the speed back to it.
+  audio.defaultPlaybackRate = rate;
+  audio.playbackRate = rate;
+}
+
+async function start(audio: HTMLAudioElement): Promise<PlayResult> {
+  try {
+    await audio.play();
+    return "played";
+  } catch (error) {
+    audio.dispatchEvent(new Event("claim"));
+    // play() rejects with a DOMException only.
+    const result = REFUSALS[(error as DOMException).name] ?? "failed";
+    if (result === "failed" && !navigator.onLine)
+      for (const listener of unavailable) listener();
+    return result;
+  }
+}
+
+// Where this hook's own clip is. "idle": it has none, because it has not played
+// one, another took its place or the file could not be played.
+export type AudioState = "idle" | "playing" | "paused" | "ended";
+
 export function useAudio() {
   const id = useId();
-  const playing = useSyncExternalStore(subscribe, () => {
+  const state = useSyncExternalStore(subscribe, (): AudioState => {
     const audio = player();
-    return owner === id && !audio.paused && !audio.ended && !audio.error;
+    if (owner !== id || audio.error) return "idle";
+    if (audio.ended) return "ended";
+    return audio.paused ? "paused" : "playing";
   });
+  // Seconds into the clip, told a few times a second while it plays.
+  const position = useSyncExternalStore(subscribe, () =>
+    owner === id ? player().currentTime : 0,
+  );
   const mounted = useRef(true);
 
+  // `from`: the second of the clip to start at.
   const play = useCallback(
-    async (src: string, { rate = 1 } = {}): Promise<PlayResult> => {
-      if (!mounted.current) return "cancelled";
+    (src: string, { rate = 1, from = 0 } = {}): Promise<PlayResult> => {
+      if (!mounted.current) return Promise.resolve("cancelled");
       const audio = player();
       owner = id;
       audio.src = src;
-      audio.defaultPlaybackRate = rate;
-      audio.playbackRate = rate;
+      // Set before the file has arrived, it is where the clip will start.
+      audio.currentTime = from;
+      setSpeed(audio, rate);
       audio.preservesPitch = true;
       audio.dispatchEvent(new Event("claim"));
-      try {
-        await audio.play();
-        return "played";
-      } catch (error) {
-        audio.dispatchEvent(new Event("claim"));
-        // play() rejects with a DOMException only.
-        const result = REFUSALS[(error as DOMException).name] ?? "failed";
-        if (result === "failed" && !navigator.onLine)
-          for (const listener of unavailable) listener();
-        return result;
-      }
+      return start(audio);
     },
     [id],
   );
 
+  // A pause: resume() goes on from there.
   const stop = useCallback(() => {
     if (owner === id) player().pause();
   }, [id]);
+
+  // Goes on from where a paused clip is. One that has ended is played anew.
+  const resume = useCallback((): Promise<PlayResult> => {
+    const audio = player();
+    if (!mounted.current || owner !== id || audio.ended || audio.error)
+      return Promise.resolve("cancelled");
+    return start(audio);
+  }, [id]);
+
+  // The speed of this hook's clip, changed as it plays.
+  const setRate = useCallback(
+    (rate: number) => {
+      if (owner === id) setSpeed(player(), rate);
+    },
+    [id],
+  );
 
   // A layout effect, so that it is in place before a child's effect calls play.
   useLayoutEffect(() => {
@@ -142,5 +180,13 @@ export function useAudio() {
     };
   }, [stop]);
 
-  return { playing, play, stop };
+  return {
+    playing: state === "playing",
+    state,
+    position,
+    play,
+    stop,
+    resume,
+    setRate,
+  };
 }
