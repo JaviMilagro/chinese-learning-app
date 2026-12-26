@@ -1056,21 +1056,39 @@ async function rowsOfAServer(context: BrowserContext) {
 
 // From the launcher: a character picked, traced, given up on from memory, and
 // found in Review mistakes.
-async function miss(page: Page, char: string, waiting: number) {
-  await page.getByRole("link", { name: /^Choose characters/ }).click();
-  await page.getByRole("button", { name: new RegExp(`^${char} `) }).click();
-  await page.getByRole("button", { name: "Practise 1 character" }).click();
+// Traces `char` in the session that is open, and goes on to write it from
+// memory.
+async function traced(page: Page, char: string) {
   await write(page, char);
   await page.getByRole("button", { name: "Now from memory" }).click();
-  await page.getByRole("button", { name: "I don’t remember" }).click();
+}
+
+async function finish(page: Page) {
   await page.getByRole("button", { name: "Finish session" }).click();
   await expect(page.getByRole("heading", { name: "Nice work!" })).toBeVisible();
   await page.goto("/writing");
-  await expect(page.getByText(`${String(waiting)} to review`)).toBeVisible();
+}
+
+// Chooses `char`, misses it from memory, and practises it again from Review
+// mistakes, where this time it is written.
+async function missAndReview(page: Page, char: string) {
+  await page.getByRole("link", { name: /^Choose characters/ }).click();
+  await page.getByRole("button", { name: new RegExp(`^${char} `) }).click();
+  await page.getByRole("button", { name: "Practise 1 character" }).click();
+  await traced(page, char);
+  await page.getByRole("button", { name: "I don’t remember" }).click();
+  await finish(page);
+  await expect(page.getByText("1 to review")).toBeVisible();
   await page.getByRole("link", { name: /Review mistakes/ }).click();
   await expect(
     page.getByRole("button", { name: new RegExp(`^${char} `) }),
   ).toBeVisible();
+  await page.getByRole("button", { name: "Practise 1 mistake" }).click();
+  await traced(page, char);
+  await write(page, char);
+  await finish(page);
+  await page.getByRole("link", { name: /Review mistakes/ }).click();
+  await expect(page.getByText("No mistakes to review")).toBeVisible();
   await page.getByRole("button", { name: "Back to Writing" }).click();
 }
 
@@ -1101,16 +1119,16 @@ test("Writing from start to end, with a connection and without one", async () =>
   await stored(page);
   await page.reload();
 
-  await miss(page, "八", 1);
+  await missAndReview(page, "八");
   await expect
     .poll(() => rows.get("八"))
-    .toMatchObject({ last_rating: "again" });
+    .toMatchObject({ last_rating: "easy" });
   await sentences(page);
 
   line.down = true;
   await context.setOffline(true);
   await page.reload();
-  await miss(page, "人", 2);
+  await missAndReview(page, "人");
   await sentences(page);
   expect(rows.has("人")).toBe(false);
 
@@ -1119,6 +1137,6 @@ test("Writing from start to end, with a connection and without one", async () =>
   await context.setOffline(false);
   await expect
     .poll(() => rows.get("人"), SLOW)
-    .toMatchObject({ last_rating: "again" });
+    .toMatchObject({ last_rating: "easy" });
   await context.close();
 });
