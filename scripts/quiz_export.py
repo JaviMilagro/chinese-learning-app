@@ -22,7 +22,7 @@ from console import utf8_output
 
 REVIEWED = W.ROOT / "scripts" / "quiz"
 OUT = W.ROOT / "data" / "content" / "quiz"
-LEVELS = (1, 2)
+LEVELS = (1, 2, 3)
 # where the right option goes, question after question
 KEYS = "BCACABABCCBA"
 NTH = ("neutral", "first", "second", "third", "fourth")
@@ -345,6 +345,9 @@ class Level:
         if "prompt" in source:
             text, found = printed(source["prompt"])
             item["prompt"] |= {"hanzi": text, "tokensWithPinyin": found}
+        if kind == "write_char_pinyin":
+            self.character(item, source)
+            return
         right, *wrong = source["options"]
         options = [(self.listed(*o[:3]), o[3:]) for o in [right, *wrong]]
         self.choose(item, options[0][0], [(found, why[0]) for found, why in options[1:]])
@@ -355,6 +358,16 @@ class Level:
             if skill == "reading":  # a measure word is a word to learn
                 item["review"] |= {"destination": "vocabulary",
                                    "vocabWordId": self.card(right[0], right[1])["id"]}  # fmt: skip
+
+    def character(self, item: Item, source: Item) -> None:
+        """A sentence with a gap, and the one character to write there from its pinyin."""
+        char, said = source["target"], source["gapPinyin"]
+        item["prompt"]["gapPinyin"] = said
+        item["answer"] |= {"targetChar": char, "strokeDataRef": char}
+        filled = [said if t["hanzi"] == I.GAP else t["pinyin"]
+                  for t in item["prompt"]["tokensWithPinyin"]]  # fmt: skip
+        item["review"] |= {"destination": "writing", "targetChar": char,
+                           "transcriptPinyin": " ".join(p for p in filled if p)}  # fmt: skip
 
     def order(self, item: Item, source: Item) -> None:
         found = tokens(source["tiles"])
