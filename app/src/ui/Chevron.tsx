@@ -12,3 +12,16 @@ export function Chevron({ className }: { className?: string }) {
     </svg>
   );
 }
+
+// The arrow of what leads on.
+export function ChevronRight({ className }: { className?: string }) {
+  return (
+    <svg
+      aria-hidden="true"
+      viewBox="0 0 24 24"
+      className={[styles.right, className].filter(Boolean).join(" ")}
+    >
+      <path d="M9 5l7 7-7 7" />
+    </svg>
+  );
+}

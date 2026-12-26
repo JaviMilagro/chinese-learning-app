@@ -202,6 +202,12 @@
   text-align: left;
 }
 
+/* The reading takes the room left, so that the date stays on its line. */
+.words {
+  flex: 1 1 8em;
+  min-width: 0;
+}
+
 .char {
   font-family: var(--font-chinese);
   font-size: 28px;

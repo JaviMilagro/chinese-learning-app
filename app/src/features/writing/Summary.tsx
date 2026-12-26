@@ -68,7 +68,7 @@ function Row({ char, rating, days, seen }: Rated) {
       <span className={styles.char} lang="zh-CN">
         {char}
       </span>
-      <span>
+      <span className={styles.words}>
         {card?.pinyin} · {card?.meaning}
         {seen && <span className={styles.compact}>{compact(seen)}</span>}
       </span>

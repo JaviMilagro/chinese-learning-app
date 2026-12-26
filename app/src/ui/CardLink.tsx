@@ -3,7 +3,7 @@
 
 import type { ReactNode } from "react";
 import { Link } from "react-router";
-import { Arrow } from "./Arrow";
+import { ChevronRight } from "./Chevron";
 import styles from "./CardLink.module.css";
 
 export function CardLink({
@@ -36,7 +36,7 @@ export function CardLink({
   ) : (
     <Link to={to} className={styles.card}>
       {inside}
-      <Arrow className={styles.arrow} />
+      <ChevronRight className={styles.arrow} />
     </Link>
   );
 }

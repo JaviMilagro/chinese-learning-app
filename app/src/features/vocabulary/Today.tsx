@@ -2,16 +2,16 @@ import { useNavigate } from "react-router";
 import { useReviewItems, type ReviewItem } from "../../data/functions";
 import { DAILY_WORDS } from "../../lib/config";
 import { byId } from "../../lib/levels";
+import { progress } from "../../lib/progress";
 import { count } from "../../lib/format";
 import { formatDue } from "../../lib/srs";
 import { statusTone, toneVariables } from "../../lib/theme";
 import type { Card } from "../../lib/words";
-import { Arrow } from "../../ui/Arrow";
 import { Button } from "../../ui/Button";
 import { CardLink } from "../../ui/CardLink";
 import { Loading } from "../../ui/Loading";
-import { dailyWords, learnLabel, progress, topicRange } from "./daily";
-import { QuizIcon } from "./icons";
+import { dailyWords, learnLabel, topicRange } from "./daily";
+import { Chevron, QuizIcon } from "./icons";
 import { FEWEST, metWords, ROUND } from "./quizRound";
 import {
   nextDue,
@@ -72,7 +72,7 @@ function Led({ label }: { label: string }) {
       {label.slice(0, cut)}
       <span className={styles.last}>
         {label.slice(cut)}
-        <Arrow className={styles.arrow} />
+        <Chevron />
       </span>
     </span>
   );

@@ -201,13 +201,3 @@
     border-color: CanvasText;
   }
 }
-
-.arrow {
-  composes: lineIcon from "../../ui/shared.module.css";
-  flex-shrink: 0;
-  width: 16px;
-  height: 16px;
-  margin-left: 6px;
-  vertical-align: -3px;
-  stroke-width: 2.2;
-}

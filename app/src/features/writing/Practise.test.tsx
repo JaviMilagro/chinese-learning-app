@@ -3,6 +3,7 @@
 
 import { act, fireEvent, screen } from "@testing-library/react";
 import { beforeEach, expect, test, vi } from "vitest";
+import * as audio from "../../lib/audio";
 import type { WriterEvents, WriterMode } from "../../ui/useHanziWriter";
 import { cards } from "./cards";
 import { open, shell, store } from "./testing";
@@ -214,6 +215,8 @@ test("after it is stored, a new try is practice", async () => {
   expect(screen.queryByText(/Next review of/)).toBeNull();
   miss(9);
   click("I don’t remember");
+  // What was stored stands.
+  expect(status()).toBe("Here it is (爱 · ài). Comes back in 2 days");
   await expect.poll(() => stored("爱")?.last_rating).toBe("good");
 });
 
@@ -223,8 +226,11 @@ test("I don't remember shows the character and is Again", async () => {
   expect(
     screen.getAllByRole("img", { name: "missing character" }),
   ).toHaveLength(1);
+  fireEvent.click(button("I don’t remember"), { detail: 2 });
+  expect(box.reveal).not.toHaveBeenCalled();
   click("I don’t remember");
   expect(box.reveal).toHaveBeenCalled();
+  expect(button("I don’t remember")).toBeDisabled();
   expect(status()).toBe("Here it is (爱 · ài). Comes back tomorrow");
   expect(screen.getByRole("img", { name: "爱" })).toBeVisible();
   await expect.poll(() => stored("爱")?.last_rating).toBe("again");
@@ -376,4 +382,81 @@ test("a second click of a double click does not move on", async () => {
   fireEvent.click(button("Next character"), { detail: 2 });
   fireEvent.click(button("Start over"));
   expect(box.char).toBe("爱");
+});
+
+test("a character still being learned is traced, and goes on from its row", async () => {
+  store("爱", PAST);
+  await at("爱");
+  expect(box.mode).toBe("trace");
+  recall();
+  complete();
+  await expect.poll(() => stored("爱")?.interval_days).toBe(7);
+});
+
+test("Try again empties the strip", async () => {
+  await at("爱");
+  right();
+  const done = () => document.querySelectorAll('[data-state="done"]');
+  expect(done()).toHaveLength(1);
+  click("Try again");
+  expect(done()).toHaveLength(0);
+});
+
+test("a clean session offers no tricky ones, and says a Trace was skipped", async () => {
+  mastered("good");
+  await at("爱");
+  complete();
+  click("Finish session");
+  expect(screen.queryByRole("button", { name: /Practise/ })).toBeNull();
+  expect(screen.getByText(/Trace: skipped/)).toBeVisible();
+});
+
+test("a second click of a double click does not practise again", async () => {
+  await at("爱");
+  recall();
+  click("I don’t remember");
+  click("Finish session");
+  fireEvent.click(button("Practise 1 tricky character"), { detail: 2 });
+  expect(screen.getByRole("heading", { name: "Nice work!" })).toBeVisible();
+});
+
+test.each(["-3", "abc"])("a place that is none is the start: %s", async (n) => {
+  await at("爱爱八", `&at=${n}`);
+  expect(box.char).toBe("爱");
+  // Asked twice, practised once.
+  expect(screen.getByText("1 / 2")).toBeVisible();
+});
+
+test("a start time that is none is taken anew", async () => {
+  await at("爱", "&since=yesterday");
+  expect(Date.parse(query().get("since") ?? "")).not.toBeNaN();
+});
+
+test("what was rated before the session started is not listed", async () => {
+  store("爱", PAST);
+  await open(
+    2,
+    "/writing/practise?chars=爱&since=2026-04-01T00:00:00.000Z&at=1",
+  );
+  await screen.findByRole("heading", { name: "Quick handwriting" });
+});
+
+test("each screen starts at its top and takes the last one's place", async () => {
+  const scroll = vi.spyOn(window, "scrollTo").mockImplementation(() => {
+    // jsdom has no scrolling.
+  });
+  await at("爱八");
+  const entries = history.length;
+  recall();
+  expect(scroll).toHaveBeenCalledTimes(1);
+  complete();
+  click("Next character");
+  expect(scroll).toHaveBeenCalledTimes(2);
+  expect(history.length).toBe(entries);
+});
+
+test("the session's clips are fetched ahead", async () => {
+  const ahead = vi.spyOn(audio, "prefetchClips").mockResolvedValue();
+  await at("爱");
+  expect(ahead).toHaveBeenCalledWith(["r9/r9_100.mp4", "r9/r9_101.mp4"]);
 });

@@ -313,3 +313,8 @@ def test_the_export_stops_on_two_cards_with_one_gloss(
     assert W.main() == 1
     assert "reword or group them" in capsys.readouterr().err
     assert not list(tmp_path.iterdir())
+
+
+def test_a_note_is_put_on_its_card() -> None:
+    card = next(c for c in BUILT[1] if c["id"] == "喂|wèi")
+    assert "wéi" in card["note"]
