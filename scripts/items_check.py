@@ -130,6 +130,13 @@ def exam(check: Checker, doc: Any, form_id: str) -> None:
     check.need(len(numbers) == len(set(numbers)), "two items have the same itemNumber")
 
 
+def shown_pinyin(name: str, lv: int) -> str:
+    """docs/test-me.md §2.1 and docs/hsk-exam-format.md §12.3 rule 3."""
+    if lv <= 2:
+        return "none" if TYPES[name].pictures else "all"
+    return "gap_only" if name == "write_char_pinyin" else "none"
+
+
 def _file(check: Checker, doc: Any, lv: int, length: str, item_at: str, stim_at: str) -> None:
     if lv > 3:
         check.need(False, f"no rules yet for HSK {lv} items")
@@ -569,11 +576,7 @@ def _item(check: Checker, item: Any, stimuli: Any, lv: int, length: str, prefix:
     else:
         check.need(not kind.own_audio, f"{name} needs its own audio")
 
-    # docs/test-me.md §2.1 and docs/hsk-exam-format.md §12.3 rule 3
-    if lv <= 2:
-        shown = "none" if kind.pictures else "all"
-    else:
-        shown = "gap_only" if name == "write_char_pinyin" else "none"
+    shown = shown_pinyin(name, lv)
     check.need(item["showPinyin"] == shown, f"showPinyin is {shown}")
     for field in ("hanzi", "gapPinyin", "givenWord", "image", "minChars"):
         if field in kind.prompt:
@@ -609,6 +612,8 @@ def _item(check: Checker, item: Any, stimuli: Any, lv: int, length: str, prefix:
         check.need(answer["correctOrder"] is None, f"no correctOrder in a {name}")
         check.need("otherOrders" not in answer, f"no otherOrders in a {name}")
     _why(check, item, mode)
+    if mode == "quick_quiz":
+        _cards(check, item)
     if name in WORD_TYPES:
         _word_question(check, item, stimulus, lv)
     elif mode == "quick_quiz" and not written:
@@ -785,6 +790,19 @@ def _why(check: Checker, item: Any, mode: str) -> None:
         check.need(not cards & alike, f"{o['word']} is a synonym of the answer")
 
 
+def _cards(check: Checker, item: Any) -> None:
+    """docs/test-me.md §5.6: an option that is a word of the lists has that word card's pinyin
+    and meaning."""
+    for o in item["options"]:
+        own = [c for c in check.words.values() if c["word"] == o["word"]]
+        if not own or o["meaning"] is None:
+            continue
+        said = [c for c in own if c["pinyin"] == o["pinyin"]]
+        check.need(bool(said), f"{o['pinyin']} is not how a card reads {o['word']}")
+        meant = not said or o["meaning"] in {c["gloss"] for c in said}
+        check.need(meant, f"{o['meaning']} is not the meaning of {o['word']}")
+
+
 def _says(text: str) -> bool:
     """It holds a letter, a character or a digit: punctuation alone says nothing."""
     return any(ch.isalnum() for ch in text)
@@ -822,9 +840,23 @@ def _order(check: Checker, item: Any, lv: int) -> None:
         _heard(check, "".join(orders[0]), [(word, said[word]) for word in orders[0]])
 
 
-def _sounds(pinyin: str) -> list[tuple[str, int]]:
-    """Syllables as they sound: of two third tones the first is said as a second."""
+def _reading(word: str, pinyin: str) -> list[tuple[str, int]]:
+    """A reading of word, syllable by syllable. 一 and 不 change tone with what follows, so their
+    dictionary spelling and their spoken one are the same reading: both are given as the first."""
     said = [V.syl(s) for s in V.tokenize(pinyin)]
+    if len(said) != len(word):
+        return said
+    for n, (char, (base, tone)) in enumerate(zip(word, said, strict=True)):
+        own = {"一": ("yi", 1), "不": ("bu", 4)}.get(char)
+        changed = {V.changed_tone(after) for after in (1, 4)}
+        if own and base == own[0] and tone in {0, own[1], *changed}:
+            said[n] = own
+    return said
+
+
+def _sounds(word: str, pinyin: str) -> list[tuple[str, int]]:
+    """Syllables as they sound: of two third tones the first is said as a second."""
+    said = _reading(word, pinyin)
     for n in range(len(said) - 1):
         if said[n][1] == 3 and said[n + 1][1] == 3:
             said[n] = (said[n][0], 2)
@@ -837,6 +869,11 @@ def _readings(word: str) -> set[str]:
     if len(word) == 1:
         found |= V.CHARS.get(word, (0, set()))[1] | {MORE_READINGS.get(word, "")}
     return {r.lower() for r in found}
+
+
+def capitals(pinyin: str) -> list[bool]:
+    """Which syllables are written with a capital: a proper noun shows by it."""
+    return [s[0].isupper() for s in V.tokenize(pinyin)]
 
 
 def _word_question(check: Checker, item: Any, stimulus: Any, lv: int) -> None:
@@ -867,11 +904,6 @@ def _word_question(check: Checker, item: Any, stimulus: Any, lv: int) -> None:
             check.need(prompt.get("english") == card["gloss"], f"prompt.english is {card['gloss']}")
             check.need(right["word"] == word, f"the right word is {word}")
             words = {c["word"] for c in near}
-            for o in item["options"]:
-                meant = {c["gloss"] for c in check.words.values() if c["word"] == o["word"]}
-                check.need(
-                    o["meaning"] in meant, f"{o['meaning']} is not the meaning of {o['word']}"
-                )
             for o in others:
                 ok = o["word"] not in words and o["pinyin"] != card["pinyin"]
                 check.need(ok, f"{o['word']} could also be the answer")
@@ -884,19 +916,25 @@ def _word_question(check: Checker, item: Any, stimulus: Any, lv: int) -> None:
     else:
         script = ((stimulus or {}).get("audio") or {}).get("script")
         check.need(script == word, f"the recording says {word}")
-    readings = _readings(word) | {card["pinyin"].replace(" ", "").lower()}
+    readings = []
+    for reading in [*_readings(word), card["pinyin"]]:
+        try:
+            readings.append(_reading(word, reading))
+        except ValueError:
+            continue  # a dictionary spelling the script cannot split
     for o in others:
         said = o["pinyin"] or ""
-        check.need(
-            said.replace(" ", "").lower() not in readings, f"{said} is also a reading of {word}"
-        )
         try:
-            sounds = _sounds(said)
+            sounds = _sounds(word, said)
+            check.need(_reading(word, said) not in readings, f"{said} is also a reading of {word}")
+            cased = capitals(said) == capitals(card["pinyin"])
+            check.need(cased, f"{said} is not capitalised like {card['pinyin']}")
         except ValueError:
             check.need(False, f"{said} is not pinyin")
             continue
         if name == "listen_word_pinyin":
-            check.need(sounds != _sounds(card["pinyin"]), f"{said} sounds like {card['pinyin']}")
+            own = _sounds(word, card["pinyin"])
+            check.need(sounds != own, f"{said} sounds like {card['pinyin']}")
 
 
 def _explanation(check: Checker, text: str) -> None:
