@@ -1,0 +1,116 @@
+/* Change level and the preview (design/ProfileLevels and ProfilePreview). */
+
+.page {
+  composes: page from "./profile.module.css";
+}
+
+.badge {
+  composes: pill from "./profile.module.css";
+}
+
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px 12px;
+  width: 100%;
+  min-height: 60px;
+  padding: 10px 14px;
+  border: 1.5px solid var(--line);
+  border-radius: var(--radius-card);
+  background: var(--card);
+  text-align: start;
+  cursor: pointer;
+}
+
+.current {
+  border-color: var(--action);
+  background: var(--accent-soft);
+  cursor: default;
+}
+
+.open {
+  background: var(--card);
+}
+
+.locked {
+  background: var(--page);
+}
+
+.about {
+  display: flex;
+  flex: 1 1 10em;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.label {
+  font-family: var(--font-title);
+  font-size: 17px;
+  font-weight: 600;
+}
+
+.words,
+.sub,
+.count,
+.said,
+.rule {
+  font-size: 12.5px;
+  color: var(--secondary-text);
+}
+
+.count,
+.said,
+.rule {
+  margin: 0;
+}
+
+.said {
+  line-height: 1.5;
+}
+
+.rule {
+  font-weight: 600;
+}
+
+.pill {
+  composes: pill from "./profile.module.css";
+}
+
+.answers {
+  composes: pair from "./profile.module.css";
+}
+
+.action {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 48px;
+  padding: 8px 16px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-medium);
+  font-weight: 600;
+  color: var(--accent);
+  text-align: center;
+  text-decoration: none;
+}
+
+.saved {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--tap);
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--accent);
+}
