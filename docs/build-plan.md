@@ -9,7 +9,7 @@ How agents build the real app (`app/`, `server/`, `supabase/`) from the specs an
 | 1. Contracts | Done, 24 Dec 2026 | Schema test: 55 checks pass on plain Postgres 16. `passrule.py --check`, `dc_check.py`, `vocab_build.py --check` and the vocabulary validator's tests pass |
 | 2. Foundation | Done, 25 Dec 2026 | CI is green on `main` (`web`, `data`, `database`, `server`) and required for every merge. On the real Supabase project (Frankfurt, free plan) `supabase/check_project.py` ends with `ALL PASSED`, and the owner signed in with a real email link and loaded the HSK 1 words |
 | 3. Pilot | Done, 26 Dec 2026 | A learner can learn, review, quiz, save, search and hear the words of HSK 1 to 3, with and without a connection, in the design of the prototypes. Every pull request passed CI and two independent reviews with no Blocker or Major open. The app opens offline, and Home has its design. The contracts hold what the pilot taught (`docs/contracts/app.md`, Building a section). Left out: the gap-fill of word review. Not tried: Safari, Firefox, a real phone, a screen reader |
-| 4. First wave | In progress since 26 Dec 2026 | Started: the shared pieces of App core, the quiz questions and writing tasks of Content, Listening, Account. Writing started when strokes worked offline. Next: Quizzes, once the retest functions are merged |
+| 4. First wave | Done, DATE | Writing (trace, recall, mistakes, choosing characters, sentence practice), Listening (nine clips, practice and exam conditions, review), Quick Quiz and Retest with every kind of question at HSK 1 to 3, and Account (sign-in, first steps, profile, change of level, preview, deleting the account) work online and offline. Every pull request passed CI and two independent reviews with no Blocker or Major open. Every recording was checked by two speech models and the bad cuts were repaired; twelve words or sentences need a new recording. `docs/simplicity-report-3.md` judges the screens. Left out: the AI check of sentences (no budget yet). Not tried: a real phone, Safari, Firefox, a screen reader, a native speaker, the deletion of an account on the real project |
 
 ## Agents
 
@@ -49,7 +49,8 @@ The simplicity reviewer (`docs/simplicity.md`) runs once per phase.
 |---|---|
 | The end of phase 2 | A Supabase project, with its keys in the `.env` files Platform prepares. Work that needs no project comes first |
 | Phase 4 content | A budget for recording the mock audio |
-| The end of phase 4 | An Anthropic API key with a budget, for Writing's sentence checking. The rest of Writing comes first |
+| Whenever the owner wants it | An Anthropic API key with a budget, for Writing's sentence checking. The rest of Writing works without it |
+| Whenever the owner wants it | A budget for new recordings: 做, 哪, 中, 书, 花 have none; 字, 日, 题, 跳, 提高 and two sentences are doubtful |
 | Phase 5 | An ElevenLabs plan with a budget, and one for the Anthropic key |
 | Release | In Supabase, Authentication, Audit Logs: stop writing them to the database. They keep the email of a deleted account |
 | Release | A Google sign-in client. Until then the app is tested with email links |
@@ -57,7 +58,7 @@ The simplicity reviewer (`docs/simplicity.md`) runs once per phase.
 
 ## Rules
 
-1. **At most four builders at once**, and two in phase 2. Each checkout is about 500 MB.
+1. **As many builders at once as the work and the computer allow** (the owner lifted the limit of four on 26 Dec 2026). Each checkout is about 500 MB. Tests become unreliable when the computer is overloaded.
 2. **One worktree per builder**, and it edits only the folders it owns. A change to `lib/`, `ui/`, `data/`, the schema or a contract goes through its owner.
 3. **Prototypes are reference only.** Nothing is pasted from `design/`.
 4. **A merge needs** green CI, a browser test of the flow, and both reviews. The agent that fixes a finding does not sign it off.
