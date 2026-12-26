@@ -1,4 +1,8 @@
 [
+{"id": "hsk1-xihuan", "level": 1, "word": "喜欢", "image": "writing/tea.webp", "minHanzi": 6, "modelSentence": {"hanzi": "他很喜欢喝茶。", "pinyin": "Tā hěn xǐhuan hē chá.", "english": "He really likes drinking tea."}},
+{"id": "hsk1-tianqi", "level": 1, "word": "天气", "image": "writing/hot.webp", "minHanzi": 6, "modelSentence": {"hanzi": "今天天气很热。", "pinyin": "Jīntiān tiānqì hěn rè.", "english": "The weather is very hot today."}},
+{"id": "hsk2-yiqi", "level": 2, "word": "一起", "image": "writing/running.webp", "minHanzi": 6, "modelSentence": {"hanzi": "他们一起去跑步。", "pinyin": "Tāmen yìqǐ qù pǎobù.", "english": "They go running together."}},
+{"id": "hsk2-yinwei", "level": 2, "word": "因为", "image": "writing/cold.webp", "minHanzi": 6, "modelSentence": {"hanzi": "因为很冷，他穿了很多衣服。", "pinyin": "Yīnwèi hěn lěng, tā chuānle hěn duō yīfu.", "english": "He is wearing a lot of clothes because it is cold."}},
 {"id": "hsk3-bisai", "level": 3, "word": "比赛", "image": "writing/match.webp", "minHanzi": 6, "modelSentence": {"hanzi": "两个孩子正在参加足球比赛。", "pinyin": "Liǎng gè háizi zhèngzài cānjiā zúqiú bǐsài.", "english": "Two children are playing in a football match."}},
 {"id": "hsk3-anjing", "level": 3, "word": "安静", "image": "writing/quiet.webp", "minHanzi": 6, "modelSentence": {"hanzi": "图书馆里很安静。", "pinyin": "Túshūguǎn li hěn ānjìng.", "english": "It is very quiet in the library."}},
 {"id": "hsk3-ditu", "level": 3, "word": "地图", "image": "writing/map.webp", "minHanzi": 6, "modelSentence": {"hanzi": "他在路边看地图。", "pinyin": "Tā zài lùbiān kàn dìtú.", "english": "He is reading a map by the road."}},
