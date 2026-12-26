@@ -135,6 +135,8 @@ export function writeTheme(root: HTMLElement): void {
     "--danger-pale-text": red.text,
     "--grid": colors.grid,
     "--guide": colors.guide,
+    // Under a card edged in the guide green.
+    "--shadow-guide": `0 8px 24px ${shade(colors.guide, 12)}`,
     "--outline-strong": colors.outlineStrong,
     "--radius-small": radius.small,
     "--radius-control": radius.control,

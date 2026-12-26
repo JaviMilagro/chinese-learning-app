@@ -13,11 +13,12 @@ import {
 
 // Read from disk: Vitest hands a test an empty string for a stylesheet.
 const FILES = Object.fromEntries(
-  ["src/ui", "src"].flatMap((folder) =>
-    readdirSync(folder)
-      .filter((name) => name.endsWith(".css"))
-      .map((name) => [name, readFileSync(`${folder}/${name}`, "utf8")]),
-  ),
+  readdirSync("src", { recursive: true, encoding: "utf8" })
+    .filter((name) => name.endsWith(".css"))
+    .map((name) => [
+      name.replaceAll("\\", "/"),
+      readFileSync(`src/${name}`, "utf8"),
+    ]),
 );
 
 const written = () => {
@@ -33,7 +34,8 @@ const written = () => {
 
 test("there are stylesheets to check", () => {
   expect(Object.keys(FILES).length).toBeGreaterThan(5);
-  expect(FILES["base.css"]).toContain("--font-body");
+  expect(FILES["ui/base.css"]).toContain("--font-body");
+  expect(Object.keys(FILES)).toContain("features/writing/hub.module.css");
 });
 
 // docs/code-standards.md §2: colours come from what lib/theme writes.
@@ -41,7 +43,7 @@ test.each(Object.entries(FILES))(
   "%s uses only custom properties that are written",
   (_, css) => {
     const own = new Set(css.match(/--[\w-]+(?=:)/g));
-    const fonts = new Set(FILES["base.css"]?.match(/--font-[\w-]+(?=:)/g));
+    const fonts = new Set(FILES["ui/base.css"]?.match(/--font-[\w-]+(?=:)/g));
     const theme = written();
     const unknown = [...css.matchAll(/var\((--[\w-]+)/g)]
       .map(([, name = ""]) => name)

@@ -6,7 +6,7 @@
 section.quick {
   gap: 14px;
   border: 1.5px solid var(--guide);
-  box-shadow: 0 8px 24px color-mix(in srgb, var(--guide) 12%, transparent);
+  box-shadow: var(--shadow-guide);
 }
 
 /* Large text sends the words below the preview before it breaks them. */
