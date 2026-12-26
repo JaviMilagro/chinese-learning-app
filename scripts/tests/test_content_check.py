@@ -92,8 +92,8 @@ GOOD: dict[str, Any] = {
         "lookalikes": [["人", "八"]],
     },
     "writing/sentences.json": [
-        {"id": "tea", "level": 1, "word": "喝", "image": "tea.webp", "minHanzi": 6,
-         "modelSentence": SENTENCE}
+        {"id": "hsk1-he", "level": 1, "wordId": "喝|hē", "word": "喝", "minHanzi": 6,
+         "image": "writing/task-01.webp", "alt": "A cup of tea.", "modelSentence": SENTENCE}
     ],
     "listening/clips.json": [CLIP],
     "talk/hsk1.json": {
@@ -126,11 +126,18 @@ def mp4(length: float) -> bytes:
 SAID = ("我喝茶。", "喝茶", "你好！", "the line of `hsk1-tea`")
 
 
+def webp(width: int = 1024, height: int = 768) -> bytes:
+    """The header of a lossy WebP picture of this size."""
+    start = b"RIFF" + bytes(4) + b"WEBPVP8 " + bytes(10)
+    return start + struct.pack("<HH", width, height)
+
+
 def build(tmp_path: Path, docs: dict[str, Any]) -> Path:
-    for name in ("audio/w.mp4", "images/tea.webp"):
+    files = {"audio/w.mp4": mp4(2), "images/tea.webp": b"", "images/writing/task-01.webp": webp()}
+    for name, data in files.items():
         path = tmp_path / "assets" / name
         path.parent.mkdir(parents=True, exist_ok=True)
-        path.write_bytes(mp4(2) if name.endswith(".mp4") else b"")
+        path.write_bytes(data)
     rows = "".join(f"| `w.mp4` | Yun | {text} | test |\n" for text in SAID)
     (tmp_path / "assets" / "audio" / "README.md").write_text(rows, encoding="utf-8")
     for name, doc in docs.items():
@@ -698,6 +705,17 @@ RULES: list[tuple[str, Change, str]] = [
     ("component pinyin", put(G, "components", 0, value={**MAN}), "人: pinyin ren"),
     # docs/writing.md, Sentence Practice
     ("model without its word", put(P, 0, "word", value="水"), "lacks the word"),
+    ("writing id level", put(P, 0, "id", value="hsk2-he"), "id must start with hsk1-"),
+    ("word of another level", put(P, 0, "level", value=2), "no HSK 2 card"),
+    ("word of no card", put(P, 0, "wordId", value="喝|he"), "no HSK 1 card"),
+    ("part of a word", put(P, 0, "word", value="我喝"), "no HSK 1 card"),
+    ("two tasks for a word", add_copy(P), "duplicate writing word"),
+    ("two tasks for a picture", add_copy(P), "duplicate writing picture"),
+    ("short answer asked", put(P, 0, "minHanzi", value=5), "less than the minimum"),
+    ("two sentences", put(P, 0, "modelSentence", "hanzi", value="我喝茶。我喝茶。"),
+     "model is one sentence"),
+    ("chinese description", put(P, 0, "alt", value="A cup of 茶."), "description is in English"),
+    ("picture elsewhere", put(P, 0, "image", value="tea.webp"), "is under writing/"),
     # docs/listening.md §4.2
     ("clip id and level", put(L, 0, "id", value="hsk2-tea"), "id and level differ"),
     ("evidence line", put(L, 0, "questions", 0, "evidenceLineIds", value=[9]), "no such line"),
@@ -898,3 +916,32 @@ def test_a_doubled_adjective_is_at_its_words_level(text: str, refused: bool) -> 
     checker = C.Checker(C.ROOT / "assets", LISTS)
     checker.text(3, text)
     assert bool(checker.errors) == refused
+
+
+@pytest.mark.parametrize(
+    ("data", "message"),
+    [
+        (b"", "not a WebP"),
+        (b"\xff\xd8\xff\xe0" + bytes(40), "not a WebP"),  # a JPEG
+        (webp(4000, 3000), "not a WebP of 1024 x 768"),
+        (webp(1024, 1024), "not a WebP of 1024 x 768"),
+        (webp() + bytes(200_000), "over 200000 bytes"),
+    ],
+)
+def test_a_writing_picture_is_a_light_webp(tmp_path: Path, data: bytes, message: str) -> None:
+    """content.md, "Writing task"."""
+    content = build(tmp_path, GOOD)
+    (tmp_path / "assets" / "images" / "writing" / "task-01.webp").write_bytes(data)
+    errors = C.check(
+        content, tmp_path / "assets", {n: C.size(d) for n, d in GOOD.items()}, LISTS
+    ).errors
+    assert any(message in e for e in errors), errors
+
+
+def test_a_picture_no_task_shows_is_reported(tmp_path: Path) -> None:
+    content = build(tmp_path, GOOD)
+    (tmp_path / "assets" / "images" / "writing" / "task-02.webp").write_bytes(webp())
+    errors = C.check(
+        content, tmp_path / "assets", {n: C.size(d) for n, d in GOOD.items()}, LISTS
+    ).errors
+    assert any("no task shows writing/task-02.webp" in e for e in errors), errors
