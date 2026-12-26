@@ -32,7 +32,7 @@ const row = (dueAt: string): ReviewItem => ({
 
 const ended = (
   before: ReviewItem | null,
-  picks: readonly number[],
+  picks: readonly (number | null)[],
   help: { stage?: 0 | 1 | 2 | 3; slow?: boolean } = {},
 ) => finish({ ...newAttempt(before, begun), picks, ...help }, clip, later);
 
@@ -78,4 +78,21 @@ test("practice brings a missed clip forward and rates nothing", () => {
     },
   ]);
   expect(result).toEqual({ rated: false, dueAt: later.toISOString() });
+});
+
+test("practice with all right writes nothing", () => {
+  expect(ended(row(day(20)), right)).toEqual({
+    writes: [],
+    result: { rated: false, dueAt: day(20) },
+  });
+});
+
+test("a skipped question is a missed one", () => {
+  const skipped = right.map((pick, i) => (i === 0 ? null : pick));
+  expect(ended(row(day(10)), skipped).writes).toMatchObject([
+    { lastRating: "again" },
+  ]);
+  expect(ended(row(day(20)), skipped).writes).toMatchObject([
+    { dueAt: later.toISOString() },
+  ]);
 });

@@ -1,5 +1,5 @@
-/* As in questions.module.css, an element in a selector wins over what is
-   composed. */
+/* A rule named with its element wins over what it composes, whichever
+   stylesheet the browser gets first. */
 
 .card {
   composes: card from "../../ui/EmptyState.module.css";
@@ -52,8 +52,7 @@ p.badge {
   color: var(--accent-text);
 }
 
-.tools,
-.filter {
+.tools {
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
@@ -76,7 +75,6 @@ p.badge {
   color: var(--secondary-text);
 }
 
-.chip[aria-pressed="true"],
 .chip[aria-expanded="true"] {
   border-color: var(--accent);
   background: var(--accent-tint);
@@ -113,6 +111,22 @@ button.replay {
   stroke: var(--accent-text);
   stroke-width: 2;
   stroke-linejoin: round;
+}
+
+/* The line being heard fills its button. */
+.lines > li[aria-current="true"] button.replay {
+  background: var(--accent-text);
+}
+
+.lines > li[aria-current="true"] .replay svg {
+  stroke: var(--card);
+}
+
+@media (forced-colors: active) {
+  .lines > li .replay svg,
+  .lines > li[aria-current="true"] .replay svg {
+    stroke: ButtonText;
+  }
 }
 
 .why {

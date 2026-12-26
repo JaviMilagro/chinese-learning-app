@@ -7,13 +7,15 @@ import { byId } from "../../lib/levels";
 import { formatDue } from "../../lib/srs";
 import { answerTone, toneVariables } from "../../lib/theme";
 import { Button } from "../../ui/Button";
+import { Chips } from "../../ui/Chips";
 import { useScreenHeading } from "../../ui/focus";
 import { ProgressHeader } from "../../ui/ProgressHeader";
 import { TranscriptLine } from "../../ui/TranscriptLine";
 import { usePauseWhenHidden } from "../../ui/useClipPlayer";
 import { useNow } from "../../ui/useNow";
 import { missedOf, type Attempt } from "./attempt";
-import { markedLine, type Clip } from "./clips";
+import { markedLines, type Clip } from "./clips";
+import { Pattern } from "./Pattern";
 import styles from "./review.module.css";
 
 // The right answer of a question the learner gave none.
@@ -82,7 +84,9 @@ export function Review({
 
   const marks = clip.lines.map((line) => ({
     line,
-    missed: missed.filter((question) => markedLine(clip, question) === line.id),
+    missed: missed.filter((question) =>
+      markedLines(clip, question).includes(line.id),
+    ),
   }));
   const shown = missedOnly
     ? marks.filter((mark) => mark.missed.length > 0)
@@ -133,23 +137,20 @@ export function Review({
       </section>
       <div className={styles.tools}>
         {missed.length > 0 && (
-          <div role="group" aria-label="Lines shown" className={styles.filter}>
-            {[false, true].map((only) => (
-              <button
-                key={String(only)}
-                type="button"
-                className={styles.chip}
-                aria-pressed={missedOnly === only}
-                onClick={() => {
-                  setMissedOnly(only);
-                }}
-              >
-                {only
-                  ? `Missed (${String(marks.filter((mark) => mark.missed.length > 0).length)})`
-                  : `All (${String(marks.length)})`}
-              </button>
-            ))}
-          </div>
+          <Chips
+            label="Lines shown"
+            options={[
+              ["all", `All (${String(marks.length)})`],
+              [
+                "missed",
+                `Missed (${String(marks.filter((mark) => mark.missed.length > 0).length)})`,
+              ],
+            ]}
+            value={missedOnly ? "missed" : "all"}
+            onPick={(value) => {
+              setMissedOnly(value === "missed");
+            }}
+          />
         )}
         <button
           type="button"
@@ -215,7 +216,8 @@ export function Review({
                     {skipped ? "Skipped" : "Missed"} · Q{number}
                   </strong>{" "}
                   {skipped && <Answer question={question} />}
-                  {question.grammarSummary} — {question.explanation}
+                  <Pattern text={question.grammarSummary} /> —{" "}
+                  {question.explanation}
                 </span>
               );
             })}
