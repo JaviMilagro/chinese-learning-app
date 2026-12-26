@@ -83,7 +83,7 @@ One owner per flow that crosses sections. The owner writes its end-to-end test.
 - **App core:** `app/` with the tooling in `docs/code-standards.md` §3, `lib/` with its tests, the components `docs/contracts/app.md` lists for the pilot, the outbox, and sign-in (Google and email link) with a bare screen that Account replaces.
 - **Content:** schemas first, then the word export, because the pilot waits for it. Then characters (48 need a reading), clips, topics and exam formats.
 
-Content still to be made, in the order the sections need it: quiz items; complete mock forms with pictures, audio and the spoken part instructions, none of which are recorded. The gap-fill of word review was left out of the pilot (26 December 2026): four readings kept finding example sentences that take a second word. It comes back only with sentences written for it, each checked to have one right answer.
+Content still to be made, in the order the sections need it: complete mock forms with pictures, audio and the spoken part instructions, none of which are recorded. The gap-fill of word review was left out of the pilot (26 December 2026): four readings kept finding example sentences that take a second word. It comes back only with sentences written for it, each checked to have one right answer.
 
 ## Decisions
 
