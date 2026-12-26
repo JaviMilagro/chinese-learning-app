@@ -62,6 +62,25 @@ export function clipsToReview(
   return due.toSorted((a, b) => a.at - b.at).map(({ clip }) => clip);
 }
 
+// What an answer quotes: the marked words where one line holds them, else the
+// lines it rests on.
+export function evidenceOf(clip: Clip, question: Clip["questions"][number]) {
+  const lines = clip.lines.filter(({ id }) =>
+    question.evidenceLineIds.includes(id),
+  );
+  const [from, to] = question.evidenceRange ?? [];
+  const [only] = lines;
+  if (lines.length === 1 && only && from !== undefined)
+    return {
+      zh: only.zh.slice(from, to),
+      pinyin: question.evidenceQuotePy ?? only.pinyin,
+    };
+  return {
+    zh: lines.map((line) => line.zh).join(" / "),
+    pinyin: lines.map((line) => line.pinyin).join(" / "),
+  };
+}
+
 // Where a missed question marks the transcript: the line that holds the marked
 // words, by their pinyin, where it rests on several.
 export function markedLine(clip: Clip, question: Clip["questions"][number]) {
