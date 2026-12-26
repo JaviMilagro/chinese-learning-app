@@ -63,7 +63,7 @@ The prototypes already imply these components. Build each one once, before the s
 | `Disclosure` (`label`, optional `count`, `children`): a button at least 44 px tall with `aria-expanded` and `aria-controls`, collapsed by default, one chevron that turns 180° when open, a label that does not change with the state | Profile, TalkToMeLive, TalkToMeFeedback, TestMeSpeakingFeedback, TestMeMockResults, TestMeResults, TestMeWritingFeedback, VocabularyLearn, VocabularySummary, WritingReview, ListeningReview |
 | `ConversationFeedback` (Fixes to try, Practise saying these, Grammar used, Save new words; one payload, `docs/talk-to-me.md` §4.3 = `docs/test-me-speaking.md` §2) | TalkToMeFeedback, TestMeSpeakingFeedback |
 | `PrivacyNote` (uses `config.transcriptRetentionDays`) | SignIn, Profile |
-| `SectionBackground` | All Writing and Vocabulary screens |
+| `SectionBackground` | All Writing, Vocabulary, Listening, Test Me and Account screens |
 | `Button` (primary, secondary, neutral, tinted, ghost, danger; `docs/contracts/app.md`, Shared UI, says when each) | All screens |
 
 Who builds each component, and which must exist before the pilot, is in `docs/contracts/app.md`.
