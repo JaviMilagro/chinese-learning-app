@@ -17,7 +17,7 @@ Owner: the Content agent. The shape of every file is its JSON Schema in `shared/
 
 ## Files
 
-Not made yet: `writing/`, `quiz/`, `exams/` and `speaking/`. A section whose file is missing asks before it starts.
+Not made yet: `writing/`, `exams/` and `speaking/`. A section whose file is missing asks before it starts.
 
 ```
 data/content/
