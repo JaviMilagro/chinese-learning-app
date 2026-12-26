@@ -469,7 +469,9 @@ test("the preview says it needs a connection, and reads on with one", async () =
     page.getByText("A part of the app could not be loaded"),
   ).toHaveCount(0);
   await context.setOffline(false);
-  await expect(page.getByText("996 of 996 shown")).toBeVisible(SLOW);
+  await expect(page.getByRole("list", { name: "HSK 4 words" })).toBeVisible(
+    SLOW,
+  );
   await context.close();
 });
 

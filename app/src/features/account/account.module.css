@@ -446,3 +446,21 @@
 .said p {
   margin: 0;
 }
+
+/* Stays at the foot of a sheet's scrolling part. */
+.done {
+  position: sticky;
+  bottom: -4px;
+  display: flex;
+  flex-direction: column;
+  padding: 8px 0 4px;
+  background: var(--card);
+}
+
+/* On a screen only a few lines of text high it would cover all of them
+   (the dialog's own rule, ui/Dialog.module.css). */
+@container (max-height: 16em) {
+  .done {
+    position: static;
+  }
+}

@@ -126,6 +126,32 @@ test("the score of each skill is behind a tap", async () => {
   ]);
 });
 
+test("a missed word is not named again in its explanation", async () => {
+  const word = "hsk1-qq-word-meaning-ping2guo3-82f9679c";
+  await open(1, quiz([word]));
+  await answer(/egg/);
+  // Under the question nothing stands above it, so it says the word.
+  await button("See results");
+  expect(main()).toContain("苹果 (píngguǒ): apple.");
+  await next();
+  await resultsShown();
+  expect(screen.getByRole("listitem")).toHaveTextContent("apple.");
+  expect(main()).not.toContain("苹果 (píngguǒ)");
+});
+
+// Where the browser cannot tell whether the foot is stuck, ui/Dock draws its
+// fill for what the screen says is long.
+test.each([
+  [[GAP, ORDER], false],
+  [[GAP, ORDER, HEARD], true],
+])("the foot is told when much is missed: %s", async (missed, long) => {
+  stored(null, missed.length, 0, { missed });
+  await open(1, "/test?tab=quiz");
+  fireEvent.click(await screen.findByRole("link", { name: /Last HSK 1 quiz/ }));
+  await resultsShown();
+  expect(document.querySelector("[data-long]") !== null).toBe(long);
+});
+
 test("nothing is sent anywhere by itself, and each miss goes by a tap", async () => {
   await finish();
   await vi.waitFor(() => {

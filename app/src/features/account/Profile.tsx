@@ -2,7 +2,6 @@
 
 import { useState } from "react";
 import { useProfile, type Profile as Learner } from "../../data/functions";
-import { count } from "../../lib/format";
 import { next } from "../../lib/levels";
 import { useLeave } from "../../ui/useLeave";
 import { Loading } from "../../ui/Loading";
@@ -33,9 +32,7 @@ function Shown({ learner }: { learner: Learner }) {
       <LevelCard learner={learner} />
       <div className={styles.rows}>
         {preview && (
-          <LinkRow to="/profile/preview">
-            Preview {preview.label} · {count(preview.cumulativeWords)} words
-          </LinkRow>
+          <LinkRow to="/profile/preview">Preview {preview.label}</LinkRow>
         )}
         <LinkRow to="/profile/levels">Change level</LinkRow>
         <Row

@@ -31,7 +31,7 @@ const fold = (text: string) =>
   text.normalize("NFKC").replace(/[‘’]/g, "'").toLowerCase();
 
 // Dictionary notes such as "[pi2 ge2]" are not searched.
-const NOTES = /\[[^\]]*\]/g;
+export const NOTES = /\[[^\]]*\]/g;
 const BETWEEN_HANZI = /(?<=\p{Script=Han})\s+(?=\p{Script=Han})/gu;
 // Punctuation and spaces around what was typed, as in "朋友。" or "hello!". An
 // apostrophe or hyphen in front is left for MARKS_IN_FRONT to judge.

@@ -8,6 +8,7 @@ import { byId } from "../../lib/levels";
 import { passMark, scoreTone, toneVariables } from "../../lib/theme";
 import { Button } from "../../ui/Button";
 import { Disclosure } from "../../ui/Disclosure";
+import { Dock } from "../../ui/Dock";
 import { RouteButton } from "../../ui/RouteButton";
 import { ScreenHeader } from "../../ui/ScreenHeader";
 import { retestAddress } from "./addresses";
@@ -53,35 +54,45 @@ function BySkill({
   missed: readonly TestItem[];
 }) {
   return (
-    <Disclosure label="By skill">
-      <ul className={styles.skills}>
-        {skillsIn(asked).map((skill) => {
-          const total = asked.filter((item) => item.skill === skill).length;
-          const right =
-            total - missed.filter((item) => item.skill === skill).length;
-          return (
-            <li
-              key={skill}
-              style={toneVariables(
-                scoreTone(percent(right, total), byId(level).exam),
-              )}
-            >
-              <span>{skillLabel(skill, level)}</span>{" "}
-              <progress
-                aria-hidden="true"
-                value={right}
-                max={total}
-                className={styles.bar}
-              />
-              <span className={styles.part}>
-                {right} / {total}
-              </span>
-            </li>
-          );
-        })}
-      </ul>
-    </Disclosure>
+    // Of the Dock's list, so that its button is kept above the docked ones.
+    <div className={styles.list}>
+      <Disclosure label="By skill">
+        <ul className={styles.skills}>
+          {skillsIn(asked).map((skill) => {
+            const total = asked.filter((item) => item.skill === skill).length;
+            const right =
+              total - missed.filter((item) => item.skill === skill).length;
+            return (
+              <li
+                key={skill}
+                style={toneVariables(
+                  scoreTone(percent(right, total), byId(level).exam),
+                )}
+              >
+                <span>{skillLabel(skill, level)}</span>{" "}
+                <progress
+                  aria-hidden="true"
+                  value={right}
+                  max={total}
+                  className={styles.bar}
+                />
+                <span className={styles.part}>
+                  {right} / {total}
+                </span>
+              </li>
+            );
+          })}
+        </ul>
+      </Disclosure>
+    </div>
   );
+}
+
+// The explanation under a question's word and pinyin, which many begin by
+// saying again: "机场 (jīchǎng): airport."
+function underHeadword(line: string | null, word: string, pinyin: string) {
+  const said = `${word} (${pinyin}): `;
+  return line?.startsWith(said) ? line.slice(said.length) : line;
 }
 
 function Missed({
@@ -120,7 +131,9 @@ function Missed({
                   </span>
                 )}
               </p>
-              <p>{item.review.oneLineExplanation}</p>
+              <p>
+                {underHeadword(item.review.oneLineExplanation, word, pinyin)}
+              </p>
               <RouteButton
                 dest={item.review.destination}
                 sent={sent(item)}
@@ -213,7 +226,7 @@ export function Results({
           <p>
             {correct} of {plural(total, "question")} right
           </p>
-          {/* A retest is a few questions over again: no exam to measure by. */}
+          {/* A retest is a few questions over again: no pass mark to name. */}
           {mark && !retest && (
             <p className={styles.badge}>
               {mark.met ? "At or above" : "Below"} the {label}{" "}
@@ -226,7 +239,7 @@ export function Results({
       {missed.length + unavailable > 0 && (
         <Missed level={level} missed={missed} unavailable={unavailable} />
       )}
-      <div className={styles.foot}>
+      <Dock long={missed.length > 2}>
         {again.length > 0 && (
           <Button
             variant="neutral"
@@ -249,7 +262,7 @@ export function Results({
         >
           {retest ? "Done" : "New quiz"}
         </Button>
-      </div>
+      </Dock>
     </>
   );
 }
