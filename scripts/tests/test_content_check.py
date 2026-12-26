@@ -945,3 +945,20 @@ def test_a_picture_no_task_shows_is_reported(tmp_path: Path) -> None:
         content, tmp_path / "assets", {n: C.size(d) for n, d in GOOD.items()}, LISTS
     ).errors
     assert any("no task shows writing/task-02.webp" in e for e in errors), errors
+
+
+def test_two_writing_ids_swapped_are_refused(tmp_path: Path) -> None:
+    """content.md, "Ids": a task id is the pinyin of its word."""
+    docs = copy.deepcopy(GOOD)
+    first = docs["writing/sentences.json"][0]
+    second = first | {"id": "hsk1-cha", "wordId": "茶|chá", "word": "茶"}
+    second["image"] = "writing/task-02.webp"
+    docs["writing/sentences.json"].append(second)
+    content = build(tmp_path, docs)
+    (tmp_path / "assets" / "images" / "writing" / "task-02.webp").write_bytes(webp())
+    expected = {n: C.size(d) for n, d in docs.items()}
+    assert C.check(content, tmp_path / "assets", expected, LISTS).errors == []
+    first["id"], second["id"] = second["id"], first["id"]
+    content = build(tmp_path, docs)
+    errors = C.check(content, tmp_path / "assets", expected, LISTS).errors
+    assert sum("the id of" in e for e in errors) == 2, errors
