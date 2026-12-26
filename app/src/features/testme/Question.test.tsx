@@ -189,3 +189,18 @@ test("an option without a word shows its reading, not its meaning", () => {
   expect(option(/māma/)).toHaveAccessibleName("A māma");
   expect(screen.getByText("māma")).not.toHaveAttribute("lang");
 });
+
+test("tiles have no pinyin until the order is checked", () => {
+  const item = {
+    ...bare,
+    type: "order_words",
+    prompt: { tiles: [{ hanzi: "我", pinyin: "wǒ" }] },
+    options: [],
+    answer: { correctOrder: ["我"] },
+  } as unknown as TestItem;
+  render(<Asked item={item} stimulus={undefined} />);
+  expect(main()).not.toContain("wǒ");
+  fireEvent.click(button("我"));
+  fireEvent.click(button("Check word order"));
+  expect(main()).toContain("wǒ");
+});

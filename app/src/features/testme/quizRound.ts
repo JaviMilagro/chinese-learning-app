@@ -8,8 +8,9 @@ import type { Skill } from "./picks";
 // sure", which counts as missed.
 export type Answer = string | readonly number[] | null;
 
-// A type with no options has no screen yet.
-export const canAsk = (item: TestItem) => item.options.length > 0;
+// A type with neither has no screen yet.
+export const canAsk = (item: TestItem) =>
+  item.options.length > 0 || item.prompt.tiles !== undefined;
 
 const shuffled = <T>(items: readonly T[], random: () => number) =>
   items

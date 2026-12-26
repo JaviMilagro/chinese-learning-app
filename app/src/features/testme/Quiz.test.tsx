@@ -1,0 +1,198 @@
+// The Quick Quiz: docs/test-me.md §1 and §5.6.
+
+import { cleanup, fireEvent, screen, within } from "@testing-library/react";
+import { expect, test, vi } from "vitest";
+import * as audio from "../../lib/audio";
+import * as files from "./quizFile";
+import { button, click, open } from "./testing";
+
+const GAP = "hsk1-qq-measure-book";
+const ORDER = "hsk1-qq-order-mother";
+const HEARD = "hsk1-qq-reply-time";
+const TEXT = "hsk1-qq-text-sister";
+
+const quiz = (...ids: string[]) => `/test/quiz?level=1&q=${ids.join(",")}`;
+const answers = () => screen.getByRole("group", { name: "Answer choices" });
+const option = (name: RegExp) =>
+  within(answers()).getByRole("button", { name });
+const heading = () => screen.findByRole("heading", { level: 1 });
+const main = () => document.body.textContent;
+
+test("a listening question has both speeds, and its words come after", async () => {
+  const ahead = vi.spyOn(audio, "prefetchClips");
+  await open(1, quiz(GAP, HEARD));
+  await heading();
+  // The whole session's clips, from the start.
+  expect(ahead.mock.calls[0]?.[0].filter(Boolean)).toHaveLength(1);
+  fireEvent.click(option(/本/));
+  await click("Next question");
+  await button("Listen: the recording");
+  await button("0.75× Slow: the recording");
+  expect(main()).not.toContain("现在几点");
+  await click("I didn’t catch it — show explanation");
+  expect(main()).toContain("现在几点");
+  expect(main()).toContain("xiànzài jǐ diǎn");
+});
+
+const tap = async (word: string) => {
+  const pool = await screen.findByRole("group", { name: "Words" });
+  fireEvent.click(within(pool).getByRole("button", { name: new RegExp(word) }));
+};
+
+test("tiles are checked once all are placed, and can be taken back", async () => {
+  await open(1, quiz(ORDER));
+  await tap("想");
+  expect(await button("Check word order")).toBeDisabled();
+  await click("Remove 想");
+  await tap("想");
+  await click("Clear");
+  expect(screen.queryByRole("button", { name: /^Remove/ })).toBeNull();
+  await tap("我妈妈");
+  // A second tap on a placed tile adds nothing.
+  await tap("我妈妈");
+  expect(screen.getAllByRole("button", { name: /^Remove/ })).toHaveLength(1);
+  await tap("想");
+  await tap("去医院");
+  await click("Check word order");
+  expect(
+    screen.getByText("Correct", { selector: "section span" }),
+  ).toBeVisible();
+  expect(main()).not.toContain("Correct order:");
+});
+
+test("a wrong order shows the right one", async () => {
+  await open(1, quiz(ORDER));
+  await tap("想");
+  await tap("我妈妈");
+  await tap("去医院");
+  await click("Check word order");
+  expect(main()).toContain("Correct order: 我妈妈想去医院");
+  expect(main()).toContain("想 (xiǎng) comes before the verb");
+});
+
+test("a reload goes on where it was", async () => {
+  await open(1, quiz(GAP, TEXT));
+  await heading();
+  fireEvent.click(option(/口/));
+  // As the browser gives the entry back to a fresh page.
+  const path = `${location.pathname}${location.search}`;
+  const state: unknown = history.state;
+  cleanup();
+  await open(1, path, state);
+  await heading();
+  expect(option(/口/)).toHaveAttribute("aria-pressed", "true");
+  expect(main()).toContain("counts family members, not books");
+});
+
+test("the next question is read out, from the top of the screen", async () => {
+  const top = vi.spyOn(window, "scrollTo").mockImplementation(() => undefined);
+  await open(1, quiz(GAP, TEXT));
+  expect(await heading()).toHaveFocus();
+  fireEvent.click(option(/本/));
+  await click("Next question");
+  await vi.waitFor(() => {
+    expect(screen.getByRole("heading", { level: 1 })).toHaveFocus();
+  });
+  expect(screen.getByText("2 / 2")).toBeInTheDocument();
+  expect(top).toHaveBeenCalledWith(0, 0);
+});
+
+test("a checked order is still there after a reload", async () => {
+  await open(1, quiz(ORDER));
+  await tap("想");
+  await tap("我妈妈");
+  await tap("去医院");
+  await click("Check word order");
+  const path = `${location.pathname}${location.search}`;
+  const state: unknown = history.state;
+  cleanup();
+  await open(1, path, state);
+  await heading();
+  expect(
+    screen.getAllByRole("button", { name: /^Remove/ }).map((b) => b.ariaLabel),
+  ).toEqual(["Remove 想", "Remove 我妈妈", "Remove 去医院"]);
+  expect(main()).toContain("Correct order: 我妈妈想去医院");
+});
+
+test("after the last question the learner is back at the hub", async () => {
+  await open(1, quiz(GAP));
+  await click(/not sure/);
+  await click("Finish");
+  expect(await screen.findByRole("tablist")).toBeInTheDocument();
+  expect(location.pathname).toBe("/test");
+});
+
+test.each([
+  ["a question that does not exist", "/test/quiz?level=1&q=hsk1-qq-gone"],
+  ["no questions", "/test/quiz?level=1"],
+  [
+    "one question of two gone",
+    "/test/quiz?level=1&q=hsk1-qq-measure-book,hsk1-qq-gone",
+  ],
+  ["a level without questions", "/test/quiz?level=2&q=hsk1-qq-measure-book"],
+  ["a level that is locked", "/test/quiz?level=4&q=hsk1-qq-measure-book"],
+])("an address with %s leads to the hub", async (_, path) => {
+  await open(1, path);
+  expect(await screen.findByRole("tablist")).toBeInTheDocument();
+  expect(location.pathname).toBe("/test");
+});
+
+test("a question named twice is asked once", async () => {
+  await open(1, quiz(GAP, GAP));
+  await heading();
+  expect(screen.getByText("1 / 1")).toBeInTheDocument();
+});
+
+test("a locked level’s quiz leads to the hub, though it has questions", async () => {
+  const file = await files.quizOfLevel(1);
+  vi.spyOn(files, "quizOfLevel").mockResolvedValue(file);
+  await open(1, `/test/quiz?level=4&q=${GAP}`);
+  expect(await screen.findByRole("tablist")).toBeInTheDocument();
+});
+
+test("the second tap of a double tap places, takes back and checks nothing", async () => {
+  await open(1, quiz(ORDER));
+  const pool = await screen.findByRole("group", { name: "Words" });
+  const word = within(pool).getByRole("button", { name: /想/ });
+  fireEvent.click(word, { detail: 2 });
+  expect(screen.queryByRole("button", { name: /^Remove/ })).toBeNull();
+  await tap("想");
+  fireEvent.click(await button("Remove 想"), { detail: 2 });
+  await button("Remove 想");
+  await tap("我妈妈");
+  await tap("去医院");
+  fireEvent.click(await button("Check word order"), { detail: 2 });
+  expect(main()).not.toContain("Correct order:");
+});
+
+test("not sure of an order shows the sentence, not what was begun", async () => {
+  await open(1, quiz(ORDER));
+  await tap("想");
+  await click("I’m not sure — show explanation");
+  expect(screen.queryByRole("button", { name: /^Remove/ })).toBeNull();
+  expect(screen.getByText("No answer")).toBeInTheDocument();
+  expect(main()).toContain("Correct order: 我妈妈想去医院");
+});
+
+test("the next order starts with an empty sentence", async () => {
+  const file = await files.quizOfLevel(1);
+  const orders = file?.items.filter((item) => item.prompt.tiles).slice(0, 2);
+  const [first, second] = orders ?? [];
+  await open(1, quiz(first?.itemId ?? "", second?.itemId ?? ""));
+  const pool = await screen.findByRole("group", { name: "Words" });
+  fireEvent.click(within(pool).getAllByRole("button")[0] ?? pool);
+  await click("I’m not sure — show explanation");
+  await click("Next question");
+  expect(screen.getByText("2 / 2")).toBeInTheDocument();
+  expect(screen.queryByRole("button", { name: /^Remove/ })).toBeNull();
+});
+
+test("a question with no screen yet leads to the hub", async () => {
+  const file = await files.quizOfLevel(1);
+  const item = file?.items.find((i) => i.itemId === GAP);
+  vi.spyOn(files, "questionById").mockReturnValue(
+    item && { ...item, options: [] },
+  );
+  await open(1, quiz(GAP));
+  expect(await screen.findByRole("tablist")).toBeInTheDocument();
+});
