@@ -16,6 +16,7 @@ import { Target } from "./icons";
 import styles from "./hub.module.css";
 import { pickedSize, pickedSkills, SIZES, skillLabel, skillsIn } from "./picks";
 import { quizOfLevel } from "./quizFile";
+import { canAsk, chooseQuestions } from "./quizRound";
 import { waiting } from "./retest";
 import { percent } from "./score";
 
@@ -37,11 +38,11 @@ function Setup({
 }) {
   const navigate = useNavigate();
   const [params] = useSearchParams();
-  const offered = skillsIn(quiz.items);
+  const offered = skillsIn(quiz.items.filter(canAsk));
   const skills = pickedSkills(params.get("skills"), offered);
   const size = pickedSize(params.get("n"));
   const pool = quiz.items.filter(
-    (item) => item.skill && skills.includes(item.skill),
+    (item) => canAsk(item) && item.skill && skills.includes(item.skill),
   ).length;
   const length = Math.min(size, pool);
   return (
@@ -115,13 +116,18 @@ function Setup({
           if (clicks > 1) return;
           // As picked by now, though the screen may not show it yet.
           const picked = new URLSearchParams(window.location.search);
-          void navigate(
-            `/test/quiz?${new URLSearchParams({
-              level: String(level),
-              n: String(pickedSize(picked.get("n"))),
-              skills: pickedSkills(picked.get("skills"), offered).join(","),
-            }).toString()}`,
+          // Which questions the learner has had is not stored yet.
+          const questions = chooseQuestions(
+            quiz.items,
+            pickedSkills(picked.get("skills"), offered),
+            pickedSize(picked.get("n")),
+            new Set(),
           );
+          const address = new URLSearchParams({
+            level: String(level),
+            q: questions.map((item) => item.itemId).join(","),
+          });
+          void navigate(`/test/quiz?${address.toString()}`);
         }}
       >
         Start {length}-question {byId(level).label} quiz
