@@ -4,7 +4,7 @@ import { act, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import { SLOW_RATE } from "../lib/audio";
 import { AudioPlayer } from "./AudioPlayer";
-import { fakeMedia } from "../lib/test-media";
+import { button, fakeMedia, tap } from "../lib/test-media";
 import { useClipPlayer } from "./useClipPlayer";
 import { EXAM_GAP_SEC, EXAM_QUESTION_LEAD_SEC } from "./useExamPlayback";
 
@@ -52,13 +52,6 @@ function Harness({
   );
 }
 
-const button = (name: string | RegExp) => screen.getByRole("button", { name });
-const tap = async (name: string | RegExp) => {
-  await act(async () => {
-    fireEvent.click(button(name));
-    await Promise.resolve();
-  });
-};
 const status = () => screen.getByRole("status").textContent;
 const current = () =>
   screen.getByRole("button", { current: true }).getAttribute("aria-label");

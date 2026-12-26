@@ -62,6 +62,20 @@ export function clipsToReview(
   return due.toSorted((a, b) => a.at - b.at).map(({ clip }) => clip);
 }
 
+// Where a missed question marks the transcript: the line that holds the marked
+// words, by their pinyin, or else every line it rests on.
+export function markedLines(clip: Clip, question: Clip["questions"][number]) {
+  const lines = clip.lines.filter(({ id }) =>
+    question.evidenceLineIds.includes(id),
+  );
+  // The quote may close a sentence that the line goes on with.
+  const quote = question.evidenceQuotePy?.toLowerCase().replace(/[.!?]$/, "");
+  const holds = lines.find(
+    (line) => quote && line.pinyin.toLowerCase().includes(quote),
+  );
+  return (holds ? [holds] : lines).map(({ id }) => id);
+}
+
 // Every recording of these clips that the screens play.
 export const recordingsOf = (clips: readonly Clip[]) =>
   clips.flatMap((clip) => [
