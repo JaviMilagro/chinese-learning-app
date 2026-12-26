@@ -14,6 +14,7 @@ import type { ClipPlayer } from "../../ui/useClipPlayer";
 import { useExamPlayback } from "../../ui/useExamPlayback";
 import { missedOf, type Attempt } from "./attempt";
 import { evidenceOf, seconds, type Clip } from "./clips";
+import { Pattern } from "./Pattern";
 import styles from "./questions.module.css";
 
 const LETTERS = ["A", "B", "C", "D"];
@@ -261,7 +262,7 @@ function Question({
             {evidence.pinyin}
           </p>
           <p className={styles.note}>
-            {question.grammarSummary} — {question.explanation}
+            <Pattern text={question.grammarSummary} /> — {question.explanation}
           </p>
         </div>
       )}

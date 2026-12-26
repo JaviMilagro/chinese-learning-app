@@ -82,16 +82,17 @@ export function evidenceOf(clip: Clip, question: Clip["questions"][number]) {
 }
 
 // Where a missed question marks the transcript: the line that holds the marked
-// words, by their pinyin, where it rests on several.
-export function markedLine(clip: Clip, question: Clip["questions"][number]) {
+// words, by their pinyin, or else every line it rests on.
+export function markedLines(clip: Clip, question: Clip["questions"][number]) {
   const lines = clip.lines.filter(({ id }) =>
     question.evidenceLineIds.includes(id),
   );
-  const quote = question.evidenceQuotePy?.toLowerCase();
-  return (
-    lines.find((line) => quote && line.pinyin.toLowerCase().includes(quote)) ??
-    lines[0]
-  )?.id;
+  // The quote may close a sentence that the line goes on with.
+  const quote = question.evidenceQuotePy?.toLowerCase().replace(/[.!?]$/, "");
+  const holds = lines.find(
+    (line) => quote && line.pinyin.toLowerCase().includes(quote),
+  );
+  return (holds ? [holds] : lines).map(({ id }) => id);
 }
 
 // Every recording of these clips that the screens play.
