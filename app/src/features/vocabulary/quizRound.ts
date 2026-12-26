@@ -3,6 +3,7 @@
 // 9.11, docs/srs.md, Vocabulary Word quiz).
 
 import type { ReviewItem, ReviewUpdate } from "../../data/functions";
+import { shuffled } from "../../lib/shuffle";
 import { pullForward } from "../../lib/srs";
 import type { Card } from "../../lib/words";
 
@@ -17,15 +18,6 @@ export interface Question {
   word: Card;
   // Four, the word among them.
   options: readonly Card[];
-}
-
-function shuffled<T>(list: readonly T[], random: () => number): T[] {
-  const out = [...list];
-  for (let i = out.length - 1; i > 0; i--) {
-    const j = Math.floor(random() * (i + 1));
-    [out[i], out[j]] = [out[j] as T, out[i] as T];
-  }
-  return out;
 }
 
 // The words the learner has already met, at their level or below.
