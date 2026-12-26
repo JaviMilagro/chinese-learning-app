@@ -494,6 +494,10 @@ def validate() -> None:
             )
 
 
+# Their clip said another word or tone (26 Dec 2026): none until they are recorded again.
+NOT_RECORDED = frozenset({"做", "哪", "中", "书", "花"})
+
+
 def main(args: list[str]) -> None:
     validate()
     with open(UNIT, encoding="utf-8") as fh:
@@ -511,7 +515,9 @@ def main(args: list[str]) -> None:
         if new != text:
             print("vocabulary.js differs from the build: run python3 scripts/vocab_build.py")
             sys.exit(1)
-        if missing:
+        if set(missing) != NOT_RECORDED:
+            differ = " / ".join(sorted(set(missing) ^ NOT_RECORDED))
+            print(f"the words without a recording differ from NOT_RECORDED: {differ}")
             sys.exit(1)
         return
     with open(UNIT, "w", encoding="utf-8", newline="\n") as fh:
