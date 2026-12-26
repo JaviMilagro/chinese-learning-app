@@ -100,6 +100,8 @@ test("the theme is written as custom properties", () => {
       "0 6px 16px color-mix(in srgb, #5B4FD9 24%, transparent)",
     "--shadow-float":
       "0 12px 32px color-mix(in srgb, #5B4FD9 12%, transparent)",
+    "--shadow-picture":
+      "0 6px 10px color-mix(in srgb, #5B4FD9 22%, transparent)",
   });
 });
 
@@ -123,6 +125,8 @@ test("a section has its own accent, action and gradient", () => {
       "0 6px 16px color-mix(in srgb, #256DB0 24%, transparent)",
     "--shadow-float":
       "0 12px 32px color-mix(in srgb, #2F7CC4 12%, transparent)",
+    "--shadow-picture":
+      "0 6px 10px color-mix(in srgb, #2F7CC4 22%, transparent)",
     "--gradient-angle": "200deg",
     "--gradient-from": "#EAF6FF",
     "--gradient-to": "#CFE6FA",

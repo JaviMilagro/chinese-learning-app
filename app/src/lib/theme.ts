@@ -108,6 +108,8 @@ function accentVariables(accent: string, text: string, action: string) {
     "--shadow-card": `0 6px 20px ${shade(accent, 8)}`,
     "--shadow-action": `0 6px 16px ${shade(action, 24)}`,
     "--shadow-float": `0 12px 32px ${shade(accent, 12)}`,
+    // Under the cards drawn in a Home tile's picture, as a drop-shadow.
+    "--shadow-picture": `0 6px 10px ${shade(accent, 22)}`,
   };
 }
 
