@@ -375,3 +375,66 @@ test("choose characters: the three marks differ in shape", async ({
   expect(mastered).toMatchObject({ filled: true, round: false });
   expect(mastered.transform).not.toBe(none);
 });
+
+for (const width of [320, 390]) {
+  test(`sentence practice at ${String(width)} px with doubled text fits`, async ({
+    context,
+    page,
+  }) => {
+    await signedIn(context);
+    await page.setViewportSize({ width, height: 700 });
+    await page.goto("/writing/sentences");
+    const box = page.getByRole("textbox", { name: "Your sentence" });
+    await expect(box).toBeVisible();
+    // The picture is served by the app.
+    const picture = page.locator("img");
+    await expect
+      .poll(() => picture.evaluate((e: HTMLImageElement) => e.naturalWidth))
+      .toBeGreaterThan(0);
+    // The line that says why Compare did nothing takes no room while empty.
+    await expect(page.getByRole("status")).toHaveCSS("margin", "0px");
+    await box.fill("我们一起喝茶。");
+    await page.evaluate(() => document.fonts.ready);
+    await doubleText(page);
+    expect(await fits(page)).toBe(true);
+    await page
+      .getByRole("button", { name: "Compare with a model sentence" })
+      .click();
+    await expect(page.getByText("One way to say it")).toBeVisible();
+    expect(await fits(page)).toBe(true);
+  });
+}
+
+// A double press on the last button of a session, or of its end, does one thing.
+test("a double press on Finish stays, and on Back to Writing stops there", async ({
+  context,
+  page,
+}) => {
+  await signedIn(context);
+  await page.goto("/writing");
+  await page.getByRole("link", { name: /^Sentences/ }).click();
+  const next = page.getByRole("button", { name: /^(Next|Finish)$/ });
+  const finish = page.getByRole("button", { name: "Finish" });
+  while (!(await finish.isVisible())) {
+    await page.getByRole("textbox").fill("我们一起喝茶。");
+    await page
+      .getByRole("button", { name: "Compare with a model sentence" })
+      .click();
+    await expect(next).toBeVisible();
+    if (await finish.isVisible()) break;
+    await next.click();
+  }
+  await finish.dblclick();
+  const done = page.getByText(/^You wrote \d sentences?\.$/);
+  await expect(done).toBeVisible();
+  // The header's Back has the same name and comes first.
+  const back = page.getByRole("button", { name: "Back to Writing" }).last();
+  // The second press of a double press on Finish, where it lands on the button.
+  await back.hover();
+  await page.mouse.down({ clickCount: 2 });
+  await page.mouse.up({ clickCount: 2 });
+  await expect(done).toBeVisible();
+  await back.dblclick();
+  await expect(page.getByRole("link", { name: /^Sentences/ })).toBeVisible();
+  await expect(page).toHaveURL(/\/writing$/);
+});

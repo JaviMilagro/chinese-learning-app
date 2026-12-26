@@ -295,9 +295,10 @@ function Picker({
             </Button>
           }
         >
-          {filter && !query ? (
+          {filter ? (
             <>
-              No {label} character is {NONE[filter[0]]}.
+              No {label} character that is {NONE[filter[0]]}
+              {query ? " matches that search" : ""}.
             </>
           ) : (
             <>
