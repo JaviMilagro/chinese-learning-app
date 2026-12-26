@@ -1,0 +1,58 @@
+// Deleting the account in a real browser: docs/account.md §3.4 and §8.
+
+import { expect, test } from "@playwright/test";
+import { fits } from "./fits";
+import { signedIn } from "./learner";
+import { settle } from "./settle";
+import { scaleText } from "./text";
+
+test("a deleted account leaves nothing on the device, and sign-in says so", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 320, height: 640 });
+  await signedIn(page.context(), "Maya");
+  const asked: string[] = [];
+  await page.route("https://api.test/**", (route) => {
+    asked.push(`${route.request().method()} ${route.request().url()}`);
+    return route.fulfill({
+      status: 204,
+      headers: { "access-control-allow-origin": "*" },
+    });
+  });
+  await page.goto("/profile");
+  await page.getByRole("button", { name: "Delete account" }).click();
+  const dialog = page.getByRole("dialog", { name: "Delete your account?" });
+  await scaleText(page, 2);
+  await fits(page);
+  // fits() cannot see a word broken letter by letter.
+  for (const name of ["Cancel", "Delete forever"]) {
+    const answer = dialog.getByRole("button", { name });
+    const size = await answer.evaluate((element) =>
+      parseFloat(getComputedStyle(element).fontSize),
+    );
+    expect((await answer.boundingBox())?.height).toBeLessThan(size * 3.5);
+  }
+  // A tap beside it does nothing.
+  await settle(page);
+  await page.mouse.click(2, 2);
+  await expect(dialog).toBeVisible();
+  await dialog.getByRole("textbox").fill("delete");
+  await dialog.getByRole("button", { name: "Delete forever" }).click();
+  await expect(
+    page.getByText("Your account and learning data have been deleted."),
+  ).toBeVisible();
+  await expect(page).toHaveURL(/\/sign-in$/);
+  expect(asked).toEqual(["DELETE https://api.test/account"]);
+  // Neither the session nor the learner's database is left.
+  // The list of what is still to be removed is empty.
+  expect(
+    await page.evaluate(() => Object.fromEntries(Object.entries(localStorage))),
+  ).toEqual({
+    "chinese-learning-app.wipe": "[]",
+  });
+  expect(
+    await page.evaluate(async () =>
+      (await indexedDB.databases()).map(({ name }) => name),
+    ),
+  ).toEqual([]);
+});

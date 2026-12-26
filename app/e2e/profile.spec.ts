@@ -45,10 +45,13 @@ test.describe("a small touch screen", () => {
     await page.clock.pauseAt(Date.now() + 60_000);
 
     const row = page.getByRole("button", { name: "Sign out" });
-    await row.scrollIntoViewIfNeeded();
+    // At the foot of the screen, where the sheet's answers come up.
+    await row.evaluate((element) => {
+      element.scrollIntoView({ block: "end" });
+    });
     const box = await row.boundingBox();
     const x = (box?.x ?? 0) + (box?.width ?? 0) * 0.75;
-    const y = (box?.y ?? 0) + (box?.height ?? 0) / 2;
+    const y = (box?.y ?? 0) + 6;
     await page.touchscreen.tap(x, y);
     const under = await page.evaluate(
       ([atX = 0, atY = 0]) =>

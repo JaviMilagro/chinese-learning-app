@@ -9,6 +9,7 @@ import { Loading } from "../../ui/Loading";
 import { ScreenHeader } from "../../ui/ScreenHeader";
 import { SectionBackground } from "../../ui/SectionBackground";
 import { Credits } from "./Credits";
+import { DeleteDialog } from "./DeleteDialog";
 import { LevelCard } from "./LevelCard";
 import { NameCard } from "./NameCard";
 import { PrivacySheet } from "./Privacy";
@@ -17,7 +18,7 @@ import { LinkRow, Row } from "./Row";
 import { SignOutSheet } from "./SignOutSheet";
 import { useOnline } from "./useOnline";
 
-type Open = "privacy" | "credits" | "signOut" | null;
+type Open = "privacy" | "credits" | "signOut" | "delete" | null;
 
 function Shown({ learner }: { learner: Learner }) {
   const [open, setOpen] = useState<Open>(null);
@@ -58,6 +59,14 @@ function Shown({ learner }: { learner: Learner }) {
         >
           Sign out
         </Row>
+        <Row
+          danger
+          onOpen={() => {
+            setOpen("delete");
+          }}
+        >
+          Delete account
+        </Row>
       </div>
       {open === "privacy" && (
         <PrivacySheet
@@ -68,6 +77,7 @@ function Shown({ learner }: { learner: Learner }) {
       )}
       {open === "credits" && <Credits onClose={close} />}
       {open === "signOut" && <SignOutSheet onClose={close} />}
+      {open === "delete" && <DeleteDialog onClose={close} />}
     </>
   );
 }

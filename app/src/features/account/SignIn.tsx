@@ -21,6 +21,7 @@ import { Button } from "../../ui/Button";
 import { useMessage, useScreenHeading } from "../../ui/focus";
 import { SectionBackground } from "../../ui/SectionBackground";
 import styles from "./account.module.css";
+import { forgetDeletion, wasDeleted } from "./deletion";
 import { Privacy } from "./Privacy";
 import { Settled } from "./Settled";
 import { useOnline } from "./useOnline";
@@ -219,6 +220,7 @@ function GoogleMark() {
 
 function Form({
   problem,
+  deleted,
   email,
   setEmail,
   asked,
@@ -228,6 +230,8 @@ function Form({
   onSent,
 }: {
   problem: string | null;
+  // The account was just removed.
+  deleted: boolean;
   email: string;
   setEmail: (email: string) => void;
   asked: Asked | null;
@@ -278,6 +282,9 @@ function Form({
 
   return (
     <Entry titleRef={heading} swapped={asked !== null} sheet={sheet}>
+      {deleted && (
+        <p role="status">Your account and learning data have been deleted.</p>
+      )}
       {!online && <Offline />}
       {message}
       {earlier && sending && <p role="status">Still sending the last link…</p>}
@@ -342,6 +349,11 @@ export function SignIn() {
   // Kept here: a link may still be on its way once its card has been left.
   const [sending, setSending] = useState(false);
   const [reading, setReading] = useState(false);
+  // Read once: the next visit does not say it again.
+  const [deleted] = useState(wasDeleted);
+  useEffect(() => {
+    forgetDeletion();
+  }, []);
   const sheet = {
     open: reading,
     onOpen: () => {
@@ -389,6 +401,7 @@ export function SignIn() {
   return (
     <Form
       problem={found && PROBLEMS[found]}
+      deleted={deleted}
       email={email}
       setEmail={setEmail}
       asked={asked}

@@ -259,3 +259,26 @@
 .credits a {
   color: var(--accent-text);
 }
+
+.row.danger {
+  font-weight: 600;
+  color: var(--danger);
+}
+
+.deletion {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  font-size: 13px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.deletion p {
+  margin: 0;
+}
+
+.warning {
+  font-weight: 600;
+  color: var(--danger);
+}
