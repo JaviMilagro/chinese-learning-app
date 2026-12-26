@@ -2,7 +2,7 @@
 
 The app reads and writes its own learner data directly in Supabase (`supabase/migrations/`). The backend does only what needs a secret key or must not be trusted to the client: AI feedback, voice, mock scoring, account deletion.
 
-Owner: Platform writes the base (auth, errors, caps, deletion). Each feature agent writes its own router. So far the server has its base and `/health` only. With the first router, the Pydantic models become the source and the app's types are generated from OpenAPI, and this page then keeps only the rules: that router's builder asks App core for the typed client, and Platform for CORS.
+Owner: Platform writes the base (auth, errors, caps, deletion). Each feature agent writes its own router. So far the server has its base, `/health` and `DELETE /account`. With the first router, the Pydantic models become the source and the app's types are generated from OpenAPI, and this page then keeps only the rules: that router's builder asks App core for the typed client, and Platform for CORS.
 
 ## Rules
 
@@ -31,7 +31,7 @@ Owner: Platform writes the base (auth, errors, caps, deletion). Each feature age
 
 | Endpoint | Router owner | Body → result |
 |---|---|---|
-| `DELETE /account` | Account | → `204`. Deletes the auth user; the database clears every table |
+| `DELETE /account` | Account | → `204`. Deletes the auth user; the database clears every learning table and the user. The sign-in provider keeps its own log of the deletion, with the email: that is a setting of the project, open until release |
 | `POST /writing/check` | Writing | `{ taskId, text }` → `{ usesWord, verdict, summary, pattern, grammarIds, modelSentence }`. Nothing is stored |
 | `POST /mock/results` | Mock exam | see below |
 | `POST /talk/sessions` | Talk To Me | `{ level, topicId, englishHelp }` → `{ sessionId, connection, maxSeconds }` |

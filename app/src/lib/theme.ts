@@ -52,6 +52,14 @@ export const sections = {
     gradient: ["#FFF2EA", "#FFD9C6"],
     angle: "160deg",
   },
+  // Account keeps Home's purple on the plain page: its "gradient" is one colour.
+  account: {
+    accent: "#6A5AE0",
+    action: colors.brand,
+    text: colors.brand,
+    gradient: [colors.page, colors.page],
+    angle: "160deg",
+  },
 } as const;
 
 export type Section = keyof typeof sections;
