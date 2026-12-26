@@ -128,7 +128,9 @@ async function start(audio: HTMLAudioElement): Promise<PlayResult> {
 export type AudioState = "idle" | "playing" | "paused" | "ended";
 
 // `shown`: the address of the clip the screen is about, where that can change
-// under the hook. What it played of another is then no longer its own.
+// under the hook. What it played of another is then no longer its own. Only for
+// a hook that plays that one address, spelled as play() gets it: any other
+// sounds but reads as "idle".
 export function useAudio(shown?: string) {
   const id = useId();
   const own = useCallback(

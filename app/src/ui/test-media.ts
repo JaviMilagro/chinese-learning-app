@@ -1,0 +1,67 @@
+// jsdom plays nothing. This stands in for the media element: what was asked to
+// play, and the events of a clip that ends, breaks or is paused from outside.
+// Used by tests only.
+
+import { act } from "@testing-library/react";
+import { vi } from "vitest";
+
+export function fakeMedia() {
+  const media = {
+    element: undefined as unknown as HTMLMediaElement,
+    paused: true,
+    ended: false,
+    broken: false,
+    // The clips asked for, by their path, in order.
+    played: [] as string[],
+    emit(event: string, change: () => void) {
+      act(() => {
+        change();
+        media.element.dispatchEvent(new Event(event));
+      });
+    },
+    end() {
+      media.emit("ended", () => {
+        media.paused = true;
+        media.ended = true;
+      });
+    },
+    interrupt() {
+      media.emit("pause", () => {
+        media.paused = true;
+      });
+    },
+    fail() {
+      media.emit("error", () => {
+        media.paused = true;
+        media.broken = true;
+      });
+    },
+    reach(seconds: number) {
+      media.emit("timeupdate", () => {
+        media.element.currentTime = seconds;
+      });
+    },
+  };
+  const proto = HTMLMediaElement.prototype;
+  vi.spyOn(proto, "paused", "get").mockImplementation(() => media.paused);
+  vi.spyOn(proto, "ended", "get").mockImplementation(() => media.ended);
+  // Not there to spy on.
+  Object.defineProperty(proto, "error", {
+    configurable: true,
+    get: () => (media.broken ? { code: 4 } : null),
+  });
+  vi.spyOn(proto, "play").mockImplementation(function (this: HTMLMediaElement) {
+    media.element = this;
+    media.paused = media.ended = media.broken = false;
+    media.played.push(new URL(this.src).pathname.replace("/audio/", ""));
+    this.dispatchEvent(new Event("play"));
+    return Promise.resolve();
+  });
+  vi.spyOn(proto, "pause").mockImplementation(function (
+    this: HTMLMediaElement,
+  ) {
+    media.paused = true;
+    this.dispatchEvent(new Event("pause"));
+  });
+  return media;
+}

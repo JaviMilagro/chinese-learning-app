@@ -185,8 +185,10 @@ test("another clip leaves a hook idle, and it cannot touch it", async () => {
   expect(play).not.toHaveBeenCalled();
   act(() => {
     first.result.current.setRate(SLOW_RATE);
+    first.result.current.seek(5);
   });
   expect(element.playbackRate).toBe(1);
+  expect(element.currentTime).toBe(0);
 });
 
 test("the speed changes as the clip plays, and stays when it goes on", async () => {
@@ -246,6 +248,9 @@ test("a clip is moved without playing or pausing it", async () => {
   expect(result.current.state).toBe("playing");
   act(() => {
     result.current.stop();
+  });
+  // In an act of its own: a paused element says nothing by itself.
+  act(() => {
     result.current.seek(2);
   });
   expect(result.current.state).toBe("paused");
