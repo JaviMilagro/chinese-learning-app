@@ -1,4 +1,7 @@
-/* What more than one component looks like. They take it with `composes`. */
+/* What more than one component looks like. They take it with `composes`.
+   The build copies these rules into each stylesheet that does, in any order
+   against the others: what overrides one has a higher specificity, such as
+   `section.name`. */
 
 /* How many there are, beside a label. */
 .count {
@@ -71,6 +74,13 @@
   background: var(--card);
   box-shadow: var(--shadow-card);
   overflow-wrap: anywhere;
+}
+
+/* Contrast themes drop the shadow and the background: the card keeps an edge. */
+@media (forced-colors: active) {
+  .card {
+    border: 2px solid CanvasText;
+  }
 }
 
 /* A card's title over its line of text. */

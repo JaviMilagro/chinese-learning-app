@@ -124,7 +124,7 @@ All next-review dates are computed by `srs.schedule(state, rating, now)` from `d
 - **Characters added from Test Me** (`Add to Writing`, `docs/test-me.md` §5.4): a `review_items` row with `source = saved_from_test` and no rating yet. It appears first in **Review mistakes** until its first rating, even when the character is above the learner's level.
 - **Random session selection priority** (5 / 10 / 20 characters from `handwriteLevel <= selectedLevel`):
   1. Overdue handwriting characters at the selected level (most overdue first, up to 60% of the session).
-  2. Unseen (`new`) handwriting characters at the selected level (at HSK 1, prioritizing the 95 characters appearing in HSK 1 words before the 5 from HSK 2 words).
+  2. Unseen (`new`) handwriting characters: first those of the selected level's own list (HSK 1 and 2 share one, where the 95 characters appearing in HSK 1 words come before the 5 from HSK 2 words), and only when those are used up the unseen ones of lower levels.
   3. Soonest-upcoming handwriting characters if nothing else is due or unseen.
 
 ---

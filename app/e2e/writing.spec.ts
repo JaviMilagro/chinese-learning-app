@@ -88,3 +88,37 @@ for (const width of [320, 390]) {
     });
   }
 }
+
+// design/Writing.dc.html: green for quick handwriting, the mistake tone for the
+// review. A contrast theme drops the fills: the cards keep their edges.
+test("launcher: the cards' colours, and their edges in forced colours", async ({
+  context,
+  page,
+}) => {
+  await signedIn(context);
+  await context.route("https://supabase.test/**/review_items*", (route) =>
+    route.fulfill({ json: [MISSED] }),
+  );
+  await page.goto("/writing");
+  const card = page.getByRole("link", { name: /Review mistakes/ });
+  const quick = page.locator("section").filter({
+    has: page.getByRole("heading", { name: "Quick handwriting" }),
+  });
+  await expect(page.getByText("1 to review")).toBeVisible();
+  const green = "rgb(47, 163, 107)";
+  await expect(quick).toHaveCSS("border-top-color", green);
+  await expect(quick.locator("path").first()).toHaveCSS("stroke", green);
+  for (const tinted of [
+    card.locator(":scope > span").first(),
+    page.getByText("1 to review"),
+  ]) {
+    await expect(tinted).toHaveCSS("background-color", "rgb(251, 229, 227)");
+    await expect(tinted).toHaveCSS("color", "rgb(158, 37, 44)");
+  }
+  // A line drawing, not a filled shape.
+  await expect(card.locator("svg").first()).toHaveCSS("fill", "none");
+
+  await page.emulateMedia({ forcedColors: "active" });
+  await expect(card).toHaveCSS("border-top-width", "2px");
+  await expect(quick).toHaveCSS("border-top-style", "solid");
+});
