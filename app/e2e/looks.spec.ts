@@ -410,7 +410,13 @@ const BACKDROPS = [
   [
     "?looks=listening",
     "svg[data-rings]",
-    { right: "-90px", bottom: "-70px", width: "300px", height: "300px" },
+    {
+      "pointer-events": "none",
+      right: "-90px",
+      bottom: "-70px",
+      width: "300px",
+      height: "300px",
+    },
   ],
   [
     "?looks=listening",
@@ -426,12 +432,24 @@ const BACKDROPS = [
   [
     "?looks=testme",
     "svg[data-rings]",
-    { right: "-80px", bottom: "-56px", width: "260px", height: "260px" },
+    {
+      "pointer-events": "none",
+      right: "-80px",
+      bottom: "-56px",
+      width: "260px",
+      height: "260px",
+    },
   ],
   [
     "?looks=account",
     "svg[data-rings]",
-    { right: "-96px", top: "-64px", width: "320px", height: "320px" },
+    {
+      "pointer-events": "none",
+      right: "-96px",
+      top: "-64px",
+      width: "320px",
+      height: "320px",
+    },
   ],
   [
     "?looks=account",
@@ -441,7 +459,13 @@ const BACKDROPS = [
   [
     "?onboarding",
     "svg[data-rings]",
-    { right: "-90px", bottom: "-60px", width: "280px", height: "280px" },
+    {
+      "pointer-events": "none",
+      right: "-90px",
+      bottom: "-60px",
+      width: "280px",
+      height: "280px",
+    },
   ],
 ] as const;
 

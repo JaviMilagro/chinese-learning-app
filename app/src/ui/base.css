@@ -16,7 +16,8 @@
   unicode-range: U+6C47;
 }
 
-/* 学, behind sign-in. */
+/* 学, behind sign-in: slice 118 of @fontsource/ma-shan-zheng 5.3.2, the one
+   whose unicode-range in its index.css holds it. An update may renumber them. */
 @font-face {
   font-family: "Ma Shan Zheng";
   font-display: swap;

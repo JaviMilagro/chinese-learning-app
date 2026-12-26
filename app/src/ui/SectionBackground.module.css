@@ -23,7 +23,8 @@
 
 .glyph,
 .rings,
-.grid {
+.grid,
+.behind {
   position: absolute;
   z-index: -1;
 }
@@ -34,6 +35,7 @@
   justify-content: center;
   font-family: var(--font-brush);
   line-height: 1;
+  color: var(--accent);
   user-select: none;
 }
 
@@ -48,15 +50,12 @@
 
 .writing {
   font-size: 250px;
-  color: var(--accent);
   opacity: 0.22;
 }
 
 /* Vocabulary writes its character on a card. */
 .vocabulary,
 .behind {
-  position: absolute;
-  z-index: -1;
   width: 196px;
   height: 236px;
   border-radius: var(--radius-card);
@@ -96,7 +95,6 @@
   width: 220px;
   height: 220px;
   font-size: 200px;
-  color: var(--accent);
   opacity: 0.14;
   transform: rotate(-6deg);
 }
@@ -125,7 +123,6 @@
   left: -34px;
   bottom: -26px;
   font-size: 240px;
-  color: var(--accent);
   opacity: 0.07;
   transform: rotate(-10deg);
 }
