@@ -15,6 +15,7 @@ export function CardLink({
   text,
   trailing,
   tone,
+  className,
   ...marks
 }: {
   to?: string | undefined;
@@ -24,9 +25,12 @@ export function CardLink({
   // Before the arrow, such as how many wait.
   trailing?: ReactNode;
   tone?: Tone;
+  // The screen's own, such as an edge in the section's colour.
+  className?: string | undefined;
   // For a screen's test to find the card by.
   [mark: `data-${string}`]: boolean;
 }) {
+  const card = className ? `${String(styles.card)} ${className}` : styles.card;
   const inside = (
     <>
       <span
@@ -44,11 +48,11 @@ export function CardLink({
     </>
   );
   return to === undefined ? (
-    <div className={styles.card} {...marks}>
+    <div className={card} {...marks}>
       {inside}
     </div>
   ) : (
-    <Link to={to} className={styles.card} {...marks}>
+    <Link to={to} className={card} {...marks}>
       {inside}
       <ChevronRight className={styles.arrow} />
     </Link>

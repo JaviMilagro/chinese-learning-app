@@ -107,6 +107,12 @@
   color: var(--card);
 }
 
+/* Edged as the clip cards beside it are. */
+div.review,
+a.review {
+  border: 1px solid var(--accent-line);
+}
+
 .tip {
   display: flex;
   align-items: center;

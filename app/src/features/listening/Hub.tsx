@@ -85,6 +85,7 @@ function ReviewCard({
   return first ? (
     <CardLink
       data-review
+      className={styles.review}
       to={clipAddress(first.id)}
       icon={<Replay />}
       tone={statusTone.mistake}
@@ -98,6 +99,7 @@ function ReviewCard({
   ) : (
     <CardLink
       data-review
+      className={styles.review}
       icon={<Check />}
       title="All caught up"
       text={`No ${byId(level).label} clips are due`}
