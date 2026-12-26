@@ -62,7 +62,7 @@ The prototype has no shared imports, so copies of this list are allowed for now,
 ### Writing: W1–W5
 - The practice pool is the **handwriting list** (`handwriteLevel`), not every character in the level's words. **遇 is recognition-only** (`handwriteLevel: null`), so it can't stay the sample: replace it with an HSK 3 handwriting character from `characters.json`, embed that character's stroke data exactly as 遇 is embedded today, and use one of its `examples` for the "as in" line.
 - HSK 1 is "Starter 100 (shared with HSK 2)", Trace-first (W2).
-- Choose mode may add recognition-only characters, badged "Recognition only — not on the handwriting list" (W3).
+- Choose mode may add recognition-only characters, badged "Recognition only — not on the handwriting list" (W3). Not in version 1 (`docs/build-plan.md`, Decisions).
 - Add practice by shared component and look-alike characters (形近字) for HSK 1–4 (W4); pace benchmarks are optional and never punitive (W5).
 
 ### Listening: L1–L5

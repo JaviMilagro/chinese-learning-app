@@ -3,6 +3,14 @@
 
 import { NEW_STATE, type Rating, type SrsState } from "../lib/srs";
 import type { Refused, Write } from "./outbox";
+import {
+  resultsOf,
+  retestsOf,
+  type ResultRow,
+  type RetestItem,
+  type RetestRow,
+  type TestResult,
+} from "./results";
 
 export type Kind = "word" | "character" | "clip";
 // Where a learner saved an item from.
@@ -10,7 +18,14 @@ export type From = "talk" | "test";
 type Source = "level" | `saved_from_${From}`;
 export type SavedKind = Exclude<Kind, "clip">;
 // The database functions a learner's writes are queued for.
-export type QueuedFn = "set_level" | "put_reviews" | "save_items";
+// And the three writes straight to a table (remote.ts).
+export type QueuedFn =
+  | "set_level"
+  | "put_reviews"
+  | "save_items"
+  | "add_retests"
+  | "clear_retest"
+  | "save_quiz_result";
 
 export interface Profile {
   name: string;
@@ -208,6 +223,9 @@ export interface View {
   profile: Profile | null | undefined;
   // Undefined until the rows have been read once.
   items: ReviewItem[] | undefined;
+  // The same for the retest list and the test results.
+  retests: RetestItem[] | undefined;
+  results: TestResult[] | undefined;
   // Writes the server refused and the learner has not dismissed.
   refused: readonly Refused[];
 }
@@ -215,16 +233,25 @@ export interface View {
 export const EMPTY_VIEW: View = {
   profile: undefined,
   items: undefined,
+  retests: undefined,
+  results: undefined,
   refused: [],
 };
 
 // The writes as the server will apply them (supabase/migrations/), so the change
 // shows at once.
 export function viewOf(
-  saved: { profile?: ProfileRow | null; rows: ReviewRow[] },
+  saved: {
+    profile?: ProfileRow | null;
+    // Kept from a write's answer before anything was read.
+    first?: ProfileRow;
+    rows: ReviewRow[];
+    retests?: RetestRow[];
+    results?: ResultRow[];
+  },
   unsent: readonly Write[],
 ): Omit<View, "refused"> {
-  let profile = saved.profile;
+  let profile = saved.profile === undefined ? saved.first : saved.profile;
   const rows = new Map(saved.rows.map((r) => [`${r.kind} ${r.item_key}`, r]));
 
   for (const { fn, args, at = null } of unsent) {
@@ -268,5 +295,7 @@ export function viewOf(
     profile: profile && toProfile(profile),
     items:
       saved.profile === undefined ? undefined : [...rows.values()].map(toItem),
+    retests: retestsOf(saved.retests, unsent),
+    results: resultsOf(saved.results, unsent),
   };
 }

@@ -9,10 +9,12 @@ import traceback
 from collections.abc import Awaitable, Callable
 from datetime import datetime
 from enum import StrEnum
+from typing import Any
 
 from fastapi import FastAPI, Request, Response
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
+from pydantic import BaseModel
 from starlette.exceptions import HTTPException
 
 log = logging.getLogger("app")
@@ -41,6 +43,22 @@ ERRORS: dict[Code, tuple[int, str]] = {
 }
 
 
+class ErrorDetail(BaseModel):
+    code: Code
+    message: str
+    # With cap_reached only: when the cap is free again.
+    resetsAt: datetime | None = None
+
+
+class ErrorResponse(BaseModel):
+    error: ErrorDetail
+
+
+# What OpenAPI says of every route's errors, the 422 of a bad body included: without it FastAPI announces a shape of
+# its own, which this server never sends.
+RESPONSES: dict[int | str, dict[str, Any]] = {"default": {"model": ErrorResponse, "description": "An error"}}
+
+
 class ApiError(Exception):
     def __init__(self, code: Code, resets_at: datetime | None = None) -> None:
         super().__init__(code)
@@ -60,10 +78,9 @@ class ProviderError(ApiError):
 
 def error_response(code: Code, resets_at: datetime | None = None) -> JSONResponse:
     status, message = ERRORS[code]
-    error = {"code": code.value, "message": message}
-    if resets_at:
-        error["resetsAt"] = resets_at.isoformat().replace("+00:00", "Z")
-    return JSONResponse({"error": error}, status_code=status)
+    # Through the model OpenAPI announces, so that the two cannot differ.
+    body = ErrorResponse(error=ErrorDetail(code=code, message=message, resetsAt=resets_at))
+    return JSONResponse(body.model_dump(mode="json", exclude_none=True), status_code=status)
 
 
 def install(app: FastAPI) -> None:
