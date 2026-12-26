@@ -1,0 +1,261 @@
+/* The profile (design/Profile), in Home's colours. */
+
+/* The section draws the page and sets out what is in it. */
+.page {
+  display: contents;
+  /* A long name wraps. */
+  overflow-wrap: anywhere;
+}
+
+.pill {
+  padding: 3px 9px;
+  border-radius: var(--radius-small);
+  background: var(--accent-soft);
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--accent-text);
+}
+
+.card {
+  composes: frame from "./account.module.css";
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 14px 16px;
+  border: 1px solid var(--line);
+}
+
+.level {
+  composes: card;
+  border: 1.5px solid var(--accent-line);
+}
+
+.card > *,
+.level p,
+.level h2,
+.card p {
+  margin: 0;
+}
+
+.muted {
+  font-size: 12.5px;
+  font-weight: 400;
+  color: var(--secondary-text);
+}
+
+/* The name and its button; the button goes under a name that leaves no room. */
+.who {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 13px;
+}
+
+.avatar {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 48px;
+  height: 48px;
+  border: 1.5px solid var(--accent-line);
+  border-radius: 50%;
+  background: var(--accent-soft);
+  font-family: var(--font-title);
+  font-size: 20px;
+  font-weight: 600;
+  color: var(--accent-text);
+}
+
+.named {
+  display: flex;
+  flex: 1 1 7em;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-family: var(--font-title);
+  font-size: 19px;
+  font-weight: 600;
+}
+
+.edit {
+  min-width: var(--tap);
+  min-height: var(--tap);
+  padding: 0 14px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-control);
+  background: var(--page);
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--accent-text);
+  cursor: pointer;
+}
+
+.edit:disabled {
+  color: var(--secondary-text);
+  cursor: default;
+}
+
+.editor {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.field {
+  composes: field from "./account.module.css";
+}
+
+.input {
+  composes: input from "./account.module.css";
+}
+
+.error {
+  font-size: 12.5px;
+  font-weight: 500;
+  color: var(--danger);
+}
+
+.pair {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(130px, 100%), 1fr));
+  gap: 8px;
+}
+
+.status:empty {
+  /* Takes no room, and stays to be heard. */
+  margin-top: -8px;
+}
+
+.eyebrow {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  color: var(--accent-text);
+}
+
+.levelName {
+  font-family: var(--font-title);
+  font-size: 24px;
+  font-weight: 600;
+}
+
+.mock {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 12.5px;
+  font-weight: 600;
+}
+
+/* Empty, with the pass line marked. */
+.bar {
+  position: relative;
+  height: 8px;
+  border-radius: var(--radius-small);
+  background: var(--accent-soft);
+}
+
+.bar span {
+  position: absolute;
+  top: -2px;
+  bottom: -2px;
+  width: 2px;
+  margin-left: -1px;
+  background: var(--secondary-text);
+}
+
+@media (forced-colors: active) {
+  .bar {
+    border: 1px solid CanvasText;
+  }
+
+  .bar span {
+    background: CanvasText;
+  }
+}
+
+.line {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 4px 12px;
+  font-size: 12.5px;
+}
+
+.next {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 10px 12px;
+  border-radius: var(--radius-control);
+  background: var(--card);
+  font-size: 12.5px;
+  line-height: 1.4;
+}
+
+.rows {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-card);
+  background: var(--card);
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 48px;
+  padding: 8px 16px;
+  border: 0;
+  background: transparent;
+  font-size: 14px;
+  font-weight: 500;
+  text-align: start;
+  cursor: pointer;
+}
+
+.row + .row {
+  border-top: 1px solid var(--line);
+}
+
+/* Inside the list, which cuts what is outside it. */
+.row:focus-visible {
+  outline-offset: -4px;
+}
+
+.row svg {
+  flex-shrink: 0;
+  fill: none;
+  stroke: var(--secondary-text);
+  stroke-width: 2.1;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.signOut {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.signOut p {
+  margin: 0;
+}
+
+.credits {
+  composes: facts from "./account.module.css";
+}
+
+.credits a {
+  color: var(--accent-text);
+}

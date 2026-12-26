@@ -1,0 +1,142 @@
+.player {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+/* One segment a line, each wide enough for a finger; many scroll sideways. The
+   padding keeps the focus ring from being cut. */
+.lines {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(var(--tap), 1fr);
+  gap: 5px;
+  margin: -5px;
+  padding: 5px;
+  overflow-x: auto;
+}
+
+.line {
+  display: flex;
+  align-items: center;
+  justify-content: space-evenly;
+  height: 48px;
+  padding: 0 4px;
+  border: 1px solid transparent;
+  border-radius: var(--radius-control);
+  background: var(--accent-wash);
+  cursor: pointer;
+}
+
+.line[aria-current="true"] {
+  border-color: var(--accent-edge);
+  background: var(--accent-pale);
+}
+
+.line:disabled {
+  cursor: default;
+}
+
+.bar {
+  width: 4px;
+  border-radius: var(--radius-small);
+  background: var(--accent-line);
+}
+
+.bar[data-heard] {
+  background: var(--accent);
+}
+
+.times {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 2px 8px;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--secondary-text);
+}
+
+.status {
+  font-weight: 600;
+  text-align: center;
+  color: var(--accent-text);
+}
+
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.side {
+  composes: pressable from "./shared.module.css";
+  min-width: 72px;
+  min-height: var(--tap);
+  padding: 0 14px;
+  border: 1.5px solid var(--accent-line);
+  border-radius: var(--radius-card);
+  background: var(--accent-wash);
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--accent-text);
+}
+
+.side[aria-pressed="true"] {
+  border-color: var(--accent);
+  background: var(--accent-tint);
+}
+
+.play {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 60px;
+  height: 60px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: var(--action);
+  box-shadow: var(--shadow-action);
+  cursor: pointer;
+}
+
+.play svg {
+  width: 22px;
+  height: 22px;
+  fill: var(--card);
+}
+
+.side:disabled,
+.play[aria-disabled="true"] {
+  opacity: 0.45;
+  cursor: default;
+}
+
+/* Contrast themes drop backgrounds: the bars and the play button keep a mark. */
+@media (forced-colors: active) {
+  .bar {
+    forced-color-adjust: none;
+    background: GrayText;
+  }
+
+  .bar[data-heard] {
+    background: CanvasText;
+  }
+
+  .line[aria-current="true"] {
+    border: 3px solid Highlight;
+  }
+
+  .play {
+    border: 2px solid ButtonText;
+  }
+
+  .play svg {
+    fill: ButtonText;
+  }
+}

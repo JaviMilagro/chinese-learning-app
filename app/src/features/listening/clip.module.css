@@ -1,0 +1,190 @@
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 15px 16px;
+  border-radius: var(--radius-card);
+  background: var(--card);
+  box-shadow: var(--shadow-card);
+  overflow-wrap: anywhere;
+}
+
+.title {
+  margin: 0;
+  font-family: var(--font-title);
+  font-size: 20px;
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+.chinese {
+  margin: 2px 0 0;
+  font-size: 13px;
+  color: var(--secondary-text);
+}
+
+.exam {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 8px 12px;
+  border: 1px solid var(--accent-line);
+  border-radius: var(--radius-control);
+  background: var(--accent-wash);
+}
+
+.examText {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  font-size: 11.5px;
+  color: var(--secondary-text);
+}
+
+.examText strong {
+  font-size: 12.5px;
+  color: var(--accent-text);
+}
+
+.switch {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  width: 48px;
+  height: var(--tap);
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+}
+
+.switch span {
+  display: flex;
+  width: 48px;
+  height: 28px;
+  padding: 3px;
+  border: 1px solid transparent;
+  border-radius: var(--radius-card);
+  background: var(--accent-edge);
+}
+
+.switch span::before {
+  content: "";
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: var(--card);
+  transition: translate 0.15s ease;
+}
+
+.switch[aria-checked="true"] span {
+  background: var(--accent);
+}
+
+.switch[aria-checked="true"] span::before {
+  translate: 20px;
+}
+
+.hidden {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 14px;
+  border: 1.5px dashed var(--accent-edge);
+  border-radius: var(--radius-medium);
+  background: var(--accent-wash);
+  text-align: center;
+}
+
+.shown {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.said {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+
+.hidden h2 {
+  margin: 0;
+  font-family: var(--font-title);
+  font-size: 15px;
+}
+
+.hidden p {
+  margin: 0;
+  font-size: 12.5px;
+  color: var(--secondary-text);
+}
+
+.head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.head h2 {
+  margin: 0;
+  font-size: 11px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--secondary-text);
+}
+
+.hide {
+  min-width: var(--tap);
+  min-height: var(--tap);
+  margin: -10px -8px -10px 0;
+  padding: 0 10px;
+  border: 0;
+  background: transparent;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--accent-text);
+  cursor: pointer;
+}
+
+.lines {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.lines:empty {
+  display: none;
+}
+
+.reveal {
+  min-height: var(--tap);
+  padding: 0 18px;
+  border: 1.5px solid var(--accent-edge);
+  border-radius: var(--radius-control);
+  background: var(--card);
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--accent-text);
+  cursor: pointer;
+}
+
+@media (forced-colors: active) {
+  .switch span {
+    border-color: ButtonText;
+  }
+
+  .switch span::before {
+    background: ButtonText;
+  }
+
+  .switch[aria-checked="true"] span::before {
+    background: Highlight;
+  }
+}

@@ -16,6 +16,12 @@ export const colors = {
   brand: "#5B4FD9",
   // The practice grid behind Writing's character.
   grid: "#C9653F",
+  // The writing box: its green lines, which also flash the stroke to make, and
+  // the pink outline that is traced.
+  guide: "#2FA36B",
+  outline: "#F4C3C0",
+  // The outline for a learner who asks for more contrast: 3:1 on white.
+  outlineStrong: "#D9706C",
 } as const;
 
 // docs/agent-brief.md: each section keeps the colour of its Home tile, with a
@@ -128,6 +134,8 @@ export function writeTheme(root: HTMLElement): void {
     "--danger-pale": colors.dangerPale,
     "--danger-pale-text": red.text,
     "--grid": colors.grid,
+    "--guide": colors.guide,
+    "--outline-strong": colors.outlineStrong,
     "--radius-small": radius.small,
     "--radius-control": radius.control,
     "--radius-medium": radius.medium,
@@ -148,7 +156,7 @@ export interface Tone {
 }
 
 // The green of what is done or passed, on a bar.
-const DONE = "#2FA36B";
+const DONE = colors.guide;
 
 const red = { background: "#FBE5E3", border: "#F0B9B5", text: "#9E252C" };
 const amber = { background: "#FFF3DF", border: "#F0CE91", text: "#8A4C08" };
@@ -233,6 +241,15 @@ const unmarked: ScoreTone = {
   text: neutral.text,
 };
 
+// The level's pass line as a rounded percentage, and whether a rounded score
+// reaches it; null where the level has none. A screen that says the verdict in
+// words takes it from here, as the colour does.
+export function passMark(percent: number, exam: { passRatio: number | null }) {
+  if (exam.passRatio === null) return null;
+  const line = Math.round(exam.passRatio * 100);
+  return { line, met: percent >= line };
+}
+
 // For section and quiz scores and their bars, with the rounded percentage,
 // against the level's pass line as a ratio (0.6). A mock total uses resultTone:
 // 179 of 300 rounds to 60% and still fails.
@@ -240,8 +257,9 @@ export function scoreTone(
   percent: number,
   exam: { passRatio: number | null },
 ): ScoreTone {
-  if (exam.passRatio === null) return unmarked;
-  return percent >= Math.round(exam.passRatio * 100) ? passed : below;
+  const mark = passMark(percent, exam);
+  if (!mark) return unmarked;
+  return mark.met ? passed : below;
 }
 
 // A pass verdict follows the exact score, not the rounded percentage.

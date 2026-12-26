@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { SLOW_RATE, useAudio } from "../lib/audio";
 import { rate } from "../lib/format";
 import styles from "./AudioButton.module.css";
@@ -27,12 +27,13 @@ export function AudioButton({
   // Small: beside a sentence or an answer rather than under the word.
   | { compact?: false; small?: boolean }
 )) {
-  const { playing, play, stop } = useAudio();
+  // Another `src` is another clip: the old one does not sound on under its name.
+  const { playing, broken, play, stop } = useAudio(src);
   // The clip that could not be played. Another one starts clean.
   const [failure, setFailure] = useState<string>();
   const failed = failure === src;
-  // The old clip does not sound on under the new one's name.
-  useEffect(() => stop, [src, stop]);
+  // Its file can still break half way, when play() has long answered.
+  if (broken && !failed) setFailure(src);
   const rest = slow ? `${rate(SLOW_RATE)} Slow` : "Listen";
   const words = playing ? "Playing…" : rest;
   const name = compact

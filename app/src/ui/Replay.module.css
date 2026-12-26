@@ -1,0 +1,3 @@
+.line {
+  composes: lineIcon from "./shared.module.css";
+}

@@ -126,7 +126,21 @@ export function Dialog({
     >
       <div className={styles[look]}>
         {head}
-        <div ref={body} className={styles.body} data-scroller>
+        {/* A sheet comes up under the finger that opened it: what is in it takes
+            no press that began before it could be read, such as the second tap
+            of a double tap. A key (no click count) is not held back. */}
+        <div
+          ref={body}
+          className={styles.body}
+          data-scroller
+          onPointerDownCapture={look === "sheet" ? settled.press : undefined}
+          onClickCapture={(event) => {
+            if (look !== "sheet" || event.detail === 0) return;
+            if (settled.counts(1)) return;
+            event.preventDefault();
+            event.stopPropagation();
+          }}
+        >
           {children}
         </div>
         {foot}

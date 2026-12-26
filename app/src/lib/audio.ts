@@ -67,6 +67,11 @@ export function onClipUnavailableOffline(listener: () => void): () => void {
   };
 }
 
+// A clip that was not to be had.
+function tellIfOffline() {
+  if (!navigator.onLine) for (const listener of unavailable) listener();
+}
+
 // "blocked": the browser refused to start sound without a tap. "failed": the file
 // is missing or cannot be played, for example when it is not cached offline.
 // "cancelled": stop, another clip or leaving the screen got there first, or
@@ -83,10 +88,31 @@ const REFUSALS: Partial<Record<string, PlayResult>> = {
 let element: HTMLAudioElement | undefined;
 let owner: string | null = null;
 let asked = "";
-const EVENTS = ["play", "pause", "ended", "error", "claim", "timeupdate"];
+// The clip has begun to sound and nobody here stopped it since.
+let sounding = false;
+// Its sound is held until more of the file arrives.
+let stalled = false;
+const EVENTS = [
+  ...["play", "pause", "ended", "error", "claim", "timeupdate"],
+  ...["waiting", "playing", "canplay"],
+];
+
+// Added first, so they have run by the time a hook reads.
+function follow(audio: HTMLAudioElement) {
+  audio.addEventListener("waiting", () => {
+    stalled = true;
+  });
+  for (const event of ["playing", "canplay", "pause", "ended", "error"])
+    audio.addEventListener(event, () => {
+      stalled = false;
+    });
+}
 
 function player(): HTMLAudioElement {
-  element ??= new Audio();
+  if (!element) {
+    element = new Audio();
+    follow(element);
+  }
   return element;
 }
 
@@ -111,13 +137,13 @@ function setSpeed(audio: HTMLAudioElement, rate: number) {
 async function start(audio: HTMLAudioElement): Promise<PlayResult> {
   try {
     await audio.play();
+    sounding = true;
     return "played";
   } catch (error) {
     audio.dispatchEvent(new Event("claim"));
     // play() rejects with a DOMException only.
     const result = REFUSALS[(error as DOMException).name] ?? "failed";
-    if (result === "failed" && !navigator.onLine)
-      for (const listener of unavailable) listener();
+    if (result === "failed") tellIfOffline();
     return result;
   }
 }
@@ -128,7 +154,9 @@ async function start(audio: HTMLAudioElement): Promise<PlayResult> {
 export type AudioState = "idle" | "playing" | "paused" | "ended";
 
 // `shown`: the address of the clip the screen is about, where that can change
-// under the hook. What it played of another is then no longer its own.
+// under the hook. What it played of another is then no longer its own. Only for
+// a hook that plays that one address, spelled as play() gets it: any other
+// sounds but reads as "idle".
 export function useAudio(shown?: string) {
   const id = useId();
   const own = useCallback(
@@ -145,6 +173,16 @@ export function useAudio(shown?: string) {
   const position = useSyncExternalStore(subscribe, () =>
     own() && !player().error ? player().currentTime : 0,
   );
+  // Whether the file of this hook's clip broke after it had begun to sound. One
+  // that would not start is told by play().
+  const broken = useSyncExternalStore(
+    subscribe,
+    () => own() && sounding && player().error !== null,
+  );
+  useEffect(() => {
+    if (broken) tellIfOffline();
+  }, [broken]);
+  const waiting = useSyncExternalStore(subscribe, () => own() && stalled);
   // Nor does the old one sound on.
   useEffect(() => {
     if (owner === id && !own()) player().pause();
@@ -158,6 +196,7 @@ export function useAudio(shown?: string) {
       const audio = player();
       owner = id;
       asked = src;
+      sounding = stalled = false;
       audio.src = src;
       // Set before the file has arrived, it is where the clip will start.
       audio.currentTime = within(from);
@@ -171,7 +210,11 @@ export function useAudio(shown?: string) {
 
   // A pause: resume() goes on from there.
   const stop = useCallback(() => {
-    if (owner === id) player().pause();
+    if (owner !== id) return;
+    sounding = false;
+    player().pause();
+    // A broken element says nothing when paused.
+    player().dispatchEvent(new Event("claim"));
   }, [id]);
 
   // Goes on from where a paused clip is. There is nothing to go on with once it
@@ -214,6 +257,8 @@ export function useAudio(shown?: string) {
   return {
     playing: state === "playing",
     state,
+    broken,
+    waiting,
     position,
     play,
     stop,

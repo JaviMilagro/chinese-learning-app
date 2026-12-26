@@ -7,10 +7,11 @@ const VISIBLE =
 export const isVisible = (text: string) => VISIBLE.test(text);
 
 // docs/account.md, Onboarding and Profile: trimmed, 1–40 characters, at least one
-// of them visible, and no control characters. Returns the name to store, or null. Characters are counted as the database's char_length
-// counts them: by code point.
+// of them visible, and no control characters. A tab or line break in a pasted
+// name counts as a space first. Returns the name to store, or null. Characters are
+// counted as the database's char_length counts them: by code point.
 export function validateDisplayName(input: string): string | null {
-  const name = input.trim();
+  const name = input.replace(/[\t\n\r]/g, " ").trim();
   const length = Array.from(name).length;
   const valid =
     length <= MAX_NAME_LENGTH && VISIBLE.test(name) && !/\p{Cc}/u.test(name);

@@ -13,26 +13,30 @@ defaults:
   run:
     shell: bash
 
-# Job names are required checks on main: do not rename them.
+# web, data, database and server are required checks on main: do not rename them.
 jobs:
-  web:
+  # The app's checks but for the browser tests; `web` below answers for both.
+  checks:
     runs-on: ubuntu-24.04
-    timeout-minutes: 10
-    defaults:
+    timeout-minutes: 15
+    defaults: &app_defaults
       run:
         # A job's defaults replace the workflow's, so the shell is repeated.
         shell: bash
         working-directory: app
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - &checkout_app
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+      - &setup_node
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version-file: app/.nvmrc
           cache: npm
           cache-dependency-path: app/package-lock.json
-      - run: npm ci
+      - &install_app
+        run: npm ci
       # The content types must be what shared/schemas/ gives.
       - run: npm run types:check
       - run: npm run typecheck
@@ -42,9 +46,46 @@ jobs:
       - run: npm run knip
       - run: npm run jscpd
       - run: npm run build
-      # The browser tests, in a real Chromium.
-      - run: npx playwright install --with-deps chromium
-      - run: npm run e2e
+
+  # The browser tests, in a real Chromium, in parts that run side by side.
+  browser:
+    strategy:
+      # Every part says what it found.
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    defaults: *app_defaults
+    steps:
+      - *checkout_app
+      - *setup_node
+      - *install_app
+      # The browser of this Playwright version, kept between runs. What it needs
+      # of the system is on the runner, so no packages are asked for.
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ hashFiles('app/package-lock.json') }}
+      - run: npx playwright install chromium
+      # The number of parts is the length of the matrix above.
+      - run: npm run e2e -- --shard=${{ matrix.shard }}/${{ strategy.job-total }}
+
+  web:
+    needs: [checks, browser]
+    # Also when one of them failed or was skipped: a required check that is
+    # skipped itself would pass.
+    if: always()
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - env:
+          CHECKS: ${{ needs.checks.result }}
+          BROWSER: ${{ needs.browser.result }}
+        run: |
+          echo "checks: $CHECKS, browser: $BROWSER"
+          test "$CHECKS" = success
+          test "$BROWSER" = success
 
   data:
     runs-on: ubuntu-24.04
@@ -106,10 +147,12 @@ jobs:
           enable-cache: false
       - run: uv sync --locked
       # supabase/ is checked here too; the database job runs its tests.
-      - run: uv run ruff check --config pyproject.toml . ../supabase
-      - run: uv run ruff format --check --config pyproject.toml . ../supabase
+      - run: uv run ruff check --config pyproject.toml . ../supabase ../app/scripts
+      - run: uv run ruff format --check --config pyproject.toml . ../supabase ../app/scripts
       - run: uv run mypy
       - run: uv run pytest
+      # The copy of OpenAPI that the app's types are made from.
+      - run: uv run python ../app/scripts/openapi.py --check
 
   database:
     runs-on: ubuntu-24.04

@@ -31,17 +31,23 @@ def doc() -> Doc:
     return loaded
 
 
-def run(tmp_path: Path, quiz: Doc, cards: Callable[[list[Doc]], None] | None = None) -> list[str]:
-    for name in NAMES:
-        (tmp_path / name).parent.mkdir(exist_ok=True)
-        shutil.copy(CONTENT / name, tmp_path / name)
-    (tmp_path / QUIZ).write_text(Q.render(quiz), encoding="utf-8")
+def run(
+    tmp_path: Path,
+    quiz: Doc,
+    cards: Callable[[list[Doc]], None] | None = None,
+    name: str = QUIZ,
+) -> list[str]:
+    names = tuple(dict.fromkeys((*NAMES, name)))
+    for copied in names:
+        (tmp_path / copied).parent.mkdir(exist_ok=True)
+        shutil.copy(CONTENT / copied, tmp_path / copied)
+    (tmp_path / name).write_text(Q.render(quiz), encoding="utf-8")
     if cards:
         path = tmp_path / "words" / "hsk1.json"
         listed = json.loads(path.read_text(encoding="utf-8"))
         cards(listed)
         path.write_text(json.dumps(listed, ensure_ascii=False), encoding="utf-8")
-    expected = {n: C.size(json.loads((tmp_path / n).read_text("utf-8"))) for n in NAMES}
+    expected = {n: C.size(json.loads((tmp_path / n).read_text("utf-8"))) for n in names}
     return C.check(tmp_path, expected=expected).errors
 
 
@@ -211,6 +217,7 @@ BAD: list[tuple[str, Callable[[Doc], None], str]] = [
     ("another right word", on(WORD, lambda i: right(i).update(word="火车")),
      "the right word is"),
     ("order above the level", on(ORDER, above_the_level), "above HSK 1"),
+    ("no grammar point", on(ORDER, lambda i: i.update(grammarId=None)), "names its grammarId"),
     ("two meanings the same", on(MEANING, lambda i: same_twice(i, "meaning")), SAME),
     ("two readings the same", on(PINYIN, lambda i: same_twice(i, "pinyin")), SAME),
     ("meanings asked twice", asked_twice(MEANING), "the same question as"),
@@ -236,6 +243,18 @@ def test_a_broken_quiz_fails(
     change(quiz)
     errors = run(tmp_path, quiz)
     assert any(message in e for e in errors), errors
+
+
+@pytest.mark.parametrize("skill", I.SKILLS[1])
+def test_a_level_needs_enough_of_each_skill(tmp_path: Path, doc: Doc, skill: str) -> None:
+    quiz = copy.deepcopy(doc)
+    of_skill = [i for i in quiz["items"] if i["skill"] == skill]
+    for dropped in of_skill[I.MIN_PER_SKILL - 1 :]:
+        quiz["items"].remove(dropped)
+    used = {i["stimulusId"] for i in quiz["items"]}
+    quiz["stimuli"] = [s for s in quiz["stimuli"] if s["stimulusId"] in used]
+    errors = run(tmp_path, quiz)
+    assert any(f"{I.MIN_PER_SKILL - 1} {skill} questions" in e for e in errors), errors
 
 
 def guessed(items: list[Doc], rank: Callable[[list[str], int], int], best: Any) -> float:
@@ -264,14 +283,17 @@ def length(said: list[str], n: int) -> int:
     [(unlike, min), (unlike, max), (length, max), (length, min)],
     ids=["the middle one", "the odd one", "the longest", "the shortest"],
 )
+@pytest.mark.parametrize("level", Q.LEVELS)
 def test_looks_alone_do_no_better_than_chance(
-    doc: Doc, rank: Callable[[list[str], int], int], best: Any
+    level: int, rank: Callable[[list[str], int], int], best: Any
 ) -> None:
+    doc = json.loads((CONTENT / "quiz" / f"hsk{level}.json").read_text(encoding="utf-8"))
     choices = [i for i in doc["items"] if i["options"]]
     assert guessed(choices, rank, best) < 0.45
     readings = [i for i in choices if i["type"].endswith("word_pinyin")]
     # nor much worse: a rule that is nearly always wrong rules an option out
-    assert 0.2 < guessed(readings, rank, best) < 0.45
+    if readings:  # HSK 3 practises no pinyin
+        assert 0.2 < guessed(readings, rank, best) < 0.45
 
 
 def test_a_distractor_with_the_same_gloss_fails(tmp_path: Path, doc: Doc) -> None:
@@ -440,3 +462,21 @@ def test_a_wrong_reading_never_sounds_right_or_reads_the_word() -> None:
     assert I._sounds("你好", "níhǎo") == I._sounds("你好", "nǐhǎo")
     for wrong_reading, why in Q.variants("车", "chē", heard=True, turn=0):
         assert wrong_reading not in ("chē", "jū") and why.startswith("车 (chē): chē ")
+
+
+def test_hsk2_hears_a_question_as_listening_3(tmp_path: Path) -> None:
+    """docs/test-me.md §5.6: the HSK 2 exam has no such question, so a quiz files it under
+    Listening 3 with no examChip."""
+    quiz = json.loads((CONTENT / "quiz/hsk2.json").read_text(encoding="utf-8"))
+    asked = [i for i in quiz["items"] if i["type"] == "listen_q_reply"]
+    assert asked and {i["part"] for i in asked} == {"L3"}
+    assert run(tmp_path, quiz, name="quiz/hsk2.json") == []
+    asked[0]["examChip"] = "HSK 2 · Listening 3"
+    errors = run(tmp_path, quiz, name="quiz/hsk2.json")
+    assert any("no examChip" in e for e in errors), errors
+
+
+def test_x_stands_only_for_the_meaning_on_a_card() -> None:
+    level = Q.Level(2, W.build(), W.clips())
+    with pytest.raises(ValueError, match="has no card"):
+        level.listed("打球", "dǎqiú", "x")

@@ -1,9 +1,8 @@
-// The daily new words and the progress through the list (docs/vocabulary.md
-// 5.1). No study history is kept: both come from the rows as they are.
+// The daily new words (docs/vocabulary.md 5.1). No study history is kept: they
+// come from the rows as they are.
 
 import { DAILY_WORDS } from "../../lib/config";
 import { plural } from "../../lib/format";
-import { isMastered } from "../../lib/srs";
 import type { ReviewItem } from "../../data/functions";
 import type { Card } from "../../lib/words";
 
@@ -46,24 +45,4 @@ export function learnLabel(done: number, first: boolean, words: number) {
   return first
     ? `Start your first ${plural(words, "word")}`
     : `Learn ${plural(words, "new word")}`;
-}
-
-// Each word counts once: a later sense is not a second word, and learning
-// either of them starts it.
-export function progress(cards: readonly Card[], items: readonly ReviewItem[]) {
-  const states = new Map(items.map((item) => [item.itemKey, item]));
-  // Whether each started word is mastered, by the id of its first card.
-  const started = new Map<string, boolean>();
-  for (const { id } of cards) {
-    const item = states.get(id);
-    if (!item || item.startedAt === null) continue;
-    const word = id.replace(/@.*/, "");
-    started.set(word, started.get(word) === true || isMastered(item));
-  }
-  const mastered = [...started.values()].filter(Boolean).length;
-  return {
-    total: cards.filter((card) => card.sense === null).length,
-    mastered,
-    learning: started.size - mastered,
-  };
 }

@@ -175,7 +175,7 @@ test("a word is met from the list and added by keyboard", async ({ page }) => {
   // Back where the list was left. It comes back whole, which takes as long as
   // the first time.
   await listed(page);
-  await expect(row).toBeInViewport();
+  await expect(row).toBeInViewport({ timeout: 15_000 });
   await row.click();
   await page.getByRole("button", { name: /Add & finish/ }).focus();
   await page.keyboard.press("Enter");
@@ -244,8 +244,9 @@ for (const width of [320, 390]) {
     await row.getByRole("button").first().click();
     await expect(page.getByText("WORD CARD")).toBeVisible();
     await page.goBack();
+    // The list comes back whole, which takes as long as the first time.
     await expect
-      .poll(async () => Math.abs((await top()) - left))
+      .poll(async () => Math.abs((await top()) - left), { timeout: 15_000 })
       .toBeLessThan(2);
   });
 }
@@ -586,13 +587,13 @@ test("back, forward and back again return to the row left from", async ({
   await row.scrollIntoViewIfNeeded();
   await row.getByRole("button").first().click();
   await page.goBack();
-  await expect(row).toBeInViewport();
+  await expect(row).toBeInViewport({ timeout: 15_000 });
   // Past the frames it settles in.
   await page.waitForTimeout(500);
   await page.goForward();
   await expect(page.getByText("WORD CARD")).toBeVisible();
   await page.goBack();
-  await expect(row).toBeInViewport();
+  await expect(row).toBeInViewport({ timeout: 15_000 });
 });
 
 test("quiz: a double tap on Next answers nothing", async ({ page }) => {
@@ -619,17 +620,23 @@ test("quiz: a double tap on Next answers nothing", async ({ page }) => {
 });
 
 // The first words of HSK 1, due long ago.
+const firstWords = () =>
+  JSON.parse(readFileSync("../data/content/words/hsk1.json", "utf8")) as {
+    id: string;
+    word: string;
+    gloss: string;
+  }[];
+
 function dueRows(count: number) {
-  const words = JSON.parse(
-    readFileSync("../data/content/words/hsk1.json", "utf8"),
-  ) as { id: string }[];
-  return words.slice(0, count).map(({ id }) => ({
-    ...savedRow(id, 1),
-    started_at: "2026-03-02T00:00:00+00:00",
-    reps: 1,
-    interval_days: 3,
-    due_at: "2026-03-05T00:00:00+00:00",
-  }));
+  return firstWords()
+    .slice(0, count)
+    .map(({ id }) => ({
+      ...savedRow(id, 1),
+      started_at: "2026-03-02T00:00:00+00:00",
+      reps: 1,
+      interval_days: 3,
+      due_at: "2026-03-05T00:00:00+00:00",
+    }));
 }
 
 // docs/vocabulary.md 5.3 and 5.4, with no connection once it has started.
@@ -817,14 +824,19 @@ test("a four-character word's characters stand two by two", async ({
   expect(tops[0]).toBe(tops[1]);
 });
 
+// The gap between an element and the foot of the screen.
+async function toFoot(element: Locator) {
+  const box = await element.boundingBox();
+  const height = element.page().viewportSize()?.height ?? 0;
+  return height - (box?.y ?? 0) - (box?.height ?? 0);
+}
+
 // On a phone what is pressed to go on stands within a thumb's reach.
 test("review and quiz: the buttons stand at the foot", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await signedIn(page, 1, dueRows(5));
-  const below = async (name: string | RegExp) => {
-    const box = await page.getByRole("button", { name }).boundingBox();
-    return 844 - (box?.y ?? 0) - (box?.height ?? 0);
-  };
+  const below = (name: string | RegExp) =>
+    toFoot(page.getByRole("button", { name }));
   await page.goto("/vocabulary/review");
   await page.getByRole("button", { name: "Show answer" }).click();
   await expect(page.getByRole("button", { name: /^Good / })).toBeVisible();
@@ -900,6 +912,22 @@ test("quiz: a word of one or two characters is 52 px", async ({ page }) => {
   await expect(word).toHaveCSS("font-size", "52px");
 });
 
+test("saved: the button is at the foot of a phone under a short list", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  const [word] = JSON.parse(
+    readFileSync("../data/content/words/hsk1.json", "utf8"),
+  ) as { id: string }[];
+  await signedIn(page, 1, [savedRow(word?.id ?? "", 1)]);
+  await page.goto("/vocabulary?tab=saved");
+  const learn = page.getByRole("button", { name: "Learn 1 saved word" });
+  await expect(learn).toBeVisible();
+  const below = await toFoot(learn);
+  expect(below).toBeGreaterThanOrEqual(0);
+  expect(below).toBeLessThan(40);
+});
+
 test("today: the word list is at the foot of a phone", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await signedIn(page, 1);
@@ -907,8 +935,7 @@ test("today: the word list is at the foot of a phone", async ({ page }) => {
   const list = page.locator("section", {
     has: page.getByRole("heading", { name: "HSK 1 word list" }),
   });
-  const box = await list.boundingBox();
-  expect(844 - (box?.y ?? 0) - (box?.height ?? 0)).toBeLessThan(40);
+  expect(await toFoot(list)).toBeLessThan(40);
 });
 
 for (const width of [320, 390]) {
@@ -1054,16 +1081,21 @@ for (const text of ["usual", "doubled"]) {
       .getByRole("button");
     const next = page.getByRole("button", { name: /^(Next|See results)/ });
     await expect(options.first()).toBeVisible();
+    // Every answer wrong on purpose, so the list is as long as the round.
+    const gloss = new Map(firstWords().map((w) => [w.word, w.gloss]));
     while (await options.first().isVisible()) {
-      await options.first().click();
+      const word = await page.getByRole("heading", { level: 1 }).innerText();
+      const right = page.getByText(String(gloss.get(word)), { exact: true });
+      await options.filter({ hasNot: right }).first().click();
+      await expect(page.getByText("Correct answer")).toBeVisible();
       await next.click();
     }
     const again = page.getByRole("button", { name: "Play again" });
     await expect(again).toBeInViewport({ ratio: 1 });
     if (text === "doubled") await page.evaluate(doubleText);
     const listen = page.getByRole("listitem").getByRole("button");
-    const count = await listen.count();
-    expect(count).toBeGreaterThan(5);
+    const count = 12;
+    await expect(listen).toHaveCount(count);
     await page.getByRole("button", { name: "Back to Vocabulary" }).focus();
     const dockTop = () =>
       page

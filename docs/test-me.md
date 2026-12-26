@@ -8,6 +8,9 @@
    - Short, configurable drills (`5`, `10`, or `20` questions) with level-adaptive skills:
      - **HSK 1–2:** `Reading & Vocab`, `Pinyin & Tones`, `Sentences`, `Listening`.
      - **HSK 3+:** `Reading & Vocab`, `Grammar & Order`, `Listening`, `Chars & Writing`.
+     - Questions are taken from the ticked skills in turn, so that no two differ by more than one while each has questions left, and are then mixed. In each skill those the learner has not had come first, and a word already in the quiz waits while the skill has another question to give.
+     - `I'm not sure` and `I didn't catch it` count as missed.
+     - The last ticked skill stays ticked. When the ticked skills hold fewer questions than the number picked, the hub says how many there are, and `Start` names that number.
    - Mixes **exam-shaped items** from the learner's level (`docs/hsk-exam-format.md` §12.2) with **workbook exercise types** from the 2025 curriculum (`docs/hsk-curriculum.md` T1) so every drill builds directly toward the real test.
    - Exam-shaped items follow real exam conventions (§12.3: Chinese-only options from HSK 3+, 3 options A–C at HSK 1–3 and 4 A–D at HSK 4+, pinyin above printed Chinese at HSK 1–2 and hidden from HSK 3+ except above a Writing 1 gap). Practice screens use plain skill labels and never show internal exam codes or grammar IDs.
    - Keeps teaching scaffolds: instant distractor-specific feedback in English with tone-marked pinyin after every item, `"I'm not sure"` / `"I didn't catch it"` escape hatches, learner-controlled audio (play showing `"Playing…"`, pause, unlimited replay, `0.75×` slow speed), and 3-way review routing (§5.4).
@@ -170,6 +173,12 @@ Picks travel across Design Canvas screens via the shared `writeSession` / `readS
 
 ---
 
+### 4.2 Quick Quiz Results
+
+The screen after the last question, and the hub's **Last quiz**: the level above the title, the score in a ring, how many questions were right, whether that reaches the level's pass line (nothing is said of a level with none), the score of each skill behind **By skill**, and each missed question with its skill and one-line explanation. A missed question is named by its word or character; a word-order question by the sentence in the right order, with its pinyin; any other by its right option. The time taken is not stored, so it is not shown. A missed question that is no longer in the content still counts, and one line says how many are no longer available; the score by skill is then left out.
+
+---
+
 ## 5. Data Model, Grammar Tracking (T2), Review Routing (T3) & Level Check (T4)
 
 To support shared audio/reading passages (2–4 questions per stimulus) and shared A–F matching banks (5 items sharing 6 pictures/replies/words with 1 spare), exam content separates **Stimuli** from **Items**.
@@ -270,7 +279,7 @@ Per [`docs/fix-round-1.md`](fix-round-1.md) §3 and [`docs/srs.md`](srs.md), eve
 | Character production or `形近字` (`HSK 2 W1–W2`, `HSK 3 W1`, confusable characters) | **`Add to Writing`** | Writing review list (`review_items`, `kind = character`, `source = saved_from_test`) |
 | Grammar, word ordering, sentence/reading passage, listening, or composition | **`Add to Retest`** | Test Me `"Retest missed"` queue (`retest_items`) |
 
-**Retest.** `Retest missed` runs the Quick Quiz screens over the list, oldest first, at most 20 items. A right answer removes the item; a wrong one stays. It covers items missed in mocks too, and it writes no `test_results` row.
+**Retest.** `Retest missed` runs the Quick Quiz screens over the list, oldest first, at most 20 items. The list and its count are those of the picked level. A right answer removes the item; a wrong one stays. Items missed in mocks stay in the list too, but are neither counted nor asked until the mock's builder (phase 5) adds the way to read its questions. It writes no `test_results` row.
 
 ### 5.5 Automatic Level-N Content Validation (T4)
 
@@ -286,7 +295,7 @@ Before any Quick Quiz or HSK Mock item for level `N` (`1..7`) is accepted into t
 
 ### 5.6 Quick Quiz Question Types
 
-A question has one of two layouts, one at a time, with no shared A–F bank: an optional recording or short passage, a prompt and three options; or word tiles to tap in order. A recording hangs from a stimulus (`audio`, played once, replayable at will), and the question after it may be printed in `prompt.hanzi` (`listen_text_choice`). Each type below is quiz only, has no `examChip` and takes the exam part nearest to it. `level`, pinyin and ids follow the rules above.
+A question has one of three layouts, one at a time, with no shared A–F bank: an optional recording or short passage, a prompt and three options; or word tiles to tap in order; or, for `write_char_pinyin` (§3.2 type 13), a sentence with a gap and its pinyin, answered by handwriting or keyboard. A recording hangs from a stimulus (`audio`, played once, replayable at will), and the question after it may be printed in `prompt.hanzi` (`listen_text_choice`). Each type below is quiz only, has no `examChip` and takes the exam part nearest to it. So does `listen_q_reply` at HSK 2, whose exam has no such question (Listening 3). `level`, pinyin and ids follow the rules above.
 
 | Type | Skill | Shows | Rule (checked by `scripts/items_check.py`) |
 | :--- | :--- | :--- | :--- |
@@ -299,7 +308,7 @@ A question has one of two layouts, one at a time, with no shared A–F bank: an 
 
 An option's `meaning` and its `why` stay hidden until the learner has answered: several say which option is right.
 
-A word question names its card in `review.vocabWordId` and goes to Vocabulary; a gap, order, listening or passage question goes to Retest (§5.4). One letter is not the right one in more than half the questions of a file (a file with fewer than six lettered questions is exempt). A word question's id carries its characters, so homophones keep apart; the source lists name word cards (`还|huán`). The tone 一 and 不 change to is the same reading as their dictionary tone, and a wrong reading keeps the capitals of the right one. An option that is a word of the lists shows that card's pinyin and meaning. That a wrong option is really wrong is judged by reading: the script checks only what the word cards can tell.
+A word question names its card in `review.vocabWordId` and goes to Vocabulary; a gap, order, listening or passage question goes to Retest (§5.4). One letter is not the right one in more than half the questions of a file (a file with fewer than six lettered questions is exempt). A word question's id carries its characters, so homophones keep apart; the source lists name word cards (`还|huán`). The tone 一 and 不 change to is the same reading as their dictionary tone, and a wrong reading keeps the capitals of the right one. An option that is a word of the lists shows that card's pinyin and meaning. That a wrong option is really wrong is judged by reading: the script checks only what the word cards can tell. A level's file has at least 25 questions of each of its four skills.
 
 ---
 

@@ -1,19 +1,8 @@
-.chevron,
-.quiz {
-  composes: lineIcon from "../../ui/shared.module.css";
-  flex-shrink: 0;
-}
-
 .chevron {
-  width: 16px;
-  height: 16px;
   margin-left: 6px;
   vertical-align: -3px;
-  stroke-width: 2.2;
 }
 
 .quiz {
-  width: 20px;
-  height: 20px;
-  stroke-width: 2;
+  composes: lineIcon from "../../ui/shared.module.css";
 }
