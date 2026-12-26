@@ -115,11 +115,9 @@ export function Today({
                 </li>
               ))}
             </ul>
-            <div
-              className={`${String(styles.action)} ${waiting ? String(styles.soft) : ""}`}
-            >
+            <div className={styles.action}>
               <Button
-                variant={waiting ? "secondary" : "primary"}
+                variant={waiting ? "tinted" : "primary"}
                 onClick={(clicks) => {
                   // A second click would open the session twice.
                   if (clicks < 2) void navigate("/vocabulary/learn");

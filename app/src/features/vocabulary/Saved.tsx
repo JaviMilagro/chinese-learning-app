@@ -110,14 +110,16 @@ export function Saved({
                 })
               }
               badge={
+                <LevelBadge level={item.level} above={item.level > level} />
+              }
+              tags={
                 <>
-                  <LevelBadge level={item.level} above={item.level > level} />{" "}
                   <Source of={item.source} />
+                  <StatusTag status={status(item, now)} />
                 </>
               }
               trailing={
                 <>
-                  <StatusTag status={status(item, now)} />
                   {card?.audio.word && (
                     <AudioButton
                       compact

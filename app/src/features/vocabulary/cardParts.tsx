@@ -44,6 +44,7 @@ export function Example({
           <AudioButton
             src={audioUrl(card.audio.example)}
             label="the example sentence"
+            small
           />
         )}
       </div>

@@ -117,12 +117,7 @@ function Round({
   if (!question)
     return (
       <>
-        <div
-          className={styles.complete}
-          style={toneVariables(statusTone.mastered)}
-        >
-          {header}
-        </div>
+        <div style={toneVariables(statusTone.mastered)}>{header}</div>
         <QuizResults
           total={total}
           missed={missed}
@@ -256,6 +251,7 @@ function Round({
                 key={word.id}
                 src={audioUrl(word.audio.word)}
                 label={`${word.word} ${word.pinyin}`}
+                small
               />
             )}
           </div>

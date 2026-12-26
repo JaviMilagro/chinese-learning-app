@@ -161,11 +161,6 @@ a.quiz {
 
 /* At the foot of a phone's screen, as drawn. */
 @media (max-width: 600px) {
-  /* The tabs' panel takes the rest of the screen, so that there is a foot. */
-  [role="tabpanel"]:has(> .progress) {
-    flex: 1;
-  }
-
   .progress {
     margin-top: auto;
   }
@@ -175,12 +170,6 @@ a.quiz {
 .action {
   display: flex;
   flex-direction: column;
-}
-
-/* A filled button that does not lead: the prototype's second one. */
-.soft > button {
-  border-color: transparent;
-  background: color-mix(in srgb, var(--accent) 12%, var(--card));
 }
 
 .progress h2 {

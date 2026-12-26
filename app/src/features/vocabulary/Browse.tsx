@@ -207,7 +207,7 @@ export function Browse({
           title="No words found"
           action={
             <Button
-              variant="secondary"
+              variant="tinted"
               onClick={() => {
                 setQuery("");
                 setParams({ tab: "browse" }, { replace: true });

@@ -52,6 +52,7 @@ export function LearnSummary({
         {learned.map(({ card, known, when }) => (
           <li key={card.id}>
             <WordRow
+              tinted
               word={card.word}
               pinyin={card.pinyin}
               meanings={card.meanings}

@@ -205,11 +205,6 @@ span.badge {
   font-weight: 500;
 }
 
-/* The bar of a finished deck. */
-.complete {
-  --accent: var(--tone-text);
-}
-
 .done {
   display: flex;
   flex-wrap: wrap;
@@ -272,11 +267,6 @@ span.badge {
 .listCard {
   composes: card;
   gap: 8px;
-}
-
-.listCard li > div {
-  background: color-mix(in srgb, var(--gradient-from) 40%, var(--card));
-  box-shadow: none;
 }
 
 .done h1,

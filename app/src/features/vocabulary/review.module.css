@@ -103,17 +103,6 @@
   font-weight: 500;
 }
 
-.complete {
-  composes: complete from "./learn.module.css";
-}
-
-.breakdowns > div {
-  padding: 0;
-  border-top: 1px solid var(--line);
-  border-radius: 0;
-  box-shadow: none;
-}
-
 .tiles {
   display: flex;
   flex-wrap: wrap;

@@ -70,6 +70,7 @@ export function QuizResults({
             {missed.map((card) => (
               <li key={card.id}>
                 <WordRow
+                  tinted
                   word={card.word}
                   pinyin={card.pinyin}
                   meanings={[card.gloss]}
@@ -78,6 +79,7 @@ export function QuizResults({
                       <AudioButton
                         src={audioUrl(card.audio.word)}
                         label={`${card.word} ${card.pinyin}`}
+                        small
                       />
                     )
                   }
@@ -89,13 +91,10 @@ export function QuizResults({
       )}
       {!clean && <Button onClick={once(onReview)}>Review these</Button>}
       <div className={styles.pair}>
-        <Button
-          variant={clean ? "primary" : "secondary"}
-          onClick={once(onAgain)}
-        >
+        <Button variant={clean ? "primary" : "tinted"} onClick={once(onAgain)}>
           Play again
         </Button>
-        <Button variant="secondary" onClick={once(onDone)}>
+        <Button variant="neutral" onClick={once(onDone)}>
           Done
         </Button>
       </div>

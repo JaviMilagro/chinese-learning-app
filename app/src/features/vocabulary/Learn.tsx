@@ -92,7 +92,7 @@ function Footer({
   };
   return (
     <div className={styles.footer}>
-      <Button variant="secondary" onClick={choose(true)}>
+      <Button variant="neutral" onClick={choose(true)}>
         Already know <span className={styles.when}>{when(true)}</span>
       </Button>
       <Button onClick={choose(false)}>
@@ -146,12 +146,7 @@ function Deck({
   if (!card)
     return (
       <>
-        <div
-          className={styles.complete}
-          style={toneVariables(statusTone.mastered)}
-        >
-          {header}
-        </div>
+        <div style={toneVariables(statusTone.mastered)}>{header}</div>
         <LearnSummary
           learned={cards.slice(0, answers.length).flatMap((card, i) => {
             const answer = answers[i];
