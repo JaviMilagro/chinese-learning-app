@@ -20,7 +20,7 @@ export function useScreenHeading(title: string) {
   }, [title]);
   useEffect(() => {
     // A message that came with the screen keeps the focus, so that it is read.
-    if (!document.activeElement?.matches('[role="alert"]'))
+    if (!document.activeElement?.matches('[role="alert"]:not([data-lasting])'))
       heading.current?.focus();
   }, []);
   return heading;
@@ -34,15 +34,34 @@ export function focusScreenHeading() {
   heading.focus();
 }
 
-function Notice({ children }: { children: ReactNode }) {
-  const notice = useRef<HTMLParagraphElement>(null);
+// A message that takes the focus as it appears, so that it is read. A lasting
+// one stands over the screens: it did not come with any of them.
+export function Notice({
+  children,
+  lasting = false,
+  className,
+}: {
+  children: ReactNode;
+  lasting?: boolean;
+  className?: string;
+}) {
+  const notice = useRef<HTMLElement>(null);
   useEffect(() => {
     notice.current?.focus();
   }, []);
+  const Box = lasting ? "div" : "p";
   return (
-    <p role="alert" tabIndex={-1} ref={notice}>
+    <Box
+      role="alert"
+      tabIndex={-1}
+      ref={(element: HTMLElement | null) => {
+        notice.current = element;
+      }}
+      data-lasting={lasting || undefined}
+      className={className}
+    >
       {children}
-    </p>
+    </Box>
   );
 }
 

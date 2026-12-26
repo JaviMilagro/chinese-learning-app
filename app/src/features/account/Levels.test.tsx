@@ -240,9 +240,19 @@ test("the preview is filtered by pinyin without tones, or by English", async () 
     expect(screen.getByRole("status")).toHaveTextContent("1 of 996 shown");
   });
   expect(screen.getByRole("listitem")).toHaveTextContent("经验");
+  // Spaces are nothing typed.
+  filter("  ");
+  await vi.waitFor(() => {
+    expect(screen.getByRole("status")).toBeEmptyDOMElement();
+  });
+  filter("jingyan");
+  await vi.waitFor(() => {
+    expect(screen.getByRole("status")).not.toBeEmptyDOMElement();
+  });
+  // Nothing typed: nothing to count.
   filter("");
   await vi.waitFor(() => {
-    expect(screen.getByRole("status")).toHaveTextContent("996 of 996 shown");
+    expect(screen.getByRole("status")).toBeEmptyDOMElement();
   });
 });
 
@@ -272,10 +282,11 @@ test("with no connection a list is not asked for until there is one", async () =
   );
   expect(lists.asked).toBe(0);
   connection(true);
-  await screen.findByText("996 of 996 shown");
+  await screen.findByRole("list", { name: "HSK 4 words" }, LONG);
+  expect(screen.getByRole("status")).toBeEmptyDOMElement();
   // Once read it stays.
   connection(false);
-  expect(screen.getByText("996 of 996 shown")).toBeInTheDocument();
+  expect(screen.getByRole("list", { name: "HSK 4 words" })).toBeInTheDocument();
 });
 
 // The app ships the words of the levels with content.
@@ -335,6 +346,24 @@ test("a filter that finds nothing can be cleared", async () => {
   expect(document.activeElement).toBe(field);
 });
 
+// 为 has "to take sth as": shown written out, and found either way.
+test.each(["to take something as", "to take sth as"])(
+  "search finds a word by %s",
+  async (typed) => {
+    await open("/profile/preview", 3);
+    const field = await screen.findByLabelText("Filter HSK 4 words", {}, LONG);
+    fireEvent.change(field, { target: { value: typed } });
+    const row = await vi.waitFor(() => {
+      const [found, ...rest] = screen.getAllByRole("listitem");
+      expect(rest).toHaveLength(0);
+      return found;
+    }, LONG);
+    expect(row).toHaveTextContent("为");
+    expect(row).toHaveTextContent("to take something as");
+    expect(row).not.toHaveTextContent("sth");
+  },
+);
+
 test("the preview's Back leads to the profile", async () => {
   await open("/profile/preview", 3);
   await screen.findByRole("heading", { name: "Preview HSK 4" });
@@ -352,7 +381,7 @@ test("above the top level there is nothing to preview", async () => {
 test("the profile leads to the preview and to the levels", async () => {
   await open("/profile", 2);
   expect(
-    await screen.findByRole("link", { name: "Preview HSK 3 · 1,011 words" }),
+    await screen.findByRole("link", { name: "Preview HSK 3" }),
   ).toHaveAttribute("href", "/profile/preview");
   fireEvent.click(screen.getByRole("link", { name: "Change level" }));
   await screen.findByRole("list", { name: "HSK 3.0 levels" });
