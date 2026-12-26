@@ -299,7 +299,7 @@ test("answering an option leaves the focus where it was", async () => {
   // As Safari leaves it after a tap: on nothing.
   title.blur();
   fireEvent.click(option(/本/));
-  await button("Finish");
+  await button("See results");
   // The explanation's effects have run by the next turn.
   await new Promise((resolve) => setTimeout(resolve));
   expect(document.body).toHaveFocus();
