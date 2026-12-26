@@ -13,7 +13,9 @@ const cardOf = (id: string) => {
 export function headwordOf(item: TestItem): { word: string; pinyin: string } {
   const { vocabWordId, targetChar } = item.review;
   if (vocabWordId) return cardOf(vocabWordId);
-  if (targetChar) return { word: targetChar, pinyin: "" };
+  // A character drawn is read as the gap it went in.
+  if (targetChar)
+    return { word: targetChar, pinyin: item.prompt.gapPinyin ?? "" };
   const { correctOrder } = item.answer;
   if (correctOrder) {
     // The tiles carry each word's pinyin, in the order they are offered.

@@ -1,7 +1,9 @@
 """The record of the recordings (scripts/audio_check.py): the committed one, and its rules. No model
 runs here."""
 
+import sys
 from pathlib import Path
+from types import SimpleNamespace
 
 import pytest
 
@@ -102,6 +104,12 @@ def test_a_joined_clip_is_stale_when_a_line_changes(change: str, tmp_path: Path)
         ("女儿", ["女", "女"], False),
         ("我的女儿很高。", ["我的女很高", "我的女很高"], False),
         ("儿子", ["子", "子"], False),
+        ("有儿子", ["有子", "有子"], False),
+        ("有儿童", ["有童", "有童"], False),
+        ("有儿女", ["有女", "有女"], False),
+        ("去儿科", ["去科", "去科"], False),
+        ("唱儿歌", ["唱歌", "唱歌"], False),
+        ("我得快点儿走", ["我的快点走", "我的快点走"], False),
         ("目的地", ["目的的", "目的的"], False),
         ("土地", ["土的", "土的"], False),
         ("我得走。", ["我的走", "我的走"], False),
@@ -147,3 +155,27 @@ def test_listening_hears_only_what_changed_and_drops_its_note(
     heard = A.listen(record, READING)["r11/vw_1.mp4"]
     assert Listener.heard == [folder / "r11" / "vw_1.mp4"]
     assert heard["ok"] is False and "note" not in heard
+
+
+def test_listening_computes_ok_again_for_what_it_keeps(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    folder, record = folder_with_a_clip(tmp_path)
+    monkeypatch.setattr(A, "AUDIO", folder)
+    record["r11/vw_1.mp4"].update(whisper="号", sensevoice="号", ok=True)
+    assert A.listen(record, READING)["r11/vw_1.mp4"]["ok"] is False
+
+
+def test_sensevoice_is_loaded_without_random_noise(monkeypatch: pytest.MonkeyPatch) -> None:
+    frontend = SimpleNamespace(dither=1.0)
+    stand_ins: dict[str, dict[str, object]] = {
+        "torch": {"set_num_threads": lambda n: None},
+        "faster_whisper": {"WhisperModel": lambda *a, **k: None},
+        "funasr": {"AutoModel": lambda **k: SimpleNamespace(kwargs={"frontend": frontend})},
+        "huggingface_hub": {"snapshot_download": lambda *a, **k: "folder"},
+        "huggingface_hub.errors": {"LocalEntryNotFoundError": OSError},
+    }
+    for name, content in stand_ins.items():
+        monkeypatch.setitem(sys.modules, name, SimpleNamespace(**content))
+    A.Listener()
+    assert frontend.dither == 0

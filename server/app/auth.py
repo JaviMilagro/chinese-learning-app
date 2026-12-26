@@ -14,6 +14,7 @@ from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 
 from app.errors import ApiError, Code
 from app.keys import KeySet, KeysUnavailable
+from app.settings import auth_url
 
 ALGORITHMS = ["ES256", "RS256"]
 LEEWAY = 30  # seconds our clock may differ from Supabase's
@@ -21,7 +22,7 @@ LEEWAY = 30  # seconds our clock may differ from Supabase's
 
 class TokenVerifier:
     def __init__(self, supabase_url: str, keys: KeySet | None = None) -> None:
-        self.issuer = f"{supabase_url}/auth/v1"
+        self.issuer = auth_url(supabase_url)
         self.keys = keys or KeySet(f"{self.issuer}/.well-known/jwks.json")
 
     def user_id(self, token: str) -> UUID:
