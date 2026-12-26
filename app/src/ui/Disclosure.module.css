@@ -1,8 +1,14 @@
+/* A tinted box, inside the card it belongs to. */
 .disclosure {
-  padding: 8px 14px;
-  border-radius: var(--radius-card);
-  background: var(--card);
-  box-shadow: var(--shadow-card);
+  padding: 0 12px;
+  border: 1px solid color-mix(in srgb, var(--accent) 15%, var(--card));
+  border-radius: var(--radius-medium);
+  background: var(--accent-wash);
+}
+
+.plain {
+  padding: 2px 2px 0;
+  border-top: 1px solid var(--accent-pale);
 }
 
 .toggle {
@@ -16,10 +22,10 @@
   border: 0;
   border-radius: var(--radius-small);
   background: transparent;
-  font-size: 13px;
+  font-size: 12.5px;
   font-weight: 600;
   text-align: left;
-  color: var(--text);
+  color: var(--accent-text);
   cursor: pointer;
 }
 
@@ -33,12 +39,8 @@
 }
 
 .chevron {
-  composes: lineIcon from "./shared.module.css";
-  flex-shrink: 0;
   /* Halfway through its turn a square reaches further out. */
   margin-right: 4px;
-  color: var(--secondary-text);
-  stroke-width: 2.2;
   transition: transform 0.15s;
 }
 
@@ -49,20 +51,17 @@
 .panel {
   composes: column from "./shared.module.css";
   gap: 8px;
-  padding-bottom: 4px;
+  padding-bottom: 10px;
 }
 
 .panel[hidden] {
   display: none;
 }
 
-/* In a Windows contrast theme only a border shows where a card ends. */
+/* A Windows contrast theme keeps the border, in its own colour. */
 @media (forced-colors: active) {
-  .disclosure {
-    border: 1px solid CanvasText;
-  }
-
-  .chevron {
-    color: ButtonText;
+  .disclosure,
+  .plain {
+    border-color: CanvasText;
   }
 }

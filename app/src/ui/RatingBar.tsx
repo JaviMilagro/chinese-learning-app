@@ -4,7 +4,7 @@ import { ratingTone, toneVariables } from "../lib/theme";
 import styles from "./RatingBar.module.css";
 
 // In the order they are shown.
-const RATINGS: readonly Rating[] = ["again", "hard", "good", "easy"];
+export const RATINGS: readonly Rating[] = ["again", "hard", "good", "easy"];
 
 // How well the learner knew it, and when each answer brings the item back.
 export function RatingBar({

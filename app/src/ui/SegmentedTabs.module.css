@@ -22,16 +22,16 @@
   border: 0;
   border-radius: var(--radius-control);
   background: transparent;
-  font-size: 13px;
+  font-size: 13.5px;
   font-weight: 600;
-  color: var(--text);
+  color: var(--secondary-text);
   cursor: pointer;
 }
 
 /* A raised white pill: the shadow says it as well as the colour. */
 .tab[aria-selected="true"] {
   background: var(--card);
-  color: var(--accent-text);
+  color: var(--text);
   box-shadow: var(--shadow-control);
 }
 
@@ -42,6 +42,13 @@
 .panel {
   composes: column from "./shared.module.css";
   gap: 12px;
+}
+
+/* On a phone, the rest of the screen, so that it has a foot. */
+@media (max-width: 600px) {
+  .fill {
+    flex: 1;
+  }
 }
 
 /* Windows contrast themes drop backgrounds and shadows. */

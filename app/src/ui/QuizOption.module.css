@@ -19,14 +19,22 @@
   cursor: default;
 }
 
-.option[aria-pressed="true"] {
-  border-width: 3px;
+/* Picked and not yet marked: outline, tint and a filled letter. */
+.option[aria-pressed="true"]:not([data-mark]) {
+  border-width: 2px;
   border-color: var(--action);
+  background: var(--accent-wash);
 }
 
 .option[data-mark] {
   border-color: var(--tone-border);
   background: var(--tone-background);
+}
+
+/* The picked one keeps a thick border once marked: a right answer that was
+   picked does not look like the one of a skipped question. */
+.option[data-mark][aria-pressed="true"] {
+  border-width: 3px;
 }
 
 /* Once answered, the options that are neither right nor picked step back. */
@@ -44,14 +52,20 @@
   min-width: 2.2em;
   min-height: 2.2em;
   border-radius: 50%;
-  background: color-mix(in srgb, var(--accent) 10%, var(--card));
+  background: var(--accent-soft);
   color: var(--accent-text);
+  font-family: var(--font-title);
   font-size: 13px;
   font-weight: 600;
 }
 
+.option[aria-pressed="true"] .letter {
+  background: var(--action);
+  color: var(--card);
+}
+
 .option[data-mark] .letter {
-  background: var(--tone-border);
+  background: var(--tone-text);
   color: var(--card);
 }
 
@@ -71,13 +85,13 @@
 
 .chinese {
   font-family: var(--font-chinese);
-  font-size: 20px;
+  font-size: 21px;
   font-weight: 600;
 }
 
 .text {
-  font-size: 14px;
-  font-weight: 500;
+  font-size: 15.5px;
+  font-weight: 600;
 }
 
 .meta {
@@ -90,6 +104,14 @@
   font-size: 12px;
   font-weight: 600;
   color: var(--tone-text);
+}
+
+/* Forced colours drop the tint: a thicker border says which was picked. */
+@media (forced-colors: active) {
+  /* Twice the attribute, to outweigh the rule for a pick not yet marked. */
+  .option[aria-pressed="true"][aria-pressed="true"] {
+    border-width: 3px;
+  }
 }
 
 .said {

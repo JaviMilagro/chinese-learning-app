@@ -125,6 +125,19 @@ App core builds a component when two features need it. Before the pilot: `Screen
 
 A screen shows no toast while a `Sheet` or `ConfirmDialog` is open, as it would be neither seen nor heard. A `ConfirmDialog` whose action takes time is shown as `busy` until it ends.
 
+A `Button` takes one variant:
+
+- `primary`: the one thing the screen is for.
+- `secondary`: another way on, such as "Review due words".
+- `neutral`: says no or goes back, such as "Already know" or "Cancel".
+- `tinted`: does it again or shows more of the same, such as "Play again".
+- `ghost`: a quiet link, on white or the light end of a gradient.
+- `danger`: removes something for good, or signs out.
+
+A finished deck turns green when the screen puts `toneVariables(statusTone.mastered)` on an element round its `ProgressHeader`: the count and the bar take the tone.
+
+For a screen that needs less than the default: `SegmentedTabs` with `fill` gives its panel the rest of a phone's screen, and `Disclosure` with `plain` draws no box, only a line on top (a rating breakdown, the feedback of a section).
+
 Built later by the first feature that needs it, inside `ui/` through an App core review:
 
 | Component                                          | Builder    | Next user             |

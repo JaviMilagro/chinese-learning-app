@@ -1,17 +1,17 @@
 // The word quiz: a round of up to 15 met words, four options each
 // (docs/vocabulary.md 5.5). Nothing is stored until the round is finished.
 
-import { useState } from "react";
-import { Navigate } from "react-router";
+import { useEffect, useState } from "react";
+import { Navigate, useLocation, useNavigate } from "react-router";
 import {
   putReviews,
   useProfile,
   useReviewItems,
   type ReviewItem,
 } from "../../data/functions";
-import { audioUrl } from "../../lib/audio";
+import { audioUrl, prefetchClips } from "../../lib/audio";
 import { byId } from "../../lib/levels";
-import { answerTone, toneVariables } from "../../lib/theme";
+import { answerTone, statusTone, toneVariables } from "../../lib/theme";
 import { synonymGroups, type Card } from "../../lib/words";
 import { AudioButton } from "../../ui/AudioButton";
 import { Button } from "../../ui/Button";
@@ -82,6 +82,7 @@ function Round({
   start,
   onLeave,
   onAgain,
+  onReview,
 }: {
   level: number;
   questions: readonly Question[];
@@ -89,6 +90,7 @@ function Round({
   start: Direction;
   onLeave: () => void;
   onAgain: (direction: Direction) => void;
+  onReview: (missed: readonly Card[]) => void;
 }) {
   // The option picked for each question so far.
   const [picks, setPicks] = useState<readonly Card[]>([]);
@@ -115,7 +117,7 @@ function Round({
   if (!question)
     return (
       <>
-        {header}
+        <div style={toneVariables(statusTone.mastered)}>{header}</div>
         <QuizResults
           total={total}
           missed={missed}
@@ -123,6 +125,9 @@ function Round({
             onAgain(next);
           }}
           onDone={onLeave}
+          onReview={() => {
+            onReview(missed);
+          }}
         />
       </>
     );
@@ -246,14 +251,17 @@ function Round({
                 key={word.id}
                 src={audioUrl(word.audio.word)}
                 label={`${word.word} ${word.pinyin}`}
+                small
               />
             )}
           </div>
-          <Button onClick={forward}>
-            {last
-              ? `See results (${String(score)} / ${String(total)})`
-              : "Next"}
-          </Button>
+          <div className={styles.foot}>
+            <Button onClick={forward}>
+              {last
+                ? `See results (${String(score)} / ${String(total)})`
+                : "Next"}
+            </Button>
+          </div>
         </>
       )}
     </>
@@ -276,10 +284,14 @@ function Chosen({
   start: Direction;
   onLeave: () => void;
   onAgain: (direction: Direction) => void;
+  onReview: (missed: readonly Card[]) => void;
 }) {
   const [{ questions }] = useState(() =>
     makeRound(cards, level, items, groups),
   );
+  useEffect(() => {
+    void prefetchClips(questions.map((q) => q.word.audio.word));
+  }, [questions]);
   // Too few met words for a quiz: the hub does not offer one either.
   if (questions.length < FEWEST) return <Navigate to="/vocabulary" replace />;
   return <Round {...round} level={level} questions={questions} items={items} />;
@@ -290,6 +302,8 @@ export function Quiz() {
   const items = useReviewItems("word");
   const groups = useLoaded(synonymGroups);
   const leave = useLeave();
+  const navigate = useNavigate();
+  const { key } = useLocation();
   const [round, setRound] = useState<{ n: number; start: Direction }>({
     n: 0,
     start: "zh-en",
@@ -310,6 +324,14 @@ export function Quiz() {
                   items={items}
                   start={round.start}
                   onLeave={leave}
+                  onReview={(missed) => {
+                    // In the quiz's place, so that Back does not start a new
+                    // round, unless the app was opened on the quiz.
+                    void navigate("/vocabulary/review", {
+                      replace: key !== "default",
+                      state: { first: missed.map((card) => card.id) },
+                    });
+                  }}
                   onAgain={(start) => {
                     setRound({ n: round.n + 1, start });
                     scrollTo(0, 0);

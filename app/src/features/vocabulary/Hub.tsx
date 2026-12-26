@@ -92,6 +92,7 @@ export function Hub() {
           tabs={tabs}
           value={tab}
           onChange={pick}
+          fill={tab === "today"}
         >
           {tab === "saved" ? (
             // A saved word may be above the learner's level.

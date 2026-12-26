@@ -4,7 +4,7 @@ import { act, fireEvent, screen, within } from "@testing-library/react";
 import { expect, test, vi } from "vitest";
 import * as data from "../../data/functions";
 import { wordsOfLevel } from "../../lib/words";
-import { blank, open, shell } from "./testing";
+import { blank, click, open, shell } from "./testing";
 
 function save(
   id: string,
@@ -43,9 +43,6 @@ function fill() {
   });
 }
 
-const click = (name: string | RegExp) => {
-  fireEvent.click(screen.getByRole("button", { name }));
-};
 const rows = () =>
   screen
     .getAllByRole("listitem")
@@ -65,6 +62,8 @@ test("leaving for Home forgets the row the list was left from", async () => {
   act(() => {
     history.back();
   });
+  // The list shows a moment after the address has changed.
+  await screen.findByRole("button", { name: "Back to Home" });
   await vi.waitFor(() => {
     expect(scroll).toHaveBeenCalled();
   });

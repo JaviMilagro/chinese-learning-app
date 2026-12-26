@@ -1,16 +1,66 @@
 import { Link, useNavigate } from "react-router";
-import { useReviewItems } from "../../data/functions";
+import { useReviewItems, type ReviewItem } from "../../data/functions";
 import { DAILY_WORDS } from "../../lib/config";
 import { byId } from "../../lib/levels";
-import { count, plural } from "../../lib/format";
+import { count } from "../../lib/format";
+import { formatDue } from "../../lib/srs";
 import { statusTone, toneVariables } from "../../lib/theme";
 import type { Card } from "../../lib/words";
 import { Button } from "../../ui/Button";
 import { Loading } from "../../ui/Loading";
-import { dailyWords, progress, topicRange } from "./daily";
+import { dailyWords, learnLabel, progress, topicRange } from "./daily";
+import { Chevron, QuizIcon } from "./icons";
 import { FEWEST, metWords, ROUND } from "./quizRound";
+import {
+  nextDue,
+  reviewWords,
+  waitingLine,
+  type ReviewWord,
+} from "./reviewRound";
 import styles from "./today.module.css";
 import { useNow } from "./useNow";
+
+function ReviewCard({
+  items,
+  level,
+  waiting,
+  now,
+}: {
+  items: readonly ReviewItem[];
+  level: number;
+  waiting: readonly ReviewWord[];
+  now: Date;
+}) {
+  const navigate = useNavigate();
+  const next = nextDue(items, level);
+  const none = next
+    ? `All caught up for today · Next review ${formatDue(next, now)}`
+    : "Your review queue starts tomorrow once you learn your first words.";
+  return (
+    <section
+      className={`${String(styles.card)} ${waiting.length > 0 ? String(styles.waiting) : ""}`}
+    >
+      <div className={styles.review}>
+        <p className={styles.due}>
+          <strong>{waiting.length}</strong> due
+        </p>
+        <div className={styles.head}>
+          <h2>Review due words</h2>
+          <p>{waiting.length > 0 ? waitingLine(waiting, now) : none}</p>
+        </div>
+      </div>
+      {waiting.length > 0 && (
+        <Button
+          onClick={(clicks) => {
+            if (clicks < 2) void navigate("/vocabulary/review");
+          }}
+        >
+          Start review
+        </Button>
+      )}
+    </section>
+  );
+}
 
 export function Today({
   level,
@@ -27,15 +77,17 @@ export function Today({
   const { total, mastered, learning } = progress(cards, items);
   const first = !items.some((item) => item.startedAt !== null);
   const quiz = Math.min(ROUND, metWords(cards, level, items).length);
-  const label =
-    done >= DAILY_WORDS
-      ? `Learn ${plural(words.length, "extra word")}`
-      : first
-        ? `Start your first ${plural(words.length, "word")}`
-        : `Learn ${plural(words.length, "new word")}`;
+  const queue = reviewWords(items, level, cards, now);
+  const waiting = queue.length > 0;
+  const review = (
+    <ReviewCard items={items} level={level} waiting={queue} now={now} />
+  );
+  // A learner with nothing to review starts with the new words.
+  const reviewFirst = waiting || !first;
   const share = (n: number) => `${String((n / total) * 100)}%`;
   return (
     <>
+      {reviewFirst && review}
       <section className={styles.card}>
         <div className={styles.head}>
           <div>
@@ -63,21 +115,32 @@ export function Today({
                 </li>
               ))}
             </ul>
-            <Button
-              onClick={(clicks) => {
-                // A second click would open the session twice.
-                if (clicks < 2) void navigate("/vocabulary/learn");
-              }}
-            >
-              {label}
-            </Button>
+            <div className={styles.action}>
+              <Button
+                variant={waiting ? "tinted" : "primary"}
+                onClick={(clicks) => {
+                  // A second click would open the session twice.
+                  if (clicks < 2) void navigate("/vocabulary/learn");
+                }}
+              >
+                {learnLabel(done, first, words.length)}
+                <Chevron />
+              </Button>
+            </div>
           </>
         )}
       </section>
+      {!reviewFirst && review}
       {quiz >= FEWEST && (
         <Link to="/vocabulary/quiz" className={styles.quiz}>
-          <strong>Word quiz · {quiz} words</strong>{" "}
-          <span>Multiple choice · Chinese ↔ English</span>
+          <span className={styles.quizIcon}>
+            <QuizIcon />
+          </span>
+          <span className={styles.quizText}>
+            <strong>Word quiz · {quiz} words</strong>{" "}
+            <span>Multiple choice · Chinese ↔ English</span>
+          </span>
+          <Chevron />
         </Link>
       )}
       <section

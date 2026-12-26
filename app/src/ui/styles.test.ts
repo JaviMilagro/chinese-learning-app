@@ -6,6 +6,7 @@ import {
   answerTone,
   sectionVariables,
   sections,
+  statusTone,
   toneVariables,
   writeTheme,
 } from "../lib/theme";
@@ -26,6 +27,7 @@ const written = () => {
     ...Array.from(root.style),
     ...Object.keys(sectionVariables("writing")),
     ...Object.keys(toneVariables(answerTone.correct)),
+    ...Object.keys(toneVariables(statusTone.mastered)),
   ]);
 };
 
@@ -69,4 +71,20 @@ test("every section writes the same properties", () => {
     expect(
       Object.keys(sectionVariables(section as keyof typeof sections)),
     ).toEqual(names);
+});
+
+// One place for a mix of the accent with the card that two rules take.
+test("no accent mix is typed twice, or where the theme writes it", () => {
+  const mix =
+    /color-mix\(\s*in srgb,\s*var\(--accent\) (\d+)%,\s*var\(--card\)\s*\)/g;
+  const typed = Object.values(FILES).flatMap((css) =>
+    Array.from(css.matchAll(mix), ([, percent = ""]) => percent),
+  );
+  const named = Object.values(sectionVariables("writing")).flatMap(
+    (value) => /^color-mix\(.* (\d+)%, #FFFFFF\)$/.exec(value)?.[1] ?? [],
+  );
+  expect(named).toHaveLength(6);
+  expect(
+    typed.filter((p, i) => named.includes(p) || typed.indexOf(p) !== i),
+  ).toEqual([]);
 });

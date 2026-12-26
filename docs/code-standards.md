@@ -44,9 +44,9 @@ The prototypes already imply these components. Build each one once, before the s
 | `SegmentedTabs` | Listening, Vocabulary, WritingSummary, TestMe, TestMeWritingFeedback, TalkToMe (English help, settings sheet) |
 | `SearchField` | WritingChoose, Vocabulary, ProfilePreview |
 | `EmptyState` | WritingChoose, WritingReview, Vocabulary, ProfilePreview |
-| `AudioButton` (normal and slow variants, using `useAudio`) | WritingTrace, WritingRecall, Vocabulary, VocabularyLearn, VocabularyReview, ListeningQuiz, ListeningReview, TalkToMeLive, TalkToMeFeedback |
+| `AudioButton` (normal and slow, using `useAudio`; a pill with words, or `compact`, the round one of a list row, or `small`, beside a sentence or an answer; never `compact` and `small`) | WritingTrace, WritingRecall, Vocabulary, VocabularyLearn, VocabularyReview, ListeningQuiz, ListeningReview, TalkToMeLive, TalkToMeFeedback |
 | `AudioPlayer` (segments, play/pause, speed, replay line) | ListeningPlayer, ListeningQuiz (mini), TestMeListen |
-| `WordRow` (hanzi, pinyin, meaning, trailing slot) | Vocabulary, VocabularySummary, ProfilePreview, TalkToMeFeedback, WritingReview, WritingSummary, OnboardingLevel |
+| `WordRow` (hanzi, pinyin, meaning, optional `badge`, `tags` under the meaning, trailing slot; with `onOpen` the meaning is cut to one line, without it whole; `tinted`: a pale section fill without a shadow, for the list after a session) | Vocabulary, VocabularySummary, ProfilePreview, TalkToMeFeedback, WritingReview, WritingSummary, OnboardingLevel |
 | `RatingBar`, `RatingPill` | VocabularyReview, VocabularySummary, WritingSummary, WritingReview |
 | `StatusTag` / `StatusDot` | WritingChoose, Vocabulary |
 | `MiZiGrid` (米字格) | Writing, WritingTrace, WritingRecall, WritingReview, WritingSummary |
@@ -64,7 +64,7 @@ The prototypes already imply these components. Build each one once, before the s
 | `ConversationFeedback` (Fixes to try, Practise saying these, Grammar used, Save new words; one payload, `docs/talk-to-me.md` §4.3 = `docs/test-me-speaking.md` §2) | TalkToMeFeedback, TestMeSpeakingFeedback |
 | `PrivacyNote` (uses `config.transcriptRetentionDays`) | SignIn, Profile |
 | `SectionBackground` | All Writing and Vocabulary screens |
-| `Button` (primary, secondary, ghost, danger) | All screens |
+| `Button` (primary, secondary, neutral, tinted, ghost, danger; `docs/contracts/app.md`, Shared UI, says when each) | All screens |
 
 Who builds each component, and which must exist before the pilot, is in `docs/contracts/app.md`.
 

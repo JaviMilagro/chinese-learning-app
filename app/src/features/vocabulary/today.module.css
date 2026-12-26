@@ -26,6 +26,47 @@
   color: var(--secondary-text);
 }
 
+.card.waiting {
+  border: 1.5px solid var(--accent);
+}
+
+.review {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+}
+
+.review .head {
+  flex: 1 1 10em;
+  flex-direction: column;
+}
+
+/* The number over its word, in a square that grows with larger text. */
+.card .due {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-width: 52px;
+  min-height: 52px;
+  margin: 0;
+  padding: 2px 6px;
+  border-radius: var(--radius-medium);
+  background: var(--gradient-from);
+  color: var(--accent-text);
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.due strong {
+  font-family: var(--font-title);
+  font-size: 22px;
+  line-height: 1;
+}
+
 .goal {
   padding: 4px 9px;
   border-radius: var(--radius-control);
@@ -78,22 +119,57 @@
   text-decoration: none;
 }
 
-/* Over the card's gap, whichever stylesheet comes last. */
+/* Over the card's direction, whichever stylesheet comes last. */
 a.quiz {
+  flex-direction: row;
+  align-items: center;
+  padding: 12px 14px;
+  color: var(--accent-text);
+}
+
+.quizIcon {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: var(--tap);
+  height: var(--tap);
+  border-radius: var(--radius-medium);
+  background: var(--gradient-from);
+}
+
+.quizText {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
   gap: 2px;
-}
-
-.quiz strong {
-  font-size: 14px;
-}
-
-.quiz span {
-  font-size: 12px;
+  min-width: 0;
   color: var(--secondary-text);
+  font-size: 12.5px;
+}
+
+.quizText strong {
+  color: var(--text);
+  font-family: var(--font-title);
+  font-size: 16.5px;
+  font-weight: 600;
 }
 
 .progress {
   gap: 8px;
+}
+
+/* At the foot of a phone's screen, as drawn. */
+@media (max-width: 600px) {
+  .progress {
+    margin-top: auto;
+  }
+}
+
+/* The button is as wide as the card, whichever it is. */
+.action {
+  display: flex;
+  flex-direction: column;
 }
 
 .progress h2 {

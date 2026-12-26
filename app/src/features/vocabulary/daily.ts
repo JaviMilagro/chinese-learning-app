@@ -2,6 +2,7 @@
 // 5.1). No study history is kept: both come from the rows as they are.
 
 import { DAILY_WORDS } from "../../lib/config";
+import { plural } from "../../lib/format";
 import { isMastered } from "../../lib/srs";
 import type { ReviewItem } from "../../data/functions";
 import type { Card } from "../../lib/words";
@@ -37,6 +38,14 @@ export function dailyWords(
     .toSorted((a, b) => a.rank - b.rank)
     .slice(0, done < DAILY_WORDS ? DAILY_WORDS - done : DAILY_WORDS);
   return { done, words };
+}
+
+// What the button to Learn says. `first` is a learner who has started nothing.
+export function learnLabel(done: number, first: boolean, words: number) {
+  if (done >= DAILY_WORDS) return `Learn ${plural(words, "extra word")}`;
+  return first
+    ? `Start your first ${plural(words, "word")}`
+    : `Learn ${plural(words, "new word")}`;
 }
 
 // Each word counts once: a later sense is not a second word, and learning
