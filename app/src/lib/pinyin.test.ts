@@ -9,7 +9,7 @@ import words7 from "../../../data/hsk/2025/hsk7-9.json";
 import cards1 from "../../../data/content/words/hsk1.json";
 import cards2 from "../../../data/content/words/hsk2.json";
 import cards3 from "../../../data/content/words/hsk3.json";
-import { matches, ranking, searchKey, toneless } from "./pinyin";
+import { hasHanzi, matches, ranking, searchKey, toneless } from "./pinyin";
 
 const all = [words1, words2, words3, words4, words5, words6, words7].flat();
 // The doc's example, which is not in the 2025 lists.
@@ -287,4 +287,13 @@ test("toneless drops tones and keeps ü", () => {
 test("searchKey gives ü as v and as u", () => {
   expect(searchKey({ pinyin: "Lǚyóu" })).toEqual(["lvyou", "luyou"]);
   expect(searchKey({ pinyin: "yílù-píng'ān" })).toEqual(["yilupingan"]);
+});
+
+test("Chinese is told apart from other text", () => {
+  expect(["面包", "a 面", "two miàn", "3 ¥"].map(hasHanzi)).toEqual([
+    true,
+    true,
+    false,
+    false,
+  ]);
 });
