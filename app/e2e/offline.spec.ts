@@ -119,6 +119,19 @@ function buildNewer(folder: string, ending: string) {
       `routes-${ending}${String(i)}.js`,
     ]),
   ];
+  // As in a real build, a file whose text changes gets a new name too, such as
+  // a shared one that imports the app's. One with its old name is not fetched
+  // again.
+  for (let more = true; more;) {
+    more = false;
+    for (const name of scripts(V1)) {
+      if (renamed.some(([from]) => from === name)) continue;
+      const text = readFileSync(join(V1, "assets", name), "utf8");
+      if (!renamed.some(([from = ""]) => text.includes(from))) continue;
+      renamed.push([name, name.replace(/\.js$/, `-${ending}.js`)]);
+      more = true;
+    }
+  }
   for (const [from = "", to = ""] of renamed)
     renameSync(join(folder, "assets", from), join(folder, "assets", to));
   const texts = scripts(folder).map((name) => join(folder, "assets", name));
