@@ -24,8 +24,9 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 76px;
-  height: 76px;
+  /* 76px, and more when the text is larger. */
+  width: 1.65em;
+  height: 1.65em;
   border: 1.5px solid var(--accent-line);
   border-radius: var(--radius-card);
   background: var(--card);
@@ -100,8 +101,7 @@
 }
 
 .stack {
-  display: flex;
-  flex-direction: column;
+  composes: column from "../../ui/shared.module.css";
   gap: 10px;
 }
 
@@ -117,7 +117,9 @@
   gap: 12px;
 }
 
+/* Not squeezed by larger text beside it. */
 .google {
+  flex-shrink: 0;
   width: 28px;
   height: 28px;
   padding: 6px;
@@ -180,11 +182,6 @@
   cursor: pointer;
 }
 
-.link:disabled {
-  color: var(--secondary-text);
-  cursor: default;
-}
-
 .links {
   display: flex;
   flex-wrap: wrap;
@@ -198,7 +195,6 @@
   text-align: center;
 }
 
-/* A sheet inside it must not inherit its centring: it is a dialog. */
 .privacy {
   margin: auto 0 0;
   padding: 0 8px;
@@ -206,11 +202,6 @@
   line-height: 1.5;
   text-align: center;
   color: var(--secondary-text);
-}
-
-.privacy dialog {
-  text-align: start;
-  font-size: 14px;
 }
 
 .privacy .link {
@@ -228,4 +219,42 @@
   margin: 0;
   padding-left: 20px;
   line-height: 1.48;
+}
+
+/* What the card holds once a link is sent. */
+.inbox {
+  composes: column from "../../ui/shared.module.css";
+  align-items: center;
+  gap: 12px;
+  text-align: center;
+}
+
+.inbox > * {
+  margin: 0;
+}
+
+.heading {
+  font-family: var(--font-title);
+  font-size: 20px;
+  font-weight: 600;
+}
+
+.mail {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 54px;
+  height: 54px;
+  border-radius: var(--radius-medium);
+  background: var(--tone-background);
+}
+
+.mail svg {
+  width: 26px;
+  height: 26px;
+  fill: none;
+  stroke: var(--tone-text);
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
 }

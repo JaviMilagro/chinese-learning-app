@@ -58,18 +58,21 @@ export function PrivacySheet({
 export function Privacy() {
   const [open, setOpen] = useState(false);
   return (
-    <div className={styles.privacy}>
-      We keep only your name, email, HSK level and study progress.{" "}
-      <button
-        type="button"
-        className={styles.link}
-        aria-haspopup="dialog"
-        onClick={() => {
-          setOpen(true);
-        }}
-      >
-        Privacy details
-      </button>
+    <>
+      {/* The sheet stands beside the small print, not in it. */}
+      <div className={styles.privacy}>
+        We keep only your name, email, HSK level and study progress.{" "}
+        <button
+          type="button"
+          className={styles.link}
+          aria-haspopup="dialog"
+          onClick={() => {
+            setOpen(true);
+          }}
+        >
+          Privacy details
+        </button>
+      </div>
       {open && (
         <PrivacySheet
           title="What we store"
@@ -79,6 +82,6 @@ export function Privacy() {
           }}
         />
       )}
-    </div>
+    </>
   );
 }

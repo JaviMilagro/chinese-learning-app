@@ -76,11 +76,17 @@ test("a link can be asked for again after a minute", async () => {
   type("Email address", "again@example.com");
   click("Email me a sign-in link");
   await says(/in this browser/);
-  expect(button("Resend link in 60 seconds")).toBeDisabled();
+  expect(button("Resend link in 60 seconds")).toHaveAttribute(
+    "aria-disabled",
+    "true",
+  );
   act(() => {
     vi.advanceTimersByTime(59_000);
   });
-  expect(button("Resend link in 1 second")).toBeDisabled();
+  expect(button("Resend link in 1 second")).toHaveAttribute(
+    "aria-disabled",
+    "true",
+  );
   act(() => {
     vi.advanceTimersByTime(1000);
   });
@@ -89,7 +95,7 @@ test("a link can be asked for again after a minute", async () => {
   expect(
     shell.server.emails.filter(({ email }) => email === "again@example.com"),
   ).toHaveLength(2);
-  expect(button(/Resend link in/)).toBeDisabled();
+  expect(button(/Resend link in/)).toHaveAttribute("aria-disabled", "true");
 });
 
 test("a second link that is refused says why", async () => {
@@ -103,6 +109,102 @@ test("a second link that is refused says why", async () => {
   shell.server.state.noLink = { status: 429, code: "x" };
   click("Resend link");
   await says(/Too many links/);
+});
+
+// A link sent, and the minute after it gone by.
+const inbox = async (address = "test@example.com") => {
+  vi.useFakeTimers({ toFake: ["Date", "setInterval", "clearInterval"] });
+  open();
+  type("Email address", address);
+  click("Email me a sign-in link");
+  await says(/in this browser/);
+};
+const aMinuteOn = () => {
+  act(() => {
+    vi.advanceTimersByTime(60_000);
+  });
+};
+
+test("a second tap on Resend sends one link, and hides the last outcome", async () => {
+  const send = vi.spyOn(shell.client.auth, "signInWithOtp");
+  await inbox();
+  aMinuteOn();
+  click("Resend link");
+  const sent = await says(/Link sent again/);
+  // By keyboard too: the focus is on what was said, not lost.
+  await vi.waitFor(() => {
+    expect(document.activeElement).toBe(sent);
+  });
+  aMinuteOn();
+  shell.server.state.linkHeld = new Promise(() => undefined);
+  send.mockClear();
+  click("Resend link");
+  expect(screen.queryByText(/Link sent again/)).toBeNull();
+  click("Resend link");
+  await vi.waitFor(() => {
+    expect(send).toHaveBeenCalledTimes(1);
+  });
+});
+
+// docs/account.md §8, Offline.
+test("offline after sending, it says why no link can be asked for", async () => {
+  const send = vi.spyOn(shell.client.auth, "signInWithOtp");
+  await inbox();
+  aMinuteOn();
+  send.mockClear();
+  connection(false);
+  expect(screen.getByRole("status")).toHaveTextContent("You're offline");
+  expect(button("Resend link")).toHaveAttribute("aria-disabled", "true");
+  click("Resend link");
+  expect(send).not.toHaveBeenCalled();
+});
+
+test("another method keeps the address, and its minute", async () => {
+  const send = vi.spyOn(shell.client.auth, "signInWithOtp");
+  await inbox();
+  send.mockClear();
+  click("Use another method");
+  expect(screen.getByLabelText("Email address")).toHaveValue(
+    "test@example.com",
+  );
+  // The same address: back to the link already sent.
+  click("Email me a sign-in link");
+  screen.getByRole("heading", { name: "Check your inbox" });
+  expect(button(/Resend link in/)).toBeInTheDocument();
+  expect(send).not.toHaveBeenCalled();
+  // Another may be sent at once.
+  click("Use another method");
+  type("Email address", "other@example.com");
+  click("Email me a sign-in link");
+  await says(/other@example.com/);
+  expect(send).toHaveBeenCalledTimes(1);
+});
+
+test("a new link ends the message about an old one", async () => {
+  history.replaceState(null, "", "/sign-in#error_code=otp_expired&error=x");
+  open();
+  expect(screen.getByRole("alert")).toHaveTextContent("has expired");
+  askForLink();
+  await says(/in this browser/);
+  expect(location.hash).toBe("");
+  click("Use another method");
+  expect(screen.queryByRole("alert")).toBeNull();
+});
+
+test("the app's name and the privacy line stay when a link is sent", async () => {
+  await inbox();
+  screen.getByRole("heading", { level: 1, name: "Learn Chinese" });
+  expect(button("Privacy details")).toHaveAttribute("aria-haspopup", "dialog");
+  // The sheet is not inside the small print, whose size it would take.
+  click("Privacy details");
+  expect(button("Privacy details").parentElement).not.toContainElement(
+    screen.getByRole("dialog"),
+  );
+});
+
+test("sign-in draws its own backdrop", () => {
+  open();
+  expect(document.querySelector('[data-rings="sign-in"]')).not.toBeNull();
 });
 
 test.each([
