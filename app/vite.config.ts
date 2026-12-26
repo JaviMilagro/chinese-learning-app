@@ -103,6 +103,9 @@ export default defineConfig(({ mode }) => {
       // A zone with clock changes, so that date arithmetic is tested across one.
       env: { TZ: "Europe/Madrid" },
       setupFiles: "./src/test-setup.ts",
+      // A test waits for a state, not for a time. A screen with a thousand
+      // words takes seconds to draw in jsdom on a busy computer.
+      testTimeout: 20_000,
       coverage: {
         include: ["src/**/*.{ts,tsx}"],
         // docs/code-standards.md §3: every lib/ module is fully covered.

@@ -172,7 +172,9 @@ test("a word is met from the list and added by keyboard", async ({ page }) => {
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("茶");
   expect(await fits(page)).toBe(true);
   await page.goBack();
-  // Back where the list was left.
+  // Back where the list was left. It comes back whole, which takes as long as
+  // the first time.
+  await listed(page);
   await expect(row).toBeInViewport();
   await row.click();
   await page.getByRole("button", { name: /Add & finish/ }).focus();
