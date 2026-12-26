@@ -1,12 +1,11 @@
 // The shared components in their states, at /showcase.html on the development
 // server: Vocabulary, ?writing, ?parts, ?dialogs, ?long and ?parts-long for the
-// longest texts, ?fill, and ?looks=writing, vocabulary, listening or testme for
-// the looks in each section's colours.
+// longest texts, ?fill, ?onboarding, and ?looks=writing, vocabulary, listening, testme or
+// account for the looks in each section's colours.
 
 import { StrictMode, useState, type ReactNode } from "react";
 import { createRoot } from "react-dom/client";
 import {
-  sectionVariables,
   statusTone,
   toneVariables,
   writeTheme,
@@ -429,32 +428,12 @@ function Short() {
   );
 }
 
-// A section without a background of its own yet gets its gradient alone.
-function Colours({
-  section,
-  children,
-}: {
-  section: Section;
-  children: ReactNode;
-}) {
-  if (section === "writing" || section === "vocabulary")
-    return <SectionBackground section={section}>{children}</SectionBackground>;
-  return (
-    <div
-      style={{
-        ...sectionVariables(section),
-        display: "flex",
-        flexDirection: "column",
-        gap: 12,
-        minHeight: "100dvh",
-        padding: 20,
-        background:
-          "linear-gradient(var(--gradient-angle), var(--gradient-from), var(--gradient-to))",
-      }}
-    >
-      {children}
-    </div>
-  );
+// A section's first screen, or sign-in: where the most is drawn behind.
+function backdropOf(section: Section) {
+  if (section === "listening" || section === "testme")
+    return { section, hub: true };
+  if (section === "account") return { section, art: "sign-in" as const };
+  return { section };
 }
 
 // The looks a section takes: a finished deck, the buttons that cannot be
@@ -473,7 +452,7 @@ function Looks({ section }: { section: Section }) {
     { said: "neither", chosen: false },
   ] as const;
   return (
-    <Colours section={section}>
+    <SectionBackground {...backdropOf(section)}>
       <ScreenHeader
         label="词汇 · cíhuì"
         title="Looks"
@@ -575,9 +554,16 @@ function Looks({ section }: { section: Section }) {
         onRate={nothing}
       />
       <EmptyState title="Nothing due">Come back tomorrow.</EmptyState>
-    </Colours>
+    </SectionBackground>
   );
 }
+
+// The one backdrop that no other page draws.
+const Onboarding = () => (
+  <SectionBackground section="account" art="onboarding">
+    <Button>Start learning</Button>
+  </SectionBackground>
+);
 
 // Tabs whose panel takes the rest of a phone's screen, with a foot.
 function Fill() {
@@ -617,10 +603,12 @@ const PAGES: Record<string, () => ReactNode> = {
   "?parts-long": () => <Parts long />,
   "?dialogs": Dialogs,
   "?fill": Fill,
+  "?onboarding": Onboarding,
   "?looks=writing": () => <Looks section="writing" />,
   "?looks=vocabulary": () => <Looks section="vocabulary" />,
   "?looks=listening": () => <Looks section="listening" />,
   "?looks=testme": () => <Looks section="testme" />,
+  "?looks=account": () => <Looks section="account" />,
 };
 
 writeTheme(document.documentElement);

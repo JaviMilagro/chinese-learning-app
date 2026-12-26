@@ -1,6 +1,6 @@
 // The service worker: the app opens without a connection
-// (docs/contracts/app.md, Offline start). The build puts VERSION, CLIPS, ENTRY,
-// FILES and CLIP_LIMIT_MS above this code (sw/build.ts). It never stores or answers anything
+// (docs/contracts/app.md, Offline start). The build puts VERSION, CLIPS, IMAGES,
+// ENTRY, FILES and CLIP_LIMIT_MS above this code (sw/build.ts). It never stores or answers anything
 // of the learner's: only the build's own files.
 
 // Each install fills a store of its own, named after its version, so that one
@@ -11,8 +11,16 @@ const sw = /** @type {ServiceWorkerGlobalScope} */ (
   /** @type {unknown} */ (self)
 );
 const PAGE = "/";
-// Changes only when a clip does, so a new version keeps the clips already heard.
-const CLIPS_CACHE = `clips-${CLIPS}`;
+// What is kept from its first use, by folder. A store's name changes only when a
+// file of its folder does, so a new version keeps what was already used.
+const KEPT = [
+  {
+    folder: "/audio/",
+    store: `clips-${CLIPS}`,
+    type: /^(audio|video|application\/octet)/,
+  },
+  { folder: "/images/", store: `images-${IMAGES}`, type: /^image\// },
+];
 const known = new Set(FILES);
 
 // A server answers a file it does not have with the app's page, and 200. That
@@ -22,11 +30,12 @@ const known = new Set(FILES);
  * @param {string} path
  */
 async function download(cache, path) {
-  // A file under assets/ has its content in its name, so a copy the browser
-  // already has is the same file.
-  const response = await fetch(path, {
-    cache: path.startsWith("/assets/") ? "default" : "reload",
-  });
+  // A file under assets/ has its content in its name: the one an earlier version
+  // stored, or the browser already has, is the same file.
+  const hashed = path.startsWith("/assets/");
+  const response =
+    (hashed && (await caches.match(path, { ignoreVary: true }))) ||
+    (await fetch(path, { cache: hashed ? "default" : "reload" }));
   const isPage = response.headers.get("content-type")?.includes("text/html");
   if (!response.ok || (isPage && path !== PAGE))
     throw new Error(`${path} could not be stored`);
@@ -84,9 +93,10 @@ async function activate() {
       if (files.length === FILES.length) own = i;
     }
   for (const name of names.slice(0, own)) await caches.delete(name);
-  // Only the worker in charge fills a store of clips, so another is an old one.
+  // Only the worker in charge fills a store of clips or pictures, so another of
+  // either is an old one.
   for (const name of await caches.keys())
-    if (name.startsWith("clips-") && name !== CLIPS_CACHE)
+    if (/^(clips|images)-/.test(name) && !KEPT.some((k) => k.store === name))
       await caches.delete(name);
   // The page of the very first visit: its later files come from here too.
   await sw.clients.claim();
@@ -105,8 +115,10 @@ function storedPath(request) {
   if (url.searchParams.has("code") || url.searchParams.has("error"))
     return null;
   if (known.has(url.pathname)) return url.pathname;
-  // Clips are files of their own, not pages of the app.
-  return url.pathname.startsWith("/audio/") ? null : PAGE;
+  // Clips and pictures are files of their own, not pages of the app.
+  return KEPT.some(({ folder }) => url.pathname.startsWith(folder))
+    ? null
+    : PAGE;
 }
 
 /**
@@ -128,16 +140,18 @@ async function answer(request, path) {
   return fetch(request);
 }
 
+// Which folder's rule a request for a file falls under.
 /** @param {Request} request */
-const isClip = (request) => {
+const keptBy = (request) => {
   const url = new URL(request.url);
-  return (
-    request.method === "GET" &&
-    request.mode !== "navigate" &&
-    url.origin === sw.location.origin &&
-    url.pathname.startsWith("/audio/") &&
-    !url.search
-  );
+  if (
+    request.method !== "GET" ||
+    request.mode === "navigate" ||
+    url.origin !== sw.location.origin ||
+    url.search
+  )
+    return undefined;
+  return KEPT.find(({ folder }) => url.pathname.startsWith(folder));
 };
 
 // A player asks for a part of a clip, and Safari insists on getting just that.
@@ -162,12 +176,16 @@ function part(body, type, range) {
     : new Response(body.slice(start, end + 1), { status: 206, headers });
 }
 
-// A recorded clip is kept from its first use (docs/contracts/app.md, Recorded
-// audio): the whole of it, whichever part was asked for.
-/** @param {Request} request */
-async function clip(request) {
+// A clip or a picture is kept from its first use (docs/contracts/app.md,
+// Recorded audio and Offline start): the whole of it, whichever part was asked
+// for.
+/**
+ * @param {Request} request
+ * @param {(typeof KEPT)[number]} rule
+ */
+async function keep(request, rule) {
   const { pathname } = new URL(request.url);
-  const cache = await caches.open(CLIPS_CACHE);
+  const cache = await caches.open(rule.store);
   let response = await cache.match(pathname, { ignoreVary: true });
   const stored = response !== undefined;
   // The page's own limit does not reach this fetch. Without one, a clip that
@@ -177,15 +195,11 @@ async function clip(request) {
     signal: AbortSignal.timeout(CLIP_LIMIT_MS),
   });
   const type = response.headers.get("content-type") ?? "";
-  // The app's page, sent for a clip the server lacks, is never kept as one.
-  if (
-    response.status !== 200 ||
-    !/^(audio|video|application\/octet)/.test(type)
-  )
-    return response;
+  // The app's page, sent for a file the server lacks, is never kept as one.
+  if (response.status !== 200 || !rule.type.test(type)) return response;
   const body = await response.arrayBuffer();
-  // With no room left the clip still plays. An empty answer is no clip: kept, it
-  // would never be asked for again.
+  // With no room left the file is still given. An empty answer is no file: kept,
+  // it would never be asked for again.
   if (!stored && body.byteLength > 0)
     await cache
       .put(pathname, new Response(body, { headers: { "content-type": type } }))
@@ -200,8 +214,9 @@ sw.addEventListener("activate", (event) => {
   event.waitUntil(activate());
 });
 sw.addEventListener("fetch", (event) => {
-  if (isClip(event.request)) {
-    event.respondWith(clip(event.request));
+  const rule = keptBy(event.request);
+  if (rule) {
+    event.respondWith(keep(event.request, rule));
     return;
   }
   const path = storedPath(event.request);
