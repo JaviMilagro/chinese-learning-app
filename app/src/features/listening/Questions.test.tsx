@@ -562,3 +562,59 @@ test("the exam's plays stop for the results", async () => {
   await tap(/^See results/);
   expect(media.paused).toBe(true);
 });
+
+test("0.75× resumed after a pause while loading is heard slowly", async () => {
+  await start();
+  await tap("Slow speed, 0.75×");
+  // As a browser does: a pause while the file loads rejects the start.
+  let cutOff: (reason: DOMException) => void = () => undefined;
+  media.play.mockImplementationOnce(function (this: HTMLMediaElement) {
+    media.element = this;
+    media.paused = false;
+    this.dispatchEvent(new Event("play"));
+    return new Promise((_, reject) => {
+      cutOff = reject;
+    });
+  });
+  await tap("Play clip");
+  await tap("Pause clip");
+  await act(async () => {
+    cutOff(new DOMException("", "AbortError"));
+    await Promise.resolve();
+  });
+  await tap("Play clip");
+  await questions();
+  await through();
+  await vi.waitFor(() => {
+    expect(stored()).toMatchObject({ last_rating: "good" });
+  });
+});
+
+test.each(["Next question", "Skip to next question"])(
+  "%s starts the clip over, at the same speed",
+  async (way) => {
+    await start();
+    await questions();
+    await tap("Slow speed, 0.75×");
+    await tap("Replay clip");
+    media.reach(5);
+    await tap("Pause clip replay");
+    if (way === "Next question") await answer(1);
+    await tap(way);
+    expect(screen.getByText(/^Tap to replay clip/)).toBeInTheDocument();
+    expect(button("Slow speed, 0.75×")).toHaveAttribute("aria-pressed", "true");
+    await tap("Replay clip");
+    expect(media.element.currentTime).toBe(0);
+    await tap("Back to Player");
+    expect(
+      screen.getByRole("switch", { name: "Exam conditions" }),
+    ).not.toBeChecked();
+  },
+);
+
+test("a skip in Exam conditions leaves them on", async () => {
+  await examQuestions();
+  await tap("Skip to next question");
+  await tap("Back to Player");
+  expect(screen.getByRole("switch", { name: "Exam conditions" })).toBeChecked();
+});

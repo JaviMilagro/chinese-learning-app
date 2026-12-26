@@ -1,0 +1,196 @@
+/* Trace, Recall and the summary. */
+
+.about {
+  composes: card from "../../ui/shared.module.css";
+  align-items: center;
+  text-align: center;
+}
+
+div.about {
+  gap: 8px;
+}
+
+.about p {
+  margin: 0;
+}
+
+.kicker {
+  margin: 0;
+  color: var(--secondary-text);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.title {
+  margin: 0;
+  font-family: var(--font-title);
+  font-size: 24px;
+}
+
+.meaning {
+  font-family: var(--font-title);
+  font-size: 20px;
+  font-weight: 600;
+}
+
+.sound {
+  color: var(--secondary-text);
+  font-size: 14px;
+}
+
+.status {
+  margin: 0;
+  color: var(--danger);
+  font-weight: 600;
+  text-align: center;
+}
+
+.status[data-ok="true"] {
+  color: var(--text);
+}
+
+.back {
+  margin: 0;
+  text-align: center;
+}
+
+.pair {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.pair > * {
+  flex: 1 1 8em;
+}
+
+.finish {
+  flex-shrink: 0;
+  min-width: var(--tap);
+  min-height: var(--tap);
+  padding: 0 14px;
+  border: 0;
+  border-radius: var(--radius-control);
+  background: var(--card);
+  color: var(--accent-text);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.sentence {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: flex-end;
+  gap: 4px 2px;
+  font-size: 22px;
+  overflow-wrap: anywhere;
+}
+
+.part {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-width: 0;
+}
+
+.above {
+  color: var(--secondary-text);
+  font-size: 12px;
+}
+
+.gap {
+  display: inline-block;
+  min-width: 1.4em;
+  min-height: 1.4em;
+  border: 2px dashed var(--secondary-text);
+  border-radius: var(--radius-small);
+  line-height: 1.4;
+  vertical-align: bottom;
+}
+
+.gap[data-shown="true"] {
+  border-style: solid;
+}
+
+.stats {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px 24px;
+  margin: 0;
+}
+
+.stats div {
+  display: flex;
+  flex-direction: column-reverse;
+}
+
+.stats dt {
+  color: var(--secondary-text);
+  font-size: 12px;
+}
+
+.stats dd {
+  margin: 0;
+  font-family: var(--font-title);
+  font-size: 22px;
+  font-weight: 600;
+}
+
+.rows {
+  composes: list from "../../ui/shared.module.css";
+  gap: 8px;
+}
+
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 12px;
+  text-align: left;
+}
+
+/* The reading takes the room left, so that the date stays on its line. */
+.words {
+  flex: 1 1 8em;
+  min-width: 0;
+}
+
+.char {
+  font-family: var(--font-chinese);
+  font-size: 28px;
+}
+
+.compact {
+  display: block;
+  color: var(--secondary-text);
+  font-size: 12px;
+}
+
+/* What Trace and Recall counted, in an opened row. */
+.phases {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 4px 10px;
+  margin: 0;
+}
+
+.phases dt {
+  color: var(--secondary-text);
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+}
+
+.phases dd {
+  margin: 0;
+}
+
+.none {
+  margin: 0;
+  color: var(--secondary-text);
+  text-align: center;
+}

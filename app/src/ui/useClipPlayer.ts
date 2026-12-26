@@ -157,11 +157,19 @@ export function useClipPlayer({
       if (locked) exam.start();
       else if (audio.state === "playing") audio.stop();
       else if (from === null && element === "paused" && !failed)
-        void audio.resume();
+        // The first start may have been cut off before anything sounded.
+        void audio.resume().then((result) => {
+          if (result === "played") setSounded(true);
+        });
       else void playFrom(from ?? kept ?? 0);
     },
     // The screen moves on from the controls.
     pause: audio.stop,
+    // Stops, and forgets the place. The speed and Exam conditions stay.
+    rewind: () => {
+      audio.stop();
+      forget();
+    },
     toggleSpeed: () => {
       if (locked) return;
       setSlow(!slow);
