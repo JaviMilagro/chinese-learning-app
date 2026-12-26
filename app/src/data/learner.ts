@@ -2,7 +2,7 @@
 
 import { deleteOutbox, openOutbox } from "./outbox";
 import { readAll, sender } from "./remote";
-import { EMPTY_VIEW, viewOf, type View } from "./rows";
+import { EMPTY_VIEW, viewOf, type ProfileRow, type View } from "./rows";
 import { SESSION_KEY, storedUserId, type Client } from "./supabase";
 
 type Snapshot = Parameters<typeof viewOf>[0] & {
@@ -62,6 +62,13 @@ async function start(client: Client, id: string) {
   return {
     outbox,
     reread,
+    // What the server answered a write with that is not queued: shown before
+    // this resolves. What else it changed is read later, however that goes.
+    async keep(profile: ProfileRow) {
+      await outbox.keep(profile);
+      await reload();
+      quietly(reread());
+    },
     refresh,
     close() {
       listening.abort();

@@ -1,6 +1,6 @@
-# Architecture (planned)
+# Architecture
 
-Nothing here is built yet. This is the plan the designs and the first code should follow. The exact database contract is `supabase/migrations/`, the content, backend and app contracts are in `docs/contracts/`; who builds what, and when, is in `docs/build-plan.md`.
+The plan the designs and the code follow. The exact database contract is `supabase/migrations/`, the content, backend and app contracts are in `docs/contracts/`; who builds what, and what is built so far, is in `docs/build-plan.md`.
 
 ## Stack
 
