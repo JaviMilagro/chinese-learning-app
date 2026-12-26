@@ -211,6 +211,7 @@ BAD: list[tuple[str, Callable[[Doc], None], str]] = [
     ("another right word", on(WORD, lambda i: right(i).update(word="火车")),
      "the right word is"),
     ("order above the level", on(ORDER, above_the_level), "above HSK 1"),
+    ("no grammar point", on(ORDER, lambda i: i.update(grammarId=None)), "names its grammarId"),
     ("two meanings the same", on(MEANING, lambda i: same_twice(i, "meaning")), SAME),
     ("two readings the same", on(PINYIN, lambda i: same_twice(i, "pinyin")), SAME),
     ("meanings asked twice", asked_twice(MEANING), "the same question as"),
@@ -236,6 +237,18 @@ def test_a_broken_quiz_fails(
     change(quiz)
     errors = run(tmp_path, quiz)
     assert any(message in e for e in errors), errors
+
+
+@pytest.mark.parametrize("skill", I.SKILLS[1])
+def test_a_level_needs_enough_of_each_skill(tmp_path: Path, doc: Doc, skill: str) -> None:
+    quiz = copy.deepcopy(doc)
+    of_skill = [i for i in quiz["items"] if i["skill"] == skill]
+    for dropped in of_skill[I.MIN_PER_SKILL - 1 :]:
+        quiz["items"].remove(dropped)
+    used = {i["stimulusId"] for i in quiz["items"]}
+    quiz["stimuli"] = [s for s in quiz["stimuli"] if s["stimulusId"] in used]
+    errors = run(tmp_path, quiz)
+    assert any(f"{I.MIN_PER_SKILL - 1} {skill} questions" in e for e in errors), errors
 
 
 def guessed(items: list[Doc], rank: Callable[[list[str], int], int], best: Any) -> float:
