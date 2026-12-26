@@ -251,6 +251,8 @@ function Form({
   const online = useOnline();
   const [leaving, setLeaving] = useState(false);
   const busy = leaving || sending;
+  // A link asked for before this form came up, and still on its way.
+  const [earlier, setEarlier] = useState(sending);
   const [message, say] = useMessage(problem);
   const heading = useScreenHeading("Sign in");
 
@@ -279,6 +281,7 @@ function Form({
       return;
     }
     say(null);
+    setEarlier(false);
     const outcome = await ask(email);
     if (outcome === "sent") onSent();
     else say(NOT_SENT[outcome]);
@@ -288,6 +291,7 @@ function Form({
     <Entry titleRef={heading} swapped={asked !== null} sheet={sheet}>
       {!online && <Offline />}
       {message}
+      {earlier && sending && <p role="status">Still sending the last link…</p>}
       <Button disabled={busy || !online} onClick={() => void google()}>
         <span className={styles.withIcon}>
           <GoogleMark />

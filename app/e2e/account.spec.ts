@@ -72,6 +72,15 @@ for (const width of [320, 390]) {
     ).toBeVisible();
     await scaleText(page, 2);
     await fits(page);
+    // fits() cannot see a word broken letter by letter: each link takes one or
+    // two lines of its text.
+    for (const name of [/^Resend/, "Use another method"]) {
+      const link = page.getByRole("button", { name });
+      const size = await link.evaluate((element) =>
+        parseFloat(getComputedStyle(element).fontSize),
+      );
+      expect((await link.boundingBox())?.height).toBeLessThan(size * 3.5);
+    }
   });
 
   test(`sign-in fits ${String(width)} px, also with text twice the size`, async ({

@@ -188,12 +188,15 @@ test("a link that arrives after the inbox was left does not bring it back", asyn
   // Nothing else is sent while one is on its way.
   expect(button("Email me a sign-in link")).toBeDisabled();
   expect(button("Continue with Google")).toBeDisabled();
+  // It says why, and only until the link has gone.
+  expect(screen.getByRole("status")).toHaveTextContent("Still sending");
   type("Email address", "slow@example.com");
   answer();
   await vi.waitFor(() => {
     expect(button("Email me a sign-in link")).toBeEnabled();
   });
   screen.getByLabelText("Email address");
+  expect(screen.queryByText(/Still sending/)).toBeNull();
   // It counts from when it arrived: nothing more for this address yet.
   click("Email me a sign-in link");
   await arrived();

@@ -182,12 +182,17 @@
   cursor: pointer;
 }
 
-/* Two small links in one row. The second keeps its place when the words of
-   the first change. */
+/* Two small links in one row, or in two when they do not fit: no word of
+   theirs breaks. */
 .actions {
-  display: grid;
-  grid-template-columns: 1fr auto;
-  align-self: stretch;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0 14px;
+}
+
+.actions button {
+  overflow-wrap: normal;
 }
 
 .link[aria-disabled="true"] {
