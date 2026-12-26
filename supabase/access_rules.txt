@@ -52,6 +52,8 @@ constraint on talk_sessions "talk_sessions_duration_seconds_check" | CHECK ((dur
 constraint on talk_sessions "talk_sessions_level_check" | CHECK (((level >= 1) AND (level <= 7)))
 constraint on talk_sessions "talk_sessions_pkey" | PRIMARY KEY (id)
 constraint on talk_sessions "talk_sessions_user_id_fkey" | FOREIGN KEY (user_id) REFERENCES auth.users(id) ON DELETE CASCADE
+constraint on test_results "test_results_asked_check" | CHECK ((octet_length((asked)::text) <= 100000))
+constraint on test_results "test_results_asked_quiz_check" | CHECK (((mode = 'quiz'::text) OR (asked IS NULL)))
 constraint on test_results "test_results_check" | CHECK (((correct_items >= 0) AND (correct_items <= total_items)))
 constraint on test_results "test_results_check1" | CHECK (((mode = 'quiz'::text) = (skills IS NOT NULL)))
 constraint on test_results "test_results_check2" | CHECK (((mode = 'mock'::text) = ((length IS NOT NULL) AND (delivery IS NOT NULL) AND (form_id IS NOT NULL) AND (sections IS NOT NULL) AND (parts IS NOT NULL))))
