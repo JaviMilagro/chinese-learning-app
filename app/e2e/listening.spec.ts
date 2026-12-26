@@ -137,85 +137,101 @@ async function replay(page: Page) {
   await expect(page.getByText("Playing… · Line 1")).toBeVisible();
 }
 
-// The buttons are on the screen whole, at its foot, and the page does not move:
-// the lines scroll instead.
-async function footed(page: Page, ...names: (string | RegExp)[]) {
-  for (const name of names)
-    await expect(button(page, name)).toBeInViewport({ ratio: 1 });
-  const last = await button(page, names.at(-1) ?? "").boundingBox();
-  expect((last?.y ?? 0) + (last?.height ?? 0)).toBeGreaterThan(844 - 40);
-  expect(await page.evaluate(() => document.documentElement.scrollHeight)).toBe(
-    844,
-  );
-  expect(
-    await page.getByRole("list").evaluate((list) => {
-      list.scrollTop = list.scrollHeight;
-      const end = list.scrollTop;
-      list.scrollTop = 0;
-      return end;
-    }),
-  ).toBeGreaterThan(0);
-}
-
-// On a low screen not everything fits: the page scrolls under the buttons.
-async function low(page: Page, ...names: (string | RegExp)[]) {
-  await page.setViewportSize({ width: 390, height: 600 });
+// The buttons are on the screen, and at the end of the page the last line is
+// whole above them. Only the page scrolls.
+async function docked(page: Page, ...names: (string | RegExp)[]) {
   await page.evaluate(() => {
     scrollTo(0, 0);
   });
   for (const name of names)
     await expect(button(page, name)).toBeInViewport({ ratio: 1 });
-}
-
-// What is reached by keyboard comes to rest above the buttons.
-async function clear(page: Page, focused: string, above: RegExp) {
-  await button(page, focused).blur();
-  await button(page, focused).focus();
-  const at = await button(page, focused).boundingBox();
-  const under = await button(page, above).boundingBox();
-  expect((at?.y ?? 0) + (at?.height ?? 0)).toBeLessThanOrEqual(under?.y ?? 0);
-}
-
-// A screen with no room left still shows some of the lines, in their own box.
-async function roomed(page: Page) {
-  await page.setViewportSize({ width: 320, height: 420 });
-  const [height, all] = await page
-    .getByRole("list")
-    .evaluate((list) => [list.clientHeight, list.scrollHeight] as const);
-  expect(height).toBeGreaterThanOrEqual(8 * 16);
-  expect(height).toBeLessThan(all);
-  await page.setViewportSize({ width: 390, height: 844 });
-}
-
-test("the buttons under a transcript stay in view", async ({
-  page,
-  context,
-}) => {
-  await database(context);
-  await page.goto(`/listening/clip?clip=${subway.id}`);
-  for (const layer of ["Show Hanzi", "Add Pinyin", "Add English"])
-    await button(page, layer).click();
-  await footed(page, "Hide transcript", /^Answer questions/);
-  // "Hide transcript" stands at the foot of its card, right over the other.
-  const hide = await button(page, "Hide transcript").boundingBox();
-  const on = await button(page, /^Answer questions/).boundingBox();
-  expect((on?.y ?? 0) - (hide?.y ?? 0) - (hide?.height ?? 0)).toBeLessThan(40);
-  await roomed(page);
-  await low(page, /^Answer questions/);
-  await clear(page, "Hide transcript", /^Answer questions/);
-  // Lower, the buttons do not stick, and nothing is kept clear of them.
-  await page.setViewportSize({ width: 390, height: 599 });
-  await expect(button(page, "Hide transcript")).toHaveCSS(
-    "scroll-margin-bottom",
-    "0px",
+  await page.evaluate(() => {
+    scrollTo(0, document.documentElement.scrollHeight);
+  });
+  expect(await page.evaluate(() => scrollY)).toBeGreaterThan(0);
+  const line = page.getByRole("listitem").last();
+  await expect(line).toBeInViewport({ ratio: 1 });
+  const last = await line.boundingBox();
+  const over = await button(page, names[0] ?? "").boundingBox();
+  expect((last?.y ?? 0) + (last?.height ?? 0)).toBeLessThanOrEqual(
+    over?.y ?? 0,
   );
-  await page.setViewportSize({ width: 390, height: 844 });
-  await answer(page);
-  await button(page, "English").click();
-  await footed(page, "All clips", "Listen again");
-  await roomed(page);
-  await low(page, "All clips", "Listen again");
-});
+  expect(
+    await page
+      .locator("body *")
+      .evaluateAll((all) =>
+        all
+          .filter(
+            (element) =>
+              /auto|scroll/.test(getComputedStyle(element).overflowY) &&
+              element.scrollHeight > element.clientHeight,
+          )
+          .map((element) => element.outerHTML.slice(0, 80)),
+      ),
+  ).toEqual([]);
+}
+
+// Tab and Shift+Tab through the screen: nothing comes to rest behind the
+// buttons under it.
+async function clear(page: Page, above: RegExp | string) {
+  await page.evaluate(() => {
+    scrollTo(0, 0);
+    (document.activeElement as HTMLElement | null)?.blur();
+  });
+  const hidden: string[] = [];
+  for (const key of ["Tab", "Shift+Tab"])
+    for (let press = 0; press < 16; press++) {
+      await page.keyboard.press(key);
+      const under = await button(page, above).boundingBox();
+      const found = await page.evaluate((top) => {
+        const at = document.activeElement;
+        if (!at || at === document.body || at.closest("[data-long]")) return "";
+        return at.getBoundingClientRect().bottom > top + 0.5
+          ? at.outerHTML.slice(0, 80)
+          : "";
+      }, under?.y ?? 0);
+      if (found) hidden.push(`${key}: ${found}`);
+    }
+  expect(hidden).toEqual([]);
+}
+
+// A clip of long lines, at the size of a phone and of one whose browser shows
+// its bars.
+for (const height of [844, 664])
+  test(`the buttons stay under a long transcript at 390x${String(height)}`, async ({
+    page,
+    context,
+  }) => {
+    await database(context);
+    await page.setViewportSize({ width: 390, height });
+    await page.goto("/listening/clip?clip=hsk3-dialogue-office");
+    for (const layer of ["Show Hanzi", "Add Pinyin", "Add English"])
+      await button(page, layer).click();
+    await docked(page, /^Answer questions/);
+    await clear(page, /^Answer questions/);
+    // Behind the buttons already, and then reached.
+    const reveal = button(page, "Hide transcript");
+    await reveal.evaluate((element) => {
+      element.blur();
+      scrollBy(0, element.getBoundingClientRect().bottom - innerHeight);
+    });
+    await reveal.focus();
+    const at = await reveal.boundingBox();
+    const under = await button(page, /^Answer questions/).boundingBox();
+    expect((at?.y ?? 0) + (at?.height ?? 0)).toBeLessThanOrEqual(under?.y ?? 0);
+    await button(page, /^Answer questions/).click();
+    for (let question = 1; question < 3; question++)
+      await button(page, "Skip to next question").click();
+    await page
+      .getByRole("group", { name: "Answer choices" })
+      .getByRole("button")
+      .first()
+      .click();
+    await button(page, /^See results/).click();
+    await button(page, "English").click();
+    await docked(page, "All clips", "Listen again");
+    await clear(page, "All clips");
+  });
 
 for (const width of [320, 390]) {
   test(`a clip from the hub to its review at ${String(width)} px`, async ({

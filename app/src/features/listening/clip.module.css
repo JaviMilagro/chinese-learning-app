@@ -98,15 +98,8 @@
   text-align: center;
 }
 
-/* An open transcript takes the height left of the screen, so that the buttons
-   stay in view and its lines scroll. */
-.card:has(> .shown) {
-  flex: 1;
-}
-
 .shown {
   display: flex;
-  flex: 1;
   flex-direction: column;
   gap: 12px;
 }
@@ -157,18 +150,12 @@
   cursor: pointer;
 }
 
-/* The lines of a transcript, here and on the review. Their length counts for
-   nothing in the page's height: they fill what is left and scroll. On a screen
-   with little left they keep 8em, and the page scrolls too. */
 .lines {
   display: flex;
-  flex: 1 1 0;
   flex-direction: column;
   gap: 8px;
-  min-height: 8em;
   margin: 0;
   padding: 0;
-  overflow-y: auto;
   list-style: none;
 }
 
@@ -176,7 +163,7 @@
   display: none;
 }
 
-/* On a low screen the page scrolls under the Dock. */
+/* The page scrolls under the Dock. */
 .reveal {
   composes: clears from "../../ui/Dock.module.css";
   min-height: var(--tap);

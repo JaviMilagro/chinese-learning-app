@@ -71,14 +71,7 @@ export function Transcript({
             )}
           </div>
         )}
-        {/* So that the keyboard reaches the lines and can scroll them: not
-            every browser gives a box that scrolls the focus by itself. */}
-        <ul
-          id={text}
-          className={styles.lines}
-          tabIndex={stage > 0 ? 0 : undefined}
-          aria-label={stage > 0 ? "Transcript" : undefined}
-        >
+        <ul id={text} className={styles.lines}>
           {stage > 0 &&
             lines.map((line, index) => (
               <TranscriptLine

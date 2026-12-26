@@ -82,7 +82,12 @@ p.badge {
 }
 
 .lines {
-  composes: lines from "./clip.module.css";
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
 }
 
 .lines > li:not([data-marked], [aria-current="true"]) {
@@ -92,6 +97,7 @@ p.badge {
 .replay {
   composes: iconButton from "../../ui/shared.module.css";
   composes: pressable from "../../ui/shared.module.css";
+  composes: clears from "../../ui/Dock.module.css";
 }
 
 button.replay {
