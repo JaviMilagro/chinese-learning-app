@@ -11,7 +11,7 @@ import { useState } from "react";
 import { Example, pointedMeasure, WordClips } from "./cardParts";
 import styles from "./review.module.css";
 import type { ReviewWord } from "./reviewRound";
-import { wordLength } from "./wordLength";
+import { hasParts, wordLength } from "./wordLength";
 
 function Retry({ retry }: { retry: number }) {
   if (retry === 0) return null;
@@ -83,12 +83,8 @@ export function Front({
 }
 
 // The word taken apart, a character at a time.
-const breakdown = ({ parts, pos }: Card) => {
-  const said = parts.map((p) => `${p.char} (${p.pinyin}) ${p.meaning}`);
-  return parts.length === 1
-    ? `${String(said[0])} · single-character ${pos}`
-    : said.join(" · ");
-};
+const breakdown = ({ parts }: Card) =>
+  parts.map((p) => `${p.char} (${p.pinyin}) ${p.meaning}`).join(" · ");
 
 export function Back({ word, retry }: { word: ReviewWord; retry: number }) {
   const { card, item } = word;
@@ -125,7 +121,7 @@ export function Back({ word, retry }: { word: ReviewWord; retry: number }) {
       </div>
       <div className={styles.said}>
         <p className={styles.meaning}>{word.meanings.join("; ")}</p>
-        {card && card.parts.length > 1 && (
+        {card && hasParts(card) && (
           <p className={styles.breakdown}>{breakdown(card)}</p>
         )}
       </div>

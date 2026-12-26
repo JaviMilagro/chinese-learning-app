@@ -103,18 +103,35 @@
   }
 }
 
-/* In view however long the list is. Fixed, because the page's column clips,
-   which a sticky child cannot see past. */
+/* The buttons under a long list: in view however long it is. They stick to the
+   foot of a screen at least 37.5em high; on a lower one, and with the browser's
+   text or zoom at 1.5 times on a phone, they stand at the end of the page. */
 .dock {
   composes: foot;
-  position: fixed;
-  z-index: 1;
-  right: 0;
-  bottom: 0;
-  left: 0;
-  max-width: 430px;
-  margin: 0 auto;
-  padding: 8px 20px max(12px, env(safe-area-inset-bottom));
-  /* The foot of the page's gradient: no row shows between the buttons. */
-  background: var(--gradient-to);
+  container-type: scroll-state;
+}
+
+@media (min-height: 37.5em) {
+  .dock {
+    position: sticky;
+    z-index: 1;
+    bottom: 0;
+    padding-bottom: max(12px, env(safe-area-inset-bottom));
+  }
+
+  /* A row reached by keyboard comes to rest above them. */
+  :root:has(.dock) {
+    scroll-padding-bottom: 9em;
+  }
+
+  /* Behind them only while they are stuck: a list lies under them then. */
+  @container scroll-state(stuck: bottom) {
+    .dock::before {
+      content: "";
+      position: absolute;
+      z-index: -1;
+      inset: -16px 0 0;
+      background: linear-gradient(transparent, var(--gradient-to) 16px);
+    }
+  }
 }

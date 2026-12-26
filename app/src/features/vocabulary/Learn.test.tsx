@@ -101,7 +101,7 @@ test("the characters are behind a tap; the word plays slow too", async () => {
     expect(screen.getByRole("button", { name })).toBeInTheDocument();
 });
 
-// The one character's meaning would only repeat the card.
+// docs/vocabulary.md 5.2: its meaning would only repeat the card.
 test("a word of one character has no character meanings", async () => {
   await open(1, word("茶|chá"));
   await heading("茶");

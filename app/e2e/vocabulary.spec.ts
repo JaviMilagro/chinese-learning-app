@@ -380,13 +380,20 @@ for (const width of [320, 390, 1280]) {
   });
 }
 
-// Where a button's box stands: fixed, or at the end of the page.
+// Where a button's row stands: stuck to the screen, or at the end of the page.
 const docked = (page: Page, name: string | RegExp) =>
   page
     .getByRole("button", { name })
     .evaluate(
       (button) => getComputedStyle(button.parentElement as Element).position,
     );
+
+// The browser's own text size, as its settings change it.
+async function textSize(page: Page, pixels: number) {
+  const browser = await page.context().newCDPSession(page);
+  await browser.send("Page.enable");
+  await browser.send("Page.setFontSizes", { fontSizes: { standard: pixels } });
+}
 
 test("saved: the deck's button stays in view over a long list", async ({
   page,
@@ -441,8 +448,6 @@ test("saved: the deck's button stays in view over a long list", async ({
       e.style.fontSize = `${String((sizes[i] ?? 16) * 2)}px`;
     });
   });
-  // The button goes to the end of the page, where it hides nothing.
-  await expect.poll(() => docked(page, /^Learn/)).not.toBe("fixed");
   await expect.poll(overlap).toBeLessThanOrEqual(0);
 });
 
@@ -881,37 +886,54 @@ async function summary(page: Page) {
   );
 }
 
+// The fill behind the row, drawn only while it is stuck over the list.
+const backdrop = (page: Page, name: string | RegExp) =>
+  page
+    .getByRole("button", { name })
+    .evaluate(
+      (button) =>
+        getComputedStyle(button.parentElement as Element, "::before").content,
+    );
+
 test("summary: the buttons stay in view over a long list", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await summary(page);
   const back = page.getByRole("button", { name: "Back to Vocabulary" }).last();
   await expect(back).toBeInViewport({ ratio: 1 });
-  // No row shows between the buttons.
-  await expect(back.locator("xpath=..")).not.toHaveCSS(
-    "background-color",
-    "rgba(0, 0, 0, 0)",
+  await expect.poll(() => backdrop(page, /^Learn/)).toBe('""');
+  // At the end of the page the last row is clear of them, with nothing behind.
+  await page.evaluate(() => {
+    scrollTo(0, document.documentElement.scrollHeight);
+  });
+  const row = await page.getByRole("listitem").last().boundingBox();
+  const button = await back.boundingBox();
+  expect((row?.y ?? 0) + (row?.height ?? 0)).toBeLessThanOrEqual(
+    button?.y ?? 0,
   );
-  const rows = page.getByRole("listitem");
-  const overlap = async () => {
-    await page.evaluate(() => {
-      scrollTo(0, document.documentElement.scrollHeight);
-    });
-    const row = await rows.last().boundingBox();
-    const button = await back.boundingBox();
-    return (row?.y ?? 0) + (row?.height ?? 0) - (button?.y ?? 0);
-  };
-  await expect.poll(overlap).toBeLessThanOrEqual(0);
+  await expect.poll(() => backdrop(page, /^Learn/)).toBe("none");
+});
 
-  // Turned on its side, and back.
-  await page.setViewportSize({ width: 844, height: 390 });
-  await expect.poll(() => docked(page, /^Learn/)).not.toBe("fixed");
-  await page.setViewportSize({ width: 320, height: 480 });
-  await expect.poll(() => docked(page, /^Learn/)).not.toBe("fixed");
+test("summary: only the screen's height changes, and back", async ({
+  page,
+}) => {
   await page.setViewportSize({ width: 390, height: 844 });
-  await expect.poll(() => docked(page, /^Learn/)).toBe("fixed");
+  await summary(page);
+  await expect.poll(() => docked(page, /^Learn/)).toBe("sticky");
+  await page.setViewportSize({ width: 390, height: 480 });
+  await expect.poll(() => docked(page, /^Learn/)).toBe("static");
+  await page.setViewportSize({ width: 390, height: 844 });
+  await expect.poll(() => docked(page, /^Learn/)).toBe("sticky");
+});
 
-  await page.evaluate(doubleText);
-  await expect.poll(() => docked(page, /^Learn/)).not.toBe("fixed");
+test("summary: larger text sends the buttons to the end", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await summary(page);
+  for (const size of [24, 32]) {
+    await textSize(page, size);
+    await expect.poll(() => docked(page, /^Learn/)).toBe("static");
+  }
+  await textSize(page, 16);
+  await expect.poll(() => docked(page, /^Learn/)).toBe("sticky");
 });
 
 test("quiz results: a focused row is never under the buttons", async ({

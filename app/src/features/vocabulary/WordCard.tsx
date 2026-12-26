@@ -12,7 +12,7 @@ import { Disclosure } from "../../ui/Disclosure";
 import { useScreenHeading } from "../../ui/focus";
 import { Example, pointedMeasure, WordClips } from "./cardParts";
 import styles from "./learn.module.css";
-import { wordLength } from "./wordLength";
+import { hasParts, wordLength } from "./wordLength";
 
 const newMeaning: Tone = {
   background: sections.writing.gradient[0],
@@ -73,8 +73,7 @@ export function WordCard({ card }: { card: Card }) {
         </p>
       ))}
       {card.audio.word && <WordClips clip={card.audio.word} name={name} />}
-      {/* One character's would only repeat the card. */}
-      {card.parts.length > 1 && (
+      {hasParts(card) && (
         <Disclosure label="Character meanings">
           <ul className={styles.parts} data-count={card.parts.length}>
             {card.parts.map((part, index) => (
