@@ -31,6 +31,8 @@ export interface QuizResult {
   correctItems: number;
   missed: Missed[];
   skills: string[];
+  // The id of every question asked.
+  asked: string[];
 }
 
 export interface ResultRow {
@@ -44,6 +46,8 @@ export interface ResultRow {
   missed: Missed[];
   // Quiz only.
   skills: string[] | null;
+  // Quiz only; null on one stored before these were kept.
+  asked: string[] | null;
   // Mock only.
   length: "full" | "mini" | null;
   delivery: "paper" | "computer" | null;
@@ -65,6 +69,7 @@ export interface TestResult {
   correctItems: number;
   missed: Missed[];
   skills: string[] | null;
+  asked: string[] | null;
   length: ResultRow["length"];
   delivery: ResultRow["delivery"];
   formId: string | null;
@@ -85,9 +90,10 @@ export const toResultRow = (result: QuizResult) => ({
   correct_items: result.correctItems,
   missed: result.missed,
   skills: result.skills,
+  asked: result.asked,
 });
 
-// A row nothing is known about. It also names the columns to read.
+// A row nothing is known about.
 const BLANK: ResultRow = {
   ...toResultRow({
     id: "00000000-0000-0000-0000-000000000000",
@@ -96,7 +102,9 @@ const BLANK: ResultRow = {
     correctItems: 0,
     missed: [],
     skills: [],
+    asked: [],
   }),
+  asked: null,
   created_at: "",
   length: null,
   delivery: null,
@@ -107,7 +115,6 @@ const BLANK: ResultRow = {
   passed: null,
   band: null,
 };
-export const RESULT_COLUMNS = Object.keys(BLANK).join(",");
 export const RETEST_COLUMNS = Object.keys({
   item_id: 0,
   level: 0,
@@ -124,6 +131,7 @@ const toResult = (row: ResultRow): TestResult => ({
   correctItems: row.correct_items,
   missed: row.missed,
   skills: row.skills,
+  asked: row.asked ?? null,
   length: row.length,
   delivery: row.delivery,
   formId: row.form_id,
@@ -181,3 +189,13 @@ export function resultsOf(
   }
   return [...[...waiting.values()].reverse(), ...saved].map(toResult);
 }
+
+// The questions asked in the quizzes of a level among these results, each once.
+export const askedOf = (results: readonly TestResult[], level: number) => [
+  ...new Set(
+    results
+      // A mock keeps none.
+      .filter((r) => r.level === level)
+      .flatMap((r) => r.asked ?? []),
+  ),
+];
