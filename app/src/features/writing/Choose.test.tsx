@@ -160,6 +160,19 @@ test("Pick all and Pick pair add to the picks", async () => {
   expect(param("pick")).toBe("爱人八间们");
 });
 
+test("a group of one character has no Pick all", async () => {
+  const own = new Set(cardsOf(2).map((card) => card.char));
+  const sizes = groups.components.map(
+    (g) => g.chars.filter((char) => own.has(char)).length,
+  );
+  await at(2);
+  filter("Components");
+  expect(sizes).toContain(1);
+  expect(screen.getAllByRole("button", { name: /^Pick all/ })).toHaveLength(
+    sizes.filter((size) => size > 1).length,
+  );
+});
+
 test("HSK 1 says whose list it practises", async () => {
   await at(1);
   expect(screen.getByText("Starter 100 (shared with HSK 2)")).toBeVisible();
