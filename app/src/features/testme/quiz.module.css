@@ -1,0 +1,109 @@
+.card {
+  composes: card from "./hub.module.css";
+}
+
+.instruction {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--secondary-text);
+}
+
+.audio {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+}
+
+.english {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 600;
+}
+
+/* Room above each line for the pinyin. */
+.sentence {
+  margin: 0;
+  font-family: var(--font-chinese);
+  font-size: 22px;
+  font-weight: 500;
+  line-height: 2;
+}
+
+/* A text and then its question. */
+.sentence + .sentence {
+  padding-top: 8px;
+  border-top: 1px solid var(--line);
+}
+
+.sentence ruby {
+  margin-inline-end: 0.2em;
+}
+
+.sentence rt {
+  font-family: var(--font-body);
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--secondary-text);
+}
+
+.gap {
+  display: inline-block;
+  min-width: 2.2em;
+  border-bottom: 2px solid var(--action);
+  color: var(--accent-text);
+  font-weight: 600;
+  text-align: center;
+}
+
+.unseen {
+  composes: unseen from "../../ui/shared.module.css";
+}
+
+.reveal {
+  padding-top: 9px;
+  border-top: 1px solid var(--line);
+  font-size: 13px;
+  color: var(--accent-text);
+}
+
+.reveal p {
+  margin: 0;
+}
+
+.options {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.explanation {
+  padding: 12px 15px;
+  border: 1.5px solid var(--tone-border);
+  border-radius: var(--radius-card);
+  background: var(--card);
+  font-size: 13.5px;
+  overflow-wrap: anywhere;
+}
+
+.explanation p {
+  margin: 6px 0 0;
+}
+
+.verdict {
+  display: inline-block;
+  padding: 2px 9px;
+  border-radius: var(--radius-small);
+  background: var(--tone-background);
+  color: var(--tone-text);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.foot {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: auto;
+}
