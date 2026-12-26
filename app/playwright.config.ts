@@ -3,13 +3,19 @@
 // Microsoft Edge.
 
 import { defineConfig } from "@playwright/test";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 
 // Its own server, never one already there: that could be another checkout's.
 // E2E_PORT picks another port when this one is taken.
 const port = process.env.E2E_PORT ?? "5199";
 const address = `http://localhost:${port}`;
 
+// Where e2e/built.ts keeps the build of this run. The workers inherit it.
+process.env.E2E_BUILD ??= join(tmpdir(), `app-build-${String(process.pid)}`);
+
 export default defineConfig({
+  globalTeardown: "./e2e/built.ts",
   testDir: "e2e",
   forbidOnly: Boolean(process.env.CI),
   use: {

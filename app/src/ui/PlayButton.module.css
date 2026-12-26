@@ -1,0 +1,47 @@
+.play {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 60px;
+  height: 60px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: var(--action);
+  box-shadow: var(--shadow-action);
+  cursor: pointer;
+}
+
+.play svg {
+  width: 22px;
+  height: 22px;
+  fill: var(--card);
+}
+
+.play[aria-disabled="true"] {
+  opacity: 0.45;
+  cursor: default;
+}
+
+button.small {
+  width: var(--tap);
+  height: var(--tap);
+  box-shadow: none;
+}
+
+.small svg {
+  width: 18px;
+  height: 18px;
+}
+
+/* Contrast themes drop backgrounds: the button keeps a mark. */
+@media (forced-colors: active) {
+  .play {
+    border: 2px solid ButtonText;
+  }
+
+  .play svg {
+    fill: ButtonText;
+  }
+}
