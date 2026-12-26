@@ -176,7 +176,9 @@
   display: none;
 }
 
+/* On a low screen the page scrolls under the Dock. */
 .reveal {
+  composes: clears from "../../ui/Dock.module.css";
   min-height: var(--tap);
   padding: 0 18px;
   border: 1.5px solid var(--accent-edge);
@@ -186,14 +188,6 @@
   font-weight: 600;
   color: var(--accent-text);
   cursor: pointer;
-}
-
-/* On a low screen the page scrolls under the Dock: what is reached by keyboard
-   comes to rest above it. */
-@media (min-height: 37.5em) {
-  .reveal {
-    scroll-margin-bottom: 13rem;
-  }
 }
 
 @media (forced-colors: active) {

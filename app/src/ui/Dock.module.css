@@ -34,9 +34,10 @@
     padding-bottom: 12px;
   }
 
-  /* A row's control reached by keyboard comes to rest above them. Not the
-     page's scroll padding, which would move it for their own buttons too. 13rem
-     also clears them with every text doubled. */
+  /* A row's control, or what takes `clears`, reached by keyboard comes to rest
+     above them. Not the page's scroll padding, which would move it for their own
+     buttons too. 13rem also clears them with every text doubled. */
+  .clears,
   :root:has(.dock) .list button {
     scroll-margin-bottom: 13rem;
   }

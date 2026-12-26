@@ -203,6 +203,12 @@ test("the buttons under a transcript stay in view", async ({
   await roomed(page);
   await low(page, /^Answer questions/);
   await clear(page, "Hide transcript", /^Answer questions/);
+  // Lower, the buttons do not stick, and nothing is kept clear of them.
+  await page.setViewportSize({ width: 390, height: 599 });
+  await expect(button(page, "Hide transcript")).toHaveCSS(
+    "scroll-margin-bottom",
+    "0px",
+  );
   await page.setViewportSize({ width: 390, height: 844 });
   await answer(page);
   await button(page, "English").click();

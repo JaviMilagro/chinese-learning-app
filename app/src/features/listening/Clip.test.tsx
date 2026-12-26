@@ -65,6 +65,18 @@ test("Hide closes it early, and a double tap reveals one layer", async () => {
   expect(lines()).toHaveLength(0);
 });
 
+test("the open lines take the keyboard's focus, under their name", async () => {
+  await clip("hsk1-rest");
+  const named = () => screen.queryByRole("list", { name: "Transcript" });
+  // The Dock is told that what is above it is long.
+  const long = () => button(/^Answer questions/).closest("[data-long]");
+  expect(named()).toBeNull();
+  expect(long()).toBeNull();
+  await tap("Show Hanzi");
+  expect(named()).toHaveAttribute("tabindex", "0");
+  expect(long()).not.toBeNull();
+});
+
 test("the line being heard is marked in the transcript", async () => {
   await clip("hsk1-rest");
   await tap("Show Hanzi");
