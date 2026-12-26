@@ -123,7 +123,8 @@ const tell = () => {
   for (const read of readers) read();
 };
 
-function subscribe(listener: () => void): () => void {
+// Exported for its test: a hook reads through it.
+export function subscribe(listener: () => void): () => void {
   const audio = player();
   if (readers.size === 0)
     for (const event of EVENTS) audio.addEventListener(event, tell);

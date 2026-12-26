@@ -7,6 +7,7 @@ import {
   onClipUnavailableOffline,
   prefetchClips,
   SLOW_RATE,
+  subscribe,
   useAudio,
 } from "./audio";
 import { CLIP_LIMIT_MS } from "./config";
@@ -508,4 +509,22 @@ test("stopping a broken clip is seen without an event from the element", async (
     result.current.stop();
   });
   expect(result.current.broken).toBe(false);
+});
+
+test("one that leaves while the others are told stops none of them", async () => {
+  // A play, for the element itself.
+  const hook = renderHook(useAudio);
+  await act(() => hook.result.current.play("a.mp3"));
+  hook.unmount();
+  const leaves = vi.fn(() => {
+    leave();
+  });
+  const stays = vi.fn();
+  const leave = subscribe(leaves);
+  const stop = subscribe(stays);
+  media.element.dispatchEvent(new Event("pause"));
+  media.element.dispatchEvent(new Event("pause"));
+  expect(leaves).toHaveBeenCalledOnce();
+  expect(stays).toHaveBeenCalledTimes(2);
+  stop();
 });
