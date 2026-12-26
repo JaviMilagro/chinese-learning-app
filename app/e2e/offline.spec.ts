@@ -796,7 +796,7 @@ const DUE_ROWS = (
 // starts, so one never played before plays with no connection.
 for (const [path, reveal] of [
   ["/vocabulary/review", "Show answer"],
-  ["/vocabulary/learn", "Character meanings"],
+  ["/vocabulary/learn", /^Add to review/],
   ["/vocabulary/quiz", /^A/],
 ] as const) {
   test(`${path}: a clip plays with no connection once it has started`, async () => {

@@ -101,6 +101,15 @@ test("the characters are behind a tap; the word plays slow too", async () => {
     expect(screen.getByRole("button", { name })).toBeInTheDocument();
 });
 
+// docs/vocabulary.md 5.2: its meaning would only repeat the card.
+test("a word of one character has no character meanings", async () => {
+  await open(1, word("茶|chá"));
+  await heading("茶");
+  expect(
+    screen.queryByRole("button", { name: "Character meanings" }),
+  ).not.toBeInTheDocument();
+});
+
 test("a word above the level is not shown", async () => {
   await open(1, word("过去|guòqù@3"));
   await screen.findByRole("tablist");

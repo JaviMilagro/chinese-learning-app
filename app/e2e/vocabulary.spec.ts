@@ -1,7 +1,12 @@
 // Vocabulary in a real browser. The database is answered here, at the address
 // playwright.config.ts gives the app: no real project is touched.
 
-import { expect, test as base, type Page } from "@playwright/test";
+import {
+  expect,
+  test as base,
+  type Locator,
+  type Page,
+} from "@playwright/test";
 import { readFileSync } from "node:fs";
 
 const DATABASE = "https://supabase.test";
@@ -378,6 +383,72 @@ for (const width of [320, 390, 1280]) {
     );
     await expect.poll(() => database.words).toEqual(["地图|dìtú"]);
   });
+}
+
+// Where a button's row stands: stuck to the screen, or at the end of the page.
+const docked = (page: Page, name: string | RegExp) =>
+  page
+    .getByRole("button", { name })
+    .evaluate(
+      (button) => getComputedStyle(button.parentElement as Element).position,
+    );
+
+// The section's page clips its decoration without scrolling, on every screen.
+for (const [width, height] of [
+  [320, 720],
+  [844, 390],
+] as const) {
+  test(`nothing scrolls sideways at ${String(width)} x ${String(height)}`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width, height });
+    await signedIn(page, 1, dueRows(5));
+    const check = async (shown: Locator) => {
+      await expect(shown.first()).toBeVisible();
+      expect(await fits(page), page.url()).toBe(true);
+    };
+    const button = (name: string | RegExp) =>
+      page.getByRole("button", { name });
+    await page.goto("/");
+    await check(page.getByRole("heading"));
+    for (const tab of ["today", "saved", "browse"]) {
+      await page.goto(`/vocabulary?tab=${tab}`);
+      await check(page.getByRole("tabpanel").locator("> *"));
+    }
+    await page.goto("/vocabulary/learn");
+    await check(button(/^Already know/));
+    await page.goto(`/vocabulary/learn?word=${encodeURIComponent("茶|chá")}`);
+    await check(page.getByRole("heading", { name: "茶" }));
+    await button("Back to Vocabulary").click();
+
+    await page.goto("/vocabulary/quiz");
+    const options = page
+      .getByRole("group", { name: "Answer choices" })
+      .getByRole("button");
+    await check(options);
+    while (await options.first().isVisible()) {
+      await options.first().click();
+      await check(button(/^(Next|See results)/));
+      await button(/^(Next|See results)/).click();
+    }
+    await check(button("Play again"));
+
+    await page.goto("/vocabulary/review");
+    for (let i = 0; i < 5; i++) {
+      await check(button("Show answer"));
+      await button("Show answer").click();
+      await check(button(/^Good /));
+      await button(/^Good /).click();
+    }
+    await check(page.getByRole("heading", { name: "Well done!" }));
+  });
+}
+
+// The browser's own text size, as its settings change it.
+async function textSize(page: Page, pixels: number) {
+  const browser = await page.context().newCDPSession(page);
+  await browser.send("Page.enable");
+  await browser.send("Page.setFontSizes", { fontSizes: { standard: pixels } });
 }
 
 test("saved: the deck's button stays in view over a long list", async ({
@@ -854,5 +925,156 @@ for (const width of [320, 390]) {
       await heading.boundingBox(),
     ];
     expect(title?.x).toBeGreaterThan((mark?.x ?? 0) + (mark?.width ?? 0));
+  });
+}
+
+// docs/vocabulary.md 5.4 and 5.6: the buttons under a long list.
+// A summary, after a rating of every word due.
+async function summary(page: Page, words = 12) {
+  await signedIn(page, 1, dueRows(words));
+  await page.goto("/vocabulary/review");
+  for (let i = 0; i < words; i++) {
+    await page.getByRole("button", { name: "Show answer" }).click();
+    await page.getByRole("button", { name: /^Good / }).click();
+  }
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText(
+    "Well done!",
+  );
+}
+
+// The fill behind the row, drawn only while it is stuck over the list.
+// Whether the fill behind the buttons is painted.
+const backdrop = (page: Page, name: string | RegExp) =>
+  page
+    .getByRole("button", { name })
+    .last()
+    .evaluate((button) => {
+      const fill = getComputedStyle(
+        button.parentElement as Element,
+        "::before",
+      );
+      return (
+        fill.content === '""' &&
+        fill.display !== "none" &&
+        fill.backgroundImage.startsWith("linear-gradient")
+      );
+    });
+
+test("summary: the buttons stay in view over a long list", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await summary(page);
+  const back = page.getByRole("button", { name: "Back to Vocabulary" }).last();
+  await expect(back).toBeInViewport({ ratio: 1 });
+  await expect.poll(() => backdrop(page, /^Learn/)).toBe(true);
+  // At the end of the page the last row is clear of them, with nothing behind.
+  await page.evaluate(() => {
+    scrollTo(0, document.documentElement.scrollHeight);
+  });
+  const row = await page.getByRole("listitem").last().boundingBox();
+  const button = await back.boundingBox();
+  expect((row?.y ?? 0) + (row?.height ?? 0)).toBeLessThanOrEqual(
+    button?.y ?? 0,
+  );
+  await expect.poll(() => backdrop(page, /^Learn/)).toBe(false);
+});
+
+test("summary: Tab to a button in view moves nothing", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await summary(page);
+  await page.evaluate(() => {
+    scrollTo(0, 0);
+  });
+  await page.getByRole("button", { name: "Rating breakdown" }).focus();
+  await page.keyboard.press("Tab");
+  await expect(
+    page.getByRole("button", { name: "Back to Vocabulary" }).last(),
+  ).toBeFocused();
+  expect(await page.evaluate(() => scrollY)).toBe(0);
+});
+
+// Every iPhone: no scroll-state, so the fill goes by the length of the list.
+for (const [words, painted] of [
+  [1, false],
+  [9, true],
+] as const) {
+  test(`without scroll-state, ${String(words)} words: the fill`, async ({
+    page,
+  }) => {
+    let switched = 0;
+    await page.route("**/*.css", async (route) => {
+      const response = await route.fetch();
+      const css = await response.text();
+      switched += css.split("scroll-state").length - 1;
+      await route.fulfill({
+        response,
+        body: css.replaceAll("scroll-state", "scroll-off"),
+      });
+    });
+    await page.setViewportSize({ width: 390, height: 844 });
+    await summary(page, words);
+    expect(switched).toBeGreaterThan(0);
+    await expect.poll(() => backdrop(page, /^Back to/)).toBe(painted);
+  });
+}
+
+test("summary: only the screen's height changes, and back", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await summary(page);
+  await expect.poll(() => docked(page, /^Learn/)).toBe("sticky");
+  await page.setViewportSize({ width: 390, height: 480 });
+  await expect.poll(() => docked(page, /^Learn/)).toBe("static");
+  await page.setViewportSize({ width: 390, height: 844 });
+  await expect.poll(() => docked(page, /^Learn/)).toBe("sticky");
+});
+
+test("summary: larger text sends the buttons to the end", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await summary(page);
+  for (const size of [24, 32]) {
+    await textSize(page, size);
+    await expect.poll(() => docked(page, /^Learn/)).toBe("static");
+  }
+  await textSize(page, 16);
+  await expect.poll(() => docked(page, /^Learn/)).toBe("sticky");
+});
+
+for (const text of ["usual", "doubled"]) {
+  test(`quiz results, ${text} text: no focused row under the buttons`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 390, height: 700 });
+    await signedIn(page, 1, dueRows(12));
+    await page.goto("/vocabulary/quiz");
+    const options = page
+      .getByRole("group", { name: "Answer choices" })
+      .getByRole("button");
+    const next = page.getByRole("button", { name: /^(Next|See results)/ });
+    await expect(options.first()).toBeVisible();
+    while (await options.first().isVisible()) {
+      await options.first().click();
+      await next.click();
+    }
+    const again = page.getByRole("button", { name: "Play again" });
+    await expect(again).toBeInViewport({ ratio: 1 });
+    if (text === "doubled") await page.evaluate(doubleText);
+    const listen = page.getByRole("listitem").getByRole("button");
+    const count = await listen.count();
+    expect(count).toBeGreaterThan(5);
+    await page.getByRole("button", { name: "Back to Vocabulary" }).focus();
+    const dockTop = () =>
+      page
+        .getByRole("button", { name: /^(Review these|Play again)/ })
+        .first()
+        .boundingBox();
+    for (let i = 0; i < count; i++) {
+      await page.keyboard.press("Tab");
+      const row = await listen.nth(i).boundingBox();
+      const button = await dockTop();
+      expect((row?.y ?? 0) + (row?.height ?? 0)).toBeLessThanOrEqual(
+        button?.y ?? 0,
+      );
+    }
   });
 }

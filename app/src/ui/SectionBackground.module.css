@@ -10,7 +10,8 @@
 .column {
   position: relative;
   isolation: isolate;
-  overflow: hidden;
+  /* Not hidden, which keeps a row inside from sticking. */
+  overflow: clip;
   display: flex;
   flex-direction: column;
   gap: 12px;
