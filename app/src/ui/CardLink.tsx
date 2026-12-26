@@ -15,6 +15,7 @@ export function CardLink({
   text,
   trailing,
   tone,
+  ...marks
 }: {
   to?: string | undefined;
   icon: ReactNode;
@@ -23,6 +24,8 @@ export function CardLink({
   // Before the arrow, such as how many wait.
   trailing?: ReactNode;
   tone?: Tone;
+  // For a screen's test to find the card by.
+  [mark: `data-${string}`]: boolean;
 }) {
   const inside = (
     <>
@@ -41,9 +44,11 @@ export function CardLink({
     </>
   );
   return to === undefined ? (
-    <div className={styles.card}>{inside}</div>
+    <div className={styles.card} {...marks}>
+      {inside}
+    </div>
   ) : (
-    <Link to={to} className={styles.card}>
+    <Link to={to} className={styles.card} {...marks}>
       {inside}
       <ChevronRight className={styles.arrow} />
     </Link>

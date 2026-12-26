@@ -6,7 +6,8 @@ import { setLevel, useProfile, useReviewItems } from "../../data/functions";
 import { prefetchClips, SLOW_RATE } from "../../lib/audio";
 import { duration, plural, rate } from "../../lib/format";
 import { byId } from "../../lib/levels";
-import { ChevronRight } from "../../ui/Chevron";
+import { statusTone } from "../../lib/theme";
+import { CardLink } from "../../ui/CardLink";
 import { HubHeader } from "../../ui/HubHeader";
 import { Loading } from "../../ui/Loading";
 import { SectionBackground } from "../../ui/SectionBackground";
@@ -81,33 +82,26 @@ function ReviewCard({
   waiting: readonly Clip[];
 }) {
   const [first] = waiting;
-  if (!first)
-    return (
-      <div className={styles.review} data-review>
-        <span className={styles.done}>
-          <Check />
-        </span>
-        <span className={styles.titles}>
-          <strong>All caught up</strong>{" "}
-          <span>No {byId(level).label} clips are due</span>
-        </span>
-      </div>
-    );
-  return (
-    <Link to={clipAddress(first.id)} className={styles.review} data-review>
-      <span className={styles.again}>
-        <Replay />
-      </span>
-      <span className={styles.titles}>
-        <strong>Clips to review</strong>{" "}
-        <span>
-          {waiting.length === 1
-            ? first.titleEn
-            : `${plural(waiting.length, "clip")} · next: ${first.titleEn}`}
-        </span>
-      </span>
-      <ChevronRight />
-    </Link>
+  return first ? (
+    <CardLink
+      data-review
+      to={clipAddress(first.id)}
+      icon={<Replay />}
+      tone={statusTone.mistake}
+      title="Clips to review"
+      text={
+        waiting.length === 1
+          ? first.titleEn
+          : `${plural(waiting.length, "clip")} · next: ${first.titleEn}`
+      }
+    />
+  ) : (
+    <CardLink
+      data-review
+      icon={<Check />}
+      title="All caught up"
+      text={`No ${byId(level).label} clips are due`}
+    />
   );
 }
 

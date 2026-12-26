@@ -15,7 +15,6 @@
 }
 
 .clip,
-.review,
 .tip {
   color: var(--text);
   text-decoration: none;
@@ -91,9 +90,7 @@
   color: var(--accent-text);
 }
 
-.play,
-.done,
-.again {
+.play {
   display: flex;
   flex-shrink: 0;
   align-items: center;
@@ -108,35 +105,6 @@
 [data-recommended] .play {
   background: var(--action);
   color: var(--card);
-}
-
-.done,
-.again {
-  border-radius: var(--radius-control);
-}
-
-.again {
-  color: var(--danger);
-}
-
-.review {
-  display: flex;
-  align-items: center;
-  gap: 14px;
-  padding: 14px 16px;
-  border: 1px solid var(--accent-line);
-  border-radius: var(--radius-card);
-  background: var(--card);
-  box-shadow: var(--shadow-card);
-}
-
-.review strong {
-  font-size: 15px;
-}
-
-.review .titles span {
-  font-size: 13px;
-  color: var(--secondary-text);
 }
 
 .tip {
@@ -154,8 +122,6 @@
 /* Contrast themes drop the backgrounds: the marks keep an edge. */
 @media (forced-colors: active) {
   .play,
-  .done,
-  .again,
   .clip[data-recommended] {
     border: 2px solid CanvasText;
   }
