@@ -3,11 +3,12 @@
 import { act, fireEvent, render, screen } from "@testing-library/react";
 import { BrowserRouter, useRoutes } from "react-router";
 import { beforeEach, expect, test, vi } from "vitest";
+import * as account from "../../data/account";
 import { signIn } from "../../data/fake-supabase";
 import { onboarded, setUpShell } from "../../data/test-shell";
 import { standInForDialog } from "../../ui/test-dialog";
 import { onboardingRoutes, signInRoutes } from "./routes";
-import { button, click, connection } from "./testing";
+import { button, click, connection, effects } from "./testing";
 
 // What Google said about the learner; an email link says nothing.
 const google = vi.hoisted(() => ({ givenName: "" }));
@@ -85,6 +86,22 @@ test("a second tap sends no second link", async () => {
   await act(() => Promise.resolve());
 });
 
+// A link sent, and the minute after it gone by.
+const inbox = async (address = "test@example.com") => {
+  vi.useFakeTimers({ toFake: ["Date", "setInterval", "clearInterval"] });
+  open();
+  type("Email address", address);
+  click("Email me a sign-in link");
+  await says(/in this browser/);
+};
+const aMinuteOn = async () => {
+  // First the countdown's clock has to have started.
+  await effects();
+  act(() => {
+    vi.advanceTimersByTime(60_000);
+  });
+};
+
 // docs/account.md, edge cases: resend, after a wait.
 test("a link can be asked for again after a minute", async () => {
   vi.useFakeTimers({ toFake: ["Date", "setInterval", "clearInterval"] });
@@ -93,11 +110,18 @@ test("a link can be asked for again after a minute", async () => {
   type("Email address", "again@example.com");
   click("Email me a sign-in link");
   await says(/in this browser/);
-  expect(button("Resend link in 60 seconds")).toBeDisabled();
+  expect(button("Resend link in 60 seconds")).toHaveAttribute(
+    "aria-disabled",
+    "true",
+  );
+  await effects();
   act(() => {
     vi.advanceTimersByTime(59_000);
   });
-  expect(button("Resend link in 1 second")).toBeDisabled();
+  expect(button("Resend link in 1 second")).toHaveAttribute(
+    "aria-disabled",
+    "true",
+  );
   act(() => {
     vi.advanceTimersByTime(1000);
   });
@@ -106,7 +130,7 @@ test("a link can be asked for again after a minute", async () => {
   expect(
     shell.server.emails.filter(({ email }) => email === "again@example.com"),
   ).toHaveLength(2);
-  expect(button(/Resend link in/)).toBeDisabled();
+  expect(button(/Resend link in/)).toHaveAttribute("aria-disabled", "true");
 });
 
 test("a second link that is refused says why", async () => {
@@ -114,12 +138,92 @@ test("a second link that is refused says why", async () => {
   open();
   askForLink();
   await says(/in this browser/);
-  act(() => {
-    vi.advanceTimersByTime(60_000);
-  });
+  await aMinuteOn();
   shell.server.state.noLink = { status: 429, code: "x" };
   click("Resend link");
   await says(/Too many links/);
+});
+
+test("a second tap on Resend sends one link, and hides the last outcome", async () => {
+  const send = vi.spyOn(shell.client.auth, "signInWithOtp");
+  await inbox();
+  await aMinuteOn();
+  click("Resend link");
+  const sent = await says(/Link sent again/);
+  // By keyboard too: the focus is on what was said, not lost.
+  await vi.waitFor(() => {
+    expect(document.activeElement).toBe(sent);
+  });
+  await aMinuteOn();
+  shell.server.state.linkHeld = new Promise(() => undefined);
+  send.mockClear();
+  click("Resend link");
+  expect(screen.queryByText(/Link sent again/)).toBeNull();
+  click("Resend link");
+  await vi.waitFor(() => {
+    expect(send).toHaveBeenCalledTimes(1);
+  });
+});
+
+// docs/account.md §8, Offline.
+test("offline after sending, it says why no link can be asked for", async () => {
+  const send = vi.spyOn(shell.client.auth, "signInWithOtp");
+  await inbox();
+  await aMinuteOn();
+  send.mockClear();
+  connection(false);
+  expect(screen.getByRole("status")).toHaveTextContent("You're offline");
+  expect(button("Resend link")).toHaveAttribute("aria-disabled", "true");
+  click("Resend link");
+  expect(send).not.toHaveBeenCalled();
+});
+
+test("another method keeps the address, and its minute", async () => {
+  const send = vi.spyOn(shell.client.auth, "signInWithOtp");
+  await inbox();
+  send.mockClear();
+  click("Use another method");
+  expect(screen.getByLabelText("Email address")).toHaveValue(
+    "test@example.com",
+  );
+  // The same address: back to the link already sent.
+  click("Email me a sign-in link");
+  screen.getByRole("heading", { name: "Check your inbox" });
+  expect(button(/Resend link in/)).toBeInTheDocument();
+  expect(send).not.toHaveBeenCalled();
+  // Another may be sent at once.
+  click("Use another method");
+  type("Email address", "other@example.com");
+  click("Email me a sign-in link");
+  await says(/other@example.com/);
+  expect(send).toHaveBeenCalledTimes(1);
+});
+
+test("a new link ends the message about an old one", async () => {
+  history.replaceState(null, "", "/sign-in#error_code=otp_expired&error=x");
+  open();
+  expect(screen.getByRole("alert")).toHaveTextContent("has expired");
+  askForLink();
+  await says(/in this browser/);
+  expect(location.hash).toBe("");
+  click("Use another method");
+  expect(screen.queryByRole("alert")).toBeNull();
+});
+
+test("the app's name and the privacy line stay when a link is sent", async () => {
+  await inbox();
+  screen.getByRole("heading", { level: 1, name: "Learn Chinese" });
+  expect(button("Privacy details")).toHaveAttribute("aria-haspopup", "dialog");
+  // The sheet is not inside the small print, whose size it would take.
+  click("Privacy details");
+  expect(button("Privacy details").parentElement).not.toContainElement(
+    screen.getByRole("dialog"),
+  );
+});
+
+test("sign-in draws its own backdrop", () => {
+  open();
+  expect(document.querySelector('[data-rings="sign-in"]')).not.toBeNull();
 });
 
 test.each([
@@ -242,6 +346,7 @@ test("a name is required before going on", async () => {
   expect(screen.getByRole("alert")).toHaveTextContent("Enter 1–40 characters");
   click("Clear name");
   expect(screen.getByLabelText("Display name")).toHaveValue("");
+  expect(document.activeElement).toBe(screen.getByLabelText("Display name"));
 });
 
 test("the name from Google is filled in and can be edited", async () => {
@@ -254,6 +359,35 @@ test("the name from Google is filled in and can be edited", async () => {
   expect(screen.getByText("From Google")).toBeInTheDocument();
   type("Display name", "May");
   expect(screen.getByText("Edited")).toBeInTheDocument();
+});
+
+test("a second press saves once", async () => {
+  const names = vi.spyOn(account, "saveName");
+  const finishes = vi.spyOn(account, "completeOnboarding");
+  await welcome();
+  type("Display name", "Ana");
+  click("Continue");
+  click("Continue");
+  await heading("Where are you starting?");
+  expect(names).toHaveBeenCalledTimes(1);
+  click("Start learning at HSK 1");
+  click("Start learning at HSK 1");
+  await heading("Home");
+  expect(finishes).toHaveBeenCalledTimes(1);
+});
+
+test("offline, sending the name's form saves nothing", async () => {
+  const names = vi.spyOn(account, "saveName");
+  await welcome();
+  type("Display name", "Ana");
+  connection(false);
+  fireEvent.submit(button("Continue"));
+  expect(names).not.toHaveBeenCalled();
+});
+
+test("onboarding draws its own backdrop", async () => {
+  await welcome();
+  expect(document.querySelector('[data-rings="onboarding"]')).not.toBeNull();
 });
 
 // docs/account.md §8: a pasted name.
@@ -324,6 +458,8 @@ test("a failed name save says so, sends once, and can be tried again", async () 
   await says(/name was not saved/);
   shell.server.state.down = false;
   click("Continue");
+  // Not the last failure while another try is on its way.
+  expect(screen.queryByText(/name was not saved/)).toBeNull();
   await heading("Where are you starting?");
 });
 
@@ -338,6 +474,7 @@ test("a failed finish says so, sends once, and can be tried again", async () => 
   await says(/profile was not saved/);
   shell.server.state.down = false;
   click("Start learning at HSK 1");
+  expect(screen.queryByText(/profile was not saved/)).toBeNull();
   await heading("Home");
   expect(shell.server.profiles.get(shell.me)?.hsk_level).toBe(1);
 });

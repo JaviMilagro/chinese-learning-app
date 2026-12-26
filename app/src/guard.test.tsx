@@ -1,6 +1,6 @@
 // docs/contracts/app.md, Routes and Guard.
 
-import { act, render, screen } from "@testing-library/react";
+import { act, fireEvent, render, screen } from "@testing-library/react";
 import { expect, test, vi } from "vitest";
 import { App } from "./App";
 import { signIn } from "./data/fake-supabase";
@@ -21,6 +21,22 @@ test("a learner without a profile is onboarded first", async () => {
   render(<App />);
   await heading("What should we call you?");
   expect(location.pathname).toBe("/onboarding");
+});
+
+test("finishing onboarding leads home", async () => {
+  await signIn(shell.client, shell.me);
+  render(<App />);
+  await heading("What should we call you?");
+  fireEvent.change(screen.getByLabelText("Display name"), {
+    target: { value: "Ana" },
+  });
+  fireEvent.click(screen.getByRole("button", { name: "Continue" }));
+  await heading("Where are you starting?");
+  fireEvent.click(
+    screen.getByRole("button", { name: "Start learning at HSK 1" }),
+  );
+  await screen.findByRole("link", { name: "Profile" });
+  expect(location.pathname).toBe("/");
 });
 
 test("an onboarded learner is not asked again", async () => {

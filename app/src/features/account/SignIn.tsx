@@ -1,7 +1,13 @@
 // docs/account.md §3.1 and §8; design/SignIn.
 
-import { useEffect, useState, type ReactNode, type SubmitEvent } from "react";
-import { Link, Navigate } from "react-router";
+import {
+  useEffect,
+  useState,
+  type ReactNode,
+  type Ref,
+  type SubmitEvent,
+} from "react";
+import { Link, Navigate, useNavigate } from "react-router";
 import {
   codeFailed,
   sendSignInLink,
@@ -11,6 +17,7 @@ import {
 import { useUserId } from "../../data/functions";
 import { useCountdown } from "../../lib/countdown";
 import { plural } from "../../lib/format";
+import { statusTone, toneVariables } from "../../lib/theme";
 import { Button } from "../../ui/Button";
 import { useMessage, useScreenHeading } from "../../ui/focus";
 import { SectionBackground } from "../../ui/SectionBackground";
@@ -52,59 +59,125 @@ function Page({ children }: { children: ReactNode }) {
   );
 }
 
-function Sent({ to, onBack }: { to: string; onBack: () => void }) {
-  const [askedAt, setAskedAt] = useState(Date.now);
-  const wait = useCountdown(askedAt + RESEND_AFTER_MS);
+// docs/account.md §8, Offline: both ways in are off, and it says why.
+const Offline = () => (
+  <p role="status">You&apos;re offline — connect to the internet to sign in.</p>
+);
+
+// The name of the app over one card, and what is stored under it.
+function Entry({
+  titleRef,
+  children,
+}: {
+  titleRef?: Ref<HTMLHeadingElement>;
+  children: ReactNode;
+}) {
+  return (
+    <Page>
+      <header className={styles.hero}>
+        <span aria-hidden="true" lang="zh-CN" className={styles.badge}>
+          学
+          <svg viewBox="0 0 24 24">
+            <path d="M5 12.5l4.5 4.5L19 7.5" />
+          </svg>
+        </span>
+        <span className={styles.hello}>
+          <span lang="zh-CN">你好</span> · <span lang="zh-Latn">nǐ hǎo</span>
+        </span>
+        <h1 ref={titleRef} tabIndex={-1} className={styles.title}>
+          Learn Chinese
+        </h1>
+        <p className={styles.subtitle}>
+          Writing, vocabulary, listening and speaking — built around your HSK
+          level.
+        </p>
+      </header>
+      <div className={styles.card}>{children}</div>
+      <Privacy />
+    </Page>
+  );
+}
+
+// The last link that was asked for.
+interface Asked {
+  to: string;
+  at: number;
+}
+
+// Whether another may not yet be asked for the same address.
+const tooSoon = (asked: Asked | null, email: string) =>
+  asked !== null &&
+  asked.to.trim().toLowerCase() === email.trim().toLowerCase() &&
+  Date.now() - asked.at < RESEND_AFTER_MS;
+
+function Sent({
+  asked,
+  onAsked,
+  onBack,
+}: {
+  asked: Asked;
+  onAsked: (to: string) => void;
+  onBack: () => void;
+}) {
+  const wait = useCountdown(asked.at + RESEND_AFTER_MS);
   const [sending, setSending] = useState(false);
-  const [again, setAgain] = useState(false);
+  // What the last asking came to. It takes the focus, so that it is read.
   const [message, say] = useMessage();
   const online = useOnline();
   const heading = useScreenHeading("Check your inbox");
+  const held = wait > 0 || sending || !online;
 
   async function resend() {
-    say(null);
-    setAgain(false);
+    if (held) return;
     setSending(true);
-    const outcome = await sendSignInLink(to);
+    const outcome = await sendSignInLink(asked.to);
     setSending(false);
     if (outcome !== "sent") say(NOT_SENT[outcome]);
     else {
-      setAskedAt(Date.now());
-      setAgain(true);
+      onAsked(asked.to);
+      say("Link sent again.");
     }
   }
 
   return (
-    <Page>
-      <div className={styles.sent}>
-        <h1 ref={heading} tabIndex={-1} className={styles.title}>
+    <Entry>
+      <div className={styles.inbox}>
+        <span
+          aria-hidden="true"
+          className={styles.mail}
+          style={toneVariables(statusTone.mastered)}
+        >
+          <svg viewBox="0 0 24 24">
+            <rect x="3" y="5" width="18" height="14" rx="2.5" />
+            <path d="M4 7l8 6 8-6" />
+          </svg>
+        </span>
+        <h2 ref={heading} tabIndex={-1} className={styles.heading}>
           Check your inbox
-        </h1>
+        </h2>
         <p className={styles.subtitle}>
-          We sent a sign-in link to <strong>{to}</strong>. Open it on this
+          We sent a sign-in link to <strong>{asked.to}</strong>. Open it on this
           device, in this browser.
         </p>
-        {message}
-        <p role="status" className={styles.note}>
-          {again && "Link sent again."}
-        </p>
+        {!online && <Offline />}
+        {/* Not the last outcome while another is on its way. */}
+        {!sending && message}
         <div className={styles.links}>
-          <button
-            type="button"
-            className={styles.link}
-            disabled={wait > 0 || sending || !online}
+          <Button
+            variant="ghost"
+            unavailable={held}
             onClick={() => void resend()}
           >
             {wait > 0
               ? `Resend link in ${plural(wait, "second")}`
               : "Resend link"}
-          </button>
-          <button type="button" className={styles.link} onClick={onBack}>
+          </Button>
+          <Button variant="ghost" onClick={onBack}>
             Use another method
-          </button>
+          </Button>
         </div>
       </div>
-    </Page>
+    </Entry>
   );
 }
 
@@ -134,13 +207,21 @@ function GoogleMark() {
 
 function Form({
   problem,
+  email,
+  setEmail,
+  asked,
   onSent,
+  onAsked,
 }: {
   problem: string | null;
-  onSent: (email: string) => void;
+  email: string;
+  setEmail: (email: string) => void;
+  asked: Asked | null;
+  // To what was sent, with no new link asked for.
+  onSent: () => void;
+  onAsked: (to: string) => void;
 }) {
   const online = useOnline();
-  const [email, setEmail] = useState("");
   const [sending, setSending] = useState(false);
   const [message, say] = useMessage(problem);
   const heading = useScreenHeading("Sign in");
@@ -164,74 +245,54 @@ function Form({
 
   async function send(event: SubmitEvent) {
     event.preventDefault();
+    // The link for this address is still on its way.
+    if (tooSoon(asked, email)) {
+      onSent();
+      return;
+    }
     say(null);
     setSending(true);
     const outcome = await sendSignInLink(email);
     setSending(false);
-    if (outcome === "sent") onSent(email);
+    if (outcome === "sent") onAsked(email);
     else say(NOT_SENT[outcome]);
   }
 
   return (
-    <Page>
-      <header className={styles.hero}>
-        <span aria-hidden="true" lang="zh-CN" className={styles.badge}>
-          学
-          <svg viewBox="0 0 24 24">
-            <path d="M5 12.5l4.5 4.5L19 7.5" />
-          </svg>
+    <Entry titleRef={heading}>
+      {!online && <Offline />}
+      {message}
+      <Button disabled={sending || !online} onClick={() => void google()}>
+        <span className={styles.withIcon}>
+          <GoogleMark />
+          Continue with Google
         </span>
-        <span className={styles.hello}>
-          <span lang="zh-CN">你好</span> · <span lang="zh-Latn">nǐ hǎo</span>
-        </span>
-        <h1 ref={heading} tabIndex={-1} className={styles.title}>
-          Learn Chinese
-        </h1>
-        <p className={styles.subtitle}>
-          Writing, vocabulary, listening and speaking — built around your HSK
-          level.
-        </p>
-      </header>
-      <div className={styles.card}>
-        {!online && (
-          <p role="status">
-            You&apos;re offline — connect to the internet to sign in.
-          </p>
-        )}
-        {message}
-        <Button disabled={sending || !online} onClick={() => void google()}>
-          <span className={styles.withIcon}>
-            <GoogleMark />
-            Continue with Google
-          </span>
+      </Button>
+      <p className={styles.or}>or sign in with email</p>
+      <form className={styles.stack} onSubmit={(event) => void send(event)}>
+        <label className={styles.field}>
+          Email address
+          <input
+            type="email"
+            required
+            autoComplete="email"
+            placeholder="you@example.com"
+            className={styles.input}
+            value={email}
+            onChange={(event) => {
+              setEmail(event.target.value);
+            }}
+          />
+        </label>
+        <Button type="submit" variant="tinted" disabled={sending || !online}>
+          Email me a sign-in link
         </Button>
-        <p className={styles.or}>or sign in with email</p>
-        <form className={styles.stack} onSubmit={(event) => void send(event)}>
-          <label className={styles.field}>
-            Email address
-            <input
-              type="email"
-              required
-              autoComplete="email"
-              placeholder="you@example.com"
-              className={styles.input}
-              value={email}
-              onChange={(event) => {
-                setEmail(event.target.value);
-              }}
-            />
-          </label>
-          <Button type="submit" variant="tinted" disabled={sending || !online}>
-            Email me a sign-in link
-          </Button>
-          <p className={styles.note}>
-            No password needed — Google and email sign-in with the same verified
-            email share one account.
-          </p>
-        </form>
-      </div>
-      <Privacy />
-    </Page>
+        <p className={styles.note}>
+          No password needed — Google and email sign-in with the same verified
+          email share one account.
+        </p>
+      </form>
+    </Entry>
   );
 }
 
@@ -254,9 +315,19 @@ function BadLink({ problem }: { problem: string }) {
 
 export function SignIn() {
   const userId = useUserId();
-  const [sentTo, setSentTo] = useState<string | null>(null);
-  const [found] = useState(() => signInProblem(location.href));
-  const problem = found && PROBLEMS[found];
+  const navigate = useNavigate();
+  const [found, setFound] = useState(() => signInProblem(location.href));
+  const [email, setEmail] = useState("");
+  const [asked, setAsked] = useState<Asked | null>(null);
+  const [inbox, setInbox] = useState(false);
+
+  function onAsked(to: string) {
+    setAsked({ to, at: Date.now() });
+    setInbox(true);
+    // A new link answers what was wrong with an old one.
+    setFound(null);
+    void navigate("/sign-in", { replace: true });
+  }
 
   if (userId !== null)
     return found ? (
@@ -264,14 +335,26 @@ export function SignIn() {
     ) : (
       <Navigate to="/" replace />
     );
-  if (sentTo !== null)
+  if (inbox && asked !== null)
     return (
       <Sent
-        to={sentTo}
+        asked={asked}
+        onAsked={onAsked}
         onBack={() => {
-          setSentTo(null);
+          setInbox(false);
         }}
       />
     );
-  return <Form problem={problem} onSent={setSentTo} />;
+  return (
+    <Form
+      problem={found && PROBLEMS[found]}
+      email={email}
+      setEmail={setEmail}
+      asked={asked}
+      onSent={() => {
+        setInbox(true);
+      }}
+      onAsked={onAsked}
+    />
+  );
 }

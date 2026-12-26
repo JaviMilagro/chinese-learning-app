@@ -1,7 +1,7 @@
 // docs/account.md §3.2–3.3 and §8; design/Onboarding and OnboardingLevel. The
 // step is in the address, so Back leads from the level to the name.
 
-import { useState, type ReactNode, type SubmitEvent } from "react";
+import { useRef, useState, type ReactNode, type SubmitEvent } from "react";
 import { Navigate, useNavigate, useSearchParams } from "react-router";
 import {
   completeOnboarding,
@@ -62,6 +62,7 @@ function NameStep({
   const [sending, setSending] = useState(false);
   const [message, say] = useMessage();
   const heading = useScreenHeading("Your name");
+  const input = useRef<HTMLInputElement>(null);
   // A learner who stopped half way sees the name they gave.
   const name = typed ?? (saved || givenName);
   // Where the name in the box came from.
@@ -73,7 +74,6 @@ function NameStep({
   async function save(event: SubmitEvent) {
     event.preventDefault();
     if (valid === null || sending || !online) return;
-    say(null);
     setSending(true);
     try {
       await saveName(valid);
@@ -111,7 +111,7 @@ function NameStep({
       <form className={styles.fill} onSubmit={(event) => void save(event)}>
         <div className={styles.card}>
           <Status sending={sending} />
-          {message}
+          {!sending && message}
           <div className={styles.labelRow}>
             <label htmlFor="display-name">Display name</label>
             {(typed !== undefined || !saved) && (
@@ -120,6 +120,7 @@ function NameStep({
           </div>
           <div className={styles.nameField}>
             <input
+              ref={input}
               id="display-name"
               className={styles.input}
               autoComplete="given-name"
@@ -134,6 +135,8 @@ function NameStep({
                 label="Clear name"
                 onClick={() => {
                   setTyped("");
+                  // The button goes with the name.
+                  input.current?.focus();
                 }}
               />
             )}
@@ -170,7 +173,6 @@ function LevelStep({ name }: { name: string }) {
 
   async function start() {
     if (sending) return;
-    say(null);
     setSending(true);
     try {
       await completeOnboarding(name, picked);
@@ -239,7 +241,7 @@ function LevelStep({ name }: { name: string }) {
       </section>
       <div className={styles.foot}>
         <Status sending={sending} />
-        {message}
+        {!sending && message}
         <Button
           disabled={!online}
           unavailable={sending}
