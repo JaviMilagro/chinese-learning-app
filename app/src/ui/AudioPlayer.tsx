@@ -4,6 +4,7 @@
 import { SLOW_RATE } from "../lib/audio";
 import { duration as time, rate } from "../lib/format";
 import styles from "./AudioPlayer.module.css";
+import { Loading } from "./Loading";
 import type { ClipPlayer } from "./useClipPlayer";
 
 const ICONS = {
@@ -80,9 +81,15 @@ export function AudioPlayer({ player }: { player: ClipPlayer }) {
       </div>
       <div className={styles.times}>
         <span>{shown(player.position)}</span>
-        <span role="status" className={styles.status}>
-          {words(player)}
-        </span>
+        {player.waiting ? (
+          <div className={styles.status}>
+            <Loading />
+          </div>
+        ) : (
+          <span role="status" className={styles.status}>
+            {words(player)}
+          </span>
+        )}
         <span>{shown(player.duration)}</span>
       </div>
       <div className={styles.controls}>

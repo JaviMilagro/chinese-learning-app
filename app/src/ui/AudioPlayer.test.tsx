@@ -166,3 +166,26 @@ test("switching Exam conditions off in mid-play stops the clip", async () => {
   expect(media.paused).toBe(true);
   expect(status()).toBe("Ready to play");
 });
+
+test("sound held for more of the file shows the waiting state", async () => {
+  render(<Harness plays={2} />);
+  const waits = () => {
+    media.emit("waiting", () => undefined);
+  };
+  await tap("Play clip");
+  waits();
+  expect(status()).toBe("Loading…");
+  media.emit("playing", () => undefined);
+  expect(status()).toBe("Playing… · 1×");
+  await tap("Exam");
+  await tap("Start exam playback");
+  waits();
+  expect(status()).toBe("Loading…");
+});
+
+test("a file that breaks half way says it could not be played", async () => {
+  render(<Harness plays={2} />);
+  await tap("Play clip");
+  media.fail();
+  expect(status()).toBe("Could not play · tap play to try again");
+});

@@ -220,6 +220,12 @@ test("the Vocabulary tile opens the section", async () => {
   await screen.findByRole("heading", { name: "Vocabulary" });
 });
 
+test("the Listening section has its address", async () => {
+  history.replaceState(null, "", "/listening");
+  await home();
+  await screen.findByRole("heading", { name: "Listening" });
+});
+
 test("an address a section does not have leads Home", async () => {
   history.replaceState(null, "", "/vocabulary/nothing");
   await home();

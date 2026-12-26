@@ -2,7 +2,7 @@
 
 import { act, renderHook } from "@testing-library/react";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
-import { useAudio } from "../lib/audio";
+import { onClipUnavailableOffline, useAudio } from "../lib/audio";
 import { fakeMedia } from "../lib/test-media";
 import {
   EXAM_GAP_SEC,
@@ -340,15 +340,28 @@ test("nothing starts while the app is hidden", async () => {
   expect(hook.result.current.phase).toBe("ready");
 });
 
-test("a file that breaks half way has failed, and goes on from there", async () => {
+// docs/contracts/app.md, useExamPlayback.
+test("a file that breaks half way is cut off; the next tap goes on, or fails", async () => {
+  const offline = vi.fn();
+  const forget = onClipUnavailableOffline(offline);
   const hook = exam(1);
   await start(hook);
   media.reach(3);
   media.fail();
-  expect(hook.result.current.phase).toBe("failed");
+  expect(hook.result.current.phase).toBe("interrupted");
   await start(hook);
   expect(hook.result.current).toMatchObject({ phase: "playing", heard: 3 });
+  media.fail();
+  vi.spyOn(navigator, "onLine", "get").mockReturnValue(false);
+  media.play.mockRejectedValueOnce(new DOMException("", "NotSupportedError"));
+  offline.mockClear();
+  await start(hook);
+  expect(hook.result.current.phase).toBe("failed");
+  expect(offline).toHaveBeenCalled();
+  // And from there again, once it can be had.
+  await start(hook);
   expect(media.element.currentTime).toBe(3);
+  forget();
 });
 
 test("after a change of clip a key does not play the old one", async () => {

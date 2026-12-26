@@ -74,7 +74,9 @@ export function useClipPlayer({
     examOn,
     exam,
     state,
-    failed: !locked && failed,
+    failed: !locked && (failed || audio.broken),
+    // The sound is held until more of the file arrives.
+    waiting: locked ? exam.waiting : audio.waiting,
     // A line picked and not yet played.
     picked: !locked && from !== null,
     setExam: (on: boolean) => {

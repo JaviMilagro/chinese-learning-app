@@ -67,13 +67,12 @@ export function useExamPlayback({
   question?: string | undefined;
   plays: number;
 }) {
-  const { play: start, stop, resume, state, broken, position } = useAudio();
+  const { play: start, stop, resume, state, waiting, position } = useAudio();
   const key = `${clip}|${question ?? ""}`;
   const [step, setStep] = useState(() => first(key));
   if (step.key !== key) setStep(first(key));
   else if (step.started && !step.over) {
     if (state === "ended") setStep({ ...step, over: true });
-    else if (broken && !step.broken) setStep({ ...step, broken: true });
     else if (state !== "idle" && position !== step.at)
       setStep({ ...step, at: position });
   }
@@ -226,6 +225,8 @@ export function useExamPlayback({
     // In a quiet, the play that comes next.
     play: step.over && more ? playAfter : step.play,
     plays,
+    // The sound is held until more of the file arrives.
+    waiting: phase === "playing" && waiting,
     // Seconds left of the quiet.
     quiet: phase === "quiet" ? (step.left ?? gap) : 0,
     // Seconds into the clip, or null once it has been heard through.
