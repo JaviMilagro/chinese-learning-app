@@ -11,7 +11,7 @@ Standing instructions for the agent or bot that runs the build in `docs/build-pl
 ## Loop
 
 1. Find the current phase and the next piece of work whose dependencies are merged.
-2. Start a builder as an Orca worker in its own new worktree, branched from `main`. **Two builders at a time in phase 2.** After that, up to four if the owner's Claude allowance copes. The brief names the agent's row in the plan, the specs and contracts to read, the folders it owns, and the evidence it must return.
+2. Start a builder as an Orca worker in its own new worktree, branched from `main`. As many builders at once as the work and the computer allow (the owner lifted the limit of four on 26 Dec 2026). The brief names the agent's row in the plan, the specs and contracts to read, the folders it owns, and the evidence it must return.
 3. The builder opens a pull request. Start two new reviewers that have not seen the builder's reasoning: the breaker and code quality. They only report.
 4. Send findings back to the builder. A fix is checked again by the reviewer who found the problem, never signed off by its builder or by you.
 5. Merge when the gate below is met, then update the Progress table.
