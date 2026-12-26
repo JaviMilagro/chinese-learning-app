@@ -50,18 +50,24 @@ const askForLink = () => {
   type("Email address", "test@example.com");
   click("Email me a sign-in link");
 };
+// A step, once its own effects have run: its watch on the connection starts
+// with the one that moves the focus.
+const settled = (name: string) =>
+  vi.waitFor(() => {
+    expect(document.activeElement).toBe(screen.getByRole("heading", { name }));
+  });
 const welcome = async () => {
   google.givenName = "";
   history.replaceState(null, "", "/onboarding");
   await signIn(shell.client, shell.me);
   open();
-  await heading("What should we call you?");
+  await settled("What should we call you?");
 };
 const levelStep = async (name = "Ana") => {
   await welcome();
   type("Display name", name);
   click("Continue");
-  await heading("Where are you starting?");
+  await settled("Where are you starting?");
 };
 
 test("an email link needs no Google account", async () => {
@@ -601,7 +607,7 @@ test("onboarding needs a connection and says so", async () => {
     expect(button("Continue")).toBeEnabled();
   });
   click("Continue");
-  await heading("Where are you starting?");
+  await settled("Where are you starting?");
   connection(false);
   expect(screen.getByRole("status")).toHaveTextContent("Connect to save");
   expect(button("Start learning at HSK 1")).toBeDisabled();
