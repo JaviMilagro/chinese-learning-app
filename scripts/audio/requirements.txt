@@ -1,0 +1,13 @@
+# For listening with scripts/audio_check.py, which gives the commands. CI installs only the two it
+# also has in scripts/requirements.in (opencc, pypinyin), to compare the stored transcripts.
+av==19.1.0                        # BSD-3-Clause: reads the clips
+ctranslate2==4.9.5                # MIT
+faster-whisper==1.2.1             # MIT: runs Whisper large-v3-turbo (MIT)
+funasr==1.4.30                    # MIT: runs SenseVoiceSmall (FunASR Model License 1.1)
+numpy==2.5.5                      # BSD-3-Clause
+nvidia-cublas-cu12==12.9.3.13     # NVIDIA proprietary, free to use
+nvidia-cudnn-cu12==9.29.0.40      # NVIDIA proprietary, free to use
+opencc-python-reimplemented==0.1.7  # Apache-2.0: traditional to simplified
+pypinyin==0.56.0                  # MIT
+torch==2.16.0                     # BSD-3-Clause
+torchaudio==2.11.1                # BSD-2-Clause

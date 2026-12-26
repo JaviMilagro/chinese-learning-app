@@ -1,7 +1,7 @@
 import { expect, test } from "vitest";
 import type { ReviewItem } from "../../data/functions";
 import { cards, cardsOf } from "./cards";
-import { mistakes, pickSession, practiseAddress } from "./session";
+import { mistakes, pickSession, practiseAddress, upcoming } from "./session";
 
 const now = new Date("2026-03-10T12:00:00Z");
 const item = (itemKey: string, more: Partial<ReviewItem> = {}) =>
@@ -132,6 +132,23 @@ test("a character without a rating is a mistake only if a test saved it", () => 
 test("a saved character leaves the list with its first good rating", () => {
   const rated = due("爱", 20, { source: "saved_from_test" });
   expect(mistakes(2, [rated], now)).toEqual([]);
+});
+
+test("what a test saved stays at any level until Good or Easy", () => {
+  // 安 is of HSK 3.
+  const rated = (lastRating: "again" | "hard" | "good" | "easy") =>
+    due("安", 20, { source: "saved_from_test", lastRating });
+  expect(mistakes(2, [rated("again")], now)).toEqual(["安"]);
+  expect(mistakes(2, [rated("hard")], now)).toEqual(["安"]);
+  expect(mistakes(2, [rated("good")], now)).toEqual([]);
+  expect(mistakes(2, [rated("easy")], now)).toEqual([]);
+});
+
+test("Upcoming holds only the level's characters", () => {
+  // 安 is of HSK 3.
+  const items = [due("爱", 20), due("安", 20)];
+  expect(upcoming(2, items, now)).toEqual(["爱"]);
+  expect(upcoming(3, items, now)).toEqual(["爱", "安"]);
 });
 
 test("a character with no card cannot be written and is left out", () => {

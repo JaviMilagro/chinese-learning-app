@@ -10,10 +10,10 @@
 ],
 "read_meaning_word": [
 ["地图|dìtú", "照片|zhàopiàn", "护照|hùzhào"],
-["安静|ānjìng", "干净|gānjìng", "年轻|niánqīng"],
+["安静|ānjìng", "热情|rèqíng", "年轻|niánqīng"],
 ["选择|xuǎnzé", "检查|jiǎnchá", "解决|jiějué"],
 ["邻居|línjū", "客人|kèrén", "校长|xiàozhǎng"],
-["冰箱|bīngxiāng", "电梯|diàntī", "空调|kōngtiáo"],
+["冰箱|bīngxiāng", "电梯|diàntī", "电脑|diànnǎo"],
 ["迟到|chídào", "请假|qǐngjià", "结束|jiéshù"],
 ["着急|zháojí", "满意|mǎnyì", "难过|nánguò"]
 ],
@@ -55,7 +55,7 @@
 {"id": "joint-only-then", "type": "read_connector_gap", "grammarId": "G3-091", "prompt": "只有:zhǐyǒu 多:duō 练习:liànxí ， ____ 能:néng 说:shuō 好:hǎo 汉语:Hànyǔ 。", "options": [["才", "cái", "only then"], ["就", "jiù", "then", "就 (jiù) goes with 只要 (zhǐyào), not with 只有 (zhǐyǒu)."], ["也", "yě", "also", "也 (yě) means also; 只有 (zhǐyǒu) needs “only then”."]], "explanation": "只有…才… (zhǐyǒu…cái…): only if…, then…"},
 {"id": "joint-if", "type": "read_connector_gap", "grammarId": "G3-089", "prompt": "____ 明天:míngtiān 下雨:xiàyǔ ， 我们:wǒmen 就:jiù 不:bú 去:qù 公园:gōngyuán 了:le 。", "options": [["如果", "rúguǒ", "if"], ["虽然", "suīrán", "although", "虽然 (suīrán) speaks of a fact and pairs with 但是 (dànshì), not 就 (jiù)."], ["为了", "wèile", "in order to", "为了 (wèile) gives an aim, and rain tomorrow is no aim."]], "explanation": "如果…就… (rúguǒ…jiù…): if…, then…"},
 {"id": "joint-in-order-to", "type": "read_connector_gap", "grammarId": "G3-093", "prompt": "____ 学:xué 好:hǎo 汉语:Hànyǔ ， 他:tā 每天:měi_tiān 听:tīng 中文:Zhōngwén 歌:gē 。", "options": [["为了", "wèile", "in order to"], ["因为", "yīnwèi", "because", "He has not learnt it well yet: it is his aim, not the cause, so not 因为 (yīnwèi)."], ["虽然", "suīrán", "although", "There is no contrast for 虽然 (suīrán) to set up."]], "explanation": "为了 (wèile) names the aim of what follows."},
-{"id": "joint-because", "type": "read_connector_gap", "grammarId": "G2-027", "prompt": "他:tā 今天:jīntiān 没:méi 来:lái 上课:shàngkè ， ____ 他:tā 感冒:gǎnmào 了:le 。", "options": [["因为", "yīnwèi", "because"], ["所以", "suǒyǐ", "so", "His cold is the reason, not the result, so not 所以 (suǒyǐ)."], ["虽然", "suīrán", "although", "虽然 (suīrán) would set the cold against his absence."]], "explanation": "因为 (yīnwèi) gives the reason."},
+{"id": "joint-because", "type": "read_connector_gap", "grammarId": "G2-070", "prompt": "他:tā 今天:jīntiān 没:méi 来:lái 上课:shàngkè ， ____ 他:tā 感冒:gǎnmào 了:le 。", "options": [["因为", "yīnwèi", "because"], ["所以", "suǒyǐ", "so", "His cold is the reason, not the result, so not 所以 (suǒyǐ)."], ["虽然", "suīrán", "although", "虽然 (suīrán) would set the cold against his absence."]], "explanation": "因为 (yīnwèi) gives the reason."},
 {"id": "joint-although", "type": "read_connector_gap", "grammarId": "G3-088", "prompt": "____ 外面:wàimiàn 很:hěn 冷:lěng ， 但是:dànshì 他:tā 还是:háishi 去:qù 锻炼:duànliàn 了:le 。", "options": [["虽然", "suīrán", "although"], ["如果", "rúguǒ", "if", "如果 (rúguǒ) makes a condition and does not pair with 但是 (dànshì)."], ["为了", "wèile", "in order to", "Cold weather is no aim, so not 为了 (wèile)."]], "explanation": "虽然…但是… (suīrán…dànshì…): although…, …"},
 {"id": "joint-want", "type": "read_connector_gap", "grammarId": "G3-030", "prompt": "我:wǒ 很:hěn 想:xiǎng 参加:cānjiā 比赛:bǐsài ， ____ 最近:zuìjìn 没有:méiyǒu 时间:shíjiān 。", "options": [["可是", "kěshì", "but"], ["所以", "suǒyǐ", "so", "Having no time does not follow from wanting to join, so not 所以 (suǒyǐ)."], ["如果", "rúguǒ", "if", "如果 (rúguǒ) opens a condition, and none follows here."]], "explanation": "可是 (kěshì) turns to what stands in the way."},
 {"id": "joint-first-then", "type": "read_connector_gap", "grammarId": "G3-082", "prompt": "我们:wǒmen 先:xiān 吃饭:chīfàn ， ____ 去:qù 看:kàn 电影:diànyǐng 。", "options": [["然后", "ránhòu", "then"], ["虽然", "suīrán", "although", "虽然 (suīrán) sets up a contrast; here one thing follows another."], ["如果", "rúguǒ", "if", "如果 (rúguǒ) makes a condition; 先 (xiān) asks for what comes next."]], "explanation": "先…然后… (xiān…ránhòu…): first…, then…"},
