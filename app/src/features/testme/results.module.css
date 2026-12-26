@@ -1,5 +1,9 @@
 .summary {
   composes: card from "./hub.module.css";
+}
+
+/* Over the shared card's column, whichever stylesheet comes last. */
+section.summary {
   flex-direction: row;
   flex-wrap: wrap;
   align-items: center;
