@@ -24,10 +24,10 @@ import { SectionBackground } from "../../ui/SectionBackground";
 import { FEWEST, makeRound, pulledForward, type Question } from "./quizRound";
 import styles from "./quiz.module.css";
 import { QuizResults } from "./QuizResults";
-import { useLeave } from "./useLeave";
-import { useLoaded } from "./useCards";
+import { useLeave } from "../../ui/useLeave";
+import { useLoaded, WhenRead } from "../../ui/WhenRead";
 import { wordLength } from "./wordLength";
-import { WhenRead, WithCards } from "./WithCards";
+import { WithCards, WORDS_FAILED } from "./WithCards";
 
 type Direction = "zh-en" | "en-zh";
 
@@ -301,7 +301,7 @@ export function Quiz() {
   const level = useProfile()?.hskLevel;
   const items = useReviewItems("word");
   const groups = useLoaded(synonymGroups);
-  const leave = useLeave();
+  const leave = useLeave("/vocabulary");
   const navigate = useNavigate();
   const { key } = useLocation();
   const [round, setRound] = useState<{ n: number; start: Direction }>({
@@ -314,7 +314,7 @@ export function Quiz() {
       {level && items ? (
         <WithCards key={level} level={level}>
           {(cards) => (
-            <WhenRead value={groups}>
+            <WhenRead value={groups} failure={WORDS_FAILED}>
               {(groups) => (
                 <Chosen
                   key={round.n}

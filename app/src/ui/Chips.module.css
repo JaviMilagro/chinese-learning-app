@@ -1,0 +1,34 @@
+.chips {
+  display: flex;
+  flex-shrink: 0;
+  gap: 6px;
+}
+
+.chip {
+  cursor: pointer;
+  flex-shrink: 0;
+  min-height: var(--tap);
+  min-width: var(--tap);
+  padding: 0 13px;
+  border: 1.5px solid var(--accent-line);
+  border-radius: var(--radius-control);
+  background: var(--card);
+  font-size: 12.5px;
+  font-weight: 600;
+}
+
+.chip[aria-pressed="true"] {
+  border-color: var(--action);
+  background: var(--action);
+  color: var(--card);
+}
+
+/* Windows contrast themes drop backgrounds. With the element, so that it wins
+   over the pressed look. */
+@media (forced-colors: active) {
+  button.chip[aria-pressed="true"] {
+    forced-color-adjust: none;
+    background: Highlight;
+    color: HighlightText;
+  }
+}

@@ -1,14 +1,18 @@
-// What stands in for a screen whose words have not been read.
+// What stands in for a screen whose file has not been read.
 
 import { act, render, screen } from "@testing-library/react";
 import { expect, test } from "vitest";
-import { WhenRead } from "./WithCards";
+import { WhenRead } from "./WhenRead";
 
 // docs/contracts/app.md, Routes: a part that is gone is for the app to say.
-test("words that cannot be loaded are said once", () => {
-  render(<WhenRead value="failed">{() => null}</WhenRead>);
+test("a file that cannot be loaded is said once", () => {
+  render(
+    <WhenRead value="failed" failure="The stories could not be loaded.">
+      {() => null}
+    </WhenRead>,
+  );
   expect(screen.getByRole("alert")).toHaveTextContent(
-    "The words could not be loaded.",
+    "The stories could not be loaded.",
   );
   // After a new version, the app's own message is enough.
   act(() => {

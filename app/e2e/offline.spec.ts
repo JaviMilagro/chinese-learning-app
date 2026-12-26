@@ -97,18 +97,29 @@ const assetNamed = (folder: string, start: string) => {
   return found;
 };
 
+const scripts = (folder: string) =>
+  readdirSync(join(folder, "assets")).filter((name) => name.endsWith(".js"));
+// The files of the sections' screens, one for each section.
+const sectionsOf = (folder: string) =>
+  scripts(folder).filter((name) => name.startsWith("routes-"));
+
 // A newer version: some of its files have new names, and the old ones are gone.
+// Every section's screens are among them, however many sections there are.
 function buildNewer(folder: string, ending: string) {
   cpSync(V1, folder, { recursive: true });
-  const renamed = ["index-", "hsk3-", "routes-"].map((start) => [
-    assetNamed(V1, start),
-    `${start}${ending}.js`,
-  ]);
+  const renamed = [
+    ...["index-", "hsk3-"].map((start) => [
+      assetNamed(V1, start),
+      `${start}${ending}.js`,
+    ]),
+    ...sectionsOf(V1).map((name, i) => [
+      name,
+      `routes-${ending}${String(i)}.js`,
+    ]),
+  ];
   for (const [from = "", to = ""] of renamed)
     renameSync(join(folder, "assets", from), join(folder, "assets", to));
-  const texts = readdirSync(join(folder, "assets"))
-    .filter((name) => name.endsWith(".js"))
-    .map((name) => join(folder, "assets", name));
+  const texts = scripts(folder).map((name) => join(folder, "assets", name));
   for (const file of [...texts, join(folder, "index.html")]) {
     let text = readFileSync(file, "utf8");
     for (const [from = "", to = ""] of renamed)
@@ -209,6 +220,9 @@ test("an app opened once starts with no connection", async () => {
 });
 
 test("a newer version waits, and an open tab keeps all its files", async () => {
+  // Or an old section file would pass for the newer version's.
+  expect(sectionsOf(V2)).toHaveLength(sectionsOf(V1).length);
+  expect(sectionsOf(V2).filter((n) => sectionsOf(V1).includes(n))).toEqual([]);
   const context = await open(profile());
   const tab = await context.newPage();
   await tab.goto("/");

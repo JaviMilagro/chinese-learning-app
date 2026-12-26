@@ -23,6 +23,7 @@ import { RatingPill } from "../ui/RatingPill";
 import { StatusTag } from "../ui/StatusTag";
 import { WordRow } from "../ui/WordRow";
 import { Button } from "../ui/Button";
+import { Chips } from "../ui/Chips";
 import { ConfirmDialog } from "../ui/ConfirmDialog";
 import { Disclosure } from "../ui/Disclosure";
 import { Sheet } from "../ui/Sheet";
@@ -460,6 +461,9 @@ function Colours({
 // pressed, the rows and boxes, and the answers once picked.
 function Looks({ section }: { section: Section }) {
   const [level, setLevel] = useState(2);
+  const [tab, setTab] = useState<(typeof TABS)[number]["id"]>("today");
+  const [query, setQuery] = useState("");
+  const [band, setBand] = useState<string | null>(null);
   const meanings = ["to study", "to learn something from somebody over years"];
   const options = [
     { said: "picked", chosen: true },
@@ -485,6 +489,24 @@ function Looks({ section }: { section: Section }) {
         }
       />
       <Button variant="ghost">See all</Button>
+      <SegmentedTabs label="Looks" tabs={TABS} value={tab} onChange={setTab}>
+        <SearchField
+          label="Search words"
+          placeholder="Hanzi, pinyin or English"
+          value={query}
+          onChange={setQuery}
+        />
+        <Chips
+          label="Level"
+          options={[
+            [null, "All"],
+            ["1", "HSK 1"],
+            ["2", "HSK 2"],
+          ]}
+          value={band}
+          onPick={setBand}
+        />
+      </SegmentedTabs>
       <div data-finished style={toneVariables(statusTone.mastered)}>
         <ProgressHeader
           label="LEARN · HSK 2"

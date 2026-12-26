@@ -3,7 +3,7 @@
 import type { ReviewItem } from "../../data/functions";
 import { sourceTone } from "../../lib/theme";
 import type { Card } from "../../lib/words";
-import { shownWord } from "./shownWord";
+import { shownWord } from "../../lib/shownWord";
 
 export const SOURCES = [
   {
