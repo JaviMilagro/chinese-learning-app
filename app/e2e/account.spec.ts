@@ -38,7 +38,9 @@ for (const width of [320, 390]) {
     await page.getByRole("button", { name: "Privacy details" }).click();
     const sheet = page.getByRole("dialog", { name: "What we store" });
     await expect(sheet).toBeVisible();
-    // It scrolls to its button, which closes it.
+    // It scrolls to its button, which closes it. A sheet takes no press until
+    // it could be read.
+    await page.waitForTimeout(600);
     await sheet.getByRole("button", { name: "Got it" }).click();
     await expect(sheet).toBeHidden();
   });

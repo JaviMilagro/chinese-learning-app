@@ -146,6 +146,14 @@ test("offline, neither way in is offered", async () => {
   });
 });
 
+// docs/account.md §9, decision 8: the approved line, whole, typed again here.
+test("the line under the buttons says the approved words", () => {
+  open();
+  expect(button("Privacy details").parentElement?.textContent).toBe(
+    "We keep only your name, email, HSK level and study progress. Privacy details",
+  );
+});
+
 // docs/architecture.md, Privacy.
 test("the privacy sheet says what is kept, and by whom", () => {
   open();
