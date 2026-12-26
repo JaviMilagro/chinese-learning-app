@@ -17,7 +17,7 @@ Owner: Platform writes the base (auth, errors, caps, deletion). Each feature age
    | 409 | `conflict` | The id was used for a different request |
    | 422 | `invalid` | Bad input |
    | 429 | `cap_reached` | Daily cap used; adds `resetsAt` |
-   | 503 | `provider_unavailable` | ElevenLabs or the AI model failed; safe to retry |
+   | 503 | `provider_unavailable` | ElevenLabs, the AI model or the sign-in service failed; safe to retry |
    | 500 | `internal` | Something went wrong on our side; safe to try again |
 
 3. **Safe to repeat:** ids are made on the device. Sending the same id again returns the stored result and is never charged twice.
@@ -31,7 +31,7 @@ Owner: Platform writes the base (auth, errors, caps, deletion). Each feature age
 
 | Endpoint | Router owner | Body → result |
 |---|---|---|
-| `DELETE /account` | Account | → `204`. Deletes the auth user; the database clears every learning table and the user. The sign-in provider keeps its own log of the deletion, with the email: that is a setting of the project, open until release |
+| `DELETE /account` | Account | → `204`, also for a user already deleted. Deletes the auth user; the database clears every row of that user with it. The sign-in provider keeps its own log of the deletion, with the email: that is a setting of the project, open until release |
 | `POST /writing/check` | Writing | `{ taskId, text }` → `{ usesWord, verdict, summary, pattern, grammarIds, modelSentence }`. Nothing is stored |
 | `POST /mock/results` | Mock exam | see below |
 | `POST /talk/sessions` | Talk To Me | `{ level, topicId, englishHelp }` → `{ sessionId, connection, maxSeconds }` |

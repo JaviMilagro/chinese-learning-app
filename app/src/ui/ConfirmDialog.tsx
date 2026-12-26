@@ -17,7 +17,8 @@ export function ConfirmDialog({
   onCancel,
   children,
 }: {
-  title: string;
+  // May hold a picture beside its words.
+  title: ReactNode;
   confirmLabel: string;
   danger?: boolean;
   // Until what the children ask for is given.
