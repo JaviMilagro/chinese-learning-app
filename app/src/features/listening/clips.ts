@@ -36,6 +36,9 @@ export const typesOf = (clips: readonly Clip[]) =>
     clips.some((clip) => clip.type === type),
   );
 
+export const clipById = (id: string | null) =>
+  CLIPS.find((clip) => clip.id === id);
+
 export const seconds = (clip: Clip) => clip.lines.at(-1)?.endSec ?? 0;
 
 // A clip with no row has not been completed (docs/listening.md §4.4).
