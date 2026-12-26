@@ -159,4 +159,6 @@ Built later by the first feature that needs it, inside `ui/` through an App core
 | `SectionTimer`                                     | Mock exam  | HSK Speaking          |
 | `NeuralOrb`, `ConversationFeedback`, `MicDenied`   | Talk To Me | HSK Speaking          |
 
+`useExamPlayback` tells a `phase`: `ready`, `playing`, `quiet`, `interrupted`, `failed` or `done`. A failed clip uses up no play, and a cut-off one goes on where it was. In the background the plays and the quiet wait. Its six seconds between plays are those of Listening and the Quick Quiz; the mock's gaps differ by level (`docs/test-me.md` §6), and the Mock exam builder adds the parameter in phase 5.
+
 `NeuralOrb` is needed earlier by Home, which uses a still image until Talk To Me delivers it.
