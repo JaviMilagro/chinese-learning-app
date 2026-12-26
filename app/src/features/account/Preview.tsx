@@ -136,7 +136,9 @@ function Words({
         onChange={setQuery}
       />
       <p className={styles.count} role="status">
-        {count(found.length)} of {count(words.length)} shown
+        {/* Only while something is searched for: the line above has the total. */}
+        {query.trim() !== "" &&
+          `${count(found.length)} of ${count(words.length)} shown`}
       </p>
       {found.length === 0 ? (
         <EmptyState

@@ -36,7 +36,8 @@ for (const width of [320, 390]) {
       .getByRole("dialog", { name: "HSK 4 is coming later" })
       .getByRole("link", { name: "Preview HSK 4" })
       .click();
-    await expect(page.getByText("996 of 996 shown")).toBeVisible();
+    await expect(page.getByRole("list", { name: "HSK 4 words" })).toBeVisible();
+    await expect(page.getByText(/ of 996 shown/)).toHaveCount(0);
     await scaleText(page, 2);
     await fits(page);
     await page.getByLabel("Filter HSK 4 words").fill("jingyan");

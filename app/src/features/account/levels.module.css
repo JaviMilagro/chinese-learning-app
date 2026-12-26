@@ -100,6 +100,11 @@
   margin: 0;
 }
 
+/* Takes no room until there is something to count. */
+.count:empty {
+  position: absolute;
+}
+
 .said {
   line-height: 1.5;
 }

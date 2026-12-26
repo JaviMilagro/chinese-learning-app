@@ -240,9 +240,10 @@ test("the preview is filtered by pinyin without tones, or by English", async () 
     expect(screen.getByRole("status")).toHaveTextContent("1 of 996 shown");
   });
   expect(screen.getByRole("listitem")).toHaveTextContent("经验");
+  // Nothing typed: nothing to count.
   filter("");
   await vi.waitFor(() => {
-    expect(screen.getByRole("status")).toHaveTextContent("996 of 996 shown");
+    expect(screen.getByRole("status")).toBeEmptyDOMElement();
   });
 });
 
@@ -272,10 +273,11 @@ test("with no connection a list is not asked for until there is one", async () =
   );
   expect(lists.asked).toBe(0);
   connection(true);
-  await screen.findByText("996 of 996 shown");
+  await screen.findByRole("list", { name: "HSK 4 words" }, LONG);
+  expect(screen.getByRole("status")).toBeEmptyDOMElement();
   // Once read it stays.
   connection(false);
-  expect(screen.getByText("996 of 996 shown")).toBeInTheDocument();
+  expect(screen.getByRole("list", { name: "HSK 4 words" })).toBeInTheDocument();
 });
 
 // The app ships the words of the levels with content.
@@ -365,7 +367,7 @@ test("above the top level there is nothing to preview", async () => {
 test("the profile leads to the preview and to the levels", async () => {
   await open("/profile", 2);
   expect(
-    await screen.findByRole("link", { name: "Preview HSK 3 · 1,011 words" }),
+    await screen.findByRole("link", { name: "Preview HSK 3" }),
   ).toHaveAttribute("href", "/profile/preview");
   fireEvent.click(screen.getByRole("link", { name: "Change level" }));
   await screen.findByRole("list", { name: "HSK 3.0 levels" });
