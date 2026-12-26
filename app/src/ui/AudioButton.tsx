@@ -1,5 +1,5 @@
-import { useEffect, useState } from "react";
-import { SLOW_RATE, tellIfOffline, useAudio } from "../lib/audio";
+import { useState } from "react";
+import { SLOW_RATE, useAudio } from "../lib/audio";
 import { rate } from "../lib/format";
 import styles from "./AudioButton.module.css";
 
@@ -32,14 +32,8 @@ export function AudioButton({
   // The clip that could not be played. Another one starts clean.
   const [failure, setFailure] = useState<string>();
   const failed = failure === src;
-  // The clip that was heard to start, until it is stopped: its file can still
-  // break half way, when play() has long answered.
-  const [started, setStarted] = useState<string>();
-  const cutOff = broken && started === src;
-  if (cutOff && !failed) setFailure(src);
-  useEffect(() => {
-    if (cutOff) tellIfOffline();
-  }, [cutOff]);
+  // Its file can still break half way, when play() has long answered.
+  if (broken && !failed) setFailure(src);
   const rest = slow ? `${rate(SLOW_RATE)} Slow` : "Listen";
   const words = playing ? "Playing…" : rest;
   const name = compact
@@ -47,14 +41,12 @@ export function AudioButton({
     : `${words}: ${label}`;
 
   async function toggle() {
-    setStarted(undefined);
     if (playing) {
       stop();
       return;
     }
     setFailure(undefined);
     const result = await play(src, { rate: slow ? SLOW_RATE : 1 });
-    if (result === "played") setStarted(src);
     if (result === "failed" || result === "blocked") setFailure(src);
   }
 
