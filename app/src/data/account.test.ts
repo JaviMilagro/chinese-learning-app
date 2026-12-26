@@ -19,6 +19,7 @@ import {
 import { expireSession, signIn } from "./fake-supabase";
 import { setLevel } from "./functions";
 import { currentLearner, currentView } from "./learner";
+import { openOutbox } from "./outbox";
 import { SESSION_KEY, storedUserId } from "./supabase";
 
 const shell = setUpShell("account");
@@ -572,4 +573,136 @@ test("an expired session with no connection is said to be no connection", async 
   );
   await vi.advanceTimersByTimeAsync(TIMEOUT_MS);
   await saving;
+});
+
+// Another tab has this one's outbox open too, with a counter of its own.
+test("a read of another tab that began before the name was saved", async () => {
+  await signedIn();
+  const learner = await currentLearner();
+  const other = await openOutbox(shell.me, () =>
+    Promise.resolve({ outcome: "retry" }),
+  );
+  const hold = held();
+  let began = false;
+  const reading = other.replace(async () => {
+    began = true;
+    await hold.promise;
+    return { profile: onboarded(), rows: [] };
+  });
+  await vi.waitFor(() => {
+    expect(began).toBe(true);
+  });
+  await act(() => saveName("Bea"));
+  hold.release();
+  await reading;
+  expect((await learner.outbox.snapshot()).profile).toMatchObject({
+    display_name: "Bea",
+  });
+  other.close();
+});
+
+test("a level sent while the name was saved does not undo it", async () => {
+  await signedIn();
+  const hold = held();
+  const real = fetch;
+  let read = false;
+  let saved = false;
+  vi.stubGlobal("fetch", async (input: RequestInfo, init?: RequestInit) => {
+    const request = new Request(input, init);
+    // Nothing read after the save is answered.
+    if (saved && reads(request)) return new Promise<Response>(() => undefined);
+    const answer = await real(input, init);
+    // The row read back after the level was sent, from before the rename.
+    if (!read && reads(request) && request.url.includes("profiles")) {
+      read = true;
+      const old = Response.json([{ ...onboarded(), hsk_level: 1 }]);
+      await hold.promise;
+      return old;
+    }
+    return answer;
+  });
+  await act(() => setLevel(1));
+  await vi.waitFor(() => {
+    expect(read).toBe(true);
+  });
+  await act(() => saveName("Bea"));
+  saved = true;
+  hold.release();
+  const { outbox } = await currentLearner();
+  await vi.waitFor(async () => {
+    expect(await outbox.unsent()).toEqual([]);
+  });
+  expect((await outbox.snapshot()).profile).toMatchObject({
+    display_name: "Bea",
+  });
+});
+
+test("a name saved as the learner signs out does not throw", async () => {
+  await signedIn();
+  instead(
+    (request) => request.method === "PATCH",
+    async () => {
+      (await currentLearner()).outbox.close();
+      return Response.json([{ ...onboarded(), display_name: "Bea" }]);
+    },
+  );
+  await expect(saveName("Bea")).resolves.toBeUndefined();
+});
+
+test("after a saved name the rows are read again", async () => {
+  await signedIn();
+  shell.server.items(shell.me).clear();
+  const before = shell.server.calls.filter((c) =>
+    c.path.endsWith("/review_items"),
+  ).length;
+  await act(() => saveName("Bea"));
+  await vi.waitFor(() => {
+    expect(
+      shell.server.calls.filter((c) => c.path.endsWith("/review_items")).length,
+    ).toBeGreaterThan(before);
+  });
+});
+
+test("onboarding done elsewhere shows at once", async () => {
+  await act(() => signIn(shell.client, shell.me));
+  await vi.waitFor(() => {
+    expect(currentView().profile).toBeNull();
+  });
+  const real = fetch;
+  let done = false;
+  vi.stubGlobal("fetch", async (input: RequestInfo, init?: RequestInit) => {
+    const request = new Request(input, init);
+    // The other device gets there between the name and the level.
+    if (request.url.includes("complete_onboarding")) {
+      shell.server.profiles.set(shell.me, onboarded());
+      done = true;
+    }
+    // Nothing else is read, so only what onboarding keeps can show.
+    else if (done && request.url.includes("review_items"))
+      return new Promise<Response>(() => undefined);
+    return real(input, init);
+  });
+  await act(() => completeOnboarding("Ana", 2));
+  expect(currentView().profile?.onboarded).toBe(true);
+});
+
+test("onboarding before anything could be read still shows as done", async () => {
+  instead(
+    (request) => reads(request) && request.url.includes("review_items"),
+    () => Promise.reject(new TypeError("offline")),
+  );
+  await act(() => signIn(shell.client, shell.me));
+  await act(() => completeOnboarding("Ana", 2));
+  expect(currentView().profile?.onboarded).toBe(true);
+  // The rows are still unread, and are not shown as none.
+  expect(currentView().items).toBeUndefined();
+});
+
+test("no token for the learner signed in is said to be no connection", async () => {
+  await signedIn();
+  vi.spyOn(shell.client.auth, "getSession").mockResolvedValue({
+    data: { session: null },
+    error: null,
+  });
+  await expect(saveName("Bea")).rejects.toThrow("no connection");
 });

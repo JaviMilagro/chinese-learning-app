@@ -39,7 +39,7 @@ known-first-party = ["app", "migrate", "check_project"]
 strict = true
 python_version = "3.12"
 plugins = ["pydantic.mypy"]
-files = ["app", "tests", "../supabase/tests", "../supabase/check_project.py"]
+files = ["app", "tests", "../supabase/tests", "../supabase/check_project.py", "../app/scripts/openapi.py"]
 mypy_path = "../supabase/tests:../supabase"
 
 [tool.pytest.ini_options]

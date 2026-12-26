@@ -65,8 +65,13 @@ async function start(client: Client, id: string) {
     // What the server answered a write with that is not queued: shown before
     // this resolves. What else it changed is read later, however that goes.
     async keep(profile: ProfileRow) {
-      await outbox.keep(profile);
-      await reload();
+      try {
+        await outbox.keep(profile);
+        await reload();
+      } catch (error) {
+        // Closed meanwhile, by a change of user: the server has the write.
+        if (!outbox.closed) throw error;
+      }
       quietly(reread());
     },
     refresh,

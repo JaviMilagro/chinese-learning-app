@@ -106,10 +106,12 @@ jobs:
           enable-cache: false
       - run: uv sync --locked
       # supabase/ is checked here too; the database job runs its tests.
-      - run: uv run ruff check --config pyproject.toml . ../supabase
-      - run: uv run ruff format --check --config pyproject.toml . ../supabase
+      - run: uv run ruff check --config pyproject.toml . ../supabase ../app/scripts
+      - run: uv run ruff format --check --config pyproject.toml . ../supabase ../app/scripts
       - run: uv run mypy
       - run: uv run pytest
+      # The copy of OpenAPI that the app's types are made from.
+      - run: uv run python ../app/scripts/openapi.py --check
 
   database:
     runs-on: ubuntu-24.04
