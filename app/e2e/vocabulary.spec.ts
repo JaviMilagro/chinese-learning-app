@@ -542,16 +542,12 @@ test("quiz: a double tap on Next answers nothing", async ({ page }) => {
   }
 });
 
-// Words of HSK 1, due long ago: the first ones, or those named.
-function dueRows(named: number | string[]) {
+// The first words of HSK 1, due long ago.
+function dueRows(count: number) {
   const words = JSON.parse(
     readFileSync("../data/content/words/hsk1.json", "utf8"),
   ) as { id: string }[];
-  const chosen =
-    typeof named === "number"
-      ? words.slice(0, named).map((word) => word.id)
-      : named;
-  return chosen.map((id) => ({
+  return words.slice(0, count).map(({ id }) => ({
     ...savedRow(id, 1),
     started_at: "2026-03-02T00:00:00+00:00",
     reps: 1,

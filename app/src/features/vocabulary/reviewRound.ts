@@ -106,15 +106,9 @@ export function retryOf({ queue, at }: Session) {
   return queue.slice(0, at).filter((word) => word === queue[at]).length;
 }
 
-// The words that are done: shown, and not coming back.
-export function finished({ queue, at }: Session): ReadonlySet<string> {
-  const ahead = new Set(queue.slice(at));
-  return new Set(
-    queue
-      .slice(0, at)
-      .filter((word) => !ahead.has(word))
-      .map((word) => word.item.itemKey),
-  );
+// How many words are done: shown, and not coming back.
+export function finished({ queue, at }: Session): number {
+  return new Set(queue).size - new Set(queue.slice(at)).size;
 }
 
 function current({ queue, at }: Session): ReviewWord {

@@ -72,6 +72,7 @@ test("Again brings the card back, and the summary counts it once", async () => {
   expect(screen.getByText("Retry (1/3)")).toBeInTheDocument();
   // The same word again is not one more word.
   expect(screen.getByText("1 / 1 · Retry")).toBeInTheDocument();
+  expect(screen.getByRole("progressbar")).toHaveAttribute("value", "1");
   click("Show answer");
   expect(rating("Easy")).toHaveTextContent("Tomorrow");
   fireEvent.click(rating("Easy"));

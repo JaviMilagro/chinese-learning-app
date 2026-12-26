@@ -67,7 +67,7 @@ function Round({
   // The bar counts words, not cards: a word that comes back is not one more.
   const done = finished(session);
   const total = new Set(queue).size;
-  const place = `${String(done.size + 1)} / ${String(total)}`;
+  const place = `${String(done + 1)} / ${String(total)}`;
   const rate = (rating: Rating) => {
     const next = answer(session, rating, new Date());
     if (next.update) void putReviews([next.update]);
@@ -85,25 +85,21 @@ function Round({
     );
     scrollTo(0, 0);
   };
-  // A word again starts closed.
-  const key = String(at);
-
   return (
     <>
       <ProgressHeader
         backLabel="Back to Vocabulary"
         onBack={onLeave}
         label={`${byId(level).label} REVIEW`}
-        current={done.size + 1}
+        current={done + 1}
         total={total}
         count={retry > 0 ? `${place} · Retry` : place}
       />
       {toast}
       {answered ? (
-        <Back key={key} word={current} retry={retry} />
+        <Back word={current} retry={retry} />
       ) : (
         <Front
-          key={key}
           word={current}
           retry={retry}
           onShow={() => {
