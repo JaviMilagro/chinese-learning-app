@@ -118,8 +118,10 @@ function Earlier({ level, quiz }: { level: number; quiz: QuizFile }) {
   const retests = useRetest();
   const last = useLatestResult("quiz", level);
   // A missed mock question, or one since taken out, has no quiz screen.
-  const waiting = (retests ?? []).filter((retest) =>
-    quiz.items.some((item) => item.itemId === retest.itemId),
+  const waiting = (retests ?? []).filter(
+    (retest) =>
+      retest.level === level &&
+      quiz.items.some((item) => item.itemId === retest.itemId),
   ).length;
   const label = byId(level).label;
   const score = last && percent(last.correctItems, last.totalItems);

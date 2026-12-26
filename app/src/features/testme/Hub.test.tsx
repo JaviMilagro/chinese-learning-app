@@ -3,6 +3,9 @@
 import { fireEvent, screen, within } from "@testing-library/react";
 import { expect, test, vi } from "vitest";
 import { onboarded } from "../../data/test-shell";
+import { skillLabel } from "./picks";
+import * as files from "./quizFile";
+import { quizOfLevel } from "./quizFile";
 import { open, shell } from "./testing";
 
 const button = (name: string | RegExp) => screen.findByRole("button", { name });
@@ -158,4 +161,53 @@ test("Retest counts the level's listed questions that still exist", async () => 
       screen.getByRole("link", { name: /Retest missed/ }),
     ).toHaveAccessibleName("Retest missed 2 missed HSK 1 questions");
   });
+});
+
+test("picking changes the address in place, so that Back leaves the hub", async () => {
+  await open(1);
+  const entries = history.length;
+  await click("5");
+  await click(/Listening/);
+  fireEvent.click(screen.getByRole("tab", { name: "HSK Mock" }));
+  fireEvent.click(screen.getByRole("tab", { name: "Quick Quiz" }));
+  expect(history.length).toBe(entries);
+  // The first tab is the hub's own address.
+  expect(new URLSearchParams(location.search).has("tab")).toBe(false);
+});
+
+test("HSK 3 and above call the sentence questions by their other name", () => {
+  expect(skillLabel("grammar", 2)).toBe("Sentences");
+  expect(skillLabel("grammar", 3)).toBe("Grammar & Order");
+});
+
+test("Retest counts only what was listed at the level picked", async () => {
+  const list = shell.server.retests(shell.me);
+  for (const [item_id, level] of [
+    ["hsk1-qq-order-mother", 1],
+    ["hsk1-qq-reply-time", 2],
+  ] as const)
+    list.set(item_id, {
+      item_id,
+      level,
+      added_at: "2026-03-01T00:00:00+00:00",
+    });
+  await open(1);
+  await vi.waitFor(() => {
+    expect(
+      screen.getByRole("link", { name: /Retest missed/ }),
+    ).toHaveAccessibleName("Retest missed 1 missed HSK 1 question");
+  });
+});
+
+test("with fewer questions than asked, it says how many there are", async () => {
+  const file = await quizOfLevel(1);
+  vi.spyOn(files, "quizOfLevel").mockResolvedValue({
+    stimuli: [],
+    items: (file?.items ?? []).slice(0, 3),
+  });
+  await open(1);
+  expect(
+    await screen.findByText("There are only 3 questions for these skills."),
+  ).toBeInTheDocument();
+  expect(await button("Start 3-question HSK 1 quiz")).toBeInTheDocument();
 });
