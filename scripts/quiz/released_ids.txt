@@ -355,7 +355,7 @@ hsk3-qq-heard-manager
 hsk3-qq-heard-gift-box
 hsk3-qq-heard-umbrella
 hsk3-qq-heard-bike
-hsk3-qq-heard-melon
+hsk3-qq-heard-winter
 hsk3-qq-heard-sports-day
 hsk3-qq-heard-floor
 hsk3-qq-heard-teacher-away
