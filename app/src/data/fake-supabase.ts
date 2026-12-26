@@ -125,8 +125,6 @@ export function fakeSupabase() {
     // The server holds its answer to a sign-out, or to a link, until this ends.
     logoutHeld: null as Promise<void> | null,
     linkHeld: null as Promise<void> | null,
-    // The database as it was before migration 0004: no column for `asked`.
-    before0004: false,
   };
 
   const ownIn = <T>(table: Map<string, Map<string, T>>, userId: string) => {
@@ -378,8 +376,6 @@ export function fakeSupabase() {
     // The client writes quiz results only.
     if (rows.some((row) => row.mode !== "quiz"))
       return failure("42501", "row-level security", 403);
-    if (state.before0004 && rows.some((row) => "asked" in row))
-      return failure("PGRST204", "Could not find the 'asked' column");
     const made = rows as unknown as ResultRow[];
     if (made.some((r) => !UUID.test(r.id)))
       return failure("22P02", "invalid input syntax for type uuid");

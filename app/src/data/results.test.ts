@@ -48,6 +48,10 @@ async function app() {
   return hooks;
 }
 
+const reconnect = () =>
+  act(() => {
+    dispatchEvent(new Event("online"));
+  });
 const onList = () => [...shell.server.retests(shell.me).keys()];
 const writes = () => shell.server.calls.filter((c) => c.method !== "GET");
 const sent = () =>
@@ -121,9 +125,7 @@ test("the list and a result show offline, and are sent once later", async () => 
   expect(result.current.first).toBeNull();
   expect(result.current.mock).toBeNull();
   shell.server.state.down = false;
-  act(() => {
-    dispatchEvent(new Event("online"));
-  });
+  reconnect();
   await sent();
   expect(onList()).toEqual(["hsk2-qq-new"]);
   expect([...shell.server.results(shell.me).keys()]).toEqual([id(1)]);
@@ -299,36 +301,54 @@ test("a result stored without the questions asked has none", async () => {
   expect(hook.result.current).toEqual([]);
 });
 
-// Neither is refused: the result is stored, without the questions asked.
-test.each([
-  "a write queued by the version before this one",
-  "a database without the column",
-])("a result is still stored with %s", async (since) => {
+// A write queued by the version before this one has no `asked`.
+test("a result queued without the questions asked is still sent", async () => {
   const { result } = await app();
-  if (since.startsWith("a write")) {
-    // Queued as that version queued it: saveQuizResult would name the field.
-    const row: Partial<ResultRow> = toResultRow(quiz(1));
-    delete row.asked;
-    // While it waits, too, it has none.
-    shell.server.state.down = true;
-    const { outbox } = await currentLearner();
-    await act(() =>
-      outbox.add({ fn: "save_quiz_result", args: { p_result: row }, at: "" }),
-    );
-    await waitFor(() => {
-      expect(result.current.latest).toMatchObject({ id: id(1), asked: null });
-    });
-    shell.server.state.down = false;
-  } else {
-    shell.server.state.before0004 = true;
-    await act(() => saveQuizResult(quiz(1)));
-  }
-  await sent();
-  expect([...shell.server.results(shell.me).keys()]).toEqual([id(1)]);
+  // As that version queued it: saveQuizResult would name the field.
+  const row: Partial<ResultRow> = toResultRow(quiz(1));
+  delete row.asked;
+  // While it waits, too, it has none.
+  shell.server.state.down = true;
+  const { outbox } = await currentLearner();
+  await act(() =>
+    outbox.add({ fn: "save_quiz_result", args: { p_result: row }, at: "" }),
+  );
   await waitFor(() => {
     expect(result.current.latest).toMatchObject({ id: id(1), asked: null });
   });
+  shell.server.state.down = false;
+  reconnect();
+  await sent();
+  expect([...shell.server.results(shell.me).keys()]).toEqual([id(1)]);
   expect(result.current.refused).toEqual([]);
+});
+
+test("a database without the column keeps a result waiting until it has it", async () => {
+  const { result } = await app();
+  const database = fetch;
+  let without = true;
+  let refused = 0;
+  vi.stubGlobal("fetch", (input: RequestInfo, init?: RequestInit) => {
+    if (!without || init?.method !== "POST") return database(input, init);
+    refused++;
+    // PostgREST's answer for a column the table does not have.
+    return Promise.resolve(
+      Response.json({ code: "PGRST204" }, { status: 400 }),
+    );
+  });
+  await act(() => saveQuizResult(quiz(1)));
+  await waitFor(() => {
+    expect(refused).toBe(1);
+  });
+  const { outbox } = await currentLearner();
+  expect(await outbox.unsent()).toHaveLength(1);
+  expect(result.current.refused).toEqual([]);
+  without = false;
+  reconnect();
+  await sent();
+  expect(shell.server.results(shell.me).get(id(1))?.asked).toEqual(
+    quiz(1).asked,
+  );
 });
 
 // A stored quiz saved again, offline, is not newer than those stored after it,
@@ -371,4 +391,27 @@ test("a clear the server refuses is reported as the saved list", async () => {
   await waitFor(() => {
     expect(result.current.refused.map((r) => r.change)).toEqual(["saved"]);
   });
+});
+
+test("what was asked is not known before the results are read", async () => {
+  shell.server.state.down = true;
+  shell.server.profiles.set(shell.me, onboarded());
+  await signIn(shell.client, shell.me);
+  const asked = renderHook(() => useAskedItems(2));
+  await currentLearner();
+  expect(asked.result.current).toBeUndefined();
+});
+
+// A column named that an older database lacks would fail the whole read.
+test("results are read without naming their columns", async () => {
+  const database = fetch;
+  const named: (string | null)[] = [];
+  vi.stubGlobal("fetch", (input: RequestInfo, init?: RequestInit) => {
+    const url = new URL(input instanceof Request ? input.url : input);
+    if (url.pathname.endsWith("/test_results"))
+      named.push(url.searchParams.get("select"));
+    return database(input, init);
+  });
+  await app();
+  expect(new Set(named)).toEqual(new Set(["*"]));
 });

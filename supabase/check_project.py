@@ -39,6 +39,12 @@ JOB = re.search(
     r"cron\.schedule\('[^']+', '([^']+)', '([^']+)'\)",
     (HERE / "migrations/0002_purge_talks_hourly.sql").read_text(encoding="utf-8"),
 )
+# The files of step 2 that came after the first.
+FILES = {
+    "second": "0002_purge_talks_hourly.sql",
+    "third": "0003_review_overwrite.sql",
+    "fourth": "0004_quiz_asked.sql",
+}
 RUN_AGAIN = "run the four files of step 2 again in a new project, or report this"
 LEFT_USERS = "delete the users whose email starts with check- in Authentication > Users"
 
@@ -78,10 +84,19 @@ def why(error: Exception) -> str:
         if status in (401, 403) and not code.startswith("42"):
             return "the project refused a key: copy both keys again (README, step 4)"
         if code in ("PGRST202", "PGRST205"):
-            return "the tables are not all there: run both files of step 2"
+            return "the tables are not all there: run the four files of step 2"
         code = code if re.fullmatch(r"[A-Za-z0-9_]{1,12}", code) else ""
         return f"the project answered {status} {code}".rstrip()
     return f"something unexpected went wrong ({type(error).__name__}): report this line"
+
+
+def run_files(numbers: list[str]) -> str:
+    """Says which files of the README's step 2 to run."""
+    files = [f"supabase/migrations/{FILES[number]}" for number in numbers]
+    if len(numbers) == 1:
+        return f"run only the {numbers[0]} file of step 2, {files[0]}"
+    names = f"{', '.join(numbers[:-1])} and {numbers[-1]}"
+    return f"run the {names} files of step 2, {', '.join(files[:-1])} and {files[-1]}"
 
 
 class Check:
@@ -129,27 +144,20 @@ class Check:
         expect(not others, f"switch these sign-ins off: {', '.join(others)}")
 
     def access_rules(self, found: set[str]) -> None:
-        missing = set(RULES) - found
-        second_only = missing and all(line.startswith("function purge_job()") for line in missing)
-        if second_only and not found - set(RULES):
-            raise Failed("run only the second file of step 2, supabase/migrations/0002_purge_talks_hourly.sql")
-        changed = missing | (found - set(RULES))
-        # The fourth file only adds these, so before it nothing else differs.
-        fourth = {line for line in missing if line.startswith('constraint on test_results "test_results_asked')}
-        if fourth and fourth == changed:
-            raise Failed("run only the fourth file of step 2, supabase/migrations/0004_quiz_asked.sql")
-        missing, changed = missing - fourth, changed - fourth
+        missing, extra = set(RULES) - found, found - set(RULES)
+        changed = missing | extra
+        # What the project lacks, or has otherwise, before each file after the first has run: the second adds a
+        # function, the third replaces one, the fourth adds two constraints.
         third = {line for line in changed if line.startswith("function put_reviews(")}
-        # A project with only the first file lacks the second and third.
-        second = changed - third
-        if third and second and second <= missing and all(line.startswith("function purge_job()") for line in second):
-            raise Failed(
-                "run the second and third files of step 2, supabase/migrations/0002_purge_talks_hourly.sql and "
-                "supabase/migrations/0003_review_overwrite.sql"
-            )
-        # The third file replaces one function, so before it only that line differs.
-        if missing and third == changed:
-            raise Failed("run only the third file of step 2, supabase/migrations/0003_review_overwrite.sql")
+        lacking = {
+            "second": {line for line in missing if line.startswith("function purge_job()")},
+            "third": third if third & missing else set(),
+            "fourth": {line for line in missing if line.startswith('constraint on test_results "test_results_asked')},
+        }
+        behind = [number for number, lines in lacking.items() if lines]
+        # Only when those files explain every difference.
+        if behind and set().union(*lacking.values()) == changed:
+            raise Failed(run_files(behind))
         lines = [f"not there: {line}" for line in sorted(missing)]
         lines += [f"not expected: {line}" for line in sorted(found - set(RULES))]
         # Only the name of each thing: what is said about it can quote whatever someone typed into a rule.

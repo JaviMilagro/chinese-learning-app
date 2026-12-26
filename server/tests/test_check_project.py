@@ -358,7 +358,7 @@ def test_a_missing_function_means_step_2(project: Project, tmp_path: Path, capsy
     project.handle = handle  # type: ignore[method-assign]
     assert run(project, tmp_path) == 1
     out = output(capsys, project)
-    assert "run both files of step 2" in out and "make two test users" not in out
+    assert "run the four files of step 2" in out and "make two test users" not in out
 
 
 def test_only_the_second_file_missing(project: Project, tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
@@ -369,7 +369,7 @@ def test_only_the_second_file_missing(project: Project, tmp_path: Path, capsys: 
         project.admin("alter function cron.kept() set schema public; alter function public.kept() rename to purge_job")
     out = output(capsys, project)
     assert "run only the second file of step 2" in out
-    assert "run both files" not in out and "FAILED: 1" in out
+    assert "run the four files" not in out and "FAILED: 1" in out
 
 
 def test_only_the_third_file_missing(project: Project, tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
@@ -413,6 +413,45 @@ def test_only_the_fourth_file_missing(project: Project, tmp_path: Path, capsys: 
         project.admin(fourth)
     out = output(capsys, project)
     assert "run only the fourth file of step 2" in out and "FAILED: 1" in out
+
+
+def before(project: Project, number: str) -> tuple[str, str]:
+    """What takes the project back to before a file of step 2, and what undoes that."""
+    sql = (check_project.HERE / f"migrations/{check_project.FILES[number]}").read_text(encoding="utf-8")
+    if number == "second":
+        away = "alter function public.purge_job() rename to kept; alter function public.kept() set schema cron"
+        back = "alter function cron.kept() set schema public; alter function public.kept() rename to purge_job"
+        return away, back
+    if number == "fourth":
+        return "alter table public.test_results drop column asked", sql
+    first = (check_project.HERE / "migrations/0001_init.sql").read_text(encoding="utf-8")
+    old = first[first.index("create function public.put_reviews(") :]
+    return old[: old.index("end $$;") + 7].replace("create function", "create or replace function"), sql
+
+
+@pytest.mark.parametrize(
+    "numbers, said",
+    [
+        ("second fourth", "run the second and fourth files of step 2"),
+        ("third fourth", "run the third and fourth files of step 2"),
+        ("second third fourth", "run the second, third and fourth files of step 2"),
+    ],
+)
+def test_every_missing_file_is_named(
+    project: Project, tmp_path: Path, capsys: pytest.CaptureFixture[str], numbers: str, said: str
+) -> None:
+    changes = [before(project, number) for number in numbers.split()]
+    for away, _ in changes:
+        project.admin(away)
+    try:
+        assert run(project, tmp_path) == 1
+    finally:
+        for _, back in changes:
+            project.admin(back)
+    out = output(capsys, project)
+    assert said in out and "FAILED: 1" in out
+    for number in numbers.split():
+        assert check_project.FILES[number] in out
 
 
 def test_a_refusal_by_the_database_is_not_a_wrong_key(
