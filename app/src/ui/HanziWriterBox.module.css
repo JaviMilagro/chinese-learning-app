@@ -68,3 +68,9 @@
 .box:has(:focus-visible) + .keys {
   visibility: visible;
 }
+
+/* A finger comes down on the box, never on one of its paths: a redraw takes
+   the path away, and with it the end of the touch. */
+.target svg * {
+  pointer-events: none;
+}

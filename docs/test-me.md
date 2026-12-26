@@ -173,6 +173,12 @@ Picks travel across Design Canvas screens via the shared `writeSession` / `readS
 
 ---
 
+### 4.2 Quick Quiz Results
+
+The screen after the last question, and the hub's **Last quiz**: the level above the title, the score in a ring, how many questions were right, whether that reaches the level's pass line (nothing is said of a level with none), the score of each skill behind **By skill**, and each missed question with its skill and one-line explanation. A missed question is named by its word or character; a word-order question by the sentence in the right order, with its pinyin; any other by its right option. The time taken is not stored, so it is not shown. A missed question that is no longer in the content still counts, and one line says how many are no longer available; the score by skill is then left out.
+
+---
+
 ## 5. Data Model, Grammar Tracking (T2), Review Routing (T3) & Level Check (T4)
 
 To support shared audio/reading passages (2–4 questions per stimulus) and shared A–F matching banks (5 items sharing 6 pictures/replies/words with 1 spare), exam content separates **Stimuli** from **Items**.
@@ -289,7 +295,7 @@ Before any Quick Quiz or HSK Mock item for level `N` (`1..7`) is accepted into t
 
 ### 5.6 Quick Quiz Question Types
 
-A question has one of two layouts, one at a time, with no shared A–F bank: an optional recording or short passage, a prompt and three options; or word tiles to tap in order. A recording hangs from a stimulus (`audio`, played once, replayable at will), and the question after it may be printed in `prompt.hanzi` (`listen_text_choice`). Each type below is quiz only, has no `examChip` and takes the exam part nearest to it. `level`, pinyin and ids follow the rules above.
+A question has one of three layouts, one at a time, with no shared A–F bank: an optional recording or short passage, a prompt and three options; or word tiles to tap in order; or, for `write_char_pinyin` (§3.2 type 13), a sentence with a gap and its pinyin, answered by handwriting or keyboard. A recording hangs from a stimulus (`audio`, played once, replayable at will), and the question after it may be printed in `prompt.hanzi` (`listen_text_choice`). Each type below is quiz only, has no `examChip` and takes the exam part nearest to it. So does `listen_q_reply` at HSK 2, whose exam has no such question (Listening 3). `level`, pinyin and ids follow the rules above.
 
 | Type | Skill | Shows | Rule (checked by `scripts/items_check.py`) |
 | :--- | :--- | :--- | :--- |

@@ -1,5 +1,6 @@
 // One question, then its explanation (docs/test-me.md §5.2, §5.6).
 
+import { useEffect, useRef, useState } from "react";
 import type { MockStimulus, TestItem } from "../../lib/content-types";
 import { audioUrl } from "../../lib/audio";
 import { answerTone, toneVariables } from "../../lib/theme";
@@ -7,6 +8,7 @@ import { AudioButton } from "../../ui/AudioButton";
 import { Button } from "../../ui/Button";
 import { useScreenHeading } from "../../ui/focus";
 import { QuizOption } from "../../ui/QuizOption";
+import { Order } from "./Order";
 import { isRight, type Answer } from "./quizRound";
 import styles from "./quiz.module.css";
 import { Sentence } from "./Sentence";
@@ -21,6 +23,7 @@ const INSTRUCTIONS: Partial<Record<TestItem["type"], string>> = {
   read_star_mcq: "Read, then answer",
   listen_q_reply: "Listen, then pick the reply",
   listen_text_choice: "Listen, then answer",
+  order_words: "Put the words in order",
 };
 
 function Options({
@@ -118,13 +121,25 @@ export function Question({
   onNext: () => void;
 }) {
   const heading = useScreenHeading("Quick Quiz");
+  const [placed, setPlaced] = useState<readonly number[]>(() =>
+    typeof answer === "object" && answer ? answer : [],
+  );
   const answered = answer !== undefined;
+  // "Check word order" goes once pressed, and takes the focus with it. Only
+  // then is the focus moved: a browser that does not focus a tapped button, as
+  // Safari, would scroll an ordinary question off the screen.
+  const checked = useRef(false);
+  const onward = useRef<HTMLButtonElement>(null);
+  useEffect(() => {
+    if (answered && checked.current) onward.current?.focus();
+  }, [answered]);
   const audio = stimulus?.audio;
   const clip = audio?.path ? audioUrl(audio.path) : null;
   const passage = stimulus?.passage;
   const { prompt, showPinyin, type } = item;
   const pinyin = showPinyin === "all" || answered;
   const right = item.options.find((o) => o.key === item.answer.correctKey);
+  const tiles = prompt.tiles;
   const reading = item.review.transcriptPinyin;
   return (
     <>
@@ -166,11 +181,33 @@ export function Question({
           </div>
         )}
       </section>
-      <Options item={item} answer={answer} onAnswer={onAnswer} />
+      {tiles ? (
+        <Order
+          item={item}
+          placed={placed}
+          onPlace={setPlaced}
+          answer={answer}
+        />
+      ) : (
+        <Options item={item} answer={answer} onAnswer={onAnswer} />
+      )}
       {answered && <Explanation item={item} answer={answer} />}
       <div className={styles.foot}>
+        {tiles && !answered && (
+          <Button
+            disabled={placed.length < tiles.length}
+            onClick={(clicks) => {
+              if (clicks >= 2) return;
+              checked.current = true;
+              onAnswer(placed);
+            }}
+          >
+            Check word order
+          </Button>
+        )}
         {answered ? (
           <Button
+            ref={onward}
             onClick={(clicks) => {
               // The second click of a double tap would skip what comes next.
               if (clicks < 2) onNext();

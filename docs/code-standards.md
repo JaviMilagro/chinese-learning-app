@@ -44,9 +44,9 @@ The prototypes already imply these components. Build each one once, before the s
 | `SegmentedTabs` | Listening, Vocabulary, WritingSummary, TestMe, TestMeWritingFeedback, TalkToMe (English help, settings sheet) |
 | `SearchField` | WritingChoose, Vocabulary, ProfilePreview |
 | `EmptyState` | WritingChoose, WritingReview, Vocabulary, ProfilePreview |
-| `AudioButton` (normal and slow, using `useAudio`; a pill with words, or `compact`, the round one of a list row, or `small`, beside a sentence or an answer; never `compact` and `small`) | WritingTrace, WritingRecall, Vocabulary, VocabularyLearn, VocabularyReview, ListeningQuiz, ListeningReview, TalkToMeLive, TalkToMeFeedback |
+| `AudioButton` (normal and slow, using `useAudio`; a pill with words, or `compact`, the round one of a list row, or `small`, beside a sentence or an answer; never `compact` and `small`; `Clips` is the normal and slow pair) | WritingTrace, WritingRecall, Vocabulary, VocabularyLearn, VocabularyReview, ListeningQuiz, ListeningReview, TalkToMeLive, TalkToMeFeedback |
 | `AudioPlayer` (segments, play/pause, speed, replay line) | ListeningPlayer, ListeningQuiz (mini), TestMeListen |
-| `WordRow` (hanzi, pinyin, meaning, optional `badge`, `tags` under the meaning, trailing slot; with `onOpen` the meaning is cut to one line, without it whole; `tinted`: a pale section fill without a shadow, for the list after a session) | Vocabulary, VocabularySummary, ProfilePreview, TalkToMeFeedback, WritingReview, WritingSummary, OnboardingLevel |
+| `WordRow` (hanzi, pinyin, meaning, optional `badge`, `tags` under the meaning, trailing slot; with `onOpen` the meaning is cut to one line, without it whole; `tinted`: a pale section fill without a shadow, for the list after a session) | Vocabulary, VocabularySummary, ProfilePreview, TalkToMeFeedback, WritingReview, OnboardingLevel |
 | `RatingBar`, `RatingPill` | VocabularyReview, VocabularySummary, WritingSummary, WritingReview |
 | `StatusTag` / `StatusDot` | WritingChoose, Vocabulary |
 | `MiZiGrid` (米字格) | Writing, WritingTrace, WritingRecall, WritingReview, WritingSummary |
@@ -138,7 +138,9 @@ Imports point one way:
 
 | Job | Steps |
 |---|---|
-| `web` | `npm ci` → `types:check` → `typecheck` → `lint` → `format:check` → `test` → `knip` → `jscpd` → `build` → `e2e` |
+| `checks` | `npm ci` → `types:check` → `typecheck` → `lint` → `format:check` → `test` → `knip` → `jscpd` → `build` |
+| `browser` | In three parts side by side: `npm ci` → the cached Chromium → one third of `e2e` |
+| `web` | The required check for the two above: green only when `checks` and every part of `browser` succeeded |
 | `server` | `ruff check` → `ruff format --check` → `mypy` → `pytest` |
 | `data` | `pytest scripts/tests` → `python scripts/build_hsk.py` → content export and validators → `git status --porcelain data` is empty |
 | `database` | Apply the migrations to an empty Postgres → run the schema test (RLS, unlocks, caps, deletion) |

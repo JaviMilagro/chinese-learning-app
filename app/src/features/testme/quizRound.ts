@@ -9,8 +9,9 @@ import type { Skill } from "./picks";
 // sure", which counts as missed.
 export type Answer = string | readonly number[] | null;
 
-// A type with no options has no screen yet.
-export const canAsk = (item: TestItem) => item.options.length > 0;
+// A type with neither has no screen yet.
+export const canAsk = (item: TestItem) =>
+  item.options.length > 0 || item.prompt.tiles !== undefined;
 
 // `size` questions, or all there are: spread evenly over the skills, those the
 // learner has not had first, each word once, in a mixed order.
@@ -47,7 +48,7 @@ export function chooseQuestions(
 }
 
 // The words of the tiles, in the order given.
-const sentenceOf = (item: TestItem, order: readonly number[]) =>
+export const sentenceOf = (item: TestItem, order: readonly number[]) =>
   order.map((i) => item.prompt.tiles?.[i]?.hanzi ?? "");
 
 export function isRight(item: TestItem, answer: Answer): boolean {

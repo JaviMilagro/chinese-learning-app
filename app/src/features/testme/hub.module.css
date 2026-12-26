@@ -29,7 +29,8 @@ section.card {
 
 /* In the card's icon tile. */
 .score {
-  padding: 0 5px;
+  /* "100%" still fits the tile's usual width, so the titles stay in line. */
+  padding: 0 2px;
   font-size: 13px;
   font-weight: 600;
   white-space: nowrap;
