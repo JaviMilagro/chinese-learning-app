@@ -305,7 +305,10 @@ test("the retest card opens the level's retest", async () => {
   await open(1);
   expect(
     await screen.findByRole("link", { name: /Retest missed/ }),
-  ).toHaveAttribute("href", "/test/retest?level=1");
+  ).toHaveAttribute(
+    "href",
+    "/test/quiz?level=1&retest=1&q=hsk1-qq-order-mother",
+  );
 });
 
 test("only the ticked skills' questions are counted", async () => {

@@ -9,7 +9,7 @@ import {
   useNavigate,
   useSearchParams,
 } from "react-router";
-import { saveQuizResult, useProfile } from "../../data/functions";
+import { clearRetest, saveQuizResult, useProfile } from "../../data/functions";
 import { prefetchClips } from "../../lib/audio";
 import type { QuizFile, TestItem } from "../../lib/content-types";
 import { byId, selectable } from "../../lib/levels";
@@ -37,10 +37,13 @@ function Round({
   level,
   file,
   questions,
+  retest,
 }: {
   level: number;
   file: QuizFile;
   questions: readonly TestItem[];
+  // A retest stores no result, and a right answer takes a question off the list.
+  retest: boolean;
 }) {
   const leave = useLeave("/test");
   const navigate = useNavigate();
@@ -76,6 +79,7 @@ function Round({
     return (
       <Results
         level={level}
+        quiz={file}
         total={questions.length}
         correct={questions.length - missed.length}
         missed={missed}
@@ -85,24 +89,25 @@ function Round({
     );
   const last = at === questions.length - 1;
   const finish = () => {
-    void saveQuizResult({
-      id: progress.id,
-      level,
-      totalItems: questions.length,
-      correctItems: questions.length - missed.length,
-      missed: missed.map((question) => {
-        const answer = answers[questions.indexOf(question)] ?? null;
-        return {
-          itemId: question.itemId,
-          answer:
-            answer === null || typeof answer === "string"
-              ? answer
-              : sentenceOf(question, answer).join(""),
-        };
-      }),
-      skills: skillsIn(questions),
-      asked: questions.map((question) => question.itemId),
-    });
+    if (!retest)
+      void saveQuizResult({
+        id: progress.id,
+        level,
+        totalItems: questions.length,
+        correctItems: questions.length - missed.length,
+        missed: missed.map((question) => {
+          const answer = answers[questions.indexOf(question)] ?? null;
+          return {
+            itemId: question.itemId,
+            answer:
+              answer === null || typeof answer === "string"
+                ? answer
+                : sentenceOf(question, answer).join(""),
+          };
+        }),
+        skills: skillsIn(questions),
+        asked: questions.map((question) => question.itemId),
+      });
   };
   return (
     <>
@@ -119,6 +124,7 @@ function Round({
         stimulus={file.stimuli.find((s) => s.stimulusId === item.stimulusId)}
         answer={answers[at]}
         onAnswer={(answer) => {
+          if (retest && isRight(item, answer)) void clearRetest(item.itemId);
           keep({ answers: [...answers, answer] });
         }}
         next={last ? "See results" : "Next question"}
@@ -142,7 +148,14 @@ function Named({ level, file }: { level: number; file: QuizFile }) {
     );
     return found.every((item) => item !== undefined) ? found : [];
   }, [file, ids]);
-  return <Round level={level} file={file} questions={questions} />;
+  return (
+    <Round
+      level={level}
+      file={file}
+      questions={questions}
+      retest={params.get("retest") === "1"}
+    />
+  );
 }
 
 export function Quiz() {

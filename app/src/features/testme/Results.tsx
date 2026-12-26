@@ -1,14 +1,19 @@
 // What a finished quiz came to (docs/test-me.md §4, §5.4).
 
-import type { TestItem } from "../../lib/content-types";
+import { useNavigate } from "react-router";
+import { useRetest } from "../../data/functions";
+import type { QuizFile, TestItem } from "../../lib/content-types";
 import { passRule, plural } from "../../lib/format";
 import { byId } from "../../lib/levels";
 import { scoreTone, toneVariables } from "../../lib/theme";
 import { Button } from "../../ui/Button";
 import { Disclosure } from "../../ui/Disclosure";
+import { RouteButton } from "../../ui/RouteButton";
 import { ScreenHeader } from "../../ui/ScreenHeader";
-import { headwordOf } from "./headword";
+import { retestAddress } from "./addresses";
+import { headwordOf, useRouting } from "./missed";
 import { skillLabel, skillsIn } from "./picks";
+import { RETEST_AT_ONCE, waiting } from "./retest";
 import styles from "./results.module.css";
 import { percent } from "./score";
 
@@ -60,10 +65,15 @@ function Missed({
   level: number;
   missed: readonly TestItem[];
 }) {
+  const { sent, send } = useRouting();
+  const left = missed.filter((item) => !sent(item));
   return (
     <>
       <div className={styles.listHead}>
         <h2>Items missed · {missed.length}</h2>
+        <span>
+          {missed.length - left.length} of {missed.length} saved
+        </span>
       </div>
       <ul className={styles.list}>
         {missed.map((item) => {
@@ -80,16 +90,32 @@ function Missed({
                 )}
               </p>
               <p>{item.review.oneLineExplanation}</p>
+              <RouteButton
+                dest={item.review.destination}
+                sent={sent(item)}
+                what={word || pinyin}
+                onSend={() => void send([item])}
+              />
             </li>
           );
         })}
       </ul>
+      <Button
+        variant="secondary"
+        disabled={left.length === 0}
+        onClick={(clicks) => {
+          if (clicks < 2) void send(left);
+        }}
+      >
+        {left.length > 0 ? "Save all missed items" : "All missed items saved ✓"}
+      </Button>
     </>
   );
 }
 
 export function Results({
   level,
+  quiz,
   total,
   correct,
   missed,
@@ -97,6 +123,7 @@ export function Results({
   onDone,
 }: {
   level: number;
+  quiz: QuizFile;
   total: number;
   correct: number;
   missed: readonly TestItem[];
@@ -105,6 +132,12 @@ export function Results({
   // Out of the quiz, to the hub.
   onDone: () => void;
 }) {
+  const navigate = useNavigate();
+  const retests = useRetest();
+  const again = waiting(
+    (retests ?? []).filter((retest) => retest.level === level),
+    quiz,
+  );
   const { exam, label } = byId(level);
   const score = percent(correct, total);
   const line = exam.passRatio === null ? null : percent(exam.passRatio, 1);
@@ -136,6 +169,21 @@ export function Results({
       {asked && <BySkill level={level} asked={asked} missed={missed} />}
       {missed.length > 0 && <Missed level={level} missed={missed} />}
       <div className={styles.foot}>
+        {again.length > 0 && (
+          <Button
+            variant="neutral"
+            onClick={(clicks) => {
+              // In this screen's place, so that leaving it leads to the hub.
+              if (clicks < 2)
+                void navigate(
+                  retestAddress(level, again.slice(0, RETEST_AT_ONCE)),
+                  { replace: true },
+                );
+            }}
+          >
+            Retest missed
+          </Button>
+        )}
         <Button
           onClick={(clicks) => {
             if (clicks < 2) onDone();

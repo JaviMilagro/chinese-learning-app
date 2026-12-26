@@ -22,7 +22,7 @@ function Stored({ level, quiz }: { level: number; quiz: QuizFile }) {
   return (
     <Results
       level={level}
-
+      quiz={quiz}
       total={last.totalItems}
       correct={last.correctItems}
       missed={found(last.missed.map(({ itemId }) => itemId))}

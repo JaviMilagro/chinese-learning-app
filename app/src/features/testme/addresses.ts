@@ -6,5 +6,8 @@ const quiz = (params: Record<string, string>) =>
 export const quizAddress = (level: number, ids: readonly string[]) =>
   quiz({ level: String(level), q: ids.join(",") });
 
+export const retestAddress = (level: number, ids: readonly string[]) =>
+  quiz({ level: String(level), retest: "1", q: ids.join(",") });
+
 export const resultsAddress = (level: number) =>
   `/test/quiz/results?level=${String(level)}`;
