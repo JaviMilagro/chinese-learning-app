@@ -1,10 +1,11 @@
 // What the tests of the Writing screens share. Used by tests only.
 
-import { render } from "@testing-library/react";
+import { fireEvent, render } from "@testing-library/react";
 import { BrowserRouter, useRoutes } from "react-router";
 import { signIn } from "../../data/fake-supabase";
 import { onboarded, setUpShell } from "../../data/test-shell";
 import { writingRoutes } from "./routes";
+import { button } from "../../lib/test-media";
 
 export const shell = setUpShell("writing");
 
@@ -62,3 +63,11 @@ export function store(
     due_at: started ? due : null,
   });
 }
+
+export { button };
+export const click = (name: string | RegExp) => {
+  fireEvent.click(button(name));
+};
+// What the address says of `name`.
+export const param = (name: string) =>
+  new URLSearchParams(window.location.search).get(name);

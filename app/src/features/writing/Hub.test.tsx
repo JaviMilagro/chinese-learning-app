@@ -2,12 +2,8 @@
 
 import { fireEvent, screen } from "@testing-library/react";
 import { expect, test } from "vitest";
-import { open, shell, store } from "./testing";
+import { button, click, open, shell, store } from "./testing";
 
-const button = (name: string | RegExp) => screen.getByRole("button", { name });
-const click = (name: string | RegExp) => {
-  fireEvent.click(button(name));
-};
 const chars = () => new URLSearchParams(window.location.search).get("chars");
 const ready = () => screen.findByRole("heading", { name: "Quick handwriting" });
 
