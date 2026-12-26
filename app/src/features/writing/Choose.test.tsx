@@ -5,15 +5,9 @@ import { expect, test } from "vitest";
 import groups from "../../../../data/content/characters/groups.json";
 import { standInForDialog } from "../../ui/test-dialog";
 import { cards, cardsOf } from "./cards";
-import { open, shell, store } from "./testing";
+import { button, click, open, param, shell, store } from "./testing";
 
 standInForDialog();
-const button = (name: string | RegExp) => screen.getByRole("button", { name });
-const click = (name: string | RegExp) => {
-  fireEvent.click(button(name));
-};
-const param = (name: string) =>
-  new URLSearchParams(window.location.search).get(name);
 const PAST = "2026-03-02T00:00:00+00:00";
 const LATER = "2999-03-02T00:00:00+00:00";
 const tile = (char: string) => button(new RegExp(`^${char} `));

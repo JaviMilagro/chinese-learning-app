@@ -18,6 +18,7 @@ import { useNow } from "../../ui/useNow";
 import choose from "./choose.module.css";
 import { cardsOf } from "./cards";
 import styles from "./hub.module.css";
+import { tasksOf } from "./sentenceTasks";
 import { mistakes, pickSession, practiseAddress, SIZES } from "./session";
 
 // docs/writing.md §7: the character each level shows.
@@ -30,6 +31,12 @@ function pool(level: number): string {
   const added = String(byId(level).handwritingCharacters);
   return `${all} handwriting characters (${added} new at ${byId(level).label})`;
 }
+
+const Pencil = () => (
+  <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+    <path d="M4 20h4L19 9l-4-4L4 16zM13 7l4 4" />
+  </svg>
+);
 
 function Cards({ level }: { level: number }) {
   const items = useReviewItems("character");
@@ -78,6 +85,18 @@ function Cards({ level }: { level: number }) {
       <Link to="/writing/choose" className={choose.link}>
         Choose characters, radicals &amp; look-alikes
       </Link>
+      {tasksOf(level).length > 0 && (
+        <CardLink
+          to="/writing/sentences"
+          icon={<Pencil />}
+          title="Sentences"
+          text={
+            level < 3
+              ? "Optional practice: the exam asks for sentences from HSK 3"
+              : "Write one sentence about a picture"
+          }
+        />
+      )}
       <CardLink
         to="/writing/review"
         icon={<Replay />}

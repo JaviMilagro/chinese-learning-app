@@ -375,3 +375,30 @@ test("choose characters: the three marks differ in shape", async ({
   expect(mastered).toMatchObject({ filled: true, round: false });
   expect(mastered.transform).not.toBe(none);
 });
+
+for (const width of [320, 390]) {
+  test(`sentence practice at ${String(width)} px with doubled text fits`, async ({
+    context,
+    page,
+  }) => {
+    await signedIn(context);
+    await page.setViewportSize({ width, height: 700 });
+    await page.goto("/writing/sentences");
+    const box = page.getByRole("textbox", { name: "Your sentence" });
+    await expect(box).toBeVisible();
+    // The picture is served by the app.
+    const picture = page.locator("img");
+    await expect
+      .poll(() => picture.evaluate((e: HTMLImageElement) => e.naturalWidth))
+      .toBeGreaterThan(0);
+    await box.fill("我们一起喝茶。");
+    await page.evaluate(() => document.fonts.ready);
+    await doubleText(page);
+    expect(await fits(page)).toBe(true);
+    await page
+      .getByRole("button", { name: "Compare with a model sentence" })
+      .click();
+    await expect(page.getByText("One way to say it")).toBeVisible();
+    expect(await fits(page)).toBe(true);
+  });
+}
