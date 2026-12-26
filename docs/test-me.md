@@ -173,6 +173,12 @@ Picks travel across Design Canvas screens via the shared `writeSession` / `readS
 
 ---
 
+### 4.2 Quick Quiz Results
+
+The screen after the last question, and the hub's **Last quiz**: the level above the title, the score in a ring, how many questions were right, whether that reaches the level's pass line (nothing is said of a level with none), the score of each skill behind **By skill**, and each missed question with its skill and one-line explanation. A missed question is named by its word or character; a word-order question by the sentence in the right order, with its pinyin; any other by its right option. The time taken is not stored, so it is not shown. A missed question that is no longer in the content still counts, and one line says how many are no longer available; the score by skill is then left out.
+
+---
+
 ## 5. Data Model, Grammar Tracking (T2), Review Routing (T3) & Level Check (T4)
 
 To support shared audio/reading passages (2–4 questions per stimulus) and shared A–F matching banks (5 items sharing 6 pictures/replies/words with 1 spare), exam content separates **Stimuli** from **Items**.

@@ -6,10 +6,13 @@ export function ScreenHeader({
   label,
   title,
   documentTitle = title,
+  labelLang = "zh-CN",
   ...row
 }: HeaderProps & {
-  // The section's name in Chinese with its pinyin, above the title.
+  // Above the title: the section's name in Chinese with its pinyin, or another
+  // line with its language named.
   label?: string;
+  labelLang?: string;
   title: string;
   // The page's name, where the title alone would not say which page it is.
   documentTitle?: string;
@@ -19,7 +22,7 @@ export function ScreenHeader({
   return (
     <HeaderRow {...row}>
       {label && (
-        <span lang="zh-CN" className={styles.label}>
+        <span lang={labelLang} className={styles.label}>
           {label}
         </span>
       )}
