@@ -342,3 +342,41 @@ test("a Quiz starts in Exam conditions and hears the question", async () => {
   await act(() => vi.advanceTimersByTimeAsync(EXAM_QUESTION_LEAD_SEC * 1000));
   expect(media.played).toEqual(["c.mp4", "q.mp4"]);
 });
+
+test("Exam conditions forget how far practice got", async () => {
+  render(<Harness plays={1} />);
+  await tap("Play clip");
+  media.reach(4);
+  await tap("Pause clip");
+  await tap("Exam");
+  await tap("Start exam playback");
+  media.end();
+  expect(shown()).toBe("0:09");
+});
+
+test("another question of a Quiz forgets what was done on the last", async () => {
+  vi.useFakeTimers();
+  const quiz = (question: string) => (
+    <Harness plays={1} question={question} examFirst />
+  );
+  const hear = async () => {
+    await tap("Start exam playback");
+    media.end();
+    await act(() => vi.advanceTimersByTimeAsync(EXAM_QUESTION_LEAD_SEC * 1000));
+    media.end();
+  };
+  const { rerender } = render(quiz("q1.mp4"));
+  await hear();
+  await tap("Play clip");
+  media.reach(4);
+  await tap("Pause clip");
+  refuseNext();
+  await tap(/^Line: /);
+  await tap(/^Line 3 of 3/);
+  rerender(quiz("q2.mp4"));
+  await hear();
+  expect(shown()).toBe("0:09");
+  expect(status()).not.toMatch(/Could not|^Line/);
+  await tap("Play clip");
+  expect(media.element.currentTime).toBe(0);
+});

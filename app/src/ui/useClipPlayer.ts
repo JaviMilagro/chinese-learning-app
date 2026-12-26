@@ -71,6 +71,14 @@ export function useClipPlayer({
   if (!locked && reached !== null && reached !== kept) setKept(reached);
   // A picked line is done with once the element plays, whoever started it.
   if (from !== null && audio.state === "playing") setFrom(null);
+  // Another question starts over, as its exam does. Last, so that it wins.
+  const [about, setAbout] = useState(question);
+  if (about !== question) {
+    setAbout(question);
+    setFrom(null);
+    setKept(null);
+    setFailed(false);
+  }
   const state: AudioState = locked ? "idle" : audio.state;
   const position = Math.min(
     duration,
