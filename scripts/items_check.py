@@ -539,6 +539,9 @@ def _item(check: Checker, item: Any, stimuli: Any, lv: int, length: str, prefix:
     if mode == "quick_quiz":
         offered = ", ".join(SKILLS[lv])
         check.need(skill in SKILLS[lv], f"skill is {skill}: a quiz item has one of {offered}")
+        # docs/test-me.md §5.3: the grammar point is what progress is counted on
+        named = skill != "grammar" or item["grammarId"] is not None
+        check.need(named, "a grammar question names its grammarId")
     else:
         check.need(skill is None, "a mock item has no skill: it is for quizzes")
     if kind.skill and mode == "quick_quiz":
