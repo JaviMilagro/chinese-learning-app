@@ -4,13 +4,12 @@ import { useEffect } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router";
 import { setLevel, useProfile, useReviewItems } from "../../data/functions";
 import { prefetchClips, SLOW_RATE } from "../../lib/audio";
-import { duration, lockHint, plural, rate } from "../../lib/format";
+import { duration, plural, rate } from "../../lib/format";
 import { byId } from "../../lib/levels";
-import { ChevronRight } from "../../ui/Chevron";
-import { useMessage } from "../../ui/focus";
-import { LevelPicker } from "../../ui/LevelPicker";
+import { statusTone } from "../../lib/theme";
+import { CardLink } from "../../ui/CardLink";
+import { HubHeader } from "../../ui/HubHeader";
 import { Loading } from "../../ui/Loading";
-import { ScreenHeader } from "../../ui/ScreenHeader";
 import { SectionBackground } from "../../ui/SectionBackground";
 import { SegmentedTabs } from "../../ui/SegmentedTabs";
 import { StatusTag } from "../../ui/StatusTag";
@@ -83,33 +82,28 @@ function ReviewCard({
   waiting: readonly Clip[];
 }) {
   const [first] = waiting;
-  if (!first)
-    return (
-      <div className={styles.review} data-review>
-        <span className={styles.done}>
-          <Check />
-        </span>
-        <span className={styles.titles}>
-          <strong>All caught up</strong>{" "}
-          <span>No {byId(level).label} clips are due</span>
-        </span>
-      </div>
-    );
-  return (
-    <Link to={clipAddress(first.id)} className={styles.review} data-review>
-      <span className={styles.again}>
-        <Replay />
-      </span>
-      <span className={styles.titles}>
-        <strong>Clips to review</strong>{" "}
-        <span>
-          {waiting.length === 1
-            ? first.titleEn
-            : `${plural(waiting.length, "clip")} · next: ${first.titleEn}`}
-        </span>
-      </span>
-      <ChevronRight />
-    </Link>
+  return first ? (
+    <CardLink
+      data-review
+      className={styles.review}
+      to={clipAddress(first.id)}
+      icon={<Replay />}
+      tone={statusTone.mistake}
+      title="Clips to review"
+      text={
+        waiting.length === 1
+          ? first.titleEn
+          : `${plural(waiting.length, "clip")} · next: ${first.titleEn}`
+      }
+    />
+  ) : (
+    <CardLink
+      data-review
+      className={styles.review}
+      icon={<Check />}
+      title="All caught up"
+      text={`No ${byId(level).label} clips are due`}
+    />
   );
 }
 
@@ -185,38 +179,23 @@ export function Hub() {
   const profile = useProfile();
   const navigate = useNavigate();
   const [, setParams] = useSearchParams();
-  const [notice, say] = useMessage();
   const level = profile?.hskLevel;
-  const highest = profile?.highestUnlockedLevel;
   return (
     <SectionBackground section="listening" hub>
-      <ScreenHeader
-        backLabel="Back to Home"
+      <HubHeader
+        label="听力 · tīnglì"
+        title="Listening"
+        level={level}
+        highestUnlockedLevel={profile?.highestUnlockedLevel}
         onBack={() => {
           void navigate("/");
         }}
-        label="听力 · tīnglì"
-        title="Listening"
-        trailing={
-          level &&
-          highest && (
-            <LevelPicker
-              highestUnlockedLevel={highest}
-              value={level}
-              onChange={(next) => {
-                say(null);
-                // The filter may name a type the new level does not have.
-                setParams({}, { replace: true });
-                void setLevel(next);
-              }}
-              onLocked={(locked) => {
-                say(lockHint(locked, highest));
-              }}
-            />
-          )
-        }
+        onLevel={(next) => {
+          // The filter may name a type the new level does not have.
+          setParams({}, { replace: true });
+          void setLevel(next);
+        }}
       />
-      {notice}
       {/* The guard sends away anyone without a level. */}
       {level ? <Clips level={level} /> : <Loading />}
     </SectionBackground>

@@ -4,11 +4,8 @@ import { useRef } from "react";
 import { useLocation, useNavigate, useSearchParams } from "react-router";
 import { setLevel, useProfile, useReviewItems } from "../../data/functions";
 import { CONTENT_MAX_LEVEL } from "../../lib/config";
-import { lockHint } from "../../lib/format";
-import { useMessage } from "../../ui/focus";
-import { LevelPicker } from "../../ui/LevelPicker";
+import { HubHeader } from "../../ui/HubHeader";
 import { Loading } from "../../ui/Loading";
-import { ScreenHeader } from "../../ui/ScreenHeader";
 import { SegmentedTabs } from "../../ui/SegmentedTabs";
 import { SectionBackground } from "../../ui/SectionBackground";
 import { Browse } from "./Browse";
@@ -40,9 +37,7 @@ export function Hub() {
       setParams(browsed.current, { replace: true });
     else show(next);
   };
-  const [notice, say] = useMessage();
   const level = profile?.hskLevel;
-  const highest = profile?.highestUnlockedLevel;
   const tabs = [
     { id: "today", label: "Today" },
     {
@@ -55,35 +50,22 @@ export function Hub() {
 
   return (
     <SectionBackground section="vocabulary">
-      <ScreenHeader
-        backLabel="Back to Home"
+      <HubHeader
+        label="词汇 · cíhuì"
+        title="Vocabulary"
+        level={level}
+        highestUnlockedLevel={profile?.highestUnlockedLevel}
         onBack={() => {
           forgetRow(key);
           void navigate("/");
         }}
-        label="词汇 · cíhuì"
-        title="Vocabulary"
-        trailing={
-          level &&
-          highest && (
-            <LevelPicker
-              highestUnlockedLevel={highest}
-              value={level}
-              onChange={(next) => {
-                say(null);
-                // The filters named the old level's words and topics.
-                browsed.current = "";
-                show(tab);
-                void setLevel(next);
-              }}
-              onLocked={(locked) => {
-                say(lockHint(locked, highest));
-              }}
-            />
-          )
-        }
+        onLevel={(next) => {
+          // The filters named the old level's words and topics.
+          browsed.current = "";
+          show(tab);
+          void setLevel(next);
+        }}
       />
-      {notice}
       {/* The guard sends away anyone without a level. */}
       {level ? (
         // Not the bare number: useMessage keys its notice by one.
