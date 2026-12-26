@@ -239,3 +239,13 @@ test("a change of level clears the message about a locked one", async () => {
   click("HSK 1");
   expect(screen.queryByRole("alert")).toBeNull();
 });
+
+// Where the browser cannot tell whether the foot is stuck, ui/Dock draws its
+// fill for what the screen says is long.
+test("the foot is told when the grid is long", async () => {
+  await at();
+  const long = () => document.querySelector("[data-long]");
+  expect(long()).not.toBeNull();
+  type("爱");
+  expect(long()).toBeNull();
+});

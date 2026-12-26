@@ -5,6 +5,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useNavigate, useSearchParams } from "react-router";
 import {
+  setLevel,
   useProfile,
   useReviewItems,
   type ReviewItem,
@@ -12,21 +13,20 @@ import {
 import type { CharacterCard } from "../../lib/content-types";
 import { plural } from "../../lib/format";
 import { byId } from "../../lib/levels";
-import { matches, ranking } from "../../lib/pinyin";
+import { search, type SearchableWord } from "../../lib/pinyin";
 import { status, type Status } from "../../lib/srs";
 import { statusTone, toneVariables } from "../../lib/theme";
 import { Button } from "../../ui/Button";
+import { Dock } from "../../ui/Dock";
 import { EmptyState } from "../../ui/EmptyState";
+import { HubHeader } from "../../ui/HubHeader";
 import { Loading } from "../../ui/Loading";
-import { ScreenHeader } from "../../ui/ScreenHeader";
 import { SearchField } from "../../ui/SearchField";
 import { SectionBackground } from "../../ui/SectionBackground";
 import { useNow } from "../../ui/useNow";
-import { cardsOf } from "./cards";
+import { cards, cardsOf } from "./cards";
 import styles from "./choose.module.css";
-import dock from "./dock.module.css";
 import { mistakes, practiseAddress } from "./session";
-import { useLevelPicker } from "./useLevelPicker";
 
 // The statuses a tile marks with a dot.
 const DOTS = ["mistake", "due", "mastered"] as const;
@@ -45,8 +45,15 @@ const due = (state: Status) => state === "due" || state === "mistake";
 type Tile = {
   card: CharacterCard;
   state: Status;
-  search: { word: string; pinyin: string; meanings: string[] };
 };
+
+// Made once: the search keeps what it reads of each.
+const SEARCHABLE = new Map<string, SearchableWord>(
+  cards.map(({ char, pinyin, meaning }) => [
+    char,
+    { word: char, pinyin, meanings: [meaning] },
+  ]),
+);
 
 // What the address keeps of the screen.
 type View = Record<string, string>;
@@ -140,7 +147,7 @@ function Picker({
   if (items === undefined) return <Loading />;
 
   const query = view.q ?? "";
-  const search = (value: string) => {
+  const type = (value: string) => {
     change(() => ({ q: value }));
   };
 
@@ -158,11 +165,6 @@ function Picker({
         : item
           ? status(item, now)
           : "new",
-      search: {
-        word: card.char,
-        pinyin: card.pinyin,
-        meanings: [card.meaning],
-      },
     };
   });
   const tiles = new Map(pool.map((tile) => [tile.card.char, tile]));
@@ -202,10 +204,10 @@ function Picker({
   const waiting = pool
     .filter(({ card, state }) => due(state) && !chosen.has(card.char))
     .map(({ card }) => card.char);
-  const rank = ranking(query);
-  const found = pool
-    .filter((one) => matches(query, one.search))
-    .toSorted((a, b) => rank(a.search) - rank(b.search));
+  const found = search(
+    pool.flatMap(({ card }) => SEARCHABLE.get(card.char) ?? []),
+    query,
+  ).map(({ word }) => word);
   const label = byId(level).label;
   const sample = pool[0]?.card;
 
@@ -217,7 +219,7 @@ function Picker({
             label="Search characters"
             placeholder="Hanzi, pinyin or meaning"
             value={query}
-            onChange={search}
+            onChange={type}
           />
         </div>
         {waiting.length > 0 && (
@@ -239,11 +241,7 @@ function Picker({
           practice.
         </p>
       )}
-      {found.length > 0 && (
-        <div className={styles.grid}>
-          {found.map(({ card }) => tile(card.char))}
-        </div>
-      )}
+      {found.length > 0 && <div className={styles.grid}>{found.map(tile)}</div>}
       {found.length === 0 && sample && (
         <EmptyState
           title="No characters found"
@@ -251,7 +249,7 @@ function Picker({
             <Button
               variant="secondary"
               onClick={() => {
-                search("");
+                type("");
                 tools.current?.querySelector("input")?.focus();
               }}
             >
@@ -264,54 +262,61 @@ function Picker({
         </EmptyState>
       )}
 
-      <div className={dock.dock}>
-        {picked.length > 0 && (
+      <Dock long={found.length > 9}>
+        <div className={styles.actions}>
+          {picked.length > 0 && (
+            <Button
+              variant="neutral"
+              onClick={() => {
+                pick(() => []);
+                start.current?.focus();
+              }}
+            >
+              Clear
+            </Button>
+          )}
           <Button
-            variant="neutral"
+            ref={start}
+            unavailable={picked.length === 0}
             onClick={() => {
-              pick(() => []);
-              start.current?.focus();
+              if (picked.length === 0 || left.current) return;
+              left.current = true;
+              void navigate(practiseAddress(picked));
             }}
           >
-            Clear
+            {picked.length === 0
+              ? "Select at least 1 character"
+              : `Practise ${plural(picked.length, "character")}`}
           </Button>
-        )}
-        <Button
-          ref={start}
-          unavailable={picked.length === 0}
-          onClick={() => {
-            if (picked.length === 0 || left.current) return;
-            left.current = true;
-            void navigate(practiseAddress(picked));
-          }}
-        >
-          {picked.length === 0
-            ? "Select at least 1 character"
-            : `Practise ${plural(picked.length, "character")}`}
-        </Button>
-      </div>
+        </div>
+      </Dock>
     </>
   );
 }
 
 export function Choose() {
   const navigate = useNavigate();
+  const profile = useProfile();
   const { view, change, reset } = useView();
-  // Another level starts afresh, as a new visit would.
-  const { level, picker, notice } = useLevelPicker(useProfile(), reset);
+  const level = profile?.hskLevel;
 
   return (
     <SectionBackground section="writing">
-      <ScreenHeader
+      <HubHeader
+        label="写作 · xiězuò"
+        title="Choose characters"
+        level={level}
+        highestUnlockedLevel={profile?.highestUnlockedLevel}
         backLabel="Back to Writing"
         onBack={() => {
           void navigate("/writing");
         }}
-        label="写作 · xiězuò"
-        title="Choose characters"
-        trailing={picker}
+        onLevel={(next) => {
+          // Another level starts afresh, as a new visit would.
+          reset();
+          void setLevel(next);
+        }}
       />
-      {notice}
       {level ? (
         <Picker level={level} view={view} change={change} />
       ) : (

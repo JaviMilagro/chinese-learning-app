@@ -139,6 +139,20 @@
   }
 }
 
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.actions > button {
+  flex: 1 1 5em;
+}
+
+.actions > button:last-child {
+  flex: 4 1 12em;
+}
+
 /* A tile reached by keyboard comes to rest above the dock. */
 @media (min-height: 37.5em) {
   .tile {
