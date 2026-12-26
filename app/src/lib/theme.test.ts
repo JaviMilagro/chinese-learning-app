@@ -74,6 +74,7 @@ test("the theme is written as custom properties", () => {
     "--danger-pale": "#F0D4D6",
     "--danger-pale-text": "#9E252C",
     "--grid": colors.grid,
+    "--guide": colors.guide,
     "--radius-small": "8px",
     "--radius-control": "12px",
     "--radius-medium": "16px",
