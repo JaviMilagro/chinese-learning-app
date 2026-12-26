@@ -28,9 +28,8 @@ test("an answer that rests on several lines quotes them all", () => {
 
 test("a mark in one line quotes the marked words and their pinyin", () => {
   const question = { ...questionOf(2), evidenceLineIds: [2] };
-  const [from = 0, to = 0] = question.evidenceRange ?? [];
   expect(evidenceOf(office, question)).toEqual({
-    zh: office.lines[1]?.zh.slice(from, to),
-    pinyin: question.evidenceQuotePy,
+    zh: "忘在会议室里了",
+    pinyin: "Wàng zài huìyìshì lǐ le",
   });
 });
