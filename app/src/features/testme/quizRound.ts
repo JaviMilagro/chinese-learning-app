@@ -2,6 +2,7 @@
 // §5.6).
 
 import type { TestItem } from "../../lib/content-types";
+import { shuffled } from "../../lib/shuffle";
 import type { Skill } from "./picks";
 
 // An option's letter, or the order the tiles were tapped in. Null is "I'm not
@@ -12,14 +13,8 @@ export type Answer = string | readonly number[] | null;
 export const canAsk = (item: TestItem) =>
   item.options.length > 0 || item.prompt.tiles !== undefined;
 
-const shuffled = <T>(items: readonly T[], random: () => number) =>
-  items
-    .map((item) => ({ item, at: random() }))
-    .sort((a, b) => a.at - b.at)
-    .map(({ item }) => item);
-
 // `size` questions, or all there are: spread evenly over the skills, those the
-// learner has not had first, in a mixed order.
+// learner has not had first, each word once, in a mixed order.
 export function chooseQuestions(
   items: readonly TestItem[],
   skills: readonly Skill[],
@@ -34,11 +29,20 @@ export function chooseQuestions(
     ).sort((a, b) => Number(had.has(a.itemId)) - Number(had.has(b.itemId))),
   );
   const chosen: TestItem[] = [];
+  const words = new Set<string>();
   // One from each skill in turn, so that no two skills differ by more than one.
   while (chosen.length < size && waiting.some((queue) => queue.length > 0))
     for (const queue of waiting) {
-      const next = chosen.length < size ? queue.shift() : undefined;
-      if (next) chosen.push(next);
+      if (chosen.length === size) break;
+      // A word's first explanation would give away a second question on it,
+      // so another word goes first while the skill has one.
+      const fresh = queue.findIndex(
+        (item) => !words.has(item.review.vocabWordId ?? ""),
+      );
+      const [next] = queue.splice(Math.max(fresh, 0), 1);
+      if (!next) continue;
+      chosen.push(next);
+      if (next.review.vocabWordId) words.add(next.review.vocabWordId);
     }
   return shuffled(chosen, random);
 }
