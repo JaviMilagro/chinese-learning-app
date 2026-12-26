@@ -30,20 +30,33 @@ const build = (key: string) => {
     });
 };
 
-// The fonts are under OFL 1.1: its text goes with them (docs/code-standards.md
-// §4 rule 8 names each dependency's licence).
-test("the build carries the licence of every font it serves", () => {
+const licences = (name: string) => {
   const { plugins } = build("")() as {
     plugins: { name?: string; generateBundle?: unknown }[];
   };
-  const found = plugins.find((plugin) => plugin.name === "font-licences");
+  const found = plugins.find((plugin) => plugin.name === name);
   const emitted: { fileName: string; source: string }[] = [];
   (found?.generateBundle as (this: unknown) => void).call({
     emitFile: (file: (typeof emitted)[number]) => emitted.push(file),
   });
+  return emitted;
+};
+
+// The fonts are under OFL 1.1: its text goes with them (docs/code-standards.md
+// §4 rule 8 names each dependency's licence).
+test("the build carries the licence of every font it serves", () => {
+  const emitted = licences("font-licences");
   expect(emitted).toHaveLength(4);
   for (const { source } of emitted)
     expect(source).toContain("SIL OPEN FONT LICENSE Version 1.1");
+});
+
+// MIT: the notice goes with every copy.
+test("the build carries Hanzi Writer's licence", () => {
+  const [emitted] = licences("library-licences");
+  expect(emitted?.fileName).toBe("licenses/hanzi-writer.txt");
+  expect(emitted?.source).toContain("Permission is hereby granted");
+  expect(emitted?.source).toContain("David Chanin");
 });
 
 // docs/architecture.md: no secret is ever in the app.
