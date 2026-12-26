@@ -313,7 +313,8 @@ test("the summary lists what each character came to", async () => {
   expect(box.mode).toBe("trace");
 });
 
-const summaryReady = () => screen.findByRole("heading", { name: "Nice work!" });
+const summaryReady = () =>
+  screen.findByRole("heading", { name: /^(Nice work!|Round complete)$/ });
 
 // A character as the history entry keeps it once rated.
 const kept = (rating: string, days = 4) => {
@@ -446,7 +447,7 @@ test("a second click of a double click does not practise again", async () => {
   click("I don’t remember");
   click("Finish session");
   fireEvent.click(button("Practise 1 tricky character"), { detail: 2 });
-  expect(screen.getByRole("heading", { name: "Nice work!" })).toBeVisible();
+  expect(screen.getByRole("heading", { name: "Round complete" })).toBeVisible();
 });
 
 test.each(["-3", "abc"])("a place that is none is the start: %s", async (n) => {
@@ -550,6 +551,7 @@ test.each([
     ["0 mistakes · 0 auto-hints", "0 mistakes · from memory"],
     "Easy — clean trace and perfect recall · returns in 4 days",
     ["1 / 1", "0"],
+    "Nice work!",
   ],
   [
     "a peek at the stroke order",
@@ -564,6 +566,7 @@ test.each([
     ["0 mistakes · stroke order peek", "0 mistakes · from memory"],
     "Good — clean recall, Trace needed help · returns in 2 days",
     ["1 / 1", "1"],
+    "Nice work!",
   ],
   [
     "the answer revealed",
@@ -575,15 +578,21 @@ test.each([
     ["0 mistakes · 0 auto-hints", "Tapped “I don’t remember”"],
     "Again — answer revealed, returns tomorrow in Review mistakes",
     ["0 / 1", "0"],
+    "Round complete",
   ],
 ])(
   "the summary's words: %s",
-  async (_, trace, end, line, phases, note, [clean, hints]) => {
+  async (_, trace, end, line, phases, note, [clean, hints], title) => {
     await at("爱");
     trace();
     recall();
     end();
     click("Finish session");
+    expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent(title);
+    // Only a missed character's closed row says where it is now.
+    expect(
+      screen.queryByRole("button", { name: /In Review mistakes/ }) !== null,
+    ).toBe(title === "Round complete");
     expect(screen.getByText("Clean recall").parentElement).toHaveTextContent(
       clean ?? "",
     );

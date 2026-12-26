@@ -92,6 +92,9 @@ function Row({ char, rating, dueAt, seen, now }: Rated & { now: Date }) {
       <span className={styles.words}>
         {card?.pinyin} · {card?.meaning}
         <span className={styles.compact}>{compact(seen)}</span>
+        {isMistake(rating) && (
+          <span className={styles.compact}>In Review mistakes</span>
+        )}
       </span>
       <RatingPill rating={rating} days={daysUntil(dueAt, now)} />
     </span>
@@ -159,7 +162,7 @@ export function Summary({
       />
       <div className={styles.about}>
         <h1 ref={heading} tabIndex={-1} className={styles.title}>
-          Nice work!
+          {clean.length ? "Nice work!" : "Round complete"}
         </h1>
         <p>
           {capitalize(characters)} · {byId(level).label}

@@ -150,6 +150,8 @@ div.about {
   flex-wrap: wrap;
   align-items: center;
   gap: 6px 12px;
+  /* The box it stands in grows with it, and keeps this room. */
+  padding: 10px 0;
   text-align: left;
 }
 
