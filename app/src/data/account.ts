@@ -107,12 +107,11 @@ export function useAuthUser() {
   return user;
 }
 
-// What a write to the learner's own rows needs, for the writes that are not
-// queued.
-async function connected() {
+// The token of the learner signed in, for a request that is not queued. It
+// throws "no connection" when theirs cannot be had now.
+export async function learnerToken() {
   const client = currentClient();
   const userId = currentUserId();
-  const learner = await currentLearner();
   // An expired session is renewed first, which takes long with no connection.
   const token = userId === null ? null : await within(tokenFor(client, userId));
   if (userId === null || token === null)
@@ -121,7 +120,15 @@ async function connected() {
         ? "no connection"
         : "nobody is signed in",
     );
-  return { client, userId, learner, as: bearer(token) };
+  return { client, userId, token };
+}
+
+// What a write to the learner's own rows needs, for the writes that are not
+// queued.
+async function connected() {
+  const learner = currentLearner();
+  const { client, userId, token } = await learnerToken();
+  return { client, userId, learner: await learner, as: bearer(token) };
 }
 
 const limit = () => AbortSignal.timeout(TIMEOUT_MS);
@@ -259,6 +266,9 @@ const CHANGES = {
   set_level: "level",
   put_reviews: "practice",
   save_items: "saved",
+  add_retests: "saved",
+  clear_retest: "saved",
+  save_quiz_result: "practice",
 } as const satisfies Record<QueuedFn, string>;
 
 export function useRefused() {
