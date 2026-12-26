@@ -30,6 +30,8 @@ import { extname, join } from "node:path";
 import { writeServiceWorker } from "../sw/build";
 import { builtApp } from "./built";
 import { signedIn } from "./learner";
+import { write } from "./pen";
+import { keepReviews } from "./reviews";
 
 // An install on a loaded machine can take longer than a poll waits.
 const SLOW = { timeout: 20_000 };
@@ -45,7 +47,9 @@ const TYPES: Record<string, string> = {
   ".css": "text/css",
   ".woff2": "font/woff2",
   ".txt": "text/plain",
+  ".html": "text/html",
   ".mp4": "video/mp4",
+  ".webp": "image/webp",
 };
 
 const work = mkdtempSync(join(tmpdir(), "offline-"));
@@ -252,6 +256,18 @@ test("the build carries the strokes' licence, and says what was changed", () => 
   expect(notice).toContain("hanzi-writer-data 2.0.1");
   expect(notice).toContain("/licenses/strokes-ARPHICPL.txt");
   expect(notice).toMatch(/Changed on \d{4}-\d{2}-\d{2}: /);
+});
+
+test("the build carries the notices of the packages in its code", () => {
+  const notices = readFileSync(join(V1, "licenses/packages.html"), "utf8");
+  for (const name of [
+    "react",
+    "react-dom",
+    "@supabase/supabase-js",
+    "hanzi-writer",
+    "tslib",
+  ])
+    expect(notices).toMatch(new RegExp(`<h2>${name} \\d`));
 });
 
 test("a newer version waits, and an open tab keeps all its files", async () => {
@@ -1020,5 +1036,116 @@ test("what overrides a shared card holds after every later stylesheet", async ()
   const known = page.getByRole("button", { name: /^Already know/ });
   for (let i = 0; i < 5; i++) await known.click();
   expect(await gaps("New words learned")).toEqual(["8px"]);
+  await context.close();
+});
+
+// Traces `char` in the session that is open, and goes on to write it from
+// memory.
+async function traced(page: Page, char: string) {
+  await write(page, char);
+  await page.getByRole("button", { name: "Now from memory" }).click();
+}
+
+async function finish(page: Page, title: string) {
+  await page.getByRole("button", { name: "Finish session" }).click();
+  await expect(page.getByRole("heading", { name: title })).toBeVisible();
+  // As a learner leaves, so that what was written is shown with no restart.
+  // The header's Back has the same name and comes first.
+  await page.getByRole("button", { name: "Back to Writing" }).last().click();
+}
+
+// From the launcher: chooses `char`, misses it from memory, and practises it
+// again from Review mistakes, where this time it is written.
+async function missAndReview(page: Page, char: string) {
+  await page.getByRole("link", { name: /^Choose characters/ }).click();
+  await page.getByRole("button", { name: new RegExp(`^${char} `) }).click();
+  await page.getByRole("button", { name: "Practise 1 character" }).click();
+  await traced(page, char);
+  await page.getByRole("button", { name: "I don’t remember" }).click();
+  await finish(page, "Round complete");
+  await expect(page.getByText("1 to review")).toBeVisible();
+  await page.getByRole("link", { name: /Review mistakes/ }).click();
+  await expect(
+    page.getByRole("button", { name: new RegExp(`^${char} `) }),
+  ).toBeVisible();
+  await page.getByRole("button", { name: "Practise 1 mistake" }).click();
+  await traced(page, char);
+  await write(page, char);
+  await finish(page, "Nice work!");
+  await page.getByRole("link", { name: /Review mistakes/ }).click();
+  await expect(page.getByText("No mistakes to review")).toBeVisible();
+  await page.getByRole("button", { name: "Back to Writing" }).click();
+}
+
+// Both tasks of HSK 2, pictures and all.
+async function sentences(page: Page) {
+  await page.getByRole("link", { name: /^Sentences/ }).click();
+  for (const step of ["Next", "Finish"]) {
+    await expect
+      .poll(() =>
+        page.locator("img").evaluate((e: HTMLImageElement) => e.naturalWidth),
+      )
+      .toBeGreaterThan(0);
+    await page.getByRole("textbox").fill("我们一起学习。");
+    await page
+      .getByRole("button", { name: "Compare with a model sentence" })
+      .click();
+    await page.getByRole("button", { name: step }).click();
+  }
+  await expect(page.getByText("You wrote 2 sentences.")).toBeVisible();
+  await page.getByRole("button", { name: "Back to Writing" }).last().click();
+}
+
+// docs/writing.md §4 (Choose, Trace, Recall, Review mistakes, Sentences) and
+// §9 (Offline).
+test("Writing from start to end, with a connection and without one", async () => {
+  const context = await open(profile());
+  const server = await keepReviews(context);
+  const page = await context.newPage();
+  await page.goto("/writing");
+  await stored(page);
+  await page.reload();
+
+  // Each review the app sends, in order.
+  const sent = () =>
+    server.sent.map(
+      (row) => `${String(row.item_key)} ${String(row.last_rating)}`,
+    );
+  // A character written cleanly after a miss, and when it comes back.
+  const learned = (char: string) => {
+    const row = server.rows.get(`character ${char}`);
+    expect(row).toMatchObject({
+      last_rating: "easy",
+      reps: 1,
+      interval_days: 4,
+      lapses: 0,
+    });
+    const days =
+      (Date.parse(String(row?.due_at)) -
+        Date.parse(String(row?.last_reviewed_at))) /
+      86_400_000;
+    // Due at the start of the fourth day.
+    expect(days).toBeGreaterThan(2.9);
+    expect(days).toBeLessThan(4.1);
+  };
+
+  await missAndReview(page, "八");
+  await expect.poll(sent).toEqual(["八 again", "八 easy"]);
+  learned("八");
+  await sentences(page);
+
+  server.offline = true;
+  await context.setOffline(true);
+  await page.reload();
+  await missAndReview(page, "人");
+  await sentences(page);
+  // What was written is kept through a restart, and then reaches the server.
+  await page.reload();
+  server.offline = false;
+  await context.setOffline(false);
+  await expect
+    .poll(sent, SLOW)
+    .toEqual(["八 again", "八 easy", "人 again", "人 easy"]);
+  learned("人");
   await context.close();
 });

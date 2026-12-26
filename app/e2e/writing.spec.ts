@@ -1,8 +1,8 @@
 // The Writing launcher in a real browser: what only layout can say.
 
-import { readFileSync } from "node:fs";
 import { expect, test, type Page } from "@playwright/test";
 import { signedIn } from "./learner";
+import { strokesOnScreen, write } from "./pen";
 import { doubleText } from "./text";
 
 // A character rated Again, so the card wears its count.
@@ -90,37 +90,6 @@ for (const width of [320, 390]) {
   }
 }
 
-// Where the strokes of `char` run on the screen: the writer's own mapping of
-// the stroke data into its box.
-async function strokesOnScreen(page: Page, char: string) {
-  const { medians } = JSON.parse(
-    readFileSync(`../data/strokes/${char}.json`, "utf8"),
-  ) as { medians: [number, number][][] };
-  const writer = page.locator("svg:has(> defs)");
-  await writer.scrollIntoViewIfNeeded();
-  const box = await writer.boundingBox();
-  if (!box) throw new Error("no writing box");
-  const pad = box.width * 0.075;
-  const scale = (box.width - 2 * pad) / 1024;
-  return medians.map((median) =>
-    median.map(([x, y]) => ({
-      x: box.x + pad + x * scale,
-      y: box.y + box.width - pad - (y + 124) * scale,
-    })),
-  );
-}
-
-async function write(page: Page, char: string) {
-  for (const [first, ...rest] of await strokesOnScreen(page, char)) {
-    if (!first) continue;
-    await page.mouse.move(first.x, first.y);
-    await page.mouse.down();
-    for (const point of rest)
-      await page.mouse.move(point.x, point.y, { steps: 4 });
-    await page.mouse.up();
-  }
-}
-
 async function practise(page: Page, chars: string) {
   await page.goto(`/writing/practise?chars=${chars}`);
   await expect(page.locator("svg:has(> defs) path").first()).toBeAttached();
@@ -151,6 +120,33 @@ for (const width of [320, 390]) {
     // The history entry holds what was rated, through a reload.
     await page.reload();
     await expect(page.getByText("Trace: 0 mistakes")).toBeVisible();
+  });
+}
+
+// A row of three lines or more: the box around it grows, and the text does not
+// touch its edges.
+for (const width of [320, 390]) {
+  test(`the summary of a missed character at ${String(width)} px`, async ({
+    context,
+    page,
+  }) => {
+    await signedIn(context);
+    await page.setViewportSize({ width, height: 844 });
+    await practise(page, "八");
+    await write(page, "八");
+    await page.getByRole("button", { name: "Now from memory" }).click();
+    await page.getByRole("button", { name: "I don’t remember" }).click();
+    await page.getByRole("button", { name: "Finish session" }).click();
+    const row = page.getByRole("button", { name: /In Review mistakes/ });
+    const room = await row.evaluate((button) => {
+      const box = button.getBoundingClientRect();
+      const text = button.querySelector("span > span > span:nth-child(2)");
+      if (!text) throw new Error("no words");
+      const words = text.getBoundingClientRect();
+      return [words.top - box.top, box.bottom - words.bottom];
+    });
+    for (const side of room) expect(side).toBeGreaterThanOrEqual(10);
+    expect(await fits(page)).toBe(true);
   });
 }
 
@@ -404,6 +400,22 @@ for (const width of [320, 390]) {
     expect(await fits(page)).toBe(true);
   });
 }
+
+// The comparison is taller than a phone: the way on stays in view.
+test("the button after comparing is on the screen of a phone", async ({
+  context,
+  page,
+}) => {
+  await signedIn(context);
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/writing/sentences");
+  await page.getByRole("textbox").fill("我们一起学习。");
+  await page
+    .getByRole("button", { name: "Compare with a model sentence" })
+    .click();
+  const next = page.getByRole("button", { name: /^(Next|Finish)$/ });
+  await expect(next).toBeInViewport({ ratio: 1 });
+});
 
 // A double press on the last button of a session, or of its end, does one thing.
 test("a double press on Finish stays, and on Back to Writing stops there", async ({

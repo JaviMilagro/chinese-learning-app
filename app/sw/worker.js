@@ -37,7 +37,14 @@ async function download(cache, path) {
     (hashed && (await caches.match(path, { ignoreVary: true }))) ||
     (await fetch(path, { cache: hashed ? "default" : "reload" }));
   const isPage = response.headers.get("content-type")?.includes("text/html");
-  if (!response.ok || (isPage && path !== PAGE))
+  // A page of the build other than the app's says which file it is.
+  const named =
+    isPage &&
+    path.endsWith(".html") &&
+    (await response.clone().text()).includes(
+      `<meta name="file" content="${path}">`,
+    );
+  if (!response.ok || (isPage && path !== PAGE && !named))
     throw new Error(`${path} could not be stored`);
   // A wrong page, once stored, breaks the app even with a connection: one that
   // came from another address, that is not this build's (a notice of
@@ -51,7 +58,12 @@ async function download(cache, path) {
     ))
       if (!known.has(asset)) throw new Error("the page is of another version");
   }
-  await cache.put(path, response);
+  // A host may redirect a .html address, and a redirected answer cannot be
+  // given to a navigation: a new one holds the same file.
+  await cache.put(
+    path,
+    named ? new Response(response.body, response) : response,
+  );
 }
 
 // Only a full store holds the page, which is stored last. One without it was left
