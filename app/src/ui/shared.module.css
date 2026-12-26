@@ -1,7 +1,7 @@
 /* What more than one component looks like. They take it with `composes`.
-   The build copies these rules into each stylesheet that does, in any order
-   against the others: what overrides one has a higher specificity, such as
-   `section.name`. */
+   For these and for every other `composes … from` another file: the build puts
+   the two files' rules in any order, so what overrides a composed rule has a
+   higher specificity, such as `section.name`. */
 
 /* How many there are, beside a label. */
 .count {

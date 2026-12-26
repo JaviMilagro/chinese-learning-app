@@ -435,6 +435,11 @@ for (const [width, height] of [
       await button(/^(Next|See results)/).click();
     }
     await check(button("Play again"));
+    // It takes its look from another file, and must win over that file's.
+    await expect(page.getByRole("heading", { level: 1 })).toHaveCSS(
+      "text-align",
+      "left",
+    );
 
     await page.goto("/vocabulary/review");
     for (let i = 0; i < 5; i++) {

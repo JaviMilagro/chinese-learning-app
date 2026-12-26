@@ -163,6 +163,9 @@
 
 .title {
   composes: title from "./learn.module.css";
+}
+
+.result .title {
   text-align: left;
 }
 
