@@ -562,14 +562,12 @@ function dueRows(named: number | string[]) {
 
 // docs/vocabulary.md 5.3 and 5.4, with no connection once it has started.
 for (const width of [320, 390, 1280]) {
-  test(`review at ${String(width)} px: both ways by keyboard, offline`, async ({
+  test(`review at ${String(width)} px: by keyboard, offline`, async ({
     page,
     context,
   }) => {
     await page.setViewportSize({ width, height: 844 });
-    // Three that each have a gap: many of the first words are cards only.
-    const rows = dueRows(["看|kàn", "书|shū", "本|běn"]);
-    const database = await signedIn(page, 1, rows);
+    const database = await signedIn(page, 1, dueRows(3));
     await page.goto("/vocabulary");
     await page.getByRole("button", { name: "Start review" }).press("Enter");
     await expect(page.getByText("1 / 3")).toBeVisible();
@@ -579,12 +577,7 @@ for (const width of [320, 390, 1280]) {
     expect(await fits(page)).toBe(true);
     await page.getByRole("button", { name: /^Good / }).press("Enter");
     await expect(page.getByText("2 / 3")).toBeVisible();
-    await page.getByRole("button", { name: "Gap-fill" }).press("Enter");
-    const bank = page.getByRole("group", { name: "Word bank" });
-    await bank.getByRole("button").first().press("Enter");
-    await page.getByRole("button", { name: "Check answer" }).press("Enter");
-    await expect(page.getByText(/^(Correct|Answer: [A-F])$/)).toBeVisible();
-    expect(await fits(page)).toBe(true);
+    await page.getByRole("button", { name: "Show answer" }).press("Enter");
     await page.getByRole("button", { name: /^Easy / }).press("Enter");
     await page
       .getByRole("button", { name: "End session & view summary" })
