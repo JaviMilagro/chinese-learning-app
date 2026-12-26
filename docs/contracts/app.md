@@ -110,7 +110,7 @@ A clip is stored on the device from its first use and then plays without a conne
 
 A clip not yet stored is passed to the player as it arrives, while it is being stored, so its first sound does not wait for the whole file; all who ask for it meanwhile share that one download. One whose size the server does not say is given when it is all there. For whoever builds a seek control: after a seek ahead to a part that has not arrived, a seek back waits too, until the download has got further (about 5 s at 40 kB/s on a long clip).
 
-When a clip cannot be played and the device reports no connection, the app shows "Audio unavailable offline" itself, and the button keeps its failed icon: no section does either. A clip that breaks after it has begun to sound is treated the same: `useAudio()` shows the notice itself and says so with `broken`, which stays false for a clip that had not begun to sound, was stopped or was replaced. `AudioButton` then shows its failed icon. `useAudio()` also says `waiting` while the sound is held until more of the file arrives: show `Loading`. The notice is not seen behind an open sheet or dialog.
+When a clip cannot be played and the device reports no connection, the app shows "Audio unavailable offline" itself, and the button keeps its failed icon: no section does either. A clip that breaks after it has begun to sound is treated the same: `useAudio()` shows the notice itself and says so with `broken`, which stays false for a clip that had not begun to sound, was stopped or was replaced. `AudioButton` then shows its failed icon. `useAudio()` also says `waiting` while the sound is held until more of the file arrives: say so in a line that does not move the screen. The notice is not seen behind an open sheet or dialog.
 
 `synonymGroups()` from `lib/words` gives the groups of word ids that are never offered as each other's wrong option.
 
@@ -165,6 +165,8 @@ Built later by the first feature that needs it, inside `ui/` through an App core
 | `RouteButton`                                      | Quizzes    | Mock exam             |
 | `SectionTimer`                                     | Mock exam  | HSK Speaking          |
 | `NeuralOrb`, `ConversationFeedback`, `MicDenied`   | Talk To Me | HSK Speaking          |
+
+`AudioPlayer` draws the state `useClipPlayer({ clip, lines, plays, question?, examFirst? })` gives: practice, or Exam conditions on `useExamPlayback`.
 
 `useExamPlayback` tells a `phase`: `ready`, `playing`, `quiet`, `interrupted`, `failed` or `done`. A failed clip uses up no play, and a cut-off one goes on where it was, as does one whose file broke after its sound had begun: the next tap goes on from there, or the phase is then `failed`. In the background the plays and the quiet wait. Its six seconds between plays are those of Listening and the Quick Quiz; the mock's gaps differ by level (`docs/test-me.md` §6), and the Mock exam builder adds the parameter in phase 5.
 

@@ -226,7 +226,7 @@ export function useExamPlayback({
     play: step.over && more ? playAfter : step.play,
     plays,
     // The sound is held until more of the file arrives.
-    waiting: phase === "playing" && waiting,
+    waiting,
     // Seconds left of the quiet.
     quiet: phase === "quiet" ? (step.left ?? gap) : 0,
     // Seconds into the clip, or null once it has been heard through.

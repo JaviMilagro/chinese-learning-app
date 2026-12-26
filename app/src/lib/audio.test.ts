@@ -495,3 +495,17 @@ test("a clip says it is waiting for more of its file, until it has it", async ()
   await act(() => result.current.play("b.mp3"));
   expect(result.current.waiting).toBe(false);
 });
+
+// A broken element says nothing when it is paused.
+test("stopping a broken clip is seen without an event from the element", async () => {
+  const { result } = renderHook(useAudio);
+  await act(() => result.current.play("a.mp3"));
+  media.fail();
+  vi.spyOn(HTMLMediaElement.prototype, "pause").mockImplementationOnce(
+    () => undefined,
+  );
+  act(() => {
+    result.current.stop();
+  });
+  expect(result.current.broken).toBe(false);
+});

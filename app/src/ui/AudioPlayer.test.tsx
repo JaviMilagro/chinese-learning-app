@@ -6,7 +6,7 @@ import { SLOW_RATE } from "../lib/audio";
 import { AudioPlayer } from "./AudioPlayer";
 import { fakeMedia } from "../lib/test-media";
 import { useClipPlayer } from "./useClipPlayer";
-import { EXAM_GAP_SEC } from "./useExamPlayback";
+import { EXAM_GAP_SEC, EXAM_QUESTION_LEAD_SEC } from "./useExamPlayback";
 
 let media: ReturnType<typeof fakeMedia>;
 beforeEach(() => {
@@ -23,8 +23,20 @@ const LINES = [
   { startSec: 6, endSec: 9, bars: [10, 20] },
 ];
 
-function Harness({ plays }: { plays: number }) {
-  const player = useClipPlayer({ clip: "c.mp4", lines: LINES, plays });
+function Harness({
+  plays,
+  ...quiz
+}: {
+  plays: number;
+  question?: string;
+  examFirst?: boolean;
+}) {
+  const player = useClipPlayer({
+    clip: "c.mp4",
+    lines: LINES,
+    plays,
+    ...quiz,
+  });
   return (
     <>
       <AudioPlayer player={player} />
@@ -140,7 +152,10 @@ test("Exam conditions lock everything until both plays finish", async () => {
   await tap("Start exam playback");
   expect(media.element.playbackRate).toBe(1);
   expect(status()).toBe("Playing… 1 of 2");
-  expect(button("Playing in exam conditions, no pause")).toBeDisabled();
+  expect(button("Playing in exam conditions, no pause")).toHaveAttribute(
+    "aria-disabled",
+    "true",
+  );
   media.end();
   expect(status()).toBe(`Pause before play 2 of 2 · 6 s`);
   await act(() => vi.advanceTimersByTimeAsync(EXAM_GAP_SEC * 1000));
@@ -188,4 +203,149 @@ test("a file that breaks half way says it could not be played", async () => {
   await tap("Play clip");
   media.fail();
   expect(status()).toBe("Could not play · tap play to try again");
+});
+
+const shown = () => screen.getAllByText(/^\d:\d\d$/)[0]?.textContent;
+const hide = () => {
+  vi.spyOn(document, "visibilityState", "get").mockReturnValue("hidden");
+  act(() => {
+    document.dispatchEvent(new Event("visibilitychange"));
+  });
+};
+const externalPlay = () => {
+  media.emit("play", () => {
+    media.paused = media.ended = false;
+  });
+};
+const refuseNext = () => {
+  media.play.mockRejectedValueOnce(new DOMException("", "NotAllowedError"));
+};
+
+test("in the background practice pauses and keeps its place", async () => {
+  render(<Harness plays={2} />);
+  await tap("Play clip");
+  media.reach(4);
+  hide();
+  expect(media.paused).toBe(true);
+  expect(status()).toBe("Paused");
+  expect(shown()).toBe("0:04");
+});
+
+test("Exam conditions stop practice, and a key cannot start it again", async () => {
+  render(<Harness plays={2} />);
+  await tap("Play clip");
+  await tap("Exam");
+  expect(media.paused).toBe(true);
+  externalPlay();
+  expect(media.paused).toBe(true);
+  expect(status()).toBe("Tap play · plays twice, no pause");
+});
+
+test("a picked line gives way to whatever starts the sound", async () => {
+  render(<Harness plays={2} />);
+  await tap("Play clip");
+  await tap("Pause clip");
+  await tap(/^Line 3 of 3/);
+  externalPlay();
+  media.reach(4);
+  expect(current()).toBe("Line 2 of 3, at 0:03");
+});
+
+test("after playing from a picked line the progress moves on", async () => {
+  render(<Harness plays={2} />);
+  await tap(/^Line 2 of 3/);
+  await tap("Play clip");
+  media.reach(7);
+  expect(shown()).toBe("0:07");
+});
+
+test("a speed picked before Play is the speed it plays at", async () => {
+  render(<Harness plays={2} />);
+  await tap("Slow speed, 0.75×");
+  await tap("Play clip");
+  expect(media.element.playbackRate).toBe(SLOW_RATE);
+});
+
+test("a retry goes on from where the file broke", async () => {
+  render(<Harness plays={2} />);
+  await tap("Play clip");
+  media.reach(7);
+  media.fail();
+  expect(shown()).toBe("0:07");
+  await tap("Play clip");
+  expect(media.element.currentTime).toBe(7);
+});
+
+test("a refused start says so, and keeps the picked line", async () => {
+  render(<Harness plays={2} />);
+  await tap(/^Line 3 of 3/);
+  refuseNext();
+  await tap("Play clip");
+  expect(status()).toBe("Could not play · tap play to try again");
+  await tap("Play clip");
+  expect(media.element.currentTime).toBe(6);
+});
+
+test("after the exam, a break in practice keeps the bar where it was", async () => {
+  render(<Harness plays={1} />);
+  await tap("Exam");
+  await tap("Start exam playback");
+  media.end();
+  await tap("Play clip");
+  media.reach(4);
+  media.fail();
+  expect(current()).toBe("Line 2 of 3, at 0:03");
+});
+
+test("the exam's plays show their progress and time", async () => {
+  vi.useFakeTimers();
+  const { container } = render(<Harness plays={2} />);
+  await tap("Exam");
+  await tap("Start exam playback");
+  media.reach(4);
+  expect(shown()).toBe("0:04");
+  expect(heard(container)).toBe(3);
+  media.reach(10);
+  expect(shown()).toBe("0:09");
+  media.end();
+  expect(heard(container)).toBe(6);
+  expect(button(/^Line 1 of 3/)).toHaveAccessibleName(
+    "Line 1 of 3, locked in exam conditions",
+  );
+});
+
+test("switching Exam conditions forgets the picked line and the failure", async () => {
+  render(<Harness plays={2} />);
+  await tap(/^Line 3 of 3/);
+  refuseNext();
+  await tap("Play clip");
+  await tap(/^Line 2 of 3/);
+  await tap("Exam");
+  await tap("Exam");
+  expect(status()).not.toMatch(/Could not|^Line/);
+});
+
+test("the second tap of a double tap does not pause", async () => {
+  render(<Harness plays={2} />);
+  await tap("Play clip");
+  fireEvent.click(button("Pause clip"), { detail: 2 });
+  expect(media.paused).toBe(false);
+});
+
+test("the busy play button stays where the focus is", async () => {
+  render(<Harness plays={2} />);
+  await tap("Exam");
+  await tap("Start exam playback");
+  const busy = button("Playing in exam conditions, no pause");
+  expect(busy).toHaveAttribute("aria-disabled", "true");
+  expect(busy).toBeEnabled();
+});
+
+test("a Quiz starts in Exam conditions and hears the question", async () => {
+  vi.useFakeTimers();
+  render(<Harness plays={1} question="q.mp4" examFirst />);
+  await tap("Start exam playback");
+  media.end();
+  await act(() => vi.advanceTimersByTimeAsync(EXAM_QUESTION_LEAD_SEC * 1000));
+  expect(media.played).toEqual(["c.mp4", "q.mp4"]);
 });
