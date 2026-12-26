@@ -67,6 +67,8 @@ TYPES = {
 }  # fmt: skip
 QUIZ_ONLY = {"read_connector_gap", "read_word_meaning", "read_meaning_word", "read_word_pinyin",
              "listen_word_pinyin", "read_gap_choice", "order_words"}  # fmt: skip
+# where a quiz takes a type the exam of that level does not have: the nearest part (§5.6)
+QUIZ_PARTS = {("listen_q_reply", 2): "L3"}
 # the types whose sentence has a gap, and the one way it is written (docs/test-me.md §5.2)
 GAPPED = {"write_char_pinyin", "read_word_bank", "read_connector_gap", "read_gap_choice"}
 # the types that ask about one word card, which review.vocabWordId names
@@ -550,9 +552,12 @@ def _item(check: Checker, item: Any, stimuli: Any, lv: int, length: str, prefix:
         check.need("examChip" not in item, f"a {name} is no exam type: no examChip")
     section = SECTIONS.get(part[0])
     check.need(item["section"] == section, f"section of {part} is {section}")
-    used = part in kind.parts.get(lv, ())
+    quiz_only = mode == "quick_quiz" and part == QUIZ_PARTS.get((name, lv))
+    used = part in kind.parts.get(lv, ()) or quiz_only
     check.need(used, f"HSK {lv} {part} has no {name} questions")
     check.need(mode == "quick_quiz" or name not in QUIZ_ONLY, f"{name} is not an exam type")
+    # docs/test-me.md §5.6: the exam of that level has no such question
+    check.need(not quiz_only or "examChip" not in item, f"HSK {lv} has no {name}: no examChip")
     # docs/test-me.md §3.1 and §5.2
     if chip := item.get("examChip"):
         label = f"HSK {lv} · {item['section'].title()} {part[1]}"
