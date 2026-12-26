@@ -7,7 +7,7 @@ import type { ReactNode } from "react";
 const PARTS = /(\p{Script=Han}[\p{Script=Han}…，]*|……|\([^)]*\))/u;
 // The English that names a slot, which is not pinyin.
 const SLOTS =
-  /(\b(?:adj\.|adjective|verb|noun|number|direction|A|B)(?!\p{L}))/u;
+  /(\b(?:adj\.|adjective|verb|noun|number|direction|place|A|B)(?!\p{L}))/u;
 
 const pinyin = (text: string): ReactNode =>
   text.split(SLOTS).map((part, i) =>

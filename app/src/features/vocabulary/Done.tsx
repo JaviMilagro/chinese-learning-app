@@ -3,7 +3,7 @@
 import type { ReactNode, Ref } from "react";
 import { statusTone, toneVariables } from "../../lib/theme";
 import { Button } from "../../ui/Button";
-import { Dock } from "./Dock";
+import { Dock } from "../../ui/Dock";
 import styles from "./learn.module.css";
 
 export function Done({

@@ -4,13 +4,15 @@
   "type": "array",
   "items": {
     "title": "WritingSentenceTask", "type": "object", "additionalProperties": false,
-    "required": ["id", "level", "word", "image", "minHanzi", "modelSentence"],
+    "required": ["id", "level", "wordId", "word", "image", "alt", "minHanzi", "modelSentence"],
     "properties": {
       "id": { "type": "string", "pattern": "^[a-z0-9_-]+$" },
       "level": { "$ref": "defs.schema.json#/$defs/level" },
+      "wordId": { "$ref": "defs.schema.json#/$defs/text", "description": "The word card, at the level of the task." },
       "word": { "$ref": "defs.schema.json#/$defs/text" },
       "image": { "$ref": "defs.schema.json#/$defs/imagePath" },
-      "minHanzi": { "type": "integer", "minimum": 1 },
+      "alt": { "$ref": "defs.schema.json#/$defs/text", "description": "One plain English sentence describing the scene, without giving the word or the model sentence." },
+      "minHanzi": { "type": "integer", "minimum": 6 },
       "modelSentence": { "$ref": "defs.schema.json#/$defs/sentence" }
     }
   }

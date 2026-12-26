@@ -1,4 +1,4 @@
-"""The hand-reviewed files of data/content/listening/ and talk/: what the validator cannot see."""
+"""The hand-reviewed listening, talk and writing files: what the validator cannot see."""
 
 import json
 from typing import Any
@@ -28,7 +28,13 @@ def talk_ids() -> list[str]:
     return found
 
 
-@pytest.mark.parametrize(("folder", "ids"), [("listening", clip_ids), ("talk", talk_ids)])
+def writing_ids() -> list[str]:
+    return [t["id"] for t in load("writing/sentences.json")]
+
+
+@pytest.mark.parametrize(
+    ("folder", "ids"), [("listening", clip_ids), ("talk", talk_ids), ("writing", writing_ids)]
+)
 def test_released_ids(folder: str, ids: Any) -> None:
     """content.md rule 1: a learner's progress points at these."""
     released = W.lines(W.ROOT / "scripts" / folder / "released_ids.txt")

@@ -225,3 +225,97 @@ test("launcher: the cards' colours, and their edges in forced colours", async ({
   await expect(card).toHaveCSS("border-top-width", "2px");
   await expect(quick).toHaveCSS("border-top-style", "solid");
 });
+
+for (const width of [320, 390]) {
+  test(`review mistakes at ${String(width)} px with doubled text fits`, async ({
+    context,
+    page,
+  }) => {
+    await signedIn(context);
+    await context.route("https://supabase.test/**/review_items*", (route) =>
+      route.fulfill({
+        json: [
+          MISSED,
+          { ...MISSED, item_key: "八", last_rating: "good", lapses: 0 },
+        ],
+      }),
+    );
+    await page.setViewportSize({ width, height: 700 });
+    await page.goto("/writing/review");
+    await expect(
+      page.getByRole("button", { name: "Practise 1 mistake" }),
+    ).toBeVisible();
+    await page.getByRole("button", { name: /Upcoming/ }).click();
+    await page.evaluate(() => document.fonts.ready);
+    await doubleText(page);
+    expect(await fits(page)).toBe(true);
+  });
+}
+
+for (const width of [320, 390]) {
+  test(`choose characters at ${String(width)} px with doubled text fits`, async ({
+    context,
+    page,
+  }) => {
+    await signedIn(context);
+    await context.route("https://supabase.test/**/review_items*", (route) =>
+      route.fulfill({ json: [MISSED] }),
+    );
+    await page.setViewportSize({ width, height: 700 });
+    await page.goto("/writing/choose");
+    await page.getByRole("button", { name: "Pick due" }).click();
+    await page.evaluate(() => document.fonts.ready);
+    await doubleText(page);
+    expect(await fits(page)).toBe(true);
+    // The way on stays in view, and Back from the session returns to the picks.
+    const start = page.getByRole("button", { name: "Practise 1 character" });
+    await expect(start).toBeInViewport();
+    await start.click();
+    await expect(page).toHaveURL(/practise/);
+    await page.goBack();
+    await expect(start).toBeVisible();
+  });
+}
+
+test("review mistakes: the way on stays in view over a long list", async ({
+  context,
+  page,
+}) => {
+  await signedIn(context);
+  await context.route("https://supabase.test/**/review_items*", (route) =>
+    route.fulfill({
+      json: Array.from("爱八爸百半边不茶打大的点", (item_key) => ({
+        ...MISSED,
+        item_key,
+      })),
+    }),
+  );
+  await page.setViewportSize({ width: 390, height: 700 });
+  await page.goto("/writing/review");
+  const start = page.getByRole("button", { name: "Practise 12 mistakes" });
+  await expect(start).toBeInViewport({ ratio: 1 });
+});
+
+// A contrast theme drops the fills and keeps the colours that are not its own.
+test("choose characters in forced colours: the marks and a picked tile", async ({
+  context,
+  page,
+}) => {
+  await signedIn(context);
+  await context.route("https://supabase.test/**/review_items*", (route) =>
+    route.fulfill({ json: [MISSED] }),
+  );
+  await page.emulateMedia({ forcedColors: "active" });
+  await page.goto("/writing/choose");
+  const tile = page.getByRole("button", { name: /, mistake$/ });
+  const dot = tile.locator("[data-status]");
+  const background = await tile.evaluate(
+    (e) => getComputedStyle(e).backgroundColor,
+  );
+  await expect(dot).not.toHaveCSS("background-color", background);
+  await tile.click();
+  const color = await tile.evaluate((e) => getComputedStyle(e).color);
+  await expect(tile.locator("span")).toHaveCount(3);
+  for (const words of await tile.locator("span").all())
+    await expect(words).toHaveCSS("color", color);
+});

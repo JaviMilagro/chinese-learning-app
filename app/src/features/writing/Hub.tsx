@@ -1,7 +1,7 @@
 // The Writing launcher (docs/writing.md §4).
 
 import { useState } from "react";
-import { useNavigate } from "react-router";
+import { Link, useNavigate } from "react-router";
 import { setLevel, useProfile, useReviewItems } from "../../data/functions";
 import { byId } from "../../lib/levels";
 import { statusTone, toneVariables } from "../../lib/theme";
@@ -15,6 +15,7 @@ import { Replay } from "../../ui/Replay";
 import { SectionBackground } from "../../ui/SectionBackground";
 import tag from "../../ui/Tag.module.css";
 import { useNow } from "../../ui/useNow";
+import choose from "./choose.module.css";
 import { cardsOf } from "./cards";
 import styles from "./hub.module.css";
 import { mistakes, pickSession, practiseAddress, SIZES } from "./session";
@@ -74,8 +75,11 @@ function Cards({ level }: { level: number }) {
           {level === 1 ? "Start tracing" : "Start writing"}
         </Button>
       </section>
+      <Link to="/writing/choose" className={choose.link}>
+        Choose characters
+      </Link>
       <CardLink
-        to={missed.length > 0 ? practiseAddress(missed) : undefined}
+        to="/writing/review"
         icon={<Replay />}
         tone={statusTone.mistake}
         title="Review mistakes"
