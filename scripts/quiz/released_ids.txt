@@ -268,7 +268,7 @@ hsk3-qq-char-wind
 hsk3-qq-char-revise
 hsk3-qq-char-sea
 hsk3-qq-char-river
-hsk3-qq-char-passport
+hsk3-qq-char-grass
 hsk3-qq-char-swap
 hsk3-qq-char-worry
 hsk3-qq-char-holiday
@@ -278,7 +278,7 @@ hsk3-qq-char-borrow
 hsk3-qq-char-clean
 hsk3-qq-char-thirsty
 hsk3-qq-char-aircon
-hsk3-qq-char-gift
+hsk3-qq-char-full
 hsk3-qq-char-at-once
 hsk3-qq-char-hard
 hsk3-qq-char-fat
@@ -321,12 +321,12 @@ hsk3-qq-text-health
 hsk3-qq-text-phone
 hsk3-qq-text-study
 hsk3-qq-text-shop
-hsk3-qq-measure-jian
+hsk3-qq-measure-feng
 hsk3-qq-measure-zhang
 hsk3-qq-measure-tiao
 hsk3-qq-measure-kuai
 hsk3-qq-measure-liang
-hsk3-qq-measure-shuang
+hsk3-qq-measure-wan
 hsk3-qq-measure-jie
 hsk3-qq-measure-zhi
 hsk3-qq-heard-bear
@@ -355,7 +355,7 @@ hsk3-qq-heard-manager
 hsk3-qq-heard-gift-box
 hsk3-qq-heard-umbrella
 hsk3-qq-heard-bike
-hsk3-qq-heard-winter
+hsk3-qq-heard-melon
 hsk3-qq-heard-sports-day
 hsk3-qq-heard-floor
 hsk3-qq-heard-teacher-away
