@@ -1,6 +1,12 @@
 .quick {
   composes: card from "../../ui/shared.module.css";
+}
+
+/* Green edged, as drawn. */
+section.quick {
   gap: 14px;
+  border: 1.5px solid var(--guide);
+  box-shadow: 0 8px 24px color-mix(in srgb, var(--guide) 12%, transparent);
 }
 
 /* Large text sends the words below the preview before it breaks them. */
@@ -19,9 +25,24 @@
 }
 
 .preview {
+  --grid: var(--guide);
+
   flex-shrink: 0;
   width: 66px;
   height: 66px;
+}
+
+/* A small sample of the grid: a firmer edge and finer lines, and no page. */
+.preview rect {
+  fill: none;
+  stroke-opacity: 1;
+  stroke-width: 1.5;
+}
+
+.preview path {
+  stroke-dasharray: 3 3;
+  stroke-opacity: 0.55;
+  stroke-width: 1;
 }
 
 .preview text {
@@ -44,14 +65,4 @@
 /* Three of one width. */
 .sizes button {
   flex: 1;
-}
-
-.badge {
-  padding: 4px 9px;
-  border-radius: var(--radius-control);
-  background: var(--danger-pale);
-  color: var(--danger-pale-text);
-  font-size: 12px;
-  font-weight: 600;
-  text-align: center;
 }

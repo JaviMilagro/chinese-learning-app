@@ -3,8 +3,11 @@
 .about {
   composes: card from "../../ui/shared.module.css";
   align-items: center;
-  gap: 8px;
   text-align: center;
+}
+
+div.about {
+  gap: 8px;
 }
 
 .about p {
