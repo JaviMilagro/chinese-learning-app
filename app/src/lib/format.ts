@@ -118,3 +118,6 @@ export function lockHint(level: number, highest: number): string {
     ? unlockRule(byId(highest).exam, byId(level))
     : `Unlocks after ${byId(level - 1).label}`;
 }
+
+// The letter of an option of a question, from 0.
+export const optionLetter = (index: number) => "ABCD".charAt(index);
