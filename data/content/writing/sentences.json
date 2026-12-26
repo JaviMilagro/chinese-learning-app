@@ -13,5 +13,13 @@
 {"id": "hsk3-pa", "level": 3, "word": "爬", "image": "writing/climbing.webp", "minHanzi": 6, "modelSentence": {"hanzi": "这个孩子很喜欢爬树。", "pinyin": "Zhège háizi hěn xǐhuan pá shù.", "english": "This child loves climbing trees."}},
 {"id": "hsk3-qi", "level": 3, "word": "骑", "image": "writing/cycling.webp", "minHanzi": 6, "modelSentence": {"hanzi": "她在公园里骑自行车。", "pinyin": "Tā zài gōngyuán li qí zìxíngchē.", "english": "She is riding a bicycle in the park."}},
 {"id": "hsk3-shua", "level": 3, "word": "刷", "image": "writing/brushing.webp", "minHanzi": 6, "modelSentence": {"hanzi": "他每天早上都刷牙。", "pinyin": "Tā měi tiān zǎoshang dōu shuā yá.", "english": "He brushes his teeth every morning."}},
-{"id": "hsk3-paizhao", "level": 3, "word": "拍照", "image": "writing/photo.webp", "minHanzi": 6, "modelSentence": {"hanzi": "他正在给一家人拍照。", "pinyin": "Tā zhèngzài gěi yì jiā rén pāizhào.", "english": "He is taking a photo of a family."}}
+{"id": "hsk3-paizhao", "level": 3, "word": "拍照", "image": "writing/photo.webp", "minHanzi": 6, "modelSentence": {"hanzi": "他正在给一家人拍照。", "pinyin": "Tā zhèngzài gěi yì jiā rén pāizhào.", "english": "He is taking a photo of a family."}},
+{"id": "hsk3-fashao", "level": 3, "word": "发烧", "image": "writing/fever.webp", "minHanzi": 6, "modelSentence": {"hanzi": "她发烧了，在床上休息。", "pinyin": "Tā fāshāo le, zài chuáng shang xiūxi.", "english": "She has a fever and is resting in bed."}},
+{"id": "hsk3-banjia", "level": 3, "word": "搬家", "image": "writing/moving.webp", "minHanzi": 6, "modelSentence": {"hanzi": "今天他们要搬家。", "pinyin": "Jīntiān tāmen yào bānjiā.", "english": "They are moving house today."}},
+{"id": "hsk3-qifei", "level": 3, "word": "起飞", "image": "writing/takeoff.webp", "minHanzi": 6, "modelSentence": {"hanzi": "飞机刚刚起飞了。", "pinyin": "Fēijī gānggāng qǐfēi le.", "english": "The plane has just taken off."}},
+{"id": "hsk3-xigua", "level": 3, "word": "西瓜", "image": "writing/watermelon.webp", "minHanzi": 6, "modelSentence": {"hanzi": "这个孩子很喜欢吃西瓜。", "pinyin": "Zhège háizi hěn xǐhuan chī xīguā.", "english": "This child loves eating watermelon."}},
+{"id": "hsk3-xingli", "level": 3, "word": "行李", "image": "writing/luggage.webp", "minHanzi": 6, "modelSentence": {"hanzi": "她拿着很多行李。", "pinyin": "Tā názhe hěn duō xíngli.", "english": "She is carrying a lot of luggage."}},
+{"id": "hsk3-daxiongmao", "level": 3, "word": "大熊猫", "image": "writing/panda.webp", "minHanzi": 6, "modelSentence": {"hanzi": "大熊猫正在吃东西。", "pinyin": "Dàxióngmāo zhèngzài chī dōngxi.", "english": "The giant panda is eating."}},
+{"id": "hsk3-kaihui", "level": 3, "word": "开会", "image": "writing/meeting.webp", "minHanzi": 6, "modelSentence": {"hanzi": "他们正在开会。", "pinyin": "Tāmen zhèngzài kāihuì.", "english": "They are having a meeting."}},
+{"id": "hsk3-duanlian", "level": 3, "word": "锻炼", "image": "writing/exercise.webp", "minHanzi": 6, "modelSentence": {"hanzi": "他每天都锻炼身体。", "pinyin": "Tā měi tiān dōu duànliàn shēntǐ.", "english": "He exercises every day."}}
 ]
