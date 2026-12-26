@@ -1,8 +1,10 @@
 // The profile in a real browser: docs/account.md §3.4.
 
 import { expect, test } from "@playwright/test";
+import { fits } from "./fits";
 import { signedIn } from "./learner";
 import { scaleText } from "./text";
+import { settle } from "./settle";
 
 for (const width of [320, 390]) {
   test(`the profile fits ${String(width)} px, with a long name and large text`, async ({
@@ -15,16 +17,13 @@ for (const width of [320, 390]) {
     await page.getByRole("button", { name: "View breakdown" }).click();
     await expect(page.getByText("0 / 497")).toBeVisible();
     await scaleText(page, 2);
-    const fits = await page.evaluate(
-      () => document.documentElement.scrollWidth <= window.innerWidth,
-    );
-    expect(fits).toBe(true);
+    await fits(page);
     await page.getByRole("button", { name: "Sign out" }).click();
     const sheet = page.getByRole("dialog", {
       name: "Sign out on this device?",
     });
     // A sheet takes no press until it could be read.
-    await page.waitForTimeout(600);
+    await settle(page);
     await sheet.getByRole("button", { name: "Sign out" }).click();
     await expect(page).toHaveURL(/sign-in/);
   });
