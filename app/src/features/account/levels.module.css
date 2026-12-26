@@ -1,0 +1,156 @@
+/* Change level and the preview (design/ProfileLevels and ProfilePreview). */
+
+.page {
+  composes: page from "./profile.module.css";
+}
+
+.badge {
+  composes: pill from "./profile.module.css";
+}
+
+.list {
+  composes: list from "../../ui/shared.module.css";
+  gap: 8px;
+}
+
+/* The preview's words. */
+.preview {
+  composes: list from "../../ui/shared.module.css";
+  composes: longList from "../../ui/shared.module.css";
+  gap: 8px;
+}
+
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px 11px;
+  width: 100%;
+  min-height: 60px;
+  padding: 10px 14px;
+  border: 1.5px solid var(--line);
+  border-radius: var(--radius-card);
+  background: var(--card);
+  text-align: start;
+  cursor: pointer;
+}
+
+.current {
+  border-color: var(--action);
+  background: var(--accent-soft);
+  cursor: default;
+}
+
+/* The soft card. */
+.locked {
+  background: var(--accent-wash);
+}
+
+.open {
+  background: var(--card);
+}
+
+.icon {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  border-radius: var(--radius-control);
+  background: var(--tone-background, var(--action));
+  color: var(--tone-text, var(--card));
+}
+
+.icon svg {
+  fill: none;
+  stroke: currentcolor;
+  stroke-width: 2.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.about {
+  display: flex;
+  flex: 1 1 10em;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.label {
+  font-family: var(--font-title);
+  font-size: 17px;
+  font-weight: 600;
+}
+
+.words,
+.sub,
+.count,
+.said,
+.rule {
+  font-size: 12.5px;
+  color: var(--secondary-text);
+}
+
+.count,
+.said,
+.rule {
+  margin: 0;
+}
+
+.said {
+  line-height: 1.5;
+}
+
+.rule {
+  font-weight: 600;
+}
+
+.pill {
+  composes: pill from "./profile.module.css";
+}
+
+/* Over the pill of the profile, whichever stylesheet comes last. */
+.row .pill {
+  background: var(--tone-background, var(--action));
+  color: var(--tone-text, var(--card));
+}
+
+.answers {
+  composes: pair from "./profile.module.css";
+}
+
+.action {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 48px;
+  padding: 8px 16px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-medium);
+  font-weight: 600;
+  color: var(--accent-text);
+  text-align: center;
+  text-decoration: none;
+}
+
+/* The warm pill of docs/account.md §4.4. */
+.saved {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--tap);
+  padding: 0 11px;
+  border-radius: var(--radius-control);
+  background: var(--tone-background);
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--tone-text);
+}
+
+.next {
+  font-size: 12.5px;
+  font-weight: 500;
+  color: var(--accent-text);
+}
