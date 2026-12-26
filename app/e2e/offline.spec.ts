@@ -99,9 +99,11 @@ const assetNamed = (folder: string, start: string) => {
 
 const scripts = (folder: string) =>
   readdirSync(join(folder, "assets")).filter((name) => name.endsWith(".js"));
-// The files of the sections' screens, one for each section.
+// The files of the sections' screens, one for each section, named after the
+// file that exports them: routes, or a second one such as profileRoutes.
+const SECTION = /^(?:routes|\w+Routes)-.*\.js$/;
 const sectionsOf = (folder: string) =>
-  scripts(folder).filter((name) => name.startsWith("routes-"));
+  scripts(folder).filter((name) => SECTION.test(name));
 
 // A newer version: some of its files have new names, and the old ones are gone.
 // Every section's screens are among them, however many sections there are.
@@ -117,6 +119,19 @@ function buildNewer(folder: string, ending: string) {
       `routes-${ending}${String(i)}.js`,
     ]),
   ];
+  // As in a real build, a file whose text changes gets a new name too, such as
+  // a shared one that imports the app's. One with its old name is not fetched
+  // again.
+  for (let more = true; more;) {
+    more = false;
+    for (const name of scripts(V1)) {
+      if (renamed.some(([from]) => from === name)) continue;
+      const text = readFileSync(join(V1, "assets", name), "utf8");
+      if (!renamed.some(([from = ""]) => text.includes(from))) continue;
+      renamed.push([name, name.replace(/\.js$/, `-${ending}.js`)]);
+      more = true;
+    }
+  }
   for (const [from = "", to = ""] of renamed)
     renameSync(join(folder, "assets", from), join(folder, "assets", to));
   const texts = scripts(folder).map((name) => join(folder, "assets", name));
@@ -197,7 +212,7 @@ test("an app opened once starts with no connection", async () => {
     const page = await again.newPage();
     await page.goto("/");
     await home(page);
-    await expect(page.getByRole("button", { name: "Profile" })).toBeVisible();
+    await expect(page.getByRole("link", { name: "Profile" })).toBeVisible();
     // A section never opened before: its screens were stored too.
     await page.getByRole("link", { name: /Vocabulary/ }).click();
     await vocabulary(page);
@@ -294,7 +309,7 @@ test("a newer version waits, and an open tab keeps all its files", async () => {
   expect(files).toEqual(
     expect.arrayContaining(
       readdirSync(join(V1, "assets"))
-        .filter((name) => name.startsWith("routes-"))
+        .filter((name) => SECTION.test(name))
         .map((name) => `/assets/${name}`),
     ),
   );
@@ -401,7 +416,8 @@ test("the app's page is never stored as a file the server lacks", async () => {
 test("a section that cannot be fetched offers a reload", async () => {
   let refused = 0;
   instead = (request, response) => {
-    if (!/\/assets\/routes-.*\.js$/.test(request.url ?? "")) return false;
+    if (!SECTION.test((request.url ?? "").replace("/assets/", "")))
+      return false;
     refused += 1;
     response.writeHead(503).end();
     return true;

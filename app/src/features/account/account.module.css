@@ -1,0 +1,30 @@
+/* What the Account screens share (docs/account.md §1). */
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+/* 16px, or iPhones zoom the page on focus. */
+.input {
+  width: 100%;
+  min-height: 48px;
+  padding: 0 14px;
+  border: 1.5px solid var(--line);
+  border-radius: var(--radius-control);
+  background: var(--page);
+  font-size: 16px;
+  font-weight: 400;
+}
+
+.facts {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 0;
+  padding-left: 20px;
+  line-height: 1.48;
+}
