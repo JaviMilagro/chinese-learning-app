@@ -23,10 +23,17 @@ let ended = false;
 vi.spyOn(HTMLMediaElement.prototype, "ended", "get").mockImplementation(
   () => ended,
 );
+// jsdom has no `error` to spy on.
+let broken = false;
+Object.defineProperty(HTMLMediaElement.prototype, "error", {
+  configurable: true,
+  get: () => (broken ? { code: 4 } : null),
+});
 
 beforeEach(() => {
   paused = true;
   ended = false;
+  broken = false;
   play.mockReset().mockImplementation(function (this: HTMLMediaElement) {
     element = this; // eslint-disable-line @typescript-eslint/no-this-alias -- the test needs the app's one element
     paused = false;
@@ -188,9 +195,98 @@ test("the speed changes as the clip plays, and stays when it goes on", async () 
   act(() => {
     result.current.setRate(SLOW_RATE);
   });
+  expect(result.current.state).toBe("playing");
+  act(() => {
+    result.current.stop();
+  });
+  await act(() => result.current.resume());
   expect(element.playbackRate).toBe(SLOW_RATE);
   expect(element.defaultPlaybackRate).toBe(SLOW_RATE);
+});
+
+test("a clip that could not be played is nowhere, and is not resumed", async () => {
+  const { result } = renderHook(useAudio);
+  await act(() => result.current.play("a.mp3", { from: 3 }));
+  act(() => {
+    broken = paused = true;
+    emit("error");
+  });
+  expect(result.current.state).toBe("idle");
+  expect(result.current.position).toBe(0);
+  play.mockClear();
+  await expect(result.current.resume()).resolves.toBe("cancelled");
+  act(() => {
+    result.current.seek(5);
+  });
+  expect(play).not.toHaveBeenCalled();
+  expect(element.currentTime).toBe(3);
+});
+
+// The element says nothing more after some refusals.
+test("a refused play is seen without an event from the element", async () => {
+  const { result } = renderHook(useAudio);
+  play.mockImplementationOnce(() => {
+    paused = false;
+    return Promise.resolve().then(() => {
+      paused = true;
+      throw new DOMException("", "NotAllowedError");
+    });
+  });
+  await act(() => result.current.play("a.mp3"));
+  expect(result.current.playing).toBe(false);
+});
+
+// docs/listening.md §2: scrubbing between lines, playing or not.
+test("a clip is moved without playing or pausing it", async () => {
+  const { result } = renderHook(useAudio);
+  await act(() => result.current.play("a.mp3"));
+  act(() => {
+    result.current.seek(4);
+  });
   expect(result.current.state).toBe("playing");
+  act(() => {
+    result.current.stop();
+    result.current.seek(2);
+  });
+  expect(result.current.state).toBe("paused");
+  expect(result.current.position).toBe(2);
+});
+
+test.each([-5, NaN, Infinity])(
+  "a clip asked to start or move to %s goes to its beginning",
+  async (second) => {
+    const { result } = renderHook(useAudio);
+    // As an element does with what is no number.
+    const time = vi.spyOn(HTMLMediaElement.prototype, "currentTime", "set");
+    await act(() => result.current.play("a.mp3", { from: second }));
+    act(() => {
+      result.current.seek(second);
+    });
+    expect(time.mock.calls).toEqual([[0], [0]]);
+    expect(result.current.state).toBe("playing");
+    time.mockRestore();
+  },
+);
+
+test("a hook's clip is given up when the screen shows another", async () => {
+  const hook = renderHook((shown: string) => useAudio(shown), {
+    initialProps: "a.mp3",
+  });
+  await act(() => hook.result.current.play("a.mp3", { from: 3 }));
+  expect(hook.result.current.state).toBe("playing");
+  hook.rerender("b.mp3");
+  expect(paused).toBe(true);
+  expect(hook.result.current).toMatchObject({ state: "idle", position: 0 });
+  play.mockClear();
+  await expect(hook.result.current.resume()).resolves.toBe("cancelled");
+  expect(play).not.toHaveBeenCalled();
+  // The next one, asked for as the screen changes, is its own.
+  await act(async () => {
+    const started = hook.result.current.play("c.mp3");
+    hook.rerender("c.mp3");
+    await started;
+  });
+  expect(hook.result.current.state).toBe("playing");
 });
 
 test("a resume the browser refuses says so", async () => {

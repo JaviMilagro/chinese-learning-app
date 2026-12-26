@@ -1,5 +1,6 @@
 import {
   useCallback,
+  useEffect,
   useId,
   useLayoutEffect,
   useRef,
@@ -68,7 +69,8 @@ export function onClipUnavailableOffline(listener: () => void): () => void {
 
 // "blocked": the browser refused to start sound without a tap. "failed": the file
 // is missing or cannot be played, for example when it is not cached offline.
-// "cancelled": stop, another clip or leaving the screen got there first.
+// "cancelled": stop, another clip or leaving the screen got there first, or
+// resume() had nothing to go on with.
 export type PlayResult = "played" | "blocked" | "failed" | "cancelled";
 
 const REFUSALS: Partial<Record<string, PlayResult>> = {
@@ -80,6 +82,7 @@ const REFUSALS: Partial<Record<string, PlayResult>> = {
 // useAudio() that started the current clip, and "claim" says that it changed.
 let element: HTMLAudioElement | undefined;
 let owner: string | null = null;
+let asked = "";
 const EVENTS = ["play", "pause", "ended", "error", "claim", "timeupdate"];
 
 function player(): HTMLAudioElement {
@@ -94,6 +97,10 @@ function subscribe(listener: () => void): () => void {
     for (const event of EVENTS) audio.removeEventListener(event, listener);
   };
 }
+
+// A second of a clip the element can be given: it throws on what is no number.
+const within = (second: number) =>
+  Number.isFinite(second) ? Math.max(0, second) : 0;
 
 function setSpeed(audio: HTMLAudioElement, rate: number) {
   // The default too: loading a clip puts the speed back to it.
@@ -116,21 +123,32 @@ async function start(audio: HTMLAudioElement): Promise<PlayResult> {
 }
 
 // Where this hook's own clip is. "idle": it has none, because it has not played
-// one, another took its place or the file could not be played.
+// one, another took its place, the file could not be played or the screen shows
+// another by now.
 export type AudioState = "idle" | "playing" | "paused" | "ended";
 
-export function useAudio() {
+// `shown`: the address of the clip the screen is about, where that can change
+// under the hook. What it played of another is then no longer its own.
+export function useAudio(shown?: string) {
   const id = useId();
+  const own = useCallback(
+    () => owner === id && (shown === undefined || shown === asked),
+    [id, shown],
+  );
   const state = useSyncExternalStore(subscribe, (): AudioState => {
     const audio = player();
-    if (owner !== id || audio.error) return "idle";
+    if (!own() || audio.error) return "idle";
     if (audio.ended) return "ended";
     return audio.paused ? "paused" : "playing";
   });
   // Seconds into the clip, told a few times a second while it plays.
   const position = useSyncExternalStore(subscribe, () =>
-    owner === id ? player().currentTime : 0,
+    own() && !player().error ? player().currentTime : 0,
   );
+  // Nor does the old one sound on.
+  useEffect(() => {
+    if (owner === id && !own()) player().pause();
+  }, [id, own]);
   const mounted = useRef(true);
 
   // `from`: the second of the clip to start at.
@@ -139,9 +157,10 @@ export function useAudio() {
       if (!mounted.current) return Promise.resolve("cancelled");
       const audio = player();
       owner = id;
+      asked = src;
       audio.src = src;
       // Set before the file has arrived, it is where the clip will start.
-      audio.currentTime = from;
+      audio.currentTime = within(from);
       setSpeed(audio, rate);
       audio.preservesPitch = true;
       audio.dispatchEvent(new Event("claim"));
@@ -155,13 +174,25 @@ export function useAudio() {
     if (owner === id) player().pause();
   }, [id]);
 
-  // Goes on from where a paused clip is. One that has ended is played anew.
+  // Goes on from where a paused clip is. There is nothing to go on with once it
+  // has ended or failed: "cancelled".
   const resume = useCallback((): Promise<PlayResult> => {
     const audio = player();
-    if (!mounted.current || owner !== id || audio.ended || audio.error)
+    if (!mounted.current || !own() || audio.ended || audio.error)
       return Promise.resolve("cancelled");
     return start(audio);
-  }, [id]);
+  }, [own]);
+
+  // Moves this hook's clip to a second of it, without playing or pausing.
+  const seek = useCallback(
+    (second: number) => {
+      const audio = player();
+      if (!own() || audio.error) return;
+      audio.currentTime = within(second);
+      audio.dispatchEvent(new Event("claim"));
+    },
+    [own],
+  );
 
   // The speed of this hook's clip, changed as it plays.
   const setRate = useCallback(
@@ -187,6 +218,7 @@ export function useAudio() {
     play,
     stop,
     resume,
+    seek,
     setRate,
   };
 }
