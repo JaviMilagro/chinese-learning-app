@@ -28,6 +28,13 @@
   cursor: pointer;
 }
 
+/* In a list that says which tabs are muted, only those are grey
+   (design/TestMe.dc.html). The selected tab has its own colour, and this rule
+   would beat the one it has in forced colours. */
+.list:has([data-muted]) .tab:not([data-muted="true"], [aria-selected="true"]) {
+  color: var(--text);
+}
+
 /* A raised white pill: the shadow says it as well as the colour. */
 .tab[aria-selected="true"] {
   background: var(--card);

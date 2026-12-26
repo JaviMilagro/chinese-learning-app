@@ -293,3 +293,123 @@ test("a character asked from memory has no outline to trace", async ({
   await button(page, /not sure/).click();
   await expect.poll(() => drawn(page)).toBeGreaterThan(0);
 });
+
+test("with much missed the way on stays in view", async ({ context, page }) => {
+  await signedIn(context);
+  await database(context);
+  const ids = items.slice(0, 5).map((item) => item.itemId);
+  await page.goto(`/test/quiz?level=1&q=${ids.join(",")}`);
+  for (const [i] of ids.entries()) {
+    await button(page, /show explanation/).click();
+    await button(page, i < 4 ? "Next question" : "See results").click();
+  }
+  await expect(page.getByText("Items missed · 5")).toBeVisible();
+  await expect(button(page, "New quiz")).toBeInViewport({ ratio: 1 });
+  await expect(button(page, "Retest missed")).toBeHidden();
+
+  // A missed word's button reached by keyboard comes to rest above those
+  // docked, also when it was behind them.
+  const rows = page.getByRole("listitem").getByRole("button");
+  const docked = button(page, "New quiz");
+  for (let row = 0; row < ids.length; row++) {
+    await (row === 0 ? button(page, "By skill") : rows.nth(row - 1)).evaluate(
+      (before) => {
+        before.focus({ preventScroll: true });
+      },
+    );
+    await rows.nth(row).evaluate((next) => {
+      scrollBy(0, next.getBoundingClientRect().bottom - innerHeight);
+    });
+    await page.keyboard.press("Tab");
+    await expect(rows.nth(row)).toBeFocused();
+    const top = (await docked.boundingBox())?.y ?? 0;
+    const at = await rows.nth(row).boundingBox();
+    expect((at?.y ?? 0) + (at?.height ?? 0)).toBeLessThanOrEqual(top);
+  }
+});
+
+test("with doubled text no control is focused behind the buttons", async ({
+  context,
+  page,
+}) => {
+  await page.setViewportSize({ width: 320, height: 640 });
+  await signedIn(context);
+  await database(context);
+  const ids = items
+    .filter((item) => item.answer.correctKey)
+    .slice(0, 10)
+    .map((item) => item.itemId);
+  await page.goto(`/test/quiz?level=1&q=${ids.join(",")}`);
+  for (const [i, id] of ids.entries()) {
+    if (i < 3) await button(page, /show explanation/).click();
+    else await answerRight(page, id);
+    await button(page, i < 9 ? "Next question" : "See results").click();
+  }
+  await expect(page.getByText("Items missed · 3")).toBeVisible();
+  await page.evaluate(() => {
+    const sizes = Array.from(
+      document.querySelectorAll<HTMLElement>("body *"),
+      (element) =>
+        [element, parseFloat(getComputedStyle(element).fontSize)] as const,
+    );
+    for (const [element, size] of sizes)
+      element.style.fontSize = `${String(size * 2)}px`;
+  });
+  await button(page, "Back to Test Me").focus();
+  // By skill, the three missed words and Save all.
+  for (let tabs = 0; tabs < 5; tabs++) {
+    await page.keyboard.press("Tab");
+    const at = await page.locator(":focus").boundingBox();
+    const top = (await button(page, "New quiz").boundingBox())?.y ?? 0;
+    expect((at?.y ?? 0) + (at?.height ?? 0)).toBeLessThanOrEqual(top);
+  }
+  await expect(button(page, "Save all missed items")).toBeFocused();
+});
+
+test("forced colours keep the hub's selected tab readable", async ({
+  context,
+  page,
+}) => {
+  await page.emulateMedia({ forcedColors: "active" });
+  await signedIn(context);
+  await database(context);
+  await page.goto("/test");
+  const text = await page.evaluate(() => {
+    const probe = document.body.appendChild(document.createElement("div"));
+    probe.style.forcedColorAdjust = "none";
+    probe.style.color = "HighlightText";
+    return getComputedStyle(probe).color;
+  });
+  // Also the muted one, once it is selected.
+  await button(page, "HSK level: HSK 2").click();
+  await page.getByText("HSK 1", { exact: true }).click();
+  for (const name of ["Quick Quiz", "HSK Mock", "Speaking (3+)"]) {
+    const tab = page.getByRole("tab", { name });
+    await tab.click();
+    await expect(tab).toHaveAttribute("aria-selected", "true");
+    await expect(tab).toHaveCSS("color", text);
+  }
+});
+
+test("only a muted tab of the hub is grey, at any level", async ({
+  context,
+  page,
+}) => {
+  await signedIn(context);
+  await database(context);
+  await page.goto("/test");
+  await button(page, "HSK level: HSK 2").click();
+  await page.getByText("HSK 1", { exact: true }).click();
+  const colour = (name: string) =>
+    page
+      .getByRole("tab", { name })
+      .evaluate((tab) => getComputedStyle(tab).color);
+  const chosen = await colour("Quick Quiz");
+  await expect.poll(() => colour("HSK Mock")).toBe(chosen);
+  expect(await colour("Speaking (3+)")).not.toBe(chosen);
+
+  await button(page, "HSK level: HSK 1").click();
+  await page.getByText("HSK 3", { exact: true }).click();
+  await expect.poll(() => colour("HSK Speaking")).toBe(chosen);
+  expect(await colour("HSK Mock")).toBe(chosen);
+});
