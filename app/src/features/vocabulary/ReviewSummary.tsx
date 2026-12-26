@@ -14,7 +14,7 @@ import { RATINGS } from "../../ui/RatingBar";
 import { RatingPill } from "../../ui/RatingPill";
 import { WordRow } from "../../ui/WordRow";
 import { dailyWords, learnLabel } from "./daily";
-import { Done } from "./Done";
+import { Done, WordList } from "./Done";
 import styles from "./review.module.css";
 import type { Session } from "./reviewRound";
 
@@ -64,21 +64,22 @@ export function ReviewSummary({
         <Done heading={heading}>
           {plural(rated.length, noun)} reviewed · {tomorrow} due tomorrow
         </Done>
-        <Disclosure label="Rating breakdown">
-          <ul className={styles.tiles}>
-            {RATINGS.map((rating) => (
-              <li key={rating} style={toneVariables(ratingTone[rating])}>
-                <strong>
-                  {rated.filter((r) => r.rating === rating).length}
-                </strong>{" "}
-                {capitalize(rating)}
-              </li>
-            ))}
-          </ul>
-        </Disclosure>
+        <div className={styles.breakdowns}>
+          <Disclosure label="Rating breakdown">
+            <ul className={styles.tiles}>
+              {RATINGS.map((rating) => (
+                <li key={rating} style={toneVariables(ratingTone[rating])}>
+                  <strong>
+                    {rated.filter((r) => r.rating === rating).length}
+                  </strong>{" "}
+                  {capitalize(rating)}
+                </li>
+              ))}
+            </ul>
+          </Disclosure>
+        </div>
       </section>
-      <h2 className={styles.listTitle}>Words in this session</h2>
-      <ul className={styles.rows}>
+      <WordList title="Words in this session">
         {reviewed.map(({ itemKey, rating, state, word }) => (
           <li key={itemKey}>
             <WordRow
@@ -91,7 +92,7 @@ export function ReviewSummary({
             />
           </li>
         ))}
-      </ul>
+      </WordList>
       {/* The second tap of a double tap on the last rating lands here. */}
       <Button
         onClick={(clicks) => {

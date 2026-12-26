@@ -56,7 +56,7 @@ const started = () => screen.findByText(/HSK \d REVIEW/);
 test("Today offers the review, and a rated card is stored", async () => {
   const [first, second] = (await due(2)) as [Card, Card];
   await open(1);
-  expect(await screen.findByText("2 overdue")).toBeInTheDocument();
+  expect(await screen.findByText("2 overdue · ~1 min")).toBeInTheDocument();
   expect(
     screen.getByText("2", { selector: "strong" }).parentElement,
   ).toHaveTextContent("2 due");
@@ -189,7 +189,7 @@ test("a saved word with no card is a plain flashcard", async () => {
     snapshot: { word: "辣", pinyin: "là", meanings: ["spicy"] },
   });
   await open(1);
-  expect(await screen.findByText("1 saved")).toBeInTheDocument();
+  expect(await screen.findByText("1 saved · ~1 min")).toBeInTheDocument();
   click("Start review");
   await started();
   // No gap can be made of it.

@@ -7,6 +7,7 @@ import { Button } from "../../ui/Button";
 import { EmptyState } from "../../ui/EmptyState";
 import { useScreenHeading } from "../../ui/focus";
 import { WordRow } from "../../ui/WordRow";
+import { WordList } from "./Done";
 import styles from "./quiz.module.css";
 
 function note(missed: number, total: number) {
@@ -65,8 +66,7 @@ export function QuizResults({
         </EmptyState>
       ) : (
         <>
-          <h2 className={styles.listTitle}>Missed words ({missed.length})</h2>
-          <ul className={styles.missed}>
+          <WordList title={`Missed words (${String(missed.length)})`}>
             {missed.map((card) => (
               <li key={card.id}>
                 <WordRow
@@ -76,7 +76,6 @@ export function QuizResults({
                   trailing={
                     card.audio.word && (
                       <AudioButton
-                        compact
                         src={audioUrl(card.audio.word)}
                         label={`${card.word} ${card.pinyin}`}
                       />
@@ -85,7 +84,7 @@ export function QuizResults({
                 />
               </li>
             ))}
-          </ul>
+          </WordList>
         </>
       )}
       {!clean && <Button onClick={once(onReview)}>Review these</Button>}

@@ -4,7 +4,7 @@ import type { Card } from "../../lib/words";
 import { Button } from "../../ui/Button";
 import { useScreenHeading } from "../../ui/focus";
 import { WordRow } from "../../ui/WordRow";
-import { Done } from "./Done";
+import { Done, WordList } from "./Done";
 import styles from "./learn.module.css";
 
 interface Learned {
@@ -48,8 +48,7 @@ export function LearnSummary({
           {counted(true, "Already know", statusTone.mastered)}
         </div>
       </section>
-      <h2 className={styles.learnedTitle}>New words learned</h2>
-      <ul className={styles.rows}>
+      <WordList title="New words learned">
         {learned.map(({ card, known, when }) => (
           <li key={card.id}>
             <WordRow
@@ -63,13 +62,13 @@ export function LearnSummary({
                     known ? statusTone.mastered : statusTone.learning,
                   )}
                 >
-                  {known ? "Already know" : "In review"} · {when}
+                  {when}
                 </span>
               }
             />
           </li>
         ))}
-      </ul>
+      </WordList>
       {/* The second tap of a double tap on the last word lands here. */}
       <Button
         onClick={(clicks) => {

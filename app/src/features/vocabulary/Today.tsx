@@ -117,16 +117,18 @@ export function Today({
                 </li>
               ))}
             </ul>
-            <Button
-              variant={waiting ? "secondary" : "primary"}
-              onClick={(clicks) => {
-                // A second click would open the session twice.
-                if (clicks < 2) void navigate("/vocabulary/learn");
-              }}
-            >
-              {learnLabel(done, first, words.length)}
-              <Chevron />
-            </Button>
+            <div className={waiting ? styles.soft : undefined}>
+              <Button
+                variant={waiting ? "secondary" : "primary"}
+                onClick={(clicks) => {
+                  // A second click would open the session twice.
+                  if (clicks < 2) void navigate("/vocabulary/learn");
+                }}
+              >
+                {learnLabel(done, first, words.length)}
+                <Chevron />
+              </Button>
+            </div>
           </>
         )}
       </section>

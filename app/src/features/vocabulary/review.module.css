@@ -43,16 +43,17 @@
   composes: word from "./learn.module.css";
 }
 
+/* docs/vocabulary.md 5.3; a long word as 9.6 says. */
 .front .word {
   font-size: 64px;
 }
 
 .front .word[data-length="3"] {
-  font-size: 52px;
+  font-size: 42px;
 }
 
 .front .word[data-length="4"] {
-  font-size: 40px;
+  font-size: 34px;
 }
 
 .title {
@@ -80,11 +81,11 @@
 }
 
 .back .word[data-length="3"] {
-  font-size: 38px;
+  font-size: 42px;
 }
 
 .back .word[data-length="4"] {
-  font-size: 32px;
+  font-size: 34px;
 }
 
 .breakdown,
@@ -223,6 +224,13 @@
   composes: complete from "./learn.module.css";
 }
 
+.breakdowns > div {
+  padding: 0;
+  border-top: 1px solid var(--line);
+  border-radius: 0;
+  box-shadow: none;
+}
+
 .tiles {
   display: flex;
   flex-wrap: wrap;
@@ -249,18 +257,15 @@
   font-size: 19px;
 }
 
-.listTitle {
-  composes: learnedTitle from "./learn.module.css";
-}
-
-.rows {
-  composes: list from "./vocabulary.module.css";
-}
-
 .foot {
   display: flex;
   flex-direction: column;
   gap: 8px;
+}
+
+/* The free room goes above the first of two, not between them. */
+.foot ~ .foot {
+  margin-top: 0;
 }
 
 /* Within reach of a thumb; a long card pushes it down and is never under it. */

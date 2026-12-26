@@ -65,10 +65,13 @@ export function waitingLine(words: readonly ReviewWord[], now: Date) {
     ({ item }) => !isNew(item) && Date.parse(String(item.dueAt)) < today,
   ).length;
   const due = words.length - saved - overdue;
+  // As the prototype estimates it, three words a minute, for one session.
+  const minutes = Math.max(1, Math.round(Math.min(words.length, CAP) / 3));
   return [
     overdue > 0 && `${String(overdue)} overdue`,
     due > 0 && `${String(due)} due today`,
     saved > 0 && `${String(saved)} saved`,
+    words.length > 0 && `~${String(minutes)} min`,
   ]
     .filter(Boolean)
     .join(" · ");

@@ -19,7 +19,7 @@ test("a word not started can be added to review", async () => {
   });
   click(/Add & finish Tomorrow/);
   await heading("Well done!");
-  expect(screen.getByText("In review · Tomorrow")).toBeInTheDocument();
+  expect(screen.getByText("Tomorrow")).toBeInTheDocument();
   await vi.waitFor(() => {
     expect(stored("朋友|péngyou")).toMatchObject({
       level: 1,
@@ -44,8 +44,9 @@ test("a word already known is rated Easy", async () => {
   await heading("朋友");
   click(/Already know In 4 days/);
   await heading("Well done!");
-  // On the count and on the word's row.
-  expect(screen.getAllByText("Already know · In 4 days")).toHaveLength(2);
+  // The count names the choice, and the word's row the day.
+  expect(screen.getByText("Already know · In 4 days")).toBeInTheDocument();
+  expect(screen.getByText("In 4 days")).toBeInTheDocument();
   await vi.waitFor(() => {
     expect(stored("朋友|péngyou")).toMatchObject({
       reps: 1,

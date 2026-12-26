@@ -27,3 +27,19 @@ export function Done({
     </div>
   );
 }
+
+// The words a session or a round was about, in one card.
+export function WordList({
+  title,
+  children,
+}: {
+  title: string;
+  children: ReactNode;
+}) {
+  return (
+    <section className={styles.listCard}>
+      <h2 className={styles.learnedTitle}>{title}</h2>
+      <ul className={styles.rows}>{children}</ul>
+    </section>
+  );
+}

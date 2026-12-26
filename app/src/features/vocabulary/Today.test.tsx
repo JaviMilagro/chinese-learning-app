@@ -299,12 +299,12 @@ test("a summary seen after midnight counts its dates from the new day", async ()
   vi.setSystemTime(new Date("2026-03-10T23:59:00"));
   await open(1, "/vocabulary/learn?word=%E8%8C%B6%7Cch%C3%A1");
   fireEvent.click(await screen.findByRole("button", { name: /Add & finish/ }));
-  expect(screen.getByText("In review · Tomorrow")).toBeInTheDocument();
+  expect(screen.getByText("Tomorrow")).toBeInTheDocument();
   vi.setSystemTime(new Date("2026-03-11T00:01:00"));
   act(() => {
     document.dispatchEvent(new Event("visibilitychange"));
   });
-  expect(screen.getByText("In review · Today")).toBeInTheDocument();
+  expect(screen.getByText("Today")).toBeInTheDocument();
 });
 
 test("a level changed elsewhere starts the session again", async () => {

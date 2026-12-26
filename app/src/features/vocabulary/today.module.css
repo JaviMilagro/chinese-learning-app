@@ -158,6 +158,22 @@ a.quiz {
   gap: 8px;
 }
 
+/* At the foot of a phone's screen, as drawn. */
+@media (max-width: 600px) {
+  /* The tabs' panel takes the rest of the screen, so that there is a foot. */
+  [role="tabpanel"]:has(> .progress) {
+    flex: 1;
+  }
+
+  .progress {
+    margin-top: auto;
+  }
+}
+
+.soft {
+  composes: soft from "./learn.module.css";
+}
+
 .progress h2 {
   font-size: 13px;
 }
