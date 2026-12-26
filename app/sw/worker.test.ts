@@ -360,9 +360,10 @@ test("those who ask while a clip arrives share its one download", async () => {
   // As Safari does: two bytes first, then the rest.
   const first = await ask("bytes=0-1");
   const second = await ask("bytes=0-9");
+  // The first part is all there, so it ends before the rest of the file.
+  expect(await first.response.text()).toBe("01");
   finish();
   await Promise.all([first.sent, second.sent]);
-  expect(await first.response.text()).toBe("01");
   expect(await second.response.text()).toBe("0123456789");
   expect(asked).toHaveLength(1);
 });

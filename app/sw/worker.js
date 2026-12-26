@@ -209,6 +209,8 @@ function between(start, end) {
       const to = Math.min(chunk.byteLength, end + 1 - at);
       if (to > from) controller.enqueue(chunk.subarray(from, to));
       at += chunk.byteLength;
+      // Or a part would end only with the whole file.
+      if (at > end) controller.terminate();
     },
   });
 }
