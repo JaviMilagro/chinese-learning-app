@@ -67,9 +67,8 @@ export function onClipUnavailableOffline(listener: () => void): () => void {
   };
 }
 
-// A clip that was not to be had. Also for one whose file broke after play() had
-// answered "played", which its caller tells here.
-export function tellIfOffline() {
+// A clip that was not to be had.
+function tellIfOffline() {
   if (!navigator.onLine) for (const listener of unavailable) listener();
 }
 
@@ -89,10 +88,31 @@ const REFUSALS: Partial<Record<string, PlayResult>> = {
 let element: HTMLAudioElement | undefined;
 let owner: string | null = null;
 let asked = "";
-const EVENTS = ["play", "pause", "ended", "error", "claim", "timeupdate"];
+// The clip has begun to sound and nobody here stopped it since.
+let sounding = false;
+// Its sound is held until more of the file arrives.
+let stalled = false;
+const EVENTS = [
+  ...["play", "pause", "ended", "error", "claim", "timeupdate"],
+  ...["waiting", "playing", "canplay"],
+];
+
+// Added first, so they have run by the time a hook reads.
+function follow(audio: HTMLAudioElement) {
+  audio.addEventListener("waiting", () => {
+    stalled = true;
+  });
+  for (const event of ["playing", "canplay", "pause", "ended", "error"])
+    audio.addEventListener(event, () => {
+      stalled = false;
+    });
+}
 
 function player(): HTMLAudioElement {
-  element ??= new Audio();
+  if (!element) {
+    element = new Audio();
+    follow(element);
+  }
   return element;
 }
 
@@ -128,6 +148,7 @@ function setSpeed(audio: HTMLAudioElement, rate: number) {
 async function start(audio: HTMLAudioElement): Promise<PlayResult> {
   try {
     await audio.play();
+    sounding = true;
     return "played";
   } catch (error) {
     audio.dispatchEvent(new Event("claim"));
@@ -163,11 +184,16 @@ export function useAudio(shown?: string) {
   const position = useSyncExternalStore(subscribe, () =>
     own() && !player().error ? player().currentTime : 0,
   );
-  // Whether the file of this hook's clip broke, at its start or half way.
+  // Whether the file of this hook's clip broke after it had begun to sound. One
+  // that would not start is told by play().
   const broken = useSyncExternalStore(
     subscribe,
-    () => own() && player().error !== null,
+    () => own() && sounding && player().error !== null,
   );
+  useEffect(() => {
+    if (broken) tellIfOffline();
+  }, [broken]);
+  const waiting = useSyncExternalStore(subscribe, () => own() && stalled);
   // Nor does the old one sound on.
   useEffect(() => {
     if (owner === id && !own()) player().pause();
@@ -181,6 +207,7 @@ export function useAudio(shown?: string) {
       const audio = player();
       owner = id;
       asked = src;
+      sounding = stalled = false;
       audio.src = src;
       // Set before the file has arrived, it is where the clip will start.
       audio.currentTime = within(from);
@@ -194,7 +221,11 @@ export function useAudio(shown?: string) {
 
   // A pause: resume() goes on from there.
   const stop = useCallback(() => {
-    if (owner === id) player().pause();
+    if (owner !== id) return;
+    sounding = false;
+    player().pause();
+    // A broken element says nothing when paused.
+    player().dispatchEvent(new Event("claim"));
   }, [id]);
 
   // Goes on from where a paused clip is. There is nothing to go on with once it
@@ -238,6 +269,7 @@ export function useAudio(shown?: string) {
     playing: state === "playing",
     state,
     broken,
+    waiting,
     position,
     play,
     stop,
