@@ -78,6 +78,78 @@
   gap: 10px;
 }
 
+.sentenceBox,
+.pool {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.sentenceBox {
+  min-height: 64px;
+  padding: 8px 10px;
+  border: 1.5px dashed var(--accent-edge);
+  border-radius: var(--radius-medium);
+  background: var(--card);
+}
+
+.sentenceBox[data-marked] {
+  border-style: solid;
+  border-color: var(--tone-border);
+  background: var(--tone-background);
+}
+
+.hint,
+.correct {
+  font-size: 13px;
+  color: var(--secondary-text);
+}
+
+.correct {
+  margin: 0;
+}
+
+.correct strong {
+  font-family: var(--font-chinese);
+  font-size: 19px;
+  color: var(--text);
+}
+
+.tile {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-width: var(--tap);
+  min-height: var(--tap);
+  padding: 4px 13px;
+  border: 1.5px solid var(--accent-edge);
+  border-radius: var(--radius-control);
+  background: var(--card);
+  font-family: var(--font-chinese);
+  font-size: 18px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+span.tile,
+.tile[aria-disabled="true"] {
+  cursor: default;
+}
+
+/* A word already placed keeps its room, so the others do not move. */
+.pool .tile[aria-disabled="true"] {
+  visibility: hidden;
+}
+
+.tilePinyin {
+  font-family: var(--font-body);
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--accent-text);
+}
+
 .explanation {
   padding: 12px 15px;
   border: 1.5px solid var(--tone-border);

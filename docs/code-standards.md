@@ -44,9 +44,9 @@ The prototypes already imply these components. Build each one once, before the s
 | `SegmentedTabs` | Listening, Vocabulary, WritingSummary, TestMe, TestMeWritingFeedback, TalkToMe (English help, settings sheet) |
 | `SearchField` | WritingChoose, Vocabulary, ProfilePreview |
 | `EmptyState` | WritingChoose, WritingReview, Vocabulary, ProfilePreview |
-| `AudioButton` (normal and slow, using `useAudio`; a pill with words, or `compact`, the round one of a list row, or `small`, beside a sentence or an answer; never `compact` and `small`) | WritingTrace, WritingRecall, Vocabulary, VocabularyLearn, VocabularyReview, ListeningQuiz, ListeningReview, TalkToMeLive, TalkToMeFeedback |
+| `AudioButton` (normal and slow, using `useAudio`; a pill with words, or `compact`, the round one of a list row, or `small`, beside a sentence or an answer; never `compact` and `small`; `Clips` is the normal and slow pair) | WritingTrace, WritingRecall, Vocabulary, VocabularyLearn, VocabularyReview, ListeningQuiz, ListeningReview, TalkToMeLive, TalkToMeFeedback |
 | `AudioPlayer` (segments, play/pause, speed, replay line) | ListeningPlayer, ListeningQuiz (mini), TestMeListen |
-| `WordRow` (hanzi, pinyin, meaning, optional `badge`, `tags` under the meaning, trailing slot; with `onOpen` the meaning is cut to one line, without it whole; `tinted`: a pale section fill without a shadow, for the list after a session) | Vocabulary, VocabularySummary, ProfilePreview, TalkToMeFeedback, WritingReview, WritingSummary, OnboardingLevel |
+| `WordRow` (hanzi, pinyin, meaning, optional `badge`, `tags` under the meaning, trailing slot; with `onOpen` the meaning is cut to one line, without it whole; `tinted`: a pale section fill without a shadow, for the list after a session) | Vocabulary, VocabularySummary, ProfilePreview, TalkToMeFeedback, WritingReview, OnboardingLevel |
 | `RatingBar`, `RatingPill` | VocabularyReview, VocabularySummary, WritingSummary, WritingReview |
 | `StatusTag` / `StatusDot` | WritingChoose, Vocabulary |
 | `MiZiGrid` (米字格) | Writing, WritingTrace, WritingRecall, WritingReview, WritingSummary |

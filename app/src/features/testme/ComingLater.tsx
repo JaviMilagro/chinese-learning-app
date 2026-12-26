@@ -1,4 +1,5 @@
 import { COMING_LATER } from "../../lib/format";
+import { byId } from "../../lib/levels";
 import styles from "./hub.module.css";
 
 const Note = ({ text }: { text: string }) => (
@@ -15,7 +16,7 @@ export const ComingLater = () => <Note text={COMING_LATER} />;
 export const SpeakingLater = ({ level }: { level: number }) => (
   <Note
     text={
-      level < 3
+      byId(level).exam.speaking === null
         ? "There is no speaking test at HSK 1 and 2. See HSK Mock."
         : COMING_LATER
     }
