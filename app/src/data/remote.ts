@@ -11,12 +11,7 @@ import {
   type ReviewRow,
   type UpdateRow,
 } from "./rows";
-import {
-  RESULT_COLUMNS,
-  RETEST_COLUMNS,
-  type ResultRow,
-  type RetestRow,
-} from "./results";
+import { RETEST_COLUMNS, type ResultRow, type RetestRow } from "./results";
 import { tokenFor, type Client } from "./supabase";
 
 // PostgREST returns at most 1,000 rows at once.
@@ -98,7 +93,9 @@ async function readResults({ client, userId, token, signal }: As) {
   const newest = async (mode: ResultRow["mode"]) => {
     const { data, error } = await client
       .from("test_results")
-      .select(RESULT_COLUMNS)
+      // All of them: a database from before a column was added has no name
+      // for it, and naming it would fail the whole read.
+      .select("*")
       .eq("user_id", userId)
       .eq("mode", mode)
       .order("created_at", { ascending: false })

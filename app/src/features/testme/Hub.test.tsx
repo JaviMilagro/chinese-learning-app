@@ -138,6 +138,7 @@ const result = (id: string, correct: number, total: number) => ({
   correct_items: correct,
   missed: [],
   skills: ["reading"],
+  asked: null,
   length: null,
   delivery: null,
   form_id: null,
