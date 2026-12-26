@@ -8,6 +8,7 @@ import { Loading } from "../../ui/Loading";
 import { SectionBackground } from "../../ui/SectionBackground";
 import { SegmentedTabs } from "../../ui/SegmentedTabs";
 import { QuizTab } from "./QuizTab";
+import { hasSpeakingTest } from "./speaking";
 
 export interface Tabs {
   Mock: ComponentType<{ level: number }>;
@@ -26,6 +27,7 @@ export function Hub({ tabs: { Mock, Speaking } }: { tabs: Tabs }) {
   const [params, setParams] = useSearchParams();
   const tab = TABS.find(({ id }) => id === params.get("tab"))?.id ?? "quiz";
   const level = profile?.hskLevel;
+  const silent = level ? !hasSpeakingTest(level) : false;
   // In place, so that Back leaves the hub.
   const change = (
     name: string,
@@ -58,7 +60,11 @@ export function Hub({ tabs: { Mock, Speaking } }: { tabs: Tabs }) {
       {level ? (
         <SegmentedTabs
           label="Test mode"
-          tabs={TABS}
+          tabs={TABS.map((one) =>
+            one.id === "speaking" && silent
+              ? { ...one, label: "Speaking (3+)", muted: true }
+              : { ...one, muted: false },
+          )}
           value={tab}
           onChange={(next) => {
             change("tab", () => (next === "quiz" ? null : next));
