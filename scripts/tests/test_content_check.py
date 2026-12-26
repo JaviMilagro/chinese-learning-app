@@ -86,7 +86,6 @@ GOOD: dict[str, Any] = {
     "exam-formats.json": {"levels": [exam_format(n) for n in range(1, 8)]},
     "words/hsk1.json": [WORD, TEA],
     "words/synonyms.json": [["喝|hē", "茶|chá"]],
-    "words/swaps.json": [["喝|hē", "茶|chá"], ["茶|chá"]],
     "characters/hsk2.json": [CHAR],
     "characters/groups.json": {
         "components": [{"component": "爫", "name": "claw", "pinyin": "zhǎo", "chars": ["爱"]}],
@@ -167,9 +166,7 @@ def first_object(doc: Any) -> dict[str, Any]:
     return doc
 
 
-@pytest.mark.parametrize(
-    "name", [n for n in GOOD if n not in ("words/synonyms.json", "words/swaps.json")]
-)
+@pytest.mark.parametrize("name", [n for n in GOOD if n != "words/synonyms.json"])
 def test_unknown_and_missing_fields_fail(tmp_path: Path, name: str) -> None:
     unknown, missing = copy.deepcopy(GOOD), copy.deepcopy(GOOD)
     first_object(unknown[name])["extra"] = 1
@@ -201,8 +198,6 @@ BAD: list[tuple[str, Change, str]] = [
     ("word id", put(W, 0, "id", value="喝"), "does not match"),
     ("null gloss", put(W, 0, "gloss", value=None), "not of type"),
     ("synonym group of one", put("words/synonyms.json", 0, value=["喝|hē"]), "too short"),
-    ("swap group of none", put("words/swaps.json", 0, value=[]), "non-empty"),
-    ("unknown swap", put("words/swaps.json", 0, 1, value="水|shuǐ"), "no word card"),
     ("canvas url", put(W, 0, "audio", "word", value="/_blob/ab"), "does not match"),
     ("examPart label", put(L, 0, "questions", 0, "examPart", value="Listening 2"), "examPart"),
     # content.md rule 1
