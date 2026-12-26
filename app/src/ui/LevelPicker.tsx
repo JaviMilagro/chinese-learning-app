@@ -2,6 +2,7 @@ import { useEffect, useId, useLayoutEffect, useRef, useState } from "react";
 import { CONTENT_MAX_LEVEL } from "../lib/config";
 import { COMING_LATER } from "../lib/format";
 import { byId, find, levelState, levels } from "../lib/levels";
+import { Chevron } from "./Chevron";
 import styles from "./LevelPicker.module.css";
 
 const outside = (container: Node | null, target: EventTarget | null) =>
@@ -107,7 +108,8 @@ export function LevelPicker({
           setOpen(!open);
         }}
       >
-        {byId(value).label} <span aria-hidden="true">▾</span>
+        {byId(value).label}
+        <Chevron />
       </button>
       {open && (
         <ul

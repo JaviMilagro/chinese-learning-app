@@ -53,6 +53,14 @@ button.main {
   color: var(--secondary-text);
 }
 
+.tags {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin-top: 1px;
+}
+
 .trailing {
   display: flex;
   flex-wrap: wrap;

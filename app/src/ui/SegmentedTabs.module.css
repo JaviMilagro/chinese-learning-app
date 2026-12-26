@@ -24,14 +24,14 @@
   background: transparent;
   font-size: 13px;
   font-weight: 600;
-  color: var(--text);
+  color: var(--secondary-text);
   cursor: pointer;
 }
 
 /* A raised white pill: the shadow says it as well as the colour. */
 .tab[aria-selected="true"] {
   background: var(--card);
-  color: var(--accent-text);
+  color: var(--text);
   box-shadow: var(--shadow-control);
 }
 

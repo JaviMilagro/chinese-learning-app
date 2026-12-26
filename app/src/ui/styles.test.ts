@@ -6,6 +6,7 @@ import {
   answerTone,
   sectionVariables,
   sections,
+  statusTone,
   toneVariables,
   writeTheme,
 } from "../lib/theme";
@@ -26,6 +27,7 @@ const written = () => {
     ...Array.from(root.style),
     ...Object.keys(sectionVariables("writing")),
     ...Object.keys(toneVariables(answerTone.correct)),
+    ...Object.keys(toneVariables(statusTone.mastered)),
   ]);
 };
 

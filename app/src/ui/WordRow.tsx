@@ -7,6 +7,7 @@ export function WordRow({
   pinyin,
   meanings,
   badge,
+  tags,
   onOpen,
   trailing,
 }: {
@@ -15,6 +16,8 @@ export function WordRow({
   meanings: readonly string[];
   // Beside the pinyin, such as a LevelBadge.
   badge?: ReactNode;
+  // Under the meaning, such as where a word was saved from.
+  tags?: ReactNode;
   // Opens the word; without it the row is only read.
   onOpen?: () => void;
   // Tags and buttons on the right.
@@ -28,7 +31,8 @@ export function WordRow({
         </span>{" "}
         <span className={styles.pinyin}>{pinyin}</span> {badge}
       </span>{" "}
-      <span className={styles.meaning}>{meanings.join("; ")}</span>
+      <span className={styles.meaning}>{meanings.join("; ")}</span>{" "}
+      {tags && <span className={styles.tags}>{tags}</span>}
     </>
   );
   return (

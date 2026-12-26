@@ -1,4 +1,5 @@
 import { useId, useState, type ReactNode } from "react";
+import { Chevron } from "./Chevron";
 import styles from "./Disclosure.module.css";
 
 // A section that is closed until asked for (docs/code-standards.md §6.3).
@@ -29,15 +30,7 @@ export function Disclosure({
           {label}{" "}
           {count !== undefined && <span className={styles.count}>{count}</span>}
         </span>
-        <svg
-          aria-hidden="true"
-          width="16"
-          height="16"
-          viewBox="0 0 24 24"
-          className={styles.chevron}
-        >
-          <path d="M6 9l6 6 6-6" />
-        </svg>
+        <Chevron className={styles.chevron} />
       </button>
       <div id={panel} className={styles.panel} hidden={!open}>
         {children}

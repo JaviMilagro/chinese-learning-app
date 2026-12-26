@@ -6,7 +6,7 @@ import { doubleText } from "./text";
 
 // Each page, with a heading or button only it has and its number of Tab stops.
 const PAGES = [
-  { query: "", role: "button", name: "Start review", stops: 8 },
+  { query: "", role: "button", name: "Start review", stops: 11 },
   { query: "?writing", role: "heading", name: "Trace", stops: 3 },
   { query: "?long", role: "heading", name: /^Pneumono/, stops: 10 },
   { query: "?parts", role: "button", name: /^Listen: 学习/, stops: 14 },

@@ -15,10 +15,31 @@
   box-shadow: var(--shadow-action);
 }
 
-.secondary {
+.secondary,
+.neutral,
+.tinted {
+  min-height: 46px;
+  font-size: 14px;
+}
+
+.secondary,
+.neutral {
   background: var(--card);
-  border-color: color-mix(in srgb, var(--accent) 35%, var(--card));
+  border-color: color-mix(in srgb, var(--accent) 22%, var(--card));
+}
+
+.secondary,
+.tinted {
   color: var(--accent-text);
+}
+
+.neutral {
+  color: var(--text);
+}
+
+.tinted {
+  background: color-mix(in srgb, var(--accent) 12%, var(--card));
+  border-color: color-mix(in srgb, var(--accent) 35%, var(--card));
 }
 
 /* No background: it belongs on white or the light end of a gradient, not over
@@ -33,10 +54,11 @@
   color: var(--card);
 }
 
+/* A pale fill under dark text, whichever button it was. */
 .button:disabled {
-  background: var(--page);
-  border-color: var(--line);
-  color: var(--secondary-text);
+  background: color-mix(in srgb, var(--accent) 24%, var(--card));
+  border-color: transparent;
+  color: var(--text);
   box-shadow: none;
   cursor: default;
 }

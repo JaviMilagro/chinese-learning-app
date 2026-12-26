@@ -271,3 +271,10 @@ test("a saved word's source and a level above have their colours", () => {
     "--tone-text": "#5B4FD9",
   });
 });
+
+test("only green fills a finished progress bar", () => {
+  expect(toneVariables(statusTone.mastered)).toMatchObject({
+    "--tone-bar": "#2FA36B",
+  });
+  expect(toneVariables(statusTone.due)).not.toHaveProperty("--tone-bar");
+});

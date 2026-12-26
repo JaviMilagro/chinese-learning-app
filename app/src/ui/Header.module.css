@@ -61,9 +61,11 @@
   color: var(--accent-text);
 }
 
+/* A screen marks a finished deck by putting its header in the green tone:
+   the count and the bar take it. */
 .count {
   white-space: nowrap;
-  color: var(--secondary-text);
+  color: var(--tone-text, var(--secondary-text));
 }
 
 .bar {
@@ -82,12 +84,12 @@
 }
 
 .bar::-webkit-progress-value {
-  background: var(--accent);
+  background: var(--tone-bar, var(--accent));
   border-radius: var(--radius-small);
 }
 
 .bar::-moz-progress-bar {
-  background: var(--accent);
+  background: var(--tone-bar, var(--accent));
   border-radius: var(--radius-small);
 }
 

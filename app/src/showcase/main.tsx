@@ -62,9 +62,12 @@ function Vocabulary() {
         />
         <Button>Start review</Button>
         <Button variant="secondary">Learn new words</Button>
+        <Button variant="neutral">Already know</Button>
+        <Button variant="tinted">Play again</Button>
         <Button variant="ghost">See all</Button>
         <Button variant="danger">Delete</Button>
         <Button disabled>Save</Button>
+        <AudioButton small src={SOUND} label="the example sentence" />
       </SegmentedTabs>
     </SectionBackground>
   );
@@ -177,6 +180,7 @@ function Parts({ long = false }) {
         pinyin="xuéxí"
         meanings={meaning.split("; ")}
         badge={<LevelBadge level={7} />}
+        tags={<StatusTag status="new" />}
         onOpen={nothing}
         trailing={
           <>

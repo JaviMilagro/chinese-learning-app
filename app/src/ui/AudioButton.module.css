@@ -12,19 +12,36 @@
   cursor: pointer;
 }
 
+/* Tinted, without an outline; forced colours draw the clear one. */
+.pill,
+.row {
+  border: 1.5px solid transparent;
+  color: var(--accent-text);
+}
+
 .pill {
-  composes: accentPill from "./shared.module.css";
-  padding: 4px 16px;
+  gap: 8px;
+  padding: 4px 18px;
   border-radius: var(--radius-card);
+  background: color-mix(in srgb, var(--accent) 12%, var(--card));
   overflow-wrap: anywhere;
 }
 
-.round {
-  composes: accentPill from "./shared.module.css";
+.row {
+  background: color-mix(in srgb, var(--accent) 8%, var(--card));
 }
 
-.row {
-  composes: accentPill from "./shared.module.css";
+/* The slow ones are white with an outline, under the word and in a row. */
+.slow,
+.round {
+  border: 1.5px solid color-mix(in srgb, var(--accent) 20%, var(--card));
+  color: var(--text);
+}
+
+.pill.slow {
+  gap: 6px;
+  padding: 4px 16px;
+  background: var(--card);
 }
 
 .round,
@@ -39,7 +56,21 @@
 .icon {
   composes: lineIcon from "./shared.module.css";
   flex-shrink: 0;
+  width: 18px;
+  height: 18px;
   stroke-width: 2;
+}
+
+.pill.small {
+  gap: 6px;
+  padding: 4px 12px;
+  font-size: 12px;
+}
+
+.small .icon,
+.slow .icon {
+  width: 16px;
+  height: 16px;
 }
 
 /* Round, and wider when its speed needs it. */
@@ -47,12 +78,7 @@
   width: max-content;
   padding: 0 6px;
   border-radius: var(--radius-card);
-}
-
-/* The button of a list row has no outline of its own, in whichever order the
-   shared pill loads. */
-button.row {
-  border-color: transparent;
+  background: var(--card);
 }
 
 .pill[aria-pressed="true"],

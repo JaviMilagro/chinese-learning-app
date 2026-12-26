@@ -164,15 +164,16 @@ export const sourceTone = {
 } as const;
 
 // A tone as custom properties, for one element and what is inside it.
-export function toneVariables({
-  background,
-  border,
-  text,
-}: Omit<Tone, "border"> & { border?: string }): Record<string, string> {
+export function toneVariables(
+  tone: Omit<Tone, "border"> & { border?: string },
+): Record<string, string> {
+  const { background, border, text } = tone;
   return {
     "--tone-background": background,
     ...(border && { "--tone-border": border }),
     "--tone-text": text,
+    // The fill of a finished progress bar, as drawn: only green has one.
+    ...(tone === green && { "--tone-bar": "#2FA36B" }),
   };
 }
 
