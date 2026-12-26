@@ -52,7 +52,7 @@ The prototypes already imply these components. Build each one once, before the s
 | `MiZiGrid` (米字格) | Writing, WritingTrace, WritingRecall, WritingReview, WritingSummary |
 | `HanziWriterBox` + `useHanziWriter(char, opts)` | WritingTrace, WritingRecall |
 | `SectionTimer` (uses `useCountdown`) | TestMeMock* screens, TestMeSpeaking* screens |
-| `useExamPlayback(clip, levels.exam(id).listenPlays)` | ListeningPlayer, ListeningQuiz, TestMeMockListenPic, TestMeMockListenText |
+| `useExamPlayback({ clip, question?, plays })` | ListeningPlayer, ListeningQuiz, TestMeMockListenPic, TestMeMockListenText |
 | `RouteButton` (`dest`: vocab, writing or retest; `sent`) | TestMeQuiz, TestMeResults, TestMeMockResults, TestMeFeedback, TestMeListen, TestMeWritingFeedback |
 | `StrokeOrderStrip` | WritingTrace |
 | `NeuralOrb` (`size`, `mode`) | Main, TalkToMe, TalkToMeLive, TalkToMeMicDenied, TalkToMeOffline, TestMeSpeaking, TestMeSpeakingQuestions, TestMeSpeakingPicture |

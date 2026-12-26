@@ -50,7 +50,9 @@ export function fakeMedia() {
     configurable: true,
     get: () => (media.broken ? { code: 4 } : null),
   });
-  vi.spyOn(proto, "play").mockImplementation(function (this: HTMLMediaElement) {
+  const play = vi.spyOn(proto, "play").mockImplementation(function (
+    this: HTMLMediaElement,
+  ) {
     media.element = this;
     media.paused = media.ended = media.broken = false;
     media.played.push(new URL(this.src).pathname.replace("/audio/", ""));
@@ -63,5 +65,5 @@ export function fakeMedia() {
     media.paused = true;
     this.dispatchEvent(new Event("pause"));
   });
-  return media;
+  return Object.assign(media, { play });
 }
