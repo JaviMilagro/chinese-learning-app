@@ -27,13 +27,10 @@ import { StatusTag } from "../../ui/StatusTag";
 import { WordRow } from "../../ui/WordRow";
 import { filterCards, topicsOf } from "./catalog";
 import { Chips } from "../../ui/Chips";
+import { useInSteps } from "../../ui/useInSteps";
 import { useNow } from "../../ui/useNow";
 import { useWordList } from "./useWordList";
 import styles from "./vocabulary.module.css";
-
-// Enough rows to fill a screen. The rest follow, or the list of a thousand
-// takes long to show on a slow phone.
-const FIRST_ROWS = 30;
 
 // docs/vocabulary.md 9.3: a word forgotten this often is pointed out.
 const TRICKY_LAPSES = 6;
@@ -118,9 +115,6 @@ export function Browse({
   );
 
   const { list, open, returning } = useWordList();
-  // Coming back, every row is needed at once, to return to the one left from.
-  const whole = useDeferredValue(true, returning);
-
   const set = (name: string, value: string | null) => {
     setParams(
       (old) => {
@@ -159,6 +153,8 @@ export function Browse({
     () => filterCards(scope, { topic, query: deferred }),
     [scope, topic, deferred],
   );
+  // Coming back, every row is needed at once, to return to the one left from.
+  const rows = useInSteps(found, returning);
   const range = only ? byId(level).label : all;
   const example = byId(level).sampleWords[0];
 
@@ -229,7 +225,7 @@ export function Browse({
       ) : (
         <Rows
           ref={list}
-          cards={whole ? found : found.slice(0, FIRST_ROWS)}
+          cards={rows}
           level={level}
           states={states}
           now={now}

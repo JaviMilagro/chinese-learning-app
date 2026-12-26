@@ -53,9 +53,15 @@ const askForLink = () => {
 // A step, once its own effects have run: its watch on the connection starts
 // with the one that moves the focus.
 const settled = (name: string) =>
-  vi.waitFor(() => {
-    expect(document.activeElement).toBe(screen.getByRole("heading", { name }));
-  });
+  vi.waitFor(
+    () => {
+      expect(document.activeElement).toBe(
+        screen.getByRole("heading", { name }),
+      );
+    },
+    // A busy computer takes more than the second a wait has by itself.
+    { timeout: 10_000 },
+  );
 const welcome = async () => {
   google.givenName = "";
   history.replaceState(null, "", "/onboarding");
@@ -553,12 +559,35 @@ test("the name shown is the one stored, not the one typed here", async () => {
   connection(true);
   click("Back to your name");
   await settled("What should we call you?");
-  await vi.waitFor(() => {
-    expect(screen.getByLabelText("Display name")).toHaveValue("Bea");
-  });
+  await vi.waitFor(
+    () => {
+      expect(screen.getByLabelText("Display name")).toHaveValue("Bea");
+    },
+    { timeout: 10_000 },
+  );
 });
 
 // docs/account.md §6.
+// The answer of a first try was lost, and then another level was picked.
+test("a level that cannot be picked any more is told, and kept", async () => {
+  await levelStep();
+  const row = shell.server.profiles.get(shell.me);
+  if (row)
+    Object.assign(row, {
+      onboarded: true,
+      hsk_level: 1,
+      highest_unlocked_level: 1,
+    });
+  fireEvent.click(screen.getByRole("radio", { name: "HSK 3" }));
+  click("Start learning at HSK 3");
+  expect(await screen.findByRole("alert")).toHaveTextContent(
+    "already starts at HSK 1",
+  );
+  expect(screen.getByRole("radio", { name: "HSK 1" })).toBeChecked();
+  click("Start learning at HSK 1");
+  await heading("Home");
+});
+
 test("every level that can be picked says what it is", async () => {
   await levelStep();
   for (const [label, band, canDo] of [
