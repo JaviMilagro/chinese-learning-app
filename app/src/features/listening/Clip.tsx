@@ -5,6 +5,7 @@ import { useEffect, useId, useState } from "react";
 import { Navigate, useSearchParams } from "react-router";
 import { useProfile, useReviewItems } from "../../data/functions";
 import { prefetchClips } from "../../lib/audio";
+import { times } from "../../lib/format";
 import { byId, levelState } from "../../lib/levels";
 import { sectionVariables } from "../../lib/theme";
 import { AudioPlayer } from "../../ui/AudioPlayer";
@@ -62,9 +63,7 @@ function Player({ clip }: { clip: Clip }) {
         >
           <span className={styles.examText}>
             <strong>Exam conditions</strong>{" "}
-            <span id={hint}>
-              Plays {plays === 1 ? "once" : "twice"} · no pause or text
-            </span>
+            <span id={hint}>Plays {times(plays)} · no pause or text</span>
           </span>
           <button
             type="button"
@@ -88,7 +87,7 @@ function Player({ clip }: { clip: Clip }) {
       <Transcript
         lines={clip.lines}
         current={player.line}
-        stage={player.locked ? 0 : stage}
+        stage={stage}
         locked={player.locked}
         // Said until a first clip is completed (docs/listening.md §8).
         first={rows?.length === 0}

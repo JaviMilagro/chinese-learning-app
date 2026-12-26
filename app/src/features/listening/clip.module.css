@@ -98,6 +98,19 @@
   text-align: center;
 }
 
+.shown {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.said {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+
 .hidden h2 {
   margin: 0;
   font-family: var(--font-title);

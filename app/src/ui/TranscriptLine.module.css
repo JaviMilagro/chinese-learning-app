@@ -35,12 +35,7 @@
 
 /* Read out, not drawn. */
 .name {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip-path: inset(50%);
-  white-space: nowrap;
+  composes: unseen from "./shared.module.css";
 }
 
 .text {
@@ -69,4 +64,11 @@
 
 .english {
   color: var(--secondary-text);
+}
+
+/* Contrast themes drop backgrounds: the line being heard keeps a mark. */
+@media (forced-colors: active) {
+  .line[aria-current="true"] {
+    border: 3px solid Highlight;
+  }
 }

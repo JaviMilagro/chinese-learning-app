@@ -136,3 +136,49 @@ test("Back leads to the hub when the app opened on the clip", async () => {
   await tap("Back to Listening");
   await screen.findByRole("heading", { name: "Listening" });
 });
+
+const exam = () => screen.getByRole("switch", { name: "Exam conditions" });
+
+test("the second tap of a double tap does not switch it back", async () => {
+  await clip("hsk1-rest");
+  fireEvent.click(exam(), { detail: 1 });
+  fireEvent.click(exam(), { detail: 2 });
+  expect(exam()).toBeChecked();
+});
+
+test("the tip is not said while the text is locked", async () => {
+  await clip("hsk1-rest");
+  await screen.findByText("When you are ready, try Exam conditions above.");
+  fireEvent.click(exam());
+  expect(
+    screen.queryByText("When you are ready, try Exam conditions above."),
+  ).toBeNull();
+});
+
+test("another clip starts afresh", async () => {
+  await clip("hsk1-rest");
+  await tap("Show Hanzi");
+  fireEvent.click(exam());
+  fireEvent.click(exam());
+  await tap("Show Hanzi");
+  act(() => {
+    history.pushState(null, "", "/listening/clip?clip=hsk1-weather");
+    window.dispatchEvent(new PopStateEvent("popstate"));
+  });
+  await screen.findByRole("heading", { name: "Weather today" });
+  expect(screen.getByText("Transcript hidden")).toBeInTheDocument();
+});
+
+test("the focus stays with the transcript's button", async () => {
+  await clip("hsk1-rest");
+  const stays = button("Show Hanzi");
+  stays.focus();
+  for (const name of ["Show Hanzi", "Add Pinyin", "Add English"])
+    await tap(name);
+  await tap("Hide transcript");
+  expect(document.activeElement).toBe(stays);
+  await tap("Show Hanzi");
+  button("Hide transcript").focus();
+  await tap("Hide transcript");
+  expect(document.activeElement).toBe(stays);
+});

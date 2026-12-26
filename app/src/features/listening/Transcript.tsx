@@ -1,7 +1,7 @@
 // The text of a clip, hidden until asked for, one layer at a time
 // (docs/listening.md §2).
 
-import { useId } from "react";
+import { useId, useRef } from "react";
 import { TranscriptLine } from "../../ui/TranscriptLine";
 import styles from "./clip.module.css";
 import type { Clip } from "./clips";
@@ -35,66 +35,71 @@ export function Transcript({
   onStage: (stage: Stage) => void;
 }) {
   const text = useId();
-  const next = (
-    <button
-      type="button"
-      className={styles.reveal}
-      aria-expanded={stage > 0}
-      aria-controls={text}
-      onClick={(event) => {
-        // A double tap reveals one layer, not two.
-        if (event.detail <= 1) onStage(NEXT[stage].to);
-      }}
-    >
-      {NEXT[stage].label}
-    </button>
-  );
+  const reveal = useRef<HTMLButtonElement>(null);
   return (
     <section className={styles.card}>
-      {stage === 0 ? (
-        <div className={styles.hidden}>
-          <h2>{locked ? "Transcript locked" : "Transcript hidden"}</h2>
-          <p>
-            {locked
-              ? "Unavailable until the plays finish."
-              : "Listen once without reading, or reveal step by step."}
-          </p>
-          {first && !locked && (
-            <p>When you are ready, try Exam conditions above.</p>
-          )}
-          {!locked && next}
-        </div>
-      ) : (
-        <div className={styles.head}>
-          <h2>Transcript</h2>
-          {stage < 3 && (
-            <button
-              type="button"
-              className={styles.hide}
-              aria-label="Hide transcript"
-              onClick={() => {
-                onStage(0);
-              }}
-            >
-              Hide
-            </button>
-          )}
-        </div>
-      )}
-      <ul id={text} className={styles.lines}>
-        {stage > 0 &&
-          lines.map((line, index) => (
-            <TranscriptLine
-              key={line.id}
-              speaker={line.speaker}
-              zh={line.zh}
-              pinyin={stage >= 2 ? line.pinyin : undefined}
-              english={stage >= 3 ? line.english : undefined}
-              current={index === current}
-            />
-          ))}
-      </ul>
-      {stage > 0 && next}
+      {/* The same button stays at every stage, so the focus stays with it. */}
+      <div className={stage === 0 ? styles.hidden : styles.shown}>
+        {stage === 0 ? (
+          <div className={styles.said}>
+            <h2>{locked ? "Transcript locked" : "Transcript hidden"}</h2>
+            <p>
+              {locked
+                ? "Unavailable until the plays finish."
+                : "Listen once without reading, or reveal step by step."}
+            </p>
+            {first && !locked && (
+              <p>When you are ready, try Exam conditions above.</p>
+            )}
+          </div>
+        ) : (
+          <div className={styles.head}>
+            <h2>Transcript</h2>
+            {stage < 3 && (
+              <button
+                type="button"
+                className={styles.hide}
+                aria-label="Hide transcript"
+                onClick={() => {
+                  // This button goes: the focus moves to the one that stays.
+                  reveal.current?.focus();
+                  onStage(0);
+                }}
+              >
+                Hide
+              </button>
+            )}
+          </div>
+        )}
+        <ul id={text} className={styles.lines}>
+          {stage > 0 &&
+            lines.map((line, index) => (
+              <TranscriptLine
+                key={line.id}
+                speaker={line.speaker}
+                zh={line.zh}
+                pinyin={stage >= 2 ? line.pinyin : undefined}
+                english={stage >= 3 ? line.english : undefined}
+                current={index === current}
+              />
+            ))}
+        </ul>
+        {!(stage === 0 && locked) && (
+          <button
+            ref={reveal}
+            type="button"
+            className={styles.reveal}
+            aria-expanded={stage > 0}
+            aria-controls={text}
+            onClick={(event) => {
+              // A double tap reveals one layer, not two.
+              if (event.detail <= 1) onStage(NEXT[stage].to);
+            }}
+          >
+            {NEXT[stage].label}
+          </button>
+        )}
+      </div>
     </section>
   );
 }
