@@ -259,6 +259,9 @@ const CHANGES = {
   set_level: "level",
   put_reviews: "practice",
   save_items: "saved",
+  add_retests: "saved",
+  clear_retest: "saved",
+  save_quiz_result: "practice",
 } as const satisfies Record<QueuedFn, string>;
 
 export function useRefused() {

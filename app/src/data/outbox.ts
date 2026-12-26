@@ -16,13 +16,20 @@ export interface Write {
 export interface Saved {
   // Null when the user has no profile yet; absent before the first read.
   profile?: object | null;
+  // A profile kept before the first read.
+  first?: object;
   rows: object[];
+  // The retest list and the test results, each a list read whole.
+  retests?: object[];
+  results?: object[];
 }
 
 // What the server has stored, to put over the saved rows.
 export interface Stored {
   profile?: object | null;
   rows?: object[];
+  retests?: object[];
+  results?: object[];
 }
 
 export interface Queued extends Write {
@@ -144,14 +151,28 @@ export async function openOutbox(userId: string, send: Send) {
         .getAll(null, count) as IDBRequest<T[]>,
     );
 
-  // How often a profile was kept outside the lock: a read that began before the
-  // last one is older than it, and must not be put over it.
-  let kept = 0;
+  // Raised by every profile kept outside the lock, in any tab: what was read
+  // before is older than that profile, and must not be put over it.
+  const stampIn = (transaction: IDBTransaction) =>
+    result(
+      transaction.objectStore("profile").get("stamp") as IDBRequest<
+        number | undefined
+      >,
+    );
+  const stamp = () => stampIn(database.transaction("profile"));
 
-  const put = (transaction: IDBTransaction, { profile, rows }: Stored) => {
-    if (profile !== undefined)
-      transaction.objectStore("profile").put(profile, "me");
+  // `since`: the stamp when the read behind `stored` began.
+  const put = async (
+    transaction: IDBTransaction,
+    { profile, rows, retests, results }: Stored,
+    since: number | undefined,
+  ) => {
+    const store = transaction.objectStore("profile");
     for (const row of rows ?? []) transaction.objectStore("rows").put(row);
+    if (retests) store.put(retests, "retests");
+    if (results) store.put(results, "results");
+    if (profile !== undefined && (await stampIn(transaction)) === since)
+      store.put(profile, "me");
   };
 
   // The states the server did not take are kept beside the profile, so that a
@@ -192,14 +213,18 @@ export async function openOutbox(userId: string, send: Send) {
   };
 
   // One transaction, so the screen never sees the write gone and the old row.
-  const settle = async (write: Queued, answer: Answer) => {
+  const settle = async (
+    write: Queued,
+    answer: Answer,
+    since: number | undefined,
+  ) => {
     const transaction = database.transaction(
       ["queue", "refused", "rows", "profile"],
       "readwrite",
     );
     transaction.objectStore("queue").delete(write.id);
     if (answer.outcome === "sent") {
-      put(transaction, answer);
+      await put(transaction, answer, since);
       if (answer.lost?.length) await prune(transaction, answer.lost);
     }
     if (answer.outcome === "refused")
@@ -269,13 +294,14 @@ export async function openOutbox(userId: string, send: Send) {
       }
       // A retry is waiting: nothing is sent before its time.
       if (timer !== undefined) return;
+      const since = await stamp();
       const answer = await attempt(next);
       if (answer.outcome === "retry") {
         retryLater();
         return;
       }
       // Throws if closed meanwhile: the write then stays for next time.
-      await settle(next, answer);
+      await settle(next, answer, since);
       delay = FIRST_RETRY_MS;
       changed();
     }
@@ -339,52 +365,58 @@ export async function openOutbox(userId: string, send: Send) {
     // The saved rows and the writes not yet in them, read at the same moment.
     async snapshot(): Promise<Saved & { unsent: Queued[] }> {
       const transaction = database.transaction(["queue", "rows", "profile"]);
-      const [unsent, rows, profile] = await Promise.all([
+      const kept = <T>(key: string) =>
         result(
-          transaction.objectStore("queue").getAll() as IDBRequest<Queued[]>,
-        ),
-        result(
-          transaction.objectStore("rows").getAll() as IDBRequest<object[]>,
-        ),
-        result(
-          transaction.objectStore("profile").get("me") as IDBRequest<
-            object | null | undefined
+          transaction.objectStore("profile").get(key) as IDBRequest<
+            T | undefined
           >,
-        ),
-      ]);
-      return { unsent, rows, profile };
+        );
+      const [unsent, rows, profile, first, retests, results] =
+        await Promise.all([
+          result(
+            transaction.objectStore("queue").getAll() as IDBRequest<Queued[]>,
+          ),
+          result(
+            transaction.objectStore("rows").getAll() as IDBRequest<object[]>,
+          ),
+          kept<object | null>("me"),
+          kept<object>("first"),
+          kept<object[]>("retests"),
+          kept<object[]>("results"),
+        ]);
+      return { unsent, rows, profile, first, retests, results };
     },
     // Replaces the saved rows with a fresh read. It holds the sending lock, so
     // an older read never lands on top of what a write has just stored.
     async replace(
-      read: (signal: AbortSignal) => Promise<Required<Stored>>,
+      read: (
+        signal: AbortSignal,
+      ) => Promise<Stored & Required<Pick<Stored, "profile" | "rows">>>,
     ): Promise<void> {
       await navigator.locks.request(name, async () => {
         // Closed while waiting for the lock: `bounded` would not be aborted.
         if (closed()) return;
-        const before = kept;
-        const { profile, rows } = await bounded(read);
-        const fresh = kept === before ? { profile, rows } : { rows };
+        const since = await stamp();
+        const fresh = await bounded(read);
         const transaction = database.transaction(
           ["rows", "profile"],
           "readwrite",
         );
         transaction.objectStore("rows").clear();
-        put(transaction, fresh);
+        await put(transaction, fresh, since);
         await committed(transaction);
         changed();
       });
     },
     // A profile the server has just answered with, kept at once: waiting for the
-    // lock would wait for whatever is being sent. Nothing is kept before the
-    // first read, which brings it with the rows.
+    // lock would wait for whatever is being sent. Before the first read it is
+    // kept apart, so that the rows do not pass for read.
     async keep(profile: object): Promise<void> {
       const transaction = database.transaction("profile", "readwrite");
       const store = transaction.objectStore("profile");
-      if ((await result(store.get("me"))) !== undefined) {
-        kept++;
-        store.put(profile, "me");
-      }
+      store.put(((await stampIn(transaction)) ?? 0) + 1, "stamp");
+      const read = (await result(store.get("me"))) !== undefined;
+      store.put(profile, read ? "me" : "first");
       await committed(transaction);
       changed();
     },
