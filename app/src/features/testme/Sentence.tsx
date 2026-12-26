@@ -12,12 +12,15 @@ export function Sentence({
   tokens,
   pinyin,
   filled,
+  gapPinyin,
 }: {
   hanzi: string;
   tokens: Tokens;
   pinyin: boolean;
   // What stands in the gap once the question is answered.
   filled?: { word: string; pinyin: string | null };
+  // The gap's pinyin, where the question prints it before the answer.
+  gapPinyin?: string | null;
 }) {
   const parts =
     tokens ??
@@ -30,7 +33,7 @@ export function Sentence({
       {parts.map((part, i) => {
         const gap = part.hanzi === GAP;
         const word = gap ? (filled?.word ?? "") : part.hanzi;
-        const above = gap ? (filled?.pinyin ?? null) : part.pinyin;
+        const above = gap ? (gapPinyin ?? filled?.pinyin ?? null) : part.pinyin;
         const text = gap ? (
           <span className={styles.gap}>
             {word || <span className={styles.unseen}>gap</span>}
@@ -40,7 +43,7 @@ export function Sentence({
         );
         return (
           <Fragment key={i}>
-            {pinyin && above ? (
+            {(pinyin || (gap && gapPinyin)) && above ? (
               <ruby>
                 {text}
                 <rt lang="zh-Latn">{above}</rt>

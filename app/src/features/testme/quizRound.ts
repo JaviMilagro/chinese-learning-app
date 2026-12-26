@@ -9,9 +9,12 @@ import type { Skill } from "./picks";
 // sure", which counts as missed.
 export type Answer = string | readonly number[] | null;
 
-// A type with neither has no screen yet.
+// A question has options, word tiles or a character to draw: any other type has
+// no screen yet.
 export const canAsk = (item: TestItem) =>
-  item.options.length > 0 || item.prompt.tiles !== undefined;
+  item.options.length > 0 ||
+  item.prompt.tiles !== undefined ||
+  item.type === "write_char_pinyin";
 
 // `size` questions, or all there are: spread evenly over the skills, those the
 // learner has not had first, each word once, in a mixed order.
@@ -53,7 +56,9 @@ export const sentenceOf = (item: TestItem, order: readonly number[]) =>
 
 export function isRight(item: TestItem, answer: Answer): boolean {
   if (answer === null) return false;
-  if (typeof answer === "string") return answer === item.answer.correctKey;
+  // An option's letter, or the character drawn.
+  if (typeof answer === "string")
+    return answer === (item.answer.correctKey ?? item.answer.targetChar);
   const { correctOrder, otherOrders = [] } = item.answer;
   // By the words, not the tiles: two tiles may hold the same word.
   const given = sentenceOf(item, answer).join("\n");

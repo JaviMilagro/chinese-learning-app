@@ -32,6 +32,13 @@ test("a question is named by its card, character, order or right option", () => 
     word: "爱",
     pinyin: "",
   });
+  // A character drawn is read as its gap was.
+  expect(
+    headwordOf({
+      ...item("writing", { targetChar: "安" }),
+      prompt: { gapPinyin: "ān" },
+    } as TestItem),
+  ).toEqual({ word: "安", pinyin: "ān" });
   // The order's words, each with its pinyin, however the tiles are offered.
   expect(
     headwordOf(
