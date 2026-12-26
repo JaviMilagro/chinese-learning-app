@@ -11,12 +11,7 @@ import {
   type ReviewRow,
   type UpdateRow,
 } from "./rows";
-import {
-  RESULT_COLUMNS,
-  RETEST_COLUMNS,
-  type ResultRow,
-  type RetestRow,
-} from "./results";
+import { RETEST_COLUMNS, type ResultRow, type RetestRow } from "./results";
 import { tokenFor, type Client } from "./supabase";
 
 // PostgREST returns at most 1,000 rows at once.
@@ -98,7 +93,9 @@ async function readResults({ client, userId, token, signal }: As) {
   const newest = async (mode: ResultRow["mode"]) => {
     const { data, error } = await client
       .from("test_results")
-      .select(RESULT_COLUMNS)
+      // All of them: a database from before a column was added has no name
+      // for it, and naming it would fail the whole read.
+      .select("*")
       .eq("user_id", userId)
       .eq("mode", mode)
       .order("created_at", { ascending: false })
@@ -142,6 +139,14 @@ function request(client: Client, userId: string, { fn, args }: Write) {
   return client.rpc(fn, args);
 }
 
+// A quiz result without the questions asked, for a database from before it had
+// a column for them (migration 0004).
+function withoutAsked({ fn, args }: Write): Write | null {
+  if (fn !== "save_quiz_result") return null;
+  const { asked, ...result } = args.p_result as { asked?: string[] };
+  return asked ? { fn, args: { p_result: result } } : null;
+}
+
 // What the server now holds for the rows a write touched.
 async function storedBy({ fn, args }: Write, as: As): Promise<Stored> {
   if (fn === "set_level") return { profile: await readProfile(as) };
@@ -172,9 +177,16 @@ export const sender =
     const token = await tokenFor(client, userId);
     // Someone else is signed in, or nobody: the write waits for its own user.
     if (!token) return { outcome: "retry" };
-    const { error, status } = await request(client, userId, write)
-      .setHeader(...bearer(token))
-      .abortSignal(signal);
+    const send = (sent: Write) =>
+      request(client, userId, sent)
+        .setHeader(...bearer(token))
+        .abortSignal(signal);
+    let { error, status } = await send(write);
+    // PostgREST's and Postgres' word for a column the table does not have.
+    const older = ["PGRST204", "42703"].includes(error?.code ?? "")
+      ? withoutAsked(write)
+      : null;
+    if (older) ({ error, status } = await send(older));
     const outcome = outcomeOf({ status, error });
     if (outcome === "refused")
       return { outcome, reason: error?.message ?? String(status) };

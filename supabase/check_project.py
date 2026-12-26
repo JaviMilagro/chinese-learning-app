@@ -39,7 +39,7 @@ JOB = re.search(
     r"cron\.schedule\('[^']+', '([^']+)', '([^']+)'\)",
     (HERE / "migrations/0002_purge_talks_hourly.sql").read_text(encoding="utf-8"),
 )
-RUN_AGAIN = "run the three files of step 2 again in a new project, or report this"
+RUN_AGAIN = "run the four files of step 2 again in a new project, or report this"
 LEFT_USERS = "delete the users whose email starts with check- in Authentication > Users"
 
 
@@ -134,6 +134,11 @@ class Check:
         if second_only and not found - set(RULES):
             raise Failed("run only the second file of step 2, supabase/migrations/0002_purge_talks_hourly.sql")
         changed = missing | (found - set(RULES))
+        # The fourth file only adds these, so before it nothing else differs.
+        fourth = {line for line in missing if line.startswith('constraint on test_results "test_results_asked')}
+        if fourth and fourth == changed:
+            raise Failed("run only the fourth file of step 2, supabase/migrations/0004_quiz_asked.sql")
+        missing, changed = missing - fourth, changed - fourth
         third = {line for line in changed if line.startswith("function put_reviews(")}
         # A project with only the first file lacks the second and third.
         second = changed - third

@@ -9,6 +9,7 @@ import {
   addToRetest,
   clearRetest,
   saveQuizResult,
+  useAskedItems,
   useLatestResult,
   useRetest,
   type QuizResult,
@@ -28,6 +29,7 @@ const quiz = (n: number, level = 2): QuizResult => ({
   correctItems: 7,
   missed: [{ itemId: "hsk2-qq-a", answer: null }],
   skills: ["reading"],
+  asked: [`hsk${String(level)}-qq-${String(n)}`, "hsk2-qq-a"],
 });
 
 async function app() {
@@ -258,6 +260,114 @@ test("one write names an item once", async () => {
 test("a retest item the server refuses is reported", async () => {
   const { result } = await app();
   await act(() => addToRetest([`hsk1-${"x".repeat(100)}`]));
+  await waitFor(() => {
+    expect(result.current.refused.map((r) => r.change)).toEqual(["saved"]);
+  });
+});
+
+// docs/contracts/app.md, Retest list and results: what was asked before.
+test("the questions asked at a level, over all its quizzes, each once", async () => {
+  await app();
+  const asked = renderHook(() => useAskedItems(2));
+  await waitFor(() => {
+    expect(asked.result.current).toEqual([]);
+  });
+  await act(() => saveQuizResult(quiz(1)));
+  await sent();
+  await act(() => saveQuizResult(quiz(3, 3)));
+  await sent();
+  shell.server.state.down = true;
+  await act(() => saveQuizResult(quiz(2)));
+  await waitFor(() => {
+    expect(asked.result.current).toEqual([
+      "hsk2-qq-2",
+      "hsk2-qq-a",
+      "hsk2-qq-1",
+    ]);
+  });
+});
+
+test("a result stored without the questions asked has none", async () => {
+  shell.server
+    .results(shell.me)
+    .set(id(1), { ...toResultRow(quiz(1)), asked: null } as ResultRow);
+  const { result } = await app();
+  const hook = renderHook(() => useAskedItems(2));
+  await waitFor(() => {
+    expect(result.current.latest?.asked).toBeNull();
+  });
+  expect(hook.result.current).toEqual([]);
+});
+
+// Neither is refused: the result is stored, without the questions asked.
+test.each([
+  "a write queued by the version before this one",
+  "a database without the column",
+])("a result is still stored with %s", async (since) => {
+  const { result } = await app();
+  if (since.startsWith("a write")) {
+    // Queued as that version queued it: saveQuizResult would name the field.
+    const row: Partial<ResultRow> = toResultRow(quiz(1));
+    delete row.asked;
+    // While it waits, too, it has none.
+    shell.server.state.down = true;
+    const { outbox } = await currentLearner();
+    await act(() =>
+      outbox.add({ fn: "save_quiz_result", args: { p_result: row }, at: "" }),
+    );
+    await waitFor(() => {
+      expect(result.current.latest).toMatchObject({ id: id(1), asked: null });
+    });
+    shell.server.state.down = false;
+  } else {
+    shell.server.state.before0004 = true;
+    await act(() => saveQuizResult(quiz(1)));
+  }
+  await sent();
+  expect([...shell.server.results(shell.me).keys()]).toEqual([id(1)]);
+  await waitFor(() => {
+    expect(result.current.latest).toMatchObject({ id: id(1), asked: null });
+  });
+  expect(result.current.refused).toEqual([]);
+});
+
+// A stored quiz saved again, offline, is not newer than those stored after it,
+// and one queued twice is the first as the database keeps it.
+test("saving a quiz again does not make it the latest", async () => {
+  const { result } = await app();
+  for (const n of [1, 2]) {
+    await act(() => saveQuizResult(quiz(n)));
+    await sent();
+  }
+  await waitFor(() => {
+    expect(result.current.latest?.id).toBe(id(2));
+  });
+  shell.server.state.down = true;
+  // A change queued after the others shows once theirs do.
+  const shown = async (itemId: string) => {
+    await act(() => addToRetest([itemId]));
+    await waitFor(() => {
+      expect(result.current.retests?.map((r) => r.itemId)).toContain(itemId);
+    });
+  };
+  await act(() => saveQuizResult(quiz(1)));
+  await shown("hsk1-qq-a");
+  expect(result.current.latest?.id).toBe(id(2));
+  await act(() => saveQuizResult(quiz(3)));
+  await act(() => saveQuizResult({ ...quiz(3), correctItems: 1 }));
+  await shown("hsk1-qq-b");
+  expect(result.current.latest).toMatchObject({ id: id(3), correctItems: 7 });
+});
+
+test("a clear the server refuses is reported as the saved list", async () => {
+  const { result } = await app();
+  const database = fetch;
+  vi.stubGlobal("fetch", (input: RequestInfo, init?: RequestInit) =>
+    init?.method === "DELETE"
+      ? Promise.resolve(Response.json({ code: "23514" }, { status: 400 }))
+      : database(input, init),
+  );
+  await act(() => clearRetest("hsk1-qq-a"));
   await waitFor(() => {
     expect(result.current.refused.map((r) => r.change)).toEqual(["saved"]);
   });

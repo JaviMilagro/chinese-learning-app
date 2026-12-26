@@ -404,6 +404,17 @@ def test_the_second_and_third_files_missing(
     assert "run the second and third files of step 2" in out and "FAILED: 1" in out
 
 
+def test_only_the_fourth_file_missing(project: Project, tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
+    fourth = (check_project.HERE / "migrations/0004_quiz_asked.sql").read_text(encoding="utf-8")
+    project.admin("alter table public.test_results drop column asked")
+    try:
+        assert run(project, tmp_path) == 1
+    finally:
+        project.admin(fourth)
+    out = output(capsys, project)
+    assert "run only the fourth file of step 2" in out and "FAILED: 1" in out
+
+
 def test_a_refusal_by_the_database_is_not_a_wrong_key(
     project: Project, tmp_path: Path, capsys: pytest.CaptureFixture[str]
 ) -> None:
