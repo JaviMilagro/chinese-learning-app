@@ -110,9 +110,11 @@
   position: fixed;
   z-index: 1;
   right: 0;
-  bottom: max(12px, env(safe-area-inset-bottom));
+  bottom: 0;
   left: 0;
   max-width: 430px;
   margin: 0 auto;
-  padding: 0 20px;
+  padding: 8px 20px max(12px, env(safe-area-inset-bottom));
+  /* The foot of the page's gradient: no row shows between the buttons. */
+  background: var(--gradient-to);
 }

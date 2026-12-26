@@ -886,6 +886,11 @@ test("summary: the buttons stay in view over a long list", async ({ page }) => {
   await summary(page);
   const back = page.getByRole("button", { name: "Back to Vocabulary" }).last();
   await expect(back).toBeInViewport({ ratio: 1 });
+  // No row shows between the buttons.
+  await expect(back.locator("xpath=..")).not.toHaveCSS(
+    "background-color",
+    "rgba(0, 0, 0, 0)",
+  );
   const rows = page.getByRole("listitem");
   const overlap = async () => {
     await page.evaluate(() => {
