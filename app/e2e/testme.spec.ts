@@ -286,7 +286,10 @@ test("with much missed the way on stays in view", async ({ context, page }) => {
   await expect(button(page, "Retest missed")).toBeHidden();
 });
 
-test("at HSK 1 only the speaking tab is muted", async ({ context, page }) => {
+test("only a muted tab of the hub is grey, at any level", async ({
+  context,
+  page,
+}) => {
   await signedIn(context);
   await database(context);
   await page.goto("/test");
@@ -299,4 +302,9 @@ test("at HSK 1 only the speaking tab is muted", async ({ context, page }) => {
   const chosen = await colour("Quick Quiz");
   await expect.poll(() => colour("HSK Mock")).toBe(chosen);
   expect(await colour("Speaking (3+)")).not.toBe(chosen);
+
+  await button(page, "HSK level: HSK 1").click();
+  await page.getByText("HSK 3", { exact: true }).click();
+  await expect.poll(() => colour("HSK Speaking")).toBe(chosen);
+  expect(await colour("HSK Mock")).toBe(chosen);
 });

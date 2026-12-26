@@ -28,8 +28,9 @@
   cursor: pointer;
 }
 
-/* Beside a muted tab the others are dark (design/TestMe.dc.html). */
-.list:has([data-muted]) .tab:not([data-muted]) {
+/* In a list that says which tabs are muted, only those are grey
+   (design/TestMe.dc.html). */
+.list:has([data-muted]) .tab:not([data-muted="true"]) {
   color: var(--text);
 }
 

@@ -12,8 +12,8 @@ export function SegmentedTabs<Id extends string>({
   children,
 }: {
   label: string;
-  // `muted`: there is nothing to do behind it. The others are then drawn
-  // darker, so that it stands apart, and it opens to say why.
+  // `muted`: there is nothing to do behind it, and it opens to say why. Where
+  // a list says which tabs are muted, `false` too, every other tab is dark.
   tabs: readonly {
     id: Id;
     label: string;
@@ -59,7 +59,7 @@ export function SegmentedTabs<Id extends string>({
             aria-selected={tab.id === value}
             aria-controls={panel}
             tabIndex={tab.id === value ? 0 : -1}
-            data-muted={tab.muted || undefined}
+            data-muted={tab.muted}
             className={styles.tab}
             onClick={() => {
               onChange(tab.id);

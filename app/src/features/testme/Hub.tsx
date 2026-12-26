@@ -64,7 +64,7 @@ export function Hub({ tabs: { Mock, Speaking } }: { tabs: Tabs }) {
           tabs={TABS.map((one) =>
             one.id === "speaking" && silent
               ? { ...one, label: "Speaking (3+)", muted: true }
-              : one,
+              : { ...one, muted: false },
           )}
           value={tab}
           onChange={(next) => {

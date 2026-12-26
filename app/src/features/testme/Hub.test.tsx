@@ -395,5 +395,5 @@ test.each([
 ])("at HSK %i the speaking tab is muted: %s", async (level, name, muted) => {
   await open(level);
   const tab = await screen.findByRole("tab", { name });
-  expect(tab.hasAttribute("data-muted")).toBe(muted);
+  expect(tab.getAttribute("data-muted")).toBe(String(muted));
 });
