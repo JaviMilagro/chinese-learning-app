@@ -3,11 +3,14 @@
 
 import { useId, useState } from "react";
 import { audioUrl, useAudio } from "../../lib/audio";
+import { optionLetter } from "../../lib/format";
 import { byId } from "../../lib/levels";
+import { hasHanzi } from "../../lib/pinyin";
 import { formatDue } from "../../lib/srs";
 import { answerTone, toneVariables } from "../../lib/theme";
 import { Button } from "../../ui/Button";
 import { Chips } from "../../ui/Chips";
+import { LOADING } from "../../ui/clipWords";
 import { useScreenHeading } from "../../ui/focus";
 import { ProgressHeader } from "../../ui/ProgressHeader";
 import { TranscriptLine } from "../../ui/TranscriptLine";
@@ -23,11 +26,8 @@ function Answer({ question }: { question: Clip["questions"][number] }) {
   const text = question.options[question.correct]?.text ?? "";
   return (
     <>
-      The answer is {"ABCD".charAt(question.correct)},{" "}
-      <span lang={/\p{Script=Han}/u.test(text) ? "zh-CN" : undefined}>
-        {text}
-      </span>
-      .{" "}
+      The answer is {optionLetter(question.correct)},{" "}
+      <span lang={hasHanzi(text) ? "zh-CN" : undefined}>{text}</span>.{" "}
     </>
   );
 }
@@ -168,7 +168,7 @@ export function Review({
         {asked?.failed || audio.broken
           ? "Could not play · tap the speaker to try again"
           : audio.waiting
-            ? "Loading…"
+            ? LOADING
             : sounding === undefined
               ? "Tap speaker to replay"
               : `Playing… · Line ${String(sounding)}`}

@@ -7,6 +7,7 @@ import {
   rate,
   examSummary,
   lockHint,
+  optionLetter,
   passRule,
   scoreOutOf,
   unlockRule,
@@ -126,4 +127,8 @@ test("a level that can be picked has no hint", () => {
 
 test("a clip is played once or twice", () => {
   expect([times(1), times(2)]).toEqual(["once", "twice"]);
+});
+
+test("the letters of the options", () => {
+  expect([0, 1, 2, 3].map(optionLetter).join("")).toBe("ABCD");
 });
