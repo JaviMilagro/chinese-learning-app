@@ -102,6 +102,12 @@ test("a failure after Back is told where the learner is", async ({ page }) => {
   await expect(page.getByRole("alert")).toContainText(
     "We could not confirm that your account was deleted.",
   );
-  await page.getByRole("button", { name: "Dismiss" }).click();
+  // Low and with large text, the notice scrolls to its button.
+  await page.setViewportSize({ width: 320, height: 200 });
+  await scaleText(page, 2);
+  const dismiss = page.getByRole("button", { name: "Dismiss" });
+  await dismiss.scrollIntoViewIfNeeded();
+  await expect(dismiss).toBeInViewport({ ratio: 1 });
+  await dismiss.click();
   await expect(page.getByRole("alert")).toHaveCount(0);
 });

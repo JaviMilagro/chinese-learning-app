@@ -495,3 +495,70 @@ test("another whose session this tab has not heard of stays signed in", async ()
   expect(currentFarewell()).toBeNull();
   expect(shell.server.ended).toEqual([]);
 });
+
+// The dialog's, and no other.
+const toldOnce = () => {
+  expect(screen.getAllByRole("alert")).toHaveLength(1);
+  expect(screen.queryByRole("button", { name: "Dismiss" })).toBeNull();
+};
+const heading = () => screen.getByRole("heading", { level: 1 });
+
+test("while the dialog tells it there is no notice, and Cancel drops it", async () => {
+  await unanswered();
+  toldOnce();
+  click("Cancel");
+  expect(screen.queryByRole("alert")).toBeNull();
+});
+
+test("the notice takes the focus, and Dismiss gives it to the heading", async () => {
+  await unanswered();
+  // The dialog goes with its screen.
+  cleanup();
+  show("/profile");
+  const notice = await screen.findByRole("alert");
+  await vi.waitFor(() => {
+    expect(notice).toHaveFocus();
+  });
+  await screen.findByText("Delete account");
+  click("Dismiss");
+  expect(screen.queryByRole("alert")).toBeNull();
+  expect(heading()).toHaveFocus();
+});
+
+// Signs the learner out and in again, as from another tab.
+async function again() {
+  await act(() => signOut());
+  await screen.findByLabelText("Email address");
+  await signIn(shell.client, shell.me);
+  show("/profile");
+  await screen.findByText("Delete account");
+}
+
+test("a notice is not said again at the next sign-in", async () => {
+  await unanswered();
+  await again();
+  expect(screen.queryByRole("alert")).toBeNull();
+});
+
+test("nor is one that failed after the learner signed out", async () => {
+  let fail: () => void = () => undefined;
+  server(
+    () =>
+      new Promise((_, refuseIt) => {
+        fail = () => {
+          refuseIt(new ApiError("provider_unavailable"));
+        };
+      }),
+  );
+  await dialog();
+  type("DELETE");
+  await confirm();
+  await act(() => signOut());
+  await screen.findByLabelText("Email address");
+  fail();
+  await signIn(shell.client, shell.me);
+  cleanup();
+  show("/profile");
+  await screen.findByText("Delete account");
+  expect(screen.queryByRole("alert")).toBeNull();
+});

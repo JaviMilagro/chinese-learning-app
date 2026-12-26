@@ -9,6 +9,7 @@ import {
   currentUserId,
   noteDeletionAsked,
   sayFarewell,
+  subscribeView,
   wipeLearner,
 } from "../../data/learner";
 import { storedUserId } from "../../data/supabase";
@@ -44,11 +45,13 @@ function become(next: Attempt | null) {
   tell();
 }
 
-// The attempt on the account that is signed in: nobody else is told of it.
-export const useDeletion = () =>
-  useSyncExternalStore(subscribe, () =>
-    attempt?.of === currentUserId() ? attempt : null,
-  );
+// It is forgotten once its learner is no longer the one signed in: what was not
+// told them then is not told at their next sign-in.
+subscribeView(() => {
+  if (attempt && attempt.of !== currentUserId()) become(null);
+});
+
+export const useDeletion = () => useSyncExternalStore(subscribe, () => attempt);
 export const useWatched = () => useSyncExternalStore(subscribe, () => watched);
 
 export function watchDeletion() {
@@ -69,13 +72,16 @@ export async function deleteAccount(): Promise<void> {
   const of = currentUserId();
   if (of === null) return;
   const again = attempt?.of === of;
-  become({ of, failed: null, again });
+  const mine: Attempt = { of, failed: null, again };
+  become(mine);
   noteDeletionAsked(of);
   try {
     await api.deleteAccount();
   } catch (error) {
     const ended = error instanceof ApiError && error.code === "not_signed_in";
-    become({ of, failed: ended ? "ended" : "unconfirmed", again });
+    // Not one forgotten meanwhile.
+    if (attempt === mine)
+      become({ of, failed: ended ? "ended" : "unconfirmed", again });
     return;
   }
   // Another may have signed in meanwhile: they stay, and are told nothing. What
@@ -85,5 +91,5 @@ export async function deleteAccount(): Promise<void> {
   // Removes what the device kept of the account asked about, and nothing else.
   if (now === of) await signOut();
   else await wipeLearner(of);
-  become(null);
+  if (attempt === mine) become(null);
 }
