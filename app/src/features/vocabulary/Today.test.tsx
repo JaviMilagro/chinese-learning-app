@@ -6,7 +6,7 @@ import { putReviews, setLevel, type ReviewItem } from "../../data/functions";
 import { NEW_STATE } from "../../lib/srs";
 import { wordsOfLevel, type Card } from "../../lib/words";
 import { dailyWords, progress, topicRange } from "./daily";
-import { blank, open, shell } from "./testing";
+import { blank, click, heading, open, shell } from "./testing";
 
 const now = new Date("2026-03-10T12:00:00");
 const card = (
@@ -109,11 +109,6 @@ test("progress counts each word once", () => {
     progress(cards, [item("a", { intervalDays: 21 }), item("a@3")]),
   ).toEqual({ total: 2, mastered: 1, learning: 0 });
 });
-
-const click = (name: string | RegExp) => {
-  fireEvent.click(screen.getByRole("button", { name }));
-};
-const heading = () => screen.getByRole("heading", { level: 1 }).textContent;
 
 test("a new learner learns five words and sees them", async () => {
   await open(1);
@@ -318,4 +313,27 @@ test("a level changed elsewhere starts the session again", async () => {
   expect(await screen.findByText("HSK 2 NEW WORDS")).toBeInTheDocument();
   // The word just added counts towards today's five.
   expect(screen.getByText("1 / 4")).toBeInTheDocument();
+});
+
+const headings = () =>
+  screen.getAllByRole("heading", { level: 2 }).map((h) => h.textContent);
+
+test("with words waiting the review comes first and is the main thing", async () => {
+  started("的|de", new Date("2026-03-01T00:00:00Z"));
+  const row = shell.server.items(shell.me).get("word 的|de");
+  Object.assign(row ?? {}, { due_at: "2026-03-02T00:00:00Z" });
+  await open(1);
+  const start = await screen.findByRole("button", { name: "Start review" });
+  expect(headings()[0]).toBe("Review due words");
+  const learn = screen.getByRole("button", { name: /^Learn/ });
+  expect(learn.className).not.toBe(start.className);
+  // The second click of a double click opens nothing.
+  fireEvent.click(start, { detail: 2 });
+  expect(location.pathname).toBe("/vocabulary");
+});
+
+test("a learner with nothing studied sees the new words first", async () => {
+  await open(1);
+  await screen.findByRole("button", { name: "Start your first 5 words" });
+  expect(headings()[0]).toBe("Today’s new words");
 });

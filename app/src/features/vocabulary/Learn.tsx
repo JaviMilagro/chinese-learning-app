@@ -1,7 +1,7 @@
 // Meeting words: the cards of a deck, then what was decided about each
 // (docs/vocabulary.md 5.2). The address names the word.
 
-import { useState, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { Navigate, useSearchParams } from "react-router";
 import {
   putReviews,
@@ -9,6 +9,7 @@ import {
   useReviewItems,
   type ReviewItem,
 } from "../../data/functions";
+import { prefetchClips } from "../../lib/audio";
 import { CONTENT_MAX_LEVEL } from "../../lib/config";
 import { byId } from "../../lib/levels";
 import { capitalize } from "../../lib/format";
@@ -208,6 +209,11 @@ function Chosen({
 }) {
   const items = useReviewItems("word");
   const [cards, setCards] = useState<readonly Card[]>();
+  useEffect(() => {
+    void prefetchClips(
+      (cards ?? []).flatMap(({ audio }) => [audio.word, audio.example]),
+    );
+  }, [cards]);
   if (items === undefined) return <Loading />;
   if (cards === undefined) {
     setCards(choose(items));

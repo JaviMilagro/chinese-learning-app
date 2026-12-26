@@ -22,11 +22,13 @@ export function QuizResults({
   missed,
   onAgain,
   onDone,
+  onReview,
 }: {
   total: number;
   missed: readonly Card[];
   onAgain: () => void;
   onDone: () => void;
+  onReview: () => void;
 }) {
   const heading = useScreenHeading("Quiz results");
   const right = total - missed.length;
@@ -86,6 +88,7 @@ export function QuizResults({
           </ul>
         </>
       )}
+      {!clean && <Button onClick={once(onReview)}>Review these</Button>}
       <div className={styles.pair}>
         <Button
           variant={clean ? "primary" : "secondary"}

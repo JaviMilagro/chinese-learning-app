@@ -26,6 +26,16 @@
   color: var(--secondary-text);
 }
 
+.due {
+  padding: 4px 9px;
+  border-radius: var(--radius-control);
+  background: color-mix(in srgb, var(--accent) 10%, var(--card));
+  color: var(--accent-text);
+  font-size: 12px;
+  font-weight: 600;
+  text-transform: uppercase;
+}
+
 .goal {
   padding: 4px 9px;
   border-radius: var(--radius-control);

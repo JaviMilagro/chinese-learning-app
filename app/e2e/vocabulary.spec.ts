@@ -541,3 +541,67 @@ test("quiz: a double tap on Next answers nothing", async ({ page }) => {
     await expect(options.getByRole("button", { pressed: true })).toHaveCount(0);
   }
 });
+
+// Words of HSK 1, due long ago: the first ones, or those named.
+function dueRows(named: number | string[]) {
+  const words = JSON.parse(
+    readFileSync("../data/content/words/hsk1.json", "utf8"),
+  ) as { id: string }[];
+  const chosen =
+    typeof named === "number"
+      ? words.slice(0, named).map((word) => word.id)
+      : named;
+  return chosen.map((id) => ({
+    ...savedRow(id, 1),
+    started_at: "2026-03-02T00:00:00+00:00",
+    reps: 1,
+    interval_days: 3,
+    due_at: "2026-03-05T00:00:00+00:00",
+  }));
+}
+
+// docs/vocabulary.md 5.3 and 5.4, with no connection once it has started.
+for (const width of [320, 390, 1280]) {
+  test(`review at ${String(width)} px: by keyboard, offline`, async ({
+    page,
+    context,
+  }) => {
+    await page.setViewportSize({ width, height: 844 });
+    const database = await signedIn(page, 1, dueRows(3));
+    await page.goto("/vocabulary");
+    await page.getByRole("button", { name: "Start review" }).press("Enter");
+    await expect(page.getByText("1 / 3")).toBeVisible();
+    database.offline = true;
+    await context.setOffline(true);
+    await page.getByRole("button", { name: "Show answer" }).press("Enter");
+    expect(await fits(page)).toBe(true);
+    await page.getByRole("button", { name: /^Good / }).press("Enter");
+    await expect(page.getByText("2 / 3")).toBeVisible();
+    await page.getByRole("button", { name: "Show answer" }).press("Enter");
+    await page.getByRole("button", { name: /^Easy / }).press("Enter");
+    await page
+      .getByRole("button", { name: "End session & view summary" })
+      .press("Enter");
+    await expect(
+      page.getByRole("heading", { name: "Well done!" }),
+    ).toBeFocused();
+    await expect(page.getByText("2 HSK 1 words reviewed")).toBeVisible();
+    expect(await fits(page)).toBe(true);
+  });
+}
+
+test("review: a double tap rates and answers one card only", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 320, height: 640 });
+  await signedIn(page, 1, dueRows(5));
+  await page.goto("/vocabulary/review");
+  for (let i = 1; i < 4; i++) {
+    await page.getByRole("button", { name: "Show answer" }).click();
+    await page.getByRole("button", { name: /^Good / }).dblclick();
+    await expect(page.getByText(`${String(i + 1)} / 5`)).toBeVisible();
+    await expect(
+      page.getByRole("button", { name: "Show answer" }),
+    ).toBeVisible();
+  }
+});

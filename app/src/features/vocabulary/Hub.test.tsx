@@ -8,11 +8,8 @@ import * as data from "../../data/functions";
 import { onboarded } from "../../data/test-shell";
 import * as words from "../../lib/words";
 import { filterCards, inBrowseOrder, topicsOf } from "./catalog";
-import { blank, open, Screens, shell } from "./testing";
+import { Screens, blank, click, open, shell } from "./testing";
 
-const click = (name: string | RegExp) => {
-  fireEvent.click(screen.getByRole("button", { name }));
-};
 const search = (value: string) => {
   fireEvent.change(screen.getByLabelText("Search words"), {
     target: { value },

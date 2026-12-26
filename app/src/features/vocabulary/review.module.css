@@ -1,0 +1,139 @@
+.card {
+  composes: card from "./learn.module.css";
+}
+
+.front {
+  flex: 1;
+}
+
+.centre {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  padding: 24px 0;
+  text-align: center;
+}
+
+.row {
+  composes: listen from "./learn.module.css";
+}
+
+.meta {
+  composes: meta from "./learn.module.css";
+}
+
+.head {
+  composes: head from "./learn.module.css";
+}
+
+.word {
+  composes: word from "./learn.module.css";
+}
+
+.front .word {
+  font-size: 64px;
+}
+
+.front .word[data-length="3"] {
+  font-size: 52px;
+}
+
+.front .word[data-length="4"] {
+  font-size: 40px;
+}
+
+.title {
+  margin: 0;
+  font-family: var(--font-title);
+  font-size: 22px;
+}
+
+.pinyin {
+  composes: pinyin from "./learn.module.css";
+}
+
+.meaning {
+  composes: meaning from "./learn.module.css";
+}
+
+.breakdown,
+.english {
+  font-size: 12.5px;
+  color: var(--secondary-text);
+}
+
+.badge {
+  composes: tone from "../../ui/Tag.module.css";
+}
+
+.hint,
+.end {
+  min-height: var(--tap);
+  border: 1.5px solid var(--line);
+  border-radius: 22px;
+  background: var(--card);
+  color: var(--accent-text);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.hint {
+  flex-shrink: 0;
+  padding: 0 14px;
+}
+
+/* Thicker too: colour is not the only sign, and forced colours drop it. */
+.hint[aria-pressed="true"] {
+  border-width: 3px;
+  border-color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 12%, var(--card));
+}
+
+.end {
+  border-color: transparent;
+  background: transparent;
+  font-weight: 500;
+}
+
+.complete {
+  composes: complete from "./learn.module.css";
+}
+
+.tiles {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.tiles li {
+  display: flex;
+  flex: 1 0 4.5em;
+  flex-direction: column;
+  align-items: center;
+  padding: 10px 4px;
+  border-radius: var(--radius-medium);
+  background: var(--tone-background);
+  color: var(--tone-text);
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.tiles strong {
+  font-size: 19px;
+}
+
+.listTitle {
+  composes: learnedTitle from "./learn.module.css";
+}
+
+.rows {
+  composes: list from "./vocabulary.module.css";
+}

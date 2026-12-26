@@ -11,7 +11,7 @@ import {
   type SrsState,
 } from "../../lib/srs";
 import type { Card } from "../../lib/words";
-import { shownWord } from "./savedList";
+import { shownWord } from "./shownWord";
 
 const CAP = 20;
 
@@ -57,6 +57,33 @@ export function reviewWords(
     .map((item) => shownWord(item, byId.get(item.itemKey)));
 }
 
+// What Today says of the words waiting.
+export function waitingLine(words: readonly ReviewWord[], now: Date) {
+  const today = new Date(now).setHours(0, 0, 0, 0);
+  const saved = words.filter(({ item }) => isNew(item)).length;
+  const overdue = words.filter(
+    ({ item }) => !isNew(item) && Date.parse(String(item.dueAt)) < today,
+  ).length;
+  const due = words.length - saved - overdue;
+  return [
+    overdue > 0 && `${String(overdue)} overdue`,
+    due > 0 && `${String(due)} due today`,
+    saved > 0 && `${String(saved)} saved`,
+  ]
+    .filter(Boolean)
+    .join(" · ");
+}
+
+// When the next word falls due, if one is scheduled.
+export function nextDue(items: readonly ReviewItem[], level: number) {
+  return (
+    items
+      .filter((item) => within(item, level))
+      .flatMap((item) => item.dueAt ?? [])
+      .toSorted((a, b) => Date.parse(a) - Date.parse(b))[0] ?? null
+  );
+}
+
 export interface Session {
   queue: readonly ReviewWord[];
   // The card on screen; the session is over once it passes the end.
@@ -74,6 +101,17 @@ export const startSession = (words: readonly ReviewWord[]): Session => ({
 // How many times the card on screen has been shown before: 0 the first time.
 export function retryOf({ queue, at }: Session) {
   return queue.slice(0, at).filter((word) => word === queue[at]).length;
+}
+
+// The words that are done: shown, and not coming back.
+export function finished({ queue, at }: Session): ReadonlySet<string> {
+  const ahead = new Set(queue.slice(at));
+  return new Set(
+    queue
+      .slice(0, at)
+      .filter((word) => !ahead.has(word))
+      .map((word) => word.item.itemKey),
+  );
 }
 
 function current({ queue, at }: Session): ReviewWord {
