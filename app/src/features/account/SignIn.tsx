@@ -19,10 +19,10 @@ import { useCountdown } from "../../lib/countdown";
 import { statusTone, toneVariables } from "../../lib/theme";
 import { Button } from "../../ui/Button";
 import { useMessage, useScreenHeading } from "../../ui/focus";
-import { useSettled } from "../../ui/press";
 import { SectionBackground } from "../../ui/SectionBackground";
 import styles from "./account.module.css";
 import { Privacy } from "./Privacy";
+import { Settled } from "./Settled";
 import { useOnline } from "./useOnline";
 
 // docs/account.md, edge cases.
@@ -80,9 +80,6 @@ function Entry({
   sheet: Sheet;
   children: ReactNode;
 }) {
-  // It comes up under the finger that asked for it, so it takes no press that
-  // began before it could be read. A key (no click count) is not held back.
-  const settled = useSettled();
   return (
     <Page>
       <header className={styles.hero}>
@@ -103,17 +100,9 @@ function Entry({
           level.
         </p>
       </header>
-      <div
-        className={styles.card}
-        onPointerDownCapture={settled.press}
-        onClickCapture={(event) => {
-          if (!swapped || event.detail === 0 || settled.counts(1)) return;
-          event.preventDefault();
-          event.stopPropagation();
-        }}
-      >
+      <Settled swapped={swapped} className={styles.card}>
         {children}
-      </div>
+      </Settled>
       <Privacy {...sheet} />
     </Page>
   );

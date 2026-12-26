@@ -3,11 +3,22 @@
 import { act, fireEvent, render, screen } from "@testing-library/react";
 import { BrowserRouter, useRoutes } from "react-router";
 import { beforeEach, expect, test, vi } from "vitest";
+import * as account from "../../data/account";
 import { signIn } from "../../data/fake-supabase";
 import { onboarded, setUpShell } from "../../data/test-shell";
 import { standInForDialog } from "../../ui/test-dialog";
 import { onboardingRoutes, signInRoutes } from "./routes";
 import { button, click, connection } from "./testing";
+
+// What Google said about the learner; an email link says nothing.
+const google = vi.hoisted(() => ({ givenName: "" }));
+vi.mock("../../data/account", async (actual) => ({
+  ...(await actual<typeof import("../../data/account")>()),
+  useAuthUser: () => ({
+    givenName: google.givenName,
+    method: google.givenName ? "google" : "email",
+  }),
+}));
 
 const shell = setUpShell("screens");
 standInForDialog();
@@ -39,11 +50,24 @@ const askForLink = () => {
   type("Email address", "test@example.com");
   click("Email me a sign-in link");
 };
+// A step, once its own effects have run: its watch on the connection starts
+// with the one that moves the focus.
+const settled = (name: string) =>
+  vi.waitFor(() => {
+    expect(document.activeElement).toBe(screen.getByRole("heading", { name }));
+  });
 const welcome = async () => {
+  google.givenName = "";
   history.replaceState(null, "", "/onboarding");
   await signIn(shell.client, shell.me);
   open();
-  await screen.findByRole("heading", { name: "Welcome" });
+  await settled("What should we call you?");
+};
+const levelStep = async (name = "Ana") => {
+  await welcome();
+  type("Display name", name);
+  click("Continue");
+  await settled("Where are you starting?");
 };
 
 test("an email link needs no Google account", async () => {
@@ -301,7 +325,7 @@ test("Google that does not start says so", async () => {
 test("offline, neither way in is offered", async () => {
   open();
   connection(false);
-  expect(await screen.findByRole("status")).toHaveTextContent("You're offline");
+  expect(screen.getByRole("status")).toHaveTextContent("You're offline");
   expect(button("Continue with Google")).toBeDisabled();
   expect(button("Email me a sign-in link")).toBeDisabled();
   connection(true);
@@ -378,47 +402,278 @@ test("a link from another browser is explained", async () => {
   await says(/did not work here. Open it in the browser you asked from/);
 });
 
-// docs/account.md, PO decision 2: HSK 1 to 3 at onboarding.
-test("onboarding asks for a name and one of three levels", async () => {
+test("a name that is too long is said to the field", async () => {
   await welcome();
+  const field = screen.getByLabelText("Display name");
+  expect(field).not.toHaveAttribute("aria-invalid");
+  type("Display name", "a".repeat(41));
+  expect(field).toHaveAttribute("aria-invalid", "true");
+  expect(field).toHaveAccessibleDescription(/Enter 1–40 characters/);
+});
+
+test("a name is required before going on", async () => {
+  await welcome();
+  expect(screen.getByText("Required")).toBeInTheDocument();
+  expect(button("Enter your name to continue")).toBeDisabled();
+  type("Display name", "   ");
+  expect(button("Enter your name to continue")).toBeDisabled();
+  type("Display name", "A".repeat(41));
+  expect(button("Continue")).toBeDisabled();
+  expect(screen.getByRole("alert")).toHaveTextContent("Enter 1–40 characters");
+  click("Clear name");
+  expect(screen.getByLabelText("Display name")).toHaveValue("");
+  expect(document.activeElement).toBe(screen.getByLabelText("Display name"));
+});
+
+test("the name from Google is filled in and can be edited", async () => {
+  history.replaceState(null, "", "/onboarding");
+  google.givenName = "Maya";
+  await signIn(shell.client, shell.me);
+  open();
+  await heading("What should we call you?");
+  expect(screen.getByLabelText("Display name")).toHaveValue("Maya");
+  expect(screen.getByText("From Google")).toBeInTheDocument();
+  type("Display name", "May");
+  expect(screen.getByText("Edited")).toBeInTheDocument();
+});
+
+test("a second press saves once", async () => {
+  const names = vi.spyOn(account, "saveName");
+  const finishes = vi.spyOn(account, "completeOnboarding");
+  await welcome();
+  type("Display name", "Ana");
+  click("Continue");
+  click("Continue");
+  await heading("Where are you starting?");
+  expect(names).toHaveBeenCalledTimes(1);
+  click("Start learning at HSK 1");
+  click("Start learning at HSK 1");
+  await heading("Home");
+  expect(finishes).toHaveBeenCalledTimes(1);
+});
+
+// A double tap: the second press lands on the step that has just come up.
+test("a step that has just taken the other's place takes no press", async () => {
+  const finishes = vi.spyOn(account, "completeOnboarding");
+  const leaving = vi.spyOn(account, "signOut");
+  // The clock a step settles by stands still, however busy the computer is.
+  vi.spyOn(performance, "now").mockReturnValue(performance.now());
+  await levelStep();
+  fireEvent.click(button("Start learning at HSK 1"), { detail: 1 });
+  expect(finishes).not.toHaveBeenCalled();
+  click("Back to your name");
+  await heading("What should we call you?");
+  fireEvent.click(button("Back to sign-in"), { detail: 1 });
+  expect(leaving).not.toHaveBeenCalled();
+});
+
+test("Back does nothing while a step is being saved", async () => {
+  await welcome();
+  type("Display name", "Ana");
+  click("Continue");
+  click("Back to sign-in");
+  await heading("Where are you starting?");
+  click("Start learning at HSK 1");
+  click("Back to your name");
+  await heading("Home");
+  expect(shell.server.ended).not.toContain(shell.me);
+});
+
+// A request that is answered when the test says so.
+const held = (name: "saveName" | "completeOnboarding") => {
+  let answer: () => void = () => undefined;
+  const sent = new Promise<void>((done) => {
+    answer = done;
+  });
+  vi.spyOn(account, name).mockReturnValue(sent);
+  return () =>
+    act(() => {
+      answer();
+      return sent;
+    });
+};
+// Time for a step back that should not happen: it would take a task or two.
+const aWhile = () => act(() => new Promise((done) => setTimeout(done, 100)));
+
+test("Back waits while the level is being saved", async () => {
+  await levelStep();
+  held("completeOnboarding");
+  click("Start learning at HSK 1");
+  click("Back to your name");
+  await aWhile();
+  expect(location.search).toBe("?step=level");
+});
+
+test("whoever has moved on is not fetched back", async () => {
+  await welcome();
+  const answer = held("saveName");
+  type("Display name", "Ana");
+  click("Continue");
+  act(() => {
+    history.pushState(null, "", "/");
+    dispatchEvent(new PopStateEvent("popstate"));
+  });
+  await heading("Home");
+  await answer();
+  await aWhile();
+  expect(location.pathname).toBe("/");
+});
+
+test("Back from the level leaves nothing to come back to", async () => {
+  await levelStep();
+  const entries = history.length;
+  click("Back to your name");
+  await settled("What should we call you?");
+  expect(location.search).toBe("?step=name");
+  expect(history.length).toBe(entries);
+  // Back in history, not one more entry ahead of it.
+  expect((history.state as { idx: number }).idx).toBe(0);
+});
+
+test("the level picked is still picked after a step back", async () => {
+  await levelStep();
+  fireEvent.click(screen.getByRole("radio", { name: "HSK 3" }));
+  // The history entry holds it at once, for a reload.
+  await vi.waitFor(() => {
+    expect(history.state).toMatchObject({ usr: { level: 3 } });
+  });
+  click("Back to your name");
+  await settled("What should we call you?");
+  click("Continue");
+  await settled("Where are you starting?");
+  expect(screen.getByRole("radio", { name: "HSK 3" })).toBeChecked();
+});
+
+// Another tab may have saved since.
+test("the name shown is the one stored, not the one typed here", async () => {
+  await levelStep("Ana");
+  const row = shell.server.profiles.get(shell.me);
+  if (row) row.display_name = "Bea";
+  connection(false);
+  connection(true);
+  click("Back to your name");
+  await settled("What should we call you?");
+  await vi.waitFor(() => {
+    expect(screen.getByLabelText("Display name")).toHaveValue("Bea");
+  });
+});
+
+// docs/account.md §6.
+test("every level that can be picked says what it is", async () => {
+  await levelStep();
+  for (const [label, band, canDo] of [
+    ["HSK 1", "Beginner · 300 words", "greet people"],
+    ["HSK 2", "Elementary · 504 words", "daily routines"],
+    ["HSK 3", "Lower intermediate · 1,011 words", "everyday conversations"],
+  ] as const) {
+    fireEvent.click(screen.getByRole("radio", { name: label }));
+    const card = screen.getByRole("region", { name: label });
+    expect(card).toHaveTextContent(band);
+    expect(card).toHaveTextContent(canDo);
+    expect(card).toHaveTextContent(`Sample words at ${label}`);
+  }
+});
+
+test("offline, sending the name's form saves nothing", async () => {
+  const names = vi.spyOn(account, "saveName");
+  await welcome();
+  type("Display name", "Ana");
+  connection(false);
+  fireEvent.submit(button("Continue"));
+  expect(names).not.toHaveBeenCalled();
+});
+
+test("onboarding draws its own backdrop", async () => {
+  await welcome();
+  expect(document.querySelector('[data-rings="onboarding"]')).not.toBeNull();
+});
+
+// docs/account.md §8: a pasted name.
+test("a tab in the name counts as a space", async () => {
+  await levelStep("Ana\tMaría");
+  click("Start learning at HSK 1");
+  await heading("Home");
+  expect(shell.server.profiles.get(shell.me)?.display_name).toBe("Ana María");
+});
+
+// docs/account.md, PO decision 2: HSK 1 to 3 at onboarding.
+test("onboarding asks for a name, then one of three levels", async () => {
+  await levelStep("  Ana ");
   expect(
     screen
       .getAllByRole<HTMLInputElement>("radio")
       .map((r) => r.labels?.[0]?.textContent),
   ).toEqual(["HSK 1", "HSK 2", "HSK 3"]);
-  click("Start learning");
-  const first = await says(/Enter a name of 1 to 40 characters/);
-  // The same words again are a new message, so they are read again.
-  click("Start learning");
-  const second = screen.getByRole("alert");
-  expect(second).not.toBe(first);
-  expect(document.activeElement).toBe(second);
-  type("Your name", "  Ana ");
+  expect(screen.getByText("HSK 4 and above · Coming later")).toBeVisible();
   fireEvent.click(screen.getByRole("radio", { name: "HSK 2" }));
-  click("Start learning");
+  // docs/account.md §6: its band, count, summary and three words.
+  const card = screen.getByRole("region", { name: "HSK 2" });
+  expect(card).toHaveTextContent("Elementary · 504 words");
+  expect(card).toHaveTextContent("daily routines");
+  for (const word of ["旅游", "准备", "希望"])
+    expect(card).toHaveTextContent(word);
+  click("Start learning at HSK 2");
   await heading("Home");
   expect(shell.server.profiles.get(shell.me)?.hsk_level).toBe(2);
   expect(shell.server.profiles.get(shell.me)?.display_name).toBe("Ana");
 });
 
-// docs/account.md §3.2: a learner who stopped half way.
-test("onboarding starts with the saved name", async () => {
+// docs/account.md §3.2 and §8: a learner who stopped half way.
+test("onboarding resumes where the learner stopped", async () => {
   shell.server.profiles.set(shell.me, { ...onboarded(), onboarded: false });
+  history.replaceState(null, "", "/onboarding");
+  await signIn(shell.client, shell.me);
+  open();
+  await settled("Where are you starting?");
+  click("Back to your name");
+  // Every step takes the focus, going back too.
+  await settled("What should we call you?");
+  expect(screen.getByLabelText("Display name")).toHaveValue("Ana");
+});
+
+test("the level step without a name leads to the name", async () => {
+  history.replaceState(null, "", "/onboarding?step=level");
+  await signIn(shell.client, shell.me);
+  open();
+  await heading("What should we call you?");
+});
+
+// design/Onboarding: Back leads to sign-in.
+test("back from the first step signs out", async () => {
   await welcome();
+  click("Back to sign-in");
   await vi.waitFor(() => {
-    expect(screen.getByLabelText("Your name")).toHaveValue("Ana");
+    expect(shell.server.ended).toContain(shell.me);
   });
 });
 
-test("a failed save says so, sends once, and can be tried again", async () => {
+test("a failed name save says so, sends once, and can be tried again", async () => {
   await welcome();
   shell.server.state.down = true;
-  type("Your name", "Ana");
-  click("Start learning");
-  expect(button("Start learning")).toBeDisabled();
-  await says(/was not saved/);
+  type("Display name", "Ana");
+  click("Continue");
+  expect(button("Continue")).toHaveAttribute("aria-disabled", "true");
+  expect(screen.getByRole("status")).toHaveTextContent("Saving");
+  await says(/name was not saved/);
   shell.server.state.down = false;
-  click("Start learning");
+  click("Continue");
+  // Not the last failure while another try is on its way.
+  expect(screen.getByText(/name was not saved/)).not.toBeVisible();
+  await heading("Where are you starting?");
+});
+
+test("a failed finish says so, sends once, and can be tried again", async () => {
+  await levelStep();
+  shell.server.state.down = true;
+  click("Start learning at HSK 1");
+  expect(button("Start learning at HSK 1")).toHaveAttribute(
+    "aria-disabled",
+    "true",
+  );
+  await says(/profile was not saved/);
+  shell.server.state.down = false;
+  click("Start learning at HSK 1");
+  expect(screen.getByText(/profile was not saved/)).not.toBeVisible();
   await heading("Home");
   expect(shell.server.profiles.get(shell.me)?.hsk_level).toBe(1);
 });
@@ -430,7 +685,9 @@ test.each([
   ["POST", 200, "[{}]"],
   ["rpc", 200, ""],
 ])("%s answered %i %j does not finish", async (which, status, body) => {
-  await welcome();
+  await levelStep();
+  // The name is inserted only when there is no row to rename.
+  if (which === "POST") shell.server.profiles.delete(shell.me);
   const real = fetch;
   vi.stubGlobal("fetch", (input: RequestInfo, init?: RequestInit) => {
     const request = new Request(input, init);
@@ -442,21 +699,24 @@ test.each([
       ? Promise.resolve(new Response(body, { status }))
       : real(input, init);
   });
-  type("Your name", "Ana");
-  click("Start learning");
+  click("Start learning at HSK 1");
   await says(/was not saved/);
   expect(location.pathname).toBe("/onboarding");
 });
 
 test("onboarding needs a connection and says so", async () => {
   await welcome();
+  type("Display name", "Ana");
   connection(false);
-  expect(await screen.findByRole("status")).toHaveTextContent(
-    "Connect to save",
-  );
-  expect(button("Start learning")).toBeDisabled();
+  expect(screen.getByRole("status")).toHaveTextContent("Connect to save");
+  expect(button("Continue")).toBeDisabled();
   connection(true);
   await vi.waitFor(() => {
-    expect(button("Start learning")).toBeEnabled();
+    expect(button("Continue")).toBeEnabled();
   });
+  click("Continue");
+  await settled("Where are you starting?");
+  connection(false);
+  expect(screen.getByRole("status")).toHaveTextContent("Connect to save");
+  expect(button("Start learning at HSK 1")).toBeDisabled();
 });
