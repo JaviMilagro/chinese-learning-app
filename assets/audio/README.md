@@ -8,6 +8,8 @@ Files are AAC in an MP4 container because the canvas does not accept MP3.
 
 `mock_q20` and `mock_q21` were recorded as *第20题，问：…* and *第21题，问：…*; the question number was cut off on 2026-12-07 because the mini mock shows these questions under other numbers (7 and 8). They now start at *问：*, like the HSK 1–2 spoken questions.
 
+**Checked on 2026-12-26.** Every clip was compared with its text by two local speech models and by pitch, and the manifests give what each clip really says, except the round-9 sentence and single-character clips that are cut in the wrong place (a line's first sound can sit at the end of the line before it; not yet fixed). Corrected: `w08` says shù (not 书), `w16` huà (not 花), `r11/vw_00_39`–`vw_00_52` the word filed after each, `vw_02_24` 哪儿 and `vw_16_04` zhòng. So 做, 哪, 中, 书 and 花 have no recording until they are recorded again.
+
 **Levelled on 2026-12-07.** As generated, Yun came out about 9 dB quieter than Zen (about −25 against −16 dB speech RMS), so every dialogue jumped in volume at each change of speaker. Every file was then levelled to the same speech loudness, −20 dB RMS over its voiced 50 ms frames, with a soft limiter keeping peaks under −1 dBFS. Clips with two voices were levelled per line: the `full_*` Listening clips by each line's `startSec`–`endSec`, `cafe_full` by its 7 s slots, `tml_full` at 5 s, and `tml_l1`, `tml_l2` and `txt_l2` at the longest pause between the two speakers. Lengths and timings are unchanged, so every `startSec`/`endSec` still holds. All files sit within −21.4 to −19.7 dB after levelling, and each one was uploaded again under the canvas URL in the last column. `cafe_full` and `tml_full` were joined locally from the single-line recordings, with each line placed at the second the player's timeline expects.
 
 | File | Voice | Text | Played by | Canvas URL |
@@ -20,7 +22,7 @@ Files are AAC in an MP4 container because the canvas does not accept MP3.
 | `w05.mp4` | Yun | 说话 | Vocabulary screens, feedback practice phrases, WritingTrace | `/_blob/1456625080d7ff49b4f7d475bacf1a9e` |
 | `w06.mp4` | Yun | 衣服 | Vocabulary screens, feedback practice phrases, WritingTrace | `/_blob/6088a7d6bd01dfd26b9bc5a4f467776b` |
 | `w07.mp4` | Yun | 学习 | Vocabulary screens, feedback practice phrases, WritingTrace | `/_blob/e9c0ff6ef1a4a078c55647dd15adb95d` |
-| `w08.mp4` | Yun | 书 | Vocabulary screens, feedback practice phrases, WritingTrace | `/_blob/6192422a88eb54946986cdd15d1ae2f0` |
+| `w08.mp4` | Yun | 树 | Vocabulary screens, feedback practice phrases, WritingTrace | `/_blob/6192422a88eb54946986cdd15d1ae2f0` |
 | `w09.mp4` | Yun | 老师 | Vocabulary screens, feedback practice phrases, WritingTrace | `/_blob/c4395ee8611e633f7caa5412a0b9386b` |
 | `w10.mp4` | Yun | 工作 | Vocabulary screens, feedback practice phrases, WritingTrace | `/_blob/9b7b4c798d5b6b469c258739e685cd89` |
 | `w11.mp4` | Yun | 公司 | Vocabulary screens, feedback practice phrases, WritingTrace | `/_blob/e003ff11b0d51852f100340e894fe35c` |
@@ -28,7 +30,7 @@ Files are AAC in an MP4 container because the canvas does not accept MP3.
 | `w13.mp4` | Yun | 饺子 | Vocabulary screens, feedback practice phrases, WritingTrace | `/_blob/63ccea7fad4bc5396e68aa92d595d05f` |
 | `w14.mp4` | Yun | 介绍 | Vocabulary screens, feedback practice phrases, WritingTrace | `/_blob/0ce853cd47b0f0176b15f9ea345b9a2c` |
 | `w15.mp4` | Yun | 站 | Vocabulary screens, feedback practice phrases, WritingTrace | `/_blob/0fef33725f985f47237a3902dcde92d6` |
-| `w16.mp4` | Yun | 花 | Vocabulary screens, feedback practice phrases, WritingTrace | `/_blob/62ca4d66268e0deb5cd2da5e0f7caf23` |
+| `w16.mp4` | Yun | 画 | Vocabulary screens, feedback practice phrases, WritingTrace | `/_blob/62ca4d66268e0deb5cd2da5e0f7caf23` |
 | `w17.mp4` | Yun | 旅游 | Vocabulary screens, feedback practice phrases, WritingTrace | `/_blob/ca6133411e54c355439ef76056552a74` |
 | `w18.mp4` | Yun | 咖啡 | Vocabulary screens, feedback practice phrases, WritingTrace | `/_blob/c0a177977a67ef798053b20e925c216b` |
 | `w19.mp4` | Yun | 地铁 | Vocabulary screens, feedback practice phrases, WritingTrace | `/_blob/c1640a71d213f77b2479ba34f267d455` |

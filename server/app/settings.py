@@ -1,5 +1,6 @@
 """Settings, read from the environment or server/.env (see .env.example)."""
 
+import re
 from pathlib import Path
 from typing import Annotated
 from urllib.parse import urlsplit
@@ -7,6 +8,12 @@ from urllib.parse import urlsplit
 from fastapi import Depends, Request
 from pydantic import Field, SecretStr, field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
+
+# An origin: a lower-case name or IPv6 address, and a port written without leading zeros.
+ORIGIN = re.compile(
+    r"(?P<scheme>https?)://([a-z0-9_-]+(\.[a-z0-9_-]+)*|\[[0-9a-f:]+\])(:(?P<port>[1-9][0-9]*))?",
+)
+DEFAULT_PORTS = {"http": ("80",), "https": ("443",)}
 
 # What the database column holds.
 Cap = Annotated[int, Field(ge=0, le=2**31 - 1)]
@@ -25,6 +32,9 @@ class Settings(BaseSettings):
     # Bypasses row-level security: it stays on the server.
     supabase_secret_key: SecretStr
 
+    # The addresses the app is served from, separated by commas: only those may read an answer (CORS). None when empty.
+    app_origins: str = ""
+
     # Per learner and day (docs/contracts/api.md, Caps). Named cap_<the feature in ai_usage>.
     cap_talk_seconds: Cap = 600
     cap_writing_check: Cap = 20
@@ -39,6 +49,24 @@ class Settings(BaseSettings):
         if not value.get_secret_value().startswith("sb_secret_"):
             raise ValueError("must be a secret key, which starts with sb_secret_")
         return value
+
+    @field_validator("app_origins")
+    @classmethod
+    def only_origins(cls, value: str) -> str:
+        for origin in filter(None, (part.strip() for part in value.split(","))):
+            # Only what a browser can send, as anything else allows nothing without a word.
+            found = ORIGIN.fullmatch(origin)
+            port = found["port"] if found else None
+            if not found or (port and (port in DEFAULT_PORTS[found["scheme"]] or not 0 < int(port) < 65536)):
+                raise ValueError(
+                    "each must be an origin as a browser sends it, such as https://<host>: lower case, nothing after "
+                    "it and no default port"
+                )
+        return value
+
+    @property
+    def origins(self) -> list[str]:
+        return [part.strip() for part in self.app_origins.split(",") if part.strip()]
 
     @field_validator("supabase_url")
     @classmethod

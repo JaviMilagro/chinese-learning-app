@@ -1,5 +1,11 @@
 import react from "@vitejs/plugin-react";
-import { cpSync, readFileSync, statSync } from "node:fs";
+import {
+  cpSync,
+  existsSync,
+  readdirSync,
+  readFileSync,
+  statSync,
+} from "node:fs";
 import { join, resolve } from "node:path";
 import { loadEnv, normalizePath, type Plugin } from "vite";
 import { defineConfig } from "vitest/config";
@@ -52,30 +58,103 @@ const fontLicences = (): Plugin => ({
   },
 });
 
-// docs/contracts/content.md, Serving: the clips of assets/audio/ are served by
-// the app's own host under /audio/, where lib/audio's audioUrl points. The
-// build copies them; the development server reads them where they are.
-const AUDIO = resolve(import.meta.dirname, "../assets/audio");
-const audioFiles = (): Plugin => {
+// docs/contracts/content.md, Serving: the clips of assets/audio/ and the
+// pictures of assets/images/ are served by the app's own host, under /audio/ and
+// /images/. The build copies them; the development server reads them where they
+// are.
+const assetsOf = (folder: string) =>
+  resolve(import.meta.dirname, "../assets", folder);
+const servedFiles = (folder: string, extension: string): Plugin => {
+  const source = assetsOf(folder);
   let outDir = "";
   return {
-    name: "audio-files",
+    name: `${folder}-files`,
     configResolved(config) {
       outDir = resolve(config.root, config.build.outDir);
     },
     configureServer(server) {
       // Vite's own file serving answers Range requests, which Safari needs.
-      const files = `/@fs/${encodeURI(normalizePath(AUDIO).replace(/^\//, ""))}/`;
+      const files = `/@fs/${encodeURI(normalizePath(source).replace(/^\//, ""))}/`;
       server.middlewares.use((request, _response, next) => {
-        request.url = request.url?.replace(/^\/audio\//, files);
+        const { url } = request;
+        if (url?.startsWith(`/${folder}/`))
+          request.url = files + url.slice(folder.length + 2);
         next();
       });
     },
-    // Not emitFile: the build's report would list every one of the clips.
+    // Not emitFile: the build's report would list every one of the files.
     writeBundle() {
-      cpSync(AUDIO, join(outDir, "audio"), {
+      // No picture is made yet.
+      if (!existsSync(source)) return;
+      cpSync(source, join(outDir, folder), {
         recursive: true,
-        filter: (file) => file.endsWith(".mp4") || statSync(file).isDirectory(),
+        filter: (file) =>
+          file.endsWith(extension) || statSync(file).isDirectory(),
+      });
+    },
+  };
+};
+
+// docs/contracts/app.md, Offline start: the strokes of the handwriting
+// characters are one file of the build, which lib/strokes imports, so they are
+// stored with the app. No other character's are shipped.
+const DATA = resolve(import.meta.dirname, "../data");
+const STROKES = "virtual:strokes";
+// The licence asks that a changed file says how and when it was changed
+// (ARPHICPL.TXT, 2a). `/*!` keeps the comment in the built file.
+const NOTICE = `/*! Stroke data from hanzi-writer-data 2.0.1, derived from the Arphic PL
+fonts, under the Arphic Public License: /licenses/strokes-ARPHICPL.txt
+Changed on 2026-12-26: the files of single characters were put into this one
+script, and the characters outside HSK 1 to 3 handwriting left out. */
+`;
+const strokeData = (): Plugin => {
+  let building = false;
+  return {
+    name: "stroke-data",
+    configResolved(config) {
+      building = config.command === "build";
+    },
+    // Added after the code is made small, which drops comments.
+    outputOptions: (options) => ({
+      ...options,
+      postBanner: (chunk) => (chunk.name === "strokes" ? NOTICE : ""),
+    }),
+    buildStart() {
+      // In the build even before a screen imports it.
+      if (building)
+        this.emitFile({
+          type: "chunk",
+          id: STROKES,
+          name: "strokes",
+          // Or its export, which nothing imports yet, is left out.
+          preserveSignature: "strict",
+        });
+    },
+    resolveId: (id) => (id === STROKES ? `\0${STROKES}` : undefined),
+    load(id) {
+      if (id !== `\0${STROKES}`) return undefined;
+      const read = (path: string) => {
+        const file = join(DATA, path);
+        this.addWatchFile(file);
+        return JSON.parse(readFileSync(file, "utf8")) as unknown;
+      };
+      const chars = readdirSync(join(DATA, "content/characters"))
+        .filter((name) => /^hsk\d+\.json$/.test(name))
+        .flatMap(
+          (name) => read(`content/characters/${name}`) as { char: string }[],
+        );
+      const strokes = chars.map(({ char }) => [
+        char,
+        read(`strokes/${char}.json`),
+      ]);
+      return `export default ${JSON.stringify(Object.fromEntries(strokes))};`;
+    },
+    // The stroke data's licence asks for its text with every copy.
+    generateBundle() {
+      this.emitFile({
+        type: "asset",
+        fileName: "licenses/strokes-ARPHICPL.txt",
+        source: readFileSync(join(DATA, "strokes/ARPHICPL.TXT")),
       });
     },
   };
@@ -85,24 +164,39 @@ export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, import.meta.dirname, "VITE_");
   refuseSecretKey(env.VITE_SUPABASE_PUBLISHABLE_KEY ?? "");
   return {
-    plugins: [react(), fontLicences(), audioFiles(), serviceWorker()],
-    // The clips are outside app/.
+    plugins: [
+      react(),
+      fontLicences(),
+      servedFiles("audio", ".mp4"),
+      servedFiles("images", ".webp"),
+      strokeData(),
+      serviceWorker(),
+    ],
+    // The clips and pictures are outside app/.
     server: {
       fs: {
         allow: [
           import.meta.dirname,
-          resolve(import.meta.dirname, "../data"),
-          AUDIO,
+          DATA,
+          assetsOf("audio"),
+          assetsOf("images"),
         ],
       },
     },
     test: {
       environment: "jsdom",
       // e2e/ is Playwright's.
-      include: ["src/**/*.test.{ts,tsx}", "sw/**/*.test.ts"],
+      include: [
+        "src/**/*.test.{ts,tsx}",
+        "sw/**/*.test.ts",
+        "scripts/**/*.test.mjs",
+      ],
       // A zone with clock changes, so that date arithmetic is tested across one.
       env: { TZ: "Europe/Madrid" },
       setupFiles: "./src/test-setup.ts",
+      // A test waits for a state, not for a time. A screen with a thousand
+      // words takes seconds to draw in jsdom on a busy computer.
+      testTimeout: 20_000,
       coverage: {
         include: ["src/**/*.{ts,tsx}"],
         // docs/code-standards.md §3: every lib/ module is fully covered.
