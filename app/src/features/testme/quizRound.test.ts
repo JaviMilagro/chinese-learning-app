@@ -5,6 +5,7 @@ import type { TestItem } from "../../lib/content-types";
 import type { Skill } from "./picks";
 import { canAsk, chooseQuestions, isRight } from "./quizRound";
 import { quizOfLevel } from "./quizFile";
+import { load } from "../../lib/strokes";
 
 const item = (
   itemId: string,
@@ -144,6 +145,8 @@ describe("chooseQuestions", () => {
       options: [],
     } as unknown as TestItem;
     expect(canAsk(blank)).toBe(false);
+    // A character to draw has a screen, with neither options nor tiles.
+    expect(canAsk({ ...blank, type: "write_char_pinyin" })).toBe(true);
     expect(chooseQuestions([blank], ["chars"], 5, new Set())).toEqual([]);
   });
 });
@@ -185,7 +188,10 @@ test.each([1, 2, 3])(
         ? (q.answer.correctOrder ?? []).map((word) =>
             tiles.findIndex((tile) => tile.hanzi === word),
           )
-        : q.answer.correctKey;
+        : (q.answer.correctKey ?? q.answer.targetChar ?? null);
+      // A character to draw has its strokes.
+      if (q.type === "write_char_pinyin")
+        await expect(load(q.answer.targetChar ?? "")).resolves.toBeDefined();
       expect(isRight(q, answer), q.itemId).toBe(true);
       if (q.stimulusId)
         expect(

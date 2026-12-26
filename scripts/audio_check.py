@@ -12,7 +12,12 @@ by hand: how it was judged, or what is wrong with it. A changed file, text or li
 and loses its note.
 
 What it misses: a wrong tone that the models still write as the same word; a word of up to four
-syllables that only one model confirmed; a cut sound or a stray one that neither model writes.
+syllables that only one model confirmed; a cut sound or a stray one that neither model writes; 得 as
+dei after a subject that is not a pronoun (小明得快点儿走), which passes as 的. Only the joined
+clips of clips.json are tied to their lines: tml_full and the other joined clips are not.
+
+SenseVoice hears the same clip the same way only since 2026-12-26, when its frontend's random noise
+(dither) was switched off; clips heard before then keep the transcript they got.
 
 To listen (Linux or WSL, Python 3.12, an NVIDIA GPU), from the repository's root:
 
@@ -58,7 +63,9 @@ LINES = W.ROOT / "data" / "content" / "listening" / "clips.json"
 SUFFIX = re.compile("(?<=.)(?<![女幼婴孤少胎])[儿兒](?![子童女科歌])")
 # 地 and 得 as particles sound as 的, and the models write one for another. pypinyin reads them as
 # di and de, so the particle places are listed: anywhere else they have to be heard as they are.
-PARTICLE = re.compile("(?<=慢慢|高兴|认真)地|(?<=好好儿)地|得(?=很|真|太|这么|那么|比|快|跳)")
+PARTICLE = re.compile(
+    "(?<=慢慢|高兴|认真)地|(?<=好好儿)地|(?<![我你他她它您们])得(?=很|真|太|这么|那么|比|快|跳)"
+)
 HAN = re.compile(r"[\u3400-\u9fff]")
 
 Entry = dict[str, Any]
@@ -224,6 +231,8 @@ class Listener:
         self.sense = AutoModel(
             model=local(SENSEVOICE), device="cpu", disable_update=True, disable_pbar=True
         )
+        # By default it adds random noise, and the same clip gives another text.
+        self.sense.kwargs["frontend"].dither = 0.0
 
     def samples(self, path: Path) -> Any:
         """The clip at 16 kHz with a quarter of a second of silence round it."""
