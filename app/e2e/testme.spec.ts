@@ -284,6 +284,51 @@ test("with much missed the way on stays in view", async ({ context, page }) => {
   await expect(page.getByText("Items missed · 5")).toBeVisible();
   await expect(button(page, "New quiz")).toBeInViewport({ ratio: 1 });
   await expect(button(page, "Retest missed")).toBeHidden();
+
+  // A missed word's button reached by keyboard comes to rest above those
+  // docked, also when it was behind them.
+  const rows = page.getByRole("listitem").getByRole("button");
+  const docked = button(page, "New quiz");
+  for (let row = 0; row < ids.length; row++) {
+    await (row === 0 ? button(page, "By skill") : rows.nth(row - 1)).evaluate(
+      (before) => {
+        before.focus({ preventScroll: true });
+      },
+    );
+    await rows.nth(row).evaluate((next) => {
+      scrollBy(0, next.getBoundingClientRect().bottom - innerHeight);
+    });
+    await page.keyboard.press("Tab");
+    await expect(rows.nth(row)).toBeFocused();
+    const top = (await docked.boundingBox())?.y ?? 0;
+    const at = await rows.nth(row).boundingBox();
+    expect((at?.y ?? 0) + (at?.height ?? 0)).toBeLessThanOrEqual(top);
+  }
+});
+
+test("forced colours keep the hub's selected tab readable", async ({
+  context,
+  page,
+}) => {
+  await page.emulateMedia({ forcedColors: "active" });
+  await signedIn(context);
+  await database(context);
+  await page.goto("/test");
+  const text = await page.evaluate(() => {
+    const probe = document.body.appendChild(document.createElement("div"));
+    probe.style.forcedColorAdjust = "none";
+    probe.style.color = "HighlightText";
+    return getComputedStyle(probe).color;
+  });
+  // Also the muted one, once it is selected.
+  await button(page, "HSK level: HSK 2").click();
+  await page.getByText("HSK 1", { exact: true }).click();
+  for (const name of ["Quick Quiz", "HSK Mock", "Speaking (3+)"]) {
+    const tab = page.getByRole("tab", { name });
+    await tab.click();
+    await expect(tab).toHaveAttribute("aria-selected", "true");
+    await expect(tab).toHaveCSS("color", text);
+  }
 });
 
 test("only a muted tab of the hub is grey, at any level", async ({

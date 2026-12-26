@@ -84,10 +84,16 @@ section.summary {
   color: var(--text);
 }
 
-.skills,
-.list {
+.skills {
   composes: list from "../../ui/shared.module.css";
+}
+
+ul.skills {
   gap: 8px;
+}
+
+.list {
+  composes: list from "../../ui/Dock.module.css";
 }
 
 .skills li {
@@ -153,10 +159,4 @@ section.summary {
 .tag {
   font-size: 11.5px;
   color: var(--secondary-text);
-}
-
-/* A button reached by keyboard comes to rest above those docked at the foot
-   (ui/Dock.module.css). */
-.item button {
-  scroll-margin-bottom: 13rem;
 }
