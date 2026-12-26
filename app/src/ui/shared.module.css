@@ -61,6 +61,43 @@
   }
 }
 
+/* A white card on a section's page. */
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 16px;
+  border-radius: var(--radius-card);
+  background: var(--card);
+  box-shadow: var(--shadow-card);
+  overflow-wrap: anywhere;
+}
+
+/* A card's title over its line of text. */
+.cardHead {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 4px 10px;
+}
+
+.cardHead h2,
+.cardHead p {
+  margin: 0;
+}
+
+.cardHead h2 {
+  font-family: var(--font-title);
+  font-size: 18px;
+  font-weight: 600;
+}
+
+.cardHead p {
+  font-size: 13px;
+  color: var(--secondary-text);
+}
+
 /* A list of a hub, and the row over it that names it and counts it. */
 .listHead {
   display: flex;
@@ -83,30 +120,4 @@
   margin: 0;
   padding: 0;
   list-style: none;
-}
-
-/* A card of its own on a section's screen. */
-.card {
-  border: 1.5px solid var(--accent-line);
-  border-radius: var(--radius-card);
-  background: var(--card);
-  box-shadow: var(--shadow-card);
-}
-
-/* A card that leads somewhere, on one line. */
-.rowCard {
-  display: flex;
-  align-items: center;
-  gap: 14px;
-  border: 1px solid var(--accent-line);
-  border-radius: var(--radius-card);
-  background: var(--card);
-  box-shadow: var(--shadow-card);
-}
-
-/* Contrast themes drop the backgrounds: a mark keeps an edge. */
-@media (forced-colors: active) {
-  .edged {
-    border: 2px solid CanvasText;
-  }
 }

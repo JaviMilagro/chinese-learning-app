@@ -8,7 +8,7 @@ export const Chevron = () => <ChevronRight className={styles.chevron} />;
 
 // Choices, one of them ticked.
 export const QuizIcon = () => (
-  <svg aria-hidden="true" viewBox="0 0 24 24" className={styles.quiz}>
+  <svg aria-hidden="true" viewBox="0 0 24 24">
     <rect x="3" y="3" width="7.5" height="7.5" rx="2" />
     <rect x="13.5" y="3" width="7.5" height="7.5" rx="2" />
     <rect x="3" y="13.5" width="7.5" height="7.5" rx="2" />

@@ -2,11 +2,3 @@
   margin-left: 6px;
   vertical-align: -3px;
 }
-
-.quiz {
-  composes: lineIcon from "../../ui/shared.module.css";
-  flex-shrink: 0;
-  width: 20px;
-  height: 20px;
-  stroke-width: 2;
-}

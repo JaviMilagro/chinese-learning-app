@@ -3,27 +3,7 @@
 }
 
 .head {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  align-items: flex-start;
-  gap: 4px 10px;
-}
-
-.head h2,
-.head p {
-  margin: 0;
-}
-
-.head h2 {
-  font-family: var(--font-title);
-  font-size: 18px;
-  font-weight: 600;
-}
-
-.head p {
-  font-size: 13px;
-  color: var(--secondary-text);
+  composes: cardHead from "../../ui/shared.module.css";
 }
 
 .card.waiting {
@@ -113,48 +93,6 @@
   color: var(--accent-text);
 }
 
-.quiz {
-  composes: card from "./learn.module.css";
-  color: inherit;
-  text-decoration: none;
-}
-
-/* Over the card's direction, whichever stylesheet comes last. */
-a.quiz {
-  flex-direction: row;
-  align-items: center;
-  padding: 12px 14px;
-  color: var(--accent-text);
-}
-
-.quizIcon {
-  display: flex;
-  flex-shrink: 0;
-  align-items: center;
-  justify-content: center;
-  width: var(--tap);
-  height: var(--tap);
-  border-radius: var(--radius-medium);
-  background: var(--gradient-from);
-}
-
-.quizText {
-  display: flex;
-  flex: 1;
-  flex-direction: column;
-  gap: 2px;
-  min-width: 0;
-  color: var(--secondary-text);
-  font-size: 12.5px;
-}
-
-.quizText strong {
-  color: var(--text);
-  font-family: var(--font-title);
-  font-size: 16.5px;
-  font-weight: 600;
-}
-
 .progress {
   gap: 8px;
 }
@@ -177,7 +115,7 @@ a.quiz {
   flex-direction: column;
 }
 
-.progress h2 {
+.progress .head h2 {
   font-size: 13px;
 }
 

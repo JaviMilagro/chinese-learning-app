@@ -1,10 +1,12 @@
 .card {
   composes: card from "../../ui/shared.module.css";
-  display: flex;
-  flex-direction: column;
+}
+
+/* Over the shared card's, whichever stylesheet comes last. */
+section.card {
   gap: 14px;
   padding: 17px;
-  overflow-wrap: anywhere;
+  border: 1.5px solid var(--accent-line);
 }
 
 .head {
@@ -13,34 +15,26 @@
   gap: 13px;
 }
 
-.mark,
-.again,
-.score {
+.mark {
   display: flex;
   flex-shrink: 0;
   align-items: center;
   justify-content: center;
-  border-radius: var(--radius-control);
-}
-
-.mark {
   width: 54px;
   height: 54px;
+  border-radius: var(--radius-control);
   background: var(--gradient-from);
   color: var(--action);
 }
 
-.again {
-  composes: edged from "../../ui/shared.module.css";
-  width: var(--tap);
-  height: var(--tap);
-  background: var(--accent-tint);
-  color: var(--accent-text);
-}
-
+/* Fills the card's icon tile. */
 .score {
-  composes: edged from "../../ui/shared.module.css";
-  padding: 4px 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+  border-radius: inherit;
   background: var(--tone-background);
   color: var(--tone-text);
   font-size: 13px;
@@ -119,14 +113,9 @@
   visibility: hidden;
 }
 
-.row {
-  composes: rowCard from "../../ui/shared.module.css";
-  padding: 13px 16px;
-  color: var(--text);
-  text-decoration: none;
-  overflow-wrap: anywhere;
-}
-
-.row strong {
-  font-size: 15px;
+/* Contrast themes drop the backgrounds: the score keeps an edge. */
+@media (forced-colors: active) {
+  .score {
+    border: 2px solid CanvasText;
+  }
 }

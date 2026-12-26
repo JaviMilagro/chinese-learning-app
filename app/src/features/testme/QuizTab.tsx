@@ -2,13 +2,13 @@
 // (docs/test-me.md §1, §10).
 
 import { useCallback } from "react";
-import { Link, useNavigate, useSearchParams } from "react-router";
+import { useNavigate, useSearchParams } from "react-router";
 import { useLatestResult, useRetest } from "../../data/functions";
 import { count, plural } from "../../lib/format";
 import { byId } from "../../lib/levels";
 import { scoreTone, toneVariables } from "../../lib/theme";
 import { Button } from "../../ui/Button";
-import { ChevronRight } from "../../ui/Chevron";
+import { CardLink } from "../../ui/CardLink";
 import { Replay } from "../../ui/Replay";
 import { useLoaded, WhenRead } from "../../ui/WhenRead";
 import { Target } from "./icons";
@@ -128,36 +128,27 @@ function Earlier({ level, quiz }: { level: number; quiz: QuizFile }) {
   return (
     <>
       {waiting > 0 && (
-        <Link to={`/test/retest?level=${String(level)}`} className={styles.row}>
-          <span className={styles.again}>
-            <Replay />
-          </span>
-          <span className={styles.titles}>
-            <strong>Retest missed</strong>{" "}
-            <span>{plural(waiting, `missed ${label} question`)}</span>
-          </span>
-          <ChevronRight />
-        </Link>
+        <CardLink
+          to={`/test/retest?level=${String(level)}`}
+          icon={<Replay />}
+          title="Retest missed"
+          text={plural(waiting, `missed ${label} question`)}
+        />
       )}
       {last && (
-        <Link
+        <CardLink
           to={`/test/quiz/results?level=${String(level)}`}
-          className={styles.row}
-        >
-          <span
-            className={styles.score}
-            style={toneVariables(scoreTone(Number(score), byId(level).exam))}
-          >
-            {score}%
-          </span>{" "}
-          <span className={styles.titles}>
-            <strong>Last {label} quiz</strong>{" "}
-            <span>
-              {last.correctItems} of {last.totalItems} right
+          icon={
+            <span
+              className={styles.score}
+              style={toneVariables(scoreTone(Number(score), byId(level).exam))}
+            >
+              {score}%
             </span>
-          </span>
-          <ChevronRight />
-        </Link>
+          }
+          title={`Last ${label} quiz`}
+          text={`${String(last.correctItems)} of ${String(last.totalItems)} right`}
+        />
       )}
     </>
   );

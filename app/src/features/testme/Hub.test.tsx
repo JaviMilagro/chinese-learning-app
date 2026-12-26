@@ -137,7 +137,8 @@ test("the last quiz of the level is shown with its score", async () => {
   shell.server.results(shell.me).set("a", result("a", 2, 3));
   await open(1);
   const link = await screen.findByRole("link", { name: /Last HSK 1 quiz/ });
-  expect(link).toHaveAccessibleName("67% Last HSK 1 quiz 2 of 3 right");
+  // A browser reads a space after the score, whose tile is a box of its own.
+  expect(link).toHaveAccessibleName(/^67% ?Last HSK 1 quiz 2 of 3 right$/);
   expect(link).toHaveAttribute("href", "/test/quiz/results?level=1");
 });
 

@@ -15,7 +15,6 @@ import { SectionBackground } from "../../ui/SectionBackground";
 import { SegmentedTabs } from "../../ui/SegmentedTabs";
 import { StatusTag } from "../../ui/StatusTag";
 import { useNow } from "../../ui/useNow";
-import { Replay } from "../../ui/Replay";
 import {
   clipAddress,
   clipsOfLevel,
@@ -27,7 +26,7 @@ import {
   typesOf,
   type Clip,
 } from "./clips";
-import { Check, Headphones, Play } from "./icons";
+import { Check, Headphones, Play, Replay } from "./icons";
 import styles from "./hub.module.css";
 
 function ClipCard({

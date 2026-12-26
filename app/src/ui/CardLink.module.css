@@ -1,0 +1,72 @@
+.card {
+  composes: card from "./shared.module.css";
+  color: var(--secondary-text);
+  text-decoration: none;
+}
+
+/* Over the card's direction, whichever stylesheet comes last. */
+div.card,
+a.card {
+  flex-direction: row;
+  align-items: center;
+  padding: 12px 14px;
+}
+
+a.card {
+  color: var(--accent-text);
+}
+
+.icon {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: var(--tap);
+  height: var(--tap);
+  border-radius: var(--radius-medium);
+  background: var(--gradient-from);
+  color: var(--accent-text);
+}
+
+/* The icon is the screen's: it only draws the path. */
+.icon svg {
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: currentcolor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 2;
+}
+
+/* The words and what trails them. What does not fit goes below the words, and
+   the arrow stays beside them. */
+.body {
+  display: flex;
+  flex: 1;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 12px;
+  min-width: 0;
+}
+
+.text {
+  display: flex;
+  flex: 1 1 8em;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  color: var(--secondary-text);
+  font-size: 12.5px;
+}
+
+.text strong {
+  color: var(--text);
+  font-family: var(--font-title);
+  font-size: 16.5px;
+  font-weight: 600;
+}
+
+.arrow {
+  margin-left: 6px;
+}
