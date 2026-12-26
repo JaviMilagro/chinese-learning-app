@@ -97,7 +97,7 @@ test("a saved character not yet rated is an unseen one", () => {
   expect(pick(2, 5, [saved("爱")])).toBe("爱八爸百半");
 });
 
-test("another level's due character is not picked", () => {
+test("a lower level's due character is picked, a higher one's is not", () => {
   expect(pick(2, 5, [due("安", 2)])).toBe("爱八爸百半");
   expect(pick(3, 5, [due("爱", 2)])).toBe("爱安把般板");
 });
