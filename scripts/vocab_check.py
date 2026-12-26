@@ -297,6 +297,11 @@ for _ch, _rs in EXTRA.items():
     CHARS[_ch] = (CHARS.get(_ch, (9, set()))[0], _rs)
 
 
+def changed_tone(nt: int | None) -> int:
+    """The tone 一 and 不 take before a syllable of tone nt (不 is fourth tone anyway)."""
+    return 2 if nt == 4 else 4
+
+
 def segment(text: str) -> list[str]:
     """Longest-match segmentation of the hanzi in text over the HSK words and NAMES."""
     hz = "".join(HAN.findall(text))
@@ -418,11 +423,11 @@ def read_words(
             before = hz[pos - 2] if pos >= 2 else ""
             where = "at the end of a clause" if nt is None else f"before tone {nt}"
             if w == "不":
-                if gb != "bu" or gt not in (0, 2 if nt == 4 else 4):
+                if gb != "bu" or gt not in (0, changed_tone(nt)):
                     errors.append(f"不 {where} must be {'bú' if nt == 4 else 'bù'}, not {g}")
             elif gt == 0 and gb == "yi" and pos < len(hz) and _doubled(hz, pos - 1):
                 pass  # 看一看 kàn yi kàn: neutral inside a doubled verb
-            elif gb != "yi" or (gt != 1 and gt != (2 if nt == 4 else 4)):
+            elif gb != "yi" or (gt != 1 and gt != changed_tone(nt)):
                 want = "yí" if nt == 4 else "yì"
                 errors.append(f"一 {where} must be {want} (or yī as a number), not {g}")
             elif (
@@ -527,12 +532,12 @@ def match(
         nxt = all_toks[start + k + 1] if start + k + 1 < len(all_toks) else None
         nt = syl(nxt)[1] if nxt else None
         if ch == "一" and eb == "yi":
-            want_t = 1 if nt in (None, 0) else (2 if nt == 4 else 4)
+            want_t = 1 if nt in (None, 0) else changed_tone(nt)
             if gt != want_t and not (gt == 1 and (k > 0 or nt is None)):
                 return False
             continue
         if ch == "不" and eb == "bu":
-            if gt != (2 if nt == 4 else 4) and gt != 0:
+            if gt not in (0, changed_tone(nt)):
                 return False
             continue
         if gt == 0 and neutral_ok(w, k, hz, start + k, prev):

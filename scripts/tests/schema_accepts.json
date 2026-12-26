@@ -589,6 +589,24 @@
  "quiz: items.*.answer.correctKey": [
   "null"
  ],
+ "quiz: items.*.answer.otherOrders": [
+  "dropped",
+  "empty",
+  "first only",
+  "first repeated",
+  "one more"
+ ],
+ "quiz: items.*.answer.otherOrders.*": [
+  "empty",
+  "first only",
+  "first repeated",
+  "one more",
+  "one new"
+ ],
+ "quiz: items.*.answer.otherOrders.*.*": [
+  "junk",
+  "twice"
+ ],
  "quiz: items.*.answer.strokeDataRef": [
   "text"
  ],
@@ -620,9 +638,19 @@
   "null",
   "twice"
  ],
+ "quiz: items.*.options.*.why": [
+  "dropped",
+  "junk",
+  "twice"
+ ],
  "quiz: items.*.options.*.word": [
   "junk",
   "null",
+  "twice"
+ ],
+ "quiz: items.*.prompt.english": [
+  "dropped",
+  "junk",
   "twice"
  ],
  "quiz: items.*.prompt.gapPinyin": [
@@ -645,6 +673,19 @@
  ],
  "quiz: items.*.prompt.minChars": [
   "number"
+ ],
+ "quiz: items.*.prompt.tiles": [
+  "dropped",
+  "first repeated",
+  "one more"
+ ],
+ "quiz: items.*.prompt.tiles.*.hanzi": [
+  "junk",
+  "twice"
+ ],
+ "quiz: items.*.prompt.tiles.*.pinyin": [
+  "junk",
+  "twice"
  ],
  "quiz: items.*.review.grammarId": [
   "null"
