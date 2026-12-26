@@ -1033,11 +1033,9 @@ async function traced(page: Page, char: string) {
   await page.getByRole("button", { name: "Now from memory" }).click();
 }
 
-async function finish(page: Page) {
+async function finish(page: Page, title: string) {
   await page.getByRole("button", { name: "Finish session" }).click();
-  await expect(
-    page.getByRole("heading", { name: /^(Nice work!|Round complete)$/ }),
-  ).toBeVisible();
+  await expect(page.getByRole("heading", { name: title })).toBeVisible();
   await page.goto("/writing");
 }
 
@@ -1049,7 +1047,7 @@ async function missAndReview(page: Page, char: string) {
   await page.getByRole("button", { name: "Practise 1 character" }).click();
   await traced(page, char);
   await page.getByRole("button", { name: "I don’t remember" }).click();
-  await finish(page);
+  await finish(page, "Round complete");
   await expect(page.getByText("1 to review")).toBeVisible();
   await page.getByRole("link", { name: /Review mistakes/ }).click();
   await expect(
@@ -1058,7 +1056,7 @@ async function missAndReview(page: Page, char: string) {
   await page.getByRole("button", { name: "Practise 1 mistake" }).click();
   await traced(page, char);
   await write(page, char);
-  await finish(page);
+  await finish(page, "Nice work!");
   await page.getByRole("link", { name: /Review mistakes/ }).click();
   await expect(page.getByText("No mistakes to review")).toBeVisible();
   await page.getByRole("button", { name: "Back to Writing" }).click();
