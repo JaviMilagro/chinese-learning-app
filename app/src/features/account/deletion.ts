@@ -1,29 +1,87 @@
-// Removing the account (docs/account.md §3.4 and §8).
+// Removing the account (docs/account.md §3.4 and §8). The request is kept here
+// and not in the dialog, which Back takes away: what became of it is told
+// wherever the learner then is.
 
+import { useSyncExternalStore } from "react";
 import { api, ApiError } from "../../data/api";
 import { signOut } from "../../data/account";
 import {
   currentUserId,
   noteDeletionAsked,
-  noteDeletionUnanswered,
   sayFarewell,
   wipeLearner,
 } from "../../data/learner";
 
+// An answer can be lost after the account is gone: it is never said that
+// deleting failed.
+export const FAILED = {
+  unconfirmed: "We could not confirm that your account was deleted. Try again.",
+  ended:
+    "Your sign-in has ended, so we cannot tell whether your account was deleted. Sign out and sign in again to check.",
+};
+
+interface Attempt {
+  of: string;
+  // Null while the request is on its way.
+  failed: keyof typeof FAILED | null;
+  again: boolean;
+}
+
+let attempt: Attempt | null = null;
+// Whether the dialog is on screen to tell of it.
+let watched = false;
+const listeners = new Set<() => void>();
+const tell = () => {
+  for (const listener of listeners) listener();
+};
+const subscribe = (listener: () => void) => {
+  listeners.add(listener);
+  return () => listeners.delete(listener);
+};
+function become(next: Attempt | null) {
+  attempt = next;
+  tell();
+}
+
+// The attempt on the account that is signed in: nobody else is told of it.
+export const useDeletion = () =>
+  useSyncExternalStore(subscribe, () =>
+    attempt?.of === currentUserId() ? attempt : null,
+  );
+export const useWatched = () => useSyncExternalStore(subscribe, () => watched);
+
+export function watchDeletion() {
+  watched = true;
+  tell();
+  return () => {
+    watched = false;
+    tell();
+  };
+}
+
+// What was said of a failed attempt has been read.
+export function dismissDeletion() {
+  if (attempt?.failed) become(null);
+}
+
 export async function deleteAccount(): Promise<void> {
-  const asked = currentUserId();
-  if (asked === null) throw new ApiError("not_signed_in");
-  noteDeletionAsked(asked);
+  const of = currentUserId();
+  if (of === null) return;
+  const again = attempt?.of === of;
+  become({ of, failed: null, again });
+  noteDeletionAsked(of);
   try {
     await api.deleteAccount();
   } catch (error) {
-    noteDeletionUnanswered(asked);
-    throw error;
+    const ended = error instanceof ApiError && error.code === "not_signed_in";
+    become({ of, failed: ended ? "ended" : "unconfirmed", again });
+    return;
   }
   // Another may have signed in meanwhile: they stay, and are told nothing.
   const now = currentUserId();
-  if (now === null || now === asked) sayFarewell("deleted");
+  if (now === null || now === of) sayFarewell("deleted");
   // Removes what the device kept of the account asked about, and nothing else.
-  if (now === asked) await signOut();
-  else await wipeLearner(asked);
+  if (now === of) await signOut();
+  else await wipeLearner(of);
+  become(null);
 }

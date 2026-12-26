@@ -75,3 +75,33 @@ test("on a low screen the whole dialog scrolls", async ({ page }) => {
       .evaluate((element) => element.scrollHeight - element.clientHeight),
   ).toBeLessThanOrEqual(0);
 });
+
+// Back takes the dialog with its screen: only a real browser orders the history
+// and its listeners as a learner's does.
+test("a failure after Back is told where the learner is", async ({ page }) => {
+  await signedIn(page.context(), "Maya");
+  let fail: () => Promise<void> = () => Promise.resolve();
+  const held = new Promise<void>((asked) => {
+    void page.route("https://api.test/**", (route) => {
+      fail = () => route.abort();
+      asked();
+    });
+  });
+  await page.goto("/");
+  await page.getByRole("link", { name: "Profile" }).click();
+  await page.getByRole("button", { name: "Delete account" }).click();
+  const dialog = page.getByRole("dialog", { name: "Delete your account?" });
+  await dialog.getByRole("textbox").fill("DELETE");
+  await settle(page);
+  await dialog.getByRole("button", { name: "Delete forever" }).click();
+  await held;
+  await page.goBack();
+  await expect(dialog).toHaveCount(0);
+  await expect(page).toHaveURL(/\/$/);
+  await fail();
+  await expect(page.getByRole("alert")).toContainText(
+    "We could not confirm that your account was deleted.",
+  );
+  await page.getByRole("button", { name: "Dismiss" }).click();
+  await expect(page.getByRole("alert")).toHaveCount(0);
+});

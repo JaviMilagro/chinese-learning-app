@@ -28,17 +28,19 @@ async function wipe(id: string) {
   localStorage.setItem(WIPE_KEY, JSON.stringify(left));
 }
 
-// Whose account was asked to be deleted, with no word back yet: "asking" while
-// the request is on its way, "lost" once its answer was not had. A session that
-// ends then has most likely lost its account, so the device's copy goes.
+// Whose account was asked to be deleted, and when, with no word of it since. A
+// session of theirs that is then refused has most likely lost its account, so
+// the device's copy goes.
 const ASKED_KEY = "chinese-learning-app.deletion-asked";
+// A read begun sooner than this after asking may run before the server deletes.
+export const SEEN_AFTER_MS = 60_000;
 const asked = () =>
   JSON.parse(localStorage.getItem(ASKED_KEY) ?? "{}") as Partial<
-    Record<string, "asking" | "lost">
+    Record<string, number>
   >;
-function note(id: string, state: "asking" | "lost" | null) {
+function note(id: string, at: number | null) {
   const others = Object.entries(asked()).filter(([other]) => other !== id);
-  const all = Object.fromEntries(state ? [...others, [id, state]] : others);
+  const all = Object.fromEntries(at === null ? others : [...others, [id, at]]);
   if (Object.keys(all).length === 0) localStorage.removeItem(ASKED_KEY);
   else localStorage.setItem(ASKED_KEY, JSON.stringify(all));
 }
@@ -78,11 +80,11 @@ async function start(client: Client, id: string) {
   const quietly = (work: Promise<void>) => void work.catch(() => undefined);
   const reread = () =>
     outbox.replace(async (signal) => {
-      // Only a read begun after the answer was lost says anything of it.
-      const unanswered = asked()[id] === "lost";
+      const at = asked()[id];
+      const late = at !== undefined && Date.now() - at >= SEEN_AFTER_MS;
       const saved = await readAll(client, id, signal);
       // The account is still there.
-      if (unanswered && saved.profile) note(id, null);
+      if (late && saved.profile) note(id, null);
       return saved;
     });
   const refresh = () => {
@@ -156,19 +158,16 @@ export function followSession(followed: Client): () => void {
   // perhaps, is still kept, so the learner carries on and their writes wait for
   // a token. Signing out removes it.
   const look = () => {
+    // Followed until now: the only one whose session can have just been lost.
+    // Another who took their place keeps them out of this.
+    const before = userId;
     const stored = storedUserId();
     follow(stored);
-    // A session that ended with a deletion unanswered: signing out takes the
-    // note away first, so this one was refused.
-    if (stored !== null) return;
-    for (const id of Object.keys(asked())) {
-      sayFarewell("unconfirmed");
-      void wipeLearner(id);
-    }
+    // Signing out takes the note away first, so this session was refused.
+    if (stored !== null || before === null || !asked()[before]) return;
+    sayFarewell("unconfirmed");
+    void wipeLearner(before);
   };
-  // One left "asking" by an app that was closed will not be answered.
-  for (const [id, state] of Object.entries(asked()))
-    if (state === "asking") note(id, "lost");
   // At once, so that the app opens offline without waiting for the session.
   look();
   // The callback must not await Supabase, which would deadlock.
@@ -207,12 +206,7 @@ export async function wipeLearner(id: string): Promise<void> {
 
 // Noted before the server is asked to delete, so that it outlives the app.
 export function noteDeletionAsked(id: string) {
-  note(id, "asking");
-}
-
-export function noteDeletionUnanswered(id: string) {
-  // Not for one already wiped.
-  if (userId === id || asked()[id]) note(id, "lost");
+  note(id, Date.now());
 }
 
 // The client of the session being followed: there is one for the whole app.

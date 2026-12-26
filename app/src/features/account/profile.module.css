@@ -316,3 +316,33 @@
   font-family: ui-monospace, monospace;
   color: var(--danger);
 }
+
+/* What became of a deletion, over whichever screen the learner is on. */
+.notice {
+  position: fixed;
+  z-index: 1;
+  top: max(8px, env(safe-area-inset-top));
+  right: 16px;
+  left: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  max-width: 398px;
+  margin-inline: auto;
+  padding: 14px 16px;
+  border-radius: var(--radius-card);
+  background: var(--card);
+  box-shadow: var(--shadow-float);
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.notice p {
+  margin: 0;
+}
+
+@media (forced-colors: active) {
+  .notice {
+    border: 1px solid CanvasText;
+  }
+}

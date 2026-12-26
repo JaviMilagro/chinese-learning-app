@@ -17,9 +17,11 @@ import {
   currentFarewell,
   currentUserId,
   sayFarewell,
+  SEEN_AFTER_MS,
 } from "../../data/learner";
 import { onboarded, setUpShell, stored } from "../../data/test-shell";
 import { standInForDialog } from "../../ui/test-dialog";
+import { DeletionNotice } from "./DeletionNotice";
 import { profileRoutes } from "./profileRoutes";
 import { signInRoutes } from "./routes";
 import { button, click, connection, later } from "./testing";
@@ -35,10 +37,15 @@ function Screens() {
   const screens = useRoutes([...profileRoutes, ...signInRoutes]);
   const userId = useUserId();
   const { pathname } = useLocation();
-  return userId === null && pathname !== "/sign-in" ? (
-    <Navigate to="/sign-in" replace />
-  ) : (
-    screens
+  return (
+    <>
+      {userId === null && pathname !== "/sign-in" ? (
+        <Navigate to="/sign-in" replace />
+      ) : (
+        screens
+      )}
+      <DeletionNotice />
+    </>
   );
 }
 const show = (path: string) => {
@@ -81,6 +88,9 @@ const done = () => Promise.resolve();
 const lost = () => Promise.reject(new ApiError("provider_unavailable"));
 const refused = () => Promise.reject(new ApiError("not_signed_in"));
 
+const minuteOn = () => {
+  vi.spyOn(Date, "now").mockReturnValue(Date.now() + SEEN_AFTER_MS);
+};
 // Its database is off the device.
 const gone = (id: string) =>
   vi.waitFor(async () => {
@@ -285,7 +295,8 @@ test("an account seen to be there afterwards is not wiped for it", async () => {
   type("DELETE");
   await confirm();
   await screen.findByRole("alert");
-  // Its profile is read again, as when the connection returns.
+  // Its profile is read again, as when the connection returns a minute on.
+  minuteOn();
   connection(true);
   await vi.waitFor(() => {
     expect(
@@ -298,24 +309,84 @@ test("an account seen to be there afterwards is not wiped for it", async () => {
   expect(await stored()).toContain(`learner:${shell.me}`);
 });
 
-test("Back is held while the request is on its way", async () => {
-  const answer = held();
+test("Back closes the dialog, and a failure is told where the learner is", async () => {
+  let fail: () => void = () => undefined;
+  server(
+    () =>
+      new Promise((_, refuseIt) => {
+        fail = () => {
+          refuseIt(new ApiError("provider_unavailable"));
+        };
+      }),
+  );
   await dialog("/", "/profile");
   type("DELETE");
   await confirm();
-  const putBack = vi.spyOn(history, "go");
   act(() => {
     history.back();
   });
   await vi.waitFor(() => {
-    expect(putBack).toHaveBeenCalledWith(1);
+    expect(screen.queryByRole("dialog")).toBeNull();
   });
-  await vi.waitFor(() => {
-    expect(location.pathname).toBe("/profile");
-  });
-  expect(screen.getByRole("dialog")).toBeInTheDocument();
+  fail();
+  expect(await screen.findByRole("alert")).toHaveTextContent(
+    "We could not confirm that your account was deleted.",
+  );
+  click("Dismiss");
+  expect(screen.queryByRole("alert")).toBeNull();
+});
+
+test("opened again while the request is on its way, it is still busy", async () => {
+  const answer = held();
+  await dialog();
+  type("DELETE");
+  await confirm();
+  cleanup();
+  show("/profile");
+  fireEvent.click(
+    await screen.findByRole("button", { name: "Delete account" }),
+  );
+  expect(button("Cancel")).toBeDisabled();
   answer();
   await screen.findByText(/have been deleted/);
+  expect(asked).toHaveBeenCalledTimes(1);
+});
+
+test("another who takes over is told nothing, and the copy is kept", async () => {
+  server(lost);
+  await dialog();
+  type("DELETE");
+  await confirm();
+  await screen.findByRole("alert");
+  // As a sign-in link opened in another tab does: nobody signs out first.
+  await signIn(shell.client, "somebody-else");
+  await vi.waitFor(async () => {
+    expect(await stored()).toContain("learner:somebody-else");
+  });
+  await act(() => signOut());
+  await screen.findByLabelText("Email address");
+  // And at the next start, with nobody signed in.
+  shell.restart();
+  expect(currentFarewell()).toBeNull();
+  expect(localStorage.getItem("chinese-learning-app.deletion-asked")).toContain(
+    shell.me,
+  );
+  expect(await stored()).toContain(`learner:${shell.me}`);
+});
+
+test("a read soon after asking does not drop the note", async () => {
+  held();
+  await dialog();
+  type("DELETE");
+  await confirm();
+  cleanup();
+  const reads = shell.server.calls.length;
+  shell.restart();
+  await vi.waitFor(() => {
+    expect(shell.server.calls.length).toBeGreaterThan(reads);
+  });
+  await refuse();
+  await gone(shell.me);
 });
 
 test("the word is taken in full-width letters too", async () => {
@@ -343,6 +414,7 @@ test("an account still there at the next start loses the note", async () => {
   type("DELETE");
   await confirm();
   cleanup();
+  minuteOn();
   shell.restart();
   await vi.waitFor(() => {
     expect(

@@ -1,5 +1,6 @@
 import { BrowserRouter, useRoutes } from "react-router";
 import { useUserId } from "./data/functions";
+import { DeletionNotice } from "./features/account";
 import { settingProblems } from "./data/supabase";
 import { routes } from "./routes";
 import { AudioNotice } from "./ui/AudioNotice";
@@ -23,6 +24,7 @@ function Screens() {
         screen
       )}
       <AudioNotice />
+      <DeletionNotice />
     </main>
   );
 }
