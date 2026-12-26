@@ -53,7 +53,7 @@ The prototypes already imply these components. Build each one once, before the s
 | `HanziWriterBox` + `useHanziWriter(char, opts)` | WritingTrace, WritingRecall |
 | `SectionTimer` (uses `useCountdown`) | TestMeMock* screens, TestMeSpeaking* screens |
 | `useExamPlayback({ clip, question?, plays })` | ListeningPlayer, ListeningQuiz, TestMeMockListenPic, TestMeMockListenText |
-| `RouteButton` (`dest`: vocabulary, writing or retest; `sent`) | TestMeQuiz, TestMeResults, TestMeMockResults, TestMeFeedback, TestMeListen, TestMeWritingFeedback |
+| `RouteButton` (`dest`: vocab, writing or retest; `sent`) | TestMeQuiz, TestMeResults, TestMeMockResults, TestMeFeedback, TestMeListen, TestMeWritingFeedback |
 | `StrokeOrderStrip` | WritingTrace |
 | `NeuralOrb` (`size`, `mode`) | Main, TalkToMe, TalkToMeLive, TalkToMeMicDenied, TalkToMeOffline, TestMeSpeaking, TestMeSpeakingQuestions, TestMeSpeakingPicture |
 | `TranscriptLine` (speaker, zh, py, en, highlight range) | ListeningPlayer, ListeningReview, TalkToMeLive |

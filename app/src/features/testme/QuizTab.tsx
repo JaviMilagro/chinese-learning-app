@@ -18,11 +18,11 @@ import { Replay } from "../../ui/Replay";
 import { useLoaded, WhenRead } from "../../ui/WhenRead";
 import { Target } from "./icons";
 import styles from "./hub.module.css";
-import { quizAddress, resultsAddress, retestAddress } from "./addresses";
+import { quizAddress, resultsAddress } from "./addresses";
 import { pickedSize, pickedSkills, SIZES, skillLabel, skillsIn } from "./picks";
 import { quizOfLevel } from "./quizFile";
 import { canAsk, chooseQuestions } from "./quizRound";
-import { RETEST_AT_ONCE, waiting } from "./retest";
+import { waiting } from "./retest";
 import { percent } from "./score";
 
 // Changes one pick in the address, from what the address holds by then: a
@@ -150,17 +150,17 @@ function Earlier({ level, quiz }: { level: number; quiz: QuizFile }) {
   const listed = waiting(
     (retests ?? []).filter((retest) => retest.level === level),
     quiz,
-  );
+  ).length;
   const label = byId(level).label;
   const score = last && percent(last.correctItems, last.totalItems);
   return (
     <>
-      {listed.length > 0 && (
+      {listed > 0 && (
         <CardLink
-          to={retestAddress(level, listed.slice(0, RETEST_AT_ONCE))}
+          to={`/test/retest?level=${String(level)}`}
           icon={<Replay />}
           title="Retest missed"
-          text={plural(listed.length, `missed ${label} question`)}
+          text={plural(listed, `missed ${label} question`)}
         />
       )}
       {last && (
