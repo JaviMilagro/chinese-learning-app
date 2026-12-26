@@ -1,0 +1,138 @@
+// The learner's name, and changing it (docs/account.md §3.4 and §8).
+
+import { useEffect, useRef, useState, type SubmitEvent } from "react";
+import { saveName, useAuthUser } from "../../data/account";
+import {
+  initialOf,
+  MAX_NAME_LENGTH,
+  validateDisplayName,
+} from "../../lib/profile";
+import { Button } from "../../ui/Button";
+import { useMessage } from "../../ui/focus";
+import styles from "./profile.module.css";
+import { useOnline } from "./useOnline";
+
+function Editor({ name, onDone }: { name: string; onDone: () => void }) {
+  const online = useOnline();
+  const [typed, setTyped] = useState(name);
+  const [tried, setTried] = useState(false);
+  const [sending, setSending] = useState(false);
+  const [message, say] = useMessage();
+  const input = useRef<HTMLInputElement>(null);
+  useEffect(() => {
+    input.current?.focus();
+  }, []);
+  const valid = validateDisplayName(typed);
+
+  async function save(event: SubmitEvent) {
+    event.preventDefault();
+    setTried(true);
+    if (valid === null || sending || !online) return;
+    say(null);
+    setSending(true);
+    try {
+      // The new name is shown before this resolves.
+      await saveName(valid);
+      onDone();
+    } catch {
+      say("Your name was not saved. Try again.");
+      setSending(false);
+    }
+  }
+
+  return (
+    <form className={styles.editor} onSubmit={(event) => void save(event)}>
+      <label className={styles.field}>
+        Display name
+        <input
+          ref={input}
+          className={styles.input}
+          maxLength={MAX_NAME_LENGTH}
+          autoComplete="given-name"
+          value={typed}
+          onChange={(event) => {
+            setTyped(event.target.value);
+            setTried(false);
+          }}
+        />
+      </label>
+      {tried && valid === null && (
+        <p role="alert" className={styles.error}>
+          Enter 1–{MAX_NAME_LENGTH} characters for your display name.
+        </p>
+      )}
+      {!online && <p role="status">Needs internet to update your account.</p>}
+      {message}
+      <div className={styles.pair}>
+        <Button variant="neutral" onClick={onDone}>
+          Cancel
+        </Button>
+        {/* Pressed with a blank name, it says why nothing happened. */}
+        <button
+          type="submit"
+          className={styles.save}
+          aria-disabled={valid === null || sending || !online}
+        >
+          Save name
+        </button>
+      </div>
+    </form>
+  );
+}
+
+export function NameCard({ name }: { name: string }) {
+  const { method } = useAuthUser();
+  const online = useOnline();
+  const [editing, setEditing] = useState(false);
+  const edit = useRef<HTMLButtonElement>(null);
+  const edited = useRef(false);
+  // Back to the button the editor was opened with.
+  useEffect(() => {
+    if (!editing && edited.current) edit.current?.focus();
+    edited.current = editing;
+  }, [editing]);
+
+  return (
+    <section className={styles.card} aria-label="Your name">
+      {editing ? (
+        <Editor
+          name={name}
+          onDone={() => {
+            setEditing(false);
+          }}
+        />
+      ) : (
+        <div className={styles.who}>
+          <span aria-hidden="true" className={styles.avatar}>
+            {initialOf(name)}
+          </span>
+          <div className={styles.named}>
+            <bdi className={styles.name}>{name}</bdi>
+            <span className={styles.muted}>
+              {method === "google"
+                ? "Signed in with Google"
+                : "Signed in with email link"}
+            </span>
+          </div>
+          <button
+            ref={edit}
+            type="button"
+            className={styles.edit}
+            aria-label="Edit name"
+            disabled={!online}
+            onClick={() => {
+              setEditing(true);
+            }}
+          >
+            Edit
+          </button>
+          {!online && (
+            <p className={styles.muted}>
+              Needs internet to update your account.
+            </p>
+          )}
+        </div>
+      )}
+    </section>
+  );
+}

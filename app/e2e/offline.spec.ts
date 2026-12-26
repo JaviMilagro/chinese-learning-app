@@ -197,7 +197,7 @@ test("an app opened once starts with no connection", async () => {
     const page = await again.newPage();
     await page.goto("/");
     await home(page);
-    await expect(page.getByRole("button", { name: "Profile" })).toBeVisible();
+    await expect(page.getByRole("link", { name: "Profile" })).toBeVisible();
     // A section never opened before: its screens were stored too.
     await page.getByRole("link", { name: /Vocabulary/ }).click();
     await vocabulary(page);

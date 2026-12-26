@@ -3,6 +3,7 @@
 import { act, fireEvent, render, screen } from "@testing-library/react";
 import { expect, test, vi } from "vitest";
 import { App } from "./App";
+import { connection } from "./features/account/testing";
 import { signIn } from "./data/fake-supabase";
 import { onboarded, setUpShell } from "./data/test-shell";
 
@@ -15,12 +16,6 @@ const type = (label: string, value: string) => {
   fireEvent.change(screen.getByLabelText(label), { target: { value } });
 };
 const says = (text: RegExp) => screen.findByText(text);
-const connection = (online: boolean) => {
-  vi.spyOn(navigator, "onLine", "get").mockReturnValue(online);
-  act(() => {
-    dispatchEvent(new Event(online ? "online" : "offline"));
-  });
-};
 const askForLink = () => {
   type("Email address", "test@example.com");
   click("Email me a sign-in link");
@@ -124,7 +119,7 @@ test.each([
   );
   screen.getByRole("heading", { level: 1 });
   fireEvent.click(screen.getByRole("link", { name: "Continue to the app" }));
-  await screen.findByRole("button", { name: "Profile" });
+  await screen.findByRole("link", { name: "Profile" });
 });
 
 test("a link from another browser is explained", async () => {
@@ -152,7 +147,7 @@ test("onboarding asks for a name and one of three levels", async () => {
   type("Your name", "  Ana ");
   fireEvent.click(screen.getByRole("radio", { name: "HSK 2" }));
   click("Start learning");
-  await screen.findByRole("button", { name: "Profile" });
+  await screen.findByRole("link", { name: "Profile" });
   expect(shell.server.profiles.get(shell.me)?.hsk_level).toBe(2);
   expect(shell.server.profiles.get(shell.me)?.display_name).toBe("Ana");
 });
@@ -175,7 +170,7 @@ test("a failed save says so, sends once, and can be tried again", async () => {
   await says(/was not saved/);
   shell.server.state.down = false;
   click("Start learning");
-  await screen.findByRole("button", { name: "Profile" });
+  await screen.findByRole("link", { name: "Profile" });
   expect(shell.server.profiles.get(shell.me)?.hsk_level).toBe(1);
 });
 

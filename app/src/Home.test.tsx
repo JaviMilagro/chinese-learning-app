@@ -14,10 +14,16 @@ standInForDialog();
 const click = (name: string) => {
   fireEvent.click(screen.getByRole("button", { name }));
 };
-// Signing out is behind Home's Profile button.
-const signOutButton = () => {
-  click("Profile");
-  click("Sign out");
+// Signing out is on the profile, behind Home's Profile link.
+const sheet = () =>
+  within(screen.getByRole("dialog", { name: "Sign out on this device?" }));
+const signOut = () => {
+  fireEvent.click(sheet().getByRole("button", { name: "Sign out" }));
+};
+const signOutButton = async () => {
+  fireEvent.click(screen.getByRole("link", { name: "Profile" }));
+  fireEvent.click(await screen.findByRole("button", { name: "Sign out" }));
+  signOut();
 };
 const says = (text: RegExp) => screen.findByText(text);
 // The greeting comes once the learner's profile is read.
@@ -46,7 +52,7 @@ test("Home is named, and its heading has the focus", async () => {
 test("signing out leads to the sign-in screen", async () => {
   await home();
   await shown();
-  signOutButton();
+  await signOutButton();
   await screen.findByLabelText("Email address");
 });
 
@@ -55,18 +61,18 @@ test("signing out with unsent changes warns first", async () => {
   await shown();
   shell.server.state.down = true;
   await act(() => setLevel(3));
-  signOutButton();
+  await signOutButton();
   await says(/1 change has not been saved/);
   await vi.waitFor(() => {
     expect(document.activeElement).toHaveTextContent("Stay signed in");
   });
   click("Stay signed in");
   expect(document.activeElement).toBe(
-    screen.getByRole("button", { name: "Sign out" }),
+    sheet().getByRole("button", { name: "Sign out" }),
   );
 
   await act(() => setLevel(1));
-  click("Sign out");
+  signOut();
   await says(/2 changes have not been saved/);
   click("Sign out and delete");
   await screen.findByLabelText("Email address");
@@ -78,7 +84,7 @@ test("a wipe that fails still signs out, here and on the server", async () => {
   vi.spyOn(indexedDB, "deleteDatabase").mockImplementationOnce(() => {
     throw new Error("broken");
   });
-  signOutButton();
+  await signOutButton();
   await vi.waitFor(() => {
     expect(screen.queryByRole("button", { name: "Sign out" })).toBeNull();
   });
@@ -92,7 +98,7 @@ test("a sign-out that cannot begin says so", async () => {
   await shown();
   const { outbox } = await currentLearner();
   vi.spyOn(outbox, "unsent").mockRejectedValueOnce(new Error("broken"));
-  signOutButton();
+  await signOutButton();
   await says(/That did not work/);
 });
 
@@ -203,7 +209,7 @@ test("Home greets the learner and shows the sections", async () => {
   ]);
   expect(
     screen.getAllByRole("link").map((link) => link.getAttribute("href")),
-  ).toEqual(["/vocabulary"]);
+  ).toEqual(["/profile", "/vocabulary"]);
 });
 
 test("the Vocabulary tile opens the section", async () => {
@@ -220,14 +226,12 @@ test("an address a section does not have leads Home", async () => {
   expect(location.pathname).toBe("/");
 });
 
-test("the profile sheet closes back to its button", async () => {
+test("the profile opens from Home, and its Back returns", async () => {
   await home();
   await shown();
-  const profile = screen.getByRole("button", { name: "Profile" });
-  profile.focus();
-  click("Profile");
-  screen.getByRole("dialog", { name: "Profile" });
-  click("Close");
-  expect(screen.queryByRole("dialog")).toBeNull();
-  expect(document.activeElement).toBe(profile);
+  fireEvent.click(screen.getByRole("link", { name: "Profile" }));
+  await screen.findByRole("heading", { name: "Profile" });
+  expect(location.pathname).toBe("/profile");
+  click("Back");
+  await screen.findByRole("heading", { name: "Learn Chinese" });
 });
