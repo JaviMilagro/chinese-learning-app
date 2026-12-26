@@ -78,6 +78,8 @@ SKILLS = {
     2: ("reading", "pinyin", "grammar", "listening"),
     3: ("reading", "grammar", "listening", "chars"),
 }
+# the hub offers 20 questions of any one skill, and a second go should not repeat the first
+MIN_PER_SKILL = 25
 SECTIONS = {"L": "listening", "R": "reading", "W": "writing"}
 # a run of Chinese with its punctuation, and the pinyin in brackets that must follow it
 RUN = re.compile(f"{V.HAN.pattern}(?:{V.HAN.pattern}|[，。！？、…：；“”])*")
@@ -168,6 +170,10 @@ def _file(check: Checker, doc: Any, lv: int, length: str, item_at: str, stim_at:
         most = max(Counter(keys).values(), default=0)
         check.need(len(keys) < 6 or most * 2 <= len(keys), "a letter is right too often: vary them")
         _shuffled(check, doc["items"])
+        for skill in SKILLS[lv]:
+            of_skill = sum(i["skill"] == skill for i in doc["items"])
+            said = f"{of_skill} {skill} questions: a level needs {MIN_PER_SKILL} of each skill"
+            check.need(of_skill >= MIN_PER_SKILL, said)
 
 
 def _shuffled(check: Checker, items: list[Any]) -> None:
@@ -533,6 +539,9 @@ def _item(check: Checker, item: Any, stimuli: Any, lv: int, length: str, prefix:
     if mode == "quick_quiz":
         offered = ", ".join(SKILLS[lv])
         check.need(skill in SKILLS[lv], f"skill is {skill}: a quiz item has one of {offered}")
+        # docs/test-me.md §5.3: the grammar point is what progress is counted on
+        named = skill != "grammar" or item["grammarId"] is not None
+        check.need(named, "a grammar question names its grammarId")
     else:
         check.need(skill is None, "a mock item has no skill: it is for quizzes")
     if kind.skill and mode == "quick_quiz":
