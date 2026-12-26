@@ -8,7 +8,7 @@ How agents build the real app (`app/`, `server/`, `supabase/`) from the specs an
 |---|---|---|
 | 1. Contracts | Done, 24 Dec 2026 | Schema test: 55 checks pass on plain Postgres 16. `passrule.py --check`, `dc_check.py`, `vocab_build.py --check` and the vocabulary validator's tests pass |
 | 2. Foundation | Done, 25 Dec 2026 | CI is green on `main` (`web`, `data`, `database`, `server`) and required for every merge. On the real Supabase project (Frankfurt, free plan) `supabase/check_project.py` ends with `ALL PASSED`, and the owner signed in with a real email link and loaded the HSK 1 words |
-| 3. Pilot | In progress | – |
+| 3. Pilot | Done, 26 Dec 2026 | A learner can learn, review, quiz, save, search and hear the words of HSK 1 to 3, with and without a connection, in the design of the prototypes. Every pull request passed CI and two independent reviews with no Blocker or Major open. The app opens offline, and Home has its design. The contracts hold what the pilot taught (`docs/contracts/app.md`, Building a section). Left out: the gap-fill of word review. Not tried: Safari, Firefox, a real phone, a screen reader |
 
 ## Agents
 
@@ -21,8 +21,8 @@ How agents build the real app (`app/`, `server/`, `supabase/`) from the specs an
 | 4 | Vocabulary (pilot) | `features/vocabulary` | 1, 2 and the word export of 3 |
 | 5 | Writing | `features/writing`, stroke canvas, sentence checking | Pilot |
 | 6 | Listening | `features/listening` | Pilot |
-| 7 | Account | `features/account`, account deletion | Pilot |
-| 8 | Quizzes | `features/testme`: hub, Quick Quiz, retest | Pilot |
+| 7 | Account | `features/account`, account deletion. Starts from what App core left there: signing in and out, onboarding, refused changes | Pilot |
+| 8 | Quizzes | `features/testme` (paths under `/test`): hub, Quick Quiz, retest | Pilot |
 | 9 | Mock exam | `features/mock`: exam session, its screens, scoring and AI marking | 5, 6 and 8 |
 | 10 | Talk To Me | `features/talk`: live voice, feedback, transcript deletion | Pilot |
 | 11 | HSK Speaking | `features/speaking` | 8 and 10 |
@@ -47,8 +47,10 @@ The simplicity reviewer (`docs/simplicity.md`) runs once per phase.
 | Before | What |
 |---|---|
 | The end of phase 2 | A Supabase project, with its keys in the `.env` files Platform prepares. Work that needs no project comes first |
+| Phase 4 | Run `supabase/migrations/0003_review_overwrite.sql` once on the real project, then `supabase/check_project.py` |
 | Phase 4 content | A budget for recording the mock audio |
-| Phase 5 | An Anthropic API key and an ElevenLabs plan, with a budget for both |
+| The end of phase 4 | An Anthropic API key with a budget, for Writing's sentence checking. The rest of Writing comes first |
+| Phase 5 | An ElevenLabs plan with a budget, and one for the Anthropic key |
 | Release | A Google sign-in client. Until then the app is tested with email links |
 | Release | An email sender of our own. Supabase's built-in one writes only to members of its organization, and its email cannot be changed. The mail filter case in `docs/account.md` needs one too |
 
@@ -79,7 +81,7 @@ One owner per flow that crosses sections. The owner writes its end-to-end test.
 - **App core:** `app/` with the tooling in `docs/code-standards.md` §3, `lib/` with its tests, the components `docs/contracts/app.md` lists for the pilot, the outbox, and sign-in (Google and email link) with a bare screen that Account replaces.
 - **Content:** schemas first, then the word export, because the pilot waits for it. Then characters (48 need a reading), clips, topics and exam formats.
 
-Content still to be made, in the order the sections need it: quiz items; complete mock forms with pictures, audio and the spoken part instructions, none of which are recorded.
+Content still to be made, in the order the sections need it: quiz items; complete mock forms with pictures, audio and the spoken part instructions, none of which are recorded. The gap-fill of word review was left out of the pilot (26 December 2026): four readings kept finding example sentences that take a second word. It comes back only with sentences written for it, each checked to have one right answer.
 
 ## Decisions
 
@@ -110,3 +112,5 @@ Content still to be made, in the order the sections need it: quiz items; complet
 | 6 seconds between the two plays in exam conditions | `listening.md` §9 |
 | Content data stores no derivable display text, names every picture `image` and every recording path without "id"; HSK 7–9 has no mini mock | `content.md`, `test-me.md` §2.2 |
 | App core takes part in the pilot: the app opens offline, and Home gets its design. Signing out and the refused changes stay on Home until Account exists | Phases, above |
+| The gap-fill of word review waits for sentences written for it (the owner's choice, 26 Dec 2026); review is flashcards until then | `vocabulary.md` §5.3 |
+| A queue is the due words, shortest interval first, then saved words never studied; 20 a session | `vocabulary.md` §9 |

@@ -2,7 +2,7 @@
 
 The app reads and writes its own learner data directly in Supabase (`supabase/migrations/`). The backend does only what needs a secret key or must not be trusted to the client: AI feedback, voice, mock scoring, account deletion.
 
-Owner: Platform writes the base (auth, errors, caps, deletion). Each feature agent writes its own router. In phase 2 the Pydantic models become the source and the client's types are generated from OpenAPI, so this page then keeps only the rules.
+Owner: Platform writes the base (auth, errors, caps, deletion). Each feature agent writes its own router. So far the server has its base and `/health` only. With the first router, the Pydantic models become the source and the app's types are generated from OpenAPI, and this page then keeps only the rules: that router's builder asks App core for the typed client, and Platform for CORS.
 
 ## Rules
 
