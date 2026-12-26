@@ -233,7 +233,7 @@ test("the focus stays with the words as they move, and then goes on", async () =
   check.focus();
   fireEvent.click(check);
   await vi.waitFor(async () => {
-    expect(focused()).toBe(await button("Finish"));
+    expect(focused()).toBe(await button("See results"));
   });
 });
 
