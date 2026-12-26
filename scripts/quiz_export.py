@@ -249,14 +249,15 @@ class Level:
 
     def word_question(self, kind: str, ids: list[str]) -> None:
         """A question about one word card, the first of `ids`."""
-        card, others = self.cards[ids[0]], [self.cards[i] for i in ids[1:]]
+        card, *others = [self.by_id(i) for i in ids]
         word, pinyin, gloss = card["word"], card["pinyin"], card["gloss"]
         syllables = (V.syl(s) for s in V.tokenize(pinyin))
         slug = "".join(f"{base}{tone or ''}" for base, tone in syllables).replace("ü", "v")
         name = kind.removeprefix("read_").replace("_", "-")
         # the characters keep homophones apart (他, 她, 它): a released id never changes
         code = "".join(f"{ord(c):x}" for c in word)
-        item = self.item(f"{name}-{slug}-{code}", kind, I.TYPES[kind].skill)
+        sense = f"-{card['sense']}" if card["sense"] else ""  # 站 and its later sense
+        item = self.item(f"{name}-{slug}-{code}{sense}", kind, I.TYPES[kind].skill)
         item["review"] |= {
             "destination": "vocabulary", "vocabWordId": card["id"],
             "oneLineExplanation": f"{word} ({pinyin}): {gloss}.",
@@ -297,6 +298,12 @@ class Level:
         ]
         self.readings += 1
         self.choose(item, option("", None, pinyin, None), wrong)
+
+    def by_id(self, wid: str) -> W.Card:
+        if wid not in self.cards:
+            ids = " or ".join(c["id"] for c in self.words.get(wid, []))
+            raise ValueError(f"{wid}: not a card id; write {ids or 'word|pinyin, as in words/'}")
+        return self.cards[wid]
 
     def card(self, word: str, pinyin: str) -> W.Card:
         found = [c for c in self.words[word] if c["pinyin"] == pinyin]
