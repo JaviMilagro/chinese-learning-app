@@ -106,7 +106,7 @@ A clip's address is `audioUrl(path)` from `lib/audio`, where `path` is what the 
 
 A clip is stored on the device from its first use and then plays without a connection; one that has not arrived in 30 seconds is given up. A screen that starts a session calls `prefetchClips(paths)` from `lib/audio` with the session's paths (a `null` is passed over): it fetches them ahead, and does nothing when the browser asks to save data. It never fails; a clip that could not be fetched is fetched when it is played. The stored clips stay across new versions until a clip changes; a release that adds or removes a clip empties the store too. On the very first visit, a clip used before the app has been stored is not kept, and the development server keeps none.
 
-A clip's first sound waits for the whole file, 9 s for 390 kB on a slow line: Listening's phase settles that by answering while it stores.
+A clip not yet stored is passed to the player as it arrives, while it is being stored, so its first sound does not wait for the whole file; all who ask for it meanwhile share that one download. One whose size the server does not say is given when it is all there.
 
 When a clip cannot be played and the device reports no connection, the app shows "Audio unavailable offline" itself, and the button keeps its failed icon: no section does either. The notice is not seen behind an open sheet or dialog.
 

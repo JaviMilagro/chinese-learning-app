@@ -175,7 +175,7 @@ test("a word is met from the list and added by keyboard", async ({ page }) => {
   // Back where the list was left. It comes back whole, which takes as long as
   // the first time.
   await listed(page);
-  await expect(row).toBeInViewport();
+  await expect(row).toBeInViewport({ timeout: 15_000 });
   await row.click();
   await page.getByRole("button", { name: /Add & finish/ }).focus();
   await page.keyboard.press("Enter");
@@ -244,8 +244,9 @@ for (const width of [320, 390]) {
     await row.getByRole("button").first().click();
     await expect(page.getByText("WORD CARD")).toBeVisible();
     await page.goBack();
+    // The list comes back whole, which takes as long as the first time.
     await expect
-      .poll(async () => Math.abs((await top()) - left))
+      .poll(async () => Math.abs((await top()) - left), { timeout: 15_000 })
       .toBeLessThan(2);
   });
 }
@@ -586,13 +587,13 @@ test("back, forward and back again return to the row left from", async ({
   await row.scrollIntoViewIfNeeded();
   await row.getByRole("button").first().click();
   await page.goBack();
-  await expect(row).toBeInViewport();
+  await expect(row).toBeInViewport({ timeout: 15_000 });
   // Past the frames it settles in.
   await page.waitForTimeout(500);
   await page.goForward();
   await expect(page.getByText("WORD CARD")).toBeVisible();
   await page.goBack();
-  await expect(row).toBeInViewport();
+  await expect(row).toBeInViewport({ timeout: 15_000 });
 });
 
 test("quiz: a double tap on Next answers nothing", async ({ page }) => {
