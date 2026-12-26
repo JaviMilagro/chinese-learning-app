@@ -3,6 +3,7 @@
 import type { ComponentType } from "react";
 import { useNavigate, useSearchParams } from "react-router";
 import { setLevel, useProfile } from "../../data/functions";
+import { byId } from "../../lib/levels";
 import { HubHeader } from "../../ui/HubHeader";
 import { Loading } from "../../ui/Loading";
 import { SectionBackground } from "../../ui/SectionBackground";
@@ -26,6 +27,8 @@ export function Hub({ tabs: { Mock, Speaking } }: { tabs: Tabs }) {
   const [params, setParams] = useSearchParams();
   const tab = TABS.find(({ id }) => id === params.get("tab"))?.id ?? "quiz";
   const level = profile?.hskLevel;
+  // HSK 1 and 2 have no speaking test (docs/test-me.md).
+  const silent = level ? byId(level).exam.speaking === null : false;
   // In place, so that Back leaves the hub.
   const change = (
     name: string,
@@ -58,7 +61,11 @@ export function Hub({ tabs: { Mock, Speaking } }: { tabs: Tabs }) {
       {level ? (
         <SegmentedTabs
           label="Test mode"
-          tabs={TABS}
+          tabs={TABS.map((one) =>
+            one.id === "speaking" && silent
+              ? { ...one, label: "Speaking (3+)", muted: true }
+              : one,
+          )}
           value={tab}
           onChange={(next) => {
             change("tab", () => (next === "quiz" ? null : next));

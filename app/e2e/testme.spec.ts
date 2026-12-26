@@ -271,3 +271,32 @@ test("a character asked from memory has no outline to trace", async ({
   await button(page, /not sure/).click();
   await expect.poll(() => drawn(page)).toBeGreaterThan(0);
 });
+
+test("with much missed the way on stays in view", async ({ context, page }) => {
+  await signedIn(context);
+  await database(context);
+  const ids = items.slice(0, 5).map((item) => item.itemId);
+  await page.goto(`/test/quiz?level=1&q=${ids.join(",")}`);
+  for (const [i] of ids.entries()) {
+    await button(page, /show explanation/).click();
+    await button(page, i < 4 ? "Next question" : "See results").click();
+  }
+  await expect(page.getByText("Items missed · 5")).toBeVisible();
+  await expect(button(page, "New quiz")).toBeInViewport({ ratio: 1 });
+  await expect(button(page, "Retest missed")).toBeHidden();
+});
+
+test("at HSK 1 only the speaking tab is muted", async ({ context, page }) => {
+  await signedIn(context);
+  await database(context);
+  await page.goto("/test");
+  await button(page, "HSK level: HSK 2").click();
+  await page.getByText("HSK 1", { exact: true }).click();
+  const colour = (name: string) =>
+    page
+      .getByRole("tab", { name })
+      .evaluate((tab) => getComputedStyle(tab).color);
+  const chosen = await colour("Quick Quiz");
+  await expect.poll(() => colour("HSK Mock")).toBe(chosen);
+  expect(await colour("Speaking (3+)")).not.toBe(chosen);
+});

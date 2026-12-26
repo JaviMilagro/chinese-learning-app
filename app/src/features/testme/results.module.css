@@ -155,6 +155,8 @@ section.summary {
   color: var(--secondary-text);
 }
 
-.foot {
-  composes: foot from "./quiz.module.css";
+/* A button reached by keyboard comes to rest above those docked at the foot
+   (ui/Dock.module.css). */
+.item button {
+  scroll-margin-bottom: 13rem;
 }

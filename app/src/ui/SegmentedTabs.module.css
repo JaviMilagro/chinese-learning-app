@@ -28,6 +28,11 @@
   cursor: pointer;
 }
 
+/* Beside a muted tab the others are dark (design/TestMe.dc.html). */
+.list:has([data-muted]) .tab:not([data-muted]) {
+  color: var(--text);
+}
+
 /* A raised white pill: the shadow says it as well as the colour. */
 .tab[aria-selected="true"] {
   background: var(--card);

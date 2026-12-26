@@ -126,6 +126,19 @@ test("the score of each skill is behind a tap", async () => {
   ]);
 });
 
+test("a missed word is not named again in its explanation", async () => {
+  const word = "hsk1-qq-word-meaning-ping2guo3-82f9679c";
+  await open(1, quiz([word]));
+  await answer(/egg/);
+  // Under the question nothing stands above it, so it says the word.
+  await button("See results");
+  expect(main()).toContain("苹果 (píngguǒ): apple.");
+  await next();
+  await resultsShown();
+  expect(screen.getByRole("listitem")).toHaveTextContent("apple.");
+  expect(main()).not.toContain("苹果 (píngguǒ)");
+});
+
 test("nothing is sent anywhere by itself, and each miss goes by a tap", async () => {
   await finish();
   await vi.waitFor(() => {

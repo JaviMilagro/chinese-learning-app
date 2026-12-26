@@ -12,7 +12,14 @@ export function SegmentedTabs<Id extends string>({
   children,
 }: {
   label: string;
-  tabs: readonly { id: Id; label: string; count?: number }[];
+  // `muted`: there is nothing to do behind it. The others are then drawn
+  // darker, so that it stands apart, and it opens to say why.
+  tabs: readonly {
+    id: Id;
+    label: string;
+    count?: number;
+    muted?: boolean;
+  }[];
   value: Id;
   onChange: (id: Id) => void;
   // On a phone the panel takes the rest of the screen.
@@ -52,6 +59,7 @@ export function SegmentedTabs<Id extends string>({
             aria-selected={tab.id === value}
             aria-controls={panel}
             tabIndex={tab.id === value ? 0 : -1}
+            data-muted={tab.muted || undefined}
             className={styles.tab}
             onClick={() => {
               onChange(tab.id);

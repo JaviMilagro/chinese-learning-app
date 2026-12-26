@@ -106,13 +106,13 @@ test.each([
   [3, "HSK Speaking", "speaking", "Coming later"],
   [
     1,
-    "HSK Speaking",
+    "Speaking (3+)",
     "speaking",
     "There is no speaking test at HSK 1 and 2. See HSK Mock.",
   ],
   [
     2,
-    "HSK Speaking",
+    "Speaking (3+)",
     "speaking",
     "There is no speaking test at HSK 1 and 2. See HSK Mock.",
   ],
@@ -386,4 +386,14 @@ test("a question with no screen is neither offered nor counted", async () => {
     "Sentences",
   ]);
   expect(await button("Start 3-question HSK 1 quiz")).toBeInTheDocument();
+});
+
+test.each([
+  [1, "Speaking (3+)", true],
+  [2, "Speaking (3+)", true],
+  [3, "HSK Speaking", false],
+])("at HSK %i the speaking tab is muted: %s", async (level, name, muted) => {
+  await open(level);
+  const tab = await screen.findByRole("tab", { name });
+  expect(tab.hasAttribute("data-muted")).toBe(muted);
 });
