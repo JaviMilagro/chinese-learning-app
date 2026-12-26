@@ -1,6 +1,7 @@
 // What only a browser can say about a dialog and a stray or hurried learner.
 
 import { expect, test, type Locator, type Page } from "@playwright/test";
+import { settle } from "./settle";
 
 const inView = async (locator: Locator) => {
   await expect(locator).toBeInViewport({ ratio: 1 });
@@ -63,7 +64,7 @@ for (const width of [320, 390]) {
 test("nothing leaves a dialog while it works", async ({ page }) => {
   await page.goto("/showcase.html?leave");
   await page.getByRole("button", { name: "Leave" }).press("Enter");
-  await page.waitForTimeout(600);
+  await settle(page);
   await signOut(page).press("Enter");
   const dialog = page.getByRole("dialog", { name: "Sign out?" });
   await expect(page.getByText("Working…")).toBeFocused();
@@ -80,7 +81,7 @@ test("a press that ends inside the sheet does not close it", async ({
 }) => {
   await page.goto("/showcase.html?dialogs");
   await page.getByRole("button", { name: "Choose a topic" }).click();
-  await page.waitForTimeout(600);
+  await settle(page);
   await page.mouse.move(10, 10);
   await page.mouse.down();
   await page.mouse.move(195, 600);
@@ -110,7 +111,7 @@ for (const [width, height] of [
     await page.goto("/showcase.html?dialogs");
     await page.getByRole("button", { name: "Choose a topic" }).click();
     // A sheet takes no press until it could be read.
-    await page.waitForTimeout(600);
+    await settle(page);
     const opener = page.getByRole("button", { name: /^HSK level/ });
     await opener.click();
     const list = page.getByRole("list");
@@ -136,7 +137,7 @@ test("a sheet makes room for the list it holds", async ({ page }) => {
   await page.goto("/showcase.html?short");
   await page.getByRole("button", { name: "Settings" }).click();
   // A sheet takes no press until it could be read.
-  await page.waitForTimeout(600);
+  await settle(page);
   await page.getByRole("button", { name: /^HSK level/ }).click();
   // All of it: three levels and the line under them.
   for (const line of await page.getByRole("listitem").all()) await inView(line);
@@ -199,7 +200,7 @@ test("a sheet and the busy confirm in it outlast Escape", async ({ page }) => {
   await page.goto("/showcase.html?short");
   await page.getByRole("button", { name: "Settings" }).click();
   // A sheet takes no press until it could be read.
-  await page.waitForTimeout(600);
+  await settle(page);
   await page.getByRole("button", { name: "Reset", exact: true }).click();
   await page.getByRole("button", { name: "Yes, reset" }).click();
   const working = page.getByText("Working…");

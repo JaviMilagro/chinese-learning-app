@@ -329,7 +329,7 @@ test("signing out from the sheet warns, then ends the session", async () => {
   // A press that comes before the warning could be read answers nothing.
   fireEvent.click(remove);
   expect(account.signOuts).toBe(0);
-  later();
+  await later();
   fireEvent.click(remove);
   await vi.waitFor(() => {
     expect(shell.server.ended).toContain(shell.me);

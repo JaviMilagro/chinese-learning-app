@@ -4,6 +4,7 @@
 
 import { expect, test, type Locator, type Page } from "@playwright/test";
 import { doubleText } from "./text";
+import { settle } from "./settle";
 
 // Each page, with a heading or button only it has and its number of Tab stops.
 const PAGES = [
@@ -355,7 +356,7 @@ test("Escape in a list inside a sheet leaves the sheet", async ({ page }) => {
   await expect(page.getByRole("listitem")).toHaveCount(0);
   await expect(dialog(page)).toBeVisible();
   // A scrim takes no tap until the dialog has been read.
-  await page.waitForTimeout(600);
+  await settle(page);
   await page.mouse.click(5, 5);
   await expect(dialog(page)).toHaveCount(0);
 });
@@ -363,7 +364,7 @@ test("Escape in a list inside a sheet leaves the sheet", async ({ page }) => {
 test("a dangerous confirm ignores a tap beside it", async ({ page }) => {
   await open(page, PAGES[5]);
   await page.getByRole("button", { name: "Delete account" }).click();
-  await page.waitForTimeout(600);
+  await settle(page);
   await page.mouse.click(5, 5);
   await expect(dialog(page)).toBeVisible();
   const confirm = page.getByRole("button", { name: "Delete forever" });
@@ -455,7 +456,7 @@ test("a tap on the Coming later line changes nothing, in a sheet", async ({
   const opener = page.getByRole("button", { name: /^HSK level/ });
   await opener.press("Enter");
   // A sheet takes no press until it could be read.
-  await page.waitForTimeout(600);
+  await settle(page);
   await page.getByText("Coming later").click();
   await expect(page.getByRole("list")).toBeVisible();
   expect(

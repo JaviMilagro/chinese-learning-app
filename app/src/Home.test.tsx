@@ -74,7 +74,7 @@ test("signing out with unsent changes warns first", async () => {
   fireEvent.click(screen.getByRole("button", { name: "Sign out" }));
   signOut();
   await says(/2 changes have not been saved/);
-  later();
+  await later();
   click("Sign out and delete");
   await screen.findByLabelText("Email address");
 });

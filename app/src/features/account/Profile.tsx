@@ -5,6 +5,7 @@ import { useProfile, type Profile as Learner } from "../../data/functions";
 import { useLeave } from "../../ui/useLeave";
 import { Loading } from "../../ui/Loading";
 import { ScreenHeader } from "../../ui/ScreenHeader";
+import { SectionBackground } from "../../ui/SectionBackground";
 import { Credits } from "./Credits";
 import { LevelCard } from "./LevelCard";
 import { NameCard } from "./NameCard";
@@ -66,15 +67,17 @@ export function Profile() {
   const online = useOnline();
   const back = useLeave("/");
   return (
-    <div className={styles.page}>
-      <ScreenHeader
-        label="我的 · wǒ de"
-        title="Profile"
-        backLabel="Back"
-        onBack={back}
-        trailing={!online && <span className={styles.pill}>Offline</span>}
-      />
-      {learner ? <Shown learner={learner} /> : <Loading />}
-    </div>
+    <SectionBackground section="account">
+      <div className={styles.page}>
+        <ScreenHeader
+          label="我的 · wǒ de"
+          title="Profile"
+          backLabel="Back"
+          onBack={back}
+          trailing={!online && <span className={styles.pill}>Offline</span>}
+        />
+        {learner ? <Shown learner={learner} /> : <Loading />}
+      </div>
+    </SectionBackground>
   );
 }
