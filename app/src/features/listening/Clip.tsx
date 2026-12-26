@@ -13,6 +13,7 @@ import { byId, levelState } from "../../lib/levels";
 import { Loading } from "../../ui/Loading";
 import { SectionBackground } from "../../ui/SectionBackground";
 import { useClipPlayer } from "../../ui/useClipPlayer";
+import { useExamPlayback } from "../../ui/useExamPlayback";
 import { useLeave } from "../../ui/useLeave";
 import { finish, newAttempt, type Attempt } from "./attempt";
 import { clipById, recordingsOf, type Clip } from "./clips";
@@ -34,10 +35,16 @@ function Player({ clip, rows }: { clip: Clip; rows: readonly ReviewItem[] }) {
   const [attempt, setAttempt] = useState(() => newAttempt(row(), new Date()));
   // The layer shown now.
   const [stage, setStage] = useState(attempt.stage);
+  // The exam plays of the question shown, kept while the step is left.
+  const asking = useExamPlayback({
+    clip: clip.audio.full,
+    question: clip.questions[attempt.index]?.spoken?.src,
+    plays: byId(clip.level).exam.listenPlays,
+  });
   useEffect(() => {
     void prefetchClips(recordingsOf([clip]));
   }, [clip]);
-  if (player.slow && player.state === "playing" && !attempt.slow)
+  if (player.heardSlowly && !attempt.slow)
     setAttempt({ ...attempt, slow: true });
 
   const go = (to: Step) => {
@@ -56,6 +63,7 @@ function Player({ clip, rows }: { clip: Clip; rows: readonly ReviewItem[] }) {
   const skip = () => {
     const next = answered(null);
     player.pause();
+    asking.reset();
     if (next.result) {
       setAttempt(next);
       go("review");
@@ -70,7 +78,14 @@ function Player({ clip, rows }: { clip: Clip; rows: readonly ReviewItem[] }) {
       {step === "listen" && (
         <Listen
           clip={clip}
-          player={player}
+          player={{
+            ...player,
+            // Switching gives the questions their plays again too.
+            setExam: (on) => {
+              asking.reset();
+              player.setExam(on);
+            },
+          }}
           stage={stage}
           // Said until a first clip is completed (docs/listening.md §8).
           first={rows.length === 0}
@@ -81,7 +96,7 @@ function Player({ clip, rows }: { clip: Clip; rows: readonly ReviewItem[] }) {
           onBack={leave}
           onAnswer={() => {
             // Exam plays still to come would sound over the questions.
-            if (player.locked) player.setExam(true);
+            if (player.locked) player.exam.hold();
             else player.pause();
             go("questions");
           }}
@@ -91,6 +106,7 @@ function Player({ clip, rows }: { clip: Clip; rows: readonly ReviewItem[] }) {
         <Questions
           clip={clip}
           player={player}
+          asking={asking}
           attempt={attempt}
           onPick={(option) => {
             setAttempt(answered(option));
@@ -98,15 +114,18 @@ function Player({ clip, rows }: { clip: Clip; rows: readonly ReviewItem[] }) {
           onSkip={skip}
           onNext={() => {
             player.pause();
+            asking.reset();
             setAttempt({ ...attempt, index: attempt.index + 1 });
             scrollTo(0, 0);
           }}
           onBack={() => {
             player.pause();
+            asking.hold();
             go("listen");
           }}
           onResults={() => {
             player.pause();
+            asking.hold();
             go("review");
           }}
         />
@@ -120,6 +139,7 @@ function Player({ clip, rows }: { clip: Clip; rows: readonly ReviewItem[] }) {
           onAgain={() => {
             setAttempt(newAttempt(row(), new Date()));
             setStage(0);
+            asking.reset();
             player.setExam(player.examOn);
             go("listen");
           }}

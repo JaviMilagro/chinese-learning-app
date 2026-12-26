@@ -380,3 +380,23 @@ test("another question of a Quiz forgets what was done on the last", async () =>
   await tap("Play clip");
   expect(media.element.currentTime).toBe(0);
 });
+
+test.each([
+  ["paused", true],
+  ["still sounding", false],
+])(
+  "another question in practice starts over, the sound %s",
+  async (_, pause) => {
+    const { rerender } = render(<Harness plays={2} question="q1.mp4" />);
+    await tap("Play clip");
+    media.reach(4);
+    if (pause) await tap("Pause clip");
+    rerender(<Harness plays={2} question="q2.mp4" />);
+    expect(media.paused).toBe(true);
+    expect(shown()).toBe("0:00");
+    expect(status()).toBe("Ready to play");
+    await tap("Play clip");
+    expect(media.element.currentTime).toBe(0);
+    expect(status()).toBe("Playing… · 1×");
+  },
+);

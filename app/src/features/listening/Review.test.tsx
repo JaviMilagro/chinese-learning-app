@@ -4,6 +4,7 @@ import { act, fireEvent, render, screen } from "@testing-library/react";
 import { beforeEach, expect, test, vi } from "vitest";
 import { button, fakeMedia, tap } from "../../lib/test-media";
 import { clipById, clipsOfLevel, markedLines, type Clip } from "./clips";
+import { Pattern } from "./Pattern";
 import { Review } from "./Review";
 
 let media: ReturnType<typeof fakeMedia>;
@@ -240,4 +241,18 @@ test("a quote is found where its line begins with a capital", () => {
   const { clip, q } = question("hsk3-dialogue-office/q2");
   const capital = { ...q, evidenceQuotePy: "shì bu shì" };
   expect(markedLines(clip, capital)).toEqual([2]);
+});
+
+test("a slot of a pattern is not read as pinyin", () => {
+  render(<Pattern text="在 + place (zài + place)" />, {
+    container: document.body.appendChild(document.createElement("p")),
+  });
+  const latin = [...document.querySelectorAll('[lang="zh-Latn"]')];
+  expect(latin.map((part) => part.textContent).join("")).toBe("(zài + ");
+});
+
+test("a quote's closing full stop is not looked for", () => {
+  const { clip, q } = question("hsk3-dialogue-office/q2");
+  const closed = { ...q, evidenceQuotePy: "wàng zài huìyìshì lǐ le." };
+  expect(markedLines(clip, closed)).toEqual([2]);
 });

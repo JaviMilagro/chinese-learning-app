@@ -3,29 +3,36 @@
 
 import type { ReactNode } from "react";
 import { SLOW_RATE } from "../../lib/audio";
-import { duration as time, rate, times } from "../../lib/format";
+import { duration as time, optionLetter, rate, times } from "../../lib/format";
 import { byId } from "../../lib/levels";
-import { answerTone, toneVariables } from "../../lib/theme";
+import { hasHanzi } from "../../lib/pinyin";
+import { AnswerCard, Verdict } from "../../ui/AnswerCard";
 import { Button } from "../../ui/Button";
+import {
+  COULD_NOT_PLAY,
+  examPlayName,
+  examWords,
+  LOADING,
+} from "../../ui/clipWords";
+import { PlayButton } from "../../ui/PlayButton";
 import { useScreenHeading } from "../../ui/focus";
 import { ProgressHeader } from "../../ui/ProgressHeader";
 import { QuizOption } from "../../ui/QuizOption";
 import type { ClipPlayer } from "../../ui/useClipPlayer";
-import { useExamPlayback } from "../../ui/useExamPlayback";
+import type { useExamPlayback } from "../../ui/useExamPlayback";
 import { missedOf, type Attempt } from "./attempt";
 import { evidenceOf, seconds, type Clip } from "./clips";
 import { Pattern } from "./Pattern";
 import styles from "./questions.module.css";
 
-const LETTERS = ["A", "B", "C", "D"];
-const HAN = /\p{Script=Han}/u;
+type Exam = ReturnType<typeof useExamPlayback>;
 
 function Bar({
   title,
   status,
   label,
   playing,
-  disabled = false,
+  busy = false,
   onPlay,
   children,
 }: {
@@ -34,34 +41,20 @@ function Bar({
   // The name of the play button.
   label: string;
   playing: boolean;
-  disabled?: boolean;
+  busy?: boolean;
   onPlay: () => void;
   // What stands at the end: the speed, or the plays left.
   children: ReactNode;
 }) {
   return (
     <div className={styles.bar}>
-      <button
-        type="button"
-        className={styles.play}
-        // Not disabled, which would drop the focus to the page.
-        aria-disabled={disabled || undefined}
-        aria-label={label}
-        onClick={(event) => {
-          // The second tap of a double tap would pause it again.
-          if (event.detail <= 1) onPlay();
-        }}
-      >
-        <svg aria-hidden="true" viewBox="0 0 24 24">
-          <path
-            d={
-              playing
-                ? "M6 5h4.5v14H6zM13.5 5H18v14h-4.5z"
-                : "M8 5.5v13l11-6.5-11-6.5z"
-            }
-          />
-        </svg>
-      </button>
+      <PlayButton
+        small
+        label={label}
+        playing={playing}
+        busy={busy}
+        onPlay={onPlay}
+      />
       <span className={styles.about}>
         <strong>{title}</strong>
         <span role="status">{status}</span>
@@ -82,9 +75,9 @@ function PracticeBar({ clip, player }: { clip: Clip; player: ClipPlayer }) {
       title={clip.titleEn}
       status={
         player.waiting
-          ? "Loading…"
+          ? LOADING
           : player.failed
-            ? "Could not play · tap play to try again"
+            ? COULD_NOT_PLAY
             : playing
               ? `Playing… ${at}`
               : player.state === "paused"
@@ -108,53 +101,28 @@ function PracticeBar({ clip, player }: { clip: Clip; player: ClipPlayer }) {
   );
 }
 
-// The clip and its spoken question, as the exam plays them for one item.
-function ExamBar({ clip, spoken }: { clip: Clip; spoken: string | undefined }) {
-  const plays = byId(clip.level).exam.listenPlays;
-  const exam = useExamPlayback({
-    clip: clip.audio.full,
-    question: spoken,
-    plays,
-  });
-  const { phase, play, quiet } = exam;
+// The clip and its spoken question, as the exam plays them for one item. The
+// plays are kept above, so that leaving the step gives none back.
+function ExamBar({ clip, exam }: { clip: Clip; exam: Exam }) {
+  const { phase, play, plays, quiet, spoken, left } = exam;
   const of = `${String(play)} of ${String(plays)}`;
-  const left =
-    phase === "done"
-      ? 0
-      : phase === "ready"
-        ? plays
-        : // Between two plays, the one to come is still to be heard.
-          plays - play + (phase === "quiet" && !exam.spoken ? 1 : 0);
-  const busy = phase === "playing" || phase === "quiet";
+  const words = () => {
+    if (exam.waiting) return LOADING;
+    if (phase === "ready") return `Exam · plays ${times(plays)}, no pause`;
+    if (phase === "done")
+      return `${String(plays)} of ${String(plays)} played · replay locked`;
+    if (phase === "playing" && spoken) return `Question · play ${of}`;
+    if (phase === "quiet" && spoken) return `Question next · play ${of}`;
+    return examWords({ ...exam, quiet }) ?? "";
+  };
   return (
     <Bar
       title={clip.titleEn}
-      status={
-        // In the status line's own place, so that nothing moves.
-        exam.waiting
-          ? "Loading…"
-          : {
-              ready: `Exam · plays ${times(plays)}, no pause`,
-              playing: `${exam.spoken ? "Question · play" : "Playing…"} ${of}`,
-              quiet: exam.spoken
-                ? `Question next · play ${of}`
-                : `Pause before play ${of} · ${String(quiet)} s`,
-              interrupted: "Interrupted · tap play to go on",
-              failed: "Could not play · tap play to try again",
-              done: `${String(plays)} of ${String(plays)} played · replay locked`,
-            }[phase]
-      }
-      label={
-        phase === "done"
-          ? "Exam plays finished"
-          : busy
-            ? "Playing in exam conditions, no pause"
-            : phase === "interrupted"
-              ? "Go on with the clip"
-              : "Start exam playback"
-      }
+      // In the status line's own place, so that nothing moves.
+      status={words()}
+      label={phase === "done" ? "Exam plays finished" : examPlayName(exam)}
       playing={false}
-      disabled={busy || phase === "done"}
+      busy={phase === "playing" || phase === "quiet" || phase === "done"}
       onPlay={exam.start}
     >
       <span className={styles.left}>
@@ -167,12 +135,14 @@ function ExamBar({ clip, spoken }: { clip: Clip; spoken: string | undefined }) {
 function Question({
   clip,
   player,
+  asking,
   number,
   picked,
   onPick,
 }: {
   clip: Clip;
   player: ClipPlayer;
+  asking: Exam;
   // From 1.
   number: number;
   // Null: skipped. Undefined: not answered yet.
@@ -192,12 +162,17 @@ function Question({
   return (
     <>
       {exam ? (
-        <ExamBar clip={clip} spoken={question.spoken?.src} />
+        <ExamBar clip={clip} exam={asking} />
       ) : (
         <PracticeBar clip={clip} player={player} />
       )}
       <section className={styles.card}>
         <p className={styles.tag}>Question {number}</p>
+        {!heard && !exam && question.promptPinyin && (
+          <p lang="zh-Latn" className={styles.pinyin}>
+            {question.promptPinyin}
+          </p>
+        )}
         <h1 ref={heading} tabIndex={-1} className={styles.prompt}>
           {heard ? (
             <>
@@ -208,24 +183,17 @@ function Question({
             (question.promptEn ?? <span lang="zh-CN">{question.promptZh}</span>)
           )}
         </h1>
-        {heard ? (
+        {heard && (
           <p className={styles.hint}>Question is spoken in the audio</p>
-        ) : (
-          !exam &&
-          question.promptPinyin && (
-            <p lang="zh-Latn" className={styles.pinyin}>
-              {question.promptPinyin}
-            </p>
-          )
         )}
       </section>
       <div role="group" aria-label="Answer choices" className={styles.options}>
         {question.options.map((option, i) => (
           <QuizOption
             key={option.text}
-            letter={String(LETTERS[i])}
+            letter={optionLetter(i)}
             text={option.text}
-            chinese={HAN.test(option.text)}
+            chinese={hasHanzi(option.text)}
             pinyin={option.pinyin}
             chosen={picked === i}
             mark={
@@ -248,13 +216,10 @@ function Question({
         ))}
       </div>
       {evidence && (
-        <div
-          className={styles.feedback}
-          style={toneVariables(answerTone[correct ? "correct" : "wrong"])}
-        >
-          <p className={styles.verdict}>
+        <AnswerCard correct={correct} className={styles.feedback}>
+          <Verdict>
             {correct ? "Correct!" : "Missed — listen closely to this phrase:"}
-          </p>
+          </Verdict>
           <p lang="zh-CN" className={styles.quote}>
             {evidence.zh}
           </p>
@@ -264,7 +229,7 @@ function Question({
           <p className={styles.note}>
             <Pattern text={question.grammarSummary} /> — {question.explanation}
           </p>
-        </div>
+        </AnswerCard>
       )}
     </>
   );
@@ -273,6 +238,7 @@ function Question({
 export function Questions({
   clip,
   player,
+  asking,
   attempt,
   onPick,
   onSkip,
@@ -282,6 +248,8 @@ export function Questions({
 }: {
   clip: Clip;
   player: ClipPlayer;
+  // The exam plays of the question shown.
+  asking: Exam;
   attempt: Attempt;
   onPick: (option: number) => void;
   onSkip: () => void;
@@ -306,6 +274,7 @@ export function Questions({
         key={number}
         clip={clip}
         player={player}
+        asking={asking}
         number={number}
         picked={picked}
         onPick={onPick}

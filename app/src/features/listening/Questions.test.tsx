@@ -1,7 +1,7 @@
 // The questions of a clip and the review after them: docs/listening.md §3, §8.
 
 import { act, fireEvent, screen, within } from "@testing-library/react";
-import { beforeEach, expect, test, vi } from "vitest";
+import { beforeEach, expect, onTestFinished, test, vi } from "vitest";
 import * as audio from "../../lib/audio";
 import { EXAM_GAP_SEC, EXAM_QUESTION_LEAD_SEC } from "../../ui/useExamPlayback";
 import { button, fakeMedia, tap } from "../../lib/test-media";
@@ -298,4 +298,267 @@ test("the exam's button keeps the focus while it plays", async () => {
     media.element.dispatchEvent(new Event("waiting"));
   });
   expect(screen.getByText("Loading…")).toHaveAttribute("role", "status");
+});
+
+const toggle = () =>
+  fireEvent.click(screen.getByRole("switch", { name: "Exam conditions" }));
+const says = (text: string) => screen.getByText(text);
+const wait = (seconds: number) =>
+  act(() => vi.advanceTimersByTimeAsync(seconds * 1000));
+// The clip, then the quiet before its question, then the question.
+async function onePlay() {
+  media.end();
+  await wait(EXAM_QUESTION_LEAD_SEC);
+  media.end();
+}
+async function examQuestions() {
+  await start();
+  toggle();
+  await questions();
+}
+
+test("leaving the step holds the plays and gives none back", async () => {
+  await examQuestions();
+  vi.useFakeTimers();
+  await tap("Start exam playback");
+  // Left before anything was heard: no play is used.
+  await tap("Back to Player");
+  expect(media.paused).toBe(true);
+  await questions();
+  says("2 plays left");
+  says("Interrupted · tap play to go on");
+  await tap("Go on with the clip");
+  media.reach(2);
+  media.end();
+  // Left in the quiet, which waits.
+  await tap("Back to Player");
+  const before = media.played.length;
+  await wait(EXAM_GAP_SEC * 2);
+  expect(media.played).toHaveLength(before);
+  await questions();
+  says("1 play left");
+  await tap("Go on with the clip");
+  await wait(EXAM_QUESTION_LEAD_SEC);
+  media.end();
+  await wait(EXAM_GAP_SEC);
+  await onePlay();
+  await tap("Back to Player");
+  await questions();
+  says("0 plays left");
+  expect(button("Exam plays finished")).toHaveAttribute(
+    "aria-disabled",
+    "true",
+  );
+  // Switching the exam off and on is a new start.
+  await tap("Back to Player");
+  toggle();
+  toggle();
+  await questions();
+  says("2 plays left");
+});
+
+test("another clip taking the sound leaves a held play to go on", async () => {
+  await examQuestions();
+  vi.useFakeTimers();
+  await tap("Start exam playback");
+  await tap("Back to Player");
+  // The first step takes the one audio element.
+  await tap("Start exam playback");
+  await questions();
+  says("Interrupted · tap play to go on");
+  says("2 plays left");
+});
+
+test("the first step's plays are not given back either", async () => {
+  await start();
+  toggle();
+  vi.useFakeTimers();
+  await tap("Start exam playback");
+  media.reach(2);
+  media.end();
+  await questions();
+  await tap("Back to Player");
+  says("Interrupted · tap play to go on");
+});
+
+test("a play that was not heard is still to come", async () => {
+  await examQuestions();
+  vi.useFakeTimers();
+  await tap("Start exam playback");
+  media.fail();
+  says("Could not play · tap play to try again");
+  says("2 plays left");
+  await tap("Start exam playback");
+  await onePlay();
+  media.play.mockRejectedValueOnce(new DOMException("", "NotAllowedError"));
+  await wait(EXAM_GAP_SEC);
+  says("Interrupted · tap play to go on");
+  says("1 play left");
+});
+
+test.each(["Next question", "Skip to next question"])(
+  "%s gives plays again where no question is spoken",
+  async (way) => {
+    const spoken = rest.questions.map((question) => question.spoken);
+    const set = (values: typeof spoken) => {
+      rest.questions.forEach((question, i) => {
+        Object.assign(question, { spoken: values[i] });
+      });
+    };
+    set(spoken.map(() => undefined));
+    onTestFinished(() => {
+      set(spoken);
+    });
+    await examQuestions();
+    await tap("Start exam playback");
+    media.end();
+    says("1 play left");
+    if (way === "Next question") await answer(1);
+    await tap(way);
+    says("2 plays left");
+    // Nor is anything left over for a new attempt.
+    await tap("Skip to next question");
+    await tap("Start exam playback");
+    media.end();
+    await answer(3);
+    await tap(/^See results/);
+    await tap("Listen again");
+    await questions();
+    says("2 plays left");
+  },
+);
+
+test("HSK 1 shows pinyin over the prompt and the options, exam or not", async () => {
+  await start();
+  await questions();
+  const [first] = rest.questions;
+  const prompt = says(String(first?.promptPinyin));
+  expect(
+    prompt.compareDocumentPosition(heading()) &
+      Node.DOCUMENT_POSITION_FOLLOWING,
+  ).toBeTruthy();
+  says(String(first?.options[0]?.pinyin));
+  await tap("Back to Player");
+  toggle();
+  await questions();
+  expect(screen.queryByText(String(first?.promptPinyin))).toBeNull();
+  says(String(first?.options[0]?.pinyin));
+});
+
+test("an answer locks the options, marks them and explains", async () => {
+  await start();
+  await questions();
+  await answer(1, false);
+  const [first] = rest.questions;
+  const options = () =>
+    within(screen.getByRole("group", { name: "Answer choices" })).getAllByRole(
+      "button",
+    );
+  const marks = options().map((option) => option.getAttribute("data-mark"));
+  expect(marks[first?.correct ?? -1]).toBe("correct");
+  expect(marks.filter((mark) => mark === "wrong")).toHaveLength(1);
+  for (const option of options())
+    expect(option).toHaveAttribute("aria-disabled", "true");
+  const card = says("Missed — listen closely to this phrase:").parentElement;
+  expect(card).toHaveTextContent(String(first?.grammarSummary));
+  expect(card).toHaveTextContent(String(first?.explanation));
+});
+
+test.each(["Next question", "Skip to next question", "Back to Player"])(
+  "%s stops the clip",
+  async (way) => {
+    await start();
+    await questions();
+    if (way === "Next question") await answer(1);
+    await tap("Replay clip");
+    expect(media.paused).toBe(false);
+    await tap(way);
+    expect(media.paused).toBe(true);
+  },
+);
+
+test("the clip stops for the questions and for the results", async () => {
+  await start();
+  await tap("Play clip");
+  await questions();
+  expect(media.paused).toBe(true);
+  await answer(1);
+  await tap("Next question");
+  await answer(2);
+  await tap("Next question");
+  await answer(3);
+  await tap("Replay clip");
+  await tap(/^See results/);
+  expect(media.paused).toBe(true);
+});
+
+test("a teaching question is read in exam conditions too", async () => {
+  const cafe = clipById("hsk3-dialogue-cafe") as Clip;
+  await open(3, `/listening/clip?clip=${cafe.id}`);
+  await screen.findByRole("heading", { level: 1 });
+  toggle();
+  await tap(`Answer questions (${String(cafe.questions.length)})`);
+  await tap("Skip to next question");
+  await tap("Skip to next question");
+  expect(heading()).toHaveTextContent(String(cafe.questions[2]?.promptEn));
+});
+
+test("Listen again hides the text and starts at the beginning", async () => {
+  await start();
+  await tap("Show Hanzi");
+  await tap("Play clip");
+  media.reach(5);
+  await tap("Pause clip");
+  await questions();
+  await through();
+  await tap("Listen again");
+  says("Transcript hidden");
+  says("Ready to play");
+  expect(screen.queryByText("0:05")).toBeNull();
+  await tap("Play clip");
+  expect(media.element.currentTime).toBe(0);
+});
+
+test("Listen again gives the first step its exam plays", async () => {
+  await start();
+  toggle();
+  vi.useFakeTimers();
+  await tap("Start exam playback");
+  media.end();
+  await wait(EXAM_GAP_SEC);
+  media.end();
+  await questions();
+  await through();
+  await tap("Listen again");
+  says("Tap play · plays twice, no pause");
+});
+
+test("a file that never sounded is not heard slowly", async () => {
+  await start();
+  await tap("Slow speed, 0.75×");
+  // As a browser does: it reads as playing until the file is found missing.
+  media.play.mockImplementationOnce(function (this: HTMLMediaElement) {
+    media.element = this;
+    media.paused = false;
+    this.dispatchEvent(new Event("play"));
+    return Promise.reject(new DOMException("", "NotSupportedError"));
+  });
+  await tap("Play clip");
+  await questions();
+  await through();
+  await vi.waitFor(() => {
+    expect(stored()).toMatchObject({ last_rating: "easy" });
+  });
+});
+
+test("the exam's plays stop for the results", async () => {
+  await examQuestions();
+  await answer(1);
+  await tap("Next question");
+  await answer(2);
+  await tap("Next question");
+  await tap("Start exam playback");
+  await answer(3);
+  await tap(/^See results/);
+  expect(media.paused).toBe(true);
 });
