@@ -10,15 +10,21 @@ export const shell = setUpShell("writing");
 
 const Screens = () => useRoutes(writingRoutes);
 
-// A learner at `level` who opens `path`.
-export async function open(level = 2, path = "/writing", highest = 3) {
+// A learner at `level` who opens `path`, on a history entry in `state` (the
+// router keeps a screen's own under `usr`).
+export async function open(
+  level = 2,
+  path = "/writing",
+  highest = 3,
+  state: unknown = null,
+) {
   shell.server.profiles.set(shell.me, {
     ...onboarded(),
     hsk_level: level,
     highest_unlocked_level: highest,
   });
   await signIn(shell.client, shell.me);
-  history.replaceState(null, "", path);
+  history.replaceState(state, "", path);
   render(
     <BrowserRouter>
       <Screens />
