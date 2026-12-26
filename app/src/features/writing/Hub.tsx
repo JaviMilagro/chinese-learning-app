@@ -78,7 +78,7 @@ function Cards({ level }: { level: number }) {
         </Button>
       </section>
       <CardLink
-        to={missed.length > 0 ? practiseAddress(missed) : undefined}
+        to="/writing/review"
         icon={<Replay />}
         tone={statusTone.mistake}
         title="Review mistakes"

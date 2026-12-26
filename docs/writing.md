@@ -293,7 +293,7 @@ Voice: **Yun** (female, standard Beijing Mandarin) at `1×` (slow `0.75×` is pl
 
 | Case | Expected Behavior |
 |---|---|
-| **First use / empty Review mistakes (`Due now (0)`)** | When `dueMistakes.length === 0`, `WritingReview` renders the clean-slate empty state explaining the Trace → Recall → Spaced Repetition loop with buttons to start a 5-character session or choose characters (driven by real empty data in production — no designer preview toggle in the UI). |
+| **First use / empty Review mistakes** | The list holds every character last rated `Again` or `Hard`, due or not, and every one saved from Test Me and not rated yet. When it is empty, `WritingReview` renders the clean-slate empty state explaining the Trace → Recall → Spaced Repetition loop with buttons to start a 5-character session or choose characters (driven by real empty data in production — no designer preview toggle in the UI). |
 | **Locked level tapped (`level > highest_unlocked_level`)** | Never switches into locked practice and never fails silently. Shows a calm inline notice (*"HSK N is locked · Pass the {highestUnlocked} mock to unlock"*) derived from `highest_unlocked_level` with a link to `TestMe.dc.html`. |
 | **Empty search / filter in Choose** | Displays an inline `"No characters found"` card with a safely guarded sample hint and one-tap `"Show all HSK N"` reset button. |
 | **0 characters selected in Choose** | Bottom CTA shows high-contrast disabled state (`"Select at least 1 character"`) and blocks launching an empty session. |

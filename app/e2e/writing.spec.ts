@@ -225,3 +225,29 @@ test("launcher: the cards' colours, and their edges in forced colours", async ({
   await expect(card).toHaveCSS("border-top-width", "2px");
   await expect(quick).toHaveCSS("border-top-style", "solid");
 });
+
+for (const width of [320, 390]) {
+  test(`review mistakes at ${String(width)} px with doubled text fits`, async ({
+    context,
+    page,
+  }) => {
+    await signedIn(context);
+    await context.route("https://supabase.test/**/review_items*", (route) =>
+      route.fulfill({
+        json: [
+          MISSED,
+          { ...MISSED, item_key: "八", last_rating: "good", lapses: 0 },
+        ],
+      }),
+    );
+    await page.setViewportSize({ width, height: 700 });
+    await page.goto("/writing/review");
+    await expect(
+      page.getByRole("button", { name: "Practise 1 mistake" }),
+    ).toBeVisible();
+    await page.getByRole("button", { name: /Upcoming/ }).click();
+    await page.evaluate(() => document.fonts.ready);
+    await doubleText(page);
+    expect(await fits(page)).toBe(true);
+  });
+}

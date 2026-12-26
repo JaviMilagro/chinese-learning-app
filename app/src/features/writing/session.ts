@@ -62,6 +62,25 @@ export function mistakes(
   return [...saved, ...missed].map((item) => item.itemKey);
 }
 
+// The studied characters of the level that are not in the list, soonest first.
+export function upcoming(
+  level: number,
+  items: readonly ReviewItem[],
+  now: Date,
+): string[] {
+  const listed = new Set(mistakes(level, items, now));
+  const ofLevel = new Set(cardsOf(level).map((card) => card.char));
+  return items
+    .filter(
+      (item) =>
+        item.startedAt !== null &&
+        ofLevel.has(item.itemKey) &&
+        !listed.has(item.itemKey),
+    )
+    .toSorted(earlier)
+    .map((item) => item.itemKey);
+}
+
 // A session is its characters in order, in the address.
 export const practiseAddress = (chars: readonly string[]) =>
   `/writing/practise?${new URLSearchParams({ chars: chars.join("") }).toString()}`;
