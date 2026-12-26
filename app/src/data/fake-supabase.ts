@@ -138,7 +138,9 @@ export function fakeSupabase() {
   // When the database stores a row, one a minute, so that order is told.
   let minute = 0;
   const now = () =>
-    `2026-03-01T00:${String(minute++).padStart(2, "0")}:00+00:00`;
+    new Date(Date.UTC(2026, 2, 1, 0, minute++))
+      .toISOString()
+      .replace(".000Z", "+00:00");
   const blank: ReviewRow = {
     kind: "word",
     item_key: "",
@@ -301,7 +303,7 @@ export function fakeSupabase() {
   };
 
   // retest_items and test_results. An insert of a row that is there stops,
-  // unless it asks to leave that row alone.
+  // unless it asks to leave that row alone. All of one request get one time.
   const insert = <T>(
     table: Map<string, T>,
     rows: T[],
@@ -321,13 +323,22 @@ export function fakeSupabase() {
     return Response.json(added, { status: 201 });
   };
 
+  const KEYS: Record<string, string> = {
+    retest_items: "user_id,item_id",
+    test_results: "id",
+  };
+  const UUID = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
+  const levelOk = (level: number) => level >= 1 && level <= 7;
+  const bytes = (value: unknown) =>
+    Buffer.byteLength(JSON.stringify(value ?? null));
+
   const writeRows = (
     userId: string,
     request: Request,
     url: URL,
     body: unknown,
   ) => {
-    const table = url.pathname.split("/").pop();
+    const table = url.pathname.split("/").pop() ?? "";
     const ignore = !!request.headers
       .get("prefer")
       ?.includes("resolution=ignore-duplicates");
@@ -345,25 +356,42 @@ export function fakeSupabase() {
       return Response.json(had ? [{ item_id: id }] : []);
     }
     if (request.method !== "POST") return failure("42501", "not allowed", 403);
-    if (table === "retest_items")
+    // The database has no constraint to go by for any other columns.
+    const target = url.searchParams.get("on_conflict");
+    if (target !== null && target !== KEYS[table])
+      return failure("42P10", "no unique constraint matches ON CONFLICT");
+    if (table === "retest_items") {
+      const made = rows as unknown as RetestRow[];
+      const long = (id: string) => id.length < 1 || id.length > 100;
+      if (made.some((r) => long(r.item_id) || !levelOk(r.level)))
+        return failure("23514", "violates check constraint");
+      const added_at = now();
       return insert(
         retestsOf(userId),
-        (rows as unknown as RetestRow[]).map((row) => ({
-          ...row,
-          added_at: now(),
-        })),
+        made.map((row) => ({ ...row, added_at })),
         (row) => row.item_id,
         ignore,
       );
+    }
     // The client writes quiz results only.
     if (rows.some((row) => row.mode !== "quiz"))
       return failure("42501", "row-level security", 403);
     const made = rows as unknown as ResultRow[];
-    if (made.some((r) => r.total_items < 1 || r.correct_items > r.total_items))
-      return failure("23514", "violates check constraint");
+    if (made.some((r) => !UUID.test(r.id)))
+      return failure("22P02", "invalid input syntax for type uuid");
+    const broken = (r: ResultRow) =>
+      !levelOk(r.level) ||
+      r.total_items < 1 ||
+      r.correct_items < 0 ||
+      r.correct_items > r.total_items ||
+      !r.skills ||
+      bytes(r.missed) > 100_000 ||
+      bytes(r.skills) > 500;
+    if (made.some(broken)) return failure("23514", "violates check constraint");
+    const created_at = now();
     return insert(
       resultsOf(userId),
-      made.map((row) => ({ ...row, created_at: now() })),
+      made.map((row) => ({ ...row, created_at })),
       (row) => row.id,
       ignore,
     );
@@ -385,13 +413,27 @@ export function fakeSupabase() {
     const from = Number(url.searchParams.get("offset") ?? 0);
     const size = Number(url.searchParams.get("limit") ?? 1000);
     const page = <T>(all: T[]) => all.slice(from, from + Math.min(size, 1000));
+    // In the order asked for, and in no other.
+    const ordered = <T>(all: T[]) => {
+      const by = url.searchParams.get("order")?.split(",") ?? [];
+      return all.sort((a, b) => {
+        for (const term of by) {
+          const [column, way] = term.split(".") as [keyof T, string];
+          const found = String(a[column]).localeCompare(String(b[column]));
+          if (found) return way === "desc" ? -found : found;
+        }
+        return 0;
+      });
+    };
     if (url.pathname.endsWith("/retest_items"))
-      return page([...retestsOf(userId).values()]);
+      return page(ordered([...retestsOf(userId).values()]));
     if (url.pathname.endsWith("/test_results"))
       return page(
-        [...resultsOf(userId).values()]
-          .filter((r) => wanted("mode")?.includes(r.mode))
-          .sort((a, b) => b.created_at.localeCompare(a.created_at)),
+        ordered(
+          [...resultsOf(userId).values()].filter((r) =>
+            wanted("mode")?.includes(r.mode),
+          ),
+        ),
       );
     const kinds = wanted("kind");
     const keys = wanted("item_key");

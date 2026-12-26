@@ -21,10 +21,11 @@ export interface Missed {
   answer: string | null;
 }
 
-// What saveQuizResult stores (docs/test-me.md). `id` is made on the device
-// when the quiz starts, so that saving it twice stores it once.
+// What saveQuizResult stores (docs/test-me.md). `id` is a UUID, as the column
+// is, made with crypto.randomUUID() when the quiz starts, so that saving it
+// twice stores it once.
 export interface QuizResult {
-  id: string;
+  id: ReturnType<Crypto["randomUUID"]>;
   level: number;
   totalItems: number;
   correctItems: number;
@@ -89,7 +90,7 @@ export const toResultRow = (result: QuizResult) => ({
 // A row nothing is known about. It also names the columns to read.
 const BLANK: ResultRow = {
   ...toResultRow({
-    id: "",
+    id: "00000000-0000-0000-0000-000000000000",
     level: 1,
     totalItems: 1,
     correctItems: 0,
@@ -140,7 +141,8 @@ export function levelOfItem(itemId: string): number {
   return Number(level);
 }
 
-// Oldest first. Undefined until the list has been read once.
+// Oldest first: the server's order, then what waits to be sent, as queued.
+// Undefined until the list has been read once.
 export function retestsOf(
   saved: readonly RetestRow[] | undefined,
   unsent: readonly Write[],
@@ -154,30 +156,28 @@ export function retestsOf(
         if (!rows.has(item.item_id))
           rows.set(item.item_id, { ...item, added_at: at });
   }
-  return [...rows.values()]
-    .sort((a, b) => Date.parse(a.added_at) - Date.parse(b.added_at))
-    .map((row) => ({
-      itemId: row.item_id,
-      level: row.level,
-      addedAt: row.added_at,
-    }));
+  return [...rows.values()].map((row) => ({
+    itemId: row.item_id,
+    level: row.level,
+    addedAt: row.added_at,
+  }));
 }
 
-// Newest first. Undefined until the results have been read once. An unsent one
-// has the device's time; the server sets its own when it arrives.
+// Newest first within each mode. What waits to be sent is newer than all that
+// was read, the last queued first: the device's clock is compared with none.
+// Undefined until the results have been read once.
 export function resultsOf(
   saved: readonly ResultRow[] | undefined,
   unsent: readonly Write[],
 ): TestResult[] | undefined {
   if (!saved) return undefined;
-  const rows = new Map(saved.map((row) => [row.id, row]));
+  const stored = new Set(saved.map((row) => row.id));
+  const waiting = new Map<string, ResultRow>();
   for (const { fn, args, at = "" } of unsent) {
     if (fn !== "save_quiz_result") continue;
     const result = args.p_result as ReturnType<typeof toResultRow>;
-    if (!rows.has(result.id))
-      rows.set(result.id, { ...BLANK, ...result, created_at: at });
+    if (!stored.has(result.id) && !waiting.has(result.id))
+      waiting.set(result.id, { ...BLANK, ...result, created_at: at });
   }
-  return [...rows.values()]
-    .sort((a, b) => Date.parse(b.created_at) - Date.parse(a.created_at))
-    .map(toResult);
+  return [...[...waiting.values()].reverse(), ...saved].map(toResult);
 }

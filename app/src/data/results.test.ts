@@ -2,7 +2,7 @@
 // against the stand-in server.
 
 import { act, renderHook, waitFor } from "@testing-library/react";
-import { expect, test } from "vitest";
+import { expect, test, vi } from "vitest";
 import { useRefused } from "./account";
 import { signIn } from "./fake-supabase";
 import {
@@ -14,12 +14,15 @@ import {
   type QuizResult,
 } from "./functions";
 import { currentLearner } from "./learner";
+import { toResultRow, type ResultRow } from "./results";
 import { onboarded, setUpShell } from "./test-shell";
 
 const shell = setUpShell("results");
 
-const quiz = (id: string, level = 2): QuizResult => ({
-  id,
+const id = (n: number) =>
+  `00000000-0000-4000-8000-${String(n).padStart(12, "0")}` as const;
+const quiz = (n: number, level = 2): QuizResult => ({
+  id: id(n),
   level,
   totalItems: 10,
   correctItems: 7,
@@ -52,8 +55,11 @@ const sent = () =>
   });
 
 test("items are listed oldest first, once each, and cleared", async () => {
+  // Those of one call have one time, and no order of their own.
   const { result } = await app();
-  await act(() => addToRetest(["hsk3-qq-b", "hsk1-qq-a", "hsk3-qq-b"]));
+  await act(() => addToRetest(["hsk3-qq-b"]));
+  await sent();
+  await act(() => addToRetest(["hsk1-qq-a"]));
   await sent();
   await act(() => addToRetest(["hsk1-qq-a", "hsk2-full-1/W1/3"]));
   await sent();
@@ -84,14 +90,19 @@ test("the list and a result show offline, and are sent once later", async () => 
   });
   const addedAt = listed();
   shell.server.state.down = true;
-  // Added again while waiting: it keeps its place and its time.
-  await act(() => addToRetest(["hsk1-qq-old"]));
+  // Added again while waiting: it keeps its place and its time. The other one
+  // shows that the list has been made again.
+  await act(() => addToRetest(["hsk1-qq-old", "hsk1-qq-more"]));
+  await waitFor(() => {
+    expect(result.current.retests).toHaveLength(2);
+  });
   expect(listed()).toBe(addedAt);
+  await act(() => clearRetest("hsk1-qq-more"));
   await act(async () => {
     await addToRetest(["hsk2-qq-new"]);
     await clearRetest("hsk1-qq-old");
-    await saveQuizResult(quiz("r1"));
-    await saveQuizResult(quiz("r1"));
+    await saveQuizResult(quiz(1));
+    await saveQuizResult(quiz(1));
   });
   await waitFor(() => {
     expect(result.current.retests?.map((r) => r.itemId)).toEqual([
@@ -99,7 +110,7 @@ test("the list and a result show offline, and are sent once later", async () => 
     ]);
   });
   expect(result.current.latest).toMatchObject({
-    id: "r1",
+    id: id(1),
     level: 2,
     correctItems: 7,
     status: "final",
@@ -113,23 +124,20 @@ test("the list and a result show offline, and are sent once later", async () => 
   });
   await sent();
   expect(onList()).toEqual(["hsk2-qq-new"]);
-  expect([...shell.server.results(shell.me).keys()]).toEqual(["r1"]);
+  expect([...shell.server.results(shell.me).keys()]).toEqual([id(1)]);
   expect(result.current.refused).toEqual([]);
 });
 
 test("the newest result of the mode and level is the one given", async () => {
   const { result } = await app();
-  for (const [id, level] of [
-    ["a", 1],
-    ["b", 2],
-  ] as const) {
-    await act(() => saveQuizResult(quiz(id, level)));
+  for (const n of [1, 2]) {
+    await act(() => saveQuizResult(quiz(n, n)));
     await sent();
   }
   await waitFor(() => {
-    expect(result.current.latest?.id).toBe("b");
+    expect(result.current.latest?.id).toBe(id(2));
   });
-  expect(result.current.first?.id).toBe("a");
+  expect(result.current.first?.id).toBe(id(1));
   expect(result.current.mock).toBeNull();
 });
 
@@ -144,7 +152,7 @@ test("an item whose id says no level is refused before anything", async () => {
 
 test("a result the server refuses is reported", async () => {
   const { result } = await app();
-  await act(() => saveQuizResult({ ...quiz("bad"), correctItems: 11 }));
+  await act(() => saveQuizResult({ ...quiz(1), correctItems: 11 }));
   await waitFor(() => {
     expect(result.current.refused.map((r) => r.change)).toEqual(["practice"]);
   });
@@ -171,4 +179,86 @@ test.each([
   await act(() => outbox.flush());
   await sent();
   expect(onList()).toEqual(["hsk1-qq-a"]);
+});
+
+// The clock of this device may be behind the server's.
+test("what waits to be sent is the latest, the last saved first", async () => {
+  const { result } = await app();
+  await act(() => saveQuizResult(quiz(1)));
+  await sent();
+  await waitFor(() => {
+    expect(result.current.latest?.id).toBe(id(1));
+  });
+  vi.useFakeTimers({ toFake: ["Date"] });
+  vi.setSystemTime("2026-02-28T23:56:00Z");
+  shell.server.state.down = true;
+  await act(() => saveQuizResult(quiz(2)));
+  await waitFor(() => {
+    expect(result.current.latest?.id).toBe(id(2));
+  });
+  vi.setSystemTime("2026-02-28T23:00:00Z");
+  await act(() => saveQuizResult(quiz(3)));
+  await waitFor(() => {
+    expect(result.current.latest?.id).toBe(id(3));
+  });
+});
+
+const row = (n: number, minute: number, more: Partial<ResultRow> = {}) => ({
+  ...toResultRow(quiz(n)),
+  created_at: new Date(Date.UTC(2026, 0, 1, 0, minute)).toISOString(),
+  length: null,
+  delivery: null,
+  form_id: null,
+  sections: null,
+  parts: null,
+  total: null,
+  passed: null,
+  band: null,
+  ...more,
+});
+const seed = (rows: ResultRow[]) => {
+  for (const r of rows) shell.server.results(shell.me).set(r.id, r);
+};
+
+test("the newest hundred of each mode are kept, mocks too", async () => {
+  // The oldest quiz is the only one of level 1.
+  seed([row(0, 0, { level: 1 })]);
+  seed(Array.from({ length: 100 }, (_, i) => row(i + 1, i + 1)));
+  seed([row(500, 0, { mode: "mock", total: 168, passed: false })]);
+  const { result } = await app();
+  expect(result.current.latest?.id).toBe(id(100));
+  expect(result.current.first).toBeNull();
+  expect(result.current.mock).toMatchObject({ id: id(500), total: 168 });
+});
+
+test("a list longer than a page is read whole, in one fixed order", async () => {
+  const added_at = "2026-01-01T00:00:00+00:00";
+  for (let n = 1001; n > 0; n--) {
+    const item_id = `hsk1-qq-${String(n).padStart(4, "0")}`;
+    shell.server
+      .retests(shell.me)
+      .set(item_id, { item_id, level: 1, added_at });
+  }
+  const { result } = await app();
+  const ids = result.current.retests?.map((r) => r.itemId);
+  expect(ids).toHaveLength(1001);
+  // Of one time, so told apart by id, or two pages could give one twice.
+  expect([ids?.[0], ids?.[1000]]).toEqual(["hsk1-qq-0001", "hsk1-qq-1001"]);
+});
+
+test("one write names an item once", async () => {
+  await app();
+  shell.server.state.down = true;
+  await act(() => addToRetest(["hsk1-qq-a", "hsk1-qq-a"]));
+  const { outbox } = await currentLearner();
+  const [write] = await outbox.unsent();
+  expect(write?.args.p_items).toEqual([{ item_id: "hsk1-qq-a", level: 1 }]);
+});
+
+test("a retest item the server refuses is reported", async () => {
+  const { result } = await app();
+  await act(() => addToRetest([`hsk1-${"x".repeat(100)}`]));
+  await waitFor(() => {
+    expect(result.current.refused.map((r) => r.change)).toEqual(["saved"]);
+  });
 });
