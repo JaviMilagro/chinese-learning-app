@@ -16,10 +16,12 @@ export const characters: readonly WritingCharacter[] =
       : [{ char: c.char, level: c.handwriteLevel, strokeCount: c.strokes }],
   );
 
-// docs/writing.md: HSK 1 practises the 100 characters it shares with HSK 2.
+// The handwriting level of the list that `level` practises (docs/writing.md §3):
+// HSK 1 shares the one of HSK 2.
+export const listOf = (level: number) => (level === 1 ? 2 : level);
+
 export function charactersByLevel(level: number): WritingCharacter[] {
-  const list = level === 1 ? 2 : level;
-  return characters.filter((c) => c.level === list);
+  return characters.filter((c) => c.level === listOf(level));
 }
 
 // The one definition of "a hanzi" for every length rule: the range that
