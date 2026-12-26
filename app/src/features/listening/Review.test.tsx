@@ -1,6 +1,6 @@
 // The review of an attempt by itself: docs/listening.md §3, §8.
 
-import { render, screen } from "@testing-library/react";
+import { act, render, screen } from "@testing-library/react";
 import { beforeEach, expect, test, vi } from "vitest";
 import { button, fakeMedia, tap } from "../../lib/test-media";
 import { clipById, type Clip } from "./clips";
@@ -66,4 +66,25 @@ test("the two ways on", () => {
   button("Listen again").click();
   expect(leave).toHaveBeenCalledOnce();
   expect(again).toHaveBeenCalledOnce();
+});
+
+const status = () => screen.getByRole("status").textContent;
+
+test("a replay pauses in the background", async () => {
+  review(right);
+  await tap("Replay line 2");
+  vi.spyOn(document, "visibilityState", "get").mockReturnValue("hidden");
+  act(() => {
+    document.dispatchEvent(new Event("visibilitychange"));
+  });
+  expect(media.paused).toBe(true);
+});
+
+test("a replay says when it waits, and when its file breaks", async () => {
+  review(right);
+  await tap("Replay line 2");
+  media.emit("waiting", () => undefined);
+  expect(status()).toBe("Loading…");
+  media.fail();
+  expect(status()).toBe("Could not play · tap the speaker to try again");
 });

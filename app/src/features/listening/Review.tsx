@@ -10,6 +10,7 @@ import { Button } from "../../ui/Button";
 import { useScreenHeading } from "../../ui/focus";
 import { ProgressHeader } from "../../ui/ProgressHeader";
 import { TranscriptLine } from "../../ui/TranscriptLine";
+import { usePauseWhenHidden } from "../../ui/useClipPlayer";
 import { useNow } from "../../ui/useNow";
 import { missedOf, type Attempt } from "./attempt";
 import { markedLine, type Clip } from "./clips";
@@ -72,6 +73,7 @@ export function Review({
   const [english, setEnglish] = useState(false);
   const transcript = useId();
   const audio = useAudio();
+  usePauseWhenHidden(audio.stop);
   // The line last asked for.
   const [asked, setAsked] = useState<{ id: number; failed: boolean } | null>(
     null,
@@ -162,11 +164,13 @@ export function Review({
         </button>
       </div>
       <p role="status" className={styles.quiet}>
-        {asked?.failed
+        {asked?.failed || audio.broken
           ? "Could not play · tap the speaker to try again"
-          : sounding === undefined
-            ? "Tap speaker to replay"
-            : `Playing… · Line ${String(sounding)}`}
+          : audio.waiting
+            ? "Loading…"
+            : sounding === undefined
+              ? "Tap speaker to replay"
+              : `Playing… · Line ${String(sounding)}`}
       </p>
       <ul id={transcript} className={styles.lines}>
         {shown.map(({ line, missed }) => (
