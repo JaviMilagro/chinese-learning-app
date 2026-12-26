@@ -18,7 +18,7 @@ import {
   type ReviewWord,
 } from "./reviewRound";
 import styles from "./today.module.css";
-import { useNow } from "./useNow";
+import { useNow } from "../../ui/useNow";
 
 function ReviewCard({
   items,

@@ -11,11 +11,11 @@ import {
   type SrsState,
 } from "../../lib/srs";
 import type { Card } from "../../lib/words";
-import { shownWord } from "./shownWord";
+import { shownWord } from "../../lib/shownWord";
 
 const CAP = 20;
 
-export type ReviewWord = ReturnType<typeof shownWord>;
+export type ReviewWord = ReturnType<typeof shownWord<ReviewItem>>;
 
 // The level of the word, or the one it was saved at: a saved word above the
 // learner's level is still theirs to practise.
