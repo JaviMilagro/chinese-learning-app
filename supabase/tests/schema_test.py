@@ -702,6 +702,19 @@ denied("a snapshot of 8001 bytes", "authenticated", A, save, (saved(8001),), "ch
 check("missed and skills at their limits", u(*quiz_sized(100000, 500)), 1)
 denied("missed above its limit", "authenticated", A, *quiz_sized(100001, 500), why="check")
 denied("skills above their limit", "authenticated", A, *quiz_sized(100000, 501), why="check")
+asked = "insert into test_results(id,mode,level,status,total_items,correct_items,skills,asked)"
+asked += " values(gen_random_uuid(),'quiz',2,'final',10,7,'{}',array[%s])"
+# {x...} is 2 bytes around the text
+check("asked at its limit", u(asked, ("x" * 99998,)), 1)
+denied("asked above its limit", "authenticated", A, asked, ("x" * 99999,), "check")
+check(
+    "a quiz without asked", u("select count(*) from test_results where mode='quiz' and asked is null")[0][0] > 0, True
+)
+try:
+    s("update test_results set asked='{a}' where id=%s", (M,))
+    check("a mock keeps no questions", "stored", "refused")
+except psycopg.errors.CheckViolation:
+    check("a mock keeps no questions", "refused", "refused")
 for field, value in (
     ("length", "full"),
     ("delivery", "paper"),

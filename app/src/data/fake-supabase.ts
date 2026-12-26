@@ -386,7 +386,8 @@ export function fakeSupabase() {
       r.correct_items > r.total_items ||
       !r.skills ||
       bytes(r.missed) > 100_000 ||
-      bytes(r.skills) > 500;
+      bytes(r.skills) > 500 ||
+      bytes(r.asked) > 100_000;
     if (made.some(broken)) return failure("23514", "violates check constraint");
     const created_at = now();
     return insert(
