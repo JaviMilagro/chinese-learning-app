@@ -211,6 +211,7 @@ BAD: list[tuple[str, Callable[[Doc], None], str]] = [
     ("another right word", on(WORD, lambda i: right(i).update(word="火车")),
      "the right word is"),
     ("order above the level", on(ORDER, above_the_level), "above HSK 1"),
+    ("no grammar point", on(ORDER, lambda i: i.update(grammarId=None)), "names its grammarId"),
     ("two meanings the same", on(MEANING, lambda i: same_twice(i, "meaning")), SAME),
     ("two readings the same", on(PINYIN, lambda i: same_twice(i, "pinyin")), SAME),
     ("meanings asked twice", asked_twice(MEANING), "the same question as"),

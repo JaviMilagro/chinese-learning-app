@@ -94,7 +94,7 @@
     {
       "id": "text-rain", "type": "read_star_mcq",
       "passage": "今天:jīntiān 下雨:xiàyǔ ， 所以:suǒyǐ 我们:wǒmen 不:bú 去:qù 打:dǎ 篮球:lánqiú 了:le ， 在:zài 家:jiā 看:kàn 电视:diànshì 。",
-      "prompt": "他们:tāmen 为什么:wèi_shénme 不:bú 去:qù 打:dǎ 篮球:lánqiú ？",
+      "prompt": "为什么:wèi_shénme 不:bú 去:qù 打:dǎ 篮球:lánqiú ？",
       "options": [
         ["因为下雨", "yīnwèi xià yǔ", "because it is raining"],
         ["因为太热", "yīnwèi tài rè", "because it is too hot", "The text says 下雨 (xiàyǔ), rain, not heat."],
@@ -138,7 +138,7 @@
     {
       "id": "text-flight", "type": "read_star_mcq",
       "passage": "我们:wǒmen 的:de 机票:jīpiào 是:shì 明天:míngtiān 早上:zǎoshang 八:bā 点:diǎn 的:de ， 我们:wǒmen 六:liù 点:diǎn 就:jiù 要:yào 出门:chūmén 。",
-      "prompt": "他们:tāmen 几:jǐ 点:diǎn 出门:chūmén ？",
+      "prompt": "几:jǐ 点:diǎn 出门:chūmén ？",
       "options": [
         ["六点", "liù diǎn", "six o'clock"],
         ["八点", "bā diǎn", "eight o'clock", "八点 (bā diǎn) is when the plane leaves."],
@@ -297,95 +297,94 @@
       "explanation": "最 (zuì): most of all."
     },
     {
-      "id": "order-taller", "type": "order_words",
+      "id": "order-taller", "type": "order_words", "grammarId": "G2-061",
       "english": "I am taller than my younger brother.",
       "tiles": "我:wǒ 比弟弟:bǐ_dìdi 高:gāo",
       "explanation": "A 比 (bǐ) B, then the quality."
     },
     {
-      "id": "order-name", "type": "order_words",
+      "id": "order-name", "type": "order_words", "grammarId": "G1-058",
       "english": "Please tell me your full name.",
       "tiles": "请告诉我:qǐng_gàosu_wǒ 你的:nǐ_de 姓名:xìngmíng",
       "explanation": "请 (qǐng) first, then the verb, then what is told."
     },
     {
-      "id": "order-runs", "type": "order_words",
+      "id": "order-runs", "type": "order_words", "grammarId": "G2-052",
       "english": "He runs very fast.",
       "tiles": "他:tā 跑得:pǎo_de 很快:hěn_kuài",
       "explanation": "Verb + 得 (de), then how."
     },
     {
-      "id": "order-early", "type": "order_words",
+      "id": "order-early", "type": "order_words", "grammarId": "G2-066",
       "english": "The teacher told us to come earlier.",
       "tiles": "老师:lǎoshī 让我们:ràng_wǒmen 早点儿来:zǎo_diǎnr_lái",
       "explanation": "让 (ràng) takes the person, then what they do."
     },
     {
-      "id": "order-eaten", "type": "order_words",
+      "id": "order-eaten", "type": "order_words", "grammarId": "G2-048",
       "english": "I have already finished eating.",
       "tiles": "我:wǒ 已经:yǐjīng 吃完饭了:chīwán_fàn_le",
       "explanation": "已经 (yǐjīng) comes before the verb."
     },
     {
-      "id": "order-dance", "type": "order_words",
+      "id": "order-dance", "type": "order_words", "grammarId": "G2-015",
       "english": "Let's go dancing together.",
       "tiles": "我们:wǒmen 一起去:yìqǐ_qù 跳舞吧:tiàowǔ_ba",
       "explanation": "一起 (yìqǐ) comes before the verb."
     },
     {
-      "id": "order-bus", "type": "order_words",
+      "id": "order-bus", "type": "order_words", "grammarId": "G1-057",
       "english": "I take the bus to the company every day.",
       "tiles": "我每天:wǒ_měi_tiān 坐公交车:zuò_gōngjiāochē 去公司:qù_gōngsī",
-      "also": ["我每天 去公司 坐公交车"],
       "explanation": "How you go comes before where you go."
     },
     {
-      "id": "order-girl", "type": "order_words",
+      "id": "order-girl", "type": "order_words", "grammarId": "G2-060",
       "english": "A girl is standing at the door.",
       "tiles": "门口:ménkǒu 站着:zhànzhe 一个女孩儿:yí_ge_nǚháir",
       "explanation": "Place, verb + 着 (zhe), then who is there."
     },
     {
-      "id": "order-books", "type": "order_words",
+      "id": "order-books", "type": "order_words", "grammarId": "G2-066",
       "english": "Everyone, please open your books.",
       "tiles": "请大家:qǐng_dàjiā 打开:dǎkāi 书:shū",
       "explanation": "请 (qǐng) and the people first, then the verb."
     },
     {
-      "id": "order-exam", "type": "order_words",
+      "id": "order-exam", "type": "order_words", "grammarId": "G2-057",
       "english": "Don't forget tomorrow's exam.",
       "tiles": "别:bié 忘了:wàngle 明天的考试:míngtiān_de_kǎoshì",
       "also": ["明天的考试 别 忘了"],
       "explanation": "别 (bié) comes before the verb."
     },
     {
-      "id": "order-near", "type": "order_words",
+      "id": "order-near", "type": "order_words", "grammarId": "G1-043",
       "english": "My home is close to the school.",
       "tiles": "我家:wǒ_jiā 离学校:lí_xuéxiào 很近:hěn_jìn",
       "explanation": "A 离 (lí) B, then near or far."
     },
     {
-      "id": "order-present", "type": "order_words",
+      "id": "order-present", "type": "order_words", "grammarId": "G2-065",
       "english": "This book is one my friend gave me.",
       "tiles": "这本书是:zhè_běn_shū_shì 我朋友:wǒ_péngyou 送给我的:sòng_gěi_wǒ_de",
       "explanation": "是…的 (shì … de) says who did it."
     },
     {
-      "id": "order-out", "type": "order_words",
+      "id": "order-out", "type": "order_words", "grammarId": "G2-051",
       "english": "He walked out of the room.",
       "tiles": "他:tā 从房间里:cóng_fángjiān_li 走出来了:zǒu_chūlai_le",
       "also": ["从房间里 他 走出来了"],
       "explanation": "从 (cóng) and the place come before the verb."
     },
     {
-      "id": "order-travel", "type": "order_words",
+      "id": "order-travel", "type": "order_words", "grammarId": "G1-005",
       "english": "I want to travel to China next year.",
       "tiles": "我想:wǒ_xiǎng 明年:míngnián 去中国旅游:qù_Zhōngguó_lǚyóu",
       "also": ["明年 我想 去中国旅游"],
       "explanation": "The time comes before the action."
     },
     {
-      "id": "order-cold", "type": "order_words",
+      "id": "order-cold", "type": "order_words", "grammarId": "G2-063",
       "english": "It is not that cold outside.",
       "tiles": "外面:wàimiàn 没有:méiyǒu 那么冷:nàme_lěng",
       "explanation": "没有…那么 (méiyǒu … nàme): not as … as that."
@@ -395,7 +394,7 @@
       "audio": "你:nǐ 喝:hē 茶:chá 还是:háishi 喝:hē 咖啡:kāfēi ？",
       "options": [
         ["喝咖啡吧。", "Hē kāfēi ba.", "Coffee, please."],
-        ["很便宜。", "Hěn piányi.", "It is cheap.", "This does not answer the question: it gives a price."],
+        ["咖啡很贵。", "Kāfēi hěn guì.", "Coffee is expensive.", "This says what coffee costs, not which drink is wanted."],
         ["在家呢。", "Zài jiā ne.", "At home.", "This does not answer the question: it says where."]
       ],
       "explanation": "还是 (háishi) asks you to choose."
@@ -415,7 +414,7 @@
       "audio": "你:nǐ 为什么:wèi_shénme 不:bù 高兴:gāoxìng ？",
       "options": [
         ["因为考得不好。", "Yīnwèi kǎo de bù hǎo.", "Because I did badly in the exam."],
-        ["他是我的同学。", "Tā shì wǒ de tóngxué.", "He is my classmate.", "This does not answer the question: it says who someone is."],
+        ["很高兴认识你。", "Hěn gāoxìng rènshi nǐ.", "Nice to meet you.", "This greets someone: it gives no reason."],
         ["我三点回家。", "Wǒ sān diǎn huí jiā.", "I go home at three.", "This does not answer the question: it gives a time."]
       ],
       "explanation": "为什么 (wèi shénme) asks why."
@@ -426,7 +425,7 @@
       "options": [
         ["记得，你是小王。", "Jìde, nǐ shì Xiǎo Wáng.", "Yes, you are Xiao Wang."],
         ["不远，走路就到。", "Bù yuǎn, zǒulù jiù dào.", "Not far, you can walk.", "This does not answer the question: it is about distance."],
-        ["好吃，我很喜欢。", "Hǎochī, wǒ hěn xǐhuan.", "Tasty, I like it.", "This does not answer the question: it is about food."]
+        ["记得吃早饭。", "Jìde chī zǎofàn.", "Remember to eat breakfast.", "This reminds someone to do something; it does not say who is remembered."]
       ],
       "explanation": "记得我吗 (jìde wǒ ma) asks whether you remember me."
     },
@@ -465,7 +464,7 @@
       "audio": "电影票:diànyǐngpiào 多少:duōshao 钱:qián ？",
       "options": [
         ["四十块钱。", "Sìshí kuài qián.", "Forty yuan."],
-        ["七点半开始。", "Qī diǎn bàn kāishǐ.", "It starts at half past seven.", "This does not answer the question: it gives a time."],
+        ["钱在桌子上。", "Qián zài zhuōzi shang.", "The money is on the table.", "This says where the money is, not what a ticket costs."],
         ["两个小时。", "Liǎng ge xiǎoshí.", "Two hours.", "This does not answer the question: it gives a length of time."]
       ],
       "explanation": "多少钱 (duōshao qián) asks the price."
@@ -525,7 +524,7 @@
       "audio": "你:nǐ 说:shuō 得:de 太:tài 快:kuài 了:le ， 能:néng 慢:màn 一点儿:yìdiǎnr 吗:ma ？",
       "options": [
         ["好，我慢一点儿说。", "Hǎo, wǒ màn yìdiǎnr shuō.", "All right, I will speak more slowly."],
-        ["好，我们打车去吧。", "Hǎo, wǒmen dǎchē qù ba.", "All right, let's take a taxi.", "This does not answer the question: it is about a taxi."],
+        ["好，我们走快一点儿。", "Hǎo, wǒmen zǒu kuài yìdiǎnr.", "All right, let us walk a bit faster.", "This is about walking faster, not speaking more slowly."],
         ["好，我帮你拿包吧。", "Hǎo, wǒ bāng nǐ ná bāo ba.", "All right, I will carry your bag.", "This does not answer the question: it is about a bag."]
       ],
       "explanation": "能慢一点儿吗 (néng màn yìdiǎnr ma) asks you to slow down."
@@ -587,7 +586,7 @@
     {
       "id": "heard-airport", "type": "listen_text_choice",
       "audio": "我:wǒ 送:sòng 你:nǐ 去:qù 机场:jīchǎng 吧:ba 。",
-      "prompt": "他们:tāmen 要:yào 去:qù 哪儿:nǎr ？",
+      "prompt": "要:yào 去:qù 哪儿:nǎr ？",
       "options": [
         ["机场", "jīchǎng", "the airport"],
         ["酒店", "jiǔdiàn", "the hotel", "The recording says 机场 (jīchǎng)."],
@@ -598,7 +597,7 @@
     {
       "id": "heard-basketball", "type": "listen_text_choice",
       "audio": "星期六:xīngqīliù 我们:wǒmen 去:qù 打:dǎ 篮球:lánqiú 吧:ba 。",
-      "prompt": "他们:tāmen 星期六:xīngqīliù 做:zuò 什么:shénme ？",
+      "prompt": "星期六:xīngqīliù 做:zuò 什么:shénme ？",
       "options": [
         ["打篮球", "dǎ lánqiú", "play basketball"],
         ["看电影", "kàn diànyǐng", "watch a film", "The recording says 打篮球 (dǎ lánqiú)."],
@@ -631,7 +630,7 @@
     {
       "id": "heard-class", "type": "listen_text_choice",
       "audio": "我们:wǒmen 班:bān 有:yǒu 二十:èrshí 个:ge 学生:xuésheng 。",
-      "prompt": "他们:tāmen 班:bān 有:yǒu 多少:duōshao 学生:xuésheng ？",
+      "prompt": "班里:bānli 有:yǒu 多少:duōshao 学生:xuéshēng ？",
       "options": [
         ["二十个", "èrshí ge", "twenty"],
         ["三十个", "sānshí ge", "thirty", "The recording says 二十 (èrshí)."],
