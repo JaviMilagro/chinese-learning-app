@@ -5,6 +5,7 @@ import { wordsOfLevel, type Card } from "../../lib/words";
 import {
   answer,
   buttonDays,
+  gapsFirst,
   nextDue,
   retryOf,
   reviewWords,
@@ -208,4 +209,28 @@ test.each([
 ])("%i waiting words are %s", (count, said) => {
   const items = cards.slice(0, count).map((_, i) => item(i));
   expect(waitingLine(reviewWords(items, 2, cards, now), now)).toContain(said);
+});
+
+test("gap-fill brings the words with a gap to the front of what is left", () => {
+  const words = reviewWords(
+    [0, 1, 2, 3, 4, 5].map((at) => item(at, { intervalDays: at + 1 })),
+    2,
+    cards,
+    now,
+  );
+  const [a, b, c, d, e, f] = words.map((word) => word.item.itemKey);
+  const gaps = (session: Session, ...ids: (string | undefined)[]) =>
+    keys([
+      ...gapsFirst(session, (word) => ids.includes(word.item.itemKey)).queue,
+    ]);
+
+  const second = answer(startSession(words), "good", now).session;
+  expect(gaps(second, c, e)).toEqual([a, c, e, b, d, f]);
+  // Nothing rated comes back, with a gap or not.
+  expect(gaps(second, a, f)).toEqual([a, f, b, c, d, e]);
+
+  // "Again" on the first: it stays three cards on, gap or none.
+  const again = answer(startSession(words), "again", now).session;
+  expect(gaps(again, a, e)).toEqual([a, e, b, c, a, d, f]);
+  expect(gaps(again, f)).toEqual([a, f, b, c, a, d, e]);
 });

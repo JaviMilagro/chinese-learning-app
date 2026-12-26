@@ -101,6 +101,28 @@ export const startSession = (words: readonly ReviewWord[]): Session => ({
   rated: [],
 });
 
+// The words still to come, those with a gap first and the rest in their order.
+// A word coming back after "Again" keeps its place, three cards on.
+export function gapsFirst(
+  session: Session,
+  hasGap: (word: ReviewWord) => boolean,
+): Session {
+  const { queue, at } = session;
+  const held = (word: ReviewWord, i: number) =>
+    i < at || (i > at && queue.indexOf(word) < i);
+  const moving = queue.filter((word, i) => !held(word, i));
+  const order = [
+    ...moving.filter(hasGap),
+    ...moving.filter((word) => !hasGap(word)),
+  ].values();
+  return {
+    ...session,
+    queue: queue.map((word, i) =>
+      held(word, i) ? word : (order.next().value ?? word),
+    ),
+  };
+}
+
 // How many times the card on screen has been shown before: 0 the first time.
 export function retryOf({ queue, at }: Session) {
   return queue.slice(0, at).filter((word) => word === queue[at]).length;

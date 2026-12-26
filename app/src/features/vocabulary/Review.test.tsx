@@ -164,6 +164,45 @@ test("with no word to ask in a gap there is no gap-fill to choose", async () => 
   expect(screen.queryByRole("button", { name: "Gap-fill" })).toBeNull();
 });
 
+test("a tap on Gap-fill brings a gap to the front, until none is left", async () => {
+  const cards = await wordsOfLevel(1);
+  // Cards only, with a gap, cards only, with a gap.
+  waiting(
+    ["我|wǒ", "看|kàn", "了|le", "书|shū"].map(
+      (id) => cards.find((c) => c.id === id) as Card,
+    ),
+  );
+  await open(1, "/vocabulary/review");
+  await started();
+  expect(heading()).toBe("我");
+  // There although the card in front has no gap.
+  click("Gap-fill");
+  expect(heading()).toBe("Word bank");
+  expect(screen.getByText("1 / 4")).toBeInTheDocument();
+  const answerGap = () => {
+    const bank = screen.getByRole("group", { name: "Word bank" });
+    fireEvent.click(within(bank).getAllByRole("button")[0] as HTMLElement);
+    click("Check answer");
+  };
+  answerGap();
+  expect(screen.getByText("Rate 看 (kàn)")).toBeInTheDocument();
+  fireEvent.click(rating("Good"));
+  // "Cards" changes how the word is asked, not which.
+  click("Cards");
+  expect(heading()).toBe("书");
+  click("Gap-fill");
+  answerGap();
+  expect(screen.getByText("Rate 书 (shū)")).toBeInTheDocument();
+  fireEvent.click(rating("Good"));
+  expect(heading()).toBe("我");
+  expect(
+    screen.queryByRole("button", { name: /^(Gap-fill|Cards)$/ }),
+  ).toBeNull();
+  click("Show answer");
+  fireEvent.click(rating("Good"));
+  expect(heading()).toBe("了");
+});
+
 test("at HSK 3 nothing says the pinyin or the English", async () => {
   const [first] = (await gapped(1, 3)) as [Card];
   await open(3, "/vocabulary/review");
