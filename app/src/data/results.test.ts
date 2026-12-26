@@ -48,10 +48,6 @@ async function app() {
   return hooks;
 }
 
-const reconnect = () =>
-  act(() => {
-    dispatchEvent(new Event("online"));
-  });
 const onList = () => [...shell.server.retests(shell.me).keys()];
 const writes = () => shell.server.calls.filter((c) => c.method !== "GET");
 const sent = () =>
@@ -59,6 +55,15 @@ const sent = () =>
     const { outbox } = await currentLearner();
     expect(await outbox.unsent()).toEqual([]);
   });
+
+// The server answers again, and what waited is sent.
+const reconnect = async () => {
+  shell.server.state.down = false;
+  act(() => {
+    dispatchEvent(new Event("online"));
+  });
+  await sent();
+};
 
 test("items are listed oldest first, once each, and cleared", async () => {
   // Those of one call have one time, and no order of their own.
@@ -124,9 +129,7 @@ test("the list and a result show offline, and are sent once later", async () => 
   });
   expect(result.current.first).toBeNull();
   expect(result.current.mock).toBeNull();
-  shell.server.state.down = false;
-  reconnect();
-  await sent();
+  await reconnect();
   expect(onList()).toEqual(["hsk2-qq-new"]);
   expect([...shell.server.results(shell.me).keys()]).toEqual([id(1)]);
   expect(result.current.refused).toEqual([]);
@@ -316,9 +319,7 @@ test("a result queued without the questions asked is still sent", async () => {
   await waitFor(() => {
     expect(result.current.latest).toMatchObject({ id: id(1), asked: null });
   });
-  shell.server.state.down = false;
-  reconnect();
-  await sent();
+  await reconnect();
   expect([...shell.server.results(shell.me).keys()]).toEqual([id(1)]);
   expect(result.current.refused).toEqual([]);
 });
@@ -344,8 +345,7 @@ test("a database without the column keeps a result waiting until it has it", asy
   expect(await outbox.unsent()).toHaveLength(1);
   expect(result.current.refused).toEqual([]);
   without = false;
-  reconnect();
-  await sent();
+  await reconnect();
   expect(shell.server.results(shell.me).get(id(1))?.asked).toEqual(
     quiz(1).asked,
   );
