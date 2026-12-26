@@ -818,14 +818,19 @@ test("a four-character word's characters stand two by two", async ({
   expect(tops[0]).toBe(tops[1]);
 });
 
+// The gap between an element and the foot of the screen.
+async function toFoot(element: Locator) {
+  const box = await element.boundingBox();
+  const height = element.page().viewportSize()?.height ?? 0;
+  return height - (box?.y ?? 0) - (box?.height ?? 0);
+}
+
 // On a phone what is pressed to go on stands within a thumb's reach.
 test("review and quiz: the buttons stand at the foot", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await signedIn(page, 1, dueRows(5));
-  const below = async (name: string | RegExp) => {
-    const box = await page.getByRole("button", { name }).boundingBox();
-    return 844 - (box?.y ?? 0) - (box?.height ?? 0);
-  };
+  const below = (name: string | RegExp) =>
+    toFoot(page.getByRole("button", { name }));
   await page.goto("/vocabulary/review");
   await page.getByRole("button", { name: "Show answer" }).click();
   await expect(page.getByRole("button", { name: /^Good / })).toBeVisible();
@@ -912,8 +917,7 @@ test("saved: the button is at the foot of a phone under a short list", async ({
   await page.goto("/vocabulary?tab=saved");
   const learn = page.getByRole("button", { name: "Learn 1 saved word" });
   await expect(learn).toBeVisible();
-  const box = await learn.boundingBox();
-  const below = 844 - (box?.y ?? 0) - (box?.height ?? 0);
+  const below = await toFoot(learn);
   expect(below).toBeGreaterThanOrEqual(0);
   expect(below).toBeLessThan(40);
 });
@@ -925,8 +929,7 @@ test("today: the word list is at the foot of a phone", async ({ page }) => {
   const list = page.locator("section", {
     has: page.getByRole("heading", { name: "HSK 1 word list" }),
   });
-  const box = await list.boundingBox();
-  expect(844 - (box?.y ?? 0) - (box?.height ?? 0)).toBeLessThan(40);
+  expect(await toFoot(list)).toBeLessThan(40);
 });
 
 for (const width of [320, 390]) {

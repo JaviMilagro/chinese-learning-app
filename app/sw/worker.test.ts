@@ -20,7 +20,7 @@ const good = (path: string) =>
 
 // The worker, with the stores named at the start and what the server says.
 function worker(
-  { server = good, names = [] as string[] } = {},
+  { server = good, names = [] as string[], full = false } = {},
   { asked = [] as string[], matched = [] as unknown[] } = {},
 ) {
   const stores = new Map(names.map((name) => [name, new Set<string>()]));
@@ -28,7 +28,10 @@ function worker(
     const held = stores.get(name) ?? new Set<string>();
     stores.set(name, held);
     return Promise.resolve({
-      put: (path: string) => Promise.resolve(void held.add(path)),
+      put: (path: string) =>
+        full
+          ? Promise.reject(new DOMException("", "QuotaExceededError"))
+          : Promise.resolve(void held.add(path)),
       match: () => Promise.resolve(undefined),
       keys: () => Promise.resolve([...held]),
     });
@@ -338,6 +341,7 @@ test.each([
     expect(response.status).toBe(status);
     expect(response.headers.get("content-range")).toBe(contentRange);
     expect(response.headers.get("content-length")).toBe(String(text.length));
+    expect(response.headers.get("accept-ranges")).toBe("bytes");
     expect(stores.get("clips-c1")?.size ?? 0).toBe(0);
     finish();
     await sent;
@@ -407,4 +411,70 @@ test("a clip cut short is not kept, and is asked for again", async () => {
   await send("fetch", { request }).catch(() => undefined);
   expect(stores.get("clips-c1")?.size ?? 0).toBe(0);
   expect(asked).toHaveLength(2);
+});
+
+// A part cut out of these would be answered as a clip.
+test.each([
+  ["a file that is not there", "audio/mp4", 404],
+  ["the app's page", "text/html", 200],
+  ["a part only", "audio/mp4", 206],
+])("%s is passed on as it is, and not kept", async (_, type, status) => {
+  const server = () => served(type, "0123456789", status);
+  const { send, answer, stores } = worker({ server });
+  const request = clip(`${ORIGIN}/audio/r11/a.mp4`, "bytes=4-");
+  await send("fetch", { request });
+  const response = await answer();
+  expect(response.status).toBe(status);
+  expect(response.headers.get("content-range")).toBeNull();
+  expect(await response.text()).toBe("0123456789");
+  expect(stores.get("clips-c1")?.size ?? 0).toBe(0);
+});
+
+// The length said is the compressed one, not that of the bytes passed on.
+test("a compressed clip is given when it is all there", async () => {
+  const headers = {
+    "content-type": "audio/mp4",
+    "content-encoding": "gzip",
+    "content-length": "4",
+  };
+  const server = () => new Response("0123456789", { headers });
+  const { send, answer } = worker({ server });
+  const request = clip(`${ORIGIN}/audio/r11/a.mp4`, "bytes=6-");
+  await send("fetch", { request });
+  const response = await answer();
+  expect(response.headers.get("content-range")).toBe("bytes 6-9/10");
+  expect(await response.text()).toBe("6789");
+});
+
+test("the worker is held until an arriving clip is kept", async () => {
+  const { server, finish } = inHalves();
+  const { send, answer } = worker({ server });
+  const request = clip(`${ORIGIN}/audio/r11/a.mp4`);
+  let over = false;
+  const sent = send("fetch", { request }).then(() => (over = true));
+  await answer();
+  await new Promise((resolve) => setTimeout(resolve));
+  expect(over).toBe(false);
+  finish();
+  await sent;
+});
+
+test("a part past the end is refused before the rest has arrived", async () => {
+  const { server, finish } = inHalves();
+  const { send, answer } = worker({ server });
+  const request = clip(`${ORIGIN}/audio/r11/a.mp4`, "bytes=10-");
+  const sent = send("fetch", { request });
+  const response = await answer();
+  expect(response.status).toBe(416);
+  expect(await response.text()).toBe("");
+  finish();
+  await sent;
+});
+
+test("with no room to keep it, a clip is still given", async () => {
+  const server = () => served("audio/mp4", "0123456789");
+  const { send, answer } = worker({ server, full: true });
+  const request = clip(`${ORIGIN}/audio/r11/a.mp4`);
+  await send("fetch", { request });
+  expect(await (await answer()).text()).toBe("0123456789");
 });
