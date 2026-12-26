@@ -123,9 +123,7 @@
 }
 
 .pair {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(130px, 100%), 1fr));
-  gap: 8px;
+  composes: pair from "../../ui/shared.module.css";
 }
 
 .status:empty {
@@ -220,7 +218,9 @@
   background: transparent;
   font-size: 14px;
   font-weight: 500;
+  color: inherit;
   text-align: start;
+  text-decoration: none;
   cursor: pointer;
 }
 
