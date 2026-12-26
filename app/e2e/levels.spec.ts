@@ -1,6 +1,6 @@
 // Change level and the preview in a real browser: docs/account.md §3.5, §3.6.
 
-import { expect, test } from "@playwright/test";
+import { expect, test, type Locator } from "@playwright/test";
 import { fits } from "./fits";
 import { signedIn } from "./learner";
 import { settle } from "./settle";
@@ -36,7 +36,17 @@ for (const width of [320, 390]) {
       .getByRole("dialog", { name: "HSK 4 is coming later" })
       .getByRole("link", { name: "Preview HSK 4" })
       .click();
-    await expect(page.getByText("996 of 996 shown")).toBeVisible();
+    await expect(page.getByRole("list", { name: "HSK 4 words" })).toBeVisible();
+    await expect(page.getByText(/ of 996 shown/)).toHaveCount(0);
+    // The empty count takes no room: the list follows as the box does.
+    const box = async (at: Locator) => (await at.boundingBox()) ?? undefined;
+    const said = await box(page.getByText("saved words stay open"));
+    const field = await box(page.getByLabel("Filter HSK 4 words"));
+    const list = await box(page.getByRole("list", { name: "HSK 4 words" }));
+    if (!said || !field || !list) throw new Error("not on the screen");
+    expect(list.y - field.y - field.height).toBeLessThanOrEqual(
+      field.y - said.y - said.height,
+    );
     await scaleText(page, 2);
     await fits(page);
     await page.getByLabel("Filter HSK 4 words").fill("jingyan");
