@@ -27,7 +27,7 @@ The Test Me hub belongs to Quizzes. Its Mock and Speaking tabs render a componen
 
 The only code that talks to Supabase or the backend. App core writes them; a feature asks for a new one instead of calling Supabase.
 
-**Not built yet:** `api.*`. The first section that needs it asks App core before it starts its screens.
+**The backend.** `api` (`data/api.ts`) makes the calls of `docs/contracts/api.md` with the learner's token; so far `api.deleteAccount()`. A call for a new route is App core's to add. Its types are generated from the server's OpenAPI: after a change to a route, `uv run python ../app/scripts/openapi.py` in `server/`, then `npm run types` in `app/`; CI checks both. Every failure is an `ApiError` with the server's `code` (and `resetsAt` with `cap_reached`); `provider_unavailable` also stands for no connection, no server set (`VITE_API_URL`) and an answer that is not the server's. A call is not queued and is given up after 15 seconds.
 
 | Function                                                                                       | Does                                                                                                                                | Used by                                      |
 | ---------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------- |

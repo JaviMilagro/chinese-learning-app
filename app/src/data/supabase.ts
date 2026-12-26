@@ -57,7 +57,13 @@ async function checkedFetch(
     : response;
 }
 
-// Read by their full names: the build then holds these two and no other.
+// The backend's address, without a slash at its end. Undefined while there is
+// none: no server is deployed.
+export const apiUrl = () =>
+  (import.meta.env.VITE_API_URL as string | undefined)?.replace(/\/$/, "") ||
+  undefined;
+
+// Read by their full names: the build then holds these and no other.
 const settings = () => ({
   url: import.meta.env.VITE_SUPABASE_URL as string | undefined,
   key: import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY as string | undefined,
@@ -81,6 +87,10 @@ export function settingProblems(): string[] {
   else if (!isServerAddress(url))
     problems.push("VITE_SUPABASE_URL is not an https address without a path");
   if (!key) problems.push("VITE_SUPABASE_PUBLISHABLE_KEY is missing");
+  const api = apiUrl();
+  // Exactly the origin: each route's path is put straight after it.
+  if (api && !(isServerAddress(api) && new URL(api).origin === api))
+    problems.push("VITE_API_URL is not an https origin such as https://<host>");
   return problems;
 }
 
