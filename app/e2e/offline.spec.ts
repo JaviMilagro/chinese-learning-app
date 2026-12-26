@@ -99,31 +99,50 @@ const assetNamed = (folder: string, start: string) => {
 
 const scripts = (folder: string) =>
   readdirSync(join(folder, "assets")).filter((name) => name.endsWith(".js"));
-// The files of the sections' screens, one for each section.
+// The files of the sections' screens, one for each section, named after the
+// file that exports them: routes, or a second one such as profileRoutes.
+const SECTION = /^(?:routes|\w+Routes)-.*\.js$/;
 const sectionsOf = (folder: string) =>
-  scripts(folder).filter((name) => name.startsWith("routes-"));
+  scripts(folder).filter((name) => SECTION.test(name));
+
+// The script the page starts with: a build may name other files "index-" too.
+const entryOf = (folder: string) => {
+  const html = readFileSync(join(folder, "index.html"), "utf8");
+  const found = /<script[^>]+src="\/assets\/([^"]+)"/.exec(html)?.[1];
+  if (!found) throw new Error("no entry script in the build");
+  return found;
+};
 
 // A newer version: some of its files have new names, and the old ones are gone.
 // Every section's screens are among them, however many sections there are.
 function buildNewer(folder: string, ending: string) {
   cpSync(V1, folder, { recursive: true });
-  const renamed = [
-    ...["index-", "hsk3-"].map((start) => [
-      assetNamed(V1, start),
-      `${start}${ending}.js`,
-    ]),
-    ...sectionsOf(V1).map((name, i) => [
-      name,
-      `routes-${ending}${String(i)}.js`,
-    ]),
-  ];
-  for (const [from = "", to = ""] of renamed)
+  const textOf = (name: string) =>
+    readFileSync(join(V1, "assets", name), "utf8");
+  const renamed = new Map([
+    [entryOf(V1), `index-${ending}.js`],
+    [assetNamed(V1, "hsk3-"), `hsk3-${ending}.js`],
+    ...sectionsOf(V1).map(
+      (name, i) => [name, `routes-${ending}${String(i)}.js`] as const,
+    ),
+  ]);
+  // As in a real build, a file that names a renamed one changes, so it gets a
+  // new name too: under its old one, the stored copy would pass for it.
+  for (let found = 0; found !== renamed.size;) {
+    found = renamed.size;
+    for (const name of scripts(V1))
+      if (
+        !renamed.has(name) &&
+        [...renamed.keys()].some((old) => textOf(name).includes(old))
+      )
+        renamed.set(name, name.replace(/\.js$/, `-${ending}.js`));
+  }
+  for (const [from, to] of renamed)
     renameSync(join(folder, "assets", from), join(folder, "assets", to));
   const texts = scripts(folder).map((name) => join(folder, "assets", name));
   for (const file of [...texts, join(folder, "index.html")]) {
     let text = readFileSync(file, "utf8");
-    for (const [from = "", to = ""] of renamed)
-      text = text.replaceAll(from, to);
+    for (const [from, to] of renamed) text = text.replaceAll(from, to);
     writeFileSync(file, text);
   }
   writeServiceWorker(folder);
@@ -197,7 +216,7 @@ test("an app opened once starts with no connection", async () => {
     const page = await again.newPage();
     await page.goto("/");
     await home(page);
-    await expect(page.getByRole("button", { name: "Profile" })).toBeVisible();
+    await expect(page.getByRole("link", { name: "Profile" })).toBeVisible();
     // A section never opened before: its screens were stored too.
     await page.getByRole("link", { name: /Vocabulary/ }).click();
     await vocabulary(page);
@@ -258,6 +277,7 @@ test("a newer version waits, and an open tab keeps all its files", async () => {
 
   // A file that did not change is not downloaded again.
   const unchanged = `/assets/${assetNamed(V1, "strokes-")}`;
+  expect(scripts(V2).map((name) => `/assets/${name}`)).toContain(unchanged);
   let asked = 0;
   instead = (request) => {
     if (request.url === unchanged) asked += 1;
@@ -294,7 +314,7 @@ test("a newer version waits, and an open tab keeps all its files", async () => {
   expect(files).toEqual(
     expect.arrayContaining(
       readdirSync(join(V1, "assets"))
-        .filter((name) => name.startsWith("routes-"))
+        .filter((name) => SECTION.test(name))
         .map((name) => `/assets/${name}`),
     ),
   );
@@ -401,7 +421,8 @@ test("the app's page is never stored as a file the server lacks", async () => {
 test("a section that cannot be fetched offers a reload", async () => {
   let refused = 0;
   instead = (request, response) => {
-    if (!/\/assets\/routes-.*\.js$/.test(request.url ?? "")) return false;
+    if (!SECTION.test((request.url ?? "").replace("/assets/", "")))
+      return false;
     refused += 1;
     response.writeHead(503).end();
     return true;
@@ -740,6 +761,89 @@ test("a clip that never answers is given up, and the button says so", async () =
   });
   await expect(button).toHaveAttribute("aria-pressed", "false");
   await expect.poll(() => dropped).toBe(asked);
+  await context.close();
+});
+
+// docs/contracts/app.md, Recorded audio: play() has long answered when the file
+// breaks, and the learner is still told.
+test("a clip whose file breaks after its sound has begun says so", async () => {
+  const file = readFileSync(join(V1, "audio/cafe_full.mp4"));
+  let asked = 0;
+  let drop: (() => void) | undefined;
+  instead = (request, response) => {
+    if (!request.url?.startsWith("/audio/")) return false;
+    // Once dropped, nothing more arrives.
+    if (asked++ > 0) {
+      response.destroy();
+      return true;
+    }
+    response.writeHead(200, {
+      "content-type": "video/mp4",
+      "content-length": String(file.length),
+    });
+    response.write(file.subarray(0, file.length / 2));
+    drop = () => response.destroy();
+    return true;
+  };
+  const context = await open(profile());
+  const page = await context.newPage();
+  await page.goto("/");
+  await home(page);
+  await stored(page);
+  await expect
+    .poll(() => page.evaluate(() => !!navigator.serviceWorker.controller))
+    .toBe(true);
+  await page.getByRole("link", { name: /Vocabulary/ }).click();
+  await vocabulary(page);
+  const button = page.getByRole("button", { name: /^Play / }).first();
+  await button.click();
+  await expect(button).toHaveAttribute("aria-pressed", "true");
+  // Long enough to be heard, and far short of the half that came.
+  await page.waitForTimeout(1500);
+  await expect(button).not.toHaveAccessibleName(/could not play/);
+  await context.setOffline(true);
+  drop?.();
+  await expect(button).toHaveAccessibleName(/could not play/, {
+    timeout: 40_000,
+  });
+  await expect(page.getByText("Audio unavailable offline")).toBeVisible();
+  await context.close();
+});
+
+test("a clip's first bytes are given before the whole of it has arrived", async () => {
+  const CLIP = "/audio/r11/vsay_10.mp4";
+  const file = readFileSync(join(V1, CLIP));
+  let finish: (() => void) | undefined;
+  instead = (request, response) => {
+    if (request.url !== CLIP) return false;
+    response.writeHead(200, {
+      "content-type": "video/mp4",
+      "content-length": String(file.length),
+    });
+    response.write(file.subarray(0, 100));
+    finish = () => response.end(file.subarray(100));
+    return true;
+  };
+  const context = await open(profile());
+  const page = await context.newPage();
+  await page.goto("/");
+  await home(page);
+  await stored(page);
+  await expect
+    .poll(() => page.evaluate(() => !!navigator.serviceWorker.controller))
+    .toBe(true);
+  const ask = (range: string) =>
+    page.evaluate(
+      async ([url, range]) => {
+        const answer = await fetch(url, { headers: { range } });
+        return [answer.status, (await answer.arrayBuffer()).byteLength];
+      },
+      [CLIP, range] as const,
+    );
+  // The server has sent 100 bytes and holds the rest.
+  expect(await ask("bytes=0-1")).toEqual([206, 2]);
+  finish?.();
+  expect(await ask("bytes=0-")).toEqual([206, file.length]);
   await context.close();
 });
 

@@ -1,0 +1,70 @@
+.around {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+}
+
+.box {
+  position: relative;
+  width: min(288px, 100%);
+  aspect-ratio: 1;
+  background: var(--card);
+  border: 2px solid var(--guide);
+  border-radius: var(--radius-small);
+}
+
+.grid {
+  --grid: var(--guide);
+
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+/* The box draws its own edge. */
+.grid rect {
+  display: none;
+}
+
+/* A finger draws here and does not scroll the page. */
+.target {
+  position: absolute;
+  inset: 0;
+  touch-action: none;
+  user-select: none;
+  cursor: crosshair;
+}
+
+/* The drawing's first layer is the outline to trace; the rest is ink: the
+   character, a flashed stroke and the line being drawn. */
+@media (prefers-contrast: more) {
+  .target svg > g > g:first-of-type path {
+    stroke: var(--outline-strong);
+  }
+}
+
+/* A contrast theme repaints the box's background and not a drawing. */
+@media (forced-colors: active) {
+  .target svg path {
+    stroke: CanvasText;
+  }
+
+  .target svg > g > g:first-of-type path {
+    stroke: GrayText;
+  }
+}
+
+/* Kept in its place so that nothing moves when it shows. */
+.keys {
+  margin: 0;
+  font-size: 12px;
+  color: var(--secondary-text);
+  text-align: center;
+  visibility: hidden;
+}
+
+.box:has(:focus-visible) + .keys {
+  visibility: visible;
+}

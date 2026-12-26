@@ -162,7 +162,7 @@ hsk2-qq-listen-word-pinyin-chuang2-5e8a
 hsk2-qq-listen-word-pinyin-yuan3-8fdc
 hsk2-qq-listen-word-pinyin-song4-9001
 hsk2-qq-listen-word-pinyin-men2-95e8
-hsk2-qq-listen-word-pinyin-ti2-9898
+hsk2-qq-listen-word-pinyin-niao3-9e1f
 hsk2-qq-listen-word-pinyin-di4tie3-573094c1
 hsk2-qq-listen-word-pinyin-zu2qiu2-8db37403
 hsk2-qq-listen-word-pinyin-hong2cha2-7ea28336

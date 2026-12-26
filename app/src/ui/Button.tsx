@@ -1,10 +1,12 @@
-import type { ReactNode } from "react";
+import type { ReactNode, Ref } from "react";
 import styles from "./Button.module.css";
 
 export function Button({
   variant = "primary",
   type = "button",
   disabled = false,
+  unavailable = false,
+  ref,
   onPress,
   onClick,
   children,
@@ -13,10 +15,15 @@ export function Button({
   // such as "Review due words". "neutral": says no or goes back, such as
   // "Already know" or "Cancel". "tinted": does it again or shows more of the
   // same, such as "Play again". "ghost": a quiet link, on white or the light end
-  // of a gradient. "danger": removes something for good, or signs out.
+  // of a gradient. "danger": removes something for good, or signs out
+  // leaving unsent changes behind.
   variant?: "primary" | "secondary" | "neutral" | "tinted" | "ghost" | "danger";
   type?: "button" | "submit";
   disabled?: boolean;
+  // Looks disabled and says so, but takes the press, to say why nothing
+  // happens.
+  unavailable?: boolean;
+  ref?: Ref<HTMLButtonElement>;
   // A pointer, Enter or Space went down on it.
   onPress?: () => void;
   // Given how many clicks in a row this is.
@@ -25,10 +32,12 @@ export function Button({
 }) {
   return (
     <button
+      ref={ref}
       // eslint-disable-next-line react/button-has-type -- the type is one of two literals
       type={type}
       className={`${String(styles.button)} ${String(styles[variant])}`}
       disabled={disabled}
+      aria-disabled={unavailable || undefined}
       onPointerDown={onPress}
       onKeyDown={(event) => {
         if (event.key !== "Enter" && event.key !== " ") return;
