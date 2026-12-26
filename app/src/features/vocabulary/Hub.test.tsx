@@ -2,7 +2,7 @@
 
 import { act, fireEvent, render, screen } from "@testing-library/react";
 import { BrowserRouter } from "react-router";
-import { expect, test, vi } from "vitest";
+import { expect, test, vi, onTestFinished } from "vitest";
 import { signIn } from "../../data/fake-supabase";
 import * as data from "../../data/functions";
 import { onboarded } from "../../data/test-shell";
@@ -29,6 +29,20 @@ async function openBrowse(level = 1, path = "/vocabulary?tab=browse") {
   await act(() => Promise.resolve());
 }
 
+// Rows put into a list already on screen came after its first ones.
+function countFollowers() {
+  let followed = 0;
+  const watch = new MutationObserver((records) => {
+    for (const record of records)
+      if (record.target.nodeName === "UL") followed += record.addedNodes.length;
+  });
+  watch.observe(document.body, { childList: true, subtree: true });
+  onTestFinished(() => {
+    watch.disconnect();
+  });
+  return () => followed;
+}
+
 test.each([
   [1, "300 words"],
   [2, "497 words"],
@@ -41,20 +55,22 @@ test.each([
 test("the first rows are drawn first, and the rest follow", async () => {
   await open(1);
   await screen.findByRole("tablist");
-  // Rows put into a list already on screen came after its first ones.
-  let followed = 0;
-  const watch = new MutationObserver((records) => {
-    for (const record of records)
-      if (record.target.nodeName === "UL") followed += record.addedNodes.length;
-  });
-  watch.observe(document.body, { childList: true, subtree: true });
+  const followed = countFollowers();
   fireEvent.click(screen.getByRole("tab", { name: "Browse" }));
   await counts("300 words");
   await vi.waitFor(() => {
     expect(document.querySelectorAll("li[data-word]")).toHaveLength(300);
   });
-  expect(followed).toBe(270);
-  watch.disconnect();
+  expect(followed()).toBe(270);
+});
+
+// After a reload only the browser knows the place, and it needs the whole list.
+test("a list come to by its address, Back or a reload is whole at once", async () => {
+  const followed = countFollowers();
+  await openBrowse();
+  await counts("300 words");
+  expect(document.querySelectorAll("li[data-word]")).toHaveLength(300);
+  expect(followed()).toBe(0);
 });
 
 test("a level above the first can be narrowed to its own words", async () => {

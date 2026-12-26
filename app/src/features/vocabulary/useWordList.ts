@@ -31,8 +31,9 @@ export function useWordList() {
   const { key } = useLocation();
   const action = useNavigationType();
   const list = useRef<HTMLUListElement>(null);
-  // Back at a visit that a row was left from.
-  const returning = action === NavigationType.Pop && leftAt.has(key);
+  // Come to by Back, forward or a reload: there is a place to find, which
+  // after a reload only the browser still has.
+  const returning = action === NavigationType.Pop;
   // After the header's focus, which scrolls to the top.
   useEffect(() => {
     const left = leftAt.get(key);
