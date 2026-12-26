@@ -45,6 +45,7 @@ const TYPES: Record<string, string> = {
   ".css": "text/css",
   ".woff2": "font/woff2",
   ".txt": "text/plain",
+  ".html": "text/html",
   ".mp4": "video/mp4",
 };
 
