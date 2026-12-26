@@ -70,6 +70,8 @@ test("the theme is written as custom properties", () => {
     "--card": colors.card,
     "--line": colors.line,
     "--danger": colors.danger,
+    "--danger-pale": "#F0D4D6",
+    "--danger-pale-text": "#9E252C",
     "--grid": colors.grid,
     "--radius-small": "8px",
     "--radius-control": "12px",
@@ -79,9 +81,16 @@ test("the theme is written as custom properties", () => {
     "--accent": "#5B4FD9",
     "--accent-text": "#5B4FD9",
     "--action": "#5B4FD9",
+    "--accent-wash": "color-mix(in srgb, #5B4FD9 5%, #FFFFFF)",
+    "--accent-pale": "color-mix(in srgb, #5B4FD9 8%, #FFFFFF)",
+    "--accent-soft": "color-mix(in srgb, #5B4FD9 10%, #FFFFFF)",
+    "--accent-tint": "color-mix(in srgb, #5B4FD9 12%, #FFFFFF)",
+    "--accent-line": "color-mix(in srgb, #5B4FD9 20%, #FFFFFF)",
+    "--accent-edge": "color-mix(in srgb, #5B4FD9 35%, #FFFFFF)",
     "--focus-ring": "3px solid #5B4FD9",
     "--shadow-control":
       "0 2px 8px color-mix(in srgb, #5B4FD9 12%, transparent)",
+    "--shadow-picker": "0 2px 8px color-mix(in srgb, #5B4FD9 8%, transparent)",
     "--shadow-card": "0 6px 20px color-mix(in srgb, #5B4FD9 8%, transparent)",
     "--shadow-action":
       "0 6px 16px color-mix(in srgb, #5B4FD9 24%, transparent)",
@@ -95,9 +104,16 @@ test("a section has its own accent, action and gradient", () => {
     "--accent": "#2F7CC4",
     "--accent-text": "#1E5C99",
     "--action": "#256DB0",
+    "--accent-wash": "color-mix(in srgb, #2F7CC4 5%, #FFFFFF)",
+    "--accent-pale": "color-mix(in srgb, #2F7CC4 8%, #FFFFFF)",
+    "--accent-soft": "color-mix(in srgb, #2F7CC4 10%, #FFFFFF)",
+    "--accent-tint": "color-mix(in srgb, #2F7CC4 12%, #FFFFFF)",
+    "--accent-line": "color-mix(in srgb, #2F7CC4 20%, #FFFFFF)",
+    "--accent-edge": "color-mix(in srgb, #2F7CC4 35%, #FFFFFF)",
     "--focus-ring": "3px solid #1E5C99",
     "--shadow-control":
       "0 2px 8px color-mix(in srgb, #2F7CC4 12%, transparent)",
+    "--shadow-picker": "0 2px 8px color-mix(in srgb, #2F7CC4 8%, transparent)",
     "--shadow-card": "0 6px 20px color-mix(in srgb, #2F7CC4 8%, transparent)",
     "--shadow-action":
       "0 6px 16px color-mix(in srgb, #256DB0 24%, transparent)",
@@ -277,4 +293,19 @@ test("only green fills a finished progress bar", () => {
     "--tone-bar": "#2FA36B",
   });
   expect(toneVariables(statusTone.due)).not.toHaveProperty("--tone-bar");
+  // The tone says it, not which object it is.
+  expect(toneVariables({ ...statusTone.mastered })).toHaveProperty(
+    "--tone-bar",
+    "#2FA36B",
+  );
+});
+
+// Kept darker than drawn: the drawing's #9E565B is 3.8 to 1.
+test("a dangerous button that cannot be pressed is readable", () => {
+  const root = document.createElement("div");
+  writeTheme(root);
+  const value = (name: string) => root.style.getPropertyValue(name);
+  expect(
+    contrast(value("--danger-pale-text"), value("--danger-pale")),
+  ).toBeGreaterThanOrEqual(4.5);
 });

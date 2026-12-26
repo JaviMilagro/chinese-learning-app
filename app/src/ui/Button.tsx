@@ -9,8 +9,11 @@ export function Button({
   onClick,
   children,
 }: {
-  // Beside the primary one, on white: "secondary" goes somewhere and takes the
-  // section's colour, "neutral" says no or goes back. "tinted" is filled.
+  // "primary": the one thing the screen is for. "secondary": another way on,
+  // such as "Review due words". "neutral": says no or goes back, such as
+  // "Already know" or "Cancel". "tinted": does it again or shows more of the
+  // same, such as "Play again". "ghost": a quiet link, on white or the light end
+  // of a gradient. "danger": removes something for good, or signs out.
   variant?: "primary" | "secondary" | "neutral" | "tinted" | "ghost" | "danger";
   type?: "button" | "submit";
   disabled?: boolean;

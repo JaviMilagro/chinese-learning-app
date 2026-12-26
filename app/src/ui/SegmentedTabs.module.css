@@ -22,7 +22,7 @@
   border: 0;
   border-radius: var(--radius-control);
   background: transparent;
-  font-size: 13px;
+  font-size: 13.5px;
   font-weight: 600;
   color: var(--secondary-text);
   cursor: pointer;
@@ -42,6 +42,13 @@
 .panel {
   composes: column from "./shared.module.css";
   gap: 12px;
+}
+
+/* On a phone, the rest of the screen, so that it has a foot. */
+@media (max-width: 600px) {
+  .fill {
+    flex: 1;
+  }
 }
 
 /* Windows contrast themes drop backgrounds and shadows. */

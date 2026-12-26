@@ -6,17 +6,20 @@ import styles from "./Disclosure.module.css";
 export function Disclosure({
   label,
   count,
+  plain = false,
   children,
 }: {
   // The same open and closed. Chinese in it is marked as such.
   label: ReactNode;
   count?: number;
+  // No box, only a line on top: inside a card that already is one.
+  plain?: boolean;
   children: ReactNode;
 }) {
   const [open, setOpen] = useState(false);
   const panel = useId();
   return (
-    <div className={styles.disclosure}>
+    <div className={plain ? styles.plain : styles.disclosure}>
       <button
         type="button"
         className={styles.toggle}

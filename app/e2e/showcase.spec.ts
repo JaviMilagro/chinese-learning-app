@@ -1,5 +1,6 @@
-// The shared components in a real browser, on /showcase.html. Contrast is
-// measured on the theme's colours, in lib/theme.test.ts.
+// The shared components in a real browser, on /showcase.html. The theme's
+// pairs of colours are measured in lib/theme.test.ts; here, every text on what
+// really lies behind it.
 
 import { expect, test, type Locator, type Page } from "@playwright/test";
 import { doubleText } from "./text";
@@ -12,6 +13,8 @@ const PAGES = [
   { query: "?parts", role: "button", name: /^Listen: 学习/, stops: 14 },
   { query: "?parts-long", role: "button", name: /不好意思/, stops: 14 },
   { query: "?dialogs", role: "button", name: "Choose a topic", stops: 5 },
+  { query: "?fill", role: "button", name: "Start", stops: 4 },
+  { query: "?looks=vocabulary", role: "button", name: "Save", stops: 26 },
 ] as const;
 const CONTROLS = "a[href], button, input, select, textarea, [role=tab]";
 
@@ -35,8 +38,11 @@ const spilling = (page: Page) =>
         const inline = getComputedStyle(element).display === "inline";
         // What is only heard is clipped on purpose.
         if (getComputedStyle(element).clipPath === "inset(50%)") return false;
+        // A meaning cut with an ellipsis, in a row that opens (WordRow), is
+        // longer than its box on purpose; it still may not leave the screen.
+        const cut = getComputedStyle(element).textOverflow === "ellipsis";
         return (
-          (!inline && element.scrollWidth > element.clientWidth + 1) ||
+          (!inline && !cut && element.scrollWidth > element.clientWidth + 1) ||
           left < 0 ||
           right > document.documentElement.clientWidth
         );

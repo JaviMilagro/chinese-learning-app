@@ -3,7 +3,12 @@
   padding: 0 12px;
   border: 1px solid color-mix(in srgb, var(--accent) 15%, var(--card));
   border-radius: var(--radius-medium);
-  background: color-mix(in srgb, var(--accent) 5%, var(--card));
+  background: var(--accent-wash);
+}
+
+.plain {
+  padding: 2px 2px 0;
+  border-top: 1px solid var(--accent-pale);
 }
 
 .toggle {
@@ -55,7 +60,8 @@
 
 /* A Windows contrast theme keeps the border, in its own colour. */
 @media (forced-colors: active) {
-  .disclosure {
+  .disclosure,
+  .plain {
     border-color: CanvasText;
   }
 }

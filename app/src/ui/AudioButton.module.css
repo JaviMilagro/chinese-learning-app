@@ -23,18 +23,18 @@
   gap: 8px;
   padding: 4px 18px;
   border-radius: var(--radius-card);
-  background: color-mix(in srgb, var(--accent) 12%, var(--card));
+  background: var(--accent-tint);
   overflow-wrap: anywhere;
 }
 
 .row {
-  background: color-mix(in srgb, var(--accent) 8%, var(--card));
+  background: var(--accent-pale);
 }
 
 /* The slow ones are white with an outline, under the word and in a row. */
 .slow,
 .round {
-  border: 1.5px solid color-mix(in srgb, var(--accent) 20%, var(--card));
+  border: 1.5px solid var(--accent-line);
   color: var(--text);
 }
 

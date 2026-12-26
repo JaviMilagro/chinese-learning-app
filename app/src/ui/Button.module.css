@@ -38,8 +38,8 @@
 }
 
 .tinted {
-  background: color-mix(in srgb, var(--accent) 12%, var(--card));
-  border-color: color-mix(in srgb, var(--accent) 35%, var(--card));
+  background: var(--accent-tint);
+  border-color: var(--accent-edge);
 }
 
 /* No background: it belongs on white or the light end of a gradient, not over
@@ -54,11 +54,18 @@
   color: var(--card);
 }
 
-/* A pale fill under dark text, whichever button it was. */
+/* The palest fill and the muted text, whichever button it was, so that it is
+   never heavier than one beside it that can be pressed. */
 .button:disabled {
-  background: color-mix(in srgb, var(--accent) 24%, var(--card));
+  background: var(--accent-pale);
   border-color: transparent;
-  color: var(--text);
+  color: var(--secondary-text);
   box-shadow: none;
   cursor: default;
+}
+
+/* A dangerous one stays red, pale. */
+.danger:disabled {
+  background: var(--danger-pale);
+  color: var(--danger-pale-text);
 }

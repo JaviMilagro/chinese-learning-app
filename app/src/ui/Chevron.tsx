@@ -6,7 +6,7 @@ export function Chevron({ className }: { className?: string }) {
     <svg
       aria-hidden="true"
       viewBox="0 0 24 24"
-      className={`${String(styles.chevron)} ${String(className)}`}
+      className={[styles.chevron, className].filter(Boolean).join(" ")}
     >
       <path d="M6 9l6 6 6-6" />
     </svg>

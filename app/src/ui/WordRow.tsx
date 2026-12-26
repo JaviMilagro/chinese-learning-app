@@ -10,6 +10,7 @@ export function WordRow({
   tags,
   onOpen,
   trailing,
+  tinted = false,
 }: {
   word: string;
   pinyin: string;
@@ -18,10 +19,13 @@ export function WordRow({
   badge?: ReactNode;
   // Under the meaning, such as where a word was saved from.
   tags?: ReactNode;
-  // Opens the word; without it the row is only read.
+  // Opens the word, and the meaning then takes one line; without it the row is
+  // only read, and whole.
   onOpen?: () => void;
   // Tags and buttons on the right.
   trailing?: ReactNode;
+  // A pale section fill without a shadow, as in the list after a session.
+  tinted?: boolean;
 }) {
   const text = (
     <>
@@ -36,7 +40,11 @@ export function WordRow({
     </>
   );
   return (
-    <div className={styles.row}>
+    <div
+      className={[styles.row, tinted && styles.tinted]
+        .filter(Boolean)
+        .join(" ")}
+    >
       {onOpen ? (
         <button type="button" className={styles.main} onClick={onOpen}>
           {text}

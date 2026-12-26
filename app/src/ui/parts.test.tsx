@@ -24,6 +24,8 @@ const toneOf = (element: HTMLElement) => ({
   background: element.style.getPropertyValue("--tone-background"),
   border: element.style.getPropertyValue("--tone-border"),
   text: element.style.getPropertyValue("--tone-text"),
+  // Absent from a tone that fills no bar, as `toEqual` reads undefined.
+  bar: element.style.getPropertyValue("--tone-bar") || undefined,
 });
 
 // docs/contracts/app.md, Levels, and docs/code-standards.md §1: LevelPicker.
@@ -469,4 +471,23 @@ test.each([
   play.mockResolvedValue(undefined);
   await tap();
   expect(screen.getByRole("button")).toHaveAccessibleName("Play 学");
+});
+
+test("an audio button is compact or small, not both", () => {
+  // @ts-expect-error A compact button has one size.
+  render(<AudioButton compact small src="a.mp3" label="学" />);
+  expect(screen.getByRole("button")).toBeDefined();
+});
+
+test("an arrow with no class of its own writes none", () => {
+  const { container } = render(
+    <LevelPicker
+      highestUnlockedLevel={2}
+      value={1}
+      onChange={vi.fn()}
+      onLocked={vi.fn()}
+    />,
+  );
+  const arrow = container.querySelector("svg");
+  expect(arrow?.getAttribute("class")).not.toMatch(/undefined/);
 });

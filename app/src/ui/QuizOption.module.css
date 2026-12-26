@@ -23,12 +23,18 @@
 .option[aria-pressed="true"]:not([data-mark]) {
   border-width: 2px;
   border-color: var(--action);
-  background: color-mix(in srgb, var(--accent) 5%, var(--card));
+  background: var(--accent-wash);
 }
 
 .option[data-mark] {
   border-color: var(--tone-border);
   background: var(--tone-background);
+}
+
+/* The picked one keeps a thick border once marked: a right answer that was
+   picked does not look like the one of a skipped question. */
+.option[data-mark][aria-pressed="true"] {
+  border-width: 3px;
 }
 
 /* Once answered, the options that are neither right nor picked step back. */
@@ -46,7 +52,7 @@
   min-width: 2.2em;
   min-height: 2.2em;
   border-radius: 50%;
-  background: color-mix(in srgb, var(--accent) 10%, var(--card));
+  background: var(--accent-soft);
   color: var(--accent-text);
   font-family: var(--font-title);
   font-size: 13px;
@@ -102,7 +108,8 @@
 
 /* Forced colours drop the tint: a thicker border says which was picked. */
 @media (forced-colors: active) {
-  .option[aria-pressed="true"] {
+  /* Twice the attribute, to outweigh the rule for a pick not yet marked. */
+  .option[aria-pressed="true"][aria-pressed="true"] {
     border-width: 3px;
   }
 }

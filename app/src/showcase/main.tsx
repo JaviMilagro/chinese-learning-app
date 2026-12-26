@@ -1,9 +1,17 @@
 // The shared components in their states, at /showcase.html on the development
-// server: Vocabulary, ?writing, ?parts, ?dialogs, and ?long and ?parts-long for the longest texts.
+// server: Vocabulary, ?writing, ?parts, ?dialogs, ?long and ?parts-long for the
+// longest texts, ?fill, and ?looks=writing, vocabulary, listening or testme for
+// the looks in each section's colours.
 
 import { StrictMode, useState, type ReactNode } from "react";
 import { createRoot } from "react-dom/client";
-import { writeTheme } from "../lib/theme";
+import {
+  sectionVariables,
+  statusTone,
+  toneVariables,
+  writeTheme,
+  type Section,
+} from "../lib/theme";
 import { lockHint } from "../lib/format";
 import { AudioButton } from "../ui/AudioButton";
 import { AudioNotice } from "../ui/AudioNotice";
@@ -420,6 +428,163 @@ function Short() {
   );
 }
 
+// A section without a background of its own yet gets its gradient alone.
+function Colours({
+  section,
+  children,
+}: {
+  section: Section;
+  children: ReactNode;
+}) {
+  if (section === "writing" || section === "vocabulary")
+    return <SectionBackground section={section}>{children}</SectionBackground>;
+  return (
+    <div
+      style={{
+        ...sectionVariables(section),
+        display: "flex",
+        flexDirection: "column",
+        gap: 12,
+        minHeight: "100dvh",
+        padding: 20,
+        background:
+          "linear-gradient(var(--gradient-angle), var(--gradient-from), var(--gradient-to))",
+      }}
+    >
+      {children}
+    </div>
+  );
+}
+
+// The looks a section takes: a finished deck, the buttons that cannot be
+// pressed, the rows and boxes, and the answers once picked.
+function Looks({ section }: { section: Section }) {
+  const [level, setLevel] = useState(2);
+  const meanings = ["to study", "to learn something from somebody over years"];
+  const options = [
+    { said: "picked", chosen: true },
+    { said: "picked right", chosen: true, mark: "correct" },
+    { said: "skipped", chosen: false, mark: "correct", skipped: true },
+    { said: "picked wrong", chosen: true, mark: "wrong" },
+    { said: "neither", chosen: false },
+  ] as const;
+  return (
+    <Colours section={section}>
+      <ScreenHeader
+        label="词汇 · cíhuì"
+        title="Looks"
+        backLabel="Back"
+        onBack={nothing}
+        trailing={
+          <LevelPicker
+            highestUnlockedLevel={2}
+            value={level}
+            onChange={setLevel}
+            onLocked={nothing}
+          />
+        }
+      />
+      <Button variant="ghost">See all</Button>
+      <div data-finished style={toneVariables(statusTone.mastered)}>
+        <ProgressHeader
+          label="LEARN · HSK 2"
+          current={5}
+          total={5}
+          backLabel="Back"
+          onBack={nothing}
+        />
+      </div>
+      <ProgressHeader
+        label="REVIEW · HSK 2"
+        current={3}
+        total={10}
+        backLabel="Back"
+        onBack={nothing}
+      />
+      <Button>Start review</Button>
+      <Button variant="secondary">Review due words</Button>
+      <Button variant="neutral">Already know</Button>
+      <Button variant="tinted">Play again</Button>
+      <Button variant="danger">Delete</Button>
+      <Button disabled>Save</Button>
+      <Button variant="danger" disabled>
+        Delete forever
+      </Button>
+      <AudioButton src={SOUND} label="学习" />
+      <AudioButton slow src={SOUND} label="学习" />
+      <AudioButton small src={SOUND} label="the example sentence" />
+      <AudioButton compact src={SOUND} label="学习" />
+      <WordRow
+        word="学习"
+        pinyin="xuéxí"
+        meanings={meanings}
+        badge={<LevelBadge level={7} />}
+        tags={<StatusTag status="learning" />}
+        onOpen={nothing}
+      />
+      <WordRow word="休息" pinyin="xiūxi" meanings={meanings} />
+      <WordRow
+        tinted
+        word="喜欢"
+        pinyin="xǐhuan"
+        meanings={meanings}
+        tags={<StatusTag status="mastered" />}
+      />
+      <Disclosure label="View breakdown" count={3}>
+        <p>Listening 72 of 100</p>
+      </Disclosure>
+      <Disclosure plain label="Rating breakdown">
+        <p>Good 4</p>
+      </Disclosure>
+      {options.map((option) => (
+        <QuizOption
+          key={option.said}
+          letter="A"
+          text={option.said}
+          chosen={option.chosen}
+          mark={"mark" in option ? option.mark : undefined}
+          skipped={"skipped" in option}
+          meta="to study"
+          onPick={option.said === "picked" ? nothing : undefined}
+        />
+      ))}
+      <RatingBar
+        days={{ again: 1, hard: 2, good: 6, easy: 15 }}
+        onRate={nothing}
+      />
+      <EmptyState title="Nothing due">Come back tomorrow.</EmptyState>
+    </Colours>
+  );
+}
+
+// Tabs whose panel takes the rest of a phone's screen, with a foot.
+function Fill() {
+  const [tab, setTab] = useState<(typeof TABS)[number]["id"]>("today");
+  return (
+    <SectionBackground section="vocabulary">
+      <ScreenHeader title="Today" backLabel="Back" onBack={nothing} />
+      <SegmentedTabs
+        fill
+        label="Fill"
+        tabs={TABS}
+        value={tab}
+        onChange={setTab}
+      >
+        <p>Five new words.</p>
+        <div
+          style={{
+            display: "flex",
+            flexDirection: "column",
+            marginTop: "auto",
+          }}
+        >
+          <Button>Start</Button>
+        </div>
+      </SegmentedTabs>
+    </SectionBackground>
+  );
+}
+
 const PAGES: Record<string, () => ReactNode> = {
   "?short": Short,
   "?leave": Leave,
@@ -429,6 +594,11 @@ const PAGES: Record<string, () => ReactNode> = {
   "?parts": () => <Parts />,
   "?parts-long": () => <Parts long />,
   "?dialogs": Dialogs,
+  "?fill": Fill,
+  "?looks=writing": () => <Looks section="writing" />,
+  "?looks=vocabulary": () => <Looks section="vocabulary" />,
+  "?looks=listening": () => <Looks section="listening" />,
+  "?looks=testme": () => <Looks section="testme" />,
 };
 
 writeTheme(document.documentElement);

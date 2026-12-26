@@ -22,11 +22,11 @@ export function AudioButton({
   // What is heard, such as "学 xué".
   label: string;
   slow?: boolean;
-  // The round button of a list row, without words.
-  compact?: boolean;
-  // Beside a sentence or an answer rather than under the word.
-  small?: boolean;
-}) {
+} & ( // The round button of a list row, without words. It has one size.
+  | { compact: true; small?: never }
+  // Small: beside a sentence or an answer rather than under the word.
+  | { compact?: false; small?: boolean }
+)) {
   const { playing, play, stop } = useAudio();
   // The clip that could not be played. Another one starts clean.
   const [failure, setFailure] = useState<string>();
