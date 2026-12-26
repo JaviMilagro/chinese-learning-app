@@ -1,0 +1,7 @@
+.target {
+  composes: lineIcon from "../../ui/shared.module.css";
+  flex-shrink: 0;
+  width: 30px;
+  height: 30px;
+  stroke-width: 2.4;
+}
