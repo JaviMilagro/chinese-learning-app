@@ -17,14 +17,12 @@
 }
 
 .card {
+  composes: frame from "./account.module.css";
   display: flex;
   flex-direction: column;
   gap: 10px;
   padding: 14px 16px;
   border: 1px solid var(--line);
-  border-radius: var(--radius-card);
-  background: var(--card);
-  box-shadow: var(--shadow-card);
 }
 
 .level {
