@@ -16,6 +16,19 @@ export interface TrackLine {
 // A "Line" tap this soon into a line means the one before, in seconds.
 const JUST_STARTED = 1;
 
+// In the background practice pauses, and keeps its place (docs/listening.md §8).
+export function usePauseWhenHidden(stop: () => void) {
+  useEffect(() => {
+    const pause = () => {
+      if (document.visibilityState === "hidden") stop();
+    };
+    document.addEventListener("visibilitychange", pause);
+    return () => {
+      document.removeEventListener("visibilitychange", pause);
+    };
+  }, [stop]);
+}
+
 export function useClipPlayer({
   clip,
   lines,
@@ -84,17 +97,7 @@ export function useClipPlayer({
     if (locked && practice === "playing") stop();
   }, [locked, practice, stop]);
 
-  // In the background practice pauses, and keeps its place
-  // (docs/listening.md §8).
-  useEffect(() => {
-    const pause = () => {
-      if (document.visibilityState === "hidden") stop();
-    };
-    document.addEventListener("visibilitychange", pause);
-    return () => {
-      document.removeEventListener("visibilitychange", pause);
-    };
-  }, [stop]);
+  usePauseWhenHidden(stop);
 
   const playFrom = async (second: number) => {
     setKept(second);
