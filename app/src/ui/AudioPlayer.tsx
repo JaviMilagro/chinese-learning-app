@@ -4,28 +4,19 @@
 import { SLOW_RATE } from "../lib/audio";
 import { duration as time, rate, times } from "../lib/format";
 import styles from "./AudioPlayer.module.css";
+import { COULD_NOT_PLAY, examPlayName, examWords, LOADING } from "./clipWords";
+import { PlayButton } from "./PlayButton";
 import type { ClipPlayer } from "./useClipPlayer";
-
-const ICONS = {
-  play: "M8 5.5v13l11-6.5-11-6.5z",
-  pause: "M6 5h4.5v14H6zM13.5 5H18v14h-4.5z",
-};
 
 function words(player: ClipPlayer): string {
   const { exam, state, slow, line } = player;
-  const { phase, play, plays, quiet } = exam;
+  const { plays } = exam;
   // In the status line's own place, so that nothing moves.
-  if (player.waiting) return "Loading…";
+  if (player.waiting) return LOADING;
   if (player.locked) {
-    const of = `${String(play)} of ${String(plays)}`;
-    if (phase === "playing") return `Playing… ${of}`;
-    if (phase === "quiet")
-      return `Pause before play ${of} · ${String(quiet)} s`;
-    if (phase === "interrupted") return "Interrupted · tap play to go on";
-    if (phase === "failed") return "Could not play · tap play to try again";
-    return `Tap play · plays ${times(plays)}, no pause`;
+    return examWords(exam) ?? `Tap play · plays ${times(plays)}, no pause`;
   }
-  if (player.failed) return "Could not play · tap play to try again";
+  if (player.failed) return COULD_NOT_PLAY;
   if (state === "playing") return `Playing… · ${rate(slow ? SLOW_RATE : 1)}`;
   if (player.picked) return `Line ${String(line + 1)}`;
   if (state === "paused") return "Paused";
@@ -37,10 +28,7 @@ function words(player: ClipPlayer): string {
 
 function playName({ locked, state, exam }: ClipPlayer): string {
   if (!locked) return state === "playing" ? "Pause clip" : "Play clip";
-  if (exam.phase === "interrupted") return "Go on with the clip";
-  if (exam.phase === "playing" || exam.phase === "quiet")
-    return "Playing in exam conditions, no pause";
-  return "Start exam playback";
+  return examPlayName(exam);
 }
 
 export function AudioPlayer({ player }: { player: ClipPlayer }) {
@@ -98,21 +86,12 @@ export function AudioPlayer({ player }: { player: ClipPlayer }) {
         >
           {rate(slow ? SLOW_RATE : 1)}
         </button>
-        <button
-          type="button"
-          className={styles.play}
-          // Not disabled, which would drop the focus to the page.
-          aria-disabled={busy || undefined}
-          aria-label={playName(player)}
-          onClick={(event) => {
-            // The second tap of a double tap would pause it again.
-            if (event.detail <= 1) player.toggle();
-          }}
-        >
-          <svg aria-hidden="true" viewBox="0 0 24 24">
-            <path d={ICONS[playing ? "pause" : "play"]} />
-          </svg>
-        </button>
+        <PlayButton
+          label={playName(player)}
+          playing={playing}
+          busy={busy}
+          onPlay={player.toggle}
+        />
         <button
           type="button"
           className={styles.side}

@@ -9,7 +9,7 @@ import {
   useNavigate,
   useSearchParams,
 } from "react-router";
-import { saveQuizResult, useProfile } from "../../data/functions";
+import { clearRetest, saveQuizResult, useProfile } from "../../data/functions";
 import { prefetchClips } from "../../lib/audio";
 import type { QuizFile, TestItem } from "../../lib/content-types";
 import { byId, selectable } from "../../lib/levels";
@@ -17,6 +17,7 @@ import { Loading } from "../../ui/Loading";
 import { ProgressHeader } from "../../ui/ProgressHeader";
 import { SectionBackground } from "../../ui/SectionBackground";
 import { useLeave } from "../../ui/useLeave";
+import { useCardLevels } from "./missed";
 import { skillLabel, skillsIn } from "./picks";
 import { Question } from "./Question";
 import { questionById } from "./quizFile";
@@ -37,10 +38,17 @@ function Round({
   level,
   file,
   questions,
+  retest,
+  onRight,
+  onFinish,
 }: {
   level: number;
   file: QuizFile;
   questions: readonly TestItem[];
+  retest: boolean;
+  // What a right answer and the end of the round do, for whoever starts it.
+  onRight?: (itemId: string) => void;
+  onFinish?: (result: Parameters<typeof saveQuizResult>[0]) => void;
 }) {
   const leave = useLeave("/test");
   const navigate = useNavigate();
@@ -53,6 +61,7 @@ function Round({
   };
   const { at, answers } = progress;
   const item = questions[at];
+  useCardLevels(level);
   useEffect(() => {
     void prefetchClips(
       questions.map(
@@ -76,16 +85,18 @@ function Round({
     return (
       <Results
         level={level}
+        quiz={file}
         total={questions.length}
         correct={questions.length - missed.length}
         missed={missed}
         asked={questions}
+        retest={retest}
         onDone={leave}
       />
     );
   const last = at === questions.length - 1;
   const finish = () => {
-    void saveQuizResult({
+    onFinish?.({
       id: progress.id,
       level,
       totalItems: questions.length,
@@ -119,6 +130,7 @@ function Round({
         stimulus={file.stimuli.find((s) => s.stimulusId === item.stimulusId)}
         answer={answers[at]}
         onAnswer={(answer) => {
+          if (isRight(item, answer)) onRight?.(item.itemId);
           keep({ answers: [...answers, answer] });
         }}
         next={last ? "See results" : "Next question"}
@@ -142,7 +154,17 @@ function Named({ level, file }: { level: number; file: QuizFile }) {
     );
     return found.every((item) => item !== undefined) ? found : [];
   }, [file, ids]);
-  return <Round level={level} file={file} questions={questions} />;
+  const round = { level, file, questions };
+  // A retest takes what is answered right off the list, and stores no result.
+  return params.get("retest") === "1" ? (
+    <Round {...round} retest onRight={(itemId) => void clearRetest(itemId)} />
+  ) : (
+    <Round
+      {...round}
+      retest={false}
+      onFinish={(result) => void saveQuizResult(result)}
+    />
+  );
 }
 
 export function Quiz() {
