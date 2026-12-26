@@ -23,7 +23,47 @@ for (const width of [320, 390]) {
     const sheet = page.getByRole("dialog", {
       name: "Sign out on this device?",
     });
+    // A sheet takes no press until it could be read.
+    await page.waitForTimeout(600);
     await sheet.getByRole("button", { name: "Sign out" }).click();
     await expect(page).toHaveURL(/sign-in/);
   });
 }
+
+// The sheet comes up under the finger that tapped the row.
+test.describe("a small touch screen", () => {
+  test.use({ viewport: { width: 320, height: 568 }, hasTouch: true });
+
+  test("a double tap on the Sign out row signs nobody out", async ({
+    page,
+  }) => {
+    await page.clock.install();
+    await signedIn(page.context(), "Ana");
+    await page.goto("/profile");
+    await page.getByRole("button", { name: "View breakdown" }).click();
+    await expect(page.getByText("0 / 497")).toBeVisible();
+    // From here the page's clock moves only when told.
+    await page.clock.pauseAt(Date.now() + 60_000);
+
+    const row = page.getByRole("button", { name: "Sign out" });
+    await row.scrollIntoViewIfNeeded();
+    const box = await row.boundingBox();
+    const x = (box?.x ?? 0) + (box?.width ?? 0) * 0.75;
+    const y = (box?.y ?? 0) + (box?.height ?? 0) / 2;
+    await page.touchscreen.tap(x, y);
+    const under = await page.evaluate(
+      ([atX = 0, atY = 0]) =>
+        document.elementFromPoint(atX, atY)?.closest("button")?.textContent,
+      [x, y],
+    );
+    expect(under).toBe("Sign out");
+    await page.clock.runFor(120);
+    await page.touchscreen.tap(x, y);
+
+    // Read by now: the sheet is still there to be answered.
+    await page.clock.runFor(1000);
+    await page.getByRole("button", { name: "Stay signed in" }).tap();
+    await expect(page.getByRole("dialog")).toHaveCount(0);
+    await expect(page).toHaveURL(/profile/);
+  });
+});

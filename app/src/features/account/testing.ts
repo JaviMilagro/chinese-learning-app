@@ -14,3 +14,7 @@ export const connection = (online: boolean) => {
     dispatchEvent(new Event(online ? "online" : "offline"));
   });
 };
+// Past the moment in which a sheet's new answer takes no press, without waiting.
+export const later = () => {
+  vi.spyOn(performance, "now").mockReturnValue(performance.now() + 1000);
+};

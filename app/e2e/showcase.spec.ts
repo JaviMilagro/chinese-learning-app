@@ -454,6 +454,8 @@ test("a tap on the Coming later line changes nothing, in a sheet", async ({
   await page.getByRole("button", { name: "Choose a topic" }).click();
   const opener = page.getByRole("button", { name: /^HSK level/ });
   await opener.press("Enter");
+  // A sheet takes no press until it could be read.
+  await page.waitForTimeout(600);
   await page.getByText("Coming later").click();
   await expect(page.getByRole("list")).toBeVisible();
   expect(

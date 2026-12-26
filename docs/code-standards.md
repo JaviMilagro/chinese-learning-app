@@ -59,10 +59,10 @@ The prototypes already imply these components. Build each one once, before the s
 | `TranscriptLine` (speaker, zh, py, en, highlight range) | ListeningPlayer, ListeningReview, TalkToMeLive |
 | `QuizOption` (A–D, correct and wrong states) | ListeningQuiz, TestMe screens |
 | `Toast` + `useToast()` | VocabularyLearn, VocabularyReview, TalkToMe, TalkToMeMicDenied, ProfileLevels |
-| `Sheet` (`role="dialog"`, `aria-modal="true"`, `aria-label`, a scrim that closes it, a labelled close button, focus returned to the opener), `ConfirmDialog` | SignIn (privacy), Profile (privacy, sign out, delete), TalkToMe (topics, conversation settings), WritingChoose (filter) |
+| `Sheet` (`role="dialog"`, `aria-modal="true"`, `aria-label`, a scrim that closes it, a labelled close button, focus returned to the opener; what is in it takes no press that began before it could be read), `ConfirmDialog` | SignIn (privacy), Profile (privacy, sign out, delete), TalkToMe (topics, conversation settings), WritingChoose (filter) |
 | `Disclosure` (`label`, optional `count`, `children`): a button at least 44 px tall with `aria-expanded` and `aria-controls`, collapsed by default, one chevron that turns 180° when open, a label that does not change with the state | Profile, TalkToMeLive, TalkToMeFeedback, TestMeSpeakingFeedback, TestMeMockResults, TestMeResults, TestMeWritingFeedback, VocabularyLearn, VocabularySummary, WritingReview, ListeningReview |
 | `ConversationFeedback` (Fixes to try, Practise saying these, Grammar used, Save new words; one payload, `docs/talk-to-me.md` §4.3 = `docs/test-me-speaking.md` §2) | TalkToMeFeedback, TestMeSpeakingFeedback |
-| `PrivacyNote` (uses `config.transcriptRetentionDays`) | SignIn, Profile |
+| `PrivacySheet`, in `features/account` (uses `config.transcriptRetentionDays`) | SignIn, Profile |
 | `SectionBackground` | All Writing and Vocabulary screens |
 | `Button` (primary, secondary, neutral, tinted, ghost, danger; `docs/contracts/app.md`, Shared UI, says when each) | All screens |
 

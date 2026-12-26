@@ -109,6 +109,8 @@ for (const [width, height] of [
     await page.setViewportSize({ width, height });
     await page.goto("/showcase.html?dialogs");
     await page.getByRole("button", { name: "Choose a topic" }).click();
+    // A sheet takes no press until it could be read.
+    await page.waitForTimeout(600);
     const opener = page.getByRole("button", { name: /^HSK level/ });
     await opener.click();
     const list = page.getByRole("list");
@@ -133,6 +135,8 @@ for (const [width, height] of [
 test("a sheet makes room for the list it holds", async ({ page }) => {
   await page.goto("/showcase.html?short");
   await page.getByRole("button", { name: "Settings" }).click();
+  // A sheet takes no press until it could be read.
+  await page.waitForTimeout(600);
   await page.getByRole("button", { name: /^HSK level/ }).click();
   // All of it: three levels and the line under them.
   for (const line of await page.getByRole("listitem").all()) await inView(line);
@@ -194,6 +198,8 @@ test("a toast that has nothing to say takes no room", async ({ page }) => {
 test("a sheet and the busy confirm in it outlast Escape", async ({ page }) => {
   await page.goto("/showcase.html?short");
   await page.getByRole("button", { name: "Settings" }).click();
+  // A sheet takes no press until it could be read.
+  await page.waitForTimeout(600);
   await page.getByRole("button", { name: "Reset", exact: true }).click();
   await page.getByRole("button", { name: "Yes, reset" }).click();
   const working = page.getByText("Working…");

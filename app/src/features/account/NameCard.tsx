@@ -2,13 +2,10 @@
 
 import { useEffect, useRef, useState, type SubmitEvent } from "react";
 import { saveName, useAuthUser } from "../../data/account";
-import {
-  initialOf,
-  MAX_NAME_LENGTH,
-  validateDisplayName,
-} from "../../lib/profile";
+import { initialOf, MAX_NAME_LENGTH } from "../../lib/profile";
 import { Button } from "../../ui/Button";
 import { useMessage } from "../../ui/focus";
+import { typedName } from "./name";
 import styles from "./profile.module.css";
 import { useOnline } from "./useOnline";
 
@@ -22,7 +19,7 @@ function Editor({ name, onDone }: { name: string; onDone: () => void }) {
   useEffect(() => {
     input.current?.focus();
   }, []);
-  const valid = validateDisplayName(typed);
+  const valid = typedName(typed);
 
   async function save(event: SubmitEvent) {
     event.preventDefault();
@@ -47,7 +44,6 @@ function Editor({ name, onDone }: { name: string; onDone: () => void }) {
         <input
           ref={input}
           className={styles.input}
-          maxLength={MAX_NAME_LENGTH}
           autoComplete="given-name"
           value={typed}
           onChange={(event) => {
@@ -61,20 +57,24 @@ function Editor({ name, onDone }: { name: string; onDone: () => void }) {
           Enter 1–{MAX_NAME_LENGTH} characters for your display name.
         </p>
       )}
-      {!online && <p role="status">Needs internet to update your account.</p>}
+      <p role="status" className={styles.status}>
+        {sending
+          ? "Saving your name…"
+          : !online && "Needs internet to update your account."}
+      </p>
       {message}
       <div className={styles.pair}>
-        <Button variant="neutral" onClick={onDone}>
+        {/* What was sent cannot be called back. */}
+        <Button variant="neutral" disabled={sending} onClick={onDone}>
           Cancel
         </Button>
         {/* Pressed with a blank name, it says why nothing happened. */}
-        <button
+        <Button
           type="submit"
-          className={styles.save}
-          aria-disabled={valid === null || sending || !online}
+          unavailable={valid === null || sending || !online}
         >
-          Save name
-        </button>
+          {sending ? "Saving…" : "Save name"}
+        </Button>
       </div>
     </form>
   );

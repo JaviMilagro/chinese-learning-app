@@ -4,7 +4,7 @@ How the parts of `app/` meet. `docs/code-standards.md` says what each shared mod
 
 ## Routes
 
-Each feature exports its routes from `features/<name>/routes.tsx`; App core's `routes.tsx` only joins them, so features never edit it: App core adds a section's entry. A section's list of routes is flat, with no nesting, and each path is written in full, starting with the section's one base. A section's screens are fetched when one is first opened, so the first download does not grow with each section: `routes.tsx` names each section once, with that base. An address under that path with no screen leads Home, and if the screens cannot be fetched the app offers a reload. The build stores them with the rest, so they open offline. State that names an item is in the URL, which replaces the prototypes' `readSession` keys. What else another part of the app may use from a feature, it exports from `features/<name>/index.ts`.
+Each feature exports its routes from `features/<name>/routes.tsx` (Account also from `profileRoutes.tsx`, so that the profile's screens stay out of the first download, which its `routes.tsx` is part of); App core's `routes.tsx` only joins them, so features never edit it: App core adds a section's entry. A section's list of routes is flat, with no nesting, and each path is written in full, starting with the section's one base. A section's screens are fetched when one is first opened, so the first download does not grow with each section: `routes.tsx` names each section once, with that base. An address under that path with no screen leads Home, and if the screens cannot be fetched the app offers a reload. The build stores them with the rest, so they open offline. State that names an item is in the URL, which replaces the prototypes' `readSession` keys. What else another part of the app may use from a feature, it exports from `features/<name>/index.ts`.
 
 These are the only paths another feature may link to. Everything below them is private to its feature.
 
@@ -72,7 +72,7 @@ A new version is downloaded in the background while the old one goes on serving,
 
 What the pilot taught. Vocabulary is the example to read.
 
-- **Routes.** Export `<name>Routes` from `routes.tsx`. Import your screens nowhere else, or they join the first download.
+- **Routes.** Export `<name>Routes` from `routes.tsx` (a second file, as Account's, only as above). Import your screens nowhere else, or they join the first download.
 - **Offline.** Your screens are stored by the build, and so is a content file that they import. Strokes, images and anything from another host are not: ask App core first.
 - **Loading.** `useLoaded` and `WhenRead` (`ui/WhenRead`) show `Loading` while a file is read, and what to do when it cannot be.
 - **Sessions.** Make the session once, from the rows as first read, and keep it in state, so later writes do not rebuild it. Key it by level. Call `prefetchClips` with all its clips at the start. An address with nothing to practise leads to the hub with `<Navigate replace>`.
@@ -137,7 +137,7 @@ A `Button` takes one variant:
 - `neutral`: says no or goes back, such as "Already know" or "Cancel".
 - `tinted`: does it again or shows more of the same, such as "Play again".
 - `ghost`: a quiet link, on white or the light end of a gradient.
-- `danger`: removes something for good, or signs out.
+- `danger`: removes something for good, or signs out leaving unsent changes behind.
 
 A finished deck turns green when the screen puts `toneVariables(statusTone.mastered)` on an element round its `ProgressHeader`: the count and the bar take the tone.
 
