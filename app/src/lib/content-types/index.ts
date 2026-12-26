@@ -14,10 +14,6 @@ export type Tokens =
 export type GrammarIds = string[];
 export type ClipFile = ClipDocument[];
 /**
- * Word ids that can stand in each other's place: the gap-fill never puts two of a group in one bank. A word alone in its group is never in a bank.
- */
-export type SwapGroups = string[][];
-/**
  * Word ids never offered as each other's wrong option
  */
 export type SynonymGroups = string[][];
@@ -32,7 +28,6 @@ export interface ContentFiles {
   "listening-clips.schema.json": ClipFile;
   "quiz.schema.json": QuizFile;
   "speaking.schema.json": SpeakingSet;
-  "swaps.schema.json": SwapGroups;
   "synonyms.schema.json": SynonymGroups;
   "talk.schema.json": TalkFile;
   "words.schema.json": WordFile;
