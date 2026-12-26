@@ -1036,7 +1036,9 @@ async function traced(page: Page, char: string) {
 async function finish(page: Page, title: string) {
   await page.getByRole("button", { name: "Finish session" }).click();
   await expect(page.getByRole("heading", { name: title })).toBeVisible();
-  await page.goto("/writing");
+  // As a learner leaves, so that what was written is shown with no restart.
+  // The header's Back has the same name and comes first.
+  await page.getByRole("button", { name: "Back to Writing" }).last().click();
 }
 
 // From the launcher: chooses `char`, misses it from memory, and practises it
@@ -1086,16 +1088,37 @@ async function sentences(page: Page) {
 test("Writing from start to end, with a connection and without one", async () => {
   const context = await open(profile());
   const server = await keepReviews(context);
-  const { rows } = server;
   const page = await context.newPage();
   await page.goto("/writing");
   await stored(page);
   await page.reload();
 
+  // Each review the app sends, in order.
+  const sent = () =>
+    server.sent.map(
+      (row) => `${String(row.item_key)} ${String(row.last_rating)}`,
+    );
+  // A character written cleanly after a miss, and when it comes back.
+  const learned = (char: string) => {
+    const row = server.rows.get(`character ${char}`);
+    expect(row).toMatchObject({
+      last_rating: "easy",
+      reps: 1,
+      interval_days: 4,
+      lapses: 0,
+    });
+    const days =
+      (Date.parse(String(row?.due_at)) -
+        Date.parse(String(row?.last_reviewed_at))) /
+      86_400_000;
+    // Due at the start of the fourth day.
+    expect(days).toBeGreaterThan(2.9);
+    expect(days).toBeLessThan(4.1);
+  };
+
   await missAndReview(page, "八");
-  await expect
-    .poll(() => rows.get("八"))
-    .toMatchObject({ last_rating: "easy" });
+  await expect.poll(sent).toEqual(["八 again", "八 easy"]);
+  learned("八");
   await sentences(page);
 
   server.offline = true;
@@ -1103,13 +1126,13 @@ test("Writing from start to end, with a connection and without one", async () =>
   await page.reload();
   await missAndReview(page, "人");
   await sentences(page);
-  expect(rows.has("人")).toBe(false);
-
-  // What was written meanwhile reaches the server.
+  // What was written is kept through a restart, and then reaches the server.
+  await page.reload();
   server.offline = false;
   await context.setOffline(false);
   await expect
-    .poll(() => rows.get("人"), SLOW)
-    .toMatchObject({ last_rating: "easy" });
+    .poll(sent, SLOW)
+    .toEqual(["八 again", "八 easy", "人 again", "人 easy"]);
+  learned("人");
   await context.close();
 });

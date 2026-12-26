@@ -1,6 +1,6 @@
 // Writes a character in the writing box, stroke by stroke. Used by tests only.
 
-import type { Page } from "@playwright/test";
+import { expect, type Page } from "@playwright/test";
 import { readFileSync } from "node:fs";
 
 // Where the strokes of `char` run on the screen: the writer's own mapping of
@@ -10,6 +10,7 @@ export async function strokesOnScreen(page: Page, char: string) {
     readFileSync(`../data/strokes/${char}.json`, "utf8"),
   ) as { medians: [number, number][][] };
   const writer = page.locator("svg:has(> defs)");
+  await expect(writer).toBeVisible();
   await writer.scrollIntoViewIfNeeded();
   const box = await writer.boundingBox();
   if (!box) throw new Error("no writing box");

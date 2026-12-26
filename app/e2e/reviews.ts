@@ -8,7 +8,10 @@ import type { BrowserContext } from "@playwright/test";
 export async function keepReviews(context: BrowserContext) {
   const state = {
     offline: false,
+    // By kind and item, as the database keys them.
     rows: new Map<string, Record<string, unknown>>(),
+    // Every row the app sent, one sent twice included.
+    sent: [] as Record<string, unknown>[],
   };
   await context.route("https://supabase.test/rest/v1/**", (route) => {
     if (state.offline) return route.abort("internetdisconnected");
@@ -18,11 +21,12 @@ export async function keepReviews(context: BrowserContext) {
       return route.fulfill({ json: [...state.rows.values()] });
     if (!url.endsWith("/put_reviews")) return route.fallback();
     const sent = request.postDataJSON() as {
-      p_items: { item_key: string; based_on?: string }[];
+      p_items: { kind: string; item_key: string; based_on?: string }[];
     };
     for (const row of sent.p_items) {
       delete row.based_on;
-      state.rows.set(row.item_key, {
+      state.sent.push(row);
+      state.rows.set(`${row.kind} ${row.item_key}`, {
         source: "level",
         saved_at: null,
         saved_at_level: null,
