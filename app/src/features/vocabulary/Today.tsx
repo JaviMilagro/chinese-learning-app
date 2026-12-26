@@ -45,10 +45,8 @@ function ReviewCard({
           <strong>{waiting.length}</strong> due
         </p>
         <div className={styles.head}>
-          <div>
-            <h2>Review due words</h2>
-            <p>{waiting.length > 0 ? waitingLine(waiting, now) : none}</p>
-          </div>
+          <h2>Review due words</h2>
+          <p>{waiting.length > 0 ? waitingLine(waiting, now) : none}</p>
         </div>
       </div>
       {waiting.length > 0 && (
@@ -117,7 +115,9 @@ export function Today({
                 </li>
               ))}
             </ul>
-            <div className={waiting ? styles.soft : undefined}>
+            <div
+              className={`${String(styles.action)} ${waiting ? String(styles.soft) : ""}`}
+            >
               <Button
                 variant={waiting ? "secondary" : "primary"}
                 onClick={(clicks) => {

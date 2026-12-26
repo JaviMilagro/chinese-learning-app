@@ -206,10 +206,10 @@ test("the next card starts with its hint closed, and a toast says when", async (
   click("Pinyin hint");
   click("Show answer");
   fireEvent.click(rating("Again"));
-  expect(screen.getByRole("button", { name: "Pinyin hint" })).toHaveAttribute(
-    "aria-pressed",
-    "false",
-  );
+  // Its name says it, "Hide pinyin" once opened, so it has no pressed state.
+  expect(
+    screen.getByRole("button", { name: "Pinyin hint" }),
+  ).not.toHaveAttribute("aria-pressed");
   // Without the word: it may be the answer to what comes next.
   const toast = screen.getByText("Back in this session");
   expect(toast.textContent).not.toContain(first.word);

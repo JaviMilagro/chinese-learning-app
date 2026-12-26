@@ -39,6 +39,7 @@
 
 .review .head {
   flex: 1 1 10em;
+  flex-direction: column;
 }
 
 /* The number over its word, in a square that grows with larger text. */
@@ -170,8 +171,16 @@ a.quiz {
   }
 }
 
-.soft {
-  composes: soft from "./learn.module.css";
+/* The button is as wide as the card, whichever it is. */
+.action {
+  display: flex;
+  flex-direction: column;
+}
+
+/* A filled button that does not lead: the prototype's second one. */
+.soft > button {
+  border-color: transparent;
+  background: color-mix(in srgb, var(--accent) 12%, var(--card));
 }
 
 .progress h2 {

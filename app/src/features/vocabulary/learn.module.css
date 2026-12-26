@@ -106,10 +106,14 @@ span.badge {
   grid-template-columns: 1fr 1fr;
 }
 
+/* The character tiles, as drawn. */
 .parts li {
   display: flex;
   align-items: center;
   gap: 9px;
+  padding: 6px 9px;
+  border-radius: var(--radius-control);
+  background: var(--gradient-from);
 }
 
 .parts li > span:first-child {
@@ -273,24 +277,6 @@ span.badge {
 .listCard li > div {
   background: color-mix(in srgb, var(--gradient-from) 40%, var(--card));
   box-shadow: none;
-}
-
-/* A filled button that does not lead: the prototype's second one. */
-.soft {
-  display: flex;
-  flex-direction: column;
-}
-
-.soft > button {
-  border-color: transparent;
-  background: color-mix(in srgb, var(--accent) 12%, var(--card));
-}
-
-/* The character tiles, as drawn. */
-.parts li {
-  padding: 6px 9px;
-  border-radius: var(--radius-control);
-  background: var(--gradient-from);
 }
 
 .done h1,

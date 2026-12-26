@@ -43,17 +43,10 @@
   composes: word from "./learn.module.css";
 }
 
-/* docs/vocabulary.md 5.3; a long word as 9.6 says. */
-.front .word {
+/* docs/vocabulary.md 5.3 and 9.6; a long word takes the word card's size. */
+.front .word[data-length="1"],
+.front .word[data-length="2"] {
   font-size: 64px;
-}
-
-.front .word[data-length="3"] {
-  font-size: 42px;
-}
-
-.front .word[data-length="4"] {
-  font-size: 34px;
 }
 
 .title {
@@ -70,16 +63,9 @@
   composes: meaning from "./learn.module.css";
 }
 
-.back .word {
+.back .word[data-length="1"],
+.back .word[data-length="2"] {
   font-size: 44px;
-}
-
-.back .word[data-length="3"] {
-  font-size: 42px;
-}
-
-.back .word[data-length="4"] {
-  font-size: 34px;
 }
 
 .breakdown,
@@ -106,17 +92,9 @@
 }
 
 .hint {
-  composes: pressable from "./vocabulary.module.css";
   flex-shrink: 0;
   padding: 0 14px;
   color: var(--text);
-}
-
-/* Thicker too: colour is not the only sign, and forced colours drop it. */
-.hint[aria-pressed="true"] {
-  border-width: 3px;
-  border-color: var(--accent);
-  background: color-mix(in srgb, var(--accent) 12%, var(--card));
 }
 
 .end {
@@ -163,21 +141,7 @@
 }
 
 .foot {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-}
-
-/* The free room goes above the first of two, not between them. */
-.foot ~ .foot {
-  margin-top: 0;
-}
-
-/* Within reach of a thumb; a long card pushes it down and is never under it. */
-@media (max-width: 600px) {
-  .foot {
-    margin-top: auto;
-  }
+  composes: foot from "./vocabulary.module.css";
 }
 
 .asks {

@@ -61,7 +61,6 @@ export function Front({
             <button
               type="button"
               className={styles.hint}
-              aria-pressed={hint}
               onClick={() => {
                 setHint(!hint);
               }}

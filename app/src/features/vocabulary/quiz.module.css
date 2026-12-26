@@ -75,16 +75,8 @@
   font-size: 52px;
 }
 
-/* Within reach of a thumb, under however much. */
-@media (max-width: 600px) {
-  .next {
-    margin-top: auto;
-  }
-}
-
-.next {
-  display: flex;
-  flex-direction: column;
+.foot {
+  composes: foot from "./vocabulary.module.css";
 }
 
 /* The bar of a finished round. */

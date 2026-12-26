@@ -187,7 +187,7 @@ test("the waiting line parts overdue, due today and saved by the learner's day",
     saved("2026-03-01"),
   ];
   expect(waitingLine(reviewWords(items, 1, cards, noon), noon)).toBe(
-    "1 overdue · 2 due today · 1 saved · ~1 min",
+    "1 overdue · 2 due today · 1 saved · ~1\u00a0min",
   );
 });
 
@@ -200,11 +200,12 @@ test("the next review is the soonest of the learner's words", () => {
   expect(nextDue([], 1)).toBeNull();
 });
 
-// Three words a minute, and a session is 20 words however many wait.
+// docs/vocabulary.md 5.1: three words a minute, and one session of 20 at most.
+// The space does not break.
 test.each([
-  [1, "~1 min"],
-  [8, "~3 min"],
-  [60, "~7 min"],
+  [1, "~1\u00a0min"],
+  [8, "~3\u00a0min"],
+  [60, "~7\u00a0min"],
 ])("%i waiting words are %s", (count, said) => {
   const items = cards.slice(0, count).map((_, i) => item(i));
   expect(waitingLine(reviewWords(items, 2, cards, now), now)).toContain(said);

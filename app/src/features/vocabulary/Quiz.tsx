@@ -259,7 +259,7 @@ function Round({
               />
             )}
           </div>
-          <div className={styles.next}>
+          <div className={styles.foot}>
             <Button onClick={forward}>
               {last
                 ? `See results (${String(score)} / ${String(total)})`
