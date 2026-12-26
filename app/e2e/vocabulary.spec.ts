@@ -261,6 +261,17 @@ test("the second tap of a double tap leaves the summary up", async ({
   await expect(heading).toHaveText("Well done!");
 });
 
+// Every text at twice its size, as a phone's text setting does.
+function doubleText() {
+  const sizes = Array.from(
+    document.querySelectorAll<HTMLElement>("body *"),
+    (element) =>
+      [element, parseFloat(getComputedStyle(element).fontSize)] as const,
+  );
+  for (const [element, size] of sizes)
+    element.style.fontSize = `${String(size * 2)}px`;
+}
+
 test("the card at 320 px with doubled text: the buttons stack", async ({
   page,
 }) => {
@@ -270,15 +281,7 @@ test("the card at 320 px with doubled text: the buttons stack", async ({
   const known = page.getByRole("button", { name: /Already know/ });
   const add = page.getByRole("button", { name: /Add & finish/ });
   await expect(add).toBeVisible();
-  await page.evaluate(() => {
-    const sizes = Array.from(
-      document.querySelectorAll<HTMLElement>("body *"),
-      (element) =>
-        [element, parseFloat(getComputedStyle(element).fontSize)] as const,
-    );
-    for (const [element, size] of sizes)
-      element.style.fontSize = `${String(size * 2)}px`;
-  });
+  await page.evaluate(doubleText);
   const [first, second] = [await known.boundingBox(), await add.boundingBox()];
   expect(second?.y).toBeGreaterThan((first?.y ?? 0) + (first?.height ?? 0));
   expect(await fits(page)).toBe(true);
@@ -660,11 +663,11 @@ const colours = (element: Element, [fill = "", ink = ""]: string[]) => {
 // docs/code-standards.md 4.12: in a Windows contrast theme the colours are the
 // system's, on a pressed button too.
 for (const scheme of ["light", "dark"] as const) {
-  test(`forced colours, ${scheme}: the chosen chip and the pinyin hint`, async ({
+  test(`forced colours, ${scheme}: the chosen chip, the pinyin hint and the quiz`, async ({
     page,
   }) => {
     await page.emulateMedia({ forcedColors: "active", colorScheme: scheme });
-    await signedIn(page, 1, dueRows(1));
+    await signedIn(page, 1, dueRows(5));
     await page.goto("/vocabulary?tab=browse");
     const chip = await page
       .getByRole("button", { name: "All topics" })
@@ -678,6 +681,16 @@ for (const scheme of ["light", "dark"] as const) {
     await page.mouse.move(0, 0);
     const read = await hint.evaluate(colours, ["ButtonFace", "ButtonText"]);
     expect(read.shown).toEqual(read.system);
+
+    await page.goto("/vocabulary/quiz");
+    for (const name of ["Chinese to English", /^Pinyin/]) {
+      const pressed = page.getByRole("button", { name, pressed: true });
+      const shown = await pressed.evaluate(colours, [
+        "Highlight",
+        "HighlightText",
+      ]);
+      expect(shown.shown).toEqual(shown.system);
+    }
   });
 }
 
@@ -755,3 +768,91 @@ test("review and quiz: the buttons stand at the foot", async ({ page }) => {
   ).toBeVisible();
   expect(await below(/^Next$/)).toBeLessThan(40);
 });
+
+test("a long English word on a card is not broken", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 720 });
+  await signedIn(page, 2);
+  const id = encodeURIComponent("不好意思|bù hǎoyìsi");
+  await page.goto(`/vocabulary/learn?word=${id}`);
+  await expect(
+    page.getByRole("button", { name: /Already know/ }),
+  ).toBeVisible();
+  await page.evaluate(doubleText);
+  const meaning = page.getByText("to feel embarrassed");
+  const read = await meaning.evaluate((element, word) => {
+    const node = element.firstChild;
+    if (!node) return 0;
+    const range = document.createRange();
+    const at = element.textContent.indexOf(word);
+    range.setStart(node, at);
+    range.setEnd(node, at + word.length);
+    return range.getClientRects().length;
+  }, "embarrassed");
+  expect(read).toBe(1);
+});
+
+test("today: the button's arrow is never alone on a line", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 720 });
+  await signedIn(page, 1);
+  await page.goto("/vocabulary");
+  const button = page.getByRole("button", { name: "Start your first 5 words" });
+  await expect(button).toBeVisible();
+  // At every width down to where "words" takes a line to itself.
+  for (let width = 260; width >= 120; width -= 4) {
+    const apart = await button.evaluate((element, px) => {
+      element.style.width = `${String(px)}px`;
+      const arrow = element.querySelector("svg")?.getBoundingClientRect();
+      const walk = document.createTreeWalker(element, NodeFilter.SHOW_TEXT);
+      let last: DOMRect | undefined;
+      for (let node = walk.nextNode(); node; node = walk.nextNode()) {
+        const at = node.textContent?.indexOf("words") ?? -1;
+        if (at < 0) continue;
+        const range = document.createRange();
+        range.setStart(node, at);
+        range.setEnd(node, at + 5);
+        last = range.getBoundingClientRect();
+      }
+      return (arrow?.top ?? 0) >= (last?.bottom ?? 0);
+    }, width);
+    expect(apart, `at ${String(width)} px`).toBe(false);
+  }
+});
+
+// docs/vocabulary.md 5.5 and 9.6.
+test("quiz: a word of one or two characters is 52 px", async ({ page }) => {
+  await signedIn(page, 1, dueRows(5));
+  await page.goto("/vocabulary/quiz");
+  const word = page.getByRole("heading", { level: 1 });
+  await expect(word).toHaveAttribute("data-length", /^[12]$/);
+  await expect(word).toHaveCSS("font-size", "52px");
+});
+
+test("today: the word list is at the foot of a phone", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await signedIn(page, 1);
+  await page.goto("/vocabulary");
+  const list = page.locator("section", {
+    has: page.getByRole("heading", { name: "HSK 1 word list" }),
+  });
+  const box = await list.boundingBox();
+  expect(844 - (box?.y ?? 0) - (box?.height ?? 0)).toBeLessThan(40);
+});
+
+for (const width of [320, 390]) {
+  test(`the summary's tick is beside its heading at ${String(width)} px`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width, height: 844 });
+    await signedIn(page, 1, dueRows(1));
+    await page.goto("/vocabulary/review");
+    await page.getByRole("button", { name: "Show answer" }).click();
+    await page.getByRole("button", { name: /^Good / }).click();
+    const heading = page.getByRole("heading", { name: "Well done!" });
+    const tick = heading.locator("xpath=../preceding-sibling::span");
+    const [mark, title] = [
+      await tick.boundingBox(),
+      await heading.boundingBox(),
+    ];
+    expect(title?.x).toBeGreaterThan((mark?.x ?? 0) + (mark?.width ?? 0));
+  });
+}

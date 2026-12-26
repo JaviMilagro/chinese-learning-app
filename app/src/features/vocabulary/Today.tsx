@@ -18,7 +18,7 @@ import {
   type ReviewWord,
 } from "./reviewRound";
 import styles from "./today.module.css";
-import { useNow } from "./useNow";
+import { useNow } from "../../ui/useNow";
 
 function ReviewCard({
   items,
@@ -59,6 +59,20 @@ function ReviewCard({
         </Button>
       )}
     </section>
+  );
+}
+
+// A button's words with the arrow that follows them.
+function Led({ label }: { label: string }) {
+  const cut = label.lastIndexOf(" ") + 1;
+  return (
+    <span>
+      {label.slice(0, cut)}
+      <span className={styles.last}>
+        {label.slice(cut)}
+        <Chevron />
+      </span>
+    </span>
   );
 }
 
@@ -123,8 +137,7 @@ export function Today({
                   if (clicks < 2) void navigate("/vocabulary/learn");
                 }}
               >
-                {learnLabel(done, first, words.length)}
-                <Chevron />
+                <Led label={learnLabel(done, first, words.length)} />
               </Button>
             </div>
           </>

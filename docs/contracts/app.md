@@ -121,6 +121,10 @@ App core builds a component when two features need it. Before the pilot: `Screen
 
 `SectionBackground` draws Writing and Vocabulary. Listening, Quizzes and Account ask App core for theirs.
 
+Moved there from a section once another needed them: `Chips` (one choice of a row of filters: `label` names the group, `options` are `[value, text]` pairs with `null` for a value such as "All", `value` is the picked one and `onPick` is told the one tapped, the current one too; the screen says what a long row does), `useLeave(fallback)` (out of a session: back, or to `fallback` if the app was opened in it), `useNow(data)` (the time that statuses and due dates are told by, taken again when `data` changes, when the app is seen again and when the day turns) and, in `ui/WhenRead`, `useLoaded`, `Loaded` and `WhenRead` (what needs a file read first; `failure` is what is said when it cannot be; `useLoaded`'s `load` must keep its identity, with `useCallback` or outside the component, as a new one starts a new read). `shownWord`, in `lib/`, shows a stored word from its `itemKey` and `snapshot`, with its card or without one.
+
+A `WordRow` that opens something (`onOpen`) cuts its meaning to one line with an ellipsis, and its accessible name keeps the whole meaning; one that opens nothing shows it whole. With `tinted` it is a pale section fill without a shadow.
+
 `QuizOption` says the result of a marked question to a screen reader, once, so no screen does; the screen marks the right option and the one picked.
 
 A screen shows no toast while a `Sheet` or `ConfirmDialog` is open, as it would be neither seen nor heard. A `ConfirmDialog` whose action takes time is shown as `busy` until it ends.

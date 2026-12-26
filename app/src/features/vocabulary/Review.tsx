@@ -31,7 +31,7 @@ import {
   type Session,
 } from "./reviewRound";
 import { ReviewSummary } from "./ReviewSummary";
-import { useLeave } from "./useLeave";
+import { useLeave } from "../../ui/useLeave";
 import { WithCards } from "./WithCards";
 
 function Round({
@@ -173,7 +173,7 @@ export function Review() {
   const location = useLocation();
   const state = location.state as { first?: readonly string[] } | null;
   const first = state?.first;
-  const leave = useLeave();
+  const leave = useLeave("/vocabulary");
 
   return (
     <SectionBackground section="vocabulary">

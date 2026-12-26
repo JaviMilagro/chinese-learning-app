@@ -16,10 +16,10 @@ import { LevelBadge } from "../../ui/LevelBadge";
 import { Loading } from "../../ui/Loading";
 import { StatusTag } from "../../ui/StatusTag";
 import { WordRow } from "../../ui/WordRow";
-import { Chips } from "./Chips";
+import { Chips } from "../../ui/Chips";
 import { savedWords, SOURCES, sourceOf, toStudy } from "./savedList";
 import styles from "./saved.module.css";
-import { useNow } from "./useNow";
+import { useNow } from "../../ui/useNow";
 import { forgetRow, useWordList } from "./useWordList";
 import shared from "./vocabulary.module.css";
 
@@ -29,7 +29,7 @@ function Source({ of }: { of: string }) {
   if (!from) return null;
   return (
     <span className={styles.tag} style={toneVariables(from.tone)}>
-      {from.label}
+      From {from.label}
     </span>
   );
 }
