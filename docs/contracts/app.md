@@ -73,11 +73,11 @@ What the pilot taught. Vocabulary is the example to read.
 
 - **Routes.** Export `<name>Routes` from `routes.tsx`. Import your screens nowhere else, or they join the first download.
 - **Offline.** Your screens are stored by the build, and so is a content file that they import. Strokes, images and anything from another host are not: ask App core first.
-- **Loading.** Show `Loading` while a file is read. If it fails show `Reload`, but nothing when `useStale()` is true, as the app says it then.
+- **Loading.** `useLoaded` and `WhenRead` (`ui/WhenRead`) show `Loading` while a file is read, and what to do when it cannot be.
 - **Sessions.** Make the session once, from the rows as first read, and keep it in state, so later writes do not rebuild it. Key it by level. Call `prefetchClips` with all its clips at the start. An address with nothing to practise leads to the hub with `<Navigate replace>`.
 - **Writes.** Store an answer as it is made, or once at the end where the spec says so. Write only what `lib/srs` returns (`schedule`, `addToReview`, `pullForward`), so that `basedOn` is set. The second tap of a double tap (`event.detail > 1`) does nothing.
-- **Leaving.** Back leads to where the learner was, or to the hub, replacing the entry, when the app was opened on that address. A screen that takes another's place in a session starts at its top.
-- **Exercises with one right answer.** Try the generated questions by script over the whole word list, and read a sample of a few hundred: a second right answer is the fault the reviews found most.
+- **Leaving.** `useLeave(fallback)` leads back to where the learner was, or to the hub when the app was opened on that address. A screen that takes another's place in a session starts at its top.
+- **Exercises with one right answer.** Try the generated questions by script over the whole word list, and read a sample of a few hundred: a second right answer is the fault the reviews found most. An example sentence explains a word and does not test it, so another word often fits: use sentences written for the exercise.
 - **Unit tests.** `setUpShell(name)` (`data/test-shell.ts`), with `fakeSupabase()` and `signIn` (`data/fake-supabase.ts`), stands in for Supabase; its `state` makes it offline, down or refusing. Never the real project. App core adds a new table or function to it.
 - **Browser tests.** `signedIn(context, name)` (`e2e/learner.ts`) stands in for Supabase with a profile only: a section whose test needs rows asks App core. `e2e/text.ts` enlarges the text. `e2e/offline.spec.ts` runs the built app.
 
