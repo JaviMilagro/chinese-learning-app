@@ -7,7 +7,7 @@ import { signIn } from "../../data/fake-supabase";
 import { onboarded, setUpShell } from "../../data/test-shell";
 import { standInForDialog } from "../../ui/test-dialog";
 import { onboardingRoutes, signInRoutes } from "./routes";
-import { button, click, connection } from "./testing";
+import { button, click, connection, effects } from "./testing";
 
 const shell = setUpShell("screens");
 standInForDialog();
@@ -68,6 +68,22 @@ test("a second tap sends no second link", async () => {
   await act(() => Promise.resolve());
 });
 
+// A link sent, and the minute after it gone by.
+const inbox = async (address = "test@example.com") => {
+  vi.useFakeTimers({ toFake: ["Date", "setInterval", "clearInterval"] });
+  open();
+  type("Email address", address);
+  click("Email me a sign-in link");
+  await says(/in this browser/);
+};
+const aMinuteOn = async () => {
+  // First the countdown's clock has to have started.
+  await effects();
+  act(() => {
+    vi.advanceTimersByTime(60_000);
+  });
+};
+
 // docs/account.md, edge cases: resend, after a wait.
 test("a link can be asked for again after a minute", async () => {
   vi.useFakeTimers({ toFake: ["Date", "setInterval", "clearInterval"] });
@@ -80,6 +96,7 @@ test("a link can be asked for again after a minute", async () => {
     "aria-disabled",
     "true",
   );
+  await effects();
   act(() => {
     vi.advanceTimersByTime(59_000);
   });
@@ -103,39 +120,23 @@ test("a second link that is refused says why", async () => {
   open();
   askForLink();
   await says(/in this browser/);
-  act(() => {
-    vi.advanceTimersByTime(60_000);
-  });
+  await aMinuteOn();
   shell.server.state.noLink = { status: 429, code: "x" };
   click("Resend link");
   await says(/Too many links/);
 });
 
-// A link sent, and the minute after it gone by.
-const inbox = async (address = "test@example.com") => {
-  vi.useFakeTimers({ toFake: ["Date", "setInterval", "clearInterval"] });
-  open();
-  type("Email address", address);
-  click("Email me a sign-in link");
-  await says(/in this browser/);
-};
-const aMinuteOn = () => {
-  act(() => {
-    vi.advanceTimersByTime(60_000);
-  });
-};
-
 test("a second tap on Resend sends one link, and hides the last outcome", async () => {
   const send = vi.spyOn(shell.client.auth, "signInWithOtp");
   await inbox();
-  aMinuteOn();
+  await aMinuteOn();
   click("Resend link");
   const sent = await says(/Link sent again/);
   // By keyboard too: the focus is on what was said, not lost.
   await vi.waitFor(() => {
     expect(document.activeElement).toBe(sent);
   });
-  aMinuteOn();
+  await aMinuteOn();
   shell.server.state.linkHeld = new Promise(() => undefined);
   send.mockClear();
   click("Resend link");
@@ -150,7 +151,7 @@ test("a second tap on Resend sends one link, and hides the last outcome", async 
 test("offline after sending, it says why no link can be asked for", async () => {
   const send = vi.spyOn(shell.client.auth, "signInWithOtp");
   await inbox();
-  aMinuteOn();
+  await aMinuteOn();
   send.mockClear();
   connection(false);
   expect(screen.getByRole("status")).toHaveTextContent("You're offline");
