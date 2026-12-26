@@ -45,7 +45,8 @@ export function WriteChar({
           `Wrong strokes: ${String(wrong)}. ${String(ALLOWED)} are allowed.`}
       </p>
       {!answered && (
-        // Its place is kept until the box is there, so nothing moves.
+        // Its place is kept while it is hidden, so showing it adds no height. The
+        // box’s loading line, above, still goes, and this moves up by it.
         <div
           className={styles.clear}
           style={{ visibility: state === "ready" ? "visible" : "hidden" }}
