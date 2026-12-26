@@ -1,0 +1,24 @@
+# Every writing task ever released: its id never disappears or moves (docs/contracts/content.md).
+hsk1-xihuan
+hsk1-tianqi
+hsk2-yiqi
+hsk2-yinwei
+hsk3-bisai
+hsk3-anjing
+hsk3-ditu
+hsk3-dangao
+hsk3-san
+hsk3-dasao
+hsk3-ku
+hsk3-pa
+hsk3-qi
+hsk3-shua
+hsk3-paizhao
+hsk3-fashao
+hsk3-banjia
+hsk3-qifei
+hsk3-xigua
+hsk3-xingli
+hsk3-daxiongmao
+hsk3-kaihui
+hsk3-duanlian
