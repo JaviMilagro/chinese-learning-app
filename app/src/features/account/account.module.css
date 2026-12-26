@@ -182,11 +182,23 @@
   cursor: pointer;
 }
 
-.links {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 4px 14px;
+/* Two small links in one row. The second keeps its place when the words of
+   the first change. */
+.actions {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-self: stretch;
+}
+
+.link[aria-disabled="true"] {
+  color: var(--secondary-text);
+  cursor: default;
+}
+
+.quiet {
+  composes: link;
+  font-weight: 500;
+  color: var(--secondary-text);
 }
 
 .sent {
@@ -361,14 +373,13 @@
   list-style: none;
 }
 
+/* Its line is kept before there is something to say, so that saying it moves
+   nothing. */
 .status {
+  min-height: 1.5em;
   font-size: 12.5px;
+  line-height: 1.5;
   color: var(--secondary-text);
-}
-
-/* It is there before it has something to say, and takes no room until then. */
-.status:empty {
-  margin-bottom: -10px;
 }
 
 /* What the card holds once a link is sent. */
@@ -407,4 +418,13 @@
   stroke-width: 2;
   stroke-linecap: round;
   stroke-linejoin: round;
+}
+
+/* What is said on that card, no larger than the text over it. */
+.said {
+  font-size: 14px;
+}
+
+.said p {
+  margin: 0;
 }

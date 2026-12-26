@@ -23,18 +23,45 @@ import { SectionBackground } from "../../ui/SectionBackground";
 import { WordRow } from "../../ui/WordRow";
 import styles from "./account.module.css";
 import { LEVEL_TEXT } from "./levelText";
+import { Settled } from "./Settled";
 import { useOnline } from "./useOnline";
 
 const LEVELS = selectable({ highestUnlockedLevel: CONTENT_MAX_LEVEL });
 const NEXT_LATER = byId(CONTENT_MAX_LEVEL + 1).label;
 
-function Page({ children }: { children: ReactNode }) {
+function Page({
+  swapped,
+  children,
+}: {
+  // A step that has taken the other's place.
+  swapped: boolean;
+  children: ReactNode;
+}) {
   return (
     <SectionBackground section="account" art="onboarding">
-      <div className={styles.content}>{children}</div>
+      <Settled swapped={swapped} className={styles.content}>
+        {children}
+      </Settled>
     </SectionBackground>
   );
 }
+
+// The last failure keeps its room while another try is on its way, so that
+// nothing under the finger moves, and is not seen or heard meanwhile.
+const Said = ({
+  sending,
+  children,
+}: {
+  sending: boolean;
+  children: ReactNode;
+}) => (
+  <div
+    className={styles.said}
+    style={sending ? { visibility: "hidden" } : undefined}
+  >
+    {children}
+  </div>
+);
 
 // That it is saving, or why it cannot.
 const Status = ({ sending }: { sending: boolean }) => {
@@ -78,7 +105,8 @@ function NameStep({
     try {
       await saveName(valid);
       onSaved(valid);
-      await navigate("?step=level");
+      // Only from here: whoever has moved on is not fetched back.
+      if (location.pathname === "/onboarding") await navigate("?step=level");
     } catch {
       say("Your name was not saved. Try again.");
       setSending(false);
@@ -86,14 +114,17 @@ function NameStep({
   }
 
   return (
-    <Page>
+    <Page swapped={saved !== ""}>
       <ProgressHeader
         label="GETTING STARTED"
         count="Step 1 of 2"
         current={1}
         total={2}
         backLabel="Back to sign-in"
-        onBack={() => void signOut()}
+        onBack={() => {
+          // Not while the name is on its way.
+          if (!sending) void signOut();
+        }}
       />
       <div className={styles.intro}>
         <span className={styles.hello}>
@@ -111,7 +142,7 @@ function NameStep({
       <form className={styles.fill} onSubmit={(event) => void save(event)}>
         <div className={styles.card}>
           <Status sending={sending} />
-          {!sending && message}
+          <Said sending={sending}>{message}</Said>
           <div className={styles.labelRow}>
             <label htmlFor="display-name">Display name</label>
             {(typed !== undefined || !saved) && (
@@ -183,14 +214,16 @@ function LevelStep({ name }: { name: string }) {
   }
 
   return (
-    <Page>
+    <Page swapped>
       <ProgressHeader
         label="STARTING LEVEL"
         count="Step 2 of 2"
         current={2}
         total={2}
         backLabel="Back to your name"
-        onBack={() => void navigate("?step=name")}
+        onBack={() => {
+          if (!sending) void navigate("?step=name");
+        }}
       />
       <div className={styles.intro}>
         <span className={styles.hello}>
@@ -240,8 +273,6 @@ function LevelStep({ name }: { name: string }) {
         </p>
       </section>
       <div className={styles.foot}>
-        <Status sending={sending} />
-        {!sending && message}
         <Button
           disabled={!online}
           unavailable={sending}
@@ -249,6 +280,8 @@ function LevelStep({ name }: { name: string }) {
         >
           Start learning at {level.label}
         </Button>
+        <Status sending={sending} />
+        <Said sending={sending}>{message}</Said>
       </div>
     </Page>
   );

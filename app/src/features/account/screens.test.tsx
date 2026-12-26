@@ -8,7 +8,7 @@ import { signIn } from "../../data/fake-supabase";
 import { onboarded, setUpShell } from "../../data/test-shell";
 import { standInForDialog } from "../../ui/test-dialog";
 import { onboardingRoutes, signInRoutes } from "./routes";
-import { button, click, connection, effects } from "./testing";
+import { button, click, connection } from "./testing";
 
 // What Google said about the learner; an email link says nothing.
 const google = vi.hoisted(() => ({ givenName: "" }));
@@ -86,17 +86,23 @@ test("a second tap sends no second link", async () => {
   await act(() => Promise.resolve());
 });
 
-// A link sent, and the minute after it gone by.
+// The inbox, once its own effects have run: its countdown and its watch on the
+// connection start with the one that moves the focus.
+const arrived = () =>
+  vi.waitFor(() => {
+    expect(document.activeElement).toBe(
+      screen.getByRole("heading", { name: "Check your inbox" }),
+    );
+  });
+// A link sent, under a clock the test moves.
 const inbox = async (address = "test@example.com") => {
   vi.useFakeTimers({ toFake: ["Date", "setInterval", "clearInterval"] });
   open();
   type("Email address", address);
   click("Email me a sign-in link");
-  await says(/in this browser/);
+  await arrived();
 };
-const aMinuteOn = async () => {
-  // First the countdown's clock has to have started.
-  await effects();
+const aMinuteOn = () => {
   act(() => {
     vi.advanceTimersByTime(60_000);
   });
@@ -104,24 +110,13 @@ const aMinuteOn = async () => {
 
 // docs/account.md, edge cases: resend, after a wait.
 test("a link can be asked for again after a minute", async () => {
-  vi.useFakeTimers({ toFake: ["Date", "setInterval", "clearInterval"] });
-  open();
   // Its own address: an earlier test's request may still arrive.
-  type("Email address", "again@example.com");
-  click("Email me a sign-in link");
-  await says(/in this browser/);
-  expect(button("Resend link in 60 seconds")).toHaveAttribute(
-    "aria-disabled",
-    "true",
-  );
-  await effects();
+  await inbox("again@example.com");
+  expect(button("Resend in 60 s")).toHaveAttribute("aria-disabled", "true");
   act(() => {
     vi.advanceTimersByTime(59_000);
   });
-  expect(button("Resend link in 1 second")).toHaveAttribute(
-    "aria-disabled",
-    "true",
-  );
+  expect(button("Resend in 1 s")).toHaveAttribute("aria-disabled", "true");
   act(() => {
     vi.advanceTimersByTime(1000);
   });
@@ -130,15 +125,12 @@ test("a link can be asked for again after a minute", async () => {
   expect(
     shell.server.emails.filter(({ email }) => email === "again@example.com"),
   ).toHaveLength(2);
-  expect(button(/Resend link in/)).toHaveAttribute("aria-disabled", "true");
+  expect(button(/Resend in/)).toHaveAttribute("aria-disabled", "true");
 });
 
 test("a second link that is refused says why", async () => {
-  vi.useFakeTimers({ toFake: ["Date", "setInterval", "clearInterval"] });
-  open();
-  askForLink();
-  await says(/in this browser/);
-  await aMinuteOn();
+  await inbox();
+  aMinuteOn();
   shell.server.state.noLink = { status: 429, code: "x" };
   click("Resend link");
   await says(/Too many links/);
@@ -147,14 +139,14 @@ test("a second link that is refused says why", async () => {
 test("a second tap on Resend sends one link, and hides the last outcome", async () => {
   const send = vi.spyOn(shell.client.auth, "signInWithOtp");
   await inbox();
-  await aMinuteOn();
+  aMinuteOn();
   click("Resend link");
   const sent = await says(/Link sent again/);
   // By keyboard too: the focus is on what was said, not lost.
   await vi.waitFor(() => {
     expect(document.activeElement).toBe(sent);
   });
-  await aMinuteOn();
+  aMinuteOn();
   shell.server.state.linkHeld = new Promise(() => undefined);
   send.mockClear();
   click("Resend link");
@@ -169,7 +161,7 @@ test("a second tap on Resend sends one link, and hides the last outcome", async 
 test("offline after sending, it says why no link can be asked for", async () => {
   const send = vi.spyOn(shell.client.auth, "signInWithOtp");
   await inbox();
-  await aMinuteOn();
+  aMinuteOn();
   send.mockClear();
   connection(false);
   expect(screen.getByRole("status")).toHaveTextContent("You're offline");
@@ -189,7 +181,7 @@ test("another method keeps the address, and its minute", async () => {
   // The same address: back to the link already sent.
   click("Email me a sign-in link");
   screen.getByRole("heading", { name: "Check your inbox" });
-  expect(button(/Resend link in/)).toBeInTheDocument();
+  expect(button(/Resend in/)).toBeInTheDocument();
   expect(send).not.toHaveBeenCalled();
   // Another may be sent at once.
   click("Use another method");
@@ -197,6 +189,72 @@ test("another method keeps the address, and its minute", async () => {
   click("Email me a sign-in link");
   await says(/other@example.com/);
   expect(send).toHaveBeenCalledTimes(1);
+});
+
+// A slow connection, and a learner who does not wait for it.
+test("a link that arrives after the inbox was left does not bring it back", async () => {
+  const send = vi.spyOn(shell.client.auth, "signInWithOtp");
+  await inbox("slow@example.com");
+  aMinuteOn();
+  let answer: () => void = () => undefined;
+  shell.server.state.linkHeld = new Promise((done) => {
+    answer = done;
+  });
+  send.mockClear();
+  click("Resend link");
+  click("Use another method");
+  // Nothing else is sent while one is on its way.
+  expect(button("Email me a sign-in link")).toBeDisabled();
+  expect(button("Continue with Google")).toBeDisabled();
+  type("Email address", "slow@example.com");
+  answer();
+  await vi.waitFor(() => {
+    expect(button("Email me a sign-in link")).toBeEnabled();
+  });
+  screen.getByLabelText("Email address");
+  // It counts from when it arrived: nothing more for this address yet.
+  click("Email me a sign-in link");
+  await arrived();
+  expect(send).toHaveBeenCalledTimes(1);
+});
+
+test("the privacy sheet stays while the link arrives behind it", async () => {
+  open();
+  let answer: () => void = () => undefined;
+  shell.server.state.linkHeld = new Promise((done) => {
+    answer = done;
+  });
+  askForLink();
+  click("Privacy details");
+  answer();
+  await screen.findByRole("heading", {
+    name: "Check your inbox",
+    hidden: true,
+  });
+  await screen.findByRole("dialog", { name: "What we store" });
+  click("Got it");
+  expect(screen.queryByRole("dialog")).toBeNull();
+});
+
+test("the same address is sent again once its minute is over", async () => {
+  const send = vi.spyOn(shell.client.auth, "signInWithOtp");
+  await inbox();
+  click("Use another method");
+  aMinuteOn();
+  send.mockClear();
+  click("Email me a sign-in link");
+  await arrived();
+  expect(send).toHaveBeenCalledTimes(1);
+});
+
+// A double tap: the second press lands on the card that has just come up.
+test("a card that has just taken another's place takes no press", async () => {
+  await inbox();
+  fireEvent.click(button("Use another method"), { detail: 1 });
+  screen.getByRole("heading", { name: "Check your inbox" });
+  click("Use another method");
+  fireEvent.click(button("Email me a sign-in link"), { detail: 1 });
+  screen.getByLabelText("Email address");
 });
 
 test("a new link ends the message about an old one", async () => {
@@ -376,6 +434,30 @@ test("a second press saves once", async () => {
   expect(finishes).toHaveBeenCalledTimes(1);
 });
 
+// A double tap: the second press lands on the step that has just come up.
+test("a step that has just taken the other's place takes no press", async () => {
+  const finishes = vi.spyOn(account, "completeOnboarding");
+  await levelStep();
+  fireEvent.click(button("Start learning at HSK 1"), { detail: 1 });
+  expect(finishes).not.toHaveBeenCalled();
+  click("Back to your name");
+  await heading("What should we call you?");
+  fireEvent.click(button("Back to sign-in"), { detail: 1 });
+  expect(shell.server.ended).not.toContain(shell.me);
+});
+
+test("Back does nothing while a step is being saved", async () => {
+  await welcome();
+  type("Display name", "Ana");
+  click("Continue");
+  click("Back to sign-in");
+  await heading("Where are you starting?");
+  click("Start learning at HSK 1");
+  click("Back to your name");
+  await heading("Home");
+  expect(shell.server.ended).not.toContain(shell.me);
+});
+
 test("offline, sending the name's form saves nothing", async () => {
   const names = vi.spyOn(account, "saveName");
   await welcome();
@@ -459,7 +541,7 @@ test("a failed name save says so, sends once, and can be tried again", async () 
   shell.server.state.down = false;
   click("Continue");
   // Not the last failure while another try is on its way.
-  expect(screen.queryByText(/name was not saved/)).toBeNull();
+  expect(screen.getByText(/name was not saved/)).not.toBeVisible();
   await heading("Where are you starting?");
 });
 
@@ -474,7 +556,7 @@ test("a failed finish says so, sends once, and can be tried again", async () => 
   await says(/profile was not saved/);
   shell.server.state.down = false;
   click("Start learning at HSK 1");
-  expect(screen.queryByText(/profile was not saved/)).toBeNull();
+  expect(screen.getByText(/profile was not saved/)).not.toBeVisible();
   await heading("Home");
   expect(shell.server.profiles.get(shell.me)?.hsk_level).toBe(1);
 });

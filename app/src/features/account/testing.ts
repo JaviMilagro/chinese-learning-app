@@ -14,12 +14,9 @@ export const connection = (online: boolean) => {
     dispatchEvent(new Event(online ? "online" : "offline"));
   });
 };
-// Lets the effects run that a change on screen may have left waiting.
-export const effects = () =>
-  act(() => new Promise<void>((done) => setImmediate(done)));
 // Past the moment in which a sheet's new answer takes no press, without waiting.
 export const later = async () => {
-  // First the effect that starts that moment.
-  await effects();
+  // First the effect that starts that moment: it may not have run yet.
+  await act(() => new Promise<void>((done) => setImmediate(done)));
   vi.spyOn(performance, "now").mockReturnValue(performance.now() + 1000);
 };

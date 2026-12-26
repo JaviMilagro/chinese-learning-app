@@ -16,13 +16,13 @@ import {
 } from "../../data/account";
 import { useUserId } from "../../data/functions";
 import { useCountdown } from "../../lib/countdown";
-import { plural } from "../../lib/format";
 import { statusTone, toneVariables } from "../../lib/theme";
 import { Button } from "../../ui/Button";
 import { useMessage, useScreenHeading } from "../../ui/focus";
 import { SectionBackground } from "../../ui/SectionBackground";
 import styles from "./account.module.css";
 import { Privacy } from "./Privacy";
+import { Settled } from "./Settled";
 import { useOnline } from "./useOnline";
 
 // docs/account.md, edge cases.
@@ -64,12 +64,20 @@ const Offline = () => (
   <p role="status">You&apos;re offline — connect to the internet to sign in.</p>
 );
 
+// The privacy sheet under either card.
+type Sheet = Parameters<typeof Privacy>[0];
+
 // The name of the app over one card, and what is stored under it.
 function Entry({
   titleRef,
+  swapped,
+  sheet,
   children,
 }: {
   titleRef?: Ref<HTMLHeadingElement>;
+  // The card has taken the place of another.
+  swapped: boolean;
+  sheet: Sheet;
   children: ReactNode;
 }) {
   return (
@@ -92,8 +100,10 @@ function Entry({
           level.
         </p>
       </header>
-      <div className={styles.card}>{children}</div>
-      <Privacy />
+      <Settled swapped={swapped} className={styles.card}>
+        {children}
+      </Settled>
+      <Privacy {...sheet} />
     </Page>
   );
 }
@@ -104,6 +114,8 @@ interface Asked {
   at: number;
 }
 
+type Outcome = Awaited<ReturnType<typeof sendSignInLink>>;
+
 // Whether another may not yet be asked for the same address.
 const tooSoon = (asked: Asked | null, email: string) =>
   asked !== null &&
@@ -112,15 +124,19 @@ const tooSoon = (asked: Asked | null, email: string) =>
 
 function Sent({
   asked,
-  onAsked,
+  sending,
+  ask,
+  sheet,
   onBack,
 }: {
   asked: Asked;
-  onAsked: (to: string) => void;
+  // A link is on its way, asked for here or before this card was left.
+  sending: boolean;
+  ask: (to: string) => Promise<Outcome>;
+  sheet: Sheet;
   onBack: () => void;
 }) {
   const wait = useCountdown(asked.at + RESEND_AFTER_MS);
-  const [sending, setSending] = useState(false);
   // What the last asking came to. It takes the focus, so that it is read.
   const [message, say] = useMessage();
   const online = useOnline();
@@ -129,18 +145,12 @@ function Sent({
 
   async function resend() {
     if (held) return;
-    setSending(true);
-    const outcome = await sendSignInLink(asked.to);
-    setSending(false);
-    if (outcome !== "sent") say(NOT_SENT[outcome]);
-    else {
-      onAsked(asked.to);
-      say("Link sent again.");
-    }
+    const outcome = await ask(asked.to);
+    say(outcome === "sent" ? "Link sent again." : NOT_SENT[outcome]);
   }
 
   return (
-    <Entry>
+    <Entry swapped sheet={sheet}>
       <div className={styles.inbox}>
         <span
           aria-hidden="true"
@@ -159,22 +169,24 @@ function Sent({
           We sent a sign-in link to <strong>{asked.to}</strong>. Open it on this
           device, in this browser.
         </p>
-        {!online && <Offline />}
-        {/* Not the last outcome while another is on its way. */}
-        {!sending && message}
-        <div className={styles.links}>
-          <Button
-            variant="ghost"
-            unavailable={held}
+        <div className={styles.actions}>
+          <button
+            type="button"
+            className={styles.link}
+            aria-disabled={held || undefined}
             onClick={() => void resend()}
           >
-            {wait > 0
-              ? `Resend link in ${plural(wait, "second")}`
-              : "Resend link"}
-          </Button>
-          <Button variant="ghost" onClick={onBack}>
+            {wait > 0 ? `Resend in ${String(wait)} s` : "Resend link"}
+          </button>
+          <button type="button" className={styles.quiet} onClick={onBack}>
             Use another method
-          </Button>
+          </button>
+        </div>
+        {/* Under the links, so that nothing said here moves them. */}
+        <div className={styles.said}>
+          {!online && <Offline />}
+          {/* Not the last outcome while another is on its way. */}
+          {!sending && message}
         </div>
       </div>
     </Entry>
@@ -210,19 +222,24 @@ function Form({
   email,
   setEmail,
   asked,
+  sending,
+  ask,
+  sheet,
   onSent,
-  onAsked,
 }: {
   problem: string | null;
   email: string;
   setEmail: (email: string) => void;
   asked: Asked | null;
-  // To what was sent, with no new link asked for.
+  sending: boolean;
+  ask: (to: string) => Promise<Outcome>;
+  sheet: Sheet;
+  // To the inbox, for what has been sent.
   onSent: () => void;
-  onAsked: (to: string) => void;
 }) {
   const online = useOnline();
-  const [sending, setSending] = useState(false);
+  const [leaving, setLeaving] = useState(false);
+  const busy = leaving || sending;
   const [message, say] = useMessage(problem);
   const heading = useScreenHeading("Sign in");
 
@@ -234,13 +251,13 @@ function Form({
 
   async function google() {
     say(null);
-    setSending(true);
+    setLeaving(true);
     try {
       await signInWithGoogle();
     } catch {
       say("Google sign-in did not start. Try again.");
     }
-    setSending(false);
+    setLeaving(false);
   }
 
   async function send(event: SubmitEvent) {
@@ -251,18 +268,16 @@ function Form({
       return;
     }
     say(null);
-    setSending(true);
-    const outcome = await sendSignInLink(email);
-    setSending(false);
-    if (outcome === "sent") onAsked(email);
+    const outcome = await ask(email);
+    if (outcome === "sent") onSent();
     else say(NOT_SENT[outcome]);
   }
 
   return (
-    <Entry titleRef={heading}>
+    <Entry titleRef={heading} swapped={asked !== null} sheet={sheet}>
       {!online && <Offline />}
       {message}
-      <Button disabled={sending || !online} onClick={() => void google()}>
+      <Button disabled={busy || !online} onClick={() => void google()}>
         <span className={styles.withIcon}>
           <GoogleMark />
           Continue with Google
@@ -284,7 +299,7 @@ function Form({
             }}
           />
         </label>
-        <Button type="submit" variant="tinted" disabled={sending || !online}>
+        <Button type="submit" variant="tinted" disabled={busy || !online}>
           Email me a sign-in link
         </Button>
         <p className={styles.note}>
@@ -320,13 +335,33 @@ export function SignIn() {
   const [email, setEmail] = useState("");
   const [asked, setAsked] = useState<Asked | null>(null);
   const [inbox, setInbox] = useState(false);
+  // Kept here: a link may still be on its way once its card has been left.
+  const [sending, setSending] = useState(false);
+  const [reading, setReading] = useState(false);
+  const sheet = {
+    open: reading,
+    onOpen: () => {
+      setReading(true);
+    },
+    onClose: () => {
+      setReading(false);
+    },
+  };
 
-  function onAsked(to: string) {
-    setAsked({ to, at: Date.now() });
-    setInbox(true);
-    // A new link answers what was wrong with an old one.
-    setFound(null);
-    void navigate("/sign-in", { replace: true });
+  // Records what was sent, and leaves the learner where they are.
+  async function ask(to: string) {
+    setSending(true);
+    const outcome = await sendSignInLink(to);
+    setSending(false);
+    if (outcome === "sent") {
+      setAsked({ to, at: Date.now() });
+      // A new link answers what was wrong with an old one.
+      setFound(null);
+      // Only here: whoever has moved on is not fetched back.
+      if (location.pathname === "/sign-in")
+        void navigate("/sign-in", { replace: true });
+    }
+    return outcome;
   }
 
   if (userId !== null)
@@ -339,7 +374,9 @@ export function SignIn() {
     return (
       <Sent
         asked={asked}
-        onAsked={onAsked}
+        sending={sending}
+        ask={ask}
+        sheet={sheet}
         onBack={() => {
           setInbox(false);
         }}
@@ -351,10 +388,12 @@ export function SignIn() {
       email={email}
       setEmail={setEmail}
       asked={asked}
+      sending={sending}
+      ask={ask}
+      sheet={sheet}
       onSent={() => {
         setInbox(true);
       }}
-      onAsked={onAsked}
     />
   );
 }

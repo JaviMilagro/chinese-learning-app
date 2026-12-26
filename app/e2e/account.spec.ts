@@ -36,6 +36,52 @@ async function newLearner(page: Page) {
   });
 }
 
+// A double tap on Resend, on a slow connection, with an outcome already said.
+for (const width of [320, 390]) {
+  test(`a double tap on Resend stays on the inbox, ${String(width)} px`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width, height: 844 });
+    await page.clock.install();
+    let asked = 0;
+    let answer: () => void = () => undefined;
+    await page.route("https://supabase.test/**", async (route) => {
+      asked += 1;
+      if (asked === 1) return route.fulfill({ json: {} });
+      if (asked === 3)
+        await new Promise<void>((done) => {
+          answer = done;
+        });
+      return route.fulfill({
+        status: 429,
+        json: { code: "over_email_send_rate_limit", msg: "no" },
+      });
+    });
+    await page.goto("/sign-in");
+    await page.getByLabel("Email address").fill("learner@example.com");
+    await page.getByRole("button", { name: "Email me a sign-in link" }).click();
+    await expect(
+      page.getByRole("heading", { name: "Check your inbox" }),
+    ).toBeFocused();
+    await page.clock.fastForward(61_000);
+    const resend = page.getByRole("button", { name: "Resend link" });
+    await resend.click();
+    await expect(page.getByRole("alert")).toContainText("Too many links");
+    const before = await resend.boundingBox();
+    const x = (before?.x ?? 0) + (before?.width ?? 0) / 2;
+    const y = (before?.y ?? 0) + (before?.height ?? 0) / 2;
+    await page.mouse.click(x, y);
+    await page.mouse.click(x, y);
+    await expect(page.getByRole("alert")).toHaveCount(0);
+    expect(await resend.boundingBox()).toEqual(before);
+    await expect(
+      page.getByRole("heading", { name: "Check your inbox" }),
+    ).toBeVisible();
+    expect(asked).toBe(3);
+    answer();
+  });
+}
+
 for (const width of [320, 390]) {
   test(`a long address fits ${String(width)} px once the link is sent`, async ({
     page,
@@ -70,6 +116,17 @@ for (const width of [320, 390]) {
     await fits(page);
     await scaleText(page, 2);
     await fits(page);
+    // Larger text squeezes neither Google's mark nor the character's badge.
+    const mark = await page
+      .getByRole("button", { name: "Continue with Google" })
+      .locator("svg")
+      .boundingBox();
+    expect(mark?.width).toBe(mark?.height);
+    const badge = await page
+      .locator('header [lang="zh-CN"]')
+      .first()
+      .boundingBox();
+    expect(badge?.height).toBeGreaterThan(100);
     await page.getByRole("button", { name: "Privacy details" }).click();
     const sheet = page.getByRole("dialog", { name: "What we store" });
     await expect(sheet).toBeVisible();
@@ -90,6 +147,8 @@ for (const width of [320, 390]) {
     await page.getByRole("button", { name: "Continue" }).click();
     await expect(page).toHaveURL(/step=level/);
     await fits(page);
+    // A step takes no press until it could be read.
+    await settle(page);
     // A radio is picked by its tile.
     await page.getByText("HSK 3", { exact: true }).click();
     await expect(page.getByRole("radio", { name: "HSK 3" })).toBeChecked();
@@ -97,9 +156,45 @@ for (const width of [320, 390]) {
     await page.goBack();
     await expect(page.getByLabel("Display name")).toHaveValue(/^Ana/);
     await page.goForward();
+    await settle(page);
     await scaleText(page, 2);
     await fits(page);
     await page.getByRole("button", { name: /Start learning at/ }).click();
     await expect(page.getByRole("link", { name: "Profile" })).toBeVisible();
   });
 }
+
+test("a double tap on Continue does not finish onboarding", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.clock.install();
+  await newLearner(page);
+  let finishes = 0;
+  page.on("request", (request) => {
+    if (request.url().includes("/rpc/complete_onboarding")) finishes += 1;
+  });
+  await page.goto("/onboarding");
+  await page.getByLabel("Display name").fill("Ana");
+  // From here the page's clock moves only when told.
+  await page.clock.pauseAt(Date.now() + 60_000);
+  const on = page.getByRole("button", { name: "Continue" });
+  const box = await on.boundingBox();
+  const x = (box?.x ?? 0) + (box?.width ?? 0) / 2;
+  const y = (box?.y ?? 0) + 6;
+  await page.mouse.click(x, y);
+  const start = page.getByRole("button", { name: /Start learning at/ });
+  await expect(start).toBeVisible();
+  // The next step's button has come up in the same place.
+  const under = await page.evaluate(
+    ([atX = 0, atY = 0]) =>
+      document.elementFromPoint(atX, atY)?.closest("button")?.textContent,
+    [x, y],
+  );
+  expect(under).toBe("Start learning at HSK 1");
+  await page.mouse.click(x, y);
+  // Real time, for a request that would have been sent.
+  await page.waitForTimeout(500);
+  expect(finishes).toBe(0);
+  await expect(page).toHaveURL(/step=level/);
+});

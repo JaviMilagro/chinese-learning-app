@@ -764,6 +764,89 @@ test("a clip that never answers is given up, and the button says so", async () =
   await context.close();
 });
 
+// docs/contracts/app.md, Recorded audio: play() has long answered when the file
+// breaks, and the learner is still told.
+test("a clip whose file breaks after its sound has begun says so", async () => {
+  const file = readFileSync(join(V1, "audio/cafe_full.mp4"));
+  let asked = 0;
+  let drop: (() => void) | undefined;
+  instead = (request, response) => {
+    if (!request.url?.startsWith("/audio/")) return false;
+    // Once dropped, nothing more arrives.
+    if (asked++ > 0) {
+      response.destroy();
+      return true;
+    }
+    response.writeHead(200, {
+      "content-type": "video/mp4",
+      "content-length": String(file.length),
+    });
+    response.write(file.subarray(0, file.length / 2));
+    drop = () => response.destroy();
+    return true;
+  };
+  const context = await open(profile());
+  const page = await context.newPage();
+  await page.goto("/");
+  await home(page);
+  await stored(page);
+  await expect
+    .poll(() => page.evaluate(() => !!navigator.serviceWorker.controller))
+    .toBe(true);
+  await page.getByRole("link", { name: /Vocabulary/ }).click();
+  await vocabulary(page);
+  const button = page.getByRole("button", { name: /^Play / }).first();
+  await button.click();
+  await expect(button).toHaveAttribute("aria-pressed", "true");
+  // Long enough to be heard, and far short of the half that came.
+  await page.waitForTimeout(1500);
+  await expect(button).not.toHaveAccessibleName(/could not play/);
+  await context.setOffline(true);
+  drop?.();
+  await expect(button).toHaveAccessibleName(/could not play/, {
+    timeout: 40_000,
+  });
+  await expect(page.getByText("Audio unavailable offline")).toBeVisible();
+  await context.close();
+});
+
+test("a clip's first bytes are given before the whole of it has arrived", async () => {
+  const CLIP = "/audio/r11/vsay_10.mp4";
+  const file = readFileSync(join(V1, CLIP));
+  let finish: (() => void) | undefined;
+  instead = (request, response) => {
+    if (request.url !== CLIP) return false;
+    response.writeHead(200, {
+      "content-type": "video/mp4",
+      "content-length": String(file.length),
+    });
+    response.write(file.subarray(0, 100));
+    finish = () => response.end(file.subarray(100));
+    return true;
+  };
+  const context = await open(profile());
+  const page = await context.newPage();
+  await page.goto("/");
+  await home(page);
+  await stored(page);
+  await expect
+    .poll(() => page.evaluate(() => !!navigator.serviceWorker.controller))
+    .toBe(true);
+  const ask = (range: string) =>
+    page.evaluate(
+      async ([url, range]) => {
+        const answer = await fetch(url, { headers: { range } });
+        return [answer.status, (await answer.arrayBuffer()).byteLength];
+      },
+      [CLIP, range] as const,
+    );
+  // The server has sent 100 bytes and holds the rest.
+  expect(await ask("bytes=0-1")).toEqual([206, 2]);
+  finish?.();
+  expect(await ask("bytes=0-")).toEqual([206, file.length]);
+  await context.close();
+});
+
 test("with no room to keep a clip, it still plays", async () => {
   const context = await open(profile());
   const page = await context.newPage();
