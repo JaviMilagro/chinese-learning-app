@@ -301,7 +301,7 @@ Voice: **Yun** (female, standard Beijing Mandarin) at `1×` (slow `0.75×` is pl
 | **Sentence submitted without target word or too short** | `WritingSentence` flags the missing target word (`Must use 「安静」` on the no-pinyin prompt, and `安静 (ānjìng)` in feedback) or short length immediately, shows a model HSK 1–3 sentence with tone-marked pinyin, and lets the learner revise before moving on. |
 | **Ending a session early** | Tapping `"Finish"` in `WritingRecall` saves SRS progress for completed characters and opens `WritingSummary` for those items only. If 0 characters were completed, Back returns directly to `Writing.dc.html`. |
 | **Offline** | Strokes and cached character audio work fully offline. Uncached audio shows a muted disabled state (`"Audio unavailable offline"`). `WritingSentence` allows drafting offline and queues or notes *"Connect to the internet for AI sentence feedback"*. |
-| **Missing stroke JSON** | Only the 250 handwriting characters are selectable. Any runtime load failure shows `"The writing box could not load"` with a `"Skip character"` action. |
+| **Missing stroke JSON** | Only characters whose strokes the build ships are selectable: today the 250 handwriting characters. The recognition-only characters (W3) are not among them; whether they follow is an open question to the owner. Any runtime load failure shows `"The writing box could not load"` with a `"Skip character"` action. |
 | **High-stroke characters (>16 strokes)** | Stroke strip caps columns at 8 per row and wraps to a 3rd row so thumbnails stay legible (`>= 32px`). |
 
 ---
