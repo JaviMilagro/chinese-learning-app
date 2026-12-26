@@ -166,6 +166,11 @@ a.quiz {
   }
 }
 
+/* The arrow goes to a new line only with the word before it. */
+.last {
+  white-space: nowrap;
+}
+
 /* The button is as wide as the card, whichever it is. */
 .action {
   display: flex;

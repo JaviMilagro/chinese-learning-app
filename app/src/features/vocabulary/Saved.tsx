@@ -29,7 +29,7 @@ function Source({ of }: { of: string }) {
   if (!from) return null;
   return (
     <span className={styles.tag} style={toneVariables(from.tone)}>
-      {from.label}
+      From {from.label}
     </span>
   );
 }

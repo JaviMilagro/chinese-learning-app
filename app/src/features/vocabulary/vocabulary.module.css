@@ -9,11 +9,6 @@
   overflow-x: auto;
 }
 
-/* ui/ has the rule: this name is for those that take it from here. */
-.pressable {
-  composes: pressable from "../../ui/shared.module.css";
-}
-
 .listHead {
   display: flex;
   flex-wrap: wrap;

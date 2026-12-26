@@ -62,6 +62,20 @@ function ReviewCard({
   );
 }
 
+// A button's words with the arrow that follows them.
+function Led({ label }: { label: string }) {
+  const cut = label.lastIndexOf(" ") + 1;
+  return (
+    <span>
+      {label.slice(0, cut)}
+      <span className={styles.last}>
+        {label.slice(cut)}
+        <Chevron />
+      </span>
+    </span>
+  );
+}
+
 export function Today({
   level,
   cards,
@@ -123,8 +137,7 @@ export function Today({
                   if (clicks < 2) void navigate("/vocabulary/learn");
                 }}
               >
-                {learnLabel(done, first, words.length)}
-                <Chevron />
+                <Led label={learnLabel(done, first, words.length)} />
               </Button>
             </div>
           </>
