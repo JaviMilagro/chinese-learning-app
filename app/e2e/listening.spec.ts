@@ -103,6 +103,24 @@ async function answer(page: Page) {
   await fits(page);
 }
 
+// A missed line that is playing does not look as at rest, in the built app too.
+async function marked(page: Page) {
+  const line = page.getByRole("listitem").filter({ hasText: "Skipped · Q2" });
+  const looks = () =>
+    line.evaluate((item) => {
+      const fill = (of: Element | null) =>
+        of ? getComputedStyle(of).backgroundColor : "";
+      return [
+        getComputedStyle(item).borderColor,
+        fill(item),
+        fill(item.querySelector("button")),
+      ].join();
+    });
+  const atRest = await looks();
+  await line.getByRole("button").click();
+  await expect.poll(looks).not.toBe(atRest);
+}
+
 async function replay(page: Page) {
   await button(page, "Replay line 1").click();
   await expect(page.getByText("Playing… · Line 1")).toBeVisible();
@@ -197,6 +215,7 @@ test.describe("with no connection", () => {
     await card(page).click();
     await plays(page);
     await answer(page);
+    await marked(page);
     await replay(page);
     await expect(page.getByText(/could not play|unavailable/i)).toHaveCount(0);
     expect(state.rows.size).toBe(0);
