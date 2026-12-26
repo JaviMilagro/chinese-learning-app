@@ -139,7 +139,7 @@ a.tile:hover {
   background: radial-gradient(
     circle,
     color-mix(in srgb, var(--accent) 34%, var(--card)) 0%,
-    color-mix(in srgb, var(--accent) 10%, var(--card)) 55%,
+    var(--accent-soft) 55%,
     var(--card) 75%
   );
   box-shadow: var(--shadow-float);

@@ -8,12 +8,15 @@ export function SegmentedTabs<Id extends string>({
   tabs,
   value,
   onChange,
+  fill = false,
   children,
 }: {
   label: string;
   tabs: readonly { id: Id; label: string; count?: number }[];
   value: Id;
   onChange: (id: Id) => void;
+  // On a phone the panel takes the rest of the screen.
+  fill?: boolean;
   // What the selected tab shows.
   children: ReactNode;
 }) {
@@ -69,7 +72,9 @@ export function SegmentedTabs<Id extends string>({
         aria-labelledby={`${panel}-${value}`}
         // So that Tab reaches a panel with nothing to focus in it.
         tabIndex={0}
-        className={styles.panel}
+        className={[styles.panel, fill && styles.fill]
+          .filter(Boolean)
+          .join(" ")}
       >
         {children}
       </div>

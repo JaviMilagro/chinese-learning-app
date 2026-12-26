@@ -16,14 +16,17 @@ export function AudioButton({
   label,
   slow = false,
   compact = false,
+  small = false,
 }: {
   src: string;
   // What is heard, such as "学 xué".
   label: string;
   slow?: boolean;
-  // The round button of a list row, without words.
-  compact?: boolean;
-}) {
+} & ( // The round button of a list row, without words. It has one size.
+  | { compact: true; small?: never }
+  // Small: beside a sentence or an answer rather than under the word.
+  | { compact?: false; small?: boolean }
+)) {
   const { playing, play, stop } = useAudio();
   // The clip that could not be played. Another one starts clean.
   const [failure, setFailure] = useState<string>();
@@ -49,7 +52,13 @@ export function AudioButton({
   return (
     <button
       type="button"
-      className={compact ? (slow ? styles.round : styles.row) : styles.pill}
+      className={
+        compact
+          ? slow
+            ? styles.round
+            : styles.row
+          : `${String(styles.pill)} ${String(slow ? styles.slow : "")} ${String(small ? styles.small : "")}`
+      }
       aria-label={failed ? `${name} (could not play)` : name}
       aria-pressed={playing}
       onClick={() => void toggle()}
@@ -58,13 +67,7 @@ export function AudioButton({
       {compact && slow && !failed ? (
         rate(SLOW_RATE)
       ) : (
-        <svg
-          aria-hidden="true"
-          width="18"
-          height="18"
-          viewBox="0 0 24 24"
-          className={styles.icon}
-        >
+        <svg aria-hidden="true" viewBox="0 0 24 24" className={styles.icon}>
           <path d={ICONS[failed ? "failed" : slow ? "slow" : "speaker"]} />
         </svg>
       )}
