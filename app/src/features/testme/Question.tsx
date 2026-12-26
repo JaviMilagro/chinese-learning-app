@@ -8,6 +8,8 @@ import { AudioButton } from "../../ui/AudioButton";
 import { Button } from "../../ui/Button";
 import { useScreenHeading } from "../../ui/focus";
 import { QuizOption } from "../../ui/QuizOption";
+import { RouteButton } from "../../ui/RouteButton";
+import { useRouting } from "./missed";
 import { Order } from "./Order";
 import { isRight, type Answer } from "./quizRound";
 import styles from "./quiz.module.css";
@@ -88,6 +90,7 @@ function Options({
 // Why, after the answer.
 function Explanation({ item, answer }: { item: TestItem; answer: Answer }) {
   const right = isRight(item, answer);
+  const { sent, send } = useRouting();
   const why = item.options.find((option) => option.key === answer)?.why;
   return (
     <section
@@ -100,6 +103,15 @@ function Explanation({ item, answer }: { item: TestItem; answer: Answer }) {
       {why && <p>{why}</p>}
       {item.review.oneLineExplanation && (
         <p>{item.review.oneLineExplanation}</p>
+      )}
+      {!right && (
+        <div className={styles.route}>
+          <RouteButton
+            dest={item.review.destination}
+            sent={sent(item)}
+            onSend={() => void send([item])}
+          />
+        </div>
       )}
     </section>
   );
