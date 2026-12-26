@@ -517,9 +517,10 @@ test("onboarding resumes where the learner stopped", async () => {
   history.replaceState(null, "", "/onboarding");
   await signIn(shell.client, shell.me);
   open();
-  await heading("Where are you starting?");
+  await settled("Where are you starting?");
   click("Back to your name");
-  await heading("What should we call you?");
+  // Every step takes the focus, going back too.
+  await settled("What should we call you?");
   expect(screen.getByLabelText("Display name")).toHaveValue("Ana");
 });
 

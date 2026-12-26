@@ -141,8 +141,6 @@ function NameStep({
       </div>
       <form className={styles.fill} onSubmit={(event) => void save(event)}>
         <div className={styles.card}>
-          <Status sending={sending} />
-          <Said sending={sending}>{message}</Said>
           <div className={styles.labelRow}>
             <label htmlFor="display-name">Display name</label>
             {(typed !== undefined || !saved) && (
@@ -178,6 +176,9 @@ function NameStep({
             </p>
           )}
         </div>
+        {/* Under the card, so that what is said moves nothing above it. */}
+        <Status sending={sending} />
+        <Said sending={sending}>{message}</Said>
         <div className={styles.foot}>
           <Button
             type="submit"
