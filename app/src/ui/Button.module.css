@@ -15,10 +15,31 @@
   box-shadow: var(--shadow-action);
 }
 
-.secondary {
+.secondary,
+.neutral,
+.tinted {
+  min-height: 46px;
+  font-size: 14.5px;
+}
+
+.secondary,
+.neutral {
   background: var(--card);
-  border-color: color-mix(in srgb, var(--accent) 35%, var(--card));
+  border-color: color-mix(in srgb, var(--accent) 22%, var(--card));
+}
+
+.secondary,
+.tinted {
   color: var(--accent-text);
+}
+
+.neutral {
+  color: var(--text);
+}
+
+.tinted {
+  background: var(--accent-tint);
+  border-color: var(--accent-edge);
 }
 
 /* No background: it belongs on white or the light end of a gradient, not over
@@ -33,10 +54,18 @@
   color: var(--card);
 }
 
+/* The palest fill and the muted text, whichever button it was, so that it is
+   never heavier than one beside it that can be pressed. */
 .button:disabled {
-  background: var(--page);
-  border-color: var(--line);
+  background: var(--accent-pale);
+  border-color: transparent;
   color: var(--secondary-text);
   box-shadow: none;
   cursor: default;
+}
+
+/* A dangerous one stays red, pale. */
+.danger:disabled {
+  background: var(--danger-pale);
+  color: var(--danger-pale-text);
 }

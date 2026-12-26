@@ -7,18 +7,25 @@ export function WordRow({
   pinyin,
   meanings,
   badge,
+  tags,
   onOpen,
   trailing,
+  tinted = false,
 }: {
   word: string;
   pinyin: string;
   meanings: readonly string[];
   // Beside the pinyin, such as a LevelBadge.
   badge?: ReactNode;
-  // Opens the word; without it the row is only read.
+  // Under the meaning, such as where a word was saved from.
+  tags?: ReactNode;
+  // Opens the word, and the meaning then takes one line; without it the row is
+  // only read, and whole.
   onOpen?: () => void;
   // Tags and buttons on the right.
   trailing?: ReactNode;
+  // A pale section fill without a shadow, as in the list after a session.
+  tinted?: boolean;
 }) {
   const text = (
     <>
@@ -28,11 +35,16 @@ export function WordRow({
         </span>{" "}
         <span className={styles.pinyin}>{pinyin}</span> {badge}
       </span>{" "}
-      <span className={styles.meaning}>{meanings.join("; ")}</span>
+      <span className={styles.meaning}>{meanings.join("; ")}</span>{" "}
+      {tags && <span className={styles.tags}>{tags}</span>}
     </>
   );
   return (
-    <div className={styles.row}>
+    <div
+      className={[styles.row, tinted && styles.tinted]
+        .filter(Boolean)
+        .join(" ")}
+    >
       {onOpen ? (
         <button type="button" className={styles.main} onClick={onOpen}>
           {text}

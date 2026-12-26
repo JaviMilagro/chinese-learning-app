@@ -55,7 +55,7 @@ export function ConfirmDialog({
             {busy ? "Working…" : ""}
           </p>
           <div className={styles.answers}>
-            <Button variant="secondary" disabled={busy} onClick={onCancel}>
+            <Button variant="neutral" disabled={busy} onClick={onCancel}>
               Cancel
             </Button>
             <Button

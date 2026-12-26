@@ -10,6 +10,8 @@ export const colors = {
   card: "#FFFFFF",
   line: "#E3E0EE",
   danger: "#B5333A",
+  // Under a dangerous button that cannot be pressed yet.
+  dangerPale: "#F0D4D6",
   // Outside a section: the purple of Home and the account screens.
   brand: "#5B4FD9",
   // The practice grid behind Writing's character.
@@ -68,6 +70,11 @@ const TAP = "44px";
 const shade = (color: string, percent: number) =>
   `color-mix(in srgb, ${color} ${String(percent)}%, transparent)`;
 
+// The pale mixes of a section's colour with the card that more than one rule
+// takes. A mix used once is written where it is used.
+const accentMix = (accent: string, percent: number) =>
+  `color-mix(in srgb, ${accent} ${String(percent)}%, ${colors.card})`;
+
 // Everything that takes a section's colours. Shadows and the focus ring are
 // here too: a custom property keeps the colour it was written with.
 function accentVariables(accent: string, text: string, action: string) {
@@ -75,8 +82,15 @@ function accentVariables(accent: string, text: string, action: string) {
     "--accent": accent,
     "--accent-text": text,
     "--action": action,
+    "--accent-wash": accentMix(accent, 5),
+    "--accent-pale": accentMix(accent, 8),
+    "--accent-soft": accentMix(accent, 10),
+    "--accent-tint": accentMix(accent, 12),
+    "--accent-line": accentMix(accent, 20),
+    "--accent-edge": accentMix(accent, 35),
     "--focus-ring": `3px solid ${text}`,
     "--shadow-control": `0 2px 8px ${shade(accent, 12)}`,
+    "--shadow-picker": `0 2px 8px ${shade(accent, 8)}`,
     "--shadow-card": `0 6px 20px ${shade(accent, 8)}`,
     "--shadow-action": `0 6px 16px ${shade(action, 24)}`,
     "--shadow-float": `0 12px 32px ${shade(accent, 12)}`,
@@ -103,6 +117,8 @@ export function writeTheme(root: HTMLElement): void {
     "--card": colors.card,
     "--line": colors.line,
     "--danger": colors.danger,
+    "--danger-pale": colors.dangerPale,
+    "--danger-pale-text": red.text,
     "--grid": colors.grid,
     "--radius-small": radius.small,
     "--radius-control": radius.control,
@@ -119,11 +135,21 @@ export interface Tone {
   background: string;
   border: string;
   text: string;
+  // The fill of a finished progress bar.
+  bar?: string;
 }
+
+// The green of what is done or passed, on a bar.
+const DONE = "#2FA36B";
 
 const red = { background: "#FBE5E3", border: "#F0B9B5", text: "#9E252C" };
 const amber = { background: "#FFF3DF", border: "#F0CE91", text: "#8A4C08" };
-const green = { background: "#E6F6EE", border: "#9FD8BC", text: "#156642" };
+const green = {
+  background: "#E6F6EE",
+  border: "#9FD8BC",
+  text: "#156642",
+  bar: DONE,
+};
 const blue = { background: "#E6F3FF", border: "#A5CEF5", text: "#185087" };
 const neutral = { background: "#F3EFF7", border: "#8E88A8", text: "#57526B" };
 
@@ -164,15 +190,16 @@ export const sourceTone = {
 } as const;
 
 // A tone as custom properties, for one element and what is inside it.
-export function toneVariables({
-  background,
-  border,
-  text,
-}: Omit<Tone, "border"> & { border?: string }): Record<string, string> {
+export function toneVariables(
+  tone: Omit<Tone, "border"> & { border?: string },
+): Record<string, string> {
+  const { background, border, text, bar } = tone;
   return {
     "--tone-background": background,
     ...(border && { "--tone-border": border }),
     "--tone-text": text,
+    // As drawn, only green fills a progress bar.
+    ...(bar && { "--tone-bar": bar }),
   };
 }
 
@@ -183,7 +210,7 @@ export interface ScoreTone {
 }
 
 const passed: ScoreTone = {
-  bar: "#2FA36B",
+  bar: DONE,
   background: "#E3F4EB",
   text: "#1F7A55",
 };
