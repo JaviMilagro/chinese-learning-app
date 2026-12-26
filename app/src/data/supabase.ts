@@ -9,6 +9,14 @@ export const SESSION_KEY = "chinese-learning-app.auth";
 // many rows they stored.
 const VOID = ["set_level", "complete_onboarding"];
 
+// The writes made straight to a table, each with the statuses of its answer.
+// All of them ask for their rows.
+const TABLE_WRITES: Record<string, Record<string, number[] | undefined>> = {
+  "/rest/v1/profiles": { PATCH: [200], POST: [201] },
+  "/rest/v1/retest_items": { POST: [200, 201], DELETE: [200] },
+  "/rest/v1/test_results": { POST: [200, 201] },
+};
+
 // Whether this is an answer the database really gives to this request.
 function isOurAnswer(
   path: string,
@@ -18,13 +26,10 @@ function isOurAnswer(
 ) {
   const fn = path.split("/rest/v1/rpc/")[1];
   if (fn === undefined) {
-    // A list of rows. The name is the one table write, and it asks for its row.
+    // A list of rows, read or written.
     const given =
-      method === "GET" ||
-      (path === "/rest/v1/profiles" &&
-        ((method === "PATCH" && status === 200) ||
-          (method === "POST" && status === 201)));
-    return given && body.startsWith("[");
+      method === "GET" || TABLE_WRITES[path]?.[method]?.includes(status);
+    return given === true && body.startsWith("[");
   }
   return VOID.includes(fn)
     ? status === 204
