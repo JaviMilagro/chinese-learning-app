@@ -302,6 +302,9 @@ test("the summary lists what each character came to", async () => {
   );
   expect(screen.getByText("Tricky").parentElement).toHaveTextContent("1");
   expect(screen.queryByRole("tablist")).toBeNull();
+  // Rated Hard, and its closed row says so; the clean one does not.
+  expect(button(/Recall: 3 mistakes/)).toHaveTextContent("In Review mistakes");
+  expect(button(/Recall: perfect/)).not.toHaveTextContent("In Review mistakes");
   click(/Trace: 1 auto-hint · Recall: 3 mistakes/);
   expect(
     screen.getByText(
@@ -604,6 +607,21 @@ test.each([
       expect(screen.getByText(text)).toBeVisible();
   },
 );
+
+test("a Good recall with a mistake is not clean, and not missed", async () => {
+  await at("爱");
+  recall();
+  miss();
+  complete();
+  click("Finish session");
+  expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent(
+    "Round complete",
+  );
+  expect(button(/Recall: 1 mistake/)).not.toHaveTextContent(
+    "In Review mistakes",
+  );
+  await expect.poll(() => stored("爱")?.last_rating).toBe("good");
+});
 
 test("the summary is headed, and leaves in its own place", async () => {
   await at("爱");
