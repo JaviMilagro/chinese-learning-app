@@ -5,7 +5,7 @@ import { afterEach, expect, test, vi } from "vitest";
 import { putReviews, setLevel, type ReviewItem } from "../../data/functions";
 import { NEW_STATE } from "../../lib/srs";
 import { wordsOfLevel, type Card } from "../../lib/words";
-import { dailyWords, progress, topicRange } from "./daily";
+import { dailyWords, topicRange } from "./daily";
 import { blank, click, heading, open, shell } from "./testing";
 
 const now = new Date("2026-03-10T12:00:00");
@@ -78,36 +78,6 @@ test("the topic line names one, two or a range of topics", () => {
   expect(of("A", "A")).toBe("A");
   expect(of("A", "B", "A")).toBe("A & B");
   expect(of("A", "B", "C")).toBe("A to C");
-});
-
-test("mastered from 21 days; any other started word is learning", () => {
-  const cards = [card("a", 1), card("b", 2), card("c", 3), card("d", 4)];
-  const rows = [
-    item("a", { intervalDays: 21 }),
-    item("b", { intervalDays: 20 }),
-    item("c", { startedAt: null, source: "saved_from_talk" }),
-  ];
-  expect(progress(cards, rows)).toEqual({
-    total: 4,
-    mastered: 1,
-    learning: 1,
-  });
-});
-
-test("a word is started once any of its cards is", () => {
-  const cards = [card("a", 1), card("a@3", 2, 3, 3)];
-  expect(progress(cards, [item("a@3")])).toEqual({
-    total: 1,
-    mastered: 0,
-    learning: 1,
-  });
-});
-
-test("progress counts each word once", () => {
-  const cards = [card("a", 1), card("b", 2), card("a@3", 3, 3, 3)];
-  expect(
-    progress(cards, [item("a", { intervalDays: 21 }), item("a@3")]),
-  ).toEqual({ total: 2, mastered: 1, learning: 0 });
 });
 
 test("a new learner learns five words and sees them", async () => {

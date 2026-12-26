@@ -45,6 +45,10 @@ function section(
 
 // One entry for each section. App core adds it: features never edit this file.
 const sections = [
+  section("/profile", async () => {
+    const feature = await import("./features/account/profileRoutes");
+    return feature.profileRoutes;
+  }),
   section("/vocabulary", async () => {
     const feature = await import("./features/vocabulary/routes");
     return feature.vocabularyRoutes;
@@ -52,6 +56,10 @@ const sections = [
   section("/writing", async () => {
     const feature = await import("./features/writing/routes");
     return feature.writingRoutes;
+  }),
+  section("/listening", async () => {
+    const feature = await import("./features/listening/routes");
+    return feature.listeningRoutes;
   }),
 ];
 

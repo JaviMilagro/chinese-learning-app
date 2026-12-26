@@ -230,6 +230,12 @@ def run(tmp_path: Path, files: dict[str, Any]) -> list[str]:
     return C.check(content, tmp_path / "assets", expected, lists).errors
 
 
+@pytest.fixture(autouse=True)
+def small_quiz(monkeypatch: pytest.MonkeyPatch) -> None:
+    """The quiz here has two questions; test_quiz.py holds a real one to the minimum."""
+    monkeypatch.setattr(I, "MIN_PER_SKILL", 0)
+
+
 def test_good_quiz_and_mock_files_pass(tmp_path: Path) -> None:
     assert run(tmp_path, docs()) == []
 

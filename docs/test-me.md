@@ -299,7 +299,7 @@ A question has one of two layouts, one at a time, with no shared A–F bank: an 
 
 An option's `meaning` and its `why` stay hidden until the learner has answered: several say which option is right.
 
-A word question names its card in `review.vocabWordId` and goes to Vocabulary; a gap, order, listening or passage question goes to Retest (§5.4). One letter is not the right one in more than half the questions of a file (a file with fewer than six lettered questions is exempt). A word question's id carries its characters, so homophones keep apart; the source lists name word cards (`还|huán`). The tone 一 and 不 change to is the same reading as their dictionary tone, and a wrong reading keeps the capitals of the right one. An option that is a word of the lists shows that card's pinyin and meaning. That a wrong option is really wrong is judged by reading: the script checks only what the word cards can tell.
+A word question names its card in `review.vocabWordId` and goes to Vocabulary; a gap, order, listening or passage question goes to Retest (§5.4). One letter is not the right one in more than half the questions of a file (a file with fewer than six lettered questions is exempt). A word question's id carries its characters, so homophones keep apart; the source lists name word cards (`还|huán`). The tone 一 and 不 change to is the same reading as their dictionary tone, and a wrong reading keeps the capitals of the right one. An option that is a word of the lists shows that card's pinyin and meaning. That a wrong option is really wrong is judged by reading: the script checks only what the word cards can tell. A level's file has at least 25 questions of each of its four skills.
 
 ---
 

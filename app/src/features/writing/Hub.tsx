@@ -12,6 +12,7 @@ import { useMessage } from "../../ui/focus";
 import { LevelPicker } from "../../ui/LevelPicker";
 import { Loading } from "../../ui/Loading";
 import { MiZiGrid } from "../../ui/MiZiGrid";
+import { Replay } from "../../ui/Replay";
 import { ScreenHeader } from "../../ui/ScreenHeader";
 import { SectionBackground } from "../../ui/SectionBackground";
 import { useNow } from "../../ui/useNow";
@@ -76,11 +77,7 @@ function Cards({ level }: { level: number }) {
       </section>
       <CardLink
         to={missed.length > 0 ? practiseAddress(missed) : undefined}
-        icon={
-          <svg aria-hidden="true" viewBox="0 0 24 24">
-            <path d="M3 12a9 9 0 1 0 3-6.7M3 4v5h5" />
-          </svg>
-        }
+        icon={<Replay />}
         title="Review mistakes"
         text={
           missed.length > 0
