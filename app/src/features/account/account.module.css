@@ -446,3 +446,13 @@
 .said p {
   margin: 0;
 }
+
+/* Stays at the foot of a sheet's scrolling part. */
+.done {
+  position: sticky;
+  bottom: -4px;
+  display: flex;
+  flex-direction: column;
+  padding: 8px 0 4px;
+  background: var(--card);
+}

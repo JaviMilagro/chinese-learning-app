@@ -49,7 +49,10 @@ export function PrivacySheet({
           </li>
         ))}
       </ul>
-      <Button onClick={onClose}>{done}</Button>
+      {/* In view under the text, which scrolls behind it. */}
+      <div className={styles.done}>
+        <Button onClick={onClose}>{done}</Button>
+      </div>
     </Sheet>
   );
 }

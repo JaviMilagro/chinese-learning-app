@@ -21,6 +21,7 @@ import { useLeave } from "../../ui/useLeave";
 import { useLoaded, WhenRead } from "../../ui/WhenRead";
 import { WordRow } from "../../ui/WordRow";
 import styles from "./levels.module.css";
+import { shortMeanings } from "./meanings";
 import { useOnline } from "./useOnline";
 
 const keyOf = (word: PreviewWord) => word.id ?? `${word.word}|${word.pinyin}`;
@@ -93,7 +94,7 @@ const Rows = memo(function Rows({
             <WordRow
               word={word.word}
               pinyin={word.pinyin}
-              meanings={word.meanings}
+              meanings={shortMeanings(word.meanings)}
               trailing={
                 at !== undefined && (
                   <SavedMark word={word.word} at={at} level={level} />

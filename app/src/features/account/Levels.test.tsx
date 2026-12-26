@@ -335,6 +335,19 @@ test("a filter that finds nothing can be cleared", async () => {
   expect(document.activeElement).toBe(field);
 });
 
+test("search reads the meanings that are not shown", async () => {
+  await open("/profile/preview", 3);
+  const field = await screen.findByLabelText("Filter HSK 4 words", {}, LONG);
+  fireEvent.change(field, { target: { value: "checkmate" } });
+  const row = await vi.waitFor(() => {
+    const [found, ...rest] = screen.getAllByRole("listitem");
+    expect(rest).toHaveLength(0);
+    return found;
+  }, LONG);
+  expect(row).toHaveTextContent("will; shall; to use");
+  expect(row).not.toHaveTextContent("checkmate");
+});
+
 test("the preview's Back leads to the profile", async () => {
   await open("/profile/preview", 3);
   await screen.findByRole("heading", { name: "Preview HSK 4" });

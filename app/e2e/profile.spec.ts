@@ -71,3 +71,14 @@ test.describe("a small touch screen", () => {
     await expect(page).toHaveURL(/profile/);
   });
 });
+
+test("the privacy sheet opens with its button in view", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await signedIn(page.context(), "Ana");
+  await page.goto("/profile");
+  await page.getByRole("button", { name: "Privacy & stored data" }).click();
+  const sheet = page.getByRole("dialog", { name: "Privacy & stored data" });
+  await expect(sheet.getByRole("button", { name: "Done" })).toBeInViewport({
+    ratio: 1,
+  });
+});
