@@ -47,41 +47,6 @@ div.about {
   gap: 8px;
 }
 
-.strip {
-  display: grid;
-  gap: 4px;
-}
-
-.step {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  min-width: 0;
-  border: 1px solid var(--outline);
-  border-radius: var(--radius-small);
-  background: var(--card);
-  font-size: 10px;
-}
-
-.step[data-state="next"] {
-  border-color: var(--danger);
-  border-width: 2px;
-}
-
-.step[data-state="done"] {
-  border-color: var(--guide);
-  border-width: 2px;
-}
-
-.step svg {
-  width: 100%;
-  fill: var(--secondary-text);
-}
-
-.step path[data-new="true"] {
-  fill: var(--danger);
-}
-
 .status {
   margin: 0;
   color: var(--danger);
@@ -183,12 +148,8 @@ div.about {
 }
 
 .rows {
-  display: flex;
-  flex-direction: column;
+  composes: list from "../../ui/shared.module.css";
   gap: 8px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
 }
 
 .plain {
@@ -220,4 +181,29 @@ div.about {
   display: block;
   color: var(--secondary-text);
   font-size: 12px;
+}
+
+/* What Trace and Recall counted, in an opened row. */
+.phases {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 4px 10px;
+  margin: 0;
+}
+
+.phases dt {
+  color: var(--secondary-text);
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+}
+
+.phases dd {
+  margin: 0;
+}
+
+.none {
+  margin: 0;
+  color: var(--secondary-text);
+  text-align: center;
 }

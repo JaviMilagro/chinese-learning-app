@@ -5,6 +5,7 @@ import type { ReviewItem, ReviewUpdate } from "../../data/functions";
 import type { CharacterCard } from "../../lib/content-types";
 import {
   isMastered,
+  isMistake,
   NEW_STATE,
   schedule,
   traceNeededHelp,
@@ -53,10 +54,27 @@ export const needsHelp = (trace: Traced) =>
 
 // docs/writing.md §5.3: a mastered character goes straight to Recall.
 export const skipsTrace = (item: ReviewItem | undefined) =>
-  item !== undefined &&
-  isMastered(item) &&
-  item.lastRating !== "again" &&
-  item.lastRating !== "hard";
+  item !== undefined && isMastered(item) && !isMistake(item.lastRating);
+
+const DAY = 86_400_000;
+
+// The rating a character got since its session started, from this page or any
+// other: its last review is later than the one it had then (`was`, 0 for none),
+// and not from before the start. A day is allowed there, for a device whose
+// clock is ahead: the server keeps a review at its own time, which is earlier.
+export function ratedSince(
+  item: ReviewItem | undefined,
+  was: number,
+  since: string,
+): { rating: Rating; days: number } | undefined {
+  const at = Date.parse(item?.lastReviewedAt ?? "");
+  if (!item?.lastRating || !(at > was && at >= Date.parse(since) - DAY))
+    return undefined;
+  return { rating: item.lastRating, days: item.intervalDays };
+}
+
+export const strokeOf = (stroke: number, total: number | undefined) =>
+  `Stroke ${String(stroke + 1)} of ${String(total)}`;
 
 export function review(
   card: CharacterCard,

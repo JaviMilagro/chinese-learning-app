@@ -1,8 +1,9 @@
 // A session from Trace to the summary: docs/writing.md §5. The writing box is a
 // stand-in that draws on command; HanziWriterBox.test.tsx draws with the real one.
 
-import { act, fireEvent, screen } from "@testing-library/react";
+import { act, cleanup, fireEvent, screen } from "@testing-library/react";
 import { beforeEach, expect, test, vi } from "vitest";
+import { putReviews } from "../../data/functions";
 import * as audio from "../../lib/audio";
 import type { WriterEvents, WriterMode } from "../../ui/useHanziWriter";
 import { cards } from "./cards";
@@ -12,7 +13,7 @@ interface Box {
   events: WriterEvents;
   char: string;
   mode: WriterMode | "";
-  state: "ready" | "failed";
+  state: "loading" | "ready" | "failed";
   animate: () => void;
   restart: () => void;
   reveal: () => void;
@@ -458,5 +459,258 @@ test("each screen starts at its top and takes the last one's place", async () =>
 test("the session's clips are fetched ahead", async () => {
   const ahead = vi.spyOn(audio, "prefetchClips").mockResolvedValue();
   await at("爱");
-  expect(ahead).toHaveBeenCalledWith(["r9/r9_100.mp4", "r9/r9_101.mp4"]);
+  await vi.waitFor(() => {
+    expect(ahead).toHaveBeenCalledWith(["r9/r9_100.mp4", "r9/r9_101.mp4"]);
+  });
+});
+
+// The same address opened again, as after a reload, or in a tab left behind.
+const reload = async () => {
+  const { pathname, search } = window.location;
+  cleanup();
+  await at("", search.replace("?chars=", ""));
+  expect(window.location.pathname).toBe(pathname);
+};
+
+test("a reload after Recall has ended rates nothing again", async () => {
+  await at("爱八");
+  recall();
+  complete();
+  await expect.poll(() => stored("爱")?.interval_days).toBe(4);
+  await reload();
+  recall();
+  expect(button("Next character")).toBeEnabled();
+  complete();
+  expect(status()).toBe("Perfect from memory!");
+  click("Finish");
+  expect(screen.getAllByRole("listitem")).toHaveLength(1);
+  expect(stored("爱")).toMatchObject({ reps: 1, interval_days: 4 });
+});
+
+test("a tab open on a character another has rated does not rate it", async () => {
+  await at("爱");
+  recall();
+  await act(() =>
+    putReviews([
+      {
+        kind: "character",
+        itemKey: "爱",
+        level: 2,
+        lastRating: "again",
+        reps: 0,
+        intervalDays: 1,
+        ease: 2.3,
+        lapses: 0,
+        startedAt: new Date().toISOString(),
+        dueAt: new Date().toISOString(),
+        lastReviewedAt: new Date().toISOString(),
+        basedOn: null,
+      },
+    ]),
+  );
+  // The page hears of it: the way on opens with nothing written here.
+  await vi.waitFor(() => {
+    expect(button("Finish session")).toBeEnabled();
+  });
+  complete();
+  click("Finish session");
+  expect(screen.getByText("Tricky").parentElement).toHaveTextContent("1");
+  await expect.poll(() => stored("爱")?.last_rating).toBe("again");
+});
+
+// A clock ahead: the server keeps the review at its own time, before `since`.
+test("a review dated a little before the start still counts", async () => {
+  store("爱", PAST);
+  await at("爱", "&since=2026-03-01T00:10:00.000Z&at=1");
+  expect(screen.getAllByRole("listitem")).toHaveLength(1);
+});
+
+test("practising the tricky ones is a session of its own", async () => {
+  await at("爱八");
+  for (const next of ["Next character", "Finish session"]) {
+    recall();
+    click("I don’t remember");
+    click(next);
+  }
+  const entries = history.length;
+  click("Practise 2 tricky characters");
+  await screen.findByRole("heading", { name: "Trace the character" });
+  expect(history.length).toBe(entries);
+  recall();
+  click("Finish");
+  expect(window.location.pathname).toBe("/writing");
+});
+
+test("finishing it early sums up what it rated alone", async () => {
+  await at("爱八");
+  for (const next of ["Next character", "Finish session"]) {
+    recall();
+    click("I don’t remember");
+    click(next);
+  }
+  click("Practise 2 tricky characters");
+  await screen.findByRole("heading", { name: "Trace the character" });
+  recall();
+  complete();
+  click("Finish");
+  expect(screen.getByText("1 handwriting character · HSK 2")).toBeVisible();
+});
+
+test("a practice try is told by its own mistakes", async () => {
+  await at("爱");
+  recall();
+  complete();
+  click("Start over");
+  miss(3);
+  expect(status()).toBe("Not that stroke · mistakes: 3");
+  miss();
+  complete();
+  expect(status()).toBe("4 mistakes · still comes back in 4 days");
+  click("Start over");
+  expect(status()).toBe("Write the missing character, no hints");
+});
+
+test("a double tap on Back to Trace stays in the session", async () => {
+  await at("爱");
+  recall();
+  fireEvent.click(button("Back to Trace"), { detail: 1 });
+  fireEvent.click(button("Back to Writing"), { detail: 2 });
+  expect(window.location.pathname).toBe("/writing/practise");
+});
+
+test("after I don’t remember the focus is on what comes next", async () => {
+  await at("爱八");
+  recall();
+  click("I don’t remember");
+  expect(button("Next character")).toHaveFocus();
+});
+
+test("I don’t remember waits for the box", async () => {
+  box.state = "loading";
+  await at("爱");
+  recall();
+  expect(button("I don’t remember")).toBeDisabled();
+});
+
+test("Finish is in Recall, not in Trace", async () => {
+  await at("爱");
+  expect(screen.queryByRole("button", { name: "Finish" })).toBeNull();
+  recall();
+  expect(button("Finish")).toBeVisible();
+});
+
+test("a wrong first stroke has started the drawing", async () => {
+  await at("爱");
+  miss();
+  click("Show stroke order");
+  recall();
+  complete();
+  await expect.poll(() => stored("爱")?.last_rating).toBe("good");
+});
+
+test("a stored character keeps its level", async () => {
+  store("爱", PAST, { level: 1 });
+  await at("爱");
+  recall();
+  complete();
+  await expect.poll(() => stored("爱")?.interval_days).toBe(7);
+  expect(stored("爱")?.level).toBe(1);
+});
+
+test.each([
+  [
+    "clean",
+    () => undefined,
+    () => {
+      complete();
+    },
+    "Trace: 0 mistakes · Recall: perfect",
+    ["0 mistakes · 0 auto-hints", "0 mistakes · from memory"],
+    "Easy — clean trace and perfect recall · returns in 4 days",
+    ["1 / 1", "0"],
+  ],
+  [
+    "a peek at the stroke order",
+    () => {
+      right();
+      click("Show stroke order");
+    },
+    () => {
+      complete();
+    },
+    "Trace: stroke order peek · Recall: perfect",
+    ["0 mistakes · stroke order peek", "0 mistakes · from memory"],
+    "Good — clean recall, Trace needed help · returns in 2 days",
+    ["1 / 1", "1"],
+  ],
+  [
+    "the answer revealed",
+    () => undefined,
+    () => {
+      click("I don’t remember");
+    },
+    "Trace: 0 mistakes · Recall: revealed",
+    ["0 mistakes · 0 auto-hints", "Tapped “I don’t remember”"],
+    "Again — answer revealed, returns tomorrow in Review mistakes",
+    ["0 / 1", "0"],
+  ],
+])(
+  "the summary's words: %s",
+  async (_, trace, end, line, phases, note, [clean, hints]) => {
+    await at("爱");
+    trace();
+    recall();
+    end();
+    click("Finish session");
+    expect(screen.getByText("Clean recall").parentElement).toHaveTextContent(
+      clean ?? "",
+    );
+    expect(screen.getByText("Trace hints").parentElement).toHaveTextContent(
+      hints ?? "",
+    );
+    click(new RegExp(line));
+    for (const text of [...phases, note])
+      expect(screen.getByText(text)).toBeVisible();
+  },
+);
+
+test("the summary is headed, and leaves in its own place", async () => {
+  await at("爱");
+  recall();
+  complete();
+  click("Finish session");
+  expect(screen.getByText("SESSION COMPLETE")).toBeVisible();
+  const entries = history.length;
+  const [header, foot] = screen.getAllByRole("button", {
+    name: "Back to Writing",
+  });
+  expect(foot).toBeDefined();
+  fireEvent.click(header as HTMLElement);
+  expect(window.location.pathname).toBe("/writing");
+  expect(history.length).toBe(entries);
+});
+
+test("the button below the summary leaves in its own place too", async () => {
+  await at("爱");
+  recall();
+  complete();
+  click("Finish session");
+  const entries = history.length;
+  const foot = screen.getAllByRole("button", { name: "Back to Writing" })[1];
+  fireEvent.click(foot as HTMLElement);
+  expect(window.location.pathname).toBe("/writing");
+  expect(history.length).toBe(entries);
+});
+
+test("with none tricky the Tricky list says so", async () => {
+  const chars = cards.slice(0, 6).map((card) => card.char);
+  for (const char of chars) store(char, PAST);
+  await at(chars.join(""), "&since=2026-03-01T00:00:00.000Z&at=6");
+  fireEvent.click(screen.getByRole("tab", { name: /Tricky/ }));
+  expect(screen.getByText("No tricky characters this time.")).toBeVisible();
+});
+
+test("Trace captions its strip with the count", async () => {
+  await at("爱");
+  expect(screen.getByText("Stroke order · 3 strokes")).toBeVisible();
 });

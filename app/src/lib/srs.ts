@@ -127,11 +127,14 @@ export function isMastered(state: SrsState): boolean {
   return state.intervalDays >= MASTERED_DAYS;
 }
 
+// docs/srs.md, Status: what stays in a section's list of mistakes.
+export const isMistake = (rating: Rating | null) =>
+  rating === "again" || rating === "hard";
+
 // docs/srs.md, Status: the first line that fits.
 export function status(state: SrsState, now: Date): Status {
   if (state.startedAt === null) return "new";
-  if (state.lastRating === "again" || state.lastRating === "hard")
-    return "mistake";
+  if (isMistake(state.lastRating)) return "mistake";
   if (isDue(state.dueAt, now)) return "due";
   return isMastered(state) ? "mastered" : "learning";
 }

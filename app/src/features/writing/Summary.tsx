@@ -5,10 +5,11 @@ import { useState } from "react";
 import { useNavigate } from "react-router";
 import { byId } from "../../lib/levels";
 import { capitalize, plural } from "../../lib/format";
-import { formatDays, type Rating } from "../../lib/srs";
+import { formatDays, isMistake, type Rating } from "../../lib/srs";
 import { Button } from "../../ui/Button";
 import { Disclosure } from "../../ui/Disclosure";
 import { useScreenHeading } from "../../ui/focus";
+import { ProgressHeader } from "../../ui/ProgressHeader";
 import { RatingPill } from "../../ui/RatingPill";
 import { SegmentedTabs } from "../../ui/SegmentedTabs";
 import { needsHelp, type Recalled, type Traced } from "./attempt";
@@ -22,7 +23,7 @@ export interface Seen {
   recall: Recalled;
 }
 
-const isTricky = ({ rating }: Rated) => rating === "again" || rating === "hard";
+const isTricky = ({ rating }: Rated) => isMistake(rating);
 
 function compact({ trace, recall }: Seen) {
   const traced = !trace
@@ -38,6 +39,28 @@ function compact({ trace, recall }: Seen) {
       ? plural(recall.mistakes, "mistake")
       : "perfect";
   return `Trace: ${traced} · Recall: ${recalled}`;
+}
+
+// The two lines of an opened row.
+function Phases({ trace, recall }: Seen) {
+  const traced = !trace
+    ? "skipped"
+    : `${plural(trace.mistakes, "mistake")} · ${
+        trace.animatedAfterStart
+          ? "stroke order peek"
+          : plural(trace.hinted.length, "auto-hint")
+      }`;
+  const recalled = recall.gaveUp
+    ? "Tapped “I don’t remember”"
+    : `${plural(recall.mistakes, "mistake")} · ${recall.mistakes ? "completed" : "from memory"}`;
+  return (
+    <dl className={styles.phases}>
+      <dt>Trace</dt>
+      <dd>{traced}</dd>
+      <dt>Recall</dt>
+      <dd>{recalled}</dd>
+    </dl>
+  );
 }
 
 function note({ trace, recall }: Seen, rating: Rating, days: number) {
@@ -79,6 +102,7 @@ function Row({ char, rating, days, seen }: Rated) {
   if (!seen) return <div className={styles.plain}>{head}</div>;
   return (
     <Disclosure label={head}>
+      <Phases {...seen} />
       <p>{note(seen, rating, days)}</p>
     </Disclosure>
   );
@@ -115,18 +139,31 @@ export function Summary({
     ]);
     stats.push(["Trace hints", String(hints)]);
   }
-  const list = (
+  const shown = tab === "all" ? rated : tricky;
+  const list = shown.length ? (
     <ul className={styles.rows}>
-      {(tab === "all" ? rated : tricky).map((one) => (
+      {shown.map((one) => (
         <li key={one.char}>
           <Row {...one} />
         </li>
       ))}
     </ul>
+  ) : (
+    <p className={styles.none}>No tricky characters this time.</p>
   );
+  const back = () => {
+    void navigate("/writing", { replace: true });
+  };
   const characters = plural(rated.length, "handwriting character");
   return (
     <>
+      <ProgressHeader
+        backLabel="Back to Writing"
+        onBack={back}
+        label="SESSION COMPLETE"
+        current={rated.length}
+        total={rated.length}
+      />
       <div className={styles.about}>
         <h1 ref={heading} tabIndex={-1} className={styles.title}>
           Nice work!
@@ -170,12 +207,7 @@ export function Summary({
           Practise {plural(tricky.length, "tricky character")}
         </Button>
       )}
-      <Button
-        variant="neutral"
-        onClick={() => {
-          void navigate("/writing", { replace: true });
-        }}
-      >
+      <Button variant="neutral" onClick={back}>
         Back to Writing
       </Button>
     </>

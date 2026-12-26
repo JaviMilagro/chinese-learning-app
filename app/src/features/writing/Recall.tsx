@@ -1,18 +1,24 @@
 // Writing the character from memory into its sentence (docs/writing.md §5).
 
-import { useState, type Dispatch, type SetStateAction } from "react";
+import {
+  useEffect,
+  useRef,
+  useState,
+  type Dispatch,
+  type SetStateAction,
+} from "react";
 import { audioUrl } from "../../lib/audio";
 import type { CharacterCard } from "../../lib/content-types";
 import { plural } from "../../lib/format";
 import { formatDays } from "../../lib/srs";
-import { AudioButton } from "../../ui/AudioButton";
 import { Button } from "../../ui/Button";
+import { Clips } from "../../ui/Clips";
 import { Disclosure } from "../../ui/Disclosure";
 import { useScreenHeading } from "../../ui/focus";
-import { HanziWriterBox } from "../../ui/HanziWriterBox";
 import { useHanziWriter } from "../../ui/useHanziWriter";
-import { aroundTheGaps, type Recalled } from "./attempt";
+import { aroundTheGaps, strokeOf, type Recalled } from "./attempt";
 import styles from "./practise.module.css";
+import { WritingPad } from "./WritingPad";
 
 const START = "Write the missing character, no hints";
 
@@ -86,23 +92,37 @@ export function Recall({
     "writing",
   );
   const [status, setStatus] = useState({ text: START, ok: true });
+  // The wrong strokes of this try alone, and whether it is practice: the
+  // rating was already stored when it ended.
+  const [tried, setTried] = useState(0);
+  const [practice, setPractice] = useState(false);
+  // "I don't remember" disables itself: the focus goes on to what is next.
+  const onward = useRef<HTMLButtonElement>(null);
+  useEffect(() => {
+    if (phase === "revealed") onward.current?.focus();
+  }, [phase]);
   const writer = useHanziWriter(card.char, {
     mode: "recall",
     onCorrect: (stroke) => {
       setStatus({
-        text: `Stroke ${String(stroke + 1)} of ${String(writer.strokes?.length)}`,
+        text: strokeOf(stroke, writer.strokes?.length),
         ok: true,
       });
     },
     onMistake: () => {
-      onRecalled((r) => ({ ...r, mistakes: r.mistakes + 1 }));
+      setTried(tried + 1);
+      // Once stored, the count that was rated stands.
+      if (!recalled.stored)
+        onRecalled((r) => ({ ...r, mistakes: r.mistakes + 1 }));
+      const mistakes = recalled.stored ? tried + 1 : recalled.mistakes + 1;
       setStatus({
-        text: `Not that stroke · mistakes: ${String(recalled.mistakes + 1)}`,
+        text: `Not that stroke · mistakes: ${String(mistakes)}`,
         ok: false,
       });
     },
     onComplete: () => {
       setPhase("written");
+      setPractice(recalled.stored !== null);
       if (!recalled.stored) onEnd(false);
     },
   });
@@ -110,7 +130,12 @@ export function Recall({
   const due = formatDays(recalled.days);
   const written = () => {
     const count = plural(recalled.mistakes, "mistake");
-    if (recalled.gaveUp) return `Good practice · still comes back ${due}`;
+    if (practice) {
+      if (recalled.gaveUp) return `Good practice · still comes back ${due}`;
+      return tried
+        ? `${plural(tried, "mistake")} · still comes back ${due}`
+        : "Perfect from memory!";
+    }
     if (recalled.stored === "easy") return "Perfect from memory!";
     if (recalled.stored !== "good") return `${count} · comes back ${due}`;
     return recalled.mistakes
@@ -121,7 +146,9 @@ export function Recall({
     phase === "written"
       ? {
           text: written(),
-          ok: recalled.stored === "easy" || recalled.stored === "good",
+          ok: practice
+            ? tried === 0
+            : recalled.stored === "easy" || recalled.stored === "good",
         }
       : phase === "revealed"
         ? {
@@ -137,14 +164,7 @@ export function Recall({
         </h1>
         <Sentence card={card} level={level} shown={phase !== "writing"} />
         {audio.sentence && (
-          <div className={styles.listen}>
-            <AudioButton src={audioUrl(audio.sentence)} label="the sentence" />
-            <AudioButton
-              slow
-              src={audioUrl(audio.sentence)}
-              label="the sentence"
-            />
-          </div>
+          <Clips src={audioUrl(audio.sentence)} label="the sentence" />
         )}
         <Disclosure label="Meaning hint" plain>
           <p>
@@ -153,59 +173,61 @@ export function Recall({
           </p>
         </Disclosure>
       </div>
-      <HanziWriterBox writer={writer} label="Write the character from memory" />
-      <p className={styles.status} data-ok={said.ok} role="status">
-        {said.text}
-      </p>
-      {phase !== "writing" && (
-        <p className={styles.back}>
-          Next review of <span lang="zh-CN">{char}</span> ({pinyin} · {meaning}
-          ): <strong>{due}</strong>
-        </p>
-      )}
-      {writer.state === "failed" ? (
-        <Button onClick={onNext}>Skip character</Button>
-      ) : (
-        <>
-          <div className={styles.pair}>
-            <Button
-              variant="neutral"
-              disabled={phase !== "writing" || writer.state !== "ready"}
-              onClick={(clicks) => {
-                if (clicks > 1) return;
-                writer.reveal();
-                setPhase("revealed");
-                if (!recalled.stored) onEnd(true);
-              }}
-            >
-              I don’t remember
-            </Button>
-            <Button
-              variant="neutral"
-              onClick={() => {
-                writer.restart();
-                setPhase("writing");
-                setStatus({
-                  text: recalled.mistakes
-                    ? `Try again · total mistakes: ${String(recalled.mistakes)}`
-                    : START,
-                  ok: true,
-                });
-              }}
-            >
-              Start over
-            </Button>
-          </div>
+      <WritingPad
+        writer={writer}
+        label="Write the character from memory"
+        said={said}
+        onSkip={onNext}
+      >
+        {phase !== "writing" && (
+          <p className={styles.back}>
+            Next review of <span lang="zh-CN">{char}</span> ({pinyin} ·{" "}
+            {meaning}
+            ): <strong>{due}</strong>
+          </p>
+        )}
+        <div className={styles.pair}>
           <Button
-            disabled={!recalled.stored}
+            variant="neutral"
+            disabled={phase !== "writing" || writer.state !== "ready"}
             onClick={(clicks) => {
-              if (clicks < 2) onNext();
+              if (clicks > 1) return;
+              writer.reveal();
+              setPhase("revealed");
+              setPractice(recalled.stored !== null);
+              if (!recalled.stored) onEnd(true);
             }}
           >
-            {next}
+            I don’t remember
           </Button>
-        </>
-      )}
+          <Button
+            variant="neutral"
+            onClick={() => {
+              writer.restart();
+              setPhase("writing");
+              setTried(0);
+              setStatus({
+                text:
+                  !recalled.stored && recalled.mistakes
+                    ? `Try again · total mistakes: ${String(recalled.mistakes)}`
+                    : START,
+                ok: true,
+              });
+            }}
+          >
+            Start over
+          </Button>
+        </div>
+        <Button
+          ref={onward}
+          disabled={!recalled.stored}
+          onClick={(clicks) => {
+            if (clicks < 2) onNext();
+          }}
+        >
+          {next}
+        </Button>
+      </WritingPad>
     </>
   );
 }
