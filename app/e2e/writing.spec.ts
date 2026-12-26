@@ -251,3 +251,22 @@ for (const width of [320, 390]) {
     expect(await fits(page)).toBe(true);
   });
 }
+
+test("review mistakes: the way on stays in view over a long list", async ({
+  context,
+  page,
+}) => {
+  await signedIn(context);
+  await context.route("https://supabase.test/**/review_items*", (route) =>
+    route.fulfill({
+      json: Array.from("爱八爸百半边不茶打大的点", (item_key) => ({
+        ...MISSED,
+        item_key,
+      })),
+    }),
+  );
+  await page.setViewportSize({ width: 390, height: 700 });
+  await page.goto("/writing/review");
+  const start = page.getByRole("button", { name: "Practise 12 mistakes" });
+  await expect(start).toBeInViewport({ ratio: 1 });
+});

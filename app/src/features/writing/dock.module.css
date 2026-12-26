@@ -1,0 +1,32 @@
+/* The buttons under a long list: in view however long it is, as drawn. They
+   stick to the foot of a screen at least 37.5em high; on a lower one they stand
+   at the end of the page. */
+.dock {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: auto;
+  padding-block: 8px;
+}
+
+.dock > button {
+  flex: 1 1 5em;
+}
+
+.dock > button:last-child {
+  flex: 4 1 12em;
+}
+
+@media (min-height: 37.5em) {
+  .dock {
+    position: sticky;
+    z-index: 1;
+    bottom: 0;
+    background: linear-gradient(transparent, var(--gradient-to) 8px);
+  }
+
+  /* A control reached by keyboard comes to rest above them. */
+  :root:has(.dock) li button {
+    scroll-margin-bottom: 13rem;
+  }
+}
