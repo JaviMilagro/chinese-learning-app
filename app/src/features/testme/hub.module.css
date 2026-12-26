@@ -1,12 +1,9 @@
 .card {
+  composes: card from "../../ui/shared.module.css";
   display: flex;
   flex-direction: column;
   gap: 14px;
   padding: 17px;
-  border: 1.5px solid var(--accent-line);
-  border-radius: var(--radius-card);
-  background: var(--card);
-  box-shadow: var(--shadow-card);
   overflow-wrap: anywhere;
 }
 
@@ -34,6 +31,7 @@
 }
 
 .again {
+  composes: edged from "../../ui/shared.module.css";
   width: var(--tap);
   height: var(--tap);
   background: var(--accent-tint);
@@ -41,6 +39,7 @@
 }
 
 .score {
+  composes: edged from "../../ui/shared.module.css";
   padding: 4px 10px;
   background: var(--tone-background);
   color: var(--tone-text);
@@ -121,14 +120,8 @@
 }
 
 .row {
-  display: flex;
-  align-items: center;
-  gap: 14px;
+  composes: rowCard from "../../ui/shared.module.css";
   padding: 13px 16px;
-  border: 1px solid var(--accent-line);
-  border-radius: var(--radius-card);
-  background: var(--card);
-  box-shadow: var(--shadow-card);
   color: var(--text);
   text-decoration: none;
   overflow-wrap: anywhere;
@@ -136,12 +129,4 @@
 
 .row strong {
   font-size: 15px;
-}
-
-/* Contrast themes drop the backgrounds: the marks keep an edge. */
-@media (forced-colors: active) {
-  .again,
-  .score {
-    border: 2px solid CanvasText;
-  }
 }

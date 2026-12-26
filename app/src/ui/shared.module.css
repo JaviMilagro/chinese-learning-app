@@ -84,3 +84,29 @@
   padding: 0;
   list-style: none;
 }
+
+/* A card of its own on a section's screen. */
+.card {
+  border: 1.5px solid var(--accent-line);
+  border-radius: var(--radius-card);
+  background: var(--card);
+  box-shadow: var(--shadow-card);
+}
+
+/* A card that leads somewhere, on one line. */
+.rowCard {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  border: 1px solid var(--accent-line);
+  border-radius: var(--radius-card);
+  background: var(--card);
+  box-shadow: var(--shadow-card);
+}
+
+/* Contrast themes drop the backgrounds: a mark keeps an edge. */
+@media (forced-colors: active) {
+  .edged {
+    border: 2px solid CanvasText;
+  }
+}

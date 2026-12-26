@@ -23,14 +23,11 @@
 }
 
 .clip {
+  composes: card from "../../ui/shared.module.css";
   display: flex;
   flex-direction: column;
   gap: 10px;
   padding: 15px 16px;
-  border: 1.5px solid var(--accent-line);
-  border-radius: var(--radius-card);
-  background: var(--card);
-  box-shadow: var(--shadow-card);
 }
 
 .clip[data-recommended] {
@@ -110,6 +107,18 @@
   color: var(--card);
 }
 
+.play {
+  composes: edged from "../../ui/shared.module.css";
+}
+
+.done {
+  composes: edged from "../../ui/shared.module.css";
+}
+
+.again {
+  composes: edged from "../../ui/shared.module.css";
+}
+
 .done,
 .again {
   border-radius: var(--radius-control);
@@ -120,14 +129,8 @@
 }
 
 .review {
-  display: flex;
-  align-items: center;
-  gap: 14px;
+  composes: rowCard from "../../ui/shared.module.css";
   padding: 14px 16px;
-  border: 1px solid var(--accent-line);
-  border-radius: var(--radius-card);
-  background: var(--card);
-  box-shadow: var(--shadow-card);
 }
 
 .review strong {
@@ -153,9 +156,6 @@
 
 /* Contrast themes drop the backgrounds: the marks keep an edge. */
 @media (forced-colors: active) {
-  .play,
-  .done,
-  .again,
   .clip[data-recommended] {
     border: 2px solid CanvasText;
   }
