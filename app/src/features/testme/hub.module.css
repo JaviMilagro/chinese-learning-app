@@ -1,0 +1,147 @@
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 17px;
+  border: 1.5px solid var(--accent-line);
+  border-radius: var(--radius-card);
+  background: var(--card);
+  box-shadow: var(--shadow-card);
+  overflow-wrap: anywhere;
+}
+
+.head {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+}
+
+.mark,
+.again,
+.score {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--radius-control);
+}
+
+.mark {
+  width: 54px;
+  height: 54px;
+  background: var(--gradient-from);
+  color: var(--action);
+}
+
+.again {
+  width: var(--tap);
+  height: var(--tap);
+  background: var(--accent-tint);
+  color: var(--accent-text);
+}
+
+.score {
+  padding: 4px 10px;
+  background: var(--tone-background);
+  color: var(--tone-text);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.titles {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-width: 0;
+  gap: 2px;
+}
+
+.titles h2,
+.group h3 {
+  margin: 0;
+}
+
+.titles h2 {
+  font-family: var(--font-title);
+  font-size: 19px;
+  font-weight: 600;
+}
+
+.titles span,
+.quiet {
+  font-size: 12.5px;
+  color: var(--secondary-text);
+}
+
+.quiet {
+  margin: 0;
+}
+
+.group {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.group h3 {
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.sizes,
+.skills {
+  display: grid;
+  gap: 8px;
+}
+
+.sizes {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+/* Two beside each other where their words fit, else one. */
+.skills {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 9.5em), 1fr));
+}
+
+.choice {
+  composes: chip from "../../ui/Chips.module.css";
+}
+
+.skills .choice {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 6px;
+  text-align: left;
+}
+
+/* Kept in place when not shown, so that the words do not move. */
+.choice[aria-pressed="false"] .tick {
+  visibility: hidden;
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 13px 16px;
+  border: 1px solid var(--accent-line);
+  border-radius: var(--radius-card);
+  background: var(--card);
+  box-shadow: var(--shadow-card);
+  color: var(--text);
+  text-decoration: none;
+  overflow-wrap: anywhere;
+}
+
+.row strong {
+  font-size: 15px;
+}
+
+/* Contrast themes drop the backgrounds: the marks keep an edge. */
+@media (forced-colors: active) {
+  .again,
+  .score {
+    border: 2px solid CanvasText;
+  }
+}

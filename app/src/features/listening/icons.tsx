@@ -29,13 +29,6 @@ export const Check = () => (
   </Icon>
 );
 
-export const Replay = () => (
-  <Icon>
-    <path d="M3 12a9 9 0 1 0 3-6.7" />
-    <path d="M3 4v5h5" />
-  </Icon>
-);
-
 export const Headphones = () => (
   <Icon>
     <path d="M4 14v-2a8 8 0 0 1 16 0v2" />
