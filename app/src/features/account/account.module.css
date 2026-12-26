@@ -33,7 +33,7 @@
   font-family: var(--font-brush);
   font-size: 46px;
   line-height: 1;
-  color: var(--accent);
+  color: var(--accent-text);
 }
 
 .badge svg {
@@ -58,7 +58,7 @@
   font-size: 14px;
   font-weight: 500;
   letter-spacing: 0.06em;
-  color: var(--accent);
+  color: var(--accent-text);
 }
 
 .title {
@@ -176,7 +176,7 @@
   background: transparent;
   font-size: 13px;
   font-weight: 600;
-  color: var(--accent);
+  color: var(--accent-text);
   cursor: pointer;
 }
 
