@@ -20,7 +20,7 @@ const good = (path: string) =>
 
 // The worker, with the stores named at the start and what the server says.
 function worker(
-  { server = good, names = [] as string[], full = false } = {},
+  { server = good, names = [] as string[], full = false, files = FILES } = {},
   { asked = [] as string[], matched = [] as unknown[] } = {},
 ) {
   const stores = new Map(names.map((name) => [name, new Set<string>()]));
@@ -40,7 +40,7 @@ function worker(
   runInNewContext(
     `const VERSION = "v1"; const CLIPS = "c1"; const IMAGES = "i1";
      const ENTRY = "${ENTRY}";
-     const FILES = ${JSON.stringify(FILES)};
+     const FILES = ${JSON.stringify(files)};
      const CLIP_LIMIT_MS = ${String(CLIP_LIMIT_MS)};\n${SOURCE}`,
     {
       URL,
@@ -168,6 +168,31 @@ test.each([
   await (await open("app-v1-running")).put("/");
   await expect(send("install")).rejects.toThrow();
   expect([...stores.keys()]).toEqual(["app-v1-running"]);
+});
+
+// A page of the build beside the app's: the licence notices.
+test.each([
+  ['<meta name="file" content="/licenses/packages.html">', true],
+  [PAGE, false],
+  ["<p>Down", false],
+])("a .html file that reads %s is stored: %j", async (body, stored) => {
+  const server = (path: string) =>
+    path === "/licenses/packages.html"
+      ? Object.defineProperty(served("text/html", body), "redirected", {
+          value: true,
+        })
+      : good(path);
+  const { send, stores } = worker({
+    server,
+    files: [...FILES, "/licenses/packages.html"],
+  });
+  if (stored) {
+    await send("install");
+    expect(stores.get("app-v1-new")).toContain("/licenses/packages.html");
+  } else {
+    await expect(send("install")).rejects.toThrow("could not be stored");
+    expect([...stores.keys()]).toEqual([]);
+  }
 });
 
 test("an install first deletes what one cut short left behind", async () => {
