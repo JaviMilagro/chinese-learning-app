@@ -1,12 +1,13 @@
 // Word order: tiles tapped into a sentence (docs/test-me.md §5.6).
 
+import { useEffect, useRef } from "react";
 import type { TestItem } from "../../lib/content-types";
 import { answerTone, toneVariables } from "../../lib/theme";
 import { Button } from "../../ui/Button";
 import { isRight, type Answer } from "./quizRound";
 import styles from "./quiz.module.css";
 
-type Tile = { hanzi: string; pinyin: string };
+type Tile = NonNullable<TestItem["prompt"]["tiles"]>[number];
 
 function Word({ tile, pinyin }: { tile: Tile; pinyin: boolean }) {
   return (
@@ -36,9 +37,33 @@ export function Order({
   const pinyin = item.showPinyin === "all" || answered;
   // "I'm not sure" shows the sentence itself.
   const shown = answer === null ? [] : placed;
+  const box = useRef<HTMLDivElement>(null);
+  const pool = useRef<HTMLDivElement>(null);
+  // A tile that is placed, taken back or cleared goes from under the focus, so
+  // the focus is sent on: to a word's place, or else to the sentence.
+  const next = useRef<number | "sentence">(undefined);
+  useEffect(() => {
+    const to = next.current;
+    next.current = undefined;
+    if (to === "sentence") box.current?.focus();
+    else if (to !== undefined)
+      pool.current?.querySelectorAll("button")[to]?.focus();
+  }, [placed]);
+  const move = (tiles: readonly number[], to: number | "sentence") => {
+    next.current = to;
+    onPlace(tiles);
+  };
+  const place = (i: number) => {
+    const free = tiles
+      .map((_, j) => j)
+      .filter((j) => j !== i && !placed.includes(j));
+    move([...placed, i], free.find((j) => j > i) ?? free[0] ?? "sentence");
+  };
   return (
     <>
       <div
+        ref={box}
+        tabIndex={-1}
         role="group"
         aria-label="Your sentence"
         className={styles.sentenceBox}
@@ -56,22 +81,29 @@ export function Order({
         )}
         {shown.map((i) => {
           const tile = tiles[i];
-          return (
-            tile && (
-              <button
-                key={i}
-                type="button"
-                className={styles.tile}
-                aria-label={`Remove ${tile.hanzi}`}
-                aria-disabled={answered}
-                onClick={(event) => {
-                  if (!answered && event.detail < 2)
-                    onPlace(placed.filter((other) => other !== i));
-                }}
-              >
-                <Word tile={tile} pinyin={pinyin} />
-              </button>
-            )
+          if (!tile) return null;
+          const word = <Word tile={tile} pinyin={pinyin} />;
+          // A checked order is read, not changed.
+          return answered ? (
+            <span key={i} className={styles.tile}>
+              {word}
+            </span>
+          ) : (
+            <button
+              key={i}
+              type="button"
+              className={styles.tile}
+              aria-label={`Remove ${tile.hanzi}`}
+              onClick={(event) => {
+                if (event.detail < 2)
+                  move(
+                    placed.filter((other) => other !== i),
+                    i,
+                  );
+              }}
+            >
+              {word}
+            </button>
           );
         })}
       </div>
@@ -84,7 +116,12 @@ export function Order({
         )
       ) : (
         <>
-          <div role="group" aria-label="Words" className={styles.pool}>
+          <div
+            ref={pool}
+            role="group"
+            aria-label="Words"
+            className={styles.pool}
+          >
             {tiles.map((tile, i) => (
               <button
                 key={i}
@@ -92,8 +129,7 @@ export function Order({
                 className={styles.tile}
                 aria-disabled={placed.includes(i)}
                 onClick={(event) => {
-                  if (!placed.includes(i) && event.detail < 2)
-                    onPlace([...placed, i]);
+                  if (!placed.includes(i) && event.detail < 2) place(i);
                 }}
               >
                 <Word tile={tile} pinyin={pinyin} />
@@ -104,7 +140,7 @@ export function Order({
             <Button
               variant="ghost"
               onClick={() => {
-                onPlace([]);
+                move([], 0);
               }}
             >
               Clear
@@ -114,9 +150,14 @@ export function Order({
       )}
       <span role="status" className={styles.unseen}>
         {answered &&
-          (right
-            ? "Correct"
-            : `Not right. The answer is ${item.answer.correctOrder?.join("") ?? ""}`)}
+          (right ? (
+            "Correct"
+          ) : (
+            <>
+              {answer !== null && "Not right. "}The answer is{" "}
+              <span lang="zh-CN">{item.answer.correctOrder?.join("")}</span>
+            </>
+          ))}
       </span>
     </>
   );

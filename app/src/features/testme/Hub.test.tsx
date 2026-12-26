@@ -355,3 +355,25 @@ test("a new level clears what was said about a locked one", async () => {
   await click("HSK 1");
   expect(screen.queryByText(/to unlock HSK 3/)).toBeNull();
 });
+
+test("a question with no screen is neither offered nor counted", async () => {
+  const file = await quizOfLevel(1);
+  if (!file) throw new Error("no HSK 1 questions");
+  // Every listening question, and all reading ones but three, with no screen.
+  let reading = 0;
+  vi.spyOn(files, "quizOfLevel").mockResolvedValue({
+    ...file,
+    items: file.items.map((item) =>
+      item.skill === "listening" || (item.skill === "reading" && ++reading > 3)
+        ? ({ ...item, options: [], prompt: {} } as unknown as typeof item)
+        : item,
+    ),
+  });
+  await open(1, "/test?skills=reading&n=20");
+  expect(await skills()).toEqual([
+    "Reading & Vocab",
+    "Pinyin & Tones",
+    "Sentences",
+  ]);
+  expect(await button("Start 3-question HSK 1 quiz")).toBeInTheDocument();
+});
