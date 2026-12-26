@@ -354,7 +354,49 @@ test.each([
   for (const card of cardsOf(2)) store(card.char, LATER);
   await at(2, `?show=${show}`);
   expect(
-    await screen.findByText(`No HSK 2 character is ${words}.`),
+    await screen.findByText(`No HSK 2 character that is ${words}.`),
   ).toBeVisible();
   expect(screen.queryByText(/Try a character/)).toBeNull();
 });
+
+test("with a status on, an empty search names it", async () => {
+  await at(2, "?show=mistake&q=爱");
+  expect(
+    screen.getByText(
+      "No HSK 2 character that is a mistake matches that search.",
+    ),
+  ).toBeVisible();
+});
+
+test("a status keeps the picks, and a mode keeps the search", async () => {
+  await at(2, "?pick=爱&q=ai");
+  filter(/^New/);
+  expect(param("pick")).toBe("爱");
+  filter("Components");
+  expect(param("q")).toBe("ai");
+  expect(param("pick")).toBe("爱");
+});
+
+test("a component without a character of the level has no heading", async () => {
+  const own = new Set(cardsOf(2).map((card) => card.char));
+  const headings = groups.components
+    .filter((group) => group.chars.some((char) => own.has(char)))
+    .map((group) => group.component);
+  // Some groups are of HSK 3 alone.
+  expect(headings.length).toBeLessThan(groups.components.length);
+  await at(2, "?mode=components");
+  expect(
+    screen
+      .getAllByRole("heading", { level: 2 })
+      .map((heading) => heading.querySelector("span")?.textContent),
+  ).toEqual(headings);
+});
+
+test.each(["components", "lookalikes"])(
+  "%s: no starter note, and the foot is told it is long",
+  async (mode) => {
+    await at(1, `?mode=${mode}`);
+    expect(screen.queryByText("Starter 100 (shared with HSK 2)")).toBeNull();
+    expect(document.querySelector("[data-long]")).not.toBeNull();
+  },
+);
