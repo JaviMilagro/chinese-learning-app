@@ -4,28 +4,35 @@ import { act, fireEvent, render, screen, within } from "@testing-library/react";
 import { BrowserRouter, useRoutes } from "react-router";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import { signIn } from "../../data/fake-supabase";
+import { setLevel } from "../../data/functions";
 import { currentLearner } from "../../data/learner";
 import { onboarded, setUpShell } from "../../data/test-shell";
 import { standInForDialog } from "../../ui/test-dialog";
 import { profileRoutes } from "./profileRoutes";
 import { button, click, connection } from "./testing";
 
-const lists = vi.hoisted(() => ({ gone: false }));
+const lists = vi.hoisted(() => ({ gone: false, asked: 0 }));
 vi.mock("../../lib/words", async (actual) => {
   const words = await actual<typeof import("../../lib/words")>();
   return {
     ...words,
-    previewWords: (level: number) =>
-      lists.gone
+    previewWords: (level: number) => {
+      lists.asked += 1;
+      return lists.gone
         ? Promise.reject(new Error("gone"))
-        : words.previewWords(level),
+        : words.previewWords(level);
+    },
   };
 });
+
+// A list of a thousand takes more than the second a wait has by itself.
+const LONG = { timeout: 15_000 };
 
 const shell = setUpShell("levels");
 standInForDialog();
 beforeEach(() => {
   lists.gone = false;
+  lists.asked = 0;
   vi.spyOn(console, "error");
 });
 afterEach(() => {
@@ -61,7 +68,12 @@ const sheet = (name: string) => within(screen.getByRole("dialog", { name }));
 const stored = () => shell.server.profiles.get(shell.me)?.hsk_level;
 
 // A word of `level`, saved from Talk To Me or only studied.
-function keep(key: string, level: number, source: "saved_from_talk" | "level") {
+function keep(
+  key: string,
+  level: number,
+  source: "saved_from_talk" | "level",
+  at = 3,
+) {
   const saved = source !== "level";
   shell.server.items(shell.me).set(`word ${key}`, {
     kind: "word",
@@ -69,7 +81,7 @@ function keep(key: string, level: number, source: "saved_from_talk" | "level") {
     level,
     source,
     saved_at: saved ? "2026-03-01T00:00:00+00:00" : null,
-    saved_at_level: saved ? 3 : null,
+    saved_at_level: saved ? at : null,
     snapshot: null,
     started_at: null,
     reps: 0,
@@ -195,8 +207,7 @@ test("the preview lists the next level, and marks the saved words", async () => 
   await act(async () => {
     keep("辣|là", 4, "saved_from_talk");
     keep("经验|jīngyàn", 4, "level");
-    // A later sense of a word has its level after the key.
-    keep("为|wéi@4", 4, "saved_from_talk");
+    keep("为|wéi", 4, "saved_from_talk");
     await open("/profile/preview", 3);
   });
   await screen.findByText("Read-only · 996 new words · saved words stay open");
@@ -211,7 +222,7 @@ test("the preview lists the next level, and marks the saved words", async () => 
         .map((link) => link.getAttribute("aria-label"))
         .toSorted(),
     ).toEqual(["Saved · open 为", "Saved · open 辣"].toSorted());
-  });
+  }, LONG);
   expect(screen.getByRole("link", { name: "Saved · open 辣" })).toHaveAttribute(
     "href",
     "/vocabulary?tab=saved",
@@ -225,12 +236,14 @@ test("the preview is filtered by pinyin without tones, or by English", async () 
     fireEvent.change(field, { target: { value } });
   };
   filter("jingyan");
-  expect(screen.getByRole("status")).toHaveTextContent("1 of 996 shown");
+  await vi.waitFor(() => {
+    expect(screen.getByRole("status")).toHaveTextContent("1 of 996 shown");
+  });
   expect(screen.getByRole("listitem")).toHaveTextContent("经验");
-  filter("qqqq");
-  expect(screen.getByText("No matching HSK 4 words.")).toBeInTheDocument();
   filter("");
-  expect(screen.getByRole("status")).toHaveTextContent("996 of 996 shown");
+  await vi.waitFor(() => {
+    expect(screen.getByRole("status")).toHaveTextContent("996 of 996 shown");
+  });
 });
 
 test("the preview follows the unlocked level, not the current one", async () => {
@@ -243,11 +256,84 @@ test("the preview follows the unlocked level, not the current one", async () => 
 
 test("a list that cannot be loaded says why", async () => {
   lists.gone = true;
+  await open("/profile/preview", 3);
+  expect(await screen.findByRole("alert")).toHaveTextContent(
+    "The words could not be loaded.",
+  );
+});
+
+// In the built app a list asked for with no connection calls the whole app out
+// of date (e2e/offline.spec.ts).
+test("with no connection a list is not asked for until there is one", async () => {
   connection(false);
   await open("/profile/preview", 3);
   expect(await screen.findByRole("alert")).toHaveTextContent(
     "This list needs a connection.",
   );
+  expect(lists.asked).toBe(0);
+  connection(true);
+  await screen.findByText("996 of 996 shown");
+  // Once read it stays.
+  connection(false);
+  expect(screen.getByText("996 of 996 shown")).toBeInTheDocument();
+});
+
+// The app ships the words of the levels with content.
+test("a level with content is previewed with no connection", async () => {
+  connection(false);
+  await open("/profile/preview", 1);
+  await screen.findByRole("list", { name: "HSK 2 words" });
+  expect(screen.queryByRole("alert")).toBeNull();
+});
+
+// A later sense of a word has its level after the key.
+test("a saved later sense is marked on its own row", async () => {
+  await act(async () => {
+    keep("站|zhàn@3", 3, "saved_from_talk", 2);
+    await open("/profile/preview", 2);
+  });
+  const mark = await screen.findByRole("link", { name: "Saved · open 站" });
+  expect(mark.closest("li")).toHaveTextContent("zhàn");
+});
+
+// docs/account.md §4: Vocabulary lists what was saved at this level or below.
+test("a word saved at a higher level says so and leads nowhere", async () => {
+  await act(async () => {
+    keep("辣|là", 4, "saved_from_talk", 3);
+    await open("/profile/preview", 1, 3);
+  });
+  expect(await screen.findByText("Saved at HSK 3")).toBeInTheDocument();
+  expect(screen.queryByRole("link", { name: /Saved/ })).toBeNull();
+});
+
+test("a long list comes whole, the best matches first", async () => {
+  await open("/profile/preview", 3);
+  await vi.waitFor(() => {
+    expect(screen.getAllByRole("listitem")).toHaveLength(996);
+  }, LONG);
+  fireEvent.change(screen.getByLabelText("Filter HSK 4 words"), {
+    target: { value: "shi" },
+  });
+  await vi.waitFor(() => {
+    expect(screen.getAllByRole("listitem")[0]).toHaveTextContent("使");
+  }, LONG);
+});
+
+test("a filter that finds nothing can be cleared", async () => {
+  await open("/profile/preview", 3);
+  const field = await screen.findByLabelText("Filter HSK 4 words");
+  fireEvent.change(field, { target: { value: "qqqq" } });
+  await screen.findByRole("heading", { name: "No matching HSK 4 words" });
+  click("Clear filter");
+  expect(field).toHaveValue("");
+  expect(document.activeElement).toBe(field);
+});
+
+test("the preview's Back leads to the profile", async () => {
+  await open("/profile/preview", 3);
+  await screen.findByRole("heading", { name: "Preview HSK 4" });
+  click("Back");
+  await screen.findByRole("link", { name: "Change level" });
 });
 
 test("above the top level there is nothing to preview", async () => {
@@ -272,4 +358,50 @@ test("at the top level the profile offers no preview", async () => {
   await open("/profile", 3, 7);
   await screen.findByRole("link", { name: "Change level" });
   expect(screen.queryByRole("link", { name: /Preview/ })).toBeNull();
+});
+
+test("the header names the level, and only the others open something", async () => {
+  await picker(2);
+  expect(
+    screen.getByRole("heading", { name: "Your HSK level" }).closest("header"),
+  ).toHaveTextContent("HSK 2");
+  expect(row("HSK 1")).toHaveAttribute("aria-haspopup", "dialog");
+  expect(row("HSK 2")).not.toHaveAttribute("aria-haspopup");
+});
+
+test("what was said about a switch goes with the next press", async () => {
+  await picker(2);
+  const { outbox } = await currentLearner();
+  const add = vi
+    .spyOn(outbox, "add")
+    .mockRejectedValueOnce(new Error("broken"));
+  press("HSK 1");
+  click("Switch to HSK 1");
+  await screen.findByRole("alert");
+  // A press on any row.
+  press("HSK 2");
+  expect(screen.queryByRole("alert")).toBeNull();
+
+  press("HSK 1");
+  click("Switch to HSK 1");
+  await screen.findByText("Switched to HSK 1 · Ready to practise");
+  await vi.waitFor(() => {
+    expect(row("HSK 1")).toHaveTextContent("Current");
+  });
+  press("HSK 2");
+  expect(screen.queryByText(/Switched to HSK 1/)).toBeNull();
+  // A switch that works takes the last failure with it.
+  add.mockRejectedValueOnce(new Error("broken"));
+  click("Switch to HSK 2");
+  await screen.findByRole("alert");
+});
+
+// Two tabs.
+test("a question about the level that has become current closes", async () => {
+  await picker(2);
+  press("HSK 1");
+  await act(() => setLevel(1));
+  await vi.waitFor(() => {
+    expect(screen.queryByRole("dialog")).toBeNull();
+  });
 });

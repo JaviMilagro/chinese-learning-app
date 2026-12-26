@@ -119,13 +119,7 @@
 }
 
 .pair {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 10px;
-}
-
-.pair > button {
-  flex: 1 1 8em;
+  composes: pair from "../../ui/shared.module.css";
 }
 
 .answer p {

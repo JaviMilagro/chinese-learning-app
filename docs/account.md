@@ -74,7 +74,7 @@ All reads and writes go through Supabase Auth and Supabase Postgres with Row-Lev
 - **Reads:**
   - Shared `levels` config (`app/src/lib/levels.ts`, reading counts from `data/hsk/2025/levels.json`) and 3 curated representative sample words per level (`word`, `pinyin`, `meanings`, `level` from `data/hsk/2025/hsk1.json` … `hsk7-9.json`; see Section 6). The 21 onboarding sample words are static app data.
 - **Writes (manual choice):**
-  - Calls `complete_onboarding(level)` (`supabase/migrations/`), which sets `hsk_level` and `highest_unlocked_level` to the picked level and `onboarded` to true, once. The server accepts HSK 1–3 in v1 (`content_max_level()`); `7` represents **HSK 7–9**.
+  - Calls `complete_onboarding(level)` (`supabase/migrations/`), which sets `hsk_level` and `highest_unlocked_level` to the picked level and `onboarded` to true, once. The server accepts HSK 1–3 in v1 (`content_max_level()`); `7` represents **HSK 7–9**. Where it was already done with another level (a lost answer, or another device), the app sets the picked level if it is unlocked; if it is not, it says which level is kept.
 ### 3.4 `Profile.dc.html`
 - **Reads:**
   - `profiles`: `display_name`, `hsk_level` (`1..7`), `highest_unlocked_level` (`1..7`), `created_at`.
@@ -118,7 +118,7 @@ The shared visual & behavioural pattern demonstrated in `ProfileLevels.dc.html` 
    - **For `highest_unlocked_level + 1`:** **Take HSK N mock** (primary) + **Preview HSK N+1** (secondary, read-only).
    - **For `highest_unlocked_level + 2` and above:** **Take HSK N mock** for the highest unlocked level.
    - **For a level that is coming later:** only **Preview**, and only when it is the next level. This also applies after a passed HSK 3 mock: the pass is kept, and HSK 4 opens when its content ships.
-4. **Saved-word exception visibility:** On `ProfilePreview.dc.html`, the title and one-line top note establish read-only preview (no per-row `Preview` lock pills and no practice buttons), while a word previously saved from Talk To Me or Test Me (such as `辣 là`, HSK 4) displays a warm `Saved · open` pill linking to `Vocabulary.dc.html`, reinforcing that saved words are always practisable.
+4. **Saved-word exception visibility:** On `ProfilePreview.dc.html`, the title and one-line top note establish read-only preview (no per-row `Preview` lock pills and no practice buttons), while a word previously saved from Talk To Me or Test Me (such as `辣 là`, HSK 4) displays a warm `Saved · open` pill linking to `Vocabulary.dc.html`, reinforcing that saved words are always practisable. In `app/`, Vocabulary lists what was saved at the current level or below: a word saved at a higher one has the same pill without a link, reading `Saved at HSK N`. A level with content is previewed from the words the app ships; a list of a level without content is loaded when asked for, and needs a connection.
 
 ---
 

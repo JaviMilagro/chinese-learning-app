@@ -9,12 +9,15 @@
 }
 
 .list {
-  display: flex;
-  flex-direction: column;
+  composes: list from "../../ui/shared.module.css";
   gap: 8px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
+}
+
+/* The preview's words. */
+.preview {
+  composes: list from "../../ui/shared.module.css";
+  composes: longList from "../../ui/shared.module.css";
+  gap: 8px;
 }
 
 .row {
@@ -22,7 +25,7 @@
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 6px 12px;
+  gap: 6px 11px;
   width: 100%;
   min-height: 60px;
   padding: 10px 14px;
@@ -39,12 +42,33 @@
   cursor: default;
 }
 
+/* The soft card. */
+.locked {
+  background: var(--accent-wash);
+}
+
 .open {
   background: var(--card);
 }
 
-.locked {
-  background: transparent;
+.icon {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  border-radius: var(--radius-control);
+  background: var(--tone-background, var(--action));
+  color: var(--tone-text, var(--card));
+}
+
+.icon svg {
+  fill: none;
+  stroke: currentcolor;
+  stroke-width: 2.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
 }
 
 .about {
@@ -88,6 +112,12 @@
   composes: pill from "./profile.module.css";
 }
 
+/* Over the pill of the profile, whichever stylesheet comes last. */
+.row .pill {
+  background: var(--tone-background, var(--action));
+  color: var(--tone-text, var(--card));
+}
+
 .answers {
   composes: pair from "./profile.module.css";
 }
@@ -106,11 +136,21 @@
   text-decoration: none;
 }
 
+/* The warm pill of docs/account.md §4.4. */
 .saved {
   display: inline-flex;
   align-items: center;
   min-height: var(--tap);
+  padding: 0 11px;
+  border-radius: var(--radius-control);
+  background: var(--tone-background);
   font-size: 12px;
   font-weight: 600;
+  color: var(--tone-text);
+}
+
+.next {
+  font-size: 12.5px;
+  font-weight: 500;
   color: var(--accent-text);
 }

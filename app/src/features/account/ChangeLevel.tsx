@@ -8,6 +8,7 @@ import { setLevel, useProfile, type Profile } from "../../data/functions";
 import { count, lockHint } from "../../lib/format";
 import { canSwitchTo, find, levels, levelState } from "../../lib/levels";
 import type { HskLevel } from "../../lib/levels";
+import { statusTone, toneVariables } from "../../lib/theme";
 import { Button } from "../../ui/Button";
 import { useMessage } from "../../ui/focus";
 import { Loading } from "../../ui/Loading";
@@ -30,6 +31,29 @@ interface Learner {
   level: number;
   highest: number;
 }
+
+// Filled for the current one, green for an open one, grey with a lock for the rest
+// (design/ProfileLevels).
+const TONES: Record<Standing, Record<string, string> | undefined> = {
+  current: undefined,
+  open: toneVariables(statusTone.mastered),
+  locked: toneVariables(statusTone.new),
+};
+
+const Icon = ({ standing }: { standing: Standing }) => (
+  <span aria-hidden="true" className={styles.icon}>
+    <svg width="16" height="16" viewBox="0 0 24 24">
+      {standing === "locked" ? (
+        <>
+          <rect x="5" y="11" width="14" height="10" rx="2.5" />
+          <path d="M8 11V7a4 4 0 0 1 8 0v4" />
+        </>
+      ) : (
+        <path d="M5 12.5l4.5 4.5L19 7.5" />
+      )}
+    </svg>
+  </span>
+);
 
 function standingOf(id: number, { level, highest }: Learner): Standing {
   if (id === level) return "current";
@@ -121,6 +145,8 @@ function Levels({ learner }: { learner: Learner }) {
   const close = () => {
     setAsked(null);
   };
+  // Another tab may have switched to the level that is being asked about.
+  if (asked?.id === learner.level) close();
   async function switchTo(target: HskLevel) {
     close();
     report(null);
@@ -142,13 +168,17 @@ function Levels({ learner }: { learner: Learner }) {
               <button
                 type="button"
                 className={`${String(styles.row)} ${String(styles[standing])}`}
+                style={TONES[standing]}
                 aria-current={standing === "current" || undefined}
                 aria-haspopup={standing === "current" ? undefined : "dialog"}
                 onClick={() => {
                   report(null);
+                  // Behind a sheet it is neither seen nor heard.
+                  say(null);
                   if (standing !== "current") setAsked(option);
                 }}
               >
+                <Icon standing={standing} />
                 <span className={styles.about}>
                   <span>
                     <span className={styles.label}>{option.label}</span>{" "}
@@ -156,7 +186,16 @@ function Levels({ learner }: { learner: Learner }) {
                       {count(option.cumulativeWords)} words
                     </span>
                   </span>{" "}
-                  <span className={styles.sub}>
+                  <span
+                    className={
+                      // The one a mock would open next stands out.
+                      standing === "locked" &&
+                      option.id === learner.highest + 1 &&
+                      levelState(option.id, learner.highest) !== "coming_later"
+                        ? styles.next
+                        : styles.sub
+                    }
+                  >
                     {subtitle(option, standing, learner.highest)}
                   </span>
                 </span>{" "}

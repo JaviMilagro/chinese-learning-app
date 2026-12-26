@@ -122,16 +122,8 @@
   color: var(--danger);
 }
 
-/* Side by side while both words fit, then one over the other: a word is never
-   broken into letters. */
 .pair {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-}
-.pair > * {
-  flex: 1 1 130px;
-  overflow-wrap: normal;
+  composes: pair from "../../ui/shared.module.css";
 }
 
 .status:empty {

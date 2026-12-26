@@ -1,46 +1,128 @@
 // The words of the level above the highest unlocked one, to read only
 // (docs/account.md §3.6 and §4; design/ProfilePreview).
 
-import { useCallback, useState } from "react";
+import { memo, useCallback, useDeferredValue, useMemo, useState } from "react";
 import { Link } from "react-router";
 import { useProfile, useReviewItems } from "../../data/functions";
+import { CONTENT_MAX_LEVEL } from "../../lib/config";
 import { count, lockHint } from "../../lib/format";
-import { next, type HskLevel } from "../../lib/levels";
-import { matches } from "../../lib/pinyin";
+import { find, next, type HskLevel } from "../../lib/levels";
+import { search } from "../../lib/pinyin";
+import { aboveLevelTone, toneVariables } from "../../lib/theme";
 import { previewWords, type PreviewWord } from "../../lib/words";
+import { Button } from "../../ui/Button";
+import { EmptyState } from "../../ui/EmptyState";
 import { Loading } from "../../ui/Loading";
 import { ScreenHeader } from "../../ui/ScreenHeader";
-import { SectionBackground } from "../../ui/SectionBackground";
 import { SearchField } from "../../ui/SearchField";
+import { SectionBackground } from "../../ui/SectionBackground";
+import { useInSteps } from "../../ui/useInSteps";
 import { useLeave } from "../../ui/useLeave";
 import { useLoaded, WhenRead } from "../../ui/WhenRead";
 import { WordRow } from "../../ui/WordRow";
 import styles from "./levels.module.css";
 import { useOnline } from "./useOnline";
 
-// The words of this level saved from Talk To Me or Test Me stay open. A second
-// sense of a word has "@level" after its key.
+const keyOf = (word: PreviewWord) => word.id ?? `${word.word}|${word.pinyin}`;
+
+// The words of this level saved from Talk To Me or Test Me, by their key, with
+// the level each was saved at.
 function useSaved(level: number) {
-  const items = useReviewItems("word") ?? [];
-  return new Set(
-    items
-      .filter(
-        (item) => item.level === level && item.source.startsWith("saved_"),
-      )
-      .map((item) => item.itemKey.split("@")[0]),
+  const items = useReviewItems("word");
+  return useMemo(
+    () =>
+      new Map(
+        (items ?? []).flatMap((item) =>
+          item.level === level && item.savedAtLevel !== null
+            ? [[item.itemKey, item.savedAtLevel] as const]
+            : [],
+        ),
+      ),
+    [items, level],
   );
 }
 
+// Vocabulary lists what was saved at the learner's level or below: only those
+// lead there.
+function SavedMark({
+  word,
+  at,
+  level,
+}: {
+  word: string;
+  at: number;
+  level: number;
+}) {
+  const tone = toneVariables(aboveLevelTone);
+  return at <= level ? (
+    <Link
+      to="/vocabulary?tab=saved"
+      className={styles.saved}
+      style={tone}
+      aria-label={`Saved · open ${word}`}
+    >
+      Saved · open
+    </Link>
+  ) : (
+    <span className={styles.saved} style={tone}>
+      Saved at {find(at)?.label}
+    </span>
+  );
+}
+
+// Drawn again only when what it shows changes: a key press leaves a thousand
+// rows alone until the search has caught up.
+const Rows = memo(function Rows({
+  label,
+  words,
+  saved,
+  level,
+}: {
+  label: string;
+  words: readonly PreviewWord[];
+  saved: ReadonlyMap<string, number>;
+  // The learner's own.
+  level: number;
+}) {
+  return (
+    <ul className={styles.preview} aria-label={label}>
+      {words.map((word) => {
+        const at = saved.get(keyOf(word));
+        return (
+          <li key={keyOf(word)}>
+            <WordRow
+              word={word.word}
+              pinyin={word.pinyin}
+              meanings={word.meanings}
+              trailing={
+                at !== undefined && (
+                  <SavedMark word={word.word} at={at} level={level} />
+                )
+              }
+            />
+          </li>
+        );
+      })}
+    </ul>
+  );
+});
+
 function Words({
   level,
+  current,
   words,
 }: {
   level: HskLevel;
+  current: number;
   words: readonly PreviewWord[];
 }) {
   const [query, setQuery] = useState("");
   const saved = useSaved(level.id);
-  const shown = words.filter((word) => matches(query, word));
+  // Typing stays quick while a long list catches up.
+  const deferred = useDeferredValue(query);
+  const found = useMemo(() => search(words, deferred), [words, deferred]);
+  const rows = useInSteps(found);
+  const example = level.sampleWords[0];
   return (
     <>
       <p className={styles.said}>
@@ -53,61 +135,66 @@ function Words({
         onChange={setQuery}
       />
       <p className={styles.count} role="status">
-        {count(shown.length)} of {count(words.length)} shown
+        {count(found.length)} of {count(words.length)} shown
       </p>
-      {shown.length === 0 ? (
-        <p className={styles.said}>No matching {level.label} words.</p>
+      {found.length === 0 ? (
+        <EmptyState
+          title={`No matching ${level.label} words`}
+          action={
+            <Button
+              variant="tinted"
+              onClick={() => {
+                // This button goes: the focus moves to the box it cleared.
+                document
+                  .querySelector<HTMLInputElement>('input[type="search"]')
+                  ?.focus();
+                setQuery("");
+              }}
+            >
+              Clear filter
+            </Button>
+          }
+        >
+          Try hanzi (<span lang="zh-CN">{example?.word}</span>), pinyin (
+          {example?.pinyin}) or an English meaning.
+        </EmptyState>
       ) : (
-        <ul className={styles.list} aria-label={`${level.label} words`}>
-          {shown.map((word) => {
-            const key = `${word.word}|${word.pinyin}`;
-            return (
-              <li key={key}>
-                <WordRow
-                  word={word.word}
-                  pinyin={word.pinyin}
-                  meanings={word.meanings}
-                  trailing={
-                    saved.has(key) && (
-                      <Link
-                        to="/vocabulary?tab=saved"
-                        className={styles.saved}
-                        aria-label={`Saved · open ${word.word}`}
-                      >
-                        Saved · open
-                      </Link>
-                    )
-                  }
-                />
-              </li>
-            );
-          })}
-        </ul>
+        <Rows
+          label={`${level.label} words`}
+          words={rows}
+          saved={saved}
+          level={current}
+        />
       )}
     </>
   );
 }
 
-function Level({ level, highest }: { level: HskLevel; highest: number }) {
-  const online = useOnline();
+function List({ level, current }: { level: HskLevel; current: number }) {
   const words = useLoaded(
     useCallback(() => previewWords(level.id), [level.id]),
   );
   return (
-    <>
-      <WhenRead
-        value={words}
-        // The lists of the levels without content are not kept on the device.
-        failure={
-          online
-            ? "The words could not be loaded."
-            : "This list needs a connection."
-        }
-      >
-        {(read) => <Words level={level} words={read} />}
-      </WhenRead>
-      <p className={styles.rule}>{lockHint(level.id, highest)}</p>
-    </>
+    <WhenRead value={words} failure="The words could not be loaded.">
+      {(read) => <Words level={level} current={current} words={read} />}
+    </WhenRead>
+  );
+}
+
+// The lists of the levels without content are not kept on the device, and one
+// asked for with no connection would call the whole app out of date: it waits
+// for the connection. Once asked for, it stays.
+function Level({ level, current }: { level: HskLevel; current: number }) {
+  const online = useOnline();
+  const kept = level.id <= CONTENT_MAX_LEVEL;
+  const [asked, setAsked] = useState(kept || online);
+  if (!asked && online) setAsked(true);
+  return asked ? (
+    <List level={level} current={current} />
+  ) : (
+    <p role="alert" className={styles.said}>
+      This list needs a connection.
+    </p>
   );
 }
 
@@ -130,7 +217,14 @@ export function Preview() {
         {!profile ? (
           <Loading />
         ) : level ? (
-          <Level key={level.id} level={level} highest={highest} />
+          <>
+            <Level
+              key={level.id}
+              level={level}
+              current={profile.hskLevel ?? 1}
+            />
+            <p className={styles.rule}>{lockHint(level.id, highest)}</p>
+          </>
         ) : (
           <p className={styles.said}>
             Every level is unlocked. There is nothing above to preview.

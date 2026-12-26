@@ -46,3 +46,37 @@ for (const width of [320, 390]) {
     await expect(page).toHaveURL(/profile\/levels/);
   });
 }
+
+// The sheet closes under the first tap: the second must not press the row that
+// was beneath it.
+test("a double tap that closes a sheet opens no other", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 568 });
+  await signedIn(page.context(), "Maya");
+  await page.goto("/profile/levels");
+  await expect(page.getByRole("button", { name: /^HSK 4 / })).toBeVisible();
+  // Where the rows stand: under a sheet they cannot be asked.
+  const rows = await page.locator("li button").evaluateAll((all) =>
+    all.map((row) => {
+      const { top, bottom } = row.getBoundingClientRect();
+      return { top, bottom };
+    }),
+  );
+  await page.getByRole("button", { name: /^HSK 1 / }).click();
+  await settle(page);
+  const box = await page.getByRole("button", { name: /^Keep/ }).boundingBox();
+  const inBox = rows
+    .map(({ top, bottom }) => [
+      Math.max(top, box?.y ?? 0),
+      Math.min(bottom, (box?.y ?? 0) + (box?.height ?? 0)),
+    ])
+    .find(([top = 0, bottom = 0]) => bottom - top > 8);
+  // A row of the list stands under the finger.
+  expect(inBox).toBeDefined();
+  const at = [
+    (box?.x ?? 0) + 20,
+    ((inBox?.[0] ?? 0) + (inBox?.[1] ?? 0)) / 2,
+  ] as const;
+  await page.mouse.dblclick(...at);
+  await settle(page);
+  await expect(page.getByRole("dialog")).toHaveCount(0);
+});
