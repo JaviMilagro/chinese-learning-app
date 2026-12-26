@@ -39,11 +39,12 @@ task-12  A child climbs up a big tree, holding a branch with both hands.
 task-13  A woman rides a bicycle along a path in a park.
 task-14  A boy stands at a bathroom sink brushing his teeth with a toothbrush.
 task-15  A man holds a camera and takes a picture of a smiling family of three standing together.
-task-16  A girl lies in bed with a flushed face and a cloth on her forehead while her mother looks at a thermometer with no numbers.
+task-16  A girl lies in bed with a flushed face and a plain folded cloth on her forehead while her mother looks at a plain thermometer.
 task-17  Two people carry cardboard boxes and a lamp from a house into an open moving truck.
-task-18  A passenger plane just lifting off from an airport runway into the sky, wheels a little above the ground.
+task-18  A passenger plane just lifting off from a runway, seen from the side, each engine hanging from a wing.
 task-19  A boy happily eats a big slice of watermelon at a table with half a watermelon on it.
 task-20  A woman pulls two large suitcases through an airport hall.
 task-21  A giant panda sits and eats bamboo while a child watches from behind a low fence.
 task-22  Five office workers sit around a long table in a meeting, one of them speaking and the others listening.
 task-23  A man lifts two dumbbells in a gym.
+task-24  An older woman with grey hair hands a wrapped present with a ribbon to a young man, who looks delighted.

@@ -11,6 +11,7 @@ import {
 import { MemoryRouter } from "react-router";
 import { expect, test, vi } from "vitest";
 import * as data from "../../data/functions";
+import * as words from "../../lib/words";
 import { quizOfLevel } from "./quizFile";
 import { Results } from "./Results";
 import { button, click, open, shell } from "./testing";
@@ -449,6 +450,14 @@ test("with a question gone, nothing says all are saved", async () => {
   await click("Save missed items");
   expect(await button("Missed items saved ✓")).toBeInTheDocument();
   expect(main()).not.toMatch(/All missed/i);
+});
+
+test("the last quiz reads its level’s word lists as it opens", async () => {
+  const read = vi.spyOn(words, "wordsOfLevel");
+  stored(null, 5, 3, { level: 2 });
+  await open(2, "/test/quiz/results?level=2");
+  await resultsShown();
+  expect(read).toHaveBeenCalledWith(2);
 });
 
 test("a level with no pass line says nothing of one", () => {
