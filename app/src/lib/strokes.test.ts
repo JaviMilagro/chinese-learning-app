@@ -1,23 +1,28 @@
-import { afterEach, expect, test, vi } from "vitest";
+import { readFileSync } from "node:fs";
+import { expect, test } from "vitest";
+import characters from "../../../data/content/characters/hsk2.json";
+import later from "../../../data/content/characters/hsk3.json";
 import { load } from "./strokes";
 
-const data = { strokes: ["M 0 0"], medians: [[[0, 0]]] };
-const fetchMock = vi.fn<typeof fetch>();
-vi.stubGlobal("fetch", fetchMock);
-afterEach(() => fetchMock.mockReset());
+const file = (char: string): unknown =>
+  JSON.parse(
+    readFileSync(
+      `${import.meta.dirname}/../../../data/strokes/${char}.json`,
+      "utf8",
+    ),
+  );
 
-// docs/code-standards.md §1, strokes.
-test("fetches the encoded URL once and returns the same object", async () => {
-  fetchMock.mockResolvedValue(Response.json(data));
-  const first = await load("爱");
-  expect(await load("爱")).toBe(first);
-  expect(first).toEqual(data);
-  expect(fetchMock.mock.calls).toEqual([["/strokes/%E7%88%B1.json"]]);
+// docs/contracts/app.md, Offline start.
+test("every handwriting character has the strokes of its file", async () => {
+  const all = [...characters, ...later].map(({ char }) => char);
+  expect(all).toHaveLength(250);
+  for (const char of all) expect(await load(char), char).toEqual(file(char));
+  expect(await load("爱")).toBe(await load("爱"));
 });
 
-test("a failed load is tried again", async () => {
-  fetchMock.mockResolvedValueOnce(new Response(null, { status: 404 }));
-  await expect(load("八")).rejects.toThrow("no stroke data for 八");
-  fetchMock.mockResolvedValueOnce(Response.json(data));
-  await expect(load("八")).resolves.toEqual(data);
-});
+test.each(["龘", "a", "", "constructor"])(
+  "%j has none, and says so",
+  async (char) => {
+    await expect(load(char)).rejects.toThrow(`no stroke data for ${char}`);
+  },
+);

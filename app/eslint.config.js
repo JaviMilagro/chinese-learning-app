@@ -162,6 +162,7 @@ export default defineConfig(
         ...globals.serviceworker,
         VERSION: "readonly",
         CLIPS: "readonly",
+        IMAGES: "readonly",
         ENTRY: "readonly",
         FILES: "readonly",
         CLIP_LIMIT_MS: "readonly",
