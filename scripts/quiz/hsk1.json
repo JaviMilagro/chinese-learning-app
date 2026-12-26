@@ -1,0 +1,198 @@
+{
+  "read_word_meaning": [
+    ["苹果", "鸡蛋", "面包"], ["医院", "学校", "商店"], ["老师", "医生", "学生"],
+    ["手机", "电脑", "电视"], ["休息", "工作", "学习"], ["便宜", "贵", "漂亮"],
+    ["漂亮", "高兴", "新"], ["起床", "睡觉", "下课"], ["天气", "时间", "名字"],
+    ["认识", "喜欢", "看见"]
+  ],
+  "read_meaning_word": [
+    ["米饭", "包子", "鸡蛋"], ["飞机", "火车", "出租车"], ["同学", "老师", "医生"],
+    ["睡觉", "起床", "吃"], ["水果", "牛奶", "面包"], ["书店", "饭店", "医院"],
+    ["冷", "热", "新"], ["明天", "昨天", "今天"]
+  ],
+  "read_word_pinyin": [
+    "书", "水", "菜", "茶", "猫", "狗", "买", "看", "坐",
+    "车", "钱", "饭", "学校", "喜欢", "朋友", "衣服", "问题", "时间"
+  ],
+  "listen_word_pinyin": [
+    "十", "住", "请", "找", "新", "冷", "雨", "九", "商店", "中午", "超市", "睡觉"
+  ],
+  "questions": [
+    {
+      "id": "measure-book", "type": "read_gap_choice", "skill": "reading",
+      "prompt": "我:wǒ 想:xiǎng 买:mǎi 一:yì ____ 书:shū 。",
+      "options": [
+        ["本", "běn", "measure word for books"],
+        ["块", "kuài", "piece", "块 (kuài) counts pieces and money, not books."],
+        ["口", "kǒu", "counts family members", "口 (kǒu) counts family members, not books."]
+      ],
+      "explanation": "Books are counted with 本 (běn)."
+    },
+    {
+      "id": "measure-family", "type": "read_gap_choice", "skill": "reading",
+      "prompt": "我:wǒ 家:jiā 有:yǒu 三:sān ____ 人:rén 。",
+      "options": [
+        ["口", "kǒu", "counts family members"],
+        ["本", "běn", "measure word for books", "本 (běn) counts books, not people."],
+        ["件", "jiàn", "counts clothes and matters", "件 (jiàn) counts clothes and matters, not people."]
+      ],
+      "explanation": "Members of a household are counted with 口 (kǒu)."
+    },
+    {
+      "id": "measure-clothes", "type": "read_gap_choice", "skill": "reading",
+      "prompt": "他:tā 今天:jīntiān 买:mǎi 了:le 两:liǎng ____ 衣服:yīfu 。",
+      "options": [
+        ["件", "jiàn", "counts clothes and matters"],
+        ["本", "běn", "measure word for books", "本 (běn) counts books, not clothes."],
+        ["口", "kǒu", "counts family members", "口 (kǒu) counts family members, not clothes."]
+      ],
+      "explanation": "Clothes are counted with 件 (jiàn)."
+    },
+    {
+      "id": "text-sister", "type": "read_star_mcq",
+      "passage": "我:wǒ 哥哥:gēge 在:zài 医院:yīyuàn 工作:gōngzuò ， 我:wǒ 姐姐:jiějie 在:zài 学校:xuéxiào 工作:gōngzuò 。",
+      "prompt": "我:wǒ 姐姐:jiějie 在:zài 哪儿:nǎr 工作:gōngzuò ？",
+      "options": [
+        ["学校", "xuéxiào", "school"],
+        ["医院", "yīyuàn", "hospital", "医院 (yīyuàn) is where the brother works."],
+        ["商店", "shāngdiàn", "shop", "The text does not mention a 商店 (shāngdiàn)."]
+      ],
+      "explanation": "The sister is 在学校工作 (zài xuéxiào gōngzuò): she works at a school."
+    },
+    {
+      "id": "text-afternoon", "type": "read_star_mcq",
+      "passage": "他们:tāmen 明天:míngtiān 上午:shàngwǔ 去:qù 商店:shāngdiàn ， 下午:xiàwǔ 去:qù 看:kàn 电影:diànyǐng 。",
+      "prompt": "他们:tāmen 明天:míngtiān 下午:xiàwǔ 做:zuò 什么:shénme ？",
+      "options": [
+        ["看电影", "kàn diànyǐng", "watch a film"],
+        ["去商店", "qù shāngdiàn", "go to the shop", "They go to the 商店 (shāngdiàn) in the morning."],
+        ["去学校", "qù xuéxiào", "go to school", "The text does not mention a 学校 (xuéxiào)."]
+      ],
+      "explanation": "下午 (xiàwǔ), in the afternoon, they go to see a film."
+    },
+    {
+      "id": "text-sick", "type": "read_star_mcq",
+      "passage": "小王:Xiǎo_Wáng 今天:jīntiān 没有:méiyǒu 去:qù 上班:shàngbān ， 他:tā 病:bìng 了:le ， 在:zài 家:jiā 休息:xiūxi 。",
+      "prompt": "小王:Xiǎo_Wáng 今天:jīntiān 在:zài 哪儿:nǎr ？",
+      "options": [
+        ["在家", "zài jiā", "at home"],
+        ["在医院", "zài yīyuàn", "at the hospital", "He is ill, but the text does not send him to a 医院 (yīyuàn)."],
+        ["在公司", "zài gōngsī", "at the company", "He did not go to work today, so he is not at the 公司 (gōngsī)."]
+      ],
+      "explanation": "他在家休息 (tā zài jiā xiūxi): he is resting at home."
+    },
+    {
+      "id": "grammar-meiyou", "type": "read_gap_choice", "skill": "grammar", "grammarId": "G1-020",
+      "prompt": "家:jiā 里:li ____ 有:yǒu 牛奶:niúnǎi 了:le 。",
+      "options": [
+        ["没", "méi", "not (with 有)"],
+        ["不", "bù", "not", "有 (yǒu) is never negated with 不 (bù)."],
+        ["很", "hěn", "very", "很 (hěn) does not go with 有牛奶 (yǒu niúnǎi)."]
+      ],
+      "explanation": "Use 没 (méi) to say you do not have something: 没有 (méiyǒu)."
+    },
+    {
+      "id": "grammar-de", "type": "read_gap_choice", "skill": "grammar", "grammarId": "G1-024",
+      "prompt": "那些:nàxiē 书:shū 都:dōu 是:shì 我:wǒ ____ 。",
+      "options": [
+        ["的", "de", "marks what belongs to someone"],
+        ["了", "le", "marks a change", "了 (le) marks a change and cannot make 我 (wǒ) mean mine."],
+        ["很", "hěn", "very", "很 (hěn) needs a quality after it."]
+      ],
+      "explanation": "我的 (wǒ de) means mine."
+    },
+    {
+      "id": "grammar-zhengzai", "type": "read_gap_choice", "skill": "grammar", "grammarId": "G1-017",
+      "prompt": "他们:tāmen ____ 上课:shàngkè 呢:ne ， 请:qǐng 不要:búyào 说话:shuōhuà 。",
+      "options": [
+        ["正在", "zhèngzài", "in the middle of doing"],
+        ["很", "hěn", "very", "很 (hěn) goes before a quality, not before 上课 (shàngkè)."],
+        ["了", "le", "marks a change", "了 (le) comes after a verb, never before it."]
+      ],
+      "explanation": "正在 (zhèngzài) with 呢 (ne) says an action is going on now."
+    },
+    {
+      "id": "order-mother", "type": "order_words",
+      "english": "My mother works at a hospital.",
+      "tiles": "我妈妈:wǒ_māma 在医院:zài_yīyuàn 工作:gōngzuò",
+      "also": ["我妈妈 工作 在医院"],
+      "explanation": "The place usually comes before the verb: 在医院工作 (zài yīyuàn gōngzuò)."
+    },
+    {
+      "id": "order-computer", "type": "order_words",
+      "english": "This is my classmate's computer.",
+      "tiles": "这是:zhè_shì 我同学的:wǒ_tóngxué_de 电脑:diànnǎo",
+      "explanation": "The owner and 的 (de) come before the thing owned."
+    },
+    {
+      "id": "order-tea", "type": "order_words",
+      "english": "Please have a cup of hot tea.",
+      "tiles": "请:qǐng 喝:hē 一杯热茶:yì_bēi_rè_chá",
+      "also": ["一杯热茶 请 喝"],
+      "explanation": "请 (qǐng) comes first, then the verb and what is drunk."
+    },
+    {
+      "id": "reply-time", "type": "listen_q_reply",
+      "audio": "现:xiàn|在:zài 几:jǐ 点:diǎn ？",
+      "options": [
+        ["现在八点半。", "Xiànzài bā diǎn bàn.", "It is half past eight now."],
+        ["今天星期五。", "Jīntiān xīngqīwǔ.", "Today is Friday.", "This answers which day it is, not what time."],
+        ["我今年十八岁。", "Wǒ jīnnián shíbā suì.", "I am eighteen this year.", "This answers how old someone is, not what time it is."]
+      ],
+      "explanation": "几点 (jǐ diǎn) asks what time it is."
+    },
+    {
+      "id": "reply-live", "type": "listen_q_reply",
+      "audio": "你:nǐ 住:zhù 在:zài 哪儿:nǎr ？",
+      "options": [
+        ["我住在学校外边。", "Wǒ zhù zài xuéxiào wàibian.", "I live outside the school."],
+        ["我叫小明。", "Wǒ jiào Xiǎo Míng.", "My name is Xiaoming.", "This gives a name, not a place."],
+        ["我家有四口人。", "Wǒ jiā yǒu sì kǒu rén.", "There are four people in my family.", "This says how many people, not where."]
+      ],
+      "explanation": "哪儿 (nǎr) asks where."
+    },
+    {
+      "id": "reply-price", "type": "listen_q_reply",
+      "audio": "一个:yí_gè 包子:bāozi 多少:duōshao 钱:qián ？",
+      "options": [
+        ["两块钱。", "Liǎng kuài qián.", "Two yuan."],
+        ["我吃了两个。", "Wǒ chī le liǎng gè.", "I ate two.", "This says how many were eaten, not the price."],
+        ["现在两点。", "Xiànzài liǎng diǎn.", "It is two o'clock.", "This tells the time, not the price."]
+      ],
+      "explanation": "多少钱 (duōshao qián) asks the price."
+    },
+    {
+      "id": "heard-david", "type": "listen_text_choice",
+      "audio": "大卫:Dàwèi 住:zhù 在:zài 学校:xuéxiào 外边:wàibian 。",
+      "prompt": "大卫:Dàwèi 住:zhù 在:zài 哪儿:nǎr ？",
+      "options": [
+        ["学校外边", "xuéxiào wàibian", "outside the school"],
+        ["学校里", "xuéxiào li", "inside the school", "The recording says 外边 (wàibian), outside."],
+        ["医院外边", "yīyuàn wàibian", "outside the hospital", "The place is the 学校 (xuéxiào), not a hospital."]
+      ],
+      "explanation": "外边 (wàibian) means outside."
+    },
+    {
+      "id": "heard-dogs", "type": "listen_text_choice",
+      "audio": "我:wǒ 和:hé 弟弟:dìdi 都:dōu 喜欢:xǐhuan 狗:gǒu 。",
+      "prompt": "他们:tāmen 喜欢:xǐhuan 什么:shénme ？",
+      "options": [
+        ["狗", "gǒu", "dogs"],
+        ["猫", "māo", "cats", "猫 (māo) is a cat: the recording says 狗 (gǒu)."],
+        ["茶", "chá", "tea", "The recording does not mention 茶 (chá)."]
+      ],
+      "explanation": "They both like 狗 (gǒu), dogs."
+    },
+    {
+      "id": "heard-ill", "type": "listen_text_choice",
+      "audio": "他:tā 病:bìng 了:le 两:liǎng 天:tiān 了:le 。",
+      "prompt": "他:tā 病:bìng 了:le 几:jǐ 天:tiān ？",
+      "options": [
+        ["两天", "liǎng tiān", "two days"],
+        ["三天", "sān tiān", "three days", "The recording says 两 (liǎng), two, not three."],
+        ["一天", "yì tiān", "one day", "The recording says 两 (liǎng), two, not one."]
+      ],
+      "explanation": "两天 (liǎng tiān) means two days."
+    }
+  ]
+}

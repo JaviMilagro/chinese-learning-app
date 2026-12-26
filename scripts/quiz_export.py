@@ -1,0 +1,310 @@
+"""Build data/content/quiz/ from scripts/quiz/ and the word cards. The output is byte-identical on
+every run and system; scripts/content_check.py checks it.
+
+A file of scripts/quiz/ lists the words of the questions the script builds (the answer first, then
+the wrong words; pinyin questions make their own wrong readings) and the questions written by hand:
+the right option first, text with pinyin as `word:pinyin` tokens, `_` for a space in the pinyin.
+
+  python scripts/quiz_export.py
+"""
+
+import json
+import sys
+import unicodedata
+import zlib
+from typing import Any
+
+import items_check as I
+import vocab_check as V
+import words_export as W
+from console import utf8_output
+
+REVIEWED = W.ROOT / "scripts" / "quiz"
+OUT = W.ROOT / "data" / "content" / "quiz"
+LEVELS = (1,)
+# where the right option goes, question after question
+KEYS = "BCACABABCCBA"
+NTH = ("neutral", "first", "second", "third", "fourth")
+MARKS = ("", "\u0304", "\u0301", "\u030c", "\u0300")
+# the sounds a learner confuses (docs/test-me.md §3.1): initials at the start, finals at the end
+INITIALS = (("zh", "z"), ("ch", "c"), ("sh", "s"), ("j", "q"), ("q", "x"), ("b", "p"),
+            ("d", "t"), ("g", "k"), ("n", "l"))  # fmt: skip
+FINALS = (("ang", "an"), ("eng", "en"), ("ing", "in"), ("uo", "ou"), ("ie", "ei"))
+CHIPS = {"read_star_mcq": "Reading", "listen_q_reply": "Listening"}
+
+Item = dict[str, Any]
+
+
+def toned(base: str, tone: int) -> str:
+    """A toneless syllable with its tone mark on the vowel that carries it."""
+    if not tone:
+        return base
+    at = next((base.find(v) for v in "ae" if v in base), base.find("o") if "ou" in base else -1)
+    if at < 0:
+        at = max(base.rfind(v) for v in "aeiouü")
+    return unicodedata.normalize("NFC", base[: at + 1] + MARKS[tone] + base[at + 1 :])
+
+
+def real_syllables() -> set[str]:
+    return {r for _, readings in V.CHARS.values() for r in readings}
+
+
+def swapped(base: str) -> list[tuple[str, str]]:
+    """Other syllables a sound away, each with what differs."""
+    found = []
+    for a, b in INITIALS:
+        for old, new in ((a, b), (b, a)):
+            if base.startswith(old) and not (len(old) == 1 and base[1:2] == "h"):
+                found.append((new + base[len(old) :], f"starts with {old}, not {new}"))
+    for a, b in FINALS:
+        for old, new in ((a, b), (b, a)):
+            if base.endswith(old):
+                found.append((base[: -len(old)] + new, f"ends in {old}, not {new}"))
+    return found
+
+
+def variants(word: str, pinyin: str, heard: bool) -> list[tuple[str, str]]:
+    """Two wrong readings of a word, one by its tone and one by a sound where it has both,
+    each with why it is wrong."""
+    real, readings = real_syllables(), I._readings(word)
+    tones: list[tuple[str, str]] = []
+    sounds: list[tuple[str, str]] = []
+    at = 0
+    for syllable in V.tokenize(pinyin):
+        start = pinyin.index(syllable, at)
+        at = start + len(syllable)
+        base, tone = V.syl(syllable)
+        if not tone:
+            continue
+        others = [(toned(base, t), f"has the {NTH[tone]} tone, not the {NTH[t]}", tones)
+                  for t in range(1, 5) if t != tone]  # fmt: skip
+        others += [(toned(new, tone), said, sounds) for new, said in swapped(base)]
+        for other, difference, kind in others:
+            wrong = pinyin[:start] + other + pinyin[at:]
+            alike = heard and I._sounds(wrong) == I._sounds(pinyin)
+            if other in real and wrong.replace(" ", "") not in readings and not alike:
+                why = f"{word} ({pinyin}): {syllable} {difference}."
+                kind.append((wrong, why))
+    turn = zlib.crc32(word.encode())
+    picked = [kind[turn % len(kind)] for kind in (tones, sounds) if kind]
+    rest = [v for v in tones + sounds if v not in picked]
+    while len(picked) < 2 and rest:
+        picked.append(rest.pop(turn % len(rest)))
+    if len(picked) < 2:
+        raise ValueError(f"{word}: no two wrong readings")
+    return picked
+
+
+def tokens(text: str) -> list[dict[str, str | None]]:
+    """`我:wǒ 在:zài ____ 。` -> the tokens; punctuation and the gap have no pinyin."""
+    found = []
+    for part in text.split():
+        hanzi, _, pinyin = part.partition(":")
+        found.append({"hanzi": hanzi, "pinyin": pinyin.replace("_", " ") or None})
+    return found
+
+
+def printed(text: str) -> tuple[str, list[dict[str, str | None]]]:
+    found = tokens(text)
+    return "".join(t["hanzi"] or "" for t in found), found
+
+
+def spoken(found: list[dict[str, str | None]]) -> str:
+    return " ".join(t["pinyin"] for t in found if t["pinyin"])
+
+
+def option(key: str, word: str | None, pinyin: str | None, meaning: str | None) -> Item:
+    return {"key": key, "word": word, "pinyin": pinyin, "meaning": meaning}
+
+
+def placed(n: int, right: Item, wrong: list[tuple[Item, str]]) -> tuple[list[Item], str]:
+    """The options, the right one at its letter and each wrong one with why."""
+    key = KEYS[n % len(KEYS)]
+    others = iter(wrong)
+    options = []
+    for letter in "ABC":
+        if letter == key:
+            options.append({**right, "key": letter})
+        else:
+            wrong_option, why = next(others)
+            options.append({**wrong_option, "key": letter, "why": why})
+    return options, key
+
+
+class Level:
+    def __init__(self, level: int, cards: dict[int, list[W.Card]], audio: dict[str, str]):
+        self.level, self.audio = level, audio
+        listed = [c for lv in range(1, level + 1) for c in cards[lv]]
+        self.cards = {c["word"]: c for c in reversed(listed)}  # the lowest level's card
+        self.stimuli: list[Item] = []
+        self.items: list[Item] = []
+
+    def stimulus(self, item: Item, kind: str, **holds: Any) -> None:
+        sid = item["itemId"]
+        item["stimulusId"] = sid
+        self.stimuli.append(
+            {"stimulusId": sid, "level": self.level, "section": item["section"],
+             "part": item["part"], "kind": kind, "audio": None, "passage": None, "bank": None,
+             "mediaAssets": [], **holds}
+        )  # fmt: skip
+
+    def recording(self, text: str) -> Item:
+        return {"path": self.audio[text], "script": text, "introScript": None, "playCount": 1,
+                "pauseBetweenPlaysSec": 0, "durationSec": None, "voices": ["yun"]}  # fmt: skip
+
+    def item(self, slug: str, kind: str, skill: str) -> Item:
+        part = I.TYPES[kind].parts[self.level][0]
+        section = I.SECTIONS[part[0]]
+        item: Item = {
+            "itemId": f"hsk{self.level}-qq-{slug}", "stimulusId": None,
+            "itemNumber": len(self.items) + 1, "level": self.level, "mode": "quick_quiz",
+            "skill": skill, "section": section, "part": part,
+        }  # fmt: skip
+        if kind in CHIPS:
+            item["examChip"] = f"HSK {self.level} · {CHIPS[kind]} {part[1]}"
+        item |= {
+            "type": kind, "grammarId": None,
+            "showPinyin": "none" if self.level > 2 or I.TYPES[kind].pictures else "all",
+            "prompt": {"hanzi": None, "tokensWithPinyin": None, "gapPinyin": None,
+                       "givenWord": None, "image": None, "minChars": None},
+            "options": [],
+            "answer": {"correctKey": None, "correctOrder": None, "targetChar": None,
+                       "strokeDataRef": None},
+            "review": {"destination": "retest", "vocabWordId": None, "targetChar": None,
+                       "grammarId": None, "transcriptPinyin": None, "oneLineExplanation": None},
+        }  # fmt: skip
+        self.items.append(item)
+        return item
+
+    def choose(self, item: Item, right: Item, wrong: list[tuple[Item, str]]) -> None:
+        item["options"], item["answer"]["correctKey"] = placed(len(self.items), right, wrong)
+
+    def word_question(self, kind: str, words: list[str]) -> None:
+        """A question about one word card, the first of `words`."""
+        card, others = self.cards[words[0]], [self.cards[w] for w in words[1:]]
+        word, pinyin, gloss = card["word"], card["pinyin"], card["gloss"]
+        syllables = (V.syl(s) for s in V.tokenize(pinyin))
+        slug = "".join(f"{base}{tone or ''}" for base, tone in syllables).replace("ü", "v")
+        name = kind.removeprefix("read_").replace("_", "-")
+        item = self.item(f"{name}-{slug}", kind, I.TYPES[kind].skill)
+        item["review"] |= {
+            "destination": "vocabulary", "vocabWordId": card["id"],
+            "oneLineExplanation": f"{word} ({pinyin}): {gloss}.",
+        }  # fmt: skip
+        shown = [{"hanzi": word, "pinyin": pinyin if item["showPinyin"] == "all" else None}]
+        if kind == "read_meaning_word":
+            item["prompt"]["english"] = gloss
+            wrong = [
+                (
+                    option("", o["word"], o["pinyin"], o["gloss"]),
+                    f"{o['word']} ({o['pinyin']}) means {o['gloss']}.",
+                )
+                for o in others
+            ]
+            self.choose(item, option("", word, pinyin, gloss), wrong)
+            return
+        if kind != "listen_word_pinyin":
+            item["prompt"] |= {"hanzi": word, "tokensWithPinyin": shown}
+        if kind == "read_word_meaning":
+            wrong = [
+                (
+                    option("", None, None, o["gloss"]),
+                    f"That is the meaning of {o['word']} ({o['pinyin']}).",
+                )
+                for o in others
+            ]
+            self.choose(item, option("", None, None, gloss), wrong)
+            return
+        heard = kind == "listen_word_pinyin"
+        if heard:
+            self.stimulus(item, "audio_word", audio=self.recording(word))
+            item["review"]["transcriptPinyin"] = pinyin
+        wrong = [(option("", None, w, None), why) for w, why in variants(word, pinyin, heard)]
+        self.choose(item, option("", None, pinyin, None), wrong)
+
+    def written(self, source: Item) -> None:
+        """A question written by hand in scripts/quiz/."""
+        kind = source["type"]
+        skill = source.get("skill") or I.TYPES[kind].skill
+        item = self.item(source["id"], kind, skill)
+        item["grammarId"] = item["review"]["grammarId"] = source.get("grammarId")
+        item["review"]["oneLineExplanation"] = source["explanation"]
+        if kind == "order_words":
+            self.order(item, source)
+            return
+        if "passage" in source:
+            text, found = printed(source["passage"])
+            self.stimulus(item, "reading_passage",
+                          passage={"hanzi": text, "tokensWithPinyin": found})  # fmt: skip
+            item["review"]["transcriptPinyin"] = spoken(found)
+        if "audio" in source:
+            text, found = printed(source["audio"].replace("|", " "))
+            self.stimulus(item, "audio_sentence", audio=self.recording(text))
+            item["review"]["transcriptPinyin"] = spoken(found)
+        if "prompt" in source:
+            text, found = printed(source["prompt"])
+            item["prompt"] |= {"hanzi": text, "tokensWithPinyin": found}
+        right, *wrong = source["options"]
+        self.choose(item, option("", *right[:3]), [(option("", *o[:3]), o[3]) for o in wrong])
+        if I.GAP in (item["prompt"]["hanzi"] or ""):
+            filled = [right[1] if t["hanzi"] == I.GAP else t["pinyin"]
+                      for t in item["prompt"]["tokensWithPinyin"]]  # fmt: skip
+            item["review"]["transcriptPinyin"] = " ".join(p for p in filled if p)
+            if skill == "reading":  # a measure word is a word to learn
+                item["review"] |= {"destination": "vocabulary",
+                                   "vocabWordId": self.cards[right[0]]["id"]}  # fmt: skip
+
+    def order(self, item: Item, source: Item) -> None:
+        found = tokens(source["tiles"])
+        right = [t["hanzi"] for t in found]
+        accepted = [right, *(a.split() for a in source.get("also", []))]
+        turns = (found[n:] + found[:n] for n in range(1, len(found)))
+        swaps = [found[::-1], *turns]
+        item["prompt"]["english"] = source["english"]
+        item["prompt"]["tiles"] = next(s for s in swaps if [t["hanzi"] for t in s] not in accepted)
+        item["answer"]["correctOrder"] = right
+        if len(accepted) > 1:
+            item["answer"]["otherOrders"] = accepted[1:]
+
+
+def build() -> dict[int, dict[str, list[Item]]]:
+    cards = W.build()
+    audio = W.clips()
+    built = {}
+    for level in LEVELS:
+        source = json.loads((REVIEWED / f"hsk{level}.json").read_text(encoding="utf-8"))
+        quiz = Level(level, cards, audio)
+        for kind, entries in source.items():
+            if kind == "questions":
+                for entry in entries:
+                    quiz.written(entry)
+            else:
+                for words in entries:
+                    quiz.word_question(kind, [words] if isinstance(words, str) else words)
+        built[level] = {"stimuli": quiz.stimuli, "items": quiz.items}
+    return built
+
+
+def render(doc: dict[str, list[Item]]) -> str:
+    """The file, with one stimulus or item per line."""
+    blocks = [f'"{name}": {W.render(entries).rstrip()}' for name, entries in doc.items()]
+    return "{\n" + ",\n".join(blocks) + "\n}\n"
+
+
+def main() -> int:
+    built = build()
+    ids = [item["itemId"] for doc in built.values() for item in doc["items"]]
+    errors = W.released_errors(ids, W.lines(REVIEWED / "released_ids.txt"), "quiz")
+    if errors:
+        print("\n".join(errors), file=sys.stderr)
+        return 1
+    OUT.mkdir(parents=True, exist_ok=True)
+    for level, doc in built.items():
+        (OUT / f"hsk{level}.json").write_bytes(render(doc).encode("utf-8"))
+    print(f"{len(ids)} quiz questions written")
+    return 0
+
+
+if __name__ == "__main__":
+    utf8_output()
+    sys.exit(main())

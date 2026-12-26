@@ -77,6 +77,10 @@ def full_items() -> tuple[dict[str, Any], dict[str, Any]]:
         "transcriptPinyin": "x", "oneLineExplanation": "x",
     }  # fmt: skip
     taught = quiz()
+    # the fields only a quiz has
+    asked = next(i for i in taught["items"] if i["options"])
+    asked["prompt"].update(english="x", tiles=[{"hanzi": "茶", "pinyin": "chá"}] * 3)
+    asked["answer"]["otherOrders"] = [["茶"]]
     taught["stimuli"] = [stimulus]
     form["stimuli"], form["items"] = [stimulus], [item]
     return taught, form
