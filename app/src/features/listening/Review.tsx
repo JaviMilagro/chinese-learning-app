@@ -11,6 +11,7 @@ import { answerTone, toneVariables } from "../../lib/theme";
 import { Button } from "../../ui/Button";
 import { Chips } from "../../ui/Chips";
 import { LOADING } from "../../ui/clipWords";
+import { Dock } from "../../ui/Dock";
 import { useScreenHeading } from "../../ui/focus";
 import { ProgressHeader } from "../../ui/ProgressHeader";
 import { TranscriptLine } from "../../ui/TranscriptLine";
@@ -224,10 +225,12 @@ export function Review({
           </TranscriptLine>
         ))}
       </ul>
-      <Button variant="secondary" onClick={onLeave}>
-        All clips
-      </Button>
-      <Button onClick={onAgain}>Listen again</Button>
+      <Dock long>
+        <Button variant="secondary" onClick={onLeave}>
+          All clips
+        </Button>
+        <Button onClick={onAgain}>Listen again</Button>
+      </Dock>
     </>
   );
 }

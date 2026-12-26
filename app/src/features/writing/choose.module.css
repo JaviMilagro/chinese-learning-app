@@ -44,6 +44,7 @@
 
 .tile {
   composes: pressable from "../../ui/shared.module.css";
+  composes: clears from "../../ui/Dock.module.css";
   position: relative;
   display: flex;
   flex-direction: column;
@@ -192,13 +193,6 @@ section.group {
 
 .actions > button:last-child {
   flex: 4 1 12em;
-}
-
-/* A tile reached by keyboard comes to rest above the dock. */
-@media (min-height: 37.5em) {
-  .tile {
-    scroll-margin-bottom: 13rem;
-  }
 }
 
 .option {

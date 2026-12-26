@@ -117,6 +117,102 @@ async function replay(page: Page) {
   await expect(page.getByText("Playing… · Line 1")).toBeVisible();
 }
 
+// The buttons are on the screen, and at the end of the page the last line is
+// whole above them. Only the page scrolls.
+async function docked(page: Page, ...names: (string | RegExp)[]) {
+  await page.evaluate(() => {
+    scrollTo(0, 0);
+  });
+  for (const name of names)
+    await expect(button(page, name)).toBeInViewport({ ratio: 1 });
+  await page.evaluate(() => {
+    scrollTo(0, document.documentElement.scrollHeight);
+  });
+  expect(await page.evaluate(() => scrollY)).toBeGreaterThan(0);
+  const line = page.getByRole("listitem").last();
+  await expect(line).toBeInViewport({ ratio: 1 });
+  const last = await line.boundingBox();
+  const over = await button(page, names[0] ?? "").boundingBox();
+  expect((last?.y ?? 0) + (last?.height ?? 0)).toBeLessThanOrEqual(
+    over?.y ?? 0,
+  );
+  expect(
+    await page
+      .locator("body *")
+      .evaluateAll((all) =>
+        all
+          .filter(
+            (element) =>
+              /auto|scroll/.test(getComputedStyle(element).overflowY) &&
+              element.scrollHeight > element.clientHeight,
+          )
+          .map((element) => element.outerHTML.slice(0, 80)),
+      ),
+  ).toEqual([]);
+}
+
+// Tab and Shift+Tab through the screen: nothing comes to rest behind the
+// buttons under it.
+async function clear(page: Page, above: RegExp | string) {
+  await page.evaluate(() => {
+    scrollTo(0, 0);
+    (document.activeElement as HTMLElement | null)?.blur();
+  });
+  const hidden: string[] = [];
+  for (const key of ["Tab", "Shift+Tab"])
+    for (let press = 0; press < 16; press++) {
+      await page.keyboard.press(key);
+      const under = await button(page, above).boundingBox();
+      const found = await page.evaluate((top) => {
+        const at = document.activeElement;
+        if (!at || at === document.body || at.closest("[data-long]")) return "";
+        return at.getBoundingClientRect().bottom > top + 0.5
+          ? at.outerHTML.slice(0, 80)
+          : "";
+      }, under?.y ?? 0);
+      if (found) hidden.push(`${key}: ${found}`);
+    }
+  expect(hidden).toEqual([]);
+}
+
+// A clip of long lines, at the size of a phone and of one whose browser shows
+// its bars.
+for (const height of [844, 664])
+  test(`the buttons stay under a long transcript at 390x${String(height)}`, async ({
+    page,
+    context,
+  }) => {
+    await database(context);
+    await page.setViewportSize({ width: 390, height });
+    await page.goto("/listening/clip?clip=hsk3-dialogue-office");
+    for (const layer of ["Show Hanzi", "Add Pinyin", "Add English"])
+      await button(page, layer).click();
+    await docked(page, /^Answer questions/);
+    await clear(page, /^Answer questions/);
+    // Behind the buttons already, and then reached.
+    const reveal = button(page, "Hide transcript");
+    await reveal.evaluate((element) => {
+      element.blur();
+      scrollBy(0, element.getBoundingClientRect().bottom - innerHeight);
+    });
+    await reveal.focus();
+    const at = await reveal.boundingBox();
+    const under = await button(page, /^Answer questions/).boundingBox();
+    expect((at?.y ?? 0) + (at?.height ?? 0)).toBeLessThanOrEqual(under?.y ?? 0);
+    await button(page, /^Answer questions/).click();
+    for (let question = 1; question < 3; question++)
+      await button(page, "Skip to next question").click();
+    await page
+      .getByRole("group", { name: "Answer choices" })
+      .getByRole("button")
+      .first()
+      .click();
+    await button(page, /^See results/).click();
+    await button(page, "English").click();
+    await docked(page, "All clips", "Listen again");
+    await clear(page, "All clips");
+  });
+
 for (const width of [320, 390]) {
   test(`a clip from the hub to its review at ${String(width)} px`, async ({
     page,
