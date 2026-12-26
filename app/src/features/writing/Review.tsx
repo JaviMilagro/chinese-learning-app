@@ -13,6 +13,7 @@ import { byId } from "../../lib/levels";
 import { daysUntil, status } from "../../lib/srs";
 import { Button } from "../../ui/Button";
 import { Disclosure } from "../../ui/Disclosure";
+import { Dock } from "../../ui/Dock";
 import { EmptyState } from "../../ui/EmptyState";
 import { Loading } from "../../ui/Loading";
 import { RatingPill } from "../../ui/RatingPill";
@@ -22,7 +23,6 @@ import { StatusTag } from "../../ui/StatusTag";
 import { useNow } from "../../ui/useNow";
 import { WordRow } from "../../ui/WordRow";
 import { cards } from "./cards";
-import dock from "./dock.module.css";
 import styles from "./review.module.css";
 import {
   mistakes,
@@ -159,7 +159,7 @@ function Lists({ level }: { level: number }) {
       )}
       {/* Last, so that it stays in view over both lists. */}
       {missed.length > 0 && (
-        <div className={dock.dock}>
+        <Dock>
           <Button
             onClick={() => {
               practise(missed);
@@ -167,7 +167,7 @@ function Lists({ level }: { level: number }) {
           >
             Practise {plural(missed.length, "mistake")}
           </Button>
-        </div>
+        </Dock>
       )}
     </>
   );

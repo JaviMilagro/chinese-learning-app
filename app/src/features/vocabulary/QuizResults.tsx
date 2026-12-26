@@ -4,10 +4,10 @@ import { audioUrl } from "../../lib/audio";
 import type { Card } from "../../lib/words";
 import { AudioButton } from "../../ui/AudioButton";
 import { Button } from "../../ui/Button";
+import { Dock } from "../../ui/Dock";
 import { EmptyState } from "../../ui/EmptyState";
 import { useScreenHeading } from "../../ui/focus";
 import { WordRow } from "../../ui/WordRow";
-import { Dock } from "./Dock";
 import { WordList } from "./Done";
 import styles from "./quiz.module.css";
 

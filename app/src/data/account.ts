@@ -178,11 +178,13 @@ export async function saveName(name: string): Promise<void> {
 
 // Stores the name and the first level (supabase/migrations/0001_init.sql). It needs a
 // connection and is not queued: nothing else can be written before it. Safe to
-// try again after a failure at any step.
+// try again after a failure at any step. Where it was done already with another
+// level, the picked one is set if the database allows it; if not, nothing is kept
+// yet and the level it stays at is given back, for the screen to say so.
 export async function completeOnboarding(
   name: string,
   level: number,
-): Promise<void> {
+): Promise<number | null> {
   const to = await connected();
   const { client, userId, learner, as } = to;
   const read = async () => {
@@ -199,27 +201,44 @@ export async function completeOnboarding(
     return data[0];
   };
 
+  const alreadyDone = async (row: ProfileRow) => {
+    let hsk_level = row.hsk_level;
+    if (hsk_level !== level) {
+      if (level > (row.highest_unlocked_level ?? 0)) return hsk_level;
+      const { error } = await client
+        .rpc("set_level", { p_level: level })
+        .setHeader(...as)
+        .abortSignal(limit());
+      if (error) throw error;
+      hsk_level = level;
+    }
+    await learner.keep({ ...row, hsk_level });
+    return null;
+  };
+
   // A screen left open may not know that it was done on another device. The
   // name stored then is not to be overwritten.
   const stored = await read();
-  if (stored?.onboarded) return learner.keep(stored);
+  if (stored?.onboarded) return alreadyDone(stored);
 
   const named = await writeName(to, name);
   const { error } = await client
     .rpc("complete_onboarding", { p_level: level })
     .setHeader(...as)
     .abortSignal(limit());
-  if (!error)
-    return learner.keep({
+  if (!error) {
+    await learner.keep({
       ...named,
       hsk_level: level,
       highest_unlocked_level: level,
       onboarded: true,
     });
+    return null;
+  }
   // Done before, on another device or in a try whose answer was lost.
   if (!error.message.startsWith("already_onboarded")) throw error;
   const done = await read();
-  if (done) await learner.keep(done);
+  return done ? alreadyDone(done) : null;
 }
 
 // docs/account.md, edge cases: why a link or Google sent the learner back

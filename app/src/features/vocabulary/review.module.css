@@ -82,7 +82,7 @@
 .end {
   min-height: var(--tap);
   border: 1.5px solid var(--line);
-  border-radius: 22px;
+  border-radius: var(--radius-card);
   background: var(--card);
   color: var(--accent-text);
   font: inherit;

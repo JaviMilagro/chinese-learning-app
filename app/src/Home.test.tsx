@@ -205,12 +205,12 @@ test("Home greets the learner and shows the sections", async () => {
     "写作 · xiězuòWriting写",
     "词汇 · cíhuìVocabulary词汇cíhuì",
     "听力 · tīnglìListening",
-    "测试 · cèshìTest MeComing soon",
+    "测试 · cèshìTest Me",
     "Talk To MeComing soon",
   ]);
   expect(
     screen.getAllByRole("link").map((link) => link.getAttribute("href")),
-  ).toEqual(["/profile", "/writing", "/vocabulary", "/listening"]);
+  ).toEqual(["/profile", "/writing", "/vocabulary", "/listening", "/test"]);
 });
 
 test("the Vocabulary tile opens the section", async () => {

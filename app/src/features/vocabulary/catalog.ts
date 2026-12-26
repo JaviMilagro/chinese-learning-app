@@ -1,6 +1,6 @@
 // The words a learner can browse at a level, in the order shown.
 
-import { matches, ranking } from "../../lib/pinyin";
+import { search } from "../../lib/pinyin";
 import type { Card } from "../../lib/words";
 
 // docs/vocabulary.md 3.1 and 3.2: the official topics, in their order. A topic
@@ -31,10 +31,8 @@ export function filterCards(
   cards: readonly Card[],
   { topic, query }: { topic: string | null; query: string },
 ) {
-  const found = cards.filter(
-    (card) => (topic === null || card.topic === topic) && matches(query, card),
+  return search(
+    cards.filter((card) => topic === null || card.topic === topic),
+    query,
   );
-  const rank = ranking(query);
-  const ranks = new Map(found.map((card) => [card, rank(card)]));
-  return found.toSorted((a, b) => Number(ranks.get(a)) - Number(ranks.get(b)));
 }
