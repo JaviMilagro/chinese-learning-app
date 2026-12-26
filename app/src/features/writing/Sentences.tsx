@@ -9,7 +9,7 @@ import { countHanzi } from "../../lib/characters";
 import type { WritingSentenceTask } from "../../lib/content-types";
 import { plural } from "../../lib/format";
 import { byId } from "../../lib/levels";
-import { wordsOfLevel } from "../../lib/words";
+import { wordsOfLevel, type Card } from "../../lib/words";
 import { Button } from "../../ui/Button";
 import { useScreenHeading } from "../../ui/focus";
 import { Loading } from "../../ui/Loading";
@@ -67,14 +67,14 @@ function Check({ done, children }: { done: boolean; children: string }) {
 
 function Task({
   task,
-  pinyin,
+  card,
   last,
   onCompare,
   onNext,
 }: {
   task: WritingSentenceTask;
-  // Of the given word, shown below the exam's level.
-  pinyin: string | undefined;
+  // Of the given word.
+  card: Card | undefined;
   last: boolean;
   onCompare: () => void;
   onNext: () => void;
@@ -99,6 +99,8 @@ function Task({
     }
   }, [comparing]);
   const written = text.trim();
+  // Below the exam's level.
+  const pinyin = isOptional(task.level) ? card?.pinyin : undefined;
   const model = task.modelSentence;
 
   return (
@@ -155,13 +157,18 @@ function Task({
         </section>
       )}
       <ul className={styles.checks} aria-label="Checks">
-        <Check done={usesWord(written, task.word)}>{`Uses ${task.word}`}</Check>
+        <Check
+          done={usesWord(written, task.word, card?.pos === "verb")}
+        >{`Uses ${task.word}`}</Check>
         <Check done={countHanzi(written) >= task.minHanzi}>
           {`At least ${String(task.minHanzi)} Chinese characters`}
         </Check>
       </ul>
       {!comparing && (
-        <p className={styles.note} role="status">
+        <p
+          className={`${String(styles.note)} ${String(styles.why)}`}
+          role="status"
+        >
           {asked && !written && "Write a sentence first"}
         </p>
       )}
@@ -209,14 +216,10 @@ function Session({ level }: { level: number }) {
   const leave = useLeave("/writing");
   const load = useCallback(
     async () =>
-      isOptional(level)
-        ? new Map(
-            (await wordsOfLevel(level)).map((card) => [card.id, card.pinyin]),
-          )
-        : new Map<string, string>(),
+      new Map((await wordsOfLevel(level)).map((card) => [card.id, card])),
     [level],
   );
-  const pinyin = useLoaded(load);
+  const cards = useLoaded(load);
   // The address can be typed: it is held to what a session can be.
   const ids = new Set(params.get("tasks")?.split(",") ?? []);
   const tasks = [...ids]
@@ -273,12 +276,12 @@ function Session({ level }: { level: number }) {
       />
       <Heading key={at} />
       {task ? (
-        <WhenRead value={pinyin} failure="The words could not be loaded.">
+        <WhenRead value={cards} failure="The words could not be loaded.">
           {(of) => (
             <Task
               key={task.id}
               task={task}
-              pinyin={of.get(task.wordId)}
+              card={of.get(task.wordId)}
               last={at === tasks.length - 1}
               onCompare={() => {
                 keep("wrote", [...wrote.add(task.id)].join(","));

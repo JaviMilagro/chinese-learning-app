@@ -391,6 +391,8 @@ for (const width of [320, 390]) {
     await expect
       .poll(() => picture.evaluate((e: HTMLImageElement) => e.naturalWidth))
       .toBeGreaterThan(0);
+    // The line that says why Compare did nothing takes no room while empty.
+    await expect(page.getByRole("status")).toHaveCSS("margin", "0px");
     await box.fill("我们一起喝茶。");
     await page.evaluate(() => document.fonts.ready);
     await doubleText(page);

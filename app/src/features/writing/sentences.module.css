@@ -31,6 +31,11 @@ section.card {
   font-size: 13px;
 }
 
+/* Empty until there is something to say, so it takes no room of its own. */
+.why {
+  margin: 0;
+}
+
 .prompt {
   font-size: 13px;
 }

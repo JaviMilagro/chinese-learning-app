@@ -1,9 +1,10 @@
 // Sentence practice: docs/writing.md §4 and §9. The tasks are read from the
 // content file, so none is named here.
 
-import { act, fireEvent, screen } from "@testing-library/react";
+import { act, fireEvent, screen, waitFor } from "@testing-library/react";
 import { expect, test, vi } from "vitest";
 import cards1 from "../../../../data/content/words/hsk1.json";
+import cards3 from "../../../../data/content/words/hsk3.json";
 import { pickTasks, tasksOf, usesWord } from "./sentenceTasks";
 import { button, click, open, param } from "./testing";
 
@@ -20,6 +21,16 @@ const nth = (level: number, n: number) => {
   return task;
 };
 const first = (level: number) => nth(level, 0);
+// An HSK 3 task whose word is two characters or more and of this kind.
+const of = (pos: string) => {
+  const task = tasksOf(3).find(
+    (one) =>
+      Array.from(one.word).length > 1 &&
+      cards3.some((card) => card.id === one.wordId && card.pos === pos),
+  );
+  if (!task) throw new Error("no task");
+  return task;
+};
 
 const at = async (level = 3, search = "") => {
   await open(level, `/writing/sentences${search}`);
@@ -53,7 +64,12 @@ test.each([
   ["打球打了很久以后打电话", "打电话", true],
   ["打了一个很长的电话", "打电话", false],
 ])("%s uses %s: %s", (text, word, used) => {
-  expect(usesWord(text, word)).toBe(used);
+  expect(usesWord(text, word, true)).toBe(used);
+});
+
+test("a word that may not be split stands together", () => {
+  expect(usesWord("今天很生气", "天气", false)).toBe(false);
+  expect(usesWord("今天天气很好", "天气", false)).toBe(true);
 });
 
 test("an address without tasks is given a session", async () => {
@@ -62,9 +78,11 @@ test("an address without tasks is given a session", async () => {
   expect(ids).toHaveLength(5);
   expect(screen.getByText("SENTENCES · HSK 3")).toBeVisible();
   expect(screen.getByText("Sentence")).toBeVisible();
-  expect(
-    screen.getByRole("heading", { level: 1, name: "Sentence practice" }),
-  ).toHaveFocus();
+  await waitFor(() => {
+    expect(
+      screen.getByRole("heading", { level: 1, name: "Sentence practice" }),
+    ).toHaveFocus();
+  });
 });
 
 test("tasks of another level are not shown", async () => {
@@ -109,8 +127,7 @@ test("the checks follow what is typed", async () => {
 });
 
 test("the screen's checks count hanzi and let the word be split", async () => {
-  const task = tasksOf(3).find((one) => Array.from(one.word).length > 1);
-  if (!task) throw new Error("no task");
+  const task = of("verb");
   await at(3, `?tasks=${task.id}`);
   type("我们都很好");
   expect(checks()[0]).toBe(`○ Uses ${task.word}: not yet`);
@@ -119,6 +136,15 @@ test("the screen's checks count hanzi and let the word be split", async () => {
   // 々 repeats a hanzi and is not one.
   type("好".repeat(task.minHanzi - 1) + "々々々");
   expect(checks()[1]).toContain("not yet");
+});
+
+test("the screen does not split a word that is no verb", async () => {
+  const task = of("noun");
+  await at(3, `?tasks=${task.id}`);
+  type(Array.from(task.word).join("了"));
+  expect(checks()[0]).toBe(`○ Uses ${task.word}: not yet`);
+  type(task.word);
+  expect(checks()[0]).toBe(`✓ Uses ${task.word}: done`);
 });
 
 test("the tasks are picked at random", () => {
@@ -134,8 +160,10 @@ test("every picture of the session is asked for at its start", async () => {
   const asked = vi.spyOn(HTMLImageElement.prototype, "src", "set");
   const tasks = [nth(3, 0), nth(3, 1), nth(3, 2)];
   await at(3, `?tasks=${tasks.map((task) => task.id).join(",")}`);
-  for (const task of tasks)
-    expect(asked).toHaveBeenCalledWith(`/images/${task.image}`);
+  await waitFor(() => {
+    for (const task of tasks)
+      expect(asked).toHaveBeenCalledWith(`/images/${task.image}`);
+  });
   asked.mockRestore();
 });
 
