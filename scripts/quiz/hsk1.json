@@ -3,7 +3,7 @@
     ["苹果", "鸡蛋", "面包"], ["医院", "学校", "商店"], ["老师", "医生", "学生"],
     ["手机", "电脑", "电视"], ["休息", "工作", "学习"], ["便宜", "贵", "漂亮"],
     ["漂亮", "高兴", "新"], ["起床", "睡觉", "下课"], ["天气", "时间", "名字"],
-    ["认识", "喜欢", "看见"]
+    ["回", "打电话", "找"]
   ],
   "read_meaning_word": [
     ["米饭", "包子", "鸡蛋"], ["飞机", "火车", "出租车"], ["同学", "老师", "医生"],
@@ -15,7 +15,7 @@
     "车", "钱", "饭", "学校", "喜欢", "朋友", "衣服", "问题", "时间"
   ],
   "listen_word_pinyin": [
-    "十", "住", "请", "找", "新", "冷", "雨", "九", "商店", "中午", "超市", "睡觉"
+    "十", "住", "请", "找", "飞机", "冷", "雨", "九", "商店", "中午", "超市", "睡觉"
   ],
   "questions": [
     {
@@ -64,7 +64,7 @@
       "passage": "他们:tāmen 明天:míngtiān 上午:shàngwǔ 去:qù 商店:shāngdiàn ， 下午:xiàwǔ 去:qù 看:kàn 电影:diànyǐng 。",
       "prompt": "他们:tāmen 明天:míngtiān 下午:xiàwǔ 做:zuò 什么:shénme ？",
       "options": [
-        ["看电影", "kàn diànyǐng", "watch a film"],
+        ["去看电影", "qù kàn diànyǐng", "go to watch a film"],
         ["去商店", "qù shāngdiàn", "go to the shop", "They go to the 商店 (shāngdiàn) in the morning."],
         ["去学校", "qù xuéxiào", "go to school", "The text does not mention a 学校 (xuéxiào)."]
       ],
@@ -113,10 +113,9 @@
     },
     {
       "id": "order-mother", "type": "order_words",
-      "english": "My mother works at a hospital.",
-      "tiles": "我妈妈:wǒ_māma 在医院:zài_yīyuàn 工作:gōngzuò",
-      "also": ["我妈妈 工作 在医院"],
-      "explanation": "The place usually comes before the verb: 在医院工作 (zài yīyuàn gōngzuò)."
+      "english": "My mother wants to go to the hospital.",
+      "tiles": "我妈妈:wǒ_māma 想:xiǎng 去医院:qù_yīyuàn",
+      "explanation": "想 (xiǎng) comes before the verb: 想去医院 (xiǎng qù yīyuàn)."
     },
     {
       "id": "order-computer", "type": "order_words",
@@ -128,12 +127,11 @@
       "id": "order-tea", "type": "order_words",
       "english": "Please have a cup of hot tea.",
       "tiles": "请:qǐng 喝:hē 一杯热茶:yì_bēi_rè_chá",
-      "also": ["一杯热茶 请 喝"],
       "explanation": "请 (qǐng) comes first, then the verb and what is drunk."
     },
     {
       "id": "reply-time", "type": "listen_q_reply",
-      "audio": "现:xiàn|在:zài 几:jǐ 点:diǎn ？",
+      "audio": "现在:xiànzài 几:jǐ 点:diǎn ？",
       "options": [
         ["现在八点半。", "Xiànzài bā diǎn bàn.", "It is half past eight now."],
         ["今天星期五。", "Jīntiān xīngqīwǔ.", "Today is Friday.", "This answers which day it is, not what time."],
@@ -167,7 +165,7 @@
       "prompt": "大卫:Dàwèi 住:zhù 在:zài 哪儿:nǎr ？",
       "options": [
         ["学校外边", "xuéxiào wàibian", "outside the school"],
-        ["学校里", "xuéxiào li", "inside the school", "The recording says 外边 (wàibian), outside."],
+        ["医院里", "yīyuàn li", "inside the hospital", "The recording says 学校外边 (xuéxiào wàibian), outside the school."],
         ["医院外边", "yīyuàn wàibian", "outside the hospital", "The place is the 学校 (xuéxiào), not a hospital."]
       ],
       "explanation": "外边 (wàibian) means outside."

@@ -160,6 +160,22 @@ def _file(check: Checker, doc: Any, lv: int, length: str, item_at: str, stim_at:
         keys = [i["answer"]["correctKey"] for i in doc["items"] if i["options"]]
         most = max(Counter(keys).values(), default=0)
         check.need(len(keys) < 6 or most * 2 <= len(keys), "a letter is right too often: vary them")
+        _shuffled(check, doc["items"])
+
+
+def _shuffled(check: Checker, items: list[Any]) -> None:
+    """Word tiles are not shown reversed, or in any one pattern, question after question."""
+    patterns: list[tuple[int, ...]] = []
+    for item in items:
+        shown = [t["hanzi"] for t in item["prompt"].get("tiles", [])]
+        right = item["answer"]["correctOrder"] or []
+        if shown and sorted(shown) == sorted(right):
+            patterns.append(tuple(right.index(word) for word in shown))
+    most = len(patterns) // 2 if len(patterns) >= 6 else len(patterns) - 1
+    back = sum(p == tuple(range(len(p)))[::-1] for p in patterns)
+    often = max(Counter(patterns).values(), default=0)
+    ok = len(patterns) < 3 or max(back, often) <= most
+    check.need(ok, "the tiles are mixed the same way too often")
 
 
 def _question(item: Any, stimulus: Any) -> str:
@@ -757,6 +773,21 @@ def _why(check: Checker, item: Any, mode: str) -> None:
         wrong = mode == "quick_quiz" and o["key"] != item["answer"]["correctKey"]
         need = "needs why" if wrong else "has no why"
         check.need(("why" in o) == wrong, f"option {o['key']} {need}")
+        check.need("why" not in o or _says(o["why"]), f"the why of {o['key']} says nothing")
+    correct = item["answer"]["correctKey"]
+    right = next((o["word"] for o in item["options"] if o["key"] == correct), None)
+    answers = {i for i, c in check.words.items() if c["word"] == right}
+    alike = answers | {i for group in check.alike if answers & set(group) for i in group}
+    for o in item["options"]:
+        if mode != "quick_quiz" or o["key"] == correct:
+            continue
+        cards = {i for i, c in check.words.items() if c["word"] == o["word"]}
+        check.need(not cards & alike, f"{o['word']} is a synonym of the answer")
+
+
+def _says(text: str) -> bool:
+    """It holds a letter, a character or a digit: punctuation alone says nothing."""
+    return any(ch.isalnum() for ch in text)
 
 
 def _destination(check: Checker, item: Any) -> None:
@@ -780,6 +811,7 @@ def _order(check: Checker, item: Any, lv: int) -> None:
     tiles, answer = item["prompt"].get("tiles", []), item["answer"]
     said = {t["hanzi"]: t["pinyin"] for t in tiles}
     check.need(len(said) == len(tiles), "two tiles are the same")
+    check.need(all(_says(t) for t in said), "a tile is only punctuation")
     orders = [answer["correctOrder"] or [], *answer.get("otherOrders", [])]
     whole = all(sorted(order) == sorted(said) for order in orders)
     check.need(whole, "correctOrder and otherOrders each use every tile once")
@@ -835,6 +867,11 @@ def _word_question(check: Checker, item: Any, stimulus: Any, lv: int) -> None:
             check.need(prompt.get("english") == card["gloss"], f"prompt.english is {card['gloss']}")
             check.need(right["word"] == word, f"the right word is {word}")
             words = {c["word"] for c in near}
+            for o in item["options"]:
+                meant = {c["gloss"] for c in check.words.values() if c["word"] == o["word"]}
+                check.need(
+                    o["meaning"] in meant, f"{o['meaning']} is not the meaning of {o['word']}"
+                )
             for o in others:
                 ok = o["word"] not in words and o["pinyin"] != card["pinyin"]
                 check.need(ok, f"{o['word']} could also be the answer")

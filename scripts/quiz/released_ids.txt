@@ -8,7 +8,7 @@ hsk1-qq-word-meaning-pian2yi
 hsk1-qq-word-meaning-piao4liang
 hsk1-qq-word-meaning-qi3chuang2
 hsk1-qq-word-meaning-tian1qi4
-hsk1-qq-word-meaning-ren4shi
+hsk1-qq-word-meaning-hui2
 hsk1-qq-meaning-word-mi3fan4
 hsk1-qq-meaning-word-fei1ji1
 hsk1-qq-meaning-word-tong2xue2
@@ -39,7 +39,7 @@ hsk1-qq-listen-word-pinyin-shi2
 hsk1-qq-listen-word-pinyin-zhu4
 hsk1-qq-listen-word-pinyin-qing3
 hsk1-qq-listen-word-pinyin-zhao3
-hsk1-qq-listen-word-pinyin-xin1
+hsk1-qq-listen-word-pinyin-fei1ji1
 hsk1-qq-listen-word-pinyin-leng3
 hsk1-qq-listen-word-pinyin-yu3
 hsk1-qq-listen-word-pinyin-jiu3

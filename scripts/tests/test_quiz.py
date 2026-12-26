@@ -67,7 +67,7 @@ def on(slug: str, change: Callable[[Doc], object]) -> Callable[[Doc], None]:
 MEANING, WORD = "word-meaning-ping2guo3", "meaning-word-fei1ji1"
 PINYIN, HEARD = "word-pinyin-shu1", "listen-word-pinyin-zhao3"
 BOOK, ORDER, REPLY = "measure-book", "order-mother", "reply-time"
-TILES = ["我妈妈", "在医院", "工作"]
+TILES = ["我妈妈", "想", "去医院"]
 
 
 def all_keys_a(quiz: Doc) -> None:
@@ -83,6 +83,19 @@ def all_keys_a(quiz: Doc) -> None:
                 o.pop("why", None)
             else:
                 o.setdefault("why", "No.")
+
+
+def synonyms_in_a_gap(quiz: Doc) -> None:
+    found = item(quiz, BOOK)
+    right(found).update(word="你")
+    wrong(found).update(word="您")
+
+
+def all_tiles_reversed(quiz: Doc) -> None:
+    for found in quiz["items"]:
+        if found["type"] == "order_words":
+            back = found["answer"]["correctOrder"][::-1]
+            found["prompt"]["tiles"].sort(key=lambda t: back.index(t["hanzi"]))
 
 
 BAD: list[tuple[str, Callable[[Doc], None], str]] = [
@@ -155,6 +168,13 @@ BAD: list[tuple[str, Callable[[Doc], None], str]] = [
     ("four orders", on(ORDER, lambda i: i["answer"].update(otherOrders=[TILES[::-1]] * 3)),
      "is too long"),
     ("tile pinyin", on(ORDER, lambda i: i["prompt"]["tiles"][0].update(pinyin="hǎo")), "pinyin"),
+    ("synonym of the answer", synonyms_in_a_gap, "is a synonym of the answer"),
+    ("empty why", on(BOOK, lambda i: wrong(i).update(why="。")), "says nothing"),
+    ("punctuation tile", on(ORDER, lambda i: i["prompt"]["tiles"][0].update(hanzi="，")),
+     "only punctuation"),
+    ("another meaning", on(WORD, lambda i: wrong(i).update(meaning="a thing")),
+     "is not the meaning of"),
+    ("tiles reversed", all_tiles_reversed, "mixed the same way"),
     ("order elsewhere", on(BOOK, lambda i: i["answer"].update(otherOrders=[])), "no otherOrders"),
 ]  # fmt: skip
 
@@ -171,6 +191,42 @@ def test_a_broken_quiz_fails(
     change(quiz)
     errors = run(tmp_path, quiz)
     assert any(message in e for e in errors), errors
+
+
+def guessed(items: list[Doc], rank: Callable[[list[str], int], int], best: Any) -> float:
+    """The share a learner gets who picks by looks alone; a tie is a guess among the tied."""
+    total = 0.0
+    for found in items:
+        said = [o["word"] or o["pinyin"] or o["meaning"] for o in found["options"]]
+        ranks = [rank(said, n) for n in range(len(said))]
+        picked = [
+            o["key"] for o, r in zip(found["options"], ranks, strict=True) if r == best(ranks)
+        ]
+        total += (found["answer"]["correctKey"] in picked) / len(picked)
+    return total / len(items)
+
+
+def unlike(said: list[str], n: int) -> int:
+    return sum(Q.apart(said[n], other) for other in said)
+
+
+def length(said: list[str], n: int) -> int:
+    return len(said[n])
+
+
+@pytest.mark.parametrize(
+    "rank,best",
+    [(unlike, min), (unlike, max), (length, max), (length, min)],
+    ids=["the middle one", "the odd one", "the longest", "the shortest"],
+)
+def test_looks_alone_do_no_better_than_chance(
+    doc: Doc, rank: Callable[[list[str], int], int], best: Any
+) -> None:
+    choices = [i for i in doc["items"] if i["options"]]
+    assert guessed(choices, rank, best) < 0.45
+    readings = [i for i in choices if i["type"].endswith("word_pinyin")]
+    # nor much worse: a rule that is nearly always wrong rules an option out
+    assert 0.2 < guessed(readings, rank, best) < 0.45
 
 
 def test_the_file_is_what_the_export_builds() -> None:
@@ -193,5 +249,5 @@ def test_tone_marks(base: str, tone: int, said: str) -> None:
 def test_a_wrong_reading_never_sounds_right_or_reads_the_word() -> None:
     # 你好 is said níhǎo: that spelling is no wrong option when the word is heard
     assert I._sounds("níhǎo") == I._sounds("nǐhǎo")
-    for wrong_reading, why in Q.variants("车", "chē", heard=True):
+    for wrong_reading, why in Q.variants("车", "chē", heard=True, turn=0):
         assert wrong_reading not in ("chē", "jū") and why.startswith("车 (chē): chē ")
