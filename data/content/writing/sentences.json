@@ -1,0 +1,13 @@
+[
+{"id": "hsk3-bisai", "level": 3, "word": "比赛", "image": "writing/match.webp", "minHanzi": 6, "modelSentence": {"hanzi": "两个孩子正在参加足球比赛。", "pinyin": "Liǎng gè háizi zhèngzài cānjiā zúqiú bǐsài.", "english": "Two children are playing in a football match."}},
+{"id": "hsk3-anjing", "level": 3, "word": "安静", "image": "writing/quiet.webp", "minHanzi": 6, "modelSentence": {"hanzi": "图书馆里很安静。", "pinyin": "Túshūguǎn li hěn ānjìng.", "english": "It is very quiet in the library."}},
+{"id": "hsk3-ditu", "level": 3, "word": "地图", "image": "writing/map.webp", "minHanzi": 6, "modelSentence": {"hanzi": "他在路边看地图。", "pinyin": "Tā zài lùbiān kàn dìtú.", "english": "He is reading a map by the road."}},
+{"id": "hsk3-dangao", "level": 3, "word": "蛋糕", "image": "writing/cake.webp", "minHanzi": 6, "modelSentence": {"hanzi": "孩子看着生日蛋糕很开心。", "pinyin": "Háizi kànzhe shēngrì dàngāo hěn kāixīn.", "english": "The child is happy to see the birthday cake."}},
+{"id": "hsk3-san", "level": 3, "word": "伞", "image": "writing/umbrella.webp", "minHanzi": 6, "modelSentence": {"hanzi": "下雨了，她带了一把伞。", "pinyin": "Xià yǔ le, tā dàile yì bǎ sǎn.", "english": "It is raining, and she has brought an umbrella."}},
+{"id": "hsk3-dasao", "level": 3, "word": "打扫", "image": "writing/cleaning.webp", "minHanzi": 6, "modelSentence": {"hanzi": "他正在打扫房间。", "pinyin": "Tā zhèngzài dǎsǎo fángjiān.", "english": "He is cleaning the room."}},
+{"id": "hsk3-ku", "level": 3, "word": "哭", "image": "writing/crying.webp", "minHanzi": 6, "modelSentence": {"hanzi": "孩子因为冰激凌哭了。", "pinyin": "Háizi yīnwèi bīngjīlíng kū le.", "english": "The child is crying because of the ice cream."}},
+{"id": "hsk3-pa", "level": 3, "word": "爬", "image": "writing/climbing.webp", "minHanzi": 6, "modelSentence": {"hanzi": "这个孩子很喜欢爬树。", "pinyin": "Zhège háizi hěn xǐhuan pá shù.", "english": "This child loves climbing trees."}},
+{"id": "hsk3-qi", "level": 3, "word": "骑", "image": "writing/cycling.webp", "minHanzi": 6, "modelSentence": {"hanzi": "她在公园里骑自行车。", "pinyin": "Tā zài gōngyuán li qí zìxíngchē.", "english": "She is riding a bicycle in the park."}},
+{"id": "hsk3-shua", "level": 3, "word": "刷", "image": "writing/brushing.webp", "minHanzi": 6, "modelSentence": {"hanzi": "他每天早上都刷牙。", "pinyin": "Tā měi tiān zǎoshang dōu shuā yá.", "english": "He brushes his teeth every morning."}},
+{"id": "hsk3-paizhao", "level": 3, "word": "拍照", "image": "writing/photo.webp", "minHanzi": 6, "modelSentence": {"hanzi": "他正在给一家人拍照。", "pinyin": "Tā zhèngzài gěi yì jiā rén pāizhào.", "english": "He is taking a photo of a family."}}
+]
