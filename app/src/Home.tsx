@@ -9,7 +9,10 @@ import { HomeTiles, type Built } from "./HomeTiles";
 import { useScreenHeading } from "./ui/focus";
 
 // The sections that have their screens.
-const BUILT: Built = { vocabulary: "/vocabulary" };
+const BUILT: Built = {
+  vocabulary: "/vocabulary",
+  listening: "/listening",
+};
 
 function ProfileLink() {
   return (

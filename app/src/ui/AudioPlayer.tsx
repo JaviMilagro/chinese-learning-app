@@ -2,7 +2,7 @@
 // the line again (docs/listening.md §3, §8).
 
 import { SLOW_RATE } from "../lib/audio";
-import { duration as time, rate } from "../lib/format";
+import { duration as time, rate, times } from "../lib/format";
 import styles from "./AudioPlayer.module.css";
 import type { ClipPlayer } from "./useClipPlayer";
 
@@ -23,7 +23,7 @@ function words(player: ClipPlayer): string {
       return `Pause before play ${of} · ${String(quiet)} s`;
     if (phase === "interrupted") return "Interrupted · tap play to go on";
     if (phase === "failed") return "Could not play · tap play to try again";
-    return `Tap play · plays ${plays === 1 ? "once" : "twice"}, no pause`;
+    return `Tap play · plays ${times(plays)}, no pause`;
   }
   if (player.failed) return "Could not play · tap play to try again";
   if (state === "playing") return `Playing… · ${rate(slow ? SLOW_RATE : 1)}`;
