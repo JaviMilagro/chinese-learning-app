@@ -320,8 +320,8 @@ test("a result queued without the questions asked is still sent", async () => {
     expect(result.current.latest).toMatchObject({ id: id(1), asked: null });
   });
   await reconnect();
-  expect([...shell.server.results(shell.me).keys()]).toEqual([id(1)]);
   expect(result.current.refused).toEqual([]);
+  expect(shell.server.results(shell.me).get(id(1))?.correct_items).toBe(7);
 });
 
 test("a database without the column keeps a result waiting until it has it", async () => {
