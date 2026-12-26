@@ -18,7 +18,7 @@ import { useNow } from "../../ui/useNow";
 import choose from "./choose.module.css";
 import { cardsOf } from "./cards";
 import styles from "./hub.module.css";
-import { tasksOf } from "./sentenceTasks";
+import { isOptional, tasksOf } from "./sentenceTasks";
 import { mistakes, pickSession, practiseAddress, SIZES } from "./session";
 
 // docs/writing.md §7: the character each level shows.
@@ -91,7 +91,7 @@ function Cards({ level }: { level: number }) {
           icon={<Pencil />}
           title="Sentences"
           text={
-            level < 3
+            isOptional(level)
               ? "Optional practice: the exam asks for sentences from HSK 3"
               : "Write one sentence about a picture"
           }
