@@ -266,6 +266,10 @@ mypy-extensions==1.2.0 \
     # via
     #   librt
     #   mypy
+opencc-python-reimplemented==0.1.7 \
+    --hash=sha256:41b3b92943c7bed291f448e9c7fad4b577c8c2eae30fcfe5a74edf8818493aa6 \
+    --hash=sha256:4f777ea3461a25257a7b876112cfa90bb6acabc6dfb843bf4d11266e43579dee
+    # via -r requirements.in
 packaging==26.4 \
     --hash=sha256:81383611a09c1bc0b08b76e0fd5829d7c6824c65b27a6aee339da133f4233ea2 \
     --hash=sha256:c4b671c41ddb9bf26e543c37723610d28fb6bf7affc4da17cf048d419d2c062a
@@ -282,6 +286,10 @@ pygments==2.21.1 \
     --hash=sha256:25abec17e464ad42ce80606a0f2f9d9097c59868e168ec41f28620c1d74f15e6 \
     --hash=sha256:53c6f74de0141a082ac434e208b3f467b4698804b75b40e5e1570f331b04243d
     # via pytest
+pypinyin==0.56.0 \
+    --hash=sha256:6b7d286e06e362ad8a099112e0b53ab0159fb9e6239940f50b27b2873eba24fa \
+    --hash=sha256:777702eddb51da64b32872c21690df48cbfbdacc1f0bb574881f589628e79a67
+    # via -r requirements.in
 pytest==9.2.0 \
     --hash=sha256:07acdcf88ec174f907dc01af70bf52d49b014bbab03faeeade31c96b18c2e588 \
     --hash=sha256:97c4f3b1f3c7414aa36465e09b8220f1d03627993bd51b1282e193753c80557b

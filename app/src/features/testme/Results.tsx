@@ -1,14 +1,20 @@
 // What a finished quiz came to (docs/test-me.md §4, §5.4).
 
-import type { TestItem } from "../../lib/content-types";
+import { useNavigate } from "react-router";
+import { useRetest } from "../../data/functions";
+import type { QuizFile, TestItem } from "../../lib/content-types";
 import { passRule, plural } from "../../lib/format";
 import { byId } from "../../lib/levels";
 import { passMark, scoreTone, toneVariables } from "../../lib/theme";
 import { Button } from "../../ui/Button";
 import { Disclosure } from "../../ui/Disclosure";
+import { RouteButton } from "../../ui/RouteButton";
 import { ScreenHeader } from "../../ui/ScreenHeader";
+import { retestAddress } from "./addresses";
 import { headwordOf } from "./headword";
+import { useCardLevels, useRouting } from "./missed";
 import { skillLabel, skillsIn } from "./picks";
+import { RETEST_AT_ONCE, waiting } from "./retest";
 import styles from "./results.module.css";
 import { percent } from "./score";
 
@@ -87,10 +93,18 @@ function Missed({
   missed: readonly TestItem[];
   unavailable: number;
 }) {
+  const { sent, send } = useRouting();
+  const left = missed.filter((item) => !sent(item));
+  const every = unavailable > 0 ? "" : "all ";
   return (
     <>
       <div className={styles.listHead}>
         <h2>Items missed · {missed.length + unavailable}</h2>
+        {missed.length > 0 && (
+          <span>
+            {missed.length - left.length} of {missed.length} saved
+          </span>
+        )}
       </div>
       <ul className={styles.list}>
         {missed.map((item) => {
@@ -107,6 +121,12 @@ function Missed({
                 )}
               </p>
               <p>{item.review.oneLineExplanation}</p>
+              <RouteButton
+                dest={item.review.destination}
+                sent={sent(item)}
+                what={word || pinyin}
+                onSend={() => void send([item])}
+              />
             </li>
           );
         })}
@@ -117,20 +137,38 @@ function Missed({
           no longer available.
         </p>
       )}
+      {missed.length > 0 && (
+        <Button
+          variant="secondary"
+          // Not `disabled`, which would drop the focus.
+          unavailable={left.length === 0}
+          onClick={(clicks) => {
+            if (clicks < 2 && left.length > 0) void send(left);
+          }}
+        >
+          {/* "All" only when every miss is here to be saved. */}
+          {left.length > 0
+            ? `Save ${every}missed items`
+            : `${unavailable > 0 ? "Missed" : "All missed"} items saved ✓`}
+        </Button>
+      )}
     </>
   );
 }
 
 export function Results({
   level,
+  quiz,
   total,
   correct,
   missed,
   asked,
   unavailable = 0,
+  retest = false,
   onDone,
 }: {
   level: number;
+  quiz: QuizFile;
   total: number;
   correct: number;
   missed: readonly TestItem[];
@@ -138,9 +176,18 @@ export function Results({
   asked: readonly TestItem[] | null;
   // Missed questions that are no longer in the content.
   unavailable?: number;
+  // A retest is over: it has its own title and way on, and no result is kept.
+  retest?: boolean;
   // Out of the quiz, to the hub.
   onDone: () => void;
 }) {
+  const navigate = useNavigate();
+  const retests = useRetest();
+  useCardLevels(level);
+  const again = waiting(
+    (retests ?? []).filter((retest) => retest.level === level),
+    quiz,
+  );
   const { exam, label } = byId(level);
   const score = percent(correct, total);
   const mark = passMark(score, exam);
@@ -149,9 +196,9 @@ export function Results({
       <ScreenHeader
         backLabel="Back to Test Me"
         onBack={onDone}
-        label={`${label} · Quick Quiz`}
+        label={`${label} · ${retest ? "Retest" : "Quick Quiz"}`}
         labelLang="en"
-        title="Quiz results"
+        title={retest ? "Retest results" : "Quiz results"}
       />
       <section
         className={styles.summary}
@@ -159,7 +206,10 @@ export function Results({
       >
         <ScoreRing score={score} />
         <div className={styles.words}>
-          <p className={styles.headline}>Solid work!</p>
+          {/* Vocabulary's words for its quiz results. */}
+          <p className={styles.headline}>
+            {mark?.met ? "Nice work!" : "Round complete"}
+          </p>
           <p>
             {correct} of {plural(total, "question")} right
           </p>
@@ -176,12 +226,27 @@ export function Results({
         <Missed level={level} missed={missed} unavailable={unavailable} />
       )}
       <div className={styles.foot}>
+        {again.length > 0 && (
+          <Button
+            variant="neutral"
+            onClick={(clicks) => {
+              // In this screen's place, so that leaving it leads to the hub.
+              if (clicks < 2)
+                void navigate(
+                  retestAddress(level, again.slice(0, RETEST_AT_ONCE)),
+                  { replace: true },
+                );
+            }}
+          >
+            Retest missed
+          </Button>
+        )}
         <Button
           onClick={(clicks) => {
             if (clicks < 2) onDone();
           }}
         >
-          New quiz
+          {retest ? "Done" : "New quiz"}
         </Button>
       </div>
     </>

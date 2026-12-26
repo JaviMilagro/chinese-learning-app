@@ -35,6 +35,8 @@ interface Step {
   over: boolean;
   // The quiet is held until the learner goes on.
   held: boolean;
+  // Held in mid-sound, maybe before anything was heard.
+  cut: boolean;
   // Seconds of the quiet still to go, as last told, and those it counts from.
   // Null is all of it.
   left: number | null;
@@ -51,6 +53,7 @@ const first = (key: string): Step => ({
   started: false,
   over: false,
   held: false,
+  cut: false,
   left: null,
   count: null,
   at: 0,
@@ -95,7 +98,7 @@ export function useExamPlayback({
               : state !== "idle"
                 ? "playing"
                 : // Another clip took its place, or it never played.
-                  step.at > 0
+                  step.at > 0 || step.cut
                   ? "interrupted"
                   : "failed";
 
@@ -166,19 +169,23 @@ export function useExamPlayback({
     sound,
   ]);
 
-  // In the background the plays and the quiet wait (docs/listening.md §8).
-  useEffect(() => {
-    const hold = () => {
-      if (document.visibilityState !== "hidden") return;
-      asked.current = false;
-      stop();
-      setStep((s) => (s.over ? { ...s, held: true } : s));
-    };
-    document.addEventListener("visibilitychange", hold);
-    return () => {
-      document.removeEventListener("visibilitychange", hold);
-    };
+  // Stops the sound and the quiet, which wait for the learner to go on.
+  const hold = useCallback(() => {
+    asked.current = false;
+    stop();
+    setStep((s) => (s.over ? { ...s, held: true } : { ...s, cut: s.started }));
   }, [stop]);
+
+  // In the background they wait too (docs/listening.md §8).
+  useEffect(() => {
+    const hidden = () => {
+      if (document.visibilityState === "hidden") hold();
+    };
+    document.addEventListener("visibilitychange", hidden);
+    return () => {
+      document.removeEventListener("visibilitychange", hidden);
+    };
+  }, [hold]);
 
   // Another clip or question: the old one stops, and stays stopped.
   useEffect(
@@ -220,13 +227,25 @@ export function useExamPlayback({
     latest.current = go;
   });
 
+  // A play counts once it was heard, not when its file failed or it was held
+  // before it sounded (docs/contracts/app.md).
+  const unheard =
+    !step.over &&
+    !step.question &&
+    (phase === "failed" || (phase === "interrupted" && step.at === 0));
+
   return {
     phase,
+    // Plays not yet heard.
+    left: step.started ? plays - step.play + (unheard ? 1 : 0) : plays,
+    hold,
     // In a quiet, the play that comes next.
     play: step.over && more ? playAfter : step.play,
     plays,
     // The sound is held until more of the file arrives.
     waiting,
+    // Whether what sounds, or comes after the quiet, is the question.
+    spoken: phase === "quiet" ? questionNext : step.question,
     // Seconds left of the quiet.
     quiet: phase === "quiet" ? (step.left ?? gap) : 0,
     // Seconds into the clip, or null once it has been heard through.

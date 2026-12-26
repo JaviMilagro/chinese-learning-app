@@ -17,7 +17,7 @@ Owner: the Content agent. The shape of every file is its JSON Schema in `shared/
 
 ## Files
 
-Not made yet: `writing/`, `exams/` and `speaking/`. A section whose file is missing asks before it starts.
+Not made yet: `exams/` and `speaking/`. A section whose file is missing asks before it starts.
 
 ```
 data/content/
@@ -45,6 +45,7 @@ data/content/
 | Topic | existing slug | `l1_food` |
 | Talk line | `f1` or `f1_l<level>` for an opener, `s<level>_<n>` for a starter, `<topicId>_open` for a first message | `f1_l1`, `s1_1`, `l1_food_open` |
 | Quiz item | `hskN-qq-<slug>` | `hsk3-qq-g3029-01` |
+| Writing task | `hskN-<pinyin of the word, no tones>` | `hsk3-ku` |
 | Mock form | `hskN-<full\|mini>-<n>` | `hsk2-full-1` |
 | Mock item, stimulus | `<formId>/<part>/<n>`, `<formId>/<part>/s<n>` | `hsk2-full-1/W1/3` |
 | Speaking item | `<setId>/<part>/<n>` | `hsk3-1/S1/4` |
@@ -63,7 +64,17 @@ A `gloss` has no Chinese, which would give the answer away. No two cards have ne
 
 A component group of `characters/groups.json` holds every one of the 250 cards that visibly has the component, taken from the decompositions of `scripts/characters/mmah/` (its source and licence are beside it). A shape read as one unit (日, 气, 曲 and the others on the `!` lines of `scripts/characters/groups.txt`, each with its reason) is not taken apart. A component found in very many characters may be left out as a group. Which components get a group, and their names, are reviewed by hand.
 
-Pictures are WebP under `assets/images/`, at most 1024 px wide, made as `docs/coordinator.md` describes. The incomplete characters of HSK 2 Writing 1 are drawn from `data/strokes/`, never generated.
+Pictures are WebP under `assets/images/`, at most 1024 px wide, made as `docs/coordinator.md` describes, in the style the owner approved on 26 December 2026 (recipe: `scripts/pictures/style.txt`). The incomplete characters of HSK 2 Writing 1 are drawn from `data/strokes/`, never generated.
+
+## Writing task
+
+`writing/sentences.json` is reviewed by hand. A task is a picture and a word to write one sentence with.
+
+- `id` starts with its level (`hsk3-`). Released ids are listed in `scripts/writing/released_ids.txt`.
+- `wordId` is a word card of the task's level, and `word` is that card's word. One task per word and per picture.
+- `alt` is one plain English sentence that describes the scene for a screen reader, without giving the word or the model sentence.
+- `image` is `writing/task-NN.webp`: a name that says nothing about the answer. It is a WebP of 1024 x 768 and at most 200,000 bytes, and every picture in `writing/` has a task.
+- `minHanzi` is at least 6. `modelSentence` is one sentence that holds the word and passes that count.
 
 ## Listening clip
 
