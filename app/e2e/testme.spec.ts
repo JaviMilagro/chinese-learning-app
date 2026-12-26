@@ -306,6 +306,44 @@ test("with much missed the way on stays in view", async ({ context, page }) => {
   }
 });
 
+test("with doubled text no control is focused behind the buttons", async ({
+  context,
+  page,
+}) => {
+  await page.setViewportSize({ width: 320, height: 640 });
+  await signedIn(context);
+  await database(context);
+  const ids = items
+    .filter((item) => item.answer.correctKey)
+    .slice(0, 10)
+    .map((item) => item.itemId);
+  await page.goto(`/test/quiz?level=1&q=${ids.join(",")}`);
+  for (const [i, id] of ids.entries()) {
+    if (i < 3) await button(page, /show explanation/).click();
+    else await answerRight(page, id);
+    await button(page, i < 9 ? "Next question" : "See results").click();
+  }
+  await expect(page.getByText("Items missed · 3")).toBeVisible();
+  await page.evaluate(() => {
+    const sizes = Array.from(
+      document.querySelectorAll<HTMLElement>("body *"),
+      (element) =>
+        [element, parseFloat(getComputedStyle(element).fontSize)] as const,
+    );
+    for (const [element, size] of sizes)
+      element.style.fontSize = `${String(size * 2)}px`;
+  });
+  await button(page, "Back to Test Me").focus();
+  // By skill, the three missed words and Save all.
+  for (let tabs = 0; tabs < 5; tabs++) {
+    await page.keyboard.press("Tab");
+    const at = await page.locator(":focus").boundingBox();
+    const top = (await button(page, "New quiz").boundingBox())?.y ?? 0;
+    expect((at?.y ?? 0) + (at?.height ?? 0)).toBeLessThanOrEqual(top);
+  }
+  await expect(button(page, "Save all missed items")).toBeFocused();
+});
+
 test("forced colours keep the hub's selected tab readable", async ({
   context,
   page,

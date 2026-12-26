@@ -54,34 +54,37 @@ function BySkill({
   missed: readonly TestItem[];
 }) {
   return (
-    <Disclosure label="By skill">
-      <ul className={styles.skills}>
-        {skillsIn(asked).map((skill) => {
-          const total = asked.filter((item) => item.skill === skill).length;
-          const right =
-            total - missed.filter((item) => item.skill === skill).length;
-          return (
-            <li
-              key={skill}
-              style={toneVariables(
-                scoreTone(percent(right, total), byId(level).exam),
-              )}
-            >
-              <span>{skillLabel(skill, level)}</span>{" "}
-              <progress
-                aria-hidden="true"
-                value={right}
-                max={total}
-                className={styles.bar}
-              />
-              <span className={styles.part}>
-                {right} / {total}
-              </span>
-            </li>
-          );
-        })}
-      </ul>
-    </Disclosure>
+    // Of the Dock's list, so that its button is kept above the docked ones.
+    <div className={styles.list}>
+      <Disclosure label="By skill">
+        <ul className={styles.skills}>
+          {skillsIn(asked).map((skill) => {
+            const total = asked.filter((item) => item.skill === skill).length;
+            const right =
+              total - missed.filter((item) => item.skill === skill).length;
+            return (
+              <li
+                key={skill}
+                style={toneVariables(
+                  scoreTone(percent(right, total), byId(level).exam),
+                )}
+              >
+                <span>{skillLabel(skill, level)}</span>{" "}
+                <progress
+                  aria-hidden="true"
+                  value={right}
+                  max={total}
+                  className={styles.bar}
+                />
+                <span className={styles.part}>
+                  {right} / {total}
+                </span>
+              </li>
+            );
+          })}
+        </ul>
+      </Disclosure>
+    </div>
   );
 }
 
