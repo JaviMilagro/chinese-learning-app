@@ -324,16 +324,19 @@ function Picker({
                       <span lang="zh-CN">{component}</span> {capitalize(name)}{" "}
                       <span className={styles.hint}>{pinyin}</span>
                     </h2>
-                    <button
-                      type="button"
-                      className={styles.all}
-                      aria-label={`Pick all ${component} ${name}`}
-                      onClick={() => {
-                        add(own);
-                      }}
-                    >
-                      Pick all
-                    </button>
+                    {/* One character is picked by its own tile. */}
+                    {own.length > 1 && (
+                      <button
+                        type="button"
+                        className={styles.all}
+                        aria-label={`Pick all ${component} ${name}`}
+                        onClick={() => {
+                          add(own);
+                        }}
+                      >
+                        Pick all
+                      </button>
+                    )}
                   </div>
                   <div className={styles.grid}>{own.map(tile)}</div>
                 </section>
