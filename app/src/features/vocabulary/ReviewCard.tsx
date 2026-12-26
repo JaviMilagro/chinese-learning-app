@@ -12,7 +12,7 @@ import styles from "./review.module.css";
 import type { ReviewWord } from "./reviewRound";
 import { wordLength } from "./wordLength";
 
-export function Retry({ retry }: { retry: number }) {
+function Retry({ retry }: { retry: number }) {
   if (retry === 0) return null;
   return (
     <span className={styles.badge} style={toneVariables(statusTone.mistake)}>

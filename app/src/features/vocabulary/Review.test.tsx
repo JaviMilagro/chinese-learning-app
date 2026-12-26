@@ -1,9 +1,8 @@
 // Review and its summary: docs/vocabulary.md 5.3, 5.4 and 9.
 
-import { fireEvent, screen, within } from "@testing-library/react";
+import { fireEvent, screen } from "@testing-library/react";
 import { expect, test, vi } from "vitest";
-import { synonymGroups, wordsOfLevel, type Card } from "../../lib/words";
-import { makeBanks, swapGroups } from "./gapFill";
+import { wordsOfLevel, type Card } from "../../lib/words";
 import { blank, click, heading, open, shell } from "./testing";
 
 const PAST = "2026-03-01T00:00:00+00:00";
@@ -31,20 +30,6 @@ function waiting(words: Card[]) {
 // The first `count` words of `level`, due.
 async function due(count: number, level = 1) {
   const words = (await wordsOfLevel(level)).slice(0, count);
-  return waiting(words);
-}
-
-// The first words of `level` that share one bank: many, as 的 or 了, are never
-// in one and are asked as cards only.
-async function gapped(count: number, level = 1) {
-  const all = await wordsOfLevel(level);
-  const groups = [...(await synonymGroups()), ...(await swapGroups())];
-  const words: Card[] = [];
-  for (const word of all) {
-    const banks = makeBanks([...words, word], level, all, [], groups);
-    if (words.length < count && banks[0]?.words.length === words.length + 1)
-      words.push(word);
-  }
   return waiting(words);
 }
 
@@ -102,75 +87,6 @@ test("Again brings the card back, and the summary counts it once", async () => {
   expect(await screen.findByText("HSK 1 NEW WORDS")).toBeInTheDocument();
 });
 
-test("the gap-fill shows pinyin at HSK 1 and takes a wrong pick", async () => {
-  const words = await gapped(5);
-  await open(1, "/vocabulary/review");
-  await started();
-  click("Gap-fill");
-  expect(screen.getByText("Pick a word (1 spare)")).toBeInTheDocument();
-  const bank = within(screen.getByRole("group", { name: "Word bank" }));
-  expect(bank.getAllByRole("button")).toHaveLength(6);
-  const [first] = words as [Card];
-  expect(bank.getByText(first.pinyin)).toBeInTheDocument();
-  expect(screen.queryByText(first.example.english)).toBeNull();
-  expect(screen.getByRole("button", { name: "Check answer" })).toBeDisabled();
-  const other = words[1] as Card;
-  fireEvent.click(bank.getByText(other.word));
-  expect(screen.getByText(/^Picked [A-F]$/)).toBeInTheDocument();
-  click("Check answer");
-  expect(screen.getByText("Not quite")).toBeInTheDocument();
-  expect(screen.getByText(first.example.english)).toBeInTheDocument();
-  fireEvent.click(rating("Hard"));
-  // Its place in the bank says it is done, and no other one's does.
-  expect(screen.getAllByText(/^#\d$/)).toEqual([screen.getByText("#1")]);
-  // Nothing picked is carried to the next gap.
-  expect(screen.getByText("Pick A–F")).toBeInTheDocument();
-  click("Cards");
-  expect(
-    screen.getByRole("button", { name: "Show answer" }),
-  ).toBeInTheDocument();
-});
-
-// 看 and 看病 are synonyms that no swap line names; 我 is asked as a card only,
-// which only the swap list says. Both lists are read.
-test("the bank keeps synonyms apart and leaves the card-only words out", async () => {
-  const cards = (await Promise.all([1, 3].map(wordsOfLevel))).flat();
-  const words = ["搬|bān", "搬家|bānjiā", "我|wǒ"].map(
-    (id) => cards.find((c) => c.id === id) as Card,
-  );
-  waiting(words);
-  await open(3, "/vocabulary/review");
-  await started();
-  click("Gap-fill");
-  const bank = within(screen.getByRole("group", { name: "Word bank" }));
-  expect(bank.getByText("搬")).toBeInTheDocument();
-  expect(bank.queryByText("搬家")).toBeNull();
-  expect(bank.queryByText("我")).toBeNull();
-});
-
-test("with no word to ask in a gap there is no gap-fill to choose", async () => {
-  const cards = await wordsOfLevel(1);
-  waiting(
-    ["我|wǒ", "了|le"].map((id) => cards.find((c) => c.id === id) as Card),
-  );
-  await open(1, "/vocabulary/review");
-  await started();
-  expect(screen.queryByRole("button", { name: "Gap-fill" })).toBeNull();
-});
-
-test("at HSK 3 nothing says the pinyin or the English", async () => {
-  const [first] = (await gapped(1, 3)) as [Card];
-  await open(3, "/vocabulary/review");
-  await started();
-  click("Gap-fill");
-  expect(screen.queryByText(first.pinyin)).toBeNull();
-  expect(screen.queryByText(first.example.english)).toBeNull();
-  fireEvent.click(screen.getByText(first.word));
-  click("Check answer");
-  expect(screen.getByText("Correct")).toBeInTheDocument();
-  expect(screen.getByText(first.example.pinyin)).toBeInTheDocument();
-});
-
 test("a saved word with no card is a plain flashcard", async () => {
   shell.server.items(shell.me).set("word 辣|là", {
     ...blank("辣|là"),
@@ -184,8 +100,6 @@ test("a saved word with no card is a plain flashcard", async () => {
   expect(await screen.findByText("1 saved")).toBeInTheDocument();
   click("Start review");
   await started();
-  // No gap can be made of it.
-  expect(screen.queryByRole("button", { name: "Gap-fill" })).toBeNull();
   click("Show answer");
   expect(screen.getByText("spicy")).toBeInTheDocument();
   expect(screen.getByText("HSK 4")).toBeInTheDocument();
@@ -249,7 +163,7 @@ test("the words the quiz missed lead the review", async () => {
   expect(heading()).not.toBe(sooner.word);
 });
 
-test("a saved word above the level keeps its card, with no gap", async () => {
+test("a saved word above the level keeps its card", async () => {
   const [card] = (await wordsOfLevel(2)) as [Card];
   shell.server.items(shell.me).set(`word ${card.id}`, {
     ...blank(card.id),
@@ -260,19 +174,9 @@ test("a saved word above the level keeps its card, with no gap", async () => {
   });
   await open(1, "/vocabulary/review");
   await started();
-  expect(screen.queryByRole("button", { name: "Gap-fill" })).toBeNull();
   click("Show answer");
   expect(screen.getByText(`HSK 2 · ${card.pos}`)).toBeInTheDocument();
   expect(screen.getByRole("button", { name: /Slow/ })).toBeInTheDocument();
-});
-
-test("HSK 2 has pinyin in the gap-fill too", async () => {
-  const [first] = (await gapped(1, 2)) as [Card];
-  await open(2, "/vocabulary/review");
-  await started();
-  click("Gap-fill");
-  const bank = within(screen.getByRole("group", { name: "Word bank" }));
-  expect(bank.getByText(first.pinyin)).toBeInTheDocument();
 });
 
 test("the next card starts with its hint closed, and a toast says when", async () => {
@@ -292,24 +196,6 @@ test("the next card starts with its hint closed, and a toast says when", async (
   click("Show answer");
   fireEvent.click(rating("Hard"));
   expect(screen.getByText(/^Back (tomorrow|in \d+ days)$/)).toBeInTheDocument();
-});
-
-test("a word still to come back has no number in the bank", async () => {
-  await gapped(3);
-  await open(1, "/vocabulary/review");
-  await started();
-  click("Gap-fill");
-  const pick = () => {
-    const bank = within(screen.getByRole("group", { name: "Word bank" }));
-    fireEvent.click(bank.getAllByRole("button")[0] as HTMLElement);
-    click("Check answer");
-  };
-  pick();
-  fireEvent.click(rating("Again"));
-  expect(screen.queryByText(/^#\d$/)).toBeNull();
-  pick();
-  fireEvent.click(rating("Good"));
-  expect(screen.getAllByText(/^#\d$/)).toEqual([screen.getByText("#2")]);
 });
 
 test("only words due tomorrow are counted so, of whichever levels", async () => {
@@ -333,20 +219,11 @@ test("only words due tomorrow are counted so, of whichever levels", async () => 
 });
 
 // The second click of a double tap lands on what the first one brought up.
-test("in the gap-fill and the summary a second click does nothing", async () => {
-  await gapped(1);
+test("on the summary a second click does nothing", async () => {
+  await due(1);
   await open(1, "/vocabulary/review");
   await started();
-  click("Gap-fill");
-  const bank = within(screen.getByRole("group", { name: "Word bank" }));
-  const [option] = bank.getAllByRole("button") as [HTMLElement];
-  fireEvent.click(option, { detail: 2 });
-  expect(screen.getByText("Pick A–F")).toBeInTheDocument();
-  fireEvent.click(option);
-  const check = screen.getByRole("button", { name: "Check answer" });
-  fireEvent.click(check, { detail: 2 });
-  expect(screen.queryByRole("group", { name: "Rate your answer" })).toBeNull();
-  fireEvent.click(check);
+  click("Show answer");
   fireEvent.click(rating("Good"));
   const [, under] = screen.getAllByRole("button", {
     name: "Back to Vocabulary",

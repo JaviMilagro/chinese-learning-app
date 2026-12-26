@@ -1,5 +1,4 @@
-// A review session: recall cards or the gap-fill, one rating bar for both, and
-// the summary, which has no address of its own (docs/vocabulary.md 5.3, 5.4).
+// A review session: recall cards, the rating bar and the summary, which has no address of its own (docs/vocabulary.md 5.3, 5.4).
 // Every rating is stored as it is made, so leaving loses nothing.
 
 import { useEffect, useState } from "react";
@@ -14,16 +13,14 @@ import { prefetchClips } from "../../lib/audio";
 import { CONTENT_MAX_LEVEL } from "../../lib/config";
 import { byId } from "../../lib/levels";
 import { formatDays, type Rating } from "../../lib/srs";
-import { synonymGroups, type Card } from "../../lib/words";
+import type { Card } from "../../lib/words";
 import { Loading } from "../../ui/Loading";
 import { ProgressHeader } from "../../ui/ProgressHeader";
 import { RatingBar } from "../../ui/RatingBar";
 import { SectionBackground } from "../../ui/SectionBackground";
 import { useToast } from "../../ui/Toast";
-import { makeBanks, swapGroups, type Bank } from "./gapFill";
 import styles from "./review.module.css";
 import { Back, Front } from "./ReviewCard";
-import { ReviewGap } from "./ReviewGap";
 import {
   answer,
   buttonDays,
@@ -35,28 +32,20 @@ import {
 } from "./reviewRound";
 import { ReviewSummary } from "./ReviewSummary";
 import { useLeave } from "./useLeave";
-import { useLoaded } from "./useCards";
-import { WhenRead, WithCards } from "./WithCards";
-
-// What the gap-fill keeps out of one bank: synonyms and words that would fit.
-const gapGroups = async () =>
-  (await Promise.all([synonymGroups(), swapGroups()])).flat();
+import { WithCards } from "./WithCards";
 
 function Round({
   level,
   cards,
   start,
-  banks,
   onLeave,
 }: {
   level: number;
   cards: readonly Card[];
   start: Session;
-  banks: readonly Bank[];
   onLeave: () => void;
 }) {
   const [session, setSession] = useState(start);
-  const [gapFill, setGapFill] = useState(false);
   // The card on screen shows its answer, and can be rated.
   const [answered, setAnswered] = useState(false);
   const [ended, setEnded] = useState(false);
@@ -79,9 +68,6 @@ function Round({
   const done = finished(session);
   const total = new Set(queue).size;
   const place = `${String(done.size + 1)} / ${String(total)}`;
-  const bank = banks.find(
-    (b) => current.card && b.words.includes(current.card),
-  );
   const rate = (rating: Rating) => {
     const next = answer(session, rating, new Date());
     if (next.update) void putReviews([next.update]);
@@ -99,8 +85,8 @@ function Round({
     );
     scrollTo(0, 0);
   };
-  // A word again, or the other way of asking it, starts closed.
-  const key = `${String(at)} ${String(gapFill)}`;
+  // A word again starts closed.
+  const key = String(at);
 
   return (
     <>
@@ -111,37 +97,9 @@ function Round({
         current={done.size + 1}
         total={total}
         count={retry > 0 ? `${place} · Retry` : place}
-        trailing={
-          banks.length > 0 && (
-            <button
-              type="button"
-              className={styles.mode}
-              aria-pressed={gapFill}
-              onClick={() => {
-                setGapFill(!gapFill);
-                setAnswered(false);
-              }}
-            >
-              {gapFill ? "Cards" : "Gap-fill"}
-            </button>
-          )
-        }
       />
       {toast}
-      {gapFill && current.card && bank ? (
-        <ReviewGap
-          key={key}
-          card={current.card}
-          bank={bank}
-          level={level}
-          done={done}
-          retry={retry}
-          checked={answered}
-          onCheck={() => {
-            setAnswered(true);
-          }}
-        />
-      ) : answered ? (
+      {answered ? (
         <Back key={key} word={current} retry={retry} />
       ) : (
         <Front
@@ -177,29 +135,20 @@ function Round({
 function Chosen({
   level,
   cards,
-  groups,
   items,
   first,
   onLeave,
 }: {
   level: number;
   cards: readonly Card[];
-  groups: readonly (readonly string[])[];
   items: readonly ReviewItem[];
   // The quiz's missed words.
   first: readonly string[] | undefined;
   onLeave: () => void;
 }) {
-  const [{ start, banks }] = useState(() => {
-    const start = startSession(
-      reviewWords(items, level, cards, new Date(), first),
-    );
-    // A saved word above the level, or with no card, is a flashcard only.
-    const gapped = start.queue.flatMap(({ card }) =>
-      card && card.level <= level ? [card] : [],
-    );
-    return { start, banks: makeBanks(gapped, level, cards, items, groups) };
-  });
+  const [start] = useState(() =>
+    startSession(reviewWords(items, level, cards, new Date(), first)),
+  );
   useEffect(() => {
     void prefetchClips(
       start.queue.flatMap(({ card }) =>
@@ -208,21 +157,12 @@ function Chosen({
     );
   }, [start]);
   if (start.queue.length === 0) return <Navigate to="/vocabulary" replace />;
-  return (
-    <Round
-      level={level}
-      cards={cards}
-      start={start}
-      banks={banks}
-      onLeave={onLeave}
-    />
-  );
+  return <Round level={level} cards={cards} start={start} onLeave={onLeave} />;
 }
 
 export function Review() {
   const level = useProfile()?.hskLevel;
   const items = useReviewItems("word");
-  const groups = useLoaded(gapGroups);
   const location = useLocation();
   const state = location.state as { first?: readonly string[] } | null;
   const first = state?.first;
@@ -234,18 +174,13 @@ export function Review() {
         // Every level: a saved word may be above the learner's.
         <WithCards key={level} level={CONTENT_MAX_LEVEL}>
           {(cards) => (
-            <WhenRead value={groups}>
-              {(groups) => (
-                <Chosen
-                  level={level}
-                  cards={cards}
-                  groups={groups}
-                  items={items}
-                  first={first}
-                  onLeave={leave}
-                />
-              )}
-            </WhenRead>
+            <Chosen
+              level={level}
+              cards={cards}
+              items={items}
+              first={first}
+              onLeave={leave}
+            />
           )}
         </WithCards>
       ) : (

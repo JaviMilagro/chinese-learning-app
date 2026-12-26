@@ -51,12 +51,6 @@
   font-size: 22px;
 }
 
-/* The bank's heading is a small one, as drawn. */
-.meta .title {
-  font-size: 15px;
-  color: var(--accent-text);
-}
-
 .pinyin {
   composes: pinyin from "./learn.module.css";
 }
@@ -71,25 +65,10 @@
   color: var(--secondary-text);
 }
 
-.sentence {
-  font-family: var(--font-chinese);
-  font-size: 18px;
-  line-height: 1.7;
-}
-
-.sentence strong {
-  color: var(--accent-text);
-}
-
-.line {
-  composes: sentencePinyin from "./learn.module.css";
-}
-
 .badge {
   composes: tone from "../../ui/Tag.module.css";
 }
 
-.mode,
 .hint,
 .end {
   min-height: var(--tap);
@@ -103,16 +82,13 @@
   cursor: pointer;
 }
 
-.mode,
 .hint {
   flex-shrink: 0;
   padding: 0 14px;
 }
 
 /* Thicker too: colour is not the only sign, and forced colours drop it. */
-.mode[aria-pressed="true"],
-.hint[aria-pressed="true"],
-.bank button[aria-pressed="true"] {
+.hint[aria-pressed="true"] {
   border-width: 3px;
   border-color: var(--accent);
   background: color-mix(in srgb, var(--accent) 12%, var(--card));
@@ -122,69 +98,6 @@
   border-color: transparent;
   background: transparent;
   font-weight: 500;
-}
-
-/* Three to a row, fewer when larger text needs the room. */
-.bank {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(5.5em, 1fr));
-  gap: 7px;
-}
-
-.bank button {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 2px;
-  min-height: 48px;
-  padding: 5px 8px 8px;
-  border: 1.5px solid var(--line);
-  border-radius: var(--radius-medium);
-  background: var(--card);
-  color: var(--text);
-  font: inherit;
-  overflow-wrap: anywhere;
-  cursor: pointer;
-}
-
-.bank button:disabled {
-  cursor: default;
-}
-
-.bank [lang] {
-  font-family: var(--font-chinese);
-  font-size: 17px;
-  font-weight: 600;
-}
-
-.letter {
-  display: flex;
-  justify-content: space-between;
-  align-self: stretch;
-  font-size: 10.5px;
-  font-weight: 600;
-  color: var(--secondary-text);
-}
-
-.blank {
-  display: inline-block;
-  min-width: 3em;
-  margin: 0 2px;
-  padding: 0 8px;
-  border: 1.5px solid var(--accent);
-  border-radius: var(--radius-small);
-  color: var(--accent-text);
-  font-weight: 600;
-  text-align: center;
-}
-
-.result {
-  display: flex;
-  flex-direction: column;
-  gap: 3px;
-  padding-top: 9px;
-  border-top: 1px solid var(--line);
-  font-size: 13px;
 }
 
 .complete {
