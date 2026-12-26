@@ -4,13 +4,11 @@ import { useEffect } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router";
 import { setLevel, useProfile, useReviewItems } from "../../data/functions";
 import { prefetchClips, SLOW_RATE } from "../../lib/audio";
-import { duration, lockHint, plural, rate } from "../../lib/format";
+import { duration, plural, rate } from "../../lib/format";
 import { byId } from "../../lib/levels";
 import { ChevronRight } from "../../ui/Chevron";
-import { useMessage } from "../../ui/focus";
-import { LevelPicker } from "../../ui/LevelPicker";
+import { HubHeader } from "../../ui/HubHeader";
 import { Loading } from "../../ui/Loading";
-import { ScreenHeader } from "../../ui/ScreenHeader";
 import { SectionBackground } from "../../ui/SectionBackground";
 import { SegmentedTabs } from "../../ui/SegmentedTabs";
 import { StatusTag } from "../../ui/StatusTag";
@@ -185,38 +183,23 @@ export function Hub() {
   const profile = useProfile();
   const navigate = useNavigate();
   const [, setParams] = useSearchParams();
-  const [notice, say] = useMessage();
   const level = profile?.hskLevel;
-  const highest = profile?.highestUnlockedLevel;
   return (
     <SectionBackground section="listening" hub>
-      <ScreenHeader
-        backLabel="Back to Home"
+      <HubHeader
+        label="听力 · tīnglì"
+        title="Listening"
+        level={level}
+        highestUnlockedLevel={profile?.highestUnlockedLevel}
         onBack={() => {
           void navigate("/");
         }}
-        label="听力 · tīnglì"
-        title="Listening"
-        trailing={
-          level &&
-          highest && (
-            <LevelPicker
-              highestUnlockedLevel={highest}
-              value={level}
-              onChange={(next) => {
-                say(null);
-                // The filter may name a type the new level does not have.
-                setParams({}, { replace: true });
-                void setLevel(next);
-              }}
-              onLocked={(locked) => {
-                say(lockHint(locked, highest));
-              }}
-            />
-          )
-        }
+        onLevel={(next) => {
+          // The filter may name a type the new level does not have.
+          setParams({}, { replace: true });
+          void setLevel(next);
+        }}
       />
-      {notice}
       {/* The guard sends away anyone without a level. */}
       {level ? <Clips level={level} /> : <Loading />}
     </SectionBackground>
