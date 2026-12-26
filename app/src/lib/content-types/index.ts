@@ -161,6 +161,7 @@ export interface MockStimulus {
     | "audio_sentence"
     | "audio_dialogue"
     | "audio_monologue"
+    | "audio_word"
     | "reading_passage"
     | "bank_pictures"
     | "bank_replies"
@@ -220,7 +221,7 @@ export interface TestItem {
    */
   examChip?: string;
   /**
-   * docs/test-me.md 3.2; a type is added with its rules
+   * docs/test-me.md 3.2 and 5.6; a type is added with its rules
    */
   type:
     | "listen_pic_choice"
@@ -234,7 +235,13 @@ export interface TestItem {
     | "read_connector_gap"
     | "write_component"
     | "write_char_pinyin"
-    | "write_photo_sentence";
+    | "write_photo_sentence"
+    | "read_word_meaning"
+    | "read_meaning_word"
+    | "read_word_pinyin"
+    | "listen_word_pinyin"
+    | "read_gap_choice"
+    | "order_words";
   grammarId: string | null;
   showPinyin: "all" | "gap_only" | "none";
   audio?: ExamAudio;
@@ -245,6 +252,20 @@ export interface TestItem {
     givenWord: string | null;
     image: string | null;
     minChars: number | null;
+    /**
+     * The English a quiz question shows: the meaning asked for, or the sentence to build
+     */
+    english?: string;
+    /**
+     * Word order: the tiles in the order shown
+     *
+     * @minItems 3
+     * @maxItems 8
+     */
+    tiles?: {
+      hanzi: string;
+      pinyin: string;
+    }[];
   };
   options: {
     key: "A" | "B" | "C" | "D";
@@ -255,12 +276,22 @@ export interface TestItem {
      * Relative to assets/images/
      */
     image?: string;
+    /**
+     * Quick Quiz: why this wrong option is wrong, shown after answering
+     */
+    why?: string;
   }[];
   answer: {
     correctKey: "A" | "B" | "C" | "D" | "E" | "F" | null;
     correctOrder: string[] | null;
     targetChar: string | null;
     strokeDataRef: string | null;
+    /**
+     * Word order: the other natural orders, which also count
+     *
+     * @maxItems 2
+     */
+    otherOrders?: string[][];
   };
   review: {
     destination: "vocabulary" | "writing" | "retest";
