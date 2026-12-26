@@ -29,6 +29,7 @@ const WHAT_WE_STORE = [
   ],
 ] as const;
 
+// The whole of it, for the sign-in screen and the profile.
 export function PrivacySheet({
   title,
   done,
@@ -50,5 +51,37 @@ export function PrivacySheet({
       </ul>
       <Button onClick={onClose}>{done}</Button>
     </Sheet>
+  );
+}
+
+// Whether its sheet is open is kept by the screen: the card over it may be
+// replaced while it is being read.
+export function Privacy({
+  open,
+  onOpen,
+  onClose,
+}: {
+  open: boolean;
+  onOpen: () => void;
+  onClose: () => void;
+}) {
+  return (
+    <>
+      {/* The sheet stands beside the small print, not in it. */}
+      <div className={styles.privacy}>
+        We keep only your name, email, HSK level and study progress.{" "}
+        <button
+          type="button"
+          className={styles.link}
+          aria-haspopup="dialog"
+          onClick={onOpen}
+        >
+          Privacy details
+        </button>
+      </div>
+      {open && (
+        <PrivacySheet title="What we store" done="Got it" onClose={onClose} />
+      )}
+    </>
   );
 }

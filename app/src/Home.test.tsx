@@ -204,13 +204,13 @@ test("Home greets the learner and shows the sections", async () => {
   expect(sections.map((item) => item.textContent)).toEqual([
     "写作 · xiězuòWriting写",
     "词汇 · cíhuìVocabulary词汇cíhuì",
-    "听力 · tīnglìListeningComing soon",
+    "听力 · tīnglìListening",
     "测试 · cèshìTest MeComing soon",
     "Talk To MeComing soon",
   ]);
   expect(
     screen.getAllByRole("link").map((link) => link.getAttribute("href")),
-  ).toEqual(["/profile", "/writing", "/vocabulary"]);
+  ).toEqual(["/profile", "/writing", "/vocabulary", "/listening"]);
 });
 
 test("the Vocabulary tile opens the section", async () => {
@@ -218,6 +218,12 @@ test("the Vocabulary tile opens the section", async () => {
   await shown();
   fireEvent.click(screen.getByRole("link", { name: /Vocabulary/ }));
   await screen.findByRole("heading", { name: "Vocabulary" });
+});
+
+test("the Listening section has its address", async () => {
+  history.replaceState(null, "", "/listening");
+  await home();
+  await screen.findByRole("heading", { name: "Listening" });
 });
 
 test("an address a section does not have leads Home", async () => {

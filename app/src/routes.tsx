@@ -61,6 +61,11 @@ const sections = [
     const feature = await import("./features/listening/routes");
     return feature.listeningRoutes;
   }),
+  section("/test", async () => {
+    const feature = await import("./features/testme/routes");
+    const { ComingLater, SpeakingLater } = feature;
+    return feature.testmeRoutes({ Mock: ComingLater, Speaking: SpeakingLater });
+  }),
 ];
 
 // Everything but sign-in needs a learner.
