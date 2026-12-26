@@ -4,7 +4,8 @@ import { useMessage } from "../../ui/focus";
 import { LevelPicker } from "../../ui/LevelPicker";
 
 // The level picker of a screen's header, and what it says about a locked level.
-// `onLevel` hears of another level before it is stored.
+// `onLevel` hears of another level before it is stored; the picker says nothing
+// when the one already shown is picked.
 export function useLevelPicker(
   profile: Profile | undefined | null,
   onLevel: () => void,
@@ -21,7 +22,7 @@ export function useLevelPicker(
       }}
       onChange={(next) => {
         say(null);
-        if (next !== level) onLevel();
+        onLevel();
         void setLevel(next);
       }}
     />

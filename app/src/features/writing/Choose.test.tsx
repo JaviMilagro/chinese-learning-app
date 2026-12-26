@@ -1,6 +1,6 @@
 // Choose characters: docs/writing.md §4 and §9.
 
-import { fireEvent, screen, waitFor } from "@testing-library/react";
+import { act, fireEvent, screen, waitFor } from "@testing-library/react";
 import { expect, test } from "vitest";
 import { standInForDialog } from "../../ui/test-dialog";
 import { cardsOf } from "./cards";
@@ -31,7 +31,10 @@ const at = async (level = 2, search = "") => {
 
 test("picks make a session in the order picked", async () => {
   await at();
-  expect(button("Select at least 1 character")).toBeDisabled();
+  expect(button("Select at least 1 character")).toHaveAttribute(
+    "aria-disabled",
+    "true",
+  );
   fireEvent.click(tile("八"));
   fireEvent.click(tile("爱"));
   fireEvent.click(tile("百"));
@@ -46,7 +49,10 @@ test("picks make a session in the order picked", async () => {
 test("Clear drops every pick", async () => {
   await at(2, "?pick=爱八");
   click("Clear");
-  expect(button("Select at least 1 character")).toBeDisabled();
+  expect(button("Select at least 1 character")).toHaveAttribute(
+    "aria-disabled",
+    "true",
+  );
   expect(param("pick")).toBeNull();
 });
 
@@ -136,4 +142,100 @@ test("the header and the launcher's link lead here and back", async () => {
   expect(window.location.pathname).toBe("/writing/choose");
   click("Back to Writing");
   expect(window.location.pathname).toBe("/writing");
+});
+
+// The marks a tile carries, by its status.
+const mark = (char: string) =>
+  tile(char).querySelector("[data-status]")?.getAttribute("data-status") ??
+  null;
+
+test("a mark for a mistake, a due and a mastered one, and none else", async () => {
+  store("爱", PAST, { rating: "again" });
+  store("八", PAST);
+  store("爸", LATER);
+  store("百", LATER);
+  const items = shell.server.items(shell.me);
+  const long = items.get("character 百");
+  if (long) items.set("character 百", { ...long, interval_days: 30 });
+  await at();
+  await waitFor(() => {
+    expect(mark("爱")).toBe("mistake");
+  });
+  expect(mark("八")).toBe("due");
+  expect(mark("百")).toBe("mastered");
+  // Learning, and new.
+  expect(mark("爸")).toBeNull();
+  expect(mark("半")).toBeNull();
+  // A picked tile shows its check instead.
+  fireEvent.click(tile("爱"));
+  expect(mark("爱")).toBeNull();
+});
+
+test("what a test saved is a mistake here too", async () => {
+  store("爱", PAST, {
+    source: "saved_from_test",
+    started: false,
+    rating: null,
+  });
+  await at();
+  await waitFor(() => {
+    expect(tile("爱")).toHaveAccessibleName(/, mistake$/);
+  });
+  click("Pick due");
+  expect(param("pick")).toBe("爱");
+});
+
+test("two taps before the screen has changed keep both", async () => {
+  await at();
+  const [one, two] = [tile("爱"), tile("八")];
+  const entries = history.length;
+  act(() => {
+    one.click();
+    two.click();
+  });
+  expect(button("Practise 2 characters")).toBeVisible();
+  expect(param("pick")).toBe("爱八");
+  // Back leaves the screen: it does not step through the picks.
+  expect(history.length).toBe(entries);
+});
+
+test("a double click on Practise opens one session", async () => {
+  await at(2, "?pick=爱");
+  const entries = history.length;
+  const start = button("Practise 1 character");
+  act(() => {
+    start.click();
+    start.click();
+  });
+  expect(history.length).toBe(entries + 1);
+});
+
+test("a button that goes away hands the focus on", async () => {
+  store("爱", PAST, { rating: "again" });
+  await at();
+  await screen.findByRole("button", { name: "Pick due" });
+  click("Pick due");
+  expect(button("Practise 1 character")).toHaveFocus();
+  click("Clear");
+  expect(button("Select at least 1 character")).toHaveFocus();
+  type("zzzz");
+  click("Show all HSK 2");
+  expect(screen.getByRole("searchbox")).toHaveFocus();
+});
+
+test.each([2, 3])("HSK %i has no note on the starter list", async (level) => {
+  await at(level);
+  expect(screen.queryByText("Starter 100 (shared with HSK 2)")).toBeNull();
+});
+
+test("a change of level clears the message about a locked one", async () => {
+  await open(2, "/writing/choose", 2);
+  await screen.findByRole("searchbox");
+  click("HSK level: HSK 2");
+  click(/HSK 3 · Locked/);
+  expect(screen.getByRole("alert")).toBeVisible();
+  if (!screen.queryByRole("button", { name: "HSK 1" }))
+    click("HSK level: HSK 2");
+  click("HSK 1");
+  expect(screen.queryByRole("alert")).toBeNull();
 });

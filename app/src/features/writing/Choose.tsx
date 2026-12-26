@@ -2,7 +2,7 @@
 // level's characters. The picks and the search are in the address, so Back
 // returns to them.
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useNavigate, useSearchParams } from "react-router";
 import {
   useProfile,
@@ -24,12 +24,13 @@ import { SectionBackground } from "../../ui/SectionBackground";
 import { useNow } from "../../ui/useNow";
 import { cardsOf } from "./cards";
 import styles from "./choose.module.css";
-import { practiseAddress } from "./session";
+import dock from "./dock.module.css";
+import { mistakes, practiseAddress } from "./session";
 import { useLevelPicker } from "./useLevelPicker";
 
 // The statuses a tile marks with a dot.
 const DOTS = ["mistake", "due", "mastered"] as const;
-// Read out; a mistake is due as well, and says the stronger one.
+// Read out.
 const SPOKEN: Record<Status, string> = {
   new: "new",
   learning: "learning",
@@ -38,9 +39,47 @@ const SPOKEN: Record<Status, string> = {
   mastered: "mastered",
 };
 
+// Due takes every mistake too, due or not (docs/writing.md §4).
 const due = (state: Status) => state === "due" || state === "mistake";
 
-type Tile = { card: CharacterCard; state: Status };
+type Tile = {
+  card: CharacterCard;
+  state: Status;
+  search: { word: string; pinyin: string; meanings: string[] };
+};
+
+// What the address keeps of the screen.
+type View = Record<string, string>;
+
+// The screen holds it and the address follows: the router changes the address a
+// moment later, and a second tap worked out from it would undo the first.
+function useView() {
+  const [params, setParams] = useSearchParams();
+  const [view, setView] = useState<View>(() => Object.fromEntries(params));
+  useEffect(() => {
+    const next = new URLSearchParams(
+      Object.entries(view).filter(([, value]) => value),
+    ).toString();
+    if (next !== params.toString()) setParams(next, { replace: true });
+  }, [view, params, setParams]);
+  const change = (make: (old: View) => View) => {
+    setView((old) => ({ ...old, ...make(old) }));
+  };
+  const reset = () => {
+    setView({});
+  };
+  return { view, change, reset };
+}
+
+// Told apart by shape as well as colour.
+const Dot = ({ state }: { state: Status }) => (
+  <span
+    className={styles.dot}
+    data-status={state}
+    style={toneVariables(statusTone[state])}
+    aria-hidden="true"
+  />
+);
 
 function CharTile({
   tile: { card, state },
@@ -59,12 +98,18 @@ function CharTile({
       aria-label={`${card.char} ${card.pinyin}, ${card.meaning}, ${SPOKEN[state]}`}
       onClick={onToggle}
     >
-      {(DOTS as readonly Status[]).includes(state) && (
-        <span
-          className={styles.dot}
-          style={toneVariables(statusTone[state])}
+      {picked ? (
+        <svg
+          className={styles.check}
           aria-hidden="true"
-        />
+          width="14"
+          height="14"
+          viewBox="0 0 16 16"
+        >
+          <path d="M3 8.5l3.2 3.2L13 4.8" />
+        </svg>
+      ) : (
+        (DOTS as readonly Status[]).includes(state) && <Dot state={state} />
       )}
       <span className={styles.char} lang="zh-CN">
         {card.char}
@@ -75,59 +120,68 @@ function CharTile({
   );
 }
 
-function Picker({ level }: { level: number }) {
+function Picker({
+  level,
+  view,
+  change,
+}: {
+  level: number;
+  view: View;
+  change: (make: (old: View) => View) => void;
+}) {
   const items = useReviewItems("character");
   const navigate = useNavigate();
-  const [params, setParams] = useSearchParams();
-  // The box holds its own text: the router updates the address a moment later,
-  // and a box bound to it drops letters as they are typed.
-  const [query, setQuery] = useState(() => params.get("q") ?? "");
   const now = useNow(items);
+  // Until the session shows, a second click must not open it again.
+  const left = useRef(false);
+  // Where the focus goes when the button that had it goes away.
+  const tools = useRef<HTMLDivElement>(null);
+  const start = useRef<HTMLButtonElement>(null);
   if (items === undefined) return <Loading />;
 
-  const set = (changes: Record<string, string | null>) => {
-    setParams(
-      (old) => {
-        const next = new URLSearchParams(old);
-        for (const [name, value] of Object.entries(changes)) {
-          if (value) next.set(name, value);
-          else next.delete(name);
-        }
-        return next;
-      },
-      { replace: true },
-    );
-  };
+  const query = view.q ?? "";
   const search = (value: string) => {
-    setQuery(value);
-    set({ q: value });
+    change(() => ({ q: value }));
   };
 
   const stored = new Map<string, ReviewItem>(
     items.map((item) => [item.itemKey, item]),
   );
+  // A mistake is what Review mistakes lists.
+  const missed = new Set(mistakes(level, items, now));
   const pool: Tile[] = cardsOf(level).map((card) => {
     const item = stored.get(card.char);
-    return { card, state: item ? status(item, now) : "new" };
+    return {
+      card,
+      state: missed.has(card.char)
+        ? "mistake"
+        : item
+          ? status(item, now)
+          : "new",
+      search: {
+        word: card.char,
+        pinyin: card.pinyin,
+        meanings: [card.meaning],
+      },
+    };
   });
   const tiles = new Map(pool.map((tile) => [tile.card.char, tile]));
   // In the order they were picked, which is the session's.
-  const picked = [...new Set(params.get("pick") ?? "")].filter((char) =>
-    tiles.has(char),
-  );
+  const list = (pick = "") =>
+    [...new Set(pick)].filter((char) => tiles.has(char));
+  const picked = list(view.pick);
   const chosen = new Set(picked);
-  const pick = (chars: readonly string[]) => {
-    set({ pick: chars.join("") });
+  // Always from the latest picks, not those of this drawing.
+  const pick = (make: (old: string[]) => string[]) => {
+    change((old) => ({ pick: make(list(old.pick)).join("") }));
   };
   const toggle = (char: string) => {
-    pick(
-      chosen.has(char)
-        ? picked.filter((one) => one !== char)
-        : [...picked, char],
+    pick((old) =>
+      old.includes(char) ? old.filter((one) => one !== char) : [...old, char],
     );
   };
   const add = (chars: readonly string[]) => {
-    pick([...new Set([...picked, ...chars])]);
+    pick((old) => [...new Set([...old, ...chars])]);
   };
   const tile = (char: string) => {
     const one = tiles.get(char);
@@ -149,20 +203,15 @@ function Picker({ level }: { level: number }) {
     .filter(({ card, state }) => due(state) && !chosen.has(card.char))
     .map(({ card }) => card.char);
   const rank = ranking(query);
-  const searchable = ({ card }: Tile) => ({
-    word: card.char,
-    pinyin: card.pinyin,
-    meanings: [card.meaning],
-  });
   const found = pool
-    .filter((one) => matches(query, searchable(one)))
-    .toSorted((a, b) => rank(searchable(a)) - rank(searchable(b)));
+    .filter((one) => matches(query, one.search))
+    .toSorted((a, b) => rank(a.search) - rank(b.search));
   const label = byId(level).label;
   const sample = pool[0]?.card;
 
   return (
     <>
-      <div className={styles.tools}>
+      <div ref={tools} className={styles.tools}>
         <div className={styles.search}>
           <SearchField
             label="Search characters"
@@ -176,6 +225,7 @@ function Picker({ level }: { level: number }) {
             variant="tinted"
             onClick={() => {
               add(waiting);
+              start.current?.focus();
             }}
           >
             Pick due
@@ -201,8 +251,8 @@ function Picker({ level }: { level: number }) {
             <Button
               variant="secondary"
               onClick={() => {
-                setQuery("");
-                set({ q: null });
+                search("");
+                tools.current?.querySelector("input")?.focus();
               }}
             >
               Show all {label}
@@ -214,22 +264,25 @@ function Picker({ level }: { level: number }) {
         </EmptyState>
       )}
 
-      <div className={styles.dock}>
+      <div className={dock.dock}>
         {picked.length > 0 && (
           <Button
             variant="neutral"
             onClick={() => {
-              pick([]);
+              pick(() => []);
+              start.current?.focus();
             }}
           >
             Clear
           </Button>
         )}
         <Button
-          disabled={picked.length === 0}
-          onClick={(clicks) => {
-            // A second click would open the session twice.
-            if (clicks < 2) void navigate(practiseAddress(picked));
+          ref={start}
+          unavailable={picked.length === 0}
+          onClick={() => {
+            if (picked.length === 0 || left.current) return;
+            left.current = true;
+            void navigate(practiseAddress(picked));
           }}
         >
           {picked.length === 0
@@ -243,11 +296,9 @@ function Picker({ level }: { level: number }) {
 
 export function Choose() {
   const navigate = useNavigate();
-  const [, setParams] = useSearchParams();
+  const { view, change, reset } = useView();
   // Another level starts afresh, as a new visit would.
-  const { level, picker, notice } = useLevelPicker(useProfile(), () => {
-    setParams({}, { replace: true });
-  });
+  const { level, picker, notice } = useLevelPicker(useProfile(), reset);
 
   return (
     <SectionBackground section="writing">
@@ -261,7 +312,11 @@ export function Choose() {
         trailing={picker}
       />
       {notice}
-      {level ? <Picker key={level} level={level} /> : <Loading />}
+      {level ? (
+        <Picker level={level} view={view} change={change} />
+      ) : (
+        <Loading />
+      )}
     </SectionBackground>
   );
 }

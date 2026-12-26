@@ -295,3 +295,27 @@ test("review mistakes: the way on stays in view over a long list", async ({
   const start = page.getByRole("button", { name: "Practise 12 mistakes" });
   await expect(start).toBeInViewport({ ratio: 1 });
 });
+
+// A contrast theme drops the fills and keeps the colours that are not its own.
+test("choose characters in forced colours: the marks and a picked tile", async ({
+  context,
+  page,
+}) => {
+  await signedIn(context);
+  await context.route("https://supabase.test/**/review_items*", (route) =>
+    route.fulfill({ json: [MISSED] }),
+  );
+  await page.emulateMedia({ forcedColors: "active" });
+  await page.goto("/writing/choose");
+  const tile = page.getByRole("button", { name: /, mistake$/ });
+  const dot = tile.locator("[data-status]");
+  const background = await tile.evaluate(
+    (e) => getComputedStyle(e).backgroundColor,
+  );
+  await expect(dot).not.toHaveCSS("background-color", background);
+  await tile.click();
+  const color = await tile.evaluate((e) => getComputedStyle(e).color);
+  await expect(tile.locator("span")).toHaveCount(3);
+  for (const words of await tile.locator("span").all())
+    await expect(words).toHaveCSS("color", color);
+});
