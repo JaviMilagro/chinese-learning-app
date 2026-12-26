@@ -158,7 +158,7 @@ test.each(["loading", "failed"])(
     box.state = state;
     const changed = await ask();
     expect(screen.queryByRole("button", { name: "Clear" })).toBeNull();
-    // There, so that nothing moves when it shows.
+    // There, hidden: showing it adds no height.
     expect(screen.getByText("Clear")).not.toBeVisible();
     box.state = "ready";
     changed();

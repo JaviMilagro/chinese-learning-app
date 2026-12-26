@@ -34,22 +34,6 @@ function refuseSecretKey(key: string) {
     );
 }
 
-// The fonts' licence (OFL 1.1) and Hanzi Writer's (MIT) ask for their text with
-// every copy.
-const licencesOf = (plugin: string, packages: string[]): Plugin => ({
-  name: plugin,
-  generateBundle() {
-    for (const name of packages)
-      this.emitFile({
-        type: "asset",
-        fileName: `licenses/${name.replace("/", "-")}.txt`,
-        source: readFileSync(
-          new URL(`./node_modules/${name}/LICENSE`, import.meta.url),
-          "utf8",
-        ),
-      });
-  },
-});
 // Every font package the app depends on.
 const FONTS = Object.keys(
   (
@@ -58,6 +42,109 @@ const FONTS = Object.keys(
     ) as { dependencies: Record<string, string> }
   ).dependencies,
 ).filter((name) => name.startsWith("@fontsource"));
+
+// Shipped without being a module of the code: a font with only its files
+// linked, and the build tools' own helpers.
+const ALSO_SHIPPED = [...FONTS, "vite", "rolldown"];
+
+// By hand, in notices/: what a package's own licence files leave out, such as
+// the notice of code copied into it.
+const addedTo = (name: string) => {
+  const file = join(
+    import.meta.dirname,
+    "notices",
+    `${name.replace("/", "-")}.txt`,
+  );
+  return existsSync(file) ? [readFileSync(file, "utf8")] : [];
+};
+
+const ENTITIES: Record<string, string> = {
+  "&": "&amp;",
+  "<": "&lt;",
+  ">": "&gt;",
+};
+const escaped = (text: string) =>
+  text.replace(/[&<>]/g, (sign) => ENTITIES[sign] ?? sign);
+
+const noticeOf = (folder: string) => {
+  const { name, version, license } = JSON.parse(
+    readFileSync(join(folder, "package.json"), "utf8"),
+  ) as { name: string; version: string; license: string };
+  const textsOf = (names: RegExp) =>
+    readdirSync(folder)
+      .filter((file) => names.test(file))
+      .sort()
+      .map((file) => {
+        const text = readFileSync(join(folder, file), "utf8");
+        // Vite's goes on with what its own tool is made of, which is not
+        // shipped.
+        return text.split("\n# Licenses of bundled dependencies")[0]?.trim();
+      })
+      .filter((text) => text !== undefined && text !== "");
+  // Not a NOTICE alone, nor a source file of a like name.
+  const licences = textsOf(/^(licen[cs]e|copying)(\.(md|txt))?$/i);
+  if (!licences.length) throw new Error(`${name} has no licence file.`);
+  const all = [
+    ...addedTo(name).map((text) => text.trim()),
+    ...licences,
+    ...textsOf(/^notice(\.(md|txt))?$/i),
+  ];
+  return `<section>
+<h2>${escaped(`${name} ${version} (${license})`)}</h2>
+<pre>${escaped(all.join("\n\n"))}</pre>
+</section>`;
+};
+
+// A page, so that a phone shows it at its own size. The "file" line is how the
+// service worker knows it from the app's page (sw/worker.js).
+const NOTICES = "licenses/packages.html";
+const noticesPage = (sections: string[]) => `<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="file" content="/${NOTICES}">
+<title>Software licences</title>
+<style>
+body { margin: 16px; font: 16px/1.5 system-ui, sans-serif; overflow-wrap: anywhere; }
+h1 { font-size: 1.4rem; }
+h2 { font-size: 1.1rem; margin-top: 2rem; }
+pre { font: inherit; white-space: pre-wrap; }
+</style>
+</head>
+<body>
+<h1>Software licences</h1>
+${sections.join("\n")}
+</body>
+</html>
+`;
+
+// The licences of the bundled packages ask for their notices with every copy.
+// Which packages those are is read from the build itself.
+const licenceNotices = (): Plugin => ({
+  name: "licence-notices",
+  generateBundle(_options, bundle) {
+    const folders = new Set(
+      ALSO_SHIPPED.map((name) =>
+        resolve(import.meta.dirname, "node_modules", name),
+      ).map(normalizePath),
+    );
+    for (const file of Object.values(bundle))
+      for (const id of file.type === "chunk" ? file.moduleIds : []) {
+        // The innermost package of the path.
+        const [, folder] =
+          /^(.*\/node_modules\/(?:@[^/]+\/)?[^/]+)\//.exec(id) ?? [];
+        if (folder) folders.add(folder);
+      }
+    this.emitFile({
+      type: "asset",
+      fileName: NOTICES,
+      // One for each name and version, however many copies are installed.
+      source: noticesPage([...new Set([...folders].map(noticeOf))].sort()),
+    });
+  },
+});
 
 // docs/contracts/content.md, Serving: the clips of assets/audio/ and the
 // pictures of assets/images/ are served by the app's own host, under /audio/ and
@@ -167,8 +254,7 @@ export default defineConfig(({ mode }) => {
   return {
     plugins: [
       react(),
-      licencesOf("font-licences", FONTS),
-      licencesOf("library-licences", ["hanzi-writer"]),
+      licenceNotices(),
       servedFiles("audio", ".mp4"),
       servedFiles("images", ".webp"),
       strokeData(),
