@@ -154,6 +154,33 @@ for (const width of [320, 390]) {
   });
 }
 
+// A row of three lines or more: the box around it grows, and the text does not
+// touch its edges.
+for (const width of [320, 390]) {
+  test(`the summary of a missed character at ${String(width)} px`, async ({
+    context,
+    page,
+  }) => {
+    await signedIn(context);
+    await page.setViewportSize({ width, height: 844 });
+    await practise(page, "八");
+    await write(page, "八");
+    await page.getByRole("button", { name: "Now from memory" }).click();
+    await page.getByRole("button", { name: "I don’t remember" }).click();
+    await page.getByRole("button", { name: "Finish session" }).click();
+    const row = page.getByRole("button", { name: /In Review mistakes/ });
+    const room = await row.evaluate((button) => {
+      const box = button.getBoundingClientRect();
+      const text = button.querySelector("span > span > span:nth-child(2)");
+      if (!text) throw new Error("no words");
+      const words = text.getBoundingClientRect();
+      return [words.top - box.top, box.bottom - words.bottom];
+    });
+    for (const side of room) expect(side).toBeGreaterThanOrEqual(10);
+    expect(await fits(page)).toBe(true);
+  });
+}
+
 // The redraw takes away the path a finger came down on, and its lift with it.
 test("a box resized under a finger still takes the next one", async ({
   context,
@@ -404,6 +431,22 @@ for (const width of [320, 390]) {
     expect(await fits(page)).toBe(true);
   });
 }
+
+// The comparison is taller than a phone: the way on stays in view.
+test("the button after comparing is on the screen of a phone", async ({
+  context,
+  page,
+}) => {
+  await signedIn(context);
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/writing/sentences");
+  await page.getByRole("textbox").fill("我们一起学习。");
+  await page
+    .getByRole("button", { name: "Compare with a model sentence" })
+    .click();
+  const next = page.getByRole("button", { name: /^(Next|Finish)$/ });
+  await expect(next).toBeInViewport({ ratio: 1 });
+});
 
 // A double press on the last button of a session, or of its end, does one thing.
 test("a double press on Finish stays, and on Back to Writing stops there", async ({

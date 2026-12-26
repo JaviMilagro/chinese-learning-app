@@ -45,6 +45,7 @@ const TYPES: Record<string, string> = {
   ".css": "text/css",
   ".woff2": "font/woff2",
   ".txt": "text/plain",
+  ".html": "text/html",
   ".mp4": "video/mp4",
 };
 
@@ -252,6 +253,18 @@ test("the build carries the strokes' licence, and says what was changed", () => 
   expect(notice).toContain("hanzi-writer-data 2.0.1");
   expect(notice).toContain("/licenses/strokes-ARPHICPL.txt");
   expect(notice).toMatch(/Changed on \d{4}-\d{2}-\d{2}: /);
+});
+
+test("the build carries the notices of the packages in its code", () => {
+  const notices = readFileSync(join(V1, "licenses/packages.html"), "utf8");
+  for (const name of [
+    "react",
+    "react-dom",
+    "@supabase/supabase-js",
+    "hanzi-writer",
+    "tslib",
+  ])
+    expect(notices).toMatch(new RegExp(`<h2>${name} \\d`));
 });
 
 test("a newer version waits, and an open tab keeps all its files", async () => {

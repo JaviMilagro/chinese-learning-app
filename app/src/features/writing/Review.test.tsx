@@ -132,3 +132,13 @@ test("the header leads to Writing", async () => {
   click("Back to Writing");
   expect(window.location.pathname).toBe("/writing");
 });
+
+test("the list says how a character leaves it, in Writing's own words", async () => {
+  store("八", "2026-03-02T00:00:00+00:00", { rating: "again" });
+  await open(2, "/writing/review");
+  expect(
+    await screen.findByText(
+      "Characters you missed return here until you write them cleanly from memory.",
+    ),
+  ).toBeVisible();
+});
