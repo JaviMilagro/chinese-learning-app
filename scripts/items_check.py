@@ -78,6 +78,8 @@ SKILLS = {
     2: ("reading", "pinyin", "grammar", "listening"),
     3: ("reading", "grammar", "listening", "chars"),
 }
+# the hub offers 20 questions of any one skill, and a second go should not repeat the first
+MIN_PER_SKILL = 25
 SECTIONS = {"L": "listening", "R": "reading", "W": "writing"}
 # a run of Chinese with its punctuation, and the pinyin in brackets that must follow it
 RUN = re.compile(f"{V.HAN.pattern}(?:{V.HAN.pattern}|[，。！？、…：；“”])*")
@@ -160,6 +162,10 @@ def _file(check: Checker, doc: Any, lv: int, length: str, item_at: str, stim_at:
         keys = [i["answer"]["correctKey"] for i in doc["items"] if i["options"]]
         most = max(Counter(keys).values(), default=0)
         check.need(len(keys) < 6 or most * 2 <= len(keys), "a letter is right too often: vary them")
+        for skill in SKILLS[lv]:
+            of_skill = sum(i["skill"] == skill for i in doc["items"])
+            said = f"{of_skill} {skill} questions: a level needs {MIN_PER_SKILL} of each skill"
+            check.need(of_skill >= MIN_PER_SKILL, said)
 
 
 def _question(item: Any, stimulus: Any) -> str:

@@ -297,7 +297,7 @@ A question has one of two layouts, one at a time, with no shared A–F bank: an 
 | `read_gap_choice` | reading or grammar | a sentence with `____`; three words | the answer is printed nowhere else; a measure-word question (reading) goes to Vocabulary |
 | `order_words` | grammar | `prompt.english` and `prompt.tiles` | tiles are shown in no right order; `answer.correctOrder`, and at most two more natural orders in `answer.otherOrders` |
 
-A word question names its card in `review.vocabWordId` and goes to Vocabulary; a gap, order, listening or passage question goes to Retest (§5.4). One letter is not the right one in more than half the questions of a file. That a wrong option is really wrong is judged by reading: the script checks only what the word cards can tell.
+A word question names its card in `review.vocabWordId` and goes to Vocabulary; a gap, order, listening or passage question goes to Retest (§5.4). One letter is not the right one in more than half the questions of a file. That a wrong option is really wrong is judged by reading: the script checks only what the word cards can tell. A level's file has at least 25 questions of each of its four skills.
 
 ---
 

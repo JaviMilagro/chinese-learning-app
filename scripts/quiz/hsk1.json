@@ -193,6 +193,518 @@
         ["一天", "yì tiān", "one day", "The recording says 两 (liǎng), two, not one."]
       ],
       "explanation": "两天 (liǎng tiān) means two days."
+    },
+    {
+      "id": "measure-cats", "type": "read_gap_choice", "skill": "reading",
+      "prompt": "我们:wǒmen 家:jiā 有:yǒu 两:liǎng ____ 猫:māo 。",
+      "options": [
+        ["只", "zhī", "counts small animals"],
+        ["本", "běn", "measure word for books", "本 (běn) counts books, not cats."],
+        ["件", "jiàn", "counts clothes and matters", "件 (jiàn) counts clothes and matters, not cats."]
+      ],
+      "explanation": "Cats and dogs are counted with 只 (zhī)."
+    },
+    {
+      "id": "measure-money", "type": "read_gap_choice", "skill": "reading",
+      "prompt": "这个:zhège 面包:miànbāo 三:sān ____ 钱:qián 。",
+      "options": [
+        ["块", "kuài", "yuan (spoken)"],
+        ["件", "jiàn", "counts clothes and matters", "件 (jiàn) counts clothes and matters, not money."],
+        ["只", "zhī", "counts small animals", "只 (zhī) counts animals, not money."]
+      ],
+      "explanation": "In speech, money is counted in 块 (kuài)."
+    },
+    {
+      "id": "measure-shop", "type": "read_gap_choice", "skill": "reading",
+      "prompt": "那:nà ____ 商店:shāngdiàn 很:hěn 大:dà 。",
+      "options": [
+        ["家", "jiā", "counts shops and companies"],
+        ["本", "běn", "measure word for books", "本 (běn) counts books, not shops."],
+        ["件", "jiàn", "counts clothes and matters", "件 (jiàn) counts clothes and matters, not shops."]
+      ],
+      "explanation": "Shops and restaurants are counted with 家 (jiā)."
+    },
+    {
+      "id": "text-evening", "type": "read_star_mcq",
+      "passage": "我:wǒ 爸爸:bàba 早上:zǎoshang 八:bā 点:diǎn 上班:shàngbān ， 晚上:wǎnshang 七:qī 点:diǎn 下班:xiàbān 。",
+      "prompt": "爸爸:bàba 晚上:wǎnshang 几:jǐ 点:diǎn 下班:xiàbān ？",
+      "options": [
+        ["七点", "qī diǎn", "seven o'clock"],
+        ["八点", "bā diǎn", "eight o'clock", "八点 (bā diǎn) is when he starts work, in the morning."],
+        ["九点", "jiǔ diǎn", "nine o'clock", "The text does not mention 九点 (jiǔ diǎn)."]
+      ],
+      "explanation": "晚上七点下班 (wǎnshang qī diǎn xiàbān): he finishes work at seven in the evening."
+    },
+    {
+      "id": "text-job", "type": "read_star_mcq",
+      "passage": "我:wǒ 有:yǒu 一:yí 个:gè 姐姐:jiějie 和:hé 两:liǎng 个:gè 弟弟:dìdi 。 姐姐:jiějie 是:shì 医生:yīshēng ， 弟弟:dìdi 是:shì 学生:xuéshēng 。",
+      "prompt": "姐姐:jiějie 做:zuò 什么:shénme 工作:gōngzuò ？",
+      "options": [
+        ["医生", "yīshēng", "doctor"],
+        ["学生", "xuéshēng", "student", "The brothers are each a 学生 (xuéshēng), not the sister."],
+        ["老师", "lǎoshī", "teacher", "The text does not mention a 老师 (lǎoshī)."]
+      ],
+      "explanation": "姐姐是医生 (jiějie shì yīshēng): the sister is a doctor."
+    },
+    {
+      "id": "text-apples", "type": "read_star_mcq",
+      "passage": "商店:shāngdiàn 里:li 的:de 苹果:píngguǒ 很:hěn 贵:guì ， 超市:chāoshì 的:de 很:hěn 便宜:piányi ， 我们:wǒmen 去:qù 超市:chāoshì 买:mǎi 吧:ba 。",
+      "prompt": "他们:tāmen 去:qù 哪儿:nǎr 买:mǎi 苹果:píngguǒ ？",
+      "options": [
+        ["超市", "chāoshì", "supermarket"],
+        ["商店", "shāngdiàn", "shop", "The apples in the 商店 (shāngdiàn) are expensive."],
+        ["学校", "xuéxiào", "school", "The text does not mention a 学校 (xuéxiào)."]
+      ],
+      "explanation": "超市的很便宜 (chāoshì de hěn piányi), so they buy the apples at the supermarket."
+    },
+    {
+      "id": "grammar-ma", "type": "read_gap_choice", "skill": "grammar", "grammarId": "G1-026",
+      "prompt": "这个:zhège 杯子:bēizi 是:shì 你:nǐ 的:de ____ ？",
+      "options": [
+        ["吗", "ma", "yes-or-no question particle"],
+        ["很", "hěn", "very", "很 (hěn) goes before a quality, not at the end."],
+        ["和", "hé", "and", "和 (hé) joins two things and cannot end a question."]
+      ],
+      "explanation": "吗 (ma) at the end makes a yes-or-no question."
+    },
+    {
+      "id": "grammar-ne", "type": "read_gap_choice", "skill": "grammar", "grammarId": "G1-026",
+      "prompt": "我:wǒ 很:hěn 好:hǎo ， 你:nǐ ____ ？",
+      "options": [
+        ["呢", "ne", "and what about …?"],
+        ["很", "hěn", "very", "很 (hěn) needs a quality after it."],
+        ["了", "le", "marks a change", "了 (le) does not ask the question back."]
+      ],
+      "explanation": "呢 (ne) asks the same question back."
+    },
+    {
+      "id": "grammar-bu", "type": "read_gap_choice", "skill": "grammar", "grammarId": "G1-020",
+      "prompt": "我:wǒ 明天:míngtiān ____ 能:néng 去:qù 学校:xuéxiào 。",
+      "options": [
+        ["不", "bù", "not"],
+        ["没", "méi", "did not", "没 (méi) denies what has happened, and 明天 (míngtiān) has not happened yet."],
+        ["很", "hěn", "very", "很 (hěn) does not go before 能去 (néng qù)."]
+      ],
+      "explanation": "Use 不 (bù) for what you will not do."
+    },
+    {
+      "id": "grammar-he", "type": "read_gap_choice", "skill": "grammar", "grammarId": "G1-023",
+      "prompt": "我:wǒ ____ 妹妹:mèimei 都:dōu 喜欢:xǐhuan 猫:māo 。",
+      "options": [
+        ["和", "hé", "and"],
+        ["很", "hěn", "very", "很 (hěn) cannot join two people."],
+        ["吗", "ma", "question particle", "吗 (ma) only ends a question."]
+      ],
+      "explanation": "和 (hé) joins two people or things."
+    },
+    {
+      "id": "grammar-dou", "type": "read_gap_choice", "skill": "grammar", "grammarId": "G1-016",
+      "prompt": "我们:wǒmen ____ 是:shì 中国人:Zhōngguórén 。",
+      "options": [
+        ["都", "dōu", "all"],
+        ["太", "tài", "too", "太 (tài) goes before a quality, not before 是 (shì)."],
+        ["在", "zài", "at", "在 (zài) takes a place after it."]
+      ],
+      "explanation": "都 (dōu) means all of them."
+    },
+    {
+      "id": "grammar-hen", "type": "read_gap_choice", "skill": "grammar", "grammarId": "G1-015",
+      "prompt": "今天:jīntiān 外边:wàibian ____ 冷:lěng 。",
+      "options": [
+        ["很", "hěn", "very"],
+        ["吗", "ma", "question particle", "吗 (ma) only ends a question."],
+        ["的", "de", "marks what belongs to someone", "的 (de) cannot link 外边 (wàibian) and 冷 (lěng) here."]
+      ],
+      "explanation": "An adjective like 冷 (lěng) usually takes 很 (hěn)."
+    },
+    {
+      "id": "grammar-tai", "type": "read_gap_choice", "skill": "grammar", "grammarId": "G1-015",
+      "prompt": "这:zhè 件:jiàn 衣服:yīfu ____ 贵:guì 了:le 。",
+      "options": [
+        ["太", "tài", "too"],
+        ["和", "hé", "and", "和 (hé) joins two things, not a thing and a quality."],
+        ["吧", "ba", "suggestion particle", "吧 (ba) comes at the end of a sentence."]
+      ],
+      "explanation": "太…了 (tài … le) means too."
+    },
+    {
+      "id": "grammar-ba", "type": "read_gap_choice", "skill": "grammar", "grammarId": "G1-026",
+      "prompt": "明天:míngtiān 你:nǐ 来:lái 我:wǒ 家:jiā ____ 。",
+      "options": [
+        ["吧", "ba", "suggestion particle"],
+        ["很", "hěn", "very", "很 (hěn) needs a quality after it."],
+        ["和", "hé", "and", "和 (hé) needs something after it."]
+      ],
+      "explanation": "吧 (ba) turns a sentence into a suggestion."
+    },
+    {
+      "id": "grammar-zai", "type": "read_gap_choice", "skill": "grammar", "grammarId": "G1-021",
+      "prompt": "我:wǒ 妈妈:māma ____ 医院:yīyuàn 工作:gōngzuò 。",
+      "options": [
+        ["在", "zài", "at"],
+        ["很", "hěn", "very", "很 (hěn) does not go before a place."],
+        ["吗", "ma", "question particle", "吗 (ma) only ends a question."]
+      ],
+      "explanation": "在 (zài) plus a place says where something is done."
+    },
+    {
+      "id": "grammar-you", "type": "read_gap_choice", "skill": "grammar", "grammarId": "G1-055",
+      "prompt": "桌子:zhuōzi 上:shang ____ 三:sān 个:gè 苹果:píngguǒ 。",
+      "options": [
+        ["有", "yǒu", "there is, there are"],
+        ["在", "zài", "at", "在 (zài) takes a place after it, not three apples."],
+        ["和", "hé", "and", "和 (hé) joins two things, and there is only one side here."]
+      ],
+      "explanation": "A place plus 有 (yǒu) says what is there."
+    },
+    {
+      "id": "grammar-le", "type": "read_gap_choice", "skill": "grammar", "grammarId": "G1-025",
+      "prompt": "昨天:zuótiān 我:wǒ 买:mǎi ____ 一:yì 本:běn 书:shū 。",
+      "options": [
+        ["了", "le", "marks what has happened"],
+        ["吗", "ma", "question particle", "吗 (ma) only ends a question."],
+        ["很", "hěn", "very", "很 (hěn) cannot follow 买 (mǎi)."]
+      ],
+      "explanation": "买了 (mǎi le): the buying is done."
+    },
+    {
+      "id": "grammar-ji", "type": "read_gap_choice", "skill": "grammar", "grammarId": "G1-008",
+      "prompt": "你:nǐ 家:jiā 有:yǒu ____ 口:kǒu 人:rén ？",
+      "options": [
+        ["几", "jǐ", "how many (a small number)"],
+        ["什么", "shénme", "what", "什么 (shénme) cannot go before 口 (kǒu)."],
+        ["哪", "nǎ", "which", "哪口 (nǎ kǒu) does not ask how many."]
+      ],
+      "explanation": "几 (jǐ) plus a measure word asks how many."
+    },
+    {
+      "id": "order-cats", "type": "order_words",
+      "english": "We have two cats at home.",
+      "tiles": "我家:wǒ_jiā 有:yǒu 两只猫:liǎng_zhī_māo",
+      "explanation": "Place or owner, then 有 (yǒu), then what there is."
+    },
+    {
+      "id": "order-seat", "type": "order_words",
+      "english": "Please go over there and sit for a moment.",
+      "tiles": "请:qǐng 到那边:dào_nàbiān 坐一下:zuò_yíxià",
+      "also": ["到那边 请 坐一下"],
+      "explanation": "请 (qǐng) comes first, then where to go, then what to do."
+    },
+    {
+      "id": "order-chair", "type": "order_words",
+      "english": "Your book is on the chair.",
+      "tiles": "你的书:nǐ_de_shū 在:zài 椅子上:yǐzi_shang",
+      "explanation": "The thing comes first, then 在 (zài) and the place."
+    },
+    {
+      "id": "order-getup", "type": "order_words",
+      "english": "I get up at seven in the morning.",
+      "tiles": "我早上:wǒ_zǎoshang 七点:qī_diǎn 起床:qǐchuáng",
+      "explanation": "The time comes before the verb."
+    },
+    {
+      "id": "order-hanyu", "type": "order_words",
+      "english": "He can speak a little Chinese.",
+      "tiles": "他:tā 会说:huì_shuō 一点儿汉语:yìdiǎnr_Hànyǔ",
+      "explanation": "会 (huì) comes before the verb, the amount before the thing."
+    },
+    {
+      "id": "order-noschool", "type": "order_words",
+      "english": "I did not go to school.",
+      "tiles": "我:wǒ 没有:méiyǒu 去学校:qù_xuéxiào",
+      "explanation": "没有 (méiyǒu) comes before the verb."
+    },
+    {
+      "id": "order-time", "type": "order_words",
+      "english": "It is now half past eight.",
+      "tiles": "现在:xiànzài 是:shì 八点半:bā_diǎn_bàn",
+      "explanation": "现在 (xiànzài) starts the sentence, the clock time ends it."
+    },
+    {
+      "id": "order-water", "type": "order_words",
+      "english": "Please give me a little water.",
+      "tiles": "请给我:qǐng_gěi_wǒ 一点儿:yìdiǎnr 水:shuǐ",
+      "explanation": "给 (gěi) takes the person first, then the thing."
+    },
+    {
+      "id": "order-clothes", "type": "order_words",
+      "english": "I want to buy new clothes.",
+      "tiles": "我:wǒ 想买:xiǎng_mǎi 新衣服:xīn_yīfu",
+      "also": ["新衣服 我 想买"],
+      "explanation": "想 (xiǎng) comes before the verb."
+    },
+    {
+      "id": "order-cook", "type": "order_words",
+      "english": "My younger sister can cook.",
+      "tiles": "我妹妹:wǒ_mèimei 会:huì 做饭:zuò_fàn",
+      "also": ["做饭 我妹妹 会"],
+      "explanation": "会 (huì) comes before the verb."
+    },
+    {
+      "id": "order-taxi", "type": "order_words",
+      "english": "We go to the hospital by taxi.",
+      "tiles": "我们:wǒmen 坐出租车:zuò_chūzūchē 去医院:qù_yīyuàn",
+      "also": ["我们 去医院 坐出租车"],
+      "explanation": "How you go comes before where you go."
+    },
+    {
+      "id": "order-lunch", "type": "order_words",
+      "english": "They have lunch at a restaurant.",
+      "tiles": "他们:tāmen 在饭店:zài_fàndiàn 吃午饭:chī_wǔfàn",
+      "also": ["在饭店 他们 吃午饭"],
+      "explanation": "The place usually comes before the verb."
+    },
+    {
+      "id": "reply-dish", "type": "listen_q_reply",
+      "audio": "这:zhè 是:shì 什么:shénme 菜:cài ？",
+      "options": [
+        ["这是饺子。", "Zhè shì jiǎozi.", "These are dumplings."],
+        ["这是我的书。", "Zhè shì wǒ de shū.", "This is my book.", "This does not answer the question: it is about a book, not a dish."],
+        ["在饭店。", "Zài fàndiàn.", "At a restaurant.", "This does not answer the question: it says where, not what."]
+      ],
+      "explanation": "什么菜 (shénme cài) asks which dish."
+    },
+    {
+      "id": "reply-come", "type": "listen_q_reply",
+      "audio": "你:nǐ 明天:míngtiān 能:néng 来:lái 吗:ma ？",
+      "options": [
+        ["能来，明天见！", "Néng lái, míngtiān jiàn!", "I can, see you tomorrow!"],
+        ["我叫大卫。", "Wǒ jiào Dàwèi.", "My name is David.", "This does not answer the question: it gives a name."],
+        ["三块钱。", "Sān kuài qián.", "Three yuan.", "This does not answer the question: it gives a price."]
+      ],
+      "explanation": "能来吗 (néng lái ma) asks whether you can come."
+    },
+    {
+      "id": "reply-dinner", "type": "listen_q_reply",
+      "audio": "你:nǐ 晚饭:wǎnfàn 想:xiǎng 吃:chī 什么:shénme ？",
+      "options": [
+        ["我想吃面条儿。", "Wǒ xiǎng chī miàntiáor.", "I would like noodles."],
+        ["晚上七点。", "Wǎnshang qī diǎn.", "Seven in the evening.", "This does not answer the question: it gives a time, not a food."],
+        ["在我家。", "Zài wǒ jiā.", "At my home.", "This does not answer the question: it says where, not what."]
+      ],
+      "explanation": "吃什么 (chī shénme) asks what to eat."
+    },
+    {
+      "id": "reply-home", "type": "listen_q_reply",
+      "audio": "你:nǐ 什么:shénme 时候:shíhou 回:huí 家:jiā ？",
+      "options": [
+        ["我六点回家。", "Wǒ liù diǎn huí jiā.", "I go home at six."],
+        ["我家在学校外边。", "Wǒ jiā zài xuéxiào wàibian.", "My home is outside the school.", "This does not answer the question: it says where the home is, not when."],
+        ["我家有四口人。", "Wǒ jiā yǒu sì kǒu rén.", "There are four people in my family.", "This does not answer the question: it says how many people."]
+      ],
+      "explanation": "什么时候 (shénme shíhou) asks when."
+    },
+    {
+      "id": "reply-children", "type": "listen_q_reply",
+      "audio": "你:nǐ 有:yǒu 几:jǐ 个:gè 孩子:háizi ？",
+      "options": [
+        ["两个。", "Liǎng gè.", "Two."],
+        ["七岁。", "Qī suì.", "Seven years old.", "This does not answer the question: it gives an age, not a number of children."],
+        ["很好。", "Hěn hǎo.", "Very well.", "This does not answer the question: it says how someone is."]
+      ],
+      "explanation": "几个 (jǐ gè) asks how many."
+    },
+    {
+      "id": "reply-teacher", "type": "listen_q_reply",
+      "audio": "谁:shéi 是:shì 你:nǐ 的:de 老师:lǎoshī ？",
+      "options": [
+        ["王老师。", "Wáng lǎoshī.", "Teacher Wang."],
+        ["在学校。", "Zài xuéxiào.", "At school.", "This does not answer the question: it says where, not who."],
+        ["八点上课。", "Bā diǎn shàngkè.", "Class is at eight.", "This does not answer the question: it gives a time, not a person."]
+      ],
+      "explanation": "谁 (shéi) asks who."
+    },
+    {
+      "id": "reply-date", "type": "listen_q_reply",
+      "audio": "今天:jīntiān 是:shì 几:jǐ 月:yuè 几:jǐ 号:hào ？",
+      "options": [
+        ["三月八号。", "Sānyuè bā hào.", "The eighth of March."],
+        ["现在三点。", "Xiànzài sān diǎn.", "It is three o'clock.", "This does not answer the question: it gives the time of day, not the date."],
+        ["我星期天休息。", "Wǒ xīngqītiān xiūxi.", "I rest on Sunday.", "This does not answer the question: it says when someone rests."]
+      ],
+      "explanation": "几月几号 (jǐ yuè jǐ hào) asks the date."
+    },
+    {
+      "id": "reply-name", "type": "listen_q_reply",
+      "audio": "你:nǐ 叫:jiào 什么:shénme 名字:míngzi ？",
+      "options": [
+        ["我叫大卫。", "Wǒ jiào Dàwèi.", "My name is David."],
+        ["我是中国人。", "Wǒ shì Zhōngguórén.", "I am Chinese.", "This does not answer the question: it gives a country, not a name."],
+        ["我很好。", "Wǒ hěn hǎo.", "I am well.", "This does not answer the question: it says how someone is."]
+      ],
+      "explanation": "叫什么名字 (jiào shénme míngzi) asks for a name."
+    },
+    {
+      "id": "reply-country", "type": "listen_q_reply",
+      "audio": "你:nǐ 是:shì 哪:nǎ 国:guó 人:rén ？",
+      "options": [
+        ["我是中国人。", "Wǒ shì Zhōngguórén.", "I am Chinese."],
+        ["我叫小明。", "Wǒ jiào Xiǎo Míng.", "My name is Xiaoming.", "This does not answer the question: it gives a name, not a country."],
+        ["我是学生。", "Wǒ shì xuéshēng.", "I am a student.", "This does not answer the question: it gives a job, not a country."]
+      ],
+      "explanation": "哪国人 (nǎ guó rén) asks which country someone is from."
+    },
+    {
+      "id": "reply-hospital", "type": "listen_q_reply",
+      "audio": "请问:qǐngwèn ， 医院:yīyuàn 在:zài 哪里:nǎlǐ ？",
+      "options": [
+        ["在学校后边。", "Zài xuéxiào hòubiān.", "Behind the school."],
+        ["八点半。", "Bā diǎn bàn.", "Half past eight.", "This does not answer the question: it gives a time, not a place."],
+        ["五块钱。", "Wǔ kuài qián.", "Five yuan.", "This does not answer the question: it gives a price, not a place."]
+      ],
+      "explanation": "在哪里 (zài nǎlǐ) asks where."
+    },
+    {
+      "id": "reply-age", "type": "listen_q_reply",
+      "audio": "你:nǐ 女儿:nǚ'ér 几:jǐ 岁:suì 了:le ？",
+      "options": [
+        ["她今年五岁。", "Tā jīnnián wǔ suì.", "She is five this year."],
+        ["她在家。", "Tā zài jiā.", "She is at home.", "This does not answer the question: it says where she is, not her age."],
+        ["她很好。", "Tā hěn hǎo.", "She is well.", "This does not answer the question: it says how she is, not her age."]
+      ],
+      "explanation": "几岁 (jǐ suì) asks a child's age."
+    },
+    {
+      "id": "reply-fruit", "type": "listen_q_reply",
+      "audio": "这里:zhèlǐ 的:de 水果:shuǐguǒ 贵:guì 吗:ma ？",
+      "options": [
+        ["不贵，很便宜。", "Bú guì, hěn piányi.", "No, it is cheap."],
+        ["我叫小明。", "Wǒ jiào Xiǎo Míng.", "My name is Xiaoming.", "This does not answer the question: it gives a name."],
+        ["现在两点。", "Xiànzài liǎng diǎn.", "It is two o'clock.", "This does not answer the question: it gives a time."]
+      ],
+      "explanation": "贵吗 (guì ma) asks whether it is expensive."
+    },
+    {
+      "id": "heard-job", "type": "listen_text_choice",
+      "audio": "我:wǒ 爸爸:bàba 是:shì 医生:yīshēng 。",
+      "prompt": "爸爸:bàba 做:zuò 什么:shénme 工作:gōngzuò ？",
+      "options": [
+        ["医生", "yīshēng", "doctor"],
+        ["老师", "lǎoshī", "teacher", "The recording says 医生 (yīshēng), a doctor."],
+        ["学生", "xuéshēng", "student", "The recording says 医生 (yīshēng), a doctor."]
+      ],
+      "explanation": "医生 (yīshēng) means doctor."
+    },
+    {
+      "id": "heard-apples", "type": "listen_text_choice",
+      "audio": "我:wǒ 吃:chī 了:le 两:liǎng 个:gè 苹果:píngguǒ 。",
+      "prompt": "吃:chī 了:le 几:jǐ 个:gè 苹果:píngguǒ ？",
+      "options": [
+        ["两个", "liǎng gè", "two"],
+        ["三个", "sān gè", "three", "The recording says 两 (liǎng), two."],
+        ["一个", "yí gè", "one", "The recording says 两 (liǎng), two."]
+      ],
+      "explanation": "两个 (liǎng gè) means two."
+    },
+    {
+      "id": "heard-sing", "type": "listen_text_choice",
+      "audio": "她:tā 很:hěn 喜欢:xǐhuan 唱:chàng 歌:gē 。",
+      "prompt": "她:tā 喜欢:xǐhuan 做:zuò 什么:shénme ？",
+      "options": [
+        ["唱歌", "chàng gē", "sing"],
+        ["看书", "kàn shū", "read", "The recording says 唱歌 (chàng gē), singing."],
+        ["做饭", "zuò fàn", "cook", "The recording says 唱歌 (chàng gē), singing."]
+      ],
+      "explanation": "唱歌 (chàng gē) means to sing."
+    },
+    {
+      "id": "heard-price", "type": "listen_text_choice",
+      "audio": "这:zhè 件:jiàn 衣服:yīfu 三百:sānbǎi 块:kuài 。",
+      "prompt": "这:zhè 件:jiàn 衣服:yīfu 多少:duōshao 钱:qián ？",
+      "options": [
+        ["三百块", "sānbǎi kuài", "three hundred yuan"],
+        ["三十块", "sānshí kuài", "thirty yuan", "The recording says 三百 (sānbǎi), three hundred."],
+        ["两百块", "liǎngbǎi kuài", "two hundred yuan", "The recording says 三百 (sānbǎi), three hundred."]
+      ],
+      "explanation": "三百块 (sānbǎi kuài) is three hundred yuan."
+    },
+    {
+      "id": "heard-meet", "type": "listen_text_choice",
+      "audio": "我们:wǒmen 明天:míngtiān 下午:xiàwǔ 三:sān 点:diǎn 见:jiàn 。",
+      "prompt": "他们:tāmen 什么:shénme 时候:shíhou 见:jiàn ？",
+      "options": [
+        ["明天下午三点", "míngtiān xiàwǔ sān diǎn", "tomorrow at 3 p.m."],
+        ["明天下午两点", "míngtiān xiàwǔ liǎng diǎn", "tomorrow at 2 p.m.", "The recording says 三点 (sān diǎn), three o'clock."],
+        ["今天下午三点", "jīntiān xiàwǔ sān diǎn", "today at 3 p.m.", "The recording says 明天 (míngtiān), tomorrow."]
+      ],
+      "explanation": "明天下午 (míngtiān xiàwǔ) means tomorrow afternoon."
+    },
+    {
+      "id": "heard-drive", "type": "listen_text_choice",
+      "audio": "我:wǒ 妈妈:māma 开车:kāichē 去:qù 上班:shàngbān 。",
+      "prompt": "妈妈:māma 怎么:zěnme 去:qù 上班:shàngbān ？",
+      "options": [
+        ["开车", "kāichē", "by driving"],
+        ["坐出租车", "zuò chūzūchē", "by taxi", "The recording says 开车 (kāichē): she drives."],
+        ["坐火车", "zuò huǒchē", "by train", "The recording says 开车 (kāichē): she drives."]
+      ],
+      "explanation": "开车 (kāichē) means to drive a car."
+    },
+    {
+      "id": "heard-shop", "type": "listen_text_choice",
+      "audio": "下午:xiàwǔ 我:wǒ 要:yào 去:qù 商店:shāngdiàn 。",
+      "prompt": "下午:xiàwǔ 要:yào 去:qù 哪儿:nǎr ？",
+      "options": [
+        ["商店", "shāngdiàn", "the shop"],
+        ["学校", "xuéxiào", "school", "The recording says 商店 (shāngdiàn), the shop."],
+        ["医院", "yīyuàn", "hospital", "The recording says 商店 (shāngdiàn), the shop."]
+      ],
+      "explanation": "商店 (shāngdiàn) means shop."
+    },
+    {
+      "id": "heard-egg", "type": "listen_text_choice",
+      "audio": "我:wǒ 早饭:zǎofàn 吃:chī 了:le 一:yí 个:gè 鸡蛋:jīdàn 。",
+      "prompt": "早饭:zǎofàn 吃:chī 了:le 什么:shénme ？",
+      "options": [
+        ["鸡蛋", "jīdàn", "an egg"],
+        ["面包", "miànbāo", "bread", "The recording says 鸡蛋 (jīdàn), an egg."],
+        ["米饭", "mǐfàn", "rice", "The recording says 鸡蛋 (jīdàn), an egg."]
+      ],
+      "explanation": "鸡蛋 (jīdàn) means egg."
+    },
+    {
+      "id": "heard-rain", "type": "listen_text_choice",
+      "audio": "今天:jīntiān 的:de 雨:yǔ 太:tài 大:dà 了:le ！",
+      "prompt": "今天:jīntiān 天气:tiānqì 怎么样:zěnmeyàng ？",
+      "options": [
+        ["下大雨", "xià dà yǔ", "it is raining hard"],
+        ["很热", "hěn rè", "it is hot", "The recording is about 雨 (yǔ), rain."],
+        ["下雪", "xià xuě", "it is snowing", "The recording says 雨 (yǔ), rain, not 雪 (xuě), snow."]
+      ],
+      "explanation": "雨太大了 (yǔ tài dà le): it is raining too hard."
+    },
+    {
+      "id": "heard-computer", "type": "listen_text_choice",
+      "audio": "我:wǒ 的:de 电脑:diànnǎo 在:zài 桌子:zhuōzi 上:shang 。",
+      "prompt": "电脑:diànnǎo 在:zài 哪儿:nǎr ？",
+      "options": [
+        ["桌子上", "zhuōzi shang", "on the table"],
+        ["椅子上", "yǐzi shang", "on the chair", "The recording says 桌子 (zhuōzi), the table."],
+        ["车上", "chē shang", "in the car", "The recording says 桌子 (zhuōzi), the table."]
+      ],
+      "explanation": "桌子上 (zhuōzi shang) means on the table."
+    },
+    {
+      "id": "heard-film", "type": "listen_text_choice",
+      "audio": "星期六:xīngqīliù 我们:wǒmen 去:qù 看:kàn 电影:diànyǐng 。",
+      "prompt": "他们:tāmen 什么:shénme 时候:shíhou 去:qù 看:kàn 电影:diànyǐng ？",
+      "options": [
+        ["星期六", "xīngqīliù", "on Saturday"],
+        ["星期天", "xīngqītiān", "on Sunday", "The recording says 星期六 (xīngqīliù), Saturday."],
+        ["星期五", "xīngqīwǔ", "on Friday", "The recording says 星期六 (xīngqīliù), Saturday."]
+      ],
+      "explanation": "星期六 (xīngqīliù) means Saturday."
+    },
+    {
+      "id": "heard-water", "type": "listen_text_choice",
+      "audio": "水:shuǐ 太:tài 热:rè 了:le ， 我:wǒ 不:bù 想:xiǎng 喝:hē 。",
+      "prompt": "水:shuǐ 怎么样:zěnmeyàng ？",
+      "options": [
+        ["太热了", "tài rè le", "too hot"],
+        ["太冷了", "tài lěng le", "too cold", "The recording says 热 (rè), hot."],
+        ["很好喝", "hěn hǎohē", "very nice to drink", "The speaker says 不想喝 (bù xiǎng hē): they do not want it."]
+      ],
+      "explanation": "太热了 (tài rè le) means too hot."
     }
   ]
 }
