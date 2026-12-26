@@ -55,7 +55,10 @@ test("mistakes are counted and lead to their session", async () => {
   store("爸", "2026-03-03T00:00:00+00:00");
   await open(2);
   expect(await screen.findByText("2 to review")).toBeVisible();
-  fireEvent.click(screen.getByRole("link", { name: /Review mistakes/ }));
+  const card = screen.getByRole("link", { name: /Review mistakes/ });
+  // Its icon and the arrow.
+  expect(card.querySelectorAll("svg")).toHaveLength(2);
+  fireEvent.click(card);
   expect(chars()).toBe("爱八");
 });
 
@@ -64,6 +67,9 @@ test("with no mistakes the card leads nowhere and says so", async () => {
   await ready();
   expect(screen.getByText("No mistakes to review")).toBeVisible();
   expect(screen.queryByRole("link", { name: /Review mistakes/ })).toBeNull();
+  // No way on, so no arrow: only its icon.
+  const card = screen.getByText("Review mistakes").closest("div");
+  expect(card?.querySelectorAll("svg")).toHaveLength(1);
 });
 
 test("picking a level changes the app's level and the pool", async () => {

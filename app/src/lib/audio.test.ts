@@ -162,7 +162,11 @@ test("the speed changes as the clip plays, and stays when it goes on", async () 
 test("a clip that could not be played is nowhere, and is not resumed", async () => {
   const { result } = renderHook(useAudio);
   await act(() => result.current.play("a.mp3", { from: 3 }));
+  expect(result.current.broken).toBe(false);
+  const other = renderHook(useAudio);
   media.fail();
+  expect(result.current.broken).toBe(true);
+  expect(other.result.current.broken).toBe(false);
   expect(result.current.state).toBe("idle");
   expect(result.current.position).toBe(0);
   media.play.mockClear();

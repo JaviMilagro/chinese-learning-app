@@ -5,8 +5,9 @@ import { useCallback } from "react";
 import { useNavigate, useSearchParams } from "react-router";
 import { useLatestResult, useRetest } from "../../data/functions";
 import { count, plural } from "../../lib/format";
+import type { QuizFile } from "../../lib/content-types";
 import { byId } from "../../lib/levels";
-import { scoreTone, toneVariables } from "../../lib/theme";
+import { scoreTone } from "../../lib/theme";
 import { Button } from "../../ui/Button";
 import { CardLink } from "../../ui/CardLink";
 import { Replay } from "../../ui/Replay";
@@ -14,10 +15,16 @@ import { useLoaded, WhenRead } from "../../ui/WhenRead";
 import { Target } from "./icons";
 import styles from "./hub.module.css";
 import { pickedSize, pickedSkills, SIZES, skillLabel, skillsIn } from "./picks";
-import { quizOfLevel, type QuizFile } from "./quizFile";
+import { quizOfLevel } from "./quizFile";
+import { waiting } from "./retest";
 import { percent } from "./score";
 
-type Change = (name: string, value: string | null) => void;
+// Changes one pick in the address, from what the address holds by then: a
+// second tap can come before the screen is drawn again.
+type Change = (
+  name: string,
+  pick: (asked: string | null) => string | null,
+) => void;
 
 function Setup({
   level,
@@ -49,7 +56,7 @@ function Setup({
               className={styles.choice}
               aria-pressed={n === size}
               onClick={() => {
-                change("n", String(n));
+                change("n", () => String(n));
               }}
             >
               {n}
@@ -58,7 +65,14 @@ function Setup({
         </div>
       </div>
       <div className={styles.group}>
-        <h3 id="skills">Skills</h3>
+        <div className={styles.label}>
+          <h3 id="skills">Skills</h3>
+          <span className={styles.quiet}>
+            {skills.length === offered.length
+              ? `All ${String(offered.length)} selected`
+              : `${String(skills.length)} of ${String(offered.length)} selected`}
+          </span>
+        </div>
         <div role="group" aria-labelledby="skills" className={styles.skills}>
           {offered.map((skill) => {
             const on = skills.includes(skill);
@@ -69,14 +83,15 @@ function Setup({
                 className={styles.choice}
                 aria-pressed={on}
                 onClick={() => {
-                  // The last one stays ticked.
-                  if (on && skills.length === 1) return;
-                  change(
-                    "skills",
-                    offered
-                      .filter((s) => (s === skill ? !on : skills.includes(s)))
-                      .join(","),
-                  );
+                  change("skills", (asked) => {
+                    const ticked = pickedSkills(asked, offered);
+                    const was = ticked.includes(skill);
+                    // The last one stays ticked.
+                    if (was && ticked.length === 1) return asked;
+                    return offered
+                      .filter((s) => (s === skill ? !was : ticked.includes(s)))
+                      .join(",");
+                  });
                 }}
               >
                 {skillLabel(skill, level)}
@@ -98,11 +113,13 @@ function Setup({
         onClick={(clicks) => {
           // A second click would open the quiz twice.
           if (clicks > 1) return;
+          // As picked by now, though the screen may not show it yet.
+          const picked = new URLSearchParams(window.location.search);
           void navigate(
             `/test/quiz?${new URLSearchParams({
               level: String(level),
-              n: String(size),
-              skills: skills.join(","),
+              n: String(pickedSize(picked.get("n"))),
+              skills: pickedSkills(picked.get("skills"), offered).join(","),
             }).toString()}`,
           );
         }}
@@ -117,35 +134,31 @@ function Setup({
 function Earlier({ level, quiz }: { level: number; quiz: QuizFile }) {
   const retests = useRetest();
   const last = useLatestResult("quiz", level);
-  // A missed mock question, or one since taken out, has no quiz screen.
-  const waiting = (retests ?? []).filter(
-    (retest) =>
-      retest.level === level &&
-      quiz.items.some((item) => item.itemId === retest.itemId),
+  const listed = waiting(
+    (retests ?? []).filter((retest) => retest.level === level),
+    quiz,
   ).length;
   const label = byId(level).label;
   const score = last && percent(last.correctItems, last.totalItems);
   return (
     <>
-      {waiting > 0 && (
+      {listed > 0 && (
         <CardLink
           to={`/test/retest?level=${String(level)}`}
           icon={<Replay />}
           title="Retest missed"
-          text={plural(waiting, `missed ${label} question`)}
+          text={plural(listed, `missed ${label} question`)}
         />
       )}
       {last && (
         <CardLink
           to={`/test/quiz/results?level=${String(level)}`}
-          icon={
-            <span
-              className={styles.score}
-              style={toneVariables(scoreTone(Number(score), byId(level).exam))}
-            >
-              {score}%
-            </span>
-          }
+          icon={<span className={styles.score}>{score}%</span>}
+          tone={{
+            ...scoreTone(Number(score), byId(level).exam),
+            // The tile has no border to colour.
+            border: "transparent",
+          }}
           title={`Last ${label} quiz`}
           text={`${String(last.correctItems)} of ${String(last.totalItems)} right`}
         />

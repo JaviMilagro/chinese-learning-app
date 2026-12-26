@@ -1,12 +1,7 @@
 // The Quick Quiz questions. Each level is a file of its own, read when it is
 // first asked for and stored by the build, so it opens offline.
 
-import type { MockStimulus, TestItem } from "../../lib/content-types";
-
-export interface QuizFile {
-  stimuli: MockStimulus[];
-  items: TestItem[];
-}
+import type { QuizFile } from "../../lib/content-types";
 
 const FILES = import.meta.glob<QuizFile>(
   "../../../../data/content/quiz/hsk*.json",
@@ -19,3 +14,7 @@ export async function quizOfLevel(level: number): Promise<QuizFile | null> {
   const file = Object.entries(FILES).find(([path]) => path.endsWith(name));
   return file ? file[1]() : null;
 }
+
+// The one place a question is looked up by its id: a mock's are added here.
+export const questionById = (quiz: QuizFile, id: string) =>
+  quiz.items.find((item) => item.itemId === id);

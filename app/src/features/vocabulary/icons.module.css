@@ -2,3 +2,7 @@
   margin-left: 6px;
   vertical-align: -3px;
 }
+
+.quiz {
+  composes: lineIcon from "../../ui/shared.module.css";
+}

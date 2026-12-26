@@ -266,6 +266,9 @@ span.badge {
 
 .listCard {
   composes: card;
+}
+
+section.listCard {
   gap: 8px;
 }
 

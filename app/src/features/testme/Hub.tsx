@@ -32,8 +32,13 @@ export function Hub({ tabs: { Mock, Speaking } }: { tabs: Tabs }) {
   const level = profile?.hskLevel;
   const highest = profile?.highestUnlockedLevel;
   // In place, so that Back leaves the hub.
-  const change = (name: string, value: string | null) => {
-    const next = new URLSearchParams(params);
+  const change = (
+    name: string,
+    pick: (asked: string | null) => string | null,
+  ) => {
+    // Not `params`, which is as old as the last drawing of the screen.
+    const next = new URLSearchParams(window.location.search);
+    const value = pick(next.get(name));
     if (value === null) next.delete(name);
     else next.set(name, value);
     setParams(next, { replace: true });
@@ -56,7 +61,7 @@ export function Hub({ tabs: { Mock, Speaking } }: { tabs: Tabs }) {
               onChange={(next) => {
                 say(null);
                 // Another level starts with every skill (docs/test-me.md §4.1).
-                change("skills", null);
+                change("skills", () => null);
                 void setLevel(next);
               }}
               onLocked={(locked) => {
@@ -74,7 +79,7 @@ export function Hub({ tabs: { Mock, Speaking } }: { tabs: Tabs }) {
           tabs={TABS}
           value={tab}
           onChange={(next) => {
-            change("tab", next === "quiz" ? null : next);
+            change("tab", () => (next === "quiz" ? null : next));
           }}
         >
           {tab === "quiz" ? (
