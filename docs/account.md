@@ -59,7 +59,7 @@ All reads and writes go through Supabase Auth and Supabase Postgres with Row-Lev
   - `supabase.auth.signInWithOAuth({ provider: 'google', options: { redirectTo } })`
   - `supabase.auth.signInWithOtp({ email, options: { emailRedirectTo } })`
 - **Reads on callback:**
-  - `auth.users` session (`id`, `user_metadata.full_name` / `given_name`, `app_metadata.provider`)
+  - `auth.users` session (`id`, `user_metadata.full_name` / `given_name`, and the access token's `amr`)
   - `profiles` row (`onboarded`, `display_name`, `hsk_level`) to route to `Main.dc.html` (`onboarded = true`) or `Onboarding.dc.html` (`onboarded = false` or row missing).
 - **Email & identity linking:** The user's email stays inside Supabase Auth (`auth.users`) and is **never** copied into `profiles`. Signing in via Google and via email magic link with the same verified email resolves to **one account** (Supabase automatic identity linking on verified email). Email validation relies on native `<input type="email">` and Supabase Auth errors (no ad-hoc string parser).
 
@@ -78,7 +78,7 @@ All reads and writes go through Supabase Auth and Supabase Postgres with Row-Lev
 ### 3.4 `Profile.dc.html`
 - **Reads:**
   - `profiles`: `display_name`, `hsk_level` (`1..7`), `highest_unlocked_level` (`1..7`), `created_at`.
-  - Auth session metadata: `app_metadata.provider` (`google` or `email`) for the subtle *"Signed in with Google"* / *"Signed in with email link"* caption (no unnecessary PII displayed).
+  - How this session signed in, `google` or `email` (`useAuthUser()`: `google` when the access token's `amr` holds `oauth`; `app_metadata.provider` names the account's first provider and is not used), for the subtle *"Signed in with Google"* / *"Signed in with email link"* caption (no unnecessary PII displayed).
   - `test_results`: most recent (and best) `mode = 'mock'` row at `level = profiles.highest_unlocked_level`, graded by that row's own `level` with per-section estimated scores (`listening`, `reading`, `writing`, plus `translation` & `speaking` at HSK 7–9, each `0–100` computed as `round(100 × correct / items in section)` per `docs/hsk-exam-format.md` §12.3 rule 7), total (`/200` at HSK 1, `/300` at HSK 2–6, or band at HSK 7–9), `passed`, and `created_at`. The headline score and pass-line bar appear on the Level card, labelled **"Estimated"** once next to the score (no `"CTI"` jargon in learner UI). Section scores use `theme.scoreTone(pct, passPct)` and the gap label uses `theme.resultTone(exam, total)` on the exact total, the same as Test Me: at or above the line green `#1F7A55`, below it orange `#A8451B`, neutral when the level has no pass line (HSK 7–9). The per-section boxes, vocabulary count, and next-level unlock box sit inside the collapsed **View breakdown** disclosure (`aria-expanded`).
   - `review_items` aggregate: count of words started (`kind = 'word'`, `level <= profiles.hsk_level`, `started_at` set), the same `mastered + learning` count as Vocabulary's progress bar, out of the number of word cards up to `hsk_level` (300 / 497 / 993), shown inside **View breakdown**.
 - **Writes:**

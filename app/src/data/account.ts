@@ -1,7 +1,8 @@
 // Signing in and out, and what the server refused. Features call these and
 // never Supabase itself.
 
-import { useMemo, useSyncExternalStore } from "react";
+import { useMemo, useState, useSyncExternalStore } from "react";
+import { isVisible } from "../lib/profile";
 import {
   currentClient,
   currentLearner,
@@ -11,7 +12,7 @@ import {
   subscribeView,
 } from "./learner";
 import { bearer } from "./remote";
-import type { QueuedFn } from "./rows";
+import { PROFILE_COLUMNS, type ProfileRow, type QueuedFn } from "./rows";
 import { storedSession, storedUserId, tokenFor } from "./supabase";
 
 // Onboarding and sign-in links are not queued, so a request that hangs is given
@@ -30,22 +31,30 @@ export async function signInWithGoogle(): Promise<void> {
   if (error) throw error;
 }
 
-// What became of a request for a link, for the screen to word.
-export async function sendSignInLink(
-  email: string,
-): Promise<"sent" | "too-many" | "bad-address" | "failed"> {
+// Gives up on a request that hangs, for what cannot be cancelled.
+async function within<T>(request: Promise<T>): Promise<T> {
   let timer: ReturnType<typeof setTimeout> | undefined;
   const tooLong = new Promise<never>((_, reject) => {
     timer = setTimeout(reject, TIMEOUT_MS, new Error("no answer"));
   });
   try {
-    const { error } = await Promise.race([
+    return await Promise.race([request, tooLong]);
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+// What became of a request for a link, for the screen to word.
+export async function sendSignInLink(
+  email: string,
+): Promise<"sent" | "too-many" | "bad-address" | "failed"> {
+  try {
+    const { error } = await within(
       currentClient().auth.signInWithOtp({
         email,
         options: { emailRedirectTo: returnTo() },
       }),
-      tooLong,
-    ]);
+    );
     if (!error) return "sent";
     if (error.status === 429) return "too-many";
     return error.code === "email_address_invalid" ||
@@ -54,9 +63,110 @@ export async function sendSignInLink(
       : "failed";
   } catch {
     return "failed";
-  } finally {
-    clearTimeout(timer);
   }
+}
+
+// The first of these words that shows something.
+const firstVisible = (value: unknown, split: RegExp | null) => {
+  if (typeof value !== "string") return "";
+  const words = split ? value.trim().split(split) : [value.trim()];
+  return words.find(isVisible) ?? "";
+};
+
+// How the session began (its token's `amr`), which app_metadata.provider does
+// not tell: that names the account's first provider, and stays "google" when
+// the learner of a linked account comes by email link.
+function byGoogle(token = "") {
+  try {
+    const payload = token.split(".")[1] ?? "";
+    const { amr } = JSON.parse(
+      atob(payload.replaceAll("-", "+").replaceAll("_", "/")),
+    ) as { amr?: { method: string }[] };
+    return amr?.some(({ method }) => method === "oauth");
+  } catch {
+    return false;
+  }
+}
+
+function authUser() {
+  const session = storedSession();
+  const { given_name, full_name } = session?.user?.user_metadata ?? {};
+  return {
+    // Supabase's Google sign-in gives the full name only; an email link none.
+    givenName: firstVisible(given_name, null) || firstVisible(full_name, /\s+/),
+    method: byGoogle(session?.access_token)
+      ? ("google" as const)
+      : ("email" as const),
+  };
+}
+
+// The signed-in user as sign-in knows them, also offline (docs/account.md §3.2
+// and §3.4): a first name to suggest, or "", and how they signed in this time.
+export function useAuthUser() {
+  const [user] = useState(authUser);
+  return user;
+}
+
+// What a write to the learner's own rows needs, for the writes that are not
+// queued.
+async function connected() {
+  const client = currentClient();
+  const userId = currentUserId();
+  const learner = await currentLearner();
+  // An expired session is renewed first, which takes long with no connection.
+  const token = userId === null ? null : await within(tokenFor(client, userId));
+  if (userId === null || token === null)
+    throw new Error(
+      userId !== null && storedUserId() === userId
+        ? "no connection"
+        : "nobody is signed in",
+    );
+  return { client, userId, learner, as: bearer(token) };
+}
+
+const limit = () => AbortSignal.timeout(TIMEOUT_MS);
+
+// Creates the profile row, or renames it: the client may write nothing else.
+// Answers the row as the server then holds it.
+async function writeName(
+  { client, userId, as }: Awaited<ReturnType<typeof connected>>,
+  name: string,
+): Promise<ProfileRow> {
+  const rename = async () => {
+    const { data } = await client
+      .from("profiles")
+      .update({ display_name: name })
+      .eq("id", userId)
+      .select(PROFILE_COLUMNS)
+      .setHeader(...as)
+      .abortSignal(limit())
+      .overrideTypes<ProfileRow[], { merge: false }>()
+      .throwOnError();
+    return data[0];
+  };
+  const renamed = await rename();
+  if (renamed) return renamed;
+  const created = await client
+    .from("profiles")
+    .insert({ id: userId, display_name: name })
+    .select(PROFILE_COLUMNS)
+    .setHeader(...as)
+    .abortSignal(limit())
+    .overrideTypes<ProfileRow[], { merge: false }>();
+  // Made a moment ago by another call: rename that one.
+  const row =
+    created.error?.code === "23505" ? await rename() : created.data?.[0];
+  if (created.error && !row) throw created.error;
+  if (!row) throw new Error("the name was not stored");
+  return row;
+}
+
+// Stores a name that `validateDisplayName` (lib/profile) gave, and shows it. It
+// needs a connection and is not queued; it throws when the name was not stored,
+// and is safe to try again.
+export async function saveName(name: string): Promise<void> {
+  const to = await connected();
+  await to.learner.keep(await writeName(to, name));
 }
 
 // Stores the name and the first level (supabase/migrations/0001_init.sql). It needs a
@@ -66,53 +176,43 @@ export async function completeOnboarding(
   name: string,
   level: number,
 ): Promise<void> {
-  const client = currentClient();
-  const userId = currentUserId();
-  const learner = await currentLearner();
-  const token = userId === null ? null : await tokenFor(client, userId);
-  if (token === null) throw new Error("nobody is signed in");
-  const as = bearer(token);
-  const limit = () => AbortSignal.timeout(TIMEOUT_MS);
-  const profiles = () => client.from("profiles");
+  const to = await connected();
+  const { client, userId, learner, as } = to;
+  const read = async () => {
+    const { data } = await client
+      .from("profiles")
+      .select(PROFILE_COLUMNS)
+      .eq("id", userId)
+      .setHeader(...as)
+      .abortSignal(limit())
+      // The learner is waiting: say at once that it failed.
+      .retry(false)
+      .overrideTypes<ProfileRow[], { merge: false }>()
+      .throwOnError();
+    return data[0];
+  };
 
   // A screen left open may not know that it was done on another device. The
   // name stored then is not to be overwritten.
-  const stored = await profiles()
-    .select("onboarded")
-    .eq("id", userId)
-    .setHeader(...as)
-    .abortSignal(limit())
-    // The learner is waiting: say at once that it failed.
-    .retry(false)
-    .throwOnError();
-  if (stored.data[0]?.onboarded === true) {
-    await learner.reread();
-    return;
-  }
+  const stored = await read();
+  if (stored?.onboarded) return learner.keep(stored);
 
-  const renamed = await profiles()
-    .update({ display_name: name })
-    .eq("id", userId)
-    .select("id")
-    .setHeader(...as)
-    .abortSignal(limit())
-    .throwOnError();
-  if (renamed.data.length === 0) {
-    const created = await profiles()
-      .insert({ id: userId, display_name: name })
-      .select("id")
-      .setHeader(...as)
-      .abortSignal(limit())
-      .throwOnError();
-    if (created.data.length !== 1) throw new Error("the name was not stored");
-  }
+  const named = await writeName(to, name);
   const { error } = await client
     .rpc("complete_onboarding", { p_level: level })
     .setHeader(...as)
     .abortSignal(limit());
+  if (!error)
+    return learner.keep({
+      ...named,
+      hsk_level: level,
+      highest_unlocked_level: level,
+      onboarded: true,
+    });
   // Done before, on another device or in a try whose answer was lost.
-  if (error && !error.message.startsWith("already_onboarded")) throw error;
-  await learner.reread();
+  if (!error.message.startsWith("already_onboarded")) throw error;
+  const done = await read();
+  if (done) await learner.keep(done);
 }
 
 // docs/account.md, edge cases: why a link or Google sent the learner back

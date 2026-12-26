@@ -4,6 +4,8 @@ export const MAX_NAME_LENGTH = 40;
 const VISIBLE =
   /[^\p{White_Space}\p{Cc}\p{Cf}\p{Default_Ignorable_Code_Point}]/u;
 
+export const isVisible = (text: string) => VISIBLE.test(text);
+
 // docs/account.md, Onboarding and Profile: trimmed, 1–40 characters, at least one
 // of them visible, and no control characters. Returns the name to store, or null. Characters are counted as the database's char_length
 // counts them: by code point.

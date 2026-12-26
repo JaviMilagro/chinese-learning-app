@@ -144,6 +144,10 @@ export async function openOutbox(userId: string, send: Send) {
         .getAll(null, count) as IDBRequest<T[]>,
     );
 
+  // How often a profile was kept outside the lock: a read that began before the
+  // last one is older than it, and must not be put over it.
+  let kept = 0;
+
   const put = (transaction: IDBTransaction, { profile, rows }: Stored) => {
     if (profile !== undefined)
       transaction.objectStore("profile").put(profile, "me");
@@ -358,7 +362,9 @@ export async function openOutbox(userId: string, send: Send) {
       await navigator.locks.request(name, async () => {
         // Closed while waiting for the lock: `bounded` would not be aborted.
         if (closed()) return;
-        const fresh = await bounded(read);
+        const before = kept;
+        const { profile, rows } = await bounded(read);
+        const fresh = kept === before ? { profile, rows } : { rows };
         const transaction = database.transaction(
           ["rows", "profile"],
           "readwrite",
@@ -368,6 +374,19 @@ export async function openOutbox(userId: string, send: Send) {
         await committed(transaction);
         changed();
       });
+    },
+    // A profile the server has just answered with, kept at once: waiting for the
+    // lock would wait for whatever is being sent. Nothing is kept before the
+    // first read, which brings it with the rows.
+    async keep(profile: object): Promise<void> {
+      const transaction = database.transaction("profile", "readwrite");
+      const store = transaction.objectStore("profile");
+      if ((await result(store.get("me"))) !== undefined) {
+        kept++;
+        store.put(profile, "me");
+      }
+      await committed(transaction);
+      changed();
     },
     refused: () => all<Refused>("refused"),
     // The learner has seen the report.
