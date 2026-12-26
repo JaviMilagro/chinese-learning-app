@@ -1,6 +1,6 @@
 // The shared components in their states, at /showcase.html on the development
 // server: Vocabulary, ?writing, ?parts, ?dialogs, ?long and ?parts-long for the
-// longest texts, ?fill, and ?looks=writing, vocabulary, listening, testme or
+// longest texts, ?fill, ?onboarding, and ?looks=writing, vocabulary, listening, testme or
 // account for the looks in each section's colours.
 
 import { StrictMode, useState, type ReactNode } from "react";
@@ -558,6 +558,13 @@ function Looks({ section }: { section: Section }) {
   );
 }
 
+// The one backdrop that no other page draws.
+const Onboarding = () => (
+  <SectionBackground section="account" art="onboarding">
+    <Button>Start learning</Button>
+  </SectionBackground>
+);
+
 // Tabs whose panel takes the rest of a phone's screen, with a foot.
 function Fill() {
   const [tab, setTab] = useState<(typeof TABS)[number]["id"]>("today");
@@ -596,6 +603,7 @@ const PAGES: Record<string, () => ReactNode> = {
   "?parts-long": () => <Parts long />,
   "?dialogs": Dialogs,
   "?fill": Fill,
+  "?onboarding": Onboarding,
   "?looks=writing": () => <Looks section="writing" />,
   "?looks=vocabulary": () => <Looks section="vocabulary" />,
   "?looks=listening": () => <Looks section="listening" />,
