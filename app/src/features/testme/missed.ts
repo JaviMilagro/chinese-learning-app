@@ -7,6 +7,7 @@ import {
   saveWords,
   useRetest,
   useReviewItems,
+  useUserId,
 } from "../../data/functions";
 import { characters } from "../../lib/characters";
 import type { TestItem } from "../../lib/content-types";
@@ -29,7 +30,8 @@ export function useCardLevels(highest: number) {
 }
 
 // Words tapped and not yet in the learner's lists: they show as saved at once,
-// on every screen, and are saved even if the screen has gone.
+// on every screen, and are saved even if the screen has gone. Each is kept under
+// the learner who tapped it, so another one does not see it.
 let sending: ReadonlySet<string> = new Set();
 const listeners = new Set<() => void>();
 const subscribe = (listener: () => void) => {
@@ -51,14 +53,17 @@ export function useRouting() {
   const chars = useReviewItems("character");
   const retests = useRetest();
   const pending = useSyncExternalStore(subscribe, () => sending);
+  const user = useUserId();
+  const mine = (itemId: string) => `${user ?? ""} ${itemId}`;
   const saved = (rows: typeof words, key: string) =>
     rows?.some((row) => row.itemKey === key && row.savedAt !== null) ?? false;
 
   const sent = ({ itemId, review }: TestItem) => {
     if (review.destination === "vocabulary") {
-      if (!saved(words, review.vocabWordId ?? "")) return pending.has(itemId);
+      if (!saved(words, review.vocabWordId ?? ""))
+        return pending.has(mine(itemId));
       // It is there, so the list speaks for it from now on.
-      (sending as Set<string>).delete(itemId);
+      (sending as Set<string>).delete(mine(itemId));
       return true;
     }
     if (review.destination === "writing")
@@ -70,7 +75,7 @@ export function useRouting() {
     const to = (destination: TestItem["review"]["destination"]) =>
       items.filter((item) => item.review.destination === destination);
     const vocabulary = to("vocabulary");
-    const ids = vocabulary.map((item) => item.itemId);
+    const ids = vocabulary.map((item) => mine(item.itemId));
     mark(ids, true);
     await addToRetest(to("retest").map((item) => item.itemId));
     await saveCharacters(
