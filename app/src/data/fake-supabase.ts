@@ -12,15 +12,25 @@ import {
   type ReviewRow,
   type UpdateRow,
 } from "./rows";
+import type { ResultRow, RetestRow } from "./results";
 import { SESSION_KEY, type Client } from "./supabase";
 
 const encode = (value: object) =>
   Buffer.from(JSON.stringify(value)).toString("base64url");
 
+// What Supabase keeps about an account and writes into every session of it:
+// how it signed in, and what the provider told (user_metadata).
+const methods = new Map<string, string>();
+const metadata = new Map<string, Record<string, unknown>>();
+
 const tokenOf = (userId: string) =>
   [
     encode({ alg: "HS256", typ: "JWT" }),
-    encode({ sub: userId, exp: Math.floor(Date.now() / 1000) + 3600 }),
+    encode({
+      sub: userId,
+      exp: Math.floor(Date.now() / 1000) + 3600,
+      amr: [{ method: methods.get(userId) ?? "magiclink" }],
+    }),
     "c2lnbmF0dXJl",
   ].join(".");
 
@@ -32,12 +42,18 @@ const subject = (request: Request) => {
   return (JSON.parse(json || "{}") as { sub?: string }).sub ?? "";
 };
 
+const userOf = (userId: string) => ({
+  id: userId,
+  aud: "authenticated",
+  user_metadata: metadata.get(userId) ?? {},
+});
+
 const session = (userId: string) => ({
   access_token: tokenOf(userId),
   refresh_token: `refresh:${userId}`,
   expires_in: 3600,
   token_type: "bearer",
-  user: { id: userId, aud: "authenticated" },
+  user: userOf(userId),
 });
 
 // What the device keeps once the access token has run out.
@@ -50,15 +66,20 @@ export function expireSession(userId: string) {
       expires_at: Math.floor(Date.now() / 1000) - 60,
       expires_in: 3600,
       token_type: "bearer",
-      user: { id: userId, aud: "authenticated" },
+      user: userOf(userId),
     }),
   );
 }
 
-export async function signIn(client: Client, userId: string) {
+export async function signIn(
+  client: Client,
+  userId: string,
+  method: "oauth" | "magiclink" = "magiclink",
+) {
+  methods.set(userId, method);
   const { error } = await client.auth.setSession({
     access_token: tokenOf(userId),
-    refresh_token: "refresh",
+    refresh_token: `refresh:${userId}`,
   });
   if (error) throw new Error(error.message);
 }
@@ -74,6 +95,10 @@ interface Call {
 export function fakeSupabase() {
   const profiles = new Map<string, ProfileRow>();
   const items = new Map<string, Map<string, ReviewRow>>();
+  const retests = new Map<string, Map<string, RetestRow>>();
+  const results = new Map<string, Map<string, ResultRow>>();
+  methods.clear();
+  metadata.clear();
   const calls: Call[] = [];
   // Sign-in links asked for, with the address each brings the learner back to.
   const emails: {
@@ -102,11 +127,20 @@ export function fakeSupabase() {
     linkHeld: null as Promise<void> | null,
   };
 
-  const itemsOf = (userId: string) => {
-    const found = items.get(userId) ?? new Map<string, ReviewRow>();
-    items.set(userId, found);
+  const ownIn = <T>(table: Map<string, Map<string, T>>, userId: string) => {
+    const found = table.get(userId) ?? new Map<string, T>();
+    table.set(userId, found);
     return found;
   };
+  const itemsOf = (userId: string) => ownIn(items, userId);
+  const retestsOf = (userId: string) => ownIn(retests, userId);
+  const resultsOf = (userId: string) => ownIn(results, userId);
+  // When the database stores a row, one a minute, so that order is told.
+  let minute = 0;
+  const now = () =>
+    new Date(Date.UTC(2026, 2, 1, 0, minute++))
+      .toISOString()
+      .replace(".000Z", "+00:00");
   const blank: ReviewRow = {
     kind: "word",
     item_key: "",
@@ -253,7 +287,8 @@ export function fakeSupabase() {
       ...old,
       display_name: name,
     });
-    return Response.json([{ id: userId }], {
+    // The row, as a select of its columns gives it.
+    return Response.json([profiles.get(userId)], {
       status: method === "POST" ? 201 : 200,
     });
   };
@@ -265,6 +300,102 @@ export function fakeSupabase() {
     if (fn === "put_reviews")
       return putReviews(userId, args.p_items as UpdateRow[]);
     return saveItems(userId, args);
+  };
+
+  // retest_items and test_results. An insert of a row that is there stops,
+  // unless it asks to leave that row alone. All of one request get one time.
+  const insert = <T>(
+    table: Map<string, T>,
+    rows: T[],
+    keyIn: (row: T) => string,
+    ignore: boolean,
+  ) => {
+    const added: T[] = [];
+    for (const row of rows) {
+      const key = keyIn(row);
+      if (table.has(key)) {
+        if (ignore) continue;
+        return failure("23505", "duplicate key value", 409);
+      }
+      table.set(key, row);
+      added.push(row);
+    }
+    return Response.json(added, { status: 201 });
+  };
+
+  const KEYS: Record<string, string> = {
+    retest_items: "user_id,item_id",
+    test_results: "id",
+  };
+  const UUID = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
+  const levelOk = (level: number) => level >= 1 && level <= 7;
+  const bytes = (value: unknown) =>
+    Buffer.byteLength(JSON.stringify(value ?? null));
+
+  const writeRows = (
+    userId: string,
+    request: Request,
+    url: URL,
+    body: unknown,
+  ) => {
+    const table = url.pathname.split("/").pop() ?? "";
+    const ignore = !!request.headers
+      .get("prefer")
+      ?.includes("resolution=ignore-duplicates");
+    // A delete has no body.
+    const rows = (body === null ? [] : [body].flat()) as Record<
+      string,
+      unknown
+    >[];
+    if (rows.some((row) => "user_id" in row && row.user_id !== userId))
+      return failure("42501", "row-level security", 403);
+    if (table === "retest_items" && request.method === "DELETE") {
+      const id = url.searchParams.get("item_id")?.replace(/^eq\./, "") ?? "";
+      const own = url.searchParams.get("user_id") === `eq.${userId}`;
+      const had = own && retestsOf(userId).delete(id);
+      return Response.json(had ? [{ item_id: id }] : []);
+    }
+    if (request.method !== "POST") return failure("42501", "not allowed", 403);
+    // The database has no constraint to go by for any other columns.
+    const target = url.searchParams.get("on_conflict");
+    if (target !== null && target !== KEYS[table])
+      return failure("42P10", "no unique constraint matches ON CONFLICT");
+    if (table === "retest_items") {
+      const made = rows as unknown as RetestRow[];
+      const long = (id: string) => id.length < 1 || id.length > 100;
+      if (made.some((r) => long(r.item_id) || !levelOk(r.level)))
+        return failure("23514", "violates check constraint");
+      const added_at = now();
+      return insert(
+        retestsOf(userId),
+        made.map((row) => ({ ...row, added_at })),
+        (row) => row.item_id,
+        ignore,
+      );
+    }
+    // The client writes quiz results only.
+    if (rows.some((row) => row.mode !== "quiz"))
+      return failure("42501", "row-level security", 403);
+    const made = rows as unknown as ResultRow[];
+    if (made.some((r) => !UUID.test(r.id)))
+      return failure("22P02", "invalid input syntax for type uuid");
+    const broken = (r: ResultRow) =>
+      !levelOk(r.level) ||
+      r.total_items < 1 ||
+      r.correct_items < 0 ||
+      r.correct_items > r.total_items ||
+      !r.skills ||
+      bytes(r.missed) > 100_000 ||
+      bytes(r.skills) > 500 ||
+      bytes(r.asked) > 100_000;
+    if (made.some(broken)) return failure("23514", "violates check constraint");
+    const created_at = now();
+    return insert(
+      resultsOf(userId),
+      made.map((row) => ({ ...row, created_at })),
+      (row) => row.id,
+      ignore,
+    );
   };
 
   const select = (userId: string, url: URL) => {
@@ -280,6 +411,31 @@ export function fakeSupabase() {
       return wanted("id")?.includes(userId) && profile ? [profile] : [];
     }
     if (!wanted("user_id")?.includes(userId)) return [];
+    const from = Number(url.searchParams.get("offset") ?? 0);
+    const size = Number(url.searchParams.get("limit") ?? 1000);
+    const page = <T>(all: T[]) => all.slice(from, from + Math.min(size, 1000));
+    // In the order asked for, and in no other.
+    const ordered = <T>(all: T[]) => {
+      const by = url.searchParams.get("order")?.split(",") ?? [];
+      return all.sort((a, b) => {
+        for (const term of by) {
+          const [column, way] = term.split(".") as [keyof T, string];
+          const found = String(a[column]).localeCompare(String(b[column]));
+          if (found) return way === "desc" ? -found : found;
+        }
+        return 0;
+      });
+    };
+    if (url.pathname.endsWith("/retest_items"))
+      return page(ordered([...retestsOf(userId).values()]));
+    if (url.pathname.endsWith("/test_results"))
+      return page(
+        ordered(
+          [...resultsOf(userId).values()].filter((r) =>
+            wanted("mode")?.includes(r.mode),
+          ),
+        ),
+      );
     const kinds = wanted("kind");
     const keys = wanted("item_key");
     const found = [...itemsOf(userId).values()]
@@ -288,9 +444,7 @@ export function fakeSupabase() {
       .sort((a, b) =>
         `${a.kind} ${a.item_key}`.localeCompare(`${b.kind} ${b.item_key}`),
       );
-    const from = Number(url.searchParams.get("offset") ?? 0);
-    const size = Number(url.searchParams.get("limit") ?? 1000);
-    return found.slice(from, from + Math.min(size, 1000));
+    return page(found);
   };
 
   const answer = async (request: Request): Promise<Response> => {
@@ -355,8 +509,7 @@ export function fakeSupabase() {
       scopes.push(url.searchParams.get("scope"));
       return new Response(null, { status: 204 });
     }
-    if (url.pathname === "/auth/v1/user")
-      return Response.json({ id: userId, aud: "authenticated" });
+    if (url.pathname === "/auth/v1/user") return Response.json(userOf(userId));
     const text = await request.text();
     const body = JSON.parse(text || "null") as Record<string, unknown>;
     calls.push({
@@ -367,6 +520,11 @@ export function fakeSupabase() {
     });
     const fn = url.pathname.split("/rpc/")[1];
     if (fn) return rpc(userId, fn, body);
+    if (
+      request.method !== "GET" &&
+      /\/(retest_items|test_results)$/.test(url.pathname)
+    )
+      return writeRows(userId, request, url, body);
     // A table the client may not write, answered as if it could.
     if (request.method !== "GET" && !url.pathname.endsWith("/profiles"))
       return Response.json([]);
@@ -385,5 +543,16 @@ export function fakeSupabase() {
     answer(new Request(input, init)),
   );
 
-  return { profiles, items: itemsOf, calls, emails, ended, scopes, state };
+  return {
+    profiles,
+    items: itemsOf,
+    retests: retestsOf,
+    results: resultsOf,
+    metadata,
+    calls,
+    emails,
+    ended,
+    scopes,
+    state,
+  };
 }

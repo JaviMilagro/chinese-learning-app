@@ -20,7 +20,7 @@ The database (`supabase/migrations/`) has one row set per learner:
 
 - `profiles`: display name, current level, highest unlocked level. From Google we store the name only; the email stays in Supabase Auth for login.
 - `review_items`: one row per word, character or clip, with the state from `docs/srs.md` and where it came from (`level`, `saved_from_talk`, `saved_from_test`).
-- `test_results` and `writing_submissions`: quiz and mock scores, and the mock answers the AI marks.
+- `test_results` and `writing_submissions`: quiz and mock scores, and the mock answers the AI marks. A quiz result keeps the ids of the questions it asked.
 - `retest_items`: Test Me's own list of missed questions. It is not scheduled.
 - `talk_sessions`: conversation transcript and feedback, deleted after 7 days.
 - `ai_usage`: what each learner used today of the paid services.

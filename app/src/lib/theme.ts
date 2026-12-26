@@ -16,6 +16,12 @@ export const colors = {
   brand: "#5B4FD9",
   // The practice grid behind Writing's character.
   grid: "#C9653F",
+  // The writing box: its green lines, which also flash the stroke to make, and
+  // the pink outline that is traced.
+  guide: "#2FA36B",
+  outline: "#F4C3C0",
+  // The outline for a learner who asks for more contrast: 3:1 on white.
+  outlineStrong: "#D9706C",
 } as const;
 
 // docs/agent-brief.md: each section keeps the colour of its Home tile, with a
@@ -50,6 +56,14 @@ export const sections = {
     action: "#B5481B",
     text: "#A8451B",
     gradient: ["#FFF2EA", "#FFD9C6"],
+    angle: "160deg",
+  },
+  // Account keeps Home's purple on the plain page: its "gradient" is one colour.
+  account: {
+    accent: "#6A5AE0",
+    action: colors.brand,
+    text: colors.brand,
+    gradient: [colors.page, colors.page],
     angle: "160deg",
   },
 } as const;
@@ -120,6 +134,8 @@ export function writeTheme(root: HTMLElement): void {
     "--danger-pale": colors.dangerPale,
     "--danger-pale-text": red.text,
     "--grid": colors.grid,
+    "--guide": colors.guide,
+    "--outline-strong": colors.outlineStrong,
     "--radius-small": radius.small,
     "--radius-control": radius.control,
     "--radius-medium": radius.medium,
@@ -140,7 +156,7 @@ export interface Tone {
 }
 
 // The green of what is done or passed, on a bar.
-const DONE = "#2FA36B";
+const DONE = colors.guide;
 
 const red = { background: "#FBE5E3", border: "#F0B9B5", text: "#9E252C" };
 const amber = { background: "#FFF3DF", border: "#F0CE91", text: "#8A4C08" };

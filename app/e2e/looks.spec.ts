@@ -3,7 +3,13 @@
 
 import { expect, test, type Page } from "@playwright/test";
 
-const SECTIONS = ["writing", "vocabulary", "listening", "testme"] as const;
+const SECTIONS = [
+  "writing",
+  "vocabulary",
+  "listening",
+  "testme",
+  "account",
+] as const;
 
 async function open(page: Page, query: string) {
   await page.goto(`/showcase.html${query}`);
@@ -396,4 +402,115 @@ test("tabs and the level picker are as drawn", async ({ page }) => {
     "box-shadow",
     /0px 2px 8px/,
   );
+});
+
+// Where each backdrop of design/*.dc.html stands and how large it is, as the
+// stylesheet places it: right, bottom or top and left, width and height.
+const BACKDROPS = [
+  [
+    "?looks=listening",
+    "svg[data-rings]",
+    {
+      "pointer-events": "none",
+      right: "-90px",
+      bottom: "-70px",
+      width: "300px",
+      height: "300px",
+    },
+  ],
+  [
+    "?looks=listening",
+    "span[lang=zh-CN]",
+    {
+      right: "-34px",
+      bottom: "-24px",
+      width: "220px",
+      "font-size": "200px",
+      opacity: "0.14",
+    },
+  ],
+  [
+    "?looks=testme",
+    "svg[data-rings]",
+    {
+      "pointer-events": "none",
+      right: "-80px",
+      bottom: "-56px",
+      width: "260px",
+      height: "260px",
+    },
+  ],
+  [
+    "?looks=account",
+    "svg[data-rings]",
+    {
+      "pointer-events": "none",
+      right: "-96px",
+      top: "-64px",
+      width: "320px",
+      height: "320px",
+    },
+  ],
+  [
+    "?looks=account",
+    "span[lang=zh-CN]",
+    { left: "-34px", bottom: "-26px", "font-size": "240px", opacity: "0.07" },
+  ],
+  [
+    "?onboarding",
+    "svg[data-rings]",
+    {
+      "pointer-events": "none",
+      right: "-90px",
+      bottom: "-60px",
+      width: "280px",
+      height: "280px",
+    },
+  ],
+] as const;
+
+test("each backdrop stands where it is drawn, and forced colours hide it", async ({
+  page,
+}) => {
+  for (const [query, selector, styles] of BACKDROPS) {
+    await page.emulateMedia({ forcedColors: "none" });
+    await open(page, query);
+    const drawn = page.locator(`${selector}[aria-hidden=true]`);
+    for (const [name, value] of Object.entries(styles))
+      await expect(drawn, `${query} ${selector}`).toHaveCSS(name, value);
+    await page.emulateMedia({ forcedColors: "active" });
+    await expect(drawn).toBeHidden();
+  }
+});
+
+test("Test Me's target holds light, and the hub marks its middle", async ({
+  page,
+}) => {
+  await open(page, "?looks=testme");
+  // The card at 32%, and the accent at 35%.
+  await expect(page.locator("svg[data-rings] circle").nth(2)).toHaveCSS(
+    "fill",
+    "color(srgb 1 1 1 / 0.32)",
+  );
+  await expect(page.locator("circle[data-dot]")).toHaveCSS(
+    "fill",
+    /^color\(srgb 0\.878\d* 0\.478\d* 0\.294\d* \/ 0\.35\)$/,
+  );
+});
+
+test("学 is drawn in the brush font", async ({ page }) => {
+  await open(page, "?looks=account");
+  const session = await page.context().newCDPSession(page);
+  await session.send("DOM.enable");
+  await session.send("CSS.enable");
+  const { root } = await session.send("DOM.getDocument", { depth: -1 });
+  const { nodeId } = await session.send("DOM.querySelector", {
+    nodeId: root.nodeId,
+    selector: "span[lang=zh-CN]",
+  });
+  const fonts = async () =>
+    (await session.send("CSS.getPlatformFontsForNode", { nodeId })).fonts.map(
+      (font) => font.familyName,
+    );
+  await expect.poll(fonts).toEqual(["Ma Shan Zheng"]);
 });

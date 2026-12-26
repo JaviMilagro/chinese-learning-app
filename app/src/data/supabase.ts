@@ -9,6 +9,14 @@ export const SESSION_KEY = "chinese-learning-app.auth";
 // many rows they stored.
 const VOID = ["set_level", "complete_onboarding"];
 
+// The writes made straight to a table, each with the statuses of its answer.
+// All of them ask for their rows.
+const TABLE_WRITES: Record<string, Record<string, number[] | undefined>> = {
+  "/rest/v1/profiles": { PATCH: [200], POST: [201] },
+  "/rest/v1/retest_items": { POST: [200, 201], DELETE: [200] },
+  "/rest/v1/test_results": { POST: [200, 201] },
+};
+
 // Whether this is an answer the database really gives to this request.
 function isOurAnswer(
   path: string,
@@ -18,13 +26,10 @@ function isOurAnswer(
 ) {
   const fn = path.split("/rest/v1/rpc/")[1];
   if (fn === undefined) {
-    // A list of rows. The name is the one table write, and it asks for its row.
+    // A list of rows, read or written.
     const given =
-      method === "GET" ||
-      (path === "/rest/v1/profiles" &&
-        ((method === "PATCH" && status === 200) ||
-          (method === "POST" && status === 201)));
-    return given && body.startsWith("[");
+      method === "GET" || TABLE_WRITES[path]?.[method]?.includes(status);
+    return given === true && body.startsWith("[");
   }
   return VOID.includes(fn)
     ? status === 204
@@ -52,7 +57,13 @@ async function checkedFetch(
     : response;
 }
 
-// Read by their full names: the build then holds these two and no other.
+// The backend's address, without a slash at its end. Undefined while there is
+// none: no server is deployed.
+export const apiUrl = () =>
+  (import.meta.env.VITE_API_URL as string | undefined)?.replace(/\/$/, "") ||
+  undefined;
+
+// Read by their full names: the build then holds these and no other.
 const settings = () => ({
   url: import.meta.env.VITE_SUPABASE_URL as string | undefined,
   key: import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY as string | undefined,
@@ -76,6 +87,10 @@ export function settingProblems(): string[] {
   else if (!isServerAddress(url))
     problems.push("VITE_SUPABASE_URL is not an https address without a path");
   if (!key) problems.push("VITE_SUPABASE_PUBLISHABLE_KEY is missing");
+  const api = apiUrl();
+  // Exactly the origin: each route's path is put straight after it.
+  if (api && !(isServerAddress(api) && new URL(api).origin === api))
+    problems.push("VITE_API_URL is not an https origin such as https://<host>");
   return problems;
 }
 
@@ -115,7 +130,7 @@ export function storedSession() {
   try {
     return JSON.parse(localStorage.getItem(SESSION_KEY) ?? "null") as {
       access_token?: string;
-      user?: { id?: string };
+      user?: { id?: string; user_metadata?: Record<string, unknown> };
     } | null;
   } catch {
     return null;

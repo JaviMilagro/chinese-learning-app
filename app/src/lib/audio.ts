@@ -1,5 +1,6 @@
 import {
   useCallback,
+  useEffect,
   useId,
   useLayoutEffect,
   useRef,
@@ -66,9 +67,16 @@ export function onClipUnavailableOffline(listener: () => void): () => void {
   };
 }
 
+// A clip that was not to be had. Also for one whose file broke after play() had
+// answered "played", which its caller tells here.
+export function tellIfOffline() {
+  if (!navigator.onLine) for (const listener of unavailable) listener();
+}
+
 // "blocked": the browser refused to start sound without a tap. "failed": the file
 // is missing or cannot be played, for example when it is not cached offline.
-// "cancelled": stop, another clip or leaving the screen got there first.
+// "cancelled": stop, another clip or leaving the screen got there first, or
+// resume() had nothing to go on with.
 export type PlayResult = "played" | "blocked" | "failed" | "cancelled";
 
 const REFUSALS: Partial<Record<string, PlayResult>> = {
@@ -80,7 +88,8 @@ const REFUSALS: Partial<Record<string, PlayResult>> = {
 // useAudio() that started the current clip, and "claim" says that it changed.
 let element: HTMLAudioElement | undefined;
 let owner: string | null = null;
-const EVENTS = ["play", "pause", "ended", "error", "claim"];
+let asked = "";
+const EVENTS = ["play", "pause", "ended", "error", "claim", "timeupdate"];
 
 function player(): HTMLAudioElement {
   element ??= new Audio();
@@ -95,43 +104,115 @@ function subscribe(listener: () => void): () => void {
   };
 }
 
-// `playing` is true while this hook's own clip plays.
-export function useAudio() {
+// A second of a clip the element can be given: it throws on what is no number.
+const within = (second: number) =>
+  Number.isFinite(second) ? Math.max(0, second) : 0;
+
+function setSpeed(audio: HTMLAudioElement, rate: number) {
+  // The default too: loading a clip puts the speed back to it.
+  audio.defaultPlaybackRate = rate;
+  audio.playbackRate = rate;
+}
+
+async function start(audio: HTMLAudioElement): Promise<PlayResult> {
+  try {
+    await audio.play();
+    return "played";
+  } catch (error) {
+    audio.dispatchEvent(new Event("claim"));
+    // play() rejects with a DOMException only.
+    const result = REFUSALS[(error as DOMException).name] ?? "failed";
+    if (result === "failed") tellIfOffline();
+    return result;
+  }
+}
+
+// Where this hook's own clip is. "idle": it has none, because it has not played
+// one, another took its place, the file could not be played or the screen shows
+// another by now.
+export type AudioState = "idle" | "playing" | "paused" | "ended";
+
+// `shown`: the address of the clip the screen is about, where that can change
+// under the hook. What it played of another is then no longer its own. Only for
+// a hook that plays that one address, spelled as play() gets it: any other
+// sounds but reads as "idle".
+export function useAudio(shown?: string) {
   const id = useId();
-  const playing = useSyncExternalStore(subscribe, () => {
+  const own = useCallback(
+    () => owner === id && (shown === undefined || shown === asked),
+    [id, shown],
+  );
+  const state = useSyncExternalStore(subscribe, (): AudioState => {
     const audio = player();
-    return owner === id && !audio.paused && !audio.ended && !audio.error;
+    if (!own() || audio.error) return "idle";
+    if (audio.ended) return "ended";
+    return audio.paused ? "paused" : "playing";
   });
+  // Seconds into the clip, told a few times a second while it plays.
+  const position = useSyncExternalStore(subscribe, () =>
+    own() && !player().error ? player().currentTime : 0,
+  );
+  // Whether the file of this hook's clip broke, at its start or half way.
+  const broken = useSyncExternalStore(
+    subscribe,
+    () => own() && player().error !== null,
+  );
+  // Nor does the old one sound on.
+  useEffect(() => {
+    if (owner === id && !own()) player().pause();
+  }, [id, own]);
   const mounted = useRef(true);
 
+  // `from`: the second of the clip to start at.
   const play = useCallback(
-    async (src: string, { rate = 1 } = {}): Promise<PlayResult> => {
-      if (!mounted.current) return "cancelled";
+    (src: string, { rate = 1, from = 0 } = {}): Promise<PlayResult> => {
+      if (!mounted.current) return Promise.resolve("cancelled");
       const audio = player();
       owner = id;
+      asked = src;
       audio.src = src;
-      audio.defaultPlaybackRate = rate;
-      audio.playbackRate = rate;
+      // Set before the file has arrived, it is where the clip will start.
+      audio.currentTime = within(from);
+      setSpeed(audio, rate);
       audio.preservesPitch = true;
       audio.dispatchEvent(new Event("claim"));
-      try {
-        await audio.play();
-        return "played";
-      } catch (error) {
-        audio.dispatchEvent(new Event("claim"));
-        // play() rejects with a DOMException only.
-        const result = REFUSALS[(error as DOMException).name] ?? "failed";
-        if (result === "failed" && !navigator.onLine)
-          for (const listener of unavailable) listener();
-        return result;
-      }
+      return start(audio);
     },
     [id],
   );
 
+  // A pause: resume() goes on from there.
   const stop = useCallback(() => {
     if (owner === id) player().pause();
   }, [id]);
+
+  // Goes on from where a paused clip is. There is nothing to go on with once it
+  // has ended or failed: "cancelled".
+  const resume = useCallback((): Promise<PlayResult> => {
+    const audio = player();
+    if (!mounted.current || !own() || audio.ended || audio.error)
+      return Promise.resolve("cancelled");
+    return start(audio);
+  }, [own]);
+
+  // Moves this hook's clip to a second of it, without playing or pausing.
+  const seek = useCallback(
+    (second: number) => {
+      const audio = player();
+      if (!own() || audio.error) return;
+      audio.currentTime = within(second);
+      audio.dispatchEvent(new Event("claim"));
+    },
+    [own],
+  );
+
+  // The speed of this hook's clip, changed as it plays.
+  const setRate = useCallback(
+    (rate: number) => {
+      if (owner === id) setSpeed(player(), rate);
+    },
+    [id],
+  );
 
   // A layout effect, so that it is in place before a child's effect calls play.
   useLayoutEffect(() => {
@@ -142,5 +223,15 @@ export function useAudio() {
     };
   }, [stop]);
 
-  return { playing, play, stop };
+  return {
+    playing: state === "playing",
+    state,
+    broken,
+    position,
+    play,
+    stop,
+    resume,
+    seek,
+    setRate,
+  };
 }

@@ -92,6 +92,8 @@ Quick Quiz prepares learners for the exact exam parts of their level using a mix
 | **HSK 6** | L1–L3, R1–R3, W1–W2 | News/talk/interview 4-option MCQ (`HSK 6 · Listening 1–3`); 4-option cloze (`HSK 6 · Reading 1`); 6-sentence passage insertion (`HSK 6 · Reading 2`); long passage MCQ (`HSK 6 · Reading 3`); practical / argument writing (`HSK 6 · Writing 1–2`) | **Faulty-sentence spotting (`找病句`)**; **sentence-insertion (`选句填空`)**; quasi-affix & idiom nuance drills; timed read-then-summarize (`缩写`) practice |
 | **HSK 7–9** | L1–L3, R1–R3, W1–W2, T1–T2, S1–S3 | True/False/Not-Mentioned `√×〇` (`HSK 7–9 · Listening 1`); ≤10字 short typed answers (`HSK 7–9 · Reading 3`); A–E ordering (`HSK 7–9 · Reading 2`); chart & ≥600字 essay (`HSK 7–9 · Writing 1–2`); written/oral translation (`HSK 7–9 · Translation 1–2`) | Discourse-marker & multi-layer clause cloze; detecting logical/language flaws in formal passages; chart/data-to-summary writing; **short Chinese-translation drills** (written & sight) |
 
+Quick Quiz has these drills as the types of §5.6: word and meaning both ways, pinyin of a printed or heard word, a gap with three words (classifiers and grammar), and word order.
+
 ### 3.2 HSK Mock Question Types (Real Exam)
 
 | # | Question Type | Type Key | Levels & Parts Using It | Answering Mechanism | Prototype Screen |
@@ -223,9 +225,9 @@ For Reading shared passages (`kind: "reading_passage"`), `passage` holds `{ hanz
     "minChars": null
   },
   "options": [
-    { "key": "A", "word": "还是", "pinyin": "háishi", "meaning": "or (choice questions)" },
+    { "key": "A", "word": "还是", "pinyin": "háishi", "meaning": "or (choice questions)", "why": "还是 (háishi) asks a choice and cannot join a statement." },
     { "key": "B", "word": "或者", "pinyin": "huòzhě", "meaning": "or (statements)" },
-    { "key": "C", "word": "所以", "pinyin": "suǒyǐ", "meaning": "so, therefore" }
+    { "key": "C", "word": "所以", "pinyin": "suǒyǐ", "meaning": "so, therefore", "why": "所以 (suǒyǐ) gives a result, not another choice." }
   ],
   "answer": {
     "correctKey": "B",
@@ -245,12 +247,13 @@ For Reading shared passages (`kind: "reading_passage"`), `passage` holds `{ hanz
 ```
 
 - **`skill` (quiz items only):** the Quick Quiz skill the question practises (§4.1): `reading`, `pinyin`, `grammar` or `listening` at HSK 1–2; `reading`, `grammar`, `listening` or `chars` at HSK 3.
-- **Gap:** a sentence with a gap (`write_char_pinyin`, `read_word_bank`, `read_connector_gap`) has exactly one, written `____` (four underscores). The answer is printed nowhere else in the sentence.
+- **Gap:** a sentence with a gap (`write_char_pinyin`, `read_word_bank`, `read_connector_gap`, `read_gap_choice`) has exactly one, written `____` (four underscores). The answer is printed nowhere else in the sentence.
 - **`showPinyin` enum:** `"all"` (HSK 1–2 text items), `"gap_only"` (HSK 3 W1), `"none"` (all picture-only items, HSK 3 L/R/W2, HSK 4–9).
 - **`audio` (optional):** an item's own recording, shaped like a stimulus's `audio`: its dialogue in listening picture matching (`listen_pic_match`, over the shared picture bank), or its spoken question after the stimulus (`listen_text_choice`, §9.3). A `listen_text_choice` item has none when the stimulus recording holds the question (`问：…`). No other type has it.
 - **`review.transcriptPinyin`:** when the question shares the recording with the dialogue, it may leave out the question after `问：`.
 - **`answer.strokeDataRef`:** the target character itself in `write_char_pinyin`, naming its strokes; `null` otherwise.
-- **`type`:** the keys of §3.2 and `read_connector_gap`. The types of the other workbook drills (§3.1) come with their rules.
+- **`type`:** the keys of §3.2, `read_connector_gap` and the Quick Quiz types of §5.6. The types of the other workbook drills (§3.1) come with their rules.
+- **`options[].why` (quiz items only):** one English sentence on why this wrong option is wrong, with pinyin beside any Chinese, shown after answering. Every wrong option of a quiz item has one; a right option and a mock item have none.
 
 ### 5.3 Grammar-Point Mastery Tracking (T2)
 
@@ -280,6 +283,23 @@ Before any Quick Quiz or HSK Mock item for level `N` (`1..7`) is accepted into t
 3. **Handwriting gate (character items):** For any `write_char_pinyin`, `看拼音写汉字`, or character-writing item at level `N`, look up the target character in `characters.json` and require `handwriteLevel !== null && handwriteLevel <= N` (e.g. `重` and `净` both have `handwriteLevel: 3`).
 4. **Grammar ID integrity:** If `grammarId` is non-null, verify it exists in `grammar.json` and has `grammar.level <= N`.
 5. **Pinyin check on explanations:** Every Chinese run inside `oneLineExplanation`, distractor feedback, and AI writing notes must be paired with tone-marked pinyin (`docs/fix-round-1.md` §6).
+
+### 5.6 Quick Quiz Question Types
+
+A question has one of two layouts, one at a time, with no shared A–F bank: an optional recording or short passage, a prompt and three options; or word tiles to tap in order. A recording hangs from a stimulus (`audio`, played once, replayable at will), and the question after it may be printed in `prompt.hanzi` (`listen_text_choice`). Each type below is quiz only, has no `examChip` and takes the exam part nearest to it. `level`, pinyin and ids follow the rules above.
+
+| Type | Skill | Shows | Rule (checked by `scripts/items_check.py`) |
+| :--- | :--- | :--- | :--- |
+| `read_word_meaning` | reading | a word; three English meanings (`options[].meaning` only) | the right one is the card's gloss; no other is a synonym's |
+| `read_meaning_word` | reading | `prompt.english`; three words | the right one is the card's word; no other is a synonym, has its gloss or its reading |
+| `read_word_pinyin` | pinyin | a word without pinyin; three pinyin (`options[].pinyin` only) | the right one is the card's; no other is any reading of the word |
+| `listen_word_pinyin` | pinyin | a recorded word (`audio_word` stimulus); three pinyin | as above; no other sounds the same after third-tone sandhi |
+| `read_gap_choice` | reading or grammar | a sentence with `____`; three words | the answer is printed nowhere else; a measure-word question (reading) goes to Vocabulary |
+| `order_words` | grammar | `prompt.english` and `prompt.tiles` | tiles are shown in no right order; `answer.correctOrder`, and at most two more natural orders in `answer.otherOrders` |
+
+An option's `meaning` and its `why` stay hidden until the learner has answered: several say which option is right.
+
+A word question names its card in `review.vocabWordId` and goes to Vocabulary; a gap, order, listening or passage question goes to Retest (§5.4). One letter is not the right one in more than half the questions of a file (a file with fewer than six lettered questions is exempt). A word question's id carries its characters, so homophones keep apart; the source lists name word cards (`还|huán`). The tone 一 and 不 change to is the same reading as their dictionary tone, and a wrong reading keeps the capitals of the right one. An option that is a word of the lists shows that card's pinyin and meaning. That a wrong option is really wrong is judged by reading: the script checks only what the word cards can tell. A level's file has at least 25 questions of each of its four skills.
 
 ---
 

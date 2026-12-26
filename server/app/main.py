@@ -1,7 +1,9 @@
 from fastapi import Depends, FastAPI
+from fastapi.middleware.cors import CORSMiddleware
 
 from app import errors
 from app.auth import TokenVerifier, signed_in
+from app.routers import account
 from app.services.supabase import Supabase
 from app.settings import Settings
 
@@ -9,11 +11,18 @@ from app.settings import Settings
 def create_app(settings: Settings | None = None) -> FastAPI:
     settings = settings or Settings()
     # The OpenAPI schema is read with app.openapi() when the client is generated, not served.
-    app = FastAPI(openapi_url=None, dependencies=[Depends(signed_in)])
+    app = FastAPI(openapi_url=None, dependencies=[Depends(signed_in)], responses=errors.RESPONSES)
     app.state.settings = settings
     app.state.supabase = Supabase(settings.supabase_url, settings.supabase_secret_key.get_secret_value())
     app.state.verifier = TokenVerifier(settings.supabase_url)
     errors.install(app)
+    # Added last, so it is outermost: an error, a crash too, is readable by the app.
+    app.add_middleware(
+        CORSMiddleware,
+        allow_origins=settings.origins,
+        allow_methods=["GET", "POST", "DELETE"],
+        allow_headers=["authorization", "content-type"],
+    )
 
     # async, so it answers even while every worker thread is busy.
     @app.get("/health")
@@ -24,5 +33,6 @@ def create_app(settings: Settings | None = None) -> FastAPI:
 
     # Feature routers are registered here, with app.include_router(...); they are signed-in only. A router takes
     # what it needs as UserId, Database and AppSettings.
+    app.include_router(account.router)
 
     return app

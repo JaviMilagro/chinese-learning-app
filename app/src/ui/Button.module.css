@@ -56,7 +56,8 @@
 
 /* The palest fill and the muted text, whichever button it was, so that it is
    never heavier than one beside it that can be pressed. */
-.button:disabled {
+.button:disabled,
+.button[aria-disabled="true"] {
   background: var(--accent-pale);
   border-color: transparent;
   color: var(--secondary-text);

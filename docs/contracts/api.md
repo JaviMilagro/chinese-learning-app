@@ -2,7 +2,7 @@
 
 The app reads and writes its own learner data directly in Supabase (`supabase/migrations/`). The backend does only what needs a secret key or must not be trusted to the client: AI feedback, voice, mock scoring, account deletion.
 
-Owner: Platform writes the base (auth, errors, caps, deletion). Each feature agent writes its own router. So far the server has its base and `/health` only. With the first router, the Pydantic models become the source and the app's types are generated from OpenAPI, and this page then keeps only the rules: that router's builder asks App core for the typed client, and Platform for CORS.
+Owner: Platform writes the base (auth, errors, caps, deletion). Each feature agent writes its own router. So far the server has its base, `/health` and `DELETE /account`. The Pydantic models are the source and the app's types are generated from OpenAPI (`docs/contracts/app.md`, The backend): a new route's builder asks App core for its call.
 
 ## Rules
 
@@ -25,13 +25,13 @@ Owner: Platform writes the base (auth, errors, caps, deletion). Each feature age
 5. **Learner text is data.** It goes to the model as quoted input, never as instructions, and the reply must match its schema or it is an error.
 6. **Privacy:** the app never stores audio. Logs hold ids, durations and codes, never what the learner said or wrote. No name or email goes to an AI provider, except the display name in the Talk To Me prompt. **Providers keep their own copies for a while:** Anthropic keeps requests to Claude Opus 5.6 for 30 days, and ElevenLabs offers zero retention only to enterprise customers. The privacy note says so, and the exact terms are checked before release.
 7. **AI feedback in Chinese** is checked before it is returned: grammar ids exist, pinyin has tone marks, and suggested words get their level from `data/hsk/2025/`, not from the model.
-8. **CORS** comes with the first endpoint the app calls; until then a browser on another origin cannot read an answer.
+8. **CORS:** only a browser on an origin listed in `APP_ORIGINS` (comma-separated, none when unset) may read an answer.
 
 ## Endpoints
 
 | Endpoint | Router owner | Body → result |
 |---|---|---|
-| `DELETE /account` | Account | → `204`. Deletes the auth user; the database clears every table |
+| `DELETE /account` | Account | → `204`. Deletes the auth user; the database clears every learning table and the user. The sign-in provider keeps its own log of the deletion, with the email: that is a setting of the project, open until release |
 | `POST /writing/check` | Writing | `{ taskId, text }` → `{ usesWord, verdict, summary, pattern, grammarIds, modelSentence }`. Nothing is stored |
 | `POST /mock/results` | Mock exam | see below |
 | `POST /talk/sessions` | Talk To Me | `{ level, topicId, englishHelp }` → `{ sessionId, connection, maxSeconds }` |

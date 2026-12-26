@@ -1,0 +1,15 @@
+.line,
+.solid {
+  flex-shrink: 0;
+  width: 18px;
+  height: 18px;
+}
+
+.line {
+  composes: lineIcon from "../../ui/shared.module.css";
+  stroke-width: 2.2;
+}
+
+.solid {
+  fill: currentColor;
+}

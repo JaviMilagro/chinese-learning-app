@@ -43,6 +43,7 @@ test("cards, lines, danger and the colour outside a section", () => {
     "#256DB0",
     "#157A62",
     "#B5481B",
+    "#5B4FD9",
   ]);
 });
 
@@ -73,6 +74,8 @@ test("the theme is written as custom properties", () => {
     "--danger-pale": "#F0D4D6",
     "--danger-pale-text": "#9E252C",
     "--grid": colors.grid,
+    "--guide": colors.guide,
+    "--outline-strong": colors.outlineStrong,
     "--radius-small": "8px",
     "--radius-control": "12px",
     "--radius-medium": "16px",
@@ -131,6 +134,7 @@ test.each`
   ${"vocabulary"} | ${"#2F7CC4"} | ${"#1E5C99"} | ${"#EAF6FF"} | ${"#CFE6FA"}
   ${"listening"}  | ${"#1F9E80"} | ${"#146E58"} | ${"#EFFBF6"} | ${"#CFF3E6"}
   ${"testme"}     | ${"#E07A4B"} | ${"#A8451B"} | ${"#FFF2EA"} | ${"#FFD9C6"}
+  ${"account"}    | ${"#6A5AE0"} | ${"#5B4FD9"} | ${"#F6F5FB"} | ${"#F6F5FB"}
 `(
   "$section has its colours",
   ({ section, accent, text, light, dark }: Record<string, string>) => {
@@ -308,4 +312,10 @@ test("a dangerous button that cannot be pressed is readable", () => {
   expect(
     contrast(value("--danger-pale-text"), value("--danger-pale")),
   ).toBeGreaterThanOrEqual(4.5);
+});
+
+// The writing box under prefers-contrast: more (ui/HanziWriterBox).
+test("the stronger outline has 3:1 on the writing box", () => {
+  expect(contrast(colors.card, colors.outlineStrong)).toBeGreaterThanOrEqual(3);
+  expect(contrast(colors.card, colors.outline)).toBeLessThan(3);
 });

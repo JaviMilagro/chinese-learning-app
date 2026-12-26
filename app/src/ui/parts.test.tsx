@@ -2,8 +2,9 @@
 
 import { act, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, expect, test, vi } from "vitest";
-import { SLOW_RATE } from "../lib/audio";
+import { onClipUnavailableOffline, SLOW_RATE } from "../lib/audio";
 import { rate } from "../lib/format";
+import { fakeMedia } from "../lib/test-media";
 import { answerTone, ratingTone, statusTone, type Tone } from "../lib/theme";
 import { AudioButton } from "./AudioButton";
 import { LevelBadge } from "./LevelBadge";
@@ -490,4 +491,47 @@ test("an arrow with no class of its own writes none", () => {
   );
   const arrow = container.querySelector("svg");
   expect(arrow?.getAttribute("class")).not.toMatch(/undefined/);
+});
+
+// docs/contracts/app.md, Recorded audio: a clip can break after it has begun.
+test.each([
+  ["heard", true, true],
+  ["heard with a connection", true, false],
+  ["stopped", false, true],
+  ["replaced", false, true],
+])("a file that breaks once %s", async (how, marked, offline) => {
+  const media = fakeMedia();
+  vi.spyOn(navigator, "onLine", "get").mockReturnValue(!offline);
+  const told = vi.fn();
+  const forget = onClipUnavailableOffline(told);
+  render(
+    <>
+      <AudioButton compact src="a.mp3" label="学" />
+      <AudioButton compact src="b.mp3" label="写" />
+    </>,
+  );
+  const tap = (name: string) =>
+    act(async () => {
+      fireEvent.click(button(name));
+      await Promise.resolve();
+    });
+  await tap("Play 学");
+  if (how === "stopped") await tap("Play 学");
+  if (how === "replaced") await tap("Play 写");
+  media.fail();
+  forget();
+  expect(button(/学/)).toHaveAccessibleName(
+    marked ? "Play 学 (could not play)" : "Play 学",
+  );
+  // What broke after another took its place is that other one.
+  const theirs = how === "replaced";
+  expect(button(/写/)).toHaveAccessibleName(
+    theirs ? "Play 写 (could not play)" : "Play 写",
+  );
+  expect(told).toHaveBeenCalledTimes((marked || theirs) && offline ? 1 : 0);
+  // Another try starts clean.
+  if (marked) {
+    await tap("Play 学 (could not play)");
+    expect(button("Play 学")).toBeTruthy();
+  }
 });

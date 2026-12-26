@@ -36,6 +36,7 @@ EXPECTED: dict[str, int] = {
     "characters/hsk3.json": 150,
     "exam-formats.json": 7,
     "listening/clips.json": 9,
+    "quiz/hsk1.json": 168,
     "talk/hsk1.json": 13,
     "talk/hsk2.json": 13,
     "talk/hsk3.json": 15,
@@ -201,7 +202,8 @@ class Checker:
         self.warnings: list[str] = []
         self.where = ""
         self.ids: set[tuple[str, str]] = set()
-        self.words: set[str] = set()
+        self.words: dict[str, Any] = {}  # id -> card
+        self.alike: list[list[str]] = []  # the synonym groups
         self.formats: dict[int, Any] = {}
         self.topics: dict[int, set[str]] = {}
         self.recorded = W.recordings(assets / "audio")
@@ -342,7 +344,7 @@ class Checker:
             lv, word, sense = c["level"], c["word"], c["sense"]
             key = (word, c["pinyin"])
             self.unique("word", c["id"])
-            self.words.add(c["id"])
+            self.words[c["id"]] = c
             suffix = f"@{sense}" if sense else ""
             self.need(c["id"] == f"{word}|{c['pinyin']}{suffix}", f"id {c['id']} does not match")
             self.need(lv == int(level) and sense in (None, lv), f"{c['id']}: wrong level")
@@ -381,6 +383,7 @@ class Checker:
             self.need(ok, f"{item}: {audio} does not say {text}")
 
     def synonyms(self, doc: Any, _: str) -> None:
+        self.alike = doc
         for word_id in (i for group in doc for i in group):
             self.need(word_id in self.words, f"no word card {word_id}")
 

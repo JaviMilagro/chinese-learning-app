@@ -1,22 +1,25 @@
 // Signing in and out, and onboarding, at the data layer: docs/account.md and
 // docs/contracts/app.md.
 
-import { act } from "@testing-library/react";
+import { act, renderHook } from "@testing-library/react";
 import { expect, test, vi } from "vitest";
 import { onboarded, stored, setUpShell } from "./test-shell";
 import {
   codeFailed,
   completeOnboarding,
   countUnsaved,
+  saveName,
   sendSignInLink,
   signInProblem,
   signInWithGoogle,
   signOut,
   TIMEOUT_MS,
+  useAuthUser,
 } from "./account";
-import { signIn } from "./fake-supabase";
+import { expireSession, signIn } from "./fake-supabase";
 import { setLevel } from "./functions";
 import { currentLearner, currentView } from "./learner";
+import { openOutbox } from "./outbox";
 import { SESSION_KEY, storedUserId } from "./supabase";
 
 const shell = setUpShell("account");
@@ -38,6 +41,12 @@ const held = () => {
   return { promise, release };
 };
 
+// Whose session each write carried.
+const writers = () =>
+  shell.server.calls
+    .filter((call) => call.method !== "GET")
+    .map((call) => call.as);
+
 // docs/account.md §3.2 and §3.3.
 test("onboarding stores the name and level, as the learner", async () => {
   await act(() => signIn(shell.client, shell.me));
@@ -47,8 +56,7 @@ test("onboarding stores the name and level, as the learner", async () => {
     highest_unlocked_level: 2,
   });
   // docs/contracts/app.md: a write is only sent with its learner's session.
-  const writes = shell.server.calls.filter((call) => call.method !== "GET");
-  expect(writes.map((call) => call.as)).toEqual([shell.me, shell.me, shell.me]);
+  expect(writers()).toEqual([shell.me, shell.me, shell.me]);
 });
 
 // docs/contracts/app.md: also when somebody else signs in half way.
@@ -345,4 +353,356 @@ test.each([
   ["#access_token=x", null],
 ])("the address %s", (tail, problem) => {
   expect(signInProblem(`https://app.test/sign-in${tail}`)).toBe(problem);
+});
+
+// docs/account.md §3.2: given_name, else the first word of full_name, else none.
+test.each([
+  [{ given_name: " Ana María ", full_name: "Somebody Else" }, "Ana María"],
+  [{ full_name: "  Ana  García " }, "Ana"],
+  [{ given_name: "  ", full_name: "王小明" }, "王小明"],
+  [{ given_name: 7, full_name: null }, ""],
+  // Nothing to see is no name.
+  [{ given_name: "\u200B", full_name: "\u200B Ana García" }, "Ana"],
+  [{}, ""],
+])("the first name suggested from %j", async (metadata, givenName) => {
+  shell.server.metadata.set(shell.me, metadata);
+  await act(() => signIn(shell.client, shell.me));
+  const { result } = renderHook(useAuthUser);
+  expect(result.current.givenName).toBe(givenName);
+});
+
+// docs/account.md §3.4: how they signed in this time.
+test.each([
+  ["oauth", "google"],
+  ["magiclink", "email"],
+] as const)("a session that began by %s is %s", async (method, expected) => {
+  await act(() => signIn(shell.client, shell.me, method));
+  const { result } = renderHook(useAuthUser);
+  expect(result.current.method).toBe(expected);
+});
+
+test("a token that cannot be read is not taken for Google's", () => {
+  localStorage.setItem(SESSION_KEY, JSON.stringify({ access_token: "x.?.y" }));
+  const { result } = renderHook(useAuthUser);
+  expect(result.current).toEqual({ givenName: "", method: "email" });
+});
+
+// docs/account.md §3.2 and §3.4: the profile row is created, then renamed.
+test("saving the name creates the profile, then renames it", async () => {
+  await act(() => signIn(shell.client, shell.me));
+  await act(() => saveName("Ana"));
+  await act(() => saveName("Bea"));
+  expect(shell.server.profiles.get(shell.me)).toEqual({
+    display_name: "Bea",
+    hsk_level: null,
+    highest_unlocked_level: null,
+    onboarded: false,
+  });
+  await vi.waitFor(() => {
+    expect(currentView().profile?.name).toBe("Bea");
+  });
+  expect(writers()).toEqual([shell.me, shell.me, shell.me]);
+});
+
+test("a name that cannot be saved is said so, and not queued", async () => {
+  await signedIn();
+  shell.server.state.down = true;
+  await expect(saveName("Bea")).rejects.toThrow();
+  expect(await countUnsaved()).toBe(0);
+  expect(shell.server.profiles.get(shell.me)?.display_name).toBe("Ana");
+});
+
+test("saving a name needs somebody signed in", async () => {
+  await expect(saveName("Ana")).rejects.toThrow("nobody is signed in");
+});
+
+// A token is base64url, which a name in it can make hold "-" and "_".
+test("a token is read whatever letters it holds", () => {
+  const payload = Buffer.from(
+    JSON.stringify({ name: "王小明~~>>??", amr: [{ method: "oauth" }] }),
+  ).toString("base64url");
+  expect(payload).toContain("-");
+  expect(payload).toContain("_");
+  const access_token = `x.${payload}.y`;
+  localStorage.setItem(SESSION_KEY, JSON.stringify({ access_token }));
+  const { result } = renderHook(useAuthUser);
+  expect(result.current.method).toBe("google");
+});
+
+test("a token that does not say how it began is an email link's", () => {
+  const access_token = `x.${Buffer.from("{}").toString("base64url")}.y`;
+  localStorage.setItem(SESSION_KEY, JSON.stringify({ access_token }));
+  const { result } = renderHook(useAuthUser);
+  expect(result.current.method).toBe("email");
+});
+
+test("a renewed session still says how it began", async () => {
+  shell.server.metadata.set(shell.me, { full_name: "Ana García" });
+  await act(() => signIn(shell.client, shell.me, "oauth"));
+  await act(() => shell.client.auth.refreshSession());
+  const { result } = renderHook(useAuthUser);
+  expect(result.current).toEqual({ givenName: "Ana", method: "google" });
+});
+
+// Answers some requests in the server's place.
+const instead = (
+  wanted: (request: Request) => boolean,
+  answer: (request: Request) => Promise<Response>,
+) => {
+  const real = fetch;
+  vi.stubGlobal("fetch", (input: RequestInfo, init?: RequestInit) => {
+    const request = new Request(input, init);
+    return wanted(request) ? answer(request) : real(input, init);
+  });
+};
+const reads = (request: Request) => request.method === "GET";
+
+// docs/account.md §3.4: a stored name is saved, whatever can be read after.
+test.each([
+  ["fails", () => Promise.resolve(new Response("no", { status: 500 }))],
+  ["finds no connection", () => Promise.reject(new TypeError("offline"))],
+  ["never answers", () => new Promise<Response>(() => undefined)],
+])("a saved name shows when the read after it %s", async (_, answer) => {
+  await signedIn();
+  instead(reads, answer);
+  await act(() => saveName("Bea"));
+  expect(currentView().profile?.name).toBe("Bea");
+});
+
+test("onboarding is done when the read after it fails", async () => {
+  await act(() => signIn(shell.client, shell.me));
+  await vi.waitFor(() => {
+    expect(currentView().profile).toBeNull();
+  });
+  instead(
+    (request) => reads(request) && request.url.includes("review_items"),
+    () => Promise.reject(new TypeError("offline")),
+  );
+  await act(() => completeOnboarding("Ana", 2));
+  expect(currentView().profile?.onboarded).toBe(true);
+});
+
+// A level waiting to be sent holds the sending lock.
+test("a saved name does not wait for what is being sent", async () => {
+  await signedIn();
+  instead(
+    (request) => request.url.includes("set_level"),
+    () => new Promise<Response>(() => undefined),
+  );
+  await act(() => setLevel(1));
+  await act(() => saveName("Bea"));
+  expect(currentView().profile?.name).toBe("Bea");
+  expect(currentView().profile?.hskLevel).toBe(1);
+});
+
+test("a read that began before the name was saved does not undo it", async () => {
+  await signedIn();
+  const hold = held();
+  const real = fetch;
+  let first = true;
+  let saved = false;
+  vi.stubGlobal("fetch", async (input: RequestInfo, init?: RequestInit) => {
+    const request = new Request(input, init);
+    const answer = await real(input, init);
+    // The answer is made before the rename, and arrives after it.
+    if (first && reads(request) && request.url.includes("profiles")) {
+      first = false;
+      const old = Response.json([onboarded()]);
+      await hold.promise;
+      return old;
+    }
+    // Nothing read after the save is answered, so only the held read could
+    // change the name.
+    if (saved && reads(request)) return new Promise<Response>(() => undefined);
+    return answer;
+  });
+  const learner = await currentLearner();
+  const reading = learner.reread();
+  await vi.waitFor(() => {
+    expect(first).toBe(false);
+  });
+  await act(() => saveName("Bea"));
+  saved = true;
+  await act(async () => {
+    hold.release();
+    await reading;
+  });
+  // What the device holds, which the screen is read from.
+  const { profile } = await learner.outbox.snapshot();
+  expect(profile).toMatchObject({ display_name: "Bea" });
+});
+
+test("two saves of a first name both go through", async () => {
+  await act(() => signIn(shell.client, shell.me));
+  await act(async () => {
+    await Promise.all([saveName("Ana"), saveName("Bea")]);
+  });
+  expect(shell.server.profiles.get(shell.me)?.display_name).toBe("Bea");
+});
+
+test("a rename that hangs is given up", async () => {
+  await signedIn();
+  const limits: number[] = [];
+  const real = AbortSignal.timeout.bind(AbortSignal);
+  vi.spyOn(AbortSignal, "timeout").mockImplementation((ms) => {
+    limits.push(ms);
+    return real(20);
+  });
+  instead(
+    (request) => request.method === "PATCH",
+    (request) =>
+      new Promise((_, reject) => {
+        request.signal.addEventListener("abort", () => {
+          reject(new DOMException("aborted", "AbortError"));
+        });
+      }),
+  );
+  await expect(saveName("Bea")).rejects.toThrow();
+  expect(limits).toContain(TIMEOUT_MS);
+});
+
+test("an expired session with no connection is said to be no connection", async () => {
+  await signedIn();
+  expireSession(shell.me);
+  shell.restart();
+  shell.server.state.offline = true;
+  await currentLearner();
+  vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout", "Date"] });
+  const saving = expect(saveName("Bea")).rejects.toThrow(
+    /no (answer|connection)/,
+  );
+  await vi.advanceTimersByTimeAsync(TIMEOUT_MS);
+  await saving;
+});
+
+// Another tab has this one's outbox open too, with a counter of its own.
+test("a read of another tab that began before the name was saved", async () => {
+  await signedIn();
+  const learner = await currentLearner();
+  const other = await openOutbox(shell.me, () =>
+    Promise.resolve({ outcome: "retry" }),
+  );
+  const hold = held();
+  let began = false;
+  const reading = other.replace(async () => {
+    began = true;
+    await hold.promise;
+    return { profile: onboarded(), rows: [] };
+  });
+  await vi.waitFor(() => {
+    expect(began).toBe(true);
+  });
+  await act(() => saveName("Bea"));
+  hold.release();
+  await reading;
+  expect((await learner.outbox.snapshot()).profile).toMatchObject({
+    display_name: "Bea",
+  });
+  other.close();
+});
+
+test("a level sent while the name was saved does not undo it", async () => {
+  await signedIn();
+  const hold = held();
+  const real = fetch;
+  let read = false;
+  let saved = false;
+  vi.stubGlobal("fetch", async (input: RequestInfo, init?: RequestInit) => {
+    const request = new Request(input, init);
+    // Nothing read after the save is answered.
+    if (saved && reads(request)) return new Promise<Response>(() => undefined);
+    const answer = await real(input, init);
+    // The row read back after the level was sent, from before the rename.
+    if (!read && reads(request) && request.url.includes("profiles")) {
+      read = true;
+      const old = Response.json([{ ...onboarded(), hsk_level: 1 }]);
+      await hold.promise;
+      return old;
+    }
+    return answer;
+  });
+  await act(() => setLevel(1));
+  await vi.waitFor(() => {
+    expect(read).toBe(true);
+  });
+  await act(() => saveName("Bea"));
+  saved = true;
+  hold.release();
+  const { outbox } = await currentLearner();
+  await vi.waitFor(async () => {
+    expect(await outbox.unsent()).toEqual([]);
+  });
+  expect((await outbox.snapshot()).profile).toMatchObject({
+    display_name: "Bea",
+  });
+});
+
+test("a name saved as the learner signs out does not throw", async () => {
+  await signedIn();
+  instead(
+    (request) => request.method === "PATCH",
+    async () => {
+      (await currentLearner()).outbox.close();
+      return Response.json([{ ...onboarded(), display_name: "Bea" }]);
+    },
+  );
+  await expect(saveName("Bea")).resolves.toBeUndefined();
+});
+
+test("after a saved name the rows are read again", async () => {
+  await signedIn();
+  shell.server.items(shell.me).clear();
+  const before = shell.server.calls.filter((c) =>
+    c.path.endsWith("/review_items"),
+  ).length;
+  await act(() => saveName("Bea"));
+  await vi.waitFor(() => {
+    expect(
+      shell.server.calls.filter((c) => c.path.endsWith("/review_items")).length,
+    ).toBeGreaterThan(before);
+  });
+});
+
+test("onboarding done elsewhere shows at once", async () => {
+  await act(() => signIn(shell.client, shell.me));
+  await vi.waitFor(() => {
+    expect(currentView().profile).toBeNull();
+  });
+  const real = fetch;
+  let done = false;
+  vi.stubGlobal("fetch", async (input: RequestInfo, init?: RequestInit) => {
+    const request = new Request(input, init);
+    // The other device gets there between the name and the level.
+    if (request.url.includes("complete_onboarding")) {
+      shell.server.profiles.set(shell.me, onboarded());
+      done = true;
+    }
+    // Nothing else is read, so only what onboarding keeps can show.
+    else if (done && request.url.includes("review_items"))
+      return new Promise<Response>(() => undefined);
+    return real(input, init);
+  });
+  await act(() => completeOnboarding("Ana", 2));
+  expect(currentView().profile?.onboarded).toBe(true);
+});
+
+test("onboarding before anything could be read still shows as done", async () => {
+  instead(
+    (request) => reads(request) && request.url.includes("review_items"),
+    () => Promise.reject(new TypeError("offline")),
+  );
+  await act(() => signIn(shell.client, shell.me));
+  await act(() => completeOnboarding("Ana", 2));
+  expect(currentView().profile?.onboarded).toBe(true);
+  // The rows are still unread, and are not shown as none.
+  expect(currentView().items).toBeUndefined();
+});
+
+test("no token for the learner signed in is said to be no connection", async () => {
+  await signedIn();
+  vi.spyOn(shell.client.auth, "getSession").mockResolvedValue({
+    data: { session: null },
+    error: null,
+  });
+  await expect(saveName("Bea")).rejects.toThrow("no connection");
 });
