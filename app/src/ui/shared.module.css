@@ -1,7 +1,7 @@
 /* What more than one component looks like. They take it with `composes`.
-   The build copies these rules into each stylesheet that does, in any order
-   against the others: what overrides one has a higher specificity, such as
-   `section.name`. */
+   For these and for every other `composes … from` another file: the build puts
+   the two files' rules in any order, so what overrides a composed rule has a
+   higher specificity, such as `section.name`. */
 
 /* How many there are, beside a label. */
 .count {
@@ -130,4 +130,27 @@
   margin: 0;
   padding: 0;
   list-style: none;
+}
+
+/* A thousand rows: the browser draws the ones near the screen. It also clips
+   what spills out of a row, so each keeps room for its shadow and gives the
+   room back. */
+.longList li {
+  margin: -6px -16px -20px;
+  padding: 6px 16px 20px;
+  content-visibility: auto;
+  contain-intrinsic-size: auto 66px;
+}
+
+/* Two answers side by side while their words fit, then one over the other: a
+   word is never broken into letters. */
+.pair {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.pair > button {
+  flex: 1 1 8em;
+  overflow-wrap: normal;
 }

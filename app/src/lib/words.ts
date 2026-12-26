@@ -11,17 +11,22 @@ type Frozen<T> = T extends object
 
 export type Card = Frozen<WordCard>;
 
-// The syllabus list of a level, as the next-level preview shows it.
+// A word as the next-level preview shows it. One with a card has its id.
 export type PreviewWord = Frozen<
-  Pick<WordCard, "word" | "pinyin" | "meanings"> & { level: number }
+  Pick<WordCard, "word" | "pinyin" | "meanings"> & {
+    level: number;
+    id?: string;
+  }
 >;
 
 const CARDS = import.meta.glob<readonly Card[]>(
   "../../../data/content/words/hsk*.json",
   { import: "default" },
 );
+// The syllabus lists of the levels without content: the app has no other words
+// for them.
 const SYLLABUS = import.meta.glob<readonly PreviewWord[]>(
-  "../../../data/hsk/2025/hsk*.json",
+  "../../../data/hsk/2025/hsk{4,5,6,7-9}.json",
   { import: "default" },
 );
 
@@ -62,5 +67,11 @@ export const synonymGroups = (): Promise<readonly (readonly string[])[]> =>
     (file) => file.default,
   );
 
-export const previewWords = (level: number): Promise<readonly PreviewWord[]> =>
-  load(SYLLABUS, level);
+// A level with content is previewed from the words the app already ships, in
+// their order of introduction.
+export const previewWords = async (
+  level: number,
+): Promise<readonly PreviewWord[]> =>
+  level > CONTENT_MAX_LEVEL
+    ? load(SYLLABUS, level)
+    : (await wordsOfLevel(level)).toSorted((a, b) => a.rank - b.rank);

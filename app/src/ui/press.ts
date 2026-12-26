@@ -22,3 +22,17 @@ export function useSettled() {
     },
   };
 }
+
+// The second click of a double tap that closed a sheet would press what was
+// under it.
+export function swallowSecondClick() {
+  const swallow = (event: MouseEvent) => {
+    if (event.detail < 2) return;
+    event.preventDefault();
+    event.stopPropagation();
+  };
+  document.addEventListener("click", swallow, true);
+  setTimeout(() => {
+    document.removeEventListener("click", swallow, true);
+  }, SETTLE_MS);
+}
