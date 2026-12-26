@@ -1,88 +1,273 @@
-// A bare onboarding screen: name and first level. Account replaces it.
+// docs/account.md §3.2–3.3 and §8; design/Onboarding and OnboardingLevel. The
+// step is in the address, so Back leads from the level to the name.
 
-import { useState, type SubmitEvent } from "react";
-import { Navigate } from "react-router";
-import { completeOnboarding } from "../../data/account";
+import { useState, type ReactNode, type SubmitEvent } from "react";
+import { Navigate, useNavigate, useSearchParams } from "react-router";
+import {
+  completeOnboarding,
+  saveName,
+  signOut,
+  useAuthUser,
+} from "../../data/account";
 import { useProfile } from "../../data/functions";
+import { count } from "../../lib/format";
+import { byId, rangeLabel, selectable } from "../../lib/levels";
 import { CONTENT_MAX_LEVEL } from "../../lib/config";
-import { selectable } from "../../lib/levels";
 import { MAX_NAME_LENGTH, validateDisplayName } from "../../lib/profile";
+import { Button } from "../../ui/Button";
+import { CloseButton } from "../../ui/CloseButton";
 import { useMessage, useScreenHeading } from "../../ui/focus";
-import styles from "../../ui/screen.module.css";
+import { Loading } from "../../ui/Loading";
+import { ProgressHeader } from "../../ui/ProgressHeader";
+import { SectionBackground } from "../../ui/SectionBackground";
+import { WordRow } from "../../ui/WordRow";
+import styles from "./account.module.css";
+import { LEVEL_TEXT } from "./levelText";
 import { useOnline } from "./useOnline";
 
 const LEVELS = selectable({ highestUnlockedLevel: CONTENT_MAX_LEVEL });
+const NEXT_LATER = byId(CONTENT_MAX_LEVEL + 1).label;
 
-export function Onboarding() {
-  const profile = useProfile();
+function Page({ children }: { children: ReactNode }) {
+  return (
+    <SectionBackground section="account" art="onboarding">
+      <div className={styles.content}>{children}</div>
+    </SectionBackground>
+  );
+}
+
+// That it is saving, or why it cannot.
+const Status = ({ sending }: { sending: boolean }) => {
   const online = useOnline();
-  const [typed, setName] = useState<string>();
-  const [level, setLevel] = useState(1);
+  return (
+    <p role="status" className={styles.status}>
+      {sending
+        ? "Saving…"
+        : !online && "Connect to save your profile and start."}
+    </p>
+  );
+};
+
+function NameStep({
+  saved,
+  onSaved,
+}: {
+  saved: string;
+  onSaved: (name: string) => void;
+}) {
+  const { givenName } = useAuthUser();
+  const navigate = useNavigate();
+  const online = useOnline();
+  const [typed, setTyped] = useState<string>();
   const [sending, setSending] = useState(false);
   const [message, say] = useMessage();
-  const heading = useScreenHeading("Welcome");
+  const heading = useScreenHeading("Your name");
   // A learner who stopped half way sees the name they gave.
-  const name = typed ?? profile?.name ?? "";
-  if (profile?.onboarded) return <Navigate to="/" replace />;
+  const name = typed ?? (saved || givenName);
+  // Where the name in the box came from.
+  const fromGoogle = !saved && givenName !== "";
+  const source =
+    typed !== undefined ? "Edited" : fromGoogle ? "From Google" : "Required";
+  const valid = validateDisplayName(name);
 
-  async function save(displayName: string) {
+  async function save(event: SubmitEvent) {
+    event.preventDefault();
+    if (valid === null || sending || !online) return;
     say(null);
     setSending(true);
     try {
-      await completeOnboarding(displayName, level);
+      await saveName(valid);
+      onSaved(valid);
+      await navigate("?step=level");
     } catch {
-      say("Your profile was not saved. Try again.");
+      say("Your name was not saved. Try again.");
+      setSending(false);
     }
-    setSending(false);
-  }
-
-  function submit(event: SubmitEvent) {
-    event.preventDefault();
-    const displayName = validateDisplayName(name);
-    if (displayName === null)
-      say(`Enter a name of 1 to ${String(MAX_NAME_LENGTH)} characters.`);
-    else void save(displayName);
   }
 
   return (
-    <div className={styles.screen}>
-      <h1 ref={heading} tabIndex={-1}>
-        Welcome
-      </h1>
-      {!online && <p role="status">Connect to save your profile and start.</p>}
-      {message}
-      <form onSubmit={submit}>
-        <label>
-          Your name
-          <input
-            type="text"
-            autoComplete="given-name"
-            value={name}
-            onChange={(event) => {
-              setName(event.target.value);
-            }}
-          />
-        </label>
-        <fieldset>
-          <legend>Your level</legend>
-          {LEVELS.map(({ id, label }) => (
-            <label key={id} className={styles.choice}>
-              <input
-                type="radio"
-                name="level"
-                checked={level === id}
-                onChange={() => {
-                  setLevel(id);
+    <Page>
+      <ProgressHeader
+        label="GETTING STARTED"
+        count="Step 1 of 2"
+        current={1}
+        total={2}
+        backLabel="Back to sign-in"
+        onBack={() => void signOut()}
+      />
+      <div className={styles.intro}>
+        <span className={styles.hello}>
+          <span lang="zh-CN">欢迎</span> · <span lang="zh-Latn">huānyíng</span>
+        </span>
+        <h1 ref={heading} tabIndex={-1} className={styles.title}>
+          What should we call you?
+        </h1>
+        <p className={styles.lead}>
+          {fromGoogle
+            ? "We pre-filled this from your Google account. Edit it if you prefer a nickname."
+            : "We use this only to greet you."}
+        </p>
+      </div>
+      <form className={styles.fill} onSubmit={(event) => void save(event)}>
+        <div className={styles.card}>
+          <Status sending={sending} />
+          {message}
+          <div className={styles.labelRow}>
+            <label htmlFor="display-name">Display name</label>
+            {(typed !== undefined || !saved) && (
+              <span className={styles.pill}>{source}</span>
+            )}
+          </div>
+          <div className={styles.nameField}>
+            <input
+              id="display-name"
+              className={styles.input}
+              autoComplete="given-name"
+              placeholder="Your first name"
+              value={name}
+              onChange={(event) => {
+                setTyped(event.target.value);
+              }}
+            />
+            {name && (
+              <CloseButton
+                label="Clear name"
+                onClick={() => {
+                  setTyped("");
                 }}
               />
-              {label}
-            </label>
-          ))}
-        </fieldset>
-        <button type="submit" disabled={sending || !online}>
-          Start learning
-        </button>
+            )}
+          </div>
+          {name.trim() && valid === null && (
+            <p role="alert" className={styles.error}>
+              Enter 1–{MAX_NAME_LENGTH} characters for your display name.
+            </p>
+          )}
+        </div>
+        <div className={styles.foot}>
+          <Button
+            type="submit"
+            disabled={valid === null || !online}
+            unavailable={sending}
+          >
+            {name.trim() ? "Continue" : "Enter your name to continue"}
+          </Button>
+        </div>
       </form>
-    </div>
+    </Page>
+  );
+}
+
+function LevelStep({ name }: { name: string }) {
+  const navigate = useNavigate();
+  const online = useOnline();
+  const [picked, setPicked] = useState(1);
+  const [sending, setSending] = useState(false);
+  const [message, say] = useMessage();
+  const heading = useScreenHeading("Your starting level");
+  const level = byId(picked);
+  const text = LEVEL_TEXT[picked];
+
+  async function start() {
+    if (sending) return;
+    say(null);
+    setSending(true);
+    try {
+      await completeOnboarding(name, picked);
+    } catch {
+      say("Your profile was not saved. Try again.");
+      setSending(false);
+    }
+  }
+
+  return (
+    <Page>
+      <ProgressHeader
+        label="STARTING LEVEL"
+        count="Step 2 of 2"
+        current={2}
+        total={2}
+        backLabel="Back to your name"
+        onBack={() => void navigate("?step=name")}
+      />
+      <div className={styles.intro}>
+        <span className={styles.hello}>
+          <span lang="zh-CN">选择级别</span> ·{" "}
+          <span lang="zh-Latn">xuǎnzé jíbié</span>
+        </span>
+        <h1 ref={heading} tabIndex={-1} className={styles.title}>
+          Where are you starting?
+        </h1>
+      </div>
+      <fieldset className={styles.tiles}>
+        <legend className={styles.unseen}>Your level</legend>
+        {LEVELS.map(({ id, label }) => (
+          <label key={id} className={styles.tile}>
+            <input
+              type="radio"
+              name="level"
+              className={styles.unseen}
+              checked={picked === id}
+              onChange={() => {
+                setPicked(id);
+              }}
+            />
+            {label}
+          </label>
+        ))}
+        <p className={styles.later}>{NEXT_LATER} and above · Coming later</p>
+      </fieldset>
+      <section className={styles.card} aria-label={level.label}>
+        <div>
+          <h2 className={styles.levelName}>{level.label}</h2>
+          <p className={styles.band}>
+            {text?.band} · {count(level.cumulativeWords)} words
+          </p>
+        </div>
+        <p className={styles.lead}>{text?.canDo}</p>
+        <ul className={styles.samples} aria-label="Sample words">
+          {level.sampleWords.map((sample) => (
+            <li key={sample.word}>
+              <WordRow {...sample} />
+            </li>
+          ))}
+        </ul>
+        <p className={styles.note}>
+          You&apos;ll practise {rangeLabel(picked)}. Unlock higher levels later
+          by passing a mock exam.
+        </p>
+      </section>
+      <div className={styles.foot}>
+        <Status sending={sending} />
+        {message}
+        <Button
+          disabled={!online}
+          unavailable={sending}
+          onClick={() => void start()}
+        >
+          Start learning at {level.label}
+        </Button>
+      </div>
+    </Page>
+  );
+}
+
+export function Onboarding() {
+  const profile = useProfile();
+  const [params] = useSearchParams();
+  const step = params.get("step");
+  // Known before the stored row has been read back.
+  const [given, setGiven] = useState<string>();
+  if (profile?.onboarded) return <Navigate to="/" replace />;
+  // Not yet read: there may be a name to resume with.
+  if (profile === undefined) return <Loading />;
+  const saved = given ?? profile?.name ?? "";
+  // docs/account.md §8: a learner who stopped half way resumes where they were.
+  if (step === null || (step === "level" && !saved))
+    return <Navigate to={saved ? "?step=level" : "?step=name"} replace />;
+  return step === "level" ? (
+    <LevelStep name={saved} />
+  ) : (
+    <NameStep saved={saved} onSaved={setGiven} />
   );
 }

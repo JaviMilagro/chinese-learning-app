@@ -2,10 +2,13 @@
 
 import { useEffect, useRef, useState, type SubmitEvent } from "react";
 import { saveName, useAuthUser } from "../../data/account";
-import { initialOf, MAX_NAME_LENGTH } from "../../lib/profile";
+import {
+  initialOf,
+  MAX_NAME_LENGTH,
+  validateDisplayName,
+} from "../../lib/profile";
 import { Button } from "../../ui/Button";
 import { useMessage } from "../../ui/focus";
-import { typedName } from "./name";
 import styles from "./profile.module.css";
 import { useOnline } from "./useOnline";
 
@@ -19,7 +22,7 @@ function Editor({ name, onDone }: { name: string; onDone: () => void }) {
   useEffect(() => {
     input.current?.focus();
   }, []);
-  const valid = typedName(typed);
+  const valid = validateDisplayName(typed);
 
   async function save(event: SubmitEvent) {
     event.preventDefault();

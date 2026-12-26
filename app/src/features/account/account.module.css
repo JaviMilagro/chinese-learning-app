@@ -229,3 +229,157 @@
   padding-left: 20px;
   line-height: 1.48;
 }
+
+/* Onboarding's two steps. */
+.intro {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 0 2px;
+}
+
+.intro .title {
+  font-size: clamp(24px, 7.2vw, 28px);
+}
+
+.lead {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.48;
+  color: var(--secondary-text);
+}
+
+.fill {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 22px;
+}
+
+.foot {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: auto;
+}
+
+.foot > * {
+  margin: 0;
+}
+
+.labelRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.pill {
+  padding: 3px 9px;
+  border-radius: var(--radius-small);
+  background: var(--accent-soft);
+  font-size: 11px;
+  color: var(--accent);
+}
+
+.nameField {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.error {
+  font-size: 12.5px;
+  font-weight: 500;
+  color: var(--danger);
+}
+
+.unseen {
+  composes: unseen from "../../ui/shared.module.css";
+}
+
+.tiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(96px, 100%), 1fr));
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.tile {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: var(--tap);
+  border: 1.5px solid var(--line);
+  border-radius: var(--radius-control);
+  background: var(--card);
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.tile:has(:checked) {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--card);
+}
+
+.tile:has(:focus-visible) {
+  outline: var(--focus-ring);
+  outline-offset: 2px;
+}
+
+/* Windows contrast themes drop backgrounds. */
+@media (forced-colors: active) {
+  .tile:has(:checked) {
+    forced-color-adjust: none;
+    background: Highlight;
+    color: HighlightText;
+  }
+}
+
+.later {
+  grid-column: 1 / -1;
+  margin: 0;
+  font-size: 12px;
+  text-align: center;
+  color: var(--secondary-text);
+}
+
+.levelName {
+  margin: 0;
+  font-family: var(--font-title);
+  font-size: 22px;
+  font-weight: 600;
+}
+
+.band {
+  margin: 2px 0 0;
+  font-size: 12.5px;
+  font-weight: 500;
+  color: var(--accent);
+}
+
+.samples {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.status {
+  font-size: 12.5px;
+  color: var(--secondary-text);
+}
+
+/* It is there before it has something to say, and takes no room until then. */
+.status:empty {
+  margin-bottom: -10px;
+}

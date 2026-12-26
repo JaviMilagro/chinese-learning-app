@@ -15,6 +15,8 @@ export const fits = async (page: Page) => {
             // Not an inline element, which has no width of its own, nor a
             // line that is cut short with an ellipsis on purpose.
             (element.clientWidth > 0 &&
+              // A box for typing scrolls what is longer than it.
+              element.tagName !== "INPUT" &&
               getComputedStyle(element).textOverflow !== "ellipsis" &&
               element.scrollWidth > element.clientWidth + 1)
           );

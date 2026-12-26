@@ -19,7 +19,7 @@ test("a signed-out visitor is sent to sign in", async () => {
 test("a learner without a profile is onboarded first", async () => {
   await signIn(shell.client, shell.me);
   render(<App />);
-  await heading("Welcome");
+  await heading("What should we call you?");
   expect(location.pathname).toBe("/onboarding");
 });
 
