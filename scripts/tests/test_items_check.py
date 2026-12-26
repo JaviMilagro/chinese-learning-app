@@ -321,6 +321,8 @@ BAD: list[tuple[str, Change, str]] = [
     ("type of part", mock_item("R4", "type", value="read_word_bank"), "has no read_word_bank"),
     ("section", mock_item("R4", "section", value="writing"), "section of R4 is reading"),
     ("quiz type in a mock", mock_item("R4", "type", value="read_connector_gap"), "not an exam"),
+    ("quiz placement in a mock", mock_item("L3", "type", value="listen_q_reply"),
+     "has no listen_q_reply questions"),
     ("no stimulus", mock_item("L1", "stimulusId", value=None), "needs a stimulus"),
     ("wrong stimulus kind", mock_stim("L1", "kind", value="audio_dialogue"), "needs a stimulus"),
     ("stimulus of no use", mock_item("W2", "stimulusId", value="hsk2-full-1/R4/s1"),

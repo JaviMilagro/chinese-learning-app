@@ -295,7 +295,7 @@ Before any Quick Quiz or HSK Mock item for level `N` (`1..7`) is accepted into t
 
 ### 5.6 Quick Quiz Question Types
 
-A question has one of two layouts, one at a time, with no shared A–F bank: an optional recording or short passage, a prompt and three options; or word tiles to tap in order. A recording hangs from a stimulus (`audio`, played once, replayable at will), and the question after it may be printed in `prompt.hanzi` (`listen_text_choice`). Each type below is quiz only, has no `examChip` and takes the exam part nearest to it. `level`, pinyin and ids follow the rules above.
+A question has one of two layouts, one at a time, with no shared A–F bank: an optional recording or short passage, a prompt and three options; or word tiles to tap in order. A recording hangs from a stimulus (`audio`, played once, replayable at will), and the question after it may be printed in `prompt.hanzi` (`listen_text_choice`). Each type below is quiz only, has no `examChip` and takes the exam part nearest to it. So does `listen_q_reply` at HSK 2, whose exam has no such question (Listening 3). `level`, pinyin and ids follow the rules above.
 
 | Type | Skill | Shows | Rule (checked by `scripts/items_check.py`) |
 | :--- | :--- | :--- | :--- |
