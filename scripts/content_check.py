@@ -46,7 +46,7 @@ EXPECTED: dict[str, int] = {
     "words/hsk2.json": 197,
     "words/hsk3.json": 498,
     "words/synonyms.json": 285,
-    "writing/sentences.json": 23,
+    "writing/sentences.json": 24,
 }
 
 # content.md rule 3: numbers are written in characters. Words the lists write with letters stay.
@@ -213,6 +213,13 @@ def webp_size(data: bytes) -> tuple[int, int] | None:
         w, h = int.from_bytes(data[24:27], "little"), int.from_bytes(data[27:30], "little")
         return w + 1, h + 1
     return None
+
+
+def toneless(word_id: str) -> str:
+    """The pinyin of a card id as a task id writes it: no tones, ü as v, letters only."""
+    pinyin = word_id.partition("|")[2].lower()
+    marks = unicodedata.normalize("NFD", pinyin).replace("u\u0308", "v")
+    return re.sub("[^a-z]", "", marks)
 
 
 class Checker:
@@ -435,10 +442,15 @@ class Checker:
 
     # docs/contracts/content.md, "Writing task"
     def writing_sentences(self, doc: Any, _: str) -> None:
+        ids = {t["id"] for t in doc}
         for t in doc:
             tid, level, model = t["id"], t["level"], t["modelSentence"]["hanzi"]
             self.unique("writing task", tid)
             self.need(tid.startswith(f"hsk{level}-"), f"{tid}: id must start with hsk{level}-")
+            named = f"hsk{level}-{toneless(t['wordId'])}"
+            # words that differ only in tone share it: all but one take a number
+            numbered = named in ids and re.fullmatch(f"{named}-([2-9]|[1-9][0-9]+)", tid)
+            self.need(tid == named or bool(numbered), f"{tid}: the id of {t['wordId']} is {named}")
             self.unique("writing word", t["wordId"])
             self.unique("writing picture", t["image"])
             card = self.words.get(t["wordId"])

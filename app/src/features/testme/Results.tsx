@@ -213,7 +213,8 @@ export function Results({
           <p>
             {correct} of {plural(total, "question")} right
           </p>
-          {mark && (
+          {/* A retest is a few questions over again: no exam to measure by. */}
+          {mark && !retest && (
             <p className={styles.badge}>
               {mark.met ? "At or above" : "Below"} the {label}{" "}
               {passRule(exam).label.toLowerCase()} ({mark.line}%)

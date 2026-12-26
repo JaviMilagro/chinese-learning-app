@@ -21,15 +21,18 @@ export function LinkRow({ to, children }: { to: string; children: ReactNode }) {
 // A line of the profile's list that opens something.
 export function Row({
   onOpen,
+  danger = false,
   children,
 }: {
   onOpen: () => void;
+  // What cannot be undone is red.
+  danger?: boolean;
   children: ReactNode;
 }) {
   return (
     <button
       type="button"
-      className={styles.row}
+      className={`${String(styles.row)} ${danger ? String(styles.danger) : ""}`}
       aria-haspopup="dialog"
       onClick={onOpen}
     >

@@ -259,3 +259,90 @@
 .credits a {
   color: var(--accent-text);
 }
+
+.row.danger {
+  font-weight: 600;
+  color: var(--danger);
+}
+
+.deletion {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  font-size: 13px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.deletion p {
+  margin: 0;
+}
+
+.warning {
+  font-weight: 600;
+  color: var(--danger);
+}
+
+/* The dialog's title, with its triangle beside it (design/Profile). */
+.asking {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.triangle {
+  display: grid;
+  flex: none;
+  width: 44px;
+  height: 44px;
+  place-items: center;
+  border-radius: var(--radius-card);
+  background: color-mix(in srgb, var(--danger) 12%, var(--card));
+  color: var(--danger);
+}
+
+.triangle svg {
+  width: 22px;
+  height: 22px;
+  fill: none;
+  stroke: currentcolor;
+  stroke-width: 2.1;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* The word to be typed, letter for letter. */
+.word {
+  font-family: ui-monospace, monospace;
+  color: var(--danger);
+}
+
+/* What became of a deletion, over whichever screen the learner is on. */
+.notice {
+  position: fixed;
+  z-index: 1;
+  top: max(8px, env(safe-area-inset-top));
+  right: 16px;
+  left: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  max-width: 398px;
+  margin-inline: auto;
+  padding: 14px 16px;
+  border-radius: var(--radius-card);
+  background: var(--card);
+  box-shadow: var(--shadow-float);
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.notice p {
+  margin: 0;
+}
+
+@media (forced-colors: active) {
+  .notice {
+    border: 1px solid CanvasText;
+  }
+}

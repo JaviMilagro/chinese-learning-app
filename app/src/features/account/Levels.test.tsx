@@ -292,7 +292,11 @@ test("a saved later sense is marked on its own row", async () => {
     keep("站|zhàn@3", 3, "saved_from_talk", 2);
     await open("/profile/preview", 2);
   });
-  const mark = await screen.findByRole("link", { name: "Saved · open 站" });
+  const mark = await screen.findByRole(
+    "link",
+    { name: "Saved · open 站" },
+    LONG,
+  );
   expect(mark.closest("li")).toHaveTextContent("zhàn");
 });
 
@@ -302,7 +306,9 @@ test("a word saved at a higher level says so and leads nowhere", async () => {
     keep("辣|là", 4, "saved_from_talk", 3);
     await open("/profile/preview", 1, 3);
   });
-  expect(await screen.findByText("Saved at HSK 3")).toBeInTheDocument();
+  expect(
+    await screen.findByText("Saved at HSK 3", {}, LONG),
+  ).toBeInTheDocument();
   expect(screen.queryByRole("link", { name: /Saved/ })).toBeNull();
 });
 

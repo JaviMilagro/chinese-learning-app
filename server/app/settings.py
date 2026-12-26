@@ -19,6 +19,11 @@ DEFAULT_PORTS = {"http": ("80",), "https": ("443",)}
 Cap = Annotated[int, Field(ge=0, le=2**31 - 1)]
 
 
+def auth_url(supabase_url: str) -> str:
+    """Where Supabase Auth answers: the token issuer, and the admin API that deletes a learner."""
+    return f"{supabase_url}/auth/v1"
+
+
 class Settings(BaseSettings):
     model_config = SettingsConfigDict(
         env_file=Path(__file__).parent.parent / ".env",

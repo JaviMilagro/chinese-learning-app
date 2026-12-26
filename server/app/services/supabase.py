@@ -11,11 +11,12 @@ import httpx2
 from fastapi import Depends, Request
 
 from app.errors import ProviderError
+from app.settings import auth_url
 
 
 class Supabase:
     def __init__(self, url: str, secret_key: str, transport: httpx2.BaseTransport | None = None) -> None:
-        self.auth = f"{url}/auth/v1"
+        self.auth = auth_url(url)
         self.client = httpx2.Client(
             base_url=f"{url}/rest/v1/", headers={"apikey": secret_key}, timeout=10, transport=transport
         )

@@ -45,7 +45,7 @@ data/content/
 | Topic | existing slug | `l1_food` |
 | Talk line | `f1` or `f1_l<level>` for an opener, `s<level>_<n>` for a starter, `<topicId>_open` for a first message | `f1_l1`, `s1_1`, `l1_food_open` |
 | Quiz item | `hskN-qq-<slug>` | `hsk3-qq-g3029-01` |
-| Writing task | `hskN-<pinyin of the word, no tones>` | `hsk3-ku` |
+| Writing task | `hskN-<pinyin of the word>`, no tones, ü written v, without spaces, apostrophes or hyphens; `-2`, `-3` for a further word spelt the same | `hsk3-ku` |
 | Mock form | `hskN-<full\|mini>-<n>` | `hsk2-full-1` |
 | Mock item, stimulus | `<formId>/<part>/<n>`, `<formId>/<part>/s<n>` | `hsk2-full-1/W1/3` |
 | Speaking item | `<setId>/<part>/<n>` | `hsk3-1/S1/4` |
@@ -70,7 +70,7 @@ Pictures are WebP under `assets/images/`, at most 1024 px wide, made as `docs/co
 
 `writing/sentences.json` is reviewed by hand. A task is a picture and a word to write one sentence with.
 
-- `id` starts with its level (`hsk3-`). Released ids are listed in `scripts/writing/released_ids.txt`.
+- `id` is `hskN-` and the pinyin of the word as in "Ids": `hsk3-qi` for 骑, `hsk1-nver` for 女儿. A second word of the level with those letters (起) is `hsk3-qi-2`; a number is allowed only while another task of the file holds the plain id, so a released id never moves. Released ids are listed in `scripts/writing/released_ids.txt`.
 - `wordId` is a word card of the task's level, and `word` is that card's word. One task per word and per picture.
 - `alt` is one plain English sentence that describes the scene for a screen reader, without giving the word or the model sentence.
 - `image` is `writing/task-NN.webp`: a name that says nothing about the answer. It is a WebP of 1024 x 768 and at most 200,000 bytes, and every picture in `writing/` has a task.

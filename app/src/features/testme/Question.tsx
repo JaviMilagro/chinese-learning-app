@@ -14,6 +14,7 @@ import { Order } from "./Order";
 import { isRight, type Answer } from "./quizRound";
 import styles from "./quiz.module.css";
 import { Sentence } from "./Sentence";
+import { WriteChar } from "./WriteChar";
 
 const INSTRUCTIONS: Partial<Record<TestItem["type"], string>> = {
   read_word_meaning: "What does it mean?",
@@ -26,6 +27,7 @@ const INSTRUCTIONS: Partial<Record<TestItem["type"], string>> = {
   listen_q_reply: "Listen, then pick the reply",
   listen_text_choice: "Listen, then answer",
   order_words: "Put the words in order",
+  write_char_pinyin: "Write the missing character",
 };
 
 function Options({
@@ -152,6 +154,9 @@ export function Question({
   const pinyin = showPinyin === "all" || answered;
   const right = item.options.find((o) => o.key === item.answer.correctKey);
   const tiles = prompt.tiles;
+  // The character to draw, where that is the question.
+  const target =
+    type === "write_char_pinyin" ? item.answer.targetChar : undefined;
   const reading = item.review.transcriptPinyin;
   return (
     <>
@@ -178,9 +183,13 @@ export function Question({
             hanzi={prompt.hanzi}
             tokens={prompt.tokensWithPinyin}
             pinyin={pinyin}
+            gapPinyin={target ? prompt.gapPinyin : undefined}
             filled={
-              answered && right?.word
-                ? { word: right.word, pinyin: right.pinyin }
+              answered && (target ?? right?.word)
+                ? {
+                    word: target ?? right?.word ?? "",
+                    pinyin: right?.pinyin ?? null,
+                  }
                 : undefined
             }
           />
@@ -193,7 +202,9 @@ export function Question({
           </div>
         )}
       </section>
-      {tiles ? (
+      {target ? (
+        <WriteChar target={target} answered={answered} onAnswer={onAnswer} />
+      ) : tiles ? (
         <Order
           item={item}
           placed={placed}

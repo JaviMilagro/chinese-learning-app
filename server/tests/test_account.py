@@ -106,6 +106,8 @@ UNAVAILABLE = {
 REFUSED = {
     "wrong address": lambda request: httpx2.Response(404, text="<html>no such page</html>"),
     "another 404": lambda request: httpx2.Response(404, json={"error_code": "not_found"}),
+    # A user who is already gone is Auth's 404, and no other status.
+    "not found, but not a 404": lambda request: httpx2.Response(400, json={"error_code": "user_not_found"}),
     "not an object": lambda request: httpx2.Response(404, json=["user_not_found"]),
     "bad key": lambda request: httpx2.Response(401, json={"msg": "Invalid API key"}),
     "forbidden": lambda request: httpx2.Response(403),
@@ -140,6 +142,8 @@ def test_a_failed_deletion_says_so_and_tells_nothing(
     caplog.set_level(logging.WARNING)
     response = delete(client)
     assert (response.status_code, response.json()["error"]["code"]) == (status, code)
+    # Once, and to Auth alone: a redirect that were followed would take the secret key with it.
+    assert len(auth.asked) == 1
     for secret in (USER, TOKEN, KEY):
         assert secret not in response.text
         assert secret not in caplog.text
