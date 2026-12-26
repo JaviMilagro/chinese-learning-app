@@ -556,6 +556,8 @@ def _item(check: Checker, item: Any, stimuli: Any, lv: int, length: str, prefix:
     used = part in kind.parts.get(lv, ()) or quiz_only
     check.need(used, f"HSK {lv} {part} has no {name} questions")
     check.need(mode == "quick_quiz" or name not in QUIZ_ONLY, f"{name} is not an exam type")
+    # docs/test-me.md §5.6: the exam of that level has no such question
+    check.need(not quiz_only or "examChip" not in item, f"HSK {lv} has no {name}: no examChip")
     # docs/test-me.md §3.1 and §5.2
     if chip := item.get("examChip"):
         label = f"HSK {lv} · {item['section'].title()} {part[1]}"

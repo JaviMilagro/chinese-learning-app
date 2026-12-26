@@ -312,9 +312,15 @@ class Level:
         return found[0]
 
     def listed(self, word: str, pinyin: str, meaning: str) -> Item:
-        """A hand-written option; a word of the lists is shown with its card's meaning."""
+        """A hand-written option; a word of the lists is shown with its card's meaning.
+
+        "x" in place of the meaning of such a word says that the card's gloss fills it. A phrase
+        that has no card needs its meaning written out.
+        """
         if word in self.words:
             meaning = self.card(word, pinyin)["gloss"]
+        elif meaning == "x":
+            raise ValueError(f'{word} has no card: write its meaning, not "x"')
         return option("", word, pinyin, meaning)
 
     def written(self, source: Item) -> None:
