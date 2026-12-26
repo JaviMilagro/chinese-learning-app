@@ -53,6 +53,10 @@ const sections = [
     const feature = await import("./features/vocabulary/routes");
     return feature.vocabularyRoutes;
   }),
+  section("/listening", async () => {
+    const feature = await import("./features/listening/routes");
+    return feature.listeningRoutes;
+  }),
 ];
 
 // Everything but sign-in needs a learner.
