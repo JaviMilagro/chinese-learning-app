@@ -113,4 +113,4 @@ Content still to be made, in the order the sections need it: quiz items; complet
 | Content data stores no derivable display text, names every picture `image` and every recording path without "id"; HSK 7–9 has no mini mock | `content.md`, `test-me.md` §2.2 |
 | App core takes part in the pilot: the app opens offline, and Home gets its design. Signing out and the refused changes stay on Home until Account exists | Phases, above |
 | The gap-fill of word review waits for sentences written for it (the owner's choice, 26 Dec 2026); review is flashcards until then | `vocabulary.md` §5.3 |
-| A queue is the due words, shortest interval first, then saved words never studied; 20 a session | `vocabulary.md` §5.3 |
+| A queue is the due words, shortest interval first, then saved words never studied; 20 a session | `vocabulary.md` §9 |
