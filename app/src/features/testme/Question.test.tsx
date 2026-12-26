@@ -76,6 +76,22 @@ test("meanings and reasons stay hidden until the answer", async () => {
   expect(verdict("Not quite")).toBeInTheDocument();
 });
 
+test("the explanation is green when right, and red when not", async () => {
+  const edge = (title: string) =>
+    verdict(title).closest("section")?.style.getPropertyValue("--tone-border");
+  await ask(GAP);
+  fireEvent.click(option(/本/));
+  expect(edge("Correct")).toBe("#157A62");
+  cleanup();
+  await ask(GAP);
+  fireEvent.click(option(/口/));
+  expect(edge("Not quite")).toBe("#C43E3E");
+  cleanup();
+  await ask(GAP);
+  fireEvent.click(button(/not sure/));
+  expect(edge("The answer")).toBe("#C43E3E");
+});
+
 test("the right word fills the gap, and answers cannot be changed", async () => {
   await ask(GAP);
   const sentence = () => document.querySelector("p[lang='zh-CN']");

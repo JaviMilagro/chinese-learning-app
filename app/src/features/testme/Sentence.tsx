@@ -2,6 +2,7 @@
 // (docs/test-me.md §5.2, showPinyin), and the one gap it may have.
 
 import { Fragment } from "react";
+import type { Tokens } from "../../lib/content-types";
 import styles from "./quiz.module.css";
 
 const GAP = "____";
@@ -13,7 +14,7 @@ export function Sentence({
   filled,
 }: {
   hanzi: string;
-  tokens: readonly { hanzi: string; pinyin: string | null }[] | null;
+  tokens: Tokens;
   pinyin: boolean;
   // What stands in the gap once the question is answered.
   filled?: { word: string; pinyin: string | null };
