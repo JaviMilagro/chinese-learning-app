@@ -33,3 +33,17 @@ def test_the_unit_file_is_written_with_lf(tmp_path: Path, monkeypatch: pytest.Mo
     monkeypatch.setattr(B, "open", windows_open, raising=False)
     B.main([])
     assert unit.read_bytes() == b"var A = 1;\n"
+
+
+@pytest.mark.parametrize(("missing", "passes"), [(["做", "中"], True), (["做", "好"], False)])
+def test_only_the_named_words_may_lack_a_recording(
+    missing: list[str], passes: bool, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(B, "validate", lambda: None)
+    monkeypatch.setattr(B, "build", lambda text: ({1: [], 2: [], 3: []}, {}))
+    monkeypatch.setattr(B, "apply", lambda text, catalog, refs: (text, missing))
+    if passes:
+        B.main(["--check"])
+    else:
+        with pytest.raises(SystemExit):
+            B.main(["--check"])

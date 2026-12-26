@@ -119,10 +119,6 @@ def test_numbers_without_a_frequency_go_by_value() -> None:
     assert order_of(1, *"零一二三四五六七八九十百千") == list("零一二三四五六七八九十百千")
 
 
-# Their clip said another word or tone (26 Dec 2026): none until they are recorded again.
-NOT_RECORDED = {"做", "哪", "中", "书", "花"}
-
-
 def test_older_recordings_are_the_ones_the_prototypes_play() -> None:
     unit = (W.ROOT / "scripts" / "units" / "vocabulary.js").read_text(encoding="utf-8")
     hand = dict(re.findall(r"^  '([^']*)': '(/_blob/[0-9a-f]{32})',?$", unit, re.M))
@@ -135,7 +131,7 @@ def test_older_recordings_are_the_ones_the_prototypes_play() -> None:
             (card["say"] or card["word"], card["audio"]["word"]),
             (sentence, card["audio"]["example"]),
         ):
-            assert (path is None) == (text in NOT_RECORDED), text
+            assert (path is None) == (text in B.NOT_RECORDED), text
             if path is None:
                 continue
             assert (W.ROOT / "assets" / "audio" / path).is_file(), text
