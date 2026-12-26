@@ -62,12 +62,31 @@ export function clipsToReview(
   return due.toSorted((a, b) => a.at - b.at).map(({ clip }) => clip);
 }
 
+// The lines a question's answer rests on.
+const evidenceLines = (clip: Clip, question: Clip["questions"][number]) =>
+  clip.lines.filter(({ id }) => question.evidenceLineIds.includes(id));
+
+// What an answer quotes: the marked words where one line holds them, else the
+// lines it rests on.
+export function evidenceOf(clip: Clip, question: Clip["questions"][number]) {
+  const lines = evidenceLines(clip, question);
+  const [from, to] = question.evidenceRange ?? [];
+  const [only] = lines;
+  if (lines.length === 1 && only && from !== undefined)
+    return {
+      zh: only.zh.slice(from, to),
+      pinyin: question.evidenceQuotePy ?? only.pinyin,
+    };
+  return {
+    zh: lines.map((line) => line.zh).join(" / "),
+    pinyin: lines.map((line) => line.pinyin).join(" / "),
+  };
+}
+
 // Where a missed question marks the transcript: the line that holds the marked
 // words, by their pinyin, or else every line it rests on.
 export function markedLines(clip: Clip, question: Clip["questions"][number]) {
-  const lines = clip.lines.filter(({ id }) =>
-    question.evidenceLineIds.includes(id),
-  );
+  const lines = evidenceLines(clip, question);
   // The quote may close a sentence that the line goes on with.
   const quote = question.evidenceQuotePy?.toLowerCase().replace(/[.!?]$/, "");
   const holds = lines.find(
