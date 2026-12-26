@@ -179,13 +179,37 @@ test("start over begins at the first stroke again", async () => {
 test("after the stroke order is shown, the character starts again", async () => {
   const { data, onCorrect } = await open("trace");
   await draw(median(data, 0));
+  // Shown whole for a moment only, which a busy computer's polling can miss:
+  // every change of the drawing is looked at.
+  let whole = false;
+  const watch = new MutationObserver(() => {
+    whole ||= shown().character === 2;
+  });
+  watch.observe(drawing() as SVGSVGElement, {
+    attributes: true,
+    childList: true,
+    subtree: true,
+  });
+  // A stand-in for the animation's clock: each look at it is much later, so
+  // that nothing waits out the real animation. The library reads this one.
+  const real = performance.now.bind(performance);
+  let ahead = 0;
+  vi.spyOn(performance, "now").mockImplementation(
+    () => real() + (ahead += 100),
+  );
   writer.animate();
   await settle();
   // Nothing is checked while it is shown.
   await draw(median(data, 1));
   expect(onCorrect).toHaveBeenCalledOnce();
   // Shown whole, then emptied for the learner again.
-  await shows({ outline: 2, character: 2 });
+  await vi.waitFor(
+    () => {
+      expect(whole).toBe(true);
+    },
+    { timeout: 8000 },
+  );
+  watch.disconnect();
   await shows({ outline: 2, character: 0 });
   await draw(median(data, 0));
   expect(onCorrect.mock.calls).toEqual([[0], [0]]);
