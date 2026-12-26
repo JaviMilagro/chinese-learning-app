@@ -124,14 +124,25 @@
     scroll-padding-bottom: 9em;
   }
 
-  /* Behind them only while they are stuck: a list lies under them then. */
-  @container scroll-state(stuck: bottom) {
+  /* No row shows between them. A browser that can tell draws this only while
+     they are stuck, with a list under them. */
+  .dock::before {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    inset: -16px 0 0;
+    background: linear-gradient(transparent, var(--gradient-to) 16px);
+  }
+
+  @supports (container-type: scroll-state) {
     .dock::before {
-      content: "";
-      position: absolute;
-      z-index: -1;
-      inset: -16px 0 0;
-      background: linear-gradient(transparent, var(--gradient-to) 16px);
+      content: none;
+    }
+
+    @container scroll-state(stuck: bottom) {
+      .dock::before {
+        content: "";
+      }
     }
   }
 }

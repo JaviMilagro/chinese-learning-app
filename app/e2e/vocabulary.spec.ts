@@ -1,7 +1,12 @@
 // Vocabulary in a real browser. The database is answered here, at the address
 // playwright.config.ts gives the app: no real project is touched.
 
-import { expect, test as base, type Page } from "@playwright/test";
+import {
+  expect,
+  test as base,
+  type Locator,
+  type Page,
+} from "@playwright/test";
 import { readFileSync } from "node:fs";
 
 const DATABASE = "https://supabase.test";
@@ -387,6 +392,57 @@ const docked = (page: Page, name: string | RegExp) =>
     .evaluate(
       (button) => getComputedStyle(button.parentElement as Element).position,
     );
+
+// The section's page clips its decoration without scrolling, on every screen.
+for (const [width, height] of [
+  [320, 720],
+  [844, 390],
+] as const) {
+  test(`nothing scrolls sideways at ${String(width)} x ${String(height)}`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width, height });
+    await signedIn(page, 1, dueRows(5));
+    const check = async (shown: Locator) => {
+      await expect(shown.first()).toBeVisible();
+      expect(await fits(page), page.url()).toBe(true);
+    };
+    const button = (name: string | RegExp) =>
+      page.getByRole("button", { name });
+    await page.goto("/");
+    await check(page.getByRole("heading"));
+    for (const tab of ["today", "saved", "browse"]) {
+      await page.goto(`/vocabulary?tab=${tab}`);
+      await check(page.getByRole("tabpanel").locator("> *"));
+    }
+    await page.goto("/vocabulary/learn");
+    await check(button(/^Already know/));
+    await page.goto(`/vocabulary/learn?word=${encodeURIComponent("茶|chá")}`);
+    await check(page.getByRole("heading", { name: "茶" }));
+    await button("Back to Vocabulary").click();
+
+    await page.goto("/vocabulary/quiz");
+    const options = page
+      .getByRole("group", { name: "Answer choices" })
+      .getByRole("button");
+    await check(options);
+    while (await options.first().isVisible()) {
+      await options.first().click();
+      await check(button(/^(Next|See results)/));
+      await button(/^(Next|See results)/).click();
+    }
+    await check(button("Play again"));
+
+    await page.goto("/vocabulary/review");
+    for (let i = 0; i < 5; i++) {
+      await check(button("Show answer"));
+      await button("Show answer").click();
+      await check(button(/^Good /));
+      await button(/^Good /).click();
+    }
+    await check(page.getByRole("heading", { name: "Well done!" }));
+  });
+}
 
 // The browser's own text size, as its settings change it.
 async function textSize(page: Page, pixels: number) {
