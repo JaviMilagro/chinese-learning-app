@@ -1,51 +1,108 @@
-// The bare sign-in and onboarding screens: docs/account.md.
+// Sign-in and onboarding: docs/account.md.
 
 import { act, fireEvent, render, screen } from "@testing-library/react";
-import { expect, test, vi } from "vitest";
-import { App } from "./App";
-import { connection } from "./features/account/testing";
-import { signIn } from "./data/fake-supabase";
-import { onboarded, setUpShell } from "./data/test-shell";
+import { BrowserRouter, useRoutes } from "react-router";
+import { beforeEach, expect, test, vi } from "vitest";
+import { signIn } from "../../data/fake-supabase";
+import { onboarded, setUpShell } from "../../data/test-shell";
+import { standInForDialog } from "../../ui/test-dialog";
+import { onboardingRoutes, signInRoutes } from "./routes";
+import { button, click, connection } from "./testing";
 
 const shell = setUpShell("screens");
-const button = (name: string) => screen.getByRole("button", { name });
-const click = (name: string) => {
-  fireEvent.click(button(name));
+standInForDialog();
+beforeEach(() => {
+  history.replaceState(null, "", "/sign-in");
+});
+
+// Account's screens, with a heading where Home would be.
+const Screens = () =>
+  useRoutes([
+    ...signInRoutes,
+    ...onboardingRoutes,
+    { path: "/", element: <h1>Home</h1> },
+  ]);
+const open = () => {
+  render(
+    <BrowserRouter>
+      <Screens />
+    </BrowserRouter>,
+  );
 };
+
 const type = (label: string, value: string) => {
   fireEvent.change(screen.getByLabelText(label), { target: { value } });
 };
 const says = (text: RegExp) => screen.findByText(text);
+const heading = (name: string) => screen.findByRole("heading", { name });
 const askForLink = () => {
   type("Email address", "test@example.com");
   click("Email me a sign-in link");
 };
 const welcome = async () => {
+  history.replaceState(null, "", "/onboarding");
   await signIn(shell.client, shell.me);
-  render(<App />);
+  open();
   await screen.findByRole("heading", { name: "Welcome" });
 };
 
 test("an email link needs no Google account", async () => {
-  render(<App />);
+  open();
   askForLink();
   await says(/in this browser/);
-  const heading = screen.getByRole("heading", { name: "Check your inbox" });
+  const title = screen.getByRole("heading", { name: "Check your inbox" });
   await vi.waitFor(() => {
-    expect(document.activeElement).toBe(heading);
+    expect(document.activeElement).toBe(title);
   });
   expect(document.title).toBe("Check your inbox · Learn Chinese");
-  click("Use another email");
+  click("Use another method");
   expect(screen.getByLabelText("Email address")).toBeInTheDocument();
 });
 
 test("a second tap sends no second link", async () => {
-  render(<App />);
+  open();
   shell.server.state.linkHeld = new Promise(() => undefined);
   askForLink();
   expect(button("Email me a sign-in link")).toBeDisabled();
   expect(button("Continue with Google")).toBeDisabled();
   await act(() => Promise.resolve());
+});
+
+// docs/account.md, edge cases: resend, after a wait.
+test("a link can be asked for again after a minute", async () => {
+  vi.useFakeTimers({ toFake: ["Date", "setInterval", "clearInterval"] });
+  open();
+  // Its own address: an earlier test's request may still arrive.
+  type("Email address", "again@example.com");
+  click("Email me a sign-in link");
+  await says(/in this browser/);
+  expect(button("Resend link in 60 seconds")).toBeDisabled();
+  act(() => {
+    vi.advanceTimersByTime(59_000);
+  });
+  expect(button("Resend link in 1 second")).toBeDisabled();
+  act(() => {
+    vi.advanceTimersByTime(1000);
+  });
+  click("Resend link");
+  await says(/Link sent again/);
+  expect(
+    shell.server.emails.filter(({ email }) => email === "again@example.com"),
+  ).toHaveLength(2);
+  expect(button(/Resend link in/)).toBeDisabled();
+});
+
+test("a second link that is refused says why", async () => {
+  vi.useFakeTimers({ toFake: ["Date", "setInterval", "clearInterval"] });
+  open();
+  askForLink();
+  await says(/in this browser/);
+  act(() => {
+    vi.advanceTimersByTime(60_000);
+  });
+  shell.server.state.noLink = { status: 429, code: "x" };
+  click("Resend link");
+  await says(/Too many links/);
 });
 
 test.each([
@@ -54,7 +111,7 @@ test.each([
   [500, "unexpected_failure", /could not be sent/],
 ])("a link refused with %i %s says why", async (status, code, text) => {
   shell.server.state.noLink = { status, code };
-  render(<App />);
+  open();
   askForLink();
   const first = await says(text);
   // The message can be on screen a moment before it takes the focus.
@@ -72,13 +129,13 @@ test("Google that does not start says so", async () => {
   vi.spyOn(shell.client.auth, "signInWithOAuth").mockRejectedValue(
     new Error("no"),
   );
-  render(<App />);
+  open();
   click("Continue with Google");
   await says(/Google sign-in did not start/);
 });
 
 test("offline, neither way in is offered", async () => {
-  render(<App />);
+  open();
   connection(false);
   expect(await screen.findByRole("status")).toHaveTextContent("You're offline");
   expect(button("Continue with Google")).toBeDisabled();
@@ -89,16 +146,36 @@ test("offline, neither way in is offered", async () => {
   });
 });
 
+// docs/architecture.md, Privacy.
+test("the privacy sheet says what is kept, and by whom", () => {
+  open();
+  click("Privacy details");
+  const sheet = screen.getByRole("dialog", { name: "What we store" });
+  for (const fact of [
+    "email address",
+    "name and picture Google sends",
+    "never stores microphone audio",
+    "deleted after 7 days",
+    "Anthropic keeps requests to its AI model for 30 days",
+    "ElevenLabs",
+    "on this device",
+    "from our database",
+  ])
+    expect(sheet).toHaveTextContent(fact);
+  click("Got it");
+  expect(screen.queryByRole("dialog")).toBeNull();
+});
+
 test("an expired link is explained", () => {
   history.replaceState(null, "", "/sign-in#error_code=otp_expired&error=x");
-  render(<App />);
+  open();
   expect(screen.getByRole("alert")).toHaveTextContent("has expired");
 });
 
 // docs/contracts/app.md, Screens.
 test("a message that comes with the screen keeps the focus", () => {
   history.replaceState(null, "", "/sign-in#error_code=otp_expired&error=x");
-  render(<App />);
+  open();
   expect(document.activeElement).toBe(screen.getByRole("alert"));
 });
 
@@ -110,7 +187,7 @@ test.each([
   shell.server.profiles.set(shell.me, onboarded());
   await signIn(shell.client, shell.me);
   history.replaceState(null, "", `/sign-in#${hash}`);
-  render(<App />);
+  open();
   expect(document.activeElement).toBe(screen.getByRole("alert"));
   expect(document.title).toBe("Sign-in link · Learn Chinese");
   // Nothing on this screen can ask for another link.
@@ -119,13 +196,13 @@ test.each([
   );
   screen.getByRole("heading", { level: 1 });
   fireEvent.click(screen.getByRole("link", { name: "Continue to the app" }));
-  await screen.findByRole("link", { name: "Profile" });
+  await heading("Home");
 });
 
 test("a link from another browser is explained", async () => {
   history.replaceState(null, "", "/sign-in?code=code-someone");
   shell.restart();
-  render(<App />);
+  open();
   await says(/did not work here. Open it in the browser you asked from/);
 });
 
@@ -147,7 +224,7 @@ test("onboarding asks for a name and one of three levels", async () => {
   type("Your name", "  Ana ");
   fireEvent.click(screen.getByRole("radio", { name: "HSK 2" }));
   click("Start learning");
-  await screen.findByRole("link", { name: "Profile" });
+  await heading("Home");
   expect(shell.server.profiles.get(shell.me)?.hsk_level).toBe(2);
   expect(shell.server.profiles.get(shell.me)?.display_name).toBe("Ana");
 });
@@ -170,7 +247,7 @@ test("a failed save says so, sends once, and can be tried again", async () => {
   await says(/was not saved/);
   shell.server.state.down = false;
   click("Start learning");
-  await screen.findByRole("link", { name: "Profile" });
+  await heading("Home");
   expect(shell.server.profiles.get(shell.me)?.hsk_level).toBe(1);
 });
 

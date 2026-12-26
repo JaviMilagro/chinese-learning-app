@@ -1,6 +1,7 @@
 // docs/account.md §9, decision 8, and docs/architecture.md, Privacy: what the app
 // says it stores. It must stay true of what the app does.
 
+import { useState } from "react";
 import { transcriptRetentionDays } from "../../lib/config";
 import { Button } from "../../ui/Button";
 import { Sheet } from "../../ui/Sheet";
@@ -29,6 +30,7 @@ const WHAT_WE_STORE = [
   ],
 ] as const;
 
+// The whole of it, for the sign-in screen and the profile.
 export function PrivacySheet({
   title,
   done,
@@ -50,5 +52,33 @@ export function PrivacySheet({
       </ul>
       <Button onClick={onClose}>{done}</Button>
     </Sheet>
+  );
+}
+
+export function Privacy() {
+  const [open, setOpen] = useState(false);
+  return (
+    <div className={styles.privacy}>
+      We keep only your name, email, HSK level and study progress.{" "}
+      <button
+        type="button"
+        className={styles.link}
+        aria-haspopup="dialog"
+        onClick={() => {
+          setOpen(true);
+        }}
+      >
+        Privacy details
+      </button>
+      {open && (
+        <PrivacySheet
+          title="What we store"
+          done="Got it"
+          onClose={() => {
+            setOpen(false);
+          }}
+        />
+      )}
+    </div>
   );
 }
