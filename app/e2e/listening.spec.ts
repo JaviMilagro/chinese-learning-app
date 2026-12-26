@@ -137,6 +137,80 @@ async function replay(page: Page) {
   await expect(page.getByText("Playing… · Line 1")).toBeVisible();
 }
 
+// The buttons are on the screen whole, at its foot, and the page does not move:
+// the lines scroll instead.
+async function footed(page: Page, ...names: (string | RegExp)[]) {
+  for (const name of names)
+    await expect(button(page, name)).toBeInViewport({ ratio: 1 });
+  const last = await button(page, names.at(-1) ?? "").boundingBox();
+  expect((last?.y ?? 0) + (last?.height ?? 0)).toBeGreaterThan(844 - 40);
+  expect(await page.evaluate(() => document.documentElement.scrollHeight)).toBe(
+    844,
+  );
+  expect(
+    await page.getByRole("list").evaluate((list) => {
+      list.scrollTop = list.scrollHeight;
+      const end = list.scrollTop;
+      list.scrollTop = 0;
+      return end;
+    }),
+  ).toBeGreaterThan(0);
+}
+
+// On a low screen not everything fits: the page scrolls under the buttons.
+async function low(page: Page, ...names: (string | RegExp)[]) {
+  await page.setViewportSize({ width: 390, height: 600 });
+  await page.evaluate(() => {
+    scrollTo(0, 0);
+  });
+  for (const name of names)
+    await expect(button(page, name)).toBeInViewport({ ratio: 1 });
+}
+
+// What is reached by keyboard comes to rest above the buttons.
+async function clear(page: Page, focused: string, above: RegExp) {
+  await button(page, focused).blur();
+  await button(page, focused).focus();
+  const at = await button(page, focused).boundingBox();
+  const under = await button(page, above).boundingBox();
+  expect((at?.y ?? 0) + (at?.height ?? 0)).toBeLessThanOrEqual(under?.y ?? 0);
+}
+
+// A screen with no room left still shows some of the lines, in their own box.
+async function roomed(page: Page) {
+  await page.setViewportSize({ width: 320, height: 420 });
+  const [height, all] = await page
+    .getByRole("list")
+    .evaluate((list) => [list.clientHeight, list.scrollHeight] as const);
+  expect(height).toBeGreaterThanOrEqual(8 * 16);
+  expect(height).toBeLessThan(all);
+  await page.setViewportSize({ width: 390, height: 844 });
+}
+
+test("the buttons under a transcript stay in view", async ({
+  page,
+  context,
+}) => {
+  await database(context);
+  await page.goto(`/listening/clip?clip=${subway.id}`);
+  for (const layer of ["Show Hanzi", "Add Pinyin", "Add English"])
+    await button(page, layer).click();
+  await footed(page, "Hide transcript", /^Answer questions/);
+  // "Hide transcript" stands at the foot of its card, right over the other.
+  const hide = await button(page, "Hide transcript").boundingBox();
+  const on = await button(page, /^Answer questions/).boundingBox();
+  expect((on?.y ?? 0) - (hide?.y ?? 0) - (hide?.height ?? 0)).toBeLessThan(40);
+  await roomed(page);
+  await low(page, /^Answer questions/);
+  await clear(page, "Hide transcript", /^Answer questions/);
+  await page.setViewportSize({ width: 390, height: 844 });
+  await answer(page);
+  await button(page, "English").click();
+  await footed(page, "All clips", "Listen again");
+  await roomed(page);
+  await low(page, "All clips", "Listen again");
+});
+
 for (const width of [320, 390]) {
   test(`a clip from the hub to its review at ${String(width)} px`, async ({
     page,

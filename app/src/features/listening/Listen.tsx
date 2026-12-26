@@ -7,6 +7,7 @@ import { byId } from "../../lib/levels";
 import { sectionVariables } from "../../lib/theme";
 import { AudioPlayer } from "../../ui/AudioPlayer";
 import { Button } from "../../ui/Button";
+import { Dock } from "../../ui/Dock";
 import { useScreenHeading } from "../../ui/focus";
 import { ProgressHeader } from "../../ui/ProgressHeader";
 import type { ClipPlayer } from "../../ui/useClipPlayer";
@@ -93,9 +94,11 @@ export function Listen({
         first={first}
         onStage={onStage}
       />
-      <Button onClick={onAnswer}>
-        Answer questions ({clip.questions.length})
-      </Button>
+      <Dock long={stage > 0}>
+        <Button onClick={onAnswer}>
+          Answer questions ({clip.questions.length})
+        </Button>
+      </Dock>
     </>
   );
 }
