@@ -9,7 +9,7 @@ import { expect, test } from "vitest";
 import { CLIP_LIMIT_MS } from "../src/lib/config";
 import { serviceWorker, writeServiceWorker } from "./build";
 
-test("the list holds the app, without clips, strokes and later levels", () => {
+test("the list holds the app and its strokes, without clips, pictures and later levels", () => {
   const out = mkdtempSync(join(tmpdir(), "sw-"));
   const files = {
     "index.html": '<script type="module" src="/assets/index-a.js"></script>',
@@ -20,7 +20,8 @@ test("the list holds the app, without clips, strokes and later levels", () => {
     "assets/hsk4-a.js": "",
     "assets/hsk7-9-a.js": "",
     "audio/r11/a.mp4": "",
-    "strokes/汉.json": "",
+    "images/a.webp": "",
+    "assets/strokes-a.js": "",
   };
   for (const [path, text] of Object.entries(files)) {
     mkdirSync(dirname(join(out, path)), { recursive: true });
@@ -36,11 +37,12 @@ test("the list holds the app, without clips, strokes and later levels", () => {
     "/assets/hsk1-a.js",
     "/assets/hsk3-a.js",
     "/assets/index-a.js",
+    "/assets/strokes-a.js",
     "/",
   ]);
 });
 
-test("the clip store's name follows the clips, not the app", () => {
+test("the stores of clips and pictures are named after them, not the app", () => {
   const out = mkdtempSync(join(tmpdir(), "sw-"));
   const write = (path: string, text: string) => {
     mkdirSync(dirname(join(out, path)), { recursive: true });
@@ -49,19 +51,25 @@ test("the clip store's name follows the clips, not the app", () => {
   const names = () => {
     writeServiceWorker(out);
     const written = readFileSync(join(out, "sw.js"), "utf8");
-    return ["VERSION", "CLIPS"].map(
+    return ["VERSION", "CLIPS", "IMAGES"].map(
       (name) => new RegExp(`const ${name} = "(\\w+)"`).exec(written)?.[1],
     );
   };
   write("index.html", '<script type="module" src="/assets/index-a.js">');
   write("assets/index-a.js", "one");
   write("audio/r11/a.mp4", "sound");
-  const [version, clips] = names();
+  write("images/a.webp", "picture");
+  const [version, clips, images] = names();
   write("assets/index-a.js", "two");
-  const [newer, kept] = names();
-  expect([newer === version, kept]).toEqual([false, clips]);
+  const [newer, ...kept] = names();
+  expect([newer === version, ...kept]).toEqual([false, clips, images]);
+  // Each store goes by its own files alone.
+  write("images/a.webp", "other picture");
+  const [, sameClips, newImages] = names();
+  expect([sameClips === clips, newImages === images]).toEqual([true, false]);
   write("audio/r11/a.mp4", "other sound");
-  expect(names()[1]).not.toBe(clips);
+  const [, newClips, sameImages] = names();
+  expect([newClips === clips, sameImages === newImages]).toEqual([false, true]);
   rmSync(out, { recursive: true });
 });
 
