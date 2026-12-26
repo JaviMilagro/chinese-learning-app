@@ -1,0 +1,87 @@
+.line {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  padding: 9px 11px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-medium);
+  overflow-wrap: anywhere;
+}
+
+/* Over the look of a marked line, which it may be too. */
+li.line[aria-current="true"] {
+  border-color: var(--accent);
+  background: var(--accent-pale);
+}
+
+.line[data-marked] {
+  border-color: var(--accent-edge);
+  background: var(--accent-wash);
+}
+
+.mark {
+  border-bottom: 2px solid currentcolor;
+  background: var(--accent-tint);
+  color: inherit;
+}
+
+.speaker {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  min-width: 24px;
+  min-height: 24px;
+  margin-top: 2px;
+  border-radius: 50%;
+  background: var(--accent-tint);
+  color: var(--accent-text);
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.speaker[data-speaker="B"] {
+  background: var(--accent-text);
+  color: var(--card);
+}
+
+/* Read out, not drawn. */
+.name {
+  composes: unseen from "./shared.module.css";
+}
+
+.text {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+
+.zh {
+  font-family: var(--font-chinese);
+  font-size: 15px;
+  font-weight: 500;
+  line-height: 1.45;
+}
+
+.pinyin,
+.english {
+  font-size: 12px;
+  line-height: 1.4;
+}
+
+.pinyin {
+  color: var(--accent-text);
+}
+
+.english {
+  color: var(--secondary-text);
+}
+
+/* Contrast themes drop backgrounds: the line being heard keeps a mark. */
+@media (forced-colors: active) {
+  .line[aria-current="true"] {
+    border: 3px solid Highlight;
+  }
+}

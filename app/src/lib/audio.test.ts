@@ -442,3 +442,70 @@ test("nothing is fetched ahead for a learner who saves data", async () => {
   expect(fetched).not.toHaveBeenCalled();
   vi.unstubAllGlobals();
 });
+
+// docs/contracts/app.md, Recorded audio.
+test("a file that breaks half way is told with the notice, unless stopped before", async () => {
+  const told = vi.fn();
+  const forget = onClipUnavailableOffline(told);
+  vi.spyOn(navigator, "onLine", "get").mockReturnValue(false);
+  const { result } = renderHook(useAudio);
+  await act(() => result.current.play("a.mp3"));
+  act(() => {
+    result.current.stop();
+  });
+  media.fail();
+  expect(result.current.broken).toBe(false);
+  await act(() => result.current.play("a.mp3"));
+  media.fail();
+  expect(result.current.broken).toBe(true);
+  expect(told).toHaveBeenCalledTimes(1);
+  // Stopping it afterwards takes it back.
+  act(() => {
+    result.current.stop();
+  });
+  expect(result.current.broken).toBe(false);
+  forget();
+});
+
+test("a file that breaks before it sounds is for play() to tell", async () => {
+  const { result } = renderHook(useAudio);
+  // One that sounded before it does not count for this one.
+  await act(() => result.current.play("a.mp3"));
+  media.play.mockRejectedValueOnce(new DOMException("", "NotSupportedError"));
+  await act(() => result.current.play("b.mp3"));
+  media.fail();
+  expect(result.current.broken).toBe(false);
+});
+
+test("a clip says it is waiting for more of its file, until it has it", async () => {
+  const { result } = renderHook(useAudio);
+  const other = renderHook(useAudio);
+  await act(() => result.current.play("a.mp3"));
+  const waits = () => {
+    media.emit("waiting", () => undefined);
+  };
+  for (const event of ["playing", "canplay", "pause", "ended", "error"]) {
+    waits();
+    expect(result.current.waiting).toBe(true);
+    expect(other.result.current.waiting).toBe(false);
+    media.emit(event, () => undefined);
+    expect(result.current.waiting).toBe(false);
+  }
+  waits();
+  await act(() => result.current.play("b.mp3"));
+  expect(result.current.waiting).toBe(false);
+});
+
+// A broken element says nothing when it is paused.
+test("stopping a broken clip is seen without an event from the element", async () => {
+  const { result } = renderHook(useAudio);
+  await act(() => result.current.play("a.mp3"));
+  media.fail();
+  vi.spyOn(HTMLMediaElement.prototype, "pause").mockImplementationOnce(
+    () => undefined,
+  );
+  act(() => {
+    result.current.stop();
+  });
+  expect(result.current.broken).toBe(false);
+});
