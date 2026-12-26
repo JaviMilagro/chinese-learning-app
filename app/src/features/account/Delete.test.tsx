@@ -85,6 +85,21 @@ function held() {
     answer();
   };
 }
+// The same, for one that then fails.
+function heldFailure() {
+  let fail: () => void = () => undefined;
+  server(
+    () =>
+      new Promise((_, refuseIt) => {
+        fail = () => {
+          refuseIt(new ApiError("provider_unavailable"));
+        };
+      }),
+  );
+  return () => {
+    fail();
+  };
+}
 const done = () => Promise.resolve();
 const lost = () => Promise.reject(new ApiError("provider_unavailable"));
 const refused = () => Promise.reject(new ApiError("not_signed_in"));
@@ -311,15 +326,7 @@ test("an account seen to be there afterwards is not wiped for it", async () => {
 });
 
 test("Back closes the dialog, and a failure is told where the learner is", async () => {
-  let fail: () => void = () => undefined;
-  server(
-    () =>
-      new Promise((_, refuseIt) => {
-        fail = () => {
-          refuseIt(new ApiError("provider_unavailable"));
-        };
-      }),
-  );
+  const fail = heldFailure();
   await dialog("/", "/profile");
   type("DELETE");
   await confirm();
@@ -541,15 +548,7 @@ test("a notice is not said again at the next sign-in", async () => {
 });
 
 test("nor is one that failed after the learner signed out", async () => {
-  let fail: () => void = () => undefined;
-  server(
-    () =>
-      new Promise((_, refuseIt) => {
-        fail = () => {
-          refuseIt(new ApiError("provider_unavailable"));
-        };
-      }),
-  );
+  const fail = heldFailure();
   await dialog();
   type("DELETE");
   await confirm();
