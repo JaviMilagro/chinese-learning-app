@@ -70,7 +70,8 @@ span.badge {
 
 .meaning {
   font-family: var(--font-title);
-  font-size: 20px;
+  /* At 320 px with doubled text, "embarrassed" still fits its line. */
+  font-size: min(20px, 6vw);
   font-weight: 600;
 }
 
@@ -210,6 +211,12 @@ span.badge {
   flex-wrap: wrap;
   align-items: center;
   gap: 14px;
+}
+
+/* Beside the tick, unless the text is too large for that. */
+.done > div {
+  flex: 1 1 8em;
+  min-width: 0;
 }
 
 .tick {

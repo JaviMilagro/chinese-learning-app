@@ -17,8 +17,8 @@
 
 /* A button that stays pressed. Windows contrast themes drop backgrounds. */
 @media (forced-colors: active) {
-  /* With the element, so that it wins over any pressed look of ours. */
-  button.pressable[aria-pressed="true"] {
+  /* So that it wins over any pressed look of ours. */
+  :root button.pressable[aria-pressed="true"] {
     forced-color-adjust: none;
     background: Highlight;
     color: HighlightText;
@@ -34,7 +34,7 @@
   flex-shrink: 0;
   min-height: var(--tap);
   padding: 0 13px;
-  border: 1.5px solid color-mix(in srgb, var(--accent) 20%, var(--card));
+  border: 1.5px solid var(--accent-line);
   border-radius: var(--radius-control);
   background: var(--card);
   font-size: 12.5px;
