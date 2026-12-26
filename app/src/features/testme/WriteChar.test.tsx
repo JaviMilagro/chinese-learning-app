@@ -19,7 +19,13 @@ import type { Answer } from "./quizRound";
 const box = vi.hoisted(() => {
   // What the screen asked to be told of.
   const events: WriterEvents = {};
-  return { events, restart: vi.fn(), reveal: vi.fn(), char: "" };
+  return {
+    events,
+    restart: vi.fn(),
+    reveal: vi.fn(),
+    char: "",
+    state: "ready",
+  };
 });
 vi.mock("../../ui/useHanziWriter", () => ({
   useHanziWriter: (char: string, events: WriterEvents) => {
@@ -27,7 +33,7 @@ vi.mock("../../ui/useHanziWriter", () => ({
     box.events = events;
     return {
       target: () => undefined,
-      state: "ready",
+      state: box.state,
       restart: box.restart,
       reveal: box.reveal,
     };
@@ -37,6 +43,7 @@ vi.mock("../../ui/useHanziWriter", () => ({
 afterEach(() => {
   cleanup();
   vi.clearAllMocks();
+  box.state = "ready";
 });
 
 const answers = vi.fn();
@@ -62,7 +69,11 @@ async function ask() {
   const file = await quizOfLevel(3);
   const item = file?.items.find((i) => i.itemId === "hsk3-qq-char-safe");
   if (!item) throw new Error("no question");
-  render(<Asked item={item} />);
+  const { rerender } = render(<Asked item={item} />);
+  // As the box does when something of it changes.
+  return () => {
+    rerender(<Asked item={item} />);
+  };
 }
 
 const main = () => document.body.textContent;
@@ -129,4 +140,14 @@ test("not sure shows the character", async () => {
   fireEvent.click(button(/not sure/));
   expect(verdict("The answer")).toBeInTheDocument();
   expect(box.reveal).toHaveBeenCalled();
+});
+
+test("answered before the box is there, the character waits for it", async () => {
+  box.state = "loading";
+  const changed = await ask();
+  fireEvent.click(button(/not sure/));
+  expect(box.reveal).not.toHaveBeenCalled();
+  box.state = "ready";
+  changed();
+  expect(box.reveal).toHaveBeenCalledOnce();
 });
