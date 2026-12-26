@@ -12,6 +12,7 @@ import json
 import sys
 import unicodedata
 import zlib
+from itertools import permutations
 from typing import Any
 
 import items_check as I
@@ -25,7 +26,7 @@ LEVELS = (1,)
 # where the right option goes, question after question
 KEYS = "BCACABABCCBA"
 NTH = ("neutral", "first", "second", "third", "fourth")
-MARKS = ("", "\u0304", "\u0301", "\u030c", "\u0300")
+MARKS = {tone: mark for mark, tone in V.COMBINING.items()}
 # the sounds a learner confuses (docs/test-me.md §3.1): initials at the start, finals at the end
 INITIALS = (("zh", "z"), ("ch", "c"), ("sh", "s"), ("j", "q"), ("q", "x"), ("b", "p"),
             ("d", "t"), ("g", "k"), ("n", "l"))  # fmt: skip
@@ -36,13 +37,17 @@ Item = dict[str, Any]
 
 
 def toned(base: str, tone: int) -> str:
-    """A toneless syllable with its tone mark on the vowel that carries it."""
+    """A toneless syllable with its tone mark where vocab_check says it goes."""
     if not tone:
         return base
-    at = next((base.find(v) for v in "ae" if v in base), base.find("o") if "ou" in base else -1)
-    if at < 0:
-        at = max(base.rfind(v) for v in "aeiouü")
-    return unicodedata.normalize("NFC", base[: at + 1] + MARKS[tone] + base[at + 1 :])
+    marked = (
+        base[: n + 1] + MARKS[tone] + base[n + 1 :] for n, c in enumerate(base) if c in "aeiouü"
+    )
+    return next(
+        unicodedata.normalize("NFC", s)
+        for s in marked
+        if V.marked_right(unicodedata.normalize("NFC", s))
+    )
 
 
 def real_syllables() -> set[str]:
@@ -63,12 +68,37 @@ def swapped(base: str) -> list[tuple[str, str]]:
     return found
 
 
-def variants(word: str, pinyin: str, heard: bool) -> list[tuple[str, str]]:
-    """Two wrong readings of a word, one by its tone and one by a sound where it has both,
-    each with why it is wrong."""
-    real, readings = real_syllables(), I._readings(word)
-    tones: list[tuple[str, str]] = []
-    sounds: list[tuple[str, str]] = []
+# how the three readings of a question stand to each other, question after question: the right one
+# nearest the other two, a wrong one nearest, or all as far apart. So "pick the middle one" and
+# "drop the middle one" both score what guessing does (a test holds the file to it).
+SHAPES = ("even", "wrong", "right", "wrong")
+
+
+def apart(a: str, b: str) -> int:
+    """Letters and tone marks to change to turn one reading into the other."""
+    one, two = (unicodedata.normalize("NFD", t) for t in (a, b))
+    row = list(range(len(two) + 1))
+    for i, x in enumerate(one, 1):
+        last, row[0] = row[0], i
+        for j, y in enumerate(two, 1):
+            last, row[j] = row[j], min(row[j] + 1, row[j - 1] + 1, last + (x != y))
+    return row[-1]
+
+
+def shape(right: str, one: str, two: str) -> str | None:
+    said = (right, one, two)
+    far = [sum(apart(a, b) for b in said) for a in said]
+    if len(set(far)) == 1:
+        return "even"
+    if far.count(min(far)) > 1:
+        return None
+    return "right" if far[0] == min(far) else "wrong"
+
+
+def changes(pinyin: str) -> list[tuple[str, str]]:
+    """The readings one tone or one sound away, each with what differs."""
+    real = real_syllables()
+    found = []
     at = 0
     for syllable in V.tokenize(pinyin):
         start = pinyin.index(syllable, at)
@@ -76,23 +106,46 @@ def variants(word: str, pinyin: str, heard: bool) -> list[tuple[str, str]]:
         base, tone = V.syl(syllable)
         if not tone:
             continue
-        others = [(toned(base, t), f"has the {NTH[tone]} tone, not the {NTH[t]}", tones)
+        others = [(toned(base, t), f"has the {NTH[tone]} tone, not the {NTH[t]}")
                   for t in range(1, 5) if t != tone]  # fmt: skip
-        others += [(toned(new, tone), said, sounds) for new, said in swapped(base)]
-        for other, difference, kind in others:
-            wrong = pinyin[:start] + other + pinyin[at:]
-            alike = heard and I._sounds(wrong) == I._sounds(pinyin)
-            if other in real and wrong.replace(" ", "") not in readings and not alike:
-                why = f"{word} ({pinyin}): {syllable} {difference}."
-                kind.append((wrong, why))
-    turn = zlib.crc32(word.encode())
-    picked = [kind[turn % len(kind)] for kind in (tones, sounds) if kind]
-    rest = [v for v in tones + sounds if v not in picked]
-    while len(picked) < 2 and rest:
-        picked.append(rest.pop(turn % len(rest)))
-    if len(picked) < 2:
-        raise ValueError(f"{word}: no two wrong readings")
-    return picked
+        others += [(toned(new, tone), said) for new, said in swapped(base)]
+        for other, difference in others:
+            if other in real:
+                if syllable[0].isupper():
+                    other = other[0].upper() + other[1:]
+                found.append((pinyin[:start] + other + pinyin[at:], f"{syllable} {difference}"))
+    return found
+
+
+def variants(word: str, pinyin: str, heard: bool, turn: int) -> list[tuple[str, str]]:
+    """Two wrong readings of a word, in the shape of this question's turn, each with why."""
+    readings = []
+    for known in [*I._readings(word), pinyin]:
+        try:
+            readings.append(I._reading(word, known))
+        except ValueError:
+            continue
+
+    def wrong(other: str) -> bool:
+        alike = heard and I._sounds(word, other) == I._sounds(word, pinyin)
+        return I._reading(word, other) not in readings and not alike
+
+    one = {other: said for other, said in changes(pinyin) if wrong(other)}
+    two: dict[str, str] = {}  # two changes away: only next to the reading in between
+    for first, said in one.items():
+        for other, more in changes(first):
+            if other != pinyin and other not in one and wrong(other):
+                two.setdefault(other, f"{said}, and {more}")
+    pairs = [(a, b) for n, a in enumerate(one) for b in list(one)[n + 1 :]]
+    pairs += [(a, b) for a in one for b in two if apart(a, b) == 1]
+    seed = zlib.crc32(word.encode())
+    for k in range(len(SHAPES)):
+        wanted = SHAPES[(turn + k) % len(SHAPES)]
+        fits = [pair for pair in pairs if shape(pinyin, *pair) == wanted]
+        if fits:
+            differs = one | two
+            return [(w, f"{word} ({pinyin}): {differs[w]}.") for w in fits[seed % len(fits)]]
+    raise ValueError(f"{word}: no two wrong readings")
 
 
 def tokens(text: str) -> list[dict[str, str | None]]:
@@ -135,8 +188,12 @@ class Level:
     def __init__(self, level: int, cards: dict[int, list[W.Card]], audio: dict[str, str]):
         self.level, self.audio = level, audio
         listed = [c for lv in range(1, level + 1) for c in cards[lv]]
-        self.cards = {c["word"]: c for c in reversed(listed)}  # the lowest level's card
+        self.cards = {c["id"]: c for c in listed}
+        self.words: dict[str, list[W.Card]] = {}  # a word's cards, the lowest level's first
+        for card in listed:
+            self.words.setdefault(card["word"], []).append(card)
         self.stimuli: list[Item] = []
+        self.readings = 0  # pinyin questions so far
         self.items: list[Item] = []
 
     def stimulus(self, item: Item, kind: str, **holds: Any) -> None:
@@ -164,7 +221,7 @@ class Level:
             item["examChip"] = f"HSK {self.level} · {CHIPS[kind]} {part[1]}"
         item |= {
             "type": kind, "grammarId": None,
-            "showPinyin": "none" if self.level > 2 or I.TYPES[kind].pictures else "all",
+            "showPinyin": I.shown_pinyin(kind, self.level),
             "prompt": {"hanzi": None, "tokensWithPinyin": None, "gapPinyin": None,
                        "givenWord": None, "image": None, "minChars": None},
             "options": [],
@@ -179,14 +236,16 @@ class Level:
     def choose(self, item: Item, right: Item, wrong: list[tuple[Item, str]]) -> None:
         item["options"], item["answer"]["correctKey"] = placed(len(self.items), right, wrong)
 
-    def word_question(self, kind: str, words: list[str]) -> None:
-        """A question about one word card, the first of `words`."""
-        card, others = self.cards[words[0]], [self.cards[w] for w in words[1:]]
+    def word_question(self, kind: str, ids: list[str]) -> None:
+        """A question about one word card, the first of `ids`."""
+        card, others = self.cards[ids[0]], [self.cards[i] for i in ids[1:]]
         word, pinyin, gloss = card["word"], card["pinyin"], card["gloss"]
         syllables = (V.syl(s) for s in V.tokenize(pinyin))
         slug = "".join(f"{base}{tone or ''}" for base, tone in syllables).replace("ü", "v")
         name = kind.removeprefix("read_").replace("_", "-")
-        item = self.item(f"{name}-{slug}", kind, I.TYPES[kind].skill)
+        # the characters keep homophones apart (他, 她, 它): a released id never changes
+        code = "".join(f"{ord(c):x}" for c in word)
+        item = self.item(f"{name}-{slug}-{code}", kind, I.TYPES[kind].skill)
         item["review"] |= {
             "destination": "vocabulary", "vocabWordId": card["id"],
             "oneLineExplanation": f"{word} ({pinyin}): {gloss}.",
@@ -217,10 +276,28 @@ class Level:
             return
         heard = kind == "listen_word_pinyin"
         if heard:
+            if len(self.words[word]) > 1:  # the one recording of the word may say the other
+                raise ValueError(f"{word} has two cards: its recording cannot be asked")
             self.stimulus(item, "audio_word", audio=self.recording(word))
             item["review"]["transcriptPinyin"] = pinyin
-        wrong = [(option("", None, w, None), why) for w, why in variants(word, pinyin, heard)]
+        wrong = [
+            (option("", None, w, None), why)
+            for w, why in variants(word, pinyin, heard, self.readings)
+        ]
+        self.readings += 1
         self.choose(item, option("", None, pinyin, None), wrong)
+
+    def card(self, word: str, pinyin: str) -> W.Card:
+        found = [c for c in self.words[word] if c["pinyin"] == pinyin]
+        if not found:
+            raise ValueError(f"{word}: no card reads it {pinyin}")
+        return found[0]
+
+    def listed(self, word: str, pinyin: str, meaning: str) -> Item:
+        """A hand-written option; a word of the lists is shown with its card's meaning."""
+        if word in self.words:
+            meaning = self.card(word, pinyin)["gloss"]
+        return option("", word, pinyin, meaning)
 
     def written(self, source: Item) -> None:
         """A question written by hand in scripts/quiz/."""
@@ -245,23 +322,24 @@ class Level:
             text, found = printed(source["prompt"])
             item["prompt"] |= {"hanzi": text, "tokensWithPinyin": found}
         right, *wrong = source["options"]
-        self.choose(item, option("", *right[:3]), [(option("", *o[:3]), o[3]) for o in wrong])
+        options = [(self.listed(*o[:3]), o[3:]) for o in [right, *wrong]]
+        self.choose(item, options[0][0], [(found, why[0]) for found, why in options[1:]])
         if I.GAP in (item["prompt"]["hanzi"] or ""):
             filled = [right[1] if t["hanzi"] == I.GAP else t["pinyin"]
                       for t in item["prompt"]["tokensWithPinyin"]]  # fmt: skip
             item["review"]["transcriptPinyin"] = " ".join(p for p in filled if p)
             if skill == "reading":  # a measure word is a word to learn
                 item["review"] |= {"destination": "vocabulary",
-                                   "vocabWordId": self.cards[right[0]]["id"]}  # fmt: skip
+                                   "vocabWordId": self.card(right[0], right[1])["id"]}  # fmt: skip
 
     def order(self, item: Item, source: Item) -> None:
         found = tokens(source["tiles"])
         right = [t["hanzi"] for t in found]
         accepted = [right, *(a.split() for a in source.get("also", []))]
-        turns = (found[n:] + found[:n] for n in range(1, len(found)))
-        swaps = [found[::-1], *turns]
+        mixed = [list(order) for order in permutations(found)]
+        mixed = [order for order in mixed if [t["hanzi"] for t in order] not in accepted]
         item["prompt"]["english"] = source["english"]
-        item["prompt"]["tiles"] = next(s for s in swaps if [t["hanzi"] for t in s] not in accepted)
+        item["prompt"]["tiles"] = mixed[zlib.crc32(item["itemId"].encode()) % len(mixed)]
         item["answer"]["correctOrder"] = right
         if len(accepted) > 1:
             item["answer"]["otherOrders"] = accepted[1:]

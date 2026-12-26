@@ -13,6 +13,7 @@ import pytest
 import content_check as C
 import items_check as I
 import quiz_export as Q
+import vocab_check as V
 import words_export as W
 
 CONTENT = W.ROOT / "data" / "content"
@@ -20,6 +21,7 @@ QUIZ = "quiz/hsk1.json"
 NAMES = ("exam-formats.json", "words/hsk1.json", "words/hsk2.json", "words/hsk3.json",
          "words/synonyms.json", QUIZ)  # fmt: skip
 Doc = dict[str, Any]
+SAME = "two options are the same"
 
 
 @pytest.fixture(scope="module")
@@ -28,11 +30,16 @@ def doc() -> Doc:
     return loaded
 
 
-def run(tmp_path: Path, quiz: Doc) -> list[str]:
+def run(tmp_path: Path, quiz: Doc, cards: Callable[[list[Doc]], None] | None = None) -> list[str]:
     for name in NAMES:
         (tmp_path / name).parent.mkdir(exist_ok=True)
         shutil.copy(CONTENT / name, tmp_path / name)
     (tmp_path / QUIZ).write_text(Q.render(quiz), encoding="utf-8")
+    if cards:
+        path = tmp_path / "words" / "hsk1.json"
+        listed = json.loads(path.read_text(encoding="utf-8"))
+        cards(listed)
+        path.write_text(json.dumps(listed, ensure_ascii=False), encoding="utf-8")
     expected = {n: C.size(json.loads((tmp_path / n).read_text("utf-8"))) for n in NAMES}
     return C.check(tmp_path, expected=expected).errors
 
@@ -64,10 +71,10 @@ def on(slug: str, change: Callable[[Doc], object]) -> Callable[[Doc], None]:
     return apply
 
 
-MEANING, WORD = "word-meaning-ping2guo3", "meaning-word-fei1ji1"
-PINYIN, HEARD = "word-pinyin-shu1", "listen-word-pinyin-zhao3"
+MEANING, WORD = "word-meaning-ping2guo3-82f9679c", "meaning-word-fei1ji1-98de673a"
+PINYIN, HEARD = "word-pinyin-shu1-4e66", "listen-word-pinyin-zhao3-627e"
 BOOK, ORDER, REPLY = "measure-book", "order-mother", "reply-time"
-TILES = ["我妈妈", "在医院", "工作"]
+TILES = ["我妈妈", "想", "去医院"]
 
 
 def all_keys_a(quiz: Doc) -> None:
@@ -83,6 +90,42 @@ def all_keys_a(quiz: Doc) -> None:
                 o.pop("why", None)
             else:
                 o.setdefault("why", "No.")
+
+
+def synonyms_in_a_gap(quiz: Doc) -> None:
+    found = item(quiz, BOOK)
+    right(found).update(word="你")
+    wrong(found).update(word="您")
+
+
+def all_tiles_reversed(quiz: Doc) -> None:
+    for found in quiz["items"]:
+        if found["type"] == "order_words":
+            back = found["answer"]["correctOrder"][::-1]
+            found["prompt"]["tiles"].sort(key=lambda t: back.index(t["hanzi"]))
+
+
+def above_the_level(found: Doc) -> None:
+    old, new = "想", {"hanzi": "愿意", "pinyin": "yuànyì"}
+    next(t for t in found["prompt"]["tiles"] if t["hanzi"] == old).update(new)
+    order = found["answer"]["correctOrder"]
+    order[order.index(old)] = new["hanzi"]
+
+
+def same_twice(found: Doc, field: str) -> None:
+    first, second = [o for o in found["options"] if o["key"] != found["answer"]["correctKey"]]
+    second[field] = first[field]
+
+
+def asked_twice(slug: str) -> Callable[[Doc], None]:
+    def apply(quiz: Doc) -> None:
+        again = copy.deepcopy(item(quiz, slug))
+        again["itemId"] += "-again"
+        if again["stimulusId"]:
+            again["stimulusId"] = None
+        quiz["items"].append(again)
+
+    return apply
 
 
 BAD: list[tuple[str, Callable[[Doc], None], str]] = [
@@ -106,7 +149,7 @@ BAD: list[tuple[str, Callable[[Doc], None], str]] = [
      "is not Chinese"),
     ("another gloss", on(MEANING, lambda i: right(i).update(meaning="egg")), "the meaning is"),
     ("made-up meaning", on(MEANING, lambda i: wrong(i).update(meaning="zebra")), "of no word"),
-    ("synonym meaning", on("word-meaning-pian2yi", lambda i: (
+    ("synonym meaning", on("word-meaning-pian2yi-4fbf5b9c", lambda i: (
         i["prompt"].update(hanzi="和", tokensWithPinyin=[{"hanzi": "和", "pinyin": "hé"}]),
         i["review"].update(vocabWordId="和|hé"),
         right(i).update(meaning="and, together with"),
@@ -127,7 +170,7 @@ BAD: list[tuple[str, Callable[[Doc], None], str]] = [
     ("other word printed", on(PINYIN, lambda i: i["prompt"].update(hanzi="水")),
      "prompt.hanzi is 书"),
     ("not pinyin", on(PINYIN, lambda i: wrong(i).update(pinyin="xyz")), "is not pinyin"),
-    ("another reading", on("word-pinyin-che1", lambda i: wrong(i).update(pinyin="jū")),
+    ("another reading", on("word-pinyin-che1-8f66", lambda i: wrong(i).update(pinyin="jū")),
      "also a reading of 车"),
     ("sounds the same", on(HEARD, lambda i: wrong(i).update(pinyin="zhǎo")), "sounds like"),
     ("says another word",
@@ -155,6 +198,27 @@ BAD: list[tuple[str, Callable[[Doc], None], str]] = [
     ("four orders", on(ORDER, lambda i: i["answer"].update(otherOrders=[TILES[::-1]] * 3)),
      "is too long"),
     ("tile pinyin", on(ORDER, lambda i: i["prompt"]["tiles"][0].update(pinyin="hǎo")), "pinyin"),
+    ("synonym of the answer", synonyms_in_a_gap, "is a synonym of the answer"),
+    ("empty why", on(BOOK, lambda i: wrong(i).update(why="。")), "says nothing"),
+    ("punctuation tile", on(ORDER, lambda i: i["prompt"]["tiles"][0].update(hanzi="，")),
+     "only punctuation"),
+    ("another meaning", on(WORD, lambda i: wrong(i).update(meaning="a thing")),
+     "is not the meaning of"),
+    ("tiles reversed", all_tiles_reversed, "mixed the same way"),
+    ("another word printed", on(MEANING, lambda i: i["prompt"].update(hanzi="鸡蛋")),
+     "prompt.hanzi is 苹果"),
+    ("another right word", on(WORD, lambda i: right(i).update(word="火车")),
+     "the right word is"),
+    ("order above the level", on(ORDER, above_the_level), "above HSK 1"),
+    ("two meanings the same", on(MEANING, lambda i: same_twice(i, "meaning")), SAME),
+    ("two readings the same", on(PINYIN, lambda i: same_twice(i, "pinyin")), SAME),
+    ("meanings asked twice", asked_twice(MEANING), "the same question as"),
+    ("readings asked twice", asked_twice(PINYIN), "the same question as"),
+    ("a capital", on(PINYIN, lambda i: wrong(i).update(pinyin="Shú")), "not capitalised like"),
+    ("meaning not the card's", on(BOOK, lambda i: wrong(i).update(meaning="zebra")),
+     "is not the meaning of"),
+    ("reading not the card's", on(BOOK, lambda i: wrong(i).update(pinyin="kuǎi")),
+     "is not how a card reads"),
     ("order elsewhere", on(BOOK, lambda i: i["answer"].update(otherOrders=[])), "no otherOrders"),
 ]  # fmt: skip
 
@@ -185,6 +249,102 @@ def test_a_level_needs_enough_of_each_skill(tmp_path: Path, doc: Doc, skill: str
     assert any(f"{I.MIN_PER_SKILL - 1} {skill} questions" in e for e in errors), errors
 
 
+def guessed(items: list[Doc], rank: Callable[[list[str], int], int], best: Any) -> float:
+    """The share a learner gets who picks by looks alone; a tie is a guess among the tied."""
+    total = 0.0
+    for found in items:
+        said = [o["word"] or o["pinyin"] or o["meaning"] for o in found["options"]]
+        ranks = [rank(said, n) for n in range(len(said))]
+        picked = [
+            o["key"] for o, r in zip(found["options"], ranks, strict=True) if r == best(ranks)
+        ]
+        total += (found["answer"]["correctKey"] in picked) / len(picked)
+    return total / len(items)
+
+
+def unlike(said: list[str], n: int) -> int:
+    return sum(Q.apart(said[n], other) for other in said)
+
+
+def length(said: list[str], n: int) -> int:
+    return len(said[n])
+
+
+@pytest.mark.parametrize(
+    "rank,best",
+    [(unlike, min), (unlike, max), (length, max), (length, min)],
+    ids=["the middle one", "the odd one", "the longest", "the shortest"],
+)
+def test_looks_alone_do_no_better_than_chance(
+    doc: Doc, rank: Callable[[list[str], int], int], best: Any
+) -> None:
+    choices = [i for i in doc["items"] if i["options"]]
+    assert guessed(choices, rank, best) < 0.45
+    readings = [i for i in choices if i["type"].endswith("word_pinyin")]
+    # nor much worse: a rule that is nearly always wrong rules an option out
+    assert 0.2 < guessed(readings, rank, best) < 0.45
+
+
+def test_a_distractor_with_the_same_gloss_fails(tmp_path: Path, doc: Doc) -> None:
+    # no two HSK 1 words share a gloss, so the card list is changed to hold such a pair
+    quiz = copy.deepcopy(doc)
+    found = item(quiz, WORD)
+    other = wrong(found)
+    other["meaning"] = right(found)["meaning"]
+
+    def share(cards: list[Doc]) -> None:
+        next(c for c in cards if c["word"] == other["word"])["gloss"] = other["meaning"]
+
+    errors = run(tmp_path, quiz, share)
+    assert any("means the same as" in e for e in errors), errors
+
+
+def test_the_card_reading_counts_without_the_dictionaries(
+    tmp_path: Path, doc: Doc, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(I, "_readings", lambda word: set())
+    quiz = copy.deepcopy(doc)
+    found = item(quiz, PINYIN)
+    wrong(found)["pinyin"] = right(found)["pinyin"]
+    errors = run(tmp_path, quiz)
+    assert any("is also a reading of" in e for e in errors), errors
+
+
+@pytest.mark.parametrize("source", ["characters", "words"])
+def test_each_dictionary_gives_readings(source: str, monkeypatch: pytest.MonkeyPatch) -> None:
+    if source == "characters":
+        monkeypatch.setitem(V.CHARS, "啊", (1, {"á"}))
+    else:
+        monkeypatch.setattr(V, "readings_for", lambda word: [["á"]])
+    assert "á" in I._readings("啊")
+
+
+@pytest.mark.parametrize(
+    "word,spelt,said",
+    [("一点儿", "yīdiǎnr", "yìdiǎnr"), ("一下", "yīxià", "yíxià"), ("一半", "yībàn", "yíbàn"),
+     ("不客气", "bù kèqi", "bú kèqi"), ("不要", "bùyào", "búyào")],
+)  # fmt: skip
+def test_one_and_not_read_the_same_in_either_tone(word: str, spelt: str, said: str) -> None:
+    assert I._reading(word, spelt) == I._reading(word, said)
+    assert I._sounds(word, spelt) == I._sounds(word, said)
+    offered = [w for w, _ in Q.variants(word, said, heard=False, turn=0)]
+    assert all(I._reading(word, w) != I._reading(word, said) for w in offered)
+
+
+@pytest.mark.parametrize("turn", range(len(Q.SHAPES)))
+def test_a_wrong_reading_keeps_the_capital(turn: int) -> None:
+    for word, pinyin in (("中文", "Zhōngwén"), ("中国", "Zhōngguó"), ("汉语", "Hànyǔ")):
+        offered = [w for w, _ in Q.variants(word, pinyin, heard=False, turn=turn)]
+        assert all(w[0].isupper() for w in offered), offered
+
+
+def test_homophones_get_their_own_ids() -> None:
+    quiz = Q.Level(1, W.build(), {})
+    for card in ("他|tā", "她|tā"):
+        quiz.word_question("read_meaning_word", [card, "你|nǐ", "我|wǒ"])
+    assert len({i["itemId"] for i in quiz.items}) == 2
+
+
 def test_the_file_is_what_the_export_builds() -> None:
     built = Q.build()
     for level, found in built.items():
@@ -204,6 +364,6 @@ def test_tone_marks(base: str, tone: int, said: str) -> None:
 
 def test_a_wrong_reading_never_sounds_right_or_reads_the_word() -> None:
     # 你好 is said níhǎo: that spelling is no wrong option when the word is heard
-    assert I._sounds("níhǎo") == I._sounds("nǐhǎo")
-    for wrong_reading, why in Q.variants("车", "chē", heard=True):
+    assert I._sounds("你好", "níhǎo") == I._sounds("你好", "nǐhǎo")
+    for wrong_reading, why in Q.variants("车", "chē", heard=True, turn=0):
         assert wrong_reading not in ("chē", "jū") and why.startswith("车 (chē): chē ")

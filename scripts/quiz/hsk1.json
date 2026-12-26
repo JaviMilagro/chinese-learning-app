@@ -1,21 +1,21 @@
 {
   "read_word_meaning": [
-    ["苹果", "鸡蛋", "面包"], ["医院", "学校", "商店"], ["老师", "医生", "学生"],
-    ["手机", "电脑", "电视"], ["休息", "工作", "学习"], ["便宜", "贵", "漂亮"],
-    ["漂亮", "高兴", "新"], ["起床", "睡觉", "下课"], ["天气", "时间", "名字"],
-    ["认识", "喜欢", "看见"]
+    ["苹果|píngguǒ", "鸡蛋|jīdàn", "面包|miànbāo"], ["医院|yīyuàn", "学校|xuéxiào", "商店|shāngdiàn"], ["老师|lǎoshī", "医生|yīshēng", "学生|xuéshēng"],
+    ["手机|shǒujī", "电脑|diànnǎo", "电视|diànshì"], ["休息|xiūxi", "工作|gōngzuò", "学习|xuéxí"], ["便宜|piányi", "贵|guì", "漂亮|piàoliang"],
+    ["漂亮|piàoliang", "高兴|gāoxìng", "新|xīn"], ["起床|qǐchuáng", "睡觉|shuìjiào", "下课|xiàkè"], ["天气|tiānqì", "时间|shíjiān", "名字|míngzi"],
+    ["回|huí", "打电话|dǎ diànhuà", "找|zhǎo"]
   ],
   "read_meaning_word": [
-    ["米饭", "包子", "鸡蛋"], ["飞机", "火车", "出租车"], ["同学", "老师", "医生"],
-    ["睡觉", "起床", "吃"], ["水果", "牛奶", "面包"], ["书店", "饭店", "医院"],
-    ["冷", "热", "新"], ["明天", "昨天", "今天"]
+    ["米饭|mǐfàn", "包子|bāozi", "鸡蛋|jīdàn"], ["飞机|fēijī", "火车|huǒchē", "出租车|chūzūchē"], ["同学|tóngxué", "老师|lǎoshī", "医生|yīshēng"],
+    ["睡觉|shuìjiào", "起床|qǐchuáng", "吃|chī"], ["水果|shuǐguǒ", "牛奶|niúnǎi", "面包|miànbāo"], ["书店|shūdiàn", "饭店|fàndiàn", "医院|yīyuàn"],
+    ["冷|lěng", "热|rè", "新|xīn"], ["明天|míngtiān", "昨天|zuótiān", "今天|jīntiān"]
   ],
   "read_word_pinyin": [
-    "书", "水", "菜", "茶", "猫", "狗", "买", "看", "坐",
-    "车", "钱", "饭", "学校", "喜欢", "朋友", "衣服", "问题", "时间"
+    "书|shū", "水|shuǐ", "菜|cài", "茶|chá", "猫|māo", "狗|gǒu", "买|mǎi", "看|kàn", "坐|zuò",
+    "车|chē", "钱|qián", "饭|fàn", "学校|xuéxiào", "喜欢|xǐhuan", "朋友|péngyou", "衣服|yīfu", "问题|wèntí", "时间|shíjiān"
   ],
   "listen_word_pinyin": [
-    "十", "住", "请", "找", "新", "冷", "雨", "九", "商店", "中午", "超市", "睡觉"
+    "十|shí", "住|zhù", "请|qǐng", "找|zhǎo", "飞机|fēijī", "冷|lěng", "雨|yǔ", "九|jiǔ", "商店|shāngdiàn", "中午|zhōngwǔ", "超市|chāoshì", "睡觉|shuìjiào"
   ],
   "questions": [
     {
@@ -64,7 +64,7 @@
       "passage": "他们:tāmen 明天:míngtiān 上午:shàngwǔ 去:qù 商店:shāngdiàn ， 下午:xiàwǔ 去:qù 看:kàn 电影:diànyǐng 。",
       "prompt": "他们:tāmen 明天:míngtiān 下午:xiàwǔ 做:zuò 什么:shénme ？",
       "options": [
-        ["看电影", "kàn diànyǐng", "watch a film"],
+        ["去看电影", "qù kàn diànyǐng", "go to watch a film"],
         ["去商店", "qù shāngdiàn", "go to the shop", "They go to the 商店 (shāngdiàn) in the morning."],
         ["去学校", "qù xuéxiào", "go to school", "The text does not mention a 学校 (xuéxiào)."]
       ],
@@ -113,10 +113,9 @@
     },
     {
       "id": "order-mother", "type": "order_words",
-      "english": "My mother works at a hospital.",
-      "tiles": "我妈妈:wǒ_māma 在医院:zài_yīyuàn 工作:gōngzuò",
-      "also": ["我妈妈 工作 在医院"],
-      "explanation": "The place usually comes before the verb: 在医院工作 (zài yīyuàn gōngzuò)."
+      "english": "My mother wants to go to the hospital.",
+      "tiles": "我妈妈:wǒ_māma 想:xiǎng 去医院:qù_yīyuàn",
+      "explanation": "想 (xiǎng) comes before the verb: 想去医院 (xiǎng qù yīyuàn)."
     },
     {
       "id": "order-computer", "type": "order_words",
@@ -128,12 +127,11 @@
       "id": "order-tea", "type": "order_words",
       "english": "Please have a cup of hot tea.",
       "tiles": "请:qǐng 喝:hē 一杯热茶:yì_bēi_rè_chá",
-      "also": ["一杯热茶 请 喝"],
       "explanation": "请 (qǐng) comes first, then the verb and what is drunk."
     },
     {
       "id": "reply-time", "type": "listen_q_reply",
-      "audio": "现:xiàn|在:zài 几:jǐ 点:diǎn ？",
+      "audio": "现在:xiànzài 几:jǐ 点:diǎn ？",
       "options": [
         ["现在八点半。", "Xiànzài bā diǎn bàn.", "It is half past eight now."],
         ["今天星期五。", "Jīntiān xīngqīwǔ.", "Today is Friday.", "This answers which day it is, not what time."],
@@ -167,7 +165,7 @@
       "prompt": "大卫:Dàwèi 住:zhù 在:zài 哪儿:nǎr ？",
       "options": [
         ["学校外边", "xuéxiào wàibian", "outside the school"],
-        ["学校里", "xuéxiào li", "inside the school", "The recording says 外边 (wàibian), outside."],
+        ["医院里", "yīyuàn li", "inside the hospital", "The recording says 学校外边 (xuéxiào wàibian), outside the school."],
         ["医院外边", "yīyuàn wàibian", "outside the hospital", "The place is the 学校 (xuéxiào), not a hospital."]
       ],
       "explanation": "外边 (wàibian) means outside."
@@ -387,7 +385,6 @@
       "id": "order-seat", "type": "order_words",
       "english": "Please go over there and sit for a moment.",
       "tiles": "请:qǐng 到那边:dào_nàbiān 坐一下:zuò_yíxià",
-      "also": ["到那边 请 坐一下"],
       "explanation": "请 (qǐng) comes first, then where to go, then what to do."
     },
     {
@@ -614,7 +611,7 @@
       "options": [
         ["三百块", "sānbǎi kuài", "three hundred yuan"],
         ["三十块", "sānshí kuài", "thirty yuan", "The recording says 三百 (sānbǎi), three hundred."],
-        ["两百块", "liǎngbǎi kuài", "two hundred yuan", "The recording says 三百 (sānbǎi), three hundred."]
+        ["三千块", "sānqiān kuài", "three thousand yuan", "The recording says 三百 (sānbǎi), three hundred."]
       ],
       "explanation": "三百块 (sānbǎi kuài) is three hundred yuan."
     },
@@ -625,7 +622,7 @@
       "options": [
         ["明天下午三点", "míngtiān xiàwǔ sān diǎn", "tomorrow at 3 p.m."],
         ["明天下午两点", "míngtiān xiàwǔ liǎng diǎn", "tomorrow at 2 p.m.", "The recording says 三点 (sān diǎn), three o'clock."],
-        ["今天下午三点", "jīntiān xiàwǔ sān diǎn", "today at 3 p.m.", "The recording says 明天 (míngtiān), tomorrow."]
+        ["今天下午两点", "jīntiān xiàwǔ liǎng diǎn", "today at 2 p.m.", "The recording says 明天 (míngtiān) and 三点 (sān diǎn)."]
       ],
       "explanation": "明天下午 (míngtiān xiàwǔ) means tomorrow afternoon."
     },

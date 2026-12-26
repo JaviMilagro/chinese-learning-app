@@ -17,10 +17,19 @@ import { SESSION_KEY, type Client } from "./supabase";
 const encode = (value: object) =>
   Buffer.from(JSON.stringify(value)).toString("base64url");
 
+// What Supabase keeps about an account and writes into every session of it:
+// how it signed in, and what the provider told (user_metadata).
+const methods = new Map<string, string>();
+const metadata = new Map<string, Record<string, unknown>>();
+
 const tokenOf = (userId: string) =>
   [
     encode({ alg: "HS256", typ: "JWT" }),
-    encode({ sub: userId, exp: Math.floor(Date.now() / 1000) + 3600 }),
+    encode({
+      sub: userId,
+      exp: Math.floor(Date.now() / 1000) + 3600,
+      amr: [{ method: methods.get(userId) ?? "magiclink" }],
+    }),
     "c2lnbmF0dXJl",
   ].join(".");
 
@@ -32,12 +41,18 @@ const subject = (request: Request) => {
   return (JSON.parse(json || "{}") as { sub?: string }).sub ?? "";
 };
 
+const userOf = (userId: string) => ({
+  id: userId,
+  aud: "authenticated",
+  user_metadata: metadata.get(userId) ?? {},
+});
+
 const session = (userId: string) => ({
   access_token: tokenOf(userId),
   refresh_token: `refresh:${userId}`,
   expires_in: 3600,
   token_type: "bearer",
-  user: { id: userId, aud: "authenticated" },
+  user: userOf(userId),
 });
 
 // What the device keeps once the access token has run out.
@@ -50,15 +65,20 @@ export function expireSession(userId: string) {
       expires_at: Math.floor(Date.now() / 1000) - 60,
       expires_in: 3600,
       token_type: "bearer",
-      user: { id: userId, aud: "authenticated" },
+      user: userOf(userId),
     }),
   );
 }
 
-export async function signIn(client: Client, userId: string) {
+export async function signIn(
+  client: Client,
+  userId: string,
+  method: "oauth" | "magiclink" = "magiclink",
+) {
+  methods.set(userId, method);
   const { error } = await client.auth.setSession({
     access_token: tokenOf(userId),
-    refresh_token: "refresh",
+    refresh_token: `refresh:${userId}`,
   });
   if (error) throw new Error(error.message);
 }
@@ -74,6 +94,8 @@ interface Call {
 export function fakeSupabase() {
   const profiles = new Map<string, ProfileRow>();
   const items = new Map<string, Map<string, ReviewRow>>();
+  methods.clear();
+  metadata.clear();
   const calls: Call[] = [];
   // Sign-in links asked for, with the address each brings the learner back to.
   const emails: {
@@ -253,7 +275,8 @@ export function fakeSupabase() {
       ...old,
       display_name: name,
     });
-    return Response.json([{ id: userId }], {
+    // The row, as a select of its columns gives it.
+    return Response.json([profiles.get(userId)], {
       status: method === "POST" ? 201 : 200,
     });
   };
@@ -355,8 +378,7 @@ export function fakeSupabase() {
       scopes.push(url.searchParams.get("scope"));
       return new Response(null, { status: 204 });
     }
-    if (url.pathname === "/auth/v1/user")
-      return Response.json({ id: userId, aud: "authenticated" });
+    if (url.pathname === "/auth/v1/user") return Response.json(userOf(userId));
     const text = await request.text();
     const body = JSON.parse(text || "null") as Record<string, unknown>;
     calls.push({
@@ -385,5 +407,14 @@ export function fakeSupabase() {
     answer(new Request(input, init)),
   );
 
-  return { profiles, items: itemsOf, calls, emails, ended, scopes, state };
+  return {
+    profiles,
+    items: itemsOf,
+    metadata,
+    calls,
+    emails,
+    ended,
+    scopes,
+    state,
+  };
 }
