@@ -20,7 +20,7 @@ import { Target } from "./icons";
 import styles from "./hub.module.css";
 import { quizAddress, resultsAddress } from "./addresses";
 import { pickedSize, pickedSkills, SIZES, skillLabel, skillsIn } from "./picks";
-import { quizOfLevel } from "./quizFile";
+import { QUIZ_FAILED, quizOfLevel } from "./quizFile";
 import { canAsk, chooseQuestions } from "./quizRound";
 import { waiting } from "./retest";
 import { percent } from "./score";
@@ -185,7 +185,7 @@ export function QuizTab({ level, change }: { level: number; change: Change }) {
   const file = useLoaded(load);
   const { label, cumulativeWords } = byId(level);
   return (
-    <WhenRead value={file} failure="The questions could not be loaded.">
+    <WhenRead value={file} failure={QUIZ_FAILED}>
       {(quiz) => (
         <>
           <section className={styles.card}>

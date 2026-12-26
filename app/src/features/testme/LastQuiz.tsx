@@ -19,13 +19,15 @@ function Stored({ level, quiz }: { level: number; quiz: QuizFile }) {
     ids.flatMap((id) => questionById(quiz, id) ?? []);
   // All of them or none: a score by skill over some would be a wrong one.
   const asked = last.asked && found(last.asked);
+  const missed = found(last.missed.map(({ itemId }) => itemId));
   return (
     <Results
       level={level}
 
       total={last.totalItems}
       correct={last.correctItems}
-      missed={found(last.missed.map(({ itemId }) => itemId))}
+      missed={missed}
+      unavailable={last.missed.length - missed.length}
       asked={asked?.length === last.asked?.length ? asked : null}
       onDone={leave}
     />

@@ -215,11 +215,16 @@ const inPool = (word: string) =>
     name: new RegExp(word),
   });
 
-test("the focus stays with the words as they move, and then goes on", async () => {
+// The order question, ready for a tap, and its three words as offered.
+const offered = async () => {
   await open(1, quiz(ORDER));
   await arrived();
   const pool = await screen.findByRole("group", { name: "Words" });
-  const tiles = within(pool).getAllByRole("button");
+  return { pool, tiles: within(pool).getAllByRole("button") };
+};
+
+test("the focus stays with the words as they move, and then goes on", async () => {
+  const { pool, tiles } = await offered();
   const sentence = screen.getByRole("group", { name: "Your sentence" });
   // The last tile first: the next free one is then the first.
   fireEvent.click(tiles.at(-1) ?? pool);
@@ -251,10 +256,7 @@ test("the focus stays with the words as they move, and then goes on", async () =
 });
 
 test("the next word after one in the middle is the one after it", async () => {
-  await open(1, quiz(ORDER));
-  await arrived();
-  const pool = await screen.findByRole("group", { name: "Words" });
-  const tiles = within(pool).getAllByRole("button");
+  const { pool, tiles } = await offered();
   fireEvent.click(tiles[1] ?? pool);
   await vi.waitFor(() => {
     expect(focused()).toBe(tiles[2]);

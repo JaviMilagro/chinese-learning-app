@@ -3,7 +3,7 @@
 import type { TestItem } from "../../lib/content-types";
 import { passRule, plural } from "../../lib/format";
 import { byId } from "../../lib/levels";
-import { scoreTone, toneVariables } from "../../lib/theme";
+import { passMark, scoreTone, toneVariables } from "../../lib/theme";
 import { Button } from "../../ui/Button";
 import { Disclosure } from "../../ui/Disclosure";
 import { ScreenHeader } from "../../ui/ScreenHeader";
@@ -11,6 +11,31 @@ import { headwordOf } from "./headword";
 import { skillLabel, skillsIn } from "./picks";
 import styles from "./results.module.css";
 import { percent } from "./score";
+
+const RADIUS = 31;
+const AROUND = 2 * Math.PI * RADIUS;
+
+// The score in a ring filled as far (design/TestMeResults.dc.html).
+function ScoreRing({ score }: { score: number }) {
+  const circle = { cx: 38, cy: 38, r: RADIUS };
+  return (
+    <div className={styles.ring}>
+      <svg aria-hidden="true" viewBox="0 0 76 76">
+        <circle {...circle} className={styles.track} />
+        {/* A round end would draw a dot for nothing. */}
+        {score > 0 && (
+          <circle
+            {...circle}
+            className={styles.arc}
+            strokeDasharray={AROUND}
+            strokeDashoffset={AROUND * (1 - score / 100)}
+          />
+        )}
+      </svg>
+      <span className={styles.score}>{score}%</span>
+    </div>
+  );
+}
 
 function BySkill({
   level,
@@ -56,14 +81,16 @@ function BySkill({
 function Missed({
   level,
   missed,
+  unavailable,
 }: {
   level: number;
   missed: readonly TestItem[];
+  unavailable: number;
 }) {
   return (
     <>
       <div className={styles.listHead}>
-        <h2>Items missed · {missed.length}</h2>
+        <h2>Items missed · {missed.length + unavailable}</h2>
       </div>
       <ul className={styles.list}>
         {missed.map((item) => {
@@ -84,6 +111,12 @@ function Missed({
           );
         })}
       </ul>
+      {unavailable > 0 && (
+        <p className={styles.tag}>
+          {plural(unavailable, "question")} {unavailable === 1 ? "is" : "are"}{" "}
+          no longer available.
+        </p>
+      )}
     </>
   );
 }
@@ -94,6 +127,7 @@ export function Results({
   correct,
   missed,
   asked,
+  unavailable = 0,
   onDone,
 }: {
   level: number;
@@ -102,39 +136,45 @@ export function Results({
   missed: readonly TestItem[];
   // Null when the questions asked are not known.
   asked: readonly TestItem[] | null;
+  // Missed questions that are no longer in the content.
+  unavailable?: number;
   // Out of the quiz, to the hub.
   onDone: () => void;
 }) {
   const { exam, label } = byId(level);
   const score = percent(correct, total);
-  const line = exam.passRatio === null ? null : percent(exam.passRatio, 1);
+  const mark = passMark(score, exam);
   return (
     <>
       <ScreenHeader
         backLabel="Back to Test Me"
         onBack={onDone}
-        label="测试 · cèshì"
+        label={`${label} · Quick Quiz`}
+        labelLang="en"
         title="Quiz results"
       />
       <section
         className={styles.summary}
         style={toneVariables(scoreTone(score, exam))}
       >
-        <span className={styles.score}>{score}%</span>
-        <div>
+        <ScoreRing score={score} />
+        <div className={styles.words}>
+          <p className={styles.headline}>Solid work!</p>
           <p>
             {correct} of {plural(total, "question")} right
           </p>
-          {line !== null && (
+          {mark && (
             <p className={styles.badge}>
-              {score >= line ? "At or above" : "Below"} the {label}{" "}
-              {passRule(exam).label.toLowerCase()} ({line}%)
+              {mark.met ? "At or above" : "Below"} the {label}{" "}
+              {passRule(exam).label.toLowerCase()} ({mark.line}%)
             </p>
           )}
         </div>
       </section>
       {asked && <BySkill level={level} asked={asked} missed={missed} />}
-      {missed.length > 0 && <Missed level={level} missed={missed} />}
+      {missed.length + unavailable > 0 && (
+        <Missed level={level} missed={missed} unavailable={unavailable} />
+      )}
       <div className={styles.foot}>
         <Button
           onClick={(clicks) => {
