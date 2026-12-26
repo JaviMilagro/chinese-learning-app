@@ -78,10 +78,9 @@ class ProviderError(ApiError):
 
 def error_response(code: Code, resets_at: datetime | None = None) -> JSONResponse:
     status, message = ERRORS[code]
-    error = {"code": code.value, "message": message}
-    if resets_at:
-        error["resetsAt"] = resets_at.isoformat().replace("+00:00", "Z")
-    return JSONResponse({"error": error}, status_code=status)
+    # Through the model OpenAPI announces, so that the two cannot differ.
+    body = ErrorResponse(error=ErrorDetail(code=code, message=message, resetsAt=resets_at))
+    return JSONResponse(body.model_dump(mode="json", exclude_none=True), status_code=status)
 
 
 def install(app: FastAPI) -> None:

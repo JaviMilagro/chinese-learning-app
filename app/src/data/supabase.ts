@@ -83,8 +83,9 @@ export function settingProblems(): string[] {
     problems.push("VITE_SUPABASE_URL is not an https address without a path");
   if (!key) problems.push("VITE_SUPABASE_PUBLISHABLE_KEY is missing");
   const api = apiUrl();
-  if (api && !isServerAddress(api))
-    problems.push("VITE_API_URL is not an https address without a path");
+  // Exactly the origin: each route's path is put straight after it.
+  if (api && !(isServerAddress(api) && new URL(api).origin === api))
+    problems.push("VITE_API_URL is not an https origin such as https://<host>");
   return problems;
 }
 

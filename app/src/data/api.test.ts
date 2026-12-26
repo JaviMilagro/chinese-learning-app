@@ -42,6 +42,27 @@ test("a call carries the learner's token and nothing of theirs", async () => {
     `Bearer ${data.session?.access_token ?? ""}`,
   );
   expect(await request?.text()).toBe("");
+  // Or a 204 from wherever it led would say the account is gone.
+  expect(request?.redirect).toBe("error");
+});
+
+test("one time limit holds for the token and the request together", async () => {
+  const asked = await server(nothing);
+  const limit = new AbortController();
+  const timeout = vi
+    .spyOn(AbortSignal, "timeout")
+    .mockReturnValueOnce(limit.signal);
+  const getSession = shell.client.auth.getSession.bind(shell.client.auth);
+  let setBefore: number | undefined;
+  vi.spyOn(shell.client.auth, "getSession").mockImplementation(() => {
+    setBefore ??= timeout.mock.calls.length;
+    return getSession();
+  });
+  await api.deleteAccount();
+  expect(timeout.mock.calls[0]).toEqual([15_000]);
+  expect(setBefore).toBeGreaterThan(0);
+  limit.abort();
+  expect(asked[0]?.signal.aborted).toBe(true);
 });
 
 test.each([
@@ -51,7 +72,8 @@ test.each([
     failed("cap_reached", 429, "2026-03-02T00:00:00Z"),
     "cap_reached",
   ],
-  ["a code it lacks", failed(404, 404), "provider_unavailable"],
+  ["a code it lacks", failed("teapot", 418), "provider_unavailable"],
+  ["a code that is no text", failed(404, 404), "provider_unavailable"],
   [
     "a proxy's",
     () => new Response("bad", { status: 502 }),
@@ -76,6 +98,22 @@ test("a cap says when it is free again", async () => {
     resetsAt: "2026-03-02T00:00:00Z",
   });
 });
+
+test.each([12_345, { a: 1 }, "not a date", null])(
+  "a time that is none, %j, is not passed on",
+  async (resetsAt) => {
+    await server(() =>
+      Response.json(
+        { error: { code: "cap_reached", resetsAt } },
+        { status: 429 },
+      ),
+    );
+    await expect(api.deleteAccount()).rejects.toMatchObject({
+      code: "cap_reached",
+      resetsAt: undefined,
+    });
+  },
+);
 
 test("with no server set, nothing is asked", async () => {
   const asked = await server(nothing);
@@ -113,6 +151,10 @@ test.each([
   ["https://api.example/", true],
   ["http://api.example", false],
   ["https://api.example/v1", false],
+  ["https://api.example//", false],
+  ["https://api.example?x=1", false],
+  ["https://api.example#f", false],
+  ["https://u:p@api.example", false],
 ])("the address %s is taken: %j", (url, taken) => {
   vi.stubEnv("VITE_API_URL", url);
   expect(settingProblems().length === 0).toBe(taken);

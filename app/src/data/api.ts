@@ -1,12 +1,7 @@
 // The backend (docs/contracts/api.md), typed by the server's OpenAPI. Features
 // call `api` and never fetch from the server themselves.
 
-import {
-  CODES,
-  STATUS,
-  type Endpoints,
-  type ErrorResponse,
-} from "../lib/api-types";
+import { CODES, STATUS, type ErrorResponse } from "../lib/api-types";
 import { learnerToken, TIMEOUT_MS } from "./account";
 import { apiUrl } from "./supabase";
 
@@ -39,32 +34,39 @@ async function token() {
 
 // The server's error in an answer, or that it is not one of the server's.
 async function errorOf(response: Response) {
-  const body = (await response.json().catch(() => null)) as {
-    error?: { code?: unknown; resetsAt?: string | null };
-  } | null;
-  const { code, resetsAt } = body?.error ?? {};
-  return typeof code === "string" && CODES.includes(code)
-    ? new ApiError(code as ApiCode, resetsAt ?? undefined)
-    : unavailable();
+  // The server's shape, as far as it is believed: each field is looked at.
+  const body = (await response
+    .json()
+    .catch(() => null)) as Partial<ErrorResponse> | null;
+  const code = body?.error?.code;
+  const resetsAt = body?.error?.resetsAt;
+  if (!code || !CODES.includes(code)) return unavailable();
+  return new ApiError(
+    code,
+    typeof resetsAt === "string" && !Number.isNaN(Date.parse(resetsAt))
+      ? resetsAt
+      : undefined,
+  );
 }
 
-async function call<K extends keyof Endpoints>(
-  route: K,
-): Promise<Endpoints[K]["result"]> {
+// No route so far takes or answers with anything (scripts/routes.mjs).
+async function call(route: keyof typeof STATUS): Promise<void> {
   const base = apiUrl();
   if (!base) throw unavailable();
   const [method = "", path = ""] = route.split(" ");
+  // One time limit for the call, the renewal of the token included.
+  const signal = AbortSignal.timeout(TIMEOUT_MS);
   const authorization = `Bearer ${await token()}`;
   const response = await fetch(base + path, {
     method,
     headers: { authorization },
-    signal: AbortSignal.timeout(TIMEOUT_MS),
+    signal,
+    // A redirect could end on a 204 from somewhere else, and would read as done.
+    redirect: "error",
   }).catch(() => {
     throw unavailable();
   });
   if (response.status !== STATUS[route]) throw await errorOf(response);
-  // Every route so far answers with nothing.
-  return undefined;
 }
 
 export const api = {

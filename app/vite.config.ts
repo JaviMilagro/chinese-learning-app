@@ -186,7 +186,11 @@ export default defineConfig(({ mode }) => {
     test: {
       environment: "jsdom",
       // e2e/ is Playwright's.
-      include: ["src/**/*.test.{ts,tsx}", "sw/**/*.test.ts"],
+      include: [
+        "src/**/*.test.{ts,tsx}",
+        "sw/**/*.test.ts",
+        "scripts/**/*.test.mjs",
+      ],
       // A zone with clock changes, so that date arithmetic is tested across one.
       env: { TZ: "Europe/Madrid" },
       setupFiles: "./src/test-setup.ts",

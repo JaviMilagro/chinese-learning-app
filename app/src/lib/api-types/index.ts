@@ -24,10 +24,6 @@ export interface ErrorResponse {
   error: ErrorDetail;
 }
 
-export interface Endpoints {
-  "DELETE /account": { body: undefined; result: undefined };
-}
-
 // The status of each route's answer when all went well.
 export const STATUS = {
   "DELETE /account": 204,

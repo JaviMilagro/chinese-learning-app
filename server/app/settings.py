@@ -1,5 +1,6 @@
 """Settings, read from the environment or server/.env (see .env.example)."""
 
+import re
 from pathlib import Path
 from typing import Annotated
 from urllib.parse import urlsplit
@@ -7,6 +8,12 @@ from urllib.parse import urlsplit
 from fastapi import Depends, Request
 from pydantic import Field, SecretStr, field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
+
+# An origin: a lower-case name or IPv6 address, and a port written without leading zeros.
+ORIGIN = re.compile(
+    r"(?P<scheme>https?)://([a-z0-9_-]+(\.[a-z0-9_-]+)*|\[[0-9a-f:]+\])(:(?P<port>[1-9][0-9]*))?",
+)
+DEFAULT_PORTS = {"http": ("80",), "https": ("443",)}
 
 # What the database column holds.
 Cap = Annotated[int, Field(ge=0, le=2**31 - 1)]
@@ -47,10 +54,14 @@ class Settings(BaseSettings):
     @classmethod
     def only_origins(cls, value: str) -> str:
         for origin in filter(None, (part.strip() for part in value.split(","))):
-            url = urlsplit(origin)
-            # A browser sends the origin so: no path, not even a slash, and never "*".
-            if url.scheme not in ("http", "https") or not url.netloc or origin != f"{url.scheme}://{url.netloc}":
-                raise ValueError("each must be an origin, such as https://<host> with nothing after it")
+            # Only what a browser can send, as anything else allows nothing without a word.
+            found = ORIGIN.fullmatch(origin)
+            port = found["port"] if found else None
+            if not found or (port and (port in DEFAULT_PORTS[found["scheme"]] or not 0 < int(port) < 65536)):
+                raise ValueError(
+                    "each must be an origin as a browser sends it, such as https://<host>: lower case, nothing after "
+                    "it and no default port"
+                )
         return value
 
     @property
