@@ -3,11 +3,9 @@
 // address the app is given: no real project is touched.
 
 import { expect, test, type BrowserContext, type Page } from "@playwright/test";
-import { execSync } from "node:child_process";
-import { mkdtempSync, readFileSync, rmSync } from "node:fs";
-import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { readFileSync } from "node:fs";
 import { preview, type PreviewServer } from "vite";
+import { builtApp } from "./built";
 import { signedIn } from "./learner";
 
 interface Clip {
@@ -119,6 +117,19 @@ async function marked(page: Page) {
   const atRest = await looks();
   await line.getByRole("button").click();
   await expect.poll(looks).not.toBe(atRest);
+  // Contrast themes drop the fills: the line being heard keeps its own edge.
+  await page.emulateMedia({ forcedColors: "active" });
+  const highlight = await page.evaluate(() => {
+    const probe = document.body.appendChild(document.createElement("i"));
+    probe.style.color = "Highlight";
+    const { color } = getComputedStyle(probe);
+    probe.remove();
+    return color;
+  });
+  expect(
+    await line.evaluate((item) => getComputedStyle(item).borderTopColor),
+  ).toBe(highlight);
+  await page.emulateMedia({ forcedColors: "none" });
 }
 
 async function replay(page: Page) {
@@ -155,20 +166,12 @@ for (const width of [320, 390]) {
 
 test.describe("with no connection", () => {
   // The production build: only it has the service worker that keeps the clips.
-  const folder = mkdtempSync(join(tmpdir(), "listening-"));
   let server: PreviewServer | undefined;
   let address = "";
 
   test.beforeAll(async () => {
     test.setTimeout(120_000);
-    execSync(`npx vite build --outDir "${folder}" --emptyOutDir`, {
-      env: {
-        ...process.env,
-        VITE_SUPABASE_URL: "https://supabase.test",
-        VITE_SUPABASE_PUBLISHABLE_KEY: "sb_publishable_test",
-      },
-      stdio: "pipe",
-    });
+    const folder = await builtApp();
     server = await preview({
       logLevel: "silent",
       build: { outDir: folder },
@@ -177,7 +180,6 @@ test.describe("with no connection", () => {
   });
   test.afterAll(async () => {
     await server?.close();
-    rmSync(folder, { recursive: true, force: true, maxRetries: 10 });
   });
 
   test("a clip seen on the hub is heard, answered and reviewed", async ({
