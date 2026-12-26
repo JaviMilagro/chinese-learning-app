@@ -109,6 +109,7 @@
   composes: pressable from "./vocabulary.module.css";
   flex-shrink: 0;
   padding: 0 14px;
+  color: var(--text);
 }
 
 /* Thicker too: colour is not the only sign, and forced colours drop it. */
