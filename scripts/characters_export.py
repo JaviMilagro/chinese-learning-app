@@ -88,7 +88,8 @@ class Words:
             return self.traced[char]
         for card in self.cards:
             if card["word"] == char and card["pinyin"] == pinyin:
-                return str(card["audio"]["word"])
+                audio: str | None = card["audio"]["word"]
+                return audio
         return None
 
 

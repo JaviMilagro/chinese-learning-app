@@ -1,0 +1,2 @@
+# A note a card shows that no prototype gives: "word = note" (words_export.py only reads it).
+喂 = The official list reads it wèi; on the phone people usually say wéi.
