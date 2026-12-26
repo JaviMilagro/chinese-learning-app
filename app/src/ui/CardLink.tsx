@@ -23,10 +23,12 @@ export function CardLink({
   const inside = (
     <>
       <span className={styles.icon}>{icon}</span>
-      <span className={styles.text}>
-        <strong>{title}</strong> <span>{text}</span>
+      <span className={styles.body}>
+        <span className={styles.text}>
+          <strong>{title}</strong> <span>{text}</span>
+        </span>
+        {trailing}
       </span>
-      {trailing}
     </>
   );
   return to === undefined ? (

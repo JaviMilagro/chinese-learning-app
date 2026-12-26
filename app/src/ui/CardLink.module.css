@@ -39,9 +39,20 @@ a.card {
   stroke-width: 2;
 }
 
-.text {
+/* The words and what trails them. What does not fit goes below the words, and
+   the arrow stays beside them. */
+.body {
   display: flex;
   flex: 1;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 12px;
+  min-width: 0;
+}
+
+.text {
+  display: flex;
+  flex: 1 1 8em;
   flex-direction: column;
   gap: 2px;
   min-width: 0;

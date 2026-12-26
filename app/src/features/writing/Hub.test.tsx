@@ -79,12 +79,17 @@ test("picking a level changes the app's level and the pool", async () => {
     .toBe(3);
 });
 
-test("a locked level says how to unlock it", async () => {
-  await open(1, "/writing", 1);
+test("a locked level says how to unlock it, until another is picked", async () => {
+  await open(1, "/writing", 2);
   await ready();
   click("HSK level: HSK 1");
-  click(/HSK 2 · Locked/);
-  expect(screen.getByRole("alert")).toHaveTextContent(/HSK 1 mock/);
+  click(/HSK 3 · Locked/);
+  expect(screen.getByRole("alert")).toHaveTextContent(/HSK 2 mock/);
+  // The list may have stayed open.
+  if (!screen.queryByRole("button", { name: "HSK 2" }))
+    click("HSK level: HSK 1");
+  click("HSK 2");
+  expect(screen.queryByRole("alert")).toBeNull();
 });
 
 test("the header leads Home and names the section", async () => {

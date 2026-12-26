@@ -3,14 +3,17 @@
   gap: 14px;
 }
 
+/* Large text sends the words below the preview before it breaks them. */
 .head {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 14px;
 }
 
 .words {
   composes: cardHead from "../../ui/shared.module.css";
+  flex: 1 1 8em;
   flex-direction: column;
   min-width: 0;
 }
