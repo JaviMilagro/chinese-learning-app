@@ -45,15 +45,21 @@ export function WriteChar({
           `Wrong strokes: ${String(wrong)}. ${String(ALLOWED)} are allowed.`}
       </p>
       {!answered && (
-        <Button
-          variant="ghost"
-          onClick={() => {
-            writer.restart();
-            setWrong(0);
-          }}
+        // Its place is kept until the box is there, so nothing moves.
+        <div
+          className={styles.clear}
+          style={{ visibility: state === "ready" ? "visible" : "hidden" }}
         >
-          Clear
-        </Button>
+          <Button
+            variant="ghost"
+            onClick={() => {
+              writer.restart();
+              setWrong(0);
+            }}
+          >
+            Clear
+          </Button>
+        </div>
       )}
     </div>
   );

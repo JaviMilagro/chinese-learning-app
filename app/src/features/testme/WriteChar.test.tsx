@@ -151,3 +151,17 @@ test("answered before the box is there, the character waits for it", async () =>
   changed();
   expect(box.reveal).toHaveBeenCalledOnce();
 });
+
+test.each(["loading", "failed"])(
+  "with the box %s, Clear keeps its place but is not offered",
+  async (state) => {
+    box.state = state;
+    const changed = await ask();
+    expect(screen.queryByRole("button", { name: "Clear" })).toBeNull();
+    // There, so that nothing moves when it shows.
+    expect(screen.getByText("Clear")).not.toBeVisible();
+    box.state = "ready";
+    changed();
+    expect(button("Clear")).toBeInTheDocument();
+  },
+);

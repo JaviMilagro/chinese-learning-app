@@ -190,6 +190,10 @@ span.tile,
   gap: 8px;
 }
 
+.clear {
+  display: grid;
+}
+
 .strokes {
   margin: 0;
   font-size: 13px;
