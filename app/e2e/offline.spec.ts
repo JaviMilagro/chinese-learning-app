@@ -105,40 +105,44 @@ const SECTION = /^(?:routes|\w+Routes)-.*\.js$/;
 const sectionsOf = (folder: string) =>
   scripts(folder).filter((name) => SECTION.test(name));
 
+// The script the page starts with: a build may name other files "index-" too.
+const entryOf = (folder: string) => {
+  const html = readFileSync(join(folder, "index.html"), "utf8");
+  const found = /<script[^>]+src="\/assets\/([^"]+)"/.exec(html)?.[1];
+  if (!found) throw new Error("no entry script in the build");
+  return found;
+};
+
 // A newer version: some of its files have new names, and the old ones are gone.
 // Every section's screens are among them, however many sections there are.
 function buildNewer(folder: string, ending: string) {
   cpSync(V1, folder, { recursive: true });
-  const renamed = [
-    ...["index-", "hsk3-"].map((start) => [
-      assetNamed(V1, start),
-      `${start}${ending}.js`,
-    ]),
-    ...sectionsOf(V1).map((name, i) => [
-      name,
-      `routes-${ending}${String(i)}.js`,
-    ]),
-  ];
-  // As in a real build, a file whose text changes gets a new name too, such as
-  // a shared one that imports the app's. One with its old name is not fetched
-  // again.
-  for (let more = true; more;) {
-    more = false;
-    for (const name of scripts(V1)) {
-      if (renamed.some(([from]) => from === name)) continue;
-      const text = readFileSync(join(V1, "assets", name), "utf8");
-      if (!renamed.some(([from = ""]) => text.includes(from))) continue;
-      renamed.push([name, name.replace(/\.js$/, `-${ending}.js`)]);
-      more = true;
-    }
+  const textOf = (name: string) =>
+    readFileSync(join(V1, "assets", name), "utf8");
+  const renamed = new Map([
+    [entryOf(V1), `index-${ending}.js`],
+    [assetNamed(V1, "hsk3-"), `hsk3-${ending}.js`],
+    ...sectionsOf(V1).map(
+      (name, i) => [name, `routes-${ending}${String(i)}.js`] as const,
+    ),
+  ]);
+  // As in a real build, a file that names a renamed one changes, so it gets a
+  // new name too: under its old one, the stored copy would pass for it.
+  for (let found = 0; found !== renamed.size;) {
+    found = renamed.size;
+    for (const name of scripts(V1))
+      if (
+        !renamed.has(name) &&
+        [...renamed.keys()].some((old) => textOf(name).includes(old))
+      )
+        renamed.set(name, name.replace(/\.js$/, `-${ending}.js`));
   }
-  for (const [from = "", to = ""] of renamed)
+  for (const [from, to] of renamed)
     renameSync(join(folder, "assets", from), join(folder, "assets", to));
   const texts = scripts(folder).map((name) => join(folder, "assets", name));
   for (const file of [...texts, join(folder, "index.html")]) {
     let text = readFileSync(file, "utf8");
-    for (const [from = "", to = ""] of renamed)
-      text = text.replaceAll(from, to);
+    for (const [from, to] of renamed) text = text.replaceAll(from, to);
     writeFileSync(file, text);
   }
   writeServiceWorker(folder);
@@ -273,6 +277,7 @@ test("a newer version waits, and an open tab keeps all its files", async () => {
 
   // A file that did not change is not downloaded again.
   const unchanged = `/assets/${assetNamed(V1, "strokes-")}`;
+  expect(scripts(V2).map((name) => `/assets/${name}`)).toContain(unchanged);
   let asked = 0;
   instead = (request) => {
     if (request.url === unchanged) asked += 1;

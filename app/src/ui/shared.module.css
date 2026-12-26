@@ -60,3 +60,27 @@
     color: HighlightText;
   }
 }
+
+/* A list of a hub, and the row over it that names it and counts it. */
+.listHead {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 4px 8px;
+  font-size: 12px;
+  color: var(--secondary-text);
+}
+
+.listHead h2 {
+  margin: 0;
+  text-transform: uppercase;
+}
+
+.list {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
