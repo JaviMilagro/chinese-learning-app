@@ -28,14 +28,19 @@ a.card {
   color: var(--accent-text);
 }
 
-/* The icon is the screen's: it only draws the path. */
+.toned {
+  composes: icon;
+}
+
+span.toned {
+  background: var(--tone-background);
+  color: var(--tone-text);
+}
+
+/* The icon is the screen's: a line icon, sized here. */
 .icon svg {
   width: 20px;
   height: 20px;
-  fill: none;
-  stroke: currentcolor;
-  stroke-linecap: round;
-  stroke-linejoin: round;
   stroke-width: 2;
 }
 

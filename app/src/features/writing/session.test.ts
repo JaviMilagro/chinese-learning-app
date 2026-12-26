@@ -53,7 +53,19 @@ test("overdue characters take up to 60% of a session, the oldest first", () => {
   expect(pick(2, 10, items)).toBe("不茶打边爱八爸百半大");
 });
 
-test("then unseen ones, lower list first, then the other overdue ones", () => {
+test("a new learner of HSK 3 gets HSK 3's own characters first", () => {
+  expect(pick(3, 5)).toBe("安把般板办");
+  expect(pick(3, 5, [due("安", 2)])).toBe("安把般板办");
+});
+
+// All of HSK 3 is studied, and nothing of the list below it.
+test("the lower list's unseen ones when the level's own are used up", () => {
+  const own = cardsOf(3).filter((card) => card.level === 3);
+  const items = own.map((card) => due(card.char, 20));
+  expect(pick(3, 5, items)).toBe("爱八爸百半");
+});
+
+test("then unseen ones, then the other overdue ones", () => {
   // All of HSK 2 is studied, so HSK 3 begins.
   expect(pick(3, 5, all2())).toBe("安把般板办");
   const unseen = all2().filter((i) => !["爱", "八"].includes(i.itemKey));
@@ -87,7 +99,7 @@ test("a saved character not yet rated is an unseen one", () => {
 
 test("another level's due character is not picked", () => {
   expect(pick(2, 5, [due("安", 2)])).toBe("爱八爸百半");
-  expect(pick(3, 5, [due("安", 2)])).toBe("安爱八爸百");
+  expect(pick(3, 5, [due("爱", 2)])).toBe("爱安把般板");
 });
 
 // docs/srs.md: Again or Hard stays in the list; a saved character until rated.
@@ -110,6 +122,11 @@ test("mistakes are of the level; a saved one shows at any level, first", () => {
   ];
   expect(mistakes(2, items, now)).toEqual(["把", "爱"]);
   expect(mistakes(3, items, now)).toEqual(["把", "爱", "安"]);
+});
+
+test("a character without a rating is a mistake only if a test saved it", () => {
+  expect(mistakes(2, [due("爱", 20, { lastRating: null })], now)).toEqual([]);
+  expect(mistakes(2, [saved("爱")], now)).toEqual(["爱"]);
 });
 
 test("a saved character leaves the list with its first good rating", () => {

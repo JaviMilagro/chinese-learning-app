@@ -965,3 +965,45 @@ for (const [path, reveal] of [
     }
   });
 }
+
+// The build copies ui/shared.module.css into each stylesheet that takes a class
+// of it, so an override must win whichever stylesheet comes after its own. The
+// dev server, where the other browser tests run, has one copy.
+test("what overrides a shared card holds after every later stylesheet", async () => {
+  const context = await open(profile());
+  const page = await context.newPage();
+  const sheets = readdirSync(join(V1, "assets")).filter((name) =>
+    name.endsWith(".css"),
+  );
+  // The card's gap with each stylesheet of the build, in turn, the last one.
+  const gaps = (heading: string) =>
+    page
+      .locator("section")
+      .filter({ has: page.getByRole("heading", { name: heading }) })
+      .evaluate(async (card, names) => {
+        const seen = new Set<string>();
+        for (const name of names) {
+          const link = document.createElement("link");
+          link.rel = "stylesheet";
+          link.href = `/assets/${name}`;
+          await new Promise((loaded, failed) => {
+            link.onload = loaded;
+            link.onerror = failed;
+            document.head.append(link);
+          });
+          seen.add(getComputedStyle(card).rowGap);
+          link.remove();
+        }
+        return [...seen];
+      }, sheets);
+
+  await page.goto("/writing");
+  expect(await gaps("Quick handwriting")).toEqual(["14px"]);
+  await page.goto("/vocabulary");
+  expect(await gaps("HSK 2 word list")).toEqual(["8px"]);
+  await page.goto("/vocabulary/learn");
+  const known = page.getByRole("button", { name: /^Already know/ });
+  for (let i = 0; i < 5; i++) await known.click();
+  expect(await gaps("New words learned")).toEqual(["8px"]);
+  await context.close();
+});

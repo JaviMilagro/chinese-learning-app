@@ -5,6 +5,7 @@ import { useNavigate } from "react-router";
 import { setLevel, useProfile, useReviewItems } from "../../data/functions";
 import { lockHint } from "../../lib/format";
 import { byId } from "../../lib/levels";
+import { statusTone, toneVariables } from "../../lib/theme";
 import { CardLink } from "../../ui/CardLink";
 import { Button } from "../../ui/Button";
 import { Chips } from "../../ui/Chips";
@@ -15,6 +16,7 @@ import { MiZiGrid } from "../../ui/MiZiGrid";
 import { Replay } from "../../ui/Replay";
 import { ScreenHeader } from "../../ui/ScreenHeader";
 import { SectionBackground } from "../../ui/SectionBackground";
+import tag from "../../ui/Tag.module.css";
 import { useNow } from "../../ui/useNow";
 import { cardsOf } from "./cards";
 import styles from "./hub.module.css";
@@ -78,6 +80,7 @@ function Cards({ level }: { level: number }) {
       <CardLink
         to={missed.length > 0 ? practiseAddress(missed) : undefined}
         icon={<Replay />}
+        tone={statusTone.mistake}
         title="Review mistakes"
         text={
           missed.length > 0
@@ -86,7 +89,12 @@ function Cards({ level }: { level: number }) {
         }
         trailing={
           missed.length > 0 && (
-            <span className={styles.badge}>{missed.length} to review</span>
+            <span
+              className={tag.tone}
+              style={toneVariables(statusTone.mistake)}
+            >
+              {missed.length} to review
+            </span>
           )
         }
       />

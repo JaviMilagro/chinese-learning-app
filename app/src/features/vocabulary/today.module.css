@@ -93,7 +93,7 @@
   color: var(--accent-text);
 }
 
-.progress {
+section.progress {
   gap: 8px;
 }
 
