@@ -3,6 +3,7 @@
 
 import { cleanup, fireEvent, screen, within } from "@testing-library/react";
 import { expect, test, vi } from "vitest";
+import * as data from "../../data/functions";
 import { quizOfLevel } from "./quizFile";
 import { button, click, open, shell } from "./testing";
 
@@ -172,7 +173,7 @@ test("there is no last quiz to open without one", async () => {
   expect(await screen.findByRole("tablist")).toBeInTheDocument();
 });
 
-const stored = (asked: string[] | null, total: number) =>
+const stored = (asked: string[] | null, total: number, correct = total) =>
   shell.server.results(shell.me).set("a", {
     id: "a",
     mode: "quiz",
@@ -180,7 +181,7 @@ const stored = (asked: string[] | null, total: number) =>
     status: "final",
     created_at: "2026-03-01T00:00:00+00:00",
     total_items: total,
-    correct_items: total,
+    correct_items: correct,
     missed: [],
     skills: ["reading"],
     asked,
@@ -204,6 +205,8 @@ const list = (...ids: string[]) => {
 };
 
 test("Retest asks the list; right takes a question off, wrong keeps it", async () => {
+  const cleared = vi.spyOn(data, "clearRetest");
+  const kept = vi.spyOn(data, "saveQuizResult");
   list(ORDER, HEARD);
   await open(1);
   fireEvent.click(await screen.findByRole("link", { name: /Retest missed/ }));
@@ -219,8 +222,9 @@ test("Retest asks the list; right takes a question off, wrong keeps it", async (
   await next();
   await resultsShown();
   expect(retests()).toEqual([HEARD]);
-  // A retest stores no result.
-  expect(results()).toEqual([]);
+  // Only the right answer cleared, and a retest stores no result.
+  expect(cleared).toHaveBeenCalledExactlyOnceWith(ORDER);
+  expect(kept).not.toHaveBeenCalled();
   // The one that is left, again.
   await click("Retest missed");
   expect(await screen.findByText("1 / 1")).toBeInTheDocument();
@@ -250,4 +254,98 @@ test("a question had before comes after those not had", async () => {
   await click(/^Start/);
   const asked = new URLSearchParams(location.search).get("q")?.split(",");
   expect(asked?.sort()).toEqual(ids.slice(0, 5).sort());
+});
+
+test("a score of just the pass mark is at it", async () => {
+  stored(null, 5, 3);
+  await open(1, "/test/quiz/results?level=1");
+  await resultsShown();
+  expect(main()).toContain("At or above the HSK 1 pass mark (60%)");
+  // Nothing missed is listed, and nothing waits to be retested.
+  expect(screen.queryByRole("button", { name: "Retest missed" })).toBeNull();
+});
+
+test("the second tap of a double tap saves, leaves and retests nothing", async () => {
+  await finish();
+  const send = vi.spyOn(data, "addToRetest");
+  fireEvent.click(await button("Save all missed items"), { detail: 2 });
+  expect(send).not.toHaveBeenCalled();
+  fireEvent.click(await button("New quiz"), { detail: 2 });
+  await resultsShown();
+  list(ORDER);
+  await click("Save all missed items");
+  fireEvent.click(await button("Retest missed"), { detail: 2 });
+  await resultsShown();
+});
+
+test("Retest from the results takes this screen's place", async () => {
+  list(HEARD);
+  await finish([GAP, ORDER, HEARD]);
+  const entries = history.length;
+  await click("Retest missed");
+  expect(location.search).toContain("retest=1");
+  expect(history.length).toBe(entries);
+});
+
+test("the results' Retest has the level's oldest twenty", async () => {
+  const file = await quizOfLevel(1);
+  const ids = file?.items.map((item) => item.itemId) ?? [];
+  list(...ids.slice(0, 25));
+  stored(null, 5);
+  await open(1, "/test/quiz/results?level=1");
+  await click("Retest missed");
+  const q = new URLSearchParams(location.search).get("q");
+  expect(q?.split(",")).toEqual(ids.slice(0, 20));
+});
+
+test("the results' Retest is not offered for another level's list", async () => {
+  shell.server.retests(shell.me).set(ORDER, {
+    item_id: ORDER,
+    level: 2,
+    added_at: "2026-03-01T00:00:00+00:00",
+  });
+  stored(null, 5);
+  await open(1, "/test/quiz/results?level=1");
+  await resultsShown();
+  await vi.waitFor(() => {
+    expect(screen.queryByRole("button", { name: "Retest missed" })).toBeNull();
+  });
+});
+
+test("a missed meaning question is listed by its word", async () => {
+  await open(1, quiz(["hsk1-qq-word-meaning-ping2guo3-82f9679c"]));
+  await click(/not sure/);
+  await next();
+  await resultsShown();
+  expect(main()).toContain("苹果 píngguǒ");
+});
+
+test("a word still being learnt is not saved yet", async () => {
+  shell.server.items(shell.me).set("word 本|běn", {
+    kind: "word",
+    item_key: "本|běn",
+    level: 1,
+    source: "level",
+    saved_at: null,
+    saved_at_level: null,
+    snapshot: null,
+    started_at: "2026-03-01T00:00:00+00:00",
+    reps: 1,
+    interval_days: 1,
+    ease: 2.5,
+    lapses: 0,
+    last_rating: "good",
+    last_reviewed_at: "2026-03-01T00:00:00+00:00",
+    due_at: "2026-03-02T00:00:00+00:00",
+  });
+  await open(1, quiz([GAP]));
+  await answer(/口/);
+  // Read by now, or it would say the same for want of the rows.
+  await vi.waitFor(() => {
+    expect(shell.server.items(shell.me).size).toBe(1);
+  });
+  expect(await button("Save to Vocabulary")).toHaveAttribute(
+    "aria-disabled",
+    "false",
+  );
 });
