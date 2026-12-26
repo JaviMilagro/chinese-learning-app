@@ -28,6 +28,11 @@ export function capitalize(text: string): string {
   return text.charAt(0).toUpperCase() + text.slice(1);
 }
 
+// How often the exam plays a clip: once or twice.
+export function times(plays: number): string {
+  return plays === 1 ? "once" : "twice";
+}
+
 // Every speed label.
 export function rate(speed: number): string {
   return `${String(speed)}×`;
