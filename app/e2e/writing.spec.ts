@@ -401,6 +401,22 @@ for (const width of [320, 390]) {
   });
 }
 
+// The comparison is taller than a phone: the way on stays in view.
+test("the button after comparing is on the screen of a phone", async ({
+  context,
+  page,
+}) => {
+  await signedIn(context);
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/writing/sentences");
+  await page.getByRole("textbox").fill("我们一起学习。");
+  await page
+    .getByRole("button", { name: "Compare with a model sentence" })
+    .click();
+  const next = page.getByRole("button", { name: /^(Next|Finish)$/ });
+  await expect(next).toBeInViewport({ ratio: 1 });
+});
+
 // A double press on the last button of a session, or of its end, does one thing.
 test("a double press on Finish stays, and on Back to Writing stops there", async ({
   context,

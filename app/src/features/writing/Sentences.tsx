@@ -11,6 +11,7 @@ import { plural } from "../../lib/format";
 import { byId } from "../../lib/levels";
 import { wordsOfLevel, type Card } from "../../lib/words";
 import { Button } from "../../ui/Button";
+import { Dock } from "../../ui/Dock";
 import { useScreenHeading } from "../../ui/focus";
 import { Loading } from "../../ui/Loading";
 import { ProgressHeader } from "../../ui/ProgressHeader";
@@ -156,14 +157,17 @@ function Task({
           />
         </section>
       )}
-      <ul className={styles.checks} aria-label="Checks">
-        <Check
-          done={usesWord(written, task.word, card?.pos === "verb")}
-        >{`Uses ${task.word}`}</Check>
-        <Check done={countHanzi(written) >= task.minHanzi}>
-          {`At least ${String(task.minHanzi)} Chinese characters`}
-        </Check>
-      </ul>
+      {/* Put away while comparing, where nothing can be typed. */}
+      {!comparing && (
+        <ul className={styles.checks} aria-label="Checks">
+          <Check
+            done={usesWord(written, task.word, card?.pos === "verb")}
+          >{`Uses ${task.word}`}</Check>
+          <Check done={countHanzi(written) >= task.minHanzi}>
+            {`At least ${String(task.minHanzi)} Chinese characters`}
+          </Check>
+        </ul>
+      )}
       {!comparing && (
         <p
           className={`${String(styles.note)} ${String(styles.why)}`}
@@ -172,9 +176,10 @@ function Task({
           {asked && !written && "Write a sentence first"}
         </p>
       )}
-      <div className={styles.actions}>
-        {comparing ? (
-          <>
+      {comparing ? (
+        // Pinned, as under a long list: the comparison is taller than a phone.
+        <Dock long>
+          <div className={styles.actions}>
             <Button
               variant="secondary"
               onClick={(clicks) => {
@@ -191,8 +196,10 @@ function Task({
             >
               {last ? "Finish" : "Next"}
             </Button>
-          </>
-        ) : (
+          </div>
+        </Dock>
+      ) : (
+        <div className={styles.actions}>
           <Button
             unavailable={!written}
             onClick={(clicks) => {
@@ -205,8 +212,8 @@ function Task({
           >
             Compare with a model sentence
           </Button>
-        )}
-      </div>
+        </div>
+      )}
     </>
   );
 }
