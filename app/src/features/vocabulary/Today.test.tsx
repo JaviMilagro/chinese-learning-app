@@ -159,6 +159,15 @@ test("the goal shows what was done today", async () => {
 
 // docs/vocabulary.md 5.2: a word started elsewhere meanwhile is passed by.
 test("a started word does not end the session, and each card starts closed", async () => {
+  // Words of one character have nothing to open.
+  for (const { id, word } of await wordsOfLevel(1))
+    if (word.length === 1)
+      shell.server.items(shell.me).set(`word ${id}`, {
+        ...blank(id),
+        started_at: "2026-01-01T00:00:00Z",
+        reps: 1,
+        due_at: "2099-01-01T00:00:00Z",
+      });
   await open(1, "/vocabulary/learn");
   await screen.findByText("HSK 1 NEW WORDS");
   const first = heading();

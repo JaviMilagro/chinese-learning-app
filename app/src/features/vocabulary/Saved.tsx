@@ -17,6 +17,7 @@ import { Loading } from "../../ui/Loading";
 import { StatusTag } from "../../ui/StatusTag";
 import { WordRow } from "../../ui/WordRow";
 import { Chips } from "./Chips";
+import { Dock } from "./Dock";
 import { savedWords, SOURCES, sourceOf, toStudy } from "./savedList";
 import styles from "./saved.module.css";
 import { useNow } from "./useNow";
@@ -93,10 +94,7 @@ export function Saved({
           Words you save there wait here to be learned.
         </EmptyState>
       )}
-      <ul
-        ref={list}
-        className={`${String(shared.list)} ${String(styles.rows)}`}
-      >
+      <ul ref={list} className={shared.list}>
         {shown.map(({ item, card, word, pinyin, meanings }) => (
           <li key={item.itemKey} data-word={item.itemKey}>
             <WordRow
@@ -134,23 +132,20 @@ export function Saved({
         ))}
       </ul>
       {deck.length > 0 && (
-        <>
-          <div className={styles.room} />
-          <div className={styles.learn}>
-            <Button
-              onClick={() => {
-                const query = new URLSearchParams({
-                  from: "saved",
-                  ...(source && { source: source.id }),
-                });
-                forgetRow(key);
-                void navigate(`/vocabulary/learn?${String(query)}`);
-              }}
-            >
-              Learn {plural(deck.length, "saved word")}
-            </Button>
-          </div>
-        </>
+        <Dock>
+          <Button
+            onClick={() => {
+              const query = new URLSearchParams({
+                from: "saved",
+                ...(source && { source: source.id }),
+              });
+              forgetRow(key);
+              void navigate(`/vocabulary/learn?${String(query)}`);
+            }}
+          >
+            Learn {plural(deck.length, "saved word")}
+          </Button>
+        </Dock>
       )}
     </>
   );

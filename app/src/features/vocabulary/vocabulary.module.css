@@ -102,3 +102,17 @@
     margin-top: auto;
   }
 }
+
+/* In view however long the list is. Fixed, because the page's column clips,
+   which a sticky child cannot see past. */
+.dock {
+  composes: foot;
+  position: fixed;
+  z-index: 1;
+  right: 0;
+  bottom: max(12px, env(safe-area-inset-bottom));
+  left: 0;
+  max-width: 430px;
+  margin: 0 auto;
+  padding: 0 20px;
+}

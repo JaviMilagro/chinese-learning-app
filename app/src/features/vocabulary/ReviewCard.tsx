@@ -125,7 +125,9 @@ export function Back({ word, retry }: { word: ReviewWord; retry: number }) {
       </div>
       <div className={styles.said}>
         <p className={styles.meaning}>{word.meanings.join("; ")}</p>
-        {card && <p className={styles.breakdown}>{breakdown(card)}</p>}
+        {card && card.parts.length > 1 && (
+          <p className={styles.breakdown}>{breakdown(card)}</p>
+        )}
       </div>
       {card && <Example card={card} title="Example" />}
     </section>

@@ -7,6 +7,7 @@ import { Button } from "../../ui/Button";
 import { EmptyState } from "../../ui/EmptyState";
 import { useScreenHeading } from "../../ui/focus";
 import { WordRow } from "../../ui/WordRow";
+import { Dock } from "./Dock";
 import { WordList } from "./Done";
 import styles from "./quiz.module.css";
 
@@ -89,15 +90,20 @@ export function QuizResults({
           </WordList>
         </>
       )}
-      {!clean && <Button onClick={once(onReview)}>Review these</Button>}
-      <div className={styles.pair}>
-        <Button variant={clean ? "primary" : "tinted"} onClick={once(onAgain)}>
-          Play again
-        </Button>
-        <Button variant="neutral" onClick={once(onDone)}>
-          Done
-        </Button>
-      </div>
+      <Dock>
+        {!clean && <Button onClick={once(onReview)}>Review these</Button>}
+        <div className={styles.pair}>
+          <Button
+            variant={clean ? "primary" : "tinted"}
+            onClick={once(onAgain)}
+          >
+            Play again
+          </Button>
+          <Button variant="neutral" onClick={once(onDone)}>
+            Done
+          </Button>
+        </div>
+      </Dock>
     </>
   );
 }

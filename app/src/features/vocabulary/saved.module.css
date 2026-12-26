@@ -19,28 +19,3 @@
 .tag {
   composes: level from "../../ui/Tag.module.css";
 }
-
-/* In view however long the list is, as the prototype keeps it. Fixed, because
-   the page's column clips, which a sticky child cannot see past. */
-.learn {
-  position: fixed;
-  z-index: 1;
-  right: 0;
-  bottom: max(12px, env(safe-area-inset-bottom));
-  left: 0;
-  display: flex;
-  flex-direction: column;
-  max-width: 430px;
-  margin: 0 auto;
-  padding: 0 20px;
-}
-
-/* The end of the list scrolls up clear of it. */
-.room {
-  height: 4em;
-}
-
-/* A row reached by keyboard comes to rest above the button. */
-.rows button {
-  scroll-margin-bottom: 6em;
-}

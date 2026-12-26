@@ -73,19 +73,22 @@ export function WordCard({ card }: { card: Card }) {
         </p>
       ))}
       {card.audio.word && <WordClips clip={card.audio.word} name={name} />}
-      <Disclosure label="Character meanings">
-        <ul className={styles.parts} data-count={card.parts.length}>
-          {card.parts.map((part, index) => (
-            // A word can hold the same character twice.
-            <li key={`${String(index)} ${part.char}`}>
-              <span lang="zh-CN">{part.char}</span>
-              <span>
-                <strong>{part.pinyin}</strong> {part.meaning}
-              </span>
-            </li>
-          ))}
-        </ul>
-      </Disclosure>
+      {/* One character's would only repeat the card. */}
+      {card.parts.length > 1 && (
+        <Disclosure label="Character meanings">
+          <ul className={styles.parts} data-count={card.parts.length}>
+            {card.parts.map((part, index) => (
+              // A word can hold the same character twice.
+              <li key={`${String(index)} ${part.char}`}>
+                <span lang="zh-CN">{part.char}</span>
+                <span>
+                  <strong>{part.pinyin}</strong> {part.meaning}
+                </span>
+              </li>
+            ))}
+          </ul>
+        </Disclosure>
+      )}
       <Example card={card} />
     </section>
   );

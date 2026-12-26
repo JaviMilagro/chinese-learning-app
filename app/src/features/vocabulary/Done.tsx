@@ -2,6 +2,8 @@
 
 import type { ReactNode, Ref } from "react";
 import { statusTone, toneVariables } from "../../lib/theme";
+import { Button } from "../../ui/Button";
+import { Dock } from "./Dock";
 import styles from "./learn.module.css";
 
 export function Done({
@@ -41,5 +43,28 @@ export function WordList({
       <h2 className={styles.learnedTitle}>{title}</h2>
       <ul className={styles.rows}>{children}</ul>
     </section>
+  );
+}
+
+// The buttons of a summary: the way back first, then what else it offers.
+export function Leave({
+  onDone,
+  children,
+}: {
+  onDone: () => void;
+  children: ReactNode;
+}) {
+  return (
+    <Dock>
+      {/* The second tap of a double tap on the last answer lands here. */}
+      <Button
+        onClick={(clicks) => {
+          if (clicks < 2) onDone();
+        }}
+      >
+        Back to Vocabulary
+      </Button>
+      {children}
+    </Dock>
   );
 }

@@ -380,6 +380,14 @@ for (const width of [320, 390, 1280]) {
   });
 }
 
+// Where a button's box stands: fixed, or at the end of the page.
+const docked = (page: Page, name: string | RegExp) =>
+  page
+    .getByRole("button", { name })
+    .evaluate(
+      (button) => getComputedStyle(button.parentElement as Element).position,
+    );
+
 test("saved: the deck's button stays in view over a long list", async ({
   page,
 }) => {
@@ -433,6 +441,8 @@ test("saved: the deck's button stays in view over a long list", async ({
       e.style.fontSize = `${String((sizes[i] ?? 16) * 2)}px`;
     });
   });
+  // The button goes to the end of the page, where it hides nothing.
+  await expect.poll(() => docked(page, /^Learn/)).not.toBe("fixed");
   await expect.poll(overlap).toBeLessThanOrEqual(0);
 });
 
@@ -856,3 +866,81 @@ for (const width of [320, 390]) {
     expect(title?.x).toBeGreaterThan((mark?.x ?? 0) + (mark?.width ?? 0));
   });
 }
+
+// docs/vocabulary.md 5.4 and 5.6: the buttons under a long list.
+// A summary of twelve words: End session comes after twelve ratings.
+async function summary(page: Page) {
+  await signedIn(page, 1, dueRows(12));
+  await page.goto("/vocabulary/review");
+  for (let i = 0; i < 12; i++) {
+    await page.getByRole("button", { name: "Show answer" }).click();
+    await page.getByRole("button", { name: /^Good / }).click();
+  }
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText(
+    "Well done!",
+  );
+}
+
+test("summary: the buttons stay in view over a long list", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await summary(page);
+  const back = page.getByRole("button", { name: "Back to Vocabulary" }).last();
+  await expect(back).toBeInViewport({ ratio: 1 });
+  const rows = page.getByRole("listitem");
+  const overlap = async () => {
+    await page.evaluate(() => {
+      scrollTo(0, document.documentElement.scrollHeight);
+    });
+    const row = await rows.last().boundingBox();
+    const button = await back.boundingBox();
+    return (row?.y ?? 0) + (row?.height ?? 0) - (button?.y ?? 0);
+  };
+  await expect.poll(overlap).toBeLessThanOrEqual(0);
+
+  // Turned on its side, and back.
+  await page.setViewportSize({ width: 844, height: 390 });
+  await expect.poll(() => docked(page, /^Learn/)).not.toBe("fixed");
+  await page.setViewportSize({ width: 320, height: 480 });
+  await expect.poll(() => docked(page, /^Learn/)).not.toBe("fixed");
+  await page.setViewportSize({ width: 390, height: 844 });
+  await expect.poll(() => docked(page, /^Learn/)).toBe("fixed");
+
+  await page.evaluate(doubleText);
+  await expect.poll(() => docked(page, /^Learn/)).not.toBe("fixed");
+});
+
+test("quiz results: a focused row is never under the buttons", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 700 });
+  await signedIn(page, 1, dueRows(12));
+  await page.goto("/vocabulary/quiz");
+  const options = page
+    .getByRole("group", { name: "Answer choices" })
+    .getByRole("button");
+  const next = page.getByRole("button", { name: /^(Next|See results)/ });
+  await expect(options.first()).toBeVisible();
+  while (await options.first().isVisible()) {
+    await options.first().click();
+    await next.click();
+  }
+  const again = page.getByRole("button", { name: "Play again" });
+  await expect(again).toBeInViewport({ ratio: 1 });
+  const listen = page.getByRole("listitem").getByRole("button");
+  const count = await listen.count();
+  expect(count).toBeGreaterThan(5);
+  await page.getByRole("button", { name: "Back to Vocabulary" }).focus();
+  const dockTop = () =>
+    page
+      .getByRole("button", { name: /^(Review these|Play again)/ })
+      .first()
+      .boundingBox();
+  for (let i = 0; i < count; i++) {
+    await page.keyboard.press("Tab");
+    const row = await listen.nth(i).boundingBox();
+    const button = await dockTop();
+    expect((row?.y ?? 0) + (row?.height ?? 0)).toBeLessThanOrEqual(
+      button?.y ?? 0,
+    );
+  }
+});
