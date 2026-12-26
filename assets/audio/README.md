@@ -8,7 +8,7 @@ Files are AAC in an MP4 container because the canvas does not accept MP3.
 
 `mock_q20` and `mock_q21` were recorded as *第20题，问：…* and *第21题，问：…*; the question number was cut off on 2026-12-07 because the mini mock shows these questions under other numbers (7 and 8). They now start at *问：*, like the HSK 1–2 spoken questions.
 
-**Checked on 2026-12-26.** Every clip was compared with its text by two local speech models and by pitch, and the manifests give what each clip really says, except the round-9 sentence and single-character clips that are cut in the wrong place (a line's first sound can sit at the end of the line before it; not yet fixed). Corrected: `w08` says shù (not 书), `w16` huà (not 花), `r11/vw_00_39`–`vw_00_52` the word filed after each, `vw_02_24` 哪儿 and `vw_16_04` zhòng. So 做, 哪, 中, 书 and 花 have no recording until they are recorded again.
+**Checked on 2026-12-26.** Every clip was compared with its text by two local speech models, and a few single syllables once by hand by pitch or forced scoring (their notes say so), and the manifests give what each clip really says, except the round-9 sentence and single-character clips that are cut in the wrong place (a line's first sound can sit at the end of the line before it; not yet fixed). Corrected: `w08` says shù (not 书), `w16` huà (not 花), `r11/vw_00_39`–`vw_00_52` the word filed after each, `vw_02_24` 哪儿 and `vw_16_04` zhòng. So 做, 哪, 中, 书 and 花 have no recording until they are recorded again.
 
 **The check.** `scripts/audio/checked.json` holds what two local models heard in every clip, by the file's hash, and CI fails when a clip or its text changes and has not been heard again (`scripts/audio_check.py` says how).
 

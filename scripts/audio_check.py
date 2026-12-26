@@ -1,18 +1,34 @@
-"""Listen to the recordings with two local speech models and keep what they heard, by file hash.
+r"""Listen to the recordings with two local speech models and keep what they heard, by file hash.
 
   python scripts/audio_check.py          transcribe every clip that is new or has changed
   python scripts/audio_check.py --check  only say what is unchecked (no model; CI tests the same)
 
 scripts/audio/checked.json holds one line per clip under assets/audio: the file's sha256, the text
-the manifests give it, both transcripts, for a single syllable another tone that SenseVoice
-prefers, and `ok`. A clip is `ok` when the transcripts read as the text reads (a sentence: both of
-them; up to four syllables: either) and no other tone fits the single syllable clearly better. A
-clip that is not `ok` needs a `note`, written by hand: how it was judged, or what is wrong with it.
-A changed file or text is heard again and loses its note.
+the manifests give it, both transcripts and `ok`. A joined Listening clip (LINES) is compared with
+its lines' text, and also keeps their clips' sha256. A clip is `ok` when the transcripts read as the
+text reads: a sentence in both of them; up to four syllables in either, with neither hearing more.
+CI computes `ok` again from the stored transcripts. A clip that is not `ok` needs a `note`, written
+by hand: how it was judged, or what is wrong with it. A changed file, text or line is heard again
+and loses its note.
 
-Listening needs the packages of scripts/audio/requirements.txt, apart from the CI ones, and two
-models in the Hugging Face cache (HF_HOME). Nothing is sent anywhere. Both models run here:
-Whisper large-v3-turbo on an NVIDIA GPU, SenseVoiceSmall on four CPU threads.
+What it misses: a wrong tone that the models still write as the same word; a word of up to four
+syllables that only one model confirmed; a cut sound or a stray one that neither model writes.
+
+To listen (Linux or WSL, Python 3.12, an NVIDIA GPU), from the repository's root:
+
+  python3.12 -m venv ~/audio-venv && . ~/audio-venv/bin/activate
+  pip install torch==2.16.0 torchaudio==2.11.1 --index-url https://download.pytorch.org/whl/cpu
+  pip install -r scripts/audio/requirements.txt
+  hf download mobiuslabsgmbh/faster-whisper-large-v3-turbo \
+    --revision 0a363e9161cbc7ed1431c9597a8ceaf0c4f78fcf
+  hf download FunAudioLLM/SenseVoiceSmall \
+    --revision 3a2c3f2061d13149951b81310803041396fd224f
+  nvidia="$VIRTUAL_ENV/lib/python3.12/site-packages/nvidia"
+  export LD_LIBRARY_PATH="$nvidia/cublas/lib:$nvidia/cudnn/lib"
+  python scripts/audio_check.py
+
+Only the two downloads use the network; no recording is sent anywhere. Whisper large-v3-turbo runs
+on the GPU, SenseVoiceSmall on four CPU threads.
 """
 
 import hashlib
@@ -35,8 +51,14 @@ WHISPER = (
 SENSEVOICE = ("FunAudioLLM/SenseVoiceSmall", "3a2c3f2061d13149951b81310803041396fd224f")
 # A clip this short is a word: one model hearing it is enough, as neither is sure of one syllable.
 SHORT = 4
-# Another tone is clearly better when its log likelihood is this much higher.
-TONE_MARGIN = 1.0
+# The full Listening clips and the lines each is joined from.
+LINES = W.ROOT / "data" / "content" / "listening" / "clips.json"
+# 儿 that ends a word and is mostly left unsaid or unwritten; in 女儿, 儿子 and the like it is a
+# syllable of its own.
+SUFFIX = re.compile("(?<=.)(?<![女幼婴孤少胎])[儿兒](?![子童女科歌])")
+# 地 and 得 as particles sound as 的, and the models write one for another. pypinyin reads them as
+# di and de, so the particle places are listed: anywhere else they have to be heard as they are.
+PARTICLE = re.compile("(?<=慢慢|高兴|认真)地|(?<=好好儿)地|得(?=很|真|太|这么|那么|比|快|跳)")
 HAN = re.compile(r"[\u3400-\u9fff]")
 
 Entry = dict[str, Any]
@@ -48,50 +70,82 @@ def digest(path: Path) -> str:
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
-def clips(folder: Path) -> dict[str, tuple[str, list[str]]]:
-    """path under the audio folder -> (sha256, the texts the manifests give it)."""
+def joined(lines: Path) -> dict[str, tuple[str, list[str]]]:
+    """A full clip -> (what its lines say, their clips)."""
+    if not lines.is_file():
+        return {}
+    return {
+        clip["audio"]["full"]: (
+            "".join(line["zh"] for line in clip["lines"]),
+            [clip["audio"]["lines"][str(line["id"])] for line in clip["lines"]],
+        )
+        for clip in json.loads(lines.read_text(encoding="utf-8"))
+    }
+
+
+def clips(folder: Path, lines: Path = LINES) -> dict[str, Entry]:
+    """path under the audio folder -> what the record has to hold of it, apart from what was
+    heard."""
     said = W.recordings(folder)
-    found = {}
+    found: dict[str, Entry] = {}
     for path in sorted(folder.rglob("*.mp4")):
         name = path.relative_to(folder).as_posix()
-        found[name] = (digest(path), sorted(said.get(name, ())))
+        found[name] = {"sha256": digest(path), "texts": sorted(said.get(name, ()))}
+    for name, (text, parts) in joined(lines).items():
+        if name in found:
+            found[name]["texts"] = [text]
+            found[name]["parts"] = [found.get(part, {}).get("sha256") for part in parts]
     return found
 
 
-def current(entry: Entry | None, sha: str, texts: list[str]) -> bool:
-    return entry is not None and entry["sha256"] == sha and entry["texts"] == texts
+def current(entry: Entry | None, clip: Entry) -> bool:
+    return entry is not None and all(
+        entry.get(k) == clip.get(k) for k in ("sha256", "texts", "parts")
+    )
 
 
-def problems(folder: Path, record: dict[str, Entry]) -> list[str]:
+def problems(
+    folder: Path, record: dict[str, Entry], reading: Reading, lines: Path = LINES
+) -> list[str]:
     """What keeps the record from vouching for every recording."""
-    found = clips(folder)
-    errors = [f"{name}: in the record, but there is no such clip" for name in record.keys() - found]
-    for name, (sha, texts) in found.items():
+    found = clips(folder, lines)
+    errors = [
+        f"{name}: in the record, but there is no such clip; run python scripts/audio_check.py"
+        for name in record.keys() - found
+    ]
+    for name, clip in found.items():
         entry = record.get(name)
-        if entry is None or not current(entry, sha, texts):
+        if entry is None or not current(entry, clip):
             errors.append(f"{name}: new or changed; run python scripts/audio_check.py")
-        elif not entry["ok"] and not entry.get("note"):
-            errors.append(f"{name}: the models did not hear {texts}; judge it and write a note")
+            continue
+        ok = is_ok(clip["texts"], [entry["whisper"], entry["sensevoice"]], reading)
+        if entry["ok"] != ok:
+            errors.append(f"{name}: `ok` does not follow from the transcripts; it should be {ok}")
+        elif not ok and not entry.get("note"):
+            errors.append(
+                f"{name}: the models did not hear {clip['texts']}; judge it and add a note"
+            )
     return sorted(errors)
 
 
-def plain(syllables: list[str]) -> list[str]:
-    """Without the 儿 suffix."""
-    return [s for n, s in enumerate(syllables) if not (n and s in ("er2", "er5"))]
+def suffixless(text: str) -> str:
+    return SUFFIX.sub("", text)
 
 
-def is_ok(texts: list[str], heard: list[str], tone: str | None, reading: Reading) -> bool:
-    """`tone` is the syllable SenseVoice prefers over the text's own, or None."""
-    if tone or len(texts) != 1:
+def is_ok(texts: list[str], heard: list[str], reading: Reading) -> bool:
+    # A row that describes a clip in English cannot be compared.
+    if len(texts) != 1 or re.search("[A-Za-z]", texts[0]):
         return False
-    wanted = plain(reading(texts[0]))
-    # A row that describes a joined clip, in English, cannot be compared.
-    if not wanted or re.search("[A-Za-z]", texts[0]):
+    wanted = reading(suffixless(texts[0]))
+    if not wanted:
         return False
+    short = [reading(suffixless(t)) for t in heard]
     # A transcript often leaves 儿 out. In a word it may not add it: 哪儿 is not 哪.
     if len(wanted) <= SHORT:
-        return any(reading(t) in (reading(texts[0]), wanted) for t in heard)
-    return all(plain(reading(t)) == wanted for t in heard)
+        return any(reading(t) in (reading(texts[0]), wanted) for t in heard) and all(
+            len(s) <= len(wanted) for s in short
+        )
+    return all(s == wanted for s in short)
 
 
 def render(record: dict[str, Entry]) -> str:
@@ -133,8 +187,7 @@ def pinyin_reading() -> Reading:
 
     def reading(text: str) -> list[str]:
         chars = "".join(HAN.findall(re.sub(r"\d+", number, simplified.convert(text))))
-        # 地 and 得 as particles sound as 的, and the models write one for another.
-        chars = re.sub("(?<=.)[地得]", "的", chars)
+        chars = PARTICLE.sub("的", chars)
         found: list[str] = lazy_pinyin(chars, style=Style.TONE3, neutral_tone_with_five=True)
         return found
 
@@ -149,15 +202,18 @@ class Listener:
         from faster_whisper import WhisperModel
         from funasr import AutoModel
         from huggingface_hub import snapshot_download
-        from pypinyin import Style, pinyin
+        from huggingface_hub.errors import LocalEntryNotFoundError
 
         def local(model: tuple[str, str]) -> str:
-            folder = snapshot_download(
-                model[0],
-                revision=model[1],
-                local_files_only=True,
-                ignore_patterns=[".gitattributes", "README.md"],
-            )
+            try:
+                folder = snapshot_download(
+                    model[0],
+                    revision=model[1],
+                    local_files_only=True,
+                    ignore_patterns=[".gitattributes", "README.md"],
+                )
+            except LocalEntryNotFoundError:
+                sys.exit(f"Fetch the model first: hf download {model[0]} --revision {model[1]}")
             return str(folder)
 
         torch.set_num_threads(4)
@@ -168,24 +224,6 @@ class Listener:
         self.sense = AutoModel(
             model=local(SENSEVOICE), device="cpu", disable_update=True, disable_pbar=True
         )
-        self.scores: Any = None
-        original = self.sense.model.ctc.log_softmax
-
-        def keep(x: Any) -> Any:
-            self.scores = original(x)
-            return self.scores
-
-        self.sense.model.ctc.log_softmax = keep
-        tokens = self.sense.kwargs["tokenizer"]
-        # toned syllable -> the model's tokens for the characters that can read so
-        self.syllables: dict[str, list[int]] = {}
-        for i in range(tokens.get_vocab_size()):
-            piece = tokens.sp.id_to_piece(i).replace("\u2581", "")
-            if len(piece) == 1 and HAN.match(piece):
-                for s in pinyin(
-                    piece, style=Style.TONE3, heteronym=True, neutral_tone_with_five=True
-                )[0]:
-                    self.syllables.setdefault(s, []).append(i)
 
     def samples(self, path: Path) -> Any:
         """The clip at 16 kHz with a quarter of a second of silence round it."""
@@ -204,7 +242,7 @@ class Listener:
         return np.concatenate([silence, *parts, silence]).astype(np.float32)
 
     def transcripts(self, audio: Any) -> list[str]:
-        """[Whisper's, SenseVoice's]. The tone test reads what this leaves in self.scores."""
+        """[Whisper's, SenseVoice's]."""
         segments, _ = self.whisper.transcribe(
             audio,
             language="zh",
@@ -221,55 +259,24 @@ class Listener:
         second = re.sub(r"<\|.*?\|>", "", result[0]["text"]).strip()
         return [first, second]
 
-    def better_tone(self, syllable: str) -> str | None:
-        """The other tone of the syllable that fits the last clip clearly better."""
-        torch = self.torch
-        tones = [syllable[:-1] + str(n) for n in range(1, 5)]
-        tones = [s for s in tones if s in self.syllables]
-        if syllable not in tones:
-            return None
-        # The first four frames answer the model's own questions, not the audio.
-        p = self.scores[0, 4:].exp()
-        columns = [p[:, 0]] + [p[:, self.syllables[s]].sum(1) for s in tones]
-        classes = torch.stack(columns, 1).clamp_min(1e-12).log()
-        frames = classes.shape[0]
-        loss = torch.nn.functional.ctc_loss(
-            classes.unsqueeze(1).expand(frames, len(tones), classes.shape[1]),
-            torch.arange(1, len(tones) + 1).unsqueeze(1),
-            torch.full((len(tones),), frames),
-            torch.ones(len(tones), dtype=torch.long),
-            reduction="none",
-        )
-        score = {s: -float(loss[n]) for n, s in enumerate(tones)}
-        best = max(score, key=lambda s: score[s])
-        return best if score[best] - score[syllable] > TONE_MARGIN else None
 
-
-def listen(record: dict[str, Entry]) -> dict[str, Entry]:
+def listen(record: dict[str, Entry], reading: Reading) -> dict[str, Entry]:
     """The record of the clips as they are now; only new and changed ones are heard."""
     found = clips(AUDIO)
-    kept = {
-        name: record[name]
-        for name, (sha, texts) in found.items()
-        if name in record and current(record[name], sha, texts)
-    }
+    kept = {name: record[name] for name, clip in found.items() if current(record.get(name), clip)}
+    for entry in kept.values():
+        entry["ok"] = is_ok(entry["texts"], [entry["whisper"], entry["sensevoice"]], reading)
     stale = [name for name in found if name not in kept]
     if not stale:
         return kept
-    reading = pinyin_reading()
     listener = Listener()
     for n, name in enumerate(stale, 1):
-        sha, texts = found[name]
         heard = listener.transcripts(listener.samples(AUDIO / name))
-        wanted = reading(texts[0]) if len(texts) == 1 else []
-        tone = listener.better_tone(wanted[0]) if len(wanted) == 1 else None
         kept[name] = {
-            "sha256": sha,
-            "texts": texts,
+            **found[name],
             "whisper": heard[0],
             "sensevoice": heard[1],
-            **({"tone": tone} if tone else {}),
-            "ok": is_ok(texts, heard, tone, reading),
+            "ok": is_ok(found[name]["texts"], heard, reading),
         }
         if n % 100 == 0:
             print(f"{n} of {len(stale)}", flush=True)
@@ -279,10 +286,11 @@ def listen(record: dict[str, Entry]) -> dict[str, Entry]:
 
 def main(args: list[str]) -> int:
     record = load_record()
+    reading = pinyin_reading()
     if "--check" not in args:
-        record = listen(record)
+        record = listen(record, reading)
         save(record)
-    errors = problems(AUDIO, record)
+    errors = problems(AUDIO, record, reading)
     print("\n".join(errors) or f"{len(record)} recordings checked")
     return 1 if errors else 0
 

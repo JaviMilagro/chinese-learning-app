@@ -22,7 +22,7 @@ files = ["scripts"]
 # audio_cut.py runs on a Mac with numpy installed, and audio_check.py with the speech models of
 # scripts/audio/requirements.txt, none of which CI needs
 [[tool.mypy.overrides]]
-module = ["numpy", "av", "faster_whisper", "funasr", "huggingface_hub", "opencc", "pypinyin", "torch"]
+module = ["numpy", "av", "faster_whisper", "funasr", "huggingface_hub.*", "opencc", "pypinyin", "torch"]
 ignore_missing_imports = true
 
 [tool.pytest.ini_options]
