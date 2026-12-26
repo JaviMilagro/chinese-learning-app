@@ -19,21 +19,24 @@ jobs:
   checks:
     runs-on: ubuntu-24.04
     timeout-minutes: 15
-    defaults:
+    defaults: &app_defaults
       run:
         # A job's defaults replace the workflow's, so the shell is repeated.
         shell: bash
         working-directory: app
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - &checkout_app
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+      - &setup_node
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version-file: app/.nvmrc
           cache: npm
           cache-dependency-path: app/package-lock.json
-      - run: npm ci
+      - &install_app
+        run: npm ci
       # The content types must be what shared/schemas/ gives.
       - run: npm run types:check
       - run: npm run typecheck
@@ -53,21 +56,11 @@ jobs:
         shard: [1, 2, 3]
     runs-on: ubuntu-24.04
     timeout-minutes: 15
-    defaults:
-      run:
-        # A job's defaults replace the workflow's, so the shell is repeated.
-        shell: bash
-        working-directory: app
+    defaults: *app_defaults
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
-        with:
-          node-version-file: app/.nvmrc
-          cache: npm
-          cache-dependency-path: app/package-lock.json
-      - run: npm ci
+      - *checkout_app
+      - *setup_node
+      - *install_app
       # The browser of this Playwright version, kept between runs. What it needs
       # of the system is on the runner, so no packages are asked for.
       - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
