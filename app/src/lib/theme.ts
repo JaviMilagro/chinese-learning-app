@@ -241,6 +241,15 @@ const unmarked: ScoreTone = {
   text: neutral.text,
 };
 
+// The level's pass line as a rounded percentage, and whether a rounded score
+// reaches it; null where the level has none. A screen that says the verdict in
+// words takes it from here, as the colour does.
+export function passMark(percent: number, exam: { passRatio: number | null }) {
+  if (exam.passRatio === null) return null;
+  const line = Math.round(exam.passRatio * 100);
+  return { line, met: percent >= line };
+}
+
 // For section and quiz scores and their bars, with the rounded percentage,
 // against the level's pass line as a ratio (0.6). A mock total uses resultTone:
 // 179 of 300 rounds to 60% and still fails.
@@ -248,8 +257,9 @@ export function scoreTone(
   percent: number,
   exam: { passRatio: number | null },
 ): ScoreTone {
-  if (exam.passRatio === null) return unmarked;
-  return percent >= Math.round(exam.passRatio * 100) ? passed : below;
+  const mark = passMark(percent, exam);
+  if (!mark) return unmarked;
+  return mark.met ? passed : below;
 }
 
 // A pass verdict follows the exact score, not the rounded percentage.

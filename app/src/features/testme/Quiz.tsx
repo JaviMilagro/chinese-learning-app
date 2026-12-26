@@ -2,14 +2,14 @@
 // the questions; the answers stay in the history entry, so a reload goes on
 // where it was.
 
-import { useCallback, useEffect, useMemo } from "react";
+import { useEffect, useMemo, useState } from "react";
 import {
   Navigate,
   useLocation,
   useNavigate,
   useSearchParams,
 } from "react-router";
-import { useProfile } from "../../data/functions";
+import { saveQuizResult, useProfile } from "../../data/functions";
 import { prefetchClips } from "../../lib/audio";
 import type { QuizFile, TestItem } from "../../lib/content-types";
 import { byId, selectable } from "../../lib/levels";
@@ -17,19 +17,21 @@ import { Loading } from "../../ui/Loading";
 import { ProgressHeader } from "../../ui/ProgressHeader";
 import { SectionBackground } from "../../ui/SectionBackground";
 import { useLeave } from "../../ui/useLeave";
-import { useLoaded, WhenRead } from "../../ui/WhenRead";
-import { skillLabel } from "./picks";
+import { skillLabel, skillsIn } from "./picks";
 import { Question } from "./Question";
-import { questionById, quizOfLevel } from "./quizFile";
-import { canAsk, type Answer } from "./quizRound";
+import { questionById } from "./quizFile";
+import { isRight, sentenceOf, type Answer } from "./quizRound";
+import { Results } from "./Results";
+import { WithQuiz } from "./WithQuiz";
 
-// Where the learner is: the question shown, and the answers given.
+// Where the learner is: the question shown, or one past the last for the
+// results, and the answers given. `id` names the quiz's result, so that it is
+// stored once.
 interface Progress {
+  id: ReturnType<Crypto["randomUUID"]>;
   at: number;
   answers: readonly Answer[];
 }
-
-const START: Progress = { at: 0, answers: [] };
 
 function Round({
   level,
@@ -43,8 +45,14 @@ function Round({
   const leave = useLeave("/test");
   const navigate = useNavigate();
   const location = useLocation();
-  const { at, answers } = (location.state as Progress | null) ?? START;
-  const item = questions[at] ?? questions[0];
+  const [id] = useState(() => crypto.randomUUID());
+  const progress = (location.state as Progress | null) ?? {
+    id,
+    at: 0,
+    answers: [],
+  };
+  const { at, answers } = progress;
+  const item = questions[at];
   useEffect(() => {
     void prefetchClips(
       questions.map(
@@ -54,14 +62,48 @@ function Round({
       ),
     );
   }, [file, questions]);
-  if (!item) return <Navigate to="/test" replace />;
-  const keep = (progress: Progress) => {
+  const keep = (next: Partial<Progress>) => {
     void navigate(
       { search: location.search },
-      { replace: true, state: progress },
+      { replace: true, state: { ...progress, ...next } },
     );
   };
+  const missed = questions.filter(
+    (question, i) => !isRight(question, answers[i] ?? null),
+  );
+  if (questions.length === 0) return <Navigate to="/test" replace />;
+  if (!item)
+    return (
+      <Results
+        level={level}
+        total={questions.length}
+        correct={questions.length - missed.length}
+        missed={missed}
+        asked={questions}
+        onDone={leave}
+      />
+    );
   const last = at === questions.length - 1;
+  const finish = () => {
+    void saveQuizResult({
+      id: progress.id,
+      level,
+      totalItems: questions.length,
+      correctItems: questions.length - missed.length,
+      missed: missed.map((question) => {
+        const answer = answers[questions.indexOf(question)] ?? null;
+        return {
+          itemId: question.itemId,
+          answer:
+            answer === null || typeof answer === "string"
+              ? answer
+              : sentenceOf(question, answer).join(""),
+        };
+      }),
+      skills: skillsIn(questions),
+      asked: questions.map((question) => question.itemId),
+    });
+  };
   return (
     <>
       <ProgressHeader
@@ -77,12 +119,12 @@ function Round({
         stimulus={file.stimuli.find((s) => s.stimulusId === item.stimulusId)}
         answer={answers[at]}
         onAnswer={(answer) => {
-          keep({ at, answers: [...answers, answer] });
+          keep({ answers: [...answers, answer] });
         }}
-        next={last ? "Finish" : "Next question"}
+        next={last ? "See results" : "Next question"}
         onNext={() => {
-          if (last) leave();
-          else keep({ at: at + 1, answers });
+          if (last) finish();
+          keep({ at: at + 1 });
           scrollTo(0, 0);
         }}
       />
@@ -95,10 +137,9 @@ function Named({ level, file }: { level: number; file: QuizFile }) {
   const [params] = useSearchParams();
   const ids = params.get("q") ?? "";
   const questions = useMemo(() => {
-    const found = [...new Set(ids.split(","))].map((id) => {
-      const item = questionById(file, id);
-      return item && canAsk(item) ? item : undefined;
-    });
+    const found = [...new Set(ids.split(","))].map((id) =>
+      questionById(file, id),
+    );
     return found.every((item) => item !== undefined) ? found : [];
   }, [file, ids]);
   return <Round level={level} file={file} questions={questions} />;
@@ -108,21 +149,13 @@ export function Quiz() {
   const profile = useProfile();
   const [params] = useSearchParams();
   const level = Number(params.get("level"));
-  const load = useCallback(() => quizOfLevel(level), [level]);
-  const file = useLoaded(load);
   return (
     <SectionBackground section="testme">
       {profile ? (
         selectable(profile).some(({ id }) => id === level) ? (
-          <WhenRead value={file} failure="The questions could not be loaded.">
-            {(quiz) =>
-              quiz ? (
-                <Named level={level} file={quiz} />
-              ) : (
-                <Navigate to="/test" replace />
-              )
-            }
-          </WhenRead>
+          <WithQuiz level={level}>
+            {(quiz) => <Named level={level} file={quiz} />}
+          </WithQuiz>
         ) : (
           <Navigate to="/test" replace />
         )
