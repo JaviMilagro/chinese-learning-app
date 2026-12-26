@@ -58,11 +58,15 @@ The only code that talks to Supabase or the backend. App core writes them; a fea
 
 ## Offline start
 
-The build writes a service worker (`app/sw/`); the development server has none. It is registered once a page has loaded, and on that first visit it stores the whole build: the page, the screens, the fonts and the words of HSK 1 to 3 (about 6 MB, all three levels because changing level works offline). It does so all or nothing (what an install cut short left behind is deleted by the next), and stores the page only as this build's own, not redirected, so an app that has been stored once opens without a connection; a browser that cannot store it, for lack of room for instance, works online as before.
+The build writes a service worker (`app/sw/`); the development server has none. It is registered once a page has loaded, and on that first visit it stores the whole build: the page, the screens, the fonts, the words of HSK 1 to 3 (all three levels because changing level works offline) and the strokes of their 250 handwriting characters (about 7 MB in all). It does so all or nothing (what an install cut short left behind is deleted by the next), and stores the page only as this build's own, not redirected, so an app that has been stored once opens without a connection; a browser that cannot store it, for lack of room for instance, works online as before.
 
-Never stored or answered by it (clips are kept by a rule of their own, under Recorded audio): stroke data, the word lists above level 3, anything on another host, Supabase included, and a sign-in link or a provider's answer (`/sign-in?...`, or any address with `code` or `error`). It holds nothing of the learner's, so signing out leaves it.
+Never stored or answered by it (clips and images are kept by rules of their own): the word lists above level 3, anything on another host, Supabase included, and a sign-in link or a provider's answer (`/sign-in?...`, or any address with `code` or `error`). It holds nothing of the learner's, so signing out leaves it.
 
-A new version is downloaded in the background while the old one goes on serving, and takes over only once every tab of the app is closed. No page is reloaded and nobody is asked, so an open screen keeps all its stored files, and the outbox is not touched. A reload of the only tab does not count as closing it. No code may call `skipWaiting`.
+**Strokes** (`lib/strokes`). The build puts the strokes of the characters in `data/content/characters/` into one script of its own, taken from `data/strokes/`, so they are stored with the app and nothing is copied into the repository twice. It ships their licence as `/licenses/strokes-ARPHICPL.txt`. Only those characters can be drawn: for any other, `lib/strokes` rejects. There is no `/strokes/` address.
+
+**Images.** A file under `assets/images/` is copied to `/images/` (`.webp` only) and is not part of the first download: the worker keeps each one from its first use, and a new version of the app starts over with them only when an image was added, removed or changed.
+
+A new version is downloaded in the background (a file under `/assets/` that did not change is taken from what is stored) while the old one goes on serving, and takes over only once every tab of the app is closed. No page is reloaded and nobody is asked, so an open screen keeps all its stored files, and the outbox is not touched. A reload of the only tab does not count as closing it. No code may call `skipWaiting`.
 
 **What the host must send.** `sw.js` at the root, as JavaScript, with `Cache-Control: no-cache`, or a new version is noticed late. `/` answers 200 itself, not a redirect, or the app is never stored. A missing file under `/assets/` is a 404 that nobody caches for long; the app's page with 200 is refused too, but a cache could go on serving it under that name.
 
@@ -73,7 +77,7 @@ A new version is downloaded in the background while the old one goes on serving,
 What the pilot taught. Vocabulary is the example to read.
 
 - **Routes.** Export `<name>Routes` from `routes.tsx`. Import your screens nowhere else, or they join the first download.
-- **Offline.** Your screens are stored by the build, and so is a content file that they import. Strokes, images and anything from another host are not: ask App core first.
+- **Offline.** Your screens are stored by the build, and so is a content file that they import, and the strokes. An image is kept only once it has been shown. Anything from another host is not stored: ask App core first.
 - **Loading.** `useLoaded` and `WhenRead` (`ui/WhenRead`) show `Loading` while a file is read, and what to do when it cannot be.
 - **Sessions.** Make the session once, from the rows as first read, and keep it in state, so later writes do not rebuild it. Key it by level. Call `prefetchClips` with all its clips at the start. An address with nothing to practise leads to the hub with `<Navigate replace>`.
 - **Writes.** Store an answer as it is made, or once at the end where the spec says so. Write only what `lib/srs` returns (`schedule`, `addToReview`, `pullForward`), so that `basedOn` is set. The second tap of a double tap (`event.detail > 1`) does nothing.
