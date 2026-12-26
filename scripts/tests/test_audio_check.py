@@ -102,6 +102,8 @@ def test_a_joined_clip_is_stale_when_a_line_changes(change: str, tmp_path: Path)
         ("女儿", ["女", "女"], False),
         ("我的女儿很高。", ["我的女很高", "我的女很高"], False),
         ("儿子", ["子", "子"], False),
+        ("有儿子", ["有子", "有子"], False),
+        ("我得快点儿走", ["我的快点走", "我的快点走"], False),
         ("目的地", ["目的的", "目的的"], False),
         ("土地", ["土的", "土的"], False),
         ("我得走。", ["我的走", "我的走"], False),
@@ -147,3 +149,12 @@ def test_listening_hears_only_what_changed_and_drops_its_note(
     heard = A.listen(record, READING)["r11/vw_1.mp4"]
     assert Listener.heard == [folder / "r11" / "vw_1.mp4"]
     assert heard["ok"] is False and "note" not in heard
+
+
+def test_listening_computes_ok_again_for_what_it_keeps(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    folder, record = folder_with_a_clip(tmp_path)
+    monkeypatch.setattr(A, "AUDIO", folder)
+    record["r11/vw_1.mp4"].update(whisper="号", sensevoice="号", ok=True)
+    assert A.listen(record, READING)["r11/vw_1.mp4"]["ok"] is False
