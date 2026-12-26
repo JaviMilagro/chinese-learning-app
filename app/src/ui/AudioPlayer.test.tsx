@@ -4,7 +4,7 @@ import { act, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import { SLOW_RATE } from "../lib/audio";
 import { AudioPlayer } from "./AudioPlayer";
-import { fakeMedia } from "./test-media";
+import { fakeMedia } from "../lib/test-media";
 import { useClipPlayer } from "./useClipPlayer";
 import { EXAM_GAP_SEC } from "./useExamPlayback";
 

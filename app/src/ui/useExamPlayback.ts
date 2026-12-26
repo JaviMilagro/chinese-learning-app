@@ -67,12 +67,13 @@ export function useExamPlayback({
   question?: string | undefined;
   plays: number;
 }) {
-  const { play: start, stop, resume, state, position } = useAudio();
+  const { play: start, stop, resume, state, broken, position } = useAudio();
   const key = `${clip}|${question ?? ""}`;
   const [step, setStep] = useState(() => first(key));
   if (step.key !== key) setStep(first(key));
   else if (step.started && !step.over) {
     if (state === "ended") setStep({ ...step, over: true });
+    else if (broken && !step.broken) setStep({ ...step, broken: true });
     else if (state !== "idle" && position !== step.at)
       setStep({ ...step, at: position });
   }
@@ -127,7 +128,10 @@ export function useExamPlayback({
       asked.current = true;
       const path = spoken && question ? question : clip;
       void start(audioUrl(path), { from }).then((result) => {
-        if (result === "blocked") setStep((s) => ({ ...s, ...back(s) }));
+        if (result === "blocked") {
+          asked.current = false;
+          setStep((s) => ({ ...s, ...back(s) }));
+        }
         if (result === "failed") setStep((s) => ({ ...s, broken: true }));
       });
     },
@@ -177,10 +181,18 @@ export function useExamPlayback({
     };
   }, [stop]);
 
-  // Another clip or question: the old one stops.
-  useEffect(() => stop, [key, stop]);
+  // Another clip or question: the old one stops, and stays stopped.
+  useEffect(
+    () => () => {
+      asked.current = false;
+      stop();
+    },
+    [key, stop],
+  );
 
   const go = () => {
+    // In the background nothing starts: it would play unheard.
+    if (document.visibilityState === "hidden") return;
     if (phase === "ready")
       sound(step.play, step.question, () => ({ started: false }));
     else if (phase === "failed")
@@ -199,7 +211,9 @@ export function useExamPlayback({
       else setStep({ ...step, held: false, count: step.left });
     } else if (state === "paused") {
       asked.current = true;
-      void resume();
+      void resume().then((result) => {
+        if (result === "blocked") asked.current = false;
+      });
     } else sound(step.play, step.question, () => ({}), step.at);
   };
   const latest = useRef(go);

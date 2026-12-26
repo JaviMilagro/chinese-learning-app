@@ -151,10 +151,14 @@ const replace = async () => {
   await act(() => other.result.current.play("/audio/b.mp4"));
 };
 const background = () => {
-  vi.spyOn(document, "visibilityState", "get").mockReturnValue("hidden");
+  const shown = vi
+    .spyOn(document, "visibilityState", "get")
+    .mockReturnValue("hidden");
   act(() => {
     document.dispatchEvent(new Event("visibilitychange"));
   });
+  // Back in front.
+  return () => shown.mockReturnValue("visible");
 };
 const refuseNext = () => {
   media.play.mockRejectedValueOnce(new DOMException("", "NotAllowedError"));
@@ -164,9 +168,10 @@ test("in the background the sound waits, and goes on where it was", async () => 
   const hook = exam(2);
   await start(hook);
   media.reach(3);
-  background();
+  const back = background();
   expect(media.paused).toBe(true);
   expect(hook.result.current.phase).toBe("interrupted");
+  back();
   await start(hook);
   expect(hook.result.current).toMatchObject({ phase: "playing", heard: 3 });
   expect(media.played).toHaveLength(2);
@@ -177,10 +182,11 @@ test("in the background the quiet waits, and goes on where it was", async () => 
   await start(hook);
   media.end();
   await wait(2);
-  background();
+  const back = background();
   expect(hook.result.current).toMatchObject({ phase: "interrupted", play: 2 });
   await wait(60);
   expect(media.played).toHaveLength(1);
+  back();
   await start(hook);
   expect(hook.result.current).toMatchObject({ phase: "quiet", quiet: 4 });
   await wait(4);
@@ -253,7 +259,8 @@ test("a failed spoken question is retried, not its clip", async () => {
   expect(media.played).toEqual(["c.mp4", "q.mp4", "q.mp4"]);
 });
 
-test("a new clip or question starts afresh, the old sound stopped", async () => {
+// Playing, on a hook whose clip a test can change.
+const startedByClip = async () => {
   const hook = renderHook(
     (clip: string) => useExamPlayback({ clip, plays: 1 }),
     { initialProps: "c.mp4" },
@@ -262,6 +269,11 @@ test("a new clip or question starts afresh, the old sound stopped", async () => 
     hook.result.current.start();
     await Promise.resolve();
   });
+  return hook;
+};
+
+test("a new clip or question starts afresh, the old sound stopped", async () => {
+  const hook = await startedByClip();
   media.reach(3);
   hook.rerender("d.mp4");
   expect(media.paused).toBe(true);
@@ -313,3 +325,50 @@ test("sound nothing here asked for is stopped", async () => {
   expect(media.paused).toBe(true);
   expect(hook.result.current.phase).toBe("done");
 });
+
+const press = () => {
+  media.emit("play", () => {
+    media.paused = media.ended = false;
+  });
+};
+
+test("nothing starts while the app is hidden", async () => {
+  const hook = exam(1);
+  background();
+  await start(hook);
+  expect(media.played).toEqual([]);
+  expect(hook.result.current.phase).toBe("ready");
+});
+
+test("a file that breaks half way has failed, and goes on from there", async () => {
+  const hook = exam(1);
+  await start(hook);
+  media.reach(3);
+  media.fail();
+  expect(hook.result.current.phase).toBe("failed");
+  await start(hook);
+  expect(hook.result.current).toMatchObject({ phase: "playing", heard: 3 });
+  expect(media.element.currentTime).toBe(3);
+});
+
+test("after a change of clip a key does not play the old one", async () => {
+  const hook = await startedByClip();
+  hook.rerender("d.mp4");
+  press();
+  expect(media.paused).toBe(true);
+});
+
+test.each(["after the quiet", "going on"])(
+  "a key does not play what was refused %s",
+  async (when) => {
+    const hook = exam(2);
+    await start(hook);
+    if (when === "going on") media.interrupt();
+    else media.end();
+    refuseNext();
+    if (when === "going on") await start(hook);
+    else await wait(EXAM_GAP_SEC);
+    press();
+    expect(media.paused).toBe(true);
+  },
+);
