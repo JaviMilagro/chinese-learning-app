@@ -194,6 +194,10 @@ def build() -> dict[int, list[Card]]:
     glosses = reviewed_glosses(cards)
     for card in cards:
         card["gloss"] = glosses[card["id"]]
+    for line in lines(REVIEWED / "notes.txt"):
+        token, _, note = line.partition(" = ")
+        found_id = resolve(token, cards)
+        next(c for c in cards if c["id"] == found_id)["note"] = note.strip()
     return built
 
 

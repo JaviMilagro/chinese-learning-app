@@ -3,6 +3,7 @@ HSK 1 file, and the export that builds it."""
 
 import copy
 import json
+import re
 import shutil
 from collections.abc import Callable
 from pathlib import Path
@@ -275,9 +276,11 @@ def length(said: list[str], n: int) -> int:
     [(unlike, min), (unlike, max), (length, max), (length, min)],
     ids=["the middle one", "the odd one", "the longest", "the shortest"],
 )
+@pytest.mark.parametrize("level", Q.LEVELS)
 def test_looks_alone_do_no_better_than_chance(
-    doc: Doc, rank: Callable[[list[str], int], int], best: Any
+    level: int, rank: Callable[[list[str], int], int], best: Any
 ) -> None:
+    doc = json.loads((CONTENT / "quiz" / f"hsk{level}.json").read_text(encoding="utf-8"))
     choices = [i for i in doc["items"] if i["options"]]
     assert guessed(choices, rank, best) < 0.45
     readings = [i for i in choices if i["type"].endswith("word_pinyin")]
@@ -343,6 +346,18 @@ def test_homophones_get_their_own_ids() -> None:
     for card in ("他|tā", "她|tā"):
         quiz.word_question("read_meaning_word", [card, "你|nǐ", "我|wǒ"])
     assert len({i["itemId"] for i in quiz.items}) == 2
+
+
+def test_a_why_names_no_reading_the_learner_cannot_see() -> None:
+    for level in Q.build().values():
+        for found in level["items"]:
+            if not found["type"].endswith("word_pinyin"):
+                continue
+            seen = " ".join(o["pinyin"] for o in found["options"])
+            for o in found["options"]:
+                said = o.get("why", "").partition("): ")[2]
+                named = [w for w in re.findall(r"\w+", said) if any(V.syl(c)[1] for c in w)]
+                assert all(w in seen for w in named), (found["itemId"], o["why"])
 
 
 def test_the_file_is_what_the_export_builds() -> None:
