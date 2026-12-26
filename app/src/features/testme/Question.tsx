@@ -125,11 +125,13 @@ export function Question({
     typeof answer === "object" && answer ? answer : [],
   );
   const answered = answer !== undefined;
-  // "Check word order" goes once pressed, and takes the focus with it.
+  // "Check word order" goes once pressed, and takes the focus with it. Only
+  // then is the focus moved: a browser that does not focus a tapped button, as
+  // Safari, would scroll an ordinary question off the screen.
+  const checked = useRef(false);
   const onward = useRef<HTMLButtonElement>(null);
   useEffect(() => {
-    if (answered && document.activeElement === document.body)
-      onward.current?.focus();
+    if (answered && checked.current) onward.current?.focus();
   }, [answered]);
   const audio = stimulus?.audio;
   const clip = audio?.path ? audioUrl(audio.path) : null;
@@ -195,7 +197,9 @@ export function Question({
           <Button
             disabled={placed.length < tiles.length}
             onClick={(clicks) => {
-              if (clicks < 2) onAnswer(placed);
+              if (clicks >= 2) return;
+              checked.current = true;
+              onAnswer(placed);
             }}
           >
             Check word order

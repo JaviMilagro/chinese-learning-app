@@ -23,7 +23,9 @@ test("a listening question has both speeds, and its words come after", async () 
   await open(1, quiz(GAP, HEARD));
   await heading();
   // The whole session's clips, from the start.
-  expect(ahead.mock.calls[0]?.[0].filter(Boolean)).toHaveLength(1);
+  await vi.waitFor(() => {
+    expect(ahead.mock.calls[0]?.[0].filter(Boolean)).toHaveLength(1);
+  });
   fireEvent.click(option(/本/));
   await click("Next question");
   await button("Listen: the recording");
@@ -286,4 +288,19 @@ test("a skipped order was not wrong, and is read as Chinese", async () => {
   const said = screen.getByRole("status");
   expect(said).toHaveTextContent(/^The answer is 我妈妈想去医院$/);
   expect(said.querySelector("span")).toHaveAttribute("lang", "zh-CN");
+});
+
+test("answering an option leaves the focus where it was", async () => {
+  await open(1, quiz(GAP));
+  const title = await heading();
+  await vi.waitFor(() => {
+    expect(title).toHaveFocus();
+  });
+  // As Safari leaves it after a tap: on nothing.
+  title.blur();
+  fireEvent.click(option(/本/));
+  await button("Finish");
+  // The explanation's effects have run by the next turn.
+  await new Promise((resolve) => setTimeout(resolve));
+  expect(document.body).toHaveFocus();
 });
