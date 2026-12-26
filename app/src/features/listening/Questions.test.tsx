@@ -189,7 +189,8 @@ test("a question can be skipped, the last too, and counts as missed", async () =
   expect(screen.getByText("Skipped · Q1").parentElement).toHaveTextContent(
     "The answer is B, 饺子和米饭.",
   );
-  expect(screen.getByText("Skipped · Q3")).toBeInTheDocument();
+  // Its answer rests on two lines, and both are marked.
+  expect(screen.getAllByText("Skipped · Q3")).toHaveLength(2);
   await vi.waitFor(() => {
     expect(stored()).toMatchObject({ last_rating: "again" });
   });
