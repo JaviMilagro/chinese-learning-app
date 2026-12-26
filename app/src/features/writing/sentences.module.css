@@ -18,16 +18,6 @@ section.card {
   margin: 0;
 }
 
-.chip {
-  align-self: flex-start;
-  padding: 2px 8px;
-  border-radius: var(--radius-small);
-  background: var(--accent-pale);
-  color: var(--accent-text);
-  font-size: 11px;
-  font-weight: 600;
-}
-
 .picture {
   display: block;
   width: 100%;

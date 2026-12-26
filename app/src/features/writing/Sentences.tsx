@@ -5,6 +5,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Navigate, useSearchParams } from "react-router";
 import { useProfile } from "../../data/functions";
+import { countHanzi } from "../../lib/characters";
 import type { WritingSentenceTask } from "../../lib/content-types";
 import { plural } from "../../lib/format";
 import { byId } from "../../lib/levels";
@@ -14,19 +15,17 @@ import { useScreenHeading } from "../../ui/focus";
 import { Loading } from "../../ui/Loading";
 import { ProgressHeader } from "../../ui/ProgressHeader";
 import { SectionBackground } from "../../ui/SectionBackground";
+import tag from "../../ui/Tag.module.css";
 import { useLeave } from "../../ui/useLeave";
 import { useLoaded, WhenRead } from "../../ui/WhenRead";
 import {
-  hanziIn,
+  isOptional,
   pickTasks,
   SESSION,
   tasksOf,
   usesWord,
 } from "./sentenceTasks";
 import styles from "./sentences.module.css";
-
-// The level from which the exam asks for sentences.
-const EXAM_LEVEL = 3;
 
 function Heading() {
   const heading = useScreenHeading("Sentence practice");
@@ -105,8 +104,8 @@ function Task({
   return (
     <>
       <section className={styles.card} aria-label="Task">
-        <span className={styles.chip}>
-          {task.level < EXAM_LEVEL ? "Practice" : "Sentence"}
+        <span className={tag.level}>
+          {isOptional(task.level) ? "Practice" : "Sentence"}
         </span>
         <Picture image={task.image} alt={task.alt} />
         <p className={styles.prompt}>
@@ -157,7 +156,7 @@ function Task({
       )}
       <ul className={styles.checks} aria-label="Checks">
         <Check done={usesWord(written, task.word)}>{`Uses ${task.word}`}</Check>
-        <Check done={hanziIn(written) >= task.minHanzi}>
+        <Check done={countHanzi(written) >= task.minHanzi}>
           {`At least ${String(task.minHanzi)} Chinese characters`}
         </Check>
       </ul>
@@ -210,7 +209,7 @@ function Session({ level }: { level: number }) {
   const leave = useLeave("/writing");
   const load = useCallback(
     async () =>
-      level < EXAM_LEVEL
+      isOptional(level)
         ? new Map(
             (await wordsOfLevel(level)).map((card) => [card.id, card.pinyin]),
           )

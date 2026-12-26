@@ -4,7 +4,7 @@
 import { act, fireEvent, screen } from "@testing-library/react";
 import { expect, test, vi } from "vitest";
 import cards1 from "../../../../data/content/words/hsk1.json";
-import { hanziIn, pickTasks, tasksOf, usesWord } from "./sentenceTasks";
+import { pickTasks, tasksOf, usesWord } from "./sentenceTasks";
 import { button, click, open, param } from "./testing";
 
 const box = () => screen.getByRole("textbox", { name: "Your sentence" });
@@ -33,10 +33,6 @@ test.each([1, 2, 3])("HSK %i takes five of its tasks at most", (level) => {
   expect(picked.every((task) => task.level === level)).toBe(true);
 });
 
-test("only hanzi are counted", () => {
-  expect(hanziIn("我 love 茶。3")).toBe(2);
-});
-
 test.each([
   ["他们昨天搬了家。", "搬家", true],
   ["我拍了一张照。", "拍照", true],
@@ -46,6 +42,10 @@ test.each([
   ["他搬一二三四家", "搬家", true],
   ["他搬一二三四五家", "搬家", false],
   ["家里要搬", "搬家", false],
+  ["我们一起喝茶。", "搬家", false],
+  ["搬", "搬家", false],
+  // Marks that are not hanzi are not counted among the four.
+  ["他搬一々々々々家", "搬家", true],
   ["他搬，家很远", "搬家", false],
   ["他搬。家很远", "搬家", false],
   ["他搬\n家", "搬家", false],
@@ -106,6 +106,80 @@ test("the checks follow what is typed", async () => {
   expect(checks()[1]).toBe(`○ ${long}: not yet`);
   type("好".repeat(task.minHanzi));
   expect(checks()[1]).toBe(`✓ ${long}: done`);
+});
+
+test("the screen's checks count hanzi and let the word be split", async () => {
+  const task = tasksOf(3).find((one) => Array.from(one.word).length > 1);
+  if (!task) throw new Error("no task");
+  await at(3, `?tasks=${task.id}`);
+  type("我们都很好");
+  expect(checks()[0]).toBe(`○ Uses ${task.word}: not yet`);
+  type(Array.from(task.word).join("了"));
+  expect(checks()[0]).toBe(`✓ Uses ${task.word}: done`);
+  // 々 repeats a hanzi and is not one.
+  type("好".repeat(task.minHanzi - 1) + "々々々");
+  expect(checks()[1]).toContain("not yet");
+});
+
+test("the tasks are picked at random", () => {
+  const random = vi.spyOn(Math, "random").mockReturnValue(0);
+  const one = pickTasks(3).map((task) => task.id);
+  random.mockReturnValue(0.99);
+  const other = pickTasks(3).map((task) => task.id);
+  random.mockRestore();
+  expect(one).not.toEqual(other);
+});
+
+test("every picture of the session is asked for at its start", async () => {
+  const asked = vi.spyOn(HTMLImageElement.prototype, "src", "set");
+  const tasks = [nth(3, 0), nth(3, 1), nth(3, 2)];
+  await at(3, `?tasks=${tasks.map((task) => task.id).join(",")}`);
+  for (const task of tasks)
+    expect(asked).toHaveBeenCalledWith(`/images/${task.image}`);
+  asked.mockRestore();
+});
+
+test("a new task starts at the top with the focus on the heading", async () => {
+  const scroll = vi.spyOn(window, "scrollTo").mockImplementation(() => {});
+  const [one, two] = [nth(3, 0), nth(3, 1)];
+  await at(3, `?tasks=${one.id},${two.id}`);
+  type("我好");
+  click("Compare with a model sentence");
+  click("Next");
+  expect(scroll).toHaveBeenCalledWith(0, 0);
+  expect(
+    screen.getByRole("heading", { level: 1, name: "Sentence practice" }),
+  ).toHaveFocus();
+  scroll.mockRestore();
+});
+
+test("the session adds nothing to the history", async () => {
+  const task = first(3);
+  await at(3, `?tasks=${task.id}`);
+  const length = history.length;
+  type("我好");
+  click("Compare with a model sentence");
+  click("Finish");
+  click("Practise again");
+  await screen.findByRole("textbox");
+  expect(history.length).toBe(length);
+});
+
+test("the second tap of a double tap on Back stays", async () => {
+  await at(3);
+  fireEvent.click(button("Back to Writing"), { detail: 2 });
+  await act(() => Promise.resolve());
+  expect(window.location.pathname).toBe("/writing/sentences");
+});
+
+test("a level without tasks has no card and no screen", async () => {
+  expect(tasksOf(4)).toHaveLength(0);
+  await open(4, "/writing/sentences", 5);
+  expect(
+    await screen.findByRole("heading", { name: "Quick handwriting" }),
+  ).toBeVisible();
+  expect(window.location.pathname).toBe("/writing");
+  expect(screen.queryByRole("link", { name: /^Sentences/ })).toBeNull();
 });
 
 test("comparing shows both sentences, and editing goes back", async () => {
@@ -194,6 +268,12 @@ test("the address cannot make a session longer or repeat a task", async () => {
     .map((task) => task.id);
   await at(3, `?tasks=${[nth(3, 0).id, ...ids].join(",")}`);
   expect(screen.getByText("1 / 5")).toBeVisible();
+});
+
+test("a task named twice is in the session once", async () => {
+  const task = first(3);
+  await at(3, `?tasks=${task.id},${task.id}`);
+  expect(screen.getByText("1 / 1")).toBeVisible();
 });
 
 test("only the session's tasks count as written", async () => {
