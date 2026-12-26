@@ -36,8 +36,12 @@ function Screens() {
 }
 
 // A learner at `level` who opens `path`.
-export async function open(level = 1, path = "/listening") {
-  shell.server.profiles.set(shell.me, { ...onboarded(), hsk_level: level });
+export async function open(level = 1, path = "/listening", highest = 3) {
+  shell.server.profiles.set(shell.me, {
+    ...onboarded(),
+    hsk_level: level,
+    highest_unlocked_level: highest,
+  });
   await act(() => signIn(shell.client, shell.me));
   history.replaceState(null, "", path);
   render(

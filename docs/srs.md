@@ -65,8 +65,8 @@ An item is **mastered** once `intervalDays ≥ 21`. A mastered item rated Again 
   - Good: 1–2 Recall mistakes with a clean Trace, or 0 Recall mistakes when Trace needed help.
   - Easy: 0 Recall mistakes with a clean Trace.
   - "Trace needed help" = any automatic hint, the stroke-order animation was played after starting to draw, or 3 or more Trace mistakes. Note that Hanzi Writer only shows an automatic hint after 2 misses on the same stroke.
-- **Listening:** the app rates the clip from the attempt.
-  - Again: 1 or more missed questions.
+- **Listening:** the app rates the clip from the attempt, when the clip has no row or was due as the attempt began. Any other attempt is practice and follows the Vocabulary Word quiz rule below: all correct writes nothing, and a miss pulls the clip forward.
+  - Again: 1 or more missed questions. A skipped question is a missed one.
   - Hard: all correct, but the English transcript was revealed before answering.
   - Good: all correct with at most hanzi or pinyin hints, or at the slow speed.
   - Easy: all correct at normal speed with the transcript hidden. Exam conditions need no rule of their own: they lock the speed at normal and the transcript until the plays finish, and a hint revealed afterwards counts like any other.
