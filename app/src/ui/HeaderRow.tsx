@@ -6,7 +6,8 @@ import styles from "./Header.module.css";
 
 export interface HeaderProps {
   backLabel: string;
-  onBack: () => void;
+  // Given how many clicks in a row this is.
+  onBack: (clicks: number) => void;
   trailing?: ReactNode;
 }
 
@@ -22,7 +23,9 @@ export function HeaderRow({
         type="button"
         className={styles.back}
         aria-label={backLabel}
-        onClick={onBack}
+        onClick={(event) => {
+          onBack(event.detail);
+        }}
       >
         <svg
           aria-hidden="true"

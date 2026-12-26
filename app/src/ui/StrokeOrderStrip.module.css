@@ -1,0 +1,48 @@
+.all {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.caption {
+  color: var(--secondary-text);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.strip {
+  display: grid;
+  gap: 4px;
+}
+
+.step {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-width: 0;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-small);
+  background: var(--card);
+  font-size: 10px;
+}
+
+.step[data-state="next"] {
+  border-color: var(--danger);
+  border-width: 2px;
+}
+
+.step[data-state="done"] {
+  border-color: var(--guide);
+  border-width: 2px;
+}
+
+.step svg {
+  width: 100%;
+  fill: var(--secondary-text);
+}
+
+.step path[data-new="true"] {
+  fill: var(--danger);
+}

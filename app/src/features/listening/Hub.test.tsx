@@ -6,7 +6,7 @@ import content from "../../../../data/content/listening/clips.json";
 import * as data from "../../data/functions";
 import * as audio from "../../lib/audio";
 import { CONTENT_MAX_LEVEL } from "../../lib/config";
-import { duration } from "../../lib/format";
+import { duration, rate } from "../../lib/format";
 import { clipsOfLevel, recordingsOf, typesOf } from "./clips";
 import { completed, open, shell } from "./testing";
 
@@ -118,7 +118,7 @@ test("a tip stands under a list of fewer than three cards", async () => {
   const tip = () => screen.queryByText(/^Practice with replay/);
   expect(tip()).toBeNull();
   fireEvent.click(screen.getByRole("tab", { name: "Dialogues" }));
-  expect(tip()).toBeInTheDocument();
+  expect(tip()?.closest("p")).toHaveTextContent(rate(audio.SLOW_RATE));
 });
 
 test("no clip is listed before the learner's rows are read", async () => {
