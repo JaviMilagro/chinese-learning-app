@@ -66,8 +66,8 @@
 }
 
 /* The buttons under a long list: in view however long it is. They stick to the
-   foot of a screen at least 37.5em high; on a lower one, and with the browser's
-   text or zoom at 1.5 times on a phone, they stand at the end of the page. */
+   foot of a screen at least 37.5em high; on a lower one they stand at the end
+   of the page. */
 .dock {
   composes: foot;
   container-type: scroll-state;
@@ -78,33 +78,46 @@
     position: sticky;
     z-index: 1;
     bottom: 0;
-    padding-bottom: max(12px, env(safe-area-inset-bottom));
+    padding-bottom: 12px;
   }
 
-  /* A row reached by keyboard comes to rest above them. */
-  :root:has(.dock) {
-    scroll-padding-bottom: 9em;
+  /* A row's control reached by keyboard comes to rest above them. Not the
+     page's scroll padding, which would move it for their own buttons too. 13rem
+     also clears them with every text doubled. */
+  :root:has(.dock) .list button {
+    scroll-margin-bottom: 13rem;
   }
 
-  /* No row shows between them. A browser that can tell draws this only while
-     they are stuck, with a list under them. */
+  /* No row shows between them. */
   .dock::before {
-    content: "";
+    content: none;
     position: absolute;
     z-index: -1;
     inset: -16px 0 0;
     background: linear-gradient(transparent, var(--gradient-to) 16px);
   }
 
+  /* A browser that can tell draws it while they are stuck, over the list. */
   @supports (container-type: scroll-state) {
-    .dock::before {
-      content: none;
-    }
-
     @container scroll-state(stuck: bottom) {
       .dock::before {
         content: "";
       }
+    }
+  }
+
+  /* Another, for a list long enough to pass under them. */
+  @supports not (container-type: scroll-state) {
+    :root:has(.list > li:nth-child(5)) .dock::before {
+      content: "";
+    }
+  }
+}
+
+@media (min-height: 37.5em) and (max-height: 47em) {
+  @supports not (container-type: scroll-state) {
+    :root:has(.list > li:nth-child(3)) .dock::before {
+      content: "";
     }
   }
 }

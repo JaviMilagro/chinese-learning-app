@@ -225,7 +225,10 @@ test("a word of one character has no breakdown line on its back", async () => {
   await open(1, "/vocabulary/review");
   await started();
   click("Show answer");
-  expect(screen.queryByText(/single-character/)).not.toBeInTheDocument();
+  // The line would start with the character and its pinyin.
+  expect(
+    screen.queryByText(new RegExp(`^${only.word} \\(`)),
+  ).not.toBeInTheDocument();
 });
 
 // docs/vocabulary.md 5.4: nothing is said when none is.

@@ -10,7 +10,8 @@
 .column {
   position: relative;
   isolation: isolate;
-  overflow: hidden;
+  /* Not hidden, which keeps a row inside from sticking. */
+  overflow: clip;
   display: flex;
   flex-direction: column;
   gap: 12px;
@@ -18,14 +19,6 @@
   min-height: 100dvh;
   margin: 0 auto;
   padding: 48px 20px 20px;
-}
-
-/* Clip, because hidden keeps a row inside from sticking. A browser too old for
-   it keeps hidden. In a rule of its own, or the build drops the first line. */
-@supports (overflow: clip) {
-  .column {
-    overflow: clip;
-  }
 }
 
 .writing,
