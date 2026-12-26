@@ -13,7 +13,7 @@
   background: var(--accent-soft);
   font-size: 11px;
   font-weight: 600;
-  color: var(--accent);
+  color: var(--accent-text);
 }
 
 .card {
@@ -64,7 +64,7 @@
   font-family: var(--font-title);
   font-size: 20px;
   font-weight: 600;
-  color: var(--accent);
+  color: var(--accent-text);
 }
 
 .named {
@@ -93,7 +93,7 @@
   background: var(--page);
   font-size: 13px;
   font-weight: 600;
-  color: var(--accent);
+  color: var(--accent-text);
   cursor: pointer;
 }
 
@@ -137,7 +137,7 @@
   font-size: 11px;
   font-weight: 600;
   letter-spacing: 0.06em;
-  color: var(--accent);
+  color: var(--accent-text);
 }
 
 .levelName {
@@ -257,5 +257,5 @@
 }
 
 .credits a {
-  color: var(--accent);
+  color: var(--accent-text);
 }
