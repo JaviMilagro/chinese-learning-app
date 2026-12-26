@@ -10,7 +10,7 @@ import { useScreenHeading } from "./ui/focus";
 import { Sheet } from "./ui/Sheet";
 
 // The sections that have their screens.
-const BUILT: Built = { vocabulary: "/vocabulary" };
+const BUILT: Built = { vocabulary: "/vocabulary", writing: "/writing" };
 
 // The way to what Account will hold. Until it does, signing out is here.
 function ProfileButton() {

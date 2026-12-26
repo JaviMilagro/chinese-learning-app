@@ -1,0 +1,379 @@
+// A session from Trace to the summary: docs/writing.md §5. The writing box is a
+// stand-in that draws on command; HanziWriterBox.test.tsx draws with the real one.
+
+import { act, fireEvent, screen } from "@testing-library/react";
+import { beforeEach, expect, test, vi } from "vitest";
+import type { WriterEvents, WriterMode } from "../../ui/useHanziWriter";
+import { cards } from "./cards";
+import { open, shell, store } from "./testing";
+
+interface Box {
+  events: WriterEvents;
+  char: string;
+  mode: WriterMode | "";
+  state: "ready" | "failed";
+  animate: () => void;
+  restart: () => void;
+  reveal: () => void;
+}
+const box = vi.hoisted((): Box => ({
+  events: {},
+  char: "",
+  mode: "",
+  state: "ready",
+  animate: vi.fn(),
+  restart: vi.fn(),
+  reveal: vi.fn(),
+}));
+vi.mock("../../ui/useHanziWriter", () => ({
+  useHanziWriter: (
+    char: string,
+    { mode, ...events }: { mode: WriterMode } & WriterEvents,
+  ) => {
+    Object.assign(box, { char, mode, events });
+    return {
+      target: () => undefined,
+      state: box.state,
+      strokes: box.state === "ready" ? ["M 0 0", "M 1 1", "M 2 2"] : undefined,
+      animate: box.animate,
+      restart: box.restart,
+      reveal: box.reveal,
+    };
+  },
+}));
+
+beforeEach(() => {
+  box.state = "ready";
+  vi.clearAllMocks();
+});
+
+const button = (name: string | RegExp) => screen.getByRole("button", { name });
+const click = (name: string | RegExp) => {
+  fireEvent.click(button(name));
+};
+const query = () => new URLSearchParams(window.location.search);
+const status = () => screen.getByRole("status").textContent;
+const stored = (char: string) =>
+  shell.server.items(shell.me).get(`character ${char}`);
+
+const miss = (times = 1, stroke = 0, hinted = false) => {
+  for (let i = 0; i < times; i++)
+    act(() => {
+      box.events.onMistake?.(stroke, hinted);
+    });
+};
+const right = (stroke = 0) => {
+  act(() => {
+    box.events.onCorrect?.(stroke);
+  });
+};
+const complete = () => {
+  act(() => {
+    box.events.onComplete?.();
+  });
+};
+
+const PAST = "2026-03-02T00:00:00+00:00";
+const at = async (chars: string, more = "", level = 2) => {
+  await open(level, `/writing/practise?chars=${chars}${more}`);
+  await screen.findByRole("heading", { level: 1 });
+};
+const recall = () => {
+  click("Now from memory");
+};
+
+test("Trace shows the character, its sound and its strokes", async () => {
+  await at("爱八");
+  expect(box.mode).toBe("trace");
+  expect(screen.getByText("TRACE · HSK 2")).toBeVisible();
+  expect(screen.getByText("love, like")).toBeVisible();
+  expect(screen.getByRole("img", { name: /3 strokes/ })).toBeVisible();
+  expect(button("Listen: 爱 ài")).toBeVisible();
+  expect(button(/Slow: 爱/)).toBeVisible();
+  expect(query().get("since")).not.toBeNull();
+});
+
+test("a character with no recording has no speaker", async () => {
+  await at("爸");
+  expect(screen.queryByRole("button", { name: /Listen/ })).toBeNull();
+  recall();
+  expect(screen.queryByRole("button", { name: /Listen/ })).toBeNull();
+});
+
+test("a clean Trace and Recall is Easy, stored when Recall ends", async () => {
+  await at("爱八");
+  right();
+  expect(status()).toBe("Stroke 1 of 3");
+  complete();
+  expect(status()).toBe("Clean trace! Ready for Recall");
+  recall();
+  expect(box.mode).toBe("recall");
+  expect(button("Next character")).toBeDisabled();
+  expect(stored("爱")).toBeUndefined();
+  complete();
+  expect(status()).toBe("Perfect from memory!");
+  expect(screen.getByText("in 4 days")).toBeVisible();
+  await expect.poll(() => stored("爱")?.last_rating).toBe("easy");
+  expect(stored("爱")?.level).toBe(2);
+  click("Next character");
+  expect(box.char).toBe("八");
+  expect(box.mode).toBe("trace");
+  expect(query().get("at")).toBe("1");
+});
+
+test.each([
+  [
+    "a hinted stroke",
+    () => {
+      miss(2, 0, true);
+    },
+    "good",
+  ],
+  [
+    "three mistakes",
+    () => {
+      miss(3);
+    },
+    "good",
+  ],
+  [
+    "two mistakes",
+    () => {
+      miss(2);
+    },
+    "easy",
+  ],
+  [
+    "stroke order after drawing",
+    () => {
+      right();
+      click("Show stroke order");
+    },
+    "good",
+  ],
+  [
+    "stroke order before drawing",
+    () => {
+      click("Show stroke order");
+    },
+    "easy",
+  ],
+])("Trace with %s", async (_, trace, rating) => {
+  await at("爱");
+  trace();
+  recall();
+  complete();
+  await expect.poll(() => stored("爱")?.last_rating).toBe(rating);
+});
+
+test("Trace counts a stroke's hint once, and Try again forgets nothing", async () => {
+  await at("爱");
+  miss(1, 0, true);
+  click("Try again");
+  expect(box.restart).toHaveBeenCalled();
+  expect(status()).toBe("Trace the pink strokes in order");
+  miss(1, 0, true);
+  complete();
+  expect(status()).toBe("Done · Trace help recorded (2 mistakes)");
+  recall();
+  complete();
+  click("Finish session");
+  expect(screen.getByText("Trace hints").parentElement).toHaveTextContent("1");
+});
+
+test("Recall adds mistakes across Start over", async () => {
+  await at("爱");
+  recall();
+  miss(2);
+  click("Start over");
+  expect(status()).toBe("Try again · total mistakes: 2");
+  miss();
+  expect(status()).toBe("Not that stroke · mistakes: 3");
+  complete();
+  expect(status()).toBe("3 mistakes · comes back tomorrow");
+  await expect.poll(() => stored("爱")?.last_rating).toBe("hard");
+});
+
+test("going back to Trace starts no Recall count again", async () => {
+  await at("爱");
+  recall();
+  miss(5);
+  click("Back to Trace");
+  recall();
+  complete();
+  await expect.poll(() => stored("爱")?.last_rating).toBe("again");
+});
+
+test("after it is stored, a new try is practice", async () => {
+  await at("爱");
+  recall();
+  miss();
+  complete();
+  expect(status()).toBe("1 mistake · nice recall");
+  click("Start over");
+  expect(screen.queryByText(/Next review of/)).toBeNull();
+  miss(9);
+  click("I don’t remember");
+  await expect.poll(() => stored("爱")?.last_rating).toBe("good");
+});
+
+test("I don't remember shows the character and is Again", async () => {
+  await at("爱");
+  recall();
+  expect(
+    screen.getAllByRole("img", { name: "missing character" }),
+  ).toHaveLength(1);
+  click("I don’t remember");
+  expect(box.reveal).toHaveBeenCalled();
+  expect(status()).toBe("Here it is (爱 · ài). Comes back tomorrow");
+  expect(screen.getByRole("img", { name: "爱" })).toBeVisible();
+  await expect.poll(() => stored("爱")?.last_rating).toBe("again");
+  click("Start over");
+  complete();
+  expect(status()).toBe("Good practice · still comes back tomorrow");
+});
+
+test("a sentence that prints the answer hides it as a gap too", async () => {
+  await at("爸");
+  recall();
+  expect(
+    screen.getAllByRole("img", { name: "missing character" }),
+  ).toHaveLength(2);
+  complete();
+  expect(screen.getAllByRole("img", { name: "爸" })).toHaveLength(2);
+});
+
+test.each([
+  [2, true],
+  [3, false],
+])("HSK %i prints pinyin above the whole sentence: %s", async (level, all) => {
+  await at("爱", "", level);
+  recall();
+  expect(screen.queryByText("wǒ de jiā.") !== null).toBe(all);
+  expect(screen.getByText("ài")).toBeVisible();
+});
+
+test("the meaning hint is closed until asked for", async () => {
+  await at("爱");
+  recall();
+  expect(screen.getByText(/I love my home/)).not.toBeVisible();
+  click("Meaning hint");
+  expect(screen.getByText(/I love my home/)).toBeVisible();
+});
+
+const mastered = (rating: "good" | "hard") => {
+  store("爱", PAST, { rating });
+  const row = shell.server.items(shell.me).get("character 爱");
+  if (row) row.interval_days = 30;
+};
+
+test("a mastered character goes straight to Recall", async () => {
+  mastered("good");
+  await at("爱");
+  expect(box.mode).toBe("recall");
+  click("Back to Writing");
+  expect(window.location.pathname).toBe("/writing");
+});
+
+test("one rated Hard is traced again, however long its interval", async () => {
+  mastered("hard");
+  await at("爱");
+  expect(box.mode).toBe("trace");
+});
+
+test("the summary lists what each character came to", async () => {
+  await at("爱八");
+  miss(2, 1, true);
+  recall();
+  miss(3);
+  complete();
+  click("Next character");
+  recall();
+  complete();
+  click("Finish session");
+  expect(screen.getByRole("heading", { name: "Nice work!" })).toBeVisible();
+  expect(screen.getByText("Clean recall").parentElement).toHaveTextContent(
+    "1 / 2",
+  );
+  expect(screen.getByText("Tricky").parentElement).toHaveTextContent("1");
+  expect(screen.queryByRole("tablist")).toBeNull();
+  click(/Trace: 1 auto-hint · Recall: 3 mistakes/);
+  expect(
+    screen.getByText(
+      "Hard — 3 recall mistakes with Trace help, added to Review mistakes",
+    ),
+  ).toBeVisible();
+  click("Practise 1 tricky character");
+  expect(query().get("chars")).toBe("爱");
+  expect(box.mode).toBe("trace");
+});
+
+test("after a reload the summary still lists what was rated before", async () => {
+  const since = "2026-03-01T00:00:00.000Z";
+  store("爱", PAST, { rating: "again" });
+  await at("爱八", `&since=${since}&at=2`);
+  expect(screen.getByText("Tricky").parentElement).toHaveTextContent("1");
+  // What this page did not see is not counted.
+  expect(screen.queryByText("Clean recall")).toBeNull();
+  expect(screen.queryByText(/Trace:/)).toBeNull();
+});
+
+test("more than five characters can be filtered to the tricky ones", async () => {
+  const chars = cards.slice(0, 6).map((card) => card.char);
+  for (const [i, char] of chars.entries())
+    store(char, PAST, { rating: i ? "good" : "again" });
+  await at(chars.join(""), "&since=2026-03-01T00:00:00.000Z&at=6");
+  expect(screen.getAllByRole("listitem")).toHaveLength(6);
+  fireEvent.click(screen.getByRole("tab", { name: /Tricky/ }));
+  expect(screen.getAllByRole("listitem")).toHaveLength(1);
+});
+
+test("Finish ends early with what was rated", async () => {
+  await at("爱八爸");
+  recall();
+  complete();
+  click("Next character");
+  recall();
+  click("Finish");
+  expect(screen.getByRole("heading", { name: "Nice work!" })).toBeVisible();
+  expect(screen.getAllByRole("listitem")).toHaveLength(1);
+});
+
+test("Finish with nothing rated goes back", async () => {
+  await at("爱");
+  recall();
+  click("Finish");
+  expect(window.location.pathname).toBe("/writing");
+});
+
+test("a reload goes on where the address says", async () => {
+  await at("爱八", "&since=2026-03-01T00:00:00.000Z&at=1");
+  expect(box.char).toBe("八");
+});
+
+test.each(["", "abc"])(
+  "an address with nothing to write leads to the launcher: %s",
+  async (chars) => {
+    await open(2, `/writing/practise?chars=${chars}`);
+    await screen.findByRole("heading", { name: "Quick handwriting" });
+  },
+);
+
+test("a box that cannot load can be skipped", async () => {
+  box.state = "failed";
+  await at("爱八");
+  click("Skip character");
+  expect(box.char).toBe("八");
+  expect(stored("爱")).toBeUndefined();
+});
+
+test("a second click of a double click does not move on", async () => {
+  await at("爱八");
+  fireEvent.click(button("Now from memory"), { detail: 2 });
+  expect(box.mode).toBe("trace");
+  recall();
+  complete();
+  fireEvent.click(button("Next character"), { detail: 2 });
+  fireEvent.click(button("Start over"));
+  expect(box.char).toBe("爱");
+});

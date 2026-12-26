@@ -195,7 +195,7 @@ test("Home greets the learner and shows the sections", async () => {
     screen.getByRole("navigation", { name: "Sections" }),
   ).getAllByRole("listitem");
   expect(sections.map((item) => item.textContent)).toEqual([
-    "写作 · xiězuòWritingComing soon写",
+    "写作 · xiězuòWriting写",
     "词汇 · cíhuìVocabulary词汇cíhuì",
     "听力 · tīnglìListeningComing soon",
     "测试 · cèshìTest MeComing soon",
@@ -203,7 +203,7 @@ test("Home greets the learner and shows the sections", async () => {
   ]);
   expect(
     screen.getAllByRole("link").map((link) => link.getAttribute("href")),
-  ).toEqual(["/vocabulary"]);
+  ).toEqual(["/writing", "/vocabulary"]);
 });
 
 test("the Vocabulary tile opens the section", async () => {

@@ -1,5 +1,6 @@
 // The Writing launcher in a real browser: what only layout can say.
 
+import { readFileSync } from "node:fs";
 import { expect, test, type Page } from "@playwright/test";
 import { signedIn } from "./learner";
 import { doubleText } from "./text";
@@ -88,3 +89,102 @@ for (const width of [320, 390]) {
     });
   }
 }
+
+// Where the strokes of `char` run on the screen: the writer's own mapping of
+// the stroke data into its box.
+async function strokesOnScreen(page: Page, char: string) {
+  const { medians } = JSON.parse(
+    readFileSync(`../data/strokes/${char}.json`, "utf8"),
+  ) as { medians: [number, number][][] };
+  const writer = page.locator("svg:has(> defs)");
+  await writer.scrollIntoViewIfNeeded();
+  const box = await writer.boundingBox();
+  if (!box) throw new Error("no writing box");
+  const pad = box.width * 0.075;
+  const scale = (box.width - 2 * pad) / 1024;
+  return medians.map((median) =>
+    median.map(([x, y]) => ({
+      x: box.x + pad + x * scale,
+      y: box.y + box.width - pad - (y + 124) * scale,
+    })),
+  );
+}
+
+async function write(page: Page, char: string) {
+  for (const [first, ...rest] of await strokesOnScreen(page, char)) {
+    if (!first) continue;
+    await page.mouse.move(first.x, first.y);
+    await page.mouse.down();
+    for (const point of rest)
+      await page.mouse.move(point.x, point.y, { steps: 4 });
+    await page.mouse.up();
+  }
+}
+
+async function practise(page: Page, chars: string) {
+  await page.goto(`/writing/practise?chars=${chars}`);
+  await expect(page.locator("svg:has(> defs) path").first()).toBeAttached();
+}
+
+for (const width of [320, 390]) {
+  test(`a character traced, recalled and summed up at ${String(width)} px`, async ({
+    context,
+    page,
+  }) => {
+    await signedIn(context);
+    await page.setViewportSize({ width, height: 844 });
+    await practise(page, "八");
+    const status = page.getByRole("status");
+    await write(page, "八");
+    await expect(status).toHaveText("Clean trace! Ready for Recall");
+    expect(await fits(page)).toBe(true);
+    await page.getByRole("button", { name: "Now from memory" }).click();
+    await expect(page.locator("svg:has(> defs) path").first()).toBeAttached();
+    await write(page, "八");
+    await expect(status).toHaveText("Perfect from memory!");
+    expect(await fits(page)).toBe(true);
+    await page.getByRole("button", { name: "Finish session" }).click();
+    await expect(
+      page.getByRole("heading", { name: "Nice work!" }),
+    ).toBeVisible();
+    expect(await fits(page)).toBe(true);
+  });
+}
+
+// The redraw takes away the path a finger came down on, and its lift with it.
+test("a box resized under a finger still takes the next one", async ({
+  context,
+  page,
+}) => {
+  await signedIn(context);
+  await page.setViewportSize({ width: 390, height: 844 });
+  await practise(page, "十");
+  const finger = await context.newCDPSession(page);
+  // Each finger that comes down has a number of its own, as on a real screen.
+  let id = 0;
+  const touch = (type: string, points: { x: number; y: number }[]) => {
+    if (type === "touchStart") id += 1;
+    return finger.send("Input.dispatchTouchEvent", {
+      type: type as "touchStart",
+      touchPoints: points.map((point) => ({ ...point, id })),
+    });
+  };
+  const [first] = await strokesOnScreen(page, "十");
+  // On the outline of the first stroke, which is drawn under the finger.
+  await touch("touchStart", [first?.[0] ?? { x: 0, y: 0 }]);
+  await page.setViewportSize({ width: 320, height: 844 });
+  await page.waitForFunction(() => {
+    const svg = document.querySelector("svg:has(> defs)");
+    return (
+      svg?.getAttribute("width") === String(svg?.parentElement?.clientWidth)
+    );
+  });
+  await touch("touchEnd", []);
+  for (const [start, ...rest] of await strokesOnScreen(page, "十")) {
+    if (!start) continue;
+    await touch("touchStart", [start]);
+    for (const point of rest) await touch("touchMove", [point]);
+    await touch("touchEnd", []);
+  }
+  await expect(page.getByRole("status")).toContainText("Clean trace!");
+});
