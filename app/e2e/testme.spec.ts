@@ -241,3 +241,33 @@ test("a quiz finished with no connection is sent later", async ({
   await expect.poll(() => kept.results.length, { timeout: 20_000 }).toBe(1);
   await expect.poll(() => kept.retests.length, { timeout: 20_000 }).toBe(2);
 });
+
+// The paths of the writing box that can be seen: not those it only clips with,
+// and none that is faded out.
+const drawn = (page: Page) =>
+  page.locator("svg:has(> defs) > :not(defs) path").evaluateAll(
+    (paths) =>
+      paths.filter((path) => {
+        for (let at: Element | null = path; at; at = at.parentElement) {
+          const { display, opacity } = getComputedStyle(at);
+          if (display === "none" || opacity === "0") return false;
+        }
+        return true;
+      }).length,
+  );
+
+test("a character asked from memory has no outline to trace", async ({
+  context,
+  page,
+}) => {
+  await signedIn(context);
+  await database(context);
+  await page.goto("/test/quiz?level=3&q=hsk3-qq-char-safe");
+  // The box is up and its character loaded, hidden.
+  await expect(
+    page.locator("svg:has(> defs) > :not(defs) path").first(),
+  ).toBeAttached();
+  await expect.poll(() => drawn(page)).toBe(0);
+  await button(page, /not sure/).click();
+  await expect.poll(() => drawn(page)).toBeGreaterThan(0);
+});

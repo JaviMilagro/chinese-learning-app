@@ -110,3 +110,16 @@ test("a word whose list cannot be read can be tapped again", async () => {
   expect(logged).toHaveBeenCalled();
   expect(rows()).toEqual([]);
 });
+
+test("another learner does not see what was tapped before them", async () => {
+  slowList();
+  const result = await routing();
+  const word = item("vocabulary", { vocabWordId: "手|shǒu" }, { level: 2 });
+  act(() => void result.current.send([word]));
+  expect(result.current.sent(word)).toBe(true);
+  shell.me = `${shell.me}-next`;
+  const next = await routing();
+  await waitFor(() => {
+    expect(next.current.sent(word)).toBe(false);
+  });
+});

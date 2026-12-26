@@ -183,3 +183,20 @@ span.tile,
   gap: 8px;
   margin-top: auto;
 }
+
+.write {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.clear {
+  display: grid;
+}
+
+.strokes {
+  margin: 0;
+  font-size: 13px;
+  text-align: center;
+  color: var(--secondary-text);
+}
