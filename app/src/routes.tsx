@@ -53,9 +53,18 @@ const sections = [
     const feature = await import("./features/vocabulary/routes");
     return feature.vocabularyRoutes;
   }),
+  section("/writing", async () => {
+    const feature = await import("./features/writing/routes");
+    return feature.writingRoutes;
+  }),
   section("/listening", async () => {
     const feature = await import("./features/listening/routes");
     return feature.listeningRoutes;
+  }),
+  section("/test", async () => {
+    const feature = await import("./features/testme/routes");
+    const { ComingLater, SpeakingLater } = feature;
+    return feature.testmeRoutes({ Mock: ComingLater, Speaking: SpeakingLater });
   }),
 ];
 
