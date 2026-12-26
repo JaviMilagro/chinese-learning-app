@@ -81,7 +81,7 @@ li.line[aria-current="true"] {
 
 /* Contrast themes drop backgrounds: the line being heard keeps a mark. */
 @media (forced-colors: active) {
-  .line[aria-current="true"] {
+  li.line[aria-current="true"] {
     border: 3px solid Highlight;
   }
 }

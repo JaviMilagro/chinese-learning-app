@@ -56,6 +56,15 @@ export function useClipPlayer({
   // The second practice has reached, where it goes on from once the element no
   // longer says. Null until something is practised: the exam has not been left.
   const [kept, setKept] = useState<number | null>(null);
+  // Whether the element started what was last asked of it: a file that cannot
+  // be played reads as playing for a moment.
+  const [sounded, setSounded] = useState(false);
+  // The element's place no longer counts, after a new start. "playing": it was
+  // still sounding then, and is yet to stop.
+  const [forgot, setForgot] = useState<"playing" | "quiet" | null>(null);
+  if (forgot === "playing" && audio.state !== "playing") setForgot("quiet");
+  if (forgot === "quiet" && audio.state === "playing") setForgot(null);
+  const element: AudioState = forgot ? "idle" : audio.state;
 
   const duration = lines.at(-1)?.endSec ?? 0;
   const locked = examOn && exam.phase !== "done";
@@ -63,23 +72,23 @@ export function useClipPlayer({
   // The exam has played it, and nothing was done with it since.
   const untouched = examOn && !locked && from === null && kept === null;
   const reached =
-    audio.state === "ended"
-      ? 0
-      : audio.state === "idle"
-        ? null
-        : audio.position;
+    element === "ended" ? 0 : element === "idle" ? null : audio.position;
   if (!locked && reached !== null && reached !== kept) setKept(reached);
   // A picked line is done with once the element plays, whoever started it.
-  if (from !== null && audio.state === "playing") setFrom(null);
+  if (from !== null && element === "playing") setFrom(null);
+  const forget = () => {
+    setFrom(null);
+    setKept(null);
+    setFailed(false);
+    setForgot(audio.state === "playing" ? "playing" : "quiet");
+  };
   // Another question starts over, as its exam does. Last, so that it wins.
   const [about, setAbout] = useState(question);
   if (about !== question) {
     setAbout(question);
-    setFrom(null);
-    setKept(null);
-    setFailed(false);
+    forget();
   }
-  const state: AudioState = locked ? "idle" : audio.state;
+  const state: AudioState = locked ? "idle" : element;
   const position = Math.min(
     duration,
     locked
@@ -87,9 +96,9 @@ export function useClipPlayer({
       : untouched
         ? duration
         : (from ??
-          (audio.state === "ended"
+          (element === "ended"
             ? duration
-            : audio.state === "idle"
+            : element === "idle"
               ? (kept ?? 0)
               : audio.position)),
   );
@@ -106,11 +115,16 @@ export function useClipPlayer({
   }, [locked, practice, stop]);
 
   usePauseWhenHidden(stop);
+  // Nor does a question's sound run on into the next.
+  useEffect(() => stop, [question, stop]);
 
   const playFrom = async (second: number) => {
     setKept(second);
     setFailed(false);
+    setForgot(null);
+    setSounded(false);
     const result = await audio.play(audioUrl(clip), { rate, from: second });
+    if (result === "played") setSounded(true);
     setFailed(result === "failed" || result === "blocked");
   };
   const startOf = (index: number) => lines[index]?.startSec ?? 0;
@@ -126,7 +140,9 @@ export function useClipPlayer({
     examOn,
     exam,
     state,
-    failed: !locked && (failed || audio.broken),
+    failed: !locked && (failed || (!forgot && audio.broken)),
+    // Sound has come at the slow speed.
+    heardSlowly: slow && state === "playing" && sounded,
     // The sound is held until more of the file arrives.
     waiting: locked ? exam.waiting : audio.waiting,
     // A line picked and not yet played.
@@ -134,15 +150,13 @@ export function useClipPlayer({
     setExam: (on: boolean) => {
       exam.reset();
       setExamOn(on);
-      setFrom(null);
-      setKept(null);
-      setFailed(false);
+      forget();
       if (on) setSlow(false);
     },
     toggle: () => {
       if (locked) exam.start();
       else if (audio.state === "playing") audio.stop();
-      else if (from === null && audio.state === "paused" && !failed)
+      else if (from === null && element === "paused" && !failed)
         void audio.resume();
       else void playFrom(from ?? kept ?? 0);
     },

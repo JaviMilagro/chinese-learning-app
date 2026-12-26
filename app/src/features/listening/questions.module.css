@@ -12,37 +12,6 @@
   box-shadow: var(--shadow-card);
 }
 
-.play {
-  composes: iconButton from "../../ui/shared.module.css";
-}
-
-button.play {
-  border-radius: 50%;
-  background: var(--action);
-}
-
-button.play[aria-disabled="true"] {
-  opacity: 0.45;
-  cursor: default;
-}
-
-.play svg {
-  width: 18px;
-  height: 18px;
-  fill: var(--card);
-}
-
-/* Contrast themes drop backgrounds: the button keeps a mark. */
-@media (forced-colors: active) {
-  button.play {
-    border: 2px solid ButtonText;
-  }
-
-  .play svg {
-    fill: ButtonText;
-  }
-}
-
 .about {
   display: flex;
   flex: 1 1 8em;
@@ -130,30 +99,13 @@ button.play[aria-disabled="true"] {
 }
 
 .feedback {
-  composes: tone from "../../ui/Tag.module.css";
-}
-
-div.feedback {
   display: flex;
   flex-direction: column;
   gap: 4px;
-  width: auto;
-  padding: 12px 14px;
-  border-color: var(--tone-border);
-  border-radius: var(--radius-medium);
-  font-size: inherit;
-  font-weight: inherit;
-  overflow-wrap: anywhere;
 }
 
 .feedback p {
   margin: 0;
-}
-
-.verdict {
-  font-size: 12.5px;
-  font-weight: 600;
-  color: var(--tone-text);
 }
 
 .quote {
