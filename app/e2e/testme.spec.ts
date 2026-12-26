@@ -1,0 +1,243 @@
+// A Quick Quiz from start to end in a real browser, with a connection and
+// without one. The database is answered here: no real project is touched.
+
+import { expect, test, type BrowserContext, type Page } from "@playwright/test";
+import { readFileSync } from "node:fs";
+import { signedIn } from "./learner";
+
+const { items } = JSON.parse(
+  readFileSync("../data/content/quiz/hsk1.json", "utf8"),
+) as {
+  items: {
+    itemId: string;
+    answer: { correctKey: string };
+    options: { key: string }[];
+  }[];
+};
+
+type Row = Record<string, unknown>;
+
+// What the database holds, added after the signed-in learner's own answers,
+// which it wins over.
+async function database(context: BrowserContext) {
+  const kept = {
+    offline: false,
+    results: [] as Row[],
+    retests: [] as Row[],
+    cleared: [] as string[],
+    // How often a result was sent, the same one again included.
+    sends: 0,
+  };
+  const now = () => new Date().toISOString();
+  // The level the learner picks has to be kept, or the writes behind it wait.
+  const profile = {
+    display_name: "Ana",
+    hsk_level: 2,
+    highest_unlocked_level: 3,
+    onboarded: true,
+  };
+  await context.route("https://supabase.test/rest/v1/**", async (route) => {
+    const request = route.request();
+    const { pathname, searchParams } = new URL(request.url());
+    const table = pathname.split("/").at(-1);
+    const tables = ["test_results", "retest_items", "profiles", "set_level"];
+    if (!tables.includes(table ?? "")) {
+      await route.fallback();
+      return;
+    }
+    // Playwright answers a routed request even when the page is offline.
+    if (kept.offline) {
+      await route.abort("internetdisconnected");
+      return;
+    }
+    const method = request.method();
+    if (table === "set_level") {
+      profile.hsk_level = (
+        request.postDataJSON() as { p_level: number }
+      ).p_level;
+      await route.fulfill({ status: 204 });
+    } else if (table === "profiles") {
+      await route.fulfill({ json: [profile] });
+    } else if (method === "POST") {
+      const sent = request.postDataJSON() as Row | Row[];
+      const rows = [sent].flat();
+      // As the server does, a row that is there already is left as it is.
+      if (table === "test_results") {
+        kept.sends += 1;
+        for (const row of rows)
+          if (!kept.results.some((had) => had.id === row.id))
+            kept.results.push({ created_at: now(), ...row });
+        // The answer is late, as on a slow line.
+        await new Promise((done) => setTimeout(done, 1_000));
+      } else
+        for (const row of rows)
+          if (!kept.retests.some((had) => had.item_id === row.item_id))
+            kept.retests.push({ added_at: now(), ...row });
+      await route.fulfill({ status: 201, json: rows });
+    } else if (method === "DELETE") {
+      const id = searchParams.get("item_id")?.replace("eq.", "") ?? "";
+      kept.cleared.push(id);
+      kept.retests = kept.retests.filter((row) => row.item_id !== id);
+      await route.fulfill({ json: [{ item_id: id }] });
+    } else if (table === "test_results") {
+      const mode = searchParams.get("mode")?.replace("eq.", "");
+      await route.fulfill({
+        json: kept.results.filter((row) => row.mode === mode),
+      });
+    } else await route.fulfill({ json: kept.retests });
+  });
+  return kept;
+}
+
+// The writes the app still has to hear about.
+const unsent = (page: Page) =>
+  page.evaluate(async () => {
+    const done = <T>(request: IDBRequest<T>) =>
+      new Promise<T>((resolve) => {
+        request.onsuccess = () => {
+          resolve(request.result);
+        };
+      });
+    let count = 0;
+    for (const { name = "" } of await indexedDB.databases()) {
+      if (!name.startsWith("learner:")) continue;
+      const database = await done(indexedDB.open(name));
+      count += await done(
+        database.transaction("queue").objectStore("queue").count(),
+      );
+      database.close();
+    }
+    return count;
+  });
+
+const button = (page: Page, name: string | RegExp) =>
+  page.getByRole("button", { name });
+
+const fits = (page: Page) =>
+  page.evaluate(
+    () =>
+      document.documentElement.scrollWidth <=
+      document.documentElement.clientWidth,
+  );
+
+// Five listening questions, which all belong on the retest list.
+async function startQuiz(page: Page) {
+  await page.goto("/");
+  await page.getByRole("link", { name: /Test Me/ }).click();
+  await button(page, "HSK level: HSK 2").click();
+  await page.getByText("HSK 1", { exact: true }).click();
+  await button(page, "5").click();
+  for (const skill of ["Reading", "Pinyin", "Sentences"])
+    await button(page, skill).click();
+  await button(page, "Start 5-question HSK 1 quiz").click();
+  await expect(page.getByText("HSK 1 · Listening")).toBeVisible();
+  const ids = new URL(page.url()).searchParams.get("q")?.split(",") ?? [];
+  expect(ids).toHaveLength(5);
+  return ids;
+}
+
+async function answerRight(page: Page, id: string) {
+  const item = items.find((q) => q.itemId === id);
+  const at = item?.options.findIndex((o) => o.key === item.answer.correctKey);
+  await page
+    .getByRole("group", { name: "Answer choices" })
+    .getByRole("button")
+    .nth(at ?? -1)
+    .click();
+  await expect(page.getByText("Correct", { exact: true }).last()).toBeVisible();
+}
+
+// Two missed, three right; on to the results.
+async function answerAll(page: Page, ids: string[]) {
+  for (const [i, id] of ids.entries()) {
+    if (i < 2) {
+      await button(page, /show explanation/).click();
+      const route = button(page, /^Add to Retest/);
+      const above = route.locator("xpath=../preceding-sibling::*[1]");
+      const [over, under] = [
+        await above.boundingBox(),
+        await route.boundingBox(),
+      ];
+      expect(
+        (under?.y ?? 0) - (over?.y ?? 0) - (over?.height ?? 0),
+      ).toBeGreaterThanOrEqual(8);
+    } else await answerRight(page, id);
+    expect(await fits(page)).toBe(true);
+    await button(page, i < 4 ? "Next question" : "See results").click();
+  }
+  await expect(page.getByText("3 of 5 questions right")).toBeVisible();
+  await expect(page.getByText("Items missed · 2")).toBeVisible();
+}
+
+test("a quiz from the hub to its retest", async ({ context, page }) => {
+  await signedIn(context);
+  const kept = await database(context);
+  const ids = await startQuiz(page);
+  await answerAll(page, ids);
+  await expect.poll(() => kept.results.length).toBe(1);
+  expect(kept.results[0]).toMatchObject({
+    total_items: 5,
+    correct_items: 3,
+  });
+  expect(kept.retests).toEqual([]);
+
+  // A reload shows the same results and stores nothing again. Reloading before
+  // the app has the answer would rightly send the result a second time.
+  await expect.poll(() => unsent(page)).toBe(0);
+  await page.reload();
+  await expect(page.getByText("3 of 5 questions right")).toBeVisible();
+
+  await button(page, "Save all missed items").click();
+  await expect(button(page, "All missed items saved ✓")).toBeDisabled();
+  await expect.poll(() => kept.retests.length).toBe(2);
+  // Writes go in order, so a result stored again would have gone before these.
+  expect(kept.sends).toBe(1);
+  expect(await fits(page)).toBe(true);
+
+  await button(page, "New quiz").click();
+  await expect(
+    page.getByRole("link", { name: /Last HSK 1 quiz 3 of 5 right/ }),
+  ).toBeVisible();
+  await page.getByRole("link", { name: /2 missed HSK 1 questions/ }).click();
+  for (const [i, id] of ids.slice(0, 2).entries()) {
+    await expect(page.getByText(`${String(i + 1)} / 2`)).toBeVisible();
+    const asked = new URL(page.url()).searchParams.get("q")?.split(",") ?? [];
+    expect(asked).toContain(id);
+    await answerRight(page, asked[i] ?? "");
+    await button(page, i < 1 ? "Next question" : "See results").click();
+  }
+  await expect(page.getByText("2 of 2 questions right")).toBeVisible();
+  await expect.poll(() => kept.cleared.sort()).toEqual(ids.slice(0, 2).sort());
+  await button(page, "Done").click();
+  await expect(button(page, /Start 5-question/)).toBeVisible();
+  await expect(page.getByRole("link", { name: /Retest missed/ })).toBeHidden();
+  expect(kept.sends).toBe(1);
+});
+
+test("a quiz finished with no connection is sent later", async ({
+  context,
+  page,
+}) => {
+  await signedIn(context);
+  const kept = await database(context);
+  const ids = await startQuiz(page);
+  kept.offline = true;
+  await context.setOffline(true);
+  await answerAll(page, ids);
+  await button(page, "Save all missed items").click();
+  await expect(button(page, "All missed items saved ✓")).toBeDisabled();
+  await button(page, "New quiz").click();
+  await expect(
+    page.getByRole("link", { name: /Last HSK 1 quiz 3 of 5 right/ }),
+  ).toBeVisible();
+  await expect(
+    page.getByRole("link", { name: /2 missed HSK 1 questions/ }),
+  ).toBeVisible();
+  expect(kept.results).toEqual([]);
+  expect(kept.retests).toEqual([]);
+
+  kept.offline = false;
+  await context.setOffline(false);
+  await expect.poll(() => kept.results.length, { timeout: 20_000 }).toBe(1);
+  await expect.poll(() => kept.retests.length, { timeout: 20_000 }).toBe(2);
+});

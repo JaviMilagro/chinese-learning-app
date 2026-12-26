@@ -4,6 +4,8 @@ import type { RetestItem } from "../../data/functions";
 import type { QuizFile } from "../../lib/content-types";
 import { questionById } from "./quizFile";
 
+export const RETEST_AT_ONCE = 20;
+
 // The ids that have a question here, oldest first: a missed mock question, or
 // one since taken out, is passed over.
 export const waiting = (

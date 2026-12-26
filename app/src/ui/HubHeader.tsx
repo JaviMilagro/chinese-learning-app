@@ -3,13 +3,14 @@ import { useMessage } from "./focus";
 import { LevelPicker } from "./LevelPicker";
 import { ScreenHeader } from "./ScreenHeader";
 
-// The top of a section's hub: its header with the level picker, and under it
+// The top of a section's hub, or of a screen under one with its own levels: its header with the level picker, and under it
 // what is said about a locked level.
 export function HubHeader({
   label,
   title,
   level,
   highestUnlockedLevel,
+  backLabel = "Back to Home",
   onBack,
   onLevel,
 }: {
@@ -18,6 +19,8 @@ export function HubHeader({
   // Missing until the profile is read: there is no picker then.
   level: number | null | undefined;
   highestUnlockedLevel: number | null | undefined;
+  // Where Back leads, if not Home.
+  backLabel?: string;
   onBack: () => void;
   // A level that is open was picked.
   onLevel: (level: number) => void;
@@ -26,7 +29,7 @@ export function HubHeader({
   return (
     <>
       <ScreenHeader
-        backLabel="Back to Home"
+        backLabel={backLabel}
         onBack={onBack}
         label={label}
         title={title}

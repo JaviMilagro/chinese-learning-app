@@ -99,6 +99,9 @@ function Lists({ level }: { level: number }) {
     left.current = true;
     void navigate(practiseAddress(chars));
   };
+  const onChoose = () => {
+    void navigate("/writing/choose");
+  };
   const rows = (chars: readonly string[]) => (
     <Rows
       chars={chars}
@@ -115,13 +118,18 @@ function Lists({ level }: { level: number }) {
         <EmptyState
           title="No mistakes to review"
           action={
-            <Button
-              onClick={() => {
-                practise(pickSession(level, SIZES[0], items, new Date()));
-              }}
-            >
-              Practise {SIZES[0]} characters
-            </Button>
+            <>
+              <Button
+                onClick={() => {
+                  practise(pickSession(level, SIZES[0], items, new Date()));
+                }}
+              >
+                Practise {SIZES[0]} characters
+              </Button>
+              <Button variant="secondary" onClick={onChoose}>
+                Choose characters
+              </Button>
+            </>
           }
         >
           Trace a character, then write it from memory. One you miss comes back
