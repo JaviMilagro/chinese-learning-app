@@ -2,9 +2,11 @@
 
 import { cleanup, fireEvent, screen, within } from "@testing-library/react";
 import { expect, test, vi } from "vitest";
+import * as data from "../../data/functions";
 import * as audio from "../../lib/audio";
+import * as words_ from "../../lib/words";
 import * as files from "./quizFile";
-import { button, click, open } from "./testing";
+import { button, click, open, shell } from "./testing";
 
 const GAP = "hsk1-qq-measure-book";
 const ORDER = "hsk1-qq-order-mother";
@@ -314,4 +316,26 @@ test("answering an option leaves the focus where it was", async () => {
   // The explanation's effects have run by the next turn.
   await new Promise((resolve) => setTimeout(resolve));
   expect(document.body).toHaveFocus();
+});
+
+test("an ordinary quiz takes nothing off the retest list", async () => {
+  const cleared = vi.spyOn(data, "clearRetest");
+  shell.server.retests(shell.me).set(GAP, {
+    item_id: GAP,
+    level: 1,
+    added_at: "2026-03-01T00:00:00+00:00",
+  });
+  await open(1, quiz(GAP));
+  await arrived();
+  fireEvent.click(option(/本/));
+  await button("See results");
+  expect(cleared).not.toHaveBeenCalled();
+  expect([...shell.server.retests(shell.me).keys()]).toEqual([GAP]);
+});
+
+test("a quiz reads its level’s word lists as it opens", async () => {
+  const read = vi.spyOn(words_, "wordsOfLevel");
+  await open(2, "/test/quiz?level=2&q=hsk2-qq-measure-trousers");
+  await arrived();
+  expect(read).toHaveBeenCalledWith(2);
 });

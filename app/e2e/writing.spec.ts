@@ -267,6 +267,15 @@ for (const width of [320, 390]) {
     await page.evaluate(() => document.fonts.ready);
     await doubleText(page);
     expect(await fits(page)).toBe(true);
+    const sheet = page.getByRole("dialog", { name: "Filter characters" });
+    for (const mode of ["Components", "Look-alikes"]) {
+      await page.getByRole("button", { name: /^Filter/ }).click();
+      // By key: the sheet takes no tap begun before it could be read.
+      await sheet.getByRole("button", { name: mode }).press("Enter");
+      expect(await fits(page)).toBe(true);
+      await sheet.getByRole("button", { name: "Done" }).press("Enter");
+      expect(await fits(page)).toBe(true);
+    }
     // The way on stays in view, and Back from the session returns to the picks.
     const start = page.getByRole("button", { name: "Practise 1 character" });
     await expect(start).toBeInViewport();
@@ -318,4 +327,51 @@ test("choose characters in forced colours: the marks and a picked tile", async (
   await expect(tile.locator("span")).toHaveCount(3);
   for (const words of await tile.locator("span").all())
     await expect(words).toHaveCSS("color", color);
+});
+
+test("choose characters: the three marks differ in shape", async ({
+  context,
+  page,
+}) => {
+  await signedIn(context);
+  const good = { ...MISSED, last_rating: "good", lapses: 0 };
+  await context.route("https://supabase.test/**/review_items*", (route) =>
+    route.fulfill({
+      json: [
+        MISSED,
+        { ...good, item_key: "八" },
+        {
+          ...good,
+          item_key: "爱",
+          interval_days: 30,
+          due_at: "2999-03-02T00:00:00+00:00",
+        },
+      ],
+    }),
+  );
+  await page.goto("/writing/choose");
+  const shape = async (status: string) =>
+    page
+      .getByRole("button", { name: new RegExp(`, ${status}$`) })
+      .locator("[data-status]")
+      .evaluate((mark) => {
+        const { backgroundColor, borderRadius, transform } =
+          getComputedStyle(mark);
+        const filled = backgroundColor !== "rgba(0, 0, 0, 0)";
+        return { filled, round: borderRadius !== "0px", transform };
+      });
+  const none = "none";
+  expect(await shape("mistake")).toEqual({
+    filled: true,
+    round: true,
+    transform: none,
+  });
+  expect(await shape("due for review")).toEqual({
+    filled: false,
+    round: true,
+    transform: none,
+  });
+  const mastered = await shape("mastered");
+  expect(mastered).toMatchObject({ filled: true, round: false });
+  expect(mastered.transform).not.toBe(none);
 });
