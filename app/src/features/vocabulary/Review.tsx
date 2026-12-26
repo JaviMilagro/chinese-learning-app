@@ -28,11 +28,9 @@ import {
   answer,
   buttonDays,
   finished,
-  gapsFirst,
   retryOf,
   reviewWords,
   startSession,
-  type ReviewWord,
   type Session,
 } from "./reviewRound";
 import { ReviewSummary } from "./ReviewSummary";
@@ -81,10 +79,9 @@ function Round({
   const done = finished(session);
   const total = new Set(queue).size;
   const place = `${String(done.size + 1)} / ${String(total)}`;
-  const bankOf = ({ card }: ReviewWord) =>
-    banks.find((b) => card && b.words.includes(card));
-  const bank = bankOf(current);
-  const hasGap = (word: ReviewWord) => bankOf(word) !== undefined;
+  const bank = banks.find(
+    (b) => current.card && b.words.includes(current.card),
+  );
   const rate = (rating: Rating) => {
     const next = answer(session, rating, new Date());
     if (next.update) void putReviews([next.update]);
@@ -115,15 +112,12 @@ function Round({
         total={total}
         count={retry > 0 ? `${place} · Retry` : place}
         trailing={
-          // While any word still to come has a gap, not only the one in front.
-          queue.slice(at).some(hasGap) && (
+          banks.length > 0 && (
             <button
               type="button"
               className={styles.mode}
               aria-pressed={gapFill}
               onClick={() => {
-                // So a gap appears at once. "Cards" moves nothing.
-                if (!gapFill) setSession(gapsFirst(session, hasGap));
                 setGapFill(!gapFill);
                 setAnswered(false);
               }}
