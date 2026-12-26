@@ -22,3 +22,4 @@ hsk3-xingli
 hsk3-daxiongmao
 hsk3-kaihui
 hsk3-duanlian
+hsk3-liwu
