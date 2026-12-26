@@ -1,8 +1,8 @@
 How the pictures are made (docs/coordinator.md, Images). The owner approved this style on
 26 December 2026. Send Antigravity the paragraph between the lines with the scenes numbered
 under it, one short sentence each, and name the image-generator subagent. To hold the look, give
-it three approved pictures from assets/images/writing/ as style references, each by its
-absolute path (it cannot list a folder).
+it these three approved pictures as style references, each by its absolute path (it cannot list
+a folder): assets/images/writing/task-07.webp, task-08.webp and task-09.webp.
 
 ---
 One shared style for all: flat vector-style illustration, soft rounded shapes, clean dark-navy
@@ -11,7 +11,39 @@ deep orange #B5481B, peach #FFF2EA and #FFD9C6, soft blue #5A82D6 and #DCEEFF, g
 #8FD19E, yellow #FFD166, violet #8C7CE6, skin #F7C9A9. Simple uncluttered background filling the
 whole frame. Landscape 4:3. Everything important fully inside the frame with margin. Absolutely
 NO text, letters, numbers, Chinese characters, logos, signs or watermarks anywhere. Each picture
-shows one single clear everyday scene that can only be read one way.
+shows one single clear everyday scene that can only be read one way. Vary the people: ages, an
+older person too, hair, skin and clothes.
 ---
 
-Saved as WebP, 1024 px wide, quality 85.
+Antigravity answers with .jpg files. Each becomes its WebP, 1024 px wide at quality 85, with
+Pillow:
+
+    im = Image.open(jpg).convert("RGB")
+    im.resize((1024, round(im.height * 1024 / im.width)), Image.LANCZOS).save(
+        "task-NN.webp", quality=85, method=6)
+
+The scene of each picture, by its number:
+
+task-01  A man sits at a small table, happily drinking a cup of hot tea, eyes closed with pleasure.
+task-02  A sweating child fans themselves under a big blazing sun on a summer street.
+task-03  Two friends jog side by side along a path in a park.
+task-04  A person bundled in a very thick coat, scarf, hat and gloves stands shivering slightly in falling snow.
+task-05  Two children play football near a goal while people cheer behind them.
+task-06  A library with bookshelves: a man holds a finger to his lips and a woman reads at the same table.
+task-07  A traveller with a backpack reads a large map by the side of a road.
+task-08  A child sits happily in front of a birthday cake with lit candles.
+task-09  A woman in a raincoat walks through the rain holding an open umbrella.
+task-10  A man sweeps the floor of a room with a broom, a bucket and mop beside him.
+task-11  A little child cries with big tears, a scoop of ice cream fallen on the ground beside them.
+task-12  A child climbs up a big tree, holding a branch with both hands.
+task-13  A woman rides a bicycle along a path in a park.
+task-14  A boy stands at a bathroom sink brushing his teeth with a toothbrush.
+task-15  A man holds a camera and takes a picture of a smiling family of three standing together.
+task-16  A girl lies in bed with a flushed face and a cloth on her forehead while her mother looks at a thermometer with no numbers.
+task-17  Two people carry cardboard boxes and a lamp from a house into an open moving truck.
+task-18  A passenger plane just lifting off from an airport runway into the sky, wheels a little above the ground.
+task-19  A boy happily eats a big slice of watermelon at a table with half a watermelon on it.
+task-20  A woman pulls two large suitcases through an airport hall.
+task-21  A giant panda sits and eats bamboo while a child watches from behind a low fence.
+task-22  Five office workers sit around a long table in a meeting, one of them speaking and the others listening.
+task-23  A man lifts two dumbbells in a gym.

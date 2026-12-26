@@ -194,6 +194,26 @@ def strings(node: Any) -> Iterator[str]:
             yield from strings(child)
 
 
+PICTURE_SIZE, PICTURE_BYTES = (1024, 768), 200_000
+
+
+def webp_size(data: bytes) -> tuple[int, int] | None:
+    """Width and height from the header of a WebP file; None for anything else."""
+    if len(data) < 30 or data[:4] != b"RIFF" or data[8:12] != b"WEBP":
+        return None
+    kind = data[12:16]
+    if kind == b"VP8 ":
+        w, h = struct.unpack("<HH", data[26:30])
+        return w & 0x3FFF, h & 0x3FFF
+    if kind == b"VP8L":
+        bits = int.from_bytes(data[21:25], "little")
+        return (bits & 0x3FFF) + 1, (bits >> 14 & 0x3FFF) + 1
+    if kind == b"VP8X":
+        w, h = int.from_bytes(data[24:27], "little"), int.from_bytes(data[27:30], "little")
+        return w + 1, h + 1
+    return None
+
+
 class Checker:
     def __init__(self, assets: Path, lists: Lists) -> None:
         self.assets = assets
@@ -412,16 +432,40 @@ class Checker:
             self.unique("component", g["component"])
             self.pinyin("", g["pinyin"], g["component"])
 
+    # docs/contracts/content.md, "Writing task"
     def writing_sentences(self, doc: Any, _: str) -> None:
         for t in doc:
-            self.unique("writing task", t["id"])
-            model = t["modelSentence"]["hanzi"]
-            self.text(t["level"], *strings(t))
+            tid, level, model = t["id"], t["level"], t["modelSentence"]["hanzi"]
+            self.unique("writing task", tid)
+            self.need(tid.startswith(f"hsk{level}-"), f"{tid}: id must start with hsk{level}-")
+            self.unique("writing word", t["wordId"])
+            self.unique("writing picture", t["image"])
+            card = self.words.get(t["wordId"])
+            known = card is not None and card["level"] == level and card["word"] == t["word"]
+            self.need(known, f"{tid}: {t['wordId']} is no HSK {level} card of {t['word']}")
+            self.text(level, t["word"], *strings(t["modelSentence"]))
             self.chinese(t["word"])
             self.pinyin(model, t["modelSentence"]["pinyin"])
+            self.need(not V.HAN.search(t["alt"]), f"{tid}: the description is in English")
             # docs/writing.md, Sentence Practice: the model passes the learner's own checks
-            self.need(t["word"] in model, f"{t['id']}: model sentence lacks the word")
-            self.need(len(V.HAN.findall(model)) >= t["minHanzi"], f"{t['id']}: model too short")
+            self.need(t["word"] in model, f"{tid}: model sentence lacks the word")
+            self.need(len(V.HAN.findall(model)) >= t["minHanzi"], f"{tid}: model too short")
+            ends = re.findall("[。！？]", model)
+            self.need(len(ends) == 1 and model.endswith(ends[0]), f"{tid}: model is one sentence")
+            self.picture(t["image"])
+        folder = self.assets / "images" / "writing"
+        used = {t["image"] for t in doc}
+        for path in sorted(folder.glob("*")):
+            self.need(f"writing/{path.name}" in used, f"no task shows writing/{path.name}")
+
+    def picture(self, name: str) -> None:
+        """A writing picture: WebP, 1024 x 768 and light. paths() reports a missing file."""
+        self.need(name.startswith("writing/"), f"{name}: a writing picture is under writing/")
+        if not exact_file(self.assets / "images", name):
+            return
+        data = (self.assets / "images" / name).read_bytes()
+        self.need(webp_size(data) == PICTURE_SIZE, f"{name}: not a WebP of 1024 x 768")
+        self.need(len(data) <= PICTURE_BYTES, f"{name}: over {PICTURE_BYTES} bytes")
 
     # docs/listening.md §4.2
     def length(self, audio: str) -> float | None:

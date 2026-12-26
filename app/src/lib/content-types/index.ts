@@ -569,11 +569,19 @@ export interface WordCard {
 export interface WritingSentenceTask {
   id: string;
   level: Level;
+  /**
+   * The word card, at the level of the task.
+   */
+  wordId: string;
   word: string;
   /**
    * Relative to assets/images/
    */
   image: string;
+  /**
+   * One plain English sentence describing the scene, without giving the word or the model sentence.
+   */
+  alt: string;
   minHanzi: number;
   modelSentence: Sentence;
 }
