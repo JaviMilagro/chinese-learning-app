@@ -6,12 +6,8 @@ import { onboarded } from "../../data/test-shell";
 import { skillLabel } from "./picks";
 import * as files from "./quizFile";
 import { quizOfLevel } from "./quizFile";
-import { open, shell } from "./testing";
+import { button, click, open, shell } from "./testing";
 
-const button = (name: string | RegExp) => screen.findByRole("button", { name });
-const click = async (name: string | RegExp) => {
-  fireEvent.click(await button(name));
-};
 const pressed = async (group: string) =>
   within(await screen.findByRole("group", { name: group }))
     .getAllByRole("button", { pressed: true })
@@ -30,18 +26,22 @@ test("a learner starts with ten questions and every skill of the level", async (
   expect(await button("Start 10-question HSK 1 quiz")).toBeInTheDocument();
 });
 
-test("Start names the level, the number and the ticked skills in the address", async () => {
+test("Start names the level and the chosen questions in the address", async () => {
   await open(1);
   await click("5");
   await click(/Listening/);
   await click(/Sentences/);
   await click("Start 5-question HSK 1 quiz");
   expect(location.pathname).toBe("/test/quiz");
-  expect(Object.fromEntries(new URLSearchParams(location.search))).toEqual({
-    level: "1",
-    n: "5",
-    skills: "reading,pinyin",
-  });
+  const address = new URLSearchParams(location.search);
+  expect(address.get("level")).toBe("1");
+  const ids = address.get("q")?.split(",") ?? [];
+  expect(new Set(ids).size).toBe(5);
+  const quiz = await quizOfLevel(1);
+  const asked = new Set(
+    ids.map((id) => quiz?.items.find((item) => item.itemId === id)?.skill),
+  );
+  expect(asked).toEqual(new Set(["reading", "pinyin"]));
 });
 
 test("the second tap of a double tap does not start", async () => {
@@ -256,9 +256,13 @@ test("Start takes the picks of the same moment", async () => {
     listening.click();
     start.click();
   });
-  const asked = new URLSearchParams(location.search);
-  expect(asked.get("n")).toBe("5");
-  expect(asked.get("skills")).toBe("reading,pinyin,grammar");
+  const ids = new URLSearchParams(location.search).get("q")?.split(",") ?? [];
+  expect(ids).toHaveLength(5);
+  const quiz = await quizOfLevel(1);
+  for (const id of ids)
+    expect(quiz?.items.find((item) => item.itemId === id)?.skill).not.toBe(
+      "listening",
+    );
 });
 
 test("the count of ticked skills stands beside them", async () => {
@@ -350,4 +354,26 @@ test("a new level clears what was said about a locked one", async () => {
   await click("HSK level: HSK 2");
   await click("HSK 1");
   expect(screen.queryByText(/to unlock HSK 3/)).toBeNull();
+});
+
+test("a question with no screen is neither offered nor counted", async () => {
+  const file = await quizOfLevel(1);
+  if (!file) throw new Error("no HSK 1 questions");
+  // Every listening question, and all reading ones but three, with no screen.
+  let reading = 0;
+  vi.spyOn(files, "quizOfLevel").mockResolvedValue({
+    ...file,
+    items: file.items.map((item) =>
+      item.skill === "listening" || (item.skill === "reading" && ++reading > 3)
+        ? ({ ...item, options: [], prompt: {} } as unknown as typeof item)
+        : item,
+    ),
+  });
+  await open(1, "/test?skills=reading&n=20");
+  expect(await skills()).toEqual([
+    "Reading & Vocab",
+    "Pinyin & Tones",
+    "Sentences",
+  ]);
+  expect(await button("Start 3-question HSK 1 quiz")).toBeInTheDocument();
 });

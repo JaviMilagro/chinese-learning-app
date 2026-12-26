@@ -167,6 +167,10 @@ test("a new name is checked, saved and shown", async () => {
   expect(screen.getByRole("alert")).toHaveTextContent(
     "Enter 1–40 characters for your display name.",
   );
+  // The field is told too.
+  const field = screen.getByLabelText("Display name", { exact: false });
+  expect(field).toHaveAttribute("aria-invalid", "true");
+  expect(field).toHaveAccessibleDescription(/Enter 1–40 characters/);
   type(" Bea ");
   click("Save name");
   await screen.findByText("Bea");
