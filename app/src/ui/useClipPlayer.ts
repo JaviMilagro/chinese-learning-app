@@ -138,6 +138,8 @@ export function useClipPlayer({
         void audio.resume();
       else void playFrom(from ?? kept ?? 0);
     },
+    // The screen moves on from the controls.
+    pause: audio.stop,
     toggleSpeed: () => {
       if (locked) return;
       setSlow(!slow);

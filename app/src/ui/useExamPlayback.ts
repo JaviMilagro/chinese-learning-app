@@ -227,6 +227,8 @@ export function useExamPlayback({
     plays,
     // The sound is held until more of the file arrives.
     waiting,
+    // Whether what sounds, or comes after the quiet, is the question.
+    spoken: phase === "quiet" ? questionNext : step.question,
     // Seconds left of the quiet.
     quiet: phase === "quiet" ? (step.left ?? gap) : 0,
     // Seconds into the clip, or null once it has been heard through.
