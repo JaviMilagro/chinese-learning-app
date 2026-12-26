@@ -14,7 +14,7 @@ import { RATINGS } from "../../ui/RatingBar";
 import { RatingPill } from "../../ui/RatingPill";
 import { WordRow } from "../../ui/WordRow";
 import { dailyWords, learnLabel } from "./daily";
-import { Done, WordList } from "./Done";
+import { Done, Leave, WordList } from "./Done";
 import styles from "./review.module.css";
 import type { Session } from "./reviewRound";
 
@@ -59,7 +59,8 @@ export function ReviewSummary({
       </div>
       <section className={styles.card}>
         <Done heading={heading}>
-          {plural(rated.length, noun)} reviewed · {tomorrow} due tomorrow
+          {plural(rated.length, noun)} reviewed
+          {tomorrow > 0 && ` · ${String(tomorrow)} due tomorrow`}
         </Done>
         <Disclosure label="Rating breakdown" plain>
           <ul className={styles.tiles}>
@@ -89,29 +90,23 @@ export function ReviewSummary({
           </li>
         ))}
       </WordList>
-      {/* The second tap of a double tap on the last rating lands here. */}
-      <Button
-        onClick={(clicks) => {
-          if (clicks < 2) onDone();
-        }}
-      >
-        Back to Vocabulary
-      </Button>
-      {next.words.length > 0 && (
-        <Button
-          variant="secondary"
-          onClick={(clicks) => {
-            // In this screen's place, unless the app was opened on the
-            // review: Back would then leave the app.
-            if (clicks < 2)
-              void navigate("/vocabulary/learn", {
-                replace: key !== "default",
-              });
-          }}
-        >
-          {learnLabel(next.done, false, next.words.length)}
-        </Button>
-      )}
+      <Leave onDone={onDone}>
+        {next.words.length > 0 && (
+          <Button
+            variant="secondary"
+            onClick={(clicks) => {
+              // In this screen's place, unless the app was opened on the
+              // review: Back would then leave the app.
+              if (clicks < 2)
+                void navigate("/vocabulary/learn", {
+                  replace: key !== "default",
+                });
+            }}
+          >
+            {learnLabel(next.done, false, next.words.length)}
+          </Button>
+        )}
+      </Leave>
     </>
   );
 }

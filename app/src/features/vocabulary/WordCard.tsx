@@ -12,7 +12,7 @@ import { Disclosure } from "../../ui/Disclosure";
 import { useScreenHeading } from "../../ui/focus";
 import { Example, pointedMeasure, WordClips } from "./cardParts";
 import styles from "./learn.module.css";
-import { wordLength } from "./wordLength";
+import { hasParts, wordLength } from "./wordLength";
 
 const newMeaning: Tone = {
   background: sections.writing.gradient[0],
@@ -73,19 +73,21 @@ export function WordCard({ card }: { card: Card }) {
         </p>
       ))}
       {card.audio.word && <WordClips clip={card.audio.word} name={name} />}
-      <Disclosure label="Character meanings">
-        <ul className={styles.parts} data-count={card.parts.length}>
-          {card.parts.map((part, index) => (
-            // A word can hold the same character twice.
-            <li key={`${String(index)} ${part.char}`}>
-              <span lang="zh-CN">{part.char}</span>
-              <span>
-                <strong>{part.pinyin}</strong> {part.meaning}
-              </span>
-            </li>
-          ))}
-        </ul>
-      </Disclosure>
+      {hasParts(card) && (
+        <Disclosure label="Character meanings">
+          <ul className={styles.parts} data-count={card.parts.length}>
+            {card.parts.map((part, index) => (
+              // A word can hold the same character twice.
+              <li key={`${String(index)} ${part.char}`}>
+                <span lang="zh-CN">{part.char}</span>
+                <span>
+                  <strong>{part.pinyin}</strong> {part.meaning}
+                </span>
+              </li>
+            ))}
+          </ul>
+        </Disclosure>
+      )}
       <Example card={card} />
     </section>
   );

@@ -218,6 +218,20 @@ test("the next card starts with its hint closed, and a toast says when", async (
   expect(screen.getByText(/^Back (tomorrow|in \d+ days)$/)).toBeInTheDocument();
 });
 
+// docs/vocabulary.md 5.3.
+test("a word of one character has no breakdown line on its back", async () => {
+  const [only] = (await due(1)) as [Card];
+  expect(only.word).toHaveLength(1);
+  await open(1, "/vocabulary/review");
+  await started();
+  click("Show answer");
+  // The line would start with the character and its pinyin.
+  expect(
+    screen.queryByText(new RegExp(`^${only.word} \\(`)),
+  ).not.toBeInTheDocument();
+});
+
+// docs/vocabulary.md 5.4: nothing is said when none is.
 test("only words due tomorrow are counted so, of whichever levels", async () => {
   await due(1);
   const [other] = (await wordsOfLevel(2)) as [Card];
@@ -233,9 +247,7 @@ test("only words due tomorrow are counted so, of whichever levels", async () => 
     click("Show answer");
     fireEvent.click(rating("Easy"));
   }
-  expect(
-    screen.getByText("2 words reviewed · 0 due tomorrow"),
-  ).toBeInTheDocument();
+  expect(screen.getByText("2 words reviewed")).toBeInTheDocument();
 });
 
 // The second click of a double tap lands on what the first one brought up.

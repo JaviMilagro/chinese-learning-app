@@ -4,7 +4,7 @@ import type { Card } from "../../lib/words";
 import { Button } from "../../ui/Button";
 import { useScreenHeading } from "../../ui/focus";
 import { WordRow } from "../../ui/WordRow";
-import { Done, WordList } from "./Done";
+import { Done, Leave, WordList } from "./Done";
 import styles from "./learn.module.css";
 
 interface Learned {
@@ -70,24 +70,18 @@ export function LearnSummary({
           </li>
         ))}
       </WordList>
-      {/* The second tap of a double tap on the last word lands here. */}
-      <Button
-        onClick={(clicks) => {
-          if (clicks < 2) onDone();
-        }}
-      >
-        Back to Vocabulary
-      </Button>
-      {onReview && (
-        <Button
-          variant="secondary"
-          onClick={(clicks) => {
-            if (clicks < 2) onReview();
-          }}
-        >
-          Review due words
-        </Button>
-      )}
+      <Leave onDone={onDone}>
+        {onReview && (
+          <Button
+            variant="secondary"
+            onClick={(clicks) => {
+              if (clicks < 2) onReview();
+            }}
+          >
+            Review due words
+          </Button>
+        )}
+      </Leave>
     </>
   );
 }
