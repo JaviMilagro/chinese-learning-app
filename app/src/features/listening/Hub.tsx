@@ -6,6 +6,7 @@ import { setLevel, useProfile, useReviewItems } from "../../data/functions";
 import { prefetchClips, SLOW_RATE } from "../../lib/audio";
 import { duration, lockHint, plural, rate } from "../../lib/format";
 import { byId } from "../../lib/levels";
+import { ChevronRight } from "../../ui/Chevron";
 import { useMessage } from "../../ui/focus";
 import { LevelPicker } from "../../ui/LevelPicker";
 import { Loading } from "../../ui/Loading";
@@ -25,7 +26,7 @@ import {
   typesOf,
   type Clip,
 } from "./clips";
-import { Check, Chevron, Headphones, Play, Replay } from "./icons";
+import { Check, Headphones, Play, Replay } from "./icons";
 import styles from "./hub.module.css";
 
 function ClipCard({
@@ -107,7 +108,7 @@ function ReviewCard({
             : `${plural(waiting.length, "clip")} · next: ${first.titleEn}`}
         </span>
       </span>
-      <Chevron />
+      <ChevronRight />
     </Link>
   );
 }
@@ -121,7 +122,10 @@ function Clips({ level }: { level: number }) {
   const asked = types.find((type) => type === params.get("type"));
   const shown = asked ? clips.filter((clip) => clip.type === asked) : clips;
   const items = new Map(rows?.map((item) => [item.itemKey, item]));
-  const recommended = clips.find((clip) => !items.has(clip.id));
+  // Of the level, whatever the filter shows.
+  const recommended = clips.find(
+    (clip) => clipStatus(items.get(clip.id), now) === null,
+  );
   // So that the level's clips play without a connection (docs/listening.md §8).
   useEffect(() => {
     void prefetchClips(recordingsOf(clipsOfLevel(level)));
@@ -185,7 +189,7 @@ export function Hub() {
   const level = profile?.hskLevel;
   const highest = profile?.highestUnlockedLevel;
   return (
-    <SectionBackground section="listening">
+    <SectionBackground section="listening" hub>
       <ScreenHeader
         backLabel="Back to Home"
         onBack={() => {

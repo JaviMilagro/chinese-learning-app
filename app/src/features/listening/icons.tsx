@@ -29,12 +29,6 @@ export const Check = () => (
   </Icon>
 );
 
-export const Chevron = () => (
-  <Icon>
-    <path d="M9 5l7 7-7 7" />
-  </Icon>
-);
-
 export const Replay = () => (
   <Icon>
     <path d="M3 12a9 9 0 1 0 3-6.7" />

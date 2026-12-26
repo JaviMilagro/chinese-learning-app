@@ -6,6 +6,14 @@
   stroke-width: 2.5;
 }
 
+.right {
+  composes: lineIcon from "./shared.module.css";
+  flex-shrink: 0;
+  width: 16px;
+  height: 16px;
+  stroke-width: 2.2;
+}
+
 @media (forced-colors: active) {
   .chevron {
     color: ButtonText;

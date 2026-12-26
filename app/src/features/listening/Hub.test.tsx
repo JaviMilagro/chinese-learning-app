@@ -1,17 +1,13 @@
 // The Listening hub: docs/listening.md §3, §4 and §8.
 
-import { fireEvent, screen, within } from "@testing-library/react";
+import { act, fireEvent, screen, within } from "@testing-library/react";
 import { beforeEach, expect, test, vi } from "vitest";
+import content from "../../../../data/content/listening/clips.json";
+import * as data from "../../data/functions";
 import * as audio from "../../lib/audio";
 import { CONTENT_MAX_LEVEL } from "../../lib/config";
 import { duration } from "../../lib/format";
-import {
-  clipsOfLevel,
-  recordingsOf,
-  seconds,
-  typesOf,
-  type Clip,
-} from "./clips";
+import { clipsOfLevel, recordingsOf, typesOf } from "./clips";
 import { completed, open, shell } from "./testing";
 
 const DAY = 86_400_000;
@@ -53,9 +49,10 @@ test("shows the clips of the learner's level, none played", async () => {
     "Buying fruit",
   ]);
   // The length is the file's: recordings are measured again when they change.
-  const [rest] = clipsOfLevel(1) as [Clip];
+  const rest = content.find((clip) => clip.id === "hsk1-rest");
+  const length = Math.max(...(rest?.lines ?? []).map((line) => line.endSec));
   expect(card("At the restaurant")).toHaveTextContent(
-    `Dialogue · ${duration(seconds(rest))} · 3 questions Recommended At the restaurant 在饭店 · zài fàndiàn`,
+    `Dialogue · ${duration(length)} · 3 questions Recommended At the restaurant 在饭店 · zài fàndiàn`,
   );
   expect(card("Weather today")).toHaveTextContent("Unplayed");
   expect(card("At the restaurant")).toHaveAttribute(
@@ -63,6 +60,8 @@ test("shows the clips of the learner's level, none played", async () => {
     "/listening/clip?clip=hsk1-rest",
   );
   expect(document.title).toBe("Listening · Learn Chinese");
+  // The large character behind the hub.
+  expect(screen.getByText("听")).toBeInTheDocument();
 });
 
 // Every level's file, not only the first.
@@ -91,17 +90,56 @@ test("every level with content has clips, all of them recorded", () => {
   }
 });
 
-test("a filter is kept in the address, and an unknown one shows all", async () => {
+test("a filter is kept in the address, in place of the entry before", async () => {
   await open(1, "/listening?type=dialogue");
   expect(await titles()).toEqual(["At the restaurant"]);
   expect(screen.getByRole("heading", { level: 2 })).toHaveTextContent(
     "HSK 1 · Dialogues",
   );
   expect(screen.getByText("1 clip")).toBeInTheDocument();
+  const entries = history.length;
   fireEvent.click(screen.getByRole("tab", { name: "Phrases & Qs" }));
   expect(location.search).toBe("?type=phrases");
   fireEvent.click(screen.getByRole("tab", { name: "All" }));
   expect(location.search).toBe("");
+  // Back leaves the hub, not one filter after another.
+  expect(history.length).toBe(entries);
+});
+
+test("Recommended is the level's first unplayed clip, not the filter's", async () => {
+  await open(1, "/listening?type=phrases");
+  expect(await titles()).toEqual(["Weather today", "Buying fruit"]);
+  expect(screen.queryByText("Recommended")).toBeNull();
+});
+
+test("a tip stands under a list of fewer than three cards", async () => {
+  await open(1);
+  await cards();
+  const tip = () => screen.queryByText(/^Practice with replay/);
+  expect(tip()).toBeNull();
+  fireEvent.click(screen.getByRole("tab", { name: "Dialogues" }));
+  expect(tip()).toBeInTheDocument();
+});
+
+test("no clip is listed before the learner's rows are read", async () => {
+  vi.spyOn(data, "useReviewItems").mockReturnValue(undefined);
+  await open(1);
+  await screen.findByRole("tablist");
+  expect(screen.queryByRole("list")).toBeNull();
+});
+
+test("a clip comes due while the app is away", async () => {
+  completed("hsk1-rest", { lastRating: "good", dueAt: daysFromNow(1) });
+  await open(1);
+  await cards();
+  expect(card("At the restaurant")).toHaveTextContent("Learning");
+  vi.useFakeTimers({ toFake: ["Date"] });
+  vi.setSystemTime(daysFromNow(2));
+  act(() => {
+    document.dispatchEvent(new Event("visibilitychange"));
+  });
+  expect(card("At the restaurant")).toHaveTextContent("Due");
+  expect(review()).toHaveTextContent("Clips to review At the restaurant");
 });
 
 test("an unknown filter shows every clip", async () => {
@@ -163,12 +201,16 @@ test("the recordings of the level are fetched ahead", async () => {
 test("a level picked changes the app's level and drops the filter", async () => {
   await open(1, "/listening?type=phrases");
   await cards();
+  const entries = history.length;
   fireEvent.click(screen.getByRole("button", { name: "HSK level: HSK 1" }));
   fireEvent.click(screen.getByRole("button", { name: "HSK 2" }));
   await vi.waitFor(() => {
     expect(screen.getByText("Taking the subway")).toBeInTheDocument();
   });
   expect(location.search).toBe("");
+  expect(history.length).toBe(entries);
+  // The new level's recordings are fetched ahead too.
+  expect(prefetched).toHaveBeenLastCalledWith(recordingsOf(clipsOfLevel(2)));
   await vi.waitFor(() => {
     expect(shell.server.profiles.get(shell.me)?.hsk_level).toBe(2);
   });
@@ -185,6 +227,16 @@ test("a locked level says how to open it", async () => {
     fireEvent.click(screen.getByRole("button", { name: "HSK 2 · Locked" }));
   });
   expect(screen.getByRole("alert")).toHaveTextContent(/mock/);
+  // Said until the level changes.
+  Object.assign(shell.server.profiles.get(shell.me) ?? {}, {
+    highest_unlocked_level: 2,
+  });
+  shell.restart();
+  await vi.waitFor(() => {
+    fireEvent.click(screen.getByRole("button", { name: /^HSK level/ }));
+    fireEvent.click(screen.getByRole("button", { name: "HSK 2" }));
+  });
+  expect(screen.queryByRole("alert")).toBeNull();
 });
 
 test("Back leads Home", async () => {
