@@ -20,7 +20,7 @@ const good = (path: string) =>
 
 // The worker, with the stores named at the start and what the server says.
 function worker(
-  { server = good, names = [] as string[] } = {},
+  { server = good, names = [] as string[], full = false } = {},
   { asked = [] as string[], matched = [] as unknown[] } = {},
 ) {
   const stores = new Map(names.map((name) => [name, new Set<string>()]));
@@ -28,7 +28,10 @@ function worker(
     const held = stores.get(name) ?? new Set<string>();
     stores.set(name, held);
     return Promise.resolve({
-      put: (path: string) => Promise.resolve(void held.add(path)),
+      put: (path: string) =>
+        full
+          ? Promise.reject(new DOMException("", "QuotaExceededError"))
+          : Promise.resolve(void held.add(path)),
       match: () => Promise.resolve(undefined),
       keys: () => Promise.resolve([...held]),
     });
@@ -42,6 +45,7 @@ function worker(
     {
       URL,
       Response,
+      TransformStream,
       AbortSignal,
       crypto: { randomUUID: () => "new" },
       fetch: (path: string, options?: { cache: string }) => {
@@ -78,7 +82,8 @@ function worker(
     };
     listeners[type]?.({ ...event, waitUntil: hold, respondWith: hold });
     const answered = held.length > 0;
-    await held[0];
+    // The answer, and what is asked to be waited for after it.
+    for (const promise of held) await promise;
     return answered;
   };
   // The answer to the last event.
@@ -290,3 +295,186 @@ test.each([
     expect([...(stores.get("images-i1") ?? [])]).toEqual(held);
   },
 );
+
+// A file that arrives in two halves, the second when the test says.
+function inHalves(length = "10") {
+  let finish = (): void => undefined;
+  const body = new ReadableStream({
+    start(controller) {
+      controller.enqueue(new TextEncoder().encode("01234"));
+      finish = () => {
+        controller.enqueue(new TextEncoder().encode("56789"));
+        controller.close();
+      };
+    },
+  });
+  const headers: Record<string, string> = { "content-type": "audio/mp4" };
+  if (length) headers["content-length"] = length;
+  return {
+    server: () => new Response(body, { headers }),
+    finish: () => {
+      finish();
+    },
+  };
+}
+
+// docs/contracts/app.md, Recorded audio: the first sound does not wait for the
+// whole file.
+test.each([
+  [null, 200, null, "0123456789"],
+  ["bytes=0-", 206, "bytes 0-9/10", "0123456789"],
+  ["bytes=3-6", 206, "bytes 3-6/10", "3456"],
+  ["bytes=-2", 206, "bytes 8-9/10", "89"],
+])(
+  "a clip asked with %s is answered while it arrives",
+  async (range, status, contentRange, text) => {
+    const { server, finish } = inHalves();
+    const asked: string[] = [];
+    const { send, answer, stores } = worker({ server }, { asked });
+    const request = clip(`${ORIGIN}/audio/r11/a.mp4`, range);
+    const sent = send("fetch", { request });
+    // The answer comes with half of the file still to arrive.
+    const response = await vi.waitFor(async () => {
+      const found = await answer();
+      return found;
+    });
+    expect(response.status).toBe(status);
+    expect(response.headers.get("content-range")).toBe(contentRange);
+    expect(response.headers.get("content-length")).toBe(String(text.length));
+    expect(response.headers.get("accept-ranges")).toBe("bytes");
+    expect(stores.get("clips-c1")?.size ?? 0).toBe(0);
+    finish();
+    await sent;
+    expect(await response.text()).toBe(text);
+    expect([...(stores.get("clips-c1") ?? [])]).toEqual(["/audio/r11/a.mp4"]);
+    expect(asked).toHaveLength(1);
+  },
+);
+
+test("those who ask while a clip arrives share its one download", async () => {
+  const { server, finish } = inHalves();
+  const asked: string[] = [];
+  const { send, answer } = worker({ server }, { asked });
+  const ask = async (range: string) => {
+    const request = clip(`${ORIGIN}/audio/r11/a.mp4`, range);
+    const sent = send("fetch", { request });
+    const answered = answer();
+    return { sent, response: await answered };
+  };
+  // As Safari does: two bytes first, then the rest.
+  const first = await ask("bytes=0-1");
+  const second = await ask("bytes=0-9");
+  // The first part is all there, so it ends before the rest of the file.
+  expect(await first.response.text()).toBe("01");
+  finish();
+  await Promise.all([first.sent, second.sent]);
+  expect(await second.response.text()).toBe("0123456789");
+  expect(asked).toHaveLength(1);
+});
+
+test("a clip of unknown size is given when it is all there", async () => {
+  const { server, finish } = inHalves("");
+  const { send, answer } = worker({ server });
+  const request = clip(`${ORIGIN}/audio/r11/a.mp4`, "bytes=4-");
+  const sent = send("fetch", { request });
+  finish();
+  await sent;
+  const response = await answer();
+  expect(response.headers.get("content-range")).toBe("bytes 4-9/10");
+  expect(await response.text()).toBe("456789");
+});
+
+test("a part past the end of an arriving clip is refused", async () => {
+  const { server, finish } = inHalves();
+  const { send, answer } = worker({ server });
+  const request = clip(`${ORIGIN}/audio/r11/a.mp4`, "bytes=10-");
+  const sent = send("fetch", { request });
+  finish();
+  await sent;
+  expect((await answer()).status).toBe(416);
+});
+
+test("a clip cut short is not kept, and is asked for again", async () => {
+  const asked: string[] = [];
+  const cut = () =>
+    new Response(
+      new ReadableStream({
+        start(controller) {
+          controller.error(new TypeError("cut"));
+        },
+      }),
+      { headers: { "content-type": "audio/mp4", "content-length": "10" } },
+    );
+  const { send, stores } = worker({ server: cut }, { asked });
+  const request = clip(`${ORIGIN}/audio/r11/a.mp4`);
+  await send("fetch", { request }).catch(() => undefined);
+  await send("fetch", { request }).catch(() => undefined);
+  expect(stores.get("clips-c1")?.size ?? 0).toBe(0);
+  expect(asked).toHaveLength(2);
+});
+
+// A part cut out of these would be answered as a clip.
+test.each([
+  ["a file that is not there", "audio/mp4", 404],
+  ["the app's page", "text/html", 200],
+  ["a part only", "audio/mp4", 206],
+])("%s is passed on as it is, and not kept", async (_, type, status) => {
+  const server = () => served(type, "0123456789", status);
+  const { send, answer, stores } = worker({ server });
+  const request = clip(`${ORIGIN}/audio/r11/a.mp4`, "bytes=4-");
+  await send("fetch", { request });
+  const response = await answer();
+  expect(response.status).toBe(status);
+  expect(response.headers.get("content-range")).toBeNull();
+  expect(await response.text()).toBe("0123456789");
+  expect(stores.get("clips-c1")?.size ?? 0).toBe(0);
+});
+
+// The length said is the compressed one, not that of the bytes passed on.
+test("a compressed clip is given when it is all there", async () => {
+  const headers = {
+    "content-type": "audio/mp4",
+    "content-encoding": "gzip",
+    "content-length": "4",
+  };
+  const server = () => new Response("0123456789", { headers });
+  const { send, answer } = worker({ server });
+  const request = clip(`${ORIGIN}/audio/r11/a.mp4`, "bytes=6-");
+  await send("fetch", { request });
+  const response = await answer();
+  expect(response.headers.get("content-range")).toBe("bytes 6-9/10");
+  expect(await response.text()).toBe("6789");
+});
+
+test("the worker is held until an arriving clip is kept", async () => {
+  const { server, finish } = inHalves();
+  const { send, answer } = worker({ server });
+  const request = clip(`${ORIGIN}/audio/r11/a.mp4`);
+  let over = false;
+  const sent = send("fetch", { request }).then(() => (over = true));
+  await answer();
+  await new Promise((resolve) => setTimeout(resolve));
+  expect(over).toBe(false);
+  finish();
+  await sent;
+});
+
+test("a part past the end is refused before the rest has arrived", async () => {
+  const { server, finish } = inHalves();
+  const { send, answer } = worker({ server });
+  const request = clip(`${ORIGIN}/audio/r11/a.mp4`, "bytes=10-");
+  const sent = send("fetch", { request });
+  const response = await answer();
+  expect(response.status).toBe(416);
+  expect(await response.text()).toBe("");
+  finish();
+  await sent;
+});
+
+test("with no room to keep it, a clip is still given", async () => {
+  const server = () => served("audio/mp4", "0123456789");
+  const { send, answer } = worker({ server, full: true });
+  const request = clip(`${ORIGIN}/audio/r11/a.mp4`);
+  await send("fetch", { request });
+  expect(await (await answer()).text()).toBe("0123456789");
+});
