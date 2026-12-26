@@ -1,6 +1,6 @@
 // The Test Me hub: docs/test-me.md §1, §4.1 and §10.
 
-import { fireEvent, screen, within } from "@testing-library/react";
+import { act, fireEvent, screen, within } from "@testing-library/react";
 import { expect, test, vi } from "vitest";
 import { onboarded } from "../../data/test-shell";
 import { skillLabel } from "./picks";
@@ -95,17 +95,32 @@ test("a locked level says how to unlock it", async () => {
 });
 
 test.each([
-  ["HSK Mock", "mock"],
-  ["HSK Speaking", "speaking"],
-])("the %s tab is coming later, with nothing to tap", async (name, tab) => {
-  await open(1);
-  fireEvent.click(await screen.findByRole("tab", { name }));
-  expect(location.search).toBe(`?tab=${tab}`);
-  const panel = screen.getByRole("tabpanel");
-  expect(panel).toHaveTextContent("Coming later");
-  expect(within(panel).queryByRole("button")).toBeNull();
-  expect(within(panel).queryByRole("link")).toBeNull();
-});
+  [1, "HSK Mock", "mock", "Coming later"],
+  [3, "HSK Speaking", "speaking", "Coming later"],
+  [
+    1,
+    "HSK Speaking",
+    "speaking",
+    "There is no speaking test at HSK 1 and 2. See HSK Mock.",
+  ],
+  [
+    2,
+    "HSK Speaking",
+    "speaking",
+    "There is no speaking test at HSK 1 and 2. See HSK Mock.",
+  ],
+])(
+  "at HSK %i the %s tab says so, with nothing to tap",
+  async (level, name, tab, text) => {
+    await open(level);
+    fireEvent.click(await screen.findByRole("tab", { name }));
+    expect(location.search).toBe(`?tab=${tab}`);
+    const panel = screen.getByRole("tabpanel");
+    expect(panel).toHaveTextContent(text);
+    expect(within(panel).queryByRole("button")).toBeNull();
+    expect(within(panel).queryByRole("link")).toBeNull();
+  },
+);
 
 test("there are no cards before a quiz and without missed items", async () => {
   await open(1);
@@ -211,4 +226,125 @@ test("with fewer questions than asked, it says how many there are", async () => 
     await screen.findByText("There are only 3 questions for these skills."),
   ).toBeInTheDocument();
   expect(await button("Start 3-question HSK 1 quiz")).toBeInTheDocument();
+});
+
+test("two ticks before the screen is drawn again both count", async () => {
+  await open(1);
+  const listening = await button(/Listening/);
+  const sentences = await button(/Sentences/);
+  const five = await button("5");
+  act(() => {
+    listening.click();
+    sentences.click();
+    five.click();
+  });
+  expect(await pressed("Skills")).toEqual([
+    "Reading & Vocab",
+    "Pinyin & Tones",
+  ]);
+  expect(await pressed("Number of questions")).toEqual(["5"]);
+});
+
+test("Start takes the picks of the same moment", async () => {
+  await open(1);
+  const five = await button("5");
+  const listening = await button(/Listening/);
+  const start = await button(/^Start/);
+  act(() => {
+    five.click();
+    listening.click();
+    start.click();
+  });
+  const asked = new URLSearchParams(location.search);
+  expect(asked.get("n")).toBe("5");
+  expect(asked.get("skills")).toBe("reading,pinyin,grammar");
+});
+
+test("the count of ticked skills stands beside them", async () => {
+  await open(1);
+  expect(await screen.findByText("All 4 selected")).toBeInTheDocument();
+  await click(/Listening/);
+  expect(screen.getByText("3 of 4 selected")).toBeInTheDocument();
+});
+
+test("the last quiz shown is the picked level's", async () => {
+  shell.server.results(shell.me).set("b", { ...result("b", 3, 3), level: 2 });
+  shell.server.results(shell.me).set("a", {
+    ...result("a", 1, 3),
+    created_at: "2026-02-01T00:00:00+00:00",
+  });
+  await open(1);
+  const link = await screen.findByRole("link", { name: /Last HSK 1 quiz/ });
+  expect(link).toHaveTextContent("1 of 3 right");
+});
+
+test.each([
+  // At or above HSK 1's pass mark, 60%, and below it.
+  [2, "#E3F4EB"],
+  [1, "#FFF0E6"],
+])("a score of %i in 3 has its colour", async (right, colour) => {
+  shell.server.results(shell.me).set("a", result("a", right, 3));
+  await open(1);
+  const score = await screen.findByText(/%$/);
+  expect(score.style.getPropertyValue("--tone-background")).toBe(colour);
+});
+
+test("the retest card opens the level's retest", async () => {
+  shell.server.retests(shell.me).set("hsk1-qq-order-mother", {
+    item_id: "hsk1-qq-order-mother",
+    level: 1,
+    added_at: "2026-03-01T00:00:00+00:00",
+  });
+  await open(1);
+  expect(
+    await screen.findByRole("link", { name: /Retest missed/ }),
+  ).toHaveAttribute("href", "/test/retest?level=1");
+});
+
+test("only the ticked skills' questions are counted", async () => {
+  const file = await quizOfLevel(1);
+  const of = (skill: string, n: number) =>
+    (file?.items ?? []).filter((item) => item.skill === skill).slice(0, n);
+  vi.spyOn(files, "quizOfLevel").mockResolvedValue({
+    stimuli: [],
+    items: [...of("reading", 1), ...of("pinyin", 12)],
+  });
+  await open(1, "/test?skills=reading");
+  expect(
+    await screen.findByText("There is only 1 question for these skills."),
+  ).toBeInTheDocument();
+  expect(await button("Start 1-question HSK 1 quiz")).toBeInTheDocument();
+  // As many as asked: nothing to say.
+  await click(/Reading/);
+  await click(/Pinyin/);
+  await click(/Reading/);
+  expect(await button("Start 10-question HSK 1 quiz")).toBeInTheDocument();
+  expect(screen.queryByText(/only/)).toBeNull();
+});
+
+test("exactly as many questions as asked need no words", async () => {
+  const file = await quizOfLevel(1);
+  vi.spyOn(files, "quizOfLevel").mockResolvedValue({
+    stimuli: [],
+    items: (file?.items ?? []).slice(0, 5),
+  });
+  await open(1, "/test?n=5");
+  await button("Start 5-question HSK 1 quiz");
+  expect(screen.queryByText(/only/)).toBeNull();
+});
+
+test("a new level clears what was said about a locked one", async () => {
+  await open(2);
+  shell.server.profiles.set(shell.me, {
+    ...onboarded(),
+    hsk_level: 2,
+    highest_unlocked_level: 2,
+  });
+  shell.restart();
+  await click("HSK level: HSK 2");
+  await click(/HSK 3.*Locked/);
+  expect(await screen.findByText(/to unlock HSK 3/)).toBeInTheDocument();
+  await click("HSK level: HSK 2");
+  await click("HSK 1");
+  expect(screen.queryByText(/to unlock HSK 3/)).toBeNull();
 });

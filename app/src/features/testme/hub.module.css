@@ -32,8 +32,12 @@ section.card {
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 100%;
+  /* On one line: with larger text it grows past its tile, evenly. */
+  min-width: 100%;
+  width: max-content;
   height: 100%;
+  padding: 0 3px;
+  white-space: nowrap;
   border-radius: inherit;
   background: var(--tone-background);
   color: var(--tone-text);
@@ -74,6 +78,14 @@ section.card {
   display: flex;
   flex-direction: column;
   gap: 7px;
+}
+
+.label {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 4px 8px;
 }
 
 .group h3 {
