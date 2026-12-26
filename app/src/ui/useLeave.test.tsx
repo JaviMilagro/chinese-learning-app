@@ -39,8 +39,8 @@ test("out of a session: back to where the learner was", async () => {
 
 test("one the app was opened in gives its place to the fallback", () => {
   open("/session");
-  const screens = window.history.length;
   leave();
   expect(window.location.pathname).toBe("/stories");
-  expect(window.history.length).toBe(screens);
+  // The router's count: a screen added after this one would make it 1.
+  expect(window.history.state).toMatchObject({ idx: 0 });
 });
