@@ -230,10 +230,12 @@ test("comparing shows both sentences, and editing goes back", async () => {
   expect(screen.getByText(task.modelSentence.english)).toBeVisible();
   expect(screen.getByText(/does not check your grammar yet/)).toBeVisible();
   expect(screen.getByRole("heading", { name: "Your sentence" })).toHaveFocus();
+  expect(screen.queryByRole("list", { name: "Checks" })).toBeNull();
   // As a browser leaves the caret of a box it has just made.
   const select = vi.spyOn(HTMLTextAreaElement.prototype, "setSelectionRange");
   click("Edit my sentence");
   expect(box()).toHaveValue("我好");
+  expect(screen.getByRole("list", { name: "Checks" })).toBeVisible();
   expect(box()).toHaveFocus();
   expect(select).toHaveBeenCalledWith(2, 2);
   select.mockRestore();

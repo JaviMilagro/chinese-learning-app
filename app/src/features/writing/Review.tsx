@@ -138,8 +138,8 @@ function Lists({ level }: { level: number }) {
       ) : (
         <>
           <p className={styles.intro}>
-            Characters rated Again or Hard return here until you recall them
-            cleanly.
+            Characters you missed return here until you write them cleanly from
+            memory.
           </p>
           {rows(missed)}
         </>
