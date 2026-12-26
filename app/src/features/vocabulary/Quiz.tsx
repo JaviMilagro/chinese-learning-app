@@ -24,6 +24,7 @@ import { SectionBackground } from "../../ui/SectionBackground";
 import { FEWEST, makeRound, pulledForward, type Question } from "./quizRound";
 import styles from "./quiz.module.css";
 import { QuizResults } from "./QuizResults";
+import shared from "./vocabulary.module.css";
 import { useLeave } from "./useLeave";
 import { useLoaded } from "./useCards";
 import { wordLength } from "./wordLength";
@@ -161,6 +162,7 @@ function Round({
             <button
               key={id}
               type="button"
+              className={shared.pressable}
               aria-label={name}
               aria-pressed={chosen === id}
               onClick={() => {

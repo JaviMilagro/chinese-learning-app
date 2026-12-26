@@ -174,8 +174,8 @@ test("each row says where it is from, and a level above stands out", async () =>
   const [first, second, third] = screen.getAllByRole("listitem");
   const badge = (row: HTMLElement | undefined, label: string) =>
     within(row as HTMLElement).getByText(label);
-  badge(first, "Talk To Me");
-  badge(third, "Test Me");
+  badge(first, "From Talk To Me");
+  badge(third, "From Test Me");
   expect(badge(first, "HSK 3").getAttribute("style")).toContain("--tone");
   expect(badge(second, "HSK 1").getAttribute("style")).toBeNull();
 });
