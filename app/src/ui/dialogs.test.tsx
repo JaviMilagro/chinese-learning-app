@@ -1,7 +1,13 @@
 // Sheet, ConfirmDialog, Toast and Disclosure (docs/code-standards.md §1). What
 // only a browser does with a dialog is in e2e/.
 
-import { act, fireEvent, render, screen } from "@testing-library/react";
+import {
+  act,
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+} from "@testing-library/react";
 import { StrictMode, useState } from "react";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import { ConfirmDialog } from "./ConfirmDialog";
@@ -17,6 +23,11 @@ beforeEach(() => {
   standInForDialog();
 });
 afterEach(() => {
+  // What a closed sheet listens for ends with the test.
+  cleanup();
+  act(() => {
+    vi.runOnlyPendingTimers();
+  });
   vi.useRealTimers();
 });
 
@@ -482,4 +493,34 @@ test("a sheet stays while a confirm inside it is busy", () => {
   expect(closed).not.toHaveBeenCalled();
   expect(sheet.open).toBe(true);
   expect(document.activeElement).toBe(screen.getByText("Working…"));
+});
+
+// The sheet closes under the first tap of a double tap: the second would press
+// what was beneath it.
+test("the second click of a double tap on a closing sheet is not heard", () => {
+  const pressed = vi.fn();
+  const view = (open: boolean) => (
+    <>
+      <button type="button" onClick={pressed}>
+        Under
+      </button>
+      {open && (
+        <Sheet title="Topics" onClose={() => undefined}>
+          Words
+        </Sheet>
+      )}
+    </>
+  );
+  const { rerender } = render(view(true));
+  rerender(view(false));
+  const under = screen.getByRole("button", { name: "Under" });
+  fireEvent.click(under, { detail: 2 });
+  expect(pressed).not.toHaveBeenCalled();
+  fireEvent.click(under, { detail: 1 });
+  expect(pressed).toHaveBeenCalledTimes(1);
+  act(() => {
+    vi.runAllTimers();
+  });
+  fireEvent.click(under, { detail: 2 });
+  expect(pressed).toHaveBeenCalledTimes(2);
 });

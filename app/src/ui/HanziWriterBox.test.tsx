@@ -54,11 +54,14 @@ async function open(mode: WriterMode, char = "人") {
     onMistake: vi.fn(),
     onComplete: vi.fn(),
   };
+  // Waited for by itself: the first load of the strokes' file can take longer
+  // than the drawing is polled for, on a busy computer.
+  const data = await load(char);
   const view = render(<Box char={char} mode={mode} {...events} />);
   await vi.waitFor(() => {
     expect(drawing()).not.toBeNull();
   });
-  return { ...view, ...events, data: await load(char) };
+  return { ...view, ...events, data };
 }
 
 const drawing = () => screen.queryByRole("img")?.querySelector("svg") ?? null;

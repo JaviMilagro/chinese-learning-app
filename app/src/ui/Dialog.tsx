@@ -8,7 +8,7 @@ import {
 } from "react";
 import styles from "./Dialog.module.css";
 import { focusScreenHeading } from "./focus";
-import { useSettled } from "./press";
+import { swallowSecondClick, useSettled } from "./press";
 
 // The browser's own modal dialog, over a scrim: nothing behind it can be
 // reached, and Escape asks to close it. It is open for as long as it is shown,
@@ -47,6 +47,7 @@ export function Dialog({
     const opener = document.activeElement;
     element?.showModal();
     return () => {
+      if (look === "sheet") swallowSecondClick();
       element?.close();
       if (opener instanceof HTMLElement) opener.focus();
       // Once the screen has settled: the opener may have gone with the change.
@@ -54,7 +55,7 @@ export function Dialog({
         if (document.activeElement === document.body) focusScreenHeading();
       });
     };
-  }, []);
+  }, [look]);
 
   useEffect(() => {
     const element = dialog.current;
