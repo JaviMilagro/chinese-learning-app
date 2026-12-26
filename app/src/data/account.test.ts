@@ -1,18 +1,20 @@
 // Signing in and out, and onboarding, at the data layer: docs/account.md and
 // docs/contracts/app.md.
 
-import { act } from "@testing-library/react";
+import { act, renderHook } from "@testing-library/react";
 import { expect, test, vi } from "vitest";
 import { onboarded, stored, setUpShell } from "./test-shell";
 import {
   codeFailed,
   completeOnboarding,
   countUnsaved,
+  saveName,
   sendSignInLink,
   signInProblem,
   signInWithGoogle,
   signOut,
   TIMEOUT_MS,
+  useAuthUser,
 } from "./account";
 import { signIn } from "./fake-supabase";
 import { setLevel } from "./functions";
@@ -38,6 +40,12 @@ const held = () => {
   return { promise, release };
 };
 
+// Whose session each write carried.
+const writers = () =>
+  shell.server.calls
+    .filter((call) => call.method !== "GET")
+    .map((call) => call.as);
+
 // docs/account.md §3.2 and §3.3.
 test("onboarding stores the name and level, as the learner", async () => {
   await act(() => signIn(shell.client, shell.me));
@@ -47,8 +55,7 @@ test("onboarding stores the name and level, as the learner", async () => {
     highest_unlocked_level: 2,
   });
   // docs/contracts/app.md: a write is only sent with its learner's session.
-  const writes = shell.server.calls.filter((call) => call.method !== "GET");
-  expect(writes.map((call) => call.as)).toEqual([shell.me, shell.me, shell.me]);
+  expect(writers()).toEqual([shell.me, shell.me, shell.me]);
 });
 
 // docs/contracts/app.md: also when somebody else signs in half way.
@@ -345,4 +352,63 @@ test.each([
   ["#access_token=x", null],
 ])("the address %s", (tail, problem) => {
   expect(signInProblem(`https://app.test/sign-in${tail}`)).toBe(problem);
+});
+
+// docs/account.md §3.2: given_name, else the first word of full_name, else none.
+test.each([
+  [{ given_name: " Ana María ", full_name: "Somebody Else" }, "Ana María"],
+  [{ full_name: "  Ana  García " }, "Ana"],
+  [{ given_name: "  ", full_name: "王小明" }, "王小明"],
+  [{ given_name: 7, full_name: null }, ""],
+  [{}, ""],
+])("the first name suggested from %j", async (metadata, givenName) => {
+  shell.server.metadata.set(shell.me, metadata);
+  await act(() => signIn(shell.client, shell.me));
+  const { result } = renderHook(useAuthUser);
+  expect(result.current.givenName).toBe(givenName);
+});
+
+// docs/account.md §3.4: how they signed in this time.
+test.each([
+  ["oauth", "google"],
+  ["magiclink", "email"],
+] as const)("a session that began by %s is %s", async (method, expected) => {
+  await act(() => signIn(shell.client, shell.me, method));
+  const { result } = renderHook(useAuthUser);
+  expect(result.current.method).toBe(expected);
+});
+
+test("a token that cannot be read is not taken for Google's", () => {
+  localStorage.setItem(SESSION_KEY, JSON.stringify({ access_token: "x.?.y" }));
+  const { result } = renderHook(useAuthUser);
+  expect(result.current).toEqual({ givenName: "", method: "email" });
+});
+
+// docs/account.md §3.2 and §3.4: the profile row is created, then renamed.
+test("saving the name creates the profile, then renames it", async () => {
+  await act(() => signIn(shell.client, shell.me));
+  await act(() => saveName("Ana"));
+  await act(() => saveName("Bea"));
+  expect(shell.server.profiles.get(shell.me)).toEqual({
+    display_name: "Bea",
+    hsk_level: null,
+    highest_unlocked_level: null,
+    onboarded: false,
+  });
+  await vi.waitFor(() => {
+    expect(currentView().profile?.name).toBe("Bea");
+  });
+  expect(writers()).toEqual([shell.me, shell.me, shell.me]);
+});
+
+test("a name that cannot be saved is said so, and not queued", async () => {
+  await signedIn();
+  shell.server.state.down = true;
+  await expect(saveName("Bea")).rejects.toThrow();
+  expect(await countUnsaved()).toBe(0);
+  expect(shell.server.profiles.get(shell.me)?.display_name).toBe("Ana");
+});
+
+test("saving a name needs somebody signed in", async () => {
+  await expect(saveName("Ana")).rejects.toThrow("nobody is signed in");
 });

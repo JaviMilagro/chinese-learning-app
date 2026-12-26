@@ -115,7 +115,7 @@ export function storedSession() {
   try {
     return JSON.parse(localStorage.getItem(SESSION_KEY) ?? "null") as {
       access_token?: string;
-      user?: { id?: string };
+      user?: { id?: string; user_metadata?: Record<string, unknown> };
     } | null;
   } catch {
     return null;

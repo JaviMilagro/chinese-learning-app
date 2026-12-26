@@ -17,10 +17,15 @@ import { SESSION_KEY, type Client } from "./supabase";
 const encode = (value: object) =>
   Buffer.from(JSON.stringify(value)).toString("base64url");
 
-const tokenOf = (userId: string) =>
+// `method`: how the session began, as Supabase writes it in the token.
+const tokenOf = (userId: string, method = "magiclink") =>
   [
     encode({ alg: "HS256", typ: "JWT" }),
-    encode({ sub: userId, exp: Math.floor(Date.now() / 1000) + 3600 }),
+    encode({
+      sub: userId,
+      exp: Math.floor(Date.now() / 1000) + 3600,
+      amr: [{ method }],
+    }),
     "c2lnbmF0dXJl",
   ].join(".");
 
@@ -55,9 +60,13 @@ export function expireSession(userId: string) {
   );
 }
 
-export async function signIn(client: Client, userId: string) {
+export async function signIn(
+  client: Client,
+  userId: string,
+  method?: "oauth" | "magiclink",
+) {
   const { error } = await client.auth.setSession({
-    access_token: tokenOf(userId),
+    access_token: tokenOf(userId, method),
     refresh_token: "refresh",
   });
   if (error) throw new Error(error.message);
@@ -74,6 +83,8 @@ interface Call {
 export function fakeSupabase() {
   const profiles = new Map<string, ProfileRow>();
   const items = new Map<string, Map<string, ReviewRow>>();
+  // What the provider told sign-in about a user (user_metadata).
+  const metadata = new Map<string, Record<string, unknown>>();
   const calls: Call[] = [];
   // Sign-in links asked for, with the address each brings the learner back to.
   const emails: {
@@ -356,7 +367,11 @@ export function fakeSupabase() {
       return new Response(null, { status: 204 });
     }
     if (url.pathname === "/auth/v1/user")
-      return Response.json({ id: userId, aud: "authenticated" });
+      return Response.json({
+        id: userId,
+        aud: "authenticated",
+        user_metadata: metadata.get(userId) ?? {},
+      });
     const text = await request.text();
     const body = JSON.parse(text || "null") as Record<string, unknown>;
     calls.push({
@@ -385,5 +400,14 @@ export function fakeSupabase() {
     answer(new Request(input, init)),
   );
 
-  return { profiles, items: itemsOf, calls, emails, ended, scopes, state };
+  return {
+    profiles,
+    items: itemsOf,
+    metadata,
+    calls,
+    emails,
+    ended,
+    scopes,
+    state,
+  };
 }

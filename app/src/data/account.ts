@@ -1,7 +1,7 @@
 // Signing in and out, and what the server refused. Features call these and
 // never Supabase itself.
 
-import { useMemo, useSyncExternalStore } from "react";
+import { useMemo, useState, useSyncExternalStore } from "react";
 import {
   currentClient,
   currentLearner,
@@ -59,6 +59,89 @@ export async function sendSignInLink(
   }
 }
 
+const text = (value: unknown) =>
+  typeof value === "string" ? value.trim() : "";
+
+// How the session began (its token's `amr`), which app_metadata.provider does
+// not tell: that names the account's first provider, and stays "google" when
+// the learner of a linked account comes by email link.
+function byGoogle(token = "") {
+  try {
+    const payload = token.split(".")[1] ?? "";
+    const { amr } = JSON.parse(
+      atob(payload.replaceAll("-", "+").replaceAll("_", "/")),
+    ) as { amr?: { method: string }[] };
+    return amr?.some(({ method }) => method === "oauth") ?? false;
+  } catch {
+    return false;
+  }
+}
+
+function authUser() {
+  const session = storedSession();
+  const { given_name, full_name } = session?.user?.user_metadata ?? {};
+  return {
+    // Supabase's Google sign-in gives the full name only; an email link none.
+    givenName: text(given_name) || (text(full_name).split(/\s+/)[0] ?? ""),
+    method: byGoogle(session?.access_token)
+      ? ("google" as const)
+      : ("email" as const),
+  };
+}
+
+// The signed-in user as sign-in knows them, also offline (docs/account.md §3.2
+// and §3.4): a first name to suggest, or "", and how they signed in this time.
+export function useAuthUser() {
+  const [user] = useState(authUser);
+  return user;
+}
+
+// What a write to the learner's own rows needs, for the writes that are not
+// queued.
+async function connected() {
+  const client = currentClient();
+  const userId = currentUserId();
+  const learner = await currentLearner();
+  const token = userId === null ? null : await tokenFor(client, userId);
+  if (userId === null || token === null) throw new Error("nobody is signed in");
+  return { client, userId, learner, as: bearer(token) };
+}
+
+const limit = () => AbortSignal.timeout(TIMEOUT_MS);
+
+// Creates the profile row, or renames it: the client may write nothing else.
+async function writeName(
+  { client, userId, as }: Awaited<ReturnType<typeof connected>>,
+  name: string,
+) {
+  const renamed = await client
+    .from("profiles")
+    .update({ display_name: name })
+    .eq("id", userId)
+    .select("id")
+    .setHeader(...as)
+    .abortSignal(limit())
+    .throwOnError();
+  if (renamed.data.length > 0) return;
+  const created = await client
+    .from("profiles")
+    .insert({ id: userId, display_name: name })
+    .select("id")
+    .setHeader(...as)
+    .abortSignal(limit())
+    .throwOnError();
+  if (created.data.length !== 1) throw new Error("the name was not stored");
+}
+
+// Stores a name that `validateDisplayName` (lib/profile) gave. It needs a
+// connection and is not queued; it throws when the name was not stored, and is
+// safe to try again.
+export async function saveName(name: string): Promise<void> {
+  const to = await connected();
+  await writeName(to, name);
+  await to.learner.reread();
+}
+
 // Stores the name and the first level (supabase/migrations/0001_init.sql). It needs a
 // connection and is not queued: nothing else can be written before it. Safe to
 // try again after a failure at any step.
@@ -66,18 +149,13 @@ export async function completeOnboarding(
   name: string,
   level: number,
 ): Promise<void> {
-  const client = currentClient();
-  const userId = currentUserId();
-  const learner = await currentLearner();
-  const token = userId === null ? null : await tokenFor(client, userId);
-  if (token === null) throw new Error("nobody is signed in");
-  const as = bearer(token);
-  const limit = () => AbortSignal.timeout(TIMEOUT_MS);
-  const profiles = () => client.from("profiles");
+  const to = await connected();
+  const { client, userId, learner, as } = to;
 
   // A screen left open may not know that it was done on another device. The
   // name stored then is not to be overwritten.
-  const stored = await profiles()
+  const stored = await client
+    .from("profiles")
     .select("onboarded")
     .eq("id", userId)
     .setHeader(...as)
@@ -90,22 +168,7 @@ export async function completeOnboarding(
     return;
   }
 
-  const renamed = await profiles()
-    .update({ display_name: name })
-    .eq("id", userId)
-    .select("id")
-    .setHeader(...as)
-    .abortSignal(limit())
-    .throwOnError();
-  if (renamed.data.length === 0) {
-    const created = await profiles()
-      .insert({ id: userId, display_name: name })
-      .select("id")
-      .setHeader(...as)
-      .abortSignal(limit())
-      .throwOnError();
-    if (created.data.length !== 1) throw new Error("the name was not stored");
-  }
+  await writeName(to, name);
   const { error } = await client
     .rpc("complete_onboarding", { p_level: level })
     .setHeader(...as)
