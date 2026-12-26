@@ -80,11 +80,11 @@ app/                         React PWA (Vite, TypeScript)
                              screens, hooks and routes.tsx of one section only
     data/                    Supabase and backend calls, offline outbox (docs/contracts/app.md)
     routes.tsx               joins the routes each feature exports
-  public/strokes/            copied from data/strokes at build time (git-ignored)
+  public/strokes/            planned: copied from data/strokes at build time (git-ignored)
 server/                      FastAPI
   app/
     main.py  settings.py     settings read from env; keys never reach the client
-    routers/                 account.py, writing.py, mock.py, talk.py, speaking.py
+    routers/                 planned: account.py, writing.py, mock.py, talk.py, speaking.py
     services/                ElevenLabs, LLM and agent calls
     schemas/                 Pydantic models
   tests/
@@ -115,6 +115,7 @@ Imports point one way:
 - **ESLint:** `typescript-eslint` strict-type-checked, `react-hooks` (exhaustive-deps as an error), `jsx-a11y` (with `control-has-associated-label`; lint does not check inputs, text areas, selects, or buttons and links whose content is a component or an expression, so component tests find each of these by its accessible name), `react/button-has-type`, `import/no-cycle`, and `import/no-restricted-paths` to enforce the import directions in §2.
 - **Prettier:** default config, checked in CI.
 - **Tests:** Vitest with React Testing Library. Every `lib/` module has 100% line, function, statement and branch coverage, so a module without a test fails.
+- **Browser tests:** Playwright, in `app/e2e/`, run with `npm run e2e`: the installed Edge on this computer, Chromium in CI. `E2E_PORT` picks another port when 5199 is taken.
 - **`knip`:** fails on unused files, exports and dependencies. Reason for adding it: dead code is the most common problem in the prototypes.
 - **`jscpd`:** fails on duplicated blocks over a small threshold. Reason for adding it: "no copy in a second place" has to be checkable.
 
@@ -138,7 +139,7 @@ Imports point one way:
 
 | Job | Steps |
 |---|---|
-| `web` | `npm ci` → `tsc --noEmit` → `eslint .` → `prettier --check .` → `vitest run --coverage` → `knip` → `jscpd` → `vite build` |
+| `web` | `npm ci` → `types:check` → `typecheck` → `lint` → `format:check` → `test` → `knip` → `jscpd` → `build` → `e2e` |
 | `server` | `ruff check` → `ruff format --check` → `mypy` → `pytest` |
 | `data` | `pytest scripts/tests` → `python scripts/build_hsk.py` → content export and validators → `git status --porcelain data` is empty |
 | `database` | Apply the migrations to an empty Postgres → run the schema test (RLS, unlocks, caps, deletion) |

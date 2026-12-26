@@ -21,8 +21,8 @@ How agents build the real app (`app/`, `server/`, `supabase/`) from the specs an
 | 4 | Vocabulary (pilot) | `features/vocabulary` | 1, 2 and the word export of 3 |
 | 5 | Writing | `features/writing`, stroke canvas, sentence checking | Pilot |
 | 6 | Listening | `features/listening` | Pilot |
-| 7 | Account | `features/account`, account deletion | Pilot |
-| 8 | Quizzes | `features/testme`: hub, Quick Quiz, retest | Pilot |
+| 7 | Account | `features/account`, account deletion. Starts from what App core left there: signing in and out, onboarding, refused changes | Pilot |
+| 8 | Quizzes | `features/testme` (paths under `/test`): hub, Quick Quiz, retest | Pilot |
 | 9 | Mock exam | `features/mock`: exam session, its screens, scoring and AI marking | 5, 6 and 8 |
 | 10 | Talk To Me | `features/talk`: live voice, feedback, transcript deletion | Pilot |
 | 11 | HSK Speaking | `features/speaking` | 8 and 10 |
@@ -48,7 +48,8 @@ The simplicity reviewer (`docs/simplicity.md`) runs once per phase.
 |---|---|
 | The end of phase 2 | A Supabase project, with its keys in the `.env` files Platform prepares. Work that needs no project comes first |
 | Phase 4 content | A budget for recording the mock audio |
-| Phase 5 | An Anthropic API key and an ElevenLabs plan, with a budget for both |
+| The end of phase 4 | An Anthropic API key with a budget, for Writing's sentence checking. The rest of Writing comes first |
+| Phase 5 | An ElevenLabs plan with a budget, and one for the Anthropic key |
 | Release | A Google sign-in client. Until then the app is tested with email links |
 | Release | An email sender of our own. Supabase's built-in one writes only to members of its organization, and its email cannot be changed. The mail filter case in `docs/account.md` needs one too |
 
@@ -79,7 +80,7 @@ One owner per flow that crosses sections. The owner writes its end-to-end test.
 - **App core:** `app/` with the tooling in `docs/code-standards.md` §3, `lib/` with its tests, the components `docs/contracts/app.md` lists for the pilot, the outbox, and sign-in (Google and email link) with a bare screen that Account replaces.
 - **Content:** schemas first, then the word export, because the pilot waits for it. Then characters (48 need a reading), clips, topics and exam formats.
 
-Content still to be made, in the order the sections need it: quiz items; complete mock forms with pictures, audio and the spoken part instructions, none of which are recorded.
+Content still to be made, in the order the sections need it: quiz items; complete mock forms with pictures, audio and the spoken part instructions, none of which are recorded. The gap-fill of word review was left out of the pilot (26 December 2026): four readings kept finding example sentences that take a second word. It comes back only with sentences written for it, each checked to have one right answer.
 
 ## Decisions
 
