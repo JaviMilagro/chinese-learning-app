@@ -328,6 +328,10 @@
   flex-direction: column;
   gap: 10px;
   max-width: 398px;
+  /* On a low screen with large text it scrolls, so that Dismiss is reached. */
+  max-height: calc(100dvh - 16px - env(safe-area-inset-top));
+  overflow-y: auto;
+  overscroll-behavior: contain;
   margin-inline: auto;
   padding: 14px 16px;
   border-radius: var(--radius-card);
@@ -335,6 +339,10 @@
   box-shadow: var(--shadow-float);
   font-size: 13px;
   line-height: 1.5;
+}
+
+.notice > * {
+  flex-shrink: 0;
 }
 
 .notice p {
