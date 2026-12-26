@@ -1,0 +1,125 @@
+/* The launcher's way here: a quiet link between its cards. */
+.link {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: var(--tap);
+  color: var(--accent-text);
+  font-size: 13px;
+  font-weight: 600;
+  text-align: center;
+}
+
+/* The search takes the row, and the buttons go below it when they do not fit. */
+.tools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+/* Large text wraps a long label rather than pushing it off the screen. */
+.tools > button {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.search {
+  flex: 999 1 12em;
+  min-width: 0;
+}
+
+.note {
+  margin: 0;
+  color: var(--secondary-text);
+  font-size: 12.5px;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(5.5em, 100%), 1fr));
+  gap: 8px;
+}
+
+.tile {
+  composes: pressable from "../../ui/shared.module.css";
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  min-width: 0;
+  min-height: 94px;
+  padding: 12px 6px 8px;
+  border: 1.5px solid var(--accent-line);
+  border-radius: var(--radius-medium);
+  background: var(--card);
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+
+.tile[aria-pressed="true"] {
+  border: 2.5px solid var(--action);
+  background: var(--accent-pale);
+}
+
+.char {
+  font-family: var(--font-chinese);
+  font-size: 27px;
+  line-height: 1.1;
+}
+
+.pinyin {
+  color: var(--accent-text);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.meaning {
+  color: var(--secondary-text);
+  font-size: 10.5px;
+}
+
+.dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--tone-text);
+}
+
+.tile .dot {
+  position: absolute;
+  top: 7px;
+  right: 7px;
+}
+
+/* The way on stays in view over a long grid; a low screen has it at the end. */
+.dock {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding-block: 8px;
+}
+
+.dock > button {
+  flex: 1 1 5em;
+}
+
+.dock > button:last-child {
+  flex: 4 1 12em;
+}
+
+@media (min-height: 37.5em) {
+  .dock {
+    position: sticky;
+    z-index: 1;
+    bottom: 0;
+    background: linear-gradient(transparent, var(--gradient-to) 8px);
+  }
+
+  /* A tile reached by keyboard comes to rest above it. */
+  .tile {
+    scroll-margin-bottom: 13rem;
+  }
+}

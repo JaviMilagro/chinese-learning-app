@@ -251,3 +251,28 @@ for (const width of [320, 390]) {
     expect(await fits(page)).toBe(true);
   });
 }
+
+for (const width of [320, 390]) {
+  test(`choose characters at ${String(width)} px with doubled text fits`, async ({
+    context,
+    page,
+  }) => {
+    await signedIn(context);
+    await context.route("https://supabase.test/**/review_items*", (route) =>
+      route.fulfill({ json: [MISSED] }),
+    );
+    await page.setViewportSize({ width, height: 700 });
+    await page.goto("/writing/choose");
+    await page.getByRole("button", { name: "Pick due" }).click();
+    await page.evaluate(() => document.fonts.ready);
+    await doubleText(page);
+    expect(await fits(page)).toBe(true);
+    // The way on stays in view, and Back from the session returns to the picks.
+    const start = page.getByRole("button", { name: "Practise 1 character" });
+    await expect(start).toBeInViewport();
+    await start.click();
+    await expect(page).toHaveURL(/practise/);
+    await page.goBack();
+    await expect(start).toBeVisible();
+  });
+}

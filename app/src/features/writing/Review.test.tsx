@@ -90,6 +90,12 @@ test("another level's characters are not listed", async () => {
   ).toBeVisible();
 });
 
+test("an empty list also leads to Choose characters", async () => {
+  await at();
+  click("Choose characters");
+  expect(window.location.pathname).toBe("/writing/choose");
+});
+
 test("the header leads to Writing", async () => {
   await at();
   click("Back to Writing");
