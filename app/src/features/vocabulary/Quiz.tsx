@@ -10,9 +10,11 @@ import {
   type ReviewItem,
 } from "../../data/functions";
 import { audioUrl, prefetchClips } from "../../lib/audio";
+import { optionLetter } from "../../lib/format";
 import { byId } from "../../lib/levels";
-import { answerTone, statusTone, toneVariables } from "../../lib/theme";
+import { statusTone, toneVariables } from "../../lib/theme";
 import { synonymGroups, type Card } from "../../lib/words";
+import { AnswerCard, Verdict } from "../../ui/AnswerCard";
 import { AudioButton } from "../../ui/AudioButton";
 import { Button } from "../../ui/Button";
 import { useScreenHeading } from "../../ui/focus";
@@ -36,8 +38,6 @@ const DIRECTIONS = [
   { id: "zh-en", label: "中文 → EN", name: "Chinese to English" },
   { id: "en-zh", label: "EN → 中文", name: "English to Chinese" },
 ] as const;
-
-const LETTERS = ["A", "B", "C", "D"];
 
 function Prompt({
   word,
@@ -205,7 +205,7 @@ function Round({
         {options.map((option, i) => (
           <QuizOption
             key={`${String(index)} ${option.id}`}
-            letter={String(LETTERS[i])}
+            letter={optionLetter(i)}
             {...(direction === "zh-en"
               ? { text: option.gloss }
               : {
@@ -235,16 +235,11 @@ function Round({
       </div>
       {picked && (
         <>
-          <div
-            className={styles.answer}
-            style={toneVariables(
-              answerTone[picked === word ? "correct" : "wrong"],
-            )}
-          >
+          <AnswerCard correct={picked === word} className={styles.answer}>
             <p>
-              <span className={styles.verdict}>
+              <Verdict>
                 {picked === word ? "Correct" : "Correct answer"}
-              </span>
+              </Verdict>
               <span lang="zh-CN">{word.word}</span>{" "}
               <strong>{word.pinyin}</strong> — {word.gloss}
             </p>
@@ -256,7 +251,7 @@ function Round({
                 small
               />
             )}
-          </div>
+          </AnswerCard>
           <div className={styles.foot}>
             <Button onClick={forward}>
               {last

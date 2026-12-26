@@ -9,7 +9,6 @@ import {
   type BrowserContext,
   type Page,
 } from "@playwright/test";
-import { execSync } from "node:child_process";
 import {
   cpSync,
   mkdtempSync,
@@ -29,6 +28,7 @@ import type { AddressInfo } from "node:net";
 import { tmpdir } from "node:os";
 import { extname, join } from "node:path";
 import { writeServiceWorker } from "../sw/build";
+import { builtApp } from "./built";
 import { signedIn } from "./learner";
 import { write } from "./pen";
 
@@ -51,14 +51,15 @@ const TYPES: Record<string, string> = {
 };
 
 const work = mkdtempSync(join(tmpdir(), "offline-"));
-const V1 = join(work, "v1");
+// The build of the run, shared with other specs and only read here.
+let V1 = "";
 const V2 = join(work, "v2");
 const V3 = join(work, "v3");
 const OFF = join(work, "off");
 // A test's own answer to some requests; false leaves one to the folder.
 let instead:
   ((request: IncomingMessage, response: ServerResponse) => boolean) | undefined;
-let root = V1;
+let root = "";
 let server: Server;
 
 // Like a host of a single-page app: what it does not have gets the page, 200.
@@ -152,14 +153,7 @@ function buildNewer(folder: string, ending: string) {
 
 test.beforeAll(async () => {
   test.setTimeout(120_000);
-  execSync(`npx vite build --outDir "${V1}" --emptyOutDir`, {
-    env: {
-      ...process.env,
-      VITE_SUPABASE_URL: "https://supabase.test",
-      VITE_SUPABASE_PUBLISHABLE_KEY: "sb_publishable_test",
-    },
-    stdio: "pipe",
-  });
+  V1 = await builtApp();
   buildNewer(V2, "newer");
   buildNewer(V3, "newest");
   cpSync(V1, OFF, { recursive: true });

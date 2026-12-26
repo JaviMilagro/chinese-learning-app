@@ -139,3 +139,6 @@ export function search<T extends SearchableWord>(
     .toSorted(([, a], [, b]) => a - b)
     .map(([word]) => word);
 }
+
+// Whether a text holds Chinese characters, to be marked and drawn as such.
+export const hasHanzi = (text: string) => /\p{Script=Han}/u.test(text);
