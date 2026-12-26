@@ -99,9 +99,11 @@ const assetNamed = (folder: string, start: string) => {
 
 const scripts = (folder: string) =>
   readdirSync(join(folder, "assets")).filter((name) => name.endsWith(".js"));
-// The files of the sections' screens, one for each section.
+// The files of the sections' screens, one for each section, named after the
+// file that exports them: routes, or a second one such as profileRoutes.
+const SECTION = /^(?:routes|\w+Routes)-.*\.js$/;
 const sectionsOf = (folder: string) =>
-  scripts(folder).filter((name) => name.startsWith("routes-"));
+  scripts(folder).filter((name) => SECTION.test(name));
 
 // A newer version: some of its files have new names, and the old ones are gone.
 // Every section's screens are among them, however many sections there are.
@@ -264,7 +266,7 @@ test("a newer version waits, and an open tab keeps all its files", async () => {
   expect(files).toEqual(
     expect.arrayContaining(
       readdirSync(join(V1, "assets"))
-        .filter((name) => name.startsWith("routes-"))
+        .filter((name) => SECTION.test(name))
         .map((name) => `/assets/${name}`),
     ),
   );
@@ -371,7 +373,8 @@ test("the app's page is never stored as a file the server lacks", async () => {
 test("a section that cannot be fetched offers a reload", async () => {
   let refused = 0;
   instead = (request, response) => {
-    if (!/\/assets\/routes-.*\.js$/.test(request.url ?? "")) return false;
+    if (!SECTION.test((request.url ?? "").replace("/assets/", "")))
+      return false;
     refused += 1;
     response.writeHead(503).end();
     return true;

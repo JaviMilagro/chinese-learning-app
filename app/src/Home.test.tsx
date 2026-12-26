@@ -7,6 +7,7 @@ import { signIn } from "./data/fake-supabase";
 import { setLevel } from "./data/functions";
 import { currentLearner } from "./data/learner";
 import { onboarded, setUpShell } from "./data/test-shell";
+import { later } from "./features/account/testing";
 import { standInForDialog } from "./ui/test-dialog";
 
 const shell = setUpShell("home");
@@ -67,13 +68,13 @@ test("signing out with unsent changes warns first", async () => {
     expect(document.activeElement).toHaveTextContent("Stay signed in");
   });
   click("Stay signed in");
-  expect(document.activeElement).toBe(
-    sheet().getByRole("button", { name: "Sign out" }),
-  );
+  expect(screen.queryByRole("dialog")).toBeNull();
 
   await act(() => setLevel(1));
+  fireEvent.click(screen.getByRole("button", { name: "Sign out" }));
   signOut();
   await says(/2 changes have not been saved/);
+  later();
   click("Sign out and delete");
   await screen.findByLabelText("Email address");
 });
