@@ -11,6 +11,7 @@ import {
   sayFarewell,
   wipeLearner,
 } from "../../data/learner";
+import { storedUserId } from "../../data/supabase";
 
 // An answer can be lost after the account is gone: it is never said that
 // deleting failed.
@@ -77,8 +78,9 @@ export async function deleteAccount(): Promise<void> {
     become({ of, failed: ended ? "ended" : "unconfirmed", again });
     return;
   }
-  // Another may have signed in meanwhile: they stay, and are told nothing.
-  const now = currentUserId();
+  // Another may have signed in meanwhile: they stay, and are told nothing. What
+  // the device keeps says so first, before this tab has heard of it.
+  const now = storedUserId();
   if (now === null || now === of) sayFarewell("deleted");
   // Removes what the device kept of the account asked about, and nothing else.
   if (now === of) await signOut();

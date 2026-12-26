@@ -19,6 +19,7 @@ import {
   sayFarewell,
   SEEN_AFTER_MS,
 } from "../../data/learner";
+import { storedUserId } from "../../data/supabase";
 import { onboarded, setUpShell, stored } from "../../data/test-shell";
 import { standInForDialog } from "../../ui/test-dialog";
 import { DeletionNotice } from "./DeletionNotice";
@@ -421,4 +422,76 @@ test("an account still there at the next start loses the note", async () => {
       localStorage.getItem("chinese-learning-app.deletion-asked"),
     ).toBeNull();
   });
+});
+
+// The next read of the profile waits until the returned function is called.
+function holdProfile() {
+  const real = globalThis.fetch;
+  let release: () => void = () => undefined;
+  const released = new Promise<void>((done) => {
+    release = done;
+  });
+  const asked = vi.fn();
+  vi.stubGlobal("fetch", async (...args: Parameters<typeof fetch>) => {
+    const request = new Request(...args);
+    if (new URL(request.url).pathname.endsWith("/profiles")) {
+      asked();
+      await released;
+    }
+    return real(request);
+  });
+  return { asked, release };
+}
+const noted = () => localStorage.getItem("chinese-learning-app.deletion-asked");
+
+async function unanswered() {
+  server(lost);
+  await dialog();
+  type("DELETE");
+  await confirm();
+  await screen.findByRole("alert");
+}
+
+// The server may delete after such a read was made.
+test("a read begun soon after asking says nothing, however late it ends", async () => {
+  await unanswered();
+  const read = holdProfile();
+  connection(true);
+  await vi.waitFor(() => {
+    expect(read.asked).toHaveBeenCalled();
+  });
+  minuteOn();
+  shell.server.profiles.set(shell.me, {
+    ...onboarded(),
+    display_name: "Bea",
+  });
+  read.release();
+  await screen.findByText("Bea");
+  expect(noted()).toContain(shell.me);
+});
+
+// A deleted account reads as no profile, while its token lasts.
+test("a read that finds no profile keeps the note", async () => {
+  await unanswered();
+  minuteOn();
+  shell.server.profiles.delete(shell.me);
+  connection(true);
+  await vi.waitFor(() => {
+    expect(screen.queryByText("Ana")).toBeNull();
+  });
+  expect(noted()).toContain(shell.me);
+});
+
+test("another whose session this tab has not heard of stays signed in", async () => {
+  const answer = held();
+  await dialog();
+  type("DELETE");
+  await confirm();
+  // Written by another tab: no event of it has arrived here.
+  expireSession("somebody-else");
+  answer();
+  await gone(shell.me);
+  expect(storedUserId()).toBe("somebody-else");
+  expect(currentFarewell()).toBeNull();
+  expect(shell.server.ended).toEqual([]);
 });
