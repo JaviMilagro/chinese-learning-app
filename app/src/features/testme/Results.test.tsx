@@ -262,6 +262,7 @@ test("Retest asks the list; right takes a question off, wrong keeps it", async (
   // Its own title and way on.
   expect(main()).toContain("HSK 1 · Retest");
   screen.getByRole("heading", { name: "Retest results" });
+  expect(main()).not.toContain("pass mark");
   await button("Done");
   expect(screen.queryByRole("button", { name: "New quiz" })).toBeNull();
   // Only the right answer cleared, and a retest stores no result.
