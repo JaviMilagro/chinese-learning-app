@@ -67,6 +67,12 @@ export function onClipUnavailableOffline(listener: () => void): () => void {
   };
 }
 
+// A clip that was not to be had. Also for one whose file broke after play() had
+// answered "played", which its caller tells here.
+export function tellIfOffline() {
+  if (!navigator.onLine) for (const listener of unavailable) listener();
+}
+
 // "blocked": the browser refused to start sound without a tap. "failed": the file
 // is missing or cannot be played, for example when it is not cached offline.
 // "cancelled": stop, another clip or leaving the screen got there first, or
@@ -116,8 +122,7 @@ async function start(audio: HTMLAudioElement): Promise<PlayResult> {
     audio.dispatchEvent(new Event("claim"));
     // play() rejects with a DOMException only.
     const result = REFUSALS[(error as DOMException).name] ?? "failed";
-    if (result === "failed" && !navigator.onLine)
-      for (const listener of unavailable) listener();
+    if (result === "failed") tellIfOffline();
     return result;
   }
 }
@@ -146,6 +151,11 @@ export function useAudio(shown?: string) {
   // Seconds into the clip, told a few times a second while it plays.
   const position = useSyncExternalStore(subscribe, () =>
     own() && !player().error ? player().currentTime : 0,
+  );
+  // Whether the file of this hook's clip broke, at its start or half way.
+  const broken = useSyncExternalStore(
+    subscribe,
+    () => own() && player().error !== null,
   );
   // Nor does the old one sound on.
   useEffect(() => {
@@ -216,6 +226,7 @@ export function useAudio(shown?: string) {
   return {
     playing: state === "playing",
     state,
+    broken,
     position,
     play,
     stop,
