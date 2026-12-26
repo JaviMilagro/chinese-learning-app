@@ -31,6 +31,7 @@ import { writeServiceWorker } from "../sw/build";
 import { builtApp } from "./built";
 import { signedIn } from "./learner";
 import { write } from "./pen";
+import { keepReviews } from "./reviews";
 
 // An install on a loaded machine can take longer than a poll waits.
 const SLOW = { timeout: 20_000 };
@@ -1025,37 +1026,6 @@ test("what overrides a shared card holds after every later stylesheet", async ()
   await context.close();
 });
 
-// The learner's rows at a stand-in server, which is not reached while `down`.
-async function rowsOfAServer(context: BrowserContext) {
-  const rows = new Map<string, object>();
-  const line = { down: false };
-  type Row = { kind: string; item_key: string; based_on?: string };
-  await context.route("https://supabase.test/rest/v1/**", (route) => {
-    if (line.down) return route.abort("internetdisconnected");
-    const url = route.request().url();
-    if (url.includes("/review_items"))
-      return route.fulfill({ json: [...rows.values()] });
-    if (url.endsWith("/put_reviews")) {
-      const sent = route.request().postDataJSON() as { p_items: Row[] };
-      for (const row of sent.p_items) {
-        delete row.based_on;
-        rows.set(row.item_key, {
-          saved_at: null,
-          saved_at_level: null,
-          snapshot: null,
-          ...row,
-        });
-      }
-      // The app takes only the database's own answer: how many rows it stored.
-      return route.fulfill({ json: sent.p_items.length });
-    }
-    return route.fallback();
-  });
-  return { rows, line };
-}
-
-// From the launcher: a character picked, traced, given up on from memory, and
-// found in Review mistakes.
 // Traces `char` in the session that is open, and goes on to write it from
 // memory.
 async function traced(page: Page, char: string) {
@@ -1069,8 +1039,8 @@ async function finish(page: Page) {
   await page.goto("/writing");
 }
 
-// Chooses `char`, misses it from memory, and practises it again from Review
-// mistakes, where this time it is written.
+// From the launcher: chooses `char`, misses it from memory, and practises it
+// again from Review mistakes, where this time it is written.
 async function missAndReview(page: Page, char: string) {
   await page.getByRole("link", { name: /^Choose characters/ }).click();
   await page.getByRole("button", { name: new RegExp(`^${char} `) }).click();
@@ -1111,9 +1081,12 @@ async function sentences(page: Page) {
   await page.getByRole("button", { name: "Back to Writing" }).last().click();
 }
 
+// docs/writing.md §4 (Choose, Trace, Recall, Review mistakes, Sentences) and
+// §9 (Offline).
 test("Writing from start to end, with a connection and without one", async () => {
   const context = await open(profile());
-  const { rows, line } = await rowsOfAServer(context);
+  const server = await keepReviews(context);
+  const { rows } = server;
   const page = await context.newPage();
   await page.goto("/writing");
   await stored(page);
@@ -1125,7 +1098,7 @@ test("Writing from start to end, with a connection and without one", async () =>
     .toMatchObject({ last_rating: "easy" });
   await sentences(page);
 
-  line.down = true;
+  server.offline = true;
   await context.setOffline(true);
   await page.reload();
   await missAndReview(page, "人");
@@ -1133,7 +1106,7 @@ test("Writing from start to end, with a connection and without one", async () =>
   expect(rows.has("人")).toBe(false);
 
   // What was written meanwhile reaches the server.
-  line.down = false;
+  server.offline = false;
   await context.setOffline(false);
   await expect
     .poll(() => rows.get("人"), SLOW)

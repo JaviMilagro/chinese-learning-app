@@ -7,6 +7,7 @@ import { readFileSync } from "node:fs";
 import { preview, type PreviewServer } from "vite";
 import { builtApp } from "./built";
 import { signedIn } from "./learner";
+import { keepReviews } from "./reviews";
 
 interface Clip {
   id: string;
@@ -26,31 +27,10 @@ const recordings = [
   ...subway.questions.flatMap((q) => (q.spoken ? [q.spoken.src] : [])),
 ].map((path) => `/audio/${path}`);
 
-// The learner's rows, kept as the database would. Playwright answers a routed
-// request even when the page is offline, so the stand-in refuses those itself.
+// A signed-in learner whose review rows are kept.
 async function database(context: BrowserContext) {
   await signedIn(context);
-  const kept = new Map<string, Record<string, unknown>>();
-  const state = { offline: false, rows: kept };
-  await context.route(/supabase\.test.*(review_items|put_reviews)/, (route) => {
-    if (state.offline) return route.abort("internetdisconnected");
-    const request = route.request();
-    if (!request.url().includes("put_reviews"))
-      return route.fulfill({ json: [...kept.values()] });
-    const sent = request.postDataJSON() as {
-      p_items: { item_key: string }[];
-    };
-    for (const item of sent.p_items)
-      kept.set(item.item_key, {
-        ...item,
-        source: "level",
-        saved_at: null,
-        saved_at_level: null,
-        snapshot: null,
-      });
-    return route.fulfill({ json: sent.p_items.length });
-  });
-  return state;
+  return keepReviews(context);
 }
 
 const button = (page: Page, name: string | RegExp) =>
