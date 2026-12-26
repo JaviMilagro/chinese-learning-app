@@ -62,7 +62,7 @@ function Player({ clip, rows }: { clip: Clip; rows: readonly ReviewItem[] }) {
   };
   const skip = () => {
     const next = answered(null);
-    player.pause();
+    player.rewind();
     asking.reset();
     if (next.result) {
       setAttempt(next);
@@ -113,7 +113,7 @@ function Player({ clip, rows }: { clip: Clip; rows: readonly ReviewItem[] }) {
           }}
           onSkip={skip}
           onNext={() => {
-            player.pause();
+            player.rewind();
             asking.reset();
             setAttempt({ ...attempt, index: attempt.index + 1 });
             scrollTo(0, 0);
