@@ -34,7 +34,22 @@ function refuseSecretKey(key: string) {
     );
 }
 
-// The fonts' licence (OFL 1.1) asks for its text with every copy of the fonts.
+// The fonts' licence (OFL 1.1) and Hanzi Writer's (MIT) ask for their text with
+// every copy.
+const licencesOf = (plugin: string, packages: string[]): Plugin => ({
+  name: plugin,
+  generateBundle() {
+    for (const name of packages)
+      this.emitFile({
+        type: "asset",
+        fileName: `licenses/${name.replace("/", "-")}.txt`,
+        source: readFileSync(
+          new URL(`./node_modules/${name}/LICENSE`, import.meta.url),
+          "utf8",
+        ),
+      });
+  },
+});
 // Every font package the app depends on.
 const FONTS = Object.keys(
   (
@@ -43,20 +58,6 @@ const FONTS = Object.keys(
     ) as { dependencies: Record<string, string> }
   ).dependencies,
 ).filter((name) => name.startsWith("@fontsource"));
-const fontLicences = (): Plugin => ({
-  name: "font-licences",
-  generateBundle() {
-    for (const font of FONTS)
-      this.emitFile({
-        type: "asset",
-        fileName: `licenses/${font.replace("/", "-")}.txt`,
-        source: readFileSync(
-          new URL(`./node_modules/${font}/LICENSE`, import.meta.url),
-          "utf8",
-        ),
-      });
-  },
-});
 
 // docs/contracts/content.md, Serving: the clips of assets/audio/ and the
 // pictures of assets/images/ are served by the app's own host, under /audio/ and
@@ -166,7 +167,8 @@ export default defineConfig(({ mode }) => {
   return {
     plugins: [
       react(),
-      fontLicences(),
+      licencesOf("font-licences", FONTS),
+      licencesOf("library-licences", ["hanzi-writer"]),
       servedFiles("audio", ".mp4"),
       servedFiles("images", ".webp"),
       strokeData(),

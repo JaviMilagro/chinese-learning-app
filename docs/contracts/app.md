@@ -149,11 +149,18 @@ A finished deck turns green when the screen puts `toneVariables(statusTone.maste
 
 For a screen that needs less than the default: `SegmentedTabs` with `fill` gives its panel the rest of a phone's screen, and `Disclosure` with `plain` draws no box, only a line on top (a rating breakdown, the feedback of a section).
 
+`HanziWriterBox` with `useHanziWriter(char, options)` is built (Writing). Another section, Quizzes and Mock exam, may expect this of it:
+
+- `mode` is `trace`, over the outline, with a stroke flashed from the second miss on it, or `recall`, from memory. The box's `label` is the screen's, and must not give away what is asked from memory.
+- `onCorrect`, `onMistake(stroke, hinted)` and `onComplete` report each stroke, counted from 0. What a screen counts is the screen's: the hook keeps no totals.
+- `state` is `loading`, `ready` or `failed`, and `strokes` the outlines once ready. The box shows the loading and the failure itself.
+- `restart()` starts the character again, and `animate()` does so after showing the stroke order. Strokes already drawn are then reported again, and the misses behind a hint start over, so a screen that counts hinted strokes keeps their numbers, once each. `reveal()` shows the character and takes no more strokes.
+- Only the finger that began a stroke in the box draws it, and a touch the system takes away is not counted.
+
 Built later by the first feature that needs it, inside `ui/` through an App core review:
 
 | Component                                          | Builder    | Next user             |
 | -------------------------------------------------- | ---------- | --------------------- |
-| `HanziWriterBox`                                   | Writing    | Mock exam             |
 | `AudioPlayer`, `TranscriptLine`, `useExamPlayback` | Listening  | Mock exam, Talk To Me |
 | `RouteButton`                                      | Quizzes    | Mock exam             |
 | `SectionTimer`                                     | Mock exam  | HSK Speaking          |
