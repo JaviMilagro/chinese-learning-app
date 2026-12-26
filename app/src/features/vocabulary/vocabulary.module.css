@@ -19,8 +19,7 @@
 }
 
 .list {
-  composes: list from "../../ui/shared.module.css";
-  gap: 8px;
+  composes: list from "../../ui/Dock.module.css";
 }
 
 .words {
@@ -33,73 +32,6 @@
   color: var(--danger);
 }
 
-/* What is pressed to go on, within reach of a thumb on a phone; a long card
-   pushes it down and is never under it. */
 .foot {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-}
-
-@media (max-width: 600px) {
-  .foot {
-    margin-top: auto;
-  }
-}
-
-/* The buttons under a long list: in view however long it is. They stick to the
-   foot of a screen at least 37.5em high; on a lower one they stand at the end
-   of the page. */
-.dock {
-  composes: foot;
-  container-type: scroll-state;
-}
-
-@media (min-height: 37.5em) {
-  .dock {
-    position: sticky;
-    z-index: 1;
-    bottom: 0;
-    padding-bottom: 12px;
-  }
-
-  /* A row's control reached by keyboard comes to rest above them. Not the
-     page's scroll padding, which would move it for their own buttons too. 13rem
-     also clears them with every text doubled. */
-  :root:has(.dock) .list button {
-    scroll-margin-bottom: 13rem;
-  }
-
-  /* No row shows between them. */
-  .dock::before {
-    content: none;
-    position: absolute;
-    z-index: -1;
-    inset: -16px 0 0;
-    background: linear-gradient(transparent, var(--gradient-to) 16px);
-  }
-
-  /* A browser that can tell draws it while they are stuck, over the list. */
-  @supports (container-type: scroll-state) {
-    @container scroll-state(stuck: bottom) {
-      .dock::before {
-        content: "";
-      }
-    }
-  }
-
-  /* Another, for a list long enough to pass under them. */
-  @supports not (container-type: scroll-state) {
-    :root:has(.list > li:nth-child(5)) .dock::before {
-      content: "";
-    }
-  }
-}
-
-@media (min-height: 37.5em) and (max-height: 47em) {
-  @supports not (container-type: scroll-state) {
-    :root:has(.list > li:nth-child(3)) .dock::before {
-      content: "";
-    }
-  }
+  composes: foot from "../../ui/Dock.module.css";
 }
