@@ -4,7 +4,7 @@ How the parts of `app/` meet. `docs/code-standards.md` says what each shared mod
 
 ## Routes
 
-Each feature exports its routes from `features/<name>/routes.tsx`; App core's `routes.tsx` only joins them, so features never edit it: App core adds a section's entry. A section's list of routes is flat, with no nesting, and each path is written in full, starting with the section's one base. A section's screens are fetched when one is first opened, so the first download does not grow with each section: `routes.tsx` names each section once, with that base. An address under that path with no screen leads Home, and if the screens cannot be fetched the app offers a reload. The build stores them with the rest, so they open offline. State that names an item is in the URL, which replaces the prototypes' `readSession` keys. What else another part of the app may use from a feature, it exports from `features/<name>/index.ts`.
+Each feature exports its routes from `features/<name>/routes.tsx` (Account also from `profileRoutes.tsx`, so that the profile's screens stay out of the first download, which its `routes.tsx` is part of); App core's `routes.tsx` only joins them, so features never edit it: App core adds a section's entry. A section's list of routes is flat, with no nesting, and each path is written in full, starting with the section's one base. A section's screens are fetched when one is first opened, so the first download does not grow with each section: `routes.tsx` names each section once, with that base. An address under that path with no screen leads Home, and if the screens cannot be fetched the app offers a reload. The build stores them with the rest, so they open offline. State that names an item is in the URL, which replaces the prototypes' `readSession` keys. What else another part of the app may use from a feature, it exports from `features/<name>/index.ts`.
 
 These are the only paths another feature may link to. Everything below them is private to its feature.
 
@@ -27,7 +27,7 @@ The Test Me hub belongs to Quizzes. Its Mock and Speaking tabs render a componen
 
 The only code that talks to Supabase or the backend. App core writes them; a feature asks for a new one instead of calling Supabase.
 
-**Not built yet:** `api.*`. The first section that needs it asks App core before it starts its screens.
+**The backend.** `api` (`data/api.ts`) makes the calls of `docs/contracts/api.md` with the learner's token; so far `api.deleteAccount()`. A call for a new route is App core's to add. Its types are generated from the server's OpenAPI: after a change to a route, `uv run python ../app/scripts/openapi.py` in `server/`, then `npm run types` in `app/`; CI checks both. Every failure is an `ApiError` with the server's `code` (and `resetsAt` with `cap_reached`); `provider_unavailable` also stands for no connection, no server set (`VITE_API_URL`) and an answer that is not the server's. A call is not queued and is given up after 15 seconds.
 
 | Function                                                                                       | Does                                                                                                                                | Used by                                      |
 | ---------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------- |
@@ -54,7 +54,7 @@ The only code that talks to Supabase or the backend. App core writes them; a fea
 
 **Guard.** Every path but `/sign-in` needs a signed-in user. A user without onboarding goes to `/onboarding`, since the database refuses their reviews.
 
-**Screens.** Each screen sets `document.title` and moves the focus to its heading; a new message takes the focus too (`ui/focus`). `ScreenHeader` does the first two with its own title, or with `documentTitle` when the title alone does not name the page, so a screen that uses it does not call `useScreenHeading`. The focus moves only on arrival: a title that changes while the learner stays, after a level picker in the header for instance, renames the page and leaves the focus where it is. A screen that shows another item in place, and should be read out again, is keyed by that item. If a part of the app can no longer be fetched, as after a new version, the app says so and offers a reload. A screen keeps typed text in its own state, not in the address: with `BrowserRouter`, a text box bound to the address loses letters. While a screen waits for data it shows `Loading`, which after 10 seconds offers a reload as well. On Home, until Account exists, the Profile button opens a sheet with "Sign out"; a section without a screen reads "Coming soon" and is no link; it gets its link when App core adds the section to `routes.tsx` and to `BUILT` in `Home.tsx`, which its builder asks for.
+**Screens.** Each screen sets `document.title` and moves the focus to its heading; a new message takes the focus too (`ui/focus`). `ScreenHeader` does the first two with its own title, or with `documentTitle` when the title alone does not name the page, so a screen that uses it does not call `useScreenHeading`. The focus moves only on arrival: a title that changes while the learner stays, after a level picker in the header for instance, renames the page and leaves the focus where it is. A screen that shows another item in place, and should be read out again, is keyed by that item. If a part of the app can no longer be fetched, as after a new version, the app says so and offers a reload. A screen keeps typed text in its own state, not in the address: with `BrowserRouter`, a text box bound to the address loses letters. While a screen waits for data it shows `Loading`, which after 10 seconds offers a reload as well. Home's Profile button leads to `/profile`, where signing out is; a section without a screen reads "Coming soon" and is no link; it gets its link when App core adds the section to `routes.tsx` and to `BUILT` in `Home.tsx`, which its builder asks for.
 
 **Offline.** `setLevel`, `putReviews`, `saveWords` and `saveCharacters` go through one outbox in IndexedDB, the retest functions and `saveQuizResult` (submitting a mock joins it when it is built): the change shows at once, is kept if the app closes, and is sent in order when the connection returns. A write the server refuses for good is dropped and reported, so it never blocks the ones behind it. Refused for good means a 422, a database code of class `21` (one statement named the same row twice), or a 400, 403 or 409 whose database code says the write itself is wrong: `P0001` (what our functions raise, such as `not_onboarded`, `level_locked` or `bad_kind_or_source`), `42501` (not allowed), or class `22` or `23` (a bad value or a broken rule). A write counts as sent only on the answer its database function really gives: 204 for one that returns nothing, 200 with the number of rows for the others, so a login portal's page, or an empty 404 or 200 from a proxy, is retried. A read is a list, and so is the answer to a write straight to a table (the name at onboarding and in Profile, the retest list, a quiz result): 200 or 201 with the rows written, none when they were already there. Everything else is kept and retried: no connection, 401, 404, 429, any other 409 or 5xx, and a 400 or 403 without such a code (the server is behind the app, or a proxy answered). While a retry is waiting, a new write does not start another request; the connection coming back sends at once. Two open tabs never send at the same time. A write can arrive twice, if the app closes before the answer, so every write must be safe to repeat: every queued insert ignores duplicates on the key that makes the row unique, and no write names the same row twice. A write is only ever sent with the session of the learner who made it; while someone else is signed in, or nobody, it waits. After a write is sent, the rows it touched are read back and replace the ones on the device, so the device holds what the server stored and not what it sent: otherwise a phone whose clock once ran ahead could overwrite a newer review from another device. `put_reviews` also refuses a write made from a copy that was behind (`docs/srs.md`, State per item), and reports nothing: **Every state computed from a stored one says which, in `basedOn`: that state's `lastReviewedAt`** (not the newest one's). `schedule`, `addToReview` and `pullForward` of `lib/srs` set it, so a section writes what they return, a quiz's pull-forward included; a state made any other way sets it itself. After each `put_reviews` the device reads the rows back. Where the stored progress (start, reps, interval, ease, lapses, rating) is not what it sent, it marks that state as not taken, and sends nothing computed from it, waiting or written later, in any tab; the marks stay until signing out. The database refuses for good more than 2,000 items in one `put_reviews` or `save_items` call, a saved word's snapshot over 8,000 bytes and a result's `missed` over 100,000 bytes. Signing out with unsent changes warns first. The outbox belongs to one user and is wiped with their local data.
 
@@ -78,7 +78,7 @@ A new version is downloaded in the background (a file under `/assets/` that did 
 
 What the pilot taught. Vocabulary is the example to read.
 
-- **Routes.** Export `<name>Routes` from `routes.tsx`. Import your screens nowhere else, or they join the first download.
+- **Routes.** Export `<name>Routes` from `routes.tsx` (a second file, as Account's, only as above). Import your screens nowhere else, or they join the first download.
 - **Offline.** Your screens are stored by the build, and so is a content file that they import, and the strokes. An image is kept only once it has been shown. Anything from another host is not stored: ask App core first.
 - **Loading.** `useLoaded` and `WhenRead` (`ui/WhenRead`) show `Loading` while a file is read, and what to do when it cannot be.
 - **Sessions.** Make the session once, from the rows as first read, and keep it in state, so later writes do not rebuild it. Key it by level. Call `prefetchClips` with all its clips at the start. An address with nothing to practise leads to the hub with `<Navigate replace>`.
@@ -143,20 +143,29 @@ A `Button` takes one variant:
 - `neutral`: says no or goes back, such as "Already know" or "Cancel".
 - `tinted`: does it again or shows more of the same, such as "Play again".
 - `ghost`: a quiet link, on white or the light end of a gradient.
-- `danger`: removes something for good, or signs out.
+- `danger`: removes something for good, or signs out leaving unsent changes behind.
 
 A finished deck turns green when the screen puts `toneVariables(statusTone.mastered)` on an element round its `ProgressHeader`: the count and the bar take the tone.
 
 For a screen that needs less than the default: `SegmentedTabs` with `fill` gives its panel the rest of a phone's screen, and `Disclosure` with `plain` draws no box, only a line on top (a rating breakdown, the feedback of a section).
 
+`HanziWriterBox` with `useHanziWriter(char, options)` is built (Writing). Another section, Quizzes and Mock exam, may expect this of it:
+
+- `mode` is `trace`, over the outline, with a stroke flashed from the second miss on it, or `recall`, from memory. The box's `label` is the screen's, and must not give away what is asked from memory.
+- `onCorrect`, `onMistake(stroke, hinted)` and `onComplete` report each stroke, counted from 0. What a screen counts is the screen's: the hook keeps no totals.
+- `state` is `loading`, `ready` or `failed`, and `strokes` the outlines once ready. The box shows the loading and the failure itself.
+- `restart()` starts the character again, and `animate()` does so after showing the stroke order. Strokes already drawn are then reported again, and the misses behind a hint start over, so a screen that counts hinted strokes keeps their numbers, once each. `reveal()` shows the character and takes no more strokes.
+- Only the finger that began a stroke in the box draws it, and a touch the system takes away is not counted.
+
 Built later by the first feature that needs it, inside `ui/` through an App core review:
 
 | Component                                          | Builder    | Next user             |
 | -------------------------------------------------- | ---------- | --------------------- |
-| `HanziWriterBox`                                   | Writing    | Mock exam             |
 | `AudioPlayer`, `TranscriptLine`, `useExamPlayback` | Listening  | Mock exam, Talk To Me |
 | `RouteButton`                                      | Quizzes    | Mock exam             |
 | `SectionTimer`                                     | Mock exam  | HSK Speaking          |
 | `NeuralOrb`, `ConversationFeedback`, `MicDenied`   | Talk To Me | HSK Speaking          |
+
+`useExamPlayback` tells a `phase`: `ready`, `playing`, `quiet`, `interrupted`, `failed` or `done`. A failed clip uses up no play, and a cut-off one goes on where it was. In the background the plays and the quiet wait. Its six seconds between plays are those of Listening and the Quick Quiz; the mock's gaps differ by level (`docs/test-me.md` §6), and the Mock exam builder adds the parameter in phase 5.
 
 `NeuralOrb` is needed earlier by Home, which uses a still image until Talk To Me delivers it.
