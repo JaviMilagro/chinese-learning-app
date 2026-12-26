@@ -515,7 +515,9 @@ def main(args: list[str]) -> None:
         if new != text:
             print("vocabulary.js differs from the build: run python3 scripts/vocab_build.py")
             sys.exit(1)
-        if set(missing) - NOT_RECORDED:
+        if set(missing) != NOT_RECORDED:
+            differ = " / ".join(sorted(set(missing) ^ NOT_RECORDED))
+            print(f"the words without a recording differ from NOT_RECORDED: {differ}")
             sys.exit(1)
         return
     with open(UNIT, "w", encoding="utf-8", newline="\n") as fh:
