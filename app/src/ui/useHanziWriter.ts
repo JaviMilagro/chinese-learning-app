@@ -48,9 +48,11 @@ function createWriter(
   };
   try {
     const writer = HanziWriter.create(element, char, options);
+    // Nothing can reach a quiz once these listeners and the drawing are gone.
     const destroy = () => {
-      writer.cancelQuiz();
-      void writer.pauseAnimation();
+      // Hiding the character cancels an animation, which would go on asking
+      // for frames. A pause would not.
+      void writer.hideCharacter({ duration: 0 });
       for (const [type, listener] of added)
         document.removeEventListener(type, listener);
       element.replaceChildren();

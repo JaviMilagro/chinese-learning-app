@@ -17,6 +17,7 @@ import {
 const SIZE = 288;
 const at = HanziWriter.getScalingTransform(SIZE, SIZE, SIZE * 0.075);
 let resize: () => void = () => undefined;
+const disconnect = vi.fn();
 
 beforeEach(() => {
   vi.stubGlobal(
@@ -26,7 +27,7 @@ beforeEach(() => {
         resize = callback;
       }
       observe = vi.fn();
-      disconnect = vi.fn();
+      disconnect = disconnect;
     },
   );
 });
@@ -224,11 +225,35 @@ test("leaving removes what was added to the document", async () => {
     ["mouseup", "touchend"].includes(type),
   );
   expect(ends).toHaveLength(2);
+  disconnect.mockClear();
   unmount();
+  expect(disconnect).toHaveBeenCalledOnce();
   for (const [type, listener] of ends)
     expect(removed).toHaveBeenCalledWith(type, listener);
   // The document's own method is back.
   expect(Object.hasOwn(document, "addEventListener")).toBe(false);
+});
+
+// The drawing that was taken away: an animation would go on changing it.
+test("leaving during the stroke order stops the animation", async () => {
+  const { unmount } = await open("trace");
+  await settle();
+  writer.animate();
+  let changes = 0;
+  const target = drawing();
+  if (!target) throw new Error("no drawing");
+  new MutationObserver((seen) => {
+    changes += seen.length;
+  }).observe(target, { subtree: true, attributeFilter: ["style"] });
+  await settle();
+  await settle();
+  expect(changes).toBeGreaterThan(0);
+  unmount();
+  await settle();
+  changes = 0;
+  await settle();
+  await settle();
+  expect(changes).toBe(0);
 });
 
 test("the box says what it is, is reached by Tab and holds nothing", async () => {
@@ -251,4 +276,48 @@ test("a character with no strokes says that the box could not load", async () =>
   writer.animate();
   writer.restart();
   writer.reveal();
+});
+
+// Whether a stroke has been flashed since this was called: the library's third
+// layer, which shows one only while it flashes.
+function flashes() {
+  const layer = drawing()?.querySelectorAll(":scope > g > g")[2];
+  if (!layer) throw new Error("no third layer");
+  const seen = { some: false };
+  new MutationObserver((changes) => {
+    for (const { target } of changes)
+      if (
+        target instanceof SVGElement &&
+        target.tagName === "path" &&
+        !["", "0"].includes(target.style.opacity)
+      )
+        seen.some = true;
+  }).observe(layer, { subtree: true, attributeFilter: ["style"] });
+  return seen;
+}
+
+// docs/writing.md §2: a hint flashes when tracing, never from memory.
+test.each([
+  ["trace", true],
+  ["recall", false],
+] as const)("%s: a stroke flashes after two misses: %s", async (mode, does) => {
+  const { data } = await open(mode);
+  await settle();
+  const flashed = flashes();
+  await draw(wrong(data, 0));
+  expect(flashed.some).toBe(false);
+  await draw(wrong(data, 0));
+  await act(() => new Promise((done) => setTimeout(done, 300)));
+  expect(flashed.some).toBe(does);
+});
+
+test("a reveal during the stroke order leaves the character shown", async () => {
+  const { data, onCorrect, onMistake } = await open("trace");
+  await settle();
+  writer.animate();
+  writer.reveal();
+  await shows({ outline: 2, character: 2 });
+  await draw(median(data, 0));
+  expect(onCorrect).not.toHaveBeenCalled();
+  expect(onMistake).not.toHaveBeenCalled();
 });
