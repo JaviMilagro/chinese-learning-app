@@ -1,0 +1,130 @@
+.card {
+  composes: card from "../../ui/shared.module.css";
+}
+
+/* Over the shared card's, whichever stylesheet comes last. */
+section.card {
+  gap: 14px;
+  padding: 17px;
+  border: 1.5px solid var(--accent-line);
+}
+
+.head {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+}
+
+.mark {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 54px;
+  height: 54px;
+  border-radius: var(--radius-control);
+  background: var(--gradient-from);
+  color: var(--action);
+}
+
+/* In the card's icon tile. */
+.score {
+  /* "100%" still fits the tile's usual width, so the titles stay in line. */
+  padding: 0 2px;
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+/* The tile widens with larger text, so that the score stays on one line. */
+span:has(> .score) {
+  width: auto;
+  min-width: var(--tap);
+}
+
+.titles {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-width: 0;
+  gap: 2px;
+}
+
+.titles h2,
+.group h3 {
+  margin: 0;
+}
+
+.titles h2 {
+  font-family: var(--font-title);
+  font-size: 19px;
+  font-weight: 600;
+}
+
+.titles span,
+.quiet {
+  font-size: 12.5px;
+  color: var(--secondary-text);
+}
+
+.quiet {
+  margin: 0;
+}
+
+.group {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.label {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 4px 8px;
+}
+
+.group h3 {
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.sizes,
+.skills {
+  display: grid;
+  gap: 8px;
+}
+
+.sizes {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+/* Two beside each other where their words fit, else one. */
+.skills {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 9.5em), 1fr));
+}
+
+.choice {
+  composes: chip from "../../ui/Chips.module.css";
+}
+
+.skills .choice {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 6px;
+  text-align: left;
+}
+
+/* Kept in place when not shown, so that the words do not move. */
+.choice[aria-pressed="false"] .tick {
+  visibility: hidden;
+}
+
+/* Contrast themes drop the backgrounds: the score keeps an edge. */
+@media (forced-colors: active) {
+  span:has(> .score) {
+    border: 2px solid CanvasText;
+  }
+}

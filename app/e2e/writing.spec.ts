@@ -1,0 +1,227 @@
+// The Writing launcher in a real browser: what only layout can say.
+
+import { readFileSync } from "node:fs";
+import { expect, test, type Page } from "@playwright/test";
+import { signedIn } from "./learner";
+import { doubleText } from "./text";
+
+// A character rated Again, so the card wears its count.
+const MISSED = {
+  kind: "character",
+  item_key: "比",
+  level: 2,
+  source: "level",
+  saved_at: null,
+  saved_at_level: null,
+  snapshot: null,
+  started_at: "2026-03-01T00:00:00+00:00",
+  reps: 1,
+  interval_days: 1,
+  ease: 2.5,
+  lapses: 1,
+  last_rating: "again",
+  last_reviewed_at: "2026-03-01T00:00:00+00:00",
+  due_at: "2026-03-02T00:00:00+00:00",
+};
+
+const fits = (page: Page) =>
+  page.evaluate(
+    () =>
+      document.documentElement.scrollWidth <=
+        document.documentElement.clientWidth &&
+      Array.from(document.querySelectorAll("button, a, h1, h2, p, span"))
+        .filter((e) => !e.closest("[aria-hidden]"))
+        .every(
+          (e) =>
+            e.getBoundingClientRect().right <=
+            document.documentElement.clientWidth,
+        ),
+  );
+
+for (const width of [320, 390]) {
+  for (const [text, grow] of [
+    ["usual", () => Promise.resolve()],
+    ["doubled", doubleText],
+  ] as const) {
+    test(`launcher at ${String(width)} px, ${text} text: nothing spills`, async ({
+      context,
+      page,
+    }) => {
+      await signedIn(context);
+      await context.route("https://supabase.test/**/review_items*", (route) =>
+        route.fulfill({ json: [MISSED] }),
+      );
+      await page.setViewportSize({ width, height: 700 });
+      await page.goto("/writing");
+      const start = page.getByRole("button", { name: "Start writing" });
+      await expect(start).toBeVisible();
+      await expect(page.getByText("1 to review")).toBeVisible();
+      await page.evaluate(() => document.fonts.ready);
+      await grow(page);
+      expect(await fits(page)).toBe(true);
+      // Words are not squeezed into a column: the badge goes below them, and
+      // the arrow stays level with the card's middle.
+      const card = page.getByRole("link", { name: /Review mistakes/ });
+      const words = await card.getByText("Review mistakes").boundingBox();
+      expect(words?.width).toBeGreaterThan(width / 4);
+      const [whole, arrow] = await Promise.all([
+        card.boundingBox(),
+        card.locator(":scope > svg").boundingBox(),
+      ]);
+      const middle = (box: typeof whole) =>
+        (box?.y ?? 0) + (box?.height ?? 0) / 2;
+      expect(Math.abs(middle(arrow) - middle(whole))).toBeLessThan(8);
+      // A word of the other card's title is not broken in two.
+      const lines = await page
+        .getByRole("heading", { name: "Quick handwriting" })
+        .evaluate((h) => {
+          const size = parseFloat(getComputedStyle(h).fontSize);
+          return h.getBoundingClientRect().height / size;
+        });
+      // Two lines at most.
+      expect(lines).toBeLessThan(3);
+      for (const size of ["5", "10", "20"]) {
+        const box = await page
+          .getByRole("button", { name: size, exact: true })
+          .boundingBox();
+        expect(box?.height).toBeGreaterThanOrEqual(44);
+      }
+    });
+  }
+}
+
+// Where the strokes of `char` run on the screen: the writer's own mapping of
+// the stroke data into its box.
+async function strokesOnScreen(page: Page, char: string) {
+  const { medians } = JSON.parse(
+    readFileSync(`../data/strokes/${char}.json`, "utf8"),
+  ) as { medians: [number, number][][] };
+  const writer = page.locator("svg:has(> defs)");
+  await writer.scrollIntoViewIfNeeded();
+  const box = await writer.boundingBox();
+  if (!box) throw new Error("no writing box");
+  const pad = box.width * 0.075;
+  const scale = (box.width - 2 * pad) / 1024;
+  return medians.map((median) =>
+    median.map(([x, y]) => ({
+      x: box.x + pad + x * scale,
+      y: box.y + box.width - pad - (y + 124) * scale,
+    })),
+  );
+}
+
+async function write(page: Page, char: string) {
+  for (const [first, ...rest] of await strokesOnScreen(page, char)) {
+    if (!first) continue;
+    await page.mouse.move(first.x, first.y);
+    await page.mouse.down();
+    for (const point of rest)
+      await page.mouse.move(point.x, point.y, { steps: 4 });
+    await page.mouse.up();
+  }
+}
+
+async function practise(page: Page, chars: string) {
+  await page.goto(`/writing/practise?chars=${chars}`);
+  await expect(page.locator("svg:has(> defs) path").first()).toBeAttached();
+}
+
+for (const width of [320, 390]) {
+  test(`a character traced, recalled and summed up at ${String(width)} px`, async ({
+    context,
+    page,
+  }) => {
+    await signedIn(context);
+    await page.setViewportSize({ width, height: 844 });
+    await practise(page, "八");
+    const status = page.getByRole("status");
+    await write(page, "八");
+    await expect(status).toHaveText("Clean trace! Ready for Recall");
+    expect(await fits(page)).toBe(true);
+    await page.getByRole("button", { name: "Now from memory" }).click();
+    await expect(page.locator("svg:has(> defs) path").first()).toBeAttached();
+    await write(page, "八");
+    await expect(status).toHaveText("Perfect from memory!");
+    expect(await fits(page)).toBe(true);
+    await page.getByRole("button", { name: "Finish session" }).click();
+    await expect(
+      page.getByRole("heading", { name: "Nice work!" }),
+    ).toBeVisible();
+    expect(await fits(page)).toBe(true);
+    // The history entry holds what was rated, through a reload.
+    await page.reload();
+    await expect(page.getByText("Trace: 0 mistakes")).toBeVisible();
+  });
+}
+
+// The redraw takes away the path a finger came down on, and its lift with it.
+test("a box resized under a finger still takes the next one", async ({
+  context,
+  page,
+}) => {
+  await signedIn(context);
+  await page.setViewportSize({ width: 390, height: 844 });
+  await practise(page, "十");
+  const finger = await context.newCDPSession(page);
+  // Each finger that comes down has a number of its own, as on a real screen.
+  let id = 0;
+  const touch = (type: string, points: { x: number; y: number }[]) => {
+    if (type === "touchStart") id += 1;
+    return finger.send("Input.dispatchTouchEvent", {
+      type: type as "touchStart",
+      touchPoints: points.map((point) => ({ ...point, id })),
+    });
+  };
+  const [first] = await strokesOnScreen(page, "十");
+  // On the outline of the first stroke, which is drawn under the finger.
+  await touch("touchStart", [first?.[0] ?? { x: 0, y: 0 }]);
+  await page.setViewportSize({ width: 320, height: 844 });
+  await page.waitForFunction(() => {
+    const svg = document.querySelector("svg:has(> defs)");
+    return (
+      svg?.getAttribute("width") === String(svg?.parentElement?.clientWidth)
+    );
+  });
+  await touch("touchEnd", []);
+  for (const [start, ...rest] of await strokesOnScreen(page, "十")) {
+    if (!start) continue;
+    await touch("touchStart", [start]);
+    for (const point of rest) await touch("touchMove", [point]);
+    await touch("touchEnd", []);
+  }
+  await expect(page.getByRole("status")).toContainText("Clean trace!");
+});
+
+// design/Writing.dc.html: green for quick handwriting, the mistake tone for the
+// review. A contrast theme drops the fills: the cards keep their edges.
+test("launcher: the cards' colours, and their edges in forced colours", async ({
+  context,
+  page,
+}) => {
+  await signedIn(context);
+  await context.route("https://supabase.test/**/review_items*", (route) =>
+    route.fulfill({ json: [MISSED] }),
+  );
+  await page.goto("/writing");
+  const card = page.getByRole("link", { name: /Review mistakes/ });
+  const quick = page.locator("section").filter({
+    has: page.getByRole("heading", { name: "Quick handwriting" }),
+  });
+  await expect(page.getByText("1 to review")).toBeVisible();
+  const green = "rgb(47, 163, 107)";
+  await expect(quick).toHaveCSS("border-top-color", green);
+  await expect(quick.locator("path").first()).toHaveCSS("stroke", green);
+  for (const tinted of [
+    card.locator(":scope > span").first(),
+    page.getByText("1 to review"),
+  ]) {
+    await expect(tinted).toHaveCSS("background-color", "rgb(251, 229, 227)");
+    await expect(tinted).toHaveCSS("color", "rgb(158, 37, 44)");
+  }
+  // A line drawing, not a filled shape.
+  await expect(card.locator("svg").first()).toHaveCSS("fill", "none");
+
+  await page.emulateMedia({ forcedColors: "active" });
+  await expect(card).toHaveCSS("border-top-width", "2px");
+  await expect(quick).toHaveCSS("border-top-style", "solid");
+});

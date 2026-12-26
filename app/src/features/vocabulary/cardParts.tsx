@@ -3,6 +3,7 @@
 import { audioUrl } from "../../lib/audio";
 import type { Card } from "../../lib/words";
 import { AudioButton } from "../../ui/AudioButton";
+import { Clips } from "../../ui/Clips";
 import styles from "./learn.module.css";
 
 // 个 goes with nearly any noun, so it is not pointed out (vocabulary 3.5).
@@ -20,12 +21,7 @@ export function WordClips({
   // The slow button says only its speed.
   short?: boolean;
 }) {
-  return (
-    <div className={styles.listen}>
-      <AudioButton src={audioUrl(clip)} label={name} />
-      <AudioButton src={audioUrl(clip)} label={name} slow compact={short} />
-    </div>
-  );
+  return <Clips src={audioUrl(clip)} label={name} compact={short} />;
 }
 
 export function Example({

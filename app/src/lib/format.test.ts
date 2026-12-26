@@ -10,6 +10,7 @@ import {
   passRule,
   scoreOutOf,
   unlockRule,
+  times,
 } from "./format";
 import { byId } from "./levels";
 
@@ -121,4 +122,8 @@ test.each([
 
 test("a level that can be picked has no hint", () => {
   expect(() => lockHint(3, 3)).toThrow("not locked");
+});
+
+test("a clip is played once or twice", () => {
+  expect([times(1), times(2)]).toEqual(["once", "twice"]);
 });
