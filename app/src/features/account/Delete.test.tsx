@@ -143,7 +143,10 @@ test("a deleted account is signed out, and sign-in says so once", async () => {
   ).toBeInTheDocument();
   expect(asked).toHaveBeenCalledTimes(1);
   expect(currentUserId()).toBeNull();
-  expect(sessionStorage).toHaveLength(0);
+  // Once said it is forgotten.
+  await vi.waitFor(() => {
+    expect(sessionStorage).toHaveLength(0);
+  });
 });
 
 test("a second press asks once", async () => {
