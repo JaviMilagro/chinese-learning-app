@@ -1,4 +1,7 @@
-/* What more than one component looks like. They take it with `composes`. */
+/* What more than one component looks like. They take it with `composes`.
+   The build copies these rules into each stylesheet that does, in any order
+   against the others: what overrides one has a higher specificity, such as
+   `section.name`. */
 
 /* How many there are, beside a label. */
 .count {
@@ -59,6 +62,50 @@
     background: Highlight;
     color: HighlightText;
   }
+}
+
+/* A white card on a section's page. */
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 16px;
+  border-radius: var(--radius-card);
+  background: var(--card);
+  box-shadow: var(--shadow-card);
+  overflow-wrap: anywhere;
+}
+
+/* Contrast themes drop the shadow and the background: the card keeps an edge. */
+@media (forced-colors: active) {
+  .card {
+    border: 2px solid CanvasText;
+  }
+}
+
+/* A card's title over its line of text. */
+.cardHead {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 4px 10px;
+}
+
+.cardHead h2,
+.cardHead p {
+  margin: 0;
+}
+
+.cardHead h2 {
+  font-family: var(--font-title);
+  font-size: 18px;
+  font-weight: 600;
+}
+
+.cardHead p {
+  font-size: 13px;
+  color: var(--secondary-text);
 }
 
 /* A list of a hub, and the row over it that names it and counts it. */
