@@ -1,8 +1,19 @@
 // docs/account.md §3.2–3.3 and §8; design/Onboarding and OnboardingLevel. The
 // step is in the address, so Back leads from the level to the name.
 
-import { useRef, useState, type ReactNode, type SubmitEvent } from "react";
-import { Navigate, useNavigate, useSearchParams } from "react-router";
+import {
+  useId,
+  useRef,
+  useState,
+  type ReactNode,
+  type SubmitEvent,
+} from "react";
+import {
+  Navigate,
+  useLocation,
+  useNavigate,
+  useSearchParams,
+} from "react-router";
 import {
   completeOnboarding,
   saveName,
@@ -13,16 +24,18 @@ import { useProfile } from "../../data/functions";
 import { count } from "../../lib/format";
 import { byId, rangeLabel, selectable } from "../../lib/levels";
 import { CONTENT_MAX_LEVEL } from "../../lib/config";
-import { MAX_NAME_LENGTH, validateDisplayName } from "../../lib/profile";
+import { validateDisplayName } from "../../lib/profile";
 import { Button } from "../../ui/Button";
 import { CloseButton } from "../../ui/CloseButton";
 import { useMessage, useScreenHeading } from "../../ui/focus";
 import { Loading } from "../../ui/Loading";
 import { ProgressHeader } from "../../ui/ProgressHeader";
 import { SectionBackground } from "../../ui/SectionBackground";
+import { useLeave } from "../../ui/useLeave";
 import { WordRow } from "../../ui/WordRow";
 import styles from "./account.module.css";
-import { LEVEL_TEXT } from "./levelText";
+import { levelText } from "./levelText";
+import { NameError } from "./NameError";
 import { Settled } from "./Settled";
 import { useOnline } from "./useOnline";
 
@@ -63,6 +76,13 @@ const Said = ({
   </div>
 );
 
+// The level picked on the second step travels with its history entry, so that it
+// is still picked after a step back, or a reload.
+const pickedIn = (state: unknown) => {
+  const { level } = (state ?? {}) as { level?: unknown };
+  return LEVELS.find(({ id }) => id === level)?.id ?? 1;
+};
+
 // That it is saving, or why it cannot.
 const Status = ({ sending }: { sending: boolean }) => {
   const online = useOnline();
@@ -75,13 +95,7 @@ const Status = ({ sending }: { sending: boolean }) => {
   );
 };
 
-function NameStep({
-  saved,
-  onSaved,
-}: {
-  saved: string;
-  onSaved: (name: string) => void;
-}) {
+function NameStep({ saved, level }: { saved: string; level: number }) {
   const { givenName } = useAuthUser();
   const navigate = useNavigate();
   const online = useOnline();
@@ -90,6 +104,7 @@ function NameStep({
   const [message, say] = useMessage();
   const heading = useScreenHeading("Your name");
   const input = useRef<HTMLInputElement>(null);
+  const wrong = useId();
   // A learner who stopped half way sees the name they gave.
   const name = typed ?? (saved || givenName);
   // Where the name in the box came from.
@@ -97,16 +112,18 @@ function NameStep({
   const source =
     typed !== undefined ? "Edited" : fromGoogle ? "From Google" : "Required";
   const valid = validateDisplayName(name);
+  const refused = name.trim() !== "" && valid === null;
 
   async function save(event: SubmitEvent) {
     event.preventDefault();
     if (valid === null || sending || !online) return;
     setSending(true);
     try {
+      // The new name is shown before this resolves.
       await saveName(valid);
-      onSaved(valid);
       // Only from here: whoever has moved on is not fetched back.
-      if (location.pathname === "/onboarding") await navigate("?step=level");
+      if (location.pathname === "/onboarding")
+        await navigate("?step=level", { state: { level } });
     } catch {
       say("Your name was not saved. Try again.");
       setSending(false);
@@ -155,6 +172,8 @@ function NameStep({
               autoComplete="given-name"
               placeholder="Your first name"
               value={name}
+              aria-invalid={refused || undefined}
+              aria-describedby={refused ? wrong : undefined}
               onChange={(event) => {
                 setTyped(event.target.value);
               }}
@@ -162,6 +181,7 @@ function NameStep({
             {name && (
               <CloseButton
                 label="Clear name"
+                className={styles.clear}
                 onClick={() => {
                   setTyped("");
                   // The button goes with the name.
@@ -170,11 +190,7 @@ function NameStep({
               />
             )}
           </div>
-          {name.trim() && valid === null && (
-            <p role="alert" className={styles.error}>
-              Enter 1–{MAX_NAME_LENGTH} characters for your display name.
-            </p>
-          )}
+          {refused && <NameError id={wrong} className={styles.error} />}
         </div>
         {/* Under the card, so that what is said moves nothing above it. */}
         <Status sending={sending} />
@@ -193,15 +209,23 @@ function NameStep({
   );
 }
 
-function LevelStep({ name }: { name: string }) {
-  const navigate = useNavigate();
+function LevelStep({
+  name,
+  picked,
+  onPick,
+}: {
+  name: string;
+  picked: number;
+  onPick: (level: number) => void;
+}) {
+  const back = useLeave("?step=name");
   const online = useOnline();
-  const [picked, setPicked] = useState(1);
   const [sending, setSending] = useState(false);
   const [message, say] = useMessage();
   const heading = useScreenHeading("Your starting level");
   const level = byId(picked);
-  const text = LEVEL_TEXT[picked];
+  const text = levelText(picked);
+  const samples = useId();
 
   async function start() {
     if (sending) return;
@@ -223,7 +247,7 @@ function LevelStep({ name }: { name: string }) {
         total={2}
         backLabel="Back to your name"
         onBack={() => {
-          if (!sending) void navigate("?step=name");
+          if (!sending) back();
         }}
       />
       <div className={styles.intro}>
@@ -245,7 +269,7 @@ function LevelStep({ name }: { name: string }) {
               className={styles.unseen}
               checked={picked === id}
               onChange={() => {
-                setPicked(id);
+                onPick(id);
               }}
             />
             {label}
@@ -257,11 +281,14 @@ function LevelStep({ name }: { name: string }) {
         <div>
           <h2 className={styles.levelName}>{level.label}</h2>
           <p className={styles.band}>
-            {text?.band} · {count(level.cumulativeWords)} words
+            {text.band} · {count(level.cumulativeWords)} words
           </p>
         </div>
-        <p className={styles.lead}>{text?.canDo}</p>
-        <ul className={styles.samples} aria-label="Sample words">
+        <p className={styles.lead}>{text.canDo}</p>
+        <p id={samples} className={styles.caption}>
+          Sample words at {level.label}
+        </p>
+        <ul className={styles.samples} aria-labelledby={samples}>
           {level.sampleWords.map((sample) => (
             <li key={sample.word}>
               <WordRow {...sample} />
@@ -292,18 +319,23 @@ export function Onboarding() {
   const profile = useProfile();
   const [params] = useSearchParams();
   const step = params.get("step");
-  // Known before the stored row has been read back.
-  const [given, setGiven] = useState<string>();
+  const navigate = useNavigate();
+  const { state } = useLocation() as { state: unknown };
+  const [picked, setPicked] = useState(() => pickedIn(state));
+  const pick = (level: number) => {
+    setPicked(level);
+    void navigate("?step=level", { replace: true, state: { level } });
+  };
   if (profile?.onboarded) return <Navigate to="/" replace />;
   // Not yet read: there may be a name to resume with.
   if (profile === undefined) return <Loading />;
-  const saved = given ?? profile?.name ?? "";
+  const saved = profile?.name ?? "";
   // docs/account.md §8: a learner who stopped half way resumes where they were.
   if (step === null || (step === "level" && !saved))
     return <Navigate to={saved ? "?step=level" : "?step=name"} replace />;
   return step === "level" ? (
-    <LevelStep name={saved} />
+    <LevelStep name={saved} picked={picked} onPick={pick} />
   ) : (
-    <NameStep saved={saved} onSaved={setGiven} />
+    <NameStep saved={saved} level={picked} />
   );
 }

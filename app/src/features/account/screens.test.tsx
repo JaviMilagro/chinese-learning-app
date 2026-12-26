@@ -402,6 +402,15 @@ test("a link from another browser is explained", async () => {
   await says(/did not work here. Open it in the browser you asked from/);
 });
 
+test("a name that is too long is said to the field", async () => {
+  await welcome();
+  const field = screen.getByLabelText("Display name");
+  expect(field).not.toHaveAttribute("aria-invalid");
+  type("Display name", "a".repeat(41));
+  expect(field).toHaveAttribute("aria-invalid", "true");
+  expect(field).toHaveAccessibleDescription(/Enter 1–40 characters/);
+});
+
 test("a name is required before going on", async () => {
   await welcome();
   expect(screen.getByText("Required")).toBeInTheDocument();
@@ -446,13 +455,16 @@ test("a second press saves once", async () => {
 // A double tap: the second press lands on the step that has just come up.
 test("a step that has just taken the other's place takes no press", async () => {
   const finishes = vi.spyOn(account, "completeOnboarding");
+  const leaving = vi.spyOn(account, "signOut");
+  // The clock a step settles by stands still, however busy the computer is.
+  vi.spyOn(performance, "now").mockReturnValue(performance.now());
   await levelStep();
   fireEvent.click(button("Start learning at HSK 1"), { detail: 1 });
   expect(finishes).not.toHaveBeenCalled();
   click("Back to your name");
   await heading("What should we call you?");
   fireEvent.click(button("Back to sign-in"), { detail: 1 });
-  expect(shell.server.ended).not.toContain(shell.me);
+  expect(leaving).not.toHaveBeenCalled();
 });
 
 test("Back does nothing while a step is being saved", async () => {
@@ -465,6 +477,101 @@ test("Back does nothing while a step is being saved", async () => {
   click("Back to your name");
   await heading("Home");
   expect(shell.server.ended).not.toContain(shell.me);
+});
+
+// A request that is answered when the test says so.
+const held = (name: "saveName" | "completeOnboarding") => {
+  let answer: () => void = () => undefined;
+  const sent = new Promise<void>((done) => {
+    answer = done;
+  });
+  vi.spyOn(account, name).mockReturnValue(sent);
+  return () =>
+    act(() => {
+      answer();
+      return sent;
+    });
+};
+// Time for a step back that should not happen: it would take a task or two.
+const aWhile = () => act(() => new Promise((done) => setTimeout(done, 100)));
+
+test("Back waits while the level is being saved", async () => {
+  await levelStep();
+  held("completeOnboarding");
+  click("Start learning at HSK 1");
+  click("Back to your name");
+  await aWhile();
+  expect(location.search).toBe("?step=level");
+});
+
+test("whoever has moved on is not fetched back", async () => {
+  await welcome();
+  const answer = held("saveName");
+  type("Display name", "Ana");
+  click("Continue");
+  act(() => {
+    history.pushState(null, "", "/");
+    dispatchEvent(new PopStateEvent("popstate"));
+  });
+  await heading("Home");
+  await answer();
+  await aWhile();
+  expect(location.pathname).toBe("/");
+});
+
+test("Back from the level leaves nothing to come back to", async () => {
+  await levelStep();
+  const entries = history.length;
+  click("Back to your name");
+  await settled("What should we call you?");
+  expect(location.search).toBe("?step=name");
+  expect(history.length).toBe(entries);
+  // Back in history, not one more entry ahead of it.
+  expect((history.state as { idx: number }).idx).toBe(0);
+});
+
+test("the level picked is still picked after a step back", async () => {
+  await levelStep();
+  fireEvent.click(screen.getByRole("radio", { name: "HSK 3" }));
+  // The history entry holds it at once, for a reload.
+  await vi.waitFor(() => {
+    expect(history.state).toMatchObject({ usr: { level: 3 } });
+  });
+  click("Back to your name");
+  await settled("What should we call you?");
+  click("Continue");
+  await settled("Where are you starting?");
+  expect(screen.getByRole("radio", { name: "HSK 3" })).toBeChecked();
+});
+
+// Another tab may have saved since.
+test("the name shown is the one stored, not the one typed here", async () => {
+  await levelStep("Ana");
+  const row = shell.server.profiles.get(shell.me);
+  if (row) row.display_name = "Bea";
+  connection(false);
+  connection(true);
+  click("Back to your name");
+  await settled("What should we call you?");
+  await vi.waitFor(() => {
+    expect(screen.getByLabelText("Display name")).toHaveValue("Bea");
+  });
+});
+
+// docs/account.md §6.
+test("every level that can be picked says what it is", async () => {
+  await levelStep();
+  for (const [label, band, canDo] of [
+    ["HSK 1", "Beginner · 300 words", "greet people"],
+    ["HSK 2", "Elementary · 504 words", "daily routines"],
+    ["HSK 3", "Lower intermediate · 1,011 words", "everyday conversations"],
+  ] as const) {
+    fireEvent.click(screen.getByRole("radio", { name: label }));
+    const card = screen.getByRole("region", { name: label });
+    expect(card).toHaveTextContent(band);
+    expect(card).toHaveTextContent(canDo);
+    expect(card).toHaveTextContent(`Sample words at ${label}`);
+  }
 });
 
 test("offline, sending the name's form saves nothing", async () => {

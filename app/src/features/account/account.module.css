@@ -290,10 +290,19 @@
   color: var(--accent-text);
 }
 
+/* The cross stands inside the box. */
 .nameField {
-  display: flex;
-  align-items: center;
-  gap: 6px;
+  position: relative;
+}
+.nameField .input {
+  padding-inline-end: var(--tap);
+}
+.nameField .clear {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-end: 0;
+  margin-block: auto;
+  background: transparent;
 }
 
 .error {
@@ -308,7 +317,7 @@
 
 .tiles {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(96px, 100%), 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(5em, 100%), 1fr));
   gap: 6px;
   margin: 0;
   padding: 0;
@@ -370,12 +379,16 @@
   color: var(--accent-text);
 }
 
+.caption {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--secondary-text);
+}
 .samples {
-  composes: column from "../../ui/shared.module.css";
+  composes: list from "../../ui/shared.module.css";
   gap: 8px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
 }
 
 /* Its line is kept before there is something to say, so that saying it moves

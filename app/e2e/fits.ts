@@ -9,7 +9,7 @@ export const fits = async (page: Page) => {
       all
         .filter((element) => {
           // What is only heard is cut away to nothing.
-          if (getComputedStyle(element).clipPath !== "none") return false;
+          if (getComputedStyle(element).clipPath === "inset(50%)") return false;
           const { left, right } = element.getBoundingClientRect();
           return (
             left < -0.5 ||

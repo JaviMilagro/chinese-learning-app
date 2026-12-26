@@ -1,14 +1,11 @@
 // The learner's name, and changing it (docs/account.md §3.4 and §8).
 
-import { useEffect, useRef, useState, type SubmitEvent } from "react";
+import { useEffect, useId, useRef, useState, type SubmitEvent } from "react";
 import { saveName, useAuthUser } from "../../data/account";
-import {
-  initialOf,
-  MAX_NAME_LENGTH,
-  validateDisplayName,
-} from "../../lib/profile";
+import { initialOf, validateDisplayName } from "../../lib/profile";
 import { Button } from "../../ui/Button";
 import { useMessage } from "../../ui/focus";
+import { NameError } from "./NameError";
 import styles from "./profile.module.css";
 import { useOnline } from "./useOnline";
 
@@ -23,6 +20,8 @@ function Editor({ name, onDone }: { name: string; onDone: () => void }) {
     input.current?.focus();
   }, []);
   const valid = validateDisplayName(typed);
+  const refused = tried && valid === null;
+  const wrong = useId();
 
   async function save(event: SubmitEvent) {
     event.preventDefault();
@@ -49,17 +48,15 @@ function Editor({ name, onDone }: { name: string; onDone: () => void }) {
           className={styles.input}
           autoComplete="given-name"
           value={typed}
+          aria-invalid={refused || undefined}
+          aria-describedby={refused ? wrong : undefined}
           onChange={(event) => {
             setTyped(event.target.value);
             setTried(false);
           }}
         />
       </label>
-      {tried && valid === null && (
-        <p role="alert" className={styles.error}>
-          Enter 1–{MAX_NAME_LENGTH} characters for your display name.
-        </p>
-      )}
+      {refused && <NameError id={wrong} className={styles.error} />}
       <p role="status" className={styles.status}>
         {sending
           ? "Saving your name…"

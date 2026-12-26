@@ -31,7 +31,8 @@ async function newLearner(page: Page) {
     row = { hsk_level: null, onboarded: false, ...row, ...body };
     return route.fulfill({
       status: request.method() === "POST" ? 201 : 200,
-      json: [{ id: "x" }],
+      // The stored row comes back, as from the database.
+      json: [row],
     });
   });
 }
@@ -165,7 +166,18 @@ for (const width of [320, 390]) {
     await page.goBack();
     await expect(page.getByLabel("Display name")).toHaveValue(/^Ana/);
     await page.goForward();
+    await expect(page.getByRole("radio", { name: "HSK 3" })).toBeChecked();
+    // A reload keeps it too.
+    await page.reload();
+    await expect(page.getByRole("radio", { name: "HSK 3" })).toBeChecked();
     await settle(page);
+    // The tiles stay in one row.
+    const tops = await page
+      .getByRole("radio")
+      .evaluateAll((all) =>
+        all.map((radio) => radio.parentElement?.getBoundingClientRect().top),
+      );
+    expect(new Set(tops).size).toBe(1);
     await scaleText(page, 2);
     await fits(page);
     await page.getByRole("button", { name: /Start learning at/ }).click();
