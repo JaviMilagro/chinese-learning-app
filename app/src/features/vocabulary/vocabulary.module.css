@@ -23,14 +23,8 @@
   gap: 8px;
 }
 
-/* A thousand rows: the browser draws the ones near the screen. It also clips
-   what spills out of a row, so each keeps room for its shadow and gives the
-   room back. */
-.words li {
-  margin: -6px -16px -20px;
-  padding: 6px 16px 20px;
-  content-visibility: auto;
-  contain-intrinsic-size: auto 66px;
+.words {
+  composes: longList from "../../ui/shared.module.css";
 }
 
 .tricky {

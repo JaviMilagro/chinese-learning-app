@@ -436,6 +436,27 @@ test("a section that cannot be fetched offers a reload", async () => {
   await context.close();
 });
 
+// docs/account.md §3.6: the lists above level 3 are not stored. One asked for
+// with no connection must not call the whole app out of date.
+test("the preview says it needs a connection, and reads on with one", async () => {
+  const context = await open(profile());
+  const page = await context.newPage();
+  await page.goto("/profile");
+  await stored(page);
+  await page.reload();
+  const preview = page.getByRole("link", { name: /^Preview HSK 4/ });
+  await expect(preview).toBeVisible();
+  await context.setOffline(true);
+  await preview.click();
+  await expect(page.getByText("This list needs a connection.")).toBeVisible();
+  await expect(
+    page.getByText("A part of the app could not be loaded"),
+  ).toHaveCount(0);
+  await context.setOffline(false);
+  await expect(page.getByText("996 of 996 shown")).toBeVisible(SLOW);
+  await context.close();
+});
+
 const update = (page: Page) =>
   page.evaluate(async () => {
     await (await navigator.serviceWorker.getRegistration())?.update();

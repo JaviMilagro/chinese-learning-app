@@ -126,5 +126,19 @@ export function ranking(query: string): (word: SearchableWord) => number {
   };
 }
 
+// The words that match, the best matches first. Equals keep the order they came
+// in.
+export function search<T extends SearchableWord>(
+  words: readonly T[],
+  query: string,
+): T[] {
+  const rank = ranking(query);
+  return words
+    .filter((word) => matches(query, word))
+    .map((word) => [word, rank(word)] as const)
+    .toSorted(([, a], [, b]) => a - b)
+    .map(([word]) => word);
+}
+
 // Whether a text holds Chinese characters, to be marked and drawn as such.
 export const hasHanzi = (text: string) => /\p{Script=Han}/u.test(text);
