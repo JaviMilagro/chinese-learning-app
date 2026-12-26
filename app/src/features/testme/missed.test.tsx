@@ -1,4 +1,4 @@
-// A missed question's name, and where it goes: docs/test-me.md §5.4. HSK 1 has
+// Where a missed question goes: docs/test-me.md §5.4. HSK 1 has
 // no handwriting question yet, nor a word of a level below its own.
 
 import { act, renderHook, waitFor } from "@testing-library/react";
@@ -6,7 +6,7 @@ import { expect, test, vi } from "vitest";
 import { signIn } from "../../data/fake-supabase";
 import { onboarded } from "../../data/test-shell";
 import type { TestItem } from "../../lib/content-types";
-import { headwordOf, useRouting } from "./missed";
+import { useRouting } from "./missed";
 import { shell } from "./testing";
 
 const item = (
@@ -21,32 +21,6 @@ const item = (
     options,
     review: { destination, vocabWordId: null, targetChar: null, ...review },
   }) as unknown as TestItem;
-
-test("a question is named by its card, character, order or right option", () => {
-  expect(headwordOf(item("vocabulary", { vocabWordId: "站|zhàn@3" }))).toEqual({
-    word: "站",
-    pinyin: "zhàn",
-  });
-  expect(headwordOf(item("writing", { targetChar: "爱" }))).toEqual({
-    word: "爱",
-    pinyin: "",
-  });
-  expect(
-    headwordOf(item("retest", {}, { answer: { correctOrder: ["我", "好"] } })),
-  ).toEqual({ word: "我好", pinyin: "" });
-  expect(
-    headwordOf(
-      item(
-        "retest",
-        {},
-        {
-          answer: { correctKey: "B" },
-          options: [{ key: "B", word: "本", pinyin: "běn" }],
-        },
-      ),
-    ),
-  ).toEqual({ word: "本", pinyin: "běn" });
-});
 
 async function routing() {
   shell.server.profiles.set(shell.me, { ...onboarded(), hsk_level: 3 });

@@ -84,6 +84,7 @@ function Round({
         correct={questions.length - missed.length}
         missed={missed}
         asked={questions}
+        retest={retest}
         onDone={leave}
       />
     );

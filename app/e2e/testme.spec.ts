@@ -166,7 +166,7 @@ test("a quiz from the hub to its retest", async ({ context, page }) => {
   }
   await expect(page.getByText("2 of 2 questions right")).toBeVisible();
   await expect.poll(() => kept.cleared.sort()).toEqual(ids.slice(0, 2).sort());
-  await button(page, "New quiz").click();
+  await button(page, "Done").click();
   await expect(button(page, /Start 5-question/)).toBeVisible();
   await expect(page.getByRole("link", { name: /Retest missed/ })).toBeHidden();
   expect(kept.results).toHaveLength(1);

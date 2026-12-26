@@ -1,10 +1,18 @@
 // The end of a quiz: results, where a missed question goes, and Retest missed
 // (docs/test-me.md §4 and §5.4).
 
-import { cleanup, fireEvent, screen, within } from "@testing-library/react";
+import {
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+  within,
+} from "@testing-library/react";
+import { MemoryRouter } from "react-router";
 import { expect, test, vi } from "vitest";
 import * as data from "../../data/functions";
 import { quizOfLevel } from "./quizFile";
+import { Results } from "./Results";
 import { button, click, open, shell } from "./testing";
 
 const GAP = "hsk1-qq-measure-book";
@@ -62,6 +70,18 @@ test("a finished quiz is shown and stored once", async () => {
   expect(main()).toContain("33%");
   expect(main()).toContain("Below the HSK 1 pass mark (60%)");
   expect(main()).toContain("Items missed · 2");
+  expect(screen.getByText("HSK 1 · Quick Quiz")).toHaveAttribute("lang", "en");
+  expect(main()).toContain("Round complete");
+  // Each missed question: its name, skill and explanation.
+  expect(main()).toContain(
+    "我妈妈想去医院 wǒ māma xiǎng qù yīyuàn · Sentences",
+  );
+  expect(main()).toContain("想 (xiǎng) comes before the verb");
+  // Below the line, and a third of the ring filled.
+  const card = screen.getByText("33%").closest("section");
+  expect(card?.style.getPropertyValue("--tone-text")).toBe("#A8451B");
+  const [, arc] = card?.querySelectorAll("circle") ?? [];
+  expect(Number(arc?.getAttribute("stroke-dashoffset"))).toBeCloseTo(130.5, 0);
   await vi.waitFor(() => {
     expect(results()).toHaveLength(1);
   });
@@ -96,6 +116,12 @@ test("the score of each skill is behind a tap", async () => {
     "Reading & Vocab 1 / 1",
     "Sentences 0 / 1",
     "Listening 0 / 1",
+  ]);
+  // Each row in the colour of its own score.
+  expect(rows.map((row) => row.style.getPropertyValue("--tone-text"))).toEqual([
+    "#1F7A55",
+    "#A8451B",
+    "#A8451B",
   ]);
 });
 
@@ -173,16 +199,21 @@ test("there is no last quiz to open without one", async () => {
   expect(await screen.findByRole("tablist")).toBeInTheDocument();
 });
 
-const stored = (asked: string[] | null, total: number, correct = total) =>
-  shell.server.results(shell.me).set("a", {
-    id: "a",
+const stored = (
+  asked: string[] | null,
+  total: number,
+  correct = total,
+  { id = "a", level = 1, missed = [] as string[], day = 1 } = {},
+) =>
+  shell.server.results(shell.me).set(id, {
+    id,
     mode: "quiz",
-    level: 1,
+    level,
     status: "final",
-    created_at: "2026-03-01T00:00:00+00:00",
+    created_at: `2026-03-0${String(day)}T00:00:00+00:00`,
     total_items: total,
     correct_items: correct,
-    missed: [],
+    missed: missed.map((itemId) => ({ itemId, answer: null })),
     skills: ["reading"],
     asked,
     length: null,
@@ -220,8 +251,13 @@ test("Retest asks the list; right takes a question off, wrong keeps it", async (
   // Already there.
   await button("Added to Retest");
   await next();
-  await resultsShown();
+  await screen.findByRole("heading", { name: "Retest results" });
   expect(retests()).toEqual([HEARD]);
+  // Its own title and way on.
+  expect(main()).toContain("HSK 1 · Retest");
+  screen.getByRole("heading", { name: "Retest results" });
+  await button("Done");
+  expect(screen.queryByRole("button", { name: "New quiz" })).toBeNull();
   // Only the right answer cleared, and a retest stores no result.
   expect(cleared).toHaveBeenCalledExactlyOnceWith(ORDER);
   expect(kept).not.toHaveBeenCalled();
@@ -261,8 +297,11 @@ test("a score of just the pass mark is at it", async () => {
   await open(1, "/test/quiz/results?level=1");
   await resultsShown();
   expect(main()).toContain("At or above the HSK 1 pass mark (60%)");
-  // Nothing missed is listed, and nothing waits to be retested.
-  expect(screen.queryByRole("button", { name: "Retest missed" })).toBeNull();
+  expect(main()).toContain("Nice work!");
+  const card = screen.getByText("60%").closest("section");
+  expect(card?.style.getPropertyValue("--tone-text")).toBe("#1F7A55");
+  // With nothing missed there is no list.
+  expect(main()).not.toContain("Items missed");
 });
 
 test("the second tap of a double tap saves, leaves and retests nothing", async () => {
@@ -348,4 +387,63 @@ test("a word still being learnt is not saved yet", async () => {
     "aria-disabled",
     "false",
   );
+});
+
+test("the same quiz finished twice has one name, so is stored once", async () => {
+  const sent = vi.spyOn(data, "saveQuizResult");
+  await open(1, quiz([GAP]));
+  await answer(/本/);
+  // The entry as another tab would copy it, before the quiz is finished.
+  const path = `${location.pathname}${location.search}`;
+  const state: unknown = history.state;
+  await next();
+  await resultsShown();
+  cleanup();
+  await open(1, path, state);
+  await next();
+  await resultsShown();
+  const [first, second] = sent.mock.calls.map(([result]) => result.id);
+  expect(second).toBe(first);
+  await vi.waitFor(() => {
+    expect(results()).toHaveLength(1);
+  });
+});
+
+test("the last quiz is this level’s, not a later one of another", async () => {
+  stored(null, 5, 3);
+  stored(null, 10, 1, { id: "b", level: 2, day: 2 });
+  await open(1, "/test/quiz/results?level=1");
+  await resultsShown();
+  expect(main()).toContain("3 of 5 questions right");
+});
+
+test.each([
+  [["hsk1-qq-gone", GAP], "1 question is no longer available."],
+  [["hsk1-qq-gone", "hsk1-qq-lost"], "2 questions are no longer available."],
+])("a missed question that is gone still counts: %s", async (ids, line) => {
+  stored(null, 5, 3, { missed: ids });
+  await open(1, "/test/quiz/results?level=1");
+  await resultsShown();
+  expect(main()).toContain("Items missed · 2");
+  expect(main()).toContain(line);
+});
+
+test("a level with no pass line says nothing of one", () => {
+  render(
+    <MemoryRouter>
+      <Results
+        level={7}
+        quiz={{ stimuli: [], items: [] }}
+        total={2}
+        correct={0}
+        missed={[]}
+        asked={null}
+        onDone={() => undefined}
+      />
+    </MemoryRouter>,
+  );
+  expect(main()).toContain("0 of 2 questions right");
+  expect(main()).not.toMatch(/pass|benchmark|below/i);
+  // Nothing right fills nothing: only the track is drawn.
+  expect(document.querySelectorAll("circle")).toHaveLength(1);
 });

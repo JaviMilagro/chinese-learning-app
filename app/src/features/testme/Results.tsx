@@ -5,17 +5,43 @@ import { useRetest } from "../../data/functions";
 import type { QuizFile, TestItem } from "../../lib/content-types";
 import { passRule, plural } from "../../lib/format";
 import { byId } from "../../lib/levels";
-import { scoreTone, toneVariables } from "../../lib/theme";
+import { passMark, scoreTone, toneVariables } from "../../lib/theme";
 import { Button } from "../../ui/Button";
 import { Disclosure } from "../../ui/Disclosure";
 import { RouteButton } from "../../ui/RouteButton";
 import { ScreenHeader } from "../../ui/ScreenHeader";
 import { retestAddress } from "./addresses";
-import { headwordOf, useRouting } from "./missed";
+import { headwordOf } from "./headword";
+import { useRouting } from "./missed";
 import { skillLabel, skillsIn } from "./picks";
 import { RETEST_AT_ONCE, waiting } from "./retest";
 import styles from "./results.module.css";
 import { percent } from "./score";
+
+const RADIUS = 31;
+const AROUND = 2 * Math.PI * RADIUS;
+
+// The score in a ring filled as far (design/TestMeResults.dc.html).
+function ScoreRing({ score }: { score: number }) {
+  const circle = { cx: 38, cy: 38, r: RADIUS };
+  return (
+    <div className={styles.ring}>
+      <svg aria-hidden="true" viewBox="0 0 76 76">
+        <circle {...circle} className={styles.track} />
+        {/* A round end would draw a dot for nothing. */}
+        {score > 0 && (
+          <circle
+            {...circle}
+            className={styles.arc}
+            strokeDasharray={AROUND}
+            strokeDashoffset={AROUND * (1 - score / 100)}
+          />
+        )}
+      </svg>
+      <span className={styles.score}>{score}%</span>
+    </div>
+  );
+}
 
 function BySkill({
   level,
@@ -61,16 +87,18 @@ function BySkill({
 function Missed({
   level,
   missed,
+  unavailable,
 }: {
   level: number;
   missed: readonly TestItem[];
+  unavailable: number;
 }) {
   const { sent, send } = useRouting();
   const left = missed.filter((item) => !sent(item));
   return (
     <>
       <div className={styles.listHead}>
-        <h2>Items missed · {missed.length}</h2>
+        <h2>Items missed · {missed.length + unavailable}</h2>
         <span>
           {missed.length - left.length} of {missed.length} saved
         </span>
@@ -100,6 +128,12 @@ function Missed({
           );
         })}
       </ul>
+      {unavailable > 0 && (
+        <p className={styles.tag}>
+          {plural(unavailable, "question")} {unavailable === 1 ? "is" : "are"}{" "}
+          no longer available.
+        </p>
+      )}
       <Button
         variant="secondary"
         disabled={left.length === 0}
@@ -120,6 +154,8 @@ export function Results({
   correct,
   missed,
   asked,
+  unavailable = 0,
+  retest = false,
   onDone,
 }: {
   level: number;
@@ -129,6 +165,10 @@ export function Results({
   missed: readonly TestItem[];
   // Null when the questions asked are not known.
   asked: readonly TestItem[] | null;
+  // Missed questions that are no longer in the content.
+  unavailable?: number;
+  // A retest is over: it has its own title and way on, and no result is kept.
+  retest?: boolean;
   // Out of the quiz, to the hub.
   onDone: () => void;
 }) {
@@ -140,34 +180,41 @@ export function Results({
   );
   const { exam, label } = byId(level);
   const score = percent(correct, total);
-  const line = exam.passRatio === null ? null : percent(exam.passRatio, 1);
+  const mark = passMark(score, exam);
   return (
     <>
       <ScreenHeader
         backLabel="Back to Test Me"
         onBack={onDone}
-        label="测试 · cèshì"
-        title="Quiz results"
+        label={`${label} · ${retest ? "Retest" : "Quick Quiz"}`}
+        labelLang="en"
+        title={retest ? "Retest results" : "Quiz results"}
       />
       <section
         className={styles.summary}
         style={toneVariables(scoreTone(score, exam))}
       >
-        <span className={styles.score}>{score}%</span>
-        <div>
+        <ScoreRing score={score} />
+        <div className={styles.words}>
+          {/* Vocabulary's words for its quiz results. */}
+          <p className={styles.headline}>
+            {mark?.met ? "Nice work!" : "Round complete"}
+          </p>
           <p>
             {correct} of {plural(total, "question")} right
           </p>
-          {line !== null && (
+          {mark && (
             <p className={styles.badge}>
-              {score >= line ? "At or above" : "Below"} the {label}{" "}
-              {passRule(exam).label.toLowerCase()} ({line}%)
+              {mark.met ? "At or above" : "Below"} the {label}{" "}
+              {passRule(exam).label.toLowerCase()} ({mark.line}%)
             </p>
           )}
         </div>
       </section>
       {asked && <BySkill level={level} asked={asked} missed={missed} />}
-      {missed.length > 0 && <Missed level={level} missed={missed} />}
+      {missed.length + unavailable > 0 && (
+        <Missed level={level} missed={missed} unavailable={unavailable} />
+      )}
       <div className={styles.foot}>
         {again.length > 0 && (
           <Button
@@ -189,7 +236,7 @@ export function Results({
             if (clicks < 2) onDone();
           }}
         >
-          New quiz
+          {retest ? "Done" : "New quiz"}
         </Button>
       </div>
     </>

@@ -11,6 +11,7 @@ import { useScreenHeading } from "./ui/focus";
 // The sections that have their screens.
 const BUILT: Built = {
   vocabulary: "/vocabulary",
+  writing: "/writing",
   listening: "/listening",
   testme: "/test",
 };
