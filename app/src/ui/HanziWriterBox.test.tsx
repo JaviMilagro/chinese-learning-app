@@ -268,13 +268,14 @@ test("the box says what it is, is reached by Tab and holds nothing", async () =>
 test("a character with no strokes says that the box could not load", async () => {
   render(<Box char="A" mode="trace" />);
   expect(screen.getByRole("status")).toHaveTextContent("Loading…");
-  expect(await screen.findByRole("alert")).toHaveTextContent(
-    "The writing box could not load",
-  );
-  // The box draws it before the effect that hands the test the writer has run.
+  // The test's handle is given in an effect, which may come after the alert
+  // is on screen: it is what says the box has settled.
   await vi.waitFor(() => {
     expect(writer.state).toBe("failed");
   });
+  expect(screen.getByRole("alert")).toHaveTextContent(
+    "The writing box could not load",
+  );
   expect(writer.strokes).toBeUndefined();
   // There is nothing to command.
   writer.animate();
