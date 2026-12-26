@@ -114,14 +114,6 @@ test("a checked order is still there after a reload", async () => {
   expect(main()).toContain("Correct order: 我妈妈想去医院");
 });
 
-test("after the last question the learner is back at the hub", async () => {
-  await open(1, quiz(GAP));
-  await click(/not sure/);
-  await click("Finish");
-  expect(await screen.findByRole("tablist")).toBeInTheDocument();
-  expect(location.pathname).toBe("/test");
-});
-
 test.each([
   ["a question that does not exist", "/test/quiz?level=1&q=hsk1-qq-gone"],
   ["no questions", "/test/quiz?level=1"],
@@ -189,10 +181,12 @@ test("the next order starts with an empty sentence", async () => {
 
 test("a question with no screen yet leads to the hub", async () => {
   const file = await files.quizOfLevel(1);
-  const item = file?.items.find((i) => i.itemId === GAP);
-  vi.spyOn(files, "questionById").mockReturnValue(
-    item && { ...item, options: [] },
-  );
+  vi.spyOn(files, "quizOfLevel").mockResolvedValue({
+    stimuli: [],
+    items: (file?.items ?? []).map((item) =>
+      item.itemId === GAP ? { ...item, options: [] } : item,
+    ),
+  });
   await open(1, quiz(GAP));
   expect(await screen.findByRole("tablist")).toBeInTheDocument();
 });

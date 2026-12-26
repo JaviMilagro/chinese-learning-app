@@ -1,0 +1,253 @@
+// The end of a quiz: results, where a missed question goes, and Retest missed
+// (docs/test-me.md §4 and §5.4).
+
+import { cleanup, fireEvent, screen, within } from "@testing-library/react";
+import { expect, test, vi } from "vitest";
+import { quizOfLevel } from "./quizFile";
+import { button, click, open, shell } from "./testing";
+
+const GAP = "hsk1-qq-measure-book";
+const ORDER = "hsk1-qq-order-mother";
+const HEARD = "hsk1-qq-reply-time";
+
+const quiz = (ids: string[], more = "") =>
+  `/test/quiz?level=1&q=${ids.join(",")}${more}`;
+const main = () => document.body.textContent;
+const retests = () => [...shell.server.retests(shell.me).keys()];
+const results = () => [...shell.server.results(shell.me).values()];
+const saved = () =>
+  [...shell.server.items(shell.me).values()].map((row) => ({
+    key: row.item_key,
+    kind: row.kind,
+    level: row.level,
+    source: row.source,
+  }));
+const next = async () => {
+  await click(/^(Next question|See results)$/);
+};
+const answer = async (name: RegExp) => {
+  fireEvent.click(
+    within(
+      await screen.findByRole("group", { name: "Answer choices" }),
+    ).getByRole("button", { name }),
+  );
+};
+const order = async (...words: string[]) => {
+  const pool = await screen.findByRole("group", { name: "Words" });
+  for (const word of words)
+    fireEvent.click(
+      within(pool).getByRole("button", { name: new RegExp(word) }),
+    );
+  await click("Check word order");
+};
+const resultsShown = () =>
+  screen.findByRole("heading", { name: "Quiz results" });
+
+// The gap right, the order wrong, the recording not caught.
+async function finish(ids = [GAP, ORDER, HEARD]) {
+  await open(1, quiz(ids));
+  await answer(/本/);
+  await next();
+  await order("想", "我妈妈", "去医院");
+  await next();
+  await click(/didn’t catch/);
+  await next();
+  await resultsShown();
+}
+
+test("a finished quiz is shown and stored once", async () => {
+  await finish();
+  expect(main()).toContain("1 of 3 questions right");
+  expect(main()).toContain("33%");
+  expect(main()).toContain("Below the HSK 1 pass mark (60%)");
+  expect(main()).toContain("Items missed · 2");
+  await vi.waitFor(() => {
+    expect(results()).toHaveLength(1);
+  });
+  expect(results()[0]).toMatchObject({
+    mode: "quiz",
+    level: 1,
+    status: "final",
+    total_items: 3,
+    correct_items: 1,
+    missed: [
+      { itemId: ORDER, answer: "想我妈妈去医院" },
+      { itemId: HEARD, answer: null },
+    ],
+    skills: ["reading", "grammar", "listening"],
+    asked: [GAP, ORDER, HEARD],
+  });
+  // A reload of the results stores nothing again, nor starts the quiz again.
+  const path = `${location.pathname}${location.search}`;
+  const state: unknown = history.state;
+  cleanup();
+  await open(1, path, state);
+  await resultsShown();
+  expect(results()).toHaveLength(1);
+});
+
+test("the score of each skill is behind a tap", async () => {
+  await finish();
+  await click("By skill");
+  const panel = screen.getByRole("button", { name: "By skill" });
+  const rows = within(panel.parentElement ?? panel).getAllByRole("listitem");
+  expect(rows.map((row) => row.textContent)).toEqual([
+    "Reading & Vocab 1 / 1",
+    "Sentences 0 / 1",
+    "Listening 0 / 1",
+  ]);
+});
+
+test("nothing is sent anywhere by itself, and each miss goes by a tap", async () => {
+  await finish();
+  await vi.waitFor(() => {
+    expect(results()).toHaveLength(1);
+  });
+  expect(retests()).toEqual([]);
+  expect(saved()).toEqual([]);
+  expect(main()).toContain("0 of 2 saved");
+  await click("Add to Retest: 我妈妈想去医院");
+  expect(await button("Added to Retest: 我妈妈想去医院")).toHaveAttribute(
+    "aria-disabled",
+    "true",
+  );
+  await vi.waitFor(() => {
+    expect(retests()).toEqual([ORDER]);
+  });
+  await click("Save all missed items");
+  expect(await button("All missed items saved ✓")).toBeDisabled();
+  expect(main()).toContain("2 of 2 saved");
+  await vi.waitFor(() => {
+    expect(retests()).toEqual([ORDER, HEARD]);
+  });
+});
+
+test("a missed word goes to Vocabulary with its card’s level", async () => {
+  // Asked at HSK 1, the card is its own level's.
+  await open(1, quiz([GAP]));
+  await answer(/口/);
+  await click("Save to Vocabulary");
+  await vi.waitFor(() => {
+    expect(saved()).toEqual([
+      {
+        key: "本|běn",
+        kind: "word",
+        level: 1,
+        source: "saved_from_test",
+      },
+    ]);
+  });
+  expect(await button("Saved to Vocabulary")).toBeInTheDocument();
+});
+
+test("a right answer has nothing to send", async () => {
+  await open(1, quiz([GAP]));
+  await answer(/本/);
+  await button("See results");
+  expect(screen.queryByRole("button", { name: /Save to/ })).toBeNull();
+});
+
+test("the last quiz is opened from the hub, with its skills", async () => {
+  await finish();
+  await click("New quiz");
+  fireEvent.click(await screen.findByRole("link", { name: /Last HSK 1 quiz/ }));
+  await resultsShown();
+  expect(main()).toContain("1 of 3 questions right");
+  expect(main()).toContain("Items missed · 2");
+  expect(await button("By skill")).toBeInTheDocument();
+});
+
+test.each([
+  ["nothing was kept of what it asked", null],
+  ["a question it asked is gone", [GAP, "hsk1-qq-gone"]],
+])("a stored quiz has no score by skill when %s", async (_, asked) => {
+  stored(asked, 2);
+  await open(1, "/test/quiz/results?level=1");
+  await resultsShown();
+  expect(screen.queryByRole("button", { name: "By skill" })).toBeNull();
+});
+
+test("there is no last quiz to open without one", async () => {
+  await open(1, "/test/quiz/results?level=1");
+  expect(await screen.findByRole("tablist")).toBeInTheDocument();
+});
+
+const stored = (asked: string[] | null, total: number) =>
+  shell.server.results(shell.me).set("a", {
+    id: "a",
+    mode: "quiz",
+    level: 1,
+    status: "final",
+    created_at: "2026-03-01T00:00:00+00:00",
+    total_items: total,
+    correct_items: total,
+    missed: [],
+    skills: ["reading"],
+    asked,
+    length: null,
+    delivery: null,
+    form_id: null,
+    sections: null,
+    parts: null,
+    total: null,
+    passed: null,
+    band: null,
+  });
+
+const list = (...ids: string[]) => {
+  for (const [i, item_id] of ids.entries())
+    shell.server.retests(shell.me).set(item_id, {
+      item_id,
+      level: 1,
+      added_at: `2026-03-01T00:00:${String(i).padStart(2, "0")}+00:00`,
+    });
+};
+
+test("Retest asks the list; right takes a question off, wrong keeps it", async () => {
+  list(ORDER, HEARD);
+  await open(1);
+  fireEvent.click(await screen.findByRole("link", { name: /Retest missed/ }));
+  expect(location.search).toContain("retest=1");
+  await order("我妈妈", "想", "去医院");
+  await vi.waitFor(() => {
+    expect(retests()).toEqual([HEARD]);
+  });
+  await next();
+  await click(/didn’t catch/);
+  // Already there.
+  await button("Added to Retest");
+  await next();
+  await resultsShown();
+  expect(retests()).toEqual([HEARD]);
+  // A retest stores no result.
+  expect(results()).toEqual([]);
+  // The one that is left, again.
+  await click("Retest missed");
+  expect(await screen.findByText("1 / 1")).toBeInTheDocument();
+});
+
+test("Retest takes the oldest twenty at most", async () => {
+  const file = await quizOfLevel(1);
+  const ids = file?.items.map((item) => item.itemId) ?? [];
+  list(...ids.slice(0, 25));
+  await open(1);
+  const link = await screen.findByRole("link", { name: /Retest missed/ });
+  expect(link).toHaveTextContent("25 missed HSK 1 questions");
+  const q = new URL(link.getAttribute("href") ?? "", "http://x").searchParams;
+  expect(q.get("q")?.split(",")).toEqual(ids.slice(0, 20));
+});
+
+test("a question had before comes after those not had", async () => {
+  const file = await quizOfLevel(1);
+  const ids = (file?.items ?? [])
+    .filter((item) => item.skill === "listening")
+    .map((item) => item.itemId);
+  // Every listening question but five has been asked.
+  stored(ids.slice(5), 1);
+  await open(1, "/test?n=5&skills=listening");
+  // The results have been read once the last quiz's card is there.
+  await screen.findByRole("link", { name: /Last HSK 1 quiz/ });
+  await click(/^Start/);
+  const asked = new URLSearchParams(location.search).get("q")?.split(",");
+  expect(asked?.sort()).toEqual(ids.slice(0, 5).sort());
+});

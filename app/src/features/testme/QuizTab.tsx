@@ -3,7 +3,11 @@
 
 import { useCallback } from "react";
 import { useNavigate, useSearchParams } from "react-router";
-import { useLatestResult, useRetest } from "../../data/functions";
+import {
+  useAskedItems,
+  useLatestResult,
+  useRetest,
+} from "../../data/functions";
 import { count, plural } from "../../lib/format";
 import type { QuizFile } from "../../lib/content-types";
 import { byId } from "../../lib/levels";
@@ -14,10 +18,11 @@ import { Replay } from "../../ui/Replay";
 import { useLoaded, WhenRead } from "../../ui/WhenRead";
 import { Target } from "./icons";
 import styles from "./hub.module.css";
+import { quizAddress, resultsAddress, retestAddress } from "./addresses";
 import { pickedSize, pickedSkills, SIZES, skillLabel, skillsIn } from "./picks";
 import { quizOfLevel } from "./quizFile";
 import { canAsk, chooseQuestions } from "./quizRound";
-import { waiting } from "./retest";
+import { RETEST_AT_ONCE, waiting } from "./retest";
 import { percent } from "./score";
 
 // Changes one pick in the address, from what the address holds by then: a
@@ -38,6 +43,7 @@ function Setup({
 }) {
   const navigate = useNavigate();
   const [params] = useSearchParams();
+  const asked = useAskedItems(level);
   const offered = skillsIn(quiz.items.filter(canAsk));
   const skills = pickedSkills(params.get("skills"), offered);
   const size = pickedSize(params.get("n"));
@@ -116,18 +122,19 @@ function Setup({
           if (clicks > 1) return;
           // As picked by now, though the screen may not show it yet.
           const picked = new URLSearchParams(window.location.search);
-          // Which questions the learner has had is not stored yet.
           const questions = chooseQuestions(
             quiz.items,
             pickedSkills(picked.get("skills"), offered),
             pickedSize(picked.get("n")),
-            new Set(),
+            // Those had before come last.
+            new Set(asked),
           );
-          const address = new URLSearchParams({
-            level: String(level),
-            q: questions.map((item) => item.itemId).join(","),
-          });
-          void navigate(`/test/quiz?${address.toString()}`);
+          void navigate(
+            quizAddress(
+              level,
+              questions.map((item) => item.itemId),
+            ),
+          );
         }}
       >
         Start {length}-question {byId(level).label} quiz
@@ -143,22 +150,22 @@ function Earlier({ level, quiz }: { level: number; quiz: QuizFile }) {
   const listed = waiting(
     (retests ?? []).filter((retest) => retest.level === level),
     quiz,
-  ).length;
+  );
   const label = byId(level).label;
   const score = last && percent(last.correctItems, last.totalItems);
   return (
     <>
-      {listed > 0 && (
+      {listed.length > 0 && (
         <CardLink
-          to={`/test/retest?level=${String(level)}`}
+          to={retestAddress(level, listed.slice(0, RETEST_AT_ONCE))}
           icon={<Replay />}
           title="Retest missed"
-          text={plural(listed, `missed ${label} question`)}
+          text={plural(listed.length, `missed ${label} question`)}
         />
       )}
       {last && (
         <CardLink
-          to={`/test/quiz/results?level=${String(level)}`}
+          to={resultsAddress(level)}
           icon={<span className={styles.score}>{score}%</span>}
           tone={{
             ...scoreTone(Number(score), byId(level).exam),
