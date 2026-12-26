@@ -79,7 +79,7 @@ function Cards({ level }: { level: number }) {
         </Button>
       </section>
       <Link to="/writing/choose" className={choose.link}>
-        Choose characters
+        Choose characters, radicals &amp; look-alikes
       </Link>
       <CardLink
         to="/writing/review"

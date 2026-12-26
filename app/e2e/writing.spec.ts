@@ -267,6 +267,15 @@ for (const width of [320, 390]) {
     await page.evaluate(() => document.fonts.ready);
     await doubleText(page);
     expect(await fits(page)).toBe(true);
+    const sheet = page.getByRole("dialog", { name: "Filter characters" });
+    for (const mode of ["Components", "Look-alikes"]) {
+      await page.getByRole("button", { name: /^Filter/ }).click();
+      // By key: the sheet takes no tap begun before it could be read.
+      await sheet.getByRole("button", { name: mode }).press("Enter");
+      expect(await fits(page)).toBe(true);
+      await sheet.getByRole("button", { name: "Done" }).press("Enter");
+      expect(await fits(page)).toBe(true);
+    }
     // The way on stays in view, and Back from the session returns to the picks.
     const start = page.getByRole("button", { name: "Practise 1 character" });
     await expect(start).toBeInViewport();

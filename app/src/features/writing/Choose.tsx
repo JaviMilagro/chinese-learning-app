@@ -1,32 +1,36 @@
-// Choose characters (docs/writing.md §4): pick a session by hand from the
-// level's characters. The picks and the search are in the address, so Back
-// returns to them.
+// Choose characters (docs/writing.md §4): pick a session by hand, from all of
+// the level's characters, by shared component or by look-alike pair. The
+// picks, the search and the filters are in the address, so Back returns to them.
 
 import { useState } from "react";
 import { useNavigate, useSearchParams } from "react-router";
+import groups from "../../../../data/content/characters/groups.json";
 import {
   useProfile,
   useReviewItems,
   type ReviewItem,
 } from "../../data/functions";
 import type { CharacterCard } from "../../lib/content-types";
-import { plural } from "../../lib/format";
+import { capitalize, plural } from "../../lib/format";
 import { byId } from "../../lib/levels";
 import { matches, ranking } from "../../lib/pinyin";
 import { status, type Status } from "../../lib/srs";
 import { statusTone, toneVariables } from "../../lib/theme";
 import { Button } from "../../ui/Button";
+import { Chips } from "../../ui/Chips";
 import { EmptyState } from "../../ui/EmptyState";
 import { Loading } from "../../ui/Loading";
 import { ScreenHeader } from "../../ui/ScreenHeader";
 import { SearchField } from "../../ui/SearchField";
 import { SectionBackground } from "../../ui/SectionBackground";
+import { Sheet } from "../../ui/Sheet";
 import { useNow } from "../../ui/useNow";
 import { cardsOf } from "./cards";
 import styles from "./choose.module.css";
 import { practiseAddress } from "./session";
 import { useLevelPicker } from "./useLevelPicker";
 
+const { components, lookalikes } = groups;
 // The statuses a tile marks with a dot.
 const DOTS = ["mistake", "due", "mastered"] as const;
 // Read out; a mistake is due as well, and says the stronger one.
@@ -39,6 +43,11 @@ const SPOKEN: Record<Status, string> = {
 };
 
 const due = (state: Status) => state === "due" || state === "mistake";
+const FILTERS = [
+  ["due", "Due", due],
+  ["mistake", "Mistakes", (state: Status) => state === "mistake"],
+  ["new", "New", (state: Status) => state === "new"],
+] as const;
 
 type Tile = { card: CharacterCard; state: Status };
 
@@ -82,6 +91,7 @@ function Picker({ level }: { level: number }) {
   // The box holds its own text: the router updates the address a moment later,
   // and a box bound to it drops letters as they are typed.
   const [query, setQuery] = useState(() => params.get("q") ?? "");
+  const [sheet, setSheet] = useState(false);
   const now = useNow(items);
   if (items === undefined) return <Loading />;
 
@@ -145,6 +155,10 @@ function Picker({ level }: { level: number }) {
     );
   };
 
+  const mode = ["components", "lookalikes"].find(
+    (m) => m === params.get("mode"),
+  );
+  const filter = FILTERS.find(([value]) => value === params.get("show"));
   const waiting = pool
     .filter(({ card, state }) => due(state) && !chosen.has(card.char))
     .map(({ card }) => card.char);
@@ -155,22 +169,44 @@ function Picker({ level }: { level: number }) {
     meanings: [card.meaning],
   });
   const found = pool
-    .filter((one) => matches(query, searchable(one)))
+    .filter(
+      (one) =>
+        (!filter || filter[2](one.state)) && matches(query, searchable(one)),
+    )
     .toSorted((a, b) => rank(searchable(a)) - rank(searchable(b)));
   const label = byId(level).label;
+  const changes = Number(Boolean(mode)) + Number(Boolean(filter));
+  const filterLabel =
+    mode === "components"
+      ? "Filter · Components"
+      : mode === "lookalikes"
+        ? "Filter · Look-alikes"
+        : changes
+          ? `Filter (${String(changes)})`
+          : "Filter";
   const sample = pool[0]?.card;
 
   return (
     <>
       <div className={styles.tools}>
-        <div className={styles.search}>
-          <SearchField
-            label="Search characters"
-            placeholder="Hanzi, pinyin or meaning"
-            value={query}
-            onChange={search}
-          />
-        </div>
+        {!mode && (
+          <div className={styles.search}>
+            <SearchField
+              label="Search characters"
+              placeholder="Hanzi, pinyin or meaning"
+              value={query}
+              onChange={search}
+            />
+          </div>
+        )}
+        <Button
+          variant={changes ? "primary" : "secondary"}
+          onClick={() => {
+            setSheet(true);
+          }}
+        >
+          {filterLabel}
+        </Button>
         {waiting.length > 0 && (
           <Button
             variant="tinted"
@@ -183,18 +219,18 @@ function Picker({ level }: { level: number }) {
         )}
       </div>
 
-      {level === 1 && (
+      {!mode && level === 1 && (
         <p className={styles.note}>
           <strong>Starter 100 (shared with HSK 2)</strong> · Trace-first
           practice.
         </p>
       )}
-      {found.length > 0 && (
+      {!mode && found.length > 0 && (
         <div className={styles.grid}>
           {found.map(({ card }) => tile(card.char))}
         </div>
       )}
-      {found.length === 0 && sample && (
+      {!mode && found.length === 0 && sample && (
         <EmptyState
           title="No characters found"
           action={
@@ -202,7 +238,7 @@ function Picker({ level }: { level: number }) {
               variant="secondary"
               onClick={() => {
                 setQuery("");
-                set({ q: null });
+                set({ q: null, show: null });
               }}
             >
               Show all {label}
@@ -212,6 +248,72 @@ function Picker({ level }: { level: number }) {
           Nothing in {label} matches. Try a character ({sample.char}), pinyin (
           {sample.pinyin}) or a meaning ({sample.meaning}).
         </EmptyState>
+      )}
+
+      {mode === "components" && (
+        <>
+          <p className={styles.intro}>
+            {label} handwriting characters by shared radical or component.
+          </p>
+          {components.map(({ component, name, pinyin, chars }) => {
+            const own = chars.filter((char) => tiles.has(char));
+            return (
+              own.length > 0 && (
+                <section key={component} className={styles.group}>
+                  <div className={styles.head}>
+                    <h2>
+                      <span lang="zh-CN">{component}</span> {capitalize(name)}{" "}
+                      <span className={styles.hint}>{pinyin}</span>
+                    </h2>
+                    <button
+                      type="button"
+                      className={styles.all}
+                      aria-label={`Pick all ${component} ${name}`}
+                      onClick={() => {
+                        add(own);
+                      }}
+                    >
+                      Pick all
+                    </button>
+                  </div>
+                  <div className={styles.grid}>{own.map(tile)}</div>
+                </section>
+              )
+            );
+          })}
+        </>
+      )}
+
+      {mode === "lookalikes" && (
+        <>
+          <p className={styles.intro}>
+            Compare easily confused handwriting pairs (
+            <span lang="zh-CN">形近字</span> · xíngjìnzì) side by side.
+          </p>
+          {lookalikes.map((pair) => {
+            const name = pair.join(" · ");
+            return (
+              pair.every((char) => tiles.has(char)) && (
+                <section key={name} className={styles.group}>
+                  <div className={styles.head}>
+                    <h2 lang="zh-CN">{name}</h2>
+                    <button
+                      type="button"
+                      className={styles.all}
+                      aria-label={`Pick pair ${name}`}
+                      onClick={() => {
+                        add(pair);
+                      }}
+                    >
+                      Pick pair
+                    </button>
+                  </div>
+                  <div className={styles.grid}>{pair.map(tile)}</div>
+                </section>
+              )
+            );
+          })}
+        </>
       )}
 
       <div className={styles.dock}>
@@ -237,6 +339,81 @@ function Picker({ level }: { level: number }) {
             : `Practise ${plural(picked.length, "character")}`}
         </Button>
       </div>
+
+      {sheet && (
+        <Sheet
+          title="Filter characters"
+          onClose={() => {
+            setSheet(false);
+          }}
+        >
+          <div className={styles.option}>
+            <span aria-hidden="true">Browse mode</span>
+            <Chips
+              label="Browse mode"
+              options={[
+                [null, "All chars"],
+                ["components", "Components"],
+                ["lookalikes", "Look-alikes"],
+              ]}
+              value={mode ?? null}
+              onPick={(value) => {
+                set({ mode: value });
+              }}
+            />
+          </div>
+          <div className={styles.option}>
+            <span aria-hidden="true">Review status</span>
+            <Chips
+              label="Review status"
+              options={[
+                [null, `All ${String(pool.length)}`],
+                ...FILTERS.map(
+                  ([value, text, has]) =>
+                    [
+                      value,
+                      `${text} ${String(pool.filter((one) => has(one.state)).length)}`,
+                    ] as const,
+                ),
+              ]}
+              value={filter?.[0] ?? null}
+              // A status is picked from the grid of all characters.
+              onPick={(value) => {
+                set({ show: value, mode: null });
+              }}
+            />
+          </div>
+          <ul className={styles.legend} aria-label="Status dots">
+            {DOTS.map((state) => (
+              <li key={state}>
+                <span
+                  className={styles.dot}
+                  style={toneVariables(statusTone[state])}
+                  aria-hidden="true"
+                />
+                {capitalize(state)}
+              </li>
+            ))}
+          </ul>
+          <div className={styles.done}>
+            <Button
+              variant="neutral"
+              onClick={() => {
+                set({ show: null, mode: null });
+              }}
+            >
+              Reset
+            </Button>
+            <Button
+              onClick={() => {
+                setSheet(false);
+              }}
+            >
+              Done
+            </Button>
+          </div>
+        </Sheet>
+      )}
     </>
   );
 }

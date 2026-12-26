@@ -2,8 +2,9 @@
 
 import { fireEvent, screen, waitFor } from "@testing-library/react";
 import { expect, test } from "vitest";
+import groups from "../../../../data/content/characters/groups.json";
 import { standInForDialog } from "../../ui/test-dialog";
-import { cardsOf } from "./cards";
+import { cards, cardsOf } from "./cards";
 import { open, shell, store } from "./testing";
 
 standInForDialog();
@@ -23,10 +24,15 @@ const tiles = () =>
 const type = (value: string) => {
   fireEvent.change(screen.getByRole("searchbox"), { target: { value } });
 };
+const filter = (name: RegExp | string) => {
+  click(/^Filter/);
+  click(name);
+  click("Done");
+};
 
 const at = async (level = 2, search = "") => {
   await open(level, `/writing/choose${search}`);
-  await screen.findByRole("searchbox");
+  await screen.findByRole("button", { name: /^Filter/ });
 };
 
 test("picks make a session in the order picked", async () => {
@@ -73,6 +79,24 @@ test("each tile says its status, and Pick due takes what is due", async () => {
   expect(screen.queryByRole("button", { name: "Pick due" })).toBeNull();
 });
 
+test("a status filter shows those alone", async () => {
+  store("爱", PAST, { rating: "again" });
+  store("八", PAST);
+  await at();
+  await waitFor(() => {
+    expect(tile("爱")).toHaveAccessibleName(/mistake/);
+  });
+  filter(/^Due 2$/);
+  expect(tiles()).toEqual(["爱", "八"]);
+  expect(button("Filter (1)")).toBeVisible();
+  filter(/^Mistakes 1$/);
+  expect(tiles()).toEqual(["爱"]);
+  filter(/^New/);
+  expect(tiles()).toHaveLength(cardsOf(2).length - 2);
+  filter("Reset");
+  expect(tiles()).toHaveLength(cardsOf(2).length);
+});
+
 test("search finds by hanzi, pinyin without tones and meaning", async () => {
   await at();
   for (const query of ["爱", "ai", "love"]) {
@@ -100,13 +124,49 @@ test("nothing found offers all of the level again", async () => {
   expect(tiles()).toHaveLength(cardsOf(2).length);
 });
 
+test.each([1, 2, 3])(
+  "HSK %i groups its own characters by component and look-alike",
+  async (level) => {
+    const own = new Set(cardsOf(level).map((card) => card.char));
+    await at(level);
+    filter("Components");
+    expect(screen.queryByRole("searchbox")).toBeNull();
+    expect(tiles()).toEqual(
+      groups.components.flatMap((g) => g.chars.filter((c) => own.has(c))),
+    );
+    filter("Look-alikes");
+    expect(button("Filter · Look-alikes")).toBeVisible();
+    expect(tiles()).toEqual(
+      groups.lookalikes.filter((p) => p.every((c) => own.has(c))).flat(),
+    );
+  },
+);
+
+test("every group and pair is made of characters with a card", () => {
+  const all = new Set(cards.map((card) => card.char));
+  const used = [
+    ...groups.components.flatMap((g) => g.chars),
+    ...groups.lookalikes.flat(),
+  ];
+  expect(used.filter((char) => !all.has(char))).toEqual([]);
+});
+
+test("Pick all and Pick pair add to the picks", async () => {
+  await at(2, "?pick=爱&mode=lookalikes");
+  click("Pick pair 人 · 八");
+  expect(param("pick")).toBe("爱人八");
+  filter("Components");
+  click("Pick all 门 door");
+  expect(param("pick")).toBe("爱人八间们");
+});
+
 test("HSK 1 says whose list it practises", async () => {
   await at(1);
   expect(screen.getByText("Starter 100 (shared with HSK 2)")).toBeVisible();
 });
 
 test("another level starts afresh, of its own", async () => {
-  await at(2, "?pick=爱&q=a");
+  await at(2, "?pick=爱&show=new&q=a");
   // The level already shown keeps everything.
   click("HSK level: HSK 2");
   click("HSK 2");
@@ -122,7 +182,7 @@ test("another level starts afresh, of its own", async () => {
 
 test("a locked level says how to unlock it", async () => {
   await open(1, "/writing/choose", 1);
-  await screen.findByRole("searchbox");
+  await screen.findByRole("button", { name: /^Filter/ });
   click("HSK level: HSK 1");
   click(/HSK 3 · Locked/);
   expect(screen.getByRole("alert")).toHaveTextContent("Unlocks after HSK 2");
