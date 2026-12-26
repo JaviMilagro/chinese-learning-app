@@ -240,6 +240,15 @@ test("the preview is filtered by pinyin without tones, or by English", async () 
     expect(screen.getByRole("status")).toHaveTextContent("1 of 996 shown");
   });
   expect(screen.getByRole("listitem")).toHaveTextContent("经验");
+  // Spaces are nothing typed.
+  filter("  ");
+  await vi.waitFor(() => {
+    expect(screen.getByRole("status")).toBeEmptyDOMElement();
+  });
+  filter("jingyan");
+  await vi.waitFor(() => {
+    expect(screen.getByRole("status")).not.toBeEmptyDOMElement();
+  });
   // Nothing typed: nothing to count.
   filter("");
   await vi.waitFor(() => {
@@ -337,18 +346,23 @@ test("a filter that finds nothing can be cleared", async () => {
   expect(document.activeElement).toBe(field);
 });
 
-test("search reads the meanings that are not shown", async () => {
-  await open("/profile/preview", 3);
-  const field = await screen.findByLabelText("Filter HSK 4 words", {}, LONG);
-  fireEvent.change(field, { target: { value: "checkmate" } });
-  const row = await vi.waitFor(() => {
-    const [found, ...rest] = screen.getAllByRole("listitem");
-    expect(rest).toHaveLength(0);
-    return found;
-  }, LONG);
-  expect(row).toHaveTextContent("will; shall; to use");
-  expect(row).not.toHaveTextContent("checkmate");
-});
+// 为 has "to take sth as": shown written out, and found either way.
+test.each(["to take something as", "to take sth as"])(
+  "search finds a word by %s",
+  async (typed) => {
+    await open("/profile/preview", 3);
+    const field = await screen.findByLabelText("Filter HSK 4 words", {}, LONG);
+    fireEvent.change(field, { target: { value: typed } });
+    const row = await vi.waitFor(() => {
+      const [found, ...rest] = screen.getAllByRole("listitem");
+      expect(rest).toHaveLength(0);
+      return found;
+    }, LONG);
+    expect(row).toHaveTextContent("为");
+    expect(row).toHaveTextContent("to take something as");
+    expect(row).not.toHaveTextContent("sth");
+  },
+);
 
 test("the preview's Back leads to the profile", async () => {
   await open("/profile/preview", 3);

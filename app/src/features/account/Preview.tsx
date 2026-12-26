@@ -21,8 +21,16 @@ import { useLeave } from "../../ui/useLeave";
 import { useLoaded, WhenRead } from "../../ui/WhenRead";
 import { WordRow } from "../../ui/WordRow";
 import styles from "./levels.module.css";
-import { shortMeanings } from "./meanings";
+import { shownMeanings } from "./meanings";
 import { useOnline } from "./useOnline";
+
+// A word with its meanings as they are shown. The search reads those and the
+// dictionary's own.
+type Listed = PreviewWord & { shown: readonly string[] };
+const listed = (word: PreviewWord): Listed => {
+  const shown = shownMeanings(word.meanings);
+  return { ...word, shown, meanings: [...shown, ...word.meanings] };
+};
 
 const keyOf = (word: PreviewWord) => word.id ?? `${word.word}|${word.pinyin}`;
 
@@ -80,7 +88,7 @@ const Rows = memo(function Rows({
   level,
 }: {
   label: string;
-  words: readonly PreviewWord[];
+  words: readonly Listed[];
   saved: ReadonlyMap<string, number>;
   // The learner's own.
   level: number;
@@ -94,7 +102,7 @@ const Rows = memo(function Rows({
             <WordRow
               word={word.word}
               pinyin={word.pinyin}
-              meanings={shortMeanings(word.meanings)}
+              meanings={word.shown}
               trailing={
                 at !== undefined && (
                   <SavedMark word={word.word} at={at} level={level} />
@@ -115,7 +123,7 @@ function Words({
 }: {
   level: HskLevel;
   current: number;
-  words: readonly PreviewWord[];
+  words: readonly Listed[];
 }) {
   const [query, setQuery] = useState("");
   const saved = useSaved(level.id);
@@ -175,7 +183,10 @@ function Words({
 
 function List({ level, current }: { level: HskLevel; current: number }) {
   const words = useLoaded(
-    useCallback(() => previewWords(level.id), [level.id]),
+    useCallback(
+      async () => (await previewWords(level.id)).map(listed),
+      [level.id],
+    ),
   );
   return (
     <WhenRead value={words} failure="The words could not be loaded.">

@@ -518,19 +518,23 @@ test("while the dialog tells it there is no notice, and Cancel drops it", async 
 });
 
 test("the notice takes the focus, and Dismiss gives it to the heading", async () => {
+  await noticeOnProfile();
+  await screen.findByText("Delete account");
+  click("Dismiss");
+  expect(screen.queryByRole("alert")).toBeNull();
+  expect(heading()).toHaveFocus();
+});
+
+// A lost answer, told by the notice: the dialog went with its screen.
+async function noticeOnProfile() {
   await unanswered();
-  // The dialog goes with its screen.
   cleanup();
   show("/profile");
   const notice = await screen.findByRole("alert");
   await vi.waitFor(() => {
     expect(notice).toHaveFocus();
   });
-  await screen.findByText("Delete account");
-  click("Dismiss");
-  expect(screen.queryByRole("alert")).toBeNull();
-  expect(heading()).toHaveFocus();
-});
+}
 
 // Signs the learner out and in again, as from another tab.
 async function again() {
@@ -560,4 +564,37 @@ test("nor is one that failed after the learner signed out", async () => {
   show("/profile");
   await screen.findByText("Delete account");
   expect(screen.queryByRole("alert")).toBeNull();
+});
+
+test("a screen come to afterwards still takes the focus", async () => {
+  await noticeOnProfile();
+  fireEvent.click(await screen.findByRole("link", { name: "Change level" }));
+  await vi.waitFor(() => {
+    expect(heading()).toHaveFocus();
+  });
+});
+
+test("an answer for one account leaves another's request alone", async () => {
+  const answers: (() => void)[] = [];
+  const wait = () =>
+    new Promise<void>((give) => {
+      answers.push(give);
+    });
+  server(wait, wait);
+  await dialog();
+  type("DELETE");
+  await confirm();
+  shell.server.profiles.set("somebody-else", onboarded());
+  await signIn(shell.client, "somebody-else");
+  cleanup();
+  show("/profile");
+  fireEvent.click(
+    await screen.findByRole("button", { name: "Delete account" }),
+  );
+  type("DELETE");
+  await confirm();
+  answers[0]?.();
+  await gone(shell.me);
+  await act(() => new Promise((done) => setImmediate(done)));
+  expect(button("Cancel")).toBeDisabled();
 });

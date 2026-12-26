@@ -341,10 +341,6 @@
   line-height: 1.5;
 }
 
-.notice > * {
-  flex-shrink: 0;
-}
-
 .notice p {
   margin: 0;
 }

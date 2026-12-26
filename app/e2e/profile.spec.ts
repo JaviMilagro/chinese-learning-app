@@ -82,3 +82,28 @@ test("the privacy sheet opens with its button in view", async ({ page }) => {
     ratio: 1,
   });
 });
+
+test("on a low screen with large text the privacy text is not covered", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 320, height: 256 });
+  await signedIn(page.context(), "Ana");
+  await page.goto("/profile");
+  await page.getByRole("button", { name: "Privacy & stored data" }).click();
+  const sheet = page.getByRole("dialog", { name: "Privacy & stored data" });
+  await scaleText(page, 2);
+  // Text enlarged in place is not measured again until the window changes.
+  await page.setViewportSize({ width: 320, height: 255 });
+  // Where the button would stay, at the foot of what scrolls, there is text.
+  const under = await sheet.locator("[data-scroller]").evaluate((body) => {
+    body.scrollTop = body.scrollHeight / 3;
+    const box = body.getBoundingClientRect();
+    const low = Math.min(box.bottom, innerHeight) - 8;
+    return document
+      .elementFromPoint(box.x + box.width / 2, low)
+      ?.closest("button")
+      ? "the button"
+      : "text";
+  });
+  expect(under).toBe("text");
+});
