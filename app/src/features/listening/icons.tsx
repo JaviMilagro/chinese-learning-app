@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { Replay as RoundAgain } from "../../ui/Replay";
 import styles from "./icons.module.css";
 
 const Icon = ({
@@ -29,12 +30,7 @@ export const Check = () => (
   </Icon>
 );
 
-export const Replay = () => (
-  <Icon>
-    <path d="M3 12a9 9 0 1 0 3-6.7" />
-    <path d="M3 4v5h5" />
-  </Icon>
-);
+export const Replay = () => <RoundAgain className={styles.line} />;
 
 export const Headphones = () => (
   <Icon>
