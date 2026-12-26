@@ -19,15 +19,20 @@ describe("docs/account.md, display name", () => {
     },
   );
 
+  test.each(["\u200b", "\u2060\u202e", "\u3164", "a\u0000b", "a\u007f"])(
+    "rejects the invisible name or control character in %j",
+    (input) => {
+      expect(validateDisplayName(input)).toBeNull();
+    },
+  );
+
   test.each([
-    "\u200b",
-    "\u2060\u202e",
-    "\u3164",
-    "a\u0000b",
-    "Ana\nMaria",
-    "a\u007f",
-  ])("rejects the invisible name or control character in %j", (input) => {
-    expect(validateDisplayName(input)).toBeNull();
+    ["Ana\tMaría", "Ana María"],
+    ["Ana\nMaria", "Ana Maria"],
+    ["Ana\r\nMaria", "Ana  Maria"],
+    ["\tAna\n", "Ana"],
+  ])("a tab or line break in %j counts as a space", (input, name) => {
+    expect(validateDisplayName(input)).toBe(name);
   });
 
   test.each([
