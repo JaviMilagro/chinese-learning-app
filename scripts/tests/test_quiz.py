@@ -3,10 +3,11 @@ HSK 1 file, and the export that builds it."""
 
 import copy
 import json
+import re
 import shutil
 from collections.abc import Callable
 from pathlib import Path
-from typing import Any
+from typing import Any, cast
 
 import pytest
 
@@ -321,7 +322,8 @@ def test_each_dictionary_gives_readings(source: str, monkeypatch: pytest.MonkeyP
 
 @pytest.mark.parametrize(
     "word,spelt,said",
-    [("一点儿", "yīdiǎnr", "yìdiǎnr"), ("一下", "yīxià", "yíxià"), ("一半", "yībàn", "yíbàn"),
+    [("看一看", "kàn yi kàn", "kàn yī kàn"), ("差不多", "chàbuduō", "chàbùduō"),
+     ("一点儿", "yīdiǎnr", "yìdiǎnr"), ("一下", "yīxià", "yíxià"), ("一半", "yībàn", "yíbàn"),
      ("不客气", "bù kèqi", "bú kèqi"), ("不要", "bùyào", "búyào")],
 )  # fmt: skip
 def test_one_and_not_read_the_same_in_either_tone(word: str, spelt: str, said: str) -> None:
@@ -345,6 +347,89 @@ def test_homophones_get_their_own_ids() -> None:
     assert len({i["itemId"] for i in quiz.items}) == 2
 
 
+def test_a_why_names_no_reading_the_learner_cannot_see() -> None:
+    for level in Q.build().values():
+        for found in level["items"]:
+            if not found["type"].endswith("word_pinyin"):
+                continue
+            seen = " ".join(o["pinyin"] for o in found["options"])
+            for o in found["options"]:
+                said = o.get("why", "").partition("): ")[2]
+                named = [w for w in re.findall(r"\w+", said) if any(V.syl(c)[1] for c in w)]
+                assert all(w in seen for w in named), (found["itemId"], o["why"])
+
+
+@pytest.mark.parametrize("turn", range(len(Q.SHAPES)))
+def test_a_word_with_a_u_umlaut_gets_wrong_readings(turn: int) -> None:
+    # V.syl writes ü as v, and the wrong readings must be written with ü again
+    for word, pinyin in (("女儿", "nǚ'ér"), ("女", "nǚ"), ("绿色", "lǜsè"), ("旅游", "lǚyóu")):
+        offered = [w for w, _ in Q.variants(word, pinyin, heard=False, turn=turn)]
+        assert not any("v" in w for w in offered), offered
+    assert Q.toned(V.syl("nǚ")[0], 3) == "nǚ"
+
+
+def test_a_heard_word_is_offered_no_reading_that_sounds_like_it(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    near = [("níhǎo", 0, "nǐ", "x"), ("nīhǎo", 0, "nǐ", "x")]
+    monkeypatch.setattr(Q, "changes", lambda said: near if said == "nǐhǎo" else [])
+    assert len(Q.variants("你好", "nǐhǎo", heard=False, turn=0)) == 2
+    with pytest.raises(ValueError, match="no two wrong readings"):
+        Q.variants("你好", "nǐhǎo", heard=True, turn=0)
+
+
+def test_a_word_with_two_cards_is_not_asked_by_ear() -> None:
+    quiz = Q.Level(2, W.build(), {})
+    quiz.words["药"] *= 2  # no HSK 1-2 word has two cards yet, so one is given a second
+    with pytest.raises(ValueError, match="two cards"):
+        quiz.word_question("listen_word_pinyin", ["药|yào"])
+
+
+def test_two_cards_of_one_reading_get_their_own_ids() -> None:
+    quiz = Q.Level(3, W.build(), {})
+    for card in ("站|zhàn", "站|zhàn@3"):
+        quiz.word_question("read_meaning_word", [card, "你|nǐ", "我|wǒ"])
+    assert len({i["itemId"] for i in quiz.items}) == 2
+
+
+def test_a_source_entry_that_is_no_card_id_says_what_to_write() -> None:
+    with pytest.raises(ValueError, match="write 女儿"):
+        Q.Level(1, W.build(), {}).word_question("read_word_pinyin", ["女儿"])
+
+
+class Said:
+    def __init__(self) -> None:
+        self.errors: list[str] = []
+
+    def need(self, ok: bool, message: str) -> None:
+        if not ok:
+            self.errors.append(message)
+
+
+def ordered(*shown: str) -> list[Doc]:
+    """Word-order items whose right order is 012, each shown in the given order."""
+    return [
+        {"prompt": {"tiles": [{"hanzi": t} for t in s]}, "answer": {"correctOrder": list("012")}}
+        for s in shown
+    ]
+
+
+@pytest.mark.parametrize(
+    "shown,ok",
+    [
+        (("120", "120", "120"), False),  # one pattern throughout, not the reverse
+        (("120", "201", "102"), True),
+        (("120",) * 4 + ("201",), True),  # under six, only "all of them" counts
+        (("120",) * 4 + ("201", "102"), False),  # from six, more than half
+        (("120",) * 3 + ("201", "102", "021"), True),
+    ],
+)
+def test_the_tiles_are_not_mixed_one_way(shown: tuple[str, ...], ok: bool) -> None:
+    said = Said()
+    I._shuffled(cast(C.Checker, said), ordered(*shown))
+    assert (not said.errors) == ok, said.errors
+
+
 def test_the_file_is_what_the_export_builds() -> None:
     built = Q.build()
     for level, found in built.items():
@@ -356,7 +441,7 @@ def test_the_file_is_what_the_export_builds() -> None:
 
 @pytest.mark.parametrize(("base", "tone", "said"), [
     ("shu", 1, "shū"), ("shui", 3, "shuǐ"), ("liu", 4, "liù"), ("gou", 3, "gǒu"),
-    ("xue", 2, "xué"), ("lü", 4, "lǜ"), ("ma", 0, "ma"),
+    ("xue", 2, "xué"), ("lv", 4, "lǜ"), ("nv", 3, "nǚ"), ("ma", 0, "ma"),
 ])  # fmt: skip
 def test_tone_marks(base: str, tone: int, said: str) -> None:
     assert Q.toned(base, tone) == said

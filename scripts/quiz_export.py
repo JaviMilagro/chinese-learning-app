@@ -38,6 +38,7 @@ Item = dict[str, Any]
 
 def toned(base: str, tone: int) -> str:
     """A toneless syllable with its tone mark where vocab_check says it goes."""
+    base = base.replace("v", "ü")  # as vocab_check spells it
     if not tone:
         return base
     marked = (
@@ -95,12 +96,13 @@ def shape(right: str, one: str, two: str) -> str | None:
     return "right" if far[0] == min(far) else "wrong"
 
 
-def changes(pinyin: str) -> list[tuple[str, str]]:
-    """The readings one tone or one sound away, each with what differs."""
+def changes(pinyin: str) -> list[tuple[str, int, str, str]]:
+    """The readings one tone or one sound away, each with the syllable that changes (its place and
+    spelling) and what differs."""
     real = real_syllables()
     found = []
     at = 0
-    for syllable in V.tokenize(pinyin):
+    for n, syllable in enumerate(V.tokenize(pinyin)):
         start = pinyin.index(syllable, at)
         at = start + len(syllable)
         base, tone = V.syl(syllable)
@@ -113,12 +115,13 @@ def changes(pinyin: str) -> list[tuple[str, str]]:
             if other in real:
                 if syllable[0].isupper():
                     other = other[0].upper() + other[1:]
-                found.append((pinyin[:start] + other + pinyin[at:], f"{syllable} {difference}"))
+                found.append((pinyin[:start] + other + pinyin[at:], n, syllable, difference))
     return found
 
 
 def variants(word: str, pinyin: str, heard: bool, turn: int) -> list[tuple[str, str]]:
-    """Two wrong readings of a word, in the shape of this question's turn, each with why."""
+    """Two wrong readings of a word, in the shape of this question's turn, each with why. A why
+    speaks of the right reading and of what differs, never of a reading the learner cannot see."""
     readings = []
     for known in [*I._readings(word), pinyin]:
         try:
@@ -130,12 +133,20 @@ def variants(word: str, pinyin: str, heard: bool, turn: int) -> list[tuple[str, 
         alike = heard and I._sounds(word, other) == I._sounds(word, pinyin)
         return I._reading(word, other) not in readings and not alike
 
-    one = {other: said for other, said in changes(pinyin) if wrong(other)}
+    one: dict[str, str] = {}
     two: dict[str, str] = {}  # two changes away: only next to the reading in between
-    for first, said in one.items():
-        for other, more in changes(first):
-            if other != pinyin and other not in one and wrong(other):
-                two.setdefault(other, f"{said}, and {more}")
+    for first, n, syllable, difference in changes(pinyin):
+        if not wrong(first):
+            continue
+        one[first] = f"{syllable} {difference}"
+        for other, m, _, more in changes(first):
+            same_kind = m == n and more.split()[0] == difference.split()[0]
+            if other == pinyin or same_kind or not wrong(other):
+                continue
+            original = V.tokenize(pinyin)[m]
+            joined = f", and {more}" if m == n else f", and {original} {more}"
+            two.setdefault(other, f"{syllable} {difference}{joined}")
+    two = {other: said for other, said in two.items() if other not in one}
     pairs = [(a, b) for n, a in enumerate(one) for b in list(one)[n + 1 :]]
     pairs += [(a, b) for a in one for b in two if apart(a, b) == 1]
     seed = zlib.crc32(word.encode())
@@ -238,14 +249,15 @@ class Level:
 
     def word_question(self, kind: str, ids: list[str]) -> None:
         """A question about one word card, the first of `ids`."""
-        card, others = self.cards[ids[0]], [self.cards[i] for i in ids[1:]]
+        card, *others = [self.by_id(i) for i in ids]
         word, pinyin, gloss = card["word"], card["pinyin"], card["gloss"]
         syllables = (V.syl(s) for s in V.tokenize(pinyin))
         slug = "".join(f"{base}{tone or ''}" for base, tone in syllables).replace("ü", "v")
         name = kind.removeprefix("read_").replace("_", "-")
         # the characters keep homophones apart (他, 她, 它): a released id never changes
         code = "".join(f"{ord(c):x}" for c in word)
-        item = self.item(f"{name}-{slug}-{code}", kind, I.TYPES[kind].skill)
+        sense = f"-{card['sense']}" if card["sense"] else ""  # 站 and its later sense
+        item = self.item(f"{name}-{slug}-{code}{sense}", kind, I.TYPES[kind].skill)
         item["review"] |= {
             "destination": "vocabulary", "vocabWordId": card["id"],
             "oneLineExplanation": f"{word} ({pinyin}): {gloss}.",
@@ -286,6 +298,12 @@ class Level:
         ]
         self.readings += 1
         self.choose(item, option("", None, pinyin, None), wrong)
+
+    def by_id(self, wid: str) -> W.Card:
+        if wid not in self.cards:
+            ids = " or ".join(c["id"] for c in self.words.get(wid, []))
+            raise ValueError(f"{wid}: not a card id; write {ids or 'word|pinyin, as in words/'}")
+        return self.cards[wid]
 
     def card(self, word: str, pinyin: str) -> W.Card:
         found = [c for c in self.words[word] if c["pinyin"] == pinyin]
