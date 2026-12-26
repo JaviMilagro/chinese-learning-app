@@ -201,6 +201,16 @@ test("an app opened once starts with no connection", async () => {
     // A section never opened before: its screens were stored too.
     await page.getByRole("link", { name: /Vocabulary/ }).click();
     await vocabulary(page);
+    // The strokes of the 250 handwriting characters, though no screen here
+    // has asked for them.
+    expect(
+      await page.evaluate(
+        async (path) =>
+          Object.keys(((await import(path)) as { default: object }).default)
+            .length,
+        `/assets/${assetNamed(V1, "strokes-")}`,
+      ),
+    ).toBe(250);
     // The Chinese font too.
     await expect
       .poll(() =>
@@ -234,6 +244,13 @@ test("a newer version waits, and an open tab keeps all its files", async () => {
     ...readFileSync(join(V1, "sw.js"), "utf8").matchAll(/"(\/assets\/[^"]+)"/g),
   ].map(([, file = ""]) => file);
 
+  // A file that did not change is not downloaded again.
+  const unchanged = `/assets/${assetNamed(V1, "strokes-")}`;
+  let asked = 0;
+  instead = (request) => {
+    if (request.url === unchanged) asked += 1;
+    return false;
+  };
   root = V2;
   await tab.evaluate(async () => {
     const registration = await navigator.serviceWorker.getRegistration();
@@ -249,6 +266,7 @@ test("a newer version waits, and an open tab keeps all its files", async () => {
       SLOW,
     )
     .toBe("installed");
+  expect(asked).toBe(0);
 
   // Every file of the open tab's version is still itself, the gone ones too.
   const broken = await tab.evaluate(async (paths) => {
