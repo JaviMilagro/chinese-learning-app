@@ -61,6 +61,11 @@ test("a line that cannot be played says so", async () => {
   expect(media.played).toEqual([]);
 });
 
+test("the Dock of the review is told that the lines are long", () => {
+  review(right);
+  expect(button("All clips").closest("[data-long]")).not.toBeNull();
+});
+
 test("the two ways on", () => {
   review(right);
   button("All clips").click();

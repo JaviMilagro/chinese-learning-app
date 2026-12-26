@@ -97,6 +97,7 @@ p.badge {
 .replay {
   composes: iconButton from "../../ui/shared.module.css";
   composes: pressable from "../../ui/shared.module.css";
+  composes: clears from "../../ui/Dock.module.css";
 }
 
 button.replay {

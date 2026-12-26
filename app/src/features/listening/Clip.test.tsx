@@ -65,6 +65,14 @@ test("Hide closes it early, and a double tap reveals one layer", async () => {
   expect(lines()).toHaveLength(0);
 });
 
+test("the Dock is told when the lines are open and long", async () => {
+  await clip("hsk1-rest");
+  const long = () => button(/^Answer questions/).closest("[data-long]");
+  expect(long()).toBeNull();
+  await tap("Show Hanzi");
+  expect(long()).not.toBeNull();
+});
+
 test("the line being heard is marked in the transcript", async () => {
   await clip("hsk1-rest");
   await tap("Show Hanzi");
