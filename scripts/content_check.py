@@ -217,7 +217,7 @@ def webp_size(data: bytes) -> tuple[int, int] | None:
 
 def toneless(word_id: str) -> str:
     """The pinyin of a card id as a task id writes it: no tones, ü as v, letters only."""
-    pinyin = word_id.partition("|")[2].partition("@")[0].lower()
+    pinyin = word_id.partition("|")[2].lower()
     marks = unicodedata.normalize("NFD", pinyin).replace("u\u0308", "v")
     return re.sub("[^a-z]", "", marks)
 
@@ -442,12 +442,15 @@ class Checker:
 
     # docs/contracts/content.md, "Writing task"
     def writing_sentences(self, doc: Any, _: str) -> None:
+        ids = {t["id"] for t in doc}
         for t in doc:
             tid, level, model = t["id"], t["level"], t["modelSentence"]["hanzi"]
             self.unique("writing task", tid)
             self.need(tid.startswith(f"hsk{level}-"), f"{tid}: id must start with hsk{level}-")
             named = f"hsk{level}-{toneless(t['wordId'])}"
-            self.need(tid == named, f"{tid}: the id of {t['wordId']} is {named}")
+            # words that differ only in tone share it: all but one take a number
+            numbered = named in ids and re.fullmatch(f"{named}-([2-9]|[1-9][0-9]+)", tid)
+            self.need(tid == named or bool(numbered), f"{tid}: the id of {t['wordId']} is {named}")
             self.unique("writing word", t["wordId"])
             self.unique("writing picture", t["image"])
             card = self.words.get(t["wordId"])
