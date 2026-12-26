@@ -1,12 +1,12 @@
 // What the tests of the Listening screens share. Used by tests only.
 
 import { act, render } from "@testing-library/react";
-import { BrowserRouter, Route, Routes } from "react-router";
+import { BrowserRouter, useRoutes } from "react-router";
 import { signIn } from "../../data/fake-supabase";
 import { toUpdateRow } from "../../data/rows";
 import { onboarded, setUpShell } from "../../data/test-shell";
 import { NEW_STATE, type SrsState } from "../../lib/srs";
-import { Hub } from "./Hub";
+import { listeningRoutes } from "./routes";
 
 export const shell = setUpShell("listening");
 
@@ -28,6 +28,13 @@ export function completed(id: string, state: Partial<SrsState> = {}) {
   });
 }
 
+function Screens() {
+  return useRoutes([
+    ...listeningRoutes,
+    { path: "*", element: <h1>Elsewhere</h1> },
+  ]);
+}
+
 // A learner at `level` who opens `path`.
 export async function open(level = 1, path = "/listening") {
   shell.server.profiles.set(shell.me, { ...onboarded(), hsk_level: level });
@@ -35,10 +42,7 @@ export async function open(level = 1, path = "/listening") {
   history.replaceState(null, "", path);
   render(
     <BrowserRouter>
-      <Routes>
-        <Route path="/listening" element={<Hub />} />
-        <Route path="*" element={<h1>Elsewhere</h1>} />
-      </Routes>
+      <Screens />
     </BrowserRouter>,
   );
 }

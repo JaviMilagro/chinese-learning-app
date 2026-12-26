@@ -4,7 +4,14 @@ import { fireEvent, screen, within } from "@testing-library/react";
 import { beforeEach, expect, test, vi } from "vitest";
 import * as audio from "../../lib/audio";
 import { CONTENT_MAX_LEVEL } from "../../lib/config";
-import { clipsOfLevel, recordingsOf, typesOf } from "./clips";
+import { duration } from "../../lib/format";
+import {
+  clipsOfLevel,
+  recordingsOf,
+  seconds,
+  typesOf,
+  type Clip,
+} from "./clips";
 import { completed, open, shell } from "./testing";
 
 const DAY = 86_400_000;
@@ -45,8 +52,10 @@ test("shows the clips of the learner's level, none played", async () => {
     "Weather today",
     "Buying fruit",
   ]);
+  // The length is the file's: recordings are measured again when they change.
+  const [rest] = clipsOfLevel(1) as [Clip];
   expect(card("At the restaurant")).toHaveTextContent(
-    "Dialogue · 0:13 · 3 questions Recommended At the restaurant 在饭店 · zài fàndiàn",
+    `Dialogue · ${duration(seconds(rest))} · 3 questions Recommended At the restaurant 在饭店 · zài fàndiàn`,
   );
   expect(card("Weather today")).toHaveTextContent("Unplayed");
   expect(card("At the restaurant")).toHaveAttribute(
