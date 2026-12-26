@@ -6,6 +6,7 @@ import { expect, test, vi } from "vitest";
 import { signIn } from "../../data/fake-supabase";
 import { onboarded } from "../../data/test-shell";
 import type { TestItem } from "../../lib/content-types";
+import * as words from "../../lib/words";
 import { useRouting } from "./missed";
 import { shell } from "./testing";
 
@@ -59,4 +60,53 @@ test("a character goes to Writing, at its handwriting level", async () => {
   await waitFor(() => {
     expect(result.current.sent(char)).toBe(true);
   });
+});
+
+// A list still on its way.
+function slowList() {
+  let arrive: (ok: boolean) => void = () => undefined;
+  const list = new Promise<null>((resolve, reject) => {
+    arrive = (ok) => {
+      if (ok) resolve(null);
+      else reject(new Error("no connection"));
+    };
+  });
+  vi.spyOn(words, "findWord").mockReturnValue(list);
+  return (ok: boolean) => {
+    arrive(ok);
+  };
+}
+
+test("a tapped word shows as saved before its list has come", async () => {
+  const arrive = slowList();
+  const first = await routing();
+  const word = item("vocabulary", { vocabWordId: "本|běn" }, { level: 2 });
+  act(() => void first.current.send([word]));
+  expect(first.current.sent(word)).toBe(true);
+  // On every screen, though the one tapped has gone.
+  const next = renderHook(() => useRouting()).result;
+  expect(next.current.sent(word)).toBe(true);
+  expect(rows()).toEqual([]);
+  act(() => {
+    arrive(true);
+  });
+  await vi.waitFor(() => {
+    expect(rows()).toMatchObject([{ item_key: "本|běn" }]);
+  });
+});
+
+test("a word whose list cannot be read can be tapped again", async () => {
+  const logged = vi.spyOn(console, "error").mockImplementation(() => undefined);
+  const arrive = slowList();
+  const result = await routing();
+  const word = item("vocabulary", { vocabWordId: "口|kǒu" }, { level: 2 });
+  act(() => void result.current.send([word]));
+  act(() => {
+    arrive(false);
+  });
+  await waitFor(() => {
+    expect(result.current.sent(word)).toBe(false);
+  });
+  expect(logged).toHaveBeenCalled();
+  expect(rows()).toEqual([]);
 });

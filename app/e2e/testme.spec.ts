@@ -25,6 +25,8 @@ async function database(context: BrowserContext) {
     results: [] as Row[],
     retests: [] as Row[],
     cleared: [] as string[],
+    // How often a result was sent, the same one again included.
+    sends: 0,
   };
   const now = () => new Date().toISOString();
   // The level the learner picks has to be kept, or the writes behind it wait.
@@ -59,12 +61,18 @@ async function database(context: BrowserContext) {
     } else if (method === "POST") {
       const sent = request.postDataJSON() as Row | Row[];
       const rows = [sent].flat();
-      if (table === "test_results")
-        kept.results.push(
-          ...rows.map((row) => ({ created_at: now(), ...row })),
-        );
-      else
-        kept.retests.push(...rows.map((row) => ({ added_at: now(), ...row })));
+      // As the server does, a row that is there already is left as it is.
+      if (table === "test_results") {
+        kept.sends += 1;
+        for (const row of rows)
+          if (!kept.results.some((had) => had.id === row.id))
+            kept.results.push({ created_at: now(), ...row });
+        // The answer is late, as on a slow line.
+        await new Promise((done) => setTimeout(done, 1_000));
+      } else
+        for (const row of rows)
+          if (!kept.retests.some((had) => had.item_id === row.item_id))
+            kept.retests.push({ added_at: now(), ...row });
       await route.fulfill({ status: 201, json: rows });
     } else if (method === "DELETE") {
       const id = searchParams.get("item_id")?.replace("eq.", "") ?? "";
@@ -80,6 +88,27 @@ async function database(context: BrowserContext) {
   });
   return kept;
 }
+
+// The writes the app still has to hear about.
+const unsent = (page: Page) =>
+  page.evaluate(async () => {
+    const done = <T>(request: IDBRequest<T>) =>
+      new Promise<T>((resolve) => {
+        request.onsuccess = () => {
+          resolve(request.result);
+        };
+      });
+    let count = 0;
+    for (const { name = "" } of await indexedDB.databases()) {
+      if (!name.startsWith("learner:")) continue;
+      const database = await done(indexedDB.open(name));
+      count += await done(
+        database.transaction("queue").objectStore("queue").count(),
+      );
+      database.close();
+    }
+    return count;
+  });
 
 const button = (page: Page, name: string | RegExp) =>
   page.getByRole("button", { name });
@@ -121,8 +150,18 @@ async function answerRight(page: Page, id: string) {
 // Two missed, three right; on to the results.
 async function answerAll(page: Page, ids: string[]) {
   for (const [i, id] of ids.entries()) {
-    if (i < 2) await button(page, /show explanation/).click();
-    else await answerRight(page, id);
+    if (i < 2) {
+      await button(page, /show explanation/).click();
+      const route = button(page, /^Add to Retest/);
+      const above = route.locator("xpath=../preceding-sibling::*[1]");
+      const [over, under] = [
+        await above.boundingBox(),
+        await route.boundingBox(),
+      ];
+      expect(
+        (under?.y ?? 0) - (over?.y ?? 0) - (over?.height ?? 0),
+      ).toBeGreaterThanOrEqual(8);
+    } else await answerRight(page, id);
     expect(await fits(page)).toBe(true);
     await button(page, i < 4 ? "Next question" : "See results").click();
   }
@@ -142,14 +181,17 @@ test("a quiz from the hub to its retest", async ({ context, page }) => {
   });
   expect(kept.retests).toEqual([]);
 
-  // A reload shows the same results and stores nothing again.
+  // A reload shows the same results and stores nothing again. Reloading before
+  // the app has the answer would rightly send the result a second time.
+  await expect.poll(() => unsent(page)).toBe(0);
   await page.reload();
   await expect(page.getByText("3 of 5 questions right")).toBeVisible();
 
   await button(page, "Save all missed items").click();
   await expect(button(page, "All missed items saved ✓")).toBeDisabled();
   await expect.poll(() => kept.retests.length).toBe(2);
-  expect(kept.results).toHaveLength(1);
+  // Writes go in order, so a result stored again would have gone before these.
+  expect(kept.sends).toBe(1);
   expect(await fits(page)).toBe(true);
 
   await button(page, "New quiz").click();
@@ -169,7 +211,7 @@ test("a quiz from the hub to its retest", async ({ context, page }) => {
   await button(page, "Done").click();
   await expect(button(page, /Start 5-question/)).toBeVisible();
   await expect(page.getByRole("link", { name: /Retest missed/ })).toBeHidden();
-  expect(kept.results).toHaveLength(1);
+  expect(kept.sends).toBe(1);
 });
 
 test("a quiz finished with no connection is sent later", async ({

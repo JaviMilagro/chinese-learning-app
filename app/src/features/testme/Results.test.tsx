@@ -141,8 +141,13 @@ test("nothing is sent anywhere by itself, and each miss goes by a tap", async ()
   await vi.waitFor(() => {
     expect(retests()).toEqual([ORDER]);
   });
-  await click("Save all missed items");
-  expect(await button("All missed items saved ✓")).toBeDisabled();
+  const all = await button("Save all missed items");
+  all.focus();
+  fireEvent.click(all);
+  const done = await button("All missed items saved ✓");
+  // It says it is done and keeps the focus.
+  expect(done).toHaveAttribute("aria-disabled", "true");
+  expect(done).toHaveFocus();
   expect(main()).toContain("2 of 2 saved");
   await vi.waitFor(() => {
     expect(retests()).toEqual([ORDER, HEARD]);
@@ -426,6 +431,24 @@ test.each([
   await resultsShown();
   expect(main()).toContain("Items missed · 2");
   expect(main()).toContain(line);
+});
+
+test("with nothing left to save from, there is no count and no button", async () => {
+  stored(null, 5, 3, { missed: ["hsk1-qq-gone", "hsk1-qq-lost"] });
+  await open(1, "/test/quiz/results?level=1");
+  await resultsShown();
+  expect(main()).toContain("Items missed · 2");
+  expect(main()).not.toMatch(/\d of \d saved/);
+  expect(screen.queryByRole("button", { name: /missed items/i })).toBeNull();
+});
+
+test("with a question gone, nothing says all are saved", async () => {
+  stored(null, 5, 3, { missed: ["hsk1-qq-gone", HEARD] });
+  await open(1, "/test/quiz/results?level=1");
+  await resultsShown();
+  await click("Save missed items");
+  expect(await button("Missed items saved ✓")).toBeInTheDocument();
+  expect(main()).not.toMatch(/All missed/i);
 });
 
 test("a level with no pass line says nothing of one", () => {

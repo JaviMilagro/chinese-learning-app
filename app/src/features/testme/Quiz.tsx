@@ -17,6 +17,7 @@ import { Loading } from "../../ui/Loading";
 import { ProgressHeader } from "../../ui/ProgressHeader";
 import { SectionBackground } from "../../ui/SectionBackground";
 import { useLeave } from "../../ui/useLeave";
+import { useCardLevels } from "./missed";
 import { skillLabel, skillsIn } from "./picks";
 import { Question } from "./Question";
 import { questionById } from "./quizFile";
@@ -38,12 +39,16 @@ function Round({
   file,
   questions,
   retest,
+  onRight,
+  onFinish,
 }: {
   level: number;
   file: QuizFile;
   questions: readonly TestItem[];
-  // A retest stores no result, and a right answer takes a question off the list.
   retest: boolean;
+  // What a right answer and the end of the round do, for whoever starts it.
+  onRight?: (itemId: string) => void;
+  onFinish?: (result: Parameters<typeof saveQuizResult>[0]) => void;
 }) {
   const leave = useLeave("/test");
   const navigate = useNavigate();
@@ -56,6 +61,7 @@ function Round({
   };
   const { at, answers } = progress;
   const item = questions[at];
+  useCardLevels(level);
   useEffect(() => {
     void prefetchClips(
       questions.map(
@@ -90,25 +96,24 @@ function Round({
     );
   const last = at === questions.length - 1;
   const finish = () => {
-    if (!retest)
-      void saveQuizResult({
-        id: progress.id,
-        level,
-        totalItems: questions.length,
-        correctItems: questions.length - missed.length,
-        missed: missed.map((question) => {
-          const answer = answers[questions.indexOf(question)] ?? null;
-          return {
-            itemId: question.itemId,
-            answer:
-              answer === null || typeof answer === "string"
-                ? answer
-                : sentenceOf(question, answer).join(""),
-          };
-        }),
-        skills: skillsIn(questions),
-        asked: questions.map((question) => question.itemId),
-      });
+    onFinish?.({
+      id: progress.id,
+      level,
+      totalItems: questions.length,
+      correctItems: questions.length - missed.length,
+      missed: missed.map((question) => {
+        const answer = answers[questions.indexOf(question)] ?? null;
+        return {
+          itemId: question.itemId,
+          answer:
+            answer === null || typeof answer === "string"
+              ? answer
+              : sentenceOf(question, answer).join(""),
+        };
+      }),
+      skills: skillsIn(questions),
+      asked: questions.map((question) => question.itemId),
+    });
   };
   return (
     <>
@@ -125,7 +130,7 @@ function Round({
         stimulus={file.stimuli.find((s) => s.stimulusId === item.stimulusId)}
         answer={answers[at]}
         onAnswer={(answer) => {
-          if (retest && isRight(item, answer)) void clearRetest(item.itemId);
+          if (isRight(item, answer)) onRight?.(item.itemId);
           keep({ answers: [...answers, answer] });
         }}
         next={last ? "See results" : "Next question"}
@@ -149,12 +154,15 @@ function Named({ level, file }: { level: number; file: QuizFile }) {
     );
     return found.every((item) => item !== undefined) ? found : [];
   }, [file, ids]);
-  return (
+  const round = { level, file, questions };
+  // A retest takes what is answered right off the list, and stores no result.
+  return params.get("retest") === "1" ? (
+    <Round {...round} retest onRight={(itemId) => void clearRetest(itemId)} />
+  ) : (
     <Round
-      level={level}
-      file={file}
-      questions={questions}
-      retest={params.get("retest") === "1"}
+      {...round}
+      retest={false}
+      onFinish={(result) => void saveQuizResult(result)}
     />
   );
 }

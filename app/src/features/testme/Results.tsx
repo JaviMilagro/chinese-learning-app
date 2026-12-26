@@ -12,7 +12,7 @@ import { RouteButton } from "../../ui/RouteButton";
 import { ScreenHeader } from "../../ui/ScreenHeader";
 import { retestAddress } from "./addresses";
 import { headwordOf } from "./headword";
-import { useRouting } from "./missed";
+import { useCardLevels, useRouting } from "./missed";
 import { skillLabel, skillsIn } from "./picks";
 import { RETEST_AT_ONCE, waiting } from "./retest";
 import styles from "./results.module.css";
@@ -95,13 +95,16 @@ function Missed({
 }) {
   const { sent, send } = useRouting();
   const left = missed.filter((item) => !sent(item));
+  const every = unavailable > 0 ? "" : "all ";
   return (
     <>
       <div className={styles.listHead}>
         <h2>Items missed · {missed.length + unavailable}</h2>
-        <span>
-          {missed.length - left.length} of {missed.length} saved
-        </span>
+        {missed.length > 0 && (
+          <span>
+            {missed.length - left.length} of {missed.length} saved
+          </span>
+        )}
       </div>
       <ul className={styles.list}>
         {missed.map((item) => {
@@ -134,15 +137,21 @@ function Missed({
           no longer available.
         </p>
       )}
-      <Button
-        variant="secondary"
-        disabled={left.length === 0}
-        onClick={(clicks) => {
-          if (clicks < 2) void send(left);
-        }}
-      >
-        {left.length > 0 ? "Save all missed items" : "All missed items saved ✓"}
-      </Button>
+      {missed.length > 0 && (
+        <Button
+          variant="secondary"
+          // Not `disabled`, which would drop the focus.
+          unavailable={left.length === 0}
+          onClick={(clicks) => {
+            if (clicks < 2 && left.length > 0) void send(left);
+          }}
+        >
+          {/* "All" only when every miss is here to be saved. */}
+          {left.length > 0
+            ? `Save ${every}missed items`
+            : `${unavailable > 0 ? "Missed" : "All missed"} items saved ✓`}
+        </Button>
+      )}
     </>
   );
 }
@@ -174,6 +183,7 @@ export function Results({
 }) {
   const navigate = useNavigate();
   const retests = useRetest();
+  useCardLevels(level);
   const again = waiting(
     (retests ?? []).filter((retest) => retest.level === level),
     quiz,
