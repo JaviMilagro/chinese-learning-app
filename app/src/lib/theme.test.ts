@@ -74,6 +74,8 @@ test("the theme is written as custom properties", () => {
     "--danger-pale": "#F0D4D6",
     "--danger-pale-text": "#9E252C",
     "--grid": colors.grid,
+    "--guide": colors.guide,
+    "--outline-strong": colors.outlineStrong,
     "--radius-small": "8px",
     "--radius-control": "12px",
     "--radius-medium": "16px",
@@ -310,4 +312,10 @@ test("a dangerous button that cannot be pressed is readable", () => {
   expect(
     contrast(value("--danger-pale-text"), value("--danger-pale")),
   ).toBeGreaterThanOrEqual(4.5);
+});
+
+// The writing box under prefers-contrast: more (ui/HanziWriterBox).
+test("the stronger outline has 3:1 on the writing box", () => {
+  expect(contrast(colors.card, colors.outlineStrong)).toBeGreaterThanOrEqual(3);
+  expect(contrast(colors.card, colors.outline)).toBeLessThan(3);
 });

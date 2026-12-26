@@ -11,6 +11,12 @@ import {
 } from "./learner";
 import type { Write } from "./outbox";
 import {
+  levelOfItem,
+  toResultRow,
+  type QuizResult,
+  type TestResult,
+} from "./results";
+import {
   toSaveRow,
   toUpdateRow,
   type From,
@@ -30,6 +36,7 @@ export type {
   ReviewUpdate,
   SaveItem,
 } from "./rows";
+export type { Missed, QuizResult, RetestItem, TestResult } from "./results";
 
 // One entry for each key, the last one given: a write must not name the same
 // row twice.
@@ -109,3 +116,49 @@ export const saveWords = (words: SaveItem[], from: From) =>
 
 export const saveCharacters = (chars: SaveItem[], from: From) =>
   save("character", chars, from);
+
+// The retest list, oldest first. Undefined until it has been read once.
+export function useRetest() {
+  return useView().retests;
+}
+
+// An item already on the list keeps its place. Throws for an id that does not
+// say its level.
+export async function addToRetest(itemIds: string[]): Promise<void> {
+  if (itemIds.length === 0) return;
+  await queue({
+    fn: "add_retests",
+    args: {
+      p_items: [...new Set(itemIds)].map((id) => ({
+        item_id: id,
+        level: levelOfItem(id),
+      })),
+    },
+  });
+}
+
+export async function clearRetest(itemId: string): Promise<void> {
+  await queue({ fn: "clear_retest", args: { p_item_id: itemId } });
+}
+
+export async function saveQuizResult(result: QuizResult): Promise<void> {
+  await queue({
+    fn: "save_quiz_result",
+    args: { p_result: toResultRow(result) },
+  });
+}
+
+// The newest result of that mode, at that level or at any. Undefined until the
+// results have been read once, null when there is none.
+export function useLatestResult(
+  mode: TestResult["mode"],
+  level?: number,
+): TestResult | null | undefined {
+  const { results } = useView();
+  if (!results) return undefined;
+  return (
+    results.find(
+      (r) => r.mode === mode && (level === undefined || r.level === level),
+    ) ?? null
+  );
+}

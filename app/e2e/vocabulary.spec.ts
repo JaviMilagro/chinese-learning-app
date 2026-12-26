@@ -900,6 +900,23 @@ test("quiz: a word of one or two characters is 52 px", async ({ page }) => {
   await expect(word).toHaveCSS("font-size", "52px");
 });
 
+test("saved: the button is at the foot of a phone under a short list", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  const [word] = JSON.parse(
+    readFileSync("../data/content/words/hsk1.json", "utf8"),
+  ) as { id: string }[];
+  await signedIn(page, 1, [savedRow(word?.id ?? "", 1)]);
+  await page.goto("/vocabulary?tab=saved");
+  const learn = page.getByRole("button", { name: "Learn 1 saved word" });
+  await expect(learn).toBeVisible();
+  const box = await learn.boundingBox();
+  const below = 844 - (box?.y ?? 0) - (box?.height ?? 0);
+  expect(below).toBeGreaterThanOrEqual(0);
+  expect(below).toBeLessThan(40);
+});
+
 test("today: the word list is at the foot of a phone", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await signedIn(page, 1);
