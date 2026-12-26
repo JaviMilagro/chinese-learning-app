@@ -10,7 +10,7 @@ import {
 import { audioUrl } from "../../lib/audio";
 import type { CharacterCard } from "../../lib/content-types";
 import { plural } from "../../lib/format";
-import { formatDays } from "../../lib/srs";
+import { formatDue } from "../../lib/srs";
 import { Button } from "../../ui/Button";
 import { Clips } from "../../ui/Clips";
 import { Disclosure } from "../../ui/Disclosure";
@@ -72,6 +72,7 @@ export function Recall({
   card,
   level,
   recalled,
+  now,
   onRecalled,
   onEnd,
   next,
@@ -80,6 +81,7 @@ export function Recall({
   card: CharacterCard;
   level: number;
   recalled: Recalled;
+  now: Date;
   onRecalled: Dispatch<SetStateAction<Recalled>>;
   // The first time it is written or given up: what comes of it is stored.
   onEnd: (gaveUp: boolean) => void;
@@ -127,7 +129,7 @@ export function Recall({
     },
   });
   const { char, pinyin, meaning, recall, audio } = card;
-  const due = formatDays(recalled.days);
+  const due = recalled.dueAt ? formatDue(recalled.dueAt, now) : "";
   const written = () => {
     const count = plural(recalled.mistakes, "mistake");
     if (practice) {

@@ -148,6 +148,9 @@ for (const width of [320, 390]) {
       page.getByRole("heading", { name: "Nice work!" }),
     ).toBeVisible();
     expect(await fits(page)).toBe(true);
+    // The history entry holds what was rated, through a reload.
+    await page.reload();
+    await expect(page.getByText("Trace: 0 mistakes")).toBeVisible();
   });
 }
 

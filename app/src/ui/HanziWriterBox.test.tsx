@@ -190,6 +190,13 @@ test("after the stroke order is shown, the character starts again", async () => 
     childList: true,
     subtree: true,
   });
+  // A stand-in for the animation's clock: each look at it is much later, so
+  // that nothing waits out the real animation. The library reads this one.
+  const real = performance.now.bind(performance);
+  let ahead = 0;
+  vi.spyOn(performance, "now").mockImplementation(
+    () => real() + (ahead += 100),
+  );
   writer.animate();
   await settle();
   // Nothing is checked while it is shown.

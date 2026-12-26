@@ -121,10 +121,10 @@ All next-review dates are computed by `srs.schedule(state, rating, now)` from `d
 ### 5.3 Skip-Trace Graduation & Session Selection Priority
 
 - **Skip-Trace for mastered characters**: Once mastered (`intervalDays >= 21`), scheduled reviews may go straight to **Recall** (`WritingRecall`). Rating `Again` or `Hard` returns the character to the full **Trace → Recall** pair.
-- **One rating a session**: it is stored once, when Recall first ends (written, or "I don't remember"). Later tries in that session are practice and change nothing. A reload, Back and Forward or a second tab with the same session find what was stored and do not rate again. A reload before Recall has ended starts the character afresh, mistakes included: keeping them would need the browser's storage, and whoever reloads to lose them only misleads their own schedule.
+- **One rating a session**: it is stored once, when Recall first ends (written, or "I don't remember"). Later tries in that session are practice and change nothing. What the session has rated, with the counts of its summary, is kept in the browser's history entry: a reload, Back and Forward find it, and the summary is whole after them. The same address opened anew (another tab, another day) has none and is a new session, which may rate again, as a second session on the same day does; the summary's address opened that way leads to Writing. "Practise tricky" is a new session. A reload before Recall has ended starts the character afresh, mistakes included: whoever reloads to lose them only misleads their own schedule.
 - **Characters added from Test Me** (`Add to Writing`, `docs/test-me.md` §5.4): a `review_items` row with `source = saved_from_test` and no rating yet. It appears first in **Review mistakes** until its first rating, even when the character is above the learner's level.
 - **Random session selection priority** (5 / 10 / 20 characters from `handwriteLevel <= selectedLevel`):
-  1. Overdue handwriting characters at the selected level (most overdue first, up to 60% of the session).
+  1. Overdue handwriting characters of the selected level and the lower ones (most overdue first, up to 60% of the session).
   2. Unseen (`new`) handwriting characters: first those of the selected level's own list (HSK 1 and 2 share one, where the 95 characters appearing in HSK 1 words come before the 5 from HSK 2 words), and only when those are used up the unseen ones of lower levels.
   3. Soonest-upcoming handwriting characters if nothing else is due or unseen.
 

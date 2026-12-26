@@ -195,8 +195,11 @@ export function formatDays(days: number): string {
 }
 
 // Counted in calendar days, so a 23-hour day at a clock change is still one day.
-export function formatDue(dueAt: string, now: Date): string {
+export function daysUntil(dueAt: string, now: Date): number {
   const day = (d: Date) =>
     Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 86_400_000;
-  return formatDays(day(new Date(dueAt)) - day(now));
+  return day(new Date(dueAt)) - day(now);
 }
+
+export const formatDue = (dueAt: string, now: Date) =>
+  formatDays(daysUntil(dueAt, now));

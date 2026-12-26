@@ -40,13 +40,6 @@ div.about {
   font-size: 14px;
 }
 
-.listen {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 8px;
-}
-
 .status {
   margin: 0;
   color: var(--danger);
@@ -150,12 +143,6 @@ div.about {
 .rows {
   composes: list from "../../ui/shared.module.css";
   gap: 8px;
-}
-
-.plain {
-  padding: 12px;
-  border-radius: var(--radius-medium);
-  background: var(--card);
 }
 
 .row {

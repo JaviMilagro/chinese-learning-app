@@ -1,11 +1,11 @@
-// The end of a session (docs/writing.md §4): every character rated since it
-// started, with what Trace and Recall counted where this page saw it.
+// The end of a session (docs/writing.md §4): every character it rated, with
+// what Trace and Recall counted.
 
 import { useState } from "react";
 import { useNavigate } from "react-router";
 import { byId } from "../../lib/levels";
 import { capitalize, plural } from "../../lib/format";
-import { formatDays, isMistake, type Rating } from "../../lib/srs";
+import { daysUntil, formatDue, isMistake, type Rating } from "../../lib/srs";
 import { Button } from "../../ui/Button";
 import { Disclosure } from "../../ui/Disclosure";
 import { useScreenHeading } from "../../ui/focus";
@@ -63,8 +63,7 @@ function Phases({ trace, recall }: Seen) {
   );
 }
 
-function note({ trace, recall }: Seen, rating: Rating, days: number) {
-  const due = formatDays(days);
+function note({ trace, recall }: Seen, rating: Rating, due: string) {
   const mistakes = plural(recall.mistakes, "recall mistake");
   const helped = trace !== null && needsHelp(trace);
   if (rating === "easy")
@@ -79,12 +78,11 @@ function note({ trace, recall }: Seen, rating: Rating, days: number) {
 export interface Rated {
   char: string;
   rating: Rating;
-  days: number;
-  // Undefined for one written before a reload.
-  seen?: Seen | undefined;
+  dueAt: string;
+  seen: Seen;
 }
 
-function Row({ char, rating, days, seen }: Rated) {
+function Row({ char, rating, dueAt, seen, now }: Rated & { now: Date }) {
   const card = cards.find((one) => one.char === char);
   const head = (
     <span className={styles.row}>
@@ -93,17 +91,15 @@ function Row({ char, rating, days, seen }: Rated) {
       </span>
       <span className={styles.words}>
         {card?.pinyin} · {card?.meaning}
-        {seen && <span className={styles.compact}>{compact(seen)}</span>}
+        <span className={styles.compact}>{compact(seen)}</span>
       </span>
-      <RatingPill rating={rating} days={days} />
+      <RatingPill rating={rating} days={daysUntil(dueAt, now)} />
     </span>
   );
-  // Before a reload, only the rating and the date are known.
-  if (!seen) return <div className={styles.plain}>{head}</div>;
   return (
     <Disclosure label={head}>
       <Phases {...seen} />
-      <p>{note(seen, rating, days)}</p>
+      <p>{note(seen, rating, formatDue(dueAt, now))}</p>
     </Disclosure>
   );
 }
@@ -111,40 +107,37 @@ function Row({ char, rating, days, seen }: Rated) {
 export function Summary({
   level,
   rated,
+  now,
 }: {
   level: number;
   rated: readonly Rated[];
+  now: Date;
 }) {
   const heading = useScreenHeading("Session complete");
   const navigate = useNavigate();
   const [tab, setTab] = useState<"all" | "tricky">("all");
   const tricky = rated.filter(isTricky);
-  const records = rated.flatMap(({ seen }) => seen ?? []);
-  // Counts that would leave some characters out are not shown.
-  const complete = records.length === rated.length;
-  const stats: [string, string][] = [["Tricky", String(tricky.length)]];
-  if (complete) {
-    const clean = records.filter(
-      ({ recall }) => !recall.gaveUp && !recall.mistakes,
-    );
-    const hints = records.reduce(
-      (sum, { trace }) =>
-        sum +
-        (trace ? trace.hinted.length + Number(trace.animatedAfterStart) : 0),
-      0,
-    );
-    stats.unshift([
-      "Clean recall",
-      `${String(clean.length)} / ${String(rated.length)}`,
-    ]);
-    stats.push(["Trace hints", String(hints)]);
-  }
+  const records = rated.map(({ seen }) => seen);
+  const clean = records.filter(
+    ({ recall }) => !recall.gaveUp && !recall.mistakes,
+  );
+  const hints = records.reduce(
+    (sum, { trace }) =>
+      sum +
+      (trace ? trace.hinted.length + Number(trace.animatedAfterStart) : 0),
+    0,
+  );
+  const stats: [string, string][] = [
+    ["Clean recall", `${String(clean.length)} / ${String(rated.length)}`],
+    ["Tricky", String(tricky.length)],
+    ["Trace hints", String(hints)],
+  ];
   const shown = tab === "all" ? rated : tricky;
   const list = shown.length ? (
     <ul className={styles.rows}>
       {shown.map((one) => (
         <li key={one.char}>
-          <Row {...one} />
+          <Row {...one} now={now} />
         </li>
       ))}
     </ul>

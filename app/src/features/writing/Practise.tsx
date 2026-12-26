@@ -1,10 +1,15 @@
 // A practice session: Trace then Recall for each character, then the summary.
-// The address holds its characters, its place, when it started and when each was
-// last reviewed by then, so that a reload goes on and knows what it has already
-// rated; nothing is handed over in the browser's storage.
+// The address holds its characters and its place, and the history entry what the
+// session has rated, so that a reload or Back and Forward go on and rate nothing
+// twice. The address opened anew is a new session.
 
 import { useEffect, useState } from "react";
-import { Navigate, useSearchParams } from "react-router";
+import {
+  Navigate,
+  useLocation,
+  useNavigate,
+  useSearchParams,
+} from "react-router";
 import {
   putReviews,
   useProfile,
@@ -14,18 +19,12 @@ import {
 import { prefetchClips } from "../../lib/audio";
 import type { CharacterCard } from "../../lib/content-types";
 import { byId } from "../../lib/levels";
-import type { Rating } from "../../lib/srs";
 import { Loading } from "../../ui/Loading";
 import { ProgressHeader } from "../../ui/ProgressHeader";
 import { SectionBackground } from "../../ui/SectionBackground";
 import { useLeave } from "../../ui/useLeave";
-import {
-  NOT_RECALLED,
-  NOT_TRACED,
-  ratedSince,
-  review,
-  skipsTrace,
-} from "./attempt";
+import { useNow } from "../../ui/useNow";
+import { NOT_RECALLED, NOT_TRACED, review, skipsTrace } from "./attempt";
 import { cards } from "./cards";
 import styles from "./practise.module.css";
 import { Recall } from "./Recall";
@@ -35,7 +34,8 @@ import { Trace } from "./Trace";
 function Character({
   card,
   item,
-  already,
+  done,
+  now,
   level,
   at,
   total,
@@ -45,8 +45,9 @@ function Character({
 }: {
   card: CharacterCard;
   item: ReviewItem | undefined;
-  // What this session has stored for it, as the rows have it.
-  already: { rating: Rating; days: number } | undefined;
+  // What this session has stored for it, before a reload too.
+  done: Seen | undefined;
+  now: Date;
   level: number;
   at: number;
   total: number;
@@ -61,11 +62,8 @@ function Character({
   // Held here, so that going back to Trace starts no count again.
   const [traced, setTraced] = useState(NOT_TRACED);
   const [recalled, setRecalled] = useState(NOT_RECALLED);
-  // Stored before a reload or by another tab: a try here is practice.
-  const kept =
-    recalled.stored || !already
-      ? recalled
-      : { ...recalled, stored: already.rating, days: already.days };
+  // Stored before a reload: a try here is practice.
+  const kept = recalled.stored ? recalled : (done?.recall ?? recalled);
   const go = (to: "trace" | "recall") => {
     setStage(to);
     scrollTo(0, 0);
@@ -84,7 +82,7 @@ function Character({
       mistakes: recalled.mistakes,
       gaveUp,
       stored: update.lastRating,
-      days: update.intervalDays,
+      dueAt: update.dueAt,
     };
     setRecalled(stored);
     onSeen({ trace: skipped ? null : traced, recall: stored });
@@ -125,6 +123,7 @@ function Character({
           card={card}
           level={level}
           recalled={kept}
+          now={now}
           onRecalled={setRecalled}
           onEnd={end}
           next={at + 1 < total ? "Next character" : "Finish session"}
@@ -135,146 +134,102 @@ function Character({
   );
 }
 
+// What the session has rated, by character: the state of its history entry.
+type Done = Readonly<Record<string, Seen>>;
+
 function Session({
+  chars,
   chosen,
-  since,
-  was,
   at,
   level,
   items,
-  onMove,
 }: {
+  chars: string;
   chosen: readonly CharacterCard[];
-  since: string;
-  // Each character's last review when the session started, in `chosen`'s order.
-  was: readonly number[];
   at: number;
   level: number;
   items: readonly ReviewItem[];
-  onMove: (to: number) => void;
 }) {
   const leave = useLeave("/writing");
-  const [seen, setSeen] = useState<ReadonlyMap<string, Seen>>(new Map());
+  const navigate = useNavigate();
+  const { state } = useLocation() as { state: { done?: Done } | null };
+  const done = state?.done ?? {};
+  const now = useNow(items);
   useEffect(() => {
     void prefetchClips(
       chosen.flatMap(({ audio }) => [audio.char, audio.sentence]),
     );
   }, [chosen]);
-  const stored = new Map(items.map((item) => [item.itemKey, item]));
-  // What this page wrote, and from the rows what was written before a reload.
-  const already = chosen.map(({ char }, i) =>
-    ratedSince(stored.get(char), was[i] ?? 0, since),
-  );
-  const rated = chosen.flatMap(({ char }, i): Rated[] => {
-    const one = seen.get(char);
-    if (one?.recall.stored)
-      return [
-        { char, rating: one.recall.stored, days: one.recall.days, seen: one },
-      ];
-    const row = already[i];
-    return row ? [{ char, ...row }] : [];
+  // In this entry's place, or the browser's Back would walk the characters.
+  const keep = (to: number, kept: Done) => {
+    void navigate(
+      { search: new URLSearchParams({ chars, at: String(to) }).toString() },
+      { replace: true, state: { done: kept } },
+    );
+  };
+  const move = (to: number) => {
+    keep(to, done);
+    scrollTo(0, 0);
+  };
+  const rated = chosen.flatMap(({ char }): Rated[] => {
+    const seen = done[char];
+    const { stored: rating, dueAt } = seen?.recall ?? {};
+    return seen && rating && dueAt ? [{ char, rating, dueAt, seen }] : [];
   });
   const card = chosen[at];
   if (!card) {
     // Ended with nothing rated, there is nothing to sum up.
     if (rated.length === 0) return <Navigate to="/writing" replace />;
-    return <Summary level={level} rated={rated} />;
+    return <Summary level={level} rated={rated} now={now} />;
   }
   return (
     <Character
       key={at}
       card={card}
-      item={stored.get(card.char)}
-      already={already[at]}
+      item={items.find((item) => item.itemKey === card.char)}
+      done={done[card.char]}
+      now={now}
       level={level}
       at={at}
       total={chosen.length}
-      onSeen={(one) => {
-        setSeen((old) => new Map(old).set(card.char, one));
+      onSeen={(seen) => {
+        keep(at, { ...done, [card.char]: seen });
       }}
       onNext={() => {
-        onMove(at + 1);
+        move(at + 1);
       }}
       onFinish={() => {
         if (rated.length === 0) leave();
-        else onMove(chosen.length);
+        else move(chosen.length);
       }}
     />
   );
 }
 
-// Gives the session its start: the time, and what each character's last review
-// was by then. Every new session gets its own.
-function Start({
-  chosen,
-  items,
-  chars,
-  at,
-}: {
-  chosen: readonly CharacterCard[];
-  items: readonly ReviewItem[];
-  chars: string;
-  at: number;
-}) {
-  const [search] = useState(() => {
-    const last = new Map(
-      items.map((item) => [item.itemKey, item.lastReviewedAt]),
-    );
-    const was = chosen.map(({ char }) => {
-      const time = Date.parse(last.get(char) ?? "");
-      return Number.isNaN(time) ? "" : time.toString(36);
-    });
-    return new URLSearchParams({
-      chars,
-      since: new Date().toISOString(),
-      was: was.join("."),
-      at: String(at),
-    }).toString();
-  });
-  return <Navigate to={{ search }} replace />;
-}
-
 export function Practise() {
-  const [query, setQuery] = useSearchParams();
+  const [query] = useSearchParams();
   const level = useProfile()?.hskLevel;
   const items = useReviewItems("character");
   const asked = query.get("chars") ?? "";
-  const since = query.get("since");
   const at = Math.max(0, Math.trunc(Number(query.get("at"))) || 0);
-  const was = query.get("was") ?? "";
   // What has no card cannot be written; asked twice is practised once.
   const known = new Map(cards.map((card) => [card.char, card]));
   const chars = Array.from(new Set(Array.from(asked))).join("");
   const chosen = Array.from(chars).flatMap((char) => known.get(char) ?? []);
   if (chosen.length === 0) return <Navigate to="/writing" replace />;
-  const move = (to: number, start: string) => {
-    setQuery(
-      { chars, since: start, was, at: String(to) },
-      // In its place, or the browser's Back would walk the characters.
-      { replace: true },
-    );
-    scrollTo(0, 0);
-  };
-  const started = since !== null && !Number.isNaN(Date.parse(since));
   return (
     <SectionBackground section="writing">
-      {!level || !items ? (
-        <Loading />
-      ) : !started ? (
-        <Start chosen={chosen} items={items} chars={chars} at={at} />
-      ) : (
+      {level && items ? (
         <Session
-          key={`${chars} ${since}`}
+          key={chars}
+          chars={chars}
           chosen={chosen}
-          since={since}
-          was={was.split(".").map((time) => parseInt(time, 36) || 0)}
           at={at}
           level={level}
           items={items}
-          onMove={(to) => {
-            move(to, since);
-          }}
         />
+      ) : (
+        <Loading />
       )}
     </SectionBackground>
   );
