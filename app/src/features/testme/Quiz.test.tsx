@@ -18,6 +18,16 @@ const option = (name: RegExp) =>
 const heading = () => screen.findByRole("heading", { level: 1 });
 const main = () => document.body.textContent;
 
+// The screen takes the focus once it is up. A tap before that, which only a
+// test is quick enough for, would have the focus taken back from it.
+const arrived = async () => {
+  const title = await heading();
+  await vi.waitFor(() => {
+    expect(title).toHaveFocus();
+  });
+  return title;
+};
+
 test("a listening question has both speeds, and its words come after", async () => {
   const ahead = vi.spyOn(audio, "prefetchClips");
   await open(1, quiz(GAP, HEARD));
@@ -97,7 +107,7 @@ test("a reload goes on where it was", async () => {
 test("the next question is read out, from the top of the screen", async () => {
   const top = vi.spyOn(window, "scrollTo").mockImplementation(() => undefined);
   await open(1, quiz(GAP, TEXT));
-  expect(await heading()).toHaveFocus();
+  await arrived();
   fireEvent.click(option(/本/));
   await click("Next question");
   await vi.waitFor(() => {
@@ -120,14 +130,6 @@ test("a checked order is still there after a reload", async () => {
   await heading();
   expect(words()).toEqual(["想", "我妈妈", "去医院"]);
   expect(main()).toContain("Correct order: 我妈妈想去医院");
-});
-
-test("after the last question the learner is back at the hub", async () => {
-  await open(1, quiz(GAP));
-  await click(/not sure/);
-  await click("Finish");
-  expect(await screen.findByRole("tablist")).toBeInTheDocument();
-  expect(location.pathname).toBe("/test");
 });
 
 test.each([
@@ -197,10 +199,12 @@ test("the next order starts with an empty sentence", async () => {
 
 test("a question with no screen yet leads to the hub", async () => {
   const file = await files.quizOfLevel(1);
-  const item = file?.items.find((i) => i.itemId === GAP);
-  vi.spyOn(files, "questionById").mockReturnValue(
-    item && { ...item, options: [] },
-  );
+  vi.spyOn(files, "quizOfLevel").mockResolvedValue({
+    stimuli: [],
+    items: (file?.items ?? []).map((item) =>
+      item.itemId === GAP ? { ...item, options: [] } : item,
+    ),
+  });
   await open(1, quiz(GAP));
   expect(await screen.findByRole("tablist")).toBeInTheDocument();
 });
@@ -211,10 +215,16 @@ const inPool = (word: string) =>
     name: new RegExp(word),
   });
 
-test("the focus stays with the words as they move, and then goes on", async () => {
+// The order question, ready for a tap, and its three words as offered.
+const offered = async () => {
   await open(1, quiz(ORDER));
+  await arrived();
   const pool = await screen.findByRole("group", { name: "Words" });
-  const tiles = within(pool).getAllByRole("button");
+  return { pool, tiles: within(pool).getAllByRole("button") };
+};
+
+test("the focus stays with the words as they move, and then goes on", async () => {
+  const { pool, tiles } = await offered();
   const sentence = screen.getByRole("group", { name: "Your sentence" });
   // The last tile first: the next free one is then the first.
   fireEvent.click(tiles.at(-1) ?? pool);
@@ -241,14 +251,12 @@ test("the focus stays with the words as they move, and then goes on", async () =
   check.focus();
   fireEvent.click(check);
   await vi.waitFor(async () => {
-    expect(focused()).toBe(await button("Finish"));
+    expect(focused()).toBe(await button("See results"));
   });
 });
 
 test("the next word after one in the middle is the one after it", async () => {
-  await open(1, quiz(ORDER));
-  const pool = await screen.findByRole("group", { name: "Words" });
-  const tiles = within(pool).getAllByRole("button");
+  const { pool, tiles } = await offered();
   fireEvent.click(tiles[1] ?? pool);
   await vi.waitFor(() => {
     expect(focused()).toBe(tiles[2]);
@@ -298,14 +306,11 @@ test("a skipped order was not wrong, and is read as Chinese", async () => {
 
 test("answering an option leaves the focus where it was", async () => {
   await open(1, quiz(GAP));
-  const title = await heading();
-  await vi.waitFor(() => {
-    expect(title).toHaveFocus();
-  });
+  const title = await arrived();
   // As Safari leaves it after a tap: on nothing.
   title.blur();
   fireEvent.click(option(/本/));
-  await button("Finish");
+  await button("See results");
   // The explanation's effects have run by the next turn.
   await new Promise((resolve) => setTimeout(resolve));
   expect(document.body).toHaveFocus();

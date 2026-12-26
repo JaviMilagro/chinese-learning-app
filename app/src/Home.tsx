@@ -13,6 +13,7 @@ const BUILT: Built = {
   vocabulary: "/vocabulary",
   writing: "/writing",
   listening: "/listening",
+  testme: "/test",
 };
 
 function ProfileLink() {

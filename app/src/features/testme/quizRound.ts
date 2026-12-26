@@ -48,7 +48,7 @@ export function chooseQuestions(
 }
 
 // The words of the tiles, in the order given.
-const sentenceOf = (item: TestItem, order: readonly number[]) =>
+export const sentenceOf = (item: TestItem, order: readonly number[]) =>
   order.map((i) => item.prompt.tiles?.[i]?.hanzi ?? "");
 
 export function isRight(item: TestItem, answer: Answer): boolean {
