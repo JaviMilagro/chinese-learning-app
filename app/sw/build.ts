@@ -1,5 +1,6 @@
 // Writes dist/sw.js: the worker, with the list of the build's files, a version
-// that changes whenever one of them does, and one that changes with the clips.
+// that changes whenever one of them does, one that changes with the clips and one
+// with the pictures.
 
 import { createHash } from "node:crypto";
 import { readdirSync, readFileSync, writeFileSync } from "node:fs";
@@ -7,15 +8,14 @@ import { join, relative, resolve } from "node:path";
 import type { Plugin } from "vite";
 import { CLIP_LIMIT_MS, CONTENT_MAX_LEVEL } from "../src/lib/config.ts";
 
-// The clips are too many to store unasked (the worker keeps each from its first
-// use), and the words above level 3 are only
-// for the next-level preview, as are the strokes that Writing will add
-// (docs/contracts/app.md, Offline start).
+// The clips and pictures are too many to store unasked (the worker keeps each
+// from its first use), and the words above level 3 are only for the next-level
+// preview (docs/contracts/app.md, Offline start).
 const LATER = [1, 2, 3, 4, 5, 6, 7].filter(
   (level) => level > CONTENT_MAX_LEVEL,
 );
 const NOT_STORED = new RegExp(
-  `^(sw\\.js$|audio/|strokes/|assets/hsk(${LATER.join("|")})-)`,
+  `^(sw\\.js$|audio/|images/|assets/hsk(${LATER.join("|")})-)`,
 );
 
 const versionOf = (outDir: string, paths: string[], seed = "") => {
@@ -53,6 +53,7 @@ export function writeServiceWorker(outDir: string): void {
     .sort();
   const files = all.filter((path) => !NOT_STORED.test(path));
   const clips = all.filter((path) => path.startsWith("audio/"));
+  const images = all.filter((path) => path.startsWith("images/"));
   const worker = readFileSync(new URL("./worker.js", import.meta.url), "utf8");
   const page = readFileSync(join(outDir, "index.html"), "utf8");
   const entry = /<script type="module"[^>]* src="([^"]+)"/.exec(page)?.[1];
@@ -65,6 +66,7 @@ export function writeServiceWorker(outDir: string): void {
     join(outDir, "sw.js"),
     `const VERSION = "${versionOf(outDir, files, worker)}";\n` +
       `const CLIPS = "${versionOf(outDir, clips)}";\n` +
+      `const IMAGES = "${versionOf(outDir, images)}";\n` +
       `const ENTRY = ${JSON.stringify(entry)};\n` +
       `const FILES = ${JSON.stringify(urls)};\n` +
       `const CLIP_LIMIT_MS = ${String(CLIP_LIMIT_MS)};\n${worker}`,

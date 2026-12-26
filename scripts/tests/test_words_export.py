@@ -131,7 +131,10 @@ def test_older_recordings_are_the_ones_the_prototypes_play() -> None:
             (card["say"] or card["word"], card["audio"]["word"]),
             (sentence, card["audio"]["example"]),
         ):
-            assert path is not None and (W.ROOT / "assets" / "audio" / path).is_file(), text
+            assert (path is None) == (text in B.NOT_RECORDED), text
+            if path is None:
+                continue
+            assert (W.ROOT / "assets" / "audio" / path).is_file(), text
             if not path.startswith("r11/"):
                 assert blob[path] == hand[text], text
                 older += 1
@@ -310,3 +313,8 @@ def test_the_export_stops_on_two_cards_with_one_gloss(
     assert W.main() == 1
     assert "reword or group them" in capsys.readouterr().err
     assert not list(tmp_path.iterdir())
+
+
+def test_a_note_is_put_on_its_card() -> None:
+    card = next(c for c in BUILT[1] if c["id"] == "喂|wèi")
+    assert "wéi" in card["note"]
