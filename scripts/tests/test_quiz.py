@@ -285,7 +285,8 @@ def test_looks_alone_do_no_better_than_chance(
     assert guessed(choices, rank, best) < 0.45
     readings = [i for i in choices if i["type"].endswith("word_pinyin")]
     # nor much worse: a rule that is nearly always wrong rules an option out
-    assert 0.2 < guessed(readings, rank, best) < 0.45
+    if readings:  # HSK 3 practises no pinyin
+        assert 0.2 < guessed(readings, rank, best) < 0.45
 
 
 def test_a_distractor_with_the_same_gloss_fails(tmp_path: Path, doc: Doc) -> None:

@@ -239,11 +239,11 @@ hsk2-qq-heard-gift
 hsk2-qq-heard-weather
 hsk2-qq-heard-leave
 hsk2-qq-heard-abroad
-hsk3-qq-word-meaning-huan2jing4-73af5883
-hsk3-qq-word-meaning-ren4zhen1-8ba4771f
-hsk3-qq-word-meaning-jue2ding4-51b35b9a
+hsk3-qq-word-meaning-wen2hua4-65875316
+hsk3-qq-word-meaning-cong1ming2-806a660e
+hsk3-qq-word-meaning-da3suan4-62537b97
 hsk3-qq-word-meaning-duan4lian4-953b70bc
-hsk3-qq-word-meaning-fang1bian4-65b94fbf
+hsk3-qq-word-meaning-jian3dan1-7b805355
 hsk3-qq-word-meaning-dan1xin1-62c55fc3
 hsk3-qq-word-meaning-ji1hui4-673a4f1a
 hsk3-qq-meaning-word-di4tu2-573056fe
