@@ -606,14 +606,14 @@
     },
     {
       "id": "heard-price", "type": "listen_text_choice",
-      "audio": "这:zhè 个:ge 面包:miànbāo 三:sān 块:kuài 钱:qián 。",
-      "prompt": "这:zhè 个:ge 面包:miànbāo 多少:duōshao 钱:qián ？",
+      "audio": "这:zhè 件:jiàn 衣服:yīfu 三百:sānbǎi 块:kuài 。",
+      "prompt": "这:zhè 件:jiàn 衣服:yīfu 多少:duōshao 钱:qián ？",
       "options": [
-        ["三块", "sān kuài", "three yuan"],
-        ["十块", "shí kuài", "ten yuan", "The recording says 三 (sān), three."],
-        ["两块", "liǎng kuài", "two yuan", "The recording says 三 (sān), three."]
+        ["三百块", "sānbǎi kuài", "three hundred yuan"],
+        ["三十块", "sānshí kuài", "thirty yuan", "The recording says 三百 (sānbǎi), three hundred."],
+        ["三千块", "sānqiān kuài", "three thousand yuan", "The recording says 三百 (sānbǎi), three hundred."]
       ],
-      "explanation": "三块钱 (sān kuài qián) is three yuan."
+      "explanation": "三百块 (sānbǎi kuài) is three hundred yuan."
     },
     {
       "id": "heard-meet", "type": "listen_text_choice",
