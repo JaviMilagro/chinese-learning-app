@@ -1,10 +1,21 @@
-// jsdom plays nothing. This stands in for the media element: what was asked to
-// play, and the events of a clip that ends, breaks or is paused from outside.
-// Used by tests only.
+// What the tests of the screens that play audio share. Used by tests only.
 
-import { act } from "@testing-library/react";
+import { act, fireEvent, screen } from "@testing-library/react";
 import { vi } from "vitest";
 
+export const button = (name: string | RegExp) =>
+  screen.getByRole("button", { name });
+
+// A tap, and the play it may start.
+export const tap = async (name: string | RegExp) => {
+  await act(async () => {
+    fireEvent.click(button(name));
+    await Promise.resolve();
+  });
+};
+
+// jsdom plays nothing. This stands in for the media element: what was asked to
+// play, and the events of a clip that ends, breaks or is paused from outside.
 export function fakeMedia() {
   const media = {
     element: undefined as unknown as HTMLMediaElement,
