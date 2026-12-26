@@ -16,7 +16,7 @@ import {
   TIMEOUT_MS,
   useAuthUser,
 } from "./account";
-import { signIn } from "./fake-supabase";
+import { expireSession, signIn } from "./fake-supabase";
 import { setLevel } from "./functions";
 import { currentLearner, currentView } from "./learner";
 import { SESSION_KEY, storedUserId } from "./supabase";
@@ -360,6 +360,8 @@ test.each([
   [{ full_name: "  Ana  García " }, "Ana"],
   [{ given_name: "  ", full_name: "王小明" }, "王小明"],
   [{ given_name: 7, full_name: null }, ""],
+  // Nothing to see is no name.
+  [{ given_name: "\u200B", full_name: "\u200B Ana García" }, "Ana"],
   [{}, ""],
 ])("the first name suggested from %j", async (metadata, givenName) => {
   shell.server.metadata.set(shell.me, metadata);
@@ -411,4 +413,163 @@ test("a name that cannot be saved is said so, and not queued", async () => {
 
 test("saving a name needs somebody signed in", async () => {
   await expect(saveName("Ana")).rejects.toThrow("nobody is signed in");
+});
+
+// A token is base64url, which a name in it can make hold "-" and "_".
+test("a token is read whatever letters it holds", () => {
+  const payload = Buffer.from(
+    JSON.stringify({ name: "王小明~~>>??", amr: [{ method: "oauth" }] }),
+  ).toString("base64url");
+  expect(payload).toContain("-");
+  expect(payload).toContain("_");
+  const access_token = `x.${payload}.y`;
+  localStorage.setItem(SESSION_KEY, JSON.stringify({ access_token }));
+  const { result } = renderHook(useAuthUser);
+  expect(result.current.method).toBe("google");
+});
+
+test("a token that does not say how it began is an email link's", () => {
+  const access_token = `x.${Buffer.from("{}").toString("base64url")}.y`;
+  localStorage.setItem(SESSION_KEY, JSON.stringify({ access_token }));
+  const { result } = renderHook(useAuthUser);
+  expect(result.current.method).toBe("email");
+});
+
+test("a renewed session still says how it began", async () => {
+  shell.server.metadata.set(shell.me, { full_name: "Ana García" });
+  await act(() => signIn(shell.client, shell.me, "oauth"));
+  await act(() => shell.client.auth.refreshSession());
+  const { result } = renderHook(useAuthUser);
+  expect(result.current).toEqual({ givenName: "Ana", method: "google" });
+});
+
+// Answers some requests in the server's place.
+const instead = (
+  wanted: (request: Request) => boolean,
+  answer: (request: Request) => Promise<Response>,
+) => {
+  const real = fetch;
+  vi.stubGlobal("fetch", (input: RequestInfo, init?: RequestInit) => {
+    const request = new Request(input, init);
+    return wanted(request) ? answer(request) : real(input, init);
+  });
+};
+const reads = (request: Request) => request.method === "GET";
+
+// docs/account.md §3.4: a stored name is saved, whatever can be read after.
+test.each([
+  ["fails", () => Promise.resolve(new Response("no", { status: 500 }))],
+  ["finds no connection", () => Promise.reject(new TypeError("offline"))],
+  ["never answers", () => new Promise<Response>(() => undefined)],
+])("a saved name shows when the read after it %s", async (_, answer) => {
+  await signedIn();
+  instead(reads, answer);
+  await act(() => saveName("Bea"));
+  expect(currentView().profile?.name).toBe("Bea");
+});
+
+test("onboarding is done when the read after it fails", async () => {
+  await act(() => signIn(shell.client, shell.me));
+  await vi.waitFor(() => {
+    expect(currentView().profile).toBeNull();
+  });
+  instead(
+    (request) => reads(request) && request.url.includes("review_items"),
+    () => Promise.reject(new TypeError("offline")),
+  );
+  await act(() => completeOnboarding("Ana", 2));
+  expect(currentView().profile?.onboarded).toBe(true);
+});
+
+// A level waiting to be sent holds the sending lock.
+test("a saved name does not wait for what is being sent", async () => {
+  await signedIn();
+  instead(
+    (request) => request.url.includes("set_level"),
+    () => new Promise<Response>(() => undefined),
+  );
+  await act(() => setLevel(1));
+  await act(() => saveName("Bea"));
+  expect(currentView().profile?.name).toBe("Bea");
+  expect(currentView().profile?.hskLevel).toBe(1);
+});
+
+test("a read that began before the name was saved does not undo it", async () => {
+  await signedIn();
+  const hold = held();
+  const real = fetch;
+  let first = true;
+  let saved = false;
+  vi.stubGlobal("fetch", async (input: RequestInfo, init?: RequestInit) => {
+    const request = new Request(input, init);
+    const answer = await real(input, init);
+    // The answer is made before the rename, and arrives after it.
+    if (first && reads(request) && request.url.includes("profiles")) {
+      first = false;
+      const old = Response.json([onboarded()]);
+      await hold.promise;
+      return old;
+    }
+    // Nothing read after the save is answered, so only the held read could
+    // change the name.
+    if (saved && reads(request)) return new Promise<Response>(() => undefined);
+    return answer;
+  });
+  const learner = await currentLearner();
+  const reading = learner.reread();
+  await vi.waitFor(() => {
+    expect(first).toBe(false);
+  });
+  await act(() => saveName("Bea"));
+  saved = true;
+  await act(async () => {
+    hold.release();
+    await reading;
+  });
+  // What the device holds, which the screen is read from.
+  const { profile } = await learner.outbox.snapshot();
+  expect(profile).toMatchObject({ display_name: "Bea" });
+});
+
+test("two saves of a first name both go through", async () => {
+  await act(() => signIn(shell.client, shell.me));
+  await act(async () => {
+    await Promise.all([saveName("Ana"), saveName("Bea")]);
+  });
+  expect(shell.server.profiles.get(shell.me)?.display_name).toBe("Bea");
+});
+
+test("a rename that hangs is given up", async () => {
+  await signedIn();
+  const limits: number[] = [];
+  const real = AbortSignal.timeout.bind(AbortSignal);
+  vi.spyOn(AbortSignal, "timeout").mockImplementation((ms) => {
+    limits.push(ms);
+    return real(20);
+  });
+  instead(
+    (request) => request.method === "PATCH",
+    (request) =>
+      new Promise((_, reject) => {
+        request.signal.addEventListener("abort", () => {
+          reject(new DOMException("aborted", "AbortError"));
+        });
+      }),
+  );
+  await expect(saveName("Bea")).rejects.toThrow();
+  expect(limits).toContain(TIMEOUT_MS);
+});
+
+test("an expired session with no connection is said to be no connection", async () => {
+  await signedIn();
+  expireSession(shell.me);
+  shell.restart();
+  shell.server.state.offline = true;
+  await currentLearner();
+  vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout", "Date"] });
+  const saving = expect(saveName("Bea")).rejects.toThrow(
+    /no (answer|connection)/,
+  );
+  await vi.advanceTimersByTimeAsync(TIMEOUT_MS);
+  await saving;
 });
