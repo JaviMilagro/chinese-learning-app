@@ -25,24 +25,28 @@
   composes: meta from "./learn.module.css";
 }
 
-.head {
-  composes: head from "./learn.module.css";
+.split {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 12px;
+}
+
+.said {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
 }
 
 .word {
   composes: word from "./learn.module.css";
 }
 
-.front .word {
+/* docs/vocabulary.md 5.3 and 9.6; a long word takes the word card's size. */
+.front .word[data-length="1"],
+.front .word[data-length="2"] {
   font-size: 64px;
-}
-
-.front .word[data-length="3"] {
-  font-size: 52px;
-}
-
-.front .word[data-length="4"] {
-  font-size: 40px;
 }
 
 .title {
@@ -57,6 +61,11 @@
 
 .meaning {
   composes: meaning from "./learn.module.css";
+}
+
+.back .word[data-length="1"],
+.back .word[data-length="2"] {
+  font-size: 44px;
 }
 
 .breakdown,
@@ -85,23 +94,13 @@
 .hint {
   flex-shrink: 0;
   padding: 0 14px;
-}
-
-/* Thicker too: colour is not the only sign, and forced colours drop it. */
-.hint[aria-pressed="true"] {
-  border-width: 3px;
-  border-color: var(--accent);
-  background: color-mix(in srgb, var(--accent) 12%, var(--card));
+  color: var(--text);
 }
 
 .end {
   border-color: transparent;
   background: transparent;
   font-weight: 500;
-}
-
-.complete {
-  composes: complete from "./learn.module.css";
 }
 
 .tiles {
@@ -130,10 +129,21 @@
   font-size: 19px;
 }
 
-.listTitle {
-  composes: learnedTitle from "./learn.module.css";
+.foot {
+  composes: foot from "./vocabulary.module.css";
 }
 
-.rows {
-  composes: list from "./vocabulary.module.css";
+.asks {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 2px 8px;
+  margin: 0;
+  padding: 0 2px;
+  font-size: 12.5px;
+}
+
+.asks span {
+  font-size: 11.5px;
+  color: var(--secondary-text);
 }

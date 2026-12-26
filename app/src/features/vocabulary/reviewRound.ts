@@ -65,10 +65,13 @@ export function waitingLine(words: readonly ReviewWord[], now: Date) {
     ({ item }) => !isNew(item) && Date.parse(String(item.dueAt)) < today,
   ).length;
   const due = words.length - saved - overdue;
+  // docs/vocabulary.md 5.1: the time Today estimates.
+  const minutes = Math.max(1, Math.round(Math.min(words.length, CAP) / 3));
   return [
     overdue > 0 && `${String(overdue)} overdue`,
     due > 0 && `${String(due)} due today`,
     saved > 0 && `${String(saved)} saved`,
+    words.length > 0 && `~${String(minutes)}\u00a0min`,
   ]
     .filter(Boolean)
     .join(" · ");
@@ -103,15 +106,9 @@ export function retryOf({ queue, at }: Session) {
   return queue.slice(0, at).filter((word) => word === queue[at]).length;
 }
 
-// The words that are done: shown, and not coming back.
-export function finished({ queue, at }: Session): ReadonlySet<string> {
-  const ahead = new Set(queue.slice(at));
-  return new Set(
-    queue
-      .slice(0, at)
-      .filter((word) => !ahead.has(word))
-      .map((word) => word.item.itemKey),
-  );
+// How many words are done: shown, and not coming back.
+export function finished({ queue, at }: Session): number {
+  return new Set(queue).size - new Set(queue.slice(at)).size;
 }
 
 function current({ queue, at }: Session): ReviewWord {

@@ -31,6 +31,9 @@ export function useWordList() {
   const { key } = useLocation();
   const action = useNavigationType();
   const list = useRef<HTMLUListElement>(null);
+  // Come to by Back, forward or a reload: there is a place to find, which
+  // after a reload only the browser still has.
+  const returning = action === NavigationType.Pop;
   // After the header's focus, which scrolls to the top.
   useEffect(() => {
     const left = leftAt.get(key);
@@ -60,5 +63,5 @@ export function useWordList() {
     const query = new URLSearchParams({ word: id, ...(from && { from }) });
     void here.current.navigate(`/vocabulary/learn?${String(query)}`);
   }, []);
-  return { list, open };
+  return { list, open, returning };
 }

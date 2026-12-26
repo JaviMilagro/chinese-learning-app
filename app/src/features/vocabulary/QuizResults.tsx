@@ -7,6 +7,7 @@ import { Button } from "../../ui/Button";
 import { EmptyState } from "../../ui/EmptyState";
 import { useScreenHeading } from "../../ui/focus";
 import { WordRow } from "../../ui/WordRow";
+import { WordList } from "./Done";
 import styles from "./quiz.module.css";
 
 function note(missed: number, total: number) {
@@ -65,38 +66,35 @@ export function QuizResults({
         </EmptyState>
       ) : (
         <>
-          <h2 className={styles.listTitle}>Missed words ({missed.length})</h2>
-          <ul className={styles.missed}>
+          <WordList title={`Missed words (${String(missed.length)})`}>
             {missed.map((card) => (
               <li key={card.id}>
                 <WordRow
+                  tinted
                   word={card.word}
                   pinyin={card.pinyin}
                   meanings={[card.gloss]}
                   trailing={
                     card.audio.word && (
                       <AudioButton
-                        compact
                         src={audioUrl(card.audio.word)}
                         label={`${card.word} ${card.pinyin}`}
+                        small
                       />
                     )
                   }
                 />
               </li>
             ))}
-          </ul>
+          </WordList>
         </>
       )}
       {!clean && <Button onClick={once(onReview)}>Review these</Button>}
       <div className={styles.pair}>
-        <Button
-          variant={clean ? "primary" : "secondary"}
-          onClick={once(onAgain)}
-        >
+        <Button variant={clean ? "primary" : "tinted"} onClick={once(onAgain)}>
           Play again
         </Button>
-        <Button variant="secondary" onClick={once(onDone)}>
+        <Button variant="neutral" onClick={once(onDone)}>
           Done
         </Button>
       </div>

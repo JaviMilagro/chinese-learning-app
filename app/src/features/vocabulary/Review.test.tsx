@@ -41,8 +41,10 @@ const started = () => screen.findByText(/HSK \d REVIEW/);
 test("Today offers the review, and a rated card is stored", async () => {
   const [first, second] = (await due(2)) as [Card, Card];
   await open(1);
-  expect(await screen.findByText("2 overdue")).toBeInTheDocument();
-  expect(screen.getByText("2 due")).toBeInTheDocument();
+  expect(await screen.findByText("2 overdue · ~1 min")).toBeInTheDocument();
+  expect(
+    screen.getByText("2", { selector: "strong" }).parentElement,
+  ).toHaveTextContent("2 due");
   click("Start review");
   await started();
   expect(heading()).toBe(first.word);
@@ -52,6 +54,7 @@ test("Today offers the review, and a rated card is stored", async () => {
   expect(screen.queryByRole("group", { name: "Rate your answer" })).toBeNull();
   click("Show answer");
   expect(screen.getByText(first.meanings.join("; "))).toBeInTheDocument();
+  expect(screen.getByText("How well did you remember?")).toBeInTheDocument();
   fireEvent.click(rating("Good"));
   expect(heading()).toBe(second.word);
   expect(screen.getByText("2 / 2")).toBeInTheDocument();
@@ -69,6 +72,7 @@ test("Again brings the card back, and the summary counts it once", async () => {
   expect(screen.getByText("Retry (1/3)")).toBeInTheDocument();
   // The same word again is not one more word.
   expect(screen.getByText("1 / 1 · Retry")).toBeInTheDocument();
+  expect(screen.getByRole("progressbar")).toHaveAttribute("value", "1");
   click("Show answer");
   expect(rating("Easy")).toHaveTextContent("Tomorrow");
   fireEvent.click(rating("Easy"));
@@ -97,7 +101,7 @@ test("a saved word with no card is a plain flashcard", async () => {
     snapshot: { word: "辣", pinyin: "là", meanings: ["spicy"] },
   });
   await open(1);
-  expect(await screen.findByText("1 saved")).toBeInTheDocument();
+  expect(await screen.findByText("1 saved · ~1 min")).toBeInTheDocument();
   click("Start review");
   await started();
   click("Show answer");
@@ -155,6 +159,22 @@ test("all caught up says when the next one is", async () => {
   ).toBeInTheDocument();
 });
 
+// docs/vocabulary.md 5.2: the Learn summary leads to what is due.
+test("the Learn summary offers the due words; Back then leaves", async () => {
+  // Away from the new words the session teaches.
+  const word = (await wordsOfLevel(1)).at(-1) as Card;
+  shell.server.items(shell.me).set(`word ${word.id}`, row(word));
+  await open(1, "/vocabulary/learn");
+  await screen.findByText("HSK 1 NEW WORDS");
+  for (let i = 1; i <= 5; i++) click(/Add (to review|& finish)/);
+  click("Review due words");
+  await started();
+  expect(heading()).toBe(word.word);
+  // The app was opened in the session this one took the place of.
+  click("Back to Vocabulary");
+  await screen.findByRole("tablist");
+});
+
 test("the words the quiz missed lead the review", async () => {
   const [sooner, missed] = (await due(2)) as [Card, Card];
   await open(1, "/vocabulary/review", { first: [missed.id] });
@@ -176,7 +196,7 @@ test("a saved word above the level keeps its card", async () => {
   await started();
   click("Show answer");
   expect(screen.getByText(`HSK 2 · ${card.pos}`)).toBeInTheDocument();
-  expect(screen.getByRole("button", { name: /Slow/ })).toBeInTheDocument();
+  expect(screen.getByRole("button", { name: /0\.75×/ })).toBeInTheDocument();
 });
 
 test("the next card starts with its hint closed, and a toast says when", async () => {
@@ -186,10 +206,10 @@ test("the next card starts with its hint closed, and a toast says when", async (
   click("Pinyin hint");
   click("Show answer");
   fireEvent.click(rating("Again"));
-  expect(screen.getByRole("button", { name: "Pinyin hint" })).toHaveAttribute(
-    "aria-pressed",
-    "false",
-  );
+  // Its name says it, "Hide pinyin" once opened, so it has no pressed state.
+  expect(
+    screen.getByRole("button", { name: "Pinyin hint" }),
+  ).not.toHaveAttribute("aria-pressed");
   // Without the word: it may be the answer to what comes next.
   const toast = screen.getByText("Back in this session");
   expect(toast.textContent).not.toContain(first.word);

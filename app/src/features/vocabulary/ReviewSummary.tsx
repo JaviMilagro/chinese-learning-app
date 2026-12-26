@@ -14,6 +14,7 @@ import { RATINGS } from "../../ui/RatingBar";
 import { RatingPill } from "../../ui/RatingPill";
 import { WordRow } from "../../ui/WordRow";
 import { dailyWords, learnLabel } from "./daily";
+import { Done, WordList } from "./Done";
 import styles from "./review.module.css";
 import type { Session } from "./reviewRound";
 
@@ -47,10 +48,7 @@ export function ReviewSummary({
   const { label } = byId(level);
   return (
     <>
-      <div
-        className={styles.complete}
-        style={toneVariables(statusTone.mastered)}
-      >
+      <div style={toneVariables(statusTone.mastered)}>
         <ProgressHeader
           backLabel="Back to Vocabulary"
           onBack={onDone}
@@ -60,13 +58,10 @@ export function ReviewSummary({
         />
       </div>
       <section className={styles.card}>
-        <h1 ref={heading} tabIndex={-1} className={styles.title}>
-          Well done!
-        </h1>
-        <p className={styles.english}>
+        <Done heading={heading}>
           {plural(rated.length, noun)} reviewed · {tomorrow} due tomorrow
-        </p>
-        <Disclosure label="Rating breakdown">
+        </Done>
+        <Disclosure label="Rating breakdown" plain>
           <ul className={styles.tiles}>
             {RATINGS.map((rating) => (
               <li key={rating} style={toneVariables(ratingTone[rating])}>
@@ -79,11 +74,11 @@ export function ReviewSummary({
           </ul>
         </Disclosure>
       </section>
-      <h2 className={styles.listTitle}>Words in this session</h2>
-      <ul className={styles.rows}>
+      <WordList title="Words in this session">
         {reviewed.map(({ itemKey, rating, state, word }) => (
           <li key={itemKey}>
             <WordRow
+              tinted
               word={word.word}
               pinyin={word.pinyin}
               meanings={word.meanings}
@@ -93,7 +88,7 @@ export function ReviewSummary({
             />
           </li>
         ))}
-      </ul>
+      </WordList>
       {/* The second tap of a double tap on the last rating lands here. */}
       <Button
         onClick={(clicks) => {

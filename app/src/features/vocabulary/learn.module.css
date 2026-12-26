@@ -101,10 +101,19 @@ span.badge {
   font-size: 12px;
 }
 
+/* docs/vocabulary.md 9.6: four characters stand two by two. */
+.parts[data-count="4"] {
+  grid-template-columns: 1fr 1fr;
+}
+
+/* The character tiles, as drawn. */
 .parts li {
   display: flex;
   align-items: center;
   gap: 9px;
+  padding: 6px 9px;
+  border-radius: var(--radius-control);
+  background: var(--gradient-from);
 }
 
 .parts li > span:first-child {
@@ -196,11 +205,6 @@ span.badge {
   font-weight: 500;
 }
 
-/* The bar of a finished deck. */
-.complete {
-  --accent: var(--tone-text);
-}
-
 .done {
   display: flex;
   flex-wrap: wrap;
@@ -258,6 +262,11 @@ span.badge {
   letter-spacing: 0.06em;
   text-transform: uppercase;
   color: var(--secondary-text);
+}
+
+.listCard {
+  composes: card;
+  gap: 8px;
 }
 
 .done h1,

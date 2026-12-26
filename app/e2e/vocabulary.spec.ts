@@ -542,16 +542,12 @@ test("quiz: a double tap on Next answers nothing", async ({ page }) => {
   }
 });
 
-// Words of HSK 1, due long ago: the first ones, or those named.
-function dueRows(named: number | string[]) {
+// The first words of HSK 1, due long ago.
+function dueRows(count: number) {
   const words = JSON.parse(
     readFileSync("../data/content/words/hsk1.json", "utf8"),
   ) as { id: string }[];
-  const chosen =
-    typeof named === "number"
-      ? words.slice(0, named).map((word) => word.id)
-      : named;
-  return chosen.map((id) => ({
+  return words.slice(0, count).map(({ id }) => ({
     ...savedRow(id, 1),
     started_at: "2026-03-02T00:00:00+00:00",
     reps: 1,
@@ -604,4 +600,158 @@ test("review: a double tap rates and answers one card only", async ({
       page.getByRole("button", { name: "Show answer" }),
     ).toBeVisible();
   }
+});
+
+// docs/vocabulary.md 5.1: with nothing due, for a new learner and a returning
+// one, the button to learn is as wide as its card.
+for (const [who, rows, name] of [
+  ["new", [], "Start your first 5 words"],
+  [
+    "returning",
+    [
+      {
+        ...savedRow("的|de", 1),
+        source: "level",
+        saved_at: null,
+        saved_at_level: null,
+        started_at: "2026-03-02T00:00:00+00:00",
+        reps: 1,
+        interval_days: 3,
+        due_at: "2030-01-01T00:00:00+00:00",
+      },
+    ],
+    "Learn 5 new words",
+  ],
+] as const) {
+  test(`today: a ${who} learner's button is full width`, async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await signedIn(page, 1, [...rows]);
+    await page.goto("/vocabulary");
+    const button = page.getByRole("button", { name });
+    await expect(button).toBeVisible();
+    const short = await button.evaluate((element) => {
+      const card = element.closest("section") as HTMLElement;
+      const style = getComputedStyle(card);
+      const room =
+        card.clientWidth -
+        parseFloat(style.paddingLeft) -
+        parseFloat(style.paddingRight);
+      return room - element.getBoundingClientRect().width;
+    });
+    expect(Math.abs(short)).toBeLessThan(1);
+  });
+}
+
+// The colours of an element, and those the system gives for `keywords`.
+const colours = (element: Element, [fill = "", ink = ""]: string[]) => {
+  const probe = document.body.appendChild(document.createElement("span"));
+  probe.style.forcedColorAdjust = "none";
+  probe.style.backgroundColor = fill;
+  probe.style.color = ink;
+  const read = (of: Element) => [
+    getComputedStyle(of).backgroundColor,
+    getComputedStyle(of).color,
+  ];
+  const found = { shown: read(element), system: read(probe) };
+  probe.remove();
+  return found;
+};
+
+// docs/code-standards.md 4.12: in a Windows contrast theme the colours are the
+// system's, on a pressed button too.
+for (const scheme of ["light", "dark"] as const) {
+  test(`forced colours, ${scheme}: the chosen chip and the pinyin hint`, async ({
+    page,
+  }) => {
+    await page.emulateMedia({ forcedColors: "active", colorScheme: scheme });
+    await signedIn(page, 1, dueRows(1));
+    await page.goto("/vocabulary?tab=browse");
+    const chip = await page
+      .getByRole("button", { name: "All topics" })
+      .evaluate(colours, ["Highlight", "HighlightText"]);
+    expect(chip.shown).toEqual(chip.system);
+
+    await page.goto("/vocabulary/review");
+    await page.getByRole("button", { name: "Pinyin hint" }).click();
+    const hint = page.getByRole("button", { name: "Hide pinyin" });
+    // Away from the pointer, which has a look of its own.
+    await page.mouse.move(0, 0);
+    const read = await hint.evaluate(colours, ["ButtonFace", "ButtonText"]);
+    expect(read.shown).toEqual(read.system);
+  });
+}
+
+// docs/vocabulary.md 5.3 and 9.6: the sizes on the review card.
+test("review: long words are smaller, front and back", async ({ page }) => {
+  const words = [
+    ["着|zhe", "64px", "44px"],
+    ["自己|zìjǐ", "64px", "44px"],
+    ["为什么|wèi shénme", "42px", "42px"],
+    ["不好意思|bù hǎoyìsi", "34px", "34px"],
+  ] as const;
+  await signedIn(
+    page,
+    2,
+    words.map(([id], i) => ({
+      ...savedRow(id, 2),
+      started_at: "2026-03-02T00:00:00+00:00",
+      reps: 1,
+      interval_days: i + 1,
+      due_at: "2026-03-05T00:00:00+00:00",
+    })),
+  );
+  await page.goto("/vocabulary/review");
+  const heading = page.getByRole("heading", { level: 1 });
+  for (const [id, front, back] of words) {
+    await expect(heading).toHaveText(id.split("|")[0] ?? "");
+    await expect(heading).toHaveCSS("font-size", front);
+    await page.getByRole("button", { name: "Show answer" }).click();
+    await expect(heading).toHaveCSS("font-size", back);
+    await page.getByRole("button", { name: /^Good / }).click();
+  }
+});
+
+// docs/vocabulary.md 9.6: at a width where the rows alone would take one each.
+test("a four-character word's characters stand two by two", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 320, height: 844 });
+  await signedIn(page, 3);
+  await page.goto(
+    `/vocabulary/learn?word=${encodeURIComponent("不好意思|bù hǎoyìsi")}`,
+  );
+  await page.getByRole("button", { name: /Character meanings/ }).click();
+  const tops = await page
+    .getByRole("listitem")
+    .evaluateAll((parts) =>
+      parts.map((part) => Math.round(part.getBoundingClientRect().top)),
+    );
+  expect(tops).toHaveLength(4);
+  expect(new Set(tops).size).toBe(2);
+  expect(tops[0]).toBe(tops[1]);
+});
+
+// On a phone what is pressed to go on stands within a thumb's reach.
+test("review and quiz: the buttons stand at the foot", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await signedIn(page, 1, dueRows(5));
+  const below = async (name: string | RegExp) => {
+    const box = await page.getByRole("button", { name }).boundingBox();
+    return 844 - (box?.y ?? 0) - (box?.height ?? 0);
+  };
+  await page.goto("/vocabulary/review");
+  await page.getByRole("button", { name: "Show answer" }).click();
+  await expect(page.getByRole("button", { name: /^Good / })).toBeVisible();
+  expect(await below("End session & view summary")).toBeLessThan(40);
+
+  await page.goto("/vocabulary/quiz");
+  await page
+    .getByRole("group", { name: "Answer choices" })
+    .getByRole("button")
+    .first()
+    .click();
+  await expect(
+    page.getByRole("button", { name: "Next", exact: true }),
+  ).toBeVisible();
+  expect(await below(/^Next$/)).toBeLessThan(40);
 });

@@ -3,6 +3,7 @@
 import { audioUrl } from "../../lib/audio";
 import { byId } from "../../lib/levels";
 import { statusTone, toneVariables } from "../../lib/theme";
+import type { Card } from "../../lib/words";
 import { AudioButton } from "../../ui/AudioButton";
 import { Button } from "../../ui/Button";
 import { useScreenHeading } from "../../ui/focus";
@@ -60,12 +61,11 @@ export function Front({
             <button
               type="button"
               className={styles.hint}
-              aria-pressed={hint}
               onClick={() => {
                 setHint(!hint);
               }}
             >
-              Pinyin hint
+              {hint ? "Hide pinyin" : "Pinyin hint"}
             </button>
           </div>
         </div>
@@ -82,12 +82,20 @@ export function Front({
   );
 }
 
+// The word taken apart, a character at a time.
+const breakdown = ({ parts, pos }: Card) => {
+  const said = parts.map((p) => `${p.char} (${p.pinyin}) ${p.meaning}`);
+  return parts.length === 1
+    ? `${String(said[0])} · single-character ${pos}`
+    : said.join(" · ");
+};
+
 export function Back({ word, retry }: { word: ReviewWord; retry: number }) {
   const { card, item } = word;
   const name = `${word.word} ${word.pinyin}`;
   const measure = card && pointedMeasure(card);
   return (
-    <section className={styles.card}>
+    <section className={`${String(styles.card)} ${String(styles.back)}`}>
       <div className={styles.meta}>
         <span>
           {byId(card?.level ?? item.level).label}
@@ -105,25 +113,21 @@ export function Back({ word, retry }: { word: ReviewWord; retry: number }) {
           )}
         </span>
       </div>
-      <div className={styles.head}>
-        <Word word={word} />
-        <p className={styles.pinyin}>{word.pinyin}</p>
-        <p className={styles.meaning}>{word.meanings.join("; ")}</p>
+      {/* The buttons go under the word when it leaves them no room. */}
+      <div className={styles.split}>
+        <div>
+          <Word word={word} />
+          <p className={styles.pinyin}>{word.pinyin}</p>
+        </div>
+        {card?.audio.word && (
+          <WordClips clip={card.audio.word} name={name} short />
+        )}
       </div>
-      {card?.audio.word && <WordClips clip={card.audio.word} name={name} />}
-      {card && (
-        <>
-          {/* One character is the word itself, already said above. */}
-          {card.parts.length > 1 && (
-            <p className={styles.breakdown}>
-              {card.parts
-                .map((p) => `${p.char} ${p.pinyin} ${p.meaning}`)
-                .join(" + ")}
-            </p>
-          )}
-          <Example card={card} />
-        </>
-      )}
+      <div className={styles.said}>
+        <p className={styles.meaning}>{word.meanings.join("; ")}</p>
+        {card && <p className={styles.breakdown}>{breakdown(card)}</p>}
+      </div>
+      {card && <Example card={card} title="Example" />}
     </section>
   );
 }

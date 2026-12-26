@@ -2,7 +2,7 @@
 // (docs/vocabulary.md 5.2). The address names the word.
 
 import { useEffect, useState, type ReactNode } from "react";
-import { Navigate, useSearchParams } from "react-router";
+import { Navigate, useNavigate, useSearchParams } from "react-router";
 import {
   putReviews,
   useProfile,
@@ -32,6 +32,7 @@ import { StatusTag } from "../../ui/StatusTag";
 import { dailyWords } from "./daily";
 import { LearnSummary } from "./LearnSummary";
 import styles from "./learn.module.css";
+import { reviewWords } from "./reviewRound";
 import { savedItems, savedWords, toStudy } from "./savedList";
 import { useLeave } from "./useLeave";
 import { useNow } from "./useNow";
@@ -91,7 +92,7 @@ function Footer({
   };
   return (
     <div className={styles.footer}>
-      <Button variant="secondary" onClick={choose(true)}>
+      <Button variant="neutral" onClick={choose(true)}>
         Already know <span className={styles.when}>{when(true)}</span>
       </Button>
       <Button onClick={choose(false)}>
@@ -114,6 +115,8 @@ function Deck({
   onDone: () => void;
 }) {
   const items = useReviewItems("word");
+  const level = useProfile()?.hskLevel;
+  const navigate = useNavigate();
   // What was decided about each card so far; null for one passed by.
   const [answers, setAnswers] = useState<readonly (Answer | null)[]>([]);
   const now = useNow(answers);
@@ -143,12 +146,7 @@ function Deck({
   if (!card)
     return (
       <>
-        <div
-          className={styles.complete}
-          style={toneVariables(statusTone.mastered)}
-        >
-          {header}
-        </div>
+        <div style={toneVariables(statusTone.mastered)}>{header}</div>
         <LearnSummary
           learned={cards.slice(0, answers.length).flatMap((card, i) => {
             const answer = answers[i];
@@ -157,6 +155,15 @@ function Deck({
             return [{ card, known: answer.known, when }];
           })}
           onDone={onDone}
+          onReview={
+            level && reviewWords(items, level, cards, now).length > 0
+              ? () =>
+                  void navigate("/vocabulary/review", {
+                    // In its place: Back leads where this session would.
+                    replace: true,
+                  })
+              : undefined
+          }
         />
       </>
     );

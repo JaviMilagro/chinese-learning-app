@@ -67,7 +67,7 @@ function Round({
   // The bar counts words, not cards: a word that comes back is not one more.
   const done = finished(session);
   const total = new Set(queue).size;
-  const place = `${String(done.size + 1)} / ${String(total)}`;
+  const place = `${String(done + 1)} / ${String(total)}`;
   const rate = (rating: Rating) => {
     const next = answer(session, rating, new Date());
     if (next.update) void putReviews([next.update]);
@@ -85,25 +85,21 @@ function Round({
     );
     scrollTo(0, 0);
   };
-  // A word again starts closed.
-  const key = String(at);
-
   return (
     <>
       <ProgressHeader
         backLabel="Back to Vocabulary"
         onBack={onLeave}
         label={`${byId(level).label} REVIEW`}
-        current={done.size + 1}
+        current={done + 1}
         total={total}
         count={retry > 0 ? `${place} · Retry` : place}
       />
       {toast}
       {answered ? (
-        <Back key={key} word={current} retry={retry} />
+        <Back word={current} retry={retry} />
       ) : (
         <Front
-          key={key}
           word={current}
           retry={retry}
           onShow={() => {
@@ -111,22 +107,33 @@ function Round({
           }}
         />
       )}
-      {answered && <RatingBar days={buttonDays(session)} onRate={rate} />}
-      <button
-        type="button"
-        className={styles.end}
-        onClick={(event) => {
-          // Not the second click of a double tap on the last rating.
-          if (event.detail > 1) return;
-          say(null);
-          // With nothing rated there is nothing to sum up.
-          if (rated.length === 0) onLeave();
-          else setEnded(true);
-          scrollTo(0, 0);
-        }}
-      >
-        End session &amp; view summary
-      </button>
+      {/* On a phone at the foot of the screen, after a card however long. */}
+      <div className={styles.foot}>
+        {answered && (
+          <>
+            <p className={styles.asks}>
+              <strong>How well did you remember?</strong>
+              <span>Sets next review</span>
+            </p>
+            <RatingBar days={buttonDays(session)} onRate={rate} />
+          </>
+        )}
+        <button
+          type="button"
+          className={styles.end}
+          onClick={(event) => {
+            // Not the second click of a double tap on the last rating.
+            if (event.detail > 1) return;
+            say(null);
+            // With nothing rated there is nothing to sum up.
+            if (rated.length === 0) onLeave();
+            else setEnded(true);
+            scrollTo(0, 0);
+          }}
+        >
+          End session &amp; view summary
+        </button>
+      </div>
     </>
   );
 }

@@ -11,7 +11,7 @@ import {
 } from "../../data/functions";
 import { audioUrl, prefetchClips } from "../../lib/audio";
 import { byId } from "../../lib/levels";
-import { answerTone, toneVariables } from "../../lib/theme";
+import { answerTone, statusTone, toneVariables } from "../../lib/theme";
 import { synonymGroups, type Card } from "../../lib/words";
 import { AudioButton } from "../../ui/AudioButton";
 import { Button } from "../../ui/Button";
@@ -117,7 +117,7 @@ function Round({
   if (!question)
     return (
       <>
-        {header}
+        <div style={toneVariables(statusTone.mastered)}>{header}</div>
         <QuizResults
           total={total}
           missed={missed}
@@ -251,14 +251,17 @@ function Round({
                 key={word.id}
                 src={audioUrl(word.audio.word)}
                 label={`${word.word} ${word.pinyin}`}
+                small
               />
             )}
           </div>
-          <Button onClick={forward}>
-            {last
-              ? `See results (${String(score)} / ${String(total)})`
-              : "Next"}
-          </Button>
+          <div className={styles.foot}>
+            <Button onClick={forward}>
+              {last
+                ? `See results (${String(score)} / ${String(total)})`
+                : "Next"}
+            </Button>
+          </div>
         </>
       )}
     </>

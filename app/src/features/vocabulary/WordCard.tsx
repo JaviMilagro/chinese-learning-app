@@ -74,7 +74,7 @@ export function WordCard({ card }: { card: Card }) {
       ))}
       {card.audio.word && <WordClips clip={card.audio.word} name={name} />}
       <Disclosure label="Character meanings">
-        <ul className={styles.parts}>
+        <ul className={styles.parts} data-count={card.parts.length}>
           {card.parts.map((part, index) => (
             // A word can hold the same character twice.
             <li key={`${String(index)} ${part.char}`}>
