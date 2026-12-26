@@ -8,8 +8,9 @@
   overflow-wrap: anywhere;
 }
 
-.line[aria-current="true"] {
-  border-color: var(--accent-edge);
+/* Over the look of a marked line, which it may be too. */
+li.line[aria-current="true"] {
+  border-color: var(--accent);
   background: var(--accent-pale);
 }
 
