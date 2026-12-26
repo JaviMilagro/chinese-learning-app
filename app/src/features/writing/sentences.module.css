@@ -1,0 +1,121 @@
+/* Sentence practice. */
+
+.title {
+  margin: 0;
+  font-family: var(--font-title);
+  font-size: 22px;
+}
+
+.card {
+  composes: card from "../../ui/shared.module.css";
+}
+
+section.card {
+  gap: 10px;
+}
+
+.card p {
+  margin: 0;
+}
+
+.picture {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: var(--radius-medium);
+}
+
+.missing,
+.note {
+  color: var(--secondary-text);
+  font-size: 13px;
+}
+
+/* Empty until there is something to say, so it takes no room of its own. */
+.why {
+  margin: 0;
+}
+
+.prompt {
+  font-size: 13px;
+}
+
+.word {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  color: var(--accent-text);
+  font-family: var(--font-chinese);
+  font-size: 26px;
+  font-weight: 600;
+}
+
+.pinyin {
+  font-family: var(--font-body);
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.label {
+  margin: 0;
+  font-size: 12.5px;
+  font-weight: 600;
+}
+
+.box {
+  box-sizing: border-box;
+  width: 100%;
+  padding: 10px 12px;
+  border: 1.5px solid var(--accent-line);
+  border-radius: var(--radius-control);
+  background: var(--card);
+  color: var(--text);
+  font-family: var(--font-chinese);
+  font-size: 18px;
+  line-height: 1.55;
+  resize: vertical;
+}
+
+.sentence {
+  font-family: var(--font-chinese);
+  font-size: 18px;
+}
+
+.checks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.check {
+  color: var(--secondary-text);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.check[data-done] {
+  color: var(--text);
+}
+
+.unseen {
+  composes: unseen from "../../ui/shared.module.css";
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: auto;
+}
+
+.actions > button {
+  flex: 1 1 10em;
+}
+
+.done {
+  margin: 0;
+  font-size: 15px;
+}

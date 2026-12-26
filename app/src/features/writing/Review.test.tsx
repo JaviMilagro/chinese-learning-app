@@ -1,13 +1,10 @@
 // Review mistakes: docs/writing.md §4 and §9.
 
-import { act, fireEvent, screen } from "@testing-library/react";
+import { act, screen } from "@testing-library/react";
 import { expect, test } from "vitest";
 import { cards } from "./cards";
-import { open, store } from "./testing";
+import { click, open, store } from "./testing";
 
-const click = (name: string | RegExp) => {
-  fireEvent.click(screen.getByRole("button", { name }));
-};
 const chars = () => new URLSearchParams(window.location.search).get("chars");
 const PAST = "2026-03-02T00:00:00+00:00";
 const LATER = "2999-03-02T00:00:00+00:00";
