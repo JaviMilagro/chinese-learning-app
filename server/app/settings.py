@@ -25,6 +25,9 @@ class Settings(BaseSettings):
     # Bypasses row-level security: it stays on the server.
     supabase_secret_key: SecretStr
 
+    # The addresses the app is served from, separated by commas: only those may read an answer (CORS). None when empty.
+    app_origins: str = ""
+
     # Per learner and day (docs/contracts/api.md, Caps). Named cap_<the feature in ai_usage>.
     cap_talk_seconds: Cap = 600
     cap_writing_check: Cap = 20
@@ -39,6 +42,20 @@ class Settings(BaseSettings):
         if not value.get_secret_value().startswith("sb_secret_"):
             raise ValueError("must be a secret key, which starts with sb_secret_")
         return value
+
+    @field_validator("app_origins")
+    @classmethod
+    def only_origins(cls, value: str) -> str:
+        for origin in filter(None, (part.strip() for part in value.split(","))):
+            url = urlsplit(origin)
+            # A browser sends the origin so: no path, not even a slash, and never "*".
+            if url.scheme not in ("http", "https") or not url.netloc or origin != f"{url.scheme}://{url.netloc}":
+                raise ValueError("each must be an origin, such as https://<host> with nothing after it")
+        return value
+
+    @property
+    def origins(self) -> list[str]:
+        return [part.strip() for part in self.app_origins.split(",") if part.strip()]
 
     @field_validator("supabase_url")
     @classmethod

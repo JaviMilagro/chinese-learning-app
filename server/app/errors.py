@@ -9,10 +9,12 @@ import traceback
 from collections.abc import Awaitable, Callable
 from datetime import datetime
 from enum import StrEnum
+from typing import Any
 
 from fastapi import FastAPI, Request, Response
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
+from pydantic import BaseModel
 from starlette.exceptions import HTTPException
 
 log = logging.getLogger("app")
@@ -39,6 +41,22 @@ ERRORS: dict[Code, tuple[int, str]] = {
     Code.PROVIDER_UNAVAILABLE: (503, "The service is not available. Try again."),
     Code.INTERNAL: (500, "Something went wrong. Try again."),
 }
+
+
+class ErrorDetail(BaseModel):
+    code: Code
+    message: str
+    # With cap_reached only: when the cap is free again.
+    resetsAt: datetime | None = None
+
+
+class ErrorResponse(BaseModel):
+    error: ErrorDetail
+
+
+# What OpenAPI says of every route's errors, the 422 of a bad body included: without it FastAPI announces a shape of
+# its own, which this server never sends.
+RESPONSES: dict[int | str, dict[str, Any]] = {"default": {"model": ErrorResponse, "description": "An error"}}
 
 
 class ApiError(Exception):
