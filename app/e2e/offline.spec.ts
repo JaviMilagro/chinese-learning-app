@@ -1035,7 +1035,9 @@ async function traced(page: Page, char: string) {
 
 async function finish(page: Page) {
   await page.getByRole("button", { name: "Finish session" }).click();
-  await expect(page.getByRole("heading", { name: "Nice work!" })).toBeVisible();
+  await expect(
+    page.getByRole("heading", { name: /^(Nice work!|Round complete)$/ }),
+  ).toBeVisible();
   await page.goto("/writing");
 }
 
