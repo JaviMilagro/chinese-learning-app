@@ -214,6 +214,28 @@ test("a quiz from the hub to its retest", async ({ context, page }) => {
   expect(kept.sends).toBe(1);
 });
 
+// docs/build-plan.md, Handoffs: a missed character reaches Writing.
+test("a character missed in a quiz is found in Review mistakes", async ({
+  context,
+  page,
+}) => {
+  await signedIn(context);
+  await database(context);
+  // HSK 3's handwriting question: 安, in 安全.
+  await page.goto("/test/quiz?level=3&q=hsk3-qq-char-safe");
+  await button(page, /not sure/).click();
+  await button(page, "See results").click();
+  await button(page, "Add to Writing").click();
+  await expect(button(page, /Added to Writing/)).toBeVisible();
+
+  // By the app's own buttons: what was saved is not yet on any server.
+  await button(page, "New quiz").click();
+  await button(page, "Back to Home").click();
+  await page.getByRole("link", { name: /^Writing/ }).click();
+  await page.getByRole("link", { name: /Review mistakes/ }).click();
+  await expect(button(page, /^安 /)).toContainText("Saved from a test");
+});
+
 test("a quiz finished with no connection is sent later", async ({
   context,
   page,
@@ -240,26 +262,4 @@ test("a quiz finished with no connection is sent later", async ({
   await context.setOffline(false);
   await expect.poll(() => kept.results.length, { timeout: 20_000 }).toBe(1);
   await expect.poll(() => kept.retests.length, { timeout: 20_000 }).toBe(2);
-});
-
-// docs/build-plan.md, Handoffs: a missed character reaches Writing.
-test("a character missed in a quiz is found in Review mistakes", async ({
-  context,
-  page,
-}) => {
-  await signedIn(context);
-  await database(context);
-  // HSK 3's handwriting question: 安, in 安全.
-  await page.goto("/test/quiz?level=3&q=hsk3-qq-char-safe");
-  await button(page, /not sure/).click();
-  await button(page, "See results").click();
-  await button(page, "Add to Writing").click();
-  await expect(button(page, /Added to Writing/)).toBeVisible();
-
-  // By the app's own buttons: what was saved is not yet on any server.
-  await button(page, "New quiz").click();
-  await button(page, "Back to Home").click();
-  await page.getByRole("link", { name: /^Writing/ }).click();
-  await page.getByRole("link", { name: /Review mistakes/ }).click();
-  await expect(button(page, /^安 /)).toContainText("Saved from a test");
 });
