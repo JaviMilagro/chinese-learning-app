@@ -2,9 +2,9 @@
 // content file, so none is named here.
 
 import { act, fireEvent, screen } from "@testing-library/react";
-import { expect, test } from "vitest";
+import { expect, test, vi } from "vitest";
 import cards1 from "../../../../data/content/words/hsk1.json";
-import { hanziIn, pickTasks, tasksOf } from "./sentenceTasks";
+import { hanziIn, pickTasks, tasksOf, usesWord } from "./sentenceTasks";
 import { button, click, open, param } from "./testing";
 
 const box = () => screen.getByRole("textbox", { name: "Your sentence" });
@@ -35,6 +35,25 @@ test.each([1, 2, 3])("HSK %i takes five of its tasks at most", (level) => {
 
 test("only hanzi are counted", () => {
   expect(hanziIn("我 love 茶。3")).toBe(2);
+});
+
+test.each([
+  ["他们昨天搬了家。", "搬家", true],
+  ["我拍了一张照。", "拍照", true],
+  ["他发高烧了。", "发烧", true],
+  ["我们开了一个会。", "开会", true],
+  ["他开了3个会。", "开会", true],
+  ["他搬一二三四家", "搬家", true],
+  ["他搬一二三四五家", "搬家", false],
+  ["家里要搬", "搬家", false],
+  ["他搬，家很远", "搬家", false],
+  ["他搬。家很远", "搬家", false],
+  ["他搬\n家", "搬家", false],
+  // The first 打 is too far from 话; a later one is not.
+  ["打球打了很久以后打电话", "打电话", true],
+  ["打了一个很长的电话", "打电话", false],
+])("%s uses %s: %s", (text, word, used) => {
+  expect(usesWord(text, word)).toBe(used);
 });
 
 test("an address without tasks is given a session", async () => {
@@ -75,7 +94,7 @@ test("at HSK 3 the word stands alone", async () => {
 test("the checks follow what is typed", async () => {
   const task = first(3);
   await at(3, `?tasks=${task.id}`);
-  const long = `At least ${String(task.minHanzi)} characters`;
+  const long = `At least ${String(task.minHanzi)} Chinese characters`;
   expect(checks()).toEqual([
     `○ Uses ${task.word}: not yet`,
     `○ ${long}: not yet`,
@@ -93,9 +112,13 @@ test("comparing shows both sentences, and editing goes back", async () => {
   const task = first(3);
   await at(3, `?tasks=${task.id}`);
   expect(compare()).toHaveAttribute("aria-disabled", "true");
+  expect(screen.queryByText("Write a sentence first")).toBeNull();
   type("   ");
   click("Compare with a model sentence");
   expect(box()).toBeVisible();
+  expect(screen.getByRole("status")).toHaveTextContent(
+    "Write a sentence first",
+  );
   // Too short and without the word: the model is shown all the same.
   type("我好");
   click("Compare with a model sentence");
@@ -105,9 +128,13 @@ test("comparing shows both sentences, and editing goes back", async () => {
   expect(screen.getByText(task.modelSentence.english)).toBeVisible();
   expect(screen.getByText(/does not check your grammar yet/)).toBeVisible();
   expect(screen.getByRole("heading", { name: "Your sentence" })).toHaveFocus();
+  // As a browser leaves the caret of a box it has just made.
+  const select = vi.spyOn(HTMLTextAreaElement.prototype, "setSelectionRange");
   click("Edit my sentence");
   expect(box()).toHaveValue("我好");
   expect(box()).toHaveFocus();
+  expect(select).toHaveBeenCalledWith(2, 2);
+  select.mockRestore();
 });
 
 test("a session goes through its tasks and counts what was written", async () => {
@@ -150,6 +177,45 @@ test("a reload keeps the place", async () => {
   await at(3, `?tasks=${one.id},${two.id}&at=1&wrote=${one.id}`);
   expect(screen.getByText("2 / 2")).toBeVisible();
   expect(screen.getByRole("img", { name: two.alt })).toBeVisible();
+});
+
+test.each(["-1", "1.5", "3", "99", "x"])(
+  "a place the session does not have, %s, is its start",
+  async (place) => {
+    const [one, two] = [nth(3, 0), nth(3, 1)];
+    await at(3, `?tasks=${one.id},${two.id}&at=${place}`);
+    expect(screen.getByText("1 / 2")).toBeVisible();
+  },
+);
+
+test("the address cannot make a session longer or repeat a task", async () => {
+  const ids = tasksOf(3)
+    .slice(0, 6)
+    .map((task) => task.id);
+  await at(3, `?tasks=${[nth(3, 0).id, ...ids].join(",")}`);
+  expect(screen.getByText("1 / 5")).toBeVisible();
+});
+
+test("only the session's tasks count as written", async () => {
+  const [one, two] = [nth(3, 0), nth(3, 1)];
+  await open(
+    3,
+    `/writing/sentences?tasks=${one.id}&at=1&wrote=${one.id},${one.id},${two.id},x`,
+  );
+  expect(await screen.findByText("You wrote 1 sentence.")).toBeVisible();
+});
+
+test("the second tap of a double tap on Finish stays on the end", async () => {
+  const task = first(3);
+  await open(3, `/writing/sentences?tasks=${task.id}&at=1`);
+  await screen.findByText("You wrote 0 sentences.");
+  fireEvent.click(button("Practise again"), { detail: 2 });
+  // The header's Back has the same name and comes first.
+  const [, back] = screen.getAllByRole("button", { name: "Back to Writing" });
+  fireEvent.click(back ?? document.body, { detail: 2 });
+  await act(() => Promise.resolve());
+  expect(param("at")).toBe("1");
+  expect(window.location.pathname).toBe("/writing/sentences");
 });
 
 test("a picture that cannot be loaded is said in words", async () => {

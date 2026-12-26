@@ -16,7 +16,13 @@ import { ProgressHeader } from "../../ui/ProgressHeader";
 import { SectionBackground } from "../../ui/SectionBackground";
 import { useLeave } from "../../ui/useLeave";
 import { useLoaded, WhenRead } from "../../ui/WhenRead";
-import { hanziIn, pickTasks, tasksOf } from "./sentenceTasks";
+import {
+  hanziIn,
+  pickTasks,
+  SESSION,
+  tasksOf,
+  usesWord,
+} from "./sentenceTasks";
 import styles from "./sentences.module.css";
 
 // The level from which the exam asks for sentences.
@@ -76,6 +82,8 @@ function Task({
 }) {
   const [text, setText] = useState("");
   const [comparing, setComparing] = useState(false);
+  // Compare was pressed with nothing written.
+  const [asked, setAsked] = useState(false);
   const box = useRef<HTMLTextAreaElement>(null);
   const answer = useRef<HTMLHeadingElement>(null);
   // Whether the learner has been to the comparison: only then is the box
@@ -85,7 +93,11 @@ function Task({
     if (comparing) {
       compared.current = true;
       answer.current?.focus();
-    } else if (compared.current) box.current?.focus();
+    } else if (compared.current && box.current) {
+      const end = box.current.value.length;
+      box.current.setSelectionRange(end, end);
+      box.current.focus();
+    }
   }, [comparing]);
   const written = text.trim();
   const model = task.modelSentence;
@@ -144,11 +156,16 @@ function Task({
         </section>
       )}
       <ul className={styles.checks} aria-label="Checks">
-        <Check done={written.includes(task.word)}>{`Uses ${task.word}`}</Check>
+        <Check done={usesWord(written, task.word)}>{`Uses ${task.word}`}</Check>
         <Check done={hanziIn(written) >= task.minHanzi}>
-          {`At least ${String(task.minHanzi)} characters`}
+          {`At least ${String(task.minHanzi)} Chinese characters`}
         </Check>
       </ul>
+      {!comparing && (
+        <p className={styles.note} role="status">
+          {asked && !written && "Write a sentence first"}
+        </p>
+      )}
       <div className={styles.actions}>
         {comparing ? (
           <>
@@ -173,7 +190,9 @@ function Task({
           <Button
             unavailable={!written}
             onClick={(clicks) => {
-              if (clicks > 1 || !written) return;
+              if (clicks > 1) return;
+              setAsked(!written);
+              if (!written) return;
               setComparing(true);
               onCompare();
             }}
@@ -199,16 +218,22 @@ function Session({ level }: { level: number }) {
     [level],
   );
   const pinyin = useLoaded(load);
-  const ids = params.get("tasks")?.split(",") ?? [];
-  const tasks = ids.flatMap(
-    (id) => tasksOf(level).find((task) => task.id === id) ?? [],
+  // The address can be typed: it is held to what a session can be.
+  const ids = new Set(params.get("tasks")?.split(",") ?? []);
+  const tasks = [...ids]
+    .flatMap((id) => tasksOf(level).find((task) => task.id === id) ?? [])
+    .slice(0, SESSION);
+  const written = params.get("wrote")?.split(",") ?? [];
+  const wrote = new Set(
+    tasks.map((one) => one.id).filter((id) => written.includes(id)),
   );
-  const wrote = new Set(params.get("wrote")?.split(",") ?? []);
-  const at = Math.min(Math.max(0, Number(params.get("at")) || 0), tasks.length);
+  const place = Number(params.get("at"));
+  const at =
+    Number.isInteger(place) && place >= 0 && place <= tasks.length ? place : 0;
   const task = tasks[at];
   const images = tasks.map((one) => one.image).join();
-  // Every picture of the session is asked for at once, so that it is kept for
-  // a connection lost on the way.
+  // Every picture of the session is asked for at once: once the worker controls
+  // the page, they are then kept for a connection lost on the way.
   useEffect(() => {
     for (const image of images.split(",").filter(Boolean))
       new Image().src = `/images/${image}`;
@@ -272,10 +297,22 @@ function Session({ level }: { level: number }) {
             You wrote {plural(wrote.size, "sentence")}.
           </p>
           <div className={styles.actions}>
-            <Button variant="secondary" onClick={fresh}>
+            {/* The second tap of a double Finish lands here. */}
+            <Button
+              variant="secondary"
+              onClick={(clicks) => {
+                if (clicks < 2) fresh();
+              }}
+            >
               Practise again
             </Button>
-            <Button onClick={leave}>Back to Writing</Button>
+            <Button
+              onClick={(clicks) => {
+                if (clicks < 2) leave();
+              }}
+            >
+              Back to Writing
+            </Button>
           </div>
         </>
       )}

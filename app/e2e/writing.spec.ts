@@ -402,3 +402,37 @@ for (const width of [320, 390]) {
     expect(await fits(page)).toBe(true);
   });
 }
+
+// A double press on the last button of a session, or of its end, does one thing.
+test("a double press on Finish stays, and on Back to Writing stops there", async ({
+  context,
+  page,
+}) => {
+  await signedIn(context);
+  await page.goto("/writing");
+  await page.getByRole("link", { name: /^Sentences/ }).click();
+  const next = page.getByRole("button", { name: /^(Next|Finish)$/ });
+  const finish = page.getByRole("button", { name: "Finish" });
+  while (!(await finish.isVisible())) {
+    await page.getByRole("textbox").fill("我们一起喝茶。");
+    await page
+      .getByRole("button", { name: "Compare with a model sentence" })
+      .click();
+    await expect(next).toBeVisible();
+    if (await finish.isVisible()) break;
+    await next.click();
+  }
+  await finish.dblclick();
+  const done = page.getByText(/^You wrote \d sentences?\.$/);
+  await expect(done).toBeVisible();
+  // The header's Back has the same name and comes first.
+  const back = page.getByRole("button", { name: "Back to Writing" }).last();
+  // The second press of a double press on Finish, where it lands on the button.
+  await back.hover();
+  await page.mouse.down({ clickCount: 2 });
+  await page.mouse.up({ clickCount: 2 });
+  await expect(done).toBeVisible();
+  await back.dblclick();
+  await expect(page.getByRole("link", { name: /^Sentences/ })).toBeVisible();
+  await expect(page).toHaveURL(/\/writing$/);
+});
