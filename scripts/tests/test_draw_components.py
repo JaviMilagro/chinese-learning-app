@@ -64,7 +64,7 @@ def test_a_box_stands_on_the_side_of_the_part_left_out(missing: int) -> None:
     assert where[2] < rest[0] if missing == 0 else where[0] > rest[2]
     assert (where[1], where[3]) == (rest[1], rest[3])  # its height says nothing of the part
     image = components.draw(strokes, [missing])
-    assert image.crop(tuple(round(v) for v in where)).getextrema()[0] < 255
+    assert ImageChops.invert(image.crop(where)).getbbox()  # something is drawn in it
 
 
 def test_no_box_for_a_part_that_goes_around_the_rest() -> None:
