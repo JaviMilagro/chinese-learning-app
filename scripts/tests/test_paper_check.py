@@ -44,7 +44,8 @@ def test_the_example_paper_passes_every_rule(tmp_path: Path) -> None:
     shutil.copy(FIXTURES / f"{FORM}.json", content / NAME)
     expected = {n: c for n, c in C.EXPECTED.items() if n != "exam-instructions.json"}
     expected[NAME] = C.size(load(f"{FORM}.json"))
-    assert C.check(content, expected=expected).errors == []
+    # the one exception: its pictures stand in from writing/, a real paper's are under exams/
+    assert all("under exams/" in e for e in C.check(content, expected=expected).errors)
     assert P.check(content, tmp_path / "drafts") == []
 
 
@@ -118,6 +119,23 @@ BROKEN: list[tuple[str, Change, str]] = [
      "one English sentence"),
     ("same alt", lambda d: stim(d, "R1/s1")["bank"][0].update(
         alt=stim(d, "R1/s1")["bank"][1]["alt"]), "the same alt"),
+    ("two sentences in an alt", lambda d: stim(d, "R1/s1")["bank"][0].update(
+        alt="A man reads. He is sad."), "one English sentence"),
+    ("one marked line", lambda d: stim(d, "L3/s1")["audio"].update(script="女：明天见。好啊。"),
+     "two lines or more"),
+    ("a dialogue without marks", lambda d: stim(d, "L3/s1")["audio"].update(
+        script="明天见。好啊。", voices=["yun"]), "marks every line"),
+    ("a matched dialogue without marks", lambda d: of(d, "L2/1")["audio"].update(
+        script="坐地铁吧。"), "marks every line"),
+    ("a half-width colon", lambda d: stim(d, "L3/s1")["audio"].update(
+        script="女:明天见。男:好啊。"), "full-width colon"),
+    ("a question without its mark", lambda d: of(d, "L3/1")["audio"].update(
+        script="他们明天几点见？", voices=["yun"]), "starts with 问："),
+    ("a question in the narrator's voice", lambda d: stim(d, "L1/s1")["audio"].update(
+        script="他喜欢看书。问：他喜欢做什么？", voices=["zen", "zen"]), "['zen', 'nostos']"),
+    ("a question asked twice", lambda d: stim(d, "L3/s1")["audio"].update(
+        script=DIALOGUE + "问：他们几点见？", voices=["yun", "zen", "nostos"]), "plays twice"),
+    ("an order broken", swap("L1/1", "L1/2"), f"{FORM}/L1/1: items stand"),
 ]  # fmt: skip
 
 
@@ -138,15 +156,14 @@ def test_a_dialogue_in_one_voice_lists_it_once() -> None:
 
 
 def quiz_with(hanzi: str) -> dict[str, Any]:
-    passage = {"audio": None, "passage": {"hanzi": hanzi}}
+    passage = {"stimulusId": "s", "audio": None, "bank": None, "passage": {"hanzi": hanzi}}
     return {"quiz/hsk2.json": {"stimuli": [passage], "items": []}}
 
 
 def test_a_paper_repeats_no_quiz_and_no_paper() -> None:
     doc, other = load(f"{FORM}.json"), load(f"{FORM}.json")
     assert P.repeats({"a": doc}, {}) == []
-    said = P.repeats({"a": doc}, quiz_with("他每天在家学习汉语。好的____"))
-    assert said == []  # a gap makes another sentence of it
+    assert P.repeats({"a": doc}, quiz_with("好的。他每天在家。")) == []  # under six characters
     said = P.repeats({"a": doc}, quiz_with("别看手机了，快睡觉吧！"))
     assert said == ["a: 别看手机了快睡觉吧 is in quiz/hsk2.json already"]
     both = P.repeats({"a": doc, "b": other}, {})
@@ -159,12 +176,72 @@ def test_a_dialogue_is_the_same_whoever_says_it() -> None:
     said = P.repeats(
         {"a": doc}, quiz_with("明天是星期天，我们一起去踢足球吧？好啊，早上九点在学校门口见。")
     )
-    assert len(said) == 1
+    assert len(said) == 2  # sentence by sentence
 
 
 def test_a_spoken_question_may_come_back() -> None:
     doc = load(f"{FORM}.json")
     assert P.repeats({"a": doc}, quiz_with("问：他们明天几点见？")) == []
+
+
+BEFORE_EIGHT = "明天早上八点在学校门口见"
+SHARED = [
+    ("before a spoken question", f"{BEFORE_EIGHT}。问：他们几点见？"),
+    ("inside a longer text", f"好的。{BEFORE_EIGHT}。我们走吧。"),
+    ("one line of a dialogue", f"女：你好。男：{BEFORE_EIGHT}。"),
+]
+
+
+@pytest.mark.parametrize("script", [s[1] for s in SHARED], ids=[s[0] for s in SHARED])
+def test_a_shared_sentence_is_found_wherever_it_stands(script: str) -> None:
+    said = P.repeats({"a": load(f"{FORM}.json")}, quiz_with(script))
+    assert said == []  # not in the paper yet
+    doc = load(f"{FORM}.json")
+    stim(doc, "L1/s1")["audio"]["script"] = BEFORE_EIGHT + "。"
+    assert P.repeats({"a": doc}, quiz_with(script)) == [
+        f"a: {BEFORE_EIGHT} is in quiz/hsk2.json already"
+    ]
+
+
+def test_a_gap_is_filled_and_a_reply_is_read() -> None:
+    doc = load(f"{FORM}.json")
+    gap = next(i for i in doc["items"] if i["type"] == "read_word_bank")
+    words = {b["letter"]: b.get("word") for b in stim(doc, "R2/s1")["bank"]}
+    filled = gap["prompt"]["hanzi"].replace("____", words[gap["answer"]["correctKey"]])
+    assert any("is in quiz" in e for e in P.repeats({"a": doc}, quiz_with(filled)))
+    reply = "".join(t["hanzi"] for t in stim(doc, "R3/s1")["bank"][0]["tokensWithPinyin"])
+    assert len([c for c in reply if "一" <= c <= "鿿"]) >= P.SENTENCE
+    assert any("is in quiz" in e for e in P.repeats({"a": doc}, quiz_with(reply)))
+
+
+def test_within_one_paper_nothing_comes_twice() -> None:
+    doc = load(f"{FORM}.json")
+    stim(doc, "L1/s2")["audio"]["script"] = stim(doc, "L1/s1")["audio"]["script"]
+    of(doc, "L1/2")["options"][0]["image"] = of(doc, "L1/1")["options"][0]["image"]
+    said = P.repeats({"a": doc}, {})
+    picture = of(doc, "L1/1")["options"][0]["image"]
+    assert said == [
+        "a: 每天晚上睡觉前他都喜欢看书 comes twice in this paper",
+        f"a: {picture} comes twice in this paper",
+    ]
+
+
+def test_one_run_reports_the_faults_of_every_kind(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    content = tmp_path / "content"
+    shutil.copytree(C.ROOT / "data" / "content", content)
+    paper = load(f"{FORM}.json")
+    of(paper, "R4/1")["review"]["oneLineExplanation"] = None  # a rule of the paper
+    of(paper, "R4/1")["level"] = 3  # a rule of the item
+    (tmp_path / "drafts" / "exams").mkdir(parents=True)
+    text = json.dumps(paper, ensure_ascii=False).replace("writing/", "exams/")
+    (tmp_path / "drafts" / NAME).write_text(text, encoding="utf-8")
+    (tmp_path / "drafts" / ".DS_Store").write_bytes(b"x")
+    assert C.main([str(content)]) == 1
+    out = capsys.readouterr().out
+    assert "review.oneLineExplanation" in out and "level or mode" in out
+    assert "DS_Store" not in out
 
 
 def drafted(tmp_path: Path, change: Change | None = None) -> tuple[Path, dict[str, Any], Path]:
@@ -178,7 +255,8 @@ def drafted(tmp_path: Path, change: Change | None = None) -> tuple[Path, dict[st
         entries = [*(holder.get("bank") or []), *holder.get("options", []), holder.get("prompt")]
         for entry in entries:
             if entry and entry.get("image"):
-                entry["image"] = "exams/" + entry["image"]
+                # names of their own: the draft's pictures are not in assets/images/
+                entry["image"] = entry["image"].replace("exams/p", "exams/d")
     if change:
         change(form)
     drafts = tmp_path / "drafts"
@@ -209,7 +287,7 @@ def test_the_same_paper_is_not_shipped_so(tmp_path: Path) -> None:
     (drafts / MOCK).unlink()
     errors = checked(tmp_path, content, files, drafts)
     assert any("no audio" in e for e in errors)
-    assert any("missing file assets/images/exams/p1.webp" in e for e in errors)
+    assert any("missing file assets/images/exams/d1.webp" in e for e in errors)
 
 
 def test_every_other_rule_holds_for_a_draft(tmp_path: Path) -> None:
@@ -238,13 +316,13 @@ def test_the_pictures_of_drafts(tmp_path: Path) -> None:
     content, files, drafts = drafted(tmp_path)
     folder = drafts / "images" / "exams"
     folder.mkdir(parents=True)
-    (folder / "p1.webp").write_bytes(webp())
+    (folder / "d1.webp").write_bytes(webp())
     assert checked(tmp_path, content, files, drafts) == []
-    (folder / "p2.webp").write_bytes(b"not a picture")
+    (folder / "d2.webp").write_bytes(b"not a picture")
     (folder / "p9.webp").write_bytes(webp())
     (drafts / "notes.txt").write_text("x", encoding="utf-8")
     errors = checked(tmp_path, content, files, drafts)
-    assert any("exams/p2.webp: not a WebP of 1024 x 768" in e for e in errors)
+    assert any("exams/d2.webp: not a WebP of 1024 x 768" in e for e in errors)
     assert "drafts/images/exams/p9.webp: no draft shows it" in errors
     assert "drafts/notes.txt: not a draft paper or its picture" in errors
 

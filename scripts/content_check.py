@@ -237,6 +237,7 @@ class Checker:
         self.where = ""
         # a paper in data/drafts/ waits for its recordings and pictures
         self.draft = False
+        self.paper = False  # the file being checked is a mock paper
         self.drafts = Path()
         self.pictured: set[str] = set()  # the pictures the drafts name
         self.released = False  # data/content/ has a mock paper
@@ -246,6 +247,12 @@ class Checker:
         self.formats: dict[int, Any] = {}
         self.topics: dict[int, set[str]] = {}
         self.recorded = W.recordings(assets / "audio")
+        # who reads each clip: the README's column, and Yun for every clip of r11/
+        self.readers = {
+            name: [v.strip().lower() for v in voice.split("+")]
+            for name, voice, _, _ in W.readme_rows(assets / "audio")
+        }
+        self.readers |= {name: ["yun"] for name in self.recorded if name.startswith("r11/")}
         self.grammar = {g["id"]: g["level"] for g in read(HSK / "grammar.json")}
         self.chars = {c["char"]: c for c in V.CHARACTERS}
 
@@ -350,10 +357,11 @@ class Checker:
 
     def image(self, name: str) -> None:
         folders = [self.assets / "images"]
+        if self.paper:
+            self.need(name.startswith("exams/"), f"{name}: a paper's picture is under exams/")
         if self.draft:  # a draft keeps its new pictures beside it until it is complete
             folders.insert(0, self.drafts / "images")
             self.pictured.add(name)
-            self.need(name.startswith("exams/"), f"{name}: a paper's picture is under exams/")
         folder = next((f for f in folders if exact_file(f, name)), None)
         if folder is None:
             self.need(self.draft, f"missing file assets/images/{name}")
@@ -744,6 +752,7 @@ def _check_file(
     """One file against its schema and, when it has the shape, its rules. `expected` is its size
     in EXPECTED; a draft is not listed there."""
     checker.where = f"drafts/{name}" if checker.draft else name
+    checker.paper = schema == "exam"
     try:
         doc = read(path)
     except ValueError as why:  # bad JSON, encoding, BOM, duplicate key, NaN
@@ -767,7 +776,11 @@ def _check_drafts(checker: Checker, content: Path, drafts: Path) -> int:
     """data/drafts/: mock papers that wait for recordings or pictures, and the pictures they have.
     Every rule holds but that those files may be missing. Returns how many files there are."""
     checker.draft, checker.drafts = True, drafts
-    files = {p.relative_to(drafts).as_posix(): p for p in drafts.rglob("*") if p.is_file()}
+    files = {
+        p.relative_to(drafts).as_posix(): p
+        for p in drafts.rglob("*")
+        if p.is_file() and not p.name.startswith(".")  # .DS_Store and the like
+    }
     validator = schema_validator("exam")
     pictures = []
     for name, path in sorted(files.items()):
@@ -818,8 +831,11 @@ def main(args: list[str]) -> int:
     content = Path(args[0]) if args else ROOT / "data" / "content"
     drafts = content.parent / "drafts"
     result = check(content, drafts=drafts)
-    if not result.errors:  # the rules of a whole paper assume files of the right shape
-        result = result._replace(errors=paper_check.check(content, drafts))
+    # the rules of a whole paper, over every file that has its shape, so one run says all
+    exam, quiz = (schema_validator(n).is_valid for n in ("exam", "quiz"))
+    if (content / "exam-formats.json").is_file():
+        papers = paper_check.check(content, drafts, exam, quiz)
+        result = result._replace(errors=result.errors + papers)
     for e in result.errors:
         print(e)
     for w in result.warnings:
