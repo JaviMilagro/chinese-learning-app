@@ -1,9 +1,17 @@
 // What the tests of the app shell share: a followed session against the
 // stand-in server, torn down after each test. Used by tests only.
 
-import { act, cleanup, fireEvent, screen } from "@testing-library/react";
-import { afterEach, beforeEach, vi } from "vitest";
+import {
+  act,
+  cleanup,
+  fireEvent,
+  renderHook,
+  screen,
+  waitFor,
+} from "@testing-library/react";
+import { afterEach, beforeEach, expect, vi } from "vitest";
 import { fakeSupabase } from "./fake-supabase";
+import { useMockResult } from "./functions";
 import { followSession } from "./learner";
 import { createSupabase } from "./supabase";
 
@@ -16,6 +24,17 @@ export const onboarded = () => ({
 
 export const stored = async () =>
   (await indexedDB.databases()).map((database) => database.name);
+
+// Until the app shows a submitted mock as stored. That the server has it, or
+// that the queue is empty, is not the end: the app reads its own lists again
+// only after that, and a screen shows the mock as still to be sent until then.
+export async function shownStored(id: string) {
+  const shown = renderHook(() => useMockResult(id));
+  await waitFor(() => {
+    expect(shown.result.current).toMatchObject({ status: "marking" });
+  });
+  shown.unmount();
+}
 
 export function setUpShell(name: string) {
   let run = 0;
