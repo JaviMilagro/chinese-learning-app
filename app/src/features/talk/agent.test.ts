@@ -125,13 +125,18 @@ test.each([
   expect(on.ended).toHaveBeenCalledWith(fault);
 });
 
-test("a tip is passed on, and one that says nothing is not", async () => {
+// A call, and the tool its tips arrive by.
+async function tips() {
   sdk.startSession.mockResolvedValue({ getId: () => "conv_1" });
   const on = await dialled();
   const { clientTools } = sdk.startSession.mock.lastCall?.[0] as {
     clientTools: { emit_inline_tip: (given: object) => void };
   };
-  const tell = clientTools.emit_inline_tip;
+  return { on, tell: clientTools.emit_inline_tip };
+}
+
+test("a tip is passed on, and one that says nothing is not", async () => {
+  const { on, tell } = await tips();
   tell({ zh: " 两碗米饭 ", pinyin: "liǎng wǎn mǐfàn", note: "Use 碗." });
   tell({ zh: "两碗米饭", note: "Use 碗.", grammarId: "G1-001" });
   tell({ zh: "", pinyin: "a", note: "b" });
@@ -207,5 +212,21 @@ test("help is passed on with the replies that have words", async () => {
       },
     ],
     [{ lastLineEn: "Hello", replies: [] }],
+  ]);
+});
+
+test("a tip is no longer than fits the screen, and has Chinese in it", async () => {
+  const { on, tell } = await tips();
+  // At the limits, each character counted once.
+  const zh = "𠀀".repeat(40);
+  const pinyin = "a".repeat(200);
+  const note = "b".repeat(200);
+  tell({ zh, pinyin, note });
+  tell({ zh: `${zh}好`, note });
+  tell({ zh: "latin only", note });
+  tell({ zh: "好", pinyin: `${pinyin}a`, note: `${note}b` });
+  expect(on.tip.mock.calls).toEqual([
+    [{ zh, pinyin, note }],
+    [{ zh: "好", pinyin: "", note: `${"b".repeat(199)}…` }],
   ]);
 });

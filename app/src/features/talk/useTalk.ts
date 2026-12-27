@@ -24,6 +24,8 @@ const MOST_TURNS = 200;
 
 // A turn as the screen shows it: the learner's may have a correction.
 export interface Said extends Turn {
+  // Its own for as long as it stands, wherever it stands.
+  id: number;
   tip?: Tip & { id: number };
 }
 // The longest a talk waits for the finishes of the ones left open.
@@ -45,6 +47,8 @@ export function useTalk({ level, topicId, englishHelp }: TalkStart) {
     open: false,
   });
   const ask = useRef<() => void>(() => undefined);
+  // The talk's own id, once there is one.
+  const [session, setSession] = useState<string>();
   const mute = useRef<(muted: boolean) => void>(() => undefined);
   const hangUp = useRef<() => void>(() => undefined);
   const finishing = useRef<() => Promise<Finished>>(() =>
@@ -54,7 +58,8 @@ export function useTalk({ level, topicId, englishHelp }: TalkStart) {
   useEffect(() => {
     const id = crypto.randomUUID();
     const said: Said[] = [];
-    let tips = 0;
+    // Numbers for the turns and their tips.
+    let ids = 0;
     // Whether help is asked for what 小雅 last said, and the lines it was
     // asked for, which the feedback practises.
     let stuck = false;
@@ -184,6 +189,7 @@ export function useTalk({ level, topicId, englishHelp }: TalkStart) {
         return;
       }
       asked = true;
+      setSession(id);
       const { connection, maxSeconds } = await api.startTalk({
         id,
         level,
@@ -199,7 +205,7 @@ export function useTalk({ level, topicId, englishHelp }: TalkStart) {
       dialled = startCall(connection, {
         turn: ({ speaker, zh }) => {
           if (said.length >= MOST_TURNS || !zh.trim()) return;
-          said.push({ speaker, zh: clean(zh) });
+          said.push({ id: ++ids, speaker, zh: clean(zh) });
           show();
           // The learner has replied: what was offered is behind them.
           if (speaker === "user") {
@@ -212,7 +218,8 @@ export function useTalk({ level, topicId, englishHelp }: TalkStart) {
             (turn) => turn.speaker === "agent" && turn.zh === clean(whole),
           );
           if (at < 0) return;
-          if (heard.trim()) said[at] = { speaker: "agent", zh: clean(heard) };
+          const stood = said[at];
+          if (heard.trim() && stood) said[at] = { ...stood, zh: clean(heard) };
           else said.splice(at, 1);
           show();
         },
@@ -225,7 +232,7 @@ export function useTalk({ level, topicId, englishHelp }: TalkStart) {
         tip: (tip) => {
           const turn = said.findLast(({ speaker }) => speaker === "user");
           if (!turn) return;
-          said[said.indexOf(turn)] = { ...turn, tip: { ...tip, id: ++tips } };
+          said[said.indexOf(turn)] = { ...turn, tip: { ...tip, id: ++ids } };
           show();
         },
         ended: (fault) => {
@@ -279,6 +286,7 @@ export function useTalk({ level, topicId, englishHelp }: TalkStart) {
     turns,
     speaking,
     muted,
+    session,
     // Ends the talk and leaves the screen on it.
     end: () => {
       hangUp.current();
@@ -288,7 +296,8 @@ export function useTalk({ level, topicId, englishHelp }: TalkStart) {
     toggleHelp: () => {
       // Asked again only while nothing has come.
       if (!help.open && !help.found) ask.current();
-      setHelp({ ...help, open: !help.open });
+      // By what stands now: the answer may have come already.
+      setHelp((now) => ({ ...now, open: !help.open }));
     },
     toggleMute: () => {
       mute.current(!muted);

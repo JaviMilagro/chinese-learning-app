@@ -8,6 +8,7 @@ import { useRouting } from "../../../data/missed";
 import type { TestResult } from "../../../data/results";
 import { byId } from "../../../lib/levels";
 import { scoreTone, toneVariables } from "../../../lib/theme";
+import { imageUrl } from "../../../lib/media";
 import { findWord } from "../../../lib/words";
 import { Disclosure } from "../../../ui/Disclosure";
 import { Loading } from "../../../ui/Loading";
@@ -155,12 +156,15 @@ const numberOf = (itemId: string) =>
 function Sentence({
   itemId,
   word,
+  photo,
   written,
   level,
 }: {
   itemId: string;
   // The word it was to use, where the paper is known.
   word: string | null | undefined;
+  // What it was to be about, likewise.
+  photo: { image: string; alt: string } | undefined;
   // Undefined when left blank: nothing was stored.
   written: { answerText: string; feedback: unknown } | undefined;
   level: number;
@@ -190,12 +194,19 @@ function Sentence({
       ) : (
         unused && <p>The word to use is not in your sentence.</p>
       )}
+      <div className={styles.about}>
+        {photo && <img src={imageUrl(photo.image)} alt={photo.alt} />}
+        {written && (
+          <div>
+            <h3>Your sentence</h3>
+            <p lang="zh-CN" className={styles.chinese}>
+              {written.answerText}
+            </p>
+          </div>
+        )}
+      </div>
       {written ? (
         <>
-          <h3>Your sentence</h3>
-          <p lang="zh-CN" className={styles.chinese}>
-            {written.answerText}
-          </p>
           {marked ? (
             <Marks
               feedback={marked}
@@ -241,18 +252,25 @@ function Sentences({ result }: { result: TestResult }) {
           <ul className={styles.list}>
             {[...ids]
               .sort((a, b) => numberOf(a) - numberOf(b))
-              .map((itemId) => (
-                <Sentence
-                  key={itemId}
-                  itemId={itemId}
-                  word={
-                    items.find((item) => item.itemId === itemId)?.prompt
-                      .givenWord
-                  }
-                  written={submissions.find((one) => one.itemId === itemId)}
-                  level={level}
-                />
-              ))}
+              .map((itemId) => {
+                const prompt = items.find(
+                  (item) => item.itemId === itemId,
+                )?.prompt;
+                return (
+                  <Sentence
+                    key={itemId}
+                    itemId={itemId}
+                    word={prompt?.givenWord}
+                    photo={
+                      prompt?.image
+                        ? { image: prompt.image, alt: prompt.alt ?? "" }
+                        : undefined
+                    }
+                    written={submissions.find((one) => one.itemId === itemId)}
+                    level={level}
+                  />
+                );
+              })}
           </ul>
         );
       }}

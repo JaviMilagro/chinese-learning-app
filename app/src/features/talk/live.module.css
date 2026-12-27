@@ -78,6 +78,33 @@
   color: var(--secondary-text);
 }
 
+.pinyin {
+  display: block;
+  margin-block-start: 2px;
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.toggle {
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0 12px;
+  border: 1.5px solid var(--accent-line);
+  border-radius: var(--radius-medium);
+  background: var(--card);
+  color: var(--secondary-text);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.toggle[aria-pressed="true"] {
+  border-color: transparent;
+  background: var(--action);
+  color: var(--card);
+}
+
 .name {
   composes: unseen from "../../ui/shared.module.css";
 }
@@ -124,6 +151,7 @@
 
 .controls > * {
   flex: 1;
+  min-width: max-content;
 }
 
 /* A low screen: 小雅 takes less of it. */

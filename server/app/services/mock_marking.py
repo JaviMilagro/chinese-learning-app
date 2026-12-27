@@ -188,13 +188,14 @@ def mark(
     user: UUID,
     row: dict[str, Any],
 ) -> dict[str, Any]:
-    """The learner's test_results row once nothing is left to mark: `row` itself when it is final already."""
+    """The learner's test_results row once nothing is left to mark: `row` itself when it is final already, and as it
+    is when another request is marking it, which is no failure."""
     if row["status"] == "final":
         return row
     result = str(row["id"])
     with _lock:
         if result in _marking:
-            raise ProviderError
+            return row
         _marking.add(result)
     try:
 
@@ -233,6 +234,19 @@ def mark(
     finally:
         with _lock:
             _marking.discard(result)
+
+
+def look(db: Supabase, row: dict[str, Any]) -> dict[str, Any]:
+    """The row while it is being marked and once it is final, asking the model for nothing. Neither means that the
+    last marking failed, or was lost with the server that ran it."""
+    result = str(row["id"])
+    # Looked for before the row is read again: a marking that ends in between has written its row first.
+    with _lock:
+        running = result in _marking
+    [row] = db.select("test_results", id=f"eq.{result}")
+    if not running and row["status"] != "final":
+        raise ProviderError
+    return row
 
 
 def _finish(

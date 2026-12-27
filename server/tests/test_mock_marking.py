@@ -250,11 +250,60 @@ def test_a_row_without_its_sentences_is_not_closed_as_blank(
 def test_a_result_being_marked_is_not_sent_to_the_model_twice(mark: Any, claude: Claude, result: str) -> None:
     mock_marking._marking.add(result)
     try:
-        assert mark().status_code == 503
+        second = mark()
     finally:
         mock_marking._marking.discard(result)
+    # No failure: the row as it is, still waiting.
+    assert (second.status_code, second.json()["status"]) == (200, "marking")
     assert claude.sent == []
-    assert mark().status_code == 200
+    assert mark().json()["status"] == "final"
+
+
+def test_a_look_tells_a_marking_under_way_from_one_that_is_not(
+    mark: Any,
+    claude: Claude,
+    app: FastAPI,
+    result: str,
+) -> None:
+    def look(id: object = result) -> Any:
+        return TestClient(app).get(f"/mock/results/{id}/mark")
+
+    # Nothing marks it and it is not marked: the marking failed, or never started.
+    assert look().status_code == 503
+    mock_marking._marking.add(result)
+    try:
+        under_way = look()
+    finally:
+        mock_marking._marking.discard(result)
+    assert (under_way.status_code, under_way.json()["status"]) == (200, "marking")
+    assert claude.sent == []
+    mark()
+    assert (look().status_code, look().json()["status"]) == (200, "final")
+    assert len(claude.sent) == 1
+    assert look(uuid4()).status_code == 404
+
+
+def test_a_marking_that_ends_during_a_look_is_no_failure(
+    mark: Any, claude: Claude, app: FastAPI, result: str, user: UUID, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """The look asks what is under way before it reads the row: the other way round, it would read "marking", then
+    find nothing marking it."""
+    mock_marking._marking.add(result)
+    select = Supabase.select
+
+    def ends_after_the_read(db: Supabase, table: str, **filters: str) -> Any:
+        rows = select(db, table, **filters)
+        # The look's own read, and not the one that finds whose the result is.
+        if table == "test_results" and set(filters) == {"id"}:
+            mock_marking._marking.discard(result)
+        return rows
+
+    monkeypatch.setattr(Supabase, "select", ends_after_the_read)
+    try:
+        look = TestClient(app).get(f"/mock/results/{result}/mark")
+    finally:
+        mock_marking._marking.discard(result)
+    assert (look.status_code, look.json()["status"]) == (200, "marking")
 
 
 def test_someone_elses_result_is_not_found(mark: Any, claude: Claude) -> None:

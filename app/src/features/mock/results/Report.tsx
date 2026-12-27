@@ -21,13 +21,13 @@ import { ScreenHeader } from "../../../ui/ScreenHeader";
 import { SectionBackground } from "../../../ui/SectionBackground";
 import { MOCK_NAMES } from "../paper";
 import { TimeUp } from "../TimeUp";
+import type { Marking } from "./marking";
 import { partName } from "./partNames";
 import styles from "./report.module.css";
 
-// What became of asking for the marking; "running" until it has answered. Of a
-// used-up cap, "overdue" is one whose time was already past when it was said,
-// and "free" one whose time has come since.
-export type Marking = "running" | "failed" | "capped" | "overdue" | "free";
+// Where the marking is (marking.ts); of a used-up cap, "free" is one whose time
+// has come since it was said.
+type At = Marking["at"] | "free";
 
 function Sections({ result }: { result: TestResult }) {
   const { exam } = byId(result.level);
@@ -54,7 +54,7 @@ function Sections({ result }: { result: TestResult }) {
 // not said here: the focus moves to it.
 function news(
   result: TestResult | null | undefined | "waiting",
-  marking: Marking,
+  marking: At,
   online: boolean,
   resetsAt: string | undefined,
 ) {
@@ -65,7 +65,8 @@ function news(
   if (!result) return "";
   if (result.total !== null) return "";
   if (!online) return "Writing can be marked when you're back online.";
-  if (marking === "running") return "Writing is being marked…";
+  if (marking === "asked" || marking === "marking")
+    return "Writing is being marked…";
   if (marking === "failed") return "Writing could not be marked yet.";
   if (marking === "free") return "Writing can be marked now.";
   const again = resetsAt
@@ -163,10 +164,11 @@ export function Report({
   // As useMockResult answers: undefined while read, null when there is none,
   // "waiting" while it has still to be sent.
   result: TestResult | null | undefined | "waiting";
-  marking: Marking;
+  marking: At;
   // The name of this mock, when the server refused it and there is no result.
   refused?: string | undefined;
-  // Which mock it is, while it has still to be sent.
+  // Which mock it is, while there is no result of it: still to be sent, or
+  // refused.
   unsent?: { level: number; length: string } | undefined;
   // With "capped": when a marking is free again.
   resetsAt?: string | undefined;
@@ -232,20 +234,25 @@ export function Report({
           >
             {found.total === null ? (
               <>
-                <p>Your total and result appear once Writing is marked.</p>
-                {online && marking !== "running" && marking !== "capped" && (
-                  <Button
-                    variant="secondary"
-                    onClick={(clicks) => {
-                      if (clicks >= 2) return;
-                      // The button goes while the marking runs.
-                      line.current?.focus();
-                      onRetry();
-                    }}
-                  >
-                    Try again
-                  </Button>
-                )}
+                <p>
+                  {online && marking === "marking"
+                    ? "You can leave this screen. Your result will be here."
+                    : "Your total and result appear once Writing is marked."}
+                </p>
+                {online &&
+                  !["asked", "marking", "capped"].includes(marking) && (
+                    <Button
+                      variant="secondary"
+                      onClick={(clicks) => {
+                        if (clicks >= 2) return;
+                        // The button goes while the marking runs.
+                        line.current?.focus();
+                        onRetry();
+                      }}
+                    >
+                      Try again
+                    </Button>
+                  )}
               </>
             ) : (
               <Verdict result={found} total={found.total} ids={ids} />
