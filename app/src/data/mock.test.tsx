@@ -12,7 +12,9 @@ import {
   submitMock,
   useMockResult,
   useProfile,
+  useRefusedMock,
   useSatForms,
+  useWaitingMock,
   useWritingSubmissions,
   type MockRequest,
 } from "./functions";
@@ -79,6 +81,25 @@ test("the hooks show the mock as soon as it is submitted", async () => {
   await act(() => submitMock(request));
   expect(shown.current.row).toBe("waiting");
   expect(shown.current.sat).toEqual(["hsk2-mini-1"]);
+});
+
+test("the newest mock of a level that waits to be sent is known", async () => {
+  const first = mock("hsk2-mini-1");
+  const second = mock("hsk2-full-1");
+  await open(first.id);
+  const waiting = renderHook(() => ({
+    two: useWaitingMock(2),
+    one: useWaitingMock(1),
+  })).result;
+  expect(waiting.current.two).toBeUndefined();
+  offline();
+  await act(() => submitMock(first));
+  await act(() => submitMock(second));
+  expect(waiting.current.two).toMatchObject({
+    id: second.id,
+    formId: "hsk2-full-1",
+  });
+  expect(waiting.current.one).toBeUndefined();
 });
 
 test("a mock waits in the outbox and is sent with the same id", async () => {
@@ -411,6 +432,27 @@ test("with no connection, one mock is tried and the rest wait with it", async ()
   await sendAgain();
   expect(tried).toBe(1);
   expect(await unsent()).toHaveLength(2);
+});
+
+test("only the refused mock with that id is named", async () => {
+  const request = mock("hsk2-mini-1");
+  await open(request.id);
+  const { outbox } = await currentLearner();
+  // A change of another kind, refused before it.
+  await act(() => outbox.add({ fn: "set_level", args: { p_level: 5 } }));
+  await waitFor(async () => {
+    expect(await refused()).toHaveLength(1);
+  });
+  fail(422, "invalid");
+  await act(() => submitMock(request));
+  const named = renderHook(() => ({
+    this: useRefusedMock(request.id),
+    other: useRefusedMock(crypto.randomUUID()),
+  })).result;
+  await waitFor(() => {
+    expect(named.current.this).toEqual(request);
+  });
+  expect(named.current.other).toBeUndefined();
 });
 
 test("a mock under a quiz's id is refused", async () => {

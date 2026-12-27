@@ -8,12 +8,14 @@
 
 import {
   useCallback,
+  useContext,
   useEffect,
   useLayoutEffect,
   useRef,
   useState,
 } from "react";
 import { ApiError } from "../../data/api";
+import { HeldContext } from "./steps";
 
 export interface Heard {
   text: string;
@@ -32,9 +34,13 @@ export type Trouble =
   | "quiet"
   | "full"
   | "hidden"
+  // Ended while the learner was being asked whether to leave.
+  | "held"
   | "lost"
-  // Not sent though asked.
+  // Not sent though asked: and why, where the learner can do something.
   | "unsent"
+  | "offline"
+  | "signedOut"
   // No more can be sent today.
   | "cap"
   // There is no microphone to record with.
@@ -110,8 +116,11 @@ export function useRecording({
   // Raised when what is under way no longer counts.
   const run = useRef(0);
   const latest = useRef(send);
+  const held = useContext(HeldContext);
+  const behind = useRef(held);
   useLayoutEffect(() => {
     latest.current = send;
+    behind.current = held;
   });
 
   // Lets the microphone go, so that the phone stops showing it in use.
@@ -253,22 +262,30 @@ export function useRecording({
       setState({ phase: "sending" });
       latest.current(audio, controller.signal).then(
         (heard) => {
-          if (at !== run.current) return;
+          if (at !== run.current || controller.signal.aborted) return;
           kept.current = null;
           if (heard.text) setState({ phase: "done", heard });
           else fail("empty");
         },
         (error: unknown) => {
-          if (at !== run.current) return;
-          if (error instanceof ApiError && error.code === "cap_reached") {
+          if (at !== run.current || controller.signal.aborted) return;
+          const code = error instanceof ApiError ? error.code : null;
+          if (error instanceof ApiError && code === "cap_reached") {
             kept.current = null;
             fail("cap", error.resetsAt);
-          } else fail("unsent");
+          } else if (code === "not_signed_in") fail("signedOut");
+          else fail(navigator.onLine ? "unsent" : "offline");
         },
       );
     },
     [fail],
   );
+
+  // Gives up on the sending under way: the answer is still held.
+  const cancel = useCallback(() => {
+    sending.current?.abort();
+    fail("unsent");
+  }, [fail]);
 
   const stop = useCallback(() => {
     if (recorder.current?.state === "recording") recorder.current.stop();
@@ -338,7 +355,8 @@ export function useRecording({
     };
     made.onstop = () => {
       // A recorder stops by itself when its microphone goes.
-      const why = cut.current ?? (live(media) ? null : "lost");
+      const why =
+        cut.current ?? (!live(media) ? "lost" : behind.current ? "held" : null);
       const audio = new Blob(parts, { type: made.mimeType });
       close();
       if (audio.size === 0 || Date.now() - began < SHORTEST_MS)
@@ -368,5 +386,15 @@ export function useRecording({
     deliver(kept.current);
   }, [close, deliver]);
 
-  return { state, level, prepare, record, stop, resend, release, reset };
+  return {
+    state,
+    level,
+    prepare,
+    record,
+    stop,
+    resend,
+    cancel,
+    release,
+    reset,
+  };
 }

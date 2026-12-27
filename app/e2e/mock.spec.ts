@@ -351,6 +351,51 @@ async function scoring(context: BrowserContext) {
   return { sent, server };
 }
 
+// The hub's way in, and back to the last result, on the smallest phone with the
+// text doubled.
+test("the hub's Mock tab starts a mock and leads to the last one", async ({
+  page,
+  context,
+}, info) => {
+  await page.setViewportSize({ width: 320, height: 700 });
+  await signedIn(context);
+  await context.route("https://supabase.test/**/test_results**", (route) =>
+    route.fulfill({
+      json: route.request().url().includes("mock")
+        ? [
+            {
+              id: "00000000-0000-4000-8000-00000000000a",
+              mode: "mock",
+              level: 2,
+              length: "full",
+              status: "final",
+              created_at: "2026-03-01T10:00:00+00:00",
+              total_items: 60,
+              correct_items: 48,
+              missed: [],
+              total: 214,
+              passed: true,
+            },
+          ]
+        : [],
+    }),
+  );
+  await page.goto("/test?tab=mock");
+  const last = page.getByRole("link", { name: /Last HSK 2 full mock/ });
+  await expect(last).toContainText("214 / 300 · Estimated");
+  await doubleText(page);
+  await snapper(page, info)("tab");
+  await last.click();
+  await expect(page).toHaveURL(/\/test\/mock\/results\//);
+  await page.goBack();
+  // The hub passes the length picked into the address.
+  await button(page, "Mini").click();
+  await expect(button(page, "Start HSK 2 mini mock")).toBeVisible();
+  await button(page, "Full").click();
+  await button(page, "Start HSK 2 full mock").click();
+  await expect(button(page, "Begin without saving")).toBeVisible();
+});
+
 // A whole mock, handed in without a connection (docs/test-me.md §10).
 test("a mock that ends offline is sent when the connection returns", async ({
   page,

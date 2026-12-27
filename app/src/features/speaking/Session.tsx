@@ -5,17 +5,18 @@
 import { useState, type ReactNode } from "react";
 import type { SpeakingSet } from "../../lib/content-types";
 import { byId } from "../../lib/levels";
-import { sectionVariables } from "../../lib/theme";
 import { Button } from "../../ui/Button";
+import { ConfirmDialog } from "../../ui/ConfirmDialog";
 import { Notice } from "../../ui/focus";
-import { ScreenHeader } from "../../ui/ScreenHeader";
 import { useLeave } from "../../ui/useLeave";
+import { Frame } from "./Frame";
 import { Part1 } from "./Part1";
 import { Part2 } from "./Part2";
 import { Part3 } from "./Part3";
 import styles from "./speaking.module.css";
-import { StepsContext } from "./steps";
+import { HeldContext, StepsContext } from "./steps";
 import { once } from "./Trouble";
+import { useAskBeforeLeaving } from "./useAskBeforeLeaving";
 import type { Answer } from "./useAnswers";
 import type { Send } from "./useRecording";
 
@@ -26,6 +27,8 @@ export interface Attempt {
   level: number;
   setId: string;
   answers: Answer[];
+  // The day's limit ended the practice.
+  capped: boolean;
 }
 
 export function Session({
@@ -43,6 +46,7 @@ export function Session({
   const [answers, setAnswers] = useState<Answer[]>([]);
   const [ended, setEnded] = useState<{ capped: boolean }>();
   const leave = useLeave(HUB);
+  const leaving = useAskBeforeLeaving(part > 0 && !ended, HUB);
   const { label, exam } = byId(set.level);
   const names = exam.speaking?.parts.map((one) => one.name) ?? [];
   const title = `${label} Speaking`;
@@ -58,49 +62,47 @@ export function Session({
   };
 
   if (ended && answers.length)
-    return feedback({ level: set.level, setId: set.setId, answers });
+    return feedback({
+      level: set.level,
+      setId: set.setId,
+      answers,
+      capped: ended.capped,
+    });
   if (!part || ended)
     return (
-      <main className={styles.page} style={sectionVariables("writing")}>
-        <ScreenHeader
-          title={title}
-          backLabel="Back to Test Me"
-          onBack={leave}
-        />
-        <section className={styles.card}>
-          {ended ? (
-            <Notice className={styles.notice}>
-              {ended.capped
-                ? "Today's limit for recordings is used up, and no answer was recorded."
-                : "No answer was recorded, so there is nothing to give feedback on."}
-            </Notice>
-          ) : (
-            <>
-              <p className={styles.quiet}>
-                Three parts:{" "}
-                {names.join(", ").toLowerCase().replace("&", "and")}.
-              </p>
-              <p className={styles.quiet}>You speak into the microphone.</p>
-              <p className={styles.quiet}>
-                About {exam.speaking?.minutes} minutes.
-              </p>
-              <p className={styles.quiet}>
-                Reloading the page loses this practice.
-              </p>
-              <Button
-                onClick={once(() => {
-                  setPart(1);
-                })}
-              >
-                Start
-              </Button>
-            </>
-          )}
-        </section>
-      </main>
+      <Frame title={title} onBack={leave}>
+        {ended ? (
+          <Notice className={styles.notice}>
+            {ended.capped
+              ? "Today's limit for recordings is used up, and no answer was recorded. Practice opens again tomorrow."
+              : "No answer was recorded, so there is nothing to give feedback on."}
+          </Notice>
+        ) : (
+          <>
+            <p className={styles.quiet}>
+              Three parts: {names.join(", ").toLowerCase().replace("&", "and")}.
+            </p>
+            <p className={styles.quiet}>You speak into the microphone.</p>
+            <p className={styles.quiet}>
+              About {exam.speaking?.minutes} minutes.
+            </p>
+            <p className={styles.quiet}>
+              Reloading the page loses this practice.
+            </p>
+            <Button
+              onClick={once(() => {
+                leaving.enter();
+                setPart(1);
+              })}
+            >
+              Start
+            </Button>
+          </>
+        )}
+      </Frame>
     );
 
-  const rest = { level: set.level, send, onDone: done, onBack: leave };
+  const rest = { level: set.level, send, onDone: done, onBack: leaving.ask };
   return (
     <StepsContext
       value={
@@ -117,18 +119,35 @@ export function Session({
         </ol>
       }
     >
-      {part === 1 ? (
-        <Part1
-          items={set.repeat.map(({ id, audio }) => ({
-            id,
-            audio: audio ?? "",
-          }))}
-          {...rest}
-        />
-      ) : part === 2 ? (
-        <Part2 items={set.pictures} {...rest} />
-      ) : (
-        <Part3 items={set.questions} {...rest} />
+      {/* Behind the question nothing starts by itself or is sent. */}
+      <HeldContext value={leaving.asking}>
+        {part === 1 ? (
+          <Part1
+            items={set.repeat.map(({ id, audio }) => ({
+              id,
+              audio: audio ?? "",
+            }))}
+            {...rest}
+          />
+        ) : part === 2 ? (
+          <Part2 items={set.pictures} {...rest} />
+        ) : (
+          <Part3 items={set.questions} {...rest} />
+        )}
+      </HeldContext>
+      {leaving.asking && (
+        <ConfirmDialog
+          title="Leave this practice?"
+          confirmLabel="Leave"
+          danger
+          // The button hands over its click count; Escape hands over nothing.
+          onCancel={(clicks?: number) => {
+            leaving.stay(clicks !== undefined);
+          }}
+          onConfirm={leaving.leave}
+        >
+          <p>Your answers will be lost.</p>
+        </ConfirmDialog>
       )}
     </StepsContext>
   );

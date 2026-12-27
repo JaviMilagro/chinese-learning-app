@@ -25,24 +25,57 @@ async function token() {
 
 // The arguments of a call after its route: nothing to send when the route takes
 // nothing, and input that may be left out when the route needs none of it.
-// `limit` is for a route that takes longer than the others, in ms.
+// `limit` is for a route that takes longer than the others, in ms. `signal` is
+// for a caller that may give up first.
 export type Args<I> = keyof I extends never
-  ? [input?: Record<string, never>, limit?: number]
+  ? [input?: Record<string, never>, limit?: number, signal?: AbortSignal]
   : Partial<I> extends I
-    ? [input?: I, limit?: number]
-    : [input: I, limit?: number];
+    ? [input?: I, limit?: number, signal?: AbortSignal]
+    : [input: I, limit?: number, signal?: AbortSignal];
 
 // Exported for its tests: features call `api`.
 export function call<R extends Route>(
   route: R,
-  ...[input, limit = TIMEOUT_MS]: Args<Input<R>>
+  ...[input, limit = TIMEOUT_MS, signal]: Args<Input<R>>
 ): Promise<Routes[R]["answer"]> {
-  return request(route, input as Input<R> | undefined, token, () =>
-    AbortSignal.timeout(limit),
-  );
+  const send = (given: () => AbortSignal) =>
+    request(route, input as Input<R> | undefined, token, given);
+  if (!signal) return send(() => AbortSignal.timeout(limit));
+  if (signal.aborted) return Promise.reject(unavailable());
+  // The two joined without AbortSignal.any, which the oldest supported
+  // browsers lack.
+  const giveUp = new AbortController();
+  const abort = () => {
+    giveUp.abort();
+  };
+  const tooLong = setTimeout(abort, limit);
+  signal.addEventListener("abort", abort);
+  return send(() => giveUp.signal).finally(() => {
+    clearTimeout(tooLong);
+    signal.removeEventListener("abort", abort);
+  });
 }
+
+// A recording takes longer to send and to hear than other calls take, in ms.
+const HEARING_MS = 60_000;
 
 export const api = {
   // Removes the account and all it holds. Sign out afterwards.
   deleteAccount: (): Promise<void> => call("DELETE /account"),
+  // The words of one spoken answer. `signal` gives up on it.
+  transcribe: async (audio: Blob, signal: AbortSignal) => {
+    const heard: unknown = await call(
+      "POST /speaking/transcribe",
+      { body: audio },
+      HEARING_MS,
+      signal,
+    );
+    // Anything else is not the server's answer.
+    const { text, uncertain } = (heard ?? {}) as Partial<
+      Routes["POST /speaking/transcribe"]["answer"]
+    >;
+    if (typeof text !== "string" || !Array.isArray(uncertain))
+      throw unavailable();
+    return { text, uncertain };
+  },
 };
