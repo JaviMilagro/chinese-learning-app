@@ -24,6 +24,13 @@ const test = base.extend<{ outside: string[] }>({
           await route.abort();
         },
       );
+      // Home asks the server, which is a stand-in's address too, what is open.
+      await page.route("https://api.test/health", (route) =>
+        route.fulfill({
+          json: { ok: true, open: [] },
+          headers: { "access-control-allow-origin": "*" },
+        }),
+      );
       await use(outside);
       expect(outside).toEqual([]);
     },

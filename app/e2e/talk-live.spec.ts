@@ -161,7 +161,7 @@ test("a reload of the talk goes to the start screen and finishes it", async ({
   expect(new URL(page.url()).pathname).toBe("/talk");
   await expect
     .poll(() => finishes)
-    .toEqual([{ conversationId: null, turns: [] }]);
+    .toEqual([{ conversationId: "conv_1", turns: [] }]);
 });
 
 // The build, where the SDK is a file of its own, gone as after a new release:
