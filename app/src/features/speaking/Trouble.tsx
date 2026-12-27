@@ -2,6 +2,7 @@
 // or sent, and what can then be done. Every state of trouble has a way on.
 
 import { useEffect, useState } from "react";
+import { MIC_SAID } from "../../lib/microphone";
 import { Button } from "../../ui/Button";
 import { Notice } from "../../ui/focus";
 import styles from "./speaking.module.css";
@@ -18,11 +19,7 @@ const SAID: Record<Exclude<Trouble, "cap">, string> = {
   offline:
     "You are offline. Your answer is still here: send it when you are connected again.",
   signedOut: "Please sign in again. Your answer was not sent.",
-  denied:
-    "Microphone access is off. Allow it for this site in your browser, then try again.",
-  none: "No microphone was found. Connect one, then try again.",
-  busy: "The microphone is busy. End your call or close the app that uses it, then try again.",
-  unsupported: "This browser cannot record. Try another browser.",
+  ...MIC_SAID,
 };
 
 // The button that appears where another was takes no second tap of a double

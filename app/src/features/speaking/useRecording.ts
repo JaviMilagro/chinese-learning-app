@@ -15,6 +15,7 @@ import {
   useState,
 } from "react";
 import { ApiError } from "../../data/api";
+import { refusal, type MicTrouble } from "../../lib/microphone";
 import { HeldContext } from "./steps";
 
 export interface Heard {
@@ -44,10 +45,7 @@ export type Trouble =
   // No more can be sent today.
   | "cap"
   // There is no microphone to record with.
-  | "denied"
-  | "none"
-  | "busy"
-  | "unsupported";
+  | MicTrouble;
 
 export type Recording =
   | { phase: "idle" }
@@ -83,12 +81,6 @@ export const FULL_BYTES = 900_000;
 const TYPES = ["audio/webm", "audio/mp4", "audio/ogg"];
 
 const IDLE: Recording = { phase: "idle" };
-
-const refusal = (error: unknown): Trouble => {
-  const name = (error as DOMException).name;
-  if (name === "NotAllowedError" || name === "SecurityError") return "denied";
-  return name === "NotReadableError" || name === "AbortError" ? "busy" : "none";
-};
 
 const live = (stream: MediaStream) =>
   stream.getTracks().some((track) => track.readyState !== "ended");

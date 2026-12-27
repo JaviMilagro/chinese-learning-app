@@ -5,6 +5,7 @@ import { useEffect, useRef, useState } from "react";
 import { api, ApiError } from "../../data/api";
 import { setTalk } from "../../data/functions";
 import type { Routes } from "../../lib/api-types";
+import { refusal, type MicTrouble } from "../../lib/microphone";
 import { loadSdk, startCall, type Turn } from "./agent";
 import { finishKept, finishTalk, holdTalk } from "./finish";
 
@@ -21,7 +22,7 @@ const MOST_TURNS = 200;
 const KEPT_WAIT_MS = 3000;
 
 export type Phase =
-  "connecting" | "live" | "ended" | "lost" | "full" | "failed";
+  "connecting" | "live" | "ended" | "lost" | "full" | "failed" | MicTrouble;
 
 export function useTalk({ level, topicId, englishHelp }: TalkStart) {
   const [phase, setPhase] = useState<Phase>("connecting");
@@ -52,6 +53,29 @@ export function useTalk({ level, topicId, englishHelp }: TalkStart) {
     let release: () => void = () => undefined;
     let limit: number | undefined;
     let dialled: ReturnType<typeof startCall> | undefined;
+    // The microphone, held from before the start until the call has its own, so
+    // that the browser asks once and a refusal books no time.
+    let microphone: MediaStream | undefined;
+    const letGo = () => {
+      microphone?.getTracks().forEach((track) => {
+        track.stop();
+      });
+    };
+    // Answers whether it was given, and says why where it was not.
+    const listen = async () => {
+      const media = navigator.mediaDevices as MediaDevices | undefined;
+      if (!media) {
+        setPhase("unsupported");
+        return false;
+      }
+      try {
+        microphone = await media.getUserMedia({ audio: true });
+      } catch (error) {
+        setPhase(refusal(error));
+        return false;
+      }
+      return true;
+    };
     const show = () => {
       setTurns([...said]);
     };
@@ -79,6 +103,8 @@ export function useTalk({ level, topicId, englishHelp }: TalkStart) {
           finishKept().catch(() => undefined),
           new Promise((waited) => setTimeout(waited, KEPT_WAIT_MS)),
         ]);
+      if (gone() || !(await listen())) return;
+      // Left while the browser was asking.
       if (gone()) return;
       release = holdTalk(id);
       // Kept before the start is sent: a page that goes now has booked too.
@@ -138,7 +164,8 @@ export function useTalk({ level, topicId, englishHelp }: TalkStart) {
         void finish();
       }, maxSeconds * 1000);
     };
-    start().catch((error: unknown) => {
+    const run = start().finally(letGo);
+    run.catch((error: unknown) => {
       const full = error instanceof ApiError && error.code === "cap_reached";
       setPhase(full ? "full" : "failed");
       // A start with no answer may have booked the time all the same.
@@ -147,6 +174,7 @@ export function useTalk({ level, topicId, englishHelp }: TalkStart) {
     });
     return () => {
       left = true;
+      letGo();
       if (booked) void finish();
     };
   }, [level, topicId, englishHelp]);

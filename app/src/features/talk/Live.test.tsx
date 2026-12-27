@@ -43,8 +43,22 @@ const call = {
   }),
 };
 
+// The microphone, as the browser gives it.
+const track = { stop: vi.fn() };
+const stream = { getTracks: () => [track] } as unknown as MediaStream;
+const getUserMedia = vi.fn<() => Promise<MediaStream>>();
+const microphone = (media: object | undefined) => {
+  Object.defineProperty(navigator, "mediaDevices", {
+    configurable: true,
+    value: media,
+  });
+};
+
 beforeEach(() => {
   log = [];
+  getUserMedia.mockReset().mockResolvedValue(stream);
+  microphone({ getUserMedia });
+  track.stop.mockClear();
   vi.mocked(api.startTalk).mockReset().mockResolvedValue(started);
   vi.mocked(api.finishTalk)
     .mockReset()
@@ -670,6 +684,90 @@ test("a talk under way elsewhere is not finished under it", async () => {
   expect(await openIds()).toContain("other-tab");
   release();
 });
+
+test("the microphone is held from before the start until the call is up", async () => {
+  let up: () => void = () => undefined;
+  vi.mocked(startCall).mockImplementation((_, events) => {
+    on = events;
+    return new Promise((resolve) => {
+      up = () => {
+        resolve(call);
+      };
+    });
+  });
+  await open();
+  await vi.waitFor(() => {
+    expect(startCall).toHaveBeenCalled();
+  });
+  expect(getUserMedia).toHaveBeenCalledTimes(1);
+  expect(track.stop).not.toHaveBeenCalled();
+  up();
+  await vi.waitFor(() => {
+    expect(track.stop).toHaveBeenCalled();
+  });
+});
+
+test.each([
+  ["NotAllowedError", "Microphone access is off."],
+  ["NotFoundError", "No microphone was found."],
+  ["NotReadableError", "The microphone is busy."],
+])(
+  "with the microphone refused (%s) no time is booked, and the next tap asks again",
+  async (name, said) => {
+    getUserMedia.mockRejectedValueOnce(new DOMException("", name));
+    await open();
+    await says(said);
+    expect(screen.getByText("No microphone audio is stored.")).toBeVisible();
+    expect(api.startTalk).not.toHaveBeenCalled();
+    expect(await openIds()).toEqual([]);
+    click("Try again");
+    await says("Listening to you");
+    expect(api.startTalk).toHaveBeenCalledTimes(1);
+    expect(screen.queryByText("No microphone audio is stored.")).toBeNull();
+  },
+);
+
+test("a browser that cannot record says so, and books nothing", async () => {
+  microphone(undefined);
+  await open();
+  await says("This browser cannot record.");
+  expect(api.startTalk).not.toHaveBeenCalled();
+});
+
+test.each([["while the browser asks"], ["while the start is on its way"]])(
+  "left %s, the microphone is let go",
+  async (when) => {
+    let give: () => void = () => undefined;
+    if (when === "while the browser asks")
+      getUserMedia.mockImplementation(
+        () =>
+          new Promise((resolve) => {
+            give = () => {
+              resolve(stream);
+            };
+          }),
+      );
+    else
+      vi.mocked(api.startTalk).mockImplementation(
+        () => new Promise(() => undefined),
+      );
+    const router = await open();
+    await vi.waitFor(() => {
+      expect(
+        when === "while the browser asks" ? getUserMedia : api.startTalk,
+      ).toHaveBeenCalled();
+    });
+    click("End");
+    await vi.waitFor(() => {
+      expect(router.state.location.pathname).toBe("/talk");
+    });
+    give();
+    await settled();
+    expect(track.stop).toHaveBeenCalled();
+    if (when === "while the browser asks")
+      expect(api.startTalk).not.toHaveBeenCalled();
+  },
+);
 
 // Last: once told that a file is gone, the app stays so.
 test("where the SDK cannot be loaded, no time is booked and Reload is the way", async () => {

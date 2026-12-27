@@ -10,6 +10,17 @@ import { signedIn } from "./learner";
 import { settle } from "./settle";
 import { doubleText } from "./text";
 
+// The browser's made-up microphone.
+test.use({
+  permissions: ["microphone"],
+  launchOptions: {
+    args: [
+      "--use-fake-device-for-media-stream",
+      "--use-fake-ui-for-media-stream",
+    ],
+  },
+});
+
 const button = (page: Page, name: string) =>
   page.getByRole("button", { name, exact: true });
 
@@ -147,6 +158,30 @@ for (const [width, height] of [
     await page.screenshot({
       path: info.outputPath(`long-${String(width)}.png`),
     });
+  });
+
+for (const large of [false, true])
+  test(`a refused microphone says how to allow it (double text: ${String(large)})`, async ({
+    page,
+    context,
+  }) => {
+    await page.setViewportSize({ width: 320, height: 640 });
+    await standIns(context);
+    await context.addInitScript(() => {
+      navigator.mediaDevices.getUserMedia = () =>
+        Promise.reject(new DOMException("", "NotAllowedError"));
+    });
+    await start(page);
+    await expect(page.getByRole("status")).toContainText(
+      "Microphone access is off.",
+    );
+    if (large) await doubleText(page);
+    await fits(page);
+    await expect(
+      page.getByText("No microphone audio is stored."),
+    ).toBeVisible();
+    await button(page, "Try again").scrollIntoViewIfNeeded();
+    await expect(button(page, "Try again")).toBeInViewport({ ratio: 1 });
   });
 
 test("a reload of the talk goes to the start screen and finishes it", async ({

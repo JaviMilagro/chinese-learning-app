@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { Navigate, useSearchParams } from "react-router";
 import { useProfile, useTalkHelp } from "../../data/functions";
 import { CONTENT_MAX_LEVEL } from "../../lib/config";
+import { MIC_SAID, type MicTrouble } from "../../lib/microphone";
 import { byId } from "../../lib/levels";
 import { Button } from "../../ui/Button";
 import { Loading } from "../../ui/Loading";
@@ -21,6 +22,7 @@ import { useTalk, type Phase, type TalkStart } from "./useTalk";
 
 // What the line under the orb says once it is not a matter of who speaks.
 const SAYS: Record<Exclude<Phase, "live">, string> = {
+  ...MIC_SAID,
   connecting: "Connecting…",
   ended: "The talk has ended.",
   lost: "The connection was lost.",
@@ -28,6 +30,8 @@ const SAYS: Record<Exclude<Phase, "live">, string> = {
   failed:
     "Talk To Me could not start. Check your connection and the microphone, then try again.",
 };
+
+const isMic = (phase: Phase): phase is MicTrouble => phase in MIC_SAID;
 
 function Talk({
   onLeave,
@@ -75,6 +79,9 @@ function Talk({
         <p role="status" className={styles.status}>
           {phase === "live" ? who : SAYS[phase]}
         </p>
+        {isMic(phase) && (
+          <p className={styles.privacy}>No microphone audio is stored.</p>
+        )}
       </div>
       <ol
         ref={list}
@@ -111,7 +118,9 @@ function Talk({
           </>
         ) : (
           <>
-            {((phase === "failed" && !stale) || phase === "lost") && (
+            {((phase === "failed" && !stale) ||
+              phase === "lost" ||
+              isMic(phase)) && (
               <Button
                 onClick={(clicks) => {
                   if (clicks <= 1) onAgain();
