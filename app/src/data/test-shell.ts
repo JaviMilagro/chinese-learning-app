@@ -1,7 +1,7 @@
 // What the tests of the app shell share: a followed session against the
 // stand-in server, torn down after each test. Used by tests only.
 
-import { act, cleanup } from "@testing-library/react";
+import { act, cleanup, fireEvent, screen } from "@testing-library/react";
 import { afterEach, beforeEach, vi } from "vitest";
 import { fakeSupabase } from "./fake-supabase";
 import { followSession } from "./learner";
@@ -52,4 +52,13 @@ export function setUpShell(name: string) {
     vi.unstubAllEnvs();
   });
   return shell;
+}
+
+// Presses the screen's Reload, and gives what stands for the page's reload.
+export function pressReload() {
+  const reload = vi.fn();
+  const { href, origin, pathname, search, hash } = location;
+  vi.stubGlobal("location", { href, origin, pathname, search, hash, reload });
+  fireEvent.click(screen.getByRole("button", { name: "Reload" }));
+  return reload;
 }
