@@ -424,7 +424,13 @@ def before(project: Project, number: str) -> tuple[str, str]:
         return away, back
     if number == "fifth":
         drop = "drop column reserved_seconds, drop column booked_day, drop column conversation_ids"
-        return f"alter table public.talk_sessions {drop}; drop function public.add_talk_conversation(uuid, text)", sql
+        features = "'talk_seconds', 'writing_check', 'mock_marking', 'speaking_feedback', 'tts_characters'"
+        check = f"add constraint ai_usage_feature_check check (feature in ({features}))"
+        return (
+            f"alter table public.talk_sessions {drop}; drop function public.add_talk_conversation(uuid, text); "
+            f"alter table public.ai_usage drop constraint ai_usage_feature_check, {check}",
+            sql,
+        )
     if number == "fourth":
         return "alter table public.test_results drop column asked", sql
     first = (check_project.HERE / "migrations/0001_init.sql").read_text(encoding="utf-8")

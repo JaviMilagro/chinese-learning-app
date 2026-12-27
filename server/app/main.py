@@ -5,6 +5,7 @@ from app import errors
 from app.auth import TokenVerifier, signed_in
 from app.routers import account, talk
 from app.services.elevenlabs import ElevenLabs
+from app.services.feedback import Coach
 from app.services.supabase import Supabase
 from app.settings import Settings
 
@@ -18,6 +19,8 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.state.verifier = TokenVerifier(settings.supabase_url)
     key, agent = settings.elevenlabs_api_key.get_secret_value(), settings.elevenlabs_agent_id
     app.state.elevenlabs = ElevenLabs(key, agent) if key and agent else None
+    model_key = settings.anthropic_api_key.get_secret_value()
+    app.state.coach = Coach(model_key) if model_key else None
     errors.install(app)
     # Added last, so it is outermost: an error, a crash too, is readable by the app.
     app.add_middleware(

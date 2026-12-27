@@ -34,7 +34,7 @@ ADAPTATION: dict[int, tuple[float, str, str]] = {
 
 
 @lru_cache
-def _read(path: str) -> Any:
+def read_data(path: str) -> Any:
     return json.loads((DATA / path).read_text(encoding="utf-8"))
 
 
@@ -47,11 +47,11 @@ def _variables(
     db: Supabase, user: UUID, session: UUID, level: int, topic: dict[str, Any] | None, help_mode: str
 ) -> dict[str, str | int]:
     """The dynamic variables of the agent's prompt (docs/talk-to-me.md §7.1)."""
-    content = _read(f"content/talk/hsk{level}.json")
+    content = read_data(f"content/talk/hsk{level}.json")
     if topic:
         grammar = topic["targetGrammarIds"]
     else:
-        ids = [point["id"] for point in _read("hsk/2025/grammar.json") if point["level"] == level]
+        ids = [point["id"] for point in read_data("hsk/2025/grammar.json") if point["level"] == level]
         grammar = random.sample(ids, 3)
     name = db.select("profiles", select="display_name", id=f"eq.{user}")[0]["display_name"]
     _, turn_length, register = ADAPTATION[level]
@@ -88,7 +88,7 @@ def start(
 ) -> Started:
     """Reserves the seconds of one call, once for each session id, and answers how to connect to it."""
     require_level(db, user, level)
-    content = _read(f"content/talk/hsk{level}.json")
+    content = read_data(f"content/talk/hsk{level}.json")
     topic = next((each for each in content["topics"] if each["id"] == topic_id), None)
     if topic_id is not None and topic is None:
         raise ApiError(Code.INVALID)
@@ -184,8 +184,8 @@ def finish(
     session: UUID,
     conversation_id: str | None,
     turns: list[dict[str, Any]],
-) -> list[dict[str, Any]]:
-    """Settles the seconds of a talk, once, and keeps its transcript. Answers the transcript kept."""
+) -> dict[str, Any]:
+    """Settles the seconds of a talk, once, and keeps its transcript. Answers the talk's row."""
     row = _talk_of(db, session)
     if row is None or row["user_id"] != str(user) or row["conversation_ids"] is None:
         raise ApiError(Code.NOT_FOUND)
@@ -195,8 +195,7 @@ def finish(
         # Still not finished: a start added a call while this counted them.
         if row is None or row["duration_seconds"] is None:
             raise ProviderError
-    kept: list[dict[str, Any]] = row["turns"]
-    return kept
+    return row
 
 
 def _settle(

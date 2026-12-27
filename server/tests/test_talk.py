@@ -19,8 +19,10 @@ from fastapi.testclient import TestClient
 from app.auth import signed_in
 from app.main import create_app
 from app.services.elevenlabs import ElevenLabs
+from app.services.feedback import Coach
 from app.services.supabase import Supabase
 from app.settings import Settings
+from tests.claude import Claude
 from tests.conftest import KEY, URL
 from tests.test_caps import data_api, learner, today, used
 
@@ -73,10 +75,11 @@ def user(address: str) -> UUID:
     return learner(address, 3)
 
 
-def install(app: FastAPI, address: str, voice: Voice, user: UUID, day: int = 600) -> None:
+def install(app: FastAPI, address: str, voice: Voice, user: UUID, day: int = 600, claude: Claude | None = None) -> None:
     app.state.settings = Settings(_env_file=None, supabase_url=URL, supabase_secret_key=KEY, cap_talk_seconds=day)
     app.state.supabase = Supabase(URL, KEY, data_api(address))
     app.state.elevenlabs = ElevenLabs("el-key", "agent_1", httpx2.MockTransport(voice.handle))
+    app.state.coach = Coach("an-key", httpx2.MockTransport((claude or Claude()).handle))
     app.dependency_overrides[signed_in] = lambda: user
 
 
@@ -294,7 +297,7 @@ def test_the_finish_gives_the_unused_seconds_back_once(api: TestClient, address:
     voice.held["conv_1"] = ("done", 100)
     for _ in range(2):
         answer = finish(api, session, conversation="conv_1")
-        assert answer.json() == {"feedback": None, "reason": None}
+        assert (answer.status_code, answer.json()["reason"]) == (200, None)
     assert used(address, user) == 100
     assert voice.deleted == ["conv_1"]
     assert rows(address, session)[0][1] == 100
