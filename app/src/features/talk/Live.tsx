@@ -12,6 +12,7 @@ import {
 import { Navigate, useSearchParams } from "react-router";
 import { useProfile, useTalkHelp, useTalkPinyin } from "../../data/functions";
 import { CONTENT_MAX_LEVEL } from "../../lib/config";
+import { duration } from "../../lib/format";
 import { MIC_SAID, type MicTrouble } from "../../lib/microphone";
 import { byId } from "../../lib/levels";
 import { Button } from "../../ui/Button";
@@ -37,6 +38,7 @@ import {
   type Starter,
 } from "./topics";
 import { usePinyin } from "./usePinyin";
+import { useElapsed } from "./useElapsed";
 import { useStarters } from "./useStarters";
 import { useTalk, type Phase, type TalkStart } from "./useTalk";
 
@@ -71,6 +73,7 @@ function Talk({
   onLeave,
   onAgain,
   title,
+  subline,
   content,
   starters,
   withPinyin,
@@ -79,6 +82,8 @@ function Talk({
   // Whether pinyin shows until the learner picks.
   withPinyin: boolean;
   title: string;
+  // Above the title, before the running time.
+  subline?: string;
   // The lines whose pinyin the content has.
   content: readonly Line[];
   // None in a talk about a topic.
@@ -114,6 +119,7 @@ function Talk({
   const offersHelp = start.englishHelp !== "none";
   // The newest turn in view. Only the list moves: the page stays put.
   const list = useRef<HTMLOListElement>(null);
+  const elapsed = useElapsed(phase === "live");
   const offered = useStarters({
     waiting:
       phase === "live" &&
@@ -161,8 +167,8 @@ function Talk({
   return (
     <div className={styles.screen}>
       <ScreenHeader
-        label="Talk To Me · Live"
-        labelLang="en"
+        label={[subline, duration(elapsed)].filter(Boolean).join(" · ")}
+        labelLang="zh-Latn"
         title={title}
         backLabel="Back to Talk To Me"
         onBack={onLeave}
@@ -401,6 +407,8 @@ function Call() {
               ? `${topic.title} · ${topic.hanzi}`
               : `小雅 · ${byId(start.level).label}`
           }
+          // A topic's pinyin and level would give the header a second row.
+          subline={topic ? undefined : "Xiǎoyǎ"}
           onLeave={leave}
           onAgain={() => {
             setAttempt(attempt + 1);

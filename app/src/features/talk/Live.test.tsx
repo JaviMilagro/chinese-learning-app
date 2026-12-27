@@ -1512,6 +1512,42 @@ const wait = (ms: number) => {
   });
 };
 
+const above = () => screen.getByRole("heading").previousSibling?.textContent;
+
+test("the header counts the talk's time from when the call connects", async () => {
+  let connect: () => void = () => undefined;
+  vi.mocked(startCall).mockImplementationOnce((_, events) => {
+    on = events;
+    return new Promise((done) => {
+      connect = () => {
+        done(call);
+      };
+    });
+  });
+  await open();
+  await vi.waitFor(() => {
+    expect(startCall).toHaveBeenCalled();
+  });
+  vi.useFakeTimers({ toFake: ["Date", "setInterval", "clearInterval"] });
+  wait(5000);
+  expect(above()).toBe("Xiǎoyǎ · 0:00");
+  await act(async () => {
+    connect();
+    await Promise.resolve();
+  });
+  await vi.waitFor(() => {
+    expect(screen.getByRole("status")).toHaveTextContent("Listening to you");
+  });
+  wait(65_000);
+  expect(above()).toBe("Xiǎoyǎ · 1:05");
+});
+
+test("about a topic, the line above the title is the time alone", async () => {
+  await open("/talk/live?topic=l2_route");
+  await says("Listening to you");
+  expect(above()).toBe("0:00");
+});
+
 test("after 15 s with no answer it says so, and can be asked again", async () => {
   await open();
   await says("Listening to you");

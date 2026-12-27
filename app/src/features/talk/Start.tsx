@@ -28,7 +28,14 @@ import { topicsOf } from "./topics";
 const call = (topic?: string) =>
   topic ? `/talk/live?topic=${encodeURIComponent(topic)}` : "/talk/live";
 
-function Topics({ level }: { level: number }) {
+function Topics({
+  level,
+  reached,
+}: {
+  level: number;
+  // Asked at each tap: false keeps the learner here.
+  reached: () => boolean;
+}) {
   const topics = useLoaded(useCallback(() => topicsOf(level), [level]));
   return (
     <>
@@ -40,7 +47,14 @@ function Topics({ level }: { level: number }) {
           <ul className={styles.topics}>
             {read.map(({ id, title, hanzi, pinyin, scene }) => (
               <li key={id}>
-                <Link to={call(id)} className={styles.topic} onClick={tapTalk}>
+                <Link
+                  to={call(id)}
+                  className={styles.topic}
+                  onClick={(event) => {
+                    if (reached()) tapTalk();
+                    else event.preventDefault();
+                  }}
+                >
                   <span className={styles.title}>{title}</span>{" "}
                   <span lang="zh-CN" className={styles.hanzi}>
                     {hanzi}
@@ -192,6 +206,23 @@ export function Start() {
   const close = () => {
     setSheet(undefined);
   };
+  // No talk starts without a network (talk-to-me.md, error states).
+  const [notice, say] = useMessage();
+  useEffect(() => {
+    const clear = () => {
+      say(null);
+    };
+    addEventListener("online", clear);
+    return () => {
+      removeEventListener("online", clear);
+    };
+  }, [say]);
+  const reached = () => {
+    if (navigator.onLine) return true;
+    say("Voice chat needs an internet connection.");
+    close();
+    return false;
+  };
   const signedIn = profile !== undefined;
   useEffect(() => {
     // Each visit here asks for a tap anew.
@@ -247,9 +278,11 @@ export function Start() {
           in Mandarin
         </p>
       </div>
+      {notice}
       <Ways
         level={level}
         onTalk={() => {
+          if (!reached()) return;
           tapTalk();
           void navigate(call());
         }}
@@ -259,7 +292,7 @@ export function Start() {
       />
       {level && sheet === "topics" && (
         <Sheet title="Pick a topic" onClose={close}>
-          <Topics level={level} />
+          <Topics level={level} reached={reached} />
         </Sheet>
       )}
       {level && sheet === "settings" && (
