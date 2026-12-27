@@ -518,3 +518,19 @@ def test_the_app_never_reads_the_drafts() -> None:
     app = C.ROOT / "app"
     files = [app / "vite.config.ts", *app.glob("src/**/*.ts*"), *app.glob("sw/**/*.*")]
     assert not [f for f in files if "data/drafts" in f.read_text(encoding="utf-8")]
+
+
+@pytest.mark.parametrize(
+    ("said", "message"),
+    [
+        ("Wǒmen míngtiān jǐ diǎn jiàn?", "ends with"),
+        ("Wèn: Tāmen míngtiān jǐ diǎn jiàn?", "ends with"),
+        ("Hǎo. Wèn: Tāmen míngtiān jǐ diǎn qù?", "does not spell"),
+        ("Hǎo. Wèn: Tāmen jǐ diǎn jiàn?", "does not spell"),
+    ],
+)
+def test_a_spoken_question_is_spelled_after_wen(said: str, message: str) -> None:
+    doc = load(f"{FORM}.json")
+    of(doc, "L3/1")["review"]["transcriptPinyin"] = said
+    found = P.paper(doc, sections(2))
+    assert any(e.startswith(f"{FORM}/L3/1") and message in e for e in found), found

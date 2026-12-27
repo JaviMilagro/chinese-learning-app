@@ -155,6 +155,7 @@ export function Report({
   online,
   onRetry,
   onReview,
+  onWriting,
   onDone,
   timeUp = false,
 }: {
@@ -170,6 +171,8 @@ export function Report({
   onRetry: () => void;
   // To what was missed.
   onReview: () => void;
+  // To the feedback on the written sentences, when some has arrived.
+  onWriting?: (() => void) | undefined;
   onDone: () => void;
 }) {
   const found = typeof result === "object" && result ? result : null;
@@ -240,6 +243,16 @@ export function Report({
             <Sections result={found} />
           </section>
           <Parts result={found} />
+          {onWriting && (
+            <Button
+              variant="secondary"
+              onClick={(clicks) => {
+                if (clicks < 2) onWriting();
+              }}
+            >
+              Writing feedback
+            </Button>
+          )}
           {found.missed.length > 0 && (
             <Button
               variant="secondary"
