@@ -2,12 +2,12 @@
 // 3 minutes to prepare each, with notes if wanted, then 1.5 minutes to answer.
 // The answer may start early; there is no way back to preparing.
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { SpeakingSet } from "../../lib/content-types";
 import { useCountdown } from "../../lib/countdown";
 import { Button } from "../../ui/Button";
 import { SectionTimer } from "../../ui/SectionTimer";
-import { AnswerCard } from "./AnswerCard";
+import { SpeakingCard } from "./SpeakingCard";
 import styles from "./speaking.module.css";
 import { once } from "./Trouble";
 import { useAnswers, type Answer } from "./useAnswers";
@@ -16,6 +16,8 @@ import { useRecording, type Send } from "./useRecording";
 export const PREPARE_SECONDS = 180;
 export const ANSWER_SECONDS = 90;
 const WARNINGS = [30, 10];
+// The end of the preparing comes on time if it is noticed this soon.
+const LATE_MS = 2000;
 
 const prepareUntil = () => Date.now() + PREPARE_SECONDS * 1000;
 
@@ -37,29 +39,40 @@ export function Part3({
   const { state, record, reset } = recording;
   const answered = useAnswers(items, reset, onDone);
   const [deadline, setDeadline] = useState(prepareUntil);
-  // The answer has begun, and the preparing is over.
-  const [begun, setBegun] = useState(false);
   // The learner's own, never sent or kept.
   const [notes, setNotes] = useState("");
 
-  const begin = () => {
-    setBegun(true);
-    record();
-  };
-  // Out of time. In the background nothing starts: the button waits.
-  useCountdown(deadline, () => {
-    if (!begun && document.visibilityState === "visible") begin();
+  const preparing = state.phase === "idle";
+
+  // The page was out of view while this question was being prepared.
+  const away = useRef(false);
+  useEffect(() => {
+    const look = () => {
+      if (document.visibilityState === "hidden") away.current = true;
+    };
+    look();
+    document.addEventListener("visibilitychange", look);
+    return () => {
+      document.removeEventListener("visibilitychange", look);
+    };
+  }, []);
+  // The answer begins by itself only for a learner who saw the time run out:
+  // in view all along, and on time, which a device that slept is not. Anyone
+  // else gets the button.
+  const left = useCountdown(deadline, () => {
+    if (preparing && !away.current && Date.now() - deadline <= LATE_MS)
+      record();
   });
 
   const next = (answer?: Parameters<typeof answered.next>[0]) => {
     if (!answered.next(answer)) return;
     setDeadline(prepareUntil());
-    setBegun(false);
+    away.current = false;
     setNotes("");
   };
 
   return (
-    <AnswerCard
+    <SpeakingCard
       level={level}
       part={3}
       noun="question"
@@ -80,13 +93,16 @@ export function Part3({
       onFinish={answered.finish}
       onBack={onBack}
     >
-      {!begun && (
-        <>
-          <p className={styles.quiet}>Prepare your answer.</p>
-          <SectionTimer deadline={deadline} warnings={WARNINGS} />
-        </>
+      {preparing && (
+        <p role="status" className={styles.quiet}>
+          {left > 0 ? "Prepare your answer." : "Time to answer."}
+        </p>
       )}
-      {(!begun || state.phase === "recording") && (
+      {preparing && left > 0 && (
+        <SectionTimer deadline={deadline} warnings={WARNINGS} />
+      )}
+      {/* One box until the answer is sent: what is being typed stays. */}
+      {state.phase !== "done" && (
         <label className={styles.notes}>
           Your notes (optional)
           <textarea
@@ -100,7 +116,7 @@ export function Part3({
           />
         </label>
       )}
-      {!begun && <Button onClick={once(begin)}>Start answer</Button>}
-    </AnswerCard>
+      {preparing && <Button onClick={once(record)}>Start answer</Button>}
+    </SpeakingCard>
   );
 }

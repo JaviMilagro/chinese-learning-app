@@ -124,7 +124,8 @@ const inView = async (page: Page, name: string) => {
 
 test("a picture is described and sent as text", async ({ page }, info) => {
   await page.goto("/e2e/speaking/index.html?part=2");
-  const status = page.locator("p[role=status]");
+  // Loading has a status too: the card's own comes first.
+  const status = page.locator("p[role=status]").first();
   await expect(page.getByRole("img")).toBeVisible();
   await inView(page, "Start recording");
   await fitsBoth(page);
@@ -140,6 +141,49 @@ test("a picture is described and sent as text", async ({ page }, info) => {
   await page.getByRole("button", { name: "Send again" }).click();
   await page.getByRole("button", { name: "Next picture" }).click();
   await expect(status).toHaveText("Picture 2 of 2");
+});
+
+test("a sentence the browser will not start is said so", async ({ page }) => {
+  await page.addInitScript(() => {
+    // eslint-disable-next-line @typescript-eslint/unbound-method -- called with the element as `this`, below
+    const play = HTMLMediaElement.prototype.play;
+    let refused = false;
+    HTMLMediaElement.prototype.play = function () {
+      if (refused) return play.call(this);
+      refused = true;
+      return Promise.reject(new DOMException("", "NotAllowedError"));
+    };
+  });
+  await page.goto("/e2e/speaking/index.html");
+  await page.getByRole("button", { name: "Play sentence" }).click();
+  await expect(page.getByRole("alert")).toHaveText(
+    "The sentence could not be played.",
+  );
+  await page.getByRole("button", { name: "Try again" }).click();
+  await expect(page.locator("p[role=status]")).toHaveText("Recording");
+});
+
+test("a picture that never comes can be asked for again", async ({ page }) => {
+  await page.clock.install();
+  let asked = 0;
+  await page.route("**/images/writing/task-01.webp*", (route) => {
+    asked++;
+    // The first is never answered.
+    if (asked > 1) return route.continue();
+  });
+  await page.goto("/e2e/speaking/index.html?part=2", {
+    waitUntil: "domcontentloaded",
+  });
+  await expect(page.getByText("Loading…")).toBeVisible();
+  await page.clock.fastForward(10_000);
+  await expect(page.getByRole("alert")).toHaveText(
+    "The picture is taking a long time.",
+  );
+  await page.getByRole("button", { name: "Try again" }).click();
+  await expect(
+    page.getByRole("button", { name: "Start recording" }),
+  ).toBeVisible();
+  expect(asked).toBe(2);
 });
 
 test("a question is prepared with notes and answered", async ({

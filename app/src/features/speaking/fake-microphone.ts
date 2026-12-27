@@ -1,8 +1,9 @@
 // jsdom has no microphone. This stands in for it, its recorder and its level.
 // Used by tests only.
 
-import { act } from "@testing-library/react";
+import { act, fireEvent } from "@testing-library/react";
 import { vi } from "vitest";
+import { button } from "../../lib/test-media";
 import type { Send } from "./useRecording";
 
 // With vi.useFakeTimers().
@@ -13,6 +14,14 @@ export const wait = async (seconds: number) => {
 // A sending that answers every recording with the same words.
 export const answers = (text = "好") =>
   vi.fn<Send>().mockResolvedValue({ text, uncertain: [] });
+
+// The second tap of a double tap, on the button that came under the first.
+export const secondTap = async (name: string) => {
+  await act(async () => {
+    fireEvent.click(button(name), { detail: 2 });
+    await Promise.resolve();
+  });
+};
 
 function fakeMicrophone() {
   const mic = {

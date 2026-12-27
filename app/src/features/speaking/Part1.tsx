@@ -6,7 +6,7 @@ import type { SpeakingSet } from "../../lib/content-types";
 import { Button } from "../../ui/Button";
 import { Notice } from "../../ui/focus";
 import { useExamPlayback } from "../../ui/useExamPlayback";
-import { AnswerCard } from "./AnswerCard";
+import { SpeakingCard } from "./SpeakingCard";
 import styles from "./speaking.module.css";
 import { once } from "./Trouble";
 import { useAnswers, type Answer } from "./useAnswers";
@@ -42,8 +42,6 @@ export function Part1({
   onDone: (answers: Answer[]) => void;
   onBack: () => void;
 }) {
-  // The sentence was asked to play.
-  const [asked, setAsked] = useState(false);
   const [stopped, setStopped] = useState<keyof typeof STOPPED | null>(null);
   const recording = useRecording({ seconds: REPEAT_SECONDS, send });
   const { state, prepare, record, release, reset } = recording;
@@ -53,32 +51,25 @@ export function Part1({
   const heard = playback.phase === "done";
   const playing = playback.phase === "playing";
   const interrupted = playback.phase === "interrupted";
-  // The browser refused to start the sound.
-  const blocked = asked && playback.phase === "ready";
 
   // The sentence has ended: the answer begins.
   useEffect(() => {
     if (heard && state.phase === "ready") record();
   }, [heard, state.phase, record]);
 
-  // The app was left in the middle of the sentence.
-  useEffect(() => {
-    if (!playing) return;
-    const hidden = () => {
-      if (document.visibilityState === "hidden") setStopped("left");
-    };
-    document.addEventListener("visibilitychange", hidden);
-    return () => {
-      document.removeEventListener("visibilitychange", hidden);
-    };
-  }, [playing]);
-
   // A sentence not heard whole, or one during which the microphone was lost,
   // is heard again from its start.
   const spoilt = state.phase === "trouble" && playing;
-  if ((interrupted || blocked) && !stopped)
-    setStopped(interrupted && playback.heard ? "cut" : "failed");
-  if ((interrupted || blocked || spoilt) && asked) setAsked(false);
+  // Why is read as it happens: a listener of our own would be taken off by the
+  // render the player's brings, before it was called.
+  if (interrupted && !stopped)
+    setStopped(
+      document.visibilityState === "hidden"
+        ? "left"
+        : playback.heard
+          ? "cut"
+          : "failed",
+    );
   const failed = playback.phase === "failed" || stopped === "failed";
   const restart = playback.reset;
   useEffect(() => {
@@ -90,18 +81,12 @@ export function Part1({
     if (failed || stopped) release();
   }, [failed, stopped, release, state.phase]);
 
+  // Also the way to record again: a sentence already heard is not played.
   const play = () => {
     setStopped(null);
     void prepare().then((open) => {
-      if (!open) return;
-      setAsked(true);
-      playback.start();
+      if (open) playback.start();
     });
-  };
-
-  const leave = () => {
-    setAsked(false);
-    setStopped(null);
   };
 
   // The sentence still has to be heard.
@@ -110,7 +95,7 @@ export function Part1({
   const why = failed ? "failed" : stopped;
 
   return (
-    <AnswerCard
+    <SpeakingCard
       level={level}
       part={1}
       noun="sentence"
@@ -119,18 +104,11 @@ export function Part1({
       recording={recording}
       warnings={WARNINGS}
       listening={playing}
-      retry={
-        heard
-          ? { label: "Record again", act: record }
-          : { label: "Try again", act: play }
-      }
+      retry={{ label: heard ? "Record again" : "Try again", act: play }}
       skippable={waiting && why !== null}
-      onNext={(answer) => {
-        leave();
-        answered.next(answer);
-      }}
+      onNext={answered.next}
       onSkip={() => {
-        leave();
+        setStopped(null);
         answered.next();
       }}
       onFinish={answered.finish}
@@ -150,6 +128,6 @@ export function Part1({
           </Button>
         </>
       )}
-    </AnswerCard>
+    </SpeakingCard>
   );
 }

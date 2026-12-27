@@ -8,9 +8,10 @@ import {
   wait,
   startFakes,
   stopFakes,
+  secondTap,
   type FakeMicrophone,
 } from "./fake-microphone";
-import { DESCRIBE_SECONDS, Part2 } from "./Part2";
+import { Part2 } from "./Part2";
 import type { Answer } from "./useAnswers";
 import type { Send } from "./useRecording";
 
@@ -64,12 +65,20 @@ test("each picture is described in 15 seconds, in Chinese only", async () => {
   expect(screen.queryByRole("button", { name: "Start recording" })).toBeNull();
   loaded();
   expect(mic.open).toBe(0);
+  await secondTap("Start recording");
+  expect(mic.asked).toHaveLength(0);
   await tap("Start recording");
   expect(status()).toBe("Recording");
   expect(picture()).toBeDefined();
-  await wait(DESCRIBE_SECONDS - 5);
-  expect(screen.getByRole("timer").dataset.warning).toBe("1");
-  await wait(5);
+  const clock = screen.getByRole("timer");
+  expect(clock.textContent).toContain("0:15");
+  await wait(9);
+  expect(clock.dataset.warning).toBeUndefined();
+  await wait(1);
+  expect(clock.dataset.warning).toBe("1");
+  await wait(2);
+  expect(clock.dataset.warning).toBe("2");
+  await wait(3);
   expect(send).toHaveBeenCalledOnce();
   await tap("Next picture");
   expect(status()).toBe("Picture 2 of 2");
@@ -91,6 +100,7 @@ test("a picture that does not load is never replaced by its words", async () => 
   expect(screen.queryByRole("img")).toBeNull();
   expect(alerted()).toBe("The picture could not be loaded.");
   await tap("Try again");
+  expect(document.activeElement?.textContent).toBe("Picture 1 of 2");
   loaded();
   expect(button("Start recording")).toBeDefined();
   fireEvent.error(picture());
@@ -98,6 +108,30 @@ test("a picture that does not load is never replaced by its words", async () => 
   fireEvent.error(picture());
   await tap("Skip this picture");
   expect(done).toHaveBeenCalledExactlyOnceWith([]);
+});
+
+test("a picture that is slow says so, and can be asked again or skipped", async () => {
+  open();
+  const first = picture();
+  expect(screen.getByText("Loading…")).toBeDefined();
+  await wait(10);
+  expect(alerted()).toBe("The picture is taking a long time.");
+  expect(screen.queryByText("Loading…")).toBeNull();
+  await tap("Try again");
+  expect(picture()).not.toBe(first);
+  expect(picture().getAttribute("src")).toBe("/images/speaking/1.webp?again=1");
+  expect(screen.getByText("Loading…")).toBeDefined();
+  await wait(10);
+  // It may still come.
+  loaded();
+  expect(button("Start recording")).toBeDefined();
+  await tap("Start recording");
+  await wait(1);
+  await tap("Done");
+  await tap("Next picture");
+  expect(picture().getAttribute("src")).toBe("/images/speaking/2.webp");
+  await wait(10);
+  await tap("Skip this picture");
 });
 
 test("trouble with a picture is said, and can be put right", async () => {

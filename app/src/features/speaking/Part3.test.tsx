@@ -10,6 +10,7 @@ import {
   wait,
   startFakes,
   stopFakes,
+  secondTap,
   type FakeMicrophone,
 } from "./fake-microphone";
 import { ANSWER_SECONDS, Part3, PREPARE_SECONDS } from "./Part3";
@@ -55,11 +56,15 @@ test("a question is prepared for 3 minutes with notes, then answered", async () 
   expect(screen.getByText("你喜欢什么？").lang).toBe("zh-CN");
   expect(clock()).toBe("3:00");
   fireEvent.change(screen.getByRole("textbox"), { target: { value: "天气" } });
-  await wait(PREPARE_SECONDS - 30);
+  await wait(PREPARE_SECONDS - 31);
+  expect(screen.getByRole("timer").dataset.warning).toBeUndefined();
+  await wait(1);
   expect(screen.getByRole("timer").dataset.warning).toBe("1");
+  await wait(20);
+  expect(screen.getByRole("timer").dataset.warning).toBe("2");
   // No microphone is held while preparing.
   expect([mic.asked.length, mic.open]).toEqual([0, 0]);
-  await wait(30);
+  await wait(10);
   // The answer begins by itself, with one clock and the notes still there.
   expect(status()).toBe("Recording");
   expect(screen.getAllByRole("timer")).toHaveLength(1);
@@ -73,6 +78,8 @@ test("a question is prepared for 3 minutes with notes, then answered", async () 
   expect(clock()).toBe("3:00");
   expect(screen.getByRole<HTMLTextAreaElement>("textbox").value).toBe("");
   // Early is allowed, and the preparing ends there.
+  await secondTap("Start answer");
+  expect(mic.asked).toHaveLength(1);
   await tap("Start answer");
   expect(status()).toBe("Recording");
   await wait(1);
@@ -87,15 +94,62 @@ test("a question is prepared for 3 minutes with notes, then answered", async () 
   ]);
 });
 
-test("time to prepare that runs out in the background records nothing", async () => {
+const says = (text: string) => screen.queryByText(text) !== null;
+
+test.each([
+  [
+    "in the background",
+    async () => {
+      show("hidden");
+      await wait(PREPARE_SECONDS);
+      show("visible");
+    },
+  ],
+  [
+    "after the page was out of view for a moment",
+    async () => {
+      show("hidden");
+      show("visible");
+      await wait(PREPARE_SECONDS);
+    },
+  ],
+  [
+    "while the device slept",
+    async () => {
+      // The clock moves on, and no timer runs meanwhile.
+      vi.setSystemTime(Date.now() + 600_000);
+      await wait(1);
+    },
+  ],
+])("time to prepare that runs out %s records nothing", async (_, pass) => {
   open();
-  show("hidden");
-  await wait(PREPARE_SECONDS);
-  show("visible");
+  await pass();
   expect(mic.asked).toHaveLength(0);
-  expect(clock()).toBe("0:00");
+  expect(says("Time to answer.")).toBe(true);
+  expect(clock()).toBeUndefined();
   await tap("Start answer");
   expect(status()).toBe("Recording");
+  // The next question is prepared afresh.
+  await wait(1);
+  await tap("Done");
+  await tap("Next question");
+  expect(says("Prepare your answer.")).toBe(true);
+  await wait(PREPARE_SECONDS);
+  expect(status()).toBe("Recording");
+});
+
+test("the notes stay, with the focus in them, as the answer begins", async () => {
+  mic.waits = true;
+  open();
+  const notes = screen.getByRole("textbox");
+  notes.focus();
+  await wait(PREPARE_SECONDS);
+  expect(status()).toBe("Waiting for the microphone");
+  expect(screen.getByRole("textbox")).toBe(notes);
+  await mic.answer();
+  expect(status()).toBe("Recording");
+  expect(screen.getByRole("textbox")).toBe(notes);
+  expect(document.activeElement).toBe(notes);
 });
 
 test("a question skipped or capped keeps the answers so far", async () => {
@@ -118,7 +172,15 @@ test("a question skipped or capped keeps the answers so far", async () => {
 test("a question can be skipped out of trouble", async () => {
   mic.refusal = "NotFoundError";
   const done = open();
+  const notes = screen.getByRole("textbox");
   await tap("Start answer");
+  // The notes are still there in trouble, and the answer can be tried again.
+  expect(screen.getByRole("textbox")).toBe(notes);
+  mic.refusal = null;
+  await tap("Record again");
+  expect(status()).toBe("Recording");
+  await tap("Done");
+  mic.refusal = "NotFoundError";
   await tap("Skip this question");
   expect(clock()).toBe("3:00");
   await tap("Start answer");
