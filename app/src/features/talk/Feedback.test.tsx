@@ -187,3 +187,11 @@ test("a second tap does not sign in again", async () => {
   second("Sign in again");
   expect(count).not.toHaveBeenCalled();
 });
+
+test.each([
+  ["with feedback", { feedback: MADE }],
+  ["without", { reason: "too_short" as const }],
+])("%s, New talk is docked", async (_, answer) => {
+  await open(answers(answer));
+  expect(button("New talk").closest("[data-long]")).toBeTruthy();
+});

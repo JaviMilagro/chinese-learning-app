@@ -11,6 +11,7 @@ import { byId } from "../../lib/levels";
 import { once } from "../../lib/once";
 import { Button } from "../../ui/Button";
 import { ConversationFeedback } from "../../ui/ConversationFeedback";
+import { Dock } from "../../ui/Dock";
 import { FeedbackPending, useAsked } from "../../ui/FeedbackPending";
 import { Notice } from "../../ui/focus";
 import { Pattern } from "../../ui/Pattern";
@@ -126,7 +127,10 @@ export function Feedback({
               </Notice>
             </section>
           )}
-          <Button onClick={once(onAgain)}>New talk</Button>
+          {/* The way on stays in view; the way back is at the end of the page. */}
+          <Dock long>
+            <Button onClick={once(onAgain)}>New talk</Button>
+          </Dock>
           <Button variant="secondary" onClick={once(onLeave)}>
             Back to Talk To Me
           </Button>

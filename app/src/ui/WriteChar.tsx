@@ -55,8 +55,7 @@ export function WriteChar({
     // eslint-disable-next-line react-hooks/exhaustive-deps -- a new function each time
   }, [state]);
   return (
-    <div className={styles.write}>
-      <HanziWriterBox writer={writer} label="Draw the missing character" />
+    <HanziWriterBox writer={writer} label="Draw the missing character">
       {tellsWrong && (
         <p className={styles.strokes} role="status">
           {wrong > 0 &&
@@ -82,6 +81,6 @@ export function WriteChar({
           </Button>
         </div>
       )}
-    </div>
+    </HanziWriterBox>
   );
 }

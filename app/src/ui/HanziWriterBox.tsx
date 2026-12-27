@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import styles from "./HanziWriterBox.module.css";
 import { Loading } from "./Loading";
 import { MiZiGrid } from "./MiZiGrid";
@@ -10,10 +11,13 @@ const HOW = "Draw with a finger, pen or mouse.";
 export function HanziWriterBox({
   writer,
   label,
+  children,
 }: {
   writer: ReturnType<typeof useHanziWriter>;
   // What is to be written here. It must not give away what is asked from memory.
   label: string;
+  // What belongs right under the box, over the line for a keyboard's user.
+  children?: ReactNode;
 }) {
   const { target, state } = writer;
   return (
@@ -30,6 +34,7 @@ export function HanziWriterBox({
         />
         {/* eslint-enable jsx-a11y/no-noninteractive-tabindex -- only that one */}
       </div>
+      {children}
       {/* Seen by a keyboard's user; a screen reader has it in the name. */}
       <p className={styles.keys} aria-hidden="true">
         {HOW} Press Tab to move on.

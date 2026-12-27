@@ -1,7 +1,7 @@
 // A whole short practice of HSK Speaking in a real browser, with a made-up
 // microphone and a clock that can be moved (docs/test-me-speaking.md §1, §2).
 
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test, type Locator, type Page } from "@playwright/test";
 import { fits } from "./fits";
 
 test.use({
@@ -35,6 +35,23 @@ const sent = async (page: Page) => {
   ).toBeVisible();
   if (await quiet.isVisible()) await quiet.click();
 };
+
+// Where each line of an element ends, but the last: the character before.
+const lineEnds = (of: Locator) =>
+  of.evaluate((element) => {
+    const text = element.firstChild as Text;
+    const range = document.createRange();
+    // One entry to a UTF-16 unit, as a Range counts: these are all one each.
+    const units = text.data.split(/(?:)/);
+    const tops = units.map((_, at) => {
+      range.setStart(text, at);
+      range.setEnd(text, at + 1);
+      return Math.round(range.getBoundingClientRect().top);
+    });
+    return units.filter(
+      (_, at) => at + 1 < tops.length && tops[at + 1] !== tops[at],
+    );
+  });
 
 const start = async (page: Page, width: number) => {
   await page.setViewportSize({ width, height: 844 });
@@ -70,6 +87,18 @@ for (const width of [390, 320]) {
     await press(page, "Finish part 1");
 
     await expect(step(page)).toHaveText("Part 2: Describe a picture");
+    // The Chinese breaks where it is punctuated, never inside a clause.
+    const asked = page.getByText("请看这张照片，说一说你看到了什么。");
+    expect(await lineEnds(asked)).toEqual(["，"]);
+    // With doubled text a clause no longer fits a line, and may break.
+    const twice = await page.addStyleTag({
+      content: "html { font-size: 200% }",
+    });
+    expect(await lineEnds(asked)).toContain("，");
+    await fits(page);
+    await twice.evaluate((style) => {
+      (style as Element).remove();
+    });
     await press(page, "Start recording");
     await speak(page);
     await press(page, "Done");

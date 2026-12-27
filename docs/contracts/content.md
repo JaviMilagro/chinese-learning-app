@@ -39,19 +39,19 @@ A speaking set's pictures are under `assets/images/speaking/`, WebP of 1024 x 76
 
 ## Ids
 
-| Item | Id | Example |
-|---|---|---|
-| Word card | `word\|pinyin`, plus `@N` for a later sense taught at HSK N | `站\|zhàn`, `站\|zhàn@3` |
-| Character | the character | `选` |
-| Clip | existing slug | `hsk3-dialogue-cafe` |
-| Clip question | `<clipId>/<question>` | `hsk3-dialogue-cafe/q2` |
-| Topic | existing slug | `l1_food` |
-| Talk line | `f1` or `f1_l<level>` for an opener, `s<level>_<n>` for a starter, `<topicId>_open` for a first message | `f1_l1`, `s1_1`, `l1_food_open` |
-| Quiz item | `hskN-qq-<slug>` | `hsk3-qq-g3029-01` |
-| Writing task | `hskN-<pinyin of the word>`, no tones, ü written v, without spaces, apostrophes or hyphens; `-2`, `-3` for a further word spelt the same | `hsk3-ku` |
-| Mock form | `hskN-<full\|mini>-<n>` | `hsk2-full-1` |
-| Mock item, stimulus | `<formId>/<part>/<n>`, `<formId>/<part>/s<n>` | `hsk2-full-1/W1/3` |
-| Speaking item | `<setId>/<part>/<n>` | `hsk3-1/S1/4` |
+| Item                | Id                                                                                                                                       | Example                         |
+| ------------------- | ---------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------- |
+| Word card           | `word\|pinyin`, plus `@N` for a later sense taught at HSK N                                                                              | `站\|zhàn`, `站\|zhàn@3`        |
+| Character           | the character                                                                                                                            | `选`                            |
+| Clip                | existing slug                                                                                                                            | `hsk3-dialogue-cafe`            |
+| Clip question       | `<clipId>/<question>`                                                                                                                    | `hsk3-dialogue-cafe/q2`         |
+| Topic               | existing slug                                                                                                                            | `l1_food`                       |
+| Talk line           | `f1` or `f1_l<level>` for an opener, `s<level>_<n>` for a starter, `<topicId>_open` for a first message                                  | `f1_l1`, `s1_1`, `l1_food_open` |
+| Quiz item           | `hskN-qq-<slug>`                                                                                                                         | `hsk3-qq-g3029-01`              |
+| Writing task        | `hskN-<pinyin of the word>`, no tones, ü written v, without spaces, apostrophes or hyphens; `-2`, `-3` for a further word spelt the same | `hsk3-ku`                       |
+| Mock form           | `hskN-<full\|mini>-<n>`                                                                                                                  | `hsk2-full-1`                   |
+| Mock item, stimulus | `<formId>/<part>/<n>`, `<formId>/<part>/s<n>`                                                                                            | `hsk2-full-1/W1/3`              |
+| Speaking item       | `<setId>/<part>/<n>`                                                                                                                     | `hsk3-1/S1/4`                   |
 
 A saved word that has no card (辣, HSK 4) uses the same `word|pinyin` form and carries its own `snapshot`.
 
@@ -67,7 +67,7 @@ A `gloss` has no Chinese, which would give the answer away. No two cards have ne
 
 A component group of `characters/groups.json` holds every one of the 250 cards that visibly has the component, taken from the decompositions of `scripts/characters/mmah/` (its source and licence are beside it). A shape read as one unit (日, 气, 曲 and the others on the `!` lines of `scripts/characters/groups.txt`, each with its reason) is not taken apart. A component found in very many characters may be left out as a group. Which components get a group, and their names, are reviewed by hand.
 
-Pictures are WebP under `assets/images/`, at most 1024 px wide, made as `docs/coordinator.md` describes (those of the mock papers also with ElevenLabs' image tool, with one Antigravity picture as the style reference), in the style the owner approved on 26 December 2026 (recipe: `scripts/pictures/style.txt`). The incomplete characters of HSK 2 Writing 1 are drawn from `data/strokes/` by `scripts/draw_components.py`, never generated.
+Pictures are WebP under `assets/images/`, at most 1024 px wide, made as `docs/coordinator.md` describes (those of the mock papers also with ElevenLabs' image tool, with one Antigravity picture as the style reference), in the style the owner approved on 26 December 2026 (recipe: `scripts/pictures/style.txt`). The incomplete characters of HSK 2 Writing 1 are drawn from `data/strokes/` by `scripts/draw_components.py`, never generated, with a faint dashed box beside what is left where the missing part goes; a part that goes around the rest has none.
 
 ## Writing task
 
@@ -90,6 +90,7 @@ The files of `talk/` are reviewed by hand, converted once from the prototypes. I
 ## Quiz and exam items
 
 `TestItem` and `MockStimulus` are in `docs/test-me.md` §5.1–5.2. Two changes:
+
 - `stimulusId`, `itemId` follow the ids above.
 - `imageAssetId` and `audio.assetId` become paths.
 

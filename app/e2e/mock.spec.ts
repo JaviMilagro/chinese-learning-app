@@ -7,6 +7,7 @@ import {
   type Page,
   type TestInfo,
   type BrowserContext,
+  type Locator,
 } from "@playwright/test";
 import type { MockRequest } from "../src/data/functions";
 import { fits as whole } from "./fits";
@@ -276,8 +277,18 @@ async function toReading(page: Page, delivery = "Paper") {
   }
   // On a computer there is no pause to count down.
   if (delivery === "Paper") {
-    await expect(page.getByRole("timer")).toBeVisible();
-    await button(page, "Skip wait").click();
+    const pause = page.getByRole("timer");
+    await expect(pause).toContainText("Pause · ");
+    // Over the middle of the button that skips it.
+    const skip = button(page, "Skip wait");
+    const middle = async (of: Locator) => {
+      const box = await of.boundingBox();
+      return (box?.x ?? 0) + (box?.width ?? 0) / 2;
+    };
+    expect(Math.abs((await middle(pause)) - (await middle(skip)))).toBeLessThan(
+      2,
+    );
+    await skip.click();
   } else await button(page, "Start Reading").click();
 }
 
@@ -405,6 +416,14 @@ for (const width of [390, 320]) {
     } else await expect(more).toBeHidden();
     await write(page, "学");
     await expect(button(page, /^Question 6, .*answered$/)).toBeVisible();
+    // Clear stands close under the box.
+    const drawn = await page
+      .getByRole("img", { name: /^Draw the missing character/ })
+      .boundingBox();
+    const clear = await button(page, "Clear").boundingBox();
+    expect(
+      (clear?.y ?? 0) - ((drawn?.y ?? 0) + (drawn?.height ?? 0)),
+    ).toBeLessThan(10);
     await snap("character");
   });
 

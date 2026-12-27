@@ -11,6 +11,7 @@ import { once } from "../../lib/once";
 import { Button } from "../../ui/Button";
 import { ConversationFeedback } from "../../ui/ConversationFeedback";
 import { Disclosure } from "../../ui/Disclosure";
+import { Dock } from "../../ui/Dock";
 import { FeedbackPending, useAsked } from "../../ui/FeedbackPending";
 import { Pattern } from "../../ui/Pattern";
 import { useLeave } from "../../ui/useLeave";
@@ -91,7 +92,10 @@ export function Feedback({
           ))}
         </Disclosure>
       </ConversationFeedback>
-      <Button onClick={once(onAgain)}>Practise again</Button>
+      {/* The way on stays in view; the way back is at the end of the page. */}
+      <Dock long>
+        <Button onClick={once(onAgain)}>Practise again</Button>
+      </Dock>
       <Button variant="secondary" onClick={once(leave)}>
         Back to Test Me
       </Button>

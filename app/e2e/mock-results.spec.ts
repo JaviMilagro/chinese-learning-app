@@ -151,6 +151,11 @@ test("what was missed is listed from the paper, and Done leads back", async ({
   // row's picture goes, so that none shows twice.
   const pictured = page.getByRole("button", { name: /Question 1 / });
   const row = page.getByRole("listitem").filter({ has: pictured });
+  // Closed, its picture is small, beside the question's number.
+  const small = await row.getByRole("img").boundingBox();
+  const where = await row.getByText(/^Question 1/).boundingBox();
+  expect(small?.width).toBeCloseTo(56, 0);
+  expect(small?.x).toBeGreaterThan((where?.x ?? 0) + (where?.width ?? 0));
   await pictured.click();
   await expect(row.getByRole("img")).toHaveCount(3);
   // In one row on a phone of the usual width.
@@ -245,4 +250,18 @@ test("with doubled text no control is focused behind Done", async ({
     await doubleText(page);
     await restsAboveDock(page, page.getByRole("button", { name: "Done" }));
   }
+});
+
+test("the score card takes the focus without a ring", async ({ page }) => {
+  await stored(page, final);
+  await page.goto(ADDRESS);
+  const card = page.locator("section[tabindex]");
+  await expect(card).toBeVisible();
+  // As when the score arrives: nothing was tapped or typed before.
+  await card.focus();
+  await expect(card).toBeFocused();
+  await expect(card).toHaveCSS("outline-style", "none");
+  // Whoever moves by keyboard still sees where they are.
+  await page.keyboard.press("Tab");
+  await expect(page.locator(":focus")).toHaveCSS("outline-style", "solid");
 });

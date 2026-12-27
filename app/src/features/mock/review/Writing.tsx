@@ -194,19 +194,18 @@ function Sentence({
       ) : (
         unused && <p>The word to use is not in your sentence.</p>
       )}
-      <div className={styles.about}>
-        {photo && <img src={imageUrl(photo.image)} alt={photo.alt} />}
-        {written && (
-          <div>
-            <h3>Your sentence</h3>
-            <p lang="zh-CN" className={styles.chinese}>
-              {written.answerText}
-            </p>
-          </div>
-        )}
-      </div>
+      {/* A sentence left blank is a short card, without its picture. */}
       {written ? (
         <>
+          <div className={styles.about}>
+            {photo && <img src={imageUrl(photo.image)} alt={photo.alt} />}
+            <div>
+              <h3>Your sentence</h3>
+              <p lang="zh-CN" className={styles.chinese}>
+                {written.answerText}
+              </p>
+            </div>
+          </div>
           {marked ? (
             <Marks
               feedback={marked}

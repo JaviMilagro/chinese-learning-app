@@ -55,6 +55,20 @@ li.item {
   display: none;
 }
 
+/* Closed, a picture answer is small, beside the question it answers. */
+.item button[aria-expanded="false"] .summary:has(.picture) {
+  flex-flow: row wrap;
+  align-items: center;
+  column-gap: 12px;
+}
+
+.item button[aria-expanded="false"] .summary .picture {
+  display: inline-block;
+  width: 56px;
+  margin-inline-start: 4px;
+  vertical-align: middle;
+}
+
 /* One row, which wraps when the text is large. */
 .pictures {
   display: flex;
