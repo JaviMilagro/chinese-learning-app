@@ -51,6 +51,7 @@ const marking = result({
 
 function show(props: Partial<Parameters<typeof Report>[0]> = {}) {
   const retry = vi.fn();
+  const review = vi.fn();
   const done = vi.fn();
   render(
     <MemoryRouter>
@@ -59,12 +60,13 @@ function show(props: Partial<Parameters<typeof Report>[0]> = {}) {
         marking="running"
         online
         onRetry={retry}
+        onReview={review}
         onDone={done}
         {...props}
       />
     </MemoryRouter>,
   );
-  return { retry, done };
+  return { retry, review, done };
 }
 const main = () => document.body.textContent;
 
@@ -140,18 +142,23 @@ test.each([
   expect(partName(level, id)).toBe(name);
 });
 
-test("one line stays through the changes and ends by saying the result", () => {
-  const props = {
-    marking: "running" as const,
-    online: true,
-    onRetry: vi.fn(),
-    onDone: vi.fn(),
-  };
-  const page = (state: TestResult | "waiting") => (
+// The screen as it is rendered again with what comes next.
+function page(state: TestResult | "waiting") {
+  return (
     <MemoryRouter>
-      <Report {...props} result={state} />
+      <Report
+        result={state}
+        marking="running"
+        online
+        onRetry={vi.fn()}
+        onReview={vi.fn()}
+        onDone={vi.fn()}
+      />
     </MemoryRouter>
   );
+}
+
+test("one line stays through the changes and ends by saying the result", () => {
   const { rerender } = render(page("waiting"));
   const line = screen.getByRole("status");
   expect(line.textContent).toContain("as soon as we can reach the server");
@@ -239,4 +246,25 @@ test("a result that is not there says so, and Done leaves", () => {
   fireEvent.click(button, { detail: 1 });
   fireEvent.click(button, { detail: 2 });
   expect(done).toHaveBeenCalledTimes(1);
+});
+
+test("what was missed is one button away, and only when there is some", () => {
+  const missed = [{ itemId: "one", answer: null }];
+  const { review } = show({ result: result({ missed }) });
+  const button = screen.getByRole("button", { name: "Items missed · 1" });
+  fireEvent.click(button, { detail: 2 });
+  expect(review).not.toHaveBeenCalled();
+  fireEvent.click(button, { detail: 1 });
+  expect(review).toHaveBeenCalledTimes(1);
+  cleanup();
+  show();
+  expect(screen.queryByRole("button", { name: /Items missed/ })).toBeNull();
+});
+
+test("a score that arrives straight from waiting takes the focus", () => {
+  const { rerender } = render(page("waiting"));
+  rerender(page(result()));
+  expect(document.activeElement).toBe(
+    screen.getByRole("region", { name: "Estimated score 190 / 300 Passed" }),
+  );
 });
