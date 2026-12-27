@@ -429,16 +429,17 @@ denied(
     (A,),
     "permission denied",
 )
-# docs/contracts/api.md, Talk To Me: every call of a talk is noted while it is not finished, three at most
+# docs/contracts/api.md, Talk To Me: every call of a talk is noted, with its seconds, while it is not finished
 talk = one(
     "insert into talk_sessions(user_id,level,reserved_seconds,booked_day,conversation_ids)"
-    " values(%s,1,300,current_date,'[\"c1\"]') returning id",
+    " values(%s,1,300,'2026-01-02','[\"c1\"]') returning id",
     (A,),
 )
-add = "select add_talk_conversation(%s,%s)"
-check("calls added to a talk", [one(add, (talk, f"c{n}")) for n in range(2, 5)], [True, True, False])
-ids = one("select conversation_ids from talk_sessions where id=%s", (talk,))
-check("their ids, in order", ids, ["c1", "c2", "c3"])
+add = "select add_talk_conversation(%s,%s,%s,%s)"
+added = [one(add, (talk, f"c{n}", 100, day)) for n, day in ((2, "2026-01-02"), (3, "2026-01-02"), (9, "2026-01-03"))]
+check("calls added to a talk of their day", added, [True, True, False])
+kept = s("select conversation_ids, reserved_seconds from talk_sessions where id=%s", (talk,))[0]
+check("their ids in order, and their seconds", kept, (["c1", "c2", "c3"], 500))
 # A call's length is noted before it is deleted at ElevenLabs, and its id goes only once it is deleted.
 note = "select note_talk_call(%s,%s,%s,%s)"
 for noting in (("c1", 40, False), ("c1", None, True), ("c2", None, True)):
@@ -446,8 +447,8 @@ for noting in (("c1", 40, False), ("c1", None, True), ("c2", None, True)):
 noted = s("select conversation_ids, call_seconds from talk_sessions where id=%s", (talk,))[0]
 check("lengths noted, deleted ids gone", noted, (["c3"], {"c1": 40, "c2": None}))
 s("update talk_sessions set duration_seconds=0, conversation_ids='[]' where id=%s", (talk,))
-check("none is added to a finished talk", one(add, (talk, "c9")), False)
-denied("client adds a call", "authenticated", A, add, (talk, "x"), "permission denied")
+check("none is added to a finished talk", one(add, (talk, "c9", 100, "2026-01-02")), False)
+denied("client adds a call", "authenticated", A, add, (talk, "x", 1, "2026-01-02"), "permission denied")
 denied("client notes a call", "authenticated", A, note, (talk, "x", 0, True), "permission denied")
 over = "select book_talk_overrun(%s,%s,%s)"
 denied("client books seconds", "authenticated", A, over, (A, 1, "2026-01-01"), "permission denied")

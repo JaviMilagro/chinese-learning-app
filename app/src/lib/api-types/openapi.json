@@ -161,6 +161,221 @@
         "title": "GrammarUse",
         "type": "object"
       },
+      "MockAnswer": {
+        "properties": {
+          "answer": {
+            "anyOf": [
+              {
+                "maxLength": 500,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Answer"
+          },
+          "itemId": {
+            "maxLength": 100,
+            "title": "Itemid",
+            "type": "string"
+          }
+        },
+        "required": [
+          "itemId",
+          "answer"
+        ],
+        "title": "MockAnswer",
+        "type": "object"
+      },
+      "MockRequest": {
+        "properties": {
+          "answers": {
+            "items": {
+              "$ref": "#/components/schemas/MockAnswer"
+            },
+            "maxItems": 200,
+            "title": "Answers",
+            "type": "array"
+          },
+          "delivery": {
+            "enum": [
+              "paper",
+              "computer"
+            ],
+            "title": "Delivery",
+            "type": "string"
+          },
+          "formId": {
+            "pattern": "^hsk[1-7]-(full|mini)-[1-9][0-9]{0,2}$",
+            "title": "Formid",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "length": {
+            "enum": [
+              "full",
+              "mini"
+            ],
+            "title": "Length",
+            "type": "string"
+          },
+          "level": {
+            "maximum": 7.0,
+            "minimum": 1.0,
+            "title": "Level",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id",
+          "level",
+          "length",
+          "delivery",
+          "formId",
+          "answers"
+        ],
+        "title": "MockRequest",
+        "type": "object"
+      },
+      "MockResult": {
+        "description": "A test_results row of a mock.",
+        "properties": {
+          "band": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Band"
+          },
+          "correct_items": {
+            "title": "Correct Items",
+            "type": "integer"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "delivery": {
+            "enum": [
+              "paper",
+              "computer"
+            ],
+            "title": "Delivery",
+            "type": "string"
+          },
+          "form_id": {
+            "title": "Form Id",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "length": {
+            "enum": [
+              "full",
+              "mini"
+            ],
+            "title": "Length",
+            "type": "string"
+          },
+          "level": {
+            "title": "Level",
+            "type": "integer"
+          },
+          "missed": {
+            "items": {
+              "$ref": "#/components/schemas/MockAnswer"
+            },
+            "title": "Missed",
+            "type": "array"
+          },
+          "mode": {
+            "const": "mock",
+            "title": "Mode",
+            "type": "string"
+          },
+          "parts": {
+            "items": {
+              "$ref": "#/components/schemas/PartCount"
+            },
+            "title": "Parts",
+            "type": "array"
+          },
+          "passed": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Passed"
+          },
+          "sections": {
+            "items": {
+              "$ref": "#/components/schemas/SectionScore"
+            },
+            "title": "Sections",
+            "type": "array"
+          },
+          "status": {
+            "enum": [
+              "marking",
+              "final"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "total": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Total"
+          },
+          "total_items": {
+            "title": "Total Items",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id",
+          "mode",
+          "level",
+          "status",
+          "created_at",
+          "total_items",
+          "correct_items",
+          "missed",
+          "length",
+          "delivery",
+          "form_id",
+          "sections",
+          "parts",
+          "total",
+          "passed",
+          "band"
+        ],
+        "title": "MockResult",
+        "type": "object"
+      },
       "NumberedFix": {
         "properties": {
           "grammarId": {
@@ -247,6 +462,47 @@
           "id"
         ],
         "title": "NumberedPractice",
+        "type": "object"
+      },
+      "PartCount": {
+        "properties": {
+          "correct": {
+            "title": "Correct",
+            "type": "integer"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "items": {
+            "title": "Items",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id",
+          "correct",
+          "items"
+        ],
+        "title": "PartCount",
+        "type": "object"
+      },
+      "SectionScore": {
+        "properties": {
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "score": {
+            "title": "Score",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id",
+          "score"
+        ],
+        "title": "SectionScore",
         "type": "object"
       },
       "Signals": {
@@ -609,6 +865,96 @@
           }
         ],
         "summary": "Health"
+      }
+    },
+    "/mock/results": {
+      "post": {
+        "description": "The id is made once on the device: the same one again answers the stored row, whatever it brings.\n\nIt is not compared: an error would keep everything behind it in the app's outbox.",
+        "operationId": "post_result_mock_results_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MockRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MockResult"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "An error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Post Result"
+      }
+    },
+    "/mock/results/{id}/mark": {
+      "post": {
+        "description": "The row once nothing is left to mark. It makes no model call yet, so a row that waits stays waiting.",
+        "operationId": "mark_result_mock_results__id__mark_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MockResult"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "An error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Mark Result"
       }
     },
     "/talk/sessions": {

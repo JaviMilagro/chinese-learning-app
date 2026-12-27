@@ -1,7 +1,7 @@
 -- What the backend keeps of a Talk To Me call beside its transcript (docs/contracts/api.md, Talk To Me).
 
 alter table public.talk_sessions
-  -- The seconds reserved for the call and the UTC day they were booked to: the finish gives the unused ones back there.
+  -- The seconds reserved for its calls, one reservation for each token, and the UTC day they were booked to: the finish gives the unused ones back there.
   add column reserved_seconds integer,
   add column booked_day date,
   -- ElevenLabs' id of every call a token was given for. The ids, never the tokens: the finish counts all of them.
@@ -15,19 +15,22 @@ alter table public.talk_sessions
   add constraint talk_sessions_call_complete_check
     check (num_nulls(reserved_seconds, booked_day, conversation_ids) in (0, 3));
 
--- Notes one more call of a talk that is not finished, in one statement, so that two requests cannot lose an id.
--- False when the talk is finished or has had three: the token of that call must then not be given out.
-create function public.add_talk_conversation(p_session uuid, p_conversation text) returns boolean
+-- Notes one more call of a talk that is not finished, with the seconds reserved for it, in one statement, so that two
+-- requests cannot lose either. False when the talk is finished or was booked on another day: the token of that call
+-- must then not be given out.
+create function public.add_talk_conversation(p_session uuid, p_conversation text, p_seconds integer, p_day date)
+returns boolean
 language plpgsql set search_path = ''
 as $$
 begin
-  update public.talk_sessions set conversation_ids = conversation_ids || to_jsonb(p_conversation)
-   where id = p_session and duration_seconds is null and jsonb_array_length(conversation_ids) < 3;
+  update public.talk_sessions
+     set conversation_ids = conversation_ids || to_jsonb(p_conversation), reserved_seconds = reserved_seconds + p_seconds
+   where id = p_session and duration_seconds is null and booked_day = p_day;
   return found;
 end $$;
 
-revoke execute on function public.add_talk_conversation(uuid, text) from public, anon, authenticated;
-grant execute on function public.add_talk_conversation(uuid, text) to service_role;
+revoke execute on function public.add_talk_conversation(uuid, text, integer, date) from public, anon, authenticated;
+grant execute on function public.add_talk_conversation(uuid, text, integer, date) to service_role;
 
 -- Notes the length of one call of a talk, and with p_deleted takes its id off what is still to delete at ElevenLabs.
 create function public.note_talk_call(p_session uuid, p_conversation text, p_seconds integer, p_deleted boolean)

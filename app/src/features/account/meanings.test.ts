@@ -21,6 +21,11 @@ test.each([
     ["commander-in-chief", "to lead", "graceful", "(coll.) handsome"],
   ],
   [["path (CL:條|条[tiao2],股[gu3])", "CL:個|个[ge4]"], ["path"]],
+  // What a note leaves behind at either end.
+  [
+    ["[jiu3] long", "liquor (CL:瓶[ping2]) "],
+    ["long", "liquor"],
+  ],
   [["abbr. for 入聲|入声[ru4 sheng1]"], ["abbr. for 入声"]],
   [["Taiwan pr. [bu4fen4]", "part"], ["part"]],
   [["coll. pr. [zuo2 liao5]", "seasoning"], ["seasoning"]],

@@ -212,7 +212,7 @@ def test_a_token_refused_gives_the_seconds_back(
 def test_a_talk_that_cannot_be_stored_gives_the_seconds_back(
     api: TestClient, app: FastAPI, address: str, user: UUID, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    def fail(*args: object, **row: object) -> bool:
+    def fail(*args: object, **row: object) -> None:
         raise httpx2.ConnectError("down")
 
     monkeypatch.setattr(app.state.supabase, "insert", fail)
@@ -246,13 +246,13 @@ def test_a_call_gets_what_is_left_of_the_day(app: FastAPI, api: TestClient, addr
     assert start(api, uuid4()).json()["maxSeconds"] == 30
 
 
-def test_the_same_start_again_gets_a_new_token_for_the_same_seconds(api: TestClient, address: str, user: UUID) -> None:
+def test_the_same_start_again_reserves_the_seconds_of_its_token(api: TestClient, address: str, user: UUID) -> None:
     session = uuid4()
     start(api, session)
     again = start(api, session).json()
     assert (again["connection"]["conversationToken"], again["maxSeconds"]) == ("tok_2", 300)
-    assert used(address, user) == 300
-    assert rows(address, session)[0][2] == ["conv_1", "conv_2"]
+    assert used(address, user) == 600
+    assert rows(address, session)[0][:3] == (600, None, ["conv_1", "conv_2"])
 
 
 @pytest.mark.parametrize("status", ["initiated", "in-progress", "done"])
@@ -280,14 +280,46 @@ def test_no_new_token_for_a_finished_talk_another_request_or_another_learner(
     assert voice.issued == ["conv_1"]
 
 
-def test_a_talk_takes_three_calls(api: TestClient) -> None:
+def test_no_token_without_seconds_left_for_it(api: TestClient, voice: Voice, address: str, user: UUID) -> None:
     session = uuid4()
-    for _ in range(3):
-        assert start(api, session).status_code == 200
-    assert code(start(api, session)) == (409, "conflict")
+    start(api, session)
+    start(api, session)
+    assert code(start(api, session)) == (429, "cap_reached")
+    assert voice.issued == ["conv_1", "conv_2"] and used(address, user) == 600
+    # Finishing gives back what all of them did not use.
+    voice.held["conv_2"] = ("done", 50)
+    assert finish(api, session).status_code == 200
+    assert used(address, user) == 50
 
 
-def test_two_starts_at_once_reserve_once(
+def test_talks_never_finished_hold_no_more_than_is_booked(api: TestClient, voice: Voice) -> None:
+    sessions = [uuid4(), uuid4()]
+    answers = [start(api, session) for session in sessions for _ in range(3)]
+    granted = [each.json()["maxSeconds"] for each in answers if each.status_code == 200]
+    assert sum(granted) == 600 and len(voice.issued) == 2
+
+
+@pytest.mark.parametrize("committed", [True, False])
+def test_a_further_token_whose_note_fails_gives_back_only_what_was_not_stored(
+    api: TestClient, app: FastAPI, address: str, user: UUID, monkeypatch: pytest.MonkeyPatch, committed: bool
+) -> None:
+    session = uuid4()
+    start(api, session)
+    rpc = app.state.supabase.rpc
+
+    def lost(function: str, **args: object) -> Any:
+        if function != "add_talk_conversation":
+            return rpc(function, **args)
+        if committed:
+            rpc(function, **args)
+        raise httpx2.ReadTimeout("lost")
+
+    monkeypatch.setattr(app.state.supabase, "rpc", lost)
+    assert code(start(api, session)) == (500, "internal")
+    assert used(address, user) == (600 if committed else 300)
+
+
+def test_two_starts_at_once_reserve_one_for_each_token(
     api: TestClient, address: str, voice: Voice, user: UUID, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     session, together = uuid4(), threading.Barrier(2)
@@ -303,7 +335,7 @@ def test_two_starts_at_once_reserve_once(
     with ThreadPoolExecutor(2) as pool:
         answers = list(pool.map(lambda _: start(api, session).status_code, range(2)))
     assert answers == [200, 200]
-    assert used(address, user) == 300
+    assert used(address, user) == 600
     # Every token given out is counted.
     stored = rows(address, session)[0][2]
     assert len(stored) == 2 and set(stored) <= set(voice.issued)
@@ -407,7 +439,13 @@ def test_a_call_added_while_counting_is_not_lost(
     update = app.state.supabase.update
 
     def late(table: str, values: dict[str, object], **params: str) -> Any:
-        app.state.supabase.rpc("add_talk_conversation", p_session=str(session), p_conversation="conv_9")
+        app.state.supabase.rpc(
+            "add_talk_conversation",
+            p_session=str(session),
+            p_conversation="conv_9",
+            p_seconds=0,
+            p_day=today().isoformat(),
+        )
         return update(table, values, **params)
 
     monkeypatch.setattr(app.state.supabase, "update", late)
@@ -520,9 +558,8 @@ def test_seconds_beyond_the_reservation_are_booked_past_the_cap(
 ) -> None:
     sessions = [uuid4(), uuid4()]
     for session in sessions:
-        for _ in range(3):
-            assert start(api, session).status_code == 200
-    voice.held = {f"conv_{number}": ("done", 300) for number in range(1, 7)}
+        assert start(api, session).status_code == 200
+    voice.held = {f"conv_{number}": ("done", 900) for number in (1, 2)}
     for session in sessions:
         assert finish(api, session).status_code == 200
     assert used(address, user) == 1800
@@ -548,12 +585,12 @@ def test_a_named_call_not_listed_yet_is_waited_for_a_day(
     named = {"conversationId": "conv_2", "turns": turns(0)}
     address_of = f"/talk/sessions/{session}/finish"
     assert code(api.post(address_of, json=named)) == (503, "provider_unavailable")
-    assert used(address, user) == 300 and rows(address, session)[0][1] is None
+    assert used(address, user) == 600 and rows(address, session)[0][1] is None
     # A day on it is taken never to be listed: the talk is kept and nothing comes back.
     age(address, session)
     assert api.post(address_of, json=named).status_code == 200
-    assert used(address, user) == 300
-    assert rows(address, session)[0][1] == 300 and rows(address, session)[0][3] is not None
+    assert used(address, user) == 600
+    assert rows(address, session)[0][1] == 600 and rows(address, session)[0][3] is not None
 
 
 def test_a_late_finish_of_a_call_no_longer_listed_keeps_the_transcript(
@@ -655,8 +692,8 @@ def test_a_talk_stored_with_its_answer_lost_keeps_its_seconds(
 ) -> None:
     insert = app.state.supabase.insert
 
-    def lost(table: str, **row: object) -> bool:
-        insert(table, **row)
+    def lost(table: str, rows: list[dict[str, Any]], on_conflict: str) -> None:
+        insert(table, rows, on_conflict)
         raise httpx2.ReadTimeout("lost")
 
     monkeypatch.setattr(app.state.supabase, "insert", lost)
@@ -672,7 +709,7 @@ def test_seconds_stay_booked_when_it_cannot_be_known_whether_the_talk_was_stored
     def unreadable(table: str, **params: str) -> Any:
         raise httpx2.ConnectError("down")
 
-    def fail(table: str, **row: object) -> bool:
+    def fail(*args: object, **row: object) -> None:
         monkeypatch.setattr(app.state.supabase, "select", unreadable)
         raise httpx2.ConnectError("down")
 
@@ -691,26 +728,104 @@ def test_a_nul_character_is_taken_out(api: TestClient, address: str) -> None:
     assert rows(address, session)[0][3][0]["zh"] == "ab"
 
 
-def test_a_cap_taken_by_the_same_start_is_no_refusal(
-    api: TestClient, app: FastAPI, address: str, user: UUID, monkeypatch: pytest.MonkeyPatch
-) -> None:
-    session = uuid4()
-    select = app.state.supabase.select
-    ran: list[int] = []
-
-    def meanwhile(table: str, **params: str) -> Any:
-        # The same start runs whole, taking all that is left, between this one finding no talk and reading the cap.
-        if table == "ai_usage" and not ran:
-            ran.append(1)
-            assert start(api, session).status_code == 200
-        return select(table, **params)
-
-    install(app, address, Voice(), user, day=300)
-    monkeypatch.setattr(app.state.supabase, "select", meanwhile)
-    assert start(api, session).status_code == 200
-    assert used(address, user) == 300
-
-
 def test_an_update_needs_a_filter(address: str) -> None:
     with pytest.raises(ValueError):
         Supabase(URL, KEY, data_api(address)).update("talk_sessions", {"turns": []})
+
+
+def test_a_call_not_listed_yet_is_still_deleted_later(api: TestClient, address: str, voice: Voice) -> None:
+    session = uuid4()
+    start(api, session)
+    start(api, session)
+    voice.held["conv_1"] = ("failed", 0)
+    assert finish(api, session, spoken=0).status_code == 200
+    # conv_2 was in use and is not listed yet: its id is kept, and it is deleted once it is.
+    assert left(address, session)[0] == ["conv_2"]
+    voice.held["conv_2"] = ("done", 40)
+    assert finish(api, session).status_code == 200
+    assert left(address, session)[0] == [] and voice.held == {}
+
+
+def test_a_call_never_listed_is_forgotten_after_a_day(api: TestClient, address: str) -> None:
+    session = uuid4()
+    start(api, session)
+    finish(api, session, spoken=0)
+    assert left(address, session)[0] == ["conv_1"]
+    age(address, session)
+    finish(api, session)
+    assert left(address, session)[0] == []
+
+
+def test_a_finish_and_the_tidying_of_one_talk_at_once_lose_no_length(
+    api: TestClient, app: FastAPI, address: str, voice: Voice, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    session = uuid4()
+    start(api, session)
+    voice.held["conv_1"] = ("done", 10)
+    update = app.state.supabase.update
+
+    def late(table: str, values: dict[str, object], **params: str) -> Any:
+        app.state.supabase.rpc(
+            "note_talk_call", p_session=str(session), p_conversation="conv_1", p_seconds=40, p_deleted=False
+        )
+        return update(table, values, **params)
+
+    monkeypatch.setattr(app.state.supabase, "update", late)
+    assert code(finish(api, session)) == (503, "provider_unavailable")
+    assert rows(address, session)[0][1] is None
+
+
+def test_the_tidying_touches_only_this_learners_talks(
+    app: FastAPI, api: TestClient, address: str, voice: Voice, user: UUID
+) -> None:
+    other = learner(address, 3)
+    install(app, address, voice, other)
+    theirs = uuid4()
+    start(api, theirs)
+    voice.held["conv_1"] = ("done", 30)
+    age(address, theirs)
+    install(app, address, voice, user)
+    start(api, uuid4())
+    assert voice.deleted == [] and left(address, theirs)[0] == ["conv_1"]
+
+
+def test_the_tidying_leaves_an_unfinished_talk_of_today(api: TestClient, address: str, voice: Voice) -> None:
+    earlier = uuid4()
+    start(api, earlier)
+    voice.held["conv_1"] = ("done", 30)
+    start(api, uuid4())
+    assert voice.deleted == [] and left(address, earlier) == (["conv_1"], {})
+
+
+def test_deleting_an_account_leaves_other_learners_copies(
+    app: FastAPI, api: TestClient, address: str, voice: Voice, user: UUID, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    other = learner(address, 3)
+    install(app, address, voice, other)
+    start(api, uuid4())
+    install(app, address, voice, user)
+    start(api, uuid4())
+    monkeypatch.setattr(app.state.supabase, "delete_user", lambda user: None)
+    assert api.delete("/account").status_code == 204
+    assert voice.deleted == ["conv_2"]
+
+
+@pytest.mark.parametrize("silent", [True, False])
+def test_deleting_an_account_goes_on_after_an_error_and_stops_at_no_answer(
+    app: FastAPI, api: TestClient, voice: Voice, monkeypatch: pytest.MonkeyPatch, silent: bool
+) -> None:
+    session = uuid4()
+    start(api, session)
+    start(api, session)
+    asked: list[str] = []
+
+    def failing(request: httpx2.Request) -> httpx2.Response:
+        asked.append(request.url.path)
+        if silent:
+            raise httpx2.ReadTimeout("late")
+        return httpx2.Response(500)
+
+    app.state.elevenlabs = ElevenLabs("el-key", "agent_1", httpx2.MockTransport(failing))
+    monkeypatch.setattr(app.state.supabase, "delete_user", lambda user: None)
+    assert api.delete("/account").status_code == 204
+    assert len(asked) == (1 if silent else 2)

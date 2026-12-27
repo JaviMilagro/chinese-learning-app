@@ -80,7 +80,7 @@ constraint on writing_submissions "writing_submissions_pkey" | PRIMARY KEY (test
 constraint on writing_submissions "writing_submissions_test_result_id_fkey" | FOREIGN KEY (test_result_id) REFERENCES public.test_results(id) ON DELETE CASCADE
 constraint on writing_submissions "writing_submissions_user_id_fkey" | FOREIGN KEY (user_id) REFERENCES auth.users(id) ON DELETE CASCADE
 function access_report() | definer, search_path="", body d30f3ded9c777c3d4c76297fb78054b5
-function add_talk_conversation(p_session uuid, p_conversation text) | invoker, search_path="", body b19dbf7dd379ed7a75b81808a6f2786a
+function add_talk_conversation(p_session uuid, p_conversation text, p_seconds integer, p_day date) | invoker, search_path="", body e73b59abc43379f2dc681ee6d6c46897
 function book_talk_overrun(p_user uuid, p_units integer, p_day date) | invoker, search_path="", body 04cf880fd70a8daeb05f6e083595829a
 function complete_onboarding(p_level smallint) | definer, search_path="", body 643c0d1e6e3631ad8ea9f99e60a7593d
 function content_max_level() | invoker, search_path="", body 85c236dc79192fa338473cd75efc0e62
