@@ -1025,3 +1025,14 @@ def test_a_quiz_still_says_its_marks() -> None:
     heard = audio("男：你喝茶还是喝咖啡？") | {"path": "r11/vs_10_21.mp4", "playCount": 1}
     I._audio(check, heard, 2, "quick_quiz")
     assert any("does not say 男：" in e for e in check.errors), check.errors
+
+
+@pytest.mark.parametrize(
+    ("clip", "faults"),
+    [("女：你好。男：你好！", 0), ("你好。 / 你好！, 3 s", 0), ("女：你好。男：再见！", 1)],
+)
+def test_a_two_voice_clip_is_told_by_its_lines_or_its_script(clip: str, faults: int) -> None:
+    checker = C.Checker(C.ROOT / "assets", C.word_lists())
+    checker.recorded["exams/a.mp4"] = {clip}
+    I._says_it(checker, "exams/a.mp4", "女：你好。男：你好！")
+    assert len(checker.errors) == faults

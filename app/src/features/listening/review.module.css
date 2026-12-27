@@ -44,9 +44,7 @@ section.card {
   color: var(--accent-text);
 }
 
-/* Its buttons come to rest above the docked ones. */
 .tools {
-  composes: clears from "../../ui/Dock.module.css";
   display: flex;
   flex-wrap: wrap;
   justify-content: space-between;
@@ -88,7 +86,6 @@ section.card {
 .replay {
   composes: iconButton from "../../ui/shared.module.css";
   composes: pressable from "../../ui/shared.module.css";
-  composes: clears from "../../ui/Dock.module.css";
 }
 
 button.replay {
