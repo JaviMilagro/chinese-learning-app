@@ -201,10 +201,7 @@ export function Results({
     quiz,
     atLevel.map((retest) => retest.itemId),
   );
-  const again =
-    listed === undefined
-      ? []
-      : waiting(atLevel, listed === "failed" ? quiz : listed);
+  const again = typeof listed === "object" ? waiting(atLevel, listed.file) : [];
   const { exam, label } = byId(level);
   const score = percent(correct, total);
   const mark = passMark(score, exam);

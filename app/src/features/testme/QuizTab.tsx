@@ -146,14 +146,13 @@ function Earlier({ level, quiz }: { level: number; quiz: QuizFile }) {
   const retests = useRetest();
   const last = useLatestResult("quiz", level);
   const atLevel = (retests ?? []).filter((retest) => retest.level === level);
-  const file = useWithMocks(
+  const read = useWithMocks(
     quiz,
     atLevel.map((retest) => retest.itemId),
   );
   // Nothing is counted until the papers are read, so that the number does not
   // change under a tap. Papers that cannot be read add none.
-  const listed =
-    file === undefined ? [] : waiting(atLevel, file === "failed" ? quiz : file);
+  const listed = typeof read === "object" ? waiting(atLevel, read.file) : [];
   const label = byId(level).label;
   const score = last && percent(last.correctItems, last.totalItems);
   return (

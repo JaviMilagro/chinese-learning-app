@@ -34,8 +34,9 @@ test("the papers of a level and a length, by their names", () => {
 test("a paper is read by its name, and one the app lacks is undefined", async () => {
   const paper = { formId: "hsk3-full-1" } as MockForm;
   const files = {
-    "/x/hsk3-full-1.json": () => Promise.resolve(paper),
+    // Before it, a name that only begins the same.
     "/x/hsk3-full-10.json": () => Promise.reject(new Error("not this one")),
+    "/x/hsk3-full-1.json": () => Promise.resolve(paper),
   };
   expect(await loadForm("hsk3-full-1", files)).toBe(paper);
   expect(await loadForm("hsk3-full-2", files)).toBeUndefined();
