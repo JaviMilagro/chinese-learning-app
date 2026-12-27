@@ -11,18 +11,20 @@ import psycopg
 import pytest
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
+from pydantic import ValidationError
 
 from app.auth import signed_in
+from app.routers.speaking import SpeakingAttempt
 from app.services import speaking_feedback
 from app.services.claude import ClaudeClient
+from app.services.content import read_data
 from app.services.supabase import Supabase
-from app.services.talk import read_data
 from app.settings import Settings
 from tests.claude import Claude
 from tests.conftest import KEY, URL
 from tests.test_caps import data_api, learner, today, usage
 
-SET = {
+SET: dict[str, Any] = {
     "setId": "hsk3-9",
     "level": 3,
     "repeat": [
@@ -156,7 +158,7 @@ def test_a_part_with_nothing_said_says_so_and_one_left_short_is_not_done(api: Te
     # Words with no Chinese in them are nothing said.
     response = attempt(api, {"hsk3-9/S1/1": "我喜欢喝茶", "hsk3-9/S2/1": "um okay"})
     assert checks(response) == [
-        (1, "partly", "You repeated the sentences."),
+        (1, "partly", "Some items were left out."),
         (2, "not_yet", "You said nothing in this part."),
         (3, "not_yet", "You said nothing in this part."),
     ]
@@ -194,6 +196,129 @@ def test_the_learners_name_is_not_sent_and_comes_back(
     assert sent(claude)[-1]["unsure"] == ["NameA"]
     assert "NameA" in claude.sent[0]["system"]
     assert response.json()["takeaway"] == "Well done, 王小明 (王小明)."
+
+
+def named(address: str, user: UUID, name: str) -> None:
+    with psycopg.connect(address, autocommit=True) as db:
+        db.execute("set role migrator")
+        db.execute("update public.profiles set display_name=%s where id=%s", (name, user))
+
+
+def one_answer(text: str, *uncertain: str) -> list[dict[str, Any]]:
+    return [{"itemId": "hsk3-9/S3/1", "text": text, "uncertain": list(uncertain)}]
+
+
+AGAIN = [
+    {"word": word, "pinyin": pinyin, "reasonTag": reason, "note": ""}
+    for word, pinyin, reason in [
+        ("喝茶", "hē chá", "used_help"),
+        ("公园", "gōngyuán", "hesitated"),
+        ("周末", "zhōumò", "asr_uncertain"),
+    ]
+]
+
+
+@pytest.mark.parametrize("uncertain, kept", [(["周末"], ["周末"]), ([], [])])
+def test_a_word_is_said_again_only_for_being_misheard(
+    api: TestClient, claude: Claude, uncertain: list[str], kept: list[str]
+) -> None:
+    claude.reply = json.dumps({**DRAFT, "practicePhrases": AGAIN})
+    response = attempt(api, answers=one_answer("我周末在家", *uncertain))
+    assert [each["word"] for each in response.json()["practicePhrases"]] == kept
+    system = claude.sent[0]["system"]
+    assert "used_help" not in system and "hesitated" not in system
+    assert "conversation" not in system
+
+
+@pytest.mark.parametrize(
+    "name, text, unsure, sent_on",
+    [
+        # A part of the name, a piece across its edge, and words never said.
+        ("王小明", "我叫王小明", ["小明", "叫王小", "没说过", "  "], []),
+        ("王小明", "我叫王小明", ["叫王小明"], ["叫NameA"]),
+        ("Amy", "我叫Amy", ["am", "my"], []),
+        ("Javi Example", "我叫JaviExample", ["Exam"], []),
+        # Punctuation is no part of a word.
+        ("王小明", "我喜欢，喝茶", ["欢喝"], ["欢喝"]),
+    ],
+)
+def test_only_unsure_words_of_the_text_as_sent_go_to_the_model(
+    api: TestClient,
+    claude: Claude,
+    address: str,
+    user: UUID,
+    name: str,
+    text: str,
+    unsure: list[str],
+    sent_on: list[str],
+) -> None:
+    named(address, user, name)
+    claude.reply = json.dumps({**DRAFT, "practicePhrases": AGAIN})
+    response = attempt(api, answers=one_answer(text, *unsure))
+    assert sent(claude)[-1]["unsure"] == sent_on
+    assert sent(claude)[-1]["asrLowConfidence"] is bool(sent_on)
+    assert bool(response.json()["practicePhrases"]) is bool(sent_on)
+
+
+def test_an_unsure_word_may_be_the_whole_answer(api: TestClient, claude: Claude) -> None:
+    assert attempt(api, answers=one_answer("好" * 1000, "好" * 1000)).status_code == 200
+    assert sent(claude)[-1]["unsure"] == ["好" * 1000]
+
+
+def test_the_name_in_a_sentence_of_the_set_is_hidden_too(
+    api: TestClient, claude: Claude, address: str, user: UUID, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    named(address, user, "王小明")
+    monkeypatch.setitem(SET["repeat"][0], "hanzi", "王小明喜欢喝茶。")
+    assert attempt(api).status_code == 200
+    assert sent(claude)[0]["zh"] == "NameA喜欢喝茶。"
+    assert "王小明" not in claude.sent[0]["messages"][0]["content"]
+
+
+def test_a_correction_and_a_part_note_get_the_name_back(
+    api: TestClient, claude: Claude, address: str, user: UUID
+) -> None:
+    named(address, user, "王小明")
+    fix = {**FIX, "wrongZh": "我是NameA", "wrongPy": "wǒ shì NameA", "rightZh": "我叫NameA", "rightPy": "wǒ jiào NameA"}
+    part3 = {"state": "done", "note": "You said who NameA is."}
+    claude.reply = json.dumps({**DRAFT, "fixes": [fix], "part3": part3})
+    body = attempt(api, answers=one_answer("我是王小明")).json()
+    assert [each["wrongZh"] for each in body["fixes"]] == ["我是王小明"]
+    assert body["partChecks"][2]["note"] == "You said who 王小明 is."
+
+
+def test_a_sentence_of_the_set_is_not_corrected(api: TestClient, claude: Claude) -> None:
+    claude.reply = json.dumps({**DRAFT, "fixes": [{**FIX, "wrongZh": "我喜欢喝茶。"}]})
+    assert attempt(api).json()["fixes"] == []
+
+
+def test_a_part_note_is_checked_like_any_other(api: TestClient, claude: Claude) -> None:
+    claude.reply = json.dumps({**DRAFT, "part3": {"state": "done", "note": "Say ni3 hao3."}})
+    assert checks(attempt(api))[2] == (3, "done", "")
+
+
+ANSWER: dict[str, Any] = {"itemId": "a", "text": "好", "uncertain": []}
+ATTEMPT: dict[str, Any] = {"level": 3, "setId": "hsk3-9", "answers": [ANSWER]}
+
+
+@pytest.mark.parametrize(
+    "within, beyond",
+    [
+        ({"level": 1}, {"level": 0}),
+        ({"level": 7}, {"level": 8}),
+        ({"setId": "hsk3-1"}, {"setId": "hsk4-1"}),
+        ({"answers": [ANSWER] * 50}, {"answers": [ANSWER] * 51}),
+        ({"answers": [{**ANSWER, "itemId": "a" * 60}]}, {"answers": [{**ANSWER, "itemId": "a" * 61}]}),
+        ({"answers": [{**ANSWER, "text": "好" * 1000}]}, {"answers": [{**ANSWER, "text": "好" * 1001}]}),
+        ({"answers": [{**ANSWER, "uncertain": ["好"] * 100}]}, {"answers": [{**ANSWER, "uncertain": ["好"] * 101}]}),
+        ({"answers": [{**ANSWER, "uncertain": ["好" * 1000]}]}, {"answers": [{**ANSWER, "uncertain": ["好" * 1001]}]}),
+        ({"answers": [{**ANSWER, "uncertain": ["好"]}]}, {"answers": [{**ANSWER, "uncertain": ["好\0"]}]}),
+    ],
+)
+def test_the_bounds_of_an_attempt(within: dict[str, Any], beyond: dict[str, Any]) -> None:
+    SpeakingAttempt.model_validate({**ATTEMPT, **within})
+    with pytest.raises(ValidationError):
+        SpeakingAttempt.model_validate({**ATTEMPT, **beyond})
 
 
 def test_the_day_has_its_feedbacks(api: TestClient, claude: Claude, address: str, user: UUID) -> None:
@@ -249,6 +374,7 @@ def test_nothing_said_is_logged(api: TestClient, caplog: pytest.LogCaptureFixtur
         ({"level": 2}, 422, "invalid"),
         ({"setId": "hsk3-8"}, 404, "not_found"),
         ({"setId": "../talk/hsk3"}, 422, "invalid"),
+        ({"setId": "hsk4-1"}, 422, "invalid"),
         ({"answers": [{"itemId": "hsk3-9/S1/9", "text": "好"}]}, 422, "invalid"),
         ({"answers": [{"itemId": "hsk3-9/S1/1", "text": "好"}] * 2}, 422, "invalid"),
         ({"answers": [{"itemId": "hsk3-9/S1/1", "text": "好" * 1001}]}, 422, "invalid"),

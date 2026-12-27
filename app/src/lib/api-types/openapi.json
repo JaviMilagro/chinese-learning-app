@@ -608,7 +608,7 @@
             "type": "integer"
           },
           "setId": {
-            "pattern": "^hsk[3-6]-[1-9][0-9]{0,3}$",
+            "pattern": "^hsk3-[1-9][0-9]{0,3}$",
             "title": "Setid",
             "type": "string"
           }
@@ -696,7 +696,7 @@
           "uncertain": {
             "default": [],
             "items": {
-              "maxLength": 100,
+              "maxLength": 1000,
               "type": "string"
             },
             "maxItems": 100,
