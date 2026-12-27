@@ -222,17 +222,27 @@ test("each change is listed, and only its Chinese is read as Chinese", async () 
   ).toEqual(["的"]);
 });
 
-test("a word list that cannot be fetched offers no button", async () => {
+test("a word whose list cannot be fetched has no button, the rest have", async () => {
+  const found = words.findWord;
   const lookup = vi
     .spyOn(words, "findWord")
-    .mockRejectedValue(new Error("offline"));
-  await open([[1, "我参加比赛。", feedback()]]);
-  await screen.findByText("Words to learn");
-  await vi.waitFor(() => {
-    expect(lookup).toHaveBeenCalled();
-  });
-  await act(() => new Promise((resolve) => requestAnimationFrame(resolve)));
-  expect(screen.queryByRole("button", { name: /Save to/ })).toBeNull();
+    .mockImplementation((id, level) =>
+      level === 3 ? Promise.reject(new Error("offline")) : found(id, level),
+    );
+  await open([
+    [
+      1,
+      "我参加比赛。",
+      feedback({
+        suggestedVocab: [
+          { word: "爱", pinyin: "ài", level: 1, meanings: ["to love"] },
+          { word: "该", pinyin: "gāi", level: 3, meanings: ["should"] },
+        ],
+      }),
+    ],
+  ]);
+  await screen.findByRole("button", { name: "Save to Vocabulary: 爱" });
+  expect(screen.getAllByRole("button", { name: /Save to/ })).toHaveLength(1);
   lookup.mockRestore();
 });
 
