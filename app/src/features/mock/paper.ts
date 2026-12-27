@@ -18,7 +18,7 @@ interface ListenStep {
 export interface Paper {
   form: MockForm;
   steps: ListenStep[];
-  // In exam order. A page is the items that share a bank or a passage.
+  // In exam order. A page is one item, or the items on one passage.
   sections: { id: Work; minutes: number; pages: TestItem[][] }[];
   // Minutes of rest after Listening to copy answers to the sheet; 0 in a mini.
   transferMin: number;
@@ -43,10 +43,21 @@ function listening(form: MockForm, item: TestItem): ListenStep {
   };
 }
 
+// The items answered by a letter of a bank that several of them share.
+export const isMatching = ({ type }: TestItem) =>
+  type === "read_pic_match" ||
+  type === "read_reply_match" ||
+  type === "read_word_bank";
+
+// A matching item has a page to itself; the questions on one text share one.
 const pages = (items: TestItem[]) =>
   items.reduce<TestItem[][]>((all, item) => {
     const last = all.at(-1);
-    if (item.stimulusId && last?.[0]?.stimulusId === item.stimulusId)
+    if (
+      !isMatching(item) &&
+      item.stimulusId &&
+      last?.[0]?.stimulusId === item.stimulusId
+    )
       last.push(item);
     else all.push([item]);
     return all;

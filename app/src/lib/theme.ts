@@ -279,3 +279,28 @@ export function resultTone(
   const passed = passes(exam, total);
   return passed === null ? unmarked : verdictTone(passed);
 }
+
+// ui/NeuralOrb, for each thing it can be doing: the hues of its sparks (from the
+// first, over so many degrees) and their saturation, and its lines and glow.
+export const orbTones = {
+  idle: { hue: [205, 65], sat: 85, edge: "128,116,224", glow: "164,148,255" },
+  agent: { hue: [205, 68], sat: 85, edge: "130,115,226", glow: "164,142,255" },
+  user: { hue: [168, 38], sat: 82, edge: "31,158,128", glow: "31,158,128" },
+  recording: { hue: [348, 18], sat: 82, edge: "196,52,64", glow: "220,76,88" },
+  thinking: {
+    hue: [245, 25],
+    sat: 80,
+    edge: "130,115,226",
+    glow: "130,170,255",
+  },
+  muted: { hue: [235, 0], sat: 18, edge: "140,136,162", glow: "145,140,170" },
+  sleeping: {
+    hue: [240, 0],
+    sat: 14,
+    edge: "145,140,168",
+    glow: "165,160,188",
+  },
+  offline: { hue: [32, 14], sat: 85, edge: "180,140,95", glow: "235,165,65" },
+} as const;
+
+export type OrbMode = keyof typeof orbTones;
