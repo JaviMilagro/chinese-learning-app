@@ -13,6 +13,8 @@ const address = `http://localhost:${port}`;
 
 // Where e2e/built.ts keeps the build of this run. The workers inherit it.
 process.env.E2E_BUILD ??= join(tmpdir(), `app-build-${String(process.pid)}`);
+// The mock's made-up papers, in the server below and in e2e/built.ts.
+process.env.EXAMS_DIR = "e2e/exams";
 
 export default defineConfig({
   globalTeardown: "./e2e/built.ts",
