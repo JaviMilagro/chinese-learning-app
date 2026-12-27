@@ -261,7 +261,7 @@ For Reading shared passages (`kind: "reading_passage"`), `passage` holds `{ hanz
 - **Gap:** a sentence with a gap (`write_char_pinyin`, `read_word_bank`, `read_connector_gap`, `read_gap_choice`) has exactly one, written `____` (four underscores). The answer is printed nowhere else in the sentence.
 - **`showPinyin` enum:** `"all"` (HSK 1–2 text items), `"gap_only"` (HSK 3 W1), `"none"` (all picture-only items, HSK 3 L/R/W2, HSK 4–9).
 - **`audio` (optional):** an item's own recording, shaped like a stimulus's `audio`: its dialogue in listening picture matching (`listen_pic_match`, over the shared picture bank), or its spoken question after the stimulus (`listen_text_choice`, §9.3). A `listen_text_choice` item has none when the stimulus recording holds the question (`问：…`). No other type has it.
-- **`review.transcriptPinyin`:** when the question shares the recording with the dialogue, it may leave out the question after `问：`.
+- **`review.transcriptPinyin`:** when the question shares the recording with the dialogue, it may leave out the question after `问：`. In a mock paper, an item with a spoken question of its own (its `audio` starts `问：`) spells both: the dialogue, then `Wèn: ` and the question. The app splits the line at `Wèn: ` and shows each part under its recording.
 - **`answer.strokeDataRef`:** the target character itself in `write_char_pinyin`, naming its strokes; `null` otherwise.
 - **`type`:** the keys of §3.2, `read_connector_gap` and the Quick Quiz types of §5.6. The types of the other workbook drills (§3.1) come with their rules.
 - **`options[].why` (quiz items only):** one English sentence on why this wrong option is wrong, with pinyin beside any Chinese, shown after answering. Every wrong option of a quiz item has one; a right option and a mock item have none.
@@ -273,7 +273,7 @@ For Reading shared passages (`kind: "reading_passage"`), `passage` holds `{ hanz
 
 ### 5.4 Review Routing Contract (T3)
 
-Per [`docs/fix-round-1.md`](fix-round-1.md) §3 and [`docs/srs.md`](srs.md), every missed item has one explicit destination — never a vague `"Send to Review"`. Nothing is sent by itself: the learner taps the item's button, after the answer or on the results, or `Save all missed items` on the results, which sends each to its own destination. Words and characters start as new spaced-repetition items in their section; Retest items are a plain list with no schedule:
+Per [`docs/fix-round-1.md`](fix-round-1.md) §3 and [`docs/srs.md`](srs.md), every missed item has one explicit destination — never a vague `"Send to Review"`. Nothing is sent by itself: the learner taps the item's button, after the answer or on the results, or `Save all missed items` on the results, which sends each to its own destination. After a mock that one button is `Save missed words`: it saves the words and characters, and an item whose place is the retest list has no button until the retest list takes the misses of mocks. Words and characters start as new spaced-repetition items in their section; Retest items are a plain list with no schedule:
 
 | Missed Item Kind | Button Label | Destination |
 | :--- | :--- | :--- |
@@ -358,7 +358,7 @@ Real exam scores use proprietary IRT scaling; Test Me therefore labels each mock
 - **Results Page Hierarchy (`TestMeMockResults.dc.html`):**
   1. **Top:** Score report card (`Estimated score`, total `/200` or `/300` or `/100 mean`, section scores `/100`, pass/benchmark/band line, level-unlock badge when passed).
   2. **Middle:** **Part breakdown** collapsed behind a 44 px disclosure button (`aria-expanded`, `aria-controls="parts-panel"`, plain-English part names such as `Listening · pictures`, `Dialogues & talks`, `Reading · word bank`, `Writing`) + **Writing feedback** entry card (`TestMeWritingFeedback.dc.html`, guarded by `hasWriting`; `TestMeWritingFeedback` is only reachable when `LAST_MOCK` has a Writing section and fails loudly otherwise).
-  3. **Bottom:** **Missed items** (revealing tone-marked pinyin, plain-English part labels, and English explanations; `grammarId` kept in data only) with destination-specific buttons (**`Save to Vocabulary`**, **`Add to Writing`**, or **`Add to Retest`**).
+  3. **Bottom:** **`Items missed · N`**, a button to the missed items' own screen: a heading for each section with its number of misses, and each miss one closed row (question number, part name, `Left blank` where it was, and the right answer) that opens to what was asked, the learner's answer, the explanation, and **`Save to Vocabulary`** or **`Add to Writing`** where the item has a card. `Save missed words` stands above the list. There is no `Add to Retest` after a mock (§5.4).
 
 ---
 
