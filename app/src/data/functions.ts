@@ -13,6 +13,7 @@ import {
 } from "./learner";
 import type { Write } from "./outbox";
 import {
+  type WaitingMock,
   askedOf,
   levelOfItem,
   toResultRow,
@@ -59,6 +60,18 @@ export function useExamSession() {
     [text],
   );
   return [session, saveExam] as const;
+}
+
+const saveTalkHelp = async (help: string) => {
+  const learner = await currentLearner();
+  await learner.setTalkHelp(help);
+};
+
+// The English help this learner picked for Talk To Me, kept on this device
+// alone, so that signing out wipes it. Undefined until read, null when none was
+// picked.
+export function useTalkHelp() {
+  return [useView().talkHelp, saveTalkHelp] as const;
 }
 
 // One entry for each key, the last one given: a write must not name the same
@@ -220,6 +233,16 @@ export function useMockResult(
   return results.find((r) => r.mode === "mock" && r.id === id) ?? null;
 }
 
+// The mock with this id that the server refused for good, until the learner has
+// dismissed the report of it.
+export function useRefusedMock(id: string): MockRequest | undefined {
+  const { refused } = useView();
+  return refused
+    .filter(({ fn }) => fn === "submit_mock")
+    .map(({ args }) => args.p_request as MockRequest)
+    .find((request) => request.id === id);
+}
+
 // Asks for the marking. It is not queued: it resolves once the marked row is
 // stored, and rejects with an ApiError.
 export async function markMock(id: string): Promise<void> {
@@ -251,6 +274,13 @@ export function useWritingSubmissions(resultId: string) {
         })),
     [submissions, resultId],
   );
+}
+
+// The newest mock of the level still to be sent: it is newer than every result
+// read (docs/contracts/app.md, A finished mock).
+export function useWaitingMock(level: number): WaitingMock | undefined {
+  const { waitingMocks } = useView();
+  return waitingMocks?.filter((mock) => mock.level === level).at(-1);
 }
 
 // The paper of the mocks sat at a level, of the newest 100 the device holds and

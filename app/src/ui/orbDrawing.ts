@@ -54,7 +54,8 @@ const TILT = 0.35;
 const PERSPECTIVE = 0.35;
 
 // The wash over the last picture leaves this part of it each tick while sparks
-// run, so that they leave a trail.
+// run, so that they leave a trail. What is painted stays on through later
+// washes, and so looks heavier than it was painted (see `strong`).
 const TRAIL = 0.6;
 // The light behind the ball: how far it reaches, in radii, how strong it is,
 // and how it rises and falls.
@@ -69,9 +70,10 @@ const BREATH = 0.12;
 const LINK_WIDTH = 0.85;
 const LINK_FAINT = 0.07;
 const LINK_NEAR = 0.08;
-// A spark: its width, its tail as a part of a link, how much its speed varies,
+// A spark: its width, how solid its head is, its tail as a part of a link, how much its speed varies,
 // and how many links it runs before it ends.
 const SPARK_WIDTH = 1.6;
+const SPARK_SOLID = 0.9;
 const TAIL = 0.3;
 const SPREAD = 0.4;
 const HOPS = 5;
@@ -152,6 +154,15 @@ export function orbOn(ctx: CanvasRenderingContext2D, size: number) {
   let sparks: Spark[] = [];
   let angle = 0;
   let time = 0;
+  // What the wash of this frame leaves of the last picture.
+  let left = 0;
+
+  // The drawing paints every tick; a frame stands for several, and paints so
+  // much stronger that what stands still looks as heavy as there.
+  const strong = (alpha: number) =>
+    left
+      ? (alpha * (1 - left)) / (1 - TRAIL + TRAIL * alpha - alpha * left)
+      : alpha;
 
   function spark(from: Dot, hops: number, mode: OrbMode) {
     const to = any(from.links);
@@ -187,8 +198,8 @@ export function orbOn(ctx: CanvasRenderingContext2D, size: number) {
   }
 
   function wash(mode: OrbMode, ticks: number) {
-    const trailing = ticks > 0 && MOTION[mode].rate > 0;
-    ctx.globalAlpha = trailing ? 1 - TRAIL ** ticks : 1;
+    left = ticks > 0 && MOTION[mode].rate > 0 ? TRAIL ** ticks : 0;
+    ctx.globalAlpha = 1 - left;
     ctx.fillStyle = colors.card;
     ctx.fillRect(0, 0, size, size);
     ctx.globalAlpha = 1;
@@ -202,7 +213,10 @@ export function orbOn(ctx: CanvasRenderingContext2D, size: number) {
       centre,
       radius * GLOW_REACH,
     );
-    light.addColorStop(0, `rgba(${glow},${String(GLOW + beat * GLOW_BEAT)})`);
+    light.addColorStop(
+      0,
+      `rgba(${glow},${String(strong(GLOW + beat * GLOW_BEAT))})`,
+    );
     // To clear white, as in the drawing.
     light.addColorStop(1, `${colors.card}00`);
     ctx.fillStyle = light;
@@ -216,7 +230,7 @@ export function orbOn(ctx: CanvasRenderingContext2D, size: number) {
         // Each link once.
         if (dots.indexOf(other) < i) continue;
         const near = (dot.at.z + other.at.z) / 2;
-        ctx.strokeStyle = `rgba(${orbTones[mode].edge},${String(LINK_FAINT + LINK_NEAR * (near + 1))})`;
+        ctx.strokeStyle = `rgba(${orbTones[mode].edge},${String(strong(LINK_FAINT + LINK_NEAR * (near + 1)))})`;
         ctx.beginPath();
         ctx.moveTo(dot.at.x, dot.at.y);
         ctx.lineTo(other.at.x, other.at.y);
@@ -242,7 +256,10 @@ export function orbOn(ctx: CanvasRenderingContext2D, size: number) {
       const trail = ctx.createLinearGradient(...tail, ...head);
       const colour = `${String(one.hue)},${String(sat)}%`;
       trail.addColorStop(0, `hsla(${colour},60%,0)`);
-      trail.addColorStop(1, `hsla(${colour},56%,0.9)`);
+      trail.addColorStop(
+        1,
+        `hsla(${colour},56%,${String(strong(SPARK_SOLID))})`,
+      );
       ctx.strokeStyle = trail;
       ctx.beginPath();
       ctx.moveTo(...tail);
@@ -264,7 +281,7 @@ export function orbOn(ctx: CanvasRenderingContext2D, size: number) {
       const solid = DOT_SOLID + DOT_SOLID_NEAR * (dot.at.z + 1) + dot.glow;
       const colour = hue[0] + DOT_HUE - dot.glow * DOT_HUE_LIT;
       const light = DOT_LIGHTNESS - dot.glow * DOT_LIGHTNESS_LIT;
-      ctx.fillStyle = `hsla(${String(colour)},${String(sat)}%,${String(light)}%,${String(Math.min(1, solid))})`;
+      ctx.fillStyle = `hsla(${String(colour)},${String(sat)}%,${String(light)}%,${String(strong(Math.min(1, solid)))})`;
       ctx.beginPath();
       ctx.arc(
         dot.at.x,

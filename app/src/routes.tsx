@@ -18,21 +18,18 @@ function section(
   base: string,
   load: () => Promise<RouteObject[]>,
 ): RouteObject {
+  // Screens that cannot be fetched are a crash: ui/ErrorScreen takes over.
   const Screens = lazy<ComponentType>(() =>
-    load().then(
-      (routes) => {
-        const inside: RouteObject[] = [
-          ...routes.map((route) => ({
-            ...route,
-            path: route.path?.slice(base.length) || "/",
-          })),
-          { path: "*", element: <Navigate to="/" replace /> },
-        ];
-        return { default: () => <Inside routes={inside} /> };
-      },
-      // Nothing to show: the app, told by the build, offers a reload.
-      () => ({ default: () => null }),
-    ),
+    load().then((routes) => {
+      const inside: RouteObject[] = [
+        ...routes.map((route) => ({
+          ...route,
+          path: route.path?.slice(base.length) || "/",
+        })),
+        { path: "*", element: <Navigate to="/" replace /> },
+      ];
+      return { default: () => <Inside routes={inside} /> };
+    }),
   );
   return {
     path: `${base}/*`,
@@ -69,12 +66,16 @@ const sections = [
     const feature = await import("./features/listening/routes");
     return feature.listeningRoutes;
   }),
+  section("/talk", async () => {
+    const feature = await import("./features/talk/routes");
+    return feature.talkRoutes;
+  }),
   section("/test", async () => {
     const feature = await import("./features/testme/routes");
-    const { mockRoutes } = await import("./features/mock/routes");
+    const { mockRoutes, MockTab } = await import("./features/mock/routes");
     const { ComingLater, SpeakingLater } = feature;
     return [
-      ...feature.testmeRoutes({ Mock: ComingLater, Speaking: SpeakingLater }),
+      ...feature.testmeRoutes({ Mock: MockTab, Speaking: SpeakingLater }),
       ...mockRoutes,
       // Until features/speaking brings its screens.
       {
