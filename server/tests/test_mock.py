@@ -245,6 +245,28 @@ def test_a_request_past_a_limit_is_refused(send: Send, answers: list[dict[str, A
     assert send(id=one, answers=answers).status_code == 422
 
 
+# The header's case does not matter: the check is in the type of the field.
+def test_a_nul_is_refused_and_no_row_is_left(send: Send, app: FastAPI, address: str, user: UUID) -> None:
+    body = {
+        "id": str(uuid4()),
+        "level": 3,
+        "length": "full",
+        "delivery": "paper",
+        "formId": "hsk3-full-1",
+        "answers": [{"itemId": "hsk3-full-1/W2/1", "answer": "a\u0000"}],
+    }
+    headers = {"Content-Type": "application/JSON"}
+    answer = TestClient(app).post("/mock/results", content=json.dumps(body), headers=headers)
+    assert answer.status_code == 422
+    assert query(address, "select count(*) from public.test_results where user_id = %s", user) == [(0,)]
+
+
+def test_a_body_nested_too_deep_is_refused(send: Send, app: FastAPI) -> None:
+    headers = {"Content-Type": "application/json"}
+    answer = TestClient(app).post("/mock/results", content="[" * 100_000, headers=headers)
+    assert answer.status_code == 422
+
+
 def test_half_a_surrogate_pair_is_refused(send: Send, app: FastAPI) -> None:
     body = json.dumps(
         {
