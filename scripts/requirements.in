@@ -3,6 +3,7 @@ mypy==2.5.0
 opencc-python-reimplemented==0.1.7
 pypinyin==0.56.0
 pytest==9.2.0
+pytest-xdist==3.8.0
 referencing==0.37.0
 ruff==0.17.8
 types-jsonschema==4.26.0.20261224
