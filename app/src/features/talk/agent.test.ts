@@ -141,13 +141,14 @@ test("a tip is passed on, and one that says nothing is not", async () => {
   ]);
 });
 
-test("asking for help is sent as the agent's prompt names it", async () => {
+// A call whose room is not open until the test says, and what is sent to it.
+async function inRoom() {
   const sendUserMessage = vi.fn();
-  let open = false;
+  const room = { open: false };
   sdk.startSession.mockResolvedValue({
     getId: () => "conv_1",
     sendUserMessage,
-    isOpen: () => open,
+    isOpen: () => room.open,
   });
   const on = reports();
   const call = await startCall(
@@ -159,9 +160,14 @@ test("asking for help is sent as the agent's prompt names it", async () => {
     },
     on,
   );
+  return { sendUserMessage, room, on, call };
+}
+
+test("asking for help is sent as the agent's prompt names it", async () => {
+  const { sendUserMessage, room, on, call } = await inRoom();
   expect(call.askHelp()).toBe(false);
   expect(sendUserMessage).not.toHaveBeenCalled();
-  open = true;
+  room.open = true;
   expect(call.askHelp()).toBe(true);
   expect(sendUserMessage.mock.calls).toEqual([["user_requested_help"]]);
   // Sent back as if the learner had said it, it is no turn of theirs.
@@ -255,22 +261,11 @@ test("help is no longer than fits the drawer, and its replies are Chinese", asyn
 });
 
 test("a taken starter is sent as the prompt names it, and is no turn", async () => {
-  const sendUserMessage = vi.fn();
-  sdk.startSession.mockResolvedValue({
-    getId: () => "conv_1",
-    sendUserMessage,
-  });
-  const on = reports();
-  const call = await startCall(
-    {
-      conversationToken: "token",
-      dynamicVariables: {},
-      firstMessage: "你好！",
-      speed: 1,
-    },
-    on,
-  );
-  call.askStarter("说说你的家人。");
+  const { sendUserMessage, room, on, call } = await inRoom();
+  expect(call.askStarter("说说你的家人。")).toBe(false);
+  expect(sendUserMessage).not.toHaveBeenCalled();
+  room.open = true;
+  expect(call.askStarter("说说你的家人。")).toBe(true);
   expect(sendUserMessage.mock.calls).toEqual([
     ["starter_picked: 说说你的家人。"],
   ]);

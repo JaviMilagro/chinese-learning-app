@@ -167,7 +167,9 @@ export async function startCall(
       return true;
     },
     askStarter: (question: string) => {
+      if (!call.isOpen()) return false;
       call.sendUserMessage(PICKED + question);
+      return true;
     },
     hangUp: () => call.endSession().catch(() => undefined),
   };
