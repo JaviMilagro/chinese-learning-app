@@ -100,13 +100,21 @@ function Character({
           if (tracing || skipped) leave();
           else go("trace");
         }}
-        label={`${tracing ? "TRACE" : "FROM MEMORY"} · ${byId(level).label}`}
+        // A level's name does not break: "HSK" and its number stay together.
+        label={`${tracing ? "TRACE" : "FROM MEMORY"} · ${byId(level).label.replace(" ", "\u00a0")}`}
         current={at + 1}
         total={total}
         trailing={
-          !tracing &&
-          anyRated && (
-            <button type="button" className={styles.finish} onClick={onFinish}>
+          !tracing && (
+            // Its room is kept before there is anything to sum up, so that the
+            // writing box does not move when it comes. Hidden so, it is out of
+            // the tab order and is not read.
+            <button
+              type="button"
+              className={styles.finish}
+              style={anyRated ? undefined : { visibility: "hidden" }}
+              onClick={onFinish}
+            >
               Finish
             </button>
           )

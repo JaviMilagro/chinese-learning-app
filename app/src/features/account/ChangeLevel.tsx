@@ -70,7 +70,8 @@ function subtitle(option: HskLevel, standing: Standing, highest: number) {
 }
 
 // The first level without lessons has its own row, which leads to its words.
-// Those above it are one line.
+// Those above it are one line: a learner with HSK 4 unlocked previews HSK 5
+// from Profile only.
 const ROWS = levels.slice(0, CONTENT_MAX_LEVEL + 1);
 const REST = find(CONTENT_MAX_LEVEL + 2);
 
