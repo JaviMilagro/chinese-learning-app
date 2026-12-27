@@ -21,6 +21,7 @@ MARK = re.compile(r"([男女问])：")
 # a shorter sentence (好的, 没关系) may come back without being the same question
 SENTENCE = 6
 END = re.compile(r"[。！？!?]|[男女]：")
+NUMERALS = set("一二三四五六七八九十百")
 # the types with nothing Chinese to hear or read, so nothing to give in pinyin afterwards
 NO_TRANSCRIPT = {"write_component", "write_photo_sentence"}
 
@@ -80,6 +81,39 @@ def _pictures(doc: Any) -> Iterator[tuple[str, list[Any]]]:
         yield item["itemId"], [item["prompt"]]
 
 
+def _token_lists(node: Any) -> Iterator[list[Any]]:
+    if isinstance(node, dict):
+        if node.get("tokensWithPinyin"):
+            yield node["tokensWithPinyin"]
+        for value in node.values():
+            yield from _token_lists(value)
+    elif isinstance(node, list):
+        for value in node:
+            yield from _token_lists(value)
+
+
+def _spacing(doc: Any) -> Iterator[str]:
+    """Pinyin is spaced as in the word cards: shí'èr and xuéshēngmen are one word each."""
+    for tokens in _token_lists(doc):
+        words = [t["hanzi"] for t in tokens]
+        for before, word in zip(["", *words], words, strict=False):
+            if word == "们":
+                yield f"{before}们 is one token"
+            number = before + word
+            if before and set(number) <= NUMERALS and set(number) & {"十", "百"}:
+                yield f"{number} is one number: one token"
+
+
+def _spares(doc: Any) -> str | None:
+    """A learner must not know which letter to leave out before reading."""
+    places = [
+        "".join(e["letter"] for e in s["bank"] if e["isSpare"]) for s in doc["stimuli"] if s["bank"]
+    ]
+    if len(places) > 1 and len(set(places)) == 1:
+        return f"every bank leaves {', '.join(places[0])} unused: move the spare in some of them"
+    return None
+
+
 def paper(doc: Any, sections: list[Any]) -> list[str]:
     """What is wrong with one paper; `sections` are those of exam-formats.json for its length."""
     errors: list[str] = []
@@ -109,6 +143,9 @@ def paper(doc: Any, sections: list[Any]) -> list[str]:
         if item["type"] not in NO_TRANSCRIPT and not review["transcriptPinyin"]:
             errors.append(f"{iid}: the results show the pinyin: review.transcriptPinyin")
     errors += _recordings(doc)
+    errors += sorted(set(_spacing(doc)))
+    if wrong := _spares(doc):
+        errors.append(wrong)
     for name, entries in _pictures(doc):
         alts = []
         for entry in entries:
@@ -161,10 +198,12 @@ def _sentences(doc: Any) -> Iterator[str]:
 
 
 def repeats(papers: dict[str, Any], quizzes: dict[str, Any]) -> list[str]:
-    """No sentence and no picture comes twice in a paper or in two, nor a quiz's sentence."""
+    """No sentence, picture or description of one comes twice in a paper or in two, nor a
+    quiz's sentence."""
     errors: list[str] = []
     seen = {said: name for name, doc in quizzes.items() for said in _sentences(doc)}
     shown: dict[str, str] = {}
+    described: dict[str, str] = {}
     for name, doc in papers.items():
         for said in _sentences(doc):
             if said not in seen:
@@ -173,7 +212,15 @@ def repeats(papers: dict[str, Any], quizzes: dict[str, Any]) -> list[str]:
                 errors.append(f"{name}: {said} comes twice in this paper")
             else:
                 errors.append(f"{name}: {said} is in {seen[said]} already")
-        for _, entries in _pictures(doc):
+        # the incomplete characters of Writing 1 are all described alike, on purpose
+        unnamed = {i["itemId"] for i in doc["items"] if i["type"] == "write_component"}
+        for holder, entries in _pictures(doc):
+            if holder in unnamed:
+                entries = [{"image": e.get("image")} for e in entries]
+            for alt in filter(None, (e.get("alt") for e in entries)):
+                if alt in described:
+                    errors.append(f"{name}: {alt!r} describes a picture of {described[alt]} too")
+                described.setdefault(alt, name)
             for image in filter(None, (e.get("image") for e in entries)):
                 if image not in shown:
                     shown[image] = name

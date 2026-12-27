@@ -136,6 +136,11 @@ BROKEN: list[tuple[str, Change, str]] = [
     ("a question asked twice", lambda d: stim(d, "L3/s1")["audio"].update(
         script=DIALOGUE + "问：他们几点见？", voices=["yun", "zen", "nostos"]), "plays twice"),
     ("an order broken", swap("L1/1", "L1/2"), f"{FORM}/L1/1: items stand"),
+    ("a number in two words", lambda d: of(d, "R4/1")["prompt"].update(tokensWithPinyin=[
+        {"hanzi": "十", "pinyin": "shí"}, {"hanzi": "二", "pinyin": "èr"}]), "十二 is one number"),
+    ("men apart", lambda d: of(d, "R4/1")["prompt"].update(tokensWithPinyin=[
+        {"hanzi": "学生", "pinyin": "xuéshēng"}, {"hanzi": "们", "pinyin": "men"}]),
+     "学生们 is one"),
 ]  # fmt: skip
 
 
@@ -224,6 +229,21 @@ def test_within_one_paper_nothing_comes_twice() -> None:
         "a: 每天晚上睡觉前他都喜欢看书 comes twice in this paper",
         f"a: {picture} comes twice in this paper",
     ]
+
+
+def test_two_pictures_are_not_described_alike() -> None:
+    doc, other = load(f"{FORM}.json"), load(f"{FORM}.json")
+    text = json.dumps(other, ensure_ascii=False).replace("writing/", "other/")
+    said = P.repeats({"a": doc, "b": json.loads(text)}, {})
+    assert any("describes a picture of a too" in e for e in said)
+
+
+def test_the_spares_are_not_all_at_one_letter() -> None:
+    doc = load(f"{FORM}.json")
+    for s in doc["stimuli"]:
+        for entry in s["bank"] or []:
+            entry["isSpare"] = entry["letter"] == "D"
+    assert any("every bank leaves D unused" in e for e in P.paper(doc, sections(2)))
 
 
 def test_one_run_reports_the_faults_of_every_kind(
