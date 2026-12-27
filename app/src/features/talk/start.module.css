@@ -41,6 +41,13 @@
   color: var(--secondary-text);
 }
 
+.soon {
+  margin: 0;
+  font-size: 14.5px;
+  text-align: center;
+  color: var(--secondary-text);
+}
+
 .setting {
   display: flex;
   flex-wrap: wrap;

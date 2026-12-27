@@ -21,7 +21,8 @@ import { topicsOf } from "./topics";
 const shell = setUpShell("talk");
 standInForDialog();
 
-async function open(level = 2, highest = 3) {
+async function open(level = 2, highest = 3, sections = ["talk"]) {
+  localStorage.setItem("open-sections", JSON.stringify(sections));
   shell.server.profiles.set(shell.me, {
     ...onboarded(),
     hsk_level: level,
@@ -35,13 +36,20 @@ async function open(level = 2, highest = 3) {
     { initialEntries: ["/talk"] },
   );
   render(<RouterProvider router={router} />);
-  await screen.findByRole("button", { name: "Start talking" });
+  await screen.findByRole("button", { name: "Conversation settings" });
   return () => router.state.location.pathname + router.state.location.search;
 }
 
 const click = (name: string | RegExp) => {
   fireEvent.click(screen.getByRole("button", { name }));
 };
+
+test("while the server has not opened it, there is no way into a talk", async () => {
+  await open(2, 3, ["marking"]);
+  expect(screen.getByText("Talk To Me is coming soon.")).toBeVisible();
+  expect(screen.queryByRole("button", { name: "Start talking" })).toBeNull();
+  expect(screen.queryByRole("button", { name: "Give me a topic" })).toBeNull();
+});
 
 test("Start talking begins a free talk, once", async () => {
   const where = await open();

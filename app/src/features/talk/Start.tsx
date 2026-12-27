@@ -4,6 +4,7 @@
 import { useCallback, useState } from "react";
 import { Link, useNavigate } from "react-router";
 import { setLevel, useProfile } from "../../data/functions";
+import { useOpenSections } from "../../data/open";
 import { CONTENT_MAX_LEVEL } from "../../lib/config";
 import { lockHint } from "../../lib/format";
 import { byId } from "../../lib/levels";
@@ -112,6 +113,48 @@ function Settings({
   );
 }
 
+// The two ways into a talk, once the server says it can hold one.
+function Ways({
+  level,
+  onTalk,
+  onTopics,
+}: {
+  level: number | null;
+  onTalk: () => void;
+  onTopics: () => void;
+}) {
+  const open = useOpenSections().includes("talk");
+  // The guard sends away anyone without a level.
+  if (!level) return <Loading />;
+  if (!open) return <p className={styles.soon}>Talk To Me is coming soon.</p>;
+  return (
+    <>
+      <Button
+        onClick={(clicks) => {
+          if (clicks <= 1) onTalk();
+        }}
+      >
+        <span className={styles.start}>
+          <svg
+            aria-hidden="true"
+            width="20"
+            height="20"
+            viewBox="0 0 24 24"
+            className={styles.icon}
+          >
+            <rect x="9" y="2" width="6" height="12" rx="3" />
+            <path d="M5 10a7 7 0 0 0 14 0M12 17v4M8 21h8" />
+          </svg>
+          Start talking
+        </span>
+      </Button>
+      <Button variant="neutral" onClick={onTopics}>
+        Give me a topic
+      </Button>
+    </>
+  );
+}
+
 export function Start() {
   const profile = useProfile();
   const navigate = useNavigate();
@@ -168,40 +211,15 @@ export function Start() {
           in Mandarin
         </p>
       </div>
-      {/* The guard sends away anyone without a level. */}
-      {level ? (
-        <>
-          <Button
-            onClick={(clicks) => {
-              if (clicks <= 1) void navigate(call());
-            }}
-          >
-            <span className={styles.start}>
-              <svg
-                aria-hidden="true"
-                width="20"
-                height="20"
-                viewBox="0 0 24 24"
-                className={styles.icon}
-              >
-                <rect x="9" y="2" width="6" height="12" rx="3" />
-                <path d="M5 10a7 7 0 0 0 14 0M12 17v4M8 21h8" />
-              </svg>
-              Start talking
-            </span>
-          </Button>
-          <Button
-            variant="neutral"
-            onClick={() => {
-              setSheet("topics");
-            }}
-          >
-            Give me a topic
-          </Button>
-        </>
-      ) : (
-        <Loading />
-      )}
+      <Ways
+        level={level}
+        onTalk={() => {
+          void navigate(call());
+        }}
+        onTopics={() => {
+          setSheet("topics");
+        }}
+      />
       {level && sheet === "topics" && (
         <Sheet title="Pick a topic" onClose={close}>
           <Topics level={level} />
