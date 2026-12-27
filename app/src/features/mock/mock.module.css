@@ -39,6 +39,13 @@
   font-size: 17px;
 }
 
+/* As large as a heading, with room above for the pinyin. */
+.ask > [lang="zh-CN"] {
+  font-size: inherit;
+  font-weight: inherit;
+  line-height: 1.9;
+}
+
 .status {
   margin: 0;
   color: var(--secondary-text);

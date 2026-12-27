@@ -121,6 +121,9 @@ test("the pause counts down and goes on by itself, or is skipped", async () => {
     until: Date.now() + 5 * MIN,
   });
   expect(title()).toBe("Reading is next");
+  expect(
+    screen.getByText("Reading starts when the time is up."),
+  ).not.toBeNull();
   expect(screen.getByRole("timer").textContent).toBe("5:00");
   await wait(5 * MIN);
   expect(held.current?.stage.at).toBe("work");

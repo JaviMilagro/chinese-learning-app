@@ -214,10 +214,13 @@ test("on a computer there is no pause, and characters are typed", async () => {
   expect(begun).toHaveBeenCalledWith("computer");
 });
 
-test("where the choice would change nothing it is not asked", async () => {
-  download.mockResolvedValue(undefined);
-  await open(paperAt(1, "mini"));
-  expect(screen.queryByRole("button", { name: "Computer" })).toBeNull();
-  await click("Begin Listening");
-  expect(begun).toHaveBeenCalledWith("paper");
-});
+test.each(["full", "mini"] as const)(
+  "without Writing no choice of how is asked: HSK 1 %s",
+  async (length) => {
+    download.mockResolvedValue(undefined);
+    await open(paperAt(1, length));
+    expect(screen.queryByRole("button", { name: "Computer" })).toBeNull();
+    await click("Begin Listening");
+    expect(begun).toHaveBeenCalledWith("paper");
+  },
+);

@@ -168,8 +168,8 @@ export function Intro({
           ))}
         </ul>
       </section>
-      {/* Only where it changes something. */}
-      {(written || paper.transferMin > 0) && (
+      {/* Only Writing is done in two ways. */}
+      {written && (
         <>
           <Chips
             label="How you sit it"
@@ -182,13 +182,11 @@ export function Intro({
               setDelivery(value === "computer" ? "computer" : "paper");
             }}
           />
-          {written && (
-            <p className={styles.status}>
-              {delivery === "paper"
-                ? "Characters are drawn by hand."
-                : "Characters are typed by their pinyin."}
-            </p>
-          )}
+          <p className={styles.status}>
+            {delivery === "paper"
+              ? "Characters are drawn by hand."
+              : "Characters are typed by their pinyin."}
+          </p>
         </>
       )}
       <p role="status" className={styles.status}>
