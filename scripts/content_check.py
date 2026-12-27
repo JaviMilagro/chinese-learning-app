@@ -2,7 +2,7 @@
 
 usage: python scripts/content_check.py [data/content]   (exit 1 on any error)
 
-The draft mock papers of the folder beside it, data/drafts/, are checked too.
+The drafts of the folder beside it, data/drafts/ (mock papers and speaking sets), are checked too.
 
 Contract: docs/contracts/content.md. Level and segmentation logic come from vocab_check.py.
 """
@@ -365,7 +365,7 @@ class Checker:
         folder = next((f for f in folders if exact_file(f, name)), None)
         if folder is None:
             self.need(self.draft, f"missing file assets/images/{name}")
-        elif name.startswith("exams/"):
+        elif name.startswith(("exams/", "speaking/")):
             self.picture_file(folder / name, name)
 
     def picture_file(self, path: Path, name: str) -> None:
@@ -729,6 +729,13 @@ class Checker:
         self.text(lv, *strings(doc))
         for item in doc["repeat"]:
             self.pinyin(item["hanzi"], item["pinyin"])
+            self.says(item["id"], item["audio"], item["hanzi"])
+        for item in doc["pictures"]:
+            name, alt = item["image"], item["alt"]
+            self.need(
+                name.startswith("speaking/"), f"{name}: a speaking picture is under speaking/"
+            )
+            self.need(not V.HAN.search(alt), f"{item['id']}: the description is in English")
         for item in [*doc["repeat"], *doc["pictures"], *doc["questions"]]:
             self.unique("speaking item", item["id"])
             self.need(item["id"].startswith(f"{set_id}/"), f"{item['id']}: not in {set_id}")
@@ -770,12 +777,12 @@ def _check_file(
             have = size(doc)
             checker.need(have == expected, f"has {have} entries, EXPECTED says {expected}")
         rules = getattr(checker, {"words": "words_file"}.get(schema, schema.replace("-", "_")))
-        rules(doc, match[1] if match.groups() else "")
+        rules(doc, match[match.re.groups] if match.groups() else "")
         checker.paths(doc)
 
 
 def _check_drafts(checker: Checker, content: Path, drafts: Path) -> int:
-    """data/drafts/: mock papers that wait for recordings or pictures, and the pictures they have.
+    """data/drafts/: papers and speaking sets not yet complete, with the pictures they have.
     Every rule holds but that those files may be missing. Returns how many files there are."""
     checker.draft, checker.drafts = True, drafts
     files = {
@@ -783,13 +790,17 @@ def _check_drafts(checker: Checker, content: Path, drafts: Path) -> int:
         for p in drafts.rglob("*")
         if p.is_file() and not p.name.startswith(".")  # .DS_Store and the like
     }
-    validator = schema_validator("exam")
+    validators = {
+        "exams": ("exam", schema_validator("exam")),
+        "speaking": ("speaking", schema_validator("speaking")),
+    }
     pictures = []
     for name, path in sorted(files.items()):
-        if match := re.fullmatch(r"exams/([^/]+)\.json", name):
+        if match := re.fullmatch(r"(exams|speaking)/([^/]+)\.json", name):
             checker.where = f"drafts/{name}"
-            checker.need(not (content / name).exists(), "the paper is in data/content/ already")
-            _check_file(checker, name, path, "exam", validator, match, None)
+            checker.need(not (content / name).exists(), "the file is in data/content/ already")
+            schema, validator = validators[match[1]]
+            _check_file(checker, name, path, schema, validator, match, None)
         elif name.startswith("images/") and name.endswith(".webp"):
             pictures.append(name.removeprefix("images/"))
         else:

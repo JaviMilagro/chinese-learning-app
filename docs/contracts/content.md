@@ -17,7 +17,7 @@ Owner: the Content agent. The shape of every file is its JSON Schema in `shared/
 
 ## Files
 
-Not made yet: `speaking/`. A section whose file is missing asks before it starts. A mock paper that still waits for recordings or pictures is a draft in `data/drafts/exams/`, with its pictures in `data/drafts/images/exams/`: it is checked by every rule except that those files may be missing, and the app never reads it.
+Not made yet: `speaking/`. A section whose file is missing asks before it starts. A mock paper or a speaking set that still waits for recordings or pictures is a draft in `data/drafts/exams/` or `data/drafts/speaking/`, with its pictures in `data/drafts/images/exams/` or `data/drafts/images/speaking/`: it is checked by every rule except that those files may be missing, and the app never reads it.
 
 ```
 data/content/
@@ -34,6 +34,8 @@ data/content/
   exams/<formId>.json          one mock form: stimuli + items
   speaking/hsk3-1.json         one HSK Speaking set
 ```
+
+A speaking set's pictures are under `assets/images/speaking/`, WebP of 1024 x 768 and at most 200,000 bytes. The `alt` of each is one plain English sentence that says what the picture shows, with no Chinese: it is also what the picture must show when it is made. A repeated sentence's recording says that sentence. `speaking/hsk3-1.json` is still a draft: its five pictures are not made.
 
 ## Ids
 

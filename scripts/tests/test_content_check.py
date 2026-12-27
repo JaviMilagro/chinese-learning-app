@@ -106,7 +106,7 @@ GOOD: dict[str, Any] = {
         "setId": "hsk3-1", "level": 3,
         "repeat": [{"id": f"hsk3-1/S1/{n}", "hanzi": "我喝茶。", "pinyin": "Wǒ hē chá.",
                     "grammarIds": [], "audio": None} for n in range(1, 9)],
-        "pictures": [{"id": f"hsk3-1/S2/{n}", "image": "tea.webp", "alt": "A cup of tea."}
+        "pictures": [{"id": f"hsk3-1/S2/{n}", "image": "speaking/tea.webp", "alt": "A cup of tea."}
                      for n in range(1, 6)],
         "questions": [{"id": f"hsk3-1/S3/{n}", "hanzi": "你喜欢喝茶吗？"} for n in (1, 2)],
     },
@@ -133,7 +133,12 @@ def webp(width: int = 1024, height: int = 768) -> bytes:
 
 
 def build(tmp_path: Path, docs: dict[str, Any]) -> Path:
-    files = {"audio/w.mp4": mp4(2), "images/tea.webp": b"", "images/writing/task-01.webp": webp()}
+    files = {
+        "audio/w.mp4": mp4(2),
+        "images/tea.webp": b"",
+        "images/speaking/tea.webp": webp(),
+        "images/writing/task-01.webp": webp(),
+    }
     for name, data in files.items():
         path = tmp_path / "assets" / name
         path.parent.mkdir(parents=True, exist_ok=True)
@@ -378,6 +383,34 @@ def test_a_speaking_set_has_the_blueprint_counts(tmp_path: Path) -> None:
     for part in ("repeat", "pictures", "questions"):
         del docs[S][part][1:]
     assert any("[1, 1, 1]" in e and "[8, 5, 2]" in e for e in run(tmp_path, docs))
+
+
+def drafted_speaking(tmp_path: Path, change: Change) -> list[str]:
+    """The errors with the speaking set moved from the content to the drafts."""
+    docs = copy.deepcopy(GOOD)
+    change(docs)
+    drafted = docs.pop(S)
+    content = build(tmp_path, docs)
+    path = tmp_path / "drafts" / S
+    path.parent.mkdir(parents=True)
+    path.write_text(json.dumps(drafted, ensure_ascii=False), encoding="utf-8")
+    expected = {n: C.size(d) for n, d in docs.items()}
+    drafts = tmp_path / "drafts"
+    return C.check(content, tmp_path / "assets", expected, LISTS, drafts).errors
+
+
+def test_a_draft_speaking_set_may_wait_for_its_pictures(tmp_path: Path) -> None:
+    change = put(S, "pictures", 0, "image", value="speaking/later.webp")
+    assert drafted_speaking(tmp_path / "a", change) == []
+    released = copy.deepcopy(GOOD)
+    change(released)
+    errors = run(tmp_path / "b", released)
+    assert any("missing file assets/images/speaking/later.webp" in e for e in errors)
+
+
+def test_a_draft_speaking_set_is_checked(tmp_path: Path) -> None:
+    errors = drafted_speaking(tmp_path, put(S, "questions", 0, "hanzi", value="尽管"))
+    assert any(e.startswith(f"drafts/{S}: ") and "尽管 is above" in e for e in errors)
 
 
 def test_a_missing_folder_fails(tmp_path: Path) -> None:
@@ -685,6 +718,11 @@ RULES: list[tuple[str, Change, str]] = [
      "'茶A': write numbers"),
     ("digit in a question", put(S, "questions", 0, "hanzi", value="茶3"), "'茶3': write numbers"),
     ("hard speaking question", put(S, "questions", 0, "hanzi", value="尽管"), "尽管 is above"),
+    ("speaking picture place", put(S, "pictures", 0, "image", value="tea.webp"), "under speaking/"),
+    ("speaking description", put(S, "pictures", 0, "alt", value="A cup of 茶."), "is in English"),
+    ("speaking recording", put(S, "repeat", 0, value={
+        "id": "hsk3-1/S1/1", "hanzi": "喝茶。", "pinyin": "Hē chá.", "grammarIds": [],
+        "audio": "w.mp4"}), "does not say"),
     ("hard part meaning", put(W, 0, "parts", 0, "meaning", value="尽管"), "尽管 is above"),
     ("hard writing model", put(P, 0, "modelSentence", "english", value="尽管"), "尽管 is above"),
     ("hard topic scene", put(T, "topics", 0, "scene", value="尽管"), "尽管 is above"),
