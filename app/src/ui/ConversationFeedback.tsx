@@ -6,6 +6,7 @@
 
 import { useState, type ReactNode } from "react";
 import { plural } from "../lib/format";
+import { answerTone, toneVariables } from "../lib/theme";
 import { Button } from "./Button";
 import styles from "./ConversationFeedback.module.css";
 import { Disclosure } from "./Disclosure";
@@ -178,17 +179,26 @@ export function ConversationFeedback({
       {fixes.length > 0 && (
         <section className={styles.card}>
           <div className={styles.head}>
-            <h2>Fixes to try</h2>
-            <span>{fixes.length}</span>
+            <h2>Fixes to try · {fixes.length}</h2>
           </div>
           <ul className={styles.list}>
             {fixes.map((fix) => (
               <li key={fix.id} className={styles.item}>
-                <span className={styles.wrong}>
-                  You said <span lang="zh-CN">{fix.wrongZh}</span> (
-                  <span lang="zh-Latn">{fix.wrongPy}</span>)
+                <span
+                  className={styles.wrong}
+                  style={toneVariables(answerTone.wrong)}
+                >
+                  You said{" "}
+                  <s>
+                    <span lang="zh-CN">{fix.wrongZh}</span> (
+                    <span lang="zh-Latn">{fix.wrongPy}</span>)
+                  </s>
                 </span>
-                <span lang="zh-CN" className={styles.right}>
+                <span
+                  lang="zh-CN"
+                  className={styles.right}
+                  style={toneVariables(answerTone.correct)}
+                >
                   {fix.rightZh}
                 </span>
                 <span lang="zh-Latn" className={styles.small}>

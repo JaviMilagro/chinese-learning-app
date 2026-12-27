@@ -63,7 +63,8 @@ const header = () => screen.getByRole("heading", { level: 1 }).parentElement;
 
 test("while it waits it says so, offers no reload, and can be left", async () => {
   vi.useFakeTimers();
-  await open(() => new Promise(() => {}));
+  const { container } = await open(() => new Promise(() => {}));
+  expect(container.querySelector("canvas")).not.toBeNull();
   await act(() => vi.advanceTimersByTimeAsync(60_000));
   expect(document.activeElement?.textContent).toBe(
     "Getting your feedback. This can take a minute. If you leave now, you will not see it.",
@@ -85,6 +86,27 @@ test("the feedback is shown under the talk's line, with no score", async () => {
   expect(screen.queryByText("Estimated")).toBeNull();
   await tap("New talk");
   expect(again).toHaveBeenCalled();
+});
+
+test("what was said is struck through, and said to have been said", async () => {
+  const fix = {
+    id: "fix1",
+    wrongZh: "两个米饭",
+    wrongPy: "liǎng ge mǐfàn",
+    rightZh: "两碗米饭",
+    rightPy: "liǎng wǎn mǐfàn",
+    note: "",
+    grammarId: null,
+  };
+  const { container } = await open(
+    answers({ feedback: { ...MADE, fixes: [fix] } }),
+  );
+  expect(
+    screen.getByRole("heading", { name: "Fixes to try · 1" }),
+  ).toBeDefined();
+  const struck = container.querySelector("s");
+  expect(struck?.textContent).toBe("两个米饭 (liǎng ge mǐfàn)");
+  expect(struck?.parentElement?.textContent).toContain("You said ");
 });
 
 test("a talk on a topic has its name on the line", async () => {

@@ -9,6 +9,7 @@ import { once } from "../lib/once";
 import { Button } from "./Button";
 import styles from "./FeedbackPending.module.css";
 import { focusScreenHeading, Notice } from "./focus";
+import { NeuralOrb } from "./NeuralOrb";
 
 export type Asked<T> =
   | { status: "waiting" }
@@ -80,9 +81,15 @@ export function FeedbackPending({
 }) {
   if (!failure)
     return (
-      <Notice key="waiting" className={styles.said}>
-        {waiting}
-      </Notice>
+      <>
+        {/* Something is going on. It stands still for less motion. */}
+        <div className={styles.orb}>
+          <NeuralOrb size={96} mode="thinking" />
+        </div>
+        <Notice key="waiting" className={styles.said}>
+          {waiting}
+        </Notice>
+      </>
     );
   const { code, resetsAt } = (failure.error ?? {}) as {
     code?: unknown;
