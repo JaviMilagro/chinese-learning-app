@@ -2,7 +2,7 @@
 
 import pytest
 
-from app.services.chinese import has_id, listed, paired, toned, without_ids
+from app.services.chinese import has_hanzi, has_id, listed, paired, toned, toned_brackets, without_ids
 
 
 @pytest.mark.parametrize(
@@ -43,6 +43,7 @@ from app.services.chinese import has_id, listed, paired, toned, without_ids
         # Tone numbers, or nothing.
         ("bǐ sai4", False),
         ("hǎo3", False),
+        ("hǎ3", False),  # the number right behind the marked vowel
         ("de5", False),
         ("", False),
         ("…", False),
@@ -55,7 +56,7 @@ def test_pinyin_has_a_tone_mark_or_only_light_syllables(pinyin: str, ok: bool) -
 @pytest.mark.parametrize(
     "syllable",
     [
-        *("de", "le", "zhe", "guo", "ma", "ne", "ba", "a", "ya", "wa", "yo", "lou", "en", "ng"),
+        *("de", "le", "zhe", "guo", "ma", "ne", "ba", "bei", "a", "o", "ya", "wa", "yo", "la", "lou", "en", "ng"),
         *("men", "me", "ge", "zi", "tou", "r", "er", "lai", "qu", "qi", "shang", "xia", "li"),
     ],
 )
@@ -78,6 +79,24 @@ def test_each_light_syllable_stands_without_a_mark(syllable: str) -> None:
 )
 def test_every_piece_of_chinese_has_its_pinyin(text: str, ok: bool) -> None:
     assert paired(text) is ok
+
+
+@pytest.mark.parametrize(
+    ("text", "ok"),
+    [
+        ("You said 很好 nicely.", True),
+        ("The pattern 很 (hěn) fits.", True),
+        ("The pattern 很 (hen) fits.", False),
+        ("Say 很好 (hen3 hao3) again.", False),
+        ("Use 很（hěn） and then 好 (hao).", False),
+    ],
+)
+def test_pinyin_given_in_brackets_is_checked(text: str, ok: bool) -> None:
+    assert toned_brackets(text) is ok
+
+
+def test_chinese_is_told_from_the_rest() -> None:
+    assert has_hanzi("say 好") and not has_hanzi("say hǎo, please。")
 
 
 def test_a_measure_word_is_explained() -> None:

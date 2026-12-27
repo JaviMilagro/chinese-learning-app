@@ -21,7 +21,7 @@ SYLLABLE = re.compile(
 # The syllables that may stand with no tone mark at all: particles and endings, then complements said lightly.
 # fmt: off
 LIGHT = frozenset({
-    "de", "le", "zhe", "guo", "ma", "ne", "ba", "a", "ya", "wa", "yo", "lou", "en", "ng",
+    "de", "le", "zhe", "guo", "ma", "ne", "ba", "bei", "a", "o", "ya", "wa", "yo", "la", "lou", "en", "ng",
     "men", "me", "ge", "zi", "tou", "r", "er",
     "lai", "qu", "qi", "shang", "xia", "li",
 })
@@ -43,6 +43,16 @@ def toned(pinyin: str) -> bool:
         return True
     syllables = SYLLABLE.findall(letters)
     return bool(syllables) and "".join(syllables) == letters and LIGHT.issuperset(syllables)
+
+
+def has_hanzi(text: str) -> bool:
+    """Whether there is any Chinese in it."""
+    return re.search(f"[{HANZI}]", text) is not None
+
+
+def toned_brackets(text: str) -> bool:
+    """Whether what stands in brackets after Chinese is pinyin that passes `toned`. Chinese may have no brackets."""
+    return all(found[3] is None or toned(found[3]) for found in RUN.finditer(text))
 
 
 def paired(text: str) -> bool:

@@ -23,6 +23,15 @@ def test_the_prompt_uses_the_variables_the_server_sends() -> None:
     assert used == sent.keys() - {"session_id"}
 
 
+def test_the_tools_the_prompt_calls_are_the_ones_made() -> None:
+    tools = json.loads((Path(__file__).parents[1] / "talk_agent/tools.json").read_text("utf-8"))
+    called = set(re.findall(r"`(emit_\w+)`", AGENT["conversation_config"]["agent"]["prompt"]["prompt"]))
+    assert called == {tool["name"] for tool in tools}
+    for tool in tools:
+        assert tool["type"] == "client" and tool["expects_response"] is False
+        assert set(tool["parameters"]["required"]) <= tool["parameters"]["properties"].keys()
+
+
 def test_the_agent_limits_what_a_call_and_a_day_can_cost() -> None:
     length = Settings.model_fields["talk_call_seconds"].default
     assert AGENT["conversation_config"]["conversation"]["max_duration_seconds"] == length

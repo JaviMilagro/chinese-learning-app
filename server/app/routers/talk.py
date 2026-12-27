@@ -11,6 +11,7 @@ from app.services import feedback as coaching
 from app.services import talk
 from app.services.claude import Claude
 from app.services.elevenlabs import Voice
+from app.services.replies import without_nul
 from app.services.supabase import Database
 from app.settings import AppSettings
 from app.text import Text
@@ -47,7 +48,7 @@ class TalkStarted(BaseModel):
 class Turn(BaseModel):
     speaker: Literal["agent", "user"]
     # The database holds no NUL character.
-    zh: Annotated[str, Field(max_length=500), AfterValidator(lambda said: said.replace("\0", ""))]
+    zh: Annotated[str, Field(max_length=500), AfterValidator(without_nul)]
     asrLowConfidence: bool = False
 
 
@@ -95,7 +96,7 @@ def finish_talk(
     turns = [turn.model_dump() for turn in body.turns]
     row = talk.finish(db, voice, user, id, body.conversationId, turns)
     after.add_task(talk.delete_left_over, db, voice, user, id)
-    if sum(turn["speaker"] == "user" for turn in row["turns"]) < 2:
+    if len(coaching.learner_turns(row["turns"])) < 2:
         return TalkFinished(reason="too_short")
     made = coaching.of_talk(db, settings, claude, user, row, body.signals.model_dump())
     return TalkFinished(feedback=made, reason=None if made else "cap_reached")
