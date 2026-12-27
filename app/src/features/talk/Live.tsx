@@ -152,7 +152,8 @@ function Call() {
       [level],
     ),
   );
-  if (!start && level && kept !== undefined && topics !== undefined) {
+  // The kept English help is read with the profile, which gives the level.
+  if (!start && level && topics !== undefined) {
     const asked = params.get("topic");
     // A topic that is not the level's is a free chat (talk-to-me.md §4.1). With
     // no list to look in, the server is the one to say.

@@ -3,7 +3,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { api, ApiError } from "../../data/api";
-import { setTalkOpen } from "../../data/functions";
+import { setTalk } from "../../data/functions";
 import type { Routes } from "../../lib/api-types";
 import { loadSdk, startCall, type Turn } from "./agent";
 import { finishKept, finishTalk, holdTalk } from "./finish";
@@ -17,6 +17,8 @@ const clean = (text: string) =>
     .slice(0, 500)
     .join("");
 const MOST_TURNS = 200;
+// The longest a talk waits for the finishes of the ones left open.
+const KEPT_WAIT_MS = 3000;
 
 export type Phase =
   "connecting" | "live" | "ended" | "lost" | "full" | "failed";
@@ -38,6 +40,15 @@ export function useTalk({ level, topicId, englishHelp }: TalkStart) {
     let asked = false;
     let booked = false;
     let finished = false;
+    // The talk as it is kept until its finish is answered.
+    const talk = { id, at: 0, conversationId: null as string | null };
+    const keep = () => setTalk(id, talk).catch(() => undefined);
+    const forget = () => setTalk(id, null).catch(() => undefined);
+    // As soon as the call has its id: a finish sent later names it.
+    const named = async (conversationId: string) => {
+      talk.conversationId = conversationId;
+      await keep();
+    };
     let release: () => void = () => undefined;
     let limit: number | undefined;
     let dialled: ReturnType<typeof startCall> | undefined;
@@ -51,7 +62,8 @@ export function useTalk({ level, topicId, englishHelp }: TalkStart) {
       window.clearTimeout(limit);
       const call = await dialled?.catch(() => undefined);
       await call?.hangUp();
-      await finishTalk(id, {
+      if (call && talk.conversationId === null) await named(call.id);
+      await finishTalk(talk, {
         conversationId: call?.id ?? null,
         turns: said.map((turn) => ({ ...turn, asrLowConfidence: false })),
       });
@@ -60,14 +72,20 @@ export function useTalk({ level, topicId, englishHelp }: TalkStart) {
     const start = async () => {
       // Before the start: a file that cannot be fetched books no talking time.
       await loadSdk();
-      // Also before it: the talks left open are finished.
-      if (!gone()) await finishKept().catch(() => undefined);
+      // Also before it: the talks left open are finished. One that is slow
+      // holds nothing up.
+      if (!gone())
+        await Promise.race([
+          finishKept().catch(() => undefined),
+          new Promise((waited) => setTimeout(waited, KEPT_WAIT_MS)),
+        ]);
       if (gone()) return;
       release = holdTalk(id);
       // Kept before the start is sent: a page that goes now has booked too.
-      await setTalkOpen(id, true).catch(() => undefined);
+      talk.at = Date.now();
+      await keep();
       if (gone()) {
-        await setTalkOpen(id, false).catch(() => undefined);
+        await forget();
         release();
         return;
       }
@@ -108,6 +126,8 @@ export function useTalk({ level, topicId, englishHelp }: TalkStart) {
       });
       const call = await dialled;
       mute.current = call.mute;
+      // Left meanwhile, the finish does this.
+      if (!finished) await named(call.id);
       setPhase((now) => (now === "connecting" ? "live" : now));
       // Over already: left, or ended while it connected.
       if (finished) return;
@@ -123,10 +143,7 @@ export function useTalk({ level, topicId, englishHelp }: TalkStart) {
       setPhase(full ? "full" : "failed");
       // A start with no answer may have booked the time all the same.
       if (asked && !full) void finish();
-      else
-        void setTalkOpen(id, false)
-          .catch(() => undefined)
-          .then(release);
+      else void forget().then(release);
     });
     return () => {
       left = true;

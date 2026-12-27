@@ -13,7 +13,7 @@ import { createMemoryRouter, RouterProvider } from "react-router";
 import { expect, test, vi } from "vitest";
 import { api } from "../../data/api";
 import { signIn } from "../../data/fake-supabase";
-import { openTalks, setTalkOpen } from "../../data/functions";
+import { openTalks, setTalk } from "../../data/functions";
 import { forgetLearner } from "../../data/learner";
 import { askAgain } from "../../data/open";
 import { lockHint } from "../../lib/format";
@@ -246,7 +246,7 @@ test("opening the screen sends the finish of a talk left open", async () => {
     .spyOn(api, "finishTalk")
     .mockResolvedValue({ feedback: null, reason: "too_short" });
   await open();
-  await setTalkOpen("left", true);
+  await setTalk("left", { id: "left", at: 0, conversationId: null });
   cleanup();
   await open();
   await waitFor(async () => {

@@ -11,7 +11,7 @@ import {
   currentView,
   subscribeView,
 } from "./learner";
-import type { Write } from "./outbox";
+import type { OpenTalk, Write } from "./outbox";
 import {
   type WaitingMock,
   askedOf,
@@ -42,7 +42,7 @@ export type {
   SaveItem,
 } from "./rows";
 export type { Missed, QuizResult, RetestItem, TestResult } from "./results";
-export type { MockRequest };
+export type { MockRequest, OpenTalk };
 
 const saveExam = async (session: unknown) => {
   const learner = await currentLearner();
@@ -74,14 +74,14 @@ export function useTalkHelp() {
   return [useView().talkHelp, saveTalkHelp] as const;
 }
 
-// The ids of the talks whose finish the server has not answered yet, kept on
-// this device alone.
+// The talks whose finish the server has not answered yet, kept on this device
+// alone. `setTalk` keeps one as given, or takes it away with null.
 export async function openTalks() {
   return (await currentLearner()).openTalks();
 }
 
-export async function setTalkOpen(id: string, open: boolean) {
-  await (await currentLearner()).setTalkOpen(id, open);
+export async function setTalk(id: string, talk: OpenTalk | null) {
+  await (await currentLearner()).setTalk(id, talk);
 }
 
 // One entry for each key, the last one given: a write must not name the same
