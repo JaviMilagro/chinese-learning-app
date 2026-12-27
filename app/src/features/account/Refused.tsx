@@ -1,21 +1,30 @@
 import { useRef } from "react";
 import { dismissRefused, useRefused } from "../../data/account";
+import { mockName } from "../../lib/levels";
 import { useMessage } from "../../ui/focus";
 
 const CHANGES = {
   level: "Change of level",
   practice: "Practice results",
+  mock: "Mock exam",
   saved: "Saved items",
 };
 
 // The changes the server refused, until the learner has seen them: each kind
-// once, and one button for those listed.
+// or mock once, and one button for those listed.
 export function Refused() {
   const refused = useRefused();
   const [message, say] = useMessage();
   const heading = useRef<HTMLHeadingElement>(null);
   if (refused.length === 0) return null;
-  const kinds = [...new Set(refused.map(({ change }) => change))];
+  // A mock is named; the rest are kinds of change.
+  const names = [
+    ...new Set(
+      refused.map(({ change, mock }) =>
+        mock ? mockName(mock.level, mock.length) : CHANGES[change],
+      ),
+    ),
+  ];
 
   async function dismiss() {
     say(null);
@@ -36,8 +45,8 @@ export function Refused() {
       </h2>
       {message}
       <ul>
-        {kinds.map((change) => (
-          <li key={change}>{CHANGES[change]}</li>
+        {names.map((name) => (
+          <li key={name}>{name}</li>
         ))}
       </ul>
       <button type="button" onClick={() => void dismiss()}>

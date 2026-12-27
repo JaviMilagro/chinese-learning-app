@@ -753,8 +753,40 @@ test("a mock that gets no answer ends the round", async () => {
   await pass(SEND_TIMEOUT_MS);
   expect(read()).toBe(true);
   expect(log).toEqual(["one"]);
-  // Both wait for the same time.
+  // Both wait for the same time, and the other one goes first.
   await pass(FIRST_RETRY_MS);
+  expect(log).toEqual(["one", "two"]);
+});
+
+test("a mock that never gets an answer does not stop the later ones", async () => {
+  fakeTimers();
+  send.mockImplementation((one) => {
+    log.push(String(one.args.p));
+    return one.args.p === "one"
+      ? new Promise<Answer>(() => undefined)
+      : Promise.resolve({ outcome: "sent" });
+  });
+  const box = await outbox();
+  await box.add(aMock("one"));
+  await box.add(aMock("two"));
+  await box.add(aMock("three"));
+  await idle();
+  await pass(SEND_TIMEOUT_MS);
+  await pass(FIRST_RETRY_MS);
+  expect(names(await box.unsent())).toHaveLength(1);
+  // The others have gone, and it is tried again from the start of the queue.
+  expect(log).toEqual(["one", "two", "three", "one"]);
+});
+
+test("when the connection comes back the oldest mock goes first", async () => {
+  const { read } = await readBehind(1000, {
+    outcome: "retry",
+    unanswered: true,
+  });
+  await pass(1000);
+  expect(read()).toBe(true);
+  network.dispatchEvent(new Event("online"));
+  await idle();
   expect(log).toEqual(["one", "one"]);
 });
 
