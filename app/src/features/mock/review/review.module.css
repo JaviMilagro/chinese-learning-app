@@ -55,6 +55,38 @@ li.item {
   display: none;
 }
 
+/* Closed, a picture answer is small and stands by the chevron: one column down
+   the list. */
+.item button[aria-expanded="false"] > :has(.picture) {
+  flex: 1;
+}
+
+.item button[aria-expanded="false"] .summary:has(.picture) {
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+/* The picture's width is its own, however large the text beside it. */
+.item button[aria-expanded="false"] .summary .picture {
+  flex-shrink: 0;
+  width: 56px;
+}
+
+.item button[aria-expanded="false"] .summary:has(.picture) > :not(.where) {
+  /* The unseen words take no line over the picture. */
+  display: flex;
+  flex-shrink: 0;
+  flex-direction: column;
+  align-items: center;
+}
+
+/* Not seen, and still read out. */
+.item button[aria-expanded="false"] .summary:has(.picture) .spoken {
+  font-size: 0;
+}
+
 /* One row, which wraps when the text is large. */
 .pictures {
   display: flex;

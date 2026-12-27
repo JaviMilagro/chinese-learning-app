@@ -327,10 +327,11 @@ test("without feedback the report offers none", async () => {
   expect(screen.queryByRole("button", { name: "Writing feedback" })).toBeNull();
 });
 
-test("each sentence has its picture beside it, a blank one too", async () => {
+test("a written sentence has its picture beside it, a blank one none", async () => {
   await open([[1, "我参加比赛。", feedback()]], "/writing", [1, 2]);
   await screen.findByRole("heading", { name: "Sentence 2" });
   const pictures = screen.getAllByRole("img", { name: "A race." });
-  expect(pictures).toHaveLength(2);
+  expect(pictures).toHaveLength(1);
+  expect(card(2)).toContain("Left blank");
   expect(pictures[0]?.getAttribute("src")).toContain("exams/race.webp");
 });

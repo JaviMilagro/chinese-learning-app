@@ -1,7 +1,7 @@
 // A whole short practice of HSK Speaking in a real browser, with a made-up
 // microphone and a clock that can be moved (docs/test-me-speaking.md §1, §2).
 
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test, type Locator, type Page } from "@playwright/test";
 import { fits } from "./fits";
 
 test.use({
@@ -35,6 +35,28 @@ const sent = async (page: Page) => {
   ).toBeVisible();
   if (await quiet.isVisible()) await quiet.click();
 };
+
+// Where the lines of an element break: the character on each side.
+const breaks = (of: Locator) =>
+  of.evaluate((element) => {
+    const walker = document.createTreeWalker(element, NodeFilter.SHOW_TEXT);
+    const range = document.createRange();
+    const read: { char: string; top: number }[] = [];
+    for (let node = walker.nextNode(); node; node = walker.nextNode())
+      // One to a UTF-16 unit, as a Range counts: these are all one each.
+      for (const [at, char] of (node.textContent ?? "")
+        .split(/(?:)/)
+        .entries()) {
+        range.setStart(node, at);
+        range.setEnd(node, at + 1);
+        read.push({ char, top: Math.round(range.getBoundingClientRect().top) });
+      }
+    return read.flatMap(({ char, top }, at) => {
+      const next = read[at + 1];
+      // A line lower: the boxes of one line may differ by a pixel.
+      return next && next.top - top > 5 ? [char + next.char] : [];
+    });
+  });
 
 const start = async (page: Page, width: number) => {
   await page.setViewportSize({ width, height: 844 });
@@ -70,6 +92,21 @@ for (const width of [390, 320]) {
     await press(page, "Finish part 1");
 
     await expect(step(page)).toHaveText("Part 2: Describe a picture");
+    // The Chinese breaks where it is punctuated, never inside a clause.
+    const asked = page.getByText("请看这张照片，说一说你看到了什么。");
+    expect(await breaks(asked)).toEqual(["，说"]);
+    // With doubled text a clause no longer fits a line, and may break, but no
+    // line starts with a comma.
+    const twice = await page.addStyleTag({
+      content: "html { font-size: 200% }",
+    });
+    const large = await breaks(asked);
+    expect(large).toContain("，说");
+    expect(large.filter((pair) => /.[，。？！]/.test(pair))).toEqual([]);
+    await fits(page);
+    await twice.evaluate((style) => {
+      (style as Element).remove();
+    });
     await press(page, "Start recording");
     await speak(page);
     await press(page, "Done");

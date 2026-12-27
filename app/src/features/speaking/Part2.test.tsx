@@ -56,9 +56,17 @@ test("each picture is described in 15 seconds, in Chinese only", async () => {
   const done = open(send);
   expect(screen.getByRole("heading").textContent).toBe("Describe a picture");
   expect(document.title).toContain("HSK 3 Speaking · Part 2");
-  expect(screen.getByText("请看这张照片，说一说你看到了什么。").lang).toBe(
-    "zh-CN",
+  // One box to a clause, so the words are the paragraph's.
+  const asked = screen.getByText(
+    (_, element) =>
+      element?.tagName === "P" &&
+      element.textContent === "请看这张照片，说一说你看到了什么。",
   );
+  expect([...asked.children].map((one) => one.textContent)).toEqual([
+    "请看这张照片，",
+    "说一说你看到了什么。",
+  ]);
+  expect(asked.lang).toBe("zh-CN");
   expect(picture().getAttribute("src")).toBe("/images/speaking/1.webp");
   expect(picture().getAttribute("alt")).toBe("Picture number 1.");
   // Not before the picture can be seen.
