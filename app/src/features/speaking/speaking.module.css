@@ -71,3 +71,41 @@ p.status[data-recording] {
 .notice {
   margin: 0;
 }
+
+/* The exam's words and questions. */
+.asked {
+  margin: 0;
+  font-size: 19px;
+  line-height: 1.6;
+  text-wrap: balance;
+}
+
+/* Whole, and small enough to leave the button on the screen. */
+.picture {
+  width: 100%;
+  max-height: 36dvh;
+  object-fit: contain;
+  border-radius: var(--radius-control);
+}
+
+.notes {
+  display: flex;
+  flex-direction: column;
+  align-self: stretch;
+  gap: 6px;
+  font-size: 13px;
+  color: var(--secondary-text);
+  text-align: start;
+}
+
+.notes textarea {
+  /* Under 16 px a phone zooms in to type. */
+  font-family: inherit;
+  font-size: 16px;
+  line-height: 1.4;
+  padding: 10px;
+  border: 1.5px solid var(--line);
+  border-radius: var(--radius-control);
+  color: var(--text);
+  resize: vertical;
+}

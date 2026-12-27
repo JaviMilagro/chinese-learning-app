@@ -1,10 +1,29 @@
 // jsdom has no microphone. This stands in for it, its recorder and its level.
 // Used by tests only.
 
-import { act } from "@testing-library/react";
+import { act, fireEvent } from "@testing-library/react";
 import { vi } from "vitest";
+import { button } from "../../lib/test-media";
+import type { Send } from "./useRecording";
 
-export function fakeMicrophone() {
+// With vi.useFakeTimers().
+export const wait = async (seconds: number) => {
+  await act(() => vi.advanceTimersByTimeAsync(seconds * 1000));
+};
+
+// A sending that answers every recording with the same words.
+export const answers = (text = "好") =>
+  vi.fn<Send>().mockResolvedValue({ text, uncertain: [] });
+
+// The second tap of a double tap, on the button that came under the first.
+export const secondTap = async (name: string) => {
+  await act(async () => {
+    fireEvent.click(button(name), { detail: 2 });
+    await Promise.resolve();
+  });
+};
+
+function fakeMicrophone() {
   const mic = {
     asked: [] as MediaStreamConstraints[],
     // Tracks not yet stopped.
@@ -16,6 +35,8 @@ export function fakeMicrophone() {
     answer: () => Promise.resolve(),
     loudness: 0.2,
     bytes: 100,
+    // What a recorder asked for slices gives with each one.
+    rate: 0,
     state: "running" as "running" | "suspended",
     // Contexts not yet closed.
     contexts: 0,
@@ -50,19 +71,32 @@ export function fakeMicrophone() {
     ondataavailable: ((event: { data: Blob }) => void) | null = null;
     onstop: (() => void) | null = null;
     onerror: (() => void) | null = null;
+    private slices: ReturnType<typeof setInterval> | undefined;
+    // Without a slice, a recorder gives nothing until it stops.
+    private slice: number | undefined;
     constructor(_: unknown, options: MediaRecorderOptions) {
       mic.options = options;
       this.mimeType = options.mimeType ?? "";
     }
-    start() {
+    start(slice?: number) {
       if (mic.broken) throw new DOMException("", "NotSupportedError");
       this.state = "recording";
       mic.recorder = this;
+      this.slice = slice;
+      if (slice)
+        this.slices = setInterval(() => {
+          if (mic.rate) this.piece(mic.rate);
+        }, slice);
     }
-    piece(bytes: number) {
+    // Data that comes while it records.
+    early(bytes: number) {
+      if (this.slice) this.piece(bytes);
+    }
+    private piece(bytes: number) {
       this.ondataavailable?.({ data: new Blob(["x".repeat(bytes)]) });
     }
     stop() {
+      clearInterval(this.slices);
       this.state = "inactive";
       this.piece(mic.bytes);
       this.onstop?.();
@@ -128,8 +162,19 @@ export function show(state: "hidden" | "visible") {
   });
 }
 
-export function removeFakeMicrophone() {
+function removeFakeMicrophone() {
   vi.unstubAllGlobals();
   Reflect.deleteProperty(navigator, "mediaDevices");
   Reflect.deleteProperty(document, "visibilityState");
 }
+
+// Fake time and a fake microphone, for one test: before and after it.
+export function startFakes() {
+  vi.useFakeTimers();
+  return fakeMicrophone();
+}
+export function stopFakes() {
+  vi.useRealTimers();
+  removeFakeMicrophone();
+}
+export type FakeMicrophone = ReturnType<typeof fakeMicrophone>;
