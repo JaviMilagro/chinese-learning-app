@@ -134,6 +134,24 @@ def _spares(doc: Any) -> str | None:
     return None
 
 
+def _keys(doc: Any) -> dict[str, str]:
+    """The right letters of each part, in the order of the items."""
+    keys: dict[str, str] = {}
+    for item in doc["items"]:
+        keys[item["part"]] = keys.get(item["part"], "") + (item["answer"]["correctKey"] or "")
+    return keys
+
+
+def _pattern(keys: str) -> str | None:
+    """A stretch a learner could continue without reading: AAAA, ABABA or ABCAB."""
+    for period, length in ((1, 4), (2, 5), (3, 5)):
+        for start in range(len(keys) - length + 1):
+            stretch = keys[start : start + length]
+            if stretch[period:] == stretch[:-period]:
+                return stretch
+    return None
+
+
 def paper(doc: Any, sections: list[Any]) -> list[str]:
     """What is wrong with one paper; `sections` are those of exam-formats.json for its length."""
     errors: list[str] = []
@@ -166,6 +184,9 @@ def paper(doc: Any, sections: list[Any]) -> list[str]:
     errors += sorted(set(_spacing(doc)))
     if wrong := _spares(doc):
         errors.append(wrong)
+    for name, keys in _keys(doc).items():
+        if found := _pattern(keys):
+            errors.append(f"{name}: the right letters run in a pattern: {found}")
     for name, entries in _pictures(doc):
         alts = []
         for entry in entries:
@@ -215,6 +236,22 @@ def _sentences(doc: Any) -> Iterator[str]:
             said = "".join(V.HAN.findall(sentence))
             if len(said) >= SENTENCE:
                 yield said
+
+
+def _alike(papers: dict[str, Any]) -> Iterator[str]:
+    """Two papers of one level and length do not share the letters of a part, nor the unused
+    ones: whoever took one would know them in the other."""
+    seen: dict[tuple[Any, ...], str] = {}
+    for name, doc in papers.items():
+        letters = {part: keys for part, keys in _keys(doc).items() if len(keys) > 3}
+        banks = [s["bank"] for s in doc["stimuli"] if s["bank"]]
+        spares = "".join(e["letter"] for bank in banks for e in bank if e["isSpare"])
+        if len(spares) > 1:
+            letters["unused letters"] = spares
+        for part, keys in letters.items():
+            first = seen.setdefault((doc["level"], doc["length"], part, keys), name)
+            if first != name:
+                yield f"{name}: {part} has the letters {keys}, as in {first}"
 
 
 def repeats(papers: dict[str, Any], quizzes: dict[str, Any]) -> list[str]:
@@ -286,4 +323,5 @@ def check(
             errors.append(f"{name}: exam-formats.json has no {what}")
             continue
         errors += [f"{name}: {e}" for e in paper(doc, sections)]
+    errors += _alike(papers)
     return errors + repeats(papers, _read(content / "quiz", content, quiz))

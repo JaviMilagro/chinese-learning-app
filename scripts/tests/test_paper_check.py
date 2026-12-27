@@ -320,6 +320,26 @@ def test_the_spares_are_not_all_at_one_letter() -> None:
     assert any("every bank leaves D unused" in e for e in P.paper(doc, sections(2)))
 
 
+@pytest.mark.parametrize(
+    "keys,found",
+    [("AAAA", 1), ("CABABA", 1), ("BACBA", 1), ("BCABCABCAB", 1), ("BACCAB", 0), ("ABCD", 0)],
+)
+def test_the_right_letters_run_in_no_pattern(keys: str, found: int) -> None:
+    doc = load(f"{FORM}.json")
+    doc["items"] = [
+        doc["items"][0] | {"itemNumber": n, "answer": {"correctKey": k}} for n, k in enumerate(keys)
+    ]
+    assert bool(P._pattern(P._keys(doc)[doc["items"][0]["part"]])) == bool(found)
+
+
+def test_two_papers_of_a_level_do_not_share_their_letters() -> None:
+    doc = load(f"{FORM}.json")
+    first = doc["items"][0]
+    doc["items"] = [first | {"answer": {"correctKey": k}} for k in "BACC"]
+    assert any("has the letters BACC, as in a" in e for e in P._alike({"a": doc, "b": doc}))
+    assert not list(P._alike({"a": doc, "b": doc | {"level": 3, "stimuli": []}}))
+
+
 def test_one_run_reports_the_faults_of_every_kind(
     tmp_path: Path, capsys: pytest.CaptureFixture[str]
 ) -> None:
