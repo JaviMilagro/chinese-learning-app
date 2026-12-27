@@ -205,8 +205,8 @@ test("Retest counts the level's listed questions that still exist", async () => 
   for (const item_id of [
     "hsk1-qq-order-mother",
     "hsk1-qq-reply-time",
-    // A mock's item, and another level's.
-    "hsk1-mini-1/L1/1",
+    // An item of a paper the app does not have, and another level's.
+    "hsk1-mini-9/L1/1",
     "hsk2-qq-anything",
   ])
     list.set(item_id, {

@@ -40,8 +40,12 @@ test("a paper is read by its name, and one the app lacks is undefined", async ()
   };
   expect(await loadForm("hsk3-full-1", files)).toBe(paper);
   expect(await loadForm("hsk3-full-2", files)).toBeUndefined();
-  // The build's own files: none in the tests.
-  expect(await loadForm("hsk3-full-1")).toBeUndefined();
+});
+
+test("every paper the app ships is read by its name", async () => {
+  const shipped = [1, 2, 3].flatMap((level) => paperIds(level));
+  expect(shipped).not.toEqual([]);
+  for (const id of shipped) expect((await loadForm(id))?.formId).toBe(id);
 });
 
 test.each(["full", "mini"])("a paper's name says it is %s", (length) => {
