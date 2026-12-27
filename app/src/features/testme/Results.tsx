@@ -55,8 +55,7 @@ function BySkill({
   missed: readonly TestItem[];
 }) {
   return (
-    // Of the Dock's list, so that its button is kept above the docked ones.
-    <div className={styles.list}>
+    <div className={styles.bySkill}>
       <Disclosure label="By skill">
         <ul className={styles.skills}>
           {skillsIn(asked).map((skill) => {
