@@ -61,6 +61,18 @@ export function useExamSession() {
   return [session, saveExam] as const;
 }
 
+const saveTalkHelp = async (help: string) => {
+  const learner = await currentLearner();
+  await learner.setTalkHelp(help);
+};
+
+// The English help this learner picked for Talk To Me, kept on this device
+// alone, so that signing out wipes it. Undefined until read, null when none was
+// picked.
+export function useTalkHelp() {
+  return [useView().talkHelp, saveTalkHelp] as const;
+}
+
 // One entry for each key, the last one given: a write must not name the same
 // row twice.
 const lastOfEach = <T>(items: T[], keyOf: (item: T) => string) => [

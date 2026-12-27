@@ -44,6 +44,7 @@ test("cards, lines, danger and the colour outside a section", () => {
     "#157A62",
     "#B5481B",
     "#5B4FD9",
+    "#5B4FD9",
   ]);
 });
 
@@ -139,6 +140,7 @@ test.each`
   ${"vocabulary"} | ${"#2F7CC4"} | ${"#1E5C99"} | ${"#EAF6FF"} | ${"#CFE6FA"}
   ${"listening"}  | ${"#1F9E80"} | ${"#146E58"} | ${"#EFFBF6"} | ${"#CFF3E6"}
   ${"testme"}     | ${"#E07A4B"} | ${"#A8451B"} | ${"#FFF2EA"} | ${"#FFD9C6"}
+  ${"talk"}       | ${"#6A5AE0"} | ${"#453AB8"} | ${"#F3F0FF"} | ${"#E0ECFF"}
   ${"account"}    | ${"#6A5AE0"} | ${"#5B4FD9"} | ${"#F6F5FB"} | ${"#F6F5FB"}
 `(
   "$section has its colours",
