@@ -10,7 +10,10 @@ import {
   type Page,
 } from "@playwright/test";
 import {
+  copyFileSync,
   cpSync,
+  linkSync,
+  mkdirSync,
   mkdtempSync,
   readdirSync,
   readFileSync,
@@ -26,7 +29,7 @@ import {
 } from "node:http";
 import type { AddressInfo } from "node:net";
 import { tmpdir } from "node:os";
-import { extname, join } from "node:path";
+import { dirname, extname, join, relative } from "node:path";
 import { writeServiceWorker } from "../sw/build";
 import { fits } from "./fits";
 import { scaleText } from "./text";
@@ -120,10 +123,25 @@ const entryOf = (folder: string) => {
   return found;
 };
 
+// A copy of a build, to change some files of. The recordings and pictures,
+// which nothing changes, are linked: copying the thousands there are takes most
+// of a minute on a busy computer.
+function copyBuild(from: string, to: string) {
+  const all = readdirSync(from, { recursive: true, withFileTypes: true });
+  for (const entry of all) {
+    if (!entry.isFile()) continue;
+    const file = join(entry.parentPath, entry.name);
+    const copy = join(to, relative(from, file));
+    mkdirSync(dirname(copy), { recursive: true });
+    if (/\.(mp4|webp)$/.test(entry.name)) linkSync(file, copy);
+    else copyFileSync(file, copy);
+  }
+}
+
 // A newer version: some of its files have new names, and the old ones are gone.
 // Every section's screens are among them, however many sections there are.
 function buildNewer(folder: string, ending: string) {
-  cpSync(V1, folder, { recursive: true });
+  copyBuild(V1, folder);
   const textOf = (name: string) =>
     readFileSync(join(V1, "assets", name), "utf8");
   const renamed = new Map([
@@ -160,7 +178,7 @@ test.beforeAll(async () => {
   V1 = await builtApp();
   buildNewer(V2, "newer");
   buildNewer(V3, "newest");
-  cpSync(V1, OFF, { recursive: true });
+  copyBuild(V1, OFF);
   cpSync("sw/off.js", join(OFF, "sw.js"));
   await start();
 });
@@ -820,16 +838,33 @@ test("a clip that never answers is given up, and the button says so", async () =
   await expect
     .poll(() => page.evaluate(() => !!navigator.serviceWorker.controller))
     .toBe(true);
+  // The worker gives a clip up after 30 seconds: half the time a test has here,
+  // on top of the install. Its clock runs ten times as fast, and says what it
+  // was asked for.
+  const [worker] = context.serviceWorkers();
+  if (!worker) throw new Error("no service worker");
+  await worker.evaluate(() => {
+    const real = AbortSignal.timeout.bind(AbortSignal);
+    const limits: number[] = [];
+    Object.assign(globalThis, { limits });
+    AbortSignal.timeout = (ms) => {
+      limits.push(ms);
+      return real(ms / 10);
+    };
+  });
   await page.getByRole("link", { name: /Vocabulary/ }).click();
   await vocabulary(page);
   const button = page.getByRole("button", { name: /^Play / }).first();
   await button.click();
   await expect.poll(() => asked).toBeGreaterThan(0);
-  // The worker's 30 seconds, and nothing before them.
+  // The worker's limit, and nothing before it.
   await expect(button).toHaveAttribute("aria-pressed", "true");
-  await expect(button).toHaveAccessibleName(/could not play/, {
-    timeout: 40_000,
-  });
+  await expect(button).toHaveAccessibleName(/could not play/);
+  expect(
+    await worker.evaluate(
+      () => (globalThis as unknown as { limits: number[] }).limits,
+    ),
+  ).toContain(30_000);
   await expect(button).toHaveAttribute("aria-pressed", "false");
   await expect.poll(() => dropped).toBe(asked);
   await context.close();
