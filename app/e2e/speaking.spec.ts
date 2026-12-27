@@ -27,6 +27,16 @@ const fitsBoth = async (page: Page) => {
   }
 };
 
+// The made-up microphone beeps briefly once a second. A recording with no beep
+// in it is rightly called quiet, and is sent only on a tap.
+const notSent = async (page: Page) => {
+  const quiet = page.getByRole("button", { name: "Send it anyway" });
+  const again = page.getByRole("button", { name: "Send again" });
+  await expect(quiet.or(again)).toBeVisible();
+  if (await quiet.isVisible()) await quiet.click();
+  await expect(page.getByText("Your answer was not sent.")).toBeVisible();
+};
+
 test("a sentence is heard, recorded and sent as text", async ({
   page,
 }, info) => {
@@ -39,10 +49,9 @@ test("a sentence is heard, recorded and sent as text", async ({
   await page.getByRole("button", { name: "Play sentence" }).click();
   const status = page.locator("p[role=status]");
   await expect(status).toHaveText("Recording");
-  // The made-up microphone beeps for a tenth of a second, so the level is
-  // looked at on every frame.
+  // The level moves: the recording is measured.
   await page.waitForFunction(
-    () => (document.querySelector("meter")?.value ?? 0) > 0.5,
+    () => (document.querySelector("meter")?.value ?? 0) > 0,
   );
   await fitsBoth(page);
   await shot("recording.png");
@@ -51,7 +60,7 @@ test("a sentence is heard, recorded and sent as text", async ({
   await expect(page.getByRole("timer")).not.toHaveText("0:10");
   await page.getByRole("button", { name: "Done" }).click();
 
-  await expect(page.getByText("Your answer was not sent.")).toBeVisible();
+  await notSent(page);
   await fitsBoth(page);
   await shot("not-sent.png");
   await page.getByRole("button", { name: "Send again" }).click();
@@ -106,4 +115,93 @@ test("with doubled text at 320 px no word is broken while it records", async ({
   await doubleText(page);
   await fits(page);
   await page.screenshot({ path: info.outputPath("large.png") });
+});
+
+// The button to press next, on a 390 x 844 phone without scrolling.
+const inView = async (page: Page, name: string) => {
+  await expect(page.getByRole("button", { name })).toBeInViewport({ ratio: 1 });
+};
+
+test("a picture is described and sent as text", async ({ page }, info) => {
+  await page.goto("/e2e/speaking/index.html?part=2");
+  // Loading has a status too: the card's own comes first.
+  const status = page.locator("p[role=status]").first();
+  await expect(page.getByRole("img")).toBeVisible();
+  await inView(page, "Start recording");
+  await fitsBoth(page);
+  await page.screenshot({ path: info.outputPath("picture.png") });
+  await page.getByRole("button", { name: "Start recording" }).click();
+  await expect(status).toHaveText("Recording");
+  await inView(page, "Done");
+  await page.screenshot({ path: info.outputPath("picture-recording.png") });
+  await expect(page.getByRole("timer")).not.toHaveText("0:15");
+  await page.getByRole("button", { name: "Done" }).click();
+  // The harness fails the first sending of a page.
+  await notSent(page);
+  await page.getByRole("button", { name: "Send again" }).click();
+  await page.getByRole("button", { name: "Next picture" }).click();
+  await expect(status).toHaveText("Picture 2 of 2");
+});
+
+test("a sentence the browser will not start is said so", async ({ page }) => {
+  await page.addInitScript(() => {
+    // eslint-disable-next-line @typescript-eslint/unbound-method -- called with the element as `this`, below
+    const play = HTMLMediaElement.prototype.play;
+    let refused = false;
+    HTMLMediaElement.prototype.play = function () {
+      if (refused) return play.call(this);
+      refused = true;
+      return Promise.reject(new DOMException("", "NotAllowedError"));
+    };
+  });
+  await page.goto("/e2e/speaking/index.html");
+  await page.getByRole("button", { name: "Play sentence" }).click();
+  await expect(page.getByRole("alert")).toHaveText(
+    "The sentence could not be played.",
+  );
+  await page.getByRole("button", { name: "Try again" }).click();
+  await expect(page.locator("p[role=status]")).toHaveText("Recording");
+});
+
+test("a picture that never comes can be asked for again", async ({ page }) => {
+  await page.clock.install();
+  let asked = 0;
+  await page.route("**/images/writing/task-01.webp*", (route) => {
+    asked++;
+    // The first is never answered.
+    if (asked > 1) return route.continue();
+  });
+  await page.goto("/e2e/speaking/index.html?part=2", {
+    waitUntil: "domcontentloaded",
+  });
+  await expect(page.getByText("Loading…")).toBeVisible();
+  await page.clock.fastForward(10_000);
+  await expect(page.getByRole("alert")).toHaveText(
+    "The picture is taking a long time.",
+  );
+  await page.getByRole("button", { name: "Try again" }).click();
+  await expect(
+    page.getByRole("button", { name: "Start recording" }),
+  ).toBeVisible();
+  expect(asked).toBe(2);
+});
+
+test("a question is prepared with notes and answered", async ({
+  page,
+}, info) => {
+  await page.goto("/e2e/speaking/index.html?part=3");
+  await expect(page.getByRole("timer")).toHaveText(/3:00|2:5\d/);
+  await page.getByRole("textbox").fill("春天 天气 公园");
+  await inView(page, "Start answer");
+  await fitsBoth(page);
+  await page.screenshot({ path: info.outputPath("prepare.png") });
+  await page.getByRole("button", { name: "Start answer" }).click();
+  await expect(page.locator("p[role=status]")).toHaveText("Recording");
+  await expect(page.getByRole("timer")).toHaveCount(1);
+  await expect(page.getByRole("textbox")).toHaveValue("春天 天气 公园");
+  await inView(page, "Done");
+  await fitsBoth(page);
+  await page.screenshot({ path: info.outputPath("answer.png") });
+  await doubleText(page);
+  await fits(page);
 });

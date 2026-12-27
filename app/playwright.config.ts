@@ -5,7 +5,7 @@
 import { defineConfig } from "@playwright/test";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { PAPERS } from "./e2e/papers";
+import { PAPERS, SETS } from "./e2e/papers";
 
 // Its own server, never one already there: that could be another checkout's.
 // E2E_PORT picks another port when this one is taken.
@@ -34,9 +34,10 @@ export default defineConfig({
       VITE_SUPABASE_URL: "https://supabase.test",
       VITE_SUPABASE_PUBLISHABLE_KEY: "sb_publishable_test",
       VITE_API_URL: "https://api.test",
-      // The mock's made-up papers. Not set for the whole process: knip reads
+      // The made-up papers and speaking sets. Not set for the whole process: knip reads
       // this file and then vite.config.ts, which would refuse it.
       EXAMS_DIR: PAPERS,
+      SPEAKING_DIR: SETS,
     },
   },
 });
