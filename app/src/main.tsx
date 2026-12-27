@@ -22,7 +22,10 @@ if (import.meta.env.PROD && "serviceWorker" in navigator)
     void navigator.serviceWorker.register("/sw.js").catch(() => undefined);
   });
 
-createRoot(root, { onCaughtError: logCrash }).render(
+createRoot(root, {
+  onCaughtError: logCrash,
+  onRecoverableError: logCrash,
+}).render(
   <StrictMode>
     <App />
   </StrictMode>,

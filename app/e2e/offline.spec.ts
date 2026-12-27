@@ -28,6 +28,8 @@ import type { AddressInfo } from "node:net";
 import { tmpdir } from "node:os";
 import { extname, join } from "node:path";
 import { writeServiceWorker } from "../sw/build";
+import { fits } from "./fits";
+import { scaleText } from "./text";
 import { builtApp } from "./built";
 import { signedIn } from "./learner";
 import { write } from "./pen";
@@ -174,10 +176,14 @@ test.beforeEach(() => {
 
 // A browser with its storage on disk, so that it can be closed and opened
 // again, with a signed-in learner at HSK 2.
-async function open(folder: string): Promise<BrowserContext> {
+async function open(
+  folder: string,
+  serviceWorkers: "allow" | "block" = "allow",
+): Promise<BrowserContext> {
   const context = await chromium.launchPersistentContext(folder, {
     channel: process.env.CI ? "chromium" : "msedge",
     baseURL: address(),
+    serviceWorkers,
   });
   await signedIn(context);
   return context;
@@ -450,6 +456,37 @@ test("a section that cannot be fetched shows the error screen, which reloads", a
   instead = undefined;
   await page.getByRole("button", { name: "Reload" }).click();
   await vocabulary(page);
+  await context.close();
+});
+
+// With no stored copy, a page load here would lose the app.
+test("offline, Back and Go to Home leave the error screen", async () => {
+  const context = await open(profile(), "block");
+  const page = await context.newPage();
+  await page.goto("/");
+  await home(page);
+  await page.evaluate(() => {
+    document.documentElement.dataset.sameDocument = "yes";
+  });
+  await context.setOffline(true);
+  const crashed = page.getByRole("heading", { name: "Something went wrong." });
+  const crash = async () => {
+    await page.getByRole("link", { name: /Vocabulary/ }).click();
+    await expect(crashed).toBeFocused();
+  };
+  await crash();
+  await page.setViewportSize({ width: 320, height: 640 });
+  await scaleText(page, 2);
+  await fits(page);
+  await page.goBack();
+  await home(page);
+  await crash();
+  await page.getByRole("link", { name: "Go to Home" }).click();
+  await home(page);
+  await expect(page.locator("html")).toHaveAttribute(
+    "data-same-document",
+    "yes",
+  );
   await context.close();
 });
 

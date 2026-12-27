@@ -10,6 +10,11 @@
   overflow-wrap: anywhere;
 }
 
+/* With large text on a narrow phone, "Something" still fits on its line. */
+.screen h1 {
+  font-size: min(1.5rem, 7.5vw);
+}
+
 .screen a {
   display: flex;
   align-items: center;

@@ -58,5 +58,8 @@ test("the app starts with the theme and the global styles", async () => {
 test("a crash is logged by logCrash", async () => {
   await start("");
   const { logCrash } = await import("./ui/logCrash");
-  expect(createRoot.mock.lastCall?.[1]).toEqual({ onCaughtError: logCrash });
+  expect(createRoot.mock.lastCall?.[1]).toEqual({
+    onCaughtError: logCrash,
+    onRecoverableError: logCrash,
+  });
 });

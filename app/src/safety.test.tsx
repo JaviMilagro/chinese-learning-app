@@ -1,10 +1,16 @@
 // A screen that throws (docs/contracts/app.md, Screens).
 
-import { act, render, renderHook, screen } from "@testing-library/react";
+import {
+  act,
+  fireEvent,
+  render,
+  renderHook,
+  screen,
+} from "@testing-library/react";
 import { beforeEach, expect, test, vi } from "vitest";
 import { App } from "./App";
 import { signIn } from "./data/fake-supabase";
-import { setLevel, useExamSession } from "./data/functions";
+import { setLevel, useExamSession, useProfile } from "./data/functions";
 import { currentLearner } from "./data/learner";
 import { onboarded, pressReload, setUpShell } from "./data/test-shell";
 import { logCrash } from "./ui/logCrash";
@@ -17,6 +23,15 @@ vi.mock("./features/vocabulary/routes", () => {
   };
   return {
     vocabularyRoutes: [{ path: "/vocabulary", element: <Broken /> }],
+  };
+});
+// A screen that throws what is no error.
+vi.mock("./features/listening/routes", () => {
+  const Broken = () => {
+    throw SAID as unknown as Error;
+  };
+  return {
+    listeningRoutes: [{ path: "/listening", element: <Broken /> }],
   };
 });
 // Screens whose file is gone, as after a new version.
@@ -65,17 +80,81 @@ test.each(["/vocabulary", "/writing"])(
   },
 );
 
+test("a thrown string leaves the one line, without the string", async () => {
+  const logged = vi.spyOn(console, "error").mockImplementation(() => {});
+  await signIn(shell.client, shell.me);
+  openAt("/listening");
+  await crashed();
+  expect(document.body).not.toHaveTextContent(SAID);
+  expect(logged.mock.calls).toEqual([["A screen crashed: string"]]);
+});
+
+const home = () => screen.findByText("Ana", undefined, { timeout: 4000 });
+
+test.each([
+  [
+    "Back",
+    () => {
+      history.back();
+    },
+    () => {
+      history.forward();
+    },
+  ],
+  [
+    "Go to Home",
+    () => {
+      fireEvent.click(screen.getByRole("link", { name: "Go to Home" }));
+    },
+    () => {
+      history.back();
+    },
+  ],
+])(
+  "%s leaves the error screen without loading the page",
+  async (_, leave, again) => {
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    await signIn(shell.client, shell.me);
+    history.replaceState(null, "", "/");
+    history.pushState(null, "", "/vocabulary");
+    render(<App />, { onCaughtError: logCrash });
+    await crashed();
+    leave();
+    expect(await home()).toBeInTheDocument();
+    expect(location.pathname).toBe("/");
+    expect(screen.queryByText("Something went wrong.")).toBeNull();
+    // A screen that throws again brings it back.
+    again();
+    expect(await crashed()).toHaveFocus();
+  },
+);
+
+test("a click for a new tab is left to the browser", async () => {
+  vi.spyOn(console, "error").mockImplementation(() => {});
+  await signIn(shell.client, shell.me);
+  openAt("/vocabulary");
+  await crashed();
+  const link = screen.getByRole("link", { name: "Go to Home" });
+  expect(fireEvent.click(link, { ctrlKey: true })).toBe(true);
+  expect(location.pathname).toBe("/vocabulary");
+});
+
 test("what waits to be sent and a mock under way survive a crash", async () => {
   vi.spyOn(console, "error").mockImplementation(() => {});
   await signIn(shell.client, shell.me);
   const session = { formId: "hsk2-mini-1", answers: { one: "B" } };
-  const before = renderHook(() => useExamSession());
+  const before = renderHook(() => ({
+    exam: useExamSession(),
+    profile: useProfile(),
+  }));
+  // A level can be picked once the profile says which are open.
   await vi.waitFor(() => {
-    expect(before.result.current[0]).toBeNull();
+    expect(before.result.current.profile).toBeTruthy();
+    expect(before.result.current.exam[0]).toBeNull();
   });
   shell.server.state.offline = true;
-  await act(() => setLevel(1));
-  await act(() => before.result.current[1](session));
+  await act(() => setLevel(3));
+  await act(() => before.result.current.exam[1](session));
   before.unmount();
 
   openAt("/vocabulary");
