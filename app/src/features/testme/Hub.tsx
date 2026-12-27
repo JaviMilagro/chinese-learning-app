@@ -12,8 +12,14 @@ import { SegmentedTabs } from "../../ui/SegmentedTabs";
 import { SpeakingLater } from "./ComingLater";
 import { QuizTab } from "./QuizTab";
 
+// Changes one pick in the address, from what the address holds by then.
+type Change = (
+  name: string,
+  pick: (asked: string | null) => string | null,
+) => void;
+
 export interface Tabs {
-  Mock: ComponentType<{ level: number }>;
+  Mock: ComponentType<{ level: number; change: Change }>;
   Speaking: ComponentType<{ level: number }>;
 }
 
@@ -32,10 +38,7 @@ export function Hub({ tabs: { Mock, Speaking } }: { tabs: Tabs }) {
   const speakingOpen = useSpeakingOpen(level);
   const silent = level ? !hasSpeakingTest(level) : false;
   // In place, so that Back leaves the hub.
-  const change = (
-    name: string,
-    pick: (asked: string | null) => string | null,
-  ) => {
+  const change: Change = (name, pick) => {
     // Not `params`, which is as old as the last drawing of the screen.
     const next = new URLSearchParams(window.location.search);
     const value = pick(next.get(name));
@@ -76,7 +79,7 @@ export function Hub({ tabs: { Mock, Speaking } }: { tabs: Tabs }) {
           {tab === "quiz" ? (
             <QuizTab key={level} level={level} change={change} />
           ) : tab === "mock" ? (
-            <Mock level={level} />
+            <Mock level={level} change={change} />
           ) : speakingOpen ? (
             <Speaking level={level} />
           ) : (

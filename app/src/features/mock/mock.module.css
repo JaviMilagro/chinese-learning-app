@@ -279,7 +279,7 @@
   color: var(--secondary-text);
 }
 
-/* Full and mini share a row while their sums fit in it. */
+/* Full and mini share a row. */
 .lengths {
   display: flex;
   flex-wrap: wrap;
@@ -291,18 +291,8 @@
 }
 
 button.length {
-  display: flex;
-  flex: 1 1 10em;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 2px;
-  text-align: left;
-  white-space: normal;
-}
-
-.length span {
-  font-size: 12px;
-  font-weight: 500;
+  flex: 1 1 5em;
+  padding: 8px 12px;
 }
 
 .rule {
@@ -313,19 +303,4 @@ button.length {
   margin: 0;
   font-size: 13px;
   color: var(--secondary-text);
-}
-
-/* The last mock's score, in the card's icon tile. */
-.total {
-  font-size: 13px;
-  font-weight: 600;
-  white-space: nowrap;
-}
-
-/* The tile is as wide as a long score needs. Its edge is seen only in a
-   contrast theme, which colours it and drops the background. */
-span:has(> .total) {
-  width: max-content;
-  min-width: var(--tap);
-  border: 2px solid transparent;
 }
