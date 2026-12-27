@@ -38,6 +38,28 @@ interface Progress {
   answers: Readonly<Record<string, Answer>>;
 }
 
+const isAnswer = (value: unknown) =>
+  value === null ||
+  typeof value === "string" ||
+  (Array.isArray(value) && value.every((one) => typeof one === "number"));
+
+// The progress the history entry keeps. Anything else counts as none, such as
+// what an older version kept there.
+function keptProgress(state: unknown): Progress | null {
+  const { id, passed, answers } = (state ?? {}) as Partial<
+    Record<keyof Progress, unknown>
+  >;
+  return typeof id === "string" &&
+    Array.isArray(passed) &&
+    passed.every((one) => typeof one === "string") &&
+    typeof answers === "object" &&
+    answers !== null &&
+    !Array.isArray(answers) &&
+    Object.values(answers).every(isAnswer)
+    ? (state as Progress)
+    : null;
+}
+
 function Round({
   level,
   quiz,
@@ -61,7 +83,7 @@ function Round({
   const navigate = useNavigate();
   const location = useLocation();
   const [id] = useState(() => crypto.randomUUID());
-  const progress = (location.state as Progress | null) ?? {
+  const progress = keptProgress(location.state) ?? {
     id,
     passed: [],
     answers: {},

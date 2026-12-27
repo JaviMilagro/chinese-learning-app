@@ -230,6 +230,14 @@ const choose = (name: RegExp) => {
     ),
   );
 };
+// A reload by which every paper reads.
+const reloadWithAllPapers = async () => {
+  const path = `${location.pathname}${location.search}`;
+  const state: unknown = history.state;
+  cleanup();
+  offline.clear();
+  await open(1, path, state);
+};
 // The hub's card.
 const follow = async () => {
   fireEvent.click(await screen.findByRole("link", { name: /Retest missed/ }));
@@ -429,11 +437,7 @@ test("after a reload a paper that now reads brings its question unanswered", asy
   choose(/A cat\./);
   await click("Next question");
   await button("Listen: the question");
-  const path = `${location.pathname}${location.search}`;
-  const state: unknown = history.state;
-  cleanup();
-  offline.clear();
-  await open(1, path, state);
+  await reloadWithAllPapers();
   // Not the one gone past, and nothing is answered for it.
   await screen.findByRole("img", { name: "A fish." });
   expect(screen.getByText("2 / 3")).toBeTruthy();
@@ -441,6 +445,25 @@ test("after a reload a paper that now reads brings its question unanswered", asy
   choose(/A fish\./);
   await click("Next question");
   expect(await button("Listen: the question")).toBeTruthy();
+});
+
+test("answers stay with their questions through a reload, to the results", async () => {
+  offline.add("hsk1-full-2");
+  await retest([OTHER, PICTURE].join(","));
+  choose(/A dog\./);
+  await screen.findByText("Because.");
+  // Answered, and not yet gone past.
+  await reloadWithAllPapers();
+  await screen.findByRole("img", { name: "A fish." });
+  expect(screen.queryByText("Because.")).toBeNull();
+  choose(/A fish\./);
+  await click("Next question");
+  await screen.findByText("Because.");
+  await click("See results");
+  await screen.findByRole("heading", { name: "Retest results" });
+  // The one answered wrongly, and no other.
+  expect(screen.getByRole("img", { name: "A cat." })).toBeTruthy();
+  expect(screen.queryByRole("img", { name: "A fish." })).toBeNull();
 });
 
 test("a photo sentence is never asked, having no answers to pick", async () => {
