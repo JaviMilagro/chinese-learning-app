@@ -2,57 +2,23 @@
 // once, and again only at "Try again". The answers stay in memory until the
 // screen is left, so a failure loses none.
 
-import { useEffect, useState } from "react";
-import { useNavigate } from "react-router";
-import { api, ApiError } from "../../data/api";
-import { countUnsaved, signOut } from "../../data/account";
+import { useState } from "react";
+import { api } from "../../data/api";
 import { saveSuggestedWords } from "../../data/functions";
+import { useSignInAgain } from "../../data/useSignInAgain";
 import { byId } from "../../lib/levels";
+import { once } from "../../lib/once";
 import { Button } from "../../ui/Button";
 import { ConversationFeedback } from "../../ui/ConversationFeedback";
 import { Disclosure } from "../../ui/Disclosure";
-import { focusScreenHeading, Notice } from "../../ui/focus";
+import { FeedbackPending, useAsked } from "../../ui/FeedbackPending";
 import { Pattern } from "../../ui/Pattern";
 import { useLeave } from "../../ui/useLeave";
 import { Frame } from "./Frame";
 import type { Attempt } from "./Session";
 import styles from "./speaking.module.css";
-import { clockTime, once } from "./Trouble";
-
-type Made = Awaited<ReturnType<typeof api.speakingFeedback>>;
-
-type Asked =
-  | { status: "waiting" }
-  | { status: "made"; feedback: Made }
-  // `next` is what can be done about it.
-  | { status: "failed"; why: string; next: "again" | "signIn" | "leave" };
 
 const STATES = { done: "Done ✓", partly: "Partly", not_yet: "Not yet" };
-
-const failure = (error: unknown): Asked => {
-  const code = error instanceof ApiError ? error.code : null;
-  if (error instanceof ApiError && code === "cap_reached") {
-    const when = error.resetsAt ? clockTime(error.resetsAt) : null;
-    return {
-      status: "failed",
-      why: `Today's limit for speaking feedback is used up, so these answers will not be reviewed. Feedback opens again ${when ? `at ${when}` : "later"}.`,
-      next: "leave",
-    };
-  }
-  if (code === "not_signed_in")
-    return {
-      status: "failed",
-      why: "Please sign in again. Your feedback was not made.",
-      next: "signIn",
-    };
-  return {
-    status: "failed",
-    why: navigator.onLine
-      ? "The feedback could not be made. Your answers are still here."
-      : "You are offline. Your answers are still here: try again when you are connected again.",
-    next: "again",
-  };
-};
 
 export function Feedback({
   attempt,
@@ -64,45 +30,13 @@ export function Feedback({
 }) {
   // The attempt as it was handed over: the answers do not change any more.
   const [sent] = useState(attempt);
-  const [tries, setTries] = useState(0);
-  const [asked, setAsked] = useState<Asked>({ status: "waiting" });
+  const { asked, again } = useAsked((signal) => {
+    const { level, setId, answers } = sent;
+    return api.speakingFeedback({ level, setId, answers }, signal);
+  });
+  const signInAgain = useSignInAgain();
   const leave = useLeave("/test?tab=speaking");
   const { label, exam } = byId(sent.level);
-
-  useEffect(() => {
-    const controller = new AbortController();
-    const { level, setId, answers } = sent;
-    const attempted = {
-      level,
-      setId,
-      answers,
-    };
-    api.speakingFeedback(attempted, controller.signal).then(
-      (feedback) => {
-        if (!controller.signal.aborted) setAsked({ status: "made", feedback });
-      },
-      (error: unknown) => {
-        if (!controller.signal.aborted) setAsked(failure(error));
-      },
-    );
-    return () => {
-      controller.abort();
-    };
-  }, [sent, tries]);
-
-  // What was waited for has come.
-  useEffect(() => {
-    if (asked.status === "made") focusScreenHeading();
-  }, [asked.status]);
-
-  // Signing out brings the sign-in screen. With work not yet sent, Profile does
-  // it, which warns first.
-  const navigate = useNavigate();
-  const signInAgain = () => {
-    void countUnsaved().then((unsaved) =>
-      unsaved ? navigate("/profile") : signOut(),
-    );
-  };
 
   const ended = sent.capped && (
     <p className={styles.quiet}>
@@ -115,47 +49,28 @@ export function Feedback({
     return (
       <Frame title={title} onBack={leave}>
         {ended}
-        {asked.status === "waiting" ? (
-          // No Loading, which would offer a reload: that loses the answers.
-          <Notice key="waiting" className={styles.quiet}>
-            Getting your feedback. This can take a minute. If you leave now, it
-            is lost.
-          </Notice>
-        ) : (
-          <>
-            <Notice key="failed" className={styles.notice}>
-              {asked.why}
-            </Notice>
-            {asked.next === "again" && (
-              <Button
-                onClick={once(() => {
-                  setAsked({ status: "waiting" });
-                  setTries(tries + 1);
-                })}
-              >
-                Try again
-              </Button>
-            )}
-            {asked.next === "signIn" && (
-              <Button onClick={once(signInAgain)}>Sign in again</Button>
-            )}
-            {asked.next !== "again" && (
-              <Button variant="ghost" onClick={once(leave)}>
-                Back to Test Me
-              </Button>
-            )}
-          </>
-        )}
+        <FeedbackPending
+          failure={asked.status === "failed" ? asked : undefined}
+          waiting="Getting your feedback. This can take a minute. If you leave now, it is lost."
+          kept="Your answers are"
+          capped={(opens) =>
+            `Today's limit for speaking feedback is used up, so these answers will not be reviewed. Feedback opens again ${opens}.`
+          }
+          leaveLabel="Back to Test Me"
+          onRetry={again}
+          onSignIn={signInAgain}
+          onLeave={leave}
+        />
       </Frame>
     );
 
-  const { partChecks } = asked.feedback;
+  const { partChecks } = asked.value;
   const done = partChecks.filter((one) => one.state === "done").length;
   return (
     <Frame title={title} onBack={leave} bare>
       {ended}
       <ConversationFeedback
-        feedback={asked.feedback}
+        feedback={asked.value}
         badge="Estimated"
         summary={`${String(done)} of ${String(partChecks.length)} parts done`}
         onSave={(words) => saveSuggestedWords(words, "test")}

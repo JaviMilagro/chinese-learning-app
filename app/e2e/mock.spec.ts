@@ -252,8 +252,16 @@ test("large text leaves a picture of Reading to be seen", async ({
   await uncovered(page, /^Answers to question/);
 });
 
-// Through Listening and the pause, to the first page of Reading.
+// A very short real recording.
+const SHORT_CLIP = "../assets/audio/r9/r9_088.mp4";
+
+// Through Listening and the pause, to the first page of Reading. The paper's own
+// recordings play in real time, half of what a test has: that they play is the
+// Listening test's to see, and here every one is a very short one.
 async function toReading(page: Page, delivery = "Paper") {
+  await page.route("**/audio/**", (route) =>
+    route.fulfill({ path: SHORT_CLIP, contentType: "video/mp4" }),
+  );
   await page.clock.install();
   await page.goto("/test/mock/full");
   await button(page, delivery).click();
@@ -261,7 +269,6 @@ async function toReading(page: Page, delivery = "Paper") {
   // Past both Listening items, without waiting for them.
   for (const part of ["第一部分", "第二部分"]) {
     await expect(page.getByText(part)).toBeVisible();
-    await expect(status(page)).toHaveText("Playing 1 of 2");
     await expect(status(page)).toHaveText("Pause");
     await page.clock.runFor(6_000);
     await expect(status(page)).toContainText("Answer now");

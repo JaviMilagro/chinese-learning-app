@@ -6,7 +6,10 @@ import { api, ApiError } from "../../data/api";
 import { setTalk } from "../../data/functions";
 import type { Routes } from "../../lib/api-types";
 import { loadSdk, startCall, type Turn } from "./agent";
-import { finishKept, finishTalk, holdTalk } from "./finish";
+import type { Finished } from "./Feedback";
+import { finishKept, finishTalk, holdTalk, Refused } from "./finish";
+
+type Finish = Routes["POST /talk/sessions/{id}/finish"]["body"];
 
 export type TalkStart = Omit<Routes["POST /talk/sessions"]["body"], "id">;
 
@@ -29,6 +32,10 @@ export function useTalk({ level, topicId, englishHelp }: TalkStart) {
   const [speaking, setSpeaking] = useState(false);
   const [muted, setMuted] = useState(false);
   const mute = useRef<(muted: boolean) => void>(() => undefined);
+  const hangUp = useRef<() => void>(() => undefined);
+  const finishing = useRef<() => Promise<Finished>>(() =>
+    Promise.reject(new Error("no talk yet")),
+  );
 
   useEffect(() => {
     const id = crypto.randomUUID();
@@ -40,6 +47,10 @@ export function useTalk({ level, topicId, englishHelp }: TalkStart) {
     let asked = false;
     let booked = false;
     let finished = false;
+    // Whether the screen shows the feedback, from which the finish can be sent
+    // again, and whether one is on its way.
+    let resends = false;
+    let sending = false;
     // The talk as it is kept until its finish is answered.
     const talk = { id, at: 0, conversationId: null as string | null };
     const keep = () => setTalk(id, talk).catch(() => undefined);
@@ -52,6 +63,36 @@ export function useTalk({ level, topicId, englishHelp }: TalkStart) {
     let release: () => void = () => undefined;
     let limit: number | undefined;
     let dialled: ReturnType<typeof startCall> | undefined;
+    // What the finish sends, once the call is over.
+    let over: (body: Finish) => void = () => undefined;
+    const body = new Promise<Finish>((resolve) => {
+      over = resolve;
+    });
+    // Let go only once this screen sends nothing more: another tab that finds
+    // the talk free finishes it with none of its words.
+    const settled = (error?: unknown) => {
+      sending = false;
+      if (!error || error instanceof Refused || !resends || gone()) release();
+    };
+    // The finish's answer. After a failure, asking sends it again.
+    let sent: Promise<Finished> | undefined;
+    const send = () => {
+      if (!sent) {
+        sending = true;
+        sent = body.then((said) => finishTalk(talk, said));
+        sent.then(
+          () => {
+            settled();
+          },
+          (error: unknown) => {
+            sent = undefined;
+            settled(error);
+          },
+        );
+      }
+      return sent;
+    };
+    finishing.current = send;
     const show = () => {
       setTurns([...said]);
     };
@@ -59,16 +100,23 @@ export function useTalk({ level, topicId, englishHelp }: TalkStart) {
     const finish = async () => {
       if (finished) return;
       finished = true;
+      sending = true;
       window.clearTimeout(limit);
       const call = await dialled?.catch(() => undefined);
       await call?.hangUp();
       if (call && talk.conversationId === null) await named(call.id);
-      await finishTalk(talk, {
+      over({
         conversationId: call?.id ?? null,
         turns: said.map((turn) => ({ ...turn, asrLowConfidence: false })),
       });
-      release();
+      await send().catch(() => undefined);
     };
+    const toFeedback = () => {
+      resends = true;
+      setPhase("ended");
+      void finish();
+    };
+    hangUp.current = toFeedback;
     const start = async () => {
       // Before the start: a file that cannot be fetched books no talking time.
       await loadSdk();
@@ -120,7 +168,11 @@ export function useTalk({ level, topicId, englishHelp }: TalkStart) {
         speaking: setSpeaking,
         ended: (fault) => {
           if (finished) return;
-          setPhase(fault ? "lost" : "ended");
+          if (!fault) {
+            toFeedback();
+            return;
+          }
+          setPhase("lost");
           void finish();
         },
       });
@@ -133,10 +185,7 @@ export function useTalk({ level, topicId, englishHelp }: TalkStart) {
       if (finished) return;
       // At the time booked, counted from when it connected. The agent's own
       // limit is the second guard.
-      limit = window.setTimeout(() => {
-        setPhase("ended");
-        void finish();
-      }, maxSeconds * 1000);
+      limit = window.setTimeout(toFeedback, maxSeconds * 1000);
     };
     start().catch((error: unknown) => {
       const full = error instanceof ApiError && error.code === "cap_reached";
@@ -147,7 +196,9 @@ export function useTalk({ level, topicId, englishHelp }: TalkStart) {
     });
     return () => {
       left = true;
-      if (booked) void finish();
+      // With a finish on its way, its answer lets the talk go.
+      if (finished && !sending) release();
+      else if (booked) void finish();
     };
   }, [level, topicId, englishHelp]);
 
@@ -156,6 +207,11 @@ export function useTalk({ level, topicId, englishHelp }: TalkStart) {
     turns,
     speaking,
     muted,
+    // Ends the talk and leaves the screen on it.
+    end: () => {
+      hangUp.current();
+    },
+    feedback: () => finishing.current(),
     toggleMute: () => {
       mute.current(!muted);
       setMuted(!muted);

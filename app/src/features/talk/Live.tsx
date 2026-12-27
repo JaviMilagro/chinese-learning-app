@@ -14,15 +14,15 @@ import { SectionBackground } from "../../ui/SectionBackground";
 import { useLeave } from "../../ui/useLeave";
 import { useLoaded } from "../../ui/WhenRead";
 import { englishHelp } from "./englishHelp";
+import { Feedback } from "./Feedback";
 import styles from "./live.module.css";
-import { wasTapped } from "./tap";
+import { forgetTap, wasTapped } from "./tap";
 import { topicsOf } from "./topics";
 import { useTalk, type Phase, type TalkStart } from "./useTalk";
 
 // What the line under the orb says once it is not a matter of who speaks.
-const SAYS: Record<Exclude<Phase, "live">, string> = {
+const SAYS: Record<Exclude<Phase, "live" | "ended">, string> = {
   connecting: "Connecting…",
-  ended: "The talk has ended.",
   lost: "The connection was lost.",
   full: "No more talks can be started today.",
   failed:
@@ -39,7 +39,8 @@ function Talk({
   onLeave: () => void;
   onAgain: () => void;
 }) {
-  const { phase, turns, speaking, muted, toggleMute } = useTalk(start);
+  const { phase, turns, speaking, muted, end, feedback, toggleMute } =
+    useTalk(start);
   // A file of the app could not be fetched: the app offers Reload, and asking
   // again would fail the same way.
   const stale = useStale();
@@ -52,6 +53,15 @@ function Talk({
   const listening = speaking ? "小雅 is speaking" : "Listening to you";
   const who = muted ? "Muted" : listening;
   const tone = speaking ? "agent" : muted ? "muted" : "user";
+  if (phase === "ended")
+    return (
+      <Feedback
+        about={title}
+        ask={feedback}
+        onAgain={onAgain}
+        onLeave={onLeave}
+      />
+    );
   return (
     <div className={styles.screen}>
       <ScreenHeader
@@ -103,7 +113,10 @@ function Talk({
             </Button>
             <Button
               onClick={(clicks) => {
-                if (clicks <= 1) onLeave();
+                if (clicks > 1) return;
+                // Not yet connected, there is no talk to tell of.
+                if (phase === "live") end();
+                else onLeave();
               }}
             >
               End
@@ -132,6 +145,9 @@ function Talk({
 
 export function Live() {
   const [tapped] = useState(wasTapped);
+  // Used up: wherever the learner goes from here, the way back starts no talk.
+  // The state above is already read where an effect is run twice.
+  useEffect(() => forgetTap, []);
   return tapped ? <Call /> : <Navigate to="/talk" replace />;
 }
 
