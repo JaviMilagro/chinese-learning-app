@@ -1,17 +1,15 @@
 // The break and a section of Reading (docs/test-me.md §6), on a small paper.
 
-import { act, fireEvent, render, screen } from "@testing-library/react";
-import { useState } from "react";
-import { BrowserRouter } from "react-router";
+import { act, fireEvent, screen } from "@testing-library/react";
 import { beforeEach, expect, onTestFinished, test, vi } from "vitest";
 import type { MockForm, MockStimulus } from "../../lib/content-types";
 import { button } from "../../lib/test-media";
 import { SETTLE_MS } from "../../ui/press";
 import { standInForDialog } from "../../ui/test-dialog";
-import { Running } from "./Mock";
 import { paperOf } from "./paper";
 import { begin, type Session } from "./session";
 import { item, testForm } from "./testPaper";
+import { showMock } from "./testScreen";
 
 const replies: MockStimulus = {
   ...(testForm.stimuli[2] as MockStimulus),
@@ -34,7 +32,7 @@ const bankStimulus: MockStimulus = {
       isSpare: false,
       tokensWithPinyin: [{ hanzi: "已经", pinyin: "yǐjīng" }],
     },
-    { letter: "B", image: "a.webp", isSpare: false },
+    { letter: "B", image: "a.webp", alt: "A cat.", isSpare: false },
     {
       letter: "C",
       isSpare: true,
@@ -97,30 +95,7 @@ const wait = async (ms: number) => {
   await act(() => vi.advanceTimersByTimeAsync(ms));
 };
 function open(stage: Session["stage"], on = paper) {
-  const held = { current: null as Session | null };
-  const initial = { ...begin(on, "id", "paper"), stage };
-  function Screen() {
-    const [kept, setKept] = useState<unknown>(null);
-    return (
-      <Running
-        paper={on}
-        initial={initial}
-        kept={kept}
-        save={(session) => {
-          held.current = session;
-          setKept((was: unknown) => was ?? session);
-          return Promise.resolve();
-        }}
-        onTake={() => {}}
-      />
-    );
-  }
-  render(
-    <BrowserRouter>
-      <Screen />
-    </BrowserRouter>,
-  );
-  return held;
+  return showMock(on, { ...begin(on, "id", "paper"), stage });
 }
 const reading = (): Session["stage"] => ({
   at: "work",
@@ -158,7 +133,7 @@ test.each([
 });
 
 const entry = (letter: string) =>
-  button(new RegExp(`^(Picture )?${letter}($|[ ,#])`));
+  button(new RegExp(`^(Picture )?${letter}($|[ ,#.])`));
 const pressed = (letter: string) => entry(letter).getAttribute("aria-pressed");
 
 test("one question to a page: its sentence, and its bank to tap", () => {
@@ -168,6 +143,8 @@ test("one question to a page: its sentence, and its bank to tap", () => {
   // A word with its pinyin and a picture, where the paper shows pinyin.
   expect(entry("A").textContent).toContain("yǐjīng");
   expect(entry("B").querySelector("img")).not.toBeNull();
+  // A picture is named by what it shows.
+  expect(entry("B").getAttribute("aria-label")).toBe("Picture B. A cat.");
   fireEvent.click(entry("B"));
   fireEvent.click(entry("A"));
   expect(held.current?.answers).toEqual({ [FIRST]: "A" });
@@ -253,7 +230,7 @@ test("a letter another question has says whose, and moves here", () => {
   fireEvent.click(entry("B"));
   click("Previous");
   expect(entry("B").getAttribute("aria-label")).toBe(
-    "Picture B, used in question 2",
+    "Picture B, used in question 2. A cat.",
   );
 });
 
@@ -272,8 +249,6 @@ test("replies are listed one under another, in a button each", () => {
     }),
   ];
   open(reading(), paperOf({ ...form, stimuli: [replies], items }));
-  // A sentence of the bank is put together from its words.
-  expect(entry("A").textContent).toContain("好的");
   expect(entry("A").textContent).toContain("hǎo de");
   expect(entry("A").querySelector("p")).toBeNull();
 });

@@ -5,6 +5,7 @@ import type { MockForm, TestItem } from "../../lib/content-types";
 import { byId } from "../../lib/levels";
 
 export type Work = "reading" | "writing";
+export const SECTION_NAMES = { reading: "Reading", writing: "Writing" };
 
 interface ListenStep {
   item: TestItem;
@@ -47,7 +48,8 @@ function listening(form: MockForm, item: TestItem): ListenStep {
 export const isMatching = ({ type }: TestItem) =>
   type === "read_pic_match" ||
   type === "read_reply_match" ||
-  type === "read_word_bank";
+  type === "read_word_bank" ||
+  type === "write_component";
 
 // A matching item has a page to itself; the questions on one text share one.
 const pages = (items: TestItem[]) =>
