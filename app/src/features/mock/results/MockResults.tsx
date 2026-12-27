@@ -83,6 +83,9 @@ function Result({ id }: { id: string }) {
       onRetry={() => {
         setAttempt(attempt + 1);
       }}
+      onReview={() => {
+        void navigate("review");
+      }}
       onDone={() => {
         void navigate("/test?tab=mock");
       }}

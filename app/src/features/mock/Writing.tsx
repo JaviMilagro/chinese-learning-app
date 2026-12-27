@@ -2,8 +2,9 @@
 // character from its pinyin, drawn on paper or picked on a computer, and a
 // sentence about a picture. A mock says nothing of either before its end.
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import type { TestItem } from "../../lib/content-types";
+import { plural } from "../../lib/format";
 import { imageUrl } from "../../lib/media";
 import { Sentence } from "../../ui/Sentence";
 import { WriteChar } from "../../ui/WriteChar";
@@ -43,6 +44,7 @@ export function Pick({
   onPick: (value: string | null) => void;
 }) {
   const [typed, setTyped] = useState("");
+  const box = useRef<HTMLInputElement>(null);
   const found = candidatesFor(typed);
   // The one picked before stands there when its page comes back.
   const offered =
@@ -51,6 +53,7 @@ export function Pick({
     <>
       <Gapped item={item} />
       <input
+        ref={box}
         type="text"
         aria-label="Type the pinyin of the missing character"
         placeholder="Type its pinyin"
@@ -64,6 +67,16 @@ export function Pick({
           setTyped(event.target.value);
         }}
       />
+      {/* The one line all along, so that each change is read out. Where
+          there are characters to see, only a screen reader needs it. */}
+      <p
+        role="status"
+        className={found.length > 0 ? styles.unseen : styles.status}
+      >
+        {found.length > 0
+          ? plural(found.length, "character")
+          : typed.trim() && "No character for this pinyin"}
+      </p>
       <div role="group" aria-label="Characters" className={styles.candidates}>
         {offered.map((char) => (
           <button
@@ -74,7 +87,10 @@ export function Pick({
             aria-pressed={char === picked}
             onClick={(event) => {
               // Not the second tap of a double tap.
-              if (event.detail < 2) onPick(char === picked ? null : char);
+              if (event.detail > 1) return;
+              // One offered only as the picked one goes with the pick.
+              if (char === picked) box.current?.focus();
+              onPick(char === picked ? null : char);
             }}
           >
             {char}
