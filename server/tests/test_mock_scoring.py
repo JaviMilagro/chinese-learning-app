@@ -6,7 +6,7 @@ import pytest
 
 from app.errors import ApiError, Code
 from app.services.mock_scoring import round_half_up, score, section_scores
-from tests.papers import hsk3, paper
+from tests.papers import hsk3, paper, whole
 
 PAPER = hsk3("hsk3-full-1")
 
@@ -68,4 +68,29 @@ def test_blank_sentences_need_no_marking() -> None:
 def test_an_answer_that_cannot_be_one_of_the_paper_is_refused(given: dict[str, Any]) -> None:
     with pytest.raises(ApiError) as error:
         score(PAPER, given)
+    assert error.value.code == Code.INVALID
+
+
+def right_answer(item: dict[str, Any]) -> str:
+    if item["type"] == "write_photo_sentence":
+        return "我很高兴。"
+    key = item["answer"]["targetChar" if item["type"] == "write_char_pinyin" else "correctKey"]
+    return str(key)
+
+
+@pytest.mark.parametrize("length", ["full", "mini"])
+@pytest.mark.parametrize("level", [1, 2, 3])
+def test_a_whole_paper_of_each_level_answered_right_is_all_right(level: int, length: str) -> None:
+    one = whole(level, length)
+    scored = score(one, {item["itemId"]: right_answer(item) for item in one["items"]})
+    assert scored.missed == []
+    assert scored.correct_items == len(one["items"]) - len(scored.sentences)
+    marks = dict.fromkeys(scored.sentences, 100)
+    assert [section["score"] for section in section_scores(scored, marks)] == [100] * (2 if level == 1 else 3)
+
+
+@pytest.mark.parametrize("kind", ["write_composition", "order_words"])
+def test_a_type_the_scorer_does_not_know_is_refused_not_scored(kind: str) -> None:
+    with pytest.raises(ApiError) as error:
+        score(paper("hsk3-mini-1", {"W1": [(kind, None, None)]}), {})
     assert error.value.code == Code.INVALID

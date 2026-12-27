@@ -16,7 +16,7 @@ from app.auth import signed_in
 from app.services.mock_forms import CONTENT, content_dir
 from app.services.supabase import Supabase, get_supabase
 from tests.conftest import KEY, URL
-from tests.papers import hsk3
+from tests.papers import hsk3, whole
 from tests.test_caps import data_api, learner
 
 Send = Callable[..., Any]
@@ -98,20 +98,72 @@ def test_the_same_id_again_answers_the_stored_row(send: Send, address: str, user
     assert query(address, "select count(*) from public.test_results where user_id = %s", user) == [(1,)]
 
 
-@pytest.mark.parametrize("changed", [{"right": 5}, {"delivery": "computer"}, {"sentences": ("我很好。",)}])
-def test_the_same_id_for_something_else_is_a_conflict(send: Send, changed: dict[str, Any]) -> None:
+@pytest.mark.parametrize("changed", [{"right": 3}, {"delivery": "computer"}, {"sentences": ("我很好。",)}])
+def test_the_same_id_is_never_compared(send: Send, address: str, changed: dict[str, Any]) -> None:
     one = str(uuid4())
-    send(id=one)
-    answer = send(id=one, **changed)
-    assert (answer.status_code, answer.json()["error"]["code"]) == (409, "conflict")
+    first = send(id=one).json()
+    again = send(id=one, **changed)
+    assert (again.status_code, again.json()) == (200, first)
+    kept = "select count(*) from public.writing_submissions where test_result_id = %s"
+    assert query(address, kept, one) == [(0,)]
 
 
-def test_another_learners_id_is_not_answered(send: Send, app: FastAPI, address: str) -> None:
+def test_a_repeat_is_answered_though_the_paper_has_changed(send: Send, content: Path) -> None:
+    one = str(uuid4())
+    first = send(id=one).json()
+    (content / "exams" / "hsk3-full-1.json").unlink()
+    assert send(id=one).json() == first
+
+
+def test_another_learners_id_is_a_conflict(send: Send, app: FastAPI, address: str) -> None:
     one = str(uuid4())
     send(id=one)
     other = learner(address, highest=3)
     app.dependency_overrides[signed_in] = lambda: other
+    answer = send(id=one)
+    assert (answer.status_code, answer.json()["error"]["code"]) == (409, "conflict")
+
+
+def test_the_id_of_a_quiz_result_is_a_conflict_and_is_not_marked(
+    send: Send, app: FastAPI, address: str, user: UUID
+) -> None:
+    one = str(uuid4())
+    with psycopg.connect(address, autocommit=True) as db:
+        db.execute("set role migrator")
+        db.execute(
+            "insert into public.test_results (id, user_id, mode, level, status, total_items, correct_items, skills)"
+            " values (%s, %s, 'quiz', 3, 'final', 5, 5, '{reading}')",
+            (one, user),
+        )
     assert send(id=one).status_code == 409
+    assert TestClient(app).post(f"/mock/results/{one}/mark").status_code == 404
+
+
+@pytest.mark.parametrize(
+    ("level", "listening", "reading", "total", "passed"),
+    [(1, 3, 3, 120, True), (1, 3, 2, 100, False), (3, 30, 24, 180, True), (3, 30, 21, 170, False)],
+)
+def test_the_pass_mark_is_reached_exactly_at_each_levels_own(
+    send: Send, app: FastAPI, content: Path, address: str,
+    level: int, listening: int, reading: int, total: int, passed: bool,
+) -> None:  # fmt: skip
+    length = "mini" if level == 1 else "full"
+    one = whole(level, length)
+    (content / "exams" / f"{one['formId']}.json").write_text(json.dumps(one), "utf-8")
+    if level == 1:
+        # Five items in each section, so that a fifth of its 100 is one item.
+        for section in ("listening", "reading"):
+            spare = [item for item in one["items"] if item["section"] == section][5:]
+            one["items"] = [item for item in one["items"] if item not in spare]
+        (content / "exams" / f"{one['formId']}.json").write_text(json.dumps(one), "utf-8")
+    right = {"listening": listening, "reading": reading, "writing": 0}
+    answers = []
+    for item in one["items"]:
+        if right[item["section"]] > 0:
+            right[item["section"]] -= 1
+            answers.append({"itemId": item["itemId"], "answer": "A"})
+    result = send(level=level, length=length, formId=one["formId"], answers=answers).json()
+    assert (result["total"], result["passed"]) == (total, passed)
 
 
 def test_sentences_are_kept_for_marking_and_the_row_waits(send: Send, address: str, user: UUID) -> None:
@@ -123,10 +175,10 @@ def test_sentences_are_kept_for_marking_and_the_row_waits(send: Send, address: s
     assert query(address, "select status, total, passed from public.test_results where id = %s", one) == [
         ("marking", None, None)
     ]
+    assert send(id=one, sentences=("我很好。", "又一句。")).status_code == 200
     kept = "select item_id, answer_text, feedback from public.writing_submissions where test_result_id = %s"
     assert query(address, kept, one) == [("hsk3-full-1/W2/1", "我很高兴。", None)]
     assert highest(address, user) == 3
-    assert send(id=one, sentences=("我很好。", "")).status_code == 409
 
 
 def test_a_request_cut_off_before_its_sentences_is_finished_by_the_next(send: Send, address: str) -> None:
@@ -172,6 +224,8 @@ def test_nobody_marks_anothers_result_or_one_that_is_not_there(send: Send, app: 
         ({"formId": "../exam-formats"}, 422, "invalid"),
         ({"answers": [{"itemId": "hsk3-full-1/L2/1", "answer": "A"}] * 2}, 422, "invalid"),
         ({"answers": [{"itemId": "hsk3-full-1/W2/1", "answer": "a\u0000"}]}, 422, "invalid"),
+        ({"answers": [{"itemId": "x" * 101, "answer": None}]}, 422, "invalid"),
+        ({"answers": [{"itemId": str(n), "answer": None} for n in range(201)]}, 422, "invalid"),
     ],
 )
 def test_a_request_that_is_not_of_an_open_paper_stores_nothing(
@@ -180,3 +234,18 @@ def test_a_request_that_is_not_of_an_open_paper_stores_nothing(
     answer = send(**changed)
     assert (answer.status_code, answer.json()["error"]["code"]) == (status, code)
     assert query(address, "select count(*) from public.test_results where user_id = %s", user) == [(0,)]
+
+
+def test_half_a_surrogate_pair_is_refused(send: Send, app: FastAPI) -> None:
+    body = json.dumps(
+        {
+            "id": str(uuid4()),
+            "level": 3,
+            "length": "full",
+            "delivery": "paper",
+            "formId": "hsk3-full-1",
+            "answers": [{"itemId": "hsk3-full-1/W2/1", "answer": "\ud800"}],
+        }
+    )
+    answer = TestClient(app).post("/mock/results", content=body, headers={"Content-Type": "application/json"})
+    assert answer.status_code == 422

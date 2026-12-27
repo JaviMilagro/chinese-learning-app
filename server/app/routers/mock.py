@@ -13,7 +13,7 @@ from app.services import mock_marking
 from app.services.claude import Claude
 from app.services.levels import require_level
 from app.services.mock_forms import ContentDir, pass_score, read_form
-from app.services.mock_scoring import SENTENCE_MAX, Scored, score, section_scores
+from app.services.mock_scoring import SENTENCE_MAX, Scored, score, section_scores, sentences_of
 from app.services.supabase import Database, Supabase
 from app.settings import AppSettings
 
@@ -78,13 +78,30 @@ class MockResult(BaseModel):
 
 @router.post("/mock/results")
 def post_result(body: MockRequest, user: UserId, db: Database, content: ContentDir) -> MockResult:
-    require_level(db, user, body.level)
-    form = read_form(content, body.formId)
+    """The id is made once on the device: the same one again answers the stored row, whatever it brings.
+
+    It is not compared: an error would keep everything behind it in the app's outbox.
+    """
     answers = {one.itemId: one.answer for one in body.answers}
-    if (form["level"], form["length"]) != (body.level, body.length) or len(answers) != len(body.answers):
-        raise ApiError(Code.INVALID)
-    row = store(db, user, body, score(form, answers), pass_score(content, body.level))
+    row = find(db, body.id)
+    if row is None:
+        require_level(db, user, body.level)
+        form = read_form(content, body.formId)
+        if (form["level"], form["length"]) != (body.level, body.length) or len(answers) != len(body.answers):
+            raise ApiError(Code.INVALID)
+        store(db, user, body, score(form, answers), pass_score(content, body.level))
+        row = find(db, body.id)
+    if row is None or row["user_id"] != str(user) or row["mode"] != "mock":
+        raise ApiError(Code.CONFLICT)
+    # A waiting row has sentences. They are written in one statement, so one with none never got them.
+    if row["status"] == "marking" and not db.select("writing_submissions", test_result_id=f"eq.{body.id}"):
+        keep_sentences(db, user, body.id, sentences_of(read_form(content, row["form_id"]), answers))
     return MockResult.model_validate(row)
+
+
+def find(db: Supabase, result: UUID) -> dict[str, Any] | None:
+    rows = db.select("test_results", id=f"eq.{result}")
+    return rows[0] if rows else None
 
 
 @router.post("/mock/results/{id}/mark")
@@ -98,63 +115,35 @@ def mark_result(
     return MockResult.model_validate(mock_marking.mark(db, settings, claude, content, user, rows[0]))
 
 
-def store(db: Supabase, user: UUID, body: MockRequest, scored: Scored, line: int | None) -> dict[str, Any]:
-    """Writes the result once and answers the stored row. A repeat changes nothing; another request is a conflict.
-
-    The database unlocks the next level itself when a passed full mock is written.
-    """
+def store(db: Supabase, user: UUID, body: MockRequest, scored: Scored, line: int | None) -> None:
+    """Writes the result, unless the id is taken. The database unlocks the next level itself on a passed full mock."""
     final = not scored.sentences
     sections = section_scores(scored, {})
     total = sum(int(one["score"]) for one in sections) if final else None
-    asked = {
+    row = {
+        "id": str(body.id),
         "user_id": str(user),
         "mode": "mock",
         "level": body.level,
         "length": body.length,
         "delivery": body.delivery,
         "form_id": body.formId,
+        "status": "final" if final else "marking",
         "total_items": scored.total_items,
         "correct_items": scored.correct_items,
         "missed": scored.missed,
+        "sections": sections,
         "parts": scored.parts,
+        "total": total,
+        "passed": None if total is None or line is None else total >= line,
     }
-    db.insert(
-        "test_results",
-        [
-            asked
-            | {
-                "id": str(body.id),
-                "status": "final" if final else "marking",
-                "sections": sections,
-                "total": total,
-                "passed": None if total is None or line is None else total >= line,
-            }
-        ],
-        on_conflict="id",
-    )
-    [row] = db.select("test_results", id=f"eq.{body.id}")
-    if any(row[column] != value for column, value in asked.items()):
-        raise ApiError(Code.CONFLICT)
-    keep_sentences(db, user, body.id, scored.sentences, row["status"])
-    return row
+    db.insert("test_results", [row], on_conflict="id")
 
 
-def keep_sentences(db: Supabase, user: UUID, result: UUID, sentences: dict[str, str], status: str) -> None:
-    def stored() -> dict[str, str]:
-        rows = db.select("writing_submissions", test_result_id=f"eq.{result}")
-        return {row["item_id"]: row["answer_text"] for row in rows}
-
-    held = stored()
-    # None yet on a row that waits for marks: it is new, or the request that made it stopped half way.
-    if not held and sentences and status == "marking":
-        db.insert(
-            "writing_submissions",
-            [
-                {"test_result_id": str(result), "user_id": str(user), "item_id": item, "answer_text": text}
-                for item, text in sentences.items()
-            ],
-            on_conflict="test_result_id,item_id",
-        )
-        held = stored()
-    if held != sentences:
-        raise ApiError(Code.CONFLICT)
+def keep_sentences(db: Supabase, user: UUID, result: UUID, sentences: dict[str, str]) -> None:
+    rows = [
+        {"test_result_id": str(result), "user_id": str(user), "item_id": item, "answer_text": text}
+        for item, text in sentences.items()
+    ]
+    if rows:
+        db.insert("writing_submissions", rows, on_conflict="test_result_id,item_id")
