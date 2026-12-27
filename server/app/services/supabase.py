@@ -32,15 +32,26 @@ class Supabase:
         rows: list[dict[str, Any]] = response.json()
         return rows
 
-    def insert(self, table: str, rows: list[dict[str, Any]], on_conflict: str) -> None:
-        """Adds the rows; one whose `on_conflict` columns are already taken is left as it is."""
+    def insert(self, table: str, rows: list[dict[str, Any]], on_conflict: str) -> list[dict[str, Any]]:
+        """Adds the rows and answers those added: one whose `on_conflict` columns are already taken is left as it is."""
         response = self.client.post(
             table,
             json=rows,
             params={"on_conflict": on_conflict},
-            headers={"Prefer": "resolution=ignore-duplicates,return=minimal"},
+            headers={"Prefer": "resolution=ignore-duplicates,return=representation"},
         )
         response.raise_for_status()
+        added: list[dict[str, Any]] = response.json()
+        return added
+
+    def update(self, table: str, values: dict[str, object], **params: str) -> list[dict[str, Any]]:
+        """Changes the rows the filters name, in one statement, and answers them."""
+        if not params:
+            raise ValueError("an update needs a filter")
+        response = self.client.patch(table, json=values, params=params, headers={"Prefer": "return=representation"})
+        response.raise_for_status()
+        rows: list[dict[str, Any]] = response.json()
+        return rows
 
     def upsert(self, table: str, rows: list[dict[str, Any]], on_conflict: str) -> None:
         """Writes the rows in one statement, all or none; one whose `on_conflict` columns are taken is overwritten."""
@@ -50,11 +61,6 @@ class Supabase:
             params={"on_conflict": on_conflict},
             headers={"Prefer": "resolution=merge-duplicates,return=minimal"},
         )
-        response.raise_for_status()
-
-    def update(self, table: str, values: dict[str, object], **params: str) -> None:
-        """Changes the rows the filters name, in one statement."""
-        response = self.client.patch(table, json=values, params=params, headers={"Prefer": "return=minimal"})
         response.raise_for_status()
 
     def delete_user(self, user: UUID) -> None:
