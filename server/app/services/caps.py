@@ -20,10 +20,16 @@ log = logging.getLogger("app")
 
 class Feature(StrEnum):
     TALK_SECONDS = "talk_seconds"
+    TALK_STARTS = "talk_starts"
     WRITING_CHECK = "writing_check"
     MOCK_MARKING = "mock_marking"
     SPEAKING_FEEDBACK = "speaking_feedback"
     TTS_CHARACTERS = "tts_characters"
+
+
+def next_day() -> datetime:
+    """When today's caps are free again."""
+    return datetime.combine(datetime.now(UTC).date() + timedelta(days=1), time(), UTC)
 
 
 @dataclass
@@ -40,8 +46,7 @@ def reserve(db: Supabase, settings: Settings, user: UUID, feature: Feature, unit
     cap: int = getattr(settings, f"cap_{feature}")
     day = db.rpc("reserve_ai", p_user=str(user), p_feature=feature, p_units=units, p_cap=cap)
     if day is None:
-        tomorrow = datetime.now(UTC).date() + timedelta(days=1)
-        raise ApiError(Code.CAP_REACHED, resets_at=datetime.combine(tomorrow, time(), UTC))
+        raise ApiError(Code.CAP_REACHED, resets_at=next_day())
     return Reservation(user, feature, units, date.fromisoformat(day))
 
 

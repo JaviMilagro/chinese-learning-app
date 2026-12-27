@@ -4,8 +4,9 @@ from pydantic import BaseModel
 
 from app import errors
 from app.auth import TokenVerifier, signed_in
-from app.routers import account, mock
+from app.routers import account, mock, talk
 from app.services.claude import ClaudeClient
+from app.services.elevenlabs import ElevenLabs
 from app.services.supabase import Supabase
 from app.settings import Section, Settings
 
@@ -23,6 +24,8 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.state.settings = settings
     app.state.supabase = Supabase(settings.supabase_url, settings.supabase_secret_key.get_secret_value())
     app.state.verifier = TokenVerifier(settings.supabase_url)
+    key, agent = settings.elevenlabs_api_key.get_secret_value(), settings.elevenlabs_agent_id
+    app.state.elevenlabs = ElevenLabs(key, agent) if key and agent else None
     key = settings.anthropic_api_key.get_secret_value()
     app.state.claude = ClaudeClient(key) if key else None
     errors.install(app)
@@ -45,5 +48,6 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     # what it needs as UserId, Database and AppSettings.
     app.include_router(account.router)
     app.include_router(mock.router)
+    app.include_router(talk.router)
 
     return app

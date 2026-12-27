@@ -429,6 +429,43 @@ denied(
     (A,),
     "permission denied",
 )
+# docs/contracts/api.md, Talk To Me: every call of a talk is noted, with its seconds, while it is not finished
+talk = one(
+    "insert into talk_sessions(user_id,level,reserved_seconds,booked_day,conversation_ids)"
+    " values(%s,1,300,'2026-01-02','[\"c1\"]') returning id",
+    (A,),
+)
+add = "select add_talk_conversation(%s,%s,%s,%s)"
+added = [one(add, (talk, f"c{n}", 100, day)) for n, day in ((2, "2026-01-02"), (3, "2026-01-02"), (9, "2026-01-03"))]
+check("calls added to a talk of their day", added, [True, True, False])
+kept = s("select conversation_ids, reserved_seconds from talk_sessions where id=%s", (talk,))[0]
+check("their ids in order, and their seconds", kept, (["c1", "c2", "c3"], 500))
+# A call's length is noted before it is deleted at ElevenLabs, and its id goes only once it is deleted.
+note = "select note_talk_call(%s,%s,%s,%s)"
+for noting in (("c1", 40, False), ("c1", None, True), ("c2", None, True)):
+    s(note, (talk, *noting))
+noted = s("select conversation_ids, call_seconds from talk_sessions where id=%s", (talk,))[0]
+check("lengths noted, deleted ids gone", noted, (["c3"], {"c1": 40, "c2": None}))
+s("update talk_sessions set duration_seconds=0, conversation_ids='[]' where id=%s", (talk,))
+check("none is added to a finished talk", one(add, (talk, "c9", 100, "2026-01-02")), False)
+denied("client adds a call", "authenticated", A, add, (talk, "x", 1, "2026-01-02"), "permission denied")
+denied("client notes a call", "authenticated", A, note, (talk, "x", 0, True), "permission denied")
+over = "select book_talk_overrun(%s,%s,%s)"
+denied("client books seconds", "authenticated", A, over, (A, 1, "2026-01-01"), "permission denied")
+s("insert into ai_usage(user_id,feature,used_on,units) values (%s,'talk_seconds','2026-01-01',300)", (A,))
+for seconds in (900, -100):
+    s(over, (A, seconds, "2026-01-01"))
+booked = one("select units from ai_usage where user_id=%s and used_on='2026-01-01'", (A,))
+check("seconds beyond a reservation are booked past any cap", booked, 1200)
+s("delete from ai_usage where user_id=%s and used_on='2026-01-01'", (A,))
+for bad, why in (
+    ("reserved_seconds=-1", "talk_sessions_call_reserved_check"),
+    ("conversation_ids='{}'", "talk_sessions_call_ids_check"),
+    ("call_seconds='[]'", "talk_sessions_call_seconds_check"),
+    ("booked_day=null", "talk_sessions_call_complete_check"),
+):
+    denied(f"a talk with {bad}", "service_role", None, f"update talk_sessions set {bad} where id=%s", (talk,), why)
+s("delete from talk_sessions where id=%s", (talk,))
 # docs/contracts/api.md, rule 4 and Caps: reserve and give back
 today = one("select (now() at time zone 'utc')::date")
 reserve = "select reserve_ai(%s,'writing_check',%s,3)"

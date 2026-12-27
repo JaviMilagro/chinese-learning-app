@@ -81,6 +81,19 @@ test.each([
   ],
   [
     "a body that is not JSON",
+    {
+      ...done,
+      requestBody: {
+        content: {
+          "multipart/form-data": {
+            schema: { contentMediaType: "application/octet-stream" },
+          },
+        },
+      },
+    },
+  ],
+  [
+    "a body that is not JSON",
     { ...done, requestBody: { content: { "text/plain": { schema: {} } } } },
   ],
   ["an answer of no one type", { responses: { 200: {} } }],

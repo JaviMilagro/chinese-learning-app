@@ -358,7 +358,7 @@ def test_a_missing_function_means_step_2(project: Project, tmp_path: Path, capsy
     project.handle = handle  # type: ignore[method-assign]
     assert run(project, tmp_path) == 1
     out = output(capsys, project)
-    assert "run the four files of step 2" in out and "make two test users" not in out
+    assert "run the five files of step 2" in out and "make two test users" not in out
 
 
 def test_only_the_second_file_missing(project: Project, tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
@@ -369,7 +369,7 @@ def test_only_the_second_file_missing(project: Project, tmp_path: Path, capsys: 
         project.admin("alter function cron.kept() set schema public; alter function public.kept() rename to purge_job")
     out = output(capsys, project)
     assert "run only the second file of step 2" in out
-    assert "run the four files" not in out and "FAILED: 1" in out
+    assert "run the five files" not in out and "FAILED: 1" in out
 
 
 def test_only_the_third_file_missing(project: Project, tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
@@ -422,6 +422,17 @@ def before(project: Project, number: str) -> tuple[str, str]:
         away = "alter function public.purge_job() rename to kept; alter function public.kept() set schema cron"
         back = "alter function cron.kept() set schema public; alter function public.kept() rename to purge_job"
         return away, back
+    if number == "fifth":
+        columns = ("reserved_seconds", "booked_day", "conversation_ids", "call_seconds")
+        drop = ", ".join(f"drop column {column}" for column in columns)
+        functions = "add_talk_conversation, public.note_talk_call, public.book_talk_overrun"
+        features = "'talk_seconds', 'writing_check', 'mock_marking', 'speaking_feedback', 'tts_characters'"
+        check = f"add constraint ai_usage_feature_check check (feature in ({features}))"
+        return (
+            f"alter table public.talk_sessions {drop}; drop function public.{functions}; "
+            f"alter table public.ai_usage drop constraint ai_usage_feature_check, {check}",
+            sql,
+        )
     if number == "fourth":
         return "alter table public.test_results drop column asked", sql
     first = (check_project.HERE / "migrations/0001_init.sql").read_text(encoding="utf-8")
@@ -435,6 +446,8 @@ def before(project: Project, number: str) -> tuple[str, str]:
         ("second fourth", "run the second and fourth files of step 2"),
         ("third fourth", "run the third and fourth files of step 2"),
         ("second third fourth", "run the second, third and fourth files of step 2"),
+        ("fifth", "run only the fifth file of step 2"),
+        ("fourth fifth", "run the fourth and fifth files of step 2"),
     ],
 )
 def test_every_missing_file_is_named(

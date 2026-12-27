@@ -149,9 +149,7 @@ def feedback(item: Mapping[str, Any], answer: str, marked: Marked) -> dict[str, 
         "suggestedVocab": [
             {"word": entry["word"], "pinyin": entry["pinyin"], "level": entry["level"], "meanings": word.meanings[:3]}
             for word in marked.suggestedVocab
-            if chinese.toned(word.word, word.pinyin)
-            and word.meanings
-            and (entry := chinese.listed(word.word, word.pinyin))
+            if chinese.toned(word.pinyin) and word.meanings and (entry := chinese.listed(word.word, word.pinyin))
         ][:3],
     }
 
