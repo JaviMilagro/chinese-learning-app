@@ -206,27 +206,50 @@ test("a question is prepared with notes and answered", async ({
   await fits(page);
 });
 
-test("with doubled text the step line breaks no word", async ({ page }) => {
+// docs/test-me-speaking.md: the header names the part, and a bar in three
+// steps stands under it.
+test("with doubled text the part's name breaks no word, over its bar", async ({
+  page,
+}) => {
   for (const width of [320, 390]) {
     await page.setViewportSize({ width, height: 844 });
     await page.goto("/e2e/speaking/index.html");
     await page.getByRole("button", { name: "Start" }).click();
-    await expect(page.locator("ol li")).toHaveCount(3);
+    const name = page.getByRole("heading", { level: 1 });
+    await expect(name).toHaveText("Listen & repeat");
     await doubleText(page);
     await fits(page);
-    const broken = await page.locator("ol li").evaluateAll((all) =>
-      all.flatMap((item) => {
-        const node = item.lastChild as Text;
-        return Array.from(node.data.matchAll(/\p{Script=Latin}+/gu)).flatMap(
-          (word) => {
-            const range = document.createRange();
-            range.setStart(node, word.index);
-            range.setEnd(node, word.index + word[0].length);
-            return range.getClientRects().length > 1 ? [word[0]] : [];
-          },
-        );
-      }),
-    );
+    const broken = await name.evaluate((heading) => {
+      const node = heading.firstChild as Text;
+      return Array.from(node.data.matchAll(/\p{Script=Latin}+/gu)).flatMap(
+        (word) => {
+          const range = document.createRange();
+          range.setStart(node, word.index);
+          range.setEnd(node, word.index + word[0].length);
+          return range.getClientRects().length > 1 ? [word[0]] : [];
+        },
+      );
+    });
     expect(broken).toEqual([]);
+    // Three steps side by side, the first one reached.
+    const steps = await page
+      .getByText("Part 1 of 3")
+      .locator("..")
+      .locator("[aria-hidden]")
+      .evaluateAll((all) =>
+        all.map((step) => {
+          const box = step.getBoundingClientRect();
+          return {
+            top: Math.round(box.top),
+            seen: box.width > 40 && box.height >= 6,
+            colour: getComputedStyle(step).backgroundColor,
+          };
+        }),
+      );
+    expect(steps).toHaveLength(3);
+    expect(new Set(steps.map(({ top }) => top)).size).toBe(1);
+    expect(steps.every(({ seen }) => seen)).toBe(true);
+    expect(steps[0]?.colour).not.toBe(steps[1]?.colour);
+    expect(steps[1]?.colour).toBe(steps[2]?.colour);
   }
 });

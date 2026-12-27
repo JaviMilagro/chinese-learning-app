@@ -231,7 +231,8 @@ test("a written sentence shows its feedback", async ({ page }) => {
   );
   await page.goto(ADDRESS);
   await page.getByRole("button", { name: "Writing feedback" }).click();
-  await expect(page.getByText("Estimated 78 / 100")).toBeVisible();
+  await expect(page.getByText("Estimated scores")).toBeVisible();
+  await expect(page.getByText("78 / 100", { exact: true })).toBeVisible();
   await page.getByRole("button", { name: "Score breakdown" }).click();
   await expect(page.getByText("Says what the picture shows.")).toBeVisible();
   await expect(
@@ -254,7 +255,7 @@ test("with doubled text no control is focused behind Done", async ({
   await page.setViewportSize({ width: 320, height: 640 });
   for (const [address, reads] of [
     [ADDRESS, "223 / 300"],
-    [`${ADDRESS}/writing`, "Estimated 78 / 100"],
+    [`${ADDRESS}/writing`, "78 / 100"],
   ] as const) {
     await page.goto(address);
     await expect(page.getByText(reads, { exact: true })).toBeVisible();
