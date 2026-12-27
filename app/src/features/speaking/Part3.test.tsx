@@ -164,9 +164,10 @@ test("a question skipped or capped keeps the answers so far", async () => {
   await wait(1);
   await tap("Done");
   await tap("Finish part 3");
-  expect(done).toHaveBeenCalledExactlyOnceWith([
-    { itemId: "set/S3/1", ...given[0] },
-  ]);
+  expect(done).toHaveBeenCalledExactlyOnceWith(
+    [{ itemId: "set/S3/1", ...given[0] }],
+    true,
+  );
 });
 
 test("a question can be skipped out of trouble", async () => {

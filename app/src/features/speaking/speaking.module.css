@@ -109,3 +109,36 @@ p.status[data-recording] {
   color: var(--text);
   resize: vertical;
 }
+
+/* Which of the three parts this is. */
+.steps {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.steps li {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 40px;
+  padding: 4px 6px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-control);
+  background: var(--card);
+  color: var(--secondary-text);
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1.2;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+
+.steps li[aria-current] {
+  border-color: var(--action);
+  background: var(--action);
+  color: var(--card);
+}

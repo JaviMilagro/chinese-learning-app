@@ -1,7 +1,7 @@
 // The screen all three parts of HSK Speaking share: the header, and one card
 // with what is asked, the recording, and what can be done next.
 
-import { useEffect, useRef, type ReactNode } from "react";
+import { useContext, useEffect, useRef, type ReactNode } from "react";
 import { capitalize } from "../../lib/format";
 import { byId } from "../../lib/levels";
 import { sectionVariables } from "../../lib/theme";
@@ -10,6 +10,7 @@ import { NeuralOrb } from "../../ui/NeuralOrb";
 import { ScreenHeader } from "../../ui/ScreenHeader";
 import { SectionTimer } from "../../ui/SectionTimer";
 import styles from "./speaking.module.css";
+import { StepsContext } from "./steps";
 import { once, TroublePanel } from "./Trouble";
 import type { Heard, useRecording } from "./useRecording";
 
@@ -61,6 +62,8 @@ export function SpeakingCard({
 }) {
   const { state } = recording;
   const { label, exam } = byId(level);
+  // The line of a whole practice; nothing for a part by itself.
+  const steps = useContext(StepsContext);
   const position = `${capitalize(noun)} ${String(index + 1)} of ${String(count)}`;
 
   // The focus follows what is on screen (docs/contracts/app.md, Screens): the
@@ -106,6 +109,7 @@ export function SpeakingCard({
           </span>
         }
       />
+      {steps}
       <section className={styles.card}>
         {shown}
         {state.phase === "recording" && (

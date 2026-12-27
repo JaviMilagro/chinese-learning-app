@@ -32,7 +32,7 @@ export function Part3({
   items: SpeakingSet["questions"];
   send: Send;
   // The answers given, one for each question that was not skipped.
-  onDone: (answers: Answer[]) => void;
+  onDone: (answers: Answer[], capped?: boolean) => void;
   onBack: () => void;
 }) {
   const recording = useRecording({ seconds: ANSWER_SECONDS, send });

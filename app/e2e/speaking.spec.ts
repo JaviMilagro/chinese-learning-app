@@ -40,7 +40,7 @@ const notSent = async (page: Page) => {
 test("a sentence is heard, recorded and sent as text", async ({
   page,
 }, info) => {
-  await page.goto("/e2e/speaking/index.html");
+  await page.goto("/e2e/speaking/index.html?part=1");
   const shot = (name: string) =>
     page.screenshot({ path: info.outputPath(name) });
   await fitsBoth(page);
@@ -88,7 +88,7 @@ test("a microphone taken away while the sentence plays leaves the screen", async
       return stream;
     };
   });
-  await page.goto("/e2e/speaking/index.html");
+  await page.goto("/e2e/speaking/index.html?part=1");
   await page.getByRole("button", { name: "Play sentence" }).click();
   await expect(page.locator("p[role=status]")).toHaveText("Listen");
   // As an unplugged device leaves it: ended, and no event.
@@ -109,7 +109,7 @@ test("with doubled text at 320 px no word is broken while it records", async ({
   page,
 }, info) => {
   await page.setViewportSize({ width: 320, height: 700 });
-  await page.goto("/e2e/speaking/index.html");
+  await page.goto("/e2e/speaking/index.html?part=1");
   await page.getByRole("button", { name: "Play sentence" }).click();
   await expect(page.locator("p[role=status]")).toHaveText("Recording");
   await doubleText(page);
@@ -154,7 +154,7 @@ test("a sentence the browser will not start is said so", async ({ page }) => {
       return Promise.reject(new DOMException("", "NotAllowedError"));
     };
   });
-  await page.goto("/e2e/speaking/index.html");
+  await page.goto("/e2e/speaking/index.html?part=1");
   await page.getByRole("button", { name: "Play sentence" }).click();
   await expect(page.getByRole("alert")).toHaveText(
     "The sentence could not be played.",

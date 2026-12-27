@@ -29,7 +29,7 @@ export function Part2({
   items: SpeakingSet["pictures"];
   send: Send;
   // The answers given, one for each picture that was not skipped.
-  onDone: (answers: Answer[]) => void;
+  onDone: (answers: Answer[], capped?: boolean) => void;
   onBack: () => void;
 }) {
   const recording = useRecording({ seconds: DESCRIBE_SECONDS, send });

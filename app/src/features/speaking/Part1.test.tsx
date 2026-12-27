@@ -189,9 +189,10 @@ test("at the day's limit the part ends, with what was answered", async () => {
   await secondTap("Finish part 1");
   expect(done).not.toHaveBeenCalled();
   await tap("Finish part 1");
-  expect(done).toHaveBeenCalledExactlyOnceWith([
-    { itemId: "set/S1/1", text: "你好", uncertain: [] },
-  ]);
+  expect(done).toHaveBeenCalledExactlyOnceWith(
+    [{ itemId: "set/S1/1", text: "你好", uncertain: [] }],
+    true,
+  );
 });
 
 test("a recording that fills up says so, and is kept", async () => {
