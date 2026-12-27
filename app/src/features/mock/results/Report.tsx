@@ -12,6 +12,7 @@ import { Dock } from "../../../ui/Dock";
 import { Loading } from "../../../ui/Loading";
 import { ScreenHeader } from "../../../ui/ScreenHeader";
 import { SectionBackground } from "../../../ui/SectionBackground";
+import { TimeUp } from "../TimeUp";
 import { partName, SECTIONS } from "./partNames";
 import styles from "./report.module.css";
 
@@ -155,7 +156,10 @@ export function Report({
   onRetry,
   onReview,
   onDone,
+  timeUp = false,
 }: {
+  // The clock handed the mock in, which is said above the score.
+  timeUp?: boolean;
   // As useMockResult answers: undefined while read, null when there is none,
   // "waiting" while it has still to be sent.
   result: TestResult | null | undefined | "waiting";
@@ -194,6 +198,7 @@ export function Report({
         labelLang="en"
         title="Score report"
       />
+      {timeUp && <TimeUp />}
       {result === undefined && <Loading />}
       {result === null && <p>This result could not be found.</p>}
       <p
