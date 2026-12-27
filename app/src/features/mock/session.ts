@@ -58,7 +58,8 @@ function open(paper: Paper, { stage }: Session, now: number): string[] {
   return section?.pages.flat().map((item) => item.itemId) ?? [];
 }
 
-// `value` null takes the answer back. An item that is not open is left alone.
+// `value` null takes the answer back, and so does "", which only a handwritten
+// character keeps. An item that is not open is left alone.
 export function answer(
   paper: Paper,
   session: Session,
@@ -67,8 +68,11 @@ export function answer(
   now: number,
 ): Session {
   if (!open(paper, session, now).includes(itemId)) return session;
+  const drawn = paper.form.items.some(
+    (item) => item.itemId === itemId && item.type === "write_char_pinyin",
+  );
   const answers =
-    value === null
+    value === null || (value === "" && !drawn)
       ? Object.fromEntries(
           Object.entries(session.answers).filter(([id]) => id !== itemId),
         )
@@ -76,7 +80,8 @@ export function answer(
   return { ...session, answers };
 }
 
-// A play was heard to its end; after the last one the answer window starts.
+// A play was heard to its end; after the last one the answer window starts, and
+// nothing told after that moves it.
 export function heard(
   paper: Paper,
   session: Session,
@@ -84,9 +89,10 @@ export function heard(
   now: number,
 ): Session {
   const { stage } = session;
-  if (stage.at !== "listening" || plays <= stage.heard) return session;
+  if (stage.at !== "listening" || stage.closes !== null) return session;
   const all = paper.steps[stage.step]?.plays ?? 0;
-  const closes = plays >= all ? now + ANSWER_SEC * 1000 : null;
+  if (plays <= stage.heard || plays > all) return session;
+  const closes = plays === all ? now + ANSWER_SEC * 1000 : null;
   return { ...session, stage: { ...stage, heard: plays, closes } };
 }
 
@@ -103,20 +109,6 @@ function after(
   const pause =
     ended === null && delivery === "paper" ? paper.transferMin * 60_000 : 0;
   return { at: "break", next: next.id, until: pause ? now + pause : null };
-}
-
-// The answer window is over: the next item, or the end of Listening.
-export function nextStep(paper: Paper, session: Session, now: number): Session {
-  const { stage, delivery } = session;
-  if (stage.at !== "listening") return session;
-  const step = stage.step + 1;
-  return {
-    ...session,
-    stage:
-      step < paper.steps.length
-        ? listen(step)
-        : after(paper, delivery, null, now),
-  };
 }
 
 // Handed in, by the learner or by the clock.
@@ -156,17 +148,60 @@ export function turnTo(paper: Paper, session: Session, page: number): Session {
   return { ...session, stage: { ...stage, page } };
 }
 
+// The answer window is over: the next item, or the end of Listening.
+function nextStep(paper: Paper, session: Session, now: number): Session {
+  const { stage, delivery } = session;
+  if (stage.at !== "listening" || stage.closes === null || now < stage.closes)
+    return session;
+  const step = stage.step + 1;
+  return {
+    ...session,
+    stage:
+      step < paper.steps.length
+        ? listen(step)
+        : after(paper, delivery, null, now),
+  };
+}
+
+// The device's clock is believed when it runs ahead. Set back, it would leave
+// more time than there ever was: that is cut to the full length from now.
+function capped(paper: Paper, session: Session, now: number): Session {
+  const { stage } = session;
+  const most = (end: number, seconds: number) =>
+    Math.min(end, now + seconds * 1000);
+  const cut = (to: Stage): Session => ({ ...session, stage: to });
+  if (stage.at === "listening" && stage.closes !== null) {
+    const closes = most(stage.closes, ANSWER_SEC);
+    return closes === stage.closes ? session : cut({ ...stage, closes });
+  }
+  if (stage.at === "work") {
+    const minutes = paper.sections.find(
+      (one) => one.id === stage.section,
+    )?.minutes;
+    const deadline = most(stage.deadline, (minutes ?? 0) * 60);
+    return deadline === stage.deadline ? session : cut({ ...stage, deadline });
+  }
+  if (stage.at === "break" && stage.until !== null) {
+    const until = most(stage.until, paper.transferMin * 60);
+    return until === stage.until ? session : cut({ ...stage, until });
+  }
+  return session;
+}
+
 // What a deadline that has passed does, whether the screen saw it pass or the
-// app was closed: the session as it is at `now`.
+// app was closed. What follows starts now, not when the deadline passed: a
+// section begins once the learner is back.
 export function catchUp(paper: Paper, session: Session, now: number): Session {
   const { stage } = session;
-  if (stage.at === "listening" && stage.closes !== null && now >= stage.closes)
-    return nextStep(paper, session, now);
+  if (stage.at === "listening") {
+    const next = nextStep(paper, session, now);
+    if (next !== session) return next;
+  }
   if (stage.at === "work" && now >= stage.deadline)
     return endSection(paper, session, now);
   if (stage.at === "break" && stage.until !== null && now >= stage.until)
     return startSection(paper, session, now);
-  return session;
+  return capped(paper, session, now);
 }
 
 // What POST /mock/results is sent: every item, null where left blank.
@@ -184,20 +219,29 @@ export const request = (paper: Paper, session: Session) => ({
 
 const isTime = (value: unknown) => Number.isFinite(value);
 
+// A stage these functions could have made, for this paper.
 function fits(paper: Paper, stage: Stage): boolean {
   if (stage.at === "done") return true;
-  if (stage.at === "listening")
+  if (stage.at === "listening") {
+    const plays = paper.steps[stage.step]?.plays;
     return (
-      paper.steps[stage.step] !== undefined &&
+      plays !== undefined &&
       Number.isInteger(stage.heard) &&
-      (stage.closes === null || isTime(stage.closes))
+      stage.heard >= 0 &&
+      stage.heard <= plays &&
+      // The window is there exactly when every play has been heard.
+      (stage.heard === plays ? isTime(stage.closes) : stage.closes === null)
     );
-  const id = stage.at === "work" ? stage.section : stage.next;
-  const section = paper.sections.find((one) => one.id === id);
-  if (!section) return false;
-  return stage.at === "work"
-    ? section.pages[stage.page] !== undefined && isTime(stage.deadline)
-    : stage.until === null || isTime(stage.until);
+  }
+  if (stage.at === "work") {
+    const section = paper.sections.find((one) => one.id === stage.section);
+    return section?.pages[stage.page] !== undefined && isTime(stage.deadline);
+  }
+  return (
+    (stage.at as string) === "break" &&
+    paper.sections.some((one) => one.id === stage.next) &&
+    (stage.until === null || isTime(stage.until))
+  );
 }
 
 // What was kept, if it is still a mock of a paper the app has: a new version

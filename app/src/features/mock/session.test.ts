@@ -7,7 +7,6 @@ import {
   catchUp,
   endSection,
   heard,
-  nextStep,
   request,
   restore,
   startSection,
@@ -28,9 +27,12 @@ const [PIC, TALK, BANK, , CHAR] = testForm.items.map((item) => item.itemId) as [
 ];
 const start = (delivery: Session["delivery"] = "paper") =>
   begin(paper, "id-1", delivery);
+// The item heard out, and its window closed at `NOW`.
+const skip = (session: Session, on = paper) =>
+  catchUp(on, heard(on, session, 2, NOW - ANSWER_SEC * 1000), NOW);
 // Through Listening, to the break before Reading.
 const listened = (delivery?: Session["delivery"]) =>
-  nextStep(paper, nextStep(paper, start(delivery), NOW), NOW);
+  skip(skip(start(delivery)));
 const reading = () => startSection(paper, listened(), NOW);
 
 test("the answer window opens after the last play, and only then", () => {
@@ -40,8 +42,10 @@ test("the answer window opens after the last play, and only then", () => {
   expect(twice.stage).toMatchObject({ closes: NOW + ANSWER_SEC * 1000 });
   // The answer locks with the window.
   expect(answer(paper, twice, PIC, "A", NOW + 15_000)).toBe(twice);
-  // Told again, it does not start the window again.
+  // Told again, or of more plays than there are, it leaves the window alone.
   expect(heard(paper, twice, 2, NOW + 5000)).toBe(twice);
+  expect(heard(paper, twice, 3, NOW + 60_000)).toBe(twice);
+  expect(heard(paper, once, 3, NOW)).toBe(once);
 });
 
 test("Listening goes on when the window closes, and never back", () => {
@@ -63,7 +67,7 @@ test("only the item being heard can be answered, and its answer changed", () => 
   session = answer(paper, session, PIC, "B", NOW);
   session = answer(paper, session, TALK, "C", NOW);
   expect(session.answers).toEqual({ [PIC]: "B" });
-  session = nextStep(paper, session, NOW);
+  session = skip(session);
   expect(answer(paper, session, PIC, "C", NOW)).toBe(session);
 });
 
@@ -85,9 +89,41 @@ test("a full paper mock rests after Listening; others wait for a tap", () => {
   expect(catchUp(paper, computer, NOW + 60 * MIN)).toBe(computer);
 });
 
+test("a mini mock has no transfer pause", () => {
+  const mini = paperOf({ ...testForm, length: "mini" });
+  const begun = begin(mini, "id-2", "paper");
+  expect(skip(skip(begun, mini), mini).stage).toEqual({
+    at: "break",
+    next: "reading",
+    until: null,
+  });
+});
+
+test("a clock set back leaves no more than the full time", () => {
+  const DAY = 24 * 60 * MIN;
+  const window = heard(paper, start(), 2, NOW);
+  expect(catchUp(paper, window, NOW - DAY).stage).toMatchObject({
+    closes: NOW - DAY + ANSWER_SEC * 1000,
+  });
+  expect(catchUp(paper, reading(), NOW - DAY).stage).toMatchObject({
+    deadline: NOW - DAY + 30 * MIN,
+  });
+  expect(catchUp(paper, listened(), NOW - DAY).stage).toMatchObject({
+    until: NOW - DAY + 5 * MIN,
+  });
+  // With the clock as it was, nothing is changed.
+  for (const session of [window, reading(), listened()])
+    expect(catchUp(paper, session, NOW)).toBe(session);
+});
+
 test("a section's answers are free until its time is up, then frozen", () => {
   let session = answer(paper, reading(), BANK, "A", NOW);
   session = answer(paper, session, BANK, null, NOW);
+  expect(session.answers).toEqual({});
+  // A choice emptied is as blank as one never made.
+  session = answer(paper, session, BANK, "A", NOW);
+  session = answer(paper, session, BANK, "", NOW);
+  expect(session.answers).toEqual({});
   session = answer(paper, session, BANK, "D", NOW);
   // Another section's item is not open.
   session = answer(paper, session, CHAR, "重", NOW);
@@ -137,7 +173,6 @@ test("a change of the wrong stage does nothing", () => {
   expect(startSection(paper, first, NOW)).toBe(first);
   expect(turnTo(paper, first, 0)).toBe(first);
   const rest = listened();
-  expect(nextStep(paper, rest, NOW)).toBe(rest);
   expect(heard(paper, rest, 2, NOW)).toBe(rest);
 });
 
@@ -167,13 +202,29 @@ test("what no longer fits a paper of the app is dropped", () => {
     { ...good, resultId: 1 },
     { ...good, delivery: "pen" },
     { ...good, answers: null },
+    { ...good, answers: [] },
+    { ...good, answers: 5 },
     { ...good, answers: { gone: "A" } },
     { ...good, answers: { [BANK]: 1 } },
     { ...good, stage: null },
     { ...good, stage: { ...stage, page: 9 } },
     { ...good, stage: { ...stage, deadline: null } },
     { ...good, stage: { at: "break", next: "speaking", until: null } },
-    { ...good, stage: { at: "listening", step: 9, heard: 0, closes: null } },
+    { ...good, stage: { ...stage, at: "nonsense" } },
+    { ...good, stage: { at: "break", next: "reading", until: "soon" } },
+    ...[
+      { step: 9 },
+      { heard: -1 },
+      { heard: 0.5 },
+      { heard: 3 },
+      // A window without its plays, plays without their window.
+      { heard: 1, closes: NOW },
+      { heard: 2 },
+      { heard: 2, closes: "soon" },
+    ].map((odd) => ({
+      ...good,
+      stage: { at: "listening", step: 0, heard: 0, closes: null, ...odd },
+    })),
   ])
     expect(restore(bad === null ? bad : kept(bad as object), paperFor)).toBe(
       null,
