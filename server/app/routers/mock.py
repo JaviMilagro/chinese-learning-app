@@ -1,4 +1,5 @@
-"""The two routes of docs/contracts/api.md, Mock results: storing a finished mock, and marking its sentences."""
+"""The routes of docs/contracts/api.md, Mock results: storing a finished mock, marking its sentences and looking how
+the marking goes."""
 
 from datetime import datetime
 from typing import Annotated, Any, Literal
@@ -102,11 +103,21 @@ def find(db: Supabase, result: UUID) -> dict[str, Any] | None:
 def mark_result(
     id: UUID, user: UserId, db: Database, settings: AppSettings, claude: Claude, content: ContentDir
 ) -> MockResult:
-    """The row once nothing is left to mark."""
-    rows = db.select("test_results", id=f"eq.{id}", user_id=f"eq.{user}", mode="eq.mock")
+    """The row once nothing is left to mark, or as it is while another request marks it."""
+    return MockResult.model_validate(mock_marking.mark(db, settings, claude, content, user, own(db, user, id)))
+
+
+@router.get("/mock/results/{id}/mark")
+def marking_of_result(id: UUID, user: UserId, db: Database) -> MockResult:
+    """The row while it is being marked and once it is marked; `provider_unavailable` when neither is so."""
+    return MockResult.model_validate(mock_marking.look(db, own(db, user, id)))
+
+
+def own(db: Supabase, user: UUID, result: UUID) -> dict[str, Any]:
+    rows = db.select("test_results", id=f"eq.{result}", user_id=f"eq.{user}", mode="eq.mock")
     if not rows:
         raise ApiError(Code.NOT_FOUND)
-    return MockResult.model_validate(mock_marking.mark(db, settings, claude, content, user, rows[0]))
+    return rows[0]
 
 
 def store(db: Supabase, user: UUID, body: MockRequest, scored: Scored, line: int | None) -> None:

@@ -257,6 +257,12 @@ export interface Routes {
     body: MockRequest;
     answer: MockResult;
   };
+  "GET /mock/results/{id}/mark": {
+    path: {
+      id: string;
+    };
+    answer: MockResult;
+  };
   "POST /mock/results/{id}/mark": {
     path: {
       id: string;
@@ -288,6 +294,7 @@ export interface Routes {
 export const ROUTES = {
   "DELETE /account": { status: 204, type: null },
   "POST /mock/results": { status: 200, type: "application/json" },
+  "GET /mock/results/{id}/mark": { status: 200, type: "application/json" },
   "POST /mock/results/{id}/mark": { status: 200, type: "application/json" },
   "POST /speaking/feedback": { status: 200, type: "application/json" },
   "POST /speaking/transcribe": { status: 200, type: "application/json" },

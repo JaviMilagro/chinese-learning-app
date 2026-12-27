@@ -36,6 +36,8 @@ vi.mock("../papers", () => ({
               prompt: {
                 ...item("W2", n, "write_photo_sentence").prompt,
                 givenWord: "参加",
+                image: "exams/race.webp",
+                alt: "A race.",
               },
             }),
           ),
@@ -323,4 +325,12 @@ test("without feedback the report offers none", async () => {
   await screen.findByRole("button", { name: "Done" });
   await screen.findByText("Estimated score");
   expect(screen.queryByRole("button", { name: "Writing feedback" })).toBeNull();
+});
+
+test("each sentence has its picture beside it, a blank one too", async () => {
+  await open([[1, "我参加比赛。", feedback()]], "/writing", [1, 2]);
+  await screen.findByRole("heading", { name: "Sentence 2" });
+  const pictures = screen.getAllByRole("img", { name: "A race." });
+  expect(pictures).toHaveLength(2);
+  expect(pictures[0]?.getAttribute("src")).toContain("exams/race.webp");
 });
