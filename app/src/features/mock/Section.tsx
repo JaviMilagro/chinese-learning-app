@@ -145,8 +145,8 @@ export function Section({
   const turn = (to: number) => {
     change((now) => turnTo(paper, now, to));
   };
-  const pick = (item: TestItem, value: string | null) => {
-    change((now) => answer(paper, now, item.itemId, value, Date.now()));
+  const pick = (item: TestItem, value: string | null, picked?: boolean) => {
+    change((now) => answer(paper, now, item.itemId, value, Date.now(), picked));
   };
   const last = stage.page === section.pages.length - 1;
 
@@ -206,6 +206,10 @@ export function Section({
           key={first.itemId}
           item={first}
           drawn={session.answers[first.itemId]}
+          picked={session.picked?.includes(first.itemId) ?? false}
+          onPick={(value) => {
+            pick(first, value, true);
+          }}
           onDraw={(value) => {
             pick(first, value);
           }}

@@ -50,7 +50,8 @@ function useUnderWay() {
   const old = typeof read === "object" && formId !== undefined && !found;
   if (old && !handedIn && !lost) setLost(true);
   useEffect(() => {
-    if (old) void save(null);
+    // One that will not go is looked past all the same.
+    if (old) save(null).catch(() => {});
   }, [old, save]);
   if (read === undefined || kept === undefined) return undefined;
   if (read === "failed") return read;

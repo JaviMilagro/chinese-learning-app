@@ -2,7 +2,7 @@
 // character from its pinyin, drawn on paper or picked on a computer, and a
 // sentence about a picture. A mock says nothing of either before its end.
 
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { TestItem } from "../../lib/content-types";
 import { plural } from "../../lib/format";
 import { imageUrl } from "../../lib/media";
@@ -104,25 +104,54 @@ export function Pick({
 export function Draw({
   item,
   drawn,
+  picked,
   onDraw,
+  onPick,
 }: {
   item: TestItem;
   // What is kept of it; "" is drawn with too many wrong strokes.
   drawn: string | undefined;
+  // Picked before, where the box could not load: it is not drawn any more.
+  picked: boolean;
   onDraw: (value: string | null) => void;
+  onPick: (value: string | null) => void;
 }) {
   const target = item.answer.targetChar;
   if (!target) throw new Error(`No character for ${item.itemId}`);
+  const [failed, setFailed] = useState(false);
+  const box = useRef<HTMLDivElement>(null);
+  const line = useRef<HTMLParagraphElement>(null);
+  const focused = useRef(false);
+  // The box that had the focus is gone: the line that says why takes it.
+  useEffect(() => {
+    if (failed && focused.current) line.current?.focus();
+  }, [failed]);
+  // No box to draw in: this one is picked, as on a computer.
+  if (failed || picked)
+    return (
+      <>
+        {failed && (
+          <p ref={line} tabIndex={-1} role="alert" className={styles.status}>
+            The writing box could not load. Pick the character instead.
+          </p>
+        )}
+        <Pick item={item} picked={drawn} onPick={onPick} />
+      </>
+    );
   return (
     <>
       <Gapped item={item} />
-      <div className={styles.draw}>
+      <div ref={box} className={styles.draw}>
         <WriteChar
           target={target}
           finished={drawn !== undefined}
           onAnswer={onDraw}
           onClear={() => {
             onDraw(null);
+          }}
+          onFail={() => {
+            focused.current = !!box.current?.contains(document.activeElement);
+            setFailed(true);
           }}
         />
       </div>
