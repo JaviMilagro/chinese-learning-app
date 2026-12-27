@@ -1,4 +1,4 @@
-// A page of Reading (docs/test-me.md §6): its items can be answered and changed
+// A page of Reading or Writing (docs/test-me.md §6): its items can be answered and changed
 // in any order until the section's time is up. Nothing says right or wrong.
 
 import { Fragment, useEffect, useRef, useState } from "react";
@@ -22,6 +22,7 @@ import {
   turnTo,
 } from "./session";
 import { useDue } from "./useDue";
+import { Compose, Draw } from "./Writing";
 
 const WARNINGS = [300, 60];
 const ASKS: Partial<Record<TestItem["type"], string>> = {
@@ -29,7 +30,17 @@ const ASKS: Partial<Record<TestItem["type"], string>> = {
   read_reply_match: "选回答",
   read_word_bank: "选词填空",
   read_star_mcq: "阅读，回答问题",
+  write_component: "选部件，补汉字",
+  write_char_pinyin: "看拼音，写汉字",
+  write_photo_sentence: "看图，用词造句",
 };
+const NAMES = { reading: "Reading", writing: "Writing" };
+// What is written by hand or typed is not shown in the strip, which would tell
+// a wrongly drawn character from a right one.
+const WRITTEN = new Set<TestItem["type"]>([
+  "write_char_pinyin",
+  "write_photo_sentence",
+]);
 
 // A text and the question or two on it.
 function Passage({
@@ -108,7 +119,7 @@ export function Section({
   const numbers = [...new Set([first, page.at(-1) ?? first])]
     .map((item) => item.itemNumber)
     .join("–");
-  const heading = useScreenHeading(`Reading, question ${numbers}`);
+  const heading = useScreenHeading(`${NAMES[section.id]}, question ${numbers}`);
   const strip = useRef<HTMLElement>(null);
 
   // A new page starts at its top, is named, and is in sight in the strip.
@@ -165,7 +176,11 @@ export function Section({
               {item.itemNumber}
               {/* The letter picked, so that colour is not the only sign. */}
               <span aria-hidden="true">
-                {session.answers[item.itemId] ?? "—"}
+                {session.answers[item.itemId] === undefined
+                  ? "—"
+                  : WRITTEN.has(item.type)
+                    ? "✓"
+                    : session.answers[item.itemId]}
               </span>
             </button>
           )),
@@ -174,7 +189,25 @@ export function Section({
       <h1 ref={heading} tabIndex={-1} lang="zh-CN" className={styles.ask}>
         第 {numbers} 题 · {ASKS[first.type]}
       </h1>
-      {isMatching(first) ? (
+      {first.type === "write_char_pinyin" ? (
+        // Its own writing box for each item.
+        <Draw
+          key={first.itemId}
+          item={first}
+          drawn={session.answers[first.itemId]}
+          onDraw={(value) => {
+            pick(first, value);
+          }}
+        />
+      ) : first.type === "write_photo_sentence" ? (
+        <Compose
+          item={first}
+          text={session.answers[first.itemId] ?? ""}
+          onWrite={(value) => {
+            pick(first, value);
+          }}
+        />
+      ) : isMatching(first) ? (
         <Match
           paper={paper}
           item={first}
@@ -209,12 +242,12 @@ export function Section({
             else turn(stage.page + 1);
           }}
         >
-          {last ? "Hand in Reading" : "Next"}
+          {last ? `Hand in ${NAMES[section.id]}` : "Next"}
         </Button>
       </div>
       {handing && (
         <ConfirmDialog
-          title="Hand in Reading?"
+          title={`Hand in ${NAMES[section.id]}?`}
           confirmLabel="Hand in"
           onCancel={() => {
             setHanding(false);

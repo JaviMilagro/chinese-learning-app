@@ -341,6 +341,48 @@
       },
       "bank": null,
       "mediaAssets": []
+    },
+    {
+      "stimulusId": "hsk2-full-1/W1/s1",
+      "level": 2,
+      "section": "writing",
+      "part": "W1",
+      "kind": "bank_words",
+      "audio": null,
+      "passage": null,
+      "bank": [
+        {
+          "letter": "A",
+          "isSpare": false,
+          "word": "口"
+        },
+        {
+          "letter": "B",
+          "isSpare": false,
+          "word": "日"
+        },
+        {
+          "letter": "C",
+          "isSpare": false,
+          "word": "女"
+        },
+        {
+          "letter": "D",
+          "isSpare": false,
+          "word": "子"
+        },
+        {
+          "letter": "E",
+          "isSpare": false,
+          "word": "木"
+        },
+        {
+          "letter": "F",
+          "isSpare": false,
+          "word": "水"
+        }
+      ],
+      "mediaAssets": []
     }
   ],
   "items": [
@@ -719,6 +761,110 @@
       },
       "review": {
         "destination": "retest",
+        "vocabWordId": null,
+        "targetChar": null,
+        "grammarId": null,
+        "transcriptPinyin": null,
+        "oneLineExplanation": null
+      }
+    },
+    {
+      "itemId": "hsk2-full-1/W1/5",
+      "stimulusId": "hsk2-full-1/W1/s1",
+      "itemNumber": 5,
+      "level": 2,
+      "mode": "mock",
+      "section": "writing",
+      "part": "W1",
+      "type": "write_component",
+      "grammarId": null,
+      "showPinyin": "all",
+      "prompt": {
+        "hanzi": null,
+        "tokensWithPinyin": null,
+        "gapPinyin": "jiào",
+        "givenWord": null,
+        "image": "writing/task-07.webp",
+        "minChars": null,
+        "alt": "A character with one part missing."
+      },
+      "options": [],
+      "answer": {
+        "correctKey": "A",
+        "correctOrder": null,
+        "targetChar": "叫",
+        "strokeDataRef": null
+      },
+      "review": {
+        "destination": "writing",
+        "vocabWordId": null,
+        "targetChar": null,
+        "grammarId": null,
+        "transcriptPinyin": null,
+        "oneLineExplanation": null
+      }
+    },
+    {
+      "itemId": "hsk2-full-1/W2/6",
+      "stimulusId": null,
+      "itemNumber": 6,
+      "level": 2,
+      "mode": "mock",
+      "section": "writing",
+      "part": "W2",
+      "type": "write_char_pinyin",
+      "grammarId": null,
+      "showPinyin": "all",
+      "prompt": {
+        "hanzi": "他每天在家____习汉语。",
+        "tokensWithPinyin": [
+          {
+            "hanzi": "他",
+            "pinyin": "tā"
+          },
+          {
+            "hanzi": "每天",
+            "pinyin": "měi tiān"
+          },
+          {
+            "hanzi": "在",
+            "pinyin": "zài"
+          },
+          {
+            "hanzi": "家",
+            "pinyin": "jiā"
+          },
+          {
+            "hanzi": "____",
+            "pinyin": null
+          },
+          {
+            "hanzi": "习",
+            "pinyin": "xí"
+          },
+          {
+            "hanzi": "汉语",
+            "pinyin": "Hànyǔ"
+          },
+          {
+            "hanzi": "。",
+            "pinyin": null
+          }
+        ],
+        "gapPinyin": "xué",
+        "givenWord": null,
+        "image": null,
+        "minChars": null
+      },
+      "options": [],
+      "answer": {
+        "correctKey": null,
+        "correctOrder": null,
+        "targetChar": "学",
+        "strokeDataRef": "学"
+      },
+      "review": {
+        "destination": "writing",
         "vocabWordId": null,
         "targetChar": null,
         "grammarId": null,

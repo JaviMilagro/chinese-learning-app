@@ -1,17 +1,15 @@
 // The break and a section of Reading (docs/test-me.md §6), on a small paper.
 
-import { act, fireEvent, render, screen } from "@testing-library/react";
-import { useState } from "react";
-import { BrowserRouter } from "react-router";
+import { act, fireEvent, screen } from "@testing-library/react";
 import { beforeEach, expect, test, vi } from "vitest";
 import type { MockForm, MockStimulus } from "../../lib/content-types";
 import { button } from "../../lib/test-media";
 import { SETTLE_MS } from "../../ui/press";
 import { standInForDialog } from "../../ui/test-dialog";
-import { Running } from "./Mock";
 import { paperOf } from "./paper";
 import { begin, type Session } from "./session";
 import { item, testForm } from "./testPaper";
+import { showMock } from "./testScreen";
 
 const replies: MockStimulus = {
   ...(testForm.stimuli[2] as MockStimulus),
@@ -97,30 +95,7 @@ const wait = async (ms: number) => {
   await act(() => vi.advanceTimersByTimeAsync(ms));
 };
 function open(stage: Session["stage"], on = paper) {
-  const held = { current: null as Session | null };
-  const initial = { ...begin(on, "id", "paper"), stage };
-  function Screen() {
-    const [kept, setKept] = useState<unknown>(null);
-    return (
-      <Running
-        paper={on}
-        initial={initial}
-        kept={kept}
-        save={(session) => {
-          held.current = session;
-          setKept((was: unknown) => was ?? session);
-          return Promise.resolve();
-        }}
-        onTake={() => {}}
-      />
-    );
-  }
-  render(
-    <BrowserRouter>
-      <Screen />
-    </BrowserRouter>,
-  );
-  return held;
+  return showMock(on, { ...begin(on, "id", "paper"), stage });
 }
 const reading = (): Session["stage"] => ({
   at: "work",

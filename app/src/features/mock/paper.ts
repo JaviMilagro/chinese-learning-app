@@ -47,7 +47,8 @@ function listening(form: MockForm, item: TestItem): ListenStep {
 export const isMatching = ({ type }: TestItem) =>
   type === "read_pic_match" ||
   type === "read_reply_match" ||
-  type === "read_word_bank";
+  type === "read_word_bank" ||
+  type === "write_component";
 
 // A matching item has a page to itself; the questions on one text share one.
 const pages = (items: TestItem[]) =>
