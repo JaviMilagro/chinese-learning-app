@@ -1,0 +1,37 @@
+[
+  {
+    "type": "client",
+    "name": "emit_inline_tip",
+    "description": "The learner made a clear mistake: show the correction on their screen.",
+    "expects_response": false,
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "zh": { "type": "string", "description": "The natural form, in simplified characters." },
+        "pinyin": { "type": "string", "description": "Its pinyin, with tone marks." },
+        "note": { "type": "string", "description": "One line of plain explanation." },
+        "grammarId": { "type": "string", "description": "The grammar.json id that it concerns." }
+      },
+      "required": ["zh", "pinyin", "note"]
+    }
+  },
+  {
+    "type": "client",
+    "name": "emit_help_suggestions",
+    "description": "The learner asks for help: show your last line in English and two replies they could give.",
+    "expects_response": false,
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "lastLineEn": { "type": "string", "description": "The English of your last Mandarin turn." },
+        "zh1": { "type": "string", "description": "A first reply, in simplified characters." },
+        "pinyin1": { "type": "string", "description": "Its pinyin, with tone marks." },
+        "english1": { "type": "string", "description": "Its English." },
+        "zh2": { "type": "string", "description": "A second reply, in simplified characters." },
+        "pinyin2": { "type": "string", "description": "Its pinyin, with tone marks." },
+        "english2": { "type": "string", "description": "Its English." }
+      },
+      "required": ["lastLineEn", "zh1", "pinyin1", "english1", "zh2", "pinyin2", "english2"]
+    }
+  }
+]
