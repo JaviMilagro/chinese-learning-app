@@ -185,3 +185,23 @@ test("a picture that never comes can be asked for again", async ({ page }) => {
   ).toBeVisible();
   expect(asked).toBe(2);
 });
+
+test("a question is prepared with notes and answered", async ({
+  page,
+}, info) => {
+  await page.goto("/e2e/speaking/index.html?part=3");
+  await expect(page.getByRole("timer")).toHaveText(/3:00|2:5\d/);
+  await page.getByRole("textbox").fill("春天 天气 公园");
+  await inView(page, "Start answer");
+  await fitsBoth(page);
+  await page.screenshot({ path: info.outputPath("prepare.png") });
+  await page.getByRole("button", { name: "Start answer" }).click();
+  await expect(page.locator("p[role=status]")).toHaveText("Recording");
+  await expect(page.getByRole("timer")).toHaveCount(1);
+  await expect(page.getByRole("textbox")).toHaveValue("春天 天气 公园");
+  await inView(page, "Done");
+  await fitsBoth(page);
+  await page.screenshot({ path: info.outputPath("answer.png") });
+  await doubleText(page);
+  await fits(page);
+});
