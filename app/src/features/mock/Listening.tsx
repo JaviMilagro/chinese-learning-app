@@ -1,11 +1,12 @@
 // One Listening item as the exam gives it (docs/test-me.md §6): the recording
 // plays by itself, nothing pauses or repeats it, and there is no way back.
 
-import { useEffect, useLayoutEffect, useRef } from "react";
+import { useEffect } from "react";
 import { useCountdown } from "../../lib/countdown";
 import { byId } from "../../lib/levels";
 import { useExamPlayback } from "../../ui/useExamPlayback";
 import { Button } from "../../ui/Button";
+import { LOADING } from "../../ui/clipWords";
 import { CloseButton } from "../../ui/CloseButton";
 import { useScreenHeading } from "../../ui/focus";
 import { Choices } from "./Choices";
@@ -61,19 +62,14 @@ export function Listening({
   }, [done, paper, change]);
 
   // It starts by itself. Where the browser refuses, the button below does.
-  const start = useRef(exam.start);
-  useLayoutEffect(() => {
-    start.current = exam.start;
-  });
+  const { start } = exam;
   useEffect(() => {
     // Not at once: a screen that is put up twice would stop its own sound.
-    const soon = setTimeout(() => {
-      start.current();
-    });
+    const soon = setTimeout(start);
     return () => {
       clearTimeout(soon);
     };
-  }, []);
+  }, [start]);
 
   const { closes } = stage;
   const left = useCountdown(closes ?? Number.MAX_SAFE_INTEGER);
@@ -86,7 +82,7 @@ export function Listening({
   const playing = `Playing ${String(exam.play)} of ${String(plays)}`;
   const status = {
     ready: "Ready",
-    playing: exam.waiting ? "Loading the audio…" : playing,
+    playing: exam.waiting ? LOADING : playing,
     quiet: "Pause",
     interrupted: "Paused",
     failed: "Audio paused: it could not be played",
@@ -129,7 +125,7 @@ export function Listening({
       </header>
       <section className={styles.card}>
         <h1 ref={heading} tabIndex={-1} lang="zh-CN" className={styles.ask}>
-          {ASKS[item.type]}
+          第 {number} 题 · {ASKS[item.type]}
         </h1>
         <p role="status" className={styles.status}>
           {status}
@@ -138,7 +134,17 @@ export function Listening({
             <span aria-hidden="true"> · {left}s</span>
           )}
         </p>
-        {go && <Button onClick={exam.start}>{go}</Button>}
+        {go && (
+          <Button
+            onClick={() => {
+              // The button goes with the tap: the focus stays on the question.
+              heading.current?.focus();
+              start();
+            }}
+          >
+            {go}
+          </Button>
+        )}
       </section>
       <Choices
         item={item}

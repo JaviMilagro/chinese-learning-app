@@ -54,9 +54,6 @@ export function Running({
     catchUp(paper, initial, Date.now()),
   );
   const [leaving, setLeaving] = useState(false);
-  const change = useCallback((to: (session: Session) => Session) => {
-    setSession(to);
-  }, []);
   const { tab, lost } = useOwnership(kept);
   // Set by leaving, which empties the device's copy.
   const [gone, setGone] = useState(false);
@@ -87,7 +84,7 @@ export function Running({
           paper={paper}
           session={session}
           stage={stage}
-          change={change}
+          change={setSession}
           onExit={() => {
             setLeaving(true);
           }}
@@ -197,7 +194,11 @@ function Loader({
 
 export function Mock() {
   const { length } = useParams();
-  const level = useProfile()?.hskLevel;
+  const profileLevel = useProfile()?.hskLevel;
+  // As it was when the screen opened: a level changed meanwhile, here or on
+  // another device, leaves the running mock alone.
+  const [level, setLevel] = useState(profileLevel);
+  if (!level && profileLevel) setLevel(profileLevel);
   const [kept, save] = useExamSession();
   // Counts the times this tab took the mock back, each reading it afresh.
   const [taken, setTaken] = useState(0);
@@ -207,7 +208,7 @@ export function Mock() {
     <SectionBackground section="testme">
       {level && kept !== undefined ? (
         <Loader
-          key={taken}
+          key={`${length}/${String(taken)}`}
           level={level}
           length={length}
           kept={kept}

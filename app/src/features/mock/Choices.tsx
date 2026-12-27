@@ -25,11 +25,13 @@ export function Choices({
             className={styles.picture}
             aria-label={`Picture ${key}`}
             aria-pressed={chosen === key}
-            onClick={(event) => {
-              if (event.detail < 2) onPick(key);
+            onClick={() => {
+              onPick(key);
             }}
           >
-            <span aria-hidden="true">{key}</span>
+            <span aria-hidden="true" className={styles.letter}>
+              {key}
+            </span>
             <img src={imageUrl(image)} alt="" />
           </button>
         ) : (

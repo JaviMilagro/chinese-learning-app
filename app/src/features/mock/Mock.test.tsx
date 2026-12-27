@@ -1,30 +1,148 @@
-// Which paper /test/mock/:length opens. No paper is shipped yet.
+// The mock at /test/mock/:length: which paper it opens, and that what happens
+// around it leaves it alone (docs/test-me.md §6).
 
-import { act, render, screen } from "@testing-library/react";
+import { act, fireEvent, render, screen } from "@testing-library/react";
+import { useSyncExternalStore } from "react";
 import { BrowserRouter, useRoutes } from "react-router";
-import { expect, test } from "vitest";
-import { signIn } from "../../data/fake-supabase";
-import { onboarded, setUpShell } from "../../data/test-shell";
+import { beforeEach, expect, test, vi } from "vitest";
+import { standInForDialog } from "../../ui/test-dialog";
+import { SETTLE_MS } from "../../ui/press";
+import { button, fakeMedia } from "../../lib/test-media";
 import { mockRoutes } from "./routes";
+import type { Session } from "./session";
 
-const shell = setUpShell("mock");
+// What the data layer holds, which a test changes under the screen.
+const held = vi.hoisted(() => {
+  const listeners = new Set<() => void>();
+  const state = { level: 3, kept: null as unknown };
+  return {
+    state,
+    listeners,
+    set(change: Partial<typeof state>) {
+      Object.assign(state, change);
+      for (const listener of listeners) listener();
+    },
+  };
+});
+
+vi.mock("../../data/functions", () => {
+  const use = <T,>(read: () => T) =>
+    useSyncExternalStore((listener) => {
+      held.listeners.add(listener);
+      return () => held.listeners.delete(listener);
+    }, read);
+  const save = (kept: unknown) => {
+    held.set({ kept });
+    return Promise.resolve();
+  };
+  return {
+    useProfile: () => ({ hskLevel: use(() => held.state.level) }),
+    useExamSession: () => [use(() => held.state.kept), save],
+  };
+});
+
+vi.mock("./papers", async () => {
+  const { paperOf } = await import("./paper");
+  const { testForm } = await import("./testPaper");
+  return {
+    paperIds: (level: number, length: string) =>
+      level === 3 && length === "full" ? [testForm.formId] : [],
+    loadPaper: () => Promise.resolve(paperOf(testForm)),
+  };
+});
+
+beforeEach(() => {
+  held.listeners.clear();
+  held.set({ level: 3, kept: null });
+  fakeMedia();
+  standInForDialog();
+});
 
 function Screens() {
   return useRoutes([...mockRoutes, { path: "*", element: <h1>Elsewhere</h1> }]);
 }
 
-test.each(["full", "mini", "half"])(
+async function open(length = "full") {
+  history.replaceState(null, "", `/test/mock/${length}`);
+  render(
+    <BrowserRouter>
+      <Screens />
+    </BrowserRouter>,
+  );
+  await act(async () => {});
+}
+const running = (stage: Session["stage"], more = {}) => ({
+  resultId: "id",
+  formId: "hsk3-full-1",
+  delivery: "paper",
+  answers: {},
+  stage,
+  ...more,
+});
+const second = running(
+  { at: "listening", step: 1, heard: 0, closes: null },
+  { answers: { "hsk3-full-1/L1/1": "A" } },
+);
+const over = running({ at: "break", next: "reading", until: null });
+const heading = () => screen.getByRole("heading", { level: 1 }).textContent;
+
+test.each(["mini", "half"])(
   "with no paper for it, /test/mock/%s leads to the hub",
   async (length) => {
-    shell.server.profiles.set(shell.me, onboarded());
-    await act(() => signIn(shell.client, shell.me));
-    history.replaceState(null, "", `/test/mock/${length}`);
-    render(
-      <BrowserRouter>
-        <Screens />
-      </BrowserRouter>,
-    );
+    await open(length);
     await screen.findByRole("heading", { name: "Elsewhere" });
     expect(location.pathname + location.search).toBe("/test?tab=mock");
   },
 );
+
+test("a change of level leaves a running mock where it is", async () => {
+  held.set({ kept: second });
+  await open();
+  await act(async () => {
+    held.set({ level: 1 });
+    await Promise.resolve();
+  });
+  expect(heading()).toContain("第 2 题");
+  expect(held.state.kept).toMatchObject({
+    answers: second.answers,
+    stage: { step: 1 },
+  });
+});
+
+test("Start begins the mock, and the second tap of a double does not", async () => {
+  await open();
+  fireEvent.click(button("Start Listening"), { detail: 2 });
+  expect(held.state.kept).toBeNull();
+  fireEvent.click(button("Start Listening"));
+  expect(heading()).toContain("第 1 题");
+  expect(held.state.kept).toMatchObject({ formId: "hsk3-full-1" });
+});
+
+test("Start takes up the mock another tab began meanwhile", async () => {
+  await open();
+  act(() => {
+    held.set({ kept: { ...second, tab: "another" } });
+  });
+  await act(async () => {
+    fireEvent.click(button("Start Listening"));
+    await Promise.resolve();
+  });
+  expect(heading()).toContain("第 2 题");
+});
+
+test("leaving asks first, takes no stray press, and empties the device", async () => {
+  vi.useFakeTimers();
+  held.set({ kept: over });
+  await open();
+  fireEvent.click(button("Leave the mock"));
+  fireEvent.click(button("Leave"));
+  expect(held.state.kept).not.toBeNull();
+  await act(() => vi.advanceTimersByTimeAsync(SETTLE_MS));
+  await act(async () => {
+    fireEvent.click(button("Leave"));
+    await vi.advanceTimersByTimeAsync(0);
+  });
+  expect(held.state.kept).toBeNull();
+  expect(screen.queryByText("Open in another tab")).toBeNull();
+  expect(location.pathname + location.search).toBe("/test?tab=mock");
+});

@@ -4,7 +4,7 @@ import { act, fireEvent, render, screen } from "@testing-library/react";
 import { BrowserRouter } from "react-router";
 import { beforeEach, expect, test, vi } from "vitest";
 import { standInForDialog } from "../../ui/test-dialog";
-import type { MockForm } from "../../lib/content-types";
+import type { MockForm, MockStimulus } from "../../lib/content-types";
 import { button, fakeMedia, tap } from "../../lib/test-media";
 import { Running } from "./Mock";
 import { paperOf } from "./paper";
@@ -20,7 +20,13 @@ const option = (key: "A" | "B", more: object) => ({
 });
 const form: MockForm = {
   ...testForm,
-  stimuli: [],
+  stimuli: [
+    {
+      ...(testForm.stimuli[1] as MockStimulus),
+      stimulusId: "talk",
+      audio: audio("talk.mp4", 7),
+    },
+  ],
   items: [
     item("L1", 1, "listen_pic_choice", {
       audio: audio("one.mp4"),
@@ -36,6 +42,11 @@ const form: MockForm = {
         option("A", { word: "好的。", pinyin: "Hǎo de." }),
         option("B", { word: "不好。", pinyin: "Bù hǎo." }),
       ],
+    }),
+    item("L3", 1, "listen_text_choice", {
+      stimulusId: "talk",
+      audio: audio("question.mp4"),
+      options: [option("A", { word: "八点", pinyin: "bā diǎn" })],
     }),
   ],
 };
@@ -146,9 +157,12 @@ test("a cut-off recording waits for the learner to go on", async () => {
 
 test("after the last item Listening is over", async () => {
   const { kept } = await open({
-    stage: { at: "listening", step: 1, heard: 0, closes: null },
+    stage: { at: "listening", step: 2, heard: 1, closes: null },
   });
-  await playOut();
+  // The last play of the dialogue, and then its question.
+  media.end();
+  await wait(3);
+  media.end();
   await wait(15);
   expect(screen.getByRole("heading").textContent).toBe("Listening is over");
   expect(kept()?.stage).toEqual({ at: "done" });
@@ -170,9 +184,9 @@ test("a tab that another has taken over stops, and writes no more", async () => 
   const { save, take, hold, kept } = await open();
   const mine = kept();
   hold(mine);
+  const writes = save.mock.calls.length;
   hold({ ...mine, tab: "another" });
   expect(shown("Open in another tab")).not.toBeNull();
-  const writes = save.mock.calls.length;
   await wait(60);
   expect(save.mock.calls.length).toBe(writes);
   fireEvent.click(button("Continue here"));
@@ -186,4 +200,67 @@ test("a clock set back does not stretch the answer window", async () => {
   });
   expect(status()).toBe("Answer now · 15s");
   expect(kept()).toMatchObject({ stage: { closes: Date.now() + 15_000 } });
+});
+
+test("a mock left in another tab is lost to this one too", async () => {
+  const { hold, kept } = await open();
+  hold(kept());
+  hold(null);
+  expect(shown("Open in another tab")).not.toBeNull();
+});
+
+test("a dialogue is followed by its question, after its own quiet", async () => {
+  await open({ stage: { at: "listening", step: 2, heard: 0, closes: null } });
+  media.end();
+  await wait(3);
+  expect(media.played).toEqual(["talk.mp4", "question.mp4"]);
+  media.end();
+  await wait(6);
+  expect(media.played).toHaveLength(2);
+  await wait(1);
+  expect(media.played.at(-1)).toBe("talk.mp4");
+});
+
+test.each([
+  [
+    "Start the recording",
+    () => {
+      media.play.mockRejectedValueOnce(
+        new DOMException("refused", "NotAllowedError"),
+      );
+    },
+  ],
+  ["Retry clip", () => {}],
+])("%s plays it and keeps the focus on the question", async (name, before) => {
+  before();
+  await open();
+  if (name === "Retry clip") media.fail();
+  await tap(name);
+  expect(status()).toBe("Playing 1 of 2");
+  expect(document.activeElement).toBe(screen.getByRole("heading"));
+  expect(screen.getByRole("heading").textContent).toBe(
+    "第 1 题 · 听句子，选图片",
+  );
+});
+
+test("a clock set back while the screen is open adds no time", async () => {
+  await open();
+  await playOut();
+  vi.setSystemTime(Date.now() - 3_600_000);
+  await wait(2);
+  expect(status()).toMatch(/Answer now · 1[45]s/);
+});
+
+test("the seconds are seen, not read out one by one", async () => {
+  await open();
+  await playOut();
+  expect(
+    screen.getByText("15", { exact: false }).closest("[aria-hidden]"),
+  ).not.toBeNull();
+});
+
+test("pinyin shows only where the paper says", async () => {
+  await open({ stage: { at: "listening", step: 2, heard: 0, closes: null } });
+  expect(shown("八点")).not.toBeNull();
+  expect(shown("bā diǎn")).toBeNull();
 });

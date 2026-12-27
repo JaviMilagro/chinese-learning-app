@@ -15,10 +15,12 @@ const byId = new Map(
   ]),
 );
 
+// Of the papers named, those of the level and length.
+export const ofKind = (ids: string[], level: number, length: string) =>
+  ids.filter((id) => id.startsWith(`hsk${String(level)}-${length}-`));
+
 export const paperIds = (level: number, length: string) =>
-  [...byId.keys()].filter((id) =>
-    id.startsWith(`hsk${String(level)}-${length}-`),
-  );
+  ofKind([...byId.keys()], level, length);
 
 // Undefined for a paper the app does not have.
 export async function loadPaper(formId: string): Promise<Paper | undefined> {

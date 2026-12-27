@@ -19,12 +19,15 @@ const fits = async (page: Page) => {
   ).toBe(true);
 };
 
-for (const width of [390, 320])
+for (const [width, height] of [
+  [390, 844],
+  [320, 568],
+] as const)
   test(`Listening plays by itself and goes on, at ${String(width)}px`, async ({
     page,
     context,
   }, info) => {
-    await page.setViewportSize({ width, height: 844 });
+    await page.setViewportSize({ width, height });
     await signedIn(context);
     await page.clock.install();
     await page.goto("/test/mock/full");
@@ -42,6 +45,11 @@ for (const width of [390, 320])
       path: info.outputPath("pictures.png"),
       fullPage: true,
     });
+    // The three pictures are seen without scrolling.
+    const last = await button(page, "Picture C").boundingBox();
+    expect((last?.y ?? height) + (last?.height ?? 0)).toBeLessThanOrEqual(
+      height,
+    );
     await expect(status(page)).toHaveText("Pause");
     await page.clock.runFor(6_000);
     await expect(status(page)).toContainText("Answer now");
