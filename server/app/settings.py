@@ -51,6 +51,7 @@ class Settings(BaseSettings):
 
     # Per learner and day (docs/contracts/api.md, Caps). Named cap_<the feature in ai_usage>.
     cap_talk_seconds: Cap = 600
+    cap_talk_starts: Cap = 12
     cap_writing_check: Cap = 20
     cap_mock_marking: Cap = 2
     cap_speaking_feedback: Cap = 3

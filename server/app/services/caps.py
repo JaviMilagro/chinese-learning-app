@@ -20,6 +20,7 @@ log = logging.getLogger("app")
 
 class Feature(StrEnum):
     TALK_SECONDS = "talk_seconds"
+    TALK_STARTS = "talk_starts"
     WRITING_CHECK = "writing_check"
     MOCK_MARKING = "mock_marking"
     SPEAKING_FEEDBACK = "speaking_feedback"

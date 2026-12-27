@@ -1,5 +1,12 @@
 -- What the backend keeps of a Talk To Me call beside its transcript (docs/contracts/api.md, Talk To Me).
 
+-- The tokens given in a day, and the model's feedbacks, are counted as the other daily caps are (api.md, Caps).
+alter table public.ai_usage
+  drop constraint ai_usage_feature_check,
+  add constraint ai_usage_feature_check check (feature in
+    ('talk_seconds', 'talk_starts', 'writing_check', 'mock_marking', 'speaking_feedback', 'tts_characters',
+     'talk_feedback'));
+
 alter table public.talk_sessions
   -- The seconds reserved for its calls, one reservation for each token, and the UTC day they were booked to: the finish gives the unused ones back there.
   add column reserved_seconds integer,
@@ -56,9 +63,3 @@ $$;
 
 revoke execute on function public.book_talk_overrun(uuid, integer, date) from public, anon, authenticated;
 grant execute on function public.book_talk_overrun(uuid, integer, date) to service_role;
-
--- The model's feedback on a talk has its own daily cap (docs/contracts/api.md, Caps).
-alter table public.ai_usage
-  drop constraint ai_usage_feature_check,
-  add constraint ai_usage_feature_check check (feature in
-    ('talk_seconds', 'writing_check', 'mock_marking', 'speaking_feedback', 'tts_characters', 'talk_feedback'));

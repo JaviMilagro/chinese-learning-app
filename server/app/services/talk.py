@@ -112,9 +112,9 @@ def start(
     if voice is None:
         raise ProviderError
 
-    reservation = _book(db, settings, user)
+    reservation, one = _book(db, settings, user)
     seconds = reservation.units
-    token, answer = _token(db, voice, reservation, connection)
+    token, answer = _token(db, voice, (reservation, one), connection)
     try:
         talk = {
             "id": str(session),
@@ -129,20 +129,23 @@ def start(
     except Exception:
         # The talk may be stored and only the answer lost: its finish then gives the seconds back, not this. When
         # that cannot be read either, they stay booked.
-        if _talk_of(db, session) is None:
-            _give_back(db, reservation, seconds)
+        if not _kept(db, user, session, token):
+            _give_back_all(db, (reservation, one))
         raise
     if stored:
         return Started(answer, seconds)
     # The same request ran twice at once, and the other one stored it.
-    _give_back(db, reservation, seconds)
+    _give_back_all(db, (reservation, one))
     row = _talk_of(db, session)
     assert row is not None
     return _again(db, settings, voice, user, row, level, topic_id, connection)
 
 
-def _book(db: Supabase, settings: Settings, user: UUID) -> Reservation:
-    """Reserves the seconds of one call: its limit, or what is left of the day."""
+def _book(db: Supabase, settings: Settings, user: UUID) -> tuple[Reservation, Reservation]:
+    """Reserves what one token takes: the seconds of a call, its limit or what is left of the day, and one of the
+    day's tokens. A talk finished before it connects gets its seconds back while its token still works, so the
+    seconds alone would bound no number of tokens.
+    """
     today = datetime.now(UTC).date()
     booked = db.select(
         "ai_usage", select="units", user_id=f"eq.{user}", feature=f"eq.{Feature.TALK_SECONDS}", used_on=f"eq.{today}"
@@ -150,19 +153,27 @@ def _book(db: Supabase, settings: Settings, user: UUID) -> Reservation:
     left = settings.cap_talk_seconds - (booked[0]["units"] if booked else 0)
     if left < SHORTEST_CALL:
         raise ApiError(Code.CAP_REACHED, resets_at=next_day())
-    return reserve(db, settings, user, Feature.TALK_SECONDS, min(settings.talk_call_seconds, left))
+    one = reserve(db, settings, user, Feature.TALK_STARTS, 1)
+    try:
+        return reserve(db, settings, user, Feature.TALK_SECONDS, min(settings.talk_call_seconds, left)), one
+    except Exception:
+        _give_back(db, one, 1)
+        raise
 
 
 def _token(
-    db: Supabase, voice: ElevenLabs, reservation: Reservation, connection: Callable[[str], dict[str, Any]]
+    db: Supabase,
+    voice: ElevenLabs,
+    booked: tuple[Reservation, Reservation],
+    connection: Callable[[str], dict[str, Any]],
 ) -> tuple[Token, dict[str, Any]]:
-    """A token for the seconds reserved, and what the app connects with."""
+    """A token for what was reserved, and what the app connects with."""
     try:
         token = voice.token()
         return token, connection(token.token)
     except Exception:
-        # No token leaves the server, so no call can use these seconds.
-        _give_back(db, reservation, reservation.units)
+        # No token leaves the server, so no call can use what it took.
+        _give_back_all(db, booked)
         raise
 
 
@@ -190,8 +201,8 @@ def _again(
         raise ProviderError
     if any(voice.conversation(each) for each in row["conversation_ids"]):
         raise ApiError(Code.CONFLICT)
-    reservation = _book(db, settings, user)
-    token, answer = _token(db, voice, reservation, connection)
+    reservation, one = _book(db, settings, user)
+    token, answer = _token(db, voice, (reservation, one), connection)
     try:
         added = db.rpc(
             "add_talk_conversation",
@@ -202,14 +213,26 @@ def _again(
         )
     except Exception:
         # As with the first token: given back only when it is known not to be stored.
-        stored = _talk_of(db, UUID(row["id"]))
-        if stored is None or token.conversation_id not in stored["conversation_ids"]:
-            _give_back(db, reservation, reservation.units)
+        if not _kept(db, user, UUID(row["id"]), token):
+            _give_back_all(db, (reservation, one))
         raise
     if not added:
-        _give_back(db, reservation, reservation.units)
+        _give_back_all(db, (reservation, one))
         raise ApiError(Code.CONFLICT)
     return Started(answer, reservation.units)
+
+
+def _kept(db: Supabase, user: UUID, session: UUID, token: Token) -> bool:
+    """Whether the learner's talk holds this token's call: the insert or the note may have been done and only its
+    answer lost.
+    """
+    row = _talk_of(db, session)
+    return row is not None and row["user_id"] == str(user) and token.conversation_id in (row["conversation_ids"] or [])
+
+
+def _give_back_all(db: Supabase, booked: tuple[Reservation, Reservation]) -> None:
+    for reservation in booked:
+        _give_back(db, reservation, reservation.units)
 
 
 def _give_back(db: Supabase, reservation: Reservation, seconds: int) -> None:
@@ -326,7 +349,9 @@ def delete_left_over(db: Supabase, voice: ElevenLabs | None, user: UUID, current
     """
     if voice is None:
         return
+    # The oldest first: an id kept because ElevenLabs did not list it is of a recent talk, and would hold back the rest.
     others = {"user_id": f"eq.{user}", "id": f"neq.{current}", "conversation_ids": "neq.[]", "limit": str(FEW)}
+    others["order"] = "started_at.asc"
     try:
         rows = db.select(TABLE, duration_seconds="not.is.null", **others)
         day_ago = (datetime.now(UTC) - TOO_LONG).isoformat()
