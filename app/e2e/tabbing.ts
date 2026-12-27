@@ -4,7 +4,6 @@ import { expect, type Locator, type Page } from "@playwright/test";
 // foot of the window, behind them: it comes to rest above them.
 export async function restsAboveDock(page: Page, docked: Locator) {
   const dock = await docked.locator("xpath=..").elementHandle();
-  if (!dock) throw new Error("no docked buttons");
   const controls = page
     .locator("a[href], button:not(:disabled), input, summary, [tabindex='0']")
     .filter({ visible: true });
