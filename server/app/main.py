@@ -1,12 +1,19 @@
 from fastapi import Depends, FastAPI
 from fastapi.middleware.cors import CORSMiddleware
+from pydantic import BaseModel
 
 from app import errors
 from app.auth import TokenVerifier, signed_in
 from app.routers import account, mock
 from app.services.claude import ClaudeClient
 from app.services.supabase import Supabase
-from app.settings import Settings
+from app.settings import Section, Settings
+
+
+class Health(BaseModel):
+    ok: bool
+    # The sections that can be used on this server (docs/contracts/api.md).
+    open: list[Section]
 
 
 def create_app(settings: Settings | None = None) -> FastAPI:
@@ -29,8 +36,8 @@ def create_app(settings: Settings | None = None) -> FastAPI:
 
     # async, so it answers even while every worker thread is busy.
     @app.get("/health")
-    async def health() -> dict[str, str]:
-        return {"status": "ok"}
+    async def health() -> Health:
+        return Health(ok=True, open=settings.open_sections)
 
     app.state.public = {health}
 

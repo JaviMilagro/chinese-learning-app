@@ -11,6 +11,7 @@ from fastapi.testclient import TestClient
 from pydantic import BaseModel, ValidationError
 
 from app.errors import ERRORS, ApiError, Code
+from app.main import create_app
 from app.settings import Settings
 from tests.conftest import KEY, URL
 
@@ -94,7 +95,7 @@ def test_the_log_names_the_route_not_what_was_asked(
 
 
 def test_health_says_nothing_else(client: TestClient) -> None:
-    assert client.get("/health").json() == {"status": "ok"}
+    assert set(client.get("/health").json()) == {"ok", "open"}
     assert client.get("/openapi.json").status_code == 404
     assert client.get("/docs").status_code == 404
 
@@ -147,3 +148,34 @@ def test_settings_are_read_from_the_env_file(tmp_path: Path, monkeypatch: pytest
     # An empty variable does not hide the file's value.
     monkeypatch.setenv("SUPABASE_URL", "")
     assert Settings().supabase_url == "https://fromfile.supabase.co"
+
+
+# Given, so that no variable of the machine is read.
+NOTHING: dict[str, Any] = dict.fromkeys(
+    ["anthropic_api_key", "elevenlabs_api_key", "elevenlabs_agent_id", "elevenlabs_voice_id"], ""
+)
+NOTHING["speaking_open"] = "false"
+KEYS: dict[str, Any] = {"anthropic_api_key": "sk-ant-private", "elevenlabs_api_key": "xi-private"}
+AGENT: dict[str, Any] = {"elevenlabs_agent_id": "agent-private", "elevenlabs_voice_id": "voice-private"}
+
+
+@pytest.mark.parametrize(
+    ("settings", "sections"),
+    [
+        (KEYS | AGENT, ["talk", "marking"]),
+        (KEYS | AGENT | {"speaking_open": "true"}, ["talk", "speaking", "marking"]),
+        (KEYS | {"speaking_open": "true"}, ["speaking", "marking"]),
+        (KEYS | {"elevenlabs_agent_id": "agent-private"}, ["marking"]),
+        (KEYS | {"elevenlabs_voice_id": "voice-private"}, ["marking"]),
+        (AGENT | {"anthropic_api_key": "sk-ant-private", "speaking_open": "true"}, ["marking"]),
+        (AGENT | {"elevenlabs_api_key": "xi-private", "speaking_open": "true"}, []),
+        ({"speaking_open": "true"}, []),
+        ({}, []),
+    ],
+)
+def test_health_names_the_open_sections(settings: dict[str, Any], sections: list[str]) -> None:
+    app = create_app(Settings(_env_file=None, supabase_url=URL, supabase_secret_key=KEY, **(NOTHING | settings)))
+    response = TestClient(app).get("/health")
+    # Without a token, and with no value of a setting in it.
+    assert response.json() == {"ok": True, "open": sections}
+    assert "private" not in response.text

@@ -56,6 +56,32 @@
         "title": "ErrorResponse",
         "type": "object"
       },
+      "Health": {
+        "properties": {
+          "ok": {
+            "title": "Ok",
+            "type": "boolean"
+          },
+          "open": {
+            "items": {
+              "enum": [
+                "talk",
+                "speaking",
+                "marking"
+              ],
+              "type": "string"
+            },
+            "title": "Open",
+            "type": "array"
+          }
+        },
+        "required": [
+          "ok",
+          "open"
+        ],
+        "title": "Health",
+        "type": "object"
+      },
       "MockAnswer": {
         "properties": {
           "answer": {
@@ -360,11 +386,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "additionalProperties": {
-                    "type": "string"
-                  },
-                  "title": "Response Health Health Get",
-                  "type": "object"
+                  "$ref": "#/components/schemas/Health"
                 }
               }
             },

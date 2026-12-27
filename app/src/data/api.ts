@@ -114,8 +114,12 @@ export async function call<R extends Route>(
   const headers: Record<string, string> = {
     authorization: `Bearer ${await token()}`,
   };
-  const body = sent.body === undefined ? undefined : JSON.stringify(sent.body);
-  if (body !== undefined) headers["content-type"] = "application/json";
+  // A file, such as a recording, goes as it is, under its own type.
+  const file = sent.body instanceof Blob ? sent.body : undefined;
+  const body =
+    file ?? (sent.body === undefined ? undefined : JSON.stringify(sent.body));
+  if (body !== undefined)
+    headers["content-type"] = file ? file.type : "application/json";
   const response = await fetch(url, {
     method,
     headers,

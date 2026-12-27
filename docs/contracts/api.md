@@ -27,6 +27,16 @@ Owner: Platform writes the base (auth, errors, caps, deletion). Each feature age
 7. **AI feedback in Chinese** is checked before it is returned: grammar ids exist, pinyin has tone marks, and suggested words get their level from `data/hsk/2025/`, not from the model.
 8. **CORS:** only a browser on an origin listed in `APP_ORIGINS` (comma-separated, none when unset) may read an answer.
 
+## Open sections
+
+`GET /health` answers `{ "ok": true, "open": [...] }` to anyone: no token, no paid call, and only the names of what this server has set up, never a value.
+
+| Name in `open` | When |
+|---|---|
+| `talk` | `ELEVENLABS_API_KEY`, `ANTHROPIC_API_KEY`, `ELEVENLABS_AGENT_ID` and `ELEVENLABS_VOICE_ID` are set |
+| `speaking` | both keys are set and `SPEAKING_OPEN=true` |
+| `marking` | `ANTHROPIC_API_KEY` is set |
+
 ## Endpoints
 
 | Endpoint | Router owner | Body → result |

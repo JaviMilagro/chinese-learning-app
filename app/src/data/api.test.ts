@@ -21,6 +21,7 @@ vi.mock("../lib/api-types", async (original) => {
       "GET /things": json,
       "POST /things/{id}/finish": json,
       "POST /sound": { status: 200, type: "audio/mpeg" },
+      "POST /heard": json,
     },
   };
 });
@@ -274,3 +275,17 @@ export function typed() {
   // @ts-expect-error: nor is a time limit taken for its input.
   void call("DELETE /account", 60_000);
 }
+
+test("a file is sent as it is, with its own type", async () => {
+  await server(nothing);
+  // A jsdom Blob cannot go into a Request here: what fetch is given is read.
+  const sent: (RequestInit | undefined)[] = [];
+  vi.stubGlobal("fetch", (_: string, init?: RequestInit) => {
+    sent.push(init);
+    return Promise.resolve(Response.json({}));
+  });
+  const body = new Blob(["sound"], { type: "audio/webm" });
+  await any("POST /heard", { body });
+  expect(sent[0]?.body).toBe(body);
+  expect(sent[0]?.headers).toMatchObject({ "content-type": "audio/webm" });
+});

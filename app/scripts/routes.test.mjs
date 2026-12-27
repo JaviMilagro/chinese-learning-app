@@ -40,6 +40,18 @@ test("parameters, a body and a JSON answer are typed", () => {
   });
 });
 
+test("a body that is a file is a Blob", () => {
+  const schema = {
+    type: "string",
+    contentMediaType: "application/octet-stream",
+    title: "Audio",
+  };
+  const content = { "audio/webm": { schema } };
+  const { shape } = only({ ...done, requestBody: { required: true, content } });
+  expect(shape.required).toEqual(["body", "answer"]);
+  expect(shape.properties.body).toEqual({ tsType: "Blob" });
+});
+
 test("a body that may be left out is not required", () => {
   const { shape } = only({ ...done, requestBody: json({}) });
   expect(shape.required).toEqual(["answer"]);
@@ -66,6 +78,10 @@ test.each([
   [
     "a body that is not JSON",
     { ...done, requestBody: { content: { "multipart/form-data": {} } } },
+  ],
+  [
+    "a body that is not JSON",
+    { ...done, requestBody: { content: { "text/plain": { schema: {} } } } },
   ],
   ["an answer of no one type", { responses: { 200: {} } }],
   ["not one successful answer", { responses: { 200: json({}), 202: {} } }],
