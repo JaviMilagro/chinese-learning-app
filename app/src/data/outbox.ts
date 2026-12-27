@@ -22,6 +22,8 @@ export interface Saved {
   // The retest list and the test results, each a list read whole.
   retests?: object[];
   results?: object[];
+  // The mock under way, as text. It is this device's alone, and never sent.
+  exam?: string;
 }
 
 // What the server has stored, to put over the saved rows.
@@ -371,7 +373,7 @@ export async function openOutbox(userId: string, send: Send) {
             T | undefined
           >,
         );
-      const [unsent, rows, profile, first, retests, results] =
+      const [unsent, rows, profile, first, retests, results, exam] =
         await Promise.all([
           result(
             transaction.objectStore("queue").getAll() as IDBRequest<Queued[]>,
@@ -383,8 +385,9 @@ export async function openOutbox(userId: string, send: Send) {
           kept<object>("first"),
           kept<object[]>("retests"),
           kept<object[]>("results"),
+          kept<string>("exam"),
         ]);
-      return { unsent, rows, profile, first, retests, results };
+      return { unsent, rows, profile, first, retests, results, exam };
     },
     // Replaces the saved rows with a fresh read. It holds the sending lock, so
     // an older read never lands on top of what a write has just stored.
@@ -417,6 +420,17 @@ export async function openOutbox(userId: string, send: Send) {
       store.put(((await stampIn(transaction)) ?? 0) + 1, "stamp");
       const read = (await result(store.get("me"))) !== undefined;
       store.put(profile, read ? "me" : "first");
+      await committed(transaction);
+      changed();
+    },
+    // Null takes it away.
+    async setExam(exam: string | null): Promise<void> {
+      const transaction = database.transaction("profile", "readwrite", {
+        durability: "strict",
+      });
+      const store = transaction.objectStore("profile");
+      if (exam === null) store.delete("exam");
+      else store.put(exam, "exam");
       await committed(transaction);
       changed();
     },

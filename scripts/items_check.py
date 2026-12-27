@@ -231,7 +231,13 @@ def _audio(check: Checker, audio: Any, lv: int, length: str) -> None:
     else:  # the learner replays at will; a quiz shows no silent question
         check.need(audio["path"] is not None, "no audio: a quiz plays recordings that exist")
         check.need(audio["playCount"] == 1, "playCount is 1 in a quiz")
-    _says_it(check, audio["path"], audio["script"])
+    if length == "quick_quiz":
+        check.says("audio", audio["path"], audio["script"])
+    else:
+        _says_it(check, audio["path"], audio["script"])
+        readers = check.readers.get(audio["path"] or "")
+        matches = readers in (None, audio["voices"])
+        check.need(matches, f"voices is {readers}: who reads {audio['path']}")
     check.chinese(audio["script"])
     check.text(lv, audio["script"])
     # the exam's own instruction: Chinese, at any level

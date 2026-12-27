@@ -93,11 +93,13 @@ The files of `talk/` are reviewed by hand, converted once from the prototypes. I
 
 A mock form is `{ formId, level, length, stimuli: MockStimulus[], items: TestItem[] }`. Its item counts per part must equal `exam-formats.json`, which the validator checks. A form is complete or it is not shipped: no silent audio, no missing image.
 
-Every picture of an item or of a bank has an `alt`: one plain English sentence that says what it shows, with no Chinese, and which does not give the answer away.
+Every picture of an item or of a bank has an `alt`: one plain English sentence that says what it shows, with no Chinese, and which does not give the answer away. A paper's pictures, draft or released, are under `exams/`.
 
-In a script, 男： and 女： say who speaks and are not spoken; 问： is spoken. `audio.voices` names who reads, in the order of their first line: `yun` for 女： and `zen` for 男： (either of them for a line with no mark), and `nostos` for 问：.
+In a script, 男： and 女： say who speaks and are not spoken; 问： is spoken. `audio.voices` names who reads, in the order of their first line: `yun` for 女： and `zen` for 男： (either of them for a line with no mark), and `nostos` for 问：. A dialogue marks every line, two lines or more. A spoken question starts with 问：, in the recording with its text or on the item, never both. Once a recording has a `path`, `voices` is who reads that clip.
 
 The items of a form stand in the file in the exam's order, parts as in `exam-formats.json` and numbered 1, 2, 3 through them. At HSK 1 to 3 a listening recording has one question, as the app would play it again for each.
+
+No sentence of six characters or more, gaps filled with their answer, comes twice in one paper, in two papers, or in a paper and a Quick Quiz; the spoken question after 问： is left out. No picture comes twice in a paper or in two.
 
 The schemas are in `shared/schemas/` and the checks in `scripts/items_check.py`. They cover the question types of HSK 1 to 3: any other type or level is refused until its rules are written. The generated `TestItem` is one shape for every type, not a union: the app narrows by `type` (and `kind` for a stimulus) by hand.
 
@@ -107,6 +109,6 @@ The backend reads the same exam files to score a mock. Answers are therefore in 
 
 - Text files: bundled by level and cached by the service worker, so practice works offline.
 - Strokes: those of the 250 handwriting characters are one script of the build, read through `lib/strokes`. See `docs/contracts/app.md`, Offline start.
-- Audio and images: copied to `/audio/` and `/images/` at build and served by the app's own host. They are cached on first use, never all at once (2,214 clips, 57 MB). A mock downloads its form's audio before it starts.
+- Audio and images: copied to `/audio/` and `/images/` at build and served by the app's own host. They are cached on first use, never all at once. A mock downloads its form's audio before it starts.
 - Next-level preview (HSK 4): `data/hsk/2025/hsk4.json`, loaded only by that screen.
 - Credits: the word lists and meanings are CC BY-SA 4.0, the stroke data is under the Arphic Public License, and the component groups come from [Make Me a Hanzi](https://github.com/skishore/makemeahanzi) (LGPL v3 or later). Account shows all three credits in Profile.

@@ -8,45 +8,67 @@ from __future__ import annotations
 
 import json
 import re
-from collections.abc import Iterator
+from collections.abc import Callable, Iterator
 from pathlib import Path
 from typing import Any
 
+import items_check as I
 import vocab_check as V
 
 # who reads a line, in audio.voices: 男： and 女： are not spoken, 问： is the announcer's
 VOICES = {"女": "yun", "男": "zen", "问": "nostos"}
 MARK = re.compile(r"([男女问])：")
-# a shorter run of Chinese (你好, 不客气) may come back without being the same question
-SENTENCE = 4
+# a shorter sentence (好的, 没关系) may come back without being the same question
+SENTENCE = 6
+END = re.compile(r"[。！？!?]|[男女]：")
 # the types with nothing Chinese to hear or read, so nothing to give in pinyin afterwards
 NO_TRANSCRIPT = {"write_component", "write_photo_sentence"}
 
 
-def _audios(doc: Any) -> Iterator[tuple[str, Any]]:
-    for s in doc["stimuli"]:
-        if s["audio"]:
-            yield s["stimulusId"], s["audio"]
-    for item in doc["items"]:
-        if item.get("audio"):
-            yield item["itemId"], item["audio"]
-
-
-def _speakers(script: str, voices: list[str]) -> str | None:
+def _speakers(script: str, voices: list[str], dialogue: bool) -> str | None:
     """What is wrong with who speaks: a dialogue marks every line, and voices lists each
     speaker's in the order of their first line."""
+    if re.search(r"[男女问]:", script):
+        return "a speaker mark takes the full-width colon：, not :"
     marks = MARK.findall(script)
-    if {"男", "女"} & set(marks):
-        if not MARK.match(script):
-            return "a dialogue marks every line with 男： or 女："
-        wanted = list(dict.fromkeys(VOICES[m] for m in marks))
+    turns = [m for m in marks if m != "问"]
+    if dialogue or turns:
+        if len(turns) < 2 or not MARK.match(script):
+            return "a dialogue marks every line with 男： or 女：, two lines or more"
+        allowed = [list(dict.fromkeys(VOICES[m] for m in marks))]
     elif script.startswith("问："):
-        wanted = [VOICES["问"]]
-    elif not marks:
-        wanted = voices if voices in (["yun"], ["zen"]) else ["yun"]
-    else:  # a statement and its question in one recording
+        allowed = [["nostos"]]
+    elif marks:  # a statement and its question in one recording
+        allowed = [["yun", "nostos"], ["zen", "nostos"]]
+    else:
+        allowed = [["yun"], ["zen"]]
+    if voices in allowed:
         return None
-    return None if voices == wanted else f"voices is {wanted} for this script"
+    return f"voices is {' or '.join(map(str, allowed))} for this script"
+
+
+def _recordings(doc: Any) -> Iterator[str]:
+    """What is wrong with the scripts of a paper."""
+    asked = set()  # the recordings that hold their question themselves
+    for s in doc["stimuli"]:
+        if audio := s["audio"]:
+            sid = s["stimulusId"]
+            if "问：" in audio["script"]:
+                asked.add(sid)
+            dialogue = s["kind"] == "audio_dialogue"
+            if wrong := _speakers(audio["script"], audio["voices"], dialogue):
+                yield f"{sid}: {wrong}"
+    for item in doc["items"]:
+        if not (audio := item.get("audio")):
+            continue
+        iid, script = item["itemId"], audio["script"]
+        if item["type"] == "listen_text_choice":
+            if not script.startswith("问："):
+                yield f"{iid}: a spoken question starts with 问："
+            if item["stimulusId"] in asked:
+                yield f"{iid}: the question is in the recording and on the item: it plays twice"
+        if wrong := _speakers(script, audio["voices"], item["type"] == "listen_pic_match"):
+            yield f"{iid}: {wrong}"
 
 
 def _pictures(doc: Any) -> Iterator[tuple[str, list[Any]]]:
@@ -63,10 +85,14 @@ def paper(doc: Any, sections: list[Any]) -> list[str]:
     errors: list[str] = []
     order = [p["id"] for s in sections for p in s["parts"]]
     items = doc["items"]  # the app plays and shows them in the order of the file
-    numbers = [i["itemNumber"] for i in items]
-    parts = [order.index(i["part"]) for i in items if i["part"] in order]
-    if numbers != list(range(1, len(items) + 1)) or parts != sorted(parts):
-        errors.append("items stand in the exam's order of parts, itemNumber 1, 2, 3 down the file")
+    part = 0
+    for number, item in enumerate(items, 1):
+        here = order.index(item["part"]) if item["part"] in order else part
+        if item["itemNumber"] != number or here < part:
+            rule = "items stand in the exam's order of parts, itemNumber 1, 2, 3 down the file"
+            errors.append(f"{item['itemId']}: {rule}")
+            break
+        part = here
     for s in doc["stimuli"]:
         sid = s["stimulusId"]
         used = [i["itemNumber"] for i in items if i["stimulusId"] == sid]
@@ -82,9 +108,7 @@ def paper(doc: Any, sections: list[Any]) -> list[str]:
             errors.append(f"{iid}: the results explain the answer: review.oneLineExplanation")
         if item["type"] not in NO_TRANSCRIPT and not review["transcriptPinyin"]:
             errors.append(f"{iid}: the results show the pinyin: review.transcriptPinyin")
-    for name, audio in _audios(doc):
-        if wrong := _speakers(audio["script"], audio["voices"]):
-            errors.append(f"{name}: {wrong}")
+    errors += _recordings(doc)
     for name, entries in _pictures(doc):
         alts = []
         for entry in entries:
@@ -93,61 +117,96 @@ def paper(doc: Any, sections: list[Any]) -> list[str]:
                 errors.append(f"{name}: a picture has an alt, and only a picture")
             elif alt:
                 alts.append(alt)
-                if V.HAN.search(alt) or len(alt.split()) < 3 or not alt.endswith("."):
+                second = re.search(r"[.!?]\s", alt)
+                if V.HAN.search(alt) or second or len(alt.split()) < 3 or not alt.endswith("."):
                     errors.append(f"{name}: alt is one English sentence, no Chinese: {alt!r}")
         if len(alts) != len(set(alts)):
             errors.append(f"{name}: two pictures have the same alt")
     return errors
 
 
-def _sentences(doc: Any) -> Iterator[str]:
-    """The Chinese a learner could remember a question by. A spoken question alone and the
-    question of a passage come back in any exam, so they are not counted."""
-    texts = []
-    for s in doc["stimuli"]:
-        texts.append((s["audio"] or {}).get("script"))
-        texts.append((s["passage"] or {}).get("hanzi"))
+def _filled(item: Any, stimulus: Any) -> str:
+    """The printed sentence of an item, its gap filled with the right answer."""
+    key = item["answer"]["correctKey"]
+    words = [o.get("word") for o in item["options"] if o["key"] == key]
+    words += [b.get("word") for b in stimulus.get("bank") or [] if b["letter"] == key]
+    answer = item["answer"]["targetChar"] or next(filter(None, words), "")
+    return str(item["prompt"]["hanzi"] or "").replace(I.GAP, answer)
+
+
+def _texts(doc: Any) -> Iterator[str | None]:
+    """Everything a learner hears or reads. The question of a passage comes back in any exam."""
+    stimuli = {s["stimulusId"]: s for s in doc["stimuli"]}
+    for s in stimuli.values():
+        yield (s["audio"] or {}).get("script")
+        yield (s["passage"] or {}).get("hanzi")
+        for entry in s["bank"] or []:
+            yield "".join(t["hanzi"] for t in entry.get("tokensWithPinyin") or [])
     for item in doc["items"]:
-        if item["type"] == "listen_pic_match":
-            texts.append((item.get("audio") or {}).get("script"))
+        yield (item.get("audio") or {}).get("script")
+        yield from (o.get("word") for o in item["options"])
         if item["type"] != "read_star_mcq":
-            texts.append(item["prompt"]["hanzi"])
-        texts.append("".join(item["answer"]["correctOrder"] or []))
-    for text in texts:
-        said = "".join(V.HAN.findall(MARK.sub("", text or "")))
-        if len(said) >= SENTENCE:
-            yield said
+            yield _filled(item, stimuli.get(item["stimulusId"]) or {})
+        yield "".join(item["answer"]["correctOrder"] or [])
+
+
+def _sentences(doc: Any) -> Iterator[str]:
+    """The sentences a learner could remember a question by, as their Chinese characters. The
+    spoken question after 问： comes back all the time and is left out."""
+    for text in _texts(doc):
+        for sentence in END.split((text or "").split("问：")[0]):
+            said = "".join(V.HAN.findall(sentence))
+            if len(said) >= SENTENCE:
+                yield said
 
 
 def repeats(papers: dict[str, Any], quizzes: dict[str, Any]) -> list[str]:
-    """A paper shares no sentence with another paper or a quiz, and no picture with a paper."""
+    """No sentence and no picture comes twice in a paper or in two, nor a quiz's sentence."""
     errors: list[str] = []
     seen = {said: name for name, doc in quizzes.items() for said in _sentences(doc)}
     shown: dict[str, str] = {}
     for name, doc in papers.items():
         for said in _sentences(doc):
-            if said in seen:
+            if said not in seen:
+                seen[said] = name
+            elif seen[said] == name:
+                errors.append(f"{name}: {said} comes twice in this paper")
+            else:
                 errors.append(f"{name}: {said} is in {seen[said]} already")
-            seen.setdefault(said, name)
         for _, entries in _pictures(doc):
             for image in filter(None, (e.get("image") for e in entries)):
-                if image in shown:
+                if image not in shown:
+                    shown[image] = name
+                elif shown[image] == name:
+                    errors.append(f"{name}: {image} comes twice in this paper")
+                else:
                     errors.append(f"{name}: {image} is shown in {shown[image]} already")
-                shown.setdefault(image, name)
     return errors
 
 
-def _read(folder: Path, root: Path) -> dict[str, Any]:
-    return {
-        p.relative_to(root).as_posix(): json.loads(p.read_text(encoding="utf-8"))
-        for p in sorted(folder.glob("*.json"))
-    }
+Shaped = Callable[[Any], bool]
 
 
-def check(content: Path, drafts: Path) -> list[str]:
+def _read(folder: Path, root: Path, shaped: Shaped | None) -> dict[str, Any]:
+    """The files that can be read and have their shape: content_check.py reports the others."""
+    docs = {}
+    for p in sorted(folder.glob("*.json")):
+        try:
+            doc = json.loads(p.read_text(encoding="utf-8"))
+        except ValueError:
+            continue
+        if shaped is None or shaped(doc):
+            docs[p.relative_to(root).as_posix()] = doc
+    return docs
+
+
+def check(
+    content: Path, drafts: Path, exam: Shaped | None = None, quiz: Shaped | None = None
+) -> list[str]:
     """Every paper of data/content/ and data/drafts/, alone and against the others."""
-    papers = _read(content / "exams", content)
-    papers |= {f"drafts/{n}": d for n, d in _read(drafts / "exams", drafts).items()}
+    papers = _read(content / "exams", content, exam)
+    found = _read(drafts / "exams", drafts, exam)
+    papers |= {f"drafts/{n}": d for n, d in found.items()}
     if not papers:
         return []
     formats = json.loads((content / "exam-formats.json").read_text(encoding="utf-8"))["levels"]
@@ -156,4 +215,4 @@ def check(content: Path, drafts: Path) -> list[str]:
         fmt = next(f for f in formats if f["level"] == doc["level"])
         sections = fmt["sections" if doc["length"] == "full" else "miniSections"]
         errors += [f"{name}: {e}" for e in paper(doc, sections)]
-    return errors + repeats(papers, _read(content / "quiz", content))
+    return errors + repeats(papers, _read(content / "quiz", content, quiz))
