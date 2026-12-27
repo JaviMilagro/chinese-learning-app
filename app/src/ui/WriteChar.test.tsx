@@ -15,14 +15,14 @@ import { WriteChar } from "./WriteChar";
 // A stand-in that draws on command; HanziWriterBox.test.tsx draws for real.
 const box = vi.hoisted(() => {
   const events: WriterEvents = {};
-  return { events, restart: vi.fn(), reveal: vi.fn() };
+  return { events, state: "ready", restart: vi.fn(), reveal: vi.fn() };
 });
 vi.mock("./useHanziWriter", () => ({
   useHanziWriter: (_char: string, events: WriterEvents) => {
     box.events = events;
     return {
       target: () => undefined,
-      state: "ready",
+      state: box.state,
       restart: box.restart,
       reveal: box.reveal,
     };
@@ -32,6 +32,7 @@ vi.mock("./useHanziWriter", () => ({
 afterEach(() => {
   cleanup();
   vi.clearAllMocks();
+  box.state = "ready";
 });
 
 const clear = () => screen.getByRole("button", { name: "Clear" });
@@ -82,4 +83,17 @@ test("a finished one stands there over Clear, and can be drawn again", () => {
   // The owner of the answer drops it: the box stays cleared.
   rerender(view(false));
   expect(box.reveal).toHaveBeenCalledOnce();
+});
+
+test("a box that cannot load is reported, and only that one", () => {
+  const onFail = vi.fn();
+  const view = () => (
+    <WriteChar target="安" onAnswer={vi.fn()} onFail={onFail} />
+  );
+  const { rerender } = render(view());
+  expect(onFail).not.toHaveBeenCalled();
+  box.state = "failed";
+  rerender(view());
+  rerender(view());
+  expect(onFail).toHaveBeenCalledOnce();
 });

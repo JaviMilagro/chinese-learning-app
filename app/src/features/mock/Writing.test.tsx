@@ -15,14 +15,14 @@ import { showMock } from "./testScreen";
 // The writing box draws nothing here: its events are fired by hand.
 const box = vi.hoisted(() => {
   const events: Partial<WriterEvents> = {};
-  return { events, restart: vi.fn(), reveal: vi.fn() };
+  return { events, state: "ready", restart: vi.fn(), reveal: vi.fn() };
 });
 vi.mock("../../ui/useHanziWriter", () => ({
   useHanziWriter: (_: string, events: WriterEvents) => {
     Object.assign(box, { events });
     return {
       target: () => undefined,
-      state: "ready",
+      state: box.state,
       restart: box.restart,
       reveal: box.reveal,
     };
@@ -92,6 +92,7 @@ const [PART, CHAR, NEXT, SENTENCE] = form.items.map((one) => one.itemId) as [
 ];
 
 beforeEach(() => {
+  box.state = "ready";
   standInForDialog();
 });
 
@@ -145,6 +146,20 @@ test.each([
     expect(held.current?.answers).toEqual({});
   },
 );
+
+test("where the box cannot load, the character is picked instead", () => {
+  box.state = "failed";
+  const held = open(1);
+  expect(screen.getByRole("alert").textContent).toBe(
+    "The writing box could not load. Pick the character instead.",
+  );
+  expect(screen.queryByRole("button", { name: "Clear" })).toBeNull();
+  fireEvent.change(screen.getByRole("textbox"), { target: { value: "xue" } });
+  fireEvent.click(button("学"));
+  expect(held.current?.answers).toEqual({ [CHAR]: "学" });
+  // The paper is still the one sat on paper.
+  expect(held.current?.delivery).toBe("paper");
+});
 
 test("a character drawn before stands there when its page comes back", () => {
   open(1);

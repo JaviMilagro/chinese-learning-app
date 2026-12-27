@@ -113,6 +113,17 @@ export function Draw({
 }) {
   const target = item.answer.targetChar;
   if (!target) throw new Error(`No character for ${item.itemId}`);
+  const [failed, setFailed] = useState(false);
+  // No box to draw in: this one is picked, as on a computer.
+  if (failed)
+    return (
+      <>
+        <p role="alert" className={styles.status}>
+          The writing box could not load. Pick the character instead.
+        </p>
+        <Pick item={item} picked={drawn} onPick={onDraw} />
+      </>
+    );
   return (
     <>
       <Gapped item={item} />
@@ -123,6 +134,9 @@ export function Draw({
           onAnswer={onDraw}
           onClear={() => {
             onDraw(null);
+          }}
+          onFail={() => {
+            setFailed(true);
           }}
         />
       </div>
