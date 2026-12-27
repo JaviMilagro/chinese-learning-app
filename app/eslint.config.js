@@ -166,6 +166,8 @@ export default defineConfig(
         ENTRY: "readonly",
         FILES: "readonly",
         CLIP_LIMIT_MS: "readonly",
+        CLIP_TYPE: "readonly",
+        IMAGE_TYPE: "readonly",
       },
     },
   },
