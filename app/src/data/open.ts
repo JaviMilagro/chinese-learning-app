@@ -95,12 +95,6 @@ export function useKnownSections(): readonly Section[] | undefined {
   );
 }
 
-const NONE: readonly Section[] = [];
-
-// None until the server has once said so.
-export const useOpenSections = (): readonly Section[] =>
-  useKnownSections() ?? NONE;
-
 // Whether HSK Speaking can be used at `level`: the level has a speaking test and
 // the server has it open. Undefined while that is not known.
 export function useSpeakingOpen(level: number | null | undefined) {
