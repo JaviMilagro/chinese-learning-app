@@ -60,3 +60,23 @@ test("what was picked before stands there with nothing typed", () => {
   open("学");
   expect(button("学").getAttribute("aria-pressed")).toBe("true");
 });
+
+test("how many are offered, or that none are, is said", () => {
+  open();
+  const said = () => screen.getByRole("status").textContent;
+  expect(said()).toBe("");
+  type("xue");
+  expect(said()).toBe(`${String(candidatesFor("xue").length)} characters`);
+  type("nü");
+  expect(said()).toBe("1 character");
+  type("qqq");
+  expect(said()).toBe("No character for this pinyin");
+});
+
+test("taking the pick back leaves the focus in the box", () => {
+  open("学");
+  button("学").focus();
+  fireEvent.click(button("学"));
+  expect(screen.queryByRole("button")).toBeNull();
+  expect(document.activeElement).toBe(screen.getByRole("textbox"));
+});
