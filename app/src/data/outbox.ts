@@ -30,6 +30,15 @@ export interface Saved {
   talkHelp?: string;
 }
 
+// A talk whose finish the server has not answered yet. Nothing that was said.
+export interface OpenTalk {
+  id: string;
+  // When it was started, in milliseconds.
+  at: number;
+  // Its call, once there is one.
+  conversationId: string | null;
+}
+
 // What the server has stored, to put over the saved rows.
 export interface Stored {
   profile?: object | null;
@@ -506,6 +515,30 @@ export async function openOutbox(userId: string, send: Send) {
     changed();
   }
 
+  // The talks left open.
+  const openTalks = async () =>
+    (await result(
+      database
+        .transaction("profile")
+        .objectStore("profile")
+        .get("talks") as IDBRequest<OpenTalk[] | undefined>,
+    )) ?? [];
+  // Keeps the talk as given, or takes it away. Read and written in one
+  // transaction, so that two tabs lose neither's.
+  async function setTalk(id: string, talk: OpenTalk | null) {
+    const transaction = database.transaction("profile", "readwrite", {
+      durability: "strict",
+    });
+    const store = transaction.objectStore("profile");
+    const kept =
+      (await result(
+        store.get("talks") as IDBRequest<OpenTalk[] | undefined>,
+      )) ?? [];
+    const others = kept.filter((other) => other.id !== id);
+    store.put(talk ? [...others, talk] : others, "talks");
+    await committed(transaction);
+  }
+
   return {
     // Resolves once the write is stored on the device, not once it is sent.
     async add(write: Write): Promise<void> {
@@ -630,6 +663,8 @@ export async function openOutbox(userId: string, send: Send) {
     // Null takes it away.
     setExam: (exam: string | null) => own("exam", exam),
     setTalkHelp: (help: string) => own("talkHelp", help),
+    openTalks,
+    setTalk,
     refused: () => all<Refused>("refused"),
     // The learner has seen the report.
     async dismiss(id: number): Promise<void> {

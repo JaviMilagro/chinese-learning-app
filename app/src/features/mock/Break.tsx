@@ -1,5 +1,5 @@
-// Between two sections (docs/test-me.md §6): the pause in which a full mock on
-// paper copies its answers, or else a wait for the learner.
+// Between two sections (docs/test-me.md §6): the pause a full mock on paper has
+// after Listening, or else a wait for the learner.
 
 import { Button } from "../../ui/Button";
 import { ScreenHeader } from "../../ui/ScreenHeader";
@@ -33,10 +33,13 @@ export function Break({
       {stage.timeUp && <TimeUp />}
       <div className={styles.note}>
         {until !== null && (
-          <p>
-            Copy your answers to the answer sheet.{" "}
-            <SectionTimer deadline={until} />
-          </p>
+          <>
+            <p>{SECTION_NAMES[next]} starts when the time is up.</p>
+            {/* A line of its own, so that it covers no word. */}
+            <div>
+              <SectionTimer deadline={until} />
+            </div>
+          </>
         )}
         <Button
           onClick={(clicks) => {

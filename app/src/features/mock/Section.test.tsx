@@ -121,6 +121,9 @@ test("the pause counts down and goes on by itself, or is skipped", async () => {
     until: Date.now() + 5 * MIN,
   });
   expect(title()).toBe("Reading is next");
+  expect(
+    screen.getByText("Reading starts when the time is up."),
+  ).not.toBeNull();
   expect(screen.getByRole("timer").textContent).toBe("5:00");
   await wait(5 * MIN);
   expect(held.current?.stage.at).toBe("work");
@@ -141,6 +144,18 @@ test.each([
 const entry = (letter: string) =>
   button(new RegExp(`^(Picture )?${letter}($|[ ,#.])`));
 const pressed = (letter: string) => entry(letter).getAttribute("aria-pressed");
+
+// docs/test-me.md §6: at HSK 1 and 2 only.
+test.each([
+  [2, "dìtíxuǎncítiánkòng"],
+  [3, ""],
+] as const)("the line over a question read at HSK %i", (level, spelt) => {
+  open(reading(), paperOf({ ...form, level }));
+  const line = screen.getByRole("heading", { level: 1 });
+  expect(
+    [...line.querySelectorAll("rt")].map((one) => one.textContent).join(""),
+  ).toBe(spelt);
+});
 
 test("one question to a page: its sentence, and its bank to tap", () => {
   const held = open(reading());

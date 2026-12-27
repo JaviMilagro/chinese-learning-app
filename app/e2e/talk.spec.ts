@@ -113,6 +113,21 @@ test("a reload keeps the screen and the English help, and Back leaves it", async
   await button(page, "Conversation settings").click();
   await settle(page);
   await button(page, "None").click();
+  // Keeping the pick takes a moment. Another tab of the app shows when it is
+  // done, as a learner would see it.
+  const other = await context.newPage();
+  await expect(async () => {
+    await other.goto("/talk");
+    await button(other, "Conversation settings").click();
+    await expect(button(other, "None")).toHaveAttribute(
+      "aria-pressed",
+      "true",
+      {
+        timeout: 2000,
+      },
+    );
+  }).toPass();
+  await other.close();
   await page.reload();
   await button(page, "Conversation settings").click();
   await expect(button(page, "None")).toHaveAttribute("aria-pressed", "true");

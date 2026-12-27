@@ -10,7 +10,8 @@ export function Disclosure({
   plain = false,
   children,
 }: {
-  // The same open and closed. Chinese in it is marked as such.
+  // The same open and closed, but for a missed picture question of a mock, whose
+  // picture goes while it is open. Chinese in it is marked as such.
   label: ReactNode;
   count?: number;
   // Said under the label and its count, while closed too.

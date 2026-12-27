@@ -4,6 +4,38 @@
   "length": "mini",
   "stimuli": [
     {
+      "stimulusId": "hsk2-mini-1/L2/s1",
+      "level": 2,
+      "section": "listening",
+      "part": "L2",
+      "kind": "bank_pictures",
+      "audio": null,
+      "passage": null,
+      "bank": [
+        {
+          "letter": "A",
+          "isSpare": false,
+          "image": "writing/task-01.webp"
+        },
+        {
+          "letter": "B",
+          "isSpare": false,
+          "image": "writing/task-02.webp"
+        },
+        {
+          "letter": "C",
+          "isSpare": false,
+          "image": "writing/task-03.webp"
+        },
+        {
+          "letter": "D",
+          "isSpare": false,
+          "image": "writing/task-04.webp"
+        }
+      ],
+      "mediaAssets": []
+    },
+    {
       "stimulusId": "hsk2-mini-1/R1/s1",
       "level": 2,
       "section": "reading",
@@ -48,9 +80,53 @@
   ],
   "items": [
     {
+      "itemId": "hsk2-mini-1/L2/1",
+      "stimulusId": "hsk2-mini-1/L2/s1",
+      "itemNumber": 1,
+      "level": 2,
+      "mode": "mock",
+      "section": "listening",
+      "part": "L2",
+      "type": "listen_pic_match",
+      "grammarId": null,
+      "showPinyin": "none",
+      "prompt": {
+        "hanzi": null,
+        "tokensWithPinyin": null,
+        "gapPinyin": null,
+        "givenWord": null,
+        "image": null,
+        "minChars": null
+      },
+      "options": [],
+      "answer": {
+        "correctKey": "A",
+        "correctOrder": null,
+        "targetChar": null,
+        "strokeDataRef": null
+      },
+      "review": {
+        "destination": "retest",
+        "vocabWordId": null,
+        "targetChar": null,
+        "grammarId": null,
+        "transcriptPinyin": null,
+        "oneLineExplanation": null
+      },
+      "audio": {
+        "path": "ex01.mp4",
+        "script": "你好。",
+        "introScript": null,
+        "playCount": 2,
+        "pauseBetweenPlaysSec": 6,
+        "durationSec": 2,
+        "voices": []
+      }
+    },
+    {
       "itemId": "hsk2-mini-1/R1/1",
       "stimulusId": "hsk2-mini-1/R1/s1",
-      "itemNumber": 1,
+      "itemNumber": 2,
       "level": 2,
       "mode": "mock",
       "section": "reading",
