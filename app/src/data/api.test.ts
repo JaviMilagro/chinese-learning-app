@@ -2,11 +2,33 @@
 
 import { act } from "@testing-library/react";
 import { expect, test, vi } from "vitest";
-import { api, ApiError } from "./api";
+import { api, ApiError, call } from "./api";
 import { signIn } from "./fake-supabase";
 import { currentLearner } from "./learner";
 import { setUpShell } from "./test-shell";
 import { settingProblems } from "./supabase";
+
+// Routes of every kind the client carries, beside the real one: the server has
+// no route with a parameter, a body or an answer yet.
+vi.mock("../lib/api-types", async (original) => {
+  const types = await original<typeof import("../lib/api-types")>();
+  const json = { status: 200, type: "application/json" };
+  return {
+    ...types,
+    ROUTES: {
+      ...types.ROUTES,
+      "POST /things/{id}/done": json,
+      "GET /things": json,
+      "POST /sound": { status: 200, type: "audio/mpeg" },
+    },
+  };
+});
+// What the generated types would say of them.
+const any = call as unknown as (
+  route: string,
+  input?: object,
+  limit?: number,
+) => Promise<unknown>;
 
 const shell = setUpShell("api");
 
@@ -158,4 +180,58 @@ test.each([
 ])("the address %s is taken: %j", (url, taken) => {
   vi.stubEnv("VITE_API_URL", url);
   expect(settingProblems().length === 0).toBe(taken);
+});
+
+test("a path, a query and a body are sent, and the answer read", async () => {
+  const asked = await server(() => Response.json({ saved: true }));
+  await expect(
+    any("POST /things/{id}/done", {
+      path: { id: "a/b ?#" },
+      query: { level: 3, tag: ["x", "y&z"], none: undefined, no: null },
+      body: { text: "你好" },
+    }),
+  ).resolves.toEqual({ saved: true });
+  const [request] = asked;
+  expect(request?.url).toBe(
+    "https://api.test/things/a%2Fb%20%3F%23/done?level=3&tag=x&tag=y%26z",
+  );
+  expect(request?.headers.get("content-type")).toBe("application/json");
+  expect(await request?.json()).toEqual({ text: "你好" });
+});
+
+test("a call with no body names no content type", async () => {
+  const asked = await server(() => Response.json([]));
+  await any("GET /things", { query: {} });
+  expect(asked[0]?.url).toBe("https://api.test/things");
+  expect(asked[0]?.headers.has("content-type")).toBe(false);
+});
+
+test("a file is answered as it came", async () => {
+  await server(
+    () => new Response("ID3", { headers: { "content-type": "audio/mpeg" } }),
+  );
+  const file = (await any("POST /sound")) as Blob;
+  expect([file.type, await file.text()]).toEqual(["audio/mpeg", "ID3"]);
+});
+
+const page = (type: string) => () =>
+  new Response("<html>", { headers: { "content-type": type } });
+
+test.each([
+  ["GET /things", "a portal's page", page("text/html")],
+  ["POST /sound", "a portal's page", page("text/html")],
+  ["GET /things", "a broken answer", page("application/json")],
+  ["GET /things", "another success", nothing],
+])("%s answered with %s is no answer", async (route, _, answer) => {
+  await server(answer);
+  await expect(any(route)).rejects.toMatchObject({
+    code: "provider_unavailable",
+  });
+});
+
+test("a route that takes longer has its own time limit", async () => {
+  await server(nothing);
+  const timeout = vi.spyOn(AbortSignal, "timeout");
+  await call("DELETE /account", {}, 60_000);
+  expect(timeout.mock.calls[0]).toEqual([60_000]);
 });

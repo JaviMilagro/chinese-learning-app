@@ -56,18 +56,40 @@ for (const schema of Object.values(schemasOfApi)) {
   Object.values(schema.properties ?? {}).forEach(titles);
   schema.additionalProperties = false;
 }
+// What a route says of itself is no model: none of it gets a name of its own.
+const untitled = (schema) => {
+  for (const value of Object.values(schema))
+    if (value && typeof value === "object") untitled(value);
+  delete schema.title;
+};
+routes.forEach(({ shape }) => untitled(shape));
 const models = Object.keys(schemasOfApi);
+const object = (properties) => ({
+  type: "object",
+  additionalProperties: false,
+  required: Object.keys(properties),
+  properties,
+});
 const modelTypes = await compile(
   {
-    type: "object",
-    additionalProperties: false,
-    required: models,
-    properties: Object.fromEntries(
-      models.map((name) => [name, { $ref: `#/$defs/${name}` }]),
-    ),
+    ...object({
+      Models: {
+        title: "Models",
+        ...object(
+          Object.fromEntries(
+            models.map((name) => [name, { $ref: `#/$defs/${name}` }]),
+          ),
+        ),
+      },
+      // What each call takes and gives.
+      Routes: {
+        title: "Routes",
+        ...object(Object.fromEntries(routes.map((r) => [r.route, r.shape]))),
+      },
+    }),
     $defs: schemasOfApi,
   },
-  "Models",
+  "Api",
   {
     bannerComment:
       "// Generated from openapi.json by `npm run types`. Do not edit.",
@@ -75,9 +97,14 @@ const modelTypes = await compile(
   },
 );
 const api = `${modelTypes}
-// The status of each route's answer when all went well.
-export const STATUS = {
-${routes.map(({ route, status }) => `  "${route}": ${status},`).join("\n")}
+// The status of each route's answer when all went well, and its media type.
+export const ROUTES = {
+${routes
+  .map(
+    ({ route, status, type }) =>
+      `  "${route}": { status: ${status}, type: ${JSON.stringify(type)} },`,
+  )
+  .join("\n")}
 } as const;
 
 export const CODES: readonly string[] = [
