@@ -35,6 +35,8 @@ export function useTalk({ level, topicId, englishHelp }: TalkStart) {
   const [turns, setTurns] = useState<readonly Turn[]>([]);
   const [speaking, setSpeaking] = useState(false);
   const [muted, setMuted] = useState(false);
+  // The talk's own id, once there is one.
+  const [session, setSession] = useState<string>();
   const mute = useRef<(muted: boolean) => void>(() => undefined);
   const hangUp = useRef<() => void>(() => undefined);
   const finishing = useRef<() => Promise<Finished>>(() =>
@@ -164,6 +166,7 @@ export function useTalk({ level, topicId, englishHelp }: TalkStart) {
         return;
       }
       asked = true;
+      setSession(id);
       const { connection, maxSeconds } = await api.startTalk({
         id,
         level,
@@ -232,6 +235,7 @@ export function useTalk({ level, topicId, englishHelp }: TalkStart) {
     turns,
     speaking,
     muted,
+    session,
     // Ends the talk and leaves the screen on it.
     end: () => {
       hangUp.current();

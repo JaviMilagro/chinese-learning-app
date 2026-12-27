@@ -159,6 +159,9 @@ export const api = {
     if (!isFinished(made)) throw unavailable();
     return made;
   },
+  // The pinyin of one turn of the talk under way.
+  pinyinOf: (id: string, text: string) =>
+    call("POST /talk/sessions/{id}/pinyin", { path: { id }, body: { text } }),
   // The words of one spoken answer. `signal` gives up on it.
   transcribe: async (audio: Blob, signal: AbortSignal) => {
     const heard: unknown = await call(

@@ -28,6 +28,8 @@ export interface Models {
   NumberedPractice: NumberedPractice;
   PartCheck: PartCheck;
   PartCount: PartCount;
+  Pinyin: Pinyin;
+  PinyinAsked: PinyinAsked;
   SectionScore: SectionScore;
   Signals: Signals;
   SpeakingAttempt: SpeakingAttempt;
@@ -150,6 +152,12 @@ export interface PartCheck {
   note: string;
   part: 1 | 2 | 3;
   state: "done" | "partly" | "not_yet";
+}
+export interface Pinyin {
+  pinyin: string;
+}
+export interface PinyinAsked {
+  text: string;
 }
 /**
  * What the learner asked help for, or stopped at, during the talk.
@@ -288,6 +296,13 @@ export interface Routes {
     body: TalkFinish;
     answer: TalkFinished;
   };
+  "POST /talk/sessions/{id}/pinyin": {
+    path: {
+      id: string;
+    };
+    body: PinyinAsked;
+    answer: Pinyin;
+  };
 }
 
 // The status of each route's answer when all went well, and its media type.
@@ -300,6 +315,7 @@ export const ROUTES = {
   "POST /speaking/transcribe": { status: 200, type: "application/json" },
   "POST /talk/sessions": { status: 200, type: "application/json" },
   "POST /talk/sessions/{id}/finish": { status: 200, type: "application/json" },
+  "POST /talk/sessions/{id}/pinyin": { status: 200, type: "application/json" },
 } as const;
 
 export const CODES: readonly string[] = [
