@@ -1,12 +1,12 @@
 // The level picker and its locked levels (docs/account.md §3.5 and §4;
-// design/ProfileLevels). No mock can be taken and there is no placement test
-// yet, so a locked level offers neither.
+// design/ProfileLevels). A locked level offers its words only: there is no mock
+// button here and no placement test yet.
 
 import { useState } from "react";
 import { Link } from "react-router";
 import { setLevel, useProfile, type Profile } from "../../data/functions";
 import { CONTENT_MAX_LEVEL } from "../../lib/config";
-import { count, laterFrom, lockHint } from "../../lib/format";
+import { COMING_LATER, count, laterFrom, lockHint } from "../../lib/format";
 import { canSwitchTo, find, levels, levelState } from "../../lib/levels";
 import type { HskLevel } from "../../lib/levels";
 import { statusTone, toneVariables } from "../../lib/theme";
@@ -19,6 +19,7 @@ import { Sheet } from "../../ui/Sheet";
 import { useToast } from "../../ui/Toast";
 import { useLeave } from "../../ui/useLeave";
 import styles from "./levels.module.css";
+import { nextToStudy, passKeptFor } from "./nextLevel";
 
 type Standing = "current" | "open" | "locked";
 
@@ -66,12 +67,14 @@ function standingOf(id: number, { level, highest }: Learner): Standing {
 function subtitle(option: HskLevel, standing: Standing, highest: number) {
   if (standing === "current") return `Practise ${option.label} and below`;
   if (standing === "open") return "Unlocked · tap to switch";
+  // Passed for, and waiting for its lessons.
+  if (passKeptFor(option.id, highest))
+    return `${COMING_LATER} · your pass is kept`;
   return lockHint(option.id, highest);
 }
 
 // The first level without lessons has its own row, which leads to its words.
-// Those above it are one line: a learner with HSK 4 unlocked previews HSK 5
-// from Profile only.
+// Those above it are one line.
 const ROWS = levels.slice(0, CONTENT_MAX_LEVEL + 1);
 const REST = find(CONTENT_MAX_LEVEL + 2);
 
@@ -122,8 +125,8 @@ function LockedSheet({
   onClose: () => void;
 }) {
   const later = levelState(target.id, highest) === "coming_later";
-  // The preview shows the level above the highest unlocked one, no other.
-  const previewed = target.id === highest + 1;
+  // The preview shows the next level that cannot be studied, no other.
+  const previewed = target.id === nextToStudy(highest).id;
   return (
     <Sheet
       title={`${target.label} is ${later ? "coming later" : "locked"}`}

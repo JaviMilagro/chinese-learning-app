@@ -1,4 +1,4 @@
-// The words of the level above the highest unlocked one, to read only
+// The words of the next level the learner cannot study yet, to read only
 // (docs/account.md §3.6 and §4; design/ProfilePreview).
 
 import { memo, useCallback, useDeferredValue, useMemo, useState } from "react";
@@ -6,7 +6,7 @@ import { Link } from "react-router";
 import { useProfile, useReviewItems } from "../../data/functions";
 import { CONTENT_MAX_LEVEL } from "../../lib/config";
 import { count, lockHint } from "../../lib/format";
-import { find, next, type HskLevel } from "../../lib/levels";
+import { find, type HskLevel } from "../../lib/levels";
 import { search } from "../../lib/pinyin";
 import { aboveLevelTone, toneVariables } from "../../lib/theme";
 import { previewWords, type PreviewWord } from "../../lib/words";
@@ -22,6 +22,7 @@ import { useLoaded, WhenRead } from "../../ui/WhenRead";
 import { WordRow } from "../../ui/WordRow";
 import styles from "./levels.module.css";
 import { shownMeanings } from "./meanings";
+import { nextToStudy } from "./nextLevel";
 import { useOnline } from "../../ui/useOnline";
 
 // A word with its meanings as they are shown. The search reads those and the
@@ -217,7 +218,7 @@ export function Preview() {
   const back = useLeave("/profile");
   // Set since onboarding, which the guard asks for.
   const highest = profile?.highestUnlockedLevel ?? 1;
-  const level = profile ? next(highest) : null;
+  const level = profile ? nextToStudy(highest) : null;
   const title = level ? `Preview ${level.label}` : "Preview";
   return (
     <SectionBackground section="account">
@@ -228,21 +229,17 @@ export function Preview() {
           backLabel="Back"
           onBack={back}
         />
-        {!profile ? (
-          <Loading />
-        ) : level ? (
+        {level ? (
           <>
             <Level
               key={level.id}
               level={level}
-              current={profile.hskLevel ?? 1}
+              current={profile?.hskLevel ?? 1}
             />
             <p className={styles.rule}>{lockHint(level.id, highest)}</p>
           </>
         ) : (
-          <p className={styles.said}>
-            Every level is unlocked. There is nothing above to preview.
-          </p>
+          <Loading />
         )}
       </div>
     </SectionBackground>

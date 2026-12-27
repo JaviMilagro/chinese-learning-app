@@ -2,7 +2,6 @@
 
 import { useState } from "react";
 import { useProfile, type Profile as Learner } from "../../data/functions";
-import { next } from "../../lib/levels";
 import { useLeave } from "../../ui/useLeave";
 import { Loading } from "../../ui/Loading";
 import { ScreenHeader } from "../../ui/ScreenHeader";
@@ -11,6 +10,7 @@ import { Credits } from "./Credits";
 import { DeleteDialog } from "./DeleteDialog";
 import { LevelCard } from "./LevelCard";
 import { NameCard } from "./NameCard";
+import { nextToStudy } from "./nextLevel";
 import { PrivacySheet } from "./Privacy";
 import styles from "./profile.module.css";
 import { LinkRow, Row } from "./Row";
@@ -25,15 +25,13 @@ function Shown({ learner }: { learner: Learner }) {
     setOpen(null);
   };
   // Set since onboarding, which the guard asks for.
-  const preview = next(learner.highestUnlockedLevel ?? 1);
+  const preview = nextToStudy(learner.highestUnlockedLevel ?? 1);
   return (
     <>
       <NameCard name={learner.name} />
       <LevelCard learner={learner} />
       <div className={styles.rows}>
-        {preview && (
-          <LinkRow to="/profile/preview">Preview {preview.label}</LinkRow>
-        )}
+        <LinkRow to="/profile/preview">Preview {preview.label}</LinkRow>
         <LinkRow to="/profile/levels">Change level</LinkRow>
         <Row
           onOpen={() => {
