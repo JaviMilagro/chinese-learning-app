@@ -53,7 +53,7 @@ def numbered_pinyin(text: str) -> bool:
     """Whether a sentence has pinyin with a tone number, as "ni3". A digit after Chinese, or after letters that are
     not pinyin, as in "HSK3", is none."""
     for found in NUMBERED.finditer(text):
-        letters = found[1].lower()
+        letters = found[1].lower().replace("v", "ü")
         if "".join(SYLLABLE.findall(letters)) == letters:
             return True
     return False

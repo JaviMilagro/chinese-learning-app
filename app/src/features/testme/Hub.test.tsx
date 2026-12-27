@@ -151,6 +151,19 @@ test.each([
   },
 );
 
+test.each([
+  [3, "HSK Speaking", "The speaking test at HSK 3"],
+  [2, "Speaking (3+)", "There is no speaking test at HSK 1 and 2."],
+])(
+  "with the section open, at HSK %i the %s tab reads: %s",
+  async (level, name, text) => {
+    localStorage.setItem("open-sections", '["speaking"]');
+    await open(level);
+    fireEvent.click(await screen.findByRole("tab", { name }));
+    expect(screen.getByRole("tabpanel")).toHaveTextContent(text);
+  },
+);
+
 test("there are no cards before a quiz and without missed items", async () => {
   await open(1);
   await button(/^Start/);

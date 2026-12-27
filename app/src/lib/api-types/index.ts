@@ -20,6 +20,7 @@ export interface Models {
   ErrorDetail: ErrorDetail;
   ErrorResponse: ErrorResponse;
   GrammarUse: GrammarUse;
+  Health: Health;
   MockAnswer: MockAnswer;
   MockRequest: MockRequest;
   MockResult: MockResult;
@@ -91,6 +92,10 @@ export interface ErrorDetail {
 }
 export interface ErrorResponse {
   error: ErrorDetail;
+}
+export interface Health {
+  ok: boolean;
+  open: ("talk" | "speaking" | "marking")[];
 }
 export interface MockAnswer {
   answer: string | null;
@@ -219,6 +224,7 @@ export interface Routes {
     answer: MockResult;
   };
   "POST /speaking/transcribe": {
+    body: Blob;
     answer: Transcription;
   };
   "POST /talk/sessions": {

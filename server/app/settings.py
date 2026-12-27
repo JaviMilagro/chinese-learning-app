@@ -2,7 +2,7 @@
 
 import re
 from pathlib import Path
-from typing import Annotated
+from typing import Annotated, Literal
 from urllib.parse import urlsplit
 
 from fastapi import Depends, Request
@@ -14,6 +14,8 @@ ORIGIN = re.compile(
     r"(?P<scheme>https?)://([a-z0-9_-]+(\.[a-z0-9_-]+)*|\[[0-9a-f:]+\])(:(?P<port>[1-9][0-9]*))?",
 )
 DEFAULT_PORTS = {"http": ("80",), "https": ("443",)}
+
+Section = Literal["talk", "speaking", "marking"]
 
 # What the database column holds.
 Cap = Annotated[int, Field(ge=0, le=2**31 - 1)]
@@ -48,6 +50,8 @@ class Settings(BaseSettings):
     anthropic_api_key: SecretStr = SecretStr("")
     # The longest one call lasts, in seconds (docs/contracts/api.md, Caps).
     talk_call_seconds: Cap = 300
+    # HSK Speaking opens only once its transcription has been tried (docs/test-me-speaking.md).
+    speaking_open: bool = False
 
     # Per learner and day (docs/contracts/api.md, Caps). Named cap_<the feature in ai_usage>.
     cap_talk_seconds: Cap = 600
@@ -58,6 +62,29 @@ class Settings(BaseSettings):
     cap_speaking_transcripts: Cap = 60
     cap_tts_characters: Cap = 1000
     cap_talk_feedback: Cap = 20
+
+    # A key or an id left blank is none.
+    @field_validator("elevenlabs_api_key", "anthropic_api_key")
+    @classmethod
+    def stripped_key(cls, value: SecretStr) -> SecretStr:
+        return SecretStr(value.get_secret_value().strip())
+
+    @field_validator("elevenlabs_agent_id", "elevenlabs_voice_id")
+    @classmethod
+    def stripped_id(cls, value: str) -> str:
+        return value.strip()
+
+    @property
+    def open_sections(self) -> list[Section]:
+        """What GET /health tells the app: only whether each is set, never a value."""
+        model = bool(self.anthropic_api_key.get_secret_value())
+        both = model and bool(self.elevenlabs_api_key.get_secret_value())
+        ready: dict[Section, bool] = {
+            "talk": both and bool(self.elevenlabs_agent_id and self.elevenlabs_voice_id),
+            "speaking": both and self.speaking_open,
+            "marking": model,
+        }
+        return [section for section, is_open in ready.items() if is_open]
 
     @field_validator("supabase_secret_key")
     @classmethod

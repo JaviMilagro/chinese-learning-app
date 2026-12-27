@@ -10,7 +10,7 @@ import {
 } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, relative, resolve } from "node:path";
-import { afterEach, expect, test, vi } from "vitest";
+import { describe, afterEach, expect, test, vi } from "vitest";
 import config from "../vite.config";
 
 // As they are, unless a test says otherwise.
@@ -326,29 +326,37 @@ test.each(["audio", "images"])(
   },
 );
 
-const examsOf = (folder: string, project: string) => {
-  vi.stubEnv("EXAMS_DIR", folder);
+const aliasOf = (
+  folder: string,
+  project: string,
+  name: "exams" | "speaking",
+) => {
+  vi.stubEnv(`${name.toUpperCase()}_DIR`, folder);
   vi.stubEnv("VITE_SUPABASE_URL", project);
   return (build("")() as { resolve: { alias: Record<string, string> } }).resolve
-    .alias["@exams"];
+    .alias[`@${name}`];
 };
 const slashes = (path: string) => path.replaceAll("\\", "/");
 
-test("the mock's papers are those of data/content/exams", () => {
-  expect(examsOf("", "https://real.supabase.co")).toBe(
-    slashes(resolve("../data/content/exams")),
+describe.each(["exams", "speaking"] as const)("made-up %s", (name) => {
+  test("the app's are those of data/content", () => {
+    expect(aliasOf("", "https://real.supabase.co", name)).toBe(
+      slashes(resolve("../data/content", name)),
+    );
+  });
+
+  test("a build for the browser tests may name other ones", () => {
+    expect(aliasOf("e2e/made-up", "https://supabase.test", name)).toBe(
+      slashes(resolve("e2e/made-up")),
+    );
+  });
+
+  test.each(["https://real.supabase.co", ""])(
+    "a build for %j refuses other ones",
+    (project) => {
+      expect(() => aliasOf("e2e/made-up", project, name)).toThrow(
+        `${name.toUpperCase()}_DIR`,
+      );
+    },
   );
 });
-
-test("a build for the browser tests may name other papers", () => {
-  expect(examsOf("e2e/papers", "https://supabase.test")).toBe(
-    slashes(resolve("e2e/papers")),
-  );
-});
-
-test.each(["https://real.supabase.co", ""])(
-  "a build for %j refuses other papers",
-  (project) => {
-    expect(() => examsOf("e2e/papers", project)).toThrow("EXAMS_DIR");
-  },
-);

@@ -1,6 +1,6 @@
 import { COMING_LATER } from "../../lib/format";
+import { hasSpeakingTest } from "../../lib/levels";
 import styles from "./hub.module.css";
-import { hasSpeakingTest } from "./speaking";
 
 const Note = ({ text }: { text: string }) => (
   <section className={styles.card}>
