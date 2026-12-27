@@ -112,6 +112,14 @@
   text-align: center;
 }
 
+/* A low screen: room for the last row under the sentence. */
+@media (max-height: 600px) {
+  .bank > .entry {
+    gap: 2px;
+    padding-block: 5px;
+  }
+}
+
 .replies > .entry {
   gap: 4px 10px;
   min-height: var(--tap);
@@ -122,13 +130,6 @@
 .replies > .entry > [lang="zh-CN"] {
   flex: 1 1 7em;
   min-width: 0;
-}
-
-.bank img {
-  min-width: 0;
-  max-width: 100%;
-  max-height: max(56px, calc((100dvh - 500px) / 2));
-  border-radius: var(--radius-control);
 }
 
 /* A bank of pictures, heard or read: two to a row, the letter in the corner.
@@ -146,23 +147,39 @@
   padding: 4px;
 }
 
+/* In pixels, so that larger text does not grow it over its picture. */
 .grid > .picture > .letter,
 .pictures > .entry > .letter {
   position: absolute;
   top: 6px;
   left: 6px;
+  width: 28px;
+  height: 28px;
+  min-width: 0;
+  min-height: 0;
+  font-size: 13px;
 }
 
+/* Its shape is kept before it arrives. */
 .grid > .picture img,
 .pictures > .entry img {
+  min-width: 0;
   max-width: 100%;
-  max-height: max(64px, calc((100dvh - 270px) / 3));
   margin: 0;
+  aspect-ratio: 4 / 3;
+  object-fit: contain;
+  border-radius: var(--radius-control);
+}
+
+/* Its card's width, or less: 4 to 3 of the height there is. */
+.grid > .picture img {
+  width: min(100%, max(85px, (100dvh - 270px) * 4 / 9));
+  max-height: none;
 }
 
 /* Under the sentence, which takes room from them. */
 .pictures > .entry img {
-  max-height: max(56px, calc((100dvh - 405px) / 3));
+  width: min(100%, max(75px, (100dvh - 405px) * 4 / 9));
 }
 
 /* A screen too short for three rows under a sentence takes two. */
@@ -172,7 +189,7 @@
   }
 
   .pictures > .entry img {
-    max-height: none;
+    width: 100%;
   }
 }
 
@@ -183,6 +200,7 @@
   padding: 0 4px;
   border-radius: var(--radius-small);
   background: var(--card);
+  font-size: 11px;
 }
 
 .used {

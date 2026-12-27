@@ -214,6 +214,21 @@ test("on a computer there is no pause, and characters are typed", async () => {
   expect(begun).toHaveBeenCalledWith("computer");
 });
 
+test("any Writing section has the choice of how, not only characters", async () => {
+  download.mockResolvedValue(undefined);
+  await open(
+    paperOf({
+      ...paper.form,
+      items: paper.form.items.map((one) =>
+        one.section === "writing"
+          ? { ...one, type: "write_photo_sentence" as const }
+          : one,
+      ),
+    }),
+  );
+  expect(button("Computer")).not.toBeNull();
+});
+
 test.each(["full", "mini"] as const)(
   "without Writing no choice of how is asked: HSK 1 %s",
   async (length) => {

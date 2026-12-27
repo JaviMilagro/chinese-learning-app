@@ -145,6 +145,18 @@ const entry = (letter: string) =>
   button(new RegExp(`^(Picture )?${letter}($|[ ,#.])`));
 const pressed = (letter: string) => entry(letter).getAttribute("aria-pressed");
 
+// docs/test-me.md §6: at HSK 1 and 2 only.
+test.each([
+  [2, "dìtíxuǎncítiánkòng"],
+  [3, ""],
+] as const)("the line over a question read at HSK %i", (level, spelt) => {
+  open(reading(), paperOf({ ...form, level }));
+  const line = screen.getByRole("heading", { level: 1 });
+  expect(
+    [...line.querySelectorAll("rt")].map((one) => one.textContent).join(""),
+  ).toBe(spelt);
+});
+
 test("one question to a page: its sentence, and its bank to tap", () => {
   const held = open(reading());
   expect(title()).toBe("第 1 题 · 选词填空");

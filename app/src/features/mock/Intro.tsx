@@ -132,9 +132,7 @@ export function Intro({
   const { level, length } = paper.form;
   const [delivery, setDelivery] = useState<Session["delivery"]>("paper");
   const { head, rows } = outline(paper, delivery);
-  const written = paper.form.items.some(
-    (item) => item.type === "write_char_pinyin",
-  );
+  const written = paper.sections.some((one) => one.id === "writing");
   // What is read out: the start and the end of the download, not its count.
   const said = {
     fetching: "Downloading the mock…",

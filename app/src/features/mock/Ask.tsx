@@ -1,28 +1,60 @@
 // The line over a question: its number and what is asked of it, in Chinese,
 // with pinyin at HSK 1 and 2.
 
-import type { TestItem } from "../../lib/content-types";
+import type { TestItem, Tokens } from "../../lib/content-types";
 import { Sentence } from "../../ui/Sentence";
 
-// Each word with its pinyin; punctuation alone has none.
-const ASKS: Partial<Record<TestItem["type"], readonly string[]>> = {
-  listen_pic_choice: ["听 tīng", "句子 jùzi", "，", "选 xuǎn", "图片 túpiàn"],
-  listen_pic_match: ["听 tīng", "对话 duìhuà", "，", "选 xuǎn", "图片 túpiàn"],
-  listen_q_reply: ["听 tīng", "问题 wèntí", "，", "选 xuǎn", "回答 huídá"],
-  listen_text_choice: ["听一听 tīngyitīng", "，", "选 xuǎn", "答案 dá’àn"],
-  read_pic_match: ["看 kàn", "句子 jùzi", "，", "选 xuǎn", "图片 túpiàn"],
-  read_reply_match: ["选 xuǎn", "回答 huídá"],
-  read_word_bank: ["选 xuǎn", "词 cí", "填空 tiánkòng"],
-  read_star_mcq: ["阅读 yuèdú", "，", "回答 huídá", "问题 wèntí"],
-  write_component: ["选 xuǎn", "部件 bùjiàn", "，", "补 bǔ", "汉字 Hànzì"],
-  write_char_pinyin: ["看 kàn", "拼音 pīnyīn", "，", "写 xiě", "汉字 Hànzì"],
+type Words = NonNullable<Tokens>;
+
+const word = (hanzi: string, pinyin: string | null = null) => ({
+  hanzi,
+  pinyin,
+});
+const COMMA = word("，");
+const CHOOSE = word("选", "xuǎn");
+const LOOK = word("看", "kàn");
+const HEAR = word("听", "tīng");
+const PICTURE = word("图片", "túpiàn");
+const SENTENCE = word("句子", "jùzi");
+const REPLY = word("回答", "huídá");
+const CHARACTER = word("汉字", "Hànzì");
+const WORD = word("词", "cí");
+
+const ASKS: Partial<Record<TestItem["type"], Words>> = {
+  listen_pic_choice: [HEAR, SENTENCE, COMMA, CHOOSE, PICTURE],
+  listen_pic_match: [HEAR, word("对话", "duìhuà"), COMMA, CHOOSE, PICTURE],
+  listen_q_reply: [HEAR, word("问题", "wèntí"), COMMA, CHOOSE, REPLY],
+  listen_text_choice: [
+    word("听一听", "tīngyitīng"),
+    COMMA,
+    CHOOSE,
+    word("答案", "dá’àn"),
+  ],
+  read_pic_match: [LOOK, SENTENCE, COMMA, CHOOSE, PICTURE],
+  read_reply_match: [CHOOSE, REPLY],
+  read_word_bank: [CHOOSE, WORD, word("填空", "tiánkòng")],
+  read_star_mcq: [word("阅读", "yuèdú"), COMMA, REPLY, word("问题", "wèntí")],
+  write_component: [
+    CHOOSE,
+    word("部件", "bùjiàn"),
+    COMMA,
+    word("补", "bǔ"),
+    CHARACTER,
+  ],
+  write_char_pinyin: [
+    LOOK,
+    word("拼音", "pīnyīn"),
+    COMMA,
+    word("写", "xiě"),
+    CHARACTER,
+  ],
   write_photo_sentence: [
-    "看 kàn",
-    "图 tú",
-    "，",
-    "用 yòng",
-    "词 cí",
-    "造句 zàojù",
+    LOOK,
+    word("图", "tú"),
+    COMMA,
+    word("用", "yòng"),
+    WORD,
+    word("造句", "zàojù"),
   ],
 };
 
@@ -36,20 +68,15 @@ export function Ask({
   type: TestItem["type"];
   level: number;
 }) {
-  const words = [
-    "第 dì",
-    " ",
-    numbers,
-    " ",
-    "题 tí",
-    " · ",
+  const tokens = [
+    word("第", "dì"),
+    word(" "),
+    word(numbers),
+    word(" "),
+    word("题", "tí"),
+    word(" · "),
     ...(ASKS[type] ?? []),
   ];
-  const tokens = words.map((word) => {
-    // A space alone, or with a dot, is not a word and its pinyin.
-    const [hanzi = "", pinyin] = word.trim() ? word.trim().split(" ") : [word];
-    return { hanzi: pinyin ? hanzi : word, pinyin: pinyin ?? null };
-  });
   return (
     <Sentence
       inline

@@ -145,6 +145,55 @@ test("only the tab that opened the mock last has it", async ({
   await expect(moved(second)).toBeVisible();
 });
 
+// The letter in a picture's corner stays small when the text is large.
+async function uncovered(page: Page, group: string | RegExp) {
+  await doubleText(page);
+  const [first] = await page
+    .getByRole("group", { name: group })
+    .getByRole("button")
+    .all();
+  const picture = await first?.locator("img").boundingBox();
+  const letter = await first?.locator("span").first().boundingBox();
+  expect(
+    (letter?.width ?? Infinity) * (letter?.height ?? Infinity),
+  ).toBeLessThan((picture?.width ?? 0) * (picture?.height ?? 0) * 0.2);
+}
+
+for (const [width, height] of [
+  [390, 844],
+  [320, 568],
+] as const)
+  test(`a bank of four pictures stands two to a row, at ${String(width)}px`, async ({
+    page,
+    context,
+  }, info) => {
+    await page.setViewportSize({ width, height });
+    await signedIn(context);
+    await page.goto("/test/mock/mini");
+    await button(page, "Begin without saving").click();
+    const four = page.getByRole("group", { name: "Answers" }).locator("button");
+    await expect(four).toHaveCount(4);
+    for (const one of await four.all())
+      await expect(one).toBeInViewport({ ratio: 1 });
+    const [first, second] = await Promise.all(
+      (await four.all()).map((one) => one.boundingBox()),
+    );
+    expect(second?.y).toBe(first?.y);
+    await snapper(page, info)("four");
+    if (width === 320) await uncovered(page, "Answers");
+  });
+
+// The same under a sentence, on the smallest phone.
+test("large text leaves a picture of Reading to be seen", async ({
+  page,
+  context,
+}) => {
+  await page.setViewportSize({ width: 320, height: 568 });
+  await signedIn(context);
+  await toReading(page);
+  await uncovered(page, /^Answers to question/);
+});
+
 // Through Listening and the pause, to the first page of Reading.
 async function toReading(page: Page, delivery = "Paper") {
   await page.clock.install();
