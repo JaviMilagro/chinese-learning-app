@@ -8,13 +8,13 @@
   line-height: 2;
 }
 
-/* A text and then its question. */
 /* In a button: room for the space after a word that ends a line, so that it
    does not count as sticking out. */
 span.sentence {
   padding-inline-end: 0.2em;
 }
 
+/* A text and then its question. */
 .sentence + .sentence {
   padding-top: 8px;
   border-top: 1px solid var(--line);

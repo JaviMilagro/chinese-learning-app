@@ -203,16 +203,27 @@ for (const width of [390, 320]) {
     // A reload returns to the page, with its answers and its one deadline.
     await page.reload();
     await expect(button(page, /跑步/)).toHaveAttribute("aria-pressed", "true");
-    // With the text doubled no word of a button breaks, and nothing leaves
-    // the page.
-    await button(page, /^Question 3,/).click();
-    await doubleText(page);
-    await whole(page);
-    await snap("doubled");
-    await page.reload();
-    await button(page, /^Question 4,/).click();
     await handIn(page, "Reading");
     await expect(button(page, "Start Writing")).toBeVisible();
+  });
+
+  // With the text doubled no word of a button breaks, and nothing leaves the
+  // page: a word bank with a long word, and the replies.
+  test(`Reading with large text, at ${String(width)}px`, async ({
+    page,
+    context,
+  }, info) => {
+    await page.setViewportSize({ width, height: 844 });
+    await signedIn(context);
+    await toReading(page);
+    const snap = snapper(page, info);
+    for (const question of [2, 3]) {
+      await button(page, new RegExp(`^Question ${String(question)},`)).click();
+      await doubleText(page);
+      await whole(page);
+      await snap(`doubled-${String(question)}`);
+      await page.reload();
+    }
   });
 
   test(`Writing to its end, at ${String(width)}px`, async ({
