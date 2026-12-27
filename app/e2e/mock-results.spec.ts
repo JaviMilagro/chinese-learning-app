@@ -124,7 +124,13 @@ test("what was missed is listed from the paper, and Done leads back", async ({
     "Missed items",
   );
   await expect(page.getByRole("listitem")).toHaveCount(2);
-  await expect(page.getByText("Question 2 · Left blank")).toBeVisible();
+  await expect(page.getByRole("heading", { level: 2 })).toHaveText(
+    "Listening · 2 missed",
+  );
+  // A closed row says the question and its right answer, and opens to the rest.
+  const blank = page.getByRole("button", { name: /Question 2 .* Left blank/ });
+  await blank.click();
+  await expect(blank).toHaveAttribute("aria-expanded", "true");
   await page.screenshot({
     path: "test-results/mock-missed.png",
     fullPage: true,

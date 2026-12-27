@@ -1,5 +1,5 @@
 .count {
-  margin: 0;
+  margin: 0 0 8px;
   font-size: 11.5px;
   letter-spacing: 0.06em;
   text-transform: uppercase;
@@ -10,19 +10,18 @@
   composes: list from "../../../ui/Dock.module.css";
 }
 
-.all {
-  composes: list from "../../../ui/Dock.module.css";
-}
-
 .item {
   composes: card from "../../../ui/shared.module.css";
 }
 
 li.item {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  overflow-wrap: anywhere;
+  padding: 4px 14px;
+  gap: 0;
+}
+
+/* The card is the box: the row needs no line of its own. */
+.item > div {
+  border-top: 0;
 }
 
 .item p {
@@ -30,17 +29,52 @@ li.item {
   font-size: 13px;
 }
 
-.item .where {
+.summary {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 6px 0;
+  color: var(--text);
+}
+
+.where {
   font-size: 11.5px;
+  font-weight: 400;
   color: var(--secondary-text);
 }
 
-.item strong {
+.right {
+  font-weight: 500;
+}
+
+.item .chinese {
   font-family: var(--font-chinese);
-  font-size: 18px;
+  font-size: 16px;
+  line-height: 1.6;
 }
 
 .pinyin {
   font-weight: 500;
   color: var(--accent-text);
+}
+
+.heard {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+}
+
+.picture {
+  display: inline-block;
+  width: 72px;
+  max-width: 100%;
+  border-radius: var(--radius-small);
+  vertical-align: middle;
+}
+
+.asked {
+  width: 200px;
+  max-width: 100%;
+  border-radius: var(--radius-small);
 }

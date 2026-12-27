@@ -155,7 +155,7 @@ test("a cut-off recording waits for the learner to go on", async () => {
   expect(status()).toBe("Playing 1 of 2");
 });
 
-test("after the last item Listening is over", async () => {
+test("after the last item of a paper with no more, the mock is over", async () => {
   const { kept } = await open({
     stage: { at: "listening", step: 2, heard: 1, closes: null },
   });
@@ -164,7 +164,7 @@ test("after the last item Listening is over", async () => {
   await wait(3);
   media.end();
   await wait(15);
-  expect(screen.getByRole("heading").textContent).toBe("Listening is over");
+  expect(screen.getByRole("heading").textContent).toBe("The mock is over");
   expect(kept()?.stage).toEqual({ at: "done" });
   expect(kept()?.answers[SECOND]).toBeUndefined();
 });
@@ -271,4 +271,46 @@ test("the second tap of a double tap picks no picture", async () => {
   const { kept } = await open();
   fireEvent.click(button("Picture A"), { detail: 2 });
   expect(kept()?.answers).toEqual({});
+});
+
+test("a dialogue matched to a picture is answered from the bank", () => {
+  const bank: MockStimulus = {
+    ...(testForm.stimuli[0] as MockStimulus),
+    stimulusId: "pictures",
+    bank: (["A", "B"] as const).map((letter) => ({
+      letter,
+      image: `${letter}.webp`,
+      alt: `Picture of ${letter}.`,
+      isSpare: false,
+    })),
+  };
+  const matched = paperOf({
+    ...testForm,
+    stimuli: [bank],
+    items: [
+      item("L1", 1, "listen_pic_match", {
+        stimulusId: "pictures",
+        audio: audio("one.mp4"),
+      }),
+    ],
+  });
+  let kept: Session | null = null;
+  render(
+    <BrowserRouter>
+      <Running
+        paper={matched}
+        initial={begin(matched, "id", "paper")}
+        kept={null}
+        save={(session) => {
+          kept = session;
+          return Promise.resolve();
+        }}
+        onTake={() => {}}
+      />
+    </BrowserRouter>,
+  );
+  fireEvent.click(button("Picture B. Picture of B."));
+  expect((kept as Session | null)?.answers).toEqual({
+    [matched.form.items[0]?.itemId ?? ""]: "B",
+  });
 });

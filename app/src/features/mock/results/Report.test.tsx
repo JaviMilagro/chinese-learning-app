@@ -142,19 +142,23 @@ test.each([
   expect(partName(level, id)).toBe(name);
 });
 
-test("one line stays through the changes and ends by saying the result", () => {
-  const props = {
-    marking: "running" as const,
-    online: true,
-    onRetry: vi.fn(),
-    onReview: vi.fn(),
-    onDone: vi.fn(),
-  };
-  const page = (state: TestResult | "waiting") => (
+// The screen as it is rendered again with what comes next.
+function page(state: TestResult | "waiting") {
+  return (
     <MemoryRouter>
-      <Report {...props} result={state} />
+      <Report
+        result={state}
+        marking="running"
+        online
+        onRetry={vi.fn()}
+        onReview={vi.fn()}
+        onDone={vi.fn()}
+      />
     </MemoryRouter>
   );
+}
+
+test("one line stays through the changes and ends by saying the result", () => {
   const { rerender } = render(page("waiting"));
   const line = screen.getByRole("status");
   expect(line.textContent).toContain("as soon as we can reach the server");
@@ -255,4 +259,12 @@ test("what was missed is one button away, and only when there is some", () => {
   cleanup();
   show();
   expect(screen.queryByRole("button", { name: /Items missed/ })).toBeNull();
+});
+
+test("a score that arrives straight from waiting takes the focus", () => {
+  const { rerender } = render(page("waiting"));
+  rerender(page(result()));
+  expect(document.activeElement).toBe(
+    screen.getByRole("region", { name: "Estimated score 190 / 300 Passed" }),
+  );
 });

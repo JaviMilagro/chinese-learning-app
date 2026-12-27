@@ -10,6 +10,7 @@ import { passMark, scoreTone, toneVariables } from "../../lib/theme";
 import { Button } from "../../ui/Button";
 import { Disclosure } from "../../ui/Disclosure";
 import { Dock } from "../../ui/Dock";
+import { SaveAll, Unavailable } from "../../ui/Missed";
 import { RouteButton } from "../../ui/RouteButton";
 import { ScreenHeader } from "../../ui/ScreenHeader";
 import { retestAddress } from "./addresses";
@@ -137,29 +138,15 @@ function Missed({
           );
         })}
       </ul>
-      {unavailable > 0 && (
-        <p className={styles.tag}>
-          {plural(unavailable, "question")} {unavailable === 1 ? "is" : "are"}{" "}
-          no longer available.
-        </p>
-      )}
+      <Unavailable count={unavailable} />
       {missed.length > 0 && (
-        // Of the Dock's list too, as "By skill".
-        <div className={styles.list}>
-          <Button
-            variant="secondary"
-            // Not `disabled`, which would drop the focus.
-            unavailable={left.length === 0}
-            onClick={(clicks) => {
-              if (clicks < 2 && left.length > 0) void send(left);
-            }}
-          >
-            {/* "All" only when every miss is here to be saved. */}
-            {left.length > 0
-              ? `Save ${every}missed items`
-              : `${unavailable > 0 ? "Missed" : "All missed"} items saved ✓`}
-          </Button>
-        </div>
+        <SaveAll
+          left={left.length}
+          // "All" only when every miss is here to be saved.
+          label={`Save ${every}missed items`}
+          done={`${unavailable > 0 ? "Missed" : "All missed"} items saved ✓`}
+          onSave={() => void send(left)}
+        />
       )}
     </>
   );

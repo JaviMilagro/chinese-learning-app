@@ -1,36 +1,36 @@
-// What a mock's questions with one right answer missed, each with its
-// explanation and the way to where it belongs, at /test/mock/results/:id/review
-// (docs/test-me.md §5.4, §10).
+// What a mock's questions with one right answer missed, by section, each with
+// its explanation and the way to where it belongs, at
+// /test/mock/results/:id/review (docs/test-me.md §5.4, §7).
 
 import { useCallback } from "react";
 import { useCardLevels, useRouting } from "../../../data/missed";
 import type { TestResult } from "../../../data/results";
-import type { TestItem } from "../../../lib/content-types";
-import { plural } from "../../../lib/format";
-import { headwordOf, underHeadword } from "../../../lib/headword";
-import { Button } from "../../../ui/Button";
-import { RouteButton } from "../../../ui/RouteButton";
+import { SaveAll, Unavailable } from "../../../ui/Missed";
 import { useLoaded, WhenRead } from "../../../ui/WhenRead";
+import { stimulusOf } from "../bank";
+import type { Paper } from "../paper";
 import { loadPaper } from "../papers";
-import { partName } from "../results/partNames";
+import { SECTIONS } from "../results/partNames";
+import { Miss } from "./Miss";
 import { ResultScreen } from "./ResultScreen";
 import styles from "./review.module.css";
 
 function Items({
   result,
-  items,
+  paper,
 }: {
   result: TestResult;
-  // The paper's, none if the app no longer has the paper.
-  items: readonly TestItem[];
+  // Null if the app no longer has the paper.
+  paper: Paper | null;
 }) {
   const { sent, send } = useRouting();
   useCardLevels(result.level);
   const found = result.missed.flatMap(({ itemId, answer }) => {
-    const item = items.find((one) => one.itemId === itemId);
-    return item ? [{ item, blank: answer === null }] : [];
+    const item = paper?.form.items.find((one) => one.itemId === itemId);
+    return paper && item
+      ? [{ item, answer, stimulus: stimulusOf(paper, item) }]
+      : [];
   });
-  const gone = result.missed.length - found.length;
   // The retest list does not take a mock's misses yet.
   const cards = found
     .map(({ item }) => item)
@@ -39,64 +39,39 @@ function Items({
   if (result.missed.length === 0) return <p>No questions missed.</p>;
   return (
     <>
-      <h2 className={styles.count}>Items missed · {result.missed.length}</h2>
-      <ul className={styles.list}>
-        {found.map(({ item, blank }) => {
-          const { word, pinyin } = headwordOf(item);
-          const explanation = underHeadword(
-            item.review.oneLineExplanation,
-            word,
-            pinyin,
-          );
-          const where = `${partName(result.level, item.part)} · Question ${String(item.itemNumber)}`;
-          return (
-            <li key={item.itemId} className={styles.item}>
-              <p className={styles.where}>
-                {where}
-                {blank && " · Left blank"}
-              </p>
-              {(word || pinyin) && (
-                <p>
-                  <strong lang="zh-CN">{word}</strong>{" "}
-                  <span className={styles.pinyin} lang="zh-Latn">
-                    {pinyin}
-                  </span>
-                </p>
-              )}
-              {explanation && <p>{explanation}</p>}
-              {item.review.destination !== "retest" && (
-                <RouteButton
-                  dest={item.review.destination}
+      {cards.length > 0 && (
+        <SaveAll
+          left={left.length}
+          label="Save missed words"
+          done="Missed words saved ✓"
+          onSave={() => void send(left)}
+        />
+      )}
+      {["L", "R", "W"].map((letter) => {
+        const rows = found.filter(({ item }) => item.part.startsWith(letter));
+        if (rows.length === 0) return null;
+        return (
+          <section key={letter}>
+            <h2 className={styles.count}>
+              {SECTIONS[letter]} · {rows.length} missed
+            </h2>
+            <ul className={styles.list}>
+              {rows.map(({ item, answer, stimulus }) => (
+                <Miss
+                  key={item.itemId}
+                  item={item}
+                  stimulus={stimulus}
+                  level={result.level}
+                  answer={answer}
                   sent={sent(item)}
-                  what={word || where}
                   onSend={() => void send([item])}
                 />
-              )}
-            </li>
-          );
-        })}
-      </ul>
-      {gone > 0 && (
-        <p>
-          {plural(gone, "question")} {gone === 1 ? "is" : "are"} no longer
-          available.
-        </p>
-      )}
-      {cards.length > 0 && (
-        // Of the Dock's list, so that it is kept above the docked button.
-        <div className={styles.all}>
-          <Button
-            variant="secondary"
-            // Not `disabled`, which would drop the focus.
-            unavailable={left.length === 0}
-            onClick={(clicks) => {
-              if (clicks < 2 && left.length > 0) void send(left);
-            }}
-          >
-            {left.length > 0 ? "Save missed words" : "Missed words saved ✓"}
-          </Button>
-        </div>
-      )}
+              ))}
+            </ul>
+          </section>
+        );
+      })}
+      <Unavailable count={result.missed.length - found.length} />
     </>
   );
 }
@@ -104,7 +79,7 @@ function Items({
 function Missed({ result }: { result: TestResult }) {
   const { formId } = result;
   const load = useCallback(
-    async () => (formId ? ((await loadPaper(formId))?.form.items ?? []) : []),
+    async () => (formId ? ((await loadPaper(formId)) ?? null) : null),
     [formId],
   );
   return (
@@ -112,7 +87,7 @@ function Missed({ result }: { result: TestResult }) {
       value={useLoaded(load)}
       failure="The questions could not be loaded."
     >
-      {(items) => <Items result={result} items={items} />}
+      {(paper) => <Items result={result} paper={paper} />}
     </WhenRead>
   );
 }

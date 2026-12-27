@@ -10,15 +10,22 @@ from typing import Any
 DATA = Path(__file__).parents[3] / "data" / "hsk" / "2025"
 
 HANZI = "㐀-鿿"
-TONE_MARKS = re.compile("[āáǎàēéěèīíǐìōóǒòūúǔùǖǘǚǜ]", re.IGNORECASE)
-TONE_NUMBERS = re.compile("[A-Za-zü][1-5]")
+TONE_MARKS = re.compile("[āáǎàēéěèīíǐìōóǒòūúǔùǖǘǚǜńňǹ]", re.IGNORECASE)
+TONE_NUMBERS = re.compile(r"[^\W\d_][1-5]")
 VOWELS = "aāáǎàeēéěèiīíǐìoōóǒòuūúǔùüǖǘǚǜ"
-# One syllable of written pinyin; a lone "r" is 儿 ending the one before.
+# One syllable of written pinyin. The "r" that ends a word (儿) is a syllable of its own.
 SYLLABLE = re.compile(
-    rf"(?:zh|ch|sh|[bcdfghjklmnpqrstwxyz])?[{VOWELS}]+(?:ng(?![{VOWELS}])|n(?![{VOWELS}])|r(?![{VOWELS}]))?|r"
+    rf"er(?![{VOWELS}])|(?:zh|ch|sh|[bcdfghjklmnpqrstwxyz])?[{VOWELS}]+(?:ng(?![{VOWELS}])|n(?![{VOWELS}]))?"
+    rf"|ng(?![{VOWELS}])|r"
 )
-# Said with no tone, though no word of the syllabus shows it.
-ALSO_TONELESS = {("过", "guo"), ("呀", "ya"), ("来", "lai"), ("起", "qi"), ("里", "li")}
+# The syllables that may stand with no tone mark at all: particles and endings, then complements said lightly.
+# fmt: off
+LIGHT = frozenset({
+    "de", "le", "zhe", "guo", "ma", "ne", "ba", "a", "ya", "wa", "yo", "lou", "en", "ng",
+    "men", "me", "ge", "zi", "tou", "r", "er",
+    "lai", "qu", "qi", "shang", "xia", "li",
+})
+# fmt: on
 # A run of Chinese in an English sentence, with the punctuation inside it, and what follows it in brackets.
 RUN = re.compile(rf"([{HANZI}][{HANZI}，。、！？；：…·《》]*)[\"'”’」』]*(\s*[(（]([^()（）]*)[)）])?")
 ID = r"G[1-7]-\d{3}"
@@ -26,17 +33,21 @@ ID = r"G[1-7]-\d{3}"
 ID_BRACKET = re.compile(rf"\s*[(（]\s*{ID}(?:\s*(?:[,，、;/]|and)\s*{ID})*\s*[)）]")
 
 
-def toned(chinese: str, pinyin: str) -> bool:
-    """No tone numbers, and every syllable has a tone mark or is one a character of `chinese` is said with no tone."""
-    syllables = SYLLABLE.findall(pinyin.lower())
-    neutral = {syllable for character, syllable in _toneless() if character in chinese}
-    marked = all(TONE_MARKS.search(one) or one in neutral for one in syllables)
-    return bool(syllables) and not TONE_NUMBERS.search(pinyin) and marked
+def toned(pinyin: str) -> bool:
+    """A coarse check of the letters alone: no tone numbers, and either a tone mark somewhere or only syllables of
+    LIGHT. It does not look for a mark on every syllable, since that lost right notes, as 看看 (kànkan)."""
+    if TONE_NUMBERS.search(pinyin):
+        return False
+    letters = "".join(filter(str.isalpha, pinyin.lower()))
+    if TONE_MARKS.search(letters):
+        return True
+    syllables = SYLLABLE.findall(letters)
+    return bool(syllables) and "".join(syllables) == letters and LIGHT.issuperset(syllables)
 
 
 def paired(text: str) -> bool:
     """Whether every run of Chinese in an English sentence is followed by its pinyin."""
-    return all(found[2] and toned(found[1], found[3]) for found in RUN.finditer(text))
+    return all(found[2] and toned(found[3]) for found in RUN.finditer(text))
 
 
 def without_ids(text: str) -> str:
@@ -55,17 +66,6 @@ def _read(name: str) -> Any:
 
 def _words() -> list[dict[str, Any]]:
     return [entry for name in ("1", "2", "3", "4", "5", "6", "7-9") for entry in _read(f"hsk{name}.json")]
-
-
-@lru_cache
-def _toneless() -> frozenset[tuple[str, str]]:
-    """Each character with a syllable the syllabus writes for it without a tone, as 子 in 孩子 (háizi)."""
-    found = set(ALSO_TONELESS)
-    for entry in _words():
-        syllables = SYLLABLE.findall(entry["pinyin"].lower())
-        if len(syllables) == len(entry["word"]):
-            found |= {pair for pair in zip(entry["word"], syllables, strict=True) if not TONE_MARKS.search(pair[1])}
-    return frozenset(found)
 
 
 def grammar(level: int) -> list[dict[str, Any]]:

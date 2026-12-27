@@ -104,7 +104,7 @@ Quick Quiz has these drills as the types of §5.6: word and meaning both ways, p
 | # | Question Type | Type Key | Levels & Parts Using It | Answering Mechanism | Prototype Screen |
 | :--- | :--- | :--- | :--- | :--- | :--- |
 | 1 | **Picture choice (Listening)** | `listen_pic_choice` | HSK 1 L1, HSK 2 L1 | Hear phrase/sentence (×2) → pick picture A/B/C (no pinyin) | [`TestMeMockListenPic.dc.html`](../design/TestMeMockListenPic.dc.html) |
-| 2 | **Picture matching A–F (Listening)** | `listen_pic_match` | HSK 1 L3, HSK 2 L2, HSK 3 L1 | Hear 5 dialogues (×2) → match each to 6 pictures A–F (1 spare) | **To build** in `TestMeMockPicMatch`: its A–F picture grid under the locked listening bar of `TestMeMockListenPic`. The 5 dialogues play in order; the current one is highlighted, and its letter can be changed until its answer window ends |
+| 2 | **Picture matching A–F (Listening)** | `listen_pic_match` | HSK 1 L3, HSK 2 L2, HSK 3 L1 | Hear 5 dialogues (×2) → match each to 6 pictures A–F (1 spare) | **To build** in `TestMeMockPicMatch`: its A–F picture grid under the locked listening bar of `TestMeMockListenPic`. The 5 dialogues play in order, one to a screen with its number and the six pictures, and its letter can be changed until its answer window ends |
 | 3 | **Hear question → printed reply** | `listen_q_reply` | HSK 1 L2 | Hear question (×2) → pick printed reply A/B/C (with pinyin) | **To build** in `TestMeMockListenText`: the same card and options, with only the spoken question before the answer window |
 | 4 | **Dialogue/monologue + spoken question → printed option** | `listen_text_choice` | HSK 1 L4, HSK 2 L3, HSK 3 L2–L3 (A–C); HSK 4 L1–L2, HSK 5 L1–L2, HSK 6 L1–L3 (A–D, shared stimuli) | Hear audio + spoken `问：…` (×2 at 1–3, ×1 at 4+) → pick A–C or A–D | [`TestMeMockListenText.dc.html`](../design/TestMeMockListenText.dc.html) |
 | 5 | **Picture matching A–F (Reading)** | `read_pic_match` | HSK 1 R1, HSK 2 R1 | Read 5 sentences (with pinyin) → match to 6 pictures A–F (1 spare) | [`TestMeMockPicMatch.dc.html`](../design/TestMeMockPicMatch.dc.html) |
@@ -333,9 +333,9 @@ A word question names its card in `review.vocabWordId` and goes to Vocabulary; a
 
 2. **Reading & Writing Sections (Per-Section Countdown + Free Navigation)**
    - Each section runs its own independent session deadline (full official duration or proportional Mini Mock duration), shared across every screen belonging to that section (for example, Reading's single deadline spans `TestMeMockPicMatch`, `TestMeMockReplyMatch`, `TestMeMockWordBank`, `TestMeMockReading`, and `TestMeMockOrder`).
-   - Candidates can move freely between items within the active section, jump via numbered item strips, reassign A–F matching letters, reorder A–E paragraphs, clear/rewrite characters, and edit essays until time expires. Nothing says right or wrong before the end: the writing box leaves out the line about wrong strokes, and shows a finished character again when the learner comes back to it.
+   - Candidates can move freely between items within the active section, jump via numbered item strips, reassign A–F matching letters (in Reading, and in Writing 1, a letter answers one question and leaves the one that had it, and the entry shows that question's number), reorder A–E paragraphs, clear/rewrite characters, and edit essays until time expires. Nothing says right or wrong before the end: the writing box leaves out the line about wrong strokes, and shows a finished character again when the learner comes back to it.
    - **Warning states:** Timer turns warning orange at `5:00` remaining and red at `1:00`.
-   - **Auto-submit at `0:00`:** When a section timer reaches `0:00`, all inputs freeze, answers are saved as-is (unanswered items recorded as skipped), a brief *"Time's up — section submitted"* state fires, and the app advances automatically to `TestMeMockTransition.dc.html` (or `TestMeMockResults.dc.html` after the final section).
+   - **Auto-submit at `0:00`:** When a section timer reaches `0:00`, all inputs freeze, answers are saved as-is (unanswered items recorded as skipped), the app advances automatically to the pause before the next section, or to the end after the last one, and that screen says in one line, read out once, *"Time's up. Your answers were handed in."*
 
 ---
 
@@ -358,7 +358,7 @@ Real exam scores use proprietary IRT scaling; Test Me therefore labels each mock
 - **Results Page Hierarchy (`TestMeMockResults.dc.html`):**
   1. **Top:** Score report card (`Estimated score`, total `/200` or `/300` or `/100 mean`, section scores `/100`, pass/benchmark/band line, level-unlock badge when passed).
   2. **Middle:** **Part breakdown** collapsed behind a 44 px disclosure button (`aria-expanded`, `aria-controls="parts-panel"`, plain-English part names such as `Listening · pictures`, `Dialogues & talks`, `Reading · word bank`, `Writing`) + **Writing feedback** entry card (`TestMeWritingFeedback.dc.html`, guarded by `hasWriting`; `TestMeWritingFeedback` is only reachable when `LAST_MOCK` has a Writing section and fails loudly otherwise).
-  3. **Bottom:** **Missed items** (revealing tone-marked pinyin, plain-English part labels, and English explanations; `grammarId` kept in data only) with destination-specific buttons (**`Save to Vocabulary`**, **`Add to Writing`**, or **`Add to Retest`**).
+  3. **Bottom:** **`Items missed · N`**, a button to the missed items' own screen: a heading for each section with its number of misses, and each miss one closed row (question number, part name, `Left blank` where it was, and the right answer) that opens to what was asked, the learner's answer, the explanation, and **`Save to Vocabulary`** or **`Add to Writing`** where the item has a card. `Save missed words` stands above the list. There is no `Add to Retest` after a mock (§5.4).
 
 ---
 

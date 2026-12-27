@@ -38,11 +38,9 @@ def sections(level: int, length: str = "mini") -> Any:
 def test_the_example_paper_passes_every_rule(tmp_path: Path) -> None:
     content = tmp_path / "content"
     shutil.copytree(C.ROOT / "data" / "content", content)
-    # its instructions have no recording yet, which a paper in content/ may not ship without
-    (content / "exam-instructions.json").unlink()
     (content / "exams").mkdir(exist_ok=True)
     shutil.copy(FIXTURES / f"{FORM}.json", content / NAME)
-    expected = {n: c for n, c in C.EXPECTED.items() if n != "exam-instructions.json"}
+    expected = dict(C.EXPECTED)
     expected[NAME] = C.size(load(f"{FORM}.json"))
     # the one exception: its pictures stand in from writing/, a real paper's are under exams/
     assert all("under exams/" in e for e in C.check(content, expected=expected).errors)
@@ -243,10 +241,10 @@ def test_a_paper_repeats_no_quiz_and_no_paper() -> None:
     doc, other = load(f"{FORM}.json"), load(f"{FORM}.json")
     assert P.repeats({"a": doc}, {}) == []
     assert P.repeats({"a": doc}, quiz_with("好的。他每天在家。")) == []  # under six characters
-    said = P.repeats({"a": doc}, quiz_with("别看手机了，快睡觉吧！"))
-    assert said == ["a: 别看手机了快睡觉吧 is in quiz/hsk2.json already"]
+    said = P.repeats({"a": doc}, quiz_with("不要看手机了，快睡觉吧！"))
+    assert said == ["a: 不要看手机了快睡觉吧 is in quiz/hsk2.json already"]
     both = P.repeats({"a": doc, "b": other}, {})
-    assert any("b: 别看手机了快睡觉吧 is in a already" in e for e in both)
+    assert any("b: 不要看手机了快睡觉吧 is in a already" in e for e in both)
     assert any("b: writing/task-07.webp is shown in a already" in e for e in both)
 
 
@@ -318,6 +316,46 @@ def test_the_spares_are_not_all_at_one_letter() -> None:
         for entry in s["bank"] or []:
             entry["isSpare"] = entry["letter"] == "D"
     assert any("every bank leaves D unused" in e for e in P.paper(doc, sections(2)))
+
+
+@pytest.mark.parametrize(
+    "keys,found",
+    [("AAAA", 1), ("CABABA", 1), ("BACBA", 1), ("BCABCABCAB", 1), ("BACCAB", 0), ("ABCD", 0)],
+)
+def test_the_right_letters_run_in_no_pattern(keys: str, found: int) -> None:
+    doc = load(f"{FORM}.json")
+    doc["items"] = [
+        doc["items"][0] | {"itemNumber": n, "answer": {"correctKey": k}} for n, k in enumerate(keys)
+    ]
+    assert bool(P._pattern(P._keys(doc)[doc["items"][0]["part"]])) == bool(found)
+
+
+def test_two_papers_of_a_level_do_not_share_their_letters() -> None:
+    doc = load(f"{FORM}.json")
+    first = doc["items"][0]
+    doc["items"] = [first | {"answer": {"correctKey": k}} for k in "BACC"]
+    assert any("has the letters BACC, as in a" in e for e in P._alike({"a": doc, "b": doc}))
+    assert not list(P._alike({"a": doc, "b": doc | {"level": 3, "stimuli": []}}))
+
+
+def test_a_paper_with_patterned_letters_is_a_fault() -> None:
+    doc = load(f"{FORM}.json")
+    for item in doc["items"]:
+        if item["part"] == "L3":
+            item["answer"]["correctKey"] = "A"
+    part = [i for i in doc["items"] if i["part"] == "L3"]
+    doc["items"] += [part[-1] | {"itemId": f"{FORM}/L3/{n}"} for n in (8, 9)]
+    assert any("run in a pattern: AAAA" in e for e in P.paper(doc, sections(2)))
+
+
+def test_the_check_of_all_papers_compares_their_letters(tmp_path: Path) -> None:
+    content = tmp_path / "content"
+    (content / "exams").mkdir(parents=True)
+    shutil.copy(C.ROOT / "data" / "content" / "exam-formats.json", content)
+    for name in ("a.json", "b.json"):
+        shutil.copy(FIXTURES / f"{FORM}.json", content / "exams" / name)
+    said = P.check(content, tmp_path / "drafts")
+    assert any("exams/b.json" in e and "has the letters" in e for e in said)
 
 
 def test_one_run_reports_the_faults_of_every_kind(
@@ -447,6 +485,9 @@ def test_the_command_runs_the_rules_of_a_paper(
 INSTRUCTIONS = json.loads(
     (C.ROOT / "data/content/exam-instructions.json").read_text(encoding="utf-8")
 )
+# the tests below give a line its recording themselves
+for said in INSTRUCTIONS["listening"]:
+    said["path"] = None
 
 
 @pytest.mark.parametrize(

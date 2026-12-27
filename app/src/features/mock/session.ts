@@ -2,7 +2,7 @@
 // answered and the deadlines. It is plain data, kept on the device, and every
 // change is one of these functions; `now` is in ms since the epoch.
 
-import type { Paper, Work } from "./paper";
+import { isMatching, type Paper, type Work } from "./paper";
 
 // Seconds to answer after the last play.
 export const ANSWER_SEC = 15;
@@ -13,8 +13,9 @@ export type Stage =
   | { at: "work"; section: Work; page: number; deadline: number }
   // Between sections. `until` ends the transfer pause; without it the learner
   // says when to go on.
-  | { at: "break"; next: Work; until: number | null }
-  | { at: "done" };
+  // `timeUp`: the clock handed in the section before, not the learner.
+  | { at: "break"; next: Work; until: number | null; timeUp?: true }
+  | { at: "done"; timeUp?: true };
 
 export interface Session {
   // The id of the result, so that sending it twice stores it once.
@@ -58,6 +59,11 @@ function open(paper: Paper, { stage }: Session, now: number): string[] {
   return section?.pages.flat().map((item) => item.itemId) ?? [];
 }
 
+// Nothing but spaces is no answer. "" is kept only of a drawn character, which
+// is one, wrongly drawn.
+export const answered = (value: string | undefined): value is string =>
+  value !== undefined && (value === "" || value.trim() !== "");
+
 // `value` null takes the answer back, and so does "", which only a handwritten
 // character keeps. An item that is not open is left alone.
 export function answer(
@@ -68,16 +74,30 @@ export function answer(
   now: number,
 ): Session {
   if (!open(paper, session, now).includes(itemId)) return session;
-  const drawn = paper.form.items.some(
-    (item) => item.itemId === itemId && item.type === "write_char_pinyin",
+  const item = paper.form.items.find((one) => one.itemId === itemId);
+  const drawn = item?.type === "write_char_pinyin";
+  const kept = value !== null && (value !== "" || drawn);
+  // In a matching part of Reading, and in Writing's component question, a
+  // letter answers one question: it leaves the one that had it.
+  const taken =
+    kept && item && isMatching(item)
+      ? paper.form.items
+          .filter(
+            (one) =>
+              one.stimulusId === item.stimulusId &&
+              session.answers[one.itemId] === value,
+          )
+          .map((one) => one.itemId)
+      : [];
+  const others = Object.fromEntries(
+    Object.entries(session.answers).filter(
+      ([id]) => id !== itemId && !taken.includes(id),
+    ),
   );
-  const answers =
-    value === null || (value === "" && !drawn)
-      ? Object.fromEntries(
-          Object.entries(session.answers).filter(([id]) => id !== itemId),
-        )
-      : { ...session.answers, [itemId]: value };
-  return { ...session, answers };
+  return {
+    ...session,
+    answers: kept ? { ...others, [itemId]: value } : others,
+  };
 }
 
 // A play was heard to its end; after the last one the answer window starts, and
@@ -102,7 +122,7 @@ function after(
   delivery: Session["delivery"],
   ended: Work | null,
   now: number,
-): Stage {
+): Extract<Stage, { at: "break" | "done" }> {
   const index = paper.sections.findIndex((one) => one.id === ended);
   const next = paper.sections[index + 1];
   if (!next) return { at: "done" };
@@ -116,10 +136,12 @@ export function endSection(
   paper: Paper,
   session: Session,
   now: number,
+  timeUp = false,
 ): Session {
   const { stage, delivery } = session;
   if (stage.at !== "work") return session;
-  return { ...session, stage: after(paper, delivery, stage.section, now) };
+  const next = after(paper, delivery, stage.section, now);
+  return { ...session, stage: timeUp ? { ...next, timeUp } : next };
 }
 
 // The section's deadline is set here, once.
@@ -198,7 +220,7 @@ export function catchUp(paper: Paper, session: Session, now: number): Session {
     if (next !== session) return next;
   }
   if (stage.at === "work" && now >= stage.deadline)
-    return endSection(paper, session, now);
+    return endSection(paper, session, now, true);
   if (stage.at === "break" && stage.until !== null && now >= stage.until)
     return startSection(paper, session, now);
   return capped(paper, session, now);
@@ -213,7 +235,7 @@ export const request = (paper: Paper, session: Session) => ({
   formId: session.formId,
   answers: paper.form.items.map(({ itemId }) => ({
     itemId,
-    answer: session.answers[itemId] ?? null,
+    answer: answered(session.answers[itemId]) ? session.answers[itemId] : null,
   })),
 });
 

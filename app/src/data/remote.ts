@@ -12,7 +12,7 @@ import {
   type ReviewRow,
   type UpdateRow,
 } from "./rows";
-import { ApiError, request } from "./request";
+import { ApiError, NoAnswer, request } from "./request";
 import {
   RETEST_COLUMNS,
   type ResultRow,
@@ -226,6 +226,8 @@ async function postMock(
     );
     return { outcome: "sent" };
   } catch (error) {
+    if (error instanceof NoAnswer)
+      return { outcome: "retry", unanswered: true };
     return error instanceof ApiError && FINAL.includes(error.code)
       ? { outcome: "refused", reason: error.code }
       : { outcome: "retry" };

@@ -13,6 +13,7 @@ export function Sentence({
   pinyin,
   filled,
   gapPinyin,
+  inline = false,
 }: {
   hanzi: string;
   tokens: Tokens;
@@ -21,7 +22,10 @@ export function Sentence({
   filled?: { word: string; pinyin: string | null };
   // The gap's pinyin, where the question prints it before the answer.
   gapPinyin?: string | null;
+  // In a span, for where a paragraph cannot go, such as in a button.
+  inline?: boolean;
 }) {
+  const Box = inline ? "span" : "p";
   const parts =
     tokens ??
     hanzi
@@ -29,7 +33,7 @@ export function Sentence({
       .filter(Boolean)
       .map((part) => ({ hanzi: part, pinyin: null }));
   return (
-    <p lang="zh-CN" className={styles.sentence}>
+    <Box lang="zh-CN" className={styles.sentence}>
       {parts.map((part, i) => {
         const gap = part.hanzi === GAP;
         const word = gap ? (filled?.word ?? "") : part.hanzi;
@@ -54,6 +58,6 @@ export function Sentence({
           </Fragment>
         );
       })}
-    </p>
+    </Box>
   );
 }

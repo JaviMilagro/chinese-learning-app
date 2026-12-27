@@ -40,14 +40,22 @@ class Settings(BaseSettings):
     # The addresses the app is served from, separated by commas: only those may read an answer (CORS). None when empty.
     app_origins: str = ""
 
-    # The AI model's key (Anthropic). Without it the server answers provider_unavailable to what needs the model.
+    # Talk To Me's voice and HSK Speaking's transcription (ElevenLabs), and the model (Anthropic). Without them the
+    # server answers provider_unavailable to what needs them.
+    elevenlabs_api_key: SecretStr = SecretStr("")
+    elevenlabs_agent_id: str = ""
+    elevenlabs_voice_id: str = ""
     anthropic_api_key: SecretStr = SecretStr("")
+    # The longest one call lasts, in seconds (docs/contracts/api.md, Caps).
+    talk_call_seconds: Cap = 300
 
     # Per learner and day (docs/contracts/api.md, Caps). Named cap_<the feature in ai_usage>.
     cap_talk_seconds: Cap = 600
+    cap_talk_starts: Cap = 12
     cap_writing_check: Cap = 20
     cap_mock_marking: Cap = 2
     cap_speaking_feedback: Cap = 3
+    cap_speaking_transcripts: Cap = 60
     cap_tts_characters: Cap = 1000
 
     @field_validator("supabase_secret_key")
