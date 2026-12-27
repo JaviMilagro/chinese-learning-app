@@ -6,6 +6,7 @@ import { useExamPlayback } from "../../ui/useExamPlayback";
 import { Button } from "../../ui/Button";
 import { LOADING } from "../../ui/clipWords";
 import { useScreenHeading } from "../../ui/focus";
+import { Ask } from "./Ask";
 import { bankOf } from "./bank";
 import { Choices } from "./Choices";
 import { ExamHeader } from "./ExamHeader";
@@ -13,13 +14,6 @@ import styles from "./mock.module.css";
 import type { Paper } from "./paper";
 import { ANSWER_SEC, answer, heard, type Session, type Stage } from "./session";
 import { useDue } from "./useDue";
-
-const ASKS: Partial<Record<string, string>> = {
-  listen_pic_choice: "听句子，选图片",
-  listen_pic_match: "听对话，选图片",
-  listen_q_reply: "听问题，选回答",
-  listen_text_choice: "听一听，选答案",
-};
 
 export function Listening({
   paper,
@@ -94,7 +88,11 @@ export function Listening({
       />
       <section className={styles.card}>
         <h1 ref={heading} tabIndex={-1} lang="zh-CN" className={styles.ask}>
-          第 {number} 题 · {ASKS[item.type]}
+          <Ask
+            numbers={String(number)}
+            type={item.type}
+            level={paper.form.level}
+          />
         </h1>
         <p role="status" className={styles.status}>
           {status}
