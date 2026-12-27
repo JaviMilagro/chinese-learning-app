@@ -120,9 +120,10 @@ export function Listening({
         options={
           item.options.length > 0
             ? item.options
-            : bankOf(paper, item).map(({ letter, image }) => ({
+            : bankOf(paper, item).map(({ letter, image, alt }) => ({
                 key: letter,
                 image,
+                alt,
               }))
         }
         chosen={session.answers[item.itemId]}
