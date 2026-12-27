@@ -63,16 +63,16 @@ beforeEach(() => {
 const wait = async (seconds: number) => {
   await act(() => vi.advanceTimersByTimeAsync(seconds * 1000));
 };
-async function open(more: Partial<Session> = {}) {
+async function open(more: Partial<Session> = {}, on = paper) {
   const save = vi.fn<(session: Session | null) => Promise<void>>(() =>
     Promise.resolve(),
   );
   const take = vi.fn();
-  const initial = { ...begin(paper, "id", "paper"), ...more };
+  const initial = { ...begin(on, "id", "paper"), ...more };
   const screenOf = (held: unknown) => (
     <BrowserRouter>
       <Running
-        paper={paper}
+        paper={on}
         initial={initial}
         kept={held}
         save={save}
@@ -244,6 +244,21 @@ test.each([
     "第 1 题 · 听句子，选图片",
   );
 });
+
+// docs/test-me.md §6: at HSK 1 and 2 only.
+test.each([
+  [2, "dìtítīngjùzixuǎntúpiàn"],
+  [3, ""],
+] as const)(
+  "the line over a question heard at HSK %i",
+  async (level, spelt) => {
+    await open({}, paperOf({ ...form, level }));
+    const line = screen.getByRole("heading");
+    expect(
+      [...line.querySelectorAll("rt")].map((one) => one.textContent).join(""),
+    ).toBe(spelt);
+  },
+);
 
 test("a clock set back while the screen is open adds no time", async () => {
   await open();
