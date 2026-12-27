@@ -15,14 +15,16 @@ import { WriteChar } from "./WriteChar";
 // A stand-in that draws on command; HanziWriterBox.test.tsx draws for real.
 const box = vi.hoisted(() => {
   const events: WriterEvents = {};
-  return { events, state: "ready", restart: vi.fn(), reveal: vi.fn() };
+  return { events, restart: vi.fn(), reveal: vi.fn() };
 });
+// Whether the stand-in's strokes came.
+const strokes = vi.hoisted(() => ({ lost: false }));
 vi.mock("./useHanziWriter", () => ({
   useHanziWriter: (_char: string, events: WriterEvents) => {
     box.events = events;
     return {
       target: () => undefined,
-      state: box.state,
+      state: strokes.lost ? "failed" : "ready",
       restart: box.restart,
       reveal: box.reveal,
     };
@@ -32,7 +34,7 @@ vi.mock("./useHanziWriter", () => ({
 afterEach(() => {
   cleanup();
   vi.clearAllMocks();
-  box.state = "ready";
+  strokes.lost = false;
 });
 
 const clear = () => screen.getByRole("button", { name: "Clear" });
@@ -92,7 +94,7 @@ test("a box that cannot load is reported, and only that one", () => {
   );
   const { rerender } = render(view());
   expect(onFail).not.toHaveBeenCalled();
-  box.state = "failed";
+  strokes.lost = true;
   rerender(view());
   rerender(view());
   expect(onFail).toHaveBeenCalledOnce();
