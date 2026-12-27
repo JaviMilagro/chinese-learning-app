@@ -25,11 +25,12 @@ CLEANED = {("Turn", "zh")}
 
 
 def plain(schema: Any) -> bool:
-    """Whether a model's schema holds a str that is neither Text nor held to a pattern."""
+    """Whether a model's schema can hold a str that is neither Text nor held to a pattern."""
     if isinstance(schema, dict):
         if schema.get("type") == "function-after" and schema["function"]["function"] is storable:
             return False
-        if schema.get("type") == "str" and "pattern" not in schema:
+        # "any" is Any, and what an untyped dict or list holds.
+        if schema.get("type") == "any" or schema.get("type") == "str" and "pattern" not in schema:
             return True
         if schema.get("type") == "model-fields":
             model = schema["model_name"]
@@ -48,6 +49,11 @@ def test_only_the_transcript_may_clean_its_own() -> None:
 
     assert not plain(Turn.__pydantic_core_schema__)
     assert plain(Talk.__pydantic_core_schema__)
+
+
+@pytest.mark.parametrize("kind", [Any, dict, list])
+def test_what_is_not_typed_counts_as_a_plain_str(kind: Any) -> None:
+    assert plain(TypeAdapter(kind).core_schema)
 
 
 def test_no_request_holds_a_plain_str(app: FastAPI) -> None:
