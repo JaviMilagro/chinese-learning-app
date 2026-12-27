@@ -7,7 +7,13 @@ import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import { ApiError } from "../../data/api";
 import type { SpeakingSet } from "../../lib/content-types";
 import { fakeMedia, tap } from "../../lib/test-media";
-import { answers, startFakes, stopFakes, wait } from "./fake-microphone";
+import {
+  answers,
+  secondTap,
+  startFakes,
+  stopFakes,
+  wait,
+} from "./fake-microphone";
 import { Session, type Attempt } from "./Session";
 import type { Send } from "./useRecording";
 
@@ -86,7 +92,16 @@ const question = async () => {
 test("the three parts follow, and their answers go to the feedback", async () => {
   const feedback = open();
   expect(says("Reloading the page loses this practice.")).toBe(true);
-  expect(says("Three parts, about 15 minutes.")).toBe(true);
+  expect(
+    says(
+      "Three parts: listen and repeat, describe a picture, answer questions.",
+    ),
+  ).toBe(true);
+  expect(says("You speak into the microphone.")).toBe(true);
+  expect(says("About 15 minutes.")).toBe(true);
+  expect(step()).toBeNull();
+  // The second tap of a double tap starts nothing.
+  await secondTap("Start");
   expect(step()).toBeNull();
   await press("Start");
   expect(step()).toBe("Part 1: Listen & repeat");
@@ -124,6 +139,9 @@ test("skipped and unsent answers do not stop it; nothing gives no feedback", asy
   expect(
     says("No answer was recorded, so there is nothing to give feedback on."),
   ).toBe(true);
+  expect(document.activeElement?.textContent).toContain(
+    "No answer was recorded",
+  );
   expect(feedback).not.toHaveBeenCalled();
   await press("Back to Test Me");
   expect(says("Left")).toBe(true);
@@ -142,20 +160,15 @@ test.each([
     if (before) {
       await sentence();
       send.mockRejectedValue(new ApiError("cap_reached"));
+      fireEvent.load(screen.getByRole("img"));
+      await press("Start recording");
     } else {
       await press("Play sentence");
       media.end();
-      await wait(1);
-      await press("Done");
-      await press("Finish part 1");
     }
-    if (before) {
-      fireEvent.load(screen.getByRole("img"));
-      await press("Start recording");
-      await wait(1);
-      await press("Done");
-      await press("Finish part 2");
-    }
+    await wait(1);
+    await press("Done");
+    await press("Finish practice");
     expect(says(then)).toBe(true);
   },
 );

@@ -7,6 +7,7 @@ import type { SpeakingSet } from "../../lib/content-types";
 import { byId } from "../../lib/levels";
 import { sectionVariables } from "../../lib/theme";
 import { Button } from "../../ui/Button";
+import { Notice } from "../../ui/focus";
 import { ScreenHeader } from "../../ui/ScreenHeader";
 import { useLeave } from "../../ui/useLeave";
 import { Part1 } from "./Part1";
@@ -40,7 +41,7 @@ export function Session({
   // 0 before the learner begins.
   const [part, setPart] = useState(0);
   const [answers, setAnswers] = useState<Answer[]>([]);
-  const [ended, setEnded] = useState<{ attempt: Attempt; capped: boolean }>();
+  const [ended, setEnded] = useState<{ capped: boolean }>();
   const leave = useLeave(HUB);
   const { label, exam } = byId(set.level);
   const names = exam.speaking?.parts.map((one) => one.name) ?? [];
@@ -53,11 +54,11 @@ export function Session({
       setPart(part + 1);
       return;
     }
-    const attempt = { level: set.level, setId: set.setId, answers: all };
-    setEnded({ attempt, capped });
+    setEnded({ capped });
   };
 
-  if (ended?.attempt.answers.length) return feedback(ended.attempt);
+  if (ended && answers.length)
+    return feedback({ level: set.level, setId: set.setId, answers });
   if (!part || ended)
     return (
       <main className={styles.page} style={sectionVariables("writing")}>
@@ -68,15 +69,20 @@ export function Session({
         />
         <section className={styles.card}>
           {ended ? (
-            <p className={styles.quiet}>
+            <Notice className={styles.notice}>
               {ended.capped
                 ? "Today's limit for recordings is used up, and no answer was recorded."
                 : "No answer was recorded, so there is nothing to give feedback on."}
-            </p>
+            </Notice>
           ) : (
             <>
               <p className={styles.quiet}>
-                Three parts, about {exam.speaking?.minutes} minutes.
+                Three parts:{" "}
+                {names.join(", ").toLowerCase().replace("&", "and")}.
+              </p>
+              <p className={styles.quiet}>You speak into the microphone.</p>
+              <p className={styles.quiet}>
+                About {exam.speaking?.minutes} minutes.
               </p>
               <p className={styles.quiet}>
                 Reloading the page loses this practice.

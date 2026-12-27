@@ -112,8 +112,9 @@ p.status[data-recording] {
 
 /* Which of the three parts this is. */
 .steps {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  display: flex;
+  /* With large text a whole step goes to a new line: no word is broken. */
+  flex-wrap: wrap;
   gap: 6px;
   margin: 0;
   padding: 0;
@@ -122,6 +123,7 @@ p.status[data-recording] {
 
 .steps li {
   display: flex;
+  flex: 1 1 5em;
   align-items: center;
   justify-content: center;
   min-height: 40px;
@@ -134,7 +136,6 @@ p.status[data-recording] {
   font-weight: 600;
   line-height: 1.2;
   text-align: center;
-  overflow-wrap: anywhere;
 }
 
 .steps li[aria-current] {

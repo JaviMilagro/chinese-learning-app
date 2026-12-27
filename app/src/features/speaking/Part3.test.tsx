@@ -3,7 +3,7 @@
 import { fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import { ApiError } from "../../data/api";
-import { tap } from "../../lib/test-media";
+import { button, tap } from "../../lib/test-media";
 import {
   show,
   answers,
@@ -166,6 +166,17 @@ test("the focus is not pulled back from a tap on empty space", async () => {
   focus.mockRestore();
 });
 
+test("the focus goes to what is said when a button gives way", async () => {
+  mic.waits = true;
+  open();
+  // A click in jsdom does not focus the button, as one in a browser does.
+  button("Start answer").focus();
+  await tap("Start answer");
+  expect(document.activeElement?.textContent).toBe(
+    "Waiting for the microphone",
+  );
+});
+
 test("a question skipped or capped keeps the answers so far", async () => {
   const send = answers();
   const done = open(send);
@@ -177,7 +188,7 @@ test("a question skipped or capped keeps the answers so far", async () => {
   await tap("Start answer");
   await wait(1);
   await tap("Done");
-  await tap("Finish part 3");
+  await tap("Finish practice");
   expect(done).toHaveBeenCalledExactlyOnceWith(
     [{ itemId: "set/S3/1", ...given[0] }],
     true,
