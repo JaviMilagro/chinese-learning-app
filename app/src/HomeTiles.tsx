@@ -6,6 +6,7 @@ import { Link } from "react-router";
 import { sectionVariables, type Section } from "./lib/theme";
 import styles from "./HomeTiles.module.css";
 import { MiZiGrid } from "./ui/MiZiGrid";
+import { NeuralOrb } from "./ui/NeuralOrb";
 
 // The paths of the sections that can be opened.
 export type Built = Partial<Record<Section | "talk", string>>;
@@ -196,13 +197,19 @@ export function HomeTiles({ built }: { built: Built }) {
             />
           </li>
         ))}
-        {/* The voice orb, still until Talk To Me brings its own. */}
+        {/* The voice orb, behind the name. It stays outside the door, which
+            changes element as it opens: the orb is not made anew. */}
         <li className={styles.centre}>
-          <Door
-            to={built.talk}
-            className={styles.orb}
-            words={<span className={styles.talk}>Talk To Me</span>}
-          />
+          <div className={styles.round}>
+            <Door
+              to={built.talk}
+              className={styles.orb}
+              words={<span className={styles.talk}>Talk To Me</span>}
+            />
+            <span className={styles.sphere}>
+              <NeuralOrb size={212} mode="idle" />
+            </span>
+          </div>
         </li>
       </ul>
     </nav>

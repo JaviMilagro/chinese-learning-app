@@ -284,3 +284,76 @@ test("the heading has no ring, and the tiles' brush font is there", async ({
     }),
   ).toContainEqual(["U+6C47", "loaded"]);
 });
+
+// What GET /health of the stand-in server says is open.
+const serverOpens = (page: Page, ...open: string[]) =>
+  page.route("https://api.test/health", (route) =>
+    route.fulfill({
+      json: { ok: true, open },
+      headers: { "access-control-allow-origin": "*" },
+    }),
+  );
+const orbPicture = (page: Page) =>
+  page.locator("nav canvas").evaluate((c: HTMLCanvasElement) => c.toDataURL());
+// Longer than several of the orb's frames.
+const later = (page: Page) => page.waitForTimeout(300);
+
+// Hit testing passes through the orb, so it is made to answer while asked.
+const nameOnTop = async (page: Page) => {
+  const style = await page.addStyleTag({
+    content: "nav * { pointer-events: auto !important; }",
+  });
+  const onTop = await page
+    .getByText("Talk To Me", { exact: true })
+    .evaluate((name) => {
+      const box = name.getBoundingClientRect();
+      return name.contains(
+        document.elementFromPoint(
+          box.x + box.width / 2,
+          box.y + box.height / 2,
+        ),
+      );
+    });
+  await style.evaluate((node) => {
+    node.parentNode?.removeChild(node);
+  });
+  return onTop;
+};
+
+test("Talk To Me open: the orb and its name lead to the start screen", async ({
+  page,
+}) => {
+  await serverOpens(page, "talk");
+  await open(page, 390);
+  const tile = page.getByRole("link", { name: "Talk To Me", exact: true });
+  await expect(tile).toBeVisible();
+  const first = await orbPicture(page);
+  await later(page);
+  expect(await orbPicture(page)).not.toBe(first);
+  expect(await nameOnTop(page)).toBe(true);
+  expect(await faults(page)).toEqual([]);
+  await page.screenshot({ path: "test-results/home-talk-open.png" });
+  await tile.click();
+  await expect(
+    page.getByRole("button", { name: "Start talking" }),
+  ).toBeVisible();
+});
+
+test("Talk To Me closed: coming soon, no link, and a still orb on request", async ({
+  page,
+}) => {
+  await serverOpens(page);
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await open(page, 390);
+  await expect(page.locator("nav li").last()).toHaveText(
+    "Talk To MeComing soon",
+  );
+  await expect(page.getByRole("link", { name: /Talk To Me/ })).toHaveCount(0);
+  await later(page);
+  const first = await orbPicture(page);
+  await later(page);
+  expect(await orbPicture(page)).toBe(first);
+  expect(await nameOnTop(page)).toBe(true);
+  expect(await faults(page)).toEqual([]);
+  await page.screenshot({ path: "test-results/home-talk-closed.png" });
+});
