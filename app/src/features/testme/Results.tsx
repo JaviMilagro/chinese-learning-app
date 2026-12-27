@@ -2,6 +2,7 @@
 
 import { useNavigate } from "react-router";
 import { useRetest } from "../../data/functions";
+import { useCardLevels, useRouting } from "../../data/missed";
 import type { QuizFile, TestItem } from "../../lib/content-types";
 import { passRule, plural } from "../../lib/format";
 import { byId } from "../../lib/levels";
@@ -13,7 +14,6 @@ import { RouteButton } from "../../ui/RouteButton";
 import { ScreenHeader } from "../../ui/ScreenHeader";
 import { retestAddress } from "./addresses";
 import { headwordOf } from "./headword";
-import { useCardLevels, useRouting } from "./missed";
 import { skillLabel, skillsIn } from "./picks";
 import { RETEST_AT_ONCE, waiting } from "./retest";
 import styles from "./results.module.css";
