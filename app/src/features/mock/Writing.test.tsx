@@ -1,5 +1,5 @@
 // The Writing section of HSK 2 and 3 (docs/test-me.md §3.2): what each kind of
-// item keeps as its answer.
+// item keeps as its answer, and what stands in for the box (§10).
 
 import { act, fireEvent, screen } from "@testing-library/react";
 import { beforeEach, expect, test, vi } from "vitest";
@@ -160,6 +160,59 @@ test("where the box cannot load, the character is picked instead", () => {
   // The paper is still the one sat on paper.
   expect(held.current?.delivery).toBe("paper");
 });
+
+test.each(["学", "雪"])(
+  "one picked as %s is not drawn any more, whatever the box does",
+  (pick) => {
+    box.state = "failed";
+    const held = open(1);
+    fireEvent.change(screen.getByRole("textbox"), {
+      target: { value: "xue" },
+    });
+    fireEvent.click(button(pick));
+    box.state = "ready";
+    box.reveal.mockClear();
+    fireEvent.click(button("Previous"));
+    fireEvent.click(button("Next"));
+    expect(button(pick).getAttribute("aria-pressed")).toBe("true");
+    // The line is said only where it happened.
+    expect(screen.queryByRole("alert")).toBeNull();
+    expect(box.reveal).not.toHaveBeenCalled();
+    // Nor once it is taken back.
+    fireEvent.click(button(pick));
+    expect(held.current?.answers).toEqual({});
+    expect(screen.queryByRole("button", { name: "Clear" })).toBeNull();
+  },
+);
+
+test("the item after one that failed gets a box", () => {
+  box.state = "failed";
+  open(1);
+  expect(screen.getByRole("alert")).not.toBeNull();
+  box.state = "ready";
+  fireEvent.click(button("Next"));
+  expect(screen.queryByRole("alert")).toBeNull();
+  expect(button("Clear")).not.toBeNull();
+});
+
+test.each([true, false])(
+  "a box that fails with the focus in it (%s) hands it on",
+  (had) => {
+    const held = open(1);
+    const before = document.activeElement;
+    const drawing = screen.getByRole("button", { name: "Clear" });
+    if (had) drawing.focus();
+    box.state = "failed";
+    // Any change draws the screen again, as the strokes' failing does.
+    act(() => {
+      box.events.onMistake?.(0, false);
+    });
+    expect(document.activeElement).toBe(
+      had ? screen.getByRole("alert") : before,
+    );
+    expect(held.current?.answers).toEqual({});
+  },
+);
 
 test("a character drawn before stands there when its page comes back", () => {
   open(1);
