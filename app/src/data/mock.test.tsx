@@ -459,6 +459,10 @@ test("with no connection, one mock is tried and the rest wait with it", async ()
   offline();
   await act(() => submitMock(request));
   await act(() => submitMock(mock("hsk2-mini-2")));
+  // The send that the first one set off may only now be going out.
+  await waitFor(() => {
+    expect(tried).toBeGreaterThan(0);
+  });
   tried = 0;
   await sendAgain();
   expect(tried).toBe(1);

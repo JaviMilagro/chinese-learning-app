@@ -143,20 +143,10 @@ export async function openOutbox(userId: string, send: Send) {
   const stopper = new AbortController();
   // A function, because it can change across any await.
   const closed = () => stopper.signal.aborted;
-  // While the retry's timer is set, the writes up to `waiting` wait for it.
-  let timer: ReturnType<typeof setTimeout> | undefined;
+  // The one retry that waits: until `timer` fires, so do the writes up to `upTo`,
+  // those that were queued when a send that failed was started.
+  let retry: { upTo: number; timer: ReturnType<typeof setTimeout> } | undefined;
   let delay = FIRST_RETRY_MS;
-  let waiting = 0;
-  // The last write sent out. A round starts with those after it, so one that
-  // never gets an answer does not keep the others from being sent. It is kept
-  // on the device before each send, as the app can close before the answer.
-  let last =
-    (await result(
-      database
-        .transaction("profile")
-        .objectStore("profile")
-        .get("last") as IDBRequest<number | undefined>,
-    )) ?? 0;
 
   const notify = () => {
     for (const listener of listeners)
@@ -362,25 +352,51 @@ export async function openOutbox(userId: string, send: Send) {
   };
 
   // At most one retry is waiting, so more writes do not push it further away.
-  const retryLater = () => {
-    if (timer !== undefined || closed()) return;
-    timer = setTimeout(() => {
+  const retryLater = (upTo: number) => {
+    if (closed()) return;
+    if (retry) {
+      retry.upTo = Math.max(retry.upTo, upTo);
+      return;
+    }
+    const timer = setTimeout(() => {
       // Under the lock, so it changes nothing under a round.
       void pump(() => {
         forgetRetry();
         delay = Math.min(delay * 2, LAST_RETRY_MS);
       });
     }, delay);
+    retry = { upTo, timer };
   };
   const forgetRetry = () => {
-    clearTimeout(timer);
-    timer = undefined;
+    clearTimeout(retry?.timer);
+    retry = undefined;
   };
 
-  // The next write that waits for no time, is not in `tried` and has nothing
-  // ahead of it that it has to follow: first among those after `last`.
+  // A round starts with the writes after the last one sent out, so one that
+  // never gets an answer does not keep the others from being sent. It is kept on
+  // the device, for every tab, before each send: the app can close before the
+  // answer. Only a hint, so a device that cannot keep it still sends.
+  const startAfter = async (id: number) => {
+    try {
+      const transaction = database.transaction("profile", "readwrite");
+      transaction.objectStore("profile").put(id, "last");
+      await committed(transaction);
+    } catch {
+      // The next round starts where this one did.
+    }
+  };
+
+  // The next write that waits for no retry, is not in `tried` and has nothing
+  // ahead of it that it has to follow: first among those after the last sent.
   const nextWrite = async (tried: ReadonlySet<number>) => {
-    const after = timer === undefined ? 0 : waiting;
+    const last =
+      (await result(
+        database
+          .transaction("profile")
+          .objectStore("profile")
+          .get("last") as IDBRequest<number | undefined>,
+      )) ?? 0;
+    const after = retry?.upTo ?? 0;
     const first = (from: number) => {
       const free = inTurn();
       return firstQueued(
@@ -394,19 +410,12 @@ export async function openOutbox(userId: string, send: Send) {
     return (await first(last)) ?? first(0);
   };
 
-  // Only a hint for the next round: a device that cannot keep it still sends.
-  const sendingNow = async (id: number) => {
-    last = id;
-    const transaction = database.transaction("profile", "readwrite");
-    transaction.objectStore("profile").put(id, "last");
-    await committed(transaction);
-  };
-
   // One round: each write that waits for nothing, at most once, until one gets
   // no answer. The lock is shared by all tabs, so only one of them is sending.
   const drain = async () => {
     const tried = new Set<number>();
-    let failed = false;
+    // The newest write that was queued when a send that failed was started.
+    let failed = 0;
     while (!closed()) {
       const [head] = await all<Queued>("queue", 1);
       // Closed while reading: its signal has fired and will not fire again.
@@ -425,7 +434,10 @@ export async function openOutbox(userId: string, send: Send) {
       const next = await nextWrite(tried);
       if (closed()) return;
       if (!next) break;
-      await sendingNow(next.id).catch(() => undefined);
+      const queued = await result(
+        database.transaction("queue").objectStore("queue").getAllKeys(),
+      );
+      await startAfter(next.id);
       const since = await stamp();
       const answer = await attempt(next);
       // Fails if closed meanwhile: the write then stays for next time. So does
@@ -442,23 +454,16 @@ export async function openOutbox(userId: string, send: Send) {
         delay = FIRST_RETRY_MS;
         continue;
       }
-      failed = true;
-      // A device that cannot store one answer would store no other: the next
-      // round starts with this write again.
-      if (answer.outcome !== "retry") {
-        last = next.id - 1;
-        break;
-      }
+      failed = Number(queued.at(-1));
+      // Again, as the connection may have come back while it was out. A device
+      // that cannot store one answer would store no other: the next round
+      // starts with this write again.
+      await startAfter(answer.outcome === "retry" ? next.id : next.id - 1);
       // With no answer, the next would likely get none. A write the server
       // cannot take now is passed by.
-      if (answer.unanswered) break;
+      if (answer.outcome !== "retry" || answer.unanswered) break;
     }
-    if (!failed || closed()) return;
-    const queued = await result(
-      database.transaction("queue").objectStore("queue").getAllKeys(),
-    );
-    waiting = Number(queued.at(-1) ?? 0);
-    retryLater();
+    if (failed) retryLater(failed);
   };
 
   // `first` is done under the lock, after any send that is out has had its say.
@@ -470,7 +475,7 @@ export async function openOutbox(userId: string, send: Send) {
       });
     } catch {
       // IndexedDB failed. Once closed there is nothing left to do.
-      retryLater();
+      retryLater(0);
     }
   }
 
@@ -479,7 +484,8 @@ export async function openOutbox(userId: string, send: Send) {
 
   const online = () => {
     // Nothing got through without a connection: the oldest goes first again.
-    last = 0;
+    // A send that is out has its say after this.
+    void startAfter(0);
     delay = FIRST_RETRY_MS;
     void flush();
   };

@@ -245,3 +245,14 @@ test.each([0, 401, 429, 502, 503, 504])(
     expect(await box.unsent()).toHaveLength(2);
   },
 );
+
+// Or the outbox would go on to the next write, with no session for it either.
+test("a write with no session to send it says nothing came back", async () => {
+  const client = createSupabase();
+  const { signal } = new AbortController();
+  expect(await sender(client)(write, { userId: alice, signal })).toEqual({
+    outcome: "retry",
+    unanswered: true,
+  });
+  expect(server.calls).toEqual([]);
+});

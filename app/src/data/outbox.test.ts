@@ -953,3 +953,83 @@ test("a mock that never gets an answer keeps none back in short visits", async (
   await idle();
   expect(taken).toEqual(["two"]);
 });
+
+// Each send hangs until the test answers it.
+function held() {
+  const answer: ((a: Answer) => void)[] = [];
+  send.mockImplementation(
+    () =>
+      new Promise((resolve) => {
+        answer.push(resolve);
+      }),
+  );
+  return answer;
+}
+const noAnswer: Answer = { outcome: "retry", unanswered: true };
+
+test("the connection coming back during a silent send does not send it again first", async () => {
+  fakeTimers();
+  const answer = held();
+  const box = await outbox();
+  await box.add(aMock("a"));
+  await box.add(aMock("b"));
+  await until(() => sends() === 1);
+  network.dispatchEvent(new Event("online"));
+  await idle();
+  answer[0]?.(noAnswer);
+  await until(() => sends() === 2);
+  answer[1]?.({ outcome: "sent" });
+  await until(() => sends() === 3);
+  expect(mocksSent()).toEqual(["a", "b", "a"]);
+});
+
+test("a write added while a silent send is out does not wait for its retry", async () => {
+  fakeTimers();
+  send.mockImplementation((one) =>
+    one.args.p === "a"
+      ? new Promise<Answer>(() => undefined)
+      : Promise.resolve({ outcome: "sent" }),
+  );
+  const box = await outbox();
+  await box.add(aMock("a"));
+  await until(() => sends() === 1);
+  await box.add(aMock("b"));
+  await pass(SEND_TIMEOUT_MS);
+  expect(mocksSent()).toEqual(["a", "b"]);
+});
+
+test("a tab opened earlier starts with the writes after the silent one", async () => {
+  const other = vi.fn<Send>(() => Promise.resolve({ outcome: "sent" }));
+  send.mockImplementation(never);
+  const first = await outbox();
+  // Open before anything was sent, and behind the first for the lock.
+  await outbox(other);
+  await first.add(aMock("a"));
+  await until(() => sends() === 1);
+  await first.add(aMock("b"));
+  first.close();
+  await until(() => other.mock.calls.length === 2);
+  expect(other.mock.calls.map(([one]) => one.args.p)).toEqual(["b", "a"]);
+});
+
+test("the retry's time changes nothing under a send that is out", async () => {
+  fakeTimers();
+  const answer = held();
+  const box = await outbox();
+  await box.add(aMock("a"));
+  await until(() => sends() === 1);
+  answer[0]?.({ outcome: "retry" });
+  await idle();
+  await box.add(aMock("b"));
+  await until(() => sends() === 2);
+  await pass(FIRST_RETRY_MS);
+  answer[1]?.({ outcome: "sent" });
+  await until(() => sends() === 3);
+  answer[2]?.({ outcome: "retry" });
+  await idle();
+  // The retry after this one waits twice as long, though "b" got through.
+  await pass(FIRST_RETRY_MS);
+  expect(mocksSent()).toEqual(["a", "b", "a"]);
+  await pass(FIRST_RETRY_MS);
+  expect(mocksSent()).toEqual(["a", "b", "a", "a"]);
+});
