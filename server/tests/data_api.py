@@ -23,7 +23,7 @@ def _filters(params: dict[str, str]) -> tuple[list[sql.Composable], list[Any]]:
             wanted.append(sql.SQL("{} is null" if value == "is.null" else "{} is not null").format(name))
             continue
         operator, _, operand = value.partition(".")
-        compare = {"eq": "{}::text = %s", "neq": "{}::text <> %s", "lt": "{} < %s"}[operator]
+        compare = {"eq": "{} = %s", "neq": "{} <> %s", "lt": "{} < %s"}[operator]
         wanted.append(sql.SQL(compare).format(name))
         values.append(operand)
     return wanted, values

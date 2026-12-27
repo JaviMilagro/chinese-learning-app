@@ -13,7 +13,7 @@ from uuid import UUID
 
 from app.errors import ApiError, Code, ProviderError
 from app.services.caps import Feature, Reservation, give_back, next_day, reserve
-from app.services.elevenlabs import ElevenLabs
+from app.services.elevenlabs import ElevenLabs, NoAnswer, Token
 from app.services.levels import require_level
 from app.services.supabase import Supabase
 from app.settings import Settings
@@ -92,7 +92,7 @@ def start(
     topic_id: str | None,
     help_mode: str,
 ) -> Started:
-    """Reserves the seconds of one call, once for each session id, and answers how to connect to it."""
+    """Reserves the seconds of one call, for each token it gives, and answers how to connect to it."""
     require_level(db, user, level)
     content = _read(f"content/talk/hsk{level}.json")
     topic = next((each for each in content["topics"] if each["id"] == topic_id), None)
@@ -108,26 +108,13 @@ def start(
         }
 
     if row := _talk_of(db, session):
-        return _again(db, voice, user, row, level, topic_id, connection)
+        return _again(db, settings, voice, user, row, level, topic_id, connection)
     if voice is None:
         raise ProviderError
 
-    try:
-        reservation = _book(db, settings, user)
-    except ApiError as error:
-        # The same start sent twice at once: the other may have taken the last of the day and stored the talk.
-        if error.code is Code.CAP_REACHED and (row := _talk_of(db, session)):
-            return _again(db, voice, user, row, level, topic_id, connection)
-        raise
+    reservation = _book(db, settings, user)
     seconds = reservation.units
-
-    try:
-        token = voice.token()
-        answer = connection(token.token)
-    except Exception:
-        # No token leaves the server, so no call can use these seconds.
-        _give_back(db, reservation, seconds)
-        raise
+    token, answer = _token(db, voice, reservation, connection)
     try:
         stored = db.insert(
             TABLE,
@@ -151,7 +138,7 @@ def start(
     _give_back(db, reservation, seconds)
     row = _talk_of(db, session)
     assert row is not None
-    return _again(db, voice, user, row, level, topic_id, connection)
+    return _again(db, settings, voice, user, row, level, topic_id, connection)
 
 
 def _book(db: Supabase, settings: Settings, user: UUID) -> Reservation:
@@ -166,8 +153,22 @@ def _book(db: Supabase, settings: Settings, user: UUID) -> Reservation:
     return reserve(db, settings, user, Feature.TALK_SECONDS, min(settings.talk_call_seconds, left))
 
 
+def _token(
+    db: Supabase, voice: ElevenLabs, reservation: Reservation, connection: Callable[[str], dict[str, Any]]
+) -> tuple[Token, dict[str, Any]]:
+    """A token for the seconds reserved, and what the app connects with."""
+    try:
+        token = voice.token()
+        return token, connection(token.token)
+    except Exception:
+        # No token leaves the server, so no call can use these seconds.
+        _give_back(db, reservation, reservation.units)
+        raise
+
+
 def _again(
     db: Supabase,
+    settings: Settings,
     voice: ElevenLabs | None,
     user: UUID,
     row: dict[str, Any],
@@ -175,7 +176,7 @@ def _again(
     topic_id: str | None,
     connection: Callable[[str], dict[str, Any]],
 ) -> Started:
-    """A start sent again: a new token for the same seconds, as long as no call of the session has begun."""
+    """A start sent again: a new token, with its own seconds reserved, as long as no call of the session has begun."""
     if (
         row["user_id"] != str(user)
         or row["duration_seconds"] is not None
@@ -189,11 +190,26 @@ def _again(
         raise ProviderError
     if any(voice.conversation(each) for each in row["conversation_ids"]):
         raise ApiError(Code.CONFLICT)
-    token = voice.token()
-    answer = connection(token.token)
-    if not db.rpc("add_talk_conversation", p_session=row["id"], p_conversation=token.conversation_id):
+    reservation = _book(db, settings, user)
+    token, answer = _token(db, voice, reservation, connection)
+    try:
+        added = db.rpc(
+            "add_talk_conversation",
+            p_session=row["id"],
+            p_conversation=token.conversation_id,
+            p_seconds=reservation.units,
+            p_day=reservation.day.isoformat(),
+        )
+    except Exception:
+        # As with the first token: given back only when it is known not to be stored.
+        stored = _talk_of(db, UUID(row["id"]))
+        if stored is None or token.conversation_id not in stored["conversation_ids"]:
+            _give_back(db, reservation, reservation.units)
+        raise
+    if not added:
+        _give_back(db, reservation, reservation.units)
         raise ApiError(Code.CONFLICT)
-    return Started(answer, row["reserved_seconds"])
+    return Started(answer, reservation.units)
 
 
 def _give_back(db: Supabase, reservation: Reservation, seconds: int) -> None:
@@ -226,6 +242,10 @@ def finish(
     return kept
 
 
+def _old(row: dict[str, Any]) -> bool:
+    return datetime.now(UTC) - datetime.fromisoformat(row["started_at"]) >= TOO_LONG
+
+
 def _settle(
     db: Supabase,
     voice: ElevenLabs | None,
@@ -249,7 +269,7 @@ def _settle(
     unlisted = (conversation_id is not None and conversation_id not in lengths) or (
         not lengths and any(turn["speaker"] == "user" for turn in turns)
     )
-    if unlisted and datetime.now(UTC) - datetime.fromisoformat(row["started_at"]) < TOO_LONG:
+    if unlisted and not _old(row):
         raise ProviderError
     reserved = row["reserved_seconds"]
     # One never listed gives nothing back.
@@ -262,6 +282,7 @@ def _settle(
         id=f"eq.{row['id']}",
         duration_seconds="is.null",
         conversation_ids=f"eq.{json.dumps(ids)}",
+        call_seconds=f"eq.{json.dumps(noted)}",
     )
     if not claimed:
         return
@@ -292,8 +313,9 @@ def _delete_calls(db: Supabase, voice: ElevenLabs | None, row: dict[str, Any]) -
                     continue
                 if call:
                     note(each, call.metadata.call_duration_secs, False)
-            voice.delete(each)
-            note(each, None, True)
+            # One that is not there may only not be listed yet: its id is kept until the talk is a day old.
+            if voice.delete(each) or _old(row):
+                note(each, None, True)
     except Exception as exc:
         log.error("talk not deleted at the provider %s %s", row["id"], type(exc).__name__)
 
@@ -319,13 +341,18 @@ def delete_left_over(db: Supabase, voice: ElevenLabs | None, user: UUID, current
 
 def delete_all(db: Supabase, voice: ElevenLabs | None, user: UUID) -> None:
     """Before an account goes: deletes every copy ElevenLabs still has. Stops, and lets the account go, when it
-    does not answer; the agent's own retention then removes them.
+    does not answer; the agent's own retention then removes what is left.
     """
     if voice is None:
         return
     try:
         for row in db.select(TABLE, user_id=f"eq.{user}", conversation_ids="neq.[]"):
             for each in row["conversation_ids"]:
-                voice.delete(each)
+                try:
+                    voice.delete(each)
+                except NoAnswer:
+                    raise
+                except ProviderError:
+                    log.error("talk not deleted at the provider %s", row["id"])
     except Exception as exc:
         log.error("talks not deleted at the provider %s", type(exc).__name__)

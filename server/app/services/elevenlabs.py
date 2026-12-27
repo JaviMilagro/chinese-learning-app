@@ -18,6 +18,10 @@ from app.errors import ProviderError
 URL = "https://api.elevenlabs.io/v1/convai/"
 
 
+class NoAnswer(ProviderError):
+    """ElevenLabs did not answer at all, or not in time."""
+
+
 class Token(BaseModel):
     token: str
     conversation_id: str
@@ -49,14 +53,15 @@ class ElevenLabs:
         response = self._send("GET", _path(conversation_id), missing=True)
         return None if response.status_code == 404 else _read(Conversation, response)
 
-    def delete(self, conversation_id: str) -> None:
-        self._send("DELETE", _path(conversation_id), missing=True)
+    def delete(self, conversation_id: str) -> bool:
+        """False when there was no such call to delete."""
+        return self._send("DELETE", _path(conversation_id), missing=True).status_code != 404
 
     def _send(self, method: str, path: str, missing: bool = False, **kwargs: Any) -> httpx2.Response:
         try:
             response = self.client.request(method, path, **kwargs)
         except httpx2.TransportError:
-            raise ProviderError from None
+            raise NoAnswer from None
         if response.status_code != 200 and not (missing and response.status_code == 404):
             raise ProviderError
         return response
