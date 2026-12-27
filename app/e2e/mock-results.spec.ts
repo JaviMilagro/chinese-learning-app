@@ -93,10 +93,14 @@ test("a passed full mock shows the estimate and the open level", async ({
 
 test("a marking that fails can be asked for again", async ({ page }) => {
   await stored(page, marking);
+  await page.clock.install();
   await page.goto(ADDRESS);
-  await expect(
-    page.getByText("Writing could not be marked yet."),
-  ).toBeVisible();
+  const failed = page.getByText("Writing could not be marked yet.");
+  // The server says it twice, 5 s apart.
+  await expect(async () => {
+    await page.clock.runFor(5_000);
+    await expect(failed).toBeVisible({ timeout: 100 });
+  }).toPass();
   await expect(page.getByRole("button", { name: "Try again" })).toBeVisible();
   await page.screenshot({
     path: "test-results/mock-not-marked.png",

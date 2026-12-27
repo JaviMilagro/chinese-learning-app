@@ -392,23 +392,17 @@ for (const width of [390, 320]) {
     await expect(
       page.getByRole("img", { name: /^Draw the missing character/ }),
     ).toBeInViewport({ ratio: 1 });
-    // On a low screen it is said that the buttons are further down.
-    const cue = await page
-      .getByRole("img", { name: /^Draw the missing character/ })
-      .evaluate((box) => {
-        for (let at = box.parentElement; at; at = at.parentElement) {
-          const { content, top, height } = getComputedStyle(at, "::after");
-          const bottom =
-            at.getBoundingClientRect().top +
-            parseFloat(top) +
-            parseFloat(height);
-          if (content.includes("More")) return { content, bottom };
-        }
-        return { content: "none", bottom: 0 };
-      });
-    expect(cue.content).toBe(width === 320 ? '"More ↓"' : "none");
-    // And the words are on the screen, not below it with what they tell of.
-    if (width === 320) expect(cue.bottom).toBeLessThanOrEqual(568);
+    // On a low screen it is said that the buttons are further down, and no
+    // longer once there is nothing below.
+    const more = page.getByText("More ↓");
+    if (width === 320) {
+      await expect(more).toBeInViewport({ ratio: 1 });
+      await button(page, "Next").scrollIntoViewIfNeeded();
+      await page.mouse.wheel(0, 2000);
+      await expect(more).toBeHidden();
+      await page.mouse.wheel(0, -2000);
+      await expect(more).toBeInViewport();
+    } else await expect(more).toBeHidden();
     await write(page, "学");
     await expect(button(page, /^Question 6, .*answered$/)).toBeVisible();
     await snap("character");
