@@ -6,6 +6,7 @@ import { useCardLevels, useRouting } from "../../data/missed";
 import type { QuizFile, TestItem } from "../../lib/content-types";
 import { passRule, plural } from "../../lib/format";
 import { byId } from "../../lib/levels";
+import { imageUrl } from "../../lib/media";
 import { passMark, scoreTone, toneVariables } from "../../lib/theme";
 import { Button } from "../../ui/Button";
 import { Disclosure } from "../../ui/Disclosure";
@@ -14,6 +15,7 @@ import { SaveAll, Unavailable } from "../../ui/Missed";
 import { RouteButton } from "../../ui/RouteButton";
 import { ScreenHeader } from "../../ui/ScreenHeader";
 import { retestAddress } from "./addresses";
+import { useWithMocks } from "./mockQuestions";
 import { headwordOf, underHeadword } from "../../lib/headword";
 import { skillLabel, skillsIn } from "./picks";
 import { RETEST_AT_ONCE, waiting } from "./retest";
@@ -55,8 +57,7 @@ function BySkill({
   missed: readonly TestItem[];
 }) {
   return (
-    // Of the Dock's list, so that its button is kept above the docked ones.
-    <div className={styles.list}>
+    <div className={styles.bySkill}>
       <Disclosure label="By skill">
         <ul className={styles.skills}>
           {skillsIn(asked).map((skill) => {
@@ -114,11 +115,25 @@ function Missed({
       <ul className={styles.list}>
         {missed.map((item) => {
           const { word, pinyin } = headwordOf(item);
+          // A picture that is the right answer names the question.
+          const picture = item.options.find(
+            (option) => option.key === item.answer.correctKey,
+          );
           return (
             <li key={item.itemId} className={styles.item}>
               <p>
-                <strong lang="zh-CN">{word}</strong>{" "}
-                <span className={styles.pinyin}>{pinyin}</span>{" "}
+                {picture?.image ? (
+                  <img
+                    className={styles.picture}
+                    src={imageUrl(picture.image)}
+                    alt={picture.alt ?? "Picture"}
+                  />
+                ) : (
+                  <>
+                    <strong lang="zh-CN">{word}</strong>{" "}
+                    <span className={styles.pinyin}>{pinyin}</span>
+                  </>
+                )}{" "}
                 {item.skill && (
                   <span className={styles.tag}>
                     · {skillLabel(item.skill, level)}
@@ -131,7 +146,7 @@ function Missed({
               <RouteButton
                 dest={item.review.destination}
                 sent={sent(item)}
-                what={word || pinyin}
+                what={word || pinyin || (picture?.alt ?? "Picture")}
                 onSend={() => void send([item])}
               />
             </li>
@@ -180,10 +195,12 @@ export function Results({
   const navigate = useNavigate();
   const retests = useRetest();
   useCardLevels(level);
-  const again = waiting(
-    (retests ?? []).filter((retest) => retest.level === level),
+  const atLevel = (retests ?? []).filter((retest) => retest.level === level);
+  const listed = useWithMocks(
     quiz,
+    atLevel.map((retest) => retest.itemId),
   );
+  const again = typeof listed === "object" ? waiting(atLevel, listed.file) : [];
   const { exam, label } = byId(level);
   const score = percent(correct, total);
   const mark = passMark(score, exam);

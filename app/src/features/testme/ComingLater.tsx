@@ -8,7 +8,7 @@ const Note = ({ text }: { text: string }) => (
   </section>
 );
 
-// The Mock tab, until its feature brings it.
+// For a screen whose feature is still to come.
 export const ComingLater = () => <Note text={COMING_LATER} />;
 
 // The Speaking tab, until then.

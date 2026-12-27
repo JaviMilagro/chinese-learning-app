@@ -96,6 +96,14 @@ ul.skills {
   composes: list from "../../ui/Dock.module.css";
 }
 
+.bySkill {
+  composes: list from "../../ui/shared.module.css";
+}
+
+div.bySkill {
+  gap: 8px;
+}
+
 .skills li {
   display: flex;
   flex-wrap: wrap;
@@ -159,4 +167,12 @@ ul.skills {
 .tag {
   font-size: 11.5px;
   color: var(--secondary-text);
+}
+
+.picture {
+  display: inline-block;
+  width: 72px;
+  max-width: 100%;
+  border-radius: var(--radius-small);
+  vertical-align: middle;
 }

@@ -1,9 +1,11 @@
 // One question, then its explanation (docs/test-me.md §5.2, §5.6).
 
-import { useEffect, useRef, useState } from "react";
+import { Fragment, useEffect, useRef, useState } from "react";
 import { useRouting } from "../../data/missed";
 import type { MockStimulus, TestItem } from "../../lib/content-types";
-import { audioUrl } from "../../lib/audio";
+import { audioUrl, recordingsOf } from "../../lib/audio";
+import { imageUrl } from "../../lib/media";
+import { pinyinByRecording } from "../../lib/pinyin";
 import { answerTone, toneVariables } from "../../lib/theme";
 import { AudioButton } from "../../ui/AudioButton";
 import { Button } from "../../ui/Button";
@@ -17,6 +19,11 @@ import { isRight, type Answer } from "./quizRound";
 import styles from "./quiz.module.css";
 
 const INSTRUCTIONS: Partial<Record<TestItem["type"], string>> = {
+  listen_pic_choice: "Listen, then pick the picture",
+  listen_pic_match: "Listen, then pick the picture",
+  read_pic_match: "Pick the picture that fits",
+  read_reply_match: "Pick the reply",
+  read_word_bank: "Pick the word that fits",
   read_word_meaning: "What does it mean?",
   read_meaning_word: "Pick the word",
   read_word_pinyin: "How is it read?",
@@ -51,7 +58,13 @@ function Options({
             key={key}
             letter={key}
             // A word, else a reading, else a meaning (docs/test-me.md §5.6).
-            text={word ?? pinyin ?? meaning ?? ""}
+            // A picture is said by what it shows.
+            text={
+              option.image
+                ? (option.alt ?? "Picture")
+                : (word ?? pinyin ?? meaning ?? "")
+            }
+            {...(option.image ? { image: imageUrl(option.image) } : {})}
             chinese={word !== null}
             pinyin={
               word !== null && (item.showPinyin === "all" || answered)
@@ -148,7 +161,9 @@ export function Question({
     if (answered && checked.current) onward.current?.focus();
   }, [answered]);
   const audio = stimulus?.audio;
-  const clip = audio?.path ? audioUrl(audio.path) : null;
+  // A quiz question has one recording. A mock's may have the spoken question
+  // after it.
+  const heard = recordingsOf(audio, item.audio);
   const passage = stimulus?.passage;
   const { prompt, showPinyin, type } = item;
   const pinyin = showPinyin === "all" || answered;
@@ -158,17 +173,21 @@ export function Question({
   const target =
     type === "write_char_pinyin" ? item.answer.targetChar : undefined;
   const reading = item.review.transcriptPinyin;
+  const spelt = pinyinByRecording(reading, heard.length);
   return (
     <>
       <section className={styles.card}>
         <h1 ref={heading} tabIndex={-1} className={styles.instruction}>
           {INSTRUCTIONS[type] ?? "Answer"}
         </h1>
-        {clip && (
-          <div className={styles.audio}>
-            <AudioButton src={clip} label="the recording" />
-            <AudioButton src={clip} label="the recording" slow />
-          </div>
+        {heard.map(
+          ({ path, label }) =>
+            path && (
+              <div key={label} className={styles.audio}>
+                <AudioButton src={audioUrl(path)} label={label} />
+                <AudioButton src={audioUrl(path)} label={label} slow />
+              </div>
+            ),
         )}
         {passage && (
           <Sentence
@@ -197,8 +216,13 @@ export function Question({
         {/* What was said, and how a sentence without pinyin is read. */}
         {answered && (audio || (showPinyin !== "all" && reading)) && (
           <div className={styles.reveal}>
-            {audio && <p lang="zh-CN">{audio.script}</p>}
-            {reading && <p lang="zh-Latn">{reading}</p>}
+            {heard.map(({ script, label }, i) => (
+              <Fragment key={label}>
+                <p lang="zh-CN">{script}</p>
+                {spelt[i] && <p lang="zh-Latn">{spelt[i]}</p>}
+              </Fragment>
+            ))}
+            {heard.length === 0 && reading && <p lang="zh-Latn">{reading}</p>}
           </div>
         )}
       </section>

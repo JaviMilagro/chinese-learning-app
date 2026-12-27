@@ -249,10 +249,12 @@ def _audio(check: Checker, audio: Any, lv: int, length: str) -> None:
 
 def _says_it(check: Checker, path: str | None, script: str) -> None:
     """男： and 女： say who speaks and are not spoken (问： is). The manifest writes a clip of
-    two voices as "first / second, 8 s"."""
+    two voices as "first / second, 8 s", or, for a clip of two readers, as the script with its
+    marks."""
     lines = " / ".join(filter(None, WHO.split(script)))
     recorded = check.recorded.get(path or "", set())
-    if not any(re.sub(r", [0-9]+ s$", "", text) == lines for text in recorded):
+    marked = len(check.readers.get(path or "") or []) == 2 and script in recorded
+    if not marked and not any(re.sub(r", [0-9]+ s$", "", text) == lines for text in recorded):
         check.says("audio", path, WHO.sub("", script))
 
 

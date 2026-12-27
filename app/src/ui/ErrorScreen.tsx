@@ -23,7 +23,9 @@ function Crashed({ onLeave }: { onLeave: () => void }) {
     if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey)
       return;
     event.preventDefault();
-    history.pushState(null, "", "/");
+    // Already there, an added entry would make the next Back seem to do nothing.
+    if (location.pathname === "/") history.replaceState(null, "", "/");
+    else history.pushState(null, "", "/");
     onLeave();
   };
   return (
