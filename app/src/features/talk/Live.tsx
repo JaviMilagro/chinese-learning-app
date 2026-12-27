@@ -12,6 +12,7 @@ import {
 import { Navigate, useSearchParams } from "react-router";
 import { useProfile, useTalkHelp, useTalkPinyin } from "../../data/functions";
 import { CONTENT_MAX_LEVEL } from "../../lib/config";
+import { duration } from "../../lib/format";
 import { MIC_SAID, type MicTrouble } from "../../lib/microphone";
 import { byId } from "../../lib/levels";
 import { Button } from "../../ui/Button";
@@ -26,19 +27,30 @@ import { useLoaded } from "../../ui/WhenRead";
 import { englishHelp } from "./englishHelp";
 import { Feedback } from "./Feedback";
 import { Help } from "./Help";
+import { opensAgain } from "./opens";
+import { Starters } from "./Starters";
 import styles from "./live.module.css";
 import { forgetTap, wasTapped } from "./tap";
-import { openerOf, topicsOf, type Line } from "./topics";
+import {
+  openerOf,
+  startersOf,
+  topicsOf,
+  type Line,
+  type Starter,
+} from "./topics";
 import { usePinyin } from "./usePinyin";
+import { useNoNetwork } from "./useNoNetwork";
+import { useElapsed } from "./useElapsed";
+import { useStarters } from "./useStarters";
 import { useTalk, type Phase, type TalkStart } from "./useTalk";
 
 // What the line under the orb says once it is not a matter of who speaks.
 const SAYS: Record<Exclude<Phase, "live" | "ended" | "lost">, string> = {
   ...MIC_SAID,
+  asking: "Allow the microphone to start",
   connecting: "Connecting…",
   full: "No more talks can be started today.",
-  failed:
-    "Talk To Me could not start. Check your connection and the microphone, then try again.",
+  failed: "Talk To Me could not start. Check your connection, then try again.",
 };
 
 const isMic = (phase: Phase): phase is MicTrouble => phase in MIC_SAID;
@@ -63,15 +75,24 @@ function Talk({
   onLeave,
   onAgain,
   title,
+  subline,
+  topical,
   content,
+  starters,
   withPinyin,
   ...start
 }: TalkStart & {
   // Whether pinyin shows until the learner picks.
   withPinyin: boolean;
   title: string;
+  // Above the title, before the running time, and its language.
+  subline: { text: string; lang: string };
+  // Whether the title names a topic.
+  topical: boolean;
   // The lines whose pinyin the content has.
   content: readonly Line[];
+  // None in a talk about a topic.
+  starters: readonly Starter[];
   onLeave: () => void;
   onAgain: () => void;
 }) {
@@ -81,15 +102,25 @@ function Talk({
     speaking,
     muted,
     session,
+    ending,
     end,
     feedback,
     toggleMute,
     help,
     toggleHelp,
+    heard,
+    picked: taken,
+    unsent,
+    pickStarter,
   } = useTalk(start);
   const [kept, keep] = useTalkPinyin();
   // Picked in this talk, and so held even where the device refuses to keep it.
   const [picked, setPicked] = useState<"on" | "off">();
+  // Where the starters' order stands.
+  const [at, setAt] = useState(0);
+  const nextStarter = useCallback(() => {
+    setAt((now) => now + 1);
+  }, []);
   const shown = (picked ?? kept ?? (withPinyin ? "on" : "off")) === "on";
   const pinyin = usePinyin(session, turns, shown, content);
   // A file of the app could not be fetched: the app offers Reload, and asking
@@ -100,6 +131,20 @@ function Talk({
   const offersHelp = start.englishHelp !== "none";
   // The newest turn in view. Only the list moves: the page stays put.
   const list = useRef<HTMLOListElement>(null);
+  const elapsed = useElapsed(phase === "live");
+  const offered = useStarters({
+    waiting:
+      phase === "live" &&
+      !speaking &&
+      !muted &&
+      turns.at(-1)?.speaker === "agent",
+    begun: taken > 0 || turns.some(({ speaker }) => speaker === "user"),
+    heard,
+    picked: taken,
+    line: turns.at(-1)?.id ?? 0,
+  });
+  // Out of the way while the help drawer is open: both want the same room.
+  const offering = offered && starters.length > 0 && !help.open;
   // Whether the learner stands at the end of the list, and not further back.
   const atEnd = useRef(true);
   // Where it stood when last looked at.
@@ -118,11 +163,14 @@ function Talk({
     const last = turns.at(-1)?.id ?? 0;
     if (last > newest.current || atEnd.current) follow();
     newest.current = Math.max(newest.current, last);
-  }, [turns, shown, pinyin.answers, help, follow]);
+  }, [turns, shown, pinyin.answers, help, offering, follow]);
   // Muted is said over who speaks: it is what the learner can change.
   const listening = speaking ? "小雅 is speaking" : "Listening to you";
   const who = muted ? "Muted" : listening;
   const tone = speaking ? "agent" : muted ? "muted" : "user";
+  // Whether a talk is under way, or about to be.
+  const starting = phase === "asking" || phase === "connecting";
+  const running = starting || phase === "live";
   if (phase === "ended" || phase === "lost")
     return (
       <Feedback
@@ -134,26 +182,34 @@ function Talk({
       />
     );
   return (
-    <div className={styles.screen}>
+    <div
+      className={`${String(styles.screen)} ${topical ? String(styles.topical) : ""}`}
+    >
       <ScreenHeader
-        label="Talk To Me · Live"
-        labelLang="en"
+        label={
+          phase === "live"
+            ? `${subline.text} · ${duration(elapsed)}`
+            : subline.text
+        }
+        labelLang={subline.lang}
         title={title}
         backLabel="Back to Talk To Me"
         onBack={onLeave}
         trailing={
-          <button
-            type="button"
-            className={styles.toggle}
-            aria-pressed={shown}
-            onClick={() => {
-              const next = shown ? "off" : "on";
-              setPicked(next);
-              keep(next).catch(() => undefined);
-            }}
-          >
-            Pinyin
-          </button>
+          running && (
+            <button
+              type="button"
+              className={styles.toggle}
+              aria-pressed={shown}
+              onClick={() => {
+                const next = shown ? "off" : "on";
+                setPicked(next);
+                keep(next).catch(() => undefined);
+              }}
+            >
+              Pinyin
+            </button>
+          )
         }
       />
       <div className={styles.orb}>
@@ -162,15 +218,25 @@ function Talk({
           mode={
             phase === "live"
               ? tone
-              : phase === "connecting"
+              : starting
                 ? "thinking"
                 : isMic(phase)
                   ? "sleeping"
                   : "idle"
           }
         />
-        <p role="status" className={styles.status}>
-          {phase === "live" ? who : SAYS[phase]}
+        <p className={styles.status}>
+          <span role="status">
+            {phase === "live"
+              ? who
+              : phase === "full"
+                ? `${SAYS.full} ${opensAgain()}`
+                : SAYS[phase]}
+          </span>
+          {/* Read once: it is apart from who speaks, which changes. */}
+          <span aria-live="polite">
+            {phase === "live" && ending && " · ends soon"}
+          </span>
         </p>
         {isMic(phase) && (
           <p className={styles.privacy}>No microphone audio is stored.</p>
@@ -189,6 +255,8 @@ function Talk({
           }}
           role="log"
           aria-label="Live conversation"
+          // Where the focus goes from a starter that has been taken.
+          tabIndex={-1}
           className={styles.turns}
         >
           {turns.map((turn) => (
@@ -227,14 +295,32 @@ function Talk({
           ))}
         </ol>
         {offersHelp && help.open && <Help id={helpId} found={help.found} />}
+        {offering && (
+          <Starters
+            starters={starters}
+            at={at}
+            onNext={nextStarter}
+            withPinyin={shown}
+            onPick={(question) => {
+              if (!pickStarter(question)) return;
+              nextStarter();
+              list.current?.focus();
+            }}
+          />
+        )}
       </div>
+      {unsent && (
+        <p role="alert" className={styles.privacy}>
+          The question did not reach 小雅. Tap it to try again.
+        </p>
+      )}
       {help.unanswered && (
         <p role="alert" className={styles.privacy}>
           小雅 did not answer. Tap “I'm stuck” to try again.
         </p>
       )}
       <div className={styles.controls}>
-        {phase === "live" || phase === "connecting" ? (
+        {running ? (
           <>
             <Button
               variant="neutral"
@@ -301,6 +387,7 @@ function Call() {
   const [kept] = useTalkHelp();
   const [params] = useSearchParams();
   const leave = useLeave("/talk");
+  const { notice, reached, place, remember } = useNoNetwork();
   const [attempt, setAttempt] = useState(0);
   // As they stood when the talk was asked for: a change does not restart it.
   const [start, setStart] = useState<TalkStart>();
@@ -319,9 +406,21 @@ function Call() {
       [level],
     ),
   );
+  const starters = useLoaded(
+    useCallback(
+      () => (level ? startersOf(level) : Promise.resolve(undefined)),
+      [level],
+    ),
+  );
   const [content, setContent] = useState<readonly Line[]>();
   // The kept English help is read with the profile, which gives the level.
-  if (!start && level && topics !== undefined && opener !== undefined) {
+  if (
+    !start &&
+    level &&
+    topics !== undefined &&
+    opener !== undefined &&
+    starters !== undefined
+  ) {
     const asked = params.get("topic");
     // A topic that is not the level's is a free chat (talk-to-me.md §4.1). With
     // no list to look in, the server is the one to say.
@@ -344,26 +443,42 @@ function Call() {
       : topics?.find(({ id }) => id === start?.topicId);
   return (
     <SectionBackground section="talk">
-      {start && content ? (
-        <Talk
-          key={attempt}
-          {...start}
-          content={content}
-          // Up to HSK 4, by the learner's own level (talk-to-me.md §5.1).
-          withPinyin={(profile?.hskLevel ?? 1) <= 4}
-          title={
-            topic
-              ? `${topic.title} · ${topic.hanzi}`
-              : `小雅 · ${byId(start.level).label}`
-          }
-          onLeave={leave}
-          onAgain={() => {
-            setAttempt(attempt + 1);
-          }}
-        />
-      ) : (
-        <Loading />
-      )}
+      {/* No box of its own: it is asked for the buttons in it. */}
+      <div ref={place} className={styles.whole} onClickCapture={remember}>
+        {start && content ? (
+          <Talk
+            key={attempt}
+            {...start}
+            content={content}
+            starters={
+              start.topicId === null && starters !== "failed"
+                ? (starters ?? [])
+                : []
+            }
+            // Up to HSK 4, by the learner's own level (talk-to-me.md §5.1).
+            withPinyin={(profile?.hskLevel ?? 1) <= 4}
+            title={
+              topic
+                ? `${topic.title} · ${topic.hanzi}`
+                : `小雅 · ${byId(start.level).label}`
+            }
+            // A topic's pinyin and level would give the header a second row.
+            subline={
+              topic
+                ? { text: "Talk To Me", lang: "en" }
+                : { text: "Xiǎoyǎ", lang: "zh-Latn" }
+            }
+            topical={Boolean(topic)}
+            onLeave={leave}
+            onAgain={() => {
+              if (reached()) setAttempt(attempt + 1);
+            }}
+          />
+        ) : (
+          <Loading />
+        )}
+      </div>
+      {notice}
     </SectionBackground>
   );
 }

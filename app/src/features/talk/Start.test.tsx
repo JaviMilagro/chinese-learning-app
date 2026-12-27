@@ -276,3 +276,41 @@ test("a tap on Start or on a topic is what a talk begins with", async () => {
   fireEvent.click(links[0] as HTMLElement);
   expect(wasTapped()).toBe(true);
 });
+
+test("with no network a tap starts nothing, and says why until it is back", async () => {
+  const where = await open();
+  const off = vi.spyOn(navigator, "onLine", "get").mockReturnValue(false);
+  const said = () =>
+    screen.queryByText("Voice chat needs an internet connection.");
+  click("Start talking");
+  await act(async () => {});
+  expect(where()).toBe("/talk");
+  expect(said()).not.toBeNull();
+  expect(wasTapped()).toBe(false);
+  off.mockReturnValue(true);
+  act(() => {
+    window.dispatchEvent(new Event("online"));
+  });
+  expect(said()).toBeNull();
+  const starting = screen.getByRole("button", { name: "Start talking" });
+  expect(document.activeElement).toBe(starting);
+  off.mockReturnValue(false);
+  click("Give me a topic");
+  const sheet = within(screen.getByRole("dialog", { name: "Pick a topic" }));
+  const [topic] = await sheet.findAllByRole("link");
+  fireEvent.click(topic as HTMLElement);
+  await act(async () => {});
+  expect(where()).toBe("/talk");
+  expect(wasTapped()).toBe(false);
+  expect(screen.queryByRole("dialog")).toBeNull();
+  expect(said()).not.toBeNull();
+  // The topic tapped is gone with its sheet: the button that opened it has it.
+  off.mockReturnValue(true);
+  act(() => {
+    window.dispatchEvent(new Event("online"));
+  });
+  expect(document.activeElement).toBe(
+    screen.getByRole("button", { name: "Give me a topic" }),
+  );
+  off.mockRestore();
+});

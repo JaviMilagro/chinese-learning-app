@@ -8,7 +8,7 @@ import {
   type Page,
   type Route,
 } from "@playwright/test";
-import { existsSync, statSync } from "node:fs";
+import { existsSync, readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
 import { builtApp } from "./built";
 import { fits } from "./fits";
@@ -63,6 +63,8 @@ const sdk = (turns: number, tip?: Tip) => `export const Conversation = {
       setMicMuted() {},
       isOpen() { return true; },
       sendUserMessage(text) {
+        if (text.startsWith("starter_picked: "))
+          options.onMessage({ role: "agent", message: text.slice("starter_picked: ".length) });
         const more = window.longHelp ? "Say it in this order. ".repeat(12) : "";
         if (text === "user_requested_help") options.clientTools.emit_help_suggestions({
           lastLineEn: "The weather is nice today. What are you going to do?" + more,
@@ -486,6 +488,149 @@ test("where even the least does not fit, the help keeps some room", async ({
   expect((await help.boundingBox())?.height).toBeGreaterThan(100);
   await button(page, "End").scrollIntoViewIfNeeded();
   await expect(button(page, "End")).toBeInViewport({ ratio: 1 });
+});
+
+for (const large of [false, true])
+  test(`a starter fits and is asked (double text: ${String(large)})`, async ({
+    page,
+    context,
+  }) => {
+    await page.setViewportSize({ width: 320, height: 640 });
+    // 小雅 has asked and the learner has not spoken yet.
+    await standIns(context, 1);
+    await start(page);
+    const starter = page.getByRole("button", { name: /^Talk about:/ });
+    // Typed out, its English stands under it.
+    await expect(starter).toContainText("Tell me about a good friend.");
+    if (large) await doubleText(page);
+    await fits(page);
+    if (!large) await expect(button(page, "End")).toBeInViewport({ ratio: 1 });
+    // With the text doubled its place scrolls inside, down to its last line.
+    const last = starter.getByText("Tell me about a good friend.");
+    await last.scrollIntoViewIfNeeded();
+    await expect(last).toBeInViewport({ ratio: 1 });
+    if (!large) await expect(starter).toBeInViewport({ ratio: 1 });
+    await starter.click();
+    await expect(page.getByRole("listitem")).toHaveCount(2);
+    await expect(starter).toHaveCount(0);
+  });
+
+for (const [width, height, large] of [
+  [390, 844, false],
+  [320, 568, false],
+  [390, 844, true],
+  [375, 667, true],
+] as const)
+  test(`nothing moves as the starters change at ${String(width)}x${String(height)} (double text: ${String(large)})`, async ({
+    page,
+    context,
+  }) => {
+    await page.setViewportSize({ width, height });
+    await page.clock.install();
+    await standIns(context, 7);
+    await start(page);
+    await expect(page.getByRole("status")).toHaveText("Listening to you");
+    await page.clock.runFor(10_000);
+    const starter = page.getByRole("button", { name: /^Talk about:/ });
+    await expect(starter).toBeVisible();
+    if (large) {
+      await doubleText(page);
+      // The list is followed again, as after anything that changes what fits.
+      await button(page, "Pinyin").click();
+      await button(page, "Pinyin").click();
+    }
+    // Where the things around the starter stand, on the page.
+    const stands = () =>
+      page.evaluate(() => {
+        const list = document.querySelector("ol");
+        const end = [...document.querySelectorAll("button")].find(
+          (button) => button.textContent === "End",
+        );
+        const newest = list?.querySelector("li:last-child");
+        if (!list || !end || !newest) throw new Error("no talk on the screen");
+        return {
+          end: Math.round(end.getBoundingClientRect().top + window.scrollY),
+          list: list.clientHeight,
+          // How much of the newest line lies under the list's edge.
+          hidden: Math.max(
+            0,
+            Math.round(
+              newest.getBoundingClientRect().bottom -
+                list.getBoundingClientRect().bottom,
+            ),
+          ),
+        };
+      });
+    await expect.poll(async () => (await stands()).hidden).toBe(0);
+    const first = await stands();
+    const seen = new Set<string>();
+    // Through every starter of the level, typing and whole.
+    for (let step = 0; step < 90 && seen.size < 7; step++) {
+      await page.clock.runFor(700);
+      seen.add((await starter.getAttribute("aria-label")) ?? "");
+      expect(await stands()).toEqual(first);
+    }
+    expect(seen.size).toBe(7);
+    if (!large) await expect(button(page, "End")).toBeInViewport({ ratio: 1 });
+  });
+
+for (const width of [390, 375, 320])
+  test(`a topic's title keeps its Chinese whole, in two lines, at ${String(width)}px`, async ({
+    page,
+    context,
+  }) => {
+    const titles = [1, 2, 3].flatMap((level) =>
+      (
+        JSON.parse(
+          readFileSync(
+            `../data/content/talk/hsk${String(level)}.json`,
+            "utf-8",
+          ),
+        ) as { topics: { title: string; hanzi: string }[] }
+      ).topics.map(({ title, hanzi }) => [title, hanzi] as const),
+    );
+    await page.setViewportSize({ width, height: 844 });
+    await standIns(context, 1);
+    await page.goto("/talk");
+    await button(page, "Give me a topic").click();
+    // A sheet just opened takes no press yet.
+    await settle(page);
+    await page.getByRole("dialog").getByRole("link").first().click();
+    await expect(page.getByRole("status")).toHaveText("Listening to you");
+    // Every topic's title in its place in turn.
+    const worst = await page.getByRole("heading").evaluate((heading, all) => {
+      const line = parseFloat(getComputedStyle(heading).lineHeight);
+      return all.map(([title, hanzi]) => {
+        heading.textContent = `${title} · ${hanzi}`;
+        const chinese = document.createRange();
+        const words = heading.firstChild;
+        if (!words) throw new Error("no title");
+        chinese.setStart(words, title.length + 3);
+        chinese.setEnd(words, title.length + 3 + hanzi.length);
+        return {
+          title,
+          broken: chinese.getClientRects().length > 1,
+          lines: Math.round(heading.clientHeight / line),
+        };
+      });
+    }, titles);
+    expect(worst.filter((each) => each.broken || each.lines > 2)).toEqual([]);
+    await fits(page);
+  });
+
+test("the two halves of the help read as two", async ({ page, context }) => {
+  await standIns(context);
+  await start(page);
+  await button(page, "I'm stuck").click();
+  const help = page.getByRole("region", { name: "English help" });
+  const looks = (text: string) =>
+    help.getByText(text).evaluate((label) => {
+      const { fontSize, color, marginTop } = getComputedStyle(label);
+      return { fontSize, color, marginTop };
+    });
+  const said = await looks("小雅 just said");
+  const could = await looks("You could say:");
+  expect(could).toEqual({ ...said, marginTop: "10px" });
 });
 
 for (const large of [false, true])

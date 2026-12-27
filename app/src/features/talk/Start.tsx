@@ -23,12 +23,20 @@ import { finishKept } from "./finish";
 import styles from "./start.module.css";
 import { forgetTap, tapTalk } from "./tap";
 import { topicsOf } from "./topics";
+import { useNoNetwork } from "./useNoNetwork";
 
 // The call's address; without a topic the talk is free.
 const call = (topic?: string) =>
   topic ? `/talk/live?topic=${encodeURIComponent(topic)}` : "/talk/live";
 
-function Topics({ level }: { level: number }) {
+function Topics({
+  level,
+  reached,
+}: {
+  level: number;
+  // Asked at each tap: false keeps the learner here.
+  reached: () => boolean;
+}) {
   const topics = useLoaded(useCallback(() => topicsOf(level), [level]));
   return (
     <>
@@ -40,7 +48,14 @@ function Topics({ level }: { level: number }) {
           <ul className={styles.topics}>
             {read.map(({ id, title, hanzi, pinyin, scene }) => (
               <li key={id}>
-                <Link to={call(id)} className={styles.topic} onClick={tapTalk}>
+                <Link
+                  to={call(id)}
+                  className={styles.topic}
+                  onClick={(event) => {
+                    if (reached()) tapTalk();
+                    else event.preventDefault();
+                  }}
+                >
                   <span className={styles.title}>{title}</span>{" "}
                   <span lang="zh-CN" className={styles.hanzi}>
                     {hanzi}
@@ -192,6 +207,7 @@ export function Start() {
   const close = () => {
     setSheet(undefined);
   };
+  const { notice, reached, place, remember } = useNoNetwork();
   const signedIn = profile !== undefined;
   useEffect(() => {
     // Each visit here asks for a tap anew.
@@ -247,19 +263,31 @@ export function Start() {
           in Mandarin
         </p>
       </div>
-      <Ways
-        level={level}
-        onTalk={() => {
-          tapTalk();
-          void navigate(call());
-        }}
-        onTopics={() => {
-          setSheet("topics");
-        }}
-      />
+      {notice}
+      {/* No box of its own: it is asked for the buttons in it. */}
+      <div ref={place} className={styles.ways} onClickCapture={remember}>
+        <Ways
+          level={level}
+          onTalk={() => {
+            if (!reached()) return;
+            tapTalk();
+            void navigate(call());
+          }}
+          onTopics={() => {
+            setSheet("topics");
+          }}
+        />
+      </div>
       {level && sheet === "topics" && (
         <Sheet title="Pick a topic" onClose={close}>
-          <Topics level={level} />
+          <Topics
+            level={level}
+            reached={() => {
+              if (reached()) return true;
+              close();
+              return false;
+            }}
+          />
         </Sheet>
       )}
       {level && sheet === "settings" && (

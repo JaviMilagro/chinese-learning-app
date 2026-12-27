@@ -2,6 +2,7 @@ import { useEffect, useRef } from "react";
 import type { OrbMode } from "../lib/theme";
 import styles from "./NeuralOrb.module.css";
 import { orbOn } from "./orbDrawing";
+import { reducedMotion } from "./reducedMotion";
 
 // About thirty frames a second are drawn, whatever the screen's rate: this
 // long, in ms, a little under a thirtieth of a second, lies between two.
@@ -10,7 +11,6 @@ const FRAME = 31;
 // by no more than this much at once.
 const TICK = 1000 / 60;
 const LONGEST = 100;
-const STILL = "(prefers-reduced-motion: reduce)";
 
 // The voice orb of Talk To Me and HSK Speaking. `size` is the picture's width in
 // px, the width of the drawing's circle inside its white ring; the ring comes on
@@ -34,7 +34,7 @@ export function NeuralOrb({ size, mode }: { size: number; mode: OrbMode }) {
     element.width = element.height = size * sharp;
     ctx.setTransform(sharp, 0, 0, sharp, 0, 0);
     const draw = orbOn(ctx, size);
-    const still = window.matchMedia(STILL);
+    const still = reducedMotion();
     let waiting = 0;
     let last: number | undefined;
     let seen = true;
