@@ -3,15 +3,15 @@
 
 import { Link } from "react-router";
 import { useProfile } from "./data/functions";
-import { useKnownSections } from "./data/open";
+import { useKnownSections, useNoAnswer } from "./data/open";
 import { Refused } from "./features/account";
 import styles from "./Home.module.css";
 import { HomeTiles, type Built } from "./HomeTiles";
 import { useScreenHeading } from "./ui/focus";
 
 // The sections that have their screens. Talk To Me also needs the server: it
-// is closed where that is known not to have it, and until then its screen says
-// what is missing.
+// is closed where that has said it does not have it. With no answer from it,
+// the screen of Talk To Me says what is missing.
 const BUILT: Built = {
   vocabulary: "/vocabulary",
   writing: "/writing",
@@ -33,7 +33,9 @@ function ProfileLink() {
 export function Home() {
   const name = useProfile()?.name;
   const heading = useScreenHeading("Home");
-  const talk = useKnownSections()?.includes("talk") ?? true;
+  const sections = useKnownSections();
+  const noAnswer = useNoAnswer();
+  const talk = noAnswer || (sections?.includes("talk") ?? true);
   return (
     <div className={styles.screen}>
       <header className={styles.header}>
