@@ -20,6 +20,7 @@
    - Offered in two lengths:
      - **Full Mock:** exact official sections, parts, item counts, and section timers (§2.1).
      - **Mini Mock (~¼ length):** at HSK 1–6 (HSK 7–9 has none), includes **every real part and question type** for the chosen level at roughly one-quarter of the items and proportional section times (§2.2).
+   - A level has several papers of a length. The next one is the one the learner has sat least, the lowest number first, so that a retake is not the same paper.
    - Strict exam discipline: auto-played locked audio (`×2` at HSK 1–3, `×1` at HSK 4+ and 7–9), no free navigation in Listening, per-section countdown timers with auto-submit at `0:00`, Chinese-only items and options (no English until post-test review), level-accurate pinyin visibility, and deferred grading ending in an estimated score report plus AI writing feedback.
 
 3. **HSK Speaking (Timed Speaking Test Practice)**
@@ -326,7 +327,7 @@ A word question names its card in `review.vocabWordId` and goes to Vocabulary; a
    - **Locked controls:** No play/pause toggle, no replay button, no `0.75×` slow button, no timeline scrubbing. UI shows a read-only phase badge (`Playing 1 of 2` / `Pause` / `Playing 2 of 2` / `Playing 1 of 1` / `Answer now · 15s`).
    - **No free navigation:** Candidates cannot go back to earlier items or skip ahead. For shared-audio items (2–4 questions on one `stimulusId`), candidates may view and mark all questions belonging to the *current* audio clip while it plays and during its answer windows.
    - **Auto-advance:** When the `~15 s` answer window hits `0`, the selected answer (or `unanswered`) locks and the next item begins automatically.
-   - **No countdown cuts Listening off:** it ends after the last answer window. Its minutes are shown before it starts. A reload gives no extra play: the plays already heard are kept.
+   - **No countdown cuts Listening off:** it ends after the last answer window. Its minutes are shown before it starts. A reload gives no extra play: the plays already heard are kept, and a play that a reload cuts short is played again.
    - **Paper vs. Computer transfer pause:** In Paper mode, a `3:00` (HSK 1–2) or `5:00` (HSK 3–6) answer-transfer pause runs on `TestMeMockTransition.dc.html` with a `"Skip wait"` button. Computer (iBT) mode skips it directly.
 
 2. **Reading & Writing Sections (Per-Section Countdown + Free Navigation)**

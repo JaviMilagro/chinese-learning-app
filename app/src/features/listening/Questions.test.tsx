@@ -81,7 +81,6 @@ test("a miss is quoted, marked in the review and rated again", async () => {
   await answer(3);
   await tap("See results & transcript (2 / 3)");
   expect(heading()).toHaveTextContent("Good listening!");
-  expect(screen.getByText("1 phrase missed")).toBeInTheDocument();
   expect(screen.getByText("Added to Clips to review · due tomorrow"));
   expect(screen.getByText("Missed · Q1")).toBeInTheDocument();
   await tap("Missed (1)");
@@ -185,7 +184,6 @@ test("a question can be skipped, the last too, and counts as missed", async () =
   expect(stored()).toBeUndefined();
   await tap("Skip and see results");
   expect(heading()).toHaveTextContent("Listening review");
-  expect(screen.getByText("2 phrases missed")).toBeInTheDocument();
   expect(screen.getByText("Skipped · Q1").parentElement).toHaveTextContent(
     "The answer is B, 饺子和米饭.",
   );

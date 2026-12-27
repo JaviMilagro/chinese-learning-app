@@ -60,7 +60,7 @@ for (const width of [320, 390]) {
 // The sheet closes under the first tap: the second must not press the row that
 // was beneath it.
 test("a double tap that closes a sheet opens no other", async ({ page }) => {
-  await page.setViewportSize({ width: 320, height: 568 });
+  await page.setViewportSize({ width: 320, height: 480 });
   await signedIn(page.context(), "Maya");
   await page.goto("/profile/levels");
   await expect(page.getByRole("button", { name: /^HSK 4 / })).toBeVisible();

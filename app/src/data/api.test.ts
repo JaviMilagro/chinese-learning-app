@@ -2,11 +2,34 @@
 
 import { act } from "@testing-library/react";
 import { expect, test, vi } from "vitest";
-import { api, ApiError } from "./api";
+import { api, ApiError, call, type Args } from "./api";
 import { signIn } from "./fake-supabase";
 import { currentLearner } from "./learner";
 import { setUpShell } from "./test-shell";
 import { settingProblems } from "./supabase";
+
+// Routes of every kind the client carries, beside the real one: the server has
+// no route with a parameter, a body or an answer yet.
+vi.mock("../lib/api-types", async (original) => {
+  const types = await original<typeof import("../lib/api-types")>();
+  const json = { status: 200, type: "application/json" };
+  return {
+    ...types,
+    ROUTES: {
+      ...types.ROUTES,
+      "POST /things/{id}/done": json,
+      "GET /things": json,
+      "POST /things/{id}/finish": json,
+      "POST /sound": { status: 200, type: "audio/mpeg" },
+    },
+  };
+});
+// What the generated types would say of them.
+const any = call as unknown as (
+  route: string,
+  input?: object,
+  limit?: number,
+) => Promise<unknown>;
 
 const shell = setUpShell("api");
 
@@ -159,3 +182,95 @@ test.each([
   vi.stubEnv("VITE_API_URL", url);
   expect(settingProblems().length === 0).toBe(taken);
 });
+
+test("a path and a body are sent, and the answer read", async () => {
+  const asked = await server(() =>
+    Response.json(
+      { saved: true },
+      {
+        headers: { "content-type": "application/json; charset=utf-8" },
+      },
+    ),
+  );
+  await expect(
+    any("POST /things/{id}/done", {
+      path: { id: "a/b ?#..%2e" },
+      body: { text: "你好" },
+    }),
+  ).resolves.toEqual({ saved: true });
+  const [request] = asked;
+  expect(request?.url).toBe(
+    "https://api.test/things/a%2Fb%20%3F%23..%252e/done",
+  );
+  expect(request?.headers.get("content-type")).toBe("application/json");
+  expect(await request?.json()).toEqual({ text: "你好" });
+});
+
+test("a call with no body names no content type", async () => {
+  const asked = await server(() => Response.json([]));
+  await any("GET /things");
+  expect(asked[0]?.url).toBe("https://api.test/things");
+  expect(asked[0]?.headers.has("content-type")).toBe(false);
+});
+
+test.each(["", ".", "..", "\ud800", undefined])(
+  "a path value %j is refused, and nothing is asked",
+  async (id) => {
+    const asked = await server(nothing);
+    const refused = any("POST /things/{id}/finish", { path: { id } });
+    await expect(refused).rejects.toBeInstanceOf(ApiError);
+    await expect(refused).rejects.toMatchObject({ code: "invalid" });
+    expect(asked).toEqual([]);
+  },
+);
+
+test("a file is answered as it came", async () => {
+  await server(
+    () => new Response("ID3", { headers: { "content-type": "audio/mpeg" } }),
+  );
+  const file = (await any("POST /sound")) as Blob;
+  expect([file.type, await file.text()]).toEqual(["audio/mpeg", "ID3"]);
+});
+
+const page = (type: string) => () =>
+  new Response("<html>", { headers: { "content-type": type } });
+
+test.each([
+  ["GET /things", "a portal's page", page("text/html")],
+  ["POST /sound", "a portal's page", page("text/html")],
+  ["GET /things", "a broken answer", page("application/json")],
+  ["GET /things", "another success", nothing],
+])("%s answered with %s is no answer", async (route, _, answer) => {
+  await server(answer);
+  await expect(any(route)).rejects.toMatchObject({
+    code: "provider_unavailable",
+  });
+});
+
+test("a route that takes longer has its own time limit", async () => {
+  await server(nothing);
+  const timeout = vi.spyOn(AbortSignal, "timeout");
+  await call("DELETE /account", {}, 60_000);
+  expect(timeout.mock.calls[0]).toEqual([60_000]);
+});
+
+// What the compiler takes and refuses: `npm run typecheck` is the test.
+export function typed() {
+  const takes =
+    <I>() =>
+    (...args: Args<I>) =>
+      args;
+  const needed = takes<{ path: { id: string } }>();
+  const mayBeLeftOut = takes<{ body?: { text: string } }>();
+  needed({ path: { id: "a" } }, 60_000);
+  mayBeLeftOut();
+  mayBeLeftOut({ body: { text: "a" } });
+  // @ts-expect-error: what the route needs cannot be left out.
+  needed();
+  // @ts-expect-error: a time limit is not the input.
+  mayBeLeftOut(60_000);
+  // @ts-expect-error: a route without input is sent nothing.
+  void call("DELETE /account", { body: { x: 1 } });
+  // @ts-expect-error: nor is a time limit taken for its input.
+  void call("DELETE /account", 60_000);
+}
