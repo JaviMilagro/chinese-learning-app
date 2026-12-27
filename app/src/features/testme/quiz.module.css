@@ -22,41 +22,6 @@
   font-weight: 600;
 }
 
-/* Room above each line for the pinyin. */
-.sentence {
-  margin: 0;
-  font-family: var(--font-chinese);
-  font-size: 22px;
-  font-weight: 500;
-  line-height: 2;
-}
-
-/* A text and then its question. */
-.sentence + .sentence {
-  padding-top: 8px;
-  border-top: 1px solid var(--line);
-}
-
-.sentence ruby {
-  margin-inline-end: 0.2em;
-}
-
-.sentence rt {
-  font-family: var(--font-body);
-  font-size: 12px;
-  font-weight: 500;
-  color: var(--secondary-text);
-}
-
-.gap {
-  display: inline-block;
-  min-width: 2.2em;
-  border-bottom: 2px solid var(--action);
-  color: var(--accent-text);
-  font-weight: 600;
-  text-align: center;
-}
-
 .unseen {
   composes: unseen from "../../ui/shared.module.css";
 }
