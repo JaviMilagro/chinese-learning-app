@@ -14,6 +14,7 @@ import {
   examSummary,
   passRule,
   scoreOutOf,
+  SECTIONS,
 } from "../../lib/format";
 import { byId, mockName } from "../../lib/levels";
 import { hasMock, paperIds, paperLength } from "../../lib/mocks";
@@ -25,7 +26,6 @@ import { useLoaded, WhenRead } from "../../ui/WhenRead";
 import styles from "./mock.module.css";
 import { MOCK_NAMES } from "./paper";
 import { loadPaper } from "./papers";
-import { SECTIONS } from "./results/partNames";
 import { restore, type Session } from "./session";
 
 // The mock under way on this device, as the mock's own screen would take it up.

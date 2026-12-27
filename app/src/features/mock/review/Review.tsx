@@ -5,12 +5,12 @@
 import { useCallback } from "react";
 import { useCardLevels, useRouting } from "../../../data/missed";
 import type { TestResult } from "../../../data/results";
+import { SECTIONS } from "../../../lib/format";
 import { SaveAll, Unavailable } from "../../../ui/Missed";
 import { useLoaded, WhenRead } from "../../../ui/WhenRead";
 import { stimulusOf } from "../bank";
 import type { Paper } from "../paper";
 import { loadPaper } from "../papers";
-import { SECTIONS } from "../results/partNames";
 import { Miss } from "./Miss";
 import { ResultScreen } from "./ResultScreen";
 import styles from "./review.module.css";

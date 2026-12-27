@@ -152,7 +152,20 @@
   font-weight: 600;
 }
 
-/* Empty, with the pass line marked. */
+.score {
+  font-family: var(--font-title);
+  font-size: 22px;
+}
+
+.sections {
+  composes: list from "../../ui/shared.module.css";
+}
+
+.toned {
+  color: var(--tone-text);
+}
+
+/* The pass line marked, over the score where there is one. */
 .bar {
   position: relative;
   height: 8px;
@@ -160,7 +173,16 @@
   background: var(--accent-soft);
 }
 
-.bar span {
+.fill {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  border-radius: var(--radius-small);
+  background: var(--tone-bar);
+}
+
+.mark {
   position: absolute;
   top: -2px;
   bottom: -2px;
@@ -174,8 +196,12 @@
     border: 1px solid CanvasText;
   }
 
-  .bar span {
+  .mark {
     background: CanvasText;
+  }
+
+  .fill {
+    background: Highlight;
   }
 }
 

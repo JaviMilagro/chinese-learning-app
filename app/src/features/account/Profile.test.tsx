@@ -4,7 +4,10 @@ import { act, fireEvent, render, screen, within } from "@testing-library/react";
 import { BrowserRouter, useRoutes } from "react-router";
 import { beforeEach, expect, test, vi, afterEach } from "vitest";
 import { signIn } from "../../data/fake-supabase";
-import { putReviews, setLevel } from "../../data/functions";
+import { currentLearner } from "../../data/learner";
+import { putReviews, setLevel, submitMock } from "../../data/functions";
+import type { ResultRow } from "../../data/results";
+import type { MockRequest } from "../../lib/api-types";
 import { onboarded, setUpShell } from "../../data/test-shell";
 import { addToReview, NEW_STATE } from "../../lib/srs";
 import { wordsOfLevel } from "../../lib/words";
@@ -36,7 +39,8 @@ vi.mock("../../data/account", async (actual) => {
 
 // The levels the app has a mock paper of, whatever the repository holds.
 const papers = vi.hoisted(() => ({ levels: [] as number[] }));
-vi.mock("../../lib/mocks", () => ({
+vi.mock("../../lib/mocks", async (actual) => ({
+  ...(await actual<typeof import("../../lib/mocks")>()),
   hasMock: (level: number) => papers.levels.includes(level),
 }));
 
@@ -60,7 +64,11 @@ beforeEach(() => {
 });
 
 const Screens = () =>
-  useRoutes([...profileRoutes, { path: "/", element: <h1>Home</h1> }]);
+  useRoutes([
+    ...profileRoutes,
+    { path: "/", element: <h1>Home</h1> },
+    { path: "/test", element: <h1>Test Me</h1> },
+  ]);
 
 async function open(profile: Partial<ReturnType<typeof onboarded>> = {}) {
   shell.server.profiles.set(shell.me, { ...onboarded(), ...profile });
@@ -131,12 +139,149 @@ test("moved down, the mock named is still the highest one", async () => {
   expect(level()).toHaveTextContent("Pass ≥ 180");
 });
 
-test("above the content, the mock is HSK 3's and more comes later", async () => {
+test("above the content, HSK 4 is next, with its pass kept and no mock", async () => {
   await open({ hsk_level: 3, highest_unlocked_level: 4 });
   expect(level()).toHaveTextContent("No HSK 3 mock taken yet");
   click("View breakdown");
-  expect(level()).toHaveTextContent("Next level: HSK 5");
+  expect(level()).toHaveTextContent("Next level: HSK 4 (");
+  expect(level()).toHaveTextContent(
+    "Your pass is kept. HSK 4 opens when its lessons arrive.",
+  );
+  expect(level()).not.toHaveTextContent(/HSK 4 mock|HSK 5/);
+  expect(
+    screen.getByRole("link", { name: "Preview HSK 4" }),
+  ).toBeInTheDocument();
+});
+
+test("at HSK 3 without its pass, HSK 4 is only coming later", async () => {
+  await open({ hsk_level: 3, highest_unlocked_level: 3 });
+  click("View breakdown");
+  expect(level()).toHaveTextContent("Next level: HSK 4 (");
   expect(level()).toHaveTextContent("Coming later");
+  expect(level()).not.toHaveTextContent("kept");
+});
+
+const mockRow = (of: Partial<ResultRow>): ResultRow => ({
+  id: "00000000-0000-4000-8000-000000000001",
+  mode: "mock",
+  level: 1,
+  status: "final",
+  created_at: "2026-12-01T10:00:00Z",
+  total_items: 40,
+  correct_items: 30,
+  missed: [],
+  skills: null,
+  asked: null,
+  length: "full",
+  delivery: "computer",
+  form_id: "hsk1-full-1",
+  sections: [
+    { id: "L", score: 80 },
+    { id: "R", score: 55 },
+  ],
+  parts: [],
+  total: 135,
+  passed: true,
+  band: null,
+  ...of,
+});
+
+const keep = (...rows: ResultRow[]) => {
+  for (const row of rows) shell.server.results(shell.me).set(row.id, row);
+};
+
+test("the newest mock of any level, with its sections in the breakdown", async () => {
+  keep(
+    mockRow({}),
+    mockRow({
+      id: "00000000-0000-4000-8000-000000000002",
+      level: 2,
+      created_at: "2026-12-02T10:00:00Z",
+      form_id: "hsk2-full-1",
+      total: 100,
+      passed: false,
+    }),
+  );
+  await open({ hsk_level: 1, highest_unlocked_level: 3 });
+  await vi.waitFor(() => {
+    expect(level()).toHaveTextContent("Last HSK 2 mock100 / 300");
+  });
+  click("View breakdown");
+  const scores = within(level()).getByRole("list", {
+    name: "Last HSK 2 mock by section",
+  });
+  expect(
+    within(scores)
+      .getAllByRole("listitem")
+      .map((one) => one.textContent),
+  ).toEqual(["Listening 80 / 100", "Reading 55 / 100"]);
+  expect(within(scores).getByText("80 / 100")).toHaveStyle({
+    "--tone-text": "#1F7A55",
+  });
+  expect(within(scores).getByText("55 / 100")).toHaveStyle({
+    "--tone-text": "#A8451B",
+  });
+});
+
+// One still to be sent is newer than every result read.
+test("a mock of another level still to be sent is the last one", async () => {
+  keep(mockRow({}));
+  await open({ hsk_level: 1, highest_unlocked_level: 2 });
+  await vi.waitFor(() => {
+    expect(level()).toHaveTextContent("Last HSK 1 mock135 / 200");
+  });
+  shell.server.state.down = true;
+  await act(() =>
+    submitMock({
+      id: "00000000-0000-4000-8000-000000000009",
+      level: 2,
+      formId: "hsk2-full-1",
+    } as MockRequest),
+  );
+  expect(level()).toHaveTextContent("Last HSK 2 mockNot sent yet");
+  expect(level()).not.toHaveTextContent("135");
+  click("View breakdown");
+  expect(within(level()).queryByRole("list")).toBeNull();
+});
+
+test("Take mock leads to the mock choice", async () => {
+  await open({ hsk_level: 2, highest_unlocked_level: 2 });
+  expect(level()).not.toHaveTextContent("switches");
+  click("Take HSK 2 mock");
+  await screen.findByRole("heading", { name: "Test Me" });
+  expect(location.pathname + location.search).toBe("/test?tab=mock");
+  expect(
+    shell.server.calls.filter((c) => c.path.endsWith("set_level")),
+  ).toEqual([]);
+});
+
+test("moved down, it says it switches, and does so once", async () => {
+  await open({ hsk_level: 1, highest_unlocked_level: 2 });
+  expect(level()).toHaveTextContent("This switches you to HSK 2.");
+  const entries = history.length;
+  click("Take HSK 2 mock");
+  click("Take HSK 2 mock");
+  await screen.findByRole("heading", { name: "Test Me" });
+  expect(history.length).toBe(entries + 1);
+  await vi.waitFor(() => {
+    expect(shell.server.profiles.get(shell.me)?.hsk_level).toBe(2);
+  });
+});
+
+test("a switch that cannot be kept says so, and can be tried again", async () => {
+  await open({ hsk_level: 1, highest_unlocked_level: 2 });
+  const { outbox } = await currentLearner();
+  vi.spyOn(outbox, "add").mockRejectedValueOnce(new Error("full"));
+  click("Take HSK 2 mock");
+  await screen.findByText("That did not work. Please try again.");
+  click("Take HSK 2 mock");
+  await screen.findByRole("heading", { name: "Test Me" });
+});
+
+test("with no paper there is no mock button", async () => {
+  papers.levels = [];
+  await open({ hsk_level: 1, highest_unlocked_level: 1 });
+  expect(screen.queryByRole("button", { name: /mock/ })).toBeNull();
 });
 
 // docs/account.md §3.4: words started, up to the level, of the word cards.
