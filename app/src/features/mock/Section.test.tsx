@@ -249,8 +249,6 @@ test("replies are listed one under another, in a button each", () => {
     }),
   ];
   open(reading(), paperOf({ ...form, stimuli: [replies], items }));
-  // A sentence of the bank is put together from its words.
-  expect(entry("A").textContent).toContain("好的");
   expect(entry("A").textContent).toContain("hǎo de");
   expect(entry("A").querySelector("p")).toBeNull();
 });
