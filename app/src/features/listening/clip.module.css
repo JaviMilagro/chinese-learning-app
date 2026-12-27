@@ -163,9 +163,7 @@
   display: none;
 }
 
-/* The page scrolls under the Dock. */
 .reveal {
-  composes: clears from "../../ui/Dock.module.css";
   min-height: var(--tap);
   padding: 0 18px;
   border: 1.5px solid var(--accent-edge);

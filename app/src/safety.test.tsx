@@ -49,12 +49,18 @@ function openAt(path: string) {
   history.replaceState(null, "", path);
   render(<App />, { onCaughtError: logCrash });
 }
-const crashed = () =>
-  screen.findByRole(
+// The focus moves to the heading just after it shows.
+const crashed = async () => {
+  const heading = await screen.findByRole(
     "heading",
     { name: "Something went wrong." },
     { timeout: 4000 },
   );
+  await vi.waitFor(() => {
+    expect(heading).toHaveFocus();
+  });
+  return heading;
+};
 
 test.each(["/vocabulary", "/writing"])(
   "%s crashing shows the error screen, and no word of the error",
@@ -128,6 +134,19 @@ test.each([
     expect(await crashed()).toHaveFocus();
   },
 );
+
+test("from Home itself, Go to Home adds no entry", async () => {
+  vi.spyOn(console, "error").mockImplementation(() => {});
+  await signIn(shell.client, shell.me);
+  openAt("/vocabulary");
+  await crashed();
+  // The address can be Home's while the error screen stands.
+  history.replaceState(null, "", "/");
+  const entries = history.length;
+  fireEvent.click(screen.getByRole("link", { name: "Go to Home" }));
+  expect(await home()).toBeInTheDocument();
+  expect(history.length).toBe(entries);
+});
 
 test("a click for a new tab is left to the browser", async () => {
   vi.spyOn(console, "error").mockImplementation(() => {});
