@@ -616,7 +616,7 @@ const PAGES: Record<string, () => ReactNode> = {
     <>
       {(Object.keys(orbTones) as OrbMode[]).map((mode) => (
         <figure key={mode}>
-          <NeuralOrb size={184} mode={mode} />
+          <NeuralOrb size={196} mode={mode} />
           <figcaption>{mode}</figcaption>
         </figure>
       ))}

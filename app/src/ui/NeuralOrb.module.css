@@ -5,7 +5,8 @@
   overflow: hidden;
   border-radius: 50%;
   background: var(--card);
-  border: 6px solid var(--card);
+  /* As wide as the style of the element says. */
+  border: solid var(--card);
   box-shadow: var(--shadow-float);
 }
 

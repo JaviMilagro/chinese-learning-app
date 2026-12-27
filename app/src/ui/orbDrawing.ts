@@ -3,16 +3,19 @@
 
 import { colors, orbTones, type OrbMode } from "../lib/theme";
 
+// Every amount "in a tick" is for a sixtieth of a second, as in the drawing.
 interface Motion {
-  // Radians turned in a frame.
+  // Radians turned in a tick.
   turn: number;
   // How far it swells and shrinks, as a part of its size.
   breath: number;
-  // The chance of a new spark in a frame, and the most there are at once.
+  // The chance of a new spark in a tick, and the most there are at once.
   rate: number;
   most: number;
-  // The part of a link a spark runs in a frame.
+  // The part of a link a spark runs in a tick.
   speed: number;
+  // Its dots barely light when a spark reaches them.
+  greyed?: boolean;
 }
 
 const MOTION: Record<OrbMode, Motion> = {
@@ -21,14 +24,70 @@ const MOTION: Record<OrbMode, Motion> = {
   user: { turn: 0.004, breath: 0.05, rate: 0.14, most: 26, speed: 0.022 },
   recording: { turn: 0.006, breath: 0.07, rate: 0.2, most: 32, speed: 0.028 },
   thinking: { turn: 0.011, breath: 0, rate: 0.18, most: 26, speed: 0.032 },
-  muted: { turn: 0.0012, breath: 0, rate: 0.02, most: 6, speed: 0.01 },
-  sleeping: { turn: 0.0012, breath: 0, rate: 0, most: 0, speed: 0.01 },
+  muted: {
+    turn: 0.0012,
+    breath: 0,
+    rate: 0.02,
+    most: 6,
+    speed: 0.01,
+    greyed: true,
+  },
+  sleeping: {
+    turn: 0.0012,
+    breath: 0,
+    rate: 0,
+    most: 0,
+    speed: 0.01,
+    greyed: true,
+  },
   offline: { turn: 0.003, breath: 0, rate: 0.08, most: 12, speed: 0.016 },
 };
 
+// The ball: its radius as a part of the size, its dots for each pixel of the
+// size, how far in or out a dot may sit, and the links each makes.
+const RADIUS = 0.36;
+const DOTS = 0.65;
+const ROUGHNESS = 0.12;
+const NEAREST = 3;
+// Seen from a little above, the near side larger.
 const TILT = 0.35;
-// How many links a spark runs before it ends.
+const PERSPECTIVE = 0.35;
+
+// The wash over the last picture leaves this part of it each tick while sparks
+// run, so that they leave a trail.
+const TRAIL = 0.6;
+// The light behind the ball: how far it reaches, in radii, how strong it is,
+// and how it rises and falls.
+const GLOW_REACH = 1.45;
+const GLOW = 0.14;
+const GLOW_BEAT = 0.1;
+const BEAT = 0.06;
+// How fast a breath goes.
+const BREATH = 0.12;
+
+// A link is fainter at the back.
+const LINK_WIDTH = 0.85;
+const LINK_FAINT = 0.07;
+const LINK_NEAR = 0.08;
+// A spark: its width, its tail as a part of a link, how much its speed varies,
+// and how many links it runs before it ends.
+const SPARK_WIDTH = 1.6;
+const TAIL = 0.3;
+const SPREAD = 0.4;
 const HOPS = 5;
+// A dot a spark reaches lights up and grows, then fades each tick.
+const LIT = 1;
+const LIT_GREYED = 0.3;
+const FADE = 0.92;
+const SWOLLEN = 1.4;
+// A dot's colour: hue past the mode's and lightness, each less when lit, and
+// how solid it is from the back to the front.
+const DOT_HUE = 35;
+const DOT_HUE_LIT = 30;
+const DOT_LIGHTNESS = 64;
+const DOT_LIGHTNESS_LIT = 8;
+const DOT_SOLID = 0.3;
+const DOT_SOLID_NEAR = 0.25;
 
 interface Dot {
   x: number;
@@ -56,7 +115,7 @@ function ball(count: number): Dot[] {
   const dots = Array.from({ length: count }, (_, i): Dot => {
     const y = 1 - (i / (count - 1)) * 2;
     const ring = Math.sqrt(1 - y * y);
-    const out = 0.94 + Math.random() * 0.12;
+    const out = 1 + (Math.random() - 0.5) * ROUGHNESS;
     return {
       x: Math.cos(step * i) * ring * out,
       y: y * out,
@@ -73,7 +132,7 @@ function ball(count: number): Dot[] {
     const nearest = dots
       .filter((other) => other !== dot)
       .sort((a, b) => apart(dot, a) - apart(dot, b));
-    for (const other of nearest.slice(0, 3))
+    for (const other of nearest.slice(0, NEAREST))
       if (!dot.links.includes(other)) {
         dot.links.push(other);
         other.links.push(dot);
@@ -84,12 +143,12 @@ function ball(count: number): Dot[] {
 
 const any = <T>(of: T[]) => of[Math.floor(Math.random() * of.length)];
 
-// The orb of `size` CSS pixels on this canvas. Each call of what it answers
-// draws the next frame.
+// The orb of `size` CSS pixels on this canvas. What it answers draws the next
+// frame, `ticks` after the last; with none, a still picture on a clean canvas.
 export function orbOn(ctx: CanvasRenderingContext2D, size: number) {
-  const radius = size * 0.36;
+  const radius = size * RADIUS;
   const centre = size / 2;
-  const dots = ball(Math.round(size * 0.65));
+  const dots = ball(Math.round(size * DOTS));
   let sparks: Spark[] = [];
   let angle = 0;
   let time = 0;
@@ -102,22 +161,22 @@ export function orbOn(ctx: CanvasRenderingContext2D, size: number) {
       from,
       to,
       done: 0,
-      speed: MOTION[mode].speed * (0.8 + Math.random() * 0.4),
+      speed: MOTION[mode].speed * (1 + (Math.random() - 0.5) * SPREAD),
       hue: hue + Math.random() * spread,
       hops,
     });
   }
 
-  function place(mode: OrbMode) {
+  function place(mode: OrbMode, ticks: number) {
     const { turn, breath } = MOTION[mode];
-    angle += turn;
-    const swell = 1 + breath * Math.sin(time * 0.12);
+    angle += turn * ticks;
+    const swell = 1 + breath * Math.sin(time * BREATH);
     for (const dot of dots) {
       const x = dot.x * Math.cos(angle) + dot.z * Math.sin(angle);
       const back = -dot.x * Math.sin(angle) + dot.z * Math.cos(angle);
       const y = dot.y * Math.cos(TILT) - back * Math.sin(TILT);
       const z = dot.y * Math.sin(TILT) + back * Math.cos(TILT);
-      const scale = 1 / (1 - z * 0.35);
+      const scale = 1 / (1 - z * PERSPECTIVE);
       dot.at = {
         x: centre + x * radius * swell * scale,
         y: centre + y * radius * swell * scale,
@@ -127,36 +186,37 @@ export function orbOn(ctx: CanvasRenderingContext2D, size: number) {
     }
   }
 
-  function wash(mode: OrbMode) {
-    // Half clear while sparks run, so that they leave a trail.
-    ctx.globalAlpha = MOTION[mode].rate ? 0.4 : 1;
+  function wash(mode: OrbMode, ticks: number) {
+    const trailing = ticks > 0 && MOTION[mode].rate > 0;
+    ctx.globalAlpha = trailing ? 1 - TRAIL ** ticks : 1;
     ctx.fillStyle = colors.card;
     ctx.fillRect(0, 0, size, size);
     ctx.globalAlpha = 1;
     const { glow } = orbTones[mode];
-    const beat = 0.5 + 0.5 * Math.sin(time * 0.06);
+    const beat = 0.5 + 0.5 * Math.sin(time * BEAT);
     const light = ctx.createRadialGradient(
       centre,
       centre,
       0,
       centre,
       centre,
-      radius * 1.45,
+      radius * GLOW_REACH,
     );
-    light.addColorStop(0, `rgba(${glow},${String(0.14 + beat * 0.1)})`);
-    light.addColorStop(1, `rgba(${glow},0)`);
+    light.addColorStop(0, `rgba(${glow},${String(GLOW + beat * GLOW_BEAT)})`);
+    // To clear white, as in the drawing.
+    light.addColorStop(1, `${colors.card}00`);
     ctx.fillStyle = light;
     ctx.fillRect(0, 0, size, size);
   }
 
   function links(mode: OrbMode) {
-    ctx.lineWidth = 0.85;
+    ctx.lineWidth = LINK_WIDTH;
     for (const [i, dot] of dots.entries())
       for (const other of dot.links) {
         // Each link once.
         if (dots.indexOf(other) < i) continue;
         const near = (dot.at.z + other.at.z) / 2;
-        ctx.strokeStyle = `rgba(${orbTones[mode].edge},${String(0.07 + 0.08 * (near + 1))})`;
+        ctx.strokeStyle = `rgba(${orbTones[mode].edge},${String(LINK_FAINT + LINK_NEAR * (near + 1))})`;
         ctx.beginPath();
         ctx.moveTo(dot.at.x, dot.at.y);
         ctx.lineTo(other.at.x, other.at.y);
@@ -164,21 +224,21 @@ export function orbOn(ctx: CanvasRenderingContext2D, size: number) {
       }
   }
 
-  function run(mode: OrbMode) {
+  function run(mode: OrbMode, ticks: number) {
     const { sat } = orbTones[mode];
     const running = sparks;
     sparks = [];
-    ctx.lineWidth = 1.6;
+    ctx.lineWidth = SPARK_WIDTH;
     for (const one of running) {
-      one.done += one.speed;
+      one.done += one.speed * ticks;
       const { from, to } = one;
       const point = (part: number) =>
         [
           from.at.x + (to.at.x - from.at.x) * part,
           from.at.y + (to.at.y - from.at.y) * part,
         ] as const;
-      const head = point(one.done);
-      const tail = point(Math.max(0, one.done - 0.3));
+      const head = point(Math.min(1, one.done));
+      const tail = point(Math.max(0, one.done - TAIL));
       const trail = ctx.createLinearGradient(...tail, ...head);
       const colour = `${String(one.hue)},${String(sat)}%`;
       trail.addColorStop(0, `hsla(${colour},60%,0)`);
@@ -190,24 +250,26 @@ export function orbOn(ctx: CanvasRenderingContext2D, size: number) {
       ctx.stroke();
       if (one.done < 1) sparks.push(one);
       else {
-        // The dot it reaches lights up, faintly in the greyed modes.
-        to.glow = sat < 30 ? 0.3 : 1;
+        // The dot it reaches lights up.
+        to.glow = MOTION[mode].greyed ? LIT_GREYED : LIT;
         if (one.hops > 0) spark(to, one.hops - 1, mode);
       }
     }
   }
 
-  function points(mode: OrbMode) {
+  function points(mode: OrbMode, ticks: number) {
     const { hue, sat } = orbTones[mode];
     for (const dot of dots) {
-      dot.glow *= 0.92;
-      const seen = 0.3 + 0.25 * (dot.at.z + 1) + dot.glow;
-      ctx.fillStyle = `hsla(${String(hue[0] + 35 - dot.glow * 30)},${String(sat)}%,${String(64 - dot.glow * 8)}%,${String(Math.min(1, seen))})`;
+      dot.glow *= FADE ** ticks;
+      const solid = DOT_SOLID + DOT_SOLID_NEAR * (dot.at.z + 1) + dot.glow;
+      const colour = hue[0] + DOT_HUE - dot.glow * DOT_HUE_LIT;
+      const light = DOT_LIGHTNESS - dot.glow * DOT_LIGHTNESS_LIT;
+      ctx.fillStyle = `hsla(${String(colour)},${String(sat)}%,${String(light)}%,${String(Math.min(1, solid))})`;
       ctx.beginPath();
       ctx.arc(
         dot.at.x,
         dot.at.y,
-        dot.size * dot.at.scale * (1 + dot.glow * 1.4),
+        dot.size * dot.at.scale * (1 + dot.glow * SWOLLEN),
         0,
         2 * Math.PI,
       );
@@ -215,15 +277,20 @@ export function orbOn(ctx: CanvasRenderingContext2D, size: number) {
     }
   }
 
-  return function draw(mode: OrbMode) {
-    time++;
-    place(mode);
-    wash(mode);
+  return function draw(mode: OrbMode, ticks = 0) {
+    if (!ticks) {
+      // Nothing of a mode that moved is left in a still picture.
+      sparks = [];
+      for (const dot of dots) dot.glow = 0;
+    }
+    time += ticks;
+    place(mode, ticks);
+    wash(mode, ticks);
     links(mode);
-    run(mode);
-    points(mode);
+    run(mode, ticks);
+    points(mode, ticks);
     const { rate, most } = MOTION[mode];
-    if (Math.random() < rate && sparks.length < most) {
+    if (Math.random() < rate * ticks && sparks.length < most) {
       const from = any(dots);
       if (from) spark(from, HOPS, mode);
     }
