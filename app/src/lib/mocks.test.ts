@@ -1,0 +1,23 @@
+import { expect, test } from "vitest";
+import { hasMock } from "./mocks";
+
+// docs/contracts/content.md: a paper is named by its level and length.
+test.each(["full", "mini"])("a %s paper is a mock of its level", (length) => {
+  const papers = [`/data/content/exams/hsk2-${length}-1.json`];
+  expect(hasMock(2, papers)).toBe(true);
+  expect(hasMock(1, papers)).toBe(false);
+  expect(hasMock(3, papers)).toBe(false);
+});
+
+test("the level is read from the file's name, not from its folders", () => {
+  expect(hasMock(3, ["/hsk3-papers/hsk1-full-1.json"])).toBe(false);
+});
+
+test("no paper, no mock", () => {
+  expect(hasMock(1, [])).toBe(false);
+});
+
+// HSK 7–9 has no paper yet (docs/build-plan.md): the app's own files are asked.
+test("the app's own papers are asked unless others are given", () => {
+  expect(hasMock(7)).toBe(false);
+});

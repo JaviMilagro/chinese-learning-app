@@ -1,6 +1,7 @@
 // A Quick Quiz from start to end in a real browser, with a connection and
 // without one. The database is answered here: no real project is touched.
 
+import { boxes } from "./boxes";
 import { expect, test, type BrowserContext, type Page } from "@playwright/test";
 import { readFileSync } from "node:fs";
 import { fits as allFits } from "./fits";
@@ -161,10 +162,7 @@ async function answerAll(page: Page, ids: string[]) {
       await button(page, /show explanation/).click();
       const route = button(page, /^Add to Retest/);
       const above = route.locator("xpath=../preceding-sibling::*[1]");
-      const [over, under] = [
-        await above.boundingBox(),
-        await route.boundingBox(),
-      ];
+      const [over, under] = await boxes(above, route);
       expect(
         (under?.y ?? 0) - (over?.y ?? 0) - (over?.height ?? 0),
       ).toBeGreaterThanOrEqual(8);
@@ -335,43 +333,46 @@ test("with much missed the way on stays in view", async ({ context, page }) => {
   }
 });
 
-test("with doubled text no control is focused behind the buttons", async ({
-  context,
-  page,
-}) => {
-  await page.setViewportSize({ width: 320, height: 640 });
-  await signedIn(context);
-  await database(context);
-  const ids = items
-    .filter((item) => item.answer.correctKey)
-    .slice(0, 10)
-    .map((item) => item.itemId);
-  await page.goto(`/test/quiz?level=1&q=${ids.join(",")}`);
-  for (const [i, id] of ids.entries()) {
-    if (i < 3) await button(page, /show explanation/).click();
-    else await answerRight(page, id);
-    await button(page, i < 9 ? "Next question" : "See results").click();
-  }
-  await expect(page.getByText("Items missed · 3")).toBeVisible();
-  await page.evaluate(() => {
-    const sizes = Array.from(
-      document.querySelectorAll<HTMLElement>("body *"),
-      (element) =>
-        [element, parseFloat(getComputedStyle(element).fontSize)] as const,
-    );
-    for (const [element, size] of sizes)
-      element.style.fontSize = `${String(size * 2)}px`;
+// With a question waiting for a retest there are two buttons to stay above.
+for (const waiting of [false, true])
+  test(`with doubled text no control is focused behind the buttons${waiting ? ", a retest waiting" : ""}`, async ({
+    context,
+    page,
+  }) => {
+    await page.setViewportSize({ width: 320, height: 640 });
+    await signedIn(context);
+    const { retests } = await database(context);
+    const ids = items
+      .filter((item) => item.answer.correctKey)
+      .slice(0, 10)
+      .map((item) => item.itemId);
+    if (waiting)
+      retests.push({
+        item_id: ids[0],
+        level: 1,
+        added_at: "2026-12-01T00:00:00Z",
+      });
+    await page.goto(`/test/quiz?level=1&q=${ids.join(",")}`);
+    for (const [i, id] of ids.entries()) {
+      if (i < 3) await button(page, /show explanation/).click();
+      else await answerRight(page, id);
+      await button(page, i < 9 ? "Next question" : "See results").click();
+    }
+    await expect(page.getByText("Items missed · 3")).toBeVisible();
+    await expect(button(page, "Retest missed")).toHaveCount(waiting ? 1 : 0);
+    await doubleText(page);
+    // The first of the docked buttons.
+    const docked = button(page, waiting ? "Retest missed" : "New quiz");
+    await button(page, "Back to Test Me").focus();
+    // By skill, the three missed words and Save all.
+    for (let tabs = 0; tabs < 5; tabs++) {
+      await page.keyboard.press("Tab");
+      const at = await page.locator(":focus").boundingBox();
+      const top = (await docked.boundingBox())?.y ?? 0;
+      expect((at?.y ?? 0) + (at?.height ?? 0)).toBeLessThanOrEqual(top);
+    }
+    await expect(button(page, "Save all missed items")).toBeFocused();
   });
-  await button(page, "Back to Test Me").focus();
-  // By skill, the three missed words and Save all.
-  for (let tabs = 0; tabs < 5; tabs++) {
-    await page.keyboard.press("Tab");
-    const at = await page.locator(":focus").boundingBox();
-    const top = (await button(page, "New quiz").boundingBox())?.y ?? 0;
-    expect((at?.y ?? 0) + (at?.height ?? 0)).toBeLessThanOrEqual(top);
-  }
-  await expect(button(page, "Save all missed items")).toBeFocused();
-});
 
 for (const width of [320, 390]) {
   test(`the skills row fits ${String(width)} px, opened and with large text`, async ({
