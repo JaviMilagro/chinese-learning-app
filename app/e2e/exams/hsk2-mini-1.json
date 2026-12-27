@@ -1,0 +1,107 @@
+{
+  "formId": "hsk2-mini-1",
+  "level": 2,
+  "length": "mini",
+  "stimuli": [
+    {
+      "stimulusId": "hsk2-mini-1/R1/s1",
+      "level": 2,
+      "section": "reading",
+      "part": "R1",
+      "kind": "bank_pictures",
+      "audio": null,
+      "passage": null,
+      "bank": [
+        {
+          "letter": "A",
+          "isSpare": false,
+          "image": "writing/task-01.webp"
+        },
+        {
+          "letter": "B",
+          "isSpare": false,
+          "image": "writing/task-02.webp"
+        },
+        {
+          "letter": "C",
+          "isSpare": false,
+          "image": "writing/task-03.webp"
+        },
+        {
+          "letter": "D",
+          "isSpare": false,
+          "image": "writing/task-04.webp"
+        },
+        {
+          "letter": "E",
+          "isSpare": false,
+          "image": "writing/task-05.webp"
+        },
+        {
+          "letter": "F",
+          "isSpare": false,
+          "image": "writing/task-06.webp"
+        }
+      ],
+      "mediaAssets": []
+    }
+  ],
+  "items": [
+    {
+      "itemId": "hsk2-mini-1/R1/1",
+      "stimulusId": "hsk2-mini-1/R1/s1",
+      "itemNumber": 1,
+      "level": 2,
+      "mode": "mock",
+      "section": "reading",
+      "part": "R1",
+      "type": "read_pic_match",
+      "grammarId": null,
+      "showPinyin": "all",
+      "prompt": {
+        "hanzi": "他在喝茶。",
+        "tokensWithPinyin": [
+          {
+            "hanzi": "他",
+            "pinyin": "tā"
+          },
+          {
+            "hanzi": "在",
+            "pinyin": "zài"
+          },
+          {
+            "hanzi": "喝",
+            "pinyin": "hē"
+          },
+          {
+            "hanzi": "茶",
+            "pinyin": "chá"
+          },
+          {
+            "hanzi": "。",
+            "pinyin": null
+          }
+        ],
+        "gapPinyin": null,
+        "givenWord": null,
+        "image": null,
+        "minChars": null
+      },
+      "options": [],
+      "answer": {
+        "correctKey": "A",
+        "correctOrder": null,
+        "targetChar": null,
+        "strokeDataRef": null
+      },
+      "review": {
+        "destination": "retest",
+        "vocabWordId": null,
+        "targetChar": null,
+        "grammarId": null,
+        "transcriptPinyin": null,
+        "oneLineExplanation": null
+      }
+    }
+  ]
+}
