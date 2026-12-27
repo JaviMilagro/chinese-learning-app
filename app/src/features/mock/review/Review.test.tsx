@@ -27,6 +27,16 @@ const GAP = "hsk3-full-1/R2/1";
 const ORDER = "hsk3-full-1/R2/2";
 const WRITE = "hsk3-full-1/W1/1";
 const PART = "hsk3-full-1/W1/2";
+const PICTURED = "hsk3-full-1/L3/1";
+
+const picture = (key: "A" | "B" | "C", alt: string) => ({
+  key,
+  word: null,
+  pinyin: null,
+  meaning: null,
+  image: `mock/${key}.webp`,
+  alt,
+});
 
 const review = (more: Partial<TestItem["review"]>): TestItem["review"] => ({
   ...item("W1", 1, "write_char_pinyin").review,
@@ -42,6 +52,16 @@ const answer = (more: Partial<TestItem["answer"]>): TestItem["answer"] => ({
 });
 
 const changed: Record<string, Partial<TestItem>> = {
+  [PICTURED]: {
+    options: [
+      picture("A", "One egg."),
+      picture("B", "One roll."),
+      picture("C", "Three rolls."),
+    ],
+    answer: answer({ correctKey: "A" }),
+    // A recording of its own, as every listening item has.
+    audio: testForm.items[0]?.audio,
+  },
   [SAY]: {
     review: review({
       destination: "vocabulary",
@@ -111,6 +131,18 @@ const form: MockForm = {
               alt: "A book on a table.",
               isSpare: false,
             },
+            {
+              letter: "B" as const,
+              image: "mock/b.webp",
+              alt: "A cup.",
+              isSpare: false,
+            },
+            {
+              letter: "C" as const,
+              image: "mock/c.webp",
+              alt: "A pen.",
+              isSpare: true,
+            },
           ],
         };
       if (one.stimulusId === "hsk3-full-1/R2/s1")
@@ -160,7 +192,11 @@ const form: MockForm = {
       mediaAssets: [],
     },
   ],
-  items: [...testForm.items, item("W1", 2, "write_component")].map((one) => ({
+  items: [
+    ...testForm.items,
+    item("W1", 2, "write_component"),
+    item("L3", 1, "listen_pic_choice"),
+  ].map((one) => ({
     ...one,
     ...changed[one.itemId],
   })),
@@ -197,12 +233,16 @@ function show(path: string) {
 }
 
 // A marked mock of HSK 3, as the device reads it on signing in.
-async function open(missed: string[], formId = "hsk3-full-1") {
+async function open(
+  missed: string[],
+  formId = "hsk3-full-1",
+  answers: Record<string, string | null> = given,
+) {
   const id = storeResult(shell, {
     correct_items: 6 - missed.length,
     missed: missed.map((itemId) => ({
       itemId,
-      answer: given[itemId] ?? null,
+      answer: answers[itemId] ?? null,
     })),
     form_id: formId,
   });
@@ -256,6 +296,41 @@ test("misses stand by section, closed, each with its right answer", async () => 
       .getByRole("img")
       .getAttribute("alt"),
   ).toBe("A book on a table.");
+});
+
+// The pictures of an opened row: what each shows and what it is marked.
+const pictures = (found: HTMLElement) =>
+  within(found)
+    .getAllByRole("listitem")
+    .map((one) => [
+      within(one).getByRole("img").getAttribute("alt"),
+      one.textContent,
+    ]);
+
+test.each([
+  ["another picked", "B", ["Right answer", "", "Your answer"]],
+  ["left blank", null, ["Right answer", "", ""]],
+])("all three pictures of a question show, %s", async (_, picked, marks) => {
+  // The right one is A. Picked, where one was, is C.
+  await open([PICTURED], "hsk3-full-1", { [PICTURED]: picked && "C" });
+  const found = await row(0);
+  expect(pictures(found)).toEqual([
+    ["One egg.", marks[0]],
+    ["One roll.", marks[1]],
+    ["Three rolls.", marks[2]],
+  ]);
+  // Not said a second time under them.
+  expect(found.textContent).not.toContain("Your answer:");
+});
+
+test("a question of a picture bank shows the right one and the one picked", async () => {
+  await open([SAY], "hsk3-full-1", { [SAY]: "B" });
+  const found = await row(0);
+  expect(
+    within(found)
+      .getAllByRole("img")
+      .map((one) => one.getAttribute("alt")),
+  ).toEqual(["A book on a table.", "A cup."]);
 });
 
 test("a recording opens to its script, its pinyin and a way to hear it", async () => {
