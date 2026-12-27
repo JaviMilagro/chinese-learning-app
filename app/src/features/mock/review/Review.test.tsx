@@ -10,6 +10,7 @@ import type { TestItem } from "../../../lib/content-types";
 import { paperOf } from "../paper";
 import { mockResultRoutes } from "../results/routes";
 import { item, testForm } from "../testPaper";
+import { storeResult } from "./testing";
 
 const WRITE = "hsk3-full-1/W1/1";
 const SAY = "hsk3-full-1/L1/1";
@@ -65,30 +66,13 @@ const retests = () => [...shell.server.retests(shell.me).keys()];
 
 // A marked mock of HSK 3, as the device reads it on signing in.
 async function open(missed: string[], formId = "hsk3-full-1") {
-  const id = crypto.randomUUID();
-  shell.server.profiles.set(shell.me, onboarded());
-  shell.server.results(shell.me).set(id, {
-    id,
-    mode: "mock",
-    level: 3,
-    status: "final",
-    created_at: "2026-03-01T00:00:00+00:00",
-    total_items: 6,
+  const id = storeResult(shell, {
     correct_items: 6 - missed.length,
     missed: missed.map((itemId) => ({
       itemId,
       answer: itemId === SAY ? null : "B",
     })),
-    skills: null,
-    asked: null,
-    length: "full",
-    delivery: "paper",
     form_id: formId,
-    sections: [],
-    parts: [],
-    total: 100,
-    passed: false,
-    band: null,
   });
   await act(() => signIn(shell.client, shell.me));
   const router = createMemoryRouter(

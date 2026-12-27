@@ -133,3 +133,50 @@ test("what was missed is listed from the paper, and Done leads back", async ({
   await page.getByRole("button", { name: "Done" }).click();
   await expect(page.getByText("223 / 300", { exact: true })).toBeVisible();
 });
+
+// One marked sentence, with made-up feedback.
+const sentence = {
+  test_result_id: ID,
+  item_id: "hsk3-full-1/W2/1",
+  answer_text: "我参加比赛。",
+  feedback: {
+    estimatedScore: 78,
+    requiredWordUsed: true,
+    criteria: [
+      {
+        id: "content",
+        label: "Task & Content",
+        score: 22,
+        max: 25,
+        note: "Says what the picture shows.",
+      },
+    ],
+    correctedText: "我参加比赛了。",
+    edits: [
+      { original: "比赛", corrected: "比赛了", reason: "It has happened." },
+    ],
+    suggestedVocab: [
+      { word: "爱", pinyin: "ài", level: 1, meanings: ["to love"] },
+    ],
+  },
+};
+
+test("a written sentence shows its feedback", async ({ page }) => {
+  await stored(page, final);
+  await page.route("https://supabase.test/**/writing_submissions**", (route) =>
+    route.fulfill({ json: [sentence] }),
+  );
+  await page.goto(ADDRESS);
+  await page.getByRole("button", { name: "Writing feedback" }).click();
+  await expect(page.getByText("Estimated 78 / 100")).toBeVisible();
+  await page.getByRole("button", { name: "Score breakdown" }).click();
+  await expect(page.getByText("Says what the picture shows.")).toBeVisible();
+  await expect(
+    page.getByRole("button", { name: "Save to Vocabulary: 爱" }),
+  ).toBeVisible();
+  await page.screenshot({
+    path: "test-results/mock-writing.png",
+    fullPage: true,
+  });
+  await fitsSmallAndLarge(page);
+});

@@ -3,24 +3,17 @@
 // (docs/test-me.md §5.4, §10).
 
 import { useCallback } from "react";
-import { Navigate, useParams } from "react-router";
-import { useMockResult } from "../../../data/functions";
 import { useCardLevels, useRouting } from "../../../data/missed";
 import type { TestResult } from "../../../data/results";
 import type { TestItem } from "../../../lib/content-types";
 import { plural } from "../../../lib/format";
 import { headwordOf, underHeadword } from "../../../lib/headword";
-import { byId } from "../../../lib/levels";
 import { Button } from "../../../ui/Button";
-import { Dock } from "../../../ui/Dock";
-import { Loading } from "../../../ui/Loading";
 import { RouteButton } from "../../../ui/RouteButton";
-import { ScreenHeader } from "../../../ui/ScreenHeader";
-import { SectionBackground } from "../../../ui/SectionBackground";
-import { useLeave } from "../../../ui/useLeave";
 import { useLoaded, WhenRead } from "../../../ui/WhenRead";
 import { loadPaper } from "../papers";
 import { partName } from "../results/partNames";
+import { ResultScreen } from "./ResultScreen";
 import styles from "./review.module.css";
 
 function Items({
@@ -108,50 +101,26 @@ function Items({
   );
 }
 
-function Found({ id }: { id: string }) {
-  const result = useMockResult(id);
-  const report = `/test/mock/results/${id}`;
-  const leave = useLeave(report);
-  const found = typeof result === "object" && result ? result : null;
-  const formId = found?.formId;
+function Missed({ result }: { result: TestResult }) {
+  const { formId } = result;
   const load = useCallback(
     async () => (formId ? ((await loadPaper(formId))?.form.items ?? []) : []),
     [formId],
   );
-  const items = useLoaded(load);
-  // The score report says what there is instead.
-  if (result === null || result === "waiting")
-    return <Navigate to={report} replace />;
   return (
-    <SectionBackground section="testme">
-      <ScreenHeader
-        backLabel="Back to the score report"
-        onBack={leave}
-        label={found ? byId(found.level).label : "HSK mock"}
-        labelLang="en"
-        title="Missed items"
-      />
-      {found ? (
-        <WhenRead value={items} failure="The questions could not be loaded.">
-          {(items) => <Items result={found} items={items} />}
-        </WhenRead>
-      ) : (
-        <Loading />
-      )}
-      <Dock>
-        <Button
-          onClick={(clicks) => {
-            if (clicks < 2) leave();
-          }}
-        >
-          Done
-        </Button>
-      </Dock>
-    </SectionBackground>
+    <WhenRead
+      value={useLoaded(load)}
+      failure="The questions could not be loaded."
+    >
+      {(items) => <Items result={result} items={items} />}
+    </WhenRead>
   );
 }
 
 export function Review() {
-  const { id = "" } = useParams();
-  return <Found key={id} id={id} />;
+  return (
+    <ResultScreen title="Missed items">
+      {(result) => <Missed result={result} />}
+    </ResultScreen>
+  );
 }
