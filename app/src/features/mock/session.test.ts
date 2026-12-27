@@ -38,6 +38,8 @@ test("the answer window opens after the last play, and only then", () => {
   expect(once.stage).toMatchObject({ heard: 1, closes: null });
   const twice = heard(paper, once, 2, NOW);
   expect(twice.stage).toMatchObject({ closes: NOW + ANSWER_SEC * 1000 });
+  // The answer locks with the window.
+  expect(answer(paper, twice, PIC, "A", NOW + 15_000)).toBe(twice);
   // Told again, it does not start the window again.
   expect(heard(paper, twice, 2, NOW + 5000)).toBe(twice);
 });
@@ -166,6 +168,7 @@ test("what no longer fits a paper of the app is dropped", () => {
     { ...good, delivery: "pen" },
     { ...good, answers: null },
     { ...good, answers: { gone: "A" } },
+    { ...good, answers: { [BANK]: 1 } },
     { ...good, stage: null },
     { ...good, stage: { ...stage, page: 9 } },
     { ...good, stage: { ...stage, deadline: null } },

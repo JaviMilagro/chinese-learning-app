@@ -48,6 +48,8 @@ export const begin = (
 // The items the learner may answer now.
 function open(paper: Paper, { stage }: Session, now: number): string[] {
   if (stage.at === "listening") {
+    // The answer locks when its window closes.
+    if (stage.closes !== null && now >= stage.closes) return [];
     const step = paper.steps[stage.step];
     return step ? [step.item.itemId] : [];
   }
@@ -218,6 +220,9 @@ export function restore(
   )
     return null;
   const ids = new Set(paper.form.items.map((item) => item.itemId));
-  if (Object.keys(answers ?? {}).some((id) => !ids.has(id))) return null;
+  const bad = Object.entries(answers ?? {}).some(
+    ([id, value]) => !ids.has(id) || typeof value !== "string",
+  );
+  if (bad) return null;
   return { paper, session: session as Session };
 }
