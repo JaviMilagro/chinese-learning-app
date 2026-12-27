@@ -66,6 +66,8 @@ SUFFIX = re.compile("(?<=.)(?<![女幼婴孤少胎])[儿兒](?![子童女科歌]
 PARTICLE = re.compile(
     "(?<=慢慢|高兴|认真)地|(?<=好好儿)地|(?<![我你他她它您们])得(?=很|真|太|这么|那么|比|快|跳)"
 )
+# who speaks, in a script of two voices: not spoken, so no transcript has it (问： is spoken)
+SPEAKER = re.compile("[男女]：")
 HAN = re.compile(r"[\u3400-\u9fff]")
 
 Entry = dict[str, Any]
@@ -143,13 +145,14 @@ def is_ok(texts: list[str], heard: list[str], reading: Reading) -> bool:
     # A row that describes a clip in English cannot be compared.
     if len(texts) != 1 or re.search("[A-Za-z]", texts[0]):
         return False
-    wanted = reading(suffixless(texts[0]))
+    text = SPEAKER.sub("", texts[0])
+    wanted = reading(suffixless(text))
     if not wanted:
         return False
     short = [reading(suffixless(t)) for t in heard]
     # A transcript often leaves 儿 out. In a word it may not add it: 哪儿 is not 哪.
     if len(wanted) <= SHORT:
-        return any(reading(t) in (reading(texts[0]), wanted) for t in heard) and all(
+        return any(reading(t) in (reading(text), wanted) for t in heard) and all(
             len(s) <= len(wanted) for s in short
         )
     return all(s == wanted for s in short)

@@ -119,6 +119,8 @@ def test_a_joined_clip_is_stale_when_a_line_changes(change: str, tmp_path: Path)
         ("我们学习汉语", ["我們學習漢語", "我们学习汉语"], True),
         ("B 超", ["超", "超"], False),
         ("。", ["", ""], False),
+        ("女：你好吗？男：很好。", ["你好吗很好", "你好吗很好"], True),
+        ("问：你好吗？", ["你好吗", "你好吗"], False),  # 问： is said
     ],
 )
 def test_ok(text: str, heard: list[str], ok: bool) -> None:
