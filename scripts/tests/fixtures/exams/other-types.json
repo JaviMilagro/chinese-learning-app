@@ -1,0 +1,18 @@
+{
+ "listen_q_reply": {
+  "level": 1,
+  "stimuli": [
+   {"stimulusId": "hsk1-mini-99/L2/s1", "level": 1, "section": "listening", "part": "L2", "kind": "audio_sentence", "passage": null, "bank": null, "mediaAssets": [], "audio": {"path": "r9/r9_160.mp4", "script": "你喜欢看什么电影？", "introScript": null, "playCount": 2, "pauseBetweenPlaysSec": 3, "durationSec": null, "voices": ["yun"]}}
+  ],
+  "items": [
+   {"itemId": "hsk1-mini-99/L2/1", "stimulusId": "hsk1-mini-99/L2/s1", "itemNumber": 1, "level": 1, "mode": "mock", "section": "listening", "part": "L2", "type": "listen_q_reply", "grammarId": null, "showPinyin": "all", "prompt": {"hanzi": null, "tokensWithPinyin": null, "gapPinyin": null, "givenWord": null, "image": null, "minChars": null}, "options": [{"key": "A", "word": "现在八点。", "pinyin": "Xiànzài bā diǎn.", "meaning": "It is eight o'clock."}, {"key": "B", "word": "我喜欢看中国电影。", "pinyin": "Wǒ xǐhuan kàn Zhōngguó diànyǐng.", "meaning": "I like Chinese films."}, {"key": "C", "word": "我在学校。", "pinyin": "Wǒ zài xuéxiào.", "meaning": "I am at school."}], "answer": {"correctKey": "B", "correctOrder": null, "targetChar": null, "strokeDataRef": null}, "review": {"destination": "retest", "vocabWordId": null, "targetChar": null, "grammarId": null, "transcriptPinyin": "Nǐ xǐhuan kàn shénme diànyǐng?", "oneLineExplanation": "The question asks which films you like."}}
+  ]
+ },
+ "write_photo_sentence": {
+  "level": 3,
+  "stimuli": [],
+  "items": [
+   {"itemId": "hsk3-mini-99/W2/1", "stimulusId": null, "itemNumber": 1, "level": 3, "mode": "mock", "section": "writing", "part": "W2", "type": "write_photo_sentence", "grammarId": null, "showPinyin": "none", "prompt": {"hanzi": null, "tokensWithPinyin": null, "gapPinyin": null, "givenWord": "比赛", "image": "writing/task-05.webp", "minChars": null, "alt": "Two children play football while people cheer."}, "options": [], "answer": {"correctKey": null, "correctOrder": null, "targetChar": null, "strokeDataRef": null}, "review": {"destination": "retest", "vocabWordId": null, "targetChar": null, "grammarId": null, "transcriptPinyin": null, "oneLineExplanation": null}}
+  ]
+ }
+}
