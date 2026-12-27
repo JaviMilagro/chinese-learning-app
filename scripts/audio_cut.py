@@ -134,8 +134,8 @@ def level_db(y: Samples, rate: int) -> float:
     return float(20 * np.log10(np.sqrt((al**2).mean()))) if len(al) else -60.0
 
 
-def write_clip(y: Samples, rate: int, path: str) -> None:
-    """Level y to -20 dB with a soft limiter and 8 ms fades, and write it as AAC to path (.mp4)."""
+def levelled(y: Samples, rate: int) -> Samples:
+    """y at -20 dB, with a soft limiter and 8 ms fades."""
     y = y * 10 ** ((-20 - level_db(y, rate)) / 20)
     aa = np.abs(y)
     t0, c = 0.7, 0.891
@@ -144,6 +144,12 @@ def write_clip(y: Samples, rate: int, path: str) -> None:
     fade = int(0.008 * rate)
     y[:fade] *= np.linspace(0, 1, fade)
     y[-fade:] *= np.linspace(1, 0, fade)
+    return y
+
+
+def write_clip(y: Samples, rate: int, path: str) -> None:
+    """Level y and write it as AAC to path (.mp4)."""
+    y = levelled(y, rate)
     wav = path[:-4] + ".wav"
     with wave.open(wav, "wb") as ow:
         ow.setnchannels(1)

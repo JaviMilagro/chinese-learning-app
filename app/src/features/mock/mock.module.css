@@ -1,0 +1,75 @@
+.top {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.exit {
+  flex-shrink: 0;
+}
+
+.where {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 5px;
+  min-width: 0;
+}
+
+.where p {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 4px 12px;
+  margin: 0;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.bar {
+  composes: bar from "../../ui/Header.module.css";
+}
+
+.card {
+  composes: card from "../../ui/shared.module.css";
+}
+
+.ask {
+  margin: 0;
+  font-size: 17px;
+}
+
+.status {
+  margin: 0;
+  color: var(--secondary-text);
+  font-weight: 600;
+}
+
+.choices {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+/* A picture is chosen as any other option is. */
+.picture {
+  composes: option from "../../ui/QuizOption.module.css";
+}
+
+.letter {
+  composes: letter from "../../ui/QuizOption.module.css";
+}
+
+/* Three of them and what is above fit a low screen without scrolling. */
+.picture img {
+  min-width: 0;
+  max-width: min(220px, 100% - 3em);
+  max-height: max(64px, calc((100dvh - 305px) / 3));
+  margin-inline: auto;
+  border-radius: var(--radius-control);
+}
+
+.note {
+  composes: card from "../../ui/shared.module.css";
+  margin: 0;
+}
