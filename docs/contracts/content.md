@@ -95,11 +95,11 @@ A mock form is `{ formId, level, length, stimuli: MockStimulus[], items: TestIte
 
 Every picture of an item or of a bank has an `alt`: one plain English sentence that says what it shows, with no Chinese, and which does not give the answer away. A paper's pictures, draft or released, are under `exams/`.
 
-In a script, 男： and 女： say who speaks and are not spoken; 问： is spoken. `audio.voices` names who reads, in the order of their first line: `yun` for 女： and `zen` for 男： (either of them for a line with no mark), and `nostos` for 问：. A dialogue marks every line, two lines or more. A spoken question starts with 问：, in the recording with its text or on the item, never both. Once a recording has a `path`, `voices` is who reads that clip.
+In a script, 男： and 女： say who speaks and are not spoken; 问： is spoken. `audio.voices` names who reads, in the order of their first line: `yun` for 女： and `zen` for 男： (either of them for a line with no mark), and `nostos` for 问：. A dialogue marks every line, two lines or more, and is between a man and a woman (the one exception, the example paper of the tests, is named by item id in `scripts/paper_check.py`). A spoken question starts with 问：, in the recording with its text or on the item, never both. Once a recording has a `path`, `voices` is who reads that clip.
 
 The items of a form stand in the file in the exam's order, parts as in `exam-formats.json` and numbered 1, 2, 3 through them. At HSK 1 to 3 a listening recording has one question, as the app would play it again for each.
 
-No sentence of six characters or more, gaps filled with their answer, comes twice in one paper, in two papers, or in a paper and a Quick Quiz; the spoken question after 问： is left out. No picture comes twice in a paper or in two.
+No sentence of six characters or more, gaps filled with their answer, comes twice in one paper, in two papers, or in a paper and a Quick Quiz; the spoken question after 问： is left out. No picture, and no `alt`, comes twice in a paper or in two (the incomplete characters of Writing 1 are all described alike). The banks of a paper do not all leave the same letter unused. Pinyin is spaced as in the word cards: a number is one token, and 们 belongs to its word.
 
 The schemas are in `shared/schemas/` and the checks in `scripts/items_check.py`. They cover the question types of HSK 1 to 3: any other type or level is refused until its rules are written. The generated `TestItem` is one shape for every type, not a union: the app narrows by `type` (and `kind` for a stimulus) by hand.
 
