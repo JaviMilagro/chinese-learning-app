@@ -25,7 +25,7 @@ import { topicsOf } from "./topics";
 
 vi.mock("./topics", async (original) => {
   const real = await original<{ topicsOf: (level: number) => unknown }>();
-  return { topicsOf: vi.fn(real.topicsOf) };
+  return { ...real, topicsOf: vi.fn(real.topicsOf) };
 });
 
 const shell = setUpShell("talk");

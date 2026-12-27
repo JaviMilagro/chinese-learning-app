@@ -788,6 +788,7 @@ test("turned off it shows none, asks for none, and stays off", async () => {
   expect(readings()).toEqual([]);
   expect(api.pinyinOf).not.toHaveBeenCalled();
   cleanup();
+  tapTalk();
   show();
   await says("Listening to you");
   expect(toggle()).toHaveAttribute("aria-pressed", "false");
