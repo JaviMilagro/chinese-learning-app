@@ -66,11 +66,15 @@ const fail = (status: number, code: string) => {
 const offline = () => {
   fail(503, "provider_unavailable");
 };
+// Stored by the server, and shown so: the app reads its lists again only after
+// the sending has left the queue.
 const stored = async (request: MockRequest) => {
   await act(() => submitMock(request));
-  await waitFor(async () => {
-    expect(await unsent()).toEqual([]);
+  const shown = renderHook(() => useMockResult(request.id));
+  await waitFor(() => {
+    expect(shown.result.current).toMatchObject({ status: "marking" });
   });
+  shown.unmount();
 };
 
 // docs/contracts/app.md, A finished mock.

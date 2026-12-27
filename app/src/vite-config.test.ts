@@ -237,30 +237,6 @@ const filesIn = (folder: string) =>
     .map((entry) => relative(folder, join(entry.parentPath, entry.name)))
     .sort();
 
-// docs/contracts/content.md, Serving: every recorded clip goes with the build.
-test("the build copies the clips, and nothing else, to audio/", () => {
-  const { plugins } = build("")() as {
-    plugins: {
-      name?: string;
-      configResolved?: (config: object) => void;
-      writeBundle?: () => void;
-    }[];
-  };
-  const found = plugins.find((plugin) => plugin.name === "audio-files");
-  const outDir = mkdtempSync(join(tmpdir(), "build-"));
-  try {
-    found?.configResolved?.({ root: outDir, build: { outDir: "dist" } });
-    found?.writeBundle?.();
-    // Every clip there is, in every folder.
-    const all = filesIn("../assets/audio").filter((f) => f.endsWith(".mp4"));
-    expect(all.length).toBeGreaterThan(2000);
-    expect(filesIn(join(outDir, "dist/audio"))).toEqual(all);
-  } finally {
-    rmSync(outDir, { recursive: true });
-  }
-  // It copies every clip: slow on a busy computer.
-}, 60_000);
-
 type Served = {
   name?: string;
   configResolved?: (config: object) => void;
@@ -271,6 +247,40 @@ const served = (folder: string) =>
   (build("")() as { plugins: Served[] }).plugins.find(
     (plugin) => plugin.name === `${folder}-files`,
   );
+
+// docs/contracts/content.md, Serving: every recorded clip goes with the build.
+// Copying the thousands there are took most of a minute on a busy computer, so
+// the folder asked for is checked and a small made-up one is copied instead,
+// with the build's own choice of files.
+test("the build copies the clips, and nothing else, to audio/", async () => {
+  const { cpSync: copy } =
+    await vi.importActual<typeof import("node:fs")>("node:fs");
+  const clips = mkdtempSync(join(tmpdir(), "clips-"));
+  const outDir = mkdtempSync(join(tmpdir(), "build-"));
+  try {
+    for (const file of ["one.mp4", "words/two.mp4", "words/notes.json"]) {
+      mkdirSync(join(clips, file, ".."), { recursive: true });
+      writeFileSync(join(clips, file), file);
+    }
+    vi.mocked(cpSync).mockImplementationOnce((from, to, options) => {
+      expect(from).toBe(resolve("../assets/audio"));
+      copy(clips, to, options);
+    });
+    const found = served("audio");
+    found?.configResolved?.({ root: outDir, build: { outDir: "dist" } });
+    found?.writeBundle?.();
+    expect(filesIn(join(outDir, "dist/audio"))).toEqual([
+      "one.mp4",
+      join("words", "two.mp4"),
+    ]);
+  } finally {
+    rmSync(clips, { recursive: true });
+    rmSync(outDir, { recursive: true });
+  }
+  // And that folder is where the recorded clips are.
+  const recorded = filesIn("../assets/audio").filter((f) => f.endsWith(".mp4"));
+  expect(recorded.length).toBeGreaterThan(2000);
+});
 
 // No picture is made yet, so the copy is watched and not made.
 test("the build copies the pictures, and only .webp, to images/", () => {

@@ -5,6 +5,7 @@ import {
   act,
   fireEvent,
   render,
+  renderHook,
   screen,
   waitFor,
 } from "@testing-library/react";
@@ -12,7 +13,7 @@ import { createMemoryRouter, RouterProvider } from "react-router";
 import { afterEach, expect, test, vi } from "vitest";
 import { ApiError } from "../../../data/api";
 import { signIn } from "../../../data/fake-supabase";
-import { markMock, submitMock } from "../../../data/functions";
+import { markMock, submitMock, useMockResult } from "../../../data/functions";
 import { onboarded, setUpShell } from "../../../data/test-shell";
 import { mockResultRoutes } from "./routes";
 
@@ -56,9 +57,13 @@ async function submitted(answers: { itemId: string; answer: string }[]) {
 async function waiting() {
   // A sentence, so that the result waits to be marked.
   const id = await submitted([{ itemId: "one", answer: "我很好。" }]);
+  // The server having it is not the end: the screens show it as still to be
+  // sent until the app has settled the sending and read its own lists again.
+  const shown = renderHook(() => useMockResult(id));
   await waitFor(() => {
-    expect(shell.server.results(shell.me).has(id)).toBe(true);
+    expect(shown.result.current).toMatchObject({ status: "marking" });
   });
+  shown.unmount();
   const row = shell.server.results(shell.me).get(id);
   if (!row) throw new Error("not stored");
   return { id, row };
