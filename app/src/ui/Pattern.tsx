@@ -5,7 +5,9 @@
 import type { ReactNode } from "react";
 
 // A run of Chinese with its punctuation, or what stands in brackets.
-const PARTS = /(\p{Script=Han}[\p{Script=Han}…，]*|……|\([^)]*\))/u;
+const PARTS = /(\p{Script=Han}[\p{Script=Han}…，]*|……|[(（][^()（）]*[)）])/u;
+// What may stand between Chinese and the bracket with its pinyin.
+const BETWEEN = /^[，。、！？；：…·《》"'”’」』]*\s*$/u;
 // The English that names a slot, which is not pinyin.
 const SLOTS =
   /(\b(?:adj\.|adjective|verb|noun|number|direction|place|A|B)(?!\p{L}))/u;
@@ -21,13 +23,27 @@ const pinyin = (text: string): ReactNode =>
     ),
   );
 
-export const Pattern = ({ text }: { text: string }) =>
-  text.split(PARTS).map((part, i) =>
-    i % 2 === 0 ? (
-      part
-    ) : (
-      <span key={i} lang={part.startsWith("(") ? undefined : "zh-CN"}>
-        {part.startsWith("(") ? pinyin(part) : part}
+export function Pattern({
+  text,
+  prose = false,
+}: {
+  text: string;
+  // A sentence of English, where brackets may hold English too: only those
+  // after Chinese are pinyin.
+  prose?: boolean;
+}) {
+  const parts = text.split(PARTS);
+  const afterChinese = (i: number) =>
+    /^\p{Script=Han}/u.test(parts[i - 2] ?? "") &&
+    BETWEEN.test(parts[i - 1] ?? "");
+  return parts.map((part, i) => {
+    if (i % 2 === 0) return part;
+    const bracket = /^[(（]/u.test(part);
+    if (bracket && prose && !afterChinese(i)) return part;
+    return (
+      <span key={i} lang={bracket ? undefined : "zh-CN"}>
+        {bracket ? pinyin(part) : part}
       </span>
-    ),
-  );
+    );
+  });
+}

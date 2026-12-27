@@ -169,7 +169,7 @@ export function Feedback({
               — {STATES[one.state]}
               {one.note && (
                 <span>
-                  <Pattern text={one.note} />
+                  <Pattern text={one.note} prose />
                 </span>
               )}
             </p>

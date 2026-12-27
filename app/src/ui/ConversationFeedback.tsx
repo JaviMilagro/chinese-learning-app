@@ -164,7 +164,7 @@ export function ConversationFeedback({
           )}
           {takeaway && (
             <p className={styles.takeaway}>
-              <Pattern text={takeaway} />
+              <Pattern text={takeaway} prose />
             </p>
           )}
           {children}
@@ -196,7 +196,7 @@ export function ConversationFeedback({
                 </span>
                 {fix.note && (
                   <span>
-                    <Pattern text={fix.note} />
+                    <Pattern text={fix.note} prose />
                   </span>
                 )}
               </li>
@@ -207,14 +207,8 @@ export function ConversationFeedback({
       {words.length > 0 && <Words words={words} onSave={onSave} />}
       {practicePhrases.length > 0 && (
         <Disclosure
-          label={
-            <>
-              Practise saying these{" "}
-              <span className={styles.small}>
-                Speech recognition doesn't grade tones.
-              </span>
-            </>
-          }
+          label="Practise saying these"
+          note="Speech recognition doesn't grade tones."
           count={practicePhrases.length}
         >
           <ul className={styles.list}>
@@ -229,7 +223,7 @@ export function ConversationFeedback({
                 <span className={styles.small}>{REASONS[one.reasonTag]}</span>
                 {one.note && (
                   <span>
-                    <Pattern text={one.note} />
+                    <Pattern text={one.note} prose />
                   </span>
                 )}
               </li>
@@ -246,7 +240,7 @@ export function ConversationFeedback({
                   <Pattern text={use.pattern} />
                 </span>
                 <span className={styles.small}>
-                  <Pattern text={use.note} />
+                  <Pattern text={use.note} prose />
                 </span>
               </li>
             ))}

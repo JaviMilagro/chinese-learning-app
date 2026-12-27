@@ -168,6 +168,22 @@ test("a feedback with nothing in it draws no empty block", async () => {
   expect(says(/Practise saying these/)).toBe(false);
 });
 
+test("brackets are marked as pinyin only after Chinese, and the count stays up", async () => {
+  ask.mockResolvedValue({
+    ...MADE,
+    takeaway: "You said 喝茶 (hē chá) well (like a native).",
+  });
+  const { container } = await open();
+  const marked = [...container.querySelectorAll('[lang="zh-Latn"]')].map(
+    (one) => one.textContent,
+  );
+  expect(marked).toContain("(hē chá)");
+  expect(marked.join()).not.toContain("native");
+  expect(
+    screen.getByRole("button", { name: /Practise saying these/ }).textContent,
+  ).toBe("Practise saying these 1Speech recognition doesn't grade tones.");
+});
+
 test("with no badge and nothing to show, not even a card is drawn", () => {
   const nothing = {
     ...MADE,
