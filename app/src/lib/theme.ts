@@ -58,6 +58,13 @@ export const sections = {
     gradient: ["#FFF2EA", "#FFD9C6"],
     angle: "160deg",
   },
+  talk: {
+    accent: "#6A5AE0",
+    action: colors.brand,
+    text: "#453AB8",
+    gradient: ["#F3F0FF", "#E0ECFF"],
+    angle: "165deg",
+  },
   // Account keeps Home's purple on the plain page: its "gradient" is one colour.
   account: {
     accent: "#6A5AE0",

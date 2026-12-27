@@ -12,9 +12,17 @@ interface Drawn {
   // How much of the last picture the wash covered.
   wash: number[];
   sparks: number;
+  // The colours it filled with: the dots'.
+  fills: string[];
 }
 
-const blank = (): Drawn => ({ lines: [], dots: [], wash: [], sparks: 0 });
+const blank = (): Drawn => ({
+  lines: [],
+  dots: [],
+  wash: [],
+  sparks: 0,
+  fills: [],
+});
 
 let drawn: Drawn;
 let stops: unknown[];
@@ -24,6 +32,7 @@ let asked: number;
 let still: boolean;
 let listeners: Set<() => void>;
 let inView: ((shown: boolean) => void) | undefined;
+let watched: Element | undefined;
 
 beforeEach(() => {
   drawn = blank();
@@ -32,6 +41,7 @@ beforeEach(() => {
   frames = new Map();
   asked = 0;
   still = false;
+  watched = undefined;
   listeners = new Set();
   const gradient = {
     addColorStop: (_: number, colour: string) => stops.push(colour),
@@ -43,6 +53,9 @@ beforeEach(() => {
     },
     set strokeStyle(value: unknown) {
       if (typeof value === "string") drawn.lines.push(value);
+    },
+    set fillStyle(value: unknown) {
+      if (typeof value === "string") drawn.fills.push(value);
     },
     setTransform: (...args: unknown[]) => (transform = args),
     fillRect: () => {
@@ -92,7 +105,9 @@ beforeEach(() => {
           tell([{ isIntersecting }]);
         };
       }
-      observe = vi.fn();
+      observe = (element: Element) => {
+        watched = element;
+      };
       disconnect = () => {
         inView = undefined;
       };
@@ -244,6 +259,47 @@ test("sparks leave a trail: the wash lets some of the last frame through", () =>
   expect(washed("idle")).toBeGreaterThan(0.4);
   expect(washed("idle")).toBeLessThan(1);
   expect(washed("sleeping")).toBe(1);
+});
+
+// The last number of a colour: how solid it is.
+const solid = (colour: unknown) =>
+  Number(/([\d.]+)\)$/.exec(String(colour))?.[1]);
+
+// How heavy it looks in the end, when painted this solid over and over and
+// washed this much before each time.
+const heavy = (alpha: number, wash: number) =>
+  alpha / (1 - (1 - wash) * (1 - alpha));
+
+test("a frame of two ticks looks as heavy as the drawing's two of one", () => {
+  // What a frame painted: its first link, first dot, light and spark.
+  const painted = () => {
+    const found = take();
+    const [light, , , head] = stops.splice(0);
+    const [wash = 0] = found.wash;
+    const [, dot] = found.fills;
+    return [found.lines[0], dot, light, head].map((colour) =>
+      heavy(solid(colour), wash),
+    );
+  };
+  render(<NeuralOrb size={40} mode="idle" />);
+  // The first picture is one tick's, painted as the drawing paints.
+  const first = take();
+  const [wash = 0] = first.wash;
+  const drawing = [first.lines[0], first.fills[1], stops.splice(0)[0]].map(
+    (colour) => heavy(solid(colour), wash),
+  );
+  frame(100);
+  frame(133);
+  const two = painted();
+  // A spark's head, which the first picture has none of.
+  drawing.push(heavy(0.9, 0.4));
+  for (const [i, weight] of two.entries())
+    expect(Math.abs(weight - (drawing[i] ?? 0))).toBeLessThan(0.02);
+});
+
+test("it watches its own canvas to know whether it is in view", () => {
+  const view = render(<NeuralOrb size={40} mode="idle" />);
+  expect(watched).toBe(view.container.querySelector("canvas"));
 });
 
 test("the light behind it fades to clear white", () => {
