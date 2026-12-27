@@ -1,0 +1,73 @@
+/* HSK Speaking's screens: one card under the header. */
+.page {
+  composes: page from "../../ui/SectionBackground.module.css";
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 16px max(16px, calc(50% - 195px)) 24px;
+}
+
+.position {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--accent-text);
+  white-space: nowrap;
+}
+
+.card {
+  composes: card from "../../ui/shared.module.css";
+}
+
+/* The answer's card, centred: the higher specificity beats the shared rule. */
+section.card {
+  align-items: center;
+  padding: 32px 20px;
+  text-align: center;
+}
+
+.status {
+  min-height: 1.3em;
+  margin: 0;
+  font-family: var(--font-title);
+  font-size: min(26px, 6vw);
+  font-weight: 600;
+  line-height: 1.3;
+  /* A word is never broken: with large text the letters stop growing. */
+  overflow-wrap: normal;
+}
+
+/* The microphone is on: a red dot beside the word. */
+.status[data-recording]::before {
+  content: "";
+  display: inline-block;
+  width: 0.45em;
+  height: 0.45em;
+  margin-inline-end: 0.25em;
+  border-radius: 50%;
+  background: currentcolor;
+}
+
+p.status[data-recording] {
+  /* The dot stays beside its word. */
+  white-space: nowrap;
+  color: var(--danger);
+}
+
+/* Heard, not seen: the sentence's number, where nothing else is said. */
+.unseen {
+  composes: unseen from "../../ui/shared.module.css";
+}
+
+/* The button that goes on, which takes the focus. */
+.actions:empty {
+  display: none;
+}
+
+.level {
+  width: min(220px, 100%);
+}
+
+.quiet,
+.notice {
+  margin: 0;
+}

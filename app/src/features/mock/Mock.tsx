@@ -5,7 +5,6 @@
 import { useCallback, useEffect, useState } from "react";
 import { Navigate, useParams } from "react-router";
 import { useExamSession, useProfile } from "../../data/functions";
-import { byId } from "../../lib/levels";
 import { paperIds } from "../../lib/mocks";
 import { Button } from "../../ui/Button";
 import { ConfirmDialog } from "../../ui/ConfirmDialog";
@@ -15,6 +14,7 @@ import { SectionBackground } from "../../ui/SectionBackground";
 import { useLeave } from "../../ui/useLeave";
 import { useLoaded, WhenRead } from "../../ui/WhenRead";
 import { Break } from "./Break";
+import { Intro } from "./Intro";
 import { Listening } from "./Listening";
 import styles from "./mock.module.css";
 import { nextForm, type Paper } from "./paper";
@@ -177,27 +177,16 @@ function Loader({
               onTake={onTake}
             />
           );
-        const title = length === "full" ? "Full mock" : "Mini mock";
         return (
-          <>
-            <ScreenHeader
-              backLabel="Back to Test Me"
-              onBack={leave}
-              label={byId(level).label}
-              labelLang="en"
-              title={title}
-            />
-            <Button
-              onClick={(clicks) => {
-                if (clicks >= 2) return;
-                // Another tab began one meanwhile: that one, not a second.
-                if (kept !== null && kept !== first) onTake();
-                else setStarted(begin(paper, crypto.randomUUID(), "paper"));
-              }}
-            >
-              Start Listening
-            </Button>
-          </>
+          <Intro
+            paper={paper}
+            onBack={leave}
+            onBegin={() => {
+              // Another tab began one meanwhile: that one, not a second.
+              if (kept !== null && kept !== first) onTake();
+              else setStarted(begin(paper, crypto.randomUUID(), "paper"));
+            }}
+          />
         );
       }}
     </WhenRead>
