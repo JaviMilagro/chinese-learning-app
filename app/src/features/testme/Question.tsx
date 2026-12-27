@@ -1,6 +1,7 @@
 // One question, then its explanation (docs/test-me.md §5.2, §5.6).
 
 import { useEffect, useRef, useState } from "react";
+import { useRouting } from "../../data/missed";
 import type { MockStimulus, TestItem } from "../../lib/content-types";
 import { audioUrl } from "../../lib/audio";
 import { answerTone, toneVariables } from "../../lib/theme";
@@ -9,12 +10,11 @@ import { Button } from "../../ui/Button";
 import { useScreenHeading } from "../../ui/focus";
 import { QuizOption } from "../../ui/QuizOption";
 import { RouteButton } from "../../ui/RouteButton";
-import { useRouting } from "./missed";
+import { WriteChar } from "../../ui/WriteChar";
 import { Order } from "./Order";
 import { isRight, type Answer } from "./quizRound";
 import styles from "./quiz.module.css";
 import { Sentence } from "./Sentence";
-import { WriteChar } from "./WriteChar";
 
 const INSTRUCTIONS: Partial<Record<TestItem["type"], string>> = {
   read_word_meaning: "What does it mean?",
@@ -203,7 +203,12 @@ export function Question({
         )}
       </section>
       {target ? (
-        <WriteChar target={target} answered={answered} onAnswer={onAnswer} />
+        <WriteChar
+          target={target}
+          answered={answered}
+          tellsWrong
+          onAnswer={onAnswer}
+        />
       ) : tiles ? (
         <Order
           item={item}
