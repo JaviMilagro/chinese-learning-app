@@ -174,7 +174,11 @@ export function Miss({
             <span
               className={pictures.length > 0 ? styles.closedOnly : styles.right}
             >
-              Right answer: <Said shown={right} />
+              {/* A closed row shows a picture without the words for it. */}
+              <span className={right.image ? styles.spoken : undefined}>
+                Right answer:
+              </span>{" "}
+              <Said shown={right} />
             </span>
           </span>
         }

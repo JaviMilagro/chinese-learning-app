@@ -151,11 +151,22 @@ test("what was missed is listed from the paper, and Done leads back", async ({
   // row's picture goes, so that none shows twice.
   const pictured = page.getByRole("button", { name: /Question 1 / });
   const row = page.getByRole("listitem").filter({ has: pictured });
-  // Closed, its picture is small, beside the question's number.
+  // Closed, its picture is small, at the right by the chevron, and the words
+  // over it are a screen reader's only.
+  await expect(pictured).toHaveAccessibleName(/Right answer:/);
+  const words = await row.getByText("Right answer:").first().boundingBox();
+  expect(words?.width).toBeLessThanOrEqual(1);
+  const chevron = await pictured.locator("svg").boundingBox();
   const small = await row.getByRole("img").boundingBox();
   const where = await row.getByText(/^Question 1/).boundingBox();
   expect(small?.width).toBeCloseTo(56, 0);
   expect(small?.x).toBeGreaterThan((where?.x ?? 0) + (where?.width ?? 0));
+  const gap = (chevron?.x ?? 0) - ((small?.x ?? 0) + (small?.width ?? 0));
+  expect(gap).toBeGreaterThanOrEqual(0);
+  expect(gap).toBeLessThan(24);
+  // And level with it.
+  const middle = (box: typeof small) => (box?.y ?? 0) + (box?.height ?? 0) / 2;
+  expect(Math.abs(middle(small) - middle(chevron))).toBeLessThan(4);
   await pictured.click();
   await expect(row.getByRole("img")).toHaveCount(3);
   // In one row on a phone of the usual width.

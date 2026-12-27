@@ -55,27 +55,34 @@ li.item {
   display: none;
 }
 
-/* Closed, a picture answer is small, beside the question it answers. */
+/* Closed, a picture answer is small and stands by the chevron: one column down
+   the list. */
+.item button[aria-expanded="false"] > :has(.picture) {
+  flex: 1;
+}
+
 .item button[aria-expanded="false"] .summary:has(.picture) {
-  flex-flow: row wrap;
+  flex-direction: row;
   align-items: center;
-  column-gap: 10px;
+  justify-content: space-between;
+  gap: 10px;
 }
 
-.item button[aria-expanded="false"] .summary:has(.picture) > .where {
-  flex: 1 1 9em;
-}
-
-/* What the picture is, over it. */
-.item button[aria-expanded="false"] .summary:has(.picture) > :not(.where) {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  font-size: 11.5px;
-}
-
+/* The picture's width is its own, however large the text beside it. */
 .item button[aria-expanded="false"] .summary .picture {
+  flex-shrink: 0;
   width: 56px;
+}
+
+.item button[aria-expanded="false"] .summary:has(.picture) > :not(.where) {
+  flex-shrink: 0;
+  /* No empty line over the picture, where the unseen words are. */
+  line-height: 0;
+}
+
+/* Not seen, and still read out. */
+.item button[aria-expanded="false"] .spoken {
+  font-size: 0;
 }
 
 /* One row, which wraps when the text is large. */
