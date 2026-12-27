@@ -63,6 +63,10 @@ Owner: Platform writes the base (auth, errors, caps, deletion). Each feature age
 3. The answer is `{ feedback, reason }`. With fewer than 2 learner turns there is no model call: `{ "feedback": null, "reason": "too_short" }`.
 4. The ElevenLabs agent must have audio saving off and the shortest conversation retention the plan allows. The Talk To Me agent verifies this against the current ElevenLabs settings and a real test call before release.
 
+### HSK Speaking
+
+`POST /speaking/transcribe` takes one recording as the body itself, `Content-Type` `audio/webm`, `audio/mp4` or `audio/ogg`, at most 1,000,000 bytes; anything else is `invalid`. It is not a multipart upload, which the server would spool to disk: the recording stays in memory, is read no further than the limit, and nothing of it or of its text is kept or logged. Each call is one of the day's transcriptions, by rule 4. `uncertain` holds what was heard with less than an even chance, characters that stand together joined; the trial with real recordings sets that line.
+
 ## Caps
 
 Server settings, not code. The base reserves and returns the amount it is given; the seconds left today and the limit of 300 per call belong to the Talk To Me agent. The Talk To Me agent and the Mock exam agent report the measured cost of a call and a marking, so the owner can adjust them before release.
@@ -74,4 +78,5 @@ Server settings, not code. The base reserves and returns the amount it is given;
 | Writing sentence check | 20 | checks |
 | Mock marking | 2 | mocks |
 | HSK Speaking feedback | 3 | sessions |
+| HSK Speaking transcriptions | 60 | recordings |
 | Feedback phrase audio | 1,000 | characters |

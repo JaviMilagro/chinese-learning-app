@@ -1,0 +1,209 @@
+"""docs/contracts/api.md, HSK Speaking and rules 3, 4 and 6, against Postgres with the migrations and a stand-in for
+ElevenLabs that answers as its API reference says (app/services/elevenlabs.py). No call reaches the real service."""
+
+import asyncio
+import logging
+from typing import Any
+from uuid import UUID
+
+import httpx2
+import pytest
+from fastapi import FastAPI
+from fastapi.testclient import TestClient
+
+from app.auth import signed_in
+from app.errors import ApiError
+from app.routers.speaking import RECORDING_BYTES, recording
+from app.services.elevenlabs import ElevenLabs
+from app.services.supabase import Supabase
+from app.settings import Settings
+from tests.conftest import KEY, URL
+from tests.test_caps import data_api, learner, today, usage
+
+AUDIO = b"not really a recording"
+SAID = "我喜欢喝茶"
+
+
+def word(text: str, logprob: float = -0.01, kind: str = "word") -> dict[str, Any]:
+    return {"text": text, "type": kind, "logprob": logprob, "start": 0.0, "end": 0.1}
+
+
+class Scribe:
+    """ElevenLabs: answers every recording with what a test says, and keeps what it was sent."""
+
+    def __init__(self) -> None:
+        self.sent: list[httpx2.Request] = []
+        self.answer: httpx2.Response | type[httpx2.TransportError] = httpx2.Response(
+            200, json={"language_code": "zh", "text": SAID, "words": [word(c) for c in SAID]}
+        )
+
+    def handle(self, request: httpx2.Request) -> httpx2.Response:
+        request.read()
+        self.sent.append(request)
+        if isinstance(self.answer, type):
+            raise self.answer("secret detail", request=request)
+        return self.answer
+
+
+@pytest.fixture
+def scribe() -> Scribe:
+    return Scribe()
+
+
+@pytest.fixture
+def user(address: str) -> UUID:
+    return learner(address, 3)
+
+
+@pytest.fixture
+def api(app: FastAPI, client: TestClient, address: str, scribe: Scribe, user: UUID) -> TestClient:
+    app.state.settings = Settings(_env_file=None, supabase_url=URL, supabase_secret_key=KEY, cap_speaking_transcripts=2)
+    app.state.supabase = Supabase(URL, KEY, data_api(address))
+    app.state.scribe = ElevenLabs("el-key", "", httpx2.MockTransport(scribe.handle))
+    app.dependency_overrides[signed_in] = lambda: user
+    return client
+
+
+def send(api: TestClient, audio: bytes = AUDIO, media_type: str = "audio/webm;codecs=opus") -> httpx2.Response:
+    return api.post("/speaking/transcribe", content=audio, headers={"content-type": media_type})
+
+
+def used(address: str, user: UUID) -> int:
+    return usage(address, user).get(("speaking_transcripts", today()), 0)
+
+
+def test_a_recording_becomes_text(api: TestClient, scribe: Scribe, address: str, user: UUID) -> None:
+    response = send(api)
+    assert response.status_code == 200
+    assert response.json() == {"text": SAID, "uncertain": []}
+    assert used(address, user) == 1
+    (request,) = scribe.sent
+    assert str(request.url) == "https://api.elevenlabs.io/v1/speech-to-text"
+    assert request.headers["xi-api-key"] == "el-key"
+    assert request.headers["content-type"].startswith("multipart/form-data")
+    fields = {
+        "model_id": "scribe_v3",
+        "language_code": "zh",
+        "no_verbatim": "false",
+        "tag_audio_events": "false",
+        "numbers_format": "words",
+    }
+    for name, value in fields.items():
+        assert f'name="{name}"\r\n\r\n{value}\r\n'.encode() in request.content
+    assert b'filename="answer.webm"\r\nContent-Type: audio/webm\r\n\r\n' + AUDIO in request.content
+
+
+def test_unsure_words_that_stand_together_are_one(api: TestClient, scribe: Scribe) -> None:
+    words = [word("我\0", -2), word("把"), word("雨", -1), word("伞", -0.9), word(" ", -3, "spacing"), word("放", -1.5)]
+    words += [word("(cough)", -5, "audio_event"), word("好", -0.69), word("吗", -0.7)]
+    scribe.answer = httpx2.Response(200, json={"text": " 我把雨伞\0 ", "words": words})
+    assert send(api).json() == {"text": "我把雨伞", "uncertain": ["我", "雨伞", "放", "吗"]}
+
+
+@pytest.mark.parametrize("media_type", ["audio/mp4", "AUDIO/OGG; codecs=opus"])
+def test_what_a_recorder_makes_is_taken(api: TestClient, media_type: str) -> None:
+    assert send(api, media_type=media_type).status_code == 200
+
+
+@pytest.mark.parametrize(
+    "audio, media_type",
+    [
+        (AUDIO, "application/json"),
+        (AUDIO, "multipart/form-data; boundary=x"),
+        (AUDIO, ""),
+        (b"", "audio/webm"),
+        (bytes(RECORDING_BYTES + 1), "audio/webm"),
+    ],
+)
+def test_what_is_no_recording_is_refused_unpaid(
+    api: TestClient, scribe: Scribe, address: str, user: UUID, audio: bytes, media_type: str
+) -> None:
+    response = send(api, audio, media_type)
+    assert response.status_code == 422
+    assert response.json()["error"]["code"] == "invalid"
+    assert not scribe.sent and used(address, user) == 0
+
+
+def test_a_recording_at_the_limit_is_taken(api: TestClient) -> None:
+    assert send(api, bytes(RECORDING_BYTES)).status_code == 200
+
+
+def test_a_body_over_the_limit_is_not_read_to_its_end() -> None:
+    read = 0
+
+    class Endless:
+        headers = {"content-type": "audio/webm"}
+
+        async def stream(self) -> Any:
+            nonlocal read
+            while True:
+                read += 1
+                yield bytes(100_000)
+
+    with pytest.raises(ApiError):
+        asyncio.run(recording(Endless()))  # type: ignore[arg-type]
+    assert read == RECORDING_BYTES // 100_000 + 1
+
+
+def test_without_a_key_nothing_is_reserved(
+    app: FastAPI, api: TestClient, scribe: Scribe, address: str, user: UUID
+) -> None:
+    app.state.scribe = None
+    response = send(api)
+    assert response.status_code == 503
+    assert response.json()["error"]["code"] == "provider_unavailable"
+    assert used(address, user) == 0
+
+
+def test_the_day_has_its_limit(api: TestClient, scribe: Scribe, address: str, user: UUID) -> None:
+    assert [send(api).status_code for _ in range(2)] == [200, 200]
+    response = send(api)
+    assert response.status_code == 429
+    assert response.json()["error"]["code"] == "cap_reached"
+    assert response.json()["error"]["resetsAt"]
+    assert len(scribe.sent) == 2 and used(address, user) == 2
+
+
+@pytest.mark.parametrize(
+    "answer, kept",
+    [
+        # Surely no work: the unit comes back.
+        (httpx2.ConnectError, 0),
+        (httpx2.ConnectTimeout, 0),
+        (httpx2.Response(401, json={"detail": "secret detail"}), 0),
+        (httpx2.Response(500, text="secret detail"), 0),
+        (httpx2.Response(200, html="<p>secret detail</p>"), 0),
+        # It may have been paid for.
+        (httpx2.ReadTimeout, 1),
+        (httpx2.RemoteProtocolError, 1),
+        (httpx2.Response(200, json={"words": "secret detail"}), 1),
+    ],
+)
+def test_a_failure_keeps_the_unit_only_if_it_may_have_cost(
+    api: TestClient,
+    scribe: Scribe,
+    address: str,
+    user: UUID,
+    caplog: pytest.LogCaptureFixture,
+    answer: httpx2.Response | type[httpx2.TransportError],
+    kept: int,
+) -> None:
+    scribe.answer = answer
+    with caplog.at_level(logging.DEBUG):
+        response = send(api)
+    assert response.status_code == 503
+    assert response.json()["error"]["code"] == "provider_unavailable"
+    assert used(address, user) == kept
+    assert "secret detail" not in caplog.text + response.text
+
+
+def test_nothing_said_or_recorded_is_logged(api: TestClient, caplog: pytest.LogCaptureFixture) -> None:
+    with caplog.at_level(logging.DEBUG):
+        assert send(api).status_code == 200
+    assert SAID not in caplog.text and AUDIO.decode() not in caplog.text
+
+
+def test_a_stranger_is_refused(app: FastAPI, api: TestClient, scribe: Scribe) -> None:
+    app.dependency_overrides.clear()
+    assert send(api).status_code == 401
+    assert not scribe.sent
