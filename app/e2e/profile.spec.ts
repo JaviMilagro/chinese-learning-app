@@ -1,10 +1,16 @@
 // The profile in a real browser: docs/account.md §3.4.
 
 import { expect, test } from "@playwright/test";
+import { existsSync, readdirSync } from "node:fs";
 import { fits } from "./fits";
 import { signedIn } from "./learner";
 import { scaleText } from "./text";
 import { settle } from "./settle";
+
+const PAPERS = process.env.EXAMS_DIR ?? "../data/content/exams";
+const hsk3Paper =
+  existsSync(PAPERS) &&
+  readdirSync(PAPERS).some((name) => /^hsk3-.*\.json$/.test(name));
 
 for (const width of [320, 390]) {
   test(`the profile fits ${String(width)} px, with a long name and large text`, async ({
@@ -13,9 +19,12 @@ for (const width of [320, 390]) {
     await page.setViewportSize({ width, height: 844 });
     await signedIn(page.context(), "Ana".padEnd(40, "a"));
     await page.goto("/profile");
-    await expect(page.getByText("No HSK 3 mock taken yet")).toBeVisible();
     await page.getByRole("button", { name: "View breakdown" }).click();
     await expect(page.getByText("0 / 497")).toBeVisible();
+    // The bar is there once the app ships a paper of the level, and not before.
+    await expect(page.getByText("No HSK 3 mock taken yet")).toHaveCount(
+      hsk3Paper ? 1 : 0,
+    );
     await scaleText(page, 2);
     await fits(page);
     await page.getByRole("button", { name: "Sign out" }).click();

@@ -34,6 +34,12 @@ vi.mock("../../data/account", async (actual) => {
   };
 });
 
+// The levels the app has a mock paper of, whatever the repository holds.
+const papers = vi.hoisted(() => ({ levels: [] as number[] }));
+vi.mock("../../lib/mocks", () => ({
+  hasMock: (level: number) => papers.levels.includes(level),
+}));
+
 const shell = setUpShell("profile");
 standInForDialog();
 
@@ -50,6 +56,7 @@ beforeEach(() => {
   account.method = "email";
   account.sent = [];
   account.signOuts = 0;
+  papers.levels = [1, 2, 3];
 });
 
 const Screens = () =>
@@ -84,6 +91,14 @@ test("a Google learner is told so", async () => {
   account.method = "google";
   await open();
   expect(screen.getByText("Signed in with Google")).toBeInTheDocument();
+});
+
+// docs/account.md §3.4: the mock is spoken of only where there is a paper.
+test("with no paper of the level there is no word of a mock", async () => {
+  papers.levels = [1, 2];
+  await open({ hsk_level: 3, highest_unlocked_level: 3 });
+  expect(level()).toHaveTextContent("HSK 3 1,011 words");
+  expect(level()).not.toHaveTextContent(/mock|Pass/);
 });
 
 // docs/account.md §8: no mock taken yet. No score is made up.

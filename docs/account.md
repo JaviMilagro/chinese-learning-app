@@ -178,7 +178,7 @@ Mock progress and unlock thresholds follow `docs/hsk-exam-format.md` §8.1 and �
 - **Speaking exams (`HSK Speaking 3–6`):** Separate 100-point speaking tests (pass 60 / 100 at L3/L5/L6; L4 pass mark UNVERIFIED per `docs/hsk-exam-format.md` §8.4), practised in Test Me (`docs/test-me-speaking.md`); they do not gate level unlocks in Account.
 - **Boundary behaviour at HSK 1:** On `ProfileLevels.dc.html`, when `highest_unlocked_level = 1`, HSK 1 is `Current` and HSK 2–7–9 are `Locked`.
 - **Boundary behaviour at HSK 7–9:** On `Profile.dc.html`, hide the **"Preview HSK N+1"** row, show the estimated band headline (no pass/fail verdict), keep the 5 estimated section bars and *"Top level unlocked · HSK 7–9 (11,000 words)"* inside **View breakdown**, and offer a *"Take HSK 7–9 mock"* self-check CTA.
-- **No mock taken yet:** On `Profile.dc.html`, show *"No HSK N mock taken yet"* with an empty progress bar carrying the pass-line marker (`120 / 200` or `180 / 300`), keeping vocabulary familiarity inside **View breakdown**.
+- **No mock taken yet:** On `Profile.dc.html`, show *"No HSK N mock taken yet"* with an empty progress bar carrying the pass-line marker (`120 / 200` or `180 / 300`), keeping vocabulary familiarity inside **View breakdown**. In `app/` none of this (the line, the bar and the pass rule) is shown while the app ships no mock paper of that level, full or mini (`data/content/exams`); it comes back with the first one.
 
 ---
 
