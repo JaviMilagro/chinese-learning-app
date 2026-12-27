@@ -1,10 +1,12 @@
 // The feedback on one written sentence, as the server stores it
 // (server/app/services/mock_marking.py).
 
+import type { Level } from "../../../lib/content-types";
+
 export interface Suggested {
   word: string;
   pinyin: string;
-  level: number;
+  level: Level;
   meanings: string[];
 }
 

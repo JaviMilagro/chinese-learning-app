@@ -2,57 +2,62 @@
 // /test/mock/results/:id/writing (docs/test-me.md §8;
 // design/TestMeWritingFeedback.dc.html). Its scores are estimates.
 
-import { useCallback } from "react";
+import { useCallback, useId, useMemo } from "react";
 import { useWritingSubmissions } from "../../../data/functions";
 import { useRouting } from "../../../data/missed";
 import type { TestResult } from "../../../data/results";
-import type { TestItem } from "../../../lib/content-types";
 import { byId } from "../../../lib/levels";
 import { scoreTone, toneVariables } from "../../../lib/theme";
-import { wordsOfLevel } from "../../../lib/words";
+import { findWord } from "../../../lib/words";
 import { Disclosure } from "../../../ui/Disclosure";
 import { Loading } from "../../../ui/Loading";
 import { RouteButton } from "../../../ui/RouteButton";
-import { useLoaded } from "../../../ui/WhenRead";
+import { useLoaded, WhenRead } from "../../../ui/WhenRead";
 import { loadPaper } from "../papers";
 import { isMarked, type Feedback, type Suggested } from "./feedback";
 import { ResultScreen } from "./ResultScreen";
 import styles from "./writing.module.css";
 
-// A word as the lists compare their readings.
-const said = (pinyin: string) => pinyin.replaceAll(" ", "").toLowerCase();
+// The card of a suggested word, where it has one. A list not fetched offers no
+// button.
+const cardOf = ({ word, pinyin, level }: Suggested) =>
+  findWord(`${word}|${pinyin}`, level).then(
+    (card) => card?.id,
+    () => undefined,
+  );
 
-// The card of a suggested word, where it has one.
-async function cardOf({ word, pinyin, level }: Suggested) {
-  try {
-    const cards = await wordsOfLevel(level);
-    return cards.find(
-      (card) => card.word === word && said(card.pinyin) === said(pinyin),
-    )?.id;
-  } catch {
-    // Above HSK 3 there are no cards, and a list not fetched offers no button.
-    return undefined;
-  }
-}
+const reading = ({ word, pinyin }: Suggested) => `${word}|${pinyin}`;
 
-function Words({ words }: { words: readonly Suggested[] }) {
+// The words come as one string, so that they are what was read before as long as
+// they say the same: a save makes the sentences be read again, as new arrays, and
+// the button pressed must stay.
+function Words({ said }: { said: string }) {
   const { sent, send } = useRouting();
-  const load = useCallback(() => Promise.all(words.map(cardOf)), [words]);
+  // A word suggested twice has one row.
+  const once = useMemo(() => {
+    const words = JSON.parse(said) as Suggested[];
+    return [...new Map(words.map((one) => [reading(one), one])).values()];
+  }, [said]);
+  const load = useCallback(() => Promise.all(once.map(cardOf)), [once]);
   const cards = useLoaded(load);
   return (
     <ul className={styles.words}>
-      {words.map((suggested, i) => {
+      {once.map((suggested, i) => {
         const card = Array.isArray(cards) ? cards[i] : undefined;
         // As a missed question whose place is Vocabulary (data/missed.ts).
         const item = card
-          ? ({
+          ? {
               itemId: card,
               level: suggested.level,
-              review: { destination: "vocabulary", vocabWordId: card },
-            } as TestItem)
+              review: {
+                destination: "vocabulary" as const,
+                vocabWordId: card,
+                targetChar: null,
+              },
+            }
           : undefined;
         return (
-          <li key={suggested.word}>
+          <li key={reading(suggested)}>
             <p>
               <strong lang="zh-CN">{suggested.word}</strong>{" "}
               <span className={styles.pinyin} lang="zh-Latn">
@@ -75,6 +80,10 @@ function Words({ words }: { words: readonly Suggested[] }) {
   );
 }
 
+// One side of a change.
+const Part = ({ text }: { text: string }) =>
+  text ? <span lang="zh-CN">{text}</span> : "(nothing)";
+
 function Marks({
   feedback,
   answer,
@@ -85,9 +94,10 @@ function Marks({
   level: number;
 }) {
   const { correctedText, edits, criteria, suggestedVocab } = feedback;
+  const changes = useId();
   return (
     <>
-      {correctedText && correctedText !== answer && (
+      {correctedText !== answer && (
         <>
           <h3>Polished version</h3>
           <p lang="zh-CN" className={styles.chinese}>
@@ -96,16 +106,19 @@ function Marks({
         </>
       )}
       {edits.length > 0 && (
-        <ul className={styles.edits}>
-          {edits.map((edit, i) => (
-            <li key={i}>
-              <p lang="zh-CN" className={styles.chinese}>
-                {edit.original || "(nothing)"} → {edit.corrected || "(nothing)"}
-              </p>
-              <p>{edit.reason}</p>
-            </li>
-          ))}
-        </ul>
+        <>
+          <h3 id={changes}>What changed</h3>
+          <ul className={styles.edits} aria-labelledby={changes}>
+            {edits.map((edit, i) => (
+              <li key={i}>
+                <p className={styles.chinese}>
+                  <Part text={edit.original} /> → <Part text={edit.corrected} />
+                </p>
+                <p>{edit.reason}</p>
+              </li>
+            ))}
+          </ul>
+        </>
       )}
       <Disclosure label="Score breakdown" plain>
         <ul className={styles.criteria}>
@@ -128,70 +141,122 @@ function Marks({
       {suggestedVocab.length > 0 && (
         <>
           <h3>Words to learn</h3>
-          <Words words={suggestedVocab} />
+          <Words said={JSON.stringify(suggestedVocab)} />
         </>
       )}
     </>
   );
 }
 
+// The number of a sentence in its part: the end of its item's id.
+const numberOf = (itemId: string) =>
+  Number(itemId.slice(itemId.lastIndexOf("/") + 1));
+
+function Sentence({
+  itemId,
+  word,
+  written,
+  level,
+}: {
+  itemId: string;
+  // The word it was to use, where the paper is known.
+  word: string | null | undefined;
+  // Undefined when left blank: nothing was stored.
+  written: { answerText: string; feedback: unknown } | undefined;
+  level: number;
+}) {
+  const marked = isMarked(written?.feedback) ? written.feedback : undefined;
+  const unused = marked?.requiredWordUsed === false;
+  return (
+    <li className={styles.sentence}>
+      <div className={styles.head}>
+        <h2>Sentence {numberOf(itemId)}</h2>
+        {marked && (
+          <span
+            className={styles.score}
+            style={toneVariables(
+              scoreTone(marked.estimatedScore, byId(level).exam),
+            )}
+          >
+            Estimated {marked.estimatedScore} / 100
+          </span>
+        )}
+      </div>
+      {word ? (
+        <p>
+          Word to use: <span lang="zh-CN">{word}</span>
+          {unused && " · not in your sentence"}
+        </p>
+      ) : (
+        unused && <p>The word to use is not in your sentence.</p>
+      )}
+      {written ? (
+        <>
+          <h3>Your sentence</h3>
+          <p lang="zh-CN" className={styles.chinese}>
+            {written.answerText}
+          </p>
+          {marked ? (
+            <Marks
+              feedback={marked}
+              answer={written.answerText}
+              level={level}
+            />
+          ) : (
+            <p>Not marked yet.</p>
+          )}
+        </>
+      ) : (
+        <p>Left blank</p>
+      )}
+    </li>
+  );
+}
+
 function Sentences({ result }: { result: TestResult }) {
   const { id, level, formId } = result;
   const submissions = useWritingSubmissions(id);
-  const load = useCallback(
-    async () => (formId ? (await loadPaper(formId))?.form.items : undefined),
-    [formId],
-  );
-  // Without the paper the word each sentence was to use is left out.
-  const paper = useLoaded(load);
+  // None if the app no longer has the paper.
+  const load = useCallback(async () => {
+    const paper = formId ? await loadPaper(formId) : undefined;
+    return (
+      paper?.form.items.filter(
+        (item) => item.type === "write_photo_sentence",
+      ) ?? []
+    );
+  }, [formId]);
+  const asked = useLoaded(load);
   if (!submissions) return <Loading />;
-  if (submissions.length === 0)
-    return <p>There is no written sentence to give feedback on.</p>;
-  const inOrder = submissions.toSorted((a, b) =>
-    a.itemId.localeCompare(b.itemId, "en", { numeric: true }),
-  );
   return (
-    <ul className={styles.list}>
-      {inOrder.map(({ itemId, answerText, feedback }, i) => {
-        const word = Array.isArray(paper)
-          ? paper.find((item) => item.itemId === itemId)?.prompt.givenWord
-          : undefined;
-        const marked = isMarked(feedback) ? feedback : undefined;
+    <WhenRead value={asked} failure="The questions could not be loaded.">
+      {(items) => {
+        // A sentence left blank is only in the paper.
+        const ids = new Set([
+          ...items.map((item) => item.itemId),
+          ...submissions.map((one) => one.itemId),
+        ]);
+        if (ids.size === 0)
+          return <p>There is no written sentence to give feedback on.</p>;
         return (
-          <li key={itemId} className={styles.sentence}>
-            <div className={styles.head}>
-              <h2>Sentence {i + 1}</h2>
-              {marked && (
-                <span
-                  className={styles.score}
-                  style={toneVariables(
-                    scoreTone(marked.estimatedScore, byId(level).exam),
-                  )}
-                >
-                  Estimated {marked.estimatedScore} / 100
-                </span>
-              )}
-            </div>
-            {word && (
-              <p>
-                Word to use: <span lang="zh-CN">{word}</span>
-                {marked?.requiredWordUsed === false &&
-                  " · not in your sentence"}
-              </p>
-            )}
-            <h3>Your sentence</h3>
-            <p lang="zh-CN" className={styles.chinese}>
-              {answerText}
-            </p>
-            {marked ? (
-              <Marks feedback={marked} answer={answerText} level={level} />
-            ) : (
-              <p>Not marked yet.</p>
-            )}
-          </li>
+          <ul className={styles.list}>
+            {[...ids]
+              .sort((a, b) => numberOf(a) - numberOf(b))
+              .map((itemId) => (
+                <Sentence
+                  key={itemId}
+                  itemId={itemId}
+                  word={
+                    items.find((item) => item.itemId === itemId)?.prompt
+                      .givenWord
+                  }
+                  written={submissions.find((one) => one.itemId === itemId)}
+                  level={level}
+                />
+              ))}
+          </ul>
         );
-      })}
-    </ul>
+      }}
+    </WhenRead>
   );
 }
 

@@ -7,24 +7,42 @@ import { expect, test, vi } from "vitest";
 import { signIn } from "../../../data/fake-supabase";
 import { setUpShell } from "../../../data/test-shell";
 import { scoreTone } from "../../../lib/theme";
+import * as words from "../../../lib/words";
 import { byId } from "../../../lib/levels";
 import { paperOf } from "../paper";
 import { mockResultRoutes } from "../results/routes";
-import { testForm } from "../testPaper";
+import { item, testForm } from "../testPaper";
 import type { Feedback } from "./feedback";
 import { storeResult } from "./testing";
 
+// The sentences the paper asks for, by number, and whether it can be had.
+const paper = vi.hoisted(() => ({
+  numbers: [] as number[],
+  state: "here",
+}));
 vi.mock("../papers", () => ({
-  loadPaper: () =>
-    Promise.resolve(
+  loadPaper: () => {
+    if (paper.state === "failed") return Promise.reject(new Error("offline"));
+    if (paper.state === "gone") return Promise.resolve(undefined);
+    return Promise.resolve(
       paperOf({
         ...testForm,
-        items: testForm.items.map((one) => ({
-          ...one,
-          prompt: { ...one.prompt, givenWord: "参加" },
-        })),
+        items: [
+          ...testForm.items.filter(
+            (one) => one.type !== "write_photo_sentence",
+          ),
+          ...paper.numbers.map((n) =>
+            item("W2", n, "write_photo_sentence", {
+              prompt: {
+                ...item("W2", n, "write_photo_sentence").prompt,
+                givenWord: "参加",
+              },
+            }),
+          ),
+        ],
       }),
-    ),
+    );
+  },
 }));
 
 const feedback = (more: Partial<Feedback> = {}): Feedback => ({
@@ -61,11 +79,17 @@ const feedback = (more: Partial<Feedback> = {}): Feedback => ({
 });
 
 const shell = setUpShell("mock-writing");
+// What the next screen finds of its paper.
+let state = "here";
 
 async function open(
   sentences: [number, string, Feedback | null][],
   page = "/writing",
+  asked = sentences.map(([n]) => n),
 ) {
+  paper.numbers = asked;
+  paper.state = state;
+  state = "here";
   const id = storeResult(shell);
   for (const [n, answer_text, marks] of sentences) {
     const item_id = `hsk3-full-1/W2/${String(n)}`;
@@ -84,6 +108,11 @@ async function open(
   return { id, router };
 }
 const main = () => document.body.textContent;
+const headings = () =>
+  screen.getAllByRole("heading", { level: 2 }).map((one) => one.textContent);
+const card = (n: number) =>
+  screen.getByRole("heading", { name: `Sentence ${String(n)}` }).closest("li")
+    ?.textContent;
 const toneOf = (element: Element | null | undefined) =>
   (element as HTMLElement).style.getPropertyValue("--tone-text");
 
@@ -130,16 +159,124 @@ test("a sentence left as it was has no polished version", async () => {
   expect(main()).not.toContain("Words to learn");
 });
 
-test("sentences come in the paper's order, and one not marked says so", async () => {
+test("sentences are numbered as the paper does, the blank ones too", async () => {
+  await open(
+    [
+      [10, "第十。", null],
+      [3, "第三。", feedback()],
+    ],
+    "/writing",
+    [1, 3, 10],
+  );
+  await screen.findByText("Not marked yet.");
+  expect(headings()).toEqual(["Sentence 1", "Sentence 3", "Sentence 10"]);
+  expect(card(1)).toBe("Sentence 1Word to use: 参加Left blank");
+  expect(card(3)).toContain("第三。");
+  expect(card(10)).toContain("第十。");
+  expect(card(10)).not.toContain("Estimated");
+});
+
+test("without the paper it still says that the word was not used", async () => {
+  state = "gone";
   await open([
     [10, "第十。", null],
-    [2, "第二。", feedback()],
+    [3, "第三。", feedback({ requiredWordUsed: false })],
   ]);
-  await screen.findByText("Not marked yet.");
-  const [first, second] = screen.getAllByRole("heading", { level: 2 });
-  expect(first?.closest("li")?.textContent).toContain("第二。");
-  expect(second?.closest("li")?.textContent).toContain("第十。");
-  expect(second?.closest("li")?.textContent).not.toContain("Estimated");
+  await screen.findByText("The word to use is not in your sentence.");
+  expect(headings()).toEqual(["Sentence 3", "Sentence 10"]);
+  expect(main()).not.toContain("Word to use:");
+});
+
+test("a paper that cannot be read offers to reload", async () => {
+  state = "failed";
+  await open([[1, "我参加比赛。", feedback()]]);
+  await screen.findByText("The questions could not be loaded.");
+  expect(screen.getByRole("button", { name: "Reload" })).toBeTruthy();
+});
+
+test("a sentence with no word asked of it says nothing of one", async () => {
+  state = "gone";
+  await open([[1, "我参加比赛。", feedback({ requiredWordUsed: null })]]);
+  await screen.findByText("Estimated 78 / 100");
+  expect(main()).not.toContain("word to use");
+});
+
+test("each change is listed, and only its Chinese is read as Chinese", async () => {
+  await open([
+    [
+      1,
+      "我参加比赛的。",
+      feedback({
+        edits: [{ original: "的", corrected: "", reason: "Not needed." }],
+      }),
+    ],
+  ]);
+  const list = await screen.findByRole("list", { name: "What changed" });
+  const line = list.querySelector("p");
+  expect(line?.textContent).toBe("的 → (nothing)");
+  expect(line?.getAttribute("lang")).toBeNull();
+  expect(
+    [...(line?.querySelectorAll('[lang="zh-CN"]') ?? [])].map(
+      (part) => part.textContent,
+    ),
+  ).toEqual(["的"]);
+});
+
+test("a word list that cannot be fetched offers no button", async () => {
+  const lookup = vi
+    .spyOn(words, "findWord")
+    .mockRejectedValue(new Error("offline"));
+  await open([[1, "我参加比赛。", feedback()]]);
+  await screen.findByText("Words to learn");
+  await vi.waitFor(() => {
+    expect(lookup).toHaveBeenCalled();
+  });
+  await act(() => new Promise((resolve) => requestAnimationFrame(resolve)));
+  expect(screen.queryByRole("button", { name: /Save to/ })).toBeNull();
+  lookup.mockRestore();
+});
+
+test("a word suggested twice has one row", async () => {
+  const word = {
+    word: "爱",
+    pinyin: "ài",
+    level: 1 as const,
+    meanings: ["to love"],
+  };
+  await open([
+    [1, "我参加比赛。", feedback({ suggestedVocab: [word, { ...word }] })],
+  ]);
+  await screen.findByRole("button", { name: /Save to/ });
+  expect(screen.getAllByText("爱")).toHaveLength(1);
+});
+
+test("saving keeps the button pressed, with the focus, at the word's level", async () => {
+  await open([
+    [
+      1,
+      "我参加比赛。",
+      feedback({
+        suggestedVocab: [
+          { word: "该", pinyin: "gāi", level: 3, meanings: ["should"] },
+        ],
+      }),
+    ],
+  ]);
+  const save = await screen.findByRole("button", { name: /Save to/ });
+  save.focus();
+  fireEvent.click(save, { detail: 1 });
+  await vi.waitFor(() => {
+    expect(
+      [...shell.server.items(shell.me).values()].map((row) => [
+        row.item_key,
+        row.level,
+      ]),
+    ).toEqual([["该|gāi", 3]]);
+  });
+  // The saved row has been read again.
+  await act(() => new Promise((resolve) => requestAnimationFrame(resolve)));
+  expect(screen.getByRole("button", { name: /Saved to/ })).toBe(save);
+  expect(document.activeElement).toBe(save);
 });
 
 test("only a suggested word with a card of that reading can be saved", async () => {
