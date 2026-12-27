@@ -1,5 +1,5 @@
-"""audio_record.py without the models. Only the encoder test needs numpy and av, which CI has
-not."""
+"""audio_record.py without the models. The two real-sound tests run only where numpy (and, for the
+encoder, av) is installed: CI has neither and skips them."""
 
 import json
 from pathlib import Path
@@ -49,6 +49,7 @@ def test_the_first_of_the_best_takes_is_chosen() -> None:
         ("| a/1 | zen+yun | 喂。女：好的。 | 5 |", "before the first speaker"),
         ("| a/1 | yun | 男：喂。女：好。 | 4 |", "zen\\+yun"),
         ("| a/1 | yun | 好。 | two |", "not a row"),
+        ("a/1 | yun | 好。 | 2 |", "not a row"),
         ("| a1 | yun | 好。 | 2 |", "not a row"),
         ("| a/1 | yun | 好。 | 2 | note |", "not a row"),
         ("| a/1 | yun | 好。 | 2 |\n| a/1 | zen | 号。 | 2 |", "twice"),
@@ -139,6 +140,19 @@ def test_build_takes_the_best_take_or_the_pick(
     assert listener.asked == ["好。"]
 
 
+def test_another_voice_is_another_line() -> None:
+    assert R.digest("yun", "好。") != R.digest("zen", "好。")
+
+
+def test_a_pick_for_no_line_of_the_list_stops(made: dict[str, Any]) -> None:
+    take(made, 0, 1, "喂。")
+    take(made, 1, 1, "好。")
+    (made["takes"] / "picks.json").write_text(json.dumps({"a_1.2.old": 1}), encoding="utf-8")
+    with pytest.raises(SystemExit, match="a_1.2.old"):
+        run(made, Listener())
+    assert not made["clip"].exists()
+
+
 @pytest.mark.parametrize("wrong", ["no take", "names take 3"])
 def test_build_writes_nothing_without_every_take(made: dict[str, Any], wrong: str) -> None:
     made["clip"].write_text("old", encoding="utf-8")
@@ -187,3 +201,20 @@ def test_the_sound_starts_on_time(tmp_path: Path) -> None:
     back = R.decode(tmp_path / "x.tmp")
     start = np.argmax(np.abs(back) > 0.1) / R.RATE
     assert start == pytest.approx(0.5, abs=0.01)
+
+
+def test_the_lead_and_the_pause_of_real_sound() -> None:
+    np = pytest.importorskip("numpy")
+    import audio_cut as C
+
+    tone = 0.3 * np.sin(np.arange(R.RATE // 2) * 2 * np.pi * 440 / R.RATE)
+    silence = np.zeros(R.RATE)
+    spaced = R.trimmed(np.concatenate([silence, tone, silence]))
+    abrupt = R.trimmed(tone.copy())
+    assert C.bursts(spaced, R.RATE)[0][0] == pytest.approx(R.BEFORE, abs=0.015)
+    assert C.bursts(abrupt, R.RATE)[0][0] == pytest.approx(R.LEAD, abs=0.015)
+    # levelled: the tone goes in at -13.5 dB and comes out at -20
+    middle = spaced[int((R.BEFORE + 0.1) * R.RATE) : int((R.BEFORE + 0.4) * R.RATE)]
+    assert 10 * np.log10(np.mean(middle**2)) == pytest.approx(-20, abs=0.5)
+    first, second = C.bursts(R.joined([spaced, abrupt]), R.RATE)
+    assert second[0] - first[1] == pytest.approx(R.PAUSE, abs=0.015)
