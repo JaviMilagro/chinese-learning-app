@@ -10,7 +10,7 @@ How agents build the real app (`app/`, `server/`, `supabase/`) from the specs an
 | 2. Foundation | Done, 25 Dec 2026 | CI is green on `main` (`web`, `data`, `database`, `server`) and required for every merge. On the real Supabase project (Frankfurt, free plan) `supabase/check_project.py` ends with `ALL PASSED`, and the owner signed in with a real email link and loaded the HSK 1 words |
 | 3. Pilot | Done, 26 Dec 2026 | A learner can learn, review, quiz, save, search and hear the words of HSK 1 to 3, with and without a connection, in the design of the prototypes. Every pull request passed CI and two independent reviews with no Blocker or Major open. The app opens offline, and Home has its design. The contracts hold what the pilot taught (`docs/contracts/app.md`, Building a section). Left out: the gap-fill of word review. Not tried: Safari, Firefox, a real phone, a screen reader |
 | 4. First wave | Done, 27 Dec 2026 | Writing (trace, recall, mistakes, choosing characters, sentence practice), Listening (nine clips, practice and exam conditions, review), Quick Quiz and Retest with every kind of question at HSK 1 to 3, and Account (sign-in, first steps, profile, change of level, preview, deleting the account) work online and offline. Every pull request passed CI and two independent reviews with no Blocker or Major open. Every recording was checked by two speech models and the bad cuts were repaired; twelve words or sentences need a new recording. `docs/simplicity-report-3.md` judges the screens. Left out: the AI check of sentences (no budget yet), and the mock exam papers, which are written at the start of phase 5. Not tried: a real phone, Safari, Firefox, a screen reader, a native speaker, the deletion of an account on the real project |
-| 5. Second wave | In progress since 27 Dec 2026 | Started: the mock exam papers of Content, the Mock exam, Talk To Me, the shared pieces of App core, and five simpler screens. Next: HSK Speaking, once the feedback of Talk To Me is merged |
+| 5. Second wave | Done, 27 Dec 2026 | A learner can sit the mock exams of HSK 1 to 3 (two full papers and a mini one a level, all recorded and with their pictures), see the score, the missed items and the feedback on the writing, and unlock the next level. Talk To Me holds a spoken talk at the learner's level with pinyin, help, tips and conversation starters, and ends in feedback. HSK Speaking 3 is built and stays closed until the owner has tried it with their own voice (`SPEAKING_OPEN`). The owner's five simpler screens and the small points of `docs/simplicity-report-4.md` are in. Every pull request passed CI and two independent reviews with no Blocker or Major open. All AI services were stand-ins: no real call has been made. Not tried: a real phone, Safari, Firefox, a screen reader, a native speaker |
 
 ## Agents
 
@@ -82,7 +82,18 @@ One owner per flow that crosses sections. The owner writes its end-to-end test.
 - **App core:** `app/` with the tooling in `docs/code-standards.md` §3, `lib/` with its tests, the components `docs/contracts/app.md` lists for the pilot, the outbox, and sign-in (Google and email link) with a bare screen that Account replaces.
 - **Content:** schemas first, then the word export, because the pilot waits for it. Then characters (48 need a reading), clips, topics and exam formats.
 
-Content still to be made, in the order the sections need it: complete mock forms with pictures, audio and the spoken part instructions, none of which are recorded. The gap-fill of word review was left out of the pilot (26 December 2026): four readings kept finding example sentences that take a second word. It comes back only with sentences written for it, each checked to have one right answer.
+The gap-fill of word review was left out of the pilot (26 December 2026): four readings kept finding example sentences that take a second word. It comes back only with sentences written for it, each checked to have one right answer.
+
+## Phase 6 list
+
+What phase 5 left to look at. The flows, offline use, privacy and running costs of the Phases table come on top.
+
+- **First real calls, once the server has its keys:** how ElevenLabs ends a talk at the time limit; whether a finish right after hanging up is taken; how long a token lives and whether it opens one talk only; whether the cues for help and starters stay out of what the learner said; whether the tutor ever writes a stand-in for the name (`server/talk_agent/README.md`). What a talk and a marking really cost.
+- **HSK Speaking:** the owner's trial with their own voice, also on a real iPhone, where a long answer may pass the size limit and be stopped early.
+- **Talk To Me, later:** what `talk-to-me.md` lists under Later, and no play button beside the corrections (`POST /tts` is not built). The pinyin of a live talk is made by rules: about 95 of 100 sentences are right throughout.
+- **Offline:** a mock that never gets an answer from the server holds back the later ones in the outbox.
+- **Tests:** four that failed once on a loaded computer (the clips in the build, a cap whose time is past, a marking that fails, the mock in the browser with two workers). One browser tab crashed once in a full HSK 2 sitting and never again.
+- **Before release:** limits on the size and number of uploads at the host, its headers for `sw.js`, an app icon, and use of ElevenLabs stopped at the plan's limit.
 
 ## Decisions
 
@@ -118,6 +129,7 @@ Content still to be made, in the order the sections need it: complete mock forms
 | A talk whose connection is lost ends in its feedback; there is no automatic retry in v1 | `talk-to-me.md` §8 |
 | After a passed HSK 3 mock, HSK 4 is the level previewed and named next, though it is coming later | `account.md` §4 |
 | The owner's five simpler screens (27 Dec 2026): repeated labels, Change level, the mock bar on Profile, the skills of Test Me, Finish in Recall | `simplicity-report-3.md` |
+| The small points of the fourth simplicity report were built at the end of phase 5. Those that change a drawing wait for the owner | `simplicity-report-4.md` |
 | Content data stores no derivable display text, names every picture `image` and every recording path without "id"; HSK 7–9 has no mini mock | `content.md`, `test-me.md` §2.2 |
 | App core takes part in the pilot: the app opens offline, and Home gets its design. The refused changes stay on Home | Phases, above |
 | The gap-fill of word review waits for sentences written for it (the owner's choice, 26 Dec 2026); review is flashcards until then | `vocabulary.md` §5.3 |

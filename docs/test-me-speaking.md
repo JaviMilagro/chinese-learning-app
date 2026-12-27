@@ -61,6 +61,8 @@ Entry lives in `design/TestMe.dc.html` alongside Quick Quiz and HSK Mock, handin
 | **HSK 6**                      | Same 3-part structure as Level 5, harder material                                                                                                                                                                                                                        | No pinyin                                           | ~23 min incl. 10m prep                       | `VERIFIED` (§8.4: 100 pts, pass 60)                                                                |
 | **HSK 7–9**                    | Inside main paper (§7): **Speaking 1** (practical doc + role task, ~3m), **Speaking 2** (listen & answer 30s / 30s / 2m), **Speaking 3** (opinion ~3m), plus optional **Translation 2** (oral sight translation, 2 × ~2m)                                                | No pinyin                                           | ~20 min speaking (+ ~4 min oral translation) | `VERIFIED` (§7)                                                                                    |
 
+In `app/`, a Part 1 sentence that was cut off (a call, a hidden page) starts again from its beginning.
+
 ### 3.2 HSK 3 Prototype Prompt Bank (Verified in `data/hsk/2025/hsk1–3.json`)
 
 - **Part 1 (Listen & repeat — spoken audio only during attempt):**
