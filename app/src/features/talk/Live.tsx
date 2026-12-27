@@ -1,13 +1,14 @@
 // The talk itself (docs/talk-to-me.md §4.2): 小雅, what is said with its pinyin,
 // Mute and End.
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { Fragment, useCallback, useEffect, useRef, useState } from "react";
 import { Navigate, useSearchParams } from "react-router";
 import { useProfile, useTalkHelp, useTalkPinyin } from "../../data/functions";
 import { CONTENT_MAX_LEVEL } from "../../lib/config";
 import { MIC_SAID, type MicTrouble } from "../../lib/microphone";
 import { byId } from "../../lib/levels";
 import { Button } from "../../ui/Button";
+import { Disclosure } from "../../ui/Disclosure";
 import { Loading } from "../../ui/Loading";
 import { NeuralOrb } from "../../ui/NeuralOrb";
 import { useStale } from "../../ui/Reload";
@@ -33,6 +34,20 @@ const SAYS: Record<Exclude<Phase, "live" | "ended" | "lost">, string> = {
 };
 
 const isMic = (phase: Phase): phase is MicTrouble => phase in MIC_SAID;
+
+// An opened tip's note into view: the last one opens below the list's edge. The
+// press opens it first, and it is drawn by the next frame.
+function reveals(tip: HTMLLIElement) {
+  const reveal = () => {
+    requestAnimationFrame(() => {
+      tip.scrollIntoView({ block: "nearest" });
+    });
+  };
+  tip.addEventListener("click", reveal);
+  return () => {
+    tip.removeEventListener("click", reveal);
+  };
+}
 
 function Talk({
   onLeave,
@@ -129,18 +144,39 @@ function Talk({
         aria-label="Live conversation"
         className={styles.turns}
       >
-        {turns.map((turn, at) => (
-          <li key={at} className={styles.turn} data-speaker={turn.speaker}>
-            <span className={styles.name}>
-              {turn.speaker === "agent" ? "小雅: " : "You: "}
-            </span>
-            <span lang="zh-CN">{turn.zh}</span>
-            {pinyin.of(turn.zh) && (
-              <span lang="zh-Latn" className={styles.pinyin}>
-                {pinyin.of(turn.zh)}
+        {turns.map((turn) => (
+          <Fragment key={turn.id}>
+            <li className={styles.turn} data-speaker={turn.speaker}>
+              <span className={styles.name}>
+                {turn.speaker === "agent" ? "小雅: " : "You: "}
               </span>
+              <span lang="zh-CN">{turn.zh}</span>
+              {pinyin.of(turn.zh) && (
+                <span lang="zh-Latn" className={styles.pinyin}>
+                  {pinyin.of(turn.zh)}
+                </span>
+              )}
+            </li>
+            {turn.tip && (
+              <li key={turn.tip.id} className={styles.tip} ref={reveals}>
+                <Disclosure
+                  label={
+                    <>
+                      Tip: <span lang="zh-CN">{turn.tip.zh}</span>
+                      {turn.tip.pinyin && (
+                        <>
+                          {" "}
+                          <span lang="zh-Latn">({turn.tip.pinyin})</span>
+                        </>
+                      )}
+                    </>
+                  }
+                >
+                  <p className={styles.note}>{turn.tip.note}</p>
+                </Disclosure>
+              </li>
             )}
-          </li>
+          </Fragment>
         ))}
       </ol>
       <div className={styles.controls}>

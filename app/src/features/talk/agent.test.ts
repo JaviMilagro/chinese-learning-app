@@ -16,6 +16,29 @@ interface Options {
   }) => void;
 }
 
+const reports = () => ({
+  turn: vi.fn(),
+  cut: vi.fn(),
+  speaking: vi.fn(),
+  tip: vi.fn(),
+  ended: vi.fn(),
+});
+
+// A call, and what it reports to.
+async function dialled() {
+  const on = reports();
+  await startCall(
+    {
+      conversationToken: "token",
+      dynamicVariables: {},
+      firstMessage: "你好！",
+      speed: 1,
+    },
+    on,
+  );
+  return on;
+}
+
 test("the call is made as the server said, and reports what happens", async () => {
   const session = {
     getId: () => "conv_1",
@@ -23,7 +46,7 @@ test("the call is made as the server said, and reports what happens", async () =
     endSession: vi.fn().mockRejectedValue(new Error("already gone")),
   };
   sdk.startSession.mockResolvedValue(session);
-  const on = { turn: vi.fn(), cut: vi.fn(), speaking: vi.fn(), ended: vi.fn() };
+  const on = reports();
   const call = await startCall(
     {
       conversationToken: "token",
@@ -95,17 +118,48 @@ test.each([
     getId: () => "conv_1",
     connection: { getRoom: () => room },
   });
-  const on = { turn: vi.fn(), cut: vi.fn(), speaking: vi.fn(), ended: vi.fn() };
-  await startCall(
-    {
-      conversationToken: "token",
-      dynamicVariables: {},
-      firstMessage: "你好！",
-      speed: 1,
-    },
-    on,
-  );
+  const on = await dialled();
   if (why !== undefined) heard(why);
   (sdk.startSession.mock.calls[0]?.[0] as Options).onDisconnect(details);
   expect(on.ended).toHaveBeenCalledWith(fault);
+});
+
+// A call, and the tool its tips arrive by.
+async function tips() {
+  sdk.startSession.mockResolvedValue({ getId: () => "conv_1" });
+  const on = await dialled();
+  const { clientTools } = sdk.startSession.mock.lastCall?.[0] as {
+    clientTools: { emit_inline_tip: (given: object) => void };
+  };
+  return { on, tell: clientTools.emit_inline_tip };
+}
+
+test("a tip is passed on, and one that says nothing is not", async () => {
+  const { on, tell } = await tips();
+  tell({ zh: " 两碗米饭 ", pinyin: "liǎng wǎn mǐfàn", note: "Use 碗." });
+  tell({ zh: "两碗米饭", note: "Use 碗.", grammarId: "G1-001" });
+  tell({ zh: "", pinyin: "a", note: "b" });
+  tell({ zh: "好", pinyin: "hǎo", note: "  " });
+  tell({ zh: 2, note: "b" });
+  tell({});
+  expect(on.tip.mock.calls).toEqual([
+    [{ zh: "两碗米饭", pinyin: "liǎng wǎn mǐfàn", note: "Use 碗." }],
+    [{ zh: "两碗米饭", pinyin: "", note: "Use 碗." }],
+  ]);
+});
+
+test("a tip is no longer than fits the screen, and has Chinese in it", async () => {
+  const { on, tell } = await tips();
+  // At the limits, each character counted once.
+  const zh = "𠀀".repeat(40);
+  const pinyin = "a".repeat(200);
+  const note = "b".repeat(200);
+  tell({ zh, pinyin, note });
+  tell({ zh: `${zh}好`, note });
+  tell({ zh: "latin only", note });
+  tell({ zh: "好", pinyin: `${pinyin}a`, note: `${note}b` });
+  expect(on.tip.mock.calls).toEqual([
+    [{ zh, pinyin, note }],
+    [{ zh: "好", pinyin: "", note: `${"b".repeat(199)}…` }],
+  ]);
 });

@@ -6,7 +6,7 @@ import { api, ApiError } from "../../data/api";
 import { setTalk } from "../../data/functions";
 import type { Routes } from "../../lib/api-types";
 import { refusal, type MicTrouble } from "../../lib/microphone";
-import { loadSdk, startCall, type Turn } from "./agent";
+import { loadSdk, startCall, type Tip, type Turn } from "./agent";
 import type { Finished } from "./Feedback";
 import { finishKept, finishTalk, holdTalk } from "./finish";
 
@@ -21,6 +21,13 @@ const clean = (text: string) =>
     .slice(0, 500)
     .join("");
 const MOST_TURNS = 200;
+
+// A turn as the screen shows it: the learner's may have a correction.
+export interface Said extends Turn {
+  // Its own for as long as it stands, wherever it stands.
+  id: number;
+  tip?: Tip & { id: number };
+}
 // The longest a talk waits for the finishes of the ones left open.
 const KEPT_WAIT_MS = 3000;
 // The call asks for the microphone again: one gone by then is said as one that
@@ -32,7 +39,7 @@ export type Phase =
 
 export function useTalk({ level, topicId, englishHelp }: TalkStart) {
   const [phase, setPhase] = useState<Phase>("connecting");
-  const [turns, setTurns] = useState<readonly Turn[]>([]);
+  const [turns, setTurns] = useState<readonly Said[]>([]);
   const [speaking, setSpeaking] = useState(false);
   const [muted, setMuted] = useState(false);
   // The talk's own id, once there is one.
@@ -45,7 +52,9 @@ export function useTalk({ level, topicId, englishHelp }: TalkStart) {
 
   useEffect(() => {
     const id = crypto.randomUUID();
-    const said: Turn[] = [];
+    const said: Said[] = [];
+    // Numbers for the turns and their tips.
+    let ids = 0;
     // Read through a function: it changes while something is awaited.
     let left = false;
     const gone = () => left;
@@ -135,7 +144,11 @@ export function useTalk({ level, topicId, englishHelp }: TalkStart) {
       if (call && talk.conversationId === null) await named(call.id);
       over({
         conversationId: call?.id ?? null,
-        turns: said.map((turn) => ({ ...turn, asrLowConfidence: false })),
+        turns: said.map(({ speaker, zh }) => ({
+          speaker,
+          zh,
+          asrLowConfidence: false,
+        })),
       });
       await send().catch(() => undefined);
     };
@@ -182,7 +195,7 @@ export function useTalk({ level, topicId, englishHelp }: TalkStart) {
       dialled = startCall(connection, {
         turn: ({ speaker, zh }) => {
           if (said.length >= MOST_TURNS || !zh.trim()) return;
-          said.push({ speaker, zh: clean(zh) });
+          said.push({ id: ++ids, speaker, zh: clean(zh) });
           show();
         },
         cut: (whole, heard) => {
@@ -190,11 +203,19 @@ export function useTalk({ level, topicId, englishHelp }: TalkStart) {
             (turn) => turn.speaker === "agent" && turn.zh === clean(whole),
           );
           if (at < 0) return;
-          if (heard.trim()) said[at] = { speaker: "agent", zh: clean(heard) };
+          const stood = said[at];
+          if (heard.trim() && stood) said[at] = { ...stood, zh: clean(heard) };
           else said.splice(at, 1);
           show();
         },
         speaking: setSpeaking,
+        // For what the learner said last.
+        tip: (tip) => {
+          const turn = said.findLast(({ speaker }) => speaker === "user");
+          if (!turn) return;
+          said[said.indexOf(turn)] = { ...turn, tip: { ...tip, id: ++ids } };
+          show();
+        },
         ended: (fault) => {
           // Lost or over, the talk ends in its feedback.
           if (!finished) toFeedback(fault ? "lost" : "ended");

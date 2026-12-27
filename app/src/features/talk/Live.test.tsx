@@ -62,6 +62,8 @@ const microphone = (media: object | undefined) => {
 };
 
 beforeEach(() => {
+  // jsdom scrolls nothing and has no such method.
+  Element.prototype.scrollIntoView = vi.fn();
   log = [];
   getUserMedia.mockReset().mockResolvedValue(stream);
   microphone({ getUserMedia });
@@ -346,8 +348,13 @@ test("a lost call is said by the message that takes the focus, and once", async 
   expect(screen.getByRole("alert")).toHaveFocus();
   expect(screen.getAllByText(/The connection was lost\./)).toHaveLength(1);
   act(fail);
-  await seen("The connection was lost.");
-  expect(screen.getByRole("alert")).not.toHaveTextContent("connection was");
+  // The failure's message says it too: it may replace the first at once.
+  await vi.waitFor(() => {
+    expect(screen.getByRole("alert")).toHaveTextContent(
+      "The connection was lost. The feedback could not be made.",
+    );
+  });
+  expect(screen.getAllByText(/The connection was lost\./)).toHaveLength(1);
   vi.mocked(api.finishTalk).mockReturnValueOnce(new Promise(() => {}));
   click("Try again");
   await vi.waitFor(() => {
@@ -571,10 +578,13 @@ test("a correction changes 小雅's own turn, not the learner's same words", asy
   await says("Listening to you");
   turn("agent", "今天天气很好。");
   turn("user", "今天天气很好。");
+  const [line] = screen.getAllByRole("listitem");
   act(() => {
     on.cut("今天天气很好。", "今天天气");
   });
   expect(lines()).toEqual(["小雅: 今天天气", "You: 今天天气很好。"]);
+  // The same line, so the log does not say it as a new one.
+  expect(screen.getAllByRole("listitem")[0]).toBe(line);
   act(() => {
     on.cut("今天天气", "");
   });
@@ -799,6 +809,56 @@ test("a talk under way elsewhere is not finished under it", async () => {
   expect(api.finishTalk).not.toHaveBeenCalled();
   expect(await openIds()).toContain("other-tab");
   release();
+});
+
+const tip = (zh: string, pinyin = "liǎng wǎn mǐfàn") => {
+  act(() => {
+    on.tip({ zh, pinyin, note: `Why ${zh}.` });
+  });
+};
+
+test("a tip stands closed under what the learner said, and is not sent", async () => {
+  await open();
+  await says("Listening to you");
+  tip("早");
+  expect(lines()).toEqual([]);
+  turn("agent", "嗯，");
+  turn("user", "你好");
+  turn("user", "两个米饭");
+  turn("agent", "好的，两碗米饭。");
+  tip("两碗米饭");
+  expect(lines()).toEqual([
+    "小雅: 嗯，",
+    "You: 你好",
+    "You: 两个米饭",
+    expect.stringContaining("Tip: 两碗米饭 (liǎng wǎn mǐfàn)") as string,
+    "小雅: 好的，两碗米饭。",
+  ]);
+  const toggle = screen.getByRole("button", { name: /^Tip:/ });
+  expect(toggle).toHaveAttribute("aria-expanded", "false");
+  expect(screen.getByText("Why 两碗米饭.")).not.toBeVisible();
+  fireEvent.click(toggle);
+  expect(screen.getByText("Why 两碗米饭.")).toBeVisible();
+  // A turn that goes above it leaves it open.
+  act(() => {
+    on.cut("嗯，", "");
+  });
+  expect(screen.getByRole("button", { name: /^Tip:/ })).toBe(toggle);
+  expect(toggle).toHaveAttribute("aria-expanded", "true");
+  // Another for the same words takes its place, closed.
+  tip("两碗饭", "");
+  expect(screen.getByRole("button", { name: /^Tip:/ })).toHaveAttribute(
+    "aria-expanded",
+    "false",
+  );
+  expect(lines()[2]).toContain("Tip: 两碗饭 Why");
+  click("End");
+  await settled();
+  expect(finished()?.turns).toEqual([
+    { speaker: "user", zh: "你好", asrLowConfidence: false },
+    { speaker: "user", zh: "两个米饭", asrLowConfidence: false },
+    { speaker: "agent", zh: "好的，两碗米饭。", asrLowConfidence: false },
+  ]);
 });
 
 const answered = () =>
@@ -1105,7 +1165,11 @@ test.each([
     const timeUp = timers.mock.calls.find(([, ms]) => ms === limit)?.[0];
     act(end ?? (timeUp as () => void));
     timers.mockRestore();
-    await seen("The feedback could not be made. Your talk is still here.");
+    await vi.waitFor(() => {
+      expect(screen.getByRole("alert")).toHaveTextContent(
+        "The feedback could not be made. Your talk is still here.",
+      );
+    });
     await finishKept();
     expect(sends()).toHaveLength(1);
   },

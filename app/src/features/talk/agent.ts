@@ -3,6 +3,13 @@
 
 import type { Routes } from "../../lib/api-types";
 
+// A correction 小雅 shows for something the learner said.
+export interface Tip {
+  zh: string;
+  pinyin: string;
+  note: string;
+}
+
 export interface Turn {
   speaker: "agent" | "user";
   zh: string;
@@ -13,6 +20,7 @@ export interface CallEvents {
   // 小雅 was talked over: her last turn ends where she stopped.
   cut: (whole: string, said: string) => void;
   speaking: (speaking: boolean) => void;
+  tip: (tip: Tip) => void;
   // The call is over, by 小雅's end, ours, or a fault.
   ended: (fault: boolean) => void;
 }
@@ -30,6 +38,13 @@ interface Room {
 // Its file is not stored with the app (sw/build.ts).
 export const loadSdk = () => import("./elevenLabsSdk");
 
+// The most a tip may hold, in characters, so that it fits the list at 390 px:
+// a sentence, its sound and a short note.
+const TIP_ZH = 40;
+const TIP_PINYIN = 200;
+const TIP_NOTE = 200;
+const length = (text: string) => Array.from(text).length;
+
 export async function startCall(
   connection: Routes["POST /talk/sessions"]["answer"]["connection"],
   on: CallEvents,
@@ -46,6 +61,30 @@ export async function startCall(
       tts: { speed: connection.speed },
     },
     stripAudioTags: true,
+    // The tools of server/talk_agent/tools.json. What they are given is the
+    // model's own, so it is looked at before it is shown.
+    clientTools: {
+      emit_inline_tip: ({ zh, pinyin, note }: Partial<Tip>) => {
+        const text = (part: unknown) =>
+          typeof part === "string" ? part.trim() : "";
+        const [natural, why] = [text(zh), text(note)];
+        // More than a sentence, or no Chinese at all, is no tip.
+        if (!/\p{Script=Han}/u.test(natural) || length(natural) > TIP_ZH)
+          return;
+        if (!why) return;
+        const sound = text(pinyin);
+        on.tip({
+          zh: natural,
+          pinyin: length(sound) > TIP_PINYIN ? "" : sound,
+          note:
+            length(why) > TIP_NOTE
+              ? `${Array.from(why)
+                  .slice(0, TIP_NOTE - 1)
+                  .join("")}…`
+              : why,
+        });
+      },
+    },
     onMessage: ({ role, message }) => {
       on.turn({ speaker: role, zh: message });
     },

@@ -65,6 +65,19 @@
   color: var(--card);
 }
 
+.tip {
+  align-self: flex-end;
+  max-width: 88%;
+  overflow-wrap: anywhere;
+}
+
+.note {
+  margin: 0;
+  font-size: 12.5px;
+  line-height: 1.4;
+  color: var(--secondary-text);
+}
+
 .pinyin {
   display: block;
   margin-block-start: 2px;
