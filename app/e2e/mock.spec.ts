@@ -175,6 +175,20 @@ const snapper = (page: Page, info: TestInfo) => async (name: string) => {
   });
 };
 
+// A bank of pictures is two to a row, each picture as wide as its card.
+async function twoWide(page: Page) {
+  const bank = page.getByRole("group", { name: /^Answers to question/ });
+  const boxes = async (part: string) =>
+    Promise.all(
+      (await bank.locator(part).all()).map((one) => one.boundingBox()),
+    );
+  const [first, second, third] = await boxes("button");
+  const [picture] = await boxes("img");
+  expect(second?.y).toBe(first?.y);
+  expect(third?.y).toBeGreaterThan(first?.y ?? Infinity);
+  expect(picture?.width).toBeGreaterThan((first?.width ?? Infinity) * 0.9);
+}
+
 // One question to a page: the sentence, its whole bank and the clock are seen
 // together on a phone; on the smallest, the sentence and the clock.
 async function together(page: Page, entries: number) {
@@ -201,6 +215,7 @@ for (const width of [390, 320]) {
     await toReading(page);
     const snap = snapper(page, info);
     await together(page, 6);
+    await twoWide(page);
     await button(page, "Picture A").click();
     await snap("pictures-match");
     await button(page, "Next").click();

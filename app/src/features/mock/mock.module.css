@@ -124,6 +124,49 @@
   border-radius: var(--radius-control);
 }
 
+/* A bank of pictures, heard or read: two to a row, the letter in the corner.
+   Each picture takes its card's width, or less where three rows and the
+   question would not fit the screen. */
+.pictures {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.grid > .picture,
+.pictures > .entry {
+  position: relative;
+  flex-direction: column;
+  justify-content: center;
+  padding: 4px;
+}
+
+.grid > .picture > .letter,
+.pictures > .entry > .letter {
+  position: absolute;
+  top: 6px;
+  left: 6px;
+}
+
+.grid > .picture img,
+.pictures > .entry img {
+  max-width: 100%;
+  max-height: max(64px, calc((100dvh - 270px) / 3));
+  margin: 0;
+}
+
+/* Under the sentence, which takes room from them. */
+.pictures > .entry img {
+  max-height: max(56px, calc((100dvh - 375px) / 3));
+}
+
+.pictures .used {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  padding: 0 4px;
+  border-radius: var(--radius-small);
+  background: var(--card);
+}
+
 .used {
   font-size: 12px;
   font-weight: 600;
