@@ -44,7 +44,7 @@ let on: CallEvents;
 const call = {
   id: "conv_1",
   mute: vi.fn(),
-  askHelp: vi.fn(),
+  askHelp: vi.fn(() => true),
   hangUp: vi.fn(() => {
     log.push("hang up");
     return Promise.resolve(undefined);
@@ -90,7 +90,7 @@ beforeEach(() => {
   // As after a tap on Start.
   tapTalk();
   call.mute.mockClear();
-  call.askHelp.mockClear();
+  call.askHelp.mockReset().mockReturnValue(true);
   call.hangUp.mockClear();
 });
 
@@ -1398,17 +1398,18 @@ test("I'm stuck asks once, and shows what 小雅 gives until the reply", async (
   expect(drawer()).toHaveTextContent("Asking 小雅…");
 });
 
-test("help that never came is asked for again, and a late one is not shown", async () => {
+test("one ask is out at a time, and a late answer is not shown", async () => {
   await open();
   await says("Listening to you");
   click("I'm stuck");
   click("Hide help");
   click("I'm stuck");
-  expect(call.askHelp).toHaveBeenCalledTimes(2);
+  expect(call.askHelp).toHaveBeenCalledTimes(1);
   turn("user", "我看书。");
   gives();
   click("I'm stuck");
   expect(drawer()).toHaveTextContent("Asking 小雅…");
+  expect(call.askHelp).toHaveBeenCalledTimes(2);
 });
 
 test("the lines help was asked for go with the finish, each once", async () => {
@@ -1478,7 +1479,10 @@ test.each([
 test("help that comes at once is shown", async () => {
   await open();
   await says("Listening to you");
-  call.askHelp.mockImplementationOnce(gives);
+  call.askHelp.mockImplementationOnce(() => {
+    gives();
+    return true;
+  });
   click("I'm stuck");
   expect(drawer()).toHaveTextContent("I read.");
 });
@@ -1495,4 +1499,161 @@ test("a tip that goes takes the scroll it asked for with it", async () => {
   cleanup();
   expect(cancel).toHaveBeenCalledWith(frame);
   vi.restoreAllMocks();
+});
+
+const unanswered = () => screen.queryByText(/did not answer/);
+const wait = (ms: number) => {
+  act(() => {
+    vi.advanceTimersByTime(ms);
+  });
+};
+
+test("after 15 s with no answer it says so, and can be asked again", async () => {
+  await open();
+  await says("Listening to you");
+  vi.useFakeTimers();
+  click("I'm stuck");
+  wait(14_999);
+  expect(unanswered()).toBeNull();
+  wait(1);
+  expect(unanswered()).not.toBeNull();
+  expect(drawer()).toBeNull();
+  // One that comes now is for an ask given up.
+  gives();
+  click("I'm stuck");
+  expect(unanswered()).toBeNull();
+  expect(drawer()).toHaveTextContent("Asking 小雅…");
+  expect(call.askHelp).toHaveBeenCalledTimes(2);
+  // Answered, the clock is gone.
+  gives();
+  wait(20_000);
+  expect(unanswered()).toBeNull();
+  expect(drawer()).toHaveTextContent("I read.");
+  vi.useRealTimers();
+});
+
+test("an ask that could not be sent is said, and its line is not practised", async () => {
+  call.askHelp.mockReturnValue(false);
+  await open();
+  await says("Listening to you");
+  turn("agent", "你好！");
+  click("I'm stuck");
+  expect(unanswered()).not.toBeNull();
+  click("End");
+  await vi.waitFor(() => {
+    expect(finished()?.signals).toBeUndefined();
+  });
+});
+
+test("asked before 小雅 has spoken, no empty line is practised", async () => {
+  await open();
+  await says("Listening to you");
+  click("I'm stuck");
+  click("End");
+  await vi.waitFor(() => {
+    expect(finished()?.signals).toBeUndefined();
+  });
+});
+
+test("I'm stuck waits for the call", async () => {
+  vi.mocked(startCall).mockReturnValue(new Promise(() => undefined));
+  await open();
+  await says("Connecting…");
+  expect(screen.getByRole("button", { name: "I'm stuck" })).toBeDisabled();
+});
+
+test("at the 200th turn the learner's reply still closes the drawer", async () => {
+  await open();
+  await says("Listening to you");
+  for (let at = 0; at < 200; at++) turn("agent", "好");
+  click("I'm stuck");
+  turn("user", "好");
+  expect(drawer()).toBeNull();
+});
+
+// A list 200 high with 700 in it: jsdom lays nothing out.
+function laidOut() {
+  const list = screen.getByRole("log");
+  Object.defineProperties(list, {
+    scrollHeight: { value: 700 },
+    clientHeight: { value: 200 },
+    scrollTop: { value: 0, writable: true },
+  });
+  return (top: number) => {
+    list.scrollTop = top;
+    fireEvent.scroll(list);
+    return list;
+  };
+}
+
+test("the drawer, a tip and a correction move the list only for one at its end", async () => {
+  await open();
+  await says("Listening to you");
+  const scrolledTo = laidOut();
+  turn("agent", "嗯，好的。");
+  turn("user", "两个米饭");
+  const list = scrolledTo(0);
+  click("I'm stuck");
+  expect(list.scrollTop).toBe(0);
+  tip("两碗米饭");
+  expect(list.scrollTop).toBe(0);
+  act(() => {
+    on.cut("嗯，好的。", "嗯，");
+  });
+  expect(list.scrollTop).toBe(0);
+  // Back at the end, it is followed again.
+  scrolledTo(500);
+  list.scrollTop = 400;
+  click("Hide help");
+  expect(list.scrollTop).toBe(700);
+});
+
+const askedFor = () =>
+  vi.mocked(api.pinyinOf).mock.calls.map(([, text]) => text);
+const refused = (code: "cap_reached" | "conflict" | "not_found") => {
+  vi.mocked(api.pinyinOf).mockImplementation(() =>
+    Promise.reject(new ApiError(code)),
+  );
+};
+
+test("a line is asked for three times at most", async () => {
+  refused("cap_reached");
+  await open();
+  await says("Listening to you");
+  turn("agent", "好");
+  for (let at = 0; at < 5; at++) {
+    await settled();
+    turn("user", "OK");
+  }
+  await settled();
+  expect(askedFor()).toEqual(["好", "好", "好"]);
+});
+
+test.each(["conflict", "not_found"] as const)(
+  "after %s a line is not asked for again",
+  async (code) => {
+    refused(code);
+    await open();
+    await says("Listening to you");
+    turn("agent", "好");
+    await settled();
+    turn("user", "OK");
+    await settled();
+    expect(askedFor()).toEqual(["好"]);
+  },
+);
+
+test("the newest lines are asked first, and three again at a time", async () => {
+  refused("cap_reached");
+  await open();
+  await says("Listening to you");
+  fireEvent.click(toggle());
+  for (const zh of ["一", "二", "三", "四", "五"]) turn("agent", zh);
+  fireEvent.click(toggle());
+  await settled();
+  expect(askedFor()).toEqual(["五", "四", "三", "二", "一"]);
+  vi.mocked(api.pinyinOf).mockClear();
+  turn("user", "六");
+  await settled();
+  expect(askedFor()).toEqual(["六", "五", "四", "三"]);
 });

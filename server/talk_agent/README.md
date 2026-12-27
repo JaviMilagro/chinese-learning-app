@@ -61,3 +61,8 @@ Talks now spend the plan's credits. Start the server (`uv run uvicorn app.main:c
    settings record none and delete a call after one day, and the server deletes it when the talk is finished.
 8. What did one 5-minute call and one feedback cost? The daily caps are adjusted from that.
 9. Read ElevenLabs' and Anthropic's current terms on what they keep, for the privacy note.
+10. Does the message `user_requested_help`, sent as the learner's, make the agent call `emit_help_suggestions`?
+11. Does it cut the agent off while it speaks, or before its first line?
+12. Does it come back as a `user_transcript`, in exactly that text? The app drops only that text.
+13. Does ElevenLabs list it as a turn of the learner in the conversation?
+14. Do a tip's tool call and the transcript carry an `event_id` that pairs a tip with its turn?

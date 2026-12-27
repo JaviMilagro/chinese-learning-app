@@ -151,9 +151,11 @@ test("a tip is passed on, and one that says nothing is not", async () => {
 
 test("asking for help is sent as the agent's prompt names it", async () => {
   const sendUserMessage = vi.fn();
+  let open = false;
   sdk.startSession.mockResolvedValue({
     getId: () => "conv_1",
     sendUserMessage,
+    isOpen: () => open,
   });
   const on = reports();
   const call = await startCall(
@@ -165,7 +167,10 @@ test("asking for help is sent as the agent's prompt names it", async () => {
     },
     on,
   );
-  call.askHelp();
+  expect(call.askHelp()).toBe(false);
+  expect(sendUserMessage).not.toHaveBeenCalled();
+  open = true;
+  expect(call.askHelp()).toBe(true);
   expect(sendUserMessage.mock.calls).toEqual([["user_requested_help"]]);
   // Sent back as if the learner had said it, it is no turn of theirs.
   const { onMessage } = sdk.startSession.mock.lastCall?.[0] as {
@@ -176,13 +181,18 @@ test("asking for help is sent as the agent's prompt names it", async () => {
   expect(on.turn.mock.calls).toEqual([[{ speaker: "user", zh: "我很好" }]]);
 });
 
-test("help is passed on with the replies that have words", async () => {
+// A call, and the tool its help arrives by.
+async function helps() {
   sdk.startSession.mockResolvedValue({ getId: () => "conv_1" });
   const on = await dialled();
   const { clientTools } = sdk.startSession.mock.lastCall?.[0] as {
     clientTools: { emit_help_suggestions: (given: object) => void };
   };
-  const tell = clientTools.emit_help_suggestions;
+  return { on, tell: clientTools.emit_help_suggestions };
+}
+
+test("help is passed on with the replies that have words", async () => {
+  const { on, tell } = await helps();
   tell({
     lastLineEn: " What did you do? ",
     zh1: "我看书。",
@@ -228,5 +238,26 @@ test("a tip is no longer than fits the screen, and has Chinese in it", async () 
   expect(on.tip.mock.calls).toEqual([
     [{ zh, pinyin, note }],
     [{ zh: "好", pinyin: "", note: `${"b".repeat(199)}…` }],
+  ]);
+});
+
+test("help is no longer than fits the drawer, and its replies are Chinese", async () => {
+  const { on, tell } = await helps();
+  const zh = "好".repeat(40);
+  tell({
+    lastLineEn: "a".repeat(301),
+    zh1: zh,
+    pinyin1: "b".repeat(201),
+    english1: "c".repeat(201),
+    zh2: `${zh}好`,
+  });
+  tell({ zh1: "Latin only" });
+  expect(on.help.mock.calls).toEqual([
+    [
+      {
+        lastLineEn: `${"a".repeat(299)}…`,
+        replies: [{ zh, pinyin: "", english: `${"c".repeat(199)}…` }],
+      },
+    ],
   ]);
 });

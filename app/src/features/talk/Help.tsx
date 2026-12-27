@@ -10,7 +10,12 @@ export function Help({ id, found }: { id: string; found?: Found }) {
       <div aria-live="polite">
         {found ? (
           <>
-            {found.lastLineEn && <p>{found.lastLineEn}</p>}
+            {found.lastLineEn && (
+              <>
+                <p className={styles.sound}>小雅 just said</p>
+                <p>{found.lastLineEn}</p>
+              </>
+            )}
             {found.replies.length > 0 && (
               <>
                 <p>You could say:</p>
