@@ -145,16 +145,18 @@ def test_what_fails_a_check_is_left_out(api: TestClient, voice: Voice, claude: C
     bare = fix("很好", "hěn hǎo", "很好", "hen hao", None)
     mixed = fix("很好", "hěn hao3", "很好", "hěn hǎo", None)
     phrase = {"word": "饭馆", "pinyin": "fànguǎn", "reasonTag": "used_help", "note": "Looked up (G1-001)."}
+    bare_id = phrase | {"note": "See G1-001."}
     word = {"word": "辣", "pinyin": "la", "meanings": ["spicy", "hot", "peppery", "burning"]}
     claude.reply = json.dumps(
         {
             "takeaway": "Good use of 先……再…… (G3-082).",
             "grammarUsed": [
-                {"grammarId": "G3-082", "pattern": "先……再…… G3-082", "note": "我们先看菜单。"},
+                {"grammarId": "G3-082", "pattern": "先……再…… (G3-082)", "note": "我们先看菜单。"},
+                {"grammarId": "G3-013", "pattern": "两碗 G3-013", "note": "x"},
                 {"grammarId": "G9-999", "pattern": "跟……", "note": "x"},
             ],
             "fixes": [numbered, bare, mixed, good, unknown, particle],
-            "practicePhrases": [phrase, phrase | {"pinyin": "fanguan"}],
+            "practicePhrases": [phrase, phrase | {"pinyin": "fanguan"}, bare_id],
             "words": [
                 word,
                 {"word": "长", "pinyin": "zhǎng", "meanings": ["to grow"]},
@@ -174,7 +176,7 @@ def test_what_fails_a_check_is_left_out(api: TestClient, voice: Voice, claude: C
         ("fix3", "呢", None),
     ]
     assert made["fixes"][0]["note"] == "Use 碗 here."
-    assert made["practicePhrases"] == [phrase | {"id": "pr1", "note": "Looked up."}]
+    assert made["practicePhrases"] == [phrase | {"id": "pr1", "note": "Looked up."}, phrase | {"id": "pr2", "note": ""}]
     # The level and the pinyin are the syllabus's; the reading asked for picks between two.
     assert [(each["word"], each["pinyin"], each["level"]) for each in made["words"]] == [
         ("辣", "là", 4),

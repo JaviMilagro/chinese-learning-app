@@ -123,13 +123,19 @@ def _draft(claude: ClaudeClient, level: int, said: dict[str, Any]) -> Draft:
     return claude.ask(SYSTEM.format(level=level, grammar=grammar), said, Draft)
 
 
+def _shown(text: str) -> str:
+    """A sentence as the learner may see it: empty when a grammar id is left in it."""
+    text = chinese.without_ids(text)
+    return "" if chinese.has_id(text) else text
+
+
 def check(draft: Draft) -> dict[str, Any]:
     """docs/contracts/api.md, rule 7: drops what fails, and takes the level of a word from the syllabus."""
     ids = {point["id"] for point in chinese.grammar(7)}
     used = [
-        use.model_copy(update={"pattern": chinese.without_ids(use.pattern), "note": chinese.without_ids(use.note)})
+        use.model_copy(update={"pattern": pattern, "note": _shown(use.note)})
         for use in draft.grammarUsed
-        if use.grammarId in ids
+        if use.grammarId in ids and (pattern := _shown(use.pattern))
     ]
     fixes = [
         fix
@@ -143,19 +149,19 @@ def check(draft: Draft) -> dict[str, Any]:
         if (entry := chinese.listed(item.word, item.pinyin)) and item.meanings
     ]
     return {
-        "takeaway": chinese.without_ids(draft.takeaway),
+        "takeaway": _shown(draft.takeaway),
         "grammarUsed": used[:4],
         "fixes": [
             NumberedFix(
                 **fix.model_dump(exclude={"note", "grammarId"}),
                 id=f"fix{number}",
-                note=chinese.without_ids(fix.note),
+                note=_shown(fix.note),
                 grammarId=fix.grammarId if fix.grammarId in ids else None,
             )
             for number, fix in enumerate(fixes[:5], 1)
         ],
         "practicePhrases": [
-            NumberedPractice(**item.model_dump(exclude={"note"}), id=f"pr{number}", note=chinese.without_ids(item.note))
+            NumberedPractice(**item.model_dump(exclude={"note"}), id=f"pr{number}", note=_shown(item.note))
             for number, item in enumerate(practice[:4], 1)
         ],
         "words": words[:4],
