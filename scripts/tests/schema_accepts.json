@@ -130,6 +130,30 @@
  "exam-formats: levels.*.writingMinChars.*.minChars": [
   "huge"
  ],
+ "exam-instructions: listening": [
+  "first repeated"
+ ],
+ "exam-instructions: listening.*.path": [
+  "null"
+ ],
+ "exam-instructions: listening.*.script": [
+  "junk",
+  "twice"
+ ],
+ "exam-instructions: listening.*.tokensWithPinyin": [
+  "first only",
+  "first repeated",
+  "one more"
+ ],
+ "exam-instructions: listening.*.tokensWithPinyin.*.hanzi": [
+  "junk",
+  "twice"
+ ],
+ "exam-instructions: listening.*.tokensWithPinyin.*.pinyin": [
+  "junk",
+  "null",
+  "twice"
+ ],
  "exam: items": [
   "first only",
   "first repeated",
@@ -203,6 +227,11 @@
   "first repeated",
   "one more"
  ],
+ "exam: items.*.options.*.alt": [
+  "dropped",
+  "junk",
+  "twice"
+ ],
  "exam: items.*.options.*.image": [
   "dropped"
  ],
@@ -214,6 +243,11 @@
  ],
  "exam: items.*.options.*.word": [
   "text"
+ ],
+ "exam: items.*.prompt.alt": [
+  "dropped",
+  "junk",
+  "twice"
  ],
  "exam: items.*.prompt.gapPinyin": [
   "junk",
@@ -322,6 +356,11 @@
   "first repeated",
   "null",
   "one more"
+ ],
+ "exam: stimuli.*.bank.*.alt": [
+  "dropped",
+  "junk",
+  "twice"
  ],
  "exam: stimuli.*.bank.*.image": [
   "dropped"
@@ -756,6 +795,11 @@
   "null",
   "one more"
  ],
+ "quiz: stimuli.*.bank.*.alt": [
+  "dropped",
+  "junk",
+  "twice"
+ ],
  "quiz: stimuli.*.bank.*.image": [
   "dropped"
  ],
@@ -1078,11 +1122,11 @@
   "junk",
   "twice"
  ],
- "writing-sentences: *.wordId": [
+ "writing-sentences: *.word": [
   "junk",
   "twice"
  ],
- "writing-sentences: *.word": [
+ "writing-sentences: *.wordId": [
   "junk",
   "twice"
  ]

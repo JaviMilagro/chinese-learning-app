@@ -2,6 +2,7 @@
 
 import json
 import logging
+import time
 
 import httpx2
 import pytest
@@ -36,6 +37,9 @@ def test_the_reply_comes_back_in_its_shape_and_the_text_goes_as_data() -> None:
     assert (sent["model"], sent["system"]) == ("claude-opus-5-6", "Read it.")
     [message] = sent["messages"]
     assert (message["role"], json.loads(message["content"])) == ("user", {"text": SAID})
+    # As written, not as \u escapes, which cost more to read.
+    assert SAID in message["content"]
+    assert sent["max_tokens"] == 16000
     assert sent["output_config"]["effort"] == "medium"
     schema = sent["output_config"]["format"]["schema"]
     assert (schema["required"], schema["additionalProperties"]) == (["note"], False)
@@ -43,34 +47,89 @@ def test_the_reply_comes_back_in_its_shape_and_the_text_goes_as_data() -> None:
     assert "fallbacks" not in sent
 
 
-@pytest.mark.parametrize(("status", "requests"), [(400, 1), (401, 1), (429, 2), (500, 2), (529, 2)])
-def test_a_model_that_did_no_work_is_a_provider_error(
-    status: int, requests: int, caplog: pytest.LogCaptureFixture
+# The stand-in asks to be tried again in an hour: nothing waits, and nothing is sent twice.
+@pytest.mark.parametrize("status", [400, 401, 408, 409, 429, 500, 529])
+def test_an_error_status_is_a_provider_error_at_once(
+    status: int, caplog: pytest.LogCaptureFixture, monkeypatch: pytest.MonkeyPatch
 ) -> None:
+    monkeypatch.setattr(time, "sleep", lambda seconds: pytest.fail(f"waited {seconds} s"))
     claude = Claude()
     claude.status = status
     with pytest.raises(ProviderError):
         ask(claude)
-    assert len(claude.sent) == requests
+    assert len(claude.sent) == 1
     assert "secret detail" not in caplog.text and SAID not in caplog.text
 
 
-def test_a_slow_model_is_given_45_seconds() -> None:
-    assert client(Claude()).client.timeout == 45
+def test_a_slow_model_is_given_90_seconds() -> None:
+    assert client(Claude()).client.timeout == 90
 
 
-def test_no_connection_is_a_provider_error() -> None:
-    def refuse(request: httpx2.Request) -> httpx2.Response:
-        raise httpx2.ConnectError("no network", request=request)
+def failing(error: type[httpx2.TransportError]) -> tuple[ClaudeClient, list[httpx2.Request]]:
+    sent: list[httpx2.Request] = []
 
+    def fail(request: httpx2.Request) -> httpx2.Response:
+        sent.append(request)
+        raise error("lost", request=request)
+
+    return ClaudeClient("an-key", httpx2.MockTransport(fail)), sent
+
+
+@pytest.mark.parametrize("error", [httpx2.ConnectError, httpx2.ConnectTimeout, httpx2.PoolTimeout])
+def test_no_connection_is_a_provider_error(error: type[httpx2.TransportError]) -> None:
+    model, sent = failing(error)
     with pytest.raises(ProviderError):
-        ClaudeClient("an-key", httpx2.MockTransport(refuse)).ask("Read it.", {}, Shape)
+        model.ask("Read it.", {}, Shape)
+    assert len(sent) == 1
+
+
+@pytest.mark.parametrize(
+    "error", [httpx2.ReadTimeout, httpx2.WriteTimeout, httpx2.ReadError, httpx2.RemoteProtocolError]
+)
+def test_an_answer_that_never_came_keeps_the_unit_and_is_not_asked_again(
+    error: type[httpx2.TransportError],
+) -> None:
+    model, sent = failing(error)
+    with pytest.raises(ApiError) as raised:
+        model.ask("Read it.", {}, Shape)
+    kept(raised)
+    assert len(sent) == 1
+
+
+def kept(raised: pytest.ExceptionInfo[ApiError]) -> None:
+    """provider_unavailable that gives nothing back, and drags nothing said along."""
+    assert raised.value.code is Code.PROVIDER_UNAVAILABLE
+    assert not isinstance(raised.value, ProviderError)
+    assert raised.value.__suppress_context__
+
+
+def answering(response: httpx2.Response) -> ClaudeClient:
+    return ClaudeClient("an-key", httpx2.MockTransport(lambda request: response))
 
 
 def test_a_page_that_is_not_the_models_is_a_provider_error() -> None:
-    page = httpx2.MockTransport(lambda request: httpx2.Response(200, html="<p>Log in to the network</p>"))
+    page = httpx2.Response(200, html="<p>Log in to the network</p>")
     with pytest.raises(ProviderError):
-        ClaudeClient("an-key", page).ask("Read it.", {}, Shape)
+        answering(page).ask("Read it.", {}, Shape)
+
+
+@pytest.mark.parametrize(
+    "body",
+    [
+        "",
+        '{"id":"msg_1",',
+        "[]",
+        "{}",
+        '{"type": "message", "stop_reason": "end_turn", "content": null}',
+        '{"type": "message", "stop_reason": "end_turn", "content": []}',
+        '{"type": "message", "stop_reason": "end_turn", "content": [null]}',
+    ],
+)
+def test_a_body_that_cannot_be_read_keeps_the_unit(body: str) -> None:
+    response = httpx2.Response(200, content=body, headers={"content-type": "application/json"})
+    with pytest.raises(ApiError) as raised:
+        answering(response).ask("Read it.", {}, Shape)
+    kept(raised)
 
 
 @pytest.mark.parametrize(
@@ -90,10 +149,7 @@ def test_a_reply_that_cannot_be_used_was_paid_for_and_nothing_said_is_logged(
     claude.stop_reason = stop_reason
     with caplog.at_level(logging.DEBUG), pytest.raises(ApiError) as raised:
         ask(claude)
-    assert raised.value.code is Code.PROVIDER_UNAVAILABLE
-    # A ProviderError would give the units back.
-    assert not isinstance(raised.value, ProviderError)
-    assert raised.value.__cause__ is None
+    kept(raised)
     assert SAID not in caplog.text
 
 

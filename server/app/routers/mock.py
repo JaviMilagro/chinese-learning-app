@@ -5,7 +5,7 @@ from typing import Annotated, Any, Literal
 from uuid import UUID
 
 from fastapi import APIRouter
-from pydantic import AfterValidator, BaseModel, Field
+from pydantic import BaseModel, Field
 
 from app.auth import UserId
 from app.errors import ApiError, Code
@@ -20,14 +20,7 @@ from app.settings import AppSettings
 router = APIRouter()
 
 
-def storable(text: str) -> str:
-    # The database refuses a NUL, and a lone surrogate cannot be written as UTF-8.
-    if "\x00" in text or any("\ud800" <= char <= "\udfff" for char in text):
-        raise ValueError("not text")
-    return text
-
-
-Text = Annotated[str, Field(max_length=SENTENCE_MAX), AfterValidator(storable)]
+Text = Annotated[str, Field(max_length=SENTENCE_MAX)]
 
 
 class MockAnswer(BaseModel):
