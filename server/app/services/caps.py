@@ -24,6 +24,7 @@ class Feature(StrEnum):
     WRITING_CHECK = "writing_check"
     MOCK_MARKING = "mock_marking"
     SPEAKING_FEEDBACK = "speaking_feedback"
+    SPEAKING_TRANSCRIPTS = "speaking_transcripts"
     TTS_CHARACTERS = "tts_characters"
     TALK_FEEDBACK = "talk_feedback"
 

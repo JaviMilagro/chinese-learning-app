@@ -6,10 +6,13 @@ import type { Refused, Write } from "./outbox";
 import {
   resultsOf,
   retestsOf,
+  waitingMocksOf,
   type ResultRow,
+  type SubmissionRow,
   type RetestItem,
   type RetestRow,
   type TestResult,
+  type WaitingMock,
 } from "./results";
 
 export type Kind = "word" | "character" | "clip";
@@ -25,7 +28,8 @@ export type QueuedFn =
   | "save_items"
   | "add_retests"
   | "clear_retest"
-  | "save_quiz_result";
+  | "save_quiz_result"
+  | "submit_mock";
 
 export interface Profile {
   name: string;
@@ -226,6 +230,10 @@ export interface View {
   // The same for the retest list and the test results.
   retests: RetestItem[] | undefined;
   results: TestResult[] | undefined;
+  // The Writing answers of every mock. Undefined until read once.
+  submissions: SubmissionRow[] | undefined;
+  // Mocks not sent yet. Undefined until the device is read.
+  waitingMocks: WaitingMock[] | undefined;
   // The mock under way, as text (null: none). Undefined until the device is read.
   exam: string | null | undefined;
   // Writes the server refused and the learner has not dismissed.
@@ -237,6 +245,8 @@ export const EMPTY_VIEW: View = {
   items: undefined,
   retests: undefined,
   results: undefined,
+  submissions: undefined,
+  waitingMocks: undefined,
   exam: undefined,
   refused: [],
 };
@@ -251,6 +261,7 @@ export function viewOf(
     rows: ReviewRow[];
     retests?: RetestRow[];
     results?: ResultRow[];
+    submissions?: SubmissionRow[];
   },
   unsent: readonly Write[],
 ): Omit<View, "refused" | "exam"> {
@@ -300,5 +311,7 @@ export function viewOf(
       saved.profile === undefined ? undefined : [...rows.values()].map(toItem),
     retests: retestsOf(saved.retests, unsent),
     results: resultsOf(saved.results, unsent),
+    submissions: saved.submissions,
+    waitingMocks: waitingMocksOf(unsent),
   };
 }

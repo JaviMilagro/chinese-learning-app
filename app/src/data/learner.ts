@@ -1,9 +1,10 @@
 // The signed-in learner: their outbox, their saved rows and what a screen shows.
 
-import { deleteOutbox, openOutbox } from "./outbox";
-import { readAll, sender } from "./remote";
+import { deleteOutbox, openOutbox, type Write } from "./outbox";
+import { readAll, readSubmissions, sender } from "./remote";
+import type { ResultRow } from "./results";
 import { EMPTY_VIEW, viewOf, type ProfileRow, type View } from "./rows";
-import { SESSION_KEY, storedUserId, type Client } from "./supabase";
+import { SESSION_KEY, storedUserId, tokenFor, type Client } from "./supabase";
 
 type Snapshot = Parameters<typeof viewOf>[0] & {
   unsent: Parameters<typeof viewOf>[1];
@@ -68,6 +69,8 @@ function show(next: View) {
   for (const listener of listeners) listener();
 }
 
+const SENTENCES_LIMIT_MS = 10_000;
+
 async function start(client: Client, id: string) {
   // Before this learner's data is opened again.
   if (toWipe().includes(id)) await wipe(id);
@@ -78,6 +81,12 @@ async function start(client: Client, id: string) {
     if (userId === id)
       show({ ...viewOf(saved, unsent), refused, exam: saved.exam ?? null });
   };
+  // After a write that is stored.
+  const shown = () =>
+    reload().catch((error: unknown) => {
+      // Closed meanwhile, by a change of user: it is stored.
+      if (!outbox.closed) throw error;
+    });
   // Closing the outbox makes a reload that is under way fail; nothing is lost.
   const quietly = (work: Promise<void>) => void work.catch(() => undefined);
   const reread = () =>
@@ -126,13 +135,36 @@ async function start(client: Client, id: string) {
       quietly(reread());
     },
     refresh,
+    // Queued and shown before this resolves, so that the next screen reads it.
+    async addShown(write: Write) {
+      await outbox.add(write);
+      await shown();
+    },
+    // A marked mock, shown with its marks before this resolves. Marks that
+    // cannot be read now come with a later read.
+    async keepMock(row: ResultRow) {
+      const read = async () => {
+        const token = await tokenFor(client, id);
+        if (!token) return undefined;
+        const signal = AbortSignal.timeout(SENTENCES_LIMIT_MS);
+        return readSubmissions(
+          { client, userId: id, token, signal },
+          row.id,
+        ).catch(() => undefined);
+      };
+      try {
+        await outbox.keepMock(row, await read());
+        await reload();
+      } catch (error) {
+        // Closed meanwhile, by a change of user: the server has the marks.
+        if (!outbox.closed) throw error;
+      }
+      quietly(reread());
+    },
     // Shown before this resolves, so that the next screen reads it.
     async setExam(exam: string | null) {
       await outbox.setExam(exam);
-      await reload().catch((error: unknown) => {
-        // Closed meanwhile, by a change of user: it is stored.
-        if (!outbox.closed) throw error;
-      });
+      await shown();
     },
     close() {
       listening.abort();

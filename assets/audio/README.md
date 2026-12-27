@@ -564,3 +564,131 @@ The listening section of the HSK 2 mock papers: 79 recordings, in `exams/`, name
 | `exams/hsk2-mini-1_L3_1.mp4` | Nostos | 问：男的为什么来晚了？ | HSK mock papers |
 | `exams/hsk2-mini-1_L3_s2.mp4` | Zen + Yun | 男：星期天我们去游泳吧？女：天气太冷了，还是去打球吧。 | HSK mock papers |
 | `exams/hsk2-mini-1_L3_2.mp4` | Nostos | 问：女的想做什么？ | HSK mock papers |
+
+## HSK 3 mock exam papers (2026-12-27)
+
+The listening section of the HSK 3 mock papers: 113 recordings, in `exams/`, named, voiced and made as the HSK 1 ones above (`scripts/audio_record.py`), from 181 lines. No clip has another voice than planned, and the texts match the papers on `main` in text and voice.
+
+**Credits.** The plan's used characters went from 18,888 (about 04:50 UTC) to 20,231 (05:50 UTC), before the plan's new month at 13:35 UTC: 1,343 for these, 188 takes (six lines were recorded more than once, none more than three times). All recordings so far make 3,659 of the 60,000 allowed: the 2,316 up to the HSK 2 papers and 1,343 for these.
+
+**Listen to these first.** Both models hear every line as written, homophones aside (难 for 男, 的 for 得, 他 for 她, digits for numbers). On a whole clip one model leaves out the 啊 of `hsk3-full-1_L2_s1` and the last line of `hsk3-full-1_L2_s6`; both heard those lines on their own. The words Content named were looked at in the pitch and the vowel: 得 is děi in `hsk3-full-1_L3_s4` and `hsk3-full-2_L3_s1`, 还 is huán in 还书 and 还我, 一月 has a level yī, 天儿 has the 儿 sound, and no question word is missing. No person has listened. The second is where the word starts.
+
+| Clip | At | What may be wrong |
+|---|---|---|
+| `hsk3-mini-1_L3_s2` | 7.1 s | 一楼: 一 rises, as yí would, where yī is level; three takes, all alike. |
+
+| File | Voice | Text | Played by |
+|---|---|---|---|
+| `exams/hsk3-full-1_L1_1.mp4` | Zen + Yun | 男：请给我看一下您的护照。女：好的，给您。 | HSK mock papers |
+| `exams/hsk3-full-1_L1_2.mp4` | Zen + Yun | 男：冰箱里什么吃的都没有了。女：那我们去超市买点儿吧。 | HSK mock papers |
+| `exams/hsk3-full-1_L1_3.mp4` | Zen + Yun | 男：关于这个问题，我们下午再开会说吧。女：好，我告诉大家。 | HSK mock papers |
+| `exams/hsk3-full-1_L1_4.mp4` | Yun + Zen | 女：快看，那只大熊猫在吃东西呢！男：真可爱，快用照相机给它照张相。 | HSK mock papers |
+| `exams/hsk3-full-1_L1_5.mp4` | Yun + Zen | 女：你的自行车怎么了？男：坏了，我看看有什么问题。 | HSK mock papers |
+| `exams/hsk3-full-1_L1_6.mp4` | Yun + Zen | 女：都十二点了，你作业还没写完？男：快了，还有两页。 | HSK mock papers |
+| `exams/hsk3-full-1_L1_7.mp4` | Yun + Zen | 女：你是不是感冒了？男：没有，可能是花开了的关系。 | HSK mock papers |
+| `exams/hsk3-full-1_L1_8.mp4` | Yun + Zen | 女：这些花长得真好。男：都是我妈妈种的，她每天都照顾它们。 | HSK mock papers |
+| `exams/hsk3-full-1_L1_9.mp4` | Zen + Yun | 男：下午的会议很重要，我穿这件衬衫怎么样？女：很好看，也很合适。 | HSK mock papers |
+| `exams/hsk3-full-1_L1_10.mp4` | Zen + Yun | 男：电梯坏了，我们走楼梯吧。女：我帮你拿一个箱子。 | HSK mock papers |
+| `exams/hsk3-full-1_L2_s1.mp4` | Zen + Yun | 男：你把会议时间告诉经理了吗？女：啊，我忘了，现在就打电话。 | HSK mock papers |
+| `exams/hsk3-full-1_L2_1.mp4` | Nostos | 问：女的现在要做什么？ | HSK mock papers |
+| `exams/hsk3-full-1_L2_s2.mp4` | Yun + Zen | 女：你怎么又换手机了？男：旧的那个找不到了。 | HSK mock papers |
+| `exams/hsk3-full-1_L2_2.mp4` | Nostos | 问：男的为什么换手机？ | HSK mock papers |
+| `exams/hsk3-full-1_L2_s3.mp4` | Zen + Yun | 男：这个星期六你有什么打算？女：我想睡到中午，哪儿也不去。 | HSK mock papers |
+| `exams/hsk3-full-1_L2_3.mp4` | Nostos | 问：女的星期六想做什么？ | HSK mock papers |
+| `exams/hsk3-full-1_L2_s4.mp4` | Yun + Zen | 女：请问，可以点菜了吗？男：可以，这是菜单，您先看看。 | HSK mock papers |
+| `exams/hsk3-full-1_L2_4.mp4` | Nostos | 问：男的最可能是做什么的？ | HSK mock papers |
+| `exams/hsk3-full-1_L2_s5.mp4` | Zen + Yun | 男：你女儿现在多高了？女：一米五了，比去年高了不少。 | HSK mock papers |
+| `exams/hsk3-full-1_L2_5.mp4` | Nostos | 问：他们在说什么？ | HSK mock papers |
+| `exams/hsk3-full-1_L2_s6.mp4` | Yun + Zen | 女：你看见我的手表了吗？男：是那个蓝色的吗？女：对，我刚才还看时间呢。男：不是在你手上吗？ | HSK mock papers |
+| `exams/hsk3-full-1_L2_6.mp4` | Nostos | 问：手表在哪儿？ | HSK mock papers |
+| `exams/hsk3-full-1_L2_s7.mp4` | Zen + Yun | 男：考试考得怎么样？女：还不知道成绩呢。男：题难不难？女：比上次简单多了，很快就做完了。 | HSK mock papers |
+| `exams/hsk3-full-1_L2_7.mp4` | Nostos | 问：女的觉得这次考试怎么样？ | HSK mock papers |
+| `exams/hsk3-full-1_L2_s8.mp4` | Yun + Zen | 女：你怎么这么热？你想开空调吗？男：不用，我休息一下就好了。女：你刚才做什么了？男：跟同学踢了一个小时球。 | HSK mock papers |
+| `exams/hsk3-full-1_L2_8.mp4` | Nostos | 问：男的为什么很热？ | HSK mock papers |
+| `exams/hsk3-full-1_L2_s9.mp4` | Zen + Yun | 男：这条裙子您穿很合适。女：好看是好看，但是有点儿贵。男：今天买可以便宜一点儿。女：那我要了。 | HSK mock papers |
+| `exams/hsk3-full-1_L2_9.mp4` | Nostos | 问：他们可能在哪儿？ | HSK mock papers |
+| `exams/hsk3-full-1_L2_s10.mp4` | Yun + Zen | 女：听说你要搬家了？男：是啊，新房子离公司近。女：这个月搬吗？男：太忙了，决定下个月再搬。 | HSK mock papers |
+| `exams/hsk3-full-1_L2_10.mp4` | Nostos | 问：男的什么时候搬家？ | HSK mock papers |
+| `exams/hsk3-full-1_L3_s1.mp4` | Yun | 我以前中午去饭馆吃饭，现在自己带饭去公司，又便宜又好吃。 | HSK mock papers |
+| `exams/hsk3-full-1_L3_1.mp4` | Nostos | 问：说话人现在中午怎么吃饭？ | HSK mock papers |
+| `exams/hsk3-full-1_L3_s2.mp4` | Zen | 昨天我跟妻子去看房子。那个房子房间很大，也很安静，可是离孩子的学校太远了，所以我们没要。 | HSK mock papers |
+| `exams/hsk3-full-1_L3_2.mp4` | Nostos | 问：他们为什么没要那个房子？ | HSK mock papers |
+| `exams/hsk3-full-1_L3_s3.mp4` | Yun | 很多人睡觉以前喜欢看手机，看着看着就十二点了。医生说，这样对眼睛不好，也会让人睡不好。 | HSK mock papers |
+| `exams/hsk3-full-1_L3_3.mp4` | Nostos | 问：这段话主要想告诉大家什么？ | HSK mock papers |
+| `exams/hsk3-full-1_L3_s4.mp4` | Yun | 明天下午儿子的学校请爸爸妈妈去开会。我丈夫明天要去别的城市工作，我得向经理请假，自己去参加。 | HSK mock papers |
+| `exams/hsk3-full-1_L3_4.mp4` | Nostos | 问：明天谁去开会？ | HSK mock papers |
+| `exams/hsk3-full-1_L3_s5.mp4` | Yun | 我学中文三年了。去年我在中国住了半年，每天跟中国人说话，回来以后朋友都说我的中文好多了。 | HSK mock papers |
+| `exams/hsk3-full-1_L3_5.mp4` | Nostos | 问：说话人学中文学了多长时间？ | HSK mock papers |
+| `exams/hsk3-full-1_L3_s6.mp4` | Zen | 这个周末我们打算在家学做蛋糕，因为下个星期是女儿的生日。 | HSK mock papers |
+| `exams/hsk3-full-1_L3_6.mp4` | Nostos | 问：他们周末打算做什么？ | HSK mock papers |
+| `exams/hsk3-full-1_L3_s7.mp4` | Yun | 小王下个月结婚。我想送他们几个茶杯，可是他们都不喝茶，只喜欢花，所以我买了一个花瓶。 | HSK mock papers |
+| `exams/hsk3-full-1_L3_7.mp4` | Nostos | 问：说话人买了什么？ | HSK mock papers |
+| `exams/hsk3-full-1_L3_s8.mp4` | Zen | 大家好，电影马上就要开始了。请不要打电话，也不要照相。 | HSK mock papers |
+| `exams/hsk3-full-1_L3_8.mp4` | Nostos | 问：这段话最可能在哪儿听到？ | HSK mock papers |
+| `exams/hsk3-full-1_L3_s9.mp4` | Yun | 我弟弟以前很怕水。去年夏天他练了两个月游泳，现在游得比我还快。 | HSK mock papers |
+| `exams/hsk3-full-1_L3_9.mp4` | Nostos | 问：关于弟弟，可以知道什么？ | HSK mock papers |
+| `exams/hsk3-full-1_L3_s10.mp4` | Zen | 春节以前，很多商店的东西都很便宜。可是商店里人太多，我一般在网上买。 | HSK mock papers |
+| `exams/hsk3-full-1_L3_10.mp4` | Nostos | 问：说话人一般怎么买东西？ | HSK mock papers |
+| `exams/hsk3-full-2_L1_1.mp4` | Yun + Zen | 女：您的头发太长了。男：是啊，特别热，短一点儿吧。 | HSK mock papers |
+| `exams/hsk3-full-2_L1_2.mp4` | Yun + Zen | 女：这双鞋有点儿小，有大一号的吗？男：有，我给您拿。 | HSK mock papers |
+| `exams/hsk3-full-2_L1_3.mp4` | Yun + Zen | 女：雨这么大，今天的比赛不能踢了。男：那我们在家看电视吧。 | HSK mock papers |
+| `exams/hsk3-full-2_L1_4.mp4` | Zen + Yun | 男：快点儿，火车还有五分钟就开了！女：你快跑吧，我马上来。 | HSK mock papers |
+| `exams/hsk3-full-2_L1_5.mp4` | Zen + Yun | 男：你看我画得怎么样？女：山画得很像，如果天再蓝一点儿就很好了。 | HSK mock papers |
+| `exams/hsk3-full-2_L1_6.mp4` | Zen + Yun | 男：你刷牙了没有？女：正在刷呢，爸爸。 | HSK mock papers |
+| `exams/hsk3-full-2_L1_7.mp4` | Zen + Yun | 男：欢迎你来我们公司工作。女：谢谢，以后请多帮忙。 | HSK mock papers |
+| `exams/hsk3-full-2_L1_8.mp4` | Zen + Yun | 男：客人都走了，这么多盘子我来洗吧。女：好，那我去打扫房间。 | HSK mock papers |
+| `exams/hsk3-full-2_L1_9.mp4` | Yun + Zen | 女：房间里怎么这么热？男：空调坏了，我正在找人来看看。 | HSK mock papers |
+| `exams/hsk3-full-2_L1_10.mp4` | Yun + Zen | 女：秋天到了，公园里真漂亮。男：是啊，带着狗出来走走真舒服。 | HSK mock papers |
+| `exams/hsk3-full-2_L2_s1.mp4` | Zen + Yun | 男：你怎么这么晚才起床？女：昨天晚上看球看到两点。 | HSK mock papers |
+| `exams/hsk3-full-2_L2_1.mp4` | Nostos | 问：女的昨天晚上做什么了？ | HSK mock papers |
+| `exams/hsk3-full-2_L2_s2.mp4` | Yun + Zen | 女：请问，洗手间怎么走？男：一直往前走，就在电梯旁边。 | HSK mock papers |
+| `exams/hsk3-full-2_L2_2.mp4` | Nostos | 问：洗手间在哪儿？ | HSK mock papers |
+| `exams/hsk3-full-2_L2_s3.mp4` | Zen + Yun | 男：你们班来了个新同学？女：对，他是从南方搬来的，很爱笑。 | HSK mock papers |
+| `exams/hsk3-full-2_L2_3.mp4` | Nostos | 问：关于新同学，可以知道什么？ | HSK mock papers |
+| `exams/hsk3-full-2_L2_s4.mp4` | Yun + Zen | 女：这个西瓜甜不甜？男：你尝一下，不甜不要钱。 | HSK mock papers |
+| `exams/hsk3-full-2_L2_4.mp4` | Nostos | 问：男的是做什么的？ | HSK mock papers |
+| `exams/hsk3-full-2_L2_s5.mp4` | Zen + Yun | 男：明天的会议几点开？女：经理上午说是九点，现在换到下午两点了。 | HSK mock papers |
+| `exams/hsk3-full-2_L2_5.mp4` | Nostos | 问：会议几点开始？ | HSK mock papers |
+| `exams/hsk3-full-2_L2_s6.mp4` | Yun + Zen | 女：你的腿怎么了？男：昨天下楼的时候没注意。女：你去医院吗？男：不用，休息两天就好了。 | HSK mock papers |
+| `exams/hsk3-full-2_L2_6.mp4` | Nostos | 问：男的打算怎么办？ | HSK mock papers |
+| `exams/hsk3-full-2_L2_s7.mp4` | Zen + Yun | 男：明天就要考试了，我很着急。女：别着急，你复习得很好。男：可是我怕做不完题。女：你先做会做的题，一定没问题。 | HSK mock papers |
+| `exams/hsk3-full-2_L2_7.mp4` | Nostos | 问：女的正在做什么？ | HSK mock papers |
+| `exams/hsk3-full-2_L2_s8.mp4` | Yun + Zen | 女：你要的词典我带来了。男：太好了！可以借我几天？女：星期五以前还我就行。男：好的，我星期四就给你。 | HSK mock papers |
+| `exams/hsk3-full-2_L2_8.mp4` | Nostos | 问：男的哪天还词典？ | HSK mock papers |
+| `exams/hsk3-full-2_L2_s9.mp4` | Zen + Yun | 男：周末的音乐会你去吗？女：我很想去。男：那我们一起去吧。女：可是票早就卖完了，我没买到。 | HSK mock papers |
+| `exams/hsk3-full-2_L2_9.mp4` | Nostos | 问：女的为什么不去音乐会？ | HSK mock papers |
+| `exams/hsk3-full-2_L2_s10.mp4` | Yun + Zen | 女：你今天来得真早，是坐公交车吗？男：不是。女：那是开车？男：天气这么好，我一边听音乐一边走过来的。 | HSK mock papers |
+| `exams/hsk3-full-2_L2_10.mp4` | Nostos | 问：男的是怎么来的？ | HSK mock papers |
+| `exams/hsk3-full-2_L3_s1.mp4` | Yun | 下个月我要去国外旅游，可是我还没有外国的钱。今天下午我得去银行换点儿钱。 | HSK mock papers |
+| `exams/hsk3-full-2_L3_1.mp4` | Nostos | 问：说话人今天下午要做什么？ | HSK mock papers |
+| `exams/hsk3-full-2_L3_s2.mp4` | Zen | 我以前很胖。从今年一月开始，我每天晚上去跑步，晚饭也吃得少了，现在瘦了十公斤。 | HSK mock papers |
+| `exams/hsk3-full-2_L3_2.mp4` | Nostos | 问：男的为什么瘦了？ | HSK mock papers |
+| `exams/hsk3-full-2_L3_s3.mp4` | Zen | 这个电影我已经看过两遍了，可是女朋友还没看过。她很想看，我就跟她一起看第三遍。 | HSK mock papers |
+| `exams/hsk3-full-2_L3_3.mp4` | Nostos | 问：说话人打算做什么？ | HSK mock papers |
+| `exams/hsk3-full-2_L3_s4.mp4` | Zen | 小张的女儿真聪明。她只有五岁，就认识很多字了。她妈妈每天晚上给她讲故事。 | HSK mock papers |
+| `exams/hsk3-full-2_L3_4.mp4` | Nostos | 问：这段话主要在说谁？ | HSK mock papers |
+| `exams/hsk3-full-2_L3_s5.mp4` | Yun | 放假以后我不回国。我在一家饭馆找到了工作，想锻炼锻炼自己，过年的时候再回去看爸爸妈妈。 | HSK mock papers |
+| `exams/hsk3-full-2_L3_5.mp4` | Nostos | 问：说话人放假要做什么？ | HSK mock papers |
+| `exams/hsk3-full-2_L3_s6.mp4` | Zen | 今天我教大家做一个菜。先把肉和菜洗干净，然后放在一起，最后放一点儿糖。很简单吧？ | HSK mock papers |
+| `exams/hsk3-full-2_L3_6.mp4` | Nostos | 问：说话人在做什么？ | HSK mock papers |
+| `exams/hsk3-full-2_L3_s7.mp4` | Yun | 昨天回家以后，我发现手机不在包里。我很着急，找了半天，最后在大衣里找到了。 | HSK mock papers |
+| `exams/hsk3-full-2_L3_7.mp4` | Nostos | 问：手机是在哪儿找到的？ | HSK mock papers |
+| `exams/hsk3-full-2_L3_s8.mp4` | Zen | 同学们，明天我们去动物园。请大家八点在学校门口见，别迟到，记得带点儿水。 | HSK mock papers |
+| `exams/hsk3-full-2_L3_8.mp4` | Nostos | 问：明天同学们要去哪儿玩儿？ | HSK mock papers |
+| `exams/hsk3-full-2_L3_s9.mp4` | Yun | 我家附近新开了一个超市，东西很多，也很便宜，现在我下班以后常常去那儿买菜。 | HSK mock papers |
+| `exams/hsk3-full-2_L3_9.mp4` | Nostos | 问：关于那个超市，可以知道什么？ | HSK mock papers |
+| `exams/hsk3-full-2_L3_s10.mp4` | Zen | 学习一种语言，只看书上的词是不行的，还要多听多说，不要怕说错。 | HSK mock papers |
+| `exams/hsk3-full-2_L3_10.mp4` | Nostos | 问：说话人认为怎么学好语言？ | HSK mock papers |
+| `exams/hsk3-mini-1_L1_1.mp4` | Zen + Yun | 男：最近你是不是瘦了？女：我看看。啊，瘦了两公斤！ | HSK mock papers |
+| `exams/hsk3-mini-1_L1_2.mp4` | Yun + Zen | 女：这么多箱子，怎么拿上去？男：别担心，我们坐电梯。 | HSK mock papers |
+| `exams/hsk3-mini-1_L1_3.mp4` | Zen + Yun | 男：这个词是什么意思？女：等一下，我查一下词典。 | HSK mock papers |
+| `exams/hsk3-mini-1_L2_s1.mp4` | Zen + Yun | 男：电影都开始十分钟了，你怎么才来？女：对不起，我把时间记错了。 | HSK mock papers |
+| `exams/hsk3-mini-1_L2_1.mp4` | Nostos | 问：女的为什么来晚了？ | HSK mock papers |
+| `exams/hsk3-mini-1_L2_s2.mp4` | Yun + Zen | 女：周末我们去爬山吧？男：我腿还有点儿疼，还是去看电影吧。 | HSK mock papers |
+| `exams/hsk3-mini-1_L2_2.mp4` | Nostos | 问：男的为什么不想爬山？ | HSK mock papers |
+| `exams/hsk3-mini-1_L2_s3.mp4` | Zen + Yun | 男：这件衬衫颜色不错，你试试。女：颜色是不错，可是太短了。男：那换一件长一点儿的吧。女：好，我看看那件蓝色的。 | HSK mock papers |
+| `exams/hsk3-mini-1_L2_3.mp4` | Nostos | 问：女的觉得衬衫怎么样？ | HSK mock papers |
+| `exams/hsk3-mini-1_L3_s1.mp4` | Yun | 我每天晚上都跟邻居聊一会儿天儿。邻居是中国人，他说得很慢，很清楚。三个月以后，我的汉语比以前好多了。 | HSK mock papers |
+| `exams/hsk3-mini-1_L3_1.mp4` | Nostos | 问：女的汉语为什么提高了？ | HSK mock papers |
+| `exams/hsk3-mini-1_L3_s2.mp4` | Zen | 请注意，借书的同学请带好你们的学生卡。今天下午五点以后不能借书，还书请到一楼。 | HSK mock papers |
+| `exams/hsk3-mini-1_L3_2.mp4` | Nostos | 问：说话人最可能在哪儿工作？ | HSK mock papers |

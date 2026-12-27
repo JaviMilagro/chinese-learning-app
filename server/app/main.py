@@ -3,7 +3,7 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from app import errors
 from app.auth import TokenVerifier, signed_in
-from app.routers import account, mock, talk
+from app.routers import account, mock, speaking, talk
 from app.services.claude import ClaudeClient
 from app.services.elevenlabs import ElevenLabs
 from app.services.supabase import Supabase
@@ -19,6 +19,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.state.verifier = TokenVerifier(settings.supabase_url)
     key, agent = settings.elevenlabs_api_key.get_secret_value(), settings.elevenlabs_agent_id
     app.state.elevenlabs = ElevenLabs(key, agent) if key and agent else None
+    app.state.scribe = ElevenLabs(key, agent) if key else None
     key = settings.anthropic_api_key.get_secret_value()
     app.state.claude = ClaudeClient(key) if key else None
     errors.install(app)
@@ -42,5 +43,6 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.include_router(account.router)
     app.include_router(mock.router)
     app.include_router(talk.router)
+    app.include_router(speaking.router)
 
     return app

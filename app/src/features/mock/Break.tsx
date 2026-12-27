@@ -5,12 +5,10 @@ import { Button } from "../../ui/Button";
 import { ScreenHeader } from "../../ui/ScreenHeader";
 import { SectionTimer } from "../../ui/SectionTimer";
 import styles from "./mock.module.css";
-import type { Paper } from "./paper";
+import { type Paper, SECTION_NAMES } from "./paper";
 import { type Session, startSection, type Stage } from "./session";
 import { TimeUp } from "./TimeUp";
 import { useDue } from "./useDue";
-
-const NAMES = { reading: "Reading", writing: "Writing" };
 
 export function Break({
   paper,
@@ -30,7 +28,7 @@ export function Break({
       <ScreenHeader
         backLabel="Leave the mock"
         onBack={onExit}
-        title={`${NAMES[next]} is next`}
+        title={`${SECTION_NAMES[next]} is next`}
       />
       {stage.timeUp && <TimeUp />}
       <div className={styles.note}>
@@ -47,7 +45,7 @@ export function Break({
               change((now) => startSection(paper, now, Date.now()));
           }}
         >
-          {until === null ? `Start ${NAMES[next]}` : "Skip wait"}
+          {until === null ? `Start ${SECTION_NAMES[next]}` : "Skip wait"}
         </Button>
       </div>
     </>

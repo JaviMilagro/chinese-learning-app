@@ -22,7 +22,7 @@ import { useLoaded, WhenRead } from "../../ui/WhenRead";
 import { WordRow } from "../../ui/WordRow";
 import styles from "./levels.module.css";
 import { shownMeanings } from "./meanings";
-import { useOnline } from "./useOnline";
+import { useOnline } from "../../ui/useOnline";
 
 // A word with its meanings as they are shown. The search reads those and the
 // dictionary's own.

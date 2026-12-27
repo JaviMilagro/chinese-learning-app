@@ -1,0 +1,270 @@
+// The Writing section of HSK 2 and 3 (docs/test-me.md §3.2): what each kind of
+// item keeps as its answer.
+
+import { act, fireEvent, screen } from "@testing-library/react";
+import { beforeEach, expect, test, vi } from "vitest";
+import type { MockForm, MockStimulus } from "../../lib/content-types";
+import { button } from "../../lib/test-media";
+import { standInForDialog } from "../../ui/test-dialog";
+import type { WriterEvents } from "../../ui/useHanziWriter";
+import { paperOf } from "./paper";
+import { begin, request, type Session } from "./session";
+import { item, testForm } from "./testPaper";
+import { showMock } from "./testScreen";
+
+// The writing box draws nothing here: its events are fired by hand.
+const box = vi.hoisted(() => {
+  const events: Partial<WriterEvents> = {};
+  return { events, restart: vi.fn(), reveal: vi.fn() };
+});
+vi.mock("../../ui/useHanziWriter", () => ({
+  useHanziWriter: (_: string, events: WriterEvents) => {
+    Object.assign(box, { events });
+    return {
+      target: () => undefined,
+      state: "ready",
+      restart: box.restart,
+      reveal: box.reveal,
+    };
+  },
+}));
+
+const prompt = {
+  hanzi: null,
+  tokensWithPinyin: null,
+  gapPinyin: null,
+  givenWord: null,
+  image: null,
+  minChars: null,
+};
+const parts: MockStimulus = {
+  ...(testForm.stimuli[2] as MockStimulus),
+  stimulusId: "parts",
+  bank: [{ letter: "A", word: "口", isSpare: false }],
+};
+const form: MockForm = {
+  ...testForm,
+  stimuli: [parts],
+  items: [
+    item("W1", 1, "write_component", {
+      stimulusId: "parts",
+      prompt: {
+        ...prompt,
+        gapPinyin: "jiào",
+        image: "part.webp",
+        alt: "A part is missing.",
+      },
+    }),
+    item("W2", 2, "write_char_pinyin", {
+      prompt: { ...prompt, hanzi: "我____习。", gapPinyin: "xué" },
+      answer: {
+        correctKey: null,
+        correctOrder: null,
+        targetChar: "学",
+        strokeDataRef: "学",
+      },
+    }),
+    item("W2", 3, "write_char_pinyin", {
+      prompt: { ...prompt, hanzi: "你____。", gapPinyin: "hǎo" },
+      answer: {
+        correctKey: null,
+        correctOrder: null,
+        targetChar: "好",
+        strokeDataRef: "好",
+      },
+    }),
+    item("W3", 4, "write_photo_sentence", {
+      prompt: {
+        ...prompt,
+        givenWord: "高兴",
+        image: "photo.webp",
+        alt: "A child laughs.",
+      },
+    }),
+  ],
+};
+const paper = paperOf(form);
+const [PART, CHAR, NEXT, SENTENCE] = form.items.map((one) => one.itemId) as [
+  string,
+  string,
+  string,
+  string,
+];
+
+beforeEach(() => {
+  standInForDialog();
+});
+
+function open(page: number) {
+  const initial: Session = {
+    ...begin(paper, "id", "paper"),
+    stage: {
+      at: "work",
+      section: "writing",
+      page,
+      deadline: Date.now() + 60_000,
+    },
+  };
+  return showMock(paper, initial);
+}
+const draw = (wrong: number) => {
+  act(() => {
+    for (let n = 0; n < wrong; n += 1) box.events.onMistake?.(0, false);
+  });
+  act(() => {
+    box.events.onComplete?.();
+  });
+};
+
+test("the missing part is picked by its letter, under how it is said", () => {
+  const held = open(0);
+  expect(screen.getByRole("heading", { level: 1 }).textContent).toBe(
+    "第 1 题 · 选部件，补汉字",
+  );
+  expect(screen.getByText("jiào")).not.toBeNull();
+  expect(
+    screen.getByRole("img", { name: "A part is missing." }),
+  ).not.toBeNull();
+  fireEvent.click(button(/^A /));
+  expect(held.current?.answers).toEqual({ [PART]: "A" });
+});
+
+test.each([
+  [2, "学"],
+  [3, ""],
+])(
+  "drawn with %i wrong strokes it is kept as '%s', until cleared",
+  (wrong, kept) => {
+    const held = open(1);
+    draw(wrong);
+    expect(held.current?.answers).toEqual({ [CHAR]: kept });
+    expect(screen.queryByText(/Wrong strokes|Correct/)).toBeNull();
+    // The strip says it is answered, and not what was drawn.
+    expect(screen.getByRole("navigation").textContent).toBe("1—2✓3—4—");
+    fireEvent.click(button("Clear"));
+    expect(held.current?.answers).toEqual({});
+  },
+);
+
+test("a character drawn before stands there when its page comes back", () => {
+  open(1);
+  draw(0);
+  fireEvent.click(button("Previous"));
+  box.reveal.mockClear();
+  fireEvent.click(button("Next"));
+  expect(box.reveal).toHaveBeenCalled();
+});
+
+test("a sentence is kept as typed, and an emptied one is blank", () => {
+  const held = open(3);
+  expect(screen.getByRole("img", { name: "A child laughs." })).not.toBeNull();
+  const field = screen.getByRole("textbox", {
+    name: "Your sentence for question 4, using 高兴",
+  });
+  fireEvent.change(field, { target: { value: "我很高兴。" } });
+  expect(held.current?.answers).toEqual({ [SENTENCE]: "我很高兴。" });
+  const strip = () => screen.getByRole("navigation").textContent;
+  // The strip says it is answered, and not what was typed.
+  expect(strip()).toBe("1—2—3—4✓");
+  fireEvent.change(field, { target: { value: "" } });
+  expect(held.current?.answers).toEqual({});
+  // Spaces alone stay in the box, and are no answer.
+  fireEvent.change(field, { target: { value: "  　" } });
+  expect(field).toHaveProperty("value", "  　");
+  expect(strip()).toBe("1—2—3—4—");
+  expect(button("Question 4, part 3").dataset.answered).toBe("false");
+  click("Hand in Writing");
+  expect(screen.getByText(/4 without an answer/)).not.toBeNull();
+  const sent = request(paper, held.current as Session).answers;
+  expect(sent.find((one) => one.itemId === SENTENCE)?.answer).toBeNull();
+});
+
+test("the box is for Chinese, names the word and takes no more than is sent", () => {
+  const held = open(3);
+  const field = screen.getByRole<HTMLTextAreaElement>("textbox");
+  expect(field.getAttribute("lang")).toBe("zh-CN");
+  expect(field.placeholder).toBe("请用「高兴」写一个句子……");
+  expect(field.maxLength).toBe(500);
+  // A keyboard that is composing is not held by `maxLength`.
+  // The last is one character of two code units, which a cut by those halves.
+  const long = `${"好".repeat(499)}𠮷好`;
+  const kept = `${"好".repeat(499)}𠮷`;
+  fireEvent.compositionStart(field);
+  fireEvent.change(field, { target: { value: long } });
+  expect(field.value).toBe(long);
+  expect(held.current?.answers[SENTENCE]).toBe(kept);
+  fireEvent.compositionEnd(field);
+  expect(field.value).toBe(kept);
+});
+
+test("each character has its own count of wrong strokes", () => {
+  const held = open(1);
+  draw(3);
+  click("Next");
+  draw(0);
+  expect(held.current?.answers).toEqual({ [CHAR]: "", [NEXT]: "好" });
+});
+
+test("Writing is named as such, with the gap's pinyin where no other is shown", () => {
+  open(1);
+  expect(screen.getByRole("banner").textContent).toContain("书写 第二部分");
+  expect(screen.getByText("xué").tagName).toBe("RT");
+});
+
+const click = (name: string) => {
+  fireEvent.click(button(name));
+};
+
+const writing = (items: MockForm["items"]) => {
+  const on = paperOf({ ...form, items });
+  return showMock(on, {
+    ...begin(on, "id", "paper"),
+    stage: {
+      at: "work",
+      section: "writing",
+      page: 0,
+      deadline: Date.now() + 60_000,
+    },
+  });
+};
+
+test("a second sentence question has a box of its own", () => {
+  const one = form.items[3] as MockForm["items"][number];
+  writing([one, { ...one, itemId: `${one.itemId}-2`, itemNumber: 5 }]);
+  fireEvent.change(screen.getByRole("textbox"), {
+    target: { value: "很好。" },
+  });
+  click("Next");
+  expect(screen.getByRole("textbox")).toHaveProperty("value", "");
+});
+
+test.each([
+  ["all", true],
+  ["gap_only", false],
+] as const)(
+  "with showPinyin '%s' the words round the gap have pinyin: %s",
+  (showPinyin, shown) => {
+    writing([
+      item("W2", 1, "write_char_pinyin", {
+        showPinyin,
+        prompt: {
+          ...prompt,
+          hanzi: "我____习。",
+          tokensWithPinyin: [
+            { hanzi: "我", pinyin: "wǒ" },
+            { hanzi: "____", pinyin: null },
+          ],
+          gapPinyin: "xué",
+        },
+        answer: {
+          correctKey: null,
+          correctOrder: null,
+          targetChar: "学",
+          strokeDataRef: "学",
+        },
+      }),
+    ]);
+    expect(screen.queryByText("wǒ") !== null).toBe(shown);
+    expect(screen.getByText("xué")).not.toBeNull();
+  },
+);

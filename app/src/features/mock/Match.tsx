@@ -34,11 +34,16 @@ export function Match({
       )
       .map((one) => [answers[one.itemId], one.itemNumber]),
   );
-  const { hanzi, tokensWithPinyin } = item.prompt;
+  const { hanzi, tokensWithPinyin, gapPinyin, image, alt } = item.prompt;
   return (
     <>
-      {hanzi && (
-        <section className={styles.card}>
+      <section className={styles.card}>
+        {/* A character with a part missing, and how it is said. */}
+        {gapPinyin && <p lang="zh-Latn">{gapPinyin}</p>}
+        {image && (
+          <img className={styles.photo} src={imageUrl(image)} alt={alt ?? ""} />
+        )}
+        {hanzi && (
           <Sentence
             hanzi={hanzi}
             tokens={tokensWithPinyin}
@@ -55,8 +60,8 @@ export function Match({
                 }
               : {})}
           />
-        </section>
-      )}
+        )}
+      </section>
       <div
         role="group"
         aria-label={`Answers to question ${String(item.itemNumber)}`}
@@ -65,7 +70,7 @@ export function Match({
           item.type === "read_reply_match" ? styles.replies : styles.bank
         }
       >
-        {bank.map(({ letter, image, word, tokensWithPinyin: tokens }) => {
+        {bank.map(({ letter, image, alt, word, tokensWithPinyin: tokens }) => {
           const by = used.get(letter);
           const says =
             by === undefined ? "" : `, used in question ${String(by)}`;
@@ -74,7 +79,11 @@ export function Match({
               key={letter}
               type="button"
               className={styles.entry}
-              aria-label={image ? `Picture ${letter}${says}` : undefined}
+              aria-label={
+                image
+                  ? `Picture ${letter}${says}${alt ? `. ${alt}` : ""}`
+                  : undefined
+              }
               aria-pressed={letter === chosen}
               onClick={(event) => {
                 // Not the second tap of a double tap. The one already picked
@@ -98,9 +107,7 @@ export function Match({
               ) : (
                 <Sentence
                   inline
-                  hanzi={
-                    word ?? tokens?.map((token) => token.hanzi).join("") ?? ""
-                  }
+                  hanzi={word ?? ""}
                   tokens={tokens ?? null}
                   pinyin={pinyin}
                 />
