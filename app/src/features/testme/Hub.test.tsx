@@ -316,9 +316,10 @@ test.each([
   ],
   [
     "another tab and back",
-    async () => {
+    () => {
       fireEvent.click(screen.getByRole("tab", { name: "HSK Mock" }));
       fireEvent.click(screen.getByRole("tab", { name: "Quick Quiz" }));
+      return Promise.resolve();
     },
   ],
 ])("the opened skills row is closed after %s", async (_, leaveAndReturn) => {
