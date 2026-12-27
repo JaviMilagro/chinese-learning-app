@@ -3,7 +3,7 @@
 import { expect, test, type Page } from "@playwright/test";
 import { signedIn } from "./learner";
 import { strokesOnScreen, write } from "./pen";
-import { doubleText } from "./text";
+import { doubleText, scaleText } from "./text";
 
 // A character rated Again, so the card wears its count.
 const MISSED = {
@@ -93,6 +93,32 @@ for (const width of [320, 390]) {
 async function practise(page: Page, chars: string) {
   await page.goto(`/writing/practise?chars=${chars}`);
   await expect(page.locator("svg:has(> defs) path").first()).toBeAttached();
+}
+
+// Finish comes with the first character written, into room kept for it.
+for (const times of [1, 2]) {
+  test(`the writing box stays when Finish appears, text ${String(times)}×`, async ({
+    context,
+    page,
+  }) => {
+    await page.setViewportSize({ width: 320, height: 700 });
+    await signedIn(context);
+    await practise(page, "八人");
+    await write(page, "八");
+    await page.getByRole("button", { name: "Now from memory" }).click();
+    const box = page.locator("svg:has(> defs)");
+    await expect(box.locator("path").first()).toBeAttached();
+    await page.evaluate(() => document.fonts.ready);
+    await scaleText(page, times);
+    const top = () =>
+      box.evaluate((svg) => svg.getBoundingClientRect().top + scrollY);
+    const before = await top();
+    const finish = page.getByRole("button", { name: "Finish", exact: true });
+    await expect(finish).toBeHidden();
+    await write(page, "八");
+    await expect(finish).toBeVisible();
+    expect(await top()).toBe(before);
+  });
 }
 
 for (const width of [320, 390]) {

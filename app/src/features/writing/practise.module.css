@@ -104,7 +104,8 @@ div.about {
 .gap {
   display: inline-block;
   min-width: 1.4em;
-  min-height: 1.4em;
+  /* As tall empty as with its character: its line and both borders. */
+  min-height: calc(1.4em + 4px);
   border: 2px dashed var(--secondary-text);
   border-radius: var(--radius-small);
   line-height: 1.4;
