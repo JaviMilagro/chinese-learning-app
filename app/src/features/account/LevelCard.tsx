@@ -1,6 +1,7 @@
 // The level, the mock and the way to the next level (docs/account.md §3.4, §4
 // and §8). No mock can be taken yet, so no score is shown. Without a paper of
-// its level there is no word of a mock at all.
+// its level the card has no mock line, bar or pass mark. How the next level
+// opens stays under the breakdown: it is the rule.
 
 import { useCallback } from "react";
 import { useReviewItems, type Profile } from "../../data/functions";

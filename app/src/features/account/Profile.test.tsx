@@ -94,12 +94,24 @@ test("a Google learner is told so", async () => {
 });
 
 // docs/account.md §3.4: the mock is spoken of only where there is a paper.
-test("with no paper of the level there is no word of a mock", async () => {
+test("with no paper of the level there is no mock line, bar or pass mark", async () => {
   papers.levels = [1, 2];
   await open({ hsk_level: 3, highest_unlocked_level: 3 });
   expect(level()).toHaveTextContent("HSK 3 1,011 words");
   expect(level()).not.toHaveTextContent(/mock|Pass/);
 });
+
+// The rule of the next level is not the mock line: it stays without a paper.
+test.each([1, 2])(
+  "with no paper, HSK %i still says how the next level opens",
+  async (at) => {
+    papers.levels = [];
+    await open({ hsk_level: at, highest_unlocked_level: at });
+    expect(level()).not.toHaveTextContent(/taken yet|Pass ≥/);
+    click("View breakdown");
+    expect(level()).toHaveTextContent(`mock to unlock HSK ${String(at + 1)}`);
+  },
+);
 
 // docs/account.md §8: no mock taken yet. No score is made up.
 test("with no mock there is no score, only the pass line", async () => {
