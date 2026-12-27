@@ -36,21 +36,26 @@ const sent = async (page: Page) => {
   if (await quiet.isVisible()) await quiet.click();
 };
 
-// Where each line of an element ends, but the last: the character before.
-const lineEnds = (of: Locator) =>
+// Where the lines of an element break: the character on each side.
+const breaks = (of: Locator) =>
   of.evaluate((element) => {
-    const text = element.firstChild as Text;
+    const walker = document.createTreeWalker(element, NodeFilter.SHOW_TEXT);
     const range = document.createRange();
-    // One entry to a UTF-16 unit, as a Range counts: these are all one each.
-    const units = text.data.split(/(?:)/);
-    const tops = units.map((_, at) => {
-      range.setStart(text, at);
-      range.setEnd(text, at + 1);
-      return Math.round(range.getBoundingClientRect().top);
+    const read: { char: string; top: number }[] = [];
+    for (let node = walker.nextNode(); node; node = walker.nextNode())
+      // One to a UTF-16 unit, as a Range counts: these are all one each.
+      for (const [at, char] of (node.textContent ?? "")
+        .split(/(?:)/)
+        .entries()) {
+        range.setStart(node, at);
+        range.setEnd(node, at + 1);
+        read.push({ char, top: Math.round(range.getBoundingClientRect().top) });
+      }
+    return read.flatMap(({ char, top }, at) => {
+      const next = read[at + 1];
+      // A line lower: the boxes of one line may differ by a pixel.
+      return next && next.top - top > 5 ? [char + next.char] : [];
     });
-    return units.filter(
-      (_, at) => at + 1 < tops.length && tops[at + 1] !== tops[at],
-    );
   });
 
 const start = async (page: Page, width: number) => {
@@ -89,12 +94,15 @@ for (const width of [390, 320]) {
     await expect(step(page)).toHaveText("Part 2: Describe a picture");
     // The Chinese breaks where it is punctuated, never inside a clause.
     const asked = page.getByText("请看这张照片，说一说你看到了什么。");
-    expect(await lineEnds(asked)).toEqual(["，"]);
-    // With doubled text a clause no longer fits a line, and may break.
+    expect(await breaks(asked)).toEqual(["，说"]);
+    // With doubled text a clause no longer fits a line, and may break, but no
+    // line starts with a comma.
     const twice = await page.addStyleTag({
       content: "html { font-size: 200% }",
     });
-    expect(await lineEnds(asked)).toContain("，");
+    const large = await breaks(asked);
+    expect(large).toContain("，说");
+    expect(large.filter((pair) => /.[，。？！]/.test(pair))).toEqual([]);
     await fits(page);
     await twice.evaluate((style) => {
       (style as Element).remove();

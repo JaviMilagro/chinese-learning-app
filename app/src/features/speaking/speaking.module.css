@@ -78,10 +78,11 @@ p.status[data-recording] {
   font-size: 19px;
   line-height: 1.6;
   text-wrap: balance;
-  /* Lines end at the punctuation; only a clause longer than a line breaks
-     inside. */
-  word-break: keep-all;
-  overflow-wrap: anywhere;
+}
+
+/* A clause (Asked.tsx). */
+.asked > span {
+  display: inline-block;
 }
 
 /* Whole, and small enough to leave the button on the screen. */
