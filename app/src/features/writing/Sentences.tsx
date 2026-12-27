@@ -16,7 +16,6 @@ import { useScreenHeading } from "../../ui/focus";
 import { Loading } from "../../ui/Loading";
 import { ProgressHeader } from "../../ui/ProgressHeader";
 import { SectionBackground } from "../../ui/SectionBackground";
-import tag from "../../ui/Tag.module.css";
 import { useLeave } from "../../ui/useLeave";
 import { useLoaded, WhenRead } from "../../ui/WhenRead";
 import {
@@ -107,9 +106,6 @@ function Task({
   return (
     <>
       <section className={styles.card} aria-label="Task">
-        <span className={tag.level}>
-          {isOptional(task.level) ? "Practice" : "Sentence"}
-        </span>
         <Picture image={task.image} alt={task.alt} />
         <p className={styles.prompt}>
           Write one sentence about the picture. Use this word:

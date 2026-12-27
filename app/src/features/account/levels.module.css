@@ -4,10 +4,6 @@
   composes: page from "./profile.module.css";
 }
 
-.badge {
-  composes: pill from "./profile.module.css";
-}
-
 .list {
   composes: list from "../../ui/shared.module.css";
   gap: 8px;
@@ -69,6 +65,11 @@
   stroke-width: 2.4;
   stroke-linecap: round;
   stroke-linejoin: round;
+}
+
+/* The levels that have no row: a line, not a control. */
+.later {
+  composes: later from "./account.module.css";
 }
 
 .about {
