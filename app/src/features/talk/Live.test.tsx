@@ -1377,7 +1377,7 @@ test("I'm stuck asks once, and shows what 小雅 gives until the reply", async (
   expect(drawer()).toHaveTextContent("Asking 小雅…");
   gives();
   expect(drawer()).toHaveTextContent(
-    "What are you doing today?You could say:我看书。Wǒ kàn shū.I read.",
+    "小雅 just saidWhat are you doing today?You could say:我看书。Wǒ kàn shū.I read.",
   );
   const hide = screen.getByRole("button", { name: "Hide help" });
   expect(hide.getAttribute("aria-expanded")).toBe("true");
@@ -1605,6 +1605,18 @@ test("the drawer, a tip and a correction move the list only for one at its end",
   scrolledTo(500);
   list.scrollTop = 400;
   click("Hide help");
+  expect(list.scrollTop).toBe(700);
+});
+
+test("the pinyin toggle keeps a learner at the end there", async () => {
+  await open();
+  await says("Listening to you");
+  const scrolledTo = laidOut();
+  turn("agent", "嗯，好的。");
+  const list = scrolledTo(500);
+  // Lines with pinyin more or less change how far the end is.
+  list.scrollTop = 400;
+  fireEvent.click(toggle());
   expect(list.scrollTop).toBe(700);
 });
 

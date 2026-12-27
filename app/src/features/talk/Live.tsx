@@ -176,56 +176,58 @@ function Talk({
           <p className={styles.privacy}>No microphone audio is stored.</p>
         )}
       </div>
-      <ol
-        ref={list}
-        onScroll={({ currentTarget: at }) => {
-          // Only a move up leaves the end: the report of our own scroll may
-          // come once the list has grown again.
-          if (at.scrollHeight - at.scrollTop - at.clientHeight < 2)
-            atEnd.current = true;
-          else if (at.scrollTop < top.current) atEnd.current = false;
-          top.current = at.scrollTop;
-        }}
-        role="log"
-        aria-label="Live conversation"
-        className={styles.turns}
-      >
-        {turns.map((turn) => (
-          <Fragment key={turn.id}>
-            <li className={styles.turn} data-speaker={turn.speaker}>
-              <span className={styles.name}>
-                {turn.speaker === "agent" ? "小雅: " : "You: "}
-              </span>
-              <span lang="zh-CN">{turn.zh}</span>
-              {pinyin.of(turn.zh) && (
-                <span lang="zh-Latn" className={styles.pinyin}>
-                  {pinyin.of(turn.zh)}
+      <div className={styles.middle}>
+        <ol
+          ref={list}
+          onScroll={({ currentTarget: at }) => {
+            // Only a move up leaves the end: the report of our own scroll may
+            // come once the list has grown again.
+            if (at.scrollHeight - at.scrollTop - at.clientHeight < 2)
+              atEnd.current = true;
+            else if (at.scrollTop < top.current) atEnd.current = false;
+            top.current = at.scrollTop;
+          }}
+          role="log"
+          aria-label="Live conversation"
+          className={styles.turns}
+        >
+          {turns.map((turn) => (
+            <Fragment key={turn.id}>
+              <li className={styles.turn} data-speaker={turn.speaker}>
+                <span className={styles.name}>
+                  {turn.speaker === "agent" ? "小雅: " : "You: "}
                 </span>
-              )}
-            </li>
-            {turn.tip && (
-              <li key={turn.tip.id} className={styles.tip} ref={reveals}>
-                <Disclosure
-                  label={
-                    <>
-                      Tip: <span lang="zh-CN">{turn.tip.zh}</span>
-                      {turn.tip.pinyin && (
-                        <>
-                          {" "}
-                          <span lang="zh-Latn">({turn.tip.pinyin})</span>
-                        </>
-                      )}
-                    </>
-                  }
-                >
-                  <p className={styles.note}>{turn.tip.note}</p>
-                </Disclosure>
+                <span lang="zh-CN">{turn.zh}</span>
+                {pinyin.of(turn.zh) && (
+                  <span lang="zh-Latn" className={styles.pinyin}>
+                    {pinyin.of(turn.zh)}
+                  </span>
+                )}
               </li>
-            )}
-          </Fragment>
-        ))}
-      </ol>
-      {offersHelp && help.open && <Help id={helpId} found={help.found} />}
+              {turn.tip && (
+                <li key={turn.tip.id} className={styles.tip} ref={reveals}>
+                  <Disclosure
+                    label={
+                      <>
+                        Tip: <span lang="zh-CN">{turn.tip.zh}</span>
+                        {turn.tip.pinyin && (
+                          <>
+                            {" "}
+                            <span lang="zh-Latn">({turn.tip.pinyin})</span>
+                          </>
+                        )}
+                      </>
+                    }
+                  >
+                    <p className={styles.note}>{turn.tip.note}</p>
+                  </Disclosure>
+                </li>
+              )}
+            </Fragment>
+          ))}
+        </ol>
+        {offersHelp && help.open && <Help id={helpId} found={help.found} />}
+      </div>
       {help.unanswered && (
         <p role="alert" className={styles.privacy}>
           小雅 did not answer. Tap “I'm stuck” to try again.

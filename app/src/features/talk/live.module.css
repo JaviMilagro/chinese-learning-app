@@ -28,14 +28,25 @@
   color: var(--secondary-text);
 }
 
+/* What is said and the help share the room the rest leaves. */
+.middle {
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
+  gap: 12px;
+  min-height: 120px;
+}
+
+.middle:has(.help) {
+  min-height: 220px;
+}
+
 .turns {
   display: flex;
   flex: 1 1 0;
   flex-direction: column;
   gap: 10px;
-  min-height: 120px;
-  /* What is in it gives the list no height of its own. */
-  contain: size;
+  min-height: 60px;
   margin: 0;
   padding: 0;
   overflow-y: auto;
@@ -110,8 +121,10 @@
 }
 
 .help {
-  /* A long one scrolls inside: the buttons stay on the screen. */
-  max-height: max(14vh, 100vh - 620px);
+  /* All of it where there is room, at the list's cost. A long one scrolls
+     inside: the buttons stay on the screen. */
+  flex: 0 1 auto;
+  min-height: 0;
   overflow-y: auto;
   padding: 12px 14px;
   border: 1.5px solid var(--accent-line);
@@ -157,5 +170,10 @@
 @media (max-height: 700px) {
   .orb > :first-child {
     zoom: 0.6;
+  }
+
+  /* While the help is open, its room matters more than 小雅. */
+  .screen:has(.help) .orb > :first-child {
+    display: none;
   }
 }
