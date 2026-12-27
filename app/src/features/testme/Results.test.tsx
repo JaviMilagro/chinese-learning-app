@@ -484,7 +484,10 @@ test("the last quiz reads its level’s word lists as it opens", async () => {
   stored(null, 5, 3, { level: 2 });
   await open(2, "/test/quiz/results?level=2");
   await resultsShown();
-  expect(read).toHaveBeenCalledWith(2);
+  // An effect of the screen: it may run after the screen is there.
+  await vi.waitFor(() => {
+    expect(read).toHaveBeenCalledWith(2);
+  });
 });
 
 test("a level with no pass line says nothing of one", () => {
