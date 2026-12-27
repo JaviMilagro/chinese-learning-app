@@ -2,7 +2,7 @@
 // needs.
 
 import { act, fireEvent, render, screen } from "@testing-library/react";
-import { beforeEach, expect, test, vi } from "vitest";
+import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import type { MockForm } from "../../lib/content-types";
 import { MediaError } from "../../lib/media";
 import { button } from "../../lib/test-media";
@@ -34,6 +34,9 @@ function paperAt(level: MockForm["level"], length: "full" | "mini") {
 }
 const paper = paperAt(3, "full");
 const begun = vi.fn();
+afterEach(() => {
+  vi.unstubAllGlobals();
+});
 beforeEach(() => {
   download.mockReset();
   begun.mockReset();
@@ -58,7 +61,7 @@ const heard = (minutes: number) =>
 const pause = (minutes: number) =>
   `Pause, ${String(minutes)} min: you may skip it.`;
 const read = (minutes: number) =>
-  `Reading, ${String(minutes)} min: any order, until the time is up.`;
+  `Reading, ${String(minutes)} min: questions in any order, until the time is up.`;
 const write = (minutes: number) => `Writing, ${String(minutes)} min: the same.`;
 const all = "Pinyin is shown over Chinese.";
 const gap = "Pinyin is shown only over a gap.";
@@ -97,6 +100,10 @@ test.each([
     expect(
       screen.getAllByRole("listitem").map((one) => one.textContent),
     ).toEqual(rows);
+    // The name and minutes of each row are what stands out.
+    expect(
+      [...document.querySelectorAll("li strong")].map((one) => one.textContent),
+    ).toEqual(rows.slice(0, -1).map((row) => row.split(":")[0]));
   },
 );
 
@@ -155,6 +162,31 @@ test("where nothing is saved yet, the whole download can be tried again", async 
   await click("Try again");
   expect(download).toHaveBeenCalledTimes(2);
   expect(said()).toBe("Ready. Turn your sound on.");
+});
+
+// What the browser says of its service worker.
+function worker(controller: object | null, active: object | null) {
+  vi.stubGlobal("navigator", {
+    serviceWorker: {
+      controller,
+      getRegistration: () => Promise.resolve({ active }),
+    },
+  });
+}
+
+test.each([
+  ["no worker holds the page that one is active for", null, {}, 1, 1],
+  ["a worker holds the page", {}, {}, 0, 2],
+  ["no worker is active yet", null, null, 0, 2],
+])("trying again where %s", async (_, controller, active, reloads, asked) => {
+  const reload = vi.fn();
+  vi.stubGlobal("location", { reload });
+  worker(controller, active);
+  download.mockRejectedValue(new MediaError("cannot-keep", "no worker"));
+  await open();
+  await click("Try again");
+  expect(reload).toHaveBeenCalledTimes(reloads);
+  expect(download).toHaveBeenCalledTimes(asked);
 });
 
 test("where nothing is saved, the learner may begin without", async () => {

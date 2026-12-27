@@ -240,6 +240,10 @@
   font-size: 14px;
 }
 
+.rules strong {
+  font-weight: 600;
+}
+
 .note {
   composes: card from "../../ui/shared.module.css";
   margin: 0;
