@@ -177,7 +177,7 @@ async function clear(page: Page, above: RegExp | string) {
 }
 
 // With text twice its size, on a screen just high enough for docked buttons.
-for (const height of [664, 667])
+for (const height of [640, 664])
   test(`no filter of the review is focused behind the buttons at 390x${String(height)}`, async ({
     page,
     context,

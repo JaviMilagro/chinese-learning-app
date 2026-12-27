@@ -129,6 +129,9 @@ async function start(client: Client, id: string) {
   };
 }
 
+// Settled once every learner there was has finished opening.
+let opened: Promise<unknown> = Promise.resolve();
+
 // Closes the learner there was and opens the one there is now.
 function follow(next: string | null) {
   if (next === userId) {
@@ -141,6 +144,7 @@ function follow(next: string | null) {
   void learner?.then((l) => {
     l.close();
   });
+  opened = Promise.allSettled([opened, learner]);
   // Whoever signs in is not told what became of somebody else's account.
   if (next !== null) sayFarewell(null);
   userId = next;
@@ -149,7 +153,9 @@ function follow(next: string | null) {
 }
 
 // Opens and closes the learner as people sign in and out, also in another tab.
-export function followSession(followed: Client): () => void {
+// Stopping resolves when the learners there were are closed, so that a test can
+// wait before its page goes.
+export function followSession(followed: Client): () => Promise<void> {
   client = followed;
   // One that fails stays written down, for the next start.
   for (const id of toWipe()) void wipe(id).catch(() => undefined);
@@ -185,6 +191,7 @@ export function followSession(followed: Client): () => void {
     data.subscription.unsubscribe();
     listening.abort();
     follow(null);
+    return opened.then(() => undefined);
   };
 }
 

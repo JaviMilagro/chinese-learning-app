@@ -26,7 +26,7 @@ import {
 
 let server: ReturnType<typeof fakeSupabase>;
 let client: ReturnType<typeof createSupabase>;
-let stop: () => void;
+let stop: () => Promise<void>;
 let run = 0;
 let me = "";
 
@@ -74,13 +74,24 @@ beforeEach(async () => {
   stop = followSession(client);
   await signIn(client, me);
 });
-afterEach(() => {
-  act(() => {
-    stop();
-  });
+afterEach(async () => {
+  await act(() => stop());
   localStorage.clear();
   vi.unstubAllGlobals();
   vi.unstubAllEnvs();
+});
+
+// A test's page goes after it: nothing it started may still be on the way.
+test("stopping resolves once a learner still opening has opened", async () => {
+  await act(() => stop());
+  const added = vi.spyOn(globalThis, "addEventListener");
+  stop = followSession(client);
+  await act(() => stop());
+  // The outbox's and the learner's, which each add one as they open.
+  expect(added.mock.calls.filter(([type]) => type === "online")).toHaveLength(
+    2,
+  );
+  added.mockRestore();
 });
 
 const anotherSignsIn = async (result: ReturnType<typeof app>) => {
