@@ -7,6 +7,7 @@ import { SESSION_KEY, storedUserId, type Client } from "./supabase";
 
 type Snapshot = Parameters<typeof viewOf>[0] & {
   unsent: Parameters<typeof viewOf>[1];
+  exam?: string;
 };
 
 let client: Client | null = null;
@@ -74,7 +75,8 @@ async function start(client: Client, id: string) {
   const reload = async () => {
     const { unsent, ...saved } = (await outbox.snapshot()) as Snapshot;
     const refused = await outbox.refused();
-    if (userId === id) show({ ...viewOf(saved, unsent), refused });
+    if (userId === id)
+      show({ ...viewOf(saved, unsent), refused, exam: saved.exam ?? null });
   };
   // Closing the outbox makes a reload that is under way fail; nothing is lost.
   const quietly = (work: Promise<void>) => void work.catch(() => undefined);
@@ -122,6 +124,14 @@ async function start(client: Client, id: string) {
       quietly(reread());
     },
     refresh,
+    // Shown before this resolves, so that the next screen reads it.
+    async setExam(exam: string | null) {
+      await outbox.setExam(exam);
+      await reload().catch((error: unknown) => {
+        // Closed meanwhile, by a change of user: it is stored.
+        if (!outbox.closed) throw error;
+      });
+    },
     close() {
       listening.abort();
       outbox.close();

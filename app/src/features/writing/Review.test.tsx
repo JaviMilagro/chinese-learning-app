@@ -71,7 +71,8 @@ test("a row says its status and when it comes back", async () => {
   await at();
   click(/Upcoming 1/);
   const [missed, later] = screen.getAllByRole("listitem");
-  expect(missed).toHaveTextContent("Mistake");
+  // The screen is the list of mistakes: its rows do not say so again.
+  expect(missed).not.toHaveTextContent("Mistake");
   expect(missed).toHaveTextContent("Again: Today");
   expect(later).toHaveTextContent("Learning");
   expect(later).toHaveTextContent("Good: In 3 days");

@@ -1,7 +1,12 @@
 // The backend (docs/contracts/api.md), typed by the server's OpenAPI. Features
 // call `api` and never fetch from the server themselves.
 
-import { CODES, STATUS, type ErrorResponse } from "../lib/api-types";
+import {
+  CODES,
+  ROUTES,
+  type ErrorResponse,
+  type Routes,
+} from "../lib/api-types";
 import { learnerToken, TIMEOUT_MS } from "./account";
 import { apiUrl } from "./supabase";
 
@@ -49,27 +54,84 @@ async function errorOf(response: Response) {
   );
 }
 
-// No route so far takes or answers with anything (scripts/routes.mjs).
-async function call(route: keyof typeof STATUS): Promise<void> {
+type Route = keyof Routes;
+// What a route is sent: `path` and `body`, as far as it has them.
+type Input<R extends Route> = Omit<Routes[R], "answer">;
+// The arguments of a call after its route: nothing to send when the route takes
+// nothing, and input that may be left out when the route needs none of it.
+// `limit` is for a route that takes longer than the others, in ms.
+export type Args<I> = keyof I extends never
+  ? [input?: Record<string, never>, limit?: number]
+  : Partial<I> extends I
+    ? [input?: I, limit?: number]
+    : [input: I, limit?: number];
+
+interface Sent {
+  path?: Record<string, string | number | boolean>;
+  body?: unknown;
+}
+
+// A value that is empty, "." or ".." would name another path of the server, and
+// half of a character pair cannot be written into one at all.
+function address(path: string, named: NonNullable<Sent["path"]>) {
+  try {
+    return path.replace(/\{(\w+)\}/g, (_, name: string) => {
+      const value = String(named[name] ?? "");
+      if (["", ".", ".."].includes(value)) throw new Error("no path value");
+      return encodeURIComponent(value);
+    });
+  } catch {
+    throw new ApiError("invalid");
+  }
+}
+
+// The answer of a route that went well: nothing, a JSON value or a file. One of
+// another type is not the server's, such as a login portal's page.
+async function answerOf(response: Response, type: string | null) {
+  if (type === null) return undefined;
+  const sent = response.headers.get("content-type")?.split(";")[0]?.trim();
+  if (sent !== type) throw unavailable();
+  const read: Promise<unknown> =
+    type === "application/json" ? response.json() : response.blob();
+  return read.catch(() => {
+    throw unavailable();
+  });
+}
+
+// Exported for its tests: features call `api`.
+export async function call<R extends Route>(
+  route: R,
+  ...[input, limit = TIMEOUT_MS]: Args<Input<R>>
+): Promise<Routes[R]["answer"]> {
   const base = apiUrl();
   if (!base) throw unavailable();
   const [method = "", path = ""] = route.split(" ");
-  // One time limit for the call, the renewal of the token included.
-  const signal = AbortSignal.timeout(TIMEOUT_MS);
-  const authorization = `Bearer ${await token()}`;
-  const response = await fetch(base + path, {
+  const sent: Sent = input ?? {};
+  const url = base + address(path, sent.path ?? {});
+  // One time limit for the call, the renewal of the token and the reading of
+  // the answer included.
+  const signal = AbortSignal.timeout(limit);
+  const headers: Record<string, string> = {
+    authorization: `Bearer ${await token()}`,
+  };
+  const body = sent.body === undefined ? undefined : JSON.stringify(sent.body);
+  if (body !== undefined) headers["content-type"] = "application/json";
+  const response = await fetch(url, {
     method,
-    headers: { authorization },
+    headers,
+    ...(body !== undefined && { body }),
     signal,
     // A redirect could end on a 204 from somewhere else, and would read as done.
     redirect: "error",
   }).catch(() => {
     throw unavailable();
   });
-  if (response.status !== STATUS[route]) throw await errorOf(response);
+  const expected = ROUTES[route];
+  if (response.status !== expected.status) throw await errorOf(response);
+  return (await answerOf(response, expected.type)) as Routes[R]["answer"];
 }
 
 export const api = {
   // Removes the account and all it holds. Sign out afterwards.
-  deleteAccount: () => call("DELETE /account"),
+  deleteAccount: (): Promise<void> => call("DELETE /account"),
 };

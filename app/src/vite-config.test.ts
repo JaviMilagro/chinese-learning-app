@@ -325,3 +325,30 @@ test.each(["audio", "images"])(
       expect(asked(other)).toBe(other);
   },
 );
+
+const examsOf = (folder: string, project: string) => {
+  vi.stubEnv("EXAMS_DIR", folder);
+  vi.stubEnv("VITE_SUPABASE_URL", project);
+  return (build("")() as { resolve: { alias: Record<string, string> } }).resolve
+    .alias["@exams"];
+};
+const slashes = (path: string) => path.replaceAll("\\", "/");
+
+test("the mock's papers are those of data/content/exams", () => {
+  expect(examsOf("", "https://real.supabase.co")).toBe(
+    slashes(resolve("../data/content/exams")),
+  );
+});
+
+test("a build for the browser tests may name other papers", () => {
+  expect(examsOf("e2e/papers", "https://supabase.test")).toBe(
+    slashes(resolve("e2e/papers")),
+  );
+});
+
+test.each(["https://real.supabase.co", ""])(
+  "a build for %j refuses other papers",
+  (project) => {
+    expect(() => examsOf("e2e/papers", project)).toThrow("EXAMS_DIR");
+  },
+);

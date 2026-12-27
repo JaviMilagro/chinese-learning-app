@@ -6,6 +6,7 @@ import {
   plural,
   rate,
   examSummary,
+  laterFrom,
   lockHint,
   optionLetter,
   passRule,
@@ -131,4 +132,9 @@ test("a clip is played once or twice", () => {
 
 test("the letters of the options", () => {
   expect([0, 1, 2, 3].map(optionLetter).join("")).toBe("ABCD");
+});
+
+test("the levels without lessons are one line from the first of them", () => {
+  expect(laterFrom(4)).toBe("HSK 4 and above · Coming later");
+  expect(laterFrom(5)).toBe("HSK 5 and above · Coming later");
 });

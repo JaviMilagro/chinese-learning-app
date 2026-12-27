@@ -77,7 +77,8 @@ test("an address without tasks is given a session", async () => {
   const ids = param("tasks")?.split(",") ?? [];
   expect(ids).toHaveLength(5);
   expect(screen.getByText("SENTENCES · HSK 3")).toBeVisible();
-  expect(screen.getByText("Sentence")).toBeVisible();
+  // The header and the title say what this is: the card does not.
+  expect(screen.queryByText(/^(Sentence|Practice)$/)).toBeNull();
   await waitFor(() => {
     expect(
       screen.getByRole("heading", { level: 1, name: "Sentence practice" }),
@@ -90,11 +91,11 @@ test("tasks of another level are not shown", async () => {
   expect(param("tasks")).not.toContain(first(1).id);
 });
 
-test("below HSK 3 the word has its pinyin and the chip says practice", async () => {
+test("below HSK 3 the word has its pinyin", async () => {
   const task = first(1);
   await at(1, `?tasks=${task.id}`);
   const card = cards1.find((one) => one.id === task.wordId);
-  expect(screen.getByText("Practice")).toBeVisible();
+  expect(screen.queryByText(/^(Sentence|Practice)$/)).toBeNull();
   expect(screen.getByText(card?.pinyin ?? "none")).toBeVisible();
   expect(screen.getByRole("img", { name: task.alt })).toHaveAttribute(
     "src",

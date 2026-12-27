@@ -8,6 +8,7 @@ import { useProfile } from "../../data/functions";
 import { countHanzi } from "../../lib/characters";
 import type { WritingSentenceTask } from "../../lib/content-types";
 import { plural } from "../../lib/format";
+import { imageUrl } from "../../lib/media";
 import { byId } from "../../lib/levels";
 import { wordsOfLevel, type Card } from "../../lib/words";
 import { Button } from "../../ui/Button";
@@ -16,7 +17,6 @@ import { useScreenHeading } from "../../ui/focus";
 import { Loading } from "../../ui/Loading";
 import { ProgressHeader } from "../../ui/ProgressHeader";
 import { SectionBackground } from "../../ui/SectionBackground";
-import tag from "../../ui/Tag.module.css";
 import { useLeave } from "../../ui/useLeave";
 import { useLoaded, WhenRead } from "../../ui/WhenRead";
 import {
@@ -46,7 +46,7 @@ function Picture({ image, alt }: { image: string; alt: string }) {
   ) : (
     <img
       className={styles.picture}
-      src={`/images/${image}`}
+      src={imageUrl(image)}
       alt={alt}
       width={1024}
       height={768}
@@ -107,9 +107,6 @@ function Task({
   return (
     <>
       <section className={styles.card} aria-label="Task">
-        <span className={tag.level}>
-          {isOptional(task.level) ? "Practice" : "Sentence"}
-        </span>
         <Picture image={task.image} alt={task.alt} />
         <p className={styles.prompt}>
           Write one sentence about the picture. Use this word:
@@ -245,7 +242,7 @@ function Session({ level }: { level: number }) {
   // the page, they are then kept for a connection lost on the way.
   useEffect(() => {
     for (const image of images.split(",").filter(Boolean))
-      new Image().src = `/images/${image}`;
+      new Image().src = imageUrl(image);
   }, [images]);
 
   const fresh = () => {
