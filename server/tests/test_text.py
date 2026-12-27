@@ -5,7 +5,7 @@ from typing import Any
 import pytest
 from fastapi import FastAPI
 from fastapi.routing import APIRoute, iter_route_contexts
-from pydantic import TypeAdapter, ValidationError
+from pydantic import BaseModel, TypeAdapter, ValidationError
 
 from app.text import Text, storable
 
@@ -20,6 +20,10 @@ def test_text_goes_through() -> None:
     assert TypeAdapter(Text).validate_python("好 \U0001f600") == "好 \U0001f600"
 
 
+# A talk's transcript takes a NUL out instead, so that a talk can always be finished.
+CLEANED = {("Turn", "zh")}
+
+
 def plain(schema: Any) -> bool:
     """Whether a model's schema holds a str that is neither Text nor held to a pattern."""
     if isinstance(schema, dict):
@@ -27,8 +31,23 @@ def plain(schema: Any) -> bool:
             return False
         if schema.get("type") == "str" and "pattern" not in schema:
             return True
+        if schema.get("type") == "model-fields":
+            model = schema["model_name"]
+            return any(plain(one) for name, one in schema["fields"].items() if (model, name) not in CLEANED)
         schema = list(schema.values())
     return isinstance(schema, list) and any(map(plain, schema))
+
+
+def test_only_the_transcript_may_clean_its_own() -> None:
+    class Turn(BaseModel):
+        zh: str
+
+    class Talk(BaseModel):
+        turns: list[Turn]
+        said: str
+
+    assert not plain(Turn.__pydantic_core_schema__)
+    assert plain(Talk.__pydantic_core_schema__)
 
 
 def test_no_request_holds_a_plain_str(app: FastAPI) -> None:
