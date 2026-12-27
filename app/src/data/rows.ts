@@ -226,6 +226,8 @@ export interface View {
   // The same for the retest list and the test results.
   retests: RetestItem[] | undefined;
   results: TestResult[] | undefined;
+  // The mock under way, as text (null: none). Undefined until the device is read.
+  exam: string | null | undefined;
   // Writes the server refused and the learner has not dismissed.
   refused: readonly Refused[];
 }
@@ -235,6 +237,7 @@ export const EMPTY_VIEW: View = {
   items: undefined,
   retests: undefined,
   results: undefined,
+  exam: undefined,
   refused: [],
 };
 
@@ -250,7 +253,7 @@ export function viewOf(
     results?: ResultRow[];
   },
   unsent: readonly Write[],
-): Omit<View, "refused"> {
+): Omit<View, "refused" | "exam"> {
   let profile = saved.profile === undefined ? saved.first : saved.profile;
   const rows = new Map(saved.rows.map((r) => [`${r.kind} ${r.item_key}`, r]));
 
