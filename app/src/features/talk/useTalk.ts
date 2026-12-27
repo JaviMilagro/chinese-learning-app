@@ -36,6 +36,9 @@ const KEPT_WAIT_MS = 3000;
 // was never there.
 const MIC_GONE = ["NotAllowedError", "NotFoundError", "NotReadableError"];
 
+// An answer about the microphone that takes longer is being asked of the learner.
+const AT_ONCE_MS = 500;
+
 // How long before the end of its time a talk says so.
 const ENDING_MS = 30_000;
 
@@ -66,6 +69,8 @@ export function useTalk({ level, topicId, englishHelp }: TalkStart) {
   const pick = useRef<(question: string) => boolean>(() => false);
   // Whether the time booked is about to run out.
   const [ending, setEnding] = useState(false);
+  // When the server says a day's limit ends.
+  const [resetsAt, setResetsAt] = useState<string>();
   const [heard, setHeard] = useState(0);
   const [picked, setPicked] = useState(0);
   // A tapped starter that could not be sent.
@@ -135,13 +140,19 @@ export function useTalk({ level, topicId, englishHelp }: TalkStart) {
         setPhase("unsupported");
         return false;
       }
-      try {
+      // Said only where the answer does not come at once: with the permission
+      // given already, the browser asks nothing.
+      const asking = window.setTimeout(() => {
         setPhase("asking");
+      }, AT_ONCE_MS);
+      try {
         microphone = await media.getUserMedia({ audio: true });
         setPhase("connecting");
       } catch (error) {
         setPhase(refusal(error));
         return false;
+      } finally {
+        window.clearTimeout(asking);
       }
       return true;
     };
@@ -333,6 +344,7 @@ export function useTalk({ level, topicId, englishHelp }: TalkStart) {
       const mic =
         error instanceof DOMException && MIC_GONE.includes(error.name);
       setPhase(full ? "full" : mic ? refusal(error) : "failed");
+      if (full) setResetsAt(error.resetsAt);
       // A start with no answer may have booked the time all the same.
       if (asked && !full) void finish();
       else void forget().then(release);
@@ -354,6 +366,7 @@ export function useTalk({ level, topicId, englishHelp }: TalkStart) {
     muted,
     session,
     ending,
+    resetsAt,
     // Ends the talk and leaves the screen on it.
     end: () => {
       hangUp.current();

@@ -4,10 +4,12 @@
 
 import { clockTime } from "../../lib/format";
 
-export function opensAgain(now = new Date()): string {
+// `resetsAt` is the server's own word for it, where it gave one.
+export function opensAgain(resetsAt?: string, now = new Date()): string {
   const at = new Date(
-    Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate() + 1),
+    resetsAt ??
+      Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate() + 1),
   );
-  const day = at.getDate() === now.getDate() ? "" : "tomorrow ";
+  const day = at.toDateString() === now.toDateString() ? "" : "tomorrow ";
   return `It opens again ${day}at ${clockTime(at.toISOString())}.`;
 }

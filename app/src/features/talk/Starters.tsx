@@ -46,6 +46,7 @@ export function Starters({
   starters,
   at,
   onNext,
+  held,
   withPinyin,
   onPick,
 }: {
@@ -54,6 +55,8 @@ export function Starters({
   // where it was after the starters have been away.
   at: number;
   onNext: () => void;
+  // The one that stands was tapped and not sent: it stays, to be tapped again.
+  held: boolean;
   withPinyin: boolean;
   onPick: (question: string) => void;
 }) {
@@ -62,8 +65,9 @@ export function Starters({
   const typed = typing.of === at ? typing.typed : 1;
   const starter = starters[at % starters.length];
   const letters = Array.from(starter?.hanzi ?? "");
-  const whole = still || typed >= letters.length;
+  const whole = still || held || typed >= letters.length;
   useEffect(() => {
+    if (held) return;
     const wait = still ? STILL_MS : whole ? HELD_MS : TYPED_MS;
     const timer = window.setTimeout(() => {
       if (whole) onNext();
@@ -72,7 +76,7 @@ export function Starters({
     return () => {
       window.clearTimeout(timer);
     };
-  }, [at, typed, still, whole, onNext]);
+  }, [at, typed, still, held, whole, onNext]);
   if (!starter) return null;
   return (
     <div className={styles.starters}>
