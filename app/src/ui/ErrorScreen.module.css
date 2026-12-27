@@ -1,0 +1,19 @@
+.screen {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  max-width: 390px;
+  margin: 0 auto;
+  padding: 40px 20px;
+  text-align: center;
+  /* Large text wraps. */
+  overflow-wrap: anywhere;
+}
+
+.screen a {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  color: var(--text);
+}

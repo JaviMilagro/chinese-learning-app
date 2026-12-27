@@ -428,7 +428,7 @@ test("the app's page is never stored as a file the server lacks", async () => {
   await context.close();
 });
 
-test("a section that cannot be fetched offers a reload", async () => {
+test("a section that cannot be fetched shows the error screen, which reloads", async () => {
   let refused = 0;
   instead = (request, response) => {
     if (!SECTION.test((request.url ?? "").replace("/assets/", "")))
@@ -442,9 +442,10 @@ test("a section that cannot be fetched offers a reload", async () => {
   await page.goto("/");
   await home(page);
   await page.getByRole("link", { name: /Vocabulary/ }).click();
-  await expect(page.getByRole("alert")).toContainText(
-    "A part of the app could not be loaded",
-  );
+  await expect(
+    page.getByRole("heading", { name: "Something went wrong." }),
+  ).toBeFocused();
+  await expect(page.getByRole("link", { name: "Go to Home" })).toBeVisible();
   expect(refused).toBeGreaterThan(0);
   instead = undefined;
   await page.getByRole("button", { name: "Reload" }).click();

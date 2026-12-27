@@ -7,6 +7,12 @@ vi.mock("./data/learner", async (original) => ({
   ...(await original<object>()),
   followSession,
 }));
+const createRoot = vi.hoisted(() => vi.fn());
+vi.mock("react-dom/client", async (original) => {
+  const client = await original<typeof import("react-dom/client")>();
+  createRoot.mockImplementation(client.createRoot);
+  return { ...client, createRoot };
+});
 const base = vi.hoisted(() => ({ loaded: false }));
 vi.mock("./ui/base", () => {
   base.loaded = true;
@@ -46,4 +52,11 @@ test("the app starts with the theme and the global styles", async () => {
   );
   expect(base.loaded).toBe(true);
   expect(document.body.textContent).toContain("VITE_SUPABASE_URL");
+});
+
+// React's own report would hold the whole error.
+test("a crash is logged by logCrash", async () => {
+  await start("");
+  const { logCrash } = await import("./ui/logCrash");
+  expect(createRoot.mock.lastCall?.[1]).toEqual({ onCaughtError: logCrash });
 });
