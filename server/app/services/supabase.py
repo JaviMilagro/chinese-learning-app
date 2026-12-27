@@ -42,6 +42,21 @@ class Supabase:
         )
         response.raise_for_status()
 
+    def upsert(self, table: str, rows: list[dict[str, Any]], on_conflict: str) -> None:
+        """Writes the rows in one statement, all or none; one whose `on_conflict` columns are taken is overwritten."""
+        response = self.client.post(
+            table,
+            json=rows,
+            params={"on_conflict": on_conflict},
+            headers={"Prefer": "resolution=merge-duplicates,return=minimal"},
+        )
+        response.raise_for_status()
+
+    def update(self, table: str, values: dict[str, object], **params: str) -> None:
+        """Changes the rows the filters name, in one statement."""
+        response = self.client.patch(table, json=values, params=params, headers={"Prefer": "return=minimal"})
+        response.raise_for_status()
+
     def delete_user(self, user: UUID) -> None:
         """Deletes the auth user for good, and the database every row of theirs with it (on delete cascade).
 
