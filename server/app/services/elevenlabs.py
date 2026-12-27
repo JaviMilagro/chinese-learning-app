@@ -60,6 +60,10 @@ class HeardWord(BaseModel):
     logprob: float
 
 
+class _Kept(BaseModel):
+    transcription_id: str | None = None
+
+
 class Transcript(BaseModel):
     text: str
     words: list[HeardWord]
@@ -108,23 +112,35 @@ class ElevenLabs:
         # An error status, or a page that is not the API's, such as a proxy's.
         ours = response.headers.get("content-type", "").startswith("application/json")
         if response.status_code != 200 or not ours:
+            log.warning("ElevenLabs refused a transcription %s", response.status_code)
             raise ProviderError
         try:
             return Transcript.model_validate_json(response.content)
         except ValidationError:
+            log.warning("a transcription of ElevenLabs could not be read")
+            # It may still be kept there: its id is read on its own.
+            try:
+                kept = _Kept.model_validate_json(response.content)
+            except ValidationError:
+                kept = _Kept()
+            self.forget(kept.transcription_id)
             raise ApiError(Code.PROVIDER_UNAVAILABLE) from None
 
     def forget(self, transcription_id: str | None) -> None:
         """Asks ElevenLabs to delete the transcript it keeps of a recording. It never fails the caller, who has the
         text: what could not be deleted is logged, without its id."""
-        if transcription_id:
-            try:
-                path = f"{SPEECH_TO_TEXT}/transcripts/{quote(transcription_id, safe='')}"
-                self._send("DELETE", path, missing=True)
-                return
-            except ProviderError:
-                pass
-        log.warning("a transcript at ElevenLabs was not deleted")
+        if not transcription_id:
+            log.warning("a transcript at ElevenLabs was not deleted: it has no id")
+            return
+        try:
+            response = self.client.delete(f"{SPEECH_TO_TEXT}/transcripts/{quote(transcription_id, safe='')}")
+        # An answer that cannot be decoded too. Its message is not logged: it may quote the address.
+        except httpx2.HTTPError as exc:
+            log.warning("a transcript at ElevenLabs was not deleted: %s", type(exc).__name__)
+            return
+        # The id has just come from the service, so a 404 means it was not deleted.
+        if response.status_code != 200:
+            log.warning("a transcript at ElevenLabs was not deleted: %s", response.status_code)
 
     def _send(self, method: str, path: str, missing: bool = False, **kwargs: Any) -> httpx2.Response:
         try:

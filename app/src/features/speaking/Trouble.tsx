@@ -55,15 +55,18 @@ export function SlowSending({ onCancel }: { onCancel: () => void }) {
   );
 }
 
-// The day's limit, and when it opens again, on the learner's clock.
+// A time on the learner's clock.
+export const clockTime = (at: string) =>
+  new Date(at).toLocaleTimeString("en-GB", {
+    hour: "2-digit",
+    minute: "2-digit",
+  });
+
+// The day's limit, and when it opens again. It follows UTC, so no day is named
+// where the time is not known.
 const capMessage = (resetsAt: string | undefined) =>
   `Today's limit for recordings is used up. ${
-    resetsAt
-      ? `It opens again at ${new Date(resetsAt).toLocaleTimeString("en-GB", {
-          hour: "2-digit",
-          minute: "2-digit",
-        })}.`
-      : "Try again tomorrow."
+    resetsAt ? `It opens again at ${clockTime(resetsAt)}.` : "Try again later."
   } The practice ends here.`;
 
 export function TroublePanel({

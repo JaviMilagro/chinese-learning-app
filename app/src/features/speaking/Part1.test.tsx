@@ -211,7 +211,7 @@ test("a limit with no time still says when to come back", async () => {
   open(answers("你好").mockRejectedValue(new ApiError("cap_reached")));
   await listen();
   await say();
-  expect(says("Try again tomorrow.")).toBe(true);
+  expect(says("Try again later.")).toBe(true);
 });
 
 test.each([

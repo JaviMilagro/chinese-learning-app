@@ -490,6 +490,39 @@
         "title": "NumberedPractice",
         "type": "object"
       },
+      "PartCheck": {
+        "properties": {
+          "note": {
+            "title": "Note",
+            "type": "string"
+          },
+          "part": {
+            "enum": [
+              1,
+              2,
+              3
+            ],
+            "title": "Part",
+            "type": "integer"
+          },
+          "state": {
+            "enum": [
+              "done",
+              "partly",
+              "not_yet"
+            ],
+            "title": "State",
+            "type": "string"
+          }
+        },
+        "required": [
+          "state",
+          "note",
+          "part"
+        ],
+        "title": "PartCheck",
+        "type": "object"
+      },
       "PartCount": {
         "properties": {
           "correct": {
@@ -584,6 +617,126 @@
           }
         },
         "title": "Signals",
+        "type": "object"
+      },
+      "SpeakingAttempt": {
+        "properties": {
+          "answers": {
+            "items": {
+              "$ref": "#/components/schemas/SpokenAnswer"
+            },
+            "maxItems": 50,
+            "title": "Answers",
+            "type": "array"
+          },
+          "level": {
+            "maximum": 7.0,
+            "minimum": 1.0,
+            "title": "Level",
+            "type": "integer"
+          },
+          "setId": {
+            "pattern": "^hsk3-[1-9][0-9]{0,3}$",
+            "title": "Setid",
+            "type": "string"
+          }
+        },
+        "required": [
+          "level",
+          "setId",
+          "answers"
+        ],
+        "title": "SpeakingAttempt",
+        "type": "object"
+      },
+      "SpeakingFeedback": {
+        "description": "The blocks of ConversationFeedback, and how each part went.",
+        "properties": {
+          "fixes": {
+            "items": {
+              "$ref": "#/components/schemas/NumberedFix"
+            },
+            "title": "Fixes",
+            "type": "array"
+          },
+          "grammarUsed": {
+            "items": {
+              "$ref": "#/components/schemas/GrammarUse"
+            },
+            "title": "Grammarused",
+            "type": "array"
+          },
+          "level": {
+            "title": "Level",
+            "type": "integer"
+          },
+          "partChecks": {
+            "items": {
+              "$ref": "#/components/schemas/PartCheck"
+            },
+            "title": "Partchecks",
+            "type": "array"
+          },
+          "practicePhrases": {
+            "items": {
+              "$ref": "#/components/schemas/NumberedPractice"
+            },
+            "title": "Practicephrases",
+            "type": "array"
+          },
+          "takeaway": {
+            "title": "Takeaway",
+            "type": "string"
+          },
+          "words": {
+            "items": {
+              "$ref": "#/components/schemas/Word"
+            },
+            "title": "Words",
+            "type": "array"
+          }
+        },
+        "required": [
+          "level",
+          "takeaway",
+          "grammarUsed",
+          "fixes",
+          "practicePhrases",
+          "words",
+          "partChecks"
+        ],
+        "title": "SpeakingFeedback",
+        "type": "object"
+      },
+      "SpokenAnswer": {
+        "description": "What one answer of a practice came to, as POST /speaking/transcribe gave it.",
+        "properties": {
+          "itemId": {
+            "maxLength": 60,
+            "title": "Itemid",
+            "type": "string"
+          },
+          "text": {
+            "maxLength": 1000,
+            "title": "Text",
+            "type": "string"
+          },
+          "uncertain": {
+            "default": [],
+            "items": {
+              "maxLength": 1000,
+              "type": "string"
+            },
+            "maxItems": 100,
+            "title": "Uncertain",
+            "type": "array"
+          }
+        },
+        "required": [
+          "itemId",
+          "text"
+        ],
+        "title": "SpokenAnswer",
         "type": "object"
       },
       "TalkConnection": {
@@ -1026,6 +1179,49 @@
           }
         ],
         "summary": "Mark Result"
+      }
+    },
+    "/speaking/feedback": {
+      "post": {
+        "operationId": "speaking_feedback_of_speaking_feedback_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SpeakingAttempt"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SpeakingFeedback"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "An error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Speaking Feedback Of"
       }
     },
     "/speaking/transcribe": {

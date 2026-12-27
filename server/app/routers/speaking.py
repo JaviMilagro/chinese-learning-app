@@ -1,4 +1,4 @@
-"""POST /speaking/transcribe (docs/contracts/api.md, HSK Speaking).
+"""POST /speaking/transcribe and /speaking/feedback (docs/contracts/api.md, HSK Speaking).
 
 The recording is the body itself, held in memory and nowhere else: a multipart upload would be spooled to disk.
 """
@@ -6,12 +6,14 @@ The recording is the body itself, held in memory and nowhere else: a multipart u
 from typing import Annotated, NamedTuple
 
 from fastapi import APIRouter, BackgroundTasks, Depends, Request
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 from starlette.requests import ClientDisconnect
 
 from app.auth import UserId
 from app.errors import ApiError, Code, ProviderError
+from app.services import speaking_feedback
 from app.services.caps import Feature, reserved
+from app.services.claude import Claude
 from app.services.elevenlabs import Scribe
 from app.services.speaking import uncertain
 from app.services.supabase import Database
@@ -84,3 +86,17 @@ def transcribe(
     afterwards.add_task(scribe.forget, heard.transcription_id)
     # The database and the model take no NUL character, and the app sends this text back for feedback.
     return Transcription(text=heard.text.replace("\0", "").strip(), uncertain=uncertain(heard.words))
+
+
+class SpeakingAttempt(BaseModel):
+    level: int = Field(ge=1, le=7)
+    # Never a path. HSK 3 sets only: the higher levels retell in part 1, which the prompt does not know of yet.
+    setId: str = Field(pattern=r"^hsk3-[1-9][0-9]{0,3}$")
+    answers: list[speaking_feedback.SpokenAnswer] = Field(max_length=50)
+
+
+@router.post("/speaking/feedback")
+def speaking_feedback_of(
+    body: SpeakingAttempt, user: UserId, db: Database, settings: AppSettings, claude: Claude
+) -> speaking_feedback.SpeakingFeedback:
+    return speaking_feedback.of_practice(db, settings, claude, user, body.level, body.setId, body.answers)

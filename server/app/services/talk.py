@@ -9,21 +9,20 @@ from collections import deque
 from collections.abc import Callable
 from dataclasses import dataclass
 from datetime import UTC, date, datetime, timedelta
-from functools import lru_cache
-from pathlib import Path
 from typing import Any
 from uuid import UUID
 
 from app.errors import ApiError, Code, ProviderError
 from app.services.caps import Feature, Reservation, give_back, next_day, reserve
+from app.services.content import read_data
 from app.services.elevenlabs import ElevenLabs, NoAnswer, Token
 from app.services.levels import require_level
+from app.services.profiles import display_name
 from app.services.supabase import Supabase
 from app.settings import Settings
 
 log = logging.getLogger("app")
 
-DATA = Path(__file__).parents[3] / "data"
 # With less than this left of the day, a call is not worth starting.
 SHORTEST_CALL = 30
 # A call in one of these has no length yet.
@@ -49,11 +48,6 @@ ADAPTATION: dict[int, tuple[float, str, str]] = {
 }
 
 
-@lru_cache
-def read_data(path: str) -> Any:
-    return json.loads((DATA / path).read_text(encoding="utf-8"))
-
-
 def _talk_of(db: Supabase, session: UUID) -> dict[str, Any] | None:
     rows = db.select(TABLE, id=f"eq.{session}")
     return rows[0] if rows else None
@@ -69,7 +63,7 @@ def _variables(
     else:
         ids = [point["id"] for point in read_data("hsk/2025/grammar.json") if point["level"] == level]
         grammar = random.sample(ids, 3)
-    name = db.select("profiles", select="display_name", id=f"eq.{user}")[0]["display_name"]
+    name = display_name(db, user)
     _, turn_length, register = ADAPTATION[level]
     return {
         "session_id": str(session),

@@ -26,11 +26,15 @@ export interface Models {
   MockResult: MockResult;
   NumberedFix: NumberedFix;
   NumberedPractice: NumberedPractice;
+  PartCheck: PartCheck;
   PartCount: PartCount;
   Pinyin: Pinyin;
   PinyinAsked: PinyinAsked;
   SectionScore: SectionScore;
   Signals: Signals;
+  SpeakingAttempt: SpeakingAttempt;
+  SpeakingFeedback: SpeakingFeedback;
+  SpokenAnswer: SpokenAnswer;
   TalkConnection: TalkConnection;
   TalkFinish: TalkFinish;
   TalkFinished: TalkFinished;
@@ -144,6 +148,11 @@ export interface SectionScore {
   id: string;
   score: number;
 }
+export interface PartCheck {
+  note: string;
+  part: 1 | 2 | 3;
+  state: "done" | "partly" | "not_yet";
+}
 export interface Pinyin {
   pinyin: string;
 }
@@ -162,6 +171,37 @@ export interface Signals {
    * @maxItems 50
    */
   usedHelp?: string[];
+}
+export interface SpeakingAttempt {
+  /**
+   * @maxItems 50
+   */
+  answers: SpokenAnswer[];
+  level: number;
+  setId: string;
+}
+/**
+ * What one answer of a practice came to, as POST /speaking/transcribe gave it.
+ */
+export interface SpokenAnswer {
+  itemId: string;
+  text: string;
+  /**
+   * @maxItems 100
+   */
+  uncertain?: string[];
+}
+/**
+ * The blocks of ConversationFeedback, and how each part went.
+ */
+export interface SpeakingFeedback {
+  fixes: NumberedFix[];
+  grammarUsed: GrammarUse[];
+  level: number;
+  partChecks: PartCheck[];
+  practicePhrases: NumberedPractice[];
+  takeaway: string;
+  words: Word[];
 }
 export interface TalkConnection {
   conversationToken: string;
@@ -231,6 +271,10 @@ export interface Routes {
     };
     answer: MockResult;
   };
+  "POST /speaking/feedback": {
+    body: SpeakingAttempt;
+    answer: SpeakingFeedback;
+  };
   "POST /speaking/transcribe": {
     body: Blob;
     answer: Transcription;
@@ -260,6 +304,7 @@ export const ROUTES = {
   "DELETE /account": { status: 204, type: null },
   "POST /mock/results": { status: 200, type: "application/json" },
   "POST /mock/results/{id}/mark": { status: 200, type: "application/json" },
+  "POST /speaking/feedback": { status: 200, type: "application/json" },
   "POST /speaking/transcribe": { status: 200, type: "application/json" },
   "POST /talk/sessions": { status: 200, type: "application/json" },
   "POST /talk/sessions/{id}/finish": { status: 200, type: "application/json" },
