@@ -44,8 +44,9 @@ FILES = {
     "second": "0002_purge_talks_hourly.sql",
     "third": "0003_review_overwrite.sql",
     "fourth": "0004_quiz_asked.sql",
+    "fifth": "0005_talk.sql",
 }
-RUN_AGAIN = "run the four files of step 2 again in a new project, or report this"
+RUN_AGAIN = "run the five files of step 2 again in a new project, or report this"
 LEFT_USERS = "delete the users whose email starts with check- in Authentication > Users"
 
 
@@ -84,7 +85,7 @@ def why(error: Exception) -> str:
         if status in (401, 403) and not code.startswith("42"):
             return "the project refused a key: copy both keys again (README, step 4)"
         if code in ("PGRST202", "PGRST205"):
-            return "the tables are not all there: run the four files of step 2"
+            return "the tables are not all there: run the five files of step 2"
         code = code if re.fullmatch(r"[A-Za-z0-9_]{1,12}", code) else ""
         return f"the project answered {status} {code}".rstrip()
     return f"something unexpected went wrong ({type(error).__name__}): report this line"
@@ -147,12 +148,22 @@ class Check:
         missing, extra = set(RULES) - found, found - set(RULES)
         changed = missing | extra
         # What the project lacks, or has otherwise, before each file after the first has run: the second adds a
-        # function, the third replaces one, the fourth adds two constraints.
+        # function, the third replaces one, the fourth adds two constraints, the fifth four
+        # and three functions, and replaces one constraint.
         third = {line for line in changed if line.startswith("function put_reviews(")}
+        talk = (
+            'constraint on talk_sessions "talk_sessions_call',
+            "function add_talk_conversation(",
+            "function note_talk_call(",
+            "function book_talk_overrun(",
+            'constraint on ai_usage "ai_usage_feature_check"',
+        )
+        fifth = {line for line in changed if line.startswith(talk)}
         lacking = {
             "second": {line for line in missing if line.startswith("function purge_job()")},
             "third": third if third & missing else set(),
             "fourth": {line for line in missing if line.startswith('constraint on test_results "test_results_asked')},
+            "fifth": fifth if fifth & missing else set(),
         }
         behind = [number for number, lines in lacking.items() if lines]
         # Only when those files explain every difference.

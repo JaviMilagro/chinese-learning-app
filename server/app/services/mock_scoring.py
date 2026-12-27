@@ -4,7 +4,7 @@ An answer is the option letter, the character, or the sentence; None is left bla
 too many wrong strokes.
 """
 
-from collections.abc import Mapping
+from collections.abc import Collection, Mapping, Sequence
 from dataclasses import dataclass
 from fractions import Fraction
 from math import floor
@@ -96,22 +96,30 @@ def round_half_up(value: Fraction) -> int:
     return floor(value + Fraction(1, 2))
 
 
-def section_scores(scored: Scored, marks: Mapping[str, int]) -> list[dict[str, str | int]]:
-    """`marks` holds the AI's 0-100 score of each marked sentence; a blank one scores 0.
+def section_score(right: int, objective: int, ai: int, marks: Collection[int]) -> int:
+    """A section of both kinds is half one and half the other (HSK 3 Writing). `marks` are those of the marked
+    sentences out of `ai`; a blank one scores 0."""
+    halves = []
+    if objective:
+        halves.append(Fraction(100 * right, objective))
+    if ai:
+        halves.append(Fraction(sum(marks), ai))
+    return round_half_up(sum(halves, Fraction()) / len(halves))
 
-    A section whose sentences are not all marked yet is left out. A section of both kinds is half one and half the
-    other (HSK 3 Writing).
-    """
+
+def section_scores(scored: Scored, marks: Mapping[str, int]) -> list[dict[str, str | int]]:
+    """`marks` holds the AI's 0-100 score of each marked sentence. A section whose sentences are not all marked yet
+    is left out."""
+    # The only AI-marked items of HSK 1-3 are in Writing.
     waiting = scored.sentences.keys() - marks.keys()
-    sections: list[dict[str, str | int]] = []
-    for section, (right, objective, ai) in scored.counts.items():
-        halves = []
-        if objective:
-            halves.append(Fraction(100 * right, objective))
-        if ai:
-            if waiting:
-                # The only AI-marked items of HSK 1-3 are in Writing.
-                continue
-            halves.append(Fraction(sum(marks.values()), ai))
-        sections.append({"id": section, "score": round_half_up(sum(halves, Fraction()) / len(halves))})
-    return sections
+    return [
+        {"id": section, "score": section_score(right, objective, ai, marks.values())}
+        for section, (right, objective, ai) in scored.counts.items()
+        if not (ai and waiting)
+    ]
+
+
+def total_of(sections: Sequence[Mapping[str, Any]], line: int | None) -> tuple[int, bool | None]:
+    """The total and whether it reaches the pass line, for a result with every section scored."""
+    total = sum(int(one["score"]) for one in sections)
+    return total, None if line is None else total >= line

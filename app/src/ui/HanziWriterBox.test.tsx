@@ -288,9 +288,9 @@ test("leaving during the stroke order stops the animation", async () => {
   new MutationObserver((seen) => {
     changes += seen.length;
   }).observe(target, { subtree: true, attributeFilter: ["style"] });
-  await settle();
-  await settle();
-  expect(changes).toBeGreaterThan(0);
+  await vi.waitFor(() => {
+    expect(changes).toBeGreaterThan(0);
+  });
   unmount();
   await settle();
   changes = 0;
@@ -354,7 +354,14 @@ test.each([
   await draw(wrong(data, 0));
   expect(flashed.some).toBe(false);
   await draw(wrong(data, 0));
-  await act(() => new Promise((done) => setTimeout(done, 300)));
+  // A flash is waited for. That none comes takes a while to see.
+  await act(() =>
+    does
+      ? vi.waitFor(() => {
+          expect(flashed.some).toBe(true);
+        })
+      : new Promise((done) => setTimeout(done, 300)),
+  );
   expect(flashed.some).toBe(does);
 });
 
