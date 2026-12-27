@@ -32,6 +32,16 @@ class Supabase:
         rows: list[dict[str, Any]] = response.json()
         return rows
 
+    def insert(self, table: str, rows: list[dict[str, Any]], on_conflict: str) -> None:
+        """Adds the rows; one whose `on_conflict` columns are already taken is left as it is."""
+        response = self.client.post(
+            table,
+            json=rows,
+            params={"on_conflict": on_conflict},
+            headers={"Prefer": "resolution=ignore-duplicates,return=minimal"},
+        )
+        response.raise_for_status()
+
     def delete_user(self, user: UUID) -> None:
         """Deletes the auth user for good, and the database every row of theirs with it (on delete cascade).
 

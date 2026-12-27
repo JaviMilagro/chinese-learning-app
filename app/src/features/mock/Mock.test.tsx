@@ -41,12 +41,14 @@ vi.mock("../../data/functions", () => {
   };
 });
 
+vi.mock("../../lib/mocks", () => ({
+  paperIds: (level: number, length: string) =>
+    level === 3 && length === "full" ? ["hsk3-full-1"] : [],
+}));
 vi.mock("./papers", async () => {
   const { paperOf } = await import("./paper");
   const { testForm } = await import("./testPaper");
   return {
-    paperIds: (level: number, length: string) =>
-      level === 3 && length === "full" ? [testForm.formId] : [],
     loadPaper: () => Promise.resolve(paperOf(testForm)),
   };
 });

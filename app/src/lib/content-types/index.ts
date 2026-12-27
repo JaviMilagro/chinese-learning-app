@@ -23,6 +23,7 @@ export type WritingSentenceFile = WritingSentenceTask[];
 export interface ContentFiles {
   "characters.schema.json": CharacterFile;
   "exam-formats.schema.json": ExamFormats;
+  "exam-instructions.schema.json": ExamInstructions;
   "exam.schema.json": MockForm;
   "groups.schema.json": CharacterGroups;
   "listening-clips.schema.json": ClipFile;
@@ -139,6 +140,34 @@ export interface ExamSection {
     items: number;
   }[];
 }
+export interface ExamInstructions {
+  /**
+   * One per listening part, spoken before it in every paper of every level
+   *
+   * @minItems 4
+   * @maxItems 4
+   */
+  listening: ExamInstruction[];
+}
+/**
+ * This interface was referenced by `ExamInstructions`'s JSON-Schema
+ * via the `definition` "instruction".
+ */
+export interface ExamInstruction {
+  part: "L1" | "L2" | "L3" | "L4";
+  script: string;
+  /**
+   * @minItems 1
+   */
+  tokensWithPinyin: {
+    hanzi: string;
+    pinyin: string | null;
+  }[];
+  /**
+   * null when nothing is recorded
+   */
+  path: string | null;
+}
 export interface MockForm {
   formId: string;
   level: Level;
@@ -184,6 +213,10 @@ export interface MockStimulus {
          * Relative to assets/images/
          */
         image?: string;
+        /**
+         * One plain English sentence that says what the picture shows
+         */
+        alt?: string;
         isSpare: boolean;
       }[]
     | null;
@@ -253,6 +286,10 @@ export interface TestItem {
     image: string | null;
     minChars: number | null;
     /**
+     * One plain English sentence that says what the picture shows
+     */
+    alt?: string;
+    /**
      * The English a quiz question shows: the meaning asked for, or the sentence to build
      */
     english?: string;
@@ -276,6 +313,10 @@ export interface TestItem {
      * Relative to assets/images/
      */
     image?: string;
+    /**
+     * One plain English sentence that says what the picture shows
+     */
+    alt?: string;
     /**
      * Quick Quiz: why this wrong option is wrong, shown after answering
      */

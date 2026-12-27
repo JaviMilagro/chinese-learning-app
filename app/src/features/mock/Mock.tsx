@@ -6,6 +6,7 @@ import { useCallback, useEffect, useState } from "react";
 import { Navigate, useParams } from "react-router";
 import { useExamSession, useProfile } from "../../data/functions";
 import { byId } from "../../lib/levels";
+import { paperIds } from "../../lib/mocks";
 import { Button } from "../../ui/Button";
 import { ConfirmDialog } from "../../ui/ConfirmDialog";
 import { Loading } from "../../ui/Loading";
@@ -16,7 +17,7 @@ import { useLoaded, WhenRead } from "../../ui/WhenRead";
 import { Listening } from "./Listening";
 import styles from "./mock.module.css";
 import { nextForm, type Paper } from "./paper";
-import { loadPaper, paperIds } from "./papers";
+import { loadPaper } from "./papers";
 import { begin, catchUp, restore, type Session } from "./session";
 
 const HUB = "/test?tab=mock";
