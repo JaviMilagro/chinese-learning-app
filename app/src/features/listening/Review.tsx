@@ -18,7 +18,7 @@ import { usePauseWhenHidden } from "../../ui/useClipPlayer";
 import { useNow } from "../../ui/useNow";
 import { missedOf, type Attempt } from "./attempt";
 import { markedLines, type Clip } from "./clips";
-import { Pattern } from "./Pattern";
+import { Pattern } from "../../ui/Pattern";
 import styles from "./review.module.css";
 
 // The right answer of a question the learner gave none.

@@ -58,6 +58,61 @@ export function call<R extends Route>(
 
 // A recording takes longer to send and to hear than other calls take, in ms.
 const HEARING_MS = 60_000;
+// The model may think for its 90 seconds before the reply.
+const COACHING_MS = 120_000;
+
+type Coaching = Routes["POST /speaking/feedback"]["answer"];
+
+// Whether `value` is an object with these fields of these types.
+const has = (value: unknown, fields: Record<string, "string" | "number">) =>
+  typeof value === "object" &&
+  value !== null &&
+  Object.entries(fields).every(
+    ([name, type]) => typeof (value as Record<string, unknown>)[name] === type,
+  );
+
+const text = "string";
+// What the screen reads of each list of a feedback.
+const ITEMS = {
+  grammarUsed: { grammarId: text, pattern: text, note: text },
+  fixes: {
+    id: text,
+    wrongZh: text,
+    wrongPy: text,
+    rightZh: text,
+    rightPy: text,
+    note: text,
+  },
+  practicePhrases: {
+    id: text,
+    word: text,
+    pinyin: text,
+    reasonTag: text,
+    note: text,
+  },
+  words: { word: text, pinyin: text, level: "number" },
+  partChecks: { part: "number", state: text, note: text },
+} as const;
+
+function isFeedback(value: unknown): value is Coaching {
+  if (!has(value, { takeaway: text })) return false;
+  const made = value as Coaching;
+  return (
+    Object.entries(ITEMS).every(([name, fields]) => {
+      const list: unknown = made[name as keyof typeof ITEMS];
+      return Array.isArray(list) && list.every((one) => has(one, fields));
+    }) &&
+    // One for each part, and words of a level the app knows.
+    made.partChecks.length === 3 &&
+    made.words.every(
+      (one) =>
+        Number.isInteger(one.level) &&
+        one.level >= 1 &&
+        one.level <= 7 &&
+        Array.isArray(one.meanings),
+    )
+  );
+}
 
 export const api = {
   // Removes the account and all it holds. Sign out afterwards.
@@ -85,5 +140,21 @@ export const api = {
     if (typeof text !== "string" || !Array.isArray(uncertain))
       throw unavailable();
     return { text, uncertain };
+  },
+  // The feedback on a practice of HSK Speaking. `signal` gives up on it.
+  speakingFeedback: async (
+    attempt: Input<"POST /speaking/feedback">["body"],
+    signal: AbortSignal,
+  ) => {
+    const route = "POST /speaking/feedback";
+    const made: unknown = await call(
+      route,
+      { body: attempt },
+      COACHING_MS,
+      signal,
+    );
+    // Anything else is not the server's answer, and none of it is shown.
+    if (!isFeedback(made)) throw unavailable();
+    return made;
   },
 };

@@ -6,6 +6,7 @@ import { expireSession, fakeSupabase, signIn } from "./fake-supabase";
 import {
   putReviews,
   saveCharacters,
+  saveSuggestedWords,
   saveWords,
   setLevel,
   useProfile,
@@ -409,6 +410,35 @@ test("an item saved twice in one call is sent once", async () => {
   await act(() => saveWords([item, item], "talk"));
   await sentAll();
   expect(itemsSent("save_items")).toHaveLength(1);
+});
+
+test("a suggested word is saved as its card, or with what there is to show", async () => {
+  const word = (text: string, pinyin: string, level: number) => ({
+    word: text,
+    pinyin,
+    level,
+    meanings: ["m"],
+  });
+  await act(() =>
+    saveSuggestedWords(
+      [
+        word("茶", "chá", 1),
+        // Above the highest level with cards.
+        word("火锅", "huǒguō", 4),
+        // The same characters read another way are not the card.
+        word("喝", "hè", 1),
+      ],
+      "test",
+    ),
+  );
+  await sentAll();
+  const sent = itemsSent("save_items");
+  expect(sent).toMatchObject([
+    { item_key: "茶|chá" },
+    { item_key: "火锅|huǒguō", snapshot: { word: "火锅", pinyin: "huǒguō" } },
+    { item_key: "喝|hè", snapshot: { word: "喝", pinyin: "hè" } },
+  ]);
+  expect(sent[0]).not.toHaveProperty("snapshot.word");
 });
 
 // A time cut to milliseconds would be older than the stored one, and skipped.
