@@ -237,10 +237,12 @@ test("a Back that went to another address takes no second step", async () => {
     </BrowserRouter>,
   );
   await press("Start");
+  // The router steps back with go(), which only the practice would call here.
+  const steps = vi.spyOn(window.history, "go");
   await back();
   await back();
-  await wait(0.05);
   expect(location.pathname).toBe("/test");
+  expect(steps).not.toHaveBeenCalled();
 });
 
 test("so does Back when the arrow opened it", async () => {

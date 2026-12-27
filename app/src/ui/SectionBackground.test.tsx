@@ -32,6 +32,7 @@ test.each`
   ${{ section: "listening" }}                  | ${[]}     | ${"listening"}  | ${3}
   ${{ section: "listening", hub: true }}       | ${["听"]} | ${"listening"}  | ${3}
   ${{ section: "testme" }}                     | ${[]}     | ${"testme"}     | ${3}
+  ${{ section: "talk" }}                       | ${[]}     | ${"talk"}       | ${3}
   ${{ section: "testme", hub: true }}          | ${[]}     | ${"testme"}     | ${4}
   ${{ section: "account" }}                    | ${[]}     | ${undefined}    | ${0}
   ${{ section: "account", art: "sign-in" }}    | ${["学"]} | ${"sign-in"}    | ${3}
