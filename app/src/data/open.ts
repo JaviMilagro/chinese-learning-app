@@ -4,7 +4,7 @@
 
 import { useEffect, useMemo, useSyncExternalStore } from "react";
 import type { Health } from "../lib/api-types";
-import { byId } from "../lib/levels";
+import { hasSpeakingTest } from "../lib/levels";
 import { TIMEOUT_MS } from "./account";
 import { apiUrl } from "./supabase";
 
@@ -87,11 +87,11 @@ const NONE: readonly Section[] = [];
 export const useOpenSections = (): readonly Section[] =>
   useKnownSections() ?? NONE;
 
-// Whether HSK Speaking can be used at `level`: the server has it open, and HSK 1
-// and 2 have no speaking test. Undefined while that is not known.
+// Whether HSK Speaking can be used at `level`: the level has a speaking test and
+// the server has it open. Undefined while that is not known.
 export function useSpeakingOpen(level: number | null | undefined) {
   const sections = useKnownSections();
   if (!level) return undefined;
-  if (byId(level).exam.speaking === null) return false;
+  if (!hasSpeakingTest(level)) return false;
   return sections?.includes("speaking");
 }

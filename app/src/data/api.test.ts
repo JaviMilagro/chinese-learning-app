@@ -21,7 +21,6 @@ vi.mock("../lib/api-types", async (original) => {
       "GET /things": json,
       "POST /things/{id}/finish": json,
       "POST /sound": { status: 200, type: "audio/mpeg" },
-      "POST /heard": json,
     },
   };
 });
@@ -282,10 +281,11 @@ test("a file is sent as it is, with its own type", async () => {
   const sent: (RequestInit | undefined)[] = [];
   vi.stubGlobal("fetch", (_: string, init?: RequestInit) => {
     sent.push(init);
-    return Promise.resolve(Response.json({}));
+    return Promise.resolve(Response.json({ text: "", uncertain: [] }));
   });
   const body = new Blob(["sound"], { type: "audio/webm" });
-  await any("POST /heard", { body });
+  // Typed by the server's OpenAPI: a route that named no body would not compile.
+  await call("POST /speaking/transcribe", { body });
   expect(sent[0]?.body).toBe(body);
   expect(sent[0]?.headers).toMatchObject({ "content-type": "audio/webm" });
 });

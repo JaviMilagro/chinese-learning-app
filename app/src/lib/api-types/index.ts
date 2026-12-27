@@ -144,6 +144,7 @@ export interface Routes {
     answer: MockResult;
   };
   "POST /speaking/transcribe": {
+    body: Blob;
     answer: Transcription;
   };
   "POST /talk/sessions": {

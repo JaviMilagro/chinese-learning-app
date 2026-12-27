@@ -52,10 +52,13 @@ test.each([
   async (open, level, text, address) => {
     localStorage.setItem("open-sections", open);
     await typed(level);
+    const entries = history.length;
     await shows(text);
     await vi.waitFor(() => {
       expect(at()).toBe(address);
     });
+    // Sent on in place: Back does not return to what sent the learner away.
+    expect(history.length).toBe(entries);
   },
 );
 

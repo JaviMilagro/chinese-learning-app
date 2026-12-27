@@ -4,13 +4,13 @@ import type { ComponentType } from "react";
 import { useNavigate, useSearchParams } from "react-router";
 import { setLevel, useProfile } from "../../data/functions";
 import { useSpeakingOpen } from "../../data/open";
+import { hasSpeakingTest } from "../../lib/levels";
 import { HubHeader } from "../../ui/HubHeader";
 import { Loading } from "../../ui/Loading";
 import { SectionBackground } from "../../ui/SectionBackground";
 import { SegmentedTabs } from "../../ui/SegmentedTabs";
 import { SpeakingLater } from "./ComingLater";
 import { QuizTab } from "./QuizTab";
-import { hasSpeakingTest } from "./speaking";
 
 export interface Tabs {
   Mock: ComponentType<{ level: number }>;
