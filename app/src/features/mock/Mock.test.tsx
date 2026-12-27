@@ -20,6 +20,8 @@ const held = vi.hoisted(() => {
     sat: [] as string[],
     // What useMockResult answers for the mock kept.
     result: null as unknown,
+    // The device's copy cannot be written.
+    stuck: false,
   };
   return {
     state,
@@ -38,6 +40,8 @@ vi.mock("../../data/functions", () => {
       return () => held.listeners.delete(listener);
     }, read);
   const save = (kept: unknown) => {
+    if (held.state.stuck && kept === null)
+      return Promise.reject(new Error("no"));
     held.set({ kept });
     return Promise.resolve();
   };
@@ -69,7 +73,7 @@ vi.mock("./papers", async () => {
 let media: ReturnType<typeof fakeMedia>;
 beforeEach(() => {
   held.listeners.clear();
-  held.set({ level: 3, kept: null, sat: [], result: null });
+  held.set({ level: 3, kept: null, sat: [], result: null, stuck: false });
   media = fakeMedia();
   standInForDialog();
 });
@@ -217,4 +221,14 @@ test("the question whether to leave goes when the clock ends the mock", async ()
   expect(screen.getByText("Leave this mock?")).not.toBeNull();
   await act(() => vi.advanceTimersByTimeAsync(2000));
   expect(screen.queryByText("Leave this mock?")).toBeNull();
+});
+
+test("an old copy that cannot be removed does not stop another beginning", async () => {
+  held.set({ kept: over, result: "waiting", stuck: true });
+  await open();
+  await act(async () => {
+    fireEvent.click(button("Begin without saving"));
+    await Promise.resolve();
+  });
+  expect(heading()).toContain("第 1 题");
 });
