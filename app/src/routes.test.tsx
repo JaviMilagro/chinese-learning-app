@@ -41,7 +41,7 @@ const shows = (text: string | RegExp) =>
 const at = () => location.pathname + location.search;
 
 test.each([
-  ['["speaking"]', 3, "Coming later", "/test/speaking"],
+  ['["speaking"]', 3, /^Three parts:/, "/test/speaking"],
   ['["speaking"]', 2, /no speaking test at HSK 1 and 2/, "/test?tab=speaking"],
   ['["talk","marking"]', 3, "Coming later", "/test?tab=speaking"],
 ])(
@@ -76,6 +76,6 @@ test("a first visit waits for the server before it decides", async () => {
   act(() => {
     answer(Response.json({ ok: true, open: ["speaking"] }));
   });
-  await shows("Coming later");
+  await shows(/^Three parts:/);
   expect(at()).toBe("/test/speaking");
 });
