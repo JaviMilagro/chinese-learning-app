@@ -82,8 +82,17 @@ class TalkFinished(BaseModel):
 
 @router.post("/talk/sessions")
 def start_talk(
-    body: TalkStart, user: UserId, db: Database, settings: AppSettings, voice: Voice, after: BackgroundTasks
+    body: TalkStart,
+    user: UserId,
+    db: Database,
+    settings: AppSettings,
+    voice: Voice,
+    claude: Claude,
+    after: BackgroundTasks,
 ) -> TalkStarted:
+    # A talk is not begun when its feedback could not be made.
+    if claude is not None:
+        claude.check()
     started = talk.start(db, settings, voice, user, body.id, body.level, body.topicId, body.englishHelp)
     after.add_task(talk.delete_left_over, db, voice, user, body.id)
     connection = TalkConnection(**started.connection)

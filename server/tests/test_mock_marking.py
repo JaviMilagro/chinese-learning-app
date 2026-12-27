@@ -469,3 +469,26 @@ def test_a_row_closed_meanwhile_is_left_as_it_is(
     client = ClaudeClient("an-key", httpx2.MockTransport(meanwhile))
     app.dependency_overrides[get_claude] = lambda: client
     assert mark().json()["total"] == 1
+
+
+def test_the_learners_name_in_a_sentence_is_not_told_to_the_model(
+    app: FastAPI, send: Send, claude: Claude, address: str, user: UUID
+) -> None:
+    query(address, "update public.profiles set display_name = '王小明' where id = %s returning id", user)
+    result = str(send(sentences=("我叫王小明。", SENTENCES[1])).json()["id"])
+    claude.reply = reply(marked(FIRST, correctedText="我叫NameA。"), marked(SECOND))
+    assert TestClient(app).post(f"/mock/results/{result}/mark").json()["status"] == "final"
+    [sent] = claude.sent
+    assert "王小明" not in sent["messages"][0]["content"] and "NameA" in sent["messages"][0]["content"]
+    assert stored(address, result)[FIRST]["correctedText"] == "我叫王小明。"
+
+
+def test_a_marking_with_no_budget_leaves_the_writing_to_be_marked_later(
+    mark: Any, claude: Claude, address: str, user: UUID, result: str
+) -> None:
+    claude.status = 401
+    response = mark()
+    assert (response.status_code, response.json()["error"]["code"]) == (503, "not_available")
+    assert (used(address, user), stored(address, result)[FIRST]) == (0, None)
+    claude.status = 200
+    assert mark().json()["status"] == "final"

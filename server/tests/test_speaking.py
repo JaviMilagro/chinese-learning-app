@@ -18,10 +18,11 @@ from app.routers.speaking import RECORDING_BYTES, recording
 from app.services.elevenlabs import ElevenLabs
 from app.services.supabase import Supabase
 from app.settings import Settings
+from tests.audio import mp4, ogg, webm
 from tests.conftest import KEY, URL
 from tests.test_caps import data_api, learner, today, usage
 
-AUDIO = b"not really a recording"
+AUDIO = webm(1.0)
 SAID = "我喜欢喝茶"
 KEPT = "transcript-7f3a"
 
@@ -67,7 +68,9 @@ def user(address: str) -> UUID:
 
 @pytest.fixture
 def api(app: FastAPI, client: TestClient, address: str, scribe: Scribe, user: UUID) -> TestClient:
-    app.state.settings = Settings(_env_file=None, supabase_url=URL, supabase_secret_key=KEY, cap_speaking_transcripts=2)
+    app.state.settings = Settings(
+        _env_file=None, supabase_url=URL, supabase_secret_key=KEY, speaking_open=True, cap_speaking_transcripts=2
+    )
     app.state.supabase = Supabase(URL, KEY, data_api(address))
     app.state.scribe = ElevenLabs("el-key", "", httpx2.MockTransport(scribe.handle))
     app.dependency_overrides[signed_in] = lambda: user
@@ -179,9 +182,12 @@ def test_unsure_words_that_stand_together_are_one(api: TestClient, scribe: Scrib
     assert send(api).json() == {"text": "我把雨伞", "uncertain": ["我", "雨伞", "放", "吗"]}
 
 
-@pytest.mark.parametrize("media_type", ["audio/mp4", "AUDIO/OGG; codecs=opus", "audio/ogg ; codecs=opus"])
-def test_what_a_recorder_makes_is_taken(api: TestClient, media_type: str) -> None:
-    assert send(api, media_type=media_type).status_code == 200
+@pytest.mark.parametrize(
+    "audio, media_type",
+    [(mp4(), "audio/mp4"), (ogg(), "AUDIO/OGG; codecs=opus"), (ogg(), "audio/ogg ; codecs=opus")],
+)
+def test_what_a_recorder_makes_is_taken(api: TestClient, audio: bytes, media_type: str) -> None:
+    assert send(api, audio, media_type).status_code == 200
 
 
 @pytest.mark.parametrize(
@@ -204,7 +210,9 @@ def test_what_is_no_recording_is_refused_unpaid(
 
 
 def test_a_recording_at_the_limit_is_taken(api: TestClient) -> None:
-    assert send(api, bytes(RECORDING_BYTES)).status_code == 200
+    audio = webm(90, size=RECORDING_BYTES)
+    assert len(audio) == RECORDING_BYTES
+    assert send(api, audio).status_code == 200
 
 
 def test_a_body_over_the_limit_is_not_read_to_its_end() -> None:
@@ -279,7 +287,7 @@ def test_a_failure_keeps_the_unit_only_if_it_may_have_cost(
 def test_nothing_said_or_recorded_is_logged(api: TestClient, caplog: pytest.LogCaptureFixture) -> None:
     with caplog.at_level(logging.DEBUG):
         assert send(api).status_code == 200
-    assert SAID not in caplog.text and AUDIO.decode() not in caplog.text
+    assert SAID not in caplog.text and AUDIO.decode("latin-1") not in caplog.text
 
 
 def test_a_stranger_is_refused(app: FastAPI, api: TestClient, scribe: Scribe) -> None:
@@ -337,3 +345,30 @@ def test_the_deletion_is_asked_after_the_reply(app: FastAPI, api: TestClient, sc
 
     assert send(TestClient(watched)).status_code == 200
     assert happened == ["replied", "deleted"]
+
+
+@pytest.mark.parametrize(
+    "path, sent",
+    [
+        ("transcribe", {"content": AUDIO, "headers": {"content-type": "audio/webm"}}),
+        ("feedback", {"json": {"level": 3, "setId": "hsk3-1", "answers": []}}),
+    ],
+)
+def test_while_the_section_is_closed_its_routes_are_too(
+    app: FastAPI, api: TestClient, scribe: Scribe, address: str, user: UUID, path: str, sent: dict[str, Any]
+) -> None:
+    app.state.settings = Settings(_env_file=None, supabase_url=URL, supabase_secret_key=KEY)
+    response = api.post(f"/speaking/{path}", **sent)
+    assert (response.status_code, response.json()["error"]["code"]) == (503, "not_available")
+    assert (scribe.sent, used(address, user)) == ([], 0)
+
+
+@pytest.mark.parametrize(
+    "audio, media_type", [(webm(96), "audio/webm"), (ogg(96), "audio/ogg"), (mp4(96, claimed=1), "audio/mp4")]
+)
+def test_a_recording_longer_than_the_longest_answer_is_refused_unpaid(
+    api: TestClient, scribe: Scribe, address: str, user: UUID, audio: bytes, media_type: str
+) -> None:
+    response = send(api, audio, media_type)
+    assert (response.status_code, response.json()["error"]["code"]) == (422, "invalid")
+    assert (scribe.sent, used(address, user)) == ([], 0)

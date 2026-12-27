@@ -151,10 +151,14 @@ def _book(db: Supabase, settings: Settings, user: UUID) -> tuple[Reservation, Re
     seconds alone would bound no number of tokens.
     """
     today = datetime.now(UTC).date()
-    booked = db.select(
-        "ai_usage", select="units", user_id=f"eq.{user}", feature=f"eq.{Feature.TALK_SECONDS}", used_on=f"eq.{today}"
+    of_day = {"select": "units", "feature": f"eq.{Feature.TALK_SECONDS}", "used_on": f"eq.{today}"}
+    mine = db.select("ai_usage", user_id=f"eq.{user}", **of_day)
+    everyone = db.select("ai_usage_app", **of_day)
+    # What is left of the learner's day, and of the app's.
+    left = min(
+        settings.cap_talk_seconds - (mine[0]["units"] if mine else 0),
+        settings.app_cap_talk_seconds - (everyone[0]["units"] if everyone else 0),
     )
-    left = settings.cap_talk_seconds - (booked[0]["units"] if booked else 0)
     if left < SHORTEST_CALL:
         raise ApiError(Code.CAP_REACHED, resets_at=next_day())
     one = reserve(db, settings, user, Feature.TALK_STARTS, 1)

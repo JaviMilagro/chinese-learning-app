@@ -63,6 +63,17 @@ class Settings(BaseSettings):
     cap_tts_characters: Cap = 1000
     cap_talk_feedback: Cap = 20
 
+    # For the whole app and day, beside each learner's (docs/contracts/api.md, Caps): all learners together, and not
+    # freed by deleting an account. Named app_cap_<the feature in ai_usage_app>.
+    app_cap_talk_seconds: Cap = 360
+    app_cap_talk_starts: Cap = 15
+    app_cap_writing_check: Cap = 20
+    app_cap_mock_marking: Cap = 1
+    app_cap_speaking_feedback: Cap = 1
+    app_cap_speaking_transcripts: Cap = 30
+    app_cap_tts_characters: Cap = 1000
+    app_cap_talk_feedback: Cap = 2
+
     # A key or an id left blank is none.
     @field_validator("elevenlabs_api_key", "anthropic_api_key")
     @classmethod

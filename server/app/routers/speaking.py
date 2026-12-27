@@ -10,7 +10,8 @@ from pydantic import BaseModel, Field
 from starlette.requests import ClientDisconnect
 
 from app.auth import UserId
-from app.errors import ApiError, Code, ProviderError
+from app.errors import ApiError, Code, NotAvailable, ProviderError
+from app.services import audio as recordings
 from app.services import speaking_feedback
 from app.services.caps import Feature, reserved
 from app.services.claude import Claude
@@ -19,10 +20,20 @@ from app.services.speaking import uncertain
 from app.services.supabase import Database
 from app.settings import AppSettings
 
-router = APIRouter()
+
+def opened(user: UserId, settings: AppSettings) -> None:
+    """While HSK Speaking is closed, its routes are too: before a byte of the body is read."""
+    if not settings.speaking_open:
+        raise NotAvailable
+
+
+router = APIRouter(dependencies=[Depends(opened)])
 
 # The longest answer, 90 s at the 32,000 bits a second the app records at, is about 360,000 bytes.
 RECORDING_BYTES = 1_000_000
+# The longest answer a part asks for is 90 s (docs/test-me-speaking.md), with a little room for a recorder that stops
+# late. The transcription is paid by the second.
+RECORDING_SECONDS = 95
 # What a browser's recorder makes.
 RECORDING_TYPES = ("audio/webm", "audio/mp4", "audio/ogg")
 
@@ -46,7 +57,11 @@ async def recording(request: Request) -> Recording:
     except ClientDisconnect:
         # The line was lost in the middle of sending: nothing went wrong here, and nobody reads the answer.
         raise ApiError(Code.INVALID) from None
-    if not audio:
+    try:
+        length = recordings.seconds(bytes(audio), media_type)
+    except ValueError:
+        raise ApiError(Code.INVALID) from None
+    if length > RECORDING_SECONDS:
         raise ApiError(Code.INVALID)
     return Recording(bytes(audio), media_type)
 
@@ -76,10 +91,14 @@ def transcribe(
     db: Database,
     settings: AppSettings,
     scribe: Scribe,
+    claude: Claude,
     afterwards: BackgroundTasks,
 ) -> Transcription:
     if scribe is None:
         raise ProviderError
+    # An answer is worth paying for only if its feedback can be made.
+    if claude is not None:
+        claude.check()
     with reserved(db, settings, user, Feature.SPEAKING_TRANSCRIPTS, 1):
         heard = scribe.transcribe(body.audio, body.media_type)
     # After the reply, so that the learner does not wait for it.

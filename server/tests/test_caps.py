@@ -77,10 +77,12 @@ def usage(address: str, user: UUID) -> dict[tuple[str, date], int]:
 def test_the_caps_are_those_of_the_contract() -> None:
     text = (Path(__file__).parents[2] / "docs" / "contracts" / "api.md").read_text("utf-8")
     table = text.split("## Caps")[1]
-    numbers = [int(n.replace(",", "")) for n in re.findall(r"^\| [^|]+ \| ([\d,]+)", table, re.MULTILINE)]
-    defaults = Settings(_env_file=None, supabase_url=URL, supabase_secret_key=KEY)
+    rows = re.findall(r"^\| [^|]+ \| ([\d,]+)[^|]*\| ([\d,]+) \|", table.split("## ")[0], re.MULTILINE)
+    # Without what the tests set in the environment.
+    defaults = {name: field.default for name, field in Settings.model_fields.items()}
     # Feature is listed in the order of the contract's table.
-    assert numbers == [getattr(defaults, f"cap_{feature}") for feature in Feature]
+    for column, prefix in enumerate(("cap_", "app_cap_")):
+        assert [int(row[column].replace(",", "")) for row in rows] == [defaults[prefix + each] for each in Feature]
 
 
 @pytest.mark.parametrize("feature", Feature)

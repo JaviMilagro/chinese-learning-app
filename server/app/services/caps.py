@@ -1,6 +1,7 @@
 """The daily caps of docs/contracts/api.md, rule 4: reserve before a paid call, give back what was not used.
 
-The database counts, so parallel requests cannot pass a cap together.
+Each feature has a learner's cap and the whole app's. The database counts both in one step, so parallel requests
+cannot pass either together.
 """
 
 import logging
@@ -46,7 +47,8 @@ class Reservation:
 
 def reserve(db: Supabase, settings: Settings, user: UUID, feature: Feature, units: int) -> Reservation:
     cap: int = getattr(settings, f"cap_{feature}")
-    day = db.rpc("reserve_ai", p_user=str(user), p_feature=feature, p_units=units, p_cap=cap)
+    app_cap: int = getattr(settings, f"app_cap_{feature}")
+    day = db.rpc("reserve_ai", p_user=str(user), p_feature=feature, p_units=units, p_cap=cap, p_app_cap=app_cap)
     if day is None:
         raise ApiError(Code.CAP_REACHED, resets_at=next_day())
     return Reservation(user, feature, units, date.fromisoformat(day))

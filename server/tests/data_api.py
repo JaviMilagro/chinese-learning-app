@@ -93,7 +93,10 @@ def answer(address: str, request: httpx2.Request, role: str, claims: dict[str, A
             cursor = db.execute(query, values)
             rows = [row[0] for row in cursor.fetchall()] if cursor.description else None
     except psycopg.Error as error:
-        return httpx2.Response(403 if error.sqlstate == "42501" else 400, json={"code": error.sqlstate})
+        return httpx2.Response(
+            403 if error.sqlstate == "42501" else 400,
+            json={"code": error.sqlstate, "message": error.diag.message_primary},
+        )
     if rows is None:
         return httpx2.Response(201)
     if name.startswith("rpc/") and name.removeprefix("rpc/") not in SETS:

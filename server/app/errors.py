@@ -28,6 +28,7 @@ class Code(StrEnum):
     INVALID = "invalid"
     CAP_REACHED = "cap_reached"
     PROVIDER_UNAVAILABLE = "provider_unavailable"
+    NOT_AVAILABLE = "not_available"
     INTERNAL = "internal"
 
 
@@ -39,6 +40,7 @@ ERRORS: dict[Code, tuple[int, str]] = {
     Code.INVALID: (422, "The request is not valid."),
     Code.CAP_REACHED: (429, "Today's limit is used up."),
     Code.PROVIDER_UNAVAILABLE: (503, "The service is not available. Try again."),
+    Code.NOT_AVAILABLE: (503, "This is not available now."),
     Code.INTERNAL: (500, "Something went wrong. Try again."),
 }
 
@@ -76,6 +78,13 @@ class ProviderError(ApiError):
 
     def __init__(self) -> None:
         super().__init__(Code.PROVIDER_UNAVAILABLE)
+
+
+class NotAvailable(ProviderError):
+    """The provider did no work, and will do none until the owner acts: its budget is used up or our key is refused."""
+
+    def __init__(self) -> None:
+        ApiError.__init__(self, Code.NOT_AVAILABLE)
 
 
 def error_response(code: Code, resets_at: datetime | None = None) -> JSONResponse:

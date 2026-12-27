@@ -17,7 +17,7 @@ import httpx2
 from fastapi import Depends, Request
 from pydantic import BaseModel, ValidationError
 
-from app.errors import ApiError, Code, ProviderError
+from app.errors import ApiError, Code, NotAvailable, ProviderError
 from app.services.claude import NEVER_SENT
 
 log = logging.getLogger("app")
@@ -113,7 +113,7 @@ class ElevenLabs:
         ours = response.headers.get("content-type", "").startswith("application/json")
         if response.status_code != 200 or not ours:
             log.warning("ElevenLabs refused a transcription %s", response.status_code)
-            raise ProviderError
+            raise NotAvailable if _closed(response) else ProviderError
         try:
             return Transcript.model_validate_json(response.content)
         except ValidationError:
@@ -148,8 +148,22 @@ class ElevenLabs:
         except httpx2.TransportError:
             raise NoAnswer from None
         if response.status_code != 200 and not (missing and response.status_code == 404):
-            raise ProviderError
+            raise NotAvailable if _closed(response) else ProviderError
         return response
+
+
+def _closed(response: httpx2.Response) -> bool:
+    """Credits used up or our key refused, in the API's own words and not a proxy's page. An older answer for used-up
+    credits is a 401 with the status quota_exceeded. https://elevenlabs.io/docs/eleven-api/resources/errors
+    """
+    try:
+        detail = response.json()["detail"]
+    except (ValueError, KeyError, TypeError):
+        return False
+    if not isinstance(detail, dict):
+        return False
+    spent = {"quota_exceeded", "insufficient_credits"} & {str(detail.get("status")), str(detail.get("code"))}
+    return response.status_code in (401, 402, 403) or bool(spent)
 
 
 def _path(conversation_id: str) -> str:
