@@ -1,6 +1,7 @@
 import { expect, test, vi } from "vitest";
 import { charactersByLevel } from "./characters";
 import {
+  hasSpeakingTest,
   byId,
   canSwitchTo,
   find,
@@ -217,4 +218,8 @@ test.each([
 
 test("a range is named from the first level", () => {
   expect([1, 3, 7].map(rangeLabel)).toEqual(["HSK 1", "HSK 1–3", "HSK 1–9"]);
+});
+
+test("HSK 1 and 2 have no speaking test", () => {
+  expect([1, 2, 3].map(hasSpeakingTest)).toEqual([false, false, true]);
 });

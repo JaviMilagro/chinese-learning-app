@@ -175,6 +175,10 @@ export function byId(id: number): HskLevel {
 export const prev = (id: number) => find(byId(id).id - 1);
 export const next = (id: number) => find(byId(id).id + 1);
 
+// HSK 1 and 2 have no speaking test (docs/test-me.md §1).
+export const hasSpeakingTest = (level: number) =>
+  byId(level).exam.speaking !== null;
+
 export type LevelState = "selectable" | "locked" | "coming_later";
 
 // docs/contracts/app.md, Levels: above the content there is nothing to pick,

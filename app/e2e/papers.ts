@@ -2,3 +2,5 @@
 // it to the server, and a spec that must know what papers the server has reads
 // it from here.
 export const PAPERS = "e2e/exams";
+// The same for HSK Speaking's made-up sets.
+export const SETS = "e2e/speaking";
