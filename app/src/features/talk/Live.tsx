@@ -98,10 +98,18 @@ function Talk({
   const offersHelp = start.englishHelp !== "none";
   // The newest turn in view. Only the list moves: the page stays put.
   const list = useRef<HTMLOListElement>(null);
-  // Also as pinyin arrives, which makes what is said higher.
+  // Whether the learner stands at the end of the list, and not further back.
+  const atEnd = useRef(true);
+  const follow = useCallback(() => {
+    if (!list.current) return;
+    list.current.scrollTop = list.current.scrollHeight;
+    atEnd.current = true;
+  }, []);
+  useEffect(follow, [turns, follow]);
+  // Pinyin and the help drawer change what fits: no jump for one reading back.
   useEffect(() => {
-    if (list.current) list.current.scrollTop = list.current.scrollHeight;
-  }, [turns, shown, pinyin.answers, help]);
+    if (atEnd.current) follow();
+  }, [shown, pinyin.answers, help, follow]);
   // Muted is said over who speaks: it is what the learner can change.
   const listening = speaking ? "小雅 is speaking" : "Listening to you";
   const who = muted ? "Muted" : listening;
@@ -161,6 +169,9 @@ function Talk({
       </div>
       <ol
         ref={list}
+        onScroll={({ currentTarget: at }) => {
+          atEnd.current = at.scrollHeight - at.scrollTop - at.clientHeight < 2;
+        }}
         role="log"
         aria-label="Live conversation"
         className={styles.turns}

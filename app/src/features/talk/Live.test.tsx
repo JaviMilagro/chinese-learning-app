@@ -898,8 +898,6 @@ test("without an answer the characters stand alone and the talk goes on", async 
   turn("user", "我很忙");
   await settled();
   expect(lines()).toEqual(["小雅: 你忙吗？", "You: 我很忙"]);
-  // Not asked again for the same words.
-  expect(api.pinyinOf).toHaveBeenCalledTimes(2);
 });
 
 test.each([
@@ -953,6 +951,73 @@ test("turned off, the pinyin already shown goes", async () => {
   });
   fireEvent.click(toggle());
   expect(readings()).toEqual([]);
+});
+
+test("a line with no answer is asked again when the talk goes on", async () => {
+  answered();
+  vi.mocked(api.pinyinOf).mockRejectedValueOnce(new ApiError("cap_reached"));
+  await open();
+  await says("Listening to you");
+  turn("agent", "你忙吗？");
+  await settled();
+  expect(readings()).toEqual([]);
+  turn("user", "OK");
+  await vi.waitFor(() => {
+    expect(readings()).toEqual(["读 你忙吗？"]);
+  });
+  turn("user", "OK");
+  await settled();
+  expect(api.pinyinOf).toHaveBeenCalledTimes(2);
+});
+
+test("at HSK 4 it starts on", async () => {
+  await open("/talk/live", { hsk_level: 4, highest_unlocked_level: 4 });
+  await says("Listening to you");
+  expect(toggle()).toHaveAttribute("aria-pressed", "true");
+});
+
+test("pinyin moves the list only for one at its end; a new line always does", async () => {
+  let answer: (value: { pinyin: string }) => void = () => undefined;
+  vi.mocked(api.pinyinOf).mockImplementation(
+    () =>
+      new Promise((done) => {
+        answer = done;
+      }),
+  );
+  await open();
+  await says("Listening to you");
+  // jsdom lays nothing out: a list 200 high with 700 in it.
+  const list = screen.getByRole("log");
+  Object.defineProperties(list, {
+    scrollHeight: { value: 700 },
+    clientHeight: { value: 200 },
+    scrollTop: { value: 0, writable: true },
+  });
+  const scrolledTo = (top: number) => {
+    list.scrollTop = top;
+    fireEvent.scroll(list);
+  };
+  turn("agent", "你忙吗？");
+  expect(list.scrollTop).toBe(700);
+  scrolledTo(0);
+  await act(async () => {
+    answer({ pinyin: "nǐ máng ma?" });
+    await Promise.resolve();
+  });
+  expect(readings()).toEqual(["nǐ máng ma?"]);
+  expect(list.scrollTop).toBe(0);
+  fireEvent.click(toggle());
+  fireEvent.click(toggle());
+  expect(list.scrollTop).toBe(0);
+  turn("user", "我很忙");
+  expect(list.scrollTop).toBe(700);
+  scrolledTo(500);
+  await act(async () => {
+    list.scrollTop = 400;
+    answer({ pinyin: "wǒ hěn máng" });
+    await Promise.resolve();
+  });
+  expect(list.scrollTop).toBe(700);
 });
 
 test("above HSK 4 it starts off", async () => {

@@ -18,7 +18,8 @@ export function usePinyin(
   const [answers, setAnswers] = useState<ReadonlyMap<string, string>>(
     new Map(),
   );
-  // Each text is asked once, also one that got no answer.
+  // The texts answered or on their way. One that got no answer, as past the
+  // server's limit a minute, is asked again when the talk goes on.
   const asked = useRef(new Set<string>());
   useEffect(() => {
     if (!shown || !id) return;
@@ -30,7 +31,9 @@ export function usePinyin(
         ({ pinyin }) => {
           setAnswers((had) => new Map(had).set(zh, pinyin));
         },
-        () => undefined,
+        () => {
+          asked.current.delete(zh);
+        },
       );
     }
   }, [id, turns, shown, content]);
