@@ -56,7 +56,7 @@ Everything the specs already answer, and anything small that is cheap to undo. F
 
 Ask once, with a recommendation, and carry on with work that does not depend on the answer.
 
-- **Money. The spending limit is €0**: no paid service, plan, credit or generated audio until the owner sets a budget here. Images within the existing Antigravity allowance are fine.
+- **Money. The spending limit is €0**: no paid service, plan, credit or generated audio until the owner sets a budget here. Images within the existing Antigravity allowance are fine. One budget is set (27 Dec 2026): up to 60,000 credits of the ElevenLabs plan the owner already has, for all recordings together (missing words and mock papers). Nothing beyond that plan.
 - Accounts, sign-ins and keys that only the owner can create.
 - Deleting data, a database, a branch with unmerged work, or anything outside this repository.
 - Deploying the app, or making it public in any way.
