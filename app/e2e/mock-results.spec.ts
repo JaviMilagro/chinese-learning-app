@@ -131,6 +131,11 @@ test("what was missed is listed from the paper, and Done leads back", async ({
   const blank = page.getByRole("button", { name: /Question 2 .* Left blank/ });
   await blank.click();
   await expect(blank).toHaveAttribute("aria-expanded", "true");
+  const add = page.getByRole("button", { name: "Add to Retest: question 2" });
+  await add.click();
+  await expect(
+    page.getByRole("button", { name: "Added to Retest: question 2" }),
+  ).toBeVisible();
   await page.screenshot({
     path: "test-results/mock-missed.png",
     fullPage: true,

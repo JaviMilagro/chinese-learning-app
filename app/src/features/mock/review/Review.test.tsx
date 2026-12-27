@@ -350,12 +350,19 @@ test("a blank has no answer of its own", async () => {
   expect(found.textContent).not.toContain("Your answer");
 });
 
-test("a miss of the retest list has no button, and nothing goes there", async () => {
+test("a miss of the retest list is added by its own button", async () => {
   await open([ORDER]);
   await row(0);
+  // There is no word here to save with the others.
   expect(
-    screen.queryByRole("button", { name: /save|add to/i }),
+    screen.queryByRole("button", { name: /Save missed/ }),
   ).not.toBeInTheDocument();
+  await press("Add to Retest: question 2");
+  await button("Added to Retest: question 2");
+  await vi.waitFor(() => {
+    expect(retests()).toEqual([ORDER]);
+  });
+  expect(saved()).toEqual([]);
 });
 
 test("one tap saves every missed word and character, and nothing else", async () => {
