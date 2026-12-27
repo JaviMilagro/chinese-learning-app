@@ -8,10 +8,10 @@ import {
   useRetest,
   useReviewItems,
   useUserId,
-} from "../../data/functions";
-import { characters } from "../../lib/characters";
-import type { TestItem } from "../../lib/content-types";
-import { findWord, wordsOfLevel } from "../../lib/words";
+} from "./functions";
+import { characters } from "../lib/characters";
+import type { TestItem } from "../lib/content-types";
+import { findWord, wordsOfLevel } from "../lib/words";
 
 // The level of the card: a quiz may ask a word of a lower level.
 async function cardLevel(id: string, highest: number) {
