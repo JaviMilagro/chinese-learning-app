@@ -205,8 +205,9 @@ test("Retest counts the level's listed questions that still exist", async () => 
   for (const item_id of [
     "hsk1-qq-order-mother",
     "hsk1-qq-reply-time",
-    // A mock's item, and another level's.
+    // A mock's item, one of a paper the app does not have, and another level's.
     "hsk1-mini-1/L1/1",
+    "hsk1-full-9/L1/1",
     "hsk2-qq-anything",
   ])
     list.set(item_id, {
@@ -218,7 +219,7 @@ test("Retest counts the level's listed questions that still exist", async () => 
   await vi.waitFor(() => {
     expect(
       screen.getByRole("link", { name: /Retest missed/ }),
-    ).toHaveAccessibleName("Retest missed 2 missed HSK 1 questions");
+    ).toHaveAccessibleName("Retest missed 3 missed HSK 1 questions");
   });
 });
 

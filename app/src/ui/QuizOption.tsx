@@ -13,6 +13,7 @@ export function QuizOption({
   letter,
   text,
   chinese = false,
+  image,
   pinyin,
   meta,
   chosen,
@@ -23,6 +24,8 @@ export function QuizOption({
   letter: string;
   text: string;
   chinese?: boolean;
+  // A picture to show in place of the text, which then says what it shows.
+  image?: string;
   pinyin?: string;
   // A second line, such as the meaning once it is answered.
   meta?: string;
@@ -62,9 +65,16 @@ export function QuizOption({
         <span className={styles.letter}>{letter}</span>{" "}
         <span className={styles.body}>
           {pinyin && <span className={styles.pinyin}>{pinyin}</span>}{" "}
-          <span lang={lang} className={chinese ? styles.chinese : styles.text}>
-            {text}
-          </span>{" "}
+          {image ? (
+            <img className={styles.picture} src={image} alt={text} />
+          ) : (
+            <span
+              lang={lang}
+              className={chinese ? styles.chinese : styles.text}
+            >
+              {text}
+            </span>
+          )}{" "}
           {meta && <span className={styles.meta}>{meta}</span>}
         </span>
         {mark && (

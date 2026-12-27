@@ -2,7 +2,7 @@
 
 import { expect, test } from "vitest";
 import type { TestItem } from "./content-types";
-import { headwordOf, underHeadword } from "./headword";
+import { bankSays, headwordOf, underHeadword } from "./headword";
 
 const item = (
   destination: string,
@@ -87,4 +87,27 @@ test("what the content does not say is left empty", () => {
     pinyin: "",
   });
   expect(headwordOf(item("retest", {}))).toEqual({ word: "", pinyin: "" });
+});
+
+test("a bank's entry says its word, or else its sentence", () => {
+  const entry = { letter: "A" as const, isSpare: false };
+  expect(bankSays({ ...entry, word: "请" })).toMatchObject({
+    word: "请",
+    pinyin: "",
+  });
+  const tokensWithPinyin = [
+    { hanzi: "不客气", pinyin: "bú kèqi" },
+    { hanzi: "。", pinyin: null },
+  ];
+  expect(bankSays({ ...entry, tokensWithPinyin })).toMatchObject({
+    word: "不客气。",
+    pinyin: "bú kèqi",
+  });
+  const picture = { ...entry, image: "a.webp", alt: "A book." };
+  expect(bankSays(picture)).toEqual({
+    word: "",
+    pinyin: "",
+    image: "a.webp",
+    alt: "A book.",
+  });
 });

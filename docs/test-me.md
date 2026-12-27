@@ -282,7 +282,7 @@ Per [`docs/fix-round-1.md`](fix-round-1.md) §3 and [`docs/srs.md`](srs.md), eve
 | Character production or `形近字` (`HSK 2 W1–W2`, `HSK 3 W1`, confusable characters) | **`Add to Writing`** | Writing review list (`review_items`, `kind = character`, `source = saved_from_test`) |
 | Grammar, word ordering, sentence/reading passage, listening, or composition | **`Add to Retest`** | Test Me `"Retest missed"` queue (`retest_items`) |
 
-**Retest.** `Retest missed` runs the Quick Quiz screens over the list, oldest first, at most 20 items. The list and its count are those of the picked level. A right answer removes the item; a wrong one stays. Items missed in mocks stay in the list too, but are neither counted nor asked until the mock's builder (phase 5) adds the way to read its questions. It writes no `test_results` row.
+**Retest.** `Retest missed` runs the Quick Quiz screens over the list, oldest first, at most 20 items. The list and its count are those of the picked level. A right answer removes the item; a wrong one stays. An item missed in a mock is read from its paper and asked as a quiz question, with the letters of a shared bank as its options and each of its recordings, which may be played again; one of a paper the app no longer has is neither counted nor asked, and a paper that cannot be read leaves out only its own. A composition (HSK 3 Writing 2) has no answers to pick from: it is not asked, and the mock result offers no button for it. It writes no `test_results` row.
 
 ### 5.5 Automatic Level-N Content Validation (T4)
 
