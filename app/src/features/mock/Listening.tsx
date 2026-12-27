@@ -11,7 +11,14 @@ import { useScreenHeading } from "../../ui/focus";
 import { Choices } from "./Choices";
 import styles from "./mock.module.css";
 import type { Paper } from "./paper";
-import { answer, catchUp, heard, type Session, type Stage } from "./session";
+import {
+  ANSWER_SEC,
+  answer,
+  catchUp,
+  heard,
+  type Session,
+  type Stage,
+} from "./session";
 
 const PARTS = ["一", "二", "三", "四"];
 const ASKS: Partial<Record<string, string>> = {
@@ -71,7 +78,8 @@ export function Listening({
   const { closes } = stage;
   const left = useCountdown(closes ?? Number.MAX_SAFE_INTEGER);
   useEffect(() => {
-    if (closes !== null && left === 0)
+    // Also with more left than a window has: the clock was set back.
+    if (closes !== null && (left === 0 || left > ANSWER_SEC))
       change((now) => catchUp(paper, now, Date.now()));
   }, [closes, left, paper, change]);
 

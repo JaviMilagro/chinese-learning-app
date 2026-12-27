@@ -56,17 +56,26 @@ async function open(more: Partial<Session> = {}) {
   const save = vi.fn<(session: Session | null) => Promise<void>>(() =>
     Promise.resolve(),
   );
-  render(
+  const take = vi.fn();
+  const initial = { ...begin(paper, "id", "paper"), ...more };
+  const screenOf = (held: unknown) => (
     <BrowserRouter>
       <Running
         paper={paper}
-        initial={{ ...begin(paper, "id", "paper"), ...more }}
+        initial={initial}
+        kept={held}
         save={save}
+        onTake={take}
       />
-    </BrowserRouter>,
+    </BrowserRouter>
   );
+  const { rerender } = render(screenOf(null));
   await wait(0);
-  return { save, kept: () => save.mock.lastCall?.[0] };
+  // What the device holds changes.
+  const hold = (held: unknown) => {
+    rerender(screenOf(held));
+  };
+  return { save, take, hold, kept: () => save.mock.lastCall?.[0] };
 }
 const shown = (text: string) => screen.queryByText(text);
 // The first status is the recording's; each option has one of its own.
@@ -155,4 +164,26 @@ test("leaving asks first, and drops the mock", async () => {
   await wait(1);
   await tap("Leave");
   expect(save).toHaveBeenLastCalledWith(null);
+});
+
+test("a tab that another has taken over stops, and writes no more", async () => {
+  const { save, take, hold, kept } = await open();
+  const mine = kept();
+  hold(mine);
+  hold({ ...mine, tab: "another" });
+  expect(shown("Open in another tab")).not.toBeNull();
+  const writes = save.mock.calls.length;
+  await wait(60);
+  expect(save.mock.calls.length).toBe(writes);
+  fireEvent.click(button("Continue here"));
+  expect(take).toHaveBeenCalledOnce();
+});
+
+test("a clock set back does not stretch the answer window", async () => {
+  const closes = Date.now() + 3_600_000;
+  const { kept } = await open({
+    stage: { at: "listening", step: 0, heard: 2, closes },
+  });
+  expect(status()).toBe("Answer now · 15s");
+  expect(kept()).toMatchObject({ stage: { closes: Date.now() + 15_000 } });
 });

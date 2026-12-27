@@ -69,3 +69,32 @@ for (const width of [390, 320])
     await button(page, "Leave").last().click();
     await expect(page).toHaveURL(/\/test\?tab=mock$/);
   });
+
+test("only the tab that opened the mock last has it", async ({
+  page,
+  context,
+}) => {
+  await signedIn(context);
+  await page.goto("/test/mock/full");
+  await button(page, "Start Listening").click();
+  await button(page, "Picture B").click();
+
+  const second = await context.newPage();
+  await second.goto("/test/mock/full");
+  await expect(button(second, "Picture B")).toHaveAttribute(
+    "aria-pressed",
+    "true",
+  );
+  const moved = (tab: Page) =>
+    tab.getByRole("heading", { name: "Open in another tab" });
+  await expect(moved(page)).toBeVisible();
+  await button(second, "Picture C").click();
+
+  // Taken back, with what the other tab answered.
+  await button(page, "Continue here").click();
+  await expect(button(page, "Picture C")).toHaveAttribute(
+    "aria-pressed",
+    "true",
+  );
+  await expect(moved(second)).toBeVisible();
+});

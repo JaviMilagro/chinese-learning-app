@@ -20,16 +20,33 @@ import { loadPaper, paperIds } from "./papers";
 import { begin, catchUp, restore, type Session } from "./session";
 
 const HUB = "/test?tab=mock";
-type Save = (session: Session | null) => Promise<void>;
+// The session kept, stamped with the tab that has it.
+type Save = (session: (Session & { tab: string }) | null) => Promise<void>;
+
+// One running mock for each device. The tab that opened it last has it: an
+// older one stops, and writes no more.
+function useOwnership(kept: unknown) {
+  const [tab] = useState(() => crypto.randomUUID());
+  const owner = (kept as { tab?: unknown } | null | undefined)?.tab;
+  const [had, setHad] = useState(false);
+  if (!had && owner === tab) setHad(true);
+  return { tab, lost: had && owner !== tab };
+}
 
 export function Running({
   paper,
   initial,
+  kept,
   save,
+  onTake,
 }: {
   paper: Paper;
   initial: Session;
+  // What the device holds now.
+  kept: unknown;
   save: Save;
+  // Opens here what another tab has.
+  onTake: () => void;
 }) {
   const leave = useLeave(HUB);
   // The screen's own copy is the true one; the device's follows it.
@@ -40,10 +57,27 @@ export function Running({
   const change = useCallback((to: (session: Session) => Session) => {
     setSession(to);
   }, []);
+  const { tab, lost } = useOwnership(kept);
+  // Set by leaving, which empties the device's copy.
+  const [gone, setGone] = useState(false);
   useEffect(() => {
-    void save(session);
-  }, [session, save]);
+    if (!lost && !gone) void save({ ...session, tab });
+  }, [session, tab, lost, gone, save]);
   const { stage } = session;
+  if (lost && !gone)
+    return (
+      <>
+        <ScreenHeader
+          backLabel="Back to Test Me"
+          onBack={leave}
+          title="Open in another tab"
+        />
+        <p className={styles.note}>
+          This mock was taken up or left in another tab.
+        </p>
+        <Button onClick={onTake}>Continue here</Button>
+      </>
+    );
   return (
     <>
       {stage.at === "listening" ? (
@@ -81,6 +115,7 @@ export function Running({
             setLeaving(false);
           }}
           onConfirm={() => {
+            setGone(true);
             void save(null).then(leave);
           }}
         >
@@ -97,11 +132,13 @@ function Loader({
   length,
   kept,
   save,
+  onTake,
 }: {
   level: number;
   length: "full" | "mini";
   kept: unknown;
   save: Save;
+  onTake: () => void;
 }) {
   const leave = useLeave(HUB);
   // As it was when the screen opened: what is saved later is the screen's own.
@@ -122,7 +159,15 @@ function Loader({
         if (!paper) return <Navigate to={HUB} replace />;
         const session = "session" in found ? found.session : started;
         if (session)
-          return <Running paper={paper} initial={session} save={save} />;
+          return (
+            <Running
+              paper={paper}
+              initial={session}
+              kept={kept}
+              save={save}
+              onTake={onTake}
+            />
+          );
         const title = length === "full" ? "Full mock" : "Mini mock";
         return (
           <>
@@ -135,8 +180,10 @@ function Loader({
             />
             <Button
               onClick={(clicks) => {
-                if (clicks < 2)
-                  setStarted(begin(paper, crypto.randomUUID(), "paper"));
+                if (clicks >= 2) return;
+                // Another tab began one meanwhile: that one, not a second.
+                if (kept !== null && kept !== first) onTake();
+                else setStarted(begin(paper, crypto.randomUUID(), "paper"));
               }}
             >
               Start Listening
@@ -152,12 +199,23 @@ export function Mock() {
   const { length } = useParams();
   const level = useProfile()?.hskLevel;
   const [kept, save] = useExamSession();
+  // Counts the times this tab took the mock back, each reading it afresh.
+  const [taken, setTaken] = useState(0);
   if (length !== "full" && length !== "mini")
     return <Navigate to={HUB} replace />;
   return (
     <SectionBackground section="testme">
       {level && kept !== undefined ? (
-        <Loader level={level} length={length} kept={kept} save={save} />
+        <Loader
+          key={taken}
+          level={level}
+          length={length}
+          kept={kept}
+          save={save}
+          onTake={() => {
+            setTaken(taken + 1);
+          }}
+        />
       ) : (
         <Loading />
       )}
