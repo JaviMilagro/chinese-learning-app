@@ -41,7 +41,6 @@ import {
 import { usePinyin } from "./usePinyin";
 import { useNoNetwork } from "./useNoNetwork";
 import { useElapsed } from "./useElapsed";
-import { useStarters } from "./useStarters";
 import { useTalk, type Phase, type TalkStart } from "./useTalk";
 
 // What the line under the orb says once it is not a matter of who speaks.
@@ -110,8 +109,7 @@ function Talk({
     toggleMute,
     help,
     toggleHelp,
-    heard,
-    picked: taken,
+    taken,
     unsent,
     pickStarter,
   } = useTalk(start);
@@ -134,19 +132,17 @@ function Talk({
   // The newest turn in view. Only the list moves: the page stays put.
   const list = useRef<HTMLOListElement>(null);
   const elapsed = useElapsed(phase === "live");
-  const offered = useStarters({
-    waiting:
-      phase === "live" &&
-      !speaking &&
-      !muted &&
-      turns.at(-1)?.speaker === "agent",
-    begun: taken > 0 || turns.some(({ speaker }) => speaker === "user"),
-    heard,
-    picked: taken,
-    line: turns.at(-1)?.id ?? 0,
-  });
-  // Out of the way while the help drawer is open: both want the same room.
-  const offering = offered && starters.length > 0 && !help.open;
+  // Only before the learner's first words of the talk, or a starter taken, and
+  // only while 小雅 waits. Not beside the help drawer: both want the same room.
+  const offering =
+    phase === "live" &&
+    !speaking &&
+    !muted &&
+    !taken &&
+    turns.length > 0 &&
+    turns.every(({ speaker }) => speaker === "agent") &&
+    starters.length > 0 &&
+    !help.open;
   // Whether the learner stands at the end of the list, and not further back.
   const atEnd = useRef(true);
   // Where it stood when last looked at.
@@ -305,9 +301,7 @@ function Talk({
             held={unsent}
             withPinyin={shown}
             onPick={(question) => {
-              if (!pickStarter(question)) return;
-              nextStarter();
-              list.current?.focus();
+              if (pickStarter(question)) list.current?.focus();
             }}
           />
         )}

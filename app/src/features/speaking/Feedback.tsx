@@ -75,7 +75,7 @@ export function Feedback({
       {ended}
       <ConversationFeedback
         feedback={asked.value}
-        badge="Estimated"
+        badge="Practice feedback"
         summary={`${String(done)} of ${String(partChecks.length)} parts done`}
         onSave={(words) => saveSuggestedWords(words, "test")}
       >

@@ -73,8 +73,8 @@ export function useTalk({ level, topicId, englishHelp }: TalkStart) {
   const [ending, setEnding] = useState(false);
   // When the server says a day's limit ends.
   const [resetsAt, setResetsAt] = useState<string>();
-  const [heard, setHeard] = useState(0);
-  const [picked, setPicked] = useState(0);
+  // A starter was asked of 小雅.
+  const [taken, setTaken] = useState(false);
   // A tapped starter that could not be sent.
   const [unsent, setUnsent] = useState(false);
   // The talk's own id, once there is one.
@@ -276,9 +276,6 @@ export function useTalk({ level, topicId, englishHelp }: TalkStart) {
           show();
         },
         speaking: setSpeaking,
-        heard: () => {
-          setHeard((times) => times + 1);
-        },
         help: (found) => {
           // One that arrives after the reply is for nothing on the screen.
           if (stuck === undefined) return;
@@ -303,7 +300,7 @@ export function useTalk({ level, topicId, englishHelp }: TalkStart) {
         const sent = call.askStarter(question);
         setUnsent(!sent);
         if (!sent) return false;
-        setPicked((times) => times + 1);
+        setTaken(true);
         // She goes on to another line: what was offered is behind.
         settleHelp();
         setHelp({ open: false });
@@ -380,8 +377,7 @@ export function useTalk({ level, topicId, englishHelp }: TalkStart) {
     },
     feedback: () => finishing.current(),
     help,
-    heard,
-    picked,
+    taken,
     unsent,
     // Answers whether it was sent.
     pickStarter: (question: string) => pick.current(question),

@@ -108,17 +108,19 @@ export function Session({
   return (
     <StepsContext
       value={
-        <ol className={styles.steps} aria-label={`Parts of ${title}`}>
+        // The header names the part: the bar only counts.
+        <div className={styles.steps}>
+          <span className={styles.unseen}>
+            Part {part} of {names.length}
+          </span>
           {names.map((name, index) => (
-            <li
+            <span
               key={name}
-              aria-current={index + 1 === part ? "step" : undefined}
-            >
-              <span className={styles.unseen}>Part {index + 1}: </span>
-              {name}
-            </li>
+              aria-hidden="true"
+              data-reached={index < part || undefined}
+            />
           ))}
-        </ol>
+        </div>
       }
     >
       {/* Behind the question nothing starts by itself or is sent. */}
