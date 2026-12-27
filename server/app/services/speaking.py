@@ -12,15 +12,17 @@ UNSURE = math.log(0.5)
 def uncertain(words: Iterable[HeardWord]) -> list[str]:
     """The words the recognition was not sure of, in the order said.
 
-    Chinese comes back character by character, so unsure ones that stand together are given as one.
+    Chinese comes back character by character, so unsure ones that stand together are given as one. Punctuation is
+    no word: only letters, Chinese characters among them, and figures are kept, and an entry needs a letter.
     """
     found: list[str] = []
     together = False
     for word in words:
-        unsure = word.type == "word" and word.logprob < UNSURE
+        text = "".join(c for c in word.text if c.isalnum())
+        unsure = word.type == "word" and word.logprob < UNSURE and any(c.isalpha() for c in text)
         if unsure and together:
-            found[-1] += word.text
+            found[-1] += text
         elif unsure:
-            found.append(word.text)
+            found.append(text)
         together = unsure
-    return [text.replace("\0", "") for text in found]
+    return found

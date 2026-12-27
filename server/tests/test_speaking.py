@@ -13,6 +13,7 @@ from fastapi.testclient import TestClient
 
 from app.auth import signed_in
 from app.errors import ApiError
+from app.main import create_app
 from app.routers.speaking import RECORDING_BYTES, recording
 from app.services.elevenlabs import ElevenLabs
 from app.services.supabase import Supabase
@@ -22,6 +23,7 @@ from tests.test_caps import data_api, learner, today, usage
 
 AUDIO = b"not really a recording"
 SAID = "我喜欢喝茶"
+KEPT = "transcript-7f3a"
 
 
 def word(text: str, logprob: float = -0.01, kind: str = "word") -> dict[str, Any]:
@@ -33,12 +35,20 @@ class Scribe:
 
     def __init__(self) -> None:
         self.sent: list[httpx2.Request] = []
+        self.deleted: list[str] = []
+        self.deletion: int | type[httpx2.TransportError] = 200
         self.answer: httpx2.Response | type[httpx2.TransportError] = httpx2.Response(
-            200, json={"language_code": "zh", "text": SAID, "words": [word(c) for c in SAID]}
+            200,
+            json={"language_code": "zh", "text": SAID, "words": [word(c) for c in SAID], "transcription_id": KEPT},
         )
 
     def handle(self, request: httpx2.Request) -> httpx2.Response:
         request.read()
+        if request.method == "DELETE":
+            self.deleted.append(str(request.url))
+            if isinstance(self.deletion, type):
+                raise self.deletion("secret detail", request=request)
+            return httpx2.Response(self.deletion, json={})
         self.sent.append(request)
         if isinstance(self.answer, type):
             raise self.answer("secret detail", request=request)
@@ -91,6 +101,71 @@ def test_a_recording_becomes_text(api: TestClient, scribe: Scribe, address: str,
     for name, value in fields.items():
         assert f'name="{name}"\r\n\r\n{value}\r\n'.encode() in request.content
     assert b'filename="answer.webm"\r\nContent-Type: audio/webm\r\n\r\n' + AUDIO in request.content
+    # Longer than the other calls: a recording of 90 s takes its time.
+    assert request.extensions["timeout"]["read"] == 90
+
+
+def test_the_transcript_is_asked_to_be_deleted(api: TestClient, scribe: Scribe) -> None:
+    assert send(api).status_code == 200
+    assert scribe.deleted == [f"https://api.elevenlabs.io/v1/speech-to-text/transcripts/{KEPT}"]
+
+
+@pytest.mark.parametrize("deletion", [401, 422, 500, httpx2.ConnectError, httpx2.ReadTimeout])
+def test_a_deletion_that_fails_costs_the_learner_nothing(
+    api: TestClient,
+    scribe: Scribe,
+    caplog: pytest.LogCaptureFixture,
+    deletion: int | type[httpx2.TransportError],
+) -> None:
+    scribe.deletion = deletion
+    with caplog.at_level(logging.DEBUG):
+        response = send(api)
+    assert response.status_code == 200 and response.json()["text"] == SAID
+    assert "was not deleted" in caplog.text
+    assert KEPT not in caplog.text and SAID not in caplog.text and "secret detail" not in caplog.text
+
+
+def test_a_transcript_without_an_id_is_noted(api: TestClient, scribe: Scribe, caplog: pytest.LogCaptureFixture) -> None:
+    scribe.answer = httpx2.Response(200, json={"text": SAID, "words": []})
+    assert send(api).status_code == 200
+    assert not scribe.deleted and "was not deleted" in caplog.text
+
+
+def test_punctuation_and_nul_are_no_unsure_words(api: TestClient, scribe: Scribe) -> None:
+    words = [word("雨", -1), word("，", -2), word("伞", -1), word("。", -3), word("\0", -2), word("3", -2)]
+    words += [word("放，", -2), word("OK", -2)]
+    scribe.answer = httpx2.Response(200, json={"text": "雨，伞。", "words": words})
+    assert send(api).json()["uncertain"] == ["雨", "伞", "放OK"]
+
+
+def test_a_line_lost_in_the_middle_of_sending_is_no_crash(
+    app: FastAPI, api: TestClient, scribe: Scribe, address: str, user: UUID, caplog: pytest.LogCaptureFixture
+) -> None:
+    messages = iter([{"type": "http.request", "body": AUDIO, "more_body": True}, {"type": "http.disconnect"}])
+    scope = {
+        "type": "http",
+        "method": "POST",
+        "path": "/speaking/transcribe",
+        "query_string": b"",
+        "headers": [(b"content-type", b"audio/webm")],
+    }
+
+    async def receive() -> Any:
+        return next(messages)
+
+    async def reply(message: Any) -> None:
+        pass
+
+    with caplog.at_level(logging.DEBUG):
+        asyncio.run(app(scope, receive, reply))
+    assert not [record for record in caplog.records if record.levelno >= logging.ERROR]
+    assert not scribe.sent and used(address, user) == 0
+
+
+def test_a_key_alone_is_enough_to_transcribe() -> None:
+    settings = Settings(_env_file=None, supabase_url=URL, supabase_secret_key=KEY, elevenlabs_api_key="el-key")
+    made = create_app(settings).state
+    assert made.scribe is not None and made.elevenlabs is None
 
 
 def test_unsure_words_that_stand_together_are_one(api: TestClient, scribe: Scribe) -> None:
@@ -100,7 +175,7 @@ def test_unsure_words_that_stand_together_are_one(api: TestClient, scribe: Scrib
     assert send(api).json() == {"text": "我把雨伞", "uncertain": ["我", "雨伞", "放", "吗"]}
 
 
-@pytest.mark.parametrize("media_type", ["audio/mp4", "AUDIO/OGG; codecs=opus"])
+@pytest.mark.parametrize("media_type", ["audio/mp4", "AUDIO/OGG; codecs=opus", "audio/ogg ; codecs=opus"])
 def test_what_a_recorder_makes_is_taken(api: TestClient, media_type: str) -> None:
     assert send(api, media_type=media_type).status_code == 200
 

@@ -4,10 +4,12 @@ https://elevenlabs.io/docs/eleven-agents/api-reference/conversations/get
 https://elevenlabs.io/docs/eleven-agents/api-reference/conversations/delete
 HSK Speaking's, with the model Scribe v3:
 https://elevenlabs.io/docs/api-reference/speech-to-text/convert
+https://elevenlabs.io/docs/api-reference/speech-to-text/delete
 
 No call has been made to the real service: the tests answer as the reference says.
 """
 
+import logging
 from typing import Annotated, Any
 from urllib.parse import quote
 
@@ -17,6 +19,10 @@ from pydantic import BaseModel, ValidationError
 
 from app.errors import ApiError, Code, ProviderError
 from app.services.claude import NEVER_SENT
+
+log = logging.getLogger("app")
+# The library logs each address it calls, and an address here ends in the id of a conversation or a transcript.
+logging.getLogger("httpx2").setLevel(logging.WARNING)
 
 URL = "https://api.elevenlabs.io/v1/convai/"
 SPEECH_TO_TEXT = "https://api.elevenlabs.io/v1/speech-to-text"
@@ -57,6 +63,8 @@ class HeardWord(BaseModel):
 class Transcript(BaseModel):
     text: str
     words: list[HeardWord]
+    # What ElevenLabs keeps this transcript under. Its reference lets the reply go without one.
+    transcription_id: str | None = None
 
 
 class ElevenLabs:
@@ -105,6 +113,18 @@ class ElevenLabs:
             return Transcript.model_validate_json(response.content)
         except ValidationError:
             raise ApiError(Code.PROVIDER_UNAVAILABLE) from None
+
+    def forget(self, transcription_id: str | None) -> None:
+        """Asks ElevenLabs to delete the transcript it keeps of a recording. It never fails the caller, who has the
+        text: what could not be deleted is logged, without its id."""
+        if transcription_id:
+            try:
+                path = f"{SPEECH_TO_TEXT}/transcripts/{quote(transcription_id, safe='')}"
+                self._send("DELETE", path, missing=True)
+                return
+            except ProviderError:
+                pass
+        log.warning("a transcript at ElevenLabs was not deleted")
 
     def _send(self, method: str, path: str, missing: bool = False, **kwargs: Any) -> httpx2.Response:
         try:

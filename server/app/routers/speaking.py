@@ -5,8 +5,9 @@ The recording is the body itself, held in memory and nowhere else: a multipart u
 
 from typing import Annotated, NamedTuple
 
-from fastapi import APIRouter, Depends, Request
+from fastapi import APIRouter, BackgroundTasks, Depends, Request
 from pydantic import BaseModel
+from starlette.requests import ClientDisconnect
 
 from app.auth import UserId
 from app.errors import ApiError, Code, ProviderError
@@ -18,7 +19,7 @@ from app.settings import AppSettings
 
 router = APIRouter()
 
-# Far over the longest answer, 90 s of speech.
+# The longest answer, 90 s at the 32,000 bits a second the app records at, is about 360,000 bytes.
 RECORDING_BYTES = 1_000_000
 # What a browser's recorder makes.
 RECORDING_TYPES = ("audio/webm", "audio/mp4", "audio/ogg")
@@ -35,10 +36,14 @@ async def recording(request: Request) -> Recording:
     if media_type not in RECORDING_TYPES:
         raise ApiError(Code.INVALID)
     audio = bytearray()
-    async for chunk in request.stream():
-        if len(audio) + len(chunk) > RECORDING_BYTES:
-            raise ApiError(Code.INVALID)
-        audio += chunk
+    try:
+        async for chunk in request.stream():
+            if len(audio) + len(chunk) > RECORDING_BYTES:
+                raise ApiError(Code.INVALID)
+            audio += chunk
+    except ClientDisconnect:
+        # The line was lost in the middle of sending: nothing went wrong here, and nobody reads the answer.
+        raise ApiError(Code.INVALID) from None
     if not audio:
         raise ApiError(Code.INVALID)
     return Recording(bytes(audio), media_type)
@@ -52,11 +57,18 @@ class Transcription(BaseModel):
 
 @router.post("/speaking/transcribe")
 def transcribe(
-    body: Annotated[Recording, Depends(recording)], user: UserId, db: Database, settings: AppSettings, scribe: Scribe
+    body: Annotated[Recording, Depends(recording)],
+    user: UserId,
+    db: Database,
+    settings: AppSettings,
+    scribe: Scribe,
+    afterwards: BackgroundTasks,
 ) -> Transcription:
     if scribe is None:
         raise ProviderError
     with reserved(db, settings, user, Feature.SPEAKING_TRANSCRIPTS, 1):
         heard = scribe.transcribe(body.audio, body.media_type)
+    # After the reply, so that the learner does not wait for it.
+    afterwards.add_task(scribe.forget, heard.transcription_id)
     # The database and the model take no NUL character, and the app sends this text back for feedback.
     return Transcription(text=heard.text.replace("\0", "").strip(), uncertain=uncertain(heard.words))
