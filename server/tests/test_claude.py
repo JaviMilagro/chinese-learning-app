@@ -55,9 +55,11 @@ def test_an_error_status_is_a_provider_error_at_once(
     monkeypatch.setattr(time, "sleep", lambda seconds: pytest.fail(f"waited {seconds} s"))
     claude = Claude()
     claude.status = status
-    with pytest.raises(ProviderError):
+    with pytest.raises(ProviderError) as raised:
         ask(claude)
     assert len(claude.sent) == 1
+    # The status error carries the body it came with.
+    assert raised.value.__suppress_context__
     assert "secret detail" not in caplog.text and SAID not in caplog.text
 
 

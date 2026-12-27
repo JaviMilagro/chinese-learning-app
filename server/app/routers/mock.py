@@ -16,16 +16,17 @@ from app.services.mock_forms import ContentDir, pass_score, read_form
 from app.services.mock_scoring import SENTENCE_MAX, Scored, score, section_scores, sentences_of
 from app.services.supabase import Database, Supabase
 from app.settings import AppSettings
+from app.text import Text
 
 router = APIRouter()
 
 
-Text = Annotated[str, Field(max_length=SENTENCE_MAX)]
+Sentence = Annotated[Text, Field(max_length=SENTENCE_MAX)]
 
 
 class MockAnswer(BaseModel):
-    itemId: Annotated[str, Field(max_length=100)]
-    answer: Text | None
+    itemId: Annotated[Text, Field(max_length=100)]
+    answer: Sentence | None
 
 
 class MockRequest(BaseModel):

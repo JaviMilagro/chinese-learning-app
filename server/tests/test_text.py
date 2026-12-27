@@ -1,44 +1,40 @@
-"""app/text.py on a route of its own: what no database or model can take is refused on every route."""
+"""app/text.py: what no database or model can take is refused, in every string a learner can send."""
+
+from typing import Any
 
 import pytest
 from fastapi import FastAPI
-from fastapi.testclient import TestClient
+from fastapi.routing import APIRoute, iter_route_contexts
+from pydantic import TypeAdapter, ValidationError
 
-from app.auth import signed_in
-
-
-@pytest.fixture
-def send(app: FastAPI) -> TestClient:
-    @app.post("/said")
-    def said(body: dict[str, object]) -> None:
-        return None
-
-    app.dependency_overrides[signed_in] = lambda: None
-    return TestClient(app)
+from app.text import Text, storable
 
 
-def post(send: TestClient, body: str) -> int:
-    return send.post("/said", content=body, headers={"content-type": "application/json"}).status_code
+@pytest.mark.parametrize("text", ["a\x00b", "a\ud800b", "a\udfffb"])
+def test_what_is_not_text_is_refused(text: str) -> None:
+    with pytest.raises(ValidationError):
+        TypeAdapter(Text).validate_python(text)
 
 
-@pytest.mark.parametrize(
-    "body",
-    [
-        r'{"text": "a\ud800b"}',
-        r'{"text": "a\udfffb"}',
-        r'{"text": "a\u0000b"}',
-        r'{"turns": [{"zh": "\ud800"}]}',
-        r'{"\ud800": 1}',
-    ],
-)
-def test_what_is_not_text_is_refused(send: TestClient, body: str) -> None:
-    assert post(send, body) == 422
+def test_text_goes_through() -> None:
+    assert TypeAdapter(Text).validate_python("好 \U0001f600") == "好 \U0001f600"
 
 
-@pytest.mark.parametrize("body", [r'{"text": "好 \ud83d\ude00"}', '{"n": 1, "none": null}'])
-def test_text_goes_through(send: TestClient, body: str) -> None:
-    assert post(send, body) == 200
+def plain(schema: Any) -> bool:
+    """Whether a model's schema holds a str that is neither Text nor held to a pattern."""
+    if isinstance(schema, dict):
+        if schema.get("type") == "function-after" and schema["function"]["function"] is storable:
+            return False
+        if schema.get("type") == "str" and "pattern" not in schema:
+            return True
+        schema = list(schema.values())
+    return isinstance(schema, list) and any(map(plain, schema))
 
 
-def test_a_body_that_is_not_json_is_the_routes_to_refuse(send: TestClient) -> None:
-    assert post(send, "not json") == 422
+def test_no_request_holds_a_plain_str(app: FastAPI) -> None:
+    routes = [context.original_route for context in iter_route_contexts(app.routes)]
+    bodies = [route.body_field for route in routes if isinstance(route, APIRoute) and route.body_field]
+    assert bodies
+    for body in bodies:
+        model: Any = body.field_info.annotation
+        assert not plain(model.__pydantic_core_schema__), model.__name__
