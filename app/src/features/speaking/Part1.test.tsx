@@ -183,15 +183,16 @@ test("at the day's limit the part ends, with what was answered", async () => {
   await say();
   // Europe/Madrid, as the tests run.
   expect(alerted()).toBe(
-    "Today's limit for recordings is used up. It opens again at 01:00.",
+    "Today's limit for recordings is used up. It opens again at 01:00. The practice ends here.",
   );
   expect(screen.queryByRole("button", { name: /again|Skip/ })).toBeNull();
-  await secondTap("Finish part 1");
+  await secondTap("Finish practice");
   expect(done).not.toHaveBeenCalled();
-  await tap("Finish part 1");
-  expect(done).toHaveBeenCalledExactlyOnceWith([
-    { itemId: "set/S1/1", text: "你好", uncertain: [] },
-  ]);
+  await tap("Finish practice");
+  expect(done).toHaveBeenCalledExactlyOnceWith(
+    [{ itemId: "set/S1/1", text: "你好", uncertain: [] }],
+    true,
+  );
 });
 
 test("a recording that fills up says so, and is kept", async () => {
@@ -326,6 +327,17 @@ test("a sentence stopped by leaving says so before any other hears it", async ()
   media.interrupt();
   await wait(0);
   expect(alerted()).toBe("You left while the sentence was playing.");
+});
+
+test("skipping a sentence that was stopped leaves no message behind", async () => {
+  open();
+  await tap("Play sentence");
+  media.reach(2);
+  media.interrupt();
+  await wait(0);
+  await tap("Skip this sentence");
+  expect(at(2)).toBe(true);
+  expect(says("The sentence was cut off.")).toBe(false);
 });
 
 test("a permission given after the app was left records nothing", async () => {

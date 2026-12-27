@@ -39,7 +39,7 @@ export function Part1({
   items: readonly RepeatItem[];
   send: Send;
   // The answers given, one for each sentence that was not skipped.
-  onDone: (answers: Answer[]) => void;
+  onDone: (answers: Answer[], capped?: boolean) => void;
   onBack: () => void;
 }) {
   const [stopped, setStopped] = useState<keyof typeof STOPPED | null>(null);
