@@ -371,3 +371,79 @@ Every word card and example sentence of the full Vocabulary catalogue (`docs/voc
 - **Clips:** `vw_*` the words (916), `vsay_*` the 18 phrases recorded for a card's `say` text (polyphonic characters and neutral-tone particles), `vs_*` the example sentences (957, including the HSK 2 过去 card added in review).
 - **How they were made:** each batch was one generation of up to 60 words or 30 sentences, one per line. `scripts/audio_cut.py` splits it at real silences, grouping the speech bursts into exactly one clip per line by fitting each clip's length to its character count, and flags any line whose length looks wrong. Flagged lines were recorded again. Every clip is levelled to −20 dB speech RMS with peaks under −1 dBFS, like rounds 1–10.
 - **Accounts:** the first ElevenLabs account ran out at the vs02 batch (10,000-credit quota); the remaining sentence batches were recorded on a second account with the same voice.
+
+## HSK 1 mock exam papers (2026-12-27)
+
+The listening section of the HSK 1 mock papers: 54 recordings from the three scripts and the four part instructions, 582 characters, in `exams/`. A file is named after its clip with `/` written as `_`. ElevenLabs `eleven_v4`, default voice settings: **Yun** reads 女, **Zen** 男, **Nostos** 问 and the instructions. A two-voice recording is one clip, each line levelled on its own, with 0.7 s of silence between the lines. None of them is on the design canvas, so there is no canvas column.
+
+**Credits.** The plan's used characters went from 16,721 (01:11 UTC) to 17,297 (01:24 UTC): 576, every take included (159 takes for 70 spoken lines: two each, four or five for the doubtful ones). That makes 737 of the 60,000 allowed for all recordings.
+
+**How they were made.** `python3 scripts/audio_record.py plan LIST TAKES` lists the lines that still need a take, and `build LIST TAKES` has the two models of the check hear every take, joins the first best one of each line and prints the table rows. The same two commands serve a longer list.
+
+**Listen to these first.** Both models hear every take kept as its text (男： and 女： are not said), and tones were looked at in the pitch. These are still doubtful:
+
+- `exams/hsk1-full-2_L1_s2.mp4`, 三本书: 书 falls in all five takes instead of staying high, so it may sound like shù. The take with the flattest end is kept.
+- Zen's second tone after a fourth tone is flat or weak: 是谁 in `exams/hsk1-full-1_L2_s2.mp4`, 人 and 谁 in `exams/hsk1-full-2_L2_s4.mp4`, 什 in `exams/hsk1-full-2_L2_s2.mp4`.
+- `exams/hsk1-full-2_L1_s5.mp4`, 一杯牛奶: 牛 stays high more than it rises.
+- `exams/hsk1-full-2_L2_s5.mp4`, 王老师: 师 is said low, as in quick speech, in all four takes.
+
+| File | Voice | Text | Played by |
+|---|---|---|---|
+| `exams/hsk1-full-1_L1_s2.mp4` | Yun | 一只小狗。 | HSK mock papers |
+| `exams/hsk1-full-1_L1_s3.mp4` | Yun | 打电话。 | HSK mock papers |
+| `exams/hsk1-full-1_L1_s4.mp4` | Yun | 今天很热。 | HSK mock papers |
+| `exams/hsk1-full-1_L1_s5.mp4` | Yun | 一个鸡蛋。 | HSK mock papers |
+| `exams/hsk1-full-1_L2_s1.mp4` | Yun | 你几点睡觉？ | HSK mock papers |
+| `exams/hsk1-full-1_L2_s2.mp4` | Zen | 他是谁？ | HSK mock papers |
+| `exams/hsk1-full-1_L2_s3.mp4` | Yun | 这本书多少钱？ | HSK mock papers |
+| `exams/hsk1-full-1_L2_s4.mp4` | Zen | 你怎么去学校？ | HSK mock papers |
+| `exams/hsk1-full-1_L2_s5.mp4` | Yun | 你爸爸在哪儿工作？ | HSK mock papers |
+| `exams/hsk1-full-1_L3_1.mp4` | Yun + Zen | 女：这件衣服怎么样？男：很漂亮，买吧。 | HSK mock papers |
+| `exams/hsk1-full-1_L3_2.mp4` | Yun + Zen | 女：你吃什么？男：我吃面条儿。 | HSK mock papers |
+| `exams/hsk1-full-1_L3_3.mp4` | Yun + Zen | 女：爸爸呢？男：他在看电视。 | HSK mock papers |
+| `exams/hsk1-full-1_L3_4.mp4` | Zen + Yun | 男：喂，你在哪儿呢？女：我在出租车上。 | HSK mock papers |
+| `exams/hsk1-full-1_L3_5.mp4` | Zen + Yun | 男：你怎么了？女：我病了，想去医院。 | HSK mock papers |
+| `exams/hsk1-full-1_L4_s2.mp4` | Zen | 我爸爸是老师，我妈妈是医生。 | HSK mock papers |
+| `exams/hsk1-full-1_L4_2.mp4` | Nostos | 问：他妈妈做什么工作？ | HSK mock papers |
+| `exams/hsk1-full-1_L4_s3.mp4` | Yun | 昨天很热，今天有点儿冷。 | HSK mock papers |
+| `exams/hsk1-full-1_L4_3.mp4` | Nostos | 问：今天天气怎么样？ | HSK mock papers |
+| `exams/hsk1-full-1_L4_s4.mp4` | Yun | 我们学校前边的那个超市，东西很便宜。 | HSK mock papers |
+| `exams/hsk1-full-1_L4_4.mp4` | Nostos | 问：超市的东西怎么样？ | HSK mock papers |
+| `exams/hsk1-full-1_L4_s5.mp4` | Zen | 我中午不回家吃饭，在学校吃。 | HSK mock papers |
+| `exams/hsk1-full-1_L4_5.mp4` | Nostos | 问：他中午在哪儿吃饭？ | HSK mock papers |
+| `exams/hsk1-full-2_L1_s1.mp4` | Yun | 下雪了。 | HSK mock papers |
+| `exams/hsk1-full-2_L1_s2.mp4` | Yun | 三本书。 | HSK mock papers |
+| `exams/hsk1-full-2_L1_s3.mp4` | Yun | 开车。 | HSK mock papers |
+| `exams/hsk1-full-2_L1_s4.mp4` | Yun | 他在睡觉。 | HSK mock papers |
+| `exams/hsk1-full-2_L1_s5.mp4` | Yun | 一杯牛奶。 | HSK mock papers |
+| `exams/hsk1-full-2_L2_s1.mp4` | Yun | 你今年多大？ | HSK mock papers |
+| `exams/hsk1-full-2_L2_s2.mp4` | Zen | 你想喝什么？ | HSK mock papers |
+| `exams/hsk1-full-2_L2_s3.mp4` | Yun | 你什么时候去中国？ | HSK mock papers |
+| `exams/hsk1-full-2_L2_s4.mp4` | Zen | 房间里的那个人是谁？ | HSK mock papers |
+| `exams/hsk1-full-2_L2_s5.mp4` | Yun | 你认识王老师吗？ | HSK mock papers |
+| `exams/hsk1-full-2_L3_1.mp4` | Yun + Zen | 女：这个字你会读吗？男：我看看。 | HSK mock papers |
+| `exams/hsk1-full-2_L3_2.mp4` | Zen + Yun | 男：这是你儿子吗？女：是，他今年三岁了。 | HSK mock papers |
+| `exams/hsk1-full-2_L3_3.mp4` | Zen + Yun | 男：雨太大了，坐出租车回家吧。女：好的。 | HSK mock papers |
+| `exams/hsk1-full-2_L3_4.mp4` | Zen + Yun | 男：你去哪儿？女：我去商店买面包。 | HSK mock papers |
+| `exams/hsk1-full-2_L3_5.mp4` | Yun + Zen | 女：你喜欢唱歌吗？男：很喜欢。 | HSK mock papers |
+| `exams/hsk1-full-2_L4_s1.mp4` | Zen | 我家有五口人：爸爸、妈妈、两个哥哥和我。 | HSK mock papers |
+| `exams/hsk1-full-2_L4_1.mp4` | Nostos | 问：他有几个哥哥？ | HSK mock papers |
+| `exams/hsk1-full-2_L4_s2.mp4` | Yun | 弟弟今天生病了，没去上课。 | HSK mock papers |
+| `exams/hsk1-full-2_L4_2.mp4` | Nostos | 问：弟弟今天怎么了？ | HSK mock papers |
+| `exams/hsk1-full-2_L4_s3.mp4` | Zen | 现在九点，我们九点半见，去看十点的电影。 | HSK mock papers |
+| `exams/hsk1-full-2_L4_3.mp4` | Nostos | 问：他们几点见？ | HSK mock papers |
+| `exams/hsk1-full-2_L4_s4.mp4` | Yun | 这个杯子不是我的，是我朋友的。 | HSK mock papers |
+| `exams/hsk1-full-2_L4_4.mp4` | Nostos | 问：这个杯子是谁的？ | HSK mock papers |
+| `exams/hsk1-full-2_L4_s5.mp4` | Zen | 我明天坐飞机去中国看朋友。 | HSK mock papers |
+| `exams/hsk1-full-2_L4_5.mp4` | Nostos | 问：他怎么去中国？ | HSK mock papers |
+| `exams/hsk1-mini-1_L1_s1.mp4` | Yun | 下雨了。 | HSK mock papers |
+| `exams/hsk1-mini-1_L1_s2.mp4` | Yun | 两个苹果。 | HSK mock papers |
+| `exams/hsk1-mini-1_L2_s1.mp4` | Yun | 你喜欢吃什么水果？ | HSK mock papers |
+| `exams/hsk1-mini-1_L3_1.mp4` | Zen + Yun | 男：你的狗呢？女：它在椅子上睡觉呢。 | HSK mock papers |
+| `exams/hsk1-mini-1_L3_2.mp4` | Yun + Zen | 女：你在做什么？男：我在做饭。 | HSK mock papers |
+| `exams/hsk1-mini-1_L4_s1.mp4` | Yun | 我们星期天去饭店吃饭。 | HSK mock papers |
+| `exams/hsk1-mini-1_L4_1.mp4` | Nostos | 问：他们星期天做什么？ | HSK mock papers |
+| `exams/instructions_L1.mp4` | Nostos | 第一部分，每题听两次。 | HSK mock papers |
+| `exams/instructions_L2.mp4` | Nostos | 第二部分，每题听两次。 | HSK mock papers |
+| `exams/instructions_L3.mp4` | Nostos | 第三部分，每题听两次。 | HSK mock papers |
+| `exams/instructions_L4.mp4` | Nostos | 第四部分，每题听两次。 | HSK mock papers |
