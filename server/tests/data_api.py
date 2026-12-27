@@ -36,6 +36,20 @@ def answer(address: str, request: httpx2.Request, role: str, claims: dict[str, A
             sql.SQL(" and ").join(wanted) if wanted else sql.SQL("true"),
             limit,
         )
+    elif request.method == "PATCH":
+        sets = sql.SQL(",").join(sql.SQL("{} = %s").format(sql.Identifier(key)) for key in body)
+        wanted, filters = [], []
+        for column, value in request.url.params.items():
+            if value == "is.null":
+                wanted.append(sql.SQL("{} is null").format(sql.Identifier(column)))
+            else:
+                wanted.append(sql.SQL("{}::text = %s").format(sql.Identifier(column)))
+                filters.append(value.removeprefix("eq."))
+        query = sql.SQL("update {} as r set {} where {} returning to_jsonb(r)").format(
+            sql.Identifier("public", name), sets, sql.SQL(" and ").join(wanted)
+        )
+        # A list or an object is for a jsonb column.
+        values = [Jsonb(value) if isinstance(value, dict | list) else value for value in values] + filters
     else:
         # As PostgREST does it: the columns named are written, the rest take their defaults.
         given = body if isinstance(body, list) else [body]
@@ -44,9 +58,16 @@ def answer(address: str, request: httpx2.Request, role: str, claims: dict[str, A
         query = sql.SQL("insert into {0} ({1}) select {1} from jsonb_populate_recordset(null::{0}, %s)").format(
             table, named
         )
-        if "resolution=ignore-duplicates" in request.headers.get("prefer", ""):
+        prefer = request.headers.get("prefer", "")
+        if "resolution=" in prefer:
             taken = request.url.params["on_conflict"].split(",")
-            query += sql.SQL(" on conflict ({}) do nothing").format(sql.SQL(",").join(map(sql.Identifier, taken)))
+            target = sql.SQL(",").join(map(sql.Identifier, taken))
+            query += sql.SQL(" on conflict ({}) do ").format(target)
+            if "resolution=merge-duplicates" in prefer:
+                new = [sql.SQL("{0} = excluded.{0}").format(sql.Identifier(c)) for c in given[0] if c not in taken]
+                query += sql.SQL("update set {}").format(sql.SQL(",").join(new))
+            else:
+                query += sql.SQL("nothing")
         values = [Jsonb(given)]
     try:
         with psycopg.connect(address) as db:
