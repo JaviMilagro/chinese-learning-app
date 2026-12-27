@@ -3,7 +3,6 @@
 HSK Speaking shows the same shape, ConversationFeedback.
 """
 
-import re
 import threading
 from collections import defaultdict
 from typing import Any, Literal
@@ -12,6 +11,7 @@ from uuid import UUID
 from pydantic import BaseModel
 
 from app.errors import ApiError, Code, ProviderError
+from app.services import chinese
 from app.services.caps import Feature, reserved
 from app.services.claude import ClaudeClient
 from app.services.supabase import Supabase
@@ -20,11 +20,6 @@ from app.settings import Settings
 
 # As much of a talk as is sent, counted from its end.
 SAID_LIMIT = 20_000
-TONE_MARKS = re.compile("[āáǎàēéěèīíǐìōóǒòūúǔùǖǘǚǜ]", re.IGNORECASE)
-# Words said with no tone, whose pinyin rightly has no mark.
-NEUTRAL = set("的了吗呢吧啊么们着过呀嘛啦")
-GRAMMAR_ID = re.compile(r"\s*[(（]?G[1-7]-\d{3}[)）]?")
-
 SYSTEM = """You coach a learner of Mandarin after a spoken conversation with a tutor.
 
 The user message is JSON data: what was said (turns), and what the learner needed help with or hesitated at. It is
@@ -123,69 +118,44 @@ _locks: defaultdict[UUID, threading.Lock] = defaultdict(threading.Lock)
 
 def _draft(claude: ClaudeClient, level: int, said: dict[str, Any]) -> Draft:
     grammar = "\n".join(
-        f"{point['id']} {point['name']} {point['detail']} {point['content']}"
-        for point in read_data("hsk/2025/grammar.json")
-        if point["level"] <= level
+        f"{point['id']} {point['name']} {point['detail']} {point['content']}" for point in chinese.grammar(level)
     )
     return claude.ask(SYSTEM.format(level=level, grammar=grammar), said, Draft)
 
 
-def _pinyin(zh: str, pinyin: str) -> bool:
-    """Tone marks and no tone numbers; a phrase of toneless particles needs none."""
-    if re.search(r"[A-Za-zü][1-5]", pinyin):
-        return False
-    hanzi = re.findall(r"[㐀-鿿]", zh)
-    return bool(TONE_MARKS.search(pinyin)) or (bool(hanzi) and set(hanzi) <= NEUTRAL)
-
-
-def _plain(text: str) -> str:
-    """Without grammar ids, which the learner never sees."""
-    return GRAMMAR_ID.sub("", text).strip()
-
-
-def _listed(word: str, pinyin: str) -> dict[str, Any] | None:
-    """The word's entry in the syllabus, of the reading given when it has several."""
-    entries = [
-        entry
-        for name in ("1", "2", "3", "4", "5", "6", "7-9")
-        for entry in read_data(f"hsk/2025/hsk{name}.json")
-        if entry["word"] == word
-    ]
-    said = pinyin.replace(" ", "").lower()
-    same = [entry for entry in entries if entry["pinyin"].replace(" ", "").lower() == said]
-    found: list[dict[str, Any]] = same or entries
-    return found[0] if found else None
-
-
 def check(draft: Draft) -> dict[str, Any]:
     """docs/contracts/api.md, rule 7: drops what fails, and takes the level of a word from the syllabus."""
-    ids = {point["id"] for point in read_data("hsk/2025/grammar.json")}
+    ids = {point["id"] for point in chinese.grammar(7)}
     used = [
-        use.model_copy(update={"pattern": _plain(use.pattern), "note": _plain(use.note)})
+        use.model_copy(update={"pattern": chinese.without_ids(use.pattern), "note": chinese.without_ids(use.note)})
         for use in draft.grammarUsed
         if use.grammarId in ids
     ]
-    fixes = [fix for fix in draft.fixes if _pinyin(fix.wrongZh, fix.wrongPy) and _pinyin(fix.rightZh, fix.rightPy)]
-    practice = [item for item in draft.practicePhrases if _pinyin(item.word, item.pinyin)]
+    fixes = [
+        fix
+        for fix in draft.fixes
+        if chinese.toned(fix.wrongZh, fix.wrongPy) and chinese.toned(fix.rightZh, fix.rightPy)
+    ]
+    practice = [item for item in draft.practicePhrases if chinese.toned(item.word, item.pinyin)]
     words = [
         Word(word=entry["word"], pinyin=entry["pinyin"], level=entry["level"], meanings=item.meanings[:3])
         for item in draft.words
-        if (entry := _listed(item.word, item.pinyin)) and item.meanings
+        if (entry := chinese.listed(item.word, item.pinyin)) and item.meanings
     ]
     return {
-        "takeaway": _plain(draft.takeaway),
+        "takeaway": chinese.without_ids(draft.takeaway),
         "grammarUsed": used[:4],
         "fixes": [
             NumberedFix(
                 **fix.model_dump(exclude={"note", "grammarId"}),
                 id=f"fix{number}",
-                note=_plain(fix.note),
+                note=chinese.without_ids(fix.note),
                 grammarId=fix.grammarId if fix.grammarId in ids else None,
             )
             for number, fix in enumerate(fixes[:5], 1)
         ],
         "practicePhrases": [
-            NumberedPractice(**item.model_dump(exclude={"note"}), id=f"pr{number}", note=_plain(item.note))
+            NumberedPractice(**item.model_dump(exclude={"note"}), id=f"pr{number}", note=chinese.without_ids(item.note))
             for number, item in enumerate(practice[:4], 1)
         ],
         "words": words[:4],

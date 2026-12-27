@@ -15,6 +15,7 @@ from fastapi import FastAPI
 from fastapi.testclient import TestClient
 
 from app.services import feedback as coaching
+from app.services.claude import ClaudeClient
 from tests.claude import Claude
 from tests.test_caps import learner, today, usage
 from tests.test_talk import DRAFT, SAID, Voice, code, finish, install, start, turns
@@ -142,6 +143,7 @@ def test_what_fails_a_check_is_left_out(api: TestClient, voice: Voice, claude: C
     particle = fix("吗", "ma", "呢", "ne", None)
     numbered = fix("很好", "hen3 hao3", "很好", "hěn hǎo", None)
     bare = fix("很好", "hěn hǎo", "很好", "hen hao", None)
+    mixed = fix("很好", "hěn hao3", "很好", "hěn hǎo", None)
     phrase = {"word": "饭馆", "pinyin": "fànguǎn", "reasonTag": "used_help", "note": "Looked up (G1-001)."}
     word = {"word": "辣", "pinyin": "la", "meanings": ["spicy", "hot", "peppery", "burning"]}
     claude.reply = json.dumps(
@@ -151,7 +153,7 @@ def test_what_fails_a_check_is_left_out(api: TestClient, voice: Voice, claude: C
                 {"grammarId": "G3-082", "pattern": "先……再…… G3-082", "note": "我们先看菜单。"},
                 {"grammarId": "G9-999", "pattern": "跟……", "note": "x"},
             ],
-            "fixes": [numbered, bare, good, unknown, particle],
+            "fixes": [numbered, bare, mixed, good, unknown, particle],
             "practicePhrases": [phrase, phrase | {"pinyin": "fanguan"}],
             "words": [
                 word,
@@ -278,6 +280,11 @@ def test_without_the_model_key_the_talk_is_settled_and_asked_again(
     voice.held["conv_1"] = ("done", 30)
     assert code(finish(api, session)) == (503, "provider_unavailable")
     assert voice.deleted == ["conv_1"] and spent(address, user) == 0
+    # Feedback already made is read back without the model.
+    app.state.claude = ClaudeClient("an-key", httpx2.MockTransport(Claude(json.dumps(DRAFT)).handle))
+    made = finish(api, session).json()
+    app.state.claude = None
+    assert finish(api, session).json() == made and made["feedback"]
     # A talk too short needs no model.
     assert finish(api, talk(api), spoken=0).json() == {"feedback": None, "reason": "too_short"}
 

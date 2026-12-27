@@ -24,14 +24,18 @@ class Claude:
         self.sent.append(json.loads(request.content))
         if self.status != 200:
             error = {"type": "error", "error": {"type": "api_error", "message": "secret detail"}}
-            return httpx2.Response(self.status, json=error, headers={"retry-after": "0"})
+            return httpx2.Response(self.status, json=error, headers={"retry-after": "3600"})
         message = Message.model_validate(
             {
                 "id": "msg_1",
                 "type": "message",
                 "role": "assistant",
                 "model": "claude-opus-5-6",
-                "content": [{"type": "text", "text": self.reply}],
+                # Thinking is always on for this model, so a reply starts with it.
+                "content": [
+                    {"type": "thinking", "thinking": "", "signature": "sig"},
+                    {"type": "text", "text": self.reply},
+                ],
                 "stop_reason": self.stop_reason,
                 "usage": {"input_tokens": 1, "output_tokens": 1},
             }

@@ -94,7 +94,7 @@ def finish_talk(
     turns = [turn.model_dump() for turn in body.turns]
     row = talk.finish(db, voice, user, id, body.conversationId, turns)
     after.add_task(talk.delete_left_over, db, voice, user, id)
-    if sum(turn["speaker"] == "user" for turn in row["turns"]) < 0:
+    if sum(turn["speaker"] == "user" for turn in row["turns"]) < 2:
         return TalkFinished(reason="too_short")
     made = coaching.of_talk(db, settings, claude, user, row, body.signals.model_dump())
     return TalkFinished(feedback=made, reason=None if made else "cap_reached")

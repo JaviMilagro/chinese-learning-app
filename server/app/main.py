@@ -8,12 +8,15 @@ from app.services.claude import ClaudeClient
 from app.services.elevenlabs import ElevenLabs
 from app.services.supabase import Supabase
 from app.settings import Settings
+from app.text import storable_body
 
 
 def create_app(settings: Settings | None = None) -> FastAPI:
     settings = settings or Settings()
     # The OpenAPI schema is read with app.openapi() when the client is generated, not served.
-    app = FastAPI(openapi_url=None, dependencies=[Depends(signed_in)], responses=errors.RESPONSES)
+    app = FastAPI(
+        openapi_url=None, dependencies=[Depends(signed_in), Depends(storable_body)], responses=errors.RESPONSES
+    )
     app.state.settings = settings
     app.state.supabase = Supabase(settings.supabase_url, settings.supabase_secret_key.get_secret_value())
     app.state.verifier = TokenVerifier(settings.supabase_url)
