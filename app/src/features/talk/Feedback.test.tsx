@@ -40,6 +40,7 @@ async function open(ask: () => Promise<Finished>) {
         element: (
           <Feedback
             about="小雅 · HSK 3"
+            lost={false}
             ask={ask}
             onAgain={again}
             onLeave={leave}
