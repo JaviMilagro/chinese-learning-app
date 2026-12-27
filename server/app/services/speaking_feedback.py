@@ -4,26 +4,29 @@ checks the reply. Nothing is stored or logged.
 The blocks, their checks and the care for the learner's name are those of the feedback on a talk (feedback.py).
 """
 
-from typing import Any, Literal
+from typing import Annotated, Any, Literal
 from uuid import UUID
 
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 
 from app.errors import ApiError, Code, ProviderError
 from app.services import chinese
 from app.services import feedback as coaching
 from app.services.caps import Feature, reserved
 from app.services.claude import ClaudeClient
+from app.services.content import read_data
 from app.services.levels import require_level
+from app.services.profiles import display_name
 from app.services.supabase import Supabase
-from app.services.talk import read_data
 from app.settings import Settings
+from app.text import Text
 
 Part = Literal[1, 2, 3]
 PARTS: dict[Part, str] = {1: "repeat", 2: "pictures", 3: "questions"}
 State = Literal["done", "partly", "not_yet"]
 NOTHING_IN_PART = "You said nothing in this part."
 NOTHING_AT_ALL = "You said nothing in this practice, so there is nothing to coach yet."
+LEFT_OUT = "Some items were left out."
 SYSTEM = (
     """You coach a learner of Mandarin after a spoken practice in three parts.
 
@@ -37,10 +40,13 @@ speech-to-text: never judge tones or pronunciation, give no score, mark or grade
 likely transcription error. The words listed as unsure may have been misheard.
 
 Besides what is asked below, say how each part went as part1, part2 and part3: done (they did what was asked), partly,
-or not_yet, each with one short sentence on why. In part 1, compare the answer with the sentence given.
+or not_yet, each with one short sentence on why. Praise only what was answered.
+In part 1, compare the answer with the sentence given: a structure of that sentence that is changed or missing is the
+first fix. In part 2, true details of the picture that its description does not name are right. A pattern listed in
+grammarUsed is not also a fix.
 
 """
-    + coaching.COACHING
+    + coaching.coaching_rules("asr_uncertain alone, for turns marked asrLowConfidence", "practice")
 )
 
 
@@ -73,10 +79,14 @@ class SpeakingFeedback(BaseModel):
     partChecks: list[PartCheck]
 
 
-class Answer(BaseModel):
-    itemId: str
-    text: str
-    uncertain: list[str]
+class SpokenAnswer(BaseModel):
+    """What one answer of a practice came to, as POST /speaking/transcribe gave it."""
+
+    itemId: Annotated[Text, Field(max_length=60)]
+    # 90 s of speech are about 450 characters.
+    text: Annotated[Text, Field(max_length=1000)]
+    # An unsure word can be the whole answer.
+    uncertain: Annotated[list[Annotated[Text, Field(max_length=1000)]], Field(max_length=100)] = []
 
 
 def _set(level: int, set_id: str) -> Any:
@@ -91,17 +101,21 @@ def _set(level: int, set_id: str) -> Any:
 
 
 def _asked(part: Part, item: dict[str, Any]) -> dict[str, Any]:
-    return {"speaker": "agent", "part": part, ("picture" if part == 2 else "zh"): item["alt" if part == 2 else "hanzi"]}
+    given = {"picture": item["alt"]} if part == 2 else {"zh": item["hanzi"]}
+    return {"speaker": "agent", "part": part, **given}
 
 
-def _answered(part: Part, answer: Answer) -> dict[str, Any]:
-    return {
-        "speaker": "user",
-        "part": part,
-        "zh": answer.text,
-        "asrLowConfidence": bool(answer.uncertain),
-        "unsure": answer.uncertain,
-    }
+def _answered(part: Part, answer: SpokenAnswer) -> dict[str, Any]:
+    return {"speaker": "user", "part": part, "zh": answer.text, "unsure": answer.uncertain}
+
+
+def _marked(turn: dict[str, Any]) -> dict[str, Any]:
+    """An answer keeps the unsure words that stand in its own text, as it is sent: any other could give away a part of
+    the name that was hidden there."""
+    if turn["speaker"] != "user":
+        return turn
+    unsure = [word for word in turn["unsure"] if coaching.stands(word, turn["zh"])]
+    return {**turn, "asrLowConfidence": bool(unsure), "unsure": unsure}
 
 
 def of_practice(
@@ -111,7 +125,7 @@ def of_practice(
     user: UUID,
     level: int,
     set_id: str,
-    answers: list[Answer],
+    answers: list[SpokenAnswer],
 ) -> SpeakingFeedback:
     require_level(db, user, level)
     practice = _set(level, set_id)
@@ -135,22 +149,24 @@ def of_practice(
         )
     if claude is None:
         raise ProviderError
-    name = db.select("profiles", select="display_name", id=f"eq.{user}")[0]["display_name"]
-    hidden, restored = coaching.disguise(
-        name, [text for answer in said.values() for text in (answer.text, *answer.uncertain)]
-    )
-    # The learner's words alone are searched for the name: the set's are ours.
     turns: list[dict[str, Any]] = []
     for part, items in PARTS.items():
         for item in practice[items]:
             turns.append(_asked(part, item))
             if answer := said.get(item["id"]):
-                turns.append(hidden(_answered(part, answer)))
+                turns.append(_answered(part, answer))
+    # The name is hidden in the set's sentences too: an answer is compared with them.
+    hidden, restored = coaching.disguise(
+        display_name(db, user), [turn["zh"] if "zh" in turn else turn["picture"] for turn in turns]
+    )
+    turns = [_marked(turn) for turn in hidden(turns)]
     with reserved(db, settings, user, Feature.SPEAKING_FEEDBACK, 1):
         draft = coaching.drafted(claude, SYSTEM, level, {"turns": turns}, Draft)
-    heard = [turn["zh"] for turn in turns if turn["speaker"] == "user"]
+    # Nothing here tells of English help or of pauses, and a word was misheard only if one was sent as unsure.
+    misheard = any(turn.get("unsure") for turn in turns)
+    again = [one for one in draft.practicePhrases if misheard and one.reasonTag == "asr_uncertain"]
     checks = [_check(part, getattr(draft, f"part{part}"), *counts[part]) for part in counts]
-    blocks = coaching.check(draft, heard)
+    blocks = coaching.check(draft.model_copy(update={"practicePhrases": again}), coaching.learner_turns(turns))
     return SpeakingFeedback(level=level, **restored({**blocks, "partChecks": checks}))
 
 
@@ -158,5 +174,7 @@ def _check(part: Part, told: PartNote, answered: int, asked: int) -> PartCheck:
     """What the model said of a part, held to what was answered in it."""
     if not answered:
         return PartCheck(part=part, state="not_yet", note=NOTHING_IN_PART)
-    state: State = "partly" if told.state == "done" and answered < asked else told.state
-    return PartCheck(part=part, state=state, note=coaching.shown(told.note))
+    # The model's note was written for a part done.
+    if told.state == "done" and answered < asked:
+        return PartCheck(part=part, state="partly", note=LEFT_OUT)
+    return PartCheck(part=part, state=told.state, note=coaching.shown(told.note))

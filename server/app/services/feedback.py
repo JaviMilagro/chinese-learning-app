@@ -18,6 +18,8 @@ from app.errors import ApiError, Code, ProviderError
 from app.services import chinese
 from app.services.caps import Feature, reserved
 from app.services.claude import ClaudeClient
+from app.services.content import read_data
+from app.services.profiles import display_name
 from app.services.replies import (
     GRAMMAR_LIST,
     ID_RULE,
@@ -30,7 +32,7 @@ from app.services.replies import (
     without_nul,
 )
 from app.services.supabase import Supabase
-from app.services.talk import TABLE, read_data
+from app.services.talk import TABLE
 from app.settings import Settings
 
 # As much of a talk as is sent, counted from its end.
@@ -67,7 +69,7 @@ The learner's turns are speech-to-text: never judge tones, and do not correct wh
 
 """
 )
-COACHING = (
+_COACHING = (
     """\
 The learner studies {label}. {rule} Keep the Chinese you suggest to words and patterns of about that level. Each note
 and the takeaway are one short sentence.
@@ -80,13 +82,22 @@ In the takeaway, a pattern or a note, follow Chinese with its pinyin in brackets
 - fixes: up to 5 real mistakes of the learner's, each with what they said, the natural form, and one short explanation.
   wrongZh is copied word for word from one turn of the learner's.
   grammarId is the id from the list that it concerns, or null.
-- practicePhrases: up to 4 words or phrases to say again: asr_uncertain for turns marked asrLowConfidence, used_help
-  and hesitated for what those lists name. Leave it empty rather than invent.
-- words: up to 4 useful Chinese words from the conversation for the learner to save, with short English meanings.
+- practicePhrases: up to 4 words or phrases to say again: <phrases>. Leave it empty rather than invent.
+- words: up to 4 useful Chinese words from the <met> for the learner to save, with short English meanings.
 """
     + f"{ID_RULE}.\n\n{GRAMMAR_LIST}"
 )
-SYSTEM = INTRO + COACHING
+
+
+def coaching_rules(phrases: str, met: str) -> str:
+    """The end of a coaching prompt: which words to say again, and where the words to save were met."""
+    return _COACHING.replace("<phrases>", phrases).replace("<met>", met)
+
+
+SYSTEM = INTRO + coaching_rules(
+    "asr_uncertain for turns marked asrLowConfidence, used_help\n  and hesitated for what those lists name",
+    "conversation",
+)
 
 
 class GrammarUse(BaseModel):
@@ -162,7 +173,7 @@ _failures: defaultdict[UUID, int] = defaultdict(int)
 def drafted[Shape: Draft](
     claude: ClaudeClient, system: str, level: int, said: dict[str, Any], shape: type[Shape]
 ) -> Shape:
-    """The model's reply to a coaching prompt: `system` ends in COACHING."""
+    """The model's reply to a coaching prompt: `system` ends in coaching_rules()."""
     label = "HSK 7–9" if level == 7 else f"HSK {level}"
     system = system.format(label=label, rule=LEVEL_RULES[level], level=level, grammar=grammar_lines(level))
     reply = claude.ask(system, said, shape)
@@ -269,6 +280,15 @@ def disguise(name: str, said: list[str]) -> tuple[Callable[[Any], Any], Callable
 def _bare(text: str) -> str:
     """Without spaces and punctuation."""
     return "".join(filter(str.isalnum, text))
+
+
+def stands(word: str, text: str) -> bool:
+    """Whether `word` stands in `text`, spaces and punctuation aside, and cuts no stand-in."""
+
+    def marked(value: str) -> str:
+        return "".join(c for c in STAND_IN.sub("\0", value) if c.isalnum() or c == "\0")
+
+    return bool(_bare(word)) and _bare(word) in _bare(text) and marked(word) in marked(text)
 
 
 def learner_turns(turns: list[dict[str, Any]]) -> list[str]:
@@ -392,7 +412,7 @@ def _make(
 ) -> ConversationFeedback | None:
     session = UUID(row["id"])
     turns = row["turns"]
-    name = db.select("profiles", select="display_name", id=f"eq.{user}")[0]["display_name"]
+    name = display_name(db, user)
     hidden, restored = disguise(
         name, [turn["zh"] for turn in turns] + [one for said in signals.values() for one in said]
     )
