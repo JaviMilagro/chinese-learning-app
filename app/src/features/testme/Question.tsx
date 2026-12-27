@@ -3,7 +3,7 @@
 import { Fragment, useEffect, useRef, useState } from "react";
 import { useRouting } from "../../data/missed";
 import type { MockStimulus, TestItem } from "../../lib/content-types";
-import { audioUrl } from "../../lib/audio";
+import { audioUrl, recordingsOf } from "../../lib/audio";
 import { imageUrl } from "../../lib/media";
 import { pinyinByRecording } from "../../lib/pinyin";
 import { answerTone, toneVariables } from "../../lib/theme";
@@ -163,10 +163,7 @@ export function Question({
   const audio = stimulus?.audio;
   // A quiz question has one recording. A mock's may have the spoken question
   // after it.
-  const heard = [
-    { audio, label: "the recording" },
-    { audio: item.audio, label: "the question" },
-  ].flatMap((one) => (one.audio ? [{ ...one.audio, label: one.label }] : []));
+  const heard = recordingsOf(audio, item.audio);
   const passage = stimulus?.passage;
   const { prompt, showPinyin, type } = item;
   const pinyin = showPinyin === "all" || answered;

@@ -8,6 +8,7 @@ import type {
   MockStimulus,
   TestItem,
 } from "../../lib/content-types";
+import { bankSays } from "../../lib/headword";
 import { loadForm } from "../../lib/mocks";
 import { useLoaded, type Loaded } from "../../ui/WhenRead";
 
@@ -16,17 +17,15 @@ type Option = TestItem["options"][number];
 // What a matching question chooses from: the letters of its bank.
 const optionsOf = (stimulus: MockStimulus | undefined): Option[] =>
   (stimulus?.bank ?? []).map((entry) => {
-    const tokens = entry.tokensWithPinyin ?? [];
-    const said = tokens.flatMap((token) => token.pinyin ?? []).join(" ");
+    const { word, pinyin, image, alt } = bankSays(entry);
     return {
       // A bank runs to F, past the letters of a question's own options.
       key: entry.letter as Option["key"],
-      word: entry.word ?? tokens.map((token) => token.hanzi).join(""),
-      pinyin: said || null,
+      // A picture has no word, so that what it shows is not read as Chinese.
+      word: image ? null : word,
+      pinyin: pinyin || null,
       meaning: null,
-      ...(entry.image
-        ? { image: entry.image, alt: entry.alt ?? "Picture" }
-        : {}),
+      ...(image ? { image, alt: alt ?? "Picture" } : {}),
     };
   });
 
@@ -59,23 +58,34 @@ function asQuestion(form: MockForm, item: TestItem) {
   return { question, stimulus };
 }
 
+export interface WithMocks {
+  file: QuizFile;
+  // A paper could not be read: its questions are not in the file.
+  failed: boolean;
+}
+
 // The quiz's questions, and those of the named papers whose place is the retest
-// list. A paper the app no longer has adds none.
+// list. A paper the app no longer has adds none, and one that cannot be read
+// takes away only its own.
 async function withMocks(
   quiz: QuizFile,
   formIds: readonly string[],
-): Promise<QuizFile> {
-  const forms = await Promise.all(formIds.map((id) => loadForm(id)));
-  const added = forms.flatMap((form) =>
-    form
+): Promise<WithMocks> {
+  const read = await Promise.allSettled(formIds.map((id) => loadForm(id)));
+  const added = read.flatMap((one) => {
+    const form = one.status === "fulfilled" ? one.value : undefined;
+    return form
       ? form.items
           .filter((item) => item.review.destination === "retest")
           .map((item) => asQuestion(form, item))
-      : [],
-  );
+      : [];
+  });
   return {
-    items: [...quiz.items, ...added.map((one) => one.question)],
-    stimuli: [...quiz.stimuli, ...added.map((one) => one.stimulus)],
+    file: {
+      items: [...quiz.items, ...added.map((one) => one.question)],
+      stimuli: [...quiz.stimuli, ...added.map((one) => one.stimulus)],
+    },
+    failed: read.some((one) => one.status === "rejected"),
   };
 }
 
@@ -94,12 +104,15 @@ const papersOf = (ids: readonly string[]) =>
 export function useWithMocks(
   quiz: QuizFile,
   ids: readonly string[],
-): Loaded<QuizFile> {
+): Loaded<WithMocks> {
   const papers = papersOf(ids);
   const load = useCallback(
-    () => (papers ? withMocks(quiz, papers.split(",")) : Promise.resolve(quiz)),
+    () =>
+      papers
+        ? withMocks(quiz, papers.split(","))
+        : Promise.resolve({ file: quiz, failed: false }),
     [quiz, papers],
   );
   const read = useLoaded(load);
-  return papers ? read : quiz;
+  return papers ? read : { file: quiz, failed: false };
 }

@@ -12,10 +12,12 @@ import {
 import { clearRetest, saveQuizResult, useProfile } from "../../data/functions";
 import { useCardLevels } from "../../data/missed";
 import { prefetchClips } from "../../lib/audio";
+import { prefetchImages } from "../../lib/media";
 import type { QuizFile, TestItem } from "../../lib/content-types";
 import { byId, selectable } from "../../lib/levels";
 import { Loading } from "../../ui/Loading";
 import { ProgressHeader } from "../../ui/ProgressHeader";
+import { Reload } from "../../ui/Reload";
 import { SectionBackground } from "../../ui/SectionBackground";
 import { WhenRead } from "../../ui/WhenRead";
 import { useLeave } from "../../ui/useLeave";
@@ -38,6 +40,7 @@ interface Progress {
 
 function Round({
   level,
+  quiz,
   file,
   questions,
   retest,
@@ -45,6 +48,8 @@ function Round({
   onFinish,
 }: {
   level: number;
+  // The quiz's own questions, and the file those asked are read from.
+  quiz: QuizFile;
   file: QuizFile;
   questions: readonly TestItem[];
   retest: boolean;
@@ -72,6 +77,9 @@ function Round({
         q.audio?.path ?? null,
       ]),
     );
+    void prefetchImages(
+      questions.flatMap((q) => q.options.map((option) => option.image)),
+    );
   }, [file, questions]);
   const keep = (next: Partial<Progress>) => {
     void navigate(
@@ -87,7 +95,7 @@ function Round({
     return (
       <Results
         level={level}
-        quiz={file}
+        quiz={quiz}
         total={questions.length}
         correct={questions.length - missed.length}
         missed={missed}
@@ -154,28 +162,47 @@ function Named({ level, quiz }: { level: number; quiz: QuizFile }) {
   const read = useWithMocks(quiz, named);
   return (
     <WhenRead value={read} failure={QUIZ_FAILED}>
-      {(file) => <Found level={level} file={file} ids={named} />}
+      {({ file, failed }) => (
+        <Found
+          level={level}
+          quiz={quiz}
+          file={file}
+          unread={failed}
+          ids={named}
+        />
+      )}
     </WhenRead>
   );
 }
 
 function Found({
   level,
+  quiz,
   file,
+  unread,
   ids,
 }: {
   level: number;
+  quiz: QuizFile;
   file: QuizFile;
+  // A paper could not be read.
+  unread: boolean;
   ids: readonly string[];
 }) {
   const [params] = useSearchParams();
+  const retest = params.get("retest") === "1";
   const questions = useMemo(() => {
     const found = [...new Set(ids)].map((id) => questionById(file, id));
-    return found.every((item) => item !== undefined) ? found : [];
-  }, [file, ids]);
-  const round = { level, file, questions };
+    const there = found.filter((item) => item !== undefined);
+    // A quiz is all of its questions or none. A retest goes on without those of
+    // a paper that could not be read.
+    return there.length === found.length || (retest && unread) ? there : [];
+  }, [file, ids, retest, unread]);
+  if (retest && unread && questions.length === 0)
+    return <Reload>{QUIZ_FAILED}</Reload>;
+  const round = { level, quiz, file, questions };
   // A retest takes what is answered right off the list, and stores no result.
-  return params.get("retest") === "1" ? (
+  return retest ? (
     <Round {...round} retest onRight={(itemId) => void clearRetest(itemId)} />
   ) : (
     <Round

@@ -2,7 +2,7 @@
 // in words or as a picture (docs/test-me.md §3.2).
 
 import type { MockStimulus, TestItem } from "../../../lib/content-types";
-import { headwordOf } from "../../../lib/headword";
+import { bankSays, headwordOf } from "../../../lib/headword";
 
 export interface Shown {
   word: string;
@@ -26,14 +26,7 @@ function lettered(item: TestItem, bank: Bank, key: string): Shown | undefined {
       alt: option.alt ?? undefined,
     };
   const entry = bank.find((one) => one.letter === key);
-  if (!entry) return undefined;
-  const tokens = entry.tokensWithPinyin ?? [];
-  return {
-    word: entry.word ?? tokens.map((token) => token.hanzi).join(""),
-    pinyin: tokens.flatMap((token) => token.pinyin ?? []).join(" "),
-    image: entry.image,
-    alt: entry.alt,
-  };
+  return entry && bankSays(entry);
 }
 
 export function rightAnswer(item: TestItem, bank: Bank): Shown {

@@ -2,7 +2,7 @@
 // what was asked, what was answered and why.
 
 import type { MockStimulus, TestItem } from "../../../lib/content-types";
-import { audioUrl } from "../../../lib/audio";
+import { audioUrl, recordingsOf } from "../../../lib/audio";
 import { headwordOf, underHeadword } from "../../../lib/headword";
 import { imageUrl } from "../../../lib/media";
 import { pinyinByRecording } from "../../../lib/pinyin";
@@ -55,11 +55,7 @@ function Asked({
   stimulus: MockStimulus | undefined;
 }) {
   const { hanzi, tokensWithPinyin, image, alt, tiles } = item.prompt;
-  // A recording two questions share, then the question of this one.
-  const heard = [
-    { audio: stimulus?.audio, label: "the recording" },
-    { audio: item.audio, label: "the question" },
-  ].flatMap(({ audio, label }) => (audio ? [{ ...audio, label }] : []));
+  const heard = recordingsOf(stimulus?.audio, item.audio);
   const passage = stimulus?.passage;
   const spelt = pinyinByRecording(item.review.transcriptPinyin, heard.length);
   return (

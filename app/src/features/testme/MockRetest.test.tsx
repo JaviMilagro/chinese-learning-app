@@ -11,6 +11,7 @@ import type {
   TestItem,
 } from "../../lib/content-types";
 import * as audioLib from "../../lib/audio";
+import * as media from "../../lib/media";
 import { quizAddress, retestAddress } from "./addresses";
 import { button, click, open, shell } from "./testing";
 
@@ -134,6 +135,7 @@ const form: MockForm = {
     stimulus(BANK, { bank: [{ letter: "A", isSpare: false, word: "请" }] }),
     stimulus(MATCH, {
       bank: [
+        { letter: "E", isSpare: false, image: "mock/e.webp", alt: "A pen." },
         { letter: "F", isSpare: false, image: "mock/f.webp", alt: "A book." },
       ],
     }),
@@ -177,18 +179,33 @@ const form: MockForm = {
   ],
 };
 
-// The app's papers: this one, and none of any other name; or none can be read.
-const offline = vi.hoisted(() => ({ on: false }));
+// Of a second paper, to fail on its own.
+const OTHER = "hsk1-full-2/L1/1";
+const QUIZ_ORDER = "hsk1-qq-order-mother";
+
+// The app's papers: these, and none of any other name. Those in `offline` cannot
+// be read, and `held` keeps every answer back until it is let go.
+const offline = vi.hoisted(() => new Set<string>());
+const held = vi.hoisted(() => ({ wait: Promise.resolve() }));
+const reads = vi.hoisted(() => [] as string[]);
 vi.mock("../../lib/mocks", async (importOriginal) => ({
   ...(await importOriginal<object>()),
-  loadForm: (formId: string) =>
-    offline.on
-      ? Promise.reject(new Error("offline"))
-      : Promise.resolve(formId === form.formId ? form : undefined),
+  loadForm: async (formId: string) => {
+    reads.push(formId);
+    await held.wait;
+    if (offline.has(formId)) throw new Error("offline");
+    if (formId === form.formId) return form;
+    if (formId !== "hsk1-full-2") return undefined;
+    const options = [picture("A", "A fish.")];
+    const items = [item(OTHER, "listen_pic_choice", { options })];
+    return { ...form, formId, items, stimuli: [] };
+  },
 }));
 
 afterEach(() => {
-  offline.on = false;
+  offline.clear();
+  reads.length = 0;
+  held.wait = Promise.resolve();
 });
 
 const retests = () => [...shell.server.retests(shell.me).keys()];
@@ -259,6 +276,7 @@ test("both recordings of a dialogue play, and are spelt after the answer", async
 
 test("a single recording of the question's own plays once", async () => {
   await retest(HEARD);
+  await screen.findByText("Listen, then pick the picture");
   // A picture the paper does not describe is still named.
   expect(screen.getByRole("img", { name: "Picture" })).toBeTruthy();
   expect(await button("Listen: the recording")).toBeTruthy();
@@ -267,8 +285,9 @@ test("a single recording of the question's own plays once", async () => {
   ).toBeNull();
 });
 
-test("a question on a text shows it", async () => {
+test("a question on a text shows it, under Reading", async () => {
   await retest(TEXT);
+  await screen.findByText("HSK 1 · Reading & Vocab");
   await screen.findByText("他是我朋友。");
 });
 
@@ -288,7 +307,7 @@ test("a quiz's results offer the retest of a mock's miss", async () => {
 });
 
 test("papers that cannot be read are not counted, and a retest says so", async () => {
-  offline.on = true;
+  offline.add(form.formId);
   await listed([PICTURE]);
   await screen.findByRole("button", { name: /Start/ });
   expect(screen.queryByRole("link", { name: /Retest missed/ })).toBeNull();
@@ -324,4 +343,73 @@ test("a miss again is named by its picture, and stays listed", async () => {
   ).toBeTruthy();
   expect(await button("Retest missed")).toBeTruthy();
   expect(retests()).toEqual([PICTURE]);
+});
+
+test("what a picture of a bank shows is not said as Chinese", async () => {
+  await retest(MATCH);
+  choose(/A pen\./);
+  await screen.findByText("Because.");
+  const said = screen
+    .getAllByRole("status")
+    .find((one) => one.textContent.includes("The answer is"));
+  expect(said?.textContent).toBe("Not right. The answer is F, A book..");
+  expect(said?.querySelector("[lang]")).toBeNull();
+});
+
+test("an ordinary quiz reads no paper", async () => {
+  await open(1, quizAddress(1, [QUIZ_GAP]));
+  await screen.findByRole("group", { name: "Answer choices" });
+  choose(/本/);
+  await click("See results");
+  await screen.findByRole("heading", { name: "Quiz results" });
+  expect(reads).toEqual([]);
+});
+
+test("a paper is read once for all its questions, and pictures come ahead", async () => {
+  const fetched = vi.spyOn(media, "prefetchImages");
+  await open(1, retestAddress(1, [PICTURE, DIALOGUE]));
+  await screen.findByRole("group", { name: "Answer choices" });
+  expect(reads).toEqual([form.formId]);
+  expect(fetched.mock.calls.at(-1)?.[0].filter(Boolean)).toEqual([
+    "mock/A.webp",
+    "mock/B.webp",
+  ]);
+});
+
+test("nothing is counted until the papers are read", async () => {
+  let go = () => {};
+  held.wait = new Promise((resolve) => {
+    go = resolve;
+  });
+  await listed([QUIZ_ORDER, PICTURE]);
+  await screen.findByRole("button", { name: /Start/ });
+  await vi.waitFor(() => {
+    expect(retests()).toHaveLength(2);
+  });
+  expect(screen.queryByRole("link", { name: /Retest missed/ })).toBeNull();
+  go();
+  await screen.findByText("2 missed HSK 1 questions");
+});
+
+test("a paper that cannot be read takes away only its own misses", async () => {
+  offline.add("hsk1-full-2");
+  await listed([QUIZ_ORDER, PICTURE, OTHER]);
+  await screen.findByText("2 missed HSK 1 questions");
+  cleanup();
+  await open(1, retestAddress(1, [PICTURE, OTHER]));
+  await screen.findByRole("img", { name: "A cat." });
+  expect(screen.getByText("1 / 1")).toBeTruthy();
+});
+
+test("the quiz's results offer what can be read", async () => {
+  offline.add("hsk1-full-2");
+  await listed([QUIZ_ORDER, OTHER]);
+  cleanup();
+  await open(1, quizAddress(1, [QUIZ_GAP]));
+  await screen.findByRole("group", { name: "Answer choices" });
+  choose(/本/);
+  await click("See results");
+  await click("Retest missed");
+  await screen.findByRole("group", { name: "Words" });
+  expect(screen.getByText("1 / 1")).toBeTruthy();
 });
