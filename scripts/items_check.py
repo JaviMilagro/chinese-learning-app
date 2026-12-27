@@ -89,6 +89,7 @@ SAID = re.compile(r"\s*[(（]([^()（）]*)[)）]")
 # where a clause ends: no tone change and no word reaches across
 CLAUSE = re.compile(r"[，。！？；：、…,.!?;:—\n]+")
 SPEAKER = re.compile(r"[男女问]：")
+WHO = re.compile(r"[男女]：")
 Token = tuple[str, str]  # a word as the writer split it, and its pinyin
 # readings the HSK lists do not hold, which a learner may still know: never a wrong option
 MORE_READINGS = {"喝": "hè", "车": "jū", "说": "shuì", "给": "jǐ", "长": "zhǎng", "还": "huán"}
@@ -223,19 +224,35 @@ def _give_aways(check: Checker, items: list[Any], users: dict[str, list[Any]]) -
 def _audio(check: Checker, audio: Any, lv: int, length: str) -> None:
     # content.md: a mock is complete or it is not shipped; docs/test-me.md §6: plays by level
     if length != "quick_quiz":
-        check.need(audio["path"] is not None, "no audio: a mock is recorded before it ships")
+        recorded = audio["path"] is not None or check.draft
+        check.need(recorded, "no audio: a mock is recorded before it ships")
         plays = check.formats.get(lv, {}).get("listenPlays")
         check.need(audio["playCount"] == plays, f"playCount is {plays} at HSK {lv}")
     else:  # the learner replays at will; a quiz shows no silent question
         check.need(audio["path"] is not None, "no audio: a quiz plays recordings that exist")
         check.need(audio["playCount"] == 1, "playCount is 1 in a quiz")
-    check.says("audio", audio["path"], audio["script"])
+    if length == "quick_quiz":
+        check.says("audio", audio["path"], audio["script"])
+    else:
+        _says_it(check, audio["path"], audio["script"])
+        readers = check.readers.get(audio["path"] or "")
+        matches = readers in (None, audio["voices"])
+        check.need(matches, f"voices is {readers}: who reads {audio['path']}")
     check.chinese(audio["script"])
     check.text(lv, audio["script"])
     # the exam's own instruction: Chinese, at any level
     if intro := audio["introScript"]:
         check.need(bool(V.HAN.search(intro)), f"introScript {intro!r} is in Chinese")
         check.chinese(intro)
+
+
+def _says_it(check: Checker, path: str | None, script: str) -> None:
+    """男： and 女： say who speaks and are not spoken (问： is). The manifest writes a clip of
+    two voices as "first / second, 8 s"."""
+    lines = " / ".join(filter(None, WHO.split(script)))
+    recorded = check.recorded.get(path or "", set())
+    if not any(re.sub(r", [0-9]+ s$", "", text) == lines for text in recorded):
+        check.says("audio", path, WHO.sub("", script))
 
 
 def _syllables(word: str, pinyin: str) -> list[str]:
