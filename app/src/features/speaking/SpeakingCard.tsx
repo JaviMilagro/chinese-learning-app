@@ -1,7 +1,7 @@
 // The screen all three parts of HSK Speaking share: the header, and one card
 // with what is asked, the recording, and what can be done next.
 
-import { useEffect, useRef, type ReactNode } from "react";
+import { useContext, useEffect, useRef, type ReactNode } from "react";
 import { capitalize } from "../../lib/format";
 import { byId } from "../../lib/levels";
 import { sectionVariables } from "../../lib/theme";
@@ -10,6 +10,7 @@ import { NeuralOrb } from "../../ui/NeuralOrb";
 import { ScreenHeader } from "../../ui/ScreenHeader";
 import { SectionTimer } from "../../ui/SectionTimer";
 import styles from "./speaking.module.css";
+import { StepsContext } from "./steps";
 import { once, TroublePanel } from "./Trouble";
 import type { Heard, useRecording } from "./useRecording";
 
@@ -25,6 +26,7 @@ export function SpeakingCard({
   recording,
   warnings,
   listening = false,
+  changes,
   shown,
   children,
   retry,
@@ -45,6 +47,8 @@ export function SpeakingCard({
   warnings: readonly number[];
   // A sentence is being played.
   listening?: boolean;
+  // What else in the part takes a button away when it changes.
+  changes?: string;
   // What is asked about, which stays on screen.
   shown?: ReactNode;
   // What the part itself offers before the recording.
@@ -61,6 +65,8 @@ export function SpeakingCard({
 }) {
   const { state } = recording;
   const { label, exam } = byId(level);
+  // The line of a whole practice; nothing for a part by itself.
+  const steps = useContext(StepsContext);
   const position = `${capitalize(noun)} ${String(index + 1)} of ${String(count)}`;
 
   // The focus follows what is on screen (docs/contracts/app.md, Screens): the
@@ -75,11 +81,13 @@ export function SpeakingCard({
     if (state.phase === "recording" || state.phase === "done")
       actions.current?.querySelector("button")?.focus();
   }, [state.phase]);
-  // After every change: a new item, or a picture asked for again, takes a
-  // pressed button away too.
+  // A new item, or a picture asked for again, takes a pressed button away
+  // too. Only then, and without scrolling: the focus is also on nothing after a
+  // tap on empty space, and the page must stay where it was.
   useEffect(() => {
-    if (document.activeElement === document.body) status.current?.focus();
-  });
+    if (document.activeElement === document.body)
+      status.current?.focus({ preventScroll: true });
+  }, [index, state.phase, changes]);
 
   const listen = listening ? "Listen" : "";
   const said = {
@@ -106,6 +114,7 @@ export function SpeakingCard({
           </span>
         }
       />
+      {steps}
       <section className={styles.card}>
         {shown}
         {state.phase === "recording" && (
@@ -152,9 +161,7 @@ export function SpeakingCard({
         )}
         {state.phase === "trouble" && state.trouble === "cap" ? (
           // What was answered is kept for the feedback.
-          <Button
-            onClick={once(onFinish)}
-          >{`Finish part ${String(part)}`}</Button>
+          <Button onClick={once(onFinish)}>Finish practice</Button>
         ) : (
           (state.phase === "trouble" ||
             state.phase === "asking" ||
