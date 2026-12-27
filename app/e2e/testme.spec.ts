@@ -1,6 +1,7 @@
 // A Quick Quiz from start to end in a real browser, with a connection and
 // without one. The database is answered here: no real project is touched.
 
+import { boxes } from "./boxes";
 import { expect, test, type BrowserContext, type Page } from "@playwright/test";
 import { readFileSync } from "node:fs";
 import { signedIn } from "./learner";
@@ -155,10 +156,7 @@ async function answerAll(page: Page, ids: string[]) {
       await button(page, /show explanation/).click();
       const route = button(page, /^Add to Retest/);
       const above = route.locator("xpath=../preceding-sibling::*[1]");
-      const [over, under] = [
-        await above.boundingBox(),
-        await route.boundingBox(),
-      ];
+      const [over, under] = await boxes(above, route);
       expect(
         (under?.y ?? 0) - (over?.y ?? 0) - (over?.height ?? 0),
       ).toBeGreaterThanOrEqual(8);

@@ -2,6 +2,7 @@
 // connection (docs/listening.md §3, §8). The database is answered here, at the
 // address the app is given: no real project is touched.
 
+import { boxes } from "./boxes";
 import { expect, test, type BrowserContext, type Page } from "@playwright/test";
 import { readFileSync } from "node:fs";
 import { preview, type PreviewServer } from "vite";
@@ -132,8 +133,7 @@ async function docked(page: Page, ...names: (string | RegExp)[]) {
   expect(await page.evaluate(() => scrollY)).toBeGreaterThan(0);
   const line = page.getByRole("listitem").last();
   await expect(line).toBeInViewport({ ratio: 1 });
-  const last = await line.boundingBox();
-  const over = await button(page, names[0] ?? "").boundingBox();
+  const [last, over] = await boxes(line, button(page, names[0] ?? ""));
   expect((last?.y ?? 0) + (last?.height ?? 0)).toBeLessThanOrEqual(
     over?.y ?? 0,
   );
