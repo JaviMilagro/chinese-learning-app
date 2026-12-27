@@ -22,13 +22,16 @@ MARK = re.compile(r"([男女问])：")
 SENTENCE = 6
 END = re.compile(r"[。！？!?]|[男女]：")
 NUMERALS = set("一二三四五六七八九十百")
+# a dialogue is a man and a woman, as in every official paper of HSK 1 to 3. The example paper
+# of the tests reuses recordings of one voice.
+ONE_VOICE = {f"hsk2-mini-99/L2/{n}" for n in (1, 2, 3)}
 # the types with nothing Chinese to hear or read, so nothing to give in pinyin afterwards
 NO_TRANSCRIPT = {"write_component", "write_photo_sentence"}
 
 
-def _speakers(script: str, voices: list[str], dialogue: bool) -> str | None:
-    """What is wrong with who speaks: a dialogue marks every line, and voices lists each
-    speaker's in the order of their first line."""
+def _speakers(name: str, script: str, voices: list[str], dialogue: bool) -> str | None:
+    """What is wrong with who speaks: a dialogue marks every line of a man and a woman, and
+    voices lists each speaker's in the order of their first line."""
     if re.search(r"[男女问]:", script):
         return "a speaker mark takes the full-width colon：, not :"
     marks = MARK.findall(script)
@@ -36,6 +39,8 @@ def _speakers(script: str, voices: list[str], dialogue: bool) -> str | None:
     if dialogue or turns:
         if len(turns) < 2 or not MARK.match(script):
             return "a dialogue marks every line with 男： or 女：, two lines or more"
+        if set(turns) != {"男", "女"} and name not in ONE_VOICE:
+            return "a dialogue is between a man and a woman: 男： and 女："
         allowed = [list(dict.fromkeys(VOICES[m] for m in marks))]
     elif script.startswith("问："):
         allowed = [["nostos"]]
@@ -57,7 +62,7 @@ def _recordings(doc: Any) -> Iterator[str]:
             if "问：" in audio["script"]:
                 asked.add(sid)
             dialogue = s["kind"] == "audio_dialogue"
-            if wrong := _speakers(audio["script"], audio["voices"], dialogue):
+            if wrong := _speakers(sid, audio["script"], audio["voices"], dialogue):
                 yield f"{sid}: {wrong}"
     for item in doc["items"]:
         if not (audio := item.get("audio")):
@@ -68,7 +73,7 @@ def _recordings(doc: Any) -> Iterator[str]:
                 yield f"{iid}: a spoken question starts with 问："
             if item["stimulusId"] in asked:
                 yield f"{iid}: the question is in the recording and on the item: it plays twice"
-        if wrong := _speakers(script, audio["voices"], item["type"] == "listen_pic_match"):
+        if wrong := _speakers(iid, script, audio["voices"], item["type"] == "listen_pic_match"):
             yield f"{iid}: {wrong}"
 
 
@@ -259,7 +264,11 @@ def check(
     formats = json.loads((content / "exam-formats.json").read_text(encoding="utf-8"))["levels"]
     errors = []
     for name, doc in papers.items():
-        fmt = next(f for f in formats if f["level"] == doc["level"])
-        sections = fmt["sections" if doc["length"] == "full" else "miniSections"]
+        key = "sections" if doc["length"] == "full" else "miniSections"
+        sections = next((f[key] for f in formats if f["level"] == doc["level"]), None)
+        if sections is None:
+            what = f"{doc['length']} paper of level {doc['level']}"
+            errors.append(f"{name}: exam-formats.json has no {what}")
+            continue
         errors += [f"{name}: {e}" for e in paper(doc, sections)]
     return errors + repeats(papers, _read(content / "quiz", content, quiz))
