@@ -34,7 +34,11 @@ for (const [width, height] of [
     await signedIn(context);
     await page.clock.install();
     await page.goto("/test/mock/full");
-    await button(page, "Start Listening").click();
+    // The development server has no worker, so nothing is kept here.
+    await expect(status(page)).toContainText("not saved on this device");
+    await fits(page);
+    await page.screenshot({ path: info.outputPath("intro.png") });
+    await button(page, "Begin without saving").click();
 
     // The recording is real: it starts, and ends, without a touch.
     await expect(status(page)).toHaveText("Playing 1 of 2");
@@ -110,7 +114,7 @@ test("only the tab that opened the mock last has it", async ({
 }) => {
   await signedIn(context);
   await page.goto("/test/mock/full");
-  await button(page, "Start Listening").click();
+  await button(page, "Begin without saving").click();
   await button(page, "Picture B").click();
 
   const second = await context.newPage();
@@ -138,7 +142,7 @@ test("only the tab that opened the mock last has it", async ({
 async function toReading(page: Page) {
   await page.clock.install();
   await page.goto("/test/mock/full");
-  await button(page, "Start Listening").click();
+  await button(page, "Begin without saving").click();
   // Past both Listening items, without waiting for them.
   for (const part of ["第一部分", "第二部分"]) {
     await expect(page.getByText(part)).toBeVisible();
