@@ -18,7 +18,7 @@ import { Frame } from "./Frame";
 import { Session } from "./Session";
 import { hasSet, useSet } from "./sets";
 import styles from "./speaking.module.css";
-import { once } from "./Trouble";
+import { once } from "../../lib/once";
 
 // `later` is what the hub shows where the app has no set for the level.
 export function SpeakingTab({

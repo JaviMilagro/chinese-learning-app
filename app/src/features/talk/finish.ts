@@ -17,6 +17,10 @@ const STARTING_MS = 10 * 60_000;
 // kept on the device.
 const unsent = new Map<string, Finish>();
 
+// The server will never take this talk: it is gone from the device, and no
+// feedback comes of it.
+export class Refused extends Error {}
+
 const lockOf = (id: string) => `talk-${id}`;
 
 // A talk under way is locked, in this tab or another, so that it is not
@@ -30,20 +34,29 @@ export function holdTalk(id: string): () => void {
   return release;
 }
 
+// Answers what the server answers, and throws where it gave no answer: the talk
+// is then kept. Where it refused for good, it throws `Refused`.
 export async function finishTalk({ id, at }: OpenTalk, body: Finish) {
+  const done = async () => {
+    unsent.delete(id);
+    await setTalk(id, null).catch(() => undefined);
+  };
+  let answer;
   try {
-    await api.finishTalk(id, body);
+    answer = await api.finishTalk(id, body);
   } catch (error) {
     const code = error instanceof ApiError ? error.code : undefined;
     const starting = code === "not_found" && Date.now() - at < STARTING_MS;
     // Kept, and sent again.
     if (!code || !REFUSED.includes(code) || starting) {
       unsent.set(id, body);
-      return;
+      throw error;
     }
+    await done();
+    throw new Refused();
   }
-  unsent.delete(id);
-  await setTalk(id, null).catch(() => undefined);
+  await done();
+  return answer;
 }
 
 // The finish of each talk left open: its page went, or its finish got no
@@ -63,7 +76,8 @@ export async function finishKept() {
               conversationId: talk.conversationId,
               turns: [],
             },
-          );
+            // What is kept is sent again another time.
+          ).catch(() => undefined);
         },
       );
     }

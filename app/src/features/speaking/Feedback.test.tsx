@@ -106,7 +106,7 @@ test("the feedback is shown, marked as estimated, part by part", async () => {
     "Estimated",
     "1 of 3 parts done",
     "You kept going.",
-    "Fixes to try",
+    "Fixes to try · 1",
     "一杯茶",
     "Tea comes in cups.",
     "You said nothing in this part.",
@@ -164,8 +164,8 @@ test("a feedback with nothing in it draws no empty block", async () => {
     words: [],
   });
   await open();
-  for (const text of ["Fixes to try", "Save new words", "Grammar used"])
-    expect(says(text), text).toBe(false);
+  for (const text of [/Fixes to try/, "Save new words", "Grammar used"])
+    expect(says(text), String(text)).toBe(false);
   expect(says(/Practise saying these/)).toBe(false);
 });
 

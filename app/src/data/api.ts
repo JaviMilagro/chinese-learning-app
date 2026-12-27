@@ -62,6 +62,7 @@ const HEARING_MS = 60_000;
 const COACHING_MS = 120_000;
 
 type Coaching = Routes["POST /speaking/feedback"]["answer"];
+type Finished = Routes["POST /talk/sessions/{id}/finish"]["answer"];
 
 // Whether `value` is an object with these fields of these types.
 const has = (value: unknown, fields: Record<string, "string" | "number">) =>
@@ -91,10 +92,14 @@ const ITEMS = {
     note: text,
   },
   words: { word: text, pinyin: text, level: "number" },
-  partChecks: { part: "number", state: text, note: text },
 } as const;
+const PART_CHECK = { part: "number", state: text, note: text } as const;
 
-function isFeedback(value: unknown): value is Coaching {
+const isLevel = (level: unknown) =>
+  Number.isInteger(level) && Number(level) >= 1 && Number(level) <= 7;
+
+// The blocks both feedbacks have, with words of a level the app knows.
+function hasBlocks(value: unknown) {
   if (!has(value, { takeaway: text })) return false;
   const made = value as Coaching;
   return (
@@ -102,15 +107,31 @@ function isFeedback(value: unknown): value is Coaching {
       const list: unknown = made[name as keyof typeof ITEMS];
       return Array.isArray(list) && list.every((one) => has(one, fields));
     }) &&
-    // One for each part, and words of a level the app knows.
-    made.partChecks.length === 3 &&
-    made.words.every(
-      (one) =>
-        Number.isInteger(one.level) &&
-        one.level >= 1 &&
-        one.level <= 7 &&
-        Array.isArray(one.meanings),
-    )
+    made.words.every((one) => isLevel(one.level) && Array.isArray(one.meanings))
+  );
+}
+
+function isFeedback(value: unknown): value is Coaching {
+  if (!hasBlocks(value)) return false;
+  const { partChecks } = value as Coaching;
+  // One for each part.
+  return (
+    Array.isArray(partChecks) &&
+    partChecks.length === 3 &&
+    partChecks.every((one) => has(one, PART_CHECK))
+  );
+}
+
+// A finished talk: its feedback, or why it has none.
+function isFinished(value: unknown): value is Finished {
+  const { feedback, reason } = (value ?? {}) as Finished;
+  if (!feedback) return reason === "too_short" || reason === "cap_reached";
+  const topic: unknown = feedback.topic;
+  return (
+    hasBlocks(feedback) &&
+    isLevel(feedback.level) &&
+    has(feedback, { durationSeconds: "number" }) &&
+    (!topic || has(topic, { title: text, zh: text, pinyin: text }))
   );
 }
 
@@ -121,10 +142,21 @@ export const api = {
   startTalk: (body: Routes["POST /talk/sessions"]["body"]) =>
     call("POST /talk/sessions", { body }),
   // Gives back what was not used. The feedback is made while it waits.
-  finishTalk: (
+  finishTalk: async (
     id: string,
     body: Routes["POST /talk/sessions/{id}/finish"]["body"],
-  ) => call("POST /talk/sessions/{id}/finish", { path: { id }, body }, 120_000),
+  ) => {
+    const route = "POST /talk/sessions/{id}/finish";
+    const made: unknown = await call(
+      route,
+      { path: { id }, body },
+      COACHING_MS,
+    );
+    // Anything else is not the server's answer: the talk is kept, and sent
+    // again.
+    if (!isFinished(made)) throw unavailable();
+    return made;
+  },
   // The pinyin of one turn of the talk under way.
   pinyinOf: (id: string, text: string) =>
     call("POST /talk/sessions/{id}/pinyin", { path: { id }, body: { text } }),
