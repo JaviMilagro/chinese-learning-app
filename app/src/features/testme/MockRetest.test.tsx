@@ -274,10 +274,12 @@ test("both recordings of a dialogue play, and are spelt after the answer", async
     expect(await button(`Listen: ${name}`)).toBeTruthy();
     expect(await button(`0.75× Slow: ${name}`)).toBeTruthy();
   }
-  expect(fetched.mock.calls.at(-1)?.[0]).toEqual([
-    "mock/talk.mp4",
-    "mock/asked.mp4",
-  ]);
+  await vi.waitFor(() => {
+    expect(fetched.mock.calls.at(-1)?.[0]).toEqual([
+      "mock/talk.mp4",
+      "mock/asked.mp4",
+    ]);
+  });
   expect(document.body.textContent).not.toContain("Wèn:");
   choose(/你好/);
   await screen.findByText("Because.");
@@ -387,10 +389,13 @@ test("a paper is read once for all its questions, and pictures come ahead", asyn
   await open(1, retestAddress(1, [PICTURE, DIALOGUE]));
   await screen.findByRole("group", { name: "Answer choices" });
   expect(reads).toEqual([form.formId]);
-  expect(fetched.mock.calls.at(-1)?.[0].filter(Boolean)).toEqual([
-    "mock/A.webp",
-    "mock/B.webp",
-  ]);
+  // Asked for by an effect, which may run after the screen is first seen.
+  await vi.waitFor(() => {
+    expect(fetched.mock.calls.at(-1)?.[0].filter(Boolean)).toEqual([
+      "mock/A.webp",
+      "mock/B.webp",
+    ]);
+  });
 });
 
 test("nothing is counted until the papers are read", async () => {

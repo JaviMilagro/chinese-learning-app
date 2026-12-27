@@ -21,7 +21,7 @@ import {
 } from "./functions";
 import { currentLearner } from "./learner";
 import { FIRST_RETRY_MS } from "./outbox";
-import { onboarded, setUpShell } from "./test-shell";
+import { onboarded, setUpShell, shownStored } from "./test-shell";
 
 const shell = setUpShell("mock");
 
@@ -67,11 +67,10 @@ const fail = (status: number, code: string) => {
 const offline = () => {
   fail(503, "provider_unavailable");
 };
+// Stored by the server, and shown so.
 const stored = async (request: MockRequest) => {
   await act(() => submitMock(request));
-  await waitFor(async () => {
-    expect(await unsent()).toEqual([]);
-  });
+  await shownStored(request.id);
 };
 
 // docs/contracts/app.md, A finished mock.
