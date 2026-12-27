@@ -55,34 +55,34 @@ async function errorOf(response: Response) {
 }
 
 type Route = keyof Routes;
-// What a route is sent: `path`, `query` and `body`, as far as it has them.
+// What a route is sent: `path` and `body`, as far as it has them.
 type Input<R extends Route> = Omit<Routes[R], "answer">;
-// A call takes no input when its route needs none. `limit` is for a route that
-// takes longer than the others, in ms.
-type Args<R extends Route> =
-  Partial<Input<R>> extends Input<R>
-    ? [input?: Input<R>, limit?: number]
-    : [input: Input<R>, limit?: number];
-
-type Value = string | number | boolean | null | undefined;
+// The arguments of a call after its route: nothing to send when the route takes
+// nothing, and input that may be left out when the route needs none of it.
+// `limit` is for a route that takes longer than the others, in ms.
+export type Args<I> = keyof I extends never
+  ? [input?: Record<string, never>, limit?: number]
+  : Partial<I> extends I
+    ? [input?: I, limit?: number]
+    : [input: I, limit?: number];
 
 interface Sent {
-  path?: Record<string, Value>;
-  query?: Record<string, Value | Value[]>;
+  path?: Record<string, string | number | boolean>;
   body?: unknown;
 }
 
-function address(path: string, { path: named = {}, query = {} }: Sent) {
-  const filled = path.replace(/\{(\w+)\}/g, (_, name: string) =>
-    encodeURIComponent(String(named[name])),
-  );
-  const search = new URLSearchParams();
-  for (const [name, value] of Object.entries(query))
-    for (const each of [value].flat())
-      if (each !== undefined && each !== null)
-        search.append(name, String(each));
-  const asked = search.toString();
-  return asked ? `${filled}?${asked}` : filled;
+// A value that is empty, "." or ".." would name another path of the server, and
+// half of a character pair cannot be written into one at all.
+function address(path: string, named: NonNullable<Sent["path"]>) {
+  try {
+    return path.replace(/\{(\w+)\}/g, (_, name: string) => {
+      const value = String(named[name] ?? "");
+      if (["", ".", ".."].includes(value)) throw new Error("no path value");
+      return encodeURIComponent(value);
+    });
+  } catch {
+    throw new ApiError("invalid");
+  }
 }
 
 // The answer of a route that went well: nothing, a JSON value or a file. One of
@@ -101,12 +101,13 @@ async function answerOf(response: Response, type: string | null) {
 // Exported for its tests: features call `api`.
 export async function call<R extends Route>(
   route: R,
-  ...[input, limit = TIMEOUT_MS]: Args<R>
+  ...[input, limit = TIMEOUT_MS]: Args<Input<R>>
 ): Promise<Routes[R]["answer"]> {
   const base = apiUrl();
   if (!base) throw unavailable();
   const [method = "", path = ""] = route.split(" ");
   const sent: Sent = input ?? {};
+  const url = base + address(path, sent.path ?? {});
   // One time limit for the call, the renewal of the token and the reading of
   // the answer included.
   const signal = AbortSignal.timeout(limit);
@@ -115,7 +116,7 @@ export async function call<R extends Route>(
   };
   const body = sent.body === undefined ? undefined : JSON.stringify(sent.body);
   if (body !== undefined) headers["content-type"] = "application/json";
-  const response = await fetch(base + address(path, sent), {
+  const response = await fetch(url, {
     method,
     headers,
     ...(body !== undefined && { body }),

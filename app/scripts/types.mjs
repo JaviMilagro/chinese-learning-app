@@ -6,7 +6,7 @@
 import { readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { compile } from "json-schema-to-typescript";
-import { routesOf } from "./routes.mjs";
+import { apiTypes } from "./routes.mjs";
 
 const schemas = new URL("../../shared/schemas/", import.meta.url);
 const lib = new URL("../src/lib/", import.meta.url);
@@ -37,80 +37,9 @@ const content = await compile(root, "ContentFiles", {
   style,
 });
 
-const openapi = JSON.parse(
-  readFileSync(new URL("api-types/openapi.json", lib), "utf8").replaceAll(
-    "#/components/schemas/",
-    "#/$defs/",
-  ),
+const api = await apiTypes(
+  readFileSync(new URL("api-types/openapi.json", lib), "utf8"),
 );
-const schemasOfApi = openapi.components.schemas;
-
-const routes = routesOf(openapi.paths);
-// Each model closed, and no type for each field's title.
-const titles = (schema) => {
-  for (const value of Object.values(schema))
-    if (value && typeof value === "object") titles(value);
-  if (schema.type !== "object") delete schema.title;
-};
-for (const schema of Object.values(schemasOfApi)) {
-  Object.values(schema.properties ?? {}).forEach(titles);
-  schema.additionalProperties = false;
-}
-// What a route says of itself is no model: none of it gets a name of its own.
-const untitled = (schema) => {
-  for (const value of Object.values(schema))
-    if (value && typeof value === "object") untitled(value);
-  delete schema.title;
-};
-routes.forEach(({ shape }) => untitled(shape));
-const models = Object.keys(schemasOfApi);
-const object = (properties) => ({
-  type: "object",
-  additionalProperties: false,
-  required: Object.keys(properties),
-  properties,
-});
-const modelTypes = await compile(
-  {
-    ...object({
-      Models: {
-        title: "Models",
-        ...object(
-          Object.fromEntries(
-            models.map((name) => [name, { $ref: `#/$defs/${name}` }]),
-          ),
-        ),
-      },
-      // What each call takes and gives.
-      Routes: {
-        title: "Routes",
-        ...object(Object.fromEntries(routes.map((r) => [r.route, r.shape]))),
-      },
-    }),
-    $defs: schemasOfApi,
-  },
-  "Api",
-  {
-    bannerComment:
-      "// Generated from openapi.json by `npm run types`. Do not edit.",
-    style,
-  },
-);
-const api = `${modelTypes}
-// The status of each route's answer when all went well, and its media type.
-export const ROUTES = {
-${routes
-  .map(
-    ({ route, status, type }) =>
-      `  "${route}": { status: ${status}, type: ${JSON.stringify(type)} },`,
-  )
-  .join("\n")}
-} as const;
-
-export const CODES: readonly string[] = [
-${schemasOfApi.Code.enum.map((code) => `  "${code}",`).join("\n")}
-];
-`;
 
 // Each path written out: knip reads it as a use of the file.
 const files = [
