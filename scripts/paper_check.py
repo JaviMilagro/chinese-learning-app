@@ -30,6 +30,8 @@ SPLIT = re.compile(
 # a dialogue is a man and a woman, as in every official paper of HSK 1 to 3. The example paper
 # of the tests reuses recordings of one voice.
 ONE_VOICE = {f"hsk2-mini-99/L2/{n}" for n in (1, 2, 3)}
+# in review.transcriptPinyin, what comes before the pinyin of the item's own spoken question
+ASKED = "Wèn: "
 # the types with nothing Chinese to hear or read, so nothing to give in pinyin afterwards
 NO_TRANSCRIPT = {"write_component", "write_photo_sentence"}
 
@@ -80,6 +82,20 @@ def _recordings(doc: Any) -> Iterator[str]:
                 yield f"{iid}: the question is in the recording and on the item: it plays twice"
         if wrong := _speakers(iid, script, audio["voices"], item["type"] == "listen_pic_match"):
             yield f"{iid}: {wrong}"
+
+
+def _questions(doc: Any) -> Iterator[str]:
+    """The results show a spoken question under its own recording: its pinyin comes last, after
+    "Wèn: ", where the app splits the transcript."""
+    for item in doc["items"]:
+        script = (item.get("audio") or {}).get("script", "")
+        if not script.startswith("问："):
+            continue
+        before, mark, after = (item["review"]["transcriptPinyin"] or "").partition(ASKED)
+        if not (before and mark):
+            yield f'{item["itemId"]}: transcriptPinyin ends with "Wèn: " and the spoken question'
+        elif I._plain(script, mark + after)[0]:
+            yield f"{item['itemId']}: {mark + after!r} does not spell {script}"
 
 
 def _pictures(doc: Any) -> Iterator[tuple[str, list[Any]]]:
@@ -181,6 +197,7 @@ def paper(doc: Any, sections: list[Any]) -> list[str]:
         if item["type"] not in NO_TRANSCRIPT and not review["transcriptPinyin"]:
             errors.append(f"{iid}: the results show the pinyin: review.transcriptPinyin")
     errors += _recordings(doc)
+    errors += _questions(doc)
     errors += sorted(set(_spacing(doc)))
     if wrong := _spares(doc):
         errors.append(wrong)

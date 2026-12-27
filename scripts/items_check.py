@@ -89,6 +89,7 @@ SAID = re.compile(r"\s*[(（]([^()（）]*)[)）]")
 # where a clause ends: no tone change and no word reaches across
 CLAUSE = re.compile(r"[，。！？；：、…,.!?;:—\n]+")
 SPEAKER = re.compile(r"[男女问]：")
+TURN = re.compile(r"[男女]：")
 WHO = re.compile(r"[男女]：")
 Token = tuple[str, str]  # a word as the writer split it, and its pinyin
 # readings the HSK lists do not hold, which a learner may still know: never a wrong option
@@ -726,7 +727,9 @@ def _texts(item: Any, stimulus: Any) -> list[str]:
     replied = f"{filled}。{reply}" if filled and reply else ""
     # a transcript may leave out the question its recording asks after the dialogue
     told = [script.split("问：")[0] for script in (heard, asked) if "问：" in script]
-    return [t for t in (filled, replied, heard, asked, both, passage, reply, *told) if t]
+    # a mock spells the question after its dialogue, and 问 with it ("Wèn: ")
+    marked = TURN.sub("", both)
+    return [t for t in (filled, replied, heard, asked, both, marked, passage, reply, *told) if t]
 
 
 def _gap(check: Checker, item: Any, bank: list[Any], target: str | None) -> None:
