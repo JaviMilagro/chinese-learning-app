@@ -328,7 +328,7 @@ A word question names its card in `review.vocabWordId` and goes to Vocabulary; a
    - **No free navigation:** Candidates cannot go back to earlier items or skip ahead. For shared-audio items (2–4 questions on one `stimulusId`), candidates may view and mark all questions belonging to the *current* audio clip while it plays and during its answer windows.
    - **Auto-advance:** When the `~15 s` answer window hits `0`, the selected answer (or `unanswered`) locks and the next item begins automatically.
    - **No countdown cuts Listening off:** it ends after the last answer window. Its minutes are shown before it starts. A reload gives no extra play: the plays already heard are kept, and a play that a reload cuts short is played again.
-   - **Paper vs. Computer transfer pause:** In Paper mode, a `3:00` (HSK 1–2) or `5:00` (HSK 3–6) answer-transfer pause runs on `TestMeMockTransition.dc.html` with a `"Skip wait"` button. Computer (iBT) mode skips it directly.
+   - **Paper vs. Computer transfer pause:** In Paper mode, a `3:00` (HSK 1–2) or `5:00` (HSK 3–6) answer-transfer pause runs on `TestMeMockTransition.dc.html` with a `"Skip wait"` button. Computer (iBT) mode skips it directly. A section, or this pause, starts when the learner is there to see it: one that would have started while the app was closed starts on their return.
 
 2. **Reading & Writing Sections (Per-Section Countdown + Free Navigation)**
    - Each section runs its own independent session deadline (full official duration or proportional Mini Mock duration), shared across every screen belonging to that section (for example, Reading's single deadline spans `TestMeMockPicMatch`, `TestMeMockReplyMatch`, `TestMeMockWordBank`, `TestMeMockReading`, and `TestMeMockOrder`).
