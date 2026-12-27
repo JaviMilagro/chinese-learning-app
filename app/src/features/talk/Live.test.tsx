@@ -796,8 +796,11 @@ test.each([["while the browser asks"], ["while the start is on its way"]])(
       expect(router.state.location.pathname).toBe("/talk");
     });
     give();
+    // Released once the start has given up, which writes to the device first.
+    await vi.waitFor(() => {
+      expect(track.stop).toHaveBeenCalled();
+    });
     await settled();
-    expect(track.stop).toHaveBeenCalled();
     if (when === "while the browser asks")
       expect(api.startTalk).not.toHaveBeenCalled();
   },
