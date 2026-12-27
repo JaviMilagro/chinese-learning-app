@@ -57,6 +57,17 @@ EXPECTED: dict[str, int] = {
 NOT_CHINESE = re.compile(r"[0-9A-Za-z０-９Ａ-Ｚａ-ｚ]")
 LETTER_WORDS = sorted((w for w in V.WORDS if NOT_CHINESE.search(w)), key=len, reverse=True)
 DOUBLED = re.compile(r"(.)\1(.)\2")  # AABB
+# In a mock paper a word above the level is an error even when its run splits another way,
+# except in these phrases, where the other split is the true reading.
+TRUE_SPLITS = {
+    "十分钟": "十 and 分钟, ten minutes: not 十分",
+    "点十分": "ten past the hour: 十 and 分",
+    "不下雨": "不 and 下雨: not 不下",
+    "好多了": "好 and 多了, much better: not 好多",
+    "唱歌唱": "唱歌 and the verb again before 得: not 歌唱",
+    "有时间": "有 and 时间: not 有时",
+    "走就是": "就 and 是 after 往前走: not 就是",
+}
 # a Chinese character the level rules would not see: they read HAN alone
 UNREAD = ("CJK UNIFIED", "CJK COMPATIBILITY IDEOGRAPH", "CJK RADICAL", "KANGXI RADICAL")
 # the English words a grammar pattern leaves open
@@ -317,7 +328,12 @@ class Checker:
         # longest match is one reading of the run: any split within the level will do, but
         # every hard word it hides is reported for a reviewer
         if splits("".join(segs), level, free):
-            self.resplit += [f"{self.where}: {s} is above HSK {level}" for s in hard]
+            for s in hard:
+                message = f"{s} is above HSK {level}"
+                if not self.paper:
+                    self.resplit.append(f"{self.where}: {message}")
+                elif not any(s in said and said in run for said in TRUE_SPLITS):
+                    self.need(False, f"{message}: replace it, or add the phrase to TRUE_SPLITS")
             return
         for seg in hard:
             if not (len(seg) > 1 and splits(seg, level, free)):

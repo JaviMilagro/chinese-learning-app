@@ -991,3 +991,13 @@ def test_a_number_tells_words_spelt_alike_apart(
     first["id"], second["id"] = ids
     docs["writing/sentences.json"].append(second)
     assert any("the id of" in e for e in run(tmp_path, docs)) == refused
+
+
+@pytest.mark.parametrize(("text", "errors"), [("不同学", 1), ("十分钟", 0)])
+def test_in_a_paper_another_split_passes_only_where_it_is_the_true_one(
+    text: str, errors: int
+) -> None:
+    checker = C.Checker(C.ROOT / "assets", LISTS)
+    checker.paper = True
+    checker.text(2 if errors == 0 else 1, text)
+    assert len(checker.errors) == errors and not checker.resplit

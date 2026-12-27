@@ -1,0 +1,14 @@
+{
+  "exams/hsk2-mini-1/p15.webp": {"char": "没", "missing": [0, 1, 2]},
+  "exams/hsk2-mini-1/p16.webp": {"char": "好", "missing": [0, 1, 2]},
+  "exams/hsk2-full-1/p34.webp": {"char": "妈", "missing": [0, 1, 2]},
+  "exams/hsk2-full-1/p35.webp": {"char": "时", "missing": [0, 1, 2, 3]},
+  "exams/hsk2-full-1/p36.webp": {"char": "说", "missing": [0, 1]},
+  "exams/hsk2-full-1/p37.webp": {"char": "叫", "missing": [0, 1, 2]},
+  "exams/hsk2-full-1/p38.webp": {"char": "汉", "missing": [0, 1, 2]},
+  "exams/hsk2-full-2/p34.webp": {"char": "姐", "missing": [0, 1, 2]},
+  "exams/hsk2-full-2/p35.webp": {"char": "作", "missing": [0, 1]},
+  "exams/hsk2-full-2/p36.webp": {"char": "还", "missing": [4, 5, 6]},
+  "exams/hsk2-full-2/p37.webp": {"char": "地", "missing": [0, 1, 2]},
+  "exams/hsk2-full-2/p38.webp": {"char": "和", "missing": [5, 6, 7]}
+}
