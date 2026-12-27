@@ -14,6 +14,7 @@ import { byId } from "../../lib/levels";
 import { scoreTone } from "../../lib/theme";
 import { Button } from "../../ui/Button";
 import { CardLink } from "../../ui/CardLink";
+import { Disclosure } from "../../ui/Disclosure";
 import { Replay } from "../../ui/Replay";
 import { useLoaded, WhenRead } from "../../ui/WhenRead";
 import { Target } from "./icons";
@@ -51,6 +52,10 @@ function Setup({
     (item) => canAsk(item) && item.skill && skills.includes(item.skill),
   ).length;
   const length = Math.min(size, pool);
+  const named =
+    skills.length === offered.length
+      ? `All ${String(offered.length)}`
+      : skills.map((skill) => skillLabel(skill, level)).join(", ");
   return (
     <>
       <div className={styles.group}>
@@ -71,16 +76,8 @@ function Setup({
           ))}
         </div>
       </div>
-      <div className={styles.group}>
-        <div className={styles.label}>
-          <h3 id="skills">Skills</h3>
-          <span className={styles.quiet}>
-            {skills.length === offered.length
-              ? `All ${String(offered.length)} selected`
-              : `${String(skills.length)} of ${String(offered.length)} selected`}
-          </span>
-        </div>
-        <div role="group" aria-labelledby="skills" className={styles.skills}>
+      <Disclosure label={`Skills · ${named}`} plain>
+        <div role="group" aria-label="Skills" className={styles.skills}>
           {offered.map((skill) => {
             const on = skills.includes(skill);
             return (
@@ -109,7 +106,7 @@ function Setup({
             );
           })}
         </div>
-      </div>
+      </Disclosure>
       {pool < size && (
         <p className={styles.quiet}>
           There {pool === 1 ? "is" : "are"} only {plural(pool, "question")} for

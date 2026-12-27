@@ -345,6 +345,11 @@
   margin: 0;
 }
 
+/* Scrolled, not squeezed. */
+.notice > * {
+  flex-shrink: 0;
+}
+
 @media (forced-colors: active) {
   .notice {
     border: 1px solid CanvasText;

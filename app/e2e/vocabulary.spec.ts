@@ -1,6 +1,7 @@
 // Vocabulary in a real browser. The database is answered here, at the address
 // playwright.config.ts gives the app: no real project is touched.
 
+import { boxes } from "./boxes";
 import {
   expect,
   test as base,
@@ -290,7 +291,7 @@ test("the card at 320 px with doubled text: the buttons stack", async ({
   const add = page.getByRole("button", { name: /Add & finish/ });
   await expect(add).toBeVisible();
   await page.evaluate(doubleText);
-  const [first, second] = [await known.boundingBox(), await add.boundingBox()];
+  const [first, second] = await boxes(known, add);
   expect(second?.y).toBeGreaterThan((first?.y ?? 0) + (first?.height ?? 0));
   expect(await fits(page)).toBe(true);
 });

@@ -1,6 +1,7 @@
 // The looks of the shared components that a unit test cannot see, on
 // /showcase.html.
 
+import { boxes } from "./boxes";
 import { expect, test, type Page } from "@playwright/test";
 
 const SECTIONS = [
@@ -266,8 +267,10 @@ test("a finished deck has a green count and a green bar", async ({ page }) => {
 test("a word's tags stand under its meaning", async ({ page }) => {
   await looks(page);
   const row = page.getByRole("button", { name: /^学习/ });
-  const meaning = await row.getByText(/^to study/).boundingBox();
-  const tag = await row.getByText("Learning", { exact: true }).boundingBox();
+  const [meaning, tag] = await boxes(
+    row.getByText(/^to study/),
+    row.getByText("Learning", { exact: true }),
+  );
   expect(tag?.y).toBeGreaterThanOrEqual(
     (meaning?.y ?? 0) + (meaning?.height ?? 0),
   );

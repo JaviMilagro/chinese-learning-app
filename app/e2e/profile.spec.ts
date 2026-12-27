@@ -1,10 +1,39 @@
 // The profile in a real browser: docs/account.md §3.4.
 
 import { expect, test } from "@playwright/test";
+import { readdirSync } from "node:fs";
 import { fits } from "./fits";
 import { signedIn } from "./learner";
+import { PAPERS } from "./papers";
 import { scaleText } from "./text";
 import { settle } from "./settle";
+
+// What the server was given, which the learner of learner.ts, whose mock is
+// HSK 3's, may or may not have a paper in.
+const hsk3Paper = readdirSync(PAPERS).some((name) => name.startsWith("hsk3-"));
+
+// docs/account.md §3.4: the card speaks of a mock where the app has its paper.
+// The made-up papers have one of HSK 2, so this fails if the app stops reading
+// them.
+test("a level with a paper has its mock line", async ({ page }) => {
+  await signedIn(page.context(), "Ana");
+  await page.context().route("https://supabase.test/**/profiles*", (route) =>
+    route.fulfill({
+      json: [
+        {
+          user_id: "00000000-0000-4000-8000-000000000001",
+          display_name: "Ana",
+          hsk_level: 2,
+          highest_unlocked_level: 2,
+          onboarded: true,
+        },
+      ],
+    }),
+  );
+  await page.goto("/profile");
+  await expect(page.getByText("No HSK 2 mock taken yet")).toBeVisible();
+  await expect(page.getByText("Pass ≥ 180")).toBeVisible();
+});
 
 for (const width of [320, 390]) {
   test(`the profile fits ${String(width)} px, with a long name and large text`, async ({
@@ -13,9 +42,12 @@ for (const width of [320, 390]) {
     await page.setViewportSize({ width, height: 844 });
     await signedIn(page.context(), "Ana".padEnd(40, "a"));
     await page.goto("/profile");
-    await expect(page.getByText("No HSK 3 mock taken yet")).toBeVisible();
     await page.getByRole("button", { name: "View breakdown" }).click();
     await expect(page.getByText("0 / 497")).toBeVisible();
+    // The bar is there once the app ships a paper of the level, and not before.
+    await expect(page.getByText("No HSK 3 mock taken yet")).toHaveCount(
+      hsk3Paper ? 1 : 0,
+    );
     await scaleText(page, 2);
     await fits(page);
     await page.getByRole("button", { name: "Sign out" }).click();
