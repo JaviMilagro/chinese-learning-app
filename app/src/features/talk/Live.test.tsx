@@ -17,7 +17,7 @@ import { openTalks, setTalk } from "../../data/functions";
 import { currentLearner } from "../../data/learner";
 import { onboarded, setUpShell } from "../../data/test-shell";
 import { loadSdk, startCall, type CallEvents } from "./agent";
-import { opensAgain } from "./opens";
+import { clockTime } from "../../lib/format";
 import { englishHelp } from "./englishHelp";
 import { finishKept, holdTalk } from "./finish";
 import { talkRoutes } from "./routes";
@@ -1612,10 +1612,58 @@ test("a server that fails is not blamed on the microphone, and no talk shows no 
   expect(above()).toBe("Xiǎoyǎ");
 });
 
-test("with the day used up it says when it opens again", async () => {
-  vi.mocked(api.startTalk).mockRejectedValueOnce(new ApiError("cap_reached"));
+test("with the day used up it says when the server opens it again", async () => {
+  // Not midnight UTC: the device's clock would not say it.
+  const resetsAt = "2030-01-01T05:37:00Z";
+  vi.mocked(api.startTalk).mockRejectedValueOnce(
+    new ApiError("cap_reached", resetsAt),
+  );
   await open();
-  await says(`No more talks can be started today. ${opensAgain()}`);
+  await says(
+    `No more talks can be started today. It opens again tomorrow at ${clockTime(resetsAt)}.`,
+  );
+});
+
+test("with the microphone given already, the screen never says to allow it", async () => {
+  let answer: () => void = () => undefined;
+  getUserMedia.mockImplementationOnce(
+    () =>
+      new Promise((done) => {
+        answer = () => {
+          done(stream);
+        };
+      }),
+  );
+  vi.mocked(api.startTalk).mockImplementationOnce(
+    () => new Promise(() => undefined),
+  );
+  vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
+  await open();
+  await vi.waitFor(() => {
+    expect(getUserMedia).toHaveBeenCalled();
+  });
+  expect(screen.getByRole("status")).toHaveTextContent("Connecting…");
+  await act(async () => {
+    answer();
+    await Promise.resolve();
+  });
+  wait(5000);
+  expect(screen.getByRole("status")).toHaveTextContent("Connecting…");
+  vi.useRealTimers();
+});
+
+test("a talk over before its last 30 s leaves no clock for them", async () => {
+  const set = vi.spyOn(window, "setTimeout");
+  const cleared = vi.spyOn(window, "clearTimeout");
+  await open();
+  await says("Listening to you");
+  const at = set.mock.calls.findIndex(([, ms]) => ms === 270_000);
+  const warning: unknown = set.mock.results[at]?.value;
+  expect(warning).toBeDefined();
+  click("End");
+  expect(cleared).toHaveBeenCalledWith(warning);
+  set.mockRestore();
+  cleared.mockRestore();
 });
 
 test.each([
@@ -1655,6 +1703,23 @@ test.each([
     off.mockRestore();
   },
 );
+
+test("the network back leaves the focus where the learner has put it", async () => {
+  getUserMedia.mockRejectedValueOnce(new DOMException("", "NotAllowedError"));
+  await open();
+  const again = await screen.findByRole("button", { name: "Try again" });
+  const off = vi.spyOn(navigator, "onLine", "get").mockReturnValue(false);
+  fireEvent.click(again);
+  await settled();
+  const done = screen.getByRole("button", { name: "Done" });
+  done.focus();
+  off.mockReturnValue(true);
+  act(() => {
+    window.dispatchEvent(new Event("online"));
+  });
+  expect(document.activeElement).toBe(done);
+  off.mockRestore();
+});
 
 test("after 15 s with no answer it says so, and can be asked again", async () => {
   await open();
@@ -1849,6 +1914,8 @@ test("a starter types itself out, stands, and gives way to the next", async () =
   expect(starter()?.textContent).toBe(whole);
   wait(1);
   expect(starter()?.getAttribute("aria-label")).toContain(second?.hanzi);
+  // It starts from its own first letter, whatever the last one reached.
+  expect(starter()?.textContent).toBe(Array.from(second?.hanzi ?? "")[0]);
   fireEvent.click(toggle());
   Array.from(second?.hanzi ?? "").forEach(() => {
     wait(75);
@@ -2003,17 +2070,30 @@ test("help already given is for the line she has left", async () => {
 test("a tap with the room not open says so, and clears nothing", async () => {
   call.askStarter.mockReturnValue(false);
   const [first] = await startersOf(2);
+  const whole = `${first?.hanzi ?? ""}${first?.pinyin ?? ""}${first?.english ?? ""}`;
   await open();
   await says("Listening to you");
   turn("agent", "你好！");
   click("I'm stuck");
   gives();
   click("Hide help");
+  vi.useFakeTimers();
+  // Tapped part way through its typing.
   tapStarter();
   expect(screen.getByRole("alert")).toHaveTextContent(
     "The question did not reach 小雅. Tap it to try again.",
   );
-  expect(starter()?.getAttribute("aria-label")).toContain(first?.hanzi);
+  // It stays, whole, past its turn.
+  wait(60_000);
+  expect(starter()?.textContent).toBe(whole);
+  // The message goes with the starter, and comes back with it.
+  speaks(true);
+  expect(screen.queryByRole("alert")).toBeNull();
+  speaks(false);
+  expect(screen.getByRole("alert")).toBeDefined();
+  wait(60_000);
+  expect(starter()?.textContent).toBe(whole);
+  vi.useRealTimers();
   click("I'm stuck");
   expect(drawer()).toHaveTextContent("I read.");
   expect(call.askHelp).toHaveBeenCalledTimes(1);
@@ -2060,6 +2140,17 @@ test("a sound while 小雅 says her first line does not stop the starters", asyn
   hears();
   speaks(false);
   expect(starter()).not.toBeNull();
+});
+
+test("once the learner has been heard, a sound under 小雅's voice brings no starter at once", async () => {
+  await open();
+  await says("Listening to you");
+  turn("agent", "你好！");
+  hears();
+  speaks(true);
+  hears();
+  speaks(false);
+  expect(starter()).toBeNull();
 });
 
 test("no starter shows before the call has connected", async () => {
@@ -2145,6 +2236,29 @@ test("a starter that comes keeps a learner at the end there", async () => {
   expect(list.scrollTop).toBe(700);
   vi.useRealTimers();
 });
+
+test.each(["a tap not sent", "the last 30 s"])(
+  "%s takes room, and a learner at the end stays there",
+  async (what) => {
+    call.askStarter.mockReturnValue(false);
+    const connect = heldCall();
+    await open();
+    await dialling();
+    vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
+    await connect();
+    const scrolledTo = laidOut();
+    turn("agent", "你好！");
+    const list = scrolledTo(500);
+    // At the end, as the list stood before the line took its room.
+    list.scrollTop = 500;
+    fireEvent.scroll(list);
+    list.scrollTop = 400;
+    if (what === "a tap not sent") tapStarter();
+    else wait(270_000);
+    expect(list.scrollTop).toBe(700);
+    vi.useRealTimers();
+  },
+);
 
 test("a talk about a topic has no starters", async () => {
   await open("/talk/live?topic=l2_route");

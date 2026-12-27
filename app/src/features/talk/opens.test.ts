@@ -15,5 +15,12 @@ test.each([
   ["America/New_York", /^It opens again at (20|0?8):00.*\.$/u],
 ])("in %s the day of the next opening is said", (zone, words) => {
   vi.stubEnv("TZ", zone);
-  expect(opensAgain(noon)).toMatch(words);
+  expect(opensAgain(undefined, noon)).toMatch(words);
+});
+
+test("the time the server gave is the one said", () => {
+  vi.stubEnv("TZ", "UTC");
+  expect(opensAgain("2026-03-10T17:45:00Z", noon)).toMatch(
+    /^It opens again at (17|0?5):45.*\.$/u,
+  );
 });

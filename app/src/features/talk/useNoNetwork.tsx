@@ -37,5 +37,5 @@ export function useNoNetwork() {
       : place.current?.querySelector("button");
     (back as HTMLElement | null)?.focus();
   }, [online, say]);
-  return { notice: online ? null : notice, reached, place, remember };
+  return { notice, reached, place, remember };
 }

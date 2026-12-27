@@ -103,6 +103,7 @@ function Talk({
     muted,
     session,
     ending,
+    resetsAt,
     end,
     feedback,
     toggleMute,
@@ -163,7 +164,7 @@ function Talk({
     const last = turns.at(-1)?.id ?? 0;
     if (last > newest.current || atEnd.current) follow();
     newest.current = Math.max(newest.current, last);
-  }, [turns, shown, pinyin.answers, help, offering, follow]);
+  }, [turns, shown, pinyin.answers, help, offering, ending, unsent, follow]);
   // Muted is said over who speaks: it is what the learner can change.
   const listening = speaking ? "小雅 is speaking" : "Listening to you";
   const who = muted ? "Muted" : listening;
@@ -230,7 +231,7 @@ function Talk({
             {phase === "live"
               ? who
               : phase === "full"
-                ? `${SAYS.full} ${opensAgain()}`
+                ? `${SAYS.full} ${opensAgain(resetsAt)}`
                 : SAYS[phase]}
           </span>
           {/* Read once: it is apart from who speaks, which changes. */}
@@ -300,6 +301,7 @@ function Talk({
             starters={starters}
             at={at}
             onNext={nextStarter}
+            held={unsent}
             withPinyin={shown}
             onPick={(question) => {
               if (!pickStarter(question)) return;
@@ -309,7 +311,7 @@ function Talk({
           />
         )}
       </div>
-      {unsent && (
+      {unsent && offering && (
         <p role="alert" className={styles.privacy}>
           The question did not reach 小雅. Tap it to try again.
         </p>
