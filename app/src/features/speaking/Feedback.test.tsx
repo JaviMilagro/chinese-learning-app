@@ -1,13 +1,15 @@
 // The feedback on a finished practice (docs/test-me-speaking.md §2).
 
-import { act, fireEvent, render, screen } from "@testing-library/react";
+import { act, render, screen } from "@testing-library/react";
 import { StrictMode } from "react";
 import { BrowserRouter } from "react-router";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
+import * as account from "../../data/account";
 import { api, ApiError } from "../../data/api";
 import * as data from "../../data/functions";
 import { button, tap } from "../../lib/test-media";
-import * as words from "../../lib/words";
+import { ConversationFeedback } from "../../ui/ConversationFeedback";
+import { secondTap } from "./fake-microphone";
 import { Feedback } from "./Feedback";
 import type { Attempt } from "./Session";
 
@@ -118,42 +120,123 @@ test("the feedback is shown, marked as estimated, part by part", async () => {
   expect(again).toHaveBeenCalled();
 });
 
-test("the picked words go to Vocabulary, as their cards where there are", async () => {
-  const save = vi.spyOn(data, "saveWords").mockResolvedValue();
-  vi.spyOn(words, "wordsOfLevel").mockResolvedValue([
-    { id: "茶", word: "茶", pinyin: "p" } as words.Card,
-    { id: "一|p", word: "一", pinyin: "p" } as words.Card,
-  ]);
+test("the picked words go to Vocabulary as test words", async () => {
+  const save = vi.spyOn(data, "saveSuggestedWords").mockResolvedValue();
   await open();
-  // The first three are picked.
-  fireEvent.click(screen.getByRole("checkbox", { name: "Save 二" }));
-  fireEvent.click(screen.getByRole("checkbox", { name: "Save 辣" }));
   await tap("Save 3 words to Vocabulary");
-  await act(() => Promise.resolve());
-  expect(save).toHaveBeenCalledWith(
-    [
-      { itemKey: "茶", level: 3 },
-      { itemKey: "一|p", level: 3 },
-      {
-        itemKey: "辣",
-        level: 4,
-        snapshot: { word: "辣", pinyin: "p", meanings: ["m"] },
-      },
-    ],
-    "test",
-  );
-  expect(button("Saved to Vocabulary")).toBeDefined();
+  await vi.waitFor(() => {
+    expect(button("Saved to Vocabulary")).toBeDefined();
+  });
+  expect(save).toHaveBeenCalledWith(MADE.words.slice(0, 3), "test");
+});
+
+test("while words are saved, a second tap saves nothing and none is ticked", async () => {
+  const save = vi
+    .spyOn(data, "saveSuggestedWords")
+    .mockReturnValue(new Promise(() => {}));
+  await open();
+  await tap("Save 3 words to Vocabulary");
+  await tap("Save 3 words to Vocabulary");
+  expect(save).toHaveBeenCalledTimes(1);
+  expect(
+    screen.getByRole<HTMLInputElement>("checkbox", { name: "Save 辣" })
+      .disabled,
+  ).toBe(true);
 });
 
 test("words that cannot be saved are said, and can be saved again", async () => {
-  vi.spyOn(data, "saveWords").mockRejectedValue(new Error("full"));
-  vi.spyOn(words, "wordsOfLevel").mockResolvedValue([]);
+  vi.spyOn(data, "saveSuggestedWords").mockRejectedValue(new Error("full"));
   await open();
   await tap("Save 3 words to Vocabulary");
   await act(() => Promise.resolve());
   expect(says("The words could not be saved.")).toBe(true);
   expect(button("Save 3 words to Vocabulary")).toBeDefined();
 });
+
+test("a feedback with nothing in it draws no empty block", async () => {
+  ask.mockResolvedValue({
+    ...MADE,
+    takeaway: "",
+    grammarUsed: [],
+    fixes: [],
+    practicePhrases: [],
+    words: [],
+  });
+  await open();
+  for (const text of ["Fixes to try", "Save new words", "Grammar used"])
+    expect(says(text), text).toBe(false);
+  expect(says(/Practise saying these/)).toBe(false);
+});
+
+test("with no badge and nothing to show, not even a card is drawn", () => {
+  const nothing = {
+    ...MADE,
+    takeaway: "",
+    grammarUsed: [],
+    fixes: [],
+    practicePhrases: [],
+    words: [],
+  };
+  const { container } = render(
+    <ConversationFeedback feedback={nothing} onSave={vi.fn()} />,
+  );
+  expect(container.querySelector("section")).toBeNull();
+});
+
+test("the wait offers no reload, however long, and arrival is told", async () => {
+  vi.useFakeTimers();
+  let reply: (made: Made) => void = vi.fn();
+  ask.mockReturnValue(
+    new Promise((resolve) => {
+      reply = resolve;
+    }),
+  );
+  await open();
+  expect(document.activeElement?.textContent).toContain(
+    "Getting your feedback",
+  );
+  await act(() => vi.advanceTimersByTimeAsync(60_000));
+  expect(screen.queryByRole("button", { name: "Reload" })).toBeNull();
+  await act(async () => {
+    reply(MADE);
+    await Promise.resolve();
+  });
+  expect(document.activeElement?.tagName).toBe("H1");
+  vi.useRealTimers();
+});
+
+test("a second tap of a double tap does not try again", async () => {
+  ask.mockRejectedValue(new ApiError("provider_unavailable"));
+  await open();
+  const asked = ask.mock.calls.length;
+  await secondTap("Try again");
+  expect(ask).toHaveBeenCalledTimes(asked);
+  ask.mockReturnValue(new Promise(() => {}));
+  await tap("Try again");
+  expect(document.activeElement?.textContent).toContain(
+    "Getting your feedback",
+  );
+});
+
+test.each([
+  [0, 1, "/test/speaking"],
+  [2, 0, "/profile"],
+])(
+  "signed out with %i changes unsent, signing in again is offered",
+  async (unsaved, signedOut, path) => {
+    vi.spyOn(account, "countUnsaved").mockResolvedValue(unsaved);
+    const out = vi.spyOn(account, "signOut").mockResolvedValue();
+    ask.mockRejectedValue(new ApiError("not_signed_in"));
+    await open();
+    expect(document.activeElement?.textContent).toBe(
+      "Please sign in again. Your feedback was not made.",
+    );
+    await tap("Sign in again");
+    await act(() => Promise.resolve());
+    expect(out).toHaveBeenCalledTimes(signedOut);
+    expect(location.pathname).toBe(path);
+  },
+);
 
 test.each([
   [
@@ -167,12 +250,6 @@ test.each([
     false,
     "provider_unavailable",
     "You are offline. Your answers are still here: try again when you are connected again.",
-  ],
-  [
-    "signed out",
-    true,
-    "not_signed_in",
-    "Please sign in again. Your feedback was not made.",
   ],
 ] as const)(
   "a request that %s is said so, and tried again with the same answers",
@@ -199,9 +276,12 @@ test("the day's feedbacks used up are said with the time, and no retry", async (
   });
   expect(
     says(
-      `Today's limit for speaking feedback is used up. It opens again at ${time}.`,
+      `Today's limit for speaking feedback is used up, so these answers will not be reviewed. Feedback opens again at ${time}.`,
     ),
   ).toBe(true);
+  expect(
+    screen.getAllByRole("button", { name: "Back to Test Me" }),
+  ).toHaveLength(2);
   expect(screen.queryByRole("button", { name: "Try again" })).toBeNull();
 });
 

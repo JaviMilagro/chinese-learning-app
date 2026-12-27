@@ -19,7 +19,15 @@ vi.mock("../../data/api", async (original) => ({
   ...(await original()),
   api: {
     transcribe: () => Promise.resolve({ text: "好", uncertain: [] }),
-    speakingFeedback: () => new Promise(() => {}),
+    speakingFeedback: () =>
+      Promise.resolve({
+        takeaway: "",
+        grammarUsed: [],
+        fixes: [],
+        practicePhrases: [],
+        words: [],
+        partChecks: [],
+      }),
   },
 }));
 vi.mock("./sets", () => ({
@@ -125,7 +133,7 @@ test("another level starts afresh", async () => {
   expect(says("You speak into the microphone.")).toBe(true);
 });
 
-test("a finished practice asks for feedback, and is left for the tab", async () => {
+test("a finished practice gets feedback, and can be followed by another", async () => {
   startFakes();
   const media = fakeMedia();
   sets.has = true;
@@ -141,6 +149,7 @@ test("a finished practice asks for feedback, and is left for the tab", async () 
   await wait(1);
   await press("Done");
   await press("Finish part 3");
-  expect(says(/Getting your feedback/)).toBe(true);
+  await press("Practise again");
+  expect(says("You speak into the microphone.")).toBe(true);
   await goesBack();
 });

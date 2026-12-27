@@ -11,6 +11,7 @@ import styles from "./ConversationFeedback.module.css";
 import { Disclosure } from "./Disclosure";
 import { Notice } from "./focus";
 import { LevelBadge } from "./LevelBadge";
+import { Pattern } from "./Pattern";
 import { WordRow } from "./WordRow";
 
 export interface SuggestedWord {
@@ -63,6 +64,7 @@ function Words({
   const [saving, setSaving] = useState<"no" | "busy" | "done" | "failed">("no");
   const chosen = words.filter((one) => picked.has(one.word));
   const ready = chosen.length > 0 && (saving === "no" || saving === "failed");
+  const busy = saving === "busy";
   const save = () => {
     setSaving("busy");
     onSave(chosen).then(
@@ -96,6 +98,8 @@ function Words({
                     type="checkbox"
                     aria-label={`Save ${one.word}`}
                     checked={picked.has(one.word)}
+                    // What is being saved stays what is said to be saved.
+                    disabled={busy}
                     onChange={() => {
                       const next = new Set(picked);
                       if (!next.delete(one.word)) next.add(one.word);
@@ -114,8 +118,8 @@ function Words({
         variant="secondary"
         // Not `disabled`, which would drop the focus.
         unavailable={!ready}
-        onClick={(clicks) => {
-          if (clicks < 2 && ready) save();
+        onClick={() => {
+          if (ready) save();
         }}
       >
         {saving === "done"
@@ -133,6 +137,7 @@ export function ConversationFeedback({
   badge,
   summary,
   children,
+  noFixes,
   onSave,
 }: {
   feedback: Feedback;
@@ -141,21 +146,35 @@ export function ConversationFeedback({
   summary?: string;
   // What one section adds to the first card, under the takeaway.
   children?: ReactNode;
+  // Said where there are no fixes; without it nothing is.
+  noFixes?: string;
   onSave: (words: SuggestedWord[]) => Promise<void>;
 }) {
   const { takeaway, fixes, words, practicePhrases, grammarUsed } = feedback;
+  const headed = badge !== undefined || summary !== undefined;
   return (
     <div className={styles.body}>
-      <section className={styles.card}>
-        {(badge !== undefined || summary !== undefined) && (
-          <div className={styles.head}>
-            <span className={styles.badge}>{badge}</span>
-            <span>{summary}</span>
-          </div>
-        )}
-        {takeaway && <p className={styles.takeaway}>{takeaway}</p>}
-        {children}
-      </section>
+      {(headed || takeaway !== "" || children !== undefined) && (
+        <section className={styles.card}>
+          {headed && (
+            <div className={styles.head}>
+              <span className={styles.badge}>{badge}</span>
+              <span>{summary}</span>
+            </div>
+          )}
+          {takeaway && (
+            <p className={styles.takeaway}>
+              <Pattern text={takeaway} />
+            </p>
+          )}
+          {children}
+        </section>
+      )}
+      {fixes.length === 0 && noFixes !== undefined && (
+        <section className={styles.card}>
+          <p>{noFixes}</p>
+        </section>
+      )}
       {fixes.length > 0 && (
         <section className={styles.card}>
           <div className={styles.head}>
@@ -167,13 +186,19 @@ export function ConversationFeedback({
               <li key={fix.id} className={styles.item}>
                 <span className={styles.wrong}>
                   You said <span lang="zh-CN">{fix.wrongZh}</span> (
-                  {fix.wrongPy})
+                  <span lang="zh-Latn">{fix.wrongPy}</span>)
                 </span>
                 <span lang="zh-CN" className={styles.right}>
                   {fix.rightZh}
                 </span>
-                <span className={styles.small}>{fix.rightPy}</span>
-                {fix.note && <span>{fix.note}</span>}
+                <span lang="zh-Latn" className={styles.small}>
+                  {fix.rightPy}
+                </span>
+                {fix.note && (
+                  <span>
+                    <Pattern text={fix.note} />
+                  </span>
+                )}
               </li>
             ))}
           </ul>
@@ -182,12 +207,16 @@ export function ConversationFeedback({
       {words.length > 0 && <Words words={words} onSave={onSave} />}
       {practicePhrases.length > 0 && (
         <Disclosure
-          label="Practise saying these"
+          label={
+            <>
+              Practise saying these{" "}
+              <span className={styles.small}>
+                Speech recognition doesn't grade tones.
+              </span>
+            </>
+          }
           count={practicePhrases.length}
         >
-          <p className={styles.small}>
-            Speech recognition doesn't grade tones.
-          </p>
           <ul className={styles.list}>
             {practicePhrases.map((one) => (
               <li key={one.id} className={styles.item}>
@@ -195,10 +224,14 @@ export function ConversationFeedback({
                   <span lang="zh-CN" className={styles.right}>
                     {one.word}
                   </span>{" "}
-                  {one.pinyin}
+                  <span lang="zh-Latn">{one.pinyin}</span>
                 </span>
                 <span className={styles.small}>{REASONS[one.reasonTag]}</span>
-                {one.note && <span>{one.note}</span>}
+                {one.note && (
+                  <span>
+                    <Pattern text={one.note} />
+                  </span>
+                )}
               </li>
             ))}
           </ul>
@@ -209,8 +242,12 @@ export function ConversationFeedback({
           <ul className={styles.list}>
             {grammarUsed.map((use) => (
               <li key={use.grammarId + use.pattern} className={styles.item}>
-                <span>{use.pattern}</span>
-                <span className={styles.small}>{use.note}</span>
+                <span>
+                  <Pattern text={use.pattern} />
+                </span>
+                <span className={styles.small}>
+                  <Pattern text={use.note} />
+                </span>
               </li>
             ))}
           </ul>

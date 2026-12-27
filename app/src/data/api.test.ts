@@ -381,8 +381,9 @@ const made = {
   fixes: [],
   practicePhrases: [],
   words: [],
-  partChecks: [],
+  partChecks: [1, 2, 3].map((part) => ({ part, state: "done", note: "" })),
 };
+const word = { word: "茶", pinyin: "chá", level: 1, meanings: ["tea"] };
 
 test("an attempt goes for feedback, and may take two minutes", async () => {
   const asked = await server(() => Response.json(made));
@@ -409,12 +410,18 @@ test("a feedback is given up after 120 seconds, and not before", async () => {
   vi.useRealTimers();
 });
 
-test.each([null, {}, { ...made, takeaway: 1 }, { ...made, partChecks: "" }])(
-  "a feedback that is none, %j, is a failure",
-  async (body) => {
-    await server(() => Response.json(body));
-    await expect(
-      api.speakingFeedback(attempt, new AbortController().signal),
-    ).rejects.toMatchObject({ code: "provider_unavailable" });
-  },
-);
+test.each([
+  null,
+  {},
+  { ...made, takeaway: 1 },
+  { ...made, partChecks: "" },
+  { ...made, partChecks: [] },
+  { ...made, fixes: [null] },
+  { ...made, words: [{ word: "茶" }] },
+  { ...made, words: [{ ...word, level: 9 }] },
+])("a feedback that is none, %j, is a failure", async (body) => {
+  await server(() => Response.json(body));
+  await expect(
+    api.speakingFeedback(attempt, new AbortController().signal),
+  ).rejects.toMatchObject({ code: "provider_unavailable" });
+});

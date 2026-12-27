@@ -22,7 +22,7 @@ import type { ClipPlayer } from "../../ui/useClipPlayer";
 import type { useExamPlayback } from "../../ui/useExamPlayback";
 import { missedOf, type Attempt } from "./attempt";
 import { evidenceOf, seconds, type Clip } from "./clips";
-import { Pattern } from "./Pattern";
+import { Pattern } from "../../ui/Pattern";
 import styles from "./questions.module.css";
 
 type Exam = ReturnType<typeof useExamPlayback>;

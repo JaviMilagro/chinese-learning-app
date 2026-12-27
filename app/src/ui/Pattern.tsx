@@ -1,5 +1,6 @@
-// A grammar pattern as the content file writes it, such as "很 + adjective
-// (hěn + adj.)", with its Chinese and pinyin marked for a screen reader.
+// A line of English with Chinese in it, such as a grammar pattern "很 +
+// adjective (hěn + adj.)", with its Chinese and pinyin marked for a screen
+// reader.
 
 import type { ReactNode } from "react";
 
