@@ -3,7 +3,9 @@
 
 import { expect, test, type BrowserContext, type Page } from "@playwright/test";
 import { readFileSync } from "node:fs";
+import { fits as allFits } from "./fits";
 import { signedIn } from "./learner";
+import { doubleText } from "./text";
 
 const { items } = JSON.parse(
   readFileSync("../data/content/quiz/hsk1.json", "utf8"),
@@ -127,8 +129,13 @@ async function startQuiz(page: Page) {
   await button(page, "HSK level: HSK 2").click();
   await page.getByText("HSK 1", { exact: true }).click();
   await button(page, "5").click();
+  await button(page, "Skills · All 4").click();
+  // Within the group: the row above it names the skills that are still on.
   for (const skill of ["Reading", "Pinyin", "Sentences"])
-    await button(page, skill).click();
+    await page
+      .getByRole("group", { name: "Skills" })
+      .getByRole("button", { name: skill })
+      .click();
   await button(page, "Start 5-question HSK 1 quiz").click();
   await expect(page.getByText("HSK 1 · Listening")).toBeVisible();
   const ids = new URL(page.url()).searchParams.get("q")?.split(",") ?? [];
@@ -365,6 +372,29 @@ test("with doubled text no control is focused behind the buttons", async ({
   }
   await expect(button(page, "Save all missed items")).toBeFocused();
 });
+
+for (const width of [320, 390]) {
+  test(`the skills row fits ${String(width)} px, opened and with large text`, async ({
+    context,
+    page,
+  }) => {
+    await page.setViewportSize({ width, height: 844 });
+    await signedIn(context);
+    await database(context);
+    await page.goto("/test");
+    await button(page, "Skills · All 4").click();
+    const skills = page.getByRole("group", { name: "Skills" });
+    await skills.getByRole("button", { name: "Listening" }).click();
+    // The longest the row gets: every name but one.
+    const row = button(page, /^Skills · Reading/);
+    await expect(row).toBeVisible();
+    await doubleText(page);
+    await allFits(page);
+    await row.click();
+    await expect(skills).toBeHidden();
+    await allFits(page);
+  });
+}
 
 test("forced colours keep the hub's selected tab readable", async ({
   context,
