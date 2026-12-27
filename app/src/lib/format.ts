@@ -28,6 +28,13 @@ export function capitalize(text: string): string {
   return text.charAt(0).toUpperCase() + text.slice(1);
 }
 
+// A time on the learner's clock.
+export const clockTime = (at: string) =>
+  new Date(at).toLocaleTimeString("en-GB", {
+    hour: "2-digit",
+    minute: "2-digit",
+  });
+
 // How often the exam plays a clip: once or twice.
 export function times(plays: number): string {
   return plays === 1 ? "once" : "twice";
@@ -77,6 +84,30 @@ export function passRule(exam: Exam) {
         : `${plural(passScore - total, "pt")} to ${target}`,
   };
 }
+
+// What a result says of its total: the mock report and the profile say the same.
+// Whether it passed is as the server stored it; the line is only counted for how
+// far short a total is.
+export function verdictOf(exam: Exam, total: number, passed: boolean) {
+  const rule = passRule(exam);
+  // What the rule says of a full score is its word for a pass.
+  if (passed) return rule.gap(exam.maxScore ?? total);
+  return passes(exam, total) ? "Not passed" : rule.gap(total);
+}
+
+// Only a full mock unlocks (docs/test-me.md §2.2).
+export const ONLY_FULL_OPENS = "Only a full mock opens the next level.";
+
+// A passed mock below a level whose lessons are not in the app yet.
+export const passKept = (label: string) =>
+  `Your pass is kept. ${label} opens when its lessons arrive.`;
+
+// The sections of a mock, by the id its paper and its result give them.
+export const SECTIONS: Record<string, string> = {
+  L: "Listening",
+  R: "Reading",
+  W: "Writing",
+};
 
 // `total` is the sum of the section scores. HSK 7–9 has no total out of a
 // maximum, so its headline is their mean.

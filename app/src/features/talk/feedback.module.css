@@ -1,0 +1,13 @@
+.screen {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.card {
+  composes: card from "../../ui/shared.module.css";
+}
+
+.said {
+  margin: 0;
+}

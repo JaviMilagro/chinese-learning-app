@@ -4,6 +4,7 @@ import { Fragment, useCallback, useEffect, useRef, useState } from "react";
 import { Navigate, useSearchParams } from "react-router";
 import { useProfile, useTalkHelp } from "../../data/functions";
 import { CONTENT_MAX_LEVEL } from "../../lib/config";
+import { MIC_SAID, type MicTrouble } from "../../lib/microphone";
 import { byId } from "../../lib/levels";
 import { Button } from "../../ui/Button";
 import { Disclosure } from "../../ui/Disclosure";
@@ -15,20 +16,23 @@ import { SectionBackground } from "../../ui/SectionBackground";
 import { useLeave } from "../../ui/useLeave";
 import { useLoaded } from "../../ui/WhenRead";
 import { englishHelp } from "./englishHelp";
+import { Feedback } from "./Feedback";
 import styles from "./live.module.css";
-import { wasTapped } from "./tap";
+import { forgetTap, wasTapped } from "./tap";
 import { topicsOf } from "./topics";
 import { useTalk, type Phase, type TalkStart } from "./useTalk";
 
 // What the line under the orb says once it is not a matter of who speaks.
-const SAYS: Record<Exclude<Phase, "live">, string> = {
+const SAYS: Record<Exclude<Phase, "live" | "ended">, string> = {
+  ...MIC_SAID,
   connecting: "Connecting…",
-  ended: "The talk has ended.",
   lost: "The connection was lost.",
   full: "No more talks can be started today.",
   failed:
     "Talk To Me could not start. Check your connection and the microphone, then try again.",
 };
+
+const isMic = (phase: Phase): phase is MicTrouble => phase in MIC_SAID;
 
 function Talk({
   onLeave,
@@ -40,7 +44,8 @@ function Talk({
   onLeave: () => void;
   onAgain: () => void;
 }) {
-  const { phase, turns, speaking, muted, toggleMute } = useTalk(start);
+  const { phase, turns, speaking, muted, end, feedback, toggleMute } =
+    useTalk(start);
   // A file of the app could not be fetched: the app offers Reload, and asking
   // again would fail the same way.
   const stale = useStale();
@@ -53,6 +58,15 @@ function Talk({
   const listening = speaking ? "小雅 is speaking" : "Listening to you";
   const who = muted ? "Muted" : listening;
   const tone = speaking ? "agent" : muted ? "muted" : "user";
+  if (phase === "ended")
+    return (
+      <Feedback
+        about={title}
+        ask={feedback}
+        onAgain={onAgain}
+        onLeave={onLeave}
+      />
+    );
   return (
     <div className={styles.screen}>
       <ScreenHeader
@@ -70,12 +84,17 @@ function Talk({
               ? tone
               : phase === "connecting"
                 ? "thinking"
-                : "idle"
+                : isMic(phase)
+                  ? "sleeping"
+                  : "idle"
           }
         />
         <p role="status" className={styles.status}>
           {phase === "live" ? who : SAYS[phase]}
         </p>
+        {isMic(phase) && (
+          <p className={styles.privacy}>No microphone audio is stored.</p>
+        )}
       </div>
       <ol
         ref={list}
@@ -125,7 +144,10 @@ function Talk({
             </Button>
             <Button
               onClick={(clicks) => {
-                if (clicks <= 1) onLeave();
+                if (clicks > 1) return;
+                // Not yet connected, there is no talk to tell of.
+                if (phase === "live") end();
+                else onLeave();
               }}
             >
               End
@@ -133,7 +155,9 @@ function Talk({
           </>
         ) : (
           <>
-            {((phase === "failed" && !stale) || phase === "lost") && (
+            {((phase === "failed" && !stale) ||
+              phase === "lost" ||
+              isMic(phase)) && (
               <Button
                 onClick={(clicks) => {
                   if (clicks <= 1) onAgain();
@@ -154,6 +178,9 @@ function Talk({
 
 export function Live() {
   const [tapped] = useState(wasTapped);
+  // Used up: wherever the learner goes from here, the way back starts no talk.
+  // The state above is already read where an effect is run twice.
+  useEffect(() => forgetTap, []);
   return tapped ? <Call /> : <Navigate to="/talk" replace />;
 }
 
