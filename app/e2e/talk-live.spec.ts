@@ -15,12 +15,13 @@ const button = (page: Page, name: string) =>
 
 // In place of the SDK's module as the development server serves it. 小雅 says
 // her first line and the two go on, the learner at length.
-const sdk = (turns: number) => `export const Conversation = {
+const sdk = (turns: number, tip = false) => `export const Conversation = {
   async startSession(options) {
     setTimeout(() => {
       options.onMessage({ role: "agent", message: options.overrides.agent.firstMessage });
       for (let at = 1; at < ${String(turns)}; at++)
         options.onMessage({ role: at % 2 ? "user" : "agent", message: "我今天很忙，上午去学校上课，下午跟朋友一起去商店买东西。" });
+      ${tip ? `options.clientTools.emit_inline_tip({ zh: "两碗米饭", pinyin: "liǎng wǎn mǐfàn", note: "Food in a bowl is counted with 碗, not with 个." });` : ""}
     });
     return {
       getId: () => "conv_1",
@@ -30,10 +31,10 @@ const sdk = (turns: number) => `export const Conversation = {
   },
 };`;
 
-async function standIns(context: BrowserContext, turns = 2) {
+async function standIns(context: BrowserContext, turns = 2, tip = false) {
   await signedIn(context);
   await context.route("**/.vite/deps/@elevenlabs_client.js*", (route) =>
-    route.fulfill({ body: sdk(turns), contentType: "text/javascript" }),
+    route.fulfill({ body: sdk(turns, tip), contentType: "text/javascript" }),
   );
   const headers = { "access-control-allow-origin": "*" };
   await context.route("https://api.test/health", (route) =>
@@ -147,6 +148,24 @@ for (const [width, height] of [
     await page.screenshot({
       path: info.outputPath(`long-${String(width)}.png`),
     });
+  });
+
+for (const large of [false, true])
+  test(`a tip opens and fits (double text: ${String(large)})`, async ({
+    page,
+    context,
+  }) => {
+    await page.setViewportSize({ width: 320, height: 640 });
+    await standIns(context, 2, true);
+    await start(page);
+    const tip = page.getByRole("button", { name: /^Tip:/ });
+    await tip.click();
+    await expect(page.getByText(/counted with 碗/)).toBeVisible();
+    if (large) await doubleText(page);
+    await fits(page);
+    await tip.scrollIntoViewIfNeeded();
+    await expect(tip).toBeInViewport({ ratio: 1 });
+    await expect(button(page, "End")).toBeVisible();
   });
 
 test("a reload of the talk goes to the start screen and finishes it", async ({

@@ -3,6 +3,13 @@
 
 import type { Routes } from "../../lib/api-types";
 
+// A correction 小雅 shows for something the learner said.
+export interface Tip {
+  zh: string;
+  pinyin: string;
+  note: string;
+}
+
 export interface Turn {
   speaker: "agent" | "user";
   zh: string;
@@ -13,6 +20,7 @@ export interface CallEvents {
   // 小雅 was talked over: her last turn ends where she stopped.
   cut: (whole: string, said: string) => void;
   speaking: (speaking: boolean) => void;
+  tip: (tip: Tip) => void;
   // The call is over, by 小雅's end, ours, or a fault.
   ended: (fault: boolean) => void;
 }
@@ -46,6 +54,17 @@ export async function startCall(
       tts: { speed: connection.speed },
     },
     stripAudioTags: true,
+    // The tools of server/talk_agent/tools.json. What they are given is the
+    // model's own, so it is looked at before it is shown.
+    clientTools: {
+      emit_inline_tip: ({ zh, pinyin, note }: Partial<Tip>) => {
+        const text = (part: unknown) =>
+          typeof part === "string" ? part.trim() : "";
+        const [natural, why] = [text(zh), text(note)];
+        if (natural && why)
+          on.tip({ zh: natural, pinyin: text(pinyin), note: why });
+      },
+    },
     onMessage: ({ role, message }) => {
       on.turn({ speaker: role, zh: message });
     },

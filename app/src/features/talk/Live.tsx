@@ -1,11 +1,12 @@
 // The talk itself (docs/talk-to-me.md §4.2): 小雅, what is said, Mute and End.
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { Fragment, useCallback, useEffect, useRef, useState } from "react";
 import { Navigate, useSearchParams } from "react-router";
 import { useProfile, useTalkHelp } from "../../data/functions";
 import { CONTENT_MAX_LEVEL } from "../../lib/config";
 import { byId } from "../../lib/levels";
 import { Button } from "../../ui/Button";
+import { Disclosure } from "../../ui/Disclosure";
 import { Loading } from "../../ui/Loading";
 import { NeuralOrb } from "../../ui/NeuralOrb";
 import { useStale } from "../../ui/Reload";
@@ -83,12 +84,33 @@ function Talk({
         className={styles.turns}
       >
         {turns.map((turn, at) => (
-          <li key={at} className={styles.turn} data-speaker={turn.speaker}>
-            <span className={styles.name}>
-              {turn.speaker === "agent" ? "小雅: " : "You: "}
-            </span>
-            <span lang="zh-CN">{turn.zh}</span>
-          </li>
+          <Fragment key={at}>
+            <li className={styles.turn} data-speaker={turn.speaker}>
+              <span className={styles.name}>
+                {turn.speaker === "agent" ? "小雅: " : "You: "}
+              </span>
+              <span lang="zh-CN">{turn.zh}</span>
+            </li>
+            {turn.tip && (
+              <li key={turn.tip.id} className={styles.tip}>
+                <Disclosure
+                  label={
+                    <>
+                      Tip: <span lang="zh-CN">{turn.tip.zh}</span>
+                      {turn.tip.pinyin && (
+                        <>
+                          {" "}
+                          <span lang="zh-Latn">({turn.tip.pinyin})</span>
+                        </>
+                      )}
+                    </>
+                  }
+                >
+                  <p className={styles.note}>{turn.tip.note}</p>
+                </Disclosure>
+              </li>
+            )}
+          </Fragment>
         ))}
       </ol>
       <div className={styles.controls}>

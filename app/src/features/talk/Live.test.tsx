@@ -671,6 +671,52 @@ test("a talk under way elsewhere is not finished under it", async () => {
   release();
 });
 
+const tip = (zh: string, pinyin = "liǎng wǎn mǐfàn") => {
+  act(() => {
+    on.tip({ zh, pinyin, note: `Why ${zh}.` });
+  });
+};
+
+test("a tip stands closed under what the learner said, and is not sent", async () => {
+  await open();
+  await says("Listening to you");
+  tip("早");
+  expect(lines()).toEqual([]);
+  turn("user", "你好");
+  turn("user", "两个米饭");
+  turn("agent", "好的，两碗米饭。");
+  tip("两碗米饭");
+  expect(lines()).toEqual([
+    "You: 你好",
+    "You: 两个米饭",
+    expect.stringContaining("Tip: 两碗米饭 (liǎng wǎn mǐfàn)") as string,
+    "小雅: 好的，两碗米饭。",
+  ]);
+  const toggle = screen.getByRole("button", { name: /^Tip:/ });
+  expect(toggle).toHaveAttribute("aria-expanded", "false");
+  expect(screen.getByText("Why 两碗米饭.")).not.toBeVisible();
+  fireEvent.click(toggle);
+  expect(screen.getByText("Why 两碗米饭.")).toBeVisible();
+  // A turn that goes above it leaves it open.
+  act(() => {
+    on.cut("好的，两碗米饭。", "");
+  });
+  expect(screen.getByText("Why 两碗米饭.")).toBeVisible();
+  // Another for the same words takes its place, closed.
+  tip("两碗饭", "");
+  expect(screen.getByRole("button", { name: /^Tip:/ })).toHaveAttribute(
+    "aria-expanded",
+    "false",
+  );
+  expect(lines()[2]).toContain("Tip: 两碗饭 Why");
+  click("End");
+  await settled();
+  expect(finished()?.turns).toEqual([
+    { speaker: "user", zh: "你好", asrLowConfidence: false },
+    { speaker: "user", zh: "两个米饭", asrLowConfidence: false },
+  ]);
+});
+
 // Last: once told that a file is gone, the app stays so.
 test("where the SDK cannot be loaded, no time is booked and Reload is the way", async () => {
   vi.mocked(loadSdk).mockRejectedValue(new TypeError("Failed to fetch"));

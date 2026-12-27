@@ -5,7 +5,7 @@ import { useEffect, useRef, useState } from "react";
 import { api, ApiError } from "../../data/api";
 import { setTalk } from "../../data/functions";
 import type { Routes } from "../../lib/api-types";
-import { loadSdk, startCall, type Turn } from "./agent";
+import { loadSdk, startCall, type Tip, type Turn } from "./agent";
 import { finishKept, finishTalk, holdTalk } from "./finish";
 
 export type TalkStart = Omit<Routes["POST /talk/sessions"]["body"], "id">;
@@ -17,6 +17,11 @@ const clean = (text: string) =>
     .slice(0, 500)
     .join("");
 const MOST_TURNS = 200;
+
+// A turn as the screen shows it: the learner's may have a correction.
+export interface Said extends Turn {
+  tip?: Tip & { id: number };
+}
 // The longest a talk waits for the finishes of the ones left open.
 const KEPT_WAIT_MS = 3000;
 
@@ -25,14 +30,15 @@ export type Phase =
 
 export function useTalk({ level, topicId, englishHelp }: TalkStart) {
   const [phase, setPhase] = useState<Phase>("connecting");
-  const [turns, setTurns] = useState<readonly Turn[]>([]);
+  const [turns, setTurns] = useState<readonly Said[]>([]);
   const [speaking, setSpeaking] = useState(false);
   const [muted, setMuted] = useState(false);
   const mute = useRef<(muted: boolean) => void>(() => undefined);
 
   useEffect(() => {
     const id = crypto.randomUUID();
-    const said: Turn[] = [];
+    const said: Said[] = [];
+    let tips = 0;
     // Read through a function: it changes while something is awaited.
     let left = false;
     const gone = () => left;
@@ -65,7 +71,11 @@ export function useTalk({ level, topicId, englishHelp }: TalkStart) {
       if (call && talk.conversationId === null) await named(call.id);
       await finishTalk(talk, {
         conversationId: call?.id ?? null,
-        turns: said.map((turn) => ({ ...turn, asrLowConfidence: false })),
+        turns: said.map(({ speaker, zh }) => ({
+          speaker,
+          zh,
+          asrLowConfidence: false,
+        })),
       });
       release();
     };
@@ -118,6 +128,13 @@ export function useTalk({ level, topicId, englishHelp }: TalkStart) {
           show();
         },
         speaking: setSpeaking,
+        // For what the learner said last.
+        tip: (tip) => {
+          const turn = said.findLast(({ speaker }) => speaker === "user");
+          if (!turn) return;
+          said[said.indexOf(turn)] = { ...turn, tip: { ...tip, id: ++tips } };
+          show();
+        },
         ended: (fault) => {
           if (finished) return;
           setPhase(fault ? "lost" : "ended");

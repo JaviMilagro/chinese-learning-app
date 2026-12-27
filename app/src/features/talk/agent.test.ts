@@ -23,7 +23,13 @@ test("the call is made as the server said, and reports what happens", async () =
     endSession: vi.fn().mockRejectedValue(new Error("already gone")),
   };
   sdk.startSession.mockResolvedValue(session);
-  const on = { turn: vi.fn(), cut: vi.fn(), speaking: vi.fn(), ended: vi.fn() };
+  const on = {
+    turn: vi.fn(),
+    cut: vi.fn(),
+    speaking: vi.fn(),
+    tip: vi.fn(),
+    ended: vi.fn(),
+  };
   const call = await startCall(
     {
       conversationToken: "token",
@@ -95,7 +101,13 @@ test.each([
     getId: () => "conv_1",
     connection: { getRoom: () => room },
   });
-  const on = { turn: vi.fn(), cut: vi.fn(), speaking: vi.fn(), ended: vi.fn() };
+  const on = {
+    turn: vi.fn(),
+    cut: vi.fn(),
+    speaking: vi.fn(),
+    tip: vi.fn(),
+    ended: vi.fn(),
+  };
   await startCall(
     {
       conversationToken: "token",
@@ -108,4 +120,38 @@ test.each([
   if (why !== undefined) heard(why);
   (sdk.startSession.mock.calls[0]?.[0] as Options).onDisconnect(details);
   expect(on.ended).toHaveBeenCalledWith(fault);
+});
+
+test("a tip is passed on, and one that says nothing is not", async () => {
+  sdk.startSession.mockResolvedValue({ getId: () => "conv_1" });
+  const on = {
+    turn: vi.fn(),
+    cut: vi.fn(),
+    speaking: vi.fn(),
+    tip: vi.fn(),
+    ended: vi.fn(),
+  };
+  await startCall(
+    {
+      conversationToken: "token",
+      dynamicVariables: {},
+      firstMessage: "你好！",
+      speed: 1,
+    },
+    on,
+  );
+  const { clientTools } = sdk.startSession.mock.lastCall?.[0] as {
+    clientTools: { emit_inline_tip: (given: object) => void };
+  };
+  const tell = clientTools.emit_inline_tip;
+  tell({ zh: " 两碗米饭 ", pinyin: "liǎng wǎn mǐfàn", note: "Use 碗." });
+  tell({ zh: "两碗米饭", note: "Use 碗.", grammarId: "G1-001" });
+  tell({ zh: "", pinyin: "a", note: "b" });
+  tell({ zh: "好", pinyin: "hǎo", note: "  " });
+  tell({ zh: 2, note: "b" });
+  tell({});
+  expect(on.tip.mock.calls).toEqual([
+    [{ zh: "两碗米饭", pinyin: "liǎng wǎn mǐfàn", note: "Use 碗." }],
+    [{ zh: "两碗米饭", pinyin: "", note: "Use 碗." }],
+  ]);
 });
