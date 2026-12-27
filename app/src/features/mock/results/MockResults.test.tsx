@@ -222,3 +222,12 @@ test("a mock the server refused is named at its address", async () => {
   open(await submitted([]));
   await said("This HSK 2 full mock could not be saved.");
 });
+
+test("a mock still to be sent says which mock it is", async () => {
+  // The server cannot take it, so it stays on the device.
+  shell.server.state.apiError = { status: 503, code: "provider_unavailable" };
+  const id = await submitted([{ itemId: "one", answer: "B" }]);
+  open(id);
+  await said(/^Saved on this phone/);
+  expect(screen.getByText("HSK 2 · Full mock")).not.toBeNull();
+});

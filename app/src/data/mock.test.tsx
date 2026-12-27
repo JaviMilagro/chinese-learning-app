@@ -15,6 +15,7 @@ import {
   useRefusedMock,
   useSatForms,
   useWaitingMock,
+  useWaitingMockById,
   useWritingSubmissions,
   type MockRequest,
 } from "./functions";
@@ -94,6 +95,7 @@ test("the newest mock of a level that waits to be sent is known", async () => {
   const waiting = renderHook(() => ({
     two: useWaitingMock(2),
     one: useWaitingMock(1),
+    older: useWaitingMockById(first.id),
   })).result;
   expect(waiting.current.two).toBeUndefined();
   offline();
@@ -104,6 +106,12 @@ test("the newest mock of a level that waits to be sent is known", async () => {
     formId: "hsk2-full-1",
   });
   expect(waiting.current.one).toBeUndefined();
+  // Any of them by its id, not only the newest.
+  expect(waiting.current.older).toEqual({
+    id: first.id,
+    level: 2,
+    formId: "hsk2-mini-1",
+  });
 });
 
 test("a mock waits in the outbox and is sent with the same id", async () => {
