@@ -392,3 +392,50 @@ test("marking that fails rejects with the server's code", async () => {
   );
   expect(shown.current.row).toMatchObject({ status: "marking" });
 });
+
+test("with no connection, one mock is tried and the rest wait with it", async () => {
+  const request = mock("hsk2-mini-1");
+  await open(request.id);
+  const real = fetch;
+  let tried = 0;
+  vi.stubGlobal("fetch", (...args: Parameters<typeof fetch>) => {
+    if (!new Request(...args).url.startsWith("https://api.test/"))
+      return real(...args);
+    tried++;
+    return Promise.reject(new TypeError("Failed to fetch"));
+  });
+  offline();
+  await act(() => submitMock(request));
+  await act(() => submitMock(mock("hsk2-mini-2")));
+  tried = 0;
+  await sendAgain();
+  expect(tried).toBe(1);
+  expect(await unsent()).toHaveLength(2);
+});
+
+test("a mock under a quiz's id is refused", async () => {
+  const id = crypto.randomUUID();
+  const request = { ...mock("hsk2-mini-1"), id };
+  const shown = await open(id);
+  await act(() =>
+    saveQuizResult({
+      id,
+      level: 2,
+      totalItems: 1,
+      correctItems: 1,
+      missed: [],
+      skills: ["listening"],
+      asked: ["hsk2-qq-one"],
+    }),
+  );
+  await waitFor(async () => {
+    expect(await unsent()).toEqual([]);
+  });
+  await act(() => submitMock(request));
+  await waitFor(async () => {
+    expect(await refused()).toMatchObject([{ reason: "conflict" }]);
+  });
+  await waitFor(() => {
+    expect(shown.current.row).toBeNull();
+  });
+});

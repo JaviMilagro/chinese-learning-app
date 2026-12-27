@@ -27,6 +27,13 @@ export class ApiError extends Error {
 
 export const unavailable = () => new ApiError("provider_unavailable");
 
+// Nothing came back at all: no connection, or the time was over.
+export class NoAnswer extends ApiError {
+  constructor() {
+    super("provider_unavailable");
+  }
+}
+
 // The server's error in an answer, or that it is not one of the server's.
 async function errorOf(response: Response) {
   // The server's shape, as far as it is believed: each field is looked at.
@@ -107,7 +114,7 @@ export async function request<R extends Route>(
     // A redirect could end on a 204 from somewhere else, and would read as done.
     redirect: "error",
   }).catch(() => {
-    throw unavailable();
+    throw new NoAnswer();
   });
   const expected = ROUTES[route];
   if (response.status !== expected.status) throw await errorOf(response);
