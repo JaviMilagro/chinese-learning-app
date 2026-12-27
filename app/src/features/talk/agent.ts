@@ -121,8 +121,14 @@ export async function startCall(
       },
     },
     onMessage: ({ role, message }) => {
-      // What we send for the learner is nothing they said.
-      if (role === "user" && (message === STUCK || message.startsWith(PICKED)))
+      // Nothing the learner said: what we send for them, and the "..." the
+      // service writes for a silence or a noise.
+      if (
+        role === "user" &&
+        (message === STUCK ||
+          message.startsWith(PICKED) ||
+          !/[\p{L}\p{N}]/u.test(message))
+      )
         return;
       on.turn({ speaker: role, zh: message });
     },

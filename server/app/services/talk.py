@@ -27,6 +27,12 @@ log = logging.getLogger("app")
 SHORTEST_CALL = 30
 # A call in one of these has no length yet.
 ONGOING = ("initiated", "in-progress")
+# Only a deletion of one in these lasts: one sent while a call is "processing" is answered 204 and the conversation
+# stays (seen on 27 Dec 2026).
+PROCESSED = ("done", "failed")
+# A call just ended is still being processed: how long to wait, in seconds, before each new try to delete it.
+LATER = (5, 15, 40)
+pause = time.sleep
 # A call not listed after this long is taken never to be.
 TOO_LONG = timedelta(days=1)
 # How many of a learner's other talks one request tidies at ElevenLabs.
@@ -264,7 +270,6 @@ def finish(
         # Still not finished: a start added a call while this counted them.
         if row is None or row["duration_seconds"] is None:
             raise ProviderError
-    _delete_calls(db, voice, row)
     return row
 
 
@@ -342,28 +347,49 @@ def _settle(
         log.error("units not booked %s %s %s", Feature.TALK_SECONDS, seconds - reserved, type(exc).__name__)
 
 
-def _delete_calls(db: Supabase, voice: ElevenLabs | None, row: dict[str, Any]) -> None:
-    """Deletes ElevenLabs' copies of a talk's calls. A failure is left to a later request."""
+def _delete_calls(db: Supabase, voice: ElevenLabs | None, row: dict[str, Any]) -> bool:
+    """Deletes ElevenLabs' copies of a talk's calls. A failure is left to a later request. True when a call is still
+    being processed, so that a little later it can be deleted.
+    """
     if voice is None:
-        return
+        return False
+    waiting = False
 
     def note(conversation: str, seconds: int | None, deleted: bool) -> None:
         db.rpc("note_talk_call", p_session=row["id"], p_conversation=conversation, p_seconds=seconds, p_deleted=deleted)
 
     try:
         for each in row["conversation_ids"]:
+            call = voice.conversation(each)
+            waiting = waiting or bool(call and call.status == "processing")
+            if call and call.status in ONGOING:
+                continue
             # A talk not finished is still to be counted: the length is noted before the copy goes.
-            if row["duration_seconds"] is None:
-                call = voice.conversation(each)
-                if call and call.status in ONGOING:
-                    continue
-                if call:
-                    note(each, call.metadata.call_duration_secs, False)
+            if call and row["duration_seconds"] is None:
+                note(each, call.metadata.call_duration_secs, False)
+            if call and call.status not in PROCESSED:
+                continue
             # One that is not there may only not be listed yet: its id is kept until the talk is a day old.
             if voice.delete(each) or _old(row):
                 note(each, None, True)
     except Exception as exc:
         log.error("talk not deleted at the provider %s %s", row["id"], type(exc).__name__)
+    return waiting
+
+
+def delete_processed(db: Supabase, voice: ElevenLabs | None, session: UUID) -> None:
+    """Run after the answer of a finish: deletes the talk's calls, waiting for one ElevenLabs is still processing. What
+    is left after the last try is left to delete_left_over, and to the agent's own retention.
+    """
+    for wait in (0, *LATER):
+        pause(wait)
+        try:
+            row = _talk_of(db, session)
+        except Exception as exc:
+            log.error("old talks not read %s", type(exc).__name__)
+            return
+        if row is None or not _delete_calls(db, voice, row):
+            return
 
 
 def delete_left_over(db: Supabase, voice: ElevenLabs | None, user: UUID, current: UUID) -> None:

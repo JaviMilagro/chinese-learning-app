@@ -49,6 +49,24 @@ def test_the_agent_limits_what_a_call_and_a_day_can_cost() -> None:
     }
 
 
+def test_the_agent_uses_one_model_and_takes_speech_and_text_only() -> None:
+    conversation = AGENT["conversation_config"]
+    prompt = conversation["agent"]["prompt"]
+    # Left out, the service picks another company's model, and another again as its fallback.
+    assert prompt["llm"].startswith("claude-") and AGENT["platform_settings"]["analysis_llm"].startswith("claude-")
+    assert prompt["backup_llm_config"] == {"preference": "disabled"}
+    # On by default.
+    assert conversation["conversation"]["file_input"] == {"enabled": False}
+    # Any time here has her speak again into a learner's silence, and be paid for it.
+    assert conversation["turn"]["turn_timeout"] == -1
+
+
+def test_a_tool_only_writes_on_the_screen_and_holds_no_speech() -> None:
+    tools = json.loads((Path(__file__).parents[1] / "talk_agent/tools.json").read_text("utf-8"))
+    # Else she answered twice around a tip, or spoke of it aloud.
+    assert [(tool["pre_tool_speech"], tool["execution_mode"]) for tool in tools] == [("off", "async")] * 2
+
+
 def test_the_prompt_knows_what_the_app_sends_for_the_learner() -> None:
     prompt = AGENT["conversation_config"]["agent"]["prompt"]["prompt"]
     app = (Path(__file__).parents[2] / "app/src/features/talk/agent.ts").read_text("utf-8")

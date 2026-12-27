@@ -6,7 +6,8 @@ HSK Speaking's, with the model Scribe v3:
 https://elevenlabs.io/docs/api-reference/speech-to-text/convert
 https://elevenlabs.io/docs/api-reference/speech-to-text/delete
 
-No call has been made to the real service: the tests answer as the reference says.
+The real service was first called on 27 Dec 2026. The tests answer as it did then, and as the reference says where it was
+not seen.
 """
 
 import logging
@@ -139,7 +140,7 @@ class ElevenLabs:
             log.warning("a transcript at ElevenLabs was not deleted: %s", type(exc).__name__)
             return
         # The id has just come from the service, so a 404 means it was not deleted.
-        if response.status_code != 200:
+        if not response.is_success:
             log.warning("a transcript at ElevenLabs was not deleted: %s", response.status_code)
 
     def _send(self, method: str, path: str, missing: bool = False, **kwargs: Any) -> httpx2.Response:
@@ -147,7 +148,8 @@ class ElevenLabs:
             response = self.client.request(method, path, **kwargs)
         except httpx2.TransportError:
             raise NoAnswer from None
-        if response.status_code != 200 and not (missing and response.status_code == 404):
+        # A deletion is answered 204, with nothing.
+        if not response.is_success and not (missing and response.status_code == 404):
             raise ProviderError
         return response
 
