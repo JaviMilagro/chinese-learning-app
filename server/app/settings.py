@@ -61,6 +61,7 @@ class Settings(BaseSettings):
     cap_speaking_feedback: Cap = 3
     cap_speaking_transcripts: Cap = 60
     cap_tts_characters: Cap = 1000
+    cap_talk_feedback: Cap = 20
 
     # A key or an id left blank is none.
     @field_validator("elevenlabs_api_key", "anthropic_api_key")
