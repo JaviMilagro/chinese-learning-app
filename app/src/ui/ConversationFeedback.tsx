@@ -142,7 +142,7 @@ export function ConversationFeedback({
   onSave,
 }: {
   feedback: Feedback;
-  // Such as "Estimated", over the takeaway, with `summary` beside it.
+  // Such as "Practice feedback", over the takeaway, with `summary` beside it.
   badge?: string;
   summary?: string;
   // What one section adds to the first card, under the takeaway.
@@ -188,11 +188,8 @@ export function ConversationFeedback({
                   className={styles.wrong}
                   style={toneVariables(answerTone.wrong)}
                 >
-                  You said{" "}
-                  <s>
-                    <span lang="zh-CN">{fix.wrongZh}</span> (
-                    <span lang="zh-Latn">{fix.wrongPy}</span>)
-                  </s>
+                  You said <span lang="zh-CN">{fix.wrongZh}</span> (
+                  <span lang="zh-Latn">{fix.wrongPy}</span>)
                 </span>
                 <span
                   lang="zh-CN"

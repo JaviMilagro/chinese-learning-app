@@ -1,3 +1,5 @@
+import { progress } from "./progress";
+import { wordsOfLevel } from "./words";
 import { expect, test, vi } from "vitest";
 import { charactersByLevel } from "./characters";
 import {
@@ -30,13 +32,24 @@ const label = (id: number) => (id === 7 ? "7–9" : String(id));
 test("there are seven levels, with the data's labels and word counts", () => {
   expect(levels.map((l) => [l.id, l.label, l.cumulativeWords])).toEqual([
     [1, "HSK 1", 300],
-    [2, "HSK 2", 504],
-    [3, "HSK 3", 1011],
-    [4, "HSK 4", 2030],
-    [5, "HSK 5", 3668],
-    [6, "HSK 6", 5483],
-    [7, "HSK 7–9", 11105],
+    [2, "HSK 2", 497],
+    [3, "HSK 3", 993],
+    [4, "HSK 4", 1989],
+    [5, "HSK 5", 3577],
+    [6, "HSK 6", 5365],
+    [7, "HSK 7–9", 10940],
   ]);
+});
+
+// docs/vocabulary.md §5.1: a level has one number of words, the one that
+// progress is counted over.
+test("a level's words are those progress counts", async () => {
+  for (const id of [1, 2, 3]) {
+    const cards = await Promise.all(
+      Array.from({ length: id }, (_, i) => wordsOfLevel(i + 1)),
+    );
+    expect(progress(cards.flat(), []).total).toBe(byId(id).cumulativeWords);
+  }
 });
 
 // docs/writing.md: HSK 1 and 2 share one list of 100. The count comes from

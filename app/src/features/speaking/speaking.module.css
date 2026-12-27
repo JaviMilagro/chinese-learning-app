@@ -115,38 +115,21 @@ p.status[data-recording] {
   resize: vertical;
 }
 
-/* Which of the three parts this is. */
+/* How far the practice is: a bar in three steps. */
 .steps {
   display: flex;
-  /* With large text a whole step goes to a new line: no word is broken. */
-  flex-wrap: wrap;
   gap: 6px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
 }
 
-.steps li {
-  display: flex;
-  flex: 1 1 5em;
-  align-items: center;
-  justify-content: center;
-  min-height: 40px;
-  padding: 4px 6px;
-  border: 1px solid var(--line);
-  border-radius: var(--radius-control);
+.steps > [aria-hidden] {
+  flex: 1;
+  height: 6px;
+  border-radius: var(--radius-small);
   background: var(--card);
-  color: var(--secondary-text);
-  font-size: 11px;
-  font-weight: 600;
-  line-height: 1.2;
-  text-align: center;
 }
 
-.steps li[aria-current] {
-  border-color: var(--action);
+.steps > [data-reached] {
   background: var(--action);
-  color: var(--card);
 }
 
 /* How one part went. */

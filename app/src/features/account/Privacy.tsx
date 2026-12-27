@@ -17,7 +17,7 @@ const WHAT_WE_STORE = [
   ],
   [
     "AI services",
-    "When you use Talk To Me or AI feedback, what you say or write is processed by AI services. Anthropic keeps requests to its AI model for 30 days. ElevenLabs, which provides the voice, also keeps a copy for a while.",
+    "When you use Talk To Me, HSK Speaking or AI feedback, what you say or write is processed by AI services. Anthropic keeps requests to its AI model for 30 days. ElevenLabs, which provides the voice, also keeps a copy for a while.",
   ],
   [
     "This device",

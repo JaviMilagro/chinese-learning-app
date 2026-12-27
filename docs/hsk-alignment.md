@@ -24,7 +24,7 @@ Sample content for HSK N uses only words from levels 1..N, and at least one item
 
 ## 2. One way to show levels
 
-Every screen that shows levels uses exactly this list, labels and counts (cumulative words, from the syllabus), and the same field names:
+Every screen that shows levels uses exactly this list, labels and counts (cumulative words, from the syllabus), and the same field names. The app's screens show one number of words for a level instead, the one progress counts (HSK 2: 497; owner, 27 Dec 2026):
 
 ```js
 var LEVELS = [

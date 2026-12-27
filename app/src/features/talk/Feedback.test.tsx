@@ -1,5 +1,6 @@
 // The feedback on a talk (docs/talk-to-me.md §4.3, §8).
 
+import { answerTone } from "../../lib/theme";
 import { act, fireEvent, render, screen } from "@testing-library/react";
 import { createMemoryRouter, RouterProvider } from "react-router";
 import { afterEach, expect, test, vi } from "vitest";
@@ -93,7 +94,7 @@ test("the feedback is shown under the talk's line, with no score", async () => {
   expect(again).toHaveBeenCalled();
 });
 
-test("what was said is struck through, and said to have been said", async () => {
+test("what was said is not struck through, and said to have been said", async () => {
   const fix = {
     id: "fix1",
     wrongZh: "两个米饭",
@@ -109,9 +110,13 @@ test("what was said is struck through, and said to have been said", async () => 
   expect(
     screen.getByRole("heading", { name: "Fixes to try · 1" }),
   ).toBeDefined();
-  const struck = container.querySelector("s");
-  expect(struck?.textContent).toBe("两个米饭 (liǎng ge mǐfàn)");
-  expect(struck?.parentElement?.textContent).toContain("You said ");
+  // docs/talk-to-me.md §4.3: a line through it would cross the tone marks.
+  expect(container.querySelector("s, del, strike")).toBeNull();
+  const said = screen.getByText("两个米饭").parentElement;
+  expect(said?.textContent).toBe("You said 两个米饭 (liǎng ge mǐfàn)");
+  expect(said?.style.getPropertyValue("--tone-text")).toBe(
+    answerTone.wrong.text,
+  );
 });
 
 test("a talk on a topic has its name on the line", async () => {
