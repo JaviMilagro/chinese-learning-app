@@ -72,14 +72,18 @@ const sections = [
   section("/test", async () => {
     const feature = await import("./features/testme/routes");
     const { mockRoutes } = await import("./features/mock/routes");
+    const { SpeakingTab, SpeakingScreen } =
+      await import("./features/speaking/routes");
     const { ComingLater, SpeakingLater } = feature;
+    const Speaking = ({ level }: { level: number }) => (
+      <SpeakingTab level={level} later={<SpeakingLater level={level} />} />
+    );
     return [
-      ...feature.testmeRoutes({ Mock: ComingLater, Speaking: SpeakingLater }),
+      ...feature.testmeRoutes({ Mock: ComingLater, Speaking }),
       ...mockRoutes,
-      // Until features/speaking brings its screens.
       {
         path: "/test/speaking",
-        element: <SpeakingOpen screen={<ComingLater />} />,
+        element: <SpeakingOpen screen={<SpeakingScreen />} />,
       },
     ];
   }),

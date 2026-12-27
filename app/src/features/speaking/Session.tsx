@@ -5,11 +5,10 @@
 import { useState, type ReactNode } from "react";
 import type { SpeakingSet } from "../../lib/content-types";
 import { byId } from "../../lib/levels";
-import { sectionVariables } from "../../lib/theme";
 import { Button } from "../../ui/Button";
 import { ConfirmDialog } from "../../ui/ConfirmDialog";
-import { ScreenHeader } from "../../ui/ScreenHeader";
 import { useLeave } from "../../ui/useLeave";
+import { Frame } from "./Frame";
 import { Part1 } from "./Part1";
 import { Part2 } from "./Part2";
 import { Part3 } from "./Part3";
@@ -64,38 +63,31 @@ export function Session({
   if (ended?.attempt.answers.length) return feedback(ended.attempt);
   if (!part || ended)
     return (
-      <main className={styles.page} style={sectionVariables("writing")}>
-        <ScreenHeader
-          title={title}
-          backLabel="Back to Test Me"
-          onBack={leave}
-        />
-        <section className={styles.card}>
-          {ended ? (
+      <Frame title={title} onBack={leave}>
+        {ended ? (
+          <p className={styles.quiet}>
+            {ended.capped
+              ? "Today's limit for recordings is used up, and no answer was recorded."
+              : "No answer was recorded, so there is nothing to give feedback on."}
+          </p>
+        ) : (
+          <>
             <p className={styles.quiet}>
-              {ended.capped
-                ? "Today's limit for recordings is used up, and no answer was recorded."
-                : "No answer was recorded, so there is nothing to give feedback on."}
+              Three parts, about {exam.speaking?.minutes} minutes.
             </p>
-          ) : (
-            <>
-              <p className={styles.quiet}>
-                Three parts, about {exam.speaking?.minutes} minutes.
-              </p>
-              <p className={styles.quiet}>
-                Reloading the page loses this practice.
-              </p>
-              <Button
-                onClick={once(() => {
-                  setPart(1);
-                })}
-              >
-                Start
-              </Button>
-            </>
-          )}
-        </section>
-      </main>
+            <p className={styles.quiet}>
+              Reloading the page loses this practice.
+            </p>
+            <Button
+              onClick={once(() => {
+                setPart(1);
+              })}
+            >
+              Start
+            </Button>
+          </>
+        )}
+      </Frame>
     );
 
   const rest = { level: set.level, send, onDone: done, onBack: leaving.ask };

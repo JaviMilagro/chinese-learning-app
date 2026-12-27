@@ -42,7 +42,29 @@ export function call<R extends Route>(
   );
 }
 
+// A recording takes longer to send and to hear than other calls take, in ms.
+const HEARING_MS = 60_000;
+
 export const api = {
   // Removes the account and all it holds. Sign out afterwards.
   deleteAccount: (): Promise<void> => call("DELETE /account"),
+  // The words of one spoken answer. `signal` gives up on it. Built without
+  // AbortSignal.any, which the oldest supported browsers lack.
+  transcribe: (audio: Blob, signal: AbortSignal) => {
+    const giveUp = new AbortController();
+    const abort = () => {
+      giveUp.abort();
+    };
+    const tooLong = setTimeout(abort, HEARING_MS);
+    signal.addEventListener("abort", abort);
+    return request(
+      "POST /speaking/transcribe",
+      { body: audio },
+      token,
+      () => giveUp.signal,
+    ).finally(() => {
+      clearTimeout(tooLong);
+      signal.removeEventListener("abort", abort);
+    });
+  },
 };
