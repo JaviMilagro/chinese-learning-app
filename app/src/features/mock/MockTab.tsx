@@ -15,7 +15,7 @@ import {
   passRule,
   scoreOutOf,
 } from "../../lib/format";
-import { byId } from "../../lib/levels";
+import { byId, mockName } from "../../lib/levels";
 import { hasMock, paperIds, paperLength } from "../../lib/mocks";
 import { resultTone } from "../../lib/theme";
 import { Button } from "../../ui/Button";
@@ -27,10 +27,6 @@ import { MOCK_NAMES } from "./paper";
 import { loadPaper } from "./papers";
 import { SECTIONS } from "./results/partNames";
 import { restore, type Session } from "./session";
-
-type Length = keyof typeof MOCK_NAMES;
-
-const named = (length: Length) => MOCK_NAMES[length].toLowerCase();
 
 // The mock under way on this device, as the mock's own screen would take it up.
 // A kept copy it would not take up is dropped: `lost` where the learner is to be
@@ -64,14 +60,14 @@ function useUnderWay() {
 function Last({ level }: { level: number }) {
   const waiting = useWaitingMock(level);
   const last = useLatestResult("mock", level);
-  const { exam, label } = byId(level);
+  const { exam } = byId(level);
   // One still to be sent is newer than every result read.
   if (waiting)
     return (
       <CardLink
         to={`/test/mock/results/${waiting.id}`}
         icon={<Replay />}
-        title={`Last ${label} ${named(paperLength(waiting.formId))}`}
+        title={`Last ${mockName(level, paperLength(waiting.formId))}`}
         text="Waiting to be sent"
       />
     );
@@ -87,7 +83,7 @@ function Last({ level }: { level: number }) {
           ? undefined
           : { ...resultTone(exam, total), border: "transparent" }
       }
-      title={`Last ${label} ${named(last.length === "mini" ? "mini" : "full")}`}
+      title={`Last ${mockName(level, last.length === "mini" ? "mini" : "full")}`}
       text={
         total === null
           ? "Writing is not marked yet"
@@ -151,7 +147,7 @@ function Offered({ level, change }: { level: number; change: Change }) {
             if (clicks < 2) void navigate(`/test/mock/${length}`);
           }}
         >
-          Start {label} {named(length)}
+          Start {mockName(level, length)}
         </Button>
       </section>
       <Last level={level} />
@@ -170,7 +166,7 @@ export function MockTab({ level, change }: { level: number; change: Change }) {
             <section className={styles.card}>
               <h2 className={styles.name}>Mock under way</h2>
               <p className={styles.summary}>
-                {byId(form.level).label} {named(form.length)}
+                {mockName(form.level, form.length)}
               </p>
               <Button
                 onClick={(clicks) => {
