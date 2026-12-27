@@ -239,19 +239,20 @@ export function Report({
                     ? "You can leave this screen. Your result will be here."
                     : "Your total and result appear once Writing is marked."}
                 </p>
-                {online && !["asked", "marking", "capped"].includes(marking) && (
-                  <Button
-                    variant="secondary"
-                    onClick={(clicks) => {
-                      if (clicks >= 2) return;
-                      // The button goes while the marking runs.
-                      line.current?.focus();
-                      onRetry();
-                    }}
-                  >
-                    Try again
-                  </Button>
-                )}
+                {online &&
+                  !["asked", "marking", "capped"].includes(marking) && (
+                    <Button
+                      variant="secondary"
+                      onClick={(clicks) => {
+                        if (clicks >= 2) return;
+                        // The button goes while the marking runs.
+                        line.current?.focus();
+                        onRetry();
+                      }}
+                    >
+                      Try again
+                    </Button>
+                  )}
               </>
             ) : (
               <Verdict result={found} total={found.total} ids={ids} />

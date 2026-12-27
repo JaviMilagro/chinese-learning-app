@@ -286,6 +286,25 @@ const NOT_YET = "Last HSK 2 mini mock Writing is not marked yet";
 const nothing = () =>
   Promise.reject<string>(new ServerError("provider_unavailable"));
 const later = (ms: number) => act(() => vi.advanceTimersByTimeAsync(ms));
+const fakeLooks = () => {
+  vi.useFakeTimers({ toFake: ["setInterval", "clearInterval"] });
+  onTestFinished(() => {
+    vi.useRealTimers();
+  });
+};
+// An asking the server refuses when told to.
+function asked() {
+  let fail = () => {};
+  held.ask = () =>
+    new Promise((_, reject) => {
+      fail = () => {
+        reject(new ServerError("provider_unavailable"));
+      };
+    });
+  return () => {
+    fail();
+  };
+}
 
 test("a marking under way is said here as on the result page", async () => {
   unmarked();
@@ -311,18 +330,9 @@ test("offline nothing is said to be under way", async () => {
 });
 
 test("an asking still out is said here, and its failure too", async () => {
-  vi.useFakeTimers({ toFake: ["setInterval", "clearInterval"] });
-  onTestFinished(() => {
-    vi.useRealTimers();
-  });
+  fakeLooks();
   const id = unmarked();
-  let fail = () => {};
-  held.ask = () =>
-    new Promise((_, reject) => {
-      fail = () => {
-        reject(new ServerError("provider_unavailable"));
-      };
-    });
+  const fail = asked();
   held.look = () => Promise.reject(new NoAnswer());
   // As the report does, left at once.
   mark(id);
@@ -333,26 +343,18 @@ test("an asking still out is said here, and its failure too", async () => {
   await later(10_000);
   // Our request is still out: the looks do not speak for it.
   expect(card().textContent).toBe(BEING);
-  await act(async () => {
+  act(() => {
     fail();
   });
+  await act(() => Promise.resolve());
   await later(5_000);
   expect(card().textContent).toBe(NOT_YET);
 });
 
 test("a look sent while our asking was out is no refusal", async () => {
-  vi.useFakeTimers({ toFake: ["setInterval", "clearInterval"] });
-  onTestFinished(() => {
-    vi.useRealTimers();
-  });
+  fakeLooks();
   const id = unmarked();
-  let fail = () => {};
-  held.ask = () =>
-    new Promise((_, reject) => {
-      fail = () => {
-        reject(new ServerError("provider_unavailable"));
-      };
-    });
+  const fail = asked();
   let answer = () => {};
   held.look = () =>
     new Promise((_, reject) => {
@@ -363,21 +365,20 @@ test("a look sent while our asking was out is no refusal", async () => {
   mark(id);
   await open();
   await later(5_000);
-  await act(async () => {
+  act(() => {
     fail();
   });
-  await act(async () => {
+  await act(() => Promise.resolve());
+  act(() => {
     answer();
   });
+  await act(() => Promise.resolve());
   // One refusal, the asking's own.
   expect(card().textContent).toBe(BEING);
 });
 
 test("leaving the tab ends its looks", async () => {
-  vi.useFakeTimers({ toFake: ["setInterval", "clearInterval"] });
-  onTestFinished(() => {
-    vi.useRealTimers();
-  });
+  fakeLooks();
   unmarked();
   held.look = vi.fn(() => Promise.resolve("marking"));
   const view = await open();

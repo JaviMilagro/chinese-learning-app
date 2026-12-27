@@ -315,7 +315,7 @@ test("while a result is being marked, asking and looking read nothing again", as
     await expect(lookAtMarking(request.id)).resolves.toBe("marking");
   });
   // The two calls, and none to the project.
-  expect(sent.mock.calls.map(([url]) => String(url))).toEqual([
+  expect(sent.mock.calls.map(([url]) => url)).toEqual([
     `https://api.test/mock/results/${request.id}/mark`,
     `https://api.test/mock/results/${request.id}/mark`,
   ]);

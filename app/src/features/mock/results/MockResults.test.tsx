@@ -375,7 +375,12 @@ test.each([
   ["a proxy's 502 page", page],
   ["a 401 of the server", serverError(401, "not_signed_in")],
   ["a 500 of the server", serverError(500, "internal")],
-  ["no answer", () => Promise.reject(new TypeError("Failed to fetch"))],
+  [
+    "no answer",
+    (): Response => {
+      throw new TypeError("Failed to fetch");
+    },
+  ],
 ])(
   "%s, to the asking and to the looks, while it is marked: no failure",
   async (_, answer) => {
@@ -383,8 +388,10 @@ test.each([
     const stand = globalThis.fetch;
     const spy = vi
       .spyOn(globalThis, "fetch")
-      .mockImplementation(async (...args) =>
-        String(args[0]).endsWith("/mark") ? answer() : stand(...args),
+      .mockImplementation((input, init) =>
+        typeof input === "string" && input.endsWith("/mark")
+          ? Promise.resolve().then(answer)
+          : stand(input, init),
       );
     fakeLooks();
     open(id);
@@ -423,7 +430,11 @@ function held() {
         };
       }),
   );
-  return () => act(async () => refuse());
+  return () =>
+    act(() => {
+      refuse();
+      return Promise.resolve();
+    });
 }
 
 test("while our asking is out, it is what tells of a failure", async () => {

@@ -27,16 +27,18 @@ export interface Marking {
 }
 
 const known = new Map<string, Marking>();
-const listeners = new Set<() => void>();
+const news = new EventTarget();
 const subscribe = (listener: () => void) => {
-  listeners.add(listener);
-  return () => listeners.delete(listener);
+  news.addEventListener("change", listener);
+  return () => {
+    news.removeEventListener("change", listener);
+  };
 };
 
 function put(id: string, change: Partial<Marking>) {
   const was = known.get(id) ?? { at: "asked", asking: false, refused: 0 };
   known.set(id, { ...was, ...change });
-  for (const listener of listeners) listener();
+  news.dispatchEvent(new Event("change"));
 }
 
 // Only the server's own word for it: a lost answer, a proxy's page or another
