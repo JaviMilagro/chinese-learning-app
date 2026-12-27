@@ -47,12 +47,15 @@ function headerLine({ topic, level, durationSeconds }: Made): ReactNode {
 
 export function Feedback({
   about,
+  lost,
   ask,
   onAgain,
   onLeave,
 }: {
   // The talk's title, for the header until the feedback says more.
   about: string;
+  // Whether the call was cut off and not ended.
+  lost: boolean;
   // What the finish of the talk answers. Sends it again after a failure.
   ask: () => Promise<Finished>;
   onAgain: () => void;
@@ -78,6 +81,7 @@ export function Feedback({
         backLabel="Back to Talk To Me"
         onBack={onLeave}
       />
+      {lost && <p className={styles.said}>The connection was lost.</p>}
       {!made ? (
         <section className={styles.card}>
           <FeedbackPending

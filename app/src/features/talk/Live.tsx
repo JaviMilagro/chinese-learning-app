@@ -21,9 +21,8 @@ import { topicsOf } from "./topics";
 import { useTalk, type Phase, type TalkStart } from "./useTalk";
 
 // What the line under the orb says once it is not a matter of who speaks.
-const SAYS: Record<Exclude<Phase, "live" | "ended">, string> = {
+const SAYS: Record<Exclude<Phase, "live" | "ended" | "lost">, string> = {
   connecting: "Connecting…",
-  lost: "The connection was lost.",
   full: "No more talks can be started today.",
   failed:
     "Talk To Me could not start. Check your connection and the microphone, then try again.",
@@ -53,10 +52,11 @@ function Talk({
   const listening = speaking ? "小雅 is speaking" : "Listening to you";
   const who = muted ? "Muted" : listening;
   const tone = speaking ? "agent" : muted ? "muted" : "user";
-  if (phase === "ended")
+  if (phase === "ended" || phase === "lost")
     return (
       <Feedback
         about={title}
+        lost={phase === "lost"}
         ask={feedback}
         onAgain={onAgain}
         onLeave={onLeave}
@@ -124,7 +124,7 @@ function Talk({
           </>
         ) : (
           <>
-            {((phase === "failed" && !stale) || phase === "lost") && (
+            {phase === "failed" && !stale && (
               <Button
                 onClick={(clicks) => {
                   if (clicks <= 1) onAgain();

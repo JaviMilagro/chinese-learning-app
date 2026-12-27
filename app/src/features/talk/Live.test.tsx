@@ -1,6 +1,12 @@
 // A talk, from its start to its finish (docs/talk-to-me.md §4.2).
 
-import { act, fireEvent, render, screen } from "@testing-library/react";
+import {
+  act,
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+} from "@testing-library/react";
 import { StrictMode } from "react";
 import { createMemoryRouter, RouterProvider } from "react-router";
 import { beforeEach, expect, test, vi } from "vitest";
@@ -280,25 +286,24 @@ test("a call the tutor ends goes to the feedback", async () => {
     on.ended(false);
   });
   await seen("Chat was too short for feedback.");
+  expect(screen.queryByText("The connection was lost.")).toBeNull();
   expect(log).toEqual(["hang up", "finish"]);
   expect(api.finishTalk).toHaveBeenCalledTimes(1);
 });
 
-test("a call that is lost is finished, and can be tried again", async () => {
+test("a call that is lost ends in its feedback, which says so", async () => {
   await open();
   await says("Listening to you");
   act(() => {
     on.ended(true);
   });
-  await says("The connection was lost.");
-  await vi.waitFor(() => {
-    expect(log).toEqual(["hang up", "finish"]);
-  });
-  expect(screen.getByRole("button", { name: "Try again" })).toBeDefined();
-  click("Done");
-  // Lets whatever leaving started run to its end.
-  await act(() => new Promise((done) => setTimeout(done)));
-  expect(api.finishTalk).toHaveBeenCalledTimes(1);
+  await seen("Chat was too short for feedback.");
+  expect(screen.getByText("The connection was lost.")).toBeDefined();
+  expect(log).toEqual(["hang up", "finish"]);
+  click("New talk");
+  await says("Listening to you");
+  expect(api.startTalk).toHaveBeenCalledTimes(2);
+  expect(screen.queryByText("The connection was lost.")).toBeNull();
 });
 
 test("a call that ends while it connects stays ended", async () => {
@@ -678,7 +683,10 @@ test("a finish with no answer is sent again before the next start", async () => 
     return Promise.resolve(started);
   });
   log = [];
-  click("Try again");
+  // Left, and another talk tapped.
+  cleanup();
+  tapTalk();
+  show();
   await says("Listening to you");
   expect(log).toEqual(["finish", "start"]);
   // While the page lives it goes again whole.
@@ -764,6 +772,94 @@ test("left with the finish out, the talk is let go when that fails", async () =>
     expect(sends()).toHaveLength(2);
   });
   expect(sends()[1]).toEqual(sends()[0]);
+});
+
+test.each([
+  [
+    "the tutor ends it",
+    () => {
+      on.ended(false);
+    },
+    0,
+  ],
+  [
+    "the connection is lost",
+    () => {
+      on.ended(true);
+    },
+    0,
+  ],
+  ["its time is up", undefined, 60_000],
+])(
+  "where %s, a talk whose finish failed stays its screen's",
+  async (_, end, limit) => {
+    vi.mocked(api.startTalk).mockResolvedValue({ ...started, maxSeconds: 60 });
+    vi.mocked(api.finishTalk).mockRejectedValueOnce(unavailable());
+    const timers = vi.spyOn(window, "setTimeout");
+    await open();
+    await says("Listening to you");
+    turn("user", "好");
+    const timeUp = timers.mock.calls.find(([, ms]) => ms === limit)?.[0];
+    act(end ?? (timeUp as () => void));
+    timers.mockRestore();
+    await seen("The feedback could not be made. Your talk is still here.");
+    await finishKept();
+    expect(sends()).toHaveLength(1);
+  },
+);
+
+test("left during Try again, the talk stays locked until that is answered", async () => {
+  let fail: () => void = () => undefined;
+  vi.mocked(api.finishTalk)
+    .mockRejectedValueOnce(unavailable())
+    .mockReturnValueOnce(
+      new Promise((_, reject) => {
+        fail = () => {
+          reject(unavailable());
+        };
+      }),
+    );
+  await endedTalk();
+  await seen("The feedback could not be made. Your talk is still here.");
+  click("Try again");
+  await vi.waitFor(() => {
+    expect(sends()).toHaveLength(2);
+  });
+  click("Back to Talk To Me");
+  await settled();
+  await finishKept();
+  expect(sends()).toHaveLength(2);
+  fail();
+  await vi.waitFor(async () => {
+    await finishKept();
+    expect(sends()).toHaveLength(3);
+  });
+});
+
+test("left while the call hangs up, the talk stays locked for its finish", async () => {
+  let hungUp: () => void = () => undefined;
+  call.hangUp.mockImplementationOnce(
+    () =>
+      new Promise((done) => {
+        hungUp = () => {
+          done(undefined);
+        };
+      }),
+  );
+  await open();
+  await says("Listening to you");
+  turn("user", "好");
+  click("End");
+  await settled();
+  click("Back to Talk To Me");
+  await settled();
+  await finishKept();
+  expect(sends()).toHaveLength(0);
+  hungUp();
+  await vi.waitFor(() => {
+    expect(sends()).toHaveLength(1);
+  });
+  expect(sends()[0]?.[1].turns).toHaveLength(1);
 });
 
 test("a finish refused for good offers a new talk and no second try", async () => {
