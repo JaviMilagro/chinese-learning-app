@@ -1,5 +1,5 @@
 // The Writing section of HSK 2 and 3 (docs/test-me.md §3.2): what each kind of
-// item keeps as its answer.
+// item keeps as its answer, and what stands in for the box (§10).
 
 import { act, fireEvent, screen } from "@testing-library/react";
 import { beforeEach, expect, test, vi } from "vitest";
@@ -15,14 +15,14 @@ import { showMock } from "./testScreen";
 // The writing box draws nothing here: its events are fired by hand.
 const box = vi.hoisted(() => {
   const events: Partial<WriterEvents> = {};
-  return { events, restart: vi.fn(), reveal: vi.fn() };
+  return { events, state: "ready", restart: vi.fn(), reveal: vi.fn() };
 });
 vi.mock("../../ui/useHanziWriter", () => ({
   useHanziWriter: (_: string, events: WriterEvents) => {
     Object.assign(box, { events });
     return {
       target: () => undefined,
-      state: "ready",
+      state: box.state,
       restart: box.restart,
       reveal: box.reveal,
     };
@@ -92,6 +92,7 @@ const [PART, CHAR, NEXT, SENTENCE] = form.items.map((one) => one.itemId) as [
 ];
 
 beforeEach(() => {
+  box.state = "ready";
   standInForDialog();
 });
 
@@ -142,6 +143,73 @@ test.each([
     // The strip says it is answered, and not what was drawn.
     expect(screen.getByRole("navigation").textContent).toBe("1—2✓3—4—");
     fireEvent.click(button("Clear"));
+    expect(held.current?.answers).toEqual({});
+  },
+);
+
+test("where the box cannot load, the character is picked instead", () => {
+  box.state = "failed";
+  const held = open(1);
+  expect(screen.getByRole("alert").textContent).toBe(
+    "The writing box could not load. Pick the character instead.",
+  );
+  expect(screen.queryByRole("button", { name: "Clear" })).toBeNull();
+  fireEvent.change(screen.getByRole("textbox"), { target: { value: "xue" } });
+  fireEvent.click(button("学"));
+  expect(held.current?.answers).toEqual({ [CHAR]: "学" });
+  // The paper is still the one sat on paper.
+  expect(held.current?.delivery).toBe("paper");
+});
+
+test.each(["学", "雪"])(
+  "one picked as %s is not drawn any more, whatever the box does",
+  (pick) => {
+    box.state = "failed";
+    const held = open(1);
+    fireEvent.change(screen.getByRole("textbox"), {
+      target: { value: "xue" },
+    });
+    fireEvent.click(button(pick));
+    box.state = "ready";
+    box.reveal.mockClear();
+    fireEvent.click(button("Previous"));
+    fireEvent.click(button("Next"));
+    expect(button(pick).getAttribute("aria-pressed")).toBe("true");
+    // The line is said only where it happened.
+    expect(screen.queryByRole("alert")).toBeNull();
+    expect(box.reveal).not.toHaveBeenCalled();
+    // Nor once it is taken back.
+    fireEvent.click(button(pick));
+    expect(held.current?.answers).toEqual({});
+    expect(screen.queryByRole("button", { name: "Clear" })).toBeNull();
+  },
+);
+
+test("the item after one that failed gets a box", () => {
+  box.state = "failed";
+  open(1);
+  expect(screen.getByRole("alert")).not.toBeNull();
+  box.state = "ready";
+  fireEvent.click(button("Next"));
+  expect(screen.queryByRole("alert")).toBeNull();
+  expect(button("Clear")).not.toBeNull();
+});
+
+test.each([true, false])(
+  "a box that fails with the focus in it (%s) hands it on",
+  (had) => {
+    const held = open(1);
+    const before = document.activeElement;
+    const drawing = screen.getByRole("button", { name: "Clear" });
+    if (had) drawing.focus();
+    box.state = "failed";
+    // Any change draws the screen again, as the strokes' failing does.
+    act(() => {
+      box.events.onMistake?.(0, false);
+    });
+    expect(document.activeElement).toBe(
+      had ? screen.getByRole("alert") : before,
+    );
     expect(held.current?.answers).toEqual({});
   },
 );

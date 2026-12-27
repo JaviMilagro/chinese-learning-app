@@ -388,6 +388,10 @@ test("the hub's Mock tab starts a mock and leads to the last one", async ({
   await last.click();
   await expect(page).toHaveURL(/\/test\/mock\/results\//);
   await page.goBack();
+  // The hub passes the length picked into the address.
+  await button(page, "Mini").click();
+  await expect(button(page, "Start HSK 2 mini mock")).toBeVisible();
+  await button(page, "Full").click();
   await button(page, "Start HSK 2 full mock").click();
   await expect(button(page, "Begin without saving")).toBeVisible();
 });

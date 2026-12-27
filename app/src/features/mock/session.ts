@@ -24,6 +24,10 @@ export interface Session {
   delivery: "paper" | "computer";
   // By item id. Absent is blank; "" is drawn with too many wrong strokes.
   answers: Readonly<Record<string, string>>;
+  // The characters picked on paper, where the writing box could not load. Each
+  // stays picked for the whole mock: a box would show the right one, drawn or
+  // not (docs/test-me.md §10).
+  picked?: readonly string[];
   stage: Stage;
 }
 
@@ -72,6 +76,7 @@ export function answer(
   itemId: string,
   value: string | null,
   now: number,
+  picked = false,
 ): Session {
   if (!open(paper, session, now).includes(itemId)) return session;
   const item = paper.form.items.find((one) => one.itemId === itemId);
@@ -97,6 +102,9 @@ export function answer(
   return {
     ...session,
     answers: kept ? { ...others, [itemId]: value } : others,
+    ...(picked && kept
+      ? { picked: [...new Set([...(session.picked ?? []), itemId])] }
+      : {}),
   };
 }
 
@@ -275,13 +283,14 @@ export function restore(
   const session = kept as Partial<Session> | null;
   if (typeof session?.formId !== "string") return null;
   const paper = paperFor(session.formId);
-  const { resultId, delivery, answers, stage } = session;
+  const { resultId, delivery, answers, stage, picked = [] } = session;
   if (
     !paper ||
     typeof resultId !== "string" ||
     (delivery !== "paper" && delivery !== "computer") ||
     Object.prototype.toString.call(answers) !== "[object Object]" ||
     !stage ||
+    !Array.isArray(picked) ||
     !fits(paper, stage)
   )
     return null;
@@ -289,6 +298,6 @@ export function restore(
   const bad = Object.entries(answers ?? {}).some(
     ([id, value]) => !ids.has(id) || typeof value !== "string",
   );
-  if (bad) return null;
+  if (bad || !picked.every((id: string) => ids.has(id))) return null;
   return { paper, session: session as Session };
 }
