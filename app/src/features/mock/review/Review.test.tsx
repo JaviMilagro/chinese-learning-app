@@ -1,29 +1,46 @@
-// What a mock missed, with each explanation and where it goes (docs/test-me.md
-// §5.4). The paper is the section's small made-up one.
+// What a mock missed, by section, with what was asked, the answers and where
+// each goes (docs/test-me.md §5.4, §7). The paper is made up.
 
-import { act, fireEvent, render, screen } from "@testing-library/react";
+import {
+  act,
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+  within,
+} from "@testing-library/react";
 import { createMemoryRouter, RouterProvider } from "react-router";
 import { expect, test, vi } from "vitest";
+import { submitMock } from "../../../data/functions";
 import { signIn } from "../../../data/fake-supabase";
 import { onboarded, setUpShell } from "../../../data/test-shell";
-import type { TestItem } from "../../../lib/content-types";
+import type { MockForm, TestItem } from "../../../lib/content-types";
+import * as words from "../../../lib/words";
 import { paperOf } from "../paper";
 import { mockResultRoutes } from "../results/routes";
 import { item, testForm } from "../testPaper";
+import { storeResult } from "./testing";
 
-const WRITE = "hsk3-full-1/W1/1";
 const SAY = "hsk3-full-1/L1/1";
-const ORDER = "hsk3-full-1/W2/1";
+const HEARD = "hsk3-full-1/L2/1";
+const GAP = "hsk3-full-1/R2/1";
+const ORDER = "hsk3-full-1/R2/2";
+const WRITE = "hsk3-full-1/W1/1";
+
+const review = (more: Partial<TestItem["review"]>): TestItem["review"] => ({
+  ...item("W1", 1, "write_char_pinyin").review,
+  ...more,
+});
+const prompt = (more: Partial<TestItem["prompt"]>): TestItem["prompt"] => ({
+  ...item("W1", 1, "write_char_pinyin").prompt,
+  ...more,
+});
+const answer = (more: Partial<TestItem["answer"]>): TestItem["answer"] => ({
+  ...item("W1", 1, "write_char_pinyin").answer,
+  ...more,
+});
 
 const changed: Record<string, Partial<TestItem>> = {
-  [WRITE]: {
-    prompt: { ...item("W1", 1, "write_char_pinyin").prompt, gapPinyin: "ài" },
-    review: review({
-      destination: "writing",
-      targetChar: "爱",
-      oneLineExplanation: "爱 (ài): to love.",
-    }),
-  },
   [SAY]: {
     review: review({
       destination: "vocabulary",
@@ -31,28 +48,99 @@ const changed: Record<string, Partial<TestItem>> = {
       oneLineExplanation: "It is said of people and of things.",
     }),
   },
+  [HEARD]: {
+    options: [
+      { key: "A", word: "明天", pinyin: "míngtiān", meaning: "tomorrow" },
+      { key: "B", word: "今天", pinyin: "jīntiān", meaning: "today" },
+    ],
+    answer: answer({ correctKey: "B" }),
+    review: review({ transcriptPinyin: "Nǐ hǎo ma?" }),
+  },
+  [GAP]: {
+    prompt: prompt({ hanzi: "他病了，____没来。" }),
+    review: review({
+      oneLineExplanation: "所以 (suǒyǐ): gives the result.",
+      transcriptPinyin: "Never shown for a text.",
+    }),
+  },
   [ORDER]: {
-    review: review({ oneLineExplanation: "Place comes before the verb." }),
+    stimulusId: "hsk3-full-1/R2/s2",
+    prompt: prompt({
+      image: "mock/asked.webp",
+      alt: "Two friends.",
+      tiles: [
+        { hanzi: "好", pinyin: "hǎo" },
+        { hanzi: "我", pinyin: "wǒ" },
+      ],
+    }),
+    answer: answer({ correctKey: null, correctOrder: ["我", "好"] }),
+  },
+  [WRITE]: {
+    prompt: prompt({ gapPinyin: "ài" }),
+    answer: answer({ correctKey: null, targetChar: "爱" }),
+    review: review({
+      destination: "writing",
+      targetChar: "爱",
+      oneLineExplanation: "爱 (ài): to love.",
+    }),
   },
 };
 
-function review(more: Partial<TestItem["review"]>): TestItem["review"] {
-  return { ...item("W1", 1, "write_char_pinyin").review, ...more };
-}
+const form: MockForm = {
+  ...testForm,
+  stimuli: [
+    ...testForm.stimuli.map((one) => {
+      if (one.stimulusId === "hsk3-full-1/L1/s1")
+        return {
+          ...one,
+          bank: [
+            {
+              letter: "A" as const,
+              image: "mock/a.webp",
+              alt: "A book on a table.",
+              isSpare: false,
+            },
+          ],
+        };
+      if (one.stimulusId === "hsk3-full-1/R2/s1")
+        return {
+          ...one,
+          bank: [
+            {
+              letter: "A" as const,
+              tokensWithPinyin: [{ hanzi: "所以", pinyin: "suǒyǐ" }],
+              isSpare: false,
+            },
+            {
+              letter: "B" as const,
+              tokensWithPinyin: [
+                { hanzi: "虽", pinyin: "suī" },
+                { hanzi: "然", pinyin: "rán" },
+              ],
+              isSpare: false,
+            },
+          ],
+        };
+      return one;
+    }),
+    {
+      stimulusId: "hsk3-full-1/R2/s2",
+      level: 3,
+      section: "reading",
+      part: "R2",
+      kind: "reading_passage",
+      audio: null,
+      passage: { hanzi: "他们是朋友。", tokensWithPinyin: null },
+      bank: null,
+      mediaAssets: [],
+    },
+  ],
+  items: testForm.items.map((one) => ({ ...one, ...changed[one.itemId] })),
+};
 
 vi.mock("../papers", () => ({
   loadPaper: (formId: string) =>
-    Promise.resolve(
-      formId === "hsk3-full-1"
-        ? paperOf({
-            ...testForm,
-            items: testForm.items.map((one) => ({
-              ...one,
-              ...changed[one.itemId],
-            })),
-          })
-        : undefined,
-    ),
+    Promise.resolve(formId === "hsk3-full-1" ? paperOf(form) : undefined),
 }));
 
 const shell = setUpShell("mock-review");
@@ -62,79 +150,141 @@ const saved = () =>
     .map((row) => `${row.kind} ${row.item_key} ${row.source}`)
     .sort();
 const retests = () => [...shell.server.retests(shell.me).keys()];
+const given: Record<string, string | null> = {
+  [SAY]: null,
+  [HEARD]: "A",
+  [GAP]: "B",
+  [ORDER]: "好我",
+  [WRITE]: "",
+};
+
+function show(path: string) {
+  const router = createMemoryRouter(
+    [...mockResultRoutes, { path: "/test", element: <p>Test Me</p> }],
+    { initialEntries: [path] },
+  );
+  render(<RouterProvider router={router} />);
+  return router;
+}
 
 // A marked mock of HSK 3, as the device reads it on signing in.
 async function open(missed: string[], formId = "hsk3-full-1") {
-  const id = crypto.randomUUID();
-  shell.server.profiles.set(shell.me, onboarded());
-  shell.server.results(shell.me).set(id, {
-    id,
-    mode: "mock",
-    level: 3,
-    status: "final",
-    created_at: "2026-03-01T00:00:00+00:00",
-    total_items: 6,
+  const id = storeResult(shell, {
     correct_items: 6 - missed.length,
     missed: missed.map((itemId) => ({
       itemId,
-      answer: itemId === SAY ? null : "B",
+      answer: given[itemId] ?? null,
     })),
-    skills: null,
-    asked: null,
-    length: "full",
-    delivery: "paper",
     form_id: formId,
-    sections: [],
-    parts: [],
-    total: 100,
-    passed: false,
-    band: null,
   });
   await act(() => signIn(shell.client, shell.me));
-  const router = createMemoryRouter(
-    [...mockResultRoutes, { path: "/test", element: <p>Test Me</p> }],
-    { initialEntries: [`/test/mock/results/${id}/review`] },
-  );
-  render(<RouterProvider router={router} />);
-  return { id, router };
+  return { id, router: show(`/test/mock/results/${id}/review`) };
 }
 const button = (name: string | RegExp) => screen.findByRole("button", { name });
 const press = async (name: string | RegExp, detail = 1) => {
   const found = await button(name);
   fireEvent.click(found, { detail });
 };
-const items = () => screen.getAllByRole("listitem").map((li) => li.textContent);
+const rows = () => screen.findAllByRole("listitem");
+// Opens one row and gives it.
+async function row(number: number) {
+  const found = (await rows())[number];
+  if (!found) throw new Error("no such row");
+  fireEvent.click(within(found).getByRole("button", { expanded: false }));
+  return found;
+}
 
-test("each miss is named, placed and explained", async () => {
-  await open([SAY, WRITE, ORDER]);
-  await button("Save missed words");
-  expect(screen.getByRole("heading", { level: 2 }).textContent).toBe(
-    "Items missed · 3",
+test("misses stand by section, closed, each with its right answer", async () => {
+  await open([SAY, HEARD, GAP, ORDER, WRITE]);
+  await rows();
+  expect(
+    screen.getAllByRole("heading", { level: 2 }).map((h) => h.textContent),
+  ).toEqual([
+    "Listening · 2 missed",
+    "Reading · 2 missed",
+    "Writing · 1 missed",
+  ]);
+  const toggles = screen.getAllByRole("button", { expanded: false });
+  expect(toggles.map((one) => one.textContent.trim())).toEqual(
+    [
+      "Question 1 · picture match · Left blank Right answer: ",
+      "Question 1 · dialogues Right answer: 今天 jīntiān",
+      "Question 1 · word bank Right answer: 所以 suǒyǐ",
+      "Question 2 · word bank Right answer: 我好 wǒ hǎo",
+      "Question 1 Right answer: 爱 ài",
+    ].map((text) => text.trim()),
   );
-  const [said, written, ordered] = items();
-  expect(said).toContain("Listening · picture match · Question 1 · Left blank");
-  expect(said).toContain("爱 ài");
-  expect(said).toContain("It is said of people and of things.");
+  expect(
+    within(toggles[0] as HTMLElement)
+      .getByRole("img")
+      .getAttribute("alt"),
+  ).toBe("A book on a table.");
+});
+
+test("a recording opens to its script, its pinyin and a way to hear it", async () => {
+  await open([HEARD]);
+  const found = await row(0);
+  expect(found.textContent).toContain("你好。");
+  expect(found.textContent).toContain("Nǐ hǎo ma?");
+  expect(
+    within(found).getByRole("button", { name: "Listen: the recording" }),
+  ).toBeTruthy();
+  expect(
+    within(found).getByRole("button", { name: "Listen: the question" }),
+  ).toBeTruthy();
+  expect(found.textContent).toContain("Your answer: 明天 míngtiān");
+});
+
+test("a text opens to its sentence, the choice made and the explanation", async () => {
+  await open([GAP]);
+  const found = await row(0);
+  expect(found.textContent).toContain("他病了，");
+  expect(found.textContent).toContain("Your answer: 虽然 suī rán");
   // The explanation does not say the headword again.
-  expect(written).toContain("爱 àito love.");
-  expect(written).not.toContain("(ài):");
-  expect(written).not.toContain("Left blank");
-  expect(ordered).toContain("Writing · Question 1");
-  expect(ordered).toContain("Place comes before the verb.");
+  expect(found.textContent).toContain("gives the result.");
+  expect(found.textContent).not.toContain("(suǒyǐ):");
+  expect(found.textContent).not.toContain("Never shown");
+});
+
+test("an order opens to its text, picture and words, and the order given", async () => {
+  await open([ORDER]);
+  const found = await row(0);
+  expect(found.textContent).toContain("他们是朋友。");
+  expect(within(found).getByRole("img", { name: "Two friends." })).toBeTruthy();
+  expect(found.textContent).toContain("好 / 我");
+  expect(found.textContent).toContain("Your answer: 好我");
+});
+
+test("a drawing that was wrong is only said not to be right", async () => {
+  await open([WRITE]);
+  const found = await row(0);
+  expect(found.textContent).toContain("Your answer: not right");
+});
+
+test("a blank has no answer of its own", async () => {
+  await open([SAY]);
+  const found = await row(0);
+  expect(found.textContent).not.toContain("Your answer");
 });
 
 test("a miss of the retest list has no button, and nothing goes there", async () => {
   await open([ORDER]);
-  await screen.findByText("Place comes before the verb.");
+  await row(0);
   expect(
     screen.queryByRole("button", { name: /save|add to/i }),
   ).not.toBeInTheDocument();
 });
 
 test("one tap saves every missed word and character, and nothing else", async () => {
-  await open([SAY, WRITE, ORDER]);
+  await open([SAY, HEARD, WRITE]);
+  const all = await button("Save missed words");
+  // Above the list.
+  expect(
+    all.compareDocumentPosition(screen.getAllByRole("listitem")[0] as Node),
+  ).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
   await press("Save missed words");
-  await button("Missed words saved ✓");
+  const done = await button("Missed words saved ✓");
+  expect(done.getAttribute("aria-disabled")).toBe("true");
   await vi.waitFor(() => {
     expect(saved()).toEqual([
       "character 爱 saved_from_test",
@@ -148,11 +298,14 @@ test("the second tap of a double tap saves nothing", async () => {
   await open([SAY]);
   await press("Save missed words", 2);
   // A word tapped shows as saved at once.
-  expect(screen.getByRole("button", { name: /^Save to/ })).toBeTruthy();
+  expect(
+    screen.getByRole("button", { name: "Save missed words" }),
+  ).toBeTruthy();
 });
 
 test("one item's button saves that one", async () => {
   await open([SAY, WRITE]);
+  await row(1);
   await press(/^Add to Writing/);
   await button(/^Added to Writing/);
   await vi.waitFor(() => {
@@ -161,7 +314,22 @@ test("one item's button saves that one", async () => {
   await button("Save missed words");
 });
 
-test("a paper the app no longer has leaves the count and says so", async () => {
+test("the word lists are asked for on opening, so that a tap does not wait", async () => {
+  const lists = vi.spyOn(words, "wordsOfLevel");
+  await open([HEARD]);
+  await rows();
+  expect(lists.mock.calls.map(([level]) => level)).toEqual(
+    expect.arrayContaining([2, 3]),
+  );
+});
+
+test("a question the app no longer has is counted apart", async () => {
+  await open([HEARD, "hsk3-full-1/R9/1"]);
+  await screen.findByText("1 question is no longer available.");
+  expect((await rows()).length).toBe(1);
+});
+
+test("a paper the app no longer has says so of them all", async () => {
   await open([SAY, WRITE], "hsk3-full-9");
   await screen.findByText("2 questions are no longer available.");
   expect(screen.queryByRole("button", { name: /Save/ })).toBeNull();
@@ -185,10 +353,29 @@ test("Done and Back lead to the score report", async () => {
 test("an address with no result leads to the report, which says so", async () => {
   shell.server.profiles.set(shell.me, onboarded());
   await act(() => signIn(shell.client, shell.me));
-  const router = createMemoryRouter(mockResultRoutes, {
-    initialEntries: ["/test/mock/results/nothing/review"],
-  });
-  render(<RouterProvider router={router} />);
+  const router = show("/test/mock/results/nothing/review");
   await screen.findByText("This result could not be found.");
   expect(router.state.location.pathname).toBe("/test/mock/results/nothing");
+});
+
+test("a mock still to be sent leads to the report, which says where it is", async () => {
+  vi.stubEnv("VITE_API_URL", "https://api.test");
+  shell.server.profiles.set(shell.me, onboarded());
+  await act(() => signIn(shell.client, shell.me));
+  shell.server.state.offline = true;
+  const id = crypto.randomUUID();
+  await act(() =>
+    submitMock({
+      id,
+      level: 3,
+      length: "full",
+      delivery: "paper",
+      formId: "hsk3-full-1",
+      answers: [],
+    }),
+  );
+  const router = show(`/test/mock/results/${id}/review`);
+  await waitFor(() => {
+    expect(router.state.location.pathname).toBe(`/test/mock/results/${id}`);
+  });
 });

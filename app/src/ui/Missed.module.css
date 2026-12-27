@@ -1,0 +1,9 @@
+.gone {
+  margin: 0;
+  font-size: 11.5px;
+  color: var(--secondary-text);
+}
+
+.all {
+  composes: list from "./Dock.module.css";
+}

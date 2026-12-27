@@ -358,7 +358,7 @@ Real exam scores use proprietary IRT scaling; Test Me therefore labels each mock
 - **Results Page Hierarchy (`TestMeMockResults.dc.html`):**
   1. **Top:** Score report card (`Estimated score`, total `/200` or `/300` or `/100 mean`, section scores `/100`, pass/benchmark/band line, level-unlock badge when passed).
   2. **Middle:** **Part breakdown** collapsed behind a 44 px disclosure button (`aria-expanded`, `aria-controls="parts-panel"`, plain-English part names such as `Listening · pictures`, `Dialogues & talks`, `Reading · word bank`, `Writing`) + **Writing feedback** entry card (`TestMeWritingFeedback.dc.html`, guarded by `hasWriting`; `TestMeWritingFeedback` is only reachable when `LAST_MOCK` has a Writing section and fails loudly otherwise).
-  3. **Bottom:** **Missed items** (revealing tone-marked pinyin, plain-English part labels, and English explanations; `grammarId` kept in data only) with destination-specific buttons (**`Save to Vocabulary`**, **`Add to Writing`**, or **`Add to Retest`**).
+  3. **Bottom:** **`Items missed · N`**, a button to the missed items' own screen: a heading for each section with its number of misses, and each miss one closed row (question number, part name, `Left blank` where it was, and the right answer) that opens to what was asked, the learner's answer, the explanation, and **`Save to Vocabulary`** or **`Add to Writing`** where the item has a card. `Save missed words` stands above the list. There is no `Add to Retest` after a mock (§5.4).
 
 ---
 
