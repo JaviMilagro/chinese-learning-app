@@ -34,6 +34,8 @@ How to run it (tried on 24 Dec 2026, `agy` 1.6.3):
 
 Approve the style once: show the owner a set of six before making the rest. Images use the owner's Antigravity allowance (`agy usage`). When it runs out, wait for it to reset. Never buy more, and never fall back to Claude drawings.
 
+On 27 Dec 2026 the owner allowed the image tool of their ElevenLabs plan for the pictures still missing from the mock papers, after a test. It is held to the same rules: every picture is opened and looked at before it is used.
+
 ## Merge gate
 
 The owner asks you to merge every pull request that meets all of these, without asking each time:
@@ -56,7 +58,7 @@ Everything the specs already answer, and anything small that is cheap to undo. F
 
 Ask once, with a recommendation, and carry on with work that does not depend on the answer.
 
-- **Money. The spending limit is €0**: no paid service, plan, credit or generated audio until the owner sets a budget here. Images within the existing Antigravity allowance are fine. One budget is set (27 Dec 2026): up to 60,000 credits of the ElevenLabs plan the owner already has, for all recordings together (missing words and mock papers). Nothing beyond that plan.
+- **Money. The spending limit is €0**: no paid service, plan, credit or generated audio until the owner sets a budget here. Images within the existing Antigravity allowance are fine. One budget is set (27 Dec 2026): up to 60,000 credits of the ElevenLabs plan the owner already has, for all recordings and, since the same day, the mock pictures together. Nothing beyond that plan. About 59,500 were used by the end of that day, so it is spent.
 - Accounts, sign-ins and keys that only the owner can create.
 - Deleting data, a database, a branch with unmerged work, or anything outside this repository.
 - Deploying the app, or making it public in any way.

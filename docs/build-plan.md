@@ -93,7 +93,7 @@ Content still to be made, in the order the sections need it: complete mock forms
 3. Word lists ship with the app; progress and unlocks are enforced on the server.
 4. Only a full mock unlocks the next level.
 5. Each level gets **two full mocks and one mini mock**. Two, so that a retake is not the same paper.
-6. Pictures are **flat illustrations made with Antigravity (Nano Banana)**, in the palette of the prototypes: one style, no text inside, and only one possible answer per picture. The prototypes' SVG pictures are placeholders.
+6. Pictures are **flat illustrations made with Antigravity (Nano Banana)**, and most of the mock papers' with ElevenLabs (the owner's yes of 27 Dec 2026), in the palette of the prototypes: one style, no text inside, and only one possible answer per picture. The prototypes' SVG pictures are placeholders.
 7. **Claude Opus 5.6** (`claude-opus-5-6`, medium effort) marks writing and writes conversation feedback.
 8. **ElevenLabs Scribe v3** transcribes HSK Speaking answers, after a trial with real learner recordings.
 9. The daily caps in `docs/contracts/api.md` apply. The spending limit is in `docs/coordinator.md`: €0, but for the recordings the owner allowed on 27 Dec 2026.
@@ -115,6 +115,8 @@ Content still to be made, in the order the sections need it: complete mock forms
 | A mock is stored and scored at once; the AI marking is a second call, so that a slow or failed marking never holds back other changes | `contracts/api.md`, Mock results |
 | The spoken part instructions of a mock are four recordings for all papers, and there are no worked examples | `test-me.md` §6, §9 |
 | A mock says nothing about right or wrong before its end, also in the writing box | `test-me.md` §6 |
+| A talk whose connection is lost ends in its feedback; there is no automatic retry in v1 | `talk-to-me.md` §8 |
+| After a passed HSK 3 mock, HSK 4 is the level previewed and named next, though it is coming later | `account.md` §4 |
 | The owner's five simpler screens (27 Dec 2026): repeated labels, Change level, the mock bar on Profile, the skills of Test Me, Finish in Recall | `simplicity-report-3.md` |
 | Content data stores no derivable display text, names every picture `image` and every recording path without "id"; HSK 7–9 has no mini mock | `content.md`, `test-me.md` §2.2 |
 | App core takes part in the pilot: the app opens offline, and Home gets its design. The refused changes stay on Home | Phases, above |

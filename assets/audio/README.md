@@ -571,11 +571,12 @@ The listening section of the HSK 3 mock papers: 113 recordings, in `exams/`, nam
 
 **Credits.** The plan's used characters went from 18,888 (about 04:50 UTC) to 20,231 (05:50 UTC), before the plan's new month at 13:35 UTC: 1,343 for these, 188 takes (six lines were recorded more than once, none more than three times). All recordings so far make 3,659 of the 60,000 allowed: the 2,316 up to the HSK 2 papers and 1,343 for these.
 
-**Listen to these first.** Both models hear every line as written, homophones aside (难 for 男, 的 for 得, 他 for 她, digits for numbers). On a whole clip one model leaves out the 啊 of `hsk3-full-1_L2_s1` and the last line of `hsk3-full-1_L2_s6`; both heard those lines on their own. The words Content named were looked at in the pitch and the vowel: 得 is děi in `hsk3-full-1_L3_s4` and `hsk3-full-2_L3_s1`, 还 is huán in 还书 and 还我, 一月 has a level yī, 天儿 has the 儿 sound, and no question word is missing. No person has listened. The second is where the word starts.
+**Listen to these first.** Both models hear every line as written, homophones aside (难 for 男, 的 for 得, 他 for 她, digits for numbers). On a whole clip one model leaves out the 啊 of `hsk3-full-1_L2_s1` and the last line of `hsk3-full-1_L2_s6`; both heard those lines on their own. The words Content named were looked at in the pitch and the vowel: 得 is děi in `hsk3-full-1_L3_s4` and `hsk3-full-2_L3_s1`, 还 is huán in 还书 and 还我, 一月 should have a level yī (see the table), 天儿 has the 儿 sound, and no question word is missing. No person has listened. The second is where the word starts.
 
 | Clip | At | What may be wrong |
 |---|---|---|
 | `hsk3-mini-1_L3_s2` | 7.1 s | 一楼: 一 rises, as yí would, where yī is level; three takes, all alike. |
+| `hsk3-full-2_L3_s2` | 2.0 s | 一月: whether 一 is level is not certain. |
 
 | File | Voice | Text | Played by |
 |---|---|---|---|
