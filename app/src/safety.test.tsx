@@ -142,10 +142,11 @@ test("from Home itself, Go to Home adds no entry", async () => {
   await crashed();
   // The address can be Home's while the error screen stands.
   history.replaceState(null, "", "/");
-  const entries = history.length;
+  // Not the history's length, which an earlier test's forward entry hides.
+  const added = vi.spyOn(history, "pushState");
   fireEvent.click(screen.getByRole("link", { name: "Go to Home" }));
   expect(await home()).toBeInTheDocument();
-  expect(history.length).toBe(entries);
+  expect(added).not.toHaveBeenCalled();
 });
 
 test("a click for a new tab is left to the browser", async () => {
