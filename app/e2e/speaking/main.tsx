@@ -1,8 +1,10 @@
-// Part 1 of HSK Speaking by itself, for the browser test: the app's sentences,
+// One part of HSK Speaking by itself, ?part=2, or else part 1, for the browser test: the app's sentences,
 // the browser's microphone, and a stand-in for the transcription.
 
 import { createRoot } from "react-dom/client";
 import { Part1 } from "../../src/features/speaking/Part1";
+import { Part2 } from "../../src/features/speaking/Part2";
+import type { Send } from "../../src/features/speaking/useRecording";
 import { writeTheme } from "../../src/lib/theme";
 import "../../src/ui/base";
 
@@ -21,18 +23,32 @@ export interface Sent {
 const sent: Sent[] = [];
 Object.assign(window, { sent });
 
+const send: Send = (audio) => {
+  sent.push({ size: audio.size, type: audio.type });
+  // The first one fails, as on a lost connection.
+  return sent.length === 1
+    ? Promise.reject(new Error("offline"))
+    : Promise.resolve({ text: "你好", uncertain: [] });
+};
+
+// The set's pictures are not drawn yet: two of Writing's stand in.
+const pictures = [1, 2].map((n) => ({
+  id: `hsk3-1/S2/${String(n)}`,
+  image: `writing/task-0${String(n)}.webp`,
+  alt: `A stand-in picture, number ${String(n)}.`,
+}));
+const rest = {
+  level: 3,
+  send,
+  onDone: () => undefined,
+  onBack: () => undefined,
+};
+const part = new URLSearchParams(location.search).get("part");
+
 createRoot(document.getElementById("root") as HTMLElement).render(
-  <Part1
-    level={3}
-    items={items}
-    send={(audio) => {
-      sent.push({ size: audio.size, type: audio.type });
-      // The first one fails, as on a lost connection.
-      return sent.length === 1
-        ? Promise.reject(new Error("offline"))
-        : Promise.resolve({ text: "你好", uncertain: [] });
-    }}
-    onDone={() => undefined}
-    onBack={() => undefined}
-  />,
+  part === "2" ? (
+    <Part2 items={pictures} {...rest} />
+  ) : (
+    <Part1 items={items} {...rest} />
+  ),
 );

@@ -4,7 +4,14 @@
 import { act, renderHook } from "@testing-library/react";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import { ApiError } from "../../data/api";
-import { fakeMicrophone, removeFakeMicrophone, show } from "./fake-microphone";
+import {
+  show,
+  answers,
+  wait as waitSeconds,
+  startFakes,
+  stopFakes,
+  type FakeMicrophone,
+} from "./fake-microphone";
 import {
   BITS_PER_SECOND,
   FULL_BYTES,
@@ -15,21 +22,13 @@ import {
   type Send,
 } from "./useRecording";
 
-let mic: ReturnType<typeof fakeMicrophone>;
+let mic: FakeMicrophone;
 beforeEach(() => {
-  vi.useFakeTimers();
-  mic = fakeMicrophone();
+  mic = startFakes();
 });
-afterEach(() => {
-  vi.useRealTimers();
-  removeFakeMicrophone();
-});
+afterEach(stopFakes);
 
-const wait = async (ms: number) => {
-  await act(() => vi.advanceTimersByTimeAsync(ms));
-};
-const answers = () =>
-  vi.fn<Send>().mockResolvedValue({ text: "好", uncertain: [] });
+const wait = (ms: number) => waitSeconds(ms / 1000);
 const hook = (send: Send = answers()) =>
   renderHook(() => useRecording({ seconds: 90, send }));
 type Hook = ReturnType<typeof hook>;
@@ -223,14 +222,26 @@ test.each([
   } else if (what === "the recorder fails")
     await run(() => mic.recorder?.onerror?.());
   else {
-    await run(() => mic.recorder?.piece(FULL_BYTES - 1));
+    await run(() => mic.recorder?.early(FULL_BYTES - 1));
     expect(made.result.current.state.phase).toBe("recording");
-    await run(() => mic.recorder?.piece(1));
+    await run(() => mic.recorder?.early(1));
   }
   expect(made.result.current.state).toMatchObject({ trouble, kept: true });
   expect(mic.open).toBe(0);
   expect(send).not.toHaveBeenCalled();
   await run(made.result.current.resend);
+  expect(send).toHaveBeenCalledOnce();
+  expect(made.result.current.state.phase).toBe("done");
+});
+
+test("an interruption does not mark the recording after it", async () => {
+  const send = answers();
+  const made = hook(send);
+  await record(made);
+  show("hidden");
+  show("visible");
+  await record(made);
+  await stop(made);
   expect(send).toHaveBeenCalledOnce();
   expect(made.result.current.state.phase).toBe("done");
 });
