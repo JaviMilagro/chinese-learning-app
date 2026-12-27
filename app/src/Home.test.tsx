@@ -235,6 +235,46 @@ test("Home greets the learner and shows the sections", async () => {
   ).toEqual(["/profile", "/writing", "/vocabulary", "/listening", "/test"]);
 });
 
+const talkIsADoor = () => {
+  expect(screen.getByRole("link", { name: "Talk To Me" })).toHaveAttribute(
+    "href",
+    "/talk",
+  );
+  expect(screen.queryByText("Coming soon")).toBeNull();
+};
+
+test("Talk To Me is a door where the server has it open", async () => {
+  localStorage.setItem("open-sections", '["talk"]');
+  await home();
+  await shown();
+  talkIsADoor();
+});
+
+// Each with a server of its own: no earlier test has asked it.
+test.each([
+  ["has not answered", "quiet", () => new Promise<Response>(() => undefined)],
+  ["cannot be reached", "down", () => Promise.reject(new TypeError("offline"))],
+])(
+  "Talk To Me is a plain door while the server %s",
+  async (_, host, answer) => {
+    const base = `https://${host}.test`;
+    vi.stubEnv("VITE_API_URL", base);
+    const real = fetch;
+    const asked = vi
+      .spyOn(globalThis, "fetch")
+      .mockImplementation((input, init) =>
+        input === `${base}/health` ? answer() : real(input, init),
+      );
+    await home();
+    await shown();
+    await vi.waitFor(() => {
+      expect(asked).toHaveBeenCalledWith(`${base}/health`, expect.anything());
+    });
+    await later();
+    talkIsADoor();
+  },
+);
+
 test("the Vocabulary tile opens the section", async () => {
   await home();
   await shown();
