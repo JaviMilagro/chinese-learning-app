@@ -75,10 +75,14 @@
   gap: 10px;
 }
 
-/* The entries of a matching bank: pictures and words three to a row. */
+/* The entries of a matching bank: pictures and words three to a row, two where
+   large text leaves a word no room in a third. */
 .bank {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(
+    auto-fit,
+    minmax(max(4.2em, calc((100% - 16px) / 3)), 1fr)
+  );
   gap: 8px;
 }
 
@@ -132,6 +136,11 @@
 
 .unseen {
   composes: unseen from "../../ui/shared.module.css";
+}
+
+/* Large text: the space after a word that ends a line has its room. */
+.card > p[lang="zh-CN"] {
+  padding-inline-end: 0.2em;
 }
 
 .number {

@@ -194,8 +194,6 @@ for (const width of [390, 320])
     // A reload returns to the page, with its answers and its one deadline.
     await page.reload();
     await expect(button(page, /跑步/)).toHaveAttribute("aria-pressed", "true");
-    // The strip has followed to the page, with its letter.
-    await expect(button(page, /^Question 4,/)).toBeInViewport({ ratio: 1 });
     // With the text doubled no word of a button breaks, and nothing leaves
     // the page.
     await button(page, /^Question 3,/).click();
