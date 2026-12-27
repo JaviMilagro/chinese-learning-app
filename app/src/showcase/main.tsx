@@ -1,7 +1,7 @@
 // The shared components in their states, at /showcase.html on the development
 // server: Vocabulary, ?writing, ?parts, ?dialogs, ?long and ?parts-long for the
 // longest texts, ?fill, ?onboarding, and ?looks=writing, vocabulary, listening, testme or
-// account for the looks in each section's colours.
+// account for the looks in each section's colours, and ?orb for the voice orb.
 
 import { StrictMode, useState, type ReactNode } from "react";
 import { createRoot } from "react-dom/client";
@@ -9,12 +9,15 @@ import {
   statusTone,
   toneVariables,
   writeTheme,
+  orbTones,
+  type OrbMode,
   type Section,
 } from "../lib/theme";
 import { lockHint } from "../lib/format";
 import { AudioButton } from "../ui/AudioButton";
 import { AudioNotice } from "../ui/AudioNotice";
 import { LevelBadge } from "../ui/LevelBadge";
+import { NeuralOrb } from "../ui/NeuralOrb";
 import { LevelPicker } from "../ui/LevelPicker";
 import { QuizOption } from "../ui/QuizOption";
 import { RatingBar } from "../ui/RatingBar";
@@ -609,6 +612,16 @@ const PAGES: Record<string, () => ReactNode> = {
   "?looks=listening": () => <Looks section="listening" />,
   "?looks=testme": () => <Looks section="testme" />,
   "?looks=account": () => <Looks section="account" />,
+  "?orb": () => (
+    <>
+      {(Object.keys(orbTones) as OrbMode[]).map((mode) => (
+        <figure key={mode}>
+          <NeuralOrb size={196} mode={mode} />
+          <figcaption>{mode}</figcaption>
+        </figure>
+      ))}
+    </>
+  ),
 };
 
 writeTheme(document.documentElement);

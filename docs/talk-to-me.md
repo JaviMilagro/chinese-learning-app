@@ -47,7 +47,7 @@ In the production React PWA, Talk To Me uses shared utilities and UI primitives 
 - `lib/levels`: canonical `LEVELS` list (`level: 1..7`, `label`, cumulative `words` from `levels.json`), `byId(id)` (throws on unknown id), `recommendedHelp`, and `selectable(profile)` enforcing `level <= highest_unlocked_level` (sample learner Maya: `level: 3`, `highestUnlockedLevel: 3`).
 - `lib/format`: `duration(sec)`, `count(n)`, `plural(n, word)`, `rate(r)` (`0.75` → `"0.75×"`, `1` → `"1×"`), `unlockRule`, and `lockHint` for locked levels in the Conversation settings sheet.
 - `lib/audio` (`useAudio()`): single active `HTMLAudioElement`, unified `SLOW_RATE = 0.75`, `"Playing…"` button state driven by audio events, automatic cleanup on unmount.
-- `ui/NeuralOrb { size, mode }`: single shared 3D canvas orb supporting `idle | agent | user | thinking | muted | sleeping | offline` (the standalone `.dc.html` prototypes embed an identical parameterized `mountNeuralOrb(cv, size, getMode)` helper only because Design Canvas files have no module imports).
+- `ui/NeuralOrb { size, mode }`: single shared 3D canvas orb supporting `idle | agent | user | recording | thinking | muted | sleeping | offline` (the standalone `.dc.html` prototypes embed an identical parameterized `mountNeuralOrb(cv, size, getMode)` helper only because Design Canvas files have no module imports).
 - `ui/Sheet` (`role="dialog"`, `aria-modal="true"`), `ui/Disclosure`, `ui/ConversationFeedback` (shared with `TestMeSpeakingFeedback.dc.html`, §4.3 = `docs/test-me-speaking.md` §2), `ui/LevelPicker`, `ui/AudioButton`, `ui/TranscriptLine`, `ui/WordRow`, `ui/Toast` (`useToast()`).
 
 ### Screen Inventory
