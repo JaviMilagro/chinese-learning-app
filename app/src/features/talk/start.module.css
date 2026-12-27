@@ -41,6 +41,11 @@
   color: var(--secondary-text);
 }
 
+/* Not hidden while it says nothing: it must stay to be read out. */
+.soon:empty {
+  position: absolute;
+}
+
 .soon {
   margin: 0;
   font-size: 14.5px;

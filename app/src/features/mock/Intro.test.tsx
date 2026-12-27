@@ -214,10 +214,28 @@ test("on a computer there is no pause, and characters are typed", async () => {
   expect(begun).toHaveBeenCalledWith("computer");
 });
 
-test("where the choice would change nothing it is not asked", async () => {
+test("any Writing section has the choice of how, not only characters", async () => {
   download.mockResolvedValue(undefined);
-  await open(paperAt(1, "mini"));
-  expect(screen.queryByRole("button", { name: "Computer" })).toBeNull();
-  await click("Begin Listening");
-  expect(begun).toHaveBeenCalledWith("paper");
+  await open(
+    paperOf({
+      ...paper.form,
+      items: paper.form.items.map((one) =>
+        one.section === "writing"
+          ? { ...one, type: "write_photo_sentence" as const }
+          : one,
+      ),
+    }),
+  );
+  expect(button("Computer")).not.toBeNull();
 });
+
+test.each(["full", "mini"] as const)(
+  "without Writing no choice of how is asked: HSK 1 %s",
+  async (length) => {
+    download.mockResolvedValue(undefined);
+    await open(paperAt(1, length));
+    expect(screen.queryByRole("button", { name: "Computer" })).toBeNull();
+    await click("Begin Listening");
+    expect(begun).toHaveBeenCalledWith("paper");
+  },
+);
