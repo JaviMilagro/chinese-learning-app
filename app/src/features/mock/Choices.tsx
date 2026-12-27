@@ -25,8 +25,10 @@ export function Choices({
             className={styles.picture}
             aria-label={`Picture ${key}`}
             aria-pressed={chosen === key}
-            onClick={() => {
-              onPick(key);
+            // The second tap of a double tap on what stood here before, such
+            // as the play button, does not answer.
+            onClick={(event) => {
+              if (event.detail < 2) onPick(key);
             }}
           >
             <span aria-hidden="true" className={styles.letter}>
