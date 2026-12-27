@@ -256,10 +256,13 @@ test.each([
   ["unexpected_failure", 500],
 ])("a copy is kept where the server says %s", async (code, status) => {
   await open();
+  sessionStorage.clear();
   deleted(code, status);
   // For a session it says is gone, the library signs out and the read ends.
   await act(async () =>
     (await currentLearner()).reread().catch(() => undefined),
   );
+  // What sign-in would say is noted before the copy goes.
+  expect(sessionStorage.getItem("chinese-learning-app.farewell")).toBeNull();
   expect(await stored()).toContain(`learner:${shell.me}`);
 });
