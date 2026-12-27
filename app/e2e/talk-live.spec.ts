@@ -32,14 +32,31 @@ const button = (page: Page, name: string) =>
 
 // In place of the SDK's module as the development server serves it. 小雅 says
 // her first line and the two go on, the learner at length.
-const sdk = (turns: number, tip = false) => `export const Conversation = {
+interface Tip {
+  zh: string;
+  pinyin: string;
+  note: string;
+}
+const TIP: Tip = {
+  zh: "两碗米饭",
+  pinyin: "liǎng wǎn mǐfàn",
+  note: "Food in a bowl is counted with 碗, not with 个.",
+};
+// As much as a tip may hold.
+const LONG_TIP: Tip = {
+  zh: "我今天很忙上午去学校上课下午跟朋友一起去商店买东西晚上回家吃饭看书然后睡觉休息",
+  pinyin: "wǒ jīntiān hěn máng ".repeat(10).slice(0, 200),
+  note: "Say it in this order. ".repeat(10).slice(0, 200),
+};
+
+const sdk = (turns: number, tip?: Tip) => `export const Conversation = {
   async startSession(options) {
     window.loseCall = () => options.onDisconnect({ reason: "error", context: { type: "connection_state_changed" } });
     setTimeout(() => {
       options.onMessage({ role: "agent", message: options.overrides.agent.firstMessage });
       for (let at = 1; at < ${String(turns)}; at++)
         options.onMessage({ role: at % 2 ? "user" : "agent", message: "我今天很忙，上午去学校上课，下午跟朋友一起去商店买东西。" });
-      ${tip ? `options.clientTools.emit_inline_tip({ zh: "两碗米饭", pinyin: "liǎng wǎn mǐfàn", note: "Food in a bowl is counted with 碗, not with 个." });` : ""}
+      ${tip ? `options.clientTools.emit_inline_tip(${JSON.stringify(tip)});` : ""}
     });
     return {
       getId: () => "conv_1",
@@ -61,7 +78,7 @@ async function standIns(
   context: BrowserContext,
   turns = 2,
   finished: Answer = answers({ feedback: null, reason: "too_short" }),
-  tip = false,
+  tip?: Tip,
 ) {
   await signedIn(context);
   await context.route("**/.vite/deps/@elevenlabs_client.js*", (route) =>
@@ -333,7 +350,7 @@ for (const large of [false, true])
     context,
   }) => {
     await page.setViewportSize({ width: 320, height: 640 });
-    await standIns(context, 2, undefined, true);
+    await standIns(context, 2, undefined, TIP);
     await start(page);
     const tip = page.getByRole("button", { name: /^Tip:/ });
     await tip.click();
@@ -343,6 +360,24 @@ for (const large of [false, true])
     await tip.scrollIntoViewIfNeeded();
     await expect(tip).toBeInViewport({ ratio: 1 });
     await expect(button(page, "End")).toBeVisible();
+  });
+
+for (const [width, height, tip] of [
+  [390, 844, LONG_TIP],
+  [390, 844, TIP],
+  [320, 640, TIP],
+] as const)
+  test(`the last tip's note comes into view at ${String(width)}px (${String(tip.zh.length)} characters)`, async ({
+    page,
+    context,
+  }) => {
+    await page.setViewportSize({ width, height });
+    await standIns(context, 8, undefined, tip);
+    await start(page);
+    const toggle = page.getByRole("button", { name: /^Tip:/ });
+    await toggle.click();
+    // Nothing here scrolls to it.
+    await expect(page.getByText(tip.note.trim())).toBeInViewport({ ratio: 1 });
   });
 
 for (const large of [false, true])

@@ -62,6 +62,8 @@ const microphone = (media: object | undefined) => {
 };
 
 beforeEach(() => {
+  // jsdom scrolls nothing and has no such method.
+  Element.prototype.scrollIntoView = vi.fn();
   log = [];
   getUserMedia.mockReset().mockResolvedValue(stream);
   microphone({ getUserMedia });
@@ -572,10 +574,13 @@ test("a correction changes 小雅's own turn, not the learner's same words", asy
   await says("Listening to you");
   turn("agent", "今天天气很好。");
   turn("user", "今天天气很好。");
+  const [line] = screen.getAllByRole("listitem");
   act(() => {
     on.cut("今天天气很好。", "今天天气");
   });
   expect(lines()).toEqual(["小雅: 今天天气", "You: 今天天气很好。"]);
+  // The same line, so the log does not say it as a new one.
+  expect(screen.getAllByRole("listitem")[0]).toBe(line);
   act(() => {
     on.cut("今天天气", "");
   });
@@ -813,11 +818,13 @@ test("a tip stands closed under what the learner said, and is not sent", async (
   await says("Listening to you");
   tip("早");
   expect(lines()).toEqual([]);
+  turn("agent", "嗯，");
   turn("user", "你好");
   turn("user", "两个米饭");
   turn("agent", "好的，两碗米饭。");
   tip("两碗米饭");
   expect(lines()).toEqual([
+    "小雅: 嗯，",
     "You: 你好",
     "You: 两个米饭",
     expect.stringContaining("Tip: 两碗米饭 (liǎng wǎn mǐfàn)") as string,
@@ -830,9 +837,10 @@ test("a tip stands closed under what the learner said, and is not sent", async (
   expect(screen.getByText("Why 两碗米饭.")).toBeVisible();
   // A turn that goes above it leaves it open.
   act(() => {
-    on.cut("好的，两碗米饭。", "");
+    on.cut("嗯，", "");
   });
-  expect(screen.getByText("Why 两碗米饭.")).toBeVisible();
+  expect(screen.getByRole("button", { name: /^Tip:/ })).toBe(toggle);
+  expect(toggle).toHaveAttribute("aria-expanded", "true");
   // Another for the same words takes its place, closed.
   tip("两碗饭", "");
   expect(screen.getByRole("button", { name: /^Tip:/ })).toHaveAttribute(
@@ -845,6 +853,7 @@ test("a tip stands closed under what the learner said, and is not sent", async (
   expect(finished()?.turns).toEqual([
     { speaker: "user", zh: "你好", asrLowConfidence: false },
     { speaker: "user", zh: "两个米饭", asrLowConfidence: false },
+    { speaker: "agent", zh: "好的，两碗米饭。", asrLowConfidence: false },
   ]);
 });
 

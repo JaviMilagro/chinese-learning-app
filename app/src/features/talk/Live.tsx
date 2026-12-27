@@ -33,6 +33,20 @@ const SAYS: Record<Exclude<Phase, "live" | "ended" | "lost">, string> = {
 
 const isMic = (phase: Phase): phase is MicTrouble => phase in MIC_SAID;
 
+// An opened tip's note into view: the last one opens below the list's edge. The
+// press opens it first, and it is drawn by the next frame.
+function reveals(tip: HTMLLIElement) {
+  const reveal = () => {
+    requestAnimationFrame(() => {
+      tip.scrollIntoView({ block: "nearest" });
+    });
+  };
+  tip.addEventListener("click", reveal);
+  return () => {
+    tip.removeEventListener("click", reveal);
+  };
+}
+
 function Talk({
   onLeave,
   onAgain,
@@ -102,8 +116,8 @@ function Talk({
         aria-label="Live conversation"
         className={styles.turns}
       >
-        {turns.map((turn, at) => (
-          <Fragment key={at}>
+        {turns.map((turn) => (
+          <Fragment key={turn.id}>
             <li className={styles.turn} data-speaker={turn.speaker}>
               <span className={styles.name}>
                 {turn.speaker === "agent" ? "小雅: " : "You: "}
@@ -111,7 +125,7 @@ function Talk({
               <span lang="zh-CN">{turn.zh}</span>
             </li>
             {turn.tip && (
-              <li key={turn.tip.id} className={styles.tip}>
+              <li key={turn.tip.id} className={styles.tip} ref={reveals}>
                 <Disclosure
                   label={
                     <>

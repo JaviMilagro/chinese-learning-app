@@ -38,6 +38,13 @@ interface Room {
 // Its file is not stored with the app (sw/build.ts).
 export const loadSdk = () => import("./elevenLabsSdk");
 
+// The most a tip may hold, in characters, so that it fits the list at 390 px:
+// a sentence, its sound and a short note.
+const TIP_ZH = 40;
+const TIP_PINYIN = 200;
+const TIP_NOTE = 200;
+const length = (text: string) => Array.from(text).length;
+
 export async function startCall(
   connection: Routes["POST /talk/sessions"]["answer"]["connection"],
   on: CallEvents,
@@ -61,8 +68,21 @@ export async function startCall(
         const text = (part: unknown) =>
           typeof part === "string" ? part.trim() : "";
         const [natural, why] = [text(zh), text(note)];
-        if (natural && why)
-          on.tip({ zh: natural, pinyin: text(pinyin), note: why });
+        // More than a sentence, or no Chinese at all, is no tip.
+        if (!/\p{Script=Han}/u.test(natural) || length(natural) > TIP_ZH)
+          return;
+        if (!why) return;
+        const sound = text(pinyin);
+        on.tip({
+          zh: natural,
+          pinyin: length(sound) > TIP_PINYIN ? "" : sound,
+          note:
+            length(why) > TIP_NOTE
+              ? `${Array.from(why)
+                  .slice(0, TIP_NOTE - 1)
+                  .join("")}…`
+              : why,
+        });
       },
     },
     onMessage: ({ role, message }) => {
