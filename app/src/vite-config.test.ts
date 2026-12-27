@@ -9,7 +9,7 @@ import {
   writeFileSync,
 } from "node:fs";
 import { tmpdir } from "node:os";
-import { join, relative, resolve } from "node:path";
+import { dirname, join, relative, resolve } from "node:path";
 import { describe, afterEach, expect, test, vi } from "vitest";
 import config from "../vite.config";
 
@@ -251,12 +251,14 @@ const served = (folder: string) =>
   );
 
 // docs/contracts/content.md, Serving: every recorded clip goes with the build.
-// Copying the thousands there are took most of a minute on a busy computer, so
-// the folder asked for is checked and a small made-up one is copied instead,
-// with the build's own choice of files.
+// Copying the thousands there are took most of a minute on a busy computer, so a
+// small made-up folder is copied instead, and the build's own choice of files is
+// asked about every recording and folder there really is.
 test("the build copies the clips, and nothing else, to audio/", async () => {
   const { cpSync: copy } =
     await vi.importActual<typeof import("node:fs")>("node:fs");
+  const recorded = filesIn("../assets/audio").filter((f) => f.endsWith(".mp4"));
+  expect(recorded.length).toBeGreaterThan(2000);
   const clips = mkdtempSync(join(tmpdir(), "clips-"));
   const outDir = mkdtempSync(join(tmpdir(), "build-"));
   try {
@@ -266,6 +268,14 @@ test("the build copies the clips, and nothing else, to audio/", async () => {
     }
     vi.mocked(cpSync).mockImplementationOnce((from, to, options) => {
       expect(from).toBe(resolve("../assets/audio"));
+      const paths = recorded.flatMap((file) => {
+        const found = [resolve("../assets/audio", file)];
+        for (let up = dirname(file); up !== "."; up = dirname(up))
+          found.push(resolve("../assets/audio", up));
+        return found;
+      });
+      const taken = (path: string) => options?.filter?.(path, "");
+      expect([...new Set(paths)].filter((p) => !taken(p))).toHaveLength(0);
       copy(clips, to, options);
     });
     const found = served("audio");
@@ -279,9 +289,6 @@ test("the build copies the clips, and nothing else, to audio/", async () => {
     rmSync(clips, { recursive: true });
     rmSync(outDir, { recursive: true });
   }
-  // And that folder is where the recorded clips are.
-  const recorded = filesIn("../assets/audio").filter((f) => f.endsWith(".mp4"));
-  expect(recorded.length).toBeGreaterThan(2000);
 });
 
 // No picture is made yet, so the copy is watched and not made.

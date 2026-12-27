@@ -227,7 +227,7 @@ test("large text leaves a picture of Reading to be seen", async ({
   await uncovered(page, /^Answers to question/);
 });
 
-// The shortest recording there is, a real one.
+// A very short real recording.
 const SHORT_CLIP = "../assets/audio/r9/r9_088.mp4";
 
 // Through Listening and the pause, to the first page of Reading. The paper's own
