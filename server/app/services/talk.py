@@ -5,7 +5,7 @@ import logging
 import random
 from collections.abc import Callable
 from dataclasses import dataclass
-from datetime import UTC, date, datetime
+from datetime import UTC, date, datetime, timedelta
 from functools import lru_cache
 from pathlib import Path
 from typing import Any
@@ -23,6 +23,12 @@ log = logging.getLogger("app")
 DATA = Path(__file__).parents[3] / "data"
 # With less than this left of the day, a call is not worth starting.
 SHORTEST_CALL = 30
+# A call in one of these has no length yet.
+ONGOING = ("initiated", "in-progress")
+# A call not listed after this long is taken never to be.
+TOO_LONG = timedelta(days=1)
+# How many of a learner's other talks one request tidies at ElevenLabs.
+FEW = 3
 TABLE = "talk_sessions"
 
 # docs/talk-to-me.md §5.1, for the levels with content.
@@ -106,19 +112,23 @@ def start(
     if voice is None:
         raise ProviderError
 
-    today = datetime.now(UTC).date()
-    booked = db.select(
-        "ai_usage", select="units", user_id=f"eq.{user}", feature=f"eq.{Feature.TALK_SECONDS}", used_on=f"eq.{today}"
-    )
-    left = settings.cap_talk_seconds - (booked[0]["units"] if booked else 0)
-    if left < SHORTEST_CALL:
-        raise ApiError(Code.CAP_REACHED, resets_at=next_day())
-    seconds = min(settings.talk_call_seconds, left)
+    try:
+        reservation = _book(db, settings, user)
+    except ApiError as error:
+        # The same start sent twice at once: the other may have taken the last of the day and stored the talk.
+        if error.code is Code.CAP_REACHED and (row := _talk_of(db, session)):
+            return _again(db, voice, user, row, level, topic_id, connection)
+        raise
+    seconds = reservation.units
 
-    reservation = reserve(db, settings, user, Feature.TALK_SECONDS, seconds)
     try:
         token = voice.token()
         answer = connection(token.token)
+    except Exception:
+        # No token leaves the server, so no call can use these seconds.
+        _give_back(db, reservation, seconds)
+        raise
+    try:
         stored = db.insert(
             TABLE,
             id=str(session),
@@ -130,8 +140,10 @@ def start(
             conversation_ids=[token.conversation_id],
         )
     except Exception:
-        # The token never leaves the server, so no call can use these seconds.
-        _give_back(db, reservation, seconds)
+        # The talk may be stored and only the answer lost: its finish then gives the seconds back, not this. When
+        # that cannot be read either, they stay booked.
+        if _talk_of(db, session) is None:
+            _give_back(db, reservation, seconds)
         raise
     if stored:
         return Started(answer, seconds)
@@ -140,6 +152,18 @@ def start(
     row = _talk_of(db, session)
     assert row is not None
     return _again(db, voice, user, row, level, topic_id, connection)
+
+
+def _book(db: Supabase, settings: Settings, user: UUID) -> Reservation:
+    """Reserves the seconds of one call: its limit, or what is left of the day."""
+    today = datetime.now(UTC).date()
+    booked = db.select(
+        "ai_usage", select="units", user_id=f"eq.{user}", feature=f"eq.{Feature.TALK_SECONDS}", used_on=f"eq.{today}"
+    )
+    left = settings.cap_talk_seconds - (booked[0]["units"] if booked else 0)
+    if left < SHORTEST_CALL:
+        raise ApiError(Code.CAP_REACHED, resets_at=next_day())
+    return reserve(db, settings, user, Feature.TALK_SECONDS, min(settings.talk_call_seconds, left))
 
 
 def _again(
@@ -156,6 +180,8 @@ def _again(
         row["user_id"] != str(user)
         or row["duration_seconds"] is not None
         or row["conversation_ids"] is None
+        # Its seconds count against the day they were booked, so it starts no call on another.
+        or row["booked_day"] != datetime.now(UTC).date().isoformat()
         or (row["level"], row["topic_id"]) != (level, topic_id)
     ):
         raise ApiError(Code.CONFLICT)
@@ -195,6 +221,7 @@ def finish(
         # Still not finished: a start added a call while this counted them.
         if row is None or row["duration_seconds"] is None:
             raise ProviderError
+    _delete_calls(db, voice, row)
     kept: list[dict[str, Any]] = row["turns"]
     return kept
 
@@ -208,19 +235,27 @@ def _settle(
     turns: list[dict[str, Any]],
 ) -> None:
     ids: list[str] = row["conversation_ids"]
-    if conversation_id is not None and conversation_id not in ids:
+    noted: dict[str, int | None] = row["call_seconds"]
+    if conversation_id is not None and conversation_id not in ids and conversation_id not in noted:
         raise ApiError(Code.CONFLICT)
     if voice is None:
         raise ProviderError
     calls = {each: call for each in ids if (call := voice.conversation(each))}
-    # A call the learner spoke in may not be listed yet, and one still going has no length.
-    if (not calls and any(turn["speaker"] == "user" for turn in turns)) or any(
-        call.status in ("initiated", "in-progress") for call in calls.values()
-    ):
+    if any(call.status in ONGOING for call in calls.values()):
         raise ProviderError
-    seconds = sum(call.metadata.call_duration_secs for call in calls.values())
+    lengths = {each: seconds for each, seconds in noted.items() if seconds is not None}
+    lengths |= {each: call.metadata.call_duration_secs for each, call in calls.items()}
+    # The app had a call, or the learner spoke in one, that ElevenLabs does not list: it may not yet.
+    unlisted = (conversation_id is not None and conversation_id not in lengths) or (
+        not lengths and any(turn["speaker"] == "user" for turn in turns)
+    )
+    if unlisted and datetime.now(UTC) - datetime.fromisoformat(row["started_at"]) < TOO_LONG:
+        raise ProviderError
+    reserved = row["reserved_seconds"]
+    # One never listed gives nothing back.
+    seconds = max(sum(lengths.values()), reserved if unlisted else 0)
 
-    # Only one request can claim the talk, so the seconds come back once; and only with the calls it counted.
+    # Only one request can claim the talk, so the seconds are booked once; and only with the calls it counted.
     claimed = db.update(
         TABLE,
         {"duration_seconds": seconds, "turns": turns},
@@ -230,12 +265,67 @@ def _settle(
     )
     if not claimed:
         return
-    reservation = Reservation(
-        user, Feature.TALK_SECONDS, row["reserved_seconds"], date.fromisoformat(row["booked_day"])
-    )
-    _give_back(db, reservation, reservation.units - seconds)
-    for each in calls:
-        try:
+    day = date.fromisoformat(row["booked_day"])
+    if seconds <= reserved:
+        _give_back(db, Reservation(user, Feature.TALK_SECONDS, reserved, day), reserved - seconds)
+        return
+    try:
+        db.rpc("book_talk_overrun", p_user=str(user), p_units=seconds - reserved, p_day=day.isoformat())
+    except Exception as exc:
+        log.error("units not booked %s %s %s", Feature.TALK_SECONDS, seconds - reserved, type(exc).__name__)
+
+
+def _delete_calls(db: Supabase, voice: ElevenLabs | None, row: dict[str, Any]) -> None:
+    """Deletes ElevenLabs' copies of a talk's calls. A failure is left to a later request."""
+    if voice is None:
+        return
+
+    def note(conversation: str, seconds: int | None, deleted: bool) -> None:
+        db.rpc("note_talk_call", p_session=row["id"], p_conversation=conversation, p_seconds=seconds, p_deleted=deleted)
+
+    try:
+        for each in row["conversation_ids"]:
+            # A talk not finished is still to be counted: the length is noted before the copy goes.
+            if row["duration_seconds"] is None:
+                call = voice.conversation(each)
+                if call and call.status in ONGOING:
+                    continue
+                if call:
+                    note(each, call.metadata.call_duration_secs, False)
             voice.delete(each)
-        except ProviderError:
-            log.error("talk not deleted at the provider %s", row["id"])
+            note(each, None, True)
+    except Exception as exc:
+        log.error("talk not deleted at the provider %s %s", row["id"], type(exc).__name__)
+
+
+def delete_left_over(db: Supabase, voice: ElevenLabs | None, user: UUID, current: UUID) -> None:
+    """Tries again to delete what is left of a few of the learner's other talks: finished ones, and ones a day old.
+
+    Run after the answer: the learner neither waits for it nor fails with it.
+    """
+    if voice is None:
+        return
+    others = {"user_id": f"eq.{user}", "id": f"neq.{current}", "conversation_ids": "neq.[]", "limit": str(FEW)}
+    try:
+        rows = db.select(TABLE, duration_seconds="not.is.null", **others)
+        day_ago = (datetime.now(UTC) - TOO_LONG).isoformat()
+        rows += db.select(TABLE, duration_seconds="is.null", started_at=f"lt.{day_ago}", **others)
+    except Exception as exc:
+        log.error("old talks not read %s", type(exc).__name__)
+        return
+    for row in rows:
+        _delete_calls(db, voice, row)
+
+
+def delete_all(db: Supabase, voice: ElevenLabs | None, user: UUID) -> None:
+    """Before an account goes: deletes every copy ElevenLabs still has. Stops, and lets the account go, when it
+    does not answer; the agent's own retention then removes them.
+    """
+    if voice is None:
+        return
+    try:
+        for row in db.select(TABLE, user_id=f"eq.{user}", conversation_ids="neq.[]"):
+            for each in row["conversation_ids"]:
+                voice.delete(each)
+    except Exception as exc:
+        log.error("talks not deleted at the provider %s", type(exc).__name__)

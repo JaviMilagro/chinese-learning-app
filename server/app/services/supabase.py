@@ -42,6 +42,8 @@ class Supabase:
 
     def update(self, table: str, values: dict[str, object], **params: str) -> list[dict[str, Any]]:
         """Changes the rows the filters name, in one statement, and answers them."""
+        if not params:
+            raise ValueError("an update needs a filter")
         response = self.client.patch(table, json=values, params=params, headers={"Prefer": "return=representation"})
         response.raise_for_status()
         rows: list[dict[str, Any]] = response.json()

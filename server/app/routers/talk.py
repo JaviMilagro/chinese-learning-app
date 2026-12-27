@@ -3,26 +3,18 @@
 from typing import Annotated, Literal
 from uuid import UUID
 
-from fastapi import APIRouter, Depends, Request
-from pydantic import BaseModel, Field
+from fastapi import APIRouter, BackgroundTasks
+from pydantic import AfterValidator, BaseModel, Field
 
 from app.auth import UserId
 from app.services import talk
-from app.services.elevenlabs import ElevenLabs
+from app.services.elevenlabs import Voice
 from app.services.supabase import Database
 from app.settings import AppSettings
 
 router = APIRouter()
 
 EnglishHelp = Literal["none", "stuck", "guided"]
-
-
-def get_voice(request: Request) -> ElevenLabs | None:
-    voice: ElevenLabs | None = request.app.state.elevenlabs
-    return voice
-
-
-Voice = Annotated[ElevenLabs | None, Depends(get_voice)]
 
 
 class TalkStart(BaseModel):
@@ -48,7 +40,8 @@ class TalkStarted(BaseModel):
 
 class Turn(BaseModel):
     speaker: Literal["agent", "user"]
-    zh: str = Field(max_length=500)
+    # The database holds no NUL character.
+    zh: Annotated[str, Field(max_length=500), AfterValidator(lambda said: said.replace("\0", ""))]
     asrLowConfidence: bool = False
 
 
@@ -65,14 +58,20 @@ class TalkFinished(BaseModel):
 
 
 @router.post("/talk/sessions")
-def start_talk(body: TalkStart, user: UserId, db: Database, settings: AppSettings, voice: Voice) -> TalkStarted:
+def start_talk(
+    body: TalkStart, user: UserId, db: Database, settings: AppSettings, voice: Voice, after: BackgroundTasks
+) -> TalkStarted:
     started = talk.start(db, settings, voice, user, body.id, body.level, body.topicId, body.englishHelp)
+    after.add_task(talk.delete_left_over, db, voice, user, body.id)
     connection = TalkConnection(**started.connection)
     return TalkStarted(sessionId=body.id, connection=connection, maxSeconds=started.seconds)
 
 
 @router.post("/talk/sessions/{id}/finish")
-def finish_talk(id: UUID, body: TalkFinish, user: UserId, db: Database, voice: Voice) -> TalkFinished:
+def finish_talk(
+    id: UUID, body: TalkFinish, user: UserId, db: Database, voice: Voice, after: BackgroundTasks
+) -> TalkFinished:
     turns = talk.finish(db, voice, user, id, body.conversationId, [turn.model_dump() for turn in body.turns])
+    after.add_task(talk.delete_left_over, db, voice, user, id)
     spoken = sum(turn["speaker"] == "user" for turn in turns)
     return TalkFinished(reason="too_short" if spoken < 2 else None)

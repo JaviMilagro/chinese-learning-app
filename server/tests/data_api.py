@@ -13,6 +13,22 @@ from psycopg.types.json import Jsonb
 SETS = ("access_report", "purge_job")
 
 
+def _filters(params: dict[str, str]) -> tuple[list[sql.Composable], list[Any]]:
+    """PostgREST's filters, as many as the server sends."""
+    wanted: list[sql.Composable] = []
+    values: list[Any] = []
+    for column, value in params.items():
+        name = sql.Identifier(column)
+        if value in ("is.null", "not.is.null"):
+            wanted.append(sql.SQL("{} is null" if value == "is.null" else "{} is not null").format(name))
+            continue
+        operator, _, operand = value.partition(".")
+        compare = {"eq": "{}::text = %s", "neq": "{}::text <> %s", "lt": "{} < %s"}[operator]
+        wanted.append(sql.SQL(compare).format(name))
+        values.append(operand)
+    return wanted, values
+
+
 def answer(address: str, request: httpx2.Request, role: str, claims: dict[str, Any]) -> httpx2.Response:
     name = request.url.path.removeprefix("/rest/v1/")
     body: dict[str, Any] = json.loads(request.content) if request.content else {}
@@ -29,8 +45,7 @@ def answer(address: str, request: httpx2.Request, role: str, claims: dict[str, A
         params = dict(request.url.params)
         limit = int(params.pop("limit", "1000"))
         columns = params.pop("select", "*").split(",")
-        wanted = [sql.SQL("{}::text = %s").format(sql.Identifier(column)) for column in params]
-        values = [value.removeprefix("eq.") for value in params.values()]
+        wanted, values = _filters(params)
         query = sql.SQL("select to_jsonb(r) from (select {} from {} where {} limit {}) r").format(
             sql.SQL(",").join(sql.SQL("*") if c == "*" else sql.Identifier(c) for c in columns),
             sql.Identifier("public", name),
@@ -39,13 +54,7 @@ def answer(address: str, request: httpx2.Request, role: str, claims: dict[str, A
         )
     elif request.method == "PATCH":
         sets = sql.SQL(",").join(sql.SQL("{} = %s").format(sql.Identifier(key)) for key in body)
-        wanted, filters = [], []
-        for column, value in request.url.params.items():
-            if value == "is.null":
-                wanted.append(sql.SQL("{} is null").format(sql.Identifier(column)))
-            else:
-                wanted.append(sql.SQL("{}::text = %s").format(sql.Identifier(column)))
-                filters.append(value.removeprefix("eq."))
+        wanted, filters = _filters(dict(request.url.params))
         query = sql.SQL("update {} as r set {} where {} returning to_jsonb(r)").format(
             sql.Identifier("public", name), sets, sql.SQL(" and ").join(wanted)
         )

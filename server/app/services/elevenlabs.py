@@ -6,10 +6,11 @@ https://elevenlabs.io/docs/eleven-agents/api-reference/conversations/delete
 No call has been made to the real service: the tests answer as the reference says.
 """
 
-from typing import Any
+from typing import Annotated, Any
 from urllib.parse import quote
 
 import httpx2
+from fastapi import Depends, Request
 from pydantic import BaseModel, ValidationError
 
 from app.errors import ProviderError
@@ -71,3 +72,11 @@ def _read[Model: BaseModel](model: type[Model], response: httpx2.Response) -> Mo
     except ValidationError:
         # Its message would quote the answer, which holds what was said.
         raise ProviderError from None
+
+
+def get_voice(request: Request) -> ElevenLabs | None:
+    voice: ElevenLabs | None = request.app.state.elevenlabs
+    return voice
+
+
+Voice = Annotated[ElevenLabs | None, Depends(get_voice)]

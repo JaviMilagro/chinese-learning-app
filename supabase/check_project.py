@@ -148,7 +148,8 @@ class Check:
         missing, extra = set(RULES) - found, found - set(RULES)
         changed = missing | extra
         # What the project lacks, or has otherwise, before each file after the first has run: the second adds a
-        # function, the third replaces one, the fourth adds two constraints, the fifth three and a function.
+        # function, the third replaces one, the fourth adds two constraints, the fifth four
+        # and three functions.
         third = {line for line in changed if line.startswith("function put_reviews(")}
         lacking = {
             "second": {line for line in missing if line.startswith("function purge_job()")},
@@ -158,7 +159,12 @@ class Check:
                 line
                 for line in missing
                 if line.startswith(
-                    ('constraint on talk_sessions "talk_sessions_call', "function add_talk_conversation(")
+                    (
+                        'constraint on talk_sessions "talk_sessions_call',
+                        "function add_talk_conversation(",
+                        "function note_talk_call(",
+                        "function book_talk_overrun(",
+                    )
                 )
             },
         }
