@@ -9,6 +9,7 @@ import { SESSION_KEY, storedUserId, tokenFor, type Client } from "./supabase";
 type Snapshot = Parameters<typeof viewOf>[0] & {
   unsent: Parameters<typeof viewOf>[1];
   exam?: string;
+  talkHelp?: string;
 };
 
 let client: Client | null = null;
@@ -79,7 +80,12 @@ async function start(client: Client, id: string) {
     const { unsent, ...saved } = (await outbox.snapshot()) as Snapshot;
     const refused = await outbox.refused();
     if (userId === id)
-      show({ ...viewOf(saved, unsent), refused, exam: saved.exam ?? null });
+      show({
+        ...viewOf(saved, unsent),
+        refused,
+        exam: saved.exam ?? null,
+        talkHelp: saved.talkHelp ?? null,
+      });
   };
   // After a write that is stored.
   const shown = () =>
@@ -164,6 +170,10 @@ async function start(client: Client, id: string) {
     // Shown before this resolves, so that the next screen reads it.
     async setExam(exam: string | null) {
       await outbox.setExam(exam);
+      await shown();
+    },
+    async setTalkHelp(help: string) {
+      await outbox.setTalkHelp(help);
       await shown();
     },
     close() {

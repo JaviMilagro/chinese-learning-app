@@ -2,6 +2,7 @@
 
 import {
   act,
+  cleanup,
   fireEvent,
   render,
   screen,
@@ -9,14 +10,19 @@ import {
   within,
 } from "@testing-library/react";
 import { createMemoryRouter, RouterProvider } from "react-router";
-import { expect, test } from "vitest";
+import { expect, test, vi } from "vitest";
 import { signIn } from "../../data/fake-supabase";
+import { forgetLearner } from "../../data/learner";
 import { lockHint } from "../../lib/format";
 import { onboarded, setUpShell } from "../../data/test-shell";
 import { standInForDialog } from "../../ui/test-dialog";
-import { englishHelp } from "./englishHelp";
 import { talkRoutes } from "./routes";
 import { topicsOf } from "./topics";
+
+vi.mock("./topics", async (original) => {
+  const real = await original<{ topicsOf: (level: number) => unknown }>();
+  return { topicsOf: vi.fn(real.topicsOf) };
+});
 
 const shell = setUpShell("talk");
 standInForDialog();
@@ -100,20 +106,66 @@ test.each([
   ).toBeInTheDocument();
 });
 
-test("English help once picked is kept, at any level", async () => {
+const pressed = (name: string) =>
+  screen.findByRole("button", { name, pressed: true });
+
+test("English help once picked is kept at any level, and leaves with the learner", async () => {
   await open(1);
   click("Conversation settings");
   click("None");
+  expect(await pressed("None")).toBeInTheDocument();
   expect(screen.getByText(/^Mandarin only\./)).toBeVisible();
-  click("Close");
-  expect(screen.queryByRole("dialog")).toBeNull();
+  // As after a reload.
+  cleanup();
+  shell.restart();
+  await open(3);
   click("Conversation settings");
+  expect(await pressed("None")).toBeInTheDocument();
+
+  cleanup();
+  await act(() => forgetLearner());
+  shell.me = `${shell.me}-next`;
+  await open(1);
+  click("Conversation settings");
+  expect(await pressed("Guided")).toBeInTheDocument();
+});
+
+test("a pick the device refuses to keep holds while the screen does", async () => {
+  await open(1);
+
+  // eslint-disable-next-line @typescript-eslint/unbound-method -- called with its store, below
+  const put = IDBObjectStore.prototype.put;
+  vi.spyOn(IDBObjectStore.prototype, "put").mockImplementation(function (
+    this: IDBObjectStore,
+    ...args
+  ) {
+    if (args[1] === "talkHelp") throw new DOMException("full");
+    return put.apply(this, args);
+  });
+  click("Conversation settings");
+  click("None");
+  click("Close");
+  click("Conversation settings");
+  expect(await pressed("None")).toBeInTheDocument();
+});
+
+test("the topics' Chinese is marked as Chinese", async () => {
+  await open(1);
+  click("Give me a topic");
+  const [first] = await topicsOf(1);
+  expect(await screen.findByText(first?.hanzi ?? "")).toHaveAttribute(
+    "lang",
+    "zh-CN",
+  );
+});
+
+test("topics that cannot be loaded are said so", async () => {
+  await open(1);
+  vi.mocked(topicsOf).mockRejectedValueOnce(new Error("no file"));
+  click("Give me a topic");
   expect(
-    screen.getByRole("button", { name: "None", pressed: true }),
-  ).toBeInTheDocument();
-  expect(englishHelp(3)).toBe("none");
-  localStorage.setItem("talk.englishHelp", "loud");
-  expect(englishHelp(3)).toBe("stuck");
+    await screen.findByText("The topics could not be loaded."),
+  ).toBeVisible();
 });
 
 test("the level is changed for the whole app, and a locked one says how to open it", async () => {

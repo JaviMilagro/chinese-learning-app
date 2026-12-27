@@ -70,6 +70,38 @@ test("closed, the screen says it is coming soon", async ({ page, context }) => {
   await fits(page);
 });
 
+test("while the server is not heard from, the screen waits, then says so and tries again", async ({
+  page,
+  context,
+}) => {
+  await signedIn(context);
+  let answer: ((open: boolean) => void) | undefined;
+  await context.route("https://api.test/health", async (route) => {
+    const open = await new Promise<boolean>((done) => {
+      answer = done;
+    });
+    if (!open) await route.abort();
+    else
+      await route.fulfill({
+        json: { ok: true, open: ["talk"] },
+        headers: { "access-control-allow-origin": "*" },
+      });
+  });
+  await page.goto("/talk");
+  // Asked by the screen, so it is up.
+  await expect.poll(() => answer).toBeDefined();
+  await expect(button(page, "Conversation settings")).toBeVisible();
+  await expect(page.getByText("Loading")).toBeVisible();
+  await expect(page.getByText("coming soon")).toBeHidden();
+  answer?.(false);
+  await expect(page.getByText("Talk To Me needs a connection.")).toBeVisible();
+  answer = undefined;
+  await button(page, "Try again").click();
+  await expect.poll(() => answer).toBeDefined();
+  (answer as unknown as (open: boolean) => void)(true);
+  await expect(button(page, "Start talking")).toBeVisible();
+});
+
 test("a reload keeps the screen and the English help, and Back leaves it", async ({
   page,
   context,

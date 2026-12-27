@@ -3,8 +3,8 @@
 
 import { useCallback, useState } from "react";
 import { Link, useNavigate } from "react-router";
-import { setLevel, useProfile } from "../../data/functions";
-import { useOpenSections } from "../../data/open";
+import { setLevel, useProfile, useTalkHelp } from "../../data/functions";
+import { askAgain, useKnownSections, useNoAnswer } from "../../data/open";
 import { CONTENT_MAX_LEVEL } from "../../lib/config";
 import { lockHint } from "../../lib/format";
 import { byId } from "../../lib/levels";
@@ -18,12 +18,7 @@ import { ScreenHeader } from "../../ui/ScreenHeader";
 import { SectionBackground } from "../../ui/SectionBackground";
 import { Sheet } from "../../ui/Sheet";
 import { useLoaded, WhenRead } from "../../ui/WhenRead";
-import {
-  ENGLISH_HELP,
-  englishHelp,
-  keepEnglishHelp,
-  type EnglishHelp,
-} from "./englishHelp";
+import { ENGLISH_HELP, englishHelp } from "./englishHelp";
 import styles from "./start.module.css";
 import { topicsOf } from "./topics";
 
@@ -65,17 +60,14 @@ function Topics({ level }: { level: number }) {
 function Settings({
   level,
   highestUnlockedLevel,
+  help,
+  onHelp,
 }: {
   level: number;
   highestUnlockedLevel: number;
+  help: string;
+  onHelp: (picked: string) => void;
 }) {
-  const [help, setHelp] = useState<EnglishHelp>(() => englishHelp(level));
-  // What was picked last, or the new level's own.
-  const [of, setOf] = useState(level);
-  if (of !== level) {
-    setOf(level);
-    setHelp(englishHelp(level));
-  }
   const [notice, say] = useMessage();
   return (
     <>
@@ -101,8 +93,7 @@ function Settings({
           options={ENGLISH_HELP.map(([id, text]) => [id, text] as const)}
           value={help}
           onPick={(picked) => {
-            setHelp(picked as EnglishHelp);
-            keepEnglishHelp(picked as EnglishHelp);
+            if (picked) onHelp(picked);
           }}
         />
       </div>
@@ -123,10 +114,21 @@ function Ways({
   onTalk: () => void;
   onTopics: () => void;
 }) {
-  const open = useOpenSections().includes("talk");
+  const sections = useKnownSections();
+  const noAnswer = useNoAnswer();
   // The guard sends away anyone without a level.
-  if (!level) return <Loading />;
-  if (!open) return <p className={styles.soon}>Talk To Me is coming soon.</p>;
+  if (noAnswer)
+    return (
+      <>
+        <p className={styles.soon}>Talk To Me needs a connection.</p>
+        <Button variant="neutral" onClick={askAgain}>
+          Try again
+        </Button>
+      </>
+    );
+  if (!level || !sections) return <Loading />;
+  if (!sections.includes("talk"))
+    return <p className={styles.soon}>Talk To Me is coming soon.</p>;
   return (
     <>
       <Button
@@ -159,6 +161,9 @@ export function Start() {
   const profile = useProfile();
   const navigate = useNavigate();
   const [sheet, setSheet] = useState<"topics" | "settings">();
+  // Picked on this screen, and so held even where the device refuses to keep it.
+  const [picked, setPicked] = useState<string>();
+  const [kept, keep] = useTalkHelp();
   const level = profile?.hskLevel
     ? Math.min(profile.hskLevel, CONTENT_MAX_LEVEL)
     : null;
@@ -230,6 +235,11 @@ export function Start() {
           <Settings
             level={level}
             highestUnlockedLevel={profile?.highestUnlockedLevel ?? level}
+            help={englishHelp(level, picked ?? kept)}
+            onHelp={(help) => {
+              setPicked(help);
+              keep(help).catch(() => undefined);
+            }}
           />
         </Sheet>
       )}
