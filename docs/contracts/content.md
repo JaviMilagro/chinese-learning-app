@@ -65,7 +65,7 @@ A `gloss` has no Chinese, which would give the answer away. No two cards have ne
 
 A component group of `characters/groups.json` holds every one of the 250 cards that visibly has the component, taken from the decompositions of `scripts/characters/mmah/` (its source and licence are beside it). A shape read as one unit (日, 气, 曲 and the others on the `!` lines of `scripts/characters/groups.txt`, each with its reason) is not taken apart. A component found in very many characters may be left out as a group. Which components get a group, and their names, are reviewed by hand.
 
-Pictures are WebP under `assets/images/`, at most 1024 px wide, made as `docs/coordinator.md` describes, in the style the owner approved on 26 December 2026 (recipe: `scripts/pictures/style.txt`). The incomplete characters of HSK 2 Writing 1 are drawn from `data/strokes/`, never generated.
+Pictures are WebP under `assets/images/`, at most 1024 px wide, made as `docs/coordinator.md` describes, in the style the owner approved on 26 December 2026 (recipe: `scripts/pictures/style.txt`). The incomplete characters of HSK 2 Writing 1 are drawn from `data/strokes/` by `scripts/draw_components.py`, never generated.
 
 ## Writing task
 
