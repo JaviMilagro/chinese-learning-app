@@ -72,6 +72,8 @@ async function open(length = "full") {
       <Screens />
     </BrowserRouter>,
   );
+  // The paper is read, then what it needs is looked for.
+  await act(async () => {});
   await act(async () => {});
 }
 const running = (stage: Session["stage"], more = {}) => ({
@@ -101,7 +103,7 @@ test.each(["mini", "half"])(
 const heard = running({ at: "listening", step: 0, heard: 0, closes: null });
 test.each([
   ["a reloaded", heard, null],
-  ["a just started", null, "Start Listening"],
+  ["a just started", null, "Begin without saving"],
 ])("a change of level leaves %s mock where it is", async (_, kept, start) => {
   vi.useFakeTimers();
   held.set({ kept });
@@ -123,9 +125,9 @@ test.each([
 
 test("Start begins the mock, and the second tap of a double does not", async () => {
   await open();
-  fireEvent.click(button("Start Listening"), { detail: 2 });
+  fireEvent.click(button("Begin without saving"), { detail: 2 });
   expect(held.state.kept).toBeNull();
-  fireEvent.click(button("Start Listening"));
+  fireEvent.click(button("Begin without saving"));
   expect(heading()).toContain("第 1 题");
   expect(held.state.kept).toMatchObject({ formId: "hsk3-full-1" });
 });
@@ -136,7 +138,7 @@ test("Start takes up the mock another tab began meanwhile", async () => {
     held.set({ kept: { ...second, tab: "another" } });
   });
   await act(async () => {
-    fireEvent.click(button("Start Listening"));
+    fireEvent.click(button("Begin without saving"));
     await Promise.resolve();
   });
   expect(heading()).toContain("第 2 题");
