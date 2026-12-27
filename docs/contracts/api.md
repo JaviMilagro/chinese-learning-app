@@ -38,7 +38,7 @@ Owner: Platform writes the base (auth, errors, caps, deletion). Each feature age
 | `POST /talk/sessions` | Talk To Me | `{ id, level, topicId, englishHelp }` → `{ sessionId, connection, maxSeconds }` |
 | `POST /talk/sessions/{id}/finish` | Talk To Me | `{ conversationId, turns }` → `{ feedback, reason }` |
 | `POST /tts` | Talk To Me | `{ text }` (at most 60 characters) → audio, cacheable on the device for 7 days. Feedback phrases only |
-| `POST /speaking/transcribe` | HSK Speaking | audio → `{ text, uncertain[] }`. ElevenLabs Scribe v3; `uncertain` lists the words with a low `logprob`. Audio is dropped after the reply |
+| `POST /speaking/transcribe` | HSK Speaking | audio → `{ text, uncertain[] }`. ElevenLabs Scribe v3; `uncertain` lists the words with a low `logprob`. Audio is dropped after the reply, and ElevenLabs is asked to delete the transcript |
 | `POST /speaking/feedback` | HSK Speaking | `{ level, setId, answers }` → `ConversationFeedback` + `partChecks`. Nothing is stored |
 
 `ConversationFeedback` is `docs/talk-to-me.md` §7.3, one shape for both sections.
@@ -63,6 +63,10 @@ Owner: Platform writes the base (auth, errors, caps, deletion). Each feature age
 3. The answer is `{ feedback, reason }`. With fewer than 2 learner turns there is no model call: `{ "feedback": null, "reason": "too_short" }`.
 4. The ElevenLabs agent must have audio saving off and the shortest conversation retention the plan allows. The Talk To Me agent verifies this against the current ElevenLabs settings and a real test call before release.
 
+### HSK Speaking
+
+`POST /speaking/transcribe` takes one recording as the body itself, `Content-Type` `audio/webm`, `audio/mp4` or `audio/ogg`, at most 1,000,000 bytes; anything else is `invalid`. The app records at 32,000 bits a second, mono, so 90 s are about 360,000 bytes, and it ends a recording before the limit where a browser ignores the rate. It is not a multipart upload, which the server would spool to disk: the recording stays in memory, is read no further than the limit, and our server keeps and logs nothing of it or of its text. ElevenLabs keeps the transcript under an id, so as soon as the text is read the server asks it to delete that (`DELETE /v1/speech-to-text/transcripts/{id}`); a deletion that fails is logged without the id and never costs the learner the text. Each call is one of the day's transcriptions, by rule 4. `uncertain` holds what was heard with less than an even chance, characters that stand together joined, without punctuation; the trial with real recordings sets that line.
+
 ## Caps
 
 Server settings, not code. The base reserves and returns the amount it is given; the seconds left today and the limit of 300 per call belong to the Talk To Me agent. The Talk To Me agent and the Mock exam agent report the measured cost of a call and a marking, so the owner can adjust them before release.
@@ -74,4 +78,5 @@ Server settings, not code. The base reserves and returns the amount it is given;
 | Writing sentence check | 20 | checks |
 | Mock marking | 2 | mocks |
 | HSK Speaking feedback | 3 | sessions |
+| HSK Speaking transcriptions | 60 | recordings |
 | Feedback phrase audio | 1,000 | characters |
