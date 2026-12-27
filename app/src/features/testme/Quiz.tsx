@@ -29,13 +29,13 @@ import { isRight, sentenceOf, type Answer } from "./quizRound";
 import { Results } from "./Results";
 import { WithQuiz } from "./WithQuiz";
 
-// Where the learner is: the question shown, or one past the last for the
-// results, and the answers given. `id` names the quiz's result, so that it is
-// stored once.
+// Where the learner is: the questions gone past and the answers given, both by
+// item id, since after a reload a retest may have more or fewer questions. `id`
+// names the quiz's result, so that it is stored once.
 interface Progress {
   id: ReturnType<Crypto["randomUUID"]>;
-  at: number;
-  answers: readonly Answer[];
+  passed: readonly string[];
+  answers: Readonly<Record<string, Answer>>;
 }
 
 function Round({
@@ -63,11 +63,12 @@ function Round({
   const [id] = useState(() => crypto.randomUUID());
   const progress = (location.state as Progress | null) ?? {
     id,
-    at: 0,
-    answers: [],
+    passed: [],
+    answers: {},
   };
-  const { at, answers } = progress;
-  const item = questions[at];
+  const { passed, answers } = progress;
+  const left = questions.filter((q) => !passed.includes(q.itemId));
+  const item = left[0];
   useCardLevels(level);
   useEffect(() => {
     void prefetchClips(
@@ -87,8 +88,9 @@ function Round({
       { replace: true, state: { ...progress, ...next } },
     );
   };
+  const answerTo = (question: TestItem) => answers[question.itemId] ?? null;
   const missed = questions.filter(
-    (question, i) => !isRight(question, answers[i] ?? null),
+    (question) => !isRight(question, answerTo(question)),
   );
   if (questions.length === 0) return <Navigate to="/test" replace />;
   if (!item)
@@ -104,7 +106,7 @@ function Round({
         onDone={leave}
       />
     );
-  const last = at === questions.length - 1;
+  const last = left.length === 1;
   const finish = () => {
     onFinish?.({
       id: progress.id,
@@ -112,7 +114,7 @@ function Round({
       totalItems: questions.length,
       correctItems: questions.length - missed.length,
       missed: missed.map((question) => {
-        const answer = answers[questions.indexOf(question)] ?? null;
+        const answer = answerTo(question);
         return {
           itemId: question.itemId,
           answer:
@@ -131,22 +133,22 @@ function Round({
         backLabel="Back to Test Me"
         onBack={leave}
         label={`${byId(level).label} · ${item.skill ? skillLabel(item.skill, level) : ""}`}
-        current={at + 1}
+        current={questions.length - left.length + 1}
         total={questions.length}
       />
       <Question
-        key={at}
+        key={item.itemId}
         item={item}
         stimulus={file.stimuli.find((s) => s.stimulusId === item.stimulusId)}
-        answer={answers[at]}
+        answer={answers[item.itemId]}
         onAnswer={(answer) => {
           if (isRight(item, answer)) onRight?.(item.itemId);
-          keep({ answers: [...answers, answer] });
+          keep({ answers: { ...answers, [item.itemId]: answer } });
         }}
         next={last ? "See results" : "Next question"}
         onNext={() => {
           if (last) finish();
-          keep({ at: at + 1 });
+          keep({ passed: [...passed, item.itemId] });
           scrollTo(0, 0);
         }}
       />

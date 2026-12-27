@@ -408,9 +408,12 @@ test("the word lists are asked for on opening, so that a tap does not wait", asy
   const lists = vi.spyOn(words, "wordsOfLevel");
   await open([HEARD]);
   await rows();
-  expect(lists.mock.calls.map(([level]) => level)).toEqual(
-    expect.arrayContaining([2, 3]),
-  );
+  // The lists are asked for in an effect, which may run after the rows show.
+  await vi.waitFor(() => {
+    expect(lists.mock.calls.map(([level]) => level)).toEqual(
+      expect.arrayContaining([2, 3]),
+    );
+  });
 });
 
 test("a question the app no longer has is counted apart", async () => {
