@@ -1,13 +1,14 @@
 // One practice of HSK Speaking, its three parts in a row
 // (docs/test-me-speaking.md §1, §2).
 
-import { fireEvent, render, screen } from "@testing-library/react";
+import { act, fireEvent, render, screen } from "@testing-library/react";
 import { BrowserRouter, Route, Routes } from "react-router";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import { ApiError } from "../../data/api";
 import type { SpeakingSet } from "../../lib/content-types";
-import { fakeMedia, tap } from "../../lib/test-media";
+import { button, fakeMedia, tap } from "../../lib/test-media";
 import { answers, startFakes, stopFakes, wait } from "./fake-microphone";
+import { standInForDialog } from "../../ui/test-dialog";
 import { Session, type Attempt } from "./Session";
 import type { Send } from "./useRecording";
 
@@ -31,6 +32,7 @@ let media: ReturnType<typeof fakeMedia>;
 beforeEach(() => {
   startFakes();
   media = fakeMedia();
+  standInForDialog();
   window.history.replaceState({ idx: 0 }, "", "/test/speaking");
 });
 afterEach(() => {
@@ -58,9 +60,21 @@ const open = (send: Send = answers()) => {
 const says = (text: string) => screen.queryByText(text) !== null;
 const step = () =>
   document.querySelector('[aria-current="step"]')?.textContent ?? null;
+const back = async () => {
+  await act(async () => {
+    window.history.back();
+    await vi.advanceTimersByTimeAsync(50);
+  });
+};
 const press = async (name: string) => {
   await tap(name);
   await wait(0.05);
+};
+// A dangerous answer takes only a press made once it could be read.
+const leaveIt = async () => {
+  await wait(1);
+  fireEvent.pointerDown(button("Leave"));
+  await press("Leave");
 };
 const sentence = async () => {
   await press("Play sentence");
@@ -105,6 +119,8 @@ test("the three parts follow, and their answers go to the feedback", async () =>
       uncertain: [],
     })),
   });
+  // The practice is over: Back is not held any more.
+  expect(window.history.state).not.toHaveProperty("speaking");
 });
 
 test("skipped and unsent answers do not stop it; nothing gives no feedback", async () => {
@@ -160,7 +176,29 @@ test.each([
   },
 );
 
-test("before it begins, the arrow leaves", async () => {
+test("Back asks once; staying keeps the practice, leaving loses it", async () => {
+  open();
+  await press("Start");
+  await back();
+  expect(says("Your answers will be lost.")).toBe(true);
+  await press("Cancel");
+  expect(step()).toBe("Part 1: Listen & repeat");
+  // It is asked again the next time.
+  await back();
+  await leaveIt();
+  expect(says("Left")).toBe(true);
+});
+
+test("the header's arrow asks too", async () => {
+  open();
+  await press("Start");
+  await press("Back to Test Me");
+  expect(says("Your answers will be lost.")).toBe(true);
+  await leaveIt();
+  expect(says("Left")).toBe(true);
+});
+
+test("before it begins, Back leaves without a question", async () => {
   open();
   await press("Back to Test Me");
   expect(says("Left")).toBe(true);

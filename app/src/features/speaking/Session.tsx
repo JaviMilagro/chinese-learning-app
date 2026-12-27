@@ -7,6 +7,7 @@ import type { SpeakingSet } from "../../lib/content-types";
 import { byId } from "../../lib/levels";
 import { sectionVariables } from "../../lib/theme";
 import { Button } from "../../ui/Button";
+import { ConfirmDialog } from "../../ui/ConfirmDialog";
 import { ScreenHeader } from "../../ui/ScreenHeader";
 import { useLeave } from "../../ui/useLeave";
 import { Part1 } from "./Part1";
@@ -15,6 +16,7 @@ import { Part3 } from "./Part3";
 import styles from "./speaking.module.css";
 import { StepsContext } from "./steps";
 import { once } from "./Trouble";
+import { useAskBeforeLeaving } from "./useAskBeforeLeaving";
 import type { Answer } from "./useAnswers";
 import type { Send } from "./useRecording";
 
@@ -42,6 +44,7 @@ export function Session({
   const [answers, setAnswers] = useState<Answer[]>([]);
   const [ended, setEnded] = useState<{ attempt: Attempt; capped: boolean }>();
   const leave = useLeave(HUB);
+  const leaving = useAskBeforeLeaving(part > 0 && !ended);
   const { label, exam } = byId(set.level);
   const names = exam.speaking?.parts.map((one) => one.name) ?? [];
   const title = `${label} Speaking`;
@@ -55,6 +58,7 @@ export function Session({
     }
     const attempt = { level: set.level, setId: set.setId, answers: all };
     setEnded({ attempt, capped });
+    leaving.drop();
   };
 
   if (ended?.attempt.answers.length) return feedback(ended.attempt);
@@ -94,7 +98,7 @@ export function Session({
       </main>
     );
 
-  const rest = { level: set.level, send, onDone: done, onBack: leave };
+  const rest = { level: set.level, send, onDone: done, onBack: leaving.ask };
   return (
     <StepsContext
       value={
@@ -123,6 +127,19 @@ export function Session({
         <Part2 items={set.pictures} {...rest} />
       ) : (
         <Part3 items={set.questions} {...rest} />
+      )}
+      {leaving.asking && (
+        <ConfirmDialog
+          title="Leave this practice?"
+          confirmLabel="Leave"
+          danger
+          onCancel={leaving.stay}
+          onConfirm={() => {
+            leaving.drop(leave);
+          }}
+        >
+          <p>Your answers will be lost.</p>
+        </ConfirmDialog>
       )}
     </StepsContext>
   );
