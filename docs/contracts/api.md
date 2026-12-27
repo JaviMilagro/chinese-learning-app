@@ -33,7 +33,8 @@ Owner: Platform writes the base (auth, errors, caps, deletion). Each feature age
 |---|---|---|
 | `DELETE /account` | Account | → `204`, also for a user already deleted. Deletes the auth user; the database clears every row of that user with it. The sign-in provider keeps its own log of the deletion, with the email: that is a setting of the project, open until release |
 | `POST /writing/check` | Writing | `{ taskId, text }` → `{ usesWord, verdict, summary, pattern, grammarIds, modelSentence }`. Nothing is stored |
-| `POST /mock/results` | Mock exam | see below |
+| `POST /mock/results` | Mock exam | see below. Makes no model call |
+| `POST /mock/results/{id}/mark` | Mock exam | marks what is still missing → the `test_results` row |
 | `POST /talk/sessions` | Talk To Me | `{ level, topicId, englishHelp }` → `{ sessionId, connection, maxSeconds }` |
 | `POST /talk/sessions/{id}/finish` | Talk To Me | `{ conversationId, turns, signals }` → `ConversationFeedback` |
 | `POST /tts` | Talk To Me | `{ text }` (at most 60 characters) → audio, cacheable on the device for 7 days. Feedback phrases only |
@@ -48,10 +49,11 @@ Owner: Platform writes the base (auth, errors, caps, deletion). Each feature age
 
 1. The level must be unlocked and `formId` must match `level` and `length`.
 2. The server scores the objective items from the form file (`docs/test-me.md` §7). This is the only implementation of mock scoring.
-3. If the form has AI-marked items with an answer, the row is stored as `marking` with the Listening and Reading scores, and each answer goes to `writing_submissions`. Blank answers score 0 without a model call. Otherwise it is `final` at once.
+3. If the form has AI-marked items with an answer, the row is stored as `marking` with the Listening and Reading scores, and each answer goes to `writing_submissions`. Blank answers score 0 without a model call. Otherwise it is `final` at once. The reply is `200` with the row in both cases, and no model is called: the app sends it through the outbox, in its order.
 4. When every submission has feedback, the row becomes `final`. The database then unlocks the next level if it is a passed full mock.
-5. Marking calls `claude-opus-5-6` with a JSON schema for the reply. A refusal, a cut-off reply or one that breaks the schema counts as a failure.
-6. If marking fails, the row stays `marking`. Sending the same id again resumes only what is missing.
+5. The results screen asks for the marking with `POST /mock/results/{id}/mark`, not through the outbox. It marks the stored submissions that have no feedback yet, and the daily cap counts there. It calls `claude-opus-5-6` with a JSON schema for the reply. A refusal, a cut-off reply or one that breaks the schema counts as a failure.
+6. If marking fails, or the server has no key, the answer is `provider_unavailable` and the row stays `marking`. Asking again resumes only what is missing. Sending the result itself again changes nothing and returns the row.
+7. `answer` is the letter of the option, the character, or the text. `null` is an item left blank, and an empty string a character drawn with too many wrong strokes. `total_items` counts every item; the count of right items and the list of missed ones hold only the objective items. A mini mock is scored by the same line and never unlocks a level.
 
 ### Talk To Me
 
