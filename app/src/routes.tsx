@@ -66,6 +66,10 @@ const sections = [
     const feature = await import("./features/listening/routes");
     return feature.listeningRoutes;
   }),
+  section("/talk", async () => {
+    const feature = await import("./features/talk/routes");
+    return feature.talkRoutes;
+  }),
   section("/test", async () => {
     const feature = await import("./features/testme/routes");
     const { mockRoutes, MockTab } = await import("./features/mock/routes");
