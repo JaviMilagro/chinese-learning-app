@@ -1,5 +1,6 @@
 // The requests to Supabase. Each one carries the token of the user it is for.
 
+import type { MockRequest } from "../lib/api-types";
 import type { Answer, Send, Stored, Write } from "./outbox";
 import { outcomeOf } from "./outcome";
 import {
@@ -11,7 +12,13 @@ import {
   type ReviewRow,
   type UpdateRow,
 } from "./rows";
-import { RETEST_COLUMNS, type ResultRow, type RetestRow } from "./results";
+import { ApiError, request } from "./request";
+import {
+  RETEST_COLUMNS,
+  type ResultRow,
+  type RetestRow,
+  type SubmissionRow,
+} from "./results";
 import { tokenFor, type Client } from "./supabase";
 
 // PostgREST returns at most 1,000 rows at once.
@@ -109,10 +116,35 @@ async function readResults({ client, userId, token, signal }: As) {
   return (await Promise.all([newest("quiz"), newest("mock")])).flat();
 }
 
+// The Writing answers of every mock, or of one.
+export async function readSubmissions(
+  { client, userId, token, signal }: As,
+  resultId?: string,
+) {
+  const rows: SubmissionRow[] = [];
+  for (let from = 0; ; from += PAGE) {
+    let query = client
+      .from("writing_submissions")
+      .select("test_result_id,item_id,answer_text,feedback")
+      .eq("user_id", userId);
+    if (resultId) query = query.eq("test_result_id", resultId);
+    const { data, error } = await query
+      .order("test_result_id")
+      .order("item_id")
+      .range(from, from + PAGE - 1)
+      .setHeader(...bearer(token))
+      .abortSignal(signal)
+      .overrideTypes<SubmissionRow[], { merge: false }>();
+    if (error) throw new Error(error.message);
+    rows.push(...data);
+    if (data.length < PAGE) return rows;
+  }
+}
+
 // The request that makes a write. The three to a table ask for their rows back,
 // which tells the database's answer from another's (supabase.ts), and an insert
 // leaves a row that is already there, so that it is safe to repeat.
-function request(client: Client, userId: string, { fn, args }: Write) {
+function query(client: Client, userId: string, { fn, args }: Write) {
   if (fn === "add_retests")
     return client
       .from("retest_items")
@@ -145,6 +177,15 @@ async function storedBy({ fn, args }: Write, as: As): Promise<Stored> {
   if (fn === "add_retests" || fn === "clear_retest")
     return { retests: await readRetests(as) };
   if (fn === "save_quiz_result") return { results: await readResults(as) };
+  // A passed mock unlocks a level.
+  if (fn === "submit_mock") {
+    const [profile, results, submissions] = await Promise.all([
+      readProfile(as),
+      readResults(as),
+      readSubmissions(as),
+    ]);
+    return { profile, results, submissions };
+  }
   const items = args.p_items as UpdateRow[];
   // save_items takes one kind for the whole batch.
   const kindOf = (item: UpdateRow) =>
@@ -162,6 +203,45 @@ async function storedBy({ fn, args }: Write, as: As): Promise<Stored> {
   return { rows };
 }
 
+// The server's answers that no later try can change. Anything else may: an
+// unknown paper is `not_found` while the server is behind the app.
+const FINAL: readonly string[] = ["invalid", "conflict", "level_locked"];
+
+// A mock goes to the backend, which scores it: the same id on every try.
+async function postMock(
+  write: Write,
+  token: string,
+  signal: AbortSignal,
+): Promise<Answer> {
+  try {
+    await request(
+      "POST /mock/results",
+      { body: write.args.p_request as MockRequest },
+      () => token,
+      () => signal,
+    );
+    return { outcome: "sent" };
+  } catch (error) {
+    return error instanceof ApiError && FINAL.includes(error.code)
+      ? { outcome: "refused", reason: error.code }
+      : { outcome: "retry" };
+  }
+}
+
+async function writeRows(
+  client: Client,
+  write: Write,
+  { userId, token, signal }: Omit<As, "client">,
+): Promise<Answer> {
+  const { error, status } = await query(client, userId, write)
+    .setHeader(...bearer(token))
+    .abortSignal(signal);
+  const outcome = outcomeOf({ status, error });
+  if (outcome === "refused")
+    return { outcome, reason: error?.message ?? String(status) };
+  return { outcome };
+}
+
 // Sends one queued write, then reads back what was stored.
 export const sender =
   (client: Client): Send =>
@@ -169,13 +249,11 @@ export const sender =
     const token = await tokenFor(client, userId);
     // Someone else is signed in, or nobody: the write waits for its own user.
     if (!token) return { outcome: "retry" };
-    const { error, status } = await request(client, userId, write)
-      .setHeader(...bearer(token))
-      .abortSignal(signal);
-    const outcome = outcomeOf({ status, error });
-    if (outcome === "refused")
-      return { outcome, reason: error?.message ?? String(status) };
-    if (outcome === "retry") return { outcome };
+    const answer =
+      write.fn === "submit_mock"
+        ? await postMock(write, token, signal)
+        : await writeRows(client, write, { userId, token, signal });
+    if (answer.outcome !== "sent") return answer;
     const as = { client, userId, token, signal };
     const stored = await storedBy(write, as);
     const lost =
@@ -185,7 +263,7 @@ export const sender =
             stored.rows as UpdateRow[],
           )
         : [];
-    return { outcome, ...stored, lost };
+    return { outcome: "sent", ...stored, lost };
   };
 
 // Everything the user has on the server.
@@ -197,11 +275,12 @@ export async function readAll(
   const token = await tokenFor(client, userId);
   if (!token) throw new Error("not signed in as this user");
   const as = { client, userId, token, signal };
-  const [profile, rows, retests, results] = await Promise.all([
+  const [profile, rows, retests, results, submissions] = await Promise.all([
     readProfile(as),
     readItems(as),
     readRetests(as),
     readResults(as),
+    readSubmissions(as),
   ]);
-  return { profile, rows, retests, results };
+  return { profile, rows, retests, results, submissions };
 }

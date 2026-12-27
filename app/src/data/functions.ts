@@ -2,7 +2,9 @@
 // Supabase itself.
 
 import { useMemo, useSyncExternalStore } from "react";
+import type { MockRequest } from "../lib/api-types";
 import { selectable } from "../lib/levels";
+import { call } from "./api";
 import {
   currentLearner,
   currentUserId,
@@ -15,6 +17,7 @@ import {
   levelOfItem,
   toResultRow,
   type QuizResult,
+  type ResultRow,
   type TestResult,
 } from "./results";
 import {
@@ -38,6 +41,7 @@ export type {
   SaveItem,
 } from "./rows";
 export type { Missed, QuizResult, RetestItem, TestResult } from "./results";
+export type { MockRequest };
 
 const saveExam = async (session: unknown) => {
   const learner = await currentLearner();
@@ -188,4 +192,76 @@ export function useLatestResult(
       (r) => r.mode === mode && (level === undefined || r.level === level),
     ) ?? null
   );
+}
+
+// The server's two calls to a model can take this long together.
+export const MARK_LIMIT_MS = 100_000;
+
+// Resolves once the mock is stored on the device. The outbox sends it in its
+// turn, and the server scores it.
+export async function submitMock(request: MockRequest): Promise<void> {
+  await queue({ fn: "submit_mock", args: { p_request: request } });
+}
+
+// "waiting" while it is still to be sent, null when there is no such mock,
+// undefined until that is known.
+export function useMockResult(
+  id: string,
+): TestResult | "waiting" | null | undefined {
+  const { results, waitingMocks } = useView();
+  if (!waitingMocks) return undefined;
+  if (waitingMocks.some((mock) => mock.id === id)) return "waiting";
+  if (!results) return undefined;
+  return results.find((r) => r.mode === "mock" && r.id === id) ?? null;
+}
+
+// Asks for the marking. It is not queued: it resolves once the marked row is
+// stored, and rejects with an ApiError.
+export async function markMock(id: string): Promise<void> {
+  const asked = currentUserId();
+  const row = await call(
+    "POST /mock/results/{id}/mark",
+    { path: { id } },
+    MARK_LIMIT_MS,
+  );
+  // Another has signed in since: it is not theirs to keep.
+  if (currentUserId() !== asked) return;
+  const learner = await currentLearner();
+  // The columns a mock's row has none of (supabase/migrations).
+  const mock: ResultRow = { ...row, skills: null, asked: null };
+  await learner.keepMock(mock);
+}
+
+// Undefined until they have been read once.
+export function useWritingSubmissions(resultId: string) {
+  const { submissions } = useView();
+  return useMemo(
+    () =>
+      submissions
+        ?.filter((row) => row.test_result_id === resultId)
+        .map((row) => ({
+          itemId: row.item_id,
+          answerText: row.answer_text,
+          feedback: row.feedback,
+        })),
+    [submissions, resultId],
+  );
+}
+
+// The paper of every mock sat at a level, those still to be sent included,
+// oldest first: for choosing the next one. Undefined until the results have
+// been read once.
+export function useSatForms(level: number): string[] | undefined {
+  const { results, waitingMocks } = useView();
+  return useMemo(() => {
+    if (!results || !waitingMocks) return undefined;
+    const sat = results.filter((r) => r.mode === "mock" && r.level === level);
+    const stored = new Set(sat.map((r) => r.id));
+    return [
+      ...sat.reverse().flatMap((r) => r.formId ?? []),
+      ...waitingMocks
+        .filter((mock) => mock.level === level && !stored.has(mock.id))
+        .map((mock) => mock.formId),
+    ];
+  }, [results, waitingMocks, level]);
 }

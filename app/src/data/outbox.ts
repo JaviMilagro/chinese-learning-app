@@ -2,6 +2,7 @@
 // (docs/contracts/app.md, Offline). A screen shows them on top of the server's
 // rows, so a change is visible at once.
 
+import { keepMarked, type ResultRow, type SubmissionRow } from "./results";
 import { withoutLost } from "./rows";
 
 export interface Write {
@@ -22,6 +23,7 @@ export interface Saved {
   // The retest list and the test results, each a list read whole.
   retests?: object[];
   results?: object[];
+  submissions?: object[];
   // The mock under way, as text. It is this device's alone, and never sent.
   exam?: string;
 }
@@ -32,6 +34,7 @@ export interface Stored {
   rows?: object[];
   retests?: object[];
   results?: object[];
+  submissions?: object[];
 }
 
 export interface Queued extends Write {
@@ -163,16 +166,42 @@ export async function openOutbox(userId: string, send: Send) {
     );
   const stamp = () => stampIn(database.transaction("profile"));
 
+  const merge = async <T>(
+    store: IDBObjectStore,
+    key: "results" | "submissions",
+    fresh: T[],
+    keyOf: (row: T) => string,
+    marked: (row: T) => boolean,
+  ) => {
+    const old = (await result(store.get(key))) as T[] | undefined;
+    store.put(keepMarked(old, fresh, keyOf, marked), key);
+  };
+
   // `since`: the stamp when the read behind `stored` began.
   const put = async (
     transaction: IDBTransaction,
-    { profile, rows, retests, results }: Stored,
+    { profile, rows, retests, results, submissions }: Stored,
     since: number | undefined,
   ) => {
     const store = transaction.objectStore("profile");
     for (const row of rows ?? []) transaction.objectStore("rows").put(row);
     if (retests) store.put(retests, "retests");
-    if (results) store.put(results, "results");
+    if (results)
+      await merge<ResultRow>(
+        store,
+        "results",
+        results as ResultRow[],
+        (row) => row.id,
+        (row) => row.status === "final",
+      );
+    if (submissions)
+      await merge<SubmissionRow>(
+        store,
+        "submissions",
+        submissions as SubmissionRow[],
+        (row) => `${row.test_result_id} ${row.item_id}`,
+        (row) => row.feedback !== null,
+      );
     if (profile !== undefined && (await stampIn(transaction)) === since)
       store.put(profile, "me");
   };
@@ -373,21 +402,39 @@ export async function openOutbox(userId: string, send: Send) {
             T | undefined
           >,
         );
-      const [unsent, rows, profile, first, retests, results, exam] =
-        await Promise.all([
-          result(
-            transaction.objectStore("queue").getAll() as IDBRequest<Queued[]>,
-          ),
-          result(
-            transaction.objectStore("rows").getAll() as IDBRequest<object[]>,
-          ),
-          kept<object | null>("me"),
-          kept<object>("first"),
-          kept<object[]>("retests"),
-          kept<object[]>("results"),
-          kept<string>("exam"),
-        ]);
-      return { unsent, rows, profile, first, retests, results, exam };
+      const [
+        unsent,
+        rows,
+        profile,
+        first,
+        retests,
+        results,
+        submissions,
+        exam,
+      ] = await Promise.all([
+        result(
+          transaction.objectStore("queue").getAll() as IDBRequest<Queued[]>,
+        ),
+        result(
+          transaction.objectStore("rows").getAll() as IDBRequest<object[]>,
+        ),
+        kept<object | null>("me"),
+        kept<object>("first"),
+        kept<object[]>("retests"),
+        kept<object[]>("results"),
+        kept<object[]>("submissions"),
+        kept<string>("exam"),
+      ]);
+      return {
+        unsent,
+        rows,
+        profile,
+        first,
+        retests,
+        results,
+        submissions,
+        exam,
+      };
     },
     // Replaces the saved rows with a fresh read. It holds the sending lock, so
     // an older read never lands on top of what a write has just stored.
@@ -420,6 +467,36 @@ export async function openOutbox(userId: string, send: Send) {
       store.put(((await stampIn(transaction)) ?? 0) + 1, "stamp");
       const read = (await result(store.get("me"))) !== undefined;
       store.put(profile, read ? "me" : "first");
+      await committed(transaction);
+      changed();
+    },
+    // A mock as the server has just answered it, with its sentences if they
+    // could be read. A list not read yet is left unread.
+    async keepMock(
+      row: ResultRow,
+      sentences: SubmissionRow[] | undefined,
+    ): Promise<void> {
+      const transaction = database.transaction("profile", "readwrite");
+      const store = transaction.objectStore("profile");
+      const results = (await result(store.get("results"))) as
+        ResultRow[] | undefined;
+      if (results)
+        store.put(
+          results.some(({ id }) => id === row.id)
+            ? results.map((had) => (had.id === row.id ? row : had))
+            : [row, ...results],
+          "results",
+        );
+      const submissions = (await result(store.get("submissions"))) as
+        SubmissionRow[] | undefined;
+      if (submissions && sentences)
+        store.put(
+          [
+            ...submissions.filter((had) => had.test_result_id !== row.id),
+            ...sentences,
+          ],
+          "submissions",
+        );
       await committed(transaction);
       changed();
     },
