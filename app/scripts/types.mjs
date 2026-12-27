@@ -6,7 +6,7 @@
 import { readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { compile } from "json-schema-to-typescript";
-import { routesOf } from "./routes.mjs";
+import { apiTypes } from "./routes.mjs";
 
 const schemas = new URL("../../shared/schemas/", import.meta.url);
 const lib = new URL("../src/lib/", import.meta.url);
@@ -37,53 +37,9 @@ const content = await compile(root, "ContentFiles", {
   style,
 });
 
-const openapi = JSON.parse(
-  readFileSync(new URL("api-types/openapi.json", lib), "utf8").replaceAll(
-    "#/components/schemas/",
-    "#/$defs/",
-  ),
+const api = await apiTypes(
+  readFileSync(new URL("api-types/openapi.json", lib), "utf8"),
 );
-const schemasOfApi = openapi.components.schemas;
-
-const routes = routesOf(openapi.paths);
-// Each model closed, and no type for each field's title.
-const titles = (schema) => {
-  for (const value of Object.values(schema))
-    if (value && typeof value === "object") titles(value);
-  if (schema.type !== "object") delete schema.title;
-};
-for (const schema of Object.values(schemasOfApi)) {
-  Object.values(schema.properties ?? {}).forEach(titles);
-  schema.additionalProperties = false;
-}
-const models = Object.keys(schemasOfApi);
-const modelTypes = await compile(
-  {
-    type: "object",
-    additionalProperties: false,
-    required: models,
-    properties: Object.fromEntries(
-      models.map((name) => [name, { $ref: `#/$defs/${name}` }]),
-    ),
-    $defs: schemasOfApi,
-  },
-  "Models",
-  {
-    bannerComment:
-      "// Generated from openapi.json by `npm run types`. Do not edit.",
-    style,
-  },
-);
-const api = `${modelTypes}
-// The status of each route's answer when all went well.
-export const STATUS = {
-${routes.map(({ route, status }) => `  "${route}": ${status},`).join("\n")}
-} as const;
-
-export const CODES: readonly string[] = [
-${schemasOfApi.Code.enum.map((code) => `  "${code}",`).join("\n")}
-];
-`;
 
 // Each path written out: knip reads it as a use of the file.
 const files = [
