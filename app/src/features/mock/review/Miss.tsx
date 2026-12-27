@@ -1,6 +1,7 @@
 // One question a mock missed: closed, its number and the right answer; opened,
 // what was asked, what was answered and why.
 
+import { useState } from "react";
 import type { MockStimulus, TestItem } from "../../../lib/content-types";
 import { audioUrl, recordingsOf } from "../../../lib/audio";
 import { headwordOf, underHeadword } from "../../../lib/headword";
@@ -16,14 +17,23 @@ import { givenAnswer, rightAnswer, type Shown } from "./answers";
 import styles from "./review.module.css";
 
 function Said({ shown }: { shown: Shown }) {
-  if (shown.image)
-    return (
+  // A picture that does not load is said in words, as any other answer is.
+  const [broken, setBroken] = useState(false);
+  if (shown.image) {
+    const alt = shown.alt ?? "Picture";
+    return broken ? (
+      <span>{alt}</span>
+    ) : (
       <img
         className={styles.picture}
         src={imageUrl(shown.image)}
-        alt={shown.alt ?? "Picture"}
+        alt={alt}
+        onError={() => {
+          setBroken(true);
+        }}
       />
     );
+  }
   return (
     <>
       <span lang="zh-CN" className={styles.chinese}>

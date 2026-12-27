@@ -63,8 +63,7 @@ export function WriteChar({
         </p>
       )}
       {!answered && (
-        // Its place is kept while it is hidden, so showing it adds no height. The
-        // box’s loading line, above, still goes, and this moves up by it.
+        // Its place is kept while it is hidden, so showing it adds no height.
         <div
           className={styles.clear}
           style={{ visibility: state === "ready" ? "visible" : "hidden" }}

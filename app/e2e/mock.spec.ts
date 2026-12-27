@@ -424,6 +424,15 @@ for (const width of [390, 320]) {
     expect(
       (clear?.y ?? 0) - ((drawn?.y ?? 0) + (drawn?.height ?? 0)),
     ).toBeLessThan(16);
+    // A keyboard's user, and nobody else, is told how to go on from the box.
+    const keys = page.getByText("Press Tab to move on.");
+    await expect(keys).toBeHidden();
+    await page
+      .getByRole("img", { name: /^Draw the missing character/ })
+      .focus();
+    await page.keyboard.press("Tab");
+    await page.keyboard.press("Shift+Tab");
+    await expect(keys).toBeVisible();
     await snap("character");
   });
 

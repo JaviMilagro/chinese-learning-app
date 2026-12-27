@@ -276,3 +276,26 @@ test("the score card takes the focus without a ring", async ({ page }) => {
   await page.keyboard.press("Tab");
   await expect(page.locator(":focus")).toHaveCSS("outline-style", "solid");
 });
+
+test("a small picture that does not load is said in words", async ({
+  page,
+}) => {
+  await stored(page, {
+    ...final,
+    level: 2,
+    form_id: "hsk2-full-1",
+    missed: [{ itemId: "hsk2-full-1/L1/1", answer: "B" }],
+  });
+  await page.route("**/images/**", (route) => route.abort());
+  await page.route("**/writing/*.webp*", (route) => route.abort());
+  await page.setViewportSize({ width: 320, height: 700 });
+  await page.goto(`${ADDRESS}/review`);
+  const row = page.getByRole("button", { name: /Question 1 / });
+  await expect(row.getByText("Right answer:")).toBeVisible();
+  await expect(row.locator("img")).toHaveCount(0);
+  await expect(row).toHaveAccessibleName(/Right answer: \S/);
+  await fits(page);
+  await doubleText(page);
+  await fits(page);
+  await expect(row.getByText("Right answer:")).toBeVisible();
+});

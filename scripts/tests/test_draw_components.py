@@ -69,3 +69,9 @@ def test_a_box_stands_on_the_side_of_the_part_left_out(missing: int) -> None:
 
 def test_no_box_for_a_part_that_goes_around_the_rest() -> None:
     assert components.box([bar(100, 900), bar(400, 600)], [0]) is None
+
+
+def test_no_box_for_a_part_over_or_under_the_rest() -> None:
+    low, high = (f"M 100 {y} L 900 {y} L 900 {y + 200} L 100 {y + 200} Z" for y in (100, 500))
+    assert components.box([low, high], [0]) is None
+    assert components.box([low, high], [1]) is None

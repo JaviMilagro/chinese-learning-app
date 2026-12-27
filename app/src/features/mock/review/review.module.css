@@ -75,13 +75,15 @@ li.item {
 }
 
 .item button[aria-expanded="false"] .summary:has(.picture) > :not(.where) {
+  /* The unseen words take no line over the picture. */
+  display: flex;
   flex-shrink: 0;
-  /* No empty line over the picture, where the unseen words are. */
-  line-height: 0;
+  flex-direction: column;
+  align-items: center;
 }
 
 /* Not seen, and still read out. */
-.item button[aria-expanded="false"] .spoken {
+.item button[aria-expanded="false"] .summary:has(.picture) .spoken {
   font-size: 0;
 }
 
