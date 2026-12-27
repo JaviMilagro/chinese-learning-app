@@ -15,21 +15,27 @@ export const SLOW_RATE = 0.75;
 // (docs/contracts/content.md, rule 6).
 export const audioUrl = (path: string) => `/audio/${path}`;
 
-// Clips fetched ahead at once: the browser keeps only a few connections to one
+// Files fetched ahead at once: the browser keeps only a few connections to one
 // host, and a clip the learner taps must not wait behind a whole session.
-const AHEAD_AT_ONCE = 4;
+export const AT_ONCE = 4;
+
+// Fetches a file to its end, or the service worker does not keep it. One that
+// never answers is given up: at once four such would stop all others.
+export async function fetchWhole(url: string) {
+  const signal = AbortSignal.timeout(CLIP_LIMIT_MS);
+  const response = await fetch(url, { signal });
+  return { response, body: await response.blob() };
+}
 // The clips being fetched ahead, or waiting their turn.
 const coming = new Map<string, Promise<void>>();
 const turns: (() => void)[] = [];
 let busy = 0;
 
 async function fetchAhead(path: string) {
-  if (busy < AHEAD_AT_ONCE) busy++;
+  if (busy < AT_ONCE) busy++;
   else await new Promise<void>((go) => turns.push(go));
   try {
-    // A clip that never answers gives up its turn, or four would stop all others.
-    const signal = AbortSignal.timeout(CLIP_LIMIT_MS);
-    await (await fetch(audioUrl(path), { signal })).blob();
+    await fetchWhole(audioUrl(path));
   } catch {
     // It is fetched when it is played.
   } finally {

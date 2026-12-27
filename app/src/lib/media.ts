@@ -2,11 +2,9 @@
 // as a mock's are (docs/contracts/content.md, Serving). The service worker keeps
 // each from its first use (docs/contracts/app.md, Offline start).
 
-import { audioUrl } from "./audio";
-import { CLIP_LIMIT_MS } from "./config";
+import { AT_ONCE, audioUrl, fetchWhole } from "./audio";
+import { CLIP_TYPE, IMAGE_TYPE } from "./config";
 
-// The browser keeps only a few connections to one host.
-const AT_ONCE = 4;
 // The worker writes a file just after it has passed it on.
 export const KEPT_WITHIN_MS = 10_000;
 const LOOK_EVERY_MS = 100;
@@ -44,7 +42,9 @@ async function inCharge(): Promise<boolean> {
   const registration = await serviceWorker.getRegistration();
   // None, or one long running that does not hold this page, as after a hard
   // reload: none is coming.
-  if (!registration || registration.active?.state === "activated") return false;
+  // It may have taken the page meanwhile, so that is looked at again.
+  if (!registration || registration.active?.state === "activated")
+    return held();
   await Promise.race([
     new Promise((done) => {
       serviceWorker.addEventListener("controllerchange", done, { once: true });
@@ -54,18 +54,17 @@ async function inCharge(): Promise<boolean> {
   return held();
 }
 
+// As the worker judges an answer: what it would not keep was not fetched.
 async function fetchFile(url: string) {
-  let response: Response;
-  try {
-    const signal = AbortSignal.timeout(CLIP_LIMIT_MS);
-    response = await fetch(url, { signal });
-    // To its end, or it is not kept.
-    await response.blob();
-  } catch (error) {
+  const { response, body } = await fetchWhole(url).catch((error: unknown) => {
     throw new MediaError("not-fetched", `${url}: ${String(error)}`);
-  }
-  // A server sends the app's page for a file it does not have.
-  if (!response.ok || response.headers.get("content-type")?.includes("html"))
+  });
+  const type = url.startsWith("/audio/") ? CLIP_TYPE : IMAGE_TYPE;
+  if (
+    response.status !== 200 ||
+    body.size === 0 ||
+    !type.test(response.headers.get("content-type") ?? "")
+  )
     throw new MediaError("not-fetched", `${url} is not there`);
 }
 

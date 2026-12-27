@@ -5,7 +5,7 @@
 import { readFileSync } from "node:fs";
 import { runInNewContext } from "node:vm";
 import { expect, test, vi } from "vitest";
-import { CLIP_LIMIT_MS } from "../src/lib/config";
+import { CLIP_LIMIT_MS, CLIP_TYPE, IMAGE_TYPE } from "../src/lib/config";
 
 const SOURCE = readFileSync(new URL("./worker.js", import.meta.url), "utf8");
 const ORIGIN = "https://app.test";
@@ -41,7 +41,9 @@ function worker(
     `const VERSION = "v1"; const CLIPS = "c1"; const IMAGES = "i1";
      const ENTRY = "${ENTRY}";
      const FILES = ${JSON.stringify(files)};
-     const CLIP_LIMIT_MS = ${String(CLIP_LIMIT_MS)};\n${SOURCE}`,
+     const CLIP_LIMIT_MS = ${String(CLIP_LIMIT_MS)};
+     const CLIP_TYPE = ${String(CLIP_TYPE)};
+     const IMAGE_TYPE = ${String(IMAGE_TYPE)};\n${SOURCE}`,
     {
       URL,
       Response,

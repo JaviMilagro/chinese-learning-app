@@ -5,7 +5,8 @@ import { act, renderHook, waitFor } from "@testing-library/react";
 import { expect, test } from "vitest";
 import { signIn } from "./fake-supabase";
 import { useExamSession } from "./functions";
-import { forgetLearner } from "./learner";
+import { currentLearner, forgetLearner } from "./learner";
+import { openOutbox } from "./outbox";
 import { onboarded, setUpShell, stored } from "./test-shell";
 
 const shell = setUpShell("exam");
@@ -57,4 +58,26 @@ test("signing out takes it, and another learner never sees it", async () => {
   shell.me = `${shell.me}-next`;
   const next = await open();
   expect(next.current[0]).toBeNull();
+});
+
+test("a mock saved in another tab is shown in this one", async () => {
+  const result = await open();
+  // As the other tab keeps it.
+  const other = await openOutbox(shell.me, () =>
+    Promise.resolve({ outcome: "retry" }),
+  );
+  await other.setExam(JSON.stringify(session));
+  await waitFor(() => {
+    expect(result.current[0]).toEqual(session);
+  });
+  other.close();
+});
+
+test("a save under way as the learner is closed does not fail", async () => {
+  await open();
+  const learner = await currentLearner();
+  const saving = learner.setExam(JSON.stringify(session));
+  // As a change of user does.
+  learner.close();
+  await expect(saving).resolves.toBeUndefined();
 });
