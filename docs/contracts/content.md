@@ -17,11 +17,12 @@ Owner: the Content agent. The shape of every file is its JSON Schema in `shared/
 
 ## Files
 
-Not made yet: `exams/` and `speaking/`. A section whose file is missing asks before it starts.
+Not made yet: `speaking/`. A section whose file is missing asks before it starts. A mock paper that still waits for recordings or pictures is a draft in `data/drafts/exams/`, with its pictures in `data/drafts/images/exams/`: it is checked by every rule except that those files may be missing, and the app never reads it.
 
 ```
 data/content/
   exam-formats.json            blueprints, mini blueprints, pass rules, speaking parts, per level
+  exam-instructions.json       one spoken line per listening part, shared by every paper
   words/hsk1.json … hsk3.json  word cards
   words/synonyms.json          [[wordId, …], …]  never offered as each other's wrong option
   characters/hsk2.json, hsk3.json   handwriting characters by handwriteLevel (100 + 150)
@@ -91,6 +92,12 @@ The files of `talk/` are reviewed by hand, converted once from the prototypes. I
 - `imageAssetId` and `audio.assetId` become paths.
 
 A mock form is `{ formId, level, length, stimuli: MockStimulus[], items: TestItem[] }`. Its item counts per part must equal `exam-formats.json`, which the validator checks. A form is complete or it is not shipped: no silent audio, no missing image.
+
+Every picture of an item or of a bank has an `alt`: one plain English sentence that says what it shows, with no Chinese, and which does not give the answer away.
+
+In a script, 男： and 女： say who speaks and are not spoken; 问： is spoken. `audio.voices` names who reads, in the order of their first line: `yun` for 女： and `zen` for 男： (either of them for a line with no mark), and `nostos` for 问：.
+
+The items of a form stand in the file in the exam's order, parts as in `exam-formats.json` and numbered 1, 2, 3 through them. At HSK 1 to 3 a listening recording has one question, as the app would play it again for each.
 
 The schemas are in `shared/schemas/` and the checks in `scripts/items_check.py`. They cover the question types of HSK 1 to 3: any other type or level is refused until its rules are written. The generated `TestItem` is one shape for every type, not a union: the app narrows by `type` (and `kind` for a stimulus) by hand.
 
