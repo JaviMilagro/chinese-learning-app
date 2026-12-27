@@ -121,7 +121,7 @@ const toneOf = (element: Element | null | undefined) =>
 test("each sentence shows its estimate, what was written and the changes", async () => {
   await open([[1, "我参加比赛。", feedback()]]);
   await screen.findByText("Word to use:", { exact: false });
-  const score = screen.getByText("Estimated 78 / 100");
+  const score = screen.getByText("78 / 100");
   expect(toneOf(score)).toBe(scoreTone(78, byId(3).exam).text);
   expect(main()).toContain("Word to use: 参加");
   expect(main()).not.toContain("not in your sentence");
@@ -139,6 +139,27 @@ test("each sentence shows its estimate, what was written and the changes", async
   expect(toneOf(grammar)).toBe(scoreTone(40, byId(3).exam).text);
 });
 
+// docs/test-me.md §8: the caveat is said once, above the scores.
+test("says once that the scores are estimates", async () => {
+  await open([
+    [1, "第一。", feedback()],
+    [3, "第三。", feedback()],
+  ]);
+  const said = await screen.findByText("Estimated scores");
+  expect(main().match(/Estimated/g)).toHaveLength(1);
+  expect(
+    said.compareDocumentPosition(screen.getAllByRole("list")[0] as Node) &
+      Node.DOCUMENT_POSITION_FOLLOWING,
+  ).not.toBe(0);
+  expect(screen.getAllByText("78 / 100")).toHaveLength(2);
+});
+
+test("says nothing of estimates where there is no score", async () => {
+  await open([[1, "第一。", null]]);
+  await screen.findByText("Not marked yet.");
+  expect(main()).not.toContain("Estimated");
+});
+
 test("a sentence left as it was has no polished version", async () => {
   await open([
     [
@@ -154,7 +175,7 @@ test("a sentence left as it was has no polished version", async () => {
   ]);
   await screen.findByText("Word to use:", { exact: false });
   expect(main()).toContain("not in your sentence");
-  expect(toneOf(screen.getByText("Estimated 40 / 100"))).toBe(
+  expect(toneOf(screen.getByText("40 / 100"))).toBe(
     scoreTone(40, byId(3).exam).text,
   );
   expect(main()).not.toContain("Polished version");
@@ -175,7 +196,7 @@ test("sentences are numbered as the paper does, the blank ones too", async () =>
   expect(card(1)).toBe("Sentence 1Word to use: 参加Left blank");
   expect(card(3)).toContain("第三。");
   expect(card(10)).toContain("第十。");
-  expect(card(10)).not.toContain("Estimated");
+  expect(card(10)).not.toContain("/ 100");
 });
 
 test("without the paper it still says that the word was not used", async () => {
@@ -199,7 +220,7 @@ test("a paper that cannot be read offers to reload", async () => {
 test("a sentence with no word asked of it says nothing of one", async () => {
   state = "gone";
   await open([[1, "我参加比赛。", feedback({ requiredWordUsed: null })]]);
-  await screen.findByText("Estimated 78 / 100");
+  await screen.findByText("78 / 100");
   expect(main()).not.toContain("word to use");
 });
 

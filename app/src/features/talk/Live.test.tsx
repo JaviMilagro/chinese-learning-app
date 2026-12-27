@@ -1889,12 +1889,6 @@ const speaks = (speaking: boolean) => {
     on.speaking(speaking);
   });
 };
-const hears = () => {
-  act(() => {
-    on.heard();
-  });
-};
-
 test("a starter types itself out, stands, and gives way to the next", async () => {
   const [first, second] = await startersOf(2);
   await open();
@@ -1949,7 +1943,8 @@ test("with less motion a starter stands whole, 3.5 s", async () => {
   still.mockRestore();
 });
 
-test("starters show only on the learner's turn, and after 10 s of silence", async () => {
+// docs/talk-to-me.md §5, Conversation starters in the app.
+test("starters show only while 小雅 waits for the learner's first words", async () => {
   await open();
   await says("Listening to you");
   vi.useFakeTimers();
@@ -1962,27 +1957,11 @@ test("starters show only on the learner's turn, and after 10 s of silence", asyn
   expect(starter()).toBeNull();
   click("Unmute");
   expect(starter()).not.toBeNull();
-  // Gone at the learner's voice, and back 10 s after the last of it.
-  hears();
-  expect(starter()).toBeNull();
-  wait(9000);
-  hears();
-  wait(9999);
-  expect(starter()).toBeNull();
-  wait(1);
-  expect(starter()).not.toBeNull();
   turn("user", "你好");
   expect(starter()).toBeNull();
-  wait(20_000);
-  expect(starter()).toBeNull();
+  // No silence brings one back.
   turn("agent", "你呢？");
-  wait(9999);
-  expect(starter()).toBeNull();
-  wait(1);
-  expect(starter()).not.toBeNull();
-  // A silence is counted anew each time.
-  speaks(true);
-  speaks(false);
+  wait(60_000);
   expect(starter()).toBeNull();
   vi.useRealTimers();
 });
@@ -1991,42 +1970,22 @@ const tapStarter = () => {
   fireEvent.click(starter() as HTMLElement);
 };
 
-test("a tapped starter is asked of 小雅 once, and the next comes 10 s later", async () => {
-  const [first, second] = await startersOf(2);
-  await open();
-  await says("Listening to you");
-  vi.useFakeTimers();
-  // After a silence, the learner having spoken: nothing else changes on a tap.
-  turn("user", "你好");
-  turn("agent", "你呢？");
-  wait(10_000);
-  tapStarter();
-  expect(call.askStarter.mock.calls).toEqual([[first?.hanzi]]);
-  expect(starter()).toBeNull();
-  // The focus stays in the talk, so a held key presses nothing more.
-  expect(document.activeElement).toBe(screen.getByRole("log"));
-  expect(lines()).toEqual(["You: 你好", "小雅: 你呢？"]);
-  wait(9999);
-  expect(starter()).toBeNull();
-  wait(1);
-  // The one after the one taken.
-  expect(starter()?.getAttribute("aria-label")).toContain(second?.hanzi);
-  vi.useRealTimers();
-});
-
-test("a tap on the first turn hides the starters until a silence", async () => {
+test("a tapped starter is asked of 小雅 once, and no other comes", async () => {
+  const [first] = await startersOf(2);
   await open();
   await says("Listening to you");
   vi.useFakeTimers();
   turn("agent", "你好！");
   tapStarter();
+  expect(call.askStarter.mock.calls).toEqual([[first?.hanzi]]);
   expect(starter()).toBeNull();
-  wait(4000);
+  // The focus stays in the talk, so a held key presses nothing more.
+  expect(document.activeElement).toBe(screen.getByRole("log"));
+  expect(lines()).toEqual(["小雅: 你好！"]);
+  // Not at the line that answers it, nor after a silence.
   turn("agent", "说说你的家人。");
-  wait(9999);
+  wait(60_000);
   expect(starter()).toBeNull();
-  wait(1);
-  expect(starter()).not.toBeNull();
   vi.useRealTimers();
 });
 
@@ -2045,10 +2004,17 @@ test("a tap gives up the help asked for, and drops what was said of it", async (
   click("I'm stuck");
   expect(call.askHelp).toHaveBeenCalledTimes(2);
   expect(drawer()).toHaveTextContent("Asking 小雅…");
-  // What came for the line she has left goes too, and so does a failed ask.
+  vi.useRealTimers();
+});
+
+test("a tap drops the word of help that never came", async () => {
+  await open();
+  await says("Listening to you");
+  turn("agent", "你好！");
+  vi.useFakeTimers();
+  click("I'm stuck");
   wait(15_000);
   expect(unanswered()).not.toBeNull();
-  wait(10_000);
   tapStarter();
   expect(unanswered()).toBeNull();
   vi.useRealTimers();
@@ -2100,57 +2066,6 @@ test("a tap with the room not open says so, and clears nothing", async () => {
   // Gone with the next line.
   turn("agent", "你呢？");
   expect(screen.queryByRole("alert")).toBeNull();
-});
-
-test("the silence is not counted while 小雅 speaks or the learner is muted", async () => {
-  await open();
-  await says("Listening to you");
-  vi.useFakeTimers();
-  turn("user", "你好");
-  turn("agent", "你呢？");
-  // Every button that is ever put on the screen.
-  const added: string[] = [];
-  const watching = new MutationObserver(() => undefined);
-  watching.observe(document.body, { childList: true, subtree: true });
-  const seenSince = () => {
-    for (const record of watching.takeRecords())
-      for (const node of record.addedNodes) added.push(node.textContent ?? "");
-    return added.filter((text) => text.includes("Or talk about"));
-  };
-  speaks(true);
-  wait(20_000);
-  speaks(false);
-  click("Mute");
-  wait(20_000);
-  click("Unmute");
-  expect(seenSince()).toEqual([]);
-  wait(9999);
-  expect(starter()).toBeNull();
-  wait(1);
-  expect(starter()).not.toBeNull();
-  watching.disconnect();
-  vi.useRealTimers();
-});
-
-test("a sound while 小雅 says her first line does not stop the starters", async () => {
-  await open();
-  await says("Listening to you");
-  speaks(true);
-  turn("agent", "你好！");
-  hears();
-  speaks(false);
-  expect(starter()).not.toBeNull();
-});
-
-test("once the learner has been heard, a sound under 小雅's voice brings no starter at once", async () => {
-  await open();
-  await says("Listening to you");
-  turn("agent", "你好！");
-  hears();
-  speaks(true);
-  hears();
-  speaks(false);
-  expect(starter()).toBeNull();
 });
 
 test("no starter shows before the call has connected", async () => {
@@ -2227,14 +2142,12 @@ test("a starter that comes keeps a learner at the end there", async () => {
   await open();
   await says("Listening to you");
   const scrolledTo = laidOut();
-  vi.useFakeTimers();
-  turn("user", "你好");
-  turn("agent", "你呢？");
+  speaks(true);
+  turn("agent", "你好！");
   const list = scrolledTo(500);
   list.scrollTop = 400;
-  wait(10_000);
+  speaks(false);
   expect(list.scrollTop).toBe(700);
-  vi.useRealTimers();
 });
 
 test.each(["a tap not sent", "the last 30 s"])(
@@ -2265,18 +2178,6 @@ test("a talk about a topic has no starters", async () => {
   await says("Listening to you");
   turn("agent", "你好！");
   expect(starter()).toBeNull();
-});
-
-test("after the learner has spoken, a starter waits for silence", async () => {
-  await open();
-  await says("Listening to you");
-  vi.useFakeTimers();
-  turn("user", "你好");
-  turn("agent", "你呢？");
-  expect(starter()).toBeNull();
-  wait(10_000);
-  expect(starter()).not.toBeNull();
-  vi.useRealTimers();
 });
 
 test("starters stand aside for the help drawer", async () => {

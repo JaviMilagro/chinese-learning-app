@@ -369,6 +369,8 @@ Real exam scores use proprietary IRT scaling; Test Me therefore labels each mock
 
 Applies to **HSK 3 W2**, **HSK 4 W1–W2**, **HSK 5 W1–W2**, **HSK 6 W1–W2**, and **HSK 7–9 W1–W2** (plus written translation T1 at HSK 7–9).
 
+In the app the writing feedback says **"Estimated scores"** once, above the sentences, and each marked sentence shows its score plainly, such as `72 / 100` (owner, 27 Dec 2026).
+
 ### 8.1 Request Payload (Client → AI Marking Service)
 
 ```json

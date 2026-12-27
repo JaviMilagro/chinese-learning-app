@@ -182,7 +182,7 @@ function Sentence({
               scoreTone(marked.estimatedScore, byId(level).exam),
             )}
           >
-            Estimated {marked.estimatedScore} / 100
+            {marked.estimatedScore} / 100
           </span>
         )}
       </div>
@@ -248,29 +248,35 @@ function Sentences({ result }: { result: TestResult }) {
         if (ids.size === 0)
           return <p>There is no written sentence to give feedback on.</p>;
         return (
-          <ul className={styles.list}>
-            {[...ids]
-              .sort((a, b) => numberOf(a) - numberOf(b))
-              .map((itemId) => {
-                const prompt = items.find(
-                  (item) => item.itemId === itemId,
-                )?.prompt;
-                return (
-                  <Sentence
-                    key={itemId}
-                    itemId={itemId}
-                    word={prompt?.givenWord}
-                    photo={
-                      prompt?.image
-                        ? { image: prompt.image, alt: prompt.alt ?? "" }
-                        : undefined
-                    }
-                    written={submissions.find((one) => one.itemId === itemId)}
-                    level={level}
-                  />
-                );
-              })}
-          </ul>
+          <>
+            {/* Said once for every score under it. */}
+            {submissions.some((one) => isMarked(one.feedback)) && (
+              <p className={styles.estimated}>Estimated scores</p>
+            )}
+            <ul className={styles.list}>
+              {[...ids]
+                .sort((a, b) => numberOf(a) - numberOf(b))
+                .map((itemId) => {
+                  const prompt = items.find(
+                    (item) => item.itemId === itemId,
+                  )?.prompt;
+                  return (
+                    <Sentence
+                      key={itemId}
+                      itemId={itemId}
+                      word={prompt?.givenWord}
+                      photo={
+                        prompt?.image
+                          ? { image: prompt.image, alt: prompt.alt ?? "" }
+                          : undefined
+                      }
+                      written={submissions.find((one) => one.itemId === itemId)}
+                      level={level}
+                    />
+                  );
+                })}
+            </ul>
+          </>
         );
       }}
     </WhenRead>

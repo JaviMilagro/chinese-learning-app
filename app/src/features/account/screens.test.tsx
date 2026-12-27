@@ -592,8 +592,8 @@ test("every level that can be picked says what it is", async () => {
   await levelStep();
   for (const [label, band, canDo] of [
     ["HSK 1", "Beginner · 300 words", "greet people"],
-    ["HSK 2", "Elementary · 504 words", "daily routines"],
-    ["HSK 3", "Lower intermediate · 1,011 words", "everyday conversations"],
+    ["HSK 2", "Elementary · 497 words", "daily routines"],
+    ["HSK 3", "Lower intermediate · 993 words", "everyday conversations"],
   ] as const) {
     fireEvent.click(screen.getByRole("radio", { name: label }));
     const card = screen.getByRole("region", { name: label });
@@ -617,6 +617,24 @@ test("onboarding draws its own backdrop", async () => {
   expect(document.querySelector('[data-rings="onboarding"]')).not.toBeNull();
 });
 
+// docs/account.md §9, decision 8: the name also reaches the voice service.
+test.each(["", "Ana"])(
+  "the name's step says where the name goes (from Google: %j)",
+  async (given_name) => {
+    google.givenName = given_name;
+    history.replaceState(null, "", "/onboarding");
+    await signIn(shell.client, shell.me);
+    open();
+    await settled("What should we call you?");
+    expect(
+      screen.getByText(
+        "We use this to greet you. In Talk To Me, your tutor uses it too, so it goes to our voice service.",
+      ),
+    ).toBeVisible();
+    expect(screen.queryByText(/only to greet/)).toBeNull();
+  },
+);
+
 // docs/account.md §8: a pasted name.
 test("a tab in the name counts as a space", async () => {
   await levelStep("Ana\tMaría");
@@ -637,7 +655,7 @@ test("onboarding asks for a name, then one of three levels", async () => {
   fireEvent.click(screen.getByRole("radio", { name: "HSK 2" }));
   // docs/account.md §6: its band, count, summary and three words.
   const card = screen.getByRole("region", { name: "HSK 2" });
-  expect(card).toHaveTextContent("Elementary · 504 words");
+  expect(card).toHaveTextContent("Elementary · 497 words");
   expect(card).toHaveTextContent("daily routines");
   for (const word of ["旅游", "准备", "希望"])
     expect(card).toHaveTextContent(word);
