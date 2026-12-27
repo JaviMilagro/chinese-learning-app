@@ -1,0 +1,307 @@
+"""The rules of a whole paper (paper_check.py), the draft papers, and the example paper.
+
+fixtures/exams/hsk2-mini-99.json is a small complete paper, valid by every rule, for whoever
+builds the mock screens. Its recordings and pictures are real files that stand in: the pictures
+are Writing's and show none of what is said. other-types.json holds one item of each type that
+HSK 2 lacks.
+"""
+
+import copy
+import json
+import shutil
+from collections.abc import Callable
+from pathlib import Path
+from typing import Any
+
+import pytest
+from test_content_check import GOOD, build, webp
+from test_items_check import MOCK, docs, run
+
+import content_check as C
+import items_check as I
+import paper_check as P
+
+FIXTURES = Path(__file__).with_name("fixtures") / "exams"
+FORM = "hsk2-mini-99"
+NAME = f"exams/{FORM}.json"
+FORMATS = json.loads((C.ROOT / "data/content/exam-formats.json").read_text(encoding="utf-8"))
+
+
+def load(name: str) -> Any:
+    return json.loads((FIXTURES / name).read_text(encoding="utf-8"))
+
+
+def sections(level: int, length: str = "mini") -> Any:
+    return FORMATS["levels"][level - 1]["sections" if length == "full" else "miniSections"]
+
+
+def test_the_example_paper_passes_every_rule(tmp_path: Path) -> None:
+    content = tmp_path / "content"
+    shutil.copytree(C.ROOT / "data" / "content", content)
+    # its instructions have no recording yet, which a paper in content/ may not ship without
+    (content / "exam-instructions.json").unlink()
+    (content / "exams").mkdir(exist_ok=True)
+    shutil.copy(FIXTURES / f"{FORM}.json", content / NAME)
+    expected = {n: c for n, c in C.EXPECTED.items() if n != "exam-instructions.json"}
+    expected[NAME] = C.size(load(f"{FORM}.json"))
+    assert C.check(content, expected=expected).errors == []
+    assert P.check(content, tmp_path / "drafts") == []
+
+
+@pytest.mark.parametrize("kind", ["listen_q_reply", "write_photo_sentence"])
+def test_the_other_types_pass_the_item_rules(kind: str) -> None:
+    doc = load("other-types.json")[kind]
+    check = C.Checker(C.ROOT / "assets", C.word_lists())
+    check.exam_formats(FORMATS, "")
+    form = doc["items"][0]["itemId"].split("/")[0]
+    exam = {"formId": form, "length": "mini", **doc}
+    assert list(C.schema_validator("exam").iter_errors(exam)) == []
+    I._file(check, doc, doc["level"], "mini", f"{form}/{{part}}/", f"{form}/{{part}}/s")
+    check.paths(doc)
+    assert check.errors == []
+    assert [i["type"] for i in doc["items"]] == [kind]
+
+
+def test_the_two_fixtures_hold_every_type_of_the_exam() -> None:
+    held = {i["type"] for i in load(f"{FORM}.json")["items"]}
+    held |= {i["type"] for d in load("other-types.json").values() for i in d["items"]}
+    assert held == set(I.TYPES) - I.QUIZ_ONLY
+
+
+Change = Callable[[dict[str, Any]], Any]
+
+
+def of(doc: dict[str, Any], iid: str) -> Any:
+    return next(i for i in doc["items"] if i["itemId"] == f"{FORM}/{iid}")
+
+
+def stim(doc: dict[str, Any], sid: str) -> Any:
+    return next(s for s in doc["stimuli"] if s["stimulusId"] == f"{FORM}/{sid}")
+
+
+def swap(a: str, b: str) -> Change:
+    def change(doc: dict[str, Any]) -> None:
+        first, second = of(doc, a), of(doc, b)
+        first["itemNumber"], second["itemNumber"] = second["itemNumber"], first["itemNumber"]
+
+    return change
+
+
+DIALOGUE = "女：明天是星期天，我们一起去踢足球吧？男：好啊，早上九点在学校门口见。"
+BROKEN: list[tuple[str, Change, str]] = [
+    ("a gap in the numbers", lambda d: of(d, "W2/1").update(itemNumber=30), "down the file"),
+    ("parts out of order", swap("L1/1", "R4/1"), "in the exam's order"),
+    ("a bank apart", lambda d: of(d, "L3/1").update(stimulusId=f"{FORM}/R1/s1"),
+     "next to each other"),
+    ("the file out of order", lambda d: d["items"].reverse(), "down the file"),
+    ("two questions on a recording", lambda d: of(d, "L1/2").update(stimulusId=f"{FORM}/L1/s1"),
+     "one question on a listening recording"),
+    ("loose picture", lambda d: stim(d, "L2/s1").update(mediaAssets=["a.webp"]), "mediaAssets"),
+    ("no explanation", lambda d: of(d, "R4/1")["review"].update(oneLineExplanation=None),
+     "review.oneLineExplanation"),
+    ("no transcript", lambda d: of(d, "L1/1")["review"].update(transcriptPinyin=None),
+     "review.transcriptPinyin"),
+    ("an unmarked line", lambda d: stim(d, "L3/s1")["audio"].update(script="明天见。男：好啊。"),
+     "marks every line"),
+    ("voices swapped", lambda d: stim(d, "L3/s1")["audio"].update(voices=["zen", "yun"]),
+     "voices is ['yun', 'zen']"),
+    ("the question's voice", lambda d: of(d, "L3/1")["audio"].update(voices=["yun"]),
+     "voices is ['nostos']"),
+    ("two voices for one", lambda d: stim(d, "L1/s1")["audio"].update(voices=["yun", "zen"]),
+     "voices is ['yun']"),
+    ("no alt", lambda d: of(d, "L1/1")["options"][0].pop("alt"), "has an alt"),
+    ("an alt without picture", lambda d: of(d, "R4/1")["prompt"].update(alt="A man runs."),
+     "only a picture"),
+    ("Chinese in an alt", lambda d: stim(d, "L2/s1")["bank"][0].update(alt="A man reads 书."),
+     "no Chinese"),
+    ("a word for an alt", lambda d: of(d, "W1/1")["prompt"].update(alt="Character."),
+     "one English sentence"),
+    ("same alt", lambda d: stim(d, "R1/s1")["bank"][0].update(
+        alt=stim(d, "R1/s1")["bank"][1]["alt"]), "the same alt"),
+]  # fmt: skip
+
+
+@pytest.mark.parametrize("change,message", [b[1:] for b in BROKEN], ids=[b[0] for b in BROKEN])
+def test_a_broken_paper_fails(change: Change, message: str) -> None:
+    doc = load(f"{FORM}.json")
+    assert P.paper(doc, sections(2)) == []
+    change(doc)
+    assert any(message in e for e in P.paper(doc, sections(2))), P.paper(doc, sections(2))
+
+
+def test_a_dialogue_in_one_voice_lists_it_once() -> None:
+    doc = load(f"{FORM}.json")
+    audio = stim(doc, "L3/s1")["audio"]
+    assert audio["script"] == DIALOGUE
+    audio.update(script="女：明天见。女：好啊。", voices=["yun"])
+    assert P.paper(doc, sections(2)) == []
+
+
+def quiz_with(hanzi: str) -> dict[str, Any]:
+    passage = {"audio": None, "passage": {"hanzi": hanzi}}
+    return {"quiz/hsk2.json": {"stimuli": [passage], "items": []}}
+
+
+def test_a_paper_repeats_no_quiz_and_no_paper() -> None:
+    doc, other = load(f"{FORM}.json"), load(f"{FORM}.json")
+    assert P.repeats({"a": doc}, {}) == []
+    said = P.repeats({"a": doc}, quiz_with("他每天在家学习汉语。好的____"))
+    assert said == []  # a gap makes another sentence of it
+    said = P.repeats({"a": doc}, quiz_with("别看手机了，快睡觉吧！"))
+    assert said == ["a: 别看手机了快睡觉吧 is in quiz/hsk2.json already"]
+    both = P.repeats({"a": doc, "b": other}, {})
+    assert any("b: 别看手机了快睡觉吧 is in a already" in e for e in both)
+    assert any("b: writing/task-07.webp is shown in a already" in e for e in both)
+
+
+def test_a_dialogue_is_the_same_whoever_says_it() -> None:
+    doc = load(f"{FORM}.json")
+    said = P.repeats(
+        {"a": doc}, quiz_with("明天是星期天，我们一起去踢足球吧？好啊，早上九点在学校门口见。")
+    )
+    assert len(said) == 1
+
+
+def test_a_spoken_question_may_come_back() -> None:
+    doc = load(f"{FORM}.json")
+    assert P.repeats({"a": doc}, quiz_with("问：他们明天几点见？")) == []
+
+
+def drafted(tmp_path: Path, change: Change | None = None) -> tuple[Path, dict[str, Any], Path]:
+    """The small content of test_items_check, its full mock moved to drafts, unrecorded and
+    without pictures."""
+    files = docs()
+    form = files.pop(MOCK)
+    text = json.dumps(form, ensure_ascii=False).replace('"w.mp4"', "null")
+    form = json.loads(text)
+    for holder in [*form["stimuli"], *form["items"]]:
+        entries = [*(holder.get("bank") or []), *holder.get("options", []), holder.get("prompt")]
+        for entry in entries:
+            if entry and entry.get("image"):
+                entry["image"] = "exams/" + entry["image"]
+    if change:
+        change(form)
+    drafts = tmp_path / "drafts"
+    (drafts / "exams").mkdir(parents=True)
+    (drafts / MOCK).write_text(json.dumps(form, ensure_ascii=False), encoding="utf-8")
+    return build(tmp_path, files), files, drafts
+
+
+def checked(tmp_path: Path, content: Path, files: dict[str, Any], drafts: Path) -> list[str]:
+    run(tmp_path, files)  # the recordings and pictures of the small content
+    lists: C.Lists = {n: {} for n in range(1, 8)} | {1: {("喝", "hē"): [], ("茶", "chá"): []}}
+    expected = {n: C.size(d) for n, d in files.items()}
+    return C.check(content, tmp_path / "assets", expected, lists, drafts).errors
+
+
+@pytest.fixture(autouse=True)
+def small_quiz(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(I, "MIN_PER_SKILL", 0)
+
+
+def test_a_draft_waits_for_recordings_and_pictures(tmp_path: Path) -> None:
+    assert checked(tmp_path, *drafted(tmp_path)) == []
+
+
+def test_the_same_paper_is_not_shipped_so(tmp_path: Path) -> None:
+    content, files, drafts = drafted(tmp_path)
+    files[MOCK] = json.loads((drafts / MOCK).read_text(encoding="utf-8"))
+    (drafts / MOCK).unlink()
+    errors = checked(tmp_path, content, files, drafts)
+    assert any("no audio" in e for e in errors)
+    assert any("missing file assets/images/exams/p1.webp" in e for e in errors)
+
+
+def test_every_other_rule_holds_for_a_draft(tmp_path: Path) -> None:
+    errors = checked(tmp_path, *drafted(tmp_path, lambda form: form["items"].pop(0)))
+    assert any(e.startswith(f"drafts/{MOCK}") and "exam-formats.json says" in e for e in errors)
+
+
+def test_a_draft_names_only_recordings_that_exist(tmp_path: Path) -> None:
+    def change(form: dict[str, Any]) -> None:
+        next(s for s in form["stimuli"] if s["audio"])["audio"]["path"] = "gone.mp4"
+
+    errors = checked(tmp_path, *drafted(tmp_path, change))
+    assert any("missing file assets/audio/gone.mp4" in e for e in errors)
+
+
+def test_a_draft_picture_is_under_exams(tmp_path: Path) -> None:
+    def change(form: dict[str, Any]) -> None:
+        item = next(i for i in form["items"] if i["part"] == "L1")
+        item["options"][0]["image"] = "elsewhere.webp"
+
+    errors = checked(tmp_path, *drafted(tmp_path, change))
+    assert any("under exams/" in e for e in errors)
+
+
+def test_the_pictures_of_drafts(tmp_path: Path) -> None:
+    content, files, drafts = drafted(tmp_path)
+    folder = drafts / "images" / "exams"
+    folder.mkdir(parents=True)
+    (folder / "p1.webp").write_bytes(webp())
+    assert checked(tmp_path, content, files, drafts) == []
+    (folder / "p2.webp").write_bytes(b"not a picture")
+    (folder / "p9.webp").write_bytes(webp())
+    (drafts / "notes.txt").write_text("x", encoding="utf-8")
+    errors = checked(tmp_path, content, files, drafts)
+    assert any("exams/p2.webp: not a WebP of 1024 x 768" in e for e in errors)
+    assert "drafts/images/exams/p9.webp: no draft shows it" in errors
+    assert "drafts/notes.txt: not a draft paper or its picture" in errors
+
+
+def test_a_paper_is_a_draft_or_shipped_not_both(tmp_path: Path) -> None:
+    content, files, drafts = drafted(tmp_path)
+    (content / "exams").mkdir(exist_ok=True)
+    shutil.copy(drafts / MOCK, content / MOCK)
+    errors = checked(tmp_path, content, files, drafts)
+    assert any("in data/content/ already" in e for e in errors)
+
+
+def test_the_command_runs_the_rules_of_a_paper(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    content = tmp_path / "content"
+    shutil.copytree(C.ROOT / "data" / "content", content)
+    paper = load(f"{FORM}.json")
+    of(paper, "R4/1")["review"]["oneLineExplanation"] = None
+    (tmp_path / "drafts" / "exams").mkdir(parents=True)
+    # a draft's pictures are its own, under exams/
+    text = json.dumps(paper, ensure_ascii=False).replace("writing/", "exams/")
+    (tmp_path / "drafts" / NAME).write_text(text, encoding="utf-8")
+    assert C.main([str(content)]) == 1
+    assert "review.oneLineExplanation" in capsys.readouterr().out
+
+
+INSTRUCTIONS = json.loads(
+    (C.ROOT / "data/content/exam-instructions.json").read_text(encoding="utf-8")
+)
+
+
+@pytest.mark.parametrize(
+    "change,released,message",
+    [
+        (lambda line: None, False, ""),
+        (lambda line: None, True, "so its instruction is recorded"),
+        (lambda line: line.update(part="L2"), False, "one instruction for L1 to L4"),
+        (lambda line: line.update(script="第一部分。"), False, "do not spell"),
+        (lambda line: line["tokensWithPinyin"][-3].update(pinyin="liàng"), False, "pinyin"),
+        (lambda line: line.update(path="w.mp4"), False, "does not say"),
+    ],
+)
+def test_the_instructions(tmp_path: Path, change: Change, released: bool, message: str) -> None:
+    build(tmp_path, {"exam-formats.json": GOOD["exam-formats.json"]})
+    check = C.Checker(tmp_path / "assets", C.word_lists())
+    check.released = released
+    doc = copy.deepcopy(INSTRUCTIONS)
+    change(doc["listening"][0])
+    check.exam_instructions(doc, "")
+    if message:
+        assert any(message in e for e in check.errors), check.errors
+    else:
+        assert check.errors == []
+
+
+def test_the_app_never_reads_the_drafts() -> None:
+    app = C.ROOT / "app"
+    files = [app / "vite.config.ts", *app.glob("src/**/*.ts*"), *app.glob("sw/**/*.*")]
+    assert not [f for f in files if "data/drafts" in f.read_text(encoding="utf-8")]

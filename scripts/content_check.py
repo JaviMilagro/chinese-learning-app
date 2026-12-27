@@ -2,6 +2,8 @@
 
 usage: python scripts/content_check.py [data/content]   (exit 1 on any error)
 
+The draft mock papers of the folder beside it, data/drafts/, are checked too.
+
 Contract: docs/contracts/content.md. Level and segmentation logic come from vocab_check.py.
 """
 
@@ -19,6 +21,7 @@ from jsonschema import Draft202012Validator, ValidationError
 from referencing import Registry, Resource
 
 import items_check as I
+import paper_check
 import vocab_check as V
 import words_export as W
 from console import utf8_output
@@ -35,6 +38,7 @@ EXPECTED: dict[str, int] = {
     "characters/hsk2.json": 100,
     "characters/hsk3.json": 150,
     "exam-formats.json": 7,
+    "exam-instructions.json": 4,
     "listening/clips.json": 9,
     "quiz/hsk1.json": 168,
     "quiz/hsk2.json": 168,
@@ -71,6 +75,7 @@ Lists = dict[int, dict[tuple[str, str], list[int]]]
 # Order matters: a file is read after the files its rules refer to.
 FILES = [
     (r"exam-formats\.json", "exam-formats"),
+    (r"exam-instructions\.json", "exam-instructions"),
     (r"words/hsk([1-3])\.json", "words"),
     (r"words/synonyms\.json", "synonyms"),
     (r"characters/hsk([23])\.json", "characters"),
@@ -230,6 +235,11 @@ class Checker:
         self.resplit: list[str] = []
         self.warnings: list[str] = []
         self.where = ""
+        # a paper in data/drafts/ waits for its recordings and pictures
+        self.draft = False
+        self.drafts = Path()
+        self.pictured: set[str] = set()  # the pictures the drafts name
+        self.released = False  # data/content/ has a mock paper
         self.ids: set[tuple[str, str]] = set()
         self.words: dict[str, Any] = {}  # id -> card
         self.alike: list[list[str]] = []  # the synonym groups
@@ -332,10 +342,28 @@ class Checker:
     # content.md rule 6 and "Character card": every audio and picture path exists
     def paths(self, doc: Any) -> None:
         for value in strings(doc):
-            for suffix, folder in ((".mp4", "audio"), (".webp", "images")):
-                if value.endswith(suffix):
-                    found = exact_file(self.assets / folder, value)
-                    self.need(found, f"missing file assets/{folder}/{value}")
+            if value.endswith(".mp4"):
+                found = exact_file(self.assets / "audio", value)
+                self.need(found, f"missing file assets/audio/{value}")
+            elif value.endswith(".webp"):
+                self.image(value)
+
+    def image(self, name: str) -> None:
+        folders = [self.assets / "images"]
+        if self.draft:  # a draft keeps its new pictures beside it until it is complete
+            folders.insert(0, self.drafts / "images")
+            self.pictured.add(name)
+            self.need(name.startswith("exams/"), f"{name}: a paper's picture is under exams/")
+        folder = next((f for f in folders if exact_file(f, name)), None)
+        if folder is None:
+            self.need(self.draft, f"missing file assets/images/{name}")
+        elif name.startswith("exams/"):
+            self.picture_file(folder / name, name)
+
+    def picture_file(self, path: Path, name: str) -> None:
+        data = path.read_bytes()
+        self.need(webp_size(data) == PICTURE_SIZE, f"{name}: not a WebP of 1024 x 768")
+        self.need(len(data) <= PICTURE_BYTES, f"{name}: over {PICTURE_BYTES} bytes")
 
     # content.md "Ids": an id must not pass as new because of its encoding or a stray space
     def clean(self, doc: Any) -> None:
@@ -361,6 +389,24 @@ class Checker:
                 for s in sections:
                     ok = all(p["id"].startswith(s["id"]) for p in s["parts"])
                     self.need(ok, f"part outside section {s['id']} at HSK {fmt['level']}")
+
+    # docs/test-me.md §6: the spoken instruction of each listening part, one set for every paper
+    def exam_instructions(self, doc: Any, _: str) -> None:
+        lines = doc["listening"]
+        parts = [line["part"] for line in lines]
+        self.need(parts == ["L1", "L2", "L3", "L4"], f"one instruction for L1 to L4, not {parts}")
+        for line in lines:
+            script, path = line["script"], line["path"]
+            self.chinese(script)
+            said = [(t["hanzi"], t["pinyin"]) for t in line["tokensWithPinyin"] if t["pinyin"]]
+            spelt = "".join(t["hanzi"] for t in line["tokensWithPinyin"])
+            self.need(spelt == script, f"tokensWithPinyin do not spell the text: {script}")
+            I._heard(self, script, said)
+            self.says("instruction", path, script)
+            missing = path is None and self.released
+            self.need(
+                not missing, f"{line['part']}: a paper is out, so its instruction is recorded"
+            )
 
     def words_file(self, doc: Any, level: str) -> None:
         self.topics[int(level)] = {c["topic"] for c in doc}
@@ -474,11 +520,8 @@ class Checker:
     def picture(self, name: str) -> None:
         """A writing picture: WebP, 1024 x 768 and light. paths() reports a missing file."""
         self.need(name.startswith("writing/"), f"{name}: a writing picture is under writing/")
-        if not exact_file(self.assets / "images", name):
-            return
-        data = (self.assets / "images" / name).read_bytes()
-        self.need(webp_size(data) == PICTURE_SIZE, f"{name}: not a WebP of 1024 x 768")
-        self.need(len(data) <= PICTURE_BYTES, f"{name}: over {PICTURE_BYTES} bytes")
+        if exact_file(self.assets / "images", name):
+            self.picture_file(self.assets / "images" / name, name)
 
     # docs/listening.md §4.2
     def length(self, audio: str) -> float | None:
@@ -689,11 +732,66 @@ class Result(NamedTuple):
     warnings: list[str]
 
 
+def _check_file(
+    checker: Checker,
+    name: str,
+    path: Path,
+    schema: str,
+    validator: Draft202012Validator,
+    match: re.Match[str],
+    expected: int | None,
+) -> None:
+    """One file against its schema and, when it has the shape, its rules. `expected` is its size
+    in EXPECTED; a draft is not listed there."""
+    checker.where = f"drafts/{name}" if checker.draft else name
+    try:
+        doc = read(path)
+    except ValueError as why:  # bad JSON, encoding, BOM, duplicate key, NaN
+        checker.need(False, f"cannot read: {why}")
+        return
+    checker.need(checker.draft or expected is not None, "add it to EXPECTED in content_check.py")
+    checker.clean(doc)
+    problems = list(validator.iter_errors(doc))
+    for e in (cause for problem in problems for cause in causes(problem)):
+        checker.need(False, f"{e.json_path}: {e.message[:200]}")
+    if not problems:  # the rules assume the shape
+        if expected is not None:
+            have = size(doc)
+            checker.need(have == expected, f"has {have} entries, EXPECTED says {expected}")
+        rules = getattr(checker, {"words": "words_file"}.get(schema, schema.replace("-", "_")))
+        rules(doc, match[1] if match.groups() else "")
+        checker.paths(doc)
+
+
+def _check_drafts(checker: Checker, content: Path, drafts: Path) -> int:
+    """data/drafts/: mock papers that wait for recordings or pictures, and the pictures they have.
+    Every rule holds but that those files may be missing. Returns how many files there are."""
+    checker.draft, checker.drafts = True, drafts
+    files = {p.relative_to(drafts).as_posix(): p for p in drafts.rglob("*") if p.is_file()}
+    validator = schema_validator("exam")
+    pictures = []
+    for name, path in sorted(files.items()):
+        if match := re.fullmatch(r"exams/([^/]+)\.json", name):
+            checker.where = f"drafts/{name}"
+            checker.need(not (content / name).exists(), "the paper is in data/content/ already")
+            _check_file(checker, name, path, "exam", validator, match, None)
+        elif name.startswith("images/") and name.endswith(".webp"):
+            pictures.append(name.removeprefix("images/"))
+        else:
+            checker.errors.append(f"drafts/{name}: not a draft paper or its picture")
+    checker.errors += [
+        f"drafts/images/{name}: no draft shows it" for name in set(pictures) - checker.pictured
+    ]
+    checker.draft = False
+    return len(files)
+
+
 def check(
     content: Path,
     assets: Path = ROOT / "assets",
     expected: dict[str, int] | None = None,
     lists: Lists | None = None,
+    drafts: Path | None = None,
 ) -> Result:
     expected = EXPECTED if expected is None else expected
     checker = Checker(assets, lists or word_lists())
@@ -703,40 +801,25 @@ def check(
     count = len(left)
     for name in sorted(expected.keys() - left.keys()):
         checker.errors.append(f"{name}: expected file is missing")
+    checker.released = any(re.fullmatch(r"exams/[^/]+\.json", name) for name in left)
     for pattern, schema in FILES:
         validator = schema_validator(schema)
         for name in sorted(left):
-            match = re.fullmatch(pattern, name)
-            if not match:
-                continue
-            checker.where = name
-            path = left.pop(name)
-            try:
-                doc = read(path)
-            except ValueError as why:  # bad JSON, encoding, BOM, duplicate key, NaN
-                checker.need(False, f"cannot read: {why}")
-                continue
-            checker.need(name in expected, "add it to EXPECTED in content_check.py")
-            checker.clean(doc)
-            problems = list(validator.iter_errors(doc))
-            for e in (cause for problem in problems for cause in causes(problem)):
-                checker.need(False, f"{e.json_path}: {e.message[:200]}")
-            if not problems:  # the rules assume the shape
-                if name in expected:
-                    have, want = size(doc), expected[name]
-                    checker.need(have == want, f"has {have} entries, EXPECTED says {want}")
-                rules = getattr(
-                    checker, {"words": "words_file"}.get(schema, schema.replace("-", "_"))
-                )
-                rules(doc, match[1] if match.groups() else "")
-                checker.paths(doc)
+            if match := re.fullmatch(pattern, name):
+                wanted = expected.get(name)
+                _check_file(checker, name, left.pop(name), schema, validator, match, wanted)
     checker.errors += [f"{name}: not a content file of docs/contracts/content.md" for name in left]
+    if drafts and drafts.is_dir():
+        count += _check_drafts(checker, content, drafts)
     return Result(count, checker.errors, checker.resplit, checker.warnings)
 
 
 def main(args: list[str]) -> int:
     content = Path(args[0]) if args else ROOT / "data" / "content"
-    result = check(content)
+    drafts = content.parent / "drafts"
+    result = check(content, drafts=drafts)
+    if not result.errors:  # the rules of a whole paper assume files of the right shape
+        result = result._replace(errors=paper_check.check(content, drafts))
     for e in result.errors:
         print(e)
     for w in result.warnings:
