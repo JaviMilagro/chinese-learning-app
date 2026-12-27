@@ -153,6 +153,7 @@ export function Report({
   resetsAt,
   online,
   onRetry,
+  onReview,
   onDone,
 }: {
   // As useMockResult answers: undefined while read, null when there is none,
@@ -163,6 +164,8 @@ export function Report({
   resetsAt?: string | undefined;
   online: boolean;
   onRetry: () => void;
+  // To what was missed.
+  onReview: () => void;
   onDone: () => void;
 }) {
   const found = typeof result === "object" && result ? result : null;
@@ -232,6 +235,16 @@ export function Report({
             <Sections result={found} />
           </section>
           <Parts result={found} />
+          {found.missed.length > 0 && (
+            <Button
+              variant="secondary"
+              onClick={(clicks) => {
+                if (clicks < 2) onReview();
+              }}
+            >
+              Items missed · {found.missed.length}
+            </Button>
+          )}
         </>
       )}
       <Dock>

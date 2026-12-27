@@ -3,12 +3,14 @@
 import type { ComponentType } from "react";
 import { useNavigate, useSearchParams } from "react-router";
 import { setLevel, useProfile } from "../../data/functions";
+import { useSpeakingOpen } from "../../data/open";
+import { hasSpeakingTest } from "../../lib/levels";
 import { HubHeader } from "../../ui/HubHeader";
 import { Loading } from "../../ui/Loading";
 import { SectionBackground } from "../../ui/SectionBackground";
 import { SegmentedTabs } from "../../ui/SegmentedTabs";
+import { SpeakingLater } from "./ComingLater";
 import { QuizTab } from "./QuizTab";
-import { hasSpeakingTest } from "./speaking";
 
 export interface Tabs {
   Mock: ComponentType<{ level: number }>;
@@ -27,6 +29,7 @@ export function Hub({ tabs: { Mock, Speaking } }: { tabs: Tabs }) {
   const [params, setParams] = useSearchParams();
   const tab = TABS.find(({ id }) => id === params.get("tab"))?.id ?? "quiz";
   const level = profile?.hskLevel;
+  const speakingOpen = useSpeakingOpen(level);
   const silent = level ? !hasSpeakingTest(level) : false;
   // In place, so that Back leaves the hub.
   const change = (
@@ -74,8 +77,10 @@ export function Hub({ tabs: { Mock, Speaking } }: { tabs: Tabs }) {
             <QuizTab key={level} level={level} change={change} />
           ) : tab === "mock" ? (
             <Mock level={level} />
-          ) : (
+          ) : speakingOpen ? (
             <Speaking level={level} />
+          ) : (
+            <SpeakingLater level={level} />
           )}
         </SegmentedTabs>
       ) : (
