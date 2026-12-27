@@ -7,12 +7,11 @@ from collections.abc import Iterator
 from difflib import SequenceMatcher
 from typing import Any
 
-from app.services.chinese import HANZI, SYLLABLE, VOWELS
+from app.services.chinese import HANZI
 from app.services.content import DATA
+from app.services.pinyin import ONE
 
 LEVELS = 4
-# The server's syllable, and 二 with its tone as one.
-ONE = re.compile(rf"[ēéěè]r(?![{VOWELS}])|{SYLLABLE.pattern}")
 # Who speaks in a script of two, which its pinyin does not always repeat.
 MARKS = re.compile("[男女问][：:]|(?:Nán|Nǚ|Wèn):")
 

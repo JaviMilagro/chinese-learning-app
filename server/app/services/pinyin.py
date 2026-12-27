@@ -1,7 +1,8 @@
 """The pinyin of a turn of a talk (docs/contracts/api.md, Talk To Me).
 
-A run of Chinese is cut into words of the HSK lists, pypinyin reads what they do not hold, and a few rules decide the
-characters whose reading or tone depends on what stands around them. Words are written joined and sentences begin with
+A run of Chinese is cut into words of the HSK lists. pypinyin reads what they do not hold, also a character left on its
+own inside a longer word that pypinyin knows (班长). A few rules decide the characters whose reading or tone depends on
+what stands around them. Words are written joined and sentences begin with
 a capital, as in data/content/."""
 
 import re
@@ -20,11 +21,10 @@ HAN = re.compile(f"([{HANZI}]+)")
 ONE = re.compile(rf"[ēéěè]r(?![{VOWELS}])|{SYLLABLE.pattern}", re.IGNORECASE)
 
 # Listed words that are cut apart, as they are far more often two words.
-NOT_ONE_WORD = frozenset({"的话", "得了", "大一", "地说", "地上"})
+NOT_ONE_WORD = frozenset({"的话", "得了", "好不"})
 # Names, and words the content writes with their capital.
 NAMES = {
     "小雅": "Xiǎoyǎ",
-    "中国": "Zhōngguó",
     "北京": "Běijīng",
     "上海": "Shànghǎi",
     "广州": "Guǎngzhōu",
@@ -34,25 +34,34 @@ NAMES = {
     "长江": "Chángjiāng",
     "小明": "Xiǎomíng",
     "长大": "zhǎngdà",
+    "重来": "chónglái",
+    "今晚": "jīnwǎn",
+    "成都": "Chéngdū",
 }
 SURNAMES = {"王": "Wáng", "李": "Lǐ", "张": "Zhāng", "刘": "Liú", "陈": "Chén", "单": "Shàn", "解": "Xiè"}
 TITLES = ("老师", "先生", "小姐", "女士", "医生", "经理")
-# Characters on their own whose reading in a talk is not the lists' or pypinyin's first one.
-ALONE = {"谁": "shéi", "为": "wèi", "教": "jiāo", "相": "xiàng", "熟": "shú"}
+# 照张相 and 教弟弟: pypinyin takes the other reading.
+ALONE = {"相": "xiàng", "教": "jiāo"}
+# Words of grammar keep their own reading, whatever longer word pypinyin sees them in (啤酒吧 is not a 酒吧).
+BY_GRAMMAR = frozenset("得地还过了个上里吧吗呢啊呀啦嘛么的")
 
 NUMERALS = "零一二两三四五六七八九十百千万亿"
 # What a measure word follows.
 COUNTERS = frozenset(NUMERALS + "这那哪几每各某半0123456789")
 # Before "得", these leave it "must" (děi), though the lists call some of them verbs or adjectives too.
-BEFORE_MUST = frozenset(
-    {"我", "你", "您", "他", "她", "它", "我们", "你们", "他们", "她们", "大家", "自己"}
-    | {"就", "也", "都", "总", "还", "又", "才", "那", "这", "先", "只", "可"}
-)
+BEFORE_MUST = frozenset({"总", "还"})
+# After "得", these say how: 说得很好.
+DEGREE = ("很", "太", "真", "更", "特别", "非常", "这么", "那么", "挺", "不")
+# After these verbs 过 is a verb of its own (喜欢过周末), and before these words too (回家过年).
+TAKES_A_VERB = frozenset({"喜欢", "打算", "想", "要", "准备", "会", "能", "可以", "应该", "希望", "决定", "开始"})
+SPENT = ("年", "节", "春节", "生日", "周末", "马路")
+# What one goes up to: 三点上飞机. Any other noun after 上 leaves it "on": 火车上人很多.
+GONE_UP_TO = frozenset({"飞机", "山", "车", "船", "楼", "小学", "中学", "大学", "高中"})
 # Verbs, and what can follow "不" after them as "cannot": there 不 is said lightly.
 VERBS = frozenset("看听找睡吃喝买做说想记学拿走回进出来受写读搬打站坐跑开关洗穿用")
 RESULTS = frozenset("见到懂完好了起下清动着住惯上")
 # Verbs said twice, the second half lightly. Kept to a list: 天天 or 人人 are not said so.
-DOUBLED = frozenset("看说走等想试听问聊玩找读写笑坐尝查学做帮洗算念讲逛")
+DOUBLED = frozenset("看说走等想试听问聊玩找读写笑坐尝查学做帮洗算讲逛")
 
 PUNCTUATION = str.maketrans("，。！？、：；（）“”‘’《》「」『』…", ',.!?,:;()""\'\'""""""…')
 # A Chinese mark that ends a clause takes a space after it, also before a letter, a figure or a quotation.
@@ -68,7 +77,7 @@ class Listed(NamedTuple):
 @lru_cache
 def _lists() -> dict[str, Listed]:
     """Each word of the syllabus and of the reviewed lists. The reviewed pinyin goes before the syllabus's. A single
-    character of the syllabus alone gives no reading: it lists one of several."""
+    character of the syllabus alone gives no reading: it lists one of several (好呀 is ya, not yā)."""
     words: dict[str, Listed] = {}
     for name in ("1", "2", "3", "4", "5", "6", "7-9"):
         for entry in read_data(f"hsk/2025/hsk{name}.json"):
@@ -87,8 +96,7 @@ def _lists() -> dict[str, Listed]:
             if word not in reviewed:
                 reviewed.add(word)
                 known = words.get(word, Listed(None, level, frozenset()))
-                if level <= known.level or known.pinyin is None:
-                    words[word] = Listed(entry["pinyin"].split("/")[0], min(level, known.level), known.pos)
+                words[word] = Listed(entry["pinyin"].split("/")[0], min(level, known.level), known.pos)
     for word, said in NAMES.items():
         words[word] = Listed(said, 1, frozenset({"名"}))
     for word in NOT_ONE_WORD:
@@ -142,17 +150,30 @@ def _has_pos(word: str, *wanted: str) -> bool:
     return listed is not None and not listed.pos.isdisjoint(wanted)
 
 
-def _by_place(word: str, before: str, after: str, run: str) -> str | None:
-    """The reading of a character that has two, by what stands around it."""
+def _must(before: str, earlier: str, after: str) -> str:
+    """得 between what is before and after it: "de" says how something is done, "děi" that it must be done."""
+    if before in BEFORE_MUST or not _has_pos(before, "动", "形"):
+        return "děi"
+    # 说得, 热得, 高兴得. Not 上班得 or 开车得, not 去得, and not 不舒服得.
+    if len(before) == 1 and before not in ("去", "来"):
+        return "de"
+    if _has_pos(before, "形") and earlier != "不":
+        return "de"
+    following = _cut(after) if after else [""]
+    described = _has_pos(following[0], "形") and not _has_pos(following[0], "动") and len(following) == 1
+    return "de" if after.startswith(DEGREE) or described else "děi"
+
+
+def _by_place(word: str, before: str, earlier: str, after: str, head: str) -> str | None:
+    """The reading of a character that has two, by what stands around it. `head` is the run before it."""
     match word:
         case "得":
-            # "Get" before 了 and what is got; "must" unless a verb or an adjective is before it.
-            if after.startswith(("病", "第", "奖")) or re.match("了(感冒|病|第|很多|一|个)", after):
+            # "Get": 得第一, and 了 with what was got.
+            if after.startswith("第") or re.match("了(感冒|病|第|很多|一|个|什么)", after):
                 return "dé"
-            described = before not in BEFORE_MUST and _has_pos(before, "动", "形")
-            return "de" if described else "děi"
+            return _must(before, earlier, after)
         case "地":
-            return "dì" if before[-1:] in ("扫", "拖", "在", "块") or after.startswith(("上", "很", "板")) else "de"
+            return "dì" if not head or before[-1:] in ("扫", "拖", "在", "块") else "de"
         case "长":
             # 长得很 alone is "very long".
             grows = after[:1] in ("大", "得", "高") and before not in ("很", "太", "不", "最") and after != "得很"
@@ -162,25 +183,48 @@ def _by_place(word: str, before: str, after: str, run: str) -> str | None:
         case "种":
             return "zhǒng" if before[-1:] in COUNTERS else "zhòng"
         case "干":
-            dry = before[-1:] in ("很", "太", "又", "真", "没", "最") or before in ("没有", "有点儿")
-            return "gān" if dry else "gàn"
+            # 很干, 还没干. 没干什么 is "did nothing".
+            dry = before[-1:] in ("很", "太", "又", "真", "最") or before == "有点儿"
+            return "gān" if dry or (before.endswith("没") and after in ("", "呢", "吧")) else "gàn"
         case "还":
             if before.endswith("没"):
                 return "huán"
+            # 还给 gives back after 把 or 请, or with only the receiver behind it. 还给我们讲故事 is "also".
+            receiver = re.fullmatch("给(.*?)[吧了吗呢啊]*", after)
             gives_back = (
-                after.startswith(("给", "钱", "书", "你钱", "我钱", "他钱", "她钱"))
+                after.startswith(("钱", "书", "你钱", "我钱", "他钱", "她钱"))
                 or re.fullmatch("[我你他她]|了[吗吧么]?", after)
-                or ("把" in run and after.startswith("了"))
-                or (before in ("想", "要", "得", "记得", "去", "来") and after.startswith(("这", "那", "图书")))
+                or (after.startswith(("给", "了")) and ("把" in head or "请" in head))
+                or (
+                    receiver
+                    and (receiver[1] in ("", "我们", "你们", "他们", "她们") or _has_pos(receiver[1], "代", "名"))
+                )
+                or (before in ("想", "要") and after.startswith(("这", "那")))
             )
             return "huán" if gives_back else "hái"
+        case "假":
+            # 请个假, 放两天假.
+            return "jià" if before in ("个", "天") and ("请" in head or "放" in head) else None
         case _:
             return None
+
+
+def _in_phrases(run: str) -> dict[int, str]:
+    """The reading of each place that is part of a longer word pypinyin knows."""
+    found: dict[int, str] = {}
+    at = 0
+    for phrase in seg.cut(run):
+        said = lazy_pinyin(phrase, style=Style.TONE) if len(phrase) > 1 else []
+        if len(said) == len(phrase):
+            found.update(enumerate(said, at))
+        at += len(phrase)
+    return found
 
 
 def _words(run: str) -> list[tuple[str, str]]:
     """The words of a run, each with its pinyin."""
     cut = _cut(run)
+    phrases = _in_phrases(run)
     words: list[tuple[str, str]] = []
     unlisted = ""
 
@@ -194,19 +238,25 @@ def _words(run: str) -> list[tuple[str, str]]:
             at += len(word)
         unlisted = ""
 
+    at = 0
     for index, word in enumerate(cut):
         before = cut[index - 1] if index else ""
-        after = "".join(cut[index + 1 :])
-        if word == "儿" and index and not after.startswith(("子", "童")):
+        earlier = cut[index - 2] if index > 1 else ""
+        head, after = run[:at], run[at + len(word) :]
+        at += len(word)
+        if word == "儿" and index:
             # Erhua: one syllable with the word before it.
             read_unlisted()
             chars, said = words.pop()
             words.append((chars + word, said + "r"))
             continue
-        said_as = _by_place(word, before, after, run)
+        phrase = phrases.get(len(head)) if len(word) == 1 and word not in BY_GRAMMAR | ALONE.keys() else None
         if word in SURNAMES and after.startswith(TITLES):
-            said_as = SURNAMES[word]
-        said_as = said_as or _known(word)
+            said_as: str | None = SURNAMES[word]
+        elif phrase:
+            said_as = phrase
+        else:
+            said_as = _by_place(word, before, earlier, after, head) or _known(word)
         if said_as is None:
             unlisted += word
             continue
@@ -234,23 +284,24 @@ def _counted(run: str, at: int) -> bool:
     before, after = run[:at], run[at + 1 :]
     if not after or after[0] in NUMERALS[:-4] + "月号日":
         return True
-    if before and before[-1] in NUMERALS + "第唯统之":
+    if (before and before[-1] in NUMERALS + "第唯") or after.startswith("年级"):
         return True
     if before.endswith(("星期", "礼拜", "周")) and after[0] not in "次个天":
         return True
     # A clock time, and not 一点 "a little".
     clock = before.endswith(("上午", "下午", "中午", "晚上", "早上", "凌晨")) and after.startswith("点")
-    return (clock or after.startswith(("点半", "点钟"))) and not after.startswith(("点儿", "点东西"))
+    # 晚上一点也不冷 is "not at all".
+    return (clock or after.startswith(("点半", "点钟"))) and not after.startswith(("点儿", "点也", "点都"))
 
 
-def _tone_rules(run: str, at: int, syllable: str, word: str, before: str) -> str:
+def _tone_rules(run: str, at: int, syllable: str, word: str, before: str, after: str) -> str:
     """The syllable of the character at this place of the run, with the tone it has there."""
     char, previous, following = run[at], run[at - 1 : at] if at else "", run[at + 1 : at + 2]
     doubled_verb = char in DOUBLED and (previous == char or (run[at - 2 : at - 1] == char and previous == "一"))
     # What the lists write lightly stays so.
     if _light(syllable) == syllable:
         return syllable
-    if doubled_verb and len(word) < 3:
+    if doubled_verb:
         return _light(syllable)
     if char == "一":
         if previous and previous == following and previous in DOUBLED:
@@ -264,12 +315,16 @@ def _tone_rules(run: str, at: int, syllable: str, word: str, before: str) -> str
         if previous and (twice or (previous in VERBS and following in RESULTS)):
             return "bu"
         return "bú" if following and _tone_of(following) == 4 else "bù"
-    # The content writes 这个 lightly and 三个 in full.
-    if word == "个" and previous in ("这", "那", "哪", "每"):
+    # The content writes 这个 lightly, as the lists do, and 三个 in full. 每个 is in no list.
+    if word == "个" and previous == "每":
         return "ge"
-    if word == "上" and _has_pos(before, "名") and following not in ("个", "次"):
+    # 桌子上 and 书上, but not 三点上飞机. 马路上车很多 is about the road.
+    words_after = _cut(after) if after else [""]
+    goes_up = words_after[0] in GONE_UP_TO and not after[len(words_after[0]) :].startswith(("很", "太", "都", "多"))
+    # 上个月 and 上次 are "last", whatever is before them.
+    if word == "上" and _has_pos(before, "名") and following not in ("个", "次") and not goes_up:
         return _light(syllable)
-    if word == "过" and _has_pos(before, "动"):
+    if word == "过" and _has_pos(before, "动") and before not in TAKES_A_VERB and not after.startswith(SPENT):
         return "guo"
     return syllable
 
@@ -284,7 +339,7 @@ def _run(run: str) -> list[str]:
         if len(spans) == len(word):
             for index in range(len(word) - 1, -1, -1):
                 start, end = spans[index]
-                syllable = _tone_rules(run, at + index, pinyin[start:end], word, before)
+                syllable = _tone_rules(run, at + index, pinyin[start:end], word, before, run[at + len(word) :])
                 pinyin = (
                     pinyin[:start]
                     + (syllable if syllable != pinyin[start:end].lower() else pinyin[start:end])
