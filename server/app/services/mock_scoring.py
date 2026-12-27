@@ -13,6 +13,20 @@ from typing import Any
 from app.errors import ApiError, Code
 
 SECTIONS = "LRW"
+# The question types of HSK 1-3 (docs/test-me.md §3.2). Any other is refused: it must not be scored by guess.
+CHARACTER = "write_char_pinyin"
+LETTER_TYPES = {
+    "listen_pic_choice",
+    "listen_pic_match",
+    "listen_q_reply",
+    "listen_text_choice",
+    "read_pic_match",
+    "read_reply_match",
+    "read_word_bank",
+    "read_star_mcq",
+    # Its item also names the whole character; the learner picks the letter of the missing part.
+    "write_component",
+}
 # Marked by the AI model, not from the form (docs/test-me.md §8).
 AI_TYPES = {"write_photo_sentence"}
 # The longest answer: a letter or a character, and a sentence.
@@ -33,26 +47,31 @@ class Scored:
     counts: dict[str, tuple[int, int, int]]
 
 
+def sentences_of(form: Mapping[str, Any], answers: Mapping[str, str | None]) -> dict[str, str]:
+    """itemId to the sentence, for every AI-marked item that has one."""
+    marked = (item["itemId"] for item in form["items"] if item["type"] in AI_TYPES)
+    return {item: given for item in marked if (given := answers.get(item)) and given.strip()}
+
+
 def score(form: Mapping[str, Any], answers: Mapping[str, str | None]) -> Scored:
     items = form["items"]
     if answers.keys() - {item["itemId"] for item in items}:
         raise ApiError(Code.INVALID)
     missed: list[dict[str, str | None]] = []
     parts: dict[str, list[int]] = {}
-    sentences: dict[str, str] = {}
     counts = {section: [0, 0, 0] for section in SECTIONS}
     for item in items:
         given = answers.get(item["itemId"])
         ai = item["type"] in AI_TYPES
+        if not ai and item["type"] not in LETTER_TYPES | {CHARACTER}:
+            raise ApiError(Code.INVALID)
         if given is not None and len(given) > (SENTENCE_MAX if ai else OBJECTIVE_MAX):
             raise ApiError(Code.INVALID)
         section = counts[item["part"][0]]
         if ai:
             section[2] += 1
-            if given and given.strip():
-                sentences[item["itemId"]] = given
             continue
-        key = item["answer"]["targetChar"] or item["answer"]["correctKey"]
+        key = item["answer"]["targetChar" if item["type"] == CHARACTER else "correctKey"]
         right = given == key
         section[0] += right
         section[1] += 1
@@ -66,7 +85,7 @@ def score(form: Mapping[str, Any], answers: Mapping[str, str | None]) -> Scored:
         correct_items=sum(right for right, _, _ in counts.values()),
         missed=missed,
         parts=[{"id": part, "correct": right, "items": all_} for part, (right, all_) in parts.items()],
-        sentences=sentences,
+        sentences=sentences_of(form, answers),
         counts={
             section: (right, objective, ai) for section, (right, objective, ai) in counts.items() if objective + ai
         },

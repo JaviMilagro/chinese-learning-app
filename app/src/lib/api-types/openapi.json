@@ -391,6 +391,7 @@
     },
     "/mock/results": {
       "post": {
+        "description": "The id is made once on the device: the same one again answers the stored row, whatever it brings.\n\nIt is not compared: an error would keep everything behind it in the app's outbox.",
         "operationId": "post_result_mock_results_post",
         "requestBody": {
           "content": {
