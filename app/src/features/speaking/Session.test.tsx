@@ -6,8 +6,7 @@ import { StrictMode } from "react";
 import { BrowserRouter, Route, Routes } from "react-router";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import { ApiError } from "../../data/api";
-import type { SpeakingSet } from "../../lib/content-types";
-import { button, fakeMedia, tap } from "../../lib/test-media";
+import { button, fakeMedia } from "../../lib/test-media";
 import {
   answers,
   secondTap,
@@ -16,25 +15,10 @@ import {
   type FakeMicrophone,
   wait,
 } from "./fake-microphone";
+import { press, say, SET } from "./fake-practice";
 import { standInForDialog } from "../../ui/test-dialog";
 import { Session, type Attempt } from "./Session";
 import type { Send } from "./useRecording";
-
-const SET: SpeakingSet = {
-  setId: "set",
-  level: 3,
-  repeat: [
-    {
-      id: "set/S1/1",
-      hanzi: "你好。",
-      pinyin: "Nǐ hǎo.",
-      grammarIds: ["G3-001"],
-      audio: "rep1.mp4",
-    },
-  ],
-  pictures: [{ id: "set/S2/1", image: "speaking/1.webp", alt: "A picture." }],
-  questions: [{ id: "set/S3/1", hanzi: "你喜欢什么？" }],
-};
 
 let media: ReturnType<typeof fakeMedia>;
 let mic: FakeMicrophone;
@@ -75,31 +59,21 @@ const back = async () => {
     await vi.advanceTimersByTimeAsync(50);
   });
 };
-const press = async (name: string) => {
-  await tap(name);
-  await wait(0.05);
-};
 // A dangerous answer takes only a press made once it could be read.
 const leaveIt = async () => {
   await wait(1);
   fireEvent.pointerDown(button("Leave"));
   await press("Leave");
 };
-const say = async () => {
-  await press("Play sentence");
-  media.end();
-  await wait(1);
-  await press("Done");
-};
 // Parts 1 and 2 with nothing answered.
 const skipToPartThree = async () => {
-  await say();
+  await say(media);
   await press("Skip this sentence");
   fireEvent.error(screen.getByRole("img"));
   await press("Skip this picture");
 };
 const sentence = async () => {
-  await say();
+  await say(media);
   await press("Finish part 1");
 };
 const picture = async () => {
@@ -172,13 +146,16 @@ test("skipped and unsent answers do not stop it; nothing gives no feedback", asy
 
 test.each([
   [1, "Feedback on 1"],
-  [0, "Today's limit for recordings is used up, and no answer was recorded."],
+  [
+    0,
+    "Today's limit for recordings is used up, and no answer was recorded. Practice opens again tomorrow.",
+  ],
 ])(
   "the day's limit after %i answers ends the practice with them",
   async (before, then) => {
     const send = answers();
     if (!before) send.mockRejectedValue(new ApiError("cap_reached"));
-    open(send);
+    const feedback = open(send);
     await press("Start");
     if (before) {
       await sentence();
@@ -187,9 +164,12 @@ test.each([
       await press("Start recording");
       await wait(1);
       await press("Done");
-    } else await say();
+    } else await say(media);
     await press("Finish practice");
     expect(says(then)).toBe(true);
+    // The feedback is told that the limit ended it.
+    if (before)
+      expect(feedback.mock.lastCall?.[0]).toMatchObject({ capped: true });
   },
 );
 
@@ -257,10 +237,12 @@ test("a Back that went to another address takes no second step", async () => {
     </BrowserRouter>,
   );
   await press("Start");
+  // The router steps back with go(), which only the practice would call here.
+  const steps = vi.spyOn(window.history, "go");
   await back();
   await back();
-  await wait(0.05);
   expect(location.pathname).toBe("/test");
+  expect(steps).not.toHaveBeenCalled();
 });
 
 test("so does Back when the arrow opened it", async () => {
@@ -432,4 +414,52 @@ test("time to prepare that runs out behind the question starts nothing", async (
   expect(says("Time to answer.")).toBe(true);
   expect(button("Start answer")).toBeDefined();
   expect(screen.queryByRole("button", { name: "Done" })).toBeNull();
+});
+
+const NOT_SENT = "Your answer was not sent.";
+
+test("a sending that takes long says so, and can be given up", async () => {
+  let given: AbortSignal | undefined;
+  open(
+    vi.fn<Send>((_, signal) => {
+      given = signal;
+      return new Promise<never>(() => {});
+    }),
+  );
+  await press("Start");
+  await say(media);
+  await wait(14);
+  expect(says("This is taking a while.")).toBe(false);
+  await wait(2);
+  expect(document.activeElement?.textContent).toBe("This is taking a while.");
+  await press("Cancel");
+  expect(given?.aborted).toBe(true);
+  expect(says(NOT_SENT)).toBe(true);
+  for (const name of ["Send again", "Record again", "Skip this sentence"])
+    expect(button(name)).toBeDefined();
+  // Sent again, it is given its own 15 seconds.
+  await press("Send again");
+  expect(says("This is taking a while.")).toBe(false);
+});
+
+test.each([
+  [
+    "offline",
+    false,
+    new ApiError("provider_unavailable"),
+    "You are offline. Your answer is still here: send it when you are connected again.",
+  ],
+  [
+    "signed out",
+    true,
+    new ApiError("not_signed_in"),
+    "Please sign in again. Your answer was not sent.",
+  ],
+])("an answer not sent when %s says so", async (_, online, error, text) => {
+  vi.spyOn(navigator, "onLine", "get").mockReturnValue(online);
+  open(answers().mockRejectedValue(error));
+  await press("Start");
+  await say(media);
+  expect(says(text)).toBe(true);
+  expect(button("Send again")).toBeDefined();
 });

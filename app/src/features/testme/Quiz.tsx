@@ -12,30 +12,57 @@ import {
 import { clearRetest, saveQuizResult, useProfile } from "../../data/functions";
 import { useCardLevels } from "../../data/missed";
 import { prefetchClips } from "../../lib/audio";
+import { prefetchImages } from "../../lib/media";
 import type { QuizFile, TestItem } from "../../lib/content-types";
 import { byId, selectable } from "../../lib/levels";
 import { Loading } from "../../ui/Loading";
 import { ProgressHeader } from "../../ui/ProgressHeader";
+import { Reload } from "../../ui/Reload";
 import { SectionBackground } from "../../ui/SectionBackground";
+import { WhenRead } from "../../ui/WhenRead";
 import { useLeave } from "../../ui/useLeave";
+import { useWithMocks } from "./mockQuestions";
 import { skillLabel, skillsIn } from "./picks";
 import { Question } from "./Question";
-import { questionById } from "./quizFile";
+import { QUIZ_FAILED, questionById } from "./quizFile";
 import { isRight, sentenceOf, type Answer } from "./quizRound";
 import { Results } from "./Results";
 import { WithQuiz } from "./WithQuiz";
 
-// Where the learner is: the question shown, or one past the last for the
-// results, and the answers given. `id` names the quiz's result, so that it is
-// stored once.
+// Where the learner is: the questions gone past and the answers given, both by
+// item id, since after a reload a retest may have more or fewer questions. `id`
+// names the quiz's result, so that it is stored once.
 interface Progress {
   id: ReturnType<Crypto["randomUUID"]>;
-  at: number;
-  answers: readonly Answer[];
+  passed: readonly string[];
+  answers: Readonly<Record<string, Answer>>;
+}
+
+const isAnswer = (value: unknown) =>
+  value === null ||
+  typeof value === "string" ||
+  (Array.isArray(value) && value.every((one) => typeof one === "number"));
+
+// The progress the history entry keeps. Anything else counts as none, such as
+// what an older version kept there.
+function keptProgress(state: unknown): Progress | null {
+  const { id, passed, answers } = (state ?? {}) as Partial<
+    Record<keyof Progress, unknown>
+  >;
+  return typeof id === "string" &&
+    Array.isArray(passed) &&
+    passed.every((one) => typeof one === "string") &&
+    typeof answers === "object" &&
+    answers !== null &&
+    !Array.isArray(answers) &&
+    Object.values(answers).every(isAnswer)
+    ? (state as Progress)
+    : null;
 }
 
 function Round({
   level,
+  quiz,
   file,
   questions,
   retest,
@@ -43,6 +70,8 @@ function Round({
   onFinish,
 }: {
   level: number;
+  // The quiz's own questions, and the file those asked are read from.
+  quiz: QuizFile;
   file: QuizFile;
   questions: readonly TestItem[];
   retest: boolean;
@@ -54,21 +83,25 @@ function Round({
   const navigate = useNavigate();
   const location = useLocation();
   const [id] = useState(() => crypto.randomUUID());
-  const progress = (location.state as Progress | null) ?? {
+  const progress = keptProgress(location.state) ?? {
     id,
-    at: 0,
-    answers: [],
+    passed: [],
+    answers: {},
   };
-  const { at, answers } = progress;
-  const item = questions[at];
+  const { passed, answers } = progress;
+  const left = questions.filter((q) => !passed.includes(q.itemId));
+  const item = left[0];
   useCardLevels(level);
   useEffect(() => {
     void prefetchClips(
-      questions.map(
-        (q) =>
-          file.stimuli.find((s) => s.stimulusId === q.stimulusId)?.audio
-            ?.path ?? null,
-      ),
+      questions.flatMap((q) => [
+        file.stimuli.find((s) => s.stimulusId === q.stimulusId)?.audio?.path ??
+          null,
+        q.audio?.path ?? null,
+      ]),
+    );
+    void prefetchImages(
+      questions.flatMap((q) => q.options.map((option) => option.image)),
     );
   }, [file, questions]);
   const keep = (next: Partial<Progress>) => {
@@ -77,15 +110,16 @@ function Round({
       { replace: true, state: { ...progress, ...next } },
     );
   };
+  const answerTo = (question: TestItem) => answers[question.itemId] ?? null;
   const missed = questions.filter(
-    (question, i) => !isRight(question, answers[i] ?? null),
+    (question) => !isRight(question, answerTo(question)),
   );
   if (questions.length === 0) return <Navigate to="/test" replace />;
   if (!item)
     return (
       <Results
         level={level}
-        quiz={file}
+        quiz={quiz}
         total={questions.length}
         correct={questions.length - missed.length}
         missed={missed}
@@ -94,7 +128,7 @@ function Round({
         onDone={leave}
       />
     );
-  const last = at === questions.length - 1;
+  const last = left.length === 1;
   const finish = () => {
     onFinish?.({
       id: progress.id,
@@ -102,7 +136,7 @@ function Round({
       totalItems: questions.length,
       correctItems: questions.length - missed.length,
       missed: missed.map((question) => {
-        const answer = answers[questions.indexOf(question)] ?? null;
+        const answer = answerTo(question);
         return {
           itemId: question.itemId,
           answer:
@@ -121,22 +155,22 @@ function Round({
         backLabel="Back to Test Me"
         onBack={leave}
         label={`${byId(level).label} · ${item.skill ? skillLabel(item.skill, level) : ""}`}
-        current={at + 1}
+        current={questions.length - left.length + 1}
         total={questions.length}
       />
       <Question
-        key={at}
+        key={item.itemId}
         item={item}
         stimulus={file.stimuli.find((s) => s.stimulusId === item.stimulusId)}
-        answer={answers[at]}
+        answer={answers[item.itemId]}
         onAnswer={(answer) => {
           if (isRight(item, answer)) onRight?.(item.itemId);
-          keep({ answers: [...answers, answer] });
+          keep({ answers: { ...answers, [item.itemId]: answer } });
         }}
         next={last ? "See results" : "Next question"}
         onNext={() => {
           if (last) finish();
-          keep({ at: at + 1 });
+          keep({ passed: [...passed, item.itemId] });
           scrollTo(0, 0);
         }}
       />
@@ -145,18 +179,54 @@ function Round({
 }
 
 // The questions the address names, if every one is there.
-function Named({ level, file }: { level: number; file: QuizFile }) {
+function Named({ level, quiz }: { level: number; quiz: QuizFile }) {
   const [params] = useSearchParams();
   const ids = params.get("q") ?? "";
+  const named = useMemo(() => ids.split(","), [ids]);
+  const read = useWithMocks(quiz, named);
+  return (
+    <WhenRead value={read} failure={QUIZ_FAILED}>
+      {({ file, failed }) => (
+        <Found
+          level={level}
+          quiz={quiz}
+          file={file}
+          unread={failed}
+          ids={named}
+        />
+      )}
+    </WhenRead>
+  );
+}
+
+function Found({
+  level,
+  quiz,
+  file,
+  unread,
+  ids,
+}: {
+  level: number;
+  quiz: QuizFile;
+  file: QuizFile;
+  // A paper could not be read.
+  unread: boolean;
+  ids: readonly string[];
+}) {
+  const [params] = useSearchParams();
+  const retest = params.get("retest") === "1";
   const questions = useMemo(() => {
-    const found = [...new Set(ids.split(","))].map((id) =>
-      questionById(file, id),
-    );
-    return found.every((item) => item !== undefined) ? found : [];
-  }, [file, ids]);
-  const round = { level, file, questions };
+    const found = [...new Set(ids)].map((id) => questionById(file, id));
+    const there = found.filter((item) => item !== undefined);
+    // A quiz is all of its questions or none. A retest goes on without those of
+    // a paper that could not be read.
+    return there.length === found.length || (retest && unread) ? there : [];
+  }, [file, ids, retest, unread]);
+  if (retest && unread && questions.length === 0)
+    return <Reload>{QUIZ_FAILED}</Reload>;
+  const round = { level, quiz, file, questions };
   // A retest takes what is answered right off the list, and stores no result.
-  return params.get("retest") === "1" ? (
+  return retest ? (
     <Round {...round} retest onRight={(itemId) => void clearRetest(itemId)} />
   ) : (
     <Round
@@ -176,7 +246,7 @@ export function Quiz() {
       {profile ? (
         selectable(profile).some(({ id }) => id === level) ? (
           <WithQuiz level={level}>
-            {(quiz) => <Named level={level} file={quiz} />}
+            {(quiz) => <Named level={level} quiz={quiz} />}
           </WithQuiz>
         ) : (
           <Navigate to="/test" replace />

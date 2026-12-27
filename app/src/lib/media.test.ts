@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import { CLIP_LIMIT_MS } from "./config";
 import {
+  prefetchImages,
   downloadMedia,
   imageUrl,
   IN_CHARGE_WITHIN_MS,
@@ -280,4 +281,14 @@ test("a file that is fetched and never kept rejects", async () => {
   });
   await vi.advanceTimersByTimeAsync(KEPT_WITHIN_MS + 200);
   await all;
+});
+
+test("a round's pictures are fetched ahead, each once", async () => {
+  const asked: string[] = [];
+  vi.stubGlobal("fetch", (url: string) => {
+    asked.push(url);
+    return Promise.resolve(new Response("x"));
+  });
+  await prefetchImages(["a.webp", null, undefined, "a.webp", "b.webp"]);
+  expect(asked).toEqual(["/images/a.webp", "/images/b.webp"]);
 });

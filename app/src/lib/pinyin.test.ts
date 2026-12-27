@@ -9,7 +9,14 @@ import words7 from "../../../data/hsk/2025/hsk7-9.json";
 import cards1 from "../../../data/content/words/hsk1.json";
 import cards2 from "../../../data/content/words/hsk2.json";
 import cards3 from "../../../data/content/words/hsk3.json";
-import { hasHanzi, matches, ranking, searchKey, toneless } from "./pinyin";
+import {
+  hasHanzi,
+  matches,
+  pinyinByRecording,
+  ranking,
+  searchKey,
+  toneless,
+} from "./pinyin";
 
 const all = [words1, words2, words3, words4, words5, words6, words7].flat();
 // The doc's example, which is not in the 2025 lists.
@@ -296,4 +303,12 @@ test("Chinese is told apart from other text", () => {
     false,
     false,
   ]);
+});
+
+test("the question's pinyin starts at Wèn where there are two recordings", () => {
+  const said = "Nǐ hǎo. Wèn: Tā zài nǎr?";
+  expect(pinyinByRecording(said, 2)).toEqual(["Nǐ hǎo.", "Wèn: Tā zài nǎr?"]);
+  expect(pinyinByRecording(said, 1)).toEqual([said]);
+  expect(pinyinByRecording("Nǐ hǎo.", 2)).toEqual(["Nǐ hǎo."]);
+  expect(pinyinByRecording(null, 2)).toEqual([]);
 });

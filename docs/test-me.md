@@ -275,7 +275,7 @@ For Reading shared passages (`kind: "reading_passage"`), `passage` holds `{ hanz
 
 ### 5.4 Review Routing Contract (T3)
 
-Per [`docs/fix-round-1.md`](fix-round-1.md) §3 and [`docs/srs.md`](srs.md), every missed item has one explicit destination — never a vague `"Send to Review"`. Nothing is sent by itself: the learner taps the item's button, after the answer or on the results, or `Save all missed items` on the results, which sends each to its own destination. After a mock that one button is `Save missed words`: it saves the words and characters, and an item whose place is the retest list has no button until the retest list takes the misses of mocks. Words and characters start as new spaced-repetition items in their section; Retest items are a plain list with no schedule:
+Per [`docs/fix-round-1.md`](fix-round-1.md) §3 and [`docs/srs.md`](srs.md), every missed item has one explicit destination — never a vague `"Send to Review"`. Nothing is sent by itself: the learner taps the item's button, after the answer or on the results, or `Save all missed items` on the results, which sends each to its own destination. After a mock that one button is `Save missed words`: it saves the words and characters, and an item whose place is the retest list is added by its own button. Words and characters start as new spaced-repetition items in their section; Retest items are a plain list with no schedule:
 
 | Missed Item Kind | Button Label | Destination |
 | :--- | :--- | :--- |
@@ -283,7 +283,7 @@ Per [`docs/fix-round-1.md`](fix-round-1.md) §3 and [`docs/srs.md`](srs.md), eve
 | Character production or `形近字` (`HSK 2 W1–W2`, `HSK 3 W1`, confusable characters) | **`Add to Writing`** | Writing review list (`review_items`, `kind = character`, `source = saved_from_test`) |
 | Grammar, word ordering, sentence/reading passage, listening, or composition | **`Add to Retest`** | Test Me `"Retest missed"` queue (`retest_items`) |
 
-**Retest.** `Retest missed` runs the Quick Quiz screens over the list, oldest first, at most 20 items. The list and its count are those of the picked level. A right answer removes the item; a wrong one stays. Items missed in mocks stay in the list too, but are neither counted nor asked until the mock's builder (phase 5) adds the way to read its questions. It writes no `test_results` row.
+**Retest.** `Retest missed` runs the Quick Quiz screens over the list, oldest first, at most 20 items. The list and its count are those of the picked level. A right answer removes the item; a wrong one stays. An item missed in a mock is read from its paper and asked as a quiz question, with the letters of a shared bank as its options and each of its recordings, which may be played again; one of a paper the app no longer has is neither counted nor asked, and a paper that cannot be read leaves out only its own. A composition (HSK 3 Writing 2) has no answers to pick from: it is not asked, and the mock result offers no button for it. It writes no `test_results` row.
 
 ### 5.5 Automatic Level-N Content Validation (T4)
 
@@ -360,7 +360,7 @@ Real exam scores use proprietary IRT scaling; Test Me therefore labels each mock
 - **Results Page Hierarchy (`TestMeMockResults.dc.html`):**
   1. **Top:** Score report card (`Estimated score`, total `/200` or `/300` or `/100 mean`, section scores `/100`, pass/benchmark/band line, level-unlock badge when passed).
   2. **Middle:** **Part breakdown** collapsed behind a 44 px disclosure button (`aria-expanded`, `aria-controls="parts-panel"`, plain-English part names such as `Listening · pictures`, `Dialogues & talks`, `Reading · word bank`, `Writing`) + **Writing feedback** entry card (`TestMeWritingFeedback.dc.html`, guarded by `hasWriting`; `TestMeWritingFeedback` is only reachable when `LAST_MOCK` has a Writing section and fails loudly otherwise).
-  3. **Bottom:** **`Items missed · N`**, a button to the missed items' own screen: a heading for each section with its number of misses, and each miss one closed row (question number, part name, `Left blank` where it was, and the right answer) that opens to what was asked, the learner's answer, the explanation, and **`Save to Vocabulary`** or **`Add to Writing`** where the item has a card. `Save missed words` stands above the list. There is no `Add to Retest` after a mock (§5.4).
+  3. **Bottom:** **`Items missed · N`**, a button to the missed items' own screen: a heading for each section with its number of misses, and each miss one closed row (question number, part name, `Left blank` where it was, and the right answer) that opens to what was asked, the learner's answer, the explanation and the button of its place (§5.4): **`Save to Vocabulary`**, **`Add to Writing`** or **`Add to Retest`**. `Save missed words` stands above the list.
 
 ---
 
@@ -474,7 +474,7 @@ Every line below **is recorded**, without the question number (`第十六题，`
 | **Offline / audio not cached** | Quick Quiz text skills work offline; Listening shows an inline download notice. **HSK Mock blocks starting** until the full mock's audio pack is downloaded locally (e.g., *"Download HSK 3 Mock audio (12 MB) before starting"*), so mid-exam audio never stalls. |
 | **Audio fails mid-listening** | Pause the listening section timer, show an inline retry banner (*"Audio paused: it could not be played", with "Retry clip"*), and never burn a play count on a failed buffer. |
 | **Quitting mid-mock** | Tapping `×` opens a confirmation modal (*"Leave this mock? Your progress won't be scored"*) so candidates never accidentally lose a 70-item sitting. |
-| **Handwriting canvas failure (`W1/W2`)** | If the freehand ink canvas fails to mount in Paper delivery, automatically fall back to Computer (pinyin candidate picker) so the candidate can complete the character item without losing points. |
+| **Handwriting canvas failure (`W1/W2`)** | If the writing box cannot load in Paper delivery, that item is picked by its pinyin, as in Computer delivery, under *"The writing box could not load. Pick the character instead."* An item picked that way stays picked for the rest of the mock, also after a reload, so that no box shows a character that was not drawn in it. The next item tries the box again. |
 | **Under-length composition (`< minChars`)** | Keep the live counter highlighted in warning orange (`54 / 80 字 · 26 more needed`). Allow submission (or auto-submit at `0:00`) and let AI marking apply the proportional length rubric rather than blocking submission. |
 | **AI writing marking unavailable / slow** | Show objective Listening & Reading scores immediately on `TestMeMockResults.dc.html` with a `"Writing grading in progress…"` skeleton pill, or queue writing for marking once back online. |
 | **Offline when the mock ends** | The finished answers are kept on the device and sent when the connection returns. `TestMeMockResults` says *"Saved on this phone. Your results will be ready when you're back online."* |
