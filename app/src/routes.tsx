@@ -1,8 +1,9 @@
 // Joins the routes each feature exports (docs/contracts/app.md, Routes).
 
-import { lazy, Suspense, type ComponentType } from "react";
+import { lazy, Suspense, type ComponentType, type ReactNode } from "react";
 import { Navigate, Outlet, useRoutes, type RouteObject } from "react-router";
 import { useProfile, useUserId } from "./data/functions";
+import { useSpeakingOpen } from "./data/open";
 import { onboardingRoutes, signInRoutes } from "./features/account/routes";
 import { Home } from "./Home";
 import { Loading } from "./ui/Loading";
@@ -40,6 +41,13 @@ function section(
   };
 }
 
+// HSK Speaking's screen, where it can be used; its tab says why otherwise.
+function SpeakingOpen({ screen }: { screen: ReactNode }) {
+  const open = useSpeakingOpen(useProfile()?.hskLevel);
+  if (open === undefined) return <Loading />;
+  return open ? screen : <Navigate to="/test?tab=speaking" replace />;
+}
+
 // One entry for each section. App core adds it: features never edit this file.
 const sections = [
   section("/profile", async () => {
@@ -65,6 +73,11 @@ const sections = [
     return [
       ...feature.testmeRoutes({ Mock: ComingLater, Speaking: SpeakingLater }),
       ...mockRoutes,
+      // Until features/speaking brings its screens.
+      {
+        path: "/test/speaking",
+        element: <SpeakingOpen screen={<ComingLater />} />,
+      },
     ];
   }),
 ];
