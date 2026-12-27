@@ -45,4 +45,12 @@ export function call<R extends Route>(
 export const api = {
   // Removes the account and all it holds. Sign out afterwards.
   deleteAccount: (): Promise<void> => call("DELETE /account"),
+  // Books talking time for a talk and gives what the call needs.
+  startTalk: (body: Routes["POST /talk/sessions"]["body"]) =>
+    call("POST /talk/sessions", { body }),
+  // Gives back what was not used. The feedback is made while it waits.
+  finishTalk: (
+    id: string,
+    body: Routes["POST /talk/sessions/{id}/finish"]["body"],
+  ) => call("POST /talk/sessions/{id}/finish", { path: { id }, body }, 120_000),
 };

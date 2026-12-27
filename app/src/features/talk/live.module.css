@@ -1,0 +1,64 @@
+.orb {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  text-align: center;
+}
+
+.status {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--secondary-text);
+}
+
+.turns {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 10px;
+  min-height: 120px;
+  margin: 0;
+  padding: 0;
+  overflow-y: auto;
+  list-style: none;
+}
+
+.turn {
+  align-self: flex-start;
+  max-width: 88%;
+  padding: 11px 14px;
+  border: 1px solid var(--accent-line);
+  border-radius: var(--radius-medium);
+  border-end-start-radius: var(--radius-small);
+  background: var(--card);
+  font-size: 16px;
+  font-weight: 500;
+  line-height: 1.45;
+  overflow-wrap: break-word;
+}
+
+.turn[data-speaker="user"] {
+  align-self: flex-end;
+  border-color: transparent;
+  border-end-start-radius: var(--radius-medium);
+  border-end-end-radius: var(--radius-small);
+  background: var(--action);
+  color: var(--card);
+}
+
+.name {
+  composes: unseen from "../../ui/shared.module.css";
+}
+
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 12px;
+}
+
+.controls > * {
+  flex: 1;
+}

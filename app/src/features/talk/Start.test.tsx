@@ -13,6 +13,7 @@ import { createMemoryRouter, RouterProvider } from "react-router";
 import { expect, test, vi } from "vitest";
 import { signIn } from "../../data/fake-supabase";
 import { forgetLearner } from "../../data/learner";
+import { askAgain } from "../../data/open";
 import { lockHint } from "../../lib/format";
 import { onboarded, setUpShell } from "../../data/test-shell";
 import { standInForDialog } from "../../ui/test-dialog";
@@ -202,4 +203,37 @@ test("the level's own English help follows the level", async () => {
   expect(
     await screen.findByRole("button", { name: "When stuck", pressed: true }),
   ).toBeInTheDocument();
+});
+
+test("with no answer it says so aloud, and keeps the focus over Try again", async () => {
+  vi.stubEnv("VITE_API_URL", "https://silent.test/");
+  const real = fetch;
+  let asked = 0;
+  vi.stubGlobal("fetch", (input: RequestInfo, init?: RequestInit) => {
+    if (!new Request(input, init).url.endsWith("/health"))
+      return real(input, init);
+    asked += 1;
+    return Promise.reject(new TypeError("Failed to fetch"));
+  });
+  await open(2, 3, []);
+  localStorage.removeItem("open-sections");
+  act(() => {
+    askAgain();
+  });
+  const line = () => screen.getByRole("status");
+  await vi.waitFor(() => {
+    expect(line()).toHaveTextContent("Talk To Me needs a connection.");
+  });
+  const before = line();
+  const tries = asked;
+  const button = screen.getByRole("button", { name: "Try again" });
+  button.focus();
+  fireEvent.click(button);
+  await vi.waitFor(() => {
+    expect(asked).toBe(tries + 1);
+    expect(screen.getByRole("button", { name: "Try again" })).toBeVisible();
+  });
+  // The same element all along, so that the second answer is heard.
+  expect(screen.getByText("Talk To Me needs a connection.")).toBe(before);
+  expect(before).toHaveFocus();
 });
