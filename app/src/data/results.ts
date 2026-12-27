@@ -1,6 +1,7 @@
 // The retest list and the test results: their rows, the app's names for them,
 // and what a screen shows with the unsent writes on top.
 
+import type { MockRequest } from "../lib/api-types";
 import type { Write } from "./outbox";
 
 export interface RetestRow {
@@ -141,6 +142,46 @@ const toResult = (row: ResultRow): TestResult => ({
   passed: row.passed,
   band: row.band,
 });
+
+// A Writing answer of a mock (supabase/migrations/0001_init.sql).
+export interface SubmissionRow {
+  test_result_id: string;
+  item_id: string;
+  answer_text: string;
+  // Null until marked.
+  feedback: unknown;
+}
+
+export interface WaitingMock {
+  id: string;
+  level: number;
+  formId: string;
+}
+
+// The mocks still to be sent, oldest first, each once.
+export const waitingMocksOf = (unsent: readonly Write[]): WaitingMock[] => [
+  ...new Map(
+    unsent
+      .filter(({ fn }) => fn === "submit_mock")
+      .map(({ args }) => args.p_request as MockRequest)
+      .map(({ id, level, formId }) => [id, { id, level, formId }]),
+  ).values(),
+];
+
+// Marking is not undone: a read that began before it ended must not put the
+// unmarked row back over what the marking answered.
+export function keepMarked<T>(
+  old: readonly T[] | undefined,
+  fresh: readonly T[],
+  keyOf: (row: T) => string,
+  marked: (row: T) => boolean,
+): T[] {
+  const before = new Map((old ?? []).map((row) => [keyOf(row), row]));
+  return fresh.map((row) => {
+    const had = before.get(keyOf(row));
+    return had && marked(had) && !marked(row) ? had : row;
+  });
+}
 
 // The level of a content item, from its id (docs/contracts/content.md, Ids).
 export function levelOfItem(itemId: string): number {
