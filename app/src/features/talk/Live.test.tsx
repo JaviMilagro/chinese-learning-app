@@ -342,8 +342,13 @@ test("a lost call is said by the message that takes the focus, and once", async 
   expect(screen.getByRole("alert")).toHaveFocus();
   expect(screen.getAllByText(/The connection was lost\./)).toHaveLength(1);
   act(fail);
-  await seen("The connection was lost.");
-  expect(screen.getByRole("alert")).not.toHaveTextContent("connection was");
+  // The failure's message says it too: it may replace the first at once.
+  await vi.waitFor(() => {
+    expect(screen.getByRole("alert")).toHaveTextContent(
+      "The connection was lost. The feedback could not be made.",
+    );
+  });
+  expect(screen.getAllByText(/The connection was lost\./)).toHaveLength(1);
   vi.mocked(api.finishTalk).mockReturnValueOnce(new Promise(() => {}));
   click("Try again");
   await vi.waitFor(() => {
@@ -1049,7 +1054,11 @@ test.each([
     const timeUp = timers.mock.calls.find(([, ms]) => ms === limit)?.[0];
     act(end ?? (timeUp as () => void));
     timers.mockRestore();
-    await seen("The feedback could not be made. Your talk is still here.");
+    await vi.waitFor(() => {
+      expect(screen.getByRole("alert")).toHaveTextContent(
+        "The feedback could not be made. Your talk is still here.",
+      );
+    });
     await finishKept();
     expect(sends()).toHaveLength(1);
   },

@@ -61,6 +61,7 @@ export function FeedbackPending({
   waiting,
   kept,
   capped,
+  before = "",
   leaveLabel,
   onRetry,
   onSignIn,
@@ -74,6 +75,8 @@ export function FeedbackPending({
   // The words for a day's limit that the request is refused for, where it can
   // be. `opens` reads "at 08:00", or "later".
   capped?: (opens: string) => string;
+  // Opens the message of a failure: what else happened and is not yet said.
+  before?: string;
   leaveLabel: string;
   onRetry: () => void;
   onSignIn: () => void;
@@ -109,6 +112,7 @@ export function FeedbackPending({
   return (
     <>
       <Notice key="failed" className={styles.said}>
+        {before}
         {why}
       </Notice>
       {retried && <Button onClick={once(onRetry)}>Try again</Button>}

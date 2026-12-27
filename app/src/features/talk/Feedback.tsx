@@ -70,10 +70,12 @@ export function Feedback({
     return { ...answer, opensAt: nextDay() };
   });
   const signInAgain = useSignInAgain();
-  // A lost call is said once, in the message that takes the focus on arrival.
-  // After that the words stand on the screen.
+  // A lost call is said by the message that takes the focus on arrival, and by
+  // that of a failure, which may replace it at once. Else the words stand on
+  // the screen.
   const [retried, setRetried] = useState(false);
   const announces = lost && asked.status === "waiting" && !retried;
+  const lostSaid = "The connection was lost. ";
   const made = asked.status === "made" ? asked.value : undefined;
   const feedback = made?.feedback;
   return (
@@ -85,15 +87,16 @@ export function Feedback({
         backLabel="Back to Talk To Me"
         onBack={onLeave}
       />
-      {lost && !announces && (
+      {lost && !announces && asked.status !== "failed" && (
         <p className={styles.said}>The connection was lost.</p>
       )}
       {!made ? (
         <section className={styles.card}>
           <FeedbackPending
             failure={asked.status === "failed" ? asked : undefined}
-            waiting={`${announces ? "The connection was lost. " : ""}Getting your feedback. This can take a minute. If you leave now, you will not see it.`}
+            waiting={`${announces ? lostSaid : ""}Getting your feedback. This can take a minute. If you leave now, you will not see it.`}
             kept="Your talk is"
+            before={lost ? lostSaid : ""}
             leaveLabel="Back to Talk To Me"
             onRetry={() => {
               setRetried(true);
