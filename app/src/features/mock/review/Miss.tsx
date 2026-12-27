@@ -26,10 +26,21 @@ function Said({ shown }: { shown: Shown }) {
     <>
       <span lang="zh-CN" className={styles.chinese}>
         {shown.word}
-      </span>{" "}
-      <span lang="zh-Latn" className={styles.pinyin}>
-        {shown.pinyin}
       </span>
+      {shown.pinyin && (
+        <>
+          {" "}
+          <span lang="zh-Latn" className={styles.pinyin}>
+            {shown.pinyin}
+          </span>
+        </>
+      )}
+      {shown.of && (
+        <>
+          {" in "}
+          <Said shown={shown.of} />
+        </>
+      )}
     </>
   );
 }
@@ -49,21 +60,27 @@ function Asked({
     { audio: item.audio, label: "the question" },
   ].flatMap(({ audio, label }) => (audio ? [{ ...audio, label }] : []));
   const passage = stimulus?.passage;
+  const { transcriptPinyin } = item.review;
+  // With two recordings, the second's pinyin is what starts at "Wèn: ".
+  const spelt =
+    heard.length > 1
+      ? transcriptPinyin?.split(/\s*(?=Wèn: )/)
+      : [transcriptPinyin];
   return (
     <>
-      {heard.map(({ script, path, label }) => (
+      {heard.map(({ script, path, label }, i) => (
         <div key={label} className={styles.heard}>
           <p lang="zh-CN" className={styles.chinese}>
             {script}
           </p>
+          {spelt?.[i] && (
+            <p lang="zh-Latn" className={styles.pinyin}>
+              {spelt[i]}
+            </p>
+          )}
           {path && <AudioButton src={audioUrl(path)} label={label} small />}
         </div>
       ))}
-      {heard.length > 0 && item.review.transcriptPinyin && (
-        <p lang="zh-Latn" className={styles.pinyin}>
-          {item.review.transcriptPinyin}
-        </p>
-      )}
       {passage && (
         <Sentence
           hanzi={passage.hanzi}

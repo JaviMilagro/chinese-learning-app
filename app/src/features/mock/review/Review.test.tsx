@@ -26,6 +26,7 @@ const HEARD = "hsk3-full-1/L2/1";
 const GAP = "hsk3-full-1/R2/1";
 const ORDER = "hsk3-full-1/R2/2";
 const WRITE = "hsk3-full-1/W1/1";
+const PART = "hsk3-full-1/W1/2";
 
 const review = (more: Partial<TestItem["review"]>): TestItem["review"] => ({
   ...item("W1", 1, "write_char_pinyin").review,
@@ -57,7 +58,10 @@ const changed: Record<string, Partial<TestItem>> = {
     review: review({ transcriptPinyin: "Nǐ hǎo ma?" }),
   },
   [GAP]: {
-    prompt: prompt({ hanzi: "他病了，____没来。" }),
+    prompt: prompt({
+      hanzi: "他病了，____没来。",
+      tokensWithPinyin: [{ hanzi: "病", pinyin: "bìng" }],
+    }),
     review: review({
       oneLineExplanation: "所以 (suǒyǐ): gives the result.",
       transcriptPinyin: "Never shown for a text.",
@@ -74,6 +78,13 @@ const changed: Record<string, Partial<TestItem>> = {
       ],
     }),
     answer: answer({ correctKey: null, correctOrder: ["我", "好"] }),
+  },
+  [PART]: {
+    stimulusId: "hsk3-full-1/W1/s1",
+    type: "write_component",
+    prompt: prompt({ gapPinyin: "shuō" }),
+    answer: answer({ correctKey: "A", targetChar: "说" }),
+    review: review({ destination: "writing", targetChar: "说" }),
   },
   [WRITE]: {
     prompt: prompt({ gapPinyin: "ài" }),
@@ -124,6 +135,20 @@ const form: MockForm = {
       return one;
     }),
     {
+      stimulusId: "hsk3-full-1/W1/s1",
+      level: 3,
+      section: "writing",
+      part: "W1",
+      kind: "bank_words",
+      audio: null,
+      passage: null,
+      bank: [
+        { letter: "A", word: "讠", isSpare: false },
+        { letter: "B", word: "女", isSpare: false },
+      ],
+      mediaAssets: [],
+    },
+    {
       stimulusId: "hsk3-full-1/R2/s2",
       level: 3,
       section: "reading",
@@ -135,7 +160,10 @@ const form: MockForm = {
       mediaAssets: [],
     },
   ],
-  items: testForm.items.map((one) => ({ ...one, ...changed[one.itemId] })),
+  items: [...testForm.items, item("W1", 2, "write_component")].map((one) => ({
+    ...one,
+    ...changed[one.itemId],
+  })),
 };
 
 vi.mock("../papers", () => ({
@@ -156,6 +184,7 @@ const given: Record<string, string | null> = {
   [GAP]: "B",
   [ORDER]: "好我",
   [WRITE]: "",
+  [PART]: "B",
 };
 
 function show(path: string) {
@@ -180,6 +209,13 @@ async function open(missed: string[], formId = "hsk3-full-1") {
   await act(() => signIn(shell.client, shell.me));
   return { id, router: show(`/test/mock/results/${id}/review`) };
 }
+// The Chinese and pinyin beside one of the two buttons that play.
+const beside = (found: HTMLElement, label: string) =>
+  [
+    ...(within(found)
+      .getByRole("button", { name: `Listen: ${label}` })
+      .parentElement?.querySelectorAll("p") ?? []),
+  ].map((line) => line.textContent);
 const button = (name: string | RegExp) => screen.findByRole("button", { name });
 const press = async (name: string | RegExp, detail = 1) => {
   const found = await button(name);
@@ -204,6 +240,7 @@ test("misses stand by section, closed, each with its right answer", async () => 
     "Reading · 2 missed",
     "Writing · 1 missed",
   ]);
+  expect(screen.queryByText(/no longer available/)).toBeNull();
   const toggles = screen.getAllByRole("button", { expanded: false });
   expect(toggles.map((one) => one.textContent.trim())).toEqual(
     [
@@ -238,7 +275,8 @@ test("a recording opens to its script, its pinyin and a way to hear it", async (
 test("a text opens to its sentence, the choice made and the explanation", async () => {
   await open([GAP]);
   const found = await row(0);
-  expect(found.textContent).toContain("他病了，");
+  // Over the sentence, its pinyin.
+  expect(found.textContent).toContain("bìng");
   expect(found.textContent).toContain("Your answer: 虽然 suī rán");
   // The explanation does not say the headword again.
   expect(found.textContent).toContain("gives the result.");
@@ -253,6 +291,51 @@ test("an order opens to its text, picture and words, and the order given", async
   expect(within(found).getByRole("img", { name: "Two friends." })).toBeTruthy();
   expect(found.textContent).toContain("好 / 我");
   expect(found.textContent).toContain("Your answer: 好我");
+});
+
+test("a part is said with its character, beside the one chosen", async () => {
+  await open([PART]);
+  const found = await row(0);
+  expect(found.textContent).toContain("Right answer: 讠 in 说 shuō");
+  expect(found.textContent).toContain("Your answer: 女");
+  expect(within(found).getAllByText("女")[0]?.getAttribute("lang")).toBe(
+    "zh-CN",
+  );
+});
+
+test("the question's pinyin stands under the question, not the dialogue", async () => {
+  const said = form.items.find((one) => one.itemId === HEARD)?.review;
+  if (!said) throw new Error("no such item");
+  const before = said.transcriptPinyin;
+  said.transcriptPinyin = "Nǐ hǎo ma? Wèn: Tā zài nǎr?";
+  await open([HEARD]);
+  const found = await row(0);
+  said.transcriptPinyin = before;
+  expect(beside(found, "the recording")).toEqual(["你好。", "Nǐ hǎo ma?"]);
+  expect(beside(found, "the question")).toEqual(["你好。", "Wèn: Tā zài nǎr?"]);
+});
+
+test("with no pinyin of its own, the question has none", async () => {
+  await open([HEARD]);
+  const found = await row(0);
+  expect(beside(found, "the question")).toEqual(["你好。"]);
+});
+
+test("a recording alone keeps all of its pinyin", async () => {
+  const heard = form.items.find((one) => one.itemId === HEARD);
+  if (!heard) throw new Error("no such item");
+  const { audio, review: said } = heard;
+  const before = said.transcriptPinyin;
+  delete heard.audio;
+  said.transcriptPinyin = "Nǐ hǎo ma? Wèn: Tā zài nǎr?";
+  await open([HEARD]);
+  const found = await row(0);
+  if (audio) heard.audio = audio;
+  said.transcriptPinyin = before;
+  expect(beside(found, "the recording")).toEqual([
+    "你好。",
+    "Nǐ hǎo ma? Wèn: Tā zài nǎr?",
+  ]);
 });
 
 test("a drawing that was wrong is only said not to be right", async () => {
