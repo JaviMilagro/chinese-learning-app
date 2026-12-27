@@ -6,7 +6,12 @@ import { createHash } from "node:crypto";
 import { readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join, relative, resolve } from "node:path";
 import type { Plugin } from "vite";
-import { CLIP_LIMIT_MS, CONTENT_MAX_LEVEL } from "../src/lib/config.ts";
+import {
+  CLIP_LIMIT_MS,
+  CLIP_TYPE,
+  CONTENT_MAX_LEVEL,
+  IMAGE_TYPE,
+} from "../src/lib/config.ts";
 
 // The clips and pictures are too many to store unasked (the worker keeps each
 // from its first use), and the words above level 3 are only for the next-level
@@ -69,6 +74,8 @@ export function writeServiceWorker(outDir: string): void {
       `const IMAGES = "${versionOf(outDir, images)}";\n` +
       `const ENTRY = ${JSON.stringify(entry)};\n` +
       `const FILES = ${JSON.stringify(urls)};\n` +
-      `const CLIP_LIMIT_MS = ${String(CLIP_LIMIT_MS)};\n${worker}`,
+      `const CLIP_LIMIT_MS = ${String(CLIP_LIMIT_MS)};\n` +
+      `const CLIP_TYPE = ${String(CLIP_TYPE)};\n` +
+      `const IMAGE_TYPE = ${String(IMAGE_TYPE)};\n${worker}`,
   );
 }
