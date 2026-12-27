@@ -102,13 +102,15 @@ async function start(client: Client, id: string) {
     quietly(reread());
     void outbox.flush();
   };
-  outbox.subscribe(() => {
-    // Another tab wiped this user's data.
-    if (!outbox.closed) quietly(reload());
-    else if (userId === id) show(EMPTY_VIEW);
-  });
-  // Aborting releases the listener, however late the close comes.
+  // Aborting releases the listener, however late the close comes. It also says
+  // that the app closed this learner.
   const listening = new AbortController();
+  outbox.subscribe(() => {
+    if (!outbox.closed) quietly(reload());
+    // Another tab wiped this user's data. One the app closed can still end a
+    // write, and the same user may have been opened again: it says nothing.
+    else if (userId === id && !listening.signal.aborted) show(EMPTY_VIEW);
+  });
   addEventListener("online", refresh, { signal: listening.signal });
   try {
     await reload();
