@@ -12,6 +12,7 @@ import { Dock } from "../../../ui/Dock";
 import { Loading } from "../../../ui/Loading";
 import { ScreenHeader } from "../../../ui/ScreenHeader";
 import { SectionBackground } from "../../../ui/SectionBackground";
+import { MOCK_NAMES } from "../paper";
 import { TimeUp } from "../TimeUp";
 import { partName, SECTIONS } from "./partNames";
 import styles from "./report.module.css";
@@ -198,7 +199,7 @@ export function Report({
         onBack={onDone}
         label={
           found
-            ? `${byId(found.level).label} · ${found.length === "mini" ? "Mini mock" : "Full mock"}`
+            ? `${byId(found.level).label} · ${MOCK_NAMES[found.length === "mini" ? "mini" : "full"]}`
             : "HSK mock"
         }
         labelLang="en"
