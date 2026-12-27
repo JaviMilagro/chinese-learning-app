@@ -2,6 +2,7 @@
 // with what is asked, the recording, and what can be done next.
 
 import { useEffect, useRef, type ReactNode } from "react";
+import { capitalize } from "../../lib/format";
 import { byId } from "../../lib/levels";
 import { sectionVariables } from "../../lib/theme";
 import { Button } from "../../ui/Button";
@@ -15,7 +16,7 @@ import type { Heard, useRecording } from "./useRecording";
 const CHINESE = ["听后重复", "看图说话", "回答问题"];
 const NUMBERS = ["第一部分", "第二部分", "第三部分"];
 
-export function AnswerCard({
+export function SpeakingCard({
   level,
   part,
   noun,
@@ -60,7 +61,7 @@ export function AnswerCard({
 }) {
   const { state } = recording;
   const { label, exam } = byId(level);
-  const position = `${noun.charAt(0).toUpperCase()}${noun.slice(1)} ${String(index + 1)} of ${String(count)}`;
+  const position = `${capitalize(noun)} ${String(index + 1)} of ${String(count)}`;
 
   // The focus follows what is on screen (docs/contracts/app.md, Screens): the
   // button that goes on, or the status when the pressed button has gone. A
@@ -70,8 +71,12 @@ export function AnswerCard({
   useEffect(() => {
     if (state.phase === "recording" || state.phase === "done")
       actions.current?.querySelector("button")?.focus();
-    else if (document.activeElement === document.body) status.current?.focus();
-  }, [state.phase, listening, index]);
+  }, [state.phase]);
+  // After every change: a new item, or a picture asked for again, takes a
+  // pressed button away too.
+  useEffect(() => {
+    if (document.activeElement === document.body) status.current?.focus();
+  });
 
   const listen = listening ? "Listen" : "";
   const said = {

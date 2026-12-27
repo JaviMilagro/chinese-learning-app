@@ -1,6 +1,6 @@
 // Part 1 of HSK Speaking, listen and repeat (docs/test-me-speaking.md §3.1).
 
-import { act, fireEvent, render, screen } from "@testing-library/react";
+import { render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import { ApiError } from "../../data/api";
 import { button, fakeMedia, tap } from "../../lib/test-media";
@@ -10,6 +10,7 @@ import {
   wait,
   startFakes,
   stopFakes,
+  secondTap,
   type FakeMicrophone,
 } from "./fake-microphone";
 import { Part1, REPEAT_SECONDS } from "./Part1";
@@ -65,14 +66,6 @@ const say = async (seconds = 1) => {
   await wait(seconds);
   await tap("Done");
 };
-// The second tap of a double tap, on the button that came under the first.
-const secondTap = async (name: string) => {
-  await act(async () => {
-    fireEvent.click(button(name), { detail: 2 });
-    await Promise.resolve();
-  });
-};
-
 test("each sentence is heard once, said again, and sent as text", async () => {
   const send = answers("你好");
   const { done } = open(send);
@@ -276,6 +269,9 @@ test("a sentence that cannot be played holds no microphone", async () => {
   await wait(0);
   await tap("Skip this sentence");
   expect(at(2)).toBe(true);
+  // The next one carries no old message, and the focus is on its number.
+  expect(says("could not be played")).toBe(false);
+  expect(document.activeElement?.textContent).toBe("Sentence 2 of 2");
 });
 
 test("a sound the browser will not start holds no microphone", async () => {
@@ -316,6 +312,21 @@ test.each([
     expect(status()).toBe("Recording");
   },
 );
+
+// A browser renders between the player's listener and any other: the screen
+// must not need one of its own.
+test("a sentence stopped by leaving says so before any other hears it", async () => {
+  open();
+  await tap("Play sentence");
+  media.reach(2);
+  Object.defineProperty(document, "visibilityState", {
+    configurable: true,
+    get: () => "hidden",
+  });
+  media.interrupt();
+  await wait(0);
+  expect(alerted()).toBe("You left while the sentence was playing.");
+});
 
 test("a permission given after the app was left records nothing", async () => {
   mic.waits = true;
