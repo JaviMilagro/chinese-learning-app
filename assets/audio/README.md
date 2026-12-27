@@ -469,7 +469,7 @@ The listening section of the HSK 1 mock papers: 56 recordings from the three scr
 
 The listening section of the HSK 2 mock papers: 79 recordings, 1,213 characters, in `exams/`, named, voiced and made as the HSK 1 ones above (`scripts/audio_record.py`). The four part instructions are shared with HSK 1. No clip has another voice than planned. The texts of these papers are not reviewed yet, so a few clips may change.
 
-**Credits.** The plan's used characters went from 17,447 (02:27 UTC) to 18,651 (02:49 UTC): 1,204 for these 79, every take included. That makes 2,079 of the 60,000 allowed for all recordings.
+**Credits.** The plan's used characters went from 17,447 (02:27 UTC) to 18,651 (02:49 UTC): 1,204 for these 79, every take included. With the third round of HSK 1 above, that makes 2,213 of the 60,000 allowed for all recordings.
 
 **Listen to these first.** Both models hear every clip as its text, homophones aside (500 for 五百, 他 for 她), except the first two below. In a few two-voice clips one model writes only one of the speakers when it hears the whole clip; each line was checked on its own. Tones were looked at in the pitch only; no person has listened.
 
