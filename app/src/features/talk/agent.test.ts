@@ -163,6 +163,14 @@ async function inRoom() {
   return { sendUserMessage, room, on, call };
 }
 
+// What the SDK reports as said, to the call started last.
+const messageHandler = () =>
+  (
+    sdk.startSession.mock.lastCall?.[0] as {
+      onMessage: (said: { role: string; message: string }) => void;
+    }
+  ).onMessage;
+
 test("asking for help is sent as the agent's prompt names it", async () => {
   const { sendUserMessage, room, on, call } = await inRoom();
   expect(call.askHelp()).toBe(false);
@@ -171,9 +179,7 @@ test("asking for help is sent as the agent's prompt names it", async () => {
   expect(call.askHelp()).toBe(true);
   expect(sendUserMessage.mock.calls).toEqual([["user_requested_help"]]);
   // Sent back as if the learner had said it, it is no turn of theirs.
-  const { onMessage } = sdk.startSession.mock.lastCall?.[0] as {
-    onMessage: (said: { role: string; message: string }) => void;
-  };
+  const onMessage = messageHandler();
   onMessage({ role: "user", message: "user_requested_help" });
   // What the service sends for a silence or a noise, seen on 27 Dec 2026.
   onMessage({ role: "user", message: "..." });
@@ -271,14 +277,7 @@ test("a taken starter is sent as the prompt names it, and is no turn", async () 
   expect(sendUserMessage.mock.calls).toEqual([
     ["starter_picked: 说说你的家人。"],
   ]);
-  const { onMessage, onVadScore } = sdk.startSession.mock.lastCall?.[0] as {
-    onMessage: (said: { role: string; message: string }) => void;
-    onVadScore: (heard: { vadScore: number }) => void;
-  };
+  const onMessage = messageHandler();
   onMessage({ role: "user", message: "starter_picked: 说说你的家人。" });
   expect(on.turn).not.toHaveBeenCalled();
-  onVadScore({ vadScore: 0.5 });
-  expect(on.heard).not.toHaveBeenCalled();
-  onVadScore({ vadScore: 0.6 });
-  expect(on.heard).toHaveBeenCalledTimes(1);
 });

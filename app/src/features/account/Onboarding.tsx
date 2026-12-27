@@ -149,11 +149,12 @@ function NameStep({ saved, level }: { saved: string; level: number }) {
         <h1 ref={heading} tabIndex={-1} className={styles.title}>
           What should we call you?
         </h1>
-        <p className={styles.lead}>
-          {fromGoogle
-            ? "We pre-filled this from your Google account. Edit it if you prefer a nickname."
-            : "We use this only to greet you."}
-        </p>
+        {fromGoogle && (
+          <p className={styles.lead}>
+            We pre-filled this from your Google account. Edit it if you prefer a
+            nickname.
+          </p>
+        )}
       </div>
       <form className={styles.fill} onSubmit={(event) => void save(event)}>
         <div className={styles.card}>
@@ -190,6 +191,11 @@ function NameStep({ saved, level }: { saved: string; level: number }) {
             )}
           </div>
           {refused && <NameError id={wrong} className={styles.error} />}
+          {/* docs/account.md §9, decision 8: the approved words. */}
+          <p className={styles.lead}>
+            We use this to greet you. In Talk To Me, your tutor uses it too, so
+            it goes to our voice service.
+          </p>
         </div>
         {/* Under the card, so that what is said moves nothing above it. */}
         <Status sending={sending} />
