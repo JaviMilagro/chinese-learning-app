@@ -15,7 +15,7 @@ authenticated may run content_max_level()
 authenticated may run put_reviews(p_items jsonb)
 authenticated may run save_items(p_kind text, p_source text, p_items jsonb)
 authenticated may run set_level(p_level smallint)
-constraint on ai_usage "ai_usage_feature_check" | CHECK ((feature = ANY (ARRAY['talk_seconds'::text, 'talk_starts'::text, 'writing_check'::text, 'mock_marking'::text, 'speaking_feedback'::text, 'tts_characters'::text])))
+constraint on ai_usage "ai_usage_feature_check" | CHECK ((feature = ANY (ARRAY['talk_seconds'::text, 'talk_starts'::text, 'writing_check'::text, 'mock_marking'::text, 'speaking_feedback'::text, 'speaking_transcripts'::text, 'tts_characters'::text])))
 constraint on ai_usage "ai_usage_pkey" | PRIMARY KEY (user_id, feature, used_on)
 constraint on ai_usage "ai_usage_units_check" | CHECK ((units >= 0))
 constraint on ai_usage "ai_usage_user_id_fkey" | FOREIGN KEY (user_id) REFERENCES auth.users(id) ON DELETE CASCADE
