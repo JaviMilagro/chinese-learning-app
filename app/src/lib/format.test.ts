@@ -9,10 +9,13 @@ import {
   laterFrom,
   lockHint,
   optionLetter,
+  passKept,
   passRule,
   scoreOutOf,
   unlockRule,
   times,
+  SECTIONS,
+  verdictOf,
 } from "./format";
 import { byId } from "./levels";
 
@@ -137,4 +140,30 @@ test("the letters of the options", () => {
 test("the levels without lessons are one line from the first of them", () => {
   expect(laterFrom(4)).toBe("HSK 4 and above · Coming later");
   expect(laterFrom(5)).toBe("HSK 5 and above · Coming later");
+});
+
+// The server's word on passing stands; the line only counts what is missing.
+test.each([
+  [2, 200, true, "Passed"],
+  [2, 150, true, "Passed"],
+  [2, 179, false, "1 pt to pass"],
+  [2, 200, false, "Not passed"],
+  [1, 108, false, "12 pts to pass"],
+  [5, 190, true, "Benchmark met"],
+])("HSK %i, %i, passed %s reads %s", (level, total, passed, words) => {
+  expect(verdictOf(byId(level).exam, total, passed)).toBe(words);
+});
+
+test("a kept pass names the level that waits", () => {
+  expect(passKept("HSK 4")).toBe(
+    "Your pass is kept. HSK 4 opens when its lessons arrive.",
+  );
+});
+
+test("the three sections have their names", () => {
+  expect(SECTIONS).toEqual({ L: "Listening", R: "Reading", W: "Writing" });
+});
+
+test("a level that is band only has no verdict but the band's words", () => {
+  expect(verdictOf(byId(7).exam, 250, true)).toBe("Band estimate");
 });

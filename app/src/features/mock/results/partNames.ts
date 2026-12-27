@@ -2,6 +2,8 @@
 // (docs/test-me.md §2.1, §3.2). Writing has no parts here: it is shown as one
 // score, since the server counts only the parts marked without the AI.
 
+import { SECTIONS } from "../../../lib/format";
+
 const NAMES: Record<number, Record<string, string>> = {
   1: {
     L1: "Listening · pictures",
@@ -30,12 +32,6 @@ const NAMES: Record<number, Record<string, string>> = {
     R2: "Reading · word bank",
     R3: "Reading · ★ questions",
   },
-};
-
-export const SECTIONS: Record<string, string> = {
-  L: "Listening",
-  R: "Reading",
-  W: "Writing",
 };
 
 // HSK 4 and above have no paper yet, so a part of theirs is named by its
