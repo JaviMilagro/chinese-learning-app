@@ -298,6 +298,28 @@ const orbPicture = (page: Page) =>
 // Longer than several of the orb's frames.
 const later = (page: Page) => page.waitForTimeout(300);
 
+// Hit testing passes through the orb, so it is made to answer while asked.
+const nameOnTop = async (page: Page) => {
+  const style = await page.addStyleTag({
+    content: "nav * { pointer-events: auto !important; }",
+  });
+  const onTop = await page
+    .getByText("Talk To Me", { exact: true })
+    .evaluate((name) => {
+      const box = name.getBoundingClientRect();
+      return name.contains(
+        document.elementFromPoint(
+          box.x + box.width / 2,
+          box.y + box.height / 2,
+        ),
+      );
+    });
+  await style.evaluate((node) => {
+    node.parentNode?.removeChild(node);
+  });
+  return onTop;
+};
+
 test("Talk To Me open: the orb and its name lead to the start screen", async ({
   page,
 }) => {
@@ -308,6 +330,7 @@ test("Talk To Me open: the orb and its name lead to the start screen", async ({
   const first = await orbPicture(page);
   await later(page);
   expect(await orbPicture(page)).not.toBe(first);
+  expect(await nameOnTop(page)).toBe(true);
   expect(await faults(page)).toEqual([]);
   await page.screenshot({ path: "test-results/home-talk-open.png" });
   await tile.click();
@@ -330,6 +353,7 @@ test("Talk To Me closed: coming soon, no link, and a still orb on request", asyn
   const first = await orbPicture(page);
   await later(page);
   expect(await orbPicture(page)).toBe(first);
+  expect(await nameOnTop(page)).toBe(true);
   expect(await faults(page)).toEqual([]);
   await page.screenshot({ path: "test-results/home-talk-closed.png" });
 });

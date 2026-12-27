@@ -118,12 +118,20 @@ a.tile:hover {
 }
 
 .centre {
+  --ring: 12px;
+
   position: absolute;
   top: 50%;
   left: 50%;
   width: var(--orb);
   aspect-ratio: 1;
   transform: translate(-50%, -50%);
+}
+
+/* What the orb's picture is placed against. */
+.round {
+  position: relative;
+  height: 100%;
 }
 
 .orb {
@@ -135,7 +143,7 @@ a.tile:hover {
   width: 100%;
   height: 100%;
   position: relative;
-  border: 12px solid var(--page);
+  border: var(--ring) solid var(--page);
   border-radius: 50%;
   background: var(--card);
   box-shadow: var(--shadow-float);
@@ -144,25 +152,30 @@ a.tile:hover {
   text-decoration: none;
 }
 
+/* Inside the door's ring, over its fill, and no hindrance to a press. */
 .sphere {
   position: absolute;
-  inset: 0;
+  inset: var(--ring);
   pointer-events: none;
 }
 
-.closed .sphere {
+.closed + .sphere {
   opacity: 0.65;
 }
 
-/* Over the orb, on a veil so that its lines do not cross the words. */
+/* Over the orb, on a veil so that its lines do not cross the words. The veil
+   fades out inside its box, so large words do not take it past the round. */
 .orb > .words {
   position: relative;
   z-index: 1;
   align-items: center;
   gap: 2px;
-  padding: 4px 12px;
-  border-radius: var(--radius-control);
-  background: color-mix(in srgb, var(--card) 72%, transparent);
+  padding: 12px 24px;
+  background: radial-gradient(
+    closest-side,
+    color-mix(in srgb, var(--card) 80%, transparent) 70%,
+    transparent
+  );
 }
 
 .talk {

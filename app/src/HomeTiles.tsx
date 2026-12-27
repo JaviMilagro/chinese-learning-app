@@ -197,18 +197,19 @@ export function HomeTiles({ built }: { built: Built }) {
             />
           </li>
         ))}
-        {/* The voice orb, behind the name. */}
+        {/* The voice orb, behind the name. It stays outside the door, which
+            changes element as it opens: the orb is not made anew. */}
         <li className={styles.centre}>
-          <Door
-            to={built.talk}
-            className={styles.orb}
-            words={<span className={styles.talk}>Talk To Me</span>}
-            art={
-              <span className={styles.sphere}>
-                <NeuralOrb size={212} mode="idle" />
-              </span>
-            }
-          />
+          <div className={styles.round}>
+            <Door
+              to={built.talk}
+              className={styles.orb}
+              words={<span className={styles.talk}>Talk To Me</span>}
+            />
+            <span className={styles.sphere}>
+              <NeuralOrb size={212} mode="idle" />
+            </span>
+          </div>
         </li>
       </ul>
     </nav>

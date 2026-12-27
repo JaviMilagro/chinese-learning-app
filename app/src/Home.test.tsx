@@ -235,8 +235,7 @@ test("Home greets the learner and shows the sections", async () => {
   ).toEqual(["/profile", "/writing", "/vocabulary", "/listening", "/test"]);
 });
 
-test("Talk To Me is a door where the server has it open", async () => {
-  localStorage.setItem("open-sections", '["talk"]');
+const talkIsADoor = async () => {
   await home();
   await shown();
   expect(screen.getByRole("link", { name: "Talk To Me" })).toHaveAttribute(
@@ -244,6 +243,23 @@ test("Talk To Me is a door where the server has it open", async () => {
     "/talk",
   );
   expect(screen.queryByText("Coming soon")).toBeNull();
+};
+
+test("Talk To Me is a door where the server has it open", async () => {
+  localStorage.setItem("open-sections", '["talk"]');
+  await talkIsADoor();
+});
+
+test("Talk To Me is a plain door while the server has not answered", async () => {
+  // A server of its own: no earlier test has asked it.
+  vi.stubEnv("VITE_API_URL", "https://quiet.test");
+  const real = fetch;
+  vi.spyOn(globalThis, "fetch").mockImplementation((input, init) =>
+    input === "https://quiet.test/health"
+      ? new Promise<Response>(() => undefined)
+      : real(input, init),
+  );
+  await talkIsADoor();
 });
 
 test("the Vocabulary tile opens the section", async () => {
