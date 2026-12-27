@@ -78,6 +78,29 @@ for (const [width, height] of [
     await expect(page).toHaveURL(/\/test\?tab=mock$/);
   });
 
+// The mock the device holds, as text.
+const keptMock = (page: Page) =>
+  page.evaluate(async () => {
+    const done = <T>(request: IDBRequest<T>) =>
+      new Promise<T>((resolve, reject) => {
+        request.onsuccess = () => {
+          resolve(request.result);
+        };
+        request.onerror = () => {
+          reject(new Error("not read"));
+        };
+      });
+    for (const { name = "" } of await indexedDB.databases()) {
+      if (!name.startsWith("learner:")) continue;
+      const database = await done(indexedDB.open(name));
+      const profile = database.transaction("profile").objectStore("profile");
+      const kept = await done(profile.get("exam") as IDBRequest<string>);
+      database.close();
+      return kept;
+    }
+    return "";
+  });
+
 test("only the tab that opened the mock last has it", async ({
   page,
   context,
@@ -98,7 +121,8 @@ test("only the tab that opened the mock last has it", async ({
   await expect(moved(page)).toBeVisible();
   await button(second, "Picture C").click();
 
-  // Taken back, with what the other tab answered.
+  // Taken back once the other tab's answer is stored, as a person would.
+  await expect.poll(() => keptMock(page)).toContain('/L1/1":"C"');
   await button(page, "Continue here").click();
   await expect(button(page, "Picture C")).toHaveAttribute(
     "aria-pressed",
