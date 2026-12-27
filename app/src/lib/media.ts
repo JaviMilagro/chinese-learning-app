@@ -2,7 +2,7 @@
 // as a mock's are (docs/contracts/content.md, Serving). The service worker keeps
 // each from its first use (docs/contracts/app.md, Offline start).
 
-import { AT_ONCE, audioUrl, fetchWhole } from "./audio";
+import { AT_ONCE, audioUrl, fetchWhole, prefetchFiles } from "./audio";
 import { CLIP_TYPE, IMAGE_TYPE } from "./config";
 
 // The worker writes a file just after it has passed it on.
@@ -28,6 +28,10 @@ const wait = (ms: number) => new Promise<void>((done) => setTimeout(done, ms));
 
 // The address of a picture, from its path in the content files.
 export const imageUrl = (path: string) => `/images/${path}`;
+
+// A session's pictures, fetched ahead as `prefetchClips` does its clips.
+export const prefetchImages = (paths: readonly (string | null | undefined)[]) =>
+  prefetchFiles(paths.flatMap((path) => (path ? [imageUrl(path)] : [])));
 
 const kept = async (url: string) =>
   (await caches.match(url, { ignoreVary: true })) !== undefined;

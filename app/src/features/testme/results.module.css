@@ -164,3 +164,11 @@ ul.skills {
   font-size: 11.5px;
   color: var(--secondary-text);
 }
+
+.picture {
+  display: inline-block;
+  width: 72px;
+  max-width: 100%;
+  border-radius: var(--radius-small);
+  vertical-align: middle;
+}

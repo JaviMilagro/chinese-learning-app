@@ -27,12 +27,17 @@ const held = vi.hoisted((): Held => ({
   waiting: undefined,
   handedIn: null,
 }));
-const save = vi.hoisted(() => vi.fn(() => Promise.resolve()));
+// `stuck`: a copy that cannot be removed. It is no spy, which would see to the
+// rejection itself and hide one the tab left unhandled.
+const { save, stuck } = vi.hoisted(() => ({
+  save: vi.fn(() => Promise.resolve()),
+  stuck: { on: false, save: () => Promise.reject(new Error("no room")) },
+}));
 vi.mock("../../data/functions", () => {
   const atLevel = (value: unknown, level: number) =>
     (value as { level: number } | null | undefined)?.level === level;
   return {
-    useExamSession: () => [held.kept, save],
+    useExamSession: () => [held.kept, stuck.on ? stuck.save : save],
     useMockResult: () => held.handedIn,
     useLatestResult: (mode: string, level: number) =>
       mode === "mock" && atLevel(held.last, level)
@@ -73,6 +78,7 @@ beforeEach(() => {
   held.waiting = undefined;
   held.handedIn = null;
   save.mockClear();
+  stuck.on = false;
   history.replaceState(null, "", "/test?tab=mock");
 });
 
@@ -159,7 +165,10 @@ test.each([
   expect(screen.queryByRole("button", { name: /^Start/ })).toBeNull();
   expect(screen.queryByText("Coming later")).toBeNull();
   expect(save).not.toHaveBeenCalled();
-  fireEvent.click(button("Continue your mock"));
+  // Not the second tap of a double tap.
+  fireEvent.click(button("Continue your mock"), { detail: 2 });
+  expect(at()).toBe("/test?tab=mock");
+  fireEvent.click(button("Continue your mock"), { detail: 1 });
   expect(at()).toBe("/test/mock/mini");
 });
 
@@ -180,6 +189,14 @@ test.each([
   await open();
   expect(screen.getByRole("status").textContent).toBe(GONE);
   expect(save).toHaveBeenCalledWith(null);
+  expect(button("Start HSK 2 full mock")).not.toBeNull();
+});
+
+test("an old copy that cannot be removed is looked past", async () => {
+  held.kept = kept("hsk2-mini-1");
+  held.handedIn = "waiting";
+  stuck.on = true;
+  await open();
   expect(button("Start HSK 2 full mock")).not.toBeNull();
 });
 

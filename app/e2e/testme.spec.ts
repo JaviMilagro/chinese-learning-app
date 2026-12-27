@@ -444,3 +444,36 @@ test("only a muted tab of the hub is grey, at any level", async ({
   await expect.poll(() => colour("HSK Speaking")).toBe(chosen);
   expect(await colour("HSK Mock")).toBe(chosen);
 });
+
+test("a miss of a mock is retested from its paper", async ({
+  context,
+  page,
+}) => {
+  await page.setViewportSize({ width: 320, height: 640 });
+  await signedIn(context);
+  const kept = await database(context);
+  kept.retests.push({
+    item_id: "hsk2-full-1/L1/1",
+    level: 2,
+    added_at: "2026-12-01T00:00:00Z",
+  });
+  await page.goto("/test");
+  await expect(page.getByText("1 missed HSK 2 question")).toBeVisible();
+  await page.getByRole("link", { name: /Retest missed/ }).click();
+  await expect(page.getByText("Listen, then pick the picture")).toBeVisible();
+  await expect(button(page, "Listen: the recording")).toBeVisible();
+  await allFits(page);
+  await doubleText(page);
+  await allFits(page);
+  await page.screenshot({
+    path: "test-results/retest-picture.png",
+    fullPage: true,
+  });
+  // The paper's right answer is A.
+  await page
+    .getByRole("group", { name: "Answer choices" })
+    .getByRole("button", { name: /^A / })
+    .click();
+  await expect(page.getByText("Correct", { exact: true }).last()).toBeVisible();
+  await expect.poll(() => kept.cleared).toEqual(["hsk2-full-1/L1/1"]);
+});
