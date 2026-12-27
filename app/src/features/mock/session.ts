@@ -298,6 +298,6 @@ export function restore(
   const bad = Object.entries(answers ?? {}).some(
     ([id, value]) => !ids.has(id) || typeof value !== "string",
   );
-  if (bad || !picked.every((id) => ids.has(id))) return null;
+  if (bad || !picked.every((id: string) => ids.has(id))) return null;
   return { paper, session: session as Session };
 }
