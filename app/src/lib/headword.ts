@@ -5,8 +5,8 @@ import type { TestItem } from "./content-types";
 
 // A word card's id is "word|pinyin", with "@N" for a later sense.
 const cardOf = (id: string) => {
-  const [word = "", pinyin = ""] = id.split("@")[0]?.split("|") ?? [];
-  return { word, pinyin };
+  const parts = id.replace(/@.*/, "").split("|");
+  return { word: String(parts[0]), pinyin: parts[1] ?? "" };
 };
 
 // The Chinese and the pinyin that name a question.

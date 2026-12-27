@@ -76,3 +76,15 @@ test("an explanation does not say the word and its pinyin again", () => {
   expect(underHeadword("An airport.", "机场", "jīchǎng")).toBe("An airport.");
   expect(underHeadword(null, "机场", "jīchǎng")).toBeNull();
 });
+
+test("what the content does not say is left empty", () => {
+  expect(headwordOf(item("vocabulary", { vocabWordId: "站" }))).toEqual({
+    word: "站",
+    pinyin: "",
+  });
+  expect(headwordOf(item("vocabulary", { vocabWordId: "@2" }))).toEqual({
+    word: "",
+    pinyin: "",
+  });
+  expect(headwordOf(item("retest", {}))).toEqual({ word: "", pinyin: "" });
+});
