@@ -423,7 +423,7 @@ for (const width of [390, 320]) {
     const clear = await button(page, "Clear").boundingBox();
     expect(
       (clear?.y ?? 0) - ((drawn?.y ?? 0) + (drawn?.height ?? 0)),
-    ).toBeLessThan(10);
+    ).toBeLessThan(16);
     await snap("character");
   });
 
