@@ -151,19 +151,22 @@ function Missed({
         </p>
       )}
       {missed.length > 0 && (
-        <Button
-          variant="secondary"
-          // Not `disabled`, which would drop the focus.
-          unavailable={left.length === 0}
-          onClick={(clicks) => {
-            if (clicks < 2 && left.length > 0) void send(left);
-          }}
-        >
-          {/* "All" only when every miss is here to be saved. */}
-          {left.length > 0
-            ? `Save ${every}missed items`
-            : `${unavailable > 0 ? "Missed" : "All missed"} items saved ✓`}
-        </Button>
+        // Of the Dock's list too, as "By skill".
+        <div className={styles.list}>
+          <Button
+            variant="secondary"
+            // Not `disabled`, which would drop the focus.
+            unavailable={left.length === 0}
+            onClick={(clicks) => {
+              if (clicks < 2 && left.length > 0) void send(left);
+            }}
+          >
+            {/* "All" only when every miss is here to be saved. */}
+            {left.length > 0
+              ? `Save ${every}missed items`
+              : `${unavailable > 0 ? "Missed" : "All missed"} items saved ✓`}
+          </Button>
+        </div>
       )}
     </>
   );
