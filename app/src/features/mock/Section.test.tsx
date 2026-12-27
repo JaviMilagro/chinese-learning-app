@@ -121,12 +121,25 @@ test("the pause counts down and goes on by itself, or is skipped", async () => {
     until: Date.now() + 5 * MIN,
   });
   expect(title()).toBe("Reading is next");
+  const minutes = paper.sections.find(({ id }) => id === "reading")?.minutes;
   expect(
-    screen.getByText("Reading starts when the time is up."),
+    screen.getByText(
+      `Reading has ${String(minutes)} minutes. Its clock starts when the pause ends or you skip the wait.`,
+    ),
   ).not.toBeNull();
   expect(screen.getByRole("timer").textContent).toBe("5:00");
   await wait(5 * MIN);
   expect(held.current?.stage.at).toBe("work");
+});
+
+test("a section that waits for a tap says its minutes and when its clock starts", () => {
+  open({ at: "break", next: "reading", until: null });
+  const minutes = paper.sections.find(({ id }) => id === "reading")?.minutes;
+  expect(
+    screen.getByText(
+      `Reading has ${String(minutes)} minutes. The clock starts when you tap.`,
+    ),
+  ).not.toBeNull();
 });
 
 test.each([

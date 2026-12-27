@@ -134,7 +134,9 @@ test("it waits for every file, and reads out the start and the end", async () =>
     finish();
     await Promise.resolve();
   });
-  expect(said()).toBe("Ready. Turn your sound on.");
+  expect(said()).toBe(
+    "Ready. You can take it without a connection. Turn your sound on.",
+  );
   // Not the second tap of what led here.
   await click("Begin Listening", 2);
   expect(begun).not.toHaveBeenCalled();
@@ -151,7 +153,9 @@ test("a file that did not come is asked for again", async () => {
   );
   expect(screen.queryByRole("button", { name: /Begin/ })).toBeNull();
   await click("Try again");
-  expect(said()).toBe("Ready. Turn your sound on.");
+  expect(said()).toBe(
+    "Ready. You can take it without a connection. Turn your sound on.",
+  );
 });
 
 test("where nothing is saved yet, the whole download can be tried again", async () => {
@@ -161,7 +165,9 @@ test("where nothing is saved yet, the whole download can be tried again", async 
   expect(said()).toContain("not saved on this device yet. Stay connected");
   await click("Try again");
   expect(download).toHaveBeenCalledTimes(2);
-  expect(said()).toBe("Ready. Turn your sound on.");
+  expect(said()).toBe(
+    "Ready. You can take it without a connection. Turn your sound on.",
+  );
 });
 
 // What the browser says of its service worker.

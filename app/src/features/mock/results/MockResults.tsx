@@ -8,9 +8,11 @@ import {
   markMock,
   useMockResult,
   useRefusedMock,
+  useWaitingMockById,
   useWritingSubmissions,
 } from "../../../data/functions";
 import { mockName } from "../../../lib/levels";
+import { paperLength } from "../../../lib/mocks";
 import { useOnline } from "../../../ui/useOnline";
 import { isMarked } from "../review/feedback";
 import { Report, type Marking } from "./Report";
@@ -32,6 +34,7 @@ function mark(id: string) {
 function Result({ id }: { id: string }) {
   const result = useMockResult(id);
   const refused = useRefusedMock(id);
+  const unsent = useWaitingMockById(id);
   const online = useOnline();
   const written = useWritingSubmissions(id)?.some((one) =>
     isMarked(one.feedback),
@@ -93,6 +96,12 @@ function Result({ id }: { id: string }) {
       result={result}
       timeUp={state?.timeUp ?? false}
       refused={refused && mockName(refused.level, refused.length)}
+      unsent={
+        unsent && {
+          level: unsent.level,
+          length: paperLength(unsent.formId),
+        }
+      }
       marking={failed?.attempt === attempt ? failed.why : "running"}
       resetsAt={failed?.resetsAt}
       online={online}
