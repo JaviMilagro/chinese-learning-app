@@ -203,6 +203,28 @@
   margin-inline: auto;
 }
 
+.candidates {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(var(--tap), 1fr));
+  gap: 7px;
+}
+
+.candidate {
+  composes: option from "../../ui/QuizOption.module.css";
+}
+
+.candidates > .candidate {
+  justify-content: center;
+  min-height: var(--tap);
+  padding: 4px;
+  font-family: var(--font-chinese);
+  font-size: 22px;
+}
+
+.typed {
+  composes: textbox from "../../ui/shared.module.css";
+}
+
 .photo {
   display: block;
   max-width: min(260px, 100%);
@@ -221,13 +243,7 @@
 }
 
 .answer {
-  box-sizing: border-box;
-  width: 100%;
-  padding: 10px;
-  border: 1.5px solid var(--line);
-  font-family: var(--font-chinese);
-  font-size: 18px;
-  resize: vertical;
+  composes: textbox from "../../ui/shared.module.css";
 }
 
 .rules {

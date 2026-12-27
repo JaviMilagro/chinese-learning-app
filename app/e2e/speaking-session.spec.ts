@@ -99,6 +99,11 @@ for (const width of [390, 320]) {
     await expect(asked).toBeVisible();
     await fits(page);
     await page.screenshot({ path: info.outputPath("leave.png") });
+    // Back again closes the question, as with any dialog.
+    await page.goBack();
+    await expect(asked).toBeHidden();
+    await expect(step(page)).toHaveText("Part 1: Listen & repeat");
+    await page.goBack();
     await press(page, "Cancel");
     await expect(step(page)).toHaveText("Part 1: Listen & repeat");
     await page.goBack();

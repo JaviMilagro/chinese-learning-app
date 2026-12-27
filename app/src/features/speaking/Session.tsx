@@ -8,13 +8,14 @@ import { byId } from "../../lib/levels";
 import { sectionVariables } from "../../lib/theme";
 import { Button } from "../../ui/Button";
 import { ConfirmDialog } from "../../ui/ConfirmDialog";
+import { Notice } from "../../ui/focus";
 import { ScreenHeader } from "../../ui/ScreenHeader";
 import { useLeave } from "../../ui/useLeave";
 import { Part1 } from "./Part1";
 import { Part2 } from "./Part2";
 import { Part3 } from "./Part3";
 import styles from "./speaking.module.css";
-import { StepsContext } from "./steps";
+import { HeldContext, StepsContext } from "./steps";
 import { once } from "./Trouble";
 import { useAskBeforeLeaving } from "./useAskBeforeLeaving";
 import type { Answer } from "./useAnswers";
@@ -42,7 +43,7 @@ export function Session({
   // 0 before the learner begins.
   const [part, setPart] = useState(0);
   const [answers, setAnswers] = useState<Answer[]>([]);
-  const [ended, setEnded] = useState<{ attempt: Attempt; capped: boolean }>();
+  const [ended, setEnded] = useState<{ capped: boolean }>();
   const leave = useLeave(HUB);
   const leaving = useAskBeforeLeaving(part > 0 && !ended);
   const { label, exam } = byId(set.level);
@@ -56,12 +57,11 @@ export function Session({
       setPart(part + 1);
       return;
     }
-    const attempt = { level: set.level, setId: set.setId, answers: all };
-    setEnded({ attempt, capped });
-    leaving.drop();
+    setEnded({ capped });
   };
 
-  if (ended?.attempt.answers.length) return feedback(ended.attempt);
+  if (ended && answers.length)
+    return feedback({ level: set.level, setId: set.setId, answers });
   if (!part || ended)
     return (
       <main className={styles.page} style={sectionVariables("writing")}>
@@ -72,15 +72,20 @@ export function Session({
         />
         <section className={styles.card}>
           {ended ? (
-            <p className={styles.quiet}>
+            <Notice className={styles.notice}>
               {ended.capped
                 ? "Today's limit for recordings is used up, and no answer was recorded."
                 : "No answer was recorded, so there is nothing to give feedback on."}
-            </p>
+            </Notice>
           ) : (
             <>
               <p className={styles.quiet}>
-                Three parts, about {exam.speaking?.minutes} minutes.
+                Three parts:{" "}
+                {names.join(", ").toLowerCase().replace("&", "and")}.
+              </p>
+              <p className={styles.quiet}>You speak into the microphone.</p>
+              <p className={styles.quiet}>
+                About {exam.speaking?.minutes} minutes.
               </p>
               <p className={styles.quiet}>
                 Reloading the page loses this practice.
@@ -115,19 +120,22 @@ export function Session({
         </ol>
       }
     >
-      {part === 1 ? (
-        <Part1
-          items={set.repeat.map(({ id, audio }) => ({
-            id,
-            audio: audio ?? "",
-          }))}
-          {...rest}
-        />
-      ) : part === 2 ? (
-        <Part2 items={set.pictures} {...rest} />
-      ) : (
-        <Part3 items={set.questions} {...rest} />
-      )}
+      {/* Behind the question nothing starts by itself or is sent. */}
+      <HeldContext value={leaving.asking}>
+        {part === 1 ? (
+          <Part1
+            items={set.repeat.map(({ id, audio }) => ({
+              id,
+              audio: audio ?? "",
+            }))}
+            {...rest}
+          />
+        ) : part === 2 ? (
+          <Part2 items={set.pictures} {...rest} />
+        ) : (
+          <Part3 items={set.questions} {...rest} />
+        )}
+      </HeldContext>
       {leaving.asking && (
         <ConfirmDialog
           title="Leave this practice?"
@@ -135,7 +143,7 @@ export function Session({
           danger
           onCancel={leaving.stay}
           onConfirm={() => {
-            leaving.drop(leave);
+            leaving.leave(leave);
           }}
         >
           <p>Your answers will be lost.</p>

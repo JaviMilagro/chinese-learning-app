@@ -56,6 +56,32 @@
         "title": "ErrorResponse",
         "type": "object"
       },
+      "Health": {
+        "properties": {
+          "ok": {
+            "title": "Ok",
+            "type": "boolean"
+          },
+          "open": {
+            "items": {
+              "enum": [
+                "talk",
+                "speaking",
+                "marking"
+              ],
+              "type": "string"
+            },
+            "title": "Open",
+            "type": "array"
+          }
+        },
+        "required": [
+          "ok",
+          "open"
+        ],
+        "title": "Health",
+        "type": "object"
+      },
       "MockAnswer": {
         "properties": {
           "answer": {
@@ -564,11 +590,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "additionalProperties": {
-                    "type": "string"
-                  },
-                  "title": "Response Health Health Get",
-                  "type": "object"
+                  "$ref": "#/components/schemas/Health"
                 }
               }
             },
@@ -686,6 +708,29 @@
     "/speaking/transcribe": {
       "post": {
         "operationId": "transcribe_speaking_transcribe_post",
+        "requestBody": {
+          "content": {
+            "audio/mp4": {
+              "schema": {
+                "contentMediaType": "application/octet-stream",
+                "type": "string"
+              }
+            },
+            "audio/ogg": {
+              "schema": {
+                "contentMediaType": "application/octet-stream",
+                "type": "string"
+              }
+            },
+            "audio/webm": {
+              "schema": {
+                "contentMediaType": "application/octet-stream",
+                "type": "string"
+              }
+            }
+          },
+          "required": true
+        },
         "responses": {
           "200": {
             "content": {

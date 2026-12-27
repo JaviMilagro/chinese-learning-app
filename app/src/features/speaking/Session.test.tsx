@@ -7,7 +7,13 @@ import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import { ApiError } from "../../data/api";
 import type { SpeakingSet } from "../../lib/content-types";
 import { button, fakeMedia, tap } from "../../lib/test-media";
-import { answers, startFakes, stopFakes, wait } from "./fake-microphone";
+import {
+  answers,
+  secondTap,
+  startFakes,
+  stopFakes,
+  wait,
+} from "./fake-microphone";
 import { standInForDialog } from "../../ui/test-dialog";
 import { Session, type Attempt } from "./Session";
 import type { Send } from "./useRecording";
@@ -76,11 +82,21 @@ const leaveIt = async () => {
   fireEvent.pointerDown(button("Leave"));
   await press("Leave");
 };
-const sentence = async () => {
+const say = async () => {
   await press("Play sentence");
   media.end();
   await wait(1);
   await press("Done");
+};
+// Parts 1 and 2 with nothing answered.
+const skipToPartThree = async () => {
+  await say();
+  await press("Skip this sentence");
+  fireEvent.error(screen.getByRole("img"));
+  await press("Skip this picture");
+};
+const sentence = async () => {
+  await say();
   await press("Finish part 1");
 };
 const picture = async () => {
@@ -100,7 +116,16 @@ const question = async () => {
 test("the three parts follow, and their answers go to the feedback", async () => {
   const feedback = open();
   expect(says("Reloading the page loses this practice.")).toBe(true);
-  expect(says("Three parts, about 15 minutes.")).toBe(true);
+  expect(
+    says(
+      "Three parts: listen and repeat, describe a picture, answer questions.",
+    ),
+  ).toBe(true);
+  expect(says("You speak into the microphone.")).toBe(true);
+  expect(says("About 15 minutes.")).toBe(true);
+  expect(step()).toBeNull();
+  // The second tap of a double tap starts nothing.
+  await secondTap("Start");
   expect(step()).toBeNull();
   await press("Start");
   expect(step()).toBe("Part 1: Listen & repeat");
@@ -126,13 +151,7 @@ test("the three parts follow, and their answers go to the feedback", async () =>
 test("skipped and unsent answers do not stop it; nothing gives no feedback", async () => {
   const feedback = open(answers().mockRejectedValue(new Error("offline")));
   await press("Start");
-  await press("Play sentence");
-  media.end();
-  await wait(1);
-  await press("Done");
-  await press("Skip this sentence");
-  fireEvent.error(screen.getByRole("img"));
-  await press("Skip this picture");
+  await skipToPartThree();
   await press("Start answer");
   await wait(1);
   await press("Done");
@@ -140,6 +159,9 @@ test("skipped and unsent answers do not stop it; nothing gives no feedback", asy
   expect(
     says("No answer was recorded, so there is nothing to give feedback on."),
   ).toBe(true);
+  expect(document.activeElement?.textContent).toContain(
+    "No answer was recorded",
+  );
   expect(feedback).not.toHaveBeenCalled();
   await press("Back to Test Me");
   expect(says("Left")).toBe(true);
@@ -158,48 +180,131 @@ test.each([
     if (before) {
       await sentence();
       send.mockRejectedValue(new ApiError("cap_reached"));
-    } else {
-      await press("Play sentence");
-      media.end();
-      await wait(1);
-      await press("Done");
-      await press("Finish part 1");
-    }
-    if (before) {
       fireEvent.load(screen.getByRole("img"));
       await press("Start recording");
       await wait(1);
       await press("Done");
-      await press("Finish part 2");
-    }
+    } else await say();
+    await press("Finish practice");
     expect(says(then)).toBe(true);
   },
 );
 
-test("Back asks once; staying keeps the practice, leaving loses it", async () => {
+// The practice with the hub behind it, as in the app.
+const fromHub = () => {
+  window.history.replaceState({ idx: 0 }, "", "/test");
+  window.history.pushState({ idx: 1 }, "", "/test/speaking");
+};
+const asked = () => says("Your answers will be lost.");
+const state = () => window.history.state as { idx: number; speaking?: true };
+
+test("Back asks; Back again, as Cancel, closes the question", async () => {
   open();
   await press("Start");
+  expect(state()).toEqual({ idx: 0, speaking: true });
+  const entries = history.length;
   await back();
-  expect(says("Your answers will be lost.")).toBe(true);
+  expect(asked()).toBe(true);
+  await back();
+  expect(asked()).toBe(false);
+  await back();
   await press("Cancel");
+  expect(asked()).toBe(false);
   expect(step()).toBe("Part 1: Listen & repeat");
+  expect(history.length).toBe(entries);
   // It is asked again the next time.
   await back();
   await leaveIt();
   expect(says("Left")).toBe(true);
 });
 
-test("the header's arrow asks too", async () => {
+test("the header's arrow asks too, and Leave leaves", async () => {
+  fromHub();
   open();
   await press("Start");
   await press("Back to Test Me");
-  expect(says("Your answers will be lost.")).toBe(true);
+  expect(asked()).toBe(true);
+  // A press made before the question could be read is not taken.
+  await press("Leave");
+  expect(asked()).toBe(true);
   await leaveIt();
   expect(says("Left")).toBe(true);
+  expect(location.pathname).toBe("/test");
 });
 
 test("before it begins, Back leaves without a question", async () => {
+  fromHub();
   open();
-  await press("Back to Test Me");
+  await back();
   expect(says("Left")).toBe(true);
+});
+
+test("an entry left by a reload or Forward is stepped off", async () => {
+  fromHub();
+  window.history.pushState({ idx: 1, speaking: true }, "");
+  open();
+  await wait(0.05);
+  expect(state()).toEqual({ idx: 1 });
+  await act(async () => {
+    window.history.forward();
+    await vi.advanceTimersByTimeAsync(50);
+  });
+  expect(state()).toEqual({ idx: 1 });
+});
+
+test("once a practice has ended, Back is not held", async () => {
+  fromHub();
+  open();
+  await press("Start");
+  await sentence();
+  await picture();
+  await question();
+  expect(state()).toEqual({ idx: 1 });
+  await back();
+  expect(says("Left")).toBe(true);
+});
+
+test("a sentence that ends behind the question waits for a tap", async () => {
+  open();
+  await press("Start");
+  await press("Play sentence");
+  await press("Back to Test Me");
+  media.end();
+  await wait(2);
+  expect(screen.queryByRole("button", { name: "Done" })).toBeNull();
+  await press("Cancel");
+  await wait(2);
+  expect(screen.queryByRole("button", { name: "Done" })).toBeNull();
+  await press("Start answer");
+  await wait(1);
+  await press("Done");
+  expect(button("Finish part 1")).toBeDefined();
+});
+
+test("a recording that ends behind the question is kept, not sent", async () => {
+  const send = answers();
+  open(send);
+  await press("Start");
+  await press("Play sentence");
+  media.end();
+  await wait(1);
+  await press("Back to Test Me");
+  await wait(10);
+  expect(send).not.toHaveBeenCalled();
+  await press("Cancel");
+  expect(says("Recording ended while you were deciding.")).toBe(true);
+  await press("Send it anyway");
+  expect(send).toHaveBeenCalledOnce();
+});
+
+test("time to prepare that runs out behind the question starts nothing", async () => {
+  open(answers().mockRejectedValue(new Error("offline")));
+  await press("Start");
+  await skipToPartThree();
+  await press("Back to Test Me");
+  await wait(181);
+  await press("Cancel");
+  expect(says("Time to answer.")).toBe(true);
+  expect(button("Start answer")).toBeDefined();
+  expect(screen.queryByRole("button", { name: "Done" })).toBeNull();
 });

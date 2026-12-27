@@ -183,12 +183,12 @@ test("at the day's limit the part ends, with what was answered", async () => {
   await say();
   // Europe/Madrid, as the tests run.
   expect(alerted()).toBe(
-    "Today's limit for recordings is used up. It opens again at 01:00.",
+    "Today's limit for recordings is used up. It opens again at 01:00. The practice ends here.",
   );
   expect(screen.queryByRole("button", { name: /again|Skip/ })).toBeNull();
-  await secondTap("Finish part 1");
+  await secondTap("Finish practice");
   expect(done).not.toHaveBeenCalled();
-  await tap("Finish part 1");
+  await tap("Finish practice");
   expect(done).toHaveBeenCalledExactlyOnceWith(
     [{ itemId: "set/S1/1", text: "你好", uncertain: [] }],
     true,

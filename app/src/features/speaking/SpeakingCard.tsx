@@ -87,7 +87,7 @@ export function SpeakingCard({
   useEffect(() => {
     if (document.activeElement === document.body)
       status.current?.focus({ preventScroll: true });
-  }, [index, state.phase, listening, changes]);
+  }, [index, state.phase, changes]);
 
   const listen = listening ? "Listen" : "";
   const said = {
@@ -161,9 +161,7 @@ export function SpeakingCard({
         )}
         {state.phase === "trouble" && state.trouble === "cap" ? (
           // What was answered is kept for the feedback.
-          <Button
-            onClick={once(onFinish)}
-          >{`Finish part ${String(part)}`}</Button>
+          <Button onClick={once(onFinish)}>Finish practice</Button>
         ) : (
           (state.phase === "trouble" ||
             state.phase === "asking" ||
