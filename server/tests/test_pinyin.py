@@ -80,6 +80,12 @@ def test_a_tutor_s_sentence(said: str, read: str) -> None:
     assert pinyin.of(said) == read
 
 
+@pytest.mark.parametrize("said, read", table("pinyin_de.json"))
+def test_de_how_it_is_done_dei_must_be_done_and_de_got(said: str, read: str) -> None:
+    words = [word for run in pinyin.HAN.findall(said) for word in pinyin._words(run)]
+    assert [given for word, given in words if word == "得"] == [read]
+
+
 def test_the_reviewed_sentences_are_read_with_their_tones() -> None:
     reviewed = sentences()
     results = [differences(expected, pinyin.of(said))[:2] for said, expected in reviewed.items()]
