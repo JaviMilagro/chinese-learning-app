@@ -354,12 +354,13 @@ def test_a_nul_from_the_model_is_not_stored(mark: Any, claude: Claude, address: 
 
 @pytest.fixture
 def faults(app: FastAPI, address: str, result: str) -> list[int]:
-    """The first `faults[0]` writes of feedback answer 500."""
-    left = [0]
+    """The first `faults[0]` writes of feedback answer 500; `faults[1]` counts every write."""
+    left = [0, 0]
     database = data_api(address)
 
     def handle(request: httpx2.Request) -> httpx2.Response:
         written = request.method == "POST" and request.url.path.endswith("writing_submissions")
+        left[1] += written
         if written and left[0]:
             left[0] -= 1
             return httpx2.Response(500)
@@ -369,13 +370,21 @@ def faults(app: FastAPI, address: str, result: str) -> list[int]:
     return left
 
 
-@pytest.mark.parametrize(("failures", "status"), [(2, 200), (3, 500)])
+@pytest.mark.parametrize(("failures", "status", "writes"), [(0, 200, 1), (2, 200, 3), (3, 500, 3)])
 def test_a_paid_marking_is_stored_whole_after_two_faults_or_not_at_all(
-    mark: Any, claude: Claude, faults: list[int], address: str, user: UUID, result: str, failures: int, status: int
+    mark: Any,
+    claude: Claude,
+    faults: list[int],
+    address: str,
+    user: UUID,
+    result: str,
+    failures: int,
+    status: int,
+    writes: int,
 ) -> None:
     faults[0] = failures
     assert mark().status_code == status
-    assert (len(claude.sent), used(address, user), faults[0]) == (1, 1, 0)
+    assert (len(claude.sent), used(address, user), faults) == (1, 1, [0, writes])
     kept = [feedback is not None for feedback in stored(address, result).values()]
     assert kept == [status == 200] * 2
 

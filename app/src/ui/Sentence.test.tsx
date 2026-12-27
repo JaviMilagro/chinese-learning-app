@@ -25,3 +25,28 @@ test("the gap takes its word, or the pinyin printed over it", () => {
 test("without tokens the sentence is cut at its gap", () => {
   expect(line({ tokens: null })).toBe("我gap");
 });
+
+test.each([
+  ["the filled word's", {}, "shū"],
+  ["the printed one, over the filled word's", { gapPinyin: "hǎo" }, "hǎo"],
+])("with pinyin on, the gap shows %s pinyin", (_, more, shown) => {
+  const { container } = render(
+    <Sentence
+      hanzi="我____"
+      tokens={tokens}
+      pinyin
+      filled={{ word: "书", pinyin: "shū" }}
+      {...more}
+    />,
+  );
+  const over = container.querySelectorAll("ruby rt");
+  expect([...over].map((rt) => rt.textContent)).toEqual(["wǒ", shown]);
+  expect(over[1]?.getAttribute("lang")).toBe("zh-Latn");
+});
+
+test("an empty gap says it is one, unseen", () => {
+  const { container } = render(
+    <Sentence hanzi="我____" tokens={tokens} pinyin={false} />,
+  );
+  expect(container.querySelector("p span span")?.className).toContain("unseen");
+});
