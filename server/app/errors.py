@@ -67,9 +67,11 @@ class ApiError(Exception):
 
 
 class ProviderError(ApiError):
-    """The provider did not do the work: no connection, 429 or 5xx. A reservation in progress is given back.
+    """The provider surely did no work: no connection could be made, it answered with an error status, or the answer
+    was not its own. A reservation in progress is given back.
 
-    A refusal or a reply that breaks the schema was paid for, so a service raises something else for it.
+    A refusal, a reply that breaks the schema or cannot be read, and a request whose answer never came may have been
+    paid for, so a service raises something else for them.
     """
 
     def __init__(self) -> None:

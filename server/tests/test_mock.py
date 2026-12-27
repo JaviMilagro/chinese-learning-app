@@ -192,7 +192,7 @@ def test_a_request_cut_off_before_its_sentences_is_finished_by_the_next(send: Se
     assert query(address, kept, one) == [(1,)]
 
 
-def test_marking_is_not_there_yet_so_the_row_stays_waiting(send: Send, app: FastAPI, address: str) -> None:
+def test_without_a_key_the_row_stays_waiting(send: Send, app: FastAPI, address: str) -> None:
     one = str(uuid4())
     send(id=one, sentences=("我很高兴。",))
     client = TestClient(app)
@@ -224,8 +224,6 @@ def test_nobody_marks_anothers_result_or_one_that_is_not_there(send: Send, app: 
         ({"formId": "../exam-formats"}, 422, "invalid"),
         ({"answers": [{"itemId": "hsk3-full-1/L2/1", "answer": "A"}] * 2}, 422, "invalid"),
         ({"answers": [{"itemId": "hsk3-full-1/W2/1", "answer": "a\u0000"}]}, 422, "invalid"),
-        ({"answers": [{"itemId": "x" * 101, "answer": None}]}, 422, "invalid"),
-        ({"answers": [{"itemId": str(n), "answer": None} for n in range(201)]}, 422, "invalid"),
     ],
 )
 def test_a_request_that_is_not_of_an_open_paper_stores_nothing(
@@ -234,6 +232,39 @@ def test_a_request_that_is_not_of_an_open_paper_stores_nothing(
     answer = send(**changed)
     assert (answer.status_code, answer.json()["error"]["code"]) == (status, code)
     assert query(address, "select count(*) from public.test_results where user_id = %s", user) == [(0,)]
+
+
+# A repeat of a stored id is not compared with the paper, so only the limit itself can refuse it.
+@pytest.mark.parametrize(
+    "answers",
+    [[{"itemId": "x" * 101, "answer": None}], [{"itemId": str(n), "answer": None} for n in range(201)]],
+)
+def test_a_request_past_a_limit_is_refused(send: Send, answers: list[dict[str, Any]]) -> None:
+    one = str(uuid4())
+    assert send(id=one).status_code == 200
+    assert send(id=one, answers=answers).status_code == 422
+
+
+# The header's case does not matter: the check is in the type of the field.
+def test_a_nul_is_refused_and_no_row_is_left(send: Send, app: FastAPI, address: str, user: UUID) -> None:
+    body = {
+        "id": str(uuid4()),
+        "level": 3,
+        "length": "full",
+        "delivery": "paper",
+        "formId": "hsk3-full-1",
+        "answers": [{"itemId": "hsk3-full-1/W2/1", "answer": "a\u0000"}],
+    }
+    headers = {"Content-Type": "application/JSON"}
+    answer = TestClient(app).post("/mock/results", content=json.dumps(body), headers=headers)
+    assert answer.status_code == 422
+    assert query(address, "select count(*) from public.test_results where user_id = %s", user) == [(0,)]
+
+
+def test_a_body_nested_too_deep_is_refused(send: Send, app: FastAPI) -> None:
+    headers = {"Content-Type": "application/json"}
+    answer = TestClient(app).post("/mock/results", content="[" * 100_000, headers=headers)
+    assert answer.status_code == 422
 
 
 def test_half_a_surrogate_pair_is_refused(send: Send, app: FastAPI) -> None:

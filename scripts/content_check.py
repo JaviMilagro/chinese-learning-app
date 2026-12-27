@@ -66,7 +66,6 @@ TRUE_SPLITS = {
     "好多了": "好 and 多了, much better: not 好多",
     "唱歌唱": "唱歌 and the verb again before 得: not 歌唱",
     "有时间": "有 and 时间: not 有时",
-    "别看": "别 and 看, stop looking: not 别看",
     "走就是": "就 and 是 after 往前走: not 就是",
 }
 # a Chinese character the level rules would not see: they read HAN alone
@@ -124,10 +123,14 @@ def word_lists() -> Lists:
     }
 
 
-def exact_file(root: Path, relative: str) -> bool:
-    """is_file() that also compares the case of every part, on every system."""
+def exact_file(root: Path, relative: str, listed: dict[Path, set[str]]) -> bool:
+    """is_file() that also compares the case of every part, on every system. `listed` keeps the
+    names of each folder: listing the recordings again for every path is most of a run."""
     for part in relative.split("/"):
-        if not root.is_dir() or part not in os.listdir(root):
+        names = listed.get(root)
+        if names is None:
+            names = listed[root] = set(os.listdir(root)) if root.is_dir() else set()
+        if part not in names:
             return False
         root = root / part
     return root.is_file()
@@ -267,6 +270,7 @@ class Checker:
         self.readers |= {name: ["yun"] for name in self.recorded if name.startswith("r11/")}
         self.grammar = {g["id"]: g["level"] for g in read(HSK / "grammar.json")}
         self.chars = {c["char"]: c for c in V.CHARACTERS}
+        self.listed: dict[Path, set[str]] = {}  # for exact_file
 
     def need(self, ok: bool, message: str) -> None:
         if not ok and f"{self.where}: {message}" not in self.errors:
@@ -367,7 +371,7 @@ class Checker:
     def paths(self, doc: Any) -> None:
         for value in strings(doc):
             if value.endswith(".mp4"):
-                found = exact_file(self.assets / "audio", value)
+                found = exact_file(self.assets / "audio", value, self.listed)
                 self.need(found, f"missing file assets/audio/{value}")
             elif value.endswith(".webp"):
                 self.image(value)
@@ -379,7 +383,7 @@ class Checker:
         if self.draft:  # a draft keeps its new pictures beside it until it is complete
             folders.insert(0, self.drafts / "images")
             self.pictured.add(name)
-        folder = next((f for f in folders if exact_file(f, name)), None)
+        folder = next((f for f in folders if exact_file(f, name, self.listed)), None)
         if folder is None:
             self.need(self.draft, f"missing file assets/images/{name}")
         elif name.startswith("exams/"):
@@ -547,13 +551,13 @@ class Checker:
     def picture(self, name: str) -> None:
         """A writing picture: WebP, 1024 x 768 and light. paths() reports a missing file."""
         self.need(name.startswith("writing/"), f"{name}: a writing picture is under writing/")
-        if exact_file(self.assets / "images", name):
+        if exact_file(self.assets / "images", name, self.listed):
             self.picture_file(self.assets / "images" / name, name)
 
     # docs/listening.md §4.2
     def length(self, audio: str) -> float | None:
         """The length of a recording; None when the file is missing, which paths() reports."""
-        if not exact_file(self.assets / "audio", audio):
+        if not exact_file(self.assets / "audio", audio, self.listed):
             return None
         found = seconds(self.assets / "audio" / audio)
         self.need(found is not None, f"cannot read the length of assets/audio/{audio}")
