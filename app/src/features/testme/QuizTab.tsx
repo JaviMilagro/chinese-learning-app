@@ -52,7 +52,7 @@ function Setup({
     (item) => canAsk(item) && item.skill && skills.includes(item.skill),
   ).length;
   const length = Math.min(size, pool);
-  const on =
+  const named =
     skills.length === offered.length
       ? `All ${String(offered.length)}`
       : skills.map((skill) => skillLabel(skill, level)).join(", ");
@@ -76,7 +76,7 @@ function Setup({
           ))}
         </div>
       </div>
-      <Disclosure label={`Skills · ${on}`} plain>
+      <Disclosure label={`Skills · ${named}`} plain>
         <div role="group" aria-label="Skills" className={styles.skills}>
           {offered.map((skill) => {
             const on = skills.includes(skill);

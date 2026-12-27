@@ -115,6 +115,24 @@ for (const times of [1, 2]) {
     const before = await top();
     const finish = page.getByRole("button", { name: "Finish", exact: true });
     await expect(finish).toBeHidden();
+    // The step stands on one line at the usual size. Larger, it is longer than
+    // the screen is wide, and the level's name still stays whole.
+    const lines = (part: string) =>
+      page
+        .locator("header span", { hasText: "FROM MEMORY" })
+        .evaluate((span, words) => {
+          const text = span.firstChild as Text;
+          const range = document.createRange();
+          const from = words ? text.data.indexOf(words) : 0;
+          range.setStart(text, from);
+          range.setEnd(text, words ? from + words.length : text.length);
+          const tops = [...range.getClientRects()].map((r) =>
+            Math.round(r.top),
+          );
+          return new Set(tops).size;
+        }, part);
+    if (times === 1) expect(await lines("")).toBe(1);
+    expect(await lines("HSK\u00a02")).toBe(1);
     await write(page, "八");
     await expect(finish).toBeVisible();
     expect(await top()).toBe(before);

@@ -100,7 +100,8 @@ function Character({
           if (tracing || skipped) leave();
           else go("trace");
         }}
-        label={`${tracing ? "TRACE" : "FROM MEMORY"} · ${byId(level).label}`}
+        // A level's name does not break: "HSK" and its number stay together.
+        label={`${tracing ? "TRACE" : "FROM MEMORY"} · ${byId(level).label.replace(" ", "\u00a0")}`}
         current={at + 1}
         total={total}
         trailing={

@@ -305,6 +305,32 @@ test("the closed row names the skills that are on", async () => {
   );
 });
 
+// docs/test-me.md §1: the row is closed whenever the hub is shown anew.
+test.each([
+  [
+    "a change of level",
+    async () => {
+      await click("HSK level: HSK 2");
+      await click("HSK 1");
+    },
+  ],
+  [
+    "another tab and back",
+    async () => {
+      fireEvent.click(screen.getByRole("tab", { name: "HSK Mock" }));
+      fireEvent.click(screen.getByRole("tab", { name: "Quick Quiz" }));
+    },
+  ],
+])("the opened skills row is closed after %s", async (_, leaveAndReturn) => {
+  await open(2);
+  await toggleSkills();
+  expect(await row()).toHaveAttribute("aria-expanded", "true");
+  await leaveAndReturn();
+  await vi.waitFor(async () => {
+    expect(await row()).toHaveAttribute("aria-expanded", "false");
+  });
+});
+
 test("the last quiz shown is the picked level's", async () => {
   shell.server.results(shell.me).set("b", { ...result("b", 3, 3), level: 2 });
   shell.server.results(shell.me).set("a", {
