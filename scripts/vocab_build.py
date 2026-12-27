@@ -494,8 +494,8 @@ def validate() -> None:
             )
 
 
-# Their clip said another word or tone (26 Dec 2026): none until they are recorded again.
-NOT_RECORDED = frozenset({"做", "哪", "中", "书", "花"})
+# The card texts that have no recording. A card must not lose its clip unnoticed.
+NOT_RECORDED: frozenset[str] = frozenset()
 
 
 def main(args: list[str]) -> None:
