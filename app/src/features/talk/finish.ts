@@ -30,20 +30,26 @@ export function holdTalk(id: string): () => void {
   return release;
 }
 
+// Answers what the server answers, and throws where it gave no answer or
+// refused.
 export async function finishTalk({ id, at }: OpenTalk, body: Finish) {
+  const done = async () => {
+    unsent.delete(id);
+    await setTalk(id, null).catch(() => undefined);
+  };
+  let answer;
   try {
-    await api.finishTalk(id, body);
+    answer = await api.finishTalk(id, body);
   } catch (error) {
     const code = error instanceof ApiError ? error.code : undefined;
     const starting = code === "not_found" && Date.now() - at < STARTING_MS;
     // Kept, and sent again.
-    if (!code || !REFUSED.includes(code) || starting) {
-      unsent.set(id, body);
-      return;
-    }
+    if (!code || !REFUSED.includes(code) || starting) unsent.set(id, body);
+    else await done();
+    throw error;
   }
-  unsent.delete(id);
-  await setTalk(id, null).catch(() => undefined);
+  await done();
+  return answer;
 }
 
 // The finish of each talk left open: its page went, or its finish got no
@@ -63,7 +69,8 @@ export async function finishKept() {
               conversationId: talk.conversationId,
               turns: [],
             },
-          );
+            // What is kept is sent again another time.
+          ).catch(() => undefined);
         },
       );
     }

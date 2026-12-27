@@ -1,0 +1,143 @@
+// The feedback on a talk (docs/talk-to-me.md §4.3, §8).
+
+import { act, render, screen } from "@testing-library/react";
+import { StrictMode } from "react";
+import { createMemoryRouter, RouterProvider } from "react-router";
+import { afterEach, expect, test, vi } from "vitest";
+import * as account from "../../data/account";
+import { ApiError } from "../../data/api";
+import * as data from "../../data/functions";
+import { button, tap } from "../../lib/test-media";
+import { Feedback, type Finished } from "./Feedback";
+
+const MADE: NonNullable<Finished["feedback"]> = {
+  sessionId: "2b6f0cc9-0c4f-4b8e-9f0e-6a3f5d1b7c11",
+  topic: null,
+  level: 3,
+  durationSeconds: 220,
+  turnCount: 6,
+  learnerTurnCount: 3,
+  takeaway: "You talked about your weekend.",
+  grammarUsed: [],
+  fixes: [],
+  practicePhrases: [],
+  words: [{ word: "饭馆", pinyin: "fànguǎn", level: 2, meanings: ["inn"] }],
+};
+
+const again = vi.fn();
+const leave = vi.fn();
+afterEach(() => {
+  vi.restoreAllMocks();
+  vi.useRealTimers();
+});
+
+async function open(ask: () => Promise<Finished>) {
+  const router = createMemoryRouter(
+    [
+      {
+        path: "*",
+        element: (
+          <Feedback
+            about="小雅 · HSK 3"
+            ask={ask}
+            onAgain={again}
+            onLeave={leave}
+          />
+        ),
+      },
+    ],
+    { initialEntries: ["/talk/live"] },
+  );
+  const shown = render(
+    <StrictMode>
+      <RouterProvider router={router} />
+    </StrictMode>,
+  );
+  await act(() => Promise.resolve());
+  return { router, ...shown };
+}
+const answers = (finished: Finished) => () => Promise.resolve(finished);
+const fails = (code: ApiError["code"]) => () =>
+  Promise.reject(new ApiError(code));
+const header = () => screen.getByRole("heading", { level: 1 }).parentElement;
+
+test("while it waits it says so, offers no reload, and can be left", async () => {
+  vi.useFakeTimers();
+  await open(() => new Promise(() => {}));
+  await act(() => vi.advanceTimersByTimeAsync(60_000));
+  expect(document.activeElement?.textContent).toBe(
+    "Getting your feedback. This can take a minute. If you leave now, you will not see it.",
+  );
+  expect(screen.queryByRole("button", { name: "Reload" })).toBeNull();
+  expect(header()?.textContent).toContain("小雅 · HSK 3");
+  await tap("Back to Talk To Me");
+  expect(leave).toHaveBeenCalled();
+});
+
+test("the feedback is shown under the talk's line, with no score", async () => {
+  await open(answers({ feedback: MADE }));
+  expect(header()?.textContent).toContain("小雅 (Xiǎoyǎ) · HSK 3 · 3:40");
+  expect(document.activeElement?.tagName).toBe("H1");
+  expect(screen.getByText(MADE.takeaway)).toBeDefined();
+  expect(
+    screen.getByText("No fixes needed — smooth conversation!"),
+  ).toBeDefined();
+  expect(screen.queryByText("Estimated")).toBeNull();
+  await tap("New talk");
+  expect(again).toHaveBeenCalled();
+});
+
+test("a talk on a topic has its name on the line", async () => {
+  const topic = { id: "t", title: "Ordering food", zh: "点菜", pinyin: "diǎn" };
+  await open(answers({ feedback: { ...MADE, topic } }));
+  expect(header()?.textContent).toContain("Ordering food · 点菜 (diǎn) · 3:40");
+});
+
+test("the picked words are saved as words from a talk", async () => {
+  const save = vi.spyOn(data, "saveSuggestedWords").mockResolvedValue();
+  await open(answers({ feedback: MADE }));
+  await tap("Save 1 word to Vocabulary");
+  expect(save).toHaveBeenCalledWith(MADE.words, "talk");
+});
+
+test("a talk too short for feedback says so", async () => {
+  await open(answers({ reason: "too_short" }));
+  expect(document.activeElement?.textContent).toBe(
+    "Chat was too short for feedback.",
+  );
+  expect(button("New talk")).toBeDefined();
+});
+
+test("with the day's feedback used, it says when it opens again", async () => {
+  await open(answers({ reason: "cap_reached" }));
+  const midnight = new Date();
+  midnight.setUTCHours(24, 0, 0, 0);
+  const time = midnight.toLocaleTimeString("en-GB", {
+    hour: "2-digit",
+    minute: "2-digit",
+  });
+  expect(document.activeElement?.textContent).toBe(
+    `Today's feedback is used up. It opens again at ${time}.`,
+  );
+  expect(screen.queryByRole("button", { name: "Try again" })).toBeNull();
+});
+
+test("offline is said, with a way to try again", async () => {
+  vi.spyOn(navigator, "onLine", "get").mockReturnValue(false);
+  await open(fails("provider_unavailable"));
+  expect(document.activeElement?.textContent).toBe(
+    "You are offline. Your talk is still here: try again when you are connected again.",
+  );
+  expect(button("Try again")).toBeDefined();
+});
+
+test("signed out, signing in again is offered", async () => {
+  vi.spyOn(account, "countUnsaved").mockResolvedValue(1);
+  const { router } = await open(fails("not_signed_in"));
+  expect(document.activeElement?.textContent).toBe(
+    "Please sign in again. Your feedback was not made.",
+  );
+  await tap("Sign in again");
+  await act(() => Promise.resolve());
+  expect(router.state.location.pathname).toBe("/profile");
+});

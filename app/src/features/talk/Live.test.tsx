@@ -101,6 +101,10 @@ const says = (text: string) =>
   vi.waitFor(() => {
     expect(screen.getByRole("status")).toHaveTextContent(text);
   });
+const seen = (text: string) =>
+  vi.waitFor(() => {
+    expect(screen.getByText(text)).toBeDefined();
+  });
 const lines = () =>
   screen.queryAllByRole("listitem").map((line) => line.textContent);
 const turn = (speaker: "agent" | "user", zh: string) => {
@@ -155,7 +159,9 @@ test("a free talk is started once, shown as it goes, and finished on End", async
   await vi.waitFor(() => {
     expect(log).toEqual(["hang up", "finish"]);
   });
-  expect(router.state.location.pathname).toBe("/talk");
+  // The feedback stands in the ended call's place.
+  await seen("Chat was too short for feedback.");
+  expect(router.state.location.pathname).toBe("/talk/live");
   expect(finished()).toEqual({
     conversationId: "conv_1",
     turns: [
@@ -266,30 +272,33 @@ test("a call that cannot connect is finished without one", async () => {
   expect(finished()).toEqual({ conversationId: null, turns: [] });
 });
 
-test.each([
-  [false, "The talk has ended."],
-  [true, "The connection was lost."],
-])(
-  "a call that ends by itself (fault: %s) is finished",
-  async (fault, text) => {
-    await open();
-    await says("Listening to you");
-    act(() => {
-      on.ended(fault);
-    });
-    await says(text);
-    await vi.waitFor(() => {
-      expect(log).toEqual(["hang up", "finish"]);
-    });
-    expect(screen.queryByRole("button", { name: "Try again" }) !== null).toBe(
-      fault,
-    );
-    click("Done");
-    // Lets whatever leaving started run to its end.
-    await act(() => new Promise((done) => setTimeout(done)));
-    expect(api.finishTalk).toHaveBeenCalledTimes(1);
-  },
-);
+test("a call the tutor ends goes to the feedback", async () => {
+  await open();
+  await says("Listening to you");
+  act(() => {
+    on.ended(false);
+  });
+  await seen("Chat was too short for feedback.");
+  expect(log).toEqual(["hang up", "finish"]);
+  expect(api.finishTalk).toHaveBeenCalledTimes(1);
+});
+
+test("a call that is lost is finished, and can be tried again", async () => {
+  await open();
+  await says("Listening to you");
+  act(() => {
+    on.ended(true);
+  });
+  await says("The connection was lost.");
+  await vi.waitFor(() => {
+    expect(log).toEqual(["hang up", "finish"]);
+  });
+  expect(screen.getByRole("button", { name: "Try again" })).toBeDefined();
+  click("Done");
+  // Lets whatever leaving started run to its end.
+  await act(() => new Promise((done) => setTimeout(done)));
+  expect(api.finishTalk).toHaveBeenCalledTimes(1);
+});
 
 test("a call that ends while it connects stays ended", async () => {
   vi.mocked(startCall).mockImplementation((_, events) => {
@@ -298,12 +307,40 @@ test("a call that ends while it connects stays ended", async () => {
   });
   const timers = vi.spyOn(window, "setTimeout");
   await open();
-  await says("The talk has ended.");
+  await seen("Chat was too short for feedback.");
   await act(() => new Promise((done) => setTimeout(done)));
   // No time limit is left to run on a talk that is over.
   expect(timers.mock.calls.some(([, ms]) => ms === 300_000)).toBe(false);
   timers.mockRestore();
-  expect(screen.getByRole("status")).toHaveTextContent("The talk has ended.");
+});
+
+test("a finish that fails is sent again, whole, by Try again", async () => {
+  vi.mocked(api.finishTalk).mockRejectedValueOnce(
+    new ApiError("provider_unavailable"),
+  );
+  await open();
+  await says("Listening to you");
+  turn("user", "我很忙");
+  click("End");
+  await seen("The feedback could not be made. Your talk is still here.");
+  // Kept on the device as long as it has no answer.
+  expect(await openIds()).toHaveLength(1);
+  click("Try again");
+  await seen("Chat was too short for feedback.");
+  const [first, second] = vi.mocked(api.finishTalk).mock.calls;
+  expect(second).toEqual(first);
+  expect(second?.[1].turns).toHaveLength(1);
+  expect(await openIds()).toEqual([]);
+});
+
+test("New talk after the feedback starts another", async () => {
+  await open();
+  await says("Listening to you");
+  click("End");
+  await seen("Chat was too short for feedback.");
+  click("New talk");
+  await says("Listening to you");
+  expect(api.startTalk).toHaveBeenCalledTimes(2);
 });
 
 test("the second click of a double click on End leaves nothing more", async () => {
@@ -370,7 +407,7 @@ test("at the time booked, counted from the connection, the app hangs up", async 
     (limit() as () => void)();
   });
   timers.mockRestore();
-  await says("The talk has ended.");
+  await seen("Chat was too short for feedback.");
   await vi.waitFor(() => {
     expect(log).toEqual(["hang up", "finish"]);
   });
@@ -378,7 +415,7 @@ test("at the time booked, counted from the connection, the app hangs up", async 
   act(() => {
     on.ended(true);
   });
-  expect(screen.getByRole("status")).toHaveTextContent("The talk has ended.");
+  expect(screen.getByText("Chat was too short for feedback.")).toBeDefined();
 });
 
 test("the second click of a double click on Try again starts nothing more", async () => {

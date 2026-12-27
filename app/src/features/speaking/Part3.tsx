@@ -10,7 +10,7 @@ import { SectionTimer } from "../../ui/SectionTimer";
 import { SpeakingCard } from "./SpeakingCard";
 import styles from "./speaking.module.css";
 import { HeldContext } from "./steps";
-import { once } from "./Trouble";
+import { once } from "../../lib/once";
 import { useAnswers, type Answer } from "./useAnswers";
 import { useRecording, type Send } from "./useRecording";
 

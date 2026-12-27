@@ -6,7 +6,10 @@ import { api, ApiError } from "../../data/api";
 import { setTalk } from "../../data/functions";
 import type { Routes } from "../../lib/api-types";
 import { loadSdk, startCall, type Turn } from "./agent";
+import type { Finished } from "./Feedback";
 import { finishKept, finishTalk, holdTalk } from "./finish";
+
+type Finish = Routes["POST /talk/sessions/{id}/finish"]["body"];
 
 export type TalkStart = Omit<Routes["POST /talk/sessions"]["body"], "id">;
 
@@ -29,6 +32,10 @@ export function useTalk({ level, topicId, englishHelp }: TalkStart) {
   const [speaking, setSpeaking] = useState(false);
   const [muted, setMuted] = useState(false);
   const mute = useRef<(muted: boolean) => void>(() => undefined);
+  const hangUp = useRef<() => void>(() => undefined);
+  const finishing = useRef<() => Promise<Finished>>(() =>
+    Promise.reject(new Error("no talk yet")),
+  );
 
   useEffect(() => {
     const id = crypto.randomUUID();
@@ -52,6 +59,23 @@ export function useTalk({ level, topicId, englishHelp }: TalkStart) {
     let release: () => void = () => undefined;
     let limit: number | undefined;
     let dialled: ReturnType<typeof startCall> | undefined;
+    // What the finish sends, once the call is over.
+    let over: (body: Finish) => void = () => undefined;
+    const body = new Promise<Finish>((resolve) => {
+      over = resolve;
+    });
+    // The finish's answer. After a failure, asking sends it again.
+    let sent: Promise<Finished> | undefined;
+    const send = () => {
+      if (!sent) {
+        sent = body.then((said) => finishTalk(talk, said));
+        sent.catch(() => {
+          sent = undefined;
+        });
+      }
+      return sent;
+    };
+    finishing.current = send;
     const show = () => {
       setTurns([...said]);
     };
@@ -63,11 +87,16 @@ export function useTalk({ level, topicId, englishHelp }: TalkStart) {
       const call = await dialled?.catch(() => undefined);
       await call?.hangUp();
       if (call && talk.conversationId === null) await named(call.id);
-      await finishTalk(talk, {
+      over({
         conversationId: call?.id ?? null,
         turns: said.map((turn) => ({ ...turn, asrLowConfidence: false })),
       });
+      await send().catch(() => undefined);
       release();
+    };
+    hangUp.current = () => {
+      setPhase("ended");
+      void finish();
     };
     const start = async () => {
       // Before the start: a file that cannot be fetched books no talking time.
@@ -156,6 +185,11 @@ export function useTalk({ level, topicId, englishHelp }: TalkStart) {
     turns,
     speaking,
     muted,
+    // Ends the talk and leaves the screen on it.
+    end: () => {
+      hangUp.current();
+    },
+    feedback: () => finishing.current(),
     toggleMute: () => {
       mute.current(!muted);
       setMuted(!muted);

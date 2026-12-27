@@ -425,3 +425,41 @@ test.each([
     api.speakingFeedback(attempt, new AbortController().signal),
   ).rejects.toMatchObject({ code: "provider_unavailable" });
 });
+
+const talked = {
+  takeaway: "",
+  grammarUsed: [],
+  fixes: [],
+  practicePhrases: [],
+  words: [],
+  topic: null,
+  level: 3,
+  durationSeconds: 90,
+};
+const finish = () => api.finishTalk("t", { conversationId: null, turns: [] });
+
+test.each([
+  { feedback: talked },
+  { feedback: { ...talked, topic: { title: "t", zh: "话", pinyin: "huà" } } },
+  { feedback: null, reason: "too_short" },
+  { feedback: null, reason: "cap_reached" },
+])("a finished talk, %j, is answered as it is", async (body) => {
+  await server(() => Response.json(body));
+  await expect(finish()).resolves.toEqual(body);
+});
+
+test.each([
+  null,
+  {},
+  { feedback: null },
+  { feedback: null, reason: "other" },
+  { feedback: { ...talked, fixes: null } },
+  { feedback: { ...talked, level: 0 } },
+  { feedback: { ...talked, durationSeconds: "90" } },
+  { feedback: { ...talked, topic: { title: "t" } } },
+])("a finished talk that is none, %j, is a failure", async (body) => {
+  await server(() => Response.json(body));
+  await expect(finish()).rejects.toMatchObject({
+    code: "provider_unavailable",
+  });
+});
