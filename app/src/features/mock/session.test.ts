@@ -99,6 +99,19 @@ test("a mini mock has no transfer pause", () => {
   });
 });
 
+test("what closed the app for long starts when the learner is back", () => {
+  const LATER = NOW + 24 * 60 * MIN;
+  expect(catchUp(paper, listened(), LATER).stage).toMatchObject({
+    at: "work",
+    deadline: LATER + 30 * MIN,
+  });
+  const last = heard(paper, skip(start()), 2, NOW);
+  expect(catchUp(paper, last, LATER).stage).toMatchObject({
+    at: "break",
+    until: LATER + 5 * MIN,
+  });
+});
+
 test("a clock set back leaves no more than the full time", () => {
   const DAY = 24 * 60 * MIN;
   const window = heard(paper, start(), 2, NOW);
@@ -211,6 +224,7 @@ test("what no longer fits a paper of the app is dropped", () => {
     { ...good, stage: { ...stage, deadline: null } },
     { ...good, stage: { at: "break", next: "speaking", until: null } },
     { ...good, stage: { ...stage, at: "nonsense" } },
+    { ...good, stage: { at: "nonsense", next: "reading", until: null } },
     { ...good, stage: { at: "break", next: "reading", until: "soon" } },
     ...[
       { step: 9 },

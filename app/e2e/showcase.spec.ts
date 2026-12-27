@@ -2,7 +2,8 @@
 // pairs of colours are measured in lib/theme.test.ts; here, every text on what
 // really lies behind it.
 
-import { expect, test, type Locator, type Page } from "@playwright/test";
+import { boxes } from "./boxes";
+import { expect, test, type Page } from "@playwright/test";
 import { doubleText } from "./text";
 import { settle } from "./settle";
 
@@ -485,12 +486,12 @@ test("a list row's audio button has no outline, the compact slow one has", async
 // As the Vocabulary prototype has them.
 test("a word row's tag is centred with its audio button", async ({ page }) => {
   await page.goto("/showcase.html?parts");
-  const middle = async (locator: Locator) => {
-    const box = await locator.boundingBox();
-    return box ? box.y + box.height / 2 : NaN;
-  };
-  const tag = await middle(page.getByText("Mistake", { exact: true }));
-  const audio = await middle(page.getByRole("button", { name: "Play 学习" }));
+  const [tag, audio] = (
+    await boxes(
+      page.getByText("Mistake", { exact: true }),
+      page.getByRole("button", { name: "Play 学习" }),
+    )
+  ).map((box) => box.y + box.height / 2) as [number, number];
   expect(Math.abs(tag - audio)).toBeLessThan(1);
 });
 

@@ -2,6 +2,7 @@ import json
 from pathlib import Path
 
 import pytest
+from PIL import Image, ImageChops
 
 import draw_components as components
 
@@ -22,11 +23,29 @@ def test_refuses_a_character_with_nothing_or_everything_left_out(missing: list[i
         components.draw([SQUARE, DOT], missing)
 
 
-def test_every_drafted_component_item_is_in_the_list() -> None:
+def test_every_component_item_is_in_the_list_drafted_or_not() -> None:
     listed = json.loads(components.LIST.read_text(encoding="utf-8"))
     asked = {}
-    for draft in Path(components.ROOT / "data" / "drafts" / "exams").glob("*.json"):
-        for item in json.loads(draft.read_text(encoding="utf-8"))["items"]:
-            if item["type"] == "write_component":
-                asked[item["prompt"]["image"]] = item["answer"]["targetChar"]
+    for folder in ("content", "drafts"):
+        for paper in Path(components.ROOT / "data" / folder / "exams").glob("*.json"):
+            for item in json.loads(paper.read_text(encoding="utf-8"))["items"]:
+                if item["type"] == "write_component":
+                    asked[item["prompt"]["image"]] = item["answer"]["targetChar"]
     assert asked == {name: entry["char"] for name, entry in listed.items()}
+
+
+def test_the_committed_pictures_are_the_drawn_ones() -> None:
+    for name, drawn in components.drawings().items():
+        with Image.open(components.target(name)) as committed:
+            difference = ImageChops.difference(drawn, committed.convert("L"))
+        # an edge may be a shade apart on another computer; a stroke more or less is black
+        assert difference.point(lambda v: 255 if v > 64 else 0).getbbox() is None, name
+
+
+def test_a_picture_goes_beside_its_paper(tmp_path: Path) -> None:
+    name = "exams/hsk2-full-1/p34.webp"
+    assert components.target(name, tmp_path) == tmp_path / "data" / "drafts" / "images" / name
+    paper = tmp_path / "data" / "content" / "exams" / "hsk2-full-1.json"
+    paper.parent.mkdir(parents=True)
+    paper.write_text("{}", encoding="utf-8")
+    assert components.target(name, tmp_path) == tmp_path / "assets" / "images" / name

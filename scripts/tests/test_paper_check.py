@@ -179,6 +179,16 @@ def test_a_sentence_counts_from_six_characters(said: str, found: int) -> None:
     assert len(P.repeats({"a": doc}, quiz_with(said + "。"))) == found
 
 
+@pytest.mark.parametrize("apart", ["Sān shí kuài.", "Shí èr diǎn.", "Háizi men hǎo."])
+def test_running_pinyin_keeps_numbers_and_men_together(apart: str) -> None:
+    doc = load(f"{FORM}.json")
+    of(doc, "R4/1")["review"]["transcriptPinyin"] = apart
+    assert any("written apart" in e for e in P.paper(doc, sections(2)))
+    doc = load(f"{FORM}.json")
+    of(doc, "L3/1")["options"][0]["pinyin"] = apart
+    assert any("written apart" in e for e in P.paper(doc, sections(2)))
+
+
 def test_a_sentence_printed_in_an_option_is_read() -> None:
     doc = load(f"{FORM}.json")
     of(doc, "L3/1")["options"][0]["word"] = "明天早上见面"
@@ -308,6 +318,26 @@ def test_the_spares_are_not_all_at_one_letter() -> None:
         for entry in s["bank"] or []:
             entry["isSpare"] = entry["letter"] == "D"
     assert any("every bank leaves D unused" in e for e in P.paper(doc, sections(2)))
+
+
+@pytest.mark.parametrize(
+    "keys,found",
+    [("AAAA", 1), ("CABABA", 1), ("BACBA", 1), ("BCABCABCAB", 1), ("BACCAB", 0), ("ABCD", 0)],
+)
+def test_the_right_letters_run_in_no_pattern(keys: str, found: int) -> None:
+    doc = load(f"{FORM}.json")
+    doc["items"] = [
+        doc["items"][0] | {"itemNumber": n, "answer": {"correctKey": k}} for n, k in enumerate(keys)
+    ]
+    assert bool(P._pattern(P._keys(doc)[doc["items"][0]["part"]])) == bool(found)
+
+
+def test_two_papers_of_a_level_do_not_share_their_letters() -> None:
+    doc = load(f"{FORM}.json")
+    first = doc["items"][0]
+    doc["items"] = [first | {"answer": {"correctKey": k}} for k in "BACC"]
+    assert any("has the letters BACC, as in a" in e for e in P._alike({"a": doc, "b": doc}))
+    assert not list(P._alike({"a": doc, "b": doc | {"level": 3, "stimuli": []}}))
 
 
 def test_one_run_reports_the_faults_of_every_kind(

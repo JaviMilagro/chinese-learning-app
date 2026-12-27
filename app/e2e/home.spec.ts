@@ -1,5 +1,6 @@
 // Home in a real browser, signed in: design/Main.dc.html, docs/account.md §8.
 
+import { boxes } from "./boxes";
 import { expect, test, type Page } from "@playwright/test";
 import { signedIn } from "./learner";
 import { doubleText, scaleText } from "./text";
@@ -156,10 +157,8 @@ test("a long name is cut with an ellipsis, on the greeting's line", async ({
   expect(await name.evaluate(cut)).toEqual(["ellipsis", true]);
   const hello = page.getByText("nǐ hǎo");
   await expect(hello).toBeInViewport({ ratio: 1 });
-  expect((await hello.boundingBox())?.y).toBeCloseTo(
-    (await name.boundingBox())?.y ?? 0,
-    -1,
-  );
+  const [greeted, named] = await boxes(hello, name);
+  expect(greeted?.y).toBeCloseTo(named?.y ?? 0, -1);
   expect(await sideways(page)).toBe(0);
 });
 
@@ -172,14 +171,14 @@ test("with doubled text the name keeps its room and the rest goes below", async 
   await doubleText(page);
   const name = page.locator("header bdi");
   expect(await name.evaluate(cut)).toEqual(["ellipsis", true]);
-  const box = await name.boundingBox();
+  const hello = page.getByText("nǐ hǎo");
+  const [box, below] = await boxes(name, hello);
   const size = await name.evaluate((e) =>
     parseFloat(getComputedStyle(e).fontSize),
   );
   expect(box?.width).toBeGreaterThanOrEqual(4 * size);
-  const hello = page.getByText("nǐ hǎo");
   await expect(hello).toBeInViewport({ ratio: 1 });
-  expect((await hello.boundingBox())?.y).toBeGreaterThan(box?.y ?? 0);
+  expect(below?.y).toBeGreaterThan(box?.y ?? 0);
   expect(await sideways(page)).toBe(0);
 });
 

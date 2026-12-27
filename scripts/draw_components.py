@@ -14,7 +14,6 @@ from PIL import Image, ImageDraw
 ROOT = Path(__file__).resolve().parents[1]
 LIST = ROOT / "scripts" / "pictures" / "components.json"
 STROKES = ROOT / "data" / "strokes" / "strokes.tar.gz"
-OUT = ROOT / "data" / "drafts" / "images"
 
 SIZE = (1024, 768)
 GLYPH = 640  # side of the character's square on the picture
@@ -65,7 +64,16 @@ def draw(strokes: list[str], missing: list[int]) -> Image.Image:
     return image.resize(SIZE, Image.Resampling.LANCZOS)
 
 
-def main() -> None:
+def target(name: str, root: Path = ROOT) -> Path:
+    """Where the picture `name` (exams/<form>/pNN.webp) goes: beside its paper, in assets/ once
+    the paper is in data/content/, in data/drafts/ until then."""
+    paper = root / "data" / "content" / "exams" / f"{name.split('/')[1]}.json"
+    folder = root / "assets" if paper.is_file() else root / "data" / "drafts"
+    return folder / "images" / name
+
+
+def drawings() -> dict[str, Image.Image]:
+    """The picture of every entry of the list, by name."""
     entries = json.loads(LIST.read_text(encoding="utf-8"))
     wanted = {f"strokes/{entry['char']}.json" for entry in entries.values()}
     data: dict[str, list[str]] = {}
@@ -75,12 +83,19 @@ def main() -> None:
                 file = archive.extractfile(member)
                 assert file is not None
                 data[member.name] = json.load(file)["strokes"]
-    for name, entry in entries.items():
-        target = OUT / name
-        target.parent.mkdir(parents=True, exist_ok=True)
-        image = draw(data[f"strokes/{entry['char']}.json"], entry["missing"])
-        image.save(target, "WEBP", lossless=True)
-    print(f"drew {len(entries)} pictures")
+    return {
+        name: draw(data[f"strokes/{entry['char']}.json"], entry["missing"])
+        for name, entry in entries.items()
+    }
+
+
+def main() -> None:
+    images = drawings()
+    for name, image in images.items():
+        path = target(name)
+        path.parent.mkdir(parents=True, exist_ok=True)
+        image.save(path, "WEBP", lossless=True)
+    print(f"drew {len(images)} pictures")
 
 
 if __name__ == "__main__":

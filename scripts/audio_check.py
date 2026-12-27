@@ -66,6 +66,9 @@ SUFFIX = re.compile("(?<=.)(?<![女幼婴孤少胎])[儿兒](?![子童女科歌]
 PARTICLE = re.compile(
     "(?<=慢慢|高兴|认真)地|(?<=好好儿)地|(?<![我你他她它您们])得(?=很|真|太|这么|那么|比|快|跳)"
 )
+# who speaks, in a two-voice script of an exam paper (exams/): not spoken, so no transcript has it
+# (问： is spoken)
+SPEAKER = re.compile("[男女]：")
 HAN = re.compile(r"[\u3400-\u9fff]")
 
 Entry = dict[str, Any]
@@ -125,7 +128,7 @@ def problems(
         if entry is None or not current(entry, clip):
             errors.append(f"{name}: new or changed; run python scripts/audio_check.py")
             continue
-        ok = is_ok(clip["texts"], [entry["whisper"], entry["sensevoice"]], reading)
+        ok = is_ok(name, clip["texts"], [entry["whisper"], entry["sensevoice"]], reading)
         if entry["ok"] != ok:
             errors.append(f"{name}: `ok` does not follow from the transcripts; it should be {ok}")
         elif not ok and not entry.get("note"):
@@ -139,17 +142,18 @@ def suffixless(text: str) -> str:
     return SUFFIX.sub("", text)
 
 
-def is_ok(texts: list[str], heard: list[str], reading: Reading) -> bool:
+def is_ok(name: str, texts: list[str], heard: list[str], reading: Reading) -> bool:
     # A row that describes a clip in English cannot be compared.
     if len(texts) != 1 or re.search("[A-Za-z]", texts[0]):
         return False
-    wanted = reading(suffixless(texts[0]))
+    text = SPEAKER.sub("", texts[0]) if name.startswith("exams/") else texts[0]
+    wanted = reading(suffixless(text))
     if not wanted:
         return False
     short = [reading(suffixless(t)) for t in heard]
     # A transcript often leaves 儿 out. In a word it may not add it: 哪儿 is not 哪.
     if len(wanted) <= SHORT:
-        return any(reading(t) in (reading(texts[0]), wanted) for t in heard) and all(
+        return any(reading(t) in (reading(text), wanted) for t in heard) and all(
             len(s) <= len(wanted) for s in short
         )
     return all(s == wanted for s in short)
@@ -273,8 +277,9 @@ def listen(record: dict[str, Entry], reading: Reading) -> dict[str, Entry]:
     """The record of the clips as they are now; only new and changed ones are heard."""
     found = clips(AUDIO)
     kept = {name: record[name] for name, clip in found.items() if current(record.get(name), clip)}
-    for entry in kept.values():
-        entry["ok"] = is_ok(entry["texts"], [entry["whisper"], entry["sensevoice"]], reading)
+    for name, entry in kept.items():
+        heard = [entry["whisper"], entry["sensevoice"]]
+        entry["ok"] = is_ok(name, entry["texts"], heard, reading)
     stale = [name for name in found if name not in kept]
     if not stale:
         return kept
@@ -285,7 +290,7 @@ def listen(record: dict[str, Entry], reading: Reading) -> dict[str, Entry]:
             **found[name],
             "whisper": heard[0],
             "sensevoice": heard[1],
-            "ok": is_ok(found[name]["texts"], heard, reading),
+            "ok": is_ok(name, found[name]["texts"], heard, reading),
         }
         if n % 100 == 0:
             print(f"{n} of {len(stale)}", flush=True)
