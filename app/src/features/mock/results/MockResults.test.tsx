@@ -9,11 +9,18 @@ import {
   waitFor,
 } from "@testing-library/react";
 import { createMemoryRouter, RouterProvider } from "react-router";
-import { expect, test, vi } from "vitest";
+import { afterEach, expect, test, vi } from "vitest";
+import { ApiError } from "../../../data/api";
 import { signIn } from "../../../data/fake-supabase";
-import { submitMock } from "../../../data/functions";
+import { markMock, submitMock } from "../../../data/functions";
 import { onboarded, setUpShell } from "../../../data/test-shell";
 import { mockResultRoutes } from "./routes";
+
+// Spied on, each still doing what it does until a test says otherwise.
+vi.mock("../../../data/functions", { spy: true });
+afterEach(() => {
+  vi.mocked(markMock).mockReset();
+});
 
 const shell = setUpShell("mock-results");
 
@@ -39,7 +46,8 @@ async function waiting() {
       length: "full",
       delivery: "paper",
       formId: "hsk2-full-1",
-      answers: [],
+      // A sentence, so that the result waits to be marked.
+      answers: [{ itemId: "one", answer: "我很好。" }],
     }),
   );
   await waitFor(() => {
@@ -55,15 +63,13 @@ function open(id: string) {
     [...mockResultRoutes, { path: "/test", element: <p>Test Me</p> }],
     { initialEntries: [`/test/mock/results/${id}`] },
   );
-  render(<RouterProvider router={router} />);
-  return router;
+  const view = render(<RouterProvider router={router} />);
+  return Object.assign(router, { unmount: view.unmount });
 }
 const said = (text: string | RegExp) => screen.findByText(text);
 
 test("a result that waits is marked and shown, with one request", async () => {
-  const { id, row } = await waiting();
-  // The stand-in's marking ends the row as it is: this is what it ends with.
-  Object.assign(row, { total: 190, passed: true });
+  const { id } = await waiting();
   const router = open(id);
   await said("Passed");
   expect(marks()).toHaveLength(1);
@@ -84,8 +90,7 @@ test.each([
 });
 
 test("Try again asks once more", async () => {
-  const { id, row } = await waiting();
-  Object.assign(row, { total: 190, passed: true });
+  const { id } = await waiting();
   shell.server.state.apiError = { status: 503, code: "provider_unavailable" };
   open(id);
   const again = await screen.findByRole("button", { name: "Try again" });
@@ -95,8 +100,7 @@ test("Try again asks once more", async () => {
 });
 
 test("offline nothing is asked, and the connection coming back asks", async () => {
-  const { id, row } = await waiting();
-  Object.assign(row, { total: 190, passed: true });
+  const { id } = await waiting();
   network(false);
   open(id);
   await said("Writing can be marked when you're back online.");
@@ -104,4 +108,57 @@ test("offline nothing is asked, and the connection coming back asks", async () =
   network(true);
   await said("Passed");
   expect(marks()).toHaveLength(1);
+});
+
+// A marking that has not answered.
+const pending = () => new Promise<void>(() => {});
+const refused = () =>
+  Promise.reject(new ApiError("provider_unavailable", undefined));
+const line = () => screen.getByRole("status");
+
+test("coming back while the marking runs asks no second time", async () => {
+  const { id } = await waiting();
+  const asked = vi.mocked(markMock).mockImplementation(pending);
+  const first = open(id);
+  await said("Writing is being marked…");
+  first.unmount();
+  open(id);
+  await said("Writing is being marked…");
+  expect(asked).toHaveBeenCalledTimes(1);
+});
+
+test("after Try again it is being marked, with no button", async () => {
+  const { id } = await waiting();
+  vi.mocked(markMock)
+    .mockImplementationOnce(refused)
+    .mockImplementation(pending);
+  open(id);
+  fireEvent.click(await screen.findByRole("button", { name: "Try again" }), {
+    detail: 1,
+  });
+  await said("Writing is being marked…");
+  expect(screen.queryByRole("button", { name: "Try again" })).toBeNull();
+});
+
+test("another result in the same place starts with nothing of this one's", async () => {
+  const first = await waiting();
+  const second = await waiting();
+  vi.mocked(markMock)
+    .mockImplementationOnce(refused)
+    .mockImplementation(pending);
+  const router = open(first.id);
+  await said("Writing could not be marked yet.");
+  await act(() => router.navigate(`/test/mock/results/${second.id}`));
+  await waitFor(() => {
+    expect(line().textContent).toBe("Writing is being marked…");
+  });
+  expect(screen.queryByRole("button", { name: "Try again" })).toBeNull();
+});
+
+test("a screen left open until the cap is free offers Try again", async () => {
+  const { id } = await waiting();
+  const free = new Date(Date.now() - 1000).toISOString();
+  vi.mocked(markMock).mockRejectedValue(new ApiError("cap_reached", free));
+  open(id);
+  await screen.findByRole("button", { name: "Try again" });
 });

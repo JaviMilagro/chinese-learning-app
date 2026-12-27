@@ -28,7 +28,11 @@ function Result({ id }: { id: string }) {
   const navigate = useNavigate();
   // Counts the times the marking was asked for anew.
   const [attempt, setAttempt] = useState(0);
-  const [failed, setFailed] = useState<{ attempt: number; why: Marking }>();
+  const [failed, setFailed] = useState<{
+    attempt: number;
+    why: Marking;
+    resetsAt?: string | undefined;
+  }>();
   const waits = typeof result === "object" && result?.status === "marking";
 
   useEffect(() => {
@@ -45,14 +49,33 @@ function Result({ id }: { id: string }) {
     if (!waits || !navigator.onLine) return;
     mark(id).catch((error: unknown) => {
       const capped = error instanceof ApiError && error.code === "cap_reached";
-      setFailed({ attempt, why: capped ? "capped" : "failed" });
+      setFailed(
+        capped
+          ? { attempt, why: "capped", resetsAt: error.resetsAt }
+          : { attempt, why: "failed" },
+      );
     });
   }, [id, waits, attempt]);
+
+  // A screen left open until the cap is free offers to try again.
+  useEffect(() => {
+    if (!failed?.resetsAt) return;
+    const timer = setTimeout(
+      () => {
+        setFailed({ attempt: failed.attempt, why: "failed" });
+      },
+      Date.parse(failed.resetsAt) - Date.now(),
+    );
+    return () => {
+      clearTimeout(timer);
+    };
+  }, [failed]);
 
   return (
     <Report
       result={result}
       marking={failed?.attempt === attempt ? failed.why : "running"}
+      resetsAt={failed?.resetsAt}
       online={online}
       onRetry={() => {
         setAttempt(attempt + 1);

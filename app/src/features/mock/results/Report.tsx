@@ -1,9 +1,10 @@
 // What a finished mock came to (docs/test-me.md §7, §10;
 // design/TestMeMockResults.dc.html), in every state it can be in.
 
+import { useRef } from "react";
 import type { TestResult } from "../../../data/results";
-import { laterFrom, passRule, scoreOutOf } from "../../../lib/format";
-import { byId, levelState, next } from "../../../lib/levels";
+import { passRule, scoreOutOf } from "../../../lib/format";
+import { byId, levelState, next, passes } from "../../../lib/levels";
 import { scoreTone, toneVariables, verdictTone } from "../../../lib/theme";
 import { Button } from "../../../ui/Button";
 import { Disclosure } from "../../../ui/Disclosure";
@@ -11,17 +12,11 @@ import { Dock } from "../../../ui/Dock";
 import { Loading } from "../../../ui/Loading";
 import { ScreenHeader } from "../../../ui/ScreenHeader";
 import { SectionBackground } from "../../../ui/SectionBackground";
-import { partName } from "./partNames";
+import { partName, SECTIONS } from "./partNames";
 import styles from "./report.module.css";
 
 // What became of asking for the marking; "running" until it has answered.
 export type Marking = "running" | "failed" | "capped";
-
-const SECTIONS: Record<string, string> = {
-  L: "Listening",
-  R: "Reading",
-  W: "Writing",
-};
 
 function Sections({ result }: { result: TestResult }) {
   const { exam } = byId(result.level);
@@ -43,42 +38,42 @@ function Sections({ result }: { result: TestResult }) {
   );
 }
 
-// Writing has no score yet: what is happening, and the way to try again.
-function Waiting({
-  marking,
-  online,
-  onRetry,
-}: {
-  marking: Marking;
-  online: boolean;
-  onRetry: () => void;
-}) {
-  const running = marking === "running" && online;
-  return (
-    <div className={styles.waiting}>
-      {/* Stays in place, so that a change in it is read out. */}
-      <p role="status">
-        {!online
-          ? "Writing can be marked when you're back online."
-          : marking === "running"
-            ? "Writing is being marked…"
-            : marking === "capped"
-              ? "Today's markings are used up. Writing can be marked tomorrow."
-              : "Writing could not be marked yet."}
-      </p>
-      <p>Your total and result appear once Writing is marked.</p>
-      {!running && online && marking === "failed" && (
-        <Button
-          variant="secondary"
-          onClick={(clicks) => {
-            if (clicks < 2) onRetry();
-          }}
-        >
-          Try again
-        </Button>
-      )}
-    </div>
-  );
+// Whether the total passed is as the server stored it; the line is only counted
+// for how far short a total is.
+function verdictOf(result: TestResult, total: number) {
+  const { exam } = byId(result.level);
+  const rule = passRule(exam);
+  // What the rule says of a full score is its word for a pass.
+  if (result.passed) return rule.gap(exam.maxScore ?? total);
+  return passes(exam, total) ? "Not passed" : rule.gap(total);
+}
+
+// What the learner is told as the result comes to be: one line that stays on the
+// screen through every change, so that each is read out.
+function news(
+  result: TestResult | null | undefined | "waiting",
+  marking: Marking,
+  online: boolean,
+  resetsAt: string | undefined,
+) {
+  if (result === "waiting")
+    return online
+      ? "Saved on this phone. Your answers are sent as soon as we can reach the server."
+      : "Saved on this phone. Your results will be ready when you're back online.";
+  if (!result) return "";
+  if (result.total !== null) {
+    const { exam } = byId(result.level);
+    const verdict =
+      result.passed === null ? "" : ` ${verdictOf(result, result.total)}.`;
+    return `Estimated score ${scoreOutOf(exam, result.total)}.${verdict}`;
+  }
+  if (!online) return "Writing can be marked when you're back online.";
+  if (marking === "running") return "Writing is being marked…";
+  if (marking === "failed") return "Writing could not be marked yet.";
+  const again = resetsAt
+    ? `from ${new Date(resetsAt).toLocaleString("en-US", { weekday: "long", hour: "numeric", minute: "2-digit" })}`
+    : "later";
+  return `Today's markings are used up. Writing can be marked ${again}.`;
 }
 
 // The total, the line it is measured against, and what a pass opened.
@@ -86,8 +81,7 @@ function Verdict({ result, total }: { result: TestResult; total: number }) {
   const { exam, label } = byId(result.level);
   const rule = passRule(exam);
   const above = next(result.level);
-  // Only a full mock unlocks (docs/test-me.md §2.2).
-  const opened = result.passed && result.length === "full" ? above : null;
+  const opens = result.passed ? above : null;
   return (
     <>
       <p className={styles.headline}>
@@ -101,14 +95,17 @@ function Verdict({ result, total }: { result: TestResult; total: number }) {
           className={styles.badge}
           style={toneVariables(verdictTone(result.passed))}
         >
-          {rule.gap(total)}
+          {verdictOf(result, total)}
         </p>
       )}
-      {opened && (
+      {opens && (
         <p className={styles.opened}>
-          {opened.label} is open.
-          {levelState(opened.id, opened.id) === "coming_later" &&
-            ` ${laterFrom(opened.id)}.`}
+          {/* Only a full mock unlocks (docs/test-me.md §2.2). */}
+          {result.length !== "full"
+            ? "Only a full mock opens the next level."
+            : levelState(opens.id, opens.id) === "coming_later"
+              ? `Your pass is kept. ${opens.label} opens when its lessons arrive.`
+              : `${opens.label} is open.`}
         </p>
       )}
     </>
@@ -144,6 +141,7 @@ function Parts({ result }: { result: TestResult }) {
 export function Report({
   result,
   marking,
+  resetsAt,
   online,
   onRetry,
   onDone,
@@ -152,11 +150,15 @@ export function Report({
   // "waiting" while it has still to be sent.
   result: TestResult | null | undefined | "waiting";
   marking: Marking;
+  // With "capped": when a marking is free again.
+  resetsAt?: string | undefined;
   online: boolean;
   onRetry: () => void;
   onDone: () => void;
 }) {
   const found = typeof result === "object" && result ? result : null;
+  const line = useRef<HTMLParagraphElement>(null);
+  const marked = found !== null && found.total !== null;
   return (
     <SectionBackground section="testme">
       <ScreenHeader
@@ -172,19 +174,35 @@ export function Report({
       />
       {result === undefined && <Loading />}
       {result === null && <p>This result could not be found.</p>}
-      {result === "waiting" && (
-        <p role="status">
-          Saved on this phone.{" "}
-          {online
-            ? "Sending your answers…"
-            : "Your results will be ready when you're back online."}
-        </p>
-      )}
+      {/* Once there is a score the card below shows it, and this is only heard. */}
+      <p
+        ref={line}
+        role="status"
+        tabIndex={-1}
+        className={marked || !result ? styles.unseen : styles.news}
+      >
+        {news(result, marking, online, resetsAt)}
+      </p>
       {found && (
         <>
           <section className={styles.summary}>
             {found.total === null ? (
-              <Waiting marking={marking} online={online} onRetry={onRetry} />
+              <>
+                <p>Your total and result appear once Writing is marked.</p>
+                {online && marking === "failed" && (
+                  <Button
+                    variant="secondary"
+                    onClick={(clicks) => {
+                      if (clicks >= 2) return;
+                      // The button goes while the marking runs.
+                      line.current?.focus();
+                      onRetry();
+                    }}
+                  >
+                    Try again
+                  </Button>
+                )}
+              </>
             ) : (
               <Verdict result={found} total={found.total} />
             )}

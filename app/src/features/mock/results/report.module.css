@@ -43,10 +43,15 @@ section.summary {
   color: var(--text);
 }
 
-.waiting {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
+.news {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.unseen {
+  composes: unseen from "../../../ui/shared.module.css";
 }
 
 .sections {

@@ -4,7 +4,10 @@ import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { MemoryRouter } from "react-router";
 import { afterEach, expect, test, vi } from "vitest";
 import type { TestResult } from "../../../data/results";
+import { partName } from "./partNames";
 import { Report } from "./Report";
+import { scoreTone, verdictTone } from "../../../lib/theme";
+import { byId } from "../../../lib/levels";
 
 afterEach(cleanup);
 
@@ -71,7 +74,10 @@ test("a passed full mock says the estimate, the verdict and what is open", () =>
   expect(main()).toContain("Estimated score 190 / 300");
   expect(main()).toContain("HSK 3 pass mark: 180 / 300.");
   expect(screen.getByText("Passed")).toBeTruthy();
-  expect(main()).toContain("HSK 4 is open. HSK 4 and above · Coming later.");
+  expect(main()).toContain(
+    "Your pass is kept. HSK 4 opens when its lessons arrive.",
+  );
+  expect(main()).not.toContain("HSK 4 is open");
   expect(main()).toContain("Writing 40 / 100");
 });
 
@@ -82,11 +88,99 @@ test("a next level with lessons is only said to be open", () => {
 
 test.each([
   ["a mock not passed", { total: 179, passed: false }, "1 pt to pass"],
-  ["a mini mock", { length: "mini" as const }, "Passed"],
-])("%s opens no level", (_name, changed, verdict) => {
+  ["one stored as not passed", { total: 190, passed: false }, "Not passed"],
+])("%s opens no level and says nothing of one", (_name, changed, verdict) => {
   show({ result: result(changed) });
   expect(screen.getByText(verdict)).toBeTruthy();
-  expect(main()).not.toContain("is open");
+  expect(main()).not.toMatch(/is open|next level|is kept/);
+});
+
+test("the verdict is the stored one, whatever the line says today", () => {
+  show({ result: result({ total: 170, passed: true }) });
+  expect(screen.getByText("Passed")).toBeTruthy();
+});
+
+test("a passed mini mock says it opens nothing", () => {
+  show({ result: result({ length: "mini" }) });
+  expect(main()).toContain("HSK 3 · Mini mock");
+  expect(main()).toContain("Only a full mock opens the next level.");
+  expect(main()).not.toMatch(/is open|is kept/);
+});
+
+test("a level with no pass line has no verdict", () => {
+  show({ result: result({ level: 7, passed: null }) });
+  expect(screen.getByRole("status").textContent).toMatch(/mean\.$/);
+  expect(main()).not.toMatch(/Passed|Not passed|to pass|Band estimate/);
+});
+
+const toneOf = (element: Element | null | undefined) =>
+  (element as HTMLElement).style.getPropertyValue("--tone-text");
+
+test("the verdict and each section are coloured against the pass line", () => {
+  show({ result: result({ passed: false, total: 179 }) });
+  const { exam } = byId(3);
+  expect(toneOf(screen.getByText("1 pt to pass"))).toBe(
+    verdictTone(false).text,
+  );
+  const rows = screen.getAllByRole("listitem");
+  expect(toneOf(rows[0])).toBe(scoreTone(80, exam).text);
+  expect(toneOf(rows[2])).toBe(scoreTone(40, exam).text);
+  expect(scoreTone(80, exam).text).not.toBe(scoreTone(40, exam).text);
+});
+
+test.each([
+  [1, "L2", "Listening · replies"],
+  [1, "R3", "Reading · word bank"],
+  [2, "L2", "Listening · picture match"],
+  [2, "R3", "Reading · replies"],
+  [3, "L1", "Listening · picture match"],
+  [3, "R3", "Reading · ★ questions"],
+  [4, "L1", "Listening"],
+  [4, "R2", "Reading"],
+])("part %i %s is named %s", (level, id, name) => {
+  expect(partName(level, id)).toBe(name);
+});
+
+test("one line stays through the changes and ends by saying the result", () => {
+  const props = {
+    marking: "running" as const,
+    online: true,
+    onRetry: vi.fn(),
+    onDone: vi.fn(),
+  };
+  const page = (state: TestResult | "waiting") => (
+    <MemoryRouter>
+      <Report {...props} result={state} />
+    </MemoryRouter>
+  );
+  const { rerender } = render(page("waiting"));
+  const line = screen.getByRole("status");
+  expect(line.textContent).toContain("as soon as we can reach the server");
+  rerender(page(marking));
+  expect(line.textContent).toBe("Writing is being marked…");
+  rerender(page(result()));
+  expect(screen.getByRole("status")).toBe(line);
+  expect(line.textContent).toBe("Estimated score 190 / 300. Passed.");
+});
+
+test("a used-up cap says when, and offers no button", () => {
+  show({
+    result: marking,
+    marking: "capped",
+    resetsAt: "2026-03-02T00:00:00+00:00",
+  });
+  expect(screen.getByRole("status").textContent).toMatch(
+    /can be marked from \w+,? \d+:\d\d/,
+  );
+  expect(screen.queryByRole("button", { name: "Try again" })).toBeNull();
+});
+
+test("Try again leaves the focus on the line that says what happens", () => {
+  show({ result: marking, marking: "failed" });
+  fireEvent.click(screen.getByRole("button", { name: "Try again" }), {
+    detail: 1,
+  });
+  expect(document.activeElement).toBe(screen.getByRole("status"));
 });
 
 test("the parts are named, and Writing is one score", () => {
@@ -119,7 +213,7 @@ test.each([
 );
 
 test.each([
-  [true, "Saved on this phone. Sending your answers…"],
+  [true, "Your answers are sent as soon as we can reach the server."],
   [false, "Your results will be ready when you're back online."],
 ])("a mock still to be sent says so (online %s)", (online, said) => {
   show({ result: "waiting", online });

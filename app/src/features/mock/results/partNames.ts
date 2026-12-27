@@ -32,6 +32,13 @@ const NAMES: Record<number, Record<string, string>> = {
   },
 };
 
-// HSK 4 and above have no paper yet, so a part of theirs keeps its id.
+export const SECTIONS: Record<string, string> = {
+  L: "Listening",
+  R: "Reading",
+  W: "Writing",
+};
+
+// HSK 4 and above have no paper yet, so a part of theirs is named by its
+// section, the first letter of its id.
 export const partName = (level: number, id: string) =>
-  NAMES[level]?.[id] ?? `Part ${id}`;
+  NAMES[level]?.[id] ?? SECTIONS[id.charAt(0)] ?? id;

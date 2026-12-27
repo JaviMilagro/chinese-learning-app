@@ -76,8 +76,10 @@ test("a passed full mock shows the estimate and the open level", async ({
 }) => {
   await stored(page, final);
   await page.goto(ADDRESS);
-  await expect(page.getByText("223 / 300")).toBeVisible();
-  await expect(page.getByText(/^HSK 4 is open\./)).toBeVisible();
+  await expect(page.getByText("223 / 300", { exact: true })).toBeVisible();
+  await expect(
+    page.getByText("Your pass is kept. HSK 4 opens when its lessons arrive."),
+  ).toBeVisible();
   await page.getByRole("button", { name: "Part breakdown" }).click();
   await expect(page.getByText("Listening · talks")).toBeVisible();
   await page.screenshot({
