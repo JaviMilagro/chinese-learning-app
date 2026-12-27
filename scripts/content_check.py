@@ -411,6 +411,8 @@ class Checker:
             self.need(spelt == script, f"tokensWithPinyin do not spell the text: {script}")
             I._heard(self, script, said)
             self.says("instruction", path, script)
+            readers = self.readers.get(path or "")
+            self.need(readers in (None, ["nostos"]), f"{line['part']}: nostos reads it: {readers}")
             missing = path is None and self.released
             self.need(
                 not missing, f"{line['part']}: a paper is out, so its instruction is recorded"
@@ -833,7 +835,9 @@ def main(args: list[str]) -> int:
     result = check(content, drafts=drafts)
     # the rules of a whole paper, over every file that has its shape, so one run says all
     exam, quiz = (schema_validator(n).is_valid for n in ("exam", "quiz"))
-    if (content / "exam-formats.json").is_file():
+    # without a sound exam-formats.json there is nothing to hold a paper against
+    broken = any(e.startswith("exam-formats.json") for e in result.errors)
+    if (content / "exam-formats.json").is_file() and not broken:
         papers = paper_check.check(content, drafts, exam, quiz)
         result = result._replace(errors=result.errors + papers)
     for e in result.errors:

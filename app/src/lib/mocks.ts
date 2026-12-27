@@ -5,7 +5,18 @@
 // The names alone: nothing here reads a paper.
 const PAPERS = Object.keys(import.meta.glob("@exams/*.json"));
 
+export const paperId = (path: string) =>
+  path.slice(path.lastIndexOf("/") + 1, -".json".length);
+
+// The names of the level's papers, of one length where one is given.
+export const paperIds = (
+  level: number,
+  length?: "full" | "mini",
+  papers: readonly string[] = PAPERS,
+) => {
+  const start = `hsk${String(level)}-${length ? `${length}-` : ""}`;
+  return papers.map(paperId).filter((id) => id.startsWith(start));
+};
+
 export const hasMock = (level: number, papers: readonly string[] = PAPERS) =>
-  papers.some((path) =>
-    path.slice(path.lastIndexOf("/") + 1).startsWith(`hsk${String(level)}-`),
-  );
+  paperIds(level, undefined, papers).length > 0;
