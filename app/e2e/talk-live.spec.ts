@@ -505,11 +505,73 @@ for (const large of [false, true])
     if (large) await doubleText(page);
     await fits(page);
     if (!large) await expect(button(page, "End")).toBeInViewport({ ratio: 1 });
-    await starter.scrollIntoViewIfNeeded();
-    await expect(starter).toBeInViewport({ ratio: 1 });
+    // With the text doubled its place scrolls inside, down to its last line.
+    const last = starter.getByText("Tell me about a good friend.");
+    await last.scrollIntoViewIfNeeded();
+    await expect(last).toBeInViewport({ ratio: 1 });
+    if (!large) await expect(starter).toBeInViewport({ ratio: 1 });
     await starter.click();
     await expect(page.getByRole("listitem")).toHaveCount(2);
     await expect(starter).toHaveCount(0);
+  });
+
+for (const [width, height, large] of [
+  [390, 844, false],
+  [320, 568, false],
+  [390, 844, true],
+  [375, 667, true],
+] as const)
+  test(`nothing moves as the starters change at ${String(width)}x${String(height)} (double text: ${String(large)})`, async ({
+    page,
+    context,
+  }) => {
+    await page.setViewportSize({ width, height });
+    await page.clock.install();
+    await standIns(context, 7);
+    await start(page);
+    await expect(page.getByRole("status")).toHaveText("Listening to you");
+    await page.clock.runFor(10_000);
+    const starter = page.getByRole("button", { name: /^Talk about:/ });
+    await expect(starter).toBeVisible();
+    if (large) {
+      await doubleText(page);
+      // The list is followed again, as after anything that changes what fits.
+      await button(page, "Pinyin").click();
+      await button(page, "Pinyin").click();
+    }
+    // Where the things around the starter stand, on the page.
+    const stands = () =>
+      page.evaluate(() => {
+        const list = document.querySelector("ol");
+        const end = [...document.querySelectorAll("button")].find(
+          (button) => button.textContent === "End",
+        );
+        const newest = list?.querySelector("li:last-child");
+        if (!list || !end || !newest) throw new Error("no talk on the screen");
+        return {
+          end: Math.round(end.getBoundingClientRect().top + window.scrollY),
+          list: list.clientHeight,
+          // How much of the newest line lies under the list's edge.
+          hidden: Math.max(
+            0,
+            Math.round(
+              newest.getBoundingClientRect().bottom -
+                list.getBoundingClientRect().bottom,
+            ),
+          ),
+        };
+      });
+    await expect.poll(async () => (await stands()).hidden).toBe(0);
+    const first = await stands();
+    const seen = new Set<string>();
+    // Through every starter of the level, typing and whole.
+    for (let step = 0; step < 90 && seen.size < 7; step++) {
+      await page.clock.runFor(700);
+      seen.add((await starter.getAttribute("aria-label")) ?? "");
+      expect(await stands()).toEqual(first);
+    }
+    expect(seen.size).toBe(7);
+    if (!large) await expect(button(page, "End")).toBeInViewport({ ratio: 1 });
   });
 
 for (const large of [false, true])

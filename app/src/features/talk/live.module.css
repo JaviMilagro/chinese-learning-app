@@ -41,6 +41,10 @@
   min-height: 220px;
 }
 
+.middle:has(.starters) {
+  min-height: 190px;
+}
+
 .turns {
   display: flex;
   flex: 1 1 0;
@@ -156,15 +160,36 @@
 
 .starters {
   display: flex;
+  flex: 0 1 auto;
   flex-direction: column;
+  min-height: 0;
+  overflow-y: auto;
   font-size: 12px;
   color: var(--secondary-text);
 }
 
-/* As high as a whole starter, so that typing one moves nothing. */
-.starter {
+/* One place for them all, so that nothing moves while they change. Where it
+   does not fit, at the list's cost, it scrolls inside. */
+.place {
+  display: grid;
+}
+
+.place > * {
+  grid-area: 1 / 1;
   min-height: 72px;
   padding: 6px 8px;
+  overflow-wrap: break-word;
+}
+
+.sizer {
+  visibility: hidden;
+}
+
+.starter {
+  /* Its words from the top: a button centres them in the place otherwise. */
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
   border: 0;
   border-radius: var(--radius-medium);
   background: transparent;
@@ -172,7 +197,6 @@
   font: inherit;
   text-align: start;
   cursor: pointer;
-  overflow-wrap: break-word;
 }
 
 .question {
@@ -199,8 +223,8 @@
     zoom: 0.6;
   }
 
-  /* While the help is open, its room matters more than 小雅. */
-  .screen:has(.help) .orb > :first-child {
+  /* While the help or a starter is there, its room matters more than 小雅. */
+  .screen:has(.help, .starters) .orb > :first-child {
     display: none;
   }
 }

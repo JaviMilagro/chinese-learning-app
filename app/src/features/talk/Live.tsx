@@ -103,12 +103,18 @@ function Talk({
     help,
     toggleHelp,
     heard,
-    taken,
+    picked: taken,
+    unsent,
     pickStarter,
   } = useTalk(start);
   const [kept, keep] = useTalkPinyin();
   // Picked in this talk, and so held even where the device refuses to keep it.
   const [picked, setPicked] = useState<"on" | "off">();
+  // Where the starters' order stands.
+  const [at, setAt] = useState(0);
+  const nextStarter = useCallback(() => {
+    setAt((now) => now + 1);
+  }, []);
   const shown = (picked ?? kept ?? (withPinyin ? "on" : "off")) === "on";
   const pinyin = usePinyin(session, turns, shown, content);
   // A file of the app could not be fetched: the app offers Reload, and asking
@@ -126,8 +132,10 @@ function Talk({
       !speaking &&
       !muted &&
       turns.at(-1)?.speaker === "agent",
-    begun: taken || turns.some(({ speaker }) => speaker === "user"),
+    begun: taken > 0 || turns.some(({ speaker }) => speaker === "user"),
     heard,
+    picked: taken,
+    line: turns.at(-1)?.id ?? 0,
   });
   // Out of the way while the help drawer is open: both want the same room.
   const offering = offered && starters.length > 0 && !help.open;
@@ -220,6 +228,8 @@ function Talk({
           }}
           role="log"
           aria-label="Live conversation"
+          // Where the focus goes from a starter that has been taken.
+          tabIndex={-1}
           className={styles.turns}
         >
           {turns.map((turn) => (
@@ -258,9 +268,24 @@ function Talk({
           ))}
         </ol>
         {offersHelp && help.open && <Help id={helpId} found={help.found} />}
+        {offering && (
+          <Starters
+            starters={starters}
+            at={at}
+            onNext={nextStarter}
+            withPinyin={shown}
+            onPick={(question) => {
+              if (!pickStarter(question)) return;
+              nextStarter();
+              list.current?.focus();
+            }}
+          />
+        )}
       </div>
-      {offering && (
-        <Starters starters={starters} withPinyin={shown} onPick={pickStarter} />
+      {unsent && (
+        <p role="alert" className={styles.privacy}>
+          The question did not reach 小雅. Tap it to try again.
+        </p>
       )}
       {help.unanswered && (
         <p role="alert" className={styles.privacy}>

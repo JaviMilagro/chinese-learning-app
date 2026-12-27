@@ -52,9 +52,11 @@ export function useTalk({ level, topicId, englishHelp }: TalkStart) {
     unanswered?: boolean;
   }>({ open: false });
   const ask = useRef<() => void>(() => undefined);
-  const pick = useRef<(question: string) => void>(() => undefined);
+  const pick = useRef<(question: string) => boolean>(() => false);
   const [heard, setHeard] = useState(0);
-  const [taken, setTaken] = useState(false);
+  const [picked, setPicked] = useState(0);
+  // A tapped starter that could not be sent.
+  const [unsent, setUnsent] = useState(false);
   // The talk's own id, once there is one.
   const [session, setSession] = useState<string>();
   const mute = useRef<(muted: boolean) => void>(() => undefined);
@@ -224,6 +226,7 @@ export function useTalk({ level, topicId, englishHelp }: TalkStart) {
         turn: ({ speaker, zh }) => {
           if (!zh.trim()) return;
           // The learner has replied: what was offered is behind them.
+          setUnsent(false);
           if (speaker === "user") {
             settleHelp();
             setHelp({ open: false });
@@ -267,11 +270,14 @@ export function useTalk({ level, topicId, englishHelp }: TalkStart) {
       const call = await dialled;
       mute.current = call.mute;
       pick.current = (question) => {
-        setTaken(true);
+        const sent = call.askStarter(question);
+        setUnsent(!sent);
+        if (!sent) return false;
+        setPicked((times) => times + 1);
         // She goes on to another line: what was offered is behind.
         settleHelp();
         setHelp({ open: false });
-        call.askStarter(question);
+        return true;
       };
       ask.current = () => {
         if (stuck !== undefined) return;
@@ -331,10 +337,10 @@ export function useTalk({ level, topicId, englishHelp }: TalkStart) {
     feedback: () => finishing.current(),
     help,
     heard,
-    taken,
-    pickStarter: (question: string) => {
-      pick.current(question);
-    },
+    picked,
+    unsent,
+    // Answers whether it was sent.
+    pickStarter: (question: string) => pick.current(question),
     toggleHelp: () => {
       setHelp(({ found }) => ({ open: !help.open, found }));
       // Asked again only while nothing has come.
