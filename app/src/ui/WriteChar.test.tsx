@@ -17,12 +17,14 @@ const box = vi.hoisted(() => {
   const events: WriterEvents = {};
   return { events, restart: vi.fn(), reveal: vi.fn() };
 });
+// Whether the stand-in's strokes came.
+const strokes = vi.hoisted(() => ({ lost: false }));
 vi.mock("./useHanziWriter", () => ({
   useHanziWriter: (_char: string, events: WriterEvents) => {
     box.events = events;
     return {
       target: () => undefined,
-      state: "ready",
+      state: strokes.lost ? "failed" : "ready",
       restart: box.restart,
       reveal: box.reveal,
     };
@@ -32,6 +34,7 @@ vi.mock("./useHanziWriter", () => ({
 afterEach(() => {
   cleanup();
   vi.clearAllMocks();
+  strokes.lost = false;
 });
 
 const clear = () => screen.getByRole("button", { name: "Clear" });
@@ -82,4 +85,17 @@ test("a finished one stands there over Clear, and can be drawn again", () => {
   // The owner of the answer drops it: the box stays cleared.
   rerender(view(false));
   expect(box.reveal).toHaveBeenCalledOnce();
+});
+
+test("a box that cannot load is reported, and only that one", () => {
+  const onFail = vi.fn();
+  const view = () => (
+    <WriteChar target="安" onAnswer={vi.fn()} onFail={onFail} />
+  );
+  const { rerender } = render(view());
+  expect(onFail).not.toHaveBeenCalled();
+  strokes.lost = true;
+  rerender(view());
+  rerender(view());
+  expect(onFail).toHaveBeenCalledOnce();
 });

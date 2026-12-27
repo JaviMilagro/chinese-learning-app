@@ -186,10 +186,13 @@ def test_the_learners_name_is_not_sent_and_comes_back(
     with psycopg.connect(address, autocommit=True) as db:
         db.execute("set role migrator")
         db.execute("update public.profiles set display_name='王小明' where id=%s", (user,))
-    claude.reply = json.dumps({**DRAFT, "takeaway": "Well done, 某某 (mǒumǒu)."})
+    claude.reply = json.dumps({**DRAFT, "takeaway": "Well done, NameA (NameA)."})
     answers = [{"itemId": "hsk3-9/S3/1", "text": "我是王小明", "uncertain": ["王小明"]}]
     response = attempt(api, answers=answers)
     assert "王小明" not in claude.sent[0]["messages"][0]["content"]
+    assert sent(claude)[-1]["zh"] == "我是NameA"
+    assert sent(claude)[-1]["unsure"] == ["NameA"]
+    assert "NameA" in claude.sent[0]["system"]
     assert response.json()["takeaway"] == "Well done, 王小明 (王小明)."
 
 

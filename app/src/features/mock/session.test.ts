@@ -230,6 +230,18 @@ test("a kept mock comes back as it was, in every stage", () => {
     expect(restore(kept(session), paperFor)).toEqual({ paper, session });
 });
 
+test("an item once picked stays so, with its answer or without", () => {
+  const writing = startSection(paper, endSection(paper, reading(), NOW), NOW);
+  const picked = answer(paper, writing, CHAR, "学", NOW, true);
+  expect(picked.picked).toEqual([CHAR]);
+  for (const value of ["好", null]) {
+    const next = answer(paper, picked, CHAR, value, NOW, value !== null);
+    expect(next.picked).toEqual([CHAR]);
+    expect(restore(kept(next), paperFor)?.session.picked).toEqual([CHAR]);
+  }
+  expect(answer(paper, writing, CHAR, "学", NOW).picked).toBeUndefined();
+});
+
 test("what no longer fits a paper of the app is dropped", () => {
   const good = reading();
   const stage = good.stage;
@@ -242,6 +254,8 @@ test("what no longer fits a paper of the app is dropped", () => {
     { ...good, answers: null },
     { ...good, answers: [] },
     { ...good, answers: 5 },
+    { ...good, picked: CHAR },
+    { ...good, picked: ["hsk2-full-9/W1/1"] },
     { ...good, answers: { gone: "A" } },
     { ...good, answers: { [BANK]: 1 } },
     { ...good, stage: null },

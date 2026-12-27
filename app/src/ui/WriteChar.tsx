@@ -17,6 +17,7 @@ export function WriteChar({
   tellsWrong = false,
   onAnswer,
   onClear,
+  onFail,
 }: {
   target: string;
   // Marked for good: the character stands there, and there is no Clear.
@@ -29,6 +30,8 @@ export function WriteChar({
   onAnswer: (answer: string) => void;
   // What was drawn is taken away.
   onClear?: () => void;
+  // The box could not load: nothing can be drawn in it.
+  onFail?: () => void;
 }) {
   const [wrong, setWrong] = useState(0);
   const writer = useHanziWriter(target, {
@@ -47,6 +50,10 @@ export function WriteChar({
     if (shown) reveal();
     // eslint-disable-next-line react-hooks/exhaustive-deps -- a new function each time
   }, [shown]);
+  useEffect(() => {
+    if (state === "failed") onFail?.();
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- a new function each time
+  }, [state]);
   return (
     <div className={styles.write}>
       <HanziWriterBox writer={writer} label="Draw the missing character" />
