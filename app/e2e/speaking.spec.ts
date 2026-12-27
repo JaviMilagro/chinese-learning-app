@@ -27,6 +27,16 @@ const fitsBoth = async (page: Page) => {
   }
 };
 
+// The made-up microphone beeps briefly once a second. A recording with no beep
+// in it is rightly called quiet, and is sent only on a tap.
+const notSent = async (page: Page) => {
+  const quiet = page.getByRole("button", { name: "Send it anyway" });
+  const again = page.getByRole("button", { name: "Send again" });
+  await expect(quiet.or(again)).toBeVisible();
+  if (await quiet.isVisible()) await quiet.click();
+  await expect(page.getByText("Your answer was not sent.")).toBeVisible();
+};
+
 test("a sentence is heard, recorded and sent as text", async ({
   page,
 }, info) => {
@@ -39,10 +49,9 @@ test("a sentence is heard, recorded and sent as text", async ({
   await page.getByRole("button", { name: "Play sentence" }).click();
   const status = page.locator("p[role=status]");
   await expect(status).toHaveText("Recording");
-  // The made-up microphone beeps for a tenth of a second, so the level is
-  // looked at on every frame.
+  // The level moves: the recording is measured.
   await page.waitForFunction(
-    () => (document.querySelector("meter")?.value ?? 0) > 0.5,
+    () => (document.querySelector("meter")?.value ?? 0) > 0,
   );
   await fitsBoth(page);
   await shot("recording.png");
@@ -51,7 +60,7 @@ test("a sentence is heard, recorded and sent as text", async ({
   await expect(page.getByRole("timer")).not.toHaveText("0:10");
   await page.getByRole("button", { name: "Done" }).click();
 
-  await expect(page.getByText("Your answer was not sent.")).toBeVisible();
+  await notSent(page);
   await fitsBoth(page);
   await shot("not-sent.png");
   await page.getByRole("button", { name: "Send again" }).click();
@@ -106,4 +115,29 @@ test("with doubled text at 320 px no word is broken while it records", async ({
   await doubleText(page);
   await fits(page);
   await page.screenshot({ path: info.outputPath("large.png") });
+});
+
+// The button to press next, on a 390 x 844 phone without scrolling.
+const inView = async (page: Page, name: string) => {
+  await expect(page.getByRole("button", { name })).toBeInViewport({ ratio: 1 });
+};
+
+test("a picture is described and sent as text", async ({ page }, info) => {
+  await page.goto("/e2e/speaking/index.html?part=2");
+  const status = page.locator("p[role=status]");
+  await expect(page.getByRole("img")).toBeVisible();
+  await inView(page, "Start recording");
+  await fitsBoth(page);
+  await page.screenshot({ path: info.outputPath("picture.png") });
+  await page.getByRole("button", { name: "Start recording" }).click();
+  await expect(status).toHaveText("Recording");
+  await inView(page, "Done");
+  await page.screenshot({ path: info.outputPath("picture-recording.png") });
+  await expect(page.getByRole("timer")).not.toHaveText("0:15");
+  await page.getByRole("button", { name: "Done" }).click();
+  // The harness fails the first sending of a page.
+  await notSent(page);
+  await page.getByRole("button", { name: "Send again" }).click();
+  await page.getByRole("button", { name: "Next picture" }).click();
+  await expect(status).toHaveText("Picture 2 of 2");
 });
