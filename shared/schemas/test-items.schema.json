@@ -205,6 +205,10 @@
               "image": {
                 "$ref": "defs.schema.json#/$defs/imagePath"
               },
+              "alt": {
+                "description": "One plain English sentence that says what the picture shows",
+                "$ref": "defs.schema.json#/$defs/text"
+              },
               "isSpare": {
                 "type": "boolean"
               }
@@ -373,6 +377,10 @@
               "minimum": 1,
               "maximum": 1000
             },
+            "alt": {
+              "description": "One plain English sentence that says what the picture shows",
+              "$ref": "defs.schema.json#/$defs/text"
+            },
             "english": {
               "description": "The English a quiz question shows: the meaning asked for, or the sentence to build",
               "$ref": "defs.schema.json#/$defs/text"
@@ -432,6 +440,10 @@
               },
               "image": {
                 "$ref": "defs.schema.json#/$defs/imagePath"
+              },
+              "alt": {
+                "description": "One plain English sentence that says what the picture shows",
+                "$ref": "defs.schema.json#/$defs/text"
               },
               "why": {
                 "description": "Quick Quiz: why this wrong option is wrong, shown after answering",

@@ -2,8 +2,8 @@
 // (docs/test-me.md §5.2, showPinyin), and the one gap it may have.
 
 import { Fragment } from "react";
-import type { Tokens } from "../../lib/content-types";
-import styles from "./quiz.module.css";
+import type { Tokens } from "../lib/content-types";
+import styles from "./Sentence.module.css";
 
 const GAP = "____";
 

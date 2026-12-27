@@ -48,6 +48,13 @@ def full_examples() -> dict[str, Any]:
     for fmt in formats:
         fmt["writingMinChars"] = [{"part": "W1", "minChars": 80}]
     docs["quiz/hsk3.json"], docs["exams/hsk2-full-1.json"] = full_items()
+    instruction = {
+        "part": "L1",
+        "script": "茶",
+        "tokensWithPinyin": tokens("茶:chá"),
+        "path": "w.mp4",
+    }
+    docs["exam-instructions.json"] = {"listening": [instruction] * 4}
     return docs
 
 
@@ -56,7 +63,7 @@ def full_items() -> tuple[dict[str, Any], dict[str, Any]]:
     spoken = {**audio(), "introScript": "x", "durationSec": 1}
     words = {"hanzi": "茶", "tokensWithPinyin": tokens("茶:chá")}
     entry = {"letter": "A", "isSpare": False, "word": "茶", "image": "p1.webp",
-             "tokensWithPinyin": tokens("茶:chá")}  # fmt: skip
+             "tokensWithPinyin": tokens("茶:chá"), "alt": "x"}  # fmt: skip
     stimulus = {
         "stimulusId": "hsk2-full-1/R2/s1", "level": 2, "section": "reading", "part": "R2",
         "kind": "bank_words", "audio": spoken, "passage": words, "bank": [entry] * 4,
@@ -67,7 +74,7 @@ def full_items() -> tuple[dict[str, Any], dict[str, Any]]:
     item.update(audio=spoken, stimulusId=stimulus["stimulusId"], grammarId="G2-001")
     item["prompt"] = {
         "hanzi": "茶", "tokensWithPinyin": tokens("茶:chá"), "gapPinyin": "chá",
-        "givenWord": "茶", "image": "p1.webp", "minChars": 1,
+        "givenWord": "茶", "image": "p1.webp", "minChars": 1, "alt": "x",
     }  # fmt: skip
     item["answer"] = {
         "correctKey": "A", "correctOrder": ["茶"], "targetChar": "茶", "strokeDataRef": "茶",
@@ -81,6 +88,7 @@ def full_items() -> tuple[dict[str, Any], dict[str, Any]]:
     asked = next(i for i in taught["items"] if i["options"])
     asked["prompt"].update(english="x", tiles=[{"hanzi": "茶", "pinyin": "chá"}] * 3)
     asked["answer"]["otherOrders"] = [["茶"]]
+    item["options"][0]["alt"] = "x"
     taught["stimuli"] = [stimulus]
     form["stimuli"], form["items"] = [stimulus], [item]
     return taught, form
