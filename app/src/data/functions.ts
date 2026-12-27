@@ -195,12 +195,17 @@ export function useLatestResult(
 }
 
 // The server's two calls to a model can take this long together.
-export const MARK_LIMIT_MS = 100_000;
+const MARK_LIMIT_MS = 100_000;
 
-// Resolves once the mock is stored on the device. The outbox sends it in its
-// turn, and the server scores it.
+// Resolves once the mock is stored on the device and the hooks show it. The
+// outbox sends it, and the server scores it.
 export async function submitMock(request: MockRequest): Promise<void> {
-  await queue({ fn: "submit_mock", args: { p_request: request } });
+  const learner = await currentLearner();
+  await learner.addShown({
+    fn: "submit_mock",
+    args: { p_request: request },
+    at: new Date().toISOString(),
+  });
 }
 
 // "waiting" while it is still to be sent, null when there is no such mock,
@@ -248,8 +253,8 @@ export function useWritingSubmissions(resultId: string) {
   );
 }
 
-// The paper of every mock sat at a level, those still to be sent included,
-// oldest first: for choosing the next one. Undefined until the results have
+// The paper of the mocks sat at a level, of the newest 100 the device holds and
+// those still to be sent, oldest first: for choosing the next one. Undefined until the results have
 // been read once.
 export function useSatForms(level: number): string[] | undefined {
   const { results, waitingMocks } = useView();

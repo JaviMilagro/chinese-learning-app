@@ -2,11 +2,13 @@
 
 import { act, renderHook, waitFor } from "@testing-library/react";
 import { expect, test, vi } from "vitest";
+import { countUnsaved, learnerToken, signOut } from "./account";
 import { ApiError } from "./api";
 import { signIn } from "./fake-supabase";
 import {
-  MARK_LIMIT_MS,
   markMock,
+  saveQuizResult,
+  setLevel,
   submitMock,
   useMockResult,
   useProfile,
@@ -15,17 +17,22 @@ import {
   type MockRequest,
 } from "./functions";
 import { currentLearner } from "./learner";
+import { FIRST_RETRY_MS } from "./outbox";
 import { onboarded, setUpShell } from "./test-shell";
 
 const shell = setUpShell("mock");
 
-const mock = (formId: string): MockRequest => ({
+const SENTENCE = "我很好。";
+const mock = (formId: string, level = 2): MockRequest => ({
   id: crypto.randomUUID(),
-  level: 2,
+  level,
   length: "mini",
   delivery: "computer",
   formId,
-  answers: [{ itemId: "one", answer: null }],
+  answers: [
+    { itemId: "one", answer: SENTENCE },
+    { itemId: "two", answer: "B" },
+  ],
 });
 
 async function open(id: string) {
@@ -49,91 +56,238 @@ const posts = () =>
 const sendAgain = async () => {
   await act(async () => (await currentLearner()).outbox.flush());
 };
-const sentence = (id: string) => {
-  shell.server.submissions(shell.me).set(`${id} one`, {
-    test_result_id: id,
-    item_id: "one",
-    answer_text: "我很好。",
-    feedback: null,
+const unsent = async () => (await currentLearner()).outbox.unsent();
+const refused = async () => (await currentLearner()).outbox.refused();
+const fail = (status: number, code: string) => {
+  shell.server.state.apiError = { status, code };
+};
+const offline = () => {
+  fail(503, "provider_unavailable");
+};
+const stored = async (request: MockRequest) => {
+  await act(() => submitMock(request));
+  await waitFor(async () => {
+    expect(await unsent()).toEqual([]);
   });
 };
+
+// docs/contracts/app.md, A finished mock.
+test("the hooks show the mock as soon as it is submitted", async () => {
+  const request = mock("hsk2-mini-1");
+  const shown = await open(request.id);
+  offline();
+  await act(() => submitMock(request));
+  expect(shown.current.row).toBe("waiting");
+  expect(shown.current.sat).toEqual(["hsk2-mini-1"]);
+});
 
 test("a mock waits in the outbox and is sent with the same id", async () => {
   const request = mock("hsk2-mini-1");
   const shown = await open(request.id);
   expect(shown.current.row).toBeNull();
-  shell.server.state.apiError = { status: 503, code: "provider_unavailable" };
-  sentence(request.id);
+  offline();
   await act(() => submitMock(request));
-  await waitFor(() => {
-    expect(shown.current.row).toBe("waiting");
-  });
-  expect(shown.current.sat).toEqual(["hsk2-mini-1"]);
+  await sendAgain();
+  expect(shown.current.row).toBe("waiting");
+  expect(await unsent()).toHaveLength(1);
 
   shell.server.state.apiError = null;
   await sendAgain();
   await waitFor(() => {
     expect(shown.current.row).toMatchObject({ status: "marking" });
   });
-  expect(posts().map((c) => c.body)).toEqual([request]);
+  expect(posts().length).toBeGreaterThan(1);
+  for (const { body } of posts()) expect(body).toEqual(request);
   expect(shown.current.sat).toEqual(["hsk2-mini-1"]);
   expect(shown.current.sentences).toEqual([
-    { itemId: "one", answerText: "我很好。", feedback: null },
+    { itemId: "one", answerText: SENTENCE, feedback: null },
   ]);
 });
 
-// An unknown paper is what a server behind the app answers.
-test.each([
-  [404, "not_found", "waiting"],
-  [422, "invalid", null],
-  [409, "conflict", null],
-  [403, "level_locked", null],
-])("a %i from the server leaves the mock %s", async (status, code, left) => {
+// A mock that the server answers with this error, once sent again.
+async function sendRefused(status: number, code: string) {
   const request = mock("hsk2-mini-1");
   const shown = await open(request.id);
-  shell.server.state.apiError = { status, code };
+  fail(status, code);
   await act(() => submitMock(request));
   await sendAgain();
+  return shown;
+}
+
+// An unknown paper is what a server behind the app answers.
+test.each([
+  [404, "not_found"],
+  [401, "not_signed_in"],
+  [429, "cap_reached"],
+  [500, "internal"],
+  [503, "provider_unavailable"],
+])("a %i keeps the mock to be sent again", async (status, code) => {
+  const shown = await sendRefused(status, code);
+  expect(posts().length).toBeGreaterThan(0);
+  expect(await unsent()).toHaveLength(1);
+  expect(await refused()).toEqual([]);
+  expect(shown.current.row).toBe("waiting");
+});
+
+test.each([
+  [422, "invalid"],
+  [409, "conflict"],
+  [403, "level_locked"],
+])("a %i drops the mock and reports it", async (status, code) => {
+  const shown = await sendRefused(status, code);
+  await waitFor(async () => {
+    expect(await refused()).toHaveLength(1);
+  });
+  expect(await unsent()).toEqual([]);
   await waitFor(() => {
-    expect(shown.current.row).toBe(left);
+    expect(shown.current.row).toBeNull();
   });
 });
 
-test("the papers sat are oldest first, without repeating a waiting one", async () => {
-  const first = mock("hsk2-mini-2");
-  const second = mock("hsk2-mini-1");
-  const shown = await open(second.id);
+test("a mock that cannot be sent holds nothing back", async () => {
+  const first = mock("hsk2-mini-1");
+  const second = mock("hsk2-mini-2");
+  await open(first.id);
+  offline();
   await act(() => submitMock(first));
+  await act(() => submitMock(second));
+  await act(() => setLevel(3));
+  await sendAgain();
   await waitFor(() => {
-    expect(posts()).toHaveLength(1);
+    expect(shell.server.profiles.get(shell.me)?.hsk_level).toBe(3);
   });
-  shell.server.state.apiError = { status: 503, code: "provider_unavailable" };
-  await act(() => submitMock(second));
-  await act(() => submitMock(second));
+  // Both mocks were tried, and both are still to be sent, so signing out warns.
+  expect(new Set(posts().map((c) => (c.body as MockRequest).id))).toEqual(
+    new Set([first.id, second.id]),
+  );
+  expect(await countUnsaved()).toBe(2);
+});
+
+test("a mock that failed is tried again by itself", async () => {
+  const request = mock("hsk2-mini-1");
+  const shown = await open(request.id);
+  offline();
+  await act(() => submitMock(request));
   await waitFor(() => {
-    expect(shown.current.sat).toEqual(["hsk2-mini-2", "hsk2-mini-1"]);
+    expect(posts().length).toBeGreaterThan(0);
+  });
+  shell.server.state.apiError = null;
+  await waitFor(
+    () => {
+      expect(shown.current.row).toMatchObject({ status: "marking" });
+    },
+    { timeout: FIRST_RETRY_MS * 3 },
+  );
+});
+
+test("the papers sat at a level are oldest first, each once", async () => {
+  const older = mock("hsk2-mini-3");
+  const newer = mock("hsk2-mini-2");
+  const other = mock("hsk1-mini-1", 1);
+  const waiting = mock("hsk2-mini-1");
+  const shown = await open(waiting.id);
+  for (const request of [older, other, newer]) await stored(request);
+  offline();
+  await act(() => submitMock(mock("hsk1-mini-2", 1)));
+  await act(() => submitMock(waiting));
+  await act(() => submitMock(waiting));
+  expect(shown.current.sat).toEqual([
+    "hsk2-mini-3",
+    "hsk2-mini-2",
+    "hsk2-mini-1",
+  ]);
+  // Stored, and still queued: the answer to it was lost.
+  await act(() => submitMock(older));
+  expect(shown.current.sat).toEqual([
+    "hsk2-mini-3",
+    "hsk2-mini-2",
+    "hsk2-mini-1",
+  ]);
+});
+
+test("a quiz is no mock's result, and each result has its own sentences", async () => {
+  const id = crypto.randomUUID();
+  const request = mock("hsk2-mini-1");
+  const shown = await open(id);
+  await act(() =>
+    saveQuizResult({
+      id,
+      level: 2,
+      totalItems: 1,
+      correctItems: 1,
+      missed: [],
+      skills: ["listening"],
+      asked: [],
+    }),
+  );
+  await stored(request);
+  expect(shown.current.row).toBeNull();
+  expect(shown.current.sentences).toEqual([]);
+});
+
+// A passed full mock unlocks the next level in the database.
+test("what a sent mock unlocked is read with it", async () => {
+  const request = mock("hsk2-mini-1");
+  const shown = await open(request.id);
+  Object.assign(shell.server.profiles.get(shell.me) ?? {}, {
+    highest_unlocked_level: 4,
+  });
+  await stored(request);
+  await waitFor(() => {
+    expect(shown.current.profile?.highestUnlockedLevel).toBe(4);
+  });
+});
+
+test("marking reads what it unlocked", async () => {
+  const request = mock("hsk2-mini-1");
+  const shown = await open(request.id);
+  await stored(request);
+  Object.assign(shell.server.profiles.get(shell.me) ?? {}, {
+    highest_unlocked_level: 4,
+  });
+  await act(() => markMock(request.id));
+  await waitFor(() => {
+    expect(shown.current.profile?.highestUnlockedLevel).toBe(4);
+  });
+});
+
+test("every page of sentences is read, and is there offline", async () => {
+  const id = crypto.randomUUID();
+  for (let n = 0; n < 1001; n++)
+    shell.server.submissions(shell.me).set(`${id} ${String(n)}`, {
+      test_result_id: id,
+      item_id: String(n),
+      answer_text: SENTENCE,
+      feedback: null,
+    });
+  const shown = await open(id);
+  await waitFor(() => {
+    expect(shown.current.sentences).toHaveLength(1001);
+  });
+  shell.server.state.offline = true;
+  shell.restart();
+  const again = renderHook(() => useWritingSubmissions(id)).result;
+  await waitFor(() => {
+    expect(again.current).toHaveLength(1001);
   });
 });
 
 test("marking stores the row and its marks before it resolves", async () => {
   const request = mock("hsk2-mini-1");
   const shown = await open(request.id);
-  sentence(request.id);
-  await act(() => submitMock(request));
-  await waitFor(() => {
-    expect(shown.current.sentences).toHaveLength(1);
-  });
+  await stored(request);
   const limits = vi.spyOn(AbortSignal, "timeout");
   await act(() => markMock(request.id));
-  expect(limits).toHaveBeenCalledWith(MARK_LIMIT_MS);
-  expect(shown.current.row).toMatchObject({ status: "final" });
+  expect(limits).toHaveBeenCalledWith(100_000);
+  expect(shown.current.row).toMatchObject({ status: "final", total: 200 });
   expect(shown.current.sentences?.[0]?.feedback).toEqual({});
 
   // A read that began before the marking ended.
   Object.assign(shell.server.results(shell.me).get(request.id) ?? {}, {
     status: "marking",
   });
-  sentence(request.id);
+  for (const row of shell.server.submissions(shell.me).values())
+    row.feedback = null;
   shell.server.profiles.set(shell.me, {
     ...onboarded(),
     display_name: "Read",
@@ -147,14 +301,92 @@ test("marking stores the row and its marks before it resolves", async () => {
   expect(shown.current.sentences?.[0]?.feedback).toEqual({});
 });
 
+// The database cannot be reached, the backend can.
+test("marks that cannot be read do not undo the marking", async () => {
+  const request = mock("hsk2-mini-1");
+  const shown = await open(request.id);
+  await stored(request);
+  await waitFor(() => {
+    expect(shown.current.sentences).toHaveLength(1);
+  });
+  shell.server.state.down = true;
+  await act(() => markMock(request.id));
+  expect(shown.current.row).toMatchObject({ status: "final" });
+  expect(shown.current.sentences).toHaveLength(1);
+});
+
+test("a mark before the first read passes for no read", async () => {
+  const request = mock("hsk2-mini-1");
+  shell.server.state.down = true;
+  vi.stubEnv("VITE_API_URL", "https://api.test");
+  await act(() => signIn(shell.client, shell.me));
+  const shown = renderHook(() => ({
+    row: useMockResult(request.id),
+    sat: useSatForms(2),
+    sentences: useWritingSubmissions(request.id),
+  })).result;
+  // The mock is at the server, stored from another device.
+  await fetch("https://api.test/mock/results", {
+    method: "POST",
+    headers: {
+      authorization: `Bearer ${(await learnerToken()).token}`,
+    },
+    body: JSON.stringify(request),
+  });
+  await act(() => markMock(request.id));
+  expect(shown.current).toEqual({
+    row: undefined,
+    sat: undefined,
+    sentences: undefined,
+  });
+});
+
+test("signing out while the marks are read is no failure", async () => {
+  const request = mock("hsk2-mini-1");
+  await open(request.id);
+  await stored(request);
+  const real = fetch;
+  vi.stubGlobal("fetch", async (...args: Parameters<typeof fetch>) => {
+    const sent = new Request(...args);
+    if (sent.url.includes("writing_submissions")) await act(() => signOut());
+    return real(sent);
+  });
+  await expect(markMock(request.id)).resolves.toBeUndefined();
+});
+
+test("marks that arrive for a learner who has left are not kept", async () => {
+  const request = mock("hsk2-mini-1");
+  const shown = await open(request.id);
+  await stored(request);
+  const real = fetch;
+  const other = `${shell.me}-other`;
+  shell.server.profiles.set(other, onboarded());
+  let marked = false;
+  const askedAfter: string[] = [];
+  vi.stubGlobal("fetch", async (...args: Parameters<typeof fetch>) => {
+    const sent = new Request(...args);
+    if (marked) askedAfter.push(sent.url);
+    const answer = await real(sent);
+    if (sent.url.endsWith("/mark"))
+      await act(() => signIn(shell.client, other));
+    marked ||= sent.url.endsWith("/mark");
+    return answer;
+  });
+  await act(() => markMock(request.id));
+  // Nothing of the mock is asked for in the name of who came after.
+  expect(askedAfter.filter((url) => url.includes(request.id))).toEqual([]);
+  await waitFor(() => {
+    expect(shown.current.profile).toBeDefined();
+  });
+  expect(shown.current.sat).toEqual([]);
+  expect(shown.current.row).toBeNull();
+});
+
 test("marking that fails rejects with the server's code", async () => {
   const request = mock("hsk2-mini-1");
   const shown = await open(request.id);
-  await act(() => submitMock(request));
-  await waitFor(() => {
-    expect(shown.current.row).toMatchObject({ status: "marking" });
-  });
-  shell.server.state.apiError = { status: 429, code: "cap_reached" };
+  await stored(request);
+  fail(429, "cap_reached");
   await expect(markMock(request.id)).rejects.toThrow(
     new ApiError("cap_reached"),
   );

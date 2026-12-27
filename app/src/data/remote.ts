@@ -205,7 +205,11 @@ async function storedBy({ fn, args }: Write, as: As): Promise<Stored> {
 
 // The server's answers that no later try can change. Anything else may: an
 // unknown paper is `not_found` while the server is behind the app.
-const FINAL: readonly string[] = ["invalid", "conflict", "level_locked"];
+const FINAL: readonly ApiError["code"][] = [
+  "invalid",
+  "conflict",
+  "level_locked",
+];
 
 // A mock goes to the backend, which scores it: the same id on every try.
 async function postMock(

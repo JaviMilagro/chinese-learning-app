@@ -1,6 +1,6 @@
 // The signed-in learner: their outbox, their saved rows and what a screen shows.
 
-import { deleteOutbox, openOutbox } from "./outbox";
+import { deleteOutbox, openOutbox, type Write } from "./outbox";
 import { readAll, readSubmissions, sender } from "./remote";
 import type { ResultRow } from "./results";
 import { EMPTY_VIEW, viewOf, type ProfileRow, type View } from "./rows";
@@ -81,6 +81,12 @@ async function start(client: Client, id: string) {
     if (userId === id)
       show({ ...viewOf(saved, unsent), refused, exam: saved.exam ?? null });
   };
+  // After a write that is stored.
+  const shown = () =>
+    reload().catch((error: unknown) => {
+      // Closed meanwhile, by a change of user: it is stored.
+      if (!outbox.closed) throw error;
+    });
   // Closing the outbox makes a reload that is under way fail; nothing is lost.
   const quietly = (work: Promise<void>) => void work.catch(() => undefined);
   const reread = () =>
@@ -127,6 +133,11 @@ async function start(client: Client, id: string) {
       quietly(reread());
     },
     refresh,
+    // Queued and shown before this resolves, so that the next screen reads it.
+    async addShown(write: Write) {
+      await outbox.add(write);
+      await shown();
+    },
     // A marked mock, shown with its marks before this resolves. Marks that
     // cannot be read now come with a later read.
     async keepMock(row: ResultRow) {
@@ -151,10 +162,7 @@ async function start(client: Client, id: string) {
     // Shown before this resolves, so that the next screen reads it.
     async setExam(exam: string | null) {
       await outbox.setExam(exam);
-      await reload().catch((error: unknown) => {
-        // Closed meanwhile, by a change of user: it is stored.
-        if (!outbox.closed) throw error;
-      });
+      await shown();
     },
     close() {
       listening.abort();
