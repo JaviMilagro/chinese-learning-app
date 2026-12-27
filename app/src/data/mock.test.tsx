@@ -91,6 +91,7 @@ test("the newest mock of a level that waits to be sent is known", async () => {
   const waiting = renderHook(() => ({
     two: useWaitingMock(2),
     one: useWaitingMock(1),
+    any: useWaitingMock(),
     older: useWaitingMockById(first.id),
   })).result;
   expect(waiting.current.two).toBeUndefined();
@@ -102,6 +103,8 @@ test("the newest mock of a level that waits to be sent is known", async () => {
     formId: "hsk2-full-1",
   });
   expect(waiting.current.one).toBeUndefined();
+  // With no level, the newest of any.
+  expect(waiting.current.any).toMatchObject({ id: second.id });
   // Any of them by its id, not only the newest.
   expect(waiting.current.older).toEqual({
     id: first.id,

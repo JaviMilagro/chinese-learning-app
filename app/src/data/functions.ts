@@ -316,11 +316,13 @@ export function useWritingSubmissions(resultId: string) {
   );
 }
 
-// The newest mock of the level still to be sent: it is newer than every result
-// read (docs/contracts/app.md, A finished mock).
-export function useWaitingMock(level: number): WaitingMock | undefined {
+// The newest mock still to be sent, of the level or of any level when none is
+// given: it is newer than every result read (docs/contracts/app.md, A finished mock).
+export function useWaitingMock(level?: number): WaitingMock | undefined {
   const { waitingMocks } = useView();
-  return waitingMocks?.filter((mock) => mock.level === level).at(-1);
+  return waitingMocks
+    ?.filter((mock) => level === undefined || mock.level === level)
+    .at(-1);
 }
 
 // The mock with this id while it is still to be sent: what its results screen

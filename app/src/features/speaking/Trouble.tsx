@@ -3,6 +3,7 @@
 
 import { useEffect, useState } from "react";
 import { clockTime } from "../../lib/format";
+import { MIC_SAID } from "../../lib/microphone";
 import { once } from "../../lib/once";
 import { Button } from "../../ui/Button";
 import { Notice } from "../../ui/focus";
@@ -20,11 +21,7 @@ const SAID: Record<Exclude<Trouble, "cap">, string> = {
   offline:
     "You are offline. Your answer is still here: send it when you are connected again.",
   signedOut: "Please sign in again. Your answer was not sent.",
-  denied:
-    "Microphone access is off. Allow it for this site in your browser, then try again.",
-  none: "No microphone was found. Connect one, then try again.",
-  busy: "The microphone is busy. End your call or close the app that uses it, then try again.",
-  unsupported: "This browser cannot record. Try another browser.",
+  ...MIC_SAID,
 };
 
 // How long a sending takes before the learner is told, and offered a way out.

@@ -3,8 +3,15 @@
 
 import { useEffect, useId, useRef } from "react";
 import type { TestResult } from "../../../data/results";
-import { passRule, scoreOutOf } from "../../../lib/format";
-import { byId, levelState, next, passes } from "../../../lib/levels";
+import {
+  ONLY_FULL_OPENS,
+  passKept,
+  passRule,
+  scoreOutOf,
+  SECTIONS,
+  verdictOf,
+} from "../../../lib/format";
+import { byId, levelState, next } from "../../../lib/levels";
 import { scoreTone, toneVariables, verdictTone } from "../../../lib/theme";
 import { Button } from "../../../ui/Button";
 import { Disclosure } from "../../../ui/Disclosure";
@@ -15,7 +22,7 @@ import { SectionBackground } from "../../../ui/SectionBackground";
 import { MOCK_NAMES } from "../paper";
 import { TimeUp } from "../TimeUp";
 import type { Marking } from "./marking";
-import { partName, SECTIONS } from "./partNames";
+import { partName } from "./partNames";
 import styles from "./report.module.css";
 
 // Where the marking is (marking.ts); of a used-up cap, "free" is one whose time
@@ -40,16 +47,6 @@ function Sections({ result }: { result: TestResult }) {
       ))}
     </ul>
   );
-}
-
-// Whether the total passed is as the server stored it; the line is only counted
-// for how far short a total is.
-function verdictOf(result: TestResult, total: number) {
-  const { exam } = byId(result.level);
-  const rule = passRule(exam);
-  // What the rule says of a full score is its word for a pass.
-  if (result.passed) return rule.gap(exam.maxScore ?? total);
-  return passes(exam, total) ? "Not passed" : rule.gap(total);
 }
 
 // What the learner is told while the result is on its way: one line that stays on
@@ -107,16 +104,15 @@ function Verdict({
           className={styles.badge}
           style={toneVariables(verdictTone(result.passed))}
         >
-          {verdictOf(result, total)}
+          {verdictOf(exam, total, result.passed)}
         </p>
       )}
       {opens && (
         <p className={styles.opened}>
-          {/* Only a full mock unlocks (docs/test-me.md §2.2). */}
           {result.length !== "full"
-            ? "Only a full mock opens the next level."
+            ? ONLY_FULL_OPENS
             : levelState(opens.id, opens.id) === "coming_later"
-              ? `Your pass is kept. ${opens.label} opens when its lessons arrive.`
+              ? passKept(opens.label)
               : `${opens.label} is open.`}
         </p>
       )}
