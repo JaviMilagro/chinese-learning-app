@@ -3,11 +3,15 @@
 // or where it cannot, the characters stand alone.
 
 import { useEffect, useRef, useState } from "react";
-import { api } from "../../data/api";
+import { api, ApiError } from "../../data/api";
+import { hasHanzi } from "../../lib/pinyin";
 import type { Turn } from "./agent";
 import type { Line } from "./topics";
 
-const HAN = /\p{Script=Han}/u;
+// A line with no answer is asked for again when the talk goes on, as past the
+// server's limit a minute: this often at most, and this many at a time.
+const TRIES = 3;
+const AGAIN_AT_ONCE = 3;
 
 export function usePinyin(
   id: string | undefined,
@@ -18,19 +22,29 @@ export function usePinyin(
   const [answers, setAnswers] = useState<ReadonlyMap<string, string>>(
     new Map(),
   );
-  // Each text is asked once, also one that got no answer.
-  const asked = useRef(new Set<string>());
+  // How often each text got no answer. One answered, on its way or never to
+  // be answered counts as done.
+  const failed = useRef(new Map<string, number>());
   useEffect(() => {
     if (!shown || !id) return;
-    for (const { zh } of turns) {
-      if (asked.current.has(zh) || !HAN.test(zh)) continue;
-      if (content.some((line) => line.hanzi === zh)) continue;
-      asked.current.add(zh);
+    let again = AGAIN_AT_ONCE;
+    // The newest first: they are the ones in view.
+    for (const { zh } of [...turns].reverse()) {
+      const times = failed.current.get(zh);
+      if (times !== undefined && (times >= TRIES || again === 0)) continue;
+      if (!hasHanzi(zh) || content.some((line) => line.hanzi === zh)) continue;
+      if (times !== undefined) again--;
+      failed.current.set(zh, TRIES);
       api.pinyinOf(id, zh).then(
         ({ pinyin }) => {
           setAnswers((had) => new Map(had).set(zh, pinyin));
         },
-        () => undefined,
+        (error: unknown) => {
+          const never =
+            error instanceof ApiError &&
+            (error.code === "conflict" || error.code === "not_found");
+          failed.current.set(zh, never ? TRIES : (times ?? 0) + 1);
+        },
       );
     }
   }, [id, turns, shown, content]);

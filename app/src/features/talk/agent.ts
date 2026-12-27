@@ -2,6 +2,7 @@
 // loaded when a talk starts and never with the app.
 
 import type { Routes } from "../../lib/api-types";
+import { hasHanzi } from "../../lib/pinyin";
 
 // A correction 小雅 shows for something the learner said.
 export interface Tip {
@@ -9,6 +10,18 @@ export interface Tip {
   pinyin: string;
   note: string;
 }
+
+// What 小雅 gives a learner who is stuck.
+export interface Help {
+  lastLineEn: string;
+  replies: { zh: string; pinyin: string; english: string }[];
+}
+
+// What her prompt takes for the learner asking (server/talk_agent/agent.json).
+const STUCK = "user_requested_help";
+
+// A part of a tool's call, where it is text at all.
+const text = (part: unknown) => (typeof part === "string" ? part.trim() : "");
 
 export interface Turn {
   speaker: "agent" | "user";
@@ -21,6 +34,7 @@ export interface CallEvents {
   cut: (whole: string, said: string) => void;
   speaking: (speaking: boolean) => void;
   tip: (tip: Tip) => void;
+  help: (help: Help) => void;
   // The call is over, by 小雅's end, ours, or a fault.
   ended: (fault: boolean) => void;
 }
@@ -44,6 +58,16 @@ const TIP_ZH = 40;
 const TIP_PINYIN = 200;
 const TIP_NOTE = 200;
 const length = (text: string) => Array.from(text).length;
+const cut = (text: string, most: number) =>
+  length(text) > most
+    ? `${Array.from(text)
+        .slice(0, most - 1)
+        .join("")}…`
+    : text;
+// The same for the help drawer. Its replies are a sentence each, as a tip's;
+// the English of her line is one or two, and that of a reply one.
+const HELP_LINE = 300;
+const HELP_ENGLISH = 200;
 
 export async function startCall(
   connection: Routes["POST /talk/sessions"]["answer"]["connection"],
@@ -65,27 +89,35 @@ export async function startCall(
     // model's own, so it is looked at before it is shown.
     clientTools: {
       emit_inline_tip: ({ zh, pinyin, note }: Partial<Tip>) => {
-        const text = (part: unknown) =>
-          typeof part === "string" ? part.trim() : "";
         const [natural, why] = [text(zh), text(note)];
         // More than a sentence, or no Chinese at all, is no tip.
-        if (!/\p{Script=Han}/u.test(natural) || length(natural) > TIP_ZH)
-          return;
+        if (!hasHanzi(natural) || length(natural) > TIP_ZH) return;
         if (!why) return;
         const sound = text(pinyin);
         on.tip({
           zh: natural,
           pinyin: length(sound) > TIP_PINYIN ? "" : sound,
-          note:
-            length(why) > TIP_NOTE
-              ? `${Array.from(why)
-                  .slice(0, TIP_NOTE - 1)
-                  .join("")}…`
-              : why,
+          note: cut(why, TIP_NOTE),
         });
+      },
+      emit_help_suggestions: (given: Record<string, unknown>) => {
+        const lastLineEn = cut(text(given.lastLineEn), HELP_LINE);
+        const replies = ["1", "2"]
+          .map((n) => {
+            const sound = text(given[`pinyin${n}`]);
+            return {
+              zh: text(given[`zh${n}`]),
+              pinyin: length(sound) > TIP_PINYIN ? "" : sound,
+              english: cut(text(given[`english${n}`]), HELP_ENGLISH),
+            };
+          })
+          .filter(({ zh }) => hasHanzi(zh) && length(zh) <= TIP_ZH);
+        if (lastLineEn || replies.length) on.help({ lastLineEn, replies });
       },
     },
     onMessage: ({ role, message }) => {
+      // Our own asking for help is nothing the learner said.
+      if (role === "user" && message === STUCK) return;
       on.turn({ speaker: role, zh: message });
     },
     onAgentResponseCorrection: (correction) => {
@@ -118,6 +150,12 @@ export async function startCall(
     id: call.getId(),
     mute: (muted: boolean) => {
       call.setMicMuted(muted);
+    },
+    // Whether it went: the SDK drops what is sent with the room not connected.
+    askHelp: () => {
+      if (!call.isOpen()) return false;
+      call.sendUserMessage(STUCK);
+      return true;
     },
     hangUp: () => call.endSession().catch(() => undefined),
   };

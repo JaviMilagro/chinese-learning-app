@@ -44,6 +44,7 @@ let on: CallEvents;
 const call = {
   id: "conv_1",
   mute: vi.fn(),
+  askHelp: vi.fn(() => true),
   hangUp: vi.fn(() => {
     log.push("hang up");
     return Promise.resolve(undefined);
@@ -89,6 +90,7 @@ beforeEach(() => {
   // As after a tap on Start.
   tapTalk();
   call.mute.mockClear();
+  call.askHelp.mockReset().mockReturnValue(true);
   call.hangUp.mockClear();
 });
 
@@ -896,8 +898,6 @@ test("without an answer the characters stand alone and the talk goes on", async 
   turn("user", "我很忙");
   await settled();
   expect(lines()).toEqual(["小雅: 你忙吗？", "You: 我很忙"]);
-  // Not asked again for the same words.
-  expect(api.pinyinOf).toHaveBeenCalledTimes(2);
 });
 
 test.each([
@@ -951,6 +951,84 @@ test("turned off, the pinyin already shown goes", async () => {
   });
   fireEvent.click(toggle());
   expect(readings()).toEqual([]);
+});
+
+test("a line with no answer is asked again when the talk goes on", async () => {
+  answered();
+  vi.mocked(api.pinyinOf).mockRejectedValueOnce(new ApiError("cap_reached"));
+  await open();
+  await says("Listening to you");
+  turn("agent", "你忙吗？");
+  await settled();
+  expect(readings()).toEqual([]);
+  turn("user", "OK");
+  await vi.waitFor(() => {
+    expect(readings()).toEqual(["读 你忙吗？"]);
+  });
+  turn("user", "OK");
+  await settled();
+  expect(api.pinyinOf).toHaveBeenCalledTimes(2);
+});
+
+test("at HSK 4 it starts on", async () => {
+  await open("/talk/live", { hsk_level: 4, highest_unlocked_level: 4 });
+  await says("Listening to you");
+  expect(toggle()).toHaveAttribute("aria-pressed", "true");
+});
+
+test("pinyin moves the list only for one at its end; a new line always does", async () => {
+  let answer: (value: { pinyin: string }) => void = () => undefined;
+  vi.mocked(api.pinyinOf).mockImplementation(
+    () =>
+      new Promise((done) => {
+        answer = done;
+      }),
+  );
+  await open();
+  await says("Listening to you");
+  // jsdom lays nothing out: a list 200 high with 700 in it.
+  let height = 700;
+  const list = screen.getByRole("log");
+  Object.defineProperties(list, {
+    scrollHeight: { get: () => height },
+    clientHeight: { value: 200 },
+    scrollTop: { value: 0, writable: true },
+  });
+  const scrolledTo = (top: number) => {
+    list.scrollTop = top;
+    fireEvent.scroll(list);
+  };
+  turn("agent", "你忙吗？");
+  expect(list.scrollTop).toBe(700);
+  // The report of that scroll may come once the list has grown: no one moved.
+  height = 1000;
+  fireEvent.scroll(list);
+  await act(async () => {
+    answer({ pinyin: "nǐ máng ma?" });
+    await Promise.resolve();
+  });
+  expect(list.scrollTop).toBe(1000);
+  height = 700;
+  turn("agent", "你好吗？");
+  scrolledTo(0);
+  await act(async () => {
+    answer({ pinyin: "nǐ hǎo ma?" });
+    await Promise.resolve();
+  });
+  expect(readings()).toEqual(["nǐ máng ma?", "nǐ hǎo ma?"]);
+  expect(list.scrollTop).toBe(0);
+  fireEvent.click(toggle());
+  fireEvent.click(toggle());
+  expect(list.scrollTop).toBe(0);
+  turn("user", "我很忙");
+  expect(list.scrollTop).toBe(700);
+  scrolledTo(500);
+  await act(async () => {
+    list.scrollTop = 400;
+    answer({ pinyin: "wǒ hěn máng" });
+    await Promise.resolve();
+  });
+  expect(list.scrollTop).toBe(700);
 });
 
 test("above HSK 4 it starts off", async () => {
@@ -1276,4 +1354,318 @@ test("where the SDK cannot be loaded, no time is booked and Reload is the way", 
     dispatchEvent(new Event("vite:preloadError"));
   });
   expect(screen.queryByRole("button", { name: "Try again" })).toBeNull();
+});
+
+const found = {
+  lastLineEn: "What are you doing today?",
+  replies: [{ zh: "我看书。", pinyin: "Wǒ kàn shū.", english: "I read." }],
+};
+const gives = () => {
+  act(() => {
+    on.help(found);
+  });
+};
+const drawer = () => screen.queryByRole("region", { name: "English help" });
+
+test("I'm stuck asks once, and shows what 小雅 gives until the reply", async () => {
+  await open();
+  await says("Listening to you");
+  turn("agent", "你今天做什么？");
+  expect(drawer()).toBeNull();
+  click("I'm stuck");
+  expect(call.askHelp).toHaveBeenCalledTimes(1);
+  expect(drawer()).toHaveTextContent("Asking 小雅…");
+  gives();
+  expect(drawer()).toHaveTextContent(
+    "小雅 just saidWhat are you doing today?You could say:我看书。Wǒ kàn shū.I read.",
+  );
+  const hide = screen.getByRole("button", { name: "Hide help" });
+  expect(hide.getAttribute("aria-expanded")).toBe("true");
+  expect(hide.getAttribute("aria-controls")).toBe(drawer()?.id);
+  // Hidden and opened again, it is there without asking.
+  click("Hide help");
+  expect(drawer()).toBeNull();
+  click("I'm stuck");
+  expect(drawer()).toHaveTextContent("I read.");
+  expect(call.askHelp).toHaveBeenCalledTimes(1);
+  turn("agent", "别担心。");
+  expect(drawer()).toHaveTextContent("I read.");
+  turn("user", "我看书。");
+  expect(drawer()).toBeNull();
+  // What was offered went with it: the next line is asked for anew.
+  click("I'm stuck");
+  expect(call.askHelp).toHaveBeenCalledTimes(2);
+  expect(drawer()).toHaveTextContent("Asking 小雅…");
+});
+
+test("one ask is out at a time, and a late answer is not shown", async () => {
+  await open();
+  await says("Listening to you");
+  click("I'm stuck");
+  click("Hide help");
+  click("I'm stuck");
+  expect(call.askHelp).toHaveBeenCalledTimes(1);
+  turn("user", "我看书。");
+  gives();
+  click("I'm stuck");
+  expect(drawer()).toHaveTextContent("Asking 小雅…");
+  expect(call.askHelp).toHaveBeenCalledTimes(2);
+});
+
+test("the lines help was asked for go with the finish, each once", async () => {
+  await open();
+  await says("Listening to you");
+  turn("agent", "好".repeat(101));
+  click("I'm stuck");
+  click("Hide help");
+  click("I'm stuck");
+  click("Hide help");
+  turn("user", "好");
+  turn("agent", "你呢？");
+  click("I'm stuck");
+  click("End");
+  await vi.waitFor(() => {
+    expect(finished()?.signals).toEqual({
+      usedHelp: ["好".repeat(100), "你呢？"],
+    });
+  });
+});
+
+test("no more than fifty lines of help go with the finish", async () => {
+  await open();
+  await says("Listening to you");
+  for (let at = 0; at < 51; at++) {
+    turn("agent", `第${String(at)}句`);
+    click("I'm stuck");
+    turn("user", "好");
+  }
+  click("End");
+  await vi.waitFor(() => {
+    expect(finished()?.signals?.usedHelp).toHaveLength(50);
+  });
+});
+
+test("the second click of a double click leaves the help open", async () => {
+  await open();
+  await says("Listening to you");
+  fireEvent.click(screen.getByRole("button", { name: "I'm stuck" }), {
+    detail: 1,
+  });
+  fireEvent.click(screen.getByRole("button", { name: "Hide help" }), {
+    detail: 2,
+  });
+  expect(drawer()).not.toBeNull();
+});
+
+test.each([
+  ["none", false],
+  ["stuck", true],
+  ["guided", true],
+] as const)(
+  "with English help %s, I'm stuck is offered: %s",
+  async (help, offered) => {
+    await learner();
+    await act(async () => {
+      await (await currentLearner()).setTalkHelp(help);
+    });
+    show();
+    await says("Listening to you");
+    expect(screen.queryByRole("button", { name: "I'm stuck" }) !== null).toBe(
+      offered,
+    );
+  },
+);
+
+test("help that comes at once is shown", async () => {
+  await open();
+  await says("Listening to you");
+  call.askHelp.mockImplementationOnce(() => {
+    gives();
+    return true;
+  });
+  click("I'm stuck");
+  expect(drawer()).toHaveTextContent("I read.");
+});
+
+test("a tip that goes takes the scroll it asked for with it", async () => {
+  await open();
+  await says("Listening to you");
+  turn("user", "两个米饭");
+  tip("两碗米饭");
+  const cancel = vi.spyOn(window, "cancelAnimationFrame");
+  const asked = vi.spyOn(window, "requestAnimationFrame");
+  fireEvent.click(screen.getByRole("button", { name: /^Tip:/ }));
+  const frame = asked.mock.results.at(-1)?.value as number;
+  cleanup();
+  expect(cancel).toHaveBeenCalledWith(frame);
+  vi.restoreAllMocks();
+});
+
+const unanswered = () => screen.queryByText(/did not answer/);
+const wait = (ms: number) => {
+  act(() => {
+    vi.advanceTimersByTime(ms);
+  });
+};
+
+test("after 15 s with no answer it says so, and can be asked again", async () => {
+  await open();
+  await says("Listening to you");
+  vi.useFakeTimers();
+  click("I'm stuck");
+  wait(14_999);
+  expect(unanswered()).toBeNull();
+  wait(1);
+  expect(unanswered()).not.toBeNull();
+  expect(drawer()).toBeNull();
+  // One that comes now is for an ask given up.
+  gives();
+  click("I'm stuck");
+  expect(unanswered()).toBeNull();
+  expect(drawer()).toHaveTextContent("Asking 小雅…");
+  expect(call.askHelp).toHaveBeenCalledTimes(2);
+  // Answered, the clock is gone.
+  gives();
+  wait(20_000);
+  expect(unanswered()).toBeNull();
+  expect(drawer()).toHaveTextContent("I read.");
+  vi.useRealTimers();
+});
+
+test("an ask that could not be sent is said, and its line is not practised", async () => {
+  call.askHelp.mockReturnValue(false);
+  await open();
+  await says("Listening to you");
+  turn("agent", "你好！");
+  click("I'm stuck");
+  expect(unanswered()).not.toBeNull();
+  click("End");
+  await vi.waitFor(() => {
+    expect(finished()?.signals).toBeUndefined();
+  });
+});
+
+test("asked before 小雅 has spoken, no empty line is practised", async () => {
+  await open();
+  await says("Listening to you");
+  click("I'm stuck");
+  click("End");
+  await vi.waitFor(() => {
+    expect(finished()?.signals).toBeUndefined();
+  });
+});
+
+test("I'm stuck waits for the call", async () => {
+  vi.mocked(startCall).mockReturnValue(new Promise(() => undefined));
+  await open();
+  await says("Connecting…");
+  expect(screen.getByRole("button", { name: "I'm stuck" })).toBeDisabled();
+});
+
+test("at the 200th turn the learner's reply still closes the drawer", async () => {
+  await open();
+  await says("Listening to you");
+  for (let at = 0; at < 200; at++) turn("agent", "好");
+  click("I'm stuck");
+  turn("user", "好");
+  expect(drawer()).toBeNull();
+});
+
+// A list 200 high with 700 in it: jsdom lays nothing out.
+function laidOut() {
+  const list = screen.getByRole("log");
+  Object.defineProperties(list, {
+    scrollHeight: { value: 700 },
+    clientHeight: { value: 200 },
+    scrollTop: { value: 0, writable: true },
+  });
+  return (top: number) => {
+    list.scrollTop = top;
+    fireEvent.scroll(list);
+    return list;
+  };
+}
+
+test("the drawer, a tip and a correction move the list only for one at its end", async () => {
+  await open();
+  await says("Listening to you");
+  const scrolledTo = laidOut();
+  turn("agent", "嗯，好的。");
+  turn("user", "两个米饭");
+  const list = scrolledTo(0);
+  click("I'm stuck");
+  expect(list.scrollTop).toBe(0);
+  tip("两碗米饭");
+  expect(list.scrollTop).toBe(0);
+  act(() => {
+    on.cut("嗯，好的。", "嗯，");
+  });
+  expect(list.scrollTop).toBe(0);
+  // Back at the end, it is followed again.
+  scrolledTo(500);
+  list.scrollTop = 400;
+  click("Hide help");
+  expect(list.scrollTop).toBe(700);
+});
+
+test("the pinyin toggle keeps a learner at the end there", async () => {
+  await open();
+  await says("Listening to you");
+  const scrolledTo = laidOut();
+  turn("agent", "嗯，好的。");
+  const list = scrolledTo(500);
+  // Lines with pinyin more or less change how far the end is.
+  list.scrollTop = 400;
+  fireEvent.click(toggle());
+  expect(list.scrollTop).toBe(700);
+});
+
+const askedFor = () =>
+  vi.mocked(api.pinyinOf).mock.calls.map(([, text]) => text);
+const refused = (code: "cap_reached" | "conflict" | "not_found") => {
+  vi.mocked(api.pinyinOf).mockImplementation(() =>
+    Promise.reject(new ApiError(code)),
+  );
+};
+
+test("a line is asked for three times at most", async () => {
+  refused("cap_reached");
+  await open();
+  await says("Listening to you");
+  turn("agent", "好");
+  for (let at = 0; at < 5; at++) {
+    await settled();
+    turn("user", "OK");
+  }
+  await settled();
+  expect(askedFor()).toEqual(["好", "好", "好"]);
+});
+
+test.each(["conflict", "not_found"] as const)(
+  "after %s a line is not asked for again",
+  async (code) => {
+    refused(code);
+    await open();
+    await says("Listening to you");
+    turn("agent", "好");
+    await settled();
+    turn("user", "OK");
+    await settled();
+    expect(askedFor()).toEqual(["好"]);
+  },
+);
+
+test("the newest lines are asked first, and three again at a time", async () => {
+  refused("cap_reached");
+  await open();
+  await says("Listening to you");
+  fireEvent.click(toggle());
+  for (const zh of ["一", "二", "三", "四", "五"]) turn("agent", zh);
+  fireEvent.click(toggle());
+  await settled();
+  expect(askedFor()).toEqual(["五", "四", "三", "二", "一"]);
+  vi.mocked(api.pinyinOf).mockClear();
+  turn("user", "六");
+  await settled();
+  expect(askedFor()).toEqual(["六", "五", "四", "三"]);
 });

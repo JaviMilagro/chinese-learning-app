@@ -61,6 +61,15 @@ const sdk = (turns: number, tip?: Tip) => `export const Conversation = {
     return {
       getId: () => "conv_1",
       setMicMuted() {},
+      isOpen() { return true; },
+      sendUserMessage(text) {
+        const more = window.longHelp ? "Say it in this order. ".repeat(12) : "";
+        if (text === "user_requested_help") options.clientTools.emit_help_suggestions({
+          lastLineEn: "The weather is nice today. What are you going to do?" + more,
+          zh1: "我想去公园走走。", pinyin1: "Wǒ xiǎng qù gōngyuán zǒuzou.", english1: "I want to take a walk in the park." + more,
+          zh2: "我在家看书。", pinyin2: "Wǒ zài jiā kàn shū.", english2: more ? more.slice(0, 180) + "Last words." : "I am reading at home.",
+        });
+      },
       async endSession() {},
     };
   },
@@ -390,6 +399,94 @@ for (const [width, height, tip] of [
     // Nothing here scrolls to it.
     await expect(page.getByText(tip.note.trim())).toBeInViewport({ ratio: 1 });
   });
+
+for (const large of [false, true])
+  test(`the help drawer fits (double text: ${String(large)})`, async ({
+    page,
+    context,
+  }) => {
+    await page.setViewportSize({ width: 320, height: 640 });
+    await standIns(context);
+    await start(page);
+    await button(page, "I'm stuck").click();
+    const help = page.getByRole("region", { name: "English help" });
+    await expect(help).toContainText("I am reading at home.");
+    if (large) await doubleText(page);
+    await fits(page);
+    await help.getByText("I am reading at home.").scrollIntoViewIfNeeded();
+    await expect(help.getByText("I am reading at home.")).toBeInViewport({
+      ratio: 1,
+    });
+    await button(page, "Hide help").click();
+    await expect(help).toHaveCount(0);
+    await expect(button(page, "End")).toBeVisible();
+  });
+
+// As much as the drawer may hold.
+for (const [width, height] of [
+  [390, 844],
+  [320, 568],
+] as const)
+  test(`a long help drawer leaves End on the screen at ${String(width)}x${String(height)}`, async ({
+    page,
+    context,
+  }) => {
+    await page.setViewportSize({ width, height });
+    await standIns(context, 8);
+    await context.addInitScript(() => {
+      (window as unknown as { longHelp: boolean }).longHelp = true;
+    });
+    await start(page);
+    await button(page, "I'm stuck").click();
+    const help = page.getByRole("region", { name: "English help" });
+    await expect(help).toContainText("You could say:");
+    for (const name of ["Hide help", "End"])
+      await expect(button(page, name)).toBeInViewport({ ratio: 1 });
+    // It scrolls inside, down to its last line.
+    await help.getByText("Last words.").last().scrollIntoViewIfNeeded();
+    await expect(help.getByText("Last words.").last()).toBeInViewport();
+  });
+
+for (const [width, height, large] of [
+  [375, 667, false],
+  [320, 568, false],
+  [390, 844, true],
+] as const)
+  test(`End and the replies are in view at ${String(width)}x${String(height)} (double text: ${String(large)})`, async ({
+    page,
+    context,
+  }) => {
+    await page.setViewportSize({ width, height });
+    await standIns(context, 8);
+    await start(page);
+    await button(page, "I'm stuck").click();
+    const help = page.getByRole("region", { name: "English help" });
+    await expect(help).toContainText("You could say:");
+    // With the text doubled the box scrolls inside, and keeps End on the screen.
+    if (large) await doubleText(page);
+    else
+      for (const reply of ["我想去公园走走。", "我在家看书。"])
+        await expect(help.getByText(reply)).toBeInViewport({ ratio: 1 });
+    for (const name of ["Hide help", "End"])
+      await expect(button(page, name)).toBeInViewport({ ratio: 1 });
+  });
+
+test("where even the least does not fit, the help keeps some room", async ({
+  page,
+  context,
+}) => {
+  await page.setViewportSize({ width: 320, height: 568 });
+  await standIns(context, 8);
+  await start(page);
+  await button(page, "I'm stuck").click();
+  const help = page.getByRole("region", { name: "English help" });
+  await expect(help).toContainText("You could say:");
+  await doubleText(page);
+  // The page scrolls instead.
+  expect((await help.boundingBox())?.height).toBeGreaterThan(100);
+  await button(page, "End").scrollIntoViewIfNeeded();
+  await expect(button(page, "End")).toBeInViewport({ ratio: 1 });
+});
 
 for (const large of [false, true])
   test(`a refused microphone says how to allow it (double text: ${String(large)})`, async ({

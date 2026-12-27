@@ -41,7 +41,14 @@ test.each([
       firstMessage: "你好！",
       speed: 1,
     },
-    { turn: vi.fn(), cut: vi.fn(), speaking: vi.fn(), tip: vi.fn(), ended },
+    {
+      turn: vi.fn(),
+      cut: vi.fn(),
+      speaking: vi.fn(),
+      tip: vi.fn(),
+      help: vi.fn(),
+      ended,
+    },
   );
   // As LiveKit reports a closed room: its state, then the reason.
   for (const listener of heard.get("connectionStateChanged") ?? [])

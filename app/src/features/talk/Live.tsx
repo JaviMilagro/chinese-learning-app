@@ -1,7 +1,14 @@
 // The talk itself (docs/talk-to-me.md §4.2): 小雅, what is said with its pinyin,
 // Mute and End.
 
-import { Fragment, useCallback, useEffect, useRef, useState } from "react";
+import {
+  Fragment,
+  useCallback,
+  useEffect,
+  useId,
+  useRef,
+  useState,
+} from "react";
 import { Navigate, useSearchParams } from "react-router";
 import { useProfile, useTalkHelp, useTalkPinyin } from "../../data/functions";
 import { CONTENT_MAX_LEVEL } from "../../lib/config";
@@ -18,6 +25,7 @@ import { useLeave } from "../../ui/useLeave";
 import { useLoaded } from "../../ui/WhenRead";
 import { englishHelp } from "./englishHelp";
 import { Feedback } from "./Feedback";
+import { Help } from "./Help";
 import styles from "./live.module.css";
 import { forgetTap, wasTapped } from "./tap";
 import { openerOf, topicsOf, type Line } from "./topics";
@@ -38,13 +46,15 @@ const isMic = (phase: Phase): phase is MicTrouble => phase in MIC_SAID;
 // An opened tip's note into view: the last one opens below the list's edge. The
 // press opens it first, and it is drawn by the next frame.
 function reveals(tip: HTMLLIElement) {
+  let frame = 0;
   const reveal = () => {
-    requestAnimationFrame(() => {
+    frame = requestAnimationFrame(() => {
       tip.scrollIntoView({ block: "nearest" });
     });
   };
   tip.addEventListener("click", reveal);
   return () => {
+    cancelAnimationFrame(frame);
     tip.removeEventListener("click", reveal);
   };
 }
@@ -65,8 +75,18 @@ function Talk({
   onLeave: () => void;
   onAgain: () => void;
 }) {
-  const { phase, turns, speaking, muted, session, end, feedback, toggleMute } =
-    useTalk(start);
+  const {
+    phase,
+    turns,
+    speaking,
+    muted,
+    session,
+    end,
+    feedback,
+    toggleMute,
+    help,
+    toggleHelp,
+  } = useTalk(start);
   const [kept, keep] = useTalkPinyin();
   // Picked in this talk, and so held even where the device refuses to keep it.
   const [picked, setPicked] = useState<"on" | "off">();
@@ -75,12 +95,30 @@ function Talk({
   // A file of the app could not be fetched: the app offers Reload, and asking
   // again would fail the same way.
   const stale = useStale();
+  const helpId = useId();
+  // 小雅 offers no English where none was chosen.
+  const offersHelp = start.englishHelp !== "none";
   // The newest turn in view. Only the list moves: the page stays put.
   const list = useRef<HTMLOListElement>(null);
-  // Also as pinyin arrives, which makes what is said higher.
+  // Whether the learner stands at the end of the list, and not further back.
+  const atEnd = useRef(true);
+  // Where it stood when last looked at.
+  const top = useRef(0);
+  const follow = useCallback(() => {
+    if (!list.current) return;
+    list.current.scrollTop = list.current.scrollHeight;
+    atEnd.current = true;
+    top.current = list.current.scrollTop;
+  }, []);
+  // A new turn is followed wherever the learner is. A tip, a correction,
+  // pinyin and the help drawer also change what fits: no jump for one reading
+  // back.
+  const newest = useRef(0);
   useEffect(() => {
-    if (list.current) list.current.scrollTop = list.current.scrollHeight;
-  }, [turns, shown, pinyin.answers]);
+    const last = turns.at(-1)?.id ?? 0;
+    if (last > newest.current || atEnd.current) follow();
+    newest.current = Math.max(newest.current, last);
+  }, [turns, shown, pinyin.answers, help, follow]);
   // Muted is said over who speaks: it is what the learner can change.
   const listening = speaking ? "小雅 is speaking" : "Listening to you";
   const who = muted ? "Muted" : listening;
@@ -138,47 +176,63 @@ function Talk({
           <p className={styles.privacy}>No microphone audio is stored.</p>
         )}
       </div>
-      <ol
-        ref={list}
-        role="log"
-        aria-label="Live conversation"
-        className={styles.turns}
-      >
-        {turns.map((turn) => (
-          <Fragment key={turn.id}>
-            <li className={styles.turn} data-speaker={turn.speaker}>
-              <span className={styles.name}>
-                {turn.speaker === "agent" ? "小雅: " : "You: "}
-              </span>
-              <span lang="zh-CN">{turn.zh}</span>
-              {pinyin.of(turn.zh) && (
-                <span lang="zh-Latn" className={styles.pinyin}>
-                  {pinyin.of(turn.zh)}
+      <div className={styles.middle}>
+        <ol
+          ref={list}
+          onScroll={({ currentTarget: at }) => {
+            // Only a move up leaves the end: the report of our own scroll may
+            // come once the list has grown again.
+            if (at.scrollHeight - at.scrollTop - at.clientHeight < 2)
+              atEnd.current = true;
+            else if (at.scrollTop < top.current) atEnd.current = false;
+            top.current = at.scrollTop;
+          }}
+          role="log"
+          aria-label="Live conversation"
+          className={styles.turns}
+        >
+          {turns.map((turn) => (
+            <Fragment key={turn.id}>
+              <li className={styles.turn} data-speaker={turn.speaker}>
+                <span className={styles.name}>
+                  {turn.speaker === "agent" ? "小雅: " : "You: "}
                 </span>
-              )}
-            </li>
-            {turn.tip && (
-              <li key={turn.tip.id} className={styles.tip} ref={reveals}>
-                <Disclosure
-                  label={
-                    <>
-                      Tip: <span lang="zh-CN">{turn.tip.zh}</span>
-                      {turn.tip.pinyin && (
-                        <>
-                          {" "}
-                          <span lang="zh-Latn">({turn.tip.pinyin})</span>
-                        </>
-                      )}
-                    </>
-                  }
-                >
-                  <p className={styles.note}>{turn.tip.note}</p>
-                </Disclosure>
+                <span lang="zh-CN">{turn.zh}</span>
+                {pinyin.of(turn.zh) && (
+                  <span lang="zh-Latn" className={styles.pinyin}>
+                    {pinyin.of(turn.zh)}
+                  </span>
+                )}
               </li>
-            )}
-          </Fragment>
-        ))}
-      </ol>
+              {turn.tip && (
+                <li key={turn.tip.id} className={styles.tip} ref={reveals}>
+                  <Disclosure
+                    label={
+                      <>
+                        Tip: <span lang="zh-CN">{turn.tip.zh}</span>
+                        {turn.tip.pinyin && (
+                          <>
+                            {" "}
+                            <span lang="zh-Latn">({turn.tip.pinyin})</span>
+                          </>
+                        )}
+                      </>
+                    }
+                  >
+                    <p className={styles.note}>{turn.tip.note}</p>
+                  </Disclosure>
+                </li>
+              )}
+            </Fragment>
+          ))}
+        </ol>
+        {offersHelp && help.open && <Help id={helpId} found={help.found} />}
+      </div>
+      {help.unanswered && (
+        <p role="alert" className={styles.privacy}>
+          小雅 did not answer. Tap “I'm stuck” to try again.
+        </p>
+      )}
       <div className={styles.controls}>
         {phase === "live" || phase === "connecting" ? (
           <>
@@ -189,6 +243,19 @@ function Talk({
             >
               {muted ? "Unmute" : "Mute"}
             </Button>
+            {offersHelp && (
+              <Button
+                variant="neutral"
+                disabled={phase !== "live"}
+                expanded={help.open}
+                controls={help.open ? helpId : undefined}
+                onClick={(clicks) => {
+                  if (clicks <= 1) toggleHelp();
+                }}
+              >
+                {help.open ? "Hide help" : "I'm stuck"}
+              </Button>
+            )}
             <Button
               onClick={(clicks) => {
                 if (clicks > 1) return;

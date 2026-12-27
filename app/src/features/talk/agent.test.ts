@@ -21,6 +21,7 @@ const reports = () => ({
   cut: vi.fn(),
   speaking: vi.fn(),
   tip: vi.fn(),
+  help: vi.fn(),
   ended: vi.fn(),
 });
 
@@ -148,6 +149,82 @@ test("a tip is passed on, and one that says nothing is not", async () => {
   ]);
 });
 
+test("asking for help is sent as the agent's prompt names it", async () => {
+  const sendUserMessage = vi.fn();
+  let open = false;
+  sdk.startSession.mockResolvedValue({
+    getId: () => "conv_1",
+    sendUserMessage,
+    isOpen: () => open,
+  });
+  const on = reports();
+  const call = await startCall(
+    {
+      conversationToken: "token",
+      dynamicVariables: {},
+      firstMessage: "你好！",
+      speed: 1,
+    },
+    on,
+  );
+  expect(call.askHelp()).toBe(false);
+  expect(sendUserMessage).not.toHaveBeenCalled();
+  open = true;
+  expect(call.askHelp()).toBe(true);
+  expect(sendUserMessage.mock.calls).toEqual([["user_requested_help"]]);
+  // Sent back as if the learner had said it, it is no turn of theirs.
+  const { onMessage } = sdk.startSession.mock.lastCall?.[0] as {
+    onMessage: (said: { role: string; message: string }) => void;
+  };
+  onMessage({ role: "user", message: "user_requested_help" });
+  onMessage({ role: "user", message: "我很好" });
+  expect(on.turn.mock.calls).toEqual([[{ speaker: "user", zh: "我很好" }]]);
+});
+
+// A call, and the tool its help arrives by.
+async function helps() {
+  sdk.startSession.mockResolvedValue({ getId: () => "conv_1" });
+  const on = await dialled();
+  const { clientTools } = sdk.startSession.mock.lastCall?.[0] as {
+    clientTools: { emit_help_suggestions: (given: object) => void };
+  };
+  return { on, tell: clientTools.emit_help_suggestions };
+}
+
+test("help is passed on with the replies that have words", async () => {
+  const { on, tell } = await helps();
+  tell({
+    lastLineEn: " What did you do? ",
+    zh1: "我看书。",
+    pinyin1: "Wǒ kàn shū.",
+    english1: "I read.",
+    zh2: " ",
+    pinyin2: "a",
+    english2: "b",
+  });
+  tell({ zh2: "我睡觉。", pinyin2: 3 });
+  tell({ lastLineEn: "Hello", zh1: 1 });
+  tell({ lastLineEn: "  ", english1: "nothing to say" });
+  tell({});
+  expect(on.help.mock.calls).toEqual([
+    [
+      {
+        lastLineEn: "What did you do?",
+        replies: [
+          { zh: "我看书。", pinyin: "Wǒ kàn shū.", english: "I read." },
+        ],
+      },
+    ],
+    [
+      {
+        lastLineEn: "",
+        replies: [{ zh: "我睡觉。", pinyin: "", english: "" }],
+      },
+    ],
+    [{ lastLineEn: "Hello", replies: [] }],
+  ]);
+});
+
 test("a tip is no longer than fits the screen, and has Chinese in it", async () => {
   const { on, tell } = await tips();
   // At the limits, each character counted once.
@@ -161,5 +238,26 @@ test("a tip is no longer than fits the screen, and has Chinese in it", async () 
   expect(on.tip.mock.calls).toEqual([
     [{ zh, pinyin, note }],
     [{ zh: "好", pinyin: "", note: `${"b".repeat(199)}…` }],
+  ]);
+});
+
+test("help is no longer than fits the drawer, and its replies are Chinese", async () => {
+  const { on, tell } = await helps();
+  const zh = "好".repeat(40);
+  tell({
+    lastLineEn: "a".repeat(301),
+    zh1: zh,
+    pinyin1: "b".repeat(201),
+    english1: "c".repeat(201),
+    zh2: `${zh}好`,
+  });
+  tell({ zh1: "Latin only" });
+  expect(on.help.mock.calls).toEqual([
+    [
+      {
+        lastLineEn: `${"a".repeat(299)}…`,
+        replies: [{ zh, pinyin: "", english: `${"c".repeat(199)}…` }],
+      },
+    ],
   ]);
 });

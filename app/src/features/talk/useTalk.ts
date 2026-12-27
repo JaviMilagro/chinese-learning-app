@@ -6,7 +6,7 @@ import { api, ApiError } from "../../data/api";
 import { setTalk } from "../../data/functions";
 import type { Routes } from "../../lib/api-types";
 import { refusal, type MicTrouble } from "../../lib/microphone";
-import { loadSdk, startCall, type Tip, type Turn } from "./agent";
+import { loadSdk, startCall, type Help, type Tip, type Turn } from "./agent";
 import type { Finished } from "./Feedback";
 import { finishKept, finishTalk, holdTalk } from "./finish";
 
@@ -21,6 +21,8 @@ const clean = (text: string) =>
     .slice(0, 500)
     .join("");
 const MOST_TURNS = 200;
+// How long 小雅 has to answer a learner who is stuck.
+const HELP_WAIT_MS = 15_000;
 
 // A turn as the screen shows it: the learner's may have a correction.
 export interface Said extends Turn {
@@ -42,6 +44,14 @@ export function useTalk({ level, topicId, englishHelp }: TalkStart) {
   const [turns, setTurns] = useState<readonly Said[]>([]);
   const [speaking, setSpeaking] = useState(false);
   const [muted, setMuted] = useState(false);
+  // The help drawer: whether it is open, and what 小雅 has given for it.
+  const [help, setHelp] = useState<{
+    open: boolean;
+    found?: Help | undefined;
+    // An ask that got no answer, or could not be sent.
+    unanswered?: boolean;
+  }>({ open: false });
+  const ask = useRef<() => void>(() => undefined);
   // The talk's own id, once there is one.
   const [session, setSession] = useState<string>();
   const mute = useRef<(muted: boolean) => void>(() => undefined);
@@ -55,6 +65,19 @@ export function useTalk({ level, topicId, englishHelp }: TalkStart) {
     const said: Said[] = [];
     // Numbers for the turns and their tips.
     let ids = 0;
+    // Whether help is asked for what 小雅 last said, and the lines it was
+    // asked for, which the feedback practises.
+    // The clock of the ask that is out: one at a time.
+    let stuck: number | undefined;
+    const usedHelp: string[] = [];
+    const settleHelp = () => {
+      window.clearTimeout(stuck);
+      stuck = undefined;
+    };
+    const noAnswer = () => {
+      settleHelp();
+      setHelp({ open: false, unanswered: true });
+    };
     // Read through a function: it changes while something is awaited.
     let left = false;
     const gone = () => left;
@@ -138,12 +161,14 @@ export function useTalk({ level, topicId, englishHelp }: TalkStart) {
     const finish = async () => {
       if (finished) return;
       finished = true;
+      settleHelp();
       window.clearTimeout(limit);
       const call = await dialled?.catch(() => undefined);
       await call?.hangUp();
       if (call && talk.conversationId === null) await named(call.id);
       over({
         conversationId: call?.id ?? null,
+        ...(usedHelp.length > 0 && { signals: { usedHelp } }),
         turns: said.map(({ speaker, zh }) => ({
           speaker,
           zh,
@@ -194,7 +219,13 @@ export function useTalk({ level, topicId, englishHelp }: TalkStart) {
       }
       dialled = startCall(connection, {
         turn: ({ speaker, zh }) => {
-          if (said.length >= MOST_TURNS || !zh.trim()) return;
+          if (!zh.trim()) return;
+          // The learner has replied: what was offered is behind them.
+          if (speaker === "user") {
+            settleHelp();
+            setHelp({ open: false });
+          }
+          if (said.length >= MOST_TURNS) return;
           said.push({ id: ++ids, speaker, zh: clean(zh) });
           show();
         },
@@ -209,6 +240,12 @@ export function useTalk({ level, topicId, englishHelp }: TalkStart) {
           show();
         },
         speaking: setSpeaking,
+        help: (found) => {
+          // One that arrives after the reply is for nothing on the screen.
+          if (stuck === undefined) return;
+          settleHelp();
+          setHelp(({ open }) => ({ open, found }));
+        },
         // For what the learner said last.
         tip: (tip) => {
           const turn = said.findLast(({ speaker }) => speaker === "user");
@@ -223,6 +260,22 @@ export function useTalk({ level, topicId, englishHelp }: TalkStart) {
       });
       const call = await dialled;
       mute.current = call.mute;
+      ask.current = () => {
+        if (stuck !== undefined) return;
+        // Set before the send: the answer may come from inside it.
+        stuck = window.setTimeout(noAnswer, HELP_WAIT_MS);
+        if (!call.askHelp()) {
+          noAnswer();
+          return;
+        }
+        const line = said.findLast(({ speaker }) => speaker === "agent");
+        // As the server takes it: fifty lines of a hundred characters.
+        const cut = Array.from(line?.zh ?? "")
+          .slice(0, 100)
+          .join("");
+        if (cut && usedHelp.length < 50 && !usedHelp.includes(cut))
+          usedHelp.push(cut);
+      };
       // Left meanwhile, the finish does this.
       if (!finished) await named(call.id);
       setPhase((now) => (now === "connecting" ? "live" : now));
@@ -244,6 +297,7 @@ export function useTalk({ level, topicId, englishHelp }: TalkStart) {
     });
     return () => {
       left = true;
+      settleHelp();
       letGo();
       // With a finish on its way, its answer lets the talk go.
       if (finished && !sending) release();
@@ -262,6 +316,12 @@ export function useTalk({ level, topicId, englishHelp }: TalkStart) {
       hangUp.current();
     },
     feedback: () => finishing.current(),
+    help,
+    toggleHelp: () => {
+      setHelp(({ found }) => ({ open: !help.open, found }));
+      // Asked again only while nothing has come.
+      if (!help.open && !help.found) ask.current();
+    },
     toggleMute: () => {
       mute.current(!muted);
       setMuted(!muted);
