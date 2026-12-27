@@ -1,84 +1,122 @@
-// The marking of a mock's sentences as the screens follow it: asked for by the
-// score report, looked at by it and by the Mock tab (docs/test-me.md §10).
+// The marking of a mock's sentences (docs/test-me.md §10): what is known of it,
+// in one place, for the score report that asks for it and the Mock tab.
+//
+//   asked ─ an answer "marking" ─▶ marking      either ─▶ final: the row is
+//     ▲                              │ ▲         kept, and both screens show it
+//     │ mark()                 2 × "nothing      │ an answer "marking"
+//     │                          marks it"       │
+//     └──────────────────────────── failed ──────┘
+//   mark() at its cap: capped, or overdue when the cap's time is already past.
 
-import { useEffect, useState } from "react";
-import { NoAnswer } from "../../../data/api";
+import { useEffect, useSyncExternalStore } from "react";
+import { ApiError, ServerError } from "../../../data/api";
 import { lookAtMarking, markMock } from "../../../data/functions";
-import { useOnline } from "../../../ui/useOnline";
 
 const LOOK_MS = 5_000;
-// Refusals in a row before the marking has failed: one can come from a server
-// that is only waking up.
+// The server saying that nothing marks the result, this often with no answer
+// "marking" in between, is a failure.
 const REFUSALS = 2;
 
-// The marking under way of each result, so that coming back to the screen waits
-// for the same one.
-const running = new Map<string, ReturnType<typeof markMock>>();
+export interface Marking {
+  at: "asked" | "marking" | "failed" | "capped" | "overdue";
+  // Our request for the marking is out: it is what tells of a failure then.
+  asking: boolean;
+  refused: number;
+  // With "capped" and "overdue": when the cap is free again.
+  resetsAt?: string | undefined;
+}
 
+const known = new Map<string, Marking>();
+const listeners = new Set<() => void>();
+const subscribe = (listener: () => void) => {
+  listeners.add(listener);
+  return () => listeners.delete(listener);
+};
+
+function put(id: string, change: Partial<Marking>) {
+  const was = known.get(id) ?? { at: "asked", asking: false, refused: 0 };
+  known.set(id, { ...was, ...change });
+  for (const listener of listeners) listener();
+}
+
+// Only the server's own word for it: a lost answer, a proxy's page or another
+// error of the server says nothing of the marking.
+function count(id: string, error: unknown) {
+  if (!(error instanceof ServerError && error.code === "provider_unavailable"))
+    return;
+  const refused = (known.get(id)?.refused ?? 0) + 1;
+  put(id, refused < REFUSALS ? { refused } : { refused, at: "failed" });
+}
+
+// Asks for the marking, unless our request for it is still out.
 export function mark(id: string) {
-  const current =
-    running.get(id) ??
-    markMock(id).finally(() => {
-      running.delete(id);
-    });
-  running.set(id, current);
-  return current;
-}
-
-// Looks at a marking, at once and then every 5 s while the page is visible,
-// until it is done or has failed. `refusals` are those already had. Returns how
-// to stop looking.
-export function follow(
-  id: string,
-  refusals: number,
-  { onRunning, onFailed }: { onRunning?: () => void; onFailed: () => void },
-) {
-  let refused = refusals;
-  let out = false;
-  let stopped = false;
-  // A look can be stopped while it is out.
-  const over = () => stopped;
-  const stop = () => {
-    stopped = true;
-    clearInterval(timer);
-  };
-  const look = async () => {
-    if (stopped || out || document.visibilityState !== "visible") return;
-    out = true;
-    try {
-      const status = await lookAtMarking(id);
-      refused = 0;
-      if (status === "final") stop();
-      else if (!over()) onRunning?.();
-    } catch (error) {
-      // No answer says nothing of the marking.
-      if (!(error instanceof NoAnswer) && !over() && ++refused >= REFUSALS) {
-        stop();
-        onFailed();
+  const was = known.get(id);
+  if (was?.asking) return;
+  put(id, {
+    at: was?.at === "marking" ? "marking" : "asked",
+    asking: true,
+    refused: 0,
+  });
+  markMock(id).then(
+    (status) => {
+      // "marking": another request is marking it.
+      put(id, {
+        asking: false,
+        ...(status === "marking" && { at: "marking" }),
+      });
+    },
+    (error: unknown) => {
+      put(id, { asking: false });
+      if (!(error instanceof ApiError && error.code === "cap_reached")) {
+        count(id, error);
+        return;
       }
-    }
-    out = false;
-  };
-  const timer = setInterval(() => void look(), LOOK_MS);
-  void look();
-  return stop;
+      const { resetsAt } = error;
+      // A time already past can be this device's clock running ahead, so the
+      // cap is still said.
+      const past = resetsAt !== undefined && Date.parse(resetsAt) <= Date.now();
+      put(id, { at: past ? "overdue" : "capped", resetsAt });
+    },
+  );
 }
 
-// Whether the result with this id is being marked now, for a screen that asks
-// for no marking. No id, for a result that waits for none.
-export function useBeingMarked(id: string | undefined): boolean {
-  const online = useOnline();
-  const [seen, setSeen] = useState<string>();
+async function look(id: string) {
+  const asking = known.get(id)?.asking;
+  try {
+    if ((await lookAtMarking(id)) === "marking")
+      put(id, { at: "marking", refused: 0 });
+  } catch (error) {
+    if (!asking) count(id, error);
+  }
+}
+
+// What is known of the marking of this result, and looks at it every 5 s while
+// the page is visible: at once when nothing is known. No id, for a result that
+// waits for none.
+export function useMarking(id: string | undefined): Marking | undefined {
+  const marking = useSyncExternalStore(subscribe, () =>
+    id === undefined ? undefined : known.get(id),
+  );
+  // The 5 s start anew when our request ends, so that no look follows its
+  // answer at once.
+  const asking = marking?.asking ?? false;
   useEffect(() => {
-    if (!id || !online) return;
-    return follow(id, 0, {
-      onRunning: () => {
-        setSeen(id);
-      },
-      onFailed: () => {
-        setSeen(undefined);
-      },
-    });
-  }, [id, online]);
-  return id !== undefined && online && (seen === id || running.has(id));
+    if (!id) return;
+    let out = false;
+    const tick = async () => {
+      const at = known.get(id)?.at;
+      if (out || document.visibilityState !== "visible") return;
+      // Nothing marks a result whose marking was not let through.
+      if (at === "capped" || at === "overdue") return;
+      out = true;
+      await look(id);
+      out = false;
+    };
+    const timer = setInterval(() => void tick(), LOOK_MS);
+    if (!known.has(id)) void tick();
+    return () => {
+      clearInterval(timer);
+    };
+  }, [id, asking]);
+  return marking;
 }

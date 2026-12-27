@@ -6,6 +6,7 @@ import { countUnsaved, learnerToken, signOut } from "./account";
 import { ApiError } from "./api";
 import { signIn } from "./fake-supabase";
 import {
+  lookAtMarking,
   markMock,
   saveQuizResult,
   setLevel,
@@ -298,6 +299,23 @@ test("every page of sentences is read, and is there offline", async () => {
   await waitFor(() => {
     expect(again.current).toHaveLength(1001);
   });
+});
+
+test("while a result is being marked, asking and looking read nothing again", async () => {
+  const request = mock("hsk2-mini-1");
+  await open(request.id);
+  await stored(request);
+  shell.server.state.marking = true;
+  const sent = vi.spyOn(globalThis, "fetch");
+  await act(async () => {
+    await expect(markMock(request.id)).resolves.toBe("marking");
+    await expect(lookAtMarking(request.id)).resolves.toBe("marking");
+  });
+  // The two calls, and none to the project.
+  expect(sent.mock.calls.map(([url]) => String(url))).toEqual([
+    `https://api.test/mock/results/${request.id}/mark`,
+    `https://api.test/mock/results/${request.id}/mark`,
+  ]);
 });
 
 test("marking stores the row and its marks before it resolves", async () => {

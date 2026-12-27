@@ -283,6 +283,29 @@ def test_a_look_tells_a_marking_under_way_from_one_that_is_not(
     assert look(uuid4()).status_code == 404
 
 
+def test_a_marking_that_ends_during_a_look_is_no_failure(
+    mark: Any, claude: Claude, app: FastAPI, result: str, user: UUID, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """The look asks what is under way before it reads the row: the other way round, it would read "marking", then
+    find nothing marking it."""
+    mock_marking._marking.add(result)
+    select = Supabase.select
+
+    def ends_after_the_read(db: Supabase, table: str, **filters: str) -> Any:
+        rows = select(db, table, **filters)
+        # The look's own read, and not the one that finds whose the result is.
+        if table == "test_results" and set(filters) == {"id"}:
+            mock_marking._marking.discard(result)
+        return rows
+
+    monkeypatch.setattr(Supabase, "select", ends_after_the_read)
+    try:
+        look = TestClient(app).get(f"/mock/results/{result}/mark")
+    finally:
+        mock_marking._marking.discard(result)
+    assert (look.status_code, look.json()["status"]) == (200, "marking")
+
+
 def test_someone_elses_result_is_not_found(mark: Any, claude: Claude) -> None:
     assert mark(uuid4()).status_code == 404
     assert claude.sent == []

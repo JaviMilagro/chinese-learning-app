@@ -7,12 +7,13 @@ import {
   ApiError,
   NoAnswer,
   request,
+  ServerError,
   unavailable,
   type Input,
   type Route,
 } from "./request";
 
-export { ApiError, NoAnswer };
+export { ApiError, NoAnswer, ServerError };
 
 async function token() {
   try {

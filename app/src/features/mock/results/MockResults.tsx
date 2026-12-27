@@ -3,7 +3,6 @@
 
 import { useEffect, useState } from "react";
 import { useLocation, useNavigate, useParams } from "react-router";
-import { ApiError, NoAnswer } from "../../../data/api";
 import {
   useMockResult,
   useRefusedMock,
@@ -14,8 +13,8 @@ import { mockName } from "../../../lib/levels";
 import { paperLength } from "../../../lib/mocks";
 import { useOnline } from "../../../ui/useOnline";
 import { isMarked } from "../review/feedback";
-import { follow, mark } from "./marking";
-import { Report, type Marking } from "./Report";
+import { mark, useMarking } from "./marking";
+import { Report } from "./Report";
 
 function Result({ id }: { id: string }) {
   const result = useMockResult(id);
@@ -29,76 +28,39 @@ function Result({ id }: { id: string }) {
   // Set by the mock that led here, where the clock handed it in; it stays
   // with the address through a reload.
   const { state } = useLocation() as { state: { timeUp?: true } | null };
-  // Counts the times the marking was asked for anew.
-  const [attempt, setAttempt] = useState(0);
-  const [failed, setFailed] = useState<{
-    attempt: number;
-    why: Marking;
-    resetsAt?: string | undefined;
-  }>();
   const waits = typeof result === "object" && result?.status === "marking";
 
   useEffect(() => {
-    const again = () => {
-      setAttempt((count) => count + 1);
+    if (!waits) return;
+    const ask = () => {
+      if (navigator.onLine) mark(id);
     };
-    addEventListener("online", again);
+    ask();
+    addEventListener("online", ask);
     return () => {
-      removeEventListener("online", again);
+      removeEventListener("online", ask);
     };
-  }, []);
+  }, [id, waits]);
 
-  useEffect(() => {
-    if (!waits || !navigator.onLine) return;
-    let left = false;
-    let stop: (() => void) | undefined;
-    const watch = (refusals: number) => {
-      if (left) return;
-      stop = follow(id, refusals, {
-        onFailed: () => {
-          setFailed({ attempt, why: "failed" });
-        },
-      });
-    };
-    mark(id).then(
-      (status) => {
-        // Another request is marking it.
-        if (status === "marking") watch(0);
-      },
-      (error: unknown) => {
-        if (!(error instanceof ApiError && error.code === "cap_reached")) {
-          // Not yet a failure: the answer may only have been lost, or cut off
-          // on its way. A look tells.
-          watch(error instanceof NoAnswer ? 0 : 1);
-          return;
-        }
-        const { resetsAt } = error;
-        // A time already past can be this device's clock running ahead, so the
-        // cap is still said.
-        const past =
-          resetsAt !== undefined && Date.parse(resetsAt) <= Date.now();
-        setFailed({ attempt, why: past ? "overdue" : "capped", resetsAt });
-      },
-    );
-    return () => {
-      left = true;
-      stop?.();
-    };
-  }, [id, waits, attempt]);
+  // After the asking: a screen that asks does not look at once.
+  const marking = useMarking(waits ? id : undefined);
+  const resetsAt = marking?.resetsAt;
 
   // A screen left open until the cap is free says so.
+  const [freed, setFreed] = useState<string>();
+  const capped = marking?.at === "capped";
   useEffect(() => {
-    if (failed?.why !== "capped" || !failed.resetsAt) return;
+    if (!capped || !resetsAt) return;
     const timer = setTimeout(
       () => {
-        setFailed({ attempt: failed.attempt, why: "free" });
+        setFreed(resetsAt);
       },
-      Date.parse(failed.resetsAt) - Date.now(),
+      Date.parse(resetsAt) - Date.now(),
     );
     return () => {
       clearTimeout(timer);
     };
-  }, [failed]);
+  }, [capped, resetsAt]);
 
   return (
     <Report
@@ -110,11 +72,15 @@ function Result({ id }: { id: string }) {
           ? { level: unsent.level, length: paperLength(unsent.formId) }
           : refused
       }
-      marking={failed?.attempt === attempt ? failed.why : "running"}
-      resetsAt={failed?.resetsAt}
+      marking={
+        capped && resetsAt && freed === resetsAt
+          ? "free"
+          : (marking?.at ?? "asked")
+      }
+      resetsAt={resetsAt}
       online={online}
       onRetry={() => {
-        setAttempt(attempt + 1);
+        mark(id);
       }}
       onReview={() => {
         void navigate("review");

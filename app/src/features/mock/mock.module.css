@@ -289,13 +289,17 @@
 
 /* There Clear, Previous or Next are below the screen: said beside the box,
    where a finger scrolls, so that it covers nothing and takes no height. */
+.more {
+  display: none;
+}
+
 @media (max-height: 600px) {
   .draw {
     position: relative;
   }
 
-  .draw::after {
-    content: "More ↓";
+  .more {
+    display: block;
     position: absolute;
     /* Within the smallest box, so that it is on the screen. */
     top: 136px;

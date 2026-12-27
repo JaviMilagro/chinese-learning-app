@@ -122,6 +122,24 @@ export function Draw({
   const box = useRef<HTMLDivElement>(null);
   const line = useRef<HTMLParagraphElement>(null);
   const focused = useRef(false);
+  // Whether the screen goes on below what is seen of it.
+  const [below, setBelow] = useState(false);
+  useEffect(() => {
+    const look = () => {
+      const page = document.documentElement;
+      setBelow(page.scrollHeight - page.clientHeight - window.scrollY > 1);
+    };
+    // The box arrives later than the screen, and makes it longer.
+    const size = new ResizeObserver(look);
+    size.observe(document.body);
+    addEventListener("scroll", look, { passive: true });
+    addEventListener("resize", look);
+    return () => {
+      size.disconnect();
+      removeEventListener("scroll", look);
+      removeEventListener("resize", look);
+    };
+  }, []);
   // The box that had the focus is gone: the line that says why takes it.
   useEffect(() => {
     if (failed && focused.current) line.current?.focus();
@@ -154,6 +172,11 @@ export function Draw({
             setFailed(true);
           }}
         />
+        {below && (
+          <span aria-hidden="true" className={styles.more}>
+            More ↓
+          </span>
+        )}
       </div>
     </>
   );

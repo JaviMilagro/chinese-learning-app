@@ -271,14 +271,15 @@ export function useRefusedMock(id: string): MockRequest | undefined {
     .find((request) => request.id === id);
 }
 
-// Keeps what the server answers about a marking, and says where the marking is.
+// Says where a marking is, as the server answers, and keeps the row once it is
+// final: until then the device's own copy says the same.
 async function keptMock(
   answer: () => Promise<Routes["POST /mock/results/{id}/mark"]["answer"]>,
 ) {
   const asked = currentUserId();
   const row = await answer();
   // Another has signed in since: it is not theirs to keep.
-  if (currentUserId() !== asked) return row.status;
+  if (row.status !== "final" || currentUserId() !== asked) return row.status;
   const learner = await currentLearner();
   // The columns a mock's row has none of (supabase/migrations).
   const mock: ResultRow = { ...row, skills: null, asked: null };
@@ -286,8 +287,8 @@ async function keptMock(
   return row.status;
 }
 
-// Asks for the marking. It is not queued: it resolves once the answered row is
-// stored, with "marking" when another request is still marking it, and rejects
+// Asks for the marking. It is not queued: it resolves once a final row is
+// stored, or with "marking" when another request is still marking it, and rejects
 // with an ApiError, a NoAnswer when nothing came back.
 export const markMock = (id: string) =>
   keptMock(() =>

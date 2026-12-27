@@ -25,7 +25,8 @@ import { useLoaded, WhenRead } from "../../ui/WhenRead";
 import styles from "./mock.module.css";
 import { MOCK_NAMES } from "./paper";
 import { loadPaper } from "./papers";
-import { useBeingMarked } from "./results/marking";
+import { useOnline } from "../../ui/useOnline";
+import { useMarking } from "./results/marking";
 import { SECTIONS } from "./results/partNames";
 import { restore, type Session } from "./session";
 
@@ -62,7 +63,8 @@ function useUnderWay() {
 function Last({ level }: { level: number }) {
   const waiting = useWaitingMock(level);
   const last = useLatestResult("mock", level);
-  const marking = useBeingMarked(last?.total === null ? last.id : undefined);
+  const at = useMarking(last?.total === null ? last.id : undefined)?.at;
+  const marking = useOnline() && (at === "asked" || at === "marking");
   const { exam } = byId(level);
   // One still to be sent is newer than every result read.
   if (waiting)

@@ -27,6 +27,9 @@ export class ApiError extends Error {
 
 export const unavailable = () => new ApiError("provider_unavailable");
 
+// An error the server itself answered with, in its own shape.
+export class ServerError extends ApiError {}
+
 // Nothing came back at all: no connection, or the time was over.
 export class NoAnswer extends ApiError {
   constructor() {
@@ -43,7 +46,7 @@ async function errorOf(response: Response) {
   const code = body?.error?.code;
   const resetsAt = body?.error?.resetsAt;
   if (!code || !CODES.includes(code)) return unavailable();
-  return new ApiError(
+  return new ServerError(
     code,
     typeof resetsAt === "string" && !Number.isNaN(Date.parse(resetsAt))
       ? resetsAt
