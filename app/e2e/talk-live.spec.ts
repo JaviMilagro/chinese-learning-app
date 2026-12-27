@@ -44,6 +44,13 @@ const sdk = (turns: number, tip = false) => `export const Conversation = {
     return {
       getId: () => "conv_1",
       setMicMuted() {},
+      sendUserMessage(text) {
+        if (text === "user_requested_help") options.clientTools.emit_help_suggestions({
+          lastLineEn: "The weather is nice today. What are you going to do?",
+          zh1: "我想去公园走走。", pinyin1: "Wǒ xiǎng qù gōngyuán zǒuzou.", english1: "I want to take a walk in the park.",
+          zh2: "我在家看书。", pinyin2: "Wǒ zài jiā kàn shū.", english2: "I am reading at home.",
+        });
+      },
       async endSession() {},
     };
   },
@@ -342,6 +349,28 @@ for (const large of [false, true])
     await fits(page);
     await tip.scrollIntoViewIfNeeded();
     await expect(tip).toBeInViewport({ ratio: 1 });
+    await expect(button(page, "End")).toBeVisible();
+  });
+
+for (const large of [false, true])
+  test(`the help drawer fits (double text: ${String(large)})`, async ({
+    page,
+    context,
+  }) => {
+    await page.setViewportSize({ width: 320, height: 640 });
+    await standIns(context);
+    await start(page);
+    await button(page, "I'm stuck").click();
+    const help = page.getByRole("region", { name: "English help" });
+    await expect(help).toContainText("I am reading at home.");
+    if (large) await doubleText(page);
+    await fits(page);
+    await help.getByText("I am reading at home.").scrollIntoViewIfNeeded();
+    await expect(help.getByText("I am reading at home.")).toBeInViewport({
+      ratio: 1,
+    });
+    await button(page, "Hide help").click();
+    await expect(help).toHaveCount(0);
     await expect(button(page, "End")).toBeVisible();
   });
 

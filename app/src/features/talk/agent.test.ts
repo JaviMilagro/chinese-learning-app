@@ -21,6 +21,7 @@ const reports = () => ({
   cut: vi.fn(),
   speaking: vi.fn(),
   tip: vi.fn(),
+  help: vi.fn(),
   ended: vi.fn(),
 });
 
@@ -140,5 +141,71 @@ test("a tip is passed on, and one that says nothing is not", async () => {
   expect(on.tip.mock.calls).toEqual([
     [{ zh: "两碗米饭", pinyin: "liǎng wǎn mǐfàn", note: "Use 碗." }],
     [{ zh: "两碗米饭", pinyin: "", note: "Use 碗." }],
+  ]);
+});
+
+test("asking for help is sent as the agent's prompt names it", async () => {
+  const sendUserMessage = vi.fn();
+  sdk.startSession.mockResolvedValue({
+    getId: () => "conv_1",
+    sendUserMessage,
+  });
+  const on = reports();
+  const call = await startCall(
+    {
+      conversationToken: "token",
+      dynamicVariables: {},
+      firstMessage: "你好！",
+      speed: 1,
+    },
+    on,
+  );
+  call.askHelp();
+  expect(sendUserMessage.mock.calls).toEqual([["user_requested_help"]]);
+  // Sent back as if the learner had said it, it is no turn of theirs.
+  const { onMessage } = sdk.startSession.mock.lastCall?.[0] as {
+    onMessage: (said: { role: string; message: string }) => void;
+  };
+  onMessage({ role: "user", message: "user_requested_help" });
+  onMessage({ role: "user", message: "我很好" });
+  expect(on.turn.mock.calls).toEqual([[{ speaker: "user", zh: "我很好" }]]);
+});
+
+test("help is passed on with the replies that have words", async () => {
+  sdk.startSession.mockResolvedValue({ getId: () => "conv_1" });
+  const on = await dialled();
+  const { clientTools } = sdk.startSession.mock.lastCall?.[0] as {
+    clientTools: { emit_help_suggestions: (given: object) => void };
+  };
+  const tell = clientTools.emit_help_suggestions;
+  tell({
+    lastLineEn: " What did you do? ",
+    zh1: "我看书。",
+    pinyin1: "Wǒ kàn shū.",
+    english1: "I read.",
+    zh2: " ",
+    pinyin2: "a",
+    english2: "b",
+  });
+  tell({ zh2: "我睡觉。", pinyin2: 3 });
+  tell({ lastLineEn: "Hello", zh1: 1 });
+  tell({ lastLineEn: "  ", english1: "nothing to say" });
+  tell({});
+  expect(on.help.mock.calls).toEqual([
+    [
+      {
+        lastLineEn: "What did you do?",
+        replies: [
+          { zh: "我看书。", pinyin: "Wǒ kàn shū.", english: "I read." },
+        ],
+      },
+    ],
+    [
+      {
+        lastLineEn: "",
+        replies: [{ zh: "我睡觉。", pinyin: "", english: "" }],
+      },
+    ],
+    [{ lastLineEn: "Hello", replies: [] }],
   ]);
 });

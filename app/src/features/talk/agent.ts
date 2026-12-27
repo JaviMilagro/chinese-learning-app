@@ -10,6 +10,18 @@ export interface Tip {
   note: string;
 }
 
+// What 小雅 gives a learner who is stuck.
+export interface Help {
+  lastLineEn: string;
+  replies: { zh: string; pinyin: string; english: string }[];
+}
+
+// What her prompt takes for the learner asking (server/talk_agent/agent.json).
+const STUCK = "user_requested_help";
+
+// A part of a tool's call, where it is text at all.
+const text = (part: unknown) => (typeof part === "string" ? part.trim() : "");
+
 export interface Turn {
   speaker: "agent" | "user";
   zh: string;
@@ -21,6 +33,7 @@ export interface CallEvents {
   cut: (whole: string, said: string) => void;
   speaking: (speaking: boolean) => void;
   tip: (tip: Tip) => void;
+  help: (help: Help) => void;
   // The call is over, by 小雅's end, ours, or a fault.
   ended: (fault: boolean) => void;
 }
@@ -58,14 +71,25 @@ export async function startCall(
     // model's own, so it is looked at before it is shown.
     clientTools: {
       emit_inline_tip: ({ zh, pinyin, note }: Partial<Tip>) => {
-        const text = (part: unknown) =>
-          typeof part === "string" ? part.trim() : "";
         const [natural, why] = [text(zh), text(note)];
         if (natural && why)
           on.tip({ zh: natural, pinyin: text(pinyin), note: why });
       },
+      emit_help_suggestions: (given: Record<string, unknown>) => {
+        const lastLineEn = text(given.lastLineEn);
+        const replies = ["1", "2"]
+          .map((n) => ({
+            zh: text(given[`zh${n}`]),
+            pinyin: text(given[`pinyin${n}`]),
+            english: text(given[`english${n}`]),
+          }))
+          .filter(({ zh }) => zh);
+        if (lastLineEn || replies.length) on.help({ lastLineEn, replies });
+      },
     },
     onMessage: ({ role, message }) => {
+      // Our own asking for help is nothing the learner said.
+      if (role === "user" && message === STUCK) return;
       on.turn({ speaker: role, zh: message });
     },
     onAgentResponseCorrection: (correction) => {
@@ -98,6 +122,9 @@ export async function startCall(
     id: call.getId(),
     mute: (muted: boolean) => {
       call.setMicMuted(muted);
+    },
+    askHelp: () => {
+      call.sendUserMessage(STUCK);
     },
     hangUp: () => call.endSession().catch(() => undefined),
   };

@@ -1,6 +1,13 @@
 // The talk itself (docs/talk-to-me.md §4.2): 小雅, what is said, Mute and End.
 
-import { Fragment, useCallback, useEffect, useRef, useState } from "react";
+import {
+  Fragment,
+  useCallback,
+  useEffect,
+  useId,
+  useRef,
+  useState,
+} from "react";
 import { Navigate, useSearchParams } from "react-router";
 import { useProfile, useTalkHelp } from "../../data/functions";
 import { CONTENT_MAX_LEVEL } from "../../lib/config";
@@ -17,6 +24,7 @@ import { useLeave } from "../../ui/useLeave";
 import { useLoaded } from "../../ui/WhenRead";
 import { englishHelp } from "./englishHelp";
 import { Feedback } from "./Feedback";
+import { Help } from "./Help";
 import styles from "./live.module.css";
 import { forgetTap, wasTapped } from "./tap";
 import { topicsOf } from "./topics";
@@ -43,16 +51,28 @@ function Talk({
   onLeave: () => void;
   onAgain: () => void;
 }) {
-  const { phase, turns, speaking, muted, end, feedback, toggleMute } =
-    useTalk(start);
+  const {
+    phase,
+    turns,
+    speaking,
+    muted,
+    end,
+    feedback,
+    toggleMute,
+    help,
+    toggleHelp,
+  } = useTalk(start);
   // A file of the app could not be fetched: the app offers Reload, and asking
   // again would fail the same way.
   const stale = useStale();
+  const helpId = useId();
+  // 小雅 offers no English where none was chosen.
+  const offersHelp = start.englishHelp !== "none";
   // The newest turn in view. Only the list moves: the page stays put.
   const list = useRef<HTMLOListElement>(null);
   useEffect(() => {
     if (list.current) list.current.scrollTop = list.current.scrollHeight;
-  }, [turns]);
+  }, [turns, help]);
   // Muted is said over who speaks: it is what the learner can change.
   const listening = speaking ? "小雅 is speaking" : "Listening to you";
   const who = muted ? "Muted" : listening;
@@ -132,6 +152,9 @@ function Talk({
           </Fragment>
         ))}
       </ol>
+      {offersHelp && phase === "live" && help.open && (
+        <Help id={helpId} found={help.found} />
+      )}
       <div className={styles.controls}>
         {phase === "live" || phase === "connecting" ? (
           <>
@@ -142,6 +165,21 @@ function Talk({
             >
               {muted ? "Unmute" : "Mute"}
             </Button>
+            {offersHelp && (
+              // Its own, for aria-expanded, which ui/Button does not take.
+              <button
+                type="button"
+                className={styles.stuck}
+                disabled={phase !== "live"}
+                aria-expanded={help.open}
+                aria-controls={help.open ? helpId : undefined}
+                onClick={({ detail }) => {
+                  if (detail <= 1) toggleHelp();
+                }}
+              >
+                {help.open ? "Hide help" : "I'm stuck"}
+              </button>
+            )}
             <Button
               onClick={(clicks) => {
                 if (clicks > 1) return;

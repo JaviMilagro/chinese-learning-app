@@ -44,6 +44,7 @@ let on: CallEvents;
 const call = {
   id: "conv_1",
   mute: vi.fn(),
+  askHelp: vi.fn(),
   hangUp: vi.fn(() => {
     log.push("hang up");
     return Promise.resolve(undefined);
@@ -83,6 +84,7 @@ beforeEach(() => {
   // As after a tap on Start.
   tapTalk();
   call.mute.mockClear();
+  call.askHelp.mockClear();
   call.hangUp.mockClear();
 });
 
@@ -1166,3 +1168,122 @@ test("where the SDK cannot be loaded, no time is booked and Reload is the way", 
   });
   expect(screen.queryByRole("button", { name: "Try again" })).toBeNull();
 });
+
+const found = {
+  lastLineEn: "What are you doing today?",
+  replies: [{ zh: "我看书。", pinyin: "Wǒ kàn shū.", english: "I read." }],
+};
+const gives = () => {
+  act(() => {
+    on.help(found);
+  });
+};
+const drawer = () => screen.queryByRole("region", { name: "English help" });
+
+test("I'm stuck asks once, and shows what 小雅 gives until the reply", async () => {
+  await open();
+  await says("Listening to you");
+  turn("agent", "你今天做什么？");
+  expect(drawer()).toBeNull();
+  click("I'm stuck");
+  expect(call.askHelp).toHaveBeenCalledTimes(1);
+  expect(drawer()).toHaveTextContent("Asking 小雅…");
+  gives();
+  expect(drawer()).toHaveTextContent(
+    "What are you doing today?You could say:我看书。Wǒ kàn shū.I read.",
+  );
+  const hide = screen.getByRole("button", { name: "Hide help" });
+  expect(hide.getAttribute("aria-expanded")).toBe("true");
+  expect(hide.getAttribute("aria-controls")).toBe(drawer()?.id);
+  // Hidden and opened again, it is there without asking.
+  click("Hide help");
+  expect(drawer()).toBeNull();
+  click("I'm stuck");
+  expect(drawer()).toHaveTextContent("I read.");
+  expect(call.askHelp).toHaveBeenCalledTimes(1);
+  turn("agent", "别担心。");
+  expect(drawer()).toHaveTextContent("I read.");
+  turn("user", "我看书。");
+  expect(drawer()).toBeNull();
+  // What was offered went with it: the next line is asked for anew.
+  click("I'm stuck");
+  expect(call.askHelp).toHaveBeenCalledTimes(2);
+  expect(drawer()).toHaveTextContent("Asking 小雅…");
+});
+
+test("help that never came is asked for again, and a late one is not shown", async () => {
+  await open();
+  await says("Listening to you");
+  click("I'm stuck");
+  click("Hide help");
+  click("I'm stuck");
+  expect(call.askHelp).toHaveBeenCalledTimes(2);
+  turn("user", "我看书。");
+  gives();
+  click("I'm stuck");
+  expect(drawer()).toHaveTextContent("Asking 小雅…");
+});
+
+test("the lines help was asked for go with the finish, each once", async () => {
+  await open();
+  await says("Listening to you");
+  turn("agent", "好".repeat(101));
+  click("I'm stuck");
+  click("Hide help");
+  click("I'm stuck");
+  click("Hide help");
+  turn("user", "好");
+  turn("agent", "你呢？");
+  click("I'm stuck");
+  click("End");
+  await vi.waitFor(() => {
+    expect(finished()?.signals).toEqual({
+      usedHelp: ["好".repeat(100), "你呢？"],
+    });
+  });
+});
+
+test("no more than fifty lines of help go with the finish", async () => {
+  await open();
+  await says("Listening to you");
+  for (let at = 0; at < 51; at++) {
+    turn("agent", `第${String(at)}句`);
+    click("I'm stuck");
+    turn("user", "好");
+  }
+  click("End");
+  await vi.waitFor(() => {
+    expect(finished()?.signals?.usedHelp).toHaveLength(50);
+  });
+});
+
+test("the second click of a double click leaves the help open", async () => {
+  await open();
+  await says("Listening to you");
+  fireEvent.click(screen.getByRole("button", { name: "I'm stuck" }), {
+    detail: 1,
+  });
+  fireEvent.click(screen.getByRole("button", { name: "Hide help" }), {
+    detail: 2,
+  });
+  expect(drawer()).not.toBeNull();
+});
+
+test.each([
+  ["none", false],
+  ["stuck", true],
+  ["guided", true],
+] as const)(
+  "with English help %s, I'm stuck is offered: %s",
+  async (help, offered) => {
+    await learner();
+    await act(async () => {
+      await (await currentLearner()).setTalkHelp(help);
+    });
+    show();
+    await says("Listening to you");
+    expect(screen.queryByRole("button", { name: "I'm stuck" }) !== null).toBe(
+      offered,
+    );
+  },
+);

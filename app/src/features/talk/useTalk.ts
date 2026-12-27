@@ -6,7 +6,7 @@ import { api, ApiError } from "../../data/api";
 import { setTalk } from "../../data/functions";
 import type { Routes } from "../../lib/api-types";
 import { refusal, type MicTrouble } from "../../lib/microphone";
-import { loadSdk, startCall, type Tip, type Turn } from "./agent";
+import { loadSdk, startCall, type Help, type Tip, type Turn } from "./agent";
 import type { Finished } from "./Feedback";
 import { finishKept, finishTalk, holdTalk } from "./finish";
 
@@ -40,6 +40,11 @@ export function useTalk({ level, topicId, englishHelp }: TalkStart) {
   const [turns, setTurns] = useState<readonly Said[]>([]);
   const [speaking, setSpeaking] = useState(false);
   const [muted, setMuted] = useState(false);
+  // The help drawer: whether it is open, and what 小雅 has given for it.
+  const [help, setHelp] = useState<{ open: boolean; found?: Help }>({
+    open: false,
+  });
+  const ask = useRef<() => void>(() => undefined);
   const mute = useRef<(muted: boolean) => void>(() => undefined);
   const hangUp = useRef<() => void>(() => undefined);
   const finishing = useRef<() => Promise<Finished>>(() =>
@@ -50,6 +55,10 @@ export function useTalk({ level, topicId, englishHelp }: TalkStart) {
     const id = crypto.randomUUID();
     const said: Said[] = [];
     let tips = 0;
+    // Whether help is asked for what 小雅 last said, and the lines it was
+    // asked for, which the feedback practises.
+    let stuck = false;
+    const usedHelp: string[] = [];
     // Read through a function: it changes while something is awaited.
     let left = false;
     const gone = () => left;
@@ -139,6 +148,7 @@ export function useTalk({ level, topicId, englishHelp }: TalkStart) {
       if (call && talk.conversationId === null) await named(call.id);
       over({
         conversationId: call?.id ?? null,
+        ...(usedHelp.length > 0 && { signals: { usedHelp } }),
         turns: said.map(({ speaker, zh }) => ({
           speaker,
           zh,
@@ -191,6 +201,11 @@ export function useTalk({ level, topicId, englishHelp }: TalkStart) {
           if (said.length >= MOST_TURNS || !zh.trim()) return;
           said.push({ speaker, zh: clean(zh) });
           show();
+          // The learner has replied: what was offered is behind them.
+          if (speaker === "user") {
+            stuck = false;
+            setHelp({ open: false });
+          }
         },
         cut: (whole, heard) => {
           const at = said.findLastIndex(
@@ -202,6 +217,10 @@ export function useTalk({ level, topicId, englishHelp }: TalkStart) {
           show();
         },
         speaking: setSpeaking,
+        help: (found) => {
+          // One that arrives after the reply is for nothing on the screen.
+          if (stuck) setHelp((now) => ({ ...now, found }));
+        },
         // For what the learner said last.
         tip: (tip) => {
           const turn = said.findLast(({ speaker }) => speaker === "user");
@@ -216,6 +235,17 @@ export function useTalk({ level, topicId, englishHelp }: TalkStart) {
       });
       const call = await dialled;
       mute.current = call.mute;
+      ask.current = () => {
+        stuck = true;
+        call.askHelp();
+        const line = said.findLast(({ speaker }) => speaker === "agent");
+        // As the server takes it: fifty lines of a hundred characters.
+        const cut = Array.from(line?.zh ?? "")
+          .slice(0, 100)
+          .join("");
+        if (cut && usedHelp.length < 50 && !usedHelp.includes(cut))
+          usedHelp.push(cut);
+      };
       // Left meanwhile, the finish does this.
       if (!finished) await named(call.id);
       setPhase((now) => (now === "connecting" ? "live" : now));
@@ -254,6 +284,12 @@ export function useTalk({ level, topicId, englishHelp }: TalkStart) {
       hangUp.current();
     },
     feedback: () => finishing.current(),
+    help,
+    toggleHelp: () => {
+      // Asked again only while nothing has come.
+      if (!help.open && !help.found) ask.current();
+      setHelp({ ...help, open: !help.open });
+    },
     toggleMute: () => {
       mute.current(!muted);
       setMuted(!muted);
