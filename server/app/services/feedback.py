@@ -6,6 +6,7 @@ HSK Speaking shows the same shape, ConversationFeedback.
 import re
 import threading
 from collections import defaultdict
+from collections.abc import Callable
 from typing import Any, Literal
 from uuid import UUID
 
@@ -35,6 +36,8 @@ SAID_LIMIT = 20_000
 # What the model reads where the learner's name was said, and the pinyin it gives it.
 SOMEONE = "某某"
 SOMEONE_PINYIN = re.compile(r"m[ǒo]u[\s'’-]?m[ǒo]u", re.IGNORECASE)
+# Chinese as it is quoted in a sentence, with its punctuation.
+QUOTE = re.compile(f"[{chinese.HANZI}，。！？、；：,!?]+")
 # What to correct and how to say it at each level (docs/talk-to-me.md §5.1).
 LEVEL_RULES = {
     1: "Correct only what blocks the meaning and let small slips pass. Explain in very simple English, with no grammar "
@@ -189,38 +192,57 @@ def _unnamed(data: Any, name: str) -> Any:
     return replaced(data)
 
 
-def _named(value: Any, called: str) -> Any:
-    """The value, and all the text inside it, with the name wherever the model wrote what stands for it."""
+def _named(value: Any, forms: Callable[[str], list[str]], name: str) -> Any:
+    """The value, and all the text inside it, with the name wherever the model wrote what stands for it: in a string,
+    the k-th of them gets the k-th of `forms(string)`, and past those the one form there is, or else `name`."""
     if isinstance(value, str):
-        return SOMEONE_PINYIN.sub(lambda _: called, value.replace(SOMEONE, called))
+        said = forms(value)
+        otherwise = said[0] if len({one.casefold() for one in said}) == 1 else name
+
+        def put(found: re.Pattern[str], text: str) -> str:
+            left = iter(said)
+            return found.sub(lambda _: next(left, otherwise), text)
+
+        return put(SOMEONE_PINYIN, put(re.compile(SOMEONE), value))
     if isinstance(value, list):
-        return [_named(one, called) for one in value]
+        return [_named(one, forms, name) for one in value]
     if isinstance(value, dict):
-        return {key: _named(one, called) for key, one in value.items()}
+        return {key: _named(one, forms, name) for key, one in value.items()}
     if isinstance(value, BaseModel):
-        return value.model_copy(update=_named(dict(value), called))
+        return value.model_copy(update=_named(dict(value), forms, name))
     return value
 
 
 def _restored(checked: dict[str, Any], turns: list[dict[str, Any]], name: str) -> dict[str, Any]:
     """The checked feedback with the learner's name wherever the model wrote what it read for it: as it was said, in a
-    correction as in its turn, and as the profile has it where it was not said."""
+    correction as in its turn, and elsewhere as in the turn a text quotes where the talk holds more than one form."""
     pattern = _name_pattern(name)
 
-    def called(text: str, otherwise: str) -> str:
-        found = pattern.search(text) if pattern else None
-        return found[0] if found else otherwise
+    def in_turn(text: str) -> list[str]:
+        return pattern.findall(text) if pattern else []
 
-    anywhere = called("\n".join(turn["zh"] for turn in turns), name)
+    everywhere = [one for turn in turns for one in in_turn(turn["zh"])]
+    sent = [(_bare(_unnamed(turn["zh"], name)), turn["zh"]) for turn in turns]
+
+    def quoted(text: str) -> list[str]:
+        if len({one.casefold() for one in everywhere}) <= 1:
+            return everywhere
+        for run in map(_bare, QUOTE.findall(text)):
+            if SOMEONE in run and run != SOMEONE:
+                for read, turn in sent:
+                    if run in read:
+                        return in_turn(turn)
+        return []
+
     own = learner_turns(turns)
 
     def of_fix(fix: NumberedFix) -> Any:
         wrong = _bare(fix.wrongZh)
-        turn = next((turn for turn in own if wrong in _bare(_unnamed(turn, name))), "")
-        return _named(fix, called(turn, anywhere))
+        said = in_turn(next((turn for turn in own if wrong in _bare(_unnamed(turn, name))), ""))
+        return _named(fix, (lambda _: said) if said else quoted, name)
 
     fixes = [of_fix(fix) for fix in checked["fixes"]]
-    return {key: _named(value, anywhere) for key, value in (checked | {"fixes": fixes}).items()}
+    return {key: _named(value, quoted, name) for key, value in (checked | {"fixes": fixes}).items()}
 
 
 def _bare(text: str) -> str:

@@ -590,6 +590,27 @@ def test_a_correction_shows_the_name_as_its_own_turn_said_it(
     assert made["takeaway"] == "Hi Li Wei."
 
 
+def test_two_forms_of_the_name_in_one_sentence_stay_two(
+    api: TestClient, address: str, voice: Voice, user: UUID, claude: Claude
+) -> None:
+    with psycopg.connect(address) as db:
+        db.execute("update profiles set display_name='Anna Smith' where id=%s", (user,))
+    claude.reply = reply(
+        takeaway="You said 我姓某某，叫某某.",
+        fixes=[fix("我姓某某，叫某某", "de", "我姓某某，我叫某某", "de", None) | {"note": "Well done, 某某."}],
+        practicePhrases=[{"word": "姓", "pinyin": "xìng", "reasonTag": "used_help", "note": "Nice, 某某."}],
+    )
+    session = talk(api)
+    voice.held["conv_1"] = ("done", 30)
+    made = finish_saying(api, session, "我姓Smith，叫Anna", SAID).json()["feedback"]
+    [one] = made["fixes"]
+    assert (one["wrongZh"], one["rightZh"]) == ("我姓Smith，叫Anna", "我姓Smith，我叫Anna")
+    assert made["takeaway"] == "You said 我姓Smith，叫Anna."
+    # A note of the correction is of its turn; elsewhere a name that quotes no turn is the profile's.
+    assert one["note"] == "Well done, Smith."
+    assert made["practicePhrases"][0]["note"] == "Nice, Anna Smith."
+
+
 @pytest.mark.parametrize("name", ["王小明", "安"])
 def test_no_stand_in_for_the_name_is_ever_shown(
     api: TestClient, address: str, voice: Voice, user: UUID, claude: Claude, name: str
