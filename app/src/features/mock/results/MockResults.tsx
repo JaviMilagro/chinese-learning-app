@@ -2,7 +2,7 @@
 // marking of a result that waits for it, and again when the connection returns.
 
 import { useEffect, useState } from "react";
-import { useNavigate, useParams } from "react-router";
+import { useLocation, useNavigate, useParams } from "react-router";
 import { ApiError } from "../../../data/api";
 import {
   markMock,
@@ -37,6 +37,9 @@ function Result({ id }: { id: string }) {
     isMarked(one.feedback),
   );
   const navigate = useNavigate();
+  // Set by the mock that led here, where the clock handed it in; it stays
+  // with the address through a reload.
+  const { state } = useLocation() as { state: { timeUp?: true } | null };
   // Counts the times the marking was asked for anew.
   const [attempt, setAttempt] = useState(0);
   const [failed, setFailed] = useState<{
@@ -88,6 +91,7 @@ function Result({ id }: { id: string }) {
   return (
     <Report
       result={result}
+      timeUp={state?.timeUp ?? false}
       refused={refused && mockName(refused.level, refused.length)}
       marking={failed?.attempt === attempt ? failed.why : "running"}
       resetsAt={failed?.resetsAt}

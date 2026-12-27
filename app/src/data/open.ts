@@ -62,8 +62,22 @@ function known() {
   return !base || silent === base ? "[]" : null;
 }
 
+// Whether the one asking brought nothing and nothing is kept: whether a section
+// is open cannot be said, and `askAgain` may find out.
+export const useNoAnswer = () =>
+  useSyncExternalStore(subscribe, () => {
+    const base = apiUrl();
+    return !localStorage.getItem(KEY) && !!base && silent === base;
+  });
+
+export function askAgain() {
+  silent = undefined;
+  tellAll();
+  void ask();
+}
+
 // Undefined until it is known which sections are open.
-function useKnownSections(): readonly Section[] | undefined {
+export function useKnownSections(): readonly Section[] | undefined {
   useEffect(() => {
     const online = () => {
       void ask();

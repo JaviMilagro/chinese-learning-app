@@ -39,6 +39,16 @@ const RINGS = {
       [40, 0.2],
     ],
   },
+  talk: {
+    size: 340,
+    box: 340,
+    width: 1.5,
+    circles: [
+      [154, 0.09],
+      [116, 0.11],
+      [78, 0.12],
+    ],
+  },
   "sign-in": {
     size: 320,
     box: 320,
@@ -94,7 +104,7 @@ function Rings({
 }
 
 type Backdrop =
-  | { section: "writing" | "vocabulary" }
+  | { section: "writing" | "vocabulary" | "talk" }
   // `hub`: what only the section's first screen draws.
   | { section: "listening" | "testme"; hub?: boolean }
   // Profile's screens draw nothing behind.
@@ -123,6 +133,8 @@ function behind(backdrop: Backdrop) {
           {backdrop.hub && <Glyph of="听" place={styles.listening} />}
         </>
       );
+    case "talk":
+      return <Rings of="talk" />;
     case "testme":
       return (
         <Rings of="testme">

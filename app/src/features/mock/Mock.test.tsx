@@ -14,7 +14,13 @@ import type { Session } from "./session";
 // What the data layer holds, which a test changes under the screen.
 const held = vi.hoisted(() => {
   const listeners = new Set<() => void>();
-  const state = { level: 3, kept: null as unknown };
+  const state = {
+    level: 3,
+    kept: null as unknown,
+    sat: [] as string[],
+    // What useMockResult answers for the mock kept.
+    result: null as unknown,
+  };
   return {
     state,
     listeners,
@@ -38,25 +44,32 @@ vi.mock("../../data/functions", () => {
   return {
     useProfile: () => ({ hskLevel: use(() => held.state.level) }),
     useExamSession: () => [use(() => held.state.kept), save],
+    useSatForms: () => use(() => held.state.sat),
+    // Handing in has its own tests (HandIn.test.tsx).
+    submitMock: () => new Promise(() => {}),
+    useMockResult: () => use(() => held.state.result),
   };
 });
 
+const loaded = vi.hoisted(() => vi.fn());
 vi.mock("../../lib/mocks", () => ({
   paperIds: (level: number, length: string) =>
-    level === 3 && length === "full" ? ["hsk3-full-1"] : [],
+    level === 3 && length === "full" ? ["hsk3-full-1", "hsk3-full-2"] : [],
 }));
 vi.mock("./papers", async () => {
   const { paperOf } = await import("./paper");
   const { testForm } = await import("./testPaper");
   return {
-    loadPaper: () => Promise.resolve(paperOf(testForm)),
+    loadPaper: loaded.mockImplementation(() =>
+      Promise.resolve(paperOf(testForm)),
+    ),
   };
 });
 
 let media: ReturnType<typeof fakeMedia>;
 beforeEach(() => {
   held.listeners.clear();
-  held.set({ level: 3, kept: null });
+  held.set({ level: 3, kept: null, sat: [], result: null });
   media = fakeMedia();
   standInForDialog();
 });
@@ -159,4 +172,49 @@ test("leaving asks first, takes no stray press, and empties the device", async (
   expect(held.state.kept).toBeNull();
   expect(screen.queryByText("Open in another tab")).toBeNull();
   expect(location.pathname + location.search).toBe("/test?tab=mock");
+});
+
+test("the paper sat less often is the next one", async () => {
+  held.set({ sat: ["hsk3-full-1"] });
+  await open();
+  expect(heading()).toBe("Full mock");
+  expect(loaded).toHaveBeenLastCalledWith("hsk3-full-2");
+});
+
+test("the paper chosen stays, though what was sat changes meanwhile", async () => {
+  await open();
+  loaded.mockClear();
+  act(() => {
+    held.set({ sat: ["hsk3-full-1"] });
+  });
+  await act(async () => {});
+  expect(loaded).not.toHaveBeenCalledWith("hsk3-full-2");
+});
+
+test.each(["waiting", { id: "id" }])(
+  "a copy of a mock already handed in is dropped, and another offered: %j",
+  async (result) => {
+    held.set({ kept: over, result });
+    await open();
+    expect(heading()).toBe("Full mock");
+    expect(held.state.kept).toBeNull();
+    expect(screen.queryByRole("button", { name: "Leave the mock" })).toBeNull();
+  },
+);
+
+test("the question whether to leave goes when the clock ends the mock", async () => {
+  held.set({
+    kept: running({
+      at: "work",
+      section: "writing",
+      // The sentence: the paper's written character has nothing to draw.
+      page: 1,
+      deadline: Date.now() + 300,
+    }),
+  });
+  await open();
+  fireEvent.click(button("Leave the mock"));
+  expect(screen.getByText("Leave this mock?")).not.toBeNull();
+  await act(() => vi.advanceTimersByTimeAsync(2000));
+  expect(screen.queryByText("Leave this mock?")).toBeNull();
 });
