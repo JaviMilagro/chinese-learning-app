@@ -95,9 +95,9 @@ beforeEach(() => {
   standInForDialog();
 });
 
-function open(page: number) {
+function open(page: number, delivery: Session["delivery"] = "paper") {
   const initial: Session = {
-    ...begin(paper, "id", "paper"),
+    ...begin(paper, "id", delivery),
     stage: {
       at: "work",
       section: "writing",
@@ -214,6 +214,18 @@ test("Writing is named as such, with the gap's pinyin where no other is shown", 
 const click = (name: string) => {
   fireEvent.click(button(name));
 };
+
+test("on a computer the character is typed and picked, each item on its own", () => {
+  const held = open(1, "computer");
+  const type = (value: string) => {
+    fireEvent.change(screen.getByRole("textbox"), { target: { value } });
+  };
+  type("xue");
+  click("学");
+  expect(held.current?.answers).toEqual({ [CHAR]: "学" });
+  click("Next");
+  expect(screen.getByRole("textbox")).toHaveProperty("value", "");
+});
 
 const writing = (items: MockForm["items"]) => {
   const on = paperOf({ ...form, items });

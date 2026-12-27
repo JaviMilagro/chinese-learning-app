@@ -232,6 +232,16 @@ export function useMockResult(
   return results.find((r) => r.mode === "mock" && r.id === id) ?? null;
 }
 
+// The mock with this id that the server refused for good, until the learner has
+// dismissed the report of it.
+export function useRefusedMock(id: string): MockRequest | undefined {
+  const { refused } = useView();
+  return refused
+    .filter(({ fn }) => fn === "submit_mock")
+    .map(({ args }) => args.p_request as MockRequest)
+    .find((request) => request.id === id);
+}
+
 // Asks for the marking. It is not queued: it resolves once the marked row is
 // stored, and rejects with an ApiError.
 export async function markMock(id: string): Promise<void> {

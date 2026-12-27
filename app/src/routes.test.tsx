@@ -1,10 +1,10 @@
 // Joining the features' routes (docs/contracts/app.md, Routes).
 
-import { act, fireEvent, render, screen } from "@testing-library/react";
+import { act, render, screen } from "@testing-library/react";
 import { expect, test, vi } from "vitest";
 import { App } from "./App";
 import { signIn } from "./data/fake-supabase";
-import { onboarded, setUpShell } from "./data/test-shell";
+import { onboarded, pressReload, setUpShell } from "./data/test-shell";
 import { SLOW_MS } from "./ui/Loading";
 
 // A section whose screens never arrive.
@@ -25,10 +25,7 @@ test("a long wait for a section offers a way out", async () => {
   act(() => {
     vi.advanceTimersByTime(SLOW_MS);
   });
-  const reload = vi.fn();
-  const { href, origin, pathname, search, hash } = location;
-  vi.stubGlobal("location", { href, origin, pathname, search, hash, reload });
-  fireEvent.click(screen.getByRole("button", { name: "Reload" }));
+  const reload = pressReload();
   expect(reload).toHaveBeenCalledOnce();
 });
 

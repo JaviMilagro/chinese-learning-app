@@ -149,23 +149,29 @@ function Parts({ result }: { result: TestResult }) {
 
 export function Report({
   result,
+  refused,
   marking,
   resetsAt,
   online,
   onRetry,
   onReview,
+  onWriting,
   onDone,
 }: {
   // As useMockResult answers: undefined while read, null when there is none,
   // "waiting" while it has still to be sent.
   result: TestResult | null | undefined | "waiting";
   marking: Marking;
+  // The name of this mock, when the server refused it and there is no result.
+  refused?: string | undefined;
   // With "capped": when a marking is free again.
   resetsAt?: string | undefined;
   online: boolean;
   onRetry: () => void;
   // To what was missed.
   onReview: () => void;
+  // To the feedback on the written sentences, when some has arrived.
+  onWriting?: (() => void) | undefined;
   onDone: () => void;
 }) {
   const found = typeof result === "object" && result ? result : null;
@@ -195,7 +201,13 @@ export function Report({
         title="Score report"
       />
       {result === undefined && <Loading />}
-      {result === null && <p>This result could not be found.</p>}
+      {result === null && (
+        <p>
+          {refused
+            ? `This ${refused} could not be saved.`
+            : "This result could not be found."}
+        </p>
+      )}
       <p
         ref={line}
         role="status"
@@ -235,6 +247,16 @@ export function Report({
             <Sections result={found} />
           </section>
           <Parts result={found} />
+          {onWriting && (
+            <Button
+              variant="secondary"
+              onClick={(clicks) => {
+                if (clicks < 2) onWriting();
+              }}
+            >
+              Writing feedback
+            </Button>
+          )}
           {found.missed.length > 0 && (
             <Button
               variant="secondary"

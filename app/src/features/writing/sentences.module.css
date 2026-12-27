@@ -63,17 +63,7 @@ section.card {
 }
 
 .box {
-  box-sizing: border-box;
-  width: 100%;
-  padding: 10px 12px;
-  border: 1.5px solid var(--accent-line);
-  border-radius: var(--radius-control);
-  background: var(--card);
-  color: var(--text);
-  font-family: var(--font-chinese);
-  font-size: 18px;
-  line-height: 1.55;
-  resize: vertical;
+  composes: textbox from "../../ui/shared.module.css";
 }
 
 .sentence {

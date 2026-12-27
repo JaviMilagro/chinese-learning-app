@@ -4,8 +4,15 @@
 import { useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router";
 import { ApiError } from "../../../data/api";
-import { markMock, useMockResult } from "../../../data/functions";
+import {
+  markMock,
+  useMockResult,
+  useRefusedMock,
+  useWritingSubmissions,
+} from "../../../data/functions";
+import { mockName } from "../../../lib/levels";
 import { useOnline } from "../../../ui/useOnline";
+import { isMarked } from "../review/feedback";
 import { Report, type Marking } from "./Report";
 
 // The marking under way of each result, so that coming back to the screen waits
@@ -24,7 +31,11 @@ function mark(id: string) {
 
 function Result({ id }: { id: string }) {
   const result = useMockResult(id);
+  const refused = useRefusedMock(id);
   const online = useOnline();
+  const written = useWritingSubmissions(id)?.some((one) =>
+    isMarked(one.feedback),
+  );
   const navigate = useNavigate();
   // Counts the times the marking was asked for anew.
   const [attempt, setAttempt] = useState(0);
@@ -77,6 +88,7 @@ function Result({ id }: { id: string }) {
   return (
     <Report
       result={result}
+      refused={refused && mockName(refused.level, refused.length)}
       marking={failed?.attempt === attempt ? failed.why : "running"}
       resetsAt={failed?.resetsAt}
       online={online}
@@ -86,6 +98,13 @@ function Result({ id }: { id: string }) {
       onReview={() => {
         void navigate("review");
       }}
+      onWriting={
+        written
+          ? () => {
+              void navigate("writing");
+            }
+          : undefined
+      }
       onDone={() => {
         void navigate("/test?tab=mock");
       }}
