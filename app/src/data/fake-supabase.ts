@@ -462,25 +462,40 @@ export function fakeSupabase() {
     return page(found);
   };
 
-  // The backend's two mock routes, at https://api.test: a mock waits to be
-  // marked, and marking ends it. Nothing is scored.
+  // The backend's two mock routes, at https://api.test (server/app/routers/
+  // mock.py), with no forms: nothing is scored, an answer longer than one
+  // character is a sentence, and marking gives 200 points and a pass.
+  const refuse = (status: number, code: string) =>
+    Response.json({ error: { code, message: "no" } }, { status });
   const mock = async (userId: string, request: Request, path: string) => {
-    if (state.apiError)
-      return Response.json(
-        { error: { code: state.apiError.code, message: "no" } },
-        { status: state.apiError.status },
-      );
     const text = await request.text();
     const body = JSON.parse(text || "null") as MockRequest | null;
     calls.push({ as: userId, method: request.method, path, body });
+    if (state.apiError)
+      return refuse(state.apiError.status, state.apiError.code);
     const id = body?.id ?? path.split("/")[3] ?? "";
     const mine = resultsOf(userId);
-    if (body && !mine.has(id))
+    const taken = [...results].some(
+      ([other, rows]) => other !== userId && rows.has(id),
+    );
+    if (body && (taken || mine.get(id)?.mode === "quiz"))
+      return refuse(409, "conflict");
+    if (body && !mine.has(id)) {
+      const sentences = body.answers.filter(
+        ({ answer }) => (answer?.length ?? 0) > 1,
+      );
+      for (const { itemId, answer } of sentences)
+        submissionsOf(userId).set(`${id} ${itemId}`, {
+          test_result_id: id,
+          item_id: itemId,
+          answer_text: answer ?? "",
+          feedback: null,
+        });
       mine.set(id, {
         id,
         mode: "mock",
         level: body.level,
-        status: "marking",
+        status: sentences.length ? "marking" : "final",
         created_at: now(),
         total_items: body.answers.length,
         correct_items: 0,
@@ -492,18 +507,15 @@ export function fakeSupabase() {
         form_id: body.formId,
         sections: [],
         parts: [],
-        total: null,
-        passed: null,
+        total: sentences.length ? null : 0,
+        passed: sentences.length ? null : false,
         band: null,
       });
+    }
     const row = mine.get(id);
-    if (!row)
-      return Response.json(
-        { error: { code: "not_found", message: "no" } },
-        { status: 404 },
-      );
+    if (!row) return refuse(404, "not_found");
     if (!body) {
-      row.status = "final";
+      Object.assign(row, { status: "final", total: 200, passed: true });
       for (const sentence of submissionsOf(userId).values())
         if (sentence.test_result_id === id) sentence.feedback ??= {};
     }

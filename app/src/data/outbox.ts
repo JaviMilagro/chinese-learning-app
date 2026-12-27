@@ -58,6 +58,8 @@ export type Send = (
   context: { userId: string; signal: AbortSignal },
 ) => Promise<Answer>;
 
+const isMock = ({ fn }: Write) => fn === "submit_mock";
+
 export const SEND_TIMEOUT_MS = 30_000;
 export const FIRST_RETRY_MS = 2_000;
 export const LAST_RETRY_MS = 5 * 60_000;
@@ -127,6 +129,11 @@ export async function openOutbox(userId: string, send: Send) {
   const closed = () => stopper.signal.aborted;
   let timer: ReturnType<typeof setTimeout> | undefined;
   let delay = FIRST_RETRY_MS;
+  // Mocks have a retry of their own, as nothing waits for one: those that
+  // could not be sent since the last one.
+  const stuck = new Set<number>();
+  let mockTimer: ReturnType<typeof setTimeout> | undefined;
+  let mockDelay = FIRST_RETRY_MS;
 
   const notify = () => {
     for (const listener of listeners)
@@ -147,6 +154,23 @@ export async function openOutbox(userId: string, send: Send) {
       last.close();
     }
   };
+
+  const firstQueued = (wanted: (write: Queued) => boolean) =>
+    new Promise<Queued | undefined>((resolve, reject) => {
+      const request = database
+        .transaction("queue")
+        .objectStore("queue")
+        .openCursor();
+      request.onsuccess = () => {
+        const cursor = request.result;
+        const write = cursor?.value as Queued | undefined;
+        if (cursor && write && !wanted(write)) cursor.continue();
+        else resolve(write);
+      };
+      request.onerror = () => {
+        reject(request.error ?? new Error("IndexedDB request failed"));
+      };
+    });
 
   const all = <T>(store: "queue" | "refused", count?: number) =>
     result(
@@ -300,21 +324,53 @@ export async function openOutbox(userId: string, send: Send) {
       void pump();
     }, delay);
   };
+  const retryMocksLater = () => {
+    if (mockTimer !== undefined || closed()) return;
+    mockTimer = setTimeout(() => {
+      mockTimer = undefined;
+      mockDelay = Math.min(mockDelay * 2, LAST_RETRY_MS);
+      stuck.clear();
+      void pump();
+    }, mockDelay);
+  };
   const forgetRetry = () => {
     clearTimeout(timer);
     timer = undefined;
   };
+  const forgetMockRetry = () => {
+    clearTimeout(mockTimer);
+    mockTimer = undefined;
+    stuck.clear();
+  };
 
-  // Sends in order until the queue is empty or a write has to wait. The lock is
-  // shared by all tabs, so only one of them is sending.
+  // The write to send now: the first that is no mock, unless its retry is
+  // waiting, or else a mock that has not just failed. `head` is the first of
+  // all: without a mock in the way, nothing more is read.
+  const nextWrite = async (head: Queued) => {
+    const write = isMock(head)
+      ? await firstQueued((one) => !isMock(one))
+      : head;
+    if (!write) {
+      forgetRetry();
+      delay = FIRST_RETRY_MS;
+    }
+    if (write && timer === undefined) return write;
+    return firstQueued((one) => isMock(one) && !stuck.has(one.id));
+  };
+
+  // Sends in order until the queue is empty or a write has to wait; a mock that
+  // has to wait is passed by. The lock is shared by all tabs, so only one of
+  // them is sending.
   const drain = async () => {
     while (!closed()) {
-      const [next] = await all<Queued>("queue", 1);
+      const [head] = await all<Queued>("queue", 1);
       // Closed while reading: its signal has fired and will not fire again.
       if (closed()) return;
-      if (!next) {
+      if (!head) {
         forgetRetry();
+        forgetMockRetry();
         delay = FIRST_RETRY_MS;
+        mockDelay = FIRST_RETRY_MS;
         return;
       }
       // A screen can still have been rating a state that was refused since. It
@@ -323,17 +379,21 @@ export async function openOutbox(userId: string, send: Send) {
         changed();
         continue;
       }
-      // A retry is waiting: nothing is sent before its time.
-      if (timer !== undefined) return;
+      const next = await nextWrite(head);
+      if (closed() || !next) return;
       const since = await stamp();
       const answer = await attempt(next);
       if (answer.outcome === "retry") {
-        retryLater();
-        return;
+        if (isMock(next)) {
+          stuck.add(next.id);
+          retryMocksLater();
+        } else retryLater();
+        continue;
       }
       // Throws if closed meanwhile: the write then stays for next time.
       await settle(next, answer, since);
-      delay = FIRST_RETRY_MS;
+      if (isMock(next)) mockDelay = FIRST_RETRY_MS;
+      else delay = FIRST_RETRY_MS;
       changed();
     }
   };
@@ -343,7 +403,10 @@ export async function openOutbox(userId: string, send: Send) {
   async function pump(now = false): Promise<void> {
     try {
       await navigator.locks.request(name, () => {
-        if (now) forgetRetry();
+        if (now) {
+          forgetRetry();
+          forgetMockRetry();
+        }
         return drain();
       });
     } catch {
@@ -356,12 +419,14 @@ export async function openOutbox(userId: string, send: Send) {
 
   const online = () => {
     delay = FIRST_RETRY_MS;
+    mockDelay = FIRST_RETRY_MS;
     void flush();
   };
 
   const close = () => {
     stopper.abort();
     forgetRetry();
+    forgetMockRetry();
     channel.close();
     database.close();
   };
@@ -471,7 +536,7 @@ export async function openOutbox(userId: string, send: Send) {
       changed();
     },
     // A mock as the server has just answered it, with its sentences if they
-    // could be read. A list not read yet is left unread.
+    // could be read.
     async keepMock(
       row: ResultRow,
       sentences: SubmissionRow[] | undefined,
@@ -480,11 +545,10 @@ export async function openOutbox(userId: string, send: Send) {
       const store = transaction.objectStore("profile");
       const results = (await result(store.get("results"))) as
         ResultRow[] | undefined;
+      // A list not read yet stays unread.
       if (results)
         store.put(
-          results.some(({ id }) => id === row.id)
-            ? results.map((had) => (had.id === row.id ? row : had))
-            : [row, ...results],
+          results.map((had) => (had.id === row.id ? row : had)),
           "results",
         );
       const submissions = (await result(store.get("submissions"))) as
