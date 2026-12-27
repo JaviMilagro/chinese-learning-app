@@ -6,25 +6,27 @@ from app.services.chinese import has_id, listed, paired, toned, without_ids
 
 
 @pytest.mark.parametrize(
-    ("chinese", "pinyin", "ok"),
+    ("pinyin", "ok"),
     [
-        ("比赛", "bǐsài", True),
-        ("的", "de", True),
-        ("比赛", "bisai", False),
-        ("比赛", "bǐ sai4", False),
-        ("足球", "", False),
-        ("个", "ge", True),
-        ("一个", "yī ge", True),
-        ("孩子", "háizi", True),
-        ("这儿", "zhèr", True),
-        ("看起来", "kàn qilai", True),
-        ("足球比赛", "zúqiu bisai", False),
-        ("比赛", "bisai, ó", False),
-        ("比赛", "bǐsài, match", False),
+        ("bǐsài", True),
+        ("kànkan", True),  # 看看
+        ("xiǎngxiang", True),  # 想想
+        ("kàn yi kàn", True),  # 看一看
+        ("kàn le kan", True),  # 看了看
+        ("ge", True),  # 个
+        ("de", True),
+        ("bei", True),  # 呗
+        ("wa", True),  # 哇
+        ("o", True),  # 哦
+        ("ǹg", True),  # 嗯
+        ("bisai", False),
+        ("bi sai", False),
+        ("bǐ sai4", False),
+        ("", False),
     ],
 )
-def test_pinyin_has_tone_marks(chinese: str, pinyin: str, ok: bool) -> None:
-    assert toned(chinese, pinyin) is ok
+def test_pinyin_has_a_tone_mark_or_is_one_toneless_syllable(pinyin: str, ok: bool) -> None:
+    assert toned(pinyin) is ok
 
 
 @pytest.mark.parametrize(
