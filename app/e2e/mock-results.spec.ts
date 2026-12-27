@@ -1,0 +1,104 @@
+// The score report of a mock in a browser (docs/test-me.md §7, §10), with the
+// stand-ins for the project and the server.
+
+import { expect, test, type Page } from "@playwright/test";
+import { fits } from "./fits";
+import { signedIn } from "./learner";
+
+const ID = "00000000-0000-4000-8000-00000000000a";
+const ADDRESS = `/test/mock/results/${ID}`;
+
+const marking = {
+  id: ID,
+  mode: "mock",
+  level: 3,
+  status: "marking",
+  created_at: "2026-03-01T10:00:00+00:00",
+  total_items: 70,
+  correct_items: 48,
+  missed: [],
+  skills: null,
+  asked: null,
+  length: "full",
+  delivery: "paper",
+  form_id: "hsk3-full-1",
+  sections: [
+    { id: "L", score: 80 },
+    { id: "R", score: 77 },
+  ],
+  parts: [
+    { id: "L1", correct: 8, items: 10 },
+    { id: "L2", correct: 8, items: 10 },
+    { id: "L3", correct: 8, items: 10 },
+    { id: "R1", correct: 8, items: 10 },
+    { id: "R2", correct: 7, items: 10 },
+    { id: "R3", correct: 8, items: 10 },
+    { id: "W1", correct: 3, items: 5 },
+  ],
+  total: null,
+  passed: null,
+  band: null,
+};
+const final = {
+  ...marking,
+  status: "final",
+  sections: [...marking.sections, { id: "W", score: 66 }],
+  total: 223,
+  passed: true,
+};
+
+// The learner has the one result, and the server marks it, or fails to.
+async function stored(page: Page, row: typeof marking | typeof final) {
+  await signedIn(page.context());
+  await page.route("https://supabase.test/**/test_results**", (route) =>
+    route.fulfill({
+      json: route.request().url().includes("mock") ? [row] : [],
+    }),
+  );
+  await page.route("https://api.test/**", (route) =>
+    route.fulfill({
+      status: 503,
+      json: { error: { code: "provider_unavailable", message: "no" } },
+    }),
+  );
+}
+
+// The narrowest phone, and text twice its size.
+async function fitsSmallAndLarge(page: Page) {
+  await page.setViewportSize({ width: 320, height: 700 });
+  await fits(page);
+  await page.addStyleTag({ content: "html { font-size: 200% }" });
+  await fits(page);
+}
+
+test("a passed full mock shows the estimate and the open level", async ({
+  page,
+}) => {
+  await stored(page, final);
+  await page.goto(ADDRESS);
+  await expect(page.getByText("223 / 300")).toBeVisible();
+  await expect(page.getByText(/^HSK 4 is open\./)).toBeVisible();
+  await page.getByRole("button", { name: "Part breakdown" }).click();
+  await expect(page.getByText("Listening · talks")).toBeVisible();
+  await page.screenshot({
+    path: "test-results/mock-passed.png",
+    fullPage: true,
+  });
+  await fitsSmallAndLarge(page);
+});
+
+test("a marking that fails can be asked for again", async ({ page }) => {
+  await stored(page, marking);
+  await page.goto(ADDRESS);
+  await expect(
+    page.getByText("Writing could not be marked yet."),
+  ).toBeVisible();
+  await expect(page.getByRole("button", { name: "Try again" })).toBeVisible();
+  await page.screenshot({
+    path: "test-results/mock-not-marked.png",
+    fullPage: true,
+  });
+  await fitsSmallAndLarge(page);
+  await page.getByRole("button", { name: "Done" }).click();
+  await expect(page).toHaveURL(/\/test\?tab=mock$/);
+});

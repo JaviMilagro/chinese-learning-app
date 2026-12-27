@@ -10,6 +10,7 @@ import { Disclosure } from "../../../ui/Disclosure";
 import { Dock } from "../../../ui/Dock";
 import { Loading } from "../../../ui/Loading";
 import { ScreenHeader } from "../../../ui/ScreenHeader";
+import { SectionBackground } from "../../../ui/SectionBackground";
 import { partName } from "./partNames";
 import styles from "./report.module.css";
 
@@ -157,7 +158,7 @@ export function Report({
 }) {
   const found = typeof result === "object" && result ? result : null;
   return (
-    <>
+    <SectionBackground section="testme">
       <ScreenHeader
         backLabel="Back to Test Me"
         onBack={onDone}
@@ -201,6 +202,6 @@ export function Report({
           Done
         </Button>
       </Dock>
-    </>
+    </SectionBackground>
   );
 }
