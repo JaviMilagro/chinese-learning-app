@@ -47,3 +47,12 @@ def test_the_agent_limits_what_a_call_and_a_day_can_cost() -> None:
         "delete_transcript_and_pii": True,
         "retention_days": 1,
     }
+
+
+def test_the_prompt_knows_what_the_app_sends_for_the_learner() -> None:
+    prompt = AGENT["conversation_config"]["agent"]["prompt"]["prompt"]
+    app = (Path(__file__).parents[2] / "app/src/features/talk/agent.ts").read_text("utf-8")
+    messages = re.findall(r'const (?:STUCK|PICKED) = "([^"]+)";', app)
+    assert len(messages) == 2
+    for message in messages:
+        assert message in prompt

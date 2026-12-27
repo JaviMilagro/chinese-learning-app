@@ -17,11 +17,12 @@ import { openTalks, setTalk } from "../../data/functions";
 import { currentLearner } from "../../data/learner";
 import { onboarded, setUpShell } from "../../data/test-shell";
 import { loadSdk, startCall, type CallEvents } from "./agent";
+import { opensAgain } from "./opens";
 import { englishHelp } from "./englishHelp";
 import { finishKept, holdTalk } from "./finish";
 import { talkRoutes } from "./routes";
 import { forgetTap, tapTalk } from "./tap";
-import { openerOf, topicsOf } from "./topics";
+import { openerOf, startersOf, topicsOf } from "./topics";
 
 vi.mock("../../data/api", async (original) => ({
   ...(await original<object>()),
@@ -45,6 +46,7 @@ const call = {
   id: "conv_1",
   mute: vi.fn(),
   askHelp: vi.fn(() => true),
+  askStarter: vi.fn(() => true),
   hangUp: vi.fn(() => {
     log.push("hang up");
     return Promise.resolve(undefined);
@@ -91,6 +93,7 @@ beforeEach(() => {
   tapTalk();
   call.mute.mockClear();
   call.askHelp.mockReset().mockReturnValue(true);
+  call.askStarter.mockReset().mockReturnValue(true);
   call.hangUp.mockClear();
 });
 
@@ -722,12 +725,14 @@ test("left while the talk's id is being kept, no start is sent", async () => {
   await learner();
   const store = await currentLearner();
   const real = store.setTalk;
-  let stored: () => void = () => undefined;
+  let stored: () => Promise<void> = () => Promise.resolve();
   const slow = vi.spyOn(store, "setTalk").mockImplementationOnce(
     (id, talk) =>
       new Promise((done) => {
         stored = () => {
-          done(real(id, talk));
+          const written = real(id, talk);
+          done(written);
+          return written;
         };
       }),
   );
@@ -736,13 +741,13 @@ test("left while the talk's id is being kept, no start is sent", async () => {
     expect(slow).toHaveBeenCalled();
   });
   click("End");
-  await act(async () => {
-    stored();
-    await Promise.resolve();
+  await act(() => stored());
+  // Written, and then taken out again.
+  await vi.waitFor(async () => {
+    expect(await openTalks()).toEqual([]);
   });
   await settled();
   expect(api.startTalk).not.toHaveBeenCalled();
-  expect(await openTalks()).toEqual([]);
 });
 
 test("leaving takes the time limit away with it", async () => {
@@ -1508,6 +1513,149 @@ const wait = (ms: number) => {
   });
 };
 
+const above = () => screen.getByRole("heading").previousSibling?.textContent;
+
+// A call that connects when the test says.
+function heldCall() {
+  let connect: () => void = () => undefined;
+  vi.mocked(startCall).mockImplementationOnce((_, events) => {
+    on = events;
+    return new Promise((done) => {
+      connect = () => {
+        done(call);
+      };
+    });
+  });
+  return async () => {
+    await act(async () => {
+      connect();
+      await Promise.resolve();
+    });
+    await says("Listening to you");
+  };
+}
+const dialling = () =>
+  vi.waitFor(() => {
+    expect(startCall).toHaveBeenCalled();
+  });
+
+test("the header counts the talk's time from when the call connects", async () => {
+  const connect = heldCall();
+  // Before the screen: a count that began with it would be seen.
+  vi.useFakeTimers({ toFake: ["Date", "setInterval", "clearInterval"] });
+  await open();
+  await dialling();
+  wait(5000);
+  expect(above()).toBe("Xiǎoyǎ");
+  await connect();
+  expect(above()).toBe("Xiǎoyǎ · 0:00");
+  wait(65_000);
+  expect(above()).toBe("Xiǎoyǎ · 1:05");
+});
+
+test("about a topic, the time has the app's name before it", async () => {
+  await open("/talk/live?topic=l2_route");
+  await says("Listening to you");
+  expect(above()).toBe("Talk To Me · 0:00");
+});
+
+const ends = () => screen.queryByText("· ends soon", { exact: false });
+
+test("in its last 30 s a talk says that it ends soon", async () => {
+  const connect = heldCall();
+  await open();
+  await dialling();
+  vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
+  await connect();
+  // Waiting for the call to connect has already taken a moment of these.
+  wait(269_000);
+  expect(ends()).toBeNull();
+  wait(1000);
+  expect(ends()).not.toBeNull();
+  // Apart from who speaks, so that it is read once.
+  expect(screen.getByRole("status")).toHaveTextContent(/^Listening to you$/u);
+  expect(ends()?.getAttribute("aria-live")).toBe("polite");
+});
+
+test("while the browser asks for the microphone the screen says to allow it", async () => {
+  let allow: () => void = () => undefined;
+  getUserMedia.mockImplementationOnce(
+    () =>
+      new Promise((done) => {
+        allow = () => {
+          done(stream);
+        };
+      }),
+  );
+  vi.mocked(api.startTalk).mockImplementationOnce(
+    () => new Promise(() => undefined),
+  );
+  await open();
+  await says("Allow the microphone to start");
+  expect(screen.getByRole("button", { name: "Mute" })).toBeDisabled();
+  await act(async () => {
+    allow();
+    await Promise.resolve();
+  });
+  await says("Connecting…");
+});
+
+test("a server that fails is not blamed on the microphone, and no talk shows no pinyin button or time", async () => {
+  vi.mocked(api.startTalk).mockRejectedValueOnce(
+    new ApiError("provider_unavailable"),
+  );
+  await open();
+  await says(
+    "Talk To Me could not start. Check your connection, then try again.",
+  );
+  expect(screen.queryByRole("button", { name: "Pinyin" })).toBeNull();
+  expect(above()).toBe("Xiǎoyǎ");
+});
+
+test("with the day used up it says when it opens again", async () => {
+  vi.mocked(api.startTalk).mockRejectedValueOnce(new ApiError("cap_reached"));
+  await open();
+  await says(`No more talks can be started today. ${opensAgain()}`);
+});
+
+test.each([
+  [
+    "Try again",
+    () =>
+      getUserMedia.mockRejectedValueOnce(
+        new DOMException("", "NotAllowedError"),
+      ),
+  ],
+  ["New talk", () => undefined],
+])(
+  "%s with no network starts nothing, and keeps the focus once it is back",
+  async (name, refuse) => {
+    refuse();
+    await open();
+    if (name === "New talk") {
+      await says("Listening to you");
+      act(() => {
+        on.ended(true);
+      });
+    }
+    const button = await screen.findByRole("button", { name });
+    const asked = getUserMedia.mock.calls.length;
+    const off = vi.spyOn(navigator, "onLine", "get").mockReturnValue(false);
+    fireEvent.click(button);
+    await settled();
+    const said = screen.getByText("Voice chat needs an internet connection.");
+    expect(document.activeElement).toBe(said);
+    expect(getUserMedia).toHaveBeenCalledTimes(asked);
+    off.mockReturnValue(true);
+    act(() => {
+      window.dispatchEvent(new Event("online"));
+    });
+    expect(said.isConnected).toBe(false);
+    expect(document.activeElement).toBe(button);
+    off.mockRestore();
+  },
+);
+
 test("after 15 s with no answer it says so, and can be asked again", async () => {
   await open();
   await says("Listening to you");
@@ -1668,4 +1816,361 @@ test("the newest lines are asked first, and three again at a time", async () => 
   turn("user", "六");
   await settled();
   expect(askedFor()).toEqual(["六", "五", "四", "三"]);
+});
+
+const starter = () => screen.queryByRole("button", { name: /^Talk about:/ });
+const speaks = (speaking: boolean) => {
+  act(() => {
+    on.speaking(speaking);
+  });
+};
+const hears = () => {
+  act(() => {
+    on.heard();
+  });
+};
+
+test("a starter types itself out, stands, and gives way to the next", async () => {
+  const [first, second] = await startersOf(2);
+  await open();
+  await says("Listening to you");
+  vi.useFakeTimers();
+  expect(starter()).toBeNull();
+  turn("agent", "你好！");
+  const letters = Array.from(first?.hanzi ?? "");
+  expect(starter()).toHaveTextContent(new RegExp(`^${letters[0] ?? ""}$`, "u"));
+  expect(starter()?.getAttribute("aria-label")).toBe(
+    `Talk about: ${first?.english ?? ""} — ${first?.hanzi ?? ""} (${first?.pinyin ?? ""})`,
+  );
+  for (let at = 1; at < letters.length; at++) wait(75);
+  const whole = `${first?.hanzi ?? ""}${first?.pinyin ?? ""}${first?.english ?? ""}`;
+  expect(starter()?.textContent).toBe(whole);
+  wait(2999);
+  expect(starter()?.textContent).toBe(whole);
+  wait(1);
+  expect(starter()?.getAttribute("aria-label")).toContain(second?.hanzi);
+  fireEvent.click(toggle());
+  Array.from(second?.hanzi ?? "").forEach(() => {
+    wait(75);
+  });
+  expect(starter()?.textContent).toBe(
+    `${second?.hanzi ?? ""}${second?.english ?? ""}`,
+  );
+  vi.useRealTimers();
+});
+
+test("with less motion a starter stands whole, 3.5 s", async () => {
+  const [first, second] = await startersOf(2);
+  const still = vi.spyOn(window, "matchMedia").mockImplementation(
+    (query) =>
+      ({
+        matches: query.includes("reduced-motion"),
+        addEventListener: () => undefined,
+        removeEventListener: () => undefined,
+      }) as unknown as MediaQueryList,
+  );
+  await open();
+  await says("Listening to you");
+  vi.useFakeTimers();
+  turn("agent", "你好！");
+  expect(starter()).toHaveTextContent(first?.hanzi ?? "");
+  wait(3499);
+  expect(starter()).toHaveTextContent(first?.hanzi ?? "");
+  wait(1);
+  expect(starter()).toHaveTextContent(second?.hanzi ?? "");
+  vi.useRealTimers();
+  still.mockRestore();
+});
+
+test("starters show only on the learner's turn, and after 10 s of silence", async () => {
+  await open();
+  await says("Listening to you");
+  vi.useFakeTimers();
+  turn("agent", "你好！");
+  expect(starter()).not.toBeNull();
+  speaks(true);
+  expect(starter()).toBeNull();
+  speaks(false);
+  click("Mute");
+  expect(starter()).toBeNull();
+  click("Unmute");
+  expect(starter()).not.toBeNull();
+  // Gone at the learner's voice, and back 10 s after the last of it.
+  hears();
+  expect(starter()).toBeNull();
+  wait(9000);
+  hears();
+  wait(9999);
+  expect(starter()).toBeNull();
+  wait(1);
+  expect(starter()).not.toBeNull();
+  turn("user", "你好");
+  expect(starter()).toBeNull();
+  wait(20_000);
+  expect(starter()).toBeNull();
+  turn("agent", "你呢？");
+  wait(9999);
+  expect(starter()).toBeNull();
+  wait(1);
+  expect(starter()).not.toBeNull();
+  // A silence is counted anew each time.
+  speaks(true);
+  speaks(false);
+  expect(starter()).toBeNull();
+  vi.useRealTimers();
+});
+
+const tapStarter = () => {
+  fireEvent.click(starter() as HTMLElement);
+};
+
+test("a tapped starter is asked of 小雅 once, and the next comes 10 s later", async () => {
+  const [first, second] = await startersOf(2);
+  await open();
+  await says("Listening to you");
+  vi.useFakeTimers();
+  // After a silence, the learner having spoken: nothing else changes on a tap.
+  turn("user", "你好");
+  turn("agent", "你呢？");
+  wait(10_000);
+  tapStarter();
+  expect(call.askStarter.mock.calls).toEqual([[first?.hanzi]]);
+  expect(starter()).toBeNull();
+  // The focus stays in the talk, so a held key presses nothing more.
+  expect(document.activeElement).toBe(screen.getByRole("log"));
+  expect(lines()).toEqual(["You: 你好", "小雅: 你呢？"]);
+  wait(9999);
+  expect(starter()).toBeNull();
+  wait(1);
+  // The one after the one taken.
+  expect(starter()?.getAttribute("aria-label")).toContain(second?.hanzi);
+  vi.useRealTimers();
+});
+
+test("a tap on the first turn hides the starters until a silence", async () => {
+  await open();
+  await says("Listening to you");
+  vi.useFakeTimers();
+  turn("agent", "你好！");
+  tapStarter();
+  expect(starter()).toBeNull();
+  wait(4000);
+  turn("agent", "说说你的家人。");
+  wait(9999);
+  expect(starter()).toBeNull();
+  wait(1);
+  expect(starter()).not.toBeNull();
+  vi.useRealTimers();
+});
+
+test("a tap gives up the help asked for, and drops what was said of it", async () => {
+  await open();
+  await says("Listening to you");
+  turn("agent", "你好！");
+  vi.useFakeTimers();
+  click("I'm stuck");
+  click("Hide help");
+  tapStarter();
+  // No word of the ask given up, and a late answer is for nothing.
+  wait(15_000);
+  expect(unanswered()).toBeNull();
+  gives();
+  click("I'm stuck");
+  expect(call.askHelp).toHaveBeenCalledTimes(2);
+  expect(drawer()).toHaveTextContent("Asking 小雅…");
+  // What came for the line she has left goes too, and so does a failed ask.
+  wait(15_000);
+  expect(unanswered()).not.toBeNull();
+  wait(10_000);
+  tapStarter();
+  expect(unanswered()).toBeNull();
+  vi.useRealTimers();
+});
+
+test("help already given is for the line she has left", async () => {
+  await open();
+  await says("Listening to you");
+  turn("agent", "你好！");
+  click("I'm stuck");
+  gives();
+  click("Hide help");
+  tapStarter();
+  click("I'm stuck");
+  expect(call.askHelp).toHaveBeenCalledTimes(2);
+  expect(drawer()).toHaveTextContent("Asking 小雅…");
+});
+
+test("a tap with the room not open says so, and clears nothing", async () => {
+  call.askStarter.mockReturnValue(false);
+  const [first] = await startersOf(2);
+  await open();
+  await says("Listening to you");
+  turn("agent", "你好！");
+  click("I'm stuck");
+  gives();
+  click("Hide help");
+  tapStarter();
+  expect(screen.getByRole("alert")).toHaveTextContent(
+    "The question did not reach 小雅. Tap it to try again.",
+  );
+  expect(starter()?.getAttribute("aria-label")).toContain(first?.hanzi);
+  click("I'm stuck");
+  expect(drawer()).toHaveTextContent("I read.");
+  expect(call.askHelp).toHaveBeenCalledTimes(1);
+  // Gone with the next line.
+  turn("agent", "你呢？");
+  expect(screen.queryByRole("alert")).toBeNull();
+});
+
+test("the silence is not counted while 小雅 speaks or the learner is muted", async () => {
+  await open();
+  await says("Listening to you");
+  vi.useFakeTimers();
+  turn("user", "你好");
+  turn("agent", "你呢？");
+  // Every button that is ever put on the screen.
+  const added: string[] = [];
+  const watching = new MutationObserver(() => undefined);
+  watching.observe(document.body, { childList: true, subtree: true });
+  const seenSince = () => {
+    for (const record of watching.takeRecords())
+      for (const node of record.addedNodes) added.push(node.textContent ?? "");
+    return added.filter((text) => text.includes("Or talk about"));
+  };
+  speaks(true);
+  wait(20_000);
+  speaks(false);
+  click("Mute");
+  wait(20_000);
+  click("Unmute");
+  expect(seenSince()).toEqual([]);
+  wait(9999);
+  expect(starter()).toBeNull();
+  wait(1);
+  expect(starter()).not.toBeNull();
+  watching.disconnect();
+  vi.useRealTimers();
+});
+
+test("a sound while 小雅 says her first line does not stop the starters", async () => {
+  await open();
+  await says("Listening to you");
+  speaks(true);
+  turn("agent", "你好！");
+  hears();
+  speaks(false);
+  expect(starter()).not.toBeNull();
+});
+
+test("no starter shows before the call has connected", async () => {
+  vi.mocked(startCall).mockImplementationOnce((_, events) => {
+    on = events;
+    return new Promise(() => undefined);
+  });
+  await open();
+  await vi.waitFor(() => {
+    expect(startCall).toHaveBeenCalled();
+  });
+  turn("agent", "你好！");
+  expect(starter()).toBeNull();
+});
+
+test("after the last starter comes the first again", async () => {
+  const all = await startersOf(2);
+  const still = vi.spyOn(window, "matchMedia").mockImplementation(
+    () =>
+      ({
+        matches: true,
+        addEventListener: () => undefined,
+        removeEventListener: () => undefined,
+      }) as unknown as MediaQueryList,
+  );
+  await open();
+  await says("Listening to you");
+  vi.useFakeTimers();
+  turn("agent", "你好！");
+  for (let n = 1; n < all.length; n++) wait(3500);
+  const label = () => starter()?.getAttribute("aria-label");
+  expect(label()).toContain(all.at(-1)?.hanzi);
+  wait(3500);
+  expect(label()).toContain(all[0]?.hanzi);
+  // Its words are for the eye: the button's name says them whole.
+  expect(starter()?.firstElementChild?.getAttribute("aria-hidden")).toBe(
+    "true",
+  );
+  // The place holds every one of them, unseen, and so keeps one height.
+  const unseen = starter()?.parentElement?.querySelectorAll(
+    ":scope > [aria-hidden]",
+  );
+  expect(unseen).toHaveLength(all.length);
+  vi.useRealTimers();
+  still.mockRestore();
+});
+
+test("a starter stands whole as soon as less motion is asked for", async () => {
+  const [first] = await startersOf(2);
+  let changed: () => void = () => undefined;
+  const query = {
+    matches: false,
+    addEventListener: (_: string, heard: () => void) => {
+      changed = heard;
+    },
+    removeEventListener: () => undefined,
+  };
+  const still = vi
+    .spyOn(window, "matchMedia")
+    .mockImplementation(() => query as unknown as MediaQueryList);
+  await open();
+  await says("Listening to you");
+  turn("agent", "你好！");
+  expect(starter()).not.toHaveTextContent(first?.hanzi ?? "");
+  act(() => {
+    query.matches = true;
+    changed();
+  });
+  expect(starter()).toHaveTextContent(first?.hanzi ?? "");
+  still.mockRestore();
+});
+
+test("a starter that comes keeps a learner at the end there", async () => {
+  await open();
+  await says("Listening to you");
+  const scrolledTo = laidOut();
+  vi.useFakeTimers();
+  turn("user", "你好");
+  turn("agent", "你呢？");
+  const list = scrolledTo(500);
+  list.scrollTop = 400;
+  wait(10_000);
+  expect(list.scrollTop).toBe(700);
+  vi.useRealTimers();
+});
+
+test("a talk about a topic has no starters", async () => {
+  await open("/talk/live?topic=l2_route");
+  await says("Listening to you");
+  turn("agent", "你好！");
+  expect(starter()).toBeNull();
+});
+
+test("after the learner has spoken, a starter waits for silence", async () => {
+  await open();
+  await says("Listening to you");
+  vi.useFakeTimers();
+  turn("user", "你好");
+  turn("agent", "你呢？");
+  expect(starter()).toBeNull();
+  wait(10_000);
+  expect(starter()).not.toBeNull();
+  vi.useRealTimers();
+});
+
+test("starters stand aside for the help drawer", async () => {
+  await open();
+  await says("Listening to you");
+  turn("agent", "你好！");
+  click("I'm stuck");
+  expect(starter()).toBeNull();
+  click("Hide help");
+  expect(starter()).not.toBeNull();
 });

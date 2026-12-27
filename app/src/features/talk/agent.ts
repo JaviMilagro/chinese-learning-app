@@ -19,6 +19,9 @@ export interface Help {
 
 // What her prompt takes for the learner asking (server/talk_agent/agent.json).
 const STUCK = "user_requested_help";
+const PICKED = "starter_picked: ";
+// How sure the service is that it is the learner's voice it hears.
+const VOICE = 0.5;
 
 // A part of a tool's call, where it is text at all.
 const text = (part: unknown) => (typeof part === "string" ? part.trim() : "");
@@ -35,6 +38,8 @@ export interface CallEvents {
   speaking: (speaking: boolean) => void;
   tip: (tip: Tip) => void;
   help: (help: Help) => void;
+  // The learner's voice, as it comes in.
+  heard: () => void;
   // The call is over, by 小雅's end, ours, or a fault.
   ended: (fault: boolean) => void;
 }
@@ -116,8 +121,9 @@ export async function startCall(
       },
     },
     onMessage: ({ role, message }) => {
-      // Our own asking for help is nothing the learner said.
-      if (role === "user" && message === STUCK) return;
+      // What we send for the learner is nothing they said.
+      if (role === "user" && (message === STUCK || message.startsWith(PICKED)))
+        return;
       on.turn({ speaker: role, zh: message });
     },
     onAgentResponseCorrection: (correction) => {
@@ -125,6 +131,9 @@ export async function startCall(
         correction.original_agent_response,
         correction.corrected_agent_response,
       );
+    },
+    onVadScore: ({ vadScore }) => {
+      if (vadScore > VOICE) on.heard();
     },
     onModeChange: ({ mode }) => {
       on.speaking(mode === "speaking");
@@ -155,6 +164,11 @@ export async function startCall(
     askHelp: () => {
       if (!call.isOpen()) return false;
       call.sendUserMessage(STUCK);
+      return true;
+    },
+    askStarter: (question: string) => {
+      if (!call.isOpen()) return false;
+      call.sendUserMessage(PICKED + question);
       return true;
     },
     hangUp: () => call.endSession().catch(() => undefined),
