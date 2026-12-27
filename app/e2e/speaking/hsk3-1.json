@@ -1,0 +1,21 @@
+{
+  "setId": "hsk3-1",
+  "level": 3,
+  "repeat": [
+    {
+      "id": "hsk3-1/S1/1",
+      "hanzi": "你好。",
+      "pinyin": "Nǐ hǎo.",
+      "grammarIds": ["G3-001"],
+      "audio": "rep1.mp4"
+    }
+  ],
+  "pictures": [
+    {
+      "id": "hsk3-1/S2/1",
+      "image": "writing/task-01.webp",
+      "alt": "A stand-in picture."
+    }
+  ],
+  "questions": [{ "id": "hsk3-1/S3/1", "hanzi": "你喜欢什么？" }]
+}
