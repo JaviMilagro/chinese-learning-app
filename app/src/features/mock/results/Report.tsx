@@ -1,7 +1,7 @@
 // What a finished mock came to (docs/test-me.md §7, §10;
 // design/TestMeMockResults.dc.html), in every state it can be in.
 
-import { useRef } from "react";
+import { useEffect, useId, useRef } from "react";
 import type { TestResult } from "../../../data/results";
 import { passRule, scoreOutOf } from "../../../lib/format";
 import { byId, levelState, next, passes } from "../../../lib/levels";
@@ -15,8 +15,10 @@ import { SectionBackground } from "../../../ui/SectionBackground";
 import { partName, SECTIONS } from "./partNames";
 import styles from "./report.module.css";
 
-// What became of asking for the marking; "running" until it has answered.
-export type Marking = "running" | "failed" | "capped";
+// What became of asking for the marking; "running" until it has answered. Of a
+// used-up cap, "overdue" is one whose time was already past when it was said,
+// and "free" one whose time has come since.
+export type Marking = "running" | "failed" | "capped" | "overdue" | "free";
 
 function Sections({ result }: { result: TestResult }) {
   const { exam } = byId(result.level);
@@ -48,8 +50,9 @@ function verdictOf(result: TestResult, total: number) {
   return passes(exam, total) ? "Not passed" : rule.gap(total);
 }
 
-// What the learner is told as the result comes to be: one line that stays on the
-// screen through every change, so that each is read out.
+// What the learner is told while the result is on its way: one line that stays on
+// the screen through every change, so that each is read out. The score itself is
+// not said here: the focus moves to it.
 function news(
   result: TestResult | null | undefined | "waiting",
   marking: Marking,
@@ -61,15 +64,11 @@ function news(
       ? "Saved on this phone. Your answers are sent as soon as we can reach the server."
       : "Saved on this phone. Your results will be ready when you're back online.";
   if (!result) return "";
-  if (result.total !== null) {
-    const { exam } = byId(result.level);
-    const verdict =
-      result.passed === null ? "" : ` ${verdictOf(result, result.total)}.`;
-    return `Estimated score ${scoreOutOf(exam, result.total)}.${verdict}`;
-  }
+  if (result.total !== null) return "";
   if (!online) return "Writing can be marked when you're back online.";
   if (marking === "running") return "Writing is being marked…";
   if (marking === "failed") return "Writing could not be marked yet.";
+  if (marking === "free") return "Writing can be marked now.";
   const again = resetsAt
     ? `from ${new Date(resetsAt).toLocaleString("en-US", { weekday: "long", hour: "numeric", minute: "2-digit" })}`
     : "later";
@@ -77,14 +76,23 @@ function news(
 }
 
 // The total, the line it is measured against, and what a pass opened.
-function Verdict({ result, total }: { result: TestResult; total: number }) {
+function Verdict({
+  result,
+  total,
+  ids,
+}: {
+  result: TestResult;
+  total: number;
+  // Of the score and of the verdict, which together name the card.
+  ids: { score: string; verdict: string };
+}) {
   const { exam, label } = byId(result.level);
   const rule = passRule(exam);
   const above = next(result.level);
   const opens = result.passed ? above : null;
   return (
     <>
-      <p className={styles.headline}>
+      <p id={ids.score} className={styles.headline}>
         <span>Estimated score</span> <strong>{scoreOutOf(exam, total)}</strong>
       </p>
       <p>
@@ -92,6 +100,7 @@ function Verdict({ result, total }: { result: TestResult; total: number }) {
       </p>
       {result.passed !== null && (
         <p
+          id={ids.verdict}
           className={styles.badge}
           style={toneVariables(verdictTone(result.passed))}
         >
@@ -159,6 +168,16 @@ export function Report({
   const found = typeof result === "object" && result ? result : null;
   const line = useRef<HTMLParagraphElement>(null);
   const marked = found !== null && found.total !== null;
+  // A score that arrives on a screen that was waiting for it takes the focus.
+  const card = useRef<HTMLElement>(null);
+  const waited = useRef(false);
+  const waits = result === "waiting" || (found !== null && !marked);
+  useEffect(() => {
+    if (waits) waited.current = true;
+    else if (marked && waited.current) card.current?.focus();
+  }, [waits, marked]);
+  const id = useId();
+  const ids = { score: `${id}score`, verdict: `${id}verdict` };
   return (
     <SectionBackground section="testme">
       <ScreenHeader
@@ -174,7 +193,6 @@ export function Report({
       />
       {result === undefined && <Loading />}
       {result === null && <p>This result could not be found.</p>}
-      {/* Once there is a score the card below shows it, and this is only heard. */}
       <p
         ref={line}
         role="status"
@@ -185,11 +203,16 @@ export function Report({
       </p>
       {found && (
         <>
-          <section className={styles.summary}>
+          <section
+            ref={card}
+            className={styles.summary}
+            tabIndex={marked ? -1 : undefined}
+            aria-labelledby={marked ? `${ids.score} ${ids.verdict}` : undefined}
+          >
             {found.total === null ? (
               <>
                 <p>Your total and result appear once Writing is marked.</p>
-                {online && marking === "failed" && (
+                {online && marking !== "running" && marking !== "capped" && (
                   <Button
                     variant="secondary"
                     onClick={(clicks) => {
@@ -204,7 +227,7 @@ export function Report({
                 )}
               </>
             ) : (
-              <Verdict result={found} total={found.total} />
+              <Verdict result={found} total={found.total} ids={ids} />
             )}
             <Sections result={found} />
           </section>

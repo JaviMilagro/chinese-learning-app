@@ -109,7 +109,6 @@ test("a passed mini mock says it opens nothing", () => {
 
 test("a level with no pass line has no verdict", () => {
   show({ result: result({ level: 7, passed: null }) });
-  expect(screen.getByRole("status").textContent).toMatch(/mean\.$/);
   expect(main()).not.toMatch(/Passed|Not passed|to pass|Band estimate/);
 });
 
@@ -160,7 +159,18 @@ test("one line stays through the changes and ends by saying the result", () => {
   expect(line.textContent).toBe("Writing is being marked…");
   rerender(page(result()));
   expect(screen.getByRole("status")).toBe(line);
-  expect(line.textContent).toBe("Estimated score 190 / 300. Passed.");
+  // The score is met once: the focus moves to it, and the line says no more.
+  expect(line.textContent).toBe("");
+  expect(document.activeElement).toBe(
+    screen.getByRole("region", { name: "Estimated score 190 / 300 Passed" }),
+  );
+});
+
+test("a score that was there on arrival leaves the focus alone", () => {
+  show();
+  expect(document.activeElement).not.toBe(
+    screen.getByRole("region", { name: "Estimated score 190 / 300 Passed" }),
+  );
 });
 
 test("a used-up cap says when, and offers no button", () => {
@@ -194,6 +204,8 @@ test.each([
   ["running", true, "Writing is being marked…", false],
   ["failed", true, "Writing could not be marked yet.", true],
   ["capped", true, "Today's markings are used up.", false],
+  ["overdue", true, "Today's markings are used up.", true],
+  ["free", true, "Writing can be marked now.", true],
   ["failed", false, "Writing can be marked when you're back online.", false],
 ] as const)(
   "while Writing waits (%s, online %s) no total is shown",

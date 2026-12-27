@@ -48,21 +48,24 @@ function Result({ id }: { id: string }) {
   useEffect(() => {
     if (!waits || !navigator.onLine) return;
     mark(id).catch((error: unknown) => {
-      const capped = error instanceof ApiError && error.code === "cap_reached";
-      setFailed(
-        capped
-          ? { attempt, why: "capped", resetsAt: error.resetsAt }
-          : { attempt, why: "failed" },
-      );
+      if (!(error instanceof ApiError && error.code === "cap_reached")) {
+        setFailed({ attempt, why: "failed" });
+        return;
+      }
+      const { resetsAt } = error;
+      // A time already past can be this device's clock running ahead, so the
+      // cap is still said.
+      const past = resetsAt !== undefined && Date.parse(resetsAt) <= Date.now();
+      setFailed({ attempt, why: past ? "overdue" : "capped", resetsAt });
     });
   }, [id, waits, attempt]);
 
-  // A screen left open until the cap is free offers to try again.
+  // A screen left open until the cap is free says so.
   useEffect(() => {
-    if (!failed?.resetsAt) return;
+    if (failed?.why !== "capped" || !failed.resetsAt) return;
     const timer = setTimeout(
       () => {
-        setFailed({ attempt: failed.attempt, why: "failed" });
+        setFailed({ attempt: failed.attempt, why: "free" });
       },
       Date.parse(failed.resetsAt) - Date.now(),
     );

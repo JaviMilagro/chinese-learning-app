@@ -155,10 +155,31 @@ test("another result in the same place starts with nothing of this one's", async
   expect(screen.queryByRole("button", { name: "Try again" })).toBeNull();
 });
 
-test("a screen left open until the cap is free offers Try again", async () => {
-  const { id } = await waiting();
-  const free = new Date(Date.now() - 1000).toISOString();
+const capped = (ahead: number) => {
+  const free = new Date(Date.now() + ahead).toISOString();
   vi.mocked(markMock).mockRejectedValue(new ApiError("cap_reached", free));
+};
+const button = () => screen.queryByRole("button", { name: "Try again" });
+
+test("a used-up cap says when, and offers Try again from that time on", async () => {
+  const { id } = await waiting();
+  vi.useFakeTimers({ shouldAdvanceTime: true });
+  capped(3_600_000);
+  open(id);
+  await said(/can be marked from \w+,? \d+:\d\d/);
+  expect(button()).toBeNull();
+  await act(() => vi.advanceTimersByTimeAsync(3_500_000));
+  expect(button()).toBeNull();
+  await act(() => vi.advanceTimersByTimeAsync(100_000));
+  expect(line().textContent).toBe("Writing can be marked now.");
+  expect(button()).not.toBeNull();
+  vi.useRealTimers();
+});
+
+test("a cap whose time is already past is still said, with Try again", async () => {
+  const { id } = await waiting();
+  capped(-1000);
   open(id);
   await screen.findByRole("button", { name: "Try again" });
+  expect(line().textContent).toContain("Today's markings are used up.");
 });
