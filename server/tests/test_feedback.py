@@ -481,12 +481,24 @@ def test_feedback_already_stored_is_not_written_over(
 @pytest.mark.parametrize(
     "name, said, sent",
     [
-        ("Wilhelmina", "wilhelmina，你好！", "某某，你好！"),
-        ("Li Wei", "Li Wei likes it, Li! Wei!", "某某 likes it, 某甲! 某乙!"),
-        ("王小明", "王小明你好", "某某你好"),
-        ("A.B", "A.B and AxB", "某某 and AxB"),
+        ("Wilhelmina", "wilhelmina，你好！", "NameA，你好！"),
+        ("Li Wei", "Li Wei likes it, Li! Wei! LI!", "NameA likes it, NameB! NameC! NameB!"),
+        ("王小明", "王小明你好", "NameA你好"),
+        ("王 小明", "我叫王小明，小明", "我叫NameA，NameB"),
+        ("A.B", "A.B and AxB", "NameA and AxB"),
+        # Hyphens, commas, digits and emoji part the name; capitals and accents make no difference.
+        ("Anne-Marie", "Anne Marie, Anne, Marie, anne-marie", "NameA, NameB, NameC, NameD"),
+        ("Smith, Anna", "我姓Smith，叫Anna", "我姓NameA，叫NameB"),
+        ("José García", "Jose Garcia, JOSÉ, Jose\u0301", "NameA, NameB, NameB"),
+        ("Jose", "我叫José。", "我叫NameA。"),
+        ("Anna🎉", "我叫Anna", "我叫NameA"),
+        ("Anna 22", "我叫Anna，22岁", "我叫NameA，22岁"),
+        ("J", "I am J, not Jo", "I am NameA, not Jo"),
+        # A Latin name is no part of a longer word.
+        ("Li", "Ali likes it", "Ali likes it"),
         # One Chinese character stands inside other words, and is left alone.
         ("安", "很安静", "很安静"),
+        ("🎉", "很好", "很好"),
     ],
 )
 def test_the_model_is_not_told_the_name(
@@ -504,9 +516,7 @@ def test_the_model_is_not_told_the_name(
     assert [turn["speaker"] for turn in data["turns"]] == ["agent", "user", "user"]
 
 
-@pytest.mark.parametrize(
-    "name, called, read, pinyin", [("Li Wei", "Li", "某甲", "mǒujiǎ"), ("王小明", "王小明", "某某", "mǒumǒu")]
-)
+@pytest.mark.parametrize("name, called", [("Li Wei", "Li"), ("王小明", "王小明")])
 def test_a_correction_of_a_sentence_with_the_name_is_kept_and_shows_it(
     api: TestClient,
     address: str,
@@ -515,18 +525,14 @@ def test_a_correction_of_a_sentence_with_the_name_is_kept_and_shows_it(
     claude: Claude,
     name: str,
     called: str,
-    read: str,
-    pinyin: str,
 ) -> None:
     with psycopg.connect(address) as db:
         db.execute("update profiles set display_name=%s where id=%s", (name, user))
-    quoted = f"You said 我叫{read}了 (wǒ jiào {pinyin.capitalize()} le)."
+    quoted = "You said 我叫NameA了 (wǒ jiào NameA le)."
     claude.reply = reply(
         takeaway=quoted,
-        grammarUsed=[{"grammarId": "G1-001", "pattern": f"叫{read} (jiào {pinyin})", "note": quoted}],
-        fixes=[
-            fix(f"我叫{read}了", f"wǒ jiào {pinyin} le", f"我叫{read}", f"wǒ jiào {pinyin}", None) | {"note": quoted}
-        ],
+        grammarUsed=[{"grammarId": "G1-001", "pattern": "叫NameA (jiào NameA)", "note": quoted}],
+        fixes=[fix("我叫NameA了", "wǒ jiào NameA le", "我叫NameA", "wǒ jiào NameA", None) | {"note": quoted}],
         practicePhrases=[{"word": "叫", "pinyin": "jiào", "reasonTag": "used_help", "note": quoted}],
         words=[{"word": "同学", "pinyin": "tóngxué", "meanings": ["classmate"]}],
     )
@@ -557,16 +563,21 @@ def test_a_correction_of_a_sentence_with_the_name_is_kept_and_shows_it(
     "said, wrong, takeaway, shown",
     [
         # The tutor's own 同学, as the classmate topic opens, switches nothing off.
-        ("我叫王小明了", "我叫某某了", "You said 我叫某某了.", "You said 我叫王小明了."),
+        ("我叫王小明了", "我叫NameA了", "You said 我叫NameA了.", "You said 我叫王小明了."),
         # A sentence with both keeps the word and gets the name.
-        ("我是叫王小明，我是你的同学", "我是叫某某，我是你的同学", "Good 同学.", "Good 同学."),
-        # The model's own 同学 is a classmate, not the learner.
-        ("我叫王小明了", "我叫某某了", "A classmate is 同学 (tóngxué).", "A classmate is 同学 (tóngxué)."),
+        ("我是叫王小明，我是你的同学", "我是叫NameA，我是你的同学", "Good 同学.", "Good 同学."),
+        # Ordinary words with 某 are left as they are, in characters and in pinyin.
+        (
+            "我叫王小明了",
+            "我叫NameA了",
+            "某某, 某人 (mǒu rén), 某件事 (mǒu jiàn shì).",
+            "某某, 某人 (mǒu rén), 某件事 (mǒu jiàn shì).",
+        ),
         # Written by the model where the learner said no name: the profile's.
-        ("我喜欢喝茶了", "我喜欢喝茶了", "Nice to meet you, 某某 (Mǒumǒu).", "Nice to meet you, 王小明 (王小明)."),
+        ("我喜欢喝茶了", "我喜欢喝茶了", "Nice to meet you, NameA (NameQ).", "Nice to meet you, 王小明 (王小明)."),
     ],
 )
-def test_the_name_comes_back_and_a_classmate_stays_one(
+def test_the_name_comes_back_and_other_words_stay(
     api: TestClient,
     address: str,
     voice: Voice,
@@ -585,45 +596,37 @@ def test_the_name_comes_back_and_a_classmate_stays_one(
     made = finish_saying(api, session, said, SAID, agent="你好，同学！").json()["feedback"]
     assert made["takeaway"] == shown
     assert [each["wrongZh"] for each in made["fixes"]] == [said]
-    assert "某某" not in json.dumps(made, ensure_ascii=False)
+    assert "Name" not in json.dumps(made, ensure_ascii=False)
 
 
 @pytest.mark.parametrize(
     "wrong, right, note, takeaway, shown_note, shown",
     [
         # The whole sentence.
-        (
-            "我姓某甲，叫某乙",
-            "我姓某甲，我叫某乙",
-            "de",
-            "You said 我姓某甲，叫某乙.",
-            "de",
-            "You said 我姓Smith，叫Anna.",
-        ),
+        ("我姓NameA，叫NameB", "我姓NameA，我叫NameB", "de", "You said 我姓NameA，叫NameB.", "de",
+         "You said 我姓Smith，叫Anna."),
         # A correction of the second half only, and a note that quotes a part of it.
-        ("叫某乙", "我叫某乙", "Say 叫某乙.", "You said 叫某乙.", "Say 叫Anna.", "You said 叫Anna."),
-        # A greeting before the quote.
+        ("叫NameB", "我叫NameB", "Say 叫NameB.", "You said 叫NameB.", "Say 叫Anna.", "You said 叫Anna."),
+        # A greeting before the quote, in characters and pinyin alike.
         (
-            "叫某乙",
-            "我叫某乙",
-            "Well done, 某某.",
-            "Good, 某某! You said 我姓某甲，叫某乙.",
-            "Well done, Anna Smith.",
-            "Good, Anna Smith! You said 我姓Smith，叫Anna.",
-        ),
-        # A stand-in that was not given out.
-        ("叫某乙", "我叫某乙", "Well done, 某丙.", "Hi 某癸.", "Well done, Anna Smith.", "Hi Anna Smith."),
-        # In pinyin, apart or in one, with capitals.
-        (
-            "叫某乙",
-            "我叫某乙",
-            "Say jiào Mǒu yǐ.",
-            "Mǒu jiǎ, mǒuyǐ, MǑU BǏNG, Mǒumǒu.",
+            "叫NameB",
+            "我叫NameB",
+            "Say jiào NameB.",
+            "Good, NameB! You said 我姓NameA，叫NameB (wǒ xìng NameA, jiào NameB).",
             "Say jiào Anna.",
-            "Smith, Anna, Anna Smith, Anna Smith.",
+            "Good, Anna! You said 我姓Smith，叫Anna (wǒ xìng Smith, jiào Anna).",
+        ),
+        # A stand-in that was not given out, and what is none.
+        (
+            "叫NameB",
+            "我叫NameB",
+            "Well done, NameC.",
+            "Hi NameZ. NameAn, NameAǎ and Names.",
+            "Well done, Anna Smith.",
+            "Hi Anna Smith. NameAn, NameAǎ and Names.",
         ),
     ],
-)
+)  # fmt: skip
 def test_each_form_of_the_name_comes_back_as_itself(
     api: TestClient,
     address: str,
@@ -643,19 +646,21 @@ def test_each_form_of_the_name_comes_back_as_itself(
     session = talk(api)
     voice.held["conv_1"] = ("done", 30)
     made = finish_saying(api, session, "我姓Smith，叫Anna", SAID).json()["feedback"]
-    assert json.loads(claude.sent[0]["messages"][0]["content"])["turns"][1]["zh"] == "我姓某甲，叫某乙"
+    assert json.loads(claude.sent[0]["messages"][0]["content"])["turns"][1]["zh"] == "我姓NameA，叫NameB"
     [one] = made["fixes"]
-    forms = {"某甲": "Smith", "某乙": "Anna"}
-    for stand_in, form in forms.items():
+    for stand_in, form in {"NameA": "Smith", "NameB": "Anna"}.items():
         wrong, right = wrong.replace(stand_in, form), right.replace(stand_in, form)
     assert (one["wrongZh"], one["rightZh"], one["note"]) == (wrong, right, shown_note)
     assert made["takeaway"] == shown
 
 
-def test_a_name_has_ten_other_forms_at_most() -> None:
-    parts = [f"part{number}" for number in range(12)]
-    stand_ins = coaching._stand_ins([" ".join(parts), "PART0"], " ".join(parts) + " more")
-    assert list(stand_ins) == parts[:10] and list(stand_ins.values())[-1] == "某癸"
+def test_forms_past_the_last_letter_share_it() -> None:
+    parts = [f"part{letter}" for letter in [*"abcdefghijklmnopqrstuvwxyz", "aa", "ab"]]
+    name = " ".join(f"{part}x{number}" for number, part in enumerate(parts))
+    said = ", ".join(f"{part}x" for part in parts)
+    stand_ins = coaching._stand_ins([said], name)
+    assert list(stand_ins.values())[-1] == "NameZ" and len(stand_ins) == 26
+    assert coaching._unnamed(said, name, stand_ins).split(", ")[-3:] == ["NameZ"] * 3
 
 
 @pytest.mark.parametrize("name", ["王小明", "安"])
@@ -664,19 +669,19 @@ def test_no_stand_in_for_the_name_is_ever_shown(
 ) -> None:
     with psycopg.connect(address) as db:
         db.execute("update profiles set display_name=%s where id=%s", (name, user))
-    said = "Hi 某某 (mǒu mǒu)."
+    said = "Hi NameA (NameB)."
     claude.reply = reply(
         takeaway=said,
-        grammarUsed=[{"grammarId": "G1-001", "pattern": "叫某甲 (jiào Mǒujiǎ)", "note": said}],
-        fixes=[fix("喜欢喝", "de", "某某喜欢", "mǒumǒu xǐhuan", None) | {"note": said}],
-        practicePhrases=[{"word": "某某", "pinyin": "mǒumǒu", "reasonTag": "used_help", "note": said}],
-        words=[{"word": "好", "pinyin": "hǎo", "meanings": ["good, 某某"]}],
+        grammarUsed=[{"grammarId": "G1-001", "pattern": "叫NameA (jiào NameA)", "note": said}],
+        fixes=[fix("喜欢喝", "de", "NameA喜欢", "NameA xǐhuan", None) | {"note": said}],
+        practicePhrases=[{"word": "好NameA", "pinyin": "hǎo NameA", "reasonTag": "used_help", "note": said}],
+        words=[{"word": "好", "pinyin": "hǎo", "meanings": ["good, NameA"]}],
     )
     session = talk(api)
     voice.held["conv_1"] = ("done", 30)
     made = finish(api, session).json()["feedback"]
     shown = json.dumps(made, ensure_ascii=False)
-    assert "某" not in shown and "mǒu" not in shown.lower()
+    assert "NameA" not in shown and "NameB" not in shown
     assert made["takeaway"] == f"Hi {name} ({name})."
 
 
@@ -722,7 +727,7 @@ def test_the_model_is_told_the_level_and_what_follows_from_it(
         "pinyin in brackets",
         "word for word from one turn of the learner's",
         "Keep the Chinese you suggest to words and patterns of about that level.",
-        "某某, 某甲, 某乙 and the like stand for the learner's name or a part of it: copy them as they are",
+        "NameA, NameB and the like stand for the learner's name or a part of it: write them exactly so",
     ):
         assert every in system
 
@@ -775,7 +780,11 @@ def test_who_waited_for_a_call_that_failed_is_not_asked_for_another(
 
 
 def test_a_name_is_put_back_as_it_is_written() -> None:
-    assert coaching._restored("Hi 某某, 某甲.", r"A\1 B", {r"B\g": "某甲"}) == r"Hi A\1 B, B\g."
+    assert coaching._restored("Hi NameA, NameB.", r"A\1 B", {r"B\g": "NameB"}) == r"Hi A\1 B, B\g."
+
+
+def test_a_form_comes_back_as_it_was_first_written() -> None:
+    assert coaching._stand_ins(["我叫José", "JOSE"], "Jose") == {"José": "NameA"}
 
 
 def test_the_forms_are_numbered_through_the_turns_and_then_the_signals(
@@ -790,5 +799,19 @@ def test_the_forms_are_numbered_through_the_turns_and_then_the_signals(
     payload = {"conversationId": "conv_1", "turns": turns, "signals": {"usedHelp": ["姓Smith"]}}
     assert api.post(f"/talk/sessions/{session}/finish", json=payload).status_code == 200
     data = json.loads(claude.sent[0]["messages"][0]["content"])
-    assert [turn["zh"] for turn in data["turns"]] == ["我叫某甲", "我叫某甲"]
-    assert data["usedHelp"] == ["姓某乙"]
+    assert [turn["zh"] for turn in data["turns"]] == ["我叫NameA", "我叫NameA"]
+    assert data["usedHelp"] == ["姓NameB"]
+
+
+def test_a_form_the_agent_alone_said_comes_back_and_who_speaks_is_left(
+    api: TestClient, address: str, voice: Voice, user: UUID, claude: Claude
+) -> None:
+    with psycopg.connect(address) as db:
+        db.execute("update profiles set display_name='User Smith' where id=%s", (user,))
+    claude.reply = reply(takeaway="Hi NameA.")
+    session = talk(api)
+    voice.held["conv_1"] = ("done", 30)
+    made = finish_saying(api, session, SAID, SAID, agent="你好，Smith！").json()["feedback"]
+    assert made["takeaway"] == "Hi Smith."
+    sent = json.loads(claude.sent[0]["messages"][0]["content"])["turns"]
+    assert [turn["speaker"] for turn in sent] == ["agent", "user", "user"]
