@@ -22,6 +22,7 @@ export function Break({
   onExit: () => void;
 }) {
   const { until, next } = stage;
+  const minutes = paper.sections.find(({ id }) => id === next)?.minutes;
   useDue(paper, change, until, paper.transferMin * 60);
   return (
     <>
@@ -32,14 +33,17 @@ export function Break({
       />
       {stage.timeUp && <TimeUp />}
       <div className={styles.note}>
+        <p>
+          {SECTION_NAMES[next]} has {minutes} minutes.{" "}
+          {until === null
+            ? "The clock starts when you tap."
+            : "Its clock starts when the pause ends or you skip the wait."}
+        </p>
+        {/* A line of its own, so that it covers no word. */}
         {until !== null && (
-          <>
-            <p>{SECTION_NAMES[next]} starts when the time is up.</p>
-            {/* A line of its own, so that it covers no word. */}
-            <div>
-              <SectionTimer deadline={until} />
-            </div>
-          </>
+          <div>
+            <SectionTimer deadline={until} />
+          </div>
         )}
         <Button
           onClick={(clicks) => {

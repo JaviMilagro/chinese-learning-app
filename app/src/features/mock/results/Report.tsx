@@ -152,6 +152,7 @@ function Parts({ result }: { result: TestResult }) {
 export function Report({
   result,
   refused,
+  unsent,
   marking,
   resetsAt,
   online,
@@ -169,6 +170,8 @@ export function Report({
   marking: Marking;
   // The name of this mock, when the server refused it and there is no result.
   refused?: string | undefined;
+  // Which mock it is, while it has still to be sent.
+  unsent?: { level: number; length: string } | undefined;
   // With "capped": when a marking is free again.
   resetsAt?: string | undefined;
   online: boolean;
@@ -180,6 +183,7 @@ export function Report({
   onDone: () => void;
 }) {
   const found = typeof result === "object" && result ? result : null;
+  const which = found ?? unsent;
   const line = useRef<HTMLParagraphElement>(null);
   const marked = found !== null && found.total !== null;
   // A score that arrives on a screen that was waiting for it takes the focus.
@@ -198,8 +202,8 @@ export function Report({
         backLabel="Back to Test Me"
         onBack={onDone}
         label={
-          found
-            ? `${byId(found.level).label} · ${MOCK_NAMES[found.length === "mini" ? "mini" : "full"]}`
+          which
+            ? `${byId(which.level).label} · ${MOCK_NAMES[which.length === "mini" ? "mini" : "full"]}`
             : "HSK mock"
         }
         labelLang="en"
