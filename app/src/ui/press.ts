@@ -31,8 +31,11 @@ export function swallowSecondClick() {
     event.preventDefault();
     event.stopPropagation();
   };
-  document.addEventListener("click", swallow, true);
+  // The timer can outlive the page it was set on, as between two tests, where
+  // `document` is no more: it keeps its own.
+  const page = document;
+  page.addEventListener("click", swallow, true);
   setTimeout(() => {
-    document.removeEventListener("click", swallow, true);
+    page.removeEventListener("click", swallow, true);
   }, SETTLE_MS);
 }

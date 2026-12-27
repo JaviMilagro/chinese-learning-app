@@ -3,7 +3,7 @@
 import { expect, test, type Page } from "@playwright/test";
 import { signedIn } from "./learner";
 import { strokesOnScreen, write } from "./pen";
-import { doubleText } from "./text";
+import { doubleText, scaleText } from "./text";
 
 // A character rated Again, so the card wears its count.
 const MISSED = {
@@ -93,6 +93,56 @@ for (const width of [320, 390]) {
 async function practise(page: Page, chars: string) {
   await page.goto(`/writing/practise?chars=${chars}`);
   await expect(page.locator("svg:has(> defs) path").first()).toBeAttached();
+}
+
+// Finish comes with the first character written, into room kept for it.
+for (const times of [1, 2]) {
+  test(`the writing box stays when Finish appears, text ${String(times)}×`, async ({
+    context,
+    page,
+  }) => {
+    await page.setViewportSize({ width: 320, height: 700 });
+    await signedIn(context);
+    await practise(page, "八人");
+    await write(page, "八");
+    await page.getByRole("button", { name: "Now from memory" }).click();
+    const box = page.locator("svg:has(> defs)");
+    await expect(box.locator("path").first()).toBeAttached();
+    await page.evaluate(() => document.fonts.ready);
+    await scaleText(page, times);
+    const top = () =>
+      box.evaluate((svg) => svg.getBoundingClientRect().top + scrollY);
+    const before = await top();
+    const finish = page.getByRole("button", { name: "Finish", exact: true });
+    await expect(finish).toBeHidden();
+    // How many lines the step's words stand on: all of them, or the level's
+    // name alone, whichever kind of space is inside it.
+    const lines = (part: "step" | "level") =>
+      page
+        .locator("header span", { hasText: "FROM MEMORY" })
+        .evaluate((span, part) => {
+          const text = span.firstChild as Text;
+          const range = document.createRange();
+          const name = /HSK\s2/.exec(text.data);
+          if (!name) throw new Error("no level in the step");
+          const whole = part === "step";
+          range.setStart(text, whole ? 0 : name.index);
+          range.setEnd(text, whole ? text.length : name.index + name[0].length);
+          const tops = [...range.getClientRects()].map((r) =>
+            Math.round(r.top),
+          );
+          return new Set(tops).size;
+        }, part);
+    // One line at the usual size; larger, it is longer than the screen is wide.
+    if (times === 1) expect(await lines("step")).toBe(1);
+    await write(page, "八");
+    await expect(finish).toBeVisible();
+    expect(await top()).toBe(before);
+    // With doubled text the line breaks inside "HSK 2", were its space a plain
+    // one, only from about 400 to 406 px wide.
+    if (times === 2) await page.setViewportSize({ width: 402, height: 700 });
+    expect(await lines("level")).toBe(1);
+  });
 }
 
 for (const width of [320, 390]) {
@@ -300,6 +350,60 @@ test("review mistakes: the way on stays in view over a long list", async ({
   const start = page.getByRole("button", { name: "Practise 12 mistakes" });
   await expect(start).toBeInViewport({ ratio: 1 });
 });
+
+test("choose characters: a tile with the focus stays above the buttons", async ({
+  context,
+  page,
+}) => {
+  await signedIn(context);
+  await page.setViewportSize({ width: 390, height: 700 });
+  await page.goto("/writing/choose");
+  const start = page.getByRole("button", { name: /^Select at least/ });
+  const tiles = page.locator("button[aria-pressed]");
+  await expect(tiles.first()).toBeVisible();
+  await tiles.first().focus();
+  // Rows enough to reach the foot of the screen and go on past it.
+  for (let i = 0; i < 30; i++) {
+    await page.keyboard.press("Tab");
+    const at = await page.locator(":focus").boundingBox();
+    const top = (await start.boundingBox())?.y ?? 0;
+    expect((at?.y ?? 0) + (at?.height ?? 0)).toBeLessThanOrEqual(top);
+  }
+  expect(await page.evaluate(() => scrollY)).toBeGreaterThan(0);
+});
+
+// With text twice its size a group's heading is tall, and its button comes to
+// the foot of the screen before any of its tiles.
+for (const mode of ["Components", "Look-alikes"])
+  test(`choose characters: ${mode}, a group's button stays above the buttons`, async ({
+    context,
+    page,
+  }) => {
+    await signedIn(context);
+    await page.setViewportSize({ width: 320, height: 640 });
+    await page.goto("/writing/choose");
+    const sheet = page.getByRole("dialog", { name: "Filter characters" });
+    await page.getByRole("button", { name: /^Filter/ }).click();
+    // By key: the sheet takes no tap begun before it could be read.
+    await sheet.getByRole("button", { name: mode }).press("Enter");
+    await sheet.getByRole("button", { name: "Done" }).press("Enter");
+    await expect(sheet).toBeHidden();
+    await doubleText(page);
+    const start = page.getByRole("button", { name: /^Select at least/ });
+    let buttons = 0;
+    for (let i = 0; i < 40; i++) {
+      await page.keyboard.press("Tab");
+      const focused = page.locator(":focus");
+      const text = (await focused.textContent()) ?? "";
+      // The end of the page: the button that is docked.
+      if (text.startsWith("Select at least")) break;
+      if (/^Pick (all|pair)/.test(text)) buttons++;
+      const at = await focused.boundingBox();
+      const top = (await start.boundingBox())?.y ?? 0;
+      expect((at?.y ?? 0) + (at?.height ?? 0)).toBeLessThanOrEqual(top);
+    }
+    expect(buttons).toBeGreaterThan(1);
+  });
 
 // A contrast theme drops the fills and keeps the colours that are not its own.
 test("choose characters in forced colours: the marks and a picked tile", async ({

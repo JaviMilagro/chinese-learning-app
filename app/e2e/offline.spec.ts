@@ -1101,6 +1101,8 @@ async function sentences(page: Page) {
 // docs/writing.md §4 (Choose, Trace, Recall, Review mistakes, Sentences) and
 // §9 (Offline).
 test("Writing from start to end, with a connection and without one", async () => {
+  // Some twenty screens and a restart or three, on a computer others share.
+  test.setTimeout(150_000);
   const context = await open(profile());
   const server = await keepReviews(context);
   const page = await context.newPage();
@@ -1113,22 +1115,36 @@ test("Writing from start to end, with a connection and without one", async () =>
     server.sent.map(
       (row) => `${String(row.item_key)} ${String(row.last_rating)}`,
     );
-  // A character written cleanly after a miss, and when it comes back.
+  // Days from a row's review to when it is due.
+  const days = (row: Record<string, unknown> | undefined) =>
+    (Date.parse(String(row?.due_at)) -
+      Date.parse(String(row?.last_reviewed_at))) /
+    86_400_000;
+  // A character written cleanly after a miss: the miss, then when it comes back
+  // (docs/srs.md, Next review).
   const learned = (char: string) => {
+    const miss = server.sent.find((row) => row.item_key === char);
+    expect(miss).toMatchObject({
+      last_rating: "again",
+      reps: 0,
+      interval_days: 1,
+      ease: 2.3,
+      lapses: 0,
+    });
+    // Due at the start of the next day.
+    expect(days(miss)).toBeGreaterThan(0);
+    expect(days(miss)).toBeLessThan(1.1);
     const row = server.rows.get(`character ${char}`);
     expect(row).toMatchObject({
       last_rating: "easy",
       reps: 1,
       interval_days: 4,
+      ease: 2.45,
       lapses: 0,
     });
-    const days =
-      (Date.parse(String(row?.due_at)) -
-        Date.parse(String(row?.last_reviewed_at))) /
-      86_400_000;
     // Due at the start of the fourth day.
-    expect(days).toBeGreaterThan(2.9);
-    expect(days).toBeLessThan(4.1);
+    expect(days(row)).toBeGreaterThan(2.9);
+    expect(days(row)).toBeLessThan(4.1);
   };
 
   await missAndReview(page, "八");

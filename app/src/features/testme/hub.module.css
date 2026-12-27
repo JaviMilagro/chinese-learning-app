@@ -77,14 +77,6 @@ span:has(> .score) {
   gap: 7px;
 }
 
-.label {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  align-items: baseline;
-  gap: 4px 8px;
-}
-
 .group h3 {
   font-size: 13px;
   font-weight: 600;
