@@ -7,7 +7,7 @@ import {
   type SyntheticEvent,
 } from "react";
 import styles from "./Dialog.module.css";
-import { focusScreenHeading } from "./focus";
+import { focusScreenHeading, focusUnread } from "./focus";
 import { swallowSecondClick, useSettled } from "./press";
 
 // The browser's own modal dialog, over a scrim: nothing behind it can be
@@ -52,6 +52,7 @@ export function Dialog({
       if (opener instanceof HTMLElement) opener.focus();
       // Once the screen has settled: the opener may have gone with the change.
       queueMicrotask(() => {
+        if (focusUnread()) return;
         if (document.activeElement === document.body) focusScreenHeading();
       });
     };

@@ -351,6 +351,60 @@ test("review mistakes: the way on stays in view over a long list", async ({
   await expect(start).toBeInViewport({ ratio: 1 });
 });
 
+test("choose characters: a tile with the focus stays above the buttons", async ({
+  context,
+  page,
+}) => {
+  await signedIn(context);
+  await page.setViewportSize({ width: 390, height: 700 });
+  await page.goto("/writing/choose");
+  const start = page.getByRole("button", { name: /^Select at least/ });
+  const tiles = page.locator("button[aria-pressed]");
+  await expect(tiles.first()).toBeVisible();
+  await tiles.first().focus();
+  // Rows enough to reach the foot of the screen and go on past it.
+  for (let i = 0; i < 30; i++) {
+    await page.keyboard.press("Tab");
+    const at = await page.locator(":focus").boundingBox();
+    const top = (await start.boundingBox())?.y ?? 0;
+    expect((at?.y ?? 0) + (at?.height ?? 0)).toBeLessThanOrEqual(top);
+  }
+  expect(await page.evaluate(() => scrollY)).toBeGreaterThan(0);
+});
+
+// With text twice its size a group's heading is tall, and its button comes to
+// the foot of the screen before any of its tiles.
+for (const mode of ["Components", "Look-alikes"])
+  test(`choose characters: ${mode}, a group's button stays above the buttons`, async ({
+    context,
+    page,
+  }) => {
+    await signedIn(context);
+    await page.setViewportSize({ width: 320, height: 640 });
+    await page.goto("/writing/choose");
+    const sheet = page.getByRole("dialog", { name: "Filter characters" });
+    await page.getByRole("button", { name: /^Filter/ }).click();
+    // By key: the sheet takes no tap begun before it could be read.
+    await sheet.getByRole("button", { name: mode }).press("Enter");
+    await sheet.getByRole("button", { name: "Done" }).press("Enter");
+    await expect(sheet).toBeHidden();
+    await doubleText(page);
+    const start = page.getByRole("button", { name: /^Select at least/ });
+    let buttons = 0;
+    for (let i = 0; i < 40; i++) {
+      await page.keyboard.press("Tab");
+      const focused = page.locator(":focus");
+      const text = (await focused.textContent()) ?? "";
+      // The end of the page: the button that is docked.
+      if (text.startsWith("Select at least")) break;
+      if (/^Pick (all|pair)/.test(text)) buttons++;
+      const at = await focused.boundingBox();
+      const top = (await start.boundingBox())?.y ?? 0;
+      expect((at?.y ?? 0) + (at?.height ?? 0)).toBeLessThanOrEqual(top);
+    }
+    expect(buttons).toBeGreaterThan(1);
+  });
+
 // A contrast theme drops the fills and keeps the colours that are not its own.
 test("choose characters in forced colours: the marks and a picked tile", async ({
   context,

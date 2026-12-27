@@ -2,11 +2,13 @@
 // connection (docs/listening.md §3, §8). The database is answered here, at the
 // address the app is given: no real project is touched.
 
+import { boxes } from "./boxes";
 import { expect, test, type BrowserContext, type Page } from "@playwright/test";
 import { readFileSync } from "node:fs";
 import { preview, type PreviewServer } from "vite";
 import { builtApp } from "./built";
 import { signedIn } from "./learner";
+import { doubleText } from "./text";
 import { keepReviews } from "./reviews";
 
 interface Clip {
@@ -131,8 +133,7 @@ async function docked(page: Page, ...names: (string | RegExp)[]) {
   expect(await page.evaluate(() => scrollY)).toBeGreaterThan(0);
   const line = page.getByRole("listitem").last();
   await expect(line).toBeInViewport({ ratio: 1 });
-  const last = await line.boundingBox();
-  const over = await button(page, names[0] ?? "").boundingBox();
+  const [last, over] = await boxes(line, button(page, names[0] ?? ""));
   expect((last?.y ?? 0) + (last?.height ?? 0)).toBeLessThanOrEqual(
     over?.y ?? 0,
   );
@@ -174,6 +175,20 @@ async function clear(page: Page, above: RegExp | string) {
     }
   expect(hidden).toEqual([]);
 }
+
+// With text twice its size, on a screen just high enough for docked buttons.
+for (const height of [640, 664])
+  test(`no filter of the review is focused behind the buttons at 390x${String(height)}`, async ({
+    page,
+    context,
+  }) => {
+    await database(context);
+    await page.setViewportSize({ width: 390, height });
+    await page.goto(`/listening/clip?clip=${subway.id}`);
+    await answer(page);
+    await doubleText(page);
+    await clear(page, "All clips");
+  });
 
 // A clip of long lines, at the size of a phone and of one whose browser shows
 // its bars.

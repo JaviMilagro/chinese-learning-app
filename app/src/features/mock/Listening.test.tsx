@@ -235,6 +235,8 @@ test.each([
   before();
   await open();
   if (name === "Retry clip") media.fail();
+  // As a keyboard reaches it: the focus is on the button that goes.
+  button(name).focus();
   await tap(name);
   expect(status()).toBe("Playing 1 of 2");
   expect(document.activeElement).toBe(screen.getByRole("heading"));
@@ -263,4 +265,10 @@ test("pinyin shows only where the paper says", async () => {
   await open({ stage: { at: "listening", step: 2, heard: 0, closes: null } });
   expect(shown("八点")).not.toBeNull();
   expect(shown("bā diǎn")).toBeNull();
+});
+
+test("the second tap of a double tap picks no picture", async () => {
+  const { kept } = await open();
+  fireEvent.click(button("Picture A"), { detail: 2 });
+  expect(kept()?.answers).toEqual({});
 });

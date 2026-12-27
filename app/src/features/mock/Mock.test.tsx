@@ -53,10 +53,11 @@ vi.mock("./papers", async () => {
   };
 });
 
+let media: ReturnType<typeof fakeMedia>;
 beforeEach(() => {
   held.listeners.clear();
   held.set({ level: 3, kept: null });
-  fakeMedia();
+  media = fakeMedia();
   standInForDialog();
 });
 
@@ -97,17 +98,26 @@ test.each(["mini", "half"])(
   },
 );
 
-test("a change of level leaves a running mock where it is", async () => {
-  held.set({ kept: second });
+const heard = running({ at: "listening", step: 0, heard: 0, closes: null });
+test.each([
+  ["a reloaded", heard, null],
+  ["a just started", null, "Start Listening"],
+])("a change of level leaves %s mock where it is", async (_, kept, start) => {
+  vi.useFakeTimers();
+  held.set({ kept });
   await open();
+  if (start) fireEvent.click(button(start));
+  // What happens after opening is what a second reading of the device's first
+  // copy would lose.
+  await act(() => vi.advanceTimersByTimeAsync(0));
+  media.end();
   await act(async () => {
     held.set({ level: 1 });
-    await Promise.resolve();
+    await vi.advanceTimersByTimeAsync(0);
   });
-  expect(heading()).toContain("第 2 题");
+  expect(location.pathname).toBe("/test/mock/full");
   expect(held.state.kept).toMatchObject({
-    answers: second.answers,
-    stage: { step: 1 },
+    stage: { step: 0, heard: 1 },
   });
 });
 
