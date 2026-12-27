@@ -55,6 +55,7 @@ class Settings(BaseSettings):
     cap_mock_marking: Cap = 2
     cap_speaking_feedback: Cap = 3
     cap_tts_characters: Cap = 1000
+    cap_talk_feedback: Cap = 20
 
     @field_validator("supabase_secret_key")
     @classmethod

@@ -53,3 +53,9 @@ $$;
 
 revoke execute on function public.book_talk_overrun(uuid, integer, date) from public, anon, authenticated;
 grant execute on function public.book_talk_overrun(uuid, integer, date) to service_role;
+
+-- The model's feedback on a talk has its own daily cap (docs/contracts/api.md, Caps).
+alter table public.ai_usage
+  drop constraint ai_usage_feature_check,
+  add constraint ai_usage_feature_check check (feature in
+    ('talk_seconds', 'writing_check', 'mock_marking', 'speaking_feedback', 'tts_characters', 'talk_feedback'));

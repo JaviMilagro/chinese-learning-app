@@ -1,0 +1,40 @@
+"""The agent's settings file (server/talk_agent/agent.json) agrees with what the server sends and promises."""
+
+import json
+import re
+from pathlib import Path
+from typing import Any
+
+from app.services.talk import _variables
+from app.settings import Settings
+
+AGENT: dict[str, Any] = json.loads((Path(__file__).parents[1] / "talk_agent/agent.json").read_text("utf-8"))
+
+
+class Profiles:
+    def select(self, table: str, **params: str) -> list[dict[str, str]]:
+        return [{"display_name": "x"}]
+
+
+def test_the_prompt_uses_the_variables_the_server_sends() -> None:
+    used = set(re.findall(r"\{\{(\w+)\}\}", AGENT["conversation_config"]["agent"]["prompt"]["prompt"]))
+    sent = _variables(Profiles(), None, None, 1, None, "none")  # type: ignore[arg-type]
+    # session_id is for matching a call to its talk, and is not said to the agent.
+    assert used == sent.keys() - {"session_id"}
+
+
+def test_the_agent_limits_what_a_call_and_a_day_can_cost() -> None:
+    length = Settings.model_fields["talk_call_seconds"].default
+    assert AGENT["conversation_config"]["conversation"]["max_duration_seconds"] == length
+    platform = AGENT["platform_settings"]
+    assert platform["auth"]["enable_auth"] is True
+    assert platform["call_limits"] == {"agent_concurrency_limit": 3, "daily_limit": 50, "bursting_enabled": False}
+    # The app may set these two and nothing else.
+    overrides = platform["overrides"]["conversation_config_override"]
+    assert overrides == {"agent": {"first_message": True}, "tts": {"speed": True}}
+    assert platform["privacy"] == {
+        "record_voice": False,
+        "delete_audio": True,
+        "delete_transcript_and_pii": True,
+        "retention_days": 1,
+    }

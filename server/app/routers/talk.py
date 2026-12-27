@@ -7,7 +7,9 @@ from fastapi import APIRouter, BackgroundTasks
 from pydantic import AfterValidator, BaseModel, Field
 
 from app.auth import UserId
+from app.services import feedback as coaching
 from app.services import talk
+from app.services.claude import Claude
 from app.services.elevenlabs import Voice
 from app.services.supabase import Database
 from app.settings import AppSettings
@@ -15,6 +17,9 @@ from app.settings import AppSettings
 router = APIRouter()
 
 EnglishHelp = Literal["none", "stuck", "guided"]
+
+
+Said = Annotated[list[Annotated[str, Field(max_length=100)]], Field(max_length=50)]
 
 
 class TalkStart(BaseModel):
@@ -45,16 +50,24 @@ class Turn(BaseModel):
     asrLowConfidence: bool = False
 
 
+class Signals(BaseModel):
+    """What the learner asked help for, or stopped at, during the talk."""
+
+    usedHelp: Said = []
+    hesitated: Said = []
+
+
 class TalkFinish(BaseModel):
     # Null when the app never got as far as a call.
     conversationId: str | None = Field(default=None, max_length=100)
     turns: list[Turn] = Field(max_length=200)
+    signals: Signals = Signals()
 
 
 class TalkFinished(BaseModel):
-    feedback: None = None
-    # Fewer than two turns of the learner's: nothing to give feedback on.
-    reason: Literal["too_short"] | None = None
+    feedback: coaching.ConversationFeedback | None = None
+    # Why there is none: fewer than two turns of the learner's, or the day's feedbacks are used.
+    reason: Literal["too_short", "cap_reached"] | None = None
 
 
 @router.post("/talk/sessions")
@@ -69,9 +82,19 @@ def start_talk(
 
 @router.post("/talk/sessions/{id}/finish")
 def finish_talk(
-    id: UUID, body: TalkFinish, user: UserId, db: Database, voice: Voice, after: BackgroundTasks
+    id: UUID,
+    body: TalkFinish,
+    user: UserId,
+    db: Database,
+    settings: AppSettings,
+    voice: Voice,
+    claude: Claude,
+    after: BackgroundTasks,
 ) -> TalkFinished:
-    turns = talk.finish(db, voice, user, id, body.conversationId, [turn.model_dump() for turn in body.turns])
+    turns = [turn.model_dump() for turn in body.turns]
+    row = talk.finish(db, voice, user, id, body.conversationId, turns)
     after.add_task(talk.delete_left_over, db, voice, user, id)
-    spoken = sum(turn["speaker"] == "user" for turn in turns)
-    return TalkFinished(reason="too_short" if spoken < 2 else None)
+    if sum(turn["speaker"] == "user" for turn in row["turns"]) < 0:
+        return TalkFinished(reason="too_short")
+    made = coaching.of_talk(db, settings, claude, user, row, body.signals.model_dump())
+    return TalkFinished(feedback=made, reason=None if made else "cap_reached")
