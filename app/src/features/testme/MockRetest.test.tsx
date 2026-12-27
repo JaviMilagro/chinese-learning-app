@@ -1,7 +1,13 @@
 // A retest of what was missed in a mock (docs/test-me.md §5.4), with a made-up
 // paper.
 
-import { cleanup, fireEvent, screen, within } from "@testing-library/react";
+import {
+  cleanup,
+  fireEvent,
+  renderHook,
+  screen,
+  within,
+} from "@testing-library/react";
 import { afterEach, expect, test, vi } from "vitest";
 import { addToRetest } from "../../data/functions";
 import type {
@@ -13,6 +19,7 @@ import type {
 import * as audioLib from "../../lib/audio";
 import * as media from "../../lib/media";
 import { quizAddress, retestAddress } from "./addresses";
+import { useWithMocks } from "./mockQuestions";
 import { button, click, open, shell } from "./testing";
 
 const PICTURE = "hsk1-full-1/L1/1";
@@ -23,6 +30,7 @@ const MATCH = "hsk1-full-1/R1/1";
 const PART = "hsk1-full-1/W1/1";
 const HEARD = "hsk1-full-1/L2/1";
 const TEXT = "hsk1-full-1/R4/1";
+const SENTENCE = "hsk1-full-1/W2/1";
 // Of the quiz's own file.
 const QUIZ_GAP = "hsk1-qq-measure-book";
 
@@ -170,6 +178,7 @@ const form: MockForm = {
         strokeDataRef: null,
       },
     }),
+    item(SENTENCE, "write_photo_sentence"),
     item(PART, "write_component", {
       review: {
         ...item(PART, "write_component").review,
@@ -220,6 +229,14 @@ const choose = (name: RegExp) => {
       { name },
     ),
   );
+};
+// A reload by which every paper reads.
+const reloadWithAllPapers = async () => {
+  const path = `${location.pathname}${location.search}`;
+  const state: unknown = history.state;
+  cleanup();
+  offline.clear();
+  await open(1, path, state);
 };
 // The hub's card.
 const follow = async () => {
@@ -412,4 +429,56 @@ test("the quiz's results offer what can be read", async () => {
   await click("Retest missed");
   await screen.findByRole("group", { name: "Words" });
   expect(screen.getByText("1 / 1")).toBeTruthy();
+});
+
+test("after a reload a paper that now reads brings its question unanswered", async () => {
+  offline.add("hsk1-full-2");
+  await retest([OTHER, PICTURE, DIALOGUE].join(","));
+  choose(/A cat\./);
+  await click("Next question");
+  await button("Listen: the question");
+  await reloadWithAllPapers();
+  // Not the one gone past, and nothing is answered for it.
+  await screen.findByRole("img", { name: "A fish." });
+  expect(screen.getByText("2 / 3")).toBeTruthy();
+  expect(screen.queryByText("Because.")).toBeNull();
+  choose(/A fish\./);
+  await click("Next question");
+  expect(await button("Listen: the question")).toBeTruthy();
+});
+
+test("answers stay with their questions through a reload, to the results", async () => {
+  offline.add("hsk1-full-2");
+  await retest([OTHER, PICTURE].join(","));
+  choose(/A dog\./);
+  await screen.findByText("Because.");
+  // Answered, and not yet gone past.
+  await reloadWithAllPapers();
+  await screen.findByRole("img", { name: "A fish." });
+  expect(screen.queryByText("Because.")).toBeNull();
+  choose(/A fish\./);
+  await click("Next question");
+  await screen.findByText("Because.");
+  await click("See results");
+  await screen.findByRole("heading", { name: "Retest results" });
+  // The one answered wrongly, and no other.
+  expect(screen.getByRole("img", { name: "A cat." })).toBeTruthy();
+  expect(screen.queryByRole("img", { name: "A fish." })).toBeNull();
+});
+
+test("a photo sentence is never asked, having no answers to pick", async () => {
+  await listed([PICTURE, SENTENCE]);
+  await screen.findByText("1 missed HSK 1 question");
+  cleanup();
+  await open(1, retestAddress(1, [SENTENCE]));
+  await screen.findByRole("tablist");
+});
+
+test("an ordinary quiz is used at once, without waiting for papers", () => {
+  const quiz = { items: [], stimuli: [] };
+  const seen: unknown[] = [];
+  renderHook(() => {
+    seen.push(useWithMocks(quiz, [QUIZ_GAP]));
+  });
+  expect(seen[0]).toEqual({ file: quiz, failed: false });
 });
