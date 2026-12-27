@@ -2,6 +2,7 @@
 // (docs/contracts/app.md, Offline). A screen shows them on top of the server's
 // rows, so a change is visible at once.
 
+import { keepMarked, type ResultRow, type SubmissionRow } from "./results";
 import { withoutLost } from "./rows";
 
 export interface Write {
@@ -22,6 +23,7 @@ export interface Saved {
   // The retest list and the test results, each a list read whole.
   retests?: object[];
   results?: object[];
+  submissions?: object[];
   // The mock under way, as text. It is this device's alone, and never sent.
   exam?: string;
 }
@@ -32,6 +34,7 @@ export interface Stored {
   rows?: object[];
   retests?: object[];
   results?: object[];
+  submissions?: object[];
 }
 
 export interface Queued extends Write {
@@ -45,7 +48,8 @@ export interface Refused extends Queued {
 export type Answer =
   // `lost`: the states of this write the server did not take (rows.ts).
   | ({ outcome: "sent"; lost?: string[] } & Stored)
-  | { outcome: "retry" }
+  // `unanswered`: nothing came back, so the next would get nothing either.
+  | { outcome: "retry"; unanswered?: true }
   | { outcome: "refused"; reason: string };
 
 // Sends one write as `userId`, and must not send it as anyone else. A write can
@@ -54,6 +58,8 @@ export type Send = (
   write: Write,
   context: { userId: string; signal: AbortSignal },
 ) => Promise<Answer>;
+
+const isMock = ({ fn }: Write) => fn === "submit_mock";
 
 export const SEND_TIMEOUT_MS = 30_000;
 export const FIRST_RETRY_MS = 2_000;
@@ -124,6 +130,11 @@ export async function openOutbox(userId: string, send: Send) {
   const closed = () => stopper.signal.aborted;
   let timer: ReturnType<typeof setTimeout> | undefined;
   let delay = FIRST_RETRY_MS;
+  // Mocks have a retry of their own, as nothing waits for one. While its timer
+  // is set, the mocks up to `waiting` wait for it.
+  let waiting = 0;
+  let mockTimer: ReturnType<typeof setTimeout> | undefined;
+  let mockDelay = FIRST_RETRY_MS;
 
   const notify = () => {
     for (const listener of listeners)
@@ -145,6 +156,23 @@ export async function openOutbox(userId: string, send: Send) {
     }
   };
 
+  const firstQueued = (wanted: (write: Queued) => boolean) =>
+    new Promise<Queued | undefined>((resolve, reject) => {
+      const request = database
+        .transaction("queue")
+        .objectStore("queue")
+        .openCursor();
+      request.onsuccess = () => {
+        const cursor = request.result;
+        const write = cursor?.value as Queued | undefined;
+        if (cursor && write && !wanted(write)) cursor.continue();
+        else resolve(write);
+      };
+      request.onerror = () => {
+        reject(request.error ?? new Error("IndexedDB request failed"));
+      };
+    });
+
   const all = <T>(store: "queue" | "refused", count?: number) =>
     result(
       database
@@ -163,16 +191,42 @@ export async function openOutbox(userId: string, send: Send) {
     );
   const stamp = () => stampIn(database.transaction("profile"));
 
+  const merge = async <T>(
+    store: IDBObjectStore,
+    key: "results" | "submissions",
+    fresh: T[],
+    keyOf: (row: T) => string,
+    marked: (row: T) => boolean,
+  ) => {
+    const old = (await result(store.get(key))) as T[] | undefined;
+    store.put(keepMarked(old, fresh, keyOf, marked), key);
+  };
+
   // `since`: the stamp when the read behind `stored` began.
   const put = async (
     transaction: IDBTransaction,
-    { profile, rows, retests, results }: Stored,
+    { profile, rows, retests, results, submissions }: Stored,
     since: number | undefined,
   ) => {
     const store = transaction.objectStore("profile");
     for (const row of rows ?? []) transaction.objectStore("rows").put(row);
     if (retests) store.put(retests, "retests");
-    if (results) store.put(results, "results");
+    if (results)
+      await merge<ResultRow>(
+        store,
+        "results",
+        results as ResultRow[],
+        (row) => row.id,
+        (row) => row.status === "final",
+      );
+    if (submissions)
+      await merge<SubmissionRow>(
+        store,
+        "submissions",
+        submissions as SubmissionRow[],
+        (row) => `${row.test_result_id} ${row.item_id}`,
+        (row) => row.feedback !== null,
+      );
     if (profile !== undefined && (await stampIn(transaction)) === since)
       store.put(profile, "me");
   };
@@ -258,7 +312,8 @@ export async function openOutbox(userId: string, send: Send) {
     try {
       return await bounded((signal) => send({ fn, args }, { userId, signal }));
     } catch {
-      return { outcome: "retry" };
+      // It gave up, or threw with nothing to say.
+      return { outcome: "retry", unanswered: true };
     }
   };
 
@@ -275,17 +330,59 @@ export async function openOutbox(userId: string, send: Send) {
     clearTimeout(timer);
     timer = undefined;
   };
+  const forgetMockRetry = () => {
+    clearTimeout(mockTimer);
+    mockTimer = undefined;
+  };
+  // Set at the end of a round, for every mock queued by then. It stays set until
+  // the round it starts has the lock, so it changes nothing under a round.
+  const retryMocksLater = async () => {
+    const queued = await result(
+      database.transaction("queue").objectStore("queue").getAllKeys(),
+    );
+    waiting = Number(queued.at(-1) ?? 0);
+    if (mockTimer !== undefined || closed()) return;
+    mockTimer = setTimeout(() => {
+      void pump(() => {
+        forgetMockRetry();
+        mockDelay = Math.min(mockDelay * 2, LAST_RETRY_MS);
+      });
+    }, mockDelay);
+  };
 
-  // Sends in order until the queue is empty or a write has to wait. The lock is
-  // shared by all tabs, so only one of them is sending.
+  // The write to send now: the first that is no mock, unless its retry is
+  // waiting, or else the next mock of this round after `tried` that waits for no
+  // time. `head` is the first of all: without a mock in the way, nothing more is
+  // read.
+  const nextWrite = async (head: Queued, tried: number) => {
+    const write = isMock(head)
+      ? await firstQueued((one) => !isMock(one))
+      : head;
+    if (!write) {
+      forgetRetry();
+      delay = FIRST_RETRY_MS;
+    }
+    if (write && timer === undefined) return write;
+    const after = Math.max(tried, mockTimer === undefined ? 0 : waiting);
+    return firstQueued((one) => isMock(one) && one.id > after);
+  };
+
+  // One round: the writes in order until one has to wait, and each mock that
+  // waits for nothing at most once. The lock is shared by all tabs, so only one
+  // of them is sending.
   const drain = async () => {
+    // The last mock tried, and whether one has to be tried again.
+    let tried = 0;
+    let failed = false;
     while (!closed()) {
-      const [next] = await all<Queued>("queue", 1);
+      const [head] = await all<Queued>("queue", 1);
       // Closed while reading: its signal has fired and will not fire again.
       if (closed()) return;
-      if (!next) {
+      if (!head) {
         forgetRetry();
+        forgetMockRetry();
         delay = FIRST_RETRY_MS;
+        mockDelay = FIRST_RETRY_MS;
         return;
       }
       // A screen can still have been rating a state that was refused since. It
@@ -294,27 +391,44 @@ export async function openOutbox(userId: string, send: Send) {
         changed();
         continue;
       }
-      // A retry is waiting: nothing is sent before its time.
-      if (timer !== undefined) return;
+      const next = await nextWrite(head, tried);
+      if (closed()) return;
+      if (!next) break;
       const since = await stamp();
       const answer = await attempt(next);
-      if (answer.outcome === "retry") {
-        retryLater();
-        return;
+      // Throws if closed meanwhile: the write then stays for next time. A mock
+      // whose answer cannot be stored waits like one that got none.
+      const stored =
+        answer.outcome !== "retry" &&
+        (await settle(next, answer, since).then(
+          () => true,
+          (error: unknown) => {
+            if (!isMock(next)) throw error;
+            return false;
+          },
+        ));
+      if (stored) changed();
+      if (!isMock(next)) {
+        if (stored) delay = FIRST_RETRY_MS;
+        else retryLater();
+        continue;
       }
-      // Throws if closed meanwhile: the write then stays for next time.
-      await settle(next, answer, since);
-      delay = FIRST_RETRY_MS;
-      changed();
+      tried = next.id;
+      if (stored) mockDelay = FIRST_RETRY_MS;
+      else {
+        failed = true;
+        // The next mock would not be answered either.
+        if (answer.outcome !== "retry" || answer.unanswered) break;
+      }
     }
+    if (failed && !closed()) await retryMocksLater();
   };
 
-  // `now` sends without waiting for a retry's time. The retry is forgotten
-  // under the lock, after any send that is out has had its say.
-  async function pump(now = false): Promise<void> {
+  // `first` is done under the lock, after any send that is out has had its say.
+  async function pump(first?: () => void): Promise<void> {
     try {
       await navigator.locks.request(name, () => {
-        if (now) forgetRetry();
+        first?.();
         return drain();
       });
     } catch {
@@ -323,16 +437,23 @@ export async function openOutbox(userId: string, send: Send) {
     }
   }
 
-  const flush = () => pump(true);
+  // Sends without waiting for a retry's time.
+  const flush = () =>
+    pump(() => {
+      forgetRetry();
+      forgetMockRetry();
+    });
 
   const online = () => {
     delay = FIRST_RETRY_MS;
+    mockDelay = FIRST_RETRY_MS;
     void flush();
   };
 
   const close = () => {
     stopper.abort();
     forgetRetry();
+    forgetMockRetry();
     channel.close();
     database.close();
   };
@@ -373,21 +494,39 @@ export async function openOutbox(userId: string, send: Send) {
             T | undefined
           >,
         );
-      const [unsent, rows, profile, first, retests, results, exam] =
-        await Promise.all([
-          result(
-            transaction.objectStore("queue").getAll() as IDBRequest<Queued[]>,
-          ),
-          result(
-            transaction.objectStore("rows").getAll() as IDBRequest<object[]>,
-          ),
-          kept<object | null>("me"),
-          kept<object>("first"),
-          kept<object[]>("retests"),
-          kept<object[]>("results"),
-          kept<string>("exam"),
-        ]);
-      return { unsent, rows, profile, first, retests, results, exam };
+      const [
+        unsent,
+        rows,
+        profile,
+        first,
+        retests,
+        results,
+        submissions,
+        exam,
+      ] = await Promise.all([
+        result(
+          transaction.objectStore("queue").getAll() as IDBRequest<Queued[]>,
+        ),
+        result(
+          transaction.objectStore("rows").getAll() as IDBRequest<object[]>,
+        ),
+        kept<object | null>("me"),
+        kept<object>("first"),
+        kept<object[]>("retests"),
+        kept<object[]>("results"),
+        kept<object[]>("submissions"),
+        kept<string>("exam"),
+      ]);
+      return {
+        unsent,
+        rows,
+        profile,
+        first,
+        retests,
+        results,
+        submissions,
+        exam,
+      };
     },
     // Replaces the saved rows with a fresh read. It holds the sending lock, so
     // an older read never lands on top of what a write has just stored.
@@ -420,6 +559,35 @@ export async function openOutbox(userId: string, send: Send) {
       store.put(((await stampIn(transaction)) ?? 0) + 1, "stamp");
       const read = (await result(store.get("me"))) !== undefined;
       store.put(profile, read ? "me" : "first");
+      await committed(transaction);
+      changed();
+    },
+    // A mock as the server has just answered it, with its sentences if they
+    // could be read.
+    async keepMock(
+      row: ResultRow,
+      sentences: SubmissionRow[] | undefined,
+    ): Promise<void> {
+      const transaction = database.transaction("profile", "readwrite");
+      const store = transaction.objectStore("profile");
+      const results = (await result(store.get("results"))) as
+        ResultRow[] | undefined;
+      // A list not read yet stays unread.
+      if (results)
+        store.put(
+          results.map((had) => (had.id === row.id ? row : had)),
+          "results",
+        );
+      const submissions = (await result(store.get("submissions"))) as
+        SubmissionRow[] | undefined;
+      if (submissions && sentences)
+        store.put(
+          [
+            ...submissions.filter((had) => had.test_result_id !== row.id),
+            ...sentences,
+          ],
+          "submissions",
+        );
       await committed(transaction);
       changed();
     },

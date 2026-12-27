@@ -37,7 +37,7 @@ import styles from "./account.module.css";
 import { levelText } from "./levelText";
 import { NameError } from "./NameError";
 import { Settled } from "./Settled";
-import { useOnline } from "./useOnline";
+import { useOnline } from "../../ui/useOnline";
 
 const LEVELS = selectable({ highestUnlockedLevel: CONTENT_MAX_LEVEL });
 
