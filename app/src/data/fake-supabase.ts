@@ -12,7 +12,8 @@ import {
   type ReviewRow,
   type UpdateRow,
 } from "./rows";
-import type { ResultRow, RetestRow } from "./results";
+import type { MockRequest } from "../lib/api-types";
+import type { ResultRow, RetestRow, SubmissionRow } from "./results";
 import { SESSION_KEY, type Client } from "./supabase";
 
 const encode = (value: object) =>
@@ -97,6 +98,7 @@ export function fakeSupabase() {
   const items = new Map<string, Map<string, ReviewRow>>();
   const retests = new Map<string, Map<string, RetestRow>>();
   const results = new Map<string, Map<string, ResultRow>>();
+  const submissions = new Map<string, Map<string, SubmissionRow>>();
   methods.clear();
   metadata.clear();
   const calls: Call[] = [];
@@ -122,6 +124,8 @@ export function fakeSupabase() {
     noLink: null as { status: number; code: string } | null,
     // The status with which the exchange of a code fails.
     noExchange: 0,
+    // The error the backend answers every call with.
+    apiError: null as { status: number; code: string } | null,
     // The server holds its answer to a sign-out, or to a link, until this ends.
     logoutHeld: null as Promise<void> | null,
     linkHeld: null as Promise<void> | null,
@@ -135,6 +139,8 @@ export function fakeSupabase() {
   const itemsOf = (userId: string) => ownIn(items, userId);
   const retestsOf = (userId: string) => ownIn(retests, userId);
   const resultsOf = (userId: string) => ownIn(results, userId);
+  // A test puts a mock's sentences here, keyed by result and item.
+  const submissionsOf = (userId: string) => ownIn(submissions, userId);
   // When the database stores a row, one a minute, so that order is told.
   let minute = 0;
   const now = () =>
@@ -436,6 +442,15 @@ export function fakeSupabase() {
           ),
         ),
       );
+    if (url.pathname.endsWith("/writing_submissions"))
+      return page(
+        ordered(
+          [...submissionsOf(userId).values()].filter(
+            (row) =>
+              wanted("test_result_id")?.includes(row.test_result_id) ?? true,
+          ),
+        ),
+      );
     const kinds = wanted("kind");
     const keys = wanted("item_key");
     const found = [...itemsOf(userId).values()]
@@ -445,6 +460,66 @@ export function fakeSupabase() {
         `${a.kind} ${a.item_key}`.localeCompare(`${b.kind} ${b.item_key}`),
       );
     return page(found);
+  };
+
+  // The backend's two mock routes, at https://api.test (server/app/routers/
+  // mock.py), with no forms: nothing is scored, an answer longer than one
+  // character is a sentence, and marking gives 200 points and a pass.
+  const refuse = (status: number, code: string) =>
+    Response.json({ error: { code, message: "no" } }, { status });
+  const mock = async (userId: string, request: Request, path: string) => {
+    const text = await request.text();
+    const body = JSON.parse(text || "null") as MockRequest | null;
+    calls.push({ as: userId, method: request.method, path, body });
+    if (state.apiError)
+      return refuse(state.apiError.status, state.apiError.code);
+    const id = body?.id ?? path.split("/")[3] ?? "";
+    const mine = resultsOf(userId);
+    const taken = [...results].some(
+      ([other, rows]) => other !== userId && rows.has(id),
+    );
+    if (body && (taken || mine.get(id)?.mode === "quiz"))
+      return refuse(409, "conflict");
+    if (body && !mine.has(id)) {
+      const sentences = body.answers.filter(
+        ({ answer }) => (answer?.length ?? 0) > 1,
+      );
+      for (const { itemId, answer } of sentences)
+        submissionsOf(userId).set(`${id} ${itemId}`, {
+          test_result_id: id,
+          item_id: itemId,
+          answer_text: answer ?? "",
+          feedback: null,
+        });
+      mine.set(id, {
+        id,
+        mode: "mock",
+        level: body.level,
+        status: sentences.length ? "marking" : "final",
+        created_at: now(),
+        total_items: body.answers.length,
+        correct_items: 0,
+        missed: [],
+        skills: null,
+        asked: null,
+        length: body.length,
+        delivery: body.delivery,
+        form_id: body.formId,
+        sections: [],
+        parts: [],
+        total: sentences.length ? null : 0,
+        passed: sentences.length ? null : false,
+        band: null,
+      });
+    }
+    const row = mine.get(id);
+    if (!row) return refuse(404, "not_found");
+    if (!body) {
+      Object.assign(row, { status: "final", total: 200, passed: true });
+      for (const sentence of submissionsOf(userId).values())
+        if (sentence.test_result_id === id) sentence.feedback ??= {};
+    }
+    return Response.json(row);
   };
 
   const answer = async (request: Request): Promise<Response> => {
@@ -459,6 +534,7 @@ export function fakeSupabase() {
         headers: { "Content-Type": "text/html" },
       });
     const userId = subject(request);
+    if (url.host === "api.test") return mock(userId, request, url.pathname);
     // The second step of PKCE. The stand-in's codes name their user and, after a
     // dot, the challenge their verifier has to match.
     if (url.searchParams.get("grant_type") === "pkce") {
@@ -548,6 +624,7 @@ export function fakeSupabase() {
     items: itemsOf,
     retests: retestsOf,
     results: resultsOf,
+    submissions: submissionsOf,
     metadata,
     calls,
     emails,
