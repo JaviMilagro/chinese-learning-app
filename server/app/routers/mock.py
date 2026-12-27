@@ -13,7 +13,7 @@ from app.services import mock_marking
 from app.services.claude import Claude
 from app.services.levels import require_level
 from app.services.mock_forms import ContentDir, pass_score, read_form
-from app.services.mock_scoring import SENTENCE_MAX, Scored, score, section_scores, sentences_of
+from app.services.mock_scoring import SENTENCE_MAX, Scored, score, section_scores, sentences_of, total_of
 from app.services.supabase import Database, Supabase
 from app.settings import AppSettings
 from app.text import Text
@@ -113,7 +113,7 @@ def store(db: Supabase, user: UUID, body: MockRequest, scored: Scored, line: int
     """Writes the result, unless the id is taken. The database unlocks the next level itself on a passed full mock."""
     final = not scored.sentences
     sections = section_scores(scored, {})
-    total = sum(int(one["score"]) for one in sections) if final else None
+    total, passed = total_of(sections, line) if final else (None, None)
     row = {
         "id": str(body.id),
         "user_id": str(user),
@@ -129,7 +129,7 @@ def store(db: Supabase, user: UUID, body: MockRequest, scored: Scored, line: int
         "sections": sections,
         "parts": scored.parts,
         "total": total,
-        "passed": None if total is None or line is None else total >= line,
+        "passed": passed,
     }
     db.insert("test_results", [row], on_conflict="id")
 

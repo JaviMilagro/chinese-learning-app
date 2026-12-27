@@ -15,7 +15,10 @@ from fastapi.testclient import TestClient
 
 from app.services import mock_marking
 from app.services.claude import ClaudeClient, get_claude
+from app.services.supabase import Supabase, get_supabase
 from tests.claude import Claude
+from tests.conftest import KEY, URL
+from tests.test_caps import data_api, learner
 from tests.test_mock import Send, content, highest, query, send, user
 
 FIRST, SECOND = "hsk3-full-1/W2/1", "hsk3-full-1/W2/2"
@@ -196,6 +199,10 @@ def test_a_model_not_reached_costs_nothing_and_is_asked_again(
         ("end_turn", reply(marked(FIRST), marked(SECOND), marked(SECOND))),
         ("end_turn", reply(marked(FIRST), marked("hsk3-full-1/W2/9"))),
         ("end_turn", reply(marked(FIRST), marked(SECOND, 26))),
+        ("end_turn", reply(marked(FIRST), marked(SECOND, content={"score": "20", "note": ""}))),
+        ("end_turn", reply(marked(FIRST), marked(SECOND, content={"score": True, "note": ""}))),
+        ("end_turn", reply(marked(FIRST), marked(SECOND, correctedText=""))),
+        ("end_turn", reply(marked(FIRST), marked(SECOND, correctedText="The sentence is correct."))),
     ],
 )
 def test_a_reply_that_cannot_be_used_was_paid_for_and_marks_nothing(
@@ -268,12 +275,16 @@ def test_what_fails_a_check_is_left_out(mark: Any, claude: Claude, address: str,
                 edit | {"reason": "The verb 看 (kàn) comes first."},
                 edit | {"reason": "The verb 看 comes first."},
                 edit | {"reason": "The verb comes first.", "grammarId": "G3-999"},
+                edit | {"original": "", "corrected": " ", "reason": "Nothing."},
+                edit | {"reason": "It is taken first.", "grammarId": "G3-067"},
+                edit | {"reason": "See point G3-029 for this."},
             ],
             suggestedVocab=[
                 {"word": "足球", "pinyin": "zúqiú", "meanings": ["football", "soccer", "a ball", "more"]},
                 {"word": "足球", "pinyin": "zuqiu", "meanings": ["football"]},
                 {"word": "踢足球赛", "pinyin": "tī zúqiúsài", "meanings": ["not in the syllabus"]},
                 {"word": "高兴", "pinyin": "gāoxìng", "meanings": []},
+                *[{"word": "比赛", "pinyin": "bǐsài", "meanings": ["match"]}] * 3,
             ],
         ),
         marked(SECOND),
@@ -286,11 +297,16 @@ def test_what_fails_a_check_is_left_out(mark: Any, claude: Claude, address: str,
     assert [(one["reason"], one["grammarId"]) for one in first["edits"]] == [
         ("The verb 看 (kàn) comes first.", "G3-029"),
         ("The verb comes first.", None),
+        ("It is taken first.", "G3-067"),
     ]
-    assert first["grammarIds"] == ["G3-029"]
-    assert first["suggestedVocab"] == [
-        {"word": "足球", "pinyin": "zúqiú", "level": 2, "meanings": ["football", "soccer", "a ball"]}
-    ]
+    assert first["grammarIds"] == ["G3-029", "G3-067"]
+    assert first["suggestedVocab"][0] == {
+        "word": "足球",
+        "pinyin": "zúqiú",
+        "level": 2,
+        "meanings": ["football", "soccer", "a ball"],
+    }
+    assert [one["word"] for one in first["suggestedVocab"]] == ["足球", "比赛", "比赛"]
 
 
 def test_a_required_word_left_out_is_said(send: Send, mark: Any, claude: Claude, address: str) -> None:
@@ -303,3 +319,95 @@ def test_a_result_that_had_nothing_to_mark_is_answered_as_it_is(send: Send, mark
     row = send().json()
     assert mark(row["id"]).json() == row
     assert claude.sent == []
+
+
+@pytest.mark.parametrize(
+    ("word", "sentence", "said"),
+    [
+        ("见面", "我们昨天见了面。", True),
+        ("帮忙", "他帮了我一个大忙。", True),
+        ("睡觉", "他睡了一个觉。", True),
+        ("睡觉", "我觉得他睡了。", False),
+        ("足球", "他们在看球。", False),
+    ],
+)
+def test_a_split_verb_counts_as_used(word: str, sentence: str, said: bool) -> None:
+    assert mock_marking.uses(word, sentence) is said
+
+
+# Characters 3 of 6 right: Listening 100, Reading 50, and Writing half of the sentences' mean.
+@pytest.mark.parametrize(("second", "total", "passed", "open_to"), [(15, 180, True, 4), (14, 179, False, 3)])
+def test_the_pass_line_after_marking(
+    send: Send, mark: Any, claude: Claude, address: str, user: UUID, second: int, total: int, passed: bool, open_to: int
+) -> None:
+    claude.reply = reply(marked(FIRST, 15), marked(SECOND, second))
+    row = mark(send(3, sentences=SENTENCES).json()["id"]).json()
+    assert (row["total"], row["passed"]) == (total, passed)
+    assert highest(address, user) == open_to
+
+
+def test_a_nul_from_the_model_is_not_stored(mark: Any, claude: Claude, address: str, result: str) -> None:
+    claude.reply = reply(marked(FIRST, content={"score": 20, "note": "Clear.\x00"}), marked(SECOND))
+    assert mark().status_code == 200
+    assert stored(address, result)[FIRST]["criteria"][0]["note"] == "Clear."
+
+
+@pytest.fixture
+def faults(app: FastAPI, address: str, result: str) -> list[int]:
+    """The first `faults[0]` writes of feedback answer 500."""
+    left = [0]
+    database = data_api(address)
+
+    def handle(request: httpx2.Request) -> httpx2.Response:
+        written = request.method == "POST" and request.url.path.endswith("writing_submissions")
+        if written and left[0]:
+            left[0] -= 1
+            return httpx2.Response(500)
+        return database.handle_request(request)
+
+    app.dependency_overrides[get_supabase] = lambda: Supabase(URL, KEY, httpx2.MockTransport(handle))
+    return left
+
+
+@pytest.mark.parametrize(("failures", "status"), [(2, 200), (3, 500)])
+def test_a_paid_marking_is_stored_whole_after_two_faults_or_not_at_all(
+    mark: Any, claude: Claude, faults: list[int], address: str, user: UUID, result: str, failures: int, status: int
+) -> None:
+    faults[0] = failures
+    assert mark().status_code == status
+    assert (len(claude.sent), used(address, user), faults[0]) == (1, 1, 0)
+    kept = [feedback is not None for feedback in stored(address, result).values()]
+    assert kept == [status == 200] * 2
+
+
+def test_an_item_gone_from_the_paper_costs_nothing(
+    mark: Any, claude: Claude, content: Path, address: str, user: UUID, result: str
+) -> None:
+    paper = content / "exams" / "hsk3-full-1.json"
+    paper.write_text(paper.read_text("utf-8").replace(FIRST, "hsk3-full-1/W2/7"), "utf-8")
+    assert mark().status_code == 500
+    assert (claude.sent, used(address, user)) == ([], 0)
+
+
+def test_another_learners_sentence_is_not_read(mark: Any, claude: Claude, address: str, result: str) -> None:
+    other = learner(address, highest=3)
+    moved = "update public.writing_submissions set user_id = %s where test_result_id = %s and item_id = %s returning 1"
+    query(address, moved, other, result, FIRST)
+    claude.reply = reply(marked(SECOND))
+    mark()
+    [sent] = claude.sent
+    assert [task["itemId"] for task in json.loads(sent["messages"][0]["content"])["tasks"]] == [SECOND]
+
+
+def test_a_row_closed_meanwhile_is_left_as_it_is(
+    app: FastAPI, mark: Any, claude: Claude, address: str, result: str
+) -> None:
+    close = "update public.test_results set status = 'final', total = 1, passed = false where id = %s returning 1"
+
+    def meanwhile(request: httpx2.Request) -> httpx2.Response:
+        query(address, close, result)
+        return claude.handle(request)
+
+    client = ClaudeClient("an-key", httpx2.MockTransport(meanwhile))
+    app.dependency_overrides[get_claude] = lambda: client
+    assert mark().json()["total"] == 1
