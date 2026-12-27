@@ -171,6 +171,21 @@ test("a reveal shows the character and takes no more strokes", async () => {
   expect(onMistake).not.toHaveBeenCalled();
 });
 
+// What Clear does to a finished character (ui/WriteChar).
+test("a revealed character can be written again from the start", async () => {
+  const { data, onComplete } = await open("recall");
+  await settle();
+  writer.reveal();
+  await shows({ outline: 0, character: 2 });
+  writer.restart();
+  await shows({ outline: 0, character: 0 });
+  await draw(median(data, 0));
+  await draw(median(data, 1));
+  await vi.waitFor(() => {
+    expect(onComplete).toHaveBeenCalledOnce();
+  });
+});
+
 test("start over begins at the first stroke again", async () => {
   const { data, onCorrect } = await open("recall");
   await draw(median(data, 0));

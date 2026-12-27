@@ -8,8 +8,6 @@ export type Work = "reading" | "writing";
 
 interface ListenStep {
   item: TestItem;
-  // The part's code, such as "L2".
-  part: string;
   // Recordings, as paths of the content file.
   clip: string;
   question: string | undefined;
@@ -31,14 +29,15 @@ function listening(form: MockForm, item: TestItem): ListenStep {
     (one) => one.stimulusId === item.stimulusId,
   )?.audio;
   const audio = shared ?? item.audio;
+  // With a recording of its own after a shared one: the spoken question.
+  const own = shared ? item.audio : undefined;
   // A form without all its recordings is not shipped.
-  if (!audio?.path) throw new Error(`No recording for ${item.itemId}`);
+  if (!audio?.path || own?.path === null)
+    throw new Error(`No recording for ${item.itemId}`);
   return {
     item,
-    part: item.part,
     clip: audio.path,
-    // With a recording of its own after a shared one: the spoken question.
-    question: shared ? (item.audio?.path ?? undefined) : undefined,
+    question: own?.path,
     plays: audio.playCount,
     gapSec: audio.pauseBetweenPlaysSec,
   };
@@ -53,6 +52,9 @@ const pages = (items: TestItem[]) =>
     return all;
   }, []);
 
+// The items are taken in the file's order: the content validator guarantees it
+// is the exam's. It also refuses, at HSK 1 to 3, two questions on one recording,
+// which would be played once for each.
 export function paperOf(form: MockForm): Paper {
   const { exam } = byId(form.level);
   const full = form.length === "full";
@@ -94,8 +96,7 @@ export function mediaOf({ stimuli, items }: MockForm) {
   return { audio: paths(audio), images: paths(images) };
 }
 
-// The paper to sit: the one sat least, the first of those in order, so that a
-// retake is not the same paper (docs/build-plan.md, Decisions 5).
+// The paper to sit (docs/test-me.md §1).
 export function nextForm(
   formIds: readonly string[],
   sat: readonly string[],

@@ -386,9 +386,9 @@ test.each(["after the quiet", "going on"])(
   },
 );
 
-const resumed = (heard: number, question?: string) =>
+const resumed = (done: number, question?: string) =>
   renderHook(() =>
-    useExamPlayback({ clip: "c.mp4", question, plays: 2, gapSec: 3, heard }),
+    useExamPlayback({ clip: "c.mp4", question, plays: 2, gapSec: 3, done }),
   );
 
 test("the gap between plays can be another, and each full play counts", async () => {
@@ -412,6 +412,7 @@ test("plays heard before are not given again", async () => {
     phase: "ready",
     play: 2,
     done: 1,
+    left: 1,
   });
   await start(hook);
   media.end();
@@ -429,4 +430,20 @@ test("with all of them heard there is nothing to start", async () => {
   await start(hook);
   await wait(60);
   expect(media.played).toEqual([]);
+});
+
+test("another clip starts from the plays heard of it", async () => {
+  const hook = renderHook(
+    ({ clip, done }) => useExamPlayback({ clip, plays: 2, done }),
+    { initialProps: { clip: "c.mp4", done: 0 } },
+  );
+  hook.rerender({ clip: "d.mp4", done: 1 });
+  expect(hook.result.current).toMatchObject({ play: 2, done: 1, left: 1 });
+  await act(async () => {
+    hook.result.current.start();
+    await Promise.resolve();
+  });
+  media.end();
+  expect(hook.result.current.phase).toBe("done");
+  expect(media.played).toEqual(["d.mp4"]);
 });

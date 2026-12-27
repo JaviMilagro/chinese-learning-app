@@ -3,12 +3,13 @@
 
 import { act, renderHook, waitFor } from "@testing-library/react";
 import { expect, test, vi } from "vitest";
-import { signIn } from "../../data/fake-supabase";
-import { onboarded } from "../../data/test-shell";
-import type { TestItem } from "../../lib/content-types";
-import * as words from "../../lib/words";
+import { signIn } from "./fake-supabase";
+import { onboarded, setUpShell } from "./test-shell";
+import type { TestItem } from "../lib/content-types";
+import * as words from "../lib/words";
 import { useRouting } from "./missed";
-import { shell } from "./testing";
+
+const shell = setUpShell("missed");
 
 const item = (
   destination: string,
