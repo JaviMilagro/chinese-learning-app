@@ -3,12 +3,8 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { useNavigate, useSearchParams } from "react-router";
-import {
-  useExamSession,
-  useLatestResult,
-  useMockResult,
-  useWaitingMock,
-} from "../../data/functions";
+import { useLatestResult, useWaitingMock } from "../../data/functions";
+import { useKeptMock } from "../../data/keptMock";
 import {
   COMING_LATER,
   examSummary,
@@ -26,17 +22,13 @@ import { useLoaded, WhenRead } from "../../ui/WhenRead";
 import styles from "./mock.module.css";
 import { MOCK_NAMES } from "./paper";
 import { loadPaper } from "./papers";
-import { restore, type Session } from "./session";
+import { restore } from "./session";
 
 // The mock under way on this device, as the mock's own screen would take it up.
 // A kept copy it would not take up is dropped: `lost` where the learner is to be
 // told, since its paper is gone or changed. Undefined while looked into.
 function useUnderWay() {
-  const [kept, save] = useExamSession();
-  const stored = kept as Partial<Session> | null | undefined;
-  const formId = typeof stored?.formId === "string" ? stored.formId : undefined;
-  // A copy of a mock already in the outbox, or scored, is none under way.
-  const handedIn = useMockResult(stored?.resultId ?? "");
+  const { kept, save, formId, handedIn } = useKeptMock();
   const load = useCallback(
     async () => ({ paper: formId ? await loadPaper(formId) : undefined }),
     [formId],

@@ -5,7 +5,8 @@
 
 import { useId, useRef } from "react";
 import { useNavigate } from "react-router";
-import { setLevel, useExamSession, useMockResult } from "../../data/functions";
+import { setLevel } from "../../data/functions";
+import { useKeptMock } from "../../data/keptMock";
 import { byId, levels, mockName } from "../../lib/levels";
 import { hasMock, paperIds, paperLength } from "../../lib/mocks";
 import { Button } from "../../ui/Button";
@@ -15,18 +16,11 @@ import styles from "./profile.module.css";
 // The mock kept on this device, unless it was handed in or its paper has left the
 // app. Undefined until that is read, null when there is none.
 function useUnderWay() {
-  const [kept] = useExamSession();
-  const stored = kept as
-    { formId?: unknown; resultId?: unknown } | null | undefined;
-  const handedIn = useMockResult(
-    typeof stored?.resultId === "string" ? stored.resultId : "",
-  );
+  const { kept, formId = "", handedIn } = useKeptMock();
   if (kept === undefined) return undefined;
-  const level = levels.find(({ id }) =>
-    paperIds(id).includes(String(stored?.formId)),
-  )?.id;
+  const level = levels.find(({ id }) => paperIds(id).includes(formId))?.id;
   if (level === undefined || handedIn) return null;
-  const length: "full" | "mini" = paperLength(String(stored?.formId));
+  const length: "full" | "mini" = paperLength(formId);
   return { level, length };
 }
 

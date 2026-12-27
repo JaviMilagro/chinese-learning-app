@@ -307,6 +307,10 @@ test.each([
     expect(location.pathname).toBe("/profile");
     click(name);
     expect(location.pathname).toBe(address);
+    // A switch is queued only once the learner has answered for.
+    await act(async () => {
+      await currentLearner();
+    });
     expect(queued).not.toHaveBeenCalled();
   },
 );
