@@ -4,7 +4,7 @@
 import type { MockForm, TestItem } from "../../lib/content-types";
 import { byId } from "../../lib/levels";
 
-type Work = "reading" | "writing";
+export type Work = "reading" | "writing";
 
 interface ListenStep {
   item: TestItem;
