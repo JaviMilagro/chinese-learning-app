@@ -12,19 +12,26 @@ DATA = Path(__file__).parents[3] / "data" / "hsk" / "2025"
 HANZI = "㐀-鿿"
 TONE_MARKS = re.compile("[āáǎàēéěèīíǐìōóǒòūúǔùǖǘǚǜ]", re.IGNORECASE)
 TONE_NUMBERS = re.compile("[A-Za-zü][1-5]")
-# Words said with no tone, whose pinyin rightly has no mark.
-NEUTRAL = set("的得地了吗呢吧啊么们着过呀嘛啦")
+VOWELS = "aāáǎàeēéěèiīíǐìoōóǒòuūúǔùüǖǘǚǜ"
+# One syllable of written pinyin; a lone "r" is 儿 ending the one before.
+SYLLABLE = re.compile(
+    rf"(?:zh|ch|sh|[bcdfghjklmnpqrstwxyz])?[{VOWELS}]+(?:ng(?![{VOWELS}])|n(?![{VOWELS}])|r(?![{VOWELS}]))?|r"
+)
+# Said with no tone, though no word of the syllabus shows it.
+ALSO_TONELESS = {("过", "guo"), ("呀", "ya"), ("来", "lai"), ("起", "qi"), ("里", "li")}
 # A run of Chinese in an English sentence, with the punctuation inside it, and what follows it in brackets.
 RUN = re.compile(rf"([{HANZI}][{HANZI}，。、！？；：…·《》]*)[\"'”’」』]*(\s*[(（]([^()（）]*)[)）])?")
-GRAMMAR_ID = re.compile(r"\s*[(（]?G[1-7]-\d{3}[)）]?")
+ID = r"G[1-7]-\d{3}"
+# A bracket that holds nothing but grammar ids.
+ID_BRACKET = re.compile(rf"\s*[(（]\s*{ID}(?:\s*(?:[,，、;/]|and)\s*{ID})*\s*[)）]")
 
 
 def toned(chinese: str, pinyin: str) -> bool:
-    """Tone marks and no tone numbers; a phrase of toneless particles needs none."""
-    if TONE_NUMBERS.search(pinyin):
-        return False
-    hanzi = re.findall(f"[{HANZI}]", chinese)
-    return bool(TONE_MARKS.search(pinyin)) or (bool(hanzi) and set(hanzi) <= NEUTRAL)
+    """No tone numbers, and every syllable has a tone mark or is one a character of `chinese` is said with no tone."""
+    syllables = SYLLABLE.findall(pinyin.lower())
+    neutral = {syllable for character, syllable in _toneless() if character in chinese}
+    marked = all(TONE_MARKS.search(one) or one in neutral for one in syllables)
+    return bool(syllables) and not TONE_NUMBERS.search(pinyin) and marked
 
 
 def paired(text: str) -> bool:
@@ -33,13 +40,32 @@ def paired(text: str) -> bool:
 
 
 def without_ids(text: str) -> str:
-    """Without grammar ids, which the learner never sees."""
-    return GRAMMAR_ID.sub("", text).strip()
+    """Without the brackets that hold only grammar ids, which the learner never sees."""
+    return ID_BRACKET.sub("", text).strip()
+
+
+def has_id(text: str) -> bool:
+    return re.search(ID, text) is not None
 
 
 @lru_cache
 def _read(name: str) -> Any:
     return json.loads((DATA / name).read_text("utf-8"))
+
+
+def _words() -> list[dict[str, Any]]:
+    return [entry for name in ("1", "2", "3", "4", "5", "6", "7-9") for entry in _read(f"hsk{name}.json")]
+
+
+@lru_cache
+def _toneless() -> frozenset[tuple[str, str]]:
+    """Each character with a syllable the syllabus writes for it without a tone, as 子 in 孩子 (háizi)."""
+    found = set(ALSO_TONELESS)
+    for entry in _words():
+        syllables = SYLLABLE.findall(entry["pinyin"].lower())
+        if len(syllables) == len(entry["word"]):
+            found |= {pair for pair in zip(entry["word"], syllables, strict=True) if not TONE_MARKS.search(pair[1])}
+    return frozenset(found)
 
 
 def grammar(level: int) -> list[dict[str, Any]]:
@@ -49,12 +75,7 @@ def grammar(level: int) -> list[dict[str, Any]]:
 
 def listed(word: str, pinyin: str) -> dict[str, Any] | None:
     """The word's entry in the syllabus, of the reading given when it has several."""
-    entries = [
-        entry
-        for name in ("1", "2", "3", "4", "5", "6", "7-9")
-        for entry in _read(f"hsk{name}.json")
-        if entry["word"] == word
-    ]
+    entries = [entry for entry in _words() if entry["word"] == word]
     said = pinyin.replace(" ", "").lower()
     same = [entry for entry in entries if entry["pinyin"].replace(" ", "").lower() == said]
     found: list[dict[str, Any]] = same or entries

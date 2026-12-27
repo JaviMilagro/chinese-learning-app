@@ -73,9 +73,16 @@ def answer(address: str, request: httpx2.Request, role: str, claims: dict[str, A
         query = sql.SQL("insert into {0} ({1}) select {1} from jsonb_populate_recordset(null::{0}, %s)").format(
             table, named
         )
-        if "resolution=ignore-duplicates" in request.headers.get("prefer", ""):
+        prefer = request.headers.get("prefer", "")
+        if "resolution=" in prefer:
             taken = request.url.params["on_conflict"].split(",")
-            query += sql.SQL(" on conflict ({}) do nothing").format(sql.SQL(",").join(map(sql.Identifier, taken)))
+            target = sql.SQL(",").join(map(sql.Identifier, taken))
+            query += sql.SQL(" on conflict ({}) do ").format(target)
+            if "resolution=merge-duplicates" in prefer:
+                new = [sql.SQL("{0} = excluded.{0}").format(sql.Identifier(c)) for c in given[0] if c not in taken]
+                query += sql.SQL("update set {}").format(sql.SQL(",").join(new))
+            else:
+                query += sql.SQL("nothing")
         if "return=representation" in request.headers.get("prefer", ""):
             query += sql.SQL(" returning to_jsonb({})").format(sql.Identifier(name))
         values = [Jsonb(given)]

@@ -12,7 +12,8 @@ Anthropic yet, so the first real call may show that something here needs changin
 - A call ends after 5 minutes, and the app cannot change that: it may only set the first sentence and the speed.
 - The agent takes at most **50 calls a day and 3 at once**, without bursting. So it can never talk for more than
   250 minutes a day, whatever goes wrong in the app. Change `daily_limit` to lower or raise that.
-- Each learner also has 10 minutes of talk and 20 feedbacks a day (`docs/contracts/api.md`, Caps).
+- Each learner also has 10 minutes of talk, 12 call tokens and 20 feedbacks a day (`docs/contracts/api.md`, Caps).
+- Nothing is paid beyond the plan as long as usage-based billing stays off in ElevenLabs (step 6).
 
 ## Steps
 
@@ -40,7 +41,8 @@ Keys go in `server/.env` only, which is never committed. Copy `server/.env.examp
    | `emit_help_suggestions` | The learner asks for help | `lastLineEn`, `zh1`, `pinyin1`, `english1`, `zh2`, `pinyin2`, `english2` |
 
 6. **Look over the agent's page**: voice recording off, retention 1 day, maximum length 300 seconds, authentication
-   on, overrides allowed for the first message and the speed only, 50 calls a day, 3 at once, bursting off.
+   on, overrides allowed for the first message and the speed only, 50 calls a day, 3 at once, bursting off. In the
+   subscription settings, keep usage-based billing (use beyond the plan) off.
 7. **Anthropic key.** Make an API key at console.anthropic.com and put it in `ANTHROPIC_API_KEY`. In the same place,
    set a low monthly spending limit.
 
@@ -55,7 +57,7 @@ Keys cost money from here on. Check each of these, and tell the Talk To Me build
 4. Can the app make a call longer than 5 minutes? It must not be able to.
 5. How long does a token work, and can one token start two calls?
 6. Finish a talk before connecting, then connect with its token. The seconds came back already: is the call still
-   possible?
+   possible? If it is, the 12 tokens a day and the agent's limits are what bound it.
 7. Is the length still readable a minute after the call, and is the call gone after a day?
 8. What did one 5-minute call and one feedback cost? The daily caps are adjusted from that.
 9. Read ElevenLabs' and Anthropic's current terms on what they keep, for the privacy note.

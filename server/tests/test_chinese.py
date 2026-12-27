@@ -2,7 +2,7 @@
 
 import pytest
 
-from app.services.chinese import listed, paired, toned, without_ids
+from app.services.chinese import has_id, listed, paired, toned, without_ids
 
 
 @pytest.mark.parametrize(
@@ -13,6 +13,14 @@ from app.services.chinese import listed, paired, toned, without_ids
         ("比赛", "bisai", False),
         ("比赛", "bǐ sai4", False),
         ("足球", "", False),
+        ("个", "ge", True),
+        ("一个", "yī ge", True),
+        ("孩子", "háizi", True),
+        ("这儿", "zhèr", True),
+        ("看起来", "kàn qilai", True),
+        ("足球比赛", "zúqiu bisai", False),
+        ("比赛", "bisai, ó", False),
+        ("比赛", "bǐsài, match", False),
     ],
 )
 def test_pinyin_has_tone_marks(chinese: str, pinyin: str, ok: bool) -> None:
@@ -36,8 +44,30 @@ def test_every_piece_of_chinese_has_its_pinyin(text: str, ok: bool) -> None:
     assert paired(text) is ok
 
 
-def test_grammar_ids_are_taken_out() -> None:
-    assert without_ids("Use 把 (bǎ) here (G3-067).") == "Use 把 (bǎ) here."
+def test_a_measure_word_is_explained() -> None:
+    assert paired("Add the measure word 个 (ge).")
+
+
+@pytest.mark.parametrize(
+    ("text", "left"),
+    [
+        ("Use 把 (bǎ) here (G3-067).", "Use 把 (bǎ) here."),
+        ("Use 把 (bǎ) (G3-067, G3-068).", "Use 把 (bǎ)."),
+        ("Fits the rule（G3-029 and G3-030）.", "Fits the rule."),
+    ],
+)
+def test_a_bracket_of_grammar_ids_is_taken_out(text: str, left: str) -> None:
+    assert without_ids(text) == left
+    assert not has_id(left)
+
+
+@pytest.mark.parametrize(
+    "text",
+    ["The verb goes first (see G3-067).", "Use 把 (bǎ, G3-067).", "See grammar point G3-029 for this."],
+)
+def test_an_id_among_other_words_is_not_cut_out_of_them(text: str) -> None:
+    assert without_ids(text) == text
+    assert has_id(text)
 
 
 def test_a_word_comes_from_the_syllabus_with_the_reading_given() -> None:

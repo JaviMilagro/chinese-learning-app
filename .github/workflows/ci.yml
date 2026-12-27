@@ -105,7 +105,8 @@ jobs:
       - run: ruff check scripts
       - run: ruff format --check scripts
       - run: mypy --config-file scripts/pyproject.toml
-      - run: pytest scripts/tests
+      # one worker a core: the tests are independent, and reading the word files is their time
+      - run: pytest -n auto scripts/tests
       - run: python scripts/words_export.py
       - run: python scripts/characters_export.py
       - run: python scripts/content_check.py
