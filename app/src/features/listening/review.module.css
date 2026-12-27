@@ -44,14 +44,13 @@ section.card {
   color: var(--accent-text);
 }
 
+/* Its buttons come to rest above the docked ones. */
 .tools {
+  composes: clears from "../../ui/Dock.module.css";
   display: flex;
   flex-wrap: wrap;
-  gap: 8px;
-}
-
-.tools {
   justify-content: space-between;
+  gap: 8px;
 }
 
 .chip {
