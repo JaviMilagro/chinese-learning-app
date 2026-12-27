@@ -2,6 +2,7 @@ import { expect, test, vi } from "vitest";
 import { charactersByLevel } from "./characters";
 import {
   hasSpeakingTest,
+  mockName,
   byId,
   canSwitchTo,
   find,
@@ -222,4 +223,8 @@ test("a range is named from the first level", () => {
 
 test("HSK 1 and 2 have no speaking test", () => {
   expect([1, 2, 3].map(hasSpeakingTest)).toEqual([false, false, true]);
+});
+
+test("a mock is named by its level and length", () => {
+  expect(mockName(2, "full")).toBe("HSK 2 full mock");
 });
