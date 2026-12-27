@@ -8,7 +8,7 @@ import type { Routes } from "../../lib/api-types";
 import { refusal, type MicTrouble } from "../../lib/microphone";
 import { loadSdk, startCall, type Turn } from "./agent";
 import type { Finished } from "./Feedback";
-import { finishKept, finishTalk, holdTalk, Refused } from "./finish";
+import { finishKept, finishTalk, holdTalk } from "./finish";
 
 type Finish = Routes["POST /talk/sessions/{id}/finish"]["body"];
 
@@ -99,7 +99,7 @@ export function useTalk({ level, topicId, englishHelp }: TalkStart) {
     // the talk free finishes it with none of its words.
     const settled = (error?: unknown) => {
       sending = false;
-      if (!error || error instanceof Refused || !resends || gone()) release();
+      if (!error || !resends || gone()) release();
     };
     // The finish's answer. After a failure, asking sends it again.
     let sent: Promise<Finished> | undefined;

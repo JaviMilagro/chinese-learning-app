@@ -320,6 +320,72 @@ test("a call that is lost ends in its feedback, which says so", async () => {
   expect(screen.queryByText("The connection was lost.")).toBeNull();
 });
 
+test("a lost call is said by the message that takes the focus, and once", async () => {
+  let fail: () => void = () => undefined;
+  vi.mocked(api.finishTalk).mockReturnValueOnce(
+    new Promise((_, reject) => {
+      fail = () => {
+        reject(new ApiError("provider_unavailable"));
+      };
+    }),
+  );
+  await open();
+  await says("Listening to you");
+  act(() => {
+    on.ended(true);
+  });
+  await vi.waitFor(() => {
+    expect(screen.getByRole("alert")).toHaveTextContent(
+      "The connection was lost. Getting your feedback.",
+    );
+  });
+  expect(screen.getByRole("alert")).toHaveFocus();
+  expect(screen.getAllByText(/The connection was lost\./)).toHaveLength(1);
+  act(fail);
+  await seen("The connection was lost.");
+  expect(screen.getByRole("alert")).not.toHaveTextContent("connection was");
+  vi.mocked(api.finishTalk).mockReturnValueOnce(new Promise(() => {}));
+  click("Try again");
+  await vi.waitFor(() => {
+    expect(screen.getByRole("alert")).toHaveTextContent(
+      /^Getting your feedback\./,
+    );
+  });
+  expect(screen.getByText("The connection was lost.")).toBeDefined();
+});
+
+test.each([
+  ["ended and then reported lost", false, true, 0],
+  ["lost and then reported ended", true, false, 1],
+])("a call %s stays as it was", async (_, first, second, lines) => {
+  await open();
+  await says("Listening to you");
+  act(() => {
+    on.ended(first);
+  });
+  act(() => {
+    on.ended(second);
+  });
+  await seen("Chat was too short for feedback.");
+  expect(screen.queryAllByText("The connection was lost.")).toHaveLength(lines);
+});
+
+test("a start with no answer whose finish fails is left to be sent again", async () => {
+  vi.mocked(api.startTalk).mockRejectedValue(
+    new ApiError("provider_unavailable"),
+  );
+  vi.mocked(api.finishTalk).mockRejectedValueOnce(
+    new ApiError("provider_unavailable"),
+  );
+  await open();
+  await says("Talk To Me could not start.");
+  // With the screen still shown: another tab finds the talk free.
+  await vi.waitFor(async () => {
+    await finishKept();
+    expect(api.finishTalk).toHaveBeenCalledTimes(2);
+  });
+});
+
 test("a call that ends while it connects stays ended", async () => {
   vi.mocked(startCall).mockImplementation((_, events) => {
     events.ended(false);
