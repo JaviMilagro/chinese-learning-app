@@ -36,8 +36,19 @@ const KEPT_WAIT_MS = 3000;
 // was never there.
 const MIC_GONE = ["NotAllowedError", "NotFoundError", "NotReadableError"];
 
+// How long before the end of its time a talk says so.
+const ENDING_MS = 30_000;
+
 export type Phase =
-  "connecting" | "live" | "ended" | "lost" | "full" | "failed" | MicTrouble;
+  | "connecting"
+  // The browser asks for the microphone.
+  | "asking"
+  | "live"
+  | "ended"
+  | "lost"
+  | "full"
+  | "failed"
+  | MicTrouble;
 
 export function useTalk({ level, topicId, englishHelp }: TalkStart) {
   const [phase, setPhase] = useState<Phase>("connecting");
@@ -53,6 +64,8 @@ export function useTalk({ level, topicId, englishHelp }: TalkStart) {
   }>({ open: false });
   const ask = useRef<() => void>(() => undefined);
   const pick = useRef<(question: string) => boolean>(() => false);
+  // Whether the time booked is about to run out.
+  const [ending, setEnding] = useState(false);
   const [heard, setHeard] = useState(0);
   const [picked, setPicked] = useState(0);
   // A tapped starter that could not be sent.
@@ -105,6 +118,7 @@ export function useTalk({ level, topicId, englishHelp }: TalkStart) {
     };
     let release: () => void = () => undefined;
     let limit: number | undefined;
+    let warning: number | undefined;
     let dialled: ReturnType<typeof startCall> | undefined;
     // The microphone, held from before the start until the call has its own, so
     // that the browser asks once and a refusal books no time.
@@ -122,7 +136,9 @@ export function useTalk({ level, topicId, englishHelp }: TalkStart) {
         return false;
       }
       try {
+        setPhase("asking");
         microphone = await media.getUserMedia({ audio: true });
+        setPhase("connecting");
       } catch (error) {
         setPhase(refusal(error));
         return false;
@@ -168,6 +184,7 @@ export function useTalk({ level, topicId, englishHelp }: TalkStart) {
       finished = true;
       settleHelp();
       window.clearTimeout(limit);
+      window.clearTimeout(warning);
       const call = await dialled?.catch(() => undefined);
       await call?.hangUp();
       if (call && talk.conversationId === null) await named(call.id);
@@ -303,6 +320,12 @@ export function useTalk({ level, topicId, englishHelp }: TalkStart) {
       // At the time booked, counted from when it connected. The agent's own
       // limit is the second guard.
       limit = window.setTimeout(toFeedback, maxSeconds * 1000);
+      warning = window.setTimeout(
+        () => {
+          setEnding(true);
+        },
+        maxSeconds * 1000 - ENDING_MS,
+      );
     };
     const run = start().finally(letGo);
     run.catch((error: unknown) => {
@@ -330,6 +353,7 @@ export function useTalk({ level, topicId, englishHelp }: TalkStart) {
     speaking,
     muted,
     session,
+    ending,
     // Ends the talk and leaves the screen on it.
     end: () => {
       hangUp.current();

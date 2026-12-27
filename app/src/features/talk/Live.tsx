@@ -27,6 +27,7 @@ import { useLoaded } from "../../ui/WhenRead";
 import { englishHelp } from "./englishHelp";
 import { Feedback } from "./Feedback";
 import { Help } from "./Help";
+import { opensAgain } from "./opens";
 import { Starters } from "./Starters";
 import styles from "./live.module.css";
 import { forgetTap, wasTapped } from "./tap";
@@ -38,6 +39,7 @@ import {
   type Starter,
 } from "./topics";
 import { usePinyin } from "./usePinyin";
+import { useNoNetwork } from "./useNoNetwork";
 import { useElapsed } from "./useElapsed";
 import { useStarters } from "./useStarters";
 import { useTalk, type Phase, type TalkStart } from "./useTalk";
@@ -45,10 +47,10 @@ import { useTalk, type Phase, type TalkStart } from "./useTalk";
 // What the line under the orb says once it is not a matter of who speaks.
 const SAYS: Record<Exclude<Phase, "live" | "ended" | "lost">, string> = {
   ...MIC_SAID,
+  asking: "Allow the microphone to start",
   connecting: "Connecting…",
   full: "No more talks can be started today.",
-  failed:
-    "Talk To Me could not start. Check your connection and the microphone, then try again.",
+  failed: "Talk To Me could not start. Check your connection, then try again.",
 };
 
 const isMic = (phase: Phase): phase is MicTrouble => phase in MIC_SAID;
@@ -74,6 +76,7 @@ function Talk({
   onAgain,
   title,
   subline,
+  topical,
   content,
   starters,
   withPinyin,
@@ -82,8 +85,10 @@ function Talk({
   // Whether pinyin shows until the learner picks.
   withPinyin: boolean;
   title: string;
-  // Above the title, before the running time.
-  subline?: string;
+  // Above the title, before the running time, and its language.
+  subline: { text: string; lang: string };
+  // Whether the title names a topic.
+  topical: boolean;
   // The lines whose pinyin the content has.
   content: readonly Line[];
   // None in a talk about a topic.
@@ -97,6 +102,7 @@ function Talk({
     speaking,
     muted,
     session,
+    ending,
     end,
     feedback,
     toggleMute,
@@ -162,6 +168,9 @@ function Talk({
   const listening = speaking ? "小雅 is speaking" : "Listening to you";
   const who = muted ? "Muted" : listening;
   const tone = speaking ? "agent" : muted ? "muted" : "user";
+  // Whether a talk is under way, or about to be.
+  const starting = phase === "asking" || phase === "connecting";
+  const running = starting || phase === "live";
   if (phase === "ended" || phase === "lost")
     return (
       <Feedback
@@ -173,26 +182,34 @@ function Talk({
       />
     );
   return (
-    <div className={styles.screen}>
+    <div
+      className={`${String(styles.screen)} ${topical ? String(styles.topical) : ""}`}
+    >
       <ScreenHeader
-        label={[subline, duration(elapsed)].filter(Boolean).join(" · ")}
-        labelLang="zh-Latn"
+        label={
+          phase === "live"
+            ? `${subline.text} · ${duration(elapsed)}`
+            : subline.text
+        }
+        labelLang={subline.lang}
         title={title}
         backLabel="Back to Talk To Me"
         onBack={onLeave}
         trailing={
-          <button
-            type="button"
-            className={styles.toggle}
-            aria-pressed={shown}
-            onClick={() => {
-              const next = shown ? "off" : "on";
-              setPicked(next);
-              keep(next).catch(() => undefined);
-            }}
-          >
-            Pinyin
-          </button>
+          running && (
+            <button
+              type="button"
+              className={styles.toggle}
+              aria-pressed={shown}
+              onClick={() => {
+                const next = shown ? "off" : "on";
+                setPicked(next);
+                keep(next).catch(() => undefined);
+              }}
+            >
+              Pinyin
+            </button>
+          )
         }
       />
       <div className={styles.orb}>
@@ -201,15 +218,25 @@ function Talk({
           mode={
             phase === "live"
               ? tone
-              : phase === "connecting"
+              : starting
                 ? "thinking"
                 : isMic(phase)
                   ? "sleeping"
                   : "idle"
           }
         />
-        <p role="status" className={styles.status}>
-          {phase === "live" ? who : SAYS[phase]}
+        <p className={styles.status}>
+          <span role="status">
+            {phase === "live"
+              ? who
+              : phase === "full"
+                ? `${SAYS.full} ${opensAgain()}`
+                : SAYS[phase]}
+          </span>
+          {/* Read once: it is apart from who speaks, which changes. */}
+          <span aria-live="polite">
+            {phase === "live" && ending && " · ends soon"}
+          </span>
         </p>
         {isMic(phase) && (
           <p className={styles.privacy}>No microphone audio is stored.</p>
@@ -293,7 +320,7 @@ function Talk({
         </p>
       )}
       <div className={styles.controls}>
-        {phase === "live" || phase === "connecting" ? (
+        {running ? (
           <>
             <Button
               variant="neutral"
@@ -360,6 +387,7 @@ function Call() {
   const [kept] = useTalkHelp();
   const [params] = useSearchParams();
   const leave = useLeave("/talk");
+  const { notice, reached, place, remember } = useNoNetwork();
   const [attempt, setAttempt] = useState(0);
   // As they stood when the talk was asked for: a change does not restart it.
   const [start, setStart] = useState<TalkStart>();
@@ -415,33 +443,42 @@ function Call() {
       : topics?.find(({ id }) => id === start?.topicId);
   return (
     <SectionBackground section="talk">
-      {start && content ? (
-        <Talk
-          key={attempt}
-          {...start}
-          content={content}
-          starters={
-            start.topicId === null && starters !== "failed"
-              ? (starters ?? [])
-              : []
-          }
-          // Up to HSK 4, by the learner's own level (talk-to-me.md §5.1).
-          withPinyin={(profile?.hskLevel ?? 1) <= 4}
-          title={
-            topic
-              ? `${topic.title} · ${topic.hanzi}`
-              : `小雅 · ${byId(start.level).label}`
-          }
-          // A topic's pinyin and level would give the header a second row.
-          subline={topic ? undefined : "Xiǎoyǎ"}
-          onLeave={leave}
-          onAgain={() => {
-            setAttempt(attempt + 1);
-          }}
-        />
-      ) : (
-        <Loading />
-      )}
+      {/* No box of its own: it is asked for the buttons in it. */}
+      <div ref={place} className={styles.whole} onClickCapture={remember}>
+        {start && content ? (
+          <Talk
+            key={attempt}
+            {...start}
+            content={content}
+            starters={
+              start.topicId === null && starters !== "failed"
+                ? (starters ?? [])
+                : []
+            }
+            // Up to HSK 4, by the learner's own level (talk-to-me.md §5.1).
+            withPinyin={(profile?.hskLevel ?? 1) <= 4}
+            title={
+              topic
+                ? `${topic.title} · ${topic.hanzi}`
+                : `小雅 · ${byId(start.level).label}`
+            }
+            // A topic's pinyin and level would give the header a second row.
+            subline={
+              topic
+                ? { text: "Talk To Me", lang: "en" }
+                : { text: "Xiǎoyǎ", lang: "zh-Latn" }
+            }
+            topical={Boolean(topic)}
+            onLeave={leave}
+            onAgain={() => {
+              if (reached()) setAttempt(attempt + 1);
+            }}
+          />
+        ) : (
+          <Loading />
+        )}
+      </div>
+      {notice}
     </SectionBackground>
   );
 }

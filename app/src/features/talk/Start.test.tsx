@@ -292,6 +292,8 @@ test("with no network a tap starts nothing, and says why until it is back", asyn
     window.dispatchEvent(new Event("online"));
   });
   expect(said()).toBeNull();
+  const starting = screen.getByRole("button", { name: "Start talking" });
+  expect(document.activeElement).toBe(starting);
   off.mockReturnValue(false);
   click("Give me a topic");
   const sheet = within(screen.getByRole("dialog", { name: "Pick a topic" }));
@@ -302,5 +304,13 @@ test("with no network a tap starts nothing, and says why until it is back", asyn
   expect(wasTapped()).toBe(false);
   expect(screen.queryByRole("dialog")).toBeNull();
   expect(said()).not.toBeNull();
+  // The topic tapped is gone with its sheet: the button that opened it has it.
+  off.mockReturnValue(true);
+  act(() => {
+    window.dispatchEvent(new Event("online"));
+  });
+  expect(document.activeElement).toBe(
+    screen.getByRole("button", { name: "Give me a topic" }),
+  );
   off.mockRestore();
 });

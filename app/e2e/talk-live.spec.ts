@@ -8,7 +8,7 @@ import {
   type Page,
   type Route,
 } from "@playwright/test";
-import { existsSync, statSync } from "node:fs";
+import { existsSync, readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
 import { builtApp } from "./built";
 import { fits } from "./fits";
@@ -573,6 +573,65 @@ for (const [width, height, large] of [
     expect(seen.size).toBe(7);
     if (!large) await expect(button(page, "End")).toBeInViewport({ ratio: 1 });
   });
+
+for (const width of [390, 375, 320])
+  test(`a topic's title keeps its Chinese whole, in two lines, at ${String(width)}px`, async ({
+    page,
+    context,
+  }) => {
+    const titles = [1, 2, 3].flatMap((level) =>
+      (
+        JSON.parse(
+          readFileSync(
+            `../data/content/talk/hsk${String(level)}.json`,
+            "utf-8",
+          ),
+        ) as { topics: { title: string; hanzi: string }[] }
+      ).topics.map(({ title, hanzi }) => [title, hanzi] as const),
+    );
+    await page.setViewportSize({ width, height: 844 });
+    await standIns(context, 1);
+    await page.goto("/talk");
+    await button(page, "Give me a topic").click();
+    // A sheet just opened takes no press yet.
+    await settle(page);
+    await page.getByRole("dialog").getByRole("link").first().click();
+    await expect(page.getByRole("status")).toHaveText("Listening to you");
+    // Every topic's title in its place in turn.
+    const worst = await page.getByRole("heading").evaluate((heading, all) => {
+      const line = parseFloat(getComputedStyle(heading).lineHeight);
+      return all.map(([title, hanzi]) => {
+        heading.textContent = `${title} · ${hanzi}`;
+        const chinese = document.createRange();
+        const words = heading.firstChild;
+        if (!words) throw new Error("no title");
+        chinese.setStart(words, title.length + 3);
+        chinese.setEnd(words, title.length + 3 + hanzi.length);
+        return {
+          title,
+          broken: chinese.getClientRects().length > 1,
+          lines: Math.round(heading.clientHeight / line),
+        };
+      });
+    }, titles);
+    expect(worst.filter((each) => each.broken || each.lines > 2)).toEqual([]);
+    await fits(page);
+  });
+
+test("the two halves of the help read as two", async ({ page, context }) => {
+  await standIns(context);
+  await start(page);
+  await button(page, "I'm stuck").click();
+  const help = page.getByRole("region", { name: "English help" });
+  const looks = (text: string) =>
+    help.getByText(text).evaluate((label) => {
+      const { fontSize, color, marginTop } = getComputedStyle(label);
+      return { fontSize, color, marginTop };
+    });
+  const said = await looks("小雅 just said");
+  const could = await looks("You could say:");
+  expect(could).toEqual({ ...said, marginTop: "10px" });
+});
 
 for (const large of [false, true])
   test(`a refused microphone says how to allow it (double text: ${String(large)})`, async ({

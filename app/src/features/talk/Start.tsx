@@ -23,6 +23,7 @@ import { finishKept } from "./finish";
 import styles from "./start.module.css";
 import { forgetTap, tapTalk } from "./tap";
 import { topicsOf } from "./topics";
+import { useNoNetwork } from "./useNoNetwork";
 
 // The call's address; without a topic the talk is free.
 const call = (topic?: string) =>
@@ -206,23 +207,7 @@ export function Start() {
   const close = () => {
     setSheet(undefined);
   };
-  // No talk starts without a network (talk-to-me.md, error states).
-  const [notice, say] = useMessage();
-  useEffect(() => {
-    const clear = () => {
-      say(null);
-    };
-    addEventListener("online", clear);
-    return () => {
-      removeEventListener("online", clear);
-    };
-  }, [say]);
-  const reached = () => {
-    if (navigator.onLine) return true;
-    say("Voice chat needs an internet connection.");
-    close();
-    return false;
-  };
+  const { notice, reached, place, remember } = useNoNetwork();
   const signedIn = profile !== undefined;
   useEffect(() => {
     // Each visit here asks for a tap anew.
@@ -279,20 +264,30 @@ export function Start() {
         </p>
       </div>
       {notice}
-      <Ways
-        level={level}
-        onTalk={() => {
-          if (!reached()) return;
-          tapTalk();
-          void navigate(call());
-        }}
-        onTopics={() => {
-          setSheet("topics");
-        }}
-      />
+      {/* No box of its own: it is asked for the buttons in it. */}
+      <div ref={place} className={styles.ways} onClickCapture={remember}>
+        <Ways
+          level={level}
+          onTalk={() => {
+            if (!reached()) return;
+            tapTalk();
+            void navigate(call());
+          }}
+          onTopics={() => {
+            setSheet("topics");
+          }}
+        />
+      </div>
       {level && sheet === "topics" && (
         <Sheet title="Pick a topic" onClose={close}>
-          <Topics level={level} reached={reached} />
+          <Topics
+            level={level}
+            reached={() => {
+              if (reached()) return true;
+              close();
+              return false;
+            }}
+          />
         </Sheet>
       )}
       {level && sheet === "settings" && (

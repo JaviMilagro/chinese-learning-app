@@ -17,6 +17,7 @@ import { openTalks, setTalk } from "../../data/functions";
 import { currentLearner } from "../../data/learner";
 import { onboarded, setUpShell } from "../../data/test-shell";
 import { loadSdk, startCall, type CallEvents } from "./agent";
+import { opensAgain } from "./opens";
 import { englishHelp } from "./englishHelp";
 import { finishKept, holdTalk } from "./finish";
 import { talkRoutes } from "./routes";
@@ -1514,7 +1515,8 @@ const wait = (ms: number) => {
 
 const above = () => screen.getByRole("heading").previousSibling?.textContent;
 
-test("the header counts the talk's time from when the call connects", async () => {
+// A call that connects when the test says.
+function heldCall() {
   let connect: () => void = () => undefined;
   vi.mocked(startCall).mockImplementationOnce((_, events) => {
     on = events;
@@ -1524,29 +1526,135 @@ test("the header counts the talk's time from when the call connects", async () =
       };
     });
   });
-  await open();
-  await vi.waitFor(() => {
+  return async () => {
+    await act(async () => {
+      connect();
+      await Promise.resolve();
+    });
+    await says("Listening to you");
+  };
+}
+const dialling = () =>
+  vi.waitFor(() => {
     expect(startCall).toHaveBeenCalled();
   });
+
+test("the header counts the talk's time from when the call connects", async () => {
+  const connect = heldCall();
+  // Before the screen: a count that began with it would be seen.
   vi.useFakeTimers({ toFake: ["Date", "setInterval", "clearInterval"] });
+  await open();
+  await dialling();
   wait(5000);
+  expect(above()).toBe("Xiǎoyǎ");
+  await connect();
   expect(above()).toBe("Xiǎoyǎ · 0:00");
-  await act(async () => {
-    connect();
-    await Promise.resolve();
-  });
-  await vi.waitFor(() => {
-    expect(screen.getByRole("status")).toHaveTextContent("Listening to you");
-  });
   wait(65_000);
   expect(above()).toBe("Xiǎoyǎ · 1:05");
 });
 
-test("about a topic, the line above the title is the time alone", async () => {
+test("about a topic, the time has the app's name before it", async () => {
   await open("/talk/live?topic=l2_route");
   await says("Listening to you");
-  expect(above()).toBe("0:00");
+  expect(above()).toBe("Talk To Me · 0:00");
 });
+
+const ends = () => screen.queryByText("· ends soon", { exact: false });
+
+test("in its last 30 s a talk says that it ends soon", async () => {
+  const connect = heldCall();
+  await open();
+  await dialling();
+  vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
+  await connect();
+  // Waiting for the call to connect has already taken a moment of these.
+  wait(269_000);
+  expect(ends()).toBeNull();
+  wait(1000);
+  expect(ends()).not.toBeNull();
+  // Apart from who speaks, so that it is read once.
+  expect(screen.getByRole("status")).toHaveTextContent(/^Listening to you$/u);
+  expect(ends()?.getAttribute("aria-live")).toBe("polite");
+});
+
+test("while the browser asks for the microphone the screen says to allow it", async () => {
+  let allow: () => void = () => undefined;
+  getUserMedia.mockImplementationOnce(
+    () =>
+      new Promise((done) => {
+        allow = () => {
+          done(stream);
+        };
+      }),
+  );
+  vi.mocked(api.startTalk).mockImplementationOnce(
+    () => new Promise(() => undefined),
+  );
+  await open();
+  await says("Allow the microphone to start");
+  expect(screen.getByRole("button", { name: "Mute" })).toBeDisabled();
+  await act(async () => {
+    allow();
+    await Promise.resolve();
+  });
+  await says("Connecting…");
+});
+
+test("a server that fails is not blamed on the microphone, and no talk shows no pinyin button or time", async () => {
+  vi.mocked(api.startTalk).mockRejectedValueOnce(
+    new ApiError("provider_unavailable"),
+  );
+  await open();
+  await says(
+    "Talk To Me could not start. Check your connection, then try again.",
+  );
+  expect(screen.queryByRole("button", { name: "Pinyin" })).toBeNull();
+  expect(above()).toBe("Xiǎoyǎ");
+});
+
+test("with the day used up it says when it opens again", async () => {
+  vi.mocked(api.startTalk).mockRejectedValueOnce(new ApiError("cap_reached"));
+  await open();
+  await says(`No more talks can be started today. ${opensAgain()}`);
+});
+
+test.each([
+  [
+    "Try again",
+    () =>
+      getUserMedia.mockRejectedValueOnce(
+        new DOMException("", "NotAllowedError"),
+      ),
+  ],
+  ["New talk", () => undefined],
+])(
+  "%s with no network starts nothing, and keeps the focus once it is back",
+  async (name, refuse) => {
+    refuse();
+    await open();
+    if (name === "New talk") {
+      await says("Listening to you");
+      act(() => {
+        on.ended(true);
+      });
+    }
+    const button = await screen.findByRole("button", { name });
+    const asked = getUserMedia.mock.calls.length;
+    const off = vi.spyOn(navigator, "onLine", "get").mockReturnValue(false);
+    fireEvent.click(button);
+    await settled();
+    const said = screen.getByText("Voice chat needs an internet connection.");
+    expect(document.activeElement).toBe(said);
+    expect(getUserMedia).toHaveBeenCalledTimes(asked);
+    off.mockReturnValue(true);
+    act(() => {
+      window.dispatchEvent(new Event("online"));
+    });
+    expect(said.isConnected).toBe(false);
+    expect(document.activeElement).toBe(button);
+    off.mockRestore();
+  },
+);
 
 test("after 15 s with no answer it says so, and can be asked again", async () => {
   await open();

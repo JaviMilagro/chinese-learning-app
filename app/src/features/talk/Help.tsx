@@ -18,7 +18,11 @@ export function Help({ id, found }: { id: string; found?: Found }) {
             )}
             {found.replies.length > 0 && (
               <>
-                <p>You could say:</p>
+                <p
+                  className={`${String(styles.sound)} ${String(styles.could)}`}
+                >
+                  You could say:
+                </p>
                 <ul>
                   {found.replies.map((reply, at) => (
                     <li key={at}>

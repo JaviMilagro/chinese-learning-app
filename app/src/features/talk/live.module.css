@@ -7,6 +7,18 @@
   gap: 12px;
 }
 
+/* A topic's title: its Chinese stays whole, and it takes two lines, under the
+   toggle's row where the screen is narrow. */
+.topical h1 {
+  min-width: min(12em, calc(100vw - 96px));
+  font-size: 18px;
+  word-break: keep-all;
+}
+
+.whole {
+  display: contents;
+}
+
 .orb {
   display: flex;
   flex-direction: column;
@@ -140,6 +152,10 @@
 
 .help p {
   margin: 0;
+}
+
+.help .could {
+  margin-block-start: 10px;
 }
 
 .help ul {
