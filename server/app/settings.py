@@ -42,8 +42,8 @@ class Settings(BaseSettings):
     # The addresses the app is served from, separated by commas: only those may read an answer (CORS). None when empty.
     app_origins: str = ""
 
-    # Talk To Me's voice (ElevenLabs) and the model of its feedback (Anthropic). Without them the server answers
-    # provider_unavailable to what needs them.
+    # Talk To Me's voice and HSK Speaking's transcription (ElevenLabs), and the model (Anthropic). Without them the
+    # server answers provider_unavailable to what needs them.
     elevenlabs_api_key: SecretStr = SecretStr("")
     elevenlabs_agent_id: str = ""
     elevenlabs_voice_id: str = ""
@@ -59,6 +59,7 @@ class Settings(BaseSettings):
     cap_writing_check: Cap = 20
     cap_mock_marking: Cap = 2
     cap_speaking_feedback: Cap = 3
+    cap_speaking_transcripts: Cap = 60
     cap_tts_characters: Cap = 1000
 
     # A key or an id left blank is none.

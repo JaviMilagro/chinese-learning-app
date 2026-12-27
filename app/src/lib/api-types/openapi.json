@@ -493,6 +493,27 @@
         "title": "TalkStarted",
         "type": "object"
       },
+      "Transcription": {
+        "properties": {
+          "text": {
+            "title": "Text",
+            "type": "string"
+          },
+          "uncertain": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Uncertain",
+            "type": "array"
+          }
+        },
+        "required": [
+          "text",
+          "uncertain"
+        ],
+        "title": "Transcription",
+        "type": "object"
+      },
       "Turn": {
         "properties": {
           "asrLowConfidence": {
@@ -682,6 +703,39 @@
           }
         ],
         "summary": "Mark Result"
+      }
+    },
+    "/speaking/transcribe": {
+      "post": {
+        "operationId": "transcribe_speaking_transcribe_post",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Transcription"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "An error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Transcribe"
       }
     },
     "/talk/sessions": {

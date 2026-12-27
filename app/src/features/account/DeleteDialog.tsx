@@ -12,7 +12,7 @@ import {
   watchDeletion,
 } from "./deletion";
 import styles from "./profile.module.css";
-import { useOnline } from "./useOnline";
+import { useOnline } from "../../ui/useOnline";
 
 const WORD = "DELETE";
 

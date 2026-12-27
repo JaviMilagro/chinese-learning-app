@@ -29,6 +29,7 @@ export interface Models {
   TalkFinished: TalkFinished;
   TalkStart: TalkStart;
   TalkStarted: TalkStarted;
+  Transcription: Transcription;
   Turn: Turn;
 }
 export interface ErrorDetail {
@@ -124,6 +125,10 @@ export interface TalkStarted {
   maxSeconds: number;
   sessionId: string;
 }
+export interface Transcription {
+  text: string;
+  uncertain: string[];
+}
 export interface Routes {
   "DELETE /account": {
     answer: undefined;
@@ -137,6 +142,9 @@ export interface Routes {
       id: string;
     };
     answer: MockResult;
+  };
+  "POST /speaking/transcribe": {
+    answer: Transcription;
   };
   "POST /talk/sessions": {
     body: TalkStart;
@@ -156,6 +164,7 @@ export const ROUTES = {
   "DELETE /account": { status: 204, type: null },
   "POST /mock/results": { status: 200, type: "application/json" },
   "POST /mock/results/{id}/mark": { status: 200, type: "application/json" },
+  "POST /speaking/transcribe": { status: 200, type: "application/json" },
   "POST /talk/sessions": { status: 200, type: "application/json" },
   "POST /talk/sessions/{id}/finish": { status: 200, type: "application/json" },
 } as const;
