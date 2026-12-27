@@ -2,7 +2,7 @@
 // /test/speaking. The app shows both only where the section is open
 // (docs/contracts/app.md, Open sections).
 
-import { useEffect, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { useNavigate } from "react-router";
 import { api } from "../../data/api";
 import { useProfile } from "../../data/functions";
@@ -10,10 +10,10 @@ import { prefetchClips } from "../../lib/audio";
 import { COMING_LATER } from "../../lib/format";
 import { byId } from "../../lib/levels";
 import { Button } from "../../ui/Button";
-import { Notice } from "../../ui/focus";
 import { Loading } from "../../ui/Loading";
 import { Reload } from "../../ui/Reload";
 import { useLeave } from "../../ui/useLeave";
+import { Feedback } from "./Feedback";
 import { Frame } from "./Frame";
 import { Session } from "./Session";
 import { hasSet, useSet } from "./sets";
@@ -46,23 +46,10 @@ export function SpeakingTab({
   );
 }
 
-// Until the feedback route exists.
-function NoFeedbackYet({ title, capped }: { title: string; capped: boolean }) {
-  const leave = useLeave("/test?tab=speaking");
-  return (
-    <Frame title={title} onBack={leave}>
-      <Notice className={styles.notice}>
-        {capped
-          ? "Today's limit for recordings is used up. Practice opens again tomorrow."
-          : "You finished the practice."}{" "}
-        Feedback on your answers is not ready yet.
-      </Notice>
-    </Frame>
-  );
-}
-
 function Practice({ level }: { level: number }) {
   const set = useSet(level);
+  // Raised for another practice.
+  const [round, setRound] = useState(0);
   const leave = useLeave("/test?tab=speaking");
   const title = `${byId(level).label} Speaking`;
   // So that the sentences play without a connection.
@@ -83,9 +70,17 @@ function Practice({ level }: { level: number }) {
     );
   return (
     <Session
+      key={round}
       set={set}
       send={api.transcribe}
-      feedback={({ capped }) => <NoFeedbackYet title={title} capped={capped} />}
+      feedback={(attempt) => (
+        <Feedback
+          attempt={attempt}
+          onAgain={() => {
+            setRound(round + 1);
+          }}
+        />
+      )}
     />
   );
 }

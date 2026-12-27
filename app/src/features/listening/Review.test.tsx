@@ -4,7 +4,7 @@ import { act, fireEvent, render, screen } from "@testing-library/react";
 import { beforeEach, expect, test, vi } from "vitest";
 import { button, fakeMedia, tap } from "../../lib/test-media";
 import { clipById, clipsOfLevel, markedLines, type Clip } from "./clips";
-import { Pattern } from "./Pattern";
+import { Pattern } from "../../ui/Pattern";
 import { Review } from "./Review";
 
 let media: ReturnType<typeof fakeMedia>;

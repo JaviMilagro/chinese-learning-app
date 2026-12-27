@@ -6,6 +6,7 @@ import styles from "./Disclosure.module.css";
 export function Disclosure({
   label,
   count,
+  note,
   plain = false,
   children,
 }: {
@@ -13,6 +14,8 @@ export function Disclosure({
   // picture goes while it is open. Chinese in it is marked as such.
   label: ReactNode;
   count?: number;
+  // Said under the label and its count, while closed too.
+  note?: string;
   // No box, only a line on top: inside a card that already is one.
   plain?: boolean;
   children: ReactNode;
@@ -33,6 +36,7 @@ export function Disclosure({
         <span className={styles.label}>
           {label}{" "}
           {count !== undefined && <span className={styles.count}>{count}</span>}
+          {note !== undefined && <span className={styles.note}>{note}</span>}
         </span>
         <Chevron className={styles.chevron} />
       </button>

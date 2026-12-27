@@ -1,0 +1,76 @@
+/* The feedback after a conversation or a spoken practice: cards one over the
+   other. */
+.body {
+  composes: column from "./shared.module.css";
+  gap: 16px;
+}
+
+.card {
+  composes: card from "./shared.module.css";
+}
+
+.head {
+  composes: listHead from "./shared.module.css";
+}
+
+.body h2,
+.body p {
+  margin: 0;
+}
+
+.list {
+  composes: list from "./shared.module.css";
+}
+
+/* Over the composed rule, which the build may put after this one. */
+ul.list {
+  gap: 10px;
+}
+
+.badge {
+  font-weight: 600;
+  text-transform: uppercase;
+  color: var(--accent-text);
+}
+
+.takeaway {
+  font-size: 16px;
+  line-height: 1.5;
+}
+
+.item {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.wrong,
+.small {
+  font-size: 13px;
+  color: var(--secondary-text);
+}
+
+.right {
+  font-size: 17px;
+  font-weight: 600;
+}
+
+.small {
+  display: block;
+}
+
+.pick {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--tap);
+  height: var(--tap);
+  cursor: pointer;
+}
+
+.pick input {
+  width: 22px;
+  height: 22px;
+  margin: 0;
+  accent-color: var(--action);
+}

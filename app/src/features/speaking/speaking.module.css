@@ -143,3 +143,14 @@ p.status[data-recording] {
   background: var(--action);
   color: var(--card);
 }
+
+/* How one part went. */
+.check {
+  margin: 0 0 10px;
+}
+
+.check > span {
+  display: block;
+  font-size: 13px;
+  color: var(--secondary-text);
+}
