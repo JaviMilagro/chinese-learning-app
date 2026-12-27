@@ -28,6 +28,13 @@ export function capitalize(text: string): string {
   return text.charAt(0).toUpperCase() + text.slice(1);
 }
 
+// A time on the learner's clock.
+export const clockTime = (at: string) =>
+  new Date(at).toLocaleTimeString("en-GB", {
+    hour: "2-digit",
+    minute: "2-digit",
+  });
+
 // How often the exam plays a clip: once or twice.
 export function times(plays: number): string {
   return plays === 1 ? "once" : "twice";

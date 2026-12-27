@@ -15,7 +15,7 @@ import { Part2 } from "./Part2";
 import { Part3 } from "./Part3";
 import styles from "./speaking.module.css";
 import { HeldContext, StepsContext } from "./steps";
-import { once } from "./Trouble";
+import { once } from "../../lib/once";
 import { useAskBeforeLeaving } from "./useAskBeforeLeaving";
 import type { Answer } from "./useAnswers";
 import type { Send } from "./useRecording";
