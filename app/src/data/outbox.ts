@@ -135,6 +135,9 @@ export async function openOutbox(userId: string, send: Send) {
   let waiting = 0;
   let mockTimer: ReturnType<typeof setTimeout> | undefined;
   let mockDelay = FIRST_RETRY_MS;
+  // The last mock that got no answer. A round starts with those after it, so
+  // one that never gets an answer does not keep the others from being sent.
+  let silent = 0;
 
   const notify = () => {
     for (const listener of listeners)
@@ -350,11 +353,21 @@ export async function openOutbox(userId: string, send: Send) {
     }, mockDelay);
   };
 
+  // The next mock that waits for no time and is not in `tried`.
+  const nextMock = async (tried: ReadonlySet<number>) => {
+    const after = mockTimer === undefined ? 0 : waiting;
+    const due = (one: Queued) =>
+      isMock(one) && one.id > after && !tried.has(one.id);
+    return (
+      (await firstQueued((one) => due(one) && one.id > silent)) ??
+      firstQueued(due)
+    );
+  };
+
   // The write to send now: the first that is no mock, unless its retry is
-  // waiting, or else the next mock of this round after `tried` that waits for no
-  // time. `head` is the first of all: without a mock in the way, nothing more is
-  // read.
-  const nextWrite = async (head: Queued, tried: number) => {
+  // waiting, or else the next mock of this round. `head` is the first of all:
+  // without a mock in the way, nothing more is read.
+  const nextWrite = async (head: Queued, tried: ReadonlySet<number>) => {
     const write = isMock(head)
       ? await firstQueued((one) => !isMock(one))
       : head;
@@ -363,16 +376,15 @@ export async function openOutbox(userId: string, send: Send) {
       delay = FIRST_RETRY_MS;
     }
     if (write && timer === undefined) return write;
-    const after = Math.max(tried, mockTimer === undefined ? 0 : waiting);
-    return firstQueued((one) => isMock(one) && one.id > after);
+    return nextMock(tried);
   };
 
   // One round: the writes in order until one has to wait, and each mock that
   // waits for nothing at most once. The lock is shared by all tabs, so only one
   // of them is sending.
   const drain = async () => {
-    // The last mock tried, and whether one has to be tried again.
-    let tried = 0;
+    // The mocks tried, and whether one has to be tried again.
+    const tried = new Set<number>();
     let failed = false;
     while (!closed()) {
       const [head] = await all<Queued>("queue", 1);
@@ -413,12 +425,17 @@ export async function openOutbox(userId: string, send: Send) {
         else retryLater();
         continue;
       }
-      tried = next.id;
+      tried.add(next.id);
       if (stored) mockDelay = FIRST_RETRY_MS;
       else {
         failed = true;
-        // The next mock would not be answered either.
-        if (answer.outcome !== "retry" || answer.unanswered) break;
+        // The next mock would fare no better. The next round starts after one
+        // that got no answer.
+        if (answer.outcome !== "retry") break;
+        if (answer.unanswered) {
+          silent = next.id;
+          break;
+        }
       }
     }
     if (failed && !closed()) await retryMocksLater();
@@ -445,6 +462,8 @@ export async function openOutbox(userId: string, send: Send) {
     });
 
   const online = () => {
+    // Nothing got through without a connection: the oldest goes first again.
+    silent = 0;
     delay = FIRST_RETRY_MS;
     mockDelay = FIRST_RETRY_MS;
     void flush();

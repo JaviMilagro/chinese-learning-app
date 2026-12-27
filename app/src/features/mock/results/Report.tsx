@@ -149,6 +149,7 @@ function Parts({ result }: { result: TestResult }) {
 
 export function Report({
   result,
+  refused,
   marking,
   resetsAt,
   online,
@@ -161,6 +162,8 @@ export function Report({
   // "waiting" while it has still to be sent.
   result: TestResult | null | undefined | "waiting";
   marking: Marking;
+  // The name of this mock, when the server refused it and there is no result.
+  refused?: string | undefined;
   // With "capped": when a marking is free again.
   resetsAt?: string | undefined;
   online: boolean;
@@ -198,7 +201,13 @@ export function Report({
         title="Score report"
       />
       {result === undefined && <Loading />}
-      {result === null && <p>This result could not be found.</p>}
+      {result === null && (
+        <p>
+          {refused
+            ? `This ${refused} could not be saved.`
+            : "This result could not be found."}
+        </p>
+      )}
       <p
         ref={line}
         role="status"
