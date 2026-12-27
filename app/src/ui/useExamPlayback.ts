@@ -61,19 +61,43 @@ const first = (key: string): Step => ({
 });
 
 // `clip` and `question` are paths of the content files.
+// The plays already heard before this screen opened are not given again.
+const from = (
+  key: string,
+  heard: number,
+  plays: number,
+  asked: boolean,
+): Step =>
+  heard < plays
+    ? { ...first(key), play: heard + 1 }
+    : {
+        ...first(key),
+        play: plays,
+        question: asked,
+        started: true,
+        over: true,
+      };
+
 export function useExamPlayback({
   clip,
   question,
   plays,
+  gapSec = EXAM_GAP_SEC,
+  heard = 0,
 }: {
   clip: string;
   question?: string | undefined;
   plays: number;
+  // Between two plays.
+  gapSec?: number | undefined;
+  // Read when the clip or question changes, and on the first render.
+  heard?: number | undefined;
 }) {
   const { play: start, stop, resume, state, waiting, position } = useAudio();
   const key = `${clip}|${question ?? ""}`;
-  const [step, setStep] = useState(() => first(key));
-  if (step.key !== key) setStep(first(key));
+  const asks = question !== undefined;
+  const [step, setStep] = useState(() => from(key, heard, plays, asks));
+  if (step.key !== key) setStep(from(key, heard, plays, asks));
   else if (step.started && !step.over) {
     if (state === "ended") setStep({ ...step, over: true });
     else if (state !== "idle" && position !== step.at)
@@ -102,7 +126,7 @@ export function useExamPlayback({
                   ? "interrupted"
                   : "failed";
 
-  const gap = questionNext ? EXAM_QUESTION_LEAD_SEC : EXAM_GAP_SEC;
+  const gap = questionNext ? EXAM_QUESTION_LEAD_SEC : gapSec;
 
   // Whether the sound that plays was asked for here: a headset or lock-screen
   // key can start it too.
@@ -242,6 +266,8 @@ export function useExamPlayback({
     // In a quiet, the play that comes next.
     play: step.over && more ? playAfter : step.play,
     plays,
+    // Plays heard to their end, the spoken question included.
+    done: step.over && !questionNext ? step.play : step.play - 1,
     // The sound is held until more of the file arrives.
     waiting,
     // Whether what sounds, or comes after the quiet, is the question.
