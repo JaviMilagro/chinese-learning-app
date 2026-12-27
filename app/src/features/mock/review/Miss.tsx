@@ -68,11 +68,7 @@ function Pictures({
               ? ({ tone: "wrong", says: "Your answer" } as const)
               : undefined;
         return (
-          <li
-            key={key}
-            data-mark={mark?.tone}
-            style={mark && toneVariables(answerTone[mark.tone])}
-          >
+          <li key={key} style={mark && toneVariables(answerTone[mark.tone])}>
             <img src={imageUrl(image)} alt={alt} />
             {mark && <span>{mark.says}</span>}
           </li>

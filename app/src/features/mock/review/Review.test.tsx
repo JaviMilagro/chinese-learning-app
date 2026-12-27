@@ -131,6 +131,18 @@ const form: MockForm = {
               alt: "A book on a table.",
               isSpare: false,
             },
+            {
+              letter: "B" as const,
+              image: "mock/b.webp",
+              alt: "A cup.",
+              isSpare: false,
+            },
+            {
+              letter: "C" as const,
+              image: "mock/c.webp",
+              alt: "A pen.",
+              isSpare: true,
+            },
           ],
         };
       if (one.stimulusId === "hsk3-full-1/R2/s1")
@@ -309,6 +321,16 @@ test.each([
   ]);
   // Not said a second time under them.
   expect(found.textContent).not.toContain("Your answer:");
+});
+
+test("a question of a picture bank shows the right one and the one picked", async () => {
+  await open([SAY], "hsk3-full-1", { [SAY]: "B" });
+  const found = await row(0);
+  expect(
+    within(found)
+      .getAllByRole("img")
+      .map((one) => one.getAttribute("alt")),
+  ).toEqual(["A book on a table.", "A cup."]);
 });
 
 test("a recording opens to its script, its pinyin and a way to hear it", async () => {

@@ -149,6 +149,11 @@ test("what was missed is listed from the paper, and Done leads back", async ({
   const row = page.getByRole("listitem").filter({ has: pictured });
   await pictured.click();
   await expect(row.getByRole("img")).toHaveCount(3);
+  // In one row on a phone of the usual width.
+  const tops = await row
+    .getByRole("img")
+    .evaluateAll((all) => all.map((one) => one.getBoundingClientRect().top));
+  expect(new Set(tops).size).toBe(1);
   await expect(row.getByText("Your answer", { exact: true })).toBeVisible();
   // A closed row says the question and its right answer, and opens to the rest.
   const blank = page.getByRole("button", { name: /Question 2 .* Left blank/ });
